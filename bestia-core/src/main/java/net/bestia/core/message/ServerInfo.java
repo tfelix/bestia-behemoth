@@ -27,6 +27,10 @@ public final class ServerInfo extends Message {
 
 	@JsonProperty("res")
 	private String ressourceURL;
+	
+	public ServerInfo() {
+		
+	}
 
 	public ServerInfo(List<String> zones, int connectedPlayer, String resUrl) {
 		this.zones = zones;
