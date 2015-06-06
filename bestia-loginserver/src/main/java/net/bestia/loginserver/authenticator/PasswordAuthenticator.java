@@ -1,14 +1,14 @@
 package net.bestia.loginserver.authenticator;
 
-import java.io.IOException;
-
-import net.bestia.loginserver.Loginserver;
-import net.bestia.messages.LoginMessage;
-import net.bestia.messages.LoginReplyMessage;
-import net.bestia.messages.LoginReplyMessage.LoginState;
 import net.bestia.model.Account;
+import net.bestia.model.dao.AccountDAO;
+
+import org.springframework.beans.factory.annotation.Autowired;
 
 public class PasswordAuthenticator implements Authenticator {
+	
+	@Autowired
+	private AccountDAO accountDao;
 	
 	private final String username;
 	private final String password;
@@ -19,29 +19,19 @@ public class PasswordAuthenticator implements Authenticator {
 	}
 
 	@Override
-	public AuthState authenticate(Loginserver server) {
+	public AuthState authenticate() {
 		
-		// Get the account from the database. 
-		// TODO
-		loginMsg.getAccountId();
-		
-		Acc
-		
-		Account account = null;
-		LoginReplyMessage loginReplyMsg = new LoginReplyMessage(loginMsg);
-		if(account.getLoginToken().equals(loginMsg.getToken())) {
-			loginReplyMsg.setLoginState(LoginState.AUTHORIZED);
-		} else {
-			loginReplyMsg.setLoginState(LoginState.DENIED);
-		}
-		
-		try {
-			publisher.publish(loginReplyMsg);
-		} catch (IOException e) {
-			log.error("Could not send LoginReplyMessage", e);
-		}
-		
-		
-	}
+		// Get the account from the database. 		
+		Account account = accountDao.findByEmail(username);
 
+		if(account == null) {	
+			return AuthState.NO_ACCOUNT;	
+		} else {
+			if(account.getPassword().matches(password)) {
+				return AuthState.AUTHENTICATED;
+			} else {
+				return AuthState.DENIED;
+			}
+		}
+	}
 }
