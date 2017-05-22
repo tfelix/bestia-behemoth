@@ -23,7 +23,7 @@ public class PeriodicScriptRunnerActor extends BestiaPeriodicActor {
 
 	private final LoggingAdapter LOG = Logging.getLogger(getContext().system(), this);
 
-	private ScriptService scriptService;
+	private final ScriptService scriptService;
 	private long scriptId;
 
 	public PeriodicScriptRunnerActor(ScriptService scriptService) {
