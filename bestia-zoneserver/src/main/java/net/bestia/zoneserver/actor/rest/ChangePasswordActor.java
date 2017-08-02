@@ -26,7 +26,7 @@ import net.bestia.zoneserver.service.AccountService;
 public class ChangePasswordActor extends AbstractActor {
 
 	public final static String NAME = "RESTchangePassword";
-	
+
 	private final LoggingAdapter LOG = Logging.getLogger(getContext().system(), this);
 
 	private final AccountService accService;
@@ -52,7 +52,9 @@ public class ChangePasswordActor extends AbstractActor {
 
 		LOG.debug("Check data: {}", data);
 
-		final boolean wasSuccess = accService.changePassword(data);
+		final boolean wasSuccess = accService.changePassword(data.getAccountName(), 
+				data.getOldPassword(),
+				data.getNewPassword());
 
 		// Reply the message.
 		getSender().tell(wasSuccess, getSelf());
