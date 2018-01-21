@@ -1,7 +1,9 @@
-package net.bestia.entity.component;
+package net.bestia.zoneserver.actor.entity;
 
 import java.util.Objects;
 
+import net.bestia.entity.component.Component;
+import net.bestia.entity.component.ComponentActor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -56,7 +58,7 @@ public class EntityComponentActorFactory {
 
 	private ActorRef startActorByAnnotation(ActorContext ctx, Component comp) {
 		if (!comp.getClass().isAnnotationPresent(ComponentActor.class)) {
-			LOG.warn("Component {} (id: {}) has now ComponentActor annotation. Can not create Actor.",
+			LOG.warn("Component {} (id: {}) has no ComponentActor annotation. Can not create Actor.",
 					comp.getClass().getName(), comp.getId());
 			return null;
 		}
@@ -69,9 +71,10 @@ public class EntityComponentActorFactory {
 			final ActorRef actorRef = SpringExtension.actorOf(ctx,
 					actorClass,
 					null,
-					comp.getEntityId());
+					comp.getEntityId(),
+					comp.getId());
 
-			LOG.debug("Starting componenent actor: {} ({}) for entity: {}.",
+			LOG.debug("Starting ComponentActor: {} ({}) for entity: {}.",
 					actorClass.getSimpleName(),
 					comp.getId(),
 					comp.getEntityId());

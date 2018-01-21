@@ -1,6 +1,4 @@
-package net.bestia.messages.internal;
-
-import net.bestia.messages.AccountMessage;
+package net.bestia.messages;
 
 /**
  * Message coming from the client sometimes are redundant and thus need to me
