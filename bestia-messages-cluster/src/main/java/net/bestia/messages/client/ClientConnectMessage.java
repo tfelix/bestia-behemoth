@@ -1,4 +1,4 @@
-package net.bestia.messages.internal;
+package net.bestia.messages.client;
 
 import java.util.Objects;
 
@@ -18,7 +18,7 @@ public class ClientConnectMessage extends AccountMessage {
 
 	private static final long serialVersionUID = 1L;
 
-	public static enum ConnectionState {
+	public enum ConnectionState {
 		CONNECTED, DISCONNECTED, UNKNOWN
 	}
 

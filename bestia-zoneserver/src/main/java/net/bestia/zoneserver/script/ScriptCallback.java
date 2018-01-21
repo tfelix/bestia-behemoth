@@ -2,21 +2,15 @@ package net.bestia.zoneserver.script;
 
 import java.util.Objects;
 
-class ScriptIdent {
+class ScriptCallback {
 
-	private final ScriptType type;
 	private final String name;
 	private final String functionName;
 
-	public ScriptIdent(ScriptType type, String name, String functionName) {
+	public ScriptCallback(String name, String functionName) {
 
-		this.type = Objects.requireNonNull(type);
 		this.name = Objects.requireNonNull(name);
 		this.functionName = Objects.requireNonNull(functionName);
-	}
-
-	public ScriptType getType() {
-		return type;
 	}
 
 	public String getName() {
@@ -29,12 +23,12 @@ class ScriptIdent {
 
 	@Override
 	public String toString() {
-		return String.format("ScriptIdent[name: %s, type: %s, fn: %s]", name, type, functionName);
+		return String.format("ScriptCallback[name: %s, fn: %s]", name, functionName);
 	}
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(type, name, functionName);
+		return Objects.hash(name, functionName);
 	}
 
 	@Override
@@ -45,7 +39,7 @@ class ScriptIdent {
 			return false;
 		if (getClass() != obj.getClass())
 			return false;
-		ScriptIdent other = (ScriptIdent) obj;
+		ScriptCallback other = (ScriptCallback) obj;
 		if (functionName == null) {
 			if (other.functionName != null)
 				return false;
@@ -55,8 +49,6 @@ class ScriptIdent {
 			if (other.name != null)
 				return false;
 		} else if (!name.equals(other.name))
-			return false;
-		if (type != other.type)
 			return false;
 		return true;
 	}
