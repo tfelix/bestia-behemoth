@@ -27,14 +27,14 @@ import net.bestia.messages.entity.EntityComponentDeleteMessage;
  * 
  * @author Thomas Felix
  */
-public class DefaultSyncInterceptor extends BaseComponentInterceptor<Component> {
+public class ClientComponentSyncInterceptor extends BaseComponentInterceptor<Component> {
 
-	private static final Logger LOG = LoggerFactory.getLogger(DefaultSyncInterceptor.class);
+	private static final Logger LOG = LoggerFactory.getLogger(ClientComponentSyncInterceptor.class);
 	private final MessageApi msgApi;
 	private final ObjectMapper mapper = new ObjectMapper();
 
 	@Autowired
-	public DefaultSyncInterceptor(MessageApi msgApi) {
+	public ClientComponentSyncInterceptor(MessageApi msgApi) {
 		super(Component.class);
 
 		this.msgApi = Objects.requireNonNull(msgApi);
@@ -146,7 +146,7 @@ public class DefaultSyncInterceptor extends BaseComponentInterceptor<Component> 
 	 *            The class of the component to add to this system.
 	 * @return A legal name.
 	 */
-	public static String componentName(Class<? extends Component> clazz) {
+	private String componentName(Class<? extends Component> clazz) {
 		return clazz.getSimpleName()
 				.toUpperCase()
 				.replace("COMPONENT", "");

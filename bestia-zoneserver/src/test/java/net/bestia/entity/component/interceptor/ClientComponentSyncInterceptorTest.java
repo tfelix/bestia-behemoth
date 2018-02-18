@@ -13,7 +13,7 @@ import org.mockito.Mockito;
 import org.mockito.junit.MockitoJUnitRunner;
 
 @RunWith(MockitoJUnitRunner.class)
-public class DefaultSyncInterceptorTest {
+public class ClientComponentSyncInterceptorTest {
 
 	@Mock
 	private MessageApi msgApi;
@@ -24,14 +24,14 @@ public class DefaultSyncInterceptorTest {
 	@Mock
 	private Entity entity;
 
-	private DefaultSyncInterceptor interceptor;
+	private ClientComponentSyncInterceptor interceptor;
 
 	private PositionComponent positionComponent = new PositionComponent(1);
 
 	@Before
 	public void setup() {
 
-		interceptor = new DefaultSyncInterceptor(msgApi);
+		interceptor = new ClientComponentSyncInterceptor(msgApi);
 	}
 
 	@Test
