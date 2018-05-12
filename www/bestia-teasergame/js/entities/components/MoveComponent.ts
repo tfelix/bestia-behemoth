@@ -1,19 +1,14 @@
-import { Component, ComponentType } from "./Component";
-
-class Point {
-  constructor(
-    public readonly x: Number,
-    public readonly y: Number
-  ) { }
-}
+import { Component } from './Component';
+import { Point } from '../Point';
+import { ComponentType } from './ComponentType';
 
 class MoveComponent extends Component {
 
   constructor(
-    id: Number,
-    entityId: Number,
-    public latency: Number,
-    public path
+    id: number,
+    entityId: number,
+    public latency: number,
+    public path: Point[]
   ) {
     super(id, entityId, ComponentType.MOVE);
   }
