@@ -13,10 +13,13 @@ import org.mockito.junit.jupiter.MockitoExtension
 
 @ExtendWith(MockitoExtension::class)
 class ScriptServiceTest {
-  private lateinit var scriptCache: ScriptCache
+  private lateinit var scriptService: ScriptService
 
   @Mock
   private lateinit var api: ScriptRootApi
+
+  @Mock
+  private lateinit var scriptExecService: ScriptExecService
 
   private val zonserverConfig = ZoneserverConfig(
       scriptDir = "classpath:script",
@@ -25,24 +28,15 @@ class ScriptServiceTest {
       websocketPort = 1337
   )
   private lateinit var globalEnv: GlobalEnv
-  private lateinit var scriptCompiler: ScriptCompiler
-  private lateinit var scriptService: ScriptService
 
   @BeforeEach
   fun setup() {
     globalEnv = GlobalEnv(api, zonserverConfig)
-    scriptCompiler = ScriptCompiler(globalEnv)
-
-    scriptCache = ScriptCache(
-        scriptCompiler,
-        ClasspathScriptFileResolver(zonserverConfig.scriptDir)
-    )
-
-    scriptService = ScriptService(scriptCache)
+    scriptService = ScriptService(scriptExecService)
   }
 
   @Test
-  fun `callScriptMainFunction() with unknown scriptname does nothing`() {
+  fun `callScriptMainFunction() throws`() {
     assertThrows(IllegalArgumentException::class.java) {
       scriptService.callScriptMainFunction("unknownscript")
     }
