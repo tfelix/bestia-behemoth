@@ -5,7 +5,7 @@ import org.springframework.data.repository.query.Param
 import org.springframework.stereotype.Repository
 
 @Repository
-interface BestiaAttackRepository : org.springframework.data.repository.Repository<BestiaAttack, Int> {
+interface BestiaAttackRepository : org.springframework.data.repository.Repository<BestiaAttack, Long> {
 
   /**
    * Return all usable attacks for a given Bestia. The attacks are sorted by
