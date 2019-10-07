@@ -27,7 +27,6 @@ class BestiaAttack(
      *
      * @return The minimum level until the bestia can use this attack.
      */
-    @JsonProperty("mlv")
     val minLevel: Int = 0
 ) : AbstractEntity(), Serializable {
 
