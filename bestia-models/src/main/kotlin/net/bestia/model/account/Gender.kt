@@ -7,5 +7,6 @@ package net.bestia.model.account
  */
 enum class Gender {
   MALE,
-  FEMALE
+  FEMALE,
+  NEUTRAL
 }
