@@ -1,7 +1,7 @@
 package de.tfelix.bestia.worldgen.job
 
 import de.tfelix.bestia.worldgen.map.Chunk
-import de.tfelix.bestia.worldgen.noise.NoiseMap
+import de.tfelix.bestia.worldgen.noise.NoiseMap2D
 
 /**
  * This job adds a static offset value to the returned noise.
@@ -15,9 +15,9 @@ class StaticAddChunkJob(
   override val name: String
     get() = "Static add $offset"
 
-  override fun execute(chunk: Chunk, noiseMap: NoiseMap): NoiseMap {
-    chunk.getIterator.forEach {
-      noiseMap[it] = +offset
+  override fun execute(chunk: Chunk, noiseMap: NoiseMap2D): NoiseMap2D {
+    chunk.getIterator().forEach {
+      noiseMap[it] =+ offset
     }
 
     return noiseMap
