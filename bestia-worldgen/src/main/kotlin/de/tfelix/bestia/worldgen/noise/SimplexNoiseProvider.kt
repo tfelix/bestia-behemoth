@@ -1,8 +1,6 @@
 package de.tfelix.bestia.worldgen.noise
 
 import de.tfelix.bestia.worldgen.map.Point
-import de.tfelix.bestia.worldgen.noise.NoiseProvider
-import de.tfelix.bestia.worldgen.noise.OpenSimplexNoise
 
 /**
  * Provides simplex noise type generation. This simply wraps the
