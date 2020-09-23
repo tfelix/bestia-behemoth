@@ -4,32 +4,27 @@ import mu.KotlinLogging
 import net.bestia.model.account.AccountRepository
 import net.bestia.model.findOneOrThrow
 import net.bestia.zoneserver.actor.socket.LoginResponse
+import org.springframework.core.annotation.Order
+import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Component
 
 private val LOG = KotlinLogging.logger { }
 
+@Order(1)
 @Component
 class TokenLoginCheck(
-    private val authConfig: AuthenticationConfig,
     private val accountRepository: AccountRepository
 ) : LoginCheck {
-  override fun isLoginAllowedForAccount(accountId: Long, token: String): LoginResponse {
-    if (token.isEmpty()) {
-      return LoginResponse.UNAUTHORIZED
-    }
+  override fun isLoginAllowedForAccount(accountId: Long, token: String): LoginResponse? {
+    val account = accountRepository.findByIdOrNull(accountId)
+        ?: return LoginResponse.DENIED_NO_REASON
 
-    if (authConfig.rootAuthToken == token && authConfig.rootAuthToken != null) {
-      LOG.debug { "Account ID $accountId with root token ${token.take(5)}*** authenticated" }
-      return LoginResponse.SUCCESS
-    }
-
-    val account = accountRepository.findOneOrThrow(accountId)
-    if (account.loginToken == token) {
+    return if (account.loginToken == token) {
       LOG.debug { "Account ID $accountId with token ${token.take(5)}*** authenticated" }
-      return LoginResponse.SUCCESS
+      LoginResponse.SUCCESS
+    } else {
+      LOG.debug { "Account ID $accountId with token ${token.take(5)}*** not authenticated" }
+      LoginResponse.UNAUTHORIZED
     }
-
-    LOG.debug { "Account ID $accountId with token ${token.take(5)}*** not authenticated" }
-    return LoginResponse.UNAUTHORIZED
   }
 }
