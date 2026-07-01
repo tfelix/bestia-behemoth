@@ -13,7 +13,7 @@ material = SubResource("StandardMaterial3D_ikxb7")
 radius = 0.15
 height = 0.4
 
-[node name="ItemVisual" instance=ExtResource("1_vkkb1")]
+[node name="ItemVisual2" instance=ExtResource("1_vkkb1")]
 
 [node name="Sparkles" parent="." index="0"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.41833496, 0)
