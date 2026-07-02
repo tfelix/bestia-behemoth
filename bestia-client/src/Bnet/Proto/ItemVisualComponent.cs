@@ -25,13 +25,14 @@ namespace Bnet {
       byte[] descriptorData = global::System.Convert.FromBase64String(
           string.Concat(
             "Ci5tZXNzYWdlcy9jb21wb25lbnQvaXRlbV92aXN1YWxfY29tcG9uZW50LnBy",
-            "b3RvEgRibmV0IjgKE0l0ZW1WaXN1YWxDb21wb25lbnQSEQoJZW50aXR5X2lk",
-            "GAEgASgGEg4KBml0ZW1JZBgCIAEoD0IxChVuZXQuYmVzdGlhLmJuZXQucHJv",
-            "dG9CGEl0ZW1WaXN1YWxDb21wb25lbnRQcm90b2IGcHJvdG8z"));
+            "b3RvEgRibmV0IlwKE0l0ZW1WaXN1YWxDb21wb25lbnQSEQoJZW50aXR5X2lk",
+            "GAEgASgGEg8KB2l0ZW1faWQYAiABKA0SDgoGYW1vdW50GAMgASgNEhEKCXVu",
+            "aXF1ZV9pZBgEIAEoBEIxChVuZXQuYmVzdGlhLmJuZXQucHJvdG9CGEl0ZW1W",
+            "aXN1YWxDb21wb25lbnRQcm90b2IGcHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.ItemVisualComponent), global::Bnet.ItemVisualComponent.Parser, new[]{ "EntityId", "ItemId" }, null, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.ItemVisualComponent), global::Bnet.ItemVisualComponent.Parser, new[]{ "EntityId", "ItemId", "Amount", "UniqueId" }, null, null, null, null)
           }));
     }
     #endregion
@@ -75,6 +76,8 @@ namespace Bnet {
     public ItemVisualComponent(ItemVisualComponent other) : this() {
       entityId_ = other.entityId_;
       itemId_ = other.itemId_;
+      amount_ = other.amount_;
+      uniqueId_ = other.uniqueId_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -96,15 +99,39 @@ namespace Bnet {
       }
     }
 
-    /// <summary>Field number for the "itemId" field.</summary>
+    /// <summary>Field number for the "item_id" field.</summary>
     public const int ItemIdFieldNumber = 2;
-    private int itemId_;
+    private uint itemId_;
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public int ItemId {
+    public uint ItemId {
       get { return itemId_; }
       set {
         itemId_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "amount" field.</summary>
+    public const int AmountFieldNumber = 3;
+    private uint amount_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint Amount {
+      get { return amount_; }
+      set {
+        amount_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "unique_id" field.</summary>
+    public const int UniqueIdFieldNumber = 4;
+    private ulong uniqueId_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ulong UniqueId {
+      get { return uniqueId_; }
+      set {
+        uniqueId_ = value;
       }
     }
 
@@ -125,6 +152,8 @@ namespace Bnet {
       }
       if (EntityId != other.EntityId) return false;
       if (ItemId != other.ItemId) return false;
+      if (Amount != other.Amount) return false;
+      if (UniqueId != other.UniqueId) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -134,6 +163,8 @@ namespace Bnet {
       int hash = 1;
       if (EntityId != 0UL) hash ^= EntityId.GetHashCode();
       if (ItemId != 0) hash ^= ItemId.GetHashCode();
+      if (Amount != 0) hash ^= Amount.GetHashCode();
+      if (UniqueId != 0UL) hash ^= UniqueId.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -157,8 +188,16 @@ namespace Bnet {
         output.WriteFixed64(EntityId);
       }
       if (ItemId != 0) {
-        output.WriteRawTag(21);
-        output.WriteSFixed32(ItemId);
+        output.WriteRawTag(16);
+        output.WriteUInt32(ItemId);
+      }
+      if (Amount != 0) {
+        output.WriteRawTag(24);
+        output.WriteUInt32(Amount);
+      }
+      if (UniqueId != 0UL) {
+        output.WriteRawTag(32);
+        output.WriteUInt64(UniqueId);
       }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
@@ -175,8 +214,16 @@ namespace Bnet {
         output.WriteFixed64(EntityId);
       }
       if (ItemId != 0) {
-        output.WriteRawTag(21);
-        output.WriteSFixed32(ItemId);
+        output.WriteRawTag(16);
+        output.WriteUInt32(ItemId);
+      }
+      if (Amount != 0) {
+        output.WriteRawTag(24);
+        output.WriteUInt32(Amount);
+      }
+      if (UniqueId != 0UL) {
+        output.WriteRawTag(32);
+        output.WriteUInt64(UniqueId);
       }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
@@ -192,7 +239,13 @@ namespace Bnet {
         size += 1 + 8;
       }
       if (ItemId != 0) {
-        size += 1 + 4;
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(ItemId);
+      }
+      if (Amount != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(Amount);
+      }
+      if (UniqueId != 0UL) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt64Size(UniqueId);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -211,6 +264,12 @@ namespace Bnet {
       }
       if (other.ItemId != 0) {
         ItemId = other.ItemId;
+      }
+      if (other.Amount != 0) {
+        Amount = other.Amount;
+      }
+      if (other.UniqueId != 0UL) {
+        UniqueId = other.UniqueId;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -231,8 +290,16 @@ namespace Bnet {
             EntityId = input.ReadFixed64();
             break;
           }
-          case 21: {
-            ItemId = input.ReadSFixed32();
+          case 16: {
+            ItemId = input.ReadUInt32();
+            break;
+          }
+          case 24: {
+            Amount = input.ReadUInt32();
+            break;
+          }
+          case 32: {
+            UniqueId = input.ReadUInt64();
             break;
           }
         }
@@ -254,8 +321,16 @@ namespace Bnet {
             EntityId = input.ReadFixed64();
             break;
           }
-          case 21: {
-            ItemId = input.ReadSFixed32();
+          case 16: {
+            ItemId = input.ReadUInt32();
+            break;
+          }
+          case 24: {
+            Amount = input.ReadUInt32();
+            break;
+          }
+          case 32: {
+            UniqueId = input.ReadUInt64();
             break;
           }
         }
