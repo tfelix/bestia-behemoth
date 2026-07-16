@@ -25,13 +25,14 @@ namespace Bnet {
       byte[] descriptorData = global::System.Convert.FromBase64String(
           string.Concat(
             "CittZXNzYWdlcy9jb21wb25lbnQvZXhwX2NvbXBvbmVudF9zbXNnLnByb3Rv",
-            "EgRibmV0IjIKEEV4cENvbXBvbmVudFNNU0cSEQoJZW50aXR5X2lkGAEgASgG",
-            "EgsKA2V4cBgCIAEoB0IuChVuZXQuYmVzdGlhLmJuZXQucHJvdG9CFUV4cENv",
-            "bXBvbmVudFNNU0dQcm90b2IGcHJvdG8z"));
+            "EgRibmV0IlMKEEV4cENvbXBvbmVudFNNU0cSEQoJZW50aXR5X2lkGAEgASgG",
+            "EgsKA2V4cBgCIAEoBxIfChdyZXF1aXJlZF9leHBfbmV4dF9sZXZlbBgDIAEo",
+            "B0IuChVuZXQuYmVzdGlhLmJuZXQucHJvdG9CFUV4cENvbXBvbmVudFNNU0dQ",
+            "cm90b2IGcHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.ExpComponentSMSG), global::Bnet.ExpComponentSMSG.Parser, new[]{ "EntityId", "Exp" }, null, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.ExpComponentSMSG), global::Bnet.ExpComponentSMSG.Parser, new[]{ "EntityId", "Exp", "RequiredExpNextLevel" }, null, null, null, null)
           }));
     }
     #endregion
@@ -75,6 +76,7 @@ namespace Bnet {
     public ExpComponentSMSG(ExpComponentSMSG other) : this() {
       entityId_ = other.entityId_;
       exp_ = other.exp_;
+      requiredExpNextLevel_ = other.requiredExpNextLevel_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -108,6 +110,18 @@ namespace Bnet {
       }
     }
 
+    /// <summary>Field number for the "required_exp_next_level" field.</summary>
+    public const int RequiredExpNextLevelFieldNumber = 3;
+    private uint requiredExpNextLevel_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint RequiredExpNextLevel {
+      get { return requiredExpNextLevel_; }
+      set {
+        requiredExpNextLevel_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -125,6 +139,7 @@ namespace Bnet {
       }
       if (EntityId != other.EntityId) return false;
       if (Exp != other.Exp) return false;
+      if (RequiredExpNextLevel != other.RequiredExpNextLevel) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -134,6 +149,7 @@ namespace Bnet {
       int hash = 1;
       if (EntityId != 0UL) hash ^= EntityId.GetHashCode();
       if (Exp != 0) hash ^= Exp.GetHashCode();
+      if (RequiredExpNextLevel != 0) hash ^= RequiredExpNextLevel.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -160,6 +176,10 @@ namespace Bnet {
         output.WriteRawTag(21);
         output.WriteFixed32(Exp);
       }
+      if (RequiredExpNextLevel != 0) {
+        output.WriteRawTag(29);
+        output.WriteFixed32(RequiredExpNextLevel);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -178,6 +198,10 @@ namespace Bnet {
         output.WriteRawTag(21);
         output.WriteFixed32(Exp);
       }
+      if (RequiredExpNextLevel != 0) {
+        output.WriteRawTag(29);
+        output.WriteFixed32(RequiredExpNextLevel);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -192,6 +216,9 @@ namespace Bnet {
         size += 1 + 8;
       }
       if (Exp != 0) {
+        size += 1 + 4;
+      }
+      if (RequiredExpNextLevel != 0) {
         size += 1 + 4;
       }
       if (_unknownFields != null) {
@@ -211,6 +238,9 @@ namespace Bnet {
       }
       if (other.Exp != 0) {
         Exp = other.Exp;
+      }
+      if (other.RequiredExpNextLevel != 0) {
+        RequiredExpNextLevel = other.RequiredExpNextLevel;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -235,6 +265,10 @@ namespace Bnet {
             Exp = input.ReadFixed32();
             break;
           }
+          case 29: {
+            RequiredExpNextLevel = input.ReadFixed32();
+            break;
+          }
         }
       }
     #endif
@@ -256,6 +290,10 @@ namespace Bnet {
           }
           case 21: {
             Exp = input.ReadFixed32();
+            break;
+          }
+          case 29: {
+            RequiredExpNextLevel = input.ReadFixed32();
             break;
           }
         }
