@@ -27,10 +27,10 @@ namespace Bnet {
             "Ci9tZXNzYWdlcy9jb21wb25lbnQvY29tcG9uZW50X3JlbW92ZWRfc21zZy5w",
             "cm90bxIEYm5ldCJWChRDb21wb25lbnRSZW1vdmVkU01TRxIRCgllbnRpdHlf",
             "aWQYASABKAYSKwoJY29tcG9uZW50GAIgASgOMhguYm5ldC5SZW1vdmFibGVD",
-            "b21wb25lbnQqTAoSUmVtb3ZhYmxlQ29tcG9uZW50EiMKH1JFTU9WQUJMRV9D",
-            "T01QT05FTlRfVU5TUEVDSUZJRUQQABIRCg1MT0dPVVRfSU5URU5UEAFCMgoV",
-            "bmV0LmJlc3RpYS5ibmV0LnByb3RvQhlDb21wb25lbnRSZW1vdmVkU21zZ1By",
-            "b3RvYgZwcm90bzM="));
+            "b21wb25lbnQqWQoSUmVtb3ZhYmxlQ29tcG9uZW50EiMKH1JFTU9WQUJMRV9D",
+            "T01QT05FTlRfVU5TUEVDSUZJRUQQABIRCg1MT0dPVVRfSU5URU5UEAESCwoH",
+            "Q0FTVElORxACQjIKFW5ldC5iZXN0aWEuYm5ldC5wcm90b0IZQ29tcG9uZW50",
+            "UmVtb3ZlZFNtc2dQcm90b2IGcHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Bnet.RemovableComponent), }, null, new pbr::GeneratedClrTypeInfo[] {
@@ -48,6 +48,7 @@ namespace Bnet {
   public enum RemovableComponent {
     [pbr::OriginalName("REMOVABLE_COMPONENT_UNSPECIFIED")] Unspecified = 0,
     [pbr::OriginalName("LOGOUT_INTENT")] LogoutIntent = 1,
+    [pbr::OriginalName("CASTING")] Casting = 2,
   }
 
   #endregion
