@@ -26,13 +26,16 @@ namespace Bnet {
           string.Concat(
             "CiVtZXNzYWdlcy9zeXN0ZW0vb3BlcmF0aW9uX2Vycm9yLnByb3RvEgRibmV0",
             "Ii0KDk9wZXJhdGlvbkVycm9yEhsKBGNvZGUYASABKA4yDS5ibmV0Lk9wRXJy",
-            "b3Iq6gEKB09wRXJyb3ISHQoZTUFTVEVSX05BTUVfQUxSRUFEWV9UQUtFThAA",
+            "b3Iq6wIKB09wRXJyb3ISHQoZTUFTVEVSX05BTUVfQUxSRUFEWV9UQUtFThAA",
             "Eh4KGk1BU1RFUl9NQVhfTUFTVEVSU19SRUFDSEVEEAESFwoTTUFTVEVSX0lO",
             "VkFMSURfTkFNRRACEhgKFE1BU1RFUl9HRU5FUkFMX0VSUk9SEAMSHAoYRVFV",
             "SVBfU0xPVF9OT1RfQVZBSUxBQkxFEAQSGAoURVFVSVBfSVRFTV9OT1RfRk9V",
             "TkQQBRIVChFFUVVJUF9OT1RfQUxMT1dFRBAGEh4KGk1BU1RFUl9JTlZBTElE",
-            "X1NQQVdOX1BPSU5UEAdCLAoVbmV0LmJlc3RpYS5ibmV0LnByb3RvQhNPcGVy",
-            "YXRpb25FcnJvclByb3RvYgZwcm90bzM="));
+            "X1NQQVdOX1BPSU5UEAcSHgoaQUlfQ09ORklHX0JFU1RJQV9OT1RfT1dORUQQ",
+            "CBIcChhBSV9DT05GSUdfSU5WQUxJRF9TVEFOQ0UQCRIUChBNQVNURVJfTk9U",
+            "X09XTkVEEAoSGAoUTUFTVEVSX05BTUVfTUlTTUFUQ0gQCxIRCg1NQVNURVJf",
+            "SU5fVVNFEAxCLAoVbmV0LmJlc3RpYS5ibmV0LnByb3RvQhNPcGVyYXRpb25F",
+            "cnJvclByb3RvYgZwcm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Bnet.OpError), }, null, new pbr::GeneratedClrTypeInfo[] {
@@ -52,6 +55,21 @@ namespace Bnet {
     [pbr::OriginalName("EQUIP_ITEM_NOT_FOUND")] EquipItemNotFound = 5,
     [pbr::OriginalName("EQUIP_NOT_ALLOWED")] EquipNotAllowed = 6,
     [pbr::OriginalName("MASTER_INVALID_SPAWN_POINT")] MasterInvalidSpawnPoint = 7,
+    [pbr::OriginalName("AI_CONFIG_BESTIA_NOT_OWNED")] AiConfigBestiaNotOwned = 8,
+    [pbr::OriginalName("AI_CONFIG_INVALID_STANCE")] AiConfigInvalidStance = 9,
+    /// <summary>
+    /// Also answers "no such master": a client must not be able to tell an id that does not exist from
+    /// one that belongs to somebody else, or deleting becomes a way to probe for foreign master ids.
+    /// </summary>
+    [pbr::OriginalName("MASTER_NOT_OWNED")] MasterNotOwned = 10,
+    /// <summary>
+    /// The name typed into the delete confirmation does not match the master's.
+    /// </summary>
+    [pbr::OriginalName("MASTER_NAME_MISMATCH")] MasterNameMismatch = 11,
+    /// <summary>
+    /// The master is still live in the world (selected, or not finished writing itself back after a logout).
+    /// </summary>
+    [pbr::OriginalName("MASTER_IN_USE")] MasterInUse = 12,
   }
 
   #endregion
