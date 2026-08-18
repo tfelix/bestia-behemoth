@@ -26,10 +26,10 @@ namespace Bnet {
           string.Concat(
             "CidtZXNzYWdlcy9zeXN0ZW0vb3BlcmF0aW9uX3N1Y2Nlc3MucHJvdG8SBGJu",
             "ZXQiMQoQT3BlcmF0aW9uU3VjY2VzcxIdCgRjb2RlGAEgASgOMg8uYm5ldC5P",
-            "cFN1Y2Nlc3MqXgoJT3BTdWNjZXNzEhIKDk1BU1RFUl9DUkVBVEVEEAASEgoO",
+            "cFN1Y2Nlc3MqcQoJT3BTdWNjZXNzEhIKDk1BU1RFUl9DUkVBVEVEEAASEgoO",
             "TUFTVEVSX0RFTEVURUQQARITCg9DUkFGVF9TVUNDRUVERUQQAhIUChBTVFJV",
-            "Q1RVUkVfUExBQ0VEEANCLgoVbmV0LmJlc3RpYS5ibmV0LnByb3RvQhVPcGVy",
-            "YXRpb25TdWNjZXNzUHJvdG9iBnByb3RvMw=="));
+            "Q1RVUkVfUExBQ0VEEAMSEQoNQ0hBUlRfV1JJVFRFThAEQi4KFW5ldC5iZXN0",
+            "aWEuYm5ldC5wcm90b0IVT3BlcmF0aW9uU3VjY2Vzc1Byb3RvYgZwcm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Bnet.OpSuccess), }, null, new pbr::GeneratedClrTypeInfo[] {
@@ -49,6 +49,12 @@ namespace Bnet {
     /// </summary>
     [pbr::OriginalName("CRAFT_SUCCEEDED")] CraftSucceeded = 2,
     [pbr::OriginalName("STRUCTURE_PLACED")] StructurePlaced = 3,
+    /// <summary>
+    /// A survey resolved into a chart, or two charts became one. The chart itself arrives through the ordinary
+    /// inventory sync; this is what lets the window say the cast did something, since a survey over ground the
+    /// player had already charted looks identical to one that failed.
+    /// </summary>
+    [pbr::OriginalName("CHART_WRITTEN")] ChartWritten = 4,
   }
 
   #endregion
