@@ -7,6 +7,6 @@ script = ExtResource("1_script")
 item_id = 11
 name_key = "CLAY"
 description_key = "CLAY_DESC"
-weight = 25
+weight = 150
 type = 2
 level = 1
