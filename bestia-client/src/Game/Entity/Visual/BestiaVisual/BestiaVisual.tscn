@@ -197,7 +197,6 @@ texture = SubResource("ViewportTexture_castb")
 [node name="NameTag" parent="." instance=ExtResource("3_358an")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3281729, 0)
 visible = false
-text = "Blob"
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
 libraries = {
