@@ -91,6 +91,7 @@ sealed interface ZoneQuery {
     val chestPlaceId: Long? = null,
     val presetId: Long? = null,
     val careItems: OrderCareItems = OrderCareItems(),
+    val gatherFilter: OrderGatherFilter = OrderGatherFilter(),
   ) : ZoneQuery
 
   /** The master's order presets, by name. */
