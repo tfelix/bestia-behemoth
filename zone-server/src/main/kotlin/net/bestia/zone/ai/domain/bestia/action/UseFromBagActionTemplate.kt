@@ -12,6 +12,7 @@ import net.bestia.zone.ai.core.state.StateKey
 import net.bestia.zone.ai.core.state.WorldState
 import net.bestia.zone.ai.domain.bestia.BestiaDomain
 import net.bestia.zone.item.care.BagCare
+import net.bestia.zone.item.care.CareItems
 
 /**
  * Uses one item from the bestia's own bag for [need], grounding [BestiaDomain.Goals.HEAL_FROM_BAG] or
@@ -46,7 +47,8 @@ class UseFromBagActionTemplate private constructor(
 
     override fun tick(context: BtContext): Status {
       if (!begun) {
-        if (!care.use(context.world, context.entityId, need)) return Status.FAILURE
+        val items = context.memory.get(BestiaDomain.CARE_ITEMS) ?: CareItems()
+        if (!care.use(context.world, context.entityId, need, items)) return Status.FAILURE
         begun = true
       }
 
