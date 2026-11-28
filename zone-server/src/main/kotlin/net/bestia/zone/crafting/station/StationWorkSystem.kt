@@ -1,8 +1,7 @@
 package net.bestia.zone.crafting.station
 
 import net.bestia.zone.prop.CollectPropIntentSystem
-import net.bestia.zone.battle.ecs.status.WorkFatigue
-import net.bestia.zone.battle.ecs.status.StaminaConfig
+import net.bestia.zone.battle.ecs.status.LabourLedger
 import net.bestia.zone.bestia.diary.BestiaNews
 import net.bestia.zone.bestia.diary.BestiaHappened
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -63,7 +62,7 @@ class StationWorkSystem(
   private val campfires: CampfireService,
   private val clock: Clock = Clock.systemUTC(),
   private val news: BestiaNews = BestiaNews { },
-  private val fatigue: WorkFatigue = WorkFatigue(StaminaConfig()),
+  private val labour: LabourLedger = LabourLedger(),
 ) : System {
 
   // In ITEMS rather than ACTIONS so every move of the tick is done before the range check, and before the grant
@@ -76,11 +75,11 @@ class StationWorkSystem(
   override val reads: ComponentClassSet = setOf(
     Position::class, Inventory::class, CarryCapacity::class, Master::class, AiAgent::class, Level::class,
     GuildMembership::class,
-  ) + WorkFatigue.READS
+  )
   override val writes: ComponentClassSet = setOf(
     ObtainItemIntent.CreateItemIntent::class, WorkAssignment::class, SimulationAnchor::class, WorkExpLedger::class,
     GainExp::class,
-  ) + WorkFatigue.WRITES
+  )
 
   override fun update(world: World, deltaTime: Float) {
     structures.all()
@@ -156,14 +155,13 @@ class StationWorkSystem(
       return
     }
 
-    fatigue.chargeCraft(world, workerId, craftSeconds)
-
     val held = station.held.toMutableMap()
     recipe.inputTotals.forEach { (itemId, amount) -> held.merge(itemId, -amount, Int::plus) }
     val rest = station.queue.drop(1)
     val queue = if (entry.left == 1) rest else listOf(entry.copy(done = entry.done + 1)) + rest
 
     progress.seconds = 0f
+    labour.record(workerId, craftSeconds)
     structures.setStationContents(station.id, queue, held)
     structures.of(station.id)?.let(states::send)
     if (queue.isEmpty()) tell(station, BestiaHappened.Kind.QUEUE_FINISHED)
