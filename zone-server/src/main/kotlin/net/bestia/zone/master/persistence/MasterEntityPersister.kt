@@ -23,6 +23,7 @@ import net.bestia.zone.ecs.core.World
 import net.bestia.zone.identity.ecs.FactionMembership
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.persistence.EntityPersister
+import net.bestia.zone.persistence.PersistAndRemove
 import net.bestia.zone.persistence.EntitySnapshot
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.account.persistence.LearnedSkill
@@ -63,6 +64,8 @@ data class MasterSnapshot(
   val professions: List<Profession>,
   val warpMarks: List<Vec3L>,
   val faction: FactionMembership,
+  /** Taken as it leaves the world: the logout, a disconnect or the end of its disconnect protection. */
+  val leftWorld: Boolean = false,
 ) : EntitySnapshot {
 
   /** Keyed like every other write about this master, inventory included, so they land in order. */
@@ -93,7 +96,7 @@ class MasterEntityPersister(
   override val reads: ComponentClassSet = setOf(
     MasterComponent::class, Position::class, Level::class, Exp::class, SkillPoints::class,
     StatusPoints::class, BaseStatusValues::class, Health::class, Mana::class, Dead::class, KnownSkills::class,
-    Honor::class, Professions::class, WarpMarks::class, WorkExpLedger::class, FactionMembership::class,
+    Honor::class, Professions::class, WarpMarks::class, WorkExpLedger::class, FactionMembership::class, PersistAndRemove::class,
   )
 
   override fun supports(world: World, id: EntityId): Boolean =
@@ -130,6 +133,7 @@ class MasterEntityPersister(
       professions = world.get(id, Professions::class)?.held.orEmpty(),
       warpMarks = world.get(id, WarpMarks::class)?.spots.orEmpty(),
       faction = world.get(id, FactionMembership::class) ?: FactionMembership(),
+      leftWorld = world.has(id, PersistAndRemove::class),
     )
   }
 
@@ -173,6 +177,7 @@ class MasterEntityPersister(
       master.factionSwornAt = snap.faction.swornAt
       master.unswornUntil = snap.faction.unswornUntil
       master.persistedAtEpochMs = System.currentTimeMillis()
+      if (snap.leftWorld) master.loggedOutAtEpochMs = master.persistedAtEpochMs
       masterRepository.save(master)
       saveLearnedSkills(master, snap.learnedSkills)
       LOG.debug { "Persisted master ${master.id} at ${master.currentPosition} (level ${master.level})" }
