@@ -2,10 +2,10 @@ package net.bestia.zone.prop
 
 import net.bestia.zone.entity.StaticEntityKind
 import net.bestia.zone.prop.forage.ForagePicking
-import net.bestia.zone.battle.ecs.status.WorkFatigue
-import net.bestia.zone.battle.ecs.status.StaminaConfig
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.bnet.proto.OperationErrorProto
+import net.bestia.zone.battle.ecs.status.LabourLedger
+import net.bestia.zone.battle.ecs.status.StaminaConfig
 import net.bestia.zone.identity.ecs.Account
 import net.bestia.zone.item.GatheringExp
 import net.bestia.zone.ecs.core.ComponentClassSet
@@ -68,7 +68,8 @@ class CollectPropIntentSystem(
   private val outMessageProcessor: OutMessageProcessor,
   private val gatheringExp: GatheringExp,
   private val herbs: HerbPicking,
-  private val fatigue: WorkFatigue = WorkFatigue(StaminaConfig()),
+  private val stamina: StaminaConfig = StaminaConfig(),
+  private val labour: LabourLedger = LabourLedger(),
   /** Null in a test without forage: a patch then yields its `prop-kinds.yml` item. */
   private val forage: ForagePicking? = null,
 ) : System {
@@ -76,7 +77,7 @@ class CollectPropIntentSystem(
 
   override val reads: ComponentClassSet = setOf(
     Account::class, Position::class, PropPose::class, StaticVisual::class, WorldObjectIdentity::class
-  ) + GatheringExp.READS + herbs.reads + WorkFatigue.READS
+  ) + GatheringExp.READS + herbs.reads
 
   /**
    * [ObtainItemIntent.CreateItemIntent] is declared even though it is added to a *different* entity than the
@@ -86,7 +87,7 @@ class CollectPropIntentSystem(
   override val writes: ComponentClassSet = setOf(
     CollectPropIntent::class, ObtainItemIntent.CreateItemIntent::class, ObtainItemIntent.CreateItemsIntent::class,
     Animation::class
-  ) + PropRemoval.WRITES + GatheringExp.WRITES + WorkFatigue.WRITES
+  ) + PropRemoval.WRITES + GatheringExp.WRITES
 
   override fun update(world: World, deltaTime: Float) {
     world.query(CollectPropIntent::class).each { collectorId ->
@@ -146,7 +147,7 @@ class CollectPropIntentSystem(
     val intents = grants.map { (itemId, amount) -> ObtainItemIntent.CreateItemIntent(itemId, amount) }
     world.add(collectorId, intents.singleOrNull() ?: ObtainItemIntent.CreateItemsIntent(intents))
     grants.forEach { (itemId, amount) -> gatheringExp.award(world, collectorId, itemId, amount) }
-    fatigue.charge(world, collectorId, WorkFatigue.Work.GATHER)
+    labour.record(collectorId, stamina.collectLabourSeconds)
     // Bends down for it, as for a stack off the ground: nothing else says who took the crystal that just vanished.
     world.get(collectorId, Animation::class)?.startPickUp()
 
