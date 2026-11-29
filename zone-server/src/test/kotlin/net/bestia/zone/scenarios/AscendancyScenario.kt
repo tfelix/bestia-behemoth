@@ -16,6 +16,7 @@ import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.place.ecs.ProvinceService
 import net.bestia.zone.session.ConnectionInfoService
 import net.bestia.zone.util.EntityId
+import net.bestia.zone.world.WorldService
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -42,6 +43,9 @@ class AscendancyScenario : BestiaNoSocketScenario(autoClientConnect = false) {
 
   @Autowired
   private lateinit var provinces: ProvinceService
+
+  @Autowired
+  private lateinit var worldService: WorldService
 
   @Autowired
   private lateinit var world: WorldView
@@ -89,8 +93,9 @@ class AscendancyScenario : BestiaNoSocketScenario(autoClientConnect = false) {
 
   private fun provinceOf(master: EntityId): Int {
     val at = world.modify(master) { id -> get(id, Position::class)!!.toVec3L() }!!
+    val voxel = worldService.config.voxelSize
 
-    return provinces.provinceAt(at.x.toDouble(), at.y.toDouble())!!.index
+    return provinces.provinceAt(at.x * voxel, at.y * voxel)!!.index
   }
 
   /** What the deed ledger would hold after the deed, read again as a credited deed does. */

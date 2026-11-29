@@ -12,6 +12,7 @@ import net.bestia.zone.faction.deed.FactionDeed
 import net.bestia.zone.faction.persistence.DeedTally
 import net.bestia.zone.faction.persistence.DeedTallyRepository
 import net.bestia.zone.place.ecs.ProvinceService
+import net.bestia.zone.world.WorldService
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -22,7 +23,8 @@ class FactionInfluenceTest {
   private val tallies = mockk<DeedTallyRepository> { every { findAll() } answers { rows.toList() } }
   private val weeks = mockk<CovenantWeeks> { every { current() } returns THIS_WEEK }
   private val provinces = mockk<ProvinceService>()
-  private val sut = FactionInfluence(tallies, weeks, FactionConfig(), provinces, BootCompletion())
+  private val worldService = mockk<WorldService> { every { config.voxelSize } returns 2.0 }
+  private val sut = FactionInfluence(tallies, weeks, FactionConfig(), provinces, worldService, BootCompletion())
 
   @Test
   fun `the Order with the most deed points in a province dominates it`() {
@@ -68,9 +70,9 @@ class FactionInfluenceTest {
   }
 
   @Test
-  fun `the dominant Order at a spot is the one of the province around it`() {
-    every { provinces.provinceAt(30.0, 40.0) } returns Province(4, "Downs", Province.Seat(Province.SeatKind.WILD, Vec2d(0.0, 0.0), 0), listOf(0))
-    every { provinces.provinceAt(90.0, 90.0) } returns null
+  fun `the dominant Order at a voxel is the one of the province around it, in metres`() {
+    every { provinces.provinceAt(60.0, 80.0) } returns Province(4, "Downs", Province.Seat(Province.SeatKind.WILD, Vec2d(0.0, 0.0), 0), listOf(0))
+    every { provinces.provinceAt(180.0, 180.0) } returns null
     tally(FactionDeed.RIFT_SEALED, province = 4, points = 10)
 
     sut.refresh()
