@@ -428,6 +428,7 @@ ORDERS_CONDITION_3,Bag fuller than
 ORDERS_CONDITION_4,It is night
 ORDERS_CONDITION_5,It is day
 ORDERS_CONDITION_6,A stronger foe is in sight
+ORDERS_CONDITION_7,A storm is here
 ORDERS_ACTION_1,eat
 ORDERS_ACTION_2,rest at home
 ORDERS_ACTION_3,heal
@@ -435,6 +436,7 @@ ORDERS_ACTION_4,retreat
 ORDERS_ACTION_5,haul to the chest now
 ORDERS_ACTION_6,keep working
 ORDERS_ACTION_7,hold the ground
+ORDERS_ACTION_8,take shelter
 ORDERS_GATHERS,Gathers
 ORDERS_GATHER_1,Loose things
 ORDERS_GATHER_2,Plants

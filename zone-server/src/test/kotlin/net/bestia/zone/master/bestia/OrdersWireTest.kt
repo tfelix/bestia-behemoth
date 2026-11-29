@@ -32,6 +32,16 @@ class OrdersWireTest {
   }
 
   @Test
+  fun `every rule the server knows travels to the clients and back`() {
+    val every = OrderRule.Condition.entries.flatMap { condition ->
+      val threshold = if (condition.takesThreshold) 30 else null
+      condition.actions.map { OrderRule(condition, threshold, it) }
+    }
+
+    assertEquals(every, OrdersWire.rulesFrom(OrdersWire.rulesTo(every)))
+  }
+
+  @Test
   fun `a sheet with more than eight care items is refused`() {
     val tooMany = AiConfig(BestiaJob.REST, careItems = CareItems(alsoUse = (1L..9L).toList()))
 
