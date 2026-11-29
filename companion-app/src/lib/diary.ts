@@ -11,8 +11,14 @@ export const STOPPED: Record<string, string> = {
 	CHEST_FULL: 'the chest is full',
 	NO_ORE: 'there is no ore left in reach',
 	TO_FULL: 'the end of its route takes nothing more',
-	NO_ROUTE: 'a chest of its route is gone'
+	NO_ROUTE: 'a chest of its route is gone',
+	GUILD_REFUSED: 'the guild storage does not take its goods'
 };
+
+/** A chest's name, or the guild storage a carrier delivers to, which the zone names by a token. */
+export function placeName(place: string): string {
+	return place === 'GUILD_STORAGE' ? 'guild storage' : place;
+}
 
 /** "Brought 12 Log, 3 Herb to the chest", without the bestia's name, which the page shows beside it. */
 export function diaryText(line: DiaryEntry): string {
@@ -22,7 +28,7 @@ export function diaryText(line: DiaryEntry): string {
 			return `Got new orders: ${JOB_TEXT[line.reason ?? '']?.name ?? line.reason}`;
 		case 'HAULED':
 		case 'DELIVERED':
-			return `Brought ${goods(line.items)} to ${line.place ?? 'the chest'}`;
+			return `Brought ${goods(line.items)} to ${line.place ? placeName(line.place) : 'the chest'}`;
 		case 'WORK_PAUSED':
 			return `Stopped working${at}: ${STOPPED[line.reason ?? ''] ?? line.reason?.toLowerCase()}`;
 		case 'QUEUE_FINISHED':

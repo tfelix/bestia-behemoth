@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Bestia } from '#lib/api/model.ts';
-import { MAX_ITEMS, carries, changed, draftOf, fallbacksFor, gathers, mayTake, ordersOf, ruleOf, sheetOf, withItem, withSkip } from './orders';
+import { GUILD_STORAGE, MAX_ITEMS, carries, changed, draftOf, fallbacksFor, gathers, mayTake, ordersOf, routeEndOf, ruleOf, sheetOf, withItem, withRouteEnd, withSkip } from './orders';
 
 function bestia(changes: Partial<Bestia>): Bestia {
 	return {
@@ -126,6 +126,15 @@ describe('orders', () => {
 		expect(ordersOf({ ...carrier, route: { ...route, keepItemId: 46 } }).route.keepAmount).toBe(10);
 		expect(sheetOf(carrier).route?.fromPlaceId).toBe(1);
 		expect(ordersOf({ ...carrier, job: 'GATHER', fallbackJob: null }).route.carry).toEqual([]);
+	});
+
+	it('ends a route at a chest or at the guild storage, never at both', () => {
+		const route = { fromPlaceId: 1, toPlaceId: 2, toGuildStorage: false, carry: [], keepAmount: 0, leaveWhen: 'ANY' };
+		const toGuild = withRouteEnd(route, GUILD_STORAGE);
+
+		expect(routeEndOf(toGuild)).toBe(GUILD_STORAGE);
+		expect(ordersOf(draftOf(bestia({ job: 'TRANSPORT', route: toGuild }))).route).toMatchObject({ toGuildStorage: true, toPlaceId: undefined });
+		expect(withRouteEnd(toGuild, '2')).toMatchObject({ toGuildStorage: false, toPlaceId: 2 });
 	});
 
 	it('adds an item once, and no more than fit', () => {
