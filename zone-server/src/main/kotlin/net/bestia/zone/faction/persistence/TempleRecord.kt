@@ -54,4 +54,16 @@ class TempleRecord(
   @Column(nullable = false)
   @ColumnDefault("false")
   val standing: Boolean,
+
+  @Column(nullable = false)
+  @ColumnDefault("0")
+  val hp: Int,
+
+  @Column(name = "defense_level", nullable = false)
+  @ColumnDefault("0")
+  val defenseLevel: Int,
+
+  @Column(name = "defense_steps", nullable = false)
+  @ColumnDefault("0")
+  val defenseSteps: Int,
 )

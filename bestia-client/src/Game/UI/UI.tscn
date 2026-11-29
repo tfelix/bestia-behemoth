@@ -62,6 +62,7 @@
 [ext_resource type="PackedScene" path="res://Game/UI/Inn/InnPanel.tscn" id="100_inn"]
 [ext_resource type="PackedScene" path="res://Game/UI/BugReport/BugReport.tscn" id="101_bugreport"]
 [ext_resource type="PackedScene" path="res://Game/UI/Order/OrderPanel.tscn" id="102_order"]
+[ext_resource type="Script" path="res://Game/UI/Order/fortify_temple_dialog.gd" id="103_fortify"]
 
 [node name="UI" type="Control" unique_id=549600065]
 layout_mode = 3
@@ -370,6 +371,9 @@ oversampling_override = 1.0
 
 [node name="PlantEmpyriteDialog" type="ConfirmationDialog" parent="."]
 script = ExtResource("96_plantemp")
+
+[node name="FortifyTempleDialog" type="ConfirmationDialog" parent="."]
+script = ExtResource("103_fortify")
 
 [node name="WorldEnd" parent="." instance=ExtResource("99_world_end")]
 layout_mode = 1

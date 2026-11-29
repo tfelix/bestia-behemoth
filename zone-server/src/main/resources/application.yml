@@ -111,6 +111,7 @@ faction:
     store-broken: 5
     temple-built: 50
     temple-standing: 20
+    temple-razed: 60
     contested-factor: 2
   # A province's dominant Order holds the most influence there: its deeds, older weeks worth less (factions.md).
   influence:
@@ -141,6 +142,9 @@ faction:
       - { gold_bar: 10, mana_crystal: 30, cut_stone: 100 }
     hp: 30000
     defense: 60
+    hp-per-level: 3000
+    defense-per-level: 10
+    step-coins-per-level: 500
     exp-per-unit: 15
     rank-points-per-unit: 1
   advantage:
