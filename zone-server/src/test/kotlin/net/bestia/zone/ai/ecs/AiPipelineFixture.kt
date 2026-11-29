@@ -28,6 +28,7 @@ import net.bestia.zone.ai.perception.ForageSense
 import net.bestia.zone.ai.perception.GatherSense
 import net.bestia.zone.ai.perception.JobChestSense
 import net.bestia.zone.ai.perception.StationSense
+import net.bestia.zone.ai.perception.BuildSense
 import net.bestia.zone.ai.perception.StormSense
 import net.bestia.zone.crafting.station.StationWorkers
 import net.bestia.zone.ecs.core.WorldView
@@ -348,6 +349,7 @@ class AiPipelineFixture(
         JobChestSense(structureRegistry, chests, bagCare, news, placeLookup),
         PlaceSense(placeLookup),
         StationSense(structureRegistry, shaftOre, stationWorkers),
+        BuildSense(structureRegistry, news),
         ShelterSense(aoi) { at, reach -> doorsteps.filter { it.distance(at) <= reach } },
         StormSense(
           sky = { storm },

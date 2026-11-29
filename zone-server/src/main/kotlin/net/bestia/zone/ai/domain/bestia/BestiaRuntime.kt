@@ -12,6 +12,7 @@ import net.bestia.zone.ai.core.state.Blackboard
 import net.bestia.zone.ai.core.state.Drive
 import net.bestia.zone.ai.core.state.RestingWindow
 import net.bestia.zone.ai.domain.AiDomainRuntime
+import net.bestia.zone.ai.domain.bestia.action.BuildSiteActionTemplate
 import net.bestia.zone.ai.domain.bestia.action.ClaimStationActionTemplate
 import net.bestia.zone.ai.domain.bestia.action.CollectPropActionTemplate
 import net.bestia.zone.ai.domain.bestia.action.FellTreeActionTemplate
@@ -66,10 +67,11 @@ class BestiaRuntime(
 
   override val reads: ComponentClassSet =
     GatherWork.READS + FellTreeActionTemplate.READS + ChestExchange.READS + TakeFoodFromChestActionTemplate.READS +
-      ClaimStationActionTemplate.READS
+      ClaimStationActionTemplate.READS + BuildSiteActionTemplate.READS
 
   override val writes: ComponentClassSet =
-    CollectPropActionTemplate.WRITES + FellTreeActionTemplate.WRITES + ClaimStationActionTemplate.WRITES
+    CollectPropActionTemplate.WRITES + FellTreeActionTemplate.WRITES + ClaimStationActionTemplate.WRITES +
+      BuildSiteActionTemplate.WRITES
 
   override val drives: List<Drive> = BestiaDomain.DRIVES
 
@@ -140,7 +142,8 @@ class BestiaRuntime(
     BestiaJob.CRAFT -> BestiaDomain.CRAFT_AREA
     BestiaJob.MINE -> BestiaDomain.MINE_AREA
     BestiaJob.GUARD -> BestiaDomain.GUARD_AREA
-    BestiaJob.REST, BestiaJob.BUILD, BestiaJob.TRANSPORT, BestiaJob.FOLLOW -> null
+    BestiaJob.BUILD -> BestiaDomain.BUILD_AREA
+    BestiaJob.REST, BestiaJob.TRANSPORT, BestiaJob.FOLLOW -> null
   }
 
   override val mainJobIdle = Precondition(BestiaDomain::mainJobIdle)
