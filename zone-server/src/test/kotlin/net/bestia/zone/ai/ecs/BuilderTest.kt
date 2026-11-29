@@ -1,0 +1,121 @@
+package net.bestia.zone.ai.ecs
+
+import io.mockk.mockk
+import net.bestia.zone.ai.profile.AiConfig
+import net.bestia.zone.ai.profile.BestiaJob
+import net.bestia.zone.bestia.diary.BestiaHappened
+import net.bestia.zone.entity.StaticEntityKind
+import net.bestia.zone.geometry.Vec3L
+import net.bestia.zone.identity.ecs.OwnedBestia
+import net.bestia.zone.movement.ecs.Position
+import net.bestia.zone.prop.StructureEntry
+import net.bestia.zone.prop.ecs.construction.Building
+import net.bestia.zone.prop.ecs.construction.ConstructionSite
+import net.bestia.zone.prop.ecs.construction.ConstructionSystem
+import net.bestia.zone.util.EntityId
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+
+/** A bestia under BUILD orders working on its master's construction sites in its area. */
+class BuilderTest {
+
+  private lateinit var ai: AiPipelineFixture
+
+  private val home = Vec3L(0, 0, 0)
+
+  @BeforeEach
+  fun setup() {
+    ai = AiPipelineFixture()
+  }
+
+  private fun builder(job: BestiaJob = BestiaJob.BUILD, fallback: BestiaJob? = null): EntityId {
+    val id = ai.spawnMob("passive_wanderer", home, orders = AiConfig(job, fallbackJob = fallback))
+    ai.world.add(id, OwnedBestia(masterId = MASTER, playerBestiaId = id))
+    return id
+  }
+
+  private fun site(structureId: Long, at: Vec3L, masterId: Long = MASTER, seconds: Float = 600f): EntityId {
+    ai.structures.add(
+      StructureEntry(
+        structureId, StaticEntityKind.WORKBENCH, masterId, ownerAccountId = null, at, yaw = 0f,
+        totalBuildSeconds = seconds, remainingBuildSeconds = seconds,
+      )
+    )
+    return ai.world.createEntity { id ->
+      ai.world.add(id, Position.fromVec3(at))
+      ai.world.add(id, ConstructionSite(StaticEntityKind.WORKBENCH, masterId, structureId, yaw = 0f, totalSeconds = seconds))
+    }
+  }
+
+  private fun siteOf(id: EntityId): EntityId? = ai.world.get(id, Building::class)?.siteEntityId
+
+  @Test
+  fun `a builder walks to its master's site and works on it`() {
+    val id = builder()
+    val site = site(1, Vec3L(8, 0, 0))
+
+    ai.tickUntil(describe = { "it never built, standing at ${ai.positionOf(id)}" }) { siteOf(id) == site }
+
+    assertEquals("Build", ai.goalNameOf(id))
+  }
+
+  @Test
+  fun `the work it puts in raises the site`() {
+    ai.world.registerSystems(listOf(ConstructionSystem(mockk(relaxed = true), mockk(relaxed = true), ai.propKinds, emptyList())))
+    val id = builder()
+    val site = site(1, Vec3L(4, 0, 0))
+    ai.tickUntil { siteOf(id) == site }
+
+    ai.tick(times = 20 * 5)
+
+    val raised = ai.world.getOrThrow(site, ConstructionSite::class)
+    assertTrue(raised.remainingSeconds < raised.totalSeconds, "no work went into the site")
+  }
+
+  @Test
+  fun `it takes the nearest site first and leaves another master's alone`() {
+    val id = builder()
+    site(1, Vec3L(4, 0, 0), masterId = 2L)
+    val far = site(2, Vec3L(9, 0, 0))
+    val near = site(3, Vec3L(6, 0, 0))
+
+    ai.tickUntil(describe = { "it worked on ${siteOf(id)}" }) { siteOf(id) != null }
+
+    assertEquals(near, siteOf(id))
+    assertNotEquals(far, siteOf(id))
+  }
+
+  @Test
+  fun `a finished site goes into the diary once, and the builder moves on`() {
+    val id = builder()
+    val first = site(1, Vec3L(4, 0, 0))
+    val second = site(2, Vec3L(-6, 0, 0))
+    ai.tickUntil { siteOf(id) == first }
+
+    finish(first, structureId = 1)
+
+    ai.tickUntil(describe = { "it never moved on, works on ${siteOf(id)}" }) { siteOf(id) == second }
+    assertEquals(listOf("WORKBENCH"), ai.told.filter { it.kind == BestiaHappened.Kind.BUILT }.map { it.place })
+  }
+
+  @Test
+  fun `a gatherer builds once nothing is left to gather`() {
+    val id = builder(job = BestiaJob.GATHER, fallback = BestiaJob.BUILD)
+    val site = site(1, Vec3L(5, 0, 0))
+
+    ai.tickUntil(describe = { "the fallback never built" }) { siteOf(id) == site }
+  }
+
+  /** As `PlayerStructureService.completeConstruction` leaves things: the site gone, the row standing. */
+  private fun finish(site: EntityId, structureId: Long) {
+    ai.world.destroy(site)
+    ai.structures.replaceAll { if (it.id == structureId) it.copy(totalBuildSeconds = 0f, remainingBuildSeconds = 0f) else it }
+  }
+
+  private companion object {
+    const val MASTER = 7L
+  }
+}

@@ -35,6 +35,7 @@ import net.bestia.zone.ai.domain.bestia.action.FellTreeActionTemplate
 import net.bestia.zone.ai.domain.bestia.action.HaulToChestActionTemplate
 import net.bestia.zone.ai.domain.bestia.action.RetreatHomeActionTemplate
 import net.bestia.zone.ai.domain.bestia.action.ShelterActionTemplate
+import net.bestia.zone.ai.domain.bestia.action.BuildSiteActionTemplate
 import net.bestia.zone.ai.domain.bestia.action.UseFromBagActionTemplate
 import net.bestia.zone.ai.domain.bestia.action.ReturnHomeActionTemplate
 import net.bestia.zone.ai.domain.bestia.action.ReturnToMiddleActionTemplate
@@ -213,7 +214,7 @@ object BestiaDomain : AiDomainCatalogue {
 
   /** The job areas a work area place moves: every job's own, under whichever key it uses. */
   val WORK_AREAS: List<StateKey<WorkArea>>
-    get() = listOf(GATHER_AREA, CRAFT_AREA, MINE_AREA, GUARD_AREA)
+    get() = listOf(GATHER_AREA, CRAFT_AREA, MINE_AREA, GUARD_AREA, BUILD_AREA)
 
   /** An owned bestia's rules, read from the top. See [ruleSays]. */
   val RULES = StateKey<List<OrderRule>>("orderRules", retain = Blackboard.PERMANENT)
@@ -266,6 +267,18 @@ object BestiaDomain : AiDomainCatalogue {
 
   /** Where a bestia under MINE orders looks for shafts to work; absent under any other job. */
   val MINE_AREA = StateKey<WorkArea>("mineArea", retain = Blackboard.PERMANENT)
+
+  /** Where a bestia under BUILD orders works on its master's construction sites; absent under any other job. */
+  val BUILD_AREA = StateKey<WorkArea>("buildArea", retain = Blackboard.PERMANENT)
+
+  /** Its master's construction sites in its build area, nearest first. See `BuildSense`. */
+  val OPEN_SITES = StateKey<List<OpenSite>>("openSites")
+
+  /** The structure whose site it works on, so the diary hears once that site stands. See `BuildSense`. */
+  val BUILDS_STRUCTURE = StateKey<Long>("buildsStructure", retain = Blackboard.PERMANENT)
+
+  /** Saw a site through a moment ago: [Goals.BUILD] is met by one site, and wanted again once this lapses. */
+  val BUILT = StateKey<Boolean>("built", retain = 1f)
 
   /** Where a bestia under GUARD orders holds off intruders; absent under any other job. */
   val GUARD_AREA = StateKey<WorkArea>("guardArea", retain = Blackboard.PERMANENT)
@@ -398,6 +411,7 @@ object BestiaDomain : AiDomainCatalogue {
       BestiaJob.GATHER -> state.get(GATHERABLES)?.isEmpty() == true && state.get(GOODS_TO_HAUL) != true
       BestiaJob.CRAFT -> !atCraftStation(state) && state.get(OPEN_STATIONS)?.isEmpty() == true
       BestiaJob.MINE -> !atShaft(state) && state.get(OPEN_SHAFTS)?.isEmpty() == true
+      BestiaJob.BUILD -> state.get(OPEN_SITES)?.isEmpty() == true
       else -> false
     }
   }
@@ -730,6 +744,17 @@ object BestiaDomain : AiDomainCatalogue {
       desiredState = listOf(Precondition(::atShaft)),
     )
 
+    /**
+     * A builder working on its master's construction sites, one site per plan, until it stands. Over [WANDER], so
+     * idling is what it does once no site is left.
+     */
+    val BUILD = Goal(
+      name = "Build",
+      priority = priority(base = 60f),
+      availability = Precondition { s -> !s.get(OPEN_SITES).isNullOrEmpty() && !holdsWork(s) },
+      desiredState = listOf(Preconditions.equalTo(BUILT, true)),
+    )
+
     /** A guard walking back to the middle of its area once a fight is over. Over [WANDER], under the kill goals. */
     val RETURN_TO_MIDDLE = Goal(
       name = "ReturnToMiddle",
@@ -764,7 +789,7 @@ object BestiaDomain : AiDomainCatalogue {
 
     val ALL = listOf(
       EAT_VEGETATION, SLEEP, RETURN_HOME, KILL_ATTACKER, KILL_ENEMY, WANDER, HEAL_FROM_BAG, EAT_FROM_BAG, RETREAT,
-      GATHER, HAUL_TO_CHEST, RESTOCK_FOOD, CRAFT, MINE, RETURN_TO_MIDDLE, REST_AT_HOME, HELP_ALLY, SHELTER,
+      GATHER, HAUL_TO_CHEST, RESTOCK_FOOD, CRAFT, MINE, RETURN_TO_MIDDLE, REST_AT_HOME, HELP_ALLY, SHELTER, BUILD,
     )
 
     val BY_NAME = ALL.associateBy { it.name }
@@ -815,6 +840,7 @@ object BestiaDomain : AiDomainCatalogue {
     "eatFromBag" to { c -> UseFromBagActionTemplate.eat(c.care) },
     "retreatHome" to { c -> RetreatHomeActionTemplate(c.locomotion) },
     "shelter" to { c -> ShelterActionTemplate(c.locomotion) },
+    "buildSite" to { c -> BuildSiteActionTemplate(c.locomotion) },
     "collectProp" to { c -> CollectPropActionTemplate(c.locomotion) },
     "fellTree" to { c ->
       FellTreeActionTemplate(c.locomotion, c.attackExecution, c.promotion, c.aoi, c.attacks, c.labour, c.fellLabourSeconds)

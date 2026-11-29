@@ -113,7 +113,7 @@ data class AiConfig(
  * `KillAttacker` is in every job on purpose: self-defence is not an order a player gets to switch off, and an
  * owned creature that stood still while being killed would be a bug reported as one.
  *
- * Build, Transport and Follow exist so a species' list can name them; no orders take them before [isBuilt].
+ * Transport and Follow exist so a species' list can name them; no orders take them before [isBuilt].
  */
 enum class BestiaJob(
   val goalNames: Set<String>,
@@ -162,7 +162,13 @@ enum class BestiaJob(
     takesFallback = true,
   ),
 
-  BUILD(setOf("KillAttacker", "Wander", "ReturnHome", "Sleep"), takesFallback = true, isBuilt = false),
+  /** Work on the master's construction sites around home, and fetch food from the master's nearest chest. */
+  BUILD(
+    setOf("KillAttacker", "Wander", "ReturnHome", "Sleep"),
+    workGoals = listOf("Build", "RestockFood"),
+    workActions = listOf("buildSite", "takeFoodFromChest"),
+    takesFallback = true,
+  ),
   TRANSPORT(setOf("KillAttacker", "Wander", "ReturnHome", "Sleep"), takesFallback = true, isBuilt = false),
   FOLLOW(setOf("KillAttacker", "Wander", "ReturnHome", "Sleep"), takesFallback = true, isBuilt = false);
 

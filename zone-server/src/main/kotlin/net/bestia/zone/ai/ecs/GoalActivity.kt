@@ -9,6 +9,7 @@ import net.bestia.zone.bestia.diary.BestiaState
 enum class GoalActivity(val state: BestiaState, private vararg val goals: String) {
   GATHERING(BestiaState.WORKING, "Gather"),
   HAULING(BestiaState.WORKING, "HaulToChest"),
+  BUILDING(BestiaState.WORKING, "Build"),
   FETCHING_FOOD(BestiaState.RESTING, "RestockFood"),
   EATING(BestiaState.RESTING, "EatFromBag", "EatVegetation"),
   HEALING(BestiaState.RESTING, "HealFromBag"),

@@ -44,6 +44,7 @@ class JobChestSense(
     val area = context.recall(BestiaDomain.GATHER_AREA)
       ?: context.recall(BestiaDomain.CRAFT_AREA)
       ?: context.recall(BestiaDomain.MINE_AREA)
+      ?: context.recall(BestiaDomain.BUILD_AREA)
       ?: return
     val masterId = context.world.get(context.entityId, OwnedBestia::class)?.masterId ?: return
     // At a station, the chest nearest it is the one that pays its queue.
