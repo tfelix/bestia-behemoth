@@ -26,24 +26,24 @@ namespace Bnet {
           string.Concat(
             "CixtZXNzYWdlcy9mYWN0aW9uL2ZhY3Rpb25fc3RhbmRpbmdfc21zZy5wcm90",
             "bxIEYm5ldBo1bWVzc2FnZXMvY29tcG9uZW50L2ZhY3Rpb25fYmFkZ2VfY29t",
-            "cG9uZW50X3Ntc2cucHJvdG8iggIKE0ZhY3Rpb25TdGFuZGluZ1NNU0cSIAoH",
+            "cG9uZW50X3Ntc2cucHJvdG8ilQIKE0ZhY3Rpb25TdGFuZGluZ1NNU0cSIAoH",
             "ZmFjdGlvbhgBIAEoDjIPLmJuZXQuRmFjdGlvbklkEgwKBHJhbmsYAiABKAUS",
             "EwoLcmFua19wb2ludHMYAyABKAMSGAoQbmV4dF9yYW5rX3BvaW50cxgEIAEo",
             "AxIMCgR3ZWVrGAUgASgFEhAKCGZvb3Rob2xkGAYgASgIEh8KBGJhcnMYByAD",
             "KAsyES5ibmV0LkNvdmVuYW50QmFyEicKDmNpcmNsZV9vcHBvc2VzGAggASgO",
             "Mg8uYm5ldC5GYWN0aW9uSWQSIgoJYXNjZW5kYW50GAkgAygOMg8uYm5ldC5G",
-            "YWN0aW9uSWQikgEKC0NvdmVuYW50QmFyEiAKB2ZhY3Rpb24YASABKA4yDy5i",
-            "bmV0LkZhY3Rpb25JZBINCgVzY29yZRgCIAEoAxINCgVxdW90YRgDIAEoAxIp",
-            "CglsYXN0X3dlZWsYBCABKA4yFi5ibmV0LkNvdmVuYW50UmVzdWx0SWQSGAoQ",
-            "YWR2YW50YWdlX3BvaW50cxgFIAEoBSp6ChBDb3ZlbmFudFJlc3VsdElkEhEK",
-            "DUNPVkVOQU5UX05PTkUQABIVChFDT1ZFTkFOVF9GT09USE9MRBABEhMKD0NP",
-            "VkVOQU5UX01JU1NFRBACEhAKDENPVkVOQU5UX01FVBADEhUKEUNPVkVOQU5U",
-            "X0VYQ0VFREVEEARCMQoVbmV0LmJlc3RpYS5ibmV0LnByb3RvQhhGYWN0aW9u",
-            "U3RhbmRpbmdTbXNnUHJvdG9iBnByb3RvMw=="));
+            "YWN0aW9uSWQSEQoJdF9wZXJjZW50GAogASgFIpIBCgtDb3ZlbmFudEJhchIg",
+            "CgdmYWN0aW9uGAEgASgOMg8uYm5ldC5GYWN0aW9uSWQSDQoFc2NvcmUYAiAB",
+            "KAMSDQoFcXVvdGEYAyABKAMSKQoJbGFzdF93ZWVrGAQgASgOMhYuYm5ldC5D",
+            "b3ZlbmFudFJlc3VsdElkEhgKEGFkdmFudGFnZV9wb2ludHMYBSABKAUqegoQ",
+            "Q292ZW5hbnRSZXN1bHRJZBIRCg1DT1ZFTkFOVF9OT05FEAASFQoRQ09WRU5B",
+            "TlRfRk9PVEhPTEQQARITCg9DT1ZFTkFOVF9NSVNTRUQQAhIQCgxDT1ZFTkFO",
+            "VF9NRVQQAxIVChFDT1ZFTkFOVF9FWENFRURFRBAEQjEKFW5ldC5iZXN0aWEu",
+            "Ym5ldC5wcm90b0IYRmFjdGlvblN0YW5kaW5nU21zZ1Byb3RvYgZwcm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Bnet.FactionBadgeComponentSmsgReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Bnet.CovenantResultId), }, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.FactionStandingSMSG), global::Bnet.FactionStandingSMSG.Parser, new[]{ "Faction", "Rank", "RankPoints", "NextRankPoints", "Week", "Foothold", "Bars", "CircleOpposes", "Ascendant" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.FactionStandingSMSG), global::Bnet.FactionStandingSMSG.Parser, new[]{ "Faction", "Rank", "RankPoints", "NextRankPoints", "Week", "Foothold", "Bars", "CircleOpposes", "Ascendant", "TPercent" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.CovenantBar), global::Bnet.CovenantBar.Parser, new[]{ "Faction", "Score", "Quota", "LastWeek", "AdvantagePoints" }, null, null, null, null)
           }));
     }
@@ -110,6 +110,7 @@ namespace Bnet {
       bars_ = other.bars_.Clone();
       circleOpposes_ = other.circleOpposes_;
       ascendant_ = other.ascendant_.Clone();
+      tPercent_ = other.tPercent_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -237,6 +238,21 @@ namespace Bnet {
       get { return ascendant_; }
     }
 
+    /// <summary>Field number for the "t_percent" field.</summary>
+    public const int TPercentFieldNumber = 10;
+    private int tPercent_;
+    /// <summary>
+    /// Where the world stands against its life span, in percent: the World Gauge. 0 unless the gauge was read.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int TPercent {
+      get { return tPercent_; }
+      set {
+        tPercent_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -261,6 +277,7 @@ namespace Bnet {
       if(!bars_.Equals(other.bars_)) return false;
       if (CircleOpposes != other.CircleOpposes) return false;
       if(!ascendant_.Equals(other.ascendant_)) return false;
+      if (TPercent != other.TPercent) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -277,6 +294,7 @@ namespace Bnet {
       hash ^= bars_.GetHashCode();
       if (CircleOpposes != global::Bnet.FactionId.FactionNone) hash ^= CircleOpposes.GetHashCode();
       hash ^= ascendant_.GetHashCode();
+      if (TPercent != 0) hash ^= TPercent.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -325,6 +343,10 @@ namespace Bnet {
         output.WriteEnum((int) CircleOpposes);
       }
       ascendant_.WriteTo(output, _repeated_ascendant_codec);
+      if (TPercent != 0) {
+        output.WriteRawTag(80);
+        output.WriteInt32(TPercent);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -365,6 +387,10 @@ namespace Bnet {
         output.WriteEnum((int) CircleOpposes);
       }
       ascendant_.WriteTo(ref output, _repeated_ascendant_codec);
+      if (TPercent != 0) {
+        output.WriteRawTag(80);
+        output.WriteInt32(TPercent);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -398,6 +424,9 @@ namespace Bnet {
         size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) CircleOpposes);
       }
       size += ascendant_.CalculateSize(_repeated_ascendant_codec);
+      if (TPercent != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeInt32Size(TPercent);
+      }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
       }
@@ -433,6 +462,9 @@ namespace Bnet {
         CircleOpposes = other.CircleOpposes;
       }
       ascendant_.Add(other.ascendant_);
+      if (other.TPercent != 0) {
+        TPercent = other.TPercent;
+      }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
 
@@ -489,6 +521,10 @@ namespace Bnet {
             ascendant_.AddEntriesFrom(input, _repeated_ascendant_codec);
             break;
           }
+          case 80: {
+            TPercent = input.ReadInt32();
+            break;
+          }
         }
       }
     #endif
@@ -543,6 +579,10 @@ namespace Bnet {
           case 74:
           case 72: {
             ascendant_.AddEntriesFrom(ref input, _repeated_ascendant_codec);
+            break;
+          }
+          case 80: {
+            TPercent = input.ReadInt32();
             break;
           }
         }

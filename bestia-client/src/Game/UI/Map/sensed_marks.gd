@@ -7,7 +7,7 @@ extends RefCounted
 ## The proto's SenseKind, in its order.
 enum Kind {
 	ORE, HERBS, TIMBER, GAME, HOLLOW, MANA, BINDING_FIRED, EMPYRITE_SEED_FOUND, EMPYRITE_SEED, OMEN, EVENT,
-	SEAL_STONE, RIFT_KNOT, MANA_MEASURE, RALLY,
+	SEAL_STONE, RIFT_KNOT, MANA_MEASURE, RALLY, OPEN_RIFT,
 }
 
 const _COLOURS := {
@@ -26,6 +26,7 @@ const _COLOURS := {
 	Kind.RIFT_KNOT: Color(0.85, 0.25, 0.35),
 	Kind.MANA_MEASURE: Color(0.72, 0.52, 1.0),
 	Kind.RALLY: Color(1.0, 0.85, 0.3),
+	Kind.OPEN_RIFT: Color(0.95, 0.35, 0.5),
 }
 
 ## How far an Observation mark may be shown: the proto's size_metres for SENSE_EVENT.
@@ -131,6 +132,8 @@ static func name_of(mark: Dictionary) -> String:
 		return tr_static("SENSE_MANA_MEASURE") % [int(mark["ref_id"]), tr_static("SENSE_MANA_TIER_" + str(mark["label"]))]
 	if int(mark["kind"]) == Kind.RALLY:
 		return tr_static("SENSE_RALLY") % str(mark["label"])
+	if int(mark["kind"]) == Kind.OPEN_RIFT:
+		return tr_static("SENSE_OPEN_RIFT") % int(mark["ref_id"])
 	if int(mark["kind"]) == Kind.EMPYRITE_SEED and str(mark["label"]).is_empty():
 		return tr_static("SENSE_EMPYRITE_SEED")
 	return str(mark["label"])

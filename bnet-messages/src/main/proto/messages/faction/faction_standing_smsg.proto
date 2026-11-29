@@ -23,6 +23,8 @@ message FactionStandingSMSG {
   FactionId circle_opposes = 8;
   // The Orders that met their Covenant last week, so their Ascendancy holds everywhere this week.
   repeated FactionId ascendant = 9;
+  // Where the world stands against its life span, in percent: the World Gauge. 0 unless the gauge was read.
+  int32 t_percent = 10;
 }
 
 // One Order's Covenant this week. The quota is what the week asks so far; it is fixed when the week ends.
