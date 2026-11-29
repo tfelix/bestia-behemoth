@@ -49,7 +49,7 @@ class ConstructionSystem(
   private val completionByKind = completions.associateBy { it.kind }
   override val phase = Phase.ACTIONS
 
-  override val reads: ComponentClassSet = setOf(Position::class, Dead::class) + SiteWorkers.READS
+  override val reads: ComponentClassSet = setOf(Position::class, Dead::class, ProgressCap::class) + SiteWorkers.READS
 
   /**
    * The last five are what [PlayerStructureService.completeConstruction] puts on the *static prop* it raises,
@@ -91,14 +91,15 @@ class ConstructionSystem(
 
     world.query(ConstructionSite::class).each { siteId ->
       val site = get<ConstructionSite>()
-      val workers = workersPerSite[siteId] ?: 0
+      val workLeft = world.get(siteId, ProgressCap::class)?.let { site.secondsUntil(it.share) } ?: Float.MAX_VALUE
+      val workers = if (workLeft > 0f) workersPerSite[siteId] ?: 0 else 0
 
       site.active = workers > 0
       if (workers == 0) return@each
 
       // Linear in the number of builders: two people raise a workbench in half the time. The per-worker rate
       // is where a skill or a buff will eventually multiply.
-      site.work(deltaTime * workers)
+      site.work(minOf(deltaTime * workers, workLeft))
       rampHealth(world, siteId, site)
 
       if (site.hasElapsed()) {
