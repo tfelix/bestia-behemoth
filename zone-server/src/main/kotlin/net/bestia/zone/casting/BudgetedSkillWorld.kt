@@ -700,6 +700,36 @@ class BudgetedSkillWorld(
     return services.sealUnbinding?.unbind(world, casterId, at) ?: false
   }
 
+  override fun walkTempleRoad(): Boolean {
+    budget.charge()
+
+    return services.orderTemples?.walkTempleRoad(world, casterId) ?: false
+  }
+
+  override fun holdTempleRite(rite: TempleRite): Boolean {
+    budget.charge()
+
+    return services.orderTemples?.holdRite(world, casterId, rite) ?: false
+  }
+
+  override fun readTheFlux() {
+    budget.charge()
+
+    services.orderTemples?.readTheFlux(world, casterId)
+  }
+
+  override fun keepVigil() {
+    budget.charge(SPAWN_OPS)
+
+    services.orderTemples?.keepVigil(world, casterId)
+  }
+
+  override fun readWorldGauge() {
+    budget.charge()
+
+    services.orderTemples?.readWorldGauge(world, casterId)
+  }
+
   override fun measureMana() {
     budget.charge()
 

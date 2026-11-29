@@ -2584,6 +2584,110 @@ skills:
       The Order of Eternity holds a rift's seal window open 15 minutes longer, once per window. Cast it at the
       gate while the window is open. Needs rank 4 in Eternity. Cooldown 300s.
 
+  - id: 1507
+    identifier: FACTION_TEMPLE_ROAD
+    name: Temple Road
+    script: FactionTempleRoad
+    targetType: FRIENDLY
+    needsLineOfSight: false
+    manaCost: 40
+    castTime: 6.0
+    cooldown: 3600
+    description: |
+      Takes you back to your Order's nearest temple. Needs rank 2 in any Order. Cooldown 60min.
+
+  - id: 1508
+    identifier: FACTION_FLUX_RITE
+    name: Flux Rite
+    script: FactionFluxRite
+    targetType: FRIENDLY
+    needsLineOfSight: false
+    manaCost: 60
+    castTime: 6.0
+    cooldown: 3600
+    description: |
+      The Order of Chaos raises the mana of the land around its temple. Cast at your Order's temple, with the
+      charge of a ritual. Needs rank 2 in Chaos. Cooldown 60min.
+
+  - id: 1509
+    identifier: FACTION_QUIET_RITE
+    name: Quiet Rite
+    script: FactionQuietRite
+    targetType: FRIENDLY
+    needsLineOfSight: false
+    manaCost: 60
+    castTime: 6.0
+    cooldown: 3600
+    description: |
+      The Order of Eternity lowers the mana of the land around its temple. Cast at your Order's temple, with the
+      charge of a ritual. Needs rank 2 in Eternity. Cooldown 60min.
+
+  - id: 1510
+    identifier: FACTION_COUNTERWEIGHT
+    name: Counterweight
+    script: FactionCounterweight
+    targetType: FRIENDLY
+    needsLineOfSight: false
+    manaCost: 60
+    castTime: 6.0
+    cooldown: 3600
+    description: |
+      The Order of the Circle moves the mana of the land around its temple toward the band, up where it is low and
+      down where it is high. Cast at your Order's temple, with the charge of a ritual. Needs rank 3 in the Circle.
+      Cooldown 60min.
+
+  - id: 1511
+    identifier: FACTION_READ_THE_FLUX
+    name: Read the Flux
+    script: FactionReadTheFlux
+    targetType: FRIENDLY
+    needsLineOfSight: false
+    manaCost: 10
+    castTime: 2.0
+    cooldown: 30
+    description: |
+      Reads the mana of the land around your Order's temple, exactly. Cast at your Order's temple. Needs rank 1 in
+      any Order. Cooldown 30s.
+
+  - id: 1512
+    identifier: FACTION_VIGIL
+    name: Vigil
+    script: FactionVigil
+    targetType: FRIENDLY
+    needsLineOfSight: false
+    manaCost: 20
+    castTime: 2.0
+    cooldown: 60
+    description: |
+      The Order of Eternity keeps watch: every open rift in the temple's province shows for two minutes, and how often
+      Chaos kindled it. Cast at your Order's temple. Needs rank 3 in Eternity. Cooldown 60s.
+
+  - id: 1513
+    identifier: FACTION_WORLD_GAUGE
+    name: World Gauge
+    script: FactionWorldGauge
+    targetType: FRIENDLY
+    needsLineOfSight: false
+    manaCost: 20
+    castTime: 2.0
+    cooldown: 60
+    description: |
+      Shows where the world stands against its life span, and how all three Orders do in this Covenant week. Cast at
+      your Order's citadel. Needs rank 4 in any Order. Cooldown 60s.
+
+  - id: 1514
+    identifier: FACTION_TRUE_HOUR
+    name: True Hour
+    script: FactionTrueHour
+    targetType: FRIENDLY
+    needsLineOfSight: false
+    manaCost: 40
+    castTime: 3.0
+    cooldown: 300
+    description: |
+      The Order of the Circle reads the World Gauge anywhere, without a citadel near. Needs rank 4 in the Circle.
+      Cooldown 300s.
+
 # BESTIA SKILLS (2000 and up, see master_skill_tree.yml / skill-system SKILL.md)
   - id: 2000
     identifier: ember

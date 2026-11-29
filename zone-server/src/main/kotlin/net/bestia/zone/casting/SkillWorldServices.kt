@@ -83,4 +83,5 @@ class SkillWorldServices(
   val orderSenses: OrderSenses? = null,
   val riftBulwarking: RiftBulwarking? = null,
   val sealUnbinding: SealUnbinding? = null,
+  val orderTemples: OrderTemples? = null,
 )

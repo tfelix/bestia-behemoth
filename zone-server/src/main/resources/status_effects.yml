@@ -1173,3 +1173,25 @@ statusEffects:
     isSyncedToClient: true
     dispellable: false
     script: CircleAdvantage
+
+  # A temple's Blessing: an hour for a member who prayed at its Order's temple, see TempleInteraction.
+  - id: 322
+    identifier: CHAOS_BLESSING
+    polarity: BUFF
+    showIcon: true
+    isSyncedToClient: true
+    script: ChaosBlessing
+
+  - id: 323
+    identifier: ETERNITY_BLESSING
+    polarity: BUFF
+    showIcon: true
+    isSyncedToClient: true
+    script: EternityBlessing
+
+  - id: 324
+    identifier: CIRCLE_BLESSING
+    polarity: BUFF
+    showIcon: true
+    isSyncedToClient: true
+    script: CircleBlessing

@@ -1100,3 +1100,19 @@ SKILL_1505_DESC,"The Order of Chaos breaks a seal stone. The mana its rift gathe
 the stone. Needs rank 4 in Chaos. Cooldown 30min."
 SKILL_1506_DESC,"The Order of Eternity holds a rift's seal window open 15 minutes longer, once per window. Cast it at the
 gate while the window is open. Needs rank 4 in Eternity. Cooldown 300s."
+SKILL_1507_DESC,Takes you back to your Order's nearest temple. Needs rank 2 in any Order. Cooldown 60min.
+SKILL_1508_DESC,"The Order of Chaos raises the mana of the land around its temple. Cast at your Order's temple, with the
+charge of a ritual. Needs rank 2 in Chaos. Cooldown 60min."
+SKILL_1509_DESC,"The Order of Eternity lowers the mana of the land around its temple. Cast at your Order's temple, with the
+charge of a ritual. Needs rank 2 in Eternity. Cooldown 60min."
+SKILL_1510_DESC,"The Order of the Circle moves the mana of the land around its temple toward the band, up where it is low and
+down where it is high. Cast at your Order's temple, with the charge of a ritual. Needs rank 3 in the Circle.
+Cooldown 60min."
+SKILL_1511_DESC,"Reads the mana of the land around your Order's temple, exactly. Cast at your Order's temple. Needs rank 1 in
+any Order. Cooldown 30s."
+SKILL_1512_DESC,"The Order of Eternity keeps watch: every open rift in the temple's province shows for two minutes, and how often
+Chaos kindled it. Cast at your Order's temple. Needs rank 3 in Eternity. Cooldown 60s."
+SKILL_1513_DESC,"Shows where the world stands against its life span, and how all three Orders do in this Covenant week. Cast at
+your Order's citadel. Needs rank 4 in any Order. Cooldown 60s."
+SKILL_1514_DESC,"The Order of the Circle reads the World Gauge anywhere, without a citadel near. Needs rank 4 in the Circle.
+Cooldown 300s."

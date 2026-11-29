@@ -5,7 +5,7 @@ import net.bestia.zone.account.persistence.MasterRepository
 import net.bestia.zone.chat.ChatSMSG
 import net.bestia.zone.chat.ChatType
 import net.bestia.zone.chat.net.ChatCMSG
-import net.bestia.zone.faction.net.FactionStandingSMSG
+import net.bestia.zone.faction.covenant.FactionStandingSMSG
 import net.bestia.zone.faction.net.RequestFactionStandingCMSG
 import net.bestia.zone.session.ConnectionInfoService
 import org.junit.jupiter.api.AfterAll

@@ -113,6 +113,7 @@ faction:
     temple-standing: 20
     temple-razed: 60
     citadel-standing: 60
+    temple-rite: 8
     contested-factor: 2
   # A province's dominant Order holds the most influence there: its deeds, older weeks worth less (factions.md).
   influence:
@@ -155,6 +156,13 @@ faction:
       - { cut_stone: 600, plank: 360, nails: 180 }
       - { brick: 900, iron_ingot: 180, glass: 120 }
       - { gold_bar: 30, mana_crystal: 90, cut_stone: 300 }
+    # A temple's services: its skills need a member this near, prayer blesses, rites move the province's mana.
+    reach-tiles: 20
+    blessing-percent: 2
+    rite-motes: 3000
+    rite-radius-metres: 1500
+    mana-band-low: 0.45
+    mana-band-high: 0.55
     exp-per-unit: 15
     rank-points-per-unit: 1
   advantage:

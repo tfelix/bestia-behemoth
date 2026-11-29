@@ -230,6 +230,7 @@ func _ready() -> void:
 	ConnectionManager.gm_mana_layer_received.connect(_minimap.set_gm_mana_layer)
 	ConnectionManager.gm_mana_layer_received.connect(_map_overlay.set_gm_mana_layer)
 	ConnectionManager.war_zones_received.connect(_show_war_zones)
+	ConnectionManager.faction_standing_received.connect(_on_faction_standing)
 
 	# Clicking an own Breeding Farm or Incubator is what opens it. Placing an egg picks it from the bag.
 	(_breeding_farm_win.get_content() as BreedingFarmPanel).farm_opened.connect(
@@ -694,6 +695,12 @@ func _on_master_profile_compendium_win_toggled() -> void:
 
 func _on_master_profile_order_win_toggled() -> void:
 	_order_win.visible = !_order_win.visible
+
+
+## The World Gauge answers with the Order window's own message, so reading it opens the window.
+func _on_faction_standing(message: FactionStandingSMSG) -> void:
+	if message.TPercent > 0:
+		_order_win.visible = true
 
 
 func _on_master_profile_letters_win_toggled() -> void:
