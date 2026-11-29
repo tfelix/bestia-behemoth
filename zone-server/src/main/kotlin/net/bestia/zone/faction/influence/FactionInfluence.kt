@@ -7,6 +7,7 @@ import net.bestia.zone.faction.deed.CovenantWeeks
 import net.bestia.zone.faction.persistence.DeedTallyRepository
 import net.bestia.zone.place.ecs.ProvinceService
 import net.bestia.zone.world.WorldRecreatedEvent
+import net.bestia.zone.world.WorldService
 import org.springframework.context.event.EventListener
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Component
@@ -24,6 +25,7 @@ class FactionInfluence(
   private val weeks: CovenantWeeks,
   private val config: FactionConfig,
   private val provinces: ProvinceService,
+  private val worldService: WorldService,
   private val boot: BootCompletion,
 ) {
 
@@ -34,8 +36,10 @@ class FactionInfluence(
     return dominant[province]
   }
 
+  /** The dominant Order of the province around a voxel position. Provinces are laid out in metres. */
   fun dominantAt(x: Long, y: Long): Faction? {
-    val province = provinces.provinceAt(x.toDouble(), y.toDouble()) ?: return null
+    val voxel = worldService.config.voxelSize
+    val province = provinces.provinceAt(x * voxel, y * voxel) ?: return null
 
     return dominantIn(province.index)
   }
