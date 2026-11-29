@@ -12,6 +12,7 @@ const DOING: Record<string, string> = {
 	HEALING: 'Tending its wounds',
 	FIGHTING: 'Fighting',
 	RETREATING: 'Retreating home',
+	SHELTERING: 'Sheltering from the storm',
 	RESTING_AT_HOME: 'Resting at home',
 	SLEEPING: 'Sleeping',
 	GUARDING: 'Guarding its area',

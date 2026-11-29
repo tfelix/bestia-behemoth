@@ -48,7 +48,7 @@ class StationSense(
     }
     // From the registry rather than its WorkAssignment, which lands only at the end of the tick that claimed it.
     val workplace = structures.workplaceOf(owned.playerBestiaId)
-      ?.takeUnless { worksForFallback(context, it) || restsAtHome(context) }
+      ?.takeUnless { worksForFallback(context, it) || restsAtHome(context) || shelters(context) }
 
     context.remember(BestiaDomain.AT_WORK, workplace != null)
     context.remember(BestiaDomain.AT_SHAFT, workplace?.kind == StaticEntityKind.MINING_SHAFT)
@@ -72,6 +72,15 @@ class StationSense(
   /** Told by a rule to rest at home: the station is put down until the rule stops holding. */
   private fun restsAtHome(context: SenseContext): Boolean {
     if (!BestiaDomain.ruleSays(context.agent.memory.snapshot(), OrderRule.Action.REST_AT_HOME)) return false
+
+    claims.quit(context.world, context.entityId)
+    return true
+  }
+
+  /** Caught by a storm at a station with no roof over it: the station is put down until the storm passes. */
+  private fun shelters(context: SenseContext): Boolean {
+    val memory = context.agent.memory
+    if (!BestiaDomain.seeksShelter(memory.snapshot()) || memory.get(BestiaDomain.UNDER_ROOF) == true) return false
 
     claims.quit(context.world, context.entityId)
     return true

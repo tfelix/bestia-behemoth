@@ -13,6 +13,7 @@ import net.bestia.zone.townsfolk.TownsfolkRegard
 import net.bestia.zone.identity.ecs.Master
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.util.EntityId
+import net.bestia.zone.world.settlement.ShelterDoors
 import org.springframework.stereotype.Component
 import net.bestia.zone.ai.perception.Sense
 import net.bestia.zone.ai.perception.SenseContext

@@ -14,6 +14,7 @@ enum class GoalActivity(val state: BestiaState, private vararg val goals: String
   HEALING(BestiaState.RESTING, "HealFromBag"),
   FIGHTING(BestiaState.FIGHTING, "KillAttacker", "KillEnemy", "HelpAlly"),
   RETREATING(BestiaState.SHELTERING, "Retreat"),
+  SHELTERING(BestiaState.SHELTERING, "Shelter"),
   RESTING_AT_HOME(BestiaState.RESTING, "RestAtHome"),
   SLEEPING(BestiaState.RESTING, "Sleep");
 
