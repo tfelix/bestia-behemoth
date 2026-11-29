@@ -26,6 +26,7 @@ import net.bestia.zone.world.stream.ChunkService
 import net.bestia.zone.battle.StatusEffectService
 import net.bestia.zone.identity.ecs.Master
 import net.bestia.zone.identity.ecs.OwnedBestia
+import net.bestia.zone.structure.Roofs
 import net.bestia.zone.util.EntityId
 import net.bestia.zone.world.mana.ManaTier
 import net.bestia.zone.world.mana.ManaTiers
@@ -39,7 +40,7 @@ import org.springframework.stereotype.Component as SpringComponent
  *
  * ### Shelter, and the one weather that ignores it
  *
- * `LocalTemperature` already damps the diurnal and weather terms under a roof, so a sheltered player simply
+ * `LocalTemperature` damps the diurnal and weather terms under a roof (see [Roofs]), so a sheltered player simply
  * gets a milder temperature rather than a special case here. `WeatherKind.MANA_STORM` is exempt from that
  * damping at the source, which is what gives a roof a limit and `WEATHER_RESISTANCE` something to be for.
  */
@@ -53,6 +54,7 @@ class EnvironmentalExposureSystem(
   private val manaTiers: ManaTiers? = null,
   private val statusEffects: StatusEffectService? = null,
   private val corruption: CorruptionExposure? = null,
+  private val roofs: Roofs? = null,
 ) : System {
   override val phase = Phase.UPKEEP
 
@@ -133,10 +135,12 @@ class EnvironmentalExposureSystem(
       val camping = if (camp != null) Camped.TOLERANCE_CELSIUS else 0.0
       val low = config.comfortLowCelsius - tolerance - warmth - camping
       val high = config.comfortHighCelsius + tolerance + coolness + camping
-      val excess = when {
-        air < low -> low - air
-        air > high -> air - high
-        else -> 0.0
+      // The roof is looked for only once the open air is too cold or too hot: most of the world needs no lookup.
+      val inTheOpen = excessOf(air, low, high)
+      val excess = if (inTheOpen > 0.0 && roofs?.isRoofedAt(position.toVec3L()) == true) {
+        excessOf(weatherService.underRoofAt(position.x, position.y, ground).temperature.airCelsius, low, high)
+      } else {
+        inTheOpen
       }
       if (excess <= 0.0) return@each
       stamina.exposedAtTick = world.tickCount
@@ -185,6 +189,15 @@ class EnvironmentalExposureSystem(
 
     val level = if (corrupted >= WITHERING_HARD_FROM) 2 else 1
     statusEffects?.applyEffect(world, entityId, StatusEffectId.WITHERING, level = level)
+  }
+
+  /** Degrees outside the comfort band, zero inside it. */
+  private fun excessOf(air: Double, low: Double, high: Double): Double {
+    return when {
+      air < low -> low - air
+      air > high -> air - high
+      else -> 0.0
+    }
   }
 
   /** For the counters to be visible without a debugger; a stuck zero is the shipped-dead signal. */

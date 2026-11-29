@@ -73,6 +73,25 @@ class EnvironmentalExposureSystemTest {
   }
 
   @Test
+  fun `a roof keeps the storm's cold off and the open sky does not`() {
+    val weather = coldAt(-15.0)
+    every { weather.underRoofAt(any(), any(), any()) } returns WeatherAt(0, mockk(relaxed = true), Temperature(airCelsius = 15.0))
+    val roofed = Vec3L(10, 10, 0)
+    val sheltering = EnvironmentalExposureSystem(
+      weather, readyChunks(), ExposureConfig(), mockk(relaxed = true), WorldRulesConfig(tickRate = 20),
+      roofs = { it == roofed },
+    )
+    val stormWorld = testWorld(systems = listOf(sheltering))
+    val underRoof = stormWorld.exhausted(at = roofed)
+    val outside = stormWorld.exhausted(at = Vec3L(20, 10, 0))
+
+    repeat(sheltering.periodTicks.toInt()) { stormWorld.tick(DELTA) }
+
+    assertEquals(HEALTH, stormWorld.getOrThrow(underRoof, Health::class).current)
+    assertTrue(stormWorld.getOrThrow(outside, Health::class).current < HEALTH, "the open sky must still bite")
+  }
+
+  @Test
   fun `a master in mana at the Sickness tier falls ill and a bestia beside them does not`() {
     val tiers = mockk<ManaTiers> { every { tierAt(any()) } returns ManaTier.SICKNESS }
     val statusEffects = mockk<StatusEffectService>(relaxed = true)
@@ -115,9 +134,9 @@ class EnvironmentalExposureSystemTest {
     return world.exhausted()
   }
 
-  private fun World.exhausted(status: StatusEffectId? = null): EntityId {
+  private fun World.exhausted(status: StatusEffectId? = null, at: Vec3L = Vec3L(10, 10, 0)): EntityId {
     return createEntity { id ->
-      add(id, Position.fromVec3(Vec3L(10, 10, 0)))
+      add(id, Position.fromVec3(at))
       add(id, Health(HEALTH, HEALTH))
       add(id, Stamina(current = 0, max = 10))
       status?.let {

@@ -118,6 +118,10 @@ class WeatherService(
   fun at(voxelX: Long, voxelY: Long, elevationMetres: Double): WeatherAt =
     at(voxelX, voxelY, elevationMetres, clock.now())
 
+  /** The weather now, felt under a roof: the same weather, with its cold and heat damped. */
+  fun underRoofAt(voxelX: Long, voxelY: Long, elevationMetres: Double): WeatherAt =
+    at(voxelX, voxelY, elevationMetres, clock.now(), sheltered = true)
+
   /**
    * The weather at an arbitrary instant - the same code path as [at], which is the whole point.
    *
@@ -125,7 +129,7 @@ class WeatherService(
    * in it, so a forecast is this function at a later `t` and is exactly what the player will get. A Markov
    * chain could only have answered in distribution.
    */
-  fun at(voxelX: Long, voxelY: Long, elevationMetres: Double, when_: BestiaDateTime): WeatherAt {
+  fun at(voxelX: Long, voxelY: Long, elevationMetres: Double, when_: BestiaDateTime, sheltered: Boolean = false): WeatherAt {
     val config = worldService.generated.config
     val worldX = voxelX * config.voxelSize
     val worldY = voxelY * config.voxelSize
@@ -143,7 +147,7 @@ class WeatherService(
     // Then again with the weather, which cools it. Two evaluations rather than one, and the order is forced:
     // snow-or-rain is decided by the temperature the weather has not yet touched.
     val withWeather = temperature.at(
-      worldX, worldY, elevationMetres, when_.yearProgress, when_.timeOfDay, state
+      worldX, worldY, elevationMetres, when_.yearProgress, when_.timeOfDay, state, sheltered
     )
 
     return WeatherAt(region.index, state, withWeather)

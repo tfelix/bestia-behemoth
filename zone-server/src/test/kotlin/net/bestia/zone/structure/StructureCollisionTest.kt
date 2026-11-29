@@ -31,6 +31,7 @@ class StructureCollisionTest {
 
   private val chunks = mockk<ChunkService> {
     every { config } returns world
+    every { isReady } returns true
     every { normalise(any()) } answers { firstArg() }
     every { merged(any()) } answers { if (firstArg<ChunkPos>() == origin) ground else VoxelChunk(firstArg(), world.chunkSize, world.chunkHeight) }
     every { structuresChanged(any()) } just runs
@@ -90,6 +91,16 @@ class StructureCollisionTest {
     }
 
     assertFalse(collision.fits(floor, Vec3L(12, 4, 4), 0f), "a fourth is too far from the wall")
+  }
+
+  @Test
+  fun `a floor up to four voxels over the feet is a roof, and a higher one is not`() {
+    collision.stand(1, floor, Vec3L(4, 4, 5), 0f)
+    collision.stand(2, floor, Vec3L(8, 4, 6), 0f)
+
+    assertTrue(collision.hasPieceOverhead(Vec3L(4, 4, 1), reach = 4))
+    assertFalse(collision.hasPieceOverhead(Vec3L(8, 4, 1), reach = 4))
+    assertFalse(collision.hasPieceOverhead(Vec3L(12, 4, 1), reach = 4), "open sky")
   }
 
   @Test
