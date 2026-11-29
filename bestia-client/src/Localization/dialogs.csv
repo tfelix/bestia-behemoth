@@ -760,6 +760,9 @@ RUMOUR_DOOM_GROWS_2,"Travellers stopped coming from that way. The last one would
 RUMOUR_MISDEED_SEEN_ASK,Is there anybody I should watch out for?
 RUMOUR_MISDEED_SEEN_1,"{name}. They did something terrible in a town not far from here, and people there will not forget it."
 RUMOUR_MISDEED_SEEN_2,"Word came from down the road: keep away from {name}. Folk there saw what they did."
+RUMOUR_TEMPLE_RISING_ASK,What are they building out there?
+RUMOUR_TEMPLE_RISING_1,"A temple of {order}, they say. Stone keeps coming in by the cartload, and their people guard it day and night."
+RUMOUR_TEMPLE_RISING_2,"{order} are raising a temple not far from here. Mark my words, the other Orders will not let that stand."
 DIALOG_4_TITLE,Tracks
 DIALOG_4_TEXT,"{what}, level {level}.
 {passages} prints, heading {heading}.

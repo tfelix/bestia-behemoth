@@ -14,6 +14,7 @@ import net.bestia.zone.prop.ecs.construction.Building
 import net.bestia.zone.prop.ecs.construction.ConstructionSite
 import net.bestia.zone.prop.ecs.construction.SiteWorkers
 import net.bestia.zone.ecs.core.World
+import net.bestia.zone.faction.temple.TempleSites
 import net.bestia.zone.ecs.core.modify
 import net.bestia.zone.session.ConnectionInfoService
 import net.bestia.zone.settlement.TownService
@@ -56,6 +57,7 @@ class InteractEntityHandler(
   private val outMessageProcessor: OutMessageProcessor,
   private val scripts: EntityScriptRegistry,
   propInteractions: List<PropInteraction>,
+  private val temples: TempleSites? = null,
 ) : TickMessageHandler<InteractEntityCMSG> {
 
   private val propInteractionByKind = propInteractions.associateBy { it.kind }
@@ -97,6 +99,9 @@ class InteractEntityHandler(
     }
 
     if (world.get(targetId, ConstructionSite::class) != null) {
+      if (temples?.offerMaterials(world, actorId, targetId) == true) {
+        return null
+      }
       return toggleBuilding(world, actorId, targetId)
     }
 

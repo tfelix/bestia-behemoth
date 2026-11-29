@@ -7,6 +7,7 @@ import jakarta.persistence.Enumerated
 import jakarta.persistence.Id
 import jakarta.persistence.Table
 import net.bestia.worldgen.core.Faction
+import org.hibernate.annotations.ColumnDefault
 import java.time.Instant
 
 /** An Order's temple, from its Cornerstone on. Its site is a player structure; this keeps it the Order's. */
@@ -42,4 +43,11 @@ class TempleRecord(
 
   @Column(name = "site_worked_at", nullable = false)
   val siteWorkedAt: Instant,
+
+  @Column(name = "phases_delivered", nullable = false)
+  @ColumnDefault("0")
+  val phasesDelivered: Int,
+
+  @Column(name = "quest_id")
+  val questId: Long?,
 )

@@ -27,11 +27,15 @@ class TempleRegistry(
     return bySite.values
   }
 
+  fun of(siteStructureId: Long): Temple? {
+    return bySite[siteStructureId]
+  }
+
   fun put(temple: Temple) {
     bySite[temple.siteStructureId] = temple
     val row = TempleRecord(
       temple.siteStructureId, temple.faction, temple.provinceIndex, temple.at.x, temple.at.y, temple.at.z,
-      temple.placedByMasterId, temple.placedAt, temple.siteWorkedAt,
+      temple.placedByMasterId, temple.placedAt, temple.siteWorkedAt, temple.phasesDelivered, temple.questId,
     )
     jobs.submit(JOB_KEY) { repository.save(row) }
   }
@@ -49,7 +53,7 @@ class TempleRegistry(
   private fun templeOf(row: TempleRecord): Temple {
     return Temple(
       row.siteStructureId, row.faction, row.provinceIndex, Vec3L(row.x, row.y, row.z), row.placedByMasterId,
-      row.placedAt, row.siteWorkedAt,
+      row.placedAt, row.siteWorkedAt, row.phasesDelivered, row.questId,
     )
   }
 
