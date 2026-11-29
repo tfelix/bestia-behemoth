@@ -1083,7 +1083,7 @@ ominous? It never says where something is, only how restless the land feels. A w
 brewing in a region makes it read worse than the mana alone would. Cooldown 30s.
 
 `Lv1` your own region; `Lv2` whether a neighbouring region is worse; `Lv3` every neighbour by name"
-SKILL_3000_DESC,"The Order of Chaos feeds a rift at its gate. The rift grows stronger and reaches its collapse an hour sooner.
+SKILL_1500_DESC,"The Order of Chaos feeds a rift at its gate. The rift grows stronger and reaches its collapse an hour sooner.
 Only cast with the charge of a ritual. Cooldown 60s.
 
 `+5%` of the rift's mana per Kindle"
