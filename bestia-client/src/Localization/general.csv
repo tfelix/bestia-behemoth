@@ -1281,6 +1281,20 @@ SENSE_EVENT_WITHIN_HOURS,within %d hours
 SENSE_EVENT_NEAR,near
 SENSE_EVENT_FAR,far
 SENSE_EVENT_READING,"From the outpost: %s."
+SENSE_SEAL_STONE,seal stone
+SENSE_RIFT_KNOT,rift knot
+SENSE_MANA_MEASURE,mana %d%% (%s)
+SENSE_MANA_MEASURE_READING,"You measure the mana here: %s."
+SENSE_MANA_TIER_CALM,calm
+SENSE_MANA_TIER_STIRRING,stirring
+SENSE_MANA_TIER_UNEASY,uneasy
+SENSE_MANA_TIER_OMINOUS,ominous
+SENSE_MANA_TIER_STORMS,storms
+SENSE_MANA_TIER_EVENT,a world event brews
+SENSE_MANA_TIER_SICKNESS,sickness
+SENSE_MANA_TIER_BURN,burning
+SENSE_RALLY,rally of %s
+SENSE_RALLY_CALL,"%s calls your Order to rally: %s."
 STRONGHOLD_PLANT_TITLE,Plant the Empyrite
 STRONGHOLD_TITLE,%s - Stronghold of %s
 STRONGHOLD_EMPYRITE,Empyrite

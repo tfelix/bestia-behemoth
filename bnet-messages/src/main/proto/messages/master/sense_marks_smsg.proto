@@ -51,4 +51,13 @@ enum SenseKind {
   // people) or, at the highest level, the world_events.yml id. ref_id is how far along it is (1 stirring,
   // 2 gathering, 3 breaking; 0 not told) and depth_metres the hours until it moves on (0 not told).
   SENSE_EVENT = 10;
+  // A seal stone, shown by the Chaos rank skill Scent the Wound. The spot is exact.
+  SENSE_SEAL_STONE = 11;
+  // A rift knot that has not opened yet, shown by Scent the Wound. The spot is exact.
+  SENSE_RIFT_KNOT = 12;
+  // The Circle's Measure: the mana where the caster stands. ref_id is its density in percent, label its tier
+  // (mana_tier name, like UNEASY).
+  SENSE_MANA_MEASURE = 13;
+  // A member of the receiver's Order calls a rally to this spot. The label is the member's name.
+  SENSE_RALLY = 14;
 }
