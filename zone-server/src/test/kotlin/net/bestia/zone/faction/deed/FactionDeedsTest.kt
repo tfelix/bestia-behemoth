@@ -6,6 +6,8 @@ import io.mockk.verify
 import net.bestia.worldgen.core.Faction
 import net.bestia.zone.ecs.core.testWorld
 import net.bestia.zone.faction.FactionConfig
+import net.bestia.zone.faction.warzone.WarZones
+import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.identity.ecs.Account
 import net.bestia.zone.identity.ecs.FactionMembership
 import net.bestia.zone.identity.ecs.Master
@@ -25,7 +27,8 @@ class FactionDeedsTest {
   private val jobs = mockk<AsyncJobExecutor> {
     every { submit(any(), any()) } answers { secondArg<() -> Unit>().invoke() }
   }
-  private val sut = FactionDeeds(FactionConfig(), weeks, tallies, jobs, sessions)
+  private val warZones = mockk<WarZones>(relaxed = true)
+  private val sut = FactionDeeds(FactionConfig(), weeks, tallies, warZones, jobs, sessions)
 
   @Test
   fun `a member's deed goes to the Order's tally for this week and to the master's rank`() {
@@ -35,6 +38,25 @@ class FactionDeedsTest {
 
     verify { tallies.add(FactionDeed.RIFT_SEALED, 7, 2, 10) }
     assertEquals(15, rankOf(sealer))
+  }
+
+  @Test
+  fun `a deed at a site is told to the war zones, one the Order does not earn is not`() {
+    val kindler = master(Faction.CHAOS)
+    val site = DeedSite("rift:1", Vec3L(5, 6, 7))
+
+    sut.record(world, kindler, FactionDeed.RIFT_KINDLED, province = 7, site)
+    sut.record(world, kindler, FactionDeed.RIFT_SEALED, province = 7, site)
+
+    verify(exactly = 1) { warZones.siteDeed(any(), any(), any()) }
+    verify { warZones.siteDeed("rift:1", Faction.CHAOS, Vec3L(5, 6, 7)) }
+  }
+
+  @Test
+  fun `the Order's own deed adds to its tally but to nobody's rank`() {
+    sut.credit(FactionDeed.KINDLED_RIFT_COLLAPSED, province = 7)
+
+    verify { tallies.add(FactionDeed.KINDLED_RIFT_COLLAPSED, 7, 2, 10) }
   }
 
   @Test

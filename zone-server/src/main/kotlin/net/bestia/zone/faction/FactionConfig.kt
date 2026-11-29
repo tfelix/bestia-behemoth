@@ -20,11 +20,17 @@ data class FactionConfig(
   /** The points each deed earns, for the Order's tally and the master's rank alike. */
   data class Deeds(
     val riftSealed: Int = 10,
+    val storeRaised: Int = 5,
+    val riftKindled: Int = 4,
+    val kindledRiftCollapsed: Int = 10,
   ) {
 
     fun pointsFor(deed: FactionDeed): Int {
       return when (deed) {
         FactionDeed.RIFT_SEALED -> riftSealed
+        FactionDeed.STORE_RAISED -> storeRaised
+        FactionDeed.RIFT_KINDLED -> riftKindled
+        FactionDeed.KINDLED_RIFT_COLLAPSED -> kindledRiftCollapsed
       }
     }
   }

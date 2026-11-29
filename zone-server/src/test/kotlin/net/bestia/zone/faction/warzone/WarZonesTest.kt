@@ -3,6 +3,7 @@ package net.bestia.zone.faction.warzone
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import net.bestia.worldgen.core.Faction
 import net.bestia.zone.ecs.core.testWorld
 import net.bestia.zone.faction.FactionConfig
 import net.bestia.zone.geometry.Vec3L
@@ -39,6 +40,35 @@ class WarZonesTest {
     assertEquals(Vec3L(100, 0, 0), warZones.open.single().centre)
     assertTrue(warZones.covers(Vec3L(1_100, 0, 0)))
     assertFalse(warZones.covers(Vec3L(1_200, 0, 0)))
+  }
+
+  @Test
+  fun `deeds of rival Orders at one site open a zone there`() {
+    warZones.siteDeed("rift:1", Faction.ETERNITY, Vec3L(0, 0, 0))
+    warZones.siteDeed("rift:2", Faction.CHAOS, Vec3L(9_000, 0, 0))
+    warZones.siteDeed("rift:1", Faction.ETERNITY, Vec3L(0, 0, 0))
+    assertTrue(warZones.open.isEmpty(), "one Order alone, or a rival at another site, is no clash")
+
+    warZones.siteDeed("rift:1", Faction.CHAOS, Vec3L(0, 0, 0))
+
+    assertEquals(Vec3L(0, 0, 0), warZones.open.single().centre)
+  }
+
+  @Test
+  fun `a rival deed at a site after the linger time opens nothing`() {
+    warZones.siteDeed("rift:1", Faction.ETERNITY, Vec3L(0, 0, 0))
+    now = now.plus(Duration.ofMinutes(31))
+    warZones.siteDeed("rift:1", Faction.CHAOS, Vec3L(0, 0, 0))
+
+    assertTrue(warZones.open.isEmpty())
+  }
+
+  @Test
+  fun `the Circle clashes with nobody at a site yet`() {
+    warZones.siteDeed("rift:1", Faction.ETERNITY, Vec3L(0, 0, 0))
+    warZones.siteDeed("rift:1", Faction.CIRCLE, Vec3L(0, 0, 0))
+
+    assertTrue(warZones.open.isEmpty())
   }
 
   @Test

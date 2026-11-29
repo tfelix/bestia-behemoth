@@ -548,6 +548,14 @@ class RecordingSkillWorld(
     omenReadings += level
   }
 
+  /** The gate of each [kindleRift]. */
+  val kindledGates = mutableListOf<EntityId>()
+
+  override fun kindleRift(targetId: EntityId): Boolean {
+    kindledGates += targetId
+    return true
+  }
+
   /** Who each [senseMonster] read. */
   val monsterSenses = mutableListOf<EntityId>()
 

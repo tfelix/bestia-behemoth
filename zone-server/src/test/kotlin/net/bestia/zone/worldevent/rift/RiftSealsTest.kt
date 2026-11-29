@@ -68,7 +68,7 @@ class RiftSealsTest {
 
     sut.tend(world, rift, gate, now = 1_060)
 
-    verify { events.publishEvent(RiftSealedEvent(riftId = 4, provinceIndex = 9, sealerEntityId = 11)) }
+    verify { events.publishEvent(RiftSealedEvent(riftId = 4, provinceIndex = 9, sealerEntityId = 11, at = Vec3L(100, 200, 5))) }
   }
 
   @Test
@@ -78,7 +78,7 @@ class RiftSealsTest {
 
     sut.tend(world, rift, gate, now = 1_060)
 
-    verify { events.publishEvent(RiftSealedEvent(riftId = 4, provinceIndex = 9, sealerEntityId = null)) }
+    verify { events.publishEvent(RiftSealedEvent(riftId = 4, provinceIndex = 9, sealerEntityId = null, at = Vec3L(100, 200, 5))) }
   }
 
   @Test
