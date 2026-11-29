@@ -141,13 +141,28 @@ class PlayerKillHonorTest {
   }
 
   @Test
-  fun `the Circle is nobody's rival yet`() {
+  fun `the Circle is nobody's rival without a Reading`() {
     swear(attacker, Faction.CHAOS)
     swear(victim, Faction.CIRCLE)
     hit(attacker, victim)
     kill(attacker, victim)
 
     assertEquals(10, globalOf(attacker))
+  }
+
+  @Test
+  fun `the Circle and the Order the Reading names are rivals, the other Order is not`() {
+    val rivalry = FactionRivalry { Faction.CHAOS }
+    val chaos = fixture.master(HERE + Vec3L(1, 0, 0))
+    val eternity = fixture.master(HERE + Vec3L(2, 0, 0))
+    val circle = fixture.master(HERE + Vec3L(3, 0, 0))
+    swear(chaos, Faction.CHAOS)
+    swear(eternity, Faction.ETERNITY)
+    swear(circle, Faction.CIRCLE)
+
+    assertTrue(rivalry.areOpposing(world, circle, chaos))
+    assertTrue(rivalry.areOpposing(world, chaos, circle))
+    assertFalse(rivalry.areOpposing(world, circle, eternity))
   }
 
   @Test
