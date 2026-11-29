@@ -79,6 +79,7 @@ class BestiaQueries(
           careItems = OrdersOnTheBus.careItemsOf(row.aiConfig.careItems),
           gatherFilter = OrdersOnTheBus.gatherFilterOf(row.aiConfig.gatherFilter),
           staysOutOfFights = row.aiConfig.staysOutOfFights,
+          route = OrdersOnTheBus.routeOf(row.aiConfig.route),
         )
       }
     )

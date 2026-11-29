@@ -31,4 +31,5 @@ message BestiaAiConfigSMSG {
   SetBestiaAiConfigCMSG.CareItems care_items = 14;
   SetBestiaAiConfigCMSG.GatherFilter gather_filter = 15;
   bool stays_out_of_fights = 16;
+  SetBestiaAiConfigCMSG.Route route = 17;
 }

@@ -40,6 +40,7 @@ namespace BestiaBehemothClient.Bnet.Message.Master
         if (Orders.ChestPlaceId != 0) msg.ChestPlaceId = Orders.ChestPlaceId;
         msg.CareItems = Orders.CareItemsToProto();
         msg.GatherFilter = Orders.GatherFilterToProto();
+        msg.Route = Orders.RouteToProto();
       }
 
       return new Envelope { SetBestiaAiConfig = msg };
