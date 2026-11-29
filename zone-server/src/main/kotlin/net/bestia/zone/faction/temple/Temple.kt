@@ -16,4 +16,6 @@ data class Temple(
   val phasesDelivered: Int = 0,
   /** The quest of the phase that is open now; null between phases and once all are delivered. */
   val questId: Long? = null,
+  /** Finished: the temple stands as an entity of its own, and its site is gone. */
+  val standing: Boolean = false,
 )

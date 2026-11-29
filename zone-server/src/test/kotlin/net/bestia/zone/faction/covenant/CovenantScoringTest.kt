@@ -58,7 +58,7 @@ class CovenantScoringTest {
     // Last week Eternity scored 30 with one member and Chaos 20 with one: quotas 33 and 22.
     listOf(FactionDeed.RIFT_SEALED to 30L, FactionDeed.RIFT_KINDLED to 20L).forEach { (deed, points) ->
       tally(deed, week = 1, points = points)
-      member(week = 1, deed.faction, masterId = deed.ordinal.toLong())
+      member(week = 1, deed.faction!!, masterId = deed.ordinal.toLong())
     }
     sut.score(1)
     // One member each this week, so no Order is larger than the average. The Circle has no past: its floor, 20.
@@ -77,7 +77,7 @@ class CovenantScoringTest {
   }
 
   private fun tally(deed: FactionDeed, week: Int, points: Long) {
-    tallies.save(DeedTally(deed.faction, deed, provinceIndex = 1, week = week, points = points))
+    tallies.save(DeedTally(deed.faction!!, deed, provinceIndex = 1, week = week, points = points))
   }
 
   private fun member(week: Int, faction: Faction, masterId: Long) {
