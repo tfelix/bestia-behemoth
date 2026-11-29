@@ -77,4 +77,5 @@ class SkillWorldServices(
   val omenReading: OmenReading? = null,
   val eventObservation: EventObservation? = null,
   val weaponEndowment: WeaponEndowment? = null,
+  val dispelWitness: DispelWitness? = null,
 )

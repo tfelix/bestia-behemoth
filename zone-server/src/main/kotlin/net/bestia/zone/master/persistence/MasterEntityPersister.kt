@@ -176,6 +176,7 @@ class MasterEntityPersister(
       master.faction = snap.faction.faction
       master.factionSwornAt = snap.faction.swornAt
       master.unswornUntil = snap.faction.unswornUntil
+      master.factionRankPoints = snap.faction.rankPoints
       master.persistedAtEpochMs = System.currentTimeMillis()
       if (snap.leftWorld) master.loggedOutAtEpochMs = master.persistedAtEpochMs
       masterRepository.save(master)

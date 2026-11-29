@@ -63,7 +63,7 @@ class FactionChatCommand(
     val membership = world.get(id, FactionMembership::class) ?: FactionMembership()
     val faction = membership.faction ?: return "Unsworn" + (membership.unswornUntil?.let { " until $it." } ?: ".")
 
-    return "Sworn to ${faction.label} since ${membership.swornAt}."
+    return "Sworn to ${faction.label} since ${membership.swornAt}, ${membership.rankPoints} rank points."
   }
 
   private companion object {

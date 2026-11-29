@@ -181,7 +181,7 @@ class MasterEntitySpawner(
       add(id, KnownSkills(learnedSkillIds.toMutableMap()))
       add(id, Professions(Profession.listOf(master.professions)))
       add(id, WarpMarks(WarpMarks.decode(master.warpMarks)))
-      add(id, FactionMembership(master.faction, master.factionSwornAt, master.unswornUntil))
+      add(id, FactionMembership(master.faction, master.factionSwornAt, master.unswornUntil, master.factionRankPoints))
       // The stored pair only breaks ties: a content edit to the tree since the last save is caught here.
       professions.refresh(this, id)
       add(id, KnownRecipes(knownRecipeIds.toMutableSet()))

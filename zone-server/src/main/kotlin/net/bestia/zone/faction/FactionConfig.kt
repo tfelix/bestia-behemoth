@@ -1,5 +1,6 @@
 package net.bestia.zone.faction
 
+import net.bestia.zone.faction.deed.FactionDeed
 import org.springframework.boot.context.properties.ConfigurationProperties
 
 /** See the Factions page in the docs. */
@@ -11,7 +12,22 @@ data class FactionConfig(
   val novitiateOfferings: Int = 3,
   val novitiateDays: Long = 30,
   val warZone: WarZone = WarZone(),
+  /** The Covenant scores the Orders once per this many real days. */
+  val covenantWeekDays: Long = 7,
+  val deeds: Deeds = Deeds(),
 ) {
+
+  /** The points each deed earns, for the Order's tally and the master's rank alike. */
+  data class Deeds(
+    val riftSealed: Int = 10,
+  ) {
+
+    fun pointsFor(deed: FactionDeed): Int {
+      return when (deed) {
+        FactionDeed.RIFT_SEALED -> riftSealed
+      }
+    }
+  }
 
   /** When rival kills open a war zone, how big it is and how long it stays open. Distances in metres. */
   data class WarZone(

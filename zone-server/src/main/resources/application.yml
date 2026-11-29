@@ -100,6 +100,10 @@ faction:
     kills: 3
     kill-window-minutes: 10
     kill-area-metres: 300
+  # The Covenant scores each Order's deeds once per week of real days (factions.md).
+  covenant-week-days: 7
+  deeds:
+    rift-sealed: 10
 
 stronghold:
   min-awake-seeds: 4

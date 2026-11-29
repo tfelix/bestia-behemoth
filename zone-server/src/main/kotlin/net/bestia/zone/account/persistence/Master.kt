@@ -212,6 +212,10 @@ class Master(
   @Column(name = "unsworn_until")
   var unswornUntil: java.time.Instant? = null
 
+  @Column(name = "faction_rank_points", nullable = false)
+  @ColumnDefault("0")
+  var factionRankPoints: Long = 0
+
   @OneToMany(mappedBy = "master", cascade = [CascadeType.ALL], orphanRemoval = true)
   val learnedSkills: MutableSet<LearnedSkill> = mutableSetOf()
 
