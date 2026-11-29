@@ -3,10 +3,12 @@ package net.bestia.zone.faction.deed
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.faction.FactionConfig
 import net.bestia.zone.faction.FactionService
+import net.bestia.zone.faction.covenant.CovenantAttendance
 import net.bestia.zone.faction.influence.FactionInfluence
 import net.bestia.zone.faction.warzone.WarZones
 import net.bestia.zone.identity.MasterEntityResolver
 import net.bestia.zone.identity.ecs.FactionMembership
+import net.bestia.zone.identity.ecs.Master
 import net.bestia.zone.persistence.AsyncJobExecutor
 import net.bestia.zone.session.ConnectionInfoService
 import net.bestia.zone.util.EntityId
@@ -24,6 +26,7 @@ class FactionDeeds(
   private val tallies: DeedTallies,
   private val warZones: WarZones,
   private val influence: FactionInfluence,
+  private val attendance: CovenantAttendance,
   private val jobs: AsyncJobExecutor,
   sessions: ConnectionInfoService,
   private val masters: MasterEntityResolver = MasterEntityResolver(sessions),
@@ -38,6 +41,10 @@ class FactionDeeds(
 
     factions.addRankPoints(world, master, config.deeds.pointsFor(deed).toLong())
     credit(deed, province)
+    world.get(master, Master::class)?.masterId?.let { masterId ->
+      val week = weeks.current()
+      jobs.submit(key = deed.faction) { attendance.attend(week, deed.faction, masterId) }
+    }
     site?.let { warZones.siteDeed(it.key, deed.faction, it.at) }
   }
 
