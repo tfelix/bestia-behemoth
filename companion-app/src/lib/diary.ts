@@ -9,7 +9,9 @@ export const STOPPED: Record<string, string> = {
 	STATION_OUT: 'its fire went out',
 	CANNOT_CRAFT: 'it could not make the next one',
 	CHEST_FULL: 'the chest is full',
-	NO_ORE: 'there is no ore left in reach'
+	NO_ORE: 'there is no ore left in reach',
+	TO_FULL: 'the end of its route takes nothing more',
+	NO_ROUTE: 'a chest of its route is gone'
 };
 
 /** "Brought 12 Log, 3 Herb to the chest", without the bestia's name, which the page shows beside it. */
@@ -19,6 +21,7 @@ export function diaryText(line: DiaryEntry): string {
 		case 'NEW_ORDERS':
 			return `Got new orders: ${JOB_TEXT[line.reason ?? '']?.name ?? line.reason}`;
 		case 'HAULED':
+		case 'DELIVERED':
 			return `Brought ${goods(line.items)} to ${line.place ?? 'the chest'}`;
 		case 'WORK_PAUSED':
 			return `Stopped working${at}: ${STOPPED[line.reason ?? ''] ?? line.reason?.toLowerCase()}`;

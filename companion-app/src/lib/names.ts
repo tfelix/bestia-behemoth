@@ -42,6 +42,10 @@ export const JOB_TEXT: Record<string, { name: string; text: string }> = {
 		name: 'Build',
 		text: 'Builds your construction sites around where it was left, then repairs your buildings there where repairs are allowed.'
 	},
+	TRANSPORT: {
+		name: 'Transport',
+		text: 'Carries goods along its route from one of your chests to another, and brings food back.'
+	},
 	REST: { name: 'Rest', text: 'Stays around where it was left, eats and sleeps as needed.' }
 };
 
