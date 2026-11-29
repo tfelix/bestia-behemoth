@@ -87,6 +87,8 @@ function clause(same: Incident[], clock: (epochMs: number) => string): string | 
 			return `retreated home ${when}`;
 		case 'HELPED':
 			return `helped in a fight ${when}`;
+		case 'SHELTERED':
+			return `took shelter from a storm ${when}`;
 		case 'OUT_OF_FOOD':
 			return `ran out of food ${when}`;
 		case 'LOW_FOOD':

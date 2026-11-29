@@ -18,9 +18,10 @@ data class OrderRule(
     NIGHT(false, setOf(Action.REST_AT_HOME, Action.KEEP_WORKING)),
     DAY(false, setOf(Action.REST_AT_HOME, Action.KEEP_WORKING)),
     STRONGER_FOE_IN_SIGHT(false, setOf(Action.RETREAT, Action.HOLD_GROUND)),
+    STORM(false, setOf(Action.SHELTER, Action.KEEP_WORKING)),
   }
 
-  enum class Action { EAT, REST_AT_HOME, HEAL, RETREAT, HAUL_NOW, KEEP_WORKING, HOLD_GROUND }
+  enum class Action { EAT, REST_AT_HOME, HEAL, RETREAT, HAUL_NOW, KEEP_WORKING, HOLD_GROUND, SHELTER }
 
   /** Whether this line can be followed: an action its condition allows, and a number only where it takes one. */
   val isValid: Boolean

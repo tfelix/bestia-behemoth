@@ -72,8 +72,8 @@ data class AwayReport(
     const val MAX_INCIDENTS = 20
 
     private val INCIDENT_KINDS = setOf(
-      Kind.ATTACKED, Kind.RETREATED, Kind.HELPED, Kind.DIED, Kind.LOST, Kind.OUT_OF_FOOD, Kind.LOW_FOOD, Kind.WORK_PAUSED,
-      Kind.FIELD_EMPTY, Kind.FALLBACK_STARTED,
+      Kind.ATTACKED, Kind.RETREATED, Kind.HELPED, Kind.SHELTERED, Kind.DIED, Kind.LOST, Kind.OUT_OF_FOOD, Kind.LOW_FOOD,
+      Kind.WORK_PAUSED, Kind.FIELD_EMPTY, Kind.FALLBACK_STARTED,
     )
 
     /** Lines after which a state no longer counts: a new state, or the end of the bestia's day. */

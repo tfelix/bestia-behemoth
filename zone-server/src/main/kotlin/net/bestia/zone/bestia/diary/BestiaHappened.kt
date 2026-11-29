@@ -36,6 +36,9 @@ class BestiaHappened(
 
     /** Joined a fight its master or another of its master's bestias was in, after a quiet while. */
     HELPED,
+
+    /** Stopped work to wait out a storm under a roof, after a quiet while. */
+    SHELTERED,
     DIED,
 
     /** Overkilled: it is gone for good. */

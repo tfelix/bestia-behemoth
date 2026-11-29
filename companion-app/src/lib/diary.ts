@@ -30,6 +30,8 @@ export function diaryText(line: DiaryEntry): string {
 			return 'Retreated home';
 		case 'HELPED':
 			return 'Joined a fight';
+		case 'SHELTERED':
+			return 'Took shelter from a storm';
 		case 'OUT_OF_FOOD':
 			return 'Ran out of food and waits at home';
 		case 'LOW_FOOD':

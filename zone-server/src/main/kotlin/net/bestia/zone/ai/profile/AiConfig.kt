@@ -87,10 +87,10 @@ data class AiConfig(
      * out of a fight it is losing. They are the one place orders widen the archetype, and they add no way to
      * hurt anybody. Wild mobs never get them: a mob that bolted could not be fought at all.
      */
-    val SELF_CARE_GOALS = listOf("HealFromBag", "EatFromBag", "Retreat", "RestAtHome")
+    val SELF_CARE_GOALS = listOf("HealFromBag", "EatFromBag", "Retreat", "RestAtHome", "Shelter")
 
     /** The actions that carry [SELF_CARE_GOALS]. */
-    val SELF_CARE_ACTIONS = listOf("healFromBag", "eatFromBag", "retreatHome")
+    val SELF_CARE_ACTIONS = listOf("healFromBag", "eatFromBag", "retreatHome", "shelter")
 
     /**
      * Joining a fight its master or another of its master's bestias is in, whatever its job. Courage and
@@ -172,8 +172,8 @@ enum class BestiaJob(
 }
 
 /**
- * How a bestia meets danger, as one slider of five steps: how strongly it wants its kill goals, and when it
- * walks home out of a fight. Shelter from storms will read the same step once roofs protect.
+ * How a bestia meets danger, as one slider of five steps: how strongly it wants its kill goals, when it walks home
+ * out of a fight, and whether it hides from a storm.
  */
 enum class Courage(
   val aggression: Int,
@@ -183,14 +183,16 @@ enum class Courage(
   val fleesOnSight: Boolean = false,
   /** Starts a fight with a foe [net.bestia.zone.ai.domain.bestia.BestiaDomain.STRONGER_FOE_LEVEL_LEAD] levels above it. */
   val takesOnStrongerFoes: Boolean = false,
+  /** Stops work in a storm and takes shelter. See `BestiaDomain.Goals.SHELTER`. */
+  val sheltersFromStorms: Boolean = true,
 ) {
   TIMID(10, retreatBelowHealthPct = 70, fleesOnSight = true),
   CAREFUL(30, retreatBelowHealthPct = 50),
 
   /** The archetype-neutral middle, and the default. Takes on a stronger foe only once it attacks. */
   STEADY(50, retreatBelowHealthPct = 35),
-  BOLD(75, retreatBelowHealthPct = 20, takesOnStrongerFoes = true),
-  BRAVE(100, retreatBelowHealthPct = null, takesOnStrongerFoes = true);
+  BOLD(75, retreatBelowHealthPct = 20, takesOnStrongerFoes = true, sheltersFromStorms = false),
+  BRAVE(100, retreatBelowHealthPct = null, takesOnStrongerFoes = true, sheltersFromStorms = false);
 
   companion object {
     fun fromNameOrNull(name: String): Courage? = entries.firstOrNull { it.name.equals(name, ignoreCase = true) }

@@ -7,8 +7,8 @@ option java_outer_classname = "BestiaActivityProto";
 
 // What an owned bestia is doing, for its status line. The same facts the companion app shows.
 message BestiaActivity {
-  // CRAFTING, MINING, GATHERING, HAULING, FETCHING_FOOD, EATING, HEALING, FIGHTING, RETREATING, RESTING_AT_HOME,
-  // SLEEPING, GUARDING or IDLE.
+  // CRAFTING, MINING, GATHERING, HAULING, FETCHING_FOOD, EATING, HEALING, FIGHTING, RETREATING, SHELTERING,
+  // RESTING_AT_HOME, SLEEPING, GUARDING or IDLE.
   string kind = 1;
   // At a station: the item identifier it makes, empty otherwise.
   string item = 2;

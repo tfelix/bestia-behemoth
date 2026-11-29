@@ -127,6 +127,7 @@ class BestiaRuntime(
     memory.set(BestiaDomain.FLEES_ON_SIGHT, config.courage.fleesOnSight, Blackboard.PERMANENT)
     memory.set(BestiaDomain.TAKES_ON_STRONGER_FOES, config.courage.takesOnStrongerFoes, Blackboard.PERMANENT)
     memory.set(BestiaDomain.HELPS_ALLIES, !config.staysOutOfFights, Blackboard.PERMANENT)
+    memory.set(BestiaDomain.SHELTERS_FROM_STORMS, config.courage.sheltersFromStorms, Blackboard.PERMANENT)
 
     val area = WorkArea(homePosition, areaRadius)
     listOfNotNull(config.job, config.fallbackJob).forEach { job ->
