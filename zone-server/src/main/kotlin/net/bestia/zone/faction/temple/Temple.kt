@@ -22,4 +22,6 @@ data class Temple(
   /** A standing temple's health when it was last written; 0 for whole. */
   val hp: Int = 0,
   val defense: TrackProgress = TrackProgress(),
+  /** The Order's one citadel: a bigger temple, see factions.md#the-citadel. */
+  val citadel: Boolean = false,
 )

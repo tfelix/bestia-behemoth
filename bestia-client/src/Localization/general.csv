@@ -1744,6 +1744,9 @@ QUEST_NOVITIATE_BIND,Bring {amount} {item} to the Envoy of Eternity in {town}. T
 QUEST_TEMPLE_TITLE_CHAOS,"A Temple of Chaos, phase {phase}"
 QUEST_TEMPLE_TITLE_ETERNITY,"A Temple of Eternity, phase {phase}"
 QUEST_TEMPLE_TITLE_CIRCLE,"A Temple of the Circle, phase {phase}"
+QUEST_CITADEL_TITLE_CHAOS,"The Citadel of Chaos, phase {phase}"
+QUEST_CITADEL_TITLE_ETERNITY,"The Citadel of Eternity, phase {phase}"
+QUEST_CITADEL_TITLE_CIRCLE,"The Citadel of the Circle, phase {phase}"
 QUEST_TEMPLE_BRING,"Bring {amount} {item} to your Order's temple site. Click the site while you carry them."
 QUEST_NOVITIATE_SHATTER,Bring {amount} {item} to the Envoy of Chaos in {town}. The Envoy shatters them and lets the mana go.
 QUEST_NOVITIATE_HEAR_CHAOS,Hear the Envoy of Chaos in {town}.
@@ -1805,6 +1808,8 @@ ERROR_TEMPLE_ONE_PER_PROVINCE,Your Order already raises a temple in this provinc
 ERROR_TEMPLE_TOO_CLOSE_TO_TEMPLE,Another temple stands too near.
 ERROR_TEMPLE_TOO_CLOSE_TO_TOWN,A temple must stand farther from the town.
 ERROR_TEMPLE_CANNOT_AFFORD_STEP,You cannot pay for the next step of the temple's fortification.
+ERROR_CITADEL_NEEDS_TEMPLES,Your Order needs more standing temples before it can raise its citadel.
+ERROR_CITADEL_EXISTS,Your Order already has its citadel.
 ERROR_STRUCTURE_NEEDS_SETTLEMENT,This can only be built in a town.
 ERROR_STRUCTURE_TOO_FAR_FROM_TOWN,Build closer to the city sign or to a building of this town.
 ERROR_STRUCTURE_TOO_CLOSE,Too close to another player's structure.

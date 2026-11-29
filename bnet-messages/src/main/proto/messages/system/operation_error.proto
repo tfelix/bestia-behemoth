@@ -676,6 +676,10 @@ enum OpError {
   TEMPLE_TOO_CLOSE_TO_TOWN = 457;
   // The master cannot pay the next step of the temple's fortification.
   TEMPLE_CANNOT_AFFORD_STEP = 458;
+  // An Order raises its citadel only once enough of its temples stand.
+  CITADEL_NEEDS_TEMPLES = 459;
+  // The Order already raises or keeps its one citadel.
+  CITADEL_EXISTS = 460;
 }
 
 message OperationError {

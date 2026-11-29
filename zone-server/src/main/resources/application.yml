@@ -112,6 +112,7 @@ faction:
     temple-built: 50
     temple-standing: 20
     temple-razed: 60
+    citadel-standing: 60
     contested-factor: 2
   # A province's dominant Order holds the most influence there: its deeds, older weeks worth less (factions.md).
   influence:
@@ -145,6 +146,15 @@ faction:
     hp-per-level: 3000
     defense-per-level: 10
     step-coins-per-level: 500
+    # The citadel: once 3 temples stand, a rank-4 member gets its Cornerstone from an Envoy (factions.md#the-citadel).
+    citadel-needs-temples: 3
+    citadel-rank: 4
+    citadel-build-hours: 60
+    citadel-hp: 90000
+    citadel-phases:
+      - { cut_stone: 600, plank: 360, nails: 180 }
+      - { brick: 900, iron_ingot: 180, glass: 120 }
+      - { gold_bar: 30, mana_crystal: 90, cut_stone: 300 }
     exp-per-unit: 15
     rank-points-per-unit: 1
   advantage:

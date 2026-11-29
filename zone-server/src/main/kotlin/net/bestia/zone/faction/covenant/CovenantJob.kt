@@ -51,13 +51,19 @@ class CovenantJob(
     standing.refresh(current)
   }
 
+  /** A citadel counts on its own, and doubles the weekly deeds of its Order's temples (factions.md#the-citadel). */
   private fun creditStanding(standingTemples: List<Temple>, week: Int) {
-    val points = config.deeds.pointsFor(FactionDeed.TEMPLE_STANDING)
-    standingTemples.forEach { tallies.add(FactionDeed.TEMPLE_STANDING, it.faction, it.provinceIndex, week, points) }
+    val citadels = standingTemples.filter { it.citadel }.map { it.faction }.toSet()
+    for (temple in standingTemples) {
+      val deed = if (temple.citadel) FactionDeed.CITADEL_STANDING else FactionDeed.TEMPLE_STANDING
+      val factor = if (!temple.citadel && temple.faction in citadels) CITADEL_FACTOR else 1
+      tallies.add(deed, temple.faction, temple.provinceIndex, week, config.deeds.pointsFor(deed) * factor)
+    }
   }
 
   private companion object {
     val LOG = KotlinLogging.logger { }
+    const val CITADEL_FACTOR = 2
     const val RUN_EVERY_MS = 60_000L
     const val FIRST_RUN_MS = 5_000L
   }

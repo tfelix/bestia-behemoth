@@ -1,8 +1,11 @@
 package net.bestia.zone.faction.skill
 
+import io.mockk.every
+import io.mockk.mockk
 import net.bestia.worldgen.core.Faction
 import net.bestia.zone.ecs.core.testWorld
 import net.bestia.zone.faction.FactionConfig
+import net.bestia.zone.faction.temple.TempleRegistry
 import net.bestia.zone.identity.ecs.FactionMembership
 import net.bestia.zone.skill.SkillId
 import net.bestia.zone.skill.skillIdsOf
@@ -13,6 +16,8 @@ import kotlin.test.assertEquals
 class FactionSkillGrantTest {
 
   private val world = testWorld()
+  private var citadels = setOf(Faction.CHAOS, Faction.ETERNITY)
+  private val temples = mockk<TempleRegistry> { every { citadelStands(any()) } answers { firstArg<Faction>() in citadels } }
   private val sut = FactionSkillGrant(
     skillIdsOf(
       SkillId.FACTION_KINDLE to KINDLE,
@@ -24,6 +29,7 @@ class FactionSkillGrantTest {
       SkillId.FACTION_BULWARK to BULWARK,
     ),
     FactionConfig(rankPoints = listOf(0, 50, 200, 600, 1500)),
+    temples,
   )
 
   @Test
@@ -51,6 +57,13 @@ class FactionSkillGrantTest {
     assertEquals(setOf(RALLY), sut.of(world, member(Faction.ETERNITY, rankPoints = 200)).keys)
     assertEquals(setOf(KINDLE, SCENT, RALLY, UNBIND), sut.of(world, member(Faction.CHAOS, rankPoints = 600)).keys)
     assertEquals(setOf(RALLY, BULWARK), sut.of(world, member(Faction.ETERNITY, rankPoints = 600)).keys)
+  }
+
+  @Test
+  fun `the rank-4 skills need the Order's citadel standing`() {
+    citadels = emptySet()
+
+    assertEquals(setOf(KINDLE, SCENT, RALLY), sut.of(world, member(Faction.CHAOS, rankPoints = 600)).keys)
   }
 
   private fun member(faction: Faction, rankPoints: Long = 0): EntityId {

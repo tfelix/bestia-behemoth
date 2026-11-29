@@ -2281,3 +2281,7 @@ TEMPLE_CORNERSTONE,Temple Cornerstone
 TEMPLE_CORNERSTONE_DESC,"A dressed block of stone, cut with your Order's sign. An Envoy of your Order gives it to you for free.
 
 Put it down in the wild, and your Order can raise a temple there: one per Order in each province, never in a start province, and away from towns and other temples."
+CITADEL_CORNERSTONE,Citadel Cornerstone
+CITADEL_CORNERSTONE_DESC,"A great block of stone, carved with your Order's sign on every face. An Envoy gives it to a high-ranking member once three of the Order's temples stand.
+
+Put it down in the wild, and your Order can raise its one citadel there. It is built like a temple, with far more material. While it stands, the Order's rank-4 skills work."
