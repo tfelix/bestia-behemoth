@@ -1,0 +1,16 @@
+using Bnet;
+
+namespace BestiaBehemothClient.Bnet.Message.Faction
+{
+  /// <summary>The Order window asks how its master and the three Orders stand; answered with a <see cref="FactionStandingSMSG"/>.</summary>
+  public partial class RequestFactionStandingCMSG : ICMSG
+  {
+    public override Envelope ToEnvelope()
+    {
+      return new Envelope
+      {
+        RequestFactionStanding = new global::Bnet.RequestFactionStandingCMSG()
+      };
+    }
+  }
+}
