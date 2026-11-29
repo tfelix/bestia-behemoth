@@ -26,7 +26,7 @@ namespace Bnet {
           string.Concat(
             "CiVtZXNzYWdlcy9zeXN0ZW0vb3BlcmF0aW9uX2Vycm9yLnByb3RvEgRibmV0",
             "IjsKDk9wZXJhdGlvbkVycm9yEhsKBGNvZGUYASABKA4yDS5ibmV0Lk9wRXJy",
-            "b3ISDAoEYXJncxgCIAMoCSr4PQoHT3BFcnJvchIdChlNQVNURVJfTkFNRV9B",
+            "b3ISDAoEYXJncxgCIAMoCSqUPgoHT3BFcnJvchIdChlNQVNURVJfTkFNRV9B",
             "TFJFQURZX1RBS0VOEAASHgoaTUFTVEVSX01BWF9NQVNURVJTX1JFQUNIRUQQ",
             "ARIXChNNQVNURVJfSU5WQUxJRF9OQU1FEAISGAoUTUFTVEVSX0dFTkVSQUxf",
             "RVJST1IQAxIcChhFUVVJUF9TTE9UX05PVF9BVkFJTEFCTEUQBBIYChRFUVVJ",
@@ -202,8 +202,9 @@ namespace Bnet {
             "Tl9OT1RISU5HX1RPX09GRkVSEL0DEhYKEUZBQ1RJT05fTk9UX1NXT1JOEL4D",
             "EhsKFkZBQ1RJT05fU0lHSUxfTk9UX1dPUk4QvwMSHgoZRkFDVElPTl9SSVRF",
             "X05FRURTX0NIQVJHRRDAAxIcChdGQUNUSU9OX05PVF9BX1JJRlRfR0FURRDB",
-            "AyIECC4QLioSU0hPUF9UUkVBU1VSWV9GVUxMQiwKFW5ldC5iZXN0aWEuYm5l",
-            "dC5wcm90b0ITT3BlcmF0aW9uRXJyb3JQcm90b2IGcHJvdG8z"));
+            "AxIaChVGQUNUSU9OX1JJRlRfVEVNUEVSRUQQwgMiBAguEC4qElNIT1BfVFJF",
+            "QVNVUllfRlVMTEIsChVuZXQuYmVzdGlhLmJuZXQucHJvdG9CE09wZXJhdGlv",
+            "bkVycm9yUHJvdG9iBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Bnet.OpError), }, null, new pbr::GeneratedClrTypeInfo[] {
@@ -1303,9 +1304,13 @@ namespace Bnet {
     /// </summary>
     [pbr::OriginalName("FACTION_RITE_NEEDS_CHARGE")] FactionRiteNeedsCharge = 448,
     /// <summary>
-    /// Kindle is cast at the gate of an open rift and at nothing else.
+    /// An Order's rite at a rift is cast at the gate of an open rift and at nothing else.
     /// </summary>
     [pbr::OriginalName("FACTION_NOT_A_RIFT_GATE")] FactionNotARiftGate = 449,
+    /// <summary>
+    /// A Circle's Temper holds the rift still, so it cannot be kindled.
+    /// </summary>
+    [pbr::OriginalName("FACTION_RIFT_TEMPERED")] FactionRiftTempered = 450,
   }
 
   #endregion

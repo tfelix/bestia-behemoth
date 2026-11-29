@@ -28,6 +28,9 @@ class FactionSkillGrant(
 
   private companion object {
     const val LEVEL = 1
-    val RITES = mapOf(Faction.CHAOS to listOf(SkillId.FACTION_KINDLE))
+    val RITES = mapOf(
+      Faction.CHAOS to listOf(SkillId.FACTION_KINDLE),
+      Faction.CIRCLE to listOf(SkillId.FACTION_TEMPER),
+    )
   }
 }

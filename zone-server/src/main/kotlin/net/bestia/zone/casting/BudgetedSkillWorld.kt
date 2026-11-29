@@ -682,6 +682,12 @@ class BudgetedSkillWorld(
     return services.riftKindling?.kindle(world, targetId, casterId) ?: false
   }
 
+  override fun temperRift(targetId: EntityId): Boolean {
+    budget.charge()
+
+    return services.riftTempering?.temper(world, targetId, casterId, castPotency) ?: false
+  }
+
   override fun senseMonster(targetId: EntityId): Boolean {
     budget.charge()
 

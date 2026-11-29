@@ -656,8 +656,10 @@ enum OpError {
   FACTION_SIGIL_NOT_WORN = 447;
   // An Order's rite at a rift, like Kindle, needs the charge of a ritual.
   FACTION_RITE_NEEDS_CHARGE = 448;
-  // Kindle is cast at the gate of an open rift and at nothing else.
+  // An Order's rite at a rift is cast at the gate of an open rift and at nothing else.
   FACTION_NOT_A_RIFT_GATE = 449;
+  // A Circle's Temper holds the rift still, so it cannot be kindled.
+  FACTION_RIFT_TEMPERED = 450;
 }
 
 message OperationError {

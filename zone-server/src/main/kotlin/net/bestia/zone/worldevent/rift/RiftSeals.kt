@@ -18,7 +18,8 @@ import org.springframework.stereotype.Component
 /**
  * The seal window of an open rift. Once its anchor fell, the gate carries the rift's hold for 30 minutes, at the
  * rift's Potency. A Dispel that lifts it - in practice one a ritual charged - seals the rift: its mana goes into a
- * seal stone at the gate. If the window passes, the anchor rises again at the next stage.
+ * seal stone at the gate. If the window passes, the anchor rises again at the next stage. No seal takes while a
+ * Temper holds the rift still.
  *
  * On the tick, in the rift system's deferred block.
  */
@@ -35,6 +36,10 @@ class RiftSeals(
   /** @return true when [rift] was sealed just now */
   fun tend(world: World, rift: StoredRift, gate: EntityId, now: Long): Boolean {
     if (rift.phase != Phase.OPEN) return false
+    if (rift.isTempered(now)) {
+      holdThroughStasis(world, rift, gate, now)
+      return false
+    }
 
     if (rift.anchorSlain && rift.sealWindowEndsAtSecond == 0L) {
       world.remove(gate, RiftSealer::class)
@@ -69,6 +74,18 @@ class RiftSeals(
     rift.sealWindowEndsAtSecond = 0
     rift.phase = Phase.SEALED
     events.publishEvent(RiftSealedEvent(rift.id, rift.provinceIndex, world.get(gate, RiftSealer::class)?.casterId, at))
+  }
+
+  /** A seal fails while a Temper holds: a window lifted meanwhile closes again for the time it has left. */
+  private fun holdThroughStasis(world: World, rift: StoredRift, gate: EntityId, now: Long) {
+    val holds = world.get(gate, StatusEffects::class)?.hasEffect(StatusEffectId.RIFT_SEAL_WINDOW.id) == true
+    if (rift.sealWindowEndsAtSecond <= now || holds) return
+
+    world.remove(gate, RiftSealer::class)
+    val left = (rift.sealWindowEndsAtSecond - now) / clock.speedFactor
+    statusEffects.applyEffect(
+      world, gate, StatusEffectId.RIFT_SEAL_WINDOW, level = 1, durationSeconds = left, potency = potencyOf(rift),
+    )
   }
 
   private fun missed(world: World, rift: StoredRift, gate: EntityId) {

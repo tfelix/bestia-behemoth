@@ -34,4 +34,13 @@ class DeedTalliesTest {
     assertEquals(mapOf(0 to 20L, 1 to 10L), byWeek)
     assertEquals(setOf(Faction.ETERNITY), repository.findAll().map { it.faction }.toSet())
   }
+
+  @Test
+  fun `a contested deed counts more where a rival earned points in the province that week`() {
+    sut.addContested(FactionDeed.RIFT_TEMPERED, province = 3, week = 0, points = 3, factor = 2)
+    sut.add(FactionDeed.RIFT_KINDLED, province = 3, week = 0, points = 4)
+    sut.addContested(FactionDeed.RIFT_TEMPERED, province = 3, week = 0, points = 3, factor = 2)
+
+    assertEquals(3L + 6L, repository.findByDeedAndProvinceIndexAndWeek(FactionDeed.RIFT_TEMPERED, 3, 0)?.points)
+  }
 }

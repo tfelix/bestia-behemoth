@@ -60,6 +60,13 @@ class FactionDeedsTest {
   }
 
   @Test
+  fun `an hour of a Temper adds to the Circle's tally, weighed by the contest`() {
+    sut.creditContested(FactionDeed.RIFT_TEMPERED, province = 7)
+
+    verify { tallies.addContested(FactionDeed.RIFT_TEMPERED, 7, 2, 3, 2) }
+  }
+
+  @Test
   fun `a deed of another Order's kind earns nothing`() {
     val sealer = master(Faction.CHAOS)
 

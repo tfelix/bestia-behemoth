@@ -163,4 +163,5 @@ enum class SkillId {
 
   // Order skills a sworn master holds by its Order: net.bestia.zone.faction.skill.FactionSkillGrant grants them.
   FACTION_KINDLE,
+  FACTION_TEMPER,
 }
