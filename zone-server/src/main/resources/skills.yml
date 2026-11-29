@@ -2558,6 +2558,32 @@ skills:
       Calls the Order to where you stand. The spot shows on every member's map for one hour, until another member
       rallies. Needs rank 3 in any Order. Cooldown 600s.
 
+  - id: 1505
+    identifier: FACTION_UNBIND
+    name: Unbind
+    script: FactionUnbind
+    targetType: GROUND
+    range: 5
+    manaCost: 60
+    castTime: 8.0
+    cooldown: 1800
+    description: |
+      The Order of Chaos breaks a seal stone. The mana its rift gathered spills over the land around it. Aim at
+      the stone. Needs rank 4 in Chaos. Cooldown 30min.
+
+  - id: 1506
+    identifier: FACTION_BULWARK
+    name: Bulwark
+    script: FactionBulwark
+    targetType: ENEMY
+    range: 9
+    manaCost: 60
+    castTime: 3.0
+    cooldown: 300
+    description: |
+      The Order of Eternity holds a rift's seal window open 15 minutes longer, once per window. Cast it at the
+      gate while the window is open. Needs rank 4 in Eternity. Cooldown 300s.
+
 # BESTIA SKILLS (2000 and up, see master_skill_tree.yml / skill-system SKILL.md)
   - id: 2000
     identifier: ember

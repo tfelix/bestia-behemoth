@@ -9,12 +9,14 @@ import net.bestia.zone.ecs.core.World
 import net.bestia.zone.util.EntityId
 import net.bestia.zone.worldevent.rift.RiftGate
 
-/** An Order's rite at a rift: cast at its gate, and only with the charge of a ritual. */
+/** An Order's rite at a rift: cast at its gate, and most only with the charge of a ritual. */
 abstract class RiftRite(losService: LineOfSightService) : BasicMagicSkillStrategy(losService) {
+
+  protected open val needsCharge: Boolean = true
 
   /** Asked early so the player does not wait out the cast bar for nothing; resolution asks again. */
   override fun checkCastStart(world: World, casterId: EntityId, skillLevel: Int, args: List<Long>): OpError? {
-    return if (RitualBoost.heldBy(world, casterId) == null) OpError.FACTION_RITE_NEEDS_CHARGE else null
+    return if (needsCharge && RitualBoost.heldBy(world, casterId) == null) OpError.FACTION_RITE_NEEDS_CHARGE else null
   }
 
   override fun checkTarget(
@@ -37,6 +39,6 @@ abstract class RiftRite(losService: LineOfSightService) : BasicMagicSkillStrateg
   }
 
   override fun isCastPossible(ctx: SkillContext): Boolean {
-    return ctx.ritual != null && ctx.targetEntityId != null && super.isCastPossible(ctx)
+    return (!needsCharge || ctx.ritual != null) && ctx.targetEntityId != null && super.isCastPossible(ctx)
   }
 }

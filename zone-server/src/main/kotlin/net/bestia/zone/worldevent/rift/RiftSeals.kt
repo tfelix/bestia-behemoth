@@ -43,6 +43,7 @@ class RiftSeals(
 
     if (rift.anchorSlain && rift.sealWindowEndsAtSecond == 0L) {
       world.remove(gate, RiftSealer::class)
+      world.remove(gate, RiftBulwark::class)
       statusEffects.applyEffect(world, gate, StatusEffectId.RIFT_SEAL_WINDOW, level = 1, potency = potencyOf(rift))
       rift.sealWindowEndsAtSecond = now + (RiftSealWindow.WINDOW_SECONDS * clock.speedFactor).toLong()
       return false
@@ -90,6 +91,7 @@ class RiftSeals(
 
   private fun missed(world: World, rift: StoredRift, gate: EntityId) {
     statusEffects.removeEffect(world, gate, StatusEffectId.RIFT_SEAL_WINDOW.id, RemovalReason.EXPIRED)
+    world.remove(gate, RiftBulwark::class)
     rift.sealWindowEndsAtSecond = 0
     rift.anchorSlain = false
     rift.nextAnchorStage = rift.stage + 1

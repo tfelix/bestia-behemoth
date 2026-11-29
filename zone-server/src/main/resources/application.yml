@@ -108,6 +108,7 @@ faction:
     rift-kindled: 4
     kindled-rift-collapsed: 10
     rift-tempered: 3
+    store-broken: 5
     contested-factor: 2
   # A province's dominant Order holds the most influence there: its deeds, older weeks worth less (factions.md).
   influence:

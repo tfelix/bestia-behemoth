@@ -1,18 +1,20 @@
 package net.bestia.zone.faction.deed
 
 import net.bestia.zone.ecs.core.WorldView
+import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.worldevent.rift.RiftCollapsedEvent
 import net.bestia.zone.worldevent.rift.RiftKindledEvent
 import net.bestia.zone.worldevent.rift.RiftSealedEvent
 import net.bestia.zone.worldevent.rift.RiftTemperHeldEvent
 import net.bestia.zone.worldevent.rift.RiftTemperedEvent
+import net.bestia.zone.worldevent.rift.SealStoneBrokenEvent
 import org.springframework.context.event.EventListener
 import org.springframework.stereotype.Component
 
 /**
  * Eternity seals rifts, Chaos kindles them and the Circle tempers them. Anybody may seal a rift, but only a sworn
- * member earns the deed. A seal leaves a seal stone, which is a second deed. Rival deeds at one rift open a war zone
- * around its gate.
+ * member earns the deed. A seal leaves a seal stone, which is a second deed, and Chaos earns one for breaking it.
+ * Rival deeds at one rift or one stone open a war zone around it.
  */
 @Component
 class RiftDeeds(
@@ -26,7 +28,7 @@ class RiftDeeds(
     val site = event.at?.let { DeedSite(siteKey(event.riftId), it) }
     world.post {
       deeds.record(this, sealer, FactionDeed.RIFT_SEALED, event.provinceIndex, site)
-      if (site != null) deeds.record(this, sealer, FactionDeed.STORE_RAISED, event.provinceIndex)
+      event.at?.let { deeds.record(this, sealer, FactionDeed.STORE_RAISED, event.provinceIndex, stoneSite(it)) }
     }
   }
 
@@ -53,6 +55,16 @@ class RiftDeeds(
     if (event.kindles > 0) {
       deeds.credit(FactionDeed.KINDLED_RIFT_COLLAPSED, event.provinceIndex)
     }
+  }
+
+  @EventListener
+  fun onStoneBroken(event: SealStoneBrokenEvent) {
+    world.post { deeds.record(this, event.breakerEntityId, FactionDeed.STORE_BROKEN, event.provinceIndex, stoneSite(event.at)) }
+  }
+
+  /** The stone stands where the gate stood, so the seal and the stone are one site for a war zone. */
+  private fun stoneSite(at: Vec3L): DeedSite {
+    return DeedSite("stone:${at.x}:${at.y}:${at.z}", at)
   }
 
   private fun siteKey(riftId: Long): String {

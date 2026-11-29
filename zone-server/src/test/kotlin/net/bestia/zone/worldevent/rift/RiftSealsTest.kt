@@ -105,6 +105,14 @@ class RiftSealsTest {
     assertEquals(4, rift.nextAnchorStage)
   }
 
+  @Test
+  fun `a Bulwark holds one window only, the next window may be held again`() {
+    world.add(gate, RiftBulwark(casterId = 5))
+    sut.tend(world, rift, gate, now = 1_000)
+
+    assertFalse(world.has(gate, RiftBulwark::class))
+  }
+
   private fun holdOnGate() = world.add(gate, StatusEffects().apply {
     applyEffect(StatusEffectId.RIFT_SEAL_WINDOW.id, StackBehavior.IGNORE_IF_PRESENT, 1, null, durationSeconds = 1800.0, isSyncedToClient = false)
   })

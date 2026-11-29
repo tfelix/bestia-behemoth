@@ -11,6 +11,7 @@ import net.bestia.zone.worldevent.rift.RiftKindledEvent
 import net.bestia.zone.worldevent.rift.RiftSealedEvent
 import net.bestia.zone.worldevent.rift.RiftTemperHeldEvent
 import net.bestia.zone.worldevent.rift.RiftTemperedEvent
+import net.bestia.zone.worldevent.rift.SealStoneBrokenEvent
 import org.junit.jupiter.api.Test
 
 class RiftDeedsTest {
@@ -23,11 +24,18 @@ class RiftDeedsTest {
   private val sut = RiftDeeds(deeds, view)
 
   @Test
-  fun `a seal is a deed at the rift, and its seal stone a second one`() {
+  fun `a seal is a deed at the rift, and its seal stone a second one at the stone`() {
     sut.onSealed(RiftSealedEvent(riftId = 4, provinceIndex = 3, sealerEntityId = 11, at = GATE))
 
     verify { deeds.record(world, 11, FactionDeed.RIFT_SEALED, 3, DeedSite("rift:4", GATE)) }
-    verify { deeds.record(world, 11, FactionDeed.STORE_RAISED, 3, null) }
+    verify { deeds.record(world, 11, FactionDeed.STORE_RAISED, 3, DeedSite(STONE_SITE, GATE)) }
+  }
+
+  @Test
+  fun `breaking a seal stone is a deed at the same stone`() {
+    sut.onStoneBroken(SealStoneBrokenEvent(provinceIndex = 3, breakerEntityId = 14, at = GATE))
+
+    verify { deeds.record(world, 14, FactionDeed.STORE_BROKEN, 3, DeedSite(STONE_SITE, GATE)) }
   }
 
   @Test
@@ -57,5 +65,6 @@ class RiftDeedsTest {
 
   private companion object {
     val GATE = Vec3L(1, 2, 3)
+    const val STONE_SITE = "stone:1:2:3"
   }
 }
