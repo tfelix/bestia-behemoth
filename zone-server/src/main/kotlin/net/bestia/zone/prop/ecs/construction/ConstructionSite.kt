@@ -83,6 +83,11 @@ class ConstructionSite(
     sinceLastPersist = 0f
   }
 
+  /** The work still to put in before [progress] reaches [share]; 0 once it has. */
+  fun secondsUntil(share: Float): Float {
+    return (remainingSeconds - totalSeconds * (1f - share)).coerceAtLeast(0f)
+  }
+
   /** How much of the work is done, 0 to 1. What the client fades the art in by. */
   val progress: Float
     get() {

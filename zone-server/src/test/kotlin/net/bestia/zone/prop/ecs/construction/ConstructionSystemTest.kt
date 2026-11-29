@@ -85,6 +85,19 @@ class ConstructionSystemTest {
   }
 
   @Test
+  fun `a capped site stops at its cap and goes idle there`() {
+    val site = spawnSite(totalSeconds = 10f)
+    world.add(site, ProgressCap(0.3f))
+    spawnWorker(site, at = siteAt)
+    spawnWorker(site, at = siteAt)
+
+    repeat(3) { system.update(world, 1f) }
+
+    assertEquals(7f, world.getOrThrow<ConstructionSite>(site).remainingSeconds, 0.001f)
+    assertFalse(world.getOrThrow<ConstructionSite>(site).active)
+  }
+
+  @Test
   fun `walking out of range stops the work and keeps the progress`() {
     val site = spawnSite(totalSeconds = 10f)
     val worker = spawnWorker(site, at = siteAt)
