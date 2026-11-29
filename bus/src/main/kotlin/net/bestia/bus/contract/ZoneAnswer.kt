@@ -471,4 +471,19 @@ sealed interface ZoneAnswer {
    * nothing in the world shows it.
    */
   data class WorldData(val name: String, val ageDays: Int, val threat: String?, val stage: String?) : ZoneAnswer
+
+  /**
+   * The running Covenant week. Orders are `Faction` names, results `CovenantResult` names. A quota of 0 means the
+   * Foothold, which sets none. [circleOpposes] is null while the Circle opposes nobody.
+   */
+  data class CovenantData(
+    val week: Int,
+    val foothold: Boolean,
+    val bars: List<CovenantBar>,
+    val circleOpposes: String?,
+    val ascendant: List<String>,
+  ) : ZoneAnswer
+
+  /** [lastWeek] is null before the Order's first scored week. */
+  data class CovenantBar(val order: String, val score: Long, val quota: Long, val lastWeek: String?, val advantagePoints: Int)
 }

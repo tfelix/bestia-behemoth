@@ -22,6 +22,7 @@ class BusFrameTest {
   fun `a request survives the round trip, singleton queries included`() {
     val queries = listOf(
       ZoneQuery.ListMasters,
+      ZoneQuery.Covenant,
       ZoneQuery.MapTile(masterId = 7, level = 3, x = -2, y = 9, ifNoneMatch = "\"w1-3/-2/9\""),
       ZoneQuery.HabitatTile(masterId = 7, speciesId = 1, level = 3, x = -2, y = 9, ifNoneMatch = null),
       ZoneQuery.SetOrders(masterId = 7, playerBestiaId = 11, job = "GUARD", courage = "BOLD"),
@@ -94,6 +95,7 @@ class BusFrameTest {
   fun `every answer survives the round trip`() {
     val answers = listOf(
       ZoneAnswer.Masters(listOf(ZoneAnswer.Masters.Master(1, 0, "Ayla", 3, "Ashfen", true))),
+      ZoneAnswer.CovenantData(5, false, listOf(ZoneAnswer.CovenantBar("CHAOS", 18, 40, null, 4)), "CHAOS", listOf("ETERNITY")),
       ZoneAnswer.Sheet(1, "Ayla", 3, 40, 1, 2, 10, 11, 12, 13, 14, 15, 18, "Ashfen", 61134.0, 27383.0, false, 99),
       ZoneAnswer.Roster(listOf(ZoneAnswer.Roster.Bestia(2, "Blobby", 1, "blob", 4, "GUARD", "BOLD", true, 1.5, 2.5, 7, 4.0))),
       ZoneAnswer.Bag(listOf(ZoneAnswer.Bag.Holder("MASTER", 1, "Ayla", listOf(ZoneAnswer.Bag.Slot(3, "apple", 5, null, 0, 0, 0))))),
