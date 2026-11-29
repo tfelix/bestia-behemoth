@@ -1159,6 +1159,10 @@ COVENANT_ADVANTAGE_POINTS,%d Advantage Points
 COVENANT_ASCENDANT,Ascendant everywhere
 COVENANT_READING,The Circle opposes the %s this week.
 COVENANT_READING_NONE,The Circle opposes nobody this week.
+TEMPLE_FORTIFY_TITLE,Fortify the temple
+TEMPLE_FORTIFY,Donate
+TEMPLE_FORTIFY_TEXT,"The temple is fortified to level %d, %d of %d steps toward the next. Donate %d coins for one more step? Each level adds health and defense."
+TEMPLE_FORTIFY_TOP,"The temple is fortified to level %d, the highest."
 LETTERS_WRITE,Write a letter
 LETTERS_EMPTY,"No letters. A pigeon brings them to you, wherever you are."
 LETTERS_FROM,From %s on %s
@@ -1800,6 +1804,7 @@ ERROR_TEMPLE_IN_SANCTUARY,No temple may rise in a start province.
 ERROR_TEMPLE_ONE_PER_PROVINCE,Your Order already raises a temple in this province.
 ERROR_TEMPLE_TOO_CLOSE_TO_TEMPLE,Another temple stands too near.
 ERROR_TEMPLE_TOO_CLOSE_TO_TOWN,A temple must stand farther from the town.
+ERROR_TEMPLE_CANNOT_AFFORD_STEP,You cannot pay for the next step of the temple's fortification.
 ERROR_STRUCTURE_NEEDS_SETTLEMENT,This can only be built in a town.
 ERROR_STRUCTURE_TOO_FAR_FROM_TOWN,Build closer to the city sign or to a building of this town.
 ERROR_STRUCTURE_TOO_CLOSE,Too close to another player's structure.

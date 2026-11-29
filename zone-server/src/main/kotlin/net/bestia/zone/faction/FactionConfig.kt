@@ -44,9 +44,13 @@ data class FactionConfig(
       mapOf("gold_bar" to 10, "mana_crystal" to 30, "cut_stone" to 100),
     ),
     /** What every unit handed over for a temple pays its giver. */
-    /** A finished temple's health and defense. */
+    /** A finished temple's health and defense, and what each level of fortification adds. */
     val hp: Int = 30_000,
     val defense: Int = 60,
+    val hpPerLevel: Int = 3_000,
+    val defensePerLevel: Int = 10,
+    /** A fortification step costs this many coins times the level it builds toward. */
+    val stepCoinsPerLevel: Long = 500,
     val expPerUnit: Int = 15,
     val rankPointsPerUnit: Long = 1,
   )
@@ -129,6 +133,7 @@ data class FactionConfig(
     val storeBroken: Int = 5,
     val templeBuilt: Int = 50,
     val templeStanding: Int = 20,
+    val templeRazed: Int = 60,
     /** A deed of the Circle counts this many times where rivals did deeds in the province that week. */
     val contestedFactor: Int = 2,
   ) {
@@ -143,6 +148,7 @@ data class FactionConfig(
         FactionDeed.STORE_BROKEN -> storeBroken
         FactionDeed.TEMPLE_BUILT -> templeBuilt
         FactionDeed.TEMPLE_STANDING -> templeStanding
+        FactionDeed.TEMPLE_RAZED -> templeRazed
       }
     }
   }

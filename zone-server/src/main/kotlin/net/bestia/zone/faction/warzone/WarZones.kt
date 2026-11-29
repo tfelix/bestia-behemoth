@@ -83,6 +83,15 @@ class WarZones(
     }
   }
 
+  /** An attack on a temple opens a zone around it, or keeps an open one open. */
+  fun attackedAt(at: Vec3L) {
+    val now = clock.instant()
+    if (!keepOpenAround(at, now)) {
+      zones.add(WarZone(at, voxels(config.warZone.radiusMetres), now.plus(linger)))
+      changes++
+    }
+  }
+
   fun closeExpired() {
     val now = clock.instant()
     if (zones.removeIf { !it.closesAt.isAfter(now) }) {

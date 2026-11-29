@@ -10,7 +10,6 @@ import net.bestia.zone.ecs.core.World
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.ecs.core.update
 import net.bestia.zone.entity.StaticEntityKind
-import net.bestia.zone.entity.ecs.ClosedToAttack
 import net.bestia.zone.entity.ecs.EntityVisual
 import net.bestia.zone.entity.ecs.PlayerStructureIdentity
 import net.bestia.zone.entity.ecs.VisualKind
@@ -192,19 +191,26 @@ class TempleSites(
     )
   }
 
-  /** Closed to attack until rivals may raze a temple. */
   private fun raise(world: World, temple: Temple): EntityId {
-    val hp = config.temples.hp
+    val maxHp = maxHpOf(temple)
+    val hp = if (temple.hp > 0) temple.hp.coerceAtMost(maxHp) else maxHp
 
     return world.createEntity { id ->
       add(id, Position.fromVec3(temple.at))
       add(id, EntityVisual(VisualKind.STRUCTURE, StaticEntityKind.TEMPLE.ordinal.toLong()))
-      add(id, Health(current = hp, max = hp))
-      add(id, CombatStats(CombatValues.ofStructure(config.temples.defense)))
+      add(id, Health(current = hp, max = maxHp))
+      add(id, CombatStats(CombatValues.ofStructure(defenseOf(temple))))
       add(id, FactionOwned(temple.faction))
-      add(id, StandingTemple(temple.siteStructureId))
-      add(id, ClosedToAttack)
+      add(id, StandingTemple(temple.siteStructureId).also { it.lastHp = hp })
     }
+  }
+
+  fun maxHpOf(temple: Temple): Int {
+    return config.temples.hp + config.temples.hpPerLevel * temple.defense.level
+  }
+
+  fun defenseOf(temple: Temple): Int {
+    return config.temples.defense + config.temples.defensePerLevel * temple.defense.level
   }
 
   private fun removeStructure(structureId: Long) {
@@ -249,7 +255,7 @@ class TempleSites(
     /** What a temple carries once it stands. A system that raises one declares these. */
     val RAISES: ComponentClassSet = setOf(
       Position::class, EntityVisual::class, Health::class, CombatStats::class, FactionOwned::class,
-      StandingTemple::class, ClosedToAttack::class,
+      StandingTemple::class,
     )
 
     private val LOG = KotlinLogging.logger { }

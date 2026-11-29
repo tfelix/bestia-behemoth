@@ -10,7 +10,6 @@ import net.bestia.zone.ecs.core.World
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.ecs.core.testWorld
 import net.bestia.zone.entity.StaticEntityKind
-import net.bestia.zone.entity.ecs.ClosedToAttack
 import net.bestia.zone.entity.ecs.PlayerStructureIdentity
 import net.bestia.zone.faction.FactionConfig
 import net.bestia.zone.faction.FactionService
@@ -118,7 +117,6 @@ class TempleSitesTest {
     var temple: EntityId? = null
     world.each(StandingTemple::class) { id, _ -> temple = id }
     assertEquals(FactionOwned(Faction.ETERNITY), world.get(temple!!, FactionOwned::class))
-    assertTrue(world.has(temple!!, ClosedToAttack::class), "nobody may raze a temple yet")
     verify { deeds.credit(FactionDeed.TEMPLE_BUILT, 4, Faction.ETERNITY) }
   }
 
