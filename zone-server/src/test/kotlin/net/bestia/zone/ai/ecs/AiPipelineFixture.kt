@@ -28,6 +28,7 @@ import net.bestia.zone.ai.perception.ForageSense
 import net.bestia.zone.ai.perception.GatherSense
 import net.bestia.zone.ai.perception.JobChestSense
 import net.bestia.zone.ai.perception.StationSense
+import net.bestia.zone.ai.perception.StormSense
 import net.bestia.zone.crafting.station.StationWorkers
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.item.container.InventoryService
@@ -196,6 +197,12 @@ class AiPipelineFixture(
    */
   var workshops: SettlementWork = TownsfolkDomainFixture.NO_TRADES
 
+  /** Whether a storm rages everywhere. Off by default, so an ordinary scenario's bestias never look for a roof. */
+  var storm: Boolean = false
+
+  /** Spots under a roof, for a sheltering bestia. None by default. */
+  val roofedSpots = mutableSetOf<Vec3L>()
+
   /** Where the evening happens. None by default, so an ordinary scenario's people stay in. */
   var square: Vec3L? = null
 
@@ -342,6 +349,12 @@ class AiPipelineFixture(
         PlaceSense(placeLookup),
         StationSense(structureRegistry, shaftOre, stationWorkers),
         ShelterSense(aoi) { at, reach -> doorsteps.filter { it.distance(at) <= reach } },
+        StormSense(
+          sky = { storm },
+          roofs = { it in roofedSpots },
+          doors = { at, reach -> doorsteps.filter { it.distance(at) <= reach } },
+          structures = structureRegistry,
+        ),
         SettlementSense(
           food = { mealStall },
           work = object : SettlementWork {

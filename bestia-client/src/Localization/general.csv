@@ -306,6 +306,7 @@ BESTIA_DOING_EATING,Eating
 BESTIA_DOING_HEALING,Tending its wounds
 BESTIA_DOING_FIGHTING,Fighting
 BESTIA_DOING_RETREATING,Retreating home
+BESTIA_DOING_SHELTERING,Sheltering from the storm
 BESTIA_DOING_RESTING_AT_HOME,Resting at home
 BESTIA_DOING_SLEEPING,Sleeping
 BESTIA_DOING_GUARDING,Guarding its area
@@ -328,6 +329,7 @@ BESTIA_NEWS_FALLBACK_STARTED,Turned to its other job: %s
 BESTIA_NEWS_ATTACKED,Is under attack
 BESTIA_NEWS_RETREATED,Retreated home
 BESTIA_NEWS_HELPED,Joined a fight
+BESTIA_NEWS_SHELTERED,Took shelter from a storm
 BESTIA_NEWS_DIED,Was killed
 BESTIA_NEWS_LOST,Was killed and is lost for good
 BESTIA_NEWS_OUT_OF_FOOD,Ran out of food and waits at home
@@ -354,6 +356,7 @@ BESTIA_REPORT_ATTACKED_TWICE,"It was attacked twice, first %s."
 BESTIA_REPORT_ATTACKED_TIMES,"It was attacked %d times, first %s."
 BESTIA_REPORT_RETREATED,It retreated home %s.
 BESTIA_REPORT_HELPED,It helped in a fight %s.
+BESTIA_REPORT_SHELTERED,It took shelter from a storm %s.
 BESTIA_REPORT_OUT_OF_FOOD,It ran out of food %s.
 BESTIA_REPORT_LOW_FOOD,It ran low on food %s.
 BESTIA_REPORT_WORK_PAUSED,"It stopped working %s, because %s."

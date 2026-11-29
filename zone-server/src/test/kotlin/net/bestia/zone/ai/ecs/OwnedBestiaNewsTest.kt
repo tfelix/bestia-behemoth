@@ -58,6 +58,16 @@ class OwnedBestiaNewsTest {
   }
 
   @Test
+  fun `a storm is told once`() {
+    owned()
+    ai.storm = true
+
+    live(seconds = 20)
+
+    assertEquals(1, kinds().count { it == Kind.SHELTERED })
+  }
+
+  @Test
   fun `joining the master's fight is told once`() {
     owned()
     val master = ai.spawnPlayer(Vec3L(3, 0, 0))
