@@ -556,6 +556,14 @@ class RecordingSkillWorld(
     return true
   }
 
+  /** The gate of each [temperRift]. */
+  val temperedGates = mutableListOf<EntityId>()
+
+  override fun temperRift(targetId: EntityId): Boolean {
+    temperedGates += targetId
+    return true
+  }
+
   /** Who each [senseMonster] read. */
   val monsterSenses = mutableListOf<EntityId>()
 

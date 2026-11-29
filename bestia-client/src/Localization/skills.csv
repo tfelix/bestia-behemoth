@@ -1087,3 +1087,6 @@ SKILL_1500_DESC,"The Order of Chaos feeds a rift at its gate. The rift grows str
 Only cast with the charge of a ritual. Cooldown 60s.
 
 `+5%` of the rift's mana per Kindle"
+SKILL_1501_DESC,"The Order of the Circle holds a rift still at its gate. For 8 hours its stage and its collapse wait, and
+nobody can seal or kindle it. A strong Dispel lifts it early. A rift once tempered dissolves at its end
+instead of collapsing. Only cast with the charge of a ritual. Cooldown 60s."

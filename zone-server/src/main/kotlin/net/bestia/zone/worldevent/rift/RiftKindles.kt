@@ -26,6 +26,7 @@ class RiftKindles(
   override fun kindle(world: World, gate: EntityId, caster: EntityId): Boolean {
     val riftId = world.get(gate, RiftGate::class)?.riftId ?: return false
     val rift = rifts.active().firstOrNull { it.id == riftId && it.phase == Phase.OPEN } ?: return false
+    if (rift.isTempered(clock.now().absoluteSecond)) return false
 
     val ahead = (config.kindleRealMinutes * 60 * clock.speedFactor).toLong()
     // Every rift's state moves under the field's lock, see RiftSystem.

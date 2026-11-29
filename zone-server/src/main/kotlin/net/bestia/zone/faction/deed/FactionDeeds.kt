@@ -44,4 +44,12 @@ class FactionDeeds(
     val week = weeks.current()
     jobs.submit(key = deed.faction) { tallies.add(deed, province, week, points) }
   }
+
+  /** [credit], worth more where a rival Order did deeds in [province] this week. */
+  fun creditContested(deed: FactionDeed, province: Int) {
+    val points = config.deeds.pointsFor(deed)
+    val factor = config.deeds.contestedFactor
+    val week = weeks.current()
+    jobs.submit(key = deed.faction) { tallies.addContested(deed, province, week, points, factor) }
+  }
 }

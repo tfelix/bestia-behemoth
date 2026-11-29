@@ -24,7 +24,10 @@ class RiftKindlesTest {
     provinceIndex = 3,
   ).also { it.id = 4 }
   private val rifts = mockk<Rifts> { every { active() } returns listOf(rift) }
-  private val clock = mockk<BestiaClock> { every { speedFactor } returns 3.0 }
+  private val clock = mockk<BestiaClock> {
+    every { speedFactor } returns 3.0
+    every { now().absoluteSecond } returns 20_000
+  }
   private val events = mockk<ApplicationEventPublisher>(relaxed = true)
   private val sut = RiftKindles(rifts, mockk<ManaField>(), RiftConfig(), clock, events)
 
@@ -42,6 +45,14 @@ class RiftKindlesTest {
     assertEquals(50_000 - 3 * 3_600L, rift.collapsesAtSecond)
     assertEquals(1, rift.kindles)
     verify { events.publishEvent(RiftKindledEvent(riftId = 4, provinceIndex = 3, kindlerEntityId = 11, at = Vec3L(1, 2, 3))) }
+  }
+
+  @Test
+  fun `a rift a Temper holds still cannot be kindled`() {
+    rift.temperedUntilSecond = 30_000
+
+    assertFalse(sut.kindle(world, gate, caster = 11))
+    assertEquals(1_000.0, rift.reservoir)
   }
 
   @Test

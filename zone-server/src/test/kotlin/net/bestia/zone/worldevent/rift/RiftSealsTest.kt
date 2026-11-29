@@ -82,6 +82,17 @@ class RiftSealsTest {
   }
 
   @Test
+  fun `no seal takes while a Temper holds the rift, the window closes again for its time left`() {
+    sut.tend(world, rift, gate, now = 1_000)
+    rift.temperedUntilSecond = 50_000
+
+    assertFalse(sut.tend(world, rift, gate, now = 1_060), "the hold was dispelled, but the rift stands still")
+
+    assertEquals(Phase.OPEN, rift.phase)
+    verify { statusEffects.applyEffect(world, gate, StatusEffectId.RIFT_SEAL_WINDOW, 1, durationSeconds = (30 * 60 * 3 - 60) / 3.0, potency = 190) }
+  }
+
+  @Test
   fun `a window that passes calls the anchor again at the next stage`() {
     sut.tend(world, rift, gate, now = 1_000)
     holdOnGate()
