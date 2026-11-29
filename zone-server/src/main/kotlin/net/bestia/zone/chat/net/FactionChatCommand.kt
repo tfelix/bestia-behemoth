@@ -9,6 +9,9 @@ import net.bestia.zone.ecs.core.World
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.identity.ecs.FactionMembership
 import net.bestia.zone.faction.FactionService
+import net.bestia.zone.faction.covenant.CovenantJob
+import net.bestia.zone.faction.deed.CovenantWeeks
+import net.bestia.zone.faction.persistence.CovenantWeekRepository
 import net.bestia.zone.message.OutMessageProcessor
 import net.bestia.zone.session.ConnectionInfoService
 import net.bestia.zone.util.EntityId
@@ -20,6 +23,9 @@ import java.time.Duration
 class FactionChatCommand(
   private val connectionInfoService: ConnectionInfoService,
   private val factions: FactionService,
+  private val weeks: CovenantWeeks,
+  private val covenant: CovenantJob,
+  private val records: CovenantWeekRepository,
   private val world: WorldView,
   private val out: OutMessageProcessor,
 ) : ChatCommand() {
@@ -28,7 +34,8 @@ class FactionChatCommand(
 
   override fun getHelpText(): String {
     return "/faction - Your Order. /faction swear <ORDER> - Swears you to ${Faction.entries.joinToString(", ")}. " +
-      "/faction leave - Frees you at once, without the time unsworn. /faction points <N> - Sets your rank points."
+      "/faction leave - Frees you at once, without the time unsworn. /faction points <N> - Sets your rank points. " +
+      "/faction week - Ends the Covenant week now. /faction covenant - How the Orders did last week."
   }
 
   override fun isMatch(cmdText: String): Boolean {
@@ -58,6 +65,12 @@ class FactionChatCommand(
           describe(this, id)
         }
       }
+      "week" -> {
+        weeks.endEarly()
+        covenant.scoreDue()
+        describeCovenant()
+      }
+      "covenant" -> describeCovenant()
       else -> return false
     }
 
@@ -74,7 +87,19 @@ class FactionChatCommand(
       "with ${membership.rankPoints} rank points."
   }
 
+  private fun describeCovenant(): String {
+    val week = weeks.current() - 1
+    val results = records.findByWeek(week).sortedBy { it.faction }
+    if (results.isEmpty()) {
+      return "Covenant week ${weeks.current()} runs, no week was scored yet."
+    }
+
+    return "Covenant week $week: " + results.joinToString(", ") {
+      "${it.faction.name} ${it.score}/${it.quota} ${it.result}" + if (it.leader) " (leader)" else ""
+    } + "."
+  }
+
   private companion object {
-    val CMD_REGEX = Regex("""^/faction(?:\s+(swear|leave|points)(?:\s+(\S+))?)?$""")
+    val CMD_REGEX = Regex("""^/faction(?:\s+(swear|leave|points|week|covenant)(?:\s+(\S+))?)?$""")
   }
 }

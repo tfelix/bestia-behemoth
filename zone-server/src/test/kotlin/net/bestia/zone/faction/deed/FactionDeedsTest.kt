@@ -7,6 +7,7 @@ import net.bestia.worldgen.core.Faction
 import net.bestia.zone.ecs.core.testWorld
 import net.bestia.zone.faction.FactionConfig
 import net.bestia.zone.faction.FactionService
+import net.bestia.zone.faction.covenant.CovenantAttendance
 import net.bestia.zone.faction.influence.FactionInfluence
 import net.bestia.zone.faction.warzone.WarZones
 import net.bestia.zone.geometry.Vec3L
@@ -31,7 +32,10 @@ class FactionDeedsTest {
   }
   private val warZones = mockk<WarZones>(relaxed = true)
   private val influence = mockk<FactionInfluence>(relaxed = true)
-  private val sut = FactionDeeds(FactionConfig(), FactionService(FactionConfig()), weeks, tallies, warZones, influence, jobs, sessions)
+  private val attendance = mockk<CovenantAttendance>(relaxed = true)
+  private val sut = FactionDeeds(
+    FactionConfig(), FactionService(FactionConfig()), weeks, tallies, warZones, influence, attendance, jobs, sessions,
+  )
 
   @Test
   fun `a member's deed goes to the Order's tally for this week and to the master's rank`() {
@@ -41,6 +45,7 @@ class FactionDeedsTest {
 
     verify { tallies.add(FactionDeed.RIFT_SEALED, 7, 2, 10) }
     assertEquals(15, rankOf(sealer))
+    verify { attendance.attend(2, Faction.ETERNITY, MASTER_ID) }
   }
 
   @Test

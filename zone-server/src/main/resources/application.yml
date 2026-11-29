@@ -116,6 +116,15 @@ faction:
     ascendancy-percent: 3
   # The rank points a member needs for rank 1 to 5. Each rank unlocks rank skills.
   rank-points: [0, 50, 200, 600, 1500]
+  # The weekly Covenant: no quota in the Foothold, then a quota that tunes itself (factions.md#self-tuning-quota).
+  covenant:
+    foothold-weeks: 2
+    quota-floor: 20
+    baseline-weeks: 3
+    baseline-margin: 1.1
+    growth-exponent: 0.4
+    max-step: 0.25
+    exceeded-at: 1.3
 
 stronghold:
   min-awake-seeds: 4

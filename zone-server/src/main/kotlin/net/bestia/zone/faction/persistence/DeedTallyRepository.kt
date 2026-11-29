@@ -6,6 +6,8 @@ import org.springframework.data.jpa.repository.JpaRepository
 
 interface DeedTallyRepository : JpaRepository<DeedTally, Long> {
 
+  fun findByWeek(week: Int): List<DeedTally>
+
   fun findByDeedAndProvinceIndexAndWeek(deed: FactionDeed, provinceIndex: Int, week: Int): DeedTally?
 
   fun existsByProvinceIndexAndWeekAndFactionNotAndPointsGreaterThan(
