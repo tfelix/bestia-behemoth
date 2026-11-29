@@ -1423,6 +1423,9 @@ STATUS_EFFECT_314,Resting: stamina comes back by itself while you sit or lie dow
 STATUS_EFFECT_316,Ascendancy of Chaos: your Order rules this province. A little more damage.
 STATUS_EFFECT_317,Ascendancy of Eternity: your Order rules this province. A little more max HP and max mana.
 STATUS_EFFECT_318,Ascendancy of the Circle: your Order rules this province. Faster cooldowns and regeneration.
+STATUS_EFFECT_319,Advantage of Chaos: what your Order won in the last world. More damage and more EXP.
+STATUS_EFFECT_320,Advantage of Eternity: what your Order won in the last world. More max HP and max mana and more EXP.
+STATUS_EFFECT_321,Advantage of the Circle: what your Order won in the last world. Faster cooldowns and regeneration and more EXP.
 STATUS_EFFECT_235,Playing War March: everyone on your side near you moves and swings faster.
 STATUS_EFFECT_236,War March: a Bard's song. You move and swing faster.
 STATUS_EFFECT_237,Playing Mirage Dance: everyone on your side near you dodges more often.

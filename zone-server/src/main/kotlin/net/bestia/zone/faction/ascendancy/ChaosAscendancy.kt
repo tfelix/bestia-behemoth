@@ -1,14 +1,12 @@
 package net.bestia.zone.faction.ascendancy
 
-import net.bestia.zone.battle.status.StatusValueRecalcContext
+import net.bestia.worldgen.core.Faction
 import net.bestia.zone.faction.FactionConfig
 import org.springframework.stereotype.Component
 
-/** `status_effects.yml` id 316 (`CHAOS_ASCENDANCY`): Chaos is offense, so more damage against anything. */
+/** `status_effects.yml` id 316 (`CHAOS_ASCENDANCY`), see [Ascendancy]. */
 @Component
 class ChaosAscendancy(config: FactionConfig) : Ascendancy(config) {
 
-  override fun grant(context: StatusValueRecalcContext, percent: Int) {
-    context.addDamageDealt(percent, anyTarget = true)
-  }
+  override val faction: Faction = Faction.CHAOS
 }
