@@ -15,7 +15,15 @@ data class FactionConfig(
   /** The Covenant scores the Orders once per this many real days. */
   val covenantWeekDays: Long = 7,
   val deeds: Deeds = Deeds(),
+  val influence: Influence = Influence(),
 ) {
+
+  data class Influence(
+    /** What a Covenant week's deeds still count for, per week that has passed since. */
+    val weeklyDecay: Double = 0.8,
+    /** How much of its signature strength an Order's Ascendancy grants, in percent. */
+    val ascendancyPercent: Int = 3,
+  )
 
   /** The points each deed earns, for the Order's tally and the master's rank alike. */
   data class Deeds(
