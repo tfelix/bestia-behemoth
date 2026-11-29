@@ -1,0 +1,44 @@
+syntax = "proto3";
+
+package bnet;
+
+import "messages/component/faction_badge_component_smsg.proto";
+
+option java_package = "net.bestia.bnet.proto";
+option java_outer_classname = "FactionStandingSmsgProto";
+
+// What the Order window shows: the master's own rank, and how all three Orders do in this Covenant week. The bars
+// are public, so an unsworn master gets them too, with faction FACTION_NONE and rank 0.
+message FactionStandingSMSG {
+  FactionId faction = 1;
+  int32 rank = 2;
+  int64 rank_points = 3;
+  // The rank points the next rank needs; 0 at the highest rank.
+  int64 next_rank_points = 4;
+  int32 week = 5;
+  // In the Foothold no quota is set, so every bar's quota is 0.
+  bool foothold = 6;
+  repeated CovenantBar bars = 7;
+  // Whom the Circle opposes this week; FACTION_NONE for nobody.
+  FactionId circle_opposes = 8;
+  // The Orders that met their Covenant last week, so their Ascendancy holds everywhere this week.
+  repeated FactionId ascendant = 9;
+}
+
+// One Order's Covenant this week. The quota is what the week asks so far; it is fixed when the week ends.
+message CovenantBar {
+  FactionId faction = 1;
+  int64 score = 2;
+  int64 quota = 3;
+  CovenantResultId last_week = 4;
+  // The Advantage Points the Order banked in this world so far.
+  int32 advantage_points = 5;
+}
+
+enum CovenantResultId {
+  COVENANT_NONE = 0;
+  COVENANT_FOOTHOLD = 1;
+  COVENANT_MISSED = 2;
+  COVENANT_MET = 3;
+  COVENANT_EXCEEDED = 4;
+}
