@@ -17,6 +17,7 @@ import net.bestia.zone.battle.ecs.level.LevelUpExperienceCalculator
 import net.bestia.zone.battle.ecs.level.LevelUpListener
 import net.bestia.zone.battle.ecs.status.IsStatusValueDirty
 import net.bestia.zone.battle.ecs.status.RefillVitals
+import net.bestia.zone.battle.ecs.status.CombatStats
 import net.bestia.zone.battle.ecs.status.SkillPoints
 import net.bestia.zone.battle.ecs.status.StatusPoints
 import net.bestia.zone.persistence.EntityWriteBehind
@@ -39,7 +40,8 @@ class GainExpSystem(
     Master::class,
     Account::class,
     OwnedBestia::class,
-    GainExp::class
+    GainExp::class,
+    CombatStats::class,
   ) + writeBehind.reads
 
   override val writes: ComponentClassSet = setOf(
@@ -60,7 +62,7 @@ class GainExpSystem(
       val levelComp = get<Level>()
       val isMaster = world.has(entityId, Master::class)
 
-      expComp.value += withTamingBonus(world, entityId, gainExpComp.value)
+      expComp.value += withExpGainBonus(world, entityId, withTamingBonus(world, entityId, gainExpComp.value))
       world.remove(entityId, GainExp::class)
 
       var leveledUp = false
@@ -112,6 +114,12 @@ class GainExpSystem(
     val tamingLevel = expertTamingId?.let { OwnerSkills.levelOf(world, entityId, it) } ?: 0
 
     return gained * (100 + ExpertTaming.EXP_PERCENT_PER_LEVEL * tamingLevel) / 100
+  }
+
+  private fun withExpGainBonus(world: World, entityId: EntityId, gained: Int): Int {
+    val percent = world.get(entityId, CombatStats::class)?.values?.expGainPercent ?: 0
+
+    return gained * (100 + percent) / 100
   }
 
   private fun announceLevelUp(world: World, entityId: EntityId, isMaster: Boolean) {
