@@ -20,6 +20,8 @@ const COURAGE_STEPS: Array[int] = [1, 2, 3, 4, 5]
 ## The Route.LeaveWhen ordinals: a full load waits at the start, or anything.
 const LEAVE_WHEN: Array[int] = [0, 1]
 const MAX_KEEP := 999
+## The route's To picker lists the guild storage beside the chest places, under an id no place has.
+const GUILD_STORAGE_PICK := 2147483647
 
 const MAX_RULES := 8
 ## In each list of items, such as the care items.

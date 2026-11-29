@@ -345,6 +345,8 @@ BESTIA_STOPPED_CHEST_FULL,the chest is full
 BESTIA_STOPPED_NO_ORE,there is no ore left in reach
 BESTIA_STOPPED_TO_FULL,the end of its route takes nothing more
 BESTIA_STOPPED_NO_ROUTE,a chest of its route is gone
+BESTIA_STOPPED_GUILD_REFUSED,the guild storage does not take its goods
+BESTIA_GUILD_STORAGE,guild storage
 BESTIA_REPORT_SPENT,%s %s.
 BESTIA_DID_WORKING,worked for %s
 BESTIA_DID_RESTING,rested for %s
@@ -400,6 +402,7 @@ ORDERS_JOB_HINT_7,"Carries goods along its route from one of your chests to anot
 ORDERS_ROUTE_FROM,From
 ORDERS_ROUTE_TO,To
 ORDERS_ROUTE_PICK_CHEST,Choose a named chest
+ORDERS_ROUTE_GUILD_STORAGE,Your guild's storage
 ORDERS_ROUTE_CARRY,Carry only (none: all but food)
 ORDERS_ROUTE_BRING_BACK,Bring back
 ORDERS_ROUTE_NOTHING,Only food for itself
