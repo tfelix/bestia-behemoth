@@ -4,6 +4,7 @@ import net.bestia.zone.ai.profile.AiConfig
 import net.bestia.zone.ai.profile.BestiaJob
 import net.bestia.zone.ai.profile.Courage
 import net.bestia.zone.ai.profile.OrderRule
+import net.bestia.zone.crafting.station.StationWorkers
 import net.bestia.zone.entity.StaticEntityKind
 import net.bestia.zone.prop.StructureEntry
 import net.bestia.zone.prop.station.QueueEntry
@@ -109,13 +110,14 @@ class StormShelterTest {
   @Test
   fun `a crafter under a roof works on through a storm, and one in the open puts its station down`() {
     val roofedBench = Vec3L(6, 0, 0)
-    ai.roofedSpots += roofedBench
     val crafter = bestia(job = BestiaJob.CRAFT)
     ai.structures.add(workbench(1L, roofedBench))
-    ai.tickUntil { ai.world.get(crafter, WorkAssignment::class) != null && ai.positionOf(crafter).distance(roofedBench) <= 2 }
-    // The roof covers where it stands at work, which it reaches a step after taking the station.
-    ai.tick(times = 20 * 5)
-    ai.roofedSpots += ai.positionOf(crafter)
+    ai.tickUntil {
+      ai.world.get(crafter, WorkAssignment::class) != null &&
+        ai.positionOf(crafter).distance(roofedBench) <= StationWorkers.WORK_RADIUS
+    }
+    // A hut over the bench and all the ground a crafter strays over while it works there.
+    ai.roofedSpots += hutOver(roofedBench, StationWorkers.WORK_RADIUS + 1)
 
     ai.storm = true
     repeat(20 * 10) {
@@ -125,6 +127,10 @@ class StormShelterTest {
 
     ai.roofedSpots.clear()
     ai.tickUntil(describe = { "it worked on in the open" }) { ai.world.get(crafter, WorkAssignment::class) == null }
+  }
+
+  private fun hutOver(middle: Vec3L, radius: Long): List<Vec3L> {
+    return (-radius..radius).flatMap { dx -> (-radius..radius).map { dy -> Vec3L(middle.x + dx, middle.y + dy, middle.z) } }
   }
 
   private fun workbench(id: Long, at: Vec3L): StructureEntry {
