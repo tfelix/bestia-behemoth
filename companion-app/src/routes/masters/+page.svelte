@@ -2,16 +2,18 @@
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { getJson } from '#lib/api/client.ts';
-	import type { CurrentWorld, MasterSummary } from '#lib/api/model.ts';
+	import type { CovenantWatch, CurrentWorld, MasterSummary } from '#lib/api/model.ts';
 	import Icon from '#lib/components/Icon.svelte';
 	import TabBar from '#lib/components/TabBar.svelte';
 	import { guarded } from '#lib/guard.ts';
 	import { live } from '#lib/live.svelte.ts';
-	import { doomOf, worldState } from '#lib/world.ts';
+	import { barDetails, barPercent, covenantWatch, orderName, readingLine } from '#lib/covenant.ts';
+	import { doomOf, gameText, worldState } from '#lib/world.ts';
 
 	let masters = $state<MasterSummary[] | null>(null);
 	let world = $state<CurrentWorld | null>(null);
 	const doom = $derived(world ? doomOf(world) : null);
+	let covenant = $state<CovenantWatch | null>(null);
 	let failure = $state<string | null>(null);
 
 	// Masters are only created in the game, so a new account starts there.
@@ -36,9 +38,19 @@
 		}
 	}
 
+	// Like the world card: the list works without it.
+	async function loadCovenant() {
+		try {
+			covenant = await covenantWatch();
+		} catch {
+			covenant = null;
+		}
+	}
+
 	onMount(() => {
 		live.start();
 		void loadWorld();
+		void loadCovenant();
 		void load();
 		return live.on((event) => event.type === 'Presence' && void load());
 	});
@@ -60,6 +72,25 @@
 			{:else}
 				<p class="muted">No shadow lies on the world yet.</p>
 			{/if}
+		</section>
+	{/if}
+
+	{#if covenant}
+		<section class="panel rise covenant">
+			<span class="label">Covenant Watch</span>
+			<h2>{gameText('COVENANT_WEEK', covenant.week)}</h2>
+			{#if covenant.foothold}<p class="muted">{gameText('COVENANT_FOOTHOLD')}</p>{/if}
+			{#each covenant.bars as bar (bar.order)}
+				<div class="order {bar.order.toLowerCase()}">
+					<div class="order-head">
+						<span>{orderName(bar.order)}</span>
+						<span class="muted">{bar.quota > 0 ? `${bar.score} / ${bar.quota}` : bar.score}</span>
+					</div>
+					<div class="track"><div class="fill" style:width="{barPercent(bar)}%"></div></div>
+					<p class="muted small">{barDetails(bar, covenant.ascendant)}</p>
+				</div>
+			{/each}
+			<p class="muted small">{readingLine(covenant)}</p>
 		</section>
 	{/if}
 
@@ -118,6 +149,52 @@
 	.world h2,
 	.world p {
 		margin: 0;
+	}
+
+	.covenant {
+		display: grid;
+		gap: 0.45rem;
+		margin-bottom: 0.85rem;
+	}
+
+	.covenant h2,
+	.covenant p {
+		margin: 0;
+	}
+
+	/* The Orders' badge colours in the game. */
+	.order.chaos {
+		--order: #e64d40;
+	}
+
+	.order.eternity {
+		--order: #f2d173;
+	}
+
+	.order.circle {
+		--order: #8cd9cc;
+	}
+
+	.order-head {
+		display: flex;
+		justify-content: space-between;
+		color: var(--order);
+	}
+
+	.track {
+		height: 0.5rem;
+		border-radius: 0.25rem;
+		background: color-mix(in srgb, var(--order) 15%, transparent);
+		overflow: hidden;
+	}
+
+	.fill {
+		height: 100%;
+		background: var(--order);
+	}
+
+	.small {
+		font-size: 0.8rem;
 	}
 
 	.day {

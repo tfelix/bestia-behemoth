@@ -135,6 +135,21 @@ class ApiServerScenarioTest : ApiScenarioTestBase() {
   }
 
   @Test
+  fun `the Covenant Watch shows the zone's bars`() {
+    answer = {
+      val bars = listOf(ZoneAnswer.CovenantBar("CHAOS", 18, 40, "MISSED", 4), ZoneAnswer.CovenantBar("ETERNITY", 52, 44, "EXCEEDED", 9))
+      BusReply.ok(it.correlationId, ZoneAnswer.CovenantData(5, false, bars, "ETERNITY", listOf("ETERNITY")))
+    }
+
+    val watch = json(get("/v1/companion/covenant", accountId = 43))
+
+    assertEquals(5, watch["week"].asInt())
+    assertEquals("ETERNITY", watch["circleOpposes"].asText())
+    assertEquals(listOf(18L, 52L), watch["bars"].map { it["score"].asLong() })
+    assertEquals(ZoneQuery.Covenant, asked.last().query)
+  }
+
+  @Test
   fun `the zone's refusals become HTTP statuses`() {
     answer = { BusReply.of(it.correlationId, BusReply.Status.NOT_FOUND) }
     assertEquals(404, get("/v1/companion/masters/9", accountId = 42).statusCode.value())
