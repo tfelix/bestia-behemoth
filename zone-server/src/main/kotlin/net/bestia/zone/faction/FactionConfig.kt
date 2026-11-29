@@ -23,7 +23,18 @@ data class FactionConfig(
   val rankPoints: List<Long> = listOf(0, 50, 200, 600, 1500),
   val covenant: Covenant = Covenant(),
   val advantage: Advantage = Advantage(),
+  val temples: Temples = Temples(),
 ) {
+
+  /** Where a Cornerstone may go down and how long its site waits for work, see factions.md#raising-a-temple. */
+  data class Temples(
+    val minTempleDistanceMetres: Double = 1500.0,
+    /** From the province's town, so a temple never stands inside one. */
+    val minTownDistanceMetres: Double = 400.0,
+    /** The work a temple takes with one member building, before skills or the phases' materials. */
+    val buildHours: Double = 20.0,
+    val siteIdleHours: Long = 72,
+  )
 
   /** How last world's Advantage Points become a buff, see factions.md#faction-advantages. */
   data class Advantage(

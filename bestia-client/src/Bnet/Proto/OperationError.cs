@@ -26,7 +26,7 @@ namespace Bnet {
           string.Concat(
             "CiVtZXNzYWdlcy9zeXN0ZW0vb3BlcmF0aW9uX2Vycm9yLnByb3RvEgRibmV0",
             "IjsKDk9wZXJhdGlvbkVycm9yEhsKBGNvZGUYASABKA4yDS5ibmV0Lk9wRXJy",
-            "b3ISDAoEYXJncxgCIAMoCSrsPgoHT3BFcnJvchIdChlNQVNURVJfTkFNRV9B",
+            "b3ISDAoEYXJncxgCIAMoCSrkPwoHT3BFcnJvchIdChlNQVNURVJfTkFNRV9B",
             "TFJFQURZX1RBS0VOEAASHgoaTUFTVEVSX01BWF9NQVNURVJTX1JFQUNIRUQQ",
             "ARIXChNNQVNURVJfSU5WQUxJRF9OQU1FEAISGAoUTUFTVEVSX0dFTkVSQUxf",
             "RVJST1IQAxIcChhFUVVJUF9TTE9UX05PVF9BVkFJTEFCTEUQBBIYChRFUVVJ",
@@ -204,9 +204,12 @@ namespace Bnet {
             "X05FRURTX0NIQVJHRRDAAxIcChdGQUNUSU9OX05PVF9BX1JJRlRfR0FURRDB",
             "AxIaChVGQUNUSU9OX1JJRlRfVEVNUEVSRUQQwgMSGwoWRkFDVElPTl9OT19T",
             "RUFMX1dJTkRPVxDDAxIdChhGQUNUSU9OX1NFQUxfV0lORE9XX0hFTEQQxAMS",
-            "GgoVRkFDVElPTl9OT19TRUFMX1NUT05FEMUDIgQILhAuKhJTSE9QX1RSRUFT",
-            "VVJZX0ZVTExCLAoVbmV0LmJlc3RpYS5ibmV0LnByb3RvQhNPcGVyYXRpb25F",
-            "cnJvclByb3RvYgZwcm90bzM="));
+            "GgoVRkFDVElPTl9OT19TRUFMX1NUT05FEMUDEhgKE1RFTVBMRV9JTl9TQU5D",
+            "VFVBUlkQxgMSHAoXVEVNUExFX09ORV9QRVJfUFJPVklOQ0UQxwMSHwoaVEVN",
+            "UExFX1RPT19DTE9TRV9UT19URU1QTEUQyAMSHQoYVEVNUExFX1RPT19DTE9T",
+            "RV9UT19UT1dOEMkDIgQILhAuKhJTSE9QX1RSRUFTVVJZX0ZVTExCLAoVbmV0",
+            "LmJlc3RpYS5ibmV0LnByb3RvQhNPcGVyYXRpb25FcnJvclByb3RvYgZwcm90",
+            "bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Bnet.OpError), }, null, new pbr::GeneratedClrTypeInfo[] {
@@ -1325,6 +1328,22 @@ namespace Bnet {
     /// Unbind found no seal stone where it was aimed.
     /// </summary>
     [pbr::OriginalName("FACTION_NO_SEAL_STONE")] FactionNoSealStone = 453,
+    /// <summary>
+    /// No Cornerstone in a start province: the towns there stay out of the Orders' strife.
+    /// </summary>
+    [pbr::OriginalName("TEMPLE_IN_SANCTUARY")] TempleInSanctuary = 454,
+    /// <summary>
+    /// The Order already raises or keeps a temple in this province.
+    /// </summary>
+    [pbr::OriginalName("TEMPLE_ONE_PER_PROVINCE")] TempleOnePerProvince = 455,
+    /// <summary>
+    /// Another temple stands too near.
+    /// </summary>
+    [pbr::OriginalName("TEMPLE_TOO_CLOSE_TO_TEMPLE")] TempleTooCloseToTemple = 456,
+    /// <summary>
+    /// A temple keeps its distance from the province's town.
+    /// </summary>
+    [pbr::OriginalName("TEMPLE_TOO_CLOSE_TO_TOWN")] TempleTooCloseToTown = 457,
   }
 
   #endregion

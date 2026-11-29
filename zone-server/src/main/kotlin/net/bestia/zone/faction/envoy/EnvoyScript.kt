@@ -7,9 +7,12 @@ import net.bestia.zone.entity.observe.DeedFact
 import net.bestia.zone.entity.observe.DeedObserver
 import net.bestia.zone.faction.FactionService
 import net.bestia.zone.faction.novitiate.Novitiates
+import net.bestia.zone.faction.temple.TempleCornerstoneKitScript
 import net.bestia.zone.identity.ecs.Account
 import net.bestia.zone.identity.ecs.FactionMembership
 import net.bestia.zone.identity.ecs.Master
+import net.bestia.zone.item.ecs.Inventory
+import net.bestia.zone.item.ecs.ObtainItemIntent
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.script.EntityScript
 import net.bestia.zone.util.EntityId
@@ -17,7 +20,7 @@ import org.springframework.stereotype.Component
 
 /**
  * Speaking to an Envoy counts as talking to it for any quest, and asks to join its Order: a master who may
- * swear begins or continues the Novitiate there. A member of the Order needs nothing from it.
+ * swear begins or continues the Novitiate there. A member of the Order gets a Temple Cornerstone, if it carries none.
  */
 @Component
 class EnvoyScript(
@@ -39,6 +42,7 @@ class EnvoyScript(
 
     val membership = world.get(actorId, FactionMembership::class) ?: FactionMembership()
     if (membership.faction == envoy.faction) {
+      handCornerstone(world, actorId)
       return null
     }
     when (factions.refusalToSwear(world, actorId)) {
@@ -52,6 +56,17 @@ class EnvoyScript(
     jobs.submit(master.masterId) { novitiates.visit(visitor, envoy.faction, envoy.settlementIndex) }
 
     return null
+  }
+
+  /** The Cornerstone is free; one at a time keeps a member from filling the land with them. */
+  private fun handCornerstone(world: World, memberId: EntityId) {
+    val cornerstone = TempleCornerstoneKitScript.ITEM_ID
+    if (world.get(memberId, Inventory::class)?.hasItem(cornerstone.toInt()) == true) {
+      return
+    }
+
+    val pending = world.get(memberId, ObtainItemIntent.CreateItemsIntent::class)?.grants.orEmpty()
+    world.add(memberId, ObtainItemIntent.CreateItemsIntent(pending + ObtainItemIntent.CreateItemIntent(cornerstone, 1)))
   }
 
   private fun isInTalkingRange(world: World, actorId: EntityId, envoyId: EntityId): Boolean {

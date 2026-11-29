@@ -455,6 +455,12 @@ kinds:
     collider: { half-x: 1, half-y: 1, height: 2 }
     variants: 1
 
+  # An Order's temple site. Its health ramps up to max-hp as the Order's members work on it.
+  - kind: TEMPLE_SITE
+    max-hp: 8000
+    collider: { half-x: 2, half-y: 2, height: 2 }
+    variants: 1
+
   - kind: EMPYRITE
     max-hp: 1
     collider: { half-x: 1, half-y: 1, height: 4 }
