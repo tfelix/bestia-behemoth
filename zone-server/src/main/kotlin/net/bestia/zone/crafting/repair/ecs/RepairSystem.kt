@@ -2,6 +2,7 @@ package net.bestia.zone.crafting.repair.ecs
 
 import net.bestia.zone.battle.ecs.status.Health
 import net.bestia.zone.battle.ecs.status.HpRegenSystem
+import net.bestia.zone.battle.ecs.status.LabourLedger
 import net.bestia.zone.battle.ecs.status.StaminaExhaustionSystem
 import net.bestia.zone.crafting.repair.RepairService
 import net.bestia.zone.ecs.core.ComponentClassSet
@@ -28,6 +29,7 @@ import org.springframework.stereotype.Component as SpringComponent
 class RepairSystem(
   private val repairs: RepairService,
   private val structures: PlayerStructureRegistry,
+  private val labour: LabourLedger = LabourLedger(),
 ) : System {
 
   // With the other health that comes back over time, after regeneration and the exhaustion drain so none race.
@@ -67,6 +69,8 @@ class RepairSystem(
     if (health.current >= health.max) return false
 
     val cost = repairs.costOf(world, targetId, target) ?: return false
+    // Repairing is building, and costs the stamina building does.
+    labour.record(workerId, deltaTime)
     repairing.pendingHp += cost.hpPerSecond * deltaTime
     val stock = target.stockHp ?: Int.MAX_VALUE
     val restored = minOf(repairing.pendingHp.toInt(), health.max - health.current, stock)
