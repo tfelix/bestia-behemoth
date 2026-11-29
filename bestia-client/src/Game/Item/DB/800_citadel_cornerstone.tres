@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemResource" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Game/Item/item_resource.gd" id="1_script"]
+[ext_resource type="Script" path="res://Game/Item/UseScripts/citadel_cornerstone_use.gd" id="2_kit_use"]
+
+[resource]
+script = ExtResource("1_script")
+item_id = 800
+name_key = "CITADEL_CORNERSTONE"
+description_key = "CITADEL_CORNERSTONE_DESC"
+weight = 2000
+level = 60
+item_script = ExtResource("2_kit_use")

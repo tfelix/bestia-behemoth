@@ -3,6 +3,7 @@ package net.bestia.zone.faction.temple
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.battle.ecs.exp.GainExp
 import net.bestia.zone.battle.ecs.status.CombatStats
+import net.bestia.zone.casting.plagiarism.SkillListPush
 import net.bestia.zone.battle.ecs.status.Health
 import net.bestia.zone.battle.status.CombatValues
 import net.bestia.zone.ecs.core.ComponentClassSet
@@ -51,6 +52,7 @@ class TempleSites(
   private val deliveries: TempleDeliveries,
   private val quests: QuestService,
   private val factions: FactionService,
+  private val skillLists: SkillListPush,
   private val deeds: FactionDeeds,
   private val rumours: RumourService,
   private val structures: PlayerStructureRegistry,
@@ -62,7 +64,7 @@ class TempleSites(
 ) {
 
   /** A Cornerstone just went down at [siteId]: the site is its builder's Order's from now on. */
-  fun found(world: World, builder: EntityId, siteId: EntityId) {
+  fun found(world: World, builder: EntityId, siteId: EntityId, citadel: Boolean = false) {
     val faction = world.get(builder, FactionMembership::class)?.faction ?: return
     val masterId = world.get(builder, Master::class)?.masterId ?: return
     val structureId = world.get(siteId, PlayerStructureIdentity::class)?.structureId ?: return
@@ -72,7 +74,7 @@ class TempleSites(
     world.add(siteId, FactionOwned(faction))
     world.add(siteId, ProgressCap(phases.capOf(0)))
     val now = clock.instant()
-    val temple = Temple(structureId, faction, province, at, masterId, now, now)
+    val temple = Temple(structureId, faction, province, at, masterId, now, now, citadel = citadel)
     temples.put(temple)
     openPhase(temple, 0)
     tellTownsfolk(temple)
@@ -94,7 +96,7 @@ class TempleSites(
     if (!isInReach(world, memberId, siteId)) {
       return false
     }
-    val carried = looseOf(world, memberId, phases.materialsOf(temple.phasesDelivered).keys)
+    val carried = looseOf(world, memberId, phases.materialsOf(temple.phasesDelivered, temple.citadel).keys)
     if (carried.isEmpty()) {
       return false
     }
@@ -117,6 +119,9 @@ class TempleSites(
     raise(world, standing)
     deeds.credit(FactionDeed.TEMPLE_BUILT, temple.provinceIndex, temple.faction)
     tellTownsfolk(standing)
+    if (standing.citadel) {
+      skillListsOfOrder(world, standing)
+    }
     LOG.info { "The temple of ${temple.faction} at ${temple.at} stands" }
   }
 
@@ -206,7 +211,17 @@ class TempleSites(
   }
 
   fun maxHpOf(temple: Temple): Int {
-    return config.temples.hp + config.temples.hpPerLevel * temple.defense.level
+    val base = if (temple.citadel) config.temples.citadelHp else config.temples.hp
+    return base + config.temples.hpPerLevel * temple.defense.level
+  }
+
+  /** The citadel rose or fell: its Order's rank-4 skills come or go with it, see `FactionSkillGrant`. */
+  fun skillListsOfOrder(world: World, citadel: Temple) {
+    world.query(FactionMembership::class).each { member ->
+      if (get<FactionMembership>().faction == citadel.faction) {
+        skillLists.push(world, member)
+      }
+    }
   }
 
   fun defenseOf(temple: Temple): Int {

@@ -3,13 +3,14 @@ package net.bestia.zone.faction.envoy
 import net.bestia.bnet.proto.OperationErrorProto.OpError
 import net.bestia.worldgen.core.Faction
 import net.bestia.zone.ecs.core.World
-import net.bestia.zone.persistence.AsyncJobExecutor
-import net.bestia.zone.quest.QuestService
 import net.bestia.zone.entity.observe.DeedFact
 import net.bestia.zone.entity.observe.DeedObserver
+import net.bestia.zone.faction.FactionConfig
 import net.bestia.zone.faction.FactionService
 import net.bestia.zone.faction.novitiate.Novitiates
+import net.bestia.zone.faction.temple.CitadelCornerstoneKitScript
 import net.bestia.zone.faction.temple.TempleCornerstoneKitScript
+import net.bestia.zone.faction.temple.TemplePlacement
 import net.bestia.zone.faction.temple.TempleRegistry
 import net.bestia.zone.identity.ecs.Account
 import net.bestia.zone.identity.ecs.FactionMembership
@@ -17,6 +18,8 @@ import net.bestia.zone.identity.ecs.Master
 import net.bestia.zone.item.ecs.Inventory
 import net.bestia.zone.item.ecs.ObtainItemIntent
 import net.bestia.zone.movement.ecs.Position
+import net.bestia.zone.persistence.AsyncJobExecutor
+import net.bestia.zone.quest.QuestService
 import net.bestia.zone.script.EntityScript
 import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component
@@ -34,6 +37,8 @@ class EnvoyScript(
   private val jobs: AsyncJobExecutor,
   private val temples: TempleRegistry,
   private val quests: QuestService,
+  private val placement: TemplePlacement,
+  private val config: FactionConfig,
 ) : EntityScript {
 
   override fun onInteract(world: World, actorId: EntityId, entityId: EntityId): OpError? {
@@ -48,7 +53,7 @@ class EnvoyScript(
 
     val membership = world.get(actorId, FactionMembership::class) ?: FactionMembership()
     if (membership.faction == envoy.faction) {
-      handCornerstone(world, actorId)
+      handCornerstones(world, actorId, envoy.faction)
       takeTempleQuests(master.masterId, envoy.faction)
       return null
     }
@@ -65,15 +70,25 @@ class EnvoyScript(
     return null
   }
 
-  /** The Cornerstone is free; one at a time keeps a member from filling the land with them. */
-  private fun handCornerstone(world: World, memberId: EntityId) {
-    val cornerstone = TempleCornerstoneKitScript.ITEM_ID
-    if (world.get(memberId, Inventory::class)?.hasItem(cornerstone.toInt()) == true) {
+  /**
+   * The Cornerstone is free; one at a time keeps a member from filling the land with them. A member of high rank also
+   * gets the Citadel Cornerstone while its Order may raise its citadel.
+   */
+  private fun handCornerstones(world: World, memberId: EntityId, faction: Faction) {
+    hand(world, memberId, TempleCornerstoneKitScript.ITEM_ID)
+    val membership = world.get(memberId, FactionMembership::class) ?: return
+    if (config.rankFor(membership.rankPoints) >= config.temples.citadelRank && placement.citadelRefusal(faction) == null) {
+      hand(world, memberId, CitadelCornerstoneKitScript.ITEM_ID)
+    }
+  }
+
+  private fun hand(world: World, memberId: EntityId, itemId: Long) {
+    if (world.get(memberId, Inventory::class)?.hasItem(itemId.toInt()) == true) {
       return
     }
 
     val pending = world.get(memberId, ObtainItemIntent.CreateItemsIntent::class)?.grants.orEmpty()
-    world.add(memberId, ObtainItemIntent.CreateItemsIntent(pending + ObtainItemIntent.CreateItemIntent(cornerstone, 1)))
+    world.add(memberId, ObtainItemIntent.CreateItemsIntent(pending + ObtainItemIntent.CreateItemIntent(itemId, 1)))
   }
 
   private fun takeTempleQuests(masterId: Long, faction: Faction) {

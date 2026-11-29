@@ -38,8 +38,9 @@ class TemplePhases(
   }
 
   /** The item ids and amounts [phase] asks for. An identifier the item catalogue does not know asks for nothing. */
-  fun materialsOf(phase: Int): Map<Long, Int> {
-    return config.temples.phases[phase].entries.mapNotNull { (identifier, amount) -> items.idOf(identifier)?.let { it to amount } }.toMap()
+  fun materialsOf(phase: Int, citadel: Boolean = false): Map<Long, Int> {
+    val phases = if (citadel) config.temples.citadelPhases else config.temples.phases
+    return phases[phase].entries.mapNotNull { (identifier, amount) -> items.idOf(identifier)?.let { it to amount } }.toMap()
   }
 
   /** Off the tick: the shared quest that asks for [phase]'s materials at [temple]. @return its id */
@@ -47,11 +48,11 @@ class TemplePhases(
     val target = WorldTarget.temple(temple.siteStructureId)
     val draft = QuestDraft(
       origin = QuestOrigin.ORDER,
-      title = TextRef("QUEST_TEMPLE_TITLE_${temple.faction.name}", mapOf("phase" to TextArg.Number(phase + 1L))),
+      title = TextRef("QUEST_${if (temple.citadel) "CITADEL" else "TEMPLE"}_TITLE_${temple.faction.name}", mapOf("phase" to TextArg.Number(phase + 1L))),
       suggestedLevel = config.minSwearLevel,
       // The site crumbles first if nobody works on it; the deadline only has to outlast any real build.
       deadline = clock.instant().plus(QUEST_SPAN),
-      objectives = materialsOf(phase).map { (itemId, amount) ->
+      objectives = materialsOf(phase, temple.citadel).map { (itemId, amount) ->
         val text = TextRef("QUEST_TEMPLE_BRING", mapOf("amount" to TextArg.Number(amount.toLong()), "item" to TextArg.Item(itemId)))
         QuestObjective(ObjectiveKind.BRING, ObjectiveScope.SHARED, amount, itemId = itemId, target = target, text = text)
       },
