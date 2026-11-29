@@ -79,4 +79,7 @@ enum class RumourKind(
 
   /** An Order laid a Cornerstone, or its temple came a phase further. Rivals hear it too. */
   TEMPLE_RISING(baseImportance = 60, lifetimeDays = 14),
+
+  /** An Order's temple was razed by its rivals. */
+  TEMPLE_RAZED(baseImportance = 75, lifetimeDays = 21),
 }

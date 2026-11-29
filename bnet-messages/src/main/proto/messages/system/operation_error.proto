@@ -674,6 +674,8 @@ enum OpError {
   TEMPLE_TOO_CLOSE_TO_TEMPLE = 456;
   // A temple keeps its distance from the province's town.
   TEMPLE_TOO_CLOSE_TO_TOWN = 457;
+  // The master cannot pay the next step of the temple's fortification.
+  TEMPLE_CANNOT_AFFORD_STEP = 458;
 }
 
 message OperationError {

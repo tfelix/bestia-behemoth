@@ -8,6 +8,8 @@ interface DeedTallyRepository : JpaRepository<DeedTally, Long> {
 
   fun findByWeek(week: Int): List<DeedTally>
 
+  fun deleteByFactionAndProvinceIndexAndDeedIn(faction: Faction, provinceIndex: Int, deeds: Collection<FactionDeed>)
+
   fun findByDeedAndProvinceIndexAndWeek(deed: FactionDeed, provinceIndex: Int, week: Int): DeedTally?
 
   fun findByFactionAndDeedAndProvinceIndexAndWeek(faction: Faction, deed: FactionDeed, provinceIndex: Int, week: Int): DeedTally?

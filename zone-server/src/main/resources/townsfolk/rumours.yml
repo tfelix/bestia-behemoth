@@ -48,3 +48,4 @@ rumours:
   TOWN_RAIDED: { variants: 2, slots: [] }
   DOOM_GROWS: { variants: 2, slots: [] }
   TEMPLE_RISING: { variants: 2, slots: [order] }
+  TEMPLE_RAZED: { variants: 2, slots: [order] }
