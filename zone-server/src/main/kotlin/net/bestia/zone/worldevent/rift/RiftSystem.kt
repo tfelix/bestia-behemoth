@@ -49,6 +49,7 @@ class RiftSystem(
   private val statusEffects: StatusEffectService,
   private val omens: OmenRaiser,
   private val crystals: RiftCrystals,
+  private val tempers: RiftTempers,
   private val events: ApplicationEventPublisher,
 ) : System {
 
@@ -77,11 +78,12 @@ class RiftSystem(
     }
 
     world.defer {
-      keepGates(world, active)
+      keepGates(world, active, now)
+      active.forEach { rift -> gates[rift.id]?.let { tempers.tend(world, rift, it, now) } }
       val sealed = active.filter { rift -> gates[rift.id]?.let { seals.tend(world, rift, it, now) } == true }
       hordes.tend(world, active, now)
       crystals.tend(world, active, now)
-      keepGates(world, active)
+      keepGates(world, active, now)
       rifts.saveAll(active)
       news.filter { (_, what) -> what == News.COLLAPSED }.forEach { (rift, _) ->
         omens.raiseAt(world, rift.x, rift.y)
@@ -92,7 +94,7 @@ class RiftSystem(
     }
   }
 
-  private fun keepGates(world: World, rifts: List<StoredRift>) {
+  private fun keepGates(world: World, rifts: List<StoredRift>, now: Long) {
     val open = rifts.filter { it.phase == StoredRift.Phase.OPEN }.associateBy { it.id }
 
     gates.entries.removeIf { (riftId, gate) ->
@@ -111,6 +113,7 @@ class RiftSystem(
         add(id, CombatStats(CombatValues.ofStructure(GATE_DEFENSE)))
         add(id, Health(GATE_HEALTH, GATE_HEALTH))
         statusEffects.applyEffect(this, id, StatusEffectId.INVULNERABLE, level = 1)
+        tempers.dress(this, rift, id, now)
       }
     }
   }

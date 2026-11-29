@@ -107,6 +107,8 @@ faction:
     store-raised: 5
     rift-kindled: 4
     kindled-rift-collapsed: 10
+    rift-tempered: 3
+    contested-factor: 2
 
 stronghold:
   min-awake-seeds: 4

@@ -11,7 +11,7 @@ import kotlin.test.assertEquals
 class FactionSkillGrantTest {
 
   private val world = testWorld()
-  private val sut = FactionSkillGrant(skillIdsOf(SkillId.FACTION_KINDLE to KINDLE))
+  private val sut = FactionSkillGrant(skillIdsOf(SkillId.FACTION_KINDLE to KINDLE, SkillId.FACTION_TEMPER to TEMPER))
 
   @Test
   fun `a master sworn to Chaos holds Kindle, others do not`() {
@@ -25,7 +25,15 @@ class FactionSkillGrantTest {
     assertEquals(emptyMap(), sut.of(world, unsworn))
   }
 
+  @Test
+  fun `a master sworn to the Circle holds Temper`() {
+    val circle = world.createEntity { id -> add(id, FactionMembership(Faction.CIRCLE)) }
+
+    assertEquals(mapOf(TEMPER to 1), sut.of(world, circle))
+  }
+
   private companion object {
     const val KINDLE = 1500L
+    const val TEMPER = 1501L
   }
 }

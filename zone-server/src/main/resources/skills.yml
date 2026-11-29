@@ -2505,6 +2505,20 @@ skills:
 
       `+5%` of the rift's mana per Kindle
 
+  - id: 1501
+    identifier: FACTION_TEMPER
+    name: Temper
+    script: FactionTemper
+    targetType: ENEMY
+    range: 9
+    manaCost: 60
+    castTime: 4.0
+    cooldown: 60
+    description: |
+      The Order of the Circle holds a rift still at its gate. For 8 hours its stage and its collapse wait, and
+      nobody can seal or kindle it. A strong Dispel lifts it early. A rift once tempered dissolves at its end
+      instead of collapsing. Only cast with the charge of a ritual. Cooldown 60s.
+
 # BESTIA SKILLS (2000 and up, see master_skill_tree.yml / skill-system SKILL.md)
   - id: 2000
     identifier: ember

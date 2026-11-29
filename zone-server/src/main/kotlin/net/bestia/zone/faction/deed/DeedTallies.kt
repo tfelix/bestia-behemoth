@@ -16,4 +16,11 @@ class DeedTallies(private val repository: DeedTallyRepository) {
     tally.points += points
     repository.save(tally)
   }
+
+  /** [add] with [points] times [factor] when another Order earned points in [province] that week. */
+  @Transactional
+  fun addContested(deed: FactionDeed, province: Int, week: Int, points: Int, factor: Int) {
+    val contested = repository.existsByProvinceIndexAndWeekAndFactionNotAndPointsGreaterThan(province, week, deed.faction, 0)
+    add(deed, province, week, if (contested) points * factor else points)
+  }
 }
