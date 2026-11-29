@@ -1,5 +1,6 @@
 package net.bestia.zone.battle.potency
 
+import kotlin.math.exp
 import kotlin.math.min
 
 /**
@@ -48,6 +49,22 @@ object Potency {
 
   /** The chance or share an attacker of potency [attacker] gets against [defender]: a coin flip when equal. */
   fun edge(attacker: Int, defender: Int): Double = (0.5 + (attacker - defender) / 50.0).coerceIn(0.0, 1.0)
+
+  /**
+   * How far off target a far-reaching spell of [potency] opens against a [disturbance]: nothing with a lead of
+   * [SURE_LEAD], then growing with every point it falls short and levelling off at [limitMetres] without a hard cap.
+   * The softness is set so a cast 35 points short drifts about 65% of the limit, the docs' storm example.
+   */
+  fun driftMetres(potency: Int, disturbance: Int, limitMetres: Double): Double {
+    val short = (disturbance + SURE_LEAD - potency).coerceAtLeast(0)
+
+    return limitMetres * (1 - exp(-short / DRIFT_SOFTNESS))
+  }
+
+  /** The lead over a defender at which [edge] is certain. */
+  const val SURE_LEAD = 25
+
+  private const val DRIFT_SOFTNESS = 33.0
 
   /**
    * Dispel keeps the base chance of its rank and loses only to a stronger target: `base x min(1, Pd / Pt)`.

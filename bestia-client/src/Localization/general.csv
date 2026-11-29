@@ -1465,6 +1465,7 @@ ERROR_PORTAL_NO_SPOT,That saved spot is not there any more.
 ERROR_SCRY_UNCHARTED,Your sight finds nothing to hold on to there: that land is not charted.
 ERROR_SCRY_NO_SIGHT,That party member is not there to be seen.
 ERROR_PORTAL_SPENT,The portal is closing or has let everyone through it can.
+ERROR_PORTAL_OFF_MARK,The disturbance threw your portal off course: its far end opened %s m from the mark.
 PORTAL_MARK_SPOT,Mark this spot (%d of %d saved)
 SCRY_RETURN,Return to body
 SCRY_PICK_ON_MAP,A spot on the map...
