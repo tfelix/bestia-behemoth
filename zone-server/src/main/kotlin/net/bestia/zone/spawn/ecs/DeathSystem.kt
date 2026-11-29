@@ -193,7 +193,8 @@ class DeathSystem(
     val chanceFactor = loot
       ?.let { lootChanceModifiers.fold(1.0) { factor, modifier -> factor * modifier.factor(world, it.leadAccount) } }
       ?: 1.0
-    mobLootSpawner.spawnLoot(world, species, position, loot, chanceFactor)
+    val mobLevel = world.get(entityId, Level::class)?.level ?: 1
+    mobLootSpawner.spawnLoot(world, species, position, loot, chanceFactor, mobLevel)
   }
 
   /**
