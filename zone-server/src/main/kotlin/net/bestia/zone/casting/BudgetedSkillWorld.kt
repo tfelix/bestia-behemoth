@@ -688,6 +688,24 @@ class BudgetedSkillWorld(
     return services.riftTempering?.temper(world, targetId, casterId, castPotency) ?: false
   }
 
+  override fun measureMana() {
+    budget.charge()
+
+    services.orderSenses?.measure(world, casterId)
+  }
+
+  override fun scentWounds() {
+    budget.charge(SPAWN_OPS)
+
+    services.orderSenses?.scentWounds(world, casterId)
+  }
+
+  override fun callRally() {
+    budget.charge()
+
+    services.orderSenses?.rally(world, casterId)
+  }
+
   override fun senseMonster(targetId: EntityId): Boolean {
     budget.charge()
 

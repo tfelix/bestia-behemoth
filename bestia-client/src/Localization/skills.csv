@@ -1090,3 +1090,9 @@ Only cast with the charge of a ritual. Cooldown 60s.
 SKILL_1501_DESC,"The Order of the Circle holds a rift still at its gate. For 8 hours its stage and its collapse wait, and
 nobody can seal or kindle it. A strong Dispel lifts it early. A rift once tempered dissolves at its end
 instead of collapsing. Only cast with the charge of a ritual. Cooldown 60s."
+SKILL_1502_DESC,"The Order of the Circle reads the mana on the spot, not just how it feels but exactly how much there is.
+Needs rank 2 in the Circle. Cooldown 10s."
+SKILL_1503_DESC,"The Order of Chaos smells the wounds of the world: every seal stone and every rift knot in the province shows
+for two minutes. Needs rank 3 in Chaos. Cooldown 60s."
+SKILL_1504_DESC,"Calls the Order to where you stand. The spot shows on every member's map for one hour, until another member
+rallies. Needs rank 3 in any Order. Cooldown 600s."

@@ -564,6 +564,26 @@ class RecordingSkillWorld(
     return true
   }
 
+  /** How often each Order reading was cast: [measureMana], [scentWounds], [callRally]. */
+  var manaMeasures = 0
+    private set
+  var woundScents = 0
+    private set
+  var rallies = 0
+    private set
+
+  override fun measureMana() {
+    manaMeasures++
+  }
+
+  override fun scentWounds() {
+    woundScents++
+  }
+
+  override fun callRally() {
+    rallies++
+  }
+
   /** Who each [senseMonster] read. */
   val monsterSenses = mutableListOf<EntityId>()
 

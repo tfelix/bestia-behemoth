@@ -30,13 +30,15 @@ namespace Bnet {
             "Eh0KBGtpbmQYASABKA4yDy5ibmV0LlNlbnNlS2luZBITCgtlYXN0X21ldHJl",
             "cxgCIAEoARIUCgxub3J0aF9tZXRyZXMYAyABKAESDQoFbGFiZWwYBCABKAkS",
             "DgoGcmVmX2lkGAUgASgDEhQKDGRlcHRoX21ldHJlcxgGIAEoAhITCgtzaXpl",
-            "X21ldHJlcxgHIAEoAhINCgV2YWd1ZRgIIAEoCCrhAQoJU2Vuc2VLaW5kEg0K",
+            "X21ldHJlcxgHIAEoAhINCgV2YWd1ZRgIIAEoCCq1AgoJU2Vuc2VLaW5kEg0K",
             "CVNFTlNFX09SRRAAEg8KC1NFTlNFX0hFUkJTEAESEAoMU0VOU0VfVElNQkVS",
             "EAISDgoKU0VOU0VfR0FNRRADEhAKDFNFTlNFX0hPTExPVxAEEg4KClNFTlNF",
             "X01BTkEQBRIXChNTRU5TRV9CSU5ESU5HX0ZJUkVEEAYSHQoZU0VOU0VfRU1Q",
             "WVJJVEVfU0VFRF9GT1VORBAHEhcKE1NFTlNFX0VNUFlSSVRFX1NFRUQQCBIO",
-            "CgpTRU5TRV9PTUVOEAkSDwoLU0VOU0VfRVZFTlQQCkIsChVuZXQuYmVzdGlh",
-            "LmJuZXQucHJvdG9CE1NlbnNlTWFya3NTbXNnUHJvdG9iBnByb3RvMw=="));
+            "CgpTRU5TRV9PTUVOEAkSDwoLU0VOU0VfRVZFTlQQChIUChBTRU5TRV9TRUFM",
+            "X1NUT05FEAsSEwoPU0VOU0VfUklGVF9LTk9UEAwSFgoSU0VOU0VfTUFOQV9N",
+            "RUFTVVJFEA0SDwoLU0VOU0VfUkFMTFkQDkIsChVuZXQuYmVzdGlhLmJuZXQu",
+            "cHJvdG9CE1NlbnNlTWFya3NTbXNnUHJvdG9iBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Bnet.SenseKind), }, null, new pbr::GeneratedClrTypeInfo[] {
@@ -80,6 +82,23 @@ namespace Bnet {
     /// 2 gathering, 3 breaking; 0 not told) and depth_metres the hours until it moves on (0 not told).
     /// </summary>
     [pbr::OriginalName("SENSE_EVENT")] SenseEvent = 10,
+    /// <summary>
+    /// A seal stone, shown by the Chaos rank skill Scent the Wound. The spot is exact.
+    /// </summary>
+    [pbr::OriginalName("SENSE_SEAL_STONE")] SenseSealStone = 11,
+    /// <summary>
+    /// A rift knot that has not opened yet, shown by Scent the Wound. The spot is exact.
+    /// </summary>
+    [pbr::OriginalName("SENSE_RIFT_KNOT")] SenseRiftKnot = 12,
+    /// <summary>
+    /// The Circle's Measure: the mana where the caster stands. ref_id is its density in percent, label its tier
+    /// (mana_tier name, like UNEASY).
+    /// </summary>
+    [pbr::OriginalName("SENSE_MANA_MEASURE")] SenseManaMeasure = 13,
+    /// <summary>
+    /// A member of the receiver's Order calls a rally to this spot. The label is the member's name.
+    /// </summary>
+    [pbr::OriginalName("SENSE_RALLY")] SenseRally = 14,
   }
 
   #endregion

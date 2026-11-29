@@ -210,6 +210,15 @@ interface SkillWorld {
   /** Holds the rift behind the gate [targetId] still at the cast's Potency, for Temper. One op. */
   fun temperRift(targetId: EntityId): Boolean
 
+  /** Shows the caster the exact mana where it stands, for Measure. One scan. */
+  fun measureMana()
+
+  /** Shows the caster the seal stones and rift knots of its province, for Scent the Wound. One scan. */
+  fun scentWounds()
+
+  /** Marks the caster's spot for every member of its Order, for Rally. One op. */
+  fun callRally()
+
   /** Shows the caster what Sense reads off [targetId]; false when there is nothing to read. One op. */
   fun senseMonster(targetId: EntityId): Boolean
 
