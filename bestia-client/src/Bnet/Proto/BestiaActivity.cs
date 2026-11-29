@@ -96,7 +96,7 @@ namespace Bnet {
     public const int KindFieldNumber = 1;
     private string kind_ = "";
     /// <summary>
-    /// CRAFTING, MINING, GATHERING, HAULING, FETCHING_FOOD, EATING, HEALING, FIGHTING, RETREATING, SHELTERING,
+    /// CRAFTING, MINING, GATHERING, HAULING, BUILDING, FETCHING_FOOD, EATING, HEALING, FIGHTING, RETREATING, SHELTERING,
     /// RESTING_AT_HOME, SLEEPING, GUARDING or IDLE.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]

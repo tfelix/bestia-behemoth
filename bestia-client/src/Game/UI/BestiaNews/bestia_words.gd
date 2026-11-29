@@ -43,6 +43,8 @@ static func news_line(news: BestiaNewsSMSG) -> String:
 			return tr_of("BESTIA_NEWS_WORK_PAUSED") % _keyed("BESTIA_STOPPED_", news.Reason)
 		"QUEUE_FINISHED":
 			return tr_of("BESTIA_NEWS_QUEUE_FINISHED") % station_name(news.Place)
+		"BUILT":
+			return tr_of("BESTIA_NEWS_BUILT") % station_name(news.Place)
 		"NEW_ORDERS":
 			return tr_of("BESTIA_NEWS_NEW_ORDERS") % _job_name(news.Reason)
 		"FALLBACK_STARTED":
@@ -159,6 +161,8 @@ static func _incident_line(incident: BestiaIncident, count: int) -> String:
 			return tr_of("BESTIA_REPORT_WORK_PAUSED") % [at, _keyed("BESTIA_STOPPED_", incident.Reason)]
 		"FALLBACK_STARTED":
 			return tr_of("BESTIA_REPORT_FALLBACK_STARTED") % [_job_name(incident.Reason).to_lower(), at]
+		"BUILT":
+			return tr_of("BESTIA_REPORT_BUILT") % [station_name(incident.Place).to_lower(), at]
 		_:
 			return tr_of("BESTIA_REPORT_" + incident.Kind) % at
 

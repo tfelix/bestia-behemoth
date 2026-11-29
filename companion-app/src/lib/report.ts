@@ -97,6 +97,8 @@ function clause(same: Incident[], clock: (epochMs: number) => string): string | 
 			return `stopped working ${when}, because ${STOPPED[first.reason ?? ''] ?? first.reason?.toLowerCase() ?? 'something was wrong'}`;
 		case 'FIELD_EMPTY':
 			return `found nothing more to gather ${when}`;
+		case 'BUILT':
+			return `finished building the ${stationName(first.place ?? '')} ${when}`;
 		case 'FALLBACK_STARTED':
 			return `turned to its other job, ${(JOB_TEXT[first.reason ?? '']?.name ?? first.reason ?? '').toLowerCase()}, ${when}`;
 		case 'DIED':

@@ -8,7 +8,7 @@ namespace BestiaBehemothClient.Bnet.Message.Master
   [GlobalClass]
   public partial class BestiaActivityInfo : GodotObject
   {
-    /// <summary>CRAFTING, MINING, GATHERING, HAULING, FETCHING_FOOD, EATING, HEALING, FIGHTING, RETREATING,
+    /// <summary>CRAFTING, MINING, GATHERING, HAULING, BUILDING, FETCHING_FOOD, EATING, HEALING, FIGHTING, RETREATING,
     /// SHELTERING, RESTING_AT_HOME, SLEEPING, GUARDING or IDLE.</summary>
     [Export] public string Kind { get; set; } = "";
 

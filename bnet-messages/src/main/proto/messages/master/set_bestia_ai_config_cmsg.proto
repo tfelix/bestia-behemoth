@@ -126,6 +126,7 @@ message SetBestiaAiConfigCMSG {
     GATHER = 3;
     CRAFT = 4;
     MINE = 5;
+    BUILD = 6;
   }
 
   enum Courage {
