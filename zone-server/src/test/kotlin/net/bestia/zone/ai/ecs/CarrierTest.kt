@@ -1,5 +1,6 @@
 package net.bestia.zone.ai.ecs
 
+import net.bestia.zone.ai.domain.bestia.GuildStorageDrops
 import net.bestia.zone.ai.domain.bestia.NamedPlace
 import net.bestia.zone.ai.profile.AiConfig
 import net.bestia.zone.ai.profile.BestiaJob
@@ -144,6 +145,35 @@ class CarrierTest {
     ai.tick(times = 20 * 10)
 
     assertEquals(listOf("NO_ROUTE"), ai.told.filter { it.kind == BestiaHappened.Kind.WORK_PAUSED }.map { it.reason })
+  }
+
+  @Test
+  fun `a carrier hands the ore in at a steward of the guild`() {
+    ai.guildStanding = GuildStorageDrops.Standing.ALLOWED
+    ai.guildSteward = GuildStorageDrops.Steward(entityId = 999, position = Vec3L(-12, 4, 0))
+    put(mine, ORE, 5)
+    carrier(TransportRoute(FROM_PLACE, toGuildStorage = true, leaveWhen = TransportRoute.LeaveWhen.ANY))
+
+    ai.tickUntil(describe = { "the guild holds ${ai.guildStorage.getItems().map { it.itemId to it.amount }}" }) {
+      ai.guildStorage.getItems().sumOf { if (it.itemId == ORE) it.amount else 0 } == 5
+    }
+
+    assertEquals(listOf("GUILD_STORAGE"), ai.told.filter { it.kind == BestiaHappened.Kind.DELIVERED }.map { it.place })
+  }
+
+  @Test
+  fun `a guild that refuses it stops it, told once, and one still looked up tells nothing`() {
+    put(mine, ORE, 5)
+    ai.guildStanding = GuildStorageDrops.Standing.UNKNOWN
+    carrier(TransportRoute(FROM_PLACE, toGuildStorage = true, leaveWhen = TransportRoute.LeaveWhen.ANY))
+    ai.tick(times = 20 * 10)
+    assertEquals(emptyList<String>(), ai.told.map { it.reason })
+
+    ai.guildStanding = GuildStorageDrops.Standing.REFUSED
+    ai.tick(times = 20 * 10)
+
+    assertEquals(listOf("GUILD_REFUSED"), ai.told.filter { it.kind == BestiaHappened.Kind.WORK_PAUSED }.map { it.reason })
+    assertEquals(5, itemsIn(mine)[ORE])
   }
 
   @Test
