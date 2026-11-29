@@ -27,6 +27,7 @@ import net.bestia.zone.world.stream.ChunkService
 import net.bestia.zone.world.time.BestiaClock
 import net.bestia.zone.worldevent.persistence.StoredRift
 import net.bestia.zone.worldevent.rift.RiftLifecycle.News
+import org.springframework.context.ApplicationEventPublisher
 import org.springframework.stereotype.Component
 
 /**
@@ -48,6 +49,7 @@ class RiftSystem(
   private val statusEffects: StatusEffectService,
   private val omens: OmenRaiser,
   private val crystals: RiftCrystals,
+  private val events: ApplicationEventPublisher,
 ) : System {
 
   private val lifecycle = RiftLifecycle(config, RiftField(field, ground), realSecondsPerBestiaSecond = 1.0 / clock.speedFactor)
@@ -81,7 +83,10 @@ class RiftSystem(
       crystals.tend(world, active, now)
       keepGates(world, active)
       rifts.saveAll(active)
-      news.filter { (_, what) -> what == News.COLLAPSED }.forEach { (rift, _) -> omens.raiseAt(world, rift.x, rift.y) }
+      news.filter { (_, what) -> what == News.COLLAPSED }.forEach { (rift, _) ->
+        omens.raiseAt(world, rift.x, rift.y)
+        events.publishEvent(RiftCollapsedEvent(rift.id, rift.provinceIndex, rift.kindles))
+      }
       news.forEach { (rift, what) -> tell(rift, what) }
       sealed.forEach { tell(it, News.SEALED) }
     }

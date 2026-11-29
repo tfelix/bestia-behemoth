@@ -5204,3 +5204,19 @@ skills:
       and after a minute it goes home by post. A strong Dispel can break the ward first.
 
   # END generated bestia skills
+
+# ORDER SKILLS (3000-3999). A master sworn to an Order holds these by its Order and rank, see FactionSkillGrant.
+  - id: 3000
+    identifier: FACTION_KINDLE
+    name: Kindle
+    script: FactionKindle
+    targetType: ENEMY
+    range: 9
+    manaCost: 60
+    castTime: 4.0
+    cooldown: 60
+    description: |
+      The Order of Chaos feeds a rift at its gate. The rift grows stronger and reaches its collapse an hour sooner.
+      Only cast with the charge of a ritual. Cooldown 60s.
+
+      `+5%` of the rift's mana per Kindle

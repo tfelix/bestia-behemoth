@@ -26,7 +26,7 @@ namespace Bnet {
           string.Concat(
             "CiVtZXNzYWdlcy9zeXN0ZW0vb3BlcmF0aW9uX2Vycm9yLnByb3RvEgRibmV0",
             "IjsKDk9wZXJhdGlvbkVycm9yEhsKBGNvZGUYASABKA4yDS5ibmV0Lk9wRXJy",
-            "b3ISDAoEYXJncxgCIAMoCSq6PQoHT3BFcnJvchIdChlNQVNURVJfTkFNRV9B",
+            "b3ISDAoEYXJncxgCIAMoCSr4PQoHT3BFcnJvchIdChlNQVNURVJfTkFNRV9B",
             "TFJFQURZX1RBS0VOEAASHgoaTUFTVEVSX01BWF9NQVNURVJTX1JFQUNIRUQQ",
             "ARIXChNNQVNURVJfSU5WQUxJRF9OQU1FEAISGAoUTUFTVEVSX0dFTkVSQUxf",
             "RVJST1IQAxIcChhFUVVJUF9TTE9UX05PVF9BVkFJTEFCTEUQBBIYChRFUVVJ",
@@ -200,9 +200,10 @@ namespace Bnet {
             "U1RJTExfVU5TV09SThC6AxIcChdGQUNUSU9OX1NXT1JOX0VMU0VXSEVSRRC7",
             "AxIgChtGQUNUSU9OX05PVklUSUFURV9FTFNFV0hFUkUQvAMSHQoYRkFDVElP",
             "Tl9OT1RISU5HX1RPX09GRkVSEL0DEhYKEUZBQ1RJT05fTk9UX1NXT1JOEL4D",
-            "EhsKFkZBQ1RJT05fU0lHSUxfTk9UX1dPUk4QvwMiBAguEC4qElNIT1BfVFJF",
-            "QVNVUllfRlVMTEIsChVuZXQuYmVzdGlhLmJuZXQucHJvdG9CE09wZXJhdGlv",
-            "bkVycm9yUHJvdG9iBnByb3RvMw=="));
+            "EhsKFkZBQ1RJT05fU0lHSUxfTk9UX1dPUk4QvwMSHgoZRkFDVElPTl9SSVRF",
+            "X05FRURTX0NIQVJHRRDAAxIcChdGQUNUSU9OX05PVF9BX1JJRlRfR0FURRDB",
+            "AyIECC4QLioSU0hPUF9UUkVBU1VSWV9GVUxMQiwKFW5ldC5iZXN0aWEuYm5l",
+            "dC5wcm90b0ITT3BlcmF0aW9uRXJyb3JQcm90b2IGcHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Bnet.OpError), }, null, new pbr::GeneratedClrTypeInfo[] {
@@ -1297,6 +1298,14 @@ namespace Bnet {
     /// The rite of banishment consumes the Sigil of Redemption, which the master must wear.
     /// </summary>
     [pbr::OriginalName("FACTION_SIGIL_NOT_WORN")] FactionSigilNotWorn = 447,
+    /// <summary>
+    /// An Order's rite at a rift, like Kindle, needs the charge of a ritual.
+    /// </summary>
+    [pbr::OriginalName("FACTION_RITE_NEEDS_CHARGE")] FactionRiteNeedsCharge = 448,
+    /// <summary>
+    /// Kindle is cast at the gate of an open rift and at nothing else.
+    /// </summary>
+    [pbr::OriginalName("FACTION_NOT_A_RIFT_GATE")] FactionNotARiftGate = 449,
   }
 
   #endregion

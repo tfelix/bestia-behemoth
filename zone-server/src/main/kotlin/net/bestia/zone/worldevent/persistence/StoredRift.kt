@@ -8,6 +8,7 @@ import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.Table
+import org.hibernate.annotations.ColumnDefault
 
 /** One rift: where it is, how far it has come and how much mana it holds. Times are Bestia seconds. */
 @Entity
@@ -73,6 +74,11 @@ class StoredRift(
   /** The species that anchors it, by identifier. Null for the Rift Warden every rift calls. */
   @Column(name = "anchor_species", length = 64)
   var anchorSpecies: String? = null,
+
+  /** How often Chaos kindled it. A kindled rift that collapses is a deed of Chaos. */
+  @Column(nullable = false)
+  @ColumnDefault("0")
+  var kindles: Int = 0,
 ) {
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)

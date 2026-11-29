@@ -70,7 +70,7 @@ class RiftSealDeedScenario : BestiaNoSocketScenario(autoClientConnect = false) {
       assert(answer.startsWith("Sworn to the Order of Eternity")) { "unexpected answer: $answer" }
     }
 
-    events.publishEvent(RiftSealedEvent(riftId = 1, provinceIndex = PROVINCE, sealerEntityId = sealer))
+    events.publishEvent(RiftSealedEvent(riftId = 1, provinceIndex = PROVINCE, sealerEntityId = sealer, at = null))
 
     await {
       val membership = world.modify(sealer) { id -> get(id, FactionMembership::class) }

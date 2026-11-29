@@ -17,6 +17,7 @@ data class SkillListSMSG(
         .setPotencyBand(skill.potencyBand)
         .setTemporary(skill.temporary)
         .setFromEssence(skill.fromEssence)
+        .setFromOrder(skill.fromOrder)
         .build()
     }
 
@@ -36,5 +37,7 @@ data class SkillListSMSG(
     val temporary: Boolean = false,
     /** Granted by a worn Learned Trick essence, for as long as it is worn. */
     val fromEssence: Boolean = false,
+    /** Held by the master's Order while it stays sworn. */
+    val fromOrder: Boolean = false,
   )
 }

@@ -5,4 +5,8 @@ import net.bestia.worldgen.core.Faction
 /** A deed that serves an Order. Only a member of [faction] earns it. */
 enum class FactionDeed(val faction: Faction) {
   RIFT_SEALED(Faction.ETERNITY),
+  STORE_RAISED(Faction.ETERNITY),
+  RIFT_KINDLED(Faction.CHAOS),
+  /** The bonus for a kindled rift that collapsed. It goes to the Order, not to one master. */
+  KINDLED_RIFT_COLLAPSED(Faction.CHAOS),
 }

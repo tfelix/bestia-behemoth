@@ -18,6 +18,7 @@ import net.bestia.zone.skill.tree.MasterSkillTreeRegistry
 class MasterSkillListBuilder(
   private val masterSkillTreeRegistry: MasterSkillTreeRegistry,
   private val learnedTricks: LearnedTricks? = null,
+  private val orderSkills: OrderSkills? = null,
 ) {
 
   /**
@@ -36,13 +37,16 @@ class MasterSkillListBuilder(
     return tree + listOfNotNull(copy)
   }
 
-  /** The list of the master [masterEntityId] as it stands in [world], with the attacks its essences grant. */
+  /** The list of the master [masterEntityId] as it stands in [world], with what its essences and Order grant. */
   fun entriesFor(world: World, masterEntityId: EntityId): List<SkillListSMSG.SkillListEntry> {
     val levels = world.get(masterEntityId, KnownSkills::class)?.levels().orEmpty()
     val tricks = learnedTricks?.of(world, masterEntityId).orEmpty().map { skillId ->
       SkillListSMSG.SkillListEntry(skillId, LearnedTricks.SKILL_LEVEL, fromEssence = true)
     }
+    val rites = orderSkills?.of(world, masterEntityId).orEmpty().map { (skillId, level) ->
+      SkillListSMSG.SkillListEntry(skillId, level, fromOrder = true)
+    }
 
-    return entriesFor(levels, world.get(masterEntityId, PlagiarizedSkill::class)) + tricks
+    return entriesFor(levels, world.get(masterEntityId, PlagiarizedSkill::class)) + tricks + rites
   }
 }

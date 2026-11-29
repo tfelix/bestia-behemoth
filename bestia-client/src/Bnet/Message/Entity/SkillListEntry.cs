@@ -20,6 +20,9 @@ namespace BestiaBehemothClient.Bnet.Message.Entity
     /// <summary>Granted by a worn Learned Trick essence, for as long as it is worn.</summary>
     [Export] public bool FromEssence { get; set; }
 
+    /// <summary>Held by the master's Order, like Kindle, for as long as it stays sworn.</summary>
+    [Export] public bool FromOrder { get; set; }
+
     /// <summary>
     /// Creates a SkillListEntry from protobuf data
     /// </summary>
@@ -31,7 +34,8 @@ namespace BestiaBehemothClient.Bnet.Message.Entity
         Level = protoEntry.Level,
         PotencyBand = protoEntry.PotencyBand,
         Temporary = protoEntry.Temporary,
-        FromEssence = protoEntry.FromEssence
+        FromEssence = protoEntry.FromEssence,
+        FromOrder = protoEntry.FromOrder
       };
     }
   }

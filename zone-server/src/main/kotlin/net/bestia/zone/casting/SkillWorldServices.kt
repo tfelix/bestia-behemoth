@@ -78,4 +78,5 @@ class SkillWorldServices(
   val eventObservation: EventObservation? = null,
   val weaponEndowment: WeaponEndowment? = null,
   val dispelWitness: DispelWitness? = null,
+  val riftKindling: RiftKindling? = null,
 )
