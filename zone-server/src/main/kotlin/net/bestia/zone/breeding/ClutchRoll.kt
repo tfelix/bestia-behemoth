@@ -10,7 +10,7 @@ import kotlin.random.Random
 
 /**
  * Rolls a clutch from its parents, per https://docs.bestia-game.net/docs/mechanics/bestias/bestia/#individual-value-evolution
- * and the "Learnable Attacks" section below it. Without spell scrolls the candidates are always drawn at random.
+ * and the "Learnable Attacks" section below it. The attack candidates are always drawn at random.
  */
 class ClutchRoll(
   /** How many IVs take the better parent's value: three, four with Bloodline Study Lv. 4. */
