@@ -11,6 +11,15 @@ const _COLOURS := {1: Color(0.9, 0.3, 0.25), 2: Color(0.95, 0.82, 0.45), 3: Colo
 const _FONT_SIZE_LESS := 2
 
 
+## The Order's name, as the badge and the Order window show it.
+static func name_of(faction: int) -> String:
+	return TranslationServer.translate(_KEYS.get(faction, ""))
+
+
+static func colour_of(faction: int) -> Color:
+	return _COLOURS.get(faction, UiStyle.MUTED)
+
+
 static func of(msg: FactionBadgeComponentSMSG) -> int:
 	if msg == null or msg.Removed:
 		return NONE

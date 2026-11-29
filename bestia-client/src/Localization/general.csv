@@ -1143,6 +1143,22 @@ NAME_TAG_OWNER,"%s's Bestia"
 ORDER_BADGE_CHAOS,Order of Chaos
 ORDER_BADGE_ETERNITY,Order of Eternity
 ORDER_BADGE_CIRCLE,Order of the Circle
+ORDER_WINDOW,Order
+ORDER_UNSWORN,You are sworn to no Order.
+ORDER_RANK,"%s, rank %d"
+ORDER_RANK_POINTS,%d of %d rank points to the next rank
+ORDER_RANK_HIGHEST,"%d rank points, the highest rank"
+COVENANT_WEEK,Covenant week %d
+COVENANT_FOOTHOLD,(Foothold: no quota yet)
+COVENANT_SCORE,%d / %d
+COVENANT_LAST_FOOTHOLD,last week: Foothold
+COVENANT_LAST_MISSED,last week: missed
+COVENANT_LAST_MET,last week: met
+COVENANT_LAST_EXCEEDED,last week: exceeded
+COVENANT_ADVANTAGE_POINTS,%d Advantage Points
+COVENANT_ASCENDANT,Ascendant everywhere
+COVENANT_READING,The Circle opposes the %s this week.
+COVENANT_READING_NONE,The Circle opposes nobody this week.
 LETTERS_WRITE,Write a letter
 LETTERS_EMPTY,"No letters. A pigeon brings them to you, wherever you are."
 LETTERS_FROM,From %s on %s

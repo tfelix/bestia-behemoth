@@ -26,6 +26,7 @@ const _WINDOW_KEYS := [
 	["Party", &"toggle_party"],
 	["Guild", &"toggle_guild"],
 	["Compendium", &"toggle_compendium"],
+	["Order", &"toggle_order"],
 	["Emotes", &"toggle_emotes"],
 	["Letters", &"toggle_letters"],
 	["Crafting", &"toggle_crafting"],
