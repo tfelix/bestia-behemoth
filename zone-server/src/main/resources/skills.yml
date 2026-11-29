@@ -2519,6 +2519,45 @@ skills:
       nobody can seal or kindle it. A strong Dispel lifts it early. A rift once tempered dissolves at its end
       instead of collapsing. Only cast with the charge of a ritual. Cooldown 60s.
 
+  - id: 1502
+    identifier: FACTION_MEASURE
+    name: Measure
+    script: FactionMeasure
+    targetType: FRIENDLY
+    needsLineOfSight: false
+    manaCost: 10
+    castTime: 1.0
+    cooldown: 10
+    description: |
+      The Order of the Circle reads the mana on the spot, not just how it feels but exactly how much there is.
+      Needs rank 2 in the Circle. Cooldown 10s.
+
+  - id: 1503
+    identifier: FACTION_SCENT_THE_WOUND
+    name: Scent the Wound
+    script: FactionScentTheWound
+    targetType: FRIENDLY
+    needsLineOfSight: false
+    manaCost: 30
+    castTime: 2.0
+    cooldown: 60
+    description: |
+      The Order of Chaos smells the wounds of the world: every seal stone and every rift knot in the province shows
+      for two minutes. Needs rank 3 in Chaos. Cooldown 60s.
+
+  - id: 1504
+    identifier: FACTION_RALLY
+    name: Rally
+    script: FactionRally
+    targetType: FRIENDLY
+    needsLineOfSight: false
+    manaCost: 20
+    castTime: 1.0
+    cooldown: 600
+    description: |
+      Calls the Order to where you stand. The spot shows on every member's map for one hour, until another member
+      rallies. Needs rank 3 in any Order. Cooldown 600s.
+
 # BESTIA SKILLS (2000 and up, see master_skill_tree.yml / skill-system SKILL.md)
   - id: 2000
     identifier: ember

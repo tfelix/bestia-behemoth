@@ -5,7 +5,10 @@ extends RefCounted
 ## compass and the chat show it, and nothing is put on the map for good.
 
 ## The proto's SenseKind, in its order.
-enum Kind { ORE, HERBS, TIMBER, GAME, HOLLOW, MANA, BINDING_FIRED, EMPYRITE_SEED_FOUND, EMPYRITE_SEED, OMEN, EVENT }
+enum Kind {
+	ORE, HERBS, TIMBER, GAME, HOLLOW, MANA, BINDING_FIRED, EMPYRITE_SEED_FOUND, EMPYRITE_SEED, OMEN, EVENT,
+	SEAL_STONE, RIFT_KNOT, MANA_MEASURE, RALLY,
+}
 
 const _COLOURS := {
 	Kind.ORE: Color(0.85, 0.62, 0.35),
@@ -19,6 +22,10 @@ const _COLOURS := {
 	Kind.EMPYRITE_SEED: Color(1.0, 0.8, 0.16),
 	Kind.OMEN: Color(0.62, 0.45, 1.0),
 	Kind.EVENT: Color(1.0, 0.55, 0.85),
+	Kind.SEAL_STONE: Color(0.55, 0.75, 1.0),
+	Kind.RIFT_KNOT: Color(0.85, 0.25, 0.35),
+	Kind.MANA_MEASURE: Color(0.72, 0.52, 1.0),
+	Kind.RALLY: Color(1.0, 0.85, 0.3),
 }
 
 ## How far an Observation mark may be shown: the proto's size_metres for SENSE_EVENT.
@@ -74,6 +81,14 @@ static func summary(message: SenseMarksSMSG, here: Vector2) -> String:
 			var bearing := CompassStrip.bearing_between(Vector3(here.x, 0.0, here.y), Vector3(to.x, 0.0, to.y))
 			events.append("%s %s %s" % [name_of(mark), CompassStrip.name_of(bearing), _distance_of(mark, here.distance_to(to))])
 		return tr_static("SENSE_EVENT_READING") % ", ".join(events)
+	if int(message.Marks[0]["kind"]) == Kind.MANA_MEASURE:
+		return tr_static("SENSE_MANA_MEASURE_READING") % name_of(message.Marks[0])
+	if int(message.Marks[0]["kind"]) == Kind.RALLY:
+		var rally: Dictionary = message.Marks[0]
+		var to := Vector2(float(rally["x"]), float(rally["y"]))
+		var bearing := CompassStrip.bearing_between(Vector3(here.x, 0.0, here.y), Vector3(to.x, 0.0, to.y))
+		var where := "%s %.1fkm" % [CompassStrip.name_of(bearing), here.distance_to(to) / 1000.0]
+		return tr_static("SENSE_RALLY_CALL") % [str(rally["label"]), where]
 	if int(message.Marks[0]["kind"]) == Kind.OMEN:
 		var readings: Array[String] = []
 		for mark in message.Marks:
@@ -108,6 +123,14 @@ static func name_of(mark: Dictionary) -> String:
 	if int(mark["kind"]) == Kind.OMEN:
 		var reading := tr_static("SENSE_OMEN_%d" % int(mark["ref_id"]))
 		return reading if str(mark["label"]).is_empty() else "%s: %s" % [str(mark["label"]), reading]
+	if int(mark["kind"]) == Kind.SEAL_STONE:
+		return tr_static("SENSE_SEAL_STONE")
+	if int(mark["kind"]) == Kind.RIFT_KNOT:
+		return tr_static("SENSE_RIFT_KNOT")
+	if int(mark["kind"]) == Kind.MANA_MEASURE:
+		return tr_static("SENSE_MANA_MEASURE") % [int(mark["ref_id"]), tr_static("SENSE_MANA_TIER_" + str(mark["label"]))]
+	if int(mark["kind"]) == Kind.RALLY:
+		return tr_static("SENSE_RALLY") % str(mark["label"])
 	if int(mark["kind"]) == Kind.EMPYRITE_SEED and str(mark["label"]).is_empty():
 		return tr_static("SENSE_EMPYRITE_SEED")
 	return str(mark["label"])

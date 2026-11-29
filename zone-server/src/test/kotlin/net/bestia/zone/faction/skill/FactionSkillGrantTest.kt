@@ -17,6 +17,9 @@ class FactionSkillGrantTest {
     skillIdsOf(
       SkillId.FACTION_KINDLE to KINDLE,
       SkillId.FACTION_TEMPER to TEMPER,
+      SkillId.FACTION_MEASURE to MEASURE,
+      SkillId.FACTION_SCENT_THE_WOUND to SCENT,
+      SkillId.FACTION_RALLY to RALLY,
     ),
     FactionConfig(rankPoints = listOf(0, 50, 200, 600, 1500)),
   )
@@ -38,6 +41,14 @@ class FactionSkillGrantTest {
     assertEquals(mapOf(TEMPER to 1), sut.of(world, member(Faction.CIRCLE)))
   }
 
+  @Test
+  fun `a higher rank unlocks the Order's rank skills and the ones every Order has`() {
+    assertEquals(setOf(TEMPER, MEASURE), sut.of(world, member(Faction.CIRCLE, rankPoints = 50)).keys)
+    assertEquals(setOf(TEMPER, MEASURE, RALLY), sut.of(world, member(Faction.CIRCLE, rankPoints = 200)).keys)
+    assertEquals(setOf(KINDLE, SCENT, RALLY), sut.of(world, member(Faction.CHAOS, rankPoints = 200)).keys)
+    assertEquals(setOf(RALLY), sut.of(world, member(Faction.ETERNITY, rankPoints = 200)).keys)
+  }
+
   private fun member(faction: Faction, rankPoints: Long = 0): EntityId {
     return world.createEntity { id -> add(id, FactionMembership(faction, rankPoints = rankPoints)) }
   }
@@ -45,5 +56,8 @@ class FactionSkillGrantTest {
   private companion object {
     const val KINDLE = 1500L
     const val TEMPER = 1501L
+    const val MEASURE = 1502L
+    const val SCENT = 1503L
+    const val RALLY = 1504L
   }
 }

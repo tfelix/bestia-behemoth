@@ -80,4 +80,5 @@ class SkillWorldServices(
   val dispelWitness: DispelWitness? = null,
   val riftKindling: RiftKindling? = null,
   val riftTempering: RiftTempering? = null,
+  val orderSenses: OrderSenses? = null,
 )
