@@ -4,6 +4,7 @@ import net.bestia.zone.config.WorldRulesConfig
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import net.bestia.zone.battle.FixedRandom
 import net.bestia.zone.ecs.core.testWorld
 import net.bestia.zone.item.ecs.GroundItemStack
 import net.bestia.zone.item.ecs.LootClaim
@@ -11,9 +12,16 @@ import net.bestia.zone.item.ecs.LootProtection
 import net.bestia.zone.geometry.Vec3L
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import net.bestia.zone.bestia.loot.LootDrop
 import net.bestia.zone.bestia.persistence.LootItemRepository
 import net.bestia.zone.item.loot.LootItemEntitySpawner
+import net.bestia.zone.item.stat.ItemStat
+import net.bestia.zone.item.stat.ItemStatCatalog
+import net.bestia.zone.item.stat.ItemStatRoller
+import net.bestia.zone.item.stat.ItemStatSheet
+import net.bestia.zone.item.stat.RandomStatTemplate
 
 class MobLootSpawnerTest {
 
@@ -21,10 +29,28 @@ class MobLootSpawnerTest {
     every { it.findAllDrops() } returns listOf(
       LootDrop(bestiaId = 1L, itemId = 50L, dropChance = 10_000),
       LootDrop(bestiaId = 3L, itemId = 51L, dropChance = 5_000),
+      LootDrop(bestiaId = 4L, itemId = RING, dropChance = 10_000),
     )
   }
 
-  private val sut = MobLootSpawner(repository, LootItemEntitySpawner(WorldRulesConfig(tickRate = 20), mockk(relaxed = true)))
+  private val itemStats = ItemStatCatalog().apply {
+    load(
+      mapOf(
+        RING to ItemStatSheet(
+          baseLevel = 10,
+          randomStats = RandomStatTemplate(listOf(RandomStatTemplate.Slot(listOf(ItemStat.STR))))
+        )
+      )
+    )
+  }
+
+  // Near 1: every slot rolls, at top quality, so the cap alone decides the value.
+  private val sut = MobLootSpawner(
+    repository,
+    LootItemEntitySpawner(WorldRulesConfig(tickRate = 20), mockk(relaxed = true)),
+    itemStats,
+    ItemStatRoller(FixedRandom(0.999f)),
+  )
 
   @Test
   fun `the drop table is read once, not once per kill`() {
@@ -67,5 +93,34 @@ class MobLootSpawnerTest {
     }
 
     assertEquals(50, dropped.size, "a 50% drop doubled always drops")
+  }
+
+  @Test
+  fun `a plain drop carries no roll`() {
+    val world = testWorld()
+
+    val dropped = sut.spawnLoot(world, bestiaId = 1L, pos = Vec3L(0, 0, 0), loot = null, mobLevel = 60).single()
+
+    assertNull(world.get(dropped, GroundItemStack::class)?.roll)
+  }
+
+  @Test
+  fun `gear with random stats rolls them on the ground, better from a stronger mob`() {
+    val world = testWorld()
+
+    val weak = sut.spawnLoot(world, bestiaId = 4L, pos = Vec3L(0, 0, 0), loot = null, mobLevel = 15).single()
+    val strong = sut.spawnLoot(world, bestiaId = 4L, pos = Vec3L(0, 0, 0), loot = null, mobLevel = 60).single()
+
+    val weakStr = world.get(weak, GroundItemStack::class)?.roll?.stats?.single { it.stat == ItemStat.STR }?.value ?: 0
+    val strongRoll = world.get(strong, GroundItemStack::class)?.roll!!
+    val strongStr = strongRoll.stats.single { it.stat == ItemStat.STR }.value
+
+    assertTrue(weakStr >= 1, "a level 15 mob still rolls the stat")
+    assertTrue(strongStr > weakStr, "level 60 rolled STR $strongStr, level 15 rolled $weakStr")
+    assertTrue(strongRoll.itemLevel > 10, "the rolled stat raises the item level above its base")
+  }
+
+  private companion object {
+    const val RING = 60L
   }
 }

@@ -21,6 +21,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import net.bestia.zone.battle.ecs.damage.TakenDamage
+import net.bestia.zone.battle.ecs.level.Level
 import net.bestia.zone.entity.ecs.Dead
 import net.bestia.zone.entity.ecs.Living
 import net.bestia.zone.entity.observe.KillFact
@@ -98,6 +99,17 @@ class DeathSystemTest {
     sut.update(world, 0f)
 
     verify { lootSpawner.spawnLoot(any(), 7L, Vec3L(1, 2, 3), loot = null) }
+  }
+
+  @Test
+  fun `the mob's level caps what its loot rolls`() {
+    val world = testWorld()
+    val mob = world.deadBestia(owner = null)
+    world.add(mob, Level(40))
+
+    sut.update(world, 0f)
+
+    verify { lootSpawner.spawnLoot(any(), 7L, Vec3L(1, 2, 3), loot = null, chanceFactor = 1.0, mobLevel = 40) }
   }
 
   @Test
