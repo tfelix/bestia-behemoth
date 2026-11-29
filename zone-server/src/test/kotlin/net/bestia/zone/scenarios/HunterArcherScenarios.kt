@@ -36,6 +36,7 @@ import net.bestia.zone.master.MasterFactory
 import net.bestia.zone.message.OperationErrorSMSG
 import net.bestia.zone.mocks.GameClientMock
 import net.bestia.zone.mocks.GameClientMockFactory
+import net.bestia.zone.movement.ecs.Grounded
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.session.ConnectionInfoService
 import net.bestia.zone.skill.ecs.KnownSkills
@@ -261,10 +262,12 @@ class HunterArcherScenarios : BestiaNoSocketScenario(autoClientConnect = false) 
     assertEquals(OpError.SKILL_NEEDS_BOW, awaitRefusal())
   }
 
-  /** A wild blob next to the Hunter that neither fights back nor wanders, and lasts the whole class. */
+  /** A wild blob next to the Hunter, at its height, that neither fights back nor wanders and lasts the whole class. */
   private fun blobAt(offset: Vec3L): EntityId {
     val at = positionOf(hunter()) + offset
-    val blob = world.read { spawner.spawnMob(this, BLOB, at, persistent = false) }
+    // Grounded in the same lease, so no tick drops it onto the ground below. The classes share one world, and an
+    // earlier one may have dug a pit next to the spawn. A blob down in a pit is outside an area skill's reach.
+    val blob = world.read { spawner.spawnMob(this, BLOB, at, persistent = false).also { id -> add(id, Grounded) } }
     blobs += blob
     world.modify(blob) { id ->
       remove(id, AiAgent::class)
