@@ -8,8 +8,10 @@ import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.Table
+import net.bestia.worldgen.core.Faction
 import net.bestia.zone.doomsday.DoomEnding
 import net.bestia.zone.doomsday.DoomKind
+import org.hibernate.annotations.ColumnDefault
 import java.time.Instant
 
 /**
@@ -48,6 +50,40 @@ class WorldLegacy(
   @Column(name = "ended_at", nullable = false)
   val endedAt: Instant,
 ) {
+
+  /** The Order that won the world. */
+  @Enumerated(EnumType.STRING)
+  @Column(name = "winning_faction", length = 16)
+  var winningFaction: Faction? = null
+
+  /** Each Order's Advantage Points from this world. They become its buff in the next one. */
+  @Column(name = "chaos_advantage", nullable = false)
+  @ColumnDefault("0")
+  var chaosAdvantage: Int = 0
+
+  @Column(name = "eternity_advantage", nullable = false)
+  @ColumnDefault("0")
+  var eternityAdvantage: Int = 0
+
+  @Column(name = "circle_advantage", nullable = false)
+  @ColumnDefault("0")
+  var circleAdvantage: Int = 0
+
+  fun advantageOf(faction: Faction): Int {
+    return when (faction) {
+      Faction.CHAOS -> chaosAdvantage
+      Faction.ETERNITY -> eternityAdvantage
+      Faction.CIRCLE -> circleAdvantage
+    }
+  }
+
+  fun setAdvantage(faction: Faction, points: Int) {
+    when (faction) {
+      Faction.CHAOS -> chaosAdvantage = points
+      Faction.ETERNITY -> eternityAdvantage = points
+      Faction.CIRCLE -> circleAdvantage = points
+    }
+  }
 
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)

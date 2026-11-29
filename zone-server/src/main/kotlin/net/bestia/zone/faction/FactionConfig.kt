@@ -45,6 +45,11 @@ data class FactionConfig(
     val missedPoints: Int = 1,
     val metPoints: Int = 2,
     val exceededPoints: Int = 3,
+    /** The Neglect Clause: an Order is paid the world-end tally only if it met this many of the last weeks. */
+    val neglectWeeks: Int = 3,
+    val neglectMet: Int = 2,
+    /** The lowest Order banks at least this share of the highest Order's total. */
+    val catchUpShare: Double = 0.4,
   ) {
 
     fun advantagePointsFor(result: CovenantResult): Int {

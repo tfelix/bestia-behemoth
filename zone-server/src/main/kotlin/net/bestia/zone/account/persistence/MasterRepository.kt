@@ -1,6 +1,7 @@
 package net.bestia.zone.account.persistence
 
 import jakarta.persistence.LockModeType
+import net.bestia.worldgen.core.Faction
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Lock
 import org.springframework.data.jpa.repository.Modifying
@@ -14,6 +15,8 @@ import net.bestia.zone.account.MasterNotFoundException
 @Repository
 interface MasterRepository : JpaRepository<Master, Long> {
   fun findByName(name: String): Master?
+
+  fun countByFaction(faction: Faction): Long
 
   fun findAllByAccountIdOrderBySlot(accountId: Long): List<Master>
 
