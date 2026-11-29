@@ -461,6 +461,12 @@ kinds:
     collider: { half-x: 2, half-y: 2, height: 2 }
     variants: 1
 
+  # An Order's finished temple. Its health comes from faction.temples.hp.
+  - kind: TEMPLE
+    max-hp: 1
+    collider: { half-x: 3, half-y: 3, height: 6 }
+    variants: 1
+
   - kind: EMPYRITE
     max-hp: 1
     collider: { half-x: 1, half-y: 1, height: 4 }

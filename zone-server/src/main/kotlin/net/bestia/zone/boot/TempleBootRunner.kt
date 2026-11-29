@@ -19,5 +19,6 @@ class TempleBootRunner(
   override fun run(vararg args: String?) {
     temples.restoreAll()
     sites.restoreOwners(world)
+    sites.raiseAll(world)
   }
 }

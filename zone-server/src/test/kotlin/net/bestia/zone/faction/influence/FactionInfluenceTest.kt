@@ -92,7 +92,7 @@ class FactionInfluenceTest {
   }
 
   private fun tally(deed: FactionDeed, province: Int, points: Long, week: Int = THIS_WEEK) {
-    rows += DeedTally(deed.faction, deed, province, week, points)
+    rows += DeedTally(deed.faction!!, deed, province, week, points)
   }
 
   private companion object {

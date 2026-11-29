@@ -2,8 +2,8 @@ package net.bestia.zone.faction.deed
 
 import net.bestia.worldgen.core.Faction
 
-/** A deed that serves an Order. Only a member of [faction] earns it. */
-enum class FactionDeed(val faction: Faction) {
+/** A deed that serves an Order. Only a member of [faction] earns it; any Order's member earns one without. */
+enum class FactionDeed(val faction: Faction?) {
   RIFT_SEALED(Faction.ETERNITY),
   STORE_RAISED(Faction.ETERNITY),
   RIFT_KINDLED(Faction.CHAOS),
@@ -13,4 +13,8 @@ enum class FactionDeed(val faction: Faction) {
   RIFT_TEMPERED(Faction.CIRCLE),
   /** A seal stone broken by Unbind. */
   STORE_BROKEN(Faction.CHAOS),
+  /** An Order finished a temple. */
+  TEMPLE_BUILT(null),
+  /** Every Covenant week a temple of the Order stands. */
+  TEMPLE_STANDING(null),
 }

@@ -2,20 +2,30 @@ package net.bestia.zone.faction.temple
 
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.battle.ecs.exp.GainExp
+import net.bestia.zone.battle.ecs.status.CombatStats
+import net.bestia.zone.battle.ecs.status.Health
+import net.bestia.zone.battle.status.CombatValues
+import net.bestia.zone.ecs.core.ComponentClassSet
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.ecs.core.update
+import net.bestia.zone.entity.StaticEntityKind
+import net.bestia.zone.entity.ecs.ClosedToAttack
+import net.bestia.zone.entity.ecs.EntityVisual
 import net.bestia.zone.entity.ecs.PlayerStructureIdentity
+import net.bestia.zone.entity.ecs.VisualKind
 import net.bestia.zone.faction.FactionConfig
 import net.bestia.zone.faction.FactionService
+import net.bestia.zone.faction.deed.FactionDeed
+import net.bestia.zone.faction.deed.FactionDeeds
 import net.bestia.zone.identity.ecs.FactionMembership
 import net.bestia.zone.identity.ecs.FactionOwned
 import net.bestia.zone.identity.ecs.Master
 import net.bestia.zone.item.ecs.Inventory
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.persistence.AsyncJobExecutor
-import net.bestia.zone.prop.PlayerStructureService
 import net.bestia.zone.prop.PlayerStructureRegistry
+import net.bestia.zone.prop.PlayerStructureService
 import net.bestia.zone.prop.ecs.construction.ConstructionSite
 import net.bestia.zone.prop.ecs.construction.ProgressCap
 import net.bestia.zone.quest.QuestService
@@ -42,6 +52,7 @@ class TempleSites(
   private val deliveries: TempleDeliveries,
   private val quests: QuestService,
   private val factions: FactionService,
+  private val deeds: FactionDeeds,
   private val rumours: RumourService,
   private val structures: PlayerStructureRegistry,
   private val worldService: WorldService,
@@ -96,9 +107,28 @@ class TempleSites(
     return true
   }
 
+  /** The last of the work is done: the site goes, and the temple stands, whole. */
+  fun stand(world: World, siteEntityId: EntityId, structureId: Long) {
+    val temple = temples.of(structureId) ?: return
+    world.destroy(siteEntityId)
+    removeStructure(structureId)
+
+    val standing = temple.copy(standing = true, questId = null)
+    temples.put(standing)
+    raise(world, standing)
+    deeds.credit(FactionDeed.TEMPLE_BUILT, temple.provinceIndex, temple.faction)
+    tellTownsfolk(standing)
+    LOG.info { "The temple of ${temple.faction} at ${temple.at} stands" }
+  }
+
+  /** Boot only: a temple entity is not stored, it is raised again from its record. */
+  fun raiseAll(world: World) {
+    temples.all().filter { it.standing }.forEach { raise(world, it) }
+  }
+
   /** Boot only, after the construction sites are back: a site's Order and cap are not part of the structure row. */
   fun restoreOwners(world: World) {
-    for (temple in temples.all()) {
+    for (temple in temples.all().filterNot { it.standing }) {
       val siteId = siteEntityOf(world, temple.siteStructureId) ?: continue
       world.add(siteId, FactionOwned(temple.faction))
       world.add(siteId, ProgressCap(phases.capOf(temple.phasesDelivered)))
@@ -110,7 +140,7 @@ class TempleSites(
     val now = clock.instant()
     val idleLimit = Duration.ofHours(config.temples.siteIdleHours)
 
-    for (temple in temples.all().toList()) {
+    for (temple in temples.all().filterNot { it.standing }) {
       val structure = structures.of(temple.siteStructureId)
       val siteId = structure?.let { siteEntityOf(world, it.id) }
       val isWorked = siteId?.let { world.get(it, ConstructionSite::class)?.active } == true
@@ -162,12 +192,30 @@ class TempleSites(
     )
   }
 
+  /** Closed to attack until rivals may raze a temple. */
+  private fun raise(world: World, temple: Temple): EntityId {
+    val hp = config.temples.hp
+
+    return world.createEntity { id ->
+      add(id, Position.fromVec3(temple.at))
+      add(id, EntityVisual(VisualKind.STRUCTURE, StaticEntityKind.TEMPLE.ordinal.toLong()))
+      add(id, Health(current = hp, max = hp))
+      add(id, CombatStats(CombatValues.ofStructure(config.temples.defense)))
+      add(id, FactionOwned(temple.faction))
+      add(id, StandingTemple(temple.siteStructureId))
+      add(id, ClosedToAttack)
+    }
+  }
+
+  private fun removeStructure(structureId: Long) {
+    val structure = structures.of(structureId) ?: return
+    val chunkSize = worldService.config.chunkSize.toLong()
+    structures.remove(structure.id, Math.floorDiv(structure.position.x, chunkSize).toInt(), Math.floorDiv(structure.position.y, chunkSize).toInt())
+  }
+
   private fun crumble(world: World, temple: Temple, siteId: EntityId?) {
     siteId?.let(world::destroy)
-    structures.of(temple.siteStructureId)?.let { structure ->
-      val chunkSize = worldService.config.chunkSize.toLong()
-      structures.remove(structure.id, Math.floorDiv(structure.position.x, chunkSize).toInt(), Math.floorDiv(structure.position.y, chunkSize).toInt())
-    }
+    removeStructure(temple.siteStructureId)
     temple.questId?.let { questId -> jobs.submit(JOB_KEY) { quests.end(questId, QuestStatus.WITHDRAWN) } }
     temples.remove(temple)
     LOG.info { "The temple site of ${temple.faction} at ${temple.at} crumbled away" }
@@ -197,10 +245,16 @@ class TempleSites(
     return found
   }
 
-  private companion object {
-    val LOG = KotlinLogging.logger { }
-    const val JOB_KEY = "temples"
-    const val ORDER_SLOT = "order"
-    const val RUMOUR_STRENGTH = 0.8
+  companion object {
+    /** What a temple carries once it stands. A system that raises one declares these. */
+    val RAISES: ComponentClassSet = setOf(
+      Position::class, EntityVisual::class, Health::class, CombatStats::class, FactionOwned::class,
+      StandingTemple::class, ClosedToAttack::class,
+    )
+
+    private val LOG = KotlinLogging.logger { }
+    private const val JOB_KEY = "temples"
+    private const val ORDER_SLOT = "order"
+    private const val RUMOUR_STRENGTH = 0.8
   }
 }
