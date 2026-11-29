@@ -53,6 +53,13 @@ class BagCare(
     }
   }
 
+  /** What a carrier takes of [inventory]: the items in [carry], or with none named everything [spareGoods] would. */
+  fun cargoOf(inventory: Inventory, carry: List<Long>): List<Inventory.Item> {
+    if (carry.isEmpty()) return spareGoods(inventory)
+
+    return inventory.getItems().filter { held -> !held.equipped && held.itemId in carry && !templates.isBound(held.itemId) }
+  }
+
   /**
    * Uses the carried item that restores the most of [need]. False when there is none, or it changed nothing.
    *
