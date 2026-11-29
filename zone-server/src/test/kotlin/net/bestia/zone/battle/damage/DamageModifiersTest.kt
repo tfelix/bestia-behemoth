@@ -78,6 +78,14 @@ class DamageModifiersTest {
     assertEquals(70, DamageModifiers.weigh(100, sword, side(kind = BestiaKind.DEMON), bane))
   }
 
+  @Test
+  fun `a bonus against anything raises every hit and multiplies with the others`() {
+    val attacker = side(DamageModifiers(dealtVsAny = 3, dealtVsKind = mapOf(BestiaKind.DEMON to 20)))
+
+    assertEquals(103, DamageModifiers.weigh(100, sword, attacker, side(kind = BestiaKind.BEAST)))
+    assertEquals(123, DamageModifiers.weigh(100, sword, attacker, side(kind = BestiaKind.DEMON)))
+  }
+
   private fun side(
     modifiers: DamageModifiers = DamageModifiers.NONE,
     kind: BestiaKind? = null,

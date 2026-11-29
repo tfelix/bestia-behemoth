@@ -22,6 +22,8 @@ data class DamageModifiers(
   val dealtVsBoss: Int = 0,
   /** One category for all of [Unholy], so an Undead of Undead element is not counted twice. */
   val dealtVsUnholy: Int = 0,
+  /** A bonus against every target, like an Order's Ascendancy: a category of its own. */
+  val dealtVsAny: Int = 0,
   val takenFromKind: Map<BestiaKind, Int> = emptyMap(),
   val takenFromBoss: Int = 0,
   val takenFromUnholy: Int = 0,
@@ -65,6 +67,7 @@ data class DamageModifiers(
         factor = factor.scaledBy(100 + if (defender.boss) dealt.dealtVsBoss else 0)
         factor = factor.scaledBy(100 + if (defender.isUnholy) dealt.dealtVsUnholy else 0)
         factor = factor.scaledBy(100 + dealtVsTargetPercent)
+        factor = factor.scaledBy(100 + dealt.dealtVsAny)
       }
 
       val taken = defender.modifiers
