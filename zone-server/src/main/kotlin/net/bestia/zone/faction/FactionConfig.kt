@@ -4,6 +4,7 @@ import net.bestia.worldgen.core.Faction
 import net.bestia.zone.faction.covenant.CovenantResult
 import net.bestia.zone.faction.deed.FactionDeed
 import org.springframework.boot.context.properties.ConfigurationProperties
+import kotlin.math.exp
 
 /** See the Factions page in the docs. */
 @ConfigurationProperties(prefix = "faction")
@@ -21,7 +22,30 @@ data class FactionConfig(
   /** The rank points a member needs for rank 1, 2, ... 5. Rank skills unlock by rank, see FactionSkillGrant. */
   val rankPoints: List<Long> = listOf(0, 50, 200, 600, 1500),
   val covenant: Covenant = Covenant(),
+  val advantage: Advantage = Advantage(),
 ) {
+
+  /** How last world's Advantage Points become a buff, see factions.md#faction-advantages. */
+  data class Advantage(
+    /** The curve's scale: at this many points the buff is about 63% of its ceiling. */
+    val curvePoints: Double = 240.0,
+    val maxPercent: Double = 20.0,
+    val maxExpPercent: Double = 10.0,
+  ) {
+
+    fun percentFor(points: Int): Int {
+      return onCurve(points, maxPercent)
+    }
+
+    fun expPercentFor(points: Int): Int {
+      return onCurve(points, maxExpPercent)
+    }
+
+    /** Approaches [ceiling] and never reaches it: each point is worth less than the last. Rounded down for that. */
+    private fun onCurve(points: Int, ceiling: Double): Int {
+      return (ceiling * (1 - exp(-points / curvePoints))).toInt()
+    }
+  }
 
   fun rankFor(points: Long): Int {
     return rankPoints.count { points >= it }
