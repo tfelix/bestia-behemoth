@@ -24,6 +24,7 @@ function bestia(changes: Partial<Bestia>): Bestia {
 		careItems: { neverUse: [], alsoUse: [] },
 		gatherFilter: { skip: [], onlyItems: [] },
 		staysOutOfFights: false,
+		route: { toGuildStorage: false, carry: [], keepAmount: 0, leaveWhen: 'FULL_LOAD' },
 		...changes
 	};
 }

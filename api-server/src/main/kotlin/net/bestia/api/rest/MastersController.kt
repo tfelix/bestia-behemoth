@@ -3,6 +3,7 @@ package net.bestia.api.rest
 import net.bestia.bus.contract.OrderRuleLine
 import net.bestia.bus.contract.OrderCareItems
 import net.bestia.bus.contract.OrderGatherFilter
+import net.bestia.bus.contract.OrderRoute
 import net.bestia.bus.contract.OrderNumbers
 import net.bestia.api.auth.CompanionAuthFilter.Companion.ACCOUNT_ID
 import net.bestia.api.bus.ZoneClient
@@ -84,6 +85,7 @@ class MastersController(
     val careItems: OrderCareItems,
     val gatherFilter: OrderGatherFilter,
     val staysOutOfFights: Boolean,
+    val route: OrderRoute,
   )
 
   /** [route] is the way still ahead as planned; [waypoints] from [nextIndex] on are still to visit. */
@@ -203,6 +205,7 @@ class MastersController(
         careItems = it.careItems,
         gatherFilter = it.gatherFilter,
         staysOutOfFights = it.staysOutOfFights,
+        route = it.route,
       )
     }
   }

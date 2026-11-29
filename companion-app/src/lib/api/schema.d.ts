@@ -996,6 +996,19 @@ export interface components {
             /** Format: int32 */
             areaRadius?: number;
         };
+        OrderRoute: {
+            /** Format: int64 */
+            fromPlaceId?: number;
+            /** Format: int64 */
+            toPlaceId?: number;
+            toGuildStorage: boolean;
+            carry: number[];
+            /** Format: int64 */
+            keepItemId?: number;
+            /** Format: int32 */
+            keepAmount: number;
+            leaveWhen: string;
+        };
         OrderRuleLine: {
             condition: string;
             /** Format: int32 */
@@ -1014,6 +1027,7 @@ export interface components {
             chestPlaceId?: number;
             careItems: components["schemas"]["OrderCareItems"];
             gatherFilter: components["schemas"]["OrderGatherFilter"];
+            route: components["schemas"]["OrderRoute"];
         };
         PresetWrite: {
             name: string;
@@ -1043,6 +1057,7 @@ export interface components {
             careItems: components["schemas"]["OrderCareItems"];
             gatherFilter: components["schemas"]["OrderGatherFilter"];
             staysOutOfFights: boolean;
+            route: components["schemas"]["OrderRoute"];
         };
         JourneyOrder: {
             waypoints: components["schemas"]["Position"][];
@@ -1410,6 +1425,7 @@ export interface components {
             careItems: components["schemas"]["OrderCareItems"];
             gatherFilter: components["schemas"]["OrderGatherFilter"];
             staysOutOfFights: boolean;
+            route: components["schemas"]["OrderRoute"];
         };
         Journey: {
             name?: string;

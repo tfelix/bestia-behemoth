@@ -50,6 +50,9 @@ message SetBestiaAiConfigCMSG {
   /** Keeps out of the fights its master and its master's other bestias are in. */
   bool stays_out_of_fights = 15;
 
+  /** What a carrier takes where; unset for any other job. */
+  Route route = 16;
+
   /** "When condition then action". Only the pairs the server allows; see OrderRule there. */
   message Rule {
     Condition condition = 1;
@@ -87,6 +90,27 @@ message SetBestiaAiConfigCMSG {
     repeated uint64 never_use = 1;
     /** Used on top of common food and bandages, for example a healing potion. */
     repeated uint64 also_use = 2;
+  }
+
+  /** A carrier's route between two chest places. See TransportRoute on the server. */
+  message Route {
+    optional uint64 from_place_id = 1;
+    /** Unset when it carries into the guild's storage. */
+    optional uint64 to_place_id = 2;
+    bool to_guild_storage = 3;
+    /** Item ids, at most 8. Empty: everything but food and bandages. */
+    repeated uint64 carry = 4;
+    /** It brings back enough of this item to keep keep_amount of it at the start. */
+    optional uint64 keep_item_id = 5;
+    int32 keep_amount = 6;
+    LeaveWhen leave_when = 7;
+
+    enum LeaveWhen {
+      /** A full load waits at the start. */
+      FULL_LOAD = 0;
+      /** Anything waits there. */
+      ANY = 1;
+    }
   }
 
   message GatherFilter {
@@ -127,6 +151,7 @@ message SetBestiaAiConfigCMSG {
     CRAFT = 4;
     MINE = 5;
     BUILD = 6;
+    TRANSPORT = 7;
   }
 
   enum Courage {
