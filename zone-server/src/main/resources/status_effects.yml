@@ -1123,3 +1123,28 @@ statusEffects:
     showIcon: false
     isSyncedToClient: false
     script: RiftTempered
+
+  # An Order's Ascendancy: a member inside a province its Order dominates. AscendancySystem keeps it on, never stored.
+  - id: 316
+    identifier: CHAOS_ASCENDANCY
+    polarity: BUFF
+    showIcon: true
+    isSyncedToClient: true
+    dispellable: false
+    script: ChaosAscendancy
+
+  - id: 317
+    identifier: ETERNITY_ASCENDANCY
+    polarity: BUFF
+    showIcon: true
+    isSyncedToClient: true
+    dispellable: false
+    script: EternityAscendancy
+
+  - id: 318
+    identifier: CIRCLE_ASCENDANCY
+    polarity: BUFF
+    showIcon: true
+    isSyncedToClient: true
+    dispellable: false
+    script: CircleAscendancy
