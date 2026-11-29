@@ -13,6 +13,7 @@ import net.bestia.zone.ai.core.state.Drive
 import net.bestia.zone.ai.core.state.RestingWindow
 import net.bestia.zone.ai.domain.AiDomainRuntime
 import net.bestia.zone.ai.domain.bestia.action.BuildSiteActionTemplate
+import net.bestia.zone.travel.JourneyService
 import net.bestia.zone.ai.domain.bestia.action.ClaimStationActionTemplate
 import net.bestia.zone.ai.domain.bestia.action.CollectPropActionTemplate
 import net.bestia.zone.ai.domain.bestia.action.FellTreeActionTemplate
@@ -59,6 +60,7 @@ class BestiaRuntime(
   private val stamina: StaminaConfig = StaminaConfig(),
   private val labour: LabourLedger = LabourLedger(),
   private val repairs: StructureRepairs = StructureRepairs.NONE,
+  private val journeys: JourneyService? = null,
 ) : AiDomainRuntime {
 
   /** One shared instance: it holds only stateless collaborators, so there is nothing per-agent about it. */
@@ -108,6 +110,7 @@ class BestiaRuntime(
     memory.set(BestiaDomain.RULES, config.rules, Blackboard.PERMANENT)
     memory.set(BestiaDomain.CARE_ITEMS, config.careItems, Blackboard.PERMANENT)
     memory.set(BestiaDomain.GATHER_FILTER, config.gatherFilter, Blackboard.PERMANENT)
+    if (config.route.isSet) memory.set(BestiaDomain.ROUTE, config.route, Blackboard.PERMANENT)
     config.areaPlaceId?.let { memory.set(BestiaDomain.AREA_PLACE_ID, it, Blackboard.PERMANENT) }
     config.chestPlaceId?.let { memory.set(BestiaDomain.CHEST_PLACE_ID, it, Blackboard.PERMANENT) }
     memory.set(BestiaDomain.WANDER_RADIUS, areaRadius, Blackboard.PERMANENT)
@@ -159,7 +162,8 @@ class BestiaRuntime(
       profile.actionIds,
       BestiaDomain.Collaborators(
         locomotion, skills, attackExecution, basicAttacks, care, promotion, aoi, handover, stations, profile.attacks,
-        news, { itemId -> items?.identifierOf(itemId) }, labour, stamina.fellLabourSeconds, repairs,
+        news, { itemId -> items?.identifierOf(itemId) }, labour, stamina.fellLabourSeconds, repairs, journeys,
+        stamina.carryLabourSecondsPerTile,
       )
     )
   }

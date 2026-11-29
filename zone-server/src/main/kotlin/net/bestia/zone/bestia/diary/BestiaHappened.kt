@@ -26,6 +26,9 @@ class BestiaHappened(
     NEW_ORDERS,
     HAULED(mergesWithin = Duration.ofHours(1)),
 
+    /** Goods a carrier brought to the end of its route; [place] is that chest's name. */
+    DELIVERED(mergesWithin = Duration.ofHours(1)),
+
     /** Work stopped and will not go on by itself: the fire is out, the chest is full, the shaft is dug out. */
     WORK_PAUSED,
     QUEUE_FINISHED,
