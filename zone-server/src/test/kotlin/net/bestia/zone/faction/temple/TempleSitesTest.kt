@@ -2,20 +2,32 @@ package net.bestia.zone.faction.temple
 
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 import net.bestia.worldgen.core.Faction
 import net.bestia.worldgen.core.WorldConfig
+import net.bestia.zone.battle.ecs.exp.GainExp
+import net.bestia.zone.ecs.core.World
+import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.ecs.core.testWorld
 import net.bestia.zone.entity.StaticEntityKind
 import net.bestia.zone.entity.ecs.PlayerStructureIdentity
 import net.bestia.zone.faction.FactionConfig
+import net.bestia.zone.faction.FactionService
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.identity.ecs.FactionMembership
 import net.bestia.zone.identity.ecs.FactionOwned
 import net.bestia.zone.identity.ecs.Master
+import net.bestia.zone.item.ecs.Inventory
+import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.persistence.AsyncJobExecutor
 import net.bestia.zone.prop.PlayerStructureRegistry
 import net.bestia.zone.prop.StructureEntry
 import net.bestia.zone.prop.ecs.construction.ConstructionSite
+import net.bestia.zone.prop.ecs.construction.ProgressCap
+import net.bestia.zone.quest.QuestService
+import net.bestia.zone.townsfolk.rumour.RumourKind
+import net.bestia.zone.townsfolk.rumour.RumourService
+import net.bestia.zone.util.EntityId
 import net.bestia.zone.world.WorldService
 import org.junit.jupiter.api.Test
 import java.time.Clock
@@ -36,10 +48,23 @@ class TempleSitesTest {
   }
   private val temples = TempleRegistry(mockk(relaxed = true), mockk<AsyncJobExecutor>(relaxed = true))
   private val placement = mockk<TemplePlacement> { every { provinceOf(any()) } returns 4 }
+  private val phases = mockk<TemplePhases> {
+    every { capOf(any()) } answers { firstArg<Int>() / 3f }
+    every { count } returns 3
+    every { materialsOf(any()) } returns mapOf(STONE to 200)
+    every { open(any(), any()) } returns QUEST_ID
+  }
+  private val deliveries = mockk<TempleDeliveries>()
+  private val factions = mockk<FactionService>(relaxed = true)
+  private val rumours = mockk<RumourService>(relaxed = true)
+  private val quests = mockk<QuestService>(relaxed = true)
+  private val jobs = mockk<AsyncJobExecutor> { every { submit(any<Any>(), any()) } answers { secondArg<() -> Unit>().invoke() } }
+  private val view = mockk<WorldView> { every { post(any()) } answers { firstArg<World.() -> Unit>().invoke(world) } }
   private val sites = TempleSites(
-    temples, placement, structures,
+    temples, placement, phases, deliveries, quests, factions, rumours, structures,
     mockk<WorldService> { every { config } returns WorldConfig(seed = 1L, chunkSize = 32) },
-    FactionConfig(temples = FactionConfig.Temples(siteIdleHours = 72)),
+    jobs, view,
+    FactionConfig(temples = FactionConfig.Temples(siteIdleHours = 72, expPerUnit = 15, rankPointsPerUnit = 1)),
     Clock.fixed(now, ZoneOffset.UTC),
   )
 
@@ -55,6 +80,35 @@ class TempleSitesTest {
 
     assertEquals(FactionOwned(Faction.CIRCLE), world.get(site, FactionOwned::class))
     assertEquals(listOf(Faction.CIRCLE to 4), temples.all().map { it.faction to it.provinceIndex })
+    assertEquals(ProgressCap(0f), world.get(site, ProgressCap::class), "no work before the first phase's materials")
+    assertEquals(QUEST_ID, temples.all().single().questId)
+    verify { rumours.post(RumourKind.TEMPLE_RISING, 1_000, 1_000, any(), any()) }
+  }
+
+  @Test
+  fun `a member who brings the last of a phase's materials is paid, and the work may go a third further`() {
+    val site = site(active = false)
+    temples.put(temples.all().single().copy(questId = QUEST_ID))
+    val member = member(Faction.ETERNITY, carriedStone = 50)
+    every { deliveries.deliver(5L, QUEST_ID, mapOf(STONE to 50)) } returns TempleDeliveries.Delivery(mapOf(STONE to 50), phaseComplete = true)
+
+    assertTrue(sites.offerMaterials(world, member, site))
+
+    assertEquals(0, world.get(member, Inventory::class)!!.getItems().sumOf { it.amount })
+    assertEquals(50 * 15, world.get(member, GainExp::class)?.value)
+    verify { factions.addRankPoints(world, member, 50) }
+    assertEquals(ProgressCap(1 / 3f), world.get(site, ProgressCap::class))
+    assertEquals(1, temples.all().single().phasesDelivered)
+    verify { phases.open(any(), 1) }
+  }
+
+  @Test
+  fun `a click without materials, or by a rival, is no delivery`() {
+    val site = site(active = false)
+    temples.put(temples.all().single().copy(questId = QUEST_ID))
+
+    assertFalse(sites.offerMaterials(world, member(Faction.ETERNITY, carriedStone = 0), site))
+    assertFalse(sites.offerMaterials(world, member(Faction.CHAOS, carriedStone = 50), site))
   }
 
   @Test
@@ -82,6 +136,16 @@ class TempleSitesTest {
     assertEquals(FactionOwned(Faction.ETERNITY), world.get(site, FactionOwned::class))
   }
 
+  private fun member(faction: Faction, carriedStone: Int): EntityId {
+    val stone = Inventory.Item(itemId = STONE, amount = carriedStone, uniqueId = 0, stackable = true)
+    return world.createEntity { id ->
+      add(id, Master(masterId = 5, name = "Ash"))
+      add(id, FactionMembership(faction))
+      add(id, Position.fromVec3(Vec3L(1_001, 1_000, 0)))
+      add(id, Inventory(if (carriedStone > 0) mutableListOf(stone) else mutableListOf()))
+    }
+  }
+
   private fun site(active: Boolean, workedAt: Instant = now): Long {
     entries[STRUCTURE_ID] = StructureEntry(
       STRUCTURE_ID, StaticEntityKind.TEMPLE_SITE, ownerMasterId = 5L, ownerAccountId = 7L,
@@ -91,11 +155,14 @@ class TempleSitesTest {
 
     return world.createEntity { id ->
       add(id, PlayerStructureIdentity(STRUCTURE_ID, ownerAccountId = 7L, ownerMasterId = 5L))
+      add(id, Position.fromVec3(Vec3L(1_000, 1_000, 0)))
       add(id, ConstructionSite(StaticEntityKind.TEMPLE_SITE, 5L, STRUCTURE_ID, 0f, 72_000f, 72_000f).also { it.active = active })
     }
   }
 
   private companion object {
     const val STRUCTURE_ID = 40L
+    const val QUEST_ID = 77L
+    const val STONE = 31L
   }
 }

@@ -47,3 +47,4 @@ rumours:
   RAIDERS_ROUTED: { variants: 2, slots: [] }
   TOWN_RAIDED: { variants: 2, slots: [] }
   DOOM_GROWS: { variants: 2, slots: [] }
+  TEMPLE_RISING: { variants: 2, slots: [order] }

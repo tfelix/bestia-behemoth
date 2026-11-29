@@ -13,4 +13,7 @@ data class Temple(
   val placedByMasterId: Long,
   val placedAt: Instant,
   val siteWorkedAt: Instant,
+  val phasesDelivered: Int = 0,
+  /** The quest of the phase that is open now; null between phases and once all are delivered. */
+  val questId: Long? = null,
 )
