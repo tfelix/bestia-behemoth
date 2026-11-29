@@ -75,7 +75,7 @@ class BestiaQueries(
           presetId = row.orderPresetId,
           ownOverrides = OrdersOnTheBus.numbersOf(row.ownOverrides),
           activity = row.entityId?.let { doing[it] },
-          allowedJobs = SpeciesJobs.allowedFor(row.bestia).filter { it.isBuilt }.map { it.name },
+          allowedJobs = SpeciesJobs.allowedFor(row.bestia).map { it.name },
           careItems = OrdersOnTheBus.careItemsOf(row.aiConfig.careItems),
           gatherFilter = OrdersOnTheBus.gatherFilterOf(row.aiConfig.gatherFilter),
           staysOutOfFights = row.aiConfig.staysOutOfFights,

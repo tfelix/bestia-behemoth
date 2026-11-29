@@ -180,6 +180,14 @@ class ConnectionInfoService(
     return active
   }
 
+  /** What the player of [masterId] acts as now, the master or one of its bestias; null while nobody plays it. */
+  fun playedEntityOf(masterId: Long): EntityId? {
+    for (session in sessions.values) {
+      if (session is ActiveConnection && session.master.masterId == masterId) return session.currentActiveEntity
+    }
+    return null
+  }
+
   fun deactivateSession(accountId: Long) {
     LOG.info { "Deactivated session for account: $accountId" }
 
