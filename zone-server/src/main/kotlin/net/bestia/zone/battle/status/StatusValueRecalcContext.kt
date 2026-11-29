@@ -91,6 +91,14 @@ class StatusValueRecalcContext(
     cooldownRecoveryPercent += percent
   }
 
+  /** Percent more of all EXP gained, from kills, quests and crafts alike. */
+  var expGainPercent: Int = 0
+    private set
+
+  fun addExpGain(percent: Int) {
+    expGainPercent += percent
+  }
+
   /** The element every hit on this entity is weighed against instead of its own, like a freeze's Water 1. */
   var elementOverride: Element? = null
 

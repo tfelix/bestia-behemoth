@@ -159,7 +159,10 @@ enum class StatusEffectId(val id: Long) {
   RIFT_TEMPERED(315),
   CHAOS_ASCENDANCY(316),
   ETERNITY_ASCENDANCY(317),
-  CIRCLE_ASCENDANCY(318);
+  CIRCLE_ASCENDANCY(318),
+  CHAOS_ADVANTAGE(319),
+  ETERNITY_ADVANTAGE(320),
+  CIRCLE_ADVANTAGE(321);
 
   companion object {
     private val byId = entries.associateBy { it.id }
