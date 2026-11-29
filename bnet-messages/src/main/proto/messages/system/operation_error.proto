@@ -684,6 +684,10 @@ enum OpError {
   TEMPLE_NOT_NEAR = 461;
   // The caster's Order has no standing temple to walk to.
   TEMPLE_NONE = 462;
+
+  // Warp Portal: the portal is open, but the Disturbance threw its far end off the saved spot.
+  // args: [0] how many metres off, rounded.
+  PORTAL_OFF_MARK = 463;
 }
 
 message OperationError {

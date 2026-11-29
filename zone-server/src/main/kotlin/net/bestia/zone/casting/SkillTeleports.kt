@@ -18,7 +18,8 @@ interface SkillTeleports {
 
   /**
    * Opens a portal at [at] to [to], or to the caster's home when [to] is null. It lets [passages] bodies through,
-   * either way, for [seconds].
+   * either way, for [seconds]. A far end at [to] opens off the spot by as much as a cast of [potency] falls short of
+   * the Disturbance; home is always exact.
    */
-  fun openPortal(world: World, casterId: EntityId, at: Vec3L, to: Vec3L?, passages: Int, seconds: Int): OpError?
+  fun openPortal(world: World, casterId: EntityId, at: Vec3L, to: Vec3L?, passages: Int, seconds: Int, potency: Int): OpError?
 }

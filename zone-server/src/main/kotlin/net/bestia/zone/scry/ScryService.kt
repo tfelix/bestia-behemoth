@@ -3,7 +3,6 @@ package net.bestia.zone.scry
 import net.bestia.bnet.proto.OperationErrorProto.OpError
 import net.bestia.zone.battle.StatusEffectService
 import net.bestia.zone.battle.ecs.status.CombatStats
-import net.bestia.zone.battle.potency.Potency
 import net.bestia.zone.battle.status.CombatValues
 import net.bestia.zone.battle.status.StatusEffectId
 import net.bestia.zone.cartography.chart.ChartService
@@ -21,23 +20,17 @@ import net.bestia.zone.identity.ecs.Master
 import net.bestia.zone.identity.ecs.PartyMembership
 import net.bestia.zone.message.OperationErrorSMSG
 import net.bestia.zone.message.OutMessageProcessor
-import net.bestia.zone.movement.ecs.GroundHeight
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.persistence.AsyncJobExecutor
 import net.bestia.zone.session.ConnectionInfoService
 import net.bestia.zone.session.NoActiveSessionException
 import net.bestia.zone.util.AccountId
 import net.bestia.zone.util.EntityId
+import net.bestia.zone.world.disturbance.FarLanding
 import net.bestia.zone.world.stream.ChunkService
 import net.bestia.zone.world.stream.RemoteViewpoints
 import org.springframework.stereotype.Service
 import kotlin.math.ceil
-import kotlin.math.cos
-import kotlin.math.hypot
-import kotlin.math.roundToLong
-import kotlin.math.sin
-import kotlin.math.sqrt
-import kotlin.random.Random
 
 /**
  * Opens a Sage's Scry: a hidden eye at the far spot, a trance on the body, and the far terrain streamed to the
@@ -47,16 +40,14 @@ import kotlin.random.Random
 class ScryService(
   private val viewpoints: RemoteViewpoints,
   private val statusEffects: StatusEffectService,
-  private val groundHeight: GroundHeight,
   private val charts: ChartService,
   private val asyncJobs: AsyncJobExecutor,
   private val worldView: WorldView,
   private val messages: OutMessageProcessor,
   private val sessions: ConnectionInfoService,
   private val chunkService: ChunkService,
+  private val farLanding: FarLanding,
 ) : SkillScrying {
-
-  private val random: Random = Random.Default
 
   override fun open(world: World, casterId: EntityId, target: ScryTarget, radiusMetres: Double, potency: Int) {
     val accountId = world.get(casterId, Account::class)?.accountId ?: return
@@ -125,7 +116,8 @@ class ScryService(
     if (!world.isAlive(casterId) || world.has(casterId, ScrySight::class)) return
     val body = world.get(casterId, Position::class)?.toVec3L() ?: return
 
-    val centre = onTheGround(drifted(aimedAt, driftMetres(body, aimedAt, potency)))
+    // A map spot carries no height, so the sight starts from the surface wherever it opens.
+    val centre = farLanding.onTheGround(farLanding.land(body, aimedAt, potency, DRIFT_LIMIT_METRES, dryOnly = false).at)
     val eyeId = world.createEntity { id ->
       add(id, Position.fromVec3(centre))
       add(id, EntityVisual(VisualKind.STRUCTURE, StaticEntityKind.SCRY_EYE.ordinal.toLong()))
@@ -143,32 +135,6 @@ class ScryService(
     messages.sendToPlayer(accountId, ScrySightSMSG(centre, radiusMetres, SECONDS))
   }
 
-  /** How far off target a cast of [potency] may open, against the Disturbance of the distance it reaches. */
-  private fun driftMetres(body: Vec3L, aimedAt: Vec3L, potency: Int): Double {
-    val voxel = chunkService.config.voxelSize
-    val distanceKm = hypot((aimedAt.x - body.x).toDouble(), (aimedAt.y - body.y).toDouble()) * voxel / 1000.0
-
-    return MAX_DRIFT_METRES * (1 - Potency.edge(potency, disturbanceOf(distanceKm)))
-  }
-
-  /** Anywhere in the disc of [driftMetres] around [aimedAt], evenly. */
-  private fun drifted(aimedAt: Vec3L, driftMetres: Double): Vec3L {
-    if (driftMetres <= 0.0) return aimedAt
-
-    val units = driftMetres * sqrt(random.nextDouble()) / chunkService.config.voxelSize
-    val angle = random.nextDouble() * 2 * Math.PI
-
-    return Vec3L(aimedAt.x + (units * cos(angle)).roundToLong(), aimedAt.y + (units * sin(angle)).roundToLong(), aimedAt.z)
-  }
-
-  /** A map spot carries no height, and a drift lands wherever it lands: start from the surface there. */
-  private fun onTheGround(at: Vec3L): Vec3L {
-    val surface = chunkService.surfaceElevationAt(at.x, at.y)?.let { chunkService.config.voxelZOf(it).toLong() } ?: at.z
-    val z = groundHeight.standingZAt(Vec3L(at.x, at.y, surface)) ?: surface
-
-    return Vec3L(at.x, at.y, z)
-  }
-
   private fun chunksToCover(radiusMetres: Double): Int {
     val chunkMetres = chunkService.config.chunkSize * chunkService.config.voxelSize
 
@@ -178,15 +144,7 @@ class ScryService(
   companion object {
     const val SECONDS = 20.0
 
-    /** How far a sight opens off target at no Edge at all. Teleport's is 1.4 km. */
-    const val MAX_DRIFT_METRES = 500.0
-
-    /** See the docs' "Spell Potency", section "Against the World". Mana storms and rifts do not exist yet. */
-    fun disturbanceOf(distanceKm: Double): Int {
-      return (BASE_DISTURBANCE + DISTURBANCE_PER_KM * distanceKm).toInt()
-    }
-
-    private const val BASE_DISTURBANCE = 10
-    private const val DISTURBANCE_PER_KM = 5
+    /** What a sight's drift off target levels off at, however far the cast falls short. A Warp Portal's is 1.5 km. */
+    const val DRIFT_LIMIT_METRES = 500.0
   }
 }

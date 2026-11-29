@@ -14,15 +14,20 @@ import net.bestia.zone.entity.ecs.EntityFx
 import net.bestia.zone.entity.ecs.EntityVisual
 import net.bestia.zone.entity.ecs.VisualKind
 import net.bestia.zone.geometry.Vec3L
+import net.bestia.zone.identity.ecs.Account
 import net.bestia.zone.identity.ecs.Master
 import net.bestia.zone.identity.ecs.OwnedBestia
+import net.bestia.zone.message.OperationErrorSMSG
+import net.bestia.zone.message.OutMessageProcessor
 import net.bestia.zone.movement.ecs.Path
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.movement.ecs.Teleporting
 import net.bestia.zone.persistence.AsyncJobExecutor
 import net.bestia.zone.travel.Journey
 import net.bestia.zone.util.EntityId
+import net.bestia.zone.world.disturbance.FarLanding
 import org.springframework.stereotype.Service
+import kotlin.math.roundToInt
 
 /** The Sage's Teleport and Warp Portal, on the same vanish-and-land path the wings take. See [TeleportSystem]. */
 @Service
@@ -32,6 +37,8 @@ class SkillTeleportService(
   private val savePoints: SavePointService,
   private val asyncJobs: AsyncJobExecutor,
   private val worldView: WorldView,
+  private val farLanding: FarLanding?,
+  private val messages: OutMessageProcessor?,
 ) : SkillTeleports {
 
   override fun teleport(world: World, casterId: EntityId, toHome: Boolean): OpError? {
@@ -46,9 +53,16 @@ class SkillTeleportService(
     return null
   }
 
-  override fun openPortal(world: World, casterId: EntityId, at: Vec3L, to: Vec3L?, passages: Int, seconds: Int): OpError? {
+  override fun openPortal(
+    world: World, casterId: EntityId, at: Vec3L, to: Vec3L?, passages: Int, seconds: Int, potency: Int
+  ): OpError? {
     if (to != null) {
-      openBetween(world, at, to, passages, seconds)
+      val landing = farLanding?.land(at, to, potency, PORTAL_DRIFT_LIMIT_METRES, dryOnly = true)
+      openBetween(world, at, landing?.at ?: to, passages, seconds)
+      landing?.offMetres?.takeIf { it >= TOLD_OFF_METRES }?.let { off ->
+        val accountId = world.get(casterId, Account::class)?.accountId
+        accountId?.let { messages?.sendToPlayer(it, OperationErrorSMSG(OpError.PORTAL_OFF_MARK, listOf(off.roundToInt().toString()))) }
+      }
       return null
     }
 
@@ -121,5 +135,11 @@ class SkillTeleportService(
     const val NEARBY_METRES = 150L
     const val BESTIA_REACH_TILES = 10L
     const val EXIT_OFFSET_TILES = 2L
+
+    /** What a far end's drift off its mark levels off at, however far the cast falls short. */
+    const val PORTAL_DRIFT_LIMIT_METRES = 1500.0
+
+    /** A far end this close to its mark counts as on it, and the caster hears nothing. */
+    const val TOLD_OFF_METRES = 5.0
   }
 }

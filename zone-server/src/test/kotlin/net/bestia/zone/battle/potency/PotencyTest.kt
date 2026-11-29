@@ -2,6 +2,7 @@ package net.bestia.zone.battle.potency
 
 import net.bestia.zone.battle.status.StatusResistance
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 /** The worked examples from the docs' "Spell Potency and Rituals" page. */
@@ -23,6 +24,17 @@ class PotencyTest {
     assertEquals(0.7, Potency.edge(50, 40), 1e-9)
     assertEquals(1.0, Potency.edge(65, 40))
     assertEquals(0.0, Potency.edge(15, 40))
+  }
+
+  @Test
+  fun `a far reach lands exact with a lead of 25 and levels off below its limit`() {
+    assertEquals(0.0, Potency.driftMetres(potency = 75, disturbance = 50, limitMetres = 1500.0))
+    // The docs' storm example: P 80 against D 90 falls 35 short and drifts about 980 m.
+    assertEquals(980.0, Potency.driftMetres(potency = 80, disturbance = 90, limitMetres = 1500.0), 15.0)
+
+    val far = Potency.driftMetres(potency = 0, disturbance = 200, limitMetres = 1500.0)
+    assertTrue(far in 1490.0..1500.0, "a hopeless cast still stays inside the limit, was $far")
+    assertTrue(Potency.driftMetres(potency = 60, disturbance = 90, limitMetres = 1500.0) < far)
   }
 
   @Test
