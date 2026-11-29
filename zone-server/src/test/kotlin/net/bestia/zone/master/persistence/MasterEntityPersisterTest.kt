@@ -141,17 +141,18 @@ class MasterEntityPersisterTest {
   }
 
   @Test
-  fun `the Order and the time unsworn are stored with the master`() {
+  fun `the Order, the time unsworn and the rank points are stored with the master`() {
     val world = testWorld()
     val id = world.master(dead = false)
     val swornAt = Instant.parse("2026-11-01T10:00:00Z")
-    world.add(id, FactionMembership(Faction.ETERNITY, swornAt, unswornUntil = null))
+    world.add(id, FactionMembership(Faction.ETERNITY, swornAt, unswornUntil = null, rankPoints = 40))
 
     sut.persist(listOfNotNull(sut.snapshot(world, id)))
 
     assertEquals(Faction.ETERNITY, row.faction)
     assertEquals(swornAt, row.factionSwornAt)
     assertNull(row.unswornUntil)
+    assertEquals(40, row.factionRankPoints)
   }
 
   @Test

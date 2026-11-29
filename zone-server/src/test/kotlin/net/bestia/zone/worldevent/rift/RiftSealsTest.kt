@@ -20,6 +20,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.springframework.context.ApplicationEventPublisher
 
 class RiftSealsTest {
 
@@ -32,10 +33,12 @@ class RiftSealsTest {
     every { speedFactor } returns 3.0
     every { now() } returns BestiaDateTime(1, 1, 1, 0, 0, 0)
   }
-  private val sut = RiftSeals(RiftConfig(), statusEffects, sealStones, residency, clock)
+  private val events = mockk<ApplicationEventPublisher>(relaxed = true)
+  private val sut = RiftSeals(RiftConfig(), statusEffects, sealStones, residency, clock, events)
 
   private val gate = world.createEntity { id -> add(id, Position.fromVec3(Vec3L(100, 200, 5))) }
-  private val rift = StoredRift(phase = Phase.OPEN, stage = 3, reservoir = 5_000.0, anchorSlain = true).also { it.id = 4 }
+  private val rift = StoredRift(phase = Phase.OPEN, stage = 3, reservoir = 5_000.0, anchorSlain = true, provinceIndex = 9)
+    .also { it.id = 4 }
 
   @Test
   fun `the anchor's fall opens a seal window at the rift's Potency`() {
@@ -55,6 +58,27 @@ class RiftSealsTest {
     assertEquals(0.0, rift.reservoir)
     verify { sealStones.raise(Vec3L(100, 200, 5), 5_000.0, any()) }
     verify { residency.placeNow(world, site) }
+  }
+
+  @Test
+  fun `the seal is told with the caster whose Dispel lifted the hold`() {
+    world.add(gate, RiftSealer(casterId = 77))
+    sut.tend(world, rift, gate, now = 1_000)
+    world.add(gate, RiftSealer(casterId = 11))
+
+    sut.tend(world, rift, gate, now = 1_060)
+
+    verify { events.publishEvent(RiftSealedEvent(riftId = 4, provinceIndex = 9, sealerEntityId = 11)) }
+  }
+
+  @Test
+  fun `a caster from before the window opened is not the sealer`() {
+    world.add(gate, RiftSealer(casterId = 77))
+    sut.tend(world, rift, gate, now = 1_000)
+
+    sut.tend(world, rift, gate, now = 1_060)
+
+    verify { events.publishEvent(RiftSealedEvent(riftId = 4, provinceIndex = 9, sealerEntityId = null)) }
   }
 
   @Test
