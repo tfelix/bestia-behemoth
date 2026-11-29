@@ -3,6 +3,7 @@ package net.bestia.zone.faction.skill
 import net.bestia.worldgen.core.Faction
 import net.bestia.zone.casting.SkillGrant
 import net.bestia.zone.ecs.core.World
+import net.bestia.zone.faction.FactionConfig
 import net.bestia.zone.identity.ecs.FactionMembership
 import net.bestia.zone.master.skill.OrderSkills
 import net.bestia.zone.skill.SkillId
@@ -10,10 +11,11 @@ import net.bestia.zone.skill.SkillIds
 import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component
 
-/** A sworn master holds its Order's rites. They are cast at level 1 and need no skill points. */
+/** A sworn master holds the rank skills of its Order and rank. They are cast at level 1 and need no skill points. */
 @Component
 class FactionSkillGrant(
   private val skillIds: SkillIds,
+  private val config: FactionConfig,
 ) : SkillGrant, OrderSkills {
 
   override fun grantedLevel(world: World, casterId: EntityId, skillId: Long): Int {
@@ -21,16 +23,24 @@ class FactionSkillGrant(
   }
 
   override fun of(world: World, master: EntityId): Map<Long, Int> {
-    val faction = world.get(master, FactionMembership::class)?.faction ?: return emptyMap()
+    val membership = world.get(master, FactionMembership::class) ?: return emptyMap()
+    val faction = membership.faction ?: return emptyMap()
+    val rank = config.rankFor(membership.rankPoints)
 
-    return RITES[faction].orEmpty().mapNotNull { skillIds[it] }.associateWith { LEVEL }
+    return RANK_SKILLS
+      .filter { (it.order == null || it.order == faction) && it.rank <= rank }
+      .mapNotNull { skillIds[it.skill] }
+      .associateWith { LEVEL }
   }
+
+  /** A skill of one [order], or of every Order for null, from [rank] on. The table is factions.md#order-rank. */
+  private data class RankSkill(val skill: SkillId, val order: Faction?, val rank: Int)
 
   private companion object {
     const val LEVEL = 1
-    val RITES = mapOf(
-      Faction.CHAOS to listOf(SkillId.FACTION_KINDLE),
-      Faction.CIRCLE to listOf(SkillId.FACTION_TEMPER),
+    val RANK_SKILLS = listOf(
+      RankSkill(SkillId.FACTION_KINDLE, Faction.CHAOS, rank = 1),
+      RankSkill(SkillId.FACTION_TEMPER, Faction.CIRCLE, rank = 1),
     )
   }
 }

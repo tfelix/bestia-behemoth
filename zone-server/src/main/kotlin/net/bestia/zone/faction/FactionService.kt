@@ -60,6 +60,30 @@ class FactionService(
     return true
   }
 
+  /** 0 for an unsworn master. */
+  fun rankOf(world: World, master: EntityId): Int {
+    val membership = membershipOf(world, master)
+
+    return if (membership.isSworn) config.rankFor(membership.rankPoints) else 0
+  }
+
+  fun addRankPoints(world: World, master: EntityId, points: Long) {
+    setRankPoints(world, master, membershipOf(world, master).rankPoints + points)
+  }
+
+  /** Only a sworn master has rank points. A new rank brings new rank skills. */
+  fun setRankPoints(world: World, master: EntityId, points: Long) {
+    val membership = membershipOf(world, master)
+    if (!membership.isSworn) {
+      return
+    }
+
+    world.add(master, membership.copy(rankPoints = points))
+    if (config.rankFor(points) != config.rankFor(membership.rankPoints)) {
+      skillLists?.push(world, master)
+    }
+  }
+
   private fun membershipOf(world: World, master: EntityId): FactionMembership {
     return world.get(master, FactionMembership::class) ?: FactionMembership()
   }
