@@ -61,6 +61,7 @@ class BestiaRuntime(
   private val labour: LabourLedger = LabourLedger(),
   private val repairs: StructureRepairs = StructureRepairs.NONE,
   private val journeys: JourneyService? = null,
+  private val guildDrops: GuildStorageDrops = GuildStorageDrops.NONE,
 ) : AiDomainRuntime {
 
   /** One shared instance: it holds only stateless collaborators, so there is nothing per-agent about it. */
@@ -70,11 +71,11 @@ class BestiaRuntime(
 
   override val reads: ComponentClassSet =
     GatherWork.READS + FellTreeActionTemplate.READS + ChestExchange.READS + TakeFoodFromChestActionTemplate.READS +
-      ClaimStationActionTemplate.READS + BuildSiteActionTemplate.READS + repairs.reads
+      ClaimStationActionTemplate.READS + BuildSiteActionTemplate.READS + repairs.reads + guildDrops.reads
 
   override val writes: ComponentClassSet =
     CollectPropActionTemplate.WRITES + FellTreeActionTemplate.WRITES + ClaimStationActionTemplate.WRITES +
-      BuildSiteActionTemplate.WRITES + repairs.writes
+      BuildSiteActionTemplate.WRITES + repairs.writes + guildDrops.writes
 
   override val drives: List<Drive> = BestiaDomain.DRIVES
 
@@ -163,7 +164,7 @@ class BestiaRuntime(
       BestiaDomain.Collaborators(
         locomotion, skills, attackExecution, basicAttacks, care, promotion, aoi, handover, stations, profile.attacks,
         news, { itemId -> items?.identifierOf(itemId) }, labour, stamina.fellLabourSeconds, repairs, journeys,
-        stamina.carryLabourSecondsPerTile,
+        stamina.carryLabourSecondsPerTile, guildDrops,
       )
     )
   }

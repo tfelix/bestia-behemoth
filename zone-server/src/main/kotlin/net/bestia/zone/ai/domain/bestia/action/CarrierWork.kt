@@ -7,6 +7,7 @@ import net.bestia.zone.ai.core.behavior.BtContext
 import net.bestia.zone.ai.core.behavior.BtNode
 import net.bestia.zone.ai.core.behavior.Status
 import net.bestia.zone.ai.domain.bestia.JobChest
+import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.item.container.ItemHandover
 import net.bestia.zone.item.ecs.CarryCheck
 import net.bestia.zone.item.ecs.Inventory
@@ -21,7 +22,12 @@ object CarrierWork {
 
   /** Walks to [chest], or travels most of the way first when it is far and journeys can be had. */
   fun goTo(chest: JobChest, locomotion: Locomotion, journeys: JourneyService?): BtNode {
-    return GoTo(chest, locomotion, journeys)
+    return GoTo(chest.position, locomotion, journeys)
+  }
+
+  /** As [goTo], to any spot an exchange happens at, such as a guild steward. */
+  fun goTo(spot: Vec3L, locomotion: Locomotion, journeys: JourneyService?): BtNode {
+    return GoTo(spot, locomotion, journeys)
   }
 
   /** Hands [piles] from the chest into the bag, as much of each as still fits, up to [wanted] in all. @return taken */
@@ -72,15 +78,15 @@ object CarrierWork {
 
   /** Decides on its first tick, from where the carrier stands then rather than where the plan thought it was. */
   private class GoTo(
-    private val chest: JobChest,
+    private val spot: Vec3L,
     private val locomotion: Locomotion,
     private val journeys: JourneyService?,
   ) : BtNode {
     private var travel: BtNode? = null
-    private var walk: BtNode = MoveTo(chest.position, locomotion, arrivalRadius = ChestExchange.REACH)
+    private var walk: BtNode = MoveTo(spot, locomotion, arrivalRadius = ChestExchange.REACH)
 
     override fun tick(context: BtContext): Status {
-      if (travel == null && journeys != null && isFar(context)) travel = TravelTo(chest.position, journeys)
+      if (travel == null && journeys != null && isFar(context)) travel = TravelTo(spot, journeys)
       travel?.let { leg ->
         when (leg.tick(context)) {
           Status.RUNNING -> return Status.RUNNING
@@ -94,10 +100,10 @@ object CarrierWork {
 
     private fun isFar(context: BtContext): Boolean {
       val at = context.world.get(context.entityId, Position::class)?.toVec3L() ?: return false
-      return at.distance(chest.position) > WALK_TILES
+      return at.distance(spot) > WALK_TILES
     }
 
-    override fun toString(): String = "GoTo(${chest.structureId})"
+    override fun toString(): String = "GoTo($spot)"
   }
 
   /** A finished leg, so [GoTo] does not start the journey again. */

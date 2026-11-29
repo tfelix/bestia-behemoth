@@ -7,6 +7,7 @@ import net.bestia.zone.identity.ecs.Account
 import net.bestia.zone.identity.ecs.GuildMembership
 import net.bestia.zone.identity.ecs.Master
 import net.bestia.zone.item.StorageOpenedSMSG
+import net.bestia.zone.item.container.ItemHandover
 import net.bestia.zone.item.container.ItemHolder
 import net.bestia.zone.item.ecs.ExchangeReach
 import net.bestia.zone.item.ecs.Inventory
@@ -94,6 +95,18 @@ class GuildStorages(
     contents.markDirty()
 
     return null
+  }
+
+  /**
+   * The party a carrier hands goods to at [stewardId]: the entity that holds the guild's live bag. That is the steward
+   * a member has the storage open at, else this one, which then keeps the bag as an opened one does.
+   */
+  fun receiverFor(world: World, guildId: Long, stewardId: EntityId): ItemHandover.Party? {
+    val opened = openings[guildId]?.stewardId?.takeIf { world.isAlive(it) }
+    val keeper = opened ?: stewardId.takeIf { world.isAlive(it) } ?: return null
+    if (world.get(keeper, Inventory::class) == null) world.add(keeper, contentsOf(guildId))
+
+    return ItemHandover.Party(keeper, ItemHolder.GuildStorage(guildId))
   }
 
   /** Closes every storage whose member walked away, logged out or fell, so another member may open it. */
