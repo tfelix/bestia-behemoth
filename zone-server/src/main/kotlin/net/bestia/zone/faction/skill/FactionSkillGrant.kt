@@ -44,6 +44,8 @@ class FactionSkillGrant(
       RankSkill(SkillId.FACTION_MEASURE, Faction.CIRCLE, rank = 2),
       RankSkill(SkillId.FACTION_SCENT_THE_WOUND, Faction.CHAOS, rank = 3),
       RankSkill(SkillId.FACTION_RALLY, order = null, rank = 3),
+      RankSkill(SkillId.FACTION_UNBIND, Faction.CHAOS, rank = 4),
+      RankSkill(SkillId.FACTION_BULWARK, Faction.ETERNITY, rank = 4),
     )
   }
 }

@@ -210,6 +210,12 @@ interface SkillWorld {
   /** Holds the rift behind the gate [targetId] still at the cast's Potency, for Temper. One op. */
   fun temperRift(targetId: EntityId): Boolean
 
+  /** Keeps the seal window of the rift behind the gate [targetId] open longer, for Bulwark. One op. */
+  fun bulwarkRift(targetId: EntityId): Boolean
+
+  /** Breaks the seal stone at [at], for Unbind; false when none stands there. One op. */
+  fun unbindSealStone(at: Vec3L): Boolean
+
   /** Shows the caster the exact mana where it stands, for Measure. One scan. */
   fun measureMana()
 

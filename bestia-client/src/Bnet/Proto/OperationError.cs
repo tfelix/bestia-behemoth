@@ -26,7 +26,7 @@ namespace Bnet {
           string.Concat(
             "CiVtZXNzYWdlcy9zeXN0ZW0vb3BlcmF0aW9uX2Vycm9yLnByb3RvEgRibmV0",
             "IjsKDk9wZXJhdGlvbkVycm9yEhsKBGNvZGUYASABKA4yDS5ibmV0Lk9wRXJy",
-            "b3ISDAoEYXJncxgCIAMoCSqUPgoHT3BFcnJvchIdChlNQVNURVJfTkFNRV9B",
+            "b3ISDAoEYXJncxgCIAMoCSrsPgoHT3BFcnJvchIdChlNQVNURVJfTkFNRV9B",
             "TFJFQURZX1RBS0VOEAASHgoaTUFTVEVSX01BWF9NQVNURVJTX1JFQUNIRUQQ",
             "ARIXChNNQVNURVJfSU5WQUxJRF9OQU1FEAISGAoUTUFTVEVSX0dFTkVSQUxf",
             "RVJST1IQAxIcChhFUVVJUF9TTE9UX05PVF9BVkFJTEFCTEUQBBIYChRFUVVJ",
@@ -202,9 +202,11 @@ namespace Bnet {
             "Tl9OT1RISU5HX1RPX09GRkVSEL0DEhYKEUZBQ1RJT05fTk9UX1NXT1JOEL4D",
             "EhsKFkZBQ1RJT05fU0lHSUxfTk9UX1dPUk4QvwMSHgoZRkFDVElPTl9SSVRF",
             "X05FRURTX0NIQVJHRRDAAxIcChdGQUNUSU9OX05PVF9BX1JJRlRfR0FURRDB",
-            "AxIaChVGQUNUSU9OX1JJRlRfVEVNUEVSRUQQwgMiBAguEC4qElNIT1BfVFJF",
-            "QVNVUllfRlVMTEIsChVuZXQuYmVzdGlhLmJuZXQucHJvdG9CE09wZXJhdGlv",
-            "bkVycm9yUHJvdG9iBnByb3RvMw=="));
+            "AxIaChVGQUNUSU9OX1JJRlRfVEVNUEVSRUQQwgMSGwoWRkFDVElPTl9OT19T",
+            "RUFMX1dJTkRPVxDDAxIdChhGQUNUSU9OX1NFQUxfV0lORE9XX0hFTEQQxAMS",
+            "GgoVRkFDVElPTl9OT19TRUFMX1NUT05FEMUDIgQILhAuKhJTSE9QX1RSRUFT",
+            "VVJZX0ZVTExCLAoVbmV0LmJlc3RpYS5ibmV0LnByb3RvQhNPcGVyYXRpb25F",
+            "cnJvclByb3RvYgZwcm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Bnet.OpError), }, null, new pbr::GeneratedClrTypeInfo[] {
@@ -1311,6 +1313,18 @@ namespace Bnet {
     /// A Circle's Temper holds the rift still, so it cannot be kindled.
     /// </summary>
     [pbr::OriginalName("FACTION_RIFT_TEMPERED")] FactionRiftTempered = 450,
+    /// <summary>
+    /// Bulwark only keeps an open seal window open, and this gate has none.
+    /// </summary>
+    [pbr::OriginalName("FACTION_NO_SEAL_WINDOW")] FactionNoSealWindow = 451,
+    /// <summary>
+    /// This seal window was already made longer once.
+    /// </summary>
+    [pbr::OriginalName("FACTION_SEAL_WINDOW_HELD")] FactionSealWindowHeld = 452,
+    /// <summary>
+    /// Unbind found no seal stone where it was aimed.
+    /// </summary>
+    [pbr::OriginalName("FACTION_NO_SEAL_STONE")] FactionNoSealStone = 453,
   }
 
   #endregion

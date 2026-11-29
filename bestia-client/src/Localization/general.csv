@@ -1770,6 +1770,9 @@ ERROR_FACTION_SIGIL_NOT_WORN,The rite needs the Sigil of Redemption. You must we
 ERROR_FACTION_RITE_NEEDS_CHARGE,This rite needs the charge of a ritual.
 ERROR_FACTION_NOT_A_RIFT_GATE,Cast it at the gate of an open rift.
 ERROR_FACTION_RIFT_TEMPERED,A Temper holds this rift still. It cannot be kindled.
+ERROR_FACTION_NO_SEAL_WINDOW,This rift has no open seal window to hold.
+ERROR_FACTION_SEAL_WINDOW_HELD,This seal window was already held open longer.
+ERROR_FACTION_NO_SEAL_STONE,No seal stone stands there.
 ERROR_STRUCTURE_NEEDS_SETTLEMENT,This can only be built in a town.
 ERROR_STRUCTURE_TOO_FAR_FROM_TOWN,Build closer to the city sign or to a building of this town.
 ERROR_STRUCTURE_TOO_CLOSE,Too close to another player's structure.

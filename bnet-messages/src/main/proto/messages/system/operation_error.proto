@@ -660,6 +660,12 @@ enum OpError {
   FACTION_NOT_A_RIFT_GATE = 449;
   // A Circle's Temper holds the rift still, so it cannot be kindled.
   FACTION_RIFT_TEMPERED = 450;
+  // Bulwark only keeps an open seal window open, and this gate has none.
+  FACTION_NO_SEAL_WINDOW = 451;
+  // This seal window was already made longer once.
+  FACTION_SEAL_WINDOW_HELD = 452;
+  // Unbind found no seal stone where it was aimed.
+  FACTION_NO_SEAL_STONE = 453;
 }
 
 message OperationError {
