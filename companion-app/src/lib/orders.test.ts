@@ -34,7 +34,7 @@ describe('orders', () => {
 	});
 
 	it('offers a fallback only behind a job that runs out of work, never the job itself or rest', () => {
-		expect(fallbacksFor('GATHER')).toEqual(['GUARD', 'CRAFT', 'MINE']);
+		expect(fallbacksFor('GATHER')).toEqual(['GUARD', 'CRAFT', 'MINE', 'BUILD']);
 		expect(fallbacksFor('GUARD')).toEqual([]);
 		expect(fallbacksFor('REST')).toEqual([]);
 	});

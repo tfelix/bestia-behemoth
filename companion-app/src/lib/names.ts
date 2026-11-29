@@ -38,6 +38,10 @@ export const JOB_TEXT: Record<string, { name: string; text: string }> = {
 		name: 'Mine',
 		text: 'Digs the ore below your mining shafts around where it was left and carries it to your nearest chest.'
 	},
+	BUILD: {
+		name: 'Build',
+		text: 'Builds your construction sites around where it was left, then repairs your buildings there where repairs are allowed.'
+	},
 	REST: { name: 'Rest', text: 'Stays around where it was left, eats and sleeps as needed.' }
 };
 

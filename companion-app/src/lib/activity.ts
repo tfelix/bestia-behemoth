@@ -7,6 +7,7 @@ const DOING: Record<string, string> = {
 	MINING: 'Mining',
 	GATHERING: 'Gathering',
 	HAULING: 'Carrying its bag to the chest',
+	BUILDING: 'Building',
 	FETCHING_FOOD: 'Fetching food from the chest',
 	EATING: 'Eating',
 	HEALING: 'Tending its wounds',
