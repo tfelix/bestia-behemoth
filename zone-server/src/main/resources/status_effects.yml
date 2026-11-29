@@ -1148,3 +1148,28 @@ statusEffects:
     isSyncedToClient: true
     dispellable: false
     script: CircleAscendancy
+
+  # An Order's Advantage from the last world. Its level is the Order's Advantage Points; AdvantageSystem keeps it on.
+  - id: 319
+    identifier: CHAOS_ADVANTAGE
+    polarity: BUFF
+    showIcon: true
+    isSyncedToClient: true
+    dispellable: false
+    script: ChaosAdvantage
+
+  - id: 320
+    identifier: ETERNITY_ADVANTAGE
+    polarity: BUFF
+    showIcon: true
+    isSyncedToClient: true
+    dispellable: false
+    script: EternityAdvantage
+
+  - id: 321
+    identifier: CIRCLE_ADVANTAGE
+    polarity: BUFF
+    showIcon: true
+    isSyncedToClient: true
+    dispellable: false
+    script: CircleAdvantage

@@ -1,9 +1,11 @@
 package net.bestia.zone.faction.ascendancy
 
+import net.bestia.worldgen.core.Faction
 import net.bestia.zone.battle.status.StatusEffectScript
 import net.bestia.zone.battle.status.StatusValueRecalcContext
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.faction.FactionConfig
+import net.bestia.zone.faction.SignatureStrength
 import net.bestia.zone.util.EntityId
 
 /**
@@ -11,6 +13,8 @@ import net.bestia.zone.util.EntityId
  * [AscendancySystem] puts it on and takes it off, so it has no clock and is never stored.
  */
 abstract class Ascendancy(private val config: FactionConfig) : StatusEffectScript {
+
+  protected abstract val faction: Faction
 
   override val isPersisted: Boolean = false
 
@@ -29,8 +33,6 @@ abstract class Ascendancy(private val config: FactionConfig) : StatusEffectScrip
     level: Int,
     sourceEntityId: EntityId?
   ) {
-    grant(context, config.influence.ascendancyPercent)
+    SignatureStrength.grant(faction, context, config.influence.ascendancyPercent)
   }
-
-  protected abstract fun grant(context: StatusValueRecalcContext, percent: Int)
 }
