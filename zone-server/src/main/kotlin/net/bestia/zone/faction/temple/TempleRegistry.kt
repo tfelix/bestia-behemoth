@@ -5,6 +5,7 @@ import net.bestia.zone.faction.persistence.TempleRecord
 import net.bestia.zone.faction.persistence.TempleRecordRepository
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.persistence.AsyncJobExecutor
+import net.bestia.zone.stronghold.TrackProgress
 import net.bestia.zone.world.WorldScopedData
 import org.springframework.stereotype.Component
 
@@ -36,6 +37,7 @@ class TempleRegistry(
     val row = TempleRecord(
       temple.siteStructureId, temple.faction, temple.provinceIndex, temple.at.x, temple.at.y, temple.at.z,
       temple.placedByMasterId, temple.placedAt, temple.siteWorkedAt, temple.phasesDelivered, temple.questId, temple.standing,
+      temple.hp, temple.defense.level, temple.defense.steps,
     )
     jobs.submit(JOB_KEY) { repository.save(row) }
   }
@@ -54,6 +56,7 @@ class TempleRegistry(
     return Temple(
       row.siteStructureId, row.faction, row.provinceIndex, Vec3L(row.x, row.y, row.z), row.placedByMasterId,
       row.placedAt, row.siteWorkedAt, row.phasesDelivered, row.questId, row.standing,
+      row.hp, TrackProgress(row.defenseLevel, row.defenseSteps),
     )
   }
 

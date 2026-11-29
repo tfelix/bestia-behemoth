@@ -18,6 +18,12 @@ class DeedTallies(private val repository: DeedTallyRepository) {
     repository.save(tally)
   }
 
+  /** A razed temple takes the influence it gave its Order in [province] with it. */
+  @Transactional
+  fun dropTempleDeeds(faction: Faction, province: Int) {
+    repository.deleteByFactionAndProvinceIndexAndDeedIn(faction, province, listOf(FactionDeed.TEMPLE_BUILT, FactionDeed.TEMPLE_STANDING))
+  }
+
   /** [add] with [points] times [factor] when another Order earned points in [province] that week. */
   @Transactional
   fun addContested(deed: FactionDeed, faction: Faction, province: Int, week: Int, points: Int, factor: Int) {
