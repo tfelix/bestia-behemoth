@@ -75,6 +75,7 @@ signal sense_marks_received(message: SenseMarksSMSG)
 signal gm_mana_layer_received(message: GmManaLayerSMSG)
 ## The open war zones changed, or the master just entered the world.
 signal war_zones_received(message: WarZonesSMSG)
+signal faction_standing_received(message: FactionStandingSMSG)
 signal scry_sight_received(message: ScrySightSMSG)
 ## Sense read a monster's values.
 signal monster_sensed(message: MonsterSenseSMSG)
@@ -295,6 +296,7 @@ var DeleteGuildRankCMSG = load("res://Bnet/Message/Guild/DeleteGuildRankCMSG.cs"
 var InvestGuildSkillCMSG = load("res://Bnet/Message/Guild/InvestGuildSkillCMSG.cs")
 var DisbandGuildCMSG = load("res://Bnet/Message/Guild/DisbandGuildCMSG.cs")
 var RequestGuildLogCMSG = load("res://Bnet/Message/Guild/RequestGuildLogCMSG.cs")
+var RequestFactionStandingCMSG = load("res://Bnet/Message/Faction/RequestFactionStandingCMSG.cs")
 var StrongholdTabCMSG = load("res://Bnet/Message/Stronghold/StrongholdTabCMSG.cs")
 var SetGuildMotdCMSG = load("res://Bnet/Message/Guild/SetGuildMotdCMSG.cs")
 var SetGuildEmblemCMSG = load("res://Bnet/Message/Guild/SetGuildEmblemCMSG.cs")
@@ -1696,6 +1698,12 @@ func set_guild_emblem(png: PackedByteArray) -> void:
 	_socket.SendMessage(msg)
 
 
+## Asks how the master and the three Orders stand; answered with a FactionStandingSMSG.
+func request_faction_standing() -> void:
+	assert(is_ready_to_send())
+	_socket.SendMessage(RequestFactionStandingCMSG.new())
+
+
 ## Asks for the guild's newest log entries; answered with a GuildLogSMSG.
 func request_guild_log() -> void:
 	assert(is_ready_to_send())
@@ -1977,6 +1985,8 @@ func _on_bnet_socket_message_received(message: Object) -> void:
 		gm_mana_layer_received.emit(message)
 	elif message is WarZonesSMSG:
 		war_zones_received.emit(message)
+	elif message is FactionStandingSMSG:
+		faction_standing_received.emit(message)
 	elif message is ScrySightSMSG:
 		scry_sight_received.emit(message)
 	elif message is MonsterSenseSMSG:

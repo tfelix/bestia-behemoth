@@ -14,6 +14,7 @@ const _BASIC_SKILL_PRIMER := "BASIC_SKILL_PRIMER"
 @onready var _party_win: WidgetWindow = $PartyWin
 @onready var _guild_win: WidgetWindow = $GuildWin
 @onready var _compendium_win: WidgetWindow = $CompendiumWin
+@onready var _order_win: WidgetWindow = $OrderWin
 @onready var _emotes_win: WidgetWindow = $EmotesWin
 @onready var _letters_win: WidgetWindow = $LettersWin
 @onready var _post_office_win: WidgetWindow = $PostOfficeWin
@@ -689,6 +690,10 @@ func _on_quest_notice(text: String) -> void:
 
 func _on_master_profile_compendium_win_toggled() -> void:
 	_compendium_win.visible = !_compendium_win.visible
+
+
+func _on_master_profile_order_win_toggled() -> void:
+	_order_win.visible = !_order_win.visible
 
 
 func _on_master_profile_letters_win_toggled() -> void:
