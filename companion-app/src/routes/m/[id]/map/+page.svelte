@@ -9,6 +9,7 @@
 	import TravelSheet from '#lib/components/TravelSheet.svelte';
 	import { guarded } from '#lib/guard.ts';
 	import { live } from '#lib/live.svelte.ts';
+	import { carryRouteOf, headingOf } from '#lib/map/carryRoute.ts';
 	import { ChartCache } from '#lib/map/chartCache.ts';
 	import { chartLayer, habitatLayer, MAX_ZOOM, placeLabels } from '#lib/map/chartLayer.ts';
 	import { gridLayer } from '#lib/map/gridLayer.ts';
@@ -60,9 +61,12 @@
 		failures: L.LayerGroup;
 		marks: L.LayerGroup;
 		areas: L.LayerGroup;
+		carrying: L.LayerGroup;
 	} | null>(null);
 	/** The master's named work areas, which their Bestias' orders can name. */
 	let workAreas = $state<BestiaPlace[]>([]);
+	/** The master's named chests, which a carrier's route runs between. */
+	let chests = $state<BestiaPlace[]>([]);
 	let map: L.Map | null = null;
 	let meta = $state.raw<MapMeta | null>(null);
 	let grid: L.GridLayer | null = null;
@@ -104,7 +108,9 @@
 				getJson<MasterSheet>(`/v1/companion/masters/${id}`),
 				getJson<Bestia[]>(`/v1/companion/masters/${id}/bestias`)
 			]);
-			workAreas = (await getJson<BestiaPlaces>(`/v1/companion/masters/${id}/places`)).places.filter((p) => p.kind === 'AREA');
+			const named = (await getJson<BestiaPlaces>(`/v1/companion/masters/${id}/places`)).places;
+			workAreas = named.filter((p) => p.kind === 'AREA');
+			chests = named.filter((p) => p.kind === 'CHEST');
 			bestias = roster;
 			master = { name: sheet.name, position: sheet.position };
 			if (selectedId === null || !roster.some((b) => b.id === selectedId)) {
@@ -158,7 +164,8 @@
 				draft: L.layerGroup().addTo(leaflet),
 				failures: L.layerGroup().addTo(leaflet),
 				marks: L.layerGroup().addTo(leaflet),
-				areas: L.layerGroup().addTo(leaflet)
+				areas: L.layerGroup().addTo(leaflet),
+				carrying: L.layerGroup().addTo(leaflet)
 			};
 		}).catch((e) => (failure = e instanceof Error ? e.message : String(e)));
 
@@ -220,6 +227,47 @@
 				.bindTooltip(area.name, { direction: 'center' })
 				.addTo(layers.areas);
 		}
+	});
+
+	// Each carrier's route in its colour, from its From chest to its To chest, with an arrow halfway that says which way.
+	$effect(() => {
+		const layers = travelLayers;
+		if (!layers) return;
+
+		layers.carrying.clearLayers();
+		// One pin per chest, however many routes use it, naming each carrier's way through it.
+		const ends = new Map<number, { chest: BestiaPlace; ways: string[] }>();
+		const touch = (chest: BestiaPlace, way: string) => {
+			const end = ends.get(chest.id) ?? { chest, ways: [] };
+			end.ways.push(way);
+			ends.set(chest.id, end);
+		};
+		bestias.forEach((b, i) => {
+			const route = carryRouteOf(b, chests);
+			if (!route) return;
+			if (!route.to) {
+				touch(route.from, `${nameOf(b)} carries from here to the guild storage`);
+				return;
+			}
+			const colour = bestiaColor(i);
+			const way = `${nameOf(b)} carries from ${route.from.name} to ${route.to.name}`;
+			touch(route.from, way);
+			touch(route.to, way);
+			L.polyline([latLng(route.from), latLng(route.to)], { color: colour, weight: 3, dashArray: '2 8', lineCap: 'round' })
+				.bindTooltip(way, { sticky: true })
+				.addTo(layers.carrying);
+			const halfway = { eastMetres: (route.from.eastMetres + route.to.eastMetres) / 2, northMetres: (route.from.northMetres + route.to.northMetres) / 2 };
+			L.marker(latLng(halfway), {
+				icon: L.divIcon({
+					className: 'carry-arrow',
+					html: `<span style="color:${colour};transform:rotate(${headingOf(route.from, route.to)}deg)">➤</span>`,
+					iconSize: [22, 22],
+					iconAnchor: [11, 11]
+				}),
+				interactive: false
+			}).addTo(layers.carrying);
+		});
+		for (const { chest, ways } of ends.values()) chestMarker(chest, ways).addTo(layers.carrying);
 	});
 
 	// The master's own marks, from the notebook the game keeps too: a tap on one asks about it.
@@ -566,6 +614,16 @@
 		bestias = await getJson<Bestia[]>(`/v1/companion/masters/${id}/bestias`);
 	}
 
+	function chestMarker(chest: BestiaPlace, ways: string[]): L.Marker {
+		const tooltip = document.createElement('div');
+		const name = document.createElement('strong');
+		name.textContent = chest.name;
+		tooltip.append(name, ...ways.map((way) => Object.assign(document.createElement('div'), { textContent: way })));
+		return L.marker(latLng(chest), {
+			icon: L.divIcon({ className: 'carry-chest', html: '<span></span>', iconSize: [12, 12], iconAnchor: [6, 6] })
+		}).bindTooltip(tooltip, { direction: 'top', offset: [0, -6] });
+	}
+
 	function latLng(at: Position): L.LatLngTuple {
 		return [at.northMetres, at.eastMetres];
 	}
@@ -804,6 +862,24 @@
 		border-radius: 50% 50% 50% 0;
 		background: #9fd8ff;
 		transform: rotate(-45deg);
+	}
+
+	.map :global(.carry-chest span) {
+		display: block;
+		width: 100%;
+		height: 100%;
+		border: 2px solid #1a1410;
+		border-radius: 2px;
+		background: #c9a45c;
+	}
+
+	.map :global(.carry-arrow span) {
+		display: grid;
+		place-items: center;
+		width: 100%;
+		height: 100%;
+		font-size: 1.25rem;
+		text-shadow: 0 0 3px #000, 0 0 3px #000;
 	}
 
 	.map :global(.gave-up) {
