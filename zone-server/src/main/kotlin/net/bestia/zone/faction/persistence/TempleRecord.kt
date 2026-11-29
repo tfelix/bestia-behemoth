@@ -66,4 +66,8 @@ class TempleRecord(
   @Column(name = "defense_steps", nullable = false)
   @ColumnDefault("0")
   val defenseSteps: Int,
+
+  @Column(nullable = false)
+  @ColumnDefault("false")
+  val citadel: Boolean,
 )

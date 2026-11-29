@@ -37,10 +37,13 @@ import net.bestia.zone.worldevent.rift.RiftBulwark
 import net.bestia.zone.worldevent.rift.RiftGate
 import net.bestia.zone.worldevent.rift.Rifts
 import net.bestia.zone.worldevent.rift.SealStones
+import net.bestia.zone.faction.temple.Temple
+import net.bestia.zone.faction.temple.TempleRegistry
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.data.repository.findByIdOrNull
+import java.time.Instant
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
@@ -87,12 +90,16 @@ class RiftRiteScenarios : BestiaNoSocketScenario(autoClientConnect = false) {
   private lateinit var provinces: ProvinceService
 
   @Autowired
+  private lateinit var temples: TempleRegistry
+
+  @Autowired
   private lateinit var world: WorldView
 
   private val openedRifts = mutableListOf<StoredRift>()
   private val gates = mutableListOf<EntityId>()
   private val levelsBefore = mutableMapOf<EntityId, Int>()
   private val raisedStones = mutableListOf<Vec3L>()
+  private val citadels = mutableListOf<Temple>()
 
   @AfterAll
   fun cleanUp() {
@@ -107,6 +114,7 @@ class RiftRiteScenarios : BestiaNoSocketScenario(autoClientConnect = false) {
       masterRepository.save(it)
     }
     tallies.deleteAll()
+    world.read { citadels.forEach(temples::remove) }
     world.post { sealStones.all().filter { Vec3L(it.x, it.y, it.z) in raisedStones }.forEach(sealStones::remove) }
     gates.forEach { gate -> world.modify(gate) { destroy(it) } }
     openedRifts.forEach { it.phase = StoredRift.Phase.DISSOLVED }
@@ -137,6 +145,7 @@ class RiftRiteScenarios : BestiaNoSocketScenario(autoClientConnect = false) {
 
   @Test
   fun `a Chaos master of rank 4 unbinds a seal stone`() {
+    raiseCitadel(Faction.CHAOS, 9_001L)
     val breaker = swear(clientPlayer1, testData.account1.masterIds.first(), "chaos", SkillId.FACTION_UNBIND, rankPoints = 600)
     val at = world.modify(breaker) { id -> get(id, Position::class)!!.toVec3L() }!! + Vec3L(2, 0, 0)
     world.modify(breaker) { residency.placeNow(this, sealStones.raise(at, 500.0, bestiaClock.now().absoluteSecond)) }
@@ -152,6 +161,7 @@ class RiftRiteScenarios : BestiaNoSocketScenario(autoClientConnect = false) {
 
   @Test
   fun `an Eternity master of rank 4 holds a seal window open longer`() {
+    raiseCitadel(Faction.ETERNITY, 9_002L)
     val holder = swear(clientPlayer2, testData.account2.masterIds.first(), "eternity", SkillId.FACTION_BULWARK, rankPoints = 600)
     val at = world.modify(holder) { id -> get(id, Position::class)!!.toVec3L() }!!
     val (rift, gate) = openRiftAt(at, province = 8)
@@ -246,6 +256,13 @@ class RiftRiteScenarios : BestiaNoSocketScenario(autoClientConnect = false) {
     }
     gates += gate
     return rift to gate
+  }
+
+  /** The rank-4 skills need the Order's citadel standing. Only its record: no entity is needed for that. */
+  private fun raiseCitadel(faction: Faction, siteStructureId: Long) {
+    val citadel = Temple(siteStructureId, faction, 0, Vec3L(0, 0, 0), 0L, Instant.EPOCH, Instant.EPOCH, standing = true, citadel = true)
+    citadels += citadel
+    world.read { temples.put(citadel) }
   }
 
   private fun provinceOf(at: Vec3L): Int {

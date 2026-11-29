@@ -26,7 +26,7 @@ namespace Bnet {
           string.Concat(
             "CiVtZXNzYWdlcy9zeXN0ZW0vb3BlcmF0aW9uX2Vycm9yLnByb3RvEgRibmV0",
             "IjsKDk9wZXJhdGlvbkVycm9yEhsKBGNvZGUYASABKA4yDS5ibmV0Lk9wRXJy",
-            "b3ISDAoEYXJncxgCIAMoCSqEQAoHT3BFcnJvchIdChlNQVNURVJfTkFNRV9B",
+            "b3ISDAoEYXJncxgCIAMoCSq1QAoHT3BFcnJvchIdChlNQVNURVJfTkFNRV9B",
             "TFJFQURZX1RBS0VOEAASHgoaTUFTVEVSX01BWF9NQVNURVJTX1JFQUNIRUQQ",
             "ARIXChNNQVNURVJfSU5WQUxJRF9OQU1FEAISGAoUTUFTVEVSX0dFTkVSQUxf",
             "RVJST1IQAxIcChhFUVVJUF9TTE9UX05PVF9BVkFJTEFCTEUQBBIYChRFUVVJ",
@@ -207,9 +207,10 @@ namespace Bnet {
             "GgoVRkFDVElPTl9OT19TRUFMX1NUT05FEMUDEhgKE1RFTVBMRV9JTl9TQU5D",
             "VFVBUlkQxgMSHAoXVEVNUExFX09ORV9QRVJfUFJPVklOQ0UQxwMSHwoaVEVN",
             "UExFX1RPT19DTE9TRV9UT19URU1QTEUQyAMSHQoYVEVNUExFX1RPT19DTE9T",
-            "RV9UT19UT1dOEMkDEh4KGVRFTVBMRV9DQU5OT1RfQUZGT1JEX1NURVAQygMi",
-            "BAguEC4qElNIT1BfVFJFQVNVUllfRlVMTEIsChVuZXQuYmVzdGlhLmJuZXQu",
-            "cHJvdG9CE09wZXJhdGlvbkVycm9yUHJvdG9iBnByb3RvMw=="));
+            "RV9UT19UT1dOEMkDEh4KGVRFTVBMRV9DQU5OT1RfQUZGT1JEX1NURVAQygMS",
+            "GgoVQ0lUQURFTF9ORUVEU19URU1QTEVTEMsDEhMKDkNJVEFERUxfRVhJU1RT",
+            "EMwDIgQILhAuKhJTSE9QX1RSRUFTVVJZX0ZVTExCLAoVbmV0LmJlc3RpYS5i",
+            "bmV0LnByb3RvQhNPcGVyYXRpb25FcnJvclByb3RvYgZwcm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Bnet.OpError), }, null, new pbr::GeneratedClrTypeInfo[] {
@@ -1348,6 +1349,14 @@ namespace Bnet {
     /// The master cannot pay the next step of the temple's fortification.
     /// </summary>
     [pbr::OriginalName("TEMPLE_CANNOT_AFFORD_STEP")] TempleCannotAffordStep = 458,
+    /// <summary>
+    /// An Order raises its citadel only once enough of its temples stand.
+    /// </summary>
+    [pbr::OriginalName("CITADEL_NEEDS_TEMPLES")] CitadelNeedsTemples = 459,
+    /// <summary>
+    /// The Order already raises or keeps its one citadel.
+    /// </summary>
+    [pbr::OriginalName("CITADEL_EXISTS")] CitadelExists = 460,
   }
 
   #endregion
