@@ -9,10 +9,13 @@ import net.bestia.zone.battle.ecs.level.LevelUpListener
 import net.bestia.zone.identity.ecs.Account
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.ecs.core.testWorld
+import net.bestia.zone.battle.ecs.status.CombatStats
 import net.bestia.zone.battle.ecs.status.IsStatusValueDirty
+import net.bestia.zone.battle.status.CombatValues
 import net.bestia.zone.battle.ecs.status.RefillVitals
 import net.bestia.zone.persistence.EntityWriteBehind
 import net.bestia.zone.util.EntityId
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -93,6 +96,16 @@ class GainExpSystemTest {
     world.tick(0.05f)
 
     verify(exactly = 0) { levelUps.leveledUp(any(), any(), any()) }
+  }
+
+  @Test
+  fun `an EXP gain bonus adds its percent to every gain`() {
+    val master = world.masterGaining(masterId = 7L, exp = 200)
+    world.add(master, CombatStats(CombatValues.OBJECT_BASELINE.copy(expGainPercent = 10)))
+
+    world.tick(0.05f)
+
+    assertEquals(220, world.get(master, Exp::class)!!.value)
   }
 
   private companion object {

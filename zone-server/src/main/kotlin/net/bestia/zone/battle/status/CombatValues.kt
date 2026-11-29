@@ -46,6 +46,9 @@ data class CombatValues(
   /** See [StatusValueRecalcContext.cooldownRecoveryPercent]. */
   val cooldownRecoveryPercent: Int = 0,
 
+  /** See [StatusValueRecalcContext.expGainPercent]. */
+  val expGainPercent: Int = 0,
+
   /** See [StatusValueRecalcContext.elementOverride]. */
   val elementOverride: Element? = null,
 
@@ -183,6 +186,7 @@ data class CombatValues(
       ).copy(
         damageModifiers = context.damageModifiers,
         cooldownRecoveryPercent = context.cooldownRecoveryPercent,
+        expGainPercent = context.expGainPercent,
         potencyFocus = context.potencyFocus,
         staminaCostReduction = context.staminaCostReduction,
         staminaDrainReduction = context.staminaDrainReduction,
