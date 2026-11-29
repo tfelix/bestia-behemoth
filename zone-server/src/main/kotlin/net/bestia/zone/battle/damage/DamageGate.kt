@@ -8,6 +8,9 @@ import net.bestia.zone.entity.ecs.ClosedToAttack
 import net.bestia.zone.entity.ecs.PlayerOwnership
 import net.bestia.zone.entity.ecs.WardProtected
 import net.bestia.zone.identity.ecs.Account
+import net.bestia.zone.identity.ecs.FactionAffiliation
+import net.bestia.zone.identity.ecs.FactionMembership
+import net.bestia.zone.identity.ecs.FactionOwned
 import net.bestia.zone.identity.ecs.GuildMembership
 import net.bestia.zone.identity.ecs.GuildOwned
 import net.bestia.zone.skill.SkillId
@@ -22,7 +25,8 @@ object DamageGate {
 
   /** Folded into the reads of every system that asks, so the scheduler sees what the gate looks at. */
   val READS: ComponentClassSet =
-    setOf(StatusEffects::class, GuildMembership::class, WardProtected::class, ClosedToAttack::class) + PlayerOwnership.READS
+    setOf(StatusEffects::class, GuildMembership::class, WardProtected::class, ClosedToAttack::class, FactionOwned::class) +
+      PlayerOwnership.READS + FactionAffiliation.READS
 
   /**
    * Asked where damage is staged, not only where it is drained: by the drain the client has already been
@@ -43,6 +47,10 @@ object DamageGate {
     }
 
     if (isOwn(world, sourceId, targetId, sourceOwner)) {
+      return Verdict.OWN
+    }
+
+    if (isOwnOrders(world, sourceId, targetId, sourceOwner)) {
       return Verdict.OWN
     }
 
@@ -79,6 +87,15 @@ object DamageGate {
     }
 
     return sourceOwner != null && sourceOwner == PlayerOwnership.ownerAccountOf(world, targetId)
+  }
+
+  /** An Order's temple is its members' own: none of them, nor their bestias, can harm it. */
+  private fun isOwnOrders(world: World, sourceId: EntityId?, targetId: EntityId, sourceOwner: AccountId?): Boolean {
+    val owningOrder = world.get(targetId, FactionOwned::class)?.faction ?: return false
+    val attackersOrder = sourceId?.let { world.get(it, FactionMembership::class)?.faction }
+      ?: sourceOwner?.let { FactionAffiliation.factionOfAccount(world, it) }
+
+    return attackersOrder == owningOrder
   }
 
   /** Guild structures are a matter between guilds the realm recognises. Mobs and guildless masters stay out. */

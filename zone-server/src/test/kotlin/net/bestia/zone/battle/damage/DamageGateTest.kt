@@ -1,11 +1,14 @@
 package net.bestia.zone.battle.damage
 
+import net.bestia.worldgen.core.Faction
 import net.bestia.zone.battle.ecs.effects.ActiveStatusEffect
 import net.bestia.zone.battle.ecs.effects.StatusEffects
 import net.bestia.zone.battle.status.HarmShield
 import net.bestia.zone.ecs.core.testWorld
 import net.bestia.zone.entity.ecs.PlayerStructureIdentity
 import net.bestia.zone.identity.ecs.Account
+import net.bestia.zone.identity.ecs.FactionMembership
+import net.bestia.zone.identity.ecs.FactionOwned
 import net.bestia.zone.identity.ecs.GuildMembership
 import net.bestia.zone.entity.ecs.ClosedToAttack
 import net.bestia.zone.identity.ecs.GuildOwned
@@ -168,6 +171,18 @@ class DamageGateTest {
 
     assertEquals(DamageGate.Verdict.GRACE, DamageGate.verdict(world, player(), empyrite))
     assertTrue(DamageGate.isImmune(world, empyrite))
+  }
+
+  @Test
+  fun `an Order's temple is safe from its members and their bestias, a rival may harm it`() {
+    val temple = world.createEntity { id -> add(id, FactionOwned(Faction.ETERNITY)) }
+    val member = player().also { world.add(it, FactionMembership(Faction.ETERNITY)) }
+    val membersBestia = world.createEntity { id -> add(id, Account(accountId = member)) }
+    val rival = player().also { world.add(it, FactionMembership(Faction.CHAOS)) }
+
+    assertEquals(DamageGate.Verdict.OWN, DamageGate.verdict(world, member, temple))
+    assertEquals(DamageGate.Verdict.OWN, DamageGate.verdict(world, membersBestia, temple))
+    assertEquals(DamageGate.Verdict.ADMITTED, DamageGate.verdict(world, rival, temple))
   }
 
   private fun player(shield: HarmShield? = null): EntityId {
