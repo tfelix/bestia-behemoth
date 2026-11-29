@@ -98,6 +98,13 @@ class StructureCollision(
     return index.isFilled(position.x, position.y, position.z) || index.isFilled(position.x, position.y, position.z - 1)
   }
 
+  /** Whether a piece fills a cell over somebody standing at [position], at most [reach] voxels above their feet. */
+  fun hasPieceOverhead(position: Vec3L, reach: Int): Boolean {
+    if (!chunkService.isReady) return false
+
+    return (BODY_HEIGHT..reach).any { index.isFilled(position.x, position.y, position.z + it) }
+  }
+
   /** A piece placed at a yaw stands at the nearest quarter turn: pieces snap to the grid. */
   private fun cellsOf(piece: StructurePiece, origin: Vec3L, yaw: Float): List<StructureCell> {
     return StructureRasterizer.rasterize(piece, origin, StructureRasterizer.quarterTurnsOf(yaw))
@@ -134,5 +141,8 @@ class StructureCollision(
 
   private companion object {
     val LOG = KotlinLogging.logger { }
+
+    /** Voxels a body fills from its feet up, as [isOccupied] counts it. */
+    const val BODY_HEIGHT = 2
   }
 }
