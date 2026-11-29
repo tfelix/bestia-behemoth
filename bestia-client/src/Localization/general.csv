@@ -302,6 +302,7 @@ BESTIA_DOING_MINING,Mining
 BESTIA_DOING_GATHERING,Gathering
 BESTIA_DOING_HAULING,Carrying its bag to the chest
 BESTIA_DOING_BUILDING,Building
+BESTIA_DOING_CARRYING,Carrying goods along its route
 BESTIA_DOING_FETCHING_FOOD,Fetching food from the chest
 BESTIA_DOING_EATING,Eating
 BESTIA_DOING_HEALING,Tending its wounds
@@ -342,6 +343,8 @@ BESTIA_STOPPED_STATION_OUT,its fire went out
 BESTIA_STOPPED_CANNOT_CRAFT,it could not make the next one
 BESTIA_STOPPED_CHEST_FULL,the chest is full
 BESTIA_STOPPED_NO_ORE,there is no ore left in reach
+BESTIA_STOPPED_TO_FULL,the end of its route takes nothing more
+BESTIA_STOPPED_NO_ROUTE,a chest of its route is gone
 BESTIA_REPORT_SPENT,%s %s.
 BESTIA_DID_WORKING,worked for %s
 BESTIA_DID_RESTING,rested for %s
@@ -386,12 +389,25 @@ ORDERS_JOB_3,Gather
 ORDERS_JOB_4,Craft
 ORDERS_JOB_5,Mine
 ORDERS_JOB_6,Build
+ORDERS_JOB_7,Transport
 ORDERS_JOB_HINT_1,"Stays near home and fights wild monsters and, where that is allowed, other masters."
 ORDERS_JOB_HINT_2,Stays at home and rests.
 ORDERS_JOB_HINT_3,"Collects loot, herbs, wood and crystals in its area and hauls them to a chest."
 ORDERS_JOB_HINT_4,Works your crafting stations that have nobody at work.
 ORDERS_JOB_HINT_5,Digs ore at your mining shafts.
 ORDERS_JOB_HINT_6,"Builds your construction sites in its area, then repairs your buildings there where repairs are allowed."
+ORDERS_JOB_HINT_7,"Carries goods along its route from one of your chests to another, and brings food back."
+ORDERS_ROUTE_FROM,From
+ORDERS_ROUTE_TO,To
+ORDERS_ROUTE_PICK_CHEST,Choose a named chest
+ORDERS_ROUTE_CARRY,Carry only (none: all but food)
+ORDERS_ROUTE_BRING_BACK,Bring back
+ORDERS_ROUTE_NOTHING,Only food for itself
+ORDERS_ROUTE_KEEP,"keep "
+ORDERS_ROUTE_KEEP_HINT,It brings back enough to keep this many at From.
+ORDERS_ROUTE_LEAVE,Leaves when
+ORDERS_ROUTE_LEAVE_0,A full load waits
+ORDERS_ROUTE_LEAVE_1,Anything waits
 ORDERS_FALLBACK,When idle
 ORDERS_FALLBACK_HINT,What it does while its job has nothing to do.
 ORDERS_NO_FALLBACK,Wait

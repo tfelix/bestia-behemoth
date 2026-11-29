@@ -36,7 +36,7 @@ static func activity_line(activity: BestiaActivityInfo) -> String:
 ## "Brought 12 Log, 3 Resin to the Camp chest", without the bestia's name, which the caller shows beside it.
 static func news_line(news: BestiaNewsSMSG) -> String:
 	match news.Kind:
-		"HAULED":
+		"HAULED", "DELIVERED":
 			var chest := news.Place if not news.Place.is_empty() else tr_of("BESTIA_THE_CHEST")
 			return tr_of("BESTIA_NEWS_HAULED") % [_goods(news.Items, news.Items.size()), chest]
 		"WORK_PAUSED":

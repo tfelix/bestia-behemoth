@@ -25,9 +25,12 @@
 		CONDITIONS,
 		GATHERED_ITEMS,
 		GATHER_CATEGORIES,
+		LEAVE_WHEN,
 		MAX_ITEMS,
+		MAX_KEEP,
 		MAX_RULES,
 		NUMBERS,
+		carries,
 		changed,
 		draftOf,
 		fallbacksFor,
@@ -65,6 +68,7 @@
 	/** What a bestia could use on itself: the usable items. */
 	const usableItems = $derived(items.filter((item) => item.type === 'USABLE').sort(byName));
 	const gatheredItems = $derived(items.filter((item) => GATHERED_ITEMS.includes(item.id)).sort(byName));
+	const allItems = $derived([...items].sort(byName));
 
 	function nameOfItem(itemId: number): string {
 		const item = items.find((each) => each.id === itemId);
@@ -326,6 +330,42 @@
 						<input type="checkbox" bind:checked={draft.staysOutOfFights} />
 						Stays out of others' fights
 					</label>
+					{#if !following && carries(draft)}
+						<div class="label">Route <span class="muted small">(two of your named chests)</span></div>
+						<label class="field">
+							<span class="label">From</span>
+							<select bind:value={draft.route.fromPlaceId}>
+								<option value={undefined}>Choose a chest…</option>
+								{#each namedChests as chest (chest.id)}<option value={chest.id}>{chest.name}</option>{/each}
+							</select>
+						</label>
+						<label class="field">
+							<span class="label">To</span>
+							<select bind:value={draft.route.toPlaceId}>
+								<option value={undefined}>Choose a chest…</option>
+								{#each namedChests as chest (chest.id)}<option value={chest.id}>{chest.name}</option>{/each}
+							</select>
+						</label>
+						{@render itemList('Carry only (none: all but food)', draft.route.carry, allItems, (next) => (draft.route.carry = next))}
+						<div class="rule">
+							<span class="muted small">Bring back enough</span>
+							<select bind:value={draft.route.keepItemId}>
+								<option value={undefined}>nothing</option>
+								{#each usableItems as item (item.id)}<option value={item.id}>{itemName(item.identifier)}</option>{/each}
+							</select>
+							{#if draft.route.keepItemId != null}
+								<span class="muted small">to keep</span>
+								<input type="number" min="1" max={MAX_KEEP} bind:value={draft.route.keepAmount} />
+								<span class="muted small">at From</span>
+							{/if}
+						</div>
+						<label class="field">
+							<span class="label">Leaves when</span>
+							<select bind:value={draft.route.leaveWhen}>
+								{#each LEAVE_WHEN as leave (leave.key)}<option value={leave.key}>{leave.name}</option>{/each}
+							</select>
+						</label>
+					{/if}
 					{#if following}
 						<p class="muted small">Job, courage, fallback and rules come from the preset. Numbers set below stay this Bestia's own.</p>
 					{/if}

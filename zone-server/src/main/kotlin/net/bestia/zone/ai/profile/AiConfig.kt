@@ -119,7 +119,7 @@ data class AiConfig(
  * `KillAttacker` is in every job on purpose: self-defence is not an order a player gets to switch off, and an
  * owned creature that stood still while being killed would be a bug reported as one.
  *
- * Transport and Follow exist so a species' list can name them; no orders take them before [isBuilt].
+ * Follow exists so a species' list can name it; no orders take it before [isBuilt].
  */
 enum class BestiaJob(
   val goalNames: Set<String>,
@@ -184,7 +184,6 @@ enum class BestiaJob(
     workGoals = listOf("Deliver", "StockFrom", "LoadUp"),
     workActions = listOf("deliver", "stockFrom", "loadUp"),
     takesFallback = true,
-    isBuilt = false,
   ),
   FOLLOW(setOf("KillAttacker", "Wander", "ReturnHome", "Sleep"), takesFallback = true, isBuilt = false);
 
