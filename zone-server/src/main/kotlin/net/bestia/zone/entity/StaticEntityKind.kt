@@ -240,7 +240,10 @@ enum class StaticEntityKind {
    * A forage patch: worldgen's HERB with `HerbKind.FORAGE`. Picked like a herb, but what it yields is rolled from
    * the biome it grows in, see `forage.yml`.
    */
-  FORAGE_PATCH;
+  FORAGE_PATCH,
+
+  /** A Cornerstone a member of an Order put down: the site its Order raises a temple on, see `faction/temple`. */
+  TEMPLE_SITE;
 
   /** A scar the mana left, which nothing may break. */
   val isOmen: Boolean get() = name.startsWith("OMEN_")

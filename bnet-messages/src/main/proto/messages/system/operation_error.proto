@@ -666,6 +666,14 @@ enum OpError {
   FACTION_SEAL_WINDOW_HELD = 452;
   // Unbind found no seal stone where it was aimed.
   FACTION_NO_SEAL_STONE = 453;
+  // No Cornerstone in a start province: the towns there stay out of the Orders' strife.
+  TEMPLE_IN_SANCTUARY = 454;
+  // The Order already raises or keeps a temple in this province.
+  TEMPLE_ONE_PER_PROVINCE = 455;
+  // Another temple stands too near.
+  TEMPLE_TOO_CLOSE_TO_TEMPLE = 456;
+  // A temple keeps its distance from the province's town.
+  TEMPLE_TOO_CLOSE_TO_TOWN = 457;
 }
 
 message OperationError {

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemResource" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Game/Item/item_resource.gd" id="1_script"]
+[ext_resource type="Script" path="res://Game/Item/UseScripts/temple_cornerstone_use.gd" id="2_kit_use"]
+
+[resource]
+script = ExtResource("1_script")
+item_id = 799
+name_key = "TEMPLE_CORNERSTONE"
+description_key = "TEMPLE_CORNERSTONE_DESC"
+weight = 2000
+level = 40
+item_script = ExtResource("2_kit_use")

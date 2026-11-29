@@ -1792,6 +1792,10 @@ ERROR_FACTION_RIFT_TEMPERED,A Temper holds this rift still. It cannot be kindled
 ERROR_FACTION_NO_SEAL_WINDOW,This rift has no open seal window to hold.
 ERROR_FACTION_SEAL_WINDOW_HELD,This seal window was already held open longer.
 ERROR_FACTION_NO_SEAL_STONE,No seal stone stands there.
+ERROR_TEMPLE_IN_SANCTUARY,No temple may rise in a start province.
+ERROR_TEMPLE_ONE_PER_PROVINCE,Your Order already raises a temple in this province.
+ERROR_TEMPLE_TOO_CLOSE_TO_TEMPLE,Another temple stands too near.
+ERROR_TEMPLE_TOO_CLOSE_TO_TOWN,A temple must stand farther from the town.
 ERROR_STRUCTURE_NEEDS_SETTLEMENT,This can only be built in a town.
 ERROR_STRUCTURE_TOO_FAR_FROM_TOWN,Build closer to the city sign or to a building of this town.
 ERROR_STRUCTURE_TOO_CLOSE,Too close to another player's structure.

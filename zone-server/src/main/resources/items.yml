@@ -13831,3 +13831,15 @@ items:
       A scroll sealed in black wax: the rite of Banished from the Citadel.
 
       Read it while you wear the Sigil of Redemption, and your Order lets you go. The sigil is spent. For a long time afterwards, you are unsworn: your attributes are halved, and no Order takes you.
+
+  - id: 799
+    item-db-name: temple_cornerstone
+    base-level: 40
+    weight: 2000
+    type: USABLE
+    material: STONE
+    script: TempleCornerstoneKitScript
+    description: |
+      A dressed block of stone, cut with your Order's sign. An Envoy of your Order gives it to you for free.
+
+      Put it down in the wild, and your Order can raise a temple there: one per Order in each province, never in a start province, and away from towns and other temples.
