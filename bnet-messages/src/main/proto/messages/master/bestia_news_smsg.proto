@@ -9,7 +9,7 @@ option java_outer_classname = "BestiaNewsSmsgProto";
 message BestiaNewsSMSG {
   uint64 player_bestia_id = 1;
   // NEW_ORDERS, HAULED, WORK_PAUSED, QUEUE_FINISHED, ATTACKED, RETREATED, DIED, LOST, OUT_OF_FOOD, LOW_FOOD,
-  // EVENT_SENSED, FIELD_EMPTY or FALLBACK_STARTED.
+  // EVENT_SENSED, FIELD_EMPTY, FALLBACK_STARTED or FOLLOW_NO_HOME.
   string kind = 2;
   // Item identifiers with amounts, for a haul.
   map<string, uint32> items = 3;

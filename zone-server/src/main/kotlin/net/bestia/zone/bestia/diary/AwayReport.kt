@@ -73,7 +73,7 @@ data class AwayReport(
 
     private val INCIDENT_KINDS = setOf(
       Kind.ATTACKED, Kind.RETREATED, Kind.HELPED, Kind.SHELTERED, Kind.DIED, Kind.LOST, Kind.OUT_OF_FOOD, Kind.LOW_FOOD,
-      Kind.WORK_PAUSED, Kind.FIELD_EMPTY, Kind.FALLBACK_STARTED, Kind.BUILT,
+      Kind.WORK_PAUSED, Kind.FIELD_EMPTY, Kind.FALLBACK_STARTED, Kind.BUILT, Kind.FOLLOW_NO_HOME,
     )
 
     /** Lines after which a state no longer counts: a new state, or the end of the bestia's day. */

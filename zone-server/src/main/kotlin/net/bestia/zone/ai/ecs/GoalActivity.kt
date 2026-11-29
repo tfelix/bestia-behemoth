@@ -11,6 +11,7 @@ enum class GoalActivity(val state: BestiaState, private vararg val goals: String
   HAULING(BestiaState.WORKING, "HaulToChest"),
   BUILDING(BestiaState.WORKING, "Build"),
   CARRYING(BestiaState.WORKING, "Deliver", "StockFrom", "LoadUp"),
+  FOLLOWING(BestiaState.WORKING, "StayNearMaster"),
   FETCHING_FOOD(BestiaState.RESTING, "RestockFood"),
   EATING(BestiaState.RESTING, "EatFromBag", "EatVegetation"),
   HEALING(BestiaState.RESTING, "HealFromBag"),

@@ -30,6 +30,7 @@ import net.bestia.zone.ai.perception.JobChestSense
 import net.bestia.zone.ai.perception.StationSense
 import net.bestia.zone.ai.perception.BuildSense
 import net.bestia.zone.ai.perception.CarrierRouteSense
+import net.bestia.zone.ai.perception.FollowSense
 import net.bestia.zone.ecs.core.ComponentClassSet
 import net.bestia.zone.ai.domain.bestia.OpenRepair
 import net.bestia.zone.ai.domain.bestia.GuildStorageDrops
@@ -102,6 +103,7 @@ import net.bestia.zone.util.EntityId
 import kotlin.random.Random
 import net.bestia.zone.ecs.core.EcsWorld
 import net.bestia.zone.ai.domain.allAiDomains
+import net.bestia.zone.session.ConnectionInfoService
 
 /**
  * The whole AI pipeline wired for a test, without a Spring context and without a generated world.
@@ -346,6 +348,9 @@ class AiPipelineFixture(
   val told = mutableListOf<BestiaHappened>()
   val news = BestiaNews { told += it }
 
+  /** Who plays which master. Nobody by default, so a follower's master is offline until a test activates one. */
+  val sessions = ConnectionInfoService()
+
   val bestia = BestiaRuntime(
     navigation = TestNavigation.service(),
     skills = skills,
@@ -402,6 +407,7 @@ class AiPipelineFixture(
         StationSense(structureRegistry, shaftOre, stationWorkers),
         BuildSense(structureRegistry, news, repairs),
         CarrierRouteSense(structureRegistry, chests, bagCare, news, placeLookup, guildDrops),
+        FollowSense(sessions, news),
         ShelterSense(aoi) { at, reach -> doorsteps.filter { it.distance(at) <= reach } },
         StormSense(
           sky = { storm },
