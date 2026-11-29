@@ -564,6 +564,22 @@ class RecordingSkillWorld(
     return true
   }
 
+  /** The gate of each [bulwarkRift]. */
+  val bulwarkedGates = mutableListOf<EntityId>()
+
+  override fun bulwarkRift(targetId: EntityId): Boolean {
+    bulwarkedGates += targetId
+    return true
+  }
+
+  /** Where each [unbindSealStone] was aimed. */
+  val unbindings = mutableListOf<Vec3L>()
+
+  override fun unbindSealStone(at: Vec3L): Boolean {
+    unbindings += at
+    return true
+  }
+
   /** How often each Order reading was cast: [measureMana], [scentWounds], [callRally]. */
   var manaMeasures = 0
     private set

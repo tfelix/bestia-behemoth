@@ -20,6 +20,8 @@ class FactionSkillGrantTest {
       SkillId.FACTION_MEASURE to MEASURE,
       SkillId.FACTION_SCENT_THE_WOUND to SCENT,
       SkillId.FACTION_RALLY to RALLY,
+      SkillId.FACTION_UNBIND to UNBIND,
+      SkillId.FACTION_BULWARK to BULWARK,
     ),
     FactionConfig(rankPoints = listOf(0, 50, 200, 600, 1500)),
   )
@@ -47,6 +49,8 @@ class FactionSkillGrantTest {
     assertEquals(setOf(TEMPER, MEASURE, RALLY), sut.of(world, member(Faction.CIRCLE, rankPoints = 200)).keys)
     assertEquals(setOf(KINDLE, SCENT, RALLY), sut.of(world, member(Faction.CHAOS, rankPoints = 200)).keys)
     assertEquals(setOf(RALLY), sut.of(world, member(Faction.ETERNITY, rankPoints = 200)).keys)
+    assertEquals(setOf(KINDLE, SCENT, RALLY, UNBIND), sut.of(world, member(Faction.CHAOS, rankPoints = 600)).keys)
+    assertEquals(setOf(RALLY, BULWARK), sut.of(world, member(Faction.ETERNITY, rankPoints = 600)).keys)
   }
 
   private fun member(faction: Faction, rankPoints: Long = 0): EntityId {
@@ -59,5 +63,7 @@ class FactionSkillGrantTest {
     const val MEASURE = 1502L
     const val SCENT = 1503L
     const val RALLY = 1504L
+    const val UNBIND = 1505L
+    const val BULWARK = 1506L
   }
 }
