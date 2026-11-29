@@ -16,7 +16,13 @@ data class FactionConfig(
   val covenantWeekDays: Long = 7,
   val deeds: Deeds = Deeds(),
   val influence: Influence = Influence(),
+  /** The rank points a member needs for rank 1, 2, ... 5. Rank skills unlock by rank, see FactionSkillGrant. */
+  val rankPoints: List<Long> = listOf(0, 50, 200, 600, 1500),
 ) {
+
+  fun rankFor(points: Long): Int {
+    return rankPoints.count { points >= it }
+  }
 
   data class Influence(
     /** What a Covenant week's deeds still count for, per week that has passed since. */

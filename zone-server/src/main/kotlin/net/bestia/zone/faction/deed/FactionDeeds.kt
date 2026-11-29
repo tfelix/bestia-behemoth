@@ -2,6 +2,7 @@ package net.bestia.zone.faction.deed
 
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.faction.FactionConfig
+import net.bestia.zone.faction.FactionService
 import net.bestia.zone.faction.influence.FactionInfluence
 import net.bestia.zone.faction.warzone.WarZones
 import net.bestia.zone.identity.MasterEntityResolver
@@ -18,6 +19,7 @@ import org.springframework.stereotype.Component
 @Component
 class FactionDeeds(
   private val config: FactionConfig,
+  private val factions: FactionService,
   private val weeks: CovenantWeeks,
   private val tallies: DeedTallies,
   private val warZones: WarZones,
@@ -34,8 +36,7 @@ class FactionDeeds(
       return
     }
 
-    val points = config.deeds.pointsFor(deed)
-    world.add(master, membership.copy(rankPoints = membership.rankPoints + points))
+    factions.addRankPoints(world, master, config.deeds.pointsFor(deed).toLong())
     credit(deed, province)
     site?.let { warZones.siteDeed(it.key, deed.faction, it.at) }
   }

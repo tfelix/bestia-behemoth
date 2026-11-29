@@ -28,7 +28,7 @@ class FactionChatCommand(
 
   override fun getHelpText(): String {
     return "/faction - Your Order. /faction swear <ORDER> - Swears you to ${Faction.entries.joinToString(", ")}. " +
-      "/faction leave - Frees you at once, without the time unsworn."
+      "/faction leave - Frees you at once, without the time unsworn. /faction points <N> - Sets your rank points."
   }
 
   override fun isMatch(cmdText: String): Boolean {
@@ -51,6 +51,13 @@ class FactionChatCommand(
       "leave" -> world.modify(masterEntity) { id ->
         if (factions.leave(this, id, Duration.ZERO)) describe(this, id) else "You are not sworn."
       }
+      "points" -> {
+        val points = argument.toLongOrNull() ?: return false
+        world.modify(masterEntity) { id ->
+          factions.setRankPoints(this, id, points)
+          describe(this, id)
+        }
+      }
       else -> return false
     }
 
@@ -63,10 +70,11 @@ class FactionChatCommand(
     val membership = world.get(id, FactionMembership::class) ?: FactionMembership()
     val faction = membership.faction ?: return "Unsworn" + (membership.unswornUntil?.let { " until $it." } ?: ".")
 
-    return "Sworn to ${faction.label} since ${membership.swornAt}, ${membership.rankPoints} rank points."
+    return "Sworn to ${faction.label} since ${membership.swornAt}, rank ${factions.rankOf(world, id)} " +
+      "with ${membership.rankPoints} rank points."
   }
 
   private companion object {
-    val CMD_REGEX = Regex("""^/faction(?:\s+(swear|leave)(?:\s+(\S+))?)?$""")
+    val CMD_REGEX = Regex("""^/faction(?:\s+(swear|leave|points)(?:\s+(\S+))?)?$""")
   }
 }
