@@ -688,6 +688,18 @@ class BudgetedSkillWorld(
     return services.riftTempering?.temper(world, targetId, casterId, castPotency) ?: false
   }
 
+  override fun bulwarkRift(targetId: EntityId): Boolean {
+    budget.charge()
+
+    return services.riftBulwarking?.bulwark(world, targetId, casterId) ?: false
+  }
+
+  override fun unbindSealStone(at: Vec3L): Boolean {
+    budget.charge()
+
+    return services.sealUnbinding?.unbind(world, casterId, at) ?: false
+  }
+
   override fun measureMana() {
     budget.charge()
 

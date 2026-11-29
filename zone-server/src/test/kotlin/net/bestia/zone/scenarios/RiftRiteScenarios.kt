@@ -24,14 +24,19 @@ import net.bestia.zone.identity.ecs.FactionMembership
 import net.bestia.zone.master.skill.SkillListSMSG
 import net.bestia.zone.mocks.GameClientMock
 import net.bestia.zone.movement.ecs.Position
+import net.bestia.zone.place.ecs.ProvinceService
+import net.bestia.zone.prop.WorldObjectResidencyService
 import net.bestia.zone.session.ConnectionInfoService
 import net.bestia.zone.skill.SkillId
 import net.bestia.zone.skill.SkillIds
 import net.bestia.zone.util.EntityId
+import net.bestia.zone.world.WorldService
 import net.bestia.zone.world.time.BestiaClock
 import net.bestia.zone.worldevent.persistence.StoredRift
+import net.bestia.zone.worldevent.rift.RiftBulwark
 import net.bestia.zone.worldevent.rift.RiftGate
 import net.bestia.zone.worldevent.rift.Rifts
+import net.bestia.zone.worldevent.rift.SealStones
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -39,7 +44,10 @@ import org.springframework.data.repository.findByIdOrNull
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** A sworn master casts its Order's rite at a rift gate with a ritual's charge, which credits the Order and its rank. */
+/**
+ * A sworn master casts its Order's rite at a rift gate - most with a ritual's charge - or at the seal stone a rift
+ * left. A rite that is a deed credits the Order and the master's rank.
+ */
 class RiftRiteScenarios : BestiaNoSocketScenario(autoClientConnect = false) {
 
   @Autowired
@@ -67,11 +75,24 @@ class RiftRiteScenarios : BestiaNoSocketScenario(autoClientConnect = false) {
   private lateinit var statusEffects: StatusEffectService
 
   @Autowired
+  private lateinit var sealStones: SealStones
+
+  @Autowired
+  private lateinit var worldService: WorldService
+
+  @Autowired
+  private lateinit var residency: WorldObjectResidencyService
+
+  @Autowired
+  private lateinit var provinces: ProvinceService
+
+  @Autowired
   private lateinit var world: WorldView
 
   private val openedRifts = mutableListOf<StoredRift>()
   private val gates = mutableListOf<EntityId>()
   private val levelsBefore = mutableMapOf<EntityId, Int>()
+  private val raisedStones = mutableListOf<Vec3L>()
 
   @AfterAll
   fun cleanUp() {
@@ -86,6 +107,7 @@ class RiftRiteScenarios : BestiaNoSocketScenario(autoClientConnect = false) {
       masterRepository.save(it)
     }
     tallies.deleteAll()
+    world.post { sealStones.all().filter { Vec3L(it.x, it.y, it.z) in raisedStones }.forEach(sealStones::remove) }
     gates.forEach { gate -> world.modify(gate) { destroy(it) } }
     openedRifts.forEach { it.phase = StoredRift.Phase.DISSOLVED }
     rifts.saveAll(openedRifts)
@@ -113,14 +135,53 @@ class RiftRiteScenarios : BestiaNoSocketScenario(autoClientConnect = false) {
     awaitCredit(temperer, FactionDeed.RIFT_TEMPERED, province = 7, Faction.CIRCLE, points = 3)
   }
 
-  /** Swears the client's master to [order] and waits until its rite [rite] shows in its skill list. */
-  private fun swear(client: GameClientMock, masterId: Long, order: String, rite: SkillId): EntityId {
+  @Test
+  fun `a Chaos master of rank 4 unbinds a seal stone`() {
+    val breaker = swear(clientPlayer1, testData.account1.masterIds.first(), "chaos", SkillId.FACTION_UNBIND, rankPoints = 600)
+    val at = world.modify(breaker) { id -> get(id, Position::class)!!.toVec3L() }!! + Vec3L(2, 0, 0)
+    world.modify(breaker) { residency.placeNow(this, sealStones.raise(at, 500.0, bestiaClock.now().absoluteSecond)) }
+    raisedStones += at
+    raiseToSwearLevel(breaker)
+    world.modify(breaker) { id -> get(id, Mana::class)!!.apply { current = max } }
+
+    clientPlayer1.sendMessage(ActivateSkillCMSG(clientPlayer1.connectedPlayerId, skillIds[SkillId.FACTION_UNBIND]!!, 1, at, 0L))
+
+    await { assertTrue(sealStones.all().none { Vec3L(it.x, it.y, it.z) == at }, "the stone still stands") }
+    awaitCredit(breaker, FactionDeed.STORE_BROKEN, provinceOf(at), Faction.CHAOS, points = 5, rankPoints = 605)
+  }
+
+  @Test
+  fun `an Eternity master of rank 4 holds a seal window open longer`() {
+    val holder = swear(clientPlayer2, testData.account2.masterIds.first(), "eternity", SkillId.FACTION_BULWARK, rankPoints = 600)
+    val at = world.modify(holder) { id -> get(id, Position::class)!!.toVec3L() }!!
+    val (rift, gate) = openRiftAt(at, province = 8)
+    val windowEnds = bestiaClock.now().absoluteSecond + FAR_AHEAD
+    rift.sealWindowEndsAtSecond = windowEnds
+    world.modify(gate) { id -> statusEffects.applyEffect(this, id, StatusEffectId.RIFT_SEAL_WINDOW, 1, potency = 100) }
+    raiseToSwearLevel(holder)
+    world.modify(holder) { id -> get(id, Mana::class)!!.apply { current = max } }
+
+    clientPlayer2.sendMessage(ActivateSkillCMSG(clientPlayer2.connectedPlayerId, skillIds[SkillId.FACTION_BULWARK]!!, 1, at, gate))
+
+    await { assertTrue(rift.sealWindowEndsAtSecond > windowEnds, "the window did not grow") }
+    await { assertEquals(true, world.modify(gate) { id -> has(id, RiftBulwark::class) }) }
+  }
+
+  /**
+   * Swears the client's master to [order] at [rankPoints] and waits until its rank skill [rite] shows in its skill
+   * list. Leaves any Order first, since the tests share their masters and run in any order.
+   */
+  private fun swear(client: GameClientMock, masterId: Long, order: String, rite: SkillId, rankPoints: Long = 0): EntityId {
     client.connect(masterId)
     await { connectionInfoService.getSelectedMasterEntityId(client.connectedPlayerId) }
+    command(client, "/faction leave")
     command(client, "/faction swear $order")
     await {
       val answer = client.tryGetLastReceived(ChatSMSG::class)?.text.orEmpty()
       assert(answer.startsWith("Sworn to the Order")) { "unexpected answer: $answer" }
+    }
+    if (rankPoints > 0) {
+      command(client, "/faction points $rankPoints")
     }
     val skillId = skillIds[rite]!!
     await {
@@ -144,10 +205,10 @@ class RiftRiteScenarios : BestiaNoSocketScenario(autoClientConnect = false) {
     return rift to gate
   }
 
-  private fun awaitCredit(master: EntityId, deed: FactionDeed, province: Int, faction: Faction, points: Long) {
+  private fun awaitCredit(master: EntityId, deed: FactionDeed, province: Int, faction: Faction, points: Long, rankPoints: Long = points) {
     await {
       val membership = world.modify(master) { id -> get(id, FactionMembership::class) }
-      assertEquals(points, membership?.rankPoints)
+      assertEquals(rankPoints, membership?.rankPoints)
     }
     await {
       val tally = tallies.findByDeedAndProvinceIndexAndWeek(deed, province, weeks.current())
@@ -185,6 +246,12 @@ class RiftRiteScenarios : BestiaNoSocketScenario(autoClientConnect = false) {
     }
     gates += gate
     return rift to gate
+  }
+
+  private fun provinceOf(at: Vec3L): Int {
+    val voxel = worldService.config.voxelSize
+
+    return provinces.provinceAt(at.x * voxel, at.y * voxel)!!.index
   }
 
   private fun command(client: GameClientMock, text: String) {

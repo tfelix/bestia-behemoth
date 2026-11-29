@@ -38,6 +38,7 @@ data class FactionConfig(
     val riftKindled: Int = 4,
     val kindledRiftCollapsed: Int = 10,
     val riftTempered: Int = 3,
+    val storeBroken: Int = 5,
     /** A deed of the Circle counts this many times where rivals did deeds in the province that week. */
     val contestedFactor: Int = 2,
   ) {
@@ -49,6 +50,7 @@ data class FactionConfig(
         FactionDeed.RIFT_KINDLED -> riftKindled
         FactionDeed.KINDLED_RIFT_COLLAPSED -> kindledRiftCollapsed
         FactionDeed.RIFT_TEMPERED -> riftTempered
+        FactionDeed.STORE_BROKEN -> storeBroken
       }
     }
   }

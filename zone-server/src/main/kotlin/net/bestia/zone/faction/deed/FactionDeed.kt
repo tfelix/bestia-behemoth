@@ -11,4 +11,6 @@ enum class FactionDeed(val faction: Faction) {
   KINDLED_RIFT_COLLAPSED(Faction.CHAOS),
   /** Every real hour a Temper holds a rift still. */
   RIFT_TEMPERED(Faction.CIRCLE),
+  /** A seal stone broken by Unbind. */
+  STORE_BROKEN(Faction.CHAOS),
 }

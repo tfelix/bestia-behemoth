@@ -63,4 +63,7 @@ data class RiftConfig(
   /** A Kindle adds this share of its reservoir to a rift and moves its clock on by [kindleRealMinutes]. */
   val kindleShare: Double = 0.05,
   val kindleRealMinutes: Double = 60.0,
+
+  /** An Eternity Bulwark keeps a rift's seal window open this much longer, once per window. */
+  val bulwarkRealMinutes: Double = 15.0,
 )
