@@ -30,6 +30,7 @@
 		MAX_KEEP,
 		MAX_RULES,
 		NUMBERS,
+		GUILD_STORAGE,
 		carries,
 		changed,
 		draftOf,
@@ -38,8 +39,10 @@
 		mayTake,
 		newRule,
 		ordersOf,
+		routeEndOf,
 		ruleOf,
 		sheetOf,
+		withRouteEnd,
 		withItem,
 		withSkip,
 		type OrderDraft
@@ -341,12 +344,14 @@
 						</label>
 						<label class="field">
 							<span class="label">To</span>
-							<select bind:value={draft.route.toPlaceId}>
-								<option value={undefined}>Choose a chest…</option>
-								{#each namedChests as chest (chest.id)}<option value={chest.id}>{chest.name}</option>{/each}
+							<select value={routeEndOf(draft.route)} onchange={(e) => (draft.route = withRouteEnd(draft.route, e.currentTarget.value))}>
+								<option value="">Choose a chest…</option>
+								{#each namedChests as chest (chest.id)}<option value={String(chest.id)}>{chest.name}</option>{/each}
+								<option value={GUILD_STORAGE}>Your guild's storage (deposit only)</option>
 							</select>
 						</label>
 						{@render itemList('Carry only (none: all but food)', draft.route.carry, allItems, (next) => (draft.route.carry = next))}
+						{#if !draft.route.toGuildStorage}
 						<div class="rule">
 							<span class="muted small">Bring back enough</span>
 							<select bind:value={draft.route.keepItemId}>
@@ -359,6 +364,7 @@
 								<span class="muted small">at From</span>
 							{/if}
 						</div>
+						{/if}
 						<label class="field">
 							<span class="label">Leaves when</span>
 							<select bind:value={draft.route.leaveWhen}>
