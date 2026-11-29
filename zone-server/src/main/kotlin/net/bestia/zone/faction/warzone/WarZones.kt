@@ -1,5 +1,6 @@
 package net.bestia.zone.faction.warzone
 
+import net.bestia.worldgen.core.Faction
 import net.bestia.zone.faction.FactionConfig
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.honor.WarZoneMap
@@ -10,8 +11,8 @@ import java.time.Duration
 import java.time.Instant
 
 /**
- * The open war zones. Kept in memory only: a zone closes half an hour after its last fight, so a restart loses
- * little. Tick thread only.
+ * The open war zones. Rival kills close together open one, and so do deeds of rival Orders at one site. Kept in
+ * memory only: a zone closes half an hour after its last fight, so a restart loses little. Tick thread only.
  */
 @Component
 class WarZones(
@@ -27,6 +28,9 @@ class WarZones(
 
   private val zones = mutableListOf<WarZone>()
   private val recentKills = ArrayDeque<Kill>()
+
+  /** When each Order last did a deed at each site. */
+  private val siteDeeds = HashMap<Pair<String, Faction>, Instant>()
 
   private var changes: Long = 0
 
@@ -47,9 +51,7 @@ class WarZones(
 
   override fun rivalKill(at: Vec3L) {
     val now = clock.instant()
-    val zoneIndex = zones.indexOfFirst { it.closesAt.isAfter(now) && it.covers(at) }
-    if (zoneIndex >= 0) {
-      zones[zoneIndex] = zones[zoneIndex].copy(closesAt = now.plus(linger))
+    if (keepOpenAround(at, now)) {
       return
     }
 
@@ -60,6 +62,22 @@ class WarZones(
     if (nearby.size >= config.warZone.kills) {
       zones.add(WarZone(centreOf(nearby), voxels(config.warZone.radiusMetres), now.plus(linger)))
       recentKills.removeAll(nearby.toSet())
+      changes++
+    }
+  }
+
+  /** A deed at [site] while a rival Order did one there within the linger time opens a zone around [at]. */
+  fun siteDeed(site: String, faction: Faction, at: Vec3L) {
+    val now = clock.instant()
+    siteDeeds.entries.removeIf { (_, time) -> !time.plus(linger).isAfter(now) }
+    siteDeeds[site to faction] = now
+    if (keepOpenAround(at, now)) {
+      return
+    }
+
+    val rival = faction.opposite ?: return
+    if ((site to rival) in siteDeeds) {
+      zones.add(WarZone(at, voxels(config.warZone.radiusMetres), now.plus(linger)))
       changes++
     }
   }
@@ -86,6 +104,17 @@ class WarZones(
     get() {
       return Duration.ofMinutes(config.warZone.killWindowMinutes)
     }
+
+  /** True when an open zone covers [at]; the fight there keeps it open for another linger time. */
+  private fun keepOpenAround(at: Vec3L, now: Instant): Boolean {
+    val zoneIndex = zones.indexOfFirst { it.closesAt.isAfter(now) && it.covers(at) }
+    if (zoneIndex < 0) {
+      return false
+    }
+
+    zones[zoneIndex] = zones[zoneIndex].copy(closesAt = now.plus(linger))
+    return true
+  }
 
   private fun voxels(metres: Double): Long {
     return (metres / voxelSize).toLong()

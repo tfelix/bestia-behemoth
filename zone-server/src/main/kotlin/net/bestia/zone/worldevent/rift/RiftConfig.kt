@@ -59,4 +59,8 @@ data class RiftConfig(
   /** A rift's Potency against a seal: this much, and more for every stage it reached. */
   val sealPotencyBase: Int = 100,
   val sealPotencyPerStage: Int = 30,
+
+  /** A Kindle adds this share of its reservoir to a rift and moves its clock on by [kindleRealMinutes]. */
+  val kindleShare: Double = 0.05,
+  val kindleRealMinutes: Double = 60.0,
 )

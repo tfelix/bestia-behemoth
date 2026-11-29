@@ -26,16 +26,16 @@ namespace Bnet {
           string.Concat(
             "CihtZXNzYWdlcy9jb21wb25lbnQvc2tpbGxfbGlzdF9zbXNnLnByb3RvEgRi",
             "bmV0IjsKDVNraWxsTGlzdFNNU0cSJAoGc2tpbGxzGAIgAygLMhQuYm5ldC5T",
-            "a2lsbExpc3RFbnRyeUoECAEQAiJwCg5Ta2lsbExpc3RFbnRyeRIQCghza2ls",
-            "bF9pZBgBIAEoBBINCgVsZXZlbBgCIAEoDRIUCgxwb3RlbmN5X2JhbmQYAyAB",
-            "KA0SEQoJdGVtcG9yYXJ5GAQgASgIEhQKDGZyb21fZXNzZW5jZRgFIAEoCEIr",
-            "ChVuZXQuYmVzdGlhLmJuZXQucHJvdG9CElNraWxsTGlzdFNNU0dQcm90b2IG",
-            "cHJvdG8z"));
+            "a2lsbExpc3RFbnRyeUoECAEQAiKEAQoOU2tpbGxMaXN0RW50cnkSEAoIc2tp",
+            "bGxfaWQYASABKAQSDQoFbGV2ZWwYAiABKA0SFAoMcG90ZW5jeV9iYW5kGAMg",
+            "ASgNEhEKCXRlbXBvcmFyeRgEIAEoCBIUCgxmcm9tX2Vzc2VuY2UYBSABKAgS",
+            "EgoKZnJvbV9vcmRlchgGIAEoCEIrChVuZXQuYmVzdGlhLmJuZXQucHJvdG9C",
+            "ElNraWxsTGlzdFNNU0dQcm90b2IGcHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
             new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.SkillListSMSG), global::Bnet.SkillListSMSG.Parser, new[]{ "Skills" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.SkillListEntry), global::Bnet.SkillListEntry.Parser, new[]{ "SkillId", "Level", "PotencyBand", "Temporary", "FromEssence" }, null, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.SkillListEntry), global::Bnet.SkillListEntry.Parser, new[]{ "SkillId", "Level", "PotencyBand", "Temporary", "FromEssence", "FromOrder" }, null, null, null, null)
           }));
     }
     #endregion
@@ -277,6 +277,7 @@ namespace Bnet {
       potencyBand_ = other.potencyBand_;
       temporary_ = other.temporary_;
       fromEssence_ = other.fromEssence_;
+      fromOrder_ = other.fromOrder_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -357,6 +358,21 @@ namespace Bnet {
       }
     }
 
+    /// <summary>Field number for the "from_order" field.</summary>
+    public const int FromOrderFieldNumber = 6;
+    private bool fromOrder_;
+    /// <summary>
+    /// Held by the master's Order, like Kindle, for as long as it stays sworn, rather than learned.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool FromOrder {
+      get { return fromOrder_; }
+      set {
+        fromOrder_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -377,6 +393,7 @@ namespace Bnet {
       if (PotencyBand != other.PotencyBand) return false;
       if (Temporary != other.Temporary) return false;
       if (FromEssence != other.FromEssence) return false;
+      if (FromOrder != other.FromOrder) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -389,6 +406,7 @@ namespace Bnet {
       if (PotencyBand != 0) hash ^= PotencyBand.GetHashCode();
       if (Temporary != false) hash ^= Temporary.GetHashCode();
       if (FromEssence != false) hash ^= FromEssence.GetHashCode();
+      if (FromOrder != false) hash ^= FromOrder.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -427,6 +445,10 @@ namespace Bnet {
         output.WriteRawTag(40);
         output.WriteBool(FromEssence);
       }
+      if (FromOrder != false) {
+        output.WriteRawTag(48);
+        output.WriteBool(FromOrder);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -457,6 +479,10 @@ namespace Bnet {
         output.WriteRawTag(40);
         output.WriteBool(FromEssence);
       }
+      if (FromOrder != false) {
+        output.WriteRawTag(48);
+        output.WriteBool(FromOrder);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -480,6 +506,9 @@ namespace Bnet {
         size += 1 + 1;
       }
       if (FromEssence != false) {
+        size += 1 + 1;
+      }
+      if (FromOrder != false) {
         size += 1 + 1;
       }
       if (_unknownFields != null) {
@@ -508,6 +537,9 @@ namespace Bnet {
       }
       if (other.FromEssence != false) {
         FromEssence = other.FromEssence;
+      }
+      if (other.FromOrder != false) {
+        FromOrder = other.FromOrder;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -548,6 +580,10 @@ namespace Bnet {
             FromEssence = input.ReadBool();
             break;
           }
+          case 48: {
+            FromOrder = input.ReadBool();
+            break;
+          }
         }
       }
     #endif
@@ -585,6 +621,10 @@ namespace Bnet {
           }
           case 40: {
             FromEssence = input.ReadBool();
+            break;
+          }
+          case 48: {
+            FromOrder = input.ReadBool();
             break;
           }
         }

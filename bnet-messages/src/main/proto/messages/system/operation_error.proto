@@ -654,6 +654,10 @@ enum OpError {
   FACTION_NOT_SWORN = 446;
   // The rite of banishment consumes the Sigil of Redemption, which the master must wear.
   FACTION_SIGIL_NOT_WORN = 447;
+  // An Order's rite at a rift, like Kindle, needs the charge of a ritual.
+  FACTION_RITE_NEEDS_CHARGE = 448;
+  // Kindle is cast at the gate of an open rift and at nothing else.
+  FACTION_NOT_A_RIFT_GATE = 449;
 }
 
 message OperationError {
