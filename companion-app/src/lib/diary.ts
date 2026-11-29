@@ -57,6 +57,8 @@ export function diaryText(line: DiaryEntry): string {
 			return 'Found nothing more to gather in its area';
 		case 'FALLBACK_STARTED':
 			return `Had no more work and turned to its other job: ${JOB_TEXT[line.reason ?? '']?.name ?? line.reason}`;
+		case 'FOLLOW_NO_HOME':
+			return 'Stayed where you left it: it has no work area to go to';
 		default:
 			return line.kind;
 	}

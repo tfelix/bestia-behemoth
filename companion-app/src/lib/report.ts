@@ -101,6 +101,8 @@ function clause(same: Incident[], clock: (epochMs: number) => string): string | 
 			return `finished building the ${stationName(first.place ?? '')} ${when}`;
 		case 'FALLBACK_STARTED':
 			return `turned to its other job, ${(JOB_TEXT[first.reason ?? '']?.name ?? first.reason ?? '').toLowerCase()}, ${when}`;
+		case 'FOLLOW_NO_HOME':
+			return `stayed where you left it ${when}, because it has no work area to go to`;
 		case 'DIED':
 			return `was killed ${when}`;
 		case 'LOST':

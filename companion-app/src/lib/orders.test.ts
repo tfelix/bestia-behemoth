@@ -38,6 +38,7 @@ describe('orders', () => {
 		expect(fallbacksFor('GATHER')).toEqual(['GUARD', 'CRAFT', 'MINE', 'BUILD', 'TRANSPORT']);
 		expect(fallbacksFor('GUARD')).toEqual([]);
 		expect(fallbacksFor('REST')).toEqual([]);
+		expect(fallbacksFor('FOLLOW')).toEqual(['GUARD', 'GATHER', 'CRAFT', 'MINE', 'BUILD', 'TRANSPORT']);
 	});
 
 	it('sends a fallback the job can no longer take as none', () => {
