@@ -21,6 +21,7 @@ describe('diary', () => {
 		expect(diaryText({ ...line, kind: 'FALLBACK_STARTED', reason: 'CRAFT' })).toBe(
 			'Had no more work and turned to its other job: Craft'
 		);
+		expect(diaryText({ ...line, kind: 'FOLLOW_NO_HOME' })).toBe('Stayed where you left it: it has no work area to go to');
 	});
 
 	it('keeps state lines out of the list', () => {

@@ -46,6 +46,10 @@ export const JOB_TEXT: Record<string, { name: string; text: string }> = {
 		name: 'Transport',
 		text: 'Carries goods along its route from one of your chests to another, and brings food back.'
 	},
+	FOLLOW: {
+		name: 'Follow',
+		text: 'Stays close to you while you play and helps in your fights. When you log out, it goes to its work area.'
+	},
 	REST: { name: 'Rest', text: 'Stays around where it was left, eats and sleeps as needed.' }
 };
 

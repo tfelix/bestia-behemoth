@@ -303,6 +303,7 @@ BESTIA_DOING_GATHERING,Gathering
 BESTIA_DOING_HAULING,Carrying its bag to the chest
 BESTIA_DOING_BUILDING,Building
 BESTIA_DOING_CARRYING,Carrying goods along its route
+BESTIA_DOING_FOLLOWING,Following you
 BESTIA_DOING_FETCHING_FOOD,Fetching food from the chest
 BESTIA_DOING_EATING,Eating
 BESTIA_DOING_HEALING,Tending its wounds
@@ -338,6 +339,7 @@ BESTIA_NEWS_LOST,Was killed and is lost for good
 BESTIA_NEWS_OUT_OF_FOOD,Ran out of food and waits at home
 BESTIA_NEWS_LOW_FOOD,Has food for about two more hours of work
 BESTIA_NEWS_FIELD_EMPTY,Found nothing more to gather
+BESTIA_NEWS_FOLLOW_NO_HOME,Stayed where you left it: it has no work area to go to
 BESTIA_NEWS_EVENT_SENSED,Felt something stir near the outpost
 BESTIA_STOPPED_STATION_OUT,its fire went out
 BESTIA_STOPPED_CANNOT_CRAFT,it could not make the next one
@@ -369,6 +371,7 @@ BESTIA_REPORT_LOW_FOOD,It ran low on food %s.
 BESTIA_REPORT_WORK_PAUSED,"It stopped working %s, because %s."
 BESTIA_REPORT_FIELD_EMPTY,It found nothing more to gather %s.
 BESTIA_REPORT_FALLBACK_STARTED,"It turned to its other job, %s, %s."
+BESTIA_REPORT_FOLLOW_NO_HOME,"It stayed where you left it, %s, because it has no work area to go to."
 BESTIA_REPORT_BUILT,It finished building the %s %s.
 BESTIA_REPORT_DIED,It was killed %s.
 BESTIA_REPORT_LOST,It was killed and lost for good %s.
@@ -392,6 +395,7 @@ ORDERS_JOB_4,Craft
 ORDERS_JOB_5,Mine
 ORDERS_JOB_6,Build
 ORDERS_JOB_7,Transport
+ORDERS_JOB_8,Follow
 ORDERS_JOB_HINT_1,"Stays near home and fights wild monsters and, where that is allowed, other masters."
 ORDERS_JOB_HINT_2,Stays at home and rests.
 ORDERS_JOB_HINT_3,"Collects loot, herbs, wood and crystals in its area and hauls them to a chest."
@@ -399,6 +403,7 @@ ORDERS_JOB_HINT_4,Works your crafting stations that have nobody at work.
 ORDERS_JOB_HINT_5,Digs ore at your mining shafts.
 ORDERS_JOB_HINT_6,"Builds your construction sites in its area, then repairs your buildings there where repairs are allowed."
 ORDERS_JOB_HINT_7,"Carries goods along its route from one of your chests to another, and brings food back."
+ORDERS_JOB_HINT_8,"Stays close to you while you play and helps in your fights. When you log out, it goes to its work area."
 ORDERS_ROUTE_FROM,From
 ORDERS_ROUTE_TO,To
 ORDERS_ROUTE_PICK_CHEST,Choose a named chest
