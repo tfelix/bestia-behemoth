@@ -8,6 +8,8 @@ class_name BestiaWords
 const PROBLEMS: Array[String] = ["WORK_PAUSED", "OUT_OF_FOOD", "ATTACKED", "RETREATED", "DIED", "LOST"]
 
 ## Less than this is not worth telling in the report.
+## The place the server names a delivery into the guild storage by.
+const GUILD_STORAGE := "GUILD_STORAGE"
 const _NOTABLE_SECONDS := 10 * 60
 const _SHOWN_GOODS := 3
 
@@ -37,7 +39,7 @@ static func activity_line(activity: BestiaActivityInfo) -> String:
 static func news_line(news: BestiaNewsSMSG) -> String:
 	match news.Kind:
 		"HAULED", "DELIVERED":
-			var chest := news.Place if not news.Place.is_empty() else tr_of("BESTIA_THE_CHEST")
+			var chest := _place_name(news.Place) if not news.Place.is_empty() else tr_of("BESTIA_THE_CHEST")
 			return tr_of("BESTIA_NEWS_HAULED") % [_goods(news.Items, news.Items.size()), chest]
 		"WORK_PAUSED":
 			return tr_of("BESTIA_NEWS_WORK_PAUSED") % _keyed("BESTIA_STOPPED_", news.Reason)
@@ -182,8 +184,13 @@ static func _now_line(report: BestiaAwayReport) -> String:
 
 static func _chest_of(report: BestiaAwayReport) -> String:
 	if report.BroughtTo.size() == 1:
-		return tr_of("BESTIA_THE") % report.BroughtTo[0]
+		return tr_of("BESTIA_THE") % _place_name(report.BroughtTo[0])
 	return tr_of("BESTIA_ITS_CHEST")
+
+
+## A chest's name, or the guild storage a carrier delivers to, which the server names by a token.
+static func _place_name(place: String) -> String:
+	return tr_of("BESTIA_GUILD_STORAGE") if place == GUILD_STORAGE else place
 
 
 static func _duration(seconds: int) -> String:

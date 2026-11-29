@@ -38,6 +38,8 @@ namespace BestiaBehemothClient.Bnet.Message.Master
     /// <summary>A carrier's route: the chest places it carries from and to, 0 for none.</summary>
     [Export] public ulong RouteFrom { get; set; }
     [Export] public ulong RouteTo { get; set; }
+    /// <summary>The route ends in the guild's storage instead of at <see cref="RouteTo"/>.</summary>
+    [Export] public bool RouteToGuildStorage { get; set; }
     /// <summary>Item ids it carries; none for everything but food and bandages.</summary>
     [Export] public Array<long> RouteCarry { get; set; } = new();
     /// <summary>The item it brings back to keep <see cref="RouteKeepAmount"/> of it at the start; 0 for none.</summary>
@@ -64,6 +66,7 @@ namespace BestiaBehemothClient.Bnet.Message.Master
         StaysOutOfFights = StaysOutOfFights,
         RouteFrom = RouteFrom,
         RouteTo = RouteTo,
+        RouteToGuildStorage = RouteToGuildStorage,
         RouteCarry = RouteCarry.Duplicate(),
         RouteKeepItem = RouteKeepItem,
         RouteKeepAmount = RouteKeepAmount,
@@ -138,6 +141,7 @@ namespace BestiaBehemothClient.Bnet.Message.Master
       {
         sheet.RouteFrom = route.HasFromPlaceId ? route.FromPlaceId : 0;
         sheet.RouteTo = route.HasToPlaceId ? route.ToPlaceId : 0;
+        sheet.RouteToGuildStorage = route.ToGuildStorage;
         foreach (var itemId in route.Carry) sheet.RouteCarry.Add((long)itemId);
         sheet.RouteKeepItem = route.HasKeepItemId ? (long)route.KeepItemId : 0;
         sheet.RouteKeepAmount = route.KeepAmount;
@@ -192,9 +196,13 @@ namespace BestiaBehemothClient.Bnet.Message.Master
     /// <summary>Unset ends stay unset; an amount to keep goes only with an item to keep.</summary>
     public Wire.Types.Route RouteToProto()
     {
-      var proto = new Wire.Types.Route { LeaveWhen = (Wire.Types.Route.Types.LeaveWhen)RouteLeaveWhen };
+      var proto = new Wire.Types.Route
+      {
+        LeaveWhen = (Wire.Types.Route.Types.LeaveWhen)RouteLeaveWhen,
+        ToGuildStorage = RouteToGuildStorage,
+      };
       if (RouteFrom != 0) proto.FromPlaceId = RouteFrom;
-      if (RouteTo != 0) proto.ToPlaceId = RouteTo;
+      if (RouteTo != 0 && !RouteToGuildStorage) proto.ToPlaceId = RouteTo;
       foreach (var itemId in RouteCarry) proto.Carry.Add((ulong)itemId);
       if (RouteKeepItem != 0)
       {

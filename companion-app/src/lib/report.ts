@@ -4,7 +4,7 @@
  */
 import type { BestiaReport } from '#lib/api/model.ts';
 import { activityText, stationName } from '#lib/activity.ts';
-import { STOPPED } from '#lib/diary.ts';
+import { STOPPED, placeName } from '#lib/diary.ts';
 import { itemName, JOB_TEXT, speciesName } from '#lib/names.ts';
 
 type Incident = BestiaReport['incidents'][number];
@@ -132,7 +132,7 @@ function toGoOn(report: BestiaReport): string | null {
 }
 
 function chestOf(report: BestiaReport): string {
-	return report.broughtTo.length === 1 ? `the ${report.broughtTo[0]}` : 'its chest';
+	return report.broughtTo.length === 1 ? `the ${placeName(report.broughtTo[0])}` : 'its chest';
 }
 
 function duration(seconds: number): string {

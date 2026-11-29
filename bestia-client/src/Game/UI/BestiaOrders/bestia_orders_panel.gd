@@ -223,10 +223,15 @@ func _show_route(locked: bool) -> void:
 	_chest.get_parent().visible = not only_carries
 	_fill_place_picker(_route_from, OrderVocabulary.PLACE_CHEST, tr("ORDERS_ROUTE_PICK_CHEST"), _sheet.RouteFrom)
 	_fill_place_picker(_route_to, OrderVocabulary.PLACE_CHEST, tr("ORDERS_ROUTE_PICK_CHEST"), _sheet.RouteTo)
+	_route_to.add_item(tr("ORDERS_ROUTE_GUILD_STORAGE"), OrderVocabulary.GUILD_STORAGE_PICK)
+	if _sheet.RouteToGuildStorage:
+		_select_id(_route_to, OrderVocabulary.GUILD_STORAGE_PICK)
 	_route_carry.set_items(_sheet.RouteCarry)
 	_select_id(_route_keep_item, _sheet.RouteKeepItem)
 	_route_keep_amount.set_value_no_signal(maxi(_sheet.RouteKeepAmount, 1))
 	_route_keep_amount.visible = _sheet.RouteKeepItem != 0
+	# Nothing comes back from the guild storage: a carrier only ever puts goods in.
+	_route_keep_item.get_parent().visible = not _sheet.RouteToGuildStorage
 	_select_id(_route_leave, _sheet.RouteLeaveWhen)
 	for picker in [_route_from, _route_to, _route_keep_item, _route_leave]:
 		picker.disabled = locked
@@ -342,9 +347,10 @@ func _read_widgets() -> void:
 	))
 	_sheet.GatherOnlyItems.assign(_only_items.get_items())
 	_sheet.RouteFrom = _route_from.get_selected_id()
-	_sheet.RouteTo = _route_to.get_selected_id()
+	_sheet.RouteToGuildStorage = _route_to.get_selected_id() == OrderVocabulary.GUILD_STORAGE_PICK
+	_sheet.RouteTo = 0 if _sheet.RouteToGuildStorage else _route_to.get_selected_id()
 	_sheet.RouteCarry.assign(_route_carry.get_items())
-	_sheet.RouteKeepItem = _route_keep_item.get_selected_id()
+	_sheet.RouteKeepItem = 0 if _sheet.RouteToGuildStorage else _route_keep_item.get_selected_id()
 	_sheet.RouteKeepAmount = int(_route_keep_amount.value) if _sheet.RouteKeepItem != 0 else 0
 	_sheet.RouteLeaveWhen = _route_leave.get_selected_id()
 	_sheet.NeverUse.assign(_never_use.get_items())
@@ -366,7 +372,7 @@ func _key_of(sheet: OrderSheet, preset_id: int, own: Dictionary) -> String:
 	return JSON.stringify([
 		sheet.Job, sheet.Courage, sheet.FallbackJob, _sorted(sheet.Overrides), sheet.Rules, sheet.AreaPlaceId,
 		sheet.ChestPlaceId, sheet.NeverUse, sheet.AlsoUse, sheet.GatherSkip, sheet.GatherOnlyItems,
-		sheet.RouteFrom, sheet.RouteTo, sheet.RouteCarry, sheet.RouteKeepItem, sheet.RouteKeepAmount, sheet.RouteLeaveWhen,
+		sheet.RouteFrom, sheet.RouteTo, sheet.RouteToGuildStorage, sheet.RouteCarry, sheet.RouteKeepItem, sheet.RouteKeepAmount, sheet.RouteLeaveWhen,
 	])
 
 
@@ -569,7 +575,9 @@ func _build_route() -> void:
 	_body.add_child(_route_box)
 	var update := func(_i: int) -> void: _update_give()
 	_route_from = _add_picker(_route_box, tr("ORDERS_ROUTE_FROM"), update)
-	_route_to = _add_picker(_route_box, tr("ORDERS_ROUTE_TO"), update)
+	_route_to = _add_picker(_route_box, tr("ORDERS_ROUTE_TO"), func(_i: int) -> void:
+		_update_give()
+		_route_keep_item.get_parent().visible = not _sheet.RouteToGuildStorage)
 	_route_carry = OrderItemsEditor.new(tr("ORDERS_ROUTE_CARRY"), OrderVocabulary.all_item_choices())
 	_route_carry.changed.connect(_update_give)
 	_route_box.add_child(_route_carry)

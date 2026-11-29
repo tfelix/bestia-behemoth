@@ -62,6 +62,19 @@ export function noRoute(): OrderRoute {
 	return { toGuildStorage: false, carry: [], keepAmount: 0, leaveWhen: 'FULL_LOAD' };
 }
 
+/** The To picker's value: a chest place's id, or the guild storage. */
+export const GUILD_STORAGE = 'guild';
+
+export function routeEndOf(route: OrderRoute): string {
+	return route.toGuildStorage ? GUILD_STORAGE : String(route.toPlaceId ?? '');
+}
+
+/** [route] ending where the To picker's [value] says. */
+export function withRouteEnd(route: OrderRoute, value: string): OrderRoute {
+	if (value === GUILD_STORAGE) return { ...route, toGuildStorage: true, toPlaceId: undefined };
+	return { ...route, toGuildStorage: false, toPlaceId: value === '' ? undefined : Number(value) };
+}
+
 /** Whether the orders make it carry, as its job or while it has nothing else to do. */
 export function carries(draft: OrderDraft): boolean {
 	return draft.job === 'TRANSPORT' || (draft.fallbackJob === 'TRANSPORT' && fallbacksFor(draft.job).includes('TRANSPORT'));
@@ -69,11 +82,12 @@ export function carries(draft: OrderDraft): boolean {
 
 /** A copy of [route] the zone takes: an amount to keep only with an item to keep. */
 function routeOf(route: OrderRoute): OrderRoute {
-	const keepItemId = route.keepItemId ?? undefined;
+	// Nothing comes back from the guild storage: a carrier only ever puts goods in.
+	const keepItemId = route.toGuildStorage ? undefined : (route.keepItemId ?? undefined);
 	return {
 		fromPlaceId: route.fromPlaceId ?? undefined,
-		toPlaceId: route.toPlaceId ?? undefined,
-		toGuildStorage: false,
+		toPlaceId: route.toGuildStorage ? undefined : (route.toPlaceId ?? undefined),
+		toGuildStorage: route.toGuildStorage,
 		carry: [...route.carry],
 		keepItemId,
 		keepAmount: keepItemId == null ? 0 : Math.min(Math.max(route.keepAmount || 1, 1), MAX_KEEP),
