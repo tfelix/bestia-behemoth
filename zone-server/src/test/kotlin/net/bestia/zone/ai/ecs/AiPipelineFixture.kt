@@ -32,6 +32,7 @@ import net.bestia.zone.ai.perception.BuildSense
 import net.bestia.zone.ai.perception.CarrierRouteSense
 import net.bestia.zone.ecs.core.ComponentClassSet
 import net.bestia.zone.ai.domain.bestia.OpenRepair
+import net.bestia.zone.ai.domain.bestia.GuildStorageDrops
 import net.bestia.zone.ai.domain.bestia.StructureRepairs
 import net.bestia.zone.ai.domain.bestia.WorkArea
 import net.bestia.zone.ai.perception.StormSense
@@ -317,6 +318,28 @@ class AiPipelineFixture(
     override fun isRepairing(world: World, bestiaId: EntityId, repair: OpenRepair) = repairing[bestiaId] == repair
   }
 
+  /** The master's guild as a carrier sees it: refused by default, with no steward and an empty storage. */
+  var guildStanding = GuildStorageDrops.Standing.REFUSED
+  var guildSteward: GuildStorageDrops.Steward? = null
+  val guildStorage = Inventory(mutableListOf())
+
+  val guildDrops = object : GuildStorageDrops {
+    override val reads: ComponentClassSet = emptySet()
+    override val writes: ComponentClassSet = emptySet()
+    override fun standingOf(world: World, bestiaId: EntityId) = guildStanding
+    override fun stewardNear(world: World, bestiaId: EntityId, near: Vec3L) = guildSteward
+    override fun whatFits(world: World, bestiaId: EntityId, goods: List<Inventory.Item>) = goods
+    override fun handIn(world: World, bestiaId: EntityId, steward: GuildStorageDrops.Steward, goods: List<Inventory.Item>): Map<Long, Int> {
+      val bag = world.getOrThrow(bestiaId, Inventory::class)
+      return goods.associate { pile ->
+        val handed = pile.itemId to pile.amount
+        bag.take(pile.playerItemId, handed.second)
+        guildStorage.addItem(Inventory.Item(handed.first, handed.second, pile.weight))
+        handed
+      }
+    }
+  }
+
   val told = mutableListOf<BestiaHappened>()
   val news = BestiaNews { told += it }
 
@@ -334,6 +357,7 @@ class AiPipelineFixture(
     news = news,
     items = mockk<ItemTemplateRegistry> { every { identifierOf(any()) } answers { "item_${firstArg<Long>()}" } },
     repairs = repairs,
+    guildDrops = guildDrops,
   )
 
   /** Where a townsperson goes when they walk through a door. Readable, so a test can assert on it. */
@@ -374,7 +398,7 @@ class AiPipelineFixture(
         PlaceSense(placeLookup),
         StationSense(structureRegistry, shaftOre, stationWorkers),
         BuildSense(structureRegistry, news, repairs),
-        CarrierRouteSense(structureRegistry, chests, bagCare, news, placeLookup),
+        CarrierRouteSense(structureRegistry, chests, bagCare, news, placeLookup, guildDrops),
         ShelterSense(aoi) { at, reach -> doorsteps.filter { it.distance(at) <= reach } },
         StormSense(
           sky = { storm },
