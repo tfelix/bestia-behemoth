@@ -1,5 +1,7 @@
 package net.bestia.zone.faction
 
+import net.bestia.worldgen.core.Faction
+import net.bestia.zone.faction.covenant.CovenantResult
 import net.bestia.zone.faction.deed.FactionDeed
 import org.springframework.boot.context.properties.ConfigurationProperties
 
@@ -18,10 +20,41 @@ data class FactionConfig(
   val influence: Influence = Influence(),
   /** The rank points a member needs for rank 1, 2, ... 5. Rank skills unlock by rank, see FactionSkillGrant. */
   val rankPoints: List<Long> = listOf(0, 50, 200, 600, 1500),
+  val covenant: Covenant = Covenant(),
 ) {
 
   fun rankFor(points: Long): Int {
     return rankPoints.count { points >= it }
+  }
+
+  /** How a Covenant week is scored, see factions.md#self-tuning-quota. */
+  data class Covenant(
+    /** The first weeks of a world set no quota. They give the quota its first data. */
+    val footholdWeeks: Int = 2,
+    val quotaFloor: Long = 20,
+    /** The quota asks the score per active member of this many past weeks, times [baselineMargin]. */
+    val baselineWeeks: Int = 3,
+    val baselineMargin: Double = 1.1,
+    /** Above 0, a large Order has to do more per member than a small one. */
+    val growthExponent: Double = 0.4,
+    /** The most a quota may change from one week to the next, as a share of the last one. */
+    val maxStep: Double = 0.25,
+    val exceededAt: Double = 1.3,
+    /** A fixed quota for an Order switches its self-tuning off. */
+    val quotaOverride: Map<Faction, Long> = emptyMap(),
+    val missedPoints: Int = 1,
+    val metPoints: Int = 2,
+    val exceededPoints: Int = 3,
+  ) {
+
+    fun advantagePointsFor(result: CovenantResult): Int {
+      return when (result) {
+        CovenantResult.FOOTHOLD -> 0
+        CovenantResult.MISSED -> missedPoints
+        CovenantResult.MET -> metPoints
+        CovenantResult.EXCEEDED -> exceededPoints
+      }
+    }
   }
 
   data class Influence(
