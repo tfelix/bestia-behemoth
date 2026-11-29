@@ -39,17 +39,21 @@ bestia skill. It is not cosmetic: the `skill` table's unique key on `identifier`
 so a master `BLESSING` and a bestia `blessing` cannot coexist. The importers refuse such a pair at boot.
 The `SkillId` constant carries the prefix too, and so does the client file (`6_m_blessing.tres`).
 
-**Three id ranges, and the file is in id order**: master skills are `1`-`999` (`# MASTER SKILLS`, first),
-guild skills `1000`-`1999` (`# GUILD SKILLS`), and every bestia-species/item skill is `2000` and up
-(`# BESTIA SKILLS`, last, because it is the range that keeps growing). Within a range the ids are
-contiguous with no gaps (master 1-168, guild 1000-1020, bestia 2000-2161) and assigned in file order, so a new
-skill takes the next free id at the end of its range and the file stays ascending. Master and guild skills are
-not expected to outgrow their ranges. Not enforced by code
+**Four id ranges, and the file is in id order**: master skills are `1`-`999` (`# MASTER SKILLS`, first),
+guild skills `1000`-`1499` (`# GUILD SKILLS`), Order skills `1500`-`1999` (`# ORDER SKILLS`), and every
+bestia-species/item skill is `2000` and up (`# BESTIA SKILLS`, last, because it is the range that keeps growing;
+the docs' `data/attacks.yaml` assigns those ids). Within a range the ids are contiguous with no gaps (master 1-168,
+guild 1000-1020, Order 1500, bestia 2000-2162) and assigned in file order, so a new skill takes the next free id at
+the end of its range and the file stays ascending. Master, guild and Order skills are not expected to outgrow
+their ranges. Not enforced by code
 (apart from `SkillDbSyncTask.BESTIA_SKILL_IDS`, `>= 2000`), just keep following it. The ranges were last
 closed up on 2026-11-15: a removed skill's id is not left as a hole any more, so a branch that adds a skill
 or names one by number has to re-map (see `docs/mechanics/master/` for the master skill trees design).
 
-**Guild skills are 1000-1999.** The guild learns them, not a master:
+**Order skills are 1500-1999.** A master sworn to an Order holds them through `FactionSkillGrant`, a
+`SkillGrant`, and they are listed with `from_order` in the master's skill list.
+
+**Guild skills are 1000-1499.** The guild learns them, not a master:
 `guild_skill_tree.yml` is their tree (loaded into `GuildSkillTree`), the guild's levels live in
 `guild_skill_level`, and a master casts an active one through the `SkillGrant` port when its rank may use guild
 skills. `syncSkillDb` reads that tree too and puts their Attack DB entries under `tree = "GUILD"`, which the

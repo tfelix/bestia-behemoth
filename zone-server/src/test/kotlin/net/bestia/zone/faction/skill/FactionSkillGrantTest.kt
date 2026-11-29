@@ -26,6 +26,6 @@ class FactionSkillGrantTest {
   }
 
   private companion object {
-    const val KINDLE = 3000L
+    const val KINDLE = 1500L
   }
 }
