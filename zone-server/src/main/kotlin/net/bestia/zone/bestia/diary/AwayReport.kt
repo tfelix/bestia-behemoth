@@ -73,14 +73,14 @@ data class AwayReport(
 
     private val INCIDENT_KINDS = setOf(
       Kind.ATTACKED, Kind.RETREATED, Kind.HELPED, Kind.SHELTERED, Kind.DIED, Kind.LOST, Kind.OUT_OF_FOOD, Kind.LOW_FOOD,
-      Kind.WORK_PAUSED, Kind.FIELD_EMPTY, Kind.FALLBACK_STARTED,
+      Kind.WORK_PAUSED, Kind.FIELD_EMPTY, Kind.FALLBACK_STARTED, Kind.BUILT,
     )
 
     /** Lines after which a state no longer counts: a new state, or the end of the bestia's day. */
     private val ENDS_A_STATE = setOf(Kind.STATE, Kind.DIED, Kind.LOST)
 
     /** Lines that show it went back to work after a stop. */
-    private val SHOWS_WORK = setOf(Kind.HAULED, Kind.QUEUE_FINISHED)
+    private val SHOWS_WORK = setOf(Kind.HAULED, Kind.QUEUE_FINISHED, Kind.BUILT)
 
     /** [lines] may hold the whole diary: lines before [since] still say what state it was in and why it stopped. */
     fun of(subject: Subject, lines: List<DiaryLine>, since: Instant, until: Instant): AwayReport {

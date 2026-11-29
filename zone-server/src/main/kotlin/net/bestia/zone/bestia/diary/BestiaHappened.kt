@@ -30,6 +30,9 @@ class BestiaHappened(
     WORK_PAUSED,
     QUEUE_FINISHED,
 
+    /** A site it worked on stands finished; [place] is what it became. */
+    BUILT,
+
     /** Hit after a quiet while. */
     ATTACKED,
     RETREATED,
