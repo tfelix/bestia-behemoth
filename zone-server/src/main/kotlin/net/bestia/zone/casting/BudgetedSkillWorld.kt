@@ -778,7 +778,7 @@ class BudgetedSkillWorld(
   override fun openPortal(at: Vec3L, to: Vec3L?, passages: Int, seconds: Int) {
     budget.charge(SPAWN_OPS)
 
-    services.teleports?.openPortal(world, casterId, at, to, passages, seconds)?.let(::tellCaster)
+    services.teleports?.openPortal(world, casterId, at, to, passages, seconds, castPotency)?.let(::tellCaster)
   }
 
   override fun scry(target: ScryTarget, radiusMetres: Double) {
