@@ -60,4 +60,6 @@ enum SenseKind {
   SENSE_MANA_MEASURE = 13;
   // A member of the receiver's Order calls a rally to this spot. The label is the member's name.
   SENSE_RALLY = 14;
+  // An open rift, shown by Eternity's Vigil. ref_id is how often Chaos kindled it.
+  SENSE_OPEN_RIFT = 15;
 }

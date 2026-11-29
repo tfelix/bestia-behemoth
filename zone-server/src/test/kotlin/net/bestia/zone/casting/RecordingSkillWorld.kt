@@ -580,6 +580,42 @@ class RecordingSkillWorld(
     return true
   }
 
+  var templeRoads = 0
+    private set
+
+  override fun walkTempleRoad(): Boolean {
+    templeRoads++
+    return true
+  }
+
+  /** Each [holdTempleRite]. */
+  val templeRites = mutableListOf<TempleRite>()
+
+  override fun holdTempleRite(rite: TempleRite): Boolean {
+    templeRites += rite
+    return true
+  }
+
+  /** How often each temple reading was cast: [readTheFlux], [keepVigil], [readWorldGauge]. */
+  var fluxReadings = 0
+    private set
+  var vigils = 0
+    private set
+  var worldGauges = 0
+    private set
+
+  override fun readTheFlux() {
+    fluxReadings++
+  }
+
+  override fun keepVigil() {
+    vigils++
+  }
+
+  override fun readWorldGauge() {
+    worldGauges++
+  }
+
   /** How often each Order reading was cast: [measureMana], [scentWounds], [callRally]. */
   var manaMeasures = 0
     private set

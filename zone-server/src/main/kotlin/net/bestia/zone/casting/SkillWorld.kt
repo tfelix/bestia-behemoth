@@ -216,6 +216,21 @@ interface SkillWorld {
   /** Breaks the seal stone at [at], for Unbind; false when none stands there. One op. */
   fun unbindSealStone(at: Vec3L): Boolean
 
+  /** Sends the caster to its Order's nearest temple, for Temple Road; false when there is none. One op. */
+  fun walkTempleRoad(): Boolean
+
+  /** Holds [rite] at the caster's own temple; false when none is near. One op. */
+  fun holdTempleRite(rite: TempleRite): Boolean
+
+  /** Shows the caster the mana at its own temple, for Read the Flux. One scan. */
+  fun readTheFlux()
+
+  /** Shows the caster the open rifts of its temple's province, for Vigil. One scan. */
+  fun keepVigil()
+
+  /** Shows the caster the world's T and the Covenant bars, for World Gauge and True Hour. One op. */
+  fun readWorldGauge()
+
   /** Shows the caster the exact mana where it stands, for Measure. One scan. */
   fun measureMana()
 

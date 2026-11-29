@@ -51,6 +51,14 @@ class FactionSkillGrant(
       RankSkill(SkillId.FACTION_RALLY, order = null, rank = 3),
       RankSkill(SkillId.FACTION_UNBIND, Faction.CHAOS, rank = 4),
       RankSkill(SkillId.FACTION_BULWARK, Faction.ETERNITY, rank = 4),
+      RankSkill(SkillId.FACTION_TEMPLE_ROAD, order = null, rank = 2),
+      RankSkill(SkillId.FACTION_FLUX_RITE, Faction.CHAOS, rank = 2),
+      RankSkill(SkillId.FACTION_QUIET_RITE, Faction.ETERNITY, rank = 2),
+      RankSkill(SkillId.FACTION_COUNTERWEIGHT, Faction.CIRCLE, rank = 3),
+      RankSkill(SkillId.FACTION_READ_THE_FLUX, order = null, rank = 1),
+      RankSkill(SkillId.FACTION_VIGIL, Faction.ETERNITY, rank = 3),
+      RankSkill(SkillId.FACTION_WORLD_GAUGE, order = null, rank = 4),
+      RankSkill(SkillId.FACTION_TRUE_HOUR, Faction.CIRCLE, rank = 4),
     )
   }
 }

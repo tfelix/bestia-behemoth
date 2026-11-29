@@ -125,6 +125,21 @@ class TempleSites(
     LOG.info { "The temple of ${temple.faction} at ${temple.at} stands" }
   }
 
+  /** The temple of [member]'s Order it stands at, if any; with [citadelOnly], only its citadel counts. */
+  fun ownTempleAt(world: World, member: EntityId, citadelOnly: Boolean = false): Temple? {
+    val faction = world.get(member, FactionMembership::class)?.faction ?: return null
+    val at = world.get(member, Position::class)?.toVec3L() ?: return null
+
+    var found: Temple? = null
+    world.query(StandingTemple::class, Position::class).each { _ ->
+      val temple = temples.of(get<StandingTemple>().siteStructureId)
+      if (temple != null && temple.faction == faction && (!citadelOnly || temple.citadel) && get<Position>().toVec3L().distance(at) <= config.temples.reachTiles) {
+        found = temple
+      }
+    }
+    return found
+  }
+
   /** Boot only: a temple entity is not stored, it is raised again from its record. */
   fun raiseAll(world: World) {
     temples.all().filter { it.standing }.forEach { raise(world, it) }
