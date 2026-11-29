@@ -301,6 +301,7 @@ BESTIA_DOING_CRAFTING,Crafting
 BESTIA_DOING_MINING,Mining
 BESTIA_DOING_GATHERING,Gathering
 BESTIA_DOING_HAULING,Carrying its bag to the chest
+BESTIA_DOING_BUILDING,Building
 BESTIA_DOING_FETCHING_FOOD,Fetching food from the chest
 BESTIA_DOING_EATING,Eating
 BESTIA_DOING_HEALING,Tending its wounds
@@ -324,6 +325,7 @@ BESTIA_AT_TIME,at %s
 BESTIA_NEWS_HAULED,Brought %s to %s
 BESTIA_NEWS_WORK_PAUSED,Stopped working: %s
 BESTIA_NEWS_QUEUE_FINISHED,Finished the queue at the %s
+BESTIA_NEWS_BUILT,Built the %s
 BESTIA_NEWS_NEW_ORDERS,Got new orders: %s
 BESTIA_NEWS_FALLBACK_STARTED,Turned to its other job: %s
 BESTIA_NEWS_ATTACKED,Is under attack
@@ -362,6 +364,7 @@ BESTIA_REPORT_LOW_FOOD,It ran low on food %s.
 BESTIA_REPORT_WORK_PAUSED,"It stopped working %s, because %s."
 BESTIA_REPORT_FIELD_EMPTY,It found nothing more to gather %s.
 BESTIA_REPORT_FALLBACK_STARTED,"It turned to its other job, %s, %s."
+BESTIA_REPORT_BUILT,It finished building the %s %s.
 BESTIA_REPORT_DIED,It was killed %s.
 BESTIA_REPORT_LOST,It was killed and lost for good %s.
 BESTIA_REPORT_NOW_DEAD,It lies where it fell.
@@ -382,11 +385,13 @@ ORDERS_JOB_2,Rest
 ORDERS_JOB_3,Gather
 ORDERS_JOB_4,Craft
 ORDERS_JOB_5,Mine
+ORDERS_JOB_6,Build
 ORDERS_JOB_HINT_1,"Stays near home and fights wild monsters and, where that is allowed, other masters."
 ORDERS_JOB_HINT_2,Stays at home and rests.
 ORDERS_JOB_HINT_3,"Collects loot, herbs, wood and crystals in its area and hauls them to a chest."
 ORDERS_JOB_HINT_4,Works your crafting stations that have nobody at work.
 ORDERS_JOB_HINT_5,Digs ore at your mining shafts.
+ORDERS_JOB_HINT_6,"Builds your construction sites in its area, then repairs your buildings there where repairs are allowed."
 ORDERS_FALLBACK,When idle
 ORDERS_FALLBACK_HINT,What it does while its job has nothing to do.
 ORDERS_NO_FALLBACK,Wait

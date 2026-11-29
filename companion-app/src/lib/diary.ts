@@ -24,6 +24,8 @@ export function diaryText(line: DiaryEntry): string {
 			return `Stopped working${at}: ${STOPPED[line.reason ?? ''] ?? line.reason?.toLowerCase()}`;
 		case 'QUEUE_FINISHED':
 			return `Finished the queue${at}`;
+		case 'BUILT':
+			return line.place ? `Built the ${stationName(line.place)}` : 'Finished building';
 		case 'ATTACKED':
 			return 'Was attacked';
 		case 'RETREATED':
