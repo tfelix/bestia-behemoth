@@ -7,6 +7,7 @@ import net.bestia.worldgen.core.Faction
 import net.bestia.zone.ecs.core.testWorld
 import net.bestia.zone.faction.FactionConfig
 import net.bestia.zone.geometry.Vec3L
+import net.bestia.zone.honor.FactionRivalry
 import net.bestia.zone.identity.ecs.Account
 import net.bestia.zone.identity.ecs.Master
 import net.bestia.zone.message.OutMessageProcessor
@@ -64,11 +65,16 @@ class WarZonesTest {
   }
 
   @Test
-  fun `the Circle clashes with nobody at a site yet`() {
-    warZones.siteDeed("rift:1", Faction.ETERNITY, Vec3L(0, 0, 0))
-    warZones.siteDeed("rift:1", Faction.CIRCLE, Vec3L(0, 0, 0))
+  fun `the Circle clashes only with the Order the Reading names`() {
+    val readEternity = WarZones(config, worldService, clock, FactionRivalry { Faction.ETERNITY })
+    readEternity.siteDeed("rift:1", Faction.CHAOS, Vec3L(0, 0, 0))
+    readEternity.siteDeed("rift:1", Faction.CIRCLE, Vec3L(0, 0, 0))
+    assertTrue(readEternity.open.isEmpty(), "the Circle does not oppose Chaos this week")
 
-    assertTrue(warZones.open.isEmpty())
+    readEternity.siteDeed("rift:2", Faction.CIRCLE, Vec3L(9_000, 0, 0))
+    readEternity.siteDeed("rift:2", Faction.ETERNITY, Vec3L(9_000, 0, 0))
+
+    assertEquals(Vec3L(9_000, 0, 0), readEternity.open.single().centre)
   }
 
   @Test

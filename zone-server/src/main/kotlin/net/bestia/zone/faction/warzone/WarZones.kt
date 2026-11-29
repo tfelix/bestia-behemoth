@@ -3,6 +3,7 @@ package net.bestia.zone.faction.warzone
 import net.bestia.worldgen.core.Faction
 import net.bestia.zone.faction.FactionConfig
 import net.bestia.zone.geometry.Vec3L
+import net.bestia.zone.honor.FactionRivalry
 import net.bestia.zone.honor.WarZoneMap
 import net.bestia.zone.world.WorldService
 import org.springframework.stereotype.Component
@@ -19,6 +20,7 @@ class WarZones(
   private val config: FactionConfig,
   private val worldService: WorldService,
   private val clock: Clock = Clock.systemUTC(),
+  private val rivalry: FactionRivalry = FactionRivalry(),
 ) : WarZoneMap {
 
   /** [centre] and [radius] in voxels. */
@@ -75,8 +77,7 @@ class WarZones(
       return
     }
 
-    val rival = faction.opposite ?: return
-    if ((site to rival) in siteDeeds) {
+    if (siteDeeds.keys.any { (other, theirs) -> other == site && rivalry.opposes(faction, theirs) }) {
       zones.add(WarZone(at, voxels(config.warZone.radiusMetres), now.plus(linger)))
       changes++
     }

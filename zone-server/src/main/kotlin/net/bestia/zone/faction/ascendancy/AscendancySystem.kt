@@ -12,16 +12,21 @@ import net.bestia.zone.ecs.core.Schedule
 import net.bestia.zone.ecs.core.System
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.faction.banishment.UnswornSystem
+import net.bestia.zone.faction.covenant.CovenantStanding
 import net.bestia.zone.faction.influence.FactionInfluence
 import net.bestia.zone.identity.ecs.FactionMembership
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component
 
-/** Gives a sworn master its Order's Ascendancy while it stands in a province the Order dominates, and only then. */
+/**
+ * Gives a sworn master its Order's Ascendancy while it stands in a province the Order dominates, and everywhere in
+ * the week after its Order met the Covenant.
+ */
 @Component
 class AscendancySystem(
   private val influence: FactionInfluence,
+  private val covenant: CovenantStanding,
   private val statusEffects: StatusEffectService,
 ) : System {
   override val phase = Phase.UPKEEP
@@ -35,7 +40,7 @@ class AscendancySystem(
     world.query(FactionMembership::class, Position::class).each { master ->
       val faction = get<FactionMembership>().faction
       val position = get<Position>()
-      val ascendant = faction?.takeIf { influence.dominantAt(position.x, position.y) == it }
+      val ascendant = faction?.takeIf { covenant.isGloballyAscendant(it) || influence.dominantAt(position.x, position.y) == it }
       keep(world, master, ascendant)
     }
   }
