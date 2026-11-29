@@ -1,5 +1,6 @@
 package net.bestia.zone.master.bestia
 
+import net.bestia.zone.ai.domain.bestia.BestiaDomain
 import net.bestia.zone.ai.ecs.AiAgent
 import net.bestia.zone.ai.ecs.GoalActivity
 import net.bestia.zone.ai.profile.BestiaJob
@@ -37,7 +38,16 @@ class BestiaActivities(
     GoalActivity.ofGoal(goal)?.let { return BestiaActivity(it.name) }
     if (workplace != null) return atWorkplace(workplace)
 
-    return BestiaActivity(if (job == BestiaJob.GUARD) "GUARDING" else "IDLE")
+    return BestiaActivity(idleKindOf(job, agent))
+  }
+
+  /** Standing by is a guard's work, and a follower's while its master plays. */
+  private fun idleKindOf(job: BestiaJob, agent: AiAgent): String {
+    return when {
+      job == BestiaJob.GUARD -> "GUARDING"
+      job == BestiaJob.FOLLOW && agent.memory.get(BestiaDomain.MASTER_AT_PLAY) == true -> GoalActivity.FOLLOWING.name
+      else -> "IDLE"
+    }
   }
 
   private fun atWorkplace(station: StructureEntry): BestiaActivity {

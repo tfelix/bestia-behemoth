@@ -25,7 +25,7 @@ namespace Bnet {
       byte[] descriptorData = global::System.Convert.FromBase64String(
           string.Concat(
             "Ci9tZXNzYWdlcy9tYXN0ZXIvc2V0X2Jlc3RpYV9haV9jb25maWdfY21zZy5w",
-            "cm90bxIEYm5ldCKOEQoVU2V0QmVzdGlhQWlDb25maWdDTVNHEhgKEHBsYXll",
+            "cm90bxIEYm5ldCKaEQoVU2V0QmVzdGlhQWlDb25maWdDTVNHEhgKEHBsYXll",
             "cl9iZXN0aWFfaWQYASABKAQSLAoDam9iGAUgASgOMh8uYm5ldC5TZXRCZXN0",
             "aWFBaUNvbmZpZ0NNU0cuSm9iEjQKB2NvdXJhZ2UYBiABKA4yIy5ibmV0LlNl",
             "dEJlc3RpYUFpQ29uZmlnQ01TRy5Db3VyYWdlEjUKDGZhbGxiYWNrX2pvYhgH",
@@ -67,15 +67,15 @@ namespace Bnet {
             "iAEBEh0KEGhhdWxfYXRfbG9hZF9wY3QYBCABKAVIA4gBARIYCgthcmVhX3Jh",
             "ZGl1cxgFIAEoBUgEiAEBQhsKGV9yZXRyZWF0X2JlbG93X2hlYWx0aF9wY3RC",
             "GAoWX2VhdF9iZWxvd19zdGFtaW5hX3BjdEIYChZfaGVhbF9iZWxvd19oZWFs",
-            "dGhfcGN0QhMKEV9oYXVsX2F0X2xvYWRfcGN0Qg4KDF9hcmVhX3JhZGl1cyJq",
+            "dGhfcGN0QhMKEV9oYXVsX2F0X2xvYWRfcGN0Qg4KDF9hcmVhX3JhZGl1cyJ2",
             "CgNKb2ISEwoPSk9CX1VOU1BFQ0lGSUVEEAASCQoFR1VBUkQQARIICgRSRVNU",
             "EAISCgoGR0FUSEVSEAMSCQoFQ1JBRlQQBBIICgRNSU5FEAUSCQoFQlVJTEQQ",
-            "BhINCglUUkFOU1BPUlQQByJbCgdDb3VyYWdlEhcKE0NPVVJBR0VfVU5TUEVD",
-            "SUZJRUQQABIJCgVUSU1JRBABEgsKB0NBUkVGVUwQAhIKCgZTVEVBRFkQAxII",
-            "CgRCT0xEEAQSCQoFQlJBVkUQBUIMCgpfcHJlc2V0X2lkQhAKDl9hcmVhX3Bs",
-            "YWNlX2lkQhEKD19jaGVzdF9wbGFjZV9pZEoECAIQA0oECAMQBEoECAQQBUIz",
-            "ChVuZXQuYmVzdGlhLmJuZXQucHJvdG9CGlNldEJlc3RpYUFpQ29uZmlnQ21z",
-            "Z1Byb3RvYgZwcm90bzM="));
+            "BhINCglUUkFOU1BPUlQQBxIKCgZGT0xMT1cQCCJbCgdDb3VyYWdlEhcKE0NP",
+            "VVJBR0VfVU5TUEVDSUZJRUQQABIJCgVUSU1JRBABEgsKB0NBUkVGVUwQAhIK",
+            "CgZTVEVBRFkQAxIICgRCT0xEEAQSCQoFQlJBVkUQBUIMCgpfcHJlc2V0X2lk",
+            "QhAKDl9hcmVhX3BsYWNlX2lkQhEKD19jaGVzdF9wbGFjZV9pZEoECAIQA0oE",
+            "CAMQBEoECAQQBUIzChVuZXQuYmVzdGlhLmJuZXQucHJvdG9CGlNldEJlc3Rp",
+            "YUFpQ29uZmlnQ21zZ1Byb3RvYgZwcm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
@@ -860,6 +860,7 @@ namespace Bnet {
         [pbr::OriginalName("MINE")] Mine = 5,
         [pbr::OriginalName("BUILD")] Build = 6,
         [pbr::OriginalName("TRANSPORT")] Transport = 7,
+        [pbr::OriginalName("FOLLOW")] Follow = 8,
       }
 
       public enum Courage {

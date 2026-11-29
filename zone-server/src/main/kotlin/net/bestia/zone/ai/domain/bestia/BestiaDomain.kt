@@ -44,6 +44,7 @@ import net.bestia.zone.ai.domain.bestia.action.StockFromActionTemplate
 import net.bestia.zone.ai.profile.TransportRoute
 import net.bestia.zone.travel.JourneyService
 import net.bestia.zone.ai.domain.bestia.action.UseFromBagActionTemplate
+import net.bestia.zone.ai.domain.bestia.action.FollowMasterActionTemplate
 import net.bestia.zone.ai.domain.bestia.action.ReturnHomeActionTemplate
 import net.bestia.zone.ai.domain.bestia.action.ReturnToMiddleActionTemplate
 import net.bestia.zone.ai.domain.bestia.action.SleepActionTemplate
@@ -124,6 +125,9 @@ object BestiaDomain : AiDomainCatalogue {
 
   /** Close enough to its shelter spot to wait out the storm there. */
   const val SHELTER_ARRIVAL_RADIUS = 1L
+
+  /** How far a follower lets its master get ahead before it catches up, in tiles. */
+  const val FOLLOW_LEASH = 6L
 
   // ------------------------------------------------------------ shared with every domain
 
@@ -319,6 +323,12 @@ object BestiaDomain : AiDomainCatalogue {
   /** Why the master was last told its carrier stopped, so a stop is told once. */
   val ROUTE_PAUSE_TOLD = StateKey<String>("routePauseTold", retain = Blackboard.PERMANENT)
 
+  /** Where the one its master plays stands, while its master plays. Followers only. See `FollowSense`. */
+  val MASTER_POSITION = StateKey<Vec3L>("masterPosition", observed = true)
+
+  /** Whether its master plays now; absent until a follower first looked. Kept to notice its master leave. */
+  val MASTER_AT_PLAY = StateKey<Boolean>("masterAtPlay", retain = Blackboard.PERMANENT)
+
   /** Where a bestia under GUARD orders holds off intruders; absent under any other job. */
   val GUARD_AREA = StateKey<WorkArea>("guardArea", retain = Blackboard.PERMANENT)
 
@@ -452,6 +462,7 @@ object BestiaDomain : AiDomainCatalogue {
       BestiaJob.MINE -> !atShaft(state) && state.get(OPEN_SHAFTS)?.isEmpty() == true
       BestiaJob.BUILD -> state.get(OPEN_SITES)?.isEmpty() == true && state.get(OPEN_REPAIRS).isNullOrEmpty()
       BestiaJob.TRANSPORT -> state.get(LOAD_WAITING) == false && state.get(CARGO_IN_BAG) != true
+      BestiaJob.FOLLOW -> state.get(MASTER_AT_PLAY) == false
       else -> false
     }
   }
@@ -479,6 +490,15 @@ object BestiaDomain : AiDomainCatalogue {
     val courageSays = state.get(SHELTERS_FROM_STORMS) == true && !ruleSays(state, OrderRule.Action.KEEP_WORKING)
 
     return courageSays || ruleSays(state, OrderRule.Action.SHELTER)
+  }
+
+  /** A follower whose master plays: it stays by them instead of keeping to home. */
+  fun followsMaster(state: WorldState): Boolean {
+    return state.get(MASTER_POSITION) != null
+  }
+
+  private fun strayedFromMaster(state: WorldState): Boolean {
+    return followsMaster(state) && distanceOrMax(state.get(POSITION), state.get(MASTER_POSITION)) > FOLLOW_LEASH
   }
 
   /** Under a roof already, or at the spot it set off for. */
@@ -596,7 +616,8 @@ object BestiaDomain : AiDomainCatalogue {
       },
       availability = Precondition { s ->
         val tired = (s.get(TIREDNESS) ?: 0) >= (s.get(TIREDNESS_THRESHOLD) ?: 80) || isRestingPhase(s)
-        tired && !ruleSays(s, OrderRule.Action.KEEP_WORKING) && (!seeksShelter(s) || atShelter(s))
+        // A follower stays awake while its master plays, or it would be left behind asleep.
+        tired && !ruleSays(s, OrderRule.Action.KEEP_WORKING) && (!seeksShelter(s) || atShelter(s)) && !followsMaster(s)
       },
       desiredState = listOf(
         Preconditions.atMost(TIREDNESS, RESTED_TIREDNESS),
@@ -614,7 +635,9 @@ object BestiaDomain : AiDomainCatalogue {
       name = "ReturnHome",
       priority = priority(base = 70f),
       // Unknown distance means unavailable, never "infinitely far" — see homeDistanceOrNull.
-      availability = Precondition { s -> (homeDistanceOrNull(s) ?: 0L) > wanderRadiusOf(s) && !seeksShelter(s) },
+      availability = Precondition { s ->
+        (homeDistanceOrNull(s) ?: 0L) > wanderRadiusOf(s) && !seeksShelter(s) && !followsMaster(s)
+      },
       desiredState = listOf(Precondition { s -> (homeDistanceOrNull(s) ?: Long.MAX_VALUE) <= wanderRadiusOf(s) }),
     )
 
@@ -683,7 +706,8 @@ object BestiaDomain : AiDomainCatalogue {
       name = "Wander",
       priority = priority(base = 20f) { consider(RESTLESSNESS.linear()) },
       availability = Precondition { s ->
-        (s.get(RESTLESSNESS) ?: 0) >= (s.get(RESTLESS_THRESHOLD) ?: DEFAULT_RESTLESS_THRESHOLD) && !holdsWork(s)
+        (s.get(RESTLESSNESS) ?: 0) >= (s.get(RESTLESS_THRESHOLD) ?: DEFAULT_RESTLESS_THRESHOLD) && !holdsWork(s) &&
+          !followsMaster(s)
       },
       desiredState = listOf(Preconditions.atMost(RESTLESSNESS, 20)),
     )
@@ -860,10 +884,21 @@ object BestiaDomain : AiDomainCatalogue {
       desiredState = listOf(Preconditions.equalTo(WAITED_OUT_STORM, true)),
     )
 
+    /**
+     * A follower catching up with its master. Over [RETURN_HOME] and the work of a fallback job, which wait while
+     * its master plays; under fighting, shelter and resting at home.
+     */
+    val STAY_NEAR_MASTER = Goal(
+      name = "StayNearMaster",
+      priority = priority(base = 78f),
+      availability = Precondition { s -> strayedFromMaster(s) && !holdsWork(s) },
+      desiredState = listOf(Precondition { s -> !strayedFromMaster(s) }),
+    )
+
     val ALL = listOf(
       EAT_VEGETATION, SLEEP, RETURN_HOME, KILL_ATTACKER, KILL_ENEMY, WANDER, HEAL_FROM_BAG, EAT_FROM_BAG, RETREAT,
       GATHER, HAUL_TO_CHEST, RESTOCK_FOOD, CRAFT, MINE, RETURN_TO_MIDDLE, REST_AT_HOME, HELP_ALLY, SHELTER, BUILD,
-      DELIVER, STOCK_FROM, LOAD_UP,
+      DELIVER, STOCK_FROM, LOAD_UP, STAY_NEAR_MASTER,
     )
 
     val BY_NAME = ALL.associateBy { it.name }
@@ -909,6 +944,7 @@ object BestiaDomain : AiDomainCatalogue {
   private val TEMPLATE_FACTORIES: Map<String, (Collaborators) -> ActionTemplate> = mapOf(
     "wander" to { c -> WanderActionTemplate(c.locomotion) },
     "returnHome" to { c -> ReturnHomeActionTemplate(c.locomotion) },
+    "followMaster" to { c -> FollowMasterActionTemplate(c.locomotion, c.journeys) },
     "returnToMiddle" to { c -> ReturnToMiddleActionTemplate(c.locomotion) },
     "walkToVegetation" to { c -> WalkToVegetationActionTemplate(c.locomotion) },
     "eatVegetation" to { _ -> EatVegetationActionTemplate() },

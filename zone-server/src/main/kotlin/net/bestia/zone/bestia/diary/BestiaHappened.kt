@@ -66,5 +66,8 @@ class BestiaHappened(
 
     /** Its main job ran out of work and its fallback job took over; [reason] is the fallback job. */
     FALLBACK_STARTED,
+
+    /** A follower its master left with no named area to go to: it stays where it was left. */
+    FOLLOW_NO_HOME,
   }
 }
