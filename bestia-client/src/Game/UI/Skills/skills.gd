@@ -51,6 +51,7 @@ var _levels: Dictionary[int, int] = {}
 var _copied: Dictionary[int, int] = {}
 ## The temporary skills that come from a worn essence rather than Plagiarism.
 var _from_essence: Dictionary[int, bool] = {}
+var _from_order: Dictionary[int, bool] = {}
 ## The Potency band each learned skill casts at now, from the server: 0 for none, 1 (Faint) to 5 (Overwhelming).
 var _potency_bands: Dictionary[int, int] = {}
 ## One entry per queued point, in the order they were queued.
@@ -127,12 +128,15 @@ func _show_list(msg: SkillListSMSG) -> void:
 	_levels.clear()
 	_copied.clear()
 	_from_essence.clear()
+	_from_order.clear()
 	_potency_bands.clear()
 	for entry in msg.Skills:
-		if entry.Temporary or entry.FromEssence:
+		if entry.Temporary or entry.FromEssence or entry.FromOrder:
 			_copied[entry.SkillId] = entry.Level
 			if entry.FromEssence:
 				_from_essence[entry.SkillId] = true
+			if entry.FromOrder:
+				_from_order[entry.SkillId] = true
 			continue
 		_skill_ids.append(entry.SkillId)
 		_levels[entry.SkillId] = entry.Level
@@ -394,6 +398,8 @@ func _tree_name(tree: String) -> String:
 
 
 func _temporary_text(id: int) -> String:
+	if _from_order.has(id):
+		return tr("SKILLS_FROM_ORDER")
 	if not _from_essence.has(id):
 		return tr("SKILLS_COPIED")
 	return tr("SKILLS_FROM_ESSENCE") if _is_master_view else tr("SKILLS_FROM_ESSENCE_BESTIA")

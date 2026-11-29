@@ -44,6 +44,7 @@ class RiftLifecycle(
       if (!older.phase.isActive) continue
       alive.filter { it.id > older.id && it.phase.isActive && touch(older, it) }.forEach { younger ->
         older.reservoir += younger.reservoir
+        older.kindles += younger.kindles
         younger.reservoir = 0.0
         if (younger.phase == Phase.OPEN && older.phase == Phase.KNOT) {
           older.phase = Phase.OPEN

@@ -160,4 +160,7 @@ enum class SkillId {
   RESTORATION,
   EMERGENCY_RECALL,
   RALLY_TO_THE_BANNER,
+
+  // Order skills a sworn master holds by its Order: net.bestia.zone.faction.skill.FactionSkillGrant grants them.
+  FACTION_KINDLE,
 }

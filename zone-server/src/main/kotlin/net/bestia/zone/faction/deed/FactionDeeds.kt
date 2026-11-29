@@ -2,6 +2,7 @@ package net.bestia.zone.faction.deed
 
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.faction.FactionConfig
+import net.bestia.zone.faction.warzone.WarZones
 import net.bestia.zone.identity.MasterEntityResolver
 import net.bestia.zone.identity.ecs.FactionMembership
 import net.bestia.zone.persistence.AsyncJobExecutor
@@ -18,12 +19,13 @@ class FactionDeeds(
   private val config: FactionConfig,
   private val weeks: CovenantWeeks,
   private val tallies: DeedTallies,
+  private val warZones: WarZones,
   private val jobs: AsyncJobExecutor,
   sessions: ConnectionInfoService,
   private val masters: MasterEntityResolver = MasterEntityResolver(sessions),
 ) {
 
-  fun record(world: World, actor: EntityId, deed: FactionDeed, province: Int) {
+  fun record(world: World, actor: EntityId, deed: FactionDeed, province: Int, site: DeedSite? = null) {
     val master = masters.masterEntityOf(world, actor) ?: return
     val membership = world.get(master, FactionMembership::class) ?: return
     if (membership.faction != deed.faction) {
@@ -32,7 +34,13 @@ class FactionDeeds(
 
     val points = config.deeds.pointsFor(deed)
     world.add(master, membership.copy(rankPoints = membership.rankPoints + points))
+    credit(deed, province)
+    site?.let { warZones.siteDeed(it.key, deed.faction, it.at) }
+  }
 
+  /** For a deed that is the whole Order's work, so no master's rank grows from it. */
+  fun credit(deed: FactionDeed, province: Int) {
+    val points = config.deeds.pointsFor(deed)
     val week = weeks.current()
     jobs.submit(key = deed.faction) { tallies.add(deed, province, week, points) }
   }

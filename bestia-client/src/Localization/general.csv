@@ -1513,6 +1513,7 @@ SKILLS_PASSIVE,Passive: always on once learned
 SKILLS_COPIED,"Copied with Plagiarism: one cast, then it is gone."
 SKILLS_FROM_ESSENCE,"From a Learned Trick essence you wear: yours while you wear it."
 SKILLS_FROM_ESSENCE_BESTIA,"From a Learned Trick essence it wears: its own while it wears it."
+SKILLS_FROM_ORDER,"A rite of your Order: yours while you stay sworn."
 SKILLS_ACTIVE,Active
 SKILLS_TARGET_GROUND,Active: aimed at the ground
 SKILLS_TARGET_AOE_GROUND,Active: hits an area on the ground
@@ -1749,6 +1750,8 @@ ERROR_FACTION_NOVITIATE_ELSEWHERE,You already walk the Novitiate of another Orde
 ERROR_FACTION_NOTHING_TO_OFFER,You carry nothing the Envoy asked for.
 ERROR_FACTION_NOT_SWORN,You are sworn to no Order.
 ERROR_FACTION_SIGIL_NOT_WORN,The rite needs the Sigil of Redemption. You must wear it.
+ERROR_FACTION_RITE_NEEDS_CHARGE,This rite needs the charge of a ritual.
+ERROR_FACTION_NOT_A_RIFT_GATE,Cast it at the gate of an open rift.
 ERROR_STRUCTURE_NEEDS_SETTLEMENT,This can only be built in a town.
 ERROR_STRUCTURE_TOO_FAR_FROM_TOWN,Build closer to the city sign or to a building of this town.
 ERROR_STRUCTURE_TOO_CLOSE,Too close to another player's structure.

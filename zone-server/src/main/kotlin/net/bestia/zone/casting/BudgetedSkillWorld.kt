@@ -676,6 +676,12 @@ class BudgetedSkillWorld(
     services.omenReading?.read(world, casterId, level)
   }
 
+  override fun kindleRift(targetId: EntityId): Boolean {
+    budget.charge()
+
+    return services.riftKindling?.kindle(world, targetId, casterId) ?: false
+  }
+
   override fun senseMonster(targetId: EntityId): Boolean {
     budget.charge()
 

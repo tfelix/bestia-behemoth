@@ -104,6 +104,9 @@ faction:
   covenant-week-days: 7
   deeds:
     rift-sealed: 10
+    store-raised: 5
+    rift-kindled: 4
+    kindled-rift-collapsed: 10
 
 stronghold:
   min-awake-seeds: 4

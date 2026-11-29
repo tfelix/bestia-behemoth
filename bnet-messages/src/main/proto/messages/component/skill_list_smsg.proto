@@ -28,4 +28,6 @@ message SkillListEntry {
   bool temporary = 4;
   // Granted by a worn Learned Trick essence for as long as it is worn, rather than learned.
   bool from_essence = 5;
+  // Held by the master's Order, like Kindle, for as long as it stays sworn, rather than learned.
+  bool from_order = 6;
 }

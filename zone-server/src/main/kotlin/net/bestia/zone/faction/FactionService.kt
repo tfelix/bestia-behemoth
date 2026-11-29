@@ -2,6 +2,7 @@ package net.bestia.zone.faction
 
 import net.bestia.worldgen.core.Faction
 import net.bestia.zone.battle.ecs.level.Level
+import net.bestia.zone.casting.plagiarism.SkillListPush
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.identity.ecs.FactionMembership
 import net.bestia.zone.util.EntityId
@@ -14,6 +15,7 @@ import java.time.Duration
 class FactionService(
   private val config: FactionConfig,
   private val clock: Clock = Clock.systemUTC(),
+  private val skillLists: SkillListPush? = null,
 ) {
 
   enum class Refusal {
@@ -42,6 +44,8 @@ class FactionService(
     refusalToSwear(world, master)?.let { return it }
 
     world.add(master, FactionMembership(faction = faction, swornAt = clock.instant()))
+    // An Order's rites come and go with the oath, see FactionSkillGrant.
+    skillLists?.push(world, master)
     return null
   }
 
@@ -52,6 +56,7 @@ class FactionService(
     }
 
     world.add(master, FactionMembership(unswornUntil = clock.instant().plus(unswornFor)))
+    skillLists?.push(world, master)
     return true
   }
 

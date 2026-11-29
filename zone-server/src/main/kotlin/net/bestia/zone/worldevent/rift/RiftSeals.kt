@@ -68,7 +68,7 @@ class RiftSeals(
     rift.reservoir = 0.0
     rift.sealWindowEndsAtSecond = 0
     rift.phase = Phase.SEALED
-    events.publishEvent(RiftSealedEvent(rift.id, rift.provinceIndex, world.get(gate, RiftSealer::class)?.casterId))
+    events.publishEvent(RiftSealedEvent(rift.id, rift.provinceIndex, world.get(gate, RiftSealer::class)?.casterId, at))
   }
 
   private fun missed(world: World, rift: StoredRift, gate: EntityId) {
