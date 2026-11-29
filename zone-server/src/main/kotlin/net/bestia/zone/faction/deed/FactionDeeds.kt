@@ -1,5 +1,6 @@
 package net.bestia.zone.faction.deed
 
+import net.bestia.worldgen.core.Faction
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.faction.FactionConfig
 import net.bestia.zone.faction.FactionService
@@ -34,38 +35,43 @@ class FactionDeeds(
 
   fun record(world: World, actor: EntityId, deed: FactionDeed, province: Int, site: DeedSite? = null) {
     val master = masters.masterEntityOf(world, actor) ?: return
-    val membership = world.get(master, FactionMembership::class) ?: return
-    if (membership.faction != deed.faction) {
+    val faction = world.get(master, FactionMembership::class)?.faction ?: return
+    if (deed.faction != null && deed.faction != faction) {
       return
     }
 
     factions.addRankPoints(world, master, config.deeds.pointsFor(deed).toLong())
-    credit(deed, province)
+    credit(deed, province, faction)
     world.get(master, Master::class)?.masterId?.let { masterId ->
       val week = weeks.current()
-      jobs.submit(key = deed.faction) { attendance.attend(week, deed.faction, masterId) }
+      jobs.submit(key = faction) { attendance.attend(week, faction, masterId) }
     }
-    site?.let { warZones.siteDeed(it.key, deed.faction, it.at) }
+    site?.let { warZones.siteDeed(it.key, faction, it.at) }
   }
 
-  /** For a deed that is the whole Order's work, so no master's rank grows from it. */
-  fun credit(deed: FactionDeed, province: Int) {
+  /** For a deed that is the whole Order's work, so no master's rank grows from it. [faction] for any Order's deed. */
+  fun credit(deed: FactionDeed, province: Int, faction: Faction = orderOf(deed)) {
     val points = config.deeds.pointsFor(deed)
     val week = weeks.current()
-    jobs.submit(key = deed.faction) {
-      tallies.add(deed, province, week, points)
+    jobs.submit(key = faction) {
+      tallies.add(deed, faction, province, week, points)
       influence.refresh()
     }
   }
 
   /** [credit], worth more where a rival Order did deeds in [province] this week. */
   fun creditContested(deed: FactionDeed, province: Int) {
+    val faction = orderOf(deed)
     val points = config.deeds.pointsFor(deed)
     val factor = config.deeds.contestedFactor
     val week = weeks.current()
-    jobs.submit(key = deed.faction) {
-      tallies.addContested(deed, province, week, points, factor)
+    jobs.submit(key = faction) {
+      tallies.addContested(deed, faction, province, week, points, factor)
       influence.refresh()
     }
+  }
+
+  private fun orderOf(deed: FactionDeed): Faction {
+    return requireNotNull(deed.faction) { "$deed can be any Order's: say which" }
   }
 }

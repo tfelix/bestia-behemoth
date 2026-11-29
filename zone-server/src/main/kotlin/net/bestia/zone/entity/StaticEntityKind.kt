@@ -243,7 +243,10 @@ enum class StaticEntityKind {
   FORAGE_PATCH,
 
   /** A Cornerstone a member of an Order put down: the site its Order raises a temple on, see `faction/temple`. */
-  TEMPLE_SITE;
+  TEMPLE_SITE,
+
+  /** An Order's finished temple, raised as an entity with health like the Empyrite, see `faction/temple`. */
+  TEMPLE;
 
   /** A scar the mana left, which nothing may break. */
   val isOmen: Boolean get() = name.startsWith("OMEN_")

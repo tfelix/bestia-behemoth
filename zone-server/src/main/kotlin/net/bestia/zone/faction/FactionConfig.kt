@@ -44,6 +44,9 @@ data class FactionConfig(
       mapOf("gold_bar" to 10, "mana_crystal" to 30, "cut_stone" to 100),
     ),
     /** What every unit handed over for a temple pays its giver. */
+    /** A finished temple's health and defense. */
+    val hp: Int = 30_000,
+    val defense: Int = 60,
     val expPerUnit: Int = 15,
     val rankPointsPerUnit: Long = 1,
   )
@@ -124,6 +127,8 @@ data class FactionConfig(
     val kindledRiftCollapsed: Int = 10,
     val riftTempered: Int = 3,
     val storeBroken: Int = 5,
+    val templeBuilt: Int = 50,
+    val templeStanding: Int = 20,
     /** A deed of the Circle counts this many times where rivals did deeds in the province that week. */
     val contestedFactor: Int = 2,
   ) {
@@ -136,6 +141,8 @@ data class FactionConfig(
         FactionDeed.KINDLED_RIFT_COLLAPSED -> kindledRiftCollapsed
         FactionDeed.RIFT_TEMPERED -> riftTempered
         FactionDeed.STORE_BROKEN -> storeBroken
+        FactionDeed.TEMPLE_BUILT -> templeBuilt
+        FactionDeed.TEMPLE_STANDING -> templeStanding
       }
     }
   }

@@ -109,6 +109,8 @@ faction:
     kindled-rift-collapsed: 10
     rift-tempered: 3
     store-broken: 5
+    temple-built: 50
+    temple-standing: 20
     contested-factor: 2
   # A province's dominant Order holds the most influence there: its deeds, older weeks worth less (factions.md).
   influence:
@@ -137,6 +139,8 @@ faction:
       - { cut_stone: 200, plank: 120, nails: 60 }
       - { brick: 300, iron_ingot: 60, glass: 40 }
       - { gold_bar: 10, mana_crystal: 30, cut_stone: 100 }
+    hp: 30000
+    defense: 60
     exp-per-unit: 15
     rank-points-per-unit: 1
   advantage:
