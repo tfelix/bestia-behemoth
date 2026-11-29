@@ -70,7 +70,8 @@ export const CONDITIONS: Record<string, { name: string; takesThreshold: boolean;
 	BAG_ABOVE: { name: 'Bag fuller than', takesThreshold: true, actions: ['HAUL_NOW'] },
 	NIGHT: { name: 'It is night', takesThreshold: false, actions: ['REST_AT_HOME', 'KEEP_WORKING'] },
 	DAY: { name: 'It is day', takesThreshold: false, actions: ['REST_AT_HOME', 'KEEP_WORKING'] },
-	STRONGER_FOE_IN_SIGHT: { name: 'A stronger foe is in sight', takesThreshold: false, actions: ['RETREAT', 'HOLD_GROUND'] }
+	STRONGER_FOE_IN_SIGHT: { name: 'A stronger foe is in sight', takesThreshold: false, actions: ['RETREAT', 'HOLD_GROUND'] },
+	STORM: { name: 'A storm is here', takesThreshold: false, actions: ['SHELTER', 'KEEP_WORKING'] }
 };
 
 export const ACTION_NAME: Record<string, string> = {
@@ -80,7 +81,8 @@ export const ACTION_NAME: Record<string, string> = {
 	RETREAT: 'retreat',
 	HAUL_NOW: 'haul to the chest now',
 	KEEP_WORKING: 'keep working',
-	HOLD_GROUND: 'hold the ground'
+	HOLD_GROUND: 'hold the ground',
+	SHELTER: 'take shelter'
 };
 
 /** Everything the orders form edits. Numbers are a bestia's own while it follows a preset. */

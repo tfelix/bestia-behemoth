@@ -5,8 +5,8 @@ class_name OrderVocabulary
 ## all of it again; this only keeps the window from offering what it would refuse.
 
 enum Job { UNSET, GUARD, REST, GATHER, CRAFT, MINE }
-enum Condition { UNSET, STAMINA_BELOW, HEALTH_BELOW, BAG_ABOVE, NIGHT, DAY, STRONGER_FOE_IN_SIGHT }
-enum Action { UNSET, EAT, REST_AT_HOME, HEAL, RETREAT, HAUL_NOW, KEEP_WORKING, HOLD_GROUND }
+enum Condition { UNSET, STAMINA_BELOW, HEALTH_BELOW, BAG_ABOVE, NIGHT, DAY, STRONGER_FOE_IN_SIGHT, STORM }
+enum Action { UNSET, EAT, REST_AT_HOME, HEAL, RETREAT, HAUL_NOW, KEEP_WORKING, HOLD_GROUND, SHELTER }
 enum GatherCategory { UNSET, LOOSE, PLANT, TREE, CRYSTAL }
 
 ## The PlaceKind ordinals of order_book_smsg.proto.
@@ -47,6 +47,7 @@ const _ACTIONS_OF := {
 	Condition.NIGHT: [Action.REST_AT_HOME, Action.KEEP_WORKING],
 	Condition.DAY: [Action.REST_AT_HOME, Action.KEEP_WORKING],
 	Condition.STRONGER_FOE_IN_SIGHT: [Action.RETREAT, Action.HOLD_GROUND],
+	Condition.STORM: [Action.SHELTER, Action.KEEP_WORKING],
 }
 
 const _TAKES_THRESHOLD: Array[int] = [Condition.STAMINA_BELOW, Condition.HEALTH_BELOW, Condition.BAG_ABOVE]
