@@ -925,7 +925,13 @@ namespace BestiaBehemothClient.Game.World
       {
         PlaceholderWidth = 0.5f, PlaceholderColour = new Color(0.72f, 0.30f, 0.28f), Collectible = true,
         Action = PropAction.Collect
-      } // FORAGE_PATCH
+      }, // FORAGE_PATCH
+
+      // An Order's temple site: a grey stone footing until temples have models.
+      new Kind
+      {
+        PlaceholderWidth = 2.4f, PlaceholderColour = new Color(0.62f, 0.62f, 0.66f), StructureHeight = 1.5f
+      } // TEMPLE_SITE
     };
 
     /// <summary>

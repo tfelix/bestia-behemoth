@@ -2277,3 +2277,7 @@ CITADEL_BANISHMENT_SCROLL,Banished from the Citadel
 CITADEL_BANISHMENT_SCROLL_DESC,"A scroll sealed in black wax: the rite of Banished from the Citadel.
 
 Read it while you wear the Sigil of Redemption, and your Order lets you go. The sigil is spent. For a long time afterwards, you are unsworn: your attributes are halved, and no Order takes you."
+TEMPLE_CORNERSTONE,Temple Cornerstone
+TEMPLE_CORNERSTONE_DESC,"A dressed block of stone, cut with your Order's sign. An Envoy of your Order gives it to you for free.
+
+Put it down in the wild, and your Order can raise a temple there: one per Order in each province, never in a start province, and away from towns and other temples."

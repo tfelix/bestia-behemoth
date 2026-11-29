@@ -126,6 +126,12 @@ faction:
     max-step: 0.25
     exceeded-at: 1.3
   # Last world's Advantage Points become a buff: max-percent * (1 - exp(-points / curve-points)) (factions.md).
+  # A Cornerstone keeps its distance from towns and other temples; a site nobody works on crumbles (factions.md).
+  temples:
+    min-temple-distance-metres: 1500
+    min-town-distance-metres: 400
+    build-hours: 20
+    site-idle-hours: 72
   advantage:
     curve-points: 240
     max-percent: 20
