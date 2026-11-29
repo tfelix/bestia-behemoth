@@ -152,6 +152,7 @@ message SetBestiaAiConfigCMSG {
     MINE = 5;
     BUILD = 6;
     TRANSPORT = 7;
+    FOLLOW = 8;
   }
 
   enum Courage {

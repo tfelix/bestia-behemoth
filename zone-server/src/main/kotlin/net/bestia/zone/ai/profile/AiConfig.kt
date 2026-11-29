@@ -80,11 +80,11 @@ data class AiConfig(
   val isValid: Boolean
     get() {
       val fallbackFits = fallbackJob == null ||
-        (job.takesFallback && fallbackJob != job && fallbackJob != BestiaJob.REST && fallbackJob?.isBuilt == true)
+        (job.takesFallback && fallbackJob != job && fallbackJob?.isFallback == true)
       val rulesFit = rules.size <= OrderRule.MAX_RULES && rules.all { it.isValid }
       val routeFits = route.isValid && (route.isSet || BestiaJob.TRANSPORT !in listOf(job, fallbackJob))
 
-      return job.isBuilt && fallbackFits && rulesFit && careItems.isValid && gatherFilter.isValid && routeFits
+      return fallbackFits && rulesFit && careItems.isValid && gatherFilter.isValid && routeFits
     }
 
   companion object {
@@ -118,8 +118,6 @@ data class AiConfig(
  *
  * `KillAttacker` is in every job on purpose: self-defence is not an order a player gets to switch off, and an
  * owned creature that stood still while being killed would be a bug reported as one.
- *
- * Follow exists so a species' list can name it; no orders take it before [isBuilt].
  */
 enum class BestiaJob(
   val goalNames: Set<String>,
@@ -127,8 +125,8 @@ enum class BestiaJob(
   val workActions: List<String> = emptyList(),
   /** Whether it can run out of work, and so hand over to a fallback job. A guard and a resting bestia never do. */
   val takesFallback: Boolean = false,
-  /** False for a job whose goals are not written yet. */
-  val isBuilt: Boolean = true,
+  /** Whether it can be the work a bestia turns to: Rest is what it does anyway, and Follow needs its master there. */
+  val isFallback: Boolean = true,
 ) {
 
   /** Roam the area around home, engage anything hostile inside it, and walk back to its middle after a fight. */
@@ -139,7 +137,7 @@ enum class BestiaJob(
   ),
 
   /** Stay around home and look after itself: eat and sleep as needed. The default. */
-  REST(setOf("KillAttacker", "Wander", "ReturnHome", "EatVegetation", "Sleep")),
+  REST(setOf("KillAttacker", "Wander", "ReturnHome", "EatVegetation", "Sleep"), isFallback = false),
 
   /** Collect what grows and lies around home and carry it to the master's nearest chest. */
   GATHER(
@@ -185,7 +183,18 @@ enum class BestiaJob(
     workActions = listOf("deliver", "deliverToGuild", "stockFrom", "loadUp"),
     takesFallback = true,
   ),
-  FOLLOW(setOf("KillAttacker", "Wander", "ReturnHome", "Sleep"), takesFallback = true, isBuilt = false);
+
+  /**
+   * Stay close to the master while they play, and help in their fights. Its master offline, it walks to its named
+   * area, where the fallback job runs.
+   */
+  FOLLOW(
+    setOf("KillAttacker", "Wander", "ReturnHome", "Sleep"),
+    workGoals = listOf("StayNearMaster"),
+    workActions = listOf("followMaster"),
+    takesFallback = true,
+    isFallback = false,
+  );
 
   companion object {
     fun fromNameOrNull(name: String): BestiaJob? = entries.firstOrNull { it.name.equals(name, ignoreCase = true) }

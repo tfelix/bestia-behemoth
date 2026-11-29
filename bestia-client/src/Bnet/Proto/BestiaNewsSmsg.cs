@@ -111,7 +111,7 @@ namespace Bnet {
     private string kind_ = "";
     /// <summary>
     /// NEW_ORDERS, HAULED, WORK_PAUSED, QUEUE_FINISHED, ATTACKED, RETREATED, DIED, LOST, OUT_OF_FOOD, LOW_FOOD,
-    /// EVENT_SENSED, FIELD_EMPTY or FALLBACK_STARTED.
+    /// EVENT_SENSED, FIELD_EMPTY, FALLBACK_STARTED or FOLLOW_NO_HOME.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
