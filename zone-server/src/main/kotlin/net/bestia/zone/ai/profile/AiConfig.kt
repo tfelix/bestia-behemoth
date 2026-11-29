@@ -182,7 +182,7 @@ enum class BestiaJob(
   TRANSPORT(
     setOf("KillAttacker", "Wander", "ReturnHome", "Sleep"),
     workGoals = listOf("Deliver", "StockFrom", "LoadUp"),
-    workActions = listOf("deliver", "stockFrom", "loadUp"),
+    workActions = listOf("deliver", "deliverToGuild", "stockFrom", "loadUp"),
     takesFallback = true,
   ),
   FOLLOW(setOf("KillAttacker", "Wander", "ReturnHome", "Sleep"), takesFallback = true, isBuilt = false);

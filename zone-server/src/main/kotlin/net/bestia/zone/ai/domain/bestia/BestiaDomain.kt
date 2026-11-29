@@ -38,6 +38,7 @@ import net.bestia.zone.ai.domain.bestia.action.ShelterActionTemplate
 import net.bestia.zone.ai.domain.bestia.action.BuildSiteActionTemplate
 import net.bestia.zone.ai.domain.bestia.action.RepairStructureActionTemplate
 import net.bestia.zone.ai.domain.bestia.action.DeliverActionTemplate
+import net.bestia.zone.ai.domain.bestia.action.DeliverToGuildActionTemplate
 import net.bestia.zone.ai.domain.bestia.action.LoadUpActionTemplate
 import net.bestia.zone.ai.domain.bestia.action.StockFromActionTemplate
 import net.bestia.zone.ai.profile.TransportRoute
@@ -298,6 +299,9 @@ object BestiaDomain : AiDomainCatalogue {
   /** The two chests of its route; absent while either is gone. */
   val FROM_CHEST = StateKey<JobChest>("fromChest", observed = true)
   val TO_CHEST = StateKey<JobChest>("toChest", observed = true)
+
+  /** Where a route that ends in the guild storage hands its goods in, instead of [TO_CHEST]. */
+  val TO_STEWARD = StateKey<GuildStorageDrops.Steward>("toSteward", observed = true)
 
   /** Whether its bag holds cargo for the end of the route. */
   val CARGO_IN_BAG = StateKey<Boolean>("cargoInBag", observed = true)
@@ -892,6 +896,7 @@ object BestiaDomain : AiDomainCatalogue {
     /** How a carrier crosses a long route; null walks all of it. */
     val journeys: JourneyService? = null,
     val carryLabourSecondsPerTile: Float = 0f,
+    val guildDrops: GuildStorageDrops = GuildStorageDrops.NONE,
   )
 
   /**
@@ -918,6 +923,12 @@ object BestiaDomain : AiDomainCatalogue {
     "repairStructure" to { c -> RepairStructureActionTemplate(c.locomotion, c.repairs) },
     "loadUp" to { c -> LoadUpActionTemplate(c.locomotion, c.journeys, c.care, c.handover, c.aoi) },
     "stockFrom" to { c -> StockFromActionTemplate(c.locomotion, c.journeys, c.handover, c.aoi) },
+    "deliverToGuild" to { c ->
+      DeliverToGuildActionTemplate(
+        c.locomotion, c.journeys, c.guildDrops,
+        DeliverActionTemplate.Work(c.care, c.handover, c.aoi, c.news, c.identifierOf, c.labour, c.carryLabourSecondsPerTile),
+      )
+    },
     "deliver" to { c ->
       DeliverActionTemplate(
         c.locomotion, c.journeys,
