@@ -109,6 +109,10 @@ faction:
     kindled-rift-collapsed: 10
     rift-tempered: 3
     contested-factor: 2
+  # A province's dominant Order holds the most influence there: its deeds, older weeks worth less (factions.md).
+  influence:
+    weekly-decay: 0.8
+    ascendancy-percent: 3
 
 stronghold:
   min-awake-seeds: 4

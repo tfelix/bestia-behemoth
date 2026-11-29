@@ -136,6 +136,7 @@
  - UPKEEP wave 63: UnswornSystem [EverySeconds(seconds=10.0)]
  - UPKEEP wave 64: AttackWindowSystem [EverySeconds(seconds=10.0)]
  - UPKEEP wave 64: TownDecaySystem [EverySeconds(seconds=60.0)]
+ - UPKEEP wave 64: AscendancySystem [EverySeconds(seconds=5.0)]
  - PERSIST wave 65: ChunkEditPersistSystem [EverySeconds(seconds=10.0)]
  - PERSIST wave 65: ManaPersistSystem [EverySeconds(seconds=300.0)]
  - PERSIST wave 65: StructureWearSystem [EverySeconds(seconds=1.0)]

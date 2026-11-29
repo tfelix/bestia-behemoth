@@ -6,6 +6,7 @@ import io.mockk.verify
 import net.bestia.worldgen.core.Faction
 import net.bestia.zone.ecs.core.testWorld
 import net.bestia.zone.faction.FactionConfig
+import net.bestia.zone.faction.influence.FactionInfluence
 import net.bestia.zone.faction.warzone.WarZones
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.identity.ecs.Account
@@ -28,7 +29,8 @@ class FactionDeedsTest {
     every { submit(any(), any()) } answers { secondArg<() -> Unit>().invoke() }
   }
   private val warZones = mockk<WarZones>(relaxed = true)
-  private val sut = FactionDeeds(FactionConfig(), weeks, tallies, warZones, jobs, sessions)
+  private val influence = mockk<FactionInfluence>(relaxed = true)
+  private val sut = FactionDeeds(FactionConfig(), weeks, tallies, warZones, influence, jobs, sessions)
 
   @Test
   fun `a member's deed goes to the Order's tally for this week and to the master's rank`() {
@@ -57,6 +59,7 @@ class FactionDeedsTest {
     sut.credit(FactionDeed.KINDLED_RIFT_COLLAPSED, province = 7)
 
     verify { tallies.add(FactionDeed.KINDLED_RIFT_COLLAPSED, 7, 2, 10) }
+    verify { influence.refresh() }
   }
 
   @Test
