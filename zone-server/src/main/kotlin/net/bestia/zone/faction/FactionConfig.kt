@@ -61,6 +61,16 @@ data class FactionConfig(
       mapOf("brick" to 900, "iron_ingot" to 180, "glass" to 120),
       mapOf("gold_bar" to 30, "mana_crystal" to 90, "cut_stone" to 300),
     ),
+    /** How far from its temple a member may cast the temple's skills, in tiles. */
+    val reachTiles: Long = 20,
+    /** A member who prays at its temple gets this share of its Order's signature strength for an hour. */
+    val blessingPercent: Int = 2,
+    /** What a temple rite moves: mana motes, over this radius in metres around the temple. */
+    val riteMotes: Double = 3_000.0,
+    val riteRadiusMetres: Double = 1_500.0,
+    /** The Circle's band: Counterweight moves the mana toward it. */
+    val manaBandLow: Double = 0.45,
+    val manaBandHigh: Double = 0.55,
     /** What every unit handed over for a temple pays its giver. */
     val expPerUnit: Int = 15,
     val rankPointsPerUnit: Long = 1,
@@ -146,6 +156,7 @@ data class FactionConfig(
     val templeStanding: Int = 20,
     val templeRazed: Int = 60,
     val citadelStanding: Int = 60,
+    val templeRite: Int = 8,
     /** A deed of the Circle counts this many times where rivals did deeds in the province that week. */
     val contestedFactor: Int = 2,
   ) {
@@ -162,6 +173,7 @@ data class FactionConfig(
         FactionDeed.TEMPLE_STANDING -> templeStanding
         FactionDeed.TEMPLE_RAZED -> templeRazed
         FactionDeed.CITADEL_STANDING -> citadelStanding
+        FactionDeed.TEMPLE_RITE -> templeRite
       }
     }
   }

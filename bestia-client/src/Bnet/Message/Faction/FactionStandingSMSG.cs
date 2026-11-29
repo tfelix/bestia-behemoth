@@ -18,6 +18,8 @@ namespace BestiaBehemothClient.Bnet.Message.Faction
     /// <summary>0 when the Circle opposes nobody this week.</summary>
     [Export] public int CircleOpposes { get; set; }
     [Export] public Godot.Collections.Array<int> Ascendant { get; set; } = [];
+    /// <summary>Where the world stands against its life span, in percent; 0 unless the World Gauge was read.</summary>
+    [Export] public int TPercent { get; set; }
 
     public static FactionStandingSMSG FromProto(global::Bnet.FactionStandingSMSG proto)
     {
@@ -30,6 +32,7 @@ namespace BestiaBehemothClient.Bnet.Message.Faction
         Week = proto.Week,
         Foothold = proto.Foothold,
         CircleOpposes = (int)proto.CircleOpposes,
+        TPercent = proto.TPercent,
       };
       foreach (var bar in proto.Bars)
       {

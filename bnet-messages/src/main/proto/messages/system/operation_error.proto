@@ -680,6 +680,10 @@ enum OpError {
   CITADEL_NEEDS_TEMPLES = 459;
   // The Order already raises or keeps its one citadel.
   CITADEL_EXISTS = 460;
+  // A temple skill is cast at a temple of the caster's Order, and none is near.
+  TEMPLE_NOT_NEAR = 461;
+  // The caster's Order has no standing temple to walk to.
+  TEMPLE_NONE = 462;
 }
 
 message OperationError {

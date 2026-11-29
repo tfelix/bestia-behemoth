@@ -21,4 +21,6 @@ enum class FactionDeed(val faction: Faction?) {
   TEMPLE_RAZED(null),
   /** Every Covenant week an Order's citadel stands: a large influence in its province. */
   CITADEL_STANDING(null),
+  /** A Flux Rite, Quiet Rite or Counterweight held at the Order's temple. */
+  TEMPLE_RITE(null),
 }

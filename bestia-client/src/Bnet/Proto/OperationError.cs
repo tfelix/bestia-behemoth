@@ -26,7 +26,7 @@ namespace Bnet {
           string.Concat(
             "CiVtZXNzYWdlcy9zeXN0ZW0vb3BlcmF0aW9uX2Vycm9yLnByb3RvEgRibmV0",
             "IjsKDk9wZXJhdGlvbkVycm9yEhsKBGNvZGUYASABKA4yDS5ibmV0Lk9wRXJy",
-            "b3ISDAoEYXJncxgCIAMoCSq1QAoHT3BFcnJvchIdChlNQVNURVJfTkFNRV9B",
+            "b3ISDAoEYXJncxgCIAMoCSrdQAoHT3BFcnJvchIdChlNQVNURVJfTkFNRV9B",
             "TFJFQURZX1RBS0VOEAASHgoaTUFTVEVSX01BWF9NQVNURVJTX1JFQUNIRUQQ",
             "ARIXChNNQVNURVJfSU5WQUxJRF9OQU1FEAISGAoUTUFTVEVSX0dFTkVSQUxf",
             "RVJST1IQAxIcChhFUVVJUF9TTE9UX05PVF9BVkFJTEFCTEUQBBIYChRFUVVJ",
@@ -209,8 +209,9 @@ namespace Bnet {
             "UExFX1RPT19DTE9TRV9UT19URU1QTEUQyAMSHQoYVEVNUExFX1RPT19DTE9T",
             "RV9UT19UT1dOEMkDEh4KGVRFTVBMRV9DQU5OT1RfQUZGT1JEX1NURVAQygMS",
             "GgoVQ0lUQURFTF9ORUVEU19URU1QTEVTEMsDEhMKDkNJVEFERUxfRVhJU1RT",
-            "EMwDIgQILhAuKhJTSE9QX1RSRUFTVVJZX0ZVTExCLAoVbmV0LmJlc3RpYS5i",
-            "bmV0LnByb3RvQhNPcGVyYXRpb25FcnJvclByb3RvYgZwcm90bzM="));
+            "EMwDEhQKD1RFTVBMRV9OT1RfTkVBUhDNAxIQCgtURU1QTEVfTk9ORRDOAyIE",
+            "CC4QLioSU0hPUF9UUkVBU1VSWV9GVUxMQiwKFW5ldC5iZXN0aWEuYm5ldC5w",
+            "cm90b0ITT3BlcmF0aW9uRXJyb3JQcm90b2IGcHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Bnet.OpError), }, null, new pbr::GeneratedClrTypeInfo[] {
@@ -1357,6 +1358,14 @@ namespace Bnet {
     /// The Order already raises or keeps its one citadel.
     /// </summary>
     [pbr::OriginalName("CITADEL_EXISTS")] CitadelExists = 460,
+    /// <summary>
+    /// A temple skill is cast at a temple of the caster's Order, and none is near.
+    /// </summary>
+    [pbr::OriginalName("TEMPLE_NOT_NEAR")] TempleNotNear = 461,
+    /// <summary>
+    /// The caster's Order has no standing temple to walk to.
+    /// </summary>
+    [pbr::OriginalName("TEMPLE_NONE")] TempleNone = 462,
   }
 
   #endregion

@@ -30,15 +30,16 @@ namespace Bnet {
             "Eh0KBGtpbmQYASABKA4yDy5ibmV0LlNlbnNlS2luZBITCgtlYXN0X21ldHJl",
             "cxgCIAEoARIUCgxub3J0aF9tZXRyZXMYAyABKAESDQoFbGFiZWwYBCABKAkS",
             "DgoGcmVmX2lkGAUgASgDEhQKDGRlcHRoX21ldHJlcxgGIAEoAhITCgtzaXpl",
-            "X21ldHJlcxgHIAEoAhINCgV2YWd1ZRgIIAEoCCq1AgoJU2Vuc2VLaW5kEg0K",
+            "X21ldHJlcxgHIAEoAhINCgV2YWd1ZRgIIAEoCCrKAgoJU2Vuc2VLaW5kEg0K",
             "CVNFTlNFX09SRRAAEg8KC1NFTlNFX0hFUkJTEAESEAoMU0VOU0VfVElNQkVS",
             "EAISDgoKU0VOU0VfR0FNRRADEhAKDFNFTlNFX0hPTExPVxAEEg4KClNFTlNF",
             "X01BTkEQBRIXChNTRU5TRV9CSU5ESU5HX0ZJUkVEEAYSHQoZU0VOU0VfRU1Q",
             "WVJJVEVfU0VFRF9GT1VORBAHEhcKE1NFTlNFX0VNUFlSSVRFX1NFRUQQCBIO",
             "CgpTRU5TRV9PTUVOEAkSDwoLU0VOU0VfRVZFTlQQChIUChBTRU5TRV9TRUFM",
             "X1NUT05FEAsSEwoPU0VOU0VfUklGVF9LTk9UEAwSFgoSU0VOU0VfTUFOQV9N",
-            "RUFTVVJFEA0SDwoLU0VOU0VfUkFMTFkQDkIsChVuZXQuYmVzdGlhLmJuZXQu",
-            "cHJvdG9CE1NlbnNlTWFya3NTbXNnUHJvdG9iBnByb3RvMw=="));
+            "RUFTVVJFEA0SDwoLU0VOU0VfUkFMTFkQDhITCg9TRU5TRV9PUEVOX1JJRlQQ",
+            "D0IsChVuZXQuYmVzdGlhLmJuZXQucHJvdG9CE1NlbnNlTWFya3NTbXNnUHJv",
+            "dG9iBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Bnet.SenseKind), }, null, new pbr::GeneratedClrTypeInfo[] {
@@ -99,6 +100,10 @@ namespace Bnet {
     /// A member of the receiver's Order calls a rally to this spot. The label is the member's name.
     /// </summary>
     [pbr::OriginalName("SENSE_RALLY")] SenseRally = 14,
+    /// <summary>
+    /// An open rift, shown by Eternity's Vigil. ref_id is how often Chaos kindled it.
+    /// </summary>
+    [pbr::OriginalName("SENSE_OPEN_RIFT")] SenseOpenRift = 15,
   }
 
   #endregion

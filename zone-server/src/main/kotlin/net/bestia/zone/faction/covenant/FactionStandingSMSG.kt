@@ -1,12 +1,12 @@
-package net.bestia.zone.faction.net
+package net.bestia.zone.faction.covenant
 
 import net.bestia.bnet.proto.EnvelopeProto
 import net.bestia.bnet.proto.FactionStandingSmsgProto
 import net.bestia.bnet.proto.FactionStandingSmsgProto.CovenantResultId
 import net.bestia.worldgen.core.Faction
-import net.bestia.zone.faction.covenant.CovenantProgress
+import net.bestia.zone.faction.FactionConfig
 import net.bestia.zone.faction.toWireId
-import net.bestia.zone.faction.covenant.CovenantResult
+import net.bestia.zone.identity.ecs.FactionMembership
 import net.bestia.zone.message.SMSG
 
 /** The master's rank and the running Covenant week, for the Order window. */
@@ -17,6 +17,8 @@ data class FactionStandingSMSG(
   /** 0 at the highest rank. */
   val nextRankPoints: Long,
   val week: CovenantProgress.Week,
+  /** Where the world stands against its life span, in percent; 0 unless World Gauge or True Hour read it. */
+  val tPercent: Int = 0,
 ) : SMSG {
 
   override fun toBnetEnvelope(): EnvelopeProto.Envelope {
@@ -28,6 +30,7 @@ data class FactionStandingSMSG(
       .setWeek(week.week)
       .setFoothold(week.foothold)
       .setCircleOpposes(week.opposedByCircle.toWireId())
+      .setTPercent(tPercent)
     week.globallyAscendant.forEach { message.addAscendant(it.toWireId()) }
     for (bar in week.bars) {
       message.addBars(
@@ -52,6 +55,16 @@ data class FactionStandingSMSG(
       CovenantResult.MISSED -> CovenantResultId.COVENANT_MISSED
       CovenantResult.MET -> CovenantResultId.COVENANT_MET
       CovenantResult.EXCEEDED -> CovenantResultId.COVENANT_EXCEEDED
+    }
+  }
+
+  companion object {
+    /** The standing of the master with [membership]; rank and the next rank's points only for a sworn one. */
+    fun of(membership: FactionMembership, config: FactionConfig, week: CovenantProgress.Week, tPercent: Int = 0): FactionStandingSMSG {
+      val rank = if (membership.isSworn) config.rankFor(membership.rankPoints) else 0
+      val nextRankPoints = if (membership.isSworn) config.rankPoints.getOrNull(rank) ?: 0 else 0
+
+      return FactionStandingSMSG(membership.faction, rank, membership.rankPoints, nextRankPoints, week, tPercent)
     }
   }
 }

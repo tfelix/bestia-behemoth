@@ -15,6 +15,7 @@ var _rank_points: Label
 var _week: Label
 var _bars: VBoxContainer
 var _reading: Label
+var _gauge: Label
 
 
 func _ready() -> void:
@@ -47,6 +48,9 @@ func _build() -> void:
 	_reading = UiStyle.label("", 12, UiStyle.MUTED)
 	_reading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	layout.add_child(_reading)
+	_gauge = UiStyle.label("", 13, UiStyle.ACCENT)
+	_gauge.visible = false
+	layout.add_child(_gauge)
 
 
 func _on_visibility_changed() -> void:
@@ -62,6 +66,10 @@ func _show(message: FactionStandingSMSG) -> void:
 	for bar in message.Bars:
 		_bars.add_child(_bar_row(bar, message.Ascendant.has(bar.Faction)))
 	_reading.text = _reading_of(message)
+	# Only the World Gauge and True Hour read T; a plain look at the window keeps the last reading.
+	if message.TPercent > 0:
+		_gauge.text = tr("WORLD_GAUGE_T") % message.TPercent
+		_gauge.visible = true
 
 
 func _show_rank(message: FactionStandingSMSG) -> void:
