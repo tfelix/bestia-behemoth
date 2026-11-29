@@ -140,6 +140,7 @@ class ZoneEventRelay(
         orders.careItems,
         orders.gatherFilter,
         orders.staysOutOfFights,
+        orders.route,
       )
     )
   }

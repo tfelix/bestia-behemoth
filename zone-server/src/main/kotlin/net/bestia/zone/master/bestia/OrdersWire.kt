@@ -6,6 +6,7 @@ import net.bestia.bnet.proto.SetBestiaAiConfigCmsgProto.SetBestiaAiConfigCMSG.Co
 import net.bestia.bnet.proto.SetBestiaAiConfigCmsgProto.SetBestiaAiConfigCMSG.GatherFilter as WireGatherFilter
 import net.bestia.bnet.proto.SetBestiaAiConfigCmsgProto.SetBestiaAiConfigCMSG.Job
 import net.bestia.bnet.proto.SetBestiaAiConfigCmsgProto.SetBestiaAiConfigCMSG.Overrides
+import net.bestia.bnet.proto.SetBestiaAiConfigCmsgProto.SetBestiaAiConfigCMSG.Route as WireRoute
 import net.bestia.bnet.proto.SetBestiaAiConfigCmsgProto.SetBestiaAiConfigCMSG.Rule
 import net.bestia.zone.ai.profile.AiConfig
 import net.bestia.zone.ai.profile.BestiaJob
@@ -13,6 +14,7 @@ import net.bestia.zone.ai.profile.Courage
 import net.bestia.zone.ai.profile.GatherFilter
 import net.bestia.zone.ai.profile.OrderOverrides
 import net.bestia.zone.ai.profile.OrderRule
+import net.bestia.zone.ai.profile.TransportRoute
 import net.bestia.zone.item.care.CareItems
 import net.bestia.zone.prop.GatherCategory
 
@@ -34,6 +36,7 @@ object OrdersWire {
     careItems: WireCareItems,
     gatherFilter: WireGatherFilter,
     staysOutOfFights: Boolean,
+    route: WireRoute,
   ): AiConfig? {
     val mainJob = BestiaJob.fromNameOrNull(job.name) ?: return null
     val step = Courage.fromNameOrNull(courage.name) ?: return null
@@ -43,7 +46,7 @@ object OrdersWire {
 
     val orders = AiConfig(
       mainJob, step, fallback, overridesFrom(overrides), lines, areaPlaceId, chestPlaceId, careItemsFrom(careItems),
-      filter, staysOutOfFights,
+      filter, staysOutOfFights, routeFrom(route),
     )
 
     return orders.takeIf { it.isValid }
@@ -56,6 +59,7 @@ object OrdersWire {
     sheet.careItems,
     sheet.gatherFilter,
     staysOutOfFights = false,
+    sheet.route,
   )
 
   fun sheetOf(orders: AiConfig): OrderSheet {
@@ -67,6 +71,7 @@ object OrdersWire {
       .addAllRules(rulesTo(orders.rules))
       .setCareItems(careItemsTo(orders.careItems))
       .setGatherFilter(gatherFilterTo(orders.gatherFilter))
+      .setRoute(routeTo(orders.route))
     orders.areaPlaceId?.let(sheet::setAreaPlaceId)
     orders.chestPlaceId?.let(sheet::setChestPlaceId)
 
@@ -129,6 +134,31 @@ object OrdersWire {
       .addAllSkip(filter.skip.sorted().map { WireGatherFilter.GatherCategory.valueOf(it.name) })
       .addAllOnlyItems(filter.onlyItems)
       .build()
+  }
+
+  fun routeFrom(wire: WireRoute): TransportRoute {
+    return TransportRoute(
+      fromPlaceId = wire.takeIf { it.hasFromPlaceId() }?.fromPlaceId,
+      toPlaceId = wire.takeIf { it.hasToPlaceId() }?.toPlaceId,
+      toGuildStorage = wire.toGuildStorage,
+      carry = wire.carryList.toList(),
+      keepItemId = wire.takeIf { it.hasKeepItemId() }?.keepItemId,
+      keepAmount = wire.keepAmount,
+      leaveWhen = TransportRoute.LeaveWhen.valueOf(wire.leaveWhen.name),
+    )
+  }
+
+  fun routeTo(route: TransportRoute): WireRoute {
+    val wire = WireRoute.newBuilder()
+      .setToGuildStorage(route.toGuildStorage)
+      .addAllCarry(route.carry)
+      .setKeepAmount(route.keepAmount)
+      .setLeaveWhen(WireRoute.LeaveWhen.valueOf(route.leaveWhen.name))
+    route.fromPlaceId?.let(wire::setFromPlaceId)
+    route.toPlaceId?.let(wire::setToPlaceId)
+    route.keepItemId?.let(wire::setKeepItemId)
+
+    return wire.build()
   }
 
   fun overridesTo(overrides: OrderOverrides): Overrides {

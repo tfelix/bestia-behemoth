@@ -25,7 +25,7 @@ namespace Bnet {
       byte[] descriptorData = global::System.Convert.FromBase64String(
           string.Concat(
             "Ci9tZXNzYWdlcy9tYXN0ZXIvc2V0X2Jlc3RpYV9haV9jb25maWdfY21zZy5w",
-            "cm90bxIEYm5ldCKbDgoVU2V0QmVzdGlhQWlDb25maWdDTVNHEhgKEHBsYXll",
+            "cm90bxIEYm5ldCKOEQoVU2V0QmVzdGlhQWlDb25maWdDTVNHEhgKEHBsYXll",
             "cl9iZXN0aWFfaWQYASABKAQSLAoDam9iGAUgASgOMh8uYm5ldC5TZXRCZXN0",
             "aWFBaUNvbmZpZ0NNU0cuSm9iEjQKB2NvdXJhZ2UYBiABKA4yIy5ibmV0LlNl",
             "dEJlc3RpYUFpQ29uZmlnQ01TRy5Db3VyYWdlEjUKDGZhbGxiYWNrX2pvYhgH",
@@ -37,42 +37,51 @@ namespace Bnet {
             "EjkKCmNhcmVfaXRlbXMYDSABKAsyJS5ibmV0LlNldEJlc3RpYUFpQ29uZmln",
             "Q01TRy5DYXJlSXRlbXMSPwoNZ2F0aGVyX2ZpbHRlchgOIAEoCzIoLmJuZXQu",
             "U2V0QmVzdGlhQWlDb25maWdDTVNHLkdhdGhlckZpbHRlchIbChNzdGF5c19v",
-            "dXRfb2ZfZmlnaHRzGA8gASgIGs4DCgRSdWxlEj0KCWNvbmRpdGlvbhgBIAEo",
-            "DjIqLmJuZXQuU2V0QmVzdGlhQWlDb25maWdDTVNHLlJ1bGUuQ29uZGl0aW9u",
-            "EhYKCXRocmVzaG9sZBgCIAEoBUgAiAEBEjcKBmFjdGlvbhgDIAEoDjInLmJu",
-            "ZXQuU2V0QmVzdGlhQWlDb25maWdDTVNHLlJ1bGUuQWN0aW9uIpQBCglDb25k",
-            "aXRpb24SGQoVQ09ORElUSU9OX1VOU1BFQ0lGSUVEEAASEQoNU1RBTUlOQV9C",
-            "RUxPVxABEhAKDEhFQUxUSF9CRUxPVxACEg0KCUJBR19BQk9WRRADEgkKBU5J",
-            "R0hUEAQSBwoDREFZEAUSGQoVU1RST05HRVJfRk9FX0lOX1NJR0hUEAYSCQoF",
-            "U1RPUk0QByKQAQoGQWN0aW9uEhYKEkFDVElPTl9VTlNQRUNJRklFRBAAEgcK",
-            "A0VBVBABEhAKDFJFU1RfQVRfSE9NRRACEggKBEhFQUwQAxILCgdSRVRSRUFU",
-            "EAQSDAoISEFVTF9OT1cQBRIQCgxLRUVQX1dPUktJTkcQBhIPCgtIT0xEX0dS",
-            "T1VORBAHEgsKB1NIRUxURVIQCEIMCgpfdGhyZXNob2xkGjAKCUNhcmVJdGVt",
-            "cxIRCgluZXZlcl91c2UYASADKAQSEAoIYWxzb191c2UYAiADKAQayQEKDEdh",
-            "dGhlckZpbHRlchJFCgRza2lwGAEgAygOMjcuYm5ldC5TZXRCZXN0aWFBaUNv",
-            "bmZpZ0NNU0cuR2F0aGVyRmlsdGVyLkdhdGhlckNhdGVnb3J5EhIKCm9ubHlf",
-            "aXRlbXMYAiADKAQiXgoOR2F0aGVyQ2F0ZWdvcnkSHwobR0FUSEVSX0NBVEVH",
-            "T1JZX1VOU1BFQ0lGSUVEEAASCQoFTE9PU0UQARIJCgVQTEFOVBACEggKBFRS",
-            "RUUQAxILCgdDUllTVEFMEAQaqQIKCU92ZXJyaWRlcxIlChhyZXRyZWF0X2Jl",
-            "bG93X2hlYWx0aF9wY3QYASABKAVIAIgBARIiChVlYXRfYmVsb3dfc3RhbWlu",
-            "YV9wY3QYAiABKAVIAYgBARIiChVoZWFsX2JlbG93X2hlYWx0aF9wY3QYAyAB",
-            "KAVIAogBARIdChBoYXVsX2F0X2xvYWRfcGN0GAQgASgFSAOIAQESGAoLYXJl",
-            "YV9yYWRpdXMYBSABKAVIBIgBAUIbChlfcmV0cmVhdF9iZWxvd19oZWFsdGhf",
-            "cGN0QhgKFl9lYXRfYmVsb3dfc3RhbWluYV9wY3RCGAoWX2hlYWxfYmVsb3df",
-            "aGVhbHRoX3BjdEITChFfaGF1bF9hdF9sb2FkX3BjdEIOCgxfYXJlYV9yYWRp",
-            "dXMiWwoDSm9iEhMKD0pPQl9VTlNQRUNJRklFRBAAEgkKBUdVQVJEEAESCAoE",
-            "UkVTVBACEgoKBkdBVEhFUhADEgkKBUNSQUZUEAQSCAoETUlORRAFEgkKBUJV",
-            "SUxEEAYiWwoHQ291cmFnZRIXChNDT1VSQUdFX1VOU1BFQ0lGSUVEEAASCQoF",
-            "VElNSUQQARILCgdDQVJFRlVMEAISCgoGU1RFQURZEAMSCAoEQk9MRBAEEgkK",
-            "BUJSQVZFEAVCDAoKX3ByZXNldF9pZEIQCg5fYXJlYV9wbGFjZV9pZEIRCg9f",
-            "Y2hlc3RfcGxhY2VfaWRKBAgCEANKBAgDEARKBAgEEAVCMwoVbmV0LmJlc3Rp",
-            "YS5ibmV0LnByb3RvQhpTZXRCZXN0aWFBaUNvbmZpZ0Ntc2dQcm90b2IGcHJv",
-            "dG8z"));
+            "dXRfb2ZfZmlnaHRzGA8gASgIEjAKBXJvdXRlGBAgASgLMiEuYm5ldC5TZXRC",
+            "ZXN0aWFBaUNvbmZpZ0NNU0cuUm91dGUazgMKBFJ1bGUSPQoJY29uZGl0aW9u",
+            "GAEgASgOMiouYm5ldC5TZXRCZXN0aWFBaUNvbmZpZ0NNU0cuUnVsZS5Db25k",
+            "aXRpb24SFgoJdGhyZXNob2xkGAIgASgFSACIAQESNwoGYWN0aW9uGAMgASgO",
+            "MicuYm5ldC5TZXRCZXN0aWFBaUNvbmZpZ0NNU0cuUnVsZS5BY3Rpb24ilAEK",
+            "CUNvbmRpdGlvbhIZChVDT05ESVRJT05fVU5TUEVDSUZJRUQQABIRCg1TVEFN",
+            "SU5BX0JFTE9XEAESEAoMSEVBTFRIX0JFTE9XEAISDQoJQkFHX0FCT1ZFEAMS",
+            "CQoFTklHSFQQBBIHCgNEQVkQBRIZChVTVFJPTkdFUl9GT0VfSU5fU0lHSFQQ",
+            "BhIJCgVTVE9STRAHIpABCgZBY3Rpb24SFgoSQUNUSU9OX1VOU1BFQ0lGSUVE",
+            "EAASBwoDRUFUEAESEAoMUkVTVF9BVF9IT01FEAISCAoESEVBTBADEgsKB1JF",
+            "VFJFQVQQBBIMCghIQVVMX05PVxAFEhAKDEtFRVBfV09SS0lORxAGEg8KC0hP",
+            "TERfR1JPVU5EEAcSCwoHU0hFTFRFUhAIQgwKCl90aHJlc2hvbGQaMAoJQ2Fy",
+            "ZUl0ZW1zEhEKCW5ldmVyX3VzZRgBIAMoBBIQCghhbHNvX3VzZRgCIAMoBBqv",
+            "AgoFUm91dGUSGgoNZnJvbV9wbGFjZV9pZBgBIAEoBEgAiAEBEhgKC3RvX3Bs",
+            "YWNlX2lkGAIgASgESAGIAQESGAoQdG9fZ3VpbGRfc3RvcmFnZRgDIAEoCBIN",
+            "CgVjYXJyeRgEIAMoBBIZCgxrZWVwX2l0ZW1faWQYBSABKARIAogBARITCgtr",
+            "ZWVwX2Ftb3VudBgGIAEoBRI/CgpsZWF2ZV93aGVuGAcgASgOMisuYm5ldC5T",
+            "ZXRCZXN0aWFBaUNvbmZpZ0NNU0cuUm91dGUuTGVhdmVXaGVuIiMKCUxlYXZl",
+            "V2hlbhINCglGVUxMX0xPQUQQABIHCgNBTlkQAUIQCg5fZnJvbV9wbGFjZV9p",
+            "ZEIOCgxfdG9fcGxhY2VfaWRCDwoNX2tlZXBfaXRlbV9pZBrJAQoMR2F0aGVy",
+            "RmlsdGVyEkUKBHNraXAYASADKA4yNy5ibmV0LlNldEJlc3RpYUFpQ29uZmln",
+            "Q01TRy5HYXRoZXJGaWx0ZXIuR2F0aGVyQ2F0ZWdvcnkSEgoKb25seV9pdGVt",
+            "cxgCIAMoBCJeCg5HYXRoZXJDYXRlZ29yeRIfChtHQVRIRVJfQ0FURUdPUllf",
+            "VU5TUEVDSUZJRUQQABIJCgVMT09TRRABEgkKBVBMQU5UEAISCAoEVFJFRRAD",
+            "EgsKB0NSWVNUQUwQBBqpAgoJT3ZlcnJpZGVzEiUKGHJldHJlYXRfYmVsb3df",
+            "aGVhbHRoX3BjdBgBIAEoBUgAiAEBEiIKFWVhdF9iZWxvd19zdGFtaW5hX3Bj",
+            "dBgCIAEoBUgBiAEBEiIKFWhlYWxfYmVsb3dfaGVhbHRoX3BjdBgDIAEoBUgC",
+            "iAEBEh0KEGhhdWxfYXRfbG9hZF9wY3QYBCABKAVIA4gBARIYCgthcmVhX3Jh",
+            "ZGl1cxgFIAEoBUgEiAEBQhsKGV9yZXRyZWF0X2JlbG93X2hlYWx0aF9wY3RC",
+            "GAoWX2VhdF9iZWxvd19zdGFtaW5hX3BjdEIYChZfaGVhbF9iZWxvd19oZWFs",
+            "dGhfcGN0QhMKEV9oYXVsX2F0X2xvYWRfcGN0Qg4KDF9hcmVhX3JhZGl1cyJq",
+            "CgNKb2ISEwoPSk9CX1VOU1BFQ0lGSUVEEAASCQoFR1VBUkQQARIICgRSRVNU",
+            "EAISCgoGR0FUSEVSEAMSCQoFQ1JBRlQQBBIICgRNSU5FEAUSCQoFQlVJTEQQ",
+            "BhINCglUUkFOU1BPUlQQByJbCgdDb3VyYWdlEhcKE0NPVVJBR0VfVU5TUEVD",
+            "SUZJRUQQABIJCgVUSU1JRBABEgsKB0NBUkVGVUwQAhIKCgZTVEVBRFkQAxII",
+            "CgRCT0xEEAQSCQoFQlJBVkUQBUIMCgpfcHJlc2V0X2lkQhAKDl9hcmVhX3Bs",
+            "YWNlX2lkQhEKD19jaGVzdF9wbGFjZV9pZEoECAIQA0oECAMQBEoECAQQBUIz",
+            "ChVuZXQuYmVzdGlhLmJuZXQucHJvdG9CGlNldEJlc3RpYUFpQ29uZmlnQ21z",
+            "Z1Byb3RvYgZwcm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.SetBestiaAiConfigCMSG), global::Bnet.SetBestiaAiConfigCMSG.Parser, new[]{ "PlayerBestiaId", "Job", "Courage", "FallbackJob", "Overrides", "Rules", "PresetId", "AreaPlaceId", "ChestPlaceId", "CareItems", "GatherFilter", "StaysOutOfFights" }, new[]{ "PresetId", "AreaPlaceId", "ChestPlaceId" }, new[]{ typeof(global::Bnet.SetBestiaAiConfigCMSG.Types.Job), typeof(global::Bnet.SetBestiaAiConfigCMSG.Types.Courage) }, null, new pbr::GeneratedClrTypeInfo[] { new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.SetBestiaAiConfigCMSG.Types.Rule), global::Bnet.SetBestiaAiConfigCMSG.Types.Rule.Parser, new[]{ "Condition", "Threshold", "Action" }, new[]{ "Threshold" }, new[]{ typeof(global::Bnet.SetBestiaAiConfigCMSG.Types.Rule.Types.Condition), typeof(global::Bnet.SetBestiaAiConfigCMSG.Types.Rule.Types.Action) }, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.SetBestiaAiConfigCMSG), global::Bnet.SetBestiaAiConfigCMSG.Parser, new[]{ "PlayerBestiaId", "Job", "Courage", "FallbackJob", "Overrides", "Rules", "PresetId", "AreaPlaceId", "ChestPlaceId", "CareItems", "GatherFilter", "StaysOutOfFights", "Route" }, new[]{ "PresetId", "AreaPlaceId", "ChestPlaceId" }, new[]{ typeof(global::Bnet.SetBestiaAiConfigCMSG.Types.Job), typeof(global::Bnet.SetBestiaAiConfigCMSG.Types.Courage) }, null, new pbr::GeneratedClrTypeInfo[] { new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.SetBestiaAiConfigCMSG.Types.Rule), global::Bnet.SetBestiaAiConfigCMSG.Types.Rule.Parser, new[]{ "Condition", "Threshold", "Action" }, new[]{ "Threshold" }, new[]{ typeof(global::Bnet.SetBestiaAiConfigCMSG.Types.Rule.Types.Condition), typeof(global::Bnet.SetBestiaAiConfigCMSG.Types.Rule.Types.Action) }, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.SetBestiaAiConfigCMSG.Types.CareItems), global::Bnet.SetBestiaAiConfigCMSG.Types.CareItems.Parser, new[]{ "NeverUse", "AlsoUse" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.SetBestiaAiConfigCMSG.Types.Route), global::Bnet.SetBestiaAiConfigCMSG.Types.Route.Parser, new[]{ "FromPlaceId", "ToPlaceId", "ToGuildStorage", "Carry", "KeepItemId", "KeepAmount", "LeaveWhen" }, new[]{ "FromPlaceId", "ToPlaceId", "KeepItemId" }, new[]{ typeof(global::Bnet.SetBestiaAiConfigCMSG.Types.Route.Types.LeaveWhen) }, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.SetBestiaAiConfigCMSG.Types.GatherFilter), global::Bnet.SetBestiaAiConfigCMSG.Types.GatherFilter.Parser, new[]{ "Skip", "OnlyItems" }, null, new[]{ typeof(global::Bnet.SetBestiaAiConfigCMSG.Types.GatherFilter.Types.GatherCategory) }, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.SetBestiaAiConfigCMSG.Types.Overrides), global::Bnet.SetBestiaAiConfigCMSG.Types.Overrides.Parser, new[]{ "RetreatBelowHealthPct", "EatBelowStaminaPct", "HealBelowHealthPct", "HaulAtLoadPct", "AreaRadius" }, new[]{ "RetreatBelowHealthPct", "EatBelowStaminaPct", "HealBelowHealthPct", "HaulAtLoadPct", "AreaRadius" }, null, null, null)})
           }));
@@ -138,6 +147,7 @@ namespace Bnet {
       careItems_ = other.careItems_ != null ? other.careItems_.Clone() : null;
       gatherFilter_ = other.gatherFilter_ != null ? other.gatherFilter_.Clone() : null;
       staysOutOfFights_ = other.staysOutOfFights_;
+      route_ = other.route_ != null ? other.route_.Clone() : null;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -365,6 +375,21 @@ namespace Bnet {
       }
     }
 
+    /// <summary>Field number for the "route" field.</summary>
+    public const int RouteFieldNumber = 16;
+    private global::Bnet.SetBestiaAiConfigCMSG.Types.Route route_;
+    /// <summary>
+    ///* What a carrier takes where; unset for any other job. 
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Bnet.SetBestiaAiConfigCMSG.Types.Route Route {
+      get { return route_; }
+      set {
+        route_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -392,6 +417,7 @@ namespace Bnet {
       if (!object.Equals(CareItems, other.CareItems)) return false;
       if (!object.Equals(GatherFilter, other.GatherFilter)) return false;
       if (StaysOutOfFights != other.StaysOutOfFights) return false;
+      if (!object.Equals(Route, other.Route)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -411,6 +437,7 @@ namespace Bnet {
       if (careItems_ != null) hash ^= CareItems.GetHashCode();
       if (gatherFilter_ != null) hash ^= GatherFilter.GetHashCode();
       if (StaysOutOfFights != false) hash ^= StaysOutOfFights.GetHashCode();
+      if (route_ != null) hash ^= Route.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -474,6 +501,10 @@ namespace Bnet {
         output.WriteRawTag(120);
         output.WriteBool(StaysOutOfFights);
       }
+      if (route_ != null) {
+        output.WriteRawTag(130, 1);
+        output.WriteMessage(Route);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -529,6 +560,10 @@ namespace Bnet {
         output.WriteRawTag(120);
         output.WriteBool(StaysOutOfFights);
       }
+      if (route_ != null) {
+        output.WriteRawTag(130, 1);
+        output.WriteMessage(Route);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -572,6 +607,9 @@ namespace Bnet {
       }
       if (StaysOutOfFights != false) {
         size += 1 + 1;
+      }
+      if (route_ != null) {
+        size += 2 + pb::CodedOutputStream.ComputeMessageSize(Route);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -627,6 +665,12 @@ namespace Bnet {
       }
       if (other.StaysOutOfFights != false) {
         StaysOutOfFights = other.StaysOutOfFights;
+      }
+      if (other.route_ != null) {
+        if (route_ == null) {
+          Route = new global::Bnet.SetBestiaAiConfigCMSG.Types.Route();
+        }
+        Route.MergeFrom(other.Route);
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -702,6 +746,13 @@ namespace Bnet {
           }
           case 120: {
             StaysOutOfFights = input.ReadBool();
+            break;
+          }
+          case 130: {
+            if (route_ == null) {
+              Route = new global::Bnet.SetBestiaAiConfigCMSG.Types.Route();
+            }
+            input.ReadMessage(Route);
             break;
           }
         }
@@ -780,6 +831,13 @@ namespace Bnet {
             StaysOutOfFights = input.ReadBool();
             break;
           }
+          case 130: {
+            if (route_ == null) {
+              Route = new global::Bnet.SetBestiaAiConfigCMSG.Types.Route();
+            }
+            input.ReadMessage(Route);
+            break;
+          }
         }
       }
     }
@@ -801,6 +859,7 @@ namespace Bnet {
         [pbr::OriginalName("CRAFT")] Craft = 4,
         [pbr::OriginalName("MINE")] Mine = 5,
         [pbr::OriginalName("BUILD")] Build = 6,
+        [pbr::OriginalName("TRANSPORT")] Transport = 7,
       }
 
       public enum Courage {
@@ -1367,6 +1426,495 @@ namespace Bnet {
 
       }
 
+      /// <summary>
+      ///* A carrier's route between two chest places. See TransportRoute on the server. 
+      /// </summary>
+      [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+      public sealed partial class Route : pb::IMessage<Route>
+      #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+          , pb::IBufferMessage
+      #endif
+      {
+        private static readonly pb::MessageParser<Route> _parser = new pb::MessageParser<Route>(() => new Route());
+        private pb::UnknownFieldSet _unknownFields;
+        private int _hasBits0;
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public static pb::MessageParser<Route> Parser { get { return _parser; } }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public static pbr::MessageDescriptor Descriptor {
+          get { return global::Bnet.SetBestiaAiConfigCMSG.Descriptor.NestedTypes[2]; }
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        pbr::MessageDescriptor pb::IMessage.Descriptor {
+          get { return Descriptor; }
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public Route() {
+          OnConstruction();
+        }
+
+        partial void OnConstruction();
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public Route(Route other) : this() {
+          _hasBits0 = other._hasBits0;
+          fromPlaceId_ = other.fromPlaceId_;
+          toPlaceId_ = other.toPlaceId_;
+          toGuildStorage_ = other.toGuildStorage_;
+          carry_ = other.carry_.Clone();
+          keepItemId_ = other.keepItemId_;
+          keepAmount_ = other.keepAmount_;
+          leaveWhen_ = other.leaveWhen_;
+          _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public Route Clone() {
+          return new Route(this);
+        }
+
+        /// <summary>Field number for the "from_place_id" field.</summary>
+        public const int FromPlaceIdFieldNumber = 1;
+        private readonly static ulong FromPlaceIdDefaultValue = 0UL;
+
+        private ulong fromPlaceId_;
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public ulong FromPlaceId {
+          get { if ((_hasBits0 & 1) != 0) { return fromPlaceId_; } else { return FromPlaceIdDefaultValue; } }
+          set {
+            _hasBits0 |= 1;
+            fromPlaceId_ = value;
+          }
+        }
+        /// <summary>Gets whether the "from_place_id" field is set</summary>
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public bool HasFromPlaceId {
+          get { return (_hasBits0 & 1) != 0; }
+        }
+        /// <summary>Clears the value of the "from_place_id" field</summary>
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public void ClearFromPlaceId() {
+          _hasBits0 &= ~1;
+        }
+
+        /// <summary>Field number for the "to_place_id" field.</summary>
+        public const int ToPlaceIdFieldNumber = 2;
+        private readonly static ulong ToPlaceIdDefaultValue = 0UL;
+
+        private ulong toPlaceId_;
+        /// <summary>
+        ///* Unset when it carries into the guild's storage. 
+        /// </summary>
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public ulong ToPlaceId {
+          get { if ((_hasBits0 & 2) != 0) { return toPlaceId_; } else { return ToPlaceIdDefaultValue; } }
+          set {
+            _hasBits0 |= 2;
+            toPlaceId_ = value;
+          }
+        }
+        /// <summary>Gets whether the "to_place_id" field is set</summary>
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public bool HasToPlaceId {
+          get { return (_hasBits0 & 2) != 0; }
+        }
+        /// <summary>Clears the value of the "to_place_id" field</summary>
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public void ClearToPlaceId() {
+          _hasBits0 &= ~2;
+        }
+
+        /// <summary>Field number for the "to_guild_storage" field.</summary>
+        public const int ToGuildStorageFieldNumber = 3;
+        private bool toGuildStorage_;
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public bool ToGuildStorage {
+          get { return toGuildStorage_; }
+          set {
+            toGuildStorage_ = value;
+          }
+        }
+
+        /// <summary>Field number for the "carry" field.</summary>
+        public const int CarryFieldNumber = 4;
+        private static readonly pb::FieldCodec<ulong> _repeated_carry_codec
+            = pb::FieldCodec.ForUInt64(34);
+        private readonly pbc::RepeatedField<ulong> carry_ = new pbc::RepeatedField<ulong>();
+        /// <summary>
+        ///* Item ids, at most 8. Empty: everything but food and bandages. 
+        /// </summary>
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public pbc::RepeatedField<ulong> Carry {
+          get { return carry_; }
+        }
+
+        /// <summary>Field number for the "keep_item_id" field.</summary>
+        public const int KeepItemIdFieldNumber = 5;
+        private readonly static ulong KeepItemIdDefaultValue = 0UL;
+
+        private ulong keepItemId_;
+        /// <summary>
+        ///* It brings back enough of this item to keep keep_amount of it at the start. 
+        /// </summary>
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public ulong KeepItemId {
+          get { if ((_hasBits0 & 4) != 0) { return keepItemId_; } else { return KeepItemIdDefaultValue; } }
+          set {
+            _hasBits0 |= 4;
+            keepItemId_ = value;
+          }
+        }
+        /// <summary>Gets whether the "keep_item_id" field is set</summary>
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public bool HasKeepItemId {
+          get { return (_hasBits0 & 4) != 0; }
+        }
+        /// <summary>Clears the value of the "keep_item_id" field</summary>
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public void ClearKeepItemId() {
+          _hasBits0 &= ~4;
+        }
+
+        /// <summary>Field number for the "keep_amount" field.</summary>
+        public const int KeepAmountFieldNumber = 6;
+        private int keepAmount_;
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public int KeepAmount {
+          get { return keepAmount_; }
+          set {
+            keepAmount_ = value;
+          }
+        }
+
+        /// <summary>Field number for the "leave_when" field.</summary>
+        public const int LeaveWhenFieldNumber = 7;
+        private global::Bnet.SetBestiaAiConfigCMSG.Types.Route.Types.LeaveWhen leaveWhen_ = global::Bnet.SetBestiaAiConfigCMSG.Types.Route.Types.LeaveWhen.FullLoad;
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public global::Bnet.SetBestiaAiConfigCMSG.Types.Route.Types.LeaveWhen LeaveWhen {
+          get { return leaveWhen_; }
+          set {
+            leaveWhen_ = value;
+          }
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public override bool Equals(object other) {
+          return Equals(other as Route);
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public bool Equals(Route other) {
+          if (ReferenceEquals(other, null)) {
+            return false;
+          }
+          if (ReferenceEquals(other, this)) {
+            return true;
+          }
+          if (FromPlaceId != other.FromPlaceId) return false;
+          if (ToPlaceId != other.ToPlaceId) return false;
+          if (ToGuildStorage != other.ToGuildStorage) return false;
+          if(!carry_.Equals(other.carry_)) return false;
+          if (KeepItemId != other.KeepItemId) return false;
+          if (KeepAmount != other.KeepAmount) return false;
+          if (LeaveWhen != other.LeaveWhen) return false;
+          return Equals(_unknownFields, other._unknownFields);
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public override int GetHashCode() {
+          int hash = 1;
+          if (HasFromPlaceId) hash ^= FromPlaceId.GetHashCode();
+          if (HasToPlaceId) hash ^= ToPlaceId.GetHashCode();
+          if (ToGuildStorage != false) hash ^= ToGuildStorage.GetHashCode();
+          hash ^= carry_.GetHashCode();
+          if (HasKeepItemId) hash ^= KeepItemId.GetHashCode();
+          if (KeepAmount != 0) hash ^= KeepAmount.GetHashCode();
+          if (LeaveWhen != global::Bnet.SetBestiaAiConfigCMSG.Types.Route.Types.LeaveWhen.FullLoad) hash ^= LeaveWhen.GetHashCode();
+          if (_unknownFields != null) {
+            hash ^= _unknownFields.GetHashCode();
+          }
+          return hash;
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public override string ToString() {
+          return pb::JsonFormatter.ToDiagnosticString(this);
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public void WriteTo(pb::CodedOutputStream output) {
+        #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+          output.WriteRawMessage(this);
+        #else
+          if (HasFromPlaceId) {
+            output.WriteRawTag(8);
+            output.WriteUInt64(FromPlaceId);
+          }
+          if (HasToPlaceId) {
+            output.WriteRawTag(16);
+            output.WriteUInt64(ToPlaceId);
+          }
+          if (ToGuildStorage != false) {
+            output.WriteRawTag(24);
+            output.WriteBool(ToGuildStorage);
+          }
+          carry_.WriteTo(output, _repeated_carry_codec);
+          if (HasKeepItemId) {
+            output.WriteRawTag(40);
+            output.WriteUInt64(KeepItemId);
+          }
+          if (KeepAmount != 0) {
+            output.WriteRawTag(48);
+            output.WriteInt32(KeepAmount);
+          }
+          if (LeaveWhen != global::Bnet.SetBestiaAiConfigCMSG.Types.Route.Types.LeaveWhen.FullLoad) {
+            output.WriteRawTag(56);
+            output.WriteEnum((int) LeaveWhen);
+          }
+          if (_unknownFields != null) {
+            _unknownFields.WriteTo(output);
+          }
+        #endif
+        }
+
+        #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+          if (HasFromPlaceId) {
+            output.WriteRawTag(8);
+            output.WriteUInt64(FromPlaceId);
+          }
+          if (HasToPlaceId) {
+            output.WriteRawTag(16);
+            output.WriteUInt64(ToPlaceId);
+          }
+          if (ToGuildStorage != false) {
+            output.WriteRawTag(24);
+            output.WriteBool(ToGuildStorage);
+          }
+          carry_.WriteTo(ref output, _repeated_carry_codec);
+          if (HasKeepItemId) {
+            output.WriteRawTag(40);
+            output.WriteUInt64(KeepItemId);
+          }
+          if (KeepAmount != 0) {
+            output.WriteRawTag(48);
+            output.WriteInt32(KeepAmount);
+          }
+          if (LeaveWhen != global::Bnet.SetBestiaAiConfigCMSG.Types.Route.Types.LeaveWhen.FullLoad) {
+            output.WriteRawTag(56);
+            output.WriteEnum((int) LeaveWhen);
+          }
+          if (_unknownFields != null) {
+            _unknownFields.WriteTo(ref output);
+          }
+        }
+        #endif
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public int CalculateSize() {
+          int size = 0;
+          if (HasFromPlaceId) {
+            size += 1 + pb::CodedOutputStream.ComputeUInt64Size(FromPlaceId);
+          }
+          if (HasToPlaceId) {
+            size += 1 + pb::CodedOutputStream.ComputeUInt64Size(ToPlaceId);
+          }
+          if (ToGuildStorage != false) {
+            size += 1 + 1;
+          }
+          size += carry_.CalculateSize(_repeated_carry_codec);
+          if (HasKeepItemId) {
+            size += 1 + pb::CodedOutputStream.ComputeUInt64Size(KeepItemId);
+          }
+          if (KeepAmount != 0) {
+            size += 1 + pb::CodedOutputStream.ComputeInt32Size(KeepAmount);
+          }
+          if (LeaveWhen != global::Bnet.SetBestiaAiConfigCMSG.Types.Route.Types.LeaveWhen.FullLoad) {
+            size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) LeaveWhen);
+          }
+          if (_unknownFields != null) {
+            size += _unknownFields.CalculateSize();
+          }
+          return size;
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public void MergeFrom(Route other) {
+          if (other == null) {
+            return;
+          }
+          if (other.HasFromPlaceId) {
+            FromPlaceId = other.FromPlaceId;
+          }
+          if (other.HasToPlaceId) {
+            ToPlaceId = other.ToPlaceId;
+          }
+          if (other.ToGuildStorage != false) {
+            ToGuildStorage = other.ToGuildStorage;
+          }
+          carry_.Add(other.carry_);
+          if (other.HasKeepItemId) {
+            KeepItemId = other.KeepItemId;
+          }
+          if (other.KeepAmount != 0) {
+            KeepAmount = other.KeepAmount;
+          }
+          if (other.LeaveWhen != global::Bnet.SetBestiaAiConfigCMSG.Types.Route.Types.LeaveWhen.FullLoad) {
+            LeaveWhen = other.LeaveWhen;
+          }
+          _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public void MergeFrom(pb::CodedInputStream input) {
+        #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+          input.ReadRawMessage(this);
+        #else
+          uint tag;
+          while ((tag = input.ReadTag()) != 0) {
+          if ((tag & 7) == 4) {
+            // Abort on any end group tag.
+            return;
+          }
+          switch(tag) {
+              default:
+                _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+                break;
+              case 8: {
+                FromPlaceId = input.ReadUInt64();
+                break;
+              }
+              case 16: {
+                ToPlaceId = input.ReadUInt64();
+                break;
+              }
+              case 24: {
+                ToGuildStorage = input.ReadBool();
+                break;
+              }
+              case 34:
+              case 32: {
+                carry_.AddEntriesFrom(input, _repeated_carry_codec);
+                break;
+              }
+              case 40: {
+                KeepItemId = input.ReadUInt64();
+                break;
+              }
+              case 48: {
+                KeepAmount = input.ReadInt32();
+                break;
+              }
+              case 56: {
+                LeaveWhen = (global::Bnet.SetBestiaAiConfigCMSG.Types.Route.Types.LeaveWhen) input.ReadEnum();
+                break;
+              }
+            }
+          }
+        #endif
+        }
+
+        #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+          uint tag;
+          while ((tag = input.ReadTag()) != 0) {
+          if ((tag & 7) == 4) {
+            // Abort on any end group tag.
+            return;
+          }
+          switch(tag) {
+              default:
+                _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+                break;
+              case 8: {
+                FromPlaceId = input.ReadUInt64();
+                break;
+              }
+              case 16: {
+                ToPlaceId = input.ReadUInt64();
+                break;
+              }
+              case 24: {
+                ToGuildStorage = input.ReadBool();
+                break;
+              }
+              case 34:
+              case 32: {
+                carry_.AddEntriesFrom(ref input, _repeated_carry_codec);
+                break;
+              }
+              case 40: {
+                KeepItemId = input.ReadUInt64();
+                break;
+              }
+              case 48: {
+                KeepAmount = input.ReadInt32();
+                break;
+              }
+              case 56: {
+                LeaveWhen = (global::Bnet.SetBestiaAiConfigCMSG.Types.Route.Types.LeaveWhen) input.ReadEnum();
+                break;
+              }
+            }
+          }
+        }
+        #endif
+
+        #region Nested types
+        /// <summary>Container for nested types declared in the Route message type.</summary>
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public static partial class Types {
+          public enum LeaveWhen {
+            /// <summary>
+            ///* A full load waits at the start. 
+            /// </summary>
+            [pbr::OriginalName("FULL_LOAD")] FullLoad = 0,
+            /// <summary>
+            ///* Anything waits there. 
+            /// </summary>
+            [pbr::OriginalName("ANY")] Any = 1,
+          }
+
+        }
+        #endregion
+
+      }
+
       [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
       public sealed partial class GatherFilter : pb::IMessage<GatherFilter>
       #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -1382,7 +1930,7 @@ namespace Bnet {
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
         [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
         public static pbr::MessageDescriptor Descriptor {
-          get { return global::Bnet.SetBestiaAiConfigCMSG.Descriptor.NestedTypes[2]; }
+          get { return global::Bnet.SetBestiaAiConfigCMSG.Descriptor.NestedTypes[3]; }
         }
 
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -1634,7 +2182,7 @@ namespace Bnet {
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
         [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
         public static pbr::MessageDescriptor Descriptor {
-          get { return global::Bnet.SetBestiaAiConfigCMSG.Descriptor.NestedTypes[3]; }
+          get { return global::Bnet.SetBestiaAiConfigCMSG.Descriptor.NestedTypes[4]; }
         }
 
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute]

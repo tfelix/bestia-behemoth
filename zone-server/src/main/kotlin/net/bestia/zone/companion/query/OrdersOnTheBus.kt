@@ -2,6 +2,7 @@ package net.bestia.zone.companion.query
 
 import net.bestia.bus.contract.OrderCareItems
 import net.bestia.bus.contract.OrderGatherFilter
+import net.bestia.bus.contract.OrderRoute
 import net.bestia.bus.contract.OrderNumbers
 import net.bestia.bus.contract.OrderRuleLine
 import net.bestia.bus.contract.OrderSheet
@@ -10,6 +11,7 @@ import net.bestia.zone.ai.profile.AiConfig
 import net.bestia.zone.ai.profile.BestiaJob
 import net.bestia.zone.ai.profile.Courage
 import net.bestia.zone.ai.profile.GatherFilter
+import net.bestia.zone.ai.profile.TransportRoute
 import net.bestia.zone.ai.profile.OrderOverrides
 import net.bestia.zone.ai.profile.OrderRule
 import net.bestia.zone.item.care.CareItems
@@ -34,9 +36,11 @@ object OrdersOnTheBus {
       GatherCategory.entries.find { it.name == name } ?: return invalid("Unknown gather category '$name'")
     }
     val gatherFilter = GatherFilter(skip.toSet(), sheet.gatherFilter.onlyItems)
+    val leaveWhen = TransportRoute.LeaveWhen.entries.find { it.name == sheet.route.leaveWhen }
+      ?: return invalid("Unknown leave-when '${sheet.route.leaveWhen}'")
     val orders = AiConfig(
       job, courage, fallbackJob, overridesOf(sheet.overrides), rules, sheet.areaPlaceId, sheet.chestPlaceId, careItems,
-      gatherFilter,
+      gatherFilter, route = routeFrom(sheet.route, leaveWhen),
     )
 
     return if (orders.isValid) Result.success(orders) else invalid("Orders that cannot be followed: $orders")
@@ -52,6 +56,7 @@ object OrdersOnTheBus {
     chestPlaceId = orders.chestPlaceId,
     careItems = careItemsOf(orders.careItems),
     gatherFilter = gatherFilterOf(orders.gatherFilter),
+    route = routeOf(orders.route),
   )
 
   fun answerOf(playerBestiaId: Long, stored: StoredOrders): ZoneAnswer.Orders {
@@ -59,7 +64,7 @@ object OrdersOnTheBus {
     return ZoneAnswer.Orders(
       playerBestiaId, sheet.job, sheet.courage, sheet.fallbackJob, sheet.overrides, sheet.rules,
       sheet.areaPlaceId, sheet.chestPlaceId, stored.presetId, numbersOf(stored.ownOverrides), sheet.careItems,
-      sheet.gatherFilter, stored.orders.staysOutOfFights,
+      sheet.gatherFilter, stored.orders.staysOutOfFights, sheet.route,
     )
   }
 
@@ -77,6 +82,19 @@ object OrdersOnTheBus {
 
   fun gatherFilterOf(filter: GatherFilter): OrderGatherFilter {
     return OrderGatherFilter(skip = filter.skip.sorted().map { it.name }, onlyItems = filter.onlyItems)
+  }
+
+  fun routeOf(route: TransportRoute): OrderRoute {
+    return OrderRoute(
+      route.fromPlaceId, route.toPlaceId, route.toGuildStorage, route.carry, route.keepItemId, route.keepAmount,
+      route.leaveWhen.name,
+    )
+  }
+
+  private fun routeFrom(route: OrderRoute, leaveWhen: TransportRoute.LeaveWhen): TransportRoute {
+    return TransportRoute(
+      route.fromPlaceId, route.toPlaceId, route.toGuildStorage, route.carry, route.keepItemId, route.keepAmount, leaveWhen,
+    )
   }
 
   fun linesOf(rules: List<OrderRule>) = rules.map { OrderRuleLine(it.condition.name, it.threshold, it.action.name) }

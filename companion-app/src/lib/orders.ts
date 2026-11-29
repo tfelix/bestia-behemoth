@@ -2,10 +2,10 @@
  * Bestia orders as the Fine-tune form edits them, mirroring what the zone accepts: which jobs take a fallback, the
  * limits of each number, and which rule actions each condition allows. The zone checks all of it again.
  */
-import type { Bestia, BestiaOrders, OrderCareItems, OrderGatherFilter, OrderNumbers, OrderRuleLine, OrderSheet } from '#lib/api/model.ts';
+import type { Bestia, BestiaOrders, OrderCareItems, OrderGatherFilter, OrderNumbers, OrderRoute, OrderRuleLine, OrderSheet } from '#lib/api/model.ts';
 
 /** The jobs that can run out of work, and so hand over to a fallback. */
-export const TAKES_FALLBACK = ['GATHER', 'CRAFT', 'MINE', 'BUILD'];
+export const TAKES_FALLBACK = ['GATHER', 'CRAFT', 'MINE', 'BUILD', 'TRANSPORT'];
 
 /** Whether a species may take a job; a roster that names no jobs leaves the check to the zone. */
 export function mayTake(allowedJobs: string[] | undefined, job: string): boolean {
@@ -15,7 +15,7 @@ export function mayTake(allowedJobs: string[] | undefined, job: string): boolean
 /** What a job may fall back to: any other job but rest. */
 export function fallbacksFor(job: string): string[] {
 	if (!TAKES_FALLBACK.includes(job)) return [];
-	return ['GUARD', 'GATHER', 'CRAFT', 'MINE', 'BUILD'].filter((other) => other !== job);
+	return ['GUARD', 'GATHER', 'CRAFT', 'MINE', 'BUILD', 'TRANSPORT'].filter((other) => other !== job);
 }
 
 export type NumberKey = keyof OrderNumbers;
@@ -48,6 +48,38 @@ export const GATHER_CATEGORIES: { key: string; name: string; text: string }[] = 
 
 /** The items gathering yields, as zone-server's prop-kinds.yml says: what is picked up, and a felled tree's loot. */
 export const GATHERED_ITEMS = [6, 7, 30, 31, 32, 59, 108, 116, 118, 131, 142, 171, 172, 173, 174, 175, 230, 612];
+
+/** When a carrier sets off from the start of its route. */
+export const LEAVE_WHEN: { key: string; name: string }[] = [
+	{ key: 'FULL_LOAD', name: 'A full load waits' },
+	{ key: 'ANY', name: 'Anything waits' }
+];
+
+export const MAX_KEEP = 999;
+
+/** The orders of a bestia that carries nothing. */
+export function noRoute(): OrderRoute {
+	return { toGuildStorage: false, carry: [], keepAmount: 0, leaveWhen: 'FULL_LOAD' };
+}
+
+/** Whether the orders make it carry, as its job or while it has nothing else to do. */
+export function carries(draft: OrderDraft): boolean {
+	return draft.job === 'TRANSPORT' || (draft.fallbackJob === 'TRANSPORT' && fallbacksFor(draft.job).includes('TRANSPORT'));
+}
+
+/** A copy of [route] the zone takes: an amount to keep only with an item to keep. */
+function routeOf(route: OrderRoute): OrderRoute {
+	const keepItemId = route.keepItemId ?? undefined;
+	return {
+		fromPlaceId: route.fromPlaceId ?? undefined,
+		toPlaceId: route.toPlaceId ?? undefined,
+		toGuildStorage: false,
+		carry: [...route.carry],
+		keepItemId,
+		keepAmount: keepItemId == null ? 0 : Math.min(Math.max(route.keepAmount || 1, 1), MAX_KEEP),
+		leaveWhen: route.leaveWhen
+	};
+}
 
 /** Whether the orders make it gather, as its job or while it has nothing else to do. */
 export function gathers(draft: OrderDraft): boolean {
@@ -98,6 +130,7 @@ export type OrderDraft = {
 	gatherFilter: OrderGatherFilter;
 	/** The Bestia's own, kept while it follows a preset. */
 	staysOutOfFights: boolean;
+	route: OrderRoute;
 	presetId: number | null;
 };
 
@@ -114,6 +147,7 @@ export function draftOf(b: Bestia): OrderDraft {
 		careItems: { neverUse: [...(b.careItems?.neverUse ?? [])], alsoUse: [...(b.careItems?.alsoUse ?? [])] },
 		gatherFilter: { skip: [...(b.gatherFilter?.skip ?? [])], onlyItems: [...(b.gatherFilter?.onlyItems ?? [])] },
 		staysOutOfFights: b.staysOutOfFights ?? false,
+		route: b.route ? { ...b.route, carry: [...b.route.carry] } : noRoute(),
 		presetId: b.presetId ?? null
 	};
 }
@@ -131,7 +165,8 @@ export function ordersOf(draft: OrderDraft): BestiaOrders {
 			ownOverrides: {},
 			careItems: { neverUse: [], alsoUse: [] },
 			gatherFilter: { skip: [], onlyItems: [] },
-			staysOutOfFights: draft.staysOutOfFights
+			staysOutOfFights: draft.staysOutOfFights,
+			route: noRoute()
 		};
 	}
 	const fallbackJob = fallbacksFor(draft.job).includes(draft.fallbackJob ?? '') ? (draft.fallbackJob ?? undefined) : undefined;
@@ -146,13 +181,14 @@ export function ordersOf(draft: OrderDraft): BestiaOrders {
 		ownOverrides: {},
 		careItems: { neverUse: [...draft.careItems.neverUse], alsoUse: [...draft.careItems.alsoUse] },
 		gatherFilter: { skip: [...draft.gatherFilter.skip], onlyItems: [...draft.gatherFilter.onlyItems] },
-		staysOutOfFights: draft.staysOutOfFights
+		staysOutOfFights: draft.staysOutOfFights,
+		route: carries(draft) ? routeOf(draft.route) : noRoute()
 	};
 }
 
 export function sheetOf(draft: OrderDraft): OrderSheet {
-	const { job, courage, fallbackJob, overrides, rules, areaPlaceId, chestPlaceId, careItems, gatherFilter } = ordersOf({ ...draft, presetId: null });
-	return { job, courage, fallbackJob, overrides, rules, areaPlaceId, chestPlaceId, careItems, gatherFilter };
+	const { job, courage, fallbackJob, overrides, rules, areaPlaceId, chestPlaceId, careItems, gatherFilter, route } = ordersOf({ ...draft, presetId: null });
+	return { job, courage, fallbackJob, overrides, rules, areaPlaceId, chestPlaceId, careItems, gatherFilter, route };
 }
 
 /** Whether [draft] differs from what [b] has now. */

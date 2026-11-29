@@ -32,6 +32,7 @@ data class SetBestiaAiConfigCMSG(
         careItems = msg.careItems,
         gatherFilter = msg.gatherFilter,
         staysOutOfFights = msg.staysOutOfFights,
+        route = msg.route,
       )
 
       return SetBestiaAiConfigCMSG(

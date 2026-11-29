@@ -8,6 +8,7 @@ import net.bestia.bus.contract.ZoneAnswer
 import net.bestia.bus.contract.MapPoint
 import net.bestia.bus.contract.OrderCareItems
 import net.bestia.bus.contract.OrderGatherFilter
+import net.bestia.bus.contract.OrderRoute
 import net.bestia.bus.contract.OrderNumbers
 import net.bestia.bus.contract.ZoneEvent
 import net.bestia.bus.contract.ZoneQuery
@@ -39,6 +40,8 @@ class BusFrameTest {
       ZoneQuery.SetOrders(7, 11, "GATHER", "STEADY", areaPlaceId = 3, chestPlaceId = 4),
       ZoneQuery.SetOrders(7, 11, "GATHER", "STEADY", careItems = OrderCareItems(neverUse = listOf(46), alsoUse = listOf(3, 4))),
       ZoneQuery.SetOrders(7, 11, "GATHER", "STEADY", gatherFilter = OrderGatherFilter(skip = listOf("TREE"), onlyItems = listOf(32))),
+      ZoneQuery.SetOrders(7, 11, "TRANSPORT", "STEADY", route = OrderRoute(1, 2, carry = listOf(59), keepItemId = 46, keepAmount = 10)),
+      ZoneQuery.SaveOrderPreset(7, null, "Ore run", OrderSheet("TRANSPORT", "BOLD", route = OrderRoute(1, toGuildStorage = true, leaveWhen = "ANY"))),
       ZoneQuery.SetOrders(7, 11, "GATHER", "STEADY", staysOutOfFights = true),
       ZoneQuery.SaveOrderPreset(7, null, "Reeds", OrderSheet("GATHER", "BOLD", gatherFilter = OrderGatherFilter(onlyItems = listOf(32)))),
       ZoneQuery.Workshop(7),
@@ -130,6 +133,7 @@ class BusFrameTest {
       ZoneAnswer.Orders(2, "MINE", "BOLD", fallbackJob = "GUARD", overrides = OrderNumbers(retreatBelowHealthPct = 0)),
       ZoneAnswer.Orders(2, "GATHER", "BOLD", careItems = OrderCareItems(alsoUse = listOf(3))),
       ZoneAnswer.Orders(2, "GATHER", "BOLD", gatherFilter = OrderGatherFilter(skip = listOf("PLANT", "CRYSTAL"))),
+      ZoneAnswer.Orders(2, "TRANSPORT", "BOLD", route = OrderRoute(3, 4)),
       ZoneAnswer.Orders(2, "GATHER", "BOLD", staysOutOfFights = true),
       ZoneAnswer.ChatSent(null),
       ZoneAnswer.ChatSent(ZoneAnswer.ChatSent.NOT_IN_GUILD),

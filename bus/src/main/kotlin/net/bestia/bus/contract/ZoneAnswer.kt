@@ -77,6 +77,7 @@ sealed interface ZoneAnswer {
       val careItems: OrderCareItems = OrderCareItems(),
       val gatherFilter: OrderGatherFilter = OrderGatherFilter(),
       val staysOutOfFights: Boolean = false,
+      val route: OrderRoute = OrderRoute(),
     )
 
     /**
@@ -272,6 +273,7 @@ sealed interface ZoneAnswer {
     val careItems: OrderCareItems = OrderCareItems(),
     val gatherFilter: OrderGatherFilter = OrderGatherFilter(),
     val staysOutOfFights: Boolean = false,
+    val route: OrderRoute = OrderRoute(),
   ) : ZoneAnswer
 
   /** A master's named places, and every chest of theirs that a chest place can name. */
