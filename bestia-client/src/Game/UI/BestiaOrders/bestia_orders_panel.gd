@@ -55,6 +55,13 @@ var _courage_name: Label
 var _stays_out: CheckBox
 var _area: OptionButton
 var _chest: OptionButton
+var _route_box: VBoxContainer
+var _route_from: OptionButton
+var _route_to: OptionButton
+var _route_carry: OrderItemsEditor
+var _route_keep_item: OptionButton
+var _route_keep_amount: SpinBox
+var _route_leave: OptionButton
 var _fine_tune_toggle: Button
 var _fine_tune: VBoxContainer
 var _gather_row: Control
@@ -181,6 +188,7 @@ func _show_draft() -> void:
 	_stays_out.visible = not _editing_preset
 	_fill_place_picker(_area, OrderVocabulary.PLACE_AREA, tr("ORDERS_AROUND_HOME"), _sheet.AreaPlaceId)
 	_fill_place_picker(_chest, OrderVocabulary.PLACE_CHEST, tr("ORDERS_NEAREST_CHEST"), _sheet.ChestPlaceId)
+	_show_route(locked)
 	if _editing_preset:
 		_numbers.set_numbers(_sheet.Overrides, {})
 	else:
@@ -204,6 +212,26 @@ func _show_draft() -> void:
 	_rules.set_editable(not locked)
 	_give.text = tr("ORDERS_SAVE_PRESET") if _editing_preset else tr("ORDERS_GIVE")
 	_update_give()
+
+
+## Only a bestia that carries, as its job or while idle, has a route. A carrier with no other job has no use for a
+## work area or a chest of its own.
+func _show_route(locked: bool) -> void:
+	_route_box.visible = OrderVocabulary.Job.TRANSPORT in [_sheet.Job, _sheet.FallbackJob]
+	var only_carries := _sheet.Job == OrderVocabulary.Job.TRANSPORT and _sheet.FallbackJob == OrderVocabulary.Job.UNSET
+	_area.get_parent().visible = not only_carries
+	_chest.get_parent().visible = not only_carries
+	_fill_place_picker(_route_from, OrderVocabulary.PLACE_CHEST, tr("ORDERS_ROUTE_PICK_CHEST"), _sheet.RouteFrom)
+	_fill_place_picker(_route_to, OrderVocabulary.PLACE_CHEST, tr("ORDERS_ROUTE_PICK_CHEST"), _sheet.RouteTo)
+	_route_carry.set_items(_sheet.RouteCarry)
+	_select_id(_route_keep_item, _sheet.RouteKeepItem)
+	_route_keep_amount.set_value_no_signal(maxi(_sheet.RouteKeepAmount, 1))
+	_route_keep_amount.visible = _sheet.RouteKeepItem != 0
+	_select_id(_route_leave, _sheet.RouteLeaveWhen)
+	for picker in [_route_from, _route_to, _route_keep_item, _route_leave]:
+		picker.disabled = locked
+	_route_carry.set_editable(not locked)
+	_route_keep_amount.editable = not locked
 
 
 ## Only a bestia that gathers, as its job or while idle, has use for the gather filter.
@@ -293,6 +321,8 @@ func _on_job_selected(index: int) -> void:
 func _on_fallback_selected(_index: int) -> void:
 	_update_give()
 	_toggle_gather_filter()
+	_read_widgets()
+	_show_route(_preset_id != 0 and not _editing_preset)
 
 
 func _on_courage_changed(value: float) -> void:
@@ -311,6 +341,12 @@ func _read_widgets() -> void:
 		func(category: int) -> bool: return not _gathers[category].button_pressed
 	))
 	_sheet.GatherOnlyItems.assign(_only_items.get_items())
+	_sheet.RouteFrom = _route_from.get_selected_id()
+	_sheet.RouteTo = _route_to.get_selected_id()
+	_sheet.RouteCarry.assign(_route_carry.get_items())
+	_sheet.RouteKeepItem = _route_keep_item.get_selected_id()
+	_sheet.RouteKeepAmount = int(_route_keep_amount.value) if _sheet.RouteKeepItem != 0 else 0
+	_sheet.RouteLeaveWhen = _route_leave.get_selected_id()
 	_sheet.NeverUse.assign(_never_use.get_items())
 	_sheet.AlsoUse.assign(_also_use.get_items())
 	_sheet.Rules.assign(_rules.get_rules())
@@ -330,6 +366,7 @@ func _key_of(sheet: OrderSheet, preset_id: int, own: Dictionary) -> String:
 	return JSON.stringify([
 		sheet.Job, sheet.Courage, sheet.FallbackJob, _sorted(sheet.Overrides), sheet.Rules, sheet.AreaPlaceId,
 		sheet.ChestPlaceId, sheet.NeverUse, sheet.AlsoUse, sheet.GatherSkip, sheet.GatherOnlyItems,
+		sheet.RouteFrom, sheet.RouteTo, sheet.RouteCarry, sheet.RouteKeepItem, sheet.RouteKeepAmount, sheet.RouteLeaveWhen,
 	])
 
 
@@ -481,6 +518,7 @@ func _build() -> void:
 	_area_form.submitted.connect(_on_area_named)
 	_body.add_child(_area_form)
 	_chest = _add_picker(_body, tr("ORDERS_CHEST"), func(_i: int) -> void: _update_give())
+	_build_route()
 
 	_fine_tune_toggle = Button.new()
 	_fine_tune_toggle.flat = true
@@ -523,6 +561,37 @@ func _build() -> void:
 	_give.text = tr("ORDERS_GIVE")
 	_give.pressed.connect(_on_give_pressed)
 	buttons.add_child(_give)
+
+
+## A carrier's route, two chests and what goes between them; shown only for one that carries.
+func _build_route() -> void:
+	_route_box = UiStyle.vbox(6)
+	_body.add_child(_route_box)
+	var update := func(_i: int) -> void: _update_give()
+	_route_from = _add_picker(_route_box, tr("ORDERS_ROUTE_FROM"), update)
+	_route_to = _add_picker(_route_box, tr("ORDERS_ROUTE_TO"), update)
+	_route_carry = OrderItemsEditor.new(tr("ORDERS_ROUTE_CARRY"), OrderVocabulary.all_item_choices())
+	_route_carry.changed.connect(_update_give)
+	_route_box.add_child(_route_carry)
+
+	_route_keep_item = _add_picker(_route_box, tr("ORDERS_ROUTE_BRING_BACK"), func(_i: int) -> void:
+		_route_keep_amount.visible = _route_keep_item.get_selected_id() != 0
+		_update_give())
+	_route_keep_item.add_item(tr("ORDERS_ROUTE_NOTHING"), 0)
+	for item in OrderVocabulary.care_item_choices():
+		_route_keep_item.add_item(tr(item.name_key), item.item_id)
+	_route_keep_amount = SpinBox.new()
+	_route_keep_amount.min_value = 1
+	_route_keep_amount.max_value = OrderVocabulary.MAX_KEEP
+	_route_keep_amount.prefix = tr("ORDERS_ROUTE_KEEP")
+	_route_keep_amount.custom_minimum_size = Vector2(120, 0)
+	_route_keep_amount.tooltip_text = tr("ORDERS_ROUTE_KEEP_HINT")
+	_route_keep_amount.value_changed.connect(func(_v: float) -> void: _update_give())
+	_route_keep_item.get_parent().add_child(_route_keep_amount)
+
+	_route_leave = _add_picker(_route_box, tr("ORDERS_ROUTE_LEAVE"), update)
+	for leave in OrderVocabulary.LEAVE_WHEN:
+		_route_leave.add_item(tr("ORDERS_ROUTE_LEAVE_%d" % leave), leave)
 
 
 func _add_tool(row: HBoxContainer, text: String) -> Button:

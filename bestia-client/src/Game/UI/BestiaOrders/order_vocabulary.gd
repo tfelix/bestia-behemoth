@@ -4,7 +4,7 @@ class_name OrderVocabulary
 ## fallback, the limits of each Fine-tune number and which actions each rule condition allows. The server checks
 ## all of it again; this only keeps the window from offering what it would refuse.
 
-enum Job { UNSET, GUARD, REST, GATHER, CRAFT, MINE, BUILD }
+enum Job { UNSET, GUARD, REST, GATHER, CRAFT, MINE, BUILD, TRANSPORT }
 enum Condition { UNSET, STAMINA_BELOW, HEALTH_BELOW, BAG_ABOVE, NIGHT, DAY, STRONGER_FOE_IN_SIGHT, STORM }
 enum Action { UNSET, EAT, REST_AT_HOME, HEAL, RETREAT, HAUL_NOW, KEEP_WORKING, HOLD_GROUND, SHELTER }
 enum GatherCategory { UNSET, LOOSE, PLANT, TREE, CRYSTAL }
@@ -13,9 +13,13 @@ enum GatherCategory { UNSET, LOOSE, PLANT, TREE, CRYSTAL }
 const PLACE_AREA := 1
 const PLACE_CHEST := 2
 
-const JOBS: Array[int] = [Job.GUARD, Job.GATHER, Job.CRAFT, Job.MINE, Job.BUILD, Job.REST]
+const JOBS: Array[int] = [Job.GUARD, Job.GATHER, Job.CRAFT, Job.MINE, Job.BUILD, Job.TRANSPORT, Job.REST]
 ## TIMID to BRAVE.
 const COURAGE_STEPS: Array[int] = [1, 2, 3, 4, 5]
+
+## The Route.LeaveWhen ordinals: a full load waits at the start, or anything.
+const LEAVE_WHEN: Array[int] = [0, 1]
+const MAX_KEEP := 999
 
 const MAX_RULES := 8
 ## In each list of items, such as the care items.
@@ -51,7 +55,7 @@ const _ACTIONS_OF := {
 }
 
 const _TAKES_THRESHOLD: Array[int] = [Condition.STAMINA_BELOW, Condition.HEALTH_BELOW, Condition.BAG_ABOVE]
-const _TAKES_FALLBACK: Array[int] = [Job.GATHER, Job.CRAFT, Job.MINE, Job.BUILD]
+const _TAKES_FALLBACK: Array[int] = [Job.GATHER, Job.CRAFT, Job.MINE, Job.BUILD, Job.TRANSPORT]
 
 
 ## What [param job] may fall back to while it has nothing to do: any other working job. Empty when it takes none.
@@ -59,7 +63,7 @@ static func fallbacks_for(job: int) -> Array[int]:
 	var fallbacks: Array[int] = []
 	if job not in _TAKES_FALLBACK:
 		return fallbacks
-	for other in [Job.GUARD, Job.GATHER, Job.CRAFT, Job.MINE, Job.BUILD]:
+	for other in [Job.GUARD, Job.GATHER, Job.CRAFT, Job.MINE, Job.BUILD, Job.TRANSPORT]:
 		if other != job:
 			fallbacks.append(other)
 	return fallbacks
@@ -91,6 +95,11 @@ static func fitted(rule: Dictionary) -> Dictionary:
 ## What a bestia could use on itself: the usable items, by name.
 static func care_item_choices() -> Array[ItemResource]:
 	return _items_by_name(func(item: ItemResource) -> bool: return item.type == ItemResource.ItemType.USABLE)
+
+
+## Anything a carrier could be told to carry, by name.
+static func all_item_choices() -> Array[ItemResource]:
+	return _items_by_name(func(_item: ItemResource) -> bool: return true)
 
 
 static func gathered_item_choices() -> Array[ItemResource]:
