@@ -1,0 +1,37 @@
+package net.bestia.zone.faction.deed
+
+import net.bestia.worldgen.core.Faction
+import net.bestia.zone.faction.persistence.DeedTallyRepository
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.test.context.ActiveProfiles
+import kotlin.test.assertEquals
+
+@SpringBootTest
+@ActiveProfiles("no-socket", "test")
+class DeedTalliesTest {
+
+  @Autowired
+  private lateinit var sut: DeedTallies
+
+  @Autowired
+  private lateinit var repository: DeedTallyRepository
+
+  @BeforeEach
+  fun clean() {
+    repository.deleteAll()
+  }
+
+  @Test
+  fun `deeds of one week and province add up in one row, a new week starts a new one`() {
+    sut.add(FactionDeed.RIFT_SEALED, province = 3, week = 0, points = 10)
+    sut.add(FactionDeed.RIFT_SEALED, province = 3, week = 0, points = 10)
+    sut.add(FactionDeed.RIFT_SEALED, province = 3, week = 1, points = 10)
+
+    val byWeek = repository.findAll().associate { it.week to it.points }
+    assertEquals(mapOf(0 to 20L, 1 to 10L), byWeek)
+    assertEquals(setOf(Faction.ETERNITY), repository.findAll().map { it.faction }.toSet())
+  }
+}
