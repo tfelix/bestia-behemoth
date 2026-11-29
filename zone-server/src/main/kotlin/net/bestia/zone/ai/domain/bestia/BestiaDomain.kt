@@ -920,7 +920,7 @@ object BestiaDomain : AiDomainCatalogue {
     "retreatHome" to { c -> RetreatHomeActionTemplate(c.locomotion) },
     "shelter" to { c -> ShelterActionTemplate(c.locomotion) },
     "buildSite" to { c -> BuildSiteActionTemplate(c.locomotion) },
-    "repairStructure" to { c -> RepairStructureActionTemplate(c.locomotion, c.repairs) },
+    "repairStructure" to { c -> RepairStructureActionTemplate(c.locomotion, c.repairs, c.handover, c.aoi) },
     "loadUp" to { c -> LoadUpActionTemplate(c.locomotion, c.journeys, c.care, c.handover, c.aoi) },
     "stockFrom" to { c -> StockFromActionTemplate(c.locomotion, c.journeys, c.handover, c.aoi) },
     "deliverToGuild" to { c ->

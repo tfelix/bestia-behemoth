@@ -312,8 +312,11 @@ class AiPipelineFixture(
     override val writes: ComponentClassSet = emptySet()
     override fun damagedIn(world: World, bestiaId: EntityId, area: WorkArea) = damagedBuildings.filter { area.contains(it.position) }
     override fun start(world: World, bestiaId: EntityId, repair: OpenRepair): Boolean {
-      if (hasRepairMaterials) repairing[bestiaId] = repair
-      return hasRepairMaterials
+      val bag = world.get(bestiaId, Inventory::class)?.getItems().orEmpty()
+      val carriesNeeds = repair.needs.all { (itemId, amount) -> bag.filter { it.itemId == itemId }.sumOf { it.amount } >= amount }
+      val starts = hasRepairMaterials && carriesNeeds
+      if (starts) repairing[bestiaId] = repair
+      return starts
     }
     override fun isRepairing(world: World, bestiaId: EntityId, repair: OpenRepair) = repairing[bestiaId] == repair
   }

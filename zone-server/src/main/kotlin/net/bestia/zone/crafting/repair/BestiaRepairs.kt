@@ -38,8 +38,19 @@ class BestiaRepairs(
       val target = repairs.targetOf(world, targetId) ?: return@mapNotNull null
       val needsRepair = repairs.missingHpOf(world, targetId, target) > 0 && repairs.mayRepairHere(world, bestiaId, target)
 
-      if (needsRepair) OpenRepair(entry.id, targetId, entry.position) else null
+      if (needsRepair) OpenRepair(entry.id, targetId, entry.position, missingMaterials(world, bestiaId, targetId, target)) else null
     }
+  }
+
+  /** What paying for the whole repair takes beyond what was paid in already and what its bag holds. */
+  private fun missingMaterials(world: World, bestiaId: EntityId, targetId: EntityId, target: RepairService.Target): Map<Long, Int> {
+    val unpaidHp = repairs.missingHpOf(world, targetId, target) - (target.stockHp ?: 0)
+    if (unpaidHp <= 0) return emptyMap()
+    val wanted = repairs.costOf(world, targetId, target)?.materialsFor(unpaidHp) ?: return emptyMap()
+    val bag = world.get(bestiaId, Inventory::class)?.getItems().orEmpty()
+
+    return wanted.mapValues { (itemId, amount) -> amount - bag.filter { it.itemId == itemId && !it.equipped }.sumOf { it.amount } }
+      .filterValues { it > 0 }
   }
 
   override fun start(world: World, bestiaId: EntityId, repair: OpenRepair): Boolean {
