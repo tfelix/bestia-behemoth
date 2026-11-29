@@ -804,6 +804,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/companion/covenant": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["covenant"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/companion/catalog": {
         parameters: {
             query?: never;
@@ -1467,6 +1483,24 @@ export interface components {
             atEpochMs: number;
             reason?: string;
             place?: string;
+        };
+        CovenantBar: {
+            order: string;
+            /** Format: int64 */
+            score: number;
+            /** Format: int64 */
+            quota: number;
+            lastWeek?: string;
+            /** Format: int32 */
+            advantagePoints: number;
+        };
+        CovenantWatch: {
+            /** Format: int32 */
+            week: number;
+            foothold: boolean;
+            bars: components["schemas"]["CovenantBar"][];
+            circleOpposes?: string;
+            ascendant: string[];
         };
         Catalog: {
             version: string;
@@ -2953,6 +2987,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": string;
+                };
+            };
+        };
+    };
+    covenant: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CovenantWatch"];
                 };
             };
         };

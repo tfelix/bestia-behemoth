@@ -29,6 +29,9 @@ sealed interface ZoneQuery {
   /** The world's name and age, and its doomsday as players know it. Answered with [ZoneAnswer.WorldData]. */
   data object World : ZoneQuery
 
+  /** How the three Orders do in this Covenant week, public like the game's Covenant bars. [ZoneAnswer.CovenantData]. */
+  data object Covenant : ZoneQuery
+
   data object MapMeta : ZoneQuery
 
   data class MapTile(val masterId: Long, val level: Int, val x: Long, val y: Long, val ifNoneMatch: String?) : ZoneQuery

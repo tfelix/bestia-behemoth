@@ -57,6 +57,8 @@ export type SurveyResult = Schemas['SurveyResult'];
 export type WorldState = Schemas['WorldState'];
 export type CurrentWorld = Schemas['CurrentWorld'];
 export type LastWorld = Schemas['LastWorld'];
+export type CovenantWatch = Schemas['CovenantWatch'];
+export type CovenantBar = Schemas['CovenantBar'];
 
 export const JOBS = ['GUARD', 'GATHER', 'CRAFT', 'MINE', 'BUILD', 'TRANSPORT', 'FOLLOW', 'REST'] as const;
 export type Job = (typeof JOBS)[number];

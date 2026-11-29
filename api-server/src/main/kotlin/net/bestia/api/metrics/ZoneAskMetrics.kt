@@ -20,6 +20,7 @@ enum class ZoneQueryKind {
   GUILD_ROSTER,
   CATALOG,
   WORLD,
+  COVENANT,
   MAP_META,
   MAP_TILE,
   MAP_PLACES,
@@ -75,6 +76,7 @@ enum class ZoneQueryKind {
         is ZoneQuery.GuildRoster -> GUILD_ROSTER
         is ZoneQuery.Catalog -> CATALOG
         is ZoneQuery.World -> WORLD
+        is ZoneQuery.Covenant -> COVENANT
         is ZoneQuery.MapMeta -> MAP_META
         is ZoneQuery.MapTile -> MAP_TILE
         is ZoneQuery.MapPlaces -> MAP_PLACES
