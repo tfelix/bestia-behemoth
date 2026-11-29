@@ -162,11 +162,14 @@ enum class BestiaJob(
     takesFallback = true,
   ),
 
-  /** Work on the master's construction sites around home, and fetch food from the master's nearest chest. */
+  /**
+   * Work on the master's construction sites around home, then repair the master's buildings there, and fetch food
+   * from the master's nearest chest.
+   */
   BUILD(
     setOf("KillAttacker", "Wander", "ReturnHome", "Sleep"),
     workGoals = listOf("Build", "RestockFood"),
-    workActions = listOf("buildSite", "takeFoodFromChest"),
+    workActions = listOf("buildSite", "repairStructure", "takeFoodFromChest"),
     takesFallback = true,
   ),
   TRANSPORT(setOf("KillAttacker", "Wander", "ReturnHome", "Sleep"), takesFallback = true, isBuilt = false),

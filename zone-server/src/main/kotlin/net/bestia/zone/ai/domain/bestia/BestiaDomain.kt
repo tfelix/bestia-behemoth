@@ -36,6 +36,7 @@ import net.bestia.zone.ai.domain.bestia.action.HaulToChestActionTemplate
 import net.bestia.zone.ai.domain.bestia.action.RetreatHomeActionTemplate
 import net.bestia.zone.ai.domain.bestia.action.ShelterActionTemplate
 import net.bestia.zone.ai.domain.bestia.action.BuildSiteActionTemplate
+import net.bestia.zone.ai.domain.bestia.action.RepairStructureActionTemplate
 import net.bestia.zone.ai.domain.bestia.action.UseFromBagActionTemplate
 import net.bestia.zone.ai.domain.bestia.action.ReturnHomeActionTemplate
 import net.bestia.zone.ai.domain.bestia.action.ReturnToMiddleActionTemplate
@@ -274,6 +275,12 @@ object BestiaDomain : AiDomainCatalogue {
   /** Its master's construction sites in its build area, nearest first. See `BuildSense`. */
   val OPEN_SITES = StateKey<List<OpenSite>>("openSites")
 
+  /** Its master's damaged buildings in its build area, nearest first, once no site is left. See `BuildSense`. */
+  val OPEN_REPAIRS = StateKey<List<OpenRepair>>("openRepairs")
+
+  /** Buildings a builder could not repair, by structure id: it had no materials for them. It looks past them a while. */
+  val GIVEN_UP_REPAIRS = StateKey<Set<Long>>("givenUpRepairs", retain = 600f)
+
   /** The structure whose site it works on, so the diary hears once that site stands. See `BuildSense`. */
   val BUILDS_STRUCTURE = StateKey<Long>("buildsStructure", retain = Blackboard.PERMANENT)
 
@@ -411,7 +418,7 @@ object BestiaDomain : AiDomainCatalogue {
       BestiaJob.GATHER -> state.get(GATHERABLES)?.isEmpty() == true && state.get(GOODS_TO_HAUL) != true
       BestiaJob.CRAFT -> !atCraftStation(state) && state.get(OPEN_STATIONS)?.isEmpty() == true
       BestiaJob.MINE -> !atShaft(state) && state.get(OPEN_SHAFTS)?.isEmpty() == true
-      BestiaJob.BUILD -> state.get(OPEN_SITES)?.isEmpty() == true
+      BestiaJob.BUILD -> state.get(OPEN_SITES)?.isEmpty() == true && state.get(OPEN_REPAIRS).isNullOrEmpty()
       else -> false
     }
   }
@@ -745,13 +752,15 @@ object BestiaDomain : AiDomainCatalogue {
     )
 
     /**
-     * A builder working on its master's construction sites, one site per plan, until it stands. Over [WANDER], so
-     * idling is what it does once no site is left.
+     * A builder working on its master's construction sites, one site per plan, until it stands, and then repairing
+     * its master's buildings. Over [WANDER], so idling is what it does once nothing is left.
      */
     val BUILD = Goal(
       name = "Build",
       priority = priority(base = 60f),
-      availability = Precondition { s -> !s.get(OPEN_SITES).isNullOrEmpty() && !holdsWork(s) },
+      availability = Precondition { s ->
+        (!s.get(OPEN_SITES).isNullOrEmpty() || !s.get(OPEN_REPAIRS).isNullOrEmpty()) && !holdsWork(s)
+      },
       desiredState = listOf(Preconditions.equalTo(BUILT, true)),
     )
 
@@ -818,6 +827,7 @@ object BestiaDomain : AiDomainCatalogue {
     /** Where work is booked for stamina, and what felling one tree is worth there; see `StaminaConfig`. */
     val labour: LabourLedger = LabourLedger(),
     val fellLabourSeconds: Float = 0f,
+    val repairs: StructureRepairs = StructureRepairs.NONE,
   )
 
   /**
@@ -841,6 +851,7 @@ object BestiaDomain : AiDomainCatalogue {
     "retreatHome" to { c -> RetreatHomeActionTemplate(c.locomotion) },
     "shelter" to { c -> ShelterActionTemplate(c.locomotion) },
     "buildSite" to { c -> BuildSiteActionTemplate(c.locomotion) },
+    "repairStructure" to { c -> RepairStructureActionTemplate(c.locomotion, c.repairs) },
     "collectProp" to { c -> CollectPropActionTemplate(c.locomotion) },
     "fellTree" to { c ->
       FellTreeActionTemplate(c.locomotion, c.attackExecution, c.promotion, c.aoi, c.attacks, c.labour, c.fellLabourSeconds)
