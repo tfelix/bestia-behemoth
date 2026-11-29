@@ -2315,7 +2315,7 @@ skills:
       `-20%/lv` time to dig out a treasure cache
       `+5%/lv` chance for the cache's best item
 
-# GUILD SKILLS (1000-1999). The guild learns these with its own skill points, not a master; see
+# GUILD SKILLS (1000-1499). The guild learns these with its own skill points, not a master; see
 # guild_skill_tree.yml for the tree.
   - id: 1000
     identifier: GUILD_EMBLEM
@@ -2488,6 +2488,22 @@ skills:
       banner - even into an enemy Stronghold. Enemies can cut the banner down.
 
       Cooldown 900s for the whole guild, separate from Emergency Recall.
+
+# ORDER SKILLS (1500-1999). A master sworn to an Order holds these by its Order and rank, see FactionSkillGrant.
+  - id: 1500
+    identifier: FACTION_KINDLE
+    name: Kindle
+    script: FactionKindle
+    targetType: ENEMY
+    range: 9
+    manaCost: 60
+    castTime: 4.0
+    cooldown: 60
+    description: |
+      The Order of Chaos feeds a rift at its gate. The rift grows stronger and reaches its collapse an hour sooner.
+      Only cast with the charge of a ritual. Cooldown 60s.
+
+      `+5%` of the rift's mana per Kindle
 
 # BESTIA SKILLS (2000 and up, see master_skill_tree.yml / skill-system SKILL.md)
   - id: 2000
@@ -5204,19 +5220,3 @@ skills:
       and after a minute it goes home by post. A strong Dispel can break the ward first.
 
   # END generated bestia skills
-
-# ORDER SKILLS (3000-3999). A master sworn to an Order holds these by its Order and rank, see FactionSkillGrant.
-  - id: 3000
-    identifier: FACTION_KINDLE
-    name: Kindle
-    script: FactionKindle
-    targetType: ENEMY
-    range: 9
-    manaCost: 60
-    castTime: 4.0
-    cooldown: 60
-    description: |
-      The Order of Chaos feeds a rift at its gate. The rift grows stronger and reaches its collapse an hour sooner.
-      Only cast with the charge of a ritual. Cooldown 60s.
-
-      `+5%` of the rift's mana per Kindle
