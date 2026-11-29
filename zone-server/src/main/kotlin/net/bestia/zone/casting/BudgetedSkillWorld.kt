@@ -390,9 +390,12 @@ class BudgetedSkillWorld(
   override fun dispelAll(entityId: EntityId, baseChancePercent: Int): Int {
     budget.charge()
 
-    return services.statusEffects.dispel(
+    val lifted = services.statusEffects.dispel(
       world, entityId, castPotency, baseChancePercent, setOf(StatusEffectPolarity.BUFF, StatusEffectPolarity.DEBUFF)
     )
+    if (lifted > 0) services.dispelWitness?.lifted(world, entityId, casterId)
+
+    return lifted
   }
 
   override fun dispelGroundItem(entityId: EntityId, baseChancePercent: Int): Int {

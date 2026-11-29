@@ -12,6 +12,7 @@ import net.bestia.zone.util.EntityId
 import net.bestia.zone.world.time.BestiaClock
 import net.bestia.zone.worldevent.persistence.StoredRift
 import net.bestia.zone.worldevent.persistence.StoredRift.Phase
+import org.springframework.context.ApplicationEventPublisher
 import org.springframework.stereotype.Component
 
 /**
@@ -28,6 +29,7 @@ class RiftSeals(
   private val sealStones: SealStones,
   private val residency: WorldObjectResidencyService,
   private val clock: BestiaClock,
+  private val events: ApplicationEventPublisher,
 ) {
 
   /** @return true when [rift] was sealed just now */
@@ -35,6 +37,7 @@ class RiftSeals(
     if (rift.phase != Phase.OPEN) return false
 
     if (rift.anchorSlain && rift.sealWindowEndsAtSecond == 0L) {
+      world.remove(gate, RiftSealer::class)
       statusEffects.applyEffect(world, gate, StatusEffectId.RIFT_SEAL_WINDOW, level = 1, potency = potencyOf(rift))
       rift.sealWindowEndsAtSecond = now + (RiftSealWindow.WINDOW_SECONDS * clock.speedFactor).toLong()
       return false
@@ -65,6 +68,7 @@ class RiftSeals(
     rift.reservoir = 0.0
     rift.sealWindowEndsAtSecond = 0
     rift.phase = Phase.SEALED
+    events.publishEvent(RiftSealedEvent(rift.id, rift.provinceIndex, world.get(gate, RiftSealer::class)?.casterId))
   }
 
   private fun missed(world: World, rift: StoredRift, gate: EntityId) {
