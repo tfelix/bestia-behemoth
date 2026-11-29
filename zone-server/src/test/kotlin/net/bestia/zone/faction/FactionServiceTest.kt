@@ -1,7 +1,10 @@
 package net.bestia.zone.faction
 
+import io.mockk.mockk
+import io.mockk.verify
 import net.bestia.worldgen.core.Faction
 import net.bestia.zone.battle.ecs.level.Level
+import net.bestia.zone.casting.plagiarism.SkillListPush
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.identity.ecs.FactionMembership
 import net.bestia.zone.ecs.core.testWorld
@@ -75,5 +78,30 @@ class FactionServiceTest {
     val master = world.master(level = 50)
 
     assertFalse(service().leave(world, master, Duration.ZERO))
+  }
+
+  @Test
+  fun `deed points raise the rank, and only a new rank pushes the skill list`() {
+    val skillLists = mockk<SkillListPush>(relaxed = true)
+    val factions = FactionService(FactionConfig(rankPoints = listOf(0, 50, 200, 600, 1500)), clock, skillLists)
+    val master = world.master(level = 50)
+    world.add(master, FactionMembership(Faction.CHAOS, swornAt = now, rankPoints = 40))
+
+    factions.addRankPoints(world, master, 5)
+    verify(exactly = 0) { skillLists.push(any(), any()) }
+
+    factions.addRankPoints(world, master, 5)
+    assertEquals(2, factions.rankOf(world, master))
+    verify(exactly = 1) { skillLists.push(world, master) }
+  }
+
+  @Test
+  fun `an unsworn master has no rank and earns no rank points`() {
+    val master = world.master(level = 50)
+
+    service().addRankPoints(world, master, 100)
+
+    assertEquals(0, service().rankOf(world, master))
+    assertNull(world.get(master, FactionMembership::class))
   }
 }

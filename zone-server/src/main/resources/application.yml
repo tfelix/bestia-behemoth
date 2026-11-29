@@ -113,6 +113,8 @@ faction:
   influence:
     weekly-decay: 0.8
     ascendancy-percent: 3
+  # The rank points a member needs for rank 1 to 5. Each rank unlocks rank skills.
+  rank-points: [0, 50, 200, 600, 1500]
 
 stronghold:
   min-awake-seeds: 4
