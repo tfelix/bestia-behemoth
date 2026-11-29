@@ -1737,6 +1737,10 @@ QUEST_NOVITIATE_TITLE_CHAOS,The Novitiate of Chaos
 QUEST_NOVITIATE_TITLE_ETERNITY,The Novitiate of Eternity
 QUEST_NOVITIATE_TITLE_CIRCLE,The Novitiate of the Circle
 QUEST_NOVITIATE_BIND,Bring {amount} {item} to the Envoy of Eternity in {town}. The Order binds the mana they hold.
+QUEST_TEMPLE_TITLE_CHAOS,"A Temple of Chaos, phase {phase}"
+QUEST_TEMPLE_TITLE_ETERNITY,"A Temple of Eternity, phase {phase}"
+QUEST_TEMPLE_TITLE_CIRCLE,"A Temple of the Circle, phase {phase}"
+QUEST_TEMPLE_BRING,"Bring {amount} {item} to your Order's temple site. Click the site while you carry them."
 QUEST_NOVITIATE_SHATTER,Bring {amount} {item} to the Envoy of Chaos in {town}. The Envoy shatters them and lets the mana go.
 QUEST_NOVITIATE_HEAR_CHAOS,Hear the Envoy of Chaos in {town}.
 QUEST_NOVITIATE_HEAR_ETERNITY,Hear the Envoy of Eternity in {town}.

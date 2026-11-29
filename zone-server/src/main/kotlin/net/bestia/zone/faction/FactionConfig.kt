@@ -34,6 +34,18 @@ data class FactionConfig(
     /** The work a temple takes with one member building, before skills or the phases' materials. */
     val buildHours: Double = 20.0,
     val siteIdleHours: Long = 72,
+    /**
+     * The materials each of a temple's three phases asks for, by item identifier. Work on the site may reach a third
+     * of the whole per phase delivered.
+     */
+    val phases: List<Map<String, Int>> = listOf(
+      mapOf("cut_stone" to 200, "plank" to 120, "nails" to 60),
+      mapOf("brick" to 300, "iron_ingot" to 60, "glass" to 40),
+      mapOf("gold_bar" to 10, "mana_crystal" to 30, "cut_stone" to 100),
+    ),
+    /** What every unit handed over for a temple pays its giver. */
+    val expPerUnit: Int = 15,
+    val rankPointsPerUnit: Long = 1,
   )
 
   /** How last world's Advantage Points become a buff, see factions.md#faction-advantages. */
