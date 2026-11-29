@@ -1,13 +1,16 @@
 package net.bestia.zone.faction.envoy
 
 import net.bestia.bnet.proto.OperationErrorProto.OpError
+import net.bestia.worldgen.core.Faction
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.persistence.AsyncJobExecutor
+import net.bestia.zone.quest.QuestService
 import net.bestia.zone.entity.observe.DeedFact
 import net.bestia.zone.entity.observe.DeedObserver
 import net.bestia.zone.faction.FactionService
 import net.bestia.zone.faction.novitiate.Novitiates
 import net.bestia.zone.faction.temple.TempleCornerstoneKitScript
+import net.bestia.zone.faction.temple.TempleRegistry
 import net.bestia.zone.identity.ecs.Account
 import net.bestia.zone.identity.ecs.FactionMembership
 import net.bestia.zone.identity.ecs.Master
@@ -20,7 +23,8 @@ import org.springframework.stereotype.Component
 
 /**
  * Speaking to an Envoy counts as talking to it for any quest, and asks to join its Order: a master who may
- * swear begins or continues the Novitiate there. A member of the Order gets a Temple Cornerstone, if it carries none.
+ * swear begins or continues the Novitiate there. A member of the Order gets a Temple Cornerstone, if it carries none,
+ * and takes the quests of its Order's temples that ask for materials.
  */
 @Component
 class EnvoyScript(
@@ -28,6 +32,8 @@ class EnvoyScript(
   private val novitiates: Novitiates,
   private val deedObservers: List<DeedObserver>,
   private val jobs: AsyncJobExecutor,
+  private val temples: TempleRegistry,
+  private val quests: QuestService,
 ) : EntityScript {
 
   override fun onInteract(world: World, actorId: EntityId, entityId: EntityId): OpError? {
@@ -43,6 +49,7 @@ class EnvoyScript(
     val membership = world.get(actorId, FactionMembership::class) ?: FactionMembership()
     if (membership.faction == envoy.faction) {
       handCornerstone(world, actorId)
+      takeTempleQuests(master.masterId, envoy.faction)
       return null
     }
     when (factions.refusalToSwear(world, actorId)) {
@@ -67,6 +74,17 @@ class EnvoyScript(
 
     val pending = world.get(memberId, ObtainItemIntent.CreateItemsIntent::class)?.grants.orEmpty()
     world.add(memberId, ObtainItemIntent.CreateItemsIntent(pending + ObtainItemIntent.CreateItemIntent(cornerstone, 1)))
+  }
+
+  private fun takeTempleQuests(masterId: Long, faction: Faction) {
+    val questIds = temples.all().filter { it.faction == faction }.mapNotNull { it.questId }
+    if (questIds.isEmpty()) {
+      return
+    }
+
+    jobs.submit(masterId) {
+      questIds.filter { quests.viewFor(masterId, it) == null }.forEach { quests.accept(masterId, it) }
+    }
   }
 
   private fun isInTalkingRange(world: World, actorId: EntityId, envoyId: EntityId): Boolean {

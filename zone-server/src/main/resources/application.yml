@@ -132,6 +132,13 @@ faction:
     min-town-distance-metres: 400
     build-hours: 20
     site-idle-hours: 72
+    # Each phase's materials by item identifier; a phase delivered lets the work go a third further.
+    phases:
+      - { cut_stone: 200, plank: 120, nails: 60 }
+      - { brick: 300, iron_ingot: 60, glass: 40 }
+      - { gold_bar: 10, mana_crystal: 30, cut_stone: 100 }
+    exp-per-unit: 15
+    rank-points-per-unit: 1
   advantage:
     curve-points: 240
     max-percent: 20

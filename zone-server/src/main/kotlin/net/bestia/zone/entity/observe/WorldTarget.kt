@@ -6,7 +6,7 @@ package net.bestia.zone.entity.observe
  */
 data class WorldTarget(val kind: Kind, val key: String) {
 
-  enum class Kind { PROP, POI, TOWNSFOLK, GRAVE, CACHE, SETTLEMENT, ENVOY }
+  enum class Kind { PROP, POI, TOWNSFOLK, GRAVE, CACHE, SETTLEMENT, ENVOY, TEMPLE }
 
   companion object {
 
@@ -38,6 +38,11 @@ data class WorldTarget(val kind: Kind, val key: String) {
     /** An Order's Envoy, by the Order's name and the settlement it stands in. */
     fun envoy(factionName: String, settlementIndex: Int): WorldTarget {
       return WorldTarget(Kind.ENVOY, "$factionName/$settlementIndex")
+    }
+
+    /** An Order's temple, by the structure row of its site. */
+    fun temple(siteStructureId: Long): WorldTarget {
+      return WorldTarget(Kind.TEMPLE, siteStructureId.toString())
     }
 
     /** [identity] of a `TownsfolkIdentity`. */

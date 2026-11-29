@@ -76,4 +76,7 @@ enum class RumourKind(
 
   /** The doomsday reached a new stage. Told around where it began. */
   DOOM_GROWS(baseImportance = 90, lifetimeDays = 30),
+
+  /** An Order laid a Cornerstone, or its temple came a phase further. Rivals hear it too. */
+  TEMPLE_RISING(baseImportance = 60, lifetimeDays = 14),
 }
