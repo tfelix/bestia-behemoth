@@ -145,6 +145,8 @@ import "messages/map/collect_prop_cmsg.proto";
 import "messages/map/dig_cmsg.proto";
 import "messages/map/treasure_shimmer_smsg.proto";
 import "messages/faction/war_zones_smsg.proto";
+import "messages/faction/request_faction_standing_cmsg.proto";
+import "messages/faction/faction_standing_smsg.proto";
 import "messages/map/interact_entity_cmsg.proto";
 import "messages/shop/open_shop_cmsg.proto";
 import "messages/shop/shop_offer_smsg.proto";
@@ -394,6 +396,8 @@ message Envelope {
 
     // FACTION 642
     WarZonesSMSG war_zones = 642;
+    RequestFactionStandingCMSG request_faction_standing = 643;
+    FactionStandingSMSG faction_standing = 644;
 
     // CRAFTING & BUILDING 700
     CraftableRecipesSMSG craftable_recipes = 700;
