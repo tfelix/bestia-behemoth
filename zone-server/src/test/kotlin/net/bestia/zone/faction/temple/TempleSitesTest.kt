@@ -10,9 +10,12 @@ import net.bestia.zone.ecs.core.World
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.ecs.core.testWorld
 import net.bestia.zone.entity.StaticEntityKind
+import net.bestia.zone.entity.ecs.ClosedToAttack
 import net.bestia.zone.entity.ecs.PlayerStructureIdentity
 import net.bestia.zone.faction.FactionConfig
 import net.bestia.zone.faction.FactionService
+import net.bestia.zone.faction.deed.FactionDeed
+import net.bestia.zone.faction.deed.FactionDeeds
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.identity.ecs.FactionMembership
 import net.bestia.zone.identity.ecs.FactionOwned
@@ -56,12 +59,13 @@ class TempleSitesTest {
   }
   private val deliveries = mockk<TempleDeliveries>()
   private val factions = mockk<FactionService>(relaxed = true)
+  private val deeds = mockk<FactionDeeds>(relaxed = true)
   private val rumours = mockk<RumourService>(relaxed = true)
   private val quests = mockk<QuestService>(relaxed = true)
   private val jobs = mockk<AsyncJobExecutor> { every { submit(any<Any>(), any()) } answers { secondArg<() -> Unit>().invoke() } }
   private val view = mockk<WorldView> { every { post(any()) } answers { firstArg<World.() -> Unit>().invoke(world) } }
   private val sites = TempleSites(
-    temples, placement, phases, deliveries, quests, factions, rumours, structures,
+    temples, placement, phases, deliveries, quests, factions, deeds, rumours, structures,
     mockk<WorldService> { every { config } returns WorldConfig(seed = 1L, chunkSize = 32) },
     jobs, view,
     FactionConfig(temples = FactionConfig.Temples(siteIdleHours = 72, expPerUnit = 15, rankPointsPerUnit = 1)),
@@ -100,6 +104,33 @@ class TempleSitesTest {
     assertEquals(ProgressCap(1 / 3f), world.get(site, ProgressCap::class))
     assertEquals(1, temples.all().single().phasesDelivered)
     verify { phases.open(any(), 1) }
+  }
+
+  @Test
+  fun `a finished site becomes its Order's temple, which counts as a deed`() {
+    val site = site(active = false)
+
+    sites.stand(world, site, STRUCTURE_ID)
+
+    assertFalse(world.isAlive(site))
+    assertTrue(entries.isEmpty())
+    assertTrue(temples.all().single().standing)
+    var temple: EntityId? = null
+    world.each(StandingTemple::class) { id, _ -> temple = id }
+    assertEquals(FactionOwned(Faction.ETERNITY), world.get(temple!!, FactionOwned::class))
+    assertTrue(world.has(temple!!, ClosedToAttack::class), "nobody may raze a temple yet")
+    verify { deeds.credit(FactionDeed.TEMPLE_BUILT, 4, Faction.ETERNITY) }
+  }
+
+  @Test
+  fun `a standing temple never crumbles`() {
+    site(active = false, workedAt = now.minusSeconds(100 * 3600))
+    temples.put(temples.all().single().copy(standing = true))
+    entries.clear()
+
+    sites.expire(world)
+
+    assertEquals(1, temples.all().size)
   }
 
   @Test

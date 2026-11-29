@@ -100,7 +100,7 @@ class AscendancyScenario : BestiaNoSocketScenario(autoClientConnect = false) {
 
   /** What the deed ledger would hold after the deed, read again as a credited deed does. */
   private fun record(deed: FactionDeed, province: Int, points: Long) {
-    written += tallies.save(DeedTally(deed.faction, deed, province, weeks.current(), points))
+    written += tallies.save(DeedTally(deed.faction!!, deed, province, weeks.current(), points))
     influence.refresh()
   }
 

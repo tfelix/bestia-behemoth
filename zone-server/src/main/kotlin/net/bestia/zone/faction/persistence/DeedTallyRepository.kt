@@ -10,6 +10,8 @@ interface DeedTallyRepository : JpaRepository<DeedTally, Long> {
 
   fun findByDeedAndProvinceIndexAndWeek(deed: FactionDeed, provinceIndex: Int, week: Int): DeedTally?
 
+  fun findByFactionAndDeedAndProvinceIndexAndWeek(faction: Faction, deed: FactionDeed, provinceIndex: Int, week: Int): DeedTally?
+
   fun existsByProvinceIndexAndWeekAndFactionNotAndPointsGreaterThan(
     provinceIndex: Int,
     week: Int,

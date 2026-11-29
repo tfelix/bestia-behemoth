@@ -50,4 +50,8 @@ class TempleRecord(
 
   @Column(name = "quest_id")
   val questId: Long?,
+
+  @Column(nullable = false)
+  @ColumnDefault("false")
+  val standing: Boolean,
 )

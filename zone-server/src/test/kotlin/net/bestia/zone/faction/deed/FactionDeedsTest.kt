@@ -43,7 +43,7 @@ class FactionDeedsTest {
 
     sut.record(world, sealer, FactionDeed.RIFT_SEALED, province = 7)
 
-    verify { tallies.add(FactionDeed.RIFT_SEALED, 7, 2, 10) }
+    verify { tallies.add(FactionDeed.RIFT_SEALED, Faction.ETERNITY, 7, 2, 10) }
     assertEquals(15, rankOf(sealer))
     verify { attendance.attend(2, Faction.ETERNITY, MASTER_ID) }
   }
@@ -64,7 +64,7 @@ class FactionDeedsTest {
   fun `the Order's own deed adds to its tally but to nobody's rank`() {
     sut.credit(FactionDeed.KINDLED_RIFT_COLLAPSED, province = 7)
 
-    verify { tallies.add(FactionDeed.KINDLED_RIFT_COLLAPSED, 7, 2, 10) }
+    verify { tallies.add(FactionDeed.KINDLED_RIFT_COLLAPSED, Faction.CHAOS, 7, 2, 10) }
     verify { influence.refresh() }
   }
 
@@ -72,7 +72,7 @@ class FactionDeedsTest {
   fun `an hour of a Temper adds to the Circle's tally, weighed by the contest`() {
     sut.creditContested(FactionDeed.RIFT_TEMPERED, province = 7)
 
-    verify { tallies.addContested(FactionDeed.RIFT_TEMPERED, 7, 2, 3, 2) }
+    verify { tallies.addContested(FactionDeed.RIFT_TEMPERED, Faction.CIRCLE, 7, 2, 3, 2) }
   }
 
   @Test
@@ -81,7 +81,7 @@ class FactionDeedsTest {
 
     sut.record(world, sealer, FactionDeed.RIFT_SEALED, province = 7)
 
-    verify(exactly = 0) { tallies.add(any(), any(), any(), any()) }
+    verify(exactly = 0) { tallies.add(any(), any(), any(), any(), any()) }
     assertEquals(0, rankOf(sealer))
   }
 
@@ -91,7 +91,7 @@ class FactionDeedsTest {
 
     sut.record(world, sealer, FactionDeed.RIFT_SEALED, province = 7)
 
-    verify(exactly = 0) { tallies.add(any(), any(), any(), any()) }
+    verify(exactly = 0) { tallies.add(any(), any(), any(), any(), any()) }
   }
 
   @Test

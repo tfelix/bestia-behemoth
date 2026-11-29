@@ -931,7 +931,13 @@ namespace BestiaBehemothClient.Game.World
       new Kind
       {
         PlaceholderWidth = 2.4f, PlaceholderColour = new Color(0.62f, 0.62f, 0.66f), StructureHeight = 1.5f
-      } // TEMPLE_SITE
+      }, // TEMPLE_SITE
+
+      // An Order's finished temple: a tall pale block until temples have models.
+      new Kind
+      {
+        PlaceholderWidth = 5.0f, PlaceholderColour = new Color(0.86f, 0.84f, 0.78f), StructureHeight = 6f
+      } // TEMPLE
     };
 
     /// <summary>

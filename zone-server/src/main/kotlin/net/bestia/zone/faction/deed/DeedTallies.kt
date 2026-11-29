@@ -1,5 +1,6 @@
 package net.bestia.zone.faction.deed
 
+import net.bestia.worldgen.core.Faction
 import net.bestia.zone.faction.persistence.DeedTally
 import net.bestia.zone.faction.persistence.DeedTallyRepository
 import org.springframework.stereotype.Service
@@ -10,17 +11,17 @@ import org.springframework.transaction.annotation.Transactional
 class DeedTallies(private val repository: DeedTallyRepository) {
 
   @Transactional
-  fun add(deed: FactionDeed, province: Int, week: Int, points: Int) {
-    val tally = repository.findByDeedAndProvinceIndexAndWeek(deed, province, week)
-      ?: DeedTally(deed.faction, deed, province, week)
+  fun add(deed: FactionDeed, faction: Faction, province: Int, week: Int, points: Int) {
+    val tally = repository.findByFactionAndDeedAndProvinceIndexAndWeek(faction, deed, province, week)
+      ?: DeedTally(faction, deed, province, week)
     tally.points += points
     repository.save(tally)
   }
 
   /** [add] with [points] times [factor] when another Order earned points in [province] that week. */
   @Transactional
-  fun addContested(deed: FactionDeed, province: Int, week: Int, points: Int, factor: Int) {
-    val contested = repository.existsByProvinceIndexAndWeekAndFactionNotAndPointsGreaterThan(province, week, deed.faction, 0)
-    add(deed, province, week, if (contested) points * factor else points)
+  fun addContested(deed: FactionDeed, faction: Faction, province: Int, week: Int, points: Int, factor: Int) {
+    val contested = repository.existsByProvinceIndexAndWeekAndFactionNotAndPointsGreaterThan(province, week, faction, 0)
+    add(deed, faction, province, week, if (contested) points * factor else points)
   }
 }
