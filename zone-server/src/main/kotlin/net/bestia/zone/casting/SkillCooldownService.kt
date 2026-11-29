@@ -1,5 +1,6 @@
 package net.bestia.zone.casting
 
+import net.bestia.zone.battle.ecs.status.CombatStats
 import net.bestia.zone.casting.ecs.SkillCooldowns
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.identity.ecs.Account
@@ -13,7 +14,8 @@ import java.time.Clock
  * when it resolves, because a channelled cast and a second activation can overlap.
  *
  * The length comes from the cast's [SkillLevelCost], not from the catalogue row, since a skill may recover
- * faster at a higher level. The owner's client is told how long, so its hotbar counts the same span down.
+ * faster at a higher level, and shortened by the caster's cooldown recovery. The owner's client is told how long,
+ * so its hotbar counts the same span down.
  */
 @Service
 class SkillCooldownService(
@@ -34,7 +36,8 @@ class SkillCooldownService(
 
     val cooldowns = world.get(casterId, SkillCooldowns::class)
       ?: world.add(casterId, SkillCooldowns())
-    val remainingMillis = (seconds * MILLIS_PER_SECOND).toLong()
+    val recoveryPercent = world.get(casterId, CombatStats::class)?.values?.cooldownRecoveryPercent ?: 0
+    val remainingMillis = (seconds * MILLIS_PER_SECOND * PERCENT / (PERCENT + recoveryPercent)).toLong()
     cooldowns.start(skillId, clock.millis() + remainingMillis)
 
     // A wild creature has no player to tell.
@@ -44,5 +47,6 @@ class SkillCooldownService(
 
   private companion object {
     const val MILLIS_PER_SECOND = 1000f
+    const val PERCENT = 100f
   }
 }
