@@ -25,6 +25,7 @@ data class BestiaAiConfigSMSG(
       .setCareItems(OrdersWire.careItemsTo(config.careItems))
       .setGatherFilter(OrdersWire.gatherFilterTo(config.gatherFilter))
       .setStaysOutOfFights(config.staysOutOfFights)
+      .setRoute(OrdersWire.routeTo(config.route))
     stored.presetId?.let(payload::setPresetId)
     config.areaPlaceId?.let(payload::setAreaPlaceId)
     config.chestPlaceId?.let(payload::setChestPlaceId)

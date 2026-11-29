@@ -44,6 +44,7 @@ sealed interface ZoneEvent {
     val careItems: OrderCareItems = OrderCareItems(),
     val gatherFilter: OrderGatherFilter = OrderGatherFilter(),
     val staysOutOfFights: Boolean = false,
+    val route: OrderRoute = OrderRoute(),
   ) : ZoneEvent
 
   /**

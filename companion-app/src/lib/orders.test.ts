@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Bestia } from '#lib/api/model.ts';
-import { MAX_ITEMS, changed, draftOf, fallbacksFor, gathers, mayTake, ordersOf, ruleOf, sheetOf, withItem, withSkip } from './orders';
+import { MAX_ITEMS, carries, changed, draftOf, fallbacksFor, gathers, mayTake, ordersOf, ruleOf, sheetOf, withItem, withSkip } from './orders';
 
 function bestia(changes: Partial<Bestia>): Bestia {
 	return {
@@ -22,6 +22,7 @@ function bestia(changes: Partial<Bestia>): Bestia {
 		careItems: { neverUse: [], alsoUse: [] },
 		gatherFilter: { skip: [], onlyItems: [] },
 		staysOutOfFights: false,
+		route: { toGuildStorage: false, carry: [], keepAmount: 0, leaveWhen: 'FULL_LOAD' },
 		...changes
 	};
 }
@@ -34,7 +35,7 @@ describe('orders', () => {
 	});
 
 	it('offers a fallback only behind a job that runs out of work, never the job itself or rest', () => {
-		expect(fallbacksFor('GATHER')).toEqual(['GUARD', 'CRAFT', 'MINE', 'BUILD']);
+		expect(fallbacksFor('GATHER')).toEqual(['GUARD', 'CRAFT', 'MINE', 'BUILD', 'TRANSPORT']);
 		expect(fallbacksFor('GUARD')).toEqual([]);
 		expect(fallbacksFor('REST')).toEqual([]);
 	});
@@ -74,7 +75,8 @@ describe('orders', () => {
 			areaPlaceId: undefined,
 			chestPlaceId: undefined,
 			careItems: { neverUse: [], alsoUse: [] },
-			gatherFilter: { skip: [], onlyItems: [] }
+			gatherFilter: { skip: [], onlyItems: [] },
+			route: { toGuildStorage: false, carry: [], keepAmount: 0, leaveWhen: 'FULL_LOAD' }
 		});
 	});
 
@@ -113,6 +115,17 @@ describe('orders', () => {
 		expect(gathers(draftOf(bestia({ job: 'GATHER' })))).toBe(true);
 		expect(gathers(draftOf(bestia({ job: 'MINE', fallbackJob: 'GATHER' })))).toBe(true);
 		expect(gathers(draftOf(bestia({ job: 'GUARD', fallbackJob: 'GATHER' })))).toBe(false);
+	});
+
+	it('sends a carrier its route, keeps an amount only with an item, and sends no route for other jobs', () => {
+		const route = { fromPlaceId: 1, toPlaceId: 2, toGuildStorage: false, carry: [59], keepAmount: 10, leaveWhen: 'ANY' };
+		const carrier = draftOf(bestia({ job: 'TRANSPORT', route }));
+
+		expect(carries(carrier)).toBe(true);
+		expect(ordersOf(carrier).route).toEqual({ ...route, keepAmount: 0, keepItemId: undefined });
+		expect(ordersOf({ ...carrier, route: { ...route, keepItemId: 46 } }).route.keepAmount).toBe(10);
+		expect(sheetOf(carrier).route?.fromPlaceId).toBe(1);
+		expect(ordersOf({ ...carrier, job: 'GATHER', fallbackJob: null }).route.carry).toEqual([]);
 	});
 
 	it('adds an item once, and no more than fit', () => {

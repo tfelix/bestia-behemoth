@@ -35,6 +35,16 @@ namespace BestiaBehemothClient.Bnet.Message.Master
     [Export] public Array<long> GatherOnlyItems { get; set; } = new();
     /// <summary>The bestia's own, so a preset's sheet leaves it false.</summary>
     [Export] public bool StaysOutOfFights { get; set; }
+    /// <summary>A carrier's route: the chest places it carries from and to, 0 for none.</summary>
+    [Export] public ulong RouteFrom { get; set; }
+    [Export] public ulong RouteTo { get; set; }
+    /// <summary>Item ids it carries; none for everything but food and bandages.</summary>
+    [Export] public Array<long> RouteCarry { get; set; } = new();
+    /// <summary>The item it brings back to keep <see cref="RouteKeepAmount"/> of it at the start; 0 for none.</summary>
+    [Export] public long RouteKeepItem { get; set; }
+    [Export] public int RouteKeepAmount { get; set; }
+    /// <summary>The <c>Route.LeaveWhen</c> ordinal: a full load waits, or anything.</summary>
+    [Export] public int RouteLeaveWhen { get; set; }
 
     /// <summary>A copy the window can edit without changing what it was sent.</summary>
     public OrderSheet Copy()
@@ -52,6 +62,12 @@ namespace BestiaBehemothClient.Bnet.Message.Master
         GatherSkip = GatherSkip.Duplicate(),
         GatherOnlyItems = GatherOnlyItems.Duplicate(),
         StaysOutOfFights = StaysOutOfFights,
+        RouteFrom = RouteFrom,
+        RouteTo = RouteTo,
+        RouteCarry = RouteCarry.Duplicate(),
+        RouteKeepItem = RouteKeepItem,
+        RouteKeepAmount = RouteKeepAmount,
+        RouteLeaveWhen = RouteLeaveWhen,
       };
       foreach (var rule in Rules)
       {
@@ -66,7 +82,7 @@ namespace BestiaBehemothClient.Bnet.Message.Master
       return Of(
         proto.Job, proto.Courage, proto.FallbackJob, proto.Overrides, proto.Rules,
         proto.HasAreaPlaceId ? proto.AreaPlaceId : 0, proto.HasChestPlaceId ? proto.ChestPlaceId : 0, proto.CareItems,
-        proto.GatherFilter
+        proto.GatherFilter, proto.Route
       );
     }
 
@@ -76,7 +92,7 @@ namespace BestiaBehemothClient.Bnet.Message.Master
       var sheet = Of(
         proto.Job, proto.Courage, proto.FallbackJob, proto.Overrides, proto.Rules,
         proto.HasAreaPlaceId ? proto.AreaPlaceId : 0, proto.HasChestPlaceId ? proto.ChestPlaceId : 0, proto.CareItems,
-        proto.GatherFilter
+        proto.GatherFilter, proto.Route
       );
       sheet.StaysOutOfFights = proto.StaysOutOfFights;
 
@@ -92,7 +108,8 @@ namespace BestiaBehemothClient.Bnet.Message.Master
       ulong areaPlaceId,
       ulong chestPlaceId,
       Wire.Types.CareItems careItems,
-      Wire.Types.GatherFilter gatherFilter)
+      Wire.Types.GatherFilter gatherFilter,
+      Wire.Types.Route route)
     {
       var sheet = new OrderSheet
       {
@@ -117,6 +134,15 @@ namespace BestiaBehemothClient.Bnet.Message.Master
         foreach (var category in gatherFilter.Skip) sheet.GatherSkip.Add((int)category);
         foreach (var itemId in gatherFilter.OnlyItems) sheet.GatherOnlyItems.Add((long)itemId);
       }
+      if (route != null)
+      {
+        sheet.RouteFrom = route.HasFromPlaceId ? route.FromPlaceId : 0;
+        sheet.RouteTo = route.HasToPlaceId ? route.ToPlaceId : 0;
+        foreach (var itemId in route.Carry) sheet.RouteCarry.Add((long)itemId);
+        sheet.RouteKeepItem = route.HasKeepItemId ? (long)route.KeepItemId : 0;
+        sheet.RouteKeepAmount = route.KeepAmount;
+        sheet.RouteLeaveWhen = (int)route.LeaveWhen;
+      }
 
       return sheet;
     }
@@ -131,6 +157,7 @@ namespace BestiaBehemothClient.Bnet.Message.Master
         Overrides = OverridesToProto(Overrides),
         CareItems = CareItemsToProto(),
         GatherFilter = GatherFilterToProto(),
+        Route = RouteToProto(),
       };
       proto.Rules.AddRange(RulesToProto());
       if (AreaPlaceId != 0) proto.AreaPlaceId = AreaPlaceId;
@@ -159,6 +186,22 @@ namespace BestiaBehemothClient.Bnet.Message.Master
       var proto = new Wire.Types.CareItems();
       foreach (var itemId in NeverUse) proto.NeverUse.Add((ulong)itemId);
       foreach (var itemId in AlsoUse) proto.AlsoUse.Add((ulong)itemId);
+      return proto;
+    }
+
+    /// <summary>Unset ends stay unset; an amount to keep goes only with an item to keep.</summary>
+    public Wire.Types.Route RouteToProto()
+    {
+      var proto = new Wire.Types.Route { LeaveWhen = (Wire.Types.Route.Types.LeaveWhen)RouteLeaveWhen };
+      if (RouteFrom != 0) proto.FromPlaceId = RouteFrom;
+      if (RouteTo != 0) proto.ToPlaceId = RouteTo;
+      foreach (var itemId in RouteCarry) proto.Carry.Add((ulong)itemId);
+      if (RouteKeepItem != 0)
+      {
+        proto.KeepItemId = (ulong)RouteKeepItem;
+        proto.KeepAmount = RouteKeepAmount;
+      }
+
       return proto;
     }
 

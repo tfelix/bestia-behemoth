@@ -26,7 +26,7 @@ namespace Bnet {
           string.Concat(
             "CiFtZXNzYWdlcy9tYXN0ZXIvb3JkZXJfc2hlZXQucHJvdG8SBGJuZXQaL21l",
             "c3NhZ2VzL21hc3Rlci9zZXRfYmVzdGlhX2FpX2NvbmZpZ19jbXNnLnByb3Rv",
-            "IuwDCgpPcmRlclNoZWV0EiwKA2pvYhgBIAEoDjIfLmJuZXQuU2V0QmVzdGlh",
+            "Ip4ECgpPcmRlclNoZWV0EiwKA2pvYhgBIAEoDjIfLmJuZXQuU2V0QmVzdGlh",
             "QWlDb25maWdDTVNHLkpvYhI0Cgdjb3VyYWdlGAIgASgOMiMuYm5ldC5TZXRC",
             "ZXN0aWFBaUNvbmZpZ0NNU0cuQ291cmFnZRI1CgxmYWxsYmFja19qb2IYAyAB",
             "KA4yHy5ibmV0LlNldEJlc3RpYUFpQ29uZmlnQ01TRy5Kb2ISOAoJb3ZlcnJp",
@@ -36,13 +36,14 @@ namespace Bnet {
             "cGxhY2VfaWQYByABKARIAYgBARI5CgpjYXJlX2l0ZW1zGAggASgLMiUuYm5l",
             "dC5TZXRCZXN0aWFBaUNvbmZpZ0NNU0cuQ2FyZUl0ZW1zEj8KDWdhdGhlcl9m",
             "aWx0ZXIYCSABKAsyKC5ibmV0LlNldEJlc3RpYUFpQ29uZmlnQ01TRy5HYXRo",
-            "ZXJGaWx0ZXJCEAoOX2FyZWFfcGxhY2VfaWRCEQoPX2NoZXN0X3BsYWNlX2lk",
-            "QigKFW5ldC5iZXN0aWEuYm5ldC5wcm90b0IPT3JkZXJTaGVldFByb3RvYgZw",
-            "cm90bzM="));
+            "ZXJGaWx0ZXISMAoFcm91dGUYCiABKAsyIS5ibmV0LlNldEJlc3RpYUFpQ29u",
+            "ZmlnQ01TRy5Sb3V0ZUIQCg5fYXJlYV9wbGFjZV9pZEIRCg9fY2hlc3RfcGxh",
+            "Y2VfaWRCKAoVbmV0LmJlc3RpYS5ibmV0LnByb3RvQg9PcmRlclNoZWV0UHJv",
+            "dG9iBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Bnet.SetBestiaAiConfigCmsgReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.OrderSheet), global::Bnet.OrderSheet.Parser, new[]{ "Job", "Courage", "FallbackJob", "Overrides", "Rules", "AreaPlaceId", "ChestPlaceId", "CareItems", "GatherFilter" }, new[]{ "AreaPlaceId", "ChestPlaceId" }, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.OrderSheet), global::Bnet.OrderSheet.Parser, new[]{ "Job", "Courage", "FallbackJob", "Overrides", "Rules", "AreaPlaceId", "ChestPlaceId", "CareItems", "GatherFilter", "Route" }, new[]{ "AreaPlaceId", "ChestPlaceId" }, null, null, null)
           }));
     }
     #endregion
@@ -100,6 +101,7 @@ namespace Bnet {
       chestPlaceId_ = other.chestPlaceId_;
       careItems_ = other.careItems_ != null ? other.careItems_.Clone() : null;
       gatherFilter_ = other.gatherFilter_ != null ? other.gatherFilter_.Clone() : null;
+      route_ = other.route_ != null ? other.route_.Clone() : null;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -246,6 +248,18 @@ namespace Bnet {
       }
     }
 
+    /// <summary>Field number for the "route" field.</summary>
+    public const int RouteFieldNumber = 10;
+    private global::Bnet.SetBestiaAiConfigCMSG.Types.Route route_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Bnet.SetBestiaAiConfigCMSG.Types.Route Route {
+      get { return route_; }
+      set {
+        route_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -270,6 +284,7 @@ namespace Bnet {
       if (ChestPlaceId != other.ChestPlaceId) return false;
       if (!object.Equals(CareItems, other.CareItems)) return false;
       if (!object.Equals(GatherFilter, other.GatherFilter)) return false;
+      if (!object.Equals(Route, other.Route)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -286,6 +301,7 @@ namespace Bnet {
       if (HasChestPlaceId) hash ^= ChestPlaceId.GetHashCode();
       if (careItems_ != null) hash ^= CareItems.GetHashCode();
       if (gatherFilter_ != null) hash ^= GatherFilter.GetHashCode();
+      if (route_ != null) hash ^= Route.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -337,6 +353,10 @@ namespace Bnet {
         output.WriteRawTag(74);
         output.WriteMessage(GatherFilter);
       }
+      if (route_ != null) {
+        output.WriteRawTag(82);
+        output.WriteMessage(Route);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -380,6 +400,10 @@ namespace Bnet {
         output.WriteRawTag(74);
         output.WriteMessage(GatherFilter);
       }
+      if (route_ != null) {
+        output.WriteRawTag(82);
+        output.WriteMessage(Route);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -414,6 +438,9 @@ namespace Bnet {
       }
       if (gatherFilter_ != null) {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(GatherFilter);
+      }
+      if (route_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Route);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -460,6 +487,12 @@ namespace Bnet {
           GatherFilter = new global::Bnet.SetBestiaAiConfigCMSG.Types.GatherFilter();
         }
         GatherFilter.MergeFrom(other.GatherFilter);
+      }
+      if (other.route_ != null) {
+        if (route_ == null) {
+          Route = new global::Bnet.SetBestiaAiConfigCMSG.Types.Route();
+        }
+        Route.MergeFrom(other.Route);
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -525,6 +558,13 @@ namespace Bnet {
             input.ReadMessage(GatherFilter);
             break;
           }
+          case 82: {
+            if (route_ == null) {
+              Route = new global::Bnet.SetBestiaAiConfigCMSG.Types.Route();
+            }
+            input.ReadMessage(Route);
+            break;
+          }
         }
       }
     #endif
@@ -587,6 +627,13 @@ namespace Bnet {
               GatherFilter = new global::Bnet.SetBestiaAiConfigCMSG.Types.GatherFilter();
             }
             input.ReadMessage(GatherFilter);
+            break;
+          }
+          case 82: {
+            if (route_ == null) {
+              Route = new global::Bnet.SetBestiaAiConfigCMSG.Types.Route();
+            }
+            input.ReadMessage(Route);
             break;
           }
         }

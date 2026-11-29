@@ -23,6 +23,7 @@ export type BestiaOrders = Schemas['BestiaOrders'];
 export type OrderNumbers = Schemas['OrderNumbers'];
 export type OrderCareItems = Schemas['OrderCareItems'];
 export type OrderGatherFilter = Schemas['OrderGatherFilter'];
+export type OrderRoute = Schemas['OrderRoute'];
 export type OrderRuleLine = Schemas['OrderRuleLine'];
 export type OrderSheet = Schemas['OrderSheet'];
 export type OrderPreset = Schemas['OrderPreset'];
@@ -57,7 +58,7 @@ export type WorldState = Schemas['WorldState'];
 export type CurrentWorld = Schemas['CurrentWorld'];
 export type LastWorld = Schemas['LastWorld'];
 
-export const JOBS = ['GUARD', 'GATHER', 'CRAFT', 'MINE', 'BUILD', 'REST'] as const;
+export const JOBS = ['GUARD', 'GATHER', 'CRAFT', 'MINE', 'BUILD', 'TRANSPORT', 'REST'] as const;
 export type Job = (typeof JOBS)[number];
 
 /** From careful to brave, in the order the slider shows them. */

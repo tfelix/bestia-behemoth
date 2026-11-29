@@ -8,6 +8,7 @@ import net.bestia.zone.ai.profile.Courage
 import net.bestia.zone.ai.profile.GatherFilter
 import net.bestia.zone.ai.profile.OrderOverrides
 import net.bestia.zone.ai.profile.OrderRule
+import net.bestia.zone.ai.profile.TransportRoute
 import net.bestia.zone.item.care.CareItems
 import net.bestia.zone.prop.GatherCategory
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -26,6 +27,7 @@ class OrdersWireTest {
       chestPlaceId = 12,
       careItems = CareItems(neverUse = listOf(46, 58), alsoUse = listOf(3)),
       gatherFilter = GatherFilter(skip = setOf(GatherCategory.TREE, GatherCategory.PLANT), onlyItems = listOf(32, 142)),
+      route = TransportRoute(1, 2, carry = listOf(59), keepItemId = 46, keepAmount = 10, leaveWhen = TransportRoute.LeaveWhen.ANY),
     )
 
     assertEquals(orders, OrdersWire.ordersFrom(OrdersWire.sheetOf(orders)))

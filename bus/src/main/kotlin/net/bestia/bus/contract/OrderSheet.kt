@@ -11,4 +11,5 @@ data class OrderSheet(
   val chestPlaceId: Long? = null,
   val careItems: OrderCareItems = OrderCareItems(),
   val gatherFilter: OrderGatherFilter = OrderGatherFilter(),
+  val route: OrderRoute = OrderRoute(),
 )
