@@ -1,11 +1,11 @@
-package net.bestia.zone.townsfolk.perception
+package net.bestia.zone.world.settlement
 
 import net.bestia.zone.geometry.Vec3L
-import net.bestia.zone.world.settlement.SettlementSiteIndex
 import org.springframework.stereotype.Service
 
 /**
- * Doorsteps somebody could get to from where they are standing — the world lookup behind [ShelterSense].
+ * Doorsteps somebody could get to from where they are standing: where a villager hides from a fight, and an owned
+ * bestia from a storm when it has no roof of its own.
  *
  * Split off the sense for [net.bestia.zone.ai.perception.ForageGround]'s reason: the real answer needs a generated world, and an AI
  * scenario test has none. What a scenario is about is whether the villager runs for a door, not which of
@@ -21,8 +21,8 @@ fun interface ShelterDoors {
  * The real answer: every door of every settlement the point is near.
  *
  * Every door rather than only the public ones, because a doorway is shelter whoever lives behind it. The
- * expansion over a whole city's buildings is affordable because [ShelterSense] asks only while there is a
- * fight in view and only until it has picked one.
+ * expansion over a whole city's buildings is affordable because both ask only while the fight or the storm lasts,
+ * and only until they have picked one.
  */
 @Service
 class SettlementShelterDoors(private val sites: SettlementSiteIndex) : ShelterDoors {

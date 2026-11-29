@@ -34,6 +34,7 @@ import net.bestia.zone.ai.domain.bestia.action.EatVegetationActionTemplate
 import net.bestia.zone.ai.domain.bestia.action.FellTreeActionTemplate
 import net.bestia.zone.ai.domain.bestia.action.HaulToChestActionTemplate
 import net.bestia.zone.ai.domain.bestia.action.RetreatHomeActionTemplate
+import net.bestia.zone.ai.domain.bestia.action.ShelterActionTemplate
 import net.bestia.zone.ai.domain.bestia.action.UseFromBagActionTemplate
 import net.bestia.zone.ai.domain.bestia.action.ReturnHomeActionTemplate
 import net.bestia.zone.ai.domain.bestia.action.ReturnToMiddleActionTemplate
@@ -113,6 +114,9 @@ object BestiaDomain : AiDomainCatalogue {
   /** A retreat ends this close to home: near enough to be out of the fight, far enough not to be a single tile. */
   const val RETREAT_ARRIVAL_RADIUS = 3L
 
+  /** Close enough to its shelter spot to wait out the storm there. */
+  const val SHELTER_ARRIVAL_RADIUS = 1L
+
   // ------------------------------------------------------------ shared with every domain
 
   // Re-exported rather than redeclared. Keys are equal by name, so these already addressed the same slots
@@ -170,6 +174,24 @@ object BestiaDomain : AiDomainCatalogue {
 
   /** Its target is hurting its master or another of its master's bestias. See `PerceptionSystem`. */
   val ALLY_ATTACKED = StateKey<Boolean>("allyAttacked", observed = true)
+
+  /** Whether its courage sends it under a roof in a storm. Wild mobs have none and weather it out. */
+  val SHELTERS_FROM_STORMS = StateKey<Boolean>("sheltersFromStorms", retain = Blackboard.PERMANENT)
+
+  /** A storm rages where it stands. See `StormSense`. */
+  val STORM_HERE = StateKey<Boolean>("stormHere", observed = true)
+
+  /** A roof or a good Base Camp keeps the storm off where it stands. */
+  val UNDER_ROOF = StateKey<Boolean>("underRoof", observed = true)
+
+  /** Where it waits out a storm: a roof of its master's, a town's door, or home. */
+  val SHELTER_SPOT = StateKey<Vec3L>("shelterSpot", observed = true)
+
+  /**
+   * A planning device and never written, like the townsfolk's `SHELTERED`: [Goals.SHELTER] needs a desired state,
+   * and the storm passing is not one a bestia can reach.
+   */
+  val WAITED_OUT_STORM = StateKey<Boolean>("waitedOutStorm")
 
   /** A foe this many levels above a bestia is stronger, and its courage decides whether to start that fight. */
   const val STRONGER_FOE_LEVEL_LEAD = 5
@@ -397,6 +419,25 @@ object BestiaDomain : AiDomainCatalogue {
     return hurt || frightened || ruleSays(state, OrderRule.Action.RETREAT)
   }
 
+  /** In a storm, and its courage or a rule says to hide from it, while no rule says to work on. */
+  fun seeksShelter(state: WorldState): Boolean {
+    if (state.get(STORM_HERE) != true) return false
+    val courageSays = state.get(SHELTERS_FROM_STORMS) == true && !ruleSays(state, OrderRule.Action.KEEP_WORKING)
+
+    return courageSays || ruleSays(state, OrderRule.Action.SHELTER)
+  }
+
+  /** Under a roof already, or at the spot it set off for. */
+  fun atShelter(state: WorldState): Boolean {
+    return state.get(UNDER_ROOF) == true ||
+      distanceOrMax(state.get(POSITION), state.get(SHELTER_SPOT)) <= SHELTER_ARRIVAL_RADIUS
+  }
+
+  /** A crafter or miner whose station stands under a roof works on through a storm. */
+  fun worksUnderRoof(state: WorldState): Boolean {
+    return state.get(AT_WORK) == true && state.get(UNDER_ROOF) == true
+  }
+
   /** Whether its way home is warranted: out of a fight, told by a rule to rest there, or out of food. */
   fun headsHome(state: WorldState): Boolean =
     retreatWarranted(state) || restsAtHome(state)
@@ -417,12 +458,18 @@ object BestiaDomain : AiDomainCatalogue {
       OrderRule.Condition.DAY -> state.get(IS_NIGHT) == false
       OrderRule.Condition.STRONGER_FOE_IN_SIGHT ->
         enemyInSight(state) && (state.get(TARGET_LEVEL_LEAD) ?: 0) >= STRONGER_FOE_LEVEL_LEAD
+      OrderRule.Condition.STORM -> state.get(STORM_HERE) == true
     }
   }
 
   /** Told by a rule to rest at home, or out of food: no work, no roaming, until that no longer holds. */
   private fun restsAtHome(state: WorldState): Boolean {
     return ruleSays(state, OrderRule.Action.REST_AT_HOME) || outOfFood(state)
+  }
+
+  /** Resting at home or hiding from a storm: work and roaming wait. */
+  private fun holdsWork(state: WorldState): Boolean {
+    return restsAtHome(state) || seeksShelter(state)
   }
 
   /**
@@ -469,7 +516,7 @@ object BestiaDomain : AiDomainCatalogue {
     val EAT_VEGETATION = Goal(
       name = "EatVegetation",
       priority = priority(base = 80f) { consider(HUNGER.linear()) },
-      availability = Precondition { s -> (s.get(HUNGER) ?: 0) >= (s.get(HUNGER_THRESHOLD) ?: 85) },
+      availability = Precondition { s -> (s.get(HUNGER) ?: 0) >= (s.get(HUNGER_THRESHOLD) ?: 85) && !seeksShelter(s) },
       desiredState = listOf(Preconditions.atMost(HUNGER, 15)),
     )
 
@@ -495,7 +542,7 @@ object BestiaDomain : AiDomainCatalogue {
       },
       availability = Precondition { s ->
         val tired = (s.get(TIREDNESS) ?: 0) >= (s.get(TIREDNESS_THRESHOLD) ?: 80) || isRestingPhase(s)
-        tired && !ruleSays(s, OrderRule.Action.KEEP_WORKING)
+        tired && !ruleSays(s, OrderRule.Action.KEEP_WORKING) && (!seeksShelter(s) || atShelter(s))
       },
       desiredState = listOf(
         Preconditions.atMost(TIREDNESS, RESTED_TIREDNESS),
@@ -513,7 +560,7 @@ object BestiaDomain : AiDomainCatalogue {
       name = "ReturnHome",
       priority = priority(base = 70f),
       // Unknown distance means unavailable, never "infinitely far" — see homeDistanceOrNull.
-      availability = Precondition { s -> (homeDistanceOrNull(s) ?: 0L) > wanderRadiusOf(s) },
+      availability = Precondition { s -> (homeDistanceOrNull(s) ?: 0L) > wanderRadiusOf(s) && !seeksShelter(s) },
       desiredState = listOf(Precondition { s -> (homeDistanceOrNull(s) ?: Long.MAX_VALUE) <= wanderRadiusOf(s) }),
     )
 
@@ -556,7 +603,7 @@ object BestiaDomain : AiDomainCatalogue {
         consider(AGGRESSION.linear())
         consider(HEALTH_PCT.linear())
       },
-      availability = Precondition { s -> enemyInSight(s) && !courageHoldsBack(s) && !restsAtHome(s) },
+      availability = Precondition { s -> enemyInSight(s) && !courageHoldsBack(s) && !holdsWork(s) },
       desiredState = listOf(Preconditions.equalTo(TARGET_DEAD, true)),
     )
 
@@ -569,7 +616,7 @@ object BestiaDomain : AiDomainCatalogue {
       name = AiConfig.HELP_ALLY_GOAL,
       priority = priority(base = 90f),
       availability = Precondition { s ->
-        s.get(ALLY_ATTACKED) == true && s.get(FLEES_ON_SIGHT) != true && !courageHoldsBack(s) && !restsAtHome(s)
+        s.get(ALLY_ATTACKED) == true && s.get(FLEES_ON_SIGHT) != true && !courageHoldsBack(s) && !holdsWork(s)
       },
       desiredState = listOf(Preconditions.equalTo(TARGET_DEAD, true)),
     )
@@ -582,7 +629,7 @@ object BestiaDomain : AiDomainCatalogue {
       name = "Wander",
       priority = priority(base = 20f) { consider(RESTLESSNESS.linear()) },
       availability = Precondition { s ->
-        (s.get(RESTLESSNESS) ?: 0) >= (s.get(RESTLESS_THRESHOLD) ?: DEFAULT_RESTLESS_THRESHOLD) && !restsAtHome(s)
+        (s.get(RESTLESSNESS) ?: 0) >= (s.get(RESTLESS_THRESHOLD) ?: DEFAULT_RESTLESS_THRESHOLD) && !holdsWork(s)
       },
       desiredState = listOf(Preconditions.atMost(RESTLESSNESS, 20)),
     )
@@ -637,7 +684,7 @@ object BestiaDomain : AiDomainCatalogue {
       priority = priority(base = 60f),
       // Without room in its chest a gatherer stops, rather than gather what it could never put away.
       availability = Precondition { s ->
-        !s.get(GATHERABLES).isNullOrEmpty() && !bagFull(s) && s.get(CHEST_HAS_ROOM) == true && !restsAtHome(s)
+        !s.get(GATHERABLES).isNullOrEmpty() && !bagFull(s) && s.get(CHEST_HAS_ROOM) == true && !holdsWork(s)
       },
       desiredState = listOf(Preconditions.equalTo(GATHERED, true)),
     )
@@ -652,7 +699,7 @@ object BestiaDomain : AiDomainCatalogue {
       priority = priority(base = 75f),
       availability = Precondition { s ->
         val pickedClean = s.get(GATHER_AREA) != null && s.get(GATHERABLES).isNullOrEmpty()
-        s.get(GOODS_TO_HAUL) == true && (bagFull(s) || pickedClean) && !restsAtHome(s)
+        s.get(GOODS_TO_HAUL) == true && (bagFull(s) || pickedClean) && !holdsWork(s)
       },
       desiredState = listOf(Preconditions.equalTo(GOODS_TO_HAUL, false)),
     )
@@ -665,7 +712,7 @@ object BestiaDomain : AiDomainCatalogue {
       name = "Craft",
       priority = priority(base = 60f),
       availability = Precondition { s ->
-        s.get(AT_WORK) != true && !s.get(OPEN_STATIONS).isNullOrEmpty() && !restsAtHome(s)
+        s.get(AT_WORK) != true && !s.get(OPEN_STATIONS).isNullOrEmpty() && !holdsWork(s)
       },
       desiredState = listOf(Precondition(::atCraftStation)),
     )
@@ -678,7 +725,7 @@ object BestiaDomain : AiDomainCatalogue {
       name = "Mine",
       priority = priority(base = 60f),
       availability = Precondition { s ->
-        s.get(AT_WORK) != true && !s.get(OPEN_SHAFTS).isNullOrEmpty() && !restsAtHome(s)
+        s.get(AT_WORK) != true && !s.get(OPEN_SHAFTS).isNullOrEmpty() && !holdsWork(s)
       },
       desiredState = listOf(Precondition(::atShaft)),
     )
@@ -687,7 +734,7 @@ object BestiaDomain : AiDomainCatalogue {
     val RETURN_TO_MIDDLE = Goal(
       name = "ReturnToMiddle",
       priority = priority(base = 70f),
-      availability = Precondition { s -> s.get(GUARD_AREA) != null && !enemyInSight(s) && !restsAtHome(s) },
+      availability = Precondition { s -> s.get(GUARD_AREA) != null && !enemyInSight(s) && !holdsWork(s) },
       desiredState = listOf(Preconditions.equalTo(BACK_IN_MIDDLE, true)),
     )
 
@@ -702,9 +749,22 @@ object BestiaDomain : AiDomainCatalogue {
       desiredState = listOf(Precondition { s -> atRetreat(s) }),
     )
 
+    /**
+     * An owned bestia waiting out a storm under a roof, as its courage or a rule says. Over the work goals, which wait
+     * meanwhile, and under care and fighting. A crafter or miner under a roof works on instead.
+     */
+    val SHELTER = Goal(
+      name = "Shelter",
+      priority = priority(base = 84f),
+      availability = Precondition { s ->
+        seeksShelter(s) && !worksUnderRoof(s) && (atShelter(s) || s.get(SHELTER_SPOT) != null)
+      },
+      desiredState = listOf(Preconditions.equalTo(WAITED_OUT_STORM, true)),
+    )
+
     val ALL = listOf(
       EAT_VEGETATION, SLEEP, RETURN_HOME, KILL_ATTACKER, KILL_ENEMY, WANDER, HEAL_FROM_BAG, EAT_FROM_BAG, RETREAT,
-      GATHER, HAUL_TO_CHEST, RESTOCK_FOOD, CRAFT, MINE, RETURN_TO_MIDDLE, REST_AT_HOME, HELP_ALLY,
+      GATHER, HAUL_TO_CHEST, RESTOCK_FOOD, CRAFT, MINE, RETURN_TO_MIDDLE, REST_AT_HOME, HELP_ALLY, SHELTER,
     )
 
     val BY_NAME = ALL.associateBy { it.name }
@@ -754,6 +814,7 @@ object BestiaDomain : AiDomainCatalogue {
     "healFromBag" to { c -> UseFromBagActionTemplate.heal(c.care) },
     "eatFromBag" to { c -> UseFromBagActionTemplate.eat(c.care) },
     "retreatHome" to { c -> RetreatHomeActionTemplate(c.locomotion) },
+    "shelter" to { c -> ShelterActionTemplate(c.locomotion) },
     "collectProp" to { c -> CollectPropActionTemplate(c.locomotion) },
     "fellTree" to { c ->
       FellTreeActionTemplate(c.locomotion, c.attackExecution, c.promotion, c.aoi, c.attacks, c.labour, c.fellLabourSeconds)

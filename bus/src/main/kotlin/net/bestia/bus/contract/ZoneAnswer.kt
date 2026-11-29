@@ -81,8 +81,9 @@ sealed interface ZoneAnswer {
 
     /**
      * What a bestia is doing, for its status line. [kind] is CRAFTING, MINING, GATHERING, HAULING, FETCHING_FOOD,
-     * EATING, HEALING, FIGHTING, RETREATING, RESTING_AT_HOME, SLEEPING, GUARDING or IDLE. At a station, [item] is
-     * what it makes, [done] of [total], at [station] (its kind); [pause] says why the station waits, if it does.
+     * EATING, HEALING, FIGHTING, RETREATING, SHELTERING, RESTING_AT_HOME, SLEEPING, GUARDING or IDLE. At a station,
+     * [item] is what it makes, [done] of [total], at [station] (its kind); [pause] says why the station waits, if it
+     * does.
      */
     data class Activity(
       val kind: String,
