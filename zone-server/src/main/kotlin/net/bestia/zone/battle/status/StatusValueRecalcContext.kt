@@ -83,6 +83,14 @@ class StatusValueRecalcContext(
   var castTimeReduction: Int = 0
     private set
 
+  /** Percent faster every skill cooldown runs out, see `SkillCooldownService`. */
+  var cooldownRecoveryPercent: Int = 0
+    private set
+
+  fun addCooldownRecovery(percent: Int) {
+    cooldownRecoveryPercent += percent
+  }
+
   /** The element every hit on this entity is weighed against instead of its own, like a freeze's Water 1. */
   var elementOverride: Element? = null
 
@@ -391,13 +399,14 @@ class StatusValueRecalcContext(
   /** Percent more damage from the spells of raw mana, Soul Break and Mindbreak, see Arcane Mastery. */
   var arcaneDamagePercent: Int = 0
 
-  /** More damage dealt to a [kind], an [element], a boss or the unholy, in percent; see [DamageModifiers]. */
+  /** More damage dealt to a [kind], an [element], a boss, the unholy or [anyTarget], in percent; see [DamageModifiers]. */
   fun addDamageDealt(
     percent: Int,
     kind: BestiaKind? = null,
     element: Element? = null,
     boss: Boolean = false,
     unholy: Boolean = false,
+    anyTarget: Boolean = false,
   ) {
     val current = damageModifiers
     damageModifiers = current.copy(
@@ -405,6 +414,7 @@ class StatusValueRecalcContext(
       dealtVsElement = if (element != null) current.dealtVsElement.plusPercent(element.base, percent) else current.dealtVsElement,
       dealtVsBoss = if (boss) current.dealtVsBoss + percent else current.dealtVsBoss,
       dealtVsUnholy = if (unholy) current.dealtVsUnholy + percent else current.dealtVsUnholy,
+      dealtVsAny = if (anyTarget) current.dealtVsAny + percent else current.dealtVsAny,
     )
   }
 

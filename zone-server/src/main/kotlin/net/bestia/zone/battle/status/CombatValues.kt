@@ -43,6 +43,9 @@ data class CombatValues(
   /** Percentage points taken off every cast time. */
   val castTimeReduction: Int = 0,
 
+  /** See [StatusValueRecalcContext.cooldownRecoveryPercent]. */
+  val cooldownRecoveryPercent: Int = 0,
+
   /** See [StatusValueRecalcContext.elementOverride]. */
   val elementOverride: Element? = null,
 
@@ -179,6 +182,7 @@ data class CombatValues(
         weaponElement = context.weaponElement
       ).copy(
         damageModifiers = context.damageModifiers,
+        cooldownRecoveryPercent = context.cooldownRecoveryPercent,
         potencyFocus = context.potencyFocus,
         staminaCostReduction = context.staminaCostReduction,
         staminaDrainReduction = context.staminaDrainReduction,

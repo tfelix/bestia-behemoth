@@ -405,6 +405,19 @@ class SkillExecutionServiceTest {
     verify { messages.sendToPlayer(7L, SkillCooldownSMSG(caster, SKILL_ID, 2500L)) }
   }
 
+  @Test
+  fun `cooldown recovery makes a cooldown run out sooner`() {
+    val messages = mockk<OutMessageProcessor>(relaxed = true)
+    val caster = world.spawnFighter()
+    world.add(caster, Account(accountId = 7L))
+    val stats = world.get(caster, CombatStats::class)!!
+    stats.values = stats.values.copy(cooldownRecoveryPercent = 25)
+
+    SkillCooldownService(clock, messages).start(world, caster, SKILL_ID, seconds = 2.5f)
+
+    verify { messages.sendToPlayer(7L, SkillCooldownSMSG(caster, SKILL_ID, 2000L)) }
+  }
+
   /** Costs 10 mana and cools down 2 seconds per level, the way a master skill's own table does. */
   private class LevelledScript(private val staminaCost: Int = 0) : SkillStrategy {
     var casts = 0
