@@ -65,6 +65,7 @@ message SetBestiaAiConfigCMSG {
       NIGHT = 4;
       DAY = 5;
       STRONGER_FOE_IN_SIGHT = 6;
+      STORM = 7;
     }
 
     enum Action {
@@ -76,6 +77,7 @@ message SetBestiaAiConfigCMSG {
       HAUL_NOW = 5;
       KEEP_WORKING = 6;
       HOLD_GROUND = 7;
+      SHELTER = 8;
     }
   }
 
