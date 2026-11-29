@@ -207,6 +207,9 @@ interface SkillWorld {
   /** Feeds the rift behind the gate [targetId] for Kindle; false when it is no gate of an open rift. One op. */
   fun kindleRift(targetId: EntityId): Boolean
 
+  /** Holds the rift behind the gate [targetId] still at the cast's Potency, for Temper. One op. */
+  fun temperRift(targetId: EntityId): Boolean
+
   /** Shows the caster what Sense reads off [targetId]; false when there is nothing to read. One op. */
   fun senseMonster(targetId: EntityId): Boolean
 

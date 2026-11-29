@@ -9,6 +9,8 @@ import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.worldevent.rift.RiftCollapsedEvent
 import net.bestia.zone.worldevent.rift.RiftKindledEvent
 import net.bestia.zone.worldevent.rift.RiftSealedEvent
+import net.bestia.zone.worldevent.rift.RiftTemperHeldEvent
+import net.bestia.zone.worldevent.rift.RiftTemperedEvent
 import org.junit.jupiter.api.Test
 
 class RiftDeedsTest {
@@ -33,6 +35,15 @@ class RiftDeedsTest {
     sut.onKindled(RiftKindledEvent(riftId = 4, provinceIndex = 3, kindlerEntityId = 12, at = GATE))
 
     verify { deeds.record(world, 12, FactionDeed.RIFT_KINDLED, 3, DeedSite("rift:4", GATE)) }
+  }
+
+  @Test
+  fun `a Temper is its temperer's deed at the rift, every further hour the Circle's`() {
+    sut.onTempered(RiftTemperedEvent(riftId = 4, provinceIndex = 3, tempererEntityId = 13, at = GATE))
+    sut.onTemperHeld(RiftTemperHeldEvent(riftId = 4, provinceIndex = 3))
+
+    verify { deeds.record(world, 13, FactionDeed.RIFT_TEMPERED, 3, DeedSite("rift:4", GATE)) }
+    verify { deeds.creditContested(FactionDeed.RIFT_TEMPERED, 3) }
   }
 
   @Test

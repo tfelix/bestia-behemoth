@@ -45,6 +45,7 @@ class RiftLifecycle(
       alive.filter { it.id > older.id && it.phase.isActive && touch(older, it) }.forEach { younger ->
         older.reservoir += younger.reservoir
         older.kindles += younger.kindles
+        older.tempers += younger.tempers
         younger.reservoir = 0.0
         if (younger.phase == Phase.OPEN && older.phase == Phase.KNOT) {
           older.phase = Phase.OPEN
@@ -80,6 +81,20 @@ class RiftLifecycle(
   }
 
   private fun stepOpen(rift: StoredRift, now: Long, seconds: Double): News? {
+    if (rift.isTempered(now)) {
+      // Stasis: its clock stands still, so its stage and its collapse wait while it keeps pulling.
+      val stood = (seconds / realSecondsPerBestiaSecond).toLong()
+      rift.opensAtSecond += stood
+      rift.collapsesAtSecond += stood
+    }
+
+    if (now >= rift.collapsesAtSecond && rift.tempers > 0) {
+      // A tempered rift ends without a storm: its mana goes back thinly over all the land it pulled from.
+      field.spill(rift.x, rift.y, config.openRadiusMetres, rift.reservoir)
+      rift.reservoir = 0.0
+      rift.phase = Phase.DISSOLVED
+      return News.DISSOLVED
+    }
     if (now >= rift.collapsesAtSecond) {
       field.spill(rift.x, rift.y, config.spillRadiusMetres, rift.reservoir)
       rift.reservoir = 0.0

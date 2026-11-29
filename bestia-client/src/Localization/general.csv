@@ -1752,6 +1752,7 @@ ERROR_FACTION_NOT_SWORN,You are sworn to no Order.
 ERROR_FACTION_SIGIL_NOT_WORN,The rite needs the Sigil of Redemption. You must wear it.
 ERROR_FACTION_RITE_NEEDS_CHARGE,This rite needs the charge of a ritual.
 ERROR_FACTION_NOT_A_RIFT_GATE,Cast it at the gate of an open rift.
+ERROR_FACTION_RIFT_TEMPERED,A Temper holds this rift still. It cannot be kindled.
 ERROR_STRUCTURE_NEEDS_SETTLEMENT,This can only be built in a town.
 ERROR_STRUCTURE_TOO_FAR_FROM_TOWN,Build closer to the city sign or to a building of this town.
 ERROR_STRUCTURE_TOO_CLOSE,Too close to another player's structure.

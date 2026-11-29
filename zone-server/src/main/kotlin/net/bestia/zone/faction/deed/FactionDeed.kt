@@ -9,4 +9,6 @@ enum class FactionDeed(val faction: Faction) {
   RIFT_KINDLED(Faction.CHAOS),
   /** The bonus for a kindled rift that collapsed. It goes to the Order, not to one master. */
   KINDLED_RIFT_COLLAPSED(Faction.CHAOS),
+  /** Every real hour a Temper holds a rift still. */
+  RIFT_TEMPERED(Faction.CIRCLE),
 }

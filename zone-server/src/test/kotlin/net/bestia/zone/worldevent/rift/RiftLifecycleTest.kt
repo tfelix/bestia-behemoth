@@ -68,6 +68,25 @@ class RiftLifecycleTest {
   }
 
   @Test
+  fun `a Temper stops an open rift's stage and collapse, and a tempered rift dissolves at its end`() {
+    thicken(radius = 2_000.0, to = THICK)
+    val rift = StoredRift(x = CENTRE, y = CENTRE, phase = Phase.OPEN, stage = 2, opensAtSecond = now, collapsesAtSecond = now + 1_000)
+      .also { it.id = 1 }
+    rift.tempers = 1
+    rift.temperedUntilSecond = now + (2 * 3600 * SPEED).toLong()
+
+    val held = runRealMinutes(rift, minutes = 60)
+    assertTrue(held.isEmpty(), "nothing moves while the stasis holds: $held")
+    assertEquals(1_000, rift.collapsesAtSecond - now, "the time to its collapse stood still")
+
+    rift.temperedUntilSecond = 0
+    val ended = runRealMinutes(rift, minutes = 10)
+    assertEquals(listOf(News.DISSOLVED), ended)
+    assertEquals(Phase.DISSOLVED, rift.phase)
+    assertEquals(0.0, rift.reservoir)
+  }
+
+  @Test
   fun `the older of two touching rifts swallows the younger`() {
     val older = StoredRift(x = CENTRE, y = CENTRE, phase = Phase.KNOT, reservoir = 100.0).also { it.id = 1 }
     val younger = StoredRift(x = CENTRE + 400, y = CENTRE, phase = Phase.OPEN, stage = 2, reservoir = 50.0).also { it.id = 2 }

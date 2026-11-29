@@ -1115,3 +1115,11 @@ statusEffects:
     isSyncedToClient: true
     dispellable: false
     script: Resting
+
+  # A rift gate under a Circle's Temper: the rift stands still. Any strong Dispel can lift it, see RiftTempers.
+  - id: 315
+    identifier: RIFT_TEMPERED
+    polarity: BUFF
+    showIcon: false
+    isSyncedToClient: false
+    script: RiftTempered
