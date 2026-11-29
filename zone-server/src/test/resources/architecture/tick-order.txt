@@ -107,6 +107,7 @@
  - UPKEEP wave 60: LogoutSystem [EverySeconds(seconds=1.0)]
  - UPKEEP wave 60: ManaFieldSystem [EverySeconds(seconds=60.0)]
  - UPKEEP wave 60: OutpostWatchSystem [EverySeconds(seconds=60.0)]
+ - UPKEEP wave 60: RallySystem [EverySeconds(seconds=2.0)]
  - UPKEEP wave 60: RiftSystem [EverySeconds(seconds=60.0)]
  - UPKEEP wave 60: RumourExpirySystem [EverySeconds(seconds=180.0)]
  - UPKEEP wave 60: ScorchRegrowthSystem [EverySeconds(seconds=60.0)]

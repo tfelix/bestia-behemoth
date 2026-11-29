@@ -43,7 +43,7 @@ The `SkillId` constant carries the prefix too, and so does the client file (`6_m
 guild skills `1000`-`1499` (`# GUILD SKILLS`), Order skills `1500`-`1999` (`# ORDER SKILLS`), and every
 bestia-species/item skill is `2000` and up (`# BESTIA SKILLS`, last, because it is the range that keeps growing;
 the docs' `data/attacks.yaml` assigns those ids). Within a range the ids are contiguous with no gaps (master 1-168,
-guild 1000-1020, Order 1500-1501, bestia 2000-2162) and assigned in file order, so a new skill takes the next free id at
+guild 1000-1020, Order 1500-1504, bestia 2000-2162) and assigned in file order, so a new skill takes the next free id at
 the end of its range and the file stays ascending. Master, guild and Order skills are not expected to outgrow
 their ranges. Not enforced by code
 (apart from `SkillDbSyncTask.BESTIA_SKILL_IDS`, `>= 2000`), just keep following it. The ranges were last

@@ -41,6 +41,9 @@ class FactionSkillGrant(
     val RANK_SKILLS = listOf(
       RankSkill(SkillId.FACTION_KINDLE, Faction.CHAOS, rank = 1),
       RankSkill(SkillId.FACTION_TEMPER, Faction.CIRCLE, rank = 1),
+      RankSkill(SkillId.FACTION_MEASURE, Faction.CIRCLE, rank = 2),
+      RankSkill(SkillId.FACTION_SCENT_THE_WOUND, Faction.CHAOS, rank = 3),
+      RankSkill(SkillId.FACTION_RALLY, order = null, rank = 3),
     )
   }
 }
