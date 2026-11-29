@@ -80,13 +80,16 @@ data class AwayReport(
     private val ENDS_A_STATE = setOf(Kind.STATE, Kind.DIED, Kind.LOST)
 
     /** Lines that show it went back to work after a stop. */
-    private val SHOWS_WORK = setOf(Kind.HAULED, Kind.QUEUE_FINISHED, Kind.BUILT)
+    private val SHOWS_WORK = setOf(Kind.HAULED, Kind.DELIVERED, Kind.QUEUE_FINISHED, Kind.BUILT)
+
+    /** Goods brought to a chest, by a gatherer or along a route. */
+    private val BRINGS_GOODS = setOf(Kind.HAULED, Kind.DELIVERED)
 
     /** [lines] may hold the whole diary: lines before [since] still say what state it was in and why it stopped. */
     fun of(subject: Subject, lines: List<DiaryLine>, since: Instant, until: Instant): AwayReport {
       val history = lines.filter { it.playerBestiaId == subject.playerBestiaId && !it.at.isAfter(until) }.sortedBy { it.at }
       val window = history.filter { !it.at.isBefore(since) }
-      val hauls = window.filter { it.kind == Kind.HAULED }
+      val hauls = window.filter { it.kind in BRINGS_GOODS }
 
       return AwayReport(
         playerBestiaId = subject.playerBestiaId,

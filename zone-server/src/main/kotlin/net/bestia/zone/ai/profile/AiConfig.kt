@@ -66,19 +66,25 @@ data class AiConfig(
   /** Keeps out of fights its master and its master's other bestias are in: for one too frail to help. */
   @Column(name = "stays_out_of_fights", nullable = false, columnDefinition = "boolean default false")
   val staysOutOfFights: Boolean = false,
+
+  /** What a carrier takes where. See [TransportRoute]. */
+  @Convert(converter = TransportRouteConverter::class)
+  @Column(name = "transport_route", length = 200)
+  val route: TransportRoute = TransportRoute(),
 ) {
 
   /**
    * Whether these orders can be followed: a fallback only behind a job that runs out of work and not itself, a
-   * short list of rules that each make sense, and short lists of items.
+   * short list of rules that each make sense, short lists of items, and a route for a carrier.
    */
   val isValid: Boolean
     get() {
       val fallbackFits = fallbackJob == null ||
         (job.takesFallback && fallbackJob != job && fallbackJob != BestiaJob.REST && fallbackJob?.isBuilt == true)
       val rulesFit = rules.size <= OrderRule.MAX_RULES && rules.all { it.isValid }
+      val routeFits = route.isValid && (route.isSet || BestiaJob.TRANSPORT !in listOf(job, fallbackJob))
 
-      return job.isBuilt && fallbackFits && rulesFit && careItems.isValid && gatherFilter.isValid
+      return job.isBuilt && fallbackFits && rulesFit && careItems.isValid && gatherFilter.isValid && routeFits
     }
 
   companion object {
@@ -172,7 +178,14 @@ enum class BestiaJob(
     workActions = listOf("buildSite", "repairStructure", "takeFoodFromChest"),
     takesFallback = true,
   ),
-  TRANSPORT(setOf("KillAttacker", "Wander", "ReturnHome", "Sleep"), takesFallback = true, isBuilt = false),
+  /** Carry goods along its route from one of the master's chests to another, and bring food back. */
+  TRANSPORT(
+    setOf("KillAttacker", "Wander", "ReturnHome", "Sleep"),
+    workGoals = listOf("Deliver", "StockFrom", "LoadUp"),
+    workActions = listOf("deliver", "stockFrom", "loadUp"),
+    takesFallback = true,
+    isBuilt = false,
+  ),
   FOLLOW(setOf("KillAttacker", "Wander", "ReturnHome", "Sleep"), takesFallback = true, isBuilt = false);
 
   companion object {
