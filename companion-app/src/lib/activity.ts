@@ -9,6 +9,7 @@ const DOING: Record<string, string> = {
 	HAULING: 'Carrying its bag to the chest',
 	BUILDING: 'Building',
 	CARRYING: 'Carrying goods along its route',
+	FOLLOWING: 'Following you',
 	FETCHING_FOOD: 'Fetching food from the chest',
 	EATING: 'Eating',
 	HEALING: 'Tending its wounds',
