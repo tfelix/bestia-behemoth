@@ -57,7 +57,7 @@ export type WorldState = Schemas['WorldState'];
 export type CurrentWorld = Schemas['CurrentWorld'];
 export type LastWorld = Schemas['LastWorld'];
 
-export const JOBS = ['GUARD', 'GATHER', 'CRAFT', 'MINE', 'REST'] as const;
+export const JOBS = ['GUARD', 'GATHER', 'CRAFT', 'MINE', 'BUILD', 'REST'] as const;
 export type Job = (typeof JOBS)[number];
 
 /** From careful to brave, in the order the slider shows them. */
