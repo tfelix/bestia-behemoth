@@ -10,6 +10,8 @@ import net.bestia.zone.entity.StaticEntityKind
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.identity.ecs.OwnedBestia
 import net.bestia.zone.movement.ecs.Position
+import net.bestia.zone.item.ecs.Inventory
+import net.bestia.zone.item.ecs.CarryCapacity
 import net.bestia.zone.prop.StructureEntry
 import net.bestia.zone.prop.ecs.construction.Building
 import net.bestia.zone.prop.ecs.construction.ConstructionSite
@@ -122,6 +124,21 @@ class BuilderTest {
   }
 
   @Test
+  fun `it fetches what a repair needs from its chest first`() {
+    val id = builder()
+    ai.world.add(id, Inventory(mutableListOf()))
+    ai.world.add(id, CarryCapacity(0, 50))
+    val chest = ai.spawnChest(Vec3L(-6, 0, 0), structureId = 40, masterId = MASTER)
+    ai.world.getOrThrow(chest, Inventory::class).addItem(Inventory.Item(PLANK, 10, weight = 1))
+    val shed = OpenRepair(structureId = 5, targetEntityId = 999, position = Vec3L(6, 0, 0), needs = mapOf(PLANK to 3))
+    ai.damagedBuildings += shed
+
+    ai.tickUntil(describe = { "it never repaired, standing at ${ai.positionOf(id)}" }) { ai.repairing[id] == shed }
+
+    assertEquals(7, ai.world.getOrThrow(chest, Inventory::class).getItems().sumOf { it.amount })
+  }
+
+  @Test
   fun `a site comes before a repair`() {
     val id = builder()
     ai.damagedBuildings += OpenRepair(structureId = 5, targetEntityId = 999, position = Vec3L(3, 0, 0))
@@ -152,5 +169,6 @@ class BuilderTest {
 
   private companion object {
     const val MASTER = 7L
+    const val PLANK = 108L
   }
 }
