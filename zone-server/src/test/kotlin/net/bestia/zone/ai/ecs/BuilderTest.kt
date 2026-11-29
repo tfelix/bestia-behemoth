@@ -1,6 +1,8 @@
 package net.bestia.zone.ai.ecs
 
 import io.mockk.mockk
+import net.bestia.zone.ai.domain.bestia.BestiaDomain
+import net.bestia.zone.ai.domain.bestia.OpenRepair
 import net.bestia.zone.ai.profile.AiConfig
 import net.bestia.zone.ai.profile.BestiaJob
 import net.bestia.zone.bestia.diary.BestiaHappened
@@ -107,6 +109,39 @@ class BuilderTest {
     val site = site(1, Vec3L(5, 0, 0))
 
     ai.tickUntil(describe = { "the fallback never built" }) { siteOf(id) == site }
+  }
+
+  @Test
+  fun `with no site left it repairs its master's damaged building`() {
+    val id = builder()
+    val shed = OpenRepair(structureId = 5, targetEntityId = 999, position = Vec3L(6, 0, 0))
+    ai.damagedBuildings += shed
+
+    ai.tickUntil(describe = { "it never repaired, standing at ${ai.positionOf(id)}" }) { ai.repairing[id] == shed }
+    assertTrue(ai.positionOf(id).distance(shed.position) <= 2, "it repaired from afar")
+  }
+
+  @Test
+  fun `a site comes before a repair`() {
+    val id = builder()
+    ai.damagedBuildings += OpenRepair(structureId = 5, targetEntityId = 999, position = Vec3L(3, 0, 0))
+    val site = site(1, Vec3L(8, 0, 0))
+
+    ai.tickUntil { siteOf(id) == site }
+
+    assertEquals(null, ai.repairing[id])
+  }
+
+  @Test
+  fun `without materials it looks past the building rather than try again and again`() {
+    ai.hasRepairMaterials = false
+    val id = builder()
+    ai.damagedBuildings += OpenRepair(structureId = 5, targetEntityId = 999, position = Vec3L(4, 0, 0))
+
+    ai.tickUntil(describe = { "it never gave up" }) { ai.beliefOf(id, BestiaDomain.GIVEN_UP_REPAIRS)?.contains(5L) == true }
+    ai.tick(times = 20 * 5)
+
+    assertNotEquals("Build", ai.goalNameOf(id))
   }
 
   /** As `PlayerStructureService.completeConstruction` leaves things: the site gone, the row standing. */

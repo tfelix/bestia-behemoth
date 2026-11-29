@@ -4,6 +4,7 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import net.bestia.zone.battle.ecs.status.Health
+import net.bestia.zone.battle.ecs.status.LabourLedger
 import net.bestia.zone.crafting.repair.ecs.RepairSystem
 import net.bestia.zone.crafting.repair.ecs.Repairing
 import net.bestia.zone.ecs.core.testWorld
@@ -25,7 +26,8 @@ class RepairSystemTest {
     every { mayRepairHere(any(), any(), any()) } returns true
     every { costOf(any(), any(), any()) } returns RepairCost(800, 1800f, mapOf(1L to 40))
   }
-  private val system = RepairSystem(repairs, structures)
+  private val labour = LabourLedger()
+  private val system = RepairSystem(repairs, structures, labour)
 
   @Test
   fun `work restores health at half the build time for a full repair and uses up the stock`() {
@@ -41,6 +43,7 @@ class RepairSystemTest {
     assertEquals(508, world.get(building, Health::class)?.current)
     verify { structures.setWear(42L, 292, 92) }
     assertEquals(building, world.get(worker, Repairing::class)?.targetEntityId)
+    assertEquals(mapOf(worker to 10f), labour.drain(), "repairing costs the stamina building does")
   }
 
   @Test

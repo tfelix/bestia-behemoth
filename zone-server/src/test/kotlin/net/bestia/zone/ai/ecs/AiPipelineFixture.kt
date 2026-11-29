@@ -29,6 +29,10 @@ import net.bestia.zone.ai.perception.GatherSense
 import net.bestia.zone.ai.perception.JobChestSense
 import net.bestia.zone.ai.perception.StationSense
 import net.bestia.zone.ai.perception.BuildSense
+import net.bestia.zone.ecs.core.ComponentClassSet
+import net.bestia.zone.ai.domain.bestia.OpenRepair
+import net.bestia.zone.ai.domain.bestia.StructureRepairs
+import net.bestia.zone.ai.domain.bestia.WorkArea
 import net.bestia.zone.ai.perception.StormSense
 import net.bestia.zone.crafting.station.StationWorkers
 import net.bestia.zone.ecs.core.WorldView
@@ -294,6 +298,24 @@ class AiPipelineFixture(
   val placeLookup = PlaceLookup { places[it] }
 
   /** What owned bestias told their masters' diaries. */
+  /** Buildings a builder may repair, and who repairs which. None by default. */
+  val damagedBuildings = mutableListOf<OpenRepair>()
+  val repairing = mutableMapOf<EntityId, OpenRepair>()
+
+  /** Whether a builder carries what a repair needs. */
+  var hasRepairMaterials = true
+
+  val repairs = object : StructureRepairs {
+    override val reads: ComponentClassSet = emptySet()
+    override val writes: ComponentClassSet = emptySet()
+    override fun damagedIn(world: World, bestiaId: EntityId, area: WorkArea) = damagedBuildings.filter { area.contains(it.position) }
+    override fun start(world: World, bestiaId: EntityId, repair: OpenRepair): Boolean {
+      if (hasRepairMaterials) repairing[bestiaId] = repair
+      return hasRepairMaterials
+    }
+    override fun isRepairing(world: World, bestiaId: EntityId, repair: OpenRepair) = repairing[bestiaId] == repair
+  }
+
   val told = mutableListOf<BestiaHappened>()
   val news = BestiaNews { told += it }
 
@@ -310,6 +332,7 @@ class AiPipelineFixture(
     random = random,
     news = news,
     items = mockk<ItemTemplateRegistry> { every { identifierOf(any()) } answers { "item_${firstArg<Long>()}" } },
+    repairs = repairs,
   )
 
   /** Where a townsperson goes when they walk through a door. Readable, so a test can assert on it. */
@@ -349,7 +372,7 @@ class AiPipelineFixture(
         JobChestSense(structureRegistry, chests, bagCare, news, placeLookup),
         PlaceSense(placeLookup),
         StationSense(structureRegistry, shaftOre, stationWorkers),
-        BuildSense(structureRegistry, news),
+        BuildSense(structureRegistry, news, repairs),
         ShelterSense(aoi) { at, reach -> doorsteps.filter { it.distance(at) <= reach } },
         StormSense(
           sky = { storm },
