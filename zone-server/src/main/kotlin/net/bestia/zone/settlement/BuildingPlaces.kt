@@ -25,6 +25,8 @@ object BuildingPlaces {
     StaticEntityKind.OBSERVATION_OUTPOST,
     // A Stronghold stands at an Empyrite Seed, which lies at least 1 km from any town.
     StaticEntityKind.EMPYRITE_SITE,
+    // A temple keeps its own distance from towns, see TemplePlacement.
+    StaticEntityKind.TEMPLE_SITE,
   )
 
   /** The city sign founds the settlement, so Founder checks its spot with rules of its own. */

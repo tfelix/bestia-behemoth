@@ -79,7 +79,13 @@ abstract class StructureKitScript(
 
     val yaw = args.float(ScriptArgKeys.YAW) ?: 0f
 
-    return structures.beginConstruction(world, kind, masterId, accountId, at, yaw, buildSeconds) != null
+    val siteId = structures.beginConstruction(world, kind, masterId, accountId, at, yaw, buildSeconds) ?: return false
+    onConstructionBegun(world, userId, siteId)
+    return true
+  }
+
+  /** A kit whose site belongs to more than its builder, like an Order's temple, marks the new site here. */
+  protected open fun onConstructionBegun(world: World, userId: EntityId, siteId: EntityId) {
   }
 
   /** A kit with a rule of its own about where it may stand checks it here and tells the user why not. */

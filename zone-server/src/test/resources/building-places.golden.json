@@ -9,6 +9,7 @@
     "MANA_CIRCLE" : 57,
     "MINING_SHAFT" : 71,
     "OBSERVATION_OUTPOST" : 104,
+    "TEMPLE_SITE" : 107,
     "THEODOLITE" : 59,
     "WORKBENCH" : 22
   },
