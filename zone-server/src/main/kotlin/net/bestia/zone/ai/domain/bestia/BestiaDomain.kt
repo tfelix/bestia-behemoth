@@ -37,6 +37,11 @@ import net.bestia.zone.ai.domain.bestia.action.RetreatHomeActionTemplate
 import net.bestia.zone.ai.domain.bestia.action.ShelterActionTemplate
 import net.bestia.zone.ai.domain.bestia.action.BuildSiteActionTemplate
 import net.bestia.zone.ai.domain.bestia.action.RepairStructureActionTemplate
+import net.bestia.zone.ai.domain.bestia.action.DeliverActionTemplate
+import net.bestia.zone.ai.domain.bestia.action.LoadUpActionTemplate
+import net.bestia.zone.ai.domain.bestia.action.StockFromActionTemplate
+import net.bestia.zone.ai.profile.TransportRoute
+import net.bestia.zone.travel.JourneyService
 import net.bestia.zone.ai.domain.bestia.action.UseFromBagActionTemplate
 import net.bestia.zone.ai.domain.bestia.action.ReturnHomeActionTemplate
 import net.bestia.zone.ai.domain.bestia.action.ReturnToMiddleActionTemplate
@@ -287,6 +292,29 @@ object BestiaDomain : AiDomainCatalogue {
   /** Saw a site through a moment ago: [Goals.BUILD] is met by one site, and wanted again once this lapses. */
   val BUILT = StateKey<Boolean>("built", retain = 1f)
 
+  /** A carrier's route, from its orders. See `CarrierRouteSense`. */
+  val ROUTE = StateKey<TransportRoute>("route", retain = Blackboard.PERMANENT)
+
+  /** The two chests of its route; absent while either is gone. */
+  val FROM_CHEST = StateKey<JobChest>("fromChest", observed = true)
+  val TO_CHEST = StateKey<JobChest>("toChest", observed = true)
+
+  /** Whether its bag holds cargo for the end of the route. */
+  val CARGO_IN_BAG = StateKey<Boolean>("cargoInBag", observed = true)
+
+  /** Whether the end of the route takes some of what it carries, or has a free slot. */
+  val TO_HAS_ROOM = StateKey<Boolean>("toHasRoom", observed = true)
+
+  /** Whether enough cargo waits at the start to set off, as the route's "leave when" says. */
+  val LOAD_WAITING = StateKey<Boolean>("loadWaiting", observed = true)
+
+  /** Whether its bag holds what it keeps at the start while the start is short of it, and how many short. */
+  val KEEP_IN_BAG = StateKey<Boolean>("keepInBag", observed = true)
+  val KEEP_SHORT = StateKey<Int>("keepShort", observed = true)
+
+  /** Why the master was last told its carrier stopped, so a stop is told once. */
+  val ROUTE_PAUSE_TOLD = StateKey<String>("routePauseTold", retain = Blackboard.PERMANENT)
+
   /** Where a bestia under GUARD orders holds off intruders; absent under any other job. */
   val GUARD_AREA = StateKey<WorkArea>("guardArea", retain = Blackboard.PERMANENT)
 
@@ -419,6 +447,7 @@ object BestiaDomain : AiDomainCatalogue {
       BestiaJob.CRAFT -> !atCraftStation(state) && state.get(OPEN_STATIONS)?.isEmpty() == true
       BestiaJob.MINE -> !atShaft(state) && state.get(OPEN_SHAFTS)?.isEmpty() == true
       BestiaJob.BUILD -> state.get(OPEN_SITES)?.isEmpty() == true && state.get(OPEN_REPAIRS).isNullOrEmpty()
+      BestiaJob.TRANSPORT -> state.get(LOAD_WAITING) == false && state.get(CARGO_IN_BAG) != true
       else -> false
     }
   }
@@ -764,6 +793,37 @@ object BestiaDomain : AiDomainCatalogue {
       desiredState = listOf(Preconditions.equalTo(BUILT, true)),
     )
 
+    /**
+     * A carrier taking its load to the end of its route. Over [RETURN_HOME], whose home for a carrier is the start of
+     * the route, so it does not turn back halfway; under care, fighting and shelter.
+     */
+    val DELIVER = Goal(
+      name = "Deliver",
+      priority = priority(base = 75f),
+      availability = Precondition { s ->
+        s.get(CARGO_IN_BAG) == true && s.get(TO_HAS_ROOM) == true && s.get(FROM_CHEST) != null && !holdsWork(s)
+      },
+      desiredState = listOf(Preconditions.equalTo(CARGO_IN_BAG, false)),
+    )
+
+    /** A carrier bringing what it keeps at the start of its route there, when no load gives it a reason to go. */
+    val STOCK_FROM = Goal(
+      name = "StockFrom",
+      priority = priority(base = 74f),
+      availability = Precondition { s -> s.get(KEEP_IN_BAG) == true && s.get(FROM_CHEST) != null && !holdsWork(s) },
+      desiredState = listOf(Preconditions.equalTo(KEEP_IN_BAG, false)),
+    )
+
+    /** A carrier fetching a load from the start of its route, once enough waits there and the end has room. */
+    val LOAD_UP = Goal(
+      name = "LoadUp",
+      priority = priority(base = 73f),
+      availability = Precondition { s ->
+        s.get(CARGO_IN_BAG) != true && s.get(LOAD_WAITING) == true && s.get(TO_HAS_ROOM) == true && !holdsWork(s)
+      },
+      desiredState = listOf(Preconditions.equalTo(CARGO_IN_BAG, true)),
+    )
+
     /** A guard walking back to the middle of its area once a fight is over. Over [WANDER], under the kill goals. */
     val RETURN_TO_MIDDLE = Goal(
       name = "ReturnToMiddle",
@@ -799,6 +859,7 @@ object BestiaDomain : AiDomainCatalogue {
     val ALL = listOf(
       EAT_VEGETATION, SLEEP, RETURN_HOME, KILL_ATTACKER, KILL_ENEMY, WANDER, HEAL_FROM_BAG, EAT_FROM_BAG, RETREAT,
       GATHER, HAUL_TO_CHEST, RESTOCK_FOOD, CRAFT, MINE, RETURN_TO_MIDDLE, REST_AT_HOME, HELP_ALLY, SHELTER, BUILD,
+      DELIVER, STOCK_FROM, LOAD_UP,
     )
 
     val BY_NAME = ALL.associateBy { it.name }
@@ -828,6 +889,9 @@ object BestiaDomain : AiDomainCatalogue {
     val labour: LabourLedger = LabourLedger(),
     val fellLabourSeconds: Float = 0f,
     val repairs: StructureRepairs = StructureRepairs.NONE,
+    /** How a carrier crosses a long route; null walks all of it. */
+    val journeys: JourneyService? = null,
+    val carryLabourSecondsPerTile: Float = 0f,
   )
 
   /**
@@ -852,6 +916,14 @@ object BestiaDomain : AiDomainCatalogue {
     "shelter" to { c -> ShelterActionTemplate(c.locomotion) },
     "buildSite" to { c -> BuildSiteActionTemplate(c.locomotion) },
     "repairStructure" to { c -> RepairStructureActionTemplate(c.locomotion, c.repairs) },
+    "loadUp" to { c -> LoadUpActionTemplate(c.locomotion, c.journeys, c.care, c.handover, c.aoi) },
+    "stockFrom" to { c -> StockFromActionTemplate(c.locomotion, c.journeys, c.handover, c.aoi) },
+    "deliver" to { c ->
+      DeliverActionTemplate(
+        c.locomotion, c.journeys,
+        DeliverActionTemplate.Work(c.care, c.handover, c.aoi, c.news, c.identifierOf, c.labour, c.carryLabourSecondsPerTile),
+      )
+    },
     "collectProp" to { c -> CollectPropActionTemplate(c.locomotion) },
     "fellTree" to { c ->
       FellTreeActionTemplate(c.locomotion, c.attackExecution, c.promotion, c.aoi, c.attacks, c.labour, c.fellLabourSeconds)

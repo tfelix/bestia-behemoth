@@ -44,6 +44,9 @@ data class StaminaConfig(
 
   /** The labour one tree felled is worth. */
   val fellLabourSeconds: Float = 300f,
+
+  /** Labour a carrier is charged per tile between the two chests of its route, for each load it delivers. */
+  val carryLabourSecondsPerTile: Float = 2f,
 ) {
   init {
     require(drainIntervalSeconds > 0f) { "drainIntervalSeconds must be positive" }

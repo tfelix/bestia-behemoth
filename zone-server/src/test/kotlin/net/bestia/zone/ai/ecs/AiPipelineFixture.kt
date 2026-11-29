@@ -29,6 +29,7 @@ import net.bestia.zone.ai.perception.GatherSense
 import net.bestia.zone.ai.perception.JobChestSense
 import net.bestia.zone.ai.perception.StationSense
 import net.bestia.zone.ai.perception.BuildSense
+import net.bestia.zone.ai.perception.CarrierRouteSense
 import net.bestia.zone.ecs.core.ComponentClassSet
 import net.bestia.zone.ai.domain.bestia.OpenRepair
 import net.bestia.zone.ai.domain.bestia.StructureRepairs
@@ -373,6 +374,7 @@ class AiPipelineFixture(
         PlaceSense(placeLookup),
         StationSense(structureRegistry, shaftOre, stationWorkers),
         BuildSense(structureRegistry, news, repairs),
+        CarrierRouteSense(structureRegistry, chests, bagCare, news, placeLookup),
         ShelterSense(aoi) { at, reach -> doorsteps.filter { it.distance(at) <= reach } },
         StormSense(
           sky = { storm },
