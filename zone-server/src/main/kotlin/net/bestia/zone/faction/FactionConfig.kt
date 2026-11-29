@@ -43,7 +43,6 @@ data class FactionConfig(
       mapOf("brick" to 300, "iron_ingot" to 60, "glass" to 40),
       mapOf("gold_bar" to 10, "mana_crystal" to 30, "cut_stone" to 100),
     ),
-    /** What every unit handed over for a temple pays its giver. */
     /** A finished temple's health and defense, and what each level of fortification adds. */
     val hp: Int = 30_000,
     val defense: Int = 60,
@@ -51,6 +50,18 @@ data class FactionConfig(
     val defensePerLevel: Int = 10,
     /** A fortification step costs this many coins times the level it builds toward. */
     val stepCoinsPerLevel: Long = 500,
+    /** The citadel: built like a temple once the Order has this many standing, with longer lists and more health. */
+    val citadelNeedsTemples: Int = 3,
+    /** A member needs this rank to be given a Citadel Cornerstone. */
+    val citadelRank: Int = 4,
+    val citadelBuildHours: Double = 60.0,
+    val citadelHp: Int = 90_000,
+    val citadelPhases: List<Map<String, Int>> = listOf(
+      mapOf("cut_stone" to 600, "plank" to 360, "nails" to 180),
+      mapOf("brick" to 900, "iron_ingot" to 180, "glass" to 120),
+      mapOf("gold_bar" to 30, "mana_crystal" to 90, "cut_stone" to 300),
+    ),
+    /** What every unit handed over for a temple pays its giver. */
     val expPerUnit: Int = 15,
     val rankPointsPerUnit: Long = 1,
   )
@@ -134,6 +145,7 @@ data class FactionConfig(
     val templeBuilt: Int = 50,
     val templeStanding: Int = 20,
     val templeRazed: Int = 60,
+    val citadelStanding: Int = 60,
     /** A deed of the Circle counts this many times where rivals did deeds in the province that week. */
     val contestedFactor: Int = 2,
   ) {
@@ -149,6 +161,7 @@ data class FactionConfig(
         FactionDeed.TEMPLE_BUILT -> templeBuilt
         FactionDeed.TEMPLE_STANDING -> templeStanding
         FactionDeed.TEMPLE_RAZED -> templeRazed
+        FactionDeed.CITADEL_STANDING -> citadelStanding
       }
     }
   }

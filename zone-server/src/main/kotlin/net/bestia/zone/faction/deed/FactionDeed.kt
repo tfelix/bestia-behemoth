@@ -19,4 +19,6 @@ enum class FactionDeed(val faction: Faction?) {
   TEMPLE_STANDING(null),
   /** A member razed a rival Order's temple. */
   TEMPLE_RAZED(null),
+  /** Every Covenant week an Order's citadel stands: a large influence in its province. */
+  CITADEL_STANDING(null),
 }

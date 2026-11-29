@@ -72,6 +72,19 @@ class TemplePlacementTest {
     assertNull(sut.refusal(world, member(Faction.ETERNITY), Vec3L(-3_000, 0, 0)))
   }
 
+  @Test
+  fun `an Order raises its one citadel once three of its temples stand`() {
+    listOf(-20_000L, -30_000L).forEachIndexed { i, x -> temples.put(temple(Faction.CHAOS, province = 1, at = Vec3L(x, 0, 0)).copy(siteStructureId = 10L + i, standing = true)) }
+
+    assertEquals(OpError.CITADEL_NEEDS_TEMPLES, sut.refusal(world, member(Faction.CHAOS), Vec3L(5_500, 0, 0), citadel = true))
+
+    temples.put(temple(Faction.CHAOS, province = 1, at = Vec3L(-40_000, 0, 0)).copy(siteStructureId = 12L, standing = true))
+    assertNull(sut.refusal(world, member(Faction.CHAOS), Vec3L(5_500, 0, 0), citadel = true))
+
+    temples.put(temple(Faction.CHAOS, province = 2, at = Vec3L(9_000, 0, 0)).copy(siteStructureId = 13L, citadel = true))
+    assertEquals(OpError.CITADEL_EXISTS, sut.refusal(world, member(Faction.CHAOS), Vec3L(5_500, 0, 0), citadel = true))
+  }
+
   private fun member(faction: Faction): EntityId {
     return world.createEntity { id -> add(id, FactionMembership(faction)) }
   }

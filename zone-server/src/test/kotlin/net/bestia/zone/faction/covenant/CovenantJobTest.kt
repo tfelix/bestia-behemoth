@@ -33,6 +33,18 @@ class CovenantJobTest {
   private val sut = CovenantJob(weeks, records, scoring, standing, BootCompletion(), temples, tallies, world, FactionConfig())
 
   @Test
+  fun `a standing citadel counts on its own and doubles its Order's temples`() {
+    val citadel = Temple(42L, Faction.CIRCLE, 8, Vec3L(1, 2, 3), 5L, Instant.EPOCH, Instant.EPOCH, standing = true, citadel = true)
+    every { temples.all() } returns listOf(temple, citadel)
+    every { weeks.current() } returns 1
+
+    sut.scoreDue()
+
+    verify { tallies.add(FactionDeed.TEMPLE_STANDING, Faction.CIRCLE, 6, 0, 40) }
+    verify { tallies.add(FactionDeed.CITADEL_STANDING, Faction.CIRCLE, 8, 0, 60) }
+  }
+
+  @Test
   fun `every week that ended is scored, each after its standing temples counted for it`() {
     sut.scoreDue()
 

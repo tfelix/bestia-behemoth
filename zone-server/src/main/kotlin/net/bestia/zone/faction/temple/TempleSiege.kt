@@ -94,6 +94,9 @@ class TempleSiege(
   fun razed(world: World, siteStructureId: Long, breaker: EntityId?) {
     val temple = temples.of(siteStructureId) ?: return
     temples.remove(temple)
+    if (temple.citadel) {
+      sites.skillListsOfOrder(world, temple)
+    }
 
     val breakersOrder = breaker?.let { FactionAffiliation.factionOf(world, it) }
     if (breaker != null && breakersOrder != null && breakersOrder != temple.faction) {

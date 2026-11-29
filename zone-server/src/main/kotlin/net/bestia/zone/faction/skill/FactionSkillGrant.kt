@@ -4,6 +4,7 @@ import net.bestia.worldgen.core.Faction
 import net.bestia.zone.casting.SkillGrant
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.faction.FactionConfig
+import net.bestia.zone.faction.temple.TempleRegistry
 import net.bestia.zone.identity.ecs.FactionMembership
 import net.bestia.zone.master.skill.OrderSkills
 import net.bestia.zone.skill.SkillId
@@ -16,6 +17,7 @@ import org.springframework.stereotype.Component
 class FactionSkillGrant(
   private val skillIds: SkillIds,
   private val config: FactionConfig,
+  private val temples: TempleRegistry,
 ) : SkillGrant, OrderSkills {
 
   override fun grantedLevel(world: World, casterId: EntityId, skillId: Long): Int {
@@ -26,9 +28,11 @@ class FactionSkillGrant(
     val membership = world.get(master, FactionMembership::class) ?: return emptyMap()
     val faction = membership.faction ?: return emptyMap()
     val rank = config.rankFor(membership.rankPoints)
+    // The rank-4 skills need the Order's citadel standing (factions.md#the-citadel).
+    val topRank = if (temples.citadelStands(faction)) Int.MAX_VALUE else CITADEL_RANK - 1
 
     return RANK_SKILLS
-      .filter { (it.order == null || it.order == faction) && it.rank <= rank }
+      .filter { (it.order == null || it.order == faction) && it.rank <= minOf(rank, topRank) }
       .mapNotNull { skillIds[it.skill] }
       .associateWith { LEVEL }
   }
@@ -38,6 +42,7 @@ class FactionSkillGrant(
 
   private companion object {
     const val LEVEL = 1
+    const val CITADEL_RANK = 4
     val RANK_SKILLS = listOf(
       RankSkill(SkillId.FACTION_KINDLE, Faction.CHAOS, rank = 1),
       RankSkill(SkillId.FACTION_TEMPER, Faction.CIRCLE, rank = 1),

@@ -1,6 +1,7 @@
 package net.bestia.zone.faction.temple
 
 import net.bestia.bnet.proto.OperationErrorProto.OpError
+import net.bestia.worldgen.core.Faction
 import net.bestia.worldgen.place.Province
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.faction.FactionConfig
@@ -21,9 +22,12 @@ class TemplePlacement(
   private val config: FactionConfig,
 ) {
 
-  /** Null where the Cornerstone may go down; [at] in voxels. */
-  fun refusal(world: World, master: EntityId, at: Vec3L): OpError? {
+  /** Null where the Cornerstone may go down; [at] in voxels. A [citadel] keeps the temple rules too. */
+  fun refusal(world: World, master: EntityId, at: Vec3L, citadel: Boolean = false): OpError? {
     val faction = world.get(master, FactionMembership::class)?.faction ?: return OpError.FACTION_NOT_SWORN
+    if (citadel) {
+      citadelRefusal(faction)?.let { return it }
+    }
     val voxel = worldService.config.voxelSize
     val province = provinces.provinceAt(at.x * voxel, at.y * voxel) ?: return OpError.REQUEST_REFUSED
     val limits = config.temples
@@ -33,6 +37,16 @@ class TemplePlacement(
       temples.all().any { it.faction == faction && it.provinceIndex == province.index } -> OpError.TEMPLE_ONE_PER_PROVINCE
       temples.all().any { metresBetween(it.at, at) < limits.minTempleDistanceMetres } -> OpError.TEMPLE_TOO_CLOSE_TO_TEMPLE
       isNearTown(province, at) -> OpError.TEMPLE_TOO_CLOSE_TO_TOWN
+      else -> null
+    }
+  }
+
+  /** Whether the Order may raise its citadel at all: enough temples stand, and it has none yet. */
+  fun citadelRefusal(faction: Faction): OpError? {
+    val own = temples.all().filter { it.faction == faction }
+    return when {
+      own.any { it.citadel } -> OpError.CITADEL_EXISTS
+      own.count { it.standing } < config.temples.citadelNeedsTemples -> OpError.CITADEL_NEEDS_TEMPLES
       else -> null
     }
   }
