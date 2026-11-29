@@ -29,6 +29,7 @@ import net.bestia.zone.worldevent.ProvinceSignals
 import net.bestia.zone.worldevent.contract.ContributionLedger
 import net.bestia.zone.worldevent.persistence.StoredSealStone
 import net.bestia.zone.worldevent.persistence.WorldEventInstance
+import net.bestia.zone.worldevent.rift.SealStoneShattering
 import net.bestia.zone.worldevent.rift.SealStones
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -67,7 +68,8 @@ class OldSealEventTest {
   private val worldService = mockk<WorldService> { every { config } returns WorldConfig(seed = 1, widthCells = 128, heightCells = 128) }
 
   private val sut = OldSealEvent(
-    seals, cracking, provinces, tiers, clock, residency, removal, spawner, stones, mana, rumours, worldService, view,
+    seals, cracking, provinces, tiers, clock, residency, removal, spawner, SealStoneShattering(residency, stones, mana, worldService),
+    rumours, worldService, view,
     mockk(relaxed = true),
   )
   private val signals = ProvinceSignals(province, false, null, 0.0, emptyMap(), 0)
