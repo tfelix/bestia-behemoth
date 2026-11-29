@@ -24,11 +24,11 @@ function bestiaNames(): Plugin {
 			if (id !== '\0' + NAMES_MODULE) return null;
 
 			const names: Record<string, string> = {};
-			// general.csv is the client's UI text; only biome names and the world's end are wanted from it.
+			// general.csv is the client's UI text; only biome names, the world's end and the Covenant are wanted from it.
 			const tables: [string, string[]][] = [
 				['items.csv', ['']],
 				['bestias.csv', ['']],
-				['general.csv', ['BIOME_', 'DOOM_', 'WORLD_END_', 'REBIRTH_']]
+				['general.csv', ['BIOME_', 'DOOM_', 'WORLD_END_', 'REBIRTH_', 'ORDER_BADGE_', 'COVENANT_']]
 			];
 			for (const [table, wanted] of tables) {
 				const path = LOCALIZATION + table;

@@ -15,10 +15,10 @@ export async function isRebirth(): Promise<boolean> {
 	}
 }
 
-/** A line of the game's own text, its `%s` filled in order, as Godot's `%` does it. */
+/** A line of the game's own text, its `%s` and `%d` filled in order, as Godot's `%` does it. */
 export function gameText(key: string, ...args: (string | number)[]): string {
 	let next = 0;
-	return (names[key] ?? key).replace(/%%|%s/g, (token) => (token === '%%' ? '%' : String(args[next++])));
+	return (names[key] ?? key).replace(/%%|%[sd]/g, (token) => (token === '%%' ? '%' : String(args[next++])));
 }
 
 /** A doomsday's name as a sentence uses it: "the Void Tear". */
