@@ -135,7 +135,7 @@ class RepairService(
     }
   }
 
-  private fun missingHpOf(world: World, targetId: EntityId, target: Target): Int {
+  fun missingHpOf(world: World, targetId: EntityId, target: Target): Int {
     val health = world.get(targetId, Health::class)
     if (health != null) return health.max - health.current
 
