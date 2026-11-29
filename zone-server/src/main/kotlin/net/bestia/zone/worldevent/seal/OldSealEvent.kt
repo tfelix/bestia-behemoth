@@ -5,10 +5,8 @@ import net.bestia.zone.ecs.core.World
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.entity.StaticEntityKind
 import net.bestia.zone.entity.ecs.Dead
-import net.bestia.zone.entity.ecs.StaticVisual
 import net.bestia.zone.entity.ecs.WorldObjectIdentity
 import net.bestia.zone.geometry.Vec3L
-import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.place.ecs.ProvinceService
 import net.bestia.zone.prop.PropRemoval
 import net.bestia.zone.prop.WorldObjectResidencyService
@@ -16,7 +14,6 @@ import net.bestia.zone.spawn.BestiaEntitySpawner
 import net.bestia.zone.townsfolk.rumour.RumourKind
 import net.bestia.zone.townsfolk.rumour.RumourService
 import net.bestia.zone.world.WorldService
-import net.bestia.zone.world.mana.ManaConcentrationService
 import net.bestia.zone.world.mana.ManaTier
 import net.bestia.zone.world.mana.ManaTiers
 import net.bestia.zone.world.time.BestiaClock
@@ -25,7 +22,7 @@ import net.bestia.zone.worldboss.WorldTremors
 import net.bestia.zone.worldevent.ProvinceSignals
 import net.bestia.zone.worldevent.WorldEvent
 import net.bestia.zone.worldevent.persistence.WorldEventInstance
-import net.bestia.zone.worldevent.rift.SealStones
+import net.bestia.zone.worldevent.rift.SealStoneShattering
 import org.springframework.stereotype.Component
 
 /**
@@ -43,8 +40,7 @@ class OldSealEvent(
   private val residency: WorldObjectResidencyService,
   private val removal: PropRemoval,
   private val spawner: BestiaEntitySpawner,
-  private val stones: SealStones,
-  private val mana: ManaConcentrationService,
+  private val shattering: SealStoneShattering,
   private val rumours: RumourService,
   private val worldService: WorldService,
   private val world: WorldView,
@@ -114,7 +110,7 @@ class OldSealEvent(
     world.read {
       when (seal) {
         is OldSeal.Crystal -> freeBoss(this, seal)
-        is OldSeal.Stone -> spill(this, seal)
+        is OldSeal.Stone -> shattering.shatter(this, seal.stone)
       }
     }
   }
@@ -129,17 +125,6 @@ class OldSealEvent(
     removal.removedUnseen(crystal.propId, StaticEntityKind.FIXTURE_SEAL_CRYSTAL, PropRemoval.Cause.GONE_FOR_GOOD)
     spawner.spawnMob(world, crystal.bossId, crystal.at, persistent = true)
     tremors.feel(world, crystal.at)
-  }
-
-  private fun spill(world: World, stone: OldSeal.Stone) {
-    residentIn(world, stone.at)
-      .firstOrNull {
-        world.get(it, StaticVisual::class)?.kind == StaticEntityKind.SEAL_STONE &&
-          world.get(it, Position::class)?.toVec3L() == stone.at
-      }
-      ?.let { residency.remove(world, it) }
-    stones.remove(stone.stone)
-    mana.release(stone.at, stone.stone.motes, SPILL_RADIUS_METRES)
   }
 
   private fun residentIn(world: World, at: Vec3L): List<Long> {
@@ -158,9 +143,6 @@ class OldSealEvent(
     const val CRACKS_FOR_SECONDS = 2 * 24 * 3600L
 
     const val HELD_RADIUS_METRES = 60.0
-
-    /** As a rift that collapses, over the same ground. */
-    const val SPILL_RADIUS_METRES = 300.0
 
     const val RUMOUR_STRENGTH = 0.6
     const val BROKEN_STRENGTH = 0.9
