@@ -50,14 +50,14 @@ import net.bestia.zone.prop.PlayerStructureRegistry
 import net.bestia.zone.prop.StructureEntry
 import net.bestia.zone.prop.chest.ChestStorages
 import net.bestia.zone.aoi.AoiLayer
-import net.bestia.zone.item.GatheringExp
+import net.bestia.zone.workexp.testGatheringExp
+import net.bestia.zone.workexp.testWorkExpService
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.entity.StaticEntityKind
 import net.bestia.zone.entity.ecs.PropPose
 import net.bestia.zone.entity.ecs.PropVitality
 import net.bestia.zone.entity.ecs.StaticVisual
 import net.bestia.zone.entity.ecs.WorldObjectIdentity
-import net.bestia.zone.item.stat.ItemStatCatalog
 import net.bestia.zone.prop.CollectPropIntentSystem
 import net.bestia.zone.prop.PropKindRegistry
 import net.bestia.zone.prop.PropPromotionService
@@ -437,7 +437,7 @@ class AiPipelineFixture(
     MoveSystem({ null }, GroundTrample.NONE, TestNavigation.flatGround()),
     CollectPropIntentSystem(
       propKinds, divergence, PropRemoval(propKinds, divergence, propResidency), mockk(relaxed = true),
-      GatheringExp(ItemStatCatalog()), HerbPicking(mockk(relaxed = true), mockk(relaxed = true)),
+      testGatheringExp(testWorkExpService(sessions)), HerbPicking(mockk(relaxed = true), mockk(relaxed = true)),
     ),
   )
 

@@ -4,7 +4,7 @@ import net.bestia.zone.ecs.core.ComponentClassSet
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.identity.ecs.GuildMembership
 import net.bestia.zone.identity.ecs.Master
-import net.bestia.zone.spawn.ecs.KillExpLevy
+import net.bestia.zone.workexp.ExpLevy
 import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component
 
@@ -16,7 +16,7 @@ import org.springframework.stereotype.Component
 @Component
 class GuildExpLevy(
   private val ledger: GuildExpLedger,
-) : KillExpLevy {
+) : ExpLevy {
 
   override val reads: ComponentClassSet = setOf(GuildMembership::class, Master::class)
 

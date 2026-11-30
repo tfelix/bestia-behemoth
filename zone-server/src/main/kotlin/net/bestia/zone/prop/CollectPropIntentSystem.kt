@@ -77,7 +77,7 @@ class CollectPropIntentSystem(
 
   override val reads: ComponentClassSet = setOf(
     Account::class, Position::class, PropPose::class, StaticVisual::class, WorldObjectIdentity::class
-  ) + GatheringExp.READS + herbs.reads
+  ) + gatheringExp.reads + herbs.reads
 
   /**
    * [ObtainItemIntent.CreateItemIntent] is declared even though it is added to a *different* entity than the
@@ -87,7 +87,7 @@ class CollectPropIntentSystem(
   override val writes: ComponentClassSet = setOf(
     CollectPropIntent::class, ObtainItemIntent.CreateItemIntent::class, ObtainItemIntent.CreateItemsIntent::class,
     Animation::class
-  ) + PropRemoval.WRITES + GatheringExp.WRITES
+  ) + PropRemoval.WRITES + gatheringExp.writes
 
   override fun update(world: World, deltaTime: Float) {
     world.query(CollectPropIntent::class).each { collectorId ->

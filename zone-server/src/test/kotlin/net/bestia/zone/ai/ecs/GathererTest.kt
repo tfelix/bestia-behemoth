@@ -6,6 +6,7 @@ import net.bestia.zone.ai.domain.bestia.BestiaDomain
 import net.bestia.zone.ai.profile.BestiaJob
 import net.bestia.zone.ai.profile.GatherFilter
 import net.bestia.zone.battle.ecs.exp.GainExp
+import net.bestia.zone.battle.ecs.level.Level
 import net.bestia.zone.battle.ecs.status.Stamina
 import net.bestia.zone.entity.StaticEntityKind
 import net.bestia.zone.battle.attack.AttackOutcome
@@ -25,6 +26,7 @@ import net.bestia.zone.prop.GatherCategory
 import net.bestia.zone.util.EntityId
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
@@ -55,8 +57,11 @@ class GathererTest {
   private fun isTaken(propId: Long): Boolean = ai.divergence.of(propId) != null
 
   @Test
-  fun `a gatherer collects what lies in its area and earns experience for it`() {
+  fun `a gatherer collects what lies in its area and earns experience for it while its master plays`() {
     val gatherer = bestia()
+    ai.world.add(gatherer, Account(ACCOUNT))
+    ai.world.add(gatherer, Level(5))
+    ai.sessions.activateSession(ACCOUNT, 1L, ai.spawnPlayer(Vec3L(40, 40, 0)))
     chest()
     ai.spawnProp(StaticEntityKind.STICK, Vec3L(5, 0, 0), propId = 1L)
     ai.spawnProp(StaticEntityKind.LOOSE_STONE, Vec3L(-6, 4, 0), propId = 2L)
@@ -67,8 +72,9 @@ class GathererTest {
     ai.tick(times = 20 * 10)
 
     assertNull(ai.divergence.of(3L), "it gathered outside its area")
-    // A stick and a stone at item level 1: 2 * 1 + 5 each.
-    assertEquals(14, ai.world.getOrThrow(gatherer, GainExp::class).value)
+    // A stick and a stone at item level 1, 10 s of effort each worth 6/10 at Lv 5: 12 s at half pace is a tenth of
+    // the 60 s level, and that level costs 60 EXP.
+    assertTrue(ai.world.getOrThrow(gatherer, GainExp::class).value in 5..6)
   }
 
   @Test

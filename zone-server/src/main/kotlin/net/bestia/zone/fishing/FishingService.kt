@@ -9,18 +9,18 @@ import net.bestia.zone.battle.ammo.AmmoSupply
 import net.bestia.zone.battle.ammo.AmmoType
 import net.bestia.zone.battle.attack.ThreadLocalRandomSource
 import net.bestia.zone.battle.ecs.attack.AttackCancelService
-import net.bestia.zone.battle.ecs.exp.GainExp
 import net.bestia.zone.battle.ecs.skill.CastCancelService
 import net.bestia.zone.battle.ecs.status.CombatStats
 import net.bestia.zone.battle.ecs.status.Nature
 import net.bestia.zone.battle.gear.ToolTerm
+import net.bestia.zone.config.WorkExpConfig
 import net.bestia.zone.ecs.core.World
-import net.bestia.zone.ecs.core.update
 import net.bestia.zone.entity.ecs.Dead
 import net.bestia.zone.fishing.ecs.Fishing
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.identity.ecs.Master
 import net.bestia.zone.identity.ecs.OwnedBestia
+import net.bestia.zone.item.GatheringExp
 import net.bestia.zone.item.ecs.Equipment
 import net.bestia.zone.item.ecs.ObtainItemIntent
 import net.bestia.zone.item.equip.EquipmentSlot
@@ -45,6 +45,8 @@ class FishingService(
   private val ground: FishingGround,
   private val ammo: AmmoSupply,
   private val strongbox: SunkenStrongbox,
+  private val gatheringExp: GatheringExp,
+  private val workExp: WorkExpConfig,
   private val random: Random = ThreadLocalRandomSource,
   private val nanoTime: () -> Long = System::nanoTime,
 ) {
@@ -104,7 +106,7 @@ class FishingService(
     val contents = strongbox.contentsFor(levels) ?: return false
 
     strongbox.haulUp(entityId, masterId, contents)
-    world.update(entityId, { GainExp() }) { it.value += gatheringExpOf(levels.last) }
+    payCatch(world, entityId, levels.last)
 
     return true
   }
@@ -115,7 +117,12 @@ class FishingService(
     val pending = world.get(entityId, ObtainItemIntent.CreateItemsIntent::class)?.grants.orEmpty()
     world.add(entityId, ObtainItemIntent.CreateItemsIntent(pending + ObtainItemIntent.CreateItemIntent(itemId, 1)))
 
-    world.update(entityId, { GainExp() }) { it.value += gatheringExpOf(level) }
+    payCatch(world, entityId, level)
+  }
+
+  /** A catch is gathering work, worth a set effort whatever the wait was, and drawn from the effort bank. */
+  private fun payCatch(world: World, entityId: EntityId, catchLevel: Int) {
+    gatheringExp.awardEffort(world, entityId, catchLevel, workExp.fishingSecondsPerCatch)
   }
 
   /** The first bait in the quiver the bag still holds, taken off it onto the hook. Null to fish bare. */
@@ -194,10 +201,5 @@ class FishingService(
 
     /** A rod asks the quiver for bait as a bow asks it for arrows; it shoots nothing, so it has no range. */
     val BAIT_LINE = RangedWeapon(range = 0, ammoType = AmmoType.BAIT)
-
-    /** The gathering row of the experience table on the design docs' bestia page. */
-    private fun gatheringExpOf(catchLevel: Int): Int {
-      return 2 * catchLevel + 5
-    }
   }
 }

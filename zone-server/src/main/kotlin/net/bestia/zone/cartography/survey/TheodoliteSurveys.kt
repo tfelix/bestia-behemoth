@@ -17,6 +17,8 @@ import net.bestia.zone.prop.StructureEntry
 import net.bestia.zone.util.EntityId
 import net.bestia.zone.world.WorldService
 import net.bestia.zone.world.mana.ManaConcentrationService
+import net.bestia.zone.workexp.WorkExpService
+import net.bestia.zone.workexp.WorkKind
 import org.springframework.stereotype.Service
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.PI
@@ -37,6 +39,8 @@ class TheodoliteSurveys(
   private val asyncJobExecutor: AsyncJobExecutor,
   private val messages: OutMessageProcessor,
   private val witnesses: List<SurveyWitness> = emptyList(),
+  /** Null in a test that does not look at EXP. */
+  private val workExp: WorkExpService? = null,
 ) {
 
   private data class Session(val masterId: Long, val accountId: Long, val tier: SurveyTier, val game: SurveyMinigame)
@@ -110,6 +114,8 @@ class TheodoliteSurveys(
     val centreX = entry.position.x * voxelSize
     val centreY = entry.position.y * voxelSize
     witnesses.forEach { it.surveyed(world, entry.ownerMasterId, centreX, centreY, radius.toDouble()) }
+    // The survey is the work: ten minutes at the theodolite, paid like a craft of that length once it is drawn.
+    workExp?.award(world, actorId, WORK_SECONDS.toDouble(), WorkKind.SURVEY)
     asyncJobExecutor.submit(entry.ownerMasterId) {
       val result = chartService.mint(entry.ownerMasterId, centreX, centreY, radius.toDouble())
       if (result is ChartService.Result.Ok) {

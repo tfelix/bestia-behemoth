@@ -17,6 +17,9 @@ import net.bestia.zone.battle.ecs.status.Nature
 import net.bestia.zone.identity.ecs.OwnedBestia
 import net.bestia.zone.battle.ecs.attack.AttackCancelService
 import net.bestia.zone.battle.ecs.exp.GainExp
+import net.bestia.zone.battle.ecs.level.Level
+import net.bestia.zone.config.WorkExpConfig
+import net.bestia.zone.workexp.testGatheringExp
 import net.bestia.zone.battle.ecs.skill.CastCancelService
 import net.bestia.zone.ecs.core.EcsWorld
 import net.bestia.zone.ecs.core.testWorld
@@ -78,7 +81,7 @@ class FishingTest {
 
   private val service = FishingService(
     catalogue, RegionGrid(WATER_FROM_X_16), gearWear, CastCancelService(), AttackCancelService(),
-    StrikeTimingCheck(), FishingGround.NONE, ammo, strongbox, lowestRolls, { nowNanos },
+    StrikeTimingCheck(), FishingGround.NONE, ammo, strongbox, testGatheringExp(), WorkExpConfig(), lowestRolls, { nowNanos },
   )
 
   private lateinit var world: EcsWorld
@@ -135,8 +138,8 @@ class FishingTest {
 
     val grant = world.get(angler, ObtainItemIntent.CreateItemsIntent::class)?.grants?.single()
     assertEquals(itemId("old_boot"), grant?.itemId)
-    // 2 * catch level + 5, for a level 1 boot.
-    assertEquals(7, world.get(angler, GainExp::class)?.value)
+    // 12 s of gathering for a level 1 boot at Lv 1: at half pace a tenth of the 60 s level, which costs 22 EXP.
+    assertEquals(2, world.get(angler, GainExp::class)?.value)
   }
 
   @Test
@@ -236,6 +239,7 @@ class FishingTest {
     return world.createEntity { id ->
       add(id, Master(masterId = MASTER_ID))
       add(id, Account(accountId = ACCOUNT_ID))
+      add(id, Level(1))
       add(id, Position.fromVec3(Vec3L(10, 0, 0)))
       add(id, KnownSkills(mutableMapOf(FISHING_SKILL_ID to 1)))
       add(id, Equipment(availableSlotMask = EquipmentSlots.ALL).apply {

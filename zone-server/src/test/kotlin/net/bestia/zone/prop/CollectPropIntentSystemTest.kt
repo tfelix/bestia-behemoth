@@ -8,9 +8,7 @@ import io.mockk.verify
 import net.bestia.bnet.proto.OperationErrorProto
 import net.bestia.zone.identity.ecs.Account
 import net.bestia.zone.identity.ecs.OwnedBestia
-import net.bestia.zone.battle.ecs.exp.GainExp
 import net.bestia.zone.item.GatheringExp
-import net.bestia.zone.item.stat.ItemStatCatalog
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.ecs.core.testWorld
 import net.bestia.zone.item.ecs.ObtainItemIntent
@@ -67,6 +65,11 @@ class CollectPropIntentSystemTest {
     }
   }
 
+  private val gatheringExp = mockk<GatheringExp>(relaxed = true) {
+    every { reads } returns emptySet()
+    every { writes } returns emptySet()
+  }
+
   private fun newSystem(herbs: HerbPicking = HerbPicking(mockk(relaxed = true), mockk(relaxed = true))): CollectPropIntentSystem {
     divergence = newDivergence()
     residency = mockk(relaxed = true)
@@ -74,7 +77,7 @@ class CollectPropIntentSystemTest {
 
     val kinds = PropKindRegistry().also { it.load() }
     return CollectPropIntentSystem(
-      kinds, divergence, PropRemoval(kinds, divergence, residency), out, GatheringExp(ItemStatCatalog()), herbs
+      kinds, divergence, PropRemoval(kinds, divergence, residency), out, gatheringExp, herbs
     )
   }
 
@@ -286,7 +289,7 @@ class CollectPropIntentSystemTest {
   }
 
   @Test
-  fun `a bestia earns experience for what it collects, a master nothing`() {
+  fun `a bestia and a master are both paid as gatherers for what they collect`() {
     val world = worldWith(newSystem())
     val bestia = world.addCollector(world.addProp(kind = StaticEntityKind.MANA_CRYSTAL_LARGE, propId = 7007L))
     world.add(bestia, OwnedBestia(masterId = 1L, playerBestiaId = 11L))
@@ -294,9 +297,8 @@ class CollectPropIntentSystemTest {
 
     world.tick(0f)
 
-    // Two crystals at item level 1: 2 * 1 + 5 each.
-    assertEquals(14, world.get(bestia, GainExp::class)?.value)
-    assertNull(world.get(master, GainExp::class))
+    verify { gatheringExp.award(world, bestia, any(), 2) }
+    verify { gatheringExp.award(world, master, any(), 1) }
   }
 
   @Test

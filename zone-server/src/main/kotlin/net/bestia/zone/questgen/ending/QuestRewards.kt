@@ -1,12 +1,11 @@
 package net.bestia.zone.questgen.ending
 
 import io.github.oshai.kotlinlogging.KotlinLogging
-import net.bestia.zone.battle.ecs.exp.GainExp
+import net.bestia.zone.battle.ecs.level.LevelUpExperienceCalculator
 import net.bestia.zone.economy.CommodityItems
 import net.bestia.zone.economy.SettlementEconomyService
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.ecs.core.WorldView
-import net.bestia.zone.ecs.core.update
 import net.bestia.zone.honor.HonorService
 import net.bestia.zone.identity.MasterEntityResolver
 import net.bestia.zone.identity.ecs.Master
@@ -17,7 +16,10 @@ import net.bestia.zone.questgen.plan.QuestPlan
 import net.bestia.zone.questgen.seed.QuestSeed
 import net.bestia.zone.session.ConnectionInfoService
 import net.bestia.zone.util.EntityId
+import net.bestia.zone.workexp.ExpPayout
 import org.springframework.stereotype.Component
+import kotlin.math.min
+import kotlin.math.roundToInt
 
 /**
  * What finishing a quest of the world is worth. Paid on the tick to the master who finished it, who is being
@@ -31,7 +33,9 @@ class QuestRewards(
   private val economy: SettlementEconomyService,
   private val commodityItems: CommodityItems,
   private val config: QuestgenConfig,
+  private val payout: ExpPayout,
   private val masters: MasterEntityResolver = MasterEntityResolver(sessions),
+  private val levels: LevelUpExperienceCalculator = LevelUpExperienceCalculator(),
 ) {
 
   enum class Ending {
@@ -61,9 +65,16 @@ class QuestRewards(
     world.post { payOnTick(this, masterEntityId, masterId, plan, ending) }
   }
 
+  /** Fighting time at the quest's level, so a quest is worth the same minutes at every level. */
+  internal fun expFor(plan: QuestPlan): Int {
+    val level = plan.suggestedLevel
+    val fought = config.expFightingSeconds * levels.fighterRate(level)
+    return min(fought, config.expMaxLevelShare * levels.getRequiredExperience(level)).roundToInt()
+  }
+
   private fun payOnTick(world: World, masterEntityId: EntityId, masterId: Long, plan: QuestPlan, ending: Ending) {
     val name = world.get(masterEntityId, Master::class)?.name ?: return
-    world.update(masterEntityId, { GainExp() }) { it.value += plan.suggestedLevel * config.expPerLevel }
+    payout.pay(world, masterEntityId, masterEntityId, expFor(plan))
 
     if (plan.seed.kind == QuestSeed.Kind.NEWS) {
       honor.changeSettlement(masterId, name, plan.seed.subject.index, config.newsHonor)

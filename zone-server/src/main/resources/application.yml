@@ -36,12 +36,19 @@ exp-curve:
   reference-kill-seconds: 25
 
 work-exp:
-  # EXP for successful crafts: the share of a level that the craft's time is worth on the curve above, times pace.
+  # EXP for successful work (crafts, building, charts): the share of a level its time is worth on the curve above,
+  # times pace. Gathering is paid at its own, lower pace, by a set effort per unit.
   pace: 0.75
+  gathering-pace: 0.5
+  gathering-seconds-per-unit: 10
+  fishing-seconds-per-catch: 12
   # The most of a level one payout may be.
   payout-cap-share: 0.35
   # Effort that can be banked while not working, online or off. Effort is paid at one second per second at most.
   bank-seconds: 3600
+  # Walking pays by the kilometre, the same at every level; a faster jump between two readings was a teleport.
+  travel-exp-per-km: 3
+  travel-max-metres-per-second: 15
 
 party:
   # Seats in a party, the owner's included. Open invitations hold a seat each.
@@ -163,7 +170,6 @@ faction:
     rite-radius-metres: 1500
     mana-band-low: 0.45
     mana-band-high: 0.55
-    exp-per-unit: 15
     rank-points-per-unit: 1
   advantage:
     curve-points: 240
@@ -832,9 +838,11 @@ questgen:
   people-per-extra-offer: 400
   # How long a quest takes work after its first master accepted it.
   quest-runs-for: 30d
-  # Rewards. Experience per suggested level of the quest; honor in the artifact's home town for bringing it
+  # Rewards. Experience worth this many seconds of fighting at the quest's suggested level, at most this share of
+  # that level, and taxed like a kill; honor in the artifact's home town for bringing it
   # back or keeping it; and the share of its treasury the town pays, with a cap.
-  exp-per-level: 100
+  exp-fighting-seconds: 900
+  exp-max-level-share: 0.35
   return-honor: 15
   keep-honor-loss: 5
   return-treasury-share: 0.02

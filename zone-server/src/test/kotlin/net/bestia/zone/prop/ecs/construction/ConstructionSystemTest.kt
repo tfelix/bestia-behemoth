@@ -15,6 +15,8 @@ import net.bestia.zone.prop.PlayerStructureService
 import net.bestia.zone.prop.PropKindDto
 import net.bestia.zone.prop.PropKindRegistry
 import net.bestia.zone.entity.StaticEntityKind
+import net.bestia.zone.workexp.WorkExpService
+import net.bestia.zone.workexp.WorkKind
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
@@ -95,6 +97,42 @@ class ConstructionSystemTest {
 
     assertEquals(7f, world.getOrThrow<ConstructionSite>(site).remainingSeconds, 0.001f)
     assertFalse(world.getOrThrow<ConstructionSite>(site).active)
+  }
+
+  @Test
+  fun `each builder is paid the work they put in, not the work of the crowd`() {
+    val workExp = paidWork()
+    val pays = ConstructionSystem(structures, registry, propKinds(), emptyList(), workExp = workExp)
+    val site = spawnSite(totalSeconds = 10f)
+    val first = spawnWorker(site, at = siteAt)
+    val second = spawnWorker(site, at = siteAt)
+
+    pays.update(world, 1f)
+
+    verify { workExp.award(world, first, 1.0, WorkKind.CONSTRUCTION) }
+    verify { workExp.award(world, second, 1.0, WorkKind.CONSTRUCTION) }
+  }
+
+  @Test
+  fun `work held at a cap pays nothing`() {
+    val workExp = paidWork()
+    val pays = ConstructionSystem(structures, registry, propKinds(), emptyList(), workExp = workExp)
+    val site = spawnSite(totalSeconds = 10f)
+    world.add(site, ProgressCap(0.1f))
+    spawnWorker(site, at = siteAt)
+
+    repeat(3) { pays.update(world, 1f) }
+
+    verify(exactly = 1) { workExp.award(world, any(), any(), any()) }
+  }
+
+  private fun paidWork(): WorkExpService = mockk(relaxed = true) {
+    every { reads } returns emptySet()
+    every { writes } returns emptySet()
+  }
+
+  private fun propKinds(): PropKindRegistry = mockk {
+    every { of(any()) } returns PropKindDto(kind = StaticEntityKind.WORKBENCH, maxHp = finalHp)
   }
 
   @Test

@@ -2,6 +2,7 @@ package net.bestia.zone.crafting
 
 import net.bestia.bnet.proto.OperationErrorProto.OpError
 import net.bestia.zone.battle.ecs.level.Level
+import net.bestia.zone.workexp.testWorkExpService
 import net.bestia.zone.item.essence.Essence
 import net.bestia.zone.item.essence.GemTier
 import net.bestia.zone.crafting.discovery.BlueprintPoints
@@ -39,12 +40,7 @@ import net.bestia.zone.entity.StaticEntityKind
 import net.bestia.zone.ecs.core.EcsWorld
 import net.bestia.zone.world.WorldService
 import net.bestia.zone.world.persistence.PersistedWorld
-import net.bestia.zone.battle.ecs.level.LevelUpExperienceCalculator
-import net.bestia.zone.config.WorkExpConfig
-import net.bestia.zone.identity.MasterEntityResolver
 import net.bestia.zone.session.ConnectionInfoService
-import net.bestia.zone.workexp.WorkExpCalculator
-import net.bestia.zone.workexp.WorkExpService
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
@@ -156,10 +152,8 @@ class CraftingFixture(
       blueprintPoints = BlueprintPoints(),
       structureRegistry = structureRegistry,
       stationStates = mockk(relaxed = true),
-      workExp = WorkExpService(
-        calculator = WorkExpCalculator(WorkExpConfig(), LevelUpExperienceCalculator()),
-        config = WorkExpConfig(),
-        masters = MasterEntityResolver(sessions),
+      workExp = testWorkExpService(
+        sessions = sessions,
         clock = Clock.fixed(Instant.ofEpochSecond(NOW_EPOCH_SECONDS), ZoneOffset.UTC),
       ),
       random = random,
