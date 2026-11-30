@@ -71,8 +71,7 @@ data class FactionConfig(
     /** The Circle's band: Counterweight moves the mana toward it. */
     val manaBandLow: Double = 0.45,
     val manaBandHigh: Double = 0.55,
-    /** What every unit handed over for a temple pays its giver. */
-    val expPerUnit: Int = 15,
+    /** What every unit handed over for a temple raises its giver in their Order. Building it pays EXP, giving does not. */
     val rankPointsPerUnit: Long = 1,
   )
 

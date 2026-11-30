@@ -17,6 +17,7 @@ import net.bestia.zone.item.ecs.ObtainItemIntent.CreateItemsIntent
 import net.bestia.zone.questgen.ending.QuestRewards
 import net.bestia.zone.questgen.ending.QuestRewards.Ending
 import net.bestia.zone.session.ConnectionInfoService
+import net.bestia.zone.workexp.ExpPayout
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -37,14 +38,14 @@ class QuestRewardsTest {
   private val coins = mockk<CommodityItems> { every { coinItemId() } returns COIN }
   private val config = QuestgenConfig()
 
-  private val rewards = QuestRewards(view, sessions, honor, economy, coins, config, masters)
+  private val rewards = QuestRewards(view, sessions, honor, economy, coins, config, ExpPayout(masters), masters)
   private val plan = lostRelicPlan(artifact = 3, WorldTarget.townsfolk(1), home = HOME)
 
   @Test
   fun `bringing the artifact home pays experience, the town's honor and coins from its treasury`() {
     rewards.pay(MASTER, plan, Ending.RETURN)
 
-    assertEquals(plan.suggestedLevel * config.expPerLevel, world.get(master, GainExp::class)!!.value)
+    assertEquals(rewards.expFor(plan), world.get(master, GainExp::class)!!.value)
     verify { honor.changeSettlement(MASTER, "Ayla", HOME, config.returnHonor) }
     val paid = world.get(master, CreateItemsIntent::class)!!.grants.single()
     assertEquals(COIN to 340, paid.itemId to paid.amount)
@@ -54,7 +55,7 @@ class QuestRewardsTest {
   fun `keeping it pays experience only, and its home town thinks less of the master`() {
     rewards.pay(MASTER, plan, Ending.KEEP)
 
-    assertEquals(plan.suggestedLevel * config.expPerLevel, world.get(master, GainExp::class)!!.value)
+    assertEquals(rewards.expFor(plan), world.get(master, GainExp::class)!!.value)
     verify { honor.changeSettlement(MASTER, "Ayla", HOME, -config.keepHonorLoss) }
     assertNull(world.get(master, CreateItemsIntent::class))
   }

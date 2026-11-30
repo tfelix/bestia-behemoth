@@ -18,6 +18,7 @@ import net.bestia.zone.ecs.core.World
 import net.bestia.zone.persistence.PersistedEntityDeletionQueue
 import net.bestia.zone.persistence.Persistent
 import net.bestia.zone.util.EntityId
+import net.bestia.zone.workexp.ExpLevy
 import org.springframework.stereotype.Component as SpringComponent
 import net.bestia.zone.ecs.core.update
 import net.bestia.zone.entity.ecs.Dead
@@ -37,7 +38,7 @@ class DeathSystem(
   private val lootClaims: KillLootClaims,
   private val notableKills: KillReporter,
   private val spill: GroundSpill,
-  private val levies: List<KillExpLevy> = emptyList(),
+  private val levies: List<ExpLevy> = emptyList(),
   private val lootChanceModifiers: List<LootChanceModifier> = emptyList(),
   private val killObservers: List<KillObserver> = emptyList(),
   private val metrics: GameMetrics = GameMetrics(),

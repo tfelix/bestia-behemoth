@@ -47,8 +47,12 @@ data class QuestgenConfig(
   /** What a town thinks more of a master who brought it news, in honor. */
   val newsHonor: Int = 5,
 
-  /** Experience for finishing a quest, per suggested level of the quest. */
-  val expPerLevel: Int = 100,
+  /**
+   * Experience for finishing a quest: this many seconds of fighting at the quest's suggested level, but never more
+   * than [expMaxLevelShare] of that level.
+   */
+  val expFightingSeconds: Double = 900.0,
+  val expMaxLevelShare: Double = 0.35,
 
   /** What a town thinks more of a master who brings its artifact home, in honor. */
   val returnHonor: Int = 15,

@@ -37,6 +37,7 @@ import java.time.Instant
 import java.time.ZoneOffset
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class TempleSitesTest {
@@ -67,7 +68,7 @@ class TempleSitesTest {
     temples, placement, phases, deliveries, quests, factions, mockk(relaxed = true), deeds, rumours, structures,
     mockk<WorldService> { every { config } returns WorldConfig(seed = 1L, chunkSize = 32) },
     jobs, view,
-    FactionConfig(temples = FactionConfig.Temples(siteIdleHours = 72, expPerUnit = 15, rankPointsPerUnit = 1)),
+    FactionConfig(temples = FactionConfig.Temples(siteIdleHours = 72, rankPointsPerUnit = 1)),
     Clock.fixed(now, ZoneOffset.UTC),
   )
 
@@ -89,7 +90,7 @@ class TempleSitesTest {
   }
 
   @Test
-  fun `a member who brings the last of a phase's materials is paid, and the work may go a third further`() {
+  fun `a member who brings the last of a phase's materials gains rank but no EXP, and the work may go a third further`() {
     val site = site(active = false)
     temples.put(temples.all().single().copy(questId = QUEST_ID))
     val member = member(Faction.ETERNITY, carriedStone = 50)
@@ -98,7 +99,7 @@ class TempleSitesTest {
     assertTrue(sites.offerMaterials(world, member, site))
 
     assertEquals(0, world.get(member, Inventory::class)!!.getItems().sumOf { it.amount })
-    assertEquals(50 * 15, world.get(member, GainExp::class)?.value)
+    assertNull(world.get(member, GainExp::class))
     verify { factions.addRankPoints(world, member, 50) }
     assertEquals(ProgressCap(1 / 3f), world.get(site, ProgressCap::class))
     assertEquals(1, temples.all().single().phasesDelivered)

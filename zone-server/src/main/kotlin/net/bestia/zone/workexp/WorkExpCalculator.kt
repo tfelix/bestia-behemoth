@@ -25,12 +25,23 @@ class WorkExpCalculator(
     return GEAR_SECONDS_PER_LEVEL_SQUARED * reach * reach
   }
 
-  fun payout(level: Int, effortSeconds: Double): Int {
-    if (effortSeconds <= 0.0) return 0
+  /** The pace work of [kind] is paid at, as a share of a fighter's. */
+  fun paceOf(kind: WorkKind): Double = when (kind) {
+    WorkKind.GATHERING -> config.gatheringPace
+    WorkKind.CRAFT, WorkKind.CONSTRUCTION, WorkKind.SURVEY -> config.pace
+  }
+
+  fun payout(level: Int, effortSeconds: Double, kind: WorkKind = WorkKind.CRAFT): Int {
+    return exactPayout(level, effortSeconds, kind).roundToInt()
+  }
+
+  /** Unrounded, for work paid a tick at a time whose every payout is a fraction of one EXP. */
+  fun exactPayout(level: Int, effortSeconds: Double, kind: WorkKind = WorkKind.CRAFT): Double {
+    if (effortSeconds <= 0.0) return 0.0
 
     val effort = min(effortSeconds, effortCap(level))
-    val share = min(config.pace * effort / levels.levelSeconds(level), config.payoutCapShare)
-    return (share * levels.getRequiredExperience(level)).roundToInt()
+    val share = min(paceOf(kind) * effort / levels.levelSeconds(level), config.payoutCapShare)
+    return share * levels.getRequiredExperience(level)
   }
 
   private companion object {

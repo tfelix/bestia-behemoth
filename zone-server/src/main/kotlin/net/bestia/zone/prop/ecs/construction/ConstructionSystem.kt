@@ -19,6 +19,8 @@ import net.bestia.zone.util.EntityId
 import net.bestia.zone.prop.PlayerStructureRegistry
 import net.bestia.zone.prop.PlayerStructureService
 import net.bestia.zone.prop.PropKindRegistry
+import net.bestia.zone.workexp.WorkExpService
+import net.bestia.zone.workexp.WorkKind
 import org.springframework.stereotype.Component as SpringComponent
 import kotlin.math.roundToInt
 
@@ -44,12 +46,15 @@ class ConstructionSystem(
   private val propKinds: PropKindRegistry,
   completions: List<SiteCompletion>,
   private val labour: LabourLedger = LabourLedger(),
+  /** Null in a test that does not look at EXP. */
+  private val workExp: WorkExpService? = null,
 ) : System {
 
   private val completionByKind = completions.associateBy { it.kind }
   override val phase = Phase.ACTIONS
 
-  override val reads: ComponentClassSet = setOf(Position::class, Dead::class, ProgressCap::class) + SiteWorkers.READS
+  override val reads: ComponentClassSet = setOf(Position::class, Dead::class, ProgressCap::class) + SiteWorkers.READS +
+    workExp?.reads.orEmpty()
 
   /**
    * The last five are what [PlayerStructureService.completeConstruction] puts on the *static prop* it raises,
@@ -66,17 +71,17 @@ class ConstructionSystem(
     WorldObjectIdentity::class,
     StaticSync::class,
     PlayerStructureIdentity::class
-  ) + completions.flatMap { it.writes }
+  ) + completions.flatMap { it.writes } + workExp?.writes.orEmpty()
 
   override fun update(world: World, deltaTime: Float) {
-    val workersPerSite = HashMap<EntityId, Int>()
+    val workersPerSite = HashMap<EntityId, MutableList<EntityId>>()
     var abandoned: MutableList<EntityId>? = null
 
     world.query(Building::class).each { workerId ->
       val siteId = get<Building>().siteEntityId
 
       if (canWorkOn(world, workerId, siteId)) {
-        workersPerSite.merge(siteId, 1, Int::plus)
+        workersPerSite.getOrPut(siteId) { ArrayList() }.add(workerId)
         labour.record(workerId, deltaTime)
       } else {
         (abandoned ?: mutableListOf<EntityId>().also { abandoned = it }).add(workerId)
@@ -92,14 +97,17 @@ class ConstructionSystem(
     world.query(ConstructionSite::class).each { siteId ->
       val site = get<ConstructionSite>()
       val workLeft = world.get(siteId, ProgressCap::class)?.let { site.secondsUntil(it.share) } ?: Float.MAX_VALUE
-      val workers = if (workLeft > 0f) workersPerSite[siteId] ?: 0 else 0
+      val builders = if (workLeft > 0f) workersPerSite[siteId].orEmpty() else emptyList()
+      val workers = builders.size
 
       site.active = workers > 0
       if (workers == 0) return@each
 
       // Linear in the number of builders: two people raise a workbench in half the time. The per-worker rate
       // is where a skill or a buff will eventually multiply.
-      site.work(minOf(deltaTime * workers, workLeft))
+      val worked = minOf(deltaTime * workers, workLeft, site.remainingSeconds)
+      site.work(worked)
+      payBuilders(world, builders, worked)
       rampHealth(world, siteId, site)
 
       if (site.hasElapsed()) {
@@ -119,6 +127,16 @@ class ConstructionSystem(
         structures.completeConstruction(world, siteId, site)
       }
     }
+  }
+
+  /**
+   * Each builder is paid the share of the work they put in, so a crowd raises a site faster but earns no more from it
+   * than one builder would. Work held back by a [ProgressCap] put nothing in, and pays nothing.
+   */
+  private fun payBuilders(world: World, builders: List<EntityId>, worked: Float) {
+    val exp = workExp ?: return
+    val each = worked.toDouble() / builders.size
+    builders.forEach { exp.award(world, it, each, WorkKind.CONSTRUCTION) }
   }
 
   /**
