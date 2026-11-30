@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package bnet;
+
+option java_package = "net.bestia.bnet.proto";
+option java_outer_classname = "DeviceLoadCmsgProto";
+
+/**
+ * Puts items from the master's bag into one input of their device. Answered with a DeviceStateSMSG, or an
+ * OperationError.
+ */
+message DeviceLoadCMSG {
+  uint64 structure_id = 1;
+  // Which of the device's inputs, in the order DeviceStateSMSG lists them.
+  uint32 input = 2;
+  uint32 item_id = 3;
+  uint32 amount = 4;
+  // The instance of a unique item, such as an egg, or 0 for a pile.
+  uint64 unique_id = 5;
+}

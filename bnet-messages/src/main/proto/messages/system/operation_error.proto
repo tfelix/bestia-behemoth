@@ -704,6 +704,12 @@ enum OpError {
   ATONEMENT_CANNOT_AFFORD = 476;
   // The chosen bestia is too weak, is the one the player drives, or is not the master's to give up.
   ATONEMENT_BESTIA_UNFIT = 477;
+  // A device such as a Mana Harvester: not the master's own, too far away, or the item does not go in there.
+  DEVICE_NOT_POSSIBLE = 478;
+  // That input of the device is full, or holds another item.
+  DEVICE_INPUT_FULL = 479;
+  // The bag cannot carry what would come out of the device.
+  DEVICE_NO_ROOM = 480;
 }
 
 message OperationError {

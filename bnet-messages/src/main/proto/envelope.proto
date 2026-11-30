@@ -21,6 +21,9 @@ import "messages/crafting/queue_craft_cmsg.proto";
 import "messages/crafting/cancel_queue_entry_cmsg.proto";
 import "messages/crafting/station_state_smsg.proto";
 import "messages/crafting/set_station_worker_cmsg.proto";
+import "messages/device/device_state_smsg.proto";
+import "messages/device/device_load_cmsg.proto";
+import "messages/device/device_take_cmsg.proto";
 import "messages/entity/move_entity.proto";
 import "messages/entity/journey_ended_smsg.proto";
 import "messages/notebook/notebook.proto";
@@ -422,6 +425,9 @@ message Envelope {
     CancelQueueEntryCMSG cancel_queue_entry = 709;
     StationStateSMSG station_state = 710;
     SetStationWorkerCMSG set_station_worker = 711;
+    DeviceStateSMSG device_state = 712;
+    DeviceLoadCMSG device_load = 713;
+    DeviceTakeCMSG device_take = 714;
 
     // TRADE 800
     RequestTradeCMSG request_trade = 800;

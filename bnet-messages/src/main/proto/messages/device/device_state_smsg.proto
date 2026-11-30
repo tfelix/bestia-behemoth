@@ -1,0 +1,66 @@
+syntax = "proto3";
+
+package bnet;
+
+option java_package = "net.bestia.bnet.proto";
+option java_outer_classname = "DeviceStateSmsgProto";
+
+/**
+ * A device its owner loads and comes back to later, such as a Mana Harvester: what goes in, what it works on and
+ * what waits to be taken out. Sent to the owner when they click it (opened) and on every change while they are
+ * online. One window draws every device from this message alone.
+ */
+message DeviceStateSMSG {
+  uint64 structure_id = 1;
+  // The device's StaticEntityKind name, such as MANA_HARVESTER. Names the window.
+  string kind = 2;
+  // True when the owner has just clicked the device, so the window opens. An update leaves the window as it is.
+  bool opened = 3;
+  repeated DeviceInput inputs = 4;
+  // What the device works on right now. Progress between two of these is drawn by the client.
+  repeated DeviceJob jobs = 5;
+  // What waits to be taken out.
+  repeated DeviceStack output = 6;
+  // How many items the output holds at most, over every stack. 0 for a device without one.
+  uint32 output_capacity = 7;
+  // Why the device stands still, or DEVICE_PAUSE_NONE while it works or has nothing to do.
+  DevicePause pause = 8;
+}
+
+// One slot to load. A pile holds one item at a time; a unique item, such as an egg, comes with its instance id.
+message DeviceInput {
+  // The items this slot takes.
+  repeated uint32 accepts = 1;
+  // 0 while the slot is empty.
+  uint32 item_id = 2;
+  uint32 amount = 3;
+  uint32 capacity = 4;
+  // The instance of a unique item in the slot, or 0 for a pile.
+  uint64 unique_id = 5;
+  // Whether the owner may take what is in the slot back out.
+  bool takeable = 6;
+}
+
+message DeviceJob {
+  // What the job makes, or 0 when the device does not say.
+  uint32 item_id = 1;
+  uint32 done_millis = 2;
+  uint32 total_millis = 3;
+}
+
+message DeviceStack {
+  uint32 item_id = 1;
+  uint32 amount = 2;
+}
+
+enum DevicePause {
+  DEVICE_PAUSE_NONE = 0;
+  // The output holds all it can.
+  DEVICE_PAUSE_OUTPUT_FULL = 1;
+  // Nothing loaded to work on.
+  DEVICE_PAUSE_NO_INPUT = 2;
+  // The land around it holds too little mana.
+  DEVICE_PAUSE_NO_MANA = 3;
+  // Done, but the owner has no free bestia slot for what came out.
+  DEVICE_PAUSE_NO_BESTIA_SLOT = 4;
+}

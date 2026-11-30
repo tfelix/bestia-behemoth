@@ -853,6 +853,14 @@ func is_worn(player_item_id: int) -> bool:
 	return false
 
 
+## Piles and copies [param entity_id] holds and does not wear, of any of [param item_ids]: what a device can be
+## loaded with.
+func held_of(entity_id: int, item_ids: Array) -> Array:
+	return _items.get(entity_id, []).filter(
+		func(held) -> bool: return not held.equipped and held.item != null and item_ids.has(held.item.item_id)
+	)
+
+
 ## Summed over every pile, since copies made by different crafters do not merge.
 func get_item_count(item_id: int) -> int:
 	var count := 0
