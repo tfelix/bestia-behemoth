@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/UI/Device/device_panel.gd" id="1_panel"]
+
+[node name="DevicePanel" type="PanelContainer"]
+custom_minimum_size = Vector2(380, 320)
+offset_right = 380.0
+offset_bottom = 320.0
+script = ExtResource("1_panel")

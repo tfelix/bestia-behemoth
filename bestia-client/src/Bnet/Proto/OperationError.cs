@@ -26,7 +26,7 @@ namespace Bnet {
           string.Concat(
             "CiVtZXNzYWdlcy9zeXN0ZW0vb3BlcmF0aW9uX2Vycm9yLnByb3RvEgRibmV0",
             "IjsKDk9wZXJhdGlvbkVycm9yEhsKBGNvZGUYASABKA4yDS5ibmV0Lk9wRXJy",
-            "b3ISDAoEYXJncxgCIAMoCSriQgoHT3BFcnJvchIdChlNQVNURVJfTkFNRV9B",
+            "b3ISDAoEYXJncxgCIAMoCSqpQwoHT3BFcnJvchIdChlNQVNURVJfTkFNRV9B",
             "TFJFQURZX1RBS0VOEAASHgoaTUFTVEVSX01BWF9NQVNURVJTX1JFQUNIRUQQ",
             "ARIXChNNQVNURVJfSU5WQUxJRF9OQU1FEAISGAoUTUFTVEVSX0dFTkVSQUxf",
             "RVJST1IQAxIcChhFUVVJUF9TTE9UX05PVF9BVkFJTEFCTEUQBBIYChRFUVVJ",
@@ -215,9 +215,11 @@ namespace Bnet {
             "Tk9UX0FGRk9SRF9DTEVBTlNFENIDEhcKElRFTVBMRV9HVUFSRFNfRlVMTBDT",
             "AxIfChpURU1QTEVfQ0FOTk9UX0FGRk9SRF9HVUFSRBDUAxIdChhBVE9ORU1F",
             "TlRfSE9OT1JfVE9PX0hJR0gQ2wMSHAoXQVRPTkVNRU5UX0NBTk5PVF9BRkZP",
-            "UkQQ3AMSGwoWQVRPTkVNRU5UX0JFU1RJQV9VTkZJVBDdAyIECC4QLioSU0hP",
-            "UF9UUkVBU1VSWV9GVUxMQiwKFW5ldC5iZXN0aWEuYm5ldC5wcm90b0ITT3Bl",
-            "cmF0aW9uRXJyb3JQcm90b2IGcHJvdG8z"));
+            "UkQQ3AMSGwoWQVRPTkVNRU5UX0JFU1RJQV9VTkZJVBDdAxIYChNERVZJQ0Vf",
+            "Tk9UX1BPU1NJQkxFEN4DEhYKEURFVklDRV9JTlBVVF9GVUxMEN8DEhMKDkRF",
+            "VklDRV9OT19ST09NEOADIgQILhAuKhJTSE9QX1RSRUFTVVJZX0ZVTExCLAoV",
+            "bmV0LmJlc3RpYS5ibmV0LnByb3RvQhNPcGVyYXRpb25FcnJvclByb3RvYgZw",
+            "cm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Bnet.OpError), }, null, new pbr::GeneratedClrTypeInfo[] {
@@ -1409,6 +1411,18 @@ namespace Bnet {
     /// The chosen bestia is too weak, is the one the player drives, or is not the master's to give up.
     /// </summary>
     [pbr::OriginalName("ATONEMENT_BESTIA_UNFIT")] AtonementBestiaUnfit = 477,
+    /// <summary>
+    /// A device such as a Mana Harvester: not the master's own, too far away, or the item does not go in there.
+    /// </summary>
+    [pbr::OriginalName("DEVICE_NOT_POSSIBLE")] DeviceNotPossible = 478,
+    /// <summary>
+    /// That input of the device is full, or holds another item.
+    /// </summary>
+    [pbr::OriginalName("DEVICE_INPUT_FULL")] DeviceInputFull = 479,
+    /// <summary>
+    /// The bag cannot carry what would come out of the device.
+    /// </summary>
+    [pbr::OriginalName("DEVICE_NO_ROOM")] DeviceNoRoom = 480,
   }
 
   #endregion
