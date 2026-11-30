@@ -30,6 +30,10 @@ import kotlin.math.max
  * - **A signature** for what the name promises: a poison dagger takes deathcap, an ember staff takes an ember core,
  *   a sapphire pendant takes a cut sapphire. Items whose names promise nothing take a quiet extra from a small
  *   pool, which is what tells the plain ones apart.
+ * - **A mana crystal** for a piece whose name promises magic (rune, ley, arcane, ...) above level 20: the crystal
+ *   of its tier, Blue up to 40, Yellow up to 60, Red up to 80 and Blackstar above. Below it, mana dust and essence
+ *   carry the promise, so a starting mage needs no crystal, but past that every magic piece runs through the
+ *   Artificer's commodity. A further promise in the name (a frost rune staff) comes on top.
  *
  * Of those candidates it takes the one **farthest from every blueprint already placed** in the same skill, so
  * discovery has room: the radius at skill 1 is 0.18 and a recipe is only found when the mix is nearest to it.
@@ -206,7 +210,7 @@ object GearRecipeGenerator {
 
   private fun candidatesFor(catalog: CraftingCatalog, item: ItemYamlDto, itemLevel: Int, crowded: Boolean): List<List<Pair<String, Int>>> {
     val kit = kitOf(item)
-    val extras = signaturesOf(catalog, item, crowded)
+    val extras = signaturesOf(catalog, item, itemLevel, crowded)
 
     return mainsOf(catalog, item, itemLevel).flatMap { main ->
       amountsOf(item).flatMap { amount ->
@@ -260,7 +264,10 @@ object GearRecipeGenerator {
       if (item.equipSlot == "ACCESSORY_1") listOf("bone_shard", "quarried_stone", "cut_stone", "lodestone", "obsidian")
       else listOf("loose_stone", "quarried_stone", "cut_stone", "obsidian", "lodestone", "wyrm_bone")
     ItemMaterial.GLASS -> listOf("glass", "lens")
-    ItemMaterial.CRYSTAL -> listOf("mana_crystal", "blue_mana_crystal", "cut_amethyst", "cut_sapphire", "cut_ruby", "cut_diamond", "star_core")
+    ItemMaterial.CRYSTAL -> listOf(
+      "mana_crystal", "blue_mana_crystal", "cut_amethyst", "cut_sapphire", "yellow_mana_crystal", "cut_ruby",
+      "red_mana_crystal", "blackstar_crystal", "cut_diamond", "star_core",
+    )
     ItemMaterial.PLANT -> listOf("rope", "reed_stalk", "thornvine", "medicinal_herb", "glowcap")
     ItemMaterial.FOOD -> listOf("leather")
   }
@@ -291,7 +298,12 @@ object GearRecipeGenerator {
   }
 
   /** The options for the extra: what the name promises, or a quiet one from the pool, or nothing. */
-  private fun signaturesOf(catalog: CraftingCatalog, item: ItemYamlDto, crowded: Boolean): List<List<Pair<String, Int>>> {
+  private fun signaturesOf(
+    catalog: CraftingCatalog,
+    item: ItemYamlDto,
+    itemLevel: Int,
+    crowded: Boolean,
+  ): List<List<Pair<String, Int>>> {
     val name = item.identifier
     val tokens = tokensOf(item)
 
@@ -305,6 +317,17 @@ object GearRecipeGenerator {
 
     val themed = THEMES.filter { (words, _) -> words.any { word -> name.contains(word) } }.flatMap { it.second }.distinct()
       .filter { catalog.axes.of(catalog.item(it).id) != null }
+
+    val crystal = if (promisesMagic(item)) crystalFor(itemLevel) else null
+    if (crystal != null) {
+      val forced = listOf(crystal to 1)
+      // The crystal replaces the dust and essence a lower piece takes; any other promise of the name stays.
+      val otherPromises = themed - MAGIC_MATERIALS.toSet()
+      val single = if (otherPromises.isEmpty()) listOf(forced, listOf(crystal to 2)) else otherPromises.map { forced + (it to 1) }
+
+      return single + if (crowded) quiet.map { forced + (it to 1) } else emptyList()
+    }
+
     if (themed.isNotEmpty()) {
       val single = themed.flatMap { listOf(listOf(it to 1), listOf(it to 2)) }
 
@@ -401,6 +424,34 @@ object GearRecipeGenerator {
     "diamond" to "cut_diamond", "amethyst" to "cut_amethyst", "pyrelith" to "cut_pyrelith",
   )
 
+  /** Words in a name that promise magic. Above level 20 they ask for a mana crystal, see [crystalFor]. */
+  private val MAGIC_WORDS = listOf("ley", "rune", "ward", "circle", "magister", "mana", "arcane", "spark", "sage", "conjur")
+
+  /** What carries the promise of magic up to level 20. */
+  private val MAGIC_MATERIALS = listOf("mana_dust", "mana_essence", "pure_mana_essence", "mana_ink")
+
+  /** The lowest item level each crystal is asked for at: the crystal's own level plus one. */
+  private val MAGIC_CRYSTALS = listOf(
+    21 to "blue_mana_crystal", 41 to "yellow_mana_crystal", 61 to "red_mana_crystal", 81 to "blackstar_crystal",
+  )
+
+  /** A caster's weapon is magic whatever it is called. */
+  private val MAGIC_WEAPONS = setOf(
+    net.bestia.zone.battle.gear.WeaponType.STAFF, net.bestia.zone.battle.gear.WeaponType.WAND,
+    net.bestia.zone.battle.gear.WeaponType.TOME,
+  )
+
+  /**
+   * Whether a piece asks for a mana crystal: a caster's weapon, or a word of its name that starts with a magic word.
+   * Word starts rather than [THEMES]' substrings, so a woodward's axe and a warden's mace are not taken for wards.
+   */
+  private fun promisesMagic(item: ItemYamlDto): Boolean =
+    item.weaponType in MAGIC_WEAPONS ||
+      tokensOf(item).any { token -> !token.startsWith("warden") && MAGIC_WORDS.any { token.startsWith(it) } }
+
+  /** The crystal a magic piece of [itemLevel] takes, or null at level 20 and below. */
+  private fun crystalFor(itemLevel: Int): String? = MAGIC_CRYSTALS.lastOrNull { (from, _) -> itemLevel >= from }?.second
+
   /** Words in a name and the materials that carry what they promise. */
   private val THEMES: List<Pair<List<String>, List<String>>> = listOf(
     listOf("poison", "venom", "lancet", "plague", "caustic", "serpent", "barbed", "viper") to listOf("deathcap", "venom_sac", "basic_poison"),
@@ -411,7 +462,7 @@ object GearRecipeGenerator {
     listOf("shadow", "night", "veil", "hollow", "quiet", "grave", "dusk", "eclipse", "silent", "assassin", "whisper") to listOf("shadow_shard", "void_essence", "ectoplasm"),
     listOf("star", "oracle", "astral", "lode") to listOf("star_core", "cut_diamond"),
     listOf("gear", "clockwork", "tinker", "artificer", "brass", "conduit", "windlass", "repeating", "hours", "mirror") to listOf("cog", "clockwork_core"),
-    listOf("ley", "rune", "ward", "circle", "magister", "mana", "arcane", "spark", "sage", "conjur") to listOf("mana_dust", "mana_essence", "pure_mana_essence", "mana_ink"),
+    MAGIC_WORDS to MAGIC_MATERIALS,
     listOf("stone", "mountain", "quarry", "miner", "pick", "ore", "earth", "anvil", "deep") to listOf("cut_stone", "lodestone", "obsidian"),
     listOf("wyrm", "drake", "dragon") to listOf("wyrm_bone", "drake_hide", "dragon_scale"),
     listOf("herb", "heal", "growth", "forest", "ranger", "trail", "hunt", "thorn", "wood", "ghillie") to listOf("medicinal_herb", "thornvine", "glowcap"),

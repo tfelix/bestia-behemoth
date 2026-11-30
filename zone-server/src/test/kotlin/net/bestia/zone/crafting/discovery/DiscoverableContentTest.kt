@@ -59,6 +59,8 @@ class DiscoverableContentTest {
       "BASIC_POISON_FROM_PUFFER_TOXIN", "SQUID_INK", "MINNOW_BAIT", "CHUM_BALL", "GLOWGRUB_LURE", "SALVAGE_OLD_BOOT",
       "SALVAGE_DRIFTWOOD", "SALVAGE_TANGLED_NET", "GLIMMERFIN_FRITTERS", "INKHORN_CALAMARI", "SWORDFISH_STEAK",
       "STORMGRILLED_RAY_WING",
+      // Mana crystals and what the Scribe writes on.
+      "BLACKSTAR_CRYSTAL", "BLANK_SPELL_SCROLL",
     )
 
     assertTrue(gear.size >= 340, "expected the whole equipment catalogue, found ${gear.size}")

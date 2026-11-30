@@ -58,6 +58,14 @@ commodities:
     cover-days: 30
     per-capita: 0.002
 
+  # Brought in like the kits. Cheap, because two loose stones make one and the dust is what anyone is paying for.
+  - id: crystal_grinder
+    item: crystal_grinder
+    price: 12.0
+    spoil: 0.002
+    cover-days: 30
+    per-capita: 0.002
+
   # Timber keeps, so it barely spoils. A log is priced at about 1.8 times what the PLANK and CHARCOAL
   # recipes make of it, so neither recipe pays inside a town (I21). Cover shrinks down the chain, as it
   # does for bread, so an emptied town restocks inside I17's sixty days.
