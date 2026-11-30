@@ -1461,7 +1461,7 @@ LAMP_OIL,Lamp Oil
 LAMP_OIL_DESC,A flask of pressed oil that burns clean and slow.
 PARCHMENT,Parchment
 PARCHMENT_DESC,A sheet of pressed reed paper.
-MANA_INK,Mana Ink
+MANA_INK,Shimmering Ink
 MANA_INK_DESC,"A small bottle of dark ink, shimmering with the mana ground into it.
 
 What is written with it glows faintly until it is read."
@@ -2301,3 +2301,15 @@ TEMPLE_ROAD_SCROLL,Temple Road Scroll
 TEMPLE_ROAD_SCROLL_DESC,"A scroll with your Order's road drawn on it. A temple's Quartermaster sells it to the Order's members.
 
 Read it, and it takes you to the nearest standing temple of your Order, once."
+BLACKSTAR_CRYSTAL,Blackstar Crystal
+BLACKSTAR_CRYSTAL_DESC,"A mana crystal so dark it seems to drink the light, with a single cold spark turning deep inside it."
+CRYSTAL_OF_ETERNITY,Crystal of Eternity
+CRYSTAL_OF_ETERNITY_DESC,"A clear crystal with a slow golden pulse, like a heartbeat that has never once missed.
+
+The Order of Eternity holds that a ward emptied at the right moment leaves one behind."
+PRIMORDIAL_RIFTBORN_CRYSTAL,Primordial Riftborn Crystal
+PRIMORDIAL_RIFTBORN_CRYSTAL_DESC,"A splinter of the mana that was here before the world. Its colour will not hold still, and it hums against the palm."
+CRYSTAL_GRINDER,Crystal Grinder
+CRYSTAL_GRINDER_DESC,"A small stone mortar with a rough pestle, good for one crystal.
+
+Use it to grind a Mana Crystal from your bag into three Mana Dust. The grinder wears out doing it."

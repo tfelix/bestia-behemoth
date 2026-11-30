@@ -2635,7 +2635,7 @@ items:
   # What the Sage's spells burn. The GM item command is their only source until crafting can make them.
   - id: 194
     item-db-name: yellow_mana_crystal
-    base-level: 30
+    base-level: 40
     weight: 2
     type: ETC
     material: CRYSTAL
@@ -2645,7 +2645,7 @@ items:
 
   - id: 195
     item-db-name: blue_mana_crystal
-    base-level: 15
+    base-level: 20
     weight: 2
     type: ETC
     material: CRYSTAL
@@ -2696,7 +2696,7 @@ items:
   # What Stone Curse burns. The GM item command is its only source until crafting can make it.
   - id: 200
     item-db-name: red_mana_crystal
-    base-level: 30
+    base-level: 60
     weight: 2
     type: ETC
     material: CRYSTAL
@@ -13901,3 +13901,51 @@ items:
       A scroll with your Order's road drawn on it. A temple's Quartermaster sells it to the Order's members.
 
       Read it, and it takes you to the nearest standing temple of your Order, once.
+  # The top of the mana crystal ladder: Mana 5, Blue 20, Yellow 40, Red 60, then these three. A Mana Harvester grows
+  # them where the land holds enough mana, and Transmutation reaches the Blackstar from three Red ones. The Riftborn
+  # forms only in a Harvester of the highest rank on land as charged as the world gets.
+  - id: 805
+    item-db-name: blackstar_crystal
+    base-level: 80
+    weight: 2
+    type: ETC
+    material: CRYSTAL
+    craft-axes: { STATE: 1.0, INTEGRITY: 0.4, HEFT: -0.1, EDGE: 0.2, VITALITY: -0.6, ARCANE: 0.9, COMPLEXITY: 0.4 }
+    description: |
+      A mana crystal so dark it seems to drink the light, with a single cold spark turning deep inside it.
+
+  - id: 806
+    item-db-name: crystal_of_eternity
+    base-level: 100
+    weight: 2
+    type: ETC
+    material: CRYSTAL
+    craft-axes: { STATE: 1.0, INTEGRITY: 0.8, HEFT: -0.1, VITALITY: 0.5, ARCANE: 1.0, COMPLEXITY: 0.5 }
+    description: |
+      A clear crystal with a slow golden pulse, like a heartbeat that has never once missed.
+
+      The Order of Eternity holds that a ward emptied at the right moment leaves one behind.
+
+  - id: 807
+    item-db-name: primordial_riftborn_crystal
+    base-level: 120
+    weight: 2
+    type: ETC
+    material: CRYSTAL
+    craft-axes: { STATE: 1.0, INTEGRITY: -0.4, HEFT: -0.1, EDGE: 0.3, VITALITY: -0.2, ARCANE: 1.0, COMPLEXITY: 0.8 }
+    description: |
+      A splinter of the mana that was here before the world. Its colour will not hold still, and it hums against the palm.
+
+  # Grinds one mana crystal from the bag into mana dust, and is worn out by it. Sold in towns, or made from stone,
+  # so nobody has to queue at a station for a one-step job.
+  - id: 808
+    item-db-name: crystal_grinder
+    base-level: 1
+    weight: 20
+    type: USABLE
+    material: STONE
+    script: CrystalGrinderScript
+    description: |
+      A small stone mortar with a rough pestle, good for one crystal.
+
+      Use it to grind a Mana Crystal from your bag into three Mana Dust. The grinder wears out doing it.

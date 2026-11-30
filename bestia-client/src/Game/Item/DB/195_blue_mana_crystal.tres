@@ -8,5 +8,5 @@ item_id = 195
 name_key = "BLUE_MANA_CRYSTAL"
 description_key = "BLUE_MANA_CRYSTAL_DESC"
 weight = 2
-level = 15
+level = 20
 type = 2
