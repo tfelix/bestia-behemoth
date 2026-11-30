@@ -1909,3 +1909,19 @@ INN_PRICE,%s gold
 INN_TEND,Tend all (%s gold)
 ERROR_INN_CLOSED,This inn stands in no town and is closed.
 STATUS_EFFECT_256,"Keepsake Ward: if this bestia falls, its bag goes home to its master by post."
+ERROR_DEVICE_NOT_POSSIBLE,"That cannot be done here: the device is not yours, it is too far away, or that does not go in."
+ERROR_DEVICE_INPUT_FULL,That slot of the device is full or holds something else.
+ERROR_DEVICE_NO_ROOM,You cannot carry that.
+DEVICE_INPUTS,Load
+DEVICE_INPUT_EMPTY,Empty
+DEVICE_NOTHING_TO_LOAD,Nothing in your bag goes in here.
+DEVICE_LOAD,Put in %d × %s
+DEVICE_TAKE_BACK,Take back
+DEVICE_WORKING,Working
+DEVICE_OUTPUT,Ready to take: %d / %d
+DEVICE_TAKE,Take
+DEVICE_TAKE_ALL,Take all
+DEVICE_PAUSE_OUTPUT_FULL,"Full: take something out, and it goes on."
+DEVICE_PAUSE_NO_INPUT,Nothing loaded to work on.
+DEVICE_PAUSE_NO_MANA,The land here holds too little mana.
+DEVICE_PAUSE_NO_BESTIA_SLOT,"Ready, but you have no free bestia slot."

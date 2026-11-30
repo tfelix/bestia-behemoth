@@ -26,6 +26,7 @@ const _BASIC_SKILL_PRIMER := "BASIC_SKILL_PRIMER"
 @onready var _quest_decide_dialog: QuestDecideDialog = $QuestDecideDialog
 @onready var _breeding_farm_win: WidgetWindow = $BreedingFarmWin
 @onready var _incubator_win: WidgetWindow = $IncubatorWin
+@onready var _device_win: WidgetWindow = $DeviceWin
 @onready var _bestia_orders_win: WidgetWindow = $BestiaOrdersWin
 @onready var _auction_win: WidgetWindow = $AuctionWin
 @onready var _survey_win: WidgetWindow = $SurveyWin
@@ -243,6 +244,14 @@ func _ready() -> void:
 	var incubator := _incubator_win.get_content() as IncubatorPanel
 	incubator.inventory = inventory
 	incubator.incubator_opened.connect(func() -> void: _incubator_win.visible = true)
+	# Every device loaded now and emptied later shares one window, titled for the device that opened it.
+	var device := _device_win.get_content() as DevicePanel
+	device.inventory = inventory
+	device.device_opened.connect(
+		func(title: String) -> void:
+			_device_win.window_title = title
+			_device_win.visible = true
+	)
 	ConnectionManager.operation_success.connect(_on_breeding_success)
 
 	# Gold is coins in the bag, so the inventory is what knows how much the profile should show.

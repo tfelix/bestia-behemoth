@@ -122,6 +122,8 @@ signal breeding_farm_received(message: BreedingFarmSMSG)
 signal incubator_received(message: IncubatorSMSG)
 ## What an egg in the bag holds, the answer to [method inspect_egg].
 signal bestia_egg_received(message: BestiaEggSMSG)
+## A device of the played master, such as a Mana Harvester: when clicked (opened) and on every change.
+signal device_state_received(message: DeviceStateSMSG)
 ## The orders of one owned bestia: the answer to [method get_bestia_orders], and on every change from anywhere.
 signal bestia_orders_received(message: BestiaAiConfigSMSG)
 ## The played master's order presets and named places: the answer to [method get_order_book] and to every change of them.
@@ -260,6 +262,8 @@ var StartBreedingCMSG = load("res://Bnet/Message/Breeding/StartBreedingCMSG.cs")
 var ReleaseBreedingPairCMSG = load("res://Bnet/Message/Breeding/ReleaseBreedingPairCMSG.cs")
 var TakeEggCMSG = load("res://Bnet/Message/Breeding/TakeEggCMSG.cs")
 var PlaceEggCMSG = load("res://Bnet/Message/Breeding/PlaceEggCMSG.cs")
+var DeviceLoadCMSG = load("res://Bnet/Message/Device/DeviceLoadCMSG.cs")
+var DeviceTakeCMSG = load("res://Bnet/Message/Device/DeviceTakeCMSG.cs")
 var InspectEggCMSG = load("res://Bnet/Message/Breeding/InspectEggCMSG.cs")
 var GetBestiaOrdersCMSG = load("res://Bnet/Message/Master/GetBestiaOrdersCMSG.cs")
 var GetBestiaDiaryCMSG = load("res://Bnet/Message/Master/GetBestiaDiaryCMSG.cs")
@@ -1385,6 +1389,38 @@ func place_egg(structure_id: int, unique_id: int) -> void:
 	_socket.SendMessage(msg)
 
 
+## Puts [param amount] of [param item_id] from the master's bag into [param input] of their device, or the one
+## instance [param unique_id] when it is not 0. Answered by a DeviceStateSMSG.
+func device_load(structure_id: int, input: int, item_id: int, amount: int, unique_id: int = 0) -> void:
+	assert(is_ready_to_send())
+	var msg = DeviceLoadCMSG.new()
+	msg.StructureId = structure_id
+	msg.Input = input
+	msg.ItemId = item_id
+	msg.Amount = amount
+	msg.UniqueId = unique_id
+	_socket.SendMessage(msg)
+
+
+## One stack of a device's output into the master's bag, or every stack that fits when [param stack] is -1.
+func device_take_output(structure_id: int, stack: int = -1) -> void:
+	assert(is_ready_to_send())
+	var msg = DeviceTakeCMSG.new()
+	msg.StructureId = structure_id
+	msg.AllOutput = stack < 0
+	msg.Output = stack
+	_socket.SendMessage(msg)
+
+
+## What is in [param input] of a device back into the master's bag, if the device lets it go.
+func device_take_input(structure_id: int, input: int) -> void:
+	assert(is_ready_to_send())
+	var msg = DeviceTakeCMSG.new()
+	msg.StructureId = structure_id
+	msg.Input = input
+	_socket.SendMessage(msg)
+
+
 ## Answered by a BestiaEggSMSG.
 func inspect_egg(unique_id: int) -> void:
 	assert(is_ready_to_send())
@@ -2055,6 +2091,8 @@ func _on_bnet_socket_message_received(message: Object) -> void:
 		breeding_farm_received.emit(message)
 	elif message is IncubatorSMSG:
 		incubator_received.emit(message)
+	elif message is DeviceStateSMSG:
+		device_state_received.emit(message)
 	elif message is BestiaEggSMSG:
 		bestia_egg_received.emit(message)
 	elif message is BestiaAiConfigSMSG:

@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+package bnet;
+
+option java_package = "net.bestia.bnet.proto";
+option java_outer_classname = "DeviceTakeCmsgProto";
+
+/**
+ * Takes items out of the master's device into their bag: one output stack, all of the output, or what is in an
+ * input. Answered with a DeviceStateSMSG, or an OperationError.
+ */
+message DeviceTakeCMSG {
+  uint64 structure_id = 1;
+  oneof what {
+    // One stack of the output, in the order DeviceStateSMSG lists them.
+    uint32 output = 2;
+    // Every stack of the output that fits in the bag.
+    bool all_output = 3;
+    // What is in this input, if the device lets it be taken back.
+    uint32 input = 4;
+  }
+}
