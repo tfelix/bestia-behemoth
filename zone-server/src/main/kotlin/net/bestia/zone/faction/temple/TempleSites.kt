@@ -1,7 +1,6 @@
 package net.bestia.zone.faction.temple
 
 import io.github.oshai.kotlinlogging.KotlinLogging
-import net.bestia.zone.battle.ecs.exp.GainExp
 import net.bestia.zone.battle.ecs.status.CombatStats
 import net.bestia.zone.casting.plagiarism.SkillListPush
 import net.bestia.zone.battle.ecs.status.Health
@@ -9,7 +8,6 @@ import net.bestia.zone.battle.status.CombatValues
 import net.bestia.zone.ecs.core.ComponentClassSet
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.ecs.core.WorldView
-import net.bestia.zone.ecs.core.update
 import net.bestia.zone.entity.StaticEntityKind
 import net.bestia.zone.entity.ecs.EntityVisual
 import net.bestia.zone.entity.ecs.PlayerStructureIdentity
@@ -172,12 +170,11 @@ class TempleSites(
     }
   }
 
-  /** The bag follows the database, the giver is paid, and a completed phase lets the work go further. */
+  /** The bag follows the database, the giver gains rank, and a completed phase lets the work go further. */
   private fun settle(world: World, memberId: EntityId, structureId: Long, delivery: TempleDeliveries.Delivery) {
     val inventory = world.get(memberId, Inventory::class)
     delivery.given.forEach { (itemId, units) -> inventory?.takeAcrossPiles(itemId, units) }
     val units = delivery.given.values.sum()
-    world.update(memberId, { GainExp() }) { it.value += units * config.temples.expPerUnit }
     factions.addRankPoints(world, memberId, units * config.temples.rankPointsPerUnit)
 
     val temple = temples.of(structureId) ?: return

@@ -9,31 +9,22 @@ import net.bestia.zone.config.WorkExpConfig
 import net.bestia.zone.ecs.core.ComponentClassSet
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.ecs.core.testWorld
-import net.bestia.zone.identity.MasterEntityResolver
 import net.bestia.zone.identity.ecs.Account
 import net.bestia.zone.identity.ecs.Master
 import net.bestia.zone.identity.ecs.OwnedBestia
 import net.bestia.zone.session.ConnectionInfoService
-import net.bestia.zone.spawn.ecs.KillExpLevy
 import net.bestia.zone.util.EntityId
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
-import java.time.Clock
-import java.time.Instant
-import java.time.ZoneOffset
 import kotlin.math.abs
 
 class WorkExpServiceTest {
 
-  private val config = WorkExpConfig()
-  private val calculator = WorkExpCalculator(config, LevelUpExperienceCalculator())
   private val sessions = mockk<ConnectionInfoService>(relaxed = true)
-  private val clock = Clock.fixed(Instant.ofEpochSecond(1_800_000_000L), ZoneOffset.UTC)
   private val world = testWorld()
 
-  private fun service(vararg levies: KillExpLevy) =
-    WorkExpService(calculator, config, MasterEntityResolver(sessions), levies.toList(), clock)
+  private fun service(vararg levies: ExpLevy) = testWorkExpService(sessions, levies.toList())
 
   private fun master(level: Int): EntityId = world.createEntity { id ->
     add(id, Master(masterId = MASTER_ID, name = "Smith"))
@@ -114,7 +105,7 @@ class WorkExpServiceTest {
   @Test
   fun `the guild's levy is taken before the master keeps it`() {
     val id = master(level = 40)
-    val halving = object : KillExpLevy {
+    val halving = object : ExpLevy {
       override val reads: ComponentClassSet = emptySet()
       override fun levy(world: World, masterEntityId: EntityId, amount: Int): Int = amount / 2
     }
@@ -130,6 +121,34 @@ class WorkExpServiceTest {
     val id = world.createEntity { id -> add(id, Master(masterId = MASTER_ID, name = "Smith")) }
 
     assertEquals(0, service().award(world, id, 1920.0))
+  }
+
+  @Test
+  fun `gathering pays the bestia itself, at its own level, from its master's bank`() {
+    val master = master(level = 40)
+    val bestia = bestia().also { world.add(it, Level(10)) }
+    every { sessions.isPlaying(ACCOUNT_ID, MASTER_ID) } returns true
+    every { sessions.getSelectedMasterEntityId(ACCOUNT_ID) } returns master
+    val sut = service()
+
+    // A Lv 10 action is paid for 270 s at most, so it takes fourteen to draw the hour.
+    val gathered = (1..14).sumOf { sut.award(world, bestia, 270.0, WorkKind.GATHERING) }
+    val crafted = sut.award(world, master, 1920.0)
+
+    assertEquals(gathered, gained(bestia))
+    assertNull(gained(master))
+    assertEquals(0, crafted, "the bestia's work emptied the one bank the master has")
+  }
+
+  @Test
+  fun `work paid a tick at a time adds up to what it is worth in one piece`() {
+    val ticked = master(level = 40)
+    val sut = service()
+    repeat(20 * 60) { sut.award(world, ticked, 0.05, WorkKind.CONSTRUCTION) }
+
+    val whole = WorkExpCalculator(WorkExpConfig(), LevelUpExperienceCalculator()).exactPayout(40, 60.0, WorkKind.CONSTRUCTION)
+
+    assertEquals(true, abs(gained(ticked)!! - whole) <= 1.0) { "ticked ${gained(ticked)}, whole $whole" }
   }
 
   private companion object {

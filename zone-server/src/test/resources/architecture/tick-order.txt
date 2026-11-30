@@ -122,6 +122,7 @@
  - UPKEEP wave 61: TheodoliteWorkSystem [EverySeconds(seconds=10.0)]
  - UPKEEP wave 61: TownMapSystem [EverySeconds(seconds=10.0)]
  - UPKEEP wave 61: TradeRangeSystem [EverySeconds(seconds=0.5)]
+ - UPKEEP wave 61: TravelExpSystem [EverySeconds(seconds=5.0)]
  - UPKEEP wave 61: TreasurySystem [EverySeconds(seconds=60.0)]
  - UPKEEP wave 61: TreeRegrowthSystem [EverySeconds(seconds=60.0)]
  - UPKEEP wave 61: WarZoneSystem [EverySeconds(seconds=5.0)]

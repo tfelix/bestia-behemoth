@@ -63,11 +63,11 @@ class PropDeathDivergenceSystem(
     setOf(
       Dead::class, WorldObjectIdentity::class, StaticVisual::class, Position::class, TakenDamage::class,
       Account::class, CombatStats::class
-    ) + GatheringExp.READS + OwnerSkills.READS
+    ) + gatheringExp.reads + OwnerSkills.READS
 
   // The loot entity is brand new and needs nothing declared - DeathSystem's own spawnLoot has the same shape.
   // The stump a tree leaves is a prop entity, and the world refuses its components unless they are declared.
-  override val writes: ComponentClassSet = PropRemoval.WRITES + GatheringExp.WRITES
+  override val writes: ComponentClassSet = PropRemoval.WRITES + gatheringExp.writes
 
   override fun update(world: World, deltaTime: Float) {
     world.query(Dead::class, WorldObjectIdentity::class, StaticVisual::class).each { id ->

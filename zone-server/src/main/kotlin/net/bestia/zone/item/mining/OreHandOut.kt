@@ -3,6 +3,7 @@ package net.bestia.zone.item.mining
 import net.bestia.zone.ecs.core.ComponentClassSet
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.geometry.Vec3L
+import net.bestia.zone.item.GatheringExp
 import net.bestia.zone.item.ecs.ObtainItemIntent
 import net.bestia.zone.item.loot.LootItemEntitySpawner
 import net.bestia.zone.util.EntityId
@@ -17,11 +18,14 @@ class OreHandOut(
   private val richVeins: RichVeins,
   private val companions: OreCompanions,
   private val lootItems: LootItemEntitySpawner,
+  /** Null in a test that does not look at EXP. */
+  private val gatheringExp: GatheringExp? = null,
 ) : CarveYield {
 
-  override val reads: ComponentClassSet = richVeins.reads
+  override val reads: ComponentClassSet = richVeins.reads + gatheringExp?.reads.orEmpty()
 
-  override val writes: ComponentClassSet = setOf(ObtainItemIntent.CreateItemIntent::class)
+  override val writes: ComponentClassSet =
+    setOf(ObtainItemIntent.CreateItemIntent::class) + gatheringExp?.writes.orEmpty()
 
   /**
    * Ore a carve broke that its owner has not been handed yet.
@@ -51,6 +55,7 @@ class OreHandOut(
       val stack = oreYield.of(voxel.priorBlock)
       if (stack != null) {
         give(entityId, at, stack.itemId, stack.amount + richVeins.extraPieces(world, entityId, stack), scatters)
+        payWork(world, entityId, stack.itemId, scatters)
       }
 
       // The rare lump beside the ore, or the grains in plain rock. Never for gold: see `OreCompanions`.
@@ -59,6 +64,16 @@ class OreHandOut(
         give(entityId, at, extra.itemId, extra.amount, scatters)
       }
     }
+  }
+
+  /**
+   * Mining is gathering work, worth what the swing spends on one ore block. A blast scatters its ore for anybody to
+   * pick up and pays its caster nothing here: the blast was a cast, not a swing.
+   */
+  private fun payWork(world: World, entityId: EntityId, itemId: Long, scatters: Boolean) {
+    if (scatters) return
+
+    gatheringExp?.award(world, entityId, itemId, amount = 1, secondsPerUnit = PickaxeMining.SECONDS_PER_ORE)
   }
 
   private fun give(entityId: EntityId, at: Vec3L, itemId: Long, pieces: Int, scatters: Boolean) {
