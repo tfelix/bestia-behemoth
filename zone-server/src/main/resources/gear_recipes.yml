@@ -41,8 +41,7 @@ recipes:
       - { item: plank, amount: 2 }
       - { item: stick, amount: 4 }
       - { item: sharp_fang, amount: 2 }
-      - { item: thornvine, amount: 1 }
-      - { item: feather, amount: 1 }
+      - { item: medicinal_herb, amount: 2 }
     skill: { skill: M_FORGE_WEAPON, level: 1 }
     station: WORKBENCH
     craftSeconds: 19.2
@@ -55,8 +54,8 @@ recipes:
     inputs:
       - { item: plank, amount: 3 }
       - { item: stick, amount: 4 }
-      - { item: bone_shard, amount: 1 }
-      - { item: lamp_oil, amount: 1 }
+      - { item: coal, amount: 1 }
+      - { item: mana_essence, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 1 }
     station: WORKBENCH
     craftSeconds: 19.2
@@ -107,11 +106,10 @@ recipes:
     effect: PRODUCE
     output: { item: hand_axe, amount: 1 }
     inputs:
-      - { item: copper_ingot, amount: 2 }
+      - { item: bronze_ingot, amount: 2 }
       - { item: stick, amount: 2 }
       - { item: flint, amount: 2 }
-      - { item: lamp_oil, amount: 1 }
-      - { item: mana_essence, amount: 1 }
+      - { item: horn, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 1 }
     station: FORGE
     craftSeconds: 30.0
@@ -134,9 +132,10 @@ recipes:
     effect: PRODUCE
     output: { item: short_sword, amount: 1 }
     inputs:
-      - { item: bronze_ingot, amount: 2 }
+      - { item: copper_ingot, amount: 2 }
       - { item: flint, amount: 2 }
-      - { item: mana_essence, amount: 1 }
+      - { item: coal, amount: 1 }
+      - { item: lamp_oil, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 1 }
     station: FORGE
     craftSeconds: 43.2
@@ -172,11 +171,11 @@ recipes:
     effect: PRODUCE
     output: { item: short_bow, amount: 1 }
     inputs:
-      - { item: plank, amount: 4 }
-      - { item: rope, amount: 1 }
-      - { item: feather, amount: 1 }
-      - { item: leather, amount: 1 }
-      - { item: salt, amount: 1 }
+      - { item: plank, amount: 3 }
+      - { item: rope, amount: 2 }
+      - { item: feather, amount: 2 }
+      - { item: horn, amount: 1 }
+      - { item: soft_fur, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 1 }
     station: WORKBENCH
     craftSeconds: 43.2
@@ -189,8 +188,8 @@ recipes:
     inputs:
       - { item: leather, amount: 2 }
       - { item: rope, amount: 2 }
+      - { item: resin, amount: 1 }
       - { item: coal, amount: 1 }
-      - { item: lamp_oil, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 1 }
     station: WORKBENCH
     craftSeconds: 43.2
@@ -254,7 +253,6 @@ recipes:
     inputs:
       - { item: iron_ingot, amount: 3 }
       - { item: feather, amount: 1 }
-      - { item: clay, amount: 1 }
       - { item: lamp_oil, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 1 }
     station: FORGE
@@ -303,10 +301,8 @@ recipes:
     effect: PRODUCE
     output: { item: dagger, amount: 1 }
     inputs:
-      - { item: bronze_ingot, amount: 2 }
+      - { item: iron_ingot, amount: 3 }
       - { item: flint, amount: 2 }
-      - { item: bone_shard, amount: 1 }
-      - { item: reed_stalk, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 1 }
     station: FORGE
     craftSeconds: 120.0
@@ -330,11 +326,10 @@ recipes:
     effect: PRODUCE
     output: { item: fire_hardened_spear, amount: 1 }
     inputs:
-      - { item: yew_billet, amount: 3 }
+      - { item: plank, amount: 2 }
       - { item: stick, amount: 2 }
       - { item: sharp_fang, amount: 1 }
-      - { item: ember_core, amount: 1 }
-      - { item: salt, amount: 1 }
+      - { item: ember_core, amount: 2 }
     skill: { skill: M_FORGE_WEAPON, level: 1 }
     station: WORKBENCH
     craftSeconds: 120.0
@@ -444,10 +439,9 @@ recipes:
     effect: PRODUCE
     output: { item: braided_whip, amount: 1 }
     inputs:
-      - { item: leather, amount: 2 }
+      - { item: hardened_leather, amount: 3 }
       - { item: rope, amount: 2 }
-      - { item: salt, amount: 1 }
-      - { item: coal, amount: 1 }
+      - { item: reed_stalk, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 2 }
     station: WORKBENCH
     craftSeconds: 172.8
@@ -474,8 +468,8 @@ recipes:
       - { item: bronze_ingot, amount: 2 }
       - { item: stick, amount: 1 }
       - { item: flint, amount: 1 }
-      - { item: feather, amount: 1 }
-      - { item: salt, amount: 1 }
+      - { item: clay, amount: 1 }
+      - { item: coal, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 2 }
     station: FORGE
     craftSeconds: 172.8
@@ -498,7 +492,7 @@ recipes:
     effect: PRODUCE
     output: { item: woodsplitter, amount: 1 }
     inputs:
-      - { item: bronze_ingot, amount: 3 }
+      - { item: bronze_ingot, amount: 4 }
       - { item: stick, amount: 2 }
       - { item: flint, amount: 1 }
       - { item: medicinal_herb, amount: 2 }
@@ -515,7 +509,6 @@ recipes:
       - { item: yew_billet, amount: 4 }
       - { item: rope, amount: 1 }
       - { item: feather, amount: 1 }
-      - { item: cloth, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 2 }
     station: WORKBENCH
     craftSeconds: 172.8
@@ -529,7 +522,8 @@ recipes:
       - { item: bronze_ingot, amount: 3 }
       - { item: flint, amount: 1 }
       - { item: leather, amount: 1 }
-      - { item: mana_essence, amount: 1 }
+      - { item: clay, amount: 1 }
+      - { item: lamp_oil, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 2 }
     station: FORGE
     craftSeconds: 235.2
@@ -684,8 +678,7 @@ recipes:
       - { item: yew_billet, amount: 4 }
       - { item: nails, amount: 2 }
       - { item: rope, amount: 1 }
-      - { item: thornvine, amount: 1 }
-      - { item: cloth, amount: 1 }
+      - { item: thornvine, amount: 2 }
     skill: { skill: M_FORGE_WEAPON, level: 2 }
     station: WORKBENCH
     craftSeconds: 307.2
@@ -710,8 +703,8 @@ recipes:
     effect: PRODUCE
     output: { item: wool_mantle, amount: 1 }
     inputs:
-      - { item: cloth, amount: 3 }
-      - { item: leather, amount: 1 }
+      - { item: cloth, amount: 4 }
+      - { item: leather, amount: 2 }
       - { item: horn, amount: 1 }
       - { item: stick, amount: 1 }
     skill: { skill: M_FORGE_ARMOR, level: 2 }
@@ -761,9 +754,8 @@ recipes:
     effect: PRODUCE
     output: { item: knuckleduster, amount: 1 }
     inputs:
-      - { item: bronze_ingot, amount: 3 }
+      - { item: bronze_ingot, amount: 2 }
       - { item: leather, amount: 2 }
-      - { item: salt, amount: 1 }
       - { item: mana_essence, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 2 }
     station: FORGE
@@ -791,7 +783,7 @@ recipes:
       - { item: stick, amount: 2 }
       - { item: sharp_fang, amount: 1 }
       - { item: feather, amount: 1 }
-      - { item: mana_essence, amount: 1 }
+      - { item: lamp_oil, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 2 }
     station: FORGE
     craftSeconds: 388.8
@@ -815,11 +807,10 @@ recipes:
     effect: PRODUCE
     output: { item: hand_drum, amount: 1 }
     inputs:
-      - { item: hardened_leather, amount: 3 }
+      - { item: leather, amount: 3 }
       - { item: rope, amount: 2 }
       - { item: plank, amount: 2 }
       - { item: resin, amount: 1 }
-      - { item: lamp_oil, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 2 }
     station: WORKBENCH
     craftSeconds: 388.8
@@ -844,9 +835,11 @@ recipes:
     effect: PRODUCE
     output: { item: round_shield, amount: 1 }
     inputs:
-      - { item: yew_billet, amount: 4 }
+      - { item: yew_billet, amount: 3 }
       - { item: leather, amount: 1 }
       - { item: nails, amount: 1 }
+      - { item: cloth, amount: 1 }
+      - { item: salt, amount: 1 }
     skill: { skill: M_FORGE_ARMOR, level: 2 }
     station: WORKBENCH
     craftSeconds: 388.8
@@ -906,9 +899,11 @@ recipes:
     effect: PRODUCE
     output: { item: broad_axe, amount: 1 }
     inputs:
-      - { item: iron_ingot, amount: 3 }
-      - { item: stick, amount: 1 }
-      - { item: flint, amount: 1 }
+      - { item: steel_ingot, amount: 2 }
+      - { item: stick, amount: 2 }
+      - { item: flint, amount: 2 }
+      - { item: bone_shard, amount: 1 }
+      - { item: cloth, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 2 }
     station: FORGE
     craftSeconds: 480.0
@@ -919,10 +914,9 @@ recipes:
     effect: PRODUCE
     output: { item: greataxe, amount: 1 }
     inputs:
-      - { item: steel_ingot, amount: 3 }
+      - { item: iron_ingot, amount: 4 }
       - { item: stick, amount: 2 }
       - { item: flint, amount: 1 }
-      - { item: salt, amount: 1 }
       - { item: coal, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 2 }
     station: FORGE
@@ -961,11 +955,11 @@ recipes:
     effect: PRODUCE
     output: { item: bronze_sallet, amount: 1 }
     inputs:
-      - { item: bronze_ingot, amount: 2 }
+      - { item: bronze_ingot, amount: 3 }
       - { item: leather, amount: 1 }
       - { item: nails, amount: 1 }
-      - { item: salt, amount: 1 }
-      - { item: coal, amount: 1 }
+      - { item: clay, amount: 1 }
+      - { item: lamp_oil, amount: 1 }
     skill: { skill: M_FORGE_ARMOR, level: 2 }
     station: FORGE
     craftSeconds: 480.0
@@ -992,7 +986,7 @@ recipes:
       - { item: steel_ingot, amount: 4 }
       - { item: flint, amount: 1 }
       - { item: leather, amount: 1 }
-      - { item: salt, amount: 1 }
+      - { item: cloth, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 3 }
     station: FORGE
     craftSeconds: 580.8
@@ -1019,7 +1013,7 @@ recipes:
       - { item: iron_ingot, amount: 4 }
       - { item: stick, amount: 3 }
       - { item: flint, amount: 1 }
-      - { item: clay, amount: 1 }
+      - { item: coal, amount: 1 }
       - { item: lamp_oil, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 3 }
     station: FORGE
@@ -1033,7 +1027,6 @@ recipes:
     inputs:
       - { item: steel_ingot, amount: 2 }
       - { item: feather, amount: 3 }
-      - { item: cloth, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 3 }
     station: FORGE
     craftSeconds: 580.8
@@ -1112,8 +1105,9 @@ recipes:
     effect: PRODUCE
     output: { item: iron_shod_quarterstaff, amount: 1 }
     inputs:
-      - { item: iron_ingot, amount: 4 }
-      - { item: stick, amount: 2 }
+      - { item: iron_ingot, amount: 3 }
+      - { item: stick, amount: 4 }
+      - { item: blue_mana_crystal, amount: 2 }
     skill: { skill: M_FORGE_WEAPON, level: 3 }
     station: FORGE
     craftSeconds: 691.2
@@ -1124,7 +1118,7 @@ recipes:
     effect: PRODUCE
     output: { item: stirrup_crossbow, amount: 1 }
     inputs:
-      - { item: plank, amount: 3 }
+      - { item: yew_billet, amount: 4 }
       - { item: nails, amount: 2 }
       - { item: rope, amount: 1 }
       - { item: salt, amount: 1 }
@@ -1155,7 +1149,6 @@ recipes:
       - { item: steel_ingot, amount: 3 }
       - { item: leather, amount: 3 }
       - { item: nails, amount: 2 }
-      - { item: horn, amount: 1 }
     skill: { skill: M_FORGE_ARMOR, level: 3 }
     station: FORGE
     craftSeconds: 691.2
@@ -1214,8 +1207,9 @@ recipes:
     effect: PRODUCE
     output: { item: spiked_knuckles, amount: 1 }
     inputs:
-      - { item: steel_ingot, amount: 3 }
+      - { item: steel_ingot, amount: 2 }
       - { item: leather, amount: 2 }
+      - { item: cloth, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 3 }
     station: FORGE
     craftSeconds: 811.2
@@ -1244,7 +1238,7 @@ recipes:
       - { item: bone_shard, amount: 3 }
       - { item: stick, amount: 1 }
       - { item: mana_dust, amount: 1 }
-      - { item: mana_essence, amount: 1 }
+      - { item: blue_mana_crystal, amount: 2 }
     skill: { skill: M_FORGE_WEAPON, level: 3 }
     station: WORKBENCH
     craftSeconds: 811.2
@@ -1284,8 +1278,8 @@ recipes:
       - { item: bronze_ingot, amount: 3 }
       - { item: leather, amount: 1 }
       - { item: nails, amount: 1 }
-      - { item: lamp_oil, amount: 1 }
-      - { item: mana_essence, amount: 1 }
+      - { item: bone_shard, amount: 1 }
+      - { item: salt, amount: 1 }
     skill: { skill: M_FORGE_ARMOR, level: 3 }
     station: FORGE
     craftSeconds: 811.2
@@ -1321,10 +1315,9 @@ recipes:
     effect: PRODUCE
     output: { item: broadsword, amount: 1 }
     inputs:
-      - { item: iron_ingot, amount: 2 }
-      - { item: flint, amount: 2 }
-      - { item: clay, amount: 1 }
-      - { item: coal, amount: 1 }
+      - { item: steel_ingot, amount: 3 }
+      - { item: flint, amount: 1 }
+      - { item: lamp_oil, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 3 }
     station: FORGE
     craftSeconds: 940.8
@@ -1335,10 +1328,10 @@ recipes:
     effect: PRODUCE
     output: { item: woodwards_axe, amount: 1 }
     inputs:
-      - { item: iron_ingot, amount: 2 }
+      - { item: steel_ingot, amount: 3 }
       - { item: stick, amount: 1 }
       - { item: flint, amount: 1 }
-      - { item: mana_dust, amount: 2 }
+      - { item: mana_ink, amount: 2 }
     skill: { skill: M_FORGE_WEAPON, level: 3 }
     station: FORGE
     craftSeconds: 940.8
@@ -1379,7 +1372,8 @@ recipes:
       - { item: fine_leather, amount: 3 }
       - { item: parchment, amount: 2 }
       - { item: mana_ink, amount: 1 }
-      - { item: medicinal_herb, amount: 2 }
+      - { item: blue_mana_crystal, amount: 1 }
+      - { item: glowcap, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 3 }
     station: WORKBENCH
     craftSeconds: 940.8
@@ -1406,7 +1400,7 @@ recipes:
     output: { item: bolas, amount: 1 }
     inputs:
       - { item: fine_leather, amount: 2 }
-      - { item: feather, amount: 1 }
+      - { item: feather, amount: 2 }
       - { item: salt, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 3 }
     station: WORKBENCH
@@ -1430,10 +1424,10 @@ recipes:
     effect: PRODUCE
     output: { item: miners_lamp_helm, amount: 1 }
     inputs:
-      - { item: steel_ingot, amount: 3 }
+      - { item: steel_ingot, amount: 2 }
       - { item: leather, amount: 1 }
       - { item: nails, amount: 1 }
-      - { item: obsidian, amount: 2 }
+      - { item: lens, amount: 2 }
     skill: { skill: M_FORGE_ARMOR, level: 3 }
     station: FORGE
     craftSeconds: 940.8
@@ -1445,9 +1439,9 @@ recipes:
     output: { item: bronze_stiletto, amount: 1 }
     inputs:
       - { item: bronze_ingot, amount: 2 }
-      - { item: flint, amount: 1 }
-      - { item: clay, amount: 1 }
+      - { item: flint, amount: 2 }
       - { item: lamp_oil, amount: 1 }
+      - { item: mana_essence, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 3 }
     station: FORGE
     craftSeconds: 1080.0
@@ -1472,8 +1466,9 @@ recipes:
     effect: PRODUCE
     output: { item: war_maul, amount: 1 }
     inputs:
-      - { item: iron_ingot, amount: 4 }
-      - { item: cut_stone, amount: 4 }
+      - { item: iron_ingot, amount: 3 }
+      - { item: cut_stone, amount: 2 }
+      - { item: stick, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 3 }
     station: FORGE
     craftSeconds: 1080.0
@@ -1484,11 +1479,10 @@ recipes:
     effect: PRODUCE
     output: { item: guisarme, amount: 1 }
     inputs:
-      - { item: iron_ingot, amount: 4 }
-      - { item: stick, amount: 6 }
+      - { item: iron_ingot, amount: 3 }
+      - { item: stick, amount: 7 }
       - { item: flint, amount: 2 }
       - { item: nails, amount: 1 }
-      - { item: coal, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 3 }
     station: FORGE
     craftSeconds: 1080.0
@@ -1539,7 +1533,8 @@ recipes:
     inputs:
       - { item: iron_ingot, amount: 5 }
       - { item: leather, amount: 2 }
-      - { item: nails, amount: 3 }
+      - { item: nails, amount: 2 }
+      - { item: bone_shard, amount: 1 }
       - { item: coal, amount: 1 }
     skill: { skill: M_FORGE_ARMOR, level: 3 }
     station: FORGE
@@ -1554,7 +1549,7 @@ recipes:
       - { item: fine_leather, amount: 4 }
       - { item: leather, amount: 1 }
       - { item: nails, amount: 1 }
-      - { item: lamp_oil, amount: 1 }
+      - { item: resin, amount: 1 }
     skill: { skill: M_FORGE_ARMOR, level: 3 }
     station: WORKBENCH
     craftSeconds: 1080.0
@@ -1565,11 +1560,10 @@ recipes:
     effect: PRODUCE
     output: { item: ironshod_greaves, amount: 1 }
     inputs:
-      - { item: steel_ingot, amount: 3 }
+      - { item: steel_ingot, amount: 2 }
       - { item: leather, amount: 2 }
       - { item: nails, amount: 2 }
       - { item: bone_shard, amount: 1 }
-      - { item: coal, amount: 1 }
     skill: { skill: M_FORGE_ARMOR, level: 3 }
     station: FORGE
     craftSeconds: 1080.0
@@ -1581,10 +1575,10 @@ recipes:
     output: { item: iron_pavise, amount: 1 }
     inputs:
       - { item: iron_ingot, amount: 3 }
-      - { item: leather, amount: 2 }
-      - { item: nails, amount: 2 }
-      - { item: cloth, amount: 1 }
+      - { item: leather, amount: 4 }
+      - { item: nails, amount: 4 }
       - { item: salt, amount: 1 }
+      - { item: coal, amount: 1 }
     skill: { skill: M_FORGE_ARMOR, level: 3 }
     station: FORGE
     craftSeconds: 1080.0
@@ -1634,9 +1628,10 @@ recipes:
     effect: PRODUCE
     output: { item: pilgrims_staff, amount: 1 }
     inputs:
-      - { item: plank, amount: 3 }
-      - { item: stick, amount: 4 }
-      - { item: sun_herb, amount: 2 }
+      - { item: yew_billet, amount: 3 }
+      - { item: stick, amount: 2 }
+      - { item: blue_mana_crystal, amount: 1 }
+      - { item: silver_ingot, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 4 }
     station: WORKBENCH
     craftSeconds: 1228.8
@@ -1650,7 +1645,7 @@ recipes:
       - { item: plank, amount: 4 }
       - { item: nails, amount: 2 }
       - { item: rope, amount: 1 }
-      - { item: stick, amount: 1 }
+      - { item: soft_fur, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 4 }
     station: WORKBENCH
     craftSeconds: 1228.8
@@ -1714,7 +1709,7 @@ recipes:
     output: { item: iron_claw, amount: 1 }
     inputs:
       - { item: iron_ingot, amount: 2 }
-      - { item: leather, amount: 4 }
+      - { item: leather, amount: 2 }
       - { item: cloth, amount: 1 }
       - { item: salt, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 4 }
@@ -1744,7 +1739,6 @@ recipes:
       - { item: stick, amount: 2 }
       - { item: sharp_fang, amount: 1 }
       - { item: cloth, amount: 1 }
-      - { item: rope, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 4 }
     station: FORGE
     craftSeconds: 1387.2
@@ -1755,9 +1749,10 @@ recipes:
     effect: PRODUCE
     output: { item: crystal_tipped_wand, amount: 1 }
     inputs:
-      - { item: cut_amethyst, amount: 3 }
+      - { item: yellow_mana_crystal, amount: 3 }
       - { item: stick, amount: 1 }
       - { item: mana_dust, amount: 1 }
+      - { item: blue_mana_crystal, amount: 2 }
     skill: { skill: M_FORGE_WEAPON, level: 4 }
     station: WORKBENCH
     craftSeconds: 1387.2
@@ -1785,7 +1780,6 @@ recipes:
     inputs:
       - { item: yew_billet, amount: 2 }
       - { item: feather, amount: 2 }
-      - { item: salt, amount: 1 }
       - { item: mana_essence, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 4 }
     station: WORKBENCH
@@ -1813,7 +1807,7 @@ recipes:
       - { item: fine_leather, amount: 2 }
       - { item: leather, amount: 1 }
       - { item: nails, amount: 1 }
-      - { item: reed_stalk, amount: 1 }
+      - { item: feather, amount: 1 }
       - { item: mana_essence, amount: 1 }
     skill: { skill: M_FORGE_ARMOR, level: 4 }
     station: WORKBENCH
@@ -1919,7 +1913,8 @@ recipes:
     inputs:
       - { item: parchment, amount: 5 }
       - { item: mana_ink, amount: 1 }
-      - { item: sun_herb, amount: 2 }
+      - { item: blue_mana_crystal, amount: 1 }
+      - { item: holy_water, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 4 }
     station: WORKBENCH
     craftSeconds: 1555.2
@@ -1957,10 +1952,10 @@ recipes:
     effect: PRODUCE
     output: { item: kettle_hat, amount: 1 }
     inputs:
-      - { item: steel_ingot, amount: 2 }
+      - { item: iron_ingot, amount: 2 }
       - { item: leather, amount: 1 }
       - { item: nails, amount: 1 }
-      - { item: coal, amount: 1 }
+      - { item: lamp_oil, amount: 1 }
       - { item: mana_essence, amount: 1 }
     skill: { skill: M_FORGE_ARMOR, level: 4 }
     station: FORGE
@@ -2012,10 +2007,8 @@ recipes:
     output: { item: glaive, amount: 1 }
     inputs:
       - { item: steel_ingot, amount: 3 }
-      - { item: stick, amount: 3 }
+      - { item: stick, amount: 4 }
       - { item: flint, amount: 1 }
-      - { item: horn, amount: 1 }
-      - { item: reed_stalk, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 4 }
     station: FORGE
     craftSeconds: 1732.8
@@ -2026,10 +2019,10 @@ recipes:
     effect: PRODUCE
     output: { item: forked_slingshot, amount: 1 }
     inputs:
-      - { item: yew_billet, amount: 3 }
-      - { item: rope, amount: 4 }
+      - { item: yew_billet, amount: 2 }
+      - { item: rope, amount: 2 }
       - { item: cloth, amount: 1 }
-      - { item: mana_essence, amount: 1 }
+      - { item: salt, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 4 }
     station: WORKBENCH
     craftSeconds: 1732.8
@@ -2054,8 +2047,7 @@ recipes:
     inputs:
       - { item: steel_ingot, amount: 5 }
       - { item: leather, amount: 1 }
-      - { item: nails, amount: 1 }
-      - { item: clay, amount: 1 }
+      - { item: nails, amount: 2 }
       - { item: coal, amount: 1 }
     skill: { skill: M_FORGE_ARMOR, level: 4 }
     station: FORGE
@@ -2109,7 +2101,7 @@ recipes:
       - { item: steel_ingot, amount: 4 }
       - { item: nails, amount: 2 }
       - { item: rope, amount: 1 }
-      - { item: cloth, amount: 1 }
+      - { item: leather, amount: 1 }
       - { item: lamp_oil, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 4 }
     station: FORGE
@@ -2121,9 +2113,10 @@ recipes:
     effect: PRODUCE
     output: { item: minstrels_doublet, amount: 1 }
     inputs:
-      - { item: fine_leather, amount: 4 }
+      - { item: fine_leather, amount: 5 }
       - { item: leather, amount: 1 }
-      - { item: horn, amount: 1 }
+      - { item: feather, amount: 1 }
+      - { item: cloth, amount: 1 }
     skill: { skill: M_FORGE_ARMOR, level: 4 }
     station: WORKBENCH
     craftSeconds: 1920.0
@@ -2134,9 +2127,9 @@ recipes:
     effect: PRODUCE
     output: { item: banded_plate, amount: 1 }
     inputs:
-      - { item: iron_ingot, amount: 5 }
-      - { item: leather, amount: 4 }
-      - { item: nails, amount: 4 }
+      - { item: iron_ingot, amount: 4 }
+      - { item: leather, amount: 2 }
+      - { item: nails, amount: 2 }
       - { item: stick, amount: 1 }
       - { item: reed_stalk, amount: 1 }
     skill: { skill: M_FORGE_ARMOR, level: 4 }
@@ -2149,11 +2142,11 @@ recipes:
     effect: PRODUCE
     output: { item: great_helm, amount: 1 }
     inputs:
-      - { item: iron_ingot, amount: 2 }
+      - { item: steel_ingot, amount: 2 }
       - { item: leather, amount: 2 }
       - { item: nails, amount: 2 }
-      - { item: clay, amount: 1 }
-      - { item: coal, amount: 1 }
+      - { item: feather, amount: 1 }
+      - { item: salt, amount: 1 }
     skill: { skill: M_FORGE_ARMOR, level: 4 }
     station: FORGE
     craftSeconds: 1920.0
@@ -2228,11 +2221,11 @@ recipes:
     effect: PRODUCE
     output: { item: trident, amount: 1 }
     inputs:
-      - { item: steel_ingot, amount: 2 }
+      - { item: steel_ingot, amount: 3 }
       - { item: stick, amount: 2 }
       - { item: sharp_fang, amount: 1 }
-      - { item: feather, amount: 1 }
-      - { item: bone_shard, amount: 1 }
+      - { item: cloth, amount: 1 }
+      - { item: lamp_oil, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 5 }
     station: FORGE
     craftSeconds: 2116.8
@@ -2245,7 +2238,8 @@ recipes:
     inputs:
       - { item: steel_ingot, amount: 3 }
       - { item: stick, amount: 2 }
-      - { item: clockwork_core, amount: 2 }
+      - { item: yellow_mana_crystal, amount: 1 }
+      - { item: clockwork_core, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 5 }
     station: FORGE
     craftSeconds: 2116.8
@@ -2257,9 +2251,10 @@ recipes:
     output: { item: tinkers_spark_rod, amount: 1 }
     inputs:
       - { item: steel_ingot, amount: 2 }
-      - { item: stick, amount: 1 }
-      - { item: mana_dust, amount: 1 }
-      - { item: mana_ink, amount: 2 }
+      - { item: stick, amount: 2 }
+      - { item: mana_dust, amount: 2 }
+      - { item: yellow_mana_crystal, amount: 1 }
+      - { item: clockwork_core, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 5 }
     station: FORGE
     craftSeconds: 2116.8
@@ -2271,9 +2266,10 @@ recipes:
     output: { item: fiddle, amount: 1 }
     inputs:
       - { item: ironwood, amount: 3 }
-      - { item: rope, amount: 2 }
+      - { item: rope, amount: 1 }
       - { item: plank, amount: 1 }
-      - { item: lamp_oil, amount: 1 }
+      - { item: soft_fur, amount: 1 }
+      - { item: mana_essence, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 5 }
     station: WORKBENCH
     craftSeconds: 2116.8
@@ -2311,9 +2307,10 @@ recipes:
     effect: PRODUCE
     output: { item: heralds_tabard, amount: 1 }
     inputs:
-      - { item: silk_cloth, amount: 3 }
-      - { item: leather, amount: 2 }
+      - { item: silk_cloth, amount: 4 }
+      - { item: leather, amount: 1 }
       - { item: nails, amount: 1 }
+      - { item: horn, amount: 1 }
       - { item: salt, amount: 1 }
     skill: { skill: M_FORGE_ARMOR, level: 5 }
     station: WORKBENCH
@@ -2355,8 +2352,8 @@ recipes:
       - { item: steel_ingot, amount: 4 }
       - { item: stick, amount: 2 }
       - { item: flint, amount: 1 }
-      - { item: horn, amount: 1 }
-      - { item: lamp_oil, amount: 1 }
+      - { item: resin, amount: 1 }
+      - { item: clay, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 5 }
     station: FORGE
     craftSeconds: 2323.2
@@ -2370,6 +2367,8 @@ recipes:
       - { item: fine_leather, amount: 4 }
       - { item: parchment, amount: 2 }
       - { item: mana_ink, amount: 1 }
+      - { item: yellow_mana_crystal, amount: 1 }
+      - { item: horn, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 5 }
     station: WORKBENCH
     craftSeconds: 2323.2
@@ -2437,8 +2436,8 @@ recipes:
       - { item: steel_ingot, amount: 2 }
       - { item: stick, amount: 2 }
       - { item: flint, amount: 2 }
-      - { item: feather, amount: 1 }
-      - { item: lamp_oil, amount: 1 }
+      - { item: coal, amount: 1 }
+      - { item: mana_essence, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 5 }
     station: FORGE
     craftSeconds: 2539.2
@@ -2450,9 +2449,9 @@ recipes:
     output: { item: executioners_sword, amount: 1 }
     inputs:
       - { item: steel_ingot, amount: 3 }
-      - { item: flint, amount: 1 }
-      - { item: leather, amount: 1 }
-      - { item: cloth, amount: 1 }
+      - { item: flint, amount: 2 }
+      - { item: leather, amount: 2 }
+      - { item: feather, amount: 1 }
       - { item: salt, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 5 }
     station: FORGE
@@ -2480,8 +2479,8 @@ recipes:
       - { item: steel_ingot, amount: 3 }
       - { item: stick, amount: 6 }
       - { item: flint, amount: 2 }
-      - { item: resin, amount: 1 }
       - { item: soft_fur, amount: 1 }
+      - { item: mana_essence, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 5 }
     station: FORGE
     craftSeconds: 2539.2
@@ -2545,10 +2544,9 @@ recipes:
     output: { item: caravan_guard_crossbow, amount: 1 }
     inputs:
       - { item: ironwood, amount: 4 }
-      - { item: nails, amount: 2 }
+      - { item: nails, amount: 3 }
       - { item: rope, amount: 1 }
       - { item: bone_shard, amount: 1 }
-      - { item: coal, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 5 }
     station: WORKBENCH
     craftSeconds: 2764.8
@@ -2561,7 +2559,7 @@ recipes:
     inputs:
       - { item: glass, amount: 2 }
       - { item: feather, amount: 1 }
-      - { item: basic_poison, amount: 2 }
+      - { item: deathcap, amount: 2 }
     skill: { skill: M_FORGE_WEAPON, level: 5 }
     station: WORKBENCH
     craftSeconds: 2764.8
@@ -2614,8 +2612,8 @@ recipes:
       - { item: steel_ingot, amount: 4 }
       - { item: leather, amount: 1 }
       - { item: nails, amount: 1 }
+      - { item: salt, amount: 1 }
       - { item: lamp_oil, amount: 1 }
-      - { item: mana_essence, amount: 1 }
     skill: { skill: M_FORGE_ARMOR, level: 5 }
     station: FORGE
     craftSeconds: 2764.8
@@ -2639,9 +2637,9 @@ recipes:
     effect: PRODUCE
     output: { item: alembic_mace, amount: 1 }
     inputs:
-      - { item: iron_ingot, amount: 3 }
+      - { item: iron_ingot, amount: 2 }
       - { item: loose_stone, amount: 2 }
-      - { item: cloth, amount: 1 }
+      - { item: reed_stalk, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 5 }
     station: FORGE
     craftSeconds: 3000.0
@@ -2652,11 +2650,11 @@ recipes:
     effect: PRODUCE
     output: { item: winged_spear, amount: 1 }
     inputs:
-      - { item: steel_ingot, amount: 2 }
-      - { item: stick, amount: 2 }
-      - { item: sharp_fang, amount: 1 }
-      - { item: reed_stalk, amount: 1 }
-      - { item: mana_essence, amount: 1 }
+      - { item: steel_ingot, amount: 3 }
+      - { item: stick, amount: 4 }
+      - { item: sharp_fang, amount: 2 }
+      - { item: cloth, amount: 1 }
+      - { item: salt, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 5 }
     station: FORGE
     craftSeconds: 3000.0
@@ -2667,9 +2665,10 @@ recipes:
     effect: PRODUCE
     output: { item: ironwood_bo, amount: 1 }
     inputs:
-      - { item: ironwood, amount: 4 }
+      - { item: ironwood, amount: 3 }
       - { item: stick, amount: 2 }
-      - { item: medicinal_herb, amount: 2 }
+      - { item: yellow_mana_crystal, amount: 1 }
+      - { item: medicinal_herb, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 5 }
     station: WORKBENCH
     craftSeconds: 3000.0
@@ -2680,10 +2679,10 @@ recipes:
     effect: PRODUCE
     output: { item: coral_wand, amount: 1 }
     inputs:
-      - { item: coral, amount: 3 }
+      - { item: coral, amount: 2 }
       - { item: stick, amount: 1 }
       - { item: mana_dust, amount: 1 }
-      - { item: salt, amount: 1 }
+      - { item: yellow_mana_crystal, amount: 2 }
     skill: { skill: M_FORGE_WEAPON, level: 5 }
     station: WORKBENCH
     craftSeconds: 3000.0
@@ -2707,8 +2706,8 @@ recipes:
     effect: PRODUCE
     output: { item: embroidered_magister_robe, amount: 1 }
     inputs:
-      - { item: shadowsilk, amount: 5 }
-      - { item: mana_ink, amount: 2 }
+      - { item: silk_cloth, amount: 4 }
+      - { item: yellow_mana_crystal, amount: 2 }
     skill: { skill: M_FORGE_ARMOR, level: 5 }
     station: WORKBENCH
     craftSeconds: 3000.0
@@ -2720,9 +2719,9 @@ recipes:
     output: { item: steel_breastplate, amount: 1 }
     inputs:
       - { item: steel_ingot, amount: 4 }
-      - { item: leather, amount: 2 }
-      - { item: nails, amount: 2 }
-      - { item: feather, amount: 1 }
+      - { item: leather, amount: 4 }
+      - { item: nails, amount: 4 }
+      - { item: rope, amount: 1 }
       - { item: mana_essence, amount: 1 }
     skill: { skill: M_FORGE_ARMOR, level: 5 }
     station: FORGE
@@ -2801,7 +2800,7 @@ recipes:
     inputs:
       - { item: steel_ingot, amount: 2 }
       - { item: leather, amount: 2 }
-      - { item: cog, amount: 2 }
+      - { item: clockwork_core, amount: 2 }
     skill: { skill: M_FORGE_WEAPON, level: 6 }
     station: FORGE
     craftSeconds: 3244.8
@@ -2812,11 +2811,10 @@ recipes:
     effect: PRODUCE
     output: { item: quarry_breaker, amount: 1 }
     inputs:
-      - { item: steel_ingot, amount: 4 }
+      - { item: steel_ingot, amount: 3 }
       - { item: stick, amount: 2 }
       - { item: flint, amount: 1 }
       - { item: obsidian, amount: 1 }
-      - { item: bone_shard, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 6 }
     station: FORGE
     craftSeconds: 3244.8
@@ -2827,9 +2825,10 @@ recipes:
     effect: PRODUCE
     output: { item: annotated_bestiary, amount: 1 }
     inputs:
-      - { item: mana_paper, amount: 4 }
+      - { item: mana_paper, amount: 3 }
       - { item: parchment, amount: 2 }
       - { item: mana_ink, amount: 1 }
+      - { item: yellow_mana_crystal, amount: 2 }
     skill: { skill: M_FORGE_WEAPON, level: 6 }
     station: WORKBENCH
     craftSeconds: 3244.8
@@ -2842,8 +2841,9 @@ recipes:
     inputs:
       - { item: yew_billet, amount: 3 }
       - { item: rope, amount: 2 }
-      - { item: feather, amount: 3 }
+      - { item: feather, amount: 2 }
       - { item: soft_fur, amount: 1 }
+      - { item: reed_stalk, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 6 }
     station: WORKBENCH
     craftSeconds: 3244.8
@@ -2867,7 +2867,7 @@ recipes:
     effect: PRODUCE
     output: { item: bascinet, amount: 1 }
     inputs:
-      - { item: steel_ingot, amount: 2 }
+      - { item: steel_ingot, amount: 3 }
       - { item: leather, amount: 2 }
       - { item: nails, amount: 2 }
       - { item: lamp_oil, amount: 1 }
@@ -2885,7 +2885,7 @@ recipes:
       - { item: drake_hide, amount: 3 }
       - { item: leather, amount: 1 }
       - { item: nails, amount: 1 }
-      - { item: lamp_oil, amount: 1 }
+      - { item: bone_shard, amount: 1 }
     skill: { skill: M_FORGE_ARMOR, level: 6 }
     station: WORKBENCH
     craftSeconds: 3244.8
@@ -2950,8 +2950,7 @@ recipes:
       - { item: steel_ingot, amount: 3 }
       - { item: flint, amount: 1 }
       - { item: leather, amount: 1 }
-      - { item: resin, amount: 1 }
-      - { item: mana_essence, amount: 1 }
+      - { item: salt, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 6 }
     station: FORGE
     craftSeconds: 3499.2
@@ -2978,6 +2977,7 @@ recipes:
       - { item: blackiron_ingot, amount: 4 }
       - { item: stick, amount: 3 }
       - { item: flint, amount: 1 }
+      - { item: bone_shard, amount: 1 }
       - { item: cloth, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 6 }
     station: FORGE
@@ -3003,8 +3003,8 @@ recipes:
     effect: PRODUCE
     output: { item: circlet_of_clarity, amount: 1 }
     inputs:
-      - { item: blackiron_ingot, amount: 2 }
-      - { item: mana_ink, amount: 2 }
+      - { item: steel_ingot, amount: 3 }
+      - { item: yellow_mana_crystal, amount: 2 }
     skill: { skill: M_FORGE_ARMOR, level: 6 }
     station: FORGE
     craftSeconds: 3499.2
@@ -3027,7 +3027,7 @@ recipes:
     effect: PRODUCE
     output: { item: gearwork_dirk, amount: 1 }
     inputs:
-      - { item: blackiron_ingot, amount: 3 }
+      - { item: blackiron_ingot, amount: 2 }
       - { item: flint, amount: 1 }
       - { item: cog, amount: 2 }
     skill: { skill: M_FORGE_WEAPON, level: 6 }
@@ -3093,7 +3093,7 @@ recipes:
     effect: PRODUCE
     output: { item: mantle_of_embers, amount: 1 }
     inputs:
-      - { item: silk_cloth, amount: 4 }
+      - { item: shadowsilk, amount: 4 }
       - { item: ember_core, amount: 2 }
     skill: { skill: M_FORGE_ARMOR, level: 6 }
     station: WORKBENCH
@@ -3120,10 +3120,9 @@ recipes:
     effect: PRODUCE
     output: { item: sages_rootstaff, amount: 1 }
     inputs:
-      - { item: yew_billet, amount: 3 }
-      - { item: stick, amount: 4 }
-      - { item: mana_essence, amount: 1 }
-      - { item: reed_stalk, amount: 1 }
+      - { item: ironwood, amount: 4 }
+      - { item: stick, amount: 2 }
+      - { item: yellow_mana_crystal, amount: 2 }
     skill: { skill: M_FORGE_WEAPON, level: 6 }
     station: WORKBENCH
     craftSeconds: 4036.8
@@ -3151,6 +3150,8 @@ recipes:
       - { item: palladium_ingot, amount: 3 }
       - { item: leather, amount: 1 }
       - { item: nails, amount: 1 }
+      - { item: lamp_oil, amount: 1 }
+      - { item: mana_essence, amount: 1 }
     skill: { skill: M_FORGE_ARMOR, level: 6 }
     station: FORGE
     craftSeconds: 4036.8
@@ -3186,7 +3187,7 @@ recipes:
     effect: PRODUCE
     output: { item: earring_of_the_dancing_blade, amount: 1 }
     inputs:
-      - { item: palladium_ingot, amount: 1 }
+      - { item: gold_bar, amount: 1 }
     skill: { skill: M_FORGE_ARMOR, level: 6 }
     station: FORGE
     craftSeconds: 4036.8
@@ -3199,8 +3200,8 @@ recipes:
     inputs:
       - { item: iron_ingot, amount: 2 }
       - { item: leather, amount: 2 }
-      - { item: bone_shard, amount: 1 }
       - { item: salt, amount: 1 }
+      - { item: coal, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 6 }
     station: FORGE
     craftSeconds: 4320.0
@@ -3227,8 +3228,7 @@ recipes:
       - { item: palladium_ingot, amount: 3 }
       - { item: stick, amount: 2 }
       - { item: flint, amount: 1 }
-      - { item: frost_crystal, amount: 1 }
-      - { item: mana_essence, amount: 1 }
+      - { item: frost_crystal, amount: 2 }
     skill: { skill: M_FORGE_WEAPON, level: 6 }
     station: FORGE
     craftSeconds: 4320.0
@@ -3242,7 +3242,7 @@ recipes:
       - { item: obsidian, amount: 3 }
       - { item: stick, amount: 1 }
       - { item: mana_dust, amount: 1 }
-      - { item: lamp_oil, amount: 1 }
+      - { item: yellow_mana_crystal, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 6 }
     station: WORKBENCH
     craftSeconds: 4320.0
@@ -3267,7 +3267,7 @@ recipes:
     effect: PRODUCE
     output: { item: templars_plate, amount: 1 }
     inputs:
-      - { item: palladium_ingot, amount: 5 }
+      - { item: palladium_ingot, amount: 4 }
       - { item: leather, amount: 2 }
       - { item: nails, amount: 2 }
       - { item: sun_herb, amount: 2 }
@@ -3295,10 +3295,10 @@ recipes:
     effect: PRODUCE
     output: { item: runed_ward, amount: 1 }
     inputs:
-      - { item: palladium_ingot, amount: 4 }
+      - { item: blackiron_ingot, amount: 3 }
       - { item: leather, amount: 1 }
       - { item: nails, amount: 1 }
-      - { item: mana_ink, amount: 2 }
+      - { item: yellow_mana_crystal, amount: 2 }
     skill: { skill: M_FORGE_ARMOR, level: 6 }
     station: FORGE
     craftSeconds: 4320.0
@@ -3312,8 +3312,8 @@ recipes:
       - { item: palladium_ingot, amount: 4 }
       - { item: leather, amount: 2 }
       - { item: nails, amount: 2 }
-      - { item: cloth, amount: 1 }
-      - { item: reed_stalk, amount: 1 }
+      - { item: salt, amount: 1 }
+      - { item: coal, amount: 1 }
     skill: { skill: M_FORGE_ARMOR, level: 6 }
     station: FORGE
     craftSeconds: 4320.0
@@ -3324,8 +3324,8 @@ recipes:
     effect: PRODUCE
     output: { item: ring_of_warding, amount: 1 }
     inputs:
-      - { item: palladium_ingot, amount: 1 }
-      - { item: mana_ink, amount: 2 }
+      - { item: gold_bar, amount: 1 }
+      - { item: yellow_mana_crystal, amount: 2 }
     skill: { skill: M_FORGE_ARMOR, level: 6 }
     station: FORGE
     craftSeconds: 4320.0
@@ -3353,7 +3353,7 @@ recipes:
       - { item: palladium_ingot, amount: 4 }
       - { item: flint, amount: 1 }
       - { item: leather, amount: 1 }
-      - { item: mana_ink, amount: 1 }
+      - { item: red_mana_crystal, amount: 2 }
     skill: { skill: M_FORGE_WEAPON, level: 7 }
     station: FORGE
     craftSeconds: 4612.8
@@ -3367,7 +3367,8 @@ recipes:
       - { item: palladium_ingot, amount: 4 }
       - { item: stick, amount: 3 }
       - { item: flint, amount: 1 }
-      - { item: nails, amount: 1 }
+      - { item: cloth, amount: 1 }
+      - { item: salt, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 7 }
     station: FORGE
     craftSeconds: 4612.8
@@ -3378,9 +3379,11 @@ recipes:
     effect: PRODUCE
     output: { item: atlas_of_ley_lines, amount: 1 }
     inputs:
-      - { item: fine_leather, amount: 3 }
-      - { item: parchment, amount: 2 }
-      - { item: mana_ink, amount: 3 }
+      - { item: mana_paper, amount: 4 }
+      - { item: parchment, amount: 4 }
+      - { item: mana_ink, amount: 2 }
+      - { item: red_mana_crystal, amount: 1 }
+      - { item: mana_essence, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 7 }
     station: WORKBENCH
     craftSeconds: 4612.8
@@ -3421,7 +3424,7 @@ recipes:
       - { item: leather, amount: 1 }
       - { item: nails, amount: 1 }
       - { item: ember_core, amount: 1 }
-      - { item: mana_essence, amount: 1 }
+      - { item: lamp_oil, amount: 1 }
     skill: { skill: M_FORGE_ARMOR, level: 7 }
     station: WORKBENCH
     craftSeconds: 4612.8
@@ -3459,10 +3462,10 @@ recipes:
     effect: PRODUCE
     output: { item: runed_tomahawk, amount: 1 }
     inputs:
-      - { item: palladium_ingot, amount: 2 }
+      - { item: blackiron_ingot, amount: 3 }
       - { item: stick, amount: 1 }
       - { item: flint, amount: 1 }
-      - { item: pure_mana_essence, amount: 2 }
+      - { item: red_mana_crystal, amount: 2 }
     skill: { skill: M_FORGE_WEAPON, level: 7 }
     station: FORGE
     craftSeconds: 4915.2
@@ -3473,9 +3476,8 @@ recipes:
     effect: PRODUCE
     output: { item: earthshaker_maul, amount: 1 }
     inputs:
-      - { item: palladium_ingot, amount: 4 }
-      - { item: cut_stone, amount: 2 }
-      - { item: obsidian, amount: 2 }
+      - { item: blackiron_ingot, amount: 3 }
+      - { item: cut_stone, amount: 4 }
     skill: { skill: M_FORGE_WEAPON, level: 7 }
     station: FORGE
     craftSeconds: 4915.2
@@ -3486,10 +3488,10 @@ recipes:
     effect: PRODUCE
     output: { item: windlass_arbalest, amount: 1 }
     inputs:
-      - { item: palladium_ingot, amount: 3 }
+      - { item: blackiron_ingot, amount: 4 }
       - { item: nails, amount: 2 }
       - { item: rope, amount: 1 }
-      - { item: storm_feather, amount: 2 }
+      - { item: cog, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 7 }
     station: FORGE
     craftSeconds: 4915.2
@@ -3500,9 +3502,9 @@ recipes:
     effect: PRODUCE
     output: { item: giant_hunters_sling, amount: 1 }
     inputs:
-      - { item: dragon_scale, amount: 3 }
+      - { item: dragon_scale, amount: 2 }
       - { item: rope, amount: 2 }
-      - { item: medicinal_herb, amount: 2 }
+      - { item: glowcap, amount: 2 }
     skill: { skill: M_FORGE_WEAPON, level: 7 }
     station: FORGE
     craftSeconds: 4915.2
@@ -3525,7 +3527,8 @@ recipes:
     effect: PRODUCE
     output: { item: runestone_amulet, amount: 1 }
     inputs:
-      - { item: obsidian, amount: 2 }
+      - { item: obsidian, amount: 3 }
+      - { item: red_mana_crystal, amount: 1 }
     skill: { skill: M_FORGE_ARMOR, level: 7 }
     station: WORKBENCH
     craftSeconds: 4915.2
@@ -3549,9 +3552,9 @@ recipes:
     effect: PRODUCE
     output: { item: fire_flask, amount: 1 }
     inputs:
-      - { item: lens, amount: 2 }
+      - { item: glass, amount: 3 }
       - { item: feather, amount: 1 }
-      - { item: ember_core, amount: 2 }
+      - { item: ember_core, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 7 }
     station: WORKBENCH
     craftSeconds: 5227.2
@@ -3564,7 +3567,7 @@ recipes:
     inputs:
       - { item: dragon_scale, amount: 5 }
       - { item: leather, amount: 1 }
-      - { item: mana_dust, amount: 1 }
+      - { item: mana_dust, amount: 2 }
     skill: { skill: M_FORGE_ARMOR, level: 7 }
     station: FORGE
     craftSeconds: 5227.2
@@ -3575,10 +3578,10 @@ recipes:
     effect: PRODUCE
     output: { item: visored_barbute, amount: 1 }
     inputs:
-      - { item: palladium_ingot, amount: 3 }
+      - { item: palladium_ingot, amount: 2 }
       - { item: leather, amount: 2 }
       - { item: nails, amount: 2 }
-      - { item: cut_stone, amount: 2 }
+      - { item: obsidian, amount: 2 }
     skill: { skill: M_FORGE_ARMOR, level: 7 }
     station: FORGE
     craftSeconds: 5227.2
@@ -3605,8 +3608,8 @@ recipes:
       - { item: palladium_ingot, amount: 3 }
       - { item: leather, amount: 2 }
       - { item: nails, amount: 2 }
-      - { item: salt, amount: 1 }
-      - { item: lamp_oil, amount: 1 }
+      - { item: feather, amount: 1 }
+      - { item: cloth, amount: 1 }
     skill: { skill: M_FORGE_ARMOR, level: 7 }
     station: FORGE
     craftSeconds: 5227.2
@@ -3642,11 +3645,10 @@ recipes:
     effect: PRODUCE
     output: { item: ironbark_reaver, amount: 1 }
     inputs:
-      - { item: blackiron_ingot, amount: 3 }
-      - { item: stick, amount: 2 }
+      - { item: palladium_ingot, amount: 3 }
+      - { item: stick, amount: 3 }
       - { item: flint, amount: 1 }
-      - { item: bone_shard, amount: 1 }
-      - { item: lamp_oil, amount: 1 }
+      - { item: coal, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 7 }
     station: FORGE
     craftSeconds: 5548.8
@@ -3681,9 +3683,9 @@ recipes:
     effect: PRODUCE
     output: { item: mirrored_buckler, amount: 1 }
     inputs:
-      - { item: blackiron_ingot, amount: 4 }
+      - { item: palladium_ingot, amount: 3 }
       - { item: leather, amount: 1 }
-      - { item: cog, amount: 2 }
+      - { item: clockwork_core, amount: 2 }
     skill: { skill: M_FORGE_ARMOR, level: 7 }
     station: FORGE
     craftSeconds: 5548.8
@@ -3694,7 +3696,7 @@ recipes:
     effect: PRODUCE
     output: { item: opal_of_the_tides, amount: 1 }
     inputs:
-      - { item: star_core, amount: 1 }
+      - { item: blackstar_crystal, amount: 2 }
       - { item: cut_opal, amount: 1 }
     skill: { skill: M_FORGE_ARMOR, level: 7 }
     station: WORKBENCH
@@ -3733,7 +3735,7 @@ recipes:
     effect: PRODUCE
     output: { item: wyrmbone_greatsword, amount: 1 }
     inputs:
-      - { item: wyrm_bone, amount: 6 }
+      - { item: wyrm_bone, amount: 4 }
       - { item: flint, amount: 1 }
       - { item: leather, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 7 }
@@ -3749,7 +3751,7 @@ recipes:
       - { item: steel_ingot, amount: 3 }
       - { item: stick, amount: 3 }
       - { item: flint, amount: 1 }
-      - { item: rope, amount: 1 }
+      - { item: resin, amount: 1 }
       - { item: lamp_oil, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 7 }
     station: FORGE
@@ -3763,7 +3765,8 @@ recipes:
     inputs:
       - { item: heartwood, amount: 4 }
       - { item: stick, amount: 2 }
-      - { item: sun_herb, amount: 1 }
+      - { item: red_mana_crystal, amount: 1 }
+      - { item: silver_ingot, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 7 }
     station: WORKBENCH
     craftSeconds: 5880.0
@@ -3774,10 +3777,10 @@ recipes:
     effect: PRODUCE
     output: { item: gearwrights_helm, amount: 1 }
     inputs:
-      - { item: palladium_ingot, amount: 2 }
+      - { item: blackiron_ingot, amount: 3 }
       - { item: leather, amount: 1 }
       - { item: nails, amount: 1 }
-      - { item: clockwork_core, amount: 2 }
+      - { item: cog, amount: 2 }
     skill: { skill: M_FORGE_ARMOR, level: 7 }
     station: FORGE
     craftSeconds: 5880.0
@@ -3788,7 +3791,7 @@ recipes:
     effect: PRODUCE
     output: { item: couriers_boots, amount: 1 }
     inputs:
-      - { item: dragon_scale, amount: 2 }
+      - { item: dragon_scale, amount: 3 }
       - { item: leather, amount: 1 }
       - { item: reed_stalk, amount: 1 }
     skill: { skill: M_FORGE_ARMOR, level: 7 }
@@ -3813,7 +3816,7 @@ recipes:
     effect: PRODUCE
     output: { item: wardens_holy_mace, amount: 1 }
     inputs:
-      - { item: palladium_ingot, amount: 2 }
+      - { item: palladium_ingot, amount: 3 }
       - { item: loose_stone, amount: 2 }
       - { item: mana_ink, amount: 2 }
     skill: { skill: M_FORGE_WEAPON, level: 8 }
@@ -3828,7 +3831,8 @@ recipes:
     inputs:
       - { item: iron_ingot, amount: 3 }
       - { item: stick, amount: 1 }
-      - { item: mana_dust, amount: 3 }
+      - { item: mana_dust, amount: 1 }
+      - { item: red_mana_crystal, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 8 }
     station: FORGE
     craftSeconds: 6220.8
@@ -3840,9 +3844,9 @@ recipes:
     output: { item: songstring_bow, amount: 1 }
     inputs:
       - { item: heartwood, amount: 3 }
-      - { item: rope, amount: 2 }
-      - { item: feather, amount: 2 }
-      - { item: salt, amount: 1 }
+      - { item: rope, amount: 1 }
+      - { item: feather, amount: 1 }
+      - { item: reed_stalk, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 8 }
     station: WORKBENCH
     craftSeconds: 6220.8
@@ -3853,10 +3857,10 @@ recipes:
     effect: PRODUCE
     output: { item: hurdy_gurdy_of_hours, amount: 1 }
     inputs:
-      - { item: heartwood, amount: 4 }
+      - { item: heartwood, amount: 3 }
       - { item: rope, amount: 1 }
       - { item: plank, amount: 1 }
-      - { item: clockwork_core, amount: 2 }
+      - { item: cog, amount: 2 }
     skill: { skill: M_FORGE_WEAPON, level: 8 }
     station: WORKBENCH
     craftSeconds: 6220.8
@@ -3867,11 +3871,10 @@ recipes:
     effect: PRODUCE
     output: { item: artificers_brass_harness, amount: 1 }
     inputs:
-      - { item: blackiron_ingot, amount: 5 }
+      - { item: palladium_ingot, amount: 5 }
       - { item: leather, amount: 1 }
       - { item: nails, amount: 1 }
       - { item: cog, amount: 1 }
-      - { item: bone_shard, amount: 1 }
     skill: { skill: M_FORGE_ARMOR, level: 8 }
     station: FORGE
     craftSeconds: 6220.8
@@ -3882,11 +3885,9 @@ recipes:
     effect: PRODUCE
     output: { item: bastion_plate, amount: 1 }
     inputs:
-      - { item: palladium_ingot, amount: 5 }
+      - { item: blackiron_ingot, amount: 5 }
       - { item: leather, amount: 2 }
       - { item: nails, amount: 2 }
-      - { item: salt, amount: 1 }
-      - { item: coal, amount: 1 }
     skill: { skill: M_FORGE_ARMOR, level: 8 }
     station: FORGE
     craftSeconds: 6220.8
@@ -3909,11 +3910,11 @@ recipes:
     effect: PRODUCE
     output: { item: gearlock_shield, amount: 1 }
     inputs:
-      - { item: palladium_ingot, amount: 4 }
+      - { item: blackiron_ingot, amount: 3 }
       - { item: leather, amount: 1 }
       - { item: nails, amount: 1 }
-      - { item: clockwork_core, amount: 1 }
-      - { item: lamp_oil, amount: 1 }
+      - { item: cog, amount: 1 }
+      - { item: salt, amount: 1 }
     skill: { skill: M_FORGE_ARMOR, level: 8 }
     station: FORGE
     craftSeconds: 6220.8
@@ -3962,7 +3963,8 @@ recipes:
       - { item: blackiron_ingot, amount: 2 }
       - { item: stick, amount: 1 }
       - { item: flint, amount: 1 }
-      - { item: coal, amount: 1 }
+      - { item: bone_shard, amount: 1 }
+      - { item: clay, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 8 }
     station: FORGE
     craftSeconds: 6571.2
@@ -3973,7 +3975,7 @@ recipes:
     effect: PRODUCE
     output: { item: templars_warhammer, amount: 1 }
     inputs:
-      - { item: palladium_ingot, amount: 3 }
+      - { item: palladium_ingot, amount: 4 }
       - { item: cut_stone, amount: 4 }
       - { item: sun_herb, amount: 2 }
     skill: { skill: M_FORGE_WEAPON, level: 8 }
@@ -3986,10 +3988,11 @@ recipes:
     effect: PRODUCE
     output: { item: liturgy_of_the_lantern, amount: 1 }
     inputs:
-      - { item: mana_paper, amount: 4 }
+      - { item: mana_paper, amount: 3 }
       - { item: parchment, amount: 2 }
       - { item: mana_ink, amount: 1 }
-      - { item: silver_ingot, amount: 2 }
+      - { item: red_mana_crystal, amount: 1 }
+      - { item: coal, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 8 }
     station: WORKBENCH
     craftSeconds: 6571.2
@@ -4014,8 +4017,8 @@ recipes:
     effect: PRODUCE
     output: { item: robe_of_the_ashen_circle, amount: 1 }
     inputs:
-      - { item: starweave, amount: 5 }
-      - { item: mana_dust, amount: 1 }
+      - { item: starweave, amount: 4 }
+      - { item: red_mana_crystal, amount: 1 }
     skill: { skill: M_FORGE_ARMOR, level: 8 }
     station: WORKBENCH
     craftSeconds: 6571.2
@@ -4095,7 +4098,7 @@ recipes:
       - { item: dragon_scale, amount: 3 }
       - { item: leather, amount: 1 }
       - { item: nails, amount: 1 }
-      - { item: lodestone, amount: 1 }
+      - { item: obsidian, amount: 1 }
     skill: { skill: M_FORGE_ARMOR, level: 8 }
     station: FORGE
     craftSeconds: 6931.2
@@ -4107,10 +4110,10 @@ recipes:
     output: { item: sunderer, amount: 1 }
     inputs:
       - { item: mithril_ingot, amount: 3 }
-      - { item: flint, amount: 1 }
-      - { item: leather, amount: 1 }
+      - { item: flint, amount: 2 }
+      - { item: leather, amount: 2 }
       - { item: ember_core, amount: 1 }
-      - { item: mana_essence, amount: 1 }
+      - { item: salt, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 8 }
     station: FORGE
     craftSeconds: 7300.8
@@ -4124,7 +4127,7 @@ recipes:
       - { item: mithril_ingot, amount: 3 }
       - { item: stick, amount: 3 }
       - { item: flint, amount: 1 }
-      - { item: mana_essence, amount: 1 }
+      - { item: pure_mana_essence, amount: 2 }
     skill: { skill: M_FORGE_WEAPON, level: 8 }
     station: FORGE
     craftSeconds: 7300.8
@@ -4135,11 +4138,10 @@ recipes:
     effect: PRODUCE
     output: { item: crested_warhelm, amount: 1 }
     inputs:
-      - { item: mithril_ingot, amount: 3 }
+      - { item: mithril_ingot, amount: 2 }
       - { item: leather, amount: 2 }
       - { item: nails, amount: 2 }
-      - { item: bone_shard, amount: 1 }
-      - { item: salt, amount: 1 }
+      - { item: feather, amount: 1 }
     skill: { skill: M_FORGE_ARMOR, level: 8 }
     station: FORGE
     craftSeconds: 7300.8
@@ -4150,10 +4152,10 @@ recipes:
     effect: PRODUCE
     output: { item: cathedral_tower_shield, amount: 1 }
     inputs:
-      - { item: mithril_ingot, amount: 4 }
+      - { item: mithril_ingot, amount: 3 }
       - { item: leather, amount: 2 }
       - { item: nails, amount: 2 }
-      - { item: sun_herb, amount: 2 }
+      - { item: holy_water, amount: 2 }
     skill: { skill: M_FORGE_ARMOR, level: 8 }
     station: FORGE
     craftSeconds: 7300.8
@@ -4191,9 +4193,8 @@ recipes:
     effect: PRODUCE
     output: { item: shepherd_kings_sling, amount: 1 }
     inputs:
-      - { item: dragon_scale, amount: 2 }
+      - { item: dragon_scale, amount: 3 }
       - { item: rope, amount: 2 }
-      - { item: reed_stalk, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 9 }
     station: FORGE
     craftSeconds: 9720.0
@@ -4217,8 +4218,8 @@ recipes:
     effect: PRODUCE
     output: { item: band_of_a_thousand_bargains, amount: 1 }
     inputs:
-      - { item: mithril_ingot, amount: 2 }
-      - { item: mana_essence, amount: 1 }
+      - { item: mithril_ingot, amount: 1 }
+      - { item: coal, amount: 1 }
     skill: { skill: M_FORGE_ARMOR, level: 9 }
     station: FORGE
     craftSeconds: 9720.0
@@ -4284,7 +4285,7 @@ recipes:
     inputs:
       - { item: wyrm_bone, amount: 2 }
       - { item: leather, amount: 2 }
-      - { item: lodestone, amount: 1 }
+      - { item: cut_stone, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 10 }
     station: WORKBENCH
     craftSeconds: 10156.8
@@ -4296,7 +4297,7 @@ recipes:
     output: { item: tongue_of_the_tempest, amount: 1 }
     inputs:
       - { item: dragon_scale, amount: 2 }
-      - { item: rope, amount: 4 }
+      - { item: rope, amount: 2 }
       - { item: storm_feather, amount: 2 }
     skill: { skill: M_FORGE_WEAPON, level: 10 }
     station: FORGE
@@ -4308,10 +4309,10 @@ recipes:
     effect: PRODUCE
     output: { item: lodestar_pike, amount: 1 }
     inputs:
-      - { item: mithril_ingot, amount: 3 }
-      - { item: stick, amount: 2 }
-      - { item: sharp_fang, amount: 1 }
-      - { item: cut_diamond, amount: 2 }
+      - { item: mithril_ingot, amount: 2 }
+      - { item: stick, amount: 4 }
+      - { item: sharp_fang, amount: 2 }
+      - { item: cut_diamond, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 10 }
     station: FORGE
     craftSeconds: 10156.8
@@ -4348,9 +4349,9 @@ recipes:
     effect: PRODUCE
     output: { item: wings_of_the_wandering_wind, amount: 1 }
     inputs:
-      - { item: starweave, amount: 4 }
+      - { item: starweave, amount: 3 }
       - { item: leather, amount: 2 }
-      - { item: storm_feather, amount: 1 }
+      - { item: storm_feather, amount: 2 }
     skill: { skill: M_FORGE_ARMOR, level: 10 }
     station: WORKBENCH
     craftSeconds: 10156.8
@@ -4398,10 +4399,9 @@ recipes:
     effect: PRODUCE
     output: { item: veinsplitter, amount: 1 }
     inputs:
-      - { item: adamantium_ingot, amount: 4 }
+      - { item: adamantium_ingot, amount: 3 }
       - { item: stick, amount: 2 }
       - { item: flint, amount: 1 }
-      - { item: clay, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 10 }
     station: FORGE
     craftSeconds: 10378.8
@@ -4413,9 +4413,9 @@ recipes:
     output: { item: lyre_of_the_last_verse, amount: 1 }
     inputs:
       - { item: heartwood, amount: 3 }
-      - { item: rope, amount: 2 }
-      - { item: plank, amount: 2 }
-      - { item: soft_fur, amount: 1 }
+      - { item: rope, amount: 1 }
+      - { item: plank, amount: 1 }
+      - { item: lamp_oil, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 10 }
     station: WORKBENCH
     craftSeconds: 10378.8
@@ -4455,7 +4455,7 @@ recipes:
       - { item: mana_paper, amount: 3 }
       - { item: parchment, amount: 2 }
       - { item: mana_ink, amount: 1 }
-      - { item: coal, amount: 1 }
+      - { item: blackstar_crystal, amount: 2 }
     skill: { skill: M_FORGE_WEAPON, level: 10 }
     station: WORKBENCH
     craftSeconds: 10603.2
@@ -4466,9 +4466,9 @@ recipes:
     effect: PRODUCE
     output: { item: windrunners_longbow, amount: 1 }
     inputs:
-      - { item: heartwood, amount: 4 }
-      - { item: rope, amount: 1 }
-      - { item: feather, amount: 1 }
+      - { item: heartwood, amount: 3 }
+      - { item: rope, amount: 2 }
+      - { item: feather, amount: 2 }
       - { item: storm_feather, amount: 2 }
     skill: { skill: M_FORGE_WEAPON, level: 10 }
     station: WORKBENCH
@@ -4480,7 +4480,7 @@ recipes:
     effect: PRODUCE
     output: { item: warhelm_of_the_iron_tide, amount: 1 }
     inputs:
-      - { item: adamantium_ingot, amount: 2 }
+      - { item: adamantium_ingot, amount: 3 }
       - { item: leather, amount: 2 }
       - { item: nails, amount: 2 }
       - { item: coral, amount: 2 }
@@ -4494,8 +4494,8 @@ recipes:
     effect: PRODUCE
     output: { item: heart_of_the_behemoth, amount: 1 }
     inputs:
-      - { item: cut_diamond, amount: 1 }
-      - { item: cloth, amount: 1 }
+      - { item: star_core, amount: 2 }
+      - { item: mana_essence, amount: 1 }
     skill: { skill: M_FORGE_ARMOR, level: 10 }
     station: WORKBENCH
     craftSeconds: 10603.2
@@ -4506,9 +4506,9 @@ recipes:
     effect: PRODUCE
     output: { item: dawnbringer, amount: 1 }
     inputs:
-      - { item: mithril_ingot, amount: 3 }
-      - { item: loose_stone, amount: 2 }
-      - { item: ember_core, amount: 1 }
+      - { item: mithril_ingot, amount: 2 }
+      - { item: loose_stone, amount: 4 }
+      - { item: ember_core, amount: 2 }
     skill: { skill: M_FORGE_WEAPON, level: 10 }
     station: FORGE
     craftSeconds: 10830.0
@@ -4521,7 +4521,8 @@ recipes:
     inputs:
       - { item: heartwood, amount: 3 }
       - { item: stick, amount: 4 }
-      - { item: ember_core, amount: 2 }
+      - { item: blackstar_crystal, amount: 1 }
+      - { item: ember_core, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 10 }
     station: WORKBENCH
     craftSeconds: 10830.0
@@ -4536,7 +4537,6 @@ recipes:
       - { item: nails, amount: 2 }
       - { item: rope, amount: 1 }
       - { item: cog, amount: 1 }
-      - { item: lamp_oil, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 10 }
     station: FORGE
     craftSeconds: 10830.0
@@ -4562,7 +4562,7 @@ recipes:
       - { item: adamantium_ingot, amount: 4 }
       - { item: leather, amount: 2 }
       - { item: nails, amount: 2 }
-      - { item: stick, amount: 1 }
+      - { item: coal, amount: 1 }
     skill: { skill: M_FORGE_ARMOR, level: 10 }
     station: FORGE
     craftSeconds: 10830.0
@@ -4573,10 +4573,10 @@ recipes:
     effect: PRODUCE
     output: { item: oathkeeper, amount: 1 }
     inputs:
-      - { item: mithril_ingot, amount: 3 }
+      - { item: adamantium_ingot, amount: 4 }
       - { item: flint, amount: 1 }
       - { item: leather, amount: 1 }
-      - { item: holy_water, amount: 2 }
+      - { item: holy_water, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 10 }
     station: FORGE
     craftSeconds: 11059.2
@@ -4587,9 +4587,9 @@ recipes:
     effect: PRODUCE
     output: { item: anvilheart, amount: 1 }
     inputs:
-      - { item: adamantium_ingot, amount: 3 }
+      - { item: mithril_ingot, amount: 3 }
       - { item: cut_stone, amount: 2 }
-      - { item: obsidian, amount: 1 }
+      - { item: lodestone, amount: 2 }
     skill: { skill: M_FORGE_WEAPON, level: 10 }
     station: FORGE
     craftSeconds: 11059.2
@@ -4615,6 +4615,7 @@ recipes:
       - { item: mithril_ingot, amount: 5 }
       - { item: leather, amount: 2 }
       - { item: nails, amount: 2 }
+      - { item: cloth, amount: 1 }
     skill: { skill: M_FORGE_ARMOR, level: 10 }
     station: FORGE
     craftSeconds: 11290.8
@@ -4625,9 +4626,10 @@ recipes:
     effect: PRODUCE
     output: { item: starfall_wand, amount: 1 }
     inputs:
-      - { item: cut_diamond, amount: 5 }
-      - { item: stick, amount: 1 }
-      - { item: mana_dust, amount: 1 }
+      - { item: star_core, amount: 3 }
+      - { item: stick, amount: 2 }
+      - { item: mana_dust, amount: 2 }
+      - { item: blackstar_crystal, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 10 }
     station: WORKBENCH
     craftSeconds: 12484.8
@@ -4638,11 +4640,11 @@ recipes:
     effect: PRODUCE
     output: { item: skyrender_halberd, amount: 1 }
     inputs:
-      - { item: mithril_ingot, amount: 3 }
+      - { item: mithril_ingot, amount: 4 }
       - { item: stick, amount: 6 }
       - { item: flint, amount: 2 }
       - { item: storm_feather, amount: 1 }
-      - { item: bone_shard, amount: 1 }
+      - { item: mana_essence, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 10 }
     station: FORGE
     craftSeconds: 12979.2

@@ -785,7 +785,7 @@ recipes:
     output: { item: mana_ink, amount: 1 }
     inputs:
       - { item: ink, amount: 1 }
-      - { item: mana_essence, amount: 1 }
+      - { item: mana_dust, amount: 1 }
     skill: { skill: M_BASIC_SKILL, level: 1 }
     station: WORKBENCH
     craftSeconds: 6.0
@@ -1308,7 +1308,8 @@ recipes:
 
   # --- Transmutation ---------------------------------------------------------------------------------
   # Mundane mana matter, reshaped up the ladder: essence to pure essence to concentrate, and the common blue
-  # crystal into the rarer yellow and red ones.
+  # crystal into the rarer yellow and red ones. The costly way up the crystal ladder for a master without charged
+  # land: three of one tier and concentrate make one of the next, as far as the Blackstar (id 591, at the end).
 
   - id: 102
     identifier: PURE_MANA_ESSENCE
@@ -3114,3 +3115,44 @@ recipes:
     station: CAMPFIRE
     craftSeconds: 15.1
     baseSuccessChance: 0.308
+
+  # --- Mana crystals, the Artificer's commodity ----------------------------------------------------
+  # The last step of the Transmutation ladder above: three Red crystals and concentrate make a Blackstar. The two
+  # tiers over it are grown in a Mana Harvester only.
+
+  - id: 591
+    identifier: BLACKSTAR_CRYSTAL
+    effect: PRODUCE
+    output: { item: blackstar_crystal, amount: 1 }
+    inputs:
+      - { item: red_mana_crystal, amount: 3 }
+      - { item: mana_concentrate, amount: 3 }
+    skill: { skill: M_TRANSMUTATION, level: 9 }
+    station: TRANSMUTATION_WORKBENCH
+    craftSeconds: 35.0
+    baseSuccessChance: 0.4
+
+  # What Spell Inscription writes on: parchment primed with Shimmering Ink (`mana_ink`). The Scribe makes their own.
+  - id: 592
+    identifier: BLANK_SPELL_SCROLL
+    effect: PRODUCE
+    output: { item: blank_spell_scroll, amount: 1 }
+    inputs:
+      - { item: parchment, amount: 1 }
+      - { item: mana_ink, amount: 1 }
+    skill: { skill: M_SPELL_INSCRIPTION, level: 1 }
+    station: WORKBENCH
+    craftSeconds: 8.0
+    baseSuccessChance: 0.9
+
+  # A one-use mortar from two loose stones, so mana dust never waits on a shop. A starter blueprint.
+  - id: 593
+    identifier: CRYSTAL_GRINDER
+    effect: PRODUCE
+    output: { item: crystal_grinder, amount: 1 }
+    inputs:
+      - { item: loose_stone, amount: 2 }
+    skill: { skill: M_BASIC_SKILL, level: 1 }
+    station: WORKBENCH
+    craftSeconds: 5.0
+    baseSuccessChance: 1
