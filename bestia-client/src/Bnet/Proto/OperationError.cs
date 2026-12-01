@@ -26,7 +26,7 @@ namespace Bnet {
           string.Concat(
             "CiVtZXNzYWdlcy9zeXN0ZW0vb3BlcmF0aW9uX2Vycm9yLnByb3RvEgRibmV0",
             "IjsKDk9wZXJhdGlvbkVycm9yEhsKBGNvZGUYASABKA4yDS5ibmV0Lk9wRXJy",
-            "b3ISDAoEYXJncxgCIAMoCSrOQQoHT3BFcnJvchIdChlNQVNURVJfTkFNRV9B",
+            "b3ISDAoEYXJncxgCIAMoCSqIQgoHT3BFcnJvchIdChlNQVNURVJfTkFNRV9B",
             "TFJFQURZX1RBS0VOEAASHgoaTUFTVEVSX01BWF9NQVNURVJTX1JFQUNIRUQQ",
             "ARIXChNNQVNURVJfSU5WQUxJRF9OQU1FEAISGAoUTUFTVEVSX0dFTkVSQUxf",
             "RVJST1IQAxIcChhFUVVJUF9TTE9UX05PVF9BVkFJTEFCTEUQBBIYChRFUVVJ",
@@ -212,9 +212,10 @@ namespace Bnet {
             "EMwDEhQKD1RFTVBMRV9OT1RfTkVBUhDNAxIQCgtURU1QTEVfTk9ORRDOAxIU",
             "Cg9QT1JUQUxfT0ZGX01BUksQzwMSFgoRSU5fUFJPVEVDVEVEX1pPTkUQ0AMS",
             "HgoZVEVNUExFX05PVEhJTkdfVE9fQ0xFQU5TRRDRAxIhChxURU1QTEVfQ0FO",
-            "Tk9UX0FGRk9SRF9DTEVBTlNFENIDIgQILhAuKhJTSE9QX1RSRUFTVVJZX0ZV",
-            "TExCLAoVbmV0LmJlc3RpYS5ibmV0LnByb3RvQhNPcGVyYXRpb25FcnJvclBy",
-            "b3RvYgZwcm90bzM="));
+            "Tk9UX0FGRk9SRF9DTEVBTlNFENIDEhcKElRFTVBMRV9HVUFSRFNfRlVMTBDT",
+            "AxIfChpURU1QTEVfQ0FOTk9UX0FGRk9SRF9HVUFSRBDUAyIECC4QLioSU0hP",
+            "UF9UUkVBU1VSWV9GVUxMQiwKFW5ldC5iZXN0aWEuYm5ldC5wcm90b0ITT3Bl",
+            "cmF0aW9uRXJyb3JQcm90b2IGcHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Bnet.OpError), }, null, new pbr::GeneratedClrTypeInfo[] {
@@ -1386,6 +1387,14 @@ namespace Bnet {
     /// The master cannot pay the priest's fee for the cleansing.
     /// </summary>
     [pbr::OriginalName("TEMPLE_CANNOT_AFFORD_CLEANSE")] TempleCannotAffordCleanse = 466,
+    /// <summary>
+    /// The temple keeps as many guards as it may.
+    /// </summary>
+    [pbr::OriginalName("TEMPLE_GUARDS_FULL")] TempleGuardsFull = 467,
+    /// <summary>
+    /// The master cannot pay for a temple guard.
+    /// </summary>
+    [pbr::OriginalName("TEMPLE_CANNOT_AFFORD_GUARD")] TempleCannotAffordGuard = 468,
   }
 
   #endregion

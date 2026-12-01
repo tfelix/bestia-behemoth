@@ -9,6 +9,7 @@ const _BLESS := "bless"
 const _FORTIFY := "fortify"
 const _BIND := "bind"
 const _CLEANSE := "cleanse"
+const _HIRE_GUARD := "hire_guard"
 const _STEPS_PER_LEVEL := 5
 
 var _priest_entity_id: int = 0
@@ -17,6 +18,8 @@ var _fortification: Label
 var _fortify: Button
 var _bind: Button
 var _cleanse: Button
+var _guards: Label
+var _hire_guard: Button
 
 
 func _ready() -> void:
@@ -33,6 +36,9 @@ func _ready() -> void:
 	_rows.add_child(_bind)
 	_cleanse = _action_button("", _CLEANSE)
 	_rows.add_child(_cleanse)
+	_guards = _text_row()
+	_hire_guard = _action_button("", _HIRE_GUARD)
+	_rows.add_child(_hire_guard)
 
 	ConnectionManager.temple_priest_offered.connect(_on_offered)
 
@@ -43,6 +49,9 @@ func _on_offered(message: TemplePriestSMSG) -> void:
 	_bind.disabled = message.BoundHere
 	_bind.text = tr("TEMPLE_PRIEST_BOUND") if message.BoundHere else tr("TEMPLE_PRIEST_BIND")
 	_cleanse.text = tr("TEMPLE_PRIEST_CLEANSE") % message.CleanseCoins
+	_guards.text = tr("TEMPLE_GUARDS_STATE") % [message.Guards, message.GuardCap]
+	_hire_guard.text = tr("TEMPLE_GUARDS_HIRE") % message.GuardCoins
+	_hire_guard.disabled = message.Guards >= message.GuardCap
 	if not visible:
 		popup_centered(Vector2i(360, 0))
 

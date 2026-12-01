@@ -694,6 +694,10 @@ enum OpError {
   TEMPLE_NOTHING_TO_CLEANSE = 465;
   // The master cannot pay the priest's fee for the cleansing.
   TEMPLE_CANNOT_AFFORD_CLEANSE = 466;
+  // The temple keeps as many guards as it may.
+  TEMPLE_GUARDS_FULL = 467;
+  // The master cannot pay for a temple guard.
+  TEMPLE_CANNOT_AFFORD_GUARD = 468;
 }
 
 message OperationError {

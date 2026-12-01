@@ -18,4 +18,8 @@ message TemplePriestSMSG {
   bool bound_here = 5;
   // What lifting every harmful effect costs.
   int64 cleanse_coins = 6;
+  // The guards the temple keeps, how many it may keep, and what one more costs.
+  uint32 guards = 7;
+  uint32 guard_cap = 8;
+  int64 guard_coins = 9;
 }
