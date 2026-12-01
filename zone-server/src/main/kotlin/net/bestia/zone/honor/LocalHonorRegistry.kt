@@ -61,6 +61,16 @@ class LocalHonorRegistry(
     save(row)
   }
 
+  /** Every settlement and every townsperson forgets [masterId], even what they would never forget otherwise. */
+  fun forget(masterId: Long) {
+    if (!rows.keys.removeIf { it.masterId == masterId }) {
+      return
+    }
+
+    // Keyed on the master like every save, so a save queued before cannot bring a row back.
+    asyncJobExecutor.submit(masterId) { repository.deleteAllByMasterId(masterId) }
+  }
+
   /** The witness has told their town everything they saw. */
   fun told(row: LocalHonor) {
     row.untold = 0

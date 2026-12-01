@@ -1,7 +1,9 @@
 package net.bestia.zone.honor
 
 import io.github.oshai.kotlinlogging.KotlinLogging
+import net.bestia.zone.battle.StatusEffectService
 import net.bestia.zone.battle.ecs.effects.StatusEffects
+import net.bestia.zone.battle.status.RemovalReason
 import net.bestia.zone.battle.status.StatusEffectId
 import net.bestia.zone.ecs.core.ComponentClassSet
 import net.bestia.zone.ecs.core.World
@@ -31,6 +33,7 @@ class HonorService(
   catalog: HonorCatalog,
   private val localHonor: LocalHonorRegistry,
   private val sites: SettlementSiteIndex,
+  private val statusEffects: StatusEffectService,
   private val clock: Clock = Clock.systemUTC(),
   private val outcry: WitnessOutcry? = null,
 ) : TraderStanding, TownsfolkRegard {
@@ -45,8 +48,8 @@ class HonorService(
     val settlement: Int? = null,
   )
 
-  fun componentFor(ledger: HonorLedger): Honor {
-    return Honor(ledger, ledger.valueAt(clock.instant(), rules.global))
+  fun componentFor(ledger: HonorLedger, atonements: Int = 0): Honor {
+    return Honor(ledger, ledger.valueAt(clock.instant(), rules.global), atonements)
   }
 
   /**
@@ -180,6 +183,30 @@ class HonorService(
     )
 
     honor.update(ledger, ledger.valueAt(clock.instant(), rules.global))
+  }
+
+  /**
+   * The gods take [actor]'s side at a Shrine of Atonement. Its global honor goes back to at least 0, and every
+   * settlement and townsperson forgets what it did, even what they swore never to forget. It is no longer
+   * dishonored or a thief. The atonement is counted, which makes the next one dearer.
+   */
+  fun atone(world: World, actor: EntityId) {
+    val honor = world.get(actor, Honor::class) ?: return
+    val masterId = world.get(actor, Master::class)?.masterId ?: return
+    val now = clock.instant()
+    val ledger = honor.ledger
+    val atonedValue = ledger.valueAt(now, rules.global).coerceAtLeast(0)
+
+    // What was earned stays earned: only the debt shrinks, and what is left of it heals as before.
+    val debt = (rules.global.start + ledger.earned - atonedValue).coerceAtLeast(0)
+    val atoned = HonorLedger(ledger.earned, debt, lastLossAt = now.takeIf { debt > 0 })
+    honor.atoned(atoned, atoned.valueAt(now, rules.global))
+
+    localHonor.forget(masterId)
+    statusEffects.removeEffect(world, actor, StatusEffectId.DISHONORED.id, RemovalReason.CANCELLED)
+    statusEffects.removeEffect(world, actor, StatusEffectId.THIEF.id, RemovalReason.CANCELLED)
+
+    LOG.info { "Master $masterId atoned, ${honor.atonements} time(s) in this world" }
   }
 
   /**

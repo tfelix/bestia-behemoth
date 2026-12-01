@@ -176,7 +176,7 @@ class MasterEntitySpawner(
       add(id, Level(master.level))
       add(id, Exp(master.exp, levelUpExpCalculator.getRequiredExperience(master.level)))
       add(id, WorkExpLedger(master.workExpPaidUntil))
-      add(id, honorService.componentFor(HonorLedger(master.honorEarned, master.honorDebt, master.honorLastLossAt)))
+      add(id, honorService.componentFor(HonorLedger(master.honorEarned, master.honorDebt, master.honorLastLossAt), master.atonements))
       add(id, Speed())
       add(id, KnownSkills(learnedSkillIds.toMutableMap()))
       add(id, Professions(Profession.listOf(master.professions)))
