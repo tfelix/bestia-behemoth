@@ -5,6 +5,8 @@ import net.bestia.bus.contract.BusReply.Status
 import net.bestia.bus.contract.ZoneAnswer
 import net.bestia.bus.contract.ZoneQuery
 import net.bestia.zone.bestia.BestiaCatalogue
+import net.bestia.zone.cartography.coverage.Coverage
+import net.bestia.zone.cartography.marker.MapMarkers
 import net.bestia.zone.cartography.tile.MapTileService
 import net.bestia.zone.compendium.CompendiumStore
 import net.bestia.zone.place.ecs.PlaceRegionService
@@ -27,6 +29,7 @@ class MapQueries(
   private val compendium: CompendiumStore,
   private val catalogue: BestiaCatalogue,
   private val regions: PlaceRegionService,
+  private val markers: MapMarkers,
 ) {
 
   fun meta(correlationId: String): BusReply {
@@ -100,6 +103,16 @@ class MapQueries(
 
     val listed = places.places.map { ZoneAnswer.Places.Place(it.id, it.kind, it.x, it.y, it.name, it.tier, it.poi) }
     return BusReply.ok(correlationId, ZoneAnswer.Places(places.etag, places.shared, listed))
+  }
+
+  fun markers(correlationId: String): BusReply {
+    return BusReply.ok(correlationId, markers.snapshot())
+  }
+
+  fun coverage(correlationId: String, accountId: Long, query: ZoneQuery.MapCoverage): BusReply {
+    owned.find(accountId, query.masterId) ?: return BusReply.of(correlationId, Status.NOT_FOUND)
+
+    return BusReply.ok(correlationId, ZoneAnswer.ChartedBlocks(Coverage.BLOCK_METRES, tiles.chartedBlockKeys(query.masterId)))
   }
 
   /** A NOT_FOUND is a place the master has not charted, or one that does not exist - indistinguishably. */
