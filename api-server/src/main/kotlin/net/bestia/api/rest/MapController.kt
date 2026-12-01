@@ -3,6 +3,7 @@ package net.bestia.api.rest
 import net.bestia.api.auth.CompanionAuthFilter.Companion.ACCOUNT_ID
 import net.bestia.api.bus.ZoneClient
 import net.bestia.api.cache.TileCache
+import net.bestia.api.map.MarkerTiles
 import net.bestia.api.metrics.ApiRoute
 import net.bestia.api.metrics.EndpointMetrics
 import net.bestia.bus.contract.BusReply
@@ -27,14 +28,15 @@ import java.time.Duration
  * world and the master's charts. A 404 means nothing of this tile is charted; a fully charted tile is the same
  * bytes for everyone and immutable; a partly charted one revalidates against its ETag.
  *
- * Tiles and places end in `.png` and `.json` because the game client stores them as files; services have no
- * extension, because they are a live answer kept in memory and revalidated.
+ * Tiles and places end in `.png` and `.json` because the game client stores them as files; services and markers
+ * have no extension, because they are live answers kept in memory and revalidated.
  */
 @RestController
 @RequestMapping("/v1/companion/masters/{masterId}/map")
 class MapController(
   private val zone: ZoneClient,
   private val tiles: TileCache,
+  private val markers: MarkerTiles,
   private val metrics: EndpointMetrics,
 ) {
 
@@ -112,6 +114,32 @@ class MapController(
       Service(it.id, it.kind, it.business, it.x, it.y, it.settlement, it.openFrom, it.openTo)
     }
     return ResponseEntity.ok().eTag(services.etag).cacheControl(revalidate).body(Services(listed))
+  }
+
+  /**
+   * The markers on a tile: zones, borders, fields. Answered from this service's own copy, without the zone. [rev]
+   * is the revision the game last heard of; a copy behind it is brought up to date first.
+   */
+  @GetMapping("/m/{level}/{x}/{y}")
+  fun markers(
+    @RequestAttribute(ACCOUNT_ID) accountId: Long,
+    @PathVariable masterId: Long,
+    @PathVariable level: Int,
+    @PathVariable x: Long,
+    @PathVariable y: Long,
+    @RequestParam(required = false) rev: Long?,
+    @RequestHeader(HttpHeaders.IF_NONE_MATCH, required = false) ifNoneMatch: String?,
+  ): ResponseEntity<List<MarkerTiles.Marker>> {
+    val revalidate = CacheControl.noCache().cachePrivate()
+    val etag = markers.etag(accountId, masterId, level, rev ?: 0)
+    if (ifNoneMatch == etag) {
+      metrics.outcome(ApiRoute.MAP_MARKERS, EndpointMetrics.Outcome.CLIENT_304)
+      return ResponseEntity.status(HttpStatus.NOT_MODIFIED).eTag(etag).cacheControl(revalidate).build()
+    }
+
+    val tile = markers.tile(accountId, masterId, level, x, y, rev ?: 0)
+    metrics.outcome(ApiRoute.MAP_MARKERS, EndpointMetrics.Outcome.CACHE_HIT)
+    return ResponseEntity.ok().eTag(tile.etag).cacheControl(revalidate).contentType(MediaType.APPLICATION_JSON).body(tile.markers)
   }
 
   @GetMapping("/t/{level}/{x}/{y}.png")
