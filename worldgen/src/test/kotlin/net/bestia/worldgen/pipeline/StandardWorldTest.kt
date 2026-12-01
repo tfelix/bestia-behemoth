@@ -1,5 +1,6 @@
 package net.bestia.worldgen.pipeline
 
+import net.bestia.worldgen.atonement.AtonementShrineStage
 import net.bestia.worldgen.bio.Biome
 import net.bestia.worldgen.bio.BiomeStage
 import net.bestia.worldgen.coast.CoastStage
@@ -154,6 +155,9 @@ class StandardWorldTest {
         // position was read off the failure rather than predicted, which is the only reliable way to write
         // one of these down.
         VegetationStandStage.ID,
+        // Ready once the seeds stand, because a shrine keeps clear of them; "atonement_shrines" then sorts before
+        // "knolls". Nothing reads a shrine back.
+        AtonementShrineStage.ID,
         // The hills go round everything built, so they wait for the last stage that builds anything (economy's
         // inns, the points of interest); and the set dressing waits for the hills, because a windmill wants the
         // highest one near the fields and a cairn wants a crest.

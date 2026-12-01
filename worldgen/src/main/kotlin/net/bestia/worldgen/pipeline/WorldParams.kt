@@ -1,5 +1,6 @@
 package net.bestia.worldgen.pipeline
 
+import net.bestia.worldgen.atonement.AtonementShrineParams
 import net.bestia.worldgen.bio.BiomeParams
 import net.bestia.worldgen.civ.HabitabilityParams
 import net.bestia.worldgen.coast.CoastParams
@@ -160,6 +161,9 @@ data class WorldParams(
   /** The Empyrite Seeds guilds found Strongholds on. World tier: a retune moves every seed. */
   val empyriteSeed: EmpyriteSeedParams = EmpyriteSeedParams(),
 
+  /** The Shrines of Atonement. World tier, like [empyriteSeed]: a retune moves every shrine. */
+  val atonementShrine: AtonementShrineParams = AtonementShrineParams(),
+
   /**
    * The macro navigation graph NPCs plan journeys over. Last, because it reads everything before it.
    *
@@ -306,6 +310,7 @@ data class WorldParams(
       r.dressing.digest().value,
       r.treasure.digest().value,
       r.empyriteSeed.digest().value,
+      r.atonementShrine.digest().value,
       r.nav.digest().value
     )
   }
@@ -393,6 +398,7 @@ data class WorldParams(
         poi = base.poi.overriddenBy(text.scope("poi")),
         // Clearances and reaches, like `poi`: found by looking at where the seeds land and moving a number.
         empyriteSeed = base.empyriteSeed.overriddenBy(text.scope("empyriteSeed")),
+        atonementShrine = base.atonementShrine.overriddenBy(text.scope("atonementShrine")),
         // Off `NOT_YET_LOADABLE` because den density is quadratic in `candidateSpacing` and there is no way
         // to know the right value except by generating a world and counting - which is what
         // `:worldgen:invariants -Pparams=...` is for. Recompiling between attempts is the wrong loop for a
