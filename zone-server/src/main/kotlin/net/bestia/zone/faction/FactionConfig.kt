@@ -73,6 +73,8 @@ data class FactionConfig(
     val manaBandHigh: Double = 0.55,
     /** What every unit handed over for a temple raises its giver in their Order. Building it pays EXP, giving does not. */
     val rankPointsPerUnit: Long = 1,
+    /** A temple's priest or other servant who was killed comes back this long after, while the temple stands. */
+    val npcReturnMinutes: Long = 60,
   )
 
   /** How last world's Advantage Points become a buff, see factions.md#faction-advantages. */

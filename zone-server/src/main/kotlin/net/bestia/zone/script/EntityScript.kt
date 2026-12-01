@@ -13,4 +13,9 @@ interface EntityScript {
 
   /** Runs inside the tick's world scope. @return the refusal to send back, or null. */
   fun onInteract(world: World, actorId: EntityId, entityId: EntityId): OpError?
+
+  /** A click that chose one of several actions, such as a button of the window the first click opened. */
+  fun onInteract(world: World, actorId: EntityId, entityId: EntityId, args: ScriptArgs): OpError? {
+    return onInteract(world, actorId, entityId)
+  }
 }

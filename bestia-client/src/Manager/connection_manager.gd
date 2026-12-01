@@ -76,7 +76,7 @@ signal gm_mana_layer_received(message: GmManaLayerSMSG)
 ## The map's markers changed, or the master just entered the world.
 signal map_markers_changed(message: MapMarkersChangedSMSG)
 signal faction_standing_received(message: FactionStandingSMSG)
-signal temple_fortify_offered(message: TempleFortifyOfferSMSG)
+signal temple_priest_offered(message: TemplePriestSMSG)
 signal scry_sight_received(message: ScrySightSMSG)
 ## Sense read a monster's values.
 signal monster_sensed(message: MonsterSenseSMSG)
@@ -1988,8 +1988,8 @@ func _on_bnet_socket_message_received(message: Object) -> void:
 		map_markers_changed.emit(message)
 	elif message is FactionStandingSMSG:
 		faction_standing_received.emit(message)
-	elif message is TempleFortifyOfferSMSG:
-		temple_fortify_offered.emit(message)
+	elif message is TemplePriestSMSG:
+		temple_priest_offered.emit(message)
 	elif message is ScrySightSMSG:
 		scry_sight_received.emit(message)
 	elif message is MonsterSenseSMSG:

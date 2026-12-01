@@ -10,6 +10,7 @@ import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.honor.ecs.Honor
 import net.bestia.zone.identity.ecs.FactionMembership
 import net.bestia.zone.identity.ecs.FactionOwned
+import net.bestia.zone.identity.ecs.OrderNpc
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.util.EntityId
 import kotlin.test.Test
@@ -118,6 +119,16 @@ class BuildingDamageHonorTest {
     }
 
     damage(site, 20)
+
+    assertEquals(20, globalOf(vandal))
+  }
+
+  @Test
+  fun `a temple's priest is no building`() {
+    val priest = temple(Faction.ETERNITY)
+    world.add(priest, OrderNpc)
+
+    damage(priest, 20)
 
     assertEquals(20, globalOf(vandal))
   }

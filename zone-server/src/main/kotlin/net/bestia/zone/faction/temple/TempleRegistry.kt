@@ -38,6 +38,10 @@ class TempleRegistry(
     return bySite[siteStructureId]
   }
 
+  fun nearestStanding(faction: Faction, to: Vec3L): Temple? {
+    return bySite.values.filter { it.standing && it.faction == faction }.minByOrNull { it.at.distance(to) }
+  }
+
   fun citadelStands(faction: Faction): Boolean {
     return faction in citadelsStanding
   }

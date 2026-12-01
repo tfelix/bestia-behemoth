@@ -1160,9 +1160,12 @@ COVENANT_ASCENDANT,Ascendant everywhere
 COVENANT_READING,The Circle opposes the %s this week.
 COVENANT_READING_NONE,The Circle opposes nobody this week.
 WORLD_GAUGE_T,The world stands at %d%% of its life span.
-TEMPLE_FORTIFY_TITLE,Fortify the temple
+TEMPLE_PRIEST_TITLE,The temple's priest
+TEMPLE_PRIEST_CLOSE,Farewell
+TEMPLE_PRIEST_BLESS,Pray for a blessing
 TEMPLE_FORTIFY,Donate
-TEMPLE_FORTIFY_TEXT,"The temple is fortified to level %d, %d of %d steps toward the next. Donate %d coins for one more step? Each level adds health and defense."
+TEMPLE_FORTIFY_STATE,"The temple is fortified to level %d, %d of %d steps toward the next. Each level adds health and defense."
+TEMPLE_FORTIFY_PAY,Donate %d coins for one more step
 TEMPLE_FORTIFY_TOP,"The temple is fortified to level %d, the highest."
 LETTERS_WRITE,Write a letter
 LETTERS_EMPTY,"No letters. A pigeon brings them to you, wherever you are."
@@ -1758,6 +1761,7 @@ QUEST_NOVITIATE_SHATTER,Bring {amount} {item} to the Envoy of Chaos in {town}. T
 QUEST_NOVITIATE_HEAR_CHAOS,Hear the Envoy of Chaos in {town}.
 QUEST_NOVITIATE_HEAR_ETERNITY,Hear the Envoy of Eternity in {town}.
 QUEST_NOVITIATE_PILGRIMAGE,Walk to your Order's Envoy in {town}.
+QUEST_NOVITIATE_PILGRIMAGE_TEMPLE,Walk to your Order's temple near {town} and speak to its priest.
 QUEST_NOVITIATE_OATH,Swear the oath of the Order. Leaving it later is hard and costly.
 QUEST_NOVITIATE_SWEAR,I swear.
 QUEST_NOVITIATE_WITHDRAW,Not now.
