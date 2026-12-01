@@ -1,5 +1,6 @@
 package net.bestia.zone.boot
 
+import net.bestia.zone.cartography.marker.WardFieldMarkers
 import net.bestia.zone.cartography.poi.MapPoiIndex
 import net.bestia.zone.ecs.core.EcsWorld
 import net.bestia.zone.movement.ecs.Position
@@ -23,6 +24,7 @@ import org.springframework.stereotype.Component
 class MapPoiBootRunner(
   private val world: EcsWorld,
   private val index: MapPoiIndex,
+  private val wardFields: WardFieldMarkers,
   private val divergence: WorldObjectDivergenceRegistry,
   private val worldService: WorldService,
 ) : CommandLineRunner {
@@ -36,8 +38,10 @@ class MapPoiBootRunner(
       val position = world.get(id, Position::class) ?: return@each
 
       index.onWardStoneRaised(id, position.x * metres, position.y * metres)
+      wardFields.onStoneRaised(id, position.x * metres, position.y * metres)
     }
 
     world.onDestroy(index::onWardStoneDestroyed)
+    world.onDestroy(wardFields::onEntityDestroyed)
   }
 }
