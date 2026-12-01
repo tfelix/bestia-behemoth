@@ -23,6 +23,7 @@ import net.bestia.zone.ecs.core.testWorld
 import net.bestia.worldgen.civ.SettlementTier
 import net.bestia.worldgen.vector.Vec2d
 import net.bestia.zone.geometry.Vec3L
+import net.bestia.zone.honor.persistence.LocalHonor
 import net.bestia.zone.honor.persistence.LocalHonorRepository
 import net.bestia.zone.identity.ecs.Account
 import net.bestia.zone.identity.ecs.Master
@@ -60,8 +61,13 @@ class HonorFixture(systems: (HonorFixture) -> List<System> = { emptyList() }) {
     }
   }
 
-  private val jobs = mockk<AsyncJobExecutor>(relaxed = true)
-  private val repository = mockk<LocalHonorRepository>(relaxed = true)
+  // Runs every write on the calling thread, so a test can assert on it without waiting.
+  private val jobs = mockk<AsyncJobExecutor>(relaxed = true).also {
+    every { it.submit(any(), any()) } answers { secondArg<() -> Unit>().invoke() }
+  }
+  val repository = mockk<LocalHonorRepository>(relaxed = true).also {
+    every { it.save(any<LocalHonor>()) } answers { firstArg() }
+  }
 
   val sites = mockk<SettlementSiteIndex>().also {
     every { it.siteOf(any()) } answers {
@@ -78,14 +84,15 @@ class HonorFixture(systems: (HonorFixture) -> List<System> = { emptyList() }) {
   val localHonor = LocalHonorRegistry(repository, jobs, worldService)
   val catalog = HonorCatalog()
   val rules: HonorRules = catalog.rules
-  val service = HonorService(catalog, localHonor, sites, clock)
+
+  private val effectCatalogue = StatusEffectDefinitionRegistry().also { StatusEffectImporterBootRunner(it).run() }
+  val statusEffects = StatusEffectService(effectCatalogue, StatusEffectScriptRegistry(listOf(Aggressor(), Warded(), Dishonored(), Thief())))
+
+  val service = HonorService(catalog, localHonor, sites, statusEffects, clock)
 
   val sessions = ConnectionInfoService()
   val masters = MasterEntityResolver(sessions)
   val aggression = Aggression(masters)
-
-  private val effectCatalogue = StatusEffectDefinitionRegistry().also { StatusEffectImporterBootRunner(it).run() }
-  val statusEffects = StatusEffectService(effectCatalogue, StatusEffectScriptRegistry(listOf(Aggressor(), Warded(), Dishonored(), Thief())))
 
   val world: EcsWorld = testWorld(systems = systems(this))
 
