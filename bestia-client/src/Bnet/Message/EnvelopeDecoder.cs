@@ -79,6 +79,7 @@ namespace BestiaBehemothClient.Bnet.Message
       [Envelope.MessageOneofCase.MapMarkersChanged] = e => Map.MapMarkersChangedSMSG.FromProto(e.MapMarkersChanged),
       [Envelope.MessageOneofCase.FactionStanding] = e => Faction.FactionStandingSMSG.FromProto(e.FactionStanding),
       [Envelope.MessageOneofCase.TemplePriest] = e => Faction.TemplePriestSMSG.FromProto(e.TemplePriest),
+      [Envelope.MessageOneofCase.AtonementOffer] = e => Faction.AtonementOfferSMSG.FromProto(e.AtonementOffer),
       [Envelope.MessageOneofCase.TradeRequest] = e => Trade.TradeRequestSMSG.FromProto(e.TradeRequest),
       [Envelope.MessageOneofCase.TradeState] = e => Trade.TradeStateSMSG.FromProto(e.TradeState),
       [Envelope.MessageOneofCase.ShopOffer] = e => Shop.ShopOfferSMSG.FromProto(e.ShopOffer),

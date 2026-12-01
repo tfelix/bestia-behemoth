@@ -69,6 +69,9 @@ class GameMetrics(private val registry: MeterRegistry = SimpleMeterRegistry()) {
 
     /** What an inn takes for tending a master's bestias. */
     LODGING,
+
+    /** What a master pays at a Shrine of Atonement. */
+    ATONEMENT,
   }
 
   private val hits = Counter.builder("zone.combat.hits")
