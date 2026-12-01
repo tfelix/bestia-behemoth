@@ -1,26 +1,22 @@
 package net.bestia.zone.treasure
 
 import io.github.oshai.kotlinlogging.KotlinLogging
-import net.bestia.zone.item.ecs.MapCircles
+import net.bestia.bus.contract.MapShape
 import net.bestia.zone.treasure.persistence.TreasureMapRecord
 import net.bestia.zone.treasure.persistence.TreasureMapRecordRepository
 import org.springframework.stereotype.Service
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * Every treasure map copy that still points at a buried cache, in memory. Read on the tick by every inventory
- * sync, written by the job that draws a map, so it is a concurrent map.
+ * Every treasure map copy that still points at a buried cache, in memory. Read on the tick for the map markers,
+ * written by the job that draws a map, so it is a concurrent map.
  */
 @Service
 class TreasureMapRegistry(
   private val repository: TreasureMapRecordRepository,
-) : MapCircles {
+) {
 
   private val byCopy = ConcurrentHashMap<Long, TreasureMapRecord>()
-
-  init {
-    MapCircles.installed = this
-  }
 
   fun restoreAll() {
     byCopy.clear()
@@ -28,9 +24,10 @@ class TreasureMapRegistry(
     LOG.info { "Restored ${byCopy.size} treasure maps" }
   }
 
-  override fun of(uniqueId: Long): MapCircles.Circle? {
+  /** The search area the copy [uniqueId] draws on its holder's map, in metres. */
+  fun circleOf(uniqueId: Long): MapShape.Circle? {
     val record = byCopy[uniqueId] ?: return null
-    return MapCircles.Circle(record.centreX, record.centreY, record.radius)
+    return MapShape.Circle(record.centreX, record.centreY, record.radius)
   }
 
   fun put(record: TreasureMapRecord) {

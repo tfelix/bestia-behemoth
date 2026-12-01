@@ -48,8 +48,8 @@ message InventoryItem {
   string crafted_by = 12;
   string crafted_in = 13;
 
-  // A circle this copy draws on its holder's map, like a treasure map's search area. Unset for most items.
-  MapCircle map_circle = 14;
+  // 14 was map_circle: a treasure map's circle is a map marker now.
+  reserved 14;
 
   // This copy's own name, like a relic's. Empty for an item that has only its kind's name.
   string title = 15;
@@ -65,12 +65,5 @@ message InventoryItem {
 
   // The spells bound to this copy, like a mail sack's seal. Ended ones are left out.
   repeated HeldItemEnchantment enchantments = 19;
-}
-
-// In world metres, x east and y north like the server's coordinates.
-message MapCircle {
-  double x = 1;
-  double y = 2;
-  double radius = 3;
 }
 
