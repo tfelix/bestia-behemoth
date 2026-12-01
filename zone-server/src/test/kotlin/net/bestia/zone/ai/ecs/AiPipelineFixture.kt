@@ -29,12 +29,15 @@ import net.bestia.zone.ai.perception.GatherSense
 import net.bestia.zone.ai.perception.JobChestSense
 import net.bestia.zone.ai.perception.StationSense
 import net.bestia.zone.ai.perception.BuildSense
+import net.bestia.zone.ai.perception.TendSense
 import net.bestia.zone.ai.perception.CarrierRouteSense
 import net.bestia.zone.ai.perception.FollowSense
 import net.bestia.zone.ecs.core.ComponentClassSet
 import net.bestia.zone.ai.domain.bestia.OpenRepair
 import net.bestia.zone.ai.domain.bestia.GuildStorageDrops
 import net.bestia.zone.ai.domain.bestia.StructureRepairs
+import net.bestia.zone.ai.domain.bestia.DeviceTending
+import net.bestia.zone.ai.domain.bestia.OpenDevice
 import net.bestia.zone.ai.domain.bestia.WorkArea
 import net.bestia.zone.ai.perception.StormSense
 import net.bestia.zone.crafting.station.StationWorkers
@@ -323,6 +326,26 @@ class AiPipelineFixture(
     override fun isRepairing(world: World, bestiaId: EntityId, repair: OpenRepair) = repairing[bestiaId] == repair
   }
 
+  /** Devices a tender may see to, and which ones each tender saw to. None by default. */
+  val devicesNeedingCare = mutableListOf<OpenDevice>()
+  val tendedBy = mutableMapOf<EntityId, MutableList<Long>>()
+
+  /** A device is seen to once: tending takes it off the list, as emptying and loading a real one would. */
+  val tending = object : DeviceTending {
+    override val reads: ComponentClassSet = emptySet()
+    override val writes: ComponentClassSet = emptySet()
+    // As the harvesters do: dust is only fetched from a chest it knows, and a device that wants nothing else waits.
+    override fun needingCareIn(world: World, bestiaId: EntityId, area: WorkArea, chest: Inventory?) =
+      devicesNeedingCare.filter { area.contains(it.position) }
+        .map { if (chest == null) it.copy(fetch = emptyMap()) else it }
+        .filter { it.hasOutput || it.fetch.isNotEmpty() }
+    override fun tend(world: World, bestiaId: EntityId, device: OpenDevice): Boolean {
+      tendedBy.getOrPut(bestiaId) { mutableListOf() } += device.structureId
+      devicesNeedingCare.removeIf { it.structureId == device.structureId }
+      return true
+    }
+  }
+
   /** The master's guild as a carrier sees it: refused by default, with no steward and an empty storage. */
   var guildStanding = GuildStorageDrops.Standing.REFUSED
   var guildSteward: GuildStorageDrops.Steward? = null
@@ -366,6 +389,7 @@ class AiPipelineFixture(
     items = mockk<ItemTemplateRegistry> { every { identifierOf(any()) } answers { "item_${firstArg<Long>()}" } },
     repairs = repairs,
     guildDrops = guildDrops,
+    tending = tending,
   )
 
   /** Where a townsperson goes when they walk through a door. Readable, so a test can assert on it. */
@@ -406,6 +430,7 @@ class AiPipelineFixture(
         PlaceSense(placeLookup),
         StationSense(structureRegistry, shaftOre, stationWorkers),
         BuildSense(structureRegistry, news, repairs),
+        TendSense(chests, tending),
         CarrierRouteSense(structureRegistry, chests, bagCare, news, placeLookup, guildDrops),
         FollowSense(sessions, news),
         ShelterSense(aoi) { at, reach -> doorsteps.filter { it.distance(at) <= reach } },

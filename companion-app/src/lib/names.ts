@@ -34,6 +34,10 @@ export const JOB_TEXT: Record<string, { name: string; text: string }> = {
 		name: 'Craft',
 		text: 'Works your stations around where it was left that take any free crafter, and carries what it makes to the chest next to them.'
 	},
+	TEND: {
+		name: 'Tend',
+		text: 'Looks after your Mana Harvesters around where it was left: takes the crystals out and carries them to your nearest chest, and loads the harvesters with mana dust from that chest.'
+	},
 	MINE: {
 		name: 'Mine',
 		text: 'Digs the ore below your mining shafts around where it was left and carries it to your nearest chest.'
