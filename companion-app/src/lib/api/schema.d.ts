@@ -660,6 +660,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/companion/masters/{masterId}/map/m/{level}/{x}/{y}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["markers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/companion/masters/{masterId}/map/h/{speciesId}/{level}/{x}/{y}.png": {
         parameters: {
             query?: never;
@@ -1320,6 +1336,18 @@ export interface components {
             worldHeightMetres: number;
             /** Format: double */
             metresPerVoxel: number;
+        };
+        Marker: {
+            id: string;
+            style: string;
+            label?: string;
+            /** Format: double */
+            east?: number;
+            /** Format: double */
+            north?: number;
+            /** Format: double */
+            radius?: number;
+            points?: number[];
         };
         Letter: {
             /** Format: int64 */
@@ -2781,6 +2809,35 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["MapMeta"];
+                };
+            };
+        };
+    };
+    markers: {
+        parameters: {
+            query?: {
+                rev?: number;
+            };
+            header?: {
+                "If-None-Match"?: string;
+            };
+            path: {
+                masterId: number;
+                level: number;
+                x: number;
+                y: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Marker"][];
                 };
             };
         };
