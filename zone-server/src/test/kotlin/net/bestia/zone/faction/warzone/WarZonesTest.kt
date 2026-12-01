@@ -2,16 +2,15 @@ package net.bestia.zone.faction.warzone
 
 import io.mockk.every
 import io.mockk.mockk
-import io.mockk.verify
+import net.bestia.bus.contract.MapMarkerStyle
+import net.bestia.bus.contract.MapShape
 import net.bestia.worldgen.core.Faction
 import net.bestia.zone.battle.ProtectedZones
+import net.bestia.zone.cartography.marker.MapMarkers
 import net.bestia.zone.ecs.core.testWorld
 import net.bestia.zone.faction.FactionConfig
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.honor.FactionRivalry
-import net.bestia.zone.identity.ecs.Account
-import net.bestia.zone.identity.ecs.Master
-import net.bestia.zone.message.OutMessageProcessor
 import net.bestia.zone.world.WorldService
 import org.junit.jupiter.api.Test
 import java.time.Clock
@@ -120,28 +119,22 @@ class WarZonesTest {
   }
 
   @Test
-  fun `every master is sent the zones once, and again when they change`() {
-    val out = mockk<OutMessageProcessor>(relaxed = true)
-    val world = testWorld(systems = listOf(WarZoneSystem(warZones, out)))
-    world.createEntity { id ->
-      add(id, Account(accountId = ACCOUNT_ID))
-      add(id, Master(masterId = 1L))
-    }
-
-    world.tick(5f)
-    world.tick(5f)
-    verify(exactly = 1) { out.sendToPlayer(ACCOUNT_ID, WarZonesSMSG(emptyList())) }
+  fun `open zones are on everybody's map, and leave it when they close`() {
+    val markers = MapMarkers { true }
+    val world = testWorld(systems = listOf(WarZoneSystem(warZones, markers)))
 
     openZoneAt(Vec3L(0, 0, 0))
     world.tick(5f)
-    verify(exactly = 1) { out.sendToPlayer(ACCOUNT_ID, WarZonesSMSG(listOf(WarZonesSMSG.Circle(0.0, 0.0, 1000.0)))) }
+    val zone = markers.snapshot().markers.single()
+    assertEquals(MapMarkerStyle.WAR_ZONE, zone.style)
+    assertEquals(MapShape.Circle(0.0, 0.0, 1000.0), zone.shape)
+
+    now = now.plus(Duration.ofMinutes(31))
+    world.tick(5f)
+    assertTrue(markers.snapshot().markers.isEmpty())
   }
 
   private fun openZoneAt(at: Vec3L) {
     repeat(3) { warZones.rivalKill(at) }
-  }
-
-  private companion object {
-    const val ACCOUNT_ID = 3L
   }
 }
