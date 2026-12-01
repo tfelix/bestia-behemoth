@@ -1623,6 +1623,7 @@ recipes:
     baseSuccessChance: 1
 
   # An etching takes 1.2 · L² seconds for a Bestia of level L: craftSeconds is the factor, see Recipe.craftSeconds.
+  # The two highest gems burn a mana crystal with them, Pyrelith a Red one and Diamond a Blackstar: the gem first.
   - id: 128
     identifier: ETCH_AMETHYST
     effect: ETCH_ESSENCE
@@ -1658,6 +1659,7 @@ recipes:
     effect: ETCH_ESSENCE
     inputs:
       - { item: cut_pyrelith, amount: 1 }
+      - { item: red_mana_crystal, amount: 1 }
     skill: { skill: M_RUNIC_ETCHING, level: 1 }
     station: CARVING_TABLE
     craftSeconds: 1.2
@@ -1668,6 +1670,7 @@ recipes:
     effect: ETCH_ESSENCE
     inputs:
       - { item: cut_diamond, amount: 1 }
+      - { item: blackstar_crystal, amount: 1 }
     skill: { skill: M_RUNIC_ETCHING, level: 1 }
     station: CARVING_TABLE
     craftSeconds: 1.2
@@ -1677,6 +1680,8 @@ recipes:
   # Every input has craft-axes, so every brew is discovered. The curves are the forging ones: rank ceil(L / 10),
   # chance 0.90 - max(0, L - 10) * 0.015 (below zero above L70, as forging does), 4 + 0.3 * L seconds. Alchemy and
   # Alchemy Mastery lift the chance, and every item level above the brewer's reliable one costs 5%: CraftBonusService.
+  # The high brews take a mana crystal: Superior Mana Potion a Red one, and Quintessence - which most brews of
+  # Lv95 and up are made from - a Blackstar.
 
   - id: 480
     identifier: ALCHEMICAL_SALT
@@ -2092,7 +2097,7 @@ recipes:
     output: { item: superior_mana_potion, amount: 1 }
     inputs:
       - { item: mana_tincture, amount: 3 }
-      - { item: frost_crystal, amount: 1 }
+      - { item: red_mana_crystal, amount: 1 }
       - { item: crystal_vial, amount: 1 }
     skill: { skill: M_ALCHEMY, level: 8 }
     station: ALCHEMY_LABORATORY
@@ -2163,7 +2168,7 @@ recipes:
     effect: PRODUCE
     output: { item: quintessence, amount: 1 }
     inputs:
-      - { item: pure_mana_essence, amount: 2 }
+      - { item: blackstar_crystal, amount: 1 }
       - { item: star_core, amount: 1 }
       - { item: alkahest, amount: 1 }
       - { item: crystal_vial, amount: 1 }
@@ -3169,3 +3174,196 @@ recipes:
     skill: { skill: M_MANA_HARVESTER, level: 1 }
     craftSeconds: 20.0
     baseSuccessChance: 1
+
+  # --- Manaflow Expert: crystals shaped into parts at a Gem Cut Station --------------------------------
+  # A rank shapes crystals up to one tier above it: Blue at Lv1, Yellow 2, Red 3, Blackstar 4, Eternity and
+  # Riftborn 5. Every part is discovered.
+
+  - id: 595
+    identifier: BLUE_TRAP_CORE
+    effect: PRODUCE
+    output: { item: blue_trap_core, amount: 1 }
+    inputs:
+      - { item: blue_mana_crystal, amount: 1 }
+      - { item: copper_ingot, amount: 1 }
+    skill: { skill: M_MANAFLOW_EXPERT, level: 1 }
+    station: GEM_CUT_STATION
+    craftSeconds: 15.0
+    baseSuccessChance: 0.85
+
+  - id: 596
+    identifier: RED_TRAP_CORE
+    effect: PRODUCE
+    output: { item: red_trap_core, amount: 1 }
+    inputs:
+      - { item: red_mana_crystal, amount: 1 }
+      - { item: copper_ingot, amount: 2 }
+    skill: { skill: M_MANAFLOW_EXPERT, level: 3 }
+    station: GEM_CUT_STATION
+    craftSeconds: 30.0
+    baseSuccessChance: 0.65
+
+  - id: 597
+    identifier: BLACKSTAR_TRAP_CORE
+    effect: PRODUCE
+    output: { item: blackstar_trap_core, amount: 1 }
+    inputs:
+      - { item: blackstar_crystal, amount: 1 }
+      - { item: copper_ingot, amount: 3 }
+    skill: { skill: M_MANAFLOW_EXPERT, level: 4 }
+    station: GEM_CUT_STATION
+    craftSeconds: 40.0
+    baseSuccessChance: 0.5
+
+  - id: 598
+    identifier: BLUE_ALTAR_FOCUS
+    effect: PRODUCE
+    output: { item: blue_altar_focus, amount: 1 }
+    inputs:
+      - { item: blue_mana_crystal, amount: 2 }
+      - { item: glass, amount: 1 }
+    skill: { skill: M_MANAFLOW_EXPERT, level: 1 }
+    station: GEM_CUT_STATION
+    craftSeconds: 20.0
+    baseSuccessChance: 0.8
+
+  - id: 599
+    identifier: YELLOW_ALTAR_FOCUS
+    effect: PRODUCE
+    output: { item: yellow_altar_focus, amount: 1 }
+    inputs:
+      - { item: yellow_mana_crystal, amount: 2 }
+      - { item: silver_ingot, amount: 1 }
+    skill: { skill: M_MANAFLOW_EXPERT, level: 2 }
+    station: GEM_CUT_STATION
+    craftSeconds: 25.0
+    baseSuccessChance: 0.7
+
+  - id: 600
+    identifier: RED_ALTAR_FOCUS
+    effect: PRODUCE
+    output: { item: red_altar_focus, amount: 1 }
+    inputs:
+      - { item: red_mana_crystal, amount: 2 }
+      - { item: gold_bar, amount: 1 }
+    skill: { skill: M_MANAFLOW_EXPERT, level: 3 }
+    station: GEM_CUT_STATION
+    craftSeconds: 30.0
+    baseSuccessChance: 0.6
+
+  - id: 601
+    identifier: BLACKSTAR_ALTAR_FOCUS
+    effect: PRODUCE
+    output: { item: blackstar_altar_focus, amount: 1 }
+    inputs:
+      - { item: blackstar_crystal, amount: 2 }
+      - { item: mithril_ingot, amount: 1 }
+    skill: { skill: M_MANAFLOW_EXPERT, level: 4 }
+    station: GEM_CUT_STATION
+    craftSeconds: 40.0
+    baseSuccessChance: 0.5
+
+  - id: 602
+    identifier: ETERNITY_ALTAR_FOCUS
+    effect: PRODUCE
+    output: { item: eternity_altar_focus, amount: 1 }
+    inputs:
+      - { item: crystal_of_eternity, amount: 1 }
+      - { item: mithril_ingot, amount: 1 }
+    skill: { skill: M_MANAFLOW_EXPERT, level: 5 }
+    station: GEM_CUT_STATION
+    craftSeconds: 50.0
+    baseSuccessChance: 0.4
+
+  # The Riftborn shard will not hold still on its own: it is fused to a Crystal of Eternity.
+  - id: 603
+    identifier: RIFTBORN_ALTAR_FOCUS
+    effect: PRODUCE
+    output: { item: riftborn_altar_focus, amount: 1 }
+    inputs:
+      - { item: primordial_riftborn_crystal, amount: 1 }
+      - { item: crystal_of_eternity, amount: 1 }
+    skill: { skill: M_MANAFLOW_EXPERT, level: 5 }
+    station: GEM_CUT_STATION
+    craftSeconds: 60.0
+    baseSuccessChance: 0.3
+
+  # Teleport burns one rune a cast, so a carving makes two.
+  - id: 604
+    identifier: TELEPORT_RUNE
+    effect: PRODUCE
+    output: { item: teleport_rune, amount: 2 }
+    inputs:
+      - { item: cut_stone, amount: 1 }
+      - { item: blue_mana_crystal, amount: 1 }
+    skill: { skill: M_MANAFLOW_EXPERT, level: 1 }
+    station: GEM_CUT_STATION
+    craftSeconds: 10.0
+    baseSuccessChance: 0.85
+
+  - id: 605
+    identifier: PORTAL_RUNE
+    effect: PRODUCE
+    output: { item: portal_rune, amount: 1 }
+    inputs:
+      - { item: cut_stone, amount: 2 }
+      - { item: yellow_mana_crystal, amount: 1 }
+    skill: { skill: M_MANAFLOW_EXPERT, level: 2 }
+    station: GEM_CUT_STATION
+    craftSeconds: 20.0
+    baseSuccessChance: 0.7
+
+  # --- Traps, built at a Workbench by a master who knows Trapping -----------------------------------------
+  # The plain Bestia Trap is a starter blueprint, so Trapping shows in a Workbench's window; the three stronger ones
+  # are discovered, and each is built around a Manaflow Expert's trap core.
+
+  - id: 606
+    identifier: BESTIA_TRAP
+    effect: PRODUCE
+    output: { item: bestia_trap, amount: 1 }
+    inputs:
+      - { item: plank, amount: 2 }
+      - { item: mana_crystal, amount: 1 }
+    skill: { skill: M_TRAPPING, level: 1 }
+    station: WORKBENCH
+    craftSeconds: 10.0
+    baseSuccessChance: 0.9
+
+  - id: 607
+    identifier: SUPER_TRAP
+    effect: PRODUCE
+    output: { item: super_trap, amount: 1 }
+    inputs:
+      - { item: blue_trap_core, amount: 1 }
+      - { item: bronze_ingot, amount: 2 }
+      - { item: plank, amount: 2 }
+    skill: { skill: M_TRAPPING, level: 2 }
+    station: WORKBENCH
+    craftSeconds: 20.0
+    baseSuccessChance: 0.8
+
+  - id: 608
+    identifier: MEGA_TRAP
+    effect: PRODUCE
+    output: { item: mega_trap, amount: 1 }
+    inputs:
+      - { item: steel_ingot, amount: 2 }
+      - { item: silver_ingot, amount: 1 }
+      - { item: red_trap_core, amount: 1 }
+    skill: { skill: M_TRAPPING, level: 3 }
+    station: WORKBENCH
+    craftSeconds: 30.0
+    baseSuccessChance: 0.7
+
+  - id: 609
+    identifier: MASTER_TRAP
+    effect: PRODUCE
+    output: { item: master_trap, amount: 1 }
+    inputs:
+      - { item: blackiron_ingot, amount: 2 }
+      - { item: mithril_ingot, amount: 1 }
+      - { item: blackstar_trap_core, amount: 1 }
+    skill: { skill: M_TRAPPING, level: 4 }
+    station: WORKBENCH
+    craftSeconds: 40.0
+    baseSuccessChance: 0.6

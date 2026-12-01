@@ -1,5 +1,6 @@
 package net.bestia.zone.scenarios
 
+import net.bestia.bnet.proto.OperationErrorProto.OpError
 import net.bestia.zone.crafting.RecipeRegistry
 import net.bestia.zone.account.AccountFactory
 import net.bestia.zone.account.BodyType
@@ -179,6 +180,20 @@ class CarvingTableEtchingScenarios : BestiaNoSocketScenario(autoClientConnect = 
     assertTrue(parcelItems().any { it.second == Essence(blob, GemTier.AMETHYST) }, "the Essence Gem waits at the post")
   }
 
+  @Test
+  @Order(4)
+  fun `a Pyrelith etching without its Red crystal is refused, and the gem stays in the bag`() {
+    val etchPyrelith = recipes.ofIdentifier("ETCH_PYRELITH")!!.id
+    world.modify(masterEntity()) { id -> get(id, Inventory::class)!!.addItem(Inventory.Item(CUT_PYRELITH, 1, weight = 1)) }
+
+    var refusal: OpError? = null
+    world.modify(masterEntity()) { id -> refusal = etchings.start(this, id, TABLE_ID, etchPyrelith, bestias[1]) }
+
+    assertEquals(OpError.CRAFT_MISSING_MATERIALS, refusal)
+    val held = world.read { get(masterEntity(), Inventory::class)!!.getItems().filter { it.itemId == CUT_PYRELITH } }
+    assertEquals(1, held.sumOf { it.amount })
+  }
+
   /** Item id and held essence of everything waiting at the post for the master. */
   private fun parcelItems(): List<Pair<Long, Essence?>> {
     return transactions.execute {
@@ -196,5 +211,6 @@ class CarvingTableEtchingScenarios : BestiaNoSocketScenario(autoClientConnect = 
     const val LOGIN_ACCOUNT_ID = 62L
     const val TABLE_ID = 9100L
     const val CUT_AMETHYST = 136L
+    const val CUT_PYRELITH = 139L
   }
 }

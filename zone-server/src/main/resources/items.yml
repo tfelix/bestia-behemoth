@@ -2653,7 +2653,7 @@ items:
     description: |
       A mana crystal with a cool blue glow, the commonest kind. Endow burns one to carry an element into a weapon.
 
-  # What Teleport and Warp Portal burn. The GM item command is their only source until crafting can make them.
+  # What Teleport and Warp Portal burn. A Manaflow Expert carves them at a Gem Cut Station.
   - id: 196
     item-db-name: teleport_rune
     base-level: 30
@@ -2670,7 +2670,7 @@ items:
     material: STONE
     description: A heavy stone carved with a rune that holds a door open. Warp Portal burns one.
 
-  # What Spell Inscription writes an attack onto. The GM item command is its only source until crafting can make it.
+  # What Spell Inscription writes an attack onto. A Scribe makes it from parchment and Shimmering Ink.
   - id: 198
     item-db-name: blank_spell_scroll
     base-level: 40
@@ -11642,7 +11642,7 @@ items:
 
   - id: 619
     item-db-name: master_trap
-    base-level: 60
+    base-level: 80
     weight: 200
     type: USABLE
     material: METAL
@@ -13962,3 +13962,96 @@ items:
       Copper coils, a stoppered glass vessel and a squat stone foot, packed in straw.
 
       Set it down and it becomes a Mana Harvester: load it with mana dust, and it grows mana crystals out of the mana in the air around it.
+
+  # --- Manaflow Expert's parts, shaped from mana crystals at a Gem Cut Station ---------------------------
+  # A trap core is the caged crystal a stronger trap is built around: Super (Blue), Mega (Red), Master (Blackstar).
+  - id: 810
+    item-db-name: blue_trap_core
+    base-level: 20
+    weight: 20
+    type: ETC
+    material: CRYSTAL
+    craft-axes: { STATE: 1.0, INTEGRITY: 0.3, HEFT: 0.2, ARCANE: 0.5, COMPLEXITY: 0.5 }
+    description: |
+      A Blue mana crystal ground to a bead and caged in copper wire. Squeeze the cage and it hums.
+
+  - id: 811
+    item-db-name: red_trap_core
+    base-level: 60
+    weight: 25
+    type: ETC
+    material: CRYSTAL
+    craft-axes: { STATE: 1.0, INTEGRITY: 0.4, HEFT: 0.3, EDGE: 0.2, VITALITY: -0.2, ARCANE: 0.7, COMPLEXITY: 0.6 }
+    description: |
+      A Red mana crystal in a double cage of copper. It is warm to hold and pulls faintly at anything alive.
+
+  - id: 812
+    item-db-name: blackstar_trap_core
+    base-level: 80
+    weight: 30
+    type: ETC
+    material: CRYSTAL
+    craft-axes: { STATE: 1.0, INTEGRITY: 0.5, HEFT: 0.3, EDGE: 0.2, VITALITY: -0.5, ARCANE: 0.8, COMPLEXITY: 0.7 }
+    description: |
+      A Blackstar crystal held in three copper cages, one inside the other. Even the inner cage seems to lean towards it.
+
+  # An Altar Focus is what the Magic Artisan's altar binds an enchantment through. Its tier is its crystal's.
+  - id: 813
+    item-db-name: blue_altar_focus
+    base-level: 20
+    weight: 10
+    type: ETC
+    material: CRYSTAL
+    craft-axes: { STATE: 1.0, INTEGRITY: 0.0, HEFT: -0.1, ARCANE: 0.6, COMPLEXITY: 0.4 }
+    description: |
+      Two Blue crystals ground into one lens and set in clear glass. Light passing through it comes out cooler.
+
+  - id: 814
+    item-db-name: yellow_altar_focus
+    base-level: 40
+    weight: 12
+    type: ETC
+    material: CRYSTAL
+    craft-axes: { STATE: 1.0, INTEGRITY: 0.3, HEFT: 0.0, VITALITY: 0.3, ARCANE: 0.8, COMPLEXITY: 0.5 }
+    description: |
+      A lens of Yellow crystal in a silver ring. It throws a little warm light of its own in the dark.
+
+  - id: 815
+    item-db-name: red_altar_focus
+    base-level: 60
+    weight: 14
+    type: ETC
+    material: CRYSTAL
+    craft-axes: { STATE: 1.0, INTEGRITY: 0.4, HEFT: 0.3, EDGE: 0.2, VITALITY: -0.2, ARCANE: 0.8, COMPLEXITY: 0.5 }
+    description: |
+      A lens of Red crystal set in gold. Look through it long enough and everything takes on the colour of embers.
+
+  - id: 816
+    item-db-name: blackstar_altar_focus
+    base-level: 80
+    weight: 14
+    type: ETC
+    material: CRYSTAL
+    craft-axes: { STATE: 1.0, INTEGRITY: 0.6, HEFT: -0.2, EDGE: 0.3, VITALITY: -0.4, ARCANE: 0.9, COMPLEXITY: 0.6 }
+    description: |
+      A lens of Blackstar crystal in a thin mithril ring. Through it, the stars look closer than they should.
+
+  - id: 817
+    item-db-name: eternity_altar_focus
+    base-level: 100
+    weight: 15
+    type: ETC
+    material: CRYSTAL
+    craft-axes: { STATE: 1.0, INTEGRITY: 0.9, HEFT: -0.2, EDGE: 0.2, VITALITY: 0.3, ARCANE: 1.0, COMPLEXITY: 0.6 }
+    description: |
+      A Crystal of Eternity cut into a lens and ringed in mithril. It is never warm and never cold, whatever the weather.
+
+  - id: 818
+    item-db-name: riftborn_altar_focus
+    base-level: 120
+    weight: 15
+    type: ETC
+    material: CRYSTAL
+    craft-axes: { STATE: 1.0, INTEGRITY: 0.2, HEFT: -0.1, EDGE: 0.2, VITALITY: 0.2, ARCANE: 1.0, COMPLEXITY: 0.8 }
+    description: |
+      A Primordial Riftborn shard fused to a Crystal of Eternity, the only thing that holds it still. Its edges blur if you stare at them.

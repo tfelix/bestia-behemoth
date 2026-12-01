@@ -61,6 +61,10 @@ class DiscoverableContentTest {
       "STORMGRILLED_RAY_WING",
       // Mana crystals and what the Scribe writes on.
       "BLACKSTAR_CRYSTAL", "BLANK_SPELL_SCROLL",
+      // Manaflow Expert's parts and runes, and the traps built around its cores.
+      "BLUE_TRAP_CORE", "RED_TRAP_CORE", "BLACKSTAR_TRAP_CORE", "BLUE_ALTAR_FOCUS", "YELLOW_ALTAR_FOCUS",
+      "RED_ALTAR_FOCUS", "BLACKSTAR_ALTAR_FOCUS", "ETERNITY_ALTAR_FOCUS", "RIFTBORN_ALTAR_FOCUS", "TELEPORT_RUNE",
+      "PORTAL_RUNE", "SUPER_TRAP", "MEGA_TRAP", "MASTER_TRAP",
     )
 
     assertTrue(gear.size >= 340, "expected the whole equipment catalogue, found ${gear.size}")

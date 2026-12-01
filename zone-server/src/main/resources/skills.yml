@@ -246,11 +246,6 @@ skills:
       Higher crystals at Lv.3, 5, 7 and 9
       One more harvester at Lv.4, Lv.7 and Lv.10
 
-      Level 1 enables you to place a Mana Harvester
-      `-5%/lv` harvesting time
-      `+3%/lv` crystal yield
-      One more active harvester at Lv.4, Lv.7 and Lv.10
-
   - id: 17
     identifier: M_MANAFLOW_EXPERT
     script: ManaflowExpert
@@ -259,13 +254,13 @@ skills:
     manaCost: 22
     castTime: 10.0
     description: |
-      Refine the raw and unstable mana crystals harvested by a Mana Harvester into the finest
-      arcane raw materials used to build powerful magic artifacts. A crystal above your max
-      crystal level cannot be refined.
+      Shape mana crystals at a Gem Cut Station into the parts magic is built from: trap cores for
+      the stronger Bestia traps, Altar Foci for the Magic Artisan, and the runes Teleport and Warp
+      Portal burn. Every part is discovered.
 
-      Level 1 enables you to place a Crystal Lathe
       `+4%/lv` success chance
-      `+20 crystal lv/lv` max crystal level, 100+ at max rank
+      Shapes crystals up to Blue at Lv.1, Yellow at Lv.2, Red at Lv.3, Blackstar at Lv.4, and
+      Eternity and Riftborn at Lv.5
 
   - id: 18
     identifier: M_RUNIC_ETCHING
@@ -413,6 +408,8 @@ skills:
       of every Bestia trap the master throws.
 
       `+6%/lv` catch chance
+      Builds traps at a Workbench: the Bestia Trap at Lv.1, and the Super Trap at Lv.2, the Mega
+      Trap at Lv.3 and the Master Trap at Lv.4 once discovered
 
   - id: 30
     identifier: M_EXPERT_TAMING

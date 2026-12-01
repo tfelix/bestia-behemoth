@@ -2317,3 +2317,21 @@ MANA_HARVESTER_KIT,Mana Harvester Kit
 MANA_HARVESTER_KIT_DESC,"Copper coils, a stoppered glass vessel and a squat stone foot, packed in straw.
 
 Set it down and it becomes a Mana Harvester: load it with mana dust, and it grows mana crystals out of the mana in the air around it."
+BLUE_TRAP_CORE,Blue Trap Core
+BLUE_TRAP_CORE_DESC,A Blue mana crystal ground to a bead and caged in copper wire. Squeeze the cage and it hums.
+RED_TRAP_CORE,Red Trap Core
+RED_TRAP_CORE_DESC,A Red mana crystal in a double cage of copper. It is warm to hold and pulls faintly at anything alive.
+BLACKSTAR_TRAP_CORE,Blackstar Trap Core
+BLACKSTAR_TRAP_CORE_DESC,"A Blackstar crystal held in three copper cages, one inside the other. Even the inner cage seems to lean towards it."
+BLUE_ALTAR_FOCUS,Blue Altar Focus
+BLUE_ALTAR_FOCUS_DESC,Two Blue crystals ground into one lens and set in clear glass. Light passing through it comes out cooler.
+YELLOW_ALTAR_FOCUS,Yellow Altar Focus
+YELLOW_ALTAR_FOCUS_DESC,A lens of Yellow crystal in a silver ring. It throws a little warm light of its own in the dark.
+RED_ALTAR_FOCUS,Red Altar Focus
+RED_ALTAR_FOCUS_DESC,A lens of Red crystal set in gold. Look through it long enough and everything takes on the colour of embers.
+BLACKSTAR_ALTAR_FOCUS,Blackstar Altar Focus
+BLACKSTAR_ALTAR_FOCUS_DESC,"A lens of Blackstar crystal in a thin mithril ring. Through it, the stars look closer than they should."
+ETERNITY_ALTAR_FOCUS,Eternity Altar Focus
+ETERNITY_ALTAR_FOCUS_DESC,"A Crystal of Eternity cut into a lens and ringed in mithril. It is never warm and never cold, whatever the weather."
+RIFTBORN_ALTAR_FOCUS,Riftborn Altar Focus
+RIFTBORN_ALTAR_FOCUS_DESC,"A Primordial Riftborn shard fused to a Crystal of Eternity, the only thing that holds it still. Its edges blur if you stare at them."

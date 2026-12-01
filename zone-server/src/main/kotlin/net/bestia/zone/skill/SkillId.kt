@@ -57,6 +57,9 @@ enum class SkillId {
   // Artificer: the Mana Harvester's rank caps the crystals it grows and how many harvesters may stand.
   M_MANA_HARVESTER,
 
+  // Manaflow Expert: shapes crystals into parts at a Gem Cut Station, +4% success a rank (CraftBonusService).
+  M_MANAFLOW_EXPERT,
+
   // Weather: EnvironmentalExposureSystem widens the comfortable band with one, WeatherPublisher
   // buys forecast reach with the other.
   M_WEATHER_RESISTANCE,
