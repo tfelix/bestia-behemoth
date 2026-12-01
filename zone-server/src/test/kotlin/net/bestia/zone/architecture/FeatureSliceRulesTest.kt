@@ -140,7 +140,7 @@ class FeatureSliceRulesTest {
       "identity", "aoi", "entity", "logout", "navigation", "movement", "world", "text", "chronicle", "structure", "water", "script", "place", "skill",
       "dialog", "battle", "workexp", "weather", "ground", "item", "fact", "quest", "bestia", "spoor", "prop", "settlement", "casting", "emote", "travel", "ai", "spawn", "worldboss",
       "account", "party", "guild", "compendium", "economy", "crafting", "cartography", "treasure", "townsfolk", "honor", "postal", "keepsake", "master", "respawn", "inn", "trade", "auction", "blackboard", "questgen", "prose", "worldevent",
-      "doomsday", "stronghold", "capture", "spellscroll", "teleport", "spellbinding", "scry", "breeding", "bestiastorage", "etching", "fishing", "faction", "atonement", "chat", "poi", "control", "companion", "socket", "metrics", "engine", "boot",
+      "doomsday", "stronghold", "capture", "spellscroll", "teleport", "spellbinding", "scry", "breeding", "bestiastorage", "etching", "artificer", "fishing", "faction", "atonement", "chat", "poi", "control", "companion", "socket", "metrics", "engine", "boot",
     )
   }
 }

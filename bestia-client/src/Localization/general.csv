@@ -1925,3 +1925,5 @@ DEVICE_PAUSE_OUTPUT_FULL,"Full: take something out, and it goes on."
 DEVICE_PAUSE_NO_INPUT,Nothing loaded to work on.
 DEVICE_PAUSE_NO_MANA,The land here holds too little mana.
 DEVICE_PAUSE_NO_BESTIA_SLOT,"Ready, but you have no free bestia slot."
+ERROR_HARVESTER_LIMIT,You already run as many Mana Harvesters as your level allows (%s). A higher Mana Harvester level lets you run more.
+DEVICE_TITLE_MANA_HARVESTER,Mana Harvester

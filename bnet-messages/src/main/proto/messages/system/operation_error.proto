@@ -710,6 +710,9 @@ enum OpError {
   DEVICE_INPUT_FULL = 479;
   // The bag cannot carry what would come out of the device.
   DEVICE_NO_ROOM = 480;
+  // The master already runs as many Mana Harvesters as their Mana Harvester level allows.
+  // args: [0] how many that is.
+  HARVESTER_LIMIT = 481;
 }
 
 message OperationError {

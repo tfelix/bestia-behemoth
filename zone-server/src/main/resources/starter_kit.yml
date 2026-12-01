@@ -134,3 +134,5 @@ blueprints:
   - CUT_OPAL
   # A one-step tool for mana dust; its point would sit on the loose stone itself, so it is given rather than found.
   - CRYSTAL_GRINDER
+  # The Mana Harvester kit comes with the skill, like every station kit.
+  - MANA_HARVESTER_KIT

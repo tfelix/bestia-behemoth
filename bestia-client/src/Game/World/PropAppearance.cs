@@ -944,7 +944,15 @@ namespace BestiaBehemothClient.Game.World
       {
         PlaceholderWidth = 1.2f, PlaceholderColour = new Color(0.92f, 0.90f, 0.98f), StructureHeight = 2.5f,
         PlaceholderGlow = 0.5f, Action = PropAction.Use
-      } // ATONEMENT_SHRINE
+      }, // ATONEMENT_SHRINE
+
+      // An Artificer's Mana Harvester: a slim, faintly glowing blue column until it has a model. Clicking it opens its
+      // device window.
+      new Kind
+      {
+        PlaceholderWidth = 1.0f, PlaceholderColour = new Color(0.36f, 0.52f, 0.78f), StructureHeight = 2f,
+        PlaceholderGlow = 0.5f, Action = PropAction.Use
+      } // MANA_HARVESTER
     };
 
     /// <summary>

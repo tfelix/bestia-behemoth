@@ -23,8 +23,12 @@ import net.bestia.zone.message.AccountTaskExecutor
 import net.bestia.zone.prop.PlayerStructureRegistry
 import net.bestia.zone.prop.StructureEntry
 import net.bestia.zone.prop.chest.ChestStorages
+import net.bestia.zone.prop.device.DevicePause
+import net.bestia.zone.prop.device.DeviceService
+import net.bestia.zone.prop.device.DeviceView
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
+import java.time.Clock
 
 /**
  * The master's crafting stations, from the companion app: their queues and workers, and queueing, cancelling,
@@ -46,6 +50,8 @@ class WorkshopCommands(
   private val playerBestias: PlayerBestiaRepository,
   private val plane: MapPlane,
   private val inbox: AccountTaskExecutor,
+  private val devices: DeviceService,
+  private val clock: Clock = Clock.systemUTC(),
 ) {
 
   fun list(correlationId: String, accountId: Long, query: ZoneQuery.Workshop): BusReply {
@@ -114,7 +120,8 @@ class WorkshopCommands(
       val stations = structures.all()
         .filter { it.ownerMasterId == masterId && it.kind in stationKinds && !it.isUnderConstruction }
         .sortedBy { it.id }
-      ZoneAnswer.Workshop(stations.map { stationOf(it, crafter) })
+      val owned = devices.viewsOf(this, masterId).map { (entry, view) -> deviceOf(entry, view) }
+      ZoneAnswer.Workshop(stations.map { stationOf(it, crafter) }, owned)
     }
   }
 
@@ -140,6 +147,24 @@ class WorkshopCommands(
       pause = work.peek(station.id)?.pause?.takeIf { it != StationPause.NONE }?.name,
       hasChest = chest != null,
       affordable = if (chest != null && crafter != null) affordable(station, crafter, chests.contentsOf(chest.id)) else emptyList(),
+    )
+  }
+
+  private fun deviceOf(device: StructureEntry, view: DeviceView): ZoneAnswer.Workshop.DeviceProgress {
+    val now = clock.millis()
+    val job = view.jobs.firstOrNull()
+
+    return ZoneAnswer.Workshop.DeviceProgress(
+      id = device.id,
+      kind = device.kind.name,
+      eastMetres = plane.eastMetres(device.position),
+      northMetres = plane.northMetres(device.position),
+      inputs = view.inputs.map { ZoneAnswer.Workshop.DeviceSlot(items.identifierOf(it.itemId), it.amount, it.capacity) },
+      output = view.output.map { ZoneAnswer.Workshop.DeviceSlot(items.identifierOf(it.itemId), it.amount, 0) },
+      outputCapacity = view.outputCapacity,
+      jobStartedAtEpochMs = job?.let { now - it.doneMillis },
+      jobReadyAtEpochMs = job?.let { now - it.doneMillis + it.totalMillis },
+      pause = view.pause.takeIf { it != DevicePause.NONE }?.name,
     )
   }
 

@@ -3156,3 +3156,16 @@ recipes:
     station: WORKBENCH
     craftSeconds: 5.0
     baseSuccessChance: 1
+
+  # The Artificer's harvester. Copper to draw the mana, glass to hold it, and a crystal to start it.
+  - id: 594
+    identifier: MANA_HARVESTER_KIT
+    effect: PRODUCE
+    output: { item: mana_harvester_kit, amount: 1 }
+    inputs:
+      - { item: copper_ingot, amount: 4 }
+      - { item: glass, amount: 2 }
+      - { item: mana_crystal, amount: 2 }
+    skill: { skill: M_MANA_HARVESTER, level: 1 }
+    craftSeconds: 20.0
+    baseSuccessChance: 1

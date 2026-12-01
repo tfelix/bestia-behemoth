@@ -1,0 +1,50 @@
+package net.bestia.zone.artificer.harvester
+
+import io.github.oshai.kotlinlogging.KotlinLogging
+import net.bestia.zone.artificer.persistence.HarvesterRow
+import net.bestia.zone.artificer.persistence.HarvesterRowRepository
+import net.bestia.zone.persistence.AsyncJobExecutor
+import org.springframework.stereotype.Service
+
+/** Every Mana Harvester's state for the tick, written through to its row off it, as `Incubators` does. */
+@Service
+class Harvesters(
+  private val rows: HarvesterRowRepository,
+  private val asyncJobExecutor: AsyncJobExecutor,
+) {
+
+  private val byStructure = HashMap<Long, Harvester>()
+
+  fun of(structureId: Long): Harvester = byStructure[structureId] ?: Harvester(structureId)
+
+  fun all(): Collection<Harvester> = byStructure.values
+
+  fun put(harvester: Harvester) {
+    byStructure[harvester.structureId] = harvester
+
+    val row = HarvesterRow.of(harvester)
+    asyncJobExecutor.submit(harvester.structureId) { rows.save(row) }
+  }
+
+  fun remove(structureId: Long) {
+    byStructure.remove(structureId) ?: return
+    asyncJobExecutor.submit(structureId) { rows.deleteById(structureId) }
+  }
+
+  /** Boot-time only, before the tick starts. Rows of harvesters no longer standing are dropped. */
+  fun loadAll(isStanding: (Long) -> Boolean) {
+    for (row in rows.findAll()) {
+      if (!isStanding(row.structureId)) {
+        rows.delete(row)
+        continue
+      }
+      byStructure[row.structureId] = row.toHarvester()
+    }
+
+    LOG.info { "Loaded ${byStructure.size} mana harvester(s)" }
+  }
+
+  private companion object {
+    val LOG = KotlinLogging.logger { }
+  }
+}

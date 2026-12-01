@@ -377,8 +377,32 @@ sealed interface ZoneAnswer {
     data class Incident(val kind: String, val atEpochMs: Long, val reason: String?, val place: String?)
   }
 
-  /** A master's crafting stations, nearest the master's home first. */
-  data class Workshop(val stations: List<StationView>) : ZoneAnswer {
+  /**
+   * A master's crafting stations, nearest the master's home first, and the devices they load and come back to later,
+   * such as Mana Harvesters, with how far each has got.
+   */
+  data class Workshop(val stations: List<StationView>, val devices: List<DeviceProgress> = emptyList()) : ZoneAnswer {
+
+    /**
+     * A device as its window shows it. [inputs] and [output] name items by identifier. [jobStartedAtEpochMs] and
+     * [jobReadyAtEpochMs] bracket what it works on now, both null while it works on nothing. [pause] says why it
+     * stands still, if it does: OUTPUT_FULL, NO_INPUT, NO_MANA or NO_BESTIA_SLOT.
+     */
+    data class DeviceProgress(
+      val id: Long,
+      val kind: String,
+      val eastMetres: Double,
+      val northMetres: Double,
+      val inputs: List<DeviceSlot>,
+      val output: List<DeviceSlot>,
+      val outputCapacity: Int,
+      val jobStartedAtEpochMs: Long?,
+      val jobReadyAtEpochMs: Long?,
+      val pause: String?,
+    )
+
+    /** [item] is null for an empty input. [capacity] is 0 for an output stack, whose room is the output's. */
+    data class DeviceSlot(val item: String?, val amount: Int, val capacity: Int)
 
     /**
      * [kind] as the structure names it. [worker] is OWNER, BESTIA ([workerBestiaId]) or ANY_FREE_CRAFTER. [pause] says

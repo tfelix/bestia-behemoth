@@ -23,6 +23,8 @@ object BuildingPlaces {
     StaticEntityKind.WORKBENCH,
     StaticEntityKind.MANA_CIRCLE,
     StaticEntityKind.OBSERVATION_OUTPOST,
+    // A Mana Harvester goes where the mana is, and that is rarely in a town.
+    StaticEntityKind.MANA_HARVESTER,
     // A Stronghold stands at an Empyrite Seed, which lies at least 1 km from any town.
     StaticEntityKind.EMPYRITE_SITE,
     // A temple keeps its own distance from towns, see TemplePlacement.

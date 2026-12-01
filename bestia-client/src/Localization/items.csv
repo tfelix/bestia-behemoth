@@ -2313,3 +2313,7 @@ CRYSTAL_GRINDER,Crystal Grinder
 CRYSTAL_GRINDER_DESC,"A small stone mortar with a rough pestle, good for one crystal.
 
 Use it to grind a Mana Crystal from your bag into three Mana Dust. The grinder wears out doing it."
+MANA_HARVESTER_KIT,Mana Harvester Kit
+MANA_HARVESTER_KIT_DESC,"Copper coils, a stoppered glass vessel and a squat stone foot, packed in straw.
+
+Set it down and it becomes a Mana Harvester: load it with mana dust, and it grows mana crystals out of the mana in the air around it."

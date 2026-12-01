@@ -141,6 +141,7 @@ namespace BestiaBehemothClient.Game.World
         "OBSERVATION_OUTPOST" => 104,
         "TEMPLE_SITE" => 107,
         "MINT" => 105,
+        "MANA_HARVESTER" => 109,
         "STRUCTURE_WALL" => Mesh.StructurePieces.Wall,
         "STRUCTURE_FLOOR" => Mesh.StructurePieces.Floor,
         "STRUCTURE_STAIRS" => Mesh.StructurePieces.Stairs,

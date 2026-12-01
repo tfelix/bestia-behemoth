@@ -236,9 +236,15 @@ skills:
     castTime: 10.0
     cooldown: 30
     description: |
-      Build and operate Mana Harvesters which channel mana from the environment into raw
-      crystals - the source of magic for many use cases. Yield follows the local mana
-      concentration, so where a harvester stands matters as much as its rank.
+      Build and run Mana Harvesters, which grow mana crystals out of mana dust and the mana in the air
+      around them. The richer the land in mana, the faster they grow, and every crystal takes its mana
+      out of the land.
+
+      Level 1 lets you make a Mana Harvester Kit
+      `-5%/lv` time per crystal
+      `+3%/lv` chance of a second crystal
+      Higher crystals at Lv.3, 5, 7 and 9
+      One more harvester at Lv.4, Lv.7 and Lv.10
 
       Level 1 enables you to place a Mana Harvester
       `-5%/lv` harvesting time

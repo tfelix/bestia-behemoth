@@ -15,6 +15,7 @@
  - ACTIONS wave 11: BlastFuseSystem [EveryTick]
  - ACTIONS wave 11: CastingSystem [EveryTick]
  - ACTIONS wave 11: CraftingSystem [EveryTick]
+ - ACTIONS wave 11: HarvesterSystem [EverySeconds(seconds=1.0)]
  - ACTIONS wave 11: IncubatorSystem [EverySeconds(seconds=1.0)]
  - ACTIONS wave 11: RespawnSystem [EveryTick]
  - ACTIONS wave 11: RitualSystem [EveryTick]

@@ -36,6 +36,13 @@ class DeviceService(
     return null
   }
 
+  /** Every finished device [masterId] owns, wherever it stands, as its window would show it. For the companion app. */
+  fun viewsOf(world: World, masterId: Long): List<Pair<StructureEntry, DeviceView>> =
+    structures.all()
+      .filter { it.ownerMasterId == masterId && !it.isUnderConstruction }
+      .sortedBy { it.id }
+      .mapNotNull { entry -> byKind[entry.kind]?.let { entry to it.view(world, entry) } }
+
   fun load(world: World, masterEntityId: EntityId, structureId: Long, input: Int, itemId: Long, amount: Int, uniqueId: Long): OpError? {
     if (amount <= 0 && uniqueId == 0L) return OpError.DEVICE_NOT_POSSIBLE
 

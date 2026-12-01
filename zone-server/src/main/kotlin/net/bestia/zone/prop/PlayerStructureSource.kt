@@ -47,6 +47,7 @@ class PlayerStructureSource(
     StaticEntityKind.INCUBATOR,
     StaticEntityKind.MINING_SHAFT,
     StaticEntityKind.OBSERVATION_OUTPOST,
+    StaticEntityKind.MANA_HARVESTER,
   )
 
   /** A station near a bestia has to be there for a roaming NPC to attack, with or without its master online. */
