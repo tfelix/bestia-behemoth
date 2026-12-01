@@ -7,6 +7,11 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo
 sealed interface ZoneEvent {
   val accountId: Long
 
+  companion object {
+    /** The [accountId] of an event that concerns every account, such as a public map marker. */
+    const val EVERYBODY = 0L
+  }
+
   /** The master's home town fell, and the master now lives in [newHome]. */
   data class HomeFell(
     override val accountId: Long,
@@ -71,6 +76,18 @@ sealed interface ZoneEvent {
 
   /** [masterId] saw or caught a species for the first time. */
   data class CompendiumChanged(override val accountId: Long, val masterId: Long) : ZoneEvent
+
+  /**
+   * Markers of the world map changed, and the zone's marker set is now at [revision]. For everybody when
+   * [accountId] is [EVERYBODY], else for that account's master alone. A revision more than one past the last one an
+   * api-server applied means it missed one, and it asks for all markers again.
+   */
+  data class MapMarkersChanged(
+    override val accountId: Long,
+    val revision: Long,
+    val upserts: List<MapMarker>,
+    val removedIds: List<String>,
+  ) : ZoneEvent
 
   /** What [masterId] can see of the map may have changed. */
   data class ChartsChanged(override val accountId: Long, val masterId: Long) : ZoneEvent
