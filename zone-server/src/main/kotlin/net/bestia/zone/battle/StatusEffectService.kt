@@ -188,6 +188,21 @@ class StatusEffectService(
     return removeEffect(world, bearerId, definitionId, RemovalReason.CANCELLED)
   }
 
+  /** How many harmful effects on [targetId] a dispel may lift, for a service that charges for lifting them. */
+  fun dispellableHarmCount(world: World, targetId: EntityId): Int {
+    val active = world.get(targetId, StatusEffects::class)?.activeEffects ?: return 0
+
+    return active.count { effect ->
+      val definition = statusEffectDefinitionRegistry.findById(effect.definitionId)
+      definition?.polarity == StatusEffectPolarity.DEBUFF && definition.dispellable
+    }
+  }
+
+  /** Lifts every harmful effect from [targetId] that its catalogue row lets a dispel lift. Returns how many went. */
+  fun cleanse(world: World, targetId: EntityId): Int {
+    return dispel(world, targetId, potency = Int.MAX_VALUE, baseChancePercent = 100, polarities = setOf(StatusEffectPolarity.DEBUFF))
+  }
+
   /** Lifts every buff from [targetId] that its catalogue row lets a dispel lift. Returns how many went. */
   fun dispel(world: World, targetId: EntityId): Int {
     return dispel(world, targetId, potency = Int.MAX_VALUE, baseChancePercent = 100, polarities = setOf(StatusEffectPolarity.BUFF))

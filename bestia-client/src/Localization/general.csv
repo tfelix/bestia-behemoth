@@ -1163,6 +1163,9 @@ WORLD_GAUGE_T,The world stands at %d%% of its life span.
 TEMPLE_PRIEST_TITLE,The temple's priest
 TEMPLE_PRIEST_CLOSE,Farewell
 TEMPLE_PRIEST_BLESS,Pray for a blessing
+TEMPLE_PRIEST_BIND,Return here when you fall
+TEMPLE_PRIEST_BOUND,You return here when you fall
+TEMPLE_PRIEST_CLEANSE,Lift what harms you for %d coins
 TEMPLE_FORTIFY,Donate
 TEMPLE_FORTIFY_STATE,"The temple is fortified to level %d, %d of %d steps toward the next. Each level adds health and defense."
 TEMPLE_FORTIFY_PAY,Donate %d coins for one more step
@@ -1822,6 +1825,8 @@ ERROR_TEMPLE_CANNOT_AFFORD_STEP,You cannot pay for the next step of the temple's
 ERROR_CITADEL_NEEDS_TEMPLES,Your Order needs more standing temples before it can raise its citadel.
 ERROR_CITADEL_EXISTS,Your Order already has its citadel.
 ERROR_TEMPLE_NOT_NEAR,Cast it at a temple of your Order.
+ERROR_TEMPLE_NOTHING_TO_CLEANSE,Nothing harms you that the priest could lift.
+ERROR_TEMPLE_CANNOT_AFFORD_CLEANSE,You cannot pay the priest for the cleansing.
 ERROR_TEMPLE_NONE,Your Order has no standing temple to walk to.
 ERROR_STRUCTURE_NEEDS_SETTLEMENT,This can only be built in a town.
 ERROR_STRUCTURE_TOO_FAR_FROM_TOWN,Build closer to the city sign or to a building of this town.

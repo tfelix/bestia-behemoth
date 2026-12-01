@@ -690,6 +690,10 @@ enum OpError {
   PORTAL_OFF_MARK = 463;
   // A ward stone's field protects this land: no temple, citadel, Stronghold or War Banner inside it.
   IN_PROTECTED_ZONE = 464;
+  // The priest finds nothing harmful on the master to lift.
+  TEMPLE_NOTHING_TO_CLEANSE = 465;
+  // The master cannot pay the priest's fee for the cleansing.
+  TEMPLE_CANNOT_AFFORD_CLEANSE = 466;
 }
 
 message OperationError {

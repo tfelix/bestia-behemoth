@@ -11,11 +11,12 @@ import net.bestia.zone.message.decoder
 import org.springframework.stereotype.Component
 import net.bestia.zone.account.SavePointService
 import net.bestia.zone.respawn.GuildRespawnPoints
+import net.bestia.zone.respawn.TempleRespawnPoints
 import net.bestia.zone.respawn.ecs.Respawn
 
 /**
- * Revives the player's currently active entity at its save point. A master gets up at its party's Base Camp or its
- * guild's Stronghold instead, when there is one.
+ * Revives the player's currently active entity at its save point. A master gets up at its party's Base Camp, the
+ * temple it bound itself to or its guild's Stronghold instead, when there is one.
  *
  * The save point is resolved here, on the IO lane, and handed to [net.bestia.zone.respawn.ecs.RespawnSystem] inside the
  * [Respawn] intent - the tick thread must not go to the database for it.
@@ -27,6 +28,7 @@ class RespawnHandler(
   private val world: WorldView,
   private val camps: BaseCamps? = null,
   private val guildRespawn: GuildRespawnPoints? = null,
+  private val templeRespawn: TempleRespawnPoints? = null,
 ) : IoMessageHandler<RespawnCMSG> {
   override val wire = decoder(MessageCase.RESPAWN) { accountId, envelope ->
     RespawnCMSG.fromBnet(accountId, envelope.respawn)
@@ -45,10 +47,12 @@ class RespawnHandler(
 
     val playerBestiaId = connectionInfoService.getActivePlayerBestiaId(msg.playerId)
     val masterId = connectionInfoService.getMasterId(msg.playerId)
-    // A party's Lv.3 Base Camp takes its fallen masters back first, then a Stronghold of their guild.
+    // A party's Lv.3 Base Camp takes its fallen masters back first, then the temple they chose, then their guild.
     val takenBack = if (playerBestiaId == null) {
       world.read {
-        camps?.respawnPointFor(this, activeEntityId, masterId) ?: guildRespawn?.respawnPointFor(this, activeEntityId)
+        camps?.respawnPointFor(this, activeEntityId, masterId)
+          ?: templeRespawn?.respawnPointFor(this, activeEntityId)
+          ?: guildRespawn?.respawnPointFor(this, activeEntityId)
       }
     } else {
       null
