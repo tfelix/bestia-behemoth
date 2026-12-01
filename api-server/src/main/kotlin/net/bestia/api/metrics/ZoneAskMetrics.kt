@@ -25,6 +25,8 @@ enum class ZoneQueryKind {
   MAP_TILE,
   MAP_PLACES,
   MAP_SERVICES,
+  MAP_MARKERS,
+  MAP_COVERAGE,
   MAP_FIND,
   MAP_PLACE,
   HABITAT_TILE,
@@ -81,6 +83,8 @@ enum class ZoneQueryKind {
         is ZoneQuery.MapTile -> MAP_TILE
         is ZoneQuery.MapPlaces -> MAP_PLACES
         is ZoneQuery.MapServices -> MAP_SERVICES
+        is ZoneQuery.MapMarkers -> MAP_MARKERS
+        is ZoneQuery.MapCoverage -> MAP_COVERAGE
         is ZoneQuery.MapFind -> MAP_FIND
         is ZoneQuery.MapPlace -> MAP_PLACE
         is ZoneQuery.HabitatTile -> HABITAT_TILE

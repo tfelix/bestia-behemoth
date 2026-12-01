@@ -405,6 +405,10 @@ class MapTileService(
     return Services(services, etag = "\"${resources.key}-s-$suffix-r$revision\"")
   }
 
+  fun chartedBlockKeys(masterId: Long): Set<Long> {
+    return coverageFor(masterId).chartedBlockKeys()
+  }
+
   /**
    * The named places whose names start with or contain [text], among those [masterId] has charted: names that
    * start with it first, then shorter names. Empty for a [text] too short to mean anything.

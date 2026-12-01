@@ -40,6 +40,16 @@ sealed interface ZoneQuery {
 
   data class MapServices(val masterId: Long, val level: Int, val x: Long, val y: Long, val ifNoneMatch: String?) : ZoneQuery
 
+  /**
+   * Every marker of the world map, of every master, for the api-server to keep and filter itself. Not checked
+   * against the asker: only the api-server sends it, and it never hands a marker to anybody it is not for.
+   * Answered with [ZoneAnswer.Markers].
+   */
+  data object MapMarkers : ZoneQuery
+
+  /** Which blocks of the map [masterId] has charted, for fogging markers. Answered with [ZoneAnswer.ChartedBlocks]. */
+  data class MapCoverage(val masterId: Long) : ZoneQuery
+
   /** One named place and its services, if the master charted it. Answered with [ZoneAnswer.PlaceDetail]. */
   data class MapPlace(val masterId: Long, val placeId: Long) : ZoneQuery
 

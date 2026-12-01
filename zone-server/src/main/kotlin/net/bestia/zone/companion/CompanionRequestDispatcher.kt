@@ -81,6 +81,8 @@ class CompanionRequestDispatcher(
       is ZoneQuery.MapTile -> map.tile(id, account, query)
       is ZoneQuery.MapPlaces -> map.places(id, account, query)
       is ZoneQuery.MapServices -> map.services(id, account, query)
+      ZoneQuery.MapMarkers -> map.markers(id)
+      is ZoneQuery.MapCoverage -> map.coverage(id, account, query)
       is ZoneQuery.MapFind -> map.find(id, account, query)
       is ZoneQuery.MapPlace -> map.place(id, account, query)
       is ZoneQuery.HabitatTile -> map.habitat(id, account, query)

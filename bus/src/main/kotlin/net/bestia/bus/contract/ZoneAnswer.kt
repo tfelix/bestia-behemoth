@@ -236,6 +236,37 @@ sealed interface ZoneAnswer {
   /** A name search's matches, best first. */
   data class Found(val places: List<Places.Place>) : ZoneAnswer
 
+  /** Every marker of the world map at [revision]; see [ZoneEvent.MapMarkersChanged] for what follows it. */
+  data class Markers(val revision: Long, val markers: List<MapMarker>) : ZoneAnswer
+
+  /**
+   * The square blocks of [blockMetres] in which a master has charted anything, as packed keys: block x in the high
+   * 32 bits, block y in the low. Coarse on purpose: it is enough to keep a fogged marker off unknown land, and it
+   * stays small enough to keep for every master who looks at the map.
+   */
+  data class ChartedBlocks(val blockMetres: Double, val blocks: Set<Long>) : ZoneAnswer {
+
+    fun touches(bounds: MapBounds): Boolean {
+      val west = Math.floorDiv(bounds.west.toLong(), blockMetres.toLong())
+      val east = Math.floorDiv(bounds.east.toLong(), blockMetres.toLong())
+      val south = Math.floorDiv(bounds.south.toLong(), blockMetres.toLong())
+      val north = Math.floorDiv(bounds.north.toLong(), blockMetres.toLong())
+      for (x in west..east) {
+        for (y in south..north) {
+          if (keyOf(x.toInt(), y.toInt()) in blocks) return true
+        }
+      }
+
+      return false
+    }
+
+    companion object {
+      fun keyOf(blockX: Int, blockY: Int): Long {
+        return (blockX.toLong() shl 32) or (blockY.toLong() and 0xFFFF_FFFFL)
+      }
+    }
+  }
+
   /**
    * What a tile's services are: shops, inns, markets, ward stones, as they stand now. [openFrom] and [openTo] are
    * game hours, null for something with no hours.
