@@ -47,8 +47,9 @@ func open_for(target: Node3D, screen_position: Vector2) -> bool:
 	elif target is BestiaVisual:
 		_target_entity_id = target.get_bestia_entity_id()
 		add_item(_talk_label(_target_entity_id), _ACTION_TALK)
-		# Only here: a click talks to a townsperson, and killing one costs honor, so it has to be meant.
-		if _can_attack_townsperson(_target_entity_id):
+		# Only here: a click talks to a townsperson or a temple's priest, and killing one costs honor, so it has to be
+		# meant.
+		if _can_attack_speaker(_target_entity_id):
 			add_item(tr("CONTEXT_ATTACK"), _ACTION_ATTACK)
 
 	# Anything a player builds and clicks to use, and a standing city sign. The server says no to the rest.
@@ -70,11 +71,15 @@ func open_for(target: Node3D, screen_position: Vector2) -> bool:
 	return true
 
 
-func _can_attack_townsperson(entity_id: int) -> bool:
+## A creature a click talks to but a blow can kill: a townsperson, or one like a temple's priest.
+func _can_attack_speaker(entity_id: int) -> bool:
 	var manager := EntityManager.get_instance()
 	var entity := manager.get_entity(entity_id) if manager != null else null
+	if entity == null or entity.is_warded() or entity.is_dead():
+		return false
 
-	return entity != null and entity.is_townsfolk() and not entity.is_warded() and not entity.is_dead()
+	var talks_on_click: bool = _target is Visual and _target.default_click_action == Visual.ClickAction.INTERACT
+	return entity.is_townsfolk() or (talks_on_click and not entity.is_non_combatant())
 
 
 func _talk_label(entity_id: int) -> String:

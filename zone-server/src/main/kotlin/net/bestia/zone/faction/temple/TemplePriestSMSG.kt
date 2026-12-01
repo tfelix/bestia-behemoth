@@ -1,0 +1,27 @@
+package net.bestia.zone.faction.temple
+
+import net.bestia.bnet.proto.EnvelopeProto
+import net.bestia.bnet.proto.TemplePriestSmsgProto
+import net.bestia.zone.message.SMSG
+
+/** What the priest of a member's own temple offers. [fortifyCoins] is 0 once the temple is fortified to the top. */
+data class TemplePriestSMSG(
+  val priestEntityId: Long,
+  val level: Int,
+  val steps: Int,
+  val fortifyCoins: Long,
+) : SMSG {
+
+  override fun toBnetEnvelope(): EnvelopeProto.Envelope {
+    val offer = TemplePriestSmsgProto.TemplePriestSMSG.newBuilder()
+      .setPriestEntityId(priestEntityId)
+      .setLevel(level)
+      .setSteps(steps)
+      .setFortifyCoins(fortifyCoins)
+      .build()
+
+    return EnvelopeProto.Envelope.newBuilder()
+      .setTemplePriest(offer)
+      .build()
+  }
+}

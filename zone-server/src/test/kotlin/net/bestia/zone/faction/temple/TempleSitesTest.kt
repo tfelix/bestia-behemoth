@@ -58,6 +58,7 @@ class TempleSitesTest {
     every { open(any(), any()) } returns QUEST_ID
   }
   private val deliveries = mockk<TempleDeliveries>()
+  private val npcs = mockk<TempleNpcs>(relaxed = true)
   private val factions = mockk<FactionService>(relaxed = true)
   private val deeds = mockk<FactionDeeds>(relaxed = true)
   private val rumours = mockk<RumourService>(relaxed = true)
@@ -65,7 +66,7 @@ class TempleSitesTest {
   private val jobs = mockk<AsyncJobExecutor> { every { submit(any<Any>(), any()) } answers { secondArg<() -> Unit>().invoke() } }
   private val view = mockk<WorldView> { every { post(any()) } answers { firstArg<World.() -> Unit>().invoke(world) } }
   private val sites = TempleSites(
-    temples, placement, phases, deliveries, quests, factions, mockk(relaxed = true), deeds, rumours, structures,
+    temples, npcs, placement, phases, deliveries, quests, factions, mockk(relaxed = true), deeds, rumours, structures,
     mockk<WorldService> { every { config } returns WorldConfig(seed = 1L, chunkSize = 32) },
     jobs, view,
     FactionConfig(temples = FactionConfig.Temples(siteIdleHours = 72, rankPointsPerUnit = 1)),
@@ -107,7 +108,7 @@ class TempleSitesTest {
   }
 
   @Test
-  fun `a finished site becomes its Order's temple, which counts as a deed`() {
+  fun `a finished site becomes its Order's temple with its people, which counts as a deed`() {
     val site = site(active = false)
 
     sites.stand(world, site, STRUCTURE_ID)
@@ -119,6 +120,7 @@ class TempleSitesTest {
     world.each(StandingTemple::class) { id, _ -> temple = id }
     assertEquals(FactionOwned(Faction.ETERNITY), world.get(temple!!, FactionOwned::class))
     verify { deeds.credit(FactionDeed.TEMPLE_BUILT, 4, Faction.ETERNITY) }
+    verify { npcs.raise(world, temples.all().single()) }
   }
 
   @Test

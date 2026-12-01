@@ -8,6 +8,7 @@ import net.bestia.zone.entity.observe.DeedObserver
 import net.bestia.zone.faction.FactionConfig
 import net.bestia.zone.faction.FactionService
 import net.bestia.zone.faction.novitiate.Novitiates
+import net.bestia.zone.faction.novitiate.PilgrimageSite
 import net.bestia.zone.faction.temple.CitadelCornerstoneKitScript
 import net.bestia.zone.faction.temple.TempleCornerstoneKitScript
 import net.bestia.zone.faction.temple.TemplePlacement
@@ -19,6 +20,7 @@ import net.bestia.zone.item.ecs.Inventory
 import net.bestia.zone.item.ecs.ObtainItemIntent
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.persistence.AsyncJobExecutor
+import net.bestia.zone.place.ecs.PlaceNameService
 import net.bestia.zone.quest.QuestService
 import net.bestia.zone.script.EntityScript
 import net.bestia.zone.util.EntityId
@@ -26,7 +28,7 @@ import org.springframework.stereotype.Component
 
 /**
  * Speaking to an Envoy counts as talking to it for any quest, and asks to join its Order: a master who may
- * swear begins or continues the Novitiate there. A member of the Order gets a Temple Cornerstone, if it carries none,
+ * swear begins or continues the Novitiate there, whose pilgrimage leads to the Order's nearest temple. A member of the Order gets a Temple Cornerstone, if it carries none,
  * and takes the quests of its Order's temples that ask for materials.
  */
 @Component
@@ -38,6 +40,7 @@ class EnvoyScript(
   private val temples: TempleRegistry,
   private val quests: QuestService,
   private val placement: TemplePlacement,
+  private val placeNames: PlaceNameService,
   private val config: FactionConfig,
 ) : EntityScript {
 
@@ -65,7 +68,8 @@ class EnvoyScript(
     }
 
     val visitor = Novitiates.Visitor(master.masterId, accountId, actorId)
-    jobs.submit(master.masterId) { novitiates.visit(visitor, envoy.faction, envoy.settlementIndex) }
+    val temple = nearestTemple(world, entityId, envoy.faction)
+    jobs.submit(master.masterId) { novitiates.visit(visitor, envoy.faction, envoy.settlementIndex, temple) }
 
     return null
   }
@@ -100,6 +104,14 @@ class EnvoyScript(
     jobs.submit(masterId) {
       questIds.filter { quests.viewFor(masterId, it) == null }.forEach { quests.accept(masterId, it) }
     }
+  }
+
+  /** Found on the tick, which the temples belong to. */
+  private fun nearestTemple(world: World, envoyId: EntityId, faction: Faction): PilgrimageSite? {
+    val envoyAt = world.get(envoyId, Position::class)?.toVec3L() ?: return null
+    val temple = temples.nearestStanding(faction, envoyAt) ?: return null
+
+    return PilgrimageSite.temple(temple.siteStructureId, placeNames.resolve(temple.at.x, temple.at.y).name)
   }
 
   private fun isInTalkingRange(world: World, actorId: EntityId, envoyId: EntityId): Boolean {

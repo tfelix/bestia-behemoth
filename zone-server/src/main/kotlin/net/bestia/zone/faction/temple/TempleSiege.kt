@@ -34,6 +34,7 @@ import org.springframework.stereotype.Component
 class TempleSiege(
   private val temples: TempleRegistry,
   private val sites: TempleSites,
+  private val npcs: TempleNpcs,
   private val deeds: FactionDeeds,
   private val tallies: DeedTallies,
   private val influence: FactionInfluence,
@@ -88,12 +89,13 @@ class TempleSiege(
   }
 
   /**
-   * The temple fell. A member of another Order who struck the last blow earns the deed; the temple's Order loses the
-   * influence the temple gave it, and the townsfolk talk.
+   * The temple fell, and its people leave. A member of another Order who struck the last blow earns the deed; the
+   * temple's Order loses the influence the temple gave it, and the townsfolk talk.
    */
   fun razed(world: World, siteStructureId: Long, breaker: EntityId?) {
     val temple = temples.of(siteStructureId) ?: return
     temples.remove(temple)
+    npcs.dismiss(world, siteStructureId)
     if (temple.citadel) {
       sites.skillListsOfOrder(world, temple)
     }
