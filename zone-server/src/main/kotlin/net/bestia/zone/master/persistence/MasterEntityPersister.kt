@@ -61,6 +61,7 @@ data class MasterSnapshot(
   /** Skill id to invested level, from `KnownSkills`. */
   val learnedSkills: Map<Long, Int>,
   val honor: HonorLedger,
+  val atonements: Int = 0,
   val professions: List<Profession>,
   val warpMarks: List<Vec3L>,
   val faction: FactionMembership,
@@ -130,6 +131,7 @@ class MasterEntityPersister(
       died = world.has(id, Dead::class),
       learnedSkills = world.get(id, KnownSkills::class)?.levels().orEmpty(),
       honor = world.get(id, Honor::class)?.ledger ?: HonorLedger(),
+      atonements = world.get(id, Honor::class)?.atonements ?: 0,
       professions = world.get(id, Professions::class)?.held.orEmpty(),
       warpMarks = world.get(id, WarpMarks::class)?.spots.orEmpty(),
       faction = world.get(id, FactionMembership::class) ?: FactionMembership(),
@@ -171,6 +173,7 @@ class MasterEntityPersister(
       master.honorEarned = snap.honor.earned
       master.honorDebt = snap.honor.debt
       master.honorLastLossAt = snap.honor.lastLossAt
+      master.atonements = snap.atonements
       master.professions = Profession.stored(snap.professions)
       master.warpMarks = WarpMarks.encode(snap.warpMarks)
       master.faction = snap.faction.faction

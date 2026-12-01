@@ -191,6 +191,11 @@ class Master(
   @Column(name = "honor_last_loss_at")
   var honorLastLossAt: java.time.Instant? = null
 
+  /** How often this master atoned at a Shrine of Atonement in this world. A new world starts it at 0 again. */
+  @Column(name = "atonements", nullable = false)
+  @ColumnDefault("0")
+  var atonements: Int = 0
+
   /** The professions held at the last save, strongest first, see `Profession.stored`. Breaks ties on login. */
   @Column(name = "professions", nullable = false, length = 64)
   @ColumnDefault("''")
