@@ -34,10 +34,9 @@ import net.bestia.worldgen.vector.Vec2d
  * boundary is not: the only observable is the metre at which a label changes, quantised to a kilometre,
  * which nobody can perceive.
  *
- * That holds only while the rule holds: **region boundaries are never rendered in the client or on a
- * served map tile.** `viewer/RegionOverlay` draws them deliberately, because judging the cost field
- * needs them visible - and if they are ever wanted in front of a player they need contouring and
- * smoothing first, not this grid.
+ * That holds only while the rule holds: **region boundaries never reach a player as this grid.**
+ * `viewer/RegionOverlay` draws them deliberately, because judging the cost field needs them visible. The
+ * province borders on the map are smoothed first, in zone-server's `ProvinceBorderBootRunner`.
  *
  * A nearest-seed `PointIndex` has no staircase at all, and is what this cannot use: the point of the
  * cost field is that a boundary lands on a ridge or a river rather than half way between two seeds, and
