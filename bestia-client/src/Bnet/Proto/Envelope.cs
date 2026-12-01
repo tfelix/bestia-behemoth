@@ -163,7 +163,8 @@ namespace Bnet {
             "ZXJfc21zZy5wcm90bxo0bWVzc2FnZXMvZmFjdGlvbi9yZXF1ZXN0X2ZhY3Rp",
             "b25fc3RhbmRpbmdfY21zZy5wcm90bxosbWVzc2FnZXMvZmFjdGlvbi9mYWN0",
             "aW9uX3N0YW5kaW5nX3Ntc2cucHJvdG8aKW1lc3NhZ2VzL2ZhY3Rpb24vdGVt",
-            "cGxlX3ByaWVzdF9zbXNnLnByb3RvGidtZXNzYWdlcy9tYXAvaW50ZXJhY3Rf",
+            "cGxlX3ByaWVzdF9zbXNnLnByb3RvGittZXNzYWdlcy9mYWN0aW9uL2F0b25l",
+            "bWVudF9vZmZlcl9zbXNnLnByb3RvGidtZXNzYWdlcy9tYXAvaW50ZXJhY3Rf",
             "ZW50aXR5X2Ntc2cucHJvdG8aIm1lc3NhZ2VzL3Nob3Avb3Blbl9zaG9wX2Nt",
             "c2cucHJvdG8aI21lc3NhZ2VzL3Nob3Avc2hvcF9vZmZlcl9zbXNnLnByb3Rv",
             "GiNtZXNzYWdlcy9zaG9wL3Nob3BfcXVvdGVfY21zZy5wcm90bxojbWVzc2Fn",
@@ -251,7 +252,7 @@ namespace Bnet {
             "X3Ntc2cucHJvdG8aJG1lc3NhZ2VzL3N5c3RlbS93b3JsZF9lbmRfc21zZy5w",
             "cm90bxobbWVzc2FnZXMvaW5uL2lubl9zbXNnLnByb3RvGiptZXNzYWdlcy9p",
             "bm4vc2V0X2lubl9zYXZlX3BvaW50X2Ntc2cucHJvdG8aJG1lc3NhZ2VzL2lu",
-            "bi90ZW5kX2Jlc3RpYXNfY21zZy5wcm90byKpYgoIRW52ZWxvcGUSMwoRb3Bl",
+            "bi90ZW5kX2Jlc3RpYXNfY21zZy5wcm90byLfYgoIRW52ZWxvcGUSMwoRb3Bl",
             "cmF0aW9uX3N1Y2Nlc3MYASABKAsyFi5ibmV0Lk9wZXJhdGlvblN1Y2Nlc3NI",
             "ABIvCg9vcGVyYXRpb25fZXJyb3IYAiABKAsyFC5ibmV0Lk9wZXJhdGlvbkVy",
             "cm9ySAASKwoLc3RhdGVfYmF0Y2gYAyABKAsyFC5ibmV0LlN0YXRlQmF0Y2hT",
@@ -387,156 +388,157 @@ namespace Bnet {
             "dWVzdF9mYWN0aW9uX3N0YW5kaW5nGIMFIAEoCzIgLmJuZXQuUmVxdWVzdEZh",
             "Y3Rpb25TdGFuZGluZ0NNU0dIABI2ChBmYWN0aW9uX3N0YW5kaW5nGIQFIAEo",
             "CzIZLmJuZXQuRmFjdGlvblN0YW5kaW5nU01TR0gAEjAKDXRlbXBsZV9wcmll",
-            "c3QYhgUgASgLMhYuYm5ldC5UZW1wbGVQcmllc3RTTVNHSAASOAoRY3JhZnRh",
-            "YmxlX3JlY2lwZXMYvAUgASgLMhouYm5ldC5DcmFmdGFibGVSZWNpcGVzU01T",
-            "R0gAEioKCmNyYWZ0X2l0ZW0YvQUgASgLMhMuYm5ldC5DcmFmdEl0ZW1DTVNH",
-            "SAASLgoMY2FuY2VsX2NyYWZ0GL4FIAEoCzIVLmJuZXQuQ2FuY2VsQ3JhZnRD",
-            "TVNHSAASNAoPZGlzY292ZXJfcmVjaXBlGL8FIAEoCzIYLmJuZXQuRGlzY292",
-            "ZXJSZWNpcGVDTVNHSAASNgoQZGlzY292ZXJ5X3Jlc3VsdBjABSABKAsyGS5i",
-            "bmV0LkRpc2NvdmVyeVJlc3VsdFNNU0dIABIwCg1tYXRlcmlhbF9heGVzGMEF",
-            "IAEoCzIWLmJuZXQuTWF0ZXJpYWxBeGVzU01TR0gAEjAKDW9wZW5fY3JhZnRp",
-            "bmcYwgUgASgLMhYuYm5ldC5PcGVuQ3JhZnRpbmdDTVNHSAASJgoIYWRkX3dv",
-            "b2QYwwUgASgLMhEuYm5ldC5BZGRXb29kQ01TR0gAEiwKC3F1ZXVlX2NyYWZ0",
-            "GMQFIAEoCzIULmJuZXQuUXVldWVDcmFmdENNU0dIABI5ChJjYW5jZWxfcXVl",
-            "dWVfZW50cnkYxQUgASgLMhouYm5ldC5DYW5jZWxRdWV1ZUVudHJ5Q01TR0gA",
-            "EjAKDXN0YXRpb25fc3RhdGUYxgUgASgLMhYuYm5ldC5TdGF0aW9uU3RhdGVT",
-            "TVNHSAASOQoSc2V0X3N0YXRpb25fd29ya2VyGMcFIAEoCzIaLmJuZXQuU2V0",
-            "U3RhdGlvbldvcmtlckNNU0dIABIwCg1yZXF1ZXN0X3RyYWRlGKAGIAEoCzIW",
-            "LmJuZXQuUmVxdWVzdFRyYWRlQ01TR0gAEj0KFGFuc3dlcl90cmFkZV9yZXF1",
-            "ZXN0GKEGIAEoCzIcLmJuZXQuQW5zd2VyVHJhZGVSZXF1ZXN0Q01TR0gAEjUK",
-            "EG9mZmVyX3RyYWRlX2l0ZW0YogYgASgLMhguYm5ldC5PZmZlclRyYWRlSXRl",
-            "bUNNU0dIABI5ChJyZXRyYWN0X3RyYWRlX2l0ZW0YowYgASgLMhouYm5ldC5S",
-            "ZXRyYWN0VHJhZGVJdGVtQ01TR0gAEjEKDnNldF90cmFkZV9sb2NrGKQGIAEo",
-            "CzIWLmJuZXQuU2V0VHJhZGVMb2NrQ01TR0gAEjAKDWNvbmZpcm1fdHJhZGUY",
-            "pQYgASgLMhYuYm5ldC5Db25maXJtVHJhZGVDTVNHSAASLgoMY2FuY2VsX3Ry",
-            "YWRlGKYGIAEoCzIVLmJuZXQuQ2FuY2VsVHJhZGVDTVNHSAASMAoNdHJhZGVf",
-            "cmVxdWVzdBiqBiABKAsyFi5ibmV0LlRyYWRlUmVxdWVzdFNNU0dIABIsCgt0",
-            "cmFkZV9zdGF0ZRirBiABKAsyFC5ibmV0LlRyYWRlU3RhdGVTTVNHSAASKAoJ",
-            "b3Blbl9zaG9wGLQGIAEoCzISLmJuZXQuT3BlblNob3BDTVNHSAASKgoKc2hv",
-            "cF90cmFkZRi1BiABKAsyEy5ibmV0LlNob3BUcmFkZUNNU0dIABIqCgpzaG9w",
-            "X29mZmVyGLYGIAEoCzITLmJuZXQuU2hvcE9mZmVyU01TR0gAEioKCnNob3Bf",
-            "cXVvdGUYtwYgASgLMhMuYm5ldC5TaG9wUXVvdGVDTVNHSAASMQoRc2hvcF9x",
-            "dW90ZV9yZXN1bHQYuAYgASgLMhMuYm5ldC5TaG9wUXVvdGVTTVNHSAASOQoS",
-            "YXVjdGlvbl9ob3VzZV9vcGVuGMgGIAEoCzIaLmJuZXQuQXVjdGlvbkhvdXNl",
-            "T3BlblNNU0dIABI3ChFsaXN0X2F1Y3Rpb25faXRlbRjJBiABKAsyGS5ibmV0",
-            "Lkxpc3RBdWN0aW9uSXRlbUNNU0dIABI0Cg9zZWFyY2hfYXVjdGlvbnMYygYg",
-            "ASgLMhguYm5ldC5TZWFyY2hBdWN0aW9uc0NNU0dIABI2ChBhdWN0aW9uX2xp",
-            "c3RpbmdzGMsGIAEoCzIZLmJuZXQuQXVjdGlvbkxpc3RpbmdzU01TR0gAEjsK",
-            "E2J1eV9hdWN0aW9uX2xpc3RpbmcYzAYgASgLMhsuYm5ldC5CdXlBdWN0aW9u",
-            "TGlzdGluZ0NNU0dIABJBChZjYW5jZWxfYXVjdGlvbl9saXN0aW5nGM0GIAEo",
-            "CzIeLmJuZXQuQ2FuY2VsQXVjdGlvbkxpc3RpbmdDTVNHSAASOAoRYXVjdGlv",
-            "bl9wdXJjaGFzZWQY0QYgASgLMhouYm5ldC5BdWN0aW9uUHVyY2hhc2VkU01T",
-            "R0gAEiwKC3NlbmRfbGV0dGVyGNwGIAEoCzIULmJuZXQuU2VuZExldHRlckNN",
-            "U0dIABIsCgtsZXR0ZXJfc2VudBjdBiABKAsyFC5ibmV0LkxldHRlclNlbnRT",
-            "TVNHSAASNAoPcmVxdWVzdF9sZXR0ZXJzGN4GIAEoCzIYLmJuZXQuUmVxdWVz",
-            "dExldHRlcnNDTVNHSAASJQoHbGV0dGVycxjfBiABKAsyES5ibmV0LkxldHRl",
-            "cnNTTVNHSAASLAoLcmVhZF9sZXR0ZXIY4AYgASgLMhQuYm5ldC5SZWFkTGV0",
-            "dGVyQ01TR0gAEjAKDWRlbGV0ZV9sZXR0ZXIY4QYgASgLMhYuYm5ldC5EZWxl",
-            "dGVMZXR0ZXJDTVNHSAASMgoObGV0dGVyX2Fycml2ZWQY4gYgASgLMhcuYm5l",
-            "dC5MZXR0ZXJBcnJpdmVkU01TR0gAEjUKEHBvc3Rfb2ZmaWNlX29wZW4Y4wYg",
-            "ASgLMhguYm5ldC5Qb3N0T2ZmaWNlT3BlblNNU0dIABI8ChRzZXRfaG9tZV9w",
-            "b3N0X29mZmljZRjkBiABKAsyGy5ibmV0LlNldEhvbWVQb3N0T2ZmaWNlQ01T",
-            "R0gAEiwKC3NlbmRfcGFyY2VsGOUGIAEoCzIULmJuZXQuU2VuZFBhcmNlbENN",
-            "U0dIABIuCgxxdW90ZV9wYXJjZWwY5gYgASgLMhUuYm5ldC5RdW90ZVBhcmNl",
-            "bENNU0dIABIuCgxwYXJjZWxfcXVvdGUY5wYgASgLMhUuYm5ldC5QYXJjZWxR",
-            "dW90ZVNNU0dIABIsCgtwYXJjZWxfc2VudBjoBiABKAsyFC5ibmV0LlBhcmNl",
-            "bFNlbnRTTVNHSAASJQoHcGFyY2VscxjpBiABKAsyES5ibmV0LlBhcmNlbHNT",
-            "TVNHSAASMgoOY29sbGVjdF9wYXJjZWwY6gYgASgLMhcuYm5ldC5Db2xsZWN0",
-            "UGFyY2VsQ01TR0gAEjAKDXJlZnVzZV9wYXJjZWwY6wYgASgLMhYuYm5ldC5S",
-            "ZWZ1c2VQYXJjZWxDTVNHSAASMgoOcGFyY2VsX2Fycml2ZWQY7AYgASgLMhcu",
-            "Ym5ldC5QYXJjZWxBcnJpdmVkU01TR0gAEiwKC3JvdXRlX2JvYXJkGO0GIAEo",
-            "CzIULmJuZXQuUm91dGVCb2FyZFNNU0dIABIuCgx0YWtlX3BhcmNlbHMY7gYg",
-            "ASgLMhUuYm5ldC5UYWtlUGFyY2Vsc0NNU0dIABIwCg1ub3RlYm9va19saXN0",
-            "GIQHIAEoCzIWLmJuZXQuTm90ZWJvb2tMaXN0Q01TR0gAEicKCG5vdGVib29r",
-            "GIUHIAEoCzISLmJuZXQuTm90ZWJvb2tTTVNHSAASLgoMbm90ZWJvb2tfcHV0",
-            "GIYHIAEoCzIVLmJuZXQuTm90ZWJvb2tQdXRDTVNHSAASNAoPbm90ZWJvb2tf",
-            "ZGVsZXRlGIcHIAEoCzIYLmJuZXQuTm90ZWJvb2tEZWxldGVDTVNHSAASNgoQ",
-            "bm90ZWJvb2tfY2hhbmdlZBiIByABKAsyGS5ibmV0Lk5vdGVib29rQ2hhbmdl",
-            "ZFNNU0dIABI0Cg9zdXJ2ZXlfbWluaWdhbWUYjgcgASgLMhguYm5ldC5TdXJ2",
-            "ZXlNaW5pZ2FtZVNNU0dIABIuCgxzdXJ2ZXlfc3RvcHMYjwcgASgLMhUuYm5l",
-            "dC5TdXJ2ZXlTdG9wc0NNU0dIABIsCgtzZW5zZV9tYXJrcxiQByABKAsyFC5i",
-            "bmV0LlNlbnNlTWFya3NTTVNHSAASLgoMc3RyZWV0X3N0YWxsGJEHIAEoCzIV",
-            "LmJuZXQuU3RyZWV0U3RhbGxTTVNHSAASKgoKc3RhbGxfbGlzdBiSByABKAsy",
-            "Ey5ibmV0LlN0YWxsTGlzdENNU0dIABIuCgxzdGFsbF91bmxpc3QYkwcgASgL",
-            "MhUuYm5ldC5TdGFsbFVubGlzdENNU0dIABIoCglzdGFsbF9idXkYlAcgASgL",
-            "MhIuYm5ldC5TdGFsbEJ1eUNNU0dIABIwCg1tb25zdGVyX3NlbnNlGJUHIAEo",
-            "CzIWLmJuZXQuTW9uc3RlclNlbnNlU01TR0gAEjgKFXNwZWxsX3Njcm9sbHNf",
-            "cmVxdWVzdBiWByABKAsyFi5ibmV0LlNwZWxsU2Nyb2xsc0NNU0dIABIwCg1z",
-            "cGVsbF9zY3JvbGxzGJcHIAEoCzIWLmJuZXQuU3BlbGxTY3JvbGxzU01TR0gA",
-            "EkQKG2luc2NyaXB0aW9uX29wdGlvbnNfcmVxdWVzdBiaByABKAsyHC5ibmV0",
-            "Lkluc2NyaXB0aW9uT3B0aW9uc0NNU0dIABI8ChNpbnNjcmlwdGlvbl9vcHRp",
-            "b25zGJsHIAEoCzIcLmJuZXQuSW5zY3JpcHRpb25PcHRpb25zU01TR0gAEjoK",
-            "FnNwZWxsX2JpbmRpbmdzX3JlcXVlc3QYnAcgASgLMhcuYm5ldC5TcGVsbEJp",
-            "bmRpbmdzQ01TR0gAEjIKDnNwZWxsX2JpbmRpbmdzGJ0HIAEoCzIXLmJuZXQu",
-            "U3BlbGxCaW5kaW5nc1NNU0dIABIqCgpzY3J5X3NpZ2h0GJ4HIAEoCzITLmJu",
-            "ZXQuU2NyeVNpZ2h0U01TR0gAEjQKD3BsYW5fc2V0dGxlbWVudBi2ByABKAsy",
-            "GC5ibmV0LlBsYW5TZXR0bGVtZW50Q01TR0gAEjoKEnNldHRsZW1lbnRfcGxh",
-            "bm5lZBi3ByABKAsyGy5ibmV0LlNldHRsZW1lbnRQbGFubmVkU01TR0gAEjQK",
-            "D3NldHRsZW1lbnRfc2lnbhi4ByABKAsyGC5ibmV0LlNldHRsZW1lbnRTaWdu",
-            "U01TR0gAEj0KFHRlYXJfZG93bl9zZXR0bGVtZW50GLkHIAEoCzIcLmJuZXQu",
-            "VGVhckRvd25TZXR0bGVtZW50Q01TR0gAEjYKEG9mZmVyX3NldHRsZW1lbnQY",
-            "ugcgASgLMhkuYm5ldC5PZmZlclNldHRsZW1lbnRDTVNHSAASNgoQc2V0dGxl",
-            "bWVudF9vZmZlchi7ByABKAsyGS5ibmV0LlNldHRsZW1lbnRPZmZlclNNU0dI",
-            "ABJDChdhbnN3ZXJfc2V0dGxlbWVudF9vZmZlchi8ByABKAsyHy5ibmV0LkFu",
-            "c3dlclNldHRsZW1lbnRPZmZlckNNU0dIABI4ChFzZXR0bGVtZW50X25vdGlj",
-            "ZRi9ByABKAsyGi5ibmV0LlNldHRsZW1lbnROb3RpY2VTTVNHSAASNgoQcmVw",
-            "YWlyX3N0cnVjdHVyZRi+ByABKAsyGS5ibmV0LlJlcGFpclN0cnVjdHVyZUNN",
-            "U0dIABIzCg9zZXRfYXVjdGlvbl9mZWUYwAcgASgLMhcuYm5ldC5TZXRBdWN0",
-            "aW9uRmVlQ01TR0gAEj0KFGNvbGxlY3RfYXVjdGlvbl90aWxsGMEHIAEoCzIc",
-            "LmJuZXQuQ29sbGVjdEF1Y3Rpb25UaWxsQ01TR0gAEkIKF3RlYXJfZG93bl9h",
-            "dWN0aW9uX2hvdXNlGMIHIAEoCzIeLmJuZXQuVGVhckRvd25BdWN0aW9uSG91",
-            "c2VDTVNHSAASLAoLYmlkX2F1Y3Rpb24YwwcgASgLMhQuYm5ldC5CaWRBdWN0",
-            "aW9uQ01TR0gAEj8KFXRyYWRlX2FncmVlbWVudF9vZmZlchjEByABKAsyHS5i",
-            "bmV0LlRyYWRlQWdyZWVtZW50T2ZmZXJTTVNHSAASQQoWYW5zd2VyX3RyYWRl",
-            "X2FncmVlbWVudBjFByABKAsyHi5ibmV0LkFuc3dlclRyYWRlQWdyZWVtZW50",
-            "Q01TR0gAEjEKDmN1dF90cmFkZV9saW5rGMYHIAEoCzIWLmJuZXQuQ3V0VHJh",
-            "ZGVMaW5rQ01TR0gAEjcKEXRyYWRlX2xpbmtfbm90aWNlGMcHIAEoCzIZLmJu",
-            "ZXQuVHJhZGVMaW5rTm90aWNlU01TR0gAEjQKD3JlcXVlc3RfcGlja3VwcxjI",
-            "ByABKAsyGC5ibmV0LlJlcXVlc3RQaWNrdXBzQ01TR0gAEiUKB3BpY2t1cHMY",
-            "yQcgASgLMhEuYm5ldC5QaWNrdXBzU01TR0gAEjIKDmNvbGxlY3RfcGlja3Vw",
-            "GMoHIAEoCzIXLmJuZXQuQ29sbGVjdFBpY2t1cENNU0dIABIsCgtwb3N0X3Bp",
-            "Y2t1cBjLByABKAsyFC5ibmV0LlBvc3RQaWNrdXBDTVNHSAASKAoJY2FzdF9s",
-            "aW5lGJgHIAEoCzISLmJuZXQuQ2FzdExpbmVDTVNHSAASLAoLc3RyaWtlX2xp",
-            "bmUYmQcgASgLMhQuYm5ldC5TdHJpa2VMaW5lQ01TR0gAEjIKDnN0YXJ0X2Jy",
-            "ZWVkaW5nGKIHIAEoCzIXLmJuZXQuU3RhcnRCcmVlZGluZ0NNU0dIABI/ChVy",
-            "ZWxlYXNlX2JyZWVkaW5nX3BhaXIYowcgASgLMh0uYm5ldC5SZWxlYXNlQnJl",
-            "ZWRpbmdQYWlyQ01TR0gAEiYKCHRha2VfZWdnGKQHIAEoCzIRLmJuZXQuVGFr",
-            "ZUVnZ0NNU0dIABIsCgtpbnNwZWN0X2VnZxilByABKAsyFC5ibmV0Lkluc3Bl",
-            "Y3RFZ2dDTVNHSAASMAoNYnJlZWRpbmdfZmFybRimByABKAsyFi5ibmV0LkJy",
-            "ZWVkaW5nRmFybVNNU0dIABIqCgpiZXN0aWFfZWdnGKcHIAEoCzITLmJuZXQu",
-            "QmVzdGlhRWdnU01TR0gAEigKCXBsYWNlX2VnZxioByABKAsyEi5ibmV0LlBs",
-            "YWNlRWdnQ01TR0gAEikKCWluY3ViYXRvchipByABKAsyEy5ibmV0LkluY3Vi",
-            "YXRvclNNU0dIABI3ChFnZXRfYmVzdGlhX29yZGVycxisByABKAsyGS5ibmV0",
-            "LkdldEJlc3RpYU9yZGVyc0NNU0dIABIxCg5nZXRfb3JkZXJfYm9vaxitByAB",
-            "KAsyFi5ibmV0LkdldE9yZGVyQm9va0NNU0dIABIqCgpvcmRlcl9ib29rGK4H",
-            "IAEoCzITLmJuZXQuT3JkZXJCb29rU01TR0gAEjcKEXNhdmVfb3JkZXJfcHJl",
-            "c2V0GK8HIAEoCzIZLmJuZXQuU2F2ZU9yZGVyUHJlc2V0Q01TR0gAEjsKE2Rl",
-            "bGV0ZV9vcmRlcl9wcmVzZXQYsAcgASgLMhsuYm5ldC5EZWxldGVPcmRlclBy",
-            "ZXNldENNU0dIABIxCg5zYXZlX3dvcmtfYXJlYRixByABKAsyFi5ibmV0LlNh",
-            "dmVXb3JrQXJlYUNNU0dIABIoCglxdWVzdF9sb2cY1AcgASgLMhIuYm5ldC5R",
-            "dWVzdExvZ1NNU0dIABIwCg1xdWVzdF91cGRhdGVkGNUHIAEoCzIWLmJuZXQu",
-            "UXVlc3RVcGRhdGVkU01TR0gAEjAKDWFiYW5kb25fcXVlc3QY1gcgASgLMhYu",
-            "Ym5ldC5BYmFuZG9uUXVlc3RDTVNHSAASKwoKYmxhY2tib2FyZBjXByABKAsy",
-            "FC5ibmV0LkJsYWNrYm9hcmRTTVNHSAASLgoMZGVjaWRlX3F1ZXN0GNgHIAEo",
-            "CzIVLmJuZXQuRGVjaWRlUXVlc3RDTVNHSAASPQoUZW1weXJpdGVfcGxhbnRf",
-            "b2ZmZXIY2QcgASgLMhwuYm5ldC5FbXB5cml0ZVBsYW50T2ZmZXJTTVNHSAAS",
-            "KwoKc3Ryb25naG9sZBjaByABKAsyFC5ibmV0LlN0cm9uZ2hvbGRTTVNHSAAS",
-            "OgoWc3Ryb25naG9sZF90YWJfcmVxdWVzdBjbByABKAsyFy5ibmV0LlN0cm9u",
-            "Z2hvbGRUYWJDTVNHSAASMgoOc3Ryb25naG9sZF90YWIY3AcgASgLMhcuYm5l",
-            "dC5TdHJvbmdob2xkVGFiU01TR0gAEi8KDGFubm91bmNlbWVudBjdByABKAsy",
-            "Fi5ibmV0LkFubm91bmNlbWVudFNNU0dIABIdCgNpbm4Y3gcgASgLMg0uYm5l",
-            "dC5Jbm5TTVNHSAASOAoSc2V0X2lubl9zYXZlX3BvaW50GN8HIAEoCzIZLmJu",
-            "ZXQuU2V0SW5uU2F2ZVBvaW50Q01TR0gAEi4KDHRlbmRfYmVzdGlhcxjgByAB",
-            "KAsyFS5ibmV0LlRlbmRCZXN0aWFzQ01TR0gAEi8KDWdtX21hbmFfbGF5ZXIY",
-            "4QcgASgLMhUuYm5ldC5HbU1hbmFMYXllclNNU0dIABIoCgl3b3JsZF9lbmQY",
-            "4gcgASgLMhIuYm5ldC5Xb3JsZEVuZFNNU0dIAEIJCgdtZXNzYWdlSgYI9gMQ",
-            "9wNKBgj4AxD5A0oGCPkDEPoDSgYI/gMQngRKBgj1AxD2A0oGCM4GENEGSgYI",
-            "ggUQgwVKBgiFBRCGBUImChVuZXQuYmVzdGlhLmJuZXQucHJvdG9CDUVudmVs",
-            "b3BlUHJvdG9iBnByb3RvMw=="));
+            "c3QYhgUgASgLMhYuYm5ldC5UZW1wbGVQcmllc3RTTVNHSAASNAoPYXRvbmVt",
+            "ZW50X29mZmVyGIoFIAEoCzIYLmJuZXQuQXRvbmVtZW50T2ZmZXJTTVNHSAAS",
+            "OAoRY3JhZnRhYmxlX3JlY2lwZXMYvAUgASgLMhouYm5ldC5DcmFmdGFibGVS",
+            "ZWNpcGVzU01TR0gAEioKCmNyYWZ0X2l0ZW0YvQUgASgLMhMuYm5ldC5DcmFm",
+            "dEl0ZW1DTVNHSAASLgoMY2FuY2VsX2NyYWZ0GL4FIAEoCzIVLmJuZXQuQ2Fu",
+            "Y2VsQ3JhZnRDTVNHSAASNAoPZGlzY292ZXJfcmVjaXBlGL8FIAEoCzIYLmJu",
+            "ZXQuRGlzY292ZXJSZWNpcGVDTVNHSAASNgoQZGlzY292ZXJ5X3Jlc3VsdBjA",
+            "BSABKAsyGS5ibmV0LkRpc2NvdmVyeVJlc3VsdFNNU0dIABIwCg1tYXRlcmlh",
+            "bF9heGVzGMEFIAEoCzIWLmJuZXQuTWF0ZXJpYWxBeGVzU01TR0gAEjAKDW9w",
+            "ZW5fY3JhZnRpbmcYwgUgASgLMhYuYm5ldC5PcGVuQ3JhZnRpbmdDTVNHSAAS",
+            "JgoIYWRkX3dvb2QYwwUgASgLMhEuYm5ldC5BZGRXb29kQ01TR0gAEiwKC3F1",
+            "ZXVlX2NyYWZ0GMQFIAEoCzIULmJuZXQuUXVldWVDcmFmdENNU0dIABI5ChJj",
+            "YW5jZWxfcXVldWVfZW50cnkYxQUgASgLMhouYm5ldC5DYW5jZWxRdWV1ZUVu",
+            "dHJ5Q01TR0gAEjAKDXN0YXRpb25fc3RhdGUYxgUgASgLMhYuYm5ldC5TdGF0",
+            "aW9uU3RhdGVTTVNHSAASOQoSc2V0X3N0YXRpb25fd29ya2VyGMcFIAEoCzIa",
+            "LmJuZXQuU2V0U3RhdGlvbldvcmtlckNNU0dIABIwCg1yZXF1ZXN0X3RyYWRl",
+            "GKAGIAEoCzIWLmJuZXQuUmVxdWVzdFRyYWRlQ01TR0gAEj0KFGFuc3dlcl90",
+            "cmFkZV9yZXF1ZXN0GKEGIAEoCzIcLmJuZXQuQW5zd2VyVHJhZGVSZXF1ZXN0",
+            "Q01TR0gAEjUKEG9mZmVyX3RyYWRlX2l0ZW0YogYgASgLMhguYm5ldC5PZmZl",
+            "clRyYWRlSXRlbUNNU0dIABI5ChJyZXRyYWN0X3RyYWRlX2l0ZW0YowYgASgL",
+            "MhouYm5ldC5SZXRyYWN0VHJhZGVJdGVtQ01TR0gAEjEKDnNldF90cmFkZV9s",
+            "b2NrGKQGIAEoCzIWLmJuZXQuU2V0VHJhZGVMb2NrQ01TR0gAEjAKDWNvbmZp",
+            "cm1fdHJhZGUYpQYgASgLMhYuYm5ldC5Db25maXJtVHJhZGVDTVNHSAASLgoM",
+            "Y2FuY2VsX3RyYWRlGKYGIAEoCzIVLmJuZXQuQ2FuY2VsVHJhZGVDTVNHSAAS",
+            "MAoNdHJhZGVfcmVxdWVzdBiqBiABKAsyFi5ibmV0LlRyYWRlUmVxdWVzdFNN",
+            "U0dIABIsCgt0cmFkZV9zdGF0ZRirBiABKAsyFC5ibmV0LlRyYWRlU3RhdGVT",
+            "TVNHSAASKAoJb3Blbl9zaG9wGLQGIAEoCzISLmJuZXQuT3BlblNob3BDTVNH",
+            "SAASKgoKc2hvcF90cmFkZRi1BiABKAsyEy5ibmV0LlNob3BUcmFkZUNNU0dI",
+            "ABIqCgpzaG9wX29mZmVyGLYGIAEoCzITLmJuZXQuU2hvcE9mZmVyU01TR0gA",
+            "EioKCnNob3BfcXVvdGUYtwYgASgLMhMuYm5ldC5TaG9wUXVvdGVDTVNHSAAS",
+            "MQoRc2hvcF9xdW90ZV9yZXN1bHQYuAYgASgLMhMuYm5ldC5TaG9wUXVvdGVT",
+            "TVNHSAASOQoSYXVjdGlvbl9ob3VzZV9vcGVuGMgGIAEoCzIaLmJuZXQuQXVj",
+            "dGlvbkhvdXNlT3BlblNNU0dIABI3ChFsaXN0X2F1Y3Rpb25faXRlbRjJBiAB",
+            "KAsyGS5ibmV0Lkxpc3RBdWN0aW9uSXRlbUNNU0dIABI0Cg9zZWFyY2hfYXVj",
+            "dGlvbnMYygYgASgLMhguYm5ldC5TZWFyY2hBdWN0aW9uc0NNU0dIABI2ChBh",
+            "dWN0aW9uX2xpc3RpbmdzGMsGIAEoCzIZLmJuZXQuQXVjdGlvbkxpc3Rpbmdz",
+            "U01TR0gAEjsKE2J1eV9hdWN0aW9uX2xpc3RpbmcYzAYgASgLMhsuYm5ldC5C",
+            "dXlBdWN0aW9uTGlzdGluZ0NNU0dIABJBChZjYW5jZWxfYXVjdGlvbl9saXN0",
+            "aW5nGM0GIAEoCzIeLmJuZXQuQ2FuY2VsQXVjdGlvbkxpc3RpbmdDTVNHSAAS",
+            "OAoRYXVjdGlvbl9wdXJjaGFzZWQY0QYgASgLMhouYm5ldC5BdWN0aW9uUHVy",
+            "Y2hhc2VkU01TR0gAEiwKC3NlbmRfbGV0dGVyGNwGIAEoCzIULmJuZXQuU2Vu",
+            "ZExldHRlckNNU0dIABIsCgtsZXR0ZXJfc2VudBjdBiABKAsyFC5ibmV0Lkxl",
+            "dHRlclNlbnRTTVNHSAASNAoPcmVxdWVzdF9sZXR0ZXJzGN4GIAEoCzIYLmJu",
+            "ZXQuUmVxdWVzdExldHRlcnNDTVNHSAASJQoHbGV0dGVycxjfBiABKAsyES5i",
+            "bmV0LkxldHRlcnNTTVNHSAASLAoLcmVhZF9sZXR0ZXIY4AYgASgLMhQuYm5l",
+            "dC5SZWFkTGV0dGVyQ01TR0gAEjAKDWRlbGV0ZV9sZXR0ZXIY4QYgASgLMhYu",
+            "Ym5ldC5EZWxldGVMZXR0ZXJDTVNHSAASMgoObGV0dGVyX2Fycml2ZWQY4gYg",
+            "ASgLMhcuYm5ldC5MZXR0ZXJBcnJpdmVkU01TR0gAEjUKEHBvc3Rfb2ZmaWNl",
+            "X29wZW4Y4wYgASgLMhguYm5ldC5Qb3N0T2ZmaWNlT3BlblNNU0dIABI8ChRz",
+            "ZXRfaG9tZV9wb3N0X29mZmljZRjkBiABKAsyGy5ibmV0LlNldEhvbWVQb3N0",
+            "T2ZmaWNlQ01TR0gAEiwKC3NlbmRfcGFyY2VsGOUGIAEoCzIULmJuZXQuU2Vu",
+            "ZFBhcmNlbENNU0dIABIuCgxxdW90ZV9wYXJjZWwY5gYgASgLMhUuYm5ldC5R",
+            "dW90ZVBhcmNlbENNU0dIABIuCgxwYXJjZWxfcXVvdGUY5wYgASgLMhUuYm5l",
+            "dC5QYXJjZWxRdW90ZVNNU0dIABIsCgtwYXJjZWxfc2VudBjoBiABKAsyFC5i",
+            "bmV0LlBhcmNlbFNlbnRTTVNHSAASJQoHcGFyY2VscxjpBiABKAsyES5ibmV0",
+            "LlBhcmNlbHNTTVNHSAASMgoOY29sbGVjdF9wYXJjZWwY6gYgASgLMhcuYm5l",
+            "dC5Db2xsZWN0UGFyY2VsQ01TR0gAEjAKDXJlZnVzZV9wYXJjZWwY6wYgASgL",
+            "MhYuYm5ldC5SZWZ1c2VQYXJjZWxDTVNHSAASMgoOcGFyY2VsX2Fycml2ZWQY",
+            "7AYgASgLMhcuYm5ldC5QYXJjZWxBcnJpdmVkU01TR0gAEiwKC3JvdXRlX2Jv",
+            "YXJkGO0GIAEoCzIULmJuZXQuUm91dGVCb2FyZFNNU0dIABIuCgx0YWtlX3Bh",
+            "cmNlbHMY7gYgASgLMhUuYm5ldC5UYWtlUGFyY2Vsc0NNU0dIABIwCg1ub3Rl",
+            "Ym9va19saXN0GIQHIAEoCzIWLmJuZXQuTm90ZWJvb2tMaXN0Q01TR0gAEicK",
+            "CG5vdGVib29rGIUHIAEoCzISLmJuZXQuTm90ZWJvb2tTTVNHSAASLgoMbm90",
+            "ZWJvb2tfcHV0GIYHIAEoCzIVLmJuZXQuTm90ZWJvb2tQdXRDTVNHSAASNAoP",
+            "bm90ZWJvb2tfZGVsZXRlGIcHIAEoCzIYLmJuZXQuTm90ZWJvb2tEZWxldGVD",
+            "TVNHSAASNgoQbm90ZWJvb2tfY2hhbmdlZBiIByABKAsyGS5ibmV0Lk5vdGVi",
+            "b29rQ2hhbmdlZFNNU0dIABI0Cg9zdXJ2ZXlfbWluaWdhbWUYjgcgASgLMhgu",
+            "Ym5ldC5TdXJ2ZXlNaW5pZ2FtZVNNU0dIABIuCgxzdXJ2ZXlfc3RvcHMYjwcg",
+            "ASgLMhUuYm5ldC5TdXJ2ZXlTdG9wc0NNU0dIABIsCgtzZW5zZV9tYXJrcxiQ",
+            "ByABKAsyFC5ibmV0LlNlbnNlTWFya3NTTVNHSAASLgoMc3RyZWV0X3N0YWxs",
+            "GJEHIAEoCzIVLmJuZXQuU3RyZWV0U3RhbGxTTVNHSAASKgoKc3RhbGxfbGlz",
+            "dBiSByABKAsyEy5ibmV0LlN0YWxsTGlzdENNU0dIABIuCgxzdGFsbF91bmxp",
+            "c3QYkwcgASgLMhUuYm5ldC5TdGFsbFVubGlzdENNU0dIABIoCglzdGFsbF9i",
+            "dXkYlAcgASgLMhIuYm5ldC5TdGFsbEJ1eUNNU0dIABIwCg1tb25zdGVyX3Nl",
+            "bnNlGJUHIAEoCzIWLmJuZXQuTW9uc3RlclNlbnNlU01TR0gAEjgKFXNwZWxs",
+            "X3Njcm9sbHNfcmVxdWVzdBiWByABKAsyFi5ibmV0LlNwZWxsU2Nyb2xsc0NN",
+            "U0dIABIwCg1zcGVsbF9zY3JvbGxzGJcHIAEoCzIWLmJuZXQuU3BlbGxTY3Jv",
+            "bGxzU01TR0gAEkQKG2luc2NyaXB0aW9uX29wdGlvbnNfcmVxdWVzdBiaByAB",
+            "KAsyHC5ibmV0Lkluc2NyaXB0aW9uT3B0aW9uc0NNU0dIABI8ChNpbnNjcmlw",
+            "dGlvbl9vcHRpb25zGJsHIAEoCzIcLmJuZXQuSW5zY3JpcHRpb25PcHRpb25z",
+            "U01TR0gAEjoKFnNwZWxsX2JpbmRpbmdzX3JlcXVlc3QYnAcgASgLMhcuYm5l",
+            "dC5TcGVsbEJpbmRpbmdzQ01TR0gAEjIKDnNwZWxsX2JpbmRpbmdzGJ0HIAEo",
+            "CzIXLmJuZXQuU3BlbGxCaW5kaW5nc1NNU0dIABIqCgpzY3J5X3NpZ2h0GJ4H",
+            "IAEoCzITLmJuZXQuU2NyeVNpZ2h0U01TR0gAEjQKD3BsYW5fc2V0dGxlbWVu",
+            "dBi2ByABKAsyGC5ibmV0LlBsYW5TZXR0bGVtZW50Q01TR0gAEjoKEnNldHRs",
+            "ZW1lbnRfcGxhbm5lZBi3ByABKAsyGy5ibmV0LlNldHRsZW1lbnRQbGFubmVk",
+            "U01TR0gAEjQKD3NldHRsZW1lbnRfc2lnbhi4ByABKAsyGC5ibmV0LlNldHRs",
+            "ZW1lbnRTaWduU01TR0gAEj0KFHRlYXJfZG93bl9zZXR0bGVtZW50GLkHIAEo",
+            "CzIcLmJuZXQuVGVhckRvd25TZXR0bGVtZW50Q01TR0gAEjYKEG9mZmVyX3Nl",
+            "dHRsZW1lbnQYugcgASgLMhkuYm5ldC5PZmZlclNldHRsZW1lbnRDTVNHSAAS",
+            "NgoQc2V0dGxlbWVudF9vZmZlchi7ByABKAsyGS5ibmV0LlNldHRsZW1lbnRP",
+            "ZmZlclNNU0dIABJDChdhbnN3ZXJfc2V0dGxlbWVudF9vZmZlchi8ByABKAsy",
+            "Hy5ibmV0LkFuc3dlclNldHRsZW1lbnRPZmZlckNNU0dIABI4ChFzZXR0bGVt",
+            "ZW50X25vdGljZRi9ByABKAsyGi5ibmV0LlNldHRsZW1lbnROb3RpY2VTTVNH",
+            "SAASNgoQcmVwYWlyX3N0cnVjdHVyZRi+ByABKAsyGS5ibmV0LlJlcGFpclN0",
+            "cnVjdHVyZUNNU0dIABIzCg9zZXRfYXVjdGlvbl9mZWUYwAcgASgLMhcuYm5l",
+            "dC5TZXRBdWN0aW9uRmVlQ01TR0gAEj0KFGNvbGxlY3RfYXVjdGlvbl90aWxs",
+            "GMEHIAEoCzIcLmJuZXQuQ29sbGVjdEF1Y3Rpb25UaWxsQ01TR0gAEkIKF3Rl",
+            "YXJfZG93bl9hdWN0aW9uX2hvdXNlGMIHIAEoCzIeLmJuZXQuVGVhckRvd25B",
+            "dWN0aW9uSG91c2VDTVNHSAASLAoLYmlkX2F1Y3Rpb24YwwcgASgLMhQuYm5l",
+            "dC5CaWRBdWN0aW9uQ01TR0gAEj8KFXRyYWRlX2FncmVlbWVudF9vZmZlchjE",
+            "ByABKAsyHS5ibmV0LlRyYWRlQWdyZWVtZW50T2ZmZXJTTVNHSAASQQoWYW5z",
+            "d2VyX3RyYWRlX2FncmVlbWVudBjFByABKAsyHi5ibmV0LkFuc3dlclRyYWRl",
+            "QWdyZWVtZW50Q01TR0gAEjEKDmN1dF90cmFkZV9saW5rGMYHIAEoCzIWLmJu",
+            "ZXQuQ3V0VHJhZGVMaW5rQ01TR0gAEjcKEXRyYWRlX2xpbmtfbm90aWNlGMcH",
+            "IAEoCzIZLmJuZXQuVHJhZGVMaW5rTm90aWNlU01TR0gAEjQKD3JlcXVlc3Rf",
+            "cGlja3VwcxjIByABKAsyGC5ibmV0LlJlcXVlc3RQaWNrdXBzQ01TR0gAEiUK",
+            "B3BpY2t1cHMYyQcgASgLMhEuYm5ldC5QaWNrdXBzU01TR0gAEjIKDmNvbGxl",
+            "Y3RfcGlja3VwGMoHIAEoCzIXLmJuZXQuQ29sbGVjdFBpY2t1cENNU0dIABIs",
+            "Cgtwb3N0X3BpY2t1cBjLByABKAsyFC5ibmV0LlBvc3RQaWNrdXBDTVNHSAAS",
+            "KAoJY2FzdF9saW5lGJgHIAEoCzISLmJuZXQuQ2FzdExpbmVDTVNHSAASLAoL",
+            "c3RyaWtlX2xpbmUYmQcgASgLMhQuYm5ldC5TdHJpa2VMaW5lQ01TR0gAEjIK",
+            "DnN0YXJ0X2JyZWVkaW5nGKIHIAEoCzIXLmJuZXQuU3RhcnRCcmVlZGluZ0NN",
+            "U0dIABI/ChVyZWxlYXNlX2JyZWVkaW5nX3BhaXIYowcgASgLMh0uYm5ldC5S",
+            "ZWxlYXNlQnJlZWRpbmdQYWlyQ01TR0gAEiYKCHRha2VfZWdnGKQHIAEoCzIR",
+            "LmJuZXQuVGFrZUVnZ0NNU0dIABIsCgtpbnNwZWN0X2VnZxilByABKAsyFC5i",
+            "bmV0Lkluc3BlY3RFZ2dDTVNHSAASMAoNYnJlZWRpbmdfZmFybRimByABKAsy",
+            "Fi5ibmV0LkJyZWVkaW5nRmFybVNNU0dIABIqCgpiZXN0aWFfZWdnGKcHIAEo",
+            "CzITLmJuZXQuQmVzdGlhRWdnU01TR0gAEigKCXBsYWNlX2VnZxioByABKAsy",
+            "Ei5ibmV0LlBsYWNlRWdnQ01TR0gAEikKCWluY3ViYXRvchipByABKAsyEy5i",
+            "bmV0LkluY3ViYXRvclNNU0dIABI3ChFnZXRfYmVzdGlhX29yZGVycxisByAB",
+            "KAsyGS5ibmV0LkdldEJlc3RpYU9yZGVyc0NNU0dIABIxCg5nZXRfb3JkZXJf",
+            "Ym9vaxitByABKAsyFi5ibmV0LkdldE9yZGVyQm9va0NNU0dIABIqCgpvcmRl",
+            "cl9ib29rGK4HIAEoCzITLmJuZXQuT3JkZXJCb29rU01TR0gAEjcKEXNhdmVf",
+            "b3JkZXJfcHJlc2V0GK8HIAEoCzIZLmJuZXQuU2F2ZU9yZGVyUHJlc2V0Q01T",
+            "R0gAEjsKE2RlbGV0ZV9vcmRlcl9wcmVzZXQYsAcgASgLMhsuYm5ldC5EZWxl",
+            "dGVPcmRlclByZXNldENNU0dIABIxCg5zYXZlX3dvcmtfYXJlYRixByABKAsy",
+            "Fi5ibmV0LlNhdmVXb3JrQXJlYUNNU0dIABIoCglxdWVzdF9sb2cY1AcgASgL",
+            "MhIuYm5ldC5RdWVzdExvZ1NNU0dIABIwCg1xdWVzdF91cGRhdGVkGNUHIAEo",
+            "CzIWLmJuZXQuUXVlc3RVcGRhdGVkU01TR0gAEjAKDWFiYW5kb25fcXVlc3QY",
+            "1gcgASgLMhYuYm5ldC5BYmFuZG9uUXVlc3RDTVNHSAASKwoKYmxhY2tib2Fy",
+            "ZBjXByABKAsyFC5ibmV0LkJsYWNrYm9hcmRTTVNHSAASLgoMZGVjaWRlX3F1",
+            "ZXN0GNgHIAEoCzIVLmJuZXQuRGVjaWRlUXVlc3RDTVNHSAASPQoUZW1weXJp",
+            "dGVfcGxhbnRfb2ZmZXIY2QcgASgLMhwuYm5ldC5FbXB5cml0ZVBsYW50T2Zm",
+            "ZXJTTVNHSAASKwoKc3Ryb25naG9sZBjaByABKAsyFC5ibmV0LlN0cm9uZ2hv",
+            "bGRTTVNHSAASOgoWc3Ryb25naG9sZF90YWJfcmVxdWVzdBjbByABKAsyFy5i",
+            "bmV0LlN0cm9uZ2hvbGRUYWJDTVNHSAASMgoOc3Ryb25naG9sZF90YWIY3Acg",
+            "ASgLMhcuYm5ldC5TdHJvbmdob2xkVGFiU01TR0gAEi8KDGFubm91bmNlbWVu",
+            "dBjdByABKAsyFi5ibmV0LkFubm91bmNlbWVudFNNU0dIABIdCgNpbm4Y3gcg",
+            "ASgLMg0uYm5ldC5Jbm5TTVNHSAASOAoSc2V0X2lubl9zYXZlX3BvaW50GN8H",
+            "IAEoCzIZLmJuZXQuU2V0SW5uU2F2ZVBvaW50Q01TR0gAEi4KDHRlbmRfYmVz",
+            "dGlhcxjgByABKAsyFS5ibmV0LlRlbmRCZXN0aWFzQ01TR0gAEi8KDWdtX21h",
+            "bmFfbGF5ZXIY4QcgASgLMhUuYm5ldC5HbU1hbmFMYXllclNNU0dIABIoCgl3",
+            "b3JsZF9lbmQY4gcgASgLMhIuYm5ldC5Xb3JsZEVuZFNNU0dIAEIJCgdtZXNz",
+            "YWdlSgYI9gMQ9wNKBgj4AxD5A0oGCPkDEPoDSgYI/gMQngRKBgj1AxD2A0oG",
+            "CM4GENEGSgYIggUQgwVKBgiFBRCGBUImChVuZXQuYmVzdGlhLmJuZXQucHJv",
+            "dG9CDUVudmVsb3BlUHJvdG9iBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
-          new pbr::FileDescriptor[] { global::Bnet.PingReflection.Descriptor, global::Bnet.ChatCmsgReflection.Descriptor, global::Bnet.ChatSmsgReflection.Descriptor, global::Bnet.ReadableSmsgReflection.Descriptor, global::Bnet.AuthenticationReflection.Descriptor, global::Bnet.OperationErrorReflection.Descriptor, global::Bnet.OperationSuccessReflection.Descriptor, global::Bnet.CraftItemCmsgReflection.Descriptor, global::Bnet.CancelCraftCmsgReflection.Descriptor, global::Bnet.CraftableRecipesSmsgReflection.Descriptor, global::Bnet.DiscoverRecipeCmsgReflection.Descriptor, global::Bnet.DiscoveryResultSmsgReflection.Descriptor, global::Bnet.MaterialAxesSmsgReflection.Descriptor, global::Bnet.OpenCraftingCmsgReflection.Descriptor, global::Bnet.AddWoodCmsgReflection.Descriptor, global::Bnet.QueueCraftCmsgReflection.Descriptor, global::Bnet.CancelQueueEntryCmsgReflection.Descriptor, global::Bnet.StationStateSmsgReflection.Descriptor, global::Bnet.SetStationWorkerCmsgReflection.Descriptor, global::Bnet.MoveEntityReflection.Descriptor, global::Bnet.JourneyEndedSmsgReflection.Descriptor, global::Bnet.NotebookReflection.Descriptor, global::Bnet.SelectActiveEntityReflection.Descriptor, global::Bnet.AuthenticationSuccessReflection.Descriptor, global::Bnet.DisconnectedReflection.Descriptor, global::Bnet.GetMasterCmsgReflection.Descriptor, global::Bnet.GetSelfCmsgReflection.Descriptor, global::Bnet.SelfSmsgReflection.Descriptor, global::Bnet.MasterReflection.Descriptor, global::Bnet.SelectMasterCmsgReflection.Descriptor, global::Bnet.CreateMasterCmsgReflection.Descriptor, global::Bnet.DeleteMasterCmsgReflection.Descriptor, global::Bnet.InvestSkillPointCmsgReflection.Descriptor, global::Bnet.InvestStatusPointCmsgReflection.Descriptor, global::Bnet.SetBestiaAiConfigCmsgReflection.Descriptor, global::Bnet.BestiaAiConfigSmsgReflection.Descriptor, global::Bnet.GetBestiaOrdersCmsgReflection.Descriptor, global::Bnet.RenameBestiaCmsgReflection.Descriptor, global::Bnet.GetOrderBookCmsgReflection.Descriptor, global::Bnet.OrderBookSmsgReflection.Descriptor, global::Bnet.SaveOrderPresetCmsgReflection.Descriptor, global::Bnet.DeleteOrderPresetCmsgReflection.Descriptor, global::Bnet.SaveWorkAreaCmsgReflection.Descriptor, global::Bnet.GetSkillsCmsgReflection.Descriptor, global::Bnet.ActivateSkillCmsgReflection.Descriptor, global::Bnet.SkillCooldownSmsgReflection.Descriptor, global::Bnet.CancelStatusEffectCmsgReflection.Descriptor, global::Bnet.OpenBestiaStorageCmsgReflection.Descriptor, global::Bnet.BestiaStorageSmsgReflection.Descriptor, global::Bnet.SummonStoredBestiaCmsgReflection.Descriptor, global::Bnet.SwapStoredBestiaCmsgReflection.Descriptor, global::Bnet.ReleaseStoredBestiaCmsgReflection.Descriptor, global::Bnet.SurveyMinigameSmsgReflection.Descriptor, global::Bnet.SurveyStopsCmsgReflection.Descriptor, global::Bnet.SenseMarksSmsgReflection.Descriptor, global::Bnet.ScrySightSmsgReflection.Descriptor, global::Bnet.StreetStallSmsgReflection.Descriptor, global::Bnet.StallListCmsgReflection.Descriptor, global::Bnet.StallUnlistCmsgReflection.Descriptor, global::Bnet.StallBuyCmsgReflection.Descriptor, global::Bnet.SpellScrollsCmsgReflection.Descriptor, global::Bnet.SpellScrollsSmsgReflection.Descriptor, global::Bnet.SpellBindingsCmsgReflection.Descriptor, global::Bnet.SpellBindingsSmsgReflection.Descriptor, global::Bnet.InscriptionOptionsCmsgReflection.Descriptor, global::Bnet.InscriptionOptionsSmsgReflection.Descriptor, global::Bnet.MonsterSenseSmsgReflection.Descriptor, global::Bnet.BestiaCaptureSmsgReflection.Descriptor, global::Bnet.OwnedBestiasSmsgReflection.Descriptor, global::Bnet.BestiaActivitySmsgReflection.Descriptor, global::Bnet.BestiaNewsSmsgReflection.Descriptor, global::Bnet.AwayReportSmsgReflection.Descriptor, global::Bnet.GetBestiaDiaryCmsgReflection.Descriptor, global::Bnet.BestiaDiarySmsgReflection.Descriptor, global::Bnet.RequestCompendiumCmsgReflection.Descriptor, global::Bnet.CompendiumSmsgReflection.Descriptor, global::Bnet.ActiveEntitySmsgReflection.Descriptor, global::Bnet.AttackEntityCmsgReflection.Descriptor, global::Bnet.EmoteCmsgReflection.Descriptor, global::Bnet.StateBatchSmsgReflection.Descriptor, global::Bnet.DamageEntitySmsgReflection.Descriptor, global::Bnet.GetInventoryCmsgReflection.Descriptor, global::Bnet.UseItemCmsgReflection.Descriptor, global::Bnet.DropItemCmsgReflection.Descriptor, global::Bnet.LootItemCmsgReflection.Descriptor, global::Bnet.EquipItemCmsgReflection.Descriptor, global::Bnet.UnequipItemCmsgReflection.Descriptor, global::Bnet.TransferItemCmsgReflection.Descriptor, global::Bnet.SetQuiverCmsgReflection.Descriptor, global::Bnet.StorageOpenedSmsgReflection.Descriptor, global::Bnet.RequestLogoutCmsgReflection.Descriptor, global::Bnet.RespawnCmsgReflection.Descriptor, global::Bnet.DialogSmsgReflection.Descriptor, global::Bnet.AcceptPartyInviteCmsgReflection.Descriptor, global::Bnet.DeclinePartyInviteCmsgReflection.Descriptor, global::Bnet.PartyInvitationSmsgReflection.Descriptor, global::Bnet.PartyInfoSmsgReflection.Descriptor, global::Bnet.DisbandPartySmsgReflection.Descriptor, global::Bnet.CreatePartyCmsgReflection.Descriptor, global::Bnet.LeavePartyCmsgReflection.Descriptor, global::Bnet.RemovePartyMemberCmsgReflection.Descriptor, global::Bnet.RequestDisbandPartyCmsgReflection.Descriptor, global::Bnet.RequestPartyInvitationCmsgReflection.Descriptor, global::Bnet.RequestPartyInfoCmsgReflection.Descriptor, global::Bnet.SetPartyExpShareCmsgReflection.Descriptor, global::Bnet.SetPartyLootShareCmsgReflection.Descriptor, global::Bnet.CreateGuildCmsgReflection.Descriptor, global::Bnet.RequestGuildInfoCmsgReflection.Descriptor, global::Bnet.InviteToGuildCmsgReflection.Descriptor, global::Bnet.AnswerGuildInviteCmsgReflection.Descriptor, global::Bnet.LeaveGuildCmsgReflection.Descriptor, global::Bnet.KickGuildMemberCmsgReflection.Descriptor, global::Bnet.SetGuildMemberRankCmsgReflection.Descriptor, global::Bnet.SaveGuildRankCmsgReflection.Descriptor, global::Bnet.DeleteGuildRankCmsgReflection.Descriptor, global::Bnet.InvestGuildSkillCmsgReflection.Descriptor, global::Bnet.DisbandGuildCmsgReflection.Descriptor, global::Bnet.GuildInfoSmsgReflection.Descriptor, global::Bnet.GuildInvitationSmsgReflection.Descriptor, global::Bnet.GuildLeftSmsgReflection.Descriptor, global::Bnet.GuildSkillCooldownSmsgReflection.Descriptor, global::Bnet.GuildNoticeSmsgReflection.Descriptor, global::Bnet.RequestGuildLogCmsgReflection.Descriptor, global::Bnet.GuildLogSmsgReflection.Descriptor, global::Bnet.SetGuildMotdCmsgReflection.Descriptor, global::Bnet.SetGuildEmblemCmsgReflection.Descriptor, global::Bnet.TransferGuildLeadershipCmsgReflection.Descriptor, global::Bnet.LiftGuildExpulsionCmsgReflection.Descriptor, global::Bnet.WorldInfoSmsgReflection.Descriptor, global::Bnet.MapMarkersChangedSmsgReflection.Descriptor, global::Bnet.ChunkManifestSmsgReflection.Descriptor, global::Bnet.ChunkRequestCmsgReflection.Descriptor, global::Bnet.ChunkDataSmsgReflection.Descriptor, global::Bnet.ChunkPatchSmsgReflection.Descriptor, global::Bnet.ChunkStaticEntitiesSmsgReflection.Descriptor, global::Bnet.ChunkGroundOverlaySmsgReflection.Descriptor, global::Bnet.ChunkGroundLayersSmsgReflection.Descriptor, global::Bnet.ChunkGroundStampsSmsgReflection.Descriptor, global::Bnet.GroundMarkRulesSmsgReflection.Descriptor, global::Bnet.StaticEntityRemovedSmsgReflection.Descriptor, global::Bnet.CollectPropCmsgReflection.Descriptor, global::Bnet.DigCmsgReflection.Descriptor, global::Bnet.TreasureShimmerSmsgReflection.Descriptor, global::Bnet.RequestFactionStandingCmsgReflection.Descriptor, global::Bnet.FactionStandingSmsgReflection.Descriptor, global::Bnet.TemplePriestSmsgReflection.Descriptor, global::Bnet.InteractEntityCmsgReflection.Descriptor, global::Bnet.OpenShopCmsgReflection.Descriptor, global::Bnet.ShopOfferSmsgReflection.Descriptor, global::Bnet.ShopQuoteCmsgReflection.Descriptor, global::Bnet.ShopQuoteSmsgReflection.Descriptor, global::Bnet.AuctionHouseOpenSmsgReflection.Descriptor, global::Bnet.ListAuctionItemCmsgReflection.Descriptor, global::Bnet.SearchAuctionsCmsgReflection.Descriptor, global::Bnet.AuctionListingsSmsgReflection.Descriptor, global::Bnet.BuyAuctionListingCmsgReflection.Descriptor, global::Bnet.CancelAuctionListingCmsgReflection.Descriptor, global::Bnet.AuctionPurchasedSmsgReflection.Descriptor, global::Bnet.SetAuctionFeeCmsgReflection.Descriptor, global::Bnet.CollectAuctionTillCmsgReflection.Descriptor, global::Bnet.TearDownAuctionHouseCmsgReflection.Descriptor, global::Bnet.BidAuctionCmsgReflection.Descriptor, global::Bnet.TradeAgreementOfferSmsgReflection.Descriptor, global::Bnet.AnswerTradeAgreementCmsgReflection.Descriptor, global::Bnet.CutTradeLinkCmsgReflection.Descriptor, global::Bnet.TradeLinkNoticeSmsgReflection.Descriptor, global::Bnet.RequestPickupsCmsgReflection.Descriptor, global::Bnet.PickupsSmsgReflection.Descriptor, global::Bnet.CollectPickupCmsgReflection.Descriptor, global::Bnet.PostPickupCmsgReflection.Descriptor, global::Bnet.PlanSettlementCmsgReflection.Descriptor, global::Bnet.SettlementPlannedSmsgReflection.Descriptor, global::Bnet.SettlementSignSmsgReflection.Descriptor, global::Bnet.TearDownSettlementCmsgReflection.Descriptor, global::Bnet.OfferSettlementCmsgReflection.Descriptor, global::Bnet.SettlementOfferSmsgReflection.Descriptor, global::Bnet.AnswerSettlementOfferCmsgReflection.Descriptor, global::Bnet.SettlementNoticeSmsgReflection.Descriptor, global::Bnet.RepairStructureCmsgReflection.Descriptor, global::Bnet.SendLetterCmsgReflection.Descriptor, global::Bnet.LetterSentSmsgReflection.Descriptor, global::Bnet.RequestLettersCmsgReflection.Descriptor, global::Bnet.LettersSmsgReflection.Descriptor, global::Bnet.ReadLetterCmsgReflection.Descriptor, global::Bnet.DeleteLetterCmsgReflection.Descriptor, global::Bnet.LetterArrivedSmsgReflection.Descriptor, global::Bnet.PostOfficeOpenSmsgReflection.Descriptor, global::Bnet.SetHomePostOfficeCmsgReflection.Descriptor, global::Bnet.ParcelsSmsgReflection.Descriptor, global::Bnet.QuoteParcelCmsgReflection.Descriptor, global::Bnet.ParcelQuoteSmsgReflection.Descriptor, global::Bnet.SendParcelCmsgReflection.Descriptor, global::Bnet.ParcelSentSmsgReflection.Descriptor, global::Bnet.CollectParcelCmsgReflection.Descriptor, global::Bnet.RefuseParcelCmsgReflection.Descriptor, global::Bnet.ParcelArrivedSmsgReflection.Descriptor, global::Bnet.RouteBoardSmsgReflection.Descriptor, global::Bnet.TakeParcelsCmsgReflection.Descriptor, global::Bnet.ShopTradeCmsgReflection.Descriptor, global::Bnet.WeatherSmsgReflection.Descriptor, global::Bnet.GmManaLayerSmsgReflection.Descriptor, global::Bnet.WorldTimeSmsgReflection.Descriptor, global::Bnet.RequestTradeCmsgReflection.Descriptor, global::Bnet.AnswerTradeRequestCmsgReflection.Descriptor, global::Bnet.OfferTradeItemCmsgReflection.Descriptor, global::Bnet.RetractTradeItemCmsgReflection.Descriptor, global::Bnet.SetTradeLockCmsgReflection.Descriptor, global::Bnet.ConfirmTradeCmsgReflection.Descriptor, global::Bnet.CancelTradeCmsgReflection.Descriptor, global::Bnet.TradeRequestSmsgReflection.Descriptor, global::Bnet.TradeStateSmsgReflection.Descriptor, global::Bnet.InteractCmsgReflection.Descriptor, global::Bnet.ConversationSmsgReflection.Descriptor, global::Bnet.ConversationChoiceCmsgReflection.Descriptor, global::Bnet.CastLineCmsgReflection.Descriptor, global::Bnet.StrikeLineCmsgReflection.Descriptor, global::Bnet.StartBreedingCmsgReflection.Descriptor, global::Bnet.ReleaseBreedingPairCmsgReflection.Descriptor, global::Bnet.TakeEggCmsgReflection.Descriptor, global::Bnet.InspectEggCmsgReflection.Descriptor, global::Bnet.BreedingFarmSmsgReflection.Descriptor, global::Bnet.BestiaEggSmsgReflection.Descriptor, global::Bnet.PlaceEggCmsgReflection.Descriptor, global::Bnet.IncubatorSmsgReflection.Descriptor, global::Bnet.QuestLogSmsgReflection.Descriptor, global::Bnet.QuestUpdatedSmsgReflection.Descriptor, global::Bnet.AbandonQuestCmsgReflection.Descriptor, global::Bnet.DecideQuestCmsgReflection.Descriptor, global::Bnet.BlackboardSmsgReflection.Descriptor, global::Bnet.EmpyritePlantOfferSmsgReflection.Descriptor, global::Bnet.StrongholdSmsgReflection.Descriptor, global::Bnet.StrongholdTabCmsgReflection.Descriptor, global::Bnet.StrongholdTabSmsgReflection.Descriptor, global::Bnet.AnnouncementSmsgReflection.Descriptor, global::Bnet.WorldEndSmsgReflection.Descriptor, global::Bnet.InnSmsgReflection.Descriptor, global::Bnet.SetInnSavePointCmsgReflection.Descriptor, global::Bnet.TendBestiasCmsgReflection.Descriptor, },
+          new pbr::FileDescriptor[] { global::Bnet.PingReflection.Descriptor, global::Bnet.ChatCmsgReflection.Descriptor, global::Bnet.ChatSmsgReflection.Descriptor, global::Bnet.ReadableSmsgReflection.Descriptor, global::Bnet.AuthenticationReflection.Descriptor, global::Bnet.OperationErrorReflection.Descriptor, global::Bnet.OperationSuccessReflection.Descriptor, global::Bnet.CraftItemCmsgReflection.Descriptor, global::Bnet.CancelCraftCmsgReflection.Descriptor, global::Bnet.CraftableRecipesSmsgReflection.Descriptor, global::Bnet.DiscoverRecipeCmsgReflection.Descriptor, global::Bnet.DiscoveryResultSmsgReflection.Descriptor, global::Bnet.MaterialAxesSmsgReflection.Descriptor, global::Bnet.OpenCraftingCmsgReflection.Descriptor, global::Bnet.AddWoodCmsgReflection.Descriptor, global::Bnet.QueueCraftCmsgReflection.Descriptor, global::Bnet.CancelQueueEntryCmsgReflection.Descriptor, global::Bnet.StationStateSmsgReflection.Descriptor, global::Bnet.SetStationWorkerCmsgReflection.Descriptor, global::Bnet.MoveEntityReflection.Descriptor, global::Bnet.JourneyEndedSmsgReflection.Descriptor, global::Bnet.NotebookReflection.Descriptor, global::Bnet.SelectActiveEntityReflection.Descriptor, global::Bnet.AuthenticationSuccessReflection.Descriptor, global::Bnet.DisconnectedReflection.Descriptor, global::Bnet.GetMasterCmsgReflection.Descriptor, global::Bnet.GetSelfCmsgReflection.Descriptor, global::Bnet.SelfSmsgReflection.Descriptor, global::Bnet.MasterReflection.Descriptor, global::Bnet.SelectMasterCmsgReflection.Descriptor, global::Bnet.CreateMasterCmsgReflection.Descriptor, global::Bnet.DeleteMasterCmsgReflection.Descriptor, global::Bnet.InvestSkillPointCmsgReflection.Descriptor, global::Bnet.InvestStatusPointCmsgReflection.Descriptor, global::Bnet.SetBestiaAiConfigCmsgReflection.Descriptor, global::Bnet.BestiaAiConfigSmsgReflection.Descriptor, global::Bnet.GetBestiaOrdersCmsgReflection.Descriptor, global::Bnet.RenameBestiaCmsgReflection.Descriptor, global::Bnet.GetOrderBookCmsgReflection.Descriptor, global::Bnet.OrderBookSmsgReflection.Descriptor, global::Bnet.SaveOrderPresetCmsgReflection.Descriptor, global::Bnet.DeleteOrderPresetCmsgReflection.Descriptor, global::Bnet.SaveWorkAreaCmsgReflection.Descriptor, global::Bnet.GetSkillsCmsgReflection.Descriptor, global::Bnet.ActivateSkillCmsgReflection.Descriptor, global::Bnet.SkillCooldownSmsgReflection.Descriptor, global::Bnet.CancelStatusEffectCmsgReflection.Descriptor, global::Bnet.OpenBestiaStorageCmsgReflection.Descriptor, global::Bnet.BestiaStorageSmsgReflection.Descriptor, global::Bnet.SummonStoredBestiaCmsgReflection.Descriptor, global::Bnet.SwapStoredBestiaCmsgReflection.Descriptor, global::Bnet.ReleaseStoredBestiaCmsgReflection.Descriptor, global::Bnet.SurveyMinigameSmsgReflection.Descriptor, global::Bnet.SurveyStopsCmsgReflection.Descriptor, global::Bnet.SenseMarksSmsgReflection.Descriptor, global::Bnet.ScrySightSmsgReflection.Descriptor, global::Bnet.StreetStallSmsgReflection.Descriptor, global::Bnet.StallListCmsgReflection.Descriptor, global::Bnet.StallUnlistCmsgReflection.Descriptor, global::Bnet.StallBuyCmsgReflection.Descriptor, global::Bnet.SpellScrollsCmsgReflection.Descriptor, global::Bnet.SpellScrollsSmsgReflection.Descriptor, global::Bnet.SpellBindingsCmsgReflection.Descriptor, global::Bnet.SpellBindingsSmsgReflection.Descriptor, global::Bnet.InscriptionOptionsCmsgReflection.Descriptor, global::Bnet.InscriptionOptionsSmsgReflection.Descriptor, global::Bnet.MonsterSenseSmsgReflection.Descriptor, global::Bnet.BestiaCaptureSmsgReflection.Descriptor, global::Bnet.OwnedBestiasSmsgReflection.Descriptor, global::Bnet.BestiaActivitySmsgReflection.Descriptor, global::Bnet.BestiaNewsSmsgReflection.Descriptor, global::Bnet.AwayReportSmsgReflection.Descriptor, global::Bnet.GetBestiaDiaryCmsgReflection.Descriptor, global::Bnet.BestiaDiarySmsgReflection.Descriptor, global::Bnet.RequestCompendiumCmsgReflection.Descriptor, global::Bnet.CompendiumSmsgReflection.Descriptor, global::Bnet.ActiveEntitySmsgReflection.Descriptor, global::Bnet.AttackEntityCmsgReflection.Descriptor, global::Bnet.EmoteCmsgReflection.Descriptor, global::Bnet.StateBatchSmsgReflection.Descriptor, global::Bnet.DamageEntitySmsgReflection.Descriptor, global::Bnet.GetInventoryCmsgReflection.Descriptor, global::Bnet.UseItemCmsgReflection.Descriptor, global::Bnet.DropItemCmsgReflection.Descriptor, global::Bnet.LootItemCmsgReflection.Descriptor, global::Bnet.EquipItemCmsgReflection.Descriptor, global::Bnet.UnequipItemCmsgReflection.Descriptor, global::Bnet.TransferItemCmsgReflection.Descriptor, global::Bnet.SetQuiverCmsgReflection.Descriptor, global::Bnet.StorageOpenedSmsgReflection.Descriptor, global::Bnet.RequestLogoutCmsgReflection.Descriptor, global::Bnet.RespawnCmsgReflection.Descriptor, global::Bnet.DialogSmsgReflection.Descriptor, global::Bnet.AcceptPartyInviteCmsgReflection.Descriptor, global::Bnet.DeclinePartyInviteCmsgReflection.Descriptor, global::Bnet.PartyInvitationSmsgReflection.Descriptor, global::Bnet.PartyInfoSmsgReflection.Descriptor, global::Bnet.DisbandPartySmsgReflection.Descriptor, global::Bnet.CreatePartyCmsgReflection.Descriptor, global::Bnet.LeavePartyCmsgReflection.Descriptor, global::Bnet.RemovePartyMemberCmsgReflection.Descriptor, global::Bnet.RequestDisbandPartyCmsgReflection.Descriptor, global::Bnet.RequestPartyInvitationCmsgReflection.Descriptor, global::Bnet.RequestPartyInfoCmsgReflection.Descriptor, global::Bnet.SetPartyExpShareCmsgReflection.Descriptor, global::Bnet.SetPartyLootShareCmsgReflection.Descriptor, global::Bnet.CreateGuildCmsgReflection.Descriptor, global::Bnet.RequestGuildInfoCmsgReflection.Descriptor, global::Bnet.InviteToGuildCmsgReflection.Descriptor, global::Bnet.AnswerGuildInviteCmsgReflection.Descriptor, global::Bnet.LeaveGuildCmsgReflection.Descriptor, global::Bnet.KickGuildMemberCmsgReflection.Descriptor, global::Bnet.SetGuildMemberRankCmsgReflection.Descriptor, global::Bnet.SaveGuildRankCmsgReflection.Descriptor, global::Bnet.DeleteGuildRankCmsgReflection.Descriptor, global::Bnet.InvestGuildSkillCmsgReflection.Descriptor, global::Bnet.DisbandGuildCmsgReflection.Descriptor, global::Bnet.GuildInfoSmsgReflection.Descriptor, global::Bnet.GuildInvitationSmsgReflection.Descriptor, global::Bnet.GuildLeftSmsgReflection.Descriptor, global::Bnet.GuildSkillCooldownSmsgReflection.Descriptor, global::Bnet.GuildNoticeSmsgReflection.Descriptor, global::Bnet.RequestGuildLogCmsgReflection.Descriptor, global::Bnet.GuildLogSmsgReflection.Descriptor, global::Bnet.SetGuildMotdCmsgReflection.Descriptor, global::Bnet.SetGuildEmblemCmsgReflection.Descriptor, global::Bnet.TransferGuildLeadershipCmsgReflection.Descriptor, global::Bnet.LiftGuildExpulsionCmsgReflection.Descriptor, global::Bnet.WorldInfoSmsgReflection.Descriptor, global::Bnet.MapMarkersChangedSmsgReflection.Descriptor, global::Bnet.ChunkManifestSmsgReflection.Descriptor, global::Bnet.ChunkRequestCmsgReflection.Descriptor, global::Bnet.ChunkDataSmsgReflection.Descriptor, global::Bnet.ChunkPatchSmsgReflection.Descriptor, global::Bnet.ChunkStaticEntitiesSmsgReflection.Descriptor, global::Bnet.ChunkGroundOverlaySmsgReflection.Descriptor, global::Bnet.ChunkGroundLayersSmsgReflection.Descriptor, global::Bnet.ChunkGroundStampsSmsgReflection.Descriptor, global::Bnet.GroundMarkRulesSmsgReflection.Descriptor, global::Bnet.StaticEntityRemovedSmsgReflection.Descriptor, global::Bnet.CollectPropCmsgReflection.Descriptor, global::Bnet.DigCmsgReflection.Descriptor, global::Bnet.TreasureShimmerSmsgReflection.Descriptor, global::Bnet.RequestFactionStandingCmsgReflection.Descriptor, global::Bnet.FactionStandingSmsgReflection.Descriptor, global::Bnet.TemplePriestSmsgReflection.Descriptor, global::Bnet.AtonementOfferSmsgReflection.Descriptor, global::Bnet.InteractEntityCmsgReflection.Descriptor, global::Bnet.OpenShopCmsgReflection.Descriptor, global::Bnet.ShopOfferSmsgReflection.Descriptor, global::Bnet.ShopQuoteCmsgReflection.Descriptor, global::Bnet.ShopQuoteSmsgReflection.Descriptor, global::Bnet.AuctionHouseOpenSmsgReflection.Descriptor, global::Bnet.ListAuctionItemCmsgReflection.Descriptor, global::Bnet.SearchAuctionsCmsgReflection.Descriptor, global::Bnet.AuctionListingsSmsgReflection.Descriptor, global::Bnet.BuyAuctionListingCmsgReflection.Descriptor, global::Bnet.CancelAuctionListingCmsgReflection.Descriptor, global::Bnet.AuctionPurchasedSmsgReflection.Descriptor, global::Bnet.SetAuctionFeeCmsgReflection.Descriptor, global::Bnet.CollectAuctionTillCmsgReflection.Descriptor, global::Bnet.TearDownAuctionHouseCmsgReflection.Descriptor, global::Bnet.BidAuctionCmsgReflection.Descriptor, global::Bnet.TradeAgreementOfferSmsgReflection.Descriptor, global::Bnet.AnswerTradeAgreementCmsgReflection.Descriptor, global::Bnet.CutTradeLinkCmsgReflection.Descriptor, global::Bnet.TradeLinkNoticeSmsgReflection.Descriptor, global::Bnet.RequestPickupsCmsgReflection.Descriptor, global::Bnet.PickupsSmsgReflection.Descriptor, global::Bnet.CollectPickupCmsgReflection.Descriptor, global::Bnet.PostPickupCmsgReflection.Descriptor, global::Bnet.PlanSettlementCmsgReflection.Descriptor, global::Bnet.SettlementPlannedSmsgReflection.Descriptor, global::Bnet.SettlementSignSmsgReflection.Descriptor, global::Bnet.TearDownSettlementCmsgReflection.Descriptor, global::Bnet.OfferSettlementCmsgReflection.Descriptor, global::Bnet.SettlementOfferSmsgReflection.Descriptor, global::Bnet.AnswerSettlementOfferCmsgReflection.Descriptor, global::Bnet.SettlementNoticeSmsgReflection.Descriptor, global::Bnet.RepairStructureCmsgReflection.Descriptor, global::Bnet.SendLetterCmsgReflection.Descriptor, global::Bnet.LetterSentSmsgReflection.Descriptor, global::Bnet.RequestLettersCmsgReflection.Descriptor, global::Bnet.LettersSmsgReflection.Descriptor, global::Bnet.ReadLetterCmsgReflection.Descriptor, global::Bnet.DeleteLetterCmsgReflection.Descriptor, global::Bnet.LetterArrivedSmsgReflection.Descriptor, global::Bnet.PostOfficeOpenSmsgReflection.Descriptor, global::Bnet.SetHomePostOfficeCmsgReflection.Descriptor, global::Bnet.ParcelsSmsgReflection.Descriptor, global::Bnet.QuoteParcelCmsgReflection.Descriptor, global::Bnet.ParcelQuoteSmsgReflection.Descriptor, global::Bnet.SendParcelCmsgReflection.Descriptor, global::Bnet.ParcelSentSmsgReflection.Descriptor, global::Bnet.CollectParcelCmsgReflection.Descriptor, global::Bnet.RefuseParcelCmsgReflection.Descriptor, global::Bnet.ParcelArrivedSmsgReflection.Descriptor, global::Bnet.RouteBoardSmsgReflection.Descriptor, global::Bnet.TakeParcelsCmsgReflection.Descriptor, global::Bnet.ShopTradeCmsgReflection.Descriptor, global::Bnet.WeatherSmsgReflection.Descriptor, global::Bnet.GmManaLayerSmsgReflection.Descriptor, global::Bnet.WorldTimeSmsgReflection.Descriptor, global::Bnet.RequestTradeCmsgReflection.Descriptor, global::Bnet.AnswerTradeRequestCmsgReflection.Descriptor, global::Bnet.OfferTradeItemCmsgReflection.Descriptor, global::Bnet.RetractTradeItemCmsgReflection.Descriptor, global::Bnet.SetTradeLockCmsgReflection.Descriptor, global::Bnet.ConfirmTradeCmsgReflection.Descriptor, global::Bnet.CancelTradeCmsgReflection.Descriptor, global::Bnet.TradeRequestSmsgReflection.Descriptor, global::Bnet.TradeStateSmsgReflection.Descriptor, global::Bnet.InteractCmsgReflection.Descriptor, global::Bnet.ConversationSmsgReflection.Descriptor, global::Bnet.ConversationChoiceCmsgReflection.Descriptor, global::Bnet.CastLineCmsgReflection.Descriptor, global::Bnet.StrikeLineCmsgReflection.Descriptor, global::Bnet.StartBreedingCmsgReflection.Descriptor, global::Bnet.ReleaseBreedingPairCmsgReflection.Descriptor, global::Bnet.TakeEggCmsgReflection.Descriptor, global::Bnet.InspectEggCmsgReflection.Descriptor, global::Bnet.BreedingFarmSmsgReflection.Descriptor, global::Bnet.BestiaEggSmsgReflection.Descriptor, global::Bnet.PlaceEggCmsgReflection.Descriptor, global::Bnet.IncubatorSmsgReflection.Descriptor, global::Bnet.QuestLogSmsgReflection.Descriptor, global::Bnet.QuestUpdatedSmsgReflection.Descriptor, global::Bnet.AbandonQuestCmsgReflection.Descriptor, global::Bnet.DecideQuestCmsgReflection.Descriptor, global::Bnet.BlackboardSmsgReflection.Descriptor, global::Bnet.EmpyritePlantOfferSmsgReflection.Descriptor, global::Bnet.StrongholdSmsgReflection.Descriptor, global::Bnet.StrongholdTabCmsgReflection.Descriptor, global::Bnet.StrongholdTabSmsgReflection.Descriptor, global::Bnet.AnnouncementSmsgReflection.Descriptor, global::Bnet.WorldEndSmsgReflection.Descriptor, global::Bnet.InnSmsgReflection.Descriptor, global::Bnet.SetInnSavePointCmsgReflection.Descriptor, global::Bnet.TendBestiasCmsgReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.Envelope), global::Bnet.Envelope.Parser, new[]{ "OperationSuccess", "OperationError", "StateBatch", "DamageEntity", "Authentication", "Disconnected", "AuthenticationSuccess", "Ping", "Pong", "ChatCmsg", "ChatSmsg", "RequestLogout", "Dialog", "ConversationChoice", "Respawn", "Interact", "Conversation", "Readable", "WorldInfo", "ChunkManifest", "ChunkRequest", "ChunkData", "ChunkPatch", "Weather", "ChunkStaticEntities", "StaticEntityRemoved", "CollectProp", "WorldTime", "ChunkGroundOverlay", "InteractEntity", "ChunkGroundLayers", "ChunkGroundStamps", "GroundMarkRules", "Dig", "TreasureShimmer", "MapMarkersChanged", "GetInventory", "UseItem", "DropItem", "LootItem", "EquipItem", "UnequipItem", "TransferItem", "SetQuiver", "StorageOpened", "GetMaster", "Master", "SelectMaster", "GetSelf", "Self", "InvestSkillPoint", "GetSkills", "ActivateSkill", "CreateMaster", "InvestStatusPoint", "SetBestiaAiConfig", "BestiaAiConfig", "DeleteMaster", "BestiaCapture", "OwnedBestias", "ActiveEntity", "RequestCompendium", "Compendium", "SkillCooldown", "CancelStatusEffect", "OpenBestiaStorage", "BestiaStorage", "SummonStoredBestia", "SwapStoredBestia", "ReleaseStoredBestia", "RenameBestia", "BestiaActivity", "BestiaNews", "AwayReport", "GetBestiaDiary", "BestiaDiary", "SelectActiveEntity", "MoveEntity", "JourneyEnded", "AttackEntity", "Emote", "AcceptPartyInvite", "DeclinePartyInvite", "PartyInvitation", "PartyInfo", "DisbandParty", "CreateParty", "LeaveParty", "RemovePartyMember", "RequestDisbandParty", "RequestPartyInvitation", "RequestPartyInfo", "SetPartyExpShare", "SetPartyLootShare", "CreateGuild", "RequestGuildInfo", "InviteToGuild", "AnswerGuildInvite", "LeaveGuild", "KickGuildMember", "SetGuildMemberRank", "SaveGuildRank", "DeleteGuildRank", "InvestGuildSkill", "DisbandGuild", "GuildInfo", "GuildInvitation", "GuildLeft", "GuildSkillCooldown", "GuildNotice", "RequestGuildLog", "GuildLog", "SetGuildMotd", "SetGuildEmblem", "TransferGuildLeadership", "LiftGuildExpulsion", "RequestFactionStanding", "FactionStanding", "TemplePriest", "CraftableRecipes", "CraftItem", "CancelCraft", "DiscoverRecipe", "DiscoveryResult", "MaterialAxes", "OpenCrafting", "AddWood", "QueueCraft", "CancelQueueEntry", "StationState", "SetStationWorker", "RequestTrade", "AnswerTradeRequest", "OfferTradeItem", "RetractTradeItem", "SetTradeLock", "ConfirmTrade", "CancelTrade", "TradeRequest", "TradeState", "OpenShop", "ShopTrade", "ShopOffer", "ShopQuote", "ShopQuoteResult", "AuctionHouseOpen", "ListAuctionItem", "SearchAuctions", "AuctionListings", "BuyAuctionListing", "CancelAuctionListing", "AuctionPurchased", "SendLetter", "LetterSent", "RequestLetters", "Letters", "ReadLetter", "DeleteLetter", "LetterArrived", "PostOfficeOpen", "SetHomePostOffice", "SendParcel", "QuoteParcel", "ParcelQuote", "ParcelSent", "Parcels", "CollectParcel", "RefuseParcel", "ParcelArrived", "RouteBoard", "TakeParcels", "NotebookList", "Notebook", "NotebookPut", "NotebookDelete", "NotebookChanged", "SurveyMinigame", "SurveyStops", "SenseMarks", "StreetStall", "StallList", "StallUnlist", "StallBuy", "MonsterSense", "SpellScrollsRequest", "SpellScrolls", "InscriptionOptionsRequest", "InscriptionOptions", "SpellBindingsRequest", "SpellBindings", "ScrySight", "PlanSettlement", "SettlementPlanned", "SettlementSign", "TearDownSettlement", "OfferSettlement", "SettlementOffer", "AnswerSettlementOffer", "SettlementNotice", "RepairStructure", "SetAuctionFee", "CollectAuctionTill", "TearDownAuctionHouse", "BidAuction", "TradeAgreementOffer", "AnswerTradeAgreement", "CutTradeLink", "TradeLinkNotice", "RequestPickups", "Pickups", "CollectPickup", "PostPickup", "CastLine", "StrikeLine", "StartBreeding", "ReleaseBreedingPair", "TakeEgg", "InspectEgg", "BreedingFarm", "BestiaEgg", "PlaceEgg", "Incubator", "GetBestiaOrders", "GetOrderBook", "OrderBook", "SaveOrderPreset", "DeleteOrderPreset", "SaveWorkArea", "QuestLog", "QuestUpdated", "AbandonQuest", "Blackboard", "DecideQuest", "EmpyritePlantOffer", "Stronghold", "StrongholdTabRequest", "StrongholdTab", "Announcement", "Inn", "SetInnSavePoint", "TendBestias", "GmManaLayer", "WorldEnd" }, new[]{ "Message" }, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.Envelope), global::Bnet.Envelope.Parser, new[]{ "OperationSuccess", "OperationError", "StateBatch", "DamageEntity", "Authentication", "Disconnected", "AuthenticationSuccess", "Ping", "Pong", "ChatCmsg", "ChatSmsg", "RequestLogout", "Dialog", "ConversationChoice", "Respawn", "Interact", "Conversation", "Readable", "WorldInfo", "ChunkManifest", "ChunkRequest", "ChunkData", "ChunkPatch", "Weather", "ChunkStaticEntities", "StaticEntityRemoved", "CollectProp", "WorldTime", "ChunkGroundOverlay", "InteractEntity", "ChunkGroundLayers", "ChunkGroundStamps", "GroundMarkRules", "Dig", "TreasureShimmer", "MapMarkersChanged", "GetInventory", "UseItem", "DropItem", "LootItem", "EquipItem", "UnequipItem", "TransferItem", "SetQuiver", "StorageOpened", "GetMaster", "Master", "SelectMaster", "GetSelf", "Self", "InvestSkillPoint", "GetSkills", "ActivateSkill", "CreateMaster", "InvestStatusPoint", "SetBestiaAiConfig", "BestiaAiConfig", "DeleteMaster", "BestiaCapture", "OwnedBestias", "ActiveEntity", "RequestCompendium", "Compendium", "SkillCooldown", "CancelStatusEffect", "OpenBestiaStorage", "BestiaStorage", "SummonStoredBestia", "SwapStoredBestia", "ReleaseStoredBestia", "RenameBestia", "BestiaActivity", "BestiaNews", "AwayReport", "GetBestiaDiary", "BestiaDiary", "SelectActiveEntity", "MoveEntity", "JourneyEnded", "AttackEntity", "Emote", "AcceptPartyInvite", "DeclinePartyInvite", "PartyInvitation", "PartyInfo", "DisbandParty", "CreateParty", "LeaveParty", "RemovePartyMember", "RequestDisbandParty", "RequestPartyInvitation", "RequestPartyInfo", "SetPartyExpShare", "SetPartyLootShare", "CreateGuild", "RequestGuildInfo", "InviteToGuild", "AnswerGuildInvite", "LeaveGuild", "KickGuildMember", "SetGuildMemberRank", "SaveGuildRank", "DeleteGuildRank", "InvestGuildSkill", "DisbandGuild", "GuildInfo", "GuildInvitation", "GuildLeft", "GuildSkillCooldown", "GuildNotice", "RequestGuildLog", "GuildLog", "SetGuildMotd", "SetGuildEmblem", "TransferGuildLeadership", "LiftGuildExpulsion", "RequestFactionStanding", "FactionStanding", "TemplePriest", "AtonementOffer", "CraftableRecipes", "CraftItem", "CancelCraft", "DiscoverRecipe", "DiscoveryResult", "MaterialAxes", "OpenCrafting", "AddWood", "QueueCraft", "CancelQueueEntry", "StationState", "SetStationWorker", "RequestTrade", "AnswerTradeRequest", "OfferTradeItem", "RetractTradeItem", "SetTradeLock", "ConfirmTrade", "CancelTrade", "TradeRequest", "TradeState", "OpenShop", "ShopTrade", "ShopOffer", "ShopQuote", "ShopQuoteResult", "AuctionHouseOpen", "ListAuctionItem", "SearchAuctions", "AuctionListings", "BuyAuctionListing", "CancelAuctionListing", "AuctionPurchased", "SendLetter", "LetterSent", "RequestLetters", "Letters", "ReadLetter", "DeleteLetter", "LetterArrived", "PostOfficeOpen", "SetHomePostOffice", "SendParcel", "QuoteParcel", "ParcelQuote", "ParcelSent", "Parcels", "CollectParcel", "RefuseParcel", "ParcelArrived", "RouteBoard", "TakeParcels", "NotebookList", "Notebook", "NotebookPut", "NotebookDelete", "NotebookChanged", "SurveyMinigame", "SurveyStops", "SenseMarks", "StreetStall", "StallList", "StallUnlist", "StallBuy", "MonsterSense", "SpellScrollsRequest", "SpellScrolls", "InscriptionOptionsRequest", "InscriptionOptions", "SpellBindingsRequest", "SpellBindings", "ScrySight", "PlanSettlement", "SettlementPlanned", "SettlementSign", "TearDownSettlement", "OfferSettlement", "SettlementOffer", "AnswerSettlementOffer", "SettlementNotice", "RepairStructure", "SetAuctionFee", "CollectAuctionTill", "TearDownAuctionHouse", "BidAuction", "TradeAgreementOffer", "AnswerTradeAgreement", "CutTradeLink", "TradeLinkNotice", "RequestPickups", "Pickups", "CollectPickup", "PostPickup", "CastLine", "StrikeLine", "StartBreeding", "ReleaseBreedingPair", "TakeEgg", "InspectEgg", "BreedingFarm", "BestiaEgg", "PlaceEgg", "Incubator", "GetBestiaOrders", "GetOrderBook", "OrderBook", "SaveOrderPreset", "DeleteOrderPreset", "SaveWorkArea", "QuestLog", "QuestUpdated", "AbandonQuest", "Blackboard", "DecideQuest", "EmpyritePlantOffer", "Stronghold", "StrongholdTabRequest", "StrongholdTab", "Announcement", "Inn", "SetInnSavePoint", "TendBestias", "GmManaLayer", "WorldEnd" }, new[]{ "Message" }, null, null, null)
           }));
     }
     #endregion
@@ -935,6 +937,9 @@ namespace Bnet {
           break;
         case MessageOneofCase.TemplePriest:
           TemplePriest = other.TemplePriest.Clone();
+          break;
+        case MessageOneofCase.AtonementOffer:
+          AtonementOffer = other.AtonementOffer.Clone();
           break;
         case MessageOneofCase.CraftableRecipes:
           CraftableRecipes = other.CraftableRecipes.Clone();
@@ -2783,6 +2788,21 @@ namespace Bnet {
       }
     }
 
+    /// <summary>Field number for the "atonement_offer" field.</summary>
+    public const int AtonementOfferFieldNumber = 650;
+    /// <summary>
+    /// ATONEMENT 650
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Bnet.AtonementOfferSMSG AtonementOffer {
+      get { return messageCase_ == MessageOneofCase.AtonementOffer ? (global::Bnet.AtonementOfferSMSG) message_ : null; }
+      set {
+        message_ = value;
+        messageCase_ = value == null ? MessageOneofCase.None : MessageOneofCase.AtonementOffer;
+      }
+    }
+
     /// <summary>Field number for the "craftable_recipes" field.</summary>
     public const int CraftableRecipesFieldNumber = 700;
     /// <summary>
@@ -4445,6 +4465,7 @@ namespace Bnet {
       RequestFactionStanding = 643,
       FactionStanding = 644,
       TemplePriest = 646,
+      AtonementOffer = 650,
       CraftableRecipes = 700,
       CraftItem = 701,
       CancelCraft = 702,
@@ -4718,6 +4739,7 @@ namespace Bnet {
       if (!object.Equals(RequestFactionStanding, other.RequestFactionStanding)) return false;
       if (!object.Equals(FactionStanding, other.FactionStanding)) return false;
       if (!object.Equals(TemplePriest, other.TemplePriest)) return false;
+      if (!object.Equals(AtonementOffer, other.AtonementOffer)) return false;
       if (!object.Equals(CraftableRecipes, other.CraftableRecipes)) return false;
       if (!object.Equals(CraftItem, other.CraftItem)) return false;
       if (!object.Equals(CancelCraft, other.CancelCraft)) return false;
@@ -4969,6 +4991,7 @@ namespace Bnet {
       if (messageCase_ == MessageOneofCase.RequestFactionStanding) hash ^= RequestFactionStanding.GetHashCode();
       if (messageCase_ == MessageOneofCase.FactionStanding) hash ^= FactionStanding.GetHashCode();
       if (messageCase_ == MessageOneofCase.TemplePriest) hash ^= TemplePriest.GetHashCode();
+      if (messageCase_ == MessageOneofCase.AtonementOffer) hash ^= AtonementOffer.GetHashCode();
       if (messageCase_ == MessageOneofCase.CraftableRecipes) hash ^= CraftableRecipes.GetHashCode();
       if (messageCase_ == MessageOneofCase.CraftItem) hash ^= CraftItem.GetHashCode();
       if (messageCase_ == MessageOneofCase.CancelCraft) hash ^= CancelCraft.GetHashCode();
@@ -5587,6 +5610,10 @@ namespace Bnet {
       if (messageCase_ == MessageOneofCase.TemplePriest) {
         output.WriteRawTag(178, 40);
         output.WriteMessage(TemplePriest);
+      }
+      if (messageCase_ == MessageOneofCase.AtonementOffer) {
+        output.WriteRawTag(210, 40);
+        output.WriteMessage(AtonementOffer);
       }
       if (messageCase_ == MessageOneofCase.CraftableRecipes) {
         output.WriteRawTag(226, 43);
@@ -6570,6 +6597,10 @@ namespace Bnet {
         output.WriteRawTag(178, 40);
         output.WriteMessage(TemplePriest);
       }
+      if (messageCase_ == MessageOneofCase.AtonementOffer) {
+        output.WriteRawTag(210, 40);
+        output.WriteMessage(AtonementOffer);
+      }
       if (messageCase_ == MessageOneofCase.CraftableRecipes) {
         output.WriteRawTag(226, 43);
         output.WriteMessage(CraftableRecipes);
@@ -7432,6 +7463,9 @@ namespace Bnet {
       }
       if (messageCase_ == MessageOneofCase.TemplePriest) {
         size += 2 + pb::CodedOutputStream.ComputeMessageSize(TemplePriest);
+      }
+      if (messageCase_ == MessageOneofCase.AtonementOffer) {
+        size += 2 + pb::CodedOutputStream.ComputeMessageSize(AtonementOffer);
       }
       if (messageCase_ == MessageOneofCase.CraftableRecipes) {
         size += 2 + pb::CodedOutputStream.ComputeMessageSize(CraftableRecipes);
@@ -8531,6 +8565,12 @@ namespace Bnet {
             TemplePriest = new global::Bnet.TemplePriestSMSG();
           }
           TemplePriest.MergeFrom(other.TemplePriest);
+          break;
+        case MessageOneofCase.AtonementOffer:
+          if (AtonementOffer == null) {
+            AtonementOffer = new global::Bnet.AtonementOfferSMSG();
+          }
+          AtonementOffer.MergeFrom(other.AtonementOffer);
           break;
         case MessageOneofCase.CraftableRecipes:
           if (CraftableRecipes == null) {
@@ -10366,6 +10406,15 @@ namespace Bnet {
             }
             input.ReadMessage(subBuilder);
             TemplePriest = subBuilder;
+            break;
+          }
+          case 5202: {
+            global::Bnet.AtonementOfferSMSG subBuilder = new global::Bnet.AtonementOfferSMSG();
+            if (messageCase_ == MessageOneofCase.AtonementOffer) {
+              subBuilder.MergeFrom(AtonementOffer);
+            }
+            input.ReadMessage(subBuilder);
+            AtonementOffer = subBuilder;
             break;
           }
           case 5602: {
@@ -12572,6 +12621,15 @@ namespace Bnet {
             }
             input.ReadMessage(subBuilder);
             TemplePriest = subBuilder;
+            break;
+          }
+          case 5202: {
+            global::Bnet.AtonementOfferSMSG subBuilder = new global::Bnet.AtonementOfferSMSG();
+            if (messageCase_ == MessageOneofCase.AtonementOffer) {
+              subBuilder.MergeFrom(AtonementOffer);
+            }
+            input.ReadMessage(subBuilder);
+            AtonementOffer = subBuilder;
             break;
           }
           case 5602: {
