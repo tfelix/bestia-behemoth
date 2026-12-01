@@ -1,0 +1,15 @@
+syntax = "proto3";
+
+package bnet;
+
+option java_package = "net.bestia.bnet.proto";
+option java_outer_classname = "MapMarkersChangedSMSGProto";
+
+/**
+ * The map's markers changed: war zones, ward fields, borders. The client asks the api-server for its marker tiles
+ * again and passes the revision, so a server copy behind it catches up first. Also sent once after a master enters
+ * the world.
+ */
+message MapMarkersChangedSMSG {
+  int64 revision = 1;
+}

@@ -73,8 +73,8 @@ signal survey_minigame_opened(message: SurveyMinigameSMSG)
 signal sense_marks_received(message: SenseMarksSMSG)
 ## A GM's view of the mana field and the event director, or an empty one when the GM turned it off.
 signal gm_mana_layer_received(message: GmManaLayerSMSG)
-## The open war zones changed, or the master just entered the world.
-signal war_zones_received(message: WarZonesSMSG)
+## The map's markers changed, or the master just entered the world.
+signal map_markers_changed(message: MapMarkersChangedSMSG)
 signal faction_standing_received(message: FactionStandingSMSG)
 signal temple_fortify_offered(message: TempleFortifyOfferSMSG)
 signal scry_sight_received(message: ScrySightSMSG)
@@ -1984,8 +1984,8 @@ func _on_bnet_socket_message_received(message: Object) -> void:
 		sense_marks_received.emit(message)
 	elif message is GmManaLayerSMSG:
 		gm_mana_layer_received.emit(message)
-	elif message is WarZonesSMSG:
-		war_zones_received.emit(message)
+	elif message is MapMarkersChangedSMSG:
+		map_markers_changed.emit(message)
 	elif message is FactionStandingSMSG:
 		faction_standing_received.emit(message)
 	elif message is TempleFortifyOfferSMSG:

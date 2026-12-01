@@ -131,6 +131,7 @@ import "messages/guild/set_guild_emblem_cmsg.proto";
 import "messages/guild/transfer_guild_leadership_cmsg.proto";
 import "messages/guild/lift_guild_expulsion_cmsg.proto";
 import "messages/map/world_info_smsg.proto";
+import "messages/map/map_markers_changed_smsg.proto";
 import "messages/map/chunk_manifest_smsg.proto";
 import "messages/map/chunk_request_cmsg.proto";
 import "messages/map/chunk_data_smsg.proto";
@@ -144,7 +145,6 @@ import "messages/map/static_entity_removed_smsg.proto";
 import "messages/map/collect_prop_cmsg.proto";
 import "messages/map/dig_cmsg.proto";
 import "messages/map/treasure_shimmer_smsg.proto";
-import "messages/faction/war_zones_smsg.proto";
 import "messages/faction/request_faction_standing_cmsg.proto";
 import "messages/faction/faction_standing_smsg.proto";
 import "messages/faction/temple_fortify_offer_smsg.proto";
@@ -255,6 +255,8 @@ message Envelope {
   reserved 501;
   // 846-848 were the auction house's Collect tab. What the market owes now comes by post.
   reserved 846 to 848;
+  // 642 was war_zones: war zones are map markers now, see map_markers_changed.
+  reserved 642;
 
   oneof message {
     // SYSTEM & ACCOUNT 100
@@ -302,6 +304,7 @@ message Envelope {
     GroundMarkRulesSMSG ground_mark_rules = 214;
     DigCMSG dig = 215;
     TreasureShimmerSMSG treasure_shimmer = 216;
+    MapMarkersChangedSMSG map_markers_changed = 217;
 
     // INVENTORY 300
     GetInventoryCMSG get_inventory = 301;
@@ -396,7 +399,6 @@ message Envelope {
     LiftGuildExpulsionCMSG lift_guild_expulsion = 641;
 
     // FACTION 642
-    WarZonesSMSG war_zones = 642;
     RequestFactionStandingCMSG request_faction_standing = 643;
     FactionStandingSMSG faction_standing = 644;
     TempleFortifyOfferSMSG temple_fortify_offer = 645;
