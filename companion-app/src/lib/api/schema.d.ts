@@ -941,6 +941,31 @@ export interface components {
             /** Format: int32 */
             most: number;
         };
+        DeviceProgress: {
+            /** Format: int64 */
+            id: number;
+            kind: string;
+            /** Format: double */
+            eastMetres: number;
+            /** Format: double */
+            northMetres: number;
+            inputs: components["schemas"]["DeviceSlot"][];
+            output: components["schemas"]["DeviceSlot"][];
+            /** Format: int32 */
+            outputCapacity: number;
+            /** Format: int64 */
+            jobStartedAtEpochMs?: number;
+            /** Format: int64 */
+            jobReadyAtEpochMs?: number;
+            pause?: string;
+        };
+        DeviceSlot: {
+            item?: string;
+            /** Format: int32 */
+            amount: number;
+            /** Format: int32 */
+            capacity: number;
+        };
         QueueLine: {
             /** Format: int64 */
             recipeId: number;
@@ -968,6 +993,7 @@ export interface components {
         };
         Workshop: {
             stations: components["schemas"]["StationView"][];
+            devices: components["schemas"]["DeviceProgress"][];
         };
         MoveOrder: {
             /** Format: int32 */
