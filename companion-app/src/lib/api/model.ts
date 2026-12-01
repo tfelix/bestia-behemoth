@@ -18,6 +18,7 @@ export type Catalog = Schemas['Catalog'];
 export type MapMeta = Schemas['MapMeta'];
 export type Place = Schemas['Place'];
 export type Service = Schemas['Service'];
+export type MapMarker = Schemas['Marker'];
 export type PlaceDetail = Schemas['PlaceDetail'];
 export type BestiaOrders = Schemas['BestiaOrders'];
 export type OrderNumbers = Schemas['OrderNumbers'];

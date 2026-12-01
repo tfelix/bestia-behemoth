@@ -13,6 +13,7 @@
 	import { ChartCache } from '#lib/map/chartCache.ts';
 	import { chartLayer, habitatLayer, MAX_ZOOM, placeLabels } from '#lib/map/chartLayer.ts';
 	import { gridLayer } from '#lib/map/gridLayer.ts';
+	import { markersLayer } from '#lib/map/markersLayer.ts';
 	import { serviceHours, serviceName, servicesLayer } from '#lib/map/servicesLayer.ts';
 	import { formatGridRef, MAX_DIGITS, parseGridRef } from '#lib/map/gridRef.ts';
 	import { bestiaColor, MASTER_COLOR } from '#lib/map/slotColors.ts';
@@ -42,6 +43,7 @@
 	const marks = $derived(notebook ? notebook.entries<MarkValue>(MARKS) : []);
 	const prefs = $derived(notebook?.document<MapPrefs>(MAP_PREFS) ?? null);
 	let services: { restart: () => void } | null = null;
+	let zones: { changed: (revision: number) => void } | null = null;
 	let selectedId = $state<number | null>(null);
 	/** The master as the map draws it; its sheet comes apart from the roster, so its marker is kept here. */
 	let master = $state<{ name: string; position: Position } | null>(null);
@@ -139,6 +141,10 @@
 			chartLayer(id, meta, cache).addTo(leaflet);
 			if (species !== 0) habitatLayer(id, species, meta, cache).addTo(leaflet);
 			placeLabels(id, leaflet, meta, cache, openPlace).addTo(leaflet);
+			// Under the services, so a shop inside a war zone can still be tapped.
+			const marked = markersLayer(id, leaflet, meta);
+			marked.group.addTo(leaflet);
+			zones = marked;
 			const shown = servicesLayer(id, leaflet, meta, () => prefs?.hiddenServiceKinds ?? [], openService);
 			shown.group.addTo(leaflet);
 			services = shown;
@@ -170,6 +176,11 @@
 		}).catch((e) => (failure = e instanceof Error ? e.message : String(e)));
 
 		const unsubscribe = live.on((event) => {
+			// Names no master: a public marker changes everybody's map.
+			if (event.type === 'MapMarkersChanged') {
+				zones?.changed(Number(event.data.revision));
+				return;
+			}
 			if (event.data.masterId !== id) return;
 			// A notebook write changes what the notebook holds and nothing on the map, so the roster is not asked again.
 			if (notebook?.receive(event)) return;
@@ -184,6 +195,7 @@
 			travelLayers = null;
 			notebook = null;
 			services = null;
+			zones = null;
 			map = null;
 			grid = null;
 			pinMarker = null;
