@@ -376,7 +376,10 @@ enum class FeatureKind(val defaultPriority: Int) {
   TREASURE_CACHE(690),
 
   /** A spot where a guild can found a Stronghold. Geometry and attributes only. See `stronghold/EmpyriteSeedStage`. */
-  EMPYRITE_SEED(692)
+  EMPYRITE_SEED(692),
+
+  /** A Shrine of Atonement. Geometry and attributes only. See `atonement/AtonementShrineStage`. */
+  ATONEMENT_SHRINE(694)
 }
 
 /**

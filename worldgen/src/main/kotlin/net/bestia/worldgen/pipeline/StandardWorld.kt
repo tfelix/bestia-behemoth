@@ -1,5 +1,6 @@
 package net.bestia.worldgen.pipeline
 
+import net.bestia.worldgen.atonement.AtonementShrineStage
 import net.bestia.worldgen.bio.BiomeStage
 import net.bestia.worldgen.bio.VegetationStage
 import net.bestia.worldgen.climate.ClimateStage
@@ -263,6 +264,8 @@ object StandardWorld {
       DressingStage(base, p.dressing),
       TreasureStage(base, p.treasure),
       EmpyriteSeedStage(base, p.empyriteSeed),
+      // After the seeds, so a shrine never stands in a Stronghold's grounds.
+      AtonementShrineStage(base, p.atonementShrine),
       // Last, and it has to be: the routes NPCs walk are read off the roads, bridges, gates and cave mouths
       // every stage above put down, so it can only run once all of them are final. Nothing reads it back.
       NavGraphStage(base, p.nav)

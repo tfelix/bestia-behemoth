@@ -646,6 +646,8 @@ class MapRenderer(
       FeatureKind.TREASURE_CACHE -> Color(230, 180, 80)
       // Gold, as the crystal is.
       FeatureKind.EMPYRITE_SEED -> Color(255, 205, 40)
+      // White, so four lonely shrines stand out from the wilds around them.
+      FeatureKind.ATONEMENT_SHRINE -> Color(255, 255, 255)
       FeatureKind.BESTIA_SPAWN -> Color(220, 70, 70)
       // Green, which nothing else on the map owns: the faults are violet, the ore yellow, the volcanism in
       // fire colours and a den red. Mid rather than bright, because a stand is a patch of ordinary wood.
