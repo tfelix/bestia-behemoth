@@ -2499,11 +2499,17 @@ skills:
     manaCost: 60
     castTime: 4.0
     cooldown: 60
+    mechanics:
+      reagents:
+        - item: rift_salt
+          amount: 1
     description: |
       The Order of Chaos feeds a rift at its gate. The rift grows stronger and reaches its collapse an hour sooner.
       Only cast with the charge of a ritual. Cooldown 60s.
 
       `+5%` of the rift's mana per Kindle
+
+      Uses up one Rift Salt.
 
   - id: 1501
     identifier: FACTION_TEMPER
@@ -2514,10 +2520,16 @@ skills:
     manaCost: 60
     castTime: 4.0
     cooldown: 60
+    mechanics:
+      reagents:
+        - item: rift_salt
+          amount: 1
     description: |
       The Order of the Circle holds a rift still at its gate. For 8 hours its stage and its collapse wait, and
       nobody can seal or kindle it. A strong Dispel lifts it early. A rift once tempered dissolves at its end
       instead of collapsing. Only cast with the charge of a ritual. Cooldown 60s.
+
+      Uses up one Rift Salt.
 
   - id: 1502
     identifier: FACTION_MEASURE
@@ -2567,9 +2579,15 @@ skills:
     manaCost: 60
     castTime: 8.0
     cooldown: 1800
+    mechanics:
+      reagents:
+        - item: sigil_shard
+          amount: 1
     description: |
       The Order of Chaos breaks a seal stone. The mana its rift gathered spills over the land around it. Aim at
       the stone. Needs rank 4 in Chaos. Cooldown 30min.
+
+      Uses up one Sigil Shard.
 
   - id: 1506
     identifier: FACTION_BULWARK
@@ -2580,9 +2598,15 @@ skills:
     manaCost: 60
     castTime: 3.0
     cooldown: 300
+    mechanics:
+      reagents:
+        - item: sigil_shard
+          amount: 1
     description: |
       The Order of Eternity holds a rift's seal window open 15 minutes longer, once per window. Cast it at the
       gate while the window is open. Needs rank 4 in Eternity. Cooldown 300s.
+
+      Uses up one Sigil Shard.
 
   - id: 1507
     identifier: FACTION_TEMPLE_ROAD
@@ -2645,9 +2669,15 @@ skills:
     manaCost: 10
     castTime: 2.0
     cooldown: 30
+    mechanics:
+      reagents:
+        - item: seers_candle
+          amount: 1
     description: |
       Reads the mana of the land around your Order's temple, exactly. Cast at your Order's temple. Needs rank 1 in
       any Order. Cooldown 30s.
+
+      Uses up one Seer's Candle.
 
   - id: 1512
     identifier: FACTION_VIGIL
@@ -2658,9 +2688,15 @@ skills:
     manaCost: 20
     castTime: 2.0
     cooldown: 60
+    mechanics:
+      reagents:
+        - item: seers_candle
+          amount: 1
     description: |
       The Order of Eternity keeps watch: every open rift in the temple's province shows for two minutes, and how often
       Chaos kindled it. Cast at your Order's temple. Needs rank 3 in Eternity. Cooldown 60s.
+
+      Uses up one Seer's Candle.
 
   - id: 1513
     identifier: FACTION_WORLD_GAUGE
@@ -2671,9 +2707,15 @@ skills:
     manaCost: 20
     castTime: 2.0
     cooldown: 60
+    mechanics:
+      reagents:
+        - item: seers_candle
+          amount: 1
     description: |
       Shows where the world stands against its life span, and how all three Orders do in this Covenant week. Cast at
       your Order's citadel. Needs rank 4 in any Order. Cooldown 60s.
+
+      Uses up one Seer's Candle.
 
   - id: 1514
     identifier: FACTION_TRUE_HOUR
@@ -2684,9 +2726,15 @@ skills:
     manaCost: 40
     castTime: 3.0
     cooldown: 300
+    mechanics:
+      reagents:
+        - item: seers_candle
+          amount: 1
     description: |
       The Order of the Circle reads the World Gauge anywhere, without a citadel near. Needs rank 4 in the Circle.
       Cooldown 300s.
+
+      Uses up one Seer's Candle.
 
 # BESTIA SKILLS (2000 and up, see master_skill_tree.yml / skill-system SKILL.md)
   - id: 2000
