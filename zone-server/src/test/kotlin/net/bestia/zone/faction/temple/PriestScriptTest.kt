@@ -45,7 +45,11 @@ class PriestScriptTest {
   private val deeds = mockk<DeedObserver>(relaxed = true)
   private val out = mockk<OutMessageProcessor>(relaxed = true)
   private val config = FactionConfig(temples = FactionConfig.Temples(cleanseCoins = 500))
-  private val script = PriestScript(temples, sites, siege, bindings, statusEffects, coins, config, listOf(deeds), out)
+  private val guards = mockk<TempleGuards> {
+    every { capOf(any()) } returns 2
+    every { hire(any(), any(), any()) } returns null
+  }
+  private val script = PriestScript(temples, sites, siege, bindings, guards, statusEffects, coins, config, listOf(deeds), out)
 
   private val priest = world.createEntity { id ->
     add(id, Position.fromVec3(HERE))
@@ -63,7 +67,7 @@ class PriestScriptTest {
     assertNull(script.onInteract(world, member, priest))
 
     verify { deeds.onDeed(world, DeedFact(member, DeedFact.Deed.TALKED_TO, WorldTarget.temple(40L))) }
-    verify { out.sendToPlayer(ACCOUNT, TemplePriestSMSG(priest, 0, 0, 500L, boundHere = false, cleanseCoins = 500L)) }
+    verify { out.sendToPlayer(ACCOUNT, TemplePriestSMSG(priest, 0, 0, 500L, boundHere = false, cleanseCoins = 500L, guards = 0, guardCap = 2, guardCoins = 20_000L)) }
   }
 
   @Test
@@ -78,12 +82,21 @@ class PriestScriptTest {
   }
 
   @Test
+  fun `a member hires a guard at the priest`() {
+    val member = visitor(Faction.ETERNITY)
+
+    script.onInteract(world, member, priest, ScriptArgs.of(ScriptArgKeys.ACTION to PriestScript.HIRE_GUARD))
+
+    verify { guards.hire(world, member, 40L) }
+  }
+
+  @Test
   fun `a member binds itself to the temple for free, and gets up before the priest`() {
     val member = visitor(Faction.ETERNITY)
 
     script.onInteract(world, member, priest, ScriptArgs.of(ScriptArgKeys.ACTION to PriestScript.BIND))
 
-    verify { out.sendToPlayer(ACCOUNT, TemplePriestSMSG(priest, 0, 0, 500L, boundHere = true, cleanseCoins = 500L)) }
+    verify { out.sendToPlayer(ACCOUNT, TemplePriestSMSG(priest, 0, 0, 500L, boundHere = true, cleanseCoins = 500L, guards = 0, guardCap = 2, guardCoins = 20_000L)) }
     assertEquals(Vec3L(108, 198, 30), bindings.respawnPointFor(world, member))
   }
 

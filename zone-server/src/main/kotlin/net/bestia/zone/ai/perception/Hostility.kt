@@ -1,5 +1,6 @@
 package net.bestia.zone.ai.perception
 
+import net.bestia.worldgen.core.Faction
 import net.bestia.zone.ai.domain.bestia.BestiaDomain
 import net.bestia.zone.ai.ecs.AiAgent
 import net.bestia.zone.battle.ecs.effects.StatusEffects
@@ -8,6 +9,7 @@ import net.bestia.zone.ecs.core.ComponentClassSet
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.entity.ecs.ClosedToAttack
 import net.bestia.zone.entity.ecs.Poi
+import net.bestia.zone.identity.ecs.FactionOwned
 import net.bestia.zone.identity.ecs.GuildAffiliation
 import net.bestia.zone.identity.ecs.GuildMembership
 import net.bestia.zone.identity.ecs.GuildOwned
@@ -28,7 +30,7 @@ object Hostility {
 
   val READS: ComponentClassSet = setOf(
     Master::class, OwnedBestia::class, StatusEffects::class, AiAgent::class, PartyMembership::class,
-    GuildMembership::class, Poi::class, GuildOwned::class, ClosedToAttack::class
+    GuildMembership::class, Poi::class, GuildOwned::class, FactionOwned::class, ClosedToAttack::class
   ) + GuildAffiliation.READS
 
   fun isHostile(world: World, self: EntityId, candidate: EntityId): Boolean {
@@ -47,9 +49,10 @@ object Hostility {
    * What a guard drives out of its area: the wild that hunts on sight, and any other player's side but its own master's
    * party and guild. Whether a hit on them is legal at all is the damage gate's question, not this one.
    */
-  fun isIntruder(world: World, guard: EntityId, candidate: EntityId): Boolean {
+  fun isIntruder(world: World, guard: EntityId, candidate: EntityId, orders: OrderGuarding? = null): Boolean {
     if (world.has(candidate, Poi::class)) return false
     world.get(guard, GuildOwned::class)?.let { return isGuildRival(world, guard, it.guildId, candidate) }
+    world.get(guard, FactionOwned::class)?.let { return isOrderFoe(world, guard, it.faction, candidate, orders) }
     if (isControlled(world, guard) || isControlled(world, candidate)) return isHostile(world, guard, candidate)
     if (isWild(world, candidate)) return huntsOnSight(world, candidate)
 
@@ -65,6 +68,13 @@ object Hostility {
     val membership = GuildAffiliation.membershipOf(world, candidate) ?: return false
 
     return membership.guildId != guildId && membership.skillLevel(SkillId.OFFICIAL_GUILD_APPROVAL.name) > 0
+  }
+
+  /** An Order's guard drives off the wild that hunts on sight, and whom its Order names as a foe. */
+  private fun isOrderFoe(world: World, guard: EntityId, order: Faction, candidate: EntityId, orders: OrderGuarding?): Boolean {
+    if (isWild(world, candidate) && huntsOnSight(world, candidate)) return true
+
+    return orders?.isOrderFoe(world, guard, order, candidate) == true
   }
 
   /** A wolf rather than a deer: a grazer that only fights back is no intruder until it attacks. */

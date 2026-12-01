@@ -70,4 +70,8 @@ class TempleRecord(
   @Column(nullable = false)
   @ColumnDefault("false")
   val citadel: Boolean,
+
+  @Column(nullable = false)
+  @ColumnDefault("0")
+  val guards: Int,
 )

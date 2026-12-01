@@ -77,6 +77,14 @@ data class FactionConfig(
     val npcReturnMinutes: Long = 60,
     /** What the priest asks for lifting every harmful effect from a member. */
     val cleanseCoins: Long = 500,
+    /** A temple keeps this many hired guards, one more per two levels of fortification, twice that at a citadel. */
+    val guardBaseCap: Int = 2,
+    val guardCoins: Long = 20_000,
+    /** A guard's level, and what each level of the temple's fortification adds to it. */
+    val guardBaseLevel: Int = 50,
+    val guardLevelPerTempleLevel: Int = 3,
+    /** How far from the Cornerstone a guard roams, and guards a member, in tiles. */
+    val guardRoamTiles: Long = 25,
     /** What a temple's Quartermaster sells its Order's members, by item identifier, and for how many coins each. */
     val quartermasterPrices: Map<String, Long> = mapOf(
       "rift_salt" to 400,
