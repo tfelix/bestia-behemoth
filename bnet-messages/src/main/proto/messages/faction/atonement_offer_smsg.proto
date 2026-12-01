@@ -1,0 +1,27 @@
+syntax = "proto3";
+
+package bnet;
+
+option java_package = "net.bestia.bnet.proto";
+option java_outer_classname = "AtonementOfferSmsgProto";
+
+// What atoning at a Shrine of Atonement costs the master who clicked it. Answered by clicking the shrine again with
+// the action "atone" and the chosen bestia's player bestia id.
+message AtonementOfferSMSG {
+  message Bestia {
+    uint64 player_bestia_id = 1;
+    uint32 mob_id = 2;
+    // Empty for a bestia its master never named.
+    string name = 3;
+    uint32 level = 4;
+    // In storage rather than out in the world.
+    bool stored = 5;
+  }
+
+  uint64 shrine_entity_id = 1;
+  int64 coins = 2;
+  // The lowest level the sacrificed bestia may have.
+  uint32 bestia_level = 3;
+  // The master's bestias that are strong enough, except the one it drives.
+  repeated Bestia bestias = 4;
+}

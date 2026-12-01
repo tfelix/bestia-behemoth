@@ -77,6 +77,7 @@ signal gm_mana_layer_received(message: GmManaLayerSMSG)
 signal map_markers_changed(message: MapMarkersChangedSMSG)
 signal faction_standing_received(message: FactionStandingSMSG)
 signal temple_priest_offered(message: TemplePriestSMSG)
+signal atonement_offered(message: AtonementOfferSMSG)
 signal scry_sight_received(message: ScrySightSMSG)
 ## Sense read a monster's values.
 signal monster_sensed(message: MonsterSenseSMSG)
@@ -1990,6 +1991,8 @@ func _on_bnet_socket_message_received(message: Object) -> void:
 		faction_standing_received.emit(message)
 	elif message is TemplePriestSMSG:
 		temple_priest_offered.emit(message)
+	elif message is AtonementOfferSMSG:
+		atonement_offered.emit(message)
 	elif message is ScrySightSMSG:
 		scry_sight_received.emit(message)
 	elif message is MonsterSenseSMSG:

@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://bgljlucvpy8o5" path="res://Game/UI/Atonement/atonement_dialog.gd" id="1_atone"]
+
+[node name="AtonementDialog" type="ConfirmationDialog" node_paths=PackedStringArray("cost_label", "bestia_list")]
+size = Vector2i(380, 320)
+script = ExtResource("1_atone")
+cost_label = NodePath("Content/Cost")
+bestia_list = NodePath("Content/Bestias")
+
+[node name="Content" type="VBoxContainer" parent="."]
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 372.0
+offset_bottom = 271.0
+
+[node name="Cost" type="Label" parent="Content"]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="Bestias" type="ItemList" parent="Content"]
+layout_mode = 2
+size_flags_vertical = 3

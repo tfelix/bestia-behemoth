@@ -698,6 +698,12 @@ enum OpError {
   TEMPLE_GUARDS_FULL = 467;
   // The master cannot pay for a temple guard.
   TEMPLE_CANNOT_AFFORD_GUARD = 468;
+  // Only a master whose global honor is below the persecution threshold may atone at a Shrine of Atonement.
+  ATONEMENT_HONOR_TOO_HIGH = 475;
+  // The master cannot pay the coins atonement costs.
+  ATONEMENT_CANNOT_AFFORD = 476;
+  // The chosen bestia is too weak, is the one the player drives, or is not the master's to give up.
+  ATONEMENT_BESTIA_UNFIT = 477;
 }
 
 message OperationError {
