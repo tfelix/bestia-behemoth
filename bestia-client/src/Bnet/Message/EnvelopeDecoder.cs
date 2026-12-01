@@ -76,7 +76,7 @@ namespace BestiaBehemothClient.Bnet.Message
         e => Map.StaticEntityRemovedSMSG.FromProto(e.StaticEntityRemoved),
       [Envelope.MessageOneofCase.TreasureShimmer] = e => Map.TreasureShimmerSMSG.FromProto(e.TreasureShimmer),
       [Envelope.MessageOneofCase.GmManaLayer] = e => Map.GmManaLayerSMSG.FromProto(e.GmManaLayer),
-      [Envelope.MessageOneofCase.WarZones] = e => Map.WarZonesSMSG.FromProto(e.WarZones),
+      [Envelope.MessageOneofCase.MapMarkersChanged] = e => Map.MapMarkersChangedSMSG.FromProto(e.MapMarkersChanged),
       [Envelope.MessageOneofCase.FactionStanding] = e => Faction.FactionStandingSMSG.FromProto(e.FactionStanding),
       [Envelope.MessageOneofCase.TempleFortifyOffer] = e => Faction.TempleFortifyOfferSMSG.FromProto(e.TempleFortifyOffer),
       [Envelope.MessageOneofCase.TradeRequest] = e => Trade.TradeRequestSMSG.FromProto(e.TradeRequest),

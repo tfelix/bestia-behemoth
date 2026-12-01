@@ -42,6 +42,10 @@ signal places_ready(key: String, places: Array)
 ## firing as news.
 signal services_ready(key: String, services: Array)
 
+## The markers on a tile arrived, or changed: war zones, ward fields, borders. [param markers] is an [Array] of
+## [Dictionary], as [method markers_of] returns them.
+signal markers_ready(key: String, markers: Array)
+
 ## World geometry and the level range, from the map's [code]/meta[/code]. Nothing can be addressed before it.
 signal meta_ready(meta: Dictionary)
 
@@ -115,6 +119,8 @@ const _META_TIMEOUT_SECONDS := 5.0
 const _WANT_TILE := "t"
 const _WANT_PLACES := "p"
 const _WANT_SERVICES := "s"
+## The markers on a tile. A live answer like the services, re-asked whenever the server's revision moves.
+const _WANT_MARKERS := "m"
 ## Where one species lives, laid over the picture. Its key carries the species in front of the tile key.
 const _WANT_HABITAT := "h"
 
@@ -124,6 +130,7 @@ const _SUFFIXES := {
 	_WANT_TILE: ".png",
 	_WANT_PLACES: ".json",
 	_WANT_SERVICES: "",
+	_WANT_MARKERS: "",
 	_WANT_HABITAT: ".png",
 }
 
@@ -177,6 +184,15 @@ var _service_etags: Dictionary = {}
 
 ## When each tile's services were last confirmed - a 200 or a 304 - in [method Time.get_ticks_msec].
 var _services_checked: Dictionary = {}
+
+## The markers on each tile, their ETags and the revision each was confirmed at. Memory only, like the services.
+var _markers: Dictionary = {}
+var _marker_etags: Dictionary = {}
+var _markers_confirmed: Dictionary = {}
+
+## The marker revision the zone last named, and the one each tile was asked at while its answer is on the way.
+var _marker_revision := 0
+var _markers_asked: Dictionary = {}
 
 ## Tiles masked to this player's charts. Dropped whenever those change - see [method set_chart_signature].
 var _personal: Dictionary = {}
@@ -413,6 +429,25 @@ func want_services(level: int, tx: int, ty: int, checked_since_msec: int) -> voi
 	_want(_WANT_SERVICES, key)
 
 
+## The markers on [param key], as an [Array] of [Dictionary], or an empty one if none have arrived.
+func markers_of(key: String) -> Array:
+	return _markers.get(key, [])
+
+
+## Requests the markers on a tile unless they were confirmed at the revision the zone last named.
+func want_markers(level: int, tx: int, ty: int) -> void:
+	var key := key_of(level, tx, ty)
+	if int(_markers_confirmed.get(key, -1)) == _marker_revision:
+		return
+
+	_want(_WANT_MARKERS, key)
+
+
+## The zone says the markers are at [param revision] now: every tile is asked again when next drawn.
+func set_marker_revision(revision: int) -> void:
+	_marker_revision = revision
+
+
 ## Requests the picture of a tile nobody is looking at yet, so it is already here when somebody does.
 ##
 ## Same conditions as [method want], but queued behind everything a view asks for and limited to
@@ -505,6 +540,8 @@ func set_chart_signature(signature: String) -> void:
 	_habitat.clear()
 	_places.clear()
 	_forget_services()
+	# Kept on screen until the new answers come: only which fogged markers show may change.
+	_markers_confirmed.clear()
 	_absent.clear()
 	_retry_after.clear()
 	_use_chart_set()
@@ -661,6 +698,10 @@ func _pump() -> void:
 
 		var kind := id.substr(0, 1)
 		var url := "%s/%s/%s%s" % [_map_base(), kind, id.substr(2), _SUFFIXES[kind]]
+		if kind == _WANT_MARKERS:
+			# A server copy behind the revision the zone named catches up before it answers.
+			url += "?rev=%d" % _marker_revision
+			_markers_asked[id.substr(2)] = _marker_revision
 
 		var handler := func(
 			result: int, code: int, headers: PackedStringArray, body: PackedByteArray
@@ -674,6 +715,8 @@ func _pump() -> void:
 		var headers := _headers()
 		if kind == _WANT_SERVICES and _service_etags.has(id.substr(2)):
 			headers.append("If-None-Match: " + str(_service_etags[id.substr(2)]))
+		if kind == _WANT_MARKERS and _marker_etags.has(id.substr(2)):
+			headers.append("If-None-Match: " + str(_marker_etags[id.substr(2)]))
 
 		if request.request(url, headers) != OK:
 			request.request_completed.disconnect(handler)
@@ -814,6 +857,10 @@ func _on_completed(
 		_services_checked[key] = Time.get_ticks_msec()
 		return
 
+	if code == 304 and kind == _WANT_MARKERS:
+		_markers_confirmed[key] = _markers_asked.get(key, _marker_revision)
+		return
+
 	if code != 200:
 		push_warning("MapSource: %s returned %s" % [id, code])
 		_back_off(id)
@@ -826,6 +873,8 @@ func _on_completed(
 			_accept_places(key, body)
 		_WANT_SERVICES:
 			_accept_services(key, headers, body)
+		_WANT_MARKERS:
+			_accept_markers(key, headers, body)
 		_WANT_HABITAT:
 			_accept_habitat(key, body)
 
@@ -931,6 +980,24 @@ func _accept_services(key: String, headers: PackedStringArray, body: PackedByteA
 	services_ready.emit(key, services)
 
 
+func _accept_markers(key: String, headers: PackedStringArray, body: PackedByteArray) -> void:
+	var json := JSON.new()
+	if json.parse(body.get_string_from_utf8()) != OK or typeof(json.data) != TYPE_ARRAY:
+		push_warning("MapSource: markers %s was not an array" % key)
+		_back_off(_WANT_MARKERS + ":" + key)
+		return
+
+	var markers: Array = []
+	for entry in json.data:
+		if typeof(entry) == TYPE_DICTIONARY:
+			markers.append(entry)
+
+	_markers[key] = markers
+	_markers_confirmed[key] = _markers_asked.get(key, _marker_revision)
+	_marker_etags[key] = _header(headers, "etag")
+	markers_ready.emit(key, markers)
+
+
 ## Drops every tile's services, their ETags and when they were checked.
 ##
 ## Together, always: an ETag kept past the answer it belongs to would have the server say "unchanged" about
@@ -1020,6 +1087,9 @@ func _use_version(version: String) -> void:
 	_personal.clear()
 	_places.clear()
 	_forget_services()
+	_markers.clear()
+	_marker_etags.clear()
+	_markers_confirmed.clear()
 	_absent.clear()
 	_retry_after.clear()
 	DirAccess.make_dir_recursive_absolute(dir)
