@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { PAUSE_TEXT, stationName } from '#lib/activity.ts';
+	import { DEVICE_PAUSE_TEXT, PAUSE_TEXT, stationName } from '#lib/activity.ts';
 	import { ApiError, getJson, sendJson } from '#lib/api/client.ts';
-	import type { Bestia, QueueOrder, StationView, WorkerOrder, Workshop } from '#lib/api/model.ts';
+	import type { Bestia, DeviceProgress, QueueOrder, StationView, WorkerOrder, Workshop } from '#lib/api/model.ts';
 	import { touchesMaster } from '#lib/events.ts';
 	import { guarded } from '#lib/guard.ts';
 	import { live } from '#lib/live.svelte.ts';
@@ -19,6 +19,13 @@
 	let failure = $state<string | null>(null);
 	let note = $state<Record<number, string>>({});
 	let busy = $state<number | null>(null);
+	/** Ticks once a second, so a device's time left counts down between two answers. */
+	let now = $state(Date.now());
+
+	$effect(() => {
+		const timer = setInterval(() => (now = Date.now()), 1000);
+		return () => clearInterval(timer);
+	});
 
 	async function load(id: number) {
 		try {
@@ -77,6 +84,24 @@
 	function bestiaName(b: Bestia): string {
 		return b.name ?? speciesName(b.species);
 	}
+
+	/** How far the device has got with what it works on now, 0 to 100. */
+	function progress(device: DeviceProgress): number {
+		if (device.jobStartedAtEpochMs == null || device.jobReadyAtEpochMs == null) return 0;
+		const total = Math.max(device.jobReadyAtEpochMs - device.jobStartedAtEpochMs, 1);
+		return Math.min(100, Math.max(0, ((now - device.jobStartedAtEpochMs) / total) * 100));
+	}
+
+	/** Time left on what the device works on, as 3 h 05 min or 4 min 12 s. */
+	function timeLeft(device: DeviceProgress): string {
+		const seconds = Math.max(0, Math.round(((device.jobReadyAtEpochMs ?? now) - now) / 1000));
+		if (seconds >= 3600) return `${Math.floor(seconds / 3600)} h ${String(Math.floor((seconds % 3600) / 60)).padStart(2, '0')} min`;
+		return `${Math.floor(seconds / 60)} min ${String(seconds % 60).padStart(2, '0')} s`;
+	}
+
+	function waiting(device: DeviceProgress): number {
+		return device.output.reduce((sum, slot) => sum + slot.amount, 0);
+	}
 </script>
 
 <main class="page">
@@ -86,9 +111,38 @@
 		<p class="alert">{failure}</p>
 	{:else if workshop === null}
 		<p class="muted">Asking the world…</p>
-	{:else if workshop.stations.length === 0}
+	{:else if workshop.stations.length === 0 && workshop.devices.length === 0}
 		<section class="panel"><p class="muted">This Master has built no crafting station yet.</p></section>
 	{:else}
+		{#each workshop.devices as device (device.id)}
+			<section class="panel rise">
+				<h2>{stationName(device.kind)}</h2>
+				{#if device.pause}<p class="muted small">Stands still: {DEVICE_PAUSE_TEXT[device.pause] ?? device.pause.toLowerCase()}</p>{/if}
+
+				{#each device.inputs as input, i (i)}
+					<div class="line">
+						<span>{input.item ? itemName(input.item) : 'Empty'}</span>
+						<span class="muted small">{input.amount}/{input.capacity}</span>
+					</div>
+				{/each}
+
+				{#if device.jobReadyAtEpochMs != null}
+					<div class="line">
+						<span>Working</span>
+						<span class="muted small">{timeLeft(device)} left</span>
+					</div>
+					<progress max="100" value={progress(device)}></progress>
+				{/if}
+
+				{#if device.outputCapacity > 0}
+					<div class="label">Ready to take: {waiting(device)}/{device.outputCapacity}</div>
+					{#if device.output.length === 0}<p class="muted small">Nothing yet.</p>{/if}
+					{#each device.output as slot, i (i)}
+						<div class="line"><span>{slot.amount} × {slot.item ? itemName(slot.item) : '?'}</span></div>
+					{/each}
+				{/if}
+			</section>
+		{/each}
 		{#each workshop.stations as station (station.id)}
 			{@const pick = picks[station.id]}
 			<section class="panel rise">
@@ -193,5 +247,11 @@
 
 	.small {
 		font-size: 0.85rem;
+	}
+
+	progress {
+		width: 100%;
+		height: 0.5rem;
+		accent-color: var(--accent, #8fb3e0);
 	}
 </style>

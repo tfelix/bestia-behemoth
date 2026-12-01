@@ -43,6 +43,7 @@ class OpenApiDocumentTest : ApiScenarioTestBase() {
       "MasterSummary", "MasterSheet", "Bestia", "Holder", "Slot", "PartyView", "Catalog", "MapMeta", "Place",
       "BestiaOrders", "ChatOrder", "WhisperOrder", "Preferences", "CompendiumEntry", "Letter", "LetterOrder", "Parcel",
       "Theodolite", "SurveyOrder", "SurveyGame", "SurveyStops", "SurveyResult", "CovenantWatch", "CovenantBar",
+      "DeviceProgress",
     )
   }
 }
