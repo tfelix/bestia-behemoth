@@ -21,6 +21,8 @@ import net.bestia.zone.faction.deed.FactionDeed
 import net.bestia.zone.faction.persistence.DeedTallyRepository
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.identity.ecs.FactionMembership
+import net.bestia.zone.item.ecs.Inventory
+import net.bestia.zone.item.ecs.ItemTemplateRegistry
 import net.bestia.zone.master.skill.SkillListSMSG
 import net.bestia.zone.mocks.GameClientMock
 import net.bestia.zone.movement.ecs.Position
@@ -93,6 +95,9 @@ class RiftRiteScenarios : BestiaNoSocketScenario(autoClientConnect = false) {
   private lateinit var temples: TempleRegistry
 
   @Autowired
+  private lateinit var items: ItemTemplateRegistry
+
+  @Autowired
   private lateinit var world: WorldView
 
   private val openedRifts = mutableListOf<StoredRift>()
@@ -152,6 +157,7 @@ class RiftRiteScenarios : BestiaNoSocketScenario(autoClientConnect = false) {
     raisedStones += at
     raiseToSwearLevel(breaker)
     world.modify(breaker) { id -> get(id, Mana::class)!!.apply { current = max } }
+    carry(clientPlayer1, breaker, "sigil_shard")
 
     clientPlayer1.sendMessage(ActivateSkillCMSG(clientPlayer1.connectedPlayerId, skillIds[SkillId.FACTION_UNBIND]!!, 1, at, 0L))
 
@@ -170,6 +176,7 @@ class RiftRiteScenarios : BestiaNoSocketScenario(autoClientConnect = false) {
     world.modify(gate) { id -> statusEffects.applyEffect(this, id, StatusEffectId.RIFT_SEAL_WINDOW, 1, potency = 100) }
     raiseToSwearLevel(holder)
     world.modify(holder) { id -> get(id, Mana::class)!!.apply { current = max } }
+    carry(clientPlayer2, holder, "sigil_shard")
 
     clientPlayer2.sendMessage(ActivateSkillCMSG(clientPlayer2.connectedPlayerId, skillIds[SkillId.FACTION_BULWARK]!!, 1, at, gate))
 
@@ -210,6 +217,7 @@ class RiftRiteScenarios : BestiaNoSocketScenario(autoClientConnect = false) {
       get(id, Mana::class)!!.apply { current = max }
       statusEffects.applyEffect(this, id, StatusEffectId.RITUAL_CHARGE, 1, amount = 10)
     }
+    carry(client, caster, "rift_salt")
     client.sendMessage(ActivateSkillCMSG(client.connectedPlayerId, skillIds[rite]!!, 1, at, gate))
 
     return rift to gate
@@ -269,6 +277,13 @@ class RiftRiteScenarios : BestiaNoSocketScenario(autoClientConnect = false) {
     val voxel = worldService.config.voxelSize
 
     return provinces.provinceAt(at.x * voxel, at.y * voxel)!!.index
+  }
+
+  /** The reagent [identifier] in the caster's bag, which the Order's rites use up. */
+  private fun carry(client: GameClientMock, caster: EntityId, identifier: String) {
+    val itemId = items.idOf(identifier)!!
+    command(client, "/item $identifier 1")
+    await { assertEquals(true, world.modify(caster) { id -> get(id, Inventory::class)?.hasItem(itemId.toInt()) }) }
   }
 
   private fun command(client: GameClientMock, text: String) {
