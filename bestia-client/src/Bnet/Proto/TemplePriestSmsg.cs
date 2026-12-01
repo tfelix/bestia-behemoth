@@ -25,15 +25,16 @@ namespace Bnet {
       byte[] descriptorData = global::System.Convert.FromBase64String(
           string.Concat(
             "CiltZXNzYWdlcy9mYWN0aW9uL3RlbXBsZV9wcmllc3Rfc21zZy5wcm90bxIE",
-            "Ym5ldCKMAQoQVGVtcGxlUHJpZXN0U01TRxIYChBwcmllc3RfZW50aXR5X2lk",
+            "Ym5ldCLEAQoQVGVtcGxlUHJpZXN0U01TRxIYChBwcmllc3RfZW50aXR5X2lk",
             "GAEgASgEEg0KBWxldmVsGAIgASgNEg0KBXN0ZXBzGAMgASgNEhUKDWZvcnRp",
             "ZnlfY29pbnMYBCABKAMSEgoKYm91bmRfaGVyZRgFIAEoCBIVCg1jbGVhbnNl",
-            "X2NvaW5zGAYgASgDQi4KFW5ldC5iZXN0aWEuYm5ldC5wcm90b0IVVGVtcGxl",
-            "UHJpZXN0U21zZ1Byb3RvYgZwcm90bzM="));
+            "X2NvaW5zGAYgASgDEg4KBmd1YXJkcxgHIAEoDRIRCglndWFyZF9jYXAYCCAB",
+            "KA0SEwoLZ3VhcmRfY29pbnMYCSABKANCLgoVbmV0LmJlc3RpYS5ibmV0LnBy",
+            "b3RvQhVUZW1wbGVQcmllc3RTbXNnUHJvdG9iBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.TemplePriestSMSG), global::Bnet.TemplePriestSMSG.Parser, new[]{ "PriestEntityId", "Level", "Steps", "FortifyCoins", "BoundHere", "CleanseCoins" }, null, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.TemplePriestSMSG), global::Bnet.TemplePriestSMSG.Parser, new[]{ "PriestEntityId", "Level", "Steps", "FortifyCoins", "BoundHere", "CleanseCoins", "Guards", "GuardCap", "GuardCoins" }, null, null, null, null)
           }));
     }
     #endregion
@@ -85,6 +86,9 @@ namespace Bnet {
       fortifyCoins_ = other.fortifyCoins_;
       boundHere_ = other.boundHere_;
       cleanseCoins_ = other.cleanseCoins_;
+      guards_ = other.guards_;
+      guardCap_ = other.guardCap_;
+      guardCoins_ = other.guardCoins_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -178,6 +182,45 @@ namespace Bnet {
       }
     }
 
+    /// <summary>Field number for the "guards" field.</summary>
+    public const int GuardsFieldNumber = 7;
+    private uint guards_;
+    /// <summary>
+    /// The guards the temple keeps, how many it may keep, and what one more costs.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint Guards {
+      get { return guards_; }
+      set {
+        guards_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "guard_cap" field.</summary>
+    public const int GuardCapFieldNumber = 8;
+    private uint guardCap_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint GuardCap {
+      get { return guardCap_; }
+      set {
+        guardCap_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "guard_coins" field.</summary>
+    public const int GuardCoinsFieldNumber = 9;
+    private long guardCoins_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public long GuardCoins {
+      get { return guardCoins_; }
+      set {
+        guardCoins_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -199,6 +242,9 @@ namespace Bnet {
       if (FortifyCoins != other.FortifyCoins) return false;
       if (BoundHere != other.BoundHere) return false;
       if (CleanseCoins != other.CleanseCoins) return false;
+      if (Guards != other.Guards) return false;
+      if (GuardCap != other.GuardCap) return false;
+      if (GuardCoins != other.GuardCoins) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -212,6 +258,9 @@ namespace Bnet {
       if (FortifyCoins != 0L) hash ^= FortifyCoins.GetHashCode();
       if (BoundHere != false) hash ^= BoundHere.GetHashCode();
       if (CleanseCoins != 0L) hash ^= CleanseCoins.GetHashCode();
+      if (Guards != 0) hash ^= Guards.GetHashCode();
+      if (GuardCap != 0) hash ^= GuardCap.GetHashCode();
+      if (GuardCoins != 0L) hash ^= GuardCoins.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -254,6 +303,18 @@ namespace Bnet {
         output.WriteRawTag(48);
         output.WriteInt64(CleanseCoins);
       }
+      if (Guards != 0) {
+        output.WriteRawTag(56);
+        output.WriteUInt32(Guards);
+      }
+      if (GuardCap != 0) {
+        output.WriteRawTag(64);
+        output.WriteUInt32(GuardCap);
+      }
+      if (GuardCoins != 0L) {
+        output.WriteRawTag(72);
+        output.WriteInt64(GuardCoins);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -288,6 +349,18 @@ namespace Bnet {
         output.WriteRawTag(48);
         output.WriteInt64(CleanseCoins);
       }
+      if (Guards != 0) {
+        output.WriteRawTag(56);
+        output.WriteUInt32(Guards);
+      }
+      if (GuardCap != 0) {
+        output.WriteRawTag(64);
+        output.WriteUInt32(GuardCap);
+      }
+      if (GuardCoins != 0L) {
+        output.WriteRawTag(72);
+        output.WriteInt64(GuardCoins);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -315,6 +388,15 @@ namespace Bnet {
       }
       if (CleanseCoins != 0L) {
         size += 1 + pb::CodedOutputStream.ComputeInt64Size(CleanseCoins);
+      }
+      if (Guards != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(Guards);
+      }
+      if (GuardCap != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(GuardCap);
+      }
+      if (GuardCoins != 0L) {
+        size += 1 + pb::CodedOutputStream.ComputeInt64Size(GuardCoins);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -345,6 +427,15 @@ namespace Bnet {
       }
       if (other.CleanseCoins != 0L) {
         CleanseCoins = other.CleanseCoins;
+      }
+      if (other.Guards != 0) {
+        Guards = other.Guards;
+      }
+      if (other.GuardCap != 0) {
+        GuardCap = other.GuardCap;
+      }
+      if (other.GuardCoins != 0L) {
+        GuardCoins = other.GuardCoins;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -389,6 +480,18 @@ namespace Bnet {
             CleanseCoins = input.ReadInt64();
             break;
           }
+          case 56: {
+            Guards = input.ReadUInt32();
+            break;
+          }
+          case 64: {
+            GuardCap = input.ReadUInt32();
+            break;
+          }
+          case 72: {
+            GuardCoins = input.ReadInt64();
+            break;
+          }
         }
       }
     #endif
@@ -430,6 +533,18 @@ namespace Bnet {
           }
           case 48: {
             CleanseCoins = input.ReadInt64();
+            break;
+          }
+          case 56: {
+            Guards = input.ReadUInt32();
+            break;
+          }
+          case 64: {
+            GuardCap = input.ReadUInt32();
+            break;
+          }
+          case 72: {
+            GuardCoins = input.ReadInt64();
             break;
           }
         }

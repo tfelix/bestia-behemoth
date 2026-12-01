@@ -54,6 +54,7 @@ class PerceptionSystem(
   private val throttle: AiThrottle,
   private val zoneConfig: WorldRulesConfig,
   private val farNoticed: FarNoticed,
+  private val orderGuarding: OrderGuarding? = null,
 ) : EcsSystem {
   override val phase = Phase.AI
   override val after = setOf(AiDetailSystem::class)
@@ -68,7 +69,7 @@ class PerceptionSystem(
     StatusEffects::class,
     Taunted::class,
     Level::class,
-  ) + Hostility.READS + DamageGate.READS + NoticeRange.READS
+  ) + Hostility.READS + DamageGate.READS + NoticeRange.READS + orderGuarding?.reads.orEmpty()
 
   /**
    * `AiAgent` is declared as written, not read: this system mutates the agent's blackboard on every
@@ -169,7 +170,11 @@ class PerceptionSystem(
 
   /** Nearest [Hostility.isHostile] candidate within [sightRadius], or for a guard the nearest intruder in its area. */
   private fun nearestHostile(world: World, self: Long, selfPos: Vec3L, sightRadius: Int, guardArea: WorkArea?): Long? {
-    val isFoe = if (guardArea == null) Hostility::isHostile else Hostility::isIntruder
+    val isFoe: (World, Long, Long) -> Boolean = if (guardArea == null) {
+      Hostility::isHostile
+    } else {
+      { w, guard, candidate -> Hostility.isIntruder(w, guard, candidate, orderGuarding) }
+    }
     // Dynamic only: a mob in a dense wood is inside the sight radius of hundreds of trees and has
     // nothing to think about any of them.
     val sightSize = sightRadius.toLong() * 2

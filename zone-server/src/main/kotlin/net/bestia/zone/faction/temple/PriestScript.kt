@@ -33,6 +33,7 @@ class PriestScript(
   private val sites: TempleSites,
   private val siege: TempleSiege,
   private val bindings: TempleBindings,
+  private val guards: TempleGuards,
   private val statusEffects: StatusEffectService,
   private val coins: CoinPayments,
   private val config: FactionConfig,
@@ -62,6 +63,7 @@ class PriestScript(
       FORTIFY -> fortify(world, actorId, temple)
       BIND -> bind(world, actorId, temple)
       CLEANSE -> cleanse(world, actorId)
+      HIRE_GUARD -> guards.hire(world, actorId, temple.siteStructureId)
       else -> OpError.REQUEST_REFUSED
     }
     sendWindow(world, actorId, entityId, temple)
@@ -104,13 +106,17 @@ class PriestScript(
     return null
   }
 
+  /** [temple] as it was before the action; the window shows it as it is now. */
   private fun sendWindow(world: World, memberId: EntityId, priestId: EntityId, temple: Temple) {
     val accountId = world.get(memberId, Account::class)?.accountId ?: return
-    val fortified = temples.of(temple.siteStructureId)?.defense ?: temple.defense
+    val current = temples.of(temple.siteStructureId) ?: temple
     val fortifyCoins = siege.nextStepCoins(temple.siteStructureId) ?: 0
     val boundHere = world.get(memberId, Master::class)?.let { bindings.isBound(it.masterId, temple.siteStructureId) } == true
 
-    val window = TemplePriestSMSG(priestId, fortified.level, fortified.steps, fortifyCoins, boundHere, config.temples.cleanseCoins)
+    val window = TemplePriestSMSG(
+      priestId, current.defense.level, current.defense.steps, fortifyCoins, boundHere, config.temples.cleanseCoins,
+      current.guards, guards.capOf(current), config.temples.guardCoins,
+    )
     out.sendToPlayer(accountId, window)
   }
 
@@ -127,6 +133,7 @@ class PriestScript(
     const val FORTIFY = "fortify"
     const val BIND = "bind"
     const val CLEANSE = "cleanse"
+    const val HIRE_GUARD = "hire_guard"
 
     private val BLESSING_OF = mapOf(
       Faction.CHAOS to StatusEffectId.CHAOS_BLESSING,

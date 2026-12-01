@@ -48,7 +48,8 @@ class TempleSiegeTest {
   private val coins = mockk<CoinPayments> { every { pay(any(), any(), any(), any(), any()) } returns true }
   private val jobs = mockk<AsyncJobExecutor> { every { submit(any<Any>(), any()) } answers { secondArg<() -> Unit>().invoke() } }
   private val npcs = mockk<TempleNpcs>(relaxed = true)
-  private val sut = TempleSiege(temples, sites, npcs, mockk(relaxed = true), deeds, tallies, mockk(relaxed = true), warZones, rumours, coins, jobs, config)
+  private val guards = mockk<TempleGuards>(relaxed = true)
+  private val sut = TempleSiege(temples, sites, npcs, guards, mockk(relaxed = true), deeds, tallies, mockk(relaxed = true), warZones, rumours, coins, jobs, config)
 
   private val temple = Temple(40L, Faction.ETERNITY, 4, Vec3L(1, 2, 3), 5L, Instant.EPOCH, Instant.EPOCH, standing = true)
   private val templeId = world.createEntity { id ->
@@ -93,6 +94,7 @@ class TempleSiegeTest {
     verify { tallies.dropTempleDeeds(Faction.ETERNITY, 4) }
     verify { rumours.post(RumourKind.TEMPLE_RAZED, 1, 2, any(), any()) }
     verify { npcs.dismiss(world, 40L) }
+    verify { guards.dismiss(world, 40L) }
   }
 
   @Test

@@ -66,7 +66,7 @@ class TempleSitesTest {
   private val jobs = mockk<AsyncJobExecutor> { every { submit(any<Any>(), any()) } answers { secondArg<() -> Unit>().invoke() } }
   private val view = mockk<WorldView> { every { post(any()) } answers { firstArg<World.() -> Unit>().invoke(world) } }
   private val sites = TempleSites(
-    temples, npcs, placement, phases, deliveries, quests, factions, mockk(relaxed = true), deeds, rumours, structures,
+    temples, npcs, mockk(relaxed = true), placement, phases, deliveries, quests, factions, mockk(relaxed = true), deeds, rumours, structures,
     mockk<WorldService> { every { config } returns WorldConfig(seed = 1L, chunkSize = 32) },
     jobs, view,
     FactionConfig(temples = FactionConfig.Temples(siteIdleHours = 72, rankPointsPerUnit = 1)),
