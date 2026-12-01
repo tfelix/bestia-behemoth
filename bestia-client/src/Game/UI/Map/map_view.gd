@@ -156,11 +156,11 @@ const _PLACE_HIT_RADIUS := 14.0
 ## glyph here.
 const SERVICE_KINDS: Array[String] = [
 	"MERCHANT", "MARKET", "INN", "TEMPLE", "GUARD", "WARD_STONE", "TOWN", "POST_OFFICE", "BESTIA_CENTER", "EMPYRITE_SEED",
-	"STRONGHOLD", "WORLD_EVENT",
+	"STRONGHOLD", "WORLD_EVENT", "ATONEMENT_SHRINE",
 ]
 
 ## The service kinds drawn at every zoom, as the server lists them: places players travel to from afar.
-const LANDMARK_KINDS: Array[String] = ["EMPYRITE_SEED", "STRONGHOLD", "WORLD_EVENT"]
+const LANDMARK_KINDS: Array[String] = ["EMPYRITE_SEED", "STRONGHOLD", "WORLD_EVENT", "ATONEMENT_SHRINE"]
 
 ## Ink per service kind. Each kind also has its own silhouette - see [constant _SERVICE_SHAPES] - so the
 ## colour is a second cue rather than the only one, and none of them is the cool blue that means "mine".
@@ -177,6 +177,7 @@ const _SERVICE_COLOURS := {
 	"EMPYRITE_SEED": Color(1.0, 0.90, 0.55),
 	"STRONGHOLD": Color(0.95, 0.72, 0.12),
 	"WORLD_EVENT": Color(0.92, 0.36, 0.62),
+	"ATONEMENT_SHRINE": Color(0.90, 0.88, 1.0),
 }
 
 ## Each kind's outline, as points around its centre at radius one, screen y down. A kind with no entry - the
@@ -222,6 +223,11 @@ const _SERVICE_SHAPES := {
 	"WORLD_EVENT": [
 		Vector2(0.0, -1.3), Vector2(0.35, -0.35), Vector2(1.3, 0.0), Vector2(0.35, 0.35), Vector2(0.0, 1.3),
 		Vector2(-0.35, 0.35), Vector2(-1.3, 0.0), Vector2(-0.35, -0.35),
+	],
+	# An altar stone on its dais.
+	"ATONEMENT_SHRINE": [
+		Vector2(-0.45, -1.2), Vector2(0.45, -1.2), Vector2(0.45, 0.4), Vector2(1.1, 0.4), Vector2(1.1, 1.0),
+		Vector2(-1.1, 1.0), Vector2(-1.1, 0.4), Vector2(-0.45, 0.4),
 	],
 }
 

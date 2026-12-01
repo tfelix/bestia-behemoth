@@ -866,6 +866,12 @@
 		clip-path: polygon(50% 0, 63% 37%, 100% 50%, 63% 63%, 50% 100%, 37% 63%, 0 50%, 37% 37%);
 	}
 
+	.map :global(.service-atonement_shrine span) {
+		background: #e6e0ff;
+		border-radius: 0;
+		clip-path: polygon(30% 0, 70% 0, 70% 70%, 100% 70%, 100% 100%, 0 100%, 0 70%, 30% 70%);
+	}
+
 	.map :global(.mark span) {
 		display: block;
 		width: 100%;

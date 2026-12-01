@@ -1,5 +1,6 @@
 package net.bestia.zone.cartography.poi
 
+import net.bestia.worldgen.atonement.AtonementShrineChannels
 import net.bestia.worldgen.civ.BuildingChannels
 import net.bestia.worldgen.civ.BuildingFunction
 import net.bestia.worldgen.civ.SettlementChannels
@@ -92,6 +93,7 @@ class ServiceCandidates(
       val poi = when {
         feature.kind == FeatureKind.BUSINESS && feature is PointMarker -> businessAt(feature)
         feature.kind == FeatureKind.BUILDING && feature is FootprintFeature -> marketAt(feature)
+        feature.kind == FeatureKind.ATONEMENT_SHRINE && feature is PointMarker -> shrineAt(feature)
         else -> null
       } ?: continue
 
@@ -145,6 +147,21 @@ class ServiceCandidates(
     )
   }
 
+  private fun shrineAt(marker: PointMarker): MapPoi? {
+    val index = marker.optionalAttribute(AtonementShrineChannels.INDEX)?.toLong() ?: return null
+
+    return MapPoi(
+      id = SHRINE_ID_BASE - index,
+      kind = MapService.ATONEMENT_SHRINE,
+      business = null,
+      x = marker.position.x,
+      y = marker.position.y,
+      settlement = null,
+      openFrom = null,
+      openTo = null,
+    )
+  }
+
   /** `PointMarker.optionalAttribute` for a footprint, which carries its attributes in the same one-station table. */
   private fun FootprintFeature.optionalAttribute(name: String): Double? {
     val table = attributes ?: return null
@@ -153,6 +170,9 @@ class ServiceCandidates(
   }
 
   companion object {
+
+    /** Below the world events' ids, so a shrine never shares one with another landmark. */
+    const val SHRINE_ID_BASE = -4_000_000_000L
 
     /** Half-open containment, so a point on a shared edge belongs to exactly one tile. */
     fun inside(bounds: Aabb, x: Double, y: Double): Boolean {
