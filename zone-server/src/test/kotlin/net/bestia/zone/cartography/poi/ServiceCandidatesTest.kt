@@ -1,5 +1,6 @@
 package net.bestia.zone.cartography.poi
 
+import net.bestia.worldgen.atonement.AtonementShrines
 import net.bestia.worldgen.pop.BusinessCatalogue
 import net.bestia.worldgen.pop.BusinessChannels
 import net.bestia.worldgen.render.optionalAttribute
@@ -60,11 +61,25 @@ class ServiceCandidatesTest {
   }
 
   @Test
-  fun `with nobody keeping a shop, only the markets remain`() {
+  fun `with nobody keeping a shop, only the markets and the shrines remain`() {
+    val unstaffed = setOf(MapService.MARKET, MapService.ATONEMENT_SHRINE)
     for (seed in GeneratedWorlds.SEEDS) {
       val listed = ServiceCandidates(GeneratedWorlds.of(seed).world, emptyMap()).within(wholeWorld(seed))
 
-      assertTrue(listed.all { it.kind == MapService.MARKET }, "seed $seed listed ${listed.map { it.kind }.toSet()}")
+      assertTrue(listed.all { it.kind in unstaffed }, "seed $seed listed ${listed.map { it.kind }.toSet()}")
+    }
+  }
+
+  @Test
+  fun `every Shrine of Atonement is listed once, as a landmark`() {
+    for (seed in GeneratedWorlds.SEEDS) {
+      val shrines = AtonementShrines.of(GeneratedWorlds.of(seed))
+      val listed = candidatesOf(seed).within(wholeWorld(seed)).filter { it.kind == MapService.ATONEMENT_SHRINE }
+
+      assertTrue(shrines.isNotEmpty(), "seed $seed holds no shrine")
+      assertEquals(shrines.map { it.x to it.y }.toSet(), listed.map { it.x to it.y }.toSet(), "seed $seed")
+      assertEquals(listed.size, listed.map { it.id }.toSet().size, "two shrines share an id on seed $seed")
+      assertTrue(MapService.ATONEMENT_SHRINE.isLandmark)
     }
   }
 
