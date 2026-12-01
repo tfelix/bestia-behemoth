@@ -37,8 +37,18 @@ const _BORDER_PIXELS_SMALL := 8.0
 const _MARKER_OUTLINE := Color(0.15, 0.11, 0.08)
 ## A treasure map's circle, in the gold the shimmer of Treasure Sense uses.
 const _TREASURE_INK := Color(0.9, 0.68, 0.2)
-## A war zone's circle: blood red, so it is never read as a treasure map.
-const _WAR_ZONE_INK := Color(0.82, 0.16, 0.12)
+
+## How each marker style the server sends is drawn, in drawing order: broad shapes first, so a war zone is never
+## hidden under a province border. A war zone is blood red, so it is never read as a treasure map.
+const _MARKER_STYLES := {
+	"PROVINCE": {"ink": Color(0.35, 0.28, 0.22, 0.7), "fill": 0.0, "width": 1.0},
+	"SETTLEMENT": {"ink": Color(0.45, 0.32, 0.20), "fill": 0.0, "width": 1.5},
+	"STRONGHOLD_GROUNDS": {"ink": Color(0.85, 0.65, 0.20), "fill": 0.08, "width": 2.0},
+	"PROTECTED_ZONE": {"ink": Color(0.30, 0.58, 0.88), "fill": 0.08, "width": 2.0},
+	"WAR_ZONE": {"ink": Color(0.82, 0.16, 0.12), "fill": 0.15, "width": 2.0},
+	"TREASURE": {"ink": _TREASURE_INK, "fill": 0.0, "width": 2.0},
+}
+const _MARKER_STYLE_DEFAULT := {"ink": Color(0.15, 0.11, 0.08), "fill": 0.0, "width": 1.5}
 
 ## The arrow head, in pixels from the player's own position at [member marker_scale] 1. The notch is what
 ## stops it reading as a plain triangle, which at this size is the difference between "facing" and "here".
@@ -370,12 +380,6 @@ var treasure_circles: Array[Vector3] = []:
 		treasure_circles = value
 		queue_redraw()
 
-## The open war zones, as [member treasure_circles] are given: centre x, centre y and radius in metres.
-var war_zones: Array[Vector3] = []:
-	set(value):
-		war_zones = value
-		queue_redraw()
-
 ## A GM's view of the mana field and the event director; null, or a layer of width 0, draws nothing.
 var gm_mana_layer: GmManaLayerSMSG = null:
 	set(value):
@@ -617,6 +621,8 @@ func _draw() -> void:
 
 	var places: Array = []
 	var services: Array = []
+	# By id: a marker larger than a tile comes with every tile it touches.
+	var markers := {}
 
 	var lists_services := draws_services()
 	var services_since := maxi(
@@ -637,6 +643,11 @@ func _draw() -> void:
 	for ty in range(maxi(floori(south / span), 0), mini(floori(north / span), last_y) + 1):
 		for tx in range(maxi(floori(west / span), 0), mini(floori(east / span), last_x) + 1):
 			var key := MapSource.key_of(level, tx, ty)
+			# Asked for on fogged ground too: a war zone shows wherever it is.
+			source.want_markers(level, tx, ty)
+			for marker in source.markers_of(key):
+				markers[_text_of(marker, "id")] = marker
+
 			var texture := source.cached(key)
 			if texture == null:
 				source.want(level, tx, ty)
@@ -672,7 +683,7 @@ func _draw() -> void:
 	_draw_places()
 	_draw_services()
 	_draw_marks()
-	_draw_war_zones()
+	_draw_markers(markers.values())
 	_draw_treasure_circles()
 	_draw_journeys()
 	_draw_draft()
@@ -828,14 +839,44 @@ func _draw_treasure_circles() -> void:
 			draw_arc(at, radius, 0.0, TAU, 48, pass_ink, width, true)
 
 
-func _draw_war_zones() -> void:
-	for zone in war_zones:
-		var at := _to_screen(Vector2(zone.x, zone.y))
-		var radius := maxf(zone.z / _metres_per_pixel(), _PIN_RADIUS)
-		draw_circle(at, radius, Color(_WAR_ZONE_INK, 0.15))
-		for pass_ink: Color in [_MARKER_OUTLINE, _WAR_ZONE_INK]:
-			var width := 4.0 if pass_ink == _MARKER_OUTLINE else 2.0
-			draw_arc(at, radius, 0.0, TAU, 64, pass_ink, width, true)
+func _draw_markers(markers: Array) -> void:
+	var order := _MARKER_STYLES.keys()
+	markers.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return order.find(_text_of(a, "style")) < order.find(_text_of(b, "style"))
+	)
+
+	for marker in markers:
+		var style: Dictionary = _MARKER_STYLES.get(_text_of(marker, "style"), _MARKER_STYLE_DEFAULT)
+		if marker.get("radius") != null:
+			_draw_marker_circle(marker, style)
+		elif marker.get("points") is Array:
+			_draw_marker_polygon(marker["points"], style)
+
+
+func _draw_marker_circle(marker: Dictionary, style: Dictionary) -> void:
+	var at := _to_screen(Vector2(float(marker["east"]), float(marker["north"])))
+	var radius := maxf(float(marker["radius"]) / _metres_per_pixel(), _PIN_RADIUS)
+	var ink: Color = style["ink"]
+	if float(style["fill"]) > 0.0:
+		draw_circle(at, radius, Color(ink, float(style["fill"])))
+	var width := float(style["width"])
+	draw_arc(at, radius, 0.0, TAU, 64, _MARKER_OUTLINE, width + 2.0, true)
+	draw_arc(at, radius, 0.0, TAU, 64, ink, width, true)
+
+
+## [param flat] is [code][east0, north0, east1, north1, ...][/code], closed back to its first point.
+func _draw_marker_polygon(flat: Array, style: Dictionary) -> void:
+	var outline := PackedVector2Array()
+	for i in range(0, flat.size() - 1, 2):
+		outline.append(_to_screen(Vector2(float(flat[i]), float(flat[i + 1]))))
+	if outline.size() < 3:
+		return
+
+	var ink: Color = style["ink"]
+	if float(style["fill"]) > 0.0:
+		draw_colored_polygon(outline, Color(ink, float(style["fill"])))
+	outline.append(outline[0])
+	draw_polyline(outline, ink, float(style["width"]), true)
 
 
 func _draw_pin() -> void:
