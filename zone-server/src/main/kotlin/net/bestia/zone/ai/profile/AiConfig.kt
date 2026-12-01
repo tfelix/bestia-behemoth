@@ -167,6 +167,17 @@ enum class BestiaJob(
   ),
 
   /**
+   * Look after the master's devices around home, such as Mana Harvesters: take out what they made and carry it to the
+   * job chest, and load them from that chest.
+   */
+  TEND(
+    setOf("KillAttacker", "Wander", "ReturnHome", "Sleep"),
+    workGoals = listOf("Tend", "HaulToChest", "RestockFood"),
+    workActions = listOf("tendDevice", "haulToChest", "takeFoodFromChest"),
+    takesFallback = true,
+  ),
+
+  /**
    * Work on the master's construction sites around home, then repair the master's buildings there, and fetch food
    * from the master's nearest chest.
    */

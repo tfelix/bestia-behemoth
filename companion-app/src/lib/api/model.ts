@@ -62,7 +62,7 @@ export type LastWorld = Schemas['LastWorld'];
 export type CovenantWatch = Schemas['CovenantWatch'];
 export type CovenantBar = Schemas['CovenantBar'];
 
-export const JOBS = ['GUARD', 'GATHER', 'CRAFT', 'MINE', 'BUILD', 'TRANSPORT', 'FOLLOW', 'REST'] as const;
+export const JOBS = ['GUARD', 'GATHER', 'CRAFT', 'TEND', 'MINE', 'BUILD', 'TRANSPORT', 'FOLLOW', 'REST'] as const;
 export type Job = (typeof JOBS)[number];
 
 /** From careful to brave, in the order the slider shows them. */
