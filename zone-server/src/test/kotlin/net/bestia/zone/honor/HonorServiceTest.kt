@@ -1,5 +1,8 @@
 package net.bestia.zone.honor
 
+import io.mockk.verify
+import net.bestia.zone.battle.ecs.effects.StatusEffects
+import net.bestia.zone.battle.status.StatusEffectId
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.honor.ecs.Honor
 import net.bestia.zone.honor.persistence.LocalHonor.Scope
@@ -94,6 +97,59 @@ class HonorServiceTest {
     assertFalse(service.isUnfriendly(world, honest, HonorFixture.VILLAGE, baker))
     assertTrue(service.isUnfriendly(world, murderer, HonorFixture.VILLAGE, baker))
     assertTrue(service.isFeared(world, murderer, HonorFixture.VILLAGE, baker))
+  }
+
+  @Test
+  fun `atoning brings global honor back to zero and keeps what was earned`() {
+    val sinner = fixture.master(WILDS, HonorLedger(earned = 30, debt = 150, lastLossAt = fixture.now))
+
+    service.atone(world, sinner)
+
+    val honor = world.get(sinner, Honor::class)!!
+    assertEquals(0, honor.shownValue)
+    assertEquals(30, honor.ledger.earned)
+    assertEquals(1, honor.atonements)
+  }
+
+  @Test
+  fun `atoning leaves honor above zero alone`() {
+    val saint = fixture.master(WILDS, HonorLedger(earned = 10))
+
+    service.atone(world, saint)
+
+    assertEquals(30, globalOf(saint))
+  }
+
+  @Test
+  fun `atoning makes every town and townsperson forget, even what they would never forget`() {
+    val sinner = fixture.master(WILDS)
+    val bystander = fixture.master(WILDS)
+    val masterId = fixture.masterIdOf(sinner)
+    val forever = HonorLedger(debt = 200, lastLossAt = fixture.now, permanent = true)
+    fixture.localHonor.store(masterId, Scope.SETTLEMENT, HonorFixture.VILLAGE.toLong(), forever, "Sinner")
+    fixture.localHonor.store(masterId, Scope.GRUDGE, 7L, forever, "Sinner")
+    fixture.localHonor.store(fixture.masterIdOf(bystander), Scope.GRUDGE, 7L, HonorLedger(debt = 5), "Bystander")
+
+    service.atone(world, sinner)
+
+    assertNull(fixture.localHonor.ledgerOf(masterId, Scope.SETTLEMENT, HonorFixture.VILLAGE.toLong()))
+    assertNull(fixture.localHonor.ledgerOf(masterId, Scope.GRUDGE, 7L))
+    assertFalse(service.isRememberedForever(masterId, HonorFixture.VILLAGE))
+    assertTrue(fixture.localHonor.ledgerOf(fixture.masterIdOf(bystander), Scope.GRUDGE, 7L) != null)
+    verify { fixture.repository.deleteAllByMasterId(masterId) }
+  }
+
+  @Test
+  fun `atoning ends Dishonored and Thief`() {
+    val sinner = fixture.master(WILDS)
+    fixture.statusEffects.applyEffect(world, sinner, StatusEffectId.DISHONORED, level = 1)
+    fixture.statusEffects.applyEffect(world, sinner, StatusEffectId.THIEF, level = 1)
+
+    service.atone(world, sinner)
+
+    val effects = world.get(sinner, StatusEffects::class)!!
+    assertFalse(effects.hasEffect(StatusEffectId.DISHONORED.id))
+    assertFalse(effects.hasEffect(StatusEffectId.THIEF.id))
   }
 
   private fun globalOf(entity: Long): Int {

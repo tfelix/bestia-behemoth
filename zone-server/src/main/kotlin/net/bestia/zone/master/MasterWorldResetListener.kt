@@ -71,6 +71,8 @@ class MasterWorldResetListener(
       master.spawnPosition = spawnPoint.position
       master.currentPosition = spawnPoint.position
       master.homeSettlementName = spawnPoint.settlementName
+      // The count only makes atonement dearer within one world.
+      master.atonements = 0
 
       // An owned bestia's save point is a stored coordinate into the same discarded terrain, so it
       // needs re-homing for exactly the reason the master's does. Onto the owner's new spawn point
