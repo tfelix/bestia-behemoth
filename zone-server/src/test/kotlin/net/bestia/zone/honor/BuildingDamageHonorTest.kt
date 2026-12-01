@@ -1,5 +1,6 @@
 package net.bestia.zone.honor
 
+import net.bestia.worldgen.core.Faction
 import net.bestia.zone.battle.ecs.damage.TakenDamage
 import net.bestia.zone.battle.ecs.status.Health
 import net.bestia.zone.entity.StaticEntityKind
@@ -7,13 +8,25 @@ import net.bestia.zone.entity.ecs.PlayerStructureIdentity
 import net.bestia.zone.entity.ecs.StaticVisual
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.honor.ecs.Honor
+import net.bestia.zone.identity.ecs.FactionMembership
+import net.bestia.zone.identity.ecs.FactionOwned
+import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.util.EntityId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class BuildingDamageHonorTest {
 
-  private val fixture = HonorFixture { f -> listOf(BuildingDamageHonorSystem(f.service, f.masters)) }
+  private var warZoneCoversAll = false
+  private val warZones = object : WarZoneMap {
+    override fun covers(at: Vec3L): Boolean {
+      return warZoneCoversAll
+    }
+
+    override fun rivalKill(at: Vec3L) {}
+  }
+
+  private val fixture = HonorFixture { f -> listOf(BuildingDamageHonorSystem(f.service, f.masters, FactionRivalry(), warZones)) }
   private val world = fixture.world
 
   private val vandal = fixture.master(HERE)
@@ -61,6 +74,64 @@ class BuildingDamageHonorTest {
     damage(station, 20)
 
     assertEquals(18, globalOf(vandal))
+  }
+
+  @Test
+  fun `a rival Order breaks a temple inside a war zone for free`() {
+    swear(vandal, Faction.CHAOS)
+    warZoneCoversAll = true
+
+    damage(temple(Faction.ETERNITY), 20)
+
+    assertEquals(20, globalOf(vandal))
+  }
+
+  @Test
+  fun `outside a war zone even a rival pays for a temple`() {
+    swear(vandal, Faction.CHAOS)
+
+    damage(temple(Faction.ETERNITY), 20)
+
+    assertEquals(18, globalOf(vandal))
+  }
+
+  @Test
+  fun `an unsworn master or a non-opposing Order pays inside a war zone too`() {
+    warZoneCoversAll = true
+    damage(temple(Faction.ETERNITY), 20)
+    assertEquals(18, globalOf(vandal))
+
+    swear(vandal, Faction.CIRCLE)
+    damage(temple(Faction.CHAOS), 20)
+    assertEquals(16, globalOf(vandal))
+  }
+
+  @Test
+  fun `a temple site under construction follows the temple's rule`() {
+    swear(vandal, Faction.CHAOS)
+    warZoneCoversAll = true
+    val site = world.createEntity { id ->
+      add(id, Health(100, 100))
+      add(id, Position.fromVec3(HERE))
+      add(id, PlayerStructureIdentity(structureId = 2L, ownerAccountId = 999L, ownerMasterId = 1L))
+      add(id, FactionOwned(Faction.ETERNITY))
+    }
+
+    damage(site, 20)
+
+    assertEquals(20, globalOf(vandal))
+  }
+
+  private fun temple(order: Faction): EntityId {
+    return world.createEntity { id ->
+      add(id, Health(100, 100))
+      add(id, Position.fromVec3(HERE))
+      add(id, FactionOwned(order))
+    }
+  }
+
+  private fun swear(master: EntityId, order: Faction) {
+    world.add(master, FactionMembership(faction = order))
   }
 
   private fun building(kind: StaticEntityKind): EntityId {
