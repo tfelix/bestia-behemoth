@@ -32,6 +32,14 @@ export const PAUSE_TEXT: Record<string, string> = {
 	NO_FREE_CRAFTER: 'waiting for a free crafter'
 };
 
+/** Why a device such as a Mana Harvester stands still. */
+export const DEVICE_PAUSE_TEXT: Record<string, string> = {
+	OUTPUT_FULL: 'full: take something out and it goes on',
+	NO_INPUT: 'nothing loaded to work on',
+	NO_MANA: 'the land holds too little mana',
+	NO_BESTIA_SLOT: 'no free bestia slot'
+};
+
 /** `WORKBENCH` as Workbench, `MINING_SHAFT` as Mining shaft. */
 export function stationName(kind: string): string {
 	const words = kind.toLowerCase().replaceAll('_', ' ');

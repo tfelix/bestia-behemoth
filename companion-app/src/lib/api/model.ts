@@ -37,6 +37,7 @@ export type BestiaPlace = Schemas['BestiaPlace'];
 export type AreaWrite = Schemas['AreaWrite'];
 export type ChestWrite = Schemas['ChestWrite'];
 export type StationView = Schemas['StationView'];
+export type DeviceProgress = Schemas['DeviceProgress'];
 export type QueueOrder = Schemas['QueueOrder'];
 export type WorkerOrder = Schemas['WorkerOrder'];
 export type PresetWrite = Schemas['PresetWrite'];
