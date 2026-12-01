@@ -1,5 +1,6 @@
 package net.bestia.zone.battle.status.scripts
 
+import net.bestia.zone.battle.ProtectedZones
 import net.bestia.zone.battle.status.StackBehavior
 import net.bestia.zone.battle.status.StatusEffectId
 import net.bestia.zone.battle.status.StatusEffectScript
@@ -16,7 +17,7 @@ import org.springframework.stereotype.Component
 
 /**
  * `status_effects.yml` id 11 (`WARD_AURA`): the spell on a ward stone. Every pulse it gives [Warded] to
- * everything a player owns, and every townsperson, within [RADIUS_METRES] of the stone.
+ * everything a player owns, and every townsperson, within [ProtectedZones.FIELD_RADIUS_METRES] of the stone.
  */
 @Component
 class WardAura : StatusEffectScript {
@@ -75,11 +76,11 @@ class WardAura : StatusEffectScript {
     val dx = at.x - centre.x
     val dy = at.y - centre.y
 
-    return dx * dx + dy * dy <= RADIUS_METRES * RADIUS_METRES
+    return dx * dx + dy * dy <= RADIUS * RADIUS
   }
 
   private companion object {
     const val PULSE_SECONDS = 2f
-    const val RADIUS_METRES = 3_500L
+    const val RADIUS = ProtectedZones.FIELD_RADIUS_METRES
   }
 }

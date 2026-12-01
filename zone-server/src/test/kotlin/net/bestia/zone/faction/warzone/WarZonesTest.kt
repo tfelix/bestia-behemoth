@@ -4,6 +4,7 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import net.bestia.worldgen.core.Faction
+import net.bestia.zone.battle.ProtectedZones
 import net.bestia.zone.ecs.core.testWorld
 import net.bestia.zone.faction.FactionConfig
 import net.bestia.zone.geometry.Vec3L
@@ -28,7 +29,8 @@ class WarZonesTest {
   private val config = FactionConfig(
     warZone = FactionConfig.WarZone(radiusMetres = 1000.0, lingerMinutes = 30, kills = 3, killWindowMinutes = 10, killAreaMetres = 300.0)
   )
-  private val warZones = WarZones(config, worldService, clock)
+  private val protectedZones = ProtectedZones(worldService)
+  private val warZones = WarZones(config, worldService, protectedZones, clock)
 
   @Test
   fun `three rival kills close together open a zone around them`() {
@@ -66,7 +68,7 @@ class WarZonesTest {
 
   @Test
   fun `the Circle clashes only with the Order the Reading names`() {
-    val readEternity = WarZones(config, worldService, clock, FactionRivalry { Faction.ETERNITY })
+    val readEternity = WarZones(config, worldService, protectedZones, clock, FactionRivalry { Faction.ETERNITY })
     readEternity.siteDeed("rift:1", Faction.CHAOS, Vec3L(0, 0, 0))
     readEternity.siteDeed("rift:1", Faction.CIRCLE, Vec3L(0, 0, 0))
     assertTrue(readEternity.open.isEmpty(), "the Circle does not oppose Chaos this week")
@@ -75,6 +77,19 @@ class WarZonesTest {
     readEternity.siteDeed("rift:2", Faction.ETERNITY, Vec3L(9_000, 0, 0))
 
     assertEquals(Vec3L(9_000, 0, 0), readEternity.open.single().centre)
+  }
+
+  @Test
+  fun `no zone opens inside a ward stone's field`() {
+    protectedZones.onStoneRaised(stone = 1, at = Vec3L(0, 0, 0))
+
+    warZones.siteDeed("temple:1", Faction.ETERNITY, Vec3L(3_000, 0, 0))
+    warZones.siteDeed("temple:1", Faction.CHAOS, Vec3L(3_000, 0, 0))
+    warZones.attackedAt(Vec3L(3_400, 0, 0))
+    assertTrue(warZones.open.isEmpty())
+
+    warZones.attackedAt(Vec3L(3_600, 0, 0))
+    assertEquals(Vec3L(3_600, 0, 0), warZones.open.single().centre)
   }
 
   @Test

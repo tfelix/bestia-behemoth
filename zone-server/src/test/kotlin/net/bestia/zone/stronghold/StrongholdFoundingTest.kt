@@ -5,6 +5,7 @@ import io.mockk.mockk
 import io.mockk.verify
 import net.bestia.bnet.proto.OperationErrorProto.OpError
 import net.bestia.worldgen.stronghold.EmpyriteSeed
+import net.bestia.zone.battle.ProtectedZones
 import net.bestia.zone.ecs.core.testWorld
 import net.bestia.zone.entity.StaticEntityKind
 import net.bestia.zone.entity.ecs.PlayerStructureIdentity
@@ -50,14 +51,18 @@ class StrongholdFoundingTest {
     } answers { world.createEntity { id -> add(id, PlayerStructureIdentity(STRUCTURE_ID, ACCOUNT_ID, MASTER_ID)) } }
   }
 
+  private val worldService = mockk<WorldService> { every { config.voxelSize } returns 1.0 }
+  private val protectedZones = ProtectedZones(worldService)
+
   private val founding = StrongholdFounding(
     seeds = mockk { every { awake() } returns listOf(seed) },
     sprouts = sprouts,
     discoveries = mockk(relaxed = true),
     strongholds = strongholds,
+    protectedZones = protectedZones,
     structures = structures,
     coins = coinsPaidWith(COIN),
-    worldService = mockk<WorldService> { every { config.voxelSize } returns 1.0 },
+    worldService = worldService,
     messages = messages,
     news = news,
     config = config,
@@ -100,6 +105,13 @@ class StrongholdFoundingTest {
 
     assertEquals(OpError.STRONGHOLD_NOT_ON_CORE, founding.plant(world, beside, sprout))
     assertEquals(OpError.STRONGHOLD_CANNOT_AFFORD, founding.plant(world, poor, sprout))
+  }
+
+  @Test
+  fun `no Stronghold rises inside a ward stone's field`() {
+    protectedZones.onStoneRaised(stone = 99, at = Vec3L(3_000, 1_000, 0))
+
+    assertEquals(OpError.IN_PROTECTED_ZONE, founding.plant(world, memberAt(Vec3L(1_000, 1_000, 0)), sprout))
   }
 
   @Test
