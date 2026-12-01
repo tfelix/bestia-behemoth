@@ -59,6 +59,10 @@ class TakenDamage(): Component {
       .maxByOrNull { it.value.damageTakenAt }
       ?.key
 
+  fun attackersWithin(withinMs: Long, now: Long = System.currentTimeMillis()): Set<EntityId> {
+    return value.filterValues { now - it.damageTakenAt <= withinMs }.keys
+  }
+
   /**
    * The account whose entities dealt the most damage, so a master and its bestias count as one. Damage from an
    * entity without an account, such as a mob, counts for nobody.

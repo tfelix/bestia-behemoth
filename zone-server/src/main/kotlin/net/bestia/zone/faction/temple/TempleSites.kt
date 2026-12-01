@@ -48,6 +48,7 @@ import java.time.Duration
 class TempleSites(
   private val temples: TempleRegistry,
   private val npcs: TempleNpcs,
+  private val guards: TempleGuards,
   private val placement: TemplePlacement,
   private val phases: TemplePhases,
   private val deliveries: TempleDeliveries,
@@ -211,7 +212,7 @@ class TempleSites(
     )
   }
 
-  /** The temple and the people serving at it. */
+  /** The temple, the people serving at it and its guards. */
   private fun raise(world: World, temple: Temple) {
     val maxHp = maxHpOf(temple)
     val hp = if (temple.hp > 0) temple.hp.coerceAtMost(maxHp) else maxHp
@@ -225,6 +226,7 @@ class TempleSites(
       add(id, StandingTemple(temple.siteStructureId).also { it.lastHp = hp })
     }
     npcs.raise(world, temple)
+    guards.raise(world, temple)
   }
 
   fun templeEntityOf(world: World, siteStructureId: Long): EntityId? {
@@ -294,7 +296,7 @@ class TempleSites(
     /** What a temple and its people carry once it stands. A system that raises one declares these. */
     val RAISES: ComponentClassSet = setOf(
       Position::class, EntityVisual::class, Health::class, CombatStats::class, FactionOwned::class,
-      StandingTemple::class, TempleNpc::class, OrderNpc::class, ScriptComponent::class,
+      StandingTemple::class, TempleNpc::class, TempleGuard::class, OrderNpc::class, ScriptComponent::class,
     )
 
     private val LOG = KotlinLogging.logger { }

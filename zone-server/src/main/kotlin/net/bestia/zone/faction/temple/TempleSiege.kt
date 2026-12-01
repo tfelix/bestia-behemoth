@@ -35,6 +35,7 @@ class TempleSiege(
   private val temples: TempleRegistry,
   private val sites: TempleSites,
   private val npcs: TempleNpcs,
+  private val guards: TempleGuards,
   private val bindings: TempleBindings,
   private val deeds: FactionDeeds,
   private val tallies: DeedTallies,
@@ -90,13 +91,14 @@ class TempleSiege(
   }
 
   /**
-   * The temple fell: its people leave, and nobody gets up there any more. A member of another Order who struck the last blow earns the deed; the
+   * The temple fell: its people and guards leave, and nobody gets up there any more. A member of another Order who struck the last blow earns the deed; the
    * temple's Order loses the influence the temple gave it, and the townsfolk talk.
    */
   fun razed(world: World, siteStructureId: Long, breaker: EntityId?) {
     val temple = temples.of(siteStructureId) ?: return
     temples.remove(temple)
     npcs.dismiss(world, siteStructureId)
+    guards.dismiss(world, siteStructureId)
     bindings.release(siteStructureId)
     if (temple.citadel) {
       sites.skillListsOfOrder(world, temple)

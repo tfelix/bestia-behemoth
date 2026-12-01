@@ -24,4 +24,6 @@ data class Temple(
   val defense: TrackProgress = TrackProgress(),
   /** The Order's one citadel: a bigger temple, see factions.md#the-citadel. */
   val citadel: Boolean = false,
+  /** The guards members hired; each stays until it is killed. */
+  val guards: Int = 0,
 )
