@@ -204,6 +204,11 @@ class Coverage(val grid: SurveyGrid) {
     }
   }
 
+  /** The blocks holding a charted cell, keyed like [keyOf]: block x in the high 32 bits. No stored block is empty. */
+  fun chartedBlockKeys(): Set<Long> {
+    return blocks.keys.toSet()
+  }
+
   /** Sorted by block key, which is [blockY] within [blockX] - the order [CoverageCodec] delta-encodes in. */
   internal fun blockEntries(): List<Pair<Long, LongArray>> =
     blocks.entries.sortedBy { it.key }.map { it.key to it.value }
