@@ -79,7 +79,7 @@ class TreasureMapTest {
     service.crumble(world, cache.id)
 
     assertEquals(listOf(CRUMBLED), world.get(holder, Inventory::class)!!.getItems().map { it.itemId })
-    assertEquals(null, registry.of(7L), "a crumbled map draws no circle")
+    assertEquals(null, registry.circleOf(7L), "a crumbled map draws no circle")
   }
 
   private fun cast(level: Int) {

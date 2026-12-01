@@ -86,6 +86,8 @@ const _COMPASS_MARK_COLOUR := Color(0.62, 0.85, 1.0)
 ## still drops the cache.
 var _chart_signature: String = ""
 var _holds_treasure_map := false
+## `items.yml` id of an undug treasure map.
+const _TREASURE_MAP_ITEM_ID := 22
 
 var _compass_refresh_countdown: float = 0.0
 
@@ -510,7 +512,7 @@ func _on_inventory_updated(inventory: Inventory) -> void:
 	var entities := EntityManager.get_instance()
 	var master_entity_id := entities.get_owned_master_entity_id() if entities != null else 0
 
-	_show_treasure_maps(inventory.held_instances(master_entity_id))
+	_note_treasure_maps(inventory.held_instances(master_entity_id))
 
 	var held: Array[String] = []
 	for item in inventory.held_instances(master_entity_id):
@@ -530,18 +532,12 @@ func _on_inventory_updated(inventory: Inventory) -> void:
 	_map_source.set_chart_signature(signature)
 
 
-## Each treasure map in the bag draws its circle on both maps, and opens them even without a chart.
-func _show_treasure_maps(items: Array) -> void:
-	var circles: Array[Vector3] = []
-	for item in items:
-		if item.map_circle != null:
-			circles.append(item.map_circle)
-	_minimap.set_treasure_circles(circles)
-	_map_overlay.set_treasure_circles(circles)
-
-	if _holds_treasure_map == not circles.is_empty():
+## A treasure map in the bag opens both maps even without a chart; its circle comes as a map marker.
+func _note_treasure_maps(items: Array) -> void:
+	var holds := items.any(func(item: InventoryItemResource) -> bool: return item.item.item_id == _TREASURE_MAP_ITEM_ID)
+	if _holds_treasure_map == holds:
 		return
-	_holds_treasure_map = not circles.is_empty()
+	_holds_treasure_map = holds
 	_minimap.set_has_chart(not _chart_signature.is_empty() or _holds_treasure_map)
 	_map_overlay.set_has_chart(not _chart_signature.is_empty() or _holds_treasure_map)
 
