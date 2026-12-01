@@ -49,6 +49,11 @@ class SettlementSiteIndex(
     return settlements.entriesOf(tiers).mapNotNull { siteOf(it.index) }
   }
 
+  /** Every standing settlement's centre and tier, without building its site. */
+  fun entries(): List<StandingSettlements.Entry> {
+    return settlements.entriesOf(SettlementTier.entries.toSet())
+  }
+
   /** The settlement [index], or null when history left nothing standing there. */
   fun siteOf(index: Int): SettlementSite? {
     sites[index]?.let { return it }
