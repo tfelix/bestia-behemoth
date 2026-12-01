@@ -1810,6 +1810,7 @@ ERROR_FACTION_NO_SEAL_WINDOW,This rift has no open seal window to hold.
 ERROR_FACTION_SEAL_WINDOW_HELD,This seal window was already held open longer.
 ERROR_FACTION_NO_SEAL_STONE,No seal stone stands there.
 ERROR_TEMPLE_IN_SANCTUARY,No temple may rise in a start province.
+ERROR_IN_PROTECTED_ZONE,A ward stone protects this land. Nothing of an Order or a guild may stand here.
 ERROR_TEMPLE_ONE_PER_PROVINCE,Your Order already raises a temple in this province.
 ERROR_TEMPLE_TOO_CLOSE_TO_TEMPLE,Another temple stands too near.
 ERROR_TEMPLE_TOO_CLOSE_TO_TOWN,A temple must stand farther from the town.

@@ -26,7 +26,7 @@ namespace Bnet {
           string.Concat(
             "CiVtZXNzYWdlcy9zeXN0ZW0vb3BlcmF0aW9uX2Vycm9yLnByb3RvEgRibmV0",
             "IjsKDk9wZXJhdGlvbkVycm9yEhsKBGNvZGUYASABKA4yDS5ibmV0Lk9wRXJy",
-            "b3ISDAoEYXJncxgCIAMoCSrzQAoHT3BFcnJvchIdChlNQVNURVJfTkFNRV9B",
+            "b3ISDAoEYXJncxgCIAMoCSqLQQoHT3BFcnJvchIdChlNQVNURVJfTkFNRV9B",
             "TFJFQURZX1RBS0VOEAASHgoaTUFTVEVSX01BWF9NQVNURVJTX1JFQUNIRUQQ",
             "ARIXChNNQVNURVJfSU5WQUxJRF9OQU1FEAISGAoUTUFTVEVSX0dFTkVSQUxf",
             "RVJST1IQAxIcChhFUVVJUF9TTE9UX05PVF9BVkFJTEFCTEUQBBIYChRFUVVJ",
@@ -210,9 +210,9 @@ namespace Bnet {
             "RV9UT19UT1dOEMkDEh4KGVRFTVBMRV9DQU5OT1RfQUZGT1JEX1NURVAQygMS",
             "GgoVQ0lUQURFTF9ORUVEU19URU1QTEVTEMsDEhMKDkNJVEFERUxfRVhJU1RT",
             "EMwDEhQKD1RFTVBMRV9OT1RfTkVBUhDNAxIQCgtURU1QTEVfTk9ORRDOAxIU",
-            "Cg9QT1JUQUxfT0ZGX01BUksQzwMiBAguEC4qElNIT1BfVFJFQVNVUllfRlVM",
-            "TEIsChVuZXQuYmVzdGlhLmJuZXQucHJvdG9CE09wZXJhdGlvbkVycm9yUHJv",
-            "dG9iBnByb3RvMw=="));
+            "Cg9QT1JUQUxfT0ZGX01BUksQzwMSFgoRSU5fUFJPVEVDVEVEX1pPTkUQ0AMi",
+            "BAguEC4qElNIT1BfVFJFQVNVUllfRlVMTEIsChVuZXQuYmVzdGlhLmJuZXQu",
+            "cHJvdG9CE09wZXJhdGlvbkVycm9yUHJvdG9iBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Bnet.OpError), }, null, new pbr::GeneratedClrTypeInfo[] {
@@ -1372,6 +1372,10 @@ namespace Bnet {
     /// args: [0] how many metres off, rounded.
     /// </summary>
     [pbr::OriginalName("PORTAL_OFF_MARK")] PortalOffMark = 463,
+    /// <summary>
+    /// A ward stone's field protects this land: no temple, citadel, Stronghold or War Banner inside it.
+    /// </summary>
+    [pbr::OriginalName("IN_PROTECTED_ZONE")] InProtectedZone = 464,
   }
 
   #endregion

@@ -1,6 +1,7 @@
 package net.bestia.zone.faction.warzone
 
 import net.bestia.worldgen.core.Faction
+import net.bestia.zone.battle.ProtectedZones
 import net.bestia.zone.faction.FactionConfig
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.honor.FactionRivalry
@@ -13,12 +14,14 @@ import java.time.Instant
 
 /**
  * The open war zones. Rival kills close together open one, and so do deeds of rival Orders at one site. Kept in
- * memory only: a zone closes half an hour after its last fight, so a restart loses little. Tick thread only.
+ * memory only: a zone closes half an hour after its last fight, so a restart loses little. None opens inside a
+ * ward stone's field. Tick thread only.
  */
 @Component
 class WarZones(
   private val config: FactionConfig,
   private val worldService: WorldService,
+  private val protectedZones: ProtectedZones,
   private val clock: Clock = Clock.systemUTC(),
   private val rivalry: FactionRivalry = FactionRivalry(),
 ) : WarZoneMap {
@@ -73,7 +76,7 @@ class WarZones(
     val now = clock.instant()
     siteDeeds.entries.removeIf { (_, time) -> !time.plus(linger).isAfter(now) }
     siteDeeds[site to faction] = now
-    if (keepOpenAround(at, now)) {
+    if (protectedZones.covers(at) || keepOpenAround(at, now)) {
       return
     }
 
@@ -86,6 +89,9 @@ class WarZones(
   /** An attack on a temple opens a zone around it, or keeps an open one open. */
   fun attackedAt(at: Vec3L) {
     val now = clock.instant()
+    if (protectedZones.covers(at)) {
+      return
+    }
     if (!keepOpenAround(at, now)) {
       zones.add(WarZone(at, voxels(config.warZone.radiusMetres), now.plus(linger)))
       changes++

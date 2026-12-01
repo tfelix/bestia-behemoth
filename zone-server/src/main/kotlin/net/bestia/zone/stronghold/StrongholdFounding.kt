@@ -1,5 +1,6 @@
 package net.bestia.zone.stronghold
 
+import net.bestia.zone.battle.ProtectedZones
 import net.bestia.zone.entity.GameMetrics.CoinSource
 import net.bestia.zone.economy.CoinPayments
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -35,6 +36,7 @@ class StrongholdFounding(
   private val sprouts: EmpyriteSeedSprouts,
   private val discoveries: EmpyriteSeedDiscoveries,
   private val strongholds: StrongholdRegistry,
+  private val protectedZones: ProtectedZones,
   private val structures: PlayerStructureService,
   private val coins: CoinPayments,
   private val worldService: WorldService,
@@ -99,6 +101,7 @@ class StrongholdFounding(
       strongholds.heldBy(membership.guildId).isNotEmpty() -> OpError.STRONGHOLD_ALREADY_HELD
       strongholds.on(seed.rank) != null -> OpError.REQUEST_REFUSED
       !isOnCore(world, actorId, seed) -> OpError.STRONGHOLD_NOT_ON_CORE
+      isInProtectedZone(world, actorId) -> OpError.IN_PROTECTED_ZONE
       coins.heldBy(world, actorId) < config.plantCoins -> OpError.STRONGHOLD_CANNOT_AFFORD
       else -> null
     }
@@ -115,6 +118,12 @@ class StrongholdFounding(
     val voxel = worldService.config.voxelSize
 
     return hypot(at.x * voxel - seed.x, at.y * voxel - seed.y) <= config.coreRadiusMetres
+  }
+
+  private fun isInProtectedZone(world: World, actorId: EntityId): Boolean {
+    val at = world.get(actorId, Position::class)?.toVec3L() ?: return false
+
+    return protectedZones.covers(at)
   }
 
   private companion object {

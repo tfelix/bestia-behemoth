@@ -1,8 +1,10 @@
 package net.bestia.zone.guild.skill
 
+import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import net.bestia.bnet.proto.OperationErrorProto.OpError
+import net.bestia.zone.battle.ProtectedZones
 import net.bestia.zone.ecs.core.testWorld
 import net.bestia.zone.entity.ecs.Dead
 import net.bestia.zone.geometry.Vec3L
@@ -20,6 +22,7 @@ import net.bestia.zone.script.ScriptArgKeys
 import net.bestia.zone.script.ScriptArgs
 import net.bestia.zone.skill.SkillId
 import net.bestia.zone.util.EntityId
+import net.bestia.zone.world.WorldService
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -33,7 +36,9 @@ class WarBannerTest {
   private val banners = WarBanners()
   private val messages = mockk<OutMessageProcessor>(relaxed = true)
   private val config = GuildConfig(warBannerSeconds = 10)
-  private val script = WarBannerScript(banners, config, messages)
+  private val worldService = mockk<WorldService> { every { config.voxelSize } returns 1.0 }
+  private val protectedZones = ProtectedZones(worldService)
+  private val script = WarBannerScript(banners, protectedZones, config, messages)
   private val world = testWorld(systems = listOf(WarBannerSystem(banners, messages)))
 
   @Test
@@ -67,6 +72,15 @@ class WarBannerTest {
 
     assertFalse(script.execute(world, member(rally = 1), at(Vec3L(50, 0, 0))))
     verify { messages.sendToPlayer(ACCOUNT, OperationErrorSMSG(OpError.GUILD_BANNER_OUT_OF_RANGE)) }
+    assertNull(banners.of(GUILD))
+  }
+
+  @Test
+  fun `no banner inside a ward stone's field`() {
+    protectedZones.onStoneRaised(stone = 99, at = Vec3L(0, 0, 0))
+
+    assertFalse(script.execute(world, member(rally = 1), at(Vec3L(3, 0, 0))))
+    verify { messages.sendToPlayer(ACCOUNT, OperationErrorSMSG(OpError.IN_PROTECTED_ZONE)) }
     assertNull(banners.of(GUILD))
   }
 
