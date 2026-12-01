@@ -75,6 +75,8 @@ data class FactionConfig(
     val rankPointsPerUnit: Long = 1,
     /** A temple's priest or other servant who was killed comes back this long after, while the temple stands. */
     val npcReturnMinutes: Long = 60,
+    /** What the priest asks for lifting every harmful effect from a member. */
+    val cleanseCoins: Long = 500,
   )
 
   /** How last world's Advantage Points become a buff, see factions.md#faction-advantages. */

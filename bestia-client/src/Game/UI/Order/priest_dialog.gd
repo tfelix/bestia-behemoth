@@ -7,12 +7,16 @@ class_name PriestDialog
 ## Mirror net.bestia.zone.faction.temple.PriestScript.
 const _BLESS := "bless"
 const _FORTIFY := "fortify"
+const _BIND := "bind"
+const _CLEANSE := "cleanse"
 const _STEPS_PER_LEVEL := 5
 
 var _priest_entity_id: int = 0
 var _rows: VBoxContainer
 var _fortification: Label
 var _fortify: Button
+var _bind: Button
+var _cleanse: Button
 
 
 func _ready() -> void:
@@ -25,6 +29,10 @@ func _ready() -> void:
 	_fortification = _text_row()
 	_fortify = _action_button(tr("TEMPLE_FORTIFY"), _FORTIFY)
 	_rows.add_child(_fortify)
+	_bind = _action_button(tr("TEMPLE_PRIEST_BIND"), _BIND)
+	_rows.add_child(_bind)
+	_cleanse = _action_button("", _CLEANSE)
+	_rows.add_child(_cleanse)
 
 	ConnectionManager.temple_priest_offered.connect(_on_offered)
 
@@ -32,6 +40,9 @@ func _ready() -> void:
 func _on_offered(message: TemplePriestSMSG) -> void:
 	_priest_entity_id = message.PriestEntityId
 	_show_fortification(message)
+	_bind.disabled = message.BoundHere
+	_bind.text = tr("TEMPLE_PRIEST_BOUND") if message.BoundHere else tr("TEMPLE_PRIEST_BIND")
+	_cleanse.text = tr("TEMPLE_PRIEST_CLEANSE") % message.CleanseCoins
 	if not visible:
 		popup_centered(Vector2i(360, 0))
 

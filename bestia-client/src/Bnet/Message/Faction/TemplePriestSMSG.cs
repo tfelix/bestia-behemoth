@@ -11,12 +11,16 @@ namespace BestiaBehemothClient.Bnet.Message.Faction
     [Export] public uint Steps { get; set; }
     /// <summary>0 when the temple is fortified to the top.</summary>
     [Export] public long FortifyCoins { get; set; }
+    /// <summary>The player gets up before this priest when it falls.</summary>
+    [Export] public bool BoundHere { get; set; }
+    [Export] public long CleanseCoins { get; set; }
 
     public static TemplePriestSMSG FromProto(global::Bnet.TemplePriestSMSG proto)
     {
       return new TemplePriestSMSG
       {
-        PriestEntityId = proto.PriestEntityId, Level = proto.Level, Steps = proto.Steps, FortifyCoins = proto.FortifyCoins
+        PriestEntityId = proto.PriestEntityId, Level = proto.Level, Steps = proto.Steps, FortifyCoins = proto.FortifyCoins,
+        BoundHere = proto.BoundHere, CleanseCoins = proto.CleanseCoins
       };
     }
   }

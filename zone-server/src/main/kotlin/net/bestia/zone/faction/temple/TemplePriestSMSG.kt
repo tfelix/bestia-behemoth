@@ -10,6 +10,9 @@ data class TemplePriestSMSG(
   val level: Int,
   val steps: Int,
   val fortifyCoins: Long,
+  /** The member gets up before this priest when it falls. */
+  val boundHere: Boolean,
+  val cleanseCoins: Long,
 ) : SMSG {
 
   override fun toBnetEnvelope(): EnvelopeProto.Envelope {
@@ -18,6 +21,8 @@ data class TemplePriestSMSG(
       .setLevel(level)
       .setSteps(steps)
       .setFortifyCoins(fortifyCoins)
+      .setBoundHere(boundHere)
+      .setCleanseCoins(cleanseCoins)
       .build()
 
     return EnvelopeProto.Envelope.newBuilder()
