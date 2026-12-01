@@ -25,14 +25,15 @@ namespace Bnet {
       byte[] descriptorData = global::System.Convert.FromBase64String(
           string.Concat(
             "CiltZXNzYWdlcy9mYWN0aW9uL3RlbXBsZV9wcmllc3Rfc21zZy5wcm90bxIE",
-            "Ym5ldCJhChBUZW1wbGVQcmllc3RTTVNHEhgKEHByaWVzdF9lbnRpdHlfaWQY",
-            "ASABKAQSDQoFbGV2ZWwYAiABKA0SDQoFc3RlcHMYAyABKA0SFQoNZm9ydGlm",
-            "eV9jb2lucxgEIAEoA0IuChVuZXQuYmVzdGlhLmJuZXQucHJvdG9CFVRlbXBs",
-            "ZVByaWVzdFNtc2dQcm90b2IGcHJvdG8z"));
+            "Ym5ldCKMAQoQVGVtcGxlUHJpZXN0U01TRxIYChBwcmllc3RfZW50aXR5X2lk",
+            "GAEgASgEEg0KBWxldmVsGAIgASgNEg0KBXN0ZXBzGAMgASgNEhUKDWZvcnRp",
+            "ZnlfY29pbnMYBCABKAMSEgoKYm91bmRfaGVyZRgFIAEoCBIVCg1jbGVhbnNl",
+            "X2NvaW5zGAYgASgDQi4KFW5ldC5iZXN0aWEuYm5ldC5wcm90b0IVVGVtcGxl",
+            "UHJpZXN0U21zZ1Byb3RvYgZwcm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.TemplePriestSMSG), global::Bnet.TemplePriestSMSG.Parser, new[]{ "PriestEntityId", "Level", "Steps", "FortifyCoins" }, null, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.TemplePriestSMSG), global::Bnet.TemplePriestSMSG.Parser, new[]{ "PriestEntityId", "Level", "Steps", "FortifyCoins", "BoundHere", "CleanseCoins" }, null, null, null, null)
           }));
     }
     #endregion
@@ -82,6 +83,8 @@ namespace Bnet {
       level_ = other.level_;
       steps_ = other.steps_;
       fortifyCoins_ = other.fortifyCoins_;
+      boundHere_ = other.boundHere_;
+      cleanseCoins_ = other.cleanseCoins_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -145,6 +148,36 @@ namespace Bnet {
       }
     }
 
+    /// <summary>Field number for the "bound_here" field.</summary>
+    public const int BoundHereFieldNumber = 5;
+    private bool boundHere_;
+    /// <summary>
+    /// The member gets up before this priest when it falls.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool BoundHere {
+      get { return boundHere_; }
+      set {
+        boundHere_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "cleanse_coins" field.</summary>
+    public const int CleanseCoinsFieldNumber = 6;
+    private long cleanseCoins_;
+    /// <summary>
+    /// What lifting every harmful effect costs.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public long CleanseCoins {
+      get { return cleanseCoins_; }
+      set {
+        cleanseCoins_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -164,6 +197,8 @@ namespace Bnet {
       if (Level != other.Level) return false;
       if (Steps != other.Steps) return false;
       if (FortifyCoins != other.FortifyCoins) return false;
+      if (BoundHere != other.BoundHere) return false;
+      if (CleanseCoins != other.CleanseCoins) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -175,6 +210,8 @@ namespace Bnet {
       if (Level != 0) hash ^= Level.GetHashCode();
       if (Steps != 0) hash ^= Steps.GetHashCode();
       if (FortifyCoins != 0L) hash ^= FortifyCoins.GetHashCode();
+      if (BoundHere != false) hash ^= BoundHere.GetHashCode();
+      if (CleanseCoins != 0L) hash ^= CleanseCoins.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -209,6 +246,14 @@ namespace Bnet {
         output.WriteRawTag(32);
         output.WriteInt64(FortifyCoins);
       }
+      if (BoundHere != false) {
+        output.WriteRawTag(40);
+        output.WriteBool(BoundHere);
+      }
+      if (CleanseCoins != 0L) {
+        output.WriteRawTag(48);
+        output.WriteInt64(CleanseCoins);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -235,6 +280,14 @@ namespace Bnet {
         output.WriteRawTag(32);
         output.WriteInt64(FortifyCoins);
       }
+      if (BoundHere != false) {
+        output.WriteRawTag(40);
+        output.WriteBool(BoundHere);
+      }
+      if (CleanseCoins != 0L) {
+        output.WriteRawTag(48);
+        output.WriteInt64(CleanseCoins);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -256,6 +309,12 @@ namespace Bnet {
       }
       if (FortifyCoins != 0L) {
         size += 1 + pb::CodedOutputStream.ComputeInt64Size(FortifyCoins);
+      }
+      if (BoundHere != false) {
+        size += 1 + 1;
+      }
+      if (CleanseCoins != 0L) {
+        size += 1 + pb::CodedOutputStream.ComputeInt64Size(CleanseCoins);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -280,6 +339,12 @@ namespace Bnet {
       }
       if (other.FortifyCoins != 0L) {
         FortifyCoins = other.FortifyCoins;
+      }
+      if (other.BoundHere != false) {
+        BoundHere = other.BoundHere;
+      }
+      if (other.CleanseCoins != 0L) {
+        CleanseCoins = other.CleanseCoins;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -316,6 +381,14 @@ namespace Bnet {
             FortifyCoins = input.ReadInt64();
             break;
           }
+          case 40: {
+            BoundHere = input.ReadBool();
+            break;
+          }
+          case 48: {
+            CleanseCoins = input.ReadInt64();
+            break;
+          }
         }
       }
     #endif
@@ -349,6 +422,14 @@ namespace Bnet {
           }
           case 32: {
             FortifyCoins = input.ReadInt64();
+            break;
+          }
+          case 40: {
+            BoundHere = input.ReadBool();
+            break;
+          }
+          case 48: {
+            CleanseCoins = input.ReadInt64();
             break;
           }
         }
