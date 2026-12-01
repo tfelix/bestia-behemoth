@@ -688,6 +688,8 @@ enum OpError {
   // Warp Portal: the portal is open, but the Disturbance threw its far end off the saved spot.
   // args: [0] how many metres off, rounded.
   PORTAL_OFF_MARK = 463;
+  // A ward stone's field protects this land: no temple, citadel, Stronghold or War Banner inside it.
+  IN_PROTECTED_ZONE = 464;
 }
 
 message OperationError {

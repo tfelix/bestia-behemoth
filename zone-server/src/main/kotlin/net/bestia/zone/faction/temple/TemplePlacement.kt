@@ -3,6 +3,7 @@ package net.bestia.zone.faction.temple
 import net.bestia.bnet.proto.OperationErrorProto.OpError
 import net.bestia.worldgen.core.Faction
 import net.bestia.worldgen.place.Province
+import net.bestia.zone.battle.ProtectedZones
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.faction.FactionConfig
 import net.bestia.zone.geometry.Vec3L
@@ -18,6 +19,7 @@ import kotlin.math.hypot
 class TemplePlacement(
   private val temples: TempleRegistry,
   private val provinces: ProvinceService,
+  private val protectedZones: ProtectedZones,
   private val worldService: WorldService,
   private val config: FactionConfig,
 ) {
@@ -34,6 +36,7 @@ class TemplePlacement(
 
     return when {
       provinces.isSanctuary(province) -> OpError.TEMPLE_IN_SANCTUARY
+      protectedZones.covers(at) -> OpError.IN_PROTECTED_ZONE
       temples.all().any { it.faction == faction && it.provinceIndex == province.index } -> OpError.TEMPLE_ONE_PER_PROVINCE
       temples.all().any { metresBetween(it.at, at) < limits.minTempleDistanceMetres } -> OpError.TEMPLE_TOO_CLOSE_TO_TEMPLE
       isNearTown(province, at) -> OpError.TEMPLE_TOO_CLOSE_TO_TOWN

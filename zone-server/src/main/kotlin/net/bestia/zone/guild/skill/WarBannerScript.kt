@@ -2,6 +2,7 @@ package net.bestia.zone.guild.skill
 
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.bnet.proto.OperationErrorProto.OpError
+import net.bestia.zone.battle.ProtectedZones
 import net.bestia.zone.battle.ecs.status.CombatStats
 import net.bestia.zone.battle.ecs.status.Health
 import net.bestia.zone.battle.status.CombatValues
@@ -32,6 +33,7 @@ import org.springframework.stereotype.Component
 @Component
 class WarBannerScript(
   private val banners: WarBanners,
+  private val protectedZones: ProtectedZones,
   private val config: GuildConfig,
   private val outMessageProcessor: OutMessageProcessor,
 ) : ItemScript {
@@ -51,6 +53,10 @@ class WarBannerScript(
     val userAt = world.get(userId, Position::class)?.toVec3L()
     if (userAt == null || userAt.distance(at) > RANGE_TILES) {
       outMessageProcessor.sendToPlayer(accountId, OperationErrorSMSG(OpError.GUILD_BANNER_OUT_OF_RANGE))
+      return false
+    }
+    if (protectedZones.covers(at)) {
+      outMessageProcessor.sendToPlayer(accountId, OperationErrorSMSG(OpError.IN_PROTECTED_ZONE))
       return false
     }
 
