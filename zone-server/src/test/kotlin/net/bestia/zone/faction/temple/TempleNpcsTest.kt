@@ -61,6 +61,15 @@ class TempleNpcsTest {
   }
 
   @Test
+  fun `a quartermaster keeps the Order's stores beside the priest`() {
+    npcs.raise(world, temple)
+
+    var quartermaster: EntityId? = null
+    world.each(TempleNpc::class) { id, npc -> if (npc.role == TempleNpc.Role.QUARTERMASTER) quartermaster = id }
+    assertEquals(ScriptComponent("QuartermasterScript"), world.get(quartermaster!!, ScriptComponent::class))
+  }
+
+  @Test
   fun `a killed priest comes back an hour later`() {
     npcs.raise(world, temple)
     val fallen = priests().single()
@@ -90,7 +99,7 @@ class TempleNpcsTest {
 
   private fun priests(): List<EntityId> {
     val found = ArrayList<EntityId>()
-    world.each(TempleNpc::class) { id, _ -> found.add(id) }
+    world.each(TempleNpc::class) { id, npc -> if (npc.role == TempleNpc.Role.PRIEST) found.add(id) }
 
     return found
   }

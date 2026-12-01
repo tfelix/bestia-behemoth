@@ -254,6 +254,7 @@ SHOP_CANT_AFFORD,You can't afford this.
 INVENTORY_SORT_SHOP_VALUE,Shop value
 SHOP_CHAT,Chat
 SHOP_HOURS,Open %s-%s
+SHOP_QUARTERMASTER,Quartermaster
 ERROR_TRAP_OUT_OF_RANGE,That is too far away to set a trap.
 ERROR_TRAP_NO_ROOM,You cannot set a trap there.
 ERROR_TRAP_LIMIT_REACHED,You already have %s traps set.
