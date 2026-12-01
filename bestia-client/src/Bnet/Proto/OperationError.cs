@@ -26,7 +26,7 @@ namespace Bnet {
           string.Concat(
             "CiVtZXNzYWdlcy9zeXN0ZW0vb3BlcmF0aW9uX2Vycm9yLnByb3RvEgRibmV0",
             "IjsKDk9wZXJhdGlvbkVycm9yEhsKBGNvZGUYASABKA4yDS5ibmV0Lk9wRXJy",
-            "b3ISDAoEYXJncxgCIAMoCSqpQwoHT3BFcnJvchIdChlNQVNURVJfTkFNRV9B",
+            "b3ISDAoEYXJncxgCIAMoCSq/QwoHT3BFcnJvchIdChlNQVNURVJfTkFNRV9B",
             "TFJFQURZX1RBS0VOEAASHgoaTUFTVEVSX01BWF9NQVNURVJTX1JFQUNIRUQQ",
             "ARIXChNNQVNURVJfSU5WQUxJRF9OQU1FEAISGAoUTUFTVEVSX0dFTkVSQUxf",
             "RVJST1IQAxIcChhFUVVJUF9TTE9UX05PVF9BVkFJTEFCTEUQBBIYChRFUVVJ",
@@ -217,9 +217,9 @@ namespace Bnet {
             "TlRfSE9OT1JfVE9PX0hJR0gQ2wMSHAoXQVRPTkVNRU5UX0NBTk5PVF9BRkZP",
             "UkQQ3AMSGwoWQVRPTkVNRU5UX0JFU1RJQV9VTkZJVBDdAxIYChNERVZJQ0Vf",
             "Tk9UX1BPU1NJQkxFEN4DEhYKEURFVklDRV9JTlBVVF9GVUxMEN8DEhMKDkRF",
-            "VklDRV9OT19ST09NEOADIgQILhAuKhJTSE9QX1RSRUFTVVJZX0ZVTExCLAoV",
-            "bmV0LmJlc3RpYS5ibmV0LnByb3RvQhNPcGVyYXRpb25FcnJvclByb3RvYgZw",
-            "cm90bzM="));
+            "VklDRV9OT19ST09NEOADEhQKD0hBUlZFU1RFUl9MSU1JVBDhAyIECC4QLioS",
+            "U0hPUF9UUkVBU1VSWV9GVUxMQiwKFW5ldC5iZXN0aWEuYm5ldC5wcm90b0IT",
+            "T3BlcmF0aW9uRXJyb3JQcm90b2IGcHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Bnet.OpError), }, null, new pbr::GeneratedClrTypeInfo[] {
@@ -1423,6 +1423,11 @@ namespace Bnet {
     /// The bag cannot carry what would come out of the device.
     /// </summary>
     [pbr::OriginalName("DEVICE_NO_ROOM")] DeviceNoRoom = 480,
+    /// <summary>
+    /// The master already runs as many Mana Harvesters as their Mana Harvester level allows.
+    /// args: [0] how many that is.
+    /// </summary>
+    [pbr::OriginalName("HARVESTER_LIMIT")] HarvesterLimit = 481,
   }
 
   #endregion

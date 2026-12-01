@@ -249,7 +249,10 @@ enum class StaticEntityKind {
   TEMPLE,
 
   /** A Shrine of Atonement, where a master buys off a heavy honor debt. Nothing can break it, see `atonement`. */
-  ATONEMENT_SHRINE;
+  ATONEMENT_SHRINE,
+
+  /** An Artificer's Mana Harvester: grows mana crystals out of mana dust and the mana in the air, see `artificer`. */
+  MANA_HARVESTER;
 
   /** A scar the mana left, which nothing may break. */
   val isOmen: Boolean get() = name.startsWith("OMEN_")
