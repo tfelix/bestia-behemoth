@@ -23,7 +23,7 @@ message SetBestiaAiConfigCMSG {
   Job job = 5;
   Courage courage = 6;
 
-  /** What it does while `job` has nothing to do. JOB_UNSPECIFIED: no fallback. Only GATHER, CRAFT and MINE take one. */
+  /** What it does while `job` has nothing to do. JOB_UNSPECIFIED: no fallback. Only GATHER, CRAFT, MINE, BUILD, TRANSPORT, FOLLOW and TEND take one. */
   Job fallback_job = 7;
 
   /** The numbers set by hand in Fine-tune. The server clamps each to its limit. */
@@ -153,6 +153,7 @@ message SetBestiaAiConfigCMSG {
     BUILD = 6;
     TRANSPORT = 7;
     FOLLOW = 8;
+    TEND = 9;
   }
 
   enum Courage {

@@ -33,6 +33,7 @@ import net.bestia.zone.ai.domain.bestia.action.CollectPropActionTemplate
 import net.bestia.zone.ai.domain.bestia.action.EatVegetationActionTemplate
 import net.bestia.zone.ai.domain.bestia.action.FellTreeActionTemplate
 import net.bestia.zone.ai.domain.bestia.action.HaulToChestActionTemplate
+import net.bestia.zone.ai.domain.bestia.action.TendDeviceActionTemplate
 import net.bestia.zone.ai.domain.bestia.action.RetreatHomeActionTemplate
 import net.bestia.zone.ai.domain.bestia.action.ShelterActionTemplate
 import net.bestia.zone.ai.domain.bestia.action.BuildSiteActionTemplate
@@ -225,7 +226,7 @@ object BestiaDomain : AiDomainCatalogue {
 
   /** The job areas a work area place moves: every job's own, under whichever key it uses. */
   val WORK_AREAS: List<StateKey<WorkArea>>
-    get() = listOf(GATHER_AREA, CRAFT_AREA, MINE_AREA, GUARD_AREA, BUILD_AREA)
+    get() = listOf(GATHER_AREA, CRAFT_AREA, MINE_AREA, GUARD_AREA, BUILD_AREA, TEND_AREA)
 
   /** An owned bestia's rules, read from the top. See [ruleSays]. */
   val RULES = StateKey<List<OrderRule>>("orderRules", retain = Blackboard.PERMANENT)
@@ -281,6 +282,15 @@ object BestiaDomain : AiDomainCatalogue {
 
   /** Where a bestia under BUILD orders works on its master's construction sites; absent under any other job. */
   val BUILD_AREA = StateKey<WorkArea>("buildArea", retain = Blackboard.PERMANENT)
+
+  /** Where a bestia under TEND orders looks after its master's devices; absent under any other job. */
+  val TEND_AREA = StateKey<WorkArea>("tendArea", retain = Blackboard.PERMANENT)
+
+  /** Its master's devices in its tend area that want it, nearest first. See `TendSense`. */
+  val OPEN_DEVICES = StateKey<List<OpenDevice>>("openDevices", observed = true)
+
+  /** Saw a device through a moment ago: [Goals.TEND] is met by one device, and wanted again once this lapses. */
+  val TENDED = StateKey<Boolean>("tended", retain = 1f)
 
   /** Its master's construction sites in its build area, nearest first. See `BuildSense`. */
   val OPEN_SITES = StateKey<List<OpenSite>>("openSites")
@@ -461,6 +471,7 @@ object BestiaDomain : AiDomainCatalogue {
       BestiaJob.CRAFT -> !atCraftStation(state) && state.get(OPEN_STATIONS)?.isEmpty() == true
       BestiaJob.MINE -> !atShaft(state) && state.get(OPEN_SHAFTS)?.isEmpty() == true
       BestiaJob.BUILD -> state.get(OPEN_SITES)?.isEmpty() == true && state.get(OPEN_REPAIRS).isNullOrEmpty()
+      BestiaJob.TEND -> state.get(OPEN_DEVICES)?.isEmpty() == true && state.get(GOODS_TO_HAUL) != true
       BestiaJob.TRANSPORT -> state.get(LOAD_WAITING) == false && state.get(CARGO_IN_BAG) != true
       BestiaJob.FOLLOW -> state.get(MASTER_AT_PLAY) == false
       else -> false
@@ -777,7 +788,9 @@ object BestiaDomain : AiDomainCatalogue {
       priority = priority(base = 75f),
       availability = Precondition { s ->
         val pickedClean = s.get(GATHER_AREA) != null && s.get(GATHERABLES).isNullOrEmpty()
-        s.get(GOODS_TO_HAUL) == true && (bagFull(s) || pickedClean) && !holdsWork(s)
+        // A tender carries the crystals in once every device in its area is seen to; they weigh little.
+        val allTended = s.get(TEND_AREA) != null && s.get(OPEN_DEVICES).isNullOrEmpty()
+        s.get(GOODS_TO_HAUL) == true && (bagFull(s) || pickedClean || allTended) && !holdsWork(s)
       },
       desiredState = listOf(Preconditions.equalTo(GOODS_TO_HAUL, false)),
     )
@@ -806,6 +819,17 @@ object BestiaDomain : AiDomainCatalogue {
         s.get(AT_WORK) != true && !s.get(OPEN_SHAFTS).isNullOrEmpty() && !holdsWork(s)
       },
       desiredState = listOf(Precondition(::atShaft)),
+    )
+
+    /**
+     * A tender seeing to its master's devices, one per plan: emptying what they made into its bag and loading them,
+     * fetching from the chest on the way. Over [WANDER], so idling is what it does once every device is seen to.
+     */
+    val TEND = Goal(
+      name = "Tend",
+      priority = priority(base = 60f),
+      availability = Precondition { s -> !s.get(OPEN_DEVICES).isNullOrEmpty() && !holdsWork(s) },
+      desiredState = listOf(Preconditions.equalTo(TENDED, true)),
     )
 
     /**
@@ -898,7 +922,7 @@ object BestiaDomain : AiDomainCatalogue {
     val ALL = listOf(
       EAT_VEGETATION, SLEEP, RETURN_HOME, KILL_ATTACKER, KILL_ENEMY, WANDER, HEAL_FROM_BAG, EAT_FROM_BAG, RETREAT,
       GATHER, HAUL_TO_CHEST, RESTOCK_FOOD, CRAFT, MINE, RETURN_TO_MIDDLE, REST_AT_HOME, HELP_ALLY, SHELTER, BUILD,
-      DELIVER, STOCK_FROM, LOAD_UP, STAY_NEAR_MASTER,
+      DELIVER, STOCK_FROM, LOAD_UP, STAY_NEAR_MASTER, TEND,
     )
 
     val BY_NAME = ALL.associateBy { it.name }
@@ -932,6 +956,8 @@ object BestiaDomain : AiDomainCatalogue {
     val journeys: JourneyService? = null,
     val carryLabourSecondsPerTile: Float = 0f,
     val guildDrops: GuildStorageDrops = GuildStorageDrops.NONE,
+    /** How a tender empties and loads its master's devices. */
+    val tending: DeviceTending = DeviceTending.NONE,
   )
 
   /**
@@ -979,6 +1005,7 @@ object BestiaDomain : AiDomainCatalogue {
     "takeFoodFromChest" to { c -> TakeFoodFromChestActionTemplate(c.locomotion, c.care, c.handover, c.aoi) },
     "claimStation" to { c -> ClaimStationActionTemplate.forStations(c.locomotion, c.stations) },
     "claimShaft" to { c -> ClaimStationActionTemplate.forShafts(c.locomotion, c.stations) },
+    "tendDevice" to { c -> TendDeviceActionTemplate(c.locomotion, c.tending, c.handover, c.aoi) },
   )
 
   /** Every action id a profile may name, for fail-fast validation at boot without building anything. */
