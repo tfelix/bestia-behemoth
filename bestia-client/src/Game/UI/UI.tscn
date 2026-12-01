@@ -63,6 +63,7 @@
 [ext_resource type="PackedScene" path="res://Game/UI/BugReport/BugReport.tscn" id="101_bugreport"]
 [ext_resource type="PackedScene" path="res://Game/UI/Order/OrderPanel.tscn" id="102_order"]
 [ext_resource type="Script" path="res://Game/UI/Order/priest_dialog.gd" id="103_priest"]
+[ext_resource type="PackedScene" path="res://Game/UI/Atonement/AtonementDialog.tscn" id="104_atonement"]
 
 [node name="UI" type="Control" unique_id=549600065]
 layout_mode = 3
@@ -374,6 +375,8 @@ script = ExtResource("96_plantemp")
 
 [node name="PriestDialog" type="AcceptDialog" parent="."]
 script = ExtResource("103_priest")
+
+[node name="AtonementDialog" parent="." instance=ExtResource("104_atonement")]
 
 [node name="WorldEnd" parent="." instance=ExtResource("99_world_end")]
 layout_mode = 1

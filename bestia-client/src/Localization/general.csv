@@ -1173,6 +1173,12 @@ TEMPLE_FORTIFY,Donate
 TEMPLE_FORTIFY_STATE,"The temple is fortified to level %d, %d of %d steps toward the next. Each level adds health and defense."
 TEMPLE_FORTIFY_PAY,Donate %d coins for one more step
 TEMPLE_FORTIFY_TOP,"The temple is fortified to level %d, the highest."
+ATONEMENT_TITLE,Shrine of Atonement
+ATONEMENT_CONFIRM,Atone
+ATONEMENT_TEXT,"The gods will wipe away your honor debt for %d coins and one of your bestias of at least level %d. It is gone for good. Choose it:"
+ATONEMENT_NO_BESTIA,"The gods ask %d coins and one of your bestias of at least level %d. None of yours is strong enough, or the one you lead is the only one."
+ATONEMENT_STORED,in storage
+ATONEMENT_OUT,with you
 LETTERS_WRITE,Write a letter
 LETTERS_EMPTY,"No letters. A pigeon brings them to you, wherever you are."
 LETTERS_FROM,From %s on %s
@@ -1826,6 +1832,9 @@ ERROR_TEMPLE_ONE_PER_PROVINCE,Your Order already raises a temple in this provinc
 ERROR_TEMPLE_TOO_CLOSE_TO_TEMPLE,Another temple stands too near.
 ERROR_TEMPLE_TOO_CLOSE_TO_TOWN,A temple must stand farther from the town.
 ERROR_TEMPLE_CANNOT_AFFORD_STEP,You cannot pay for the next step of the temple's fortification.
+ERROR_ATONEMENT_HONOR_TOO_HIGH,The shrine is silent. Only those whose honor fell below -60 may atone here.
+ERROR_ATONEMENT_CANNOT_AFFORD,You cannot pay what the gods ask.
+ERROR_ATONEMENT_BESTIA_UNFIT,The gods refuse this bestia.
 ERROR_CITADEL_NEEDS_TEMPLES,Your Order needs more standing temples before it can raise its citadel.
 ERROR_CITADEL_EXISTS,Your Order already has its citadel.
 ERROR_TEMPLE_NOT_NEAR,Cast it at a temple of your Order.
