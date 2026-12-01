@@ -38,11 +38,6 @@ func set_gm_mana_layer(layer: GmManaLayerSMSG) -> void:
 	_view.gm_mana_layer = layer
 
 
-## Called whenever the inventory changes: the widget exists exactly while a chart does.
-func set_treasure_circles(circles: Array[Vector3]) -> void:
-	_view.treasure_circles = circles
-
-
 func set_has_chart(has_chart: bool) -> void:
 	visible = has_chart
 

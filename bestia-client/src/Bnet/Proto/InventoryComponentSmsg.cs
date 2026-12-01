@@ -29,27 +29,24 @@ namespace Bnet {
             "bHVlLnByb3RvGiVtZXNzYWdlcy9jb21wb25lbnQvaXRlbV9lc3NlbmNlLnBy",
             "b3RvGi5tZXNzYWdlcy9jb21wb25lbnQvaGVsZF9pdGVtX2VuY2hhbnRtZW50",
             "LnByb3RvIkIKFkludmVudG9yeUNvbXBvbmVudFNNU0cSIgoFaXRlbXMYAiAD",
-            "KAsyEy5ibmV0LkludmVudG9yeUl0ZW1KBAgBEAIi+QMKDUludmVudG9yeUl0",
+            "KAsyEy5ibmV0LkludmVudG9yeUl0ZW1KBAgBEAIi2gMKDUludmVudG9yeUl0",
             "ZW0SDwoHaXRlbV9pZBgBIAEoDRIRCgl1bmlxdWVfaWQYAiABKAQSDgoGYW1v",
             "dW50GAMgASgNEhAKCGVxdWlwcGVkGAQgASgIEhIKCmR1cmFiaWxpdHkYBSAB",
             "KA0SFgoObWF4X2R1cmFiaWxpdHkYBiABKA0SDQoFc2xvdHMYByABKA0SFQoN",
             "dXBncmFkZV9sZXZlbBgIIAEoDRISCgppdGVtX2xldmVsGAkgASgNEikKDHJv",
             "bGxlZF9zdGF0cxgKIAMoCzITLmJuZXQuSXRlbVN0YXRWYWx1ZRIWCg5wbGF5",
             "ZXJfaXRlbV9pZBgLIAEoBBISCgpjcmFmdGVkX2J5GAwgASgJEhIKCmNyYWZ0",
-            "ZWRfaW4YDSABKAkSIwoKbWFwX2NpcmNsZRgOIAEoCzIPLmJuZXQuTWFwQ2ly",
-            "Y2xlEg0KBXRpdGxlGA8gASgJEhMKBndlaWdodBgQIAEoDUgAiAEBEiMKCGVz",
-            "c2VuY2VzGBEgAygLMhEuYm5ldC5JdGVtRXNzZW5jZRInCgxoZWxkX2Vzc2Vu",
-            "Y2UYEiABKAsyES5ibmV0Lkl0ZW1Fc3NlbmNlEi8KDGVuY2hhbnRtZW50cxgT",
-            "IAMoCzIZLmJuZXQuSGVsZEl0ZW1FbmNoYW50bWVudEIJCgdfd2VpZ2h0IjEK",
-            "CU1hcENpcmNsZRIJCgF4GAEgASgBEgkKAXkYAiABKAESDgoGcmFkaXVzGAMg",
-            "ASgBQjQKFW5ldC5iZXN0aWEuYm5ldC5wcm90b0IbSW52ZW50b3J5Q29tcG9u",
-            "ZW50U01TR1Byb3RvYgZwcm90bzM="));
+            "ZWRfaW4YDSABKAkSDQoFdGl0bGUYDyABKAkSEwoGd2VpZ2h0GBAgASgNSACI",
+            "AQESIwoIZXNzZW5jZXMYESADKAsyES5ibmV0Lkl0ZW1Fc3NlbmNlEicKDGhl",
+            "bGRfZXNzZW5jZRgSIAEoCzIRLmJuZXQuSXRlbUVzc2VuY2USLwoMZW5jaGFu",
+            "dG1lbnRzGBMgAygLMhkuYm5ldC5IZWxkSXRlbUVuY2hhbnRtZW50QgkKB193",
+            "ZWlnaHRKBAgOEA9CNAoVbmV0LmJlc3RpYS5ibmV0LnByb3RvQhtJbnZlbnRv",
+            "cnlDb21wb25lbnRTTVNHUHJvdG9iBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Bnet.ItemStatValueReflection.Descriptor, global::Bnet.ItemEssenceReflection.Descriptor, global::Bnet.HeldItemEnchantmentReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
             new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.InventoryComponentSMSG), global::Bnet.InventoryComponentSMSG.Parser, new[]{ "Items" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.InventoryItem), global::Bnet.InventoryItem.Parser, new[]{ "ItemId", "UniqueId", "Amount", "Equipped", "Durability", "MaxDurability", "Slots", "UpgradeLevel", "ItemLevel", "RolledStats", "PlayerItemId", "CraftedBy", "CraftedIn", "MapCircle", "Title", "Weight", "Essences", "HeldEssence", "Enchantments" }, new[]{ "Weight" }, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.MapCircle), global::Bnet.MapCircle.Parser, new[]{ "X", "Y", "Radius" }, null, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.InventoryItem), global::Bnet.InventoryItem.Parser, new[]{ "ItemId", "UniqueId", "Amount", "Equipped", "Durability", "MaxDurability", "Slots", "UpgradeLevel", "ItemLevel", "RolledStats", "PlayerItemId", "CraftedBy", "CraftedIn", "Title", "Weight", "Essences", "HeldEssence", "Enchantments" }, new[]{ "Weight" }, null, null, null)
           }));
     }
     #endregion
@@ -297,7 +294,6 @@ namespace Bnet {
       playerItemId_ = other.playerItemId_;
       craftedBy_ = other.craftedBy_;
       craftedIn_ = other.craftedIn_;
-      mapCircle_ = other.mapCircle_ != null ? other.mapCircle_.Clone() : null;
       title_ = other.title_;
       weight_ = other.weight_;
       essences_ = other.essences_.Clone();
@@ -492,21 +488,6 @@ namespace Bnet {
       }
     }
 
-    /// <summary>Field number for the "map_circle" field.</summary>
-    public const int MapCircleFieldNumber = 14;
-    private global::Bnet.MapCircle mapCircle_;
-    /// <summary>
-    /// A circle this copy draws on its holder's map, like a treasure map's search area. Unset for most items.
-    /// </summary>
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public global::Bnet.MapCircle MapCircle {
-      get { return mapCircle_; }
-      set {
-        mapCircle_ = value;
-      }
-    }
-
     /// <summary>Field number for the "title" field.</summary>
     public const int TitleFieldNumber = 15;
     private string title_ = "";
@@ -624,7 +605,6 @@ namespace Bnet {
       if (PlayerItemId != other.PlayerItemId) return false;
       if (CraftedBy != other.CraftedBy) return false;
       if (CraftedIn != other.CraftedIn) return false;
-      if (!object.Equals(MapCircle, other.MapCircle)) return false;
       if (Title != other.Title) return false;
       if (Weight != other.Weight) return false;
       if(!essences_.Equals(other.essences_)) return false;
@@ -650,7 +630,6 @@ namespace Bnet {
       if (PlayerItemId != 0UL) hash ^= PlayerItemId.GetHashCode();
       if (CraftedBy.Length != 0) hash ^= CraftedBy.GetHashCode();
       if (CraftedIn.Length != 0) hash ^= CraftedIn.GetHashCode();
-      if (mapCircle_ != null) hash ^= MapCircle.GetHashCode();
       if (Title.Length != 0) hash ^= Title.GetHashCode();
       if (HasWeight) hash ^= Weight.GetHashCode();
       hash ^= essences_.GetHashCode();
@@ -722,10 +701,6 @@ namespace Bnet {
       if (CraftedIn.Length != 0) {
         output.WriteRawTag(106);
         output.WriteString(CraftedIn);
-      }
-      if (mapCircle_ != null) {
-        output.WriteRawTag(114);
-        output.WriteMessage(MapCircle);
       }
       if (Title.Length != 0) {
         output.WriteRawTag(122);
@@ -800,10 +775,6 @@ namespace Bnet {
         output.WriteRawTag(106);
         output.WriteString(CraftedIn);
       }
-      if (mapCircle_ != null) {
-        output.WriteRawTag(114);
-        output.WriteMessage(MapCircle);
-      }
       if (Title.Length != 0) {
         output.WriteRawTag(122);
         output.WriteString(Title);
@@ -865,9 +836,6 @@ namespace Bnet {
       if (CraftedIn.Length != 0) {
         size += 1 + pb::CodedOutputStream.ComputeStringSize(CraftedIn);
       }
-      if (mapCircle_ != null) {
-        size += 1 + pb::CodedOutputStream.ComputeMessageSize(MapCircle);
-      }
       if (Title.Length != 0) {
         size += 1 + pb::CodedOutputStream.ComputeStringSize(Title);
       }
@@ -927,12 +895,6 @@ namespace Bnet {
       }
       if (other.CraftedIn.Length != 0) {
         CraftedIn = other.CraftedIn;
-      }
-      if (other.mapCircle_ != null) {
-        if (mapCircle_ == null) {
-          MapCircle = new global::Bnet.MapCircle();
-        }
-        MapCircle.MergeFrom(other.MapCircle);
       }
       if (other.Title.Length != 0) {
         Title = other.Title;
@@ -1017,13 +979,6 @@ namespace Bnet {
           }
           case 106: {
             CraftedIn = input.ReadString();
-            break;
-          }
-          case 114: {
-            if (mapCircle_ == null) {
-              MapCircle = new global::Bnet.MapCircle();
-            }
-            input.ReadMessage(MapCircle);
             break;
           }
           case 122: {
@@ -1120,13 +1075,6 @@ namespace Bnet {
             CraftedIn = input.ReadString();
             break;
           }
-          case 114: {
-            if (mapCircle_ == null) {
-              MapCircle = new global::Bnet.MapCircle();
-            }
-            input.ReadMessage(MapCircle);
-            break;
-          }
           case 122: {
             Title = input.ReadString();
             break;
@@ -1148,281 +1096,6 @@ namespace Bnet {
           }
           case 154: {
             enchantments_.AddEntriesFrom(ref input, _repeated_enchantments_codec);
-            break;
-          }
-        }
-      }
-    }
-    #endif
-
-  }
-
-  /// <summary>
-  /// In world metres, x east and y north like the server's coordinates.
-  /// </summary>
-  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
-  public sealed partial class MapCircle : pb::IMessage<MapCircle>
-  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
-      , pb::IBufferMessage
-  #endif
-  {
-    private static readonly pb::MessageParser<MapCircle> _parser = new pb::MessageParser<MapCircle>(() => new MapCircle());
-    private pb::UnknownFieldSet _unknownFields;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public static pb::MessageParser<MapCircle> Parser { get { return _parser; } }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public static pbr::MessageDescriptor Descriptor {
-      get { return global::Bnet.InventoryComponentSmsgReflection.Descriptor.MessageTypes[2]; }
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    pbr::MessageDescriptor pb::IMessage.Descriptor {
-      get { return Descriptor; }
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public MapCircle() {
-      OnConstruction();
-    }
-
-    partial void OnConstruction();
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public MapCircle(MapCircle other) : this() {
-      x_ = other.x_;
-      y_ = other.y_;
-      radius_ = other.radius_;
-      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public MapCircle Clone() {
-      return new MapCircle(this);
-    }
-
-    /// <summary>Field number for the "x" field.</summary>
-    public const int XFieldNumber = 1;
-    private double x_;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public double X {
-      get { return x_; }
-      set {
-        x_ = value;
-      }
-    }
-
-    /// <summary>Field number for the "y" field.</summary>
-    public const int YFieldNumber = 2;
-    private double y_;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public double Y {
-      get { return y_; }
-      set {
-        y_ = value;
-      }
-    }
-
-    /// <summary>Field number for the "radius" field.</summary>
-    public const int RadiusFieldNumber = 3;
-    private double radius_;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public double Radius {
-      get { return radius_; }
-      set {
-        radius_ = value;
-      }
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public override bool Equals(object other) {
-      return Equals(other as MapCircle);
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public bool Equals(MapCircle other) {
-      if (ReferenceEquals(other, null)) {
-        return false;
-      }
-      if (ReferenceEquals(other, this)) {
-        return true;
-      }
-      if (!pbc::ProtobufEqualityComparers.BitwiseDoubleEqualityComparer.Equals(X, other.X)) return false;
-      if (!pbc::ProtobufEqualityComparers.BitwiseDoubleEqualityComparer.Equals(Y, other.Y)) return false;
-      if (!pbc::ProtobufEqualityComparers.BitwiseDoubleEqualityComparer.Equals(Radius, other.Radius)) return false;
-      return Equals(_unknownFields, other._unknownFields);
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public override int GetHashCode() {
-      int hash = 1;
-      if (X != 0D) hash ^= pbc::ProtobufEqualityComparers.BitwiseDoubleEqualityComparer.GetHashCode(X);
-      if (Y != 0D) hash ^= pbc::ProtobufEqualityComparers.BitwiseDoubleEqualityComparer.GetHashCode(Y);
-      if (Radius != 0D) hash ^= pbc::ProtobufEqualityComparers.BitwiseDoubleEqualityComparer.GetHashCode(Radius);
-      if (_unknownFields != null) {
-        hash ^= _unknownFields.GetHashCode();
-      }
-      return hash;
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public override string ToString() {
-      return pb::JsonFormatter.ToDiagnosticString(this);
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public void WriteTo(pb::CodedOutputStream output) {
-    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
-      output.WriteRawMessage(this);
-    #else
-      if (X != 0D) {
-        output.WriteRawTag(9);
-        output.WriteDouble(X);
-      }
-      if (Y != 0D) {
-        output.WriteRawTag(17);
-        output.WriteDouble(Y);
-      }
-      if (Radius != 0D) {
-        output.WriteRawTag(25);
-        output.WriteDouble(Radius);
-      }
-      if (_unknownFields != null) {
-        _unknownFields.WriteTo(output);
-      }
-    #endif
-    }
-
-    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
-      if (X != 0D) {
-        output.WriteRawTag(9);
-        output.WriteDouble(X);
-      }
-      if (Y != 0D) {
-        output.WriteRawTag(17);
-        output.WriteDouble(Y);
-      }
-      if (Radius != 0D) {
-        output.WriteRawTag(25);
-        output.WriteDouble(Radius);
-      }
-      if (_unknownFields != null) {
-        _unknownFields.WriteTo(ref output);
-      }
-    }
-    #endif
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public int CalculateSize() {
-      int size = 0;
-      if (X != 0D) {
-        size += 1 + 8;
-      }
-      if (Y != 0D) {
-        size += 1 + 8;
-      }
-      if (Radius != 0D) {
-        size += 1 + 8;
-      }
-      if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
-      }
-      return size;
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public void MergeFrom(MapCircle other) {
-      if (other == null) {
-        return;
-      }
-      if (other.X != 0D) {
-        X = other.X;
-      }
-      if (other.Y != 0D) {
-        Y = other.Y;
-      }
-      if (other.Radius != 0D) {
-        Radius = other.Radius;
-      }
-      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public void MergeFrom(pb::CodedInputStream input) {
-    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
-      input.ReadRawMessage(this);
-    #else
-      uint tag;
-      while ((tag = input.ReadTag()) != 0) {
-      if ((tag & 7) == 4) {
-        // Abort on any end group tag.
-        return;
-      }
-      switch(tag) {
-          default:
-            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
-            break;
-          case 9: {
-            X = input.ReadDouble();
-            break;
-          }
-          case 17: {
-            Y = input.ReadDouble();
-            break;
-          }
-          case 25: {
-            Radius = input.ReadDouble();
-            break;
-          }
-        }
-      }
-    #endif
-    }
-
-    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
-      uint tag;
-      while ((tag = input.ReadTag()) != 0) {
-      if ((tag & 7) == 4) {
-        // Abort on any end group tag.
-        return;
-      }
-      switch(tag) {
-          default:
-            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
-            break;
-          case 9: {
-            X = input.ReadDouble();
-            break;
-          }
-          case 17: {
-            Y = input.ReadDouble();
-            break;
-          }
-          case 25: {
-            Radius = input.ReadDouble();
             break;
           }
         }

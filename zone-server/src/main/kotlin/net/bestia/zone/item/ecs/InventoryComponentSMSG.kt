@@ -29,7 +29,6 @@ data class InventoryComponentSMSG(
         .setPlayerItemId(item.playerItemId)
         .setCraftedBy(item.provenance?.crafterName.orEmpty())
         .setCraftedIn(item.provenance?.worldName.orEmpty())
-        .apply { item.mapCircle?.let { setMapCircle(it.toProto()) } }
         .setTitle(item.title.orEmpty())
         .apply { item.weight?.let { setWeight(it) } }
         .addAllEssences(item.essences.map { it.toProto() })
@@ -58,7 +57,6 @@ data class InventoryComponentSMSG(
     val rolledStats: List<StatValue> = emptyList(),
     val playerItemId: Long = uniqueId,
     val provenance: ItemProvenance? = null,
-    val mapCircle: MapCircles.Circle? = null,
     val title: String? = null,
     val weight: Int? = null,
     val essences: List<Essence> = emptyList(),

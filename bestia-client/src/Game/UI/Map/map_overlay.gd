@@ -369,10 +369,6 @@ func set_gm_mana_layer(layer: GmManaLayerSMSG) -> void:
 	_view.gm_mana_layer = layer
 
 
-func set_treasure_circles(circles: Array[Vector3]) -> void:
-	_view.treasure_circles = circles
-
-
 func set_has_chart(has_chart: bool) -> void:
 	_has_chart = has_chart
 	if not has_chart and visible:
