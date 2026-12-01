@@ -6,6 +6,7 @@ import net.bestia.bnet.proto.OperationErrorProto.OpError
 import net.bestia.worldgen.core.Faction
 import net.bestia.worldgen.place.Province
 import net.bestia.worldgen.vector.Vec2d
+import net.bestia.zone.battle.ProtectedZones
 import net.bestia.zone.ecs.core.testWorld
 import net.bestia.zone.faction.FactionConfig
 import net.bestia.zone.geometry.Vec3L
@@ -40,7 +41,8 @@ class TemplePlacementTest {
   private val temples = TempleRegistry(mockk(relaxed = true), mockk<AsyncJobExecutor>(relaxed = true))
   private val worldService = mockk<WorldService> { every { config.voxelSize } returns 1.0 }
   private val config = FactionConfig(temples = FactionConfig.Temples(minTempleDistanceMetres = 1500.0, minTownDistanceMetres = 400.0))
-  private val sut = TemplePlacement(temples, provinces, worldService, config)
+  private val protectedZones = ProtectedZones(worldService)
+  private val sut = TemplePlacement(temples, provinces, protectedZones, worldService, config)
 
   @Test
   fun `a member may lay a Cornerstone in the wild`() {
@@ -61,6 +63,14 @@ class TemplePlacementTest {
     assertEquals(OpError.TEMPLE_IN_SANCTUARY, sut.refusal(world, chaos, Vec3L(0, 50_000, 0)))
     assertEquals(OpError.TEMPLE_TOO_CLOSE_TO_TOWN, sut.refusal(world, chaos, Vec3L(5_300, 0, 0)))
     assertNull(sut.refusal(world, chaos, Vec3L(5_500, 0, 0)))
+  }
+
+  @Test
+  fun `never inside a ward stone's field, even outside a start province`() {
+    protectedZones.onStoneRaised(stone = 1, at = Vec3L(-6_000, 0, 0))
+
+    assertEquals(OpError.IN_PROTECTED_ZONE, sut.refusal(world, member(Faction.CHAOS), Vec3L(-3_000, 0, 0)))
+    assertNull(sut.refusal(world, member(Faction.CHAOS), Vec3L(-2_000, 0, 0)))
   }
 
   @Test

@@ -1,5 +1,8 @@
 package net.bestia.zone.boot
 
+import io.mockk.every
+import io.mockk.mockk
+import net.bestia.zone.battle.ProtectedZones
 import net.bestia.zone.battle.StatusEffectService
 import net.bestia.zone.battle.ecs.effects.StatusEffects
 import net.bestia.zone.battle.status.StatusEffectDefinitionRegistry
@@ -14,17 +17,20 @@ import net.bestia.zone.entity.ecs.VisualKind
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.script.ecs.ScriptEntitySpawner
 import net.bestia.zone.script.persistence.ScriptEntityPersister
+import net.bestia.zone.world.WorldService
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class WardStoneBootRunnerTest {
 
   private val world = testWorld()
   private val catalogue = StatusEffectDefinitionRegistry().also { StatusEffectImporterBootRunner(it).run() }
   private val statusEffects = StatusEffectService(catalogue, StatusEffectScriptRegistry(listOf(WardAura(), Warded())))
-  private val runner = WardStoneBootRunner(world, statusEffects)
+  private val protectedZones = ProtectedZones(mockk<WorldService> { every { config.voxelSize } returns 1.0 })
+  private val runner = WardStoneBootRunner(world, statusEffects, protectedZones)
 
   private val spawner = ScriptEntitySpawner()
 
@@ -39,6 +45,17 @@ class WardStoneBootRunnerTest {
       world.get(stone, EntityVisual::class)
     )
     assertEquals(listOf(StatusEffectId.WARD_AURA.id), auraIdsOf(stone))
+  }
+
+  @Test
+  fun `a raised stone protects its field until it is destroyed`() {
+    val stone = spawner.spawnScript(world, Vec3L(10, 10, 64), ScriptEntityPersister.SPAWN_POINT_SCRIPT_ID)
+
+    runner.run()
+    assertTrue(protectedZones.covers(Vec3L(3_000, 10, 0)))
+
+    world.destroy(stone)
+    assertFalse(protectedZones.covers(Vec3L(3_000, 10, 0)))
   }
 
   @Test
