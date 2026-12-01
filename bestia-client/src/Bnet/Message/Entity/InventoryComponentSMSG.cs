@@ -101,14 +101,6 @@ namespace BestiaBehemothClient.Bnet.Message.Entity
     [Export] public string CraftedBy { get; set; } = "";
     [Export] public string CraftedIn { get; set; } = "";
 
-    /// <summary>
-    /// The circle this copy draws on the map, like a treasure map's search area: its centre in world metres,
-    /// x east and y north as the map view takes them. Only meaningful when <see cref="HasMapCircle"/>.
-    /// </summary>
-    [Export] public bool HasMapCircle { get; set; }
-    [Export] public Vector2 MapCircleCentre { get; set; }
-    [Export] public float MapCircleRadius { get; set; }
-
     /// <summary>This copy's own name, like a relic's; empty for an item known only by its kind.</summary>
     [Export] public string Title { get; set; } = "";
 
@@ -142,11 +134,6 @@ namespace BestiaBehemothClient.Bnet.Message.Entity
         PlayerItemId = protoItem.PlayerItemId,
         CraftedBy = protoItem.CraftedBy,
         CraftedIn = protoItem.CraftedIn,
-        HasMapCircle = protoItem.MapCircle != null,
-        MapCircleCentre = protoItem.MapCircle == null
-          ? Vector2.Zero
-          : new Vector2((float)protoItem.MapCircle.X, (float)protoItem.MapCircle.Y),
-        MapCircleRadius = (float)(protoItem.MapCircle?.Radius ?? 0.0),
         Title = protoItem.Title,
         HasWeight = protoItem.HasWeight,
         Weight = protoItem.Weight

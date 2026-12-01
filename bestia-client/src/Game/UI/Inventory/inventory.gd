@@ -189,8 +189,6 @@ func _on_entity_received(msg: EntitySMSG) -> void:
 			inv_item.crafted_in = itemMsg.CraftedIn
 			inv_item.title = itemMsg.Title
 			inv_item.weight = itemMsg.Weight if itemMsg.HasWeight else item_resource.weight
-			if itemMsg.HasMapCircle:
-				inv_item.map_circle = Vector3(itemMsg.MapCircleCentre.x, itemMsg.MapCircleCentre.y, itemMsg.MapCircleRadius)
 			inv_item.equipped = itemMsg.Equipped
 			inv_item.durability = itemMsg.Durability
 			inv_item.max_durability = itemMsg.MaxDurability

@@ -130,6 +130,7 @@
  - UPKEEP wave 62: WarpPortalSystem [EverySeconds(seconds=1.0)]
  - UPKEEP wave 62: WorldStateSampler [EverySeconds(seconds=5.0)]
  - UPKEEP wave 63: KeepsakeReturnSystem [EverySeconds(seconds=1.0)]
+ - UPKEEP wave 63: TreasureMapMarkerSystem [EverySeconds(seconds=2.0)]
  - UPKEEP wave 63: EnvironmentalExposureSystem [EveryTick]
  - UPKEEP wave 64: BreedingFarmSystem [EverySeconds(seconds=1.0)]
  - UPKEEP wave 64: CompendiumSightingSystem [EverySeconds(seconds=1.0)]

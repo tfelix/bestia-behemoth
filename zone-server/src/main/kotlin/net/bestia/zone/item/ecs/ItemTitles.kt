@@ -9,7 +9,7 @@ fun interface ItemTitles {
   fun of(uniqueId: Long): String?
 
   companion object {
-    /** Read on every inventory sync, for the reason `MapCircles.installed` is static. */
+    /** Read on every inventory sync. Static because component messages are built without the container. */
     @Volatile
     var installed: ItemTitles = ItemTitles { null }
   }

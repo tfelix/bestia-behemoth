@@ -17,9 +17,6 @@ class_name InventoryItemResource
 ## This copy's own name, like a relic's. Empty for an item known only by its kind.
 @export var title: String = ""
 
-## The circle this copy draws on the map, like a treasure map's: centre x, centre y (world metres, y north) and
-## radius in z. Null for most items.
-var map_circle: Variant = null
 @export var item: ItemResource
 
 ## What one unit of this copy weighs. An item bundle weighs what it holds, not what its kind does.

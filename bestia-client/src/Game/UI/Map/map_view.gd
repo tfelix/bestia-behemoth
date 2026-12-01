@@ -373,13 +373,6 @@ var pin: Variant = null:
 		pin = value
 		queue_redraw()
 
-## The circles of the treasure maps in the bag: centre x, centre y and radius in metres. A cache lies somewhere
-## inside each.
-var treasure_circles: Array[Vector3] = []:
-	set(value):
-		treasure_circles = value
-		queue_redraw()
-
 ## A GM's view of the mana field and the event director; null, or a layer of width 0, draws nothing.
 var gm_mana_layer: GmManaLayerSMSG = null:
 	set(value):
@@ -684,7 +677,6 @@ func _draw() -> void:
 	_draw_services()
 	_draw_marks()
 	_draw_markers(markers.values())
-	_draw_treasure_circles()
 	_draw_journeys()
 	_draw_draft()
 	_draw_failures()
@@ -827,16 +819,6 @@ func _draw_gm_mana_layer() -> void:
 		]
 		_draw_haloed(font, Vector2(8.0, 20.0 + line * 16.0), text, _GRID_LABEL_SIZE, _LABEL_COLOUR)
 		line += 1
-
-
-func _draw_treasure_circles() -> void:
-	for circle in treasure_circles:
-		var at := _to_screen(Vector2(circle.x, circle.y))
-		# A map of rank three is exact; it still needs a mark a player can see.
-		var radius := maxf(circle.z / _metres_per_pixel(), _PIN_RADIUS)
-		for pass_ink: Color in [_MARKER_OUTLINE, _TREASURE_INK]:
-			var width := 4.0 if pass_ink == _MARKER_OUTLINE else 2.0
-			draw_arc(at, radius, 0.0, TAU, 48, pass_ink, width, true)
 
 
 func _draw_markers(markers: Array) -> void:
