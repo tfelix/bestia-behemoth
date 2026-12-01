@@ -1,5 +1,6 @@
 package net.bestia.worldgen.pipeline
 
+import net.bestia.worldgen.atonement.AtonementShrineChannels
 import net.bestia.worldgen.bio.Biome
 import net.bestia.worldgen.civ.BuildingChannels
 import net.bestia.worldgen.civ.DistrictChannels
@@ -1815,7 +1816,8 @@ object Invariants {
       FeatureKind.SANCTUARY to SiteChannels.RADIUS,
       FeatureKind.SEAL to SiteChannels.RADIUS,
       FeatureKind.LAIR to SiteChannels.RADIUS,
-      FeatureKind.CAVE_ENTRANCE to CaveChannels.MOUTH
+      FeatureKind.CAVE_ENTRANCE to CaveChannels.MOUTH,
+      FeatureKind.ATONEMENT_SHRINE to AtonementShrineChannels.RADIUS
     )
 
     for (feature in generated.world.features.all()) {

@@ -1,6 +1,6 @@
 ---
 name: worldgen
-description: Explains the bestia-behemoth world generator (`worldgen/` Gradle module) — the 28-stage world-tier pipeline (tectonics/climate/hydrology/biomes/history/towns/...), the vector feature system (Ring/AreaFeature/PolylineFeature, blend modes, StationTable), the chunk/voxel tier (ChunkMaterializer, BlockType palette, RleCodec), the store/ caching+versioning tiers, and how it plugs into zone-server (PersistedWorld, boot-time version gate, chunk streaming) and the Godot client. Read this BEFORE touching any file under worldgen/, before adding/reordering a Stage, before changing a params class or a block type, or when investigating "why does this world look like X" / "how does a chunk get from the generator to the client". Triggers on: worldgen, Stage, GenContext, WorldGenPipeline, WorldParams, LayerId, FeatureKind, VectorFeature, Ring, AreaFeature, StationTable, ChunkMaterializer, VoxelChunk, BlockType, RleCodec, ChunkCache, ChunkStore, DerivedStore, PersistedWorld, WorldService, ChunkService, ChunkStreamSystem, pipelineVersion, paramsVersion.
+description: Explains the bestia-behemoth world generator (`worldgen/` Gradle module) — the 29-stage world-tier pipeline (tectonics/climate/hydrology/biomes/history/towns/...), the vector feature system (Ring/AreaFeature/PolylineFeature, blend modes, StationTable), the chunk/voxel tier (ChunkMaterializer, BlockType palette, RleCodec), the store/ caching+versioning tiers, and how it plugs into zone-server (PersistedWorld, boot-time version gate, chunk streaming) and the Godot client. Read this BEFORE touching any file under worldgen/, before adding/reordering a Stage, before changing a params class or a block type, or when investigating "why does this world look like X" / "how does a chunk get from the generator to the client". Triggers on: worldgen, Stage, GenContext, WorldGenPipeline, WorldParams, LayerId, FeatureKind, VectorFeature, Ring, AreaFeature, StationTable, ChunkMaterializer, VoxelChunk, BlockType, RleCodec, ChunkCache, ChunkStore, DerivedStore, PersistedWorld, WorldService, ChunkService, ChunkStreamSystem, pipelineVersion, paramsVersion.
 ---
 
 # worldgen: the world generator
@@ -41,7 +41,7 @@ core/       Stage, GenContext, GenRng, LayerStore/FeatureStore, WorldGenPipeline
 fields/     Noise, Grid, Points (Poisson disk), DistanceTransform, DoubleIntHeap
 
 geo/ climate/ hydro/ coast/ bio/ resource/ civ/ history/ pop/ mana/ karst/ spawn/ poi/ dress/
-treasure/ stronghold/   ← the 28 Stages, see below
+treasure/ stronghold/ atonement/   ← the 29 Stages, see below
 place/      PlaceRegions: named 5-10 km areas covering the whole world; Provinces group them. NOT stages - see below
 
 voxel/      BlockType palette, Stratigraphy, ChunkMaterializer, RleCodec, CaveNetwork, VegetationScatter
@@ -53,7 +53,7 @@ viewer/     Swing tooling + CLI entry points; the only package allowed I/O
 
 ## The stage pipeline
 
-`StandardWorld.stages()` (`pipeline/StandardWorld.kt:205-270`) constructs **28 stages** in one order,
+`StandardWorld.stages()` (`pipeline/StandardWorld.kt:205-270`) constructs **29 stages** in one order,
 but that construction order is cosmetic — its own KDoc says so directly: *"in declaration order; the
 pipeline sorts them itself"* (`:198`). `WorldGenPipeline`'s constructor topologically sorts every
 stage by its declared `dependencies`, breaking ties **alphabetically by `StageId.name`**
@@ -91,7 +91,8 @@ Declared construction order, with the load-bearing reason from each stage's own 
 | 25 | `DressingStage` | `dress/` | — | `FIXTURE`, `CEMETERY` | set dressing: piers+boats, wells, windmills, walled cemeteries with the chronicle's named graves, signposts at spur junctions, milestones, lantern lines out of each settlement, cairns at trail crests, inn houses, hilltop outcrops. After knolls (windmills want the highest hill). See "Set dressing" below |
 | 26 | `TreasureStage` | `treasure/` | — | `TREASURE_CACHE` | buried caches at the sites history left: hoards, tombs, ruins, battlefields, forts, monasteries. Reads only history; nothing reads a cache back |
 | 27 | `EmpyriteSeedStage` | `stronghold/` | — | `EMPYRITE_SEED` | a ranked pool of Guild Stronghold sites beside valuable ore, the zone wakes them in rank order. No ore body reaches into a seed's 500 m grounds, so the owners can still mine it. Keeps clear of settlements, home ward fields, sites, cave mouths, roads and POIs, so it runs after `poi` |
-| 28 | `NavGraphStage` | `civ/` | — | — (`StageOutput.Navigation`) | last in construction: routes are read off roads/bridges/gates/cave mouths everything above placed; nothing reads it back |
+| 28 | `AtonementShrineStage` | `atonement/` | — | `ATONEMENT_SHRINE` | the four Shrines of Atonement, on the reachable land furthest from every settlement (a distance transform over the settlement cells), spaced 20 km apart and closer only where the world has no room. Keeps clear of home ward fields, sites, cave mouths, roads, POIs and Empyrite Seeds, so it runs after `empyrite_seeds`. The chunk tier builds a platform with four obsidian pillars |
+| 29 | `NavGraphStage` | `civ/` | — | — (`StageOutput.Navigation`) | last in construction: routes are read off roads/bridges/gates/cave mouths everything above placed; nothing reads it back |
 
 `history` is the only stage declaring `StageOutput.History`; the pipeline requires there be at most one
 (`core/WorldGenPipeline.kt:106-108`) — two stages writing one world's history isn't resolvable.
@@ -103,7 +104,7 @@ that outrank their construction position:
 tectonics -> climate -> erosion -> glacial -> hydrology -> { alluvium, volcanism }
   -> { biomes, coast, pond } -> { caves, mana, vegetation } -> resources -> habitability
   -> settlements -> history -> { corruption, poi, towns, treasure }
-  -> { economy, empyrite_seeds, nav_graph, spawners, vegetation_stands } -> knolls -> dressing
+  -> { economy, empyrite_seeds, nav_graph, spawners, vegetation_stands } -> { atonement_shrines, knolls } -> dressing
 ```
 
 Each `{ }` is one round of the scheduler: every stage whose dependencies are done, run in name order.
@@ -520,7 +521,7 @@ Trees, crystals, and aetherite are **not written into the voxel grid** — `Vege
 there's no per-tree storage anywhere; `trunkSite` still vetoes placement against streets/bridges/
 buildings/caves so nothing spawns inside a wall.
 
-`ChunkMaterializer.VERSION` (currently **20**) is a hand-incremented tier version — separate from any
+`ChunkMaterializer.VERSION` (currently **21**) is a hand-incremented tier version — separate from any
 `Stage.version` — folded into `WorldParams.chunkTierVersion`. It climbed to 10 across the branch that
 built subtraction, vegetation, blighted cover, wounds, bare rock, lava, props and points of interest, and
 was reset to 1 in this cleanup pass alongside every `Stage.version` (see Cross-cutting mechanisms above)

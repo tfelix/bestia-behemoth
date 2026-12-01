@@ -1,5 +1,6 @@
 package net.bestia.worldgen.core
 
+import net.bestia.worldgen.atonement.AtonementShrineParams
 import net.bestia.worldgen.bio.BiomeParams
 import net.bestia.worldgen.bio.Biomes
 import net.bestia.worldgen.civ.Culture
@@ -119,6 +120,7 @@ class ParamsVersionTest {
     NavParams(),
     TreasureParams(),
     EmpyriteSeedParams(),
+    AtonementShrineParams(),
     // The chunk tier, which reaches no version number at all today.
     DetailParams(),
     StrataParams(),
@@ -263,6 +265,7 @@ class ParamsVersionTest {
       "NavParams" to -4_405_367_378_183_192_008L,
       "TreasureParams" to 1_468_402_791_014_294_212L,
       "EmpyriteSeedParams" to -2_641_166_686_246_558_063L,
+      "AtonementShrineParams" to 23_265_548_652_318_970L,
       "DetailParams" to 5_837_136_561_326_550_610L,
       "StrataParams" to 5_360_263_422_566_259_310L,
       "DropletParams" to 8_150_952_456_997_203_313L,

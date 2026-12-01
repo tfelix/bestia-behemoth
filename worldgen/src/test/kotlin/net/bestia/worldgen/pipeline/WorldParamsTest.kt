@@ -146,13 +146,15 @@ class WorldParamsTest {
     // `ChunkMaterializer.VERSION` 18.
     // Only the world tier moved when POIs got a count and kept apart: `PoiParams.poiClearance`.
     // Only the world tier moved when Empyrite Seeds were placed: `EmpyriteSeedParams`.
-    assertEquals(9_009_351_900_981_701_780L, WorldParams.DEFAULT.version, "re-pin: the world tuning moved")
+    // Only the world tier moved when the Shrines of Atonement were placed: `AtonementShrineParams`.
+    assertEquals(-8_249_192_273_228_145_508L, WorldParams.DEFAULT.version, "re-pin: the world tuning moved")
     // Pinned as a pair so each half stays checkable: a world-tier retune has to move the number above and
     // leave this one alone, and a chunk-tier one the reverse. This is the half the chunk cache is keyed on.
     // Moved with `ChunkMaterializer.VERSION` 19, when POIs stopped being props, and with `LootScatterParams` and
     // `ChunkMaterializer.VERSION` 20, when amethyst was scattered in the mountains.
     // Moved with `GroundCoverParams.forageShare`, when forage patches began growing among the herbs.
-    assertEquals(4_780_829_806_853_492_056L, WorldParams.DEFAULT.chunkTierVersion, "re-pin: the chunk tier moved")
+    // Moved with `ChunkMaterializer.VERSION` 21, when the Shrines of Atonement were built.
+    assertEquals(5_729_722_140_516_678_743L, WorldParams.DEFAULT.chunkTierVersion, "re-pin: the chunk tier moved")
   }
 
   private fun config() = StandardWorld.demoConfig().copy(widthCells = 64, heightCells = 64)

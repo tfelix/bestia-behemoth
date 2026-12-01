@@ -1,5 +1,6 @@
 package net.bestia.worldgen.voxel
 
+import net.bestia.worldgen.atonement.AtonementShrineChannels
 import net.bestia.worldgen.civ.BuildingChannels
 import net.bestia.worldgen.civ.BuildingFunction
 import net.bestia.worldgen.civ.RoofShape
@@ -357,7 +358,18 @@ class TownStructures(features: List<VectorFeature>, private val seed: Long) {
     }
     .toList()
 
-  val isEmpty get() = buildings.isEmpty() && walls.isEmpty() && sites.isEmpty() && streets.isEmpty()
+  private class AtonementShrine(val position: Vec2d, val radius: Double)
+
+  private val atonementShrines: List<AtonementShrine> = features
+    .asSequence()
+    .filter { it.kind == FeatureKind.ATONEMENT_SHRINE }
+    .filterIsInstance<PointMarker>()
+    .map { AtonementShrine(it.position, it.attribute(AtonementShrineChannels.RADIUS)) }
+    .toList()
+
+  val isEmpty
+    get() = buildings.isEmpty() && walls.isEmpty() && sites.isEmpty() && streets.isEmpty() &&
+      atonementShrines.isEmpty()
 
   /**
    * The paving over one column, or null where the ground keeps whatever the biome gave it.
@@ -425,6 +437,10 @@ class TownStructures(features: List<VectorFeature>, private val seed: Long) {
 
     for (site in sites) {
       siteColumn(site, worldX, worldY, ground, into)
+    }
+
+    for (shrine in atonementShrines) {
+      atonementShrineColumn(shrine, worldX, worldY, ground, into)
     }
   }
 
@@ -939,6 +955,41 @@ class TownStructures(features: List<VectorFeature>, private val seed: Long) {
   }
 
   /**
+   * A Shrine of Atonement: a round platform, an obsidian pillar on each diagonal, and a dais in the middle.
+   *
+   * The dais is left bare because the zone raises the shrine itself on it as an entity.
+   */
+  private fun atonementShrineColumn(
+    shrine: AtonementShrine,
+    worldX: Double,
+    worldY: Double,
+    ground: Double,
+    into: StructureSpans
+  ) {
+    val dx = worldX - shrine.position.x
+    val dy = worldY - shrine.position.y
+    val fraction = sqrt(dx * dx + dy * dy) / shrine.radius
+    if (fraction > 1.0) return
+
+    val platformTop = ground + ATONEMENT_PLATFORM_HEIGHT
+    into.add(ground - SLAB_THICKNESS, platformTop, BlockType.MASONRY)
+
+    if (fraction < ATONEMENT_DAIS_SHARE) {
+      into.add(platformTop, platformTop + ATONEMENT_DAIS_HEIGHT, BlockType.MASONRY)
+      return
+    }
+
+    // Every pillar centre sits at (±offset, ±offset), so folding into one quadrant tests all four at once.
+    val offset = ATONEMENT_PILLAR_RING * shrine.radius / sqrt(2.0)
+    val pillarX = abs(dx) - offset
+    val pillarY = abs(dy) - offset
+    val pillarRadius = ATONEMENT_PILLAR_SHARE * shrine.radius
+    if (pillarX * pillarX + pillarY * pillarY <= pillarRadius * pillarRadius) {
+      into.add(platformTop, platformTop + ATONEMENT_PILLAR_HEIGHT, BlockType.OBSIDIAN)
+    }
+  }
+
+  /**
    * The spire one lattice cell of one wound holds, or null.
    *
    * A pure function of the cell and the site, so a column and a chunk reach the same verdict about the same
@@ -1251,5 +1302,13 @@ class TownStructures(features: List<VectorFeature>, private val seed: Long) {
     const val MONUMENT_HEIGHT = 13.0
     const val MONUMENT_PLINTH = 1.1
     const val MONUMENT_SHAFT_SHARE = 0.3
+
+    // A Shrine of Atonement. Shares are of the marker's radius (`AtonementShrineParams.radius`, 12 m).
+    const val ATONEMENT_PLATFORM_HEIGHT = 0.5
+    const val ATONEMENT_DAIS_SHARE = 0.2
+    const val ATONEMENT_DAIS_HEIGHT = 0.4
+    const val ATONEMENT_PILLAR_RING = 0.72
+    const val ATONEMENT_PILLAR_SHARE = 0.09
+    const val ATONEMENT_PILLAR_HEIGHT = 4.5
   }
 }
