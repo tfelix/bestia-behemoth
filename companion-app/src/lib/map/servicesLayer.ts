@@ -7,10 +7,10 @@ import { inWorld } from './tiles';
 const SERVICES_MAX_LEVEL = 3;
 
 /** As the game draws them (`map_view.gd`): a colour and a silhouette per kind, so neither is the only cue. */
-export const SERVICE_KINDS = ['MERCHANT', 'MARKET', 'INN', 'TEMPLE', 'GUARD', 'WARD_STONE', 'TOWN', 'POST_OFFICE', 'BESTIA_CENTER', 'EMPYRITE_SEED', 'STRONGHOLD', 'WORLD_EVENT'] as const;
+export const SERVICE_KINDS = ['MERCHANT', 'MARKET', 'INN', 'TEMPLE', 'GUARD', 'WARD_STONE', 'TOWN', 'POST_OFFICE', 'BESTIA_CENTER', 'EMPYRITE_SEED', 'STRONGHOLD', 'WORLD_EVENT', 'ATONEMENT_SHRINE'] as const;
 
 /** Listed at every zoom, as in the game: places players travel to from afar. */
-const LANDMARK_KINDS: readonly string[] = ['EMPYRITE_SEED', 'STRONGHOLD', 'WORLD_EVENT'];
+const LANDMARK_KINDS: readonly string[] = ['EMPYRITE_SEED', 'STRONGHOLD', 'WORLD_EVENT', 'ATONEMENT_SHRINE'];
 
 export function serviceName(service: Service): string {
 	const what = service.business

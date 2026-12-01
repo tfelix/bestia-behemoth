@@ -467,6 +467,12 @@ kinds:
     collider: { half-x: 3, half-y: 3, height: 6 }
     variants: 1
 
+  # A Shrine of Atonement on its dais. Invulnerable, so its health is never spent.
+  - kind: ATONEMENT_SHRINE
+    max-hp: 1
+    collider: { half-x: 1, half-y: 1, height: 3 }
+    variants: 1
+
   - kind: EMPYRITE
     max-hp: 1
     collider: { half-x: 1, half-y: 1, height: 4 }

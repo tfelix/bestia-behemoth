@@ -126,7 +126,7 @@ enum class MapVisibility(
       // Where a living world boss hides is for legends to point at, never for a map to show.
       FeatureKind.LAIR -> SECRET
       FeatureKind.POI -> LANDMARK
-      // A shrine is a map service, drawn at every zoom by the zone; a tile mark would draw it twice.
+      // Drawn as `MapService.ATONEMENT_SHRINE` at every zoom; a tile mark would draw it twice.
       FeatureKind.ATONEMENT_SHRINE -> OMITTED
 
       // A working mine is a place on the map; what is *in* it is ORE_DEPOSIT, which is not.
