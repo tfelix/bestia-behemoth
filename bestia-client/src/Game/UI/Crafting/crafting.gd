@@ -179,6 +179,12 @@ func _on_craftable_recipes(msg: CraftableRecipesSMSG) -> void:
 
 	var kept_recipe_id := int(_selected_recipe.RecipeId) if _selected_recipe != null else 0
 	_group_by_skill(msg.Recipes)
+	# The skill just cast stays in the window even with nothing known yet: its blueprints may all be discovered, and
+	# the discovery panel tries a mix against the picked skill.
+	var cast_skill := int(msg.SkillId)
+	if cast_skill != 0 and not _recipes_by_skill.has(cast_skill):
+		_recipes_by_skill[cast_skill] = []
+		_skill_order.append(cast_skill)
 
 	if _recipes_by_skill.has(int(msg.SkillId)):
 		_selected_skill = int(msg.SkillId)

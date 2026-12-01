@@ -1,5 +1,6 @@
 package net.bestia.zone.crafting
 
+import net.bestia.zone.artificer.harvester.HarvesterGrowth
 import net.bestia.zone.entity.StaticEntityKind
 import net.bestia.zone.item.mining.OreCompanions
 import net.bestia.zone.item.mining.OreYield
@@ -125,7 +126,10 @@ class CraftingChainTest {
     assertEquals(emptyList<String>(), orphans, "nothing drops, grows, is mined or lies on the ground for these")
   }
 
-  /** Mob drop tables, what props yield, fishing, the ore a pick breaks out and what rides along with it. */
+  /**
+   * Mob drop tables, what props yield, fishing, the ore a pick breaks out and what rides along with it, and the
+   * crystals a Mana Harvester grows.
+   */
   private fun worldSources(): Set<String> {
     fun text(pattern: String) = PathMatchingResourcePatternResolver().getResources(pattern)
       .joinToString("\n") { resource -> resource.inputStream.use { String(it.readAllBytes()) } }
@@ -138,7 +142,7 @@ class CraftingChainTest {
     val props = byId.findAll(text("classpath:prop-kinds.yml")).map { catalog.item(it.groupValues[1].toLong()).identifier }
     val ores = OreYield.ITEM_BY_RESOURCE.values + OreCompanions.identifiers()
 
-    return (drops + fished + foraged + props + ores).toSet()
+    return (drops + fished + foraged + props + ores + HarvesterGrowth.CRYSTALS).toSet()
   }
 
   private fun kitRecipe(station: StaticEntityKind): Recipe {

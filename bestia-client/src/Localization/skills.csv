@@ -103,21 +103,22 @@ rarest ore.
 
 `+5%/lv` Weapon/Armor forging chance
 `+5%/lv` upgrade chance"
-SKILL_16_DESC,"Build and operate Mana Harvesters which channel mana from the environment into raw
-crystals - the source of magic for many use cases. Yield follows the local mana
-concentration, so where a harvester stands matters as much as its rank.
+SKILL_16_DESC,"Build and run Mana Harvesters, which grow mana crystals out of mana dust and the mana in the air
+around them. The richer the land in mana, the faster they grow, and every crystal takes its mana
+out of the land.
 
-Level 1 enables you to place a Mana Harvester
-`-5%/lv` harvesting time
-`+3%/lv` crystal yield
-One more active harvester at Lv.4, Lv.7 and Lv.10"
-SKILL_17_DESC,"Refine the raw and unstable mana crystals harvested by a Mana Harvester into the finest
-arcane raw materials used to build powerful magic artifacts. A crystal above your max
-crystal level cannot be refined.
+Level 1 lets you make a Mana Harvester Kit
+`-5%/lv` time per crystal
+`+3%/lv` chance of a second crystal
+Higher crystals at Lv.3, 5, 7 and 9
+One more harvester at Lv.4, Lv.7 and Lv.10"
+SKILL_17_DESC,"Shape mana crystals at a Gem Cut Station into the parts magic is built from: trap cores for
+the stronger Bestia traps, Altar Foci for the Magic Artisan, and the runes Teleport and Warp
+Portal burn. Every part is discovered.
 
-Level 1 enables you to place a Crystal Lathe
 `+4%/lv` success chance
-`+20 crystal lv/lv` max crystal level, 100+ at max rank"
+Shapes crystals up to Blue at Lv.1, Yellow at Lv.2, Red at Lv.3, Blackstar at Lv.4, and
+Eternity and Riftborn at Lv.5"
 SKILL_18_DESC,"Binds the essence of a Bestia into a cut gem. The Essence Gem carries the power of the
 Bestia and fits a socket of its slot group. The rarer the gem, the stronger the essence, and the
 higher the level the Bestia must have reached. Converting a Bestia destroys it, and a failed
@@ -184,7 +185,9 @@ Level 1 lets you build a Lumberjack Cabin
 SKILL_29_DESC,"Knowing where to set a trap, how to bait it and when to spring it. Raises the catch chance
 of every Bestia trap the master throws.
 
-`+6%/lv` catch chance"
+`+6%/lv` catch chance
+Builds traps at a Workbench: the Bestia Trap at Lv.1, and the Super Trap at Lv.2, the Mega
+Trap at Lv.3 and the Master Trap at Lv.4 once discovered"
 SKILL_30_DESC,"A Forester's patient hand with wild Bestia rubs off on them, sharpening how fast they learn
 and how little they need to keep going out in the open.
 
@@ -515,9 +518,10 @@ cloaked Assassins within 10m of the caster stand out for what they are.
 Detection resistance does not help against it. Cooldown 10s."
 SKILL_48_DESC,"The Scholar's ear to the ground - a sense for the direction and distance of world-changing
 events long before word of them travels. Only works at an Observation Outpost. Level 1
-lets you build one from an outpost kit. Cooldown 60s.
+lets you build one from an outpost kit. A rift is felt three times further. Cooldown 60s.
 
-`+1 km/lv` detection distance around the outpost"
+`+1 km/lv` detection distance around the outpost; each level tells more: direction, near or
+far, the distance and the kind, how far along, and what exactly and when"
 SKILL_49_DESC,"The founding rite that plants a city sign in the ground and calls a settlement into being
 around it. Only one settlement can be active at a time. Cooldown 24h."
 SKILL_50_DESC,"A scrapper's eye for what's still worth keeping - coaxes more usable components out of

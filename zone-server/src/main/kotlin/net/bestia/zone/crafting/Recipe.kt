@@ -67,7 +67,8 @@ data class Recipe(
     }
 
     if (effect == RecipeEffect.ETCH_ESSENCE) {
-      require(inputs.singleOrNull()?.amount == 1) { "Recipe $identifier etches exactly one cut gem" }
+      require(inputs.firstOrNull()?.amount == 1) { "Recipe $identifier etches exactly one cut gem, named first" }
+      require(inputs.size <= MAX_ETCH_INPUTS) { "Recipe $identifier etches with a gem and at most one crystal" }
     }
   }
 
@@ -77,8 +78,11 @@ data class Recipe(
   /** Whether the target is one of the crafter's Bestias rather than a held item. */
   val etches: Boolean get() = effect == RecipeEffect.ETCH_ESSENCE
 
-  /** The cut gem an etching binds the Bestia into. */
-  val etchedGemId: Long get() = inputs.single().itemId
+  /** The cut gem an etching binds the Bestia into: always the first input. */
+  val etchedGemId: Long get() = inputs.first().itemId
+
+  /** What an etching burns besides its gem: the crystal the two highest gems need. Spent with the gem. */
+  val etchReagents: List<ItemStack> get() = if (etches) inputs.drop(1) else emptyList()
 
   /** Item id -> amount, summed per item, so a recipe naming a material twice is checked against the total. */
   val inputTotals: Map<Long, Int>
@@ -90,5 +94,10 @@ data class Recipe(
     init {
       require(amount > 0) { "An item stack needs a positive amount, was $amount" }
     }
+  }
+
+  private companion object {
+    /** A gem and one crystal. */
+    const val MAX_ETCH_INPUTS = 2
   }
 }
