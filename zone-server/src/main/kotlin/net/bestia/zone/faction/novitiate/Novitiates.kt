@@ -29,7 +29,8 @@ import org.springframework.transaction.annotation.Transactional
 import java.time.Clock
 
 /**
- * What an Envoy does for a master who is not sworn: starts the Novitiate, and takes the offering it asks for.
+ * What an Envoy does for a master who is not sworn: starts the Novitiate, and takes the offering it asks for. The
+ * pilgrimage leads to the Order's nearest temple while one stands, else to its Envoy in another town.
  * Off the tick; the live bag and the mana follow on the tick once the change has committed.
  */
 @Service
@@ -52,10 +53,10 @@ class Novitiates(
   class Visitor(val masterId: Long, val accountId: AccountId, val masterEntityId: EntityId)
 
   @Transactional
-  fun visit(visitor: Visitor, faction: Faction, settlementIndex: Int) {
+  fun visit(visitor: Visitor, faction: Faction, settlementIndex: Int, temple: PilgrimageSite? = null) {
     val record = runningRecordOf(visitor.masterId)
     when {
-      record == null -> begin(visitor, faction, settlementIndex)
+      record == null -> begin(visitor, faction, settlementIndex, temple)
       record.faction != faction -> refuse(visitor, OpError.FACTION_NOVITIATE_ELSEWHERE)
       else -> offer(visitor, record, settlementIndex)
     }
@@ -72,9 +73,9 @@ class Novitiates(
     return null
   }
 
-  private fun begin(visitor: Visitor, faction: Faction, settlementIndex: Int) {
+  private fun begin(visitor: Visitor, faction: Faction, settlementIndex: Int, temple: PilgrimageSite?) {
     val home = envoys.standOf(faction, settlementIndex) ?: return
-    val pilgrimage = envoys.nearestElsewhere(faction, settlementIndex) ?: home
+    val pilgrimage = temple ?: PilgrimageSite.envoy(envoys.nearestElsewhere(faction, settlementIndex) ?: home)
     val rivals = Faction.entries.filter { it != faction }.mapNotNull { envoys.standOf(it, settlementIndex) }
     val created = quests.create(quest.draft(faction, home, pilgrimage, rivals, offeringItemId(), clock.instant()))
 

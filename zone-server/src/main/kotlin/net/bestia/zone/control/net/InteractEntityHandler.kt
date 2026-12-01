@@ -107,7 +107,7 @@ class InteractEntityHandler(
 
     val script = world.get(targetId, ScriptComponent::class)?.let { scripts.find(it.scriptId) }
     if (script != null) {
-      return script.onInteract(world, actorId, targetId)
+      return script.onInteract(world, actorId, targetId, args)
     }
 
     // Ahead of the structures: a chest, a Mana Circle or a Breeding Farm is one, but none is a crafting station.

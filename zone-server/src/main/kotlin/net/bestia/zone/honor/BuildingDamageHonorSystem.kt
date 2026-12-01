@@ -15,6 +15,7 @@ import net.bestia.zone.honor.ecs.ChargedVandals
 import net.bestia.zone.identity.MasterEntityResolver
 import net.bestia.zone.identity.ecs.FactionMembership
 import net.bestia.zone.identity.ecs.FactionOwned
+import net.bestia.zone.identity.ecs.OrderNpc
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.identity.ecs.GuildOwned
 import net.bestia.zone.spawn.ecs.DeathSystem
@@ -41,7 +42,7 @@ class BuildingDamageHonorSystem(
   override val reads: ComponentClassSet =
     setOf(
       TakenDamage::class, Health::class, StaticVisual::class, PlayerStructureIdentity::class, GuildOwned::class,
-      FactionOwned::class, FactionMembership::class, Position::class, PropPose::class,
+      FactionOwned::class, FactionMembership::class, Position::class, PropPose::class, OrderNpc::class,
     ) + HonorService.READS
   override val writes: ComponentClassSet = setOf(ChargedVandals::class) + HonorService.WRITES
 
@@ -59,6 +60,10 @@ class BuildingDamageHonorSystem(
       }
     }
     world.query(TakenDamage::class, Health::class, FactionOwned::class).each { site ->
+      // A temple's people are no building: killing one is charged by OrderNpcKillReporter.
+      if (world.has(site, OrderNpc::class)) {
+        return@each
+      }
       val order = get<FactionOwned>().faction
       chargeVandals(world, site, get<TakenDamage>(), get<Health>()) { vandal -> isRivalAtWar(world, vandal, order, site) }
     }

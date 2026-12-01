@@ -19,6 +19,7 @@ import net.bestia.zone.faction.deed.FactionDeeds
 import net.bestia.zone.identity.ecs.FactionMembership
 import net.bestia.zone.identity.ecs.FactionOwned
 import net.bestia.zone.identity.ecs.Master
+import net.bestia.zone.identity.ecs.OrderNpc
 import net.bestia.zone.item.ecs.Inventory
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.persistence.AsyncJobExecutor
@@ -28,6 +29,7 @@ import net.bestia.zone.prop.ecs.construction.ConstructionSite
 import net.bestia.zone.prop.ecs.construction.ProgressCap
 import net.bestia.zone.quest.QuestService
 import net.bestia.zone.quest.QuestStatus
+import net.bestia.zone.script.ecs.ScriptComponent
 import net.bestia.zone.townsfolk.knowledge.Knowledge
 import net.bestia.zone.townsfolk.rumour.RumourKind
 import net.bestia.zone.townsfolk.rumour.RumourService
@@ -45,6 +47,7 @@ import java.time.Duration
 @Component
 class TempleSites(
   private val temples: TempleRegistry,
+  private val npcs: TempleNpcs,
   private val placement: TemplePlacement,
   private val phases: TemplePhases,
   private val deliveries: TempleDeliveries,
@@ -208,11 +211,12 @@ class TempleSites(
     )
   }
 
-  private fun raise(world: World, temple: Temple): EntityId {
+  /** The temple and the people serving at it. */
+  private fun raise(world: World, temple: Temple) {
     val maxHp = maxHpOf(temple)
     val hp = if (temple.hp > 0) temple.hp.coerceAtMost(maxHp) else maxHp
 
-    return world.createEntity { id ->
+    world.createEntity { id ->
       add(id, Position.fromVec3(temple.at))
       add(id, EntityVisual(VisualKind.STRUCTURE, StaticEntityKind.TEMPLE.ordinal.toLong()))
       add(id, Health(current = hp, max = maxHp))
@@ -220,6 +224,14 @@ class TempleSites(
       add(id, FactionOwned(temple.faction))
       add(id, StandingTemple(temple.siteStructureId).also { it.lastHp = hp })
     }
+    npcs.raise(world, temple)
+  }
+
+  fun templeEntityOf(world: World, siteStructureId: Long): EntityId? {
+    var found: EntityId? = null
+    world.each(StandingTemple::class) { id, temple -> if (temple.siteStructureId == siteStructureId) found = id }
+
+    return found
   }
 
   fun maxHpOf(temple: Temple): Int {
@@ -279,10 +291,10 @@ class TempleSites(
   }
 
   companion object {
-    /** What a temple carries once it stands. A system that raises one declares these. */
+    /** What a temple and its people carry once it stands. A system that raises one declares these. */
     val RAISES: ComponentClassSet = setOf(
       Position::class, EntityVisual::class, Health::class, CombatStats::class, FactionOwned::class,
-      StandingTemple::class,
+      StandingTemple::class, TempleNpc::class, OrderNpc::class, ScriptComponent::class,
     )
 
     private val LOG = KotlinLogging.logger { }

@@ -1,0 +1,23 @@
+using Godot;
+
+namespace BestiaBehemothClient.Bnet.Message.Faction
+{
+  /// <summary>What the priest of the player's own temple offers. Sent again after every choice.</summary>
+  [GlobalClass]
+  public partial class TemplePriestSMSG : ISMSG
+  {
+    [Export] public ulong PriestEntityId { get; set; }
+    [Export] public uint Level { get; set; }
+    [Export] public uint Steps { get; set; }
+    /// <summary>0 when the temple is fortified to the top.</summary>
+    [Export] public long FortifyCoins { get; set; }
+
+    public static TemplePriestSMSG FromProto(global::Bnet.TemplePriestSMSG proto)
+    {
+      return new TemplePriestSMSG
+      {
+        PriestEntityId = proto.PriestEntityId, Level = proto.Level, Steps = proto.Steps, FortifyCoins = proto.FortifyCoins
+      };
+    }
+  }
+}
