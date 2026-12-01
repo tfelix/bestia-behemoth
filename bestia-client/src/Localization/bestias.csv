@@ -273,3 +273,5 @@ BESTIA_CIRCLE_ENVOY,Envoy of the Circle
 BESTIA_CIRCLE_ENVOY_DESC,Speaks for the Order of the Circle at the temple door. Masters who would keep the world to its proper hour ask here to join.
 BESTIA_TEMPLE_PRIEST,Temple Priest
 BESTIA_TEMPLE_PRIEST_DESC,"Keeps an Order's temple. Members pray with the priest for a blessing and pay for the temple's walls here. Rivals may kill the priest, but while the temple stands, another comes within the hour."
+BESTIA_TEMPLE_QUARTERMASTER,Temple Quartermaster
+BESTIA_TEMPLE_QUARTERMASTER_DESC,"Keeps an Order's stores at its temple, and sells its members what the Order's rites use up. Rivals may kill the quartermaster, but while the temple stands, another comes within the hour."

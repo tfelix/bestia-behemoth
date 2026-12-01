@@ -13855,3 +13855,49 @@ items:
       A great block of stone, carved with your Order's sign on every face. An Envoy gives it to a high-ranking member once three of the Order's temples stand.
 
       Put it down in the wild, and your Order can raise its one citadel there. It is built like a temple, with far more material. While it stands, the Order's rank-4 skills work.
+
+  # The Order reagents and the travel scroll, sold by a temple's Quartermaster to its members only.
+  - id: 801
+    item-db-name: rift_salt
+    base-level: 40
+    weight: 5
+    type: ETC
+    material: CRYSTAL
+    description: |
+      Grey salt scraped from the lip of a rift. A temple's Quartermaster sells it to the Order's members.
+
+      Kindle and Temper each use up one.
+
+  - id: 802
+    item-db-name: sigil_shard
+    base-level: 50
+    weight: 10
+    type: ETC
+    material: STONE
+    description: |
+      A chip of stone cut with the Order's sign, still warm from the temple's altar. A temple's Quartermaster sells it to the Order's members.
+
+      Unbind and Bulwark each use up one.
+
+  - id: 803
+    item-db-name: seers_candle
+    base-level: 40
+    weight: 5
+    type: ETC
+    material: PLANT
+    description: |
+      A thin candle that burns without smoke. Its flame leans toward the mana. A temple's Quartermaster sells it to the Order's members.
+
+      Read the Flux, Vigil, World Gauge and True Hour each burn one.
+
+  - id: 804
+    item-db-name: temple_road_scroll
+    base-level: 40
+    weight: 10
+    type: USABLE
+    material: PAPER
+    script: TempleRoadScrollScript
+    description: |
+      A scroll with your Order's road drawn on it. A temple's Quartermaster sells it to the Order's members.
+
+      Read it, and it takes you to the nearest standing temple of your Order, once.

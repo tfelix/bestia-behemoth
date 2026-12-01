@@ -1,0 +1,22 @@
+id: 128
+identifier: temple_quartermaster
+# The temple raises it at its door (`TempleNpcs`), whatever this range says.
+level-min: 60
+level-max: 60
+name: Temple Quartermaster
+description: >-
+  Keeps an Order's stores at its temple, and sells its members what the Order's rites use up. Rivals may kill the
+  quartermaster, but while the temple stands, another comes within the hour.
+kind: HUMANOID
+health: 12000
+mana: 0
+experience: 0
+attributes: { strength: 40, intelligence: 40, vitality: 80, dexterity: 30, willpower: 40, agility: 30 }
+# Stands at a temple only; no den or ambient site ever places one.
+event-only: true
+compendium: false
+habitat: []
+spawn-weight: 0
+equip-slots: []
+armor-types: []
+loot: []
