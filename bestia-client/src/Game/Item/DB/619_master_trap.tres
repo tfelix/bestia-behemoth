@@ -9,5 +9,5 @@ item_id = 619
 name_key = "MASTER_TRAP"
 description_key = "MASTER_TRAP_DESC"
 weight = 200
-level = 60
+level = 80
 item_script = ExtResource("2_trap_use")

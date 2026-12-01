@@ -50,6 +50,7 @@ class CraftBonusService(
   private val alchemyId: Long? get() = skillIds[SkillId.M_ALCHEMY]
   private val transmutationId: Long? get() = skillIds[SkillId.M_TRANSMUTATION]
   private val alchemyMasteryId: Long? get() = skillIds[SkillId.M_ALCHEMY_MASTERY]
+  private val manaflowExpertId: Long? get() = skillIds[SkillId.M_MANAFLOW_EXPERT]
 
   /**
    * The chance [recipe] succeeds for this crafter, clamped to [MIN_SUCCESS]..1: a recipe's base may be negative (see
@@ -98,6 +99,8 @@ class CraftBonusService(
       alchemyId -> at(ALCHEMY_SUCCESS, known.levelIn(alchemyId)) + at(MASTERY_SUCCESS, known.levelIn(alchemyMasteryId))
 
       transmutationId -> at(TRANSMUTATION_SUCCESS, known.levelIn(transmutationId))
+
+      manaflowExpertId -> at(MANAFLOW_SUCCESS, known.levelIn(manaflowExpertId))
 
       // A repair's chance is the recipe's own. The docs give Equipment Repair a max item level and no success
       // table, and inventing one here would be inventing content.
@@ -345,6 +348,9 @@ class CraftBonusService(
     /** Alchemy and Transmutation Lv.1-10: +5% a level, reliable up to item level 10 a level, "100+" at full rank. */
     private val ALCHEMY_SUCCESS = (1..10).map { it * 0.05f }
     private val TRANSMUTATION_SUCCESS = (1..10).map { it * 0.05f }
+
+    // Manaflow Expert Lv.1-5: +4% a level, the skill text.
+    private val MANAFLOW_SUCCESS = (1..5).map { it * 0.04f }
     private const val RELIABLE_ITEM_LEVEL_STEP = 10
     private const val RELIABLE_ITEM_UNCAPPED_AT = 10
     private const val BREWING_PENALTY_PER_LEVEL = 0.05f

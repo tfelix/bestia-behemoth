@@ -78,8 +78,7 @@ class EtchingJobs(
     if (known?.knowsSkill(recipe.requiredSkillId, recipe.requiredSkillLevel) != true) return OpError.CRAFT_NOT_POSSIBLE
 
     val accountId = world.get(artificerId, Account::class)?.accountId ?: return OpError.CRAFT_NOT_POSSIBLE
-    val gem = world.get(artificerId, Inventory::class)?.takeAcrossPiles(recipe.etchedGemId, 1)
-      ?: return OpError.CRAFT_MISSING_MATERIALS
+    val gem = takeMaterials(world.get(artificerId, Inventory::class), recipe) ?: return OpError.CRAFT_MISSING_MATERIALS
 
     val attributes = world.get(artificerId, CombatStats::class)?.values?.attributes
     val artificer = Artificer(accountId, crafter.master.masterId, crafter.master.name, artificerId)
@@ -155,7 +154,7 @@ class EtchingJobs(
 
       val tier = rules.tierOfGem(recipe.etchedGemId) ?: return@execute OpError.CRAFT_NOT_POSSIBLE
       if (!rules.fits(bestia.bestia.id, bestia.level, tier)) return@execute OpError.CRAFT_NOT_POSSIBLE
-      if (!inventoryService.consumeAll(artificer.masterId, listOf(recipe.etchedGemId to 1))) {
+      if (!inventoryService.consumeAll(artificer.masterId, materialsOf(recipe))) {
         return@execute OpError.CRAFT_MISSING_MATERIALS
       }
 
@@ -199,10 +198,33 @@ class EtchingJobs(
     )
   }
 
-  /** Sends the cut gem back to the Artificer and ends the etching. */
+  /** Sends the cut gem, and the crystal it burns if any, back to the Artificer and ends the etching. */
   private fun refund(job: EtchingJob) {
     jobs.delete(job)
-    parcels.postInstant(job.artificerMasterId, SENDER_NAME) { inventoryService.grantInto(it, job.gemItemId, 1) }
+    val reagents = recipes.of(job.recipeId)?.etchReagents.orEmpty()
+    parcels.postInstant(job.artificerMasterId, SENDER_NAME) { parcel ->
+      inventoryService.grantInto(parcel, job.gemItemId, 1)
+      reagents.forEach { inventoryService.grantInto(parcel, it.itemId, it.amount) }
+    }
+  }
+
+  /** The gem and the crystal it burns, as the database takes them. */
+  private fun materialsOf(recipe: Recipe): List<Pair<Long, Int>> =
+    listOf(recipe.etchedGemId to 1) + recipe.etchReagents.map { it.itemId to it.amount }
+
+  /** Takes the gem and its crystal off the live bag, all or none. */
+  private fun takeMaterials(inventory: Inventory?, recipe: Recipe): List<Inventory.Item>? {
+    if (inventory == null) return null
+    val taken = mutableListOf<Inventory.Item>()
+    for ((itemId, amount) in materialsOf(recipe)) {
+      val pile = inventory.takeAcrossPiles(itemId, amount)
+      if (pile == null) {
+        taken.forEach(inventory::addItem)
+        return null
+      }
+      taken += pile
+    }
+    return taken
   }
 
   private companion object {
