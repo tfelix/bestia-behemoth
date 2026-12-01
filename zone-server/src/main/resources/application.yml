@@ -895,6 +895,26 @@ stamina:
   drain-interval-seconds: 30
   drain-health-percent: 0.3
 
+# The Mana Harvester: how fast crystals grow, which ones, and how much mana they take from the land. Every key and
+# its default is in HarvesterConfig, which says what the formulas are; these are the ones a playtest will touch.
+artificer:
+  harvester:
+    input-capacity: 20
+    tray-capacity: 20
+    # seconds per crystal = min-seconds + scale-seconds / density ^ density-exponent, less 5 % per rank
+    min-seconds: 10
+    scale-seconds: 400
+    density-exponent: 1.86
+    # each step up the crystal ladder: climb-base + climb-per-rank * rank / 10 + climb-per-density * min(1, density)
+    climb-base: 0.15
+    climb-per-rank: 0.25
+    climb-per-density: 0.25
+    riftborn-min-density: 1.0
+    riftborn-chance: 0.0015
+    # motes a plain Mana Crystal takes from the land, doubling every tier; aim: a day on high land takes about a tenth
+    drain-motes: 0.6
+    drain-radius-metres: 128
+
 socket:
   ip-address: 127.0.0.1
   port: 8090

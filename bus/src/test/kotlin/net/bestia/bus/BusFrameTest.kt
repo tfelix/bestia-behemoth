@@ -129,7 +129,14 @@ class BusFrameTest {
             5, "WORKBENCH", 1.0, 2.0, listOf(ZoneAnswer.Workshop.QueueLine(42, "chest_kit", 3, 1)), "BESTIA", 11, null,
             hasChest = true, affordable = listOf(ZoneAnswer.Workshop.AffordableRecipe(42, "chest_kit", 4)),
           )
-        )
+        ),
+        listOf(
+          ZoneAnswer.Workshop.DeviceProgress(
+            9, "MANA_HARVESTER", 3.0, 4.0, listOf(ZoneAnswer.Workshop.DeviceSlot("mana_essence", 12, 20)),
+            listOf(ZoneAnswer.Workshop.DeviceSlot("blue_mana_crystal", 2, 0)), 20, 1_000L, 61_000L, null,
+          ),
+          ZoneAnswer.Workshop.DeviceProgress(10, "MANA_HARVESTER", 0.0, 0.0, emptyList(), emptyList(), 20, null, null, "NO_INPUT"),
+        ),
       ),
       ZoneAnswer.OrderPresets(listOf(ZoneAnswer.OrderPresets.Preset(3, "Camp", OrderSheet("MINE", "STEADY", "GUARD"), bestias = 2))),
       ZoneAnswer.Orders(2, "MINE", "BOLD", fallbackJob = "GUARD", overrides = OrderNumbers(retreatBelowHealthPct = 0)),

@@ -13949,3 +13949,16 @@ items:
       A small stone mortar with a rough pestle, good for one crystal.
 
       Use it to grind a Mana Crystal from your bag into three Mana Dust. The grinder wears out doing it.
+
+  # Made with Mana Harvester 1. Put down anywhere, wild land included, since the mana is rarely in a town.
+  - id: 809
+    item-db-name: mana_harvester_kit
+    base-level: 1
+    weight: 800
+    type: USABLE
+    material: METAL
+    script: ManaHarvesterKitScript
+    description: |
+      Copper coils, a stoppered glass vessel and a squat stone foot, packed in straw.
+
+      Set it down and it becomes a Mana Harvester: load it with mana dust, and it grows mana crystals out of the mana in the air around it.

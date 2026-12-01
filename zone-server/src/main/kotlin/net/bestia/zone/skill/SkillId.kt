@@ -54,6 +54,9 @@ enum class SkillId {
   M_UPGRADE_EQUIPMENT,
   M_RUNIC_ETCHING,
 
+  // Artificer: the Mana Harvester's rank caps the crystals it grows and how many harvesters may stand.
+  M_MANA_HARVESTER,
+
   // Weather: EnvironmentalExposureSystem widens the comfortable band with one, WeatherPublisher
   // buys forecast reach with the other.
   M_WEATHER_RESISTANCE,
