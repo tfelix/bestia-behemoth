@@ -53,7 +53,10 @@ enum class MapService(
   STRONGHOLD(isLandmark = true),
 
   /** A running world event the towns post: what it is as the business, where as the settlement. */
-  WORLD_EVENT(isLandmark = true);
+  WORLD_EVENT(isLandmark = true),
+
+  /** A Shrine of Atonement, far out in the wilds. */
+  ATONEMENT_SHRINE(isLandmark = true);
 
   companion object {
 

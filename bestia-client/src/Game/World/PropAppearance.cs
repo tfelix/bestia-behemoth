@@ -937,7 +937,14 @@ namespace BestiaBehemothClient.Game.World
       new Kind
       {
         PlaceholderWidth = 5.0f, PlaceholderColour = new Color(0.86f, 0.84f, 0.78f), StructureHeight = 6f
-      } // TEMPLE
+      }, // TEMPLE
+
+      // A Shrine of Atonement: a pale glowing altar stone on its dais until it has a model.
+      new Kind
+      {
+        PlaceholderWidth = 1.2f, PlaceholderColour = new Color(0.92f, 0.90f, 0.98f), StructureHeight = 2.5f,
+        PlaceholderGlow = 0.5f, Action = PropAction.Use
+      } // ATONEMENT_SHRINE
     };
 
     /// <summary>
