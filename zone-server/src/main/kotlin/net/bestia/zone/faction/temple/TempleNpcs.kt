@@ -80,6 +80,7 @@ class TempleNpcs(
   private fun scriptOf(role: TempleNpc.Role): String {
     val script = when (role) {
       TempleNpc.Role.PRIEST -> PriestScript::class
+      TempleNpc.Role.QUARTERMASTER -> QuartermasterScript::class
     }
 
     return checkNotNull(script.simpleName)

@@ -2285,3 +2285,19 @@ CITADEL_CORNERSTONE,Citadel Cornerstone
 CITADEL_CORNERSTONE_DESC,"A great block of stone, carved with your Order's sign on every face. An Envoy gives it to a high-ranking member once three of the Order's temples stand.
 
 Put it down in the wild, and your Order can raise its one citadel there. It is built like a temple, with far more material. While it stands, the Order's rank-4 skills work."
+RIFT_SALT,Rift Salt
+RIFT_SALT_DESC,"Grey salt scraped from the lip of a rift. A temple's Quartermaster sells it to the Order's members.
+
+Kindle and Temper each use up one."
+SIGIL_SHARD,Sigil Shard
+SIGIL_SHARD_DESC,"A chip of stone cut with the Order's sign, still warm from the temple's altar. A temple's Quartermaster sells it to the Order's members.
+
+Unbind and Bulwark each use up one."
+SEERS_CANDLE,Seer's Candle
+SEERS_CANDLE_DESC,"A thin candle that burns without smoke. Its flame leans toward the mana. A temple's Quartermaster sells it to the Order's members.
+
+Read the Flux, Vigil, World Gauge and True Hour each burn one."
+TEMPLE_ROAD_SCROLL,Temple Road Scroll
+TEMPLE_ROAD_SCROLL_DESC,"A scroll with your Order's road drawn on it. A temple's Quartermaster sells it to the Order's members.
+
+Read it, and it takes you to the nearest standing temple of your Order, once."
