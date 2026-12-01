@@ -14,4 +14,8 @@ message TemplePriestSMSG {
   uint32 steps = 3;
   // What the next step of fortification costs; 0 when the temple is fortified to the top.
   int64 fortify_coins = 4;
+  // The member gets up before this priest when it falls.
+  bool bound_here = 5;
+  // What lifting every harmful effect costs.
+  int64 cleanse_coins = 6;
 }

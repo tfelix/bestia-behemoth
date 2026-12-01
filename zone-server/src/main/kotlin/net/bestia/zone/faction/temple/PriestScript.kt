@@ -4,12 +4,16 @@ import net.bestia.bnet.proto.OperationErrorProto.OpError
 import net.bestia.worldgen.core.Faction
 import net.bestia.zone.battle.StatusEffectService
 import net.bestia.zone.battle.status.StatusEffectId
+import net.bestia.zone.economy.CoinPayments
 import net.bestia.zone.ecs.core.World
+import net.bestia.zone.entity.GameMetrics.CoinSource
 import net.bestia.zone.entity.observe.DeedFact
 import net.bestia.zone.entity.observe.DeedObserver
 import net.bestia.zone.entity.observe.WorldTarget
+import net.bestia.zone.faction.FactionConfig
 import net.bestia.zone.identity.ecs.Account
 import net.bestia.zone.identity.ecs.FactionMembership
+import net.bestia.zone.identity.ecs.Master
 import net.bestia.zone.message.OutMessageProcessor
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.script.EntityScript
@@ -21,13 +25,17 @@ import org.springframework.stereotype.Component
 /**
  * Speaking to a temple's priest counts as talking to the temple for any quest, such as the Novitiate's pilgrimage.
  * A member of its Order gets the priest's window, and each of its buttons clicks the priest again with an action.
+ * Fees go to the world reserve.
  */
 @Component
 class PriestScript(
   private val temples: TempleRegistry,
   private val sites: TempleSites,
   private val siege: TempleSiege,
+  private val bindings: TempleBindings,
   private val statusEffects: StatusEffectService,
+  private val coins: CoinPayments,
+  private val config: FactionConfig,
   private val deedObservers: List<DeedObserver>,
   private val out: OutMessageProcessor,
 ) : EntityScript {
@@ -52,6 +60,8 @@ class PriestScript(
       null -> null
       BLESS -> bless(world, actorId, temple.faction)
       FORTIFY -> fortify(world, actorId, temple)
+      BIND -> bind(world, actorId, temple)
+      CLEANSE -> cleanse(world, actorId)
       else -> OpError.REQUEST_REFUSED
     }
     sendWindow(world, actorId, entityId, temple)
@@ -72,12 +82,36 @@ class PriestScript(
     return siege.fortify(world, memberId, templeId)
   }
 
+  /** Free: a member who falls gets up before this priest from now on. */
+  private fun bind(world: World, memberId: EntityId, temple: Temple): OpError? {
+    val masterId = world.get(memberId, Master::class)?.masterId ?: return OpError.REQUEST_REFUSED
+    bindings.bind(masterId, temple.siteStructureId)
+
+    return null
+  }
+
+  /** Lifts what harms a member, for a fee. An honor mark is no harm the priest lifts, nor is a blessing. */
+  private fun cleanse(world: World, memberId: EntityId): OpError? {
+    if (statusEffects.dispellableHarmCount(world, memberId) == 0) {
+      return OpError.TEMPLE_NOTHING_TO_CLEANSE
+    }
+    val masterId = world.get(memberId, Master::class)?.masterId ?: return OpError.REQUEST_REFUSED
+    if (!coins.pay(world, memberId, masterId, config.temples.cleanseCoins, CoinSource.TEMPLE)) {
+      return OpError.TEMPLE_CANNOT_AFFORD_CLEANSE
+    }
+    statusEffects.cleanse(world, memberId)
+
+    return null
+  }
+
   private fun sendWindow(world: World, memberId: EntityId, priestId: EntityId, temple: Temple) {
     val accountId = world.get(memberId, Account::class)?.accountId ?: return
     val fortified = temples.of(temple.siteStructureId)?.defense ?: temple.defense
-    val coins = siege.nextStepCoins(temple.siteStructureId) ?: 0
+    val fortifyCoins = siege.nextStepCoins(temple.siteStructureId) ?: 0
+    val boundHere = world.get(memberId, Master::class)?.let { bindings.isBound(it.masterId, temple.siteStructureId) } == true
 
-    out.sendToPlayer(accountId, TemplePriestSMSG(priestId, fortified.level, fortified.steps, coins))
+    val window = TemplePriestSMSG(priestId, fortified.level, fortified.steps, fortifyCoins, boundHere, config.temples.cleanseCoins)
+    out.sendToPlayer(accountId, window)
   }
 
   private fun isInTalkingRange(world: World, actorId: EntityId, priestId: EntityId): Boolean {
@@ -91,6 +125,8 @@ class PriestScript(
     /** Mirror the client's priest window. */
     const val BLESS = "bless"
     const val FORTIFY = "fortify"
+    const val BIND = "bind"
+    const val CLEANSE = "cleanse"
 
     private val BLESSING_OF = mapOf(
       Faction.CHAOS to StatusEffectId.CHAOS_BLESSING,

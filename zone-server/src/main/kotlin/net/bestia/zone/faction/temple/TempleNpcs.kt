@@ -4,7 +4,6 @@ import net.bestia.zone.bestia.BestiaCatalogue
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.entity.ecs.Dead
 import net.bestia.zone.faction.FactionConfig
-import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.identity.ecs.FactionOwned
 import net.bestia.zone.identity.ecs.OrderNpc
 import net.bestia.zone.script.ecs.ScriptComponent
@@ -69,9 +68,7 @@ class TempleNpcs(
   }
 
   private fun spawn(world: World, temple: Temple, npc: TempleNpc): EntityId {
-    val at = Vec3L(temple.at.x + npc.role.offsetX, temple.at.y + npc.role.offsetY, temple.at.z)
-
-    val id = spawner.spawnMob(world, bestias.byIdentifier(npc.role.species).id, at, persistent = false)
+    val id = spawner.spawnMob(world, bestias.byIdentifier(npc.role.species).id, npc.role.standingAt(temple), persistent = false)
     world.add(id, npc)
     world.add(id, OrderNpc)
     world.add(id, FactionOwned(temple.faction))

@@ -26,7 +26,7 @@ namespace Bnet {
           string.Concat(
             "CiVtZXNzYWdlcy9zeXN0ZW0vb3BlcmF0aW9uX2Vycm9yLnByb3RvEgRibmV0",
             "IjsKDk9wZXJhdGlvbkVycm9yEhsKBGNvZGUYASABKA4yDS5ibmV0Lk9wRXJy",
-            "b3ISDAoEYXJncxgCIAMoCSqLQQoHT3BFcnJvchIdChlNQVNURVJfTkFNRV9B",
+            "b3ISDAoEYXJncxgCIAMoCSrOQQoHT3BFcnJvchIdChlNQVNURVJfTkFNRV9B",
             "TFJFQURZX1RBS0VOEAASHgoaTUFTVEVSX01BWF9NQVNURVJTX1JFQUNIRUQQ",
             "ARIXChNNQVNURVJfSU5WQUxJRF9OQU1FEAISGAoUTUFTVEVSX0dFTkVSQUxf",
             "RVJST1IQAxIcChhFUVVJUF9TTE9UX05PVF9BVkFJTEFCTEUQBBIYChRFUVVJ",
@@ -210,9 +210,11 @@ namespace Bnet {
             "RV9UT19UT1dOEMkDEh4KGVRFTVBMRV9DQU5OT1RfQUZGT1JEX1NURVAQygMS",
             "GgoVQ0lUQURFTF9ORUVEU19URU1QTEVTEMsDEhMKDkNJVEFERUxfRVhJU1RT",
             "EMwDEhQKD1RFTVBMRV9OT1RfTkVBUhDNAxIQCgtURU1QTEVfTk9ORRDOAxIU",
-            "Cg9QT1JUQUxfT0ZGX01BUksQzwMSFgoRSU5fUFJPVEVDVEVEX1pPTkUQ0AMi",
-            "BAguEC4qElNIT1BfVFJFQVNVUllfRlVMTEIsChVuZXQuYmVzdGlhLmJuZXQu",
-            "cHJvdG9CE09wZXJhdGlvbkVycm9yUHJvdG9iBnByb3RvMw=="));
+            "Cg9QT1JUQUxfT0ZGX01BUksQzwMSFgoRSU5fUFJPVEVDVEVEX1pPTkUQ0AMS",
+            "HgoZVEVNUExFX05PVEhJTkdfVE9fQ0xFQU5TRRDRAxIhChxURU1QTEVfQ0FO",
+            "Tk9UX0FGRk9SRF9DTEVBTlNFENIDIgQILhAuKhJTSE9QX1RSRUFTVVJZX0ZV",
+            "TExCLAoVbmV0LmJlc3RpYS5ibmV0LnByb3RvQhNPcGVyYXRpb25FcnJvclBy",
+            "b3RvYgZwcm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Bnet.OpError), }, null, new pbr::GeneratedClrTypeInfo[] {
@@ -1376,6 +1378,14 @@ namespace Bnet {
     /// A ward stone's field protects this land: no temple, citadel, Stronghold or War Banner inside it.
     /// </summary>
     [pbr::OriginalName("IN_PROTECTED_ZONE")] InProtectedZone = 464,
+    /// <summary>
+    /// The priest finds nothing harmful on the master to lift.
+    /// </summary>
+    [pbr::OriginalName("TEMPLE_NOTHING_TO_CLEANSE")] TempleNothingToCleanse = 465,
+    /// <summary>
+    /// The master cannot pay the priest's fee for the cleansing.
+    /// </summary>
+    [pbr::OriginalName("TEMPLE_CANNOT_AFFORD_CLEANSE")] TempleCannotAffordCleanse = 466,
   }
 
   #endregion
