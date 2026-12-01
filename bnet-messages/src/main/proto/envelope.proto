@@ -147,7 +147,7 @@ import "messages/map/dig_cmsg.proto";
 import "messages/map/treasure_shimmer_smsg.proto";
 import "messages/faction/request_faction_standing_cmsg.proto";
 import "messages/faction/faction_standing_smsg.proto";
-import "messages/faction/temple_fortify_offer_smsg.proto";
+import "messages/faction/temple_priest_smsg.proto";
 import "messages/map/interact_entity_cmsg.proto";
 import "messages/shop/open_shop_cmsg.proto";
 import "messages/shop/shop_offer_smsg.proto";
@@ -257,6 +257,8 @@ message Envelope {
   reserved 846 to 848;
   // 642 was war_zones: war zones are map markers now, see map_markers_changed.
   reserved 642;
+  // 645 was temple_fortify_offer: the temple's priest offers its fortification now, see temple_priest.
+  reserved 645;
 
   oneof message {
     // SYSTEM & ACCOUNT 100
@@ -401,7 +403,7 @@ message Envelope {
     // FACTION 642
     RequestFactionStandingCMSG request_faction_standing = 643;
     FactionStandingSMSG faction_standing = 644;
-    TempleFortifyOfferSMSG temple_fortify_offer = 645;
+    TemplePriestSMSG temple_priest = 646;
 
     // CRAFTING & BUILDING 700
     CraftableRecipesSMSG craftable_recipes = 700;

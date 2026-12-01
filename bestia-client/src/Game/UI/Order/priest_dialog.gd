@@ -1,0 +1,68 @@
+extends AcceptDialog
+class_name PriestDialog
+
+## The priest of the player's own temple. Each button clicks the priest again with an action; the priest answers
+## with a fresh offer, which redraws this window. The server checks the purse and the rest every time.
+
+## Mirror net.bestia.zone.faction.temple.PriestScript.
+const _BLESS := "bless"
+const _FORTIFY := "fortify"
+const _STEPS_PER_LEVEL := 5
+
+var _priest_entity_id: int = 0
+var _rows: VBoxContainer
+var _fortification: Label
+var _fortify: Button
+
+
+func _ready() -> void:
+	title = tr("TEMPLE_PRIEST_TITLE")
+	ok_button_text = tr("TEMPLE_PRIEST_CLOSE")
+	_rows = VBoxContainer.new()
+	add_child(_rows)
+
+	_rows.add_child(_action_button(tr("TEMPLE_PRIEST_BLESS"), _BLESS))
+	_fortification = _text_row()
+	_fortify = _action_button(tr("TEMPLE_FORTIFY"), _FORTIFY)
+	_rows.add_child(_fortify)
+
+	ConnectionManager.temple_priest_offered.connect(_on_offered)
+
+
+func _on_offered(message: TemplePriestSMSG) -> void:
+	_priest_entity_id = message.PriestEntityId
+	_show_fortification(message)
+	if not visible:
+		popup_centered(Vector2i(360, 0))
+
+
+func _show_fortification(message: TemplePriestSMSG) -> void:
+	var maxed := message.FortifyCoins <= 0
+	_fortify.disabled = maxed
+	if maxed:
+		_fortification.text = tr("TEMPLE_FORTIFY_TOP") % message.Level
+		_fortify.text = tr("TEMPLE_FORTIFY")
+	else:
+		_fortification.text = tr("TEMPLE_FORTIFY_STATE") % [message.Level, message.Steps, _STEPS_PER_LEVEL]
+		_fortify.text = tr("TEMPLE_FORTIFY_PAY") % message.FortifyCoins
+
+
+func _text_row() -> Label:
+	var label := Label.new()
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.custom_minimum_size = Vector2(340, 0)
+	_rows.add_child(label)
+	return label
+
+
+func _action_button(text: String, action: String) -> Button:
+	var button := Button.new()
+	button.text = text
+	button.pressed.connect(_choose.bind(action))
+	return button
+
+
+func _choose(action: String) -> void:
+	var args = ConnectionManager.ScriptArgsCls.new()
+	args.SetText(ScriptArgKeys.ACTION, action)
+	ConnectionManager.interact_entity(_priest_entity_id, args)

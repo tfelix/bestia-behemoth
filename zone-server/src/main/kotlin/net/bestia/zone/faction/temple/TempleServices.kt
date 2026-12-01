@@ -51,7 +51,7 @@ class TempleServices(
     val faction = world.get(caster, FactionMembership::class)?.faction ?: return false
     val accountId = world.get(caster, Account::class)?.accountId ?: return false
     val at = world.get(caster, Position::class)?.toVec3L() ?: return false
-    val nearest = temples.all().filter { it.standing && it.faction == faction }.minByOrNull { it.at.distance(at) } ?: return false
+    val nearest = temples.nearestStanding(faction, at) ?: return false
 
     // Beside the temple, not inside its walls.
     chunkStream.offerTeleport(ChunkStreamInbox.Teleport(accountId, nearest.at.x + ROAD_END_OFFSET, nearest.at.y))

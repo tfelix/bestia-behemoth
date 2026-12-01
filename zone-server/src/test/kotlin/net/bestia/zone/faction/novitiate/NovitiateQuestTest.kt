@@ -1,6 +1,7 @@
 package net.bestia.zone.faction.novitiate
 
 import net.bestia.worldgen.core.Faction
+import net.bestia.zone.entity.observe.WorldTarget
 import net.bestia.zone.faction.FactionConfig
 import net.bestia.zone.faction.envoy.EnvoyStand
 import net.bestia.zone.geometry.Vec3L
@@ -21,7 +22,7 @@ class NovitiateQuestTest {
   private fun draftFor(faction: Faction) = quest.draft(
     faction,
     home = stand(faction, 1, "Ashfen"),
-    pilgrimage = stand(faction, 2, "Kellmoor"),
+    pilgrimage = PilgrimageSite.envoy(stand(faction, 2, "Kellmoor")),
     rivals = Faction.entries.filter { it != faction }.map { stand(it, 1, "Ashfen") },
     offeringItemId = 6,
     now = now,
@@ -37,6 +38,22 @@ class NovitiateQuestTest {
     assertEquals(6L, objectives[0].itemId)
     assertEquals(stand(Faction.ETERNITY, 1, "Ashfen").target, objectives[0].target)
     assertEquals(stand(Faction.ETERNITY, 2, "Kellmoor").target, objectives[1].target)
+  }
+
+  @Test
+  fun `the pilgrimage goes to the priest of a temple when the Order has one`() {
+    val draft = quest.draft(
+      Faction.CHAOS,
+      home = stand(Faction.CHAOS, 1, "Ashfen"),
+      pilgrimage = PilgrimageSite.temple(40L, "Greywold"),
+      rivals = emptyList(),
+      offeringItemId = 6,
+      now = now,
+    )
+
+    val pilgrimage = draft.objectives.single { it.stage == NovitiateQuest.PILGRIMAGE }
+    assertEquals(WorldTarget.temple(40L), pilgrimage.target)
+    assertEquals("QUEST_NOVITIATE_PILGRIMAGE_TEMPLE", pilgrimage.text?.key)
   }
 
   @Test
