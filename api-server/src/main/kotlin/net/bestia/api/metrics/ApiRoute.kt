@@ -9,6 +9,7 @@ enum class ApiRoute {
   MAP_HABITAT,
   MAP_PLACES,
   MAP_SERVICES,
+  MAP_MARKERS,
   MAP_META,
   MAP_FIND,
   MAP_PLACE,
@@ -31,7 +32,7 @@ enum class ApiRoute {
   val cached: Boolean get() = this in CACHED
 
   companion object {
-    private val CACHED = setOf(MAP_TILE, MAP_HABITAT, MAP_PLACES, MAP_SERVICES, MAP_META, EMBLEM, TEXT)
+    private val CACHED = setOf(MAP_TILE, MAP_HABITAT, MAP_PLACES, MAP_SERVICES, MAP_MARKERS, MAP_META, EMBLEM, TEXT)
 
     private const val PREFIX = "/v1/companion/"
     private val MAP = Regex("""^/v1/companion/masters/[^/]+/map/([a-z]+)(/.*)?$""")
@@ -47,6 +48,7 @@ enum class ApiRoute {
           "h" -> MAP_HABITAT
           "p" -> MAP_PLACES
           "s" -> MAP_SERVICES
+          "m" -> MAP_MARKERS
           "meta" -> MAP_META
           "find" -> MAP_FIND
           "places" -> MAP_PLACE
