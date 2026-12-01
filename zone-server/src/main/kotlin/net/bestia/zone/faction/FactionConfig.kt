@@ -77,6 +77,13 @@ data class FactionConfig(
     val npcReturnMinutes: Long = 60,
     /** What the priest asks for lifting every harmful effect from a member. */
     val cleanseCoins: Long = 500,
+    /** What a temple's Quartermaster sells its Order's members, by item identifier, and for how many coins each. */
+    val quartermasterPrices: Map<String, Long> = mapOf(
+      "rift_salt" to 400,
+      "sigil_shard" to 1_500,
+      "seers_candle" to 150,
+      "temple_road_scroll" to 2_000,
+    ),
   )
 
   /** How last world's Advantage Points become a buff, see factions.md#faction-advantages. */

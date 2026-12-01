@@ -213,7 +213,7 @@ func _set_amount(item_id: int, selling: bool, amount: int) -> void:
 func _limit_of(item_id: int, selling: bool) -> int:
 	if selling:
 		var held := inventory.get_item_count(item_id) if inventory != null else 0
-		return mini(held, _MAX_UNITS) if _entries.has(item_id) else 0
+		return mini(held, _MAX_UNITS) if _buys(item_id) else 0
 
 	var entry: ShopEntry = _entries.get(item_id)
 	return mini(entry.Offered, _MAX_UNITS) if entry != null else 0
@@ -277,7 +277,8 @@ func _on_chat_pressed() -> void:
 # ------------------------------------------------------------------ drawing
 
 func _render_header(msg: ShopOfferSMSG) -> void:
-	_title.text = msg.MerchantName
+	# An Order's Quartermaster is nobody by name: the server leaves it to the client to call it something.
+	_title.text = msg.MerchantName if not msg.MerchantName.is_empty() else tr("SHOP_QUARTERMASTER")
 	_hours.visible = msg.KeepsHours
 	if msg.KeepsHours:
 		_hours.text = tr("SHOP_HOURS") % [_clock(msg.OpensAtMinute), _clock(msg.ClosesAtMinute)]
@@ -499,10 +500,16 @@ func _weight_change() -> int:
 	return change
 
 
+## A counter that pays nothing for a good does not buy it, like an Order's Quartermaster, which only sells.
+func _buys(item_id: int) -> bool:
+	return _entries.has(item_id) and _entries[item_id].SellPrice > 0
+
+
 func _sell_prices() -> Dictionary[int, int]:
 	var prices: Dictionary[int, int] = {}
 	for item_id in _entries:
-		prices[item_id] = int(_entries[item_id].SellPrice)
+		if _buys(item_id):
+			prices[item_id] = int(_entries[item_id].SellPrice)
 
 	return prices
 
@@ -511,7 +518,7 @@ func _sell_prices() -> Dictionary[int, int]:
 
 func _can_drop_data(_at_position: Vector2, data: Variant) -> bool:
 	return is_shopping() and typeof(data) == TYPE_DICTIONARY and data.get("source") == "inventory_item" \
-		and _entries.has(int(data.get("id", 0)))
+		and _buys(int(data.get("id", 0)))
 
 
 func _drop_data(_at_position: Vector2, data: Variant) -> void:

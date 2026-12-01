@@ -9,6 +9,7 @@ import net.bestia.zone.economy.ecs.ShopTradeIntent
 import net.bestia.zone.message.TickMessageHandler
 import net.bestia.zone.message.decoder
 import org.springframework.stereotype.Component
+import net.bestia.zone.economy.shop.FixedPriceCounters
 import net.bestia.zone.economy.shop.MerchantStock
 import net.bestia.zone.economy.shop.ShopCounter
 import net.bestia.bnet.proto.OperationErrorProto
@@ -26,6 +27,7 @@ class ShopTradeHandler(
   private val merchants: MerchantStock,
   private val shops: ShopCounter,
   private val outMessageProcessor: OutMessageProcessor,
+  private val fixedCounters: FixedPriceCounters? = null,
 ) : TickMessageHandler<ShopTradeCMSG> {
   override val wire = decoder(MessageCase.SHOP_TRADE) { accountId, envelope ->
     ShopTradeCMSG.fromBnet(accountId, envelope.shopTrade)
@@ -36,6 +38,13 @@ class ShopTradeHandler(
 
     if (deadActionGuard.refuses(world, activeEntityId, "trade with a shop")) {
       return true
+    }
+
+    // A fixed price moves no market, so such a counter trades at once rather than through an intent.
+    val fixed = fixedCounters?.takeIf { it.keeps(world, msg.merchantEntityId) }
+    if (fixed != null) {
+      val refusal = fixed.trade(world, activeEntityId, msg.merchantEntityId, msg.lines, msg.expectedBalance)
+      return refusal?.let { deny(msg, it) } ?: true
     }
 
     // Resolved here because `SpeakerResolver` opens a world scope of its own, which the system that reads
