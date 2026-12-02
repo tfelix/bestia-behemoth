@@ -19,6 +19,7 @@ class RecipeRegistry {
   private var byIdentifier: Map<String, Recipe> = emptyMap()
   private var bySkillId: Map<Long, List<Recipe>> = emptyMap()
   private var byStation: Map<StaticEntityKind?, List<Recipe>> = emptyMap()
+  private var producersByItemId: Map<Long, List<Recipe>> = emptyMap()
 
   val size get() = byId.size
 
@@ -35,6 +36,7 @@ class RecipeRegistry {
     byIdentifier = recipes.associateBy { it.identifier }
     bySkillId = recipes.groupBy { it.requiredSkillId }
     byStation = recipes.groupBy { it.station }
+    producersByItemId = recipes.filter { it.effect == RecipeEffect.PRODUCE }.groupBy { it.output!!.itemId }
 
     LOG.debug { "Recipe registry loaded ${recipes.size} recipe(s)" }
   }
@@ -59,6 +61,11 @@ class RecipeRegistry {
   /** The stations [skillId] works at, in the order its recipes name them. */
   fun stationsOf(skillId: Long): List<StaticEntityKind> {
     return forSkill(skillId).mapNotNull { it.station }.distinct()
+  }
+
+  /** The first recipe that makes [itemId], in file order. Gear has one; only some materials have several. */
+  fun producerOf(itemId: Long): Recipe? {
+    return producersByItemId[itemId]?.firstOrNull()
   }
 
   /** Every station some recipe is worked at. */
