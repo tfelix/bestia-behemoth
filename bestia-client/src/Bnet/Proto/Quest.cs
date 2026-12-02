@@ -53,16 +53,17 @@ namespace Bnet {
             "EhsKF1FVRVNUX1NUQVRVU19TVVBFUlNFREVEEAUSFwoTUVVFU1RfU1RBVFVT",
             "X0ZBSUxFRBAGKlMKCVF1ZXN0Um9sZRIXChNRVUVTVF9ST0xFX0FDQ0VQVEVE",
             "EAASFQoRUVVFU1RfUk9MRV9QT1NURUQQARIWChJRVUVTVF9ST0xFX09GRkVS",
-            "RUQQAiqzAQoNT2JqZWN0aXZlS2luZBIfChtPQkpFQ1RJVkVfS0lORF9ERUxJ",
+            "RUQQAirNAQoNT2JqZWN0aXZlS2luZBIfChtPQkpFQ1RJVkVfS0lORF9ERUxJ",
             "VkVSX0lURU0QABIXChNPQkpFQ1RJVkVfS0lORF9LSUxMEAESGgoWT0JKRUNU",
             "SVZFX0tJTkRfRVhBTUlORRACEhcKE09CSkVDVElWRV9LSU5EX1RBTEsQAxIZ",
             "ChVPQkpFQ1RJVkVfS0lORF9ERUNJREUQBBIYChRPQkpFQ1RJVkVfS0lORF9C",
-            "UklORxAFKkoKDk9iamVjdGl2ZVNjb3BlEhoKFk9CSkVDVElWRV9TQ09QRV9T",
-            "SEFSRUQQABIcChhPQkpFQ1RJVkVfU0NPUEVfUEVSU09OQUwQASqLAQoPUXVl",
-            "c3RSZXdhcmRLaW5kEiQKIFFVRVNUX1JFV0FSRF9LSU5EX0NPSU5TX1BFUl9V",
-            "TklUEAASGwoXUVVFU1RfUkVXQVJEX0tJTkRfQ09JTlMQARIZChVRVUVTVF9S",
-            "RVdBUkRfS0lORF9FWFAQAhIaChZRVUVTVF9SRVdBUkRfS0lORF9JVEVNEANC",
-            "IwoVbmV0LmJlc3RpYS5ibmV0LnByb3RvQgpRdWVzdFByb3RvYgZwcm90bzM="));
+            "UklORxAFEhgKFE9CSkVDVElWRV9LSU5EX0NBUlJZEAYqSgoOT2JqZWN0aXZl",
+            "U2NvcGUSGgoWT0JKRUNUSVZFX1NDT1BFX1NIQVJFRBAAEhwKGE9CSkVDVElW",
+            "RV9TQ09QRV9QRVJTT05BTBABKosBCg9RdWVzdFJld2FyZEtpbmQSJAogUVVF",
+            "U1RfUkVXQVJEX0tJTkRfQ09JTlNfUEVSX1VOSVQQABIbChdRVUVTVF9SRVdB",
+            "UkRfS0lORF9DT0lOUxABEhkKFVFVRVNUX1JFV0FSRF9LSU5EX0VYUBACEhoK",
+            "FlFVRVNUX1JFV0FSRF9LSU5EX0lURU0QA0IjChVuZXQuYmVzdGlhLmJuZXQu",
+            "cHJvdG9CClF1ZXN0UHJvdG9iBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Bnet.TextReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Bnet.QuestOrigin), typeof(global::Bnet.QuestStatus), typeof(global::Bnet.QuestRole), typeof(global::Bnet.ObjectiveKind), typeof(global::Bnet.ObjectiveScope), typeof(global::Bnet.QuestRewardKind), }, null, new pbr::GeneratedClrTypeInfo[] {
@@ -133,6 +134,10 @@ namespace Bnet {
     [pbr::OriginalName("OBJECTIVE_KIND_TALK")] Talk = 3,
     [pbr::OriginalName("OBJECTIVE_KIND_DECIDE")] Decide = 4,
     [pbr::OriginalName("OBJECTIVE_KIND_BRING")] Bring = 5,
+    /// <summary>
+    /// Carry sealed goods to a place; worded by the objective's text.
+    /// </summary>
+    [pbr::OriginalName("OBJECTIVE_KIND_CARRY")] Carry = 6,
   }
 
   public enum ObjectiveScope {

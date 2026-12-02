@@ -16,6 +16,18 @@ sealed interface BlackboardRequest {
 
   data class HandIn(val questId: Long, val amount: Int) : BlackboardRequest
 
+  data class PostTransport(
+    val itemId: Long,
+    val amount: Int,
+    val destination: Int,
+    val reward: Long,
+    val days: Int,
+    val jobMinutes: Int,
+  ) : BlackboardRequest
+
+  /** Hands over every Transport crate the master carries for this board's town. */
+  data object Deliver : BlackboardRequest
+
   companion object {
     /** @return null for a bag no honest client builds */
     fun parse(args: ScriptArgs): BlackboardRequest? {
@@ -25,6 +37,8 @@ sealed interface BlackboardRequest {
         "withdraw" -> args.long(ScriptArgKeys.QUEST_ID)?.let { Withdraw(it) }
         "sign" -> args.long(ScriptArgKeys.QUEST_ID)?.let { Sign(it) }
         "handIn" -> handIn(args)
+        "postTransport" -> postTransport(args)
+        "deliver" -> Deliver
         else -> null
       }
     }
@@ -34,6 +48,17 @@ sealed interface BlackboardRequest {
       val amount = args.long(ScriptArgKeys.AMOUNT)?.takeIf { it in 1..Int.MAX_VALUE.toLong() } ?: return null
 
       return HandIn(questId, amount.toInt())
+    }
+
+    private fun postTransport(args: ScriptArgs): PostTransport? {
+      val itemId = args.long(ScriptArgKeys.ITEM_ID) ?: return null
+      val amount = args.long(ScriptArgKeys.AMOUNT)?.takeIf { it in 1..Int.MAX_VALUE.toLong() } ?: return null
+      val destination = args.long(ScriptArgKeys.DESTINATION)?.takeIf { it in 0..Int.MAX_VALUE.toLong() } ?: return null
+      val reward = args.long(ScriptArgKeys.REWARD) ?: return null
+      val days = args.long(ScriptArgKeys.DAYS)?.takeIf { it in 1..Int.MAX_VALUE.toLong() } ?: return null
+      val jobMinutes = args.long(ScriptArgKeys.JOB_MINUTES)?.takeIf { it in 1..Int.MAX_VALUE.toLong() } ?: return null
+
+      return PostTransport(itemId, amount.toInt(), destination.toInt(), reward, days.toInt(), jobMinutes.toInt())
     }
 
     private fun post(args: ScriptArgs): Post? {

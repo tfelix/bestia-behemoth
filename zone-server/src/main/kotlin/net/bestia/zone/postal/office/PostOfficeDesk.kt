@@ -42,6 +42,7 @@ class PostOfficeDesk(
   private val world: WorldView,
   private val itemTemplates: ItemTemplateRegistry,
   private val couriers: CourierService,
+  private val deliveries: List<OfficeDeliveries> = emptyList(),
 ) : ServiceCounter {
 
   /** One line of a parcel being weighed or sent: what the bag shows, not what the database holds. */
@@ -202,6 +203,7 @@ class PostOfficeDesk(
     )
     val courier = CourierService.Courier(masterId, connections.getSelectedMasterEntityId(accountId), freeWeight = 0)
     val delivered = couriers.deliver(courier, office)
+    deliveries.forEach { it.deliverAt(masterId, courier.liveEntityId, office.settlement) }
     showParcels(accountId, masterId, counter, office)
     showRouteBoard(accountId, counter, office, delivered)
   }

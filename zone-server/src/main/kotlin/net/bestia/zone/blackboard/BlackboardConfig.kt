@@ -38,6 +38,9 @@ data class BlackboardConfig(
   /** Work shorter than this pays no EXP at all, only its gold. */
   val expTrivialSeconds: Double = 60.0,
 
+  /** A Transport crate this heavy, in weight units, takes twice the effort of an empty one. */
+  val transportHeavyWeight: Int = 2_000,
+
   /** How long one unit of a Gather commission is taken to take to gather. */
   val gatherSecondsPerUnit: Double = 8.0,
 

@@ -97,6 +97,7 @@
  - DEATH wave 57: PlayerKillHonorSystem [EveryTick]
  - DEATH wave 58: MailSackDropSystem [EveryTick]
  - DEATH wave 59: DeathWearSystem [EveryTick]
+ - DEATH wave 60: CrateDropSystem [EveryTick]
  - DEATH wave 60: PermanentBestiaDeathSystem [EveryTick]
  - SPAWN wave 61: AmbientSpawnerSystem [EverySeconds(seconds=0.25)]
  - SPAWN wave 61: SpawnerSystem [EverySeconds(seconds=0.25)]

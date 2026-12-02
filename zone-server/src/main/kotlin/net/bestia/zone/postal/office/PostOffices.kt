@@ -37,6 +37,11 @@ class PostOffices(
   private val namesBySettlement: Map<Int, String>
     get() = settlementNames.all
 
+  /** Every office that stands now, in every generated town. */
+  fun standingOffices(): List<Office> {
+    return namesBySettlement.keys.mapNotNull(::officeOf)
+  }
+
   /** The office of [settlement], or null for a hamlet or a settlement that is not standing. */
   fun officeOf(settlement: Int): Office? {
     if (settlement >= PLAYER_OFFICE_BASE) return playerOfficeOf(settlement)

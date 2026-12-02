@@ -18,6 +18,7 @@ import net.bestia.zone.item.container.InventoryService
 import net.bestia.zone.item.ecs.ItemTemplateRegistry
 import net.bestia.zone.item.persistence.Item
 import net.bestia.zone.item.persistence.ItemRepository
+import net.bestia.zone.postal.office.PostOffices
 import net.bestia.zone.postal.parcel.ParcelService
 import net.bestia.zone.quest.QuestDraft
 import net.bestia.zone.quest.QuestService
@@ -111,7 +112,8 @@ class BlackboardServiceTest {
         every { templateOf(any()) } returns mockk()
         every { isBound(any()) } returns false
       },
-      parcels, escrow, mockk(relaxed = true), mockk(relaxed = true),
+      parcels, escrow, mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true),
+      mockk<PostOffices> { every { standingOffices() } returns emptyList() },
       mockk<QuestLevelHint> { every { suggestedLevelOf(IRON_ORE) } returns 18 },
       world, mockk(relaxed = true), transactions, config, Clock.fixed(at, ZoneOffset.UTC), eventNotices = notices,
     )
