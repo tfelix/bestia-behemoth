@@ -25,6 +25,8 @@ sealed interface BlackboardRequest {
     val jobMinutes: Int,
   ) : BlackboardRequest
 
+  data class PostSpeciesBounty(val speciesId: Long, val amount: Int, val coinsEach: Long, val days: Int) : BlackboardRequest
+
   /** Hands over every Transport crate the master carries for this board's town. */
   data object Deliver : BlackboardRequest
 
@@ -39,6 +41,7 @@ sealed interface BlackboardRequest {
         "handIn" -> handIn(args)
         "postTransport" -> postTransport(args)
         "deliver" -> Deliver
+        "postSpeciesBounty" -> postSpeciesBounty(args)
         else -> null
       }
     }
@@ -48,6 +51,15 @@ sealed interface BlackboardRequest {
       val amount = args.long(ScriptArgKeys.AMOUNT)?.takeIf { it in 1..Int.MAX_VALUE.toLong() } ?: return null
 
       return HandIn(questId, amount.toInt())
+    }
+
+    private fun postSpeciesBounty(args: ScriptArgs): PostSpeciesBounty? {
+      val speciesId = args.long(ScriptArgKeys.SPECIES_ID) ?: return null
+      val amount = args.long(ScriptArgKeys.AMOUNT)?.takeIf { it in 1..Int.MAX_VALUE.toLong() } ?: return null
+      val coinsEach = args.long(ScriptArgKeys.COINS_EACH) ?: return null
+      val days = args.long(ScriptArgKeys.DAYS)?.takeIf { it in 1..Int.MAX_VALUE.toLong() } ?: return null
+
+      return PostSpeciesBounty(speciesId, amount.toInt(), coinsEach, days.toInt())
     }
 
     private fun postTransport(args: ScriptArgs): PostTransport? {

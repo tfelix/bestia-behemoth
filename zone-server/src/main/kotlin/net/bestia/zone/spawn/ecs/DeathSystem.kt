@@ -163,7 +163,9 @@ class DeathSystem(
       }
 
       killedAt?.let {
-        reportToObservers(world, KillFact(species, it, creditedMasters(credits), killedLevel ?: 1, killedBoss, killedFor, killedDen))
+        reportToObservers(
+          world, KillFact(species, it, creditedMasters(credits), killedLevel ?: 1, killedBoss, killedFor, killedDen, damageDealer),
+        )
       }
     }
   }
