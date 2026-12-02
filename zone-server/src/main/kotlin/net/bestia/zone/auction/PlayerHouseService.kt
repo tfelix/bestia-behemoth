@@ -9,10 +9,10 @@ import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.economy.CommodityItems
 import net.bestia.zone.entity.StaticEntityKind
 import net.bestia.zone.geometry.Vec3L
+import net.bestia.zone.honor.PropertySpill
 import net.bestia.zone.item.container.InventoryService
 import net.bestia.zone.item.container.ReservedItem
 import net.bestia.zone.item.ecs.grantToLive
-import net.bestia.zone.item.loot.LootItemEntitySpawner
 import net.bestia.zone.item.persistence.ItemRepository
 import net.bestia.zone.message.OperationErrorSMSG
 import net.bestia.zone.message.OutMessageProcessor
@@ -56,7 +56,7 @@ class PlayerHouseService(
   private val inventoryService: InventoryService,
   private val itemRepository: ItemRepository,
   private val commodityItems: CommodityItems,
-  private val lootItems: LootItemEntitySpawner,
+  private val propertySpill: PropertySpill,
   private val structures: PlayerStructureRegistry,
   private val residency: WorldObjectResidencyService,
   private val collision: StructureCollision,
@@ -213,7 +213,10 @@ class PlayerHouseService(
         val coin = itemRepository.findByIdOrNull(coinId) ?: return
         parcels.postInstant(row.ownerMasterId, AuctionService.SENDER_NAME) { it.addStackable(coin, till) }
       }
-      is TillGoes.Spill -> world.post { lootItems.spawnLootItem(this, coinId, till, onTill.at) }
+      is TillGoes.Spill -> {
+        val coins = PropertySpill.Pile(coinId, till)
+        propertySpill.drop(row.ownerMasterId, row.ownerAccountId, onTill.at, listOf(coins))
+      }
     }
   }
 
