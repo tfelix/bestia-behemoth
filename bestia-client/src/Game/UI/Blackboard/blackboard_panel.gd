@@ -13,6 +13,9 @@ const _WALK_AWAY_METRES := 10.0
 ## How many item names the post form offers for what was typed.
 const _MAX_NAME_MATCHES := 8
 
+## What a poster may put on the board, in the order the form offers them.
+const _KINDS := ["gather", "transport", "bounty"]
+
 ## The list's groups, in order, by the quest's role for the played master.
 const _GROUPS := [["accepted", "BLACKBOARD_GROUP_SIGNED"], ["offered", "BLACKBOARD_GROUP_OPEN"], ["posted", "BLACKBOARD_GROUP_YOURS"]]
 
@@ -25,9 +28,10 @@ var _opened_at := Vector3.ZERO
 var _quests: Array = []
 var _selected_id: int = 0
 var _board: BlackboardSMSG
-var _post_item_id: int = 0
+## The item to gather or carry, or the species to hunt.
+var _post_subject_id: int = 0
 var _post_days: int = 0
-var _post_is_transport := false
+var _post_kind := "gather"
 
 var _title: Label
 var _notices: VBoxContainer
@@ -56,7 +60,8 @@ var _post_pay: Label
 var _post_fee: Label
 var _post_total: Label
 var _post_send: Button
-var _post_kind: OptionButton
+var _post_kinds: OptionButton
+var _post_subject_label: Label
 var _post_coins_label: Label
 var _post_destination_label: Label
 var _post_destination: OptionButton
@@ -221,16 +226,19 @@ func _build_form() -> VBoxContainer:
 	form.add_child(fields)
 
 	fields.add_child(UiStyle.label(tr("BLACKBOARD_POST_KIND"), 12, UiStyle.MUTED))
-	_post_kind = OptionButton.new()
-	_post_kind.add_item(tr("BLACKBOARD_KIND_GATHER"))
-	_post_kind.add_item(tr("BLACKBOARD_KIND_TRANSPORT"))
-	_post_kind.item_selected.connect(func(index: int) -> void:
-		_post_is_transport = index == 1
+	_post_kinds = OptionButton.new()
+	for kind in _KINDS:
+		_post_kinds.add_item(tr("BLACKBOARD_KIND_%s" % kind.to_upper()))
+	_post_kinds.item_selected.connect(func(index: int) -> void:
+		_post_kind = _KINDS[index]
+		_post_subject_id = 0
+		_post_name.text = ""
 		_show_kind_fields()
 	)
-	fields.add_child(_post_kind)
+	fields.add_child(_post_kinds)
 
-	fields.add_child(UiStyle.label(tr("BLACKBOARD_POST_ITEM"), 12, UiStyle.MUTED))
+	_post_subject_label = UiStyle.label(tr("BLACKBOARD_POST_ITEM"), 12, UiStyle.MUTED)
+	fields.add_child(_post_subject_label)
 	# One cell for the name and its matches: a grid would shift every later row while the matches are hidden.
 	var item_cell := UiStyle.vbox(2)
 	item_cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -492,17 +500,19 @@ func _on_quest_updated(_msg: QuestUpdatedSMSG) -> void:
 func _show_form() -> void:
 	_detail.visible = false
 	_form.visible = true
-	_post_item_id = 0
+	_post_subject_id = 0
 	_post_name.text = ""
 	_post_matches.visible = false
 	_show_kind_fields()
 
 
-## A Transport's pay is one reward and it names a town and a job time; a Gather pays per unit.
+## A Transport's pay is one reward and it names a town and a job time; a Gather and a Bounty pay per unit.
 func _show_kind_fields() -> void:
-	_post_coins_label.text = tr("BLACKBOARD_POST_REWARD") if _post_is_transport else tr("BLACKBOARD_POST_COINS")
+	var transport := _post_kind == "transport"
+	_post_coins_label.text = tr("BLACKBOARD_POST_REWARD") if transport else tr("BLACKBOARD_POST_COINS")
+	_post_subject_label.text = tr("BLACKBOARD_POST_SPECIES") if _post_kind == "bounty" else tr("BLACKBOARD_POST_ITEM")
 	for field in [_post_destination_label, _post_destination, _post_job_label, _post_job_hours]:
-		field.visible = _post_is_transport
+		field.visible = transport
 	_update_cost()
 
 
@@ -513,7 +523,7 @@ func _build_destinations(msg: BlackboardSMSG) -> void:
 	for settlement in towns:
 		_post_destination.add_item(msg.Destinations[settlement], settlement)
 	# Goods are packed in the board's own town, so a board out in the wilds takes no Transport.
-	_post_kind.set_item_disabled(1, msg.Settlement == 0 or towns.is_empty())
+	_post_kinds.set_item_disabled(_KINDS.find("transport"), msg.Settlement == 0 or towns.is_empty())
 
 
 func _hide_form() -> void:
@@ -546,10 +556,17 @@ func _build_runs(runs: Array) -> void:
 
 
 func _on_post_name_changed(text: String) -> void:
-	_post_item_id = 0
+	_post_subject_id = 0
 	_post_matches.clear()
 	var needle := text.strip_edges().to_lower()
-	if not needle.is_empty():
+	if not needle.is_empty() and _post_kind == "bounty":
+		for bestia in BestiaDB.get_instance().listed_species():
+			if tr(bestia.name_key).to_lower().contains(needle):
+				_post_matches.add_item(tr(bestia.name_key))
+				_post_matches.set_item_metadata(_post_matches.item_count - 1, bestia.bestia_id)
+				if _post_matches.item_count >= _MAX_NAME_MATCHES:
+					break
+	elif not needle.is_empty():
 		for item in ItemDB.get_instance().all_items():
 			if tr(item.name_key).to_lower().contains(needle):
 				_post_matches.add_item(tr(item.name_key), item.get_icon())
@@ -561,7 +578,7 @@ func _on_post_name_changed(text: String) -> void:
 
 
 func _on_post_match_selected(index: int) -> void:
-	_post_item_id = _post_matches.get_item_metadata(index)
+	_post_subject_id = _post_matches.get_item_metadata(index)
 	_post_name.set_block_signals(true)
 	_post_name.text = _post_matches.get_item_text(index)
 	_post_name.set_block_signals(false)
@@ -579,7 +596,7 @@ func _fee_percent() -> int:
 
 
 func _update_cost() -> void:
-	var pay := int(_post_coins.value) if _post_is_transport else int(_post_amount.value) * int(_post_coins.value)
+	var pay := int(_post_coins.value) if _post_kind == "transport" else int(_post_amount.value) * int(_post_coins.value)
 	var fee := QuestStyle.board_fee(pay, _fee_percent())
 	var held := inventory.gold() if inventory != null else 0
 
@@ -587,23 +604,27 @@ func _update_cost() -> void:
 	_post_fee.text = tr("BLACKBOARD_POST_FEE") % UiStyle.group_digits(fee)
 	_post_total.text = tr("BLACKBOARD_POST_TOTAL") % [UiStyle.group_digits(pay + fee), UiStyle.group_digits(held)]
 	_post_send.text = tr("BLACKBOARD_POST_SEND") % UiStyle.group_digits(pay + fee)
-	var no_town: bool = _post_is_transport and _post_destination.selected < 0
-	_post_send.disabled = _post_item_id == 0 or _post_days == 0 or no_town or pay + fee > held
+	var no_town: bool = _post_kind == "transport" and _post_destination.selected < 0
+	_post_send.disabled = _post_subject_id == 0 or _post_days == 0 or no_town or pay + fee > held
 
 
 func _on_post_pressed() -> void:
-	if not is_open() or _post_item_id == 0:
+	if not is_open() or _post_subject_id == 0:
 		return
 
 	var args = ConnectionManager.ScriptArgsCls.new()
-	args.SetInt(ScriptArgKeys.ITEM_ID, _post_item_id)
+	args.SetInt(ScriptArgKeys.ITEM_ID, _post_subject_id)
 	args.SetInt(ScriptArgKeys.AMOUNT, int(_post_amount.value))
 	args.SetInt(ScriptArgKeys.DAYS, _post_days)
-	if _post_is_transport:
+	if _post_kind == "transport":
 		args.SetText(ScriptArgKeys.ACTION, "postTransport")
 		args.SetInt(ScriptArgKeys.DESTINATION, _post_destination.get_selected_id())
 		args.SetInt(ScriptArgKeys.REWARD, int(_post_coins.value))
 		args.SetInt(ScriptArgKeys.JOB_MINUTES, int(_post_job_hours.value) * 60)
+	elif _post_kind == "bounty":
+		args.SetText(ScriptArgKeys.ACTION, "postSpeciesBounty")
+		args.SetInt(ScriptArgKeys.SPECIES_ID, _post_subject_id)
+		args.SetInt(ScriptArgKeys.COINS_EACH, int(_post_coins.value))
 	else:
 		args.SetText(ScriptArgKeys.ACTION, "post")
 		args.SetInt(ScriptArgKeys.COINS_EACH, int(_post_coins.value))
