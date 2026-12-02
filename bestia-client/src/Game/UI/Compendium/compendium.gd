@@ -49,6 +49,8 @@ var _detail_body: Label
 var _detail_temperament: Label
 var _detail_caught: Label
 var _detail_habitat: Label
+## The comfort window, and the weather it likes and dislikes when it cares.
+var _detail_weather: Label
 var _detail_description: Label
 var _detail_drops: VBoxContainer
 var _habitat_button: Button
@@ -178,6 +180,10 @@ func _build_detail() -> Control:
 	_detail_habitat = UiStyle.label("", 12)
 	_detail_habitat.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text.add_child(_detail_habitat)
+
+	_detail_weather = UiStyle.label("", 12)
+	_detail_weather.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	text.add_child(_detail_weather)
 
 	_detail_description = UiStyle.label("", 12, UiStyle.TEXT)
 	_detail_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -310,6 +316,7 @@ func _show_detail() -> void:
 	_detail_caught.text = tr("COMPENDIUM_CAUGHT") if entry.Caught else tr("COMPENDIUM_NOT_CAUGHT")
 	_detail_caught.add_theme_color_override("font_color", UiStyle.ACCENT if entry.Caught else UiStyle.MUTED)
 	_detail_habitat.text = "%s: %s" % [tr("COMPENDIUM_HABITAT"), _habitat_text(species)]
+	_detail_weather.text = _weather_text(species)
 	_show_drops(species)
 	_detail_description.text = "%s\n\n%s" % [
 		tr(species.description_key),
@@ -334,6 +341,28 @@ func _habitat_text(species: BestiaResource) -> String:
 	var names: PackedStringArray = []
 	for biome in biomes:
 		names.append(tr("BIOME_" + biome))
+	return ", ".join(names)
+
+
+func _weather_text(species: BestiaResource) -> String:
+	var lines: PackedStringArray = []
+	if species.has_comfort_window:
+		lines.append(tr("COMPENDIUM_COMFORT") % [species.comfort_min, species.comfort_max])
+	else:
+		lines.append(tr("COMPENDIUM_COMFORT_MASTER"))
+	var likes := species.get_weather_likes()
+	if not likes.is_empty():
+		lines.append("%s: %s" % [tr("COMPENDIUM_WEATHER_LIKES"), _weather_names(likes)])
+	var dislikes := species.get_weather_dislikes()
+	if not dislikes.is_empty():
+		lines.append("%s: %s" % [tr("COMPENDIUM_WEATHER_DISLIKES"), _weather_names(dislikes)])
+	return "\n".join(lines)
+
+
+func _weather_names(kinds: PackedStringArray) -> String:
+	var names: PackedStringArray = []
+	for kind in kinds:
+		names.append(tr("WEATHER_KIND_" + kind))
 	return ", ".join(names)
 
 
