@@ -1785,6 +1785,8 @@ QUEST_TIME_LEFT_HOURS,%d h
 QUEST_TIME_LEFT_MINUTES,%d min
 QUEST_TIME_LEFT_ENDED,ended
 QUEST_DELIVER_TITLE,Deliver {amount} {item}
+QUEST_TRANSPORT_TITLE,Carry {amount} {item} to {town}
+QUEST_TRANSPORT_CARRY,Bring the sealed crate to the board or post office of {town}
 QUEST_NOVITIATE_TITLE_CHAOS,The Novitiate of Chaos
 QUEST_NOVITIATE_TITLE_ETERNITY,The Novitiate of Eternity
 QUEST_NOVITIATE_TITLE_CIRCLE,The Novitiate of the Circle
@@ -1820,6 +1822,12 @@ BLACKBOARD_POST_ITEM,Item
 BLACKBOARD_POST_ITEM_HINT,Type an item name
 BLACKBOARD_POST_AMOUNT,Amount
 BLACKBOARD_POST_COINS,Gold each
+BLACKBOARD_POST_REWARD,Reward
+BLACKBOARD_POST_KIND,Kind
+BLACKBOARD_KIND_GATHER,Gather
+BLACKBOARD_KIND_TRANSPORT,Transport
+BLACKBOARD_POST_DESTINATION,To
+BLACKBOARD_POST_JOB_HOURS,Job time (hours)
 BLACKBOARD_POST_RUNS,Runs for
 BLACKBOARD_POST_RUN,%d d · %d%%
 BLACKBOARD_POST_PAY,Pay to deliverers: %s gold
@@ -1839,10 +1847,12 @@ BLACKBOARD_SIGN_HINT,Take the quest into your log. Anyone may sign; each signer 
 BLACKBOARD_HAND_IN,Hand in %d
 BLACKBOARD_CARRIED,You carry %d
 BLACKBOARD_DROP,Drop quest
+BLACKBOARD_DELIVER,Deliver the crate
 ERROR_BLACKBOARD_NOTHING_TO_HAND_IN,You carry none of what this quest wants.
 ERROR_BLACKBOARD_HAND_IN_ELSEWHERE,This town did not ask for it. Bring it to the board of the town that did.
 ERROR_QUEST_TAKEN,Somebody else already took this job on.
 ERROR_COMMISSION_CANNOT_AFFORD_COLLATERAL,You do not have enough gold for the collateral this job asks.
+ERROR_TRANSPORT_PICK_UP_ELSEWHERE,The goods wait at the board of the town they were packed in. Sign there.
 ERROR_FACTION_LEVEL_TOO_LOW,You are not yet seasoned enough to join an Order.
 ERROR_FACTION_STILL_UNSWORN,You left an Order not long ago. No Order takes you back yet.
 ERROR_FACTION_SWORN_ELSEWHERE,You are sworn to another Order.

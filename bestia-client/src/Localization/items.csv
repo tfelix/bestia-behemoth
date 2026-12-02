@@ -2339,3 +2339,7 @@ ENCHANTMENT_ALTAR_KIT,Enchantment Altar Kit
 ENCHANTMENT_ALTAR_KIT_DESC,"A carved stone slab, a short pillar and a Blue Altar Focus wrapped in wool, roped together for carrying.
 
 Set it down and it becomes an Enchantment Altar, where a Magic Artisan binds a permanent enchantment into an item."
+COMMISSION_CRATE,Commission Crate
+COMMISSION_CRATE_DESC,"A nailed crate with a board's seal on every side. Somebody paid to have it carried.
+
+Bring it to the town written on the seal before the job time runs out. Breaking it open spills the goods."
