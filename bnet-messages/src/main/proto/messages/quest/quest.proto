@@ -48,6 +48,8 @@ enum ObjectiveKind {
   OBJECTIVE_KIND_BRING = 5;
   // Carry sealed goods to a place; worded by the objective's text.
   OBJECTIVE_KIND_CARRY = 6;
+  // See somebody safely to a place; worded by the objective's text.
+  OBJECTIVE_KIND_ARRIVE = 7;
 }
 
 enum ObjectiveScope {

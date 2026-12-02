@@ -136,6 +136,7 @@
  - UPKEEP wave 65: KeepsakeReturnSystem [EverySeconds(seconds=1.0)]
  - UPKEEP wave 65: TreasureMapMarkerSystem [EverySeconds(seconds=2.0)]
  - UPKEEP wave 65: EnvironmentalExposureSystem [EveryTick]
+ - UPKEEP wave 66: BodyguardWatchSystem [EverySeconds(seconds=1.0)]
  - UPKEEP wave 66: BreedingFarmSystem [EverySeconds(seconds=1.0)]
  - UPKEEP wave 66: CompendiumSightingSystem [EverySeconds(seconds=1.0)]
  - UPKEEP wave 66: GuildMemberBeaconSystem [EverySeconds(seconds=1.0)]

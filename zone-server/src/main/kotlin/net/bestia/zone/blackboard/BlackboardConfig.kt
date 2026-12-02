@@ -56,6 +56,9 @@ data class BlackboardConfig(
   /** What a boss adds to its species' level, as in the EXP of the kill. */
   val bountyBossLevelBonus: Int = 5,
 
+  /** How close the guard must be when its issuer arrives, in metres. */
+  val bodyguardReachMetres: Long = 50,
+
   /** How long one unit of a Gather commission is taken to take to gather. */
   val gatherSecondsPerUnit: Double = 8.0,
 
