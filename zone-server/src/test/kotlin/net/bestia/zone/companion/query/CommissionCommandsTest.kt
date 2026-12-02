@@ -80,7 +80,19 @@ class CommissionCommandsTest {
   }
 
   @Test
-  fun `a Transport cannot be posted from the app`() {
+  fun `a Transport from the app is packed from the bag at the home-town board`() {
+    every { boards.act(any(), any()) } returns null
+
+    commands.post(
+      "c", ACCOUNT,
+      ZoneQuery.PostCommission(MASTER, "TRANSPORT", days = 3, amount = 20, reward = 500, itemId = 8, destination = 9, jobMinutes = 240),
+    )
+
+    verify { boards.act(any(), BlackboardRequest.PostTransport(8, 20, 9, 500, 3, 240)) }
+  }
+
+  @Test
+  fun `a Transport from the app without its goods or town is refused`() {
     val reply = commands.post("c", ACCOUNT, ZoneQuery.PostCommission(MASTER, "TRANSPORT", days = 1))
 
     assertEquals(null, reply.answer)

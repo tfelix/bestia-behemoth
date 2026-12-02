@@ -8,6 +8,7 @@ import net.bestia.zone.quest.ObjectiveKind
 import net.bestia.zone.quest.QuestArea
 import net.bestia.zone.quest.QuestChangedEvent
 import net.bestia.zone.quest.QuestService
+import net.bestia.zone.quest.QuestSigner
 import org.springframework.boot.context.event.ApplicationReadyEvent
 import org.springframework.context.event.EventListener
 import org.springframework.stereotype.Component
@@ -25,20 +26,22 @@ class OpenBounties(
   private val jobs: AsyncJobExecutor,
 ) {
 
-  data class SpeciesBounty(val questId: Long, val area: QuestArea?, val signers: Set<Long>)
+  data class SpeciesBounty(val questId: Long, val area: QuestArea?, val signers: Set<QuestSigner>)
+
+  data class LairBounty(val questId: Long, val signers: Set<QuestSigner>)
 
   @Volatile
   private var bySpecies: Map<Long, List<SpeciesBounty>> = emptyMap()
 
   /** The bounties on each world boss, by the feature id of its lair. */
   @Volatile
-  private var byLair: Map<Long, List<Long>> = emptyMap()
+  private var byLair: Map<Long, List<LairBounty>> = emptyMap()
 
   /** Read on the tick. */
   fun ofSpecies(speciesId: Long): List<SpeciesBounty> = bySpecies[speciesId].orEmpty()
 
   /** The quests that pay for the boss of lair [featureId]. Read on the tick. */
-  fun ofLair(featureId: Long): List<Long> = byLair[featureId].orEmpty()
+  fun ofLair(featureId: Long): List<LairBounty> = byLair[featureId].orEmpty()
 
   /** The bounties on each marked master, by its master id. */
   @Volatile
@@ -63,11 +66,12 @@ class OpenBounties(
     }
     val byTarget = kills.groupBy { (_, kill) -> kill.target?.kind }
 
-    byLair = byTarget[WorldTarget.Kind.LAIR].orEmpty().groupBy({ (_, kill) -> kill.target!!.key.toLong() }, { (questId, _) -> questId })
+    byLair = byTarget[WorldTarget.Kind.LAIR].orEmpty()
+      .groupBy({ (_, kill) -> kill.target!!.key.toLong() }, { (questId, _) -> LairBounty(questId, quests.signersOf(questId)) })
     byMaster = byTarget[WorldTarget.Kind.MASTER].orEmpty().groupBy({ (_, kill) -> kill.target!!.key.toLong() }, { (questId, _) -> questId })
     val onSpecies = byTarget[null].orEmpty()
     bySpecies = onSpecies
-      .mapNotNull { (questId, kill) -> kill.speciesId?.let { it to SpeciesBounty(questId, kill.area, quests.acceptersOf(questId)) } }
+      .mapNotNull { (questId, kill) -> kill.speciesId?.let { it to SpeciesBounty(questId, kill.area, quests.signersOf(questId)) } }
       .groupBy({ it.first }, { it.second })
   }
 

@@ -11,7 +11,6 @@ import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.honor.HonorAct
 import net.bestia.zone.honor.HonorEvents
 import net.bestia.zone.honor.HonorService
-import net.bestia.zone.identity.BestiaEntities
 import net.bestia.zone.identity.MasterEntityResolver
 import net.bestia.zone.item.persistence.ItemContainer
 import net.bestia.zone.persistence.afterCommit
@@ -101,7 +100,7 @@ class AssignedCommissions(
     )
     val fee = BlackboardFees.feeFor(terms.reward, feePercent)
     return escrow.post(visit, terms.reward, fee, draft) { questId ->
-      stow(terms.postingOf(questId, visit.masterId, fee, draft, collateral))
+      stow(terms.postingOf(questId, visit.masterId, fee, draft, collateral).also { it.posterBestiaId = visit.worker?.playerBestiaId })
     }
   }
 
