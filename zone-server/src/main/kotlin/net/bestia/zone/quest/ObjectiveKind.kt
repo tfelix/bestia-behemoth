@@ -18,4 +18,7 @@ enum class ObjectiveKind {
 
   /** Pick one of the objective's choices. What follows may depend on it. */
   DECIDE,
+
+  /** Carry the source's sealed goods to the objective's place. The source counts the delivery. */
+  CARRY,
 }

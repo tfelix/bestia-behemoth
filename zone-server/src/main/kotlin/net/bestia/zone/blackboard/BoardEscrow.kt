@@ -1,5 +1,6 @@
 package net.bestia.zone.blackboard
 
+import net.bestia.bnet.proto.OperationErrorProto.OpError
 import net.bestia.zone.blackboard.persistence.BlackboardPosting
 import net.bestia.zone.blackboard.persistence.BlackboardPostingRepository
 import net.bestia.zone.ecs.core.WorldView
@@ -39,29 +40,35 @@ class BoardEscrow(
 ) {
 
   /**
-   * Takes [pay] and [fee] from the poster's bag and opens the quest with the posting [postingOf] builds.
+   * Takes [pay] and [fee] from the poster's bag and opens the quest with the posting [postingOf] builds. A null
+   * posting undoes it all, for goods that could not be taken along.
    *
-   * @return false when the poster cannot afford it
+   * @return the refusal, or null once the quest is on the boards
    */
-  fun post(visit: BoardVisit, pay: Long, fee: Long, draft: QuestDraft, postingOf: (questId: Long) -> BlackboardPosting): Boolean {
-    val coinId = commodityItems.coinItemId() ?: return false
-    val paid = transactions.execute { status ->
+  fun post(visit: BoardVisit, pay: Long, fee: Long, draft: QuestDraft, postingOf: (questId: Long) -> BlackboardPosting?): OpError? {
+    val coinId = commodityItems.coinItemId() ?: return OpError.REQUEST_REFUSED
+    val refusal = transactions.execute { status ->
       if (!inventoryService.consumeAll(visit.masterId, listOf(coinId to (pay + fee).toInt()))) {
         status.setRollbackOnly()
-        return@execute false
+        return@execute OpError.BLACKBOARD_CANNOT_AFFORD
       }
       val quest = quests.create(draft)
-      postings.save(postingOf(quest.id))
-      true
+      val posting = postingOf(quest.id)
+      if (posting == null) {
+        status.setRollbackOnly()
+        return@execute OpError.REQUEST_REFUSED
+      }
+      postings.save(posting)
+      null
     }
-    if (paid != true) {
-      return false
+    if (refusal != null) {
+      return refusal
     }
 
     world.takeFromLive(visit.masterEntityId, ReservedItem.stack(coinId, (pay + fee).toInt(), weight = 0))
     world.read { reserve.charge(-fee.toDouble(), CoinSource.QUEST_FEE) }
 
-    return true
+    return null
   }
 
   /** Takes [coins] from [masterId]'s bag inside the caller's transaction. @return false when it holds too few */

@@ -95,7 +95,7 @@ class AssignedCommissionsTest {
 
   private val commissionExp = mockk<CommissionExp>(relaxed = true) { every { estimate(20, EFFORT) } returns 90 }
   private val commissions = AssignedCommissions(
-    quests, postings, escrow, commissionExp, mockk(relaxed = true), masters, world, config, transactions,
+    quests, postings, escrow, commissionExp, mockk(relaxed = true), mockk(relaxed = true), masters, world, config, transactions,
   )
 
   @Test
@@ -174,7 +174,7 @@ class AssignedCommissionsTest {
   fun `a job that runs out splits the collateral and sends the reward home`() {
     taken()
 
-    commissions.failOverdue(rows.single())
+    commissions.fail(rows.single())
 
     assertEquals(1_000 + 300, mailed[POSTER])
     assertEquals(300, mailed[ACCEPTER])

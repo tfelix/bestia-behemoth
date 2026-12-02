@@ -26,7 +26,7 @@ namespace Bnet {
           string.Concat(
             "CiVtZXNzYWdlcy9zeXN0ZW0vb3BlcmF0aW9uX2Vycm9yLnByb3RvEgRibmV0",
             "IjsKDk9wZXJhdGlvbkVycm9yEhsKBGNvZGUYASABKA4yDS5ibmV0Lk9wRXJy",
-            "b3ISDAoEYXJncxgCIAMoCSrJRAoHT3BFcnJvchIdChlNQVNURVJfTkFNRV9B",
+            "b3ISDAoEYXJncxgCIAMoCSrrRAoHT3BFcnJvchIdChlNQVNURVJfTkFNRV9B",
             "TFJFQURZX1RBS0VOEAASHgoaTUFTVEVSX01BWF9NQVNURVJTX1JFQUNIRUQQ",
             "ARIXChNNQVNURVJfSU5WQUxJRF9OQU1FEAISGAoUTUFTVEVSX0dFTkVSQUxf",
             "RVJST1IQAxIcChhFUVVJUF9TTE9UX05PVF9BVkFJTEFCTEUQBBIYChRFUVVJ",
@@ -220,9 +220,10 @@ namespace Bnet {
             "VklDRV9OT19ST09NEOADEhQKD0hBUlZFU1RFUl9MSU1JVBDhAxIcChdBTFRB",
             "Ul9JVEVNX0RPRVNfTk9UX0ZJVBDiAxIdChhBTFRBUl9JVEVNX0xFVkVMX1RP",
             "T19MT1cQ4wMSDwoKQUxUQVJfQlVTWRDkAxIQCgtRVUVTVF9UQUtFThDlAxIo",
-            "CiNDT01NSVNTSU9OX0NBTk5PVF9BRkZPUkRfQ09MTEFURVJBTBDmAyIECC4Q",
-            "LioSU0hPUF9UUkVBU1VSWV9GVUxMQiwKFW5ldC5iZXN0aWEuYm5ldC5wcm90",
-            "b0ITT3BlcmF0aW9uRXJyb3JQcm90b2IGcHJvdG8z"));
+            "CiNDT01NSVNTSU9OX0NBTk5PVF9BRkZPUkRfQ09MTEFURVJBTBDmAxIgChtU",
+            "UkFOU1BPUlRfUElDS19VUF9FTFNFV0hFUkUQ5wMiBAguEC4qElNIT1BfVFJF",
+            "QVNVUllfRlVMTEIsChVuZXQuYmVzdGlhLmJuZXQucHJvdG9CE09wZXJhdGlv",
+            "bkVycm9yUHJvdG9iBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Bnet.OpError), }, null, new pbr::GeneratedClrTypeInfo[] {
@@ -1452,6 +1453,10 @@ namespace Bnet {
     /// The master has too few coins for the collateral the commission asks.
     /// </summary>
     [pbr::OriginalName("COMMISSION_CANNOT_AFFORD_COLLATERAL")] CommissionCannotAffordCollateral = 486,
+    /// <summary>
+    /// A Transport's goods are picked up at the board of the town they were packed in.
+    /// </summary>
+    [pbr::OriginalName("TRANSPORT_PICK_UP_ELSEWHERE")] TransportPickUpElsewhere = 487,
   }
 
   #endregion

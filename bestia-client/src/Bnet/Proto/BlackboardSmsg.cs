@@ -25,21 +25,25 @@ namespace Bnet {
       byte[] descriptorData = global::System.Convert.FromBase64String(
           string.Concat(
             "CiRtZXNzYWdlcy9xdWVzdC9ibGFja2JvYXJkX3Ntc2cucHJvdG8SBGJuZXQa",
-            "Gm1lc3NhZ2VzL3F1ZXN0L3F1ZXN0LnByb3RvIv8BCg5CbGFja2JvYXJkU01T",
+            "Gm1lc3NhZ2VzL3F1ZXN0L3F1ZXN0LnByb3RvIsYCCg5CbGFja2JvYXJkU01T",
             "RxIXCg9ib2FyZF9lbnRpdHlfaWQYASABKAYSEgoKcGxhY2VfbmFtZRgCIAEo",
             "CRIbCgZxdWVzdHMYAyADKAsyCy5ibmV0LlF1ZXN0EiEKBHJ1bnMYBCADKAsy",
             "Ey5ibmV0LkJsYWNrYm9hcmRSdW4SFQoNb3Blbl9wb3N0aW5ncxgFIAEoDRIU",
             "CgxtYXhfcG9zdGluZ3MYBiABKA0SEgoKbWF4X2Ftb3VudBgHIAEoDRIWCg5t",
             "YXhfY29pbnNfZWFjaBgIIAEoAxInCgdub3RpY2VzGAkgAygLMhYuYm5ldC5C",
-            "bGFja2JvYXJkTm90aWNlIjIKDUJsYWNrYm9hcmRSdW4SDAoEZGF5cxgBIAEo",
-            "DRITCgtmZWVfcGVyY2VudBgCIAEoDSJdChBCbGFja2JvYXJkTm90aWNlEhAK",
-            "CGV2ZW50X2lkGAEgASgJEhIKCnBsYWNlX25hbWUYAiABKAkSCQoBeBgDIAEo",
-            "AxIJCgF5GAQgASgDEg0KBXN0YWdlGAUgASgNQiwKFW5ldC5iZXN0aWEuYm5l",
-            "dC5wcm90b0ITQmxhY2tib2FyZFNtc2dQcm90b2IGcHJvdG8z"));
+            "bGFja2JvYXJkTm90aWNlEjEKDGRlc3RpbmF0aW9ucxgKIAMoCzIbLmJuZXQu",
+            "QmxhY2tib2FyZERlc3RpbmF0aW9uEhIKCnNldHRsZW1lbnQYCyABKAUiOQoV",
+            "QmxhY2tib2FyZERlc3RpbmF0aW9uEhIKCnNldHRsZW1lbnQYASABKAUSDAoE",
+            "bmFtZRgCIAEoCSIyCg1CbGFja2JvYXJkUnVuEgwKBGRheXMYASABKA0SEwoL",
+            "ZmVlX3BlcmNlbnQYAiABKA0iXQoQQmxhY2tib2FyZE5vdGljZRIQCghldmVu",
+            "dF9pZBgBIAEoCRISCgpwbGFjZV9uYW1lGAIgASgJEgkKAXgYAyABKAMSCQoB",
+            "eRgEIAEoAxINCgVzdGFnZRgFIAEoDUIsChVuZXQuYmVzdGlhLmJuZXQucHJv",
+            "dG9CE0JsYWNrYm9hcmRTbXNnUHJvdG9iBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Bnet.QuestReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.BlackboardSMSG), global::Bnet.BlackboardSMSG.Parser, new[]{ "BoardEntityId", "PlaceName", "Quests", "Runs", "OpenPostings", "MaxPostings", "MaxAmount", "MaxCoinsEach", "Notices" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.BlackboardSMSG), global::Bnet.BlackboardSMSG.Parser, new[]{ "BoardEntityId", "PlaceName", "Quests", "Runs", "OpenPostings", "MaxPostings", "MaxAmount", "MaxCoinsEach", "Notices", "Destinations", "Settlement" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.BlackboardDestination), global::Bnet.BlackboardDestination.Parser, new[]{ "Settlement", "Name" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.BlackboardRun), global::Bnet.BlackboardRun.Parser, new[]{ "Days", "FeePercent" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.BlackboardNotice), global::Bnet.BlackboardNotice.Parser, new[]{ "EventId", "PlaceName", "X", "Y", "Stage" }, null, null, null, null)
           }));
@@ -95,6 +99,8 @@ namespace Bnet {
       maxAmount_ = other.maxAmount_;
       maxCoinsEach_ = other.maxCoinsEach_;
       notices_ = other.notices_.Clone();
+      destinations_ = other.destinations_.Clone();
+      settlement_ = other.settlement_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -215,6 +221,35 @@ namespace Bnet {
       get { return notices_; }
     }
 
+    /// <summary>Field number for the "destinations" field.</summary>
+    public const int DestinationsFieldNumber = 10;
+    private static readonly pb::FieldCodec<global::Bnet.BlackboardDestination> _repeated_destinations_codec
+        = pb::FieldCodec.ForMessage(82, global::Bnet.BlackboardDestination.Parser);
+    private readonly pbc::RepeatedField<global::Bnet.BlackboardDestination> destinations_ = new pbc::RepeatedField<global::Bnet.BlackboardDestination>();
+    /// <summary>
+    /// The towns a Transport may be sent to: every town with a post office.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public pbc::RepeatedField<global::Bnet.BlackboardDestination> Destinations {
+      get { return destinations_; }
+    }
+
+    /// <summary>Field number for the "settlement" field.</summary>
+    public const int SettlementFieldNumber = 11;
+    private int settlement_;
+    /// <summary>
+    /// The settlement this board stands in, 0 out in the wilds.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int Settlement {
+      get { return settlement_; }
+      set {
+        settlement_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -239,6 +274,8 @@ namespace Bnet {
       if (MaxAmount != other.MaxAmount) return false;
       if (MaxCoinsEach != other.MaxCoinsEach) return false;
       if(!notices_.Equals(other.notices_)) return false;
+      if(!destinations_.Equals(other.destinations_)) return false;
+      if (Settlement != other.Settlement) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -255,6 +292,8 @@ namespace Bnet {
       if (MaxAmount != 0) hash ^= MaxAmount.GetHashCode();
       if (MaxCoinsEach != 0L) hash ^= MaxCoinsEach.GetHashCode();
       hash ^= notices_.GetHashCode();
+      hash ^= destinations_.GetHashCode();
+      if (Settlement != 0) hash ^= Settlement.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -300,6 +339,11 @@ namespace Bnet {
         output.WriteInt64(MaxCoinsEach);
       }
       notices_.WriteTo(output, _repeated_notices_codec);
+      destinations_.WriteTo(output, _repeated_destinations_codec);
+      if (Settlement != 0) {
+        output.WriteRawTag(88);
+        output.WriteInt32(Settlement);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -337,6 +381,11 @@ namespace Bnet {
         output.WriteInt64(MaxCoinsEach);
       }
       notices_.WriteTo(ref output, _repeated_notices_codec);
+      destinations_.WriteTo(ref output, _repeated_destinations_codec);
+      if (Settlement != 0) {
+        output.WriteRawTag(88);
+        output.WriteInt32(Settlement);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -368,6 +417,10 @@ namespace Bnet {
         size += 1 + pb::CodedOutputStream.ComputeInt64Size(MaxCoinsEach);
       }
       size += notices_.CalculateSize(_repeated_notices_codec);
+      size += destinations_.CalculateSize(_repeated_destinations_codec);
+      if (Settlement != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeInt32Size(Settlement);
+      }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
       }
@@ -401,6 +454,10 @@ namespace Bnet {
         MaxCoinsEach = other.MaxCoinsEach;
       }
       notices_.Add(other.notices_);
+      destinations_.Add(other.destinations_);
+      if (other.Settlement != 0) {
+        Settlement = other.Settlement;
+      }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
 
@@ -454,6 +511,14 @@ namespace Bnet {
           }
           case 74: {
             notices_.AddEntriesFrom(input, _repeated_notices_codec);
+            break;
+          }
+          case 82: {
+            destinations_.AddEntriesFrom(input, _repeated_destinations_codec);
+            break;
+          }
+          case 88: {
+            Settlement = input.ReadInt32();
             break;
           }
         }
@@ -511,6 +576,252 @@ namespace Bnet {
             notices_.AddEntriesFrom(ref input, _repeated_notices_codec);
             break;
           }
+          case 82: {
+            destinations_.AddEntriesFrom(ref input, _repeated_destinations_codec);
+            break;
+          }
+          case 88: {
+            Settlement = input.ReadInt32();
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  /// <summary>
+  /// A town goods may be carried to.
+  /// </summary>
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class BlackboardDestination : pb::IMessage<BlackboardDestination>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<BlackboardDestination> _parser = new pb::MessageParser<BlackboardDestination>(() => new BlackboardDestination());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<BlackboardDestination> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Bnet.BlackboardSmsgReflection.Descriptor.MessageTypes[1]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public BlackboardDestination() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public BlackboardDestination(BlackboardDestination other) : this() {
+      settlement_ = other.settlement_;
+      name_ = other.name_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public BlackboardDestination Clone() {
+      return new BlackboardDestination(this);
+    }
+
+    /// <summary>Field number for the "settlement" field.</summary>
+    public const int SettlementFieldNumber = 1;
+    private int settlement_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int Settlement {
+      get { return settlement_; }
+      set {
+        settlement_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "name" field.</summary>
+    public const int NameFieldNumber = 2;
+    private string name_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string Name {
+      get { return name_; }
+      set {
+        name_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as BlackboardDestination);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(BlackboardDestination other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (Settlement != other.Settlement) return false;
+      if (Name != other.Name) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (Settlement != 0) hash ^= Settlement.GetHashCode();
+      if (Name.Length != 0) hash ^= Name.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (Settlement != 0) {
+        output.WriteRawTag(8);
+        output.WriteInt32(Settlement);
+      }
+      if (Name.Length != 0) {
+        output.WriteRawTag(18);
+        output.WriteString(Name);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (Settlement != 0) {
+        output.WriteRawTag(8);
+        output.WriteInt32(Settlement);
+      }
+      if (Name.Length != 0) {
+        output.WriteRawTag(18);
+        output.WriteString(Name);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (Settlement != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeInt32Size(Settlement);
+      }
+      if (Name.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(Name);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(BlackboardDestination other) {
+      if (other == null) {
+        return;
+      }
+      if (other.Settlement != 0) {
+        Settlement = other.Settlement;
+      }
+      if (other.Name.Length != 0) {
+        Name = other.Name;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 8: {
+            Settlement = input.ReadInt32();
+            break;
+          }
+          case 18: {
+            Name = input.ReadString();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 8: {
+            Settlement = input.ReadInt32();
+            break;
+          }
+          case 18: {
+            Name = input.ReadString();
+            break;
+          }
         }
       }
     }
@@ -536,7 +847,7 @@ namespace Bnet {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Bnet.BlackboardSmsgReflection.Descriptor.MessageTypes[1]; }
+      get { return global::Bnet.BlackboardSmsgReflection.Descriptor.MessageTypes[2]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -774,7 +1085,7 @@ namespace Bnet {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Bnet.BlackboardSmsgReflection.Descriptor.MessageTypes[2]; }
+      get { return global::Bnet.BlackboardSmsgReflection.Descriptor.MessageTypes[3]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]

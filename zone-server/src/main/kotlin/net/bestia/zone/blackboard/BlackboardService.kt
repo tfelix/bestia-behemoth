@@ -4,18 +4,18 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.bnet.proto.OperationErrorProto.OpError
 import net.bestia.zone.blackboard.persistence.BlackboardPosting
 import net.bestia.zone.blackboard.persistence.BlackboardPostingRepository
-import net.bestia.zone.ecs.core.World
+import net.bestia.zone.blackboard.transport.TransportCommissions
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.economy.CommodityItems
 import net.bestia.zone.item.container.InventoryService
 import net.bestia.zone.item.container.ReservedItem
-import net.bestia.zone.item.ecs.Equipment
 import net.bestia.zone.item.ecs.Inventory
 import net.bestia.zone.item.ecs.ItemTemplateRegistry
 import net.bestia.zone.item.ecs.grantToLive
 import net.bestia.zone.item.ecs.takeFromLive
 import net.bestia.zone.message.OperationErrorSMSG
 import net.bestia.zone.message.OutMessageProcessor
+import net.bestia.zone.postal.office.PostOffices
 import net.bestia.zone.postal.parcel.ParcelService
 import net.bestia.zone.quest.ObjectiveKind
 import net.bestia.zone.quest.ObjectiveScope
@@ -29,7 +29,6 @@ import net.bestia.zone.quest.QuestView
 import net.bestia.zone.quest.QuestsDeletedEvent
 import net.bestia.zone.text.TextArg
 import net.bestia.zone.text.TextRef
-import net.bestia.zone.util.EntityId
 import org.springframework.context.event.EventListener
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Service
@@ -53,6 +52,8 @@ class BlackboardService(
   private val escrow: BoardEscrow,
   private val assigned: AssignedCommissions,
   private val commissionExp: CommissionExp,
+  private val transports: TransportCommissions,
+  private val offices: PostOffices,
   private val levelHint: QuestLevelHint,
   private val world: WorldView,
   private val out: OutMessageProcessor,
@@ -73,6 +74,8 @@ class BlackboardService(
       is BlackboardRequest.Withdraw -> withdraw(visit.masterId, request.questId)
       is BlackboardRequest.Sign -> sign(visit, request.questId)
       is BlackboardRequest.HandIn -> handIn(visit, request)
+      is BlackboardRequest.PostTransport -> transports.post(visit, request)
+      BlackboardRequest.Deliver -> deliver(visit)
     }
     refusal?.let { out.sendToPlayer(visit.accountId, OperationErrorSMSG(it)) }
     out.sendToPlayer(visit.accountId, boardFor(visit))
@@ -96,18 +99,27 @@ class BlackboardService(
     val pay = request.amount * request.coinsEach
     val fee = BlackboardFees.feeFor(pay, feePercent)
     val draft = draftOf(visit, request)
-    val posted = escrow.post(visit, pay, fee, draft) { questId ->
+    return escrow.post(visit, pay, fee, draft) { questId ->
       BlackboardPosting(questId, visit.masterId, request.coinsEach, pay, fee, draft.deadline)
     }
-
-    return if (posted) null else OpError.BLACKBOARD_CANNOT_AFFORD
   }
 
   /** An open commission takes every signer; an assigned one goes to the first, against its collateral. */
   private fun sign(visit: BoardVisit, questId: Long): OpError? {
     val kind = postings.findByQuestId(questId)?.kind ?: return OpError.QUEST_CLOSED
 
-    return if (kind.assigned) assigned.sign(visit, questId) else quests.accept(visit.masterId, questId)
+    return when {
+      kind == CommissionKind.TRANSPORT -> transports.sign(visit, questId)
+      kind.assigned -> assigned.sign(visit, questId)
+      else -> quests.accept(visit.masterId, questId)
+    }
+  }
+
+  private fun deliver(visit: BoardVisit): OpError? {
+    val settlement = visit.settlement ?: return OpError.BLACKBOARD_NOTHING_TO_HAND_IN
+    val delivered = transports.deliver(visit.masterId, visit.masterEntityId, settlement)
+
+    return if (delivered > 0) null else OpError.BLACKBOARD_NOTHING_TO_HAND_IN
   }
 
   /**
@@ -149,7 +161,7 @@ class BlackboardService(
     }
     val wanted = quest.objectives.single()
     val itemId = wanted.itemId ?: return OpError.REQUEST_REFUSED
-    val piles = world.read { handablePiles(this, visit.masterEntityId, itemId) }
+    val piles = world.read { looseCopiesOf(this, visit.masterEntityId, itemId) }
     if (piles.isEmpty()) {
       return OpError.BLACKBOARD_NOTHING_TO_HAND_IN
     }
@@ -206,21 +218,13 @@ class BlackboardService(
     return HandedIn(goods, pay)
   }
 
-  /** What may be handed in: loose copies of [itemId], not gear being worn. */
-  private fun handablePiles(world: World, masterEntityId: EntityId, itemId: Long): List<Inventory.Item> {
-    val worn = world.get(masterEntityId, Equipment::class)
-    val held = world.get(masterEntityId, Inventory::class)?.getItems() ?: return emptyList()
-
-    return held.filter { it.itemId == itemId && !it.equipped && worn?.isWorn(it.uniqueId) != true }
-  }
-
   @Scheduled(fixedDelay = 60 * 1000L)
   fun settleDue() {
     val now = clock.instant()
     transactions.executeWithoutResult {
       postings.findAllBySettledFalseAndClosesAtBefore(now).forEach { settle(it, QuestStatus.WITHDRAWN) }
       postings.findAllBySettledFalseAndDeadlineBefore(now).forEach { posting ->
-        if (posting.accepterMasterId != null) assigned.failOverdue(posting) else settle(posting, QuestStatus.EXPIRED)
+        if (posting.accepterMasterId != null) assigned.fail(posting) else settle(posting, QuestStatus.EXPIRED)
       }
     }
   }
@@ -244,7 +248,9 @@ class BlackboardService(
 
     val notices = visit.boardAt?.let { eventNotices?.postedAt(it.x, it.y) }.orEmpty()
 
-    return BlackboardSMSG(visit.boardEntityId, visit.placeName, listed, terms, notices)
+    val destinations = world.read { offices.standingOffices() }.map { BlackboardSMSG.Destination(it.settlement, it.name) }
+
+    return BlackboardSMSG(visit.boardEntityId, visit.placeName, listed, terms, notices, destinations, visit.settlement)
   }
 
   private fun settle(posting: BlackboardPosting, status: QuestStatus) {
