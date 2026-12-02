@@ -188,8 +188,8 @@ const _SERVICE_COLOURS := {
 	"ATONEMENT_SHRINE": Color(0.90, 0.88, 1.0),
 }
 
-## The picture per service kind. A kind with none - one the server added since - is drawn as its outline in
-## [constant _SERVICE_SHAPES], or as a plain coin.
+## The picture per service kind. A kind with none - one the server added since - is drawn as a plain coin in its
+## ink.
 ##
 ## Drawn by this view rather than baked into the tile like a town's symbol is, because a service is live: a
 ## baked icon would outlive the building it marks, and could not be selected, filtered or shown as closed.
@@ -206,15 +206,7 @@ const _SERVICE_ICONS := {
 	"EMPYRITE_SEED": preload("res://Game/UI/Map/Icons/service_empyrite_seed.png"),
 	"STRONGHOLD": preload("res://Game/UI/Map/Icons/service_stronghold.png"),
 	"WORLD_EVENT": preload("res://Game/UI/Map/Icons/service_world_event.png"),
-}
-
-## Outlines for the kinds that have no icon yet, as points around the centre at radius one, screen y down.
-const _SERVICE_SHAPES := {
-	# An altar stone on its dais.
-	"ATONEMENT_SHRINE": [
-		Vector2(-0.45, -1.2), Vector2(0.45, -1.2), Vector2(0.45, 0.4), Vector2(1.1, 0.4), Vector2(1.1, 1.0),
-		Vector2(-1.1, 1.0), Vector2(-1.1, 0.4), Vector2(-0.45, 0.4),
-	],
+	"ATONEMENT_SHRINE": preload("res://Game/UI/Map/Icons/service_atonement_shrine.png"),
 }
 
 ## Edge of a service icon on screen, in pixels.
@@ -223,9 +215,9 @@ const SERVICE_ICON_PIXELS := 16.0
 ## The point of an icon that sits on the spot it marks, in fractions of its size: most are centred on it.
 const _ICON_CENTRE := Vector2(0.5, 0.5)
 
-## An outline drawn in place of an icon, as a fraction of [constant SERVICE_ICON_PIXELS], with the dark rim
+## The coin drawn in place of a missing icon, as a fraction of [constant SERVICE_ICON_PIXELS], with the dark rim
 ## drawn under it so it reads over any tile.
-const _SERVICE_SHAPE_RADIUS := 0.28
+const _SERVICE_COIN_RADIUS := 0.28
 const _SERVICE_RIM := 1.5
 
 ## The ring around the selected service, in the selected label's ink.
@@ -1252,19 +1244,9 @@ static func draw_service_glyph(
 		draw_icon(canvas, icon, at, edge, _ICON_CENTRE, dim)
 		return
 
-	var radius := edge * _SERVICE_SHAPE_RADIUS
-	var fill := service_colour(kind) * dim
-	var rim := _MARKER_OUTLINE * dim
-	var shape: Array = _SERVICE_SHAPES.get(kind, [])
-	if shape.is_empty():
-		canvas.draw_circle(at, radius + _SERVICE_RIM, rim)
-		canvas.draw_circle(at, radius, fill)
-		return
-
-	# Scaled about the centre rather than inset: these are all convex enough that the larger copy is a rim of
-	# near enough even width.
-	canvas.draw_colored_polygon(_shape_at(shape, at, radius + _SERVICE_RIM), rim)
-	canvas.draw_colored_polygon(_shape_at(shape, at, radius), fill)
+	var radius := edge * _SERVICE_COIN_RADIUS
+	canvas.draw_circle(at, radius + _SERVICE_RIM, _MARKER_OUTLINE * dim)
+	canvas.draw_circle(at, radius, service_colour(kind) * dim)
 
 
 ## Draws [param icon] [param edge] pixels square, with its point [param anchor] - in fractions of its size - on
@@ -1282,13 +1264,6 @@ static func draw_icon(
 ## The ink a service kind is drawn in, so whatever else shows one - the compass - shows it in the same colour.
 static func service_colour(kind: String) -> Color:
 	return _SERVICE_COLOURS.get(kind, _LABEL_COLOUR)
-
-
-static func _shape_at(shape: Array, at: Vector2, radius: float) -> PackedVector2Array:
-	var points := PackedVector2Array()
-	for point: Vector2 in shape:
-		points.append(at + point * radius)
-	return points
 
 
 ## Whether [param service] is open at [param hour] of the in-game day.
