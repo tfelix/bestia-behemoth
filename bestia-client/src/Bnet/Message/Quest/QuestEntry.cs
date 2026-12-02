@@ -32,6 +32,9 @@ namespace BestiaBehemothClient.Bnet.Message.Quest
     [Export] public bool Taken { get; set; }
     [Export] public long Stake { get; set; }
     [Export] public int JobMinutes { get; set; }
+
+    /// <summary>The bestia that works this quest for the master; empty when the master does.</summary>
+    [Export] public string WorkerName { get; set; } = "";
     [Export] public Godot.Collections.Array<QuestObjectiveEntry> Objectives { get; set; } = [];
     [Export] public Godot.Collections.Array<QuestRewardEntry> Rewards { get; set; } = [];
 
@@ -52,7 +55,8 @@ namespace BestiaBehemothClient.Bnet.Message.Quest
         Assigned = proto.Assigned,
         Taken = proto.Taken,
         Stake = proto.Stake,
-        JobMinutes = (int)proto.JobMinutes
+        JobMinutes = (int)proto.JobMinutes,
+        WorkerName = proto.WorkerName
       };
       foreach (var objective in proto.Objectives)
       {
