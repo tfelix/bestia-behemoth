@@ -10,6 +10,10 @@ extends Resource
 ## points at nothing.
 @export var step_targets: Array[StringName] = [&""]
 
+## A step moves on by itself once its next step's target is on screen: a step that asks to open a window ends
+## when the window opens.
+@export var advance_when_next_shows := false
+
 ## Shown even in the middle of a fight, for a hint about surviving that fight.
 @export var urgent := false
 
