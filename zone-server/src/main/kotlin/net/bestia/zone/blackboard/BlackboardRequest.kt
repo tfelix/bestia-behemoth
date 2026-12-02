@@ -32,6 +32,9 @@ sealed interface BlackboardRequest {
 
   data class PostOutlawBounty(val masterName: String, val reward: Long, val days: Int) : BlackboardRequest
 
+  /** The issuer hires a guard for its own trip to [destination]. */
+  data class PostBodyguard(val destination: Int, val reward: Long, val days: Int, val jobMinutes: Int) : BlackboardRequest
+
   /** Hands over every Transport crate the master carries for this board's town. */
   data object Deliver : BlackboardRequest
 
@@ -49,6 +52,7 @@ sealed interface BlackboardRequest {
         "postSpeciesBounty" -> postSpeciesBounty(args)
         "postLairBounty" -> postLairBounty(args)
         "postOutlawBounty" -> postOutlawBounty(args)
+        "postBodyguard" -> postBodyguard(args)
         else -> null
       }
     }
@@ -67,6 +71,15 @@ sealed interface BlackboardRequest {
       val days = args.long(ScriptArgKeys.DAYS)?.takeIf { it in 1..Int.MAX_VALUE.toLong() } ?: return null
 
       return PostSpeciesBounty(speciesId, amount.toInt(), coinsEach, days.toInt())
+    }
+
+    private fun postBodyguard(args: ScriptArgs): PostBodyguard? {
+      val destination = args.long(ScriptArgKeys.DESTINATION)?.takeIf { it in 0..Int.MAX_VALUE.toLong() } ?: return null
+      val reward = args.long(ScriptArgKeys.REWARD) ?: return null
+      val days = args.long(ScriptArgKeys.DAYS)?.takeIf { it in 1..Int.MAX_VALUE.toLong() } ?: return null
+      val jobMinutes = args.long(ScriptArgKeys.JOB_MINUTES)?.takeIf { it in 1..Int.MAX_VALUE.toLong() } ?: return null
+
+      return PostBodyguard(destination.toInt(), reward, days.toInt(), jobMinutes.toInt())
     }
 
     private fun postOutlawBounty(args: ScriptArgs): PostOutlawBounty? {
