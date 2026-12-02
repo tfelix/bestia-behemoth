@@ -282,7 +282,9 @@ func _update_exp(exp: int, required_exp_next_level: int) -> void:
 
 ## What tutorial hints may point at: the vitals, the weight, and each menu button as `menu_<name>`.
 func tutorial_targets() -> Dictionary[StringName, Control]:
-	var targets: Dictionary[StringName, Control] = {&"vitals": _health_bar.get_parent(), &"weight": _weight_label}
+	var targets: Dictionary[StringName, Control] = {
+		&"vitals": _health_bar.get_parent(), &"stamina": _stamina_bar, &"weight": _weight_label,
+	}
 	for button_name: String in _MENU_HOTKEYS:
 		targets[StringName("menu_" + button_name.to_lower())] = _menu.get_node(button_name)
 	return targets
