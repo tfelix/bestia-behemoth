@@ -72,6 +72,8 @@ enum class SkillId {
   M_FOUNDER,
   M_TRADE_POST_OWNER,
   M_TRADE_AGREEMENT,
+  // Read when a Trader's goods spill, so a thief pays more honor. See net.bestia.zone.honor.HonorableCitizen.
+  M_HONORABLE_CITIZEN,
   // FishingCatalogue: its rank raises the catch level cap.
   M_FISHING,
 

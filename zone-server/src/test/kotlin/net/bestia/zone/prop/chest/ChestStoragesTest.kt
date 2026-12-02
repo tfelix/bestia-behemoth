@@ -3,9 +3,11 @@ package net.bestia.zone.prop.chest
 import io.mockk.every
 import io.mockk.mockk
 import net.bestia.zone.config.WorldRulesConfig
+import net.bestia.zone.ecs.core.World
 import net.bestia.zone.ecs.core.testWorld
 import net.bestia.zone.entity.StaticEntityKind
 import net.bestia.zone.geometry.Vec3L
+import net.bestia.zone.honor.HonorableCitizen
 import net.bestia.zone.item.container.ItemHolder
 import net.bestia.zone.item.ecs.ChestStorage
 import net.bestia.zone.item.ecs.SlotStorage
@@ -17,7 +19,6 @@ import net.bestia.zone.item.stat.ItemStatCatalog
 import net.bestia.zone.prop.PlayerStructureRegistry
 import net.bestia.zone.prop.StructureEntry
 import org.junit.jupiter.api.Test
-import java.util.concurrent.TimeUnit
 import kotlin.test.assertEquals
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
@@ -27,12 +28,15 @@ class ChestStoragesTest {
   private val world = testWorld()
   private val structures = mockk<PlayerStructureRegistry> {
     every { of(CHEST_ID) } returns StructureEntry(
-      CHEST_ID, StaticEntityKind.CHEST, ownerMasterId = 9L, ownerAccountId = OWNER, position = Vec3L(5, 5, 0), yaw = 0f
+      CHEST_ID, StaticEntityKind.CHEST, ownerMasterId = OWNER_MASTER, ownerAccountId = OWNER, position = Vec3L(5, 5, 0), yaw = 0f
     )
+  }
+  private val honorableCitizen = mockk<HonorableCitizen> {
+    every { spillOnTick(OWNER_MASTER, any()) } answers { secondArg<World.(Int) -> Unit>().invoke(world, OWNER_LEVEL) }
   }
   private val sut = ChestStorages(
     structures, mockk(), ItemStatCatalog(), LootItemEntitySpawner(WorldRulesConfig(tickRate = 20), mockk(relaxed = true)),
-    world,
+    honorableCitizen,
   )
 
   @Test
@@ -41,17 +45,16 @@ class ChestStoragesTest {
     val second = world.createEntity { id -> sut.furnish(this, id, CHEST_ID) }
 
     assertSame(world.get(first, Inventory::class), world.get(second, Inventory::class))
-    assertEquals(ChestStorage(CHEST_ID, ownerMasterId = 9L, ownerAccountId = OWNER), world.get(second, ChestStorage::class))
+    assertEquals(ChestStorage(CHEST_ID, ownerMasterId = OWNER_MASTER, ownerAccountId = OWNER), world.get(second, ChestStorage::class))
     assertEquals(ItemHolder.Chest(CHEST_ID), world.get(second, SlotStorage::class)?.holder)
   }
 
   @Test
-  fun `a fallen chest spills every pile as its owner's property`() {
+  fun `a fallen chest spills every pile as its owner's property, with the owner's Honorable Citizen`() {
     sut.contentsOf(CHEST_ID).addItem(Inventory.Item(itemId = 40L, amount = 7))
     sut.contentsOf(CHEST_ID).addItem(Inventory.Item(itemId = 11L, amount = 1, uniqueId = 77L, itemLevel = 34))
 
-    sut.spill(CHEST_ID, OWNER, Vec3L(5, 5, 0))
-    world.runPostedUntil(System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(50))
+    sut.spill(CHEST_ID, OWNER_MASTER, OWNER, Vec3L(5, 5, 0))
 
     val lying = world.query(GroundItemStack::class, SpilledProperty::class)
       .map { get<GroundItemStack>() to get<SpilledProperty>() }
@@ -59,11 +62,14 @@ class ChestStoragesTest {
     assertEquals(77L, lying.single { (stack, _) -> stack.itemId == 11L }.first.uniqueId)
     assertEquals(34, lying.single { (stack, _) -> stack.itemId == 11L }.second.itemLevel)
     assertTrue(lying.all { (_, spilled) -> spilled.ownerAccountId == OWNER })
+    assertTrue(lying.all { (_, spilled) -> spilled.ownerHonorableCitizen == OWNER_LEVEL })
     assertTrue(sut.contentsOf(CHEST_ID).isEmpty(), "the chest is forgotten")
   }
 
   private companion object {
     const val CHEST_ID = 5L
     const val OWNER = 3L
+    const val OWNER_MASTER = 9L
+    const val OWNER_LEVEL = 4
   }
 }
