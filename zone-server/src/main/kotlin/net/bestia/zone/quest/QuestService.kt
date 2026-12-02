@@ -95,6 +95,11 @@ class QuestService(
   }
 
   @Transactional(readOnly = true)
+  fun isAssigned(questId: Long): Boolean {
+    return quests.findByIdOrNull(questId)?.assigned == true
+  }
+
+  @Transactional(readOnly = true)
   fun objectivesOf(questId: Long): List<QuestObjective> {
     return quests.findByIdOrNull(questId)?.objectives.orEmpty()
   }

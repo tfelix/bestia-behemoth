@@ -28,11 +28,17 @@ class BountyKillObserver(
   override val writes: ComponentClassSet = emptySet()
 
   override fun onKill(world: World, kill: KillFact) {
+    val onLair = kill.denFeatureId?.let(bounties::ofLair).orEmpty()
     val open = bounties.ofSpecies(kill.speciesId)
-    if (open.isEmpty()) {
+    if (open.isEmpty() && onLair.isEmpty()) {
       return
     }
     val shares = masterShares(world, kill)
+
+    if (onLair.isNotEmpty()) {
+      val byMaster = shares.mapKeys { it.key.masterId }
+      onLair.forEach { questId -> jobs.submit(questId) { commissions.lairKilled(questId, byMaster) } }
+    }
 
     for (bounty in open) {
       val killerPlace = shares.keys.firstOrNull()?.let { world.get(it.entityId, Place::class)?.place }

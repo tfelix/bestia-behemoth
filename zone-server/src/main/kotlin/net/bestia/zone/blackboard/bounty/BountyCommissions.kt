@@ -3,6 +3,7 @@ package net.bestia.zone.blackboard.bounty
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.bnet.proto.OperationErrorProto.OpError
 import net.bestia.zone.bestia.BestiaCatalogue
+import net.bestia.zone.blackboard.AssignedCommissions
 import net.bestia.zone.blackboard.BlackboardConfig
 import net.bestia.zone.blackboard.BlackboardFees
 import net.bestia.zone.blackboard.BlackboardRequest
@@ -13,6 +14,8 @@ import net.bestia.zone.blackboard.CommissionKind
 import net.bestia.zone.blackboard.persistence.BlackboardPosting
 import net.bestia.zone.blackboard.persistence.BlackboardPostingRepository
 import net.bestia.zone.compendium.CompendiumStore
+import net.bestia.zone.ecs.core.WorldView
+import net.bestia.zone.entity.observe.WorldTarget
 import net.bestia.zone.quest.ObjectiveKind
 import net.bestia.zone.quest.ObjectiveScope
 import net.bestia.zone.quest.QuestArea
@@ -24,6 +27,7 @@ import net.bestia.zone.quest.QuestService
 import net.bestia.zone.quest.QuestStatus
 import net.bestia.zone.text.TextArg
 import net.bestia.zone.text.TextRef
+import net.bestia.zone.worldboss.WorldBossLairService
 import org.springframework.stereotype.Service
 import org.springframework.transaction.support.TransactionTemplate
 import java.time.Clock
@@ -41,10 +45,112 @@ class BountyCommissions(
   private val commissionExp: CommissionExp,
   private val compendium: CompendiumStore,
   private val species: BestiaCatalogue,
+  private val assigned: AssignedCommissions,
+  private val lairs: WorldBossLairService,
+  private val world: WorldView,
   private val config: BlackboardConfig,
   private val transactions: TransactionTemplate,
   private val clock: Clock = Clock.systemUTC(),
 ) {
+
+  /** A world boss the viewer may put a bounty on: one it has seen, still alive in its lair. */
+  data class KnownLair(val featureId: Long, val speciesId: Long, val x: Long, val y: Long)
+
+  fun knownLairs(masterId: Long): List<KnownLair> {
+    val standing = world.read { lairs.lairs.filterNot { lairs.isSlain(it.identity.featureId) } }
+
+    return standing
+      .filter { compendium.hasSeen(masterId, it.bestiaId) }
+      .map { KnownLair(it.identity.featureId, it.bestiaId, it.position.x, it.position.y) }
+  }
+
+  fun postLair(visit: BoardVisit, request: BlackboardRequest.PostLairBounty): OpError? {
+    val lair = knownLairs(visit.masterId).firstOrNull { it.featureId == request.lairFeatureId }
+    val feePercent = config.feePercentByDays[request.days]
+    if (lair == null || feePercent == null || request.reward !in 1..config.maxCoinsEach * config.maxAmount) {
+      LOG.warn { "Master ${visit.masterId} sent an impossible lair bounty: $request" }
+      return OpError.REQUEST_REFUSED
+    }
+    if (postings.countByPosterMasterIdAndSettledFalse(visit.masterId) >= config.maxOpenPerMaster) {
+      return OpError.BLACKBOARD_POSTING_LIMIT
+    }
+
+    val level = species.byId(lair.speciesId).levelMin + config.bountyBossLevelBonus
+    val draft = QuestDraft(
+      origin = QuestOrigin.BLACKBOARD,
+      title = TextRef(LAIR_TITLE_KEY, mapOf("species" to TextArg.Species(lair.speciesId))),
+      suggestedLevel = level,
+      deadline = clock.instant().plus(Duration.ofDays(request.days.toLong())),
+      objectives = listOf(
+        QuestObjective(
+          ObjectiveKind.KILL, ObjectiveScope.SHARED, 1, speciesId = lair.speciesId, target = WorldTarget.lair(lair.featureId),
+        ),
+      ),
+      rewards = emptyList(),
+      poster = QuestDraft.Poster(visit.masterId, visit.masterName),
+    )
+
+    val jobMinutes = request.jobMinutes
+    if (jobMinutes != null) {
+      val terms = AssignedCommissions.Terms(
+        CommissionKind.BOUNTY, request.reward, request.days, Duration.ofMinutes(jobMinutes.toLong()), level,
+        config.bountyBossSeconds, draft,
+      )
+      return assigned.post(visit, terms)
+    }
+
+    val exp = commissionExp.estimate(level, config.bountyBossSeconds)
+    val open = draft.copy(
+      rewards = listOf(QuestReward(QuestReward.Kind.COINS, request.reward), QuestReward(QuestReward.Kind.EXP, exp.toLong())),
+    )
+    val fee = BlackboardFees.feeFor(request.reward, feePercent)
+
+    return escrow.post(visit, request.reward, fee, open) { questId ->
+      BlackboardPosting(questId, visit.masterId, coinsEach = 0, payLeft = request.reward, feePaid = fee, open.deadline, kind = CommissionKind.BOUNTY)
+    }
+  }
+
+  /**
+   * The boss of a lair bounty died. [shares] is every master's share of the damage. An assigned bounty pays its
+   * accepter when it dealt the most; an open one splits the reward among the signers by their shares.
+   */
+  fun lairKilled(questId: Long, shares: Map<Long, Float>) {
+    val earned = transactions.execute {
+      val posting = postings.findLockedByQuestId(questId)?.takeUnless { it.settled } ?: return@execute emptyMap()
+      val accepter = posting.accepterMasterId
+      if (quests.isAssigned(questId)) {
+        val top = shares.maxByOrNull { it.value }?.key
+        if (accepter != null && top == accepter) assigned.complete(questId) else assigned.targetGone(posting)
+        return@execute emptyMap()
+      }
+
+      val signers = quests.acceptersOf(questId)
+      val signerShares = shares.filterKeys { it in signers }
+      val total = signerShares.values.sum()
+      if (signerShares.isEmpty() || total <= 0f) {
+        assigned.targetGone(posting)
+        return@execute emptyMap()
+      }
+      val split = splitByShare(posting.payLeft, signerShares.mapValues { it.value / total })
+      split.forEach { (masterId, coins) -> escrow.payIntoBag(masterId, coins) }
+      quests.end(questId, QuestStatus.COMPLETED)
+      posting.payLeft = 0
+      posting.settled = true
+      signerShares.mapValues { it.value / total }
+    }.orEmpty()
+
+    val exp = quests.expRewardOf(questId)
+    earned.forEach { (masterId, share) -> commissionExp.pay(masterId, questId, (exp * share).toInt()) }
+  }
+
+  /** Floors every part and gives the coins that rounding leaves over to the largest share, so the pot is paid out whole. */
+  private fun splitByShare(pot: Long, shares: Map<Long, Float>): Map<Long, Long> {
+    val parts = shares.mapValues { (_, share) -> (pot * share).toLong() }.toMutableMap()
+    val top = shares.maxBy { it.value }.key
+    parts[top] = parts.getValue(top) + (pot - parts.values.sum())
+
+    return parts
+  }
 
   fun postSpecies(visit: BoardVisit, request: BlackboardRequest.PostSpeciesBounty): OpError? {
     val feePercent = config.feePercentByDays[request.days]
@@ -116,5 +222,6 @@ class BountyCommissions(
     val LOG = KotlinLogging.logger { }
 
     const val SPECIES_TITLE_KEY = "QUEST_BOUNTY_SPECIES_TITLE"
+    const val LAIR_TITLE_KEY = "QUEST_BOUNTY_LAIR_TITLE"
   }
 }

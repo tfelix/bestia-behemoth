@@ -22,6 +22,8 @@ class BountyKillObserverTest {
   private val bounties = mockk<OpenBounties> {
     every { ofSpecies(WOLF) } returns listOf(OpenBounties.SpeciesBounty(QUEST, QuestArea.Around(0, 0, 100), signers = setOf(ALICE, BOB)))
     every { ofSpecies(BEAR) } returns emptyList()
+    every { ofLair(any()) } returns emptyList()
+    every { ofLair(LAIR) } returns listOf(LAIR_QUEST)
   }
   private val commissions = mockk<BountyCommissions>(relaxed = true)
   private val masters = mockk<MasterEntityResolver> { every { masterEntityOf(any(), any()) } answers { secondArg() } }
@@ -50,8 +52,15 @@ class BountyKillObserverTest {
     verify(exactly = 0) { commissions.recordKill(any(), any()) }
   }
 
-  private fun kill(species: Long, at: Vec3L, shares: Map<Long, Float>): KillFact {
-    return KillFact(species, at, shares.keys, level = 10, boss = false, damageShares = shares)
+  @Test
+  fun `a world boss's death hands every master's share to its lair bounties`() {
+    observer.onKill(world, kill(BEAR, Vec3L(0, 0, 0), mapOf(alice to 0.25f, carol to 0.75f), den = LAIR))
+
+    verify { commissions.lairKilled(LAIR_QUEST, mapOf(ALICE to 0.25f, CAROL to 0.75f)) }
+  }
+
+  private fun kill(species: Long, at: Vec3L, shares: Map<Long, Float>, den: Long? = null): KillFact {
+    return KillFact(species, at, shares.keys, level = 10, boss = den != null, denFeatureId = den, damageShares = shares)
   }
 
   private companion object {
@@ -61,5 +70,7 @@ class BountyKillObserverTest {
     const val ALICE = 1L
     const val BOB = 2L
     const val CAROL = 5L
+    const val LAIR = 600L
+    const val LAIR_QUEST = 8L
   }
 }

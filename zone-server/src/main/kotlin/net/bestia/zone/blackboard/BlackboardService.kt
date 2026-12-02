@@ -78,6 +78,7 @@ class BlackboardService(
       is BlackboardRequest.HandIn -> handIn(visit, request)
       is BlackboardRequest.PostTransport -> transports.post(visit, request)
       is BlackboardRequest.PostSpeciesBounty -> bounties.postSpecies(visit, request)
+      is BlackboardRequest.PostLairBounty -> bounties.postLair(visit, request)
       BlackboardRequest.Deliver -> deliver(visit)
     }
     refusal?.let { out.sendToPlayer(visit.accountId, OperationErrorSMSG(it)) }
@@ -113,7 +114,7 @@ class BlackboardService(
 
     return when {
       kind == CommissionKind.TRANSPORT -> transports.sign(visit, questId)
-      kind.assigned -> assigned.sign(visit, questId)
+      quests.isAssigned(questId) -> assigned.sign(visit, questId)
       else -> quests.accept(visit.masterId, questId)
     }
   }
@@ -253,7 +254,9 @@ class BlackboardService(
 
     val destinations = world.read { offices.standingOffices() }.map { BlackboardSMSG.Destination(it.settlement, it.name) }
 
-    return BlackboardSMSG(visit.boardEntityId, visit.placeName, listed, terms, notices, destinations, visit.settlement)
+    val lairs = bounties.knownLairs(visit.masterId)
+
+    return BlackboardSMSG(visit.boardEntityId, visit.placeName, listed, terms, notices, destinations, visit.settlement, lairs)
   }
 
   private fun settle(posting: BlackboardPosting, status: QuestStatus) {

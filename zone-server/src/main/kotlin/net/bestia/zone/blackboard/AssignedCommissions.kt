@@ -75,7 +75,6 @@ class AssignedCommissions(
    * @return the refusal, or null when the commission is on the boards
    */
   fun post(visit: BoardVisit, terms: Terms, stow: (BlackboardPosting) -> BlackboardPosting? = { it }): OpError? {
-    require(terms.kind.assigned) { "${terms.kind} is not an assigned commission" }
     val feePercent = config.feePercentByDays[terms.days]
     val isPossible = feePercent != null && terms.reward in 1..config.maxCoinsEach * config.maxAmount &&
       terms.jobTime >= config.minJobTime && terms.jobTime <= config.maxJobTime
@@ -178,6 +177,19 @@ class AssignedCommissions(
     quests.end(posting.questId, QuestStatus.FAILED)
     escrow.mail(posting.posterMasterId, posting.payLeft + toIssuer)
     escrow.mail(accepter, posting.collateral - toIssuer)
+    cargo.unload(posting)
+    settle(posting)
+  }
+
+  /**
+   * What the job was about is gone without the accepter's fault, such as a boss somebody else killed. The reward
+   * goes home and the accepter gets its collateral back.
+   */
+  @Transactional
+  fun targetGone(posting: BlackboardPosting) {
+    quests.end(posting.questId, QuestStatus.SUPERSEDED)
+    escrow.mail(posting.posterMasterId, posting.payLeft)
+    posting.accepterMasterId?.let { escrow.mail(it, posting.collateral) }
     cargo.unload(posting)
     settle(posting)
   }
