@@ -10,6 +10,9 @@ import net.bestia.zone.battle.status.StatusValues
 import net.bestia.zone.entity.ecs.EntityVisual
 import net.bestia.zone.entity.ecs.VisualKind
 import net.bestia.zone.identity.ecs.Master
+import net.bestia.zone.identity.ecs.OwnedBestia
+import net.bestia.worldgen.climate.WeatherKind
+import net.bestia.worldgen.climate.WeatherState
 import net.bestia.zone.world.mana.ManaTier
 import net.bestia.zone.world.mana.ManaTiers
 import net.bestia.worldgen.climate.Temperature
@@ -126,6 +129,48 @@ class EnvironmentalExposureSystemTest {
   }
 
   @Test
+  fun `an owned bestia is in its element in liked weather only while comfortable, and a wild one never`() {
+    val statusEffects = mockk<StatusEffectService>(relaxed = true)
+    val weighing = EnvironmentalExposureSystem(
+      weatherOf(15.0, WeatherKind.RAIN), readyChunks(), ExposureConfig(), mockk(relaxed = true), WorldRulesConfig(tickRate = 20),
+      statusEffects = statusEffects,
+      speciesComfort = { if (it == SNOW_SPECIES) ComfortWindow(-40.0, 5.0) else ComfortWindow(-40.0, 40.0) },
+      speciesTaste = { WeatherTaste(likes = setOf(WeatherKind.RAIN)) },
+    )
+    val rainWorld = testWorld(systems = listOf(weighing))
+    val comfortable = rainWorld.ownedBestia(PLAIN_SPECIES)
+    val tooWarm = rainWorld.ownedBestia(SNOW_SPECIES)
+    val wild = rainWorld.exhausted().also { rainWorld.add(it, EntityVisual(VisualKind.BESTIA, PLAIN_SPECIES)) }
+
+    repeat(weighing.periodTicks.toInt()) { rainWorld.tick(DELTA) }
+
+    verify { statusEffects.applyEffect(any(), comfortable, StatusEffectId.IN_ITS_ELEMENT, 1) }
+    verify(exactly = 0) { statusEffects.applyEffect(any(), tooWarm, StatusEffectId.IN_ITS_ELEMENT, any()) }
+    verify(exactly = 0) { statusEffects.applyEffect(any(), wild, StatusEffectId.IN_ITS_ELEMENT, any()) }
+  }
+
+  @Test
+  fun `a roof hides disliked weather, but not a mana storm`() {
+    val roofed = Vec3L(10, 10, 0)
+    for ((kind, felt) in listOf(WeatherKind.RAIN to false, WeatherKind.MANA_STORM to true)) {
+      val statusEffects = mockk<StatusEffectService>(relaxed = true)
+      val weighing = EnvironmentalExposureSystem(
+        weatherOf(15.0, kind), readyChunks(), ExposureConfig(), mockk(relaxed = true), WorldRulesConfig(tickRate = 20),
+        statusEffects = statusEffects, roofs = { it == roofed },
+        speciesTaste = { WeatherTaste(dislikes = setOf(WeatherKind.RAIN, WeatherKind.MANA_STORM)) },
+      )
+      val weatherWorld = testWorld(systems = listOf(weighing))
+      val underRoof = weatherWorld.ownedBestia(PLAIN_SPECIES, at = roofed)
+      val outside = weatherWorld.ownedBestia(PLAIN_SPECIES, at = Vec3L(20, 10, 0))
+
+      repeat(weighing.periodTicks.toInt()) { weatherWorld.tick(DELTA) }
+
+      verify { statusEffects.applyEffect(any(), outside, StatusEffectId.UNEASY, 1) }
+      verify(exactly = if (felt) 1 else 0) { statusEffects.applyEffect(any(), underRoof, StatusEffectId.UNEASY, 1) }
+    }
+  }
+
+  @Test
   fun `a roof keeps the storm's cold off and the open sky does not`() {
     val weather = coldAt(-15.0)
     every { weather.underRoofAt(any(), any(), any()) } returns WeatherAt(0, mockk(relaxed = true), Temperature(airCelsius = 15.0))
@@ -200,6 +245,13 @@ class EnvironmentalExposureSystemTest {
     }
   }
 
+  private fun World.ownedBestia(speciesId: Long, at: Vec3L = Vec3L(10, 10, 0)): EntityId {
+    return exhausted(at = at).also { id ->
+      add(id, EntityVisual(VisualKind.BESTIA, speciesId))
+      add(id, OwnedBestia(masterId = 1L, playerBestiaId = id))
+    }
+  }
+
   private fun statsOf(vitality: Int, willpower: Int): CombatStats {
     val values = StatusValues(
       strength = 0, vitality = vitality, intelligence = 0, agility = 0, willpower = willpower, dexterity = 0
@@ -221,10 +273,14 @@ class EnvironmentalExposureSystemTest {
   }
 
   private fun coldAt(celsius: Double): WeatherService {
+    return weatherOf(celsius, WeatherKind.CLEAR)
+  }
+
+  private fun weatherOf(celsius: Double, kind: WeatherKind): WeatherService {
     val weather = mockk<WeatherService>()
     every { weather.at(any(), any(), any()) } returns WeatherAt(
       regionId = 0,
-      state = mockk(relaxed = true),
+      state = mockk<WeatherState>(relaxed = true) { every { this@mockk.kind } returns kind },
       temperature = Temperature(airCelsius = celsius)
     )
 

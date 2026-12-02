@@ -237,6 +237,13 @@ class Bestia(
   @Column(name = "comfort_max_celsius")
   var comfortMaxCelsius: Double? = null,
 
+  /** Weather kinds, comma-separated like [habitat], that this species likes and dislikes. Empty for none. */
+  @Column(name = "weather_likes", nullable = false)
+  var weatherLikes: String = "",
+
+  @Column(name = "weather_dislikes", nullable = false)
+  var weatherDislikes: String = "",
+
   /** What Runic Etching binds out of this species. Null for a species no essence comes from, such as a boss today. */
   @Embedded
   var essence: EssenceDefinition? = null

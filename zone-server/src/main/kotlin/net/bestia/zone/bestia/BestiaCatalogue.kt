@@ -7,6 +7,9 @@ import net.bestia.zone.bestia.persistence.BestiaSkillRepository
 import net.bestia.zone.bestia.persistence.LearnedSkill
 import net.bestia.zone.weather.ComfortWindow
 import net.bestia.zone.weather.SpeciesComfort
+import net.bestia.zone.weather.SpeciesWeatherTaste
+import net.bestia.zone.weather.WeatherTaste
+import net.bestia.worldgen.climate.WeatherKind
 
 /**
  * The species catalogue, read once instead of per creature.
@@ -41,7 +44,7 @@ import net.bestia.zone.weather.SpeciesComfort
 class BestiaCatalogue(
   private val bestiaRepository: BestiaRepository,
   private val bestiaSkillRepository: BestiaSkillRepository,
-) : SpeciesComfort {
+) : SpeciesComfort, SpeciesWeatherTaste {
 
   /**
    * Sorted by id, because `WildSpawnerService` draws a species from this list by index against a seeded
@@ -83,6 +86,21 @@ class BestiaCatalogue(
     val high = species.comfortMaxCelsius ?: return null
 
     return ComfortWindow(low, high)
+  }
+
+  override fun weatherTasteOf(speciesId: Long): WeatherTaste? {
+    return weatherTastes[speciesId]
+  }
+
+  // Parsed once: exposure asks for every owned bestia on every weighing.
+  private val weatherTastes: Map<Long, WeatherTaste> by lazy {
+    ordered
+      .filter { it.weatherLikes.isNotEmpty() || it.weatherDislikes.isNotEmpty() }
+      .associate { it.id to WeatherTaste(weatherKindsOf(it.weatherLikes), weatherKindsOf(it.weatherDislikes)) }
+  }
+
+  private fun weatherKindsOf(names: String): Set<WeatherKind> {
+    return names.split(',').filter { it.isNotEmpty() }.map { WeatherKind.valueOf(it) }.toSet()
   }
 
   // Loaded as plain values, because the cached species cannot load its own `skills`.
