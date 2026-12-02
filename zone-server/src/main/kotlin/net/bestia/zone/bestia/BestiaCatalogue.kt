@@ -5,6 +5,8 @@ import net.bestia.zone.bestia.persistence.Bestia
 import net.bestia.zone.bestia.persistence.BestiaRepository
 import net.bestia.zone.bestia.persistence.BestiaSkillRepository
 import net.bestia.zone.bestia.persistence.LearnedSkill
+import net.bestia.zone.weather.ComfortWindow
+import net.bestia.zone.weather.SpeciesComfort
 
 /**
  * The species catalogue, read once instead of per creature.
@@ -39,7 +41,7 @@ import net.bestia.zone.bestia.persistence.LearnedSkill
 class BestiaCatalogue(
   private val bestiaRepository: BestiaRepository,
   private val bestiaSkillRepository: BestiaSkillRepository,
-) {
+) : SpeciesComfort {
 
   /**
    * Sorted by id, because `WildSpawnerService` draws a species from this list by index against a seeded
@@ -73,6 +75,14 @@ class BestiaCatalogue(
   /** Like [byId], for a caller that has its own answer for an unknown species. */
   fun find(id: Long): Bestia? {
     return byId[id]
+  }
+
+  override fun comfortWindowOf(speciesId: Long): ComfortWindow? {
+    val species = find(speciesId) ?: return null
+    val low = species.comfortMinCelsius ?: return null
+    val high = species.comfortMaxCelsius ?: return null
+
+    return ComfortWindow(low, high)
   }
 
   // Loaded as plain values, because the cached species cannot load its own `skills`.

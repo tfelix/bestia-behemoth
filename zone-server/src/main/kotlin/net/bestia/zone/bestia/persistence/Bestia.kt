@@ -227,6 +227,16 @@ class Bestia(
   @Column(name = "temperature_max_celsius")
   var temperatureMaxCelsius: Double? = null,
 
+  /**
+   * Live air temperature in degrees Celsius this species bears without losing stamina, or null for a master's
+   * window. Wider than the spawn window, because that one is a yearly mean and this one meets cold nights.
+   */
+  @Column(name = "comfort_min_celsius")
+  var comfortMinCelsius: Double? = null,
+
+  @Column(name = "comfort_max_celsius")
+  var comfortMaxCelsius: Double? = null,
+
   /** What Runic Etching binds out of this species. Null for a species no essence comes from, such as a boss today. */
   @Embedded
   var essence: EssenceDefinition? = null
