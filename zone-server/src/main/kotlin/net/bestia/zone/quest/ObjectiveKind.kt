@@ -21,4 +21,7 @@ enum class ObjectiveKind {
 
   /** Carry the source's sealed goods to the objective's place. The source counts the delivery. */
   CARRY,
+
+  /** See somebody safely to the objective's place. The source tells when they arrived. */
+  ARRIVE,
 }
