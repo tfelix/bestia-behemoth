@@ -35,7 +35,8 @@ class CatalogController(private val zone: ZoneClient) {
 
   /**
    * [habitat] holds biome names, empty for any land; [inCompendium] is false for species the compendium leaves out.
-   * [size] is SMALL, MEDIUM or BIG and [weightKg] the body weight in kilograms.
+   * [size] is SMALL, MEDIUM or BIG and [weightKg] the body weight in kilograms. Without a comfort window the
+   * species bears the weather like a master.
    */
   data class Species(
     val id: Long,
@@ -47,7 +48,13 @@ class CatalogController(private val zone: ZoneClient) {
     val inCompendium: Boolean,
     val size: String,
     val weightKg: Int,
+    val comfortMinCelsius: Double?,
+    val comfortMaxCelsius: Double?,
+    val weather: Weather,
   )
+
+  /** Weather kind names, like CLEAR or MANA_STORM. They only change how fast the species rests. */
+  data class Weather(val likes: List<String>, val dislikes: List<String>)
 
   data class Catalog(val version: String, val items: List<Item>, val bestias: List<Species>)
 
@@ -78,10 +85,17 @@ class CatalogController(private val zone: ZoneClient) {
     val catalog = Catalog(
       data.version,
       data.items.map { Item(it.id, it.identifier, it.type, it.weight, it.equipSlot, it.stackable) },
-      data.bestias.map { Species(it.id, it.identifier, it.kind, it.element, it.level, it.habitat, it.inCompendium, it.size, it.weightKg) },
+      data.bestias.map(::speciesOf),
     )
     cached = Instant.now() to catalog
     return catalog
+  }
+
+  private fun speciesOf(row: ZoneAnswer.CatalogData.Species): Species {
+    return Species(
+      row.id, row.identifier, row.kind, row.element, row.level, row.habitat, row.inCompendium, row.size, row.weightKg,
+      row.comfortMinCelsius, row.comfortMaxCelsius, Weather(row.weatherLikes, row.weatherDislikes),
+    )
   }
 
   private companion object {

@@ -179,6 +179,8 @@ sealed interface ZoneAnswer {
     /**
      * [habitat] holds biome names, empty for any land. [inCompendium] is false for townsfolk and test creatures.
      * [size] is SMALL, MEDIUM or BIG; [weightKg] is the body weight with the size default already applied.
+     * The comfort window is null for a species that bears the weather like a master. [weatherLikes] and
+     * [weatherDislikes] hold weather kind names.
      */
     data class Species(
       val id: Long,
@@ -190,6 +192,10 @@ sealed interface ZoneAnswer {
       val inCompendium: Boolean,
       val size: String,
       val weightKg: Int,
+      val comfortMinCelsius: Double? = null,
+      val comfortMaxCelsius: Double? = null,
+      val weatherLikes: List<String> = emptyList(),
+      val weatherDislikes: List<String> = emptyList(),
     )
   }
 

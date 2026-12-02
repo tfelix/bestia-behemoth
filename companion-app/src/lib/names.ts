@@ -23,6 +23,11 @@ export function biomeName(biome: string): string {
 	return names[`BIOME_${biome}`] ?? biome.toLowerCase().replace(/_/g, ' ');
 }
 
+/** A weather kind's name, from general.csv's `WEATHER_KIND_<KIND>`: "heavy rain", "mana storm". */
+export function weatherName(kind: string): string {
+	return names[`WEATHER_KIND_${kind}`] ?? kind.toLowerCase().replace(/_/g, ' ');
+}
+
 /** What a job means to a player, in the words of the game's Bestia orders. */
 export const JOB_TEXT: Record<string, { name: string; text: string }> = {
 	GUARD: { name: 'Guard', text: 'Roams around where it was left and drives off anything hostile that comes near.' },
