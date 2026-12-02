@@ -2,6 +2,7 @@ package net.bestia.zone.blackboard.bounty
 
 import net.bestia.zone.ecs.core.ComponentClassSet
 import net.bestia.zone.ecs.core.World
+import net.bestia.zone.entity.observe.CatchObserver
 import net.bestia.zone.entity.observe.KillFact
 import net.bestia.zone.entity.observe.KillObserver
 import net.bestia.zone.identity.MasterEntityResolver
@@ -13,8 +14,9 @@ import net.bestia.zone.place.ecs.Place
 import org.springframework.stereotype.Component
 
 /**
- * Pays species bounties on the tick: the signer who dealt the most damage to the bestia earns the kill. A bestia's
- * damage counts for its master. The pay itself is written off the tick.
+ * Pays bounties on the tick: the signer who dealt the most damage to the bestia earns it, whoever landed the last
+ * hit or set the trap - a catch ends a target like a kill. A bestia's damage counts for its master. The pay itself
+ * is written off the tick.
  */
 @Component
 class BountyKillObserver(
@@ -22,10 +24,14 @@ class BountyKillObserver(
   private val commissions: BountyCommissions,
   private val masters: MasterEntityResolver,
   private val jobs: AsyncJobExecutor,
-) : KillObserver {
+) : KillObserver, CatchObserver {
 
   override val reads: ComponentClassSet = setOf(Master::class, Account::class, OwnedBestia::class, Place::class)
   override val writes: ComponentClassSet = emptySet()
+
+  override fun onCaught(world: World, catch: KillFact) {
+    onKill(world, catch)
+  }
 
   override fun onKill(world: World, kill: KillFact) {
     val onLair = kill.denFeatureId?.let(bounties::ofLair).orEmpty()

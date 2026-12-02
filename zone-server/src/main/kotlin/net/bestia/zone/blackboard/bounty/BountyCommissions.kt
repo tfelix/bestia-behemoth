@@ -185,16 +185,16 @@ class BountyCommissions(
   }
 
   /**
-   * The boss of a lair bounty died. [shares] is every master's share of the damage. An assigned bounty pays its
-   * accepter when it dealt the most; an open one splits the reward among the signers by their shares.
+   * The boss of a lair bounty died or was caught. [shares] is every master's share of the damage. Like an MVP: an
+   * open bounty pays its whole reward to the signer who dealt the most, and every signer who hit it earns EXP by its
+   * share. An assigned bounty pays its accepter if it hit the boss at all.
    */
   fun lairKilled(questId: Long, shares: Map<Long, Float>) {
     val earned = transactions.execute {
       val posting = postings.findLockedByQuestId(questId)?.takeUnless { it.settled } ?: return@execute emptyMap()
       val accepter = posting.accepterMasterId
       if (quests.isAssigned(questId)) {
-        val top = shares.maxByOrNull { it.value }?.key
-        if (accepter != null && top == accepter) assigned.complete(questId) else assigned.targetGone(posting)
+        if (accepter != null && accepter in shares) assigned.complete(questId) else assigned.targetGone(posting)
         return@execute emptyMap()
       }
 
@@ -205,8 +205,8 @@ class BountyCommissions(
         assigned.targetGone(posting)
         return@execute emptyMap()
       }
-      val split = splitByShare(posting.payLeft, signerShares.mapValues { it.value / total })
-      split.forEach { (masterId, coins) -> escrow.payIntoBag(masterId, coins) }
+      val mvp = signerShares.maxBy { it.value }.key
+      escrow.payIntoBag(mvp, posting.payLeft)
       quests.end(questId, QuestStatus.COMPLETED)
       posting.payLeft = 0
       posting.settled = true
@@ -217,14 +217,7 @@ class BountyCommissions(
     earned.forEach { (masterId, share) -> commissionExp.pay(masterId, questId, (exp * share).toInt()) }
   }
 
-  /** Floors every part and gives the coins that rounding leaves over to the largest share, so the pot is paid out whole. */
-  private fun splitByShare(pot: Long, shares: Map<Long, Float>): Map<Long, Long> {
-    val parts = shares.mapValues { (_, share) -> (pot * share).toLong() }.toMutableMap()
-    val top = shares.maxBy { it.value }.key
-    parts[top] = parts.getValue(top) + (pot - parts.values.sum())
 
-    return parts
-  }
 
   fun postSpecies(visit: BoardVisit, request: BlackboardRequest.PostSpeciesBounty): OpError? {
     val feePercent = config.feePercentByDays[request.days]
