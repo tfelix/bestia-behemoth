@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://Game/UI/Tutorial/hint_card.gd" id="7_card"]
 [ext_resource type="FontFile" path="res://Theme/LilitaOne-Regular.ttf" id="8_lilita"]
 [ext_resource type="Script" path="res://Game/UI/Tutorial/first_steps_triggers.gd" id="9_first"]
+[ext_resource type="Script" path="res://Game/UI/Tutorial/first_hour_triggers.gd" id="10_hour"]
 [ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/first_enemy.tres" id="first_enemy_hint"]
 [ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/bow_quiver.tres" id="bow_quiver_hint"]
 [ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/loot.tres" id="loot_hint"]
@@ -17,6 +18,16 @@
 [ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/talk_npc.tres" id="talk_npc_hint"]
 [ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/buff.tres" id="buff_hint"]
 [ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/debuff.tres" id="debuff_hint"]
+[ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/night_torch.tres" id="night_torch_hint"]
+[ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/craft_torch.tres" id="craft_torch_hint"]
+[ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/level_up.tres" id="level_up_hint"]
+[ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/chat_unlocked.tres" id="chat_unlocked_hint"]
+[ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/chat_locked.tres" id="chat_locked_hint"]
+[ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/stamina_low.tres" id="stamina_low_hint"]
+[ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/weight.tres" id="weight_hint"]
+[ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/death.tres" id="death_hint"]
+[ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/exposure.tres" id="exposure_hint"]
+[ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/map.tres" id="map_hint"]
 
 [node name="TutorialCoach" type="Control"]
 layout_mode = 3
@@ -27,7 +38,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_coach")
-hints = Array[ExtResource("2_hint")]([ExtResource("3_hud"), ExtResource("4_move"), ExtResource("first_enemy_hint"), ExtResource("bow_quiver_hint"), ExtResource("loot_hint"), ExtResource("inventory_hint"), ExtResource("low_hp_hint"), ExtResource("talk_npc_hint"), ExtResource("buff_hint"), ExtResource("debuff_hint")])
+hints = Array[ExtResource("2_hint")]([ExtResource("3_hud"), ExtResource("4_move"), ExtResource("first_enemy_hint"), ExtResource("bow_quiver_hint"), ExtResource("loot_hint"), ExtResource("inventory_hint"), ExtResource("low_hp_hint"), ExtResource("talk_npc_hint"), ExtResource("buff_hint"), ExtResource("debuff_hint"), ExtResource("night_torch_hint"), ExtResource("craft_torch_hint"), ExtResource("level_up_hint"), ExtResource("chat_unlocked_hint"), ExtResource("chat_locked_hint"), ExtResource("stamina_low_hint"), ExtResource("weight_hint"), ExtResource("death_hint"), ExtResource("exposure_hint"), ExtResource("map_hint")])
 
 [node name="PulseRing" type="Control" parent="."]
 unique_name_in_owner = true
@@ -134,3 +145,6 @@ layout_mode = 2
 
 [node name="FirstStepsTriggers" type="Node" parent="."]
 script = ExtResource("9_first")
+
+[node name="FirstHourTriggers" type="Node" parent="."]
+script = ExtResource("10_hour")

@@ -335,6 +335,11 @@ func _register_tutorial_targets() -> void:
 	targets[&"equipment"] = equipment
 	targets[&"shortcuts"] = _shortcuts
 	targets[&"buff_list"] = $BuffList
+	targets[&"chat_input"] = _chat.chat_input
+	targets[&"minimap"] = _minimap
+	targets[&"map_overlay"] = _map_overlay
+	targets[&"weather"] = _weather
+	targets[&"respawn"] = $Death/Panel/CenterContainer/PanelContainer/VBoxContainer/RespawnButton
 	for target_id in targets:
 		_tutorial_coach.register_target(target_id, targets[target_id])
 
