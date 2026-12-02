@@ -2,9 +2,9 @@ package net.bestia.zone.prop.chest
 
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.ecs.core.World
-import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.entity.StaticEntityKind
 import net.bestia.zone.geometry.Vec3L
+import net.bestia.zone.honor.HonorableCitizen
 import net.bestia.zone.item.ecs.ChestStorage
 import net.bestia.zone.item.ecs.SlotStorage
 import net.bestia.zone.item.ecs.Inventory
@@ -29,7 +29,7 @@ class ChestStorages(
   private val rows: PlayerStructureRepository,
   private val itemStats: ItemStatCatalog,
   private val lootItems: LootItemEntitySpawner,
-  private val worldView: WorldView,
+  private val honorableCitizen: HonorableCitizen,
 ) {
 
   private val contentsByStructureId = HashMap<Long, Inventory>()
@@ -63,16 +63,16 @@ class ChestStorages(
    * structure row; the copies it held live on as ground items. Posted, so the drops happen outside the system
    * that saw the chest fall.
    */
-  fun spill(structureId: Long, ownerAccountId: AccountId?, at: Vec3L) {
+  fun spill(structureId: Long, ownerMasterId: Long, ownerAccountId: AccountId?, at: Vec3L) {
     val contents = contentsByStructureId.remove(structureId)?.getItems() ?: return
 
-    worldView.post {
+    honorableCitizen.spillOnTick(ownerMasterId) { ownerLevel ->
       contents.forEach { item ->
         val lying = lootItems.spawnLootItem(
           this, itemId = item.itemId, amount = item.amount, pos = at, uniqueId = item.uniqueId,
           provenance = item.provenance,
         )
-        add(lying, SpilledProperty(itemLevelOf(item), ownerAccountId))
+        add(lying, SpilledProperty(itemLevelOf(item), ownerAccountId, ownerLevel))
       }
     }
 

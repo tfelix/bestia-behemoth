@@ -44,6 +44,18 @@ class SpilledPropertyPickupTest {
   }
 
   @Test
+  fun `taking from a Trader's fallen chest costs as much more as their Honorable Citizen says`() {
+    val goods = world.createEntity { id ->
+      add(id, SpilledProperty(itemLevel = 1, ownerAccountId = ACCOUNT + 1, ownerHonorableCitizen = 3))
+      add(id, Position.fromVec3(Vec3L(4, 5, 6)))
+    }
+
+    rule.onPickUp(world, thief, goods)
+
+    verify { honorEvents.stole(world, thief, StolenTier.of(1), Vec3L(4, 5, 6), ownerHonorableCitizen = 3) }
+  }
+
+  @Test
   fun `taking back the goods of your own fallen chest costs nothing`() {
     val goods = world.createEntity { id ->
       add(id, SpilledProperty(itemLevel = 34, ownerAccountId = ACCOUNT))
