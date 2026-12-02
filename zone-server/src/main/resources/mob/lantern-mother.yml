@@ -37,6 +37,7 @@ learnset:
 habitat: [BOG]
 temperature-min: -10
 temperature-max: 18
+weather: { likes: [FOG] }
 spawn-weight: 100
 boss: true
 status-immunities: [STUN, FROZEN, STONING, FEARED, CONFUSED, CONTROLLED]
