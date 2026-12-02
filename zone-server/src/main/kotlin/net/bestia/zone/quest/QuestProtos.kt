@@ -15,6 +15,10 @@ fun QuestView.toProto(): QuestProto.Quest {
     .setPosterName(posterName)
     .setStage(stage)
     .setWonBy(wonBy ?: "")
+    .setAssigned(assigned)
+    .setTaken(taken)
+    .setStake(stake)
+    .setJobMinutes(jobTime?.toMinutes()?.toInt() ?: 0)
   objectives.forEach { quest.addObjectives(it.toProto()) }
   rewards.forEach { quest.addRewards(it.toProto()) }
 
@@ -67,6 +71,7 @@ private fun QuestStatus.toProto(): QuestProto.QuestStatus {
     QuestStatus.EXPIRED -> QuestProto.QuestStatus.QUEST_STATUS_EXPIRED
     QuestStatus.WITHDRAWN -> QuestProto.QuestStatus.QUEST_STATUS_WITHDRAWN
     QuestStatus.SUPERSEDED -> QuestProto.QuestStatus.QUEST_STATUS_SUPERSEDED
+    QuestStatus.FAILED -> QuestProto.QuestStatus.QUEST_STATUS_FAILED
   }
 }
 

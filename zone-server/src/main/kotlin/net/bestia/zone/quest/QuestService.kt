@@ -18,6 +18,7 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.Clock
 import java.time.Duration
+import java.time.Instant
 
 /**
  * The quests sources make and the logs of the masters who took them. Sources decide what a quest asks and when it
@@ -47,6 +48,9 @@ class QuestService(
         posterMasterId = draft.poster?.masterId,
         posterName = draft.poster?.name ?: draft.issuer,
         createdAt = clock.instant(),
+        assigned = draft.assigned,
+        stake = draft.stake,
+        jobTime = draft.jobTime,
       )
     )
     events.publishEvent(QuestChangedEvent(quest.id))
@@ -58,27 +62,68 @@ class QuestService(
   @Transactional
   fun accept(masterId: Long, questId: Long): OpError? {
     val quest = quests.findByIdOrNull(questId) ?: return OpError.QUEST_CLOSED
+    if (quest.assigned) {
+      LOG.warn { "Master $masterId tried to accept assigned quest $questId without taking it on" }
+      return OpError.REQUEST_REFUSED
+    }
+
+    return refusalToAccept(masterId, quest) ?: run {
+      enter(masterId, quest)
+      null
+    }
+  }
+
+  /**
+   * Gives an assigned quest to [masterId] alone. Its deadline becomes the end of the job, counted from now. Joins
+   * the caller's transaction, so a source takes the stake and assigns as one change.
+   *
+   * @return the refusal, or null when the quest is now [masterId]'s.
+   */
+  @Transactional
+  fun assign(masterId: Long, questId: Long): OpError? {
+    val quest = quests.findLocked(questId) ?: return OpError.QUEST_CLOSED
+    val jobTime = requireNotNull(quest.jobTime) { "Quest $questId is not assigned" }
+    refusalToAccept(masterId, quest)?.let { return it }
+    if (entries.findAllByQuestId(questId).isNotEmpty()) {
+      return OpError.QUEST_TAKEN
+    }
+
+    quest.deadline = clock.instant().plus(jobTime)
+    enter(masterId, quest)
+
+    return null
+  }
+
+  @Transactional(readOnly = true)
+  fun deadlineOf(questId: Long): Instant? {
+    return quests.findByIdOrNull(questId)?.deadline
+  }
+
+  private fun refusalToAccept(masterId: Long, quest: Quest): OpError? {
     if (quest.status != QuestStatus.OPEN) {
       return OpError.QUEST_CLOSED
     }
-    if (quest.posterMasterId == masterId || entries.findByMasterIdAndQuestId(masterId, questId) != null) {
-      LOG.warn { "Master $masterId tried to accept quest $questId it already holds or posted" }
+    if (quest.posterMasterId == masterId || entries.findByMasterIdAndQuestId(masterId, quest.id) != null) {
+      LOG.warn { "Master $masterId tried to accept quest ${quest.id} it already holds or posted" }
       return OpError.REQUEST_REFUSED
     }
     if (entries.countByMasterId(masterId) >= config.logCapacity) {
       return OpError.QUEST_LOG_FULL
     }
 
+    return null
+  }
+
+  private fun enter(masterId: Long, quest: Quest) {
     val entry = entries.save(QuestLogEntry(masterId, quest, clock.instant(), counts = quest.objectives.map { 0 }))
-    events.publishEvent(QuestChangedEvent(questId))
+    events.publishEvent(QuestChangedEvent(quest.id))
     val tracked = trackedOf(entry)
     afterCommit { live.track(masterId, tracked) }
-
-    return null
   }
 
   /**
    * Takes the quest out of [masterId]'s log: an accepted quest is dropped, an ended one it posted is cleared.
+   * Dropping an assigned quest that still runs fails it for its poster, and its source settles the stake.
    *
    * @return false when there was nothing [masterId] may remove, such as a posted quest still running.
    */
@@ -86,6 +131,12 @@ class QuestService(
   fun abandon(masterId: Long, questId: Long): Boolean {
     val entry = entries.findByMasterIdAndQuestId(masterId, questId)
     if (entry != null) {
+      val quest = entry.quest
+      if (quest.assigned && entry.takesWork) {
+        quest.end(QuestStatus.FAILED, clock.instant())
+        events.publishEvent(AssignedQuestDroppedEvent(questId, masterId))
+        events.publishEvent(QuestChangedEvent(questId))
+      }
       entries.delete(entry)
       afterCommit { live.untrack(listOf(masterId), questId) }
       return true
@@ -307,12 +358,15 @@ class QuestService(
     val taken = entries.findAllByMasterId(masterId).associateBy { it.quest.id }
     val open = quests.findAllByOriginAndStatusIn(origin, QuestStatus.entries.filter { it.takesWork })
 
+    val takenByOthers = open.filter { it.assigned && it.id !in taken }.map { it.id }
+      .let { ids -> if (ids.isEmpty()) emptySet() else entries.findAllByQuestIdIn(ids).map { it.quest.id }.toSet() }
+
     return open.map { quest ->
       val entry = taken[quest.id]
       when {
         entry != null -> QuestView.accepted(entry)
-        quest.posterMasterId == masterId -> QuestView.posted(quest)
-        else -> QuestView.offered(quest)
+        quest.posterMasterId == masterId -> QuestView.posted(quest, taken = quest.id in takenByOthers)
+        else -> QuestView.offered(quest, taken = quest.id in takenByOthers)
       }
     }
   }
@@ -330,7 +384,7 @@ class QuestService(
 
     return quests.findByIdOrNull(questId)
       ?.takeIf { it.posterMasterId == masterId && !it.posterCleared }
-      ?.let { QuestView.posted(it) }
+      ?.let { QuestView.posted(it, taken = it.assigned && entries.findAllByQuestId(it.id).isNotEmpty()) }
   }
 
   /** The masters whose logs show the quest: everyone who accepted it, and its poster. */
