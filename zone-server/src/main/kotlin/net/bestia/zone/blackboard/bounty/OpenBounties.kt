@@ -2,6 +2,7 @@ package net.bestia.zone.blackboard.bounty
 
 import net.bestia.zone.blackboard.CommissionKind
 import net.bestia.zone.blackboard.persistence.BlackboardPostingRepository
+import net.bestia.zone.entity.observe.WorldTarget
 import net.bestia.zone.persistence.AsyncJobExecutor
 import net.bestia.zone.quest.ObjectiveKind
 import net.bestia.zone.quest.QuestArea
@@ -29,8 +30,15 @@ class OpenBounties(
   @Volatile
   private var bySpecies: Map<Long, List<SpeciesBounty>> = emptyMap()
 
+  /** The bounties on each world boss, by the feature id of its lair. */
+  @Volatile
+  private var byLair: Map<Long, List<Long>> = emptyMap()
+
   /** Read on the tick. */
   fun ofSpecies(speciesId: Long): List<SpeciesBounty> = bySpecies[speciesId].orEmpty()
+
+  /** The quests that pay for the boss of lair [featureId]. Read on the tick. */
+  fun ofLair(featureId: Long): List<Long> = byLair[featureId].orEmpty()
 
   @EventListener(ApplicationReadyEvent::class)
   fun onReady() {
@@ -43,12 +51,14 @@ class OpenBounties(
   }
 
   fun refresh() {
-    bySpecies = postings.findAllByKindAndSettledFalse(CommissionKind.BOUNTY)
-      .mapNotNull { posting ->
-        val kill = quests.objectivesOf(posting.questId).singleOrNull { it.kind == ObjectiveKind.KILL } ?: return@mapNotNull null
-        val speciesId = kill.speciesId ?: return@mapNotNull null
-        speciesId to SpeciesBounty(posting.questId, kill.area, quests.acceptersOf(posting.questId))
-      }
+    val kills = postings.findAllByKindAndSettledFalse(CommissionKind.BOUNTY).mapNotNull { posting ->
+      quests.objectivesOf(posting.questId).singleOrNull { it.kind == ObjectiveKind.KILL }?.let { posting.questId to it }
+    }
+    val (onLairs, onSpecies) = kills.partition { (_, kill) -> kill.target?.kind == WorldTarget.Kind.LAIR }
+
+    byLair = onLairs.groupBy({ (_, kill) -> kill.target!!.key.toLong() }, { (questId, _) -> questId })
+    bySpecies = onSpecies
+      .mapNotNull { (questId, kill) -> kill.speciesId?.let { it to SpeciesBounty(questId, kill.area, quests.acceptersOf(questId)) } }
       .groupBy({ it.first }, { it.second })
   }
 

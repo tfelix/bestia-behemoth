@@ -59,6 +59,9 @@ class WorldBossLairService(
 
   fun isLair(featureId: Long): Boolean = featureId in denByLair
 
+  /** Tick thread only, like the rest of this. */
+  fun isSlain(featureId: Long): Boolean = featureId in slain
+
   /** Boot only. Places a dormant den at every lair whose boss players have not killed. */
   fun placeDens(world: World) {
     loadSlain()
