@@ -59,6 +59,13 @@ class BountyKillObserverTest {
     verify { commissions.lairKilled(LAIR_QUEST, mapOf(ALICE to 0.25f, CAROL to 0.75f)) }
   }
 
+  @Test
+  fun `a catch ends a bounty target like a kill`() {
+    observer.onCaught(world, kill(WOLF, Vec3L(10, 10, 0), mapOf(alice to 0.4f, bob to 0.6f)))
+
+    verify(exactly = 1) { commissions.recordKill(QUEST, BOB) }
+  }
+
   private fun kill(species: Long, at: Vec3L, shares: Map<Long, Float>, den: Long? = null): KillFact {
     return KillFact(species, at, shares.keys, level = 10, boss = den != null, denFeatureId = den, damageShares = shares)
   }
