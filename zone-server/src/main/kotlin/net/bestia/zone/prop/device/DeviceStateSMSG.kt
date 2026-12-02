@@ -22,6 +22,7 @@ data class DeviceStateSMSG(
         .setCapacity(input.capacity)
         .setUniqueId(input.uniqueId)
         .setTakeable(input.takeable)
+        .apply { input.egg?.let(::setEgg) }
         .build()
     }
     val jobs = view.jobs.map { job ->

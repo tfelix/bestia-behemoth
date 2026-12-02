@@ -44,7 +44,6 @@ namespace BestiaBehemothClient.Bnet.Message
       [Envelope.MessageOneofCase.DeviceState] = e => Device.DeviceStateSMSG.FromProto(e.DeviceState),
       [Envelope.MessageOneofCase.StorageOpened] = e => Inventory.StorageOpenedSMSG.FromProto(e.StorageOpened),
       [Envelope.MessageOneofCase.BreedingFarm] = e => Breeding.BreedingFarmSMSG.FromProto(e.BreedingFarm),
-      [Envelope.MessageOneofCase.Incubator] = e => Breeding.IncubatorSMSG.FromProto(e.Incubator),
       [Envelope.MessageOneofCase.BestiaAiConfig] = e => Master.BestiaAiConfigSMSG.FromProto(e.BestiaAiConfig),
       [Envelope.MessageOneofCase.OrderBook] = e => Master.OrderBookSMSG.FromProto(e.OrderBook),
       [Envelope.MessageOneofCase.BestiaEgg] = e => Breeding.BestiaEggSMSG.FromProto(e.BestiaEgg),

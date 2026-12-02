@@ -3,6 +3,7 @@ package net.bestia.zone.breeding
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import net.bestia.bnet.proto.OperationErrorProto.OpError
 import net.bestia.zone.account.OwnedBestiaPolicyViolationException
 import net.bestia.zone.battle.status.IndividualValues
 import net.bestia.zone.bestia.Sex
@@ -26,6 +27,7 @@ import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.persistence.AsyncJobExecutor
 import net.bestia.zone.prop.PlayerStructureRegistry
 import net.bestia.zone.prop.StructureEntry
+import net.bestia.zone.prop.device.DevicePause
 import net.bestia.zone.skill.ecs.KnownSkills
 import net.bestia.zone.util.EntityId
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -88,7 +90,8 @@ class IncubatorFlowTest {
     structures, incubators, skills, itemTemplates, inventoryService, eggs, async, worldView, mockk(relaxed = true), clock,
   )
   private val system = IncubatorSystem(
-    structures, incubators, hatching, mockk(relaxed = true), ownedBestias, async, worldView, clock,
+    structures, incubators, hatching, mockk(relaxed = true), mockk(relaxed = true), ownedBestias, async, worldView,
+    clock,
   )
 
   init {
@@ -167,6 +170,52 @@ class IncubatorFlowTest {
     tick(31)
     verify(exactly = 2) { hatching.hatch(any(), any(), any()) }
     assertNull(incubators.of(INCUBATOR).egg)
+  }
+
+  private val states =
+    IncubatorStates(structures, incubators, itemTemplates, mockk(relaxed = true), mockk(relaxed = true), clock)
+
+  @Test
+  fun `the device window shows the egg in its slot and its hatching as the job, at the incubator's speed`() {
+    place()
+    clock.advance(Duration.ofSeconds(100))
+
+    val view = states.view(world, structures.of(INCUBATOR)!!)
+
+    val slot = view.inputs.single()
+    assertEquals(EGG_INSTANCE, slot.uniqueId)
+    assertTrue(slot.takeable)
+    assertEquals(EGG_INSTANCE, slot.egg?.uniqueId)
+    val job = view.jobs.single()
+    // Lv. 4 takes 20% off: 800 s real, of which 100 s have passed.
+    assertEquals(800_000, job.totalMillis)
+    assertEquals(100_000, job.doneMillis)
+    assertEquals(DevicePause.NONE, view.pause)
+  }
+
+  @Test
+  fun `an egg loaded through the device window goes in, and one not held is refused`() {
+    val device = IncubatorDevice(service, states, eggs, async, worldView, mockk(relaxed = true))
+    val incubator = structures.of(INCUBATOR)!!
+
+    assertEquals(OpError.DEVICE_NOT_POSSIBLE, device.load(world, owner, incubator, 0, EGG, 1, uniqueId = 1L))
+    assertNull(device.load(world, owner, incubator, 0, EGG, 1, EGG_INSTANCE))
+
+    assertEquals(EGG_INSTANCE, incubators.of(INCUBATOR).egg?.instanceId)
+    assertFalse(holdsEgg())
+    assertNull(device.takeInput(world, owner, incubator, 0))
+    assertTrue(holdsEgg())
+  }
+
+  @Test
+  fun `an empty incubator waits for an egg, and a hatched one for a free slot`() {
+    assertEquals(DevicePause.NO_INPUT, states.view(world, structures.of(INCUBATOR)!!).pause)
+
+    every { hatching.hatch(any(), any(), any()) } throws OwnedBestiaPolicyViolationException("full")
+    place()
+    tick(HATCH_MILLIS / 1000)
+
+    assertEquals(DevicePause.NO_BESTIA_SLOT, states.view(world, structures.of(INCUBATOR)!!).pause)
   }
 
   private companion object {

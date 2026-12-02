@@ -20,5 +20,8 @@ namespace BestiaBehemothClient.Bnet.Message.Device
 
     /// <summary>Whether the owner may take it back out.</summary>
     [Export] public bool Takeable { get; set; }
+
+    /// <summary>A Bestia egg in the slot, as its owner reads it; null for anything else.</summary>
+    [Export] public BestiaBehemothClient.Bnet.Message.Breeding.BestiaEggInfo Egg { get; set; }
   }
 }

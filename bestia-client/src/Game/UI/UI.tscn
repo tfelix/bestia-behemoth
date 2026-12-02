@@ -52,7 +52,6 @@
 [ext_resource type="PackedScene" path="res://Game/UI/Settlement/CitySign.tscn" id="43_citysign"]
 [ext_resource type="PackedScene" path="res://Game/UI/Auction/WonBought.tscn" id="44_wonbought"]
 [ext_resource type="PackedScene" path="res://Game/UI/Breeding/BreedingFarmPanel.tscn" id="43_farm"]
-[ext_resource type="PackedScene" path="res://Game/UI/Breeding/IncubatorPanel.tscn" id="44_incubator"]
 [ext_resource type="PackedScene" path="res://Game/UI/BestiaOrders/BestiaOrdersPanel.tscn" id="45_orders"]
 [ext_resource type="Script" path="res://Game/UI/Stronghold/plant_empyrite_dialog.gd" id="96_plantemp"]
 [ext_resource type="PackedScene" path="res://Game/UI/Stronghold/Stronghold.tscn" id="97_stronghold"]
@@ -278,12 +277,6 @@ visible = false
 layout_mode = 1
 content = ExtResource("43_farm")
 window_title = "Breeding Farm"
-
-[node name="IncubatorWin" parent="." instance=ExtResource("8_wdgtw")]
-visible = false
-layout_mode = 1
-content = ExtResource("44_incubator")
-window_title = "Incubator"
 
 [node name="DeviceWin" parent="." instance=ExtResource("8_wdgtw")]
 visible = false
