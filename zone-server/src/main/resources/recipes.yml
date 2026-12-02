@@ -3367,3 +3367,17 @@ recipes:
     station: WORKBENCH
     craftSeconds: 40.0
     baseSuccessChance: 0.6
+
+  # --- Magic Artisan ---------------------------------------------------------------------------------------
+  # The Altar's kit. The bindings themselves are generated into `enchant_recipes.yml` by `genEnchantRecipes`.
+  - id: 610
+    identifier: ENCHANTMENT_ALTAR_KIT
+    effect: PRODUCE
+    output: { item: enchantment_altar_kit, amount: 1 }
+    inputs:
+      - { item: cut_stone, amount: 4 }
+      - { item: silver_ingot, amount: 2 }
+      - { item: blue_altar_focus, amount: 1 }
+    skill: { skill: M_MAGIC_ARTISAN, level: 1 }
+    craftSeconds: 20.0
+    baseSuccessChance: 1

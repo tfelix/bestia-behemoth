@@ -187,6 +187,10 @@ class BudgetedSkillWorld(
 
     val hitKind = kind ?: skillHitKind
     val (receiver, dealer) = if (damage is Heal) targetEntityId to casterId else reflected(targetEntityId, hitKind)
+    if (damage !is Heal && parriesSpell(receiver, dealer, hitKind)) {
+      broadcastDamage(receiver, Blocked, projectileItemId)
+      return Blocked
+    }
     if (services.shieldGuard?.guard(world, receiver, hitKind, damage) == Blocked) {
       broadcastDamage(receiver, Blocked, projectileItemId)
       return Blocked
@@ -310,6 +314,14 @@ class BudgetedSkillWorld(
     }
 
     return receiver to dealer
+  }
+
+  /** A Spell Parry shield: a chance to cancel a spell aimed at its bearer alone. */
+  private fun parriesSpell(id: EntityId, dealer: EntityId, hitKind: HitKind): Boolean {
+    if (!singleTarget || id == dealer || hitKind.form != HitForm.MAGIC) return false
+    val permille = world.get(id, CombatStats::class)?.values?.spellParryPermille ?: 0
+
+    return permille > 0 && random.nextInt(1000) < permille
   }
 
   /** A Cloud Veil: a chance to send a spell aimed at its wearer alone back where it came from. */

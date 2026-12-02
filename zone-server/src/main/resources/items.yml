@@ -14055,3 +14055,16 @@ items:
     craft-axes: { STATE: 1.0, INTEGRITY: 0.2, HEFT: -0.1, EDGE: 0.2, VITALITY: 0.2, ARCANE: 1.0, COMPLEXITY: 0.8 }
     description: |
       A Primordial Riftborn shard fused to a Crystal of Eternity, the only thing that holds it still. Its edges blur if you stare at them.
+
+  # --- Magic Artisan ---------------------------------------------------------------------------------------
+  - id: 819
+    item-db-name: enchantment_altar_kit
+    base-level: 1
+    weight: 1200
+    type: USABLE
+    material: STONE
+    script: EnchantmentAltarKitScript
+    description: |
+      A carved stone slab, a short pillar and a Blue Altar Focus wrapped in wool, roped together for carrying.
+
+      Set it down and it becomes an Enchantment Altar, where a Magic Artisan binds a permanent enchantment into an item.

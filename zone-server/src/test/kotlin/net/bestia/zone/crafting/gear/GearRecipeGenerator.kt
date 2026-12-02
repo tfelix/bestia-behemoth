@@ -1,10 +1,12 @@
 package net.bestia.zone.crafting.gear
 
 import net.bestia.zone.boot.ItemImporterBootRunner.ItemYamlDto
+import net.bestia.zone.boot.RecipeImporterBootRunner
 import net.bestia.zone.crafting.CraftingCatalog
 import net.bestia.zone.crafting.discovery.CraftVector
 import net.bestia.zone.item.material.ItemMaterial
 import net.bestia.zone.item.stat.ItemLevel
+import org.springframework.core.io.ClassPathResource
 import java.io.File
 import kotlin.math.ceil
 import kotlin.math.max
@@ -157,7 +159,15 @@ object GearRecipeGenerator {
   fun generate(committed: String, catalog: CraftingCatalog = CraftingCatalog(includeGear = false)): String {
     val plans = plan(catalog)
 
-    return render(plans, idsFor(plans, committed, catalog.recipes.all().maxOf { it.id }))
+    return render(plans, idsFor(plans, committed, maxOf(catalog.recipes.all().maxOf { it.id }, enchantMaxId())))
+  }
+
+  /** The highest id `enchant_recipes.yml` holds, so a new piece of gear never takes one of its ids. */
+  private fun enchantMaxId(): Long {
+    val file = ClassPathResource(RecipeImporterBootRunner.ENCHANT_RECIPES_RESOURCE)
+    if (!file.exists()) return 0L
+
+    return idsIn(file.inputStream.use { String(it.readAllBytes()) }).values.maxOrNull() ?: 0L
   }
 
   /**
@@ -345,7 +355,8 @@ object GearRecipeGenerator {
     val plans = plan(catalog)
     val target = File(args.firstOrNull() ?: "src/main/resources/$OUTPUT_FILE")
     val committed = if (target.exists()) target.readText() else ""
-    target.writeText(render(plans, idsFor(plans, committed, catalog.recipes.all().maxOf { it.id })))
+    val otherMaxId = maxOf(catalog.recipes.all().maxOf { it.id }, enchantMaxId())
+    target.writeText(render(plans, idsFor(plans, committed, otherMaxId)))
 
     val worst = plans.sortedBy { it.spacing }.take(8)
     println("Wrote ${plans.size} recipes to ${target.absolutePath}")

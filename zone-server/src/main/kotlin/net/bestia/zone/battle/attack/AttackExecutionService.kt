@@ -80,6 +80,7 @@ class AttackExecutionService(
   private val felling: Felling? = null,
   private val shieldGuard: ShieldGuard? = null,
   private val tripleBlow: TripleBlow? = null,
+  private val dodges: List<Dodges> = emptyList(),
 ) {
 
   /** [READS] plus what spending an arrow reads, which only the item slice can name. */
@@ -304,7 +305,9 @@ class AttackExecutionService(
       var dealt = result
       var blows = 1
       when (result) {
-        is Miss, is Blocked -> Unit
+        is Miss -> dodges.forEach { it.dodged(world, targetId, attackerId) }
+
+        is Blocked -> Unit
 
         is Heal -> Healing.heal(world, targetId, result.amount)
 

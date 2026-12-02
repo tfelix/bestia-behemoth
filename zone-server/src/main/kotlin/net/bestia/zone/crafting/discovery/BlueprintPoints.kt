@@ -21,7 +21,7 @@ class BlueprintPoints {
 
   fun load(recipes: Collection<Recipe>, axes: MaterialAxes, starterKit: StarterKit) {
     val blueprints = recipes
-      .filter { it.effect == RecipeEffect.PRODUCE }
+      .filter { it.effect == RecipeEffect.PRODUCE || it.effect == RecipeEffect.BIND_ENCHANTMENT }
       .mapNotNull { recipe -> pointOf(recipe, axes)?.let { Blueprint(recipe, it) } }
 
     blueprints.groupBy { it.recipe.requiredSkillId }.values.forEach { requireDistinct(it) }

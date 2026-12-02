@@ -56,6 +56,7 @@ const _DEPOSIT_BESTIA := "depositBestia"
 const _TAKE_BACK_BESTIA := "takeBackBestia"
 const _ETCH_BESTIA := "etchBestia"
 const _CALL_OFF_ETCHING := "callOffEtching"
+const _BIND_ENCHANTMENT := "bindEnchantment"
 
 const _SHORT_COLOR := UiStyle.DANGER
 
@@ -490,6 +491,11 @@ func _on_make_pressed() -> void:
 		_status.text = "The etching runs at the table now."
 		return
 
+	if _binds(_selected_recipe):
+		_click_altar(int(_selected_recipe.RecipeId), _selected_target())
+		_status.text = "The binding runs at the Altar now. The item comes back by post."
+		return
+
 	ConnectionManager.craft_item(int(_selected_recipe.RecipeId), _selected_target(), _amount)
 
 	_awaiting_result = true
@@ -722,6 +728,9 @@ func _title_of(recipe: CraftableRecipe) -> String:
 	# Named by the gem: picking one is picking how strong the essence gets.
 	if _etches(recipe):
 		return _item_name(int(recipe.Inputs[0].ItemId))
+	# Named by what it binds, at which crystal tier: "Fire Brand · Red".
+	if _binds(recipe) and recipe.Binds != null:
+		return ItemEnchantmentText.line(recipe.Binds)
 	if recipe.NeedsTarget:
 		return _EFFECT_TITLES.get(recipe.EffectName, recipe.EffectName)
 
@@ -731,6 +740,21 @@ func _title_of(recipe: CraftableRecipe) -> String:
 
 func _etches(recipe: CraftableRecipe) -> bool:
 	return recipe != null and recipe.EffectName == "etch_essence"
+
+
+func _binds(recipe: CraftableRecipe) -> bool:
+	return recipe != null and recipe.EffectName == "bind_enchantment"
+
+
+## Clicks the Enchantment Altar to bind [param recipe_id] into the held item [param unique_id].
+func _click_altar(recipe_id: int, unique_id: int) -> void:
+	if _station_entity_id == 0 or not ConnectionManager.is_ready_to_send():
+		return
+	var args = ConnectionManager.ScriptArgsCls.new()
+	args.SetText(ScriptArgKeys.ACTION, _BIND_ENCHANTMENT)
+	args.SetInt(ScriptArgKeys.RECIPE_ID, recipe_id)
+	args.SetInt(ScriptArgKeys.TARGET_ITEM, unique_id)
+	ConnectionManager.interact_entity(_station_entity_id, args)
 
 
 func _item_name(item_id: int) -> String:

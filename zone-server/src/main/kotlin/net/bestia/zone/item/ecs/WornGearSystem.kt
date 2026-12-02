@@ -4,6 +4,7 @@ import net.bestia.zone.ecs.core.ComponentClassSet
 import net.bestia.zone.ecs.core.Phase
 import net.bestia.zone.ecs.core.System
 import net.bestia.zone.ecs.core.World
+import net.bestia.zone.item.enchant.ItemEnchantmentId
 import net.bestia.zone.item.equip.EquipmentSlot
 import net.bestia.zone.item.equip.LightSourceRules
 import net.bestia.zone.world.time.BestiaClock
@@ -30,7 +31,15 @@ class WornGearSystem(
     world.query(WornGear::class).each { id ->
       val equipment = world.get(id, Equipment::class) ?: return@each
       val lightLit = dark && equipment.get(EquipmentSlot.LIGHT_SOURCE) != null
-      get<WornGear>().show(equipment.getWorn().mapValues { (_, item) -> item.itemId }, lightLit)
+      get<WornGear>().show(equipment.getWorn().mapValues { (_, item) -> item.itemId }, lightLit, glowOf(equipment))
     }
+  }
+
+  /** A Luminance enchantment glows 1 m a point; two accessories with it glow as far as the brighter. */
+  private fun glowOf(equipment: Equipment): Int {
+    return equipment.getWorn().values
+      .flatMap { it.enchantments }
+      .filter { it.enchantment == ItemEnchantmentId.LUMINANCE }
+      .maxOfOrNull { it.strength } ?: 0
   }
 }

@@ -51,6 +51,7 @@ class CraftBonusService(
   private val transmutationId: Long? get() = skillIds[SkillId.M_TRANSMUTATION]
   private val alchemyMasteryId: Long? get() = skillIds[SkillId.M_ALCHEMY_MASTERY]
   private val manaflowExpertId: Long? get() = skillIds[SkillId.M_MANAFLOW_EXPERT]
+  private val magicArtisanId: Long? get() = skillIds[SkillId.M_MAGIC_ARTISAN]
 
   /**
    * The chance [recipe] succeeds for this crafter, clamped to [MIN_SUCCESS]..1: a recipe's base may be negative (see
@@ -102,6 +103,8 @@ class CraftBonusService(
 
       manaflowExpertId -> at(MANAFLOW_SUCCESS, known.levelIn(manaflowExpertId))
 
+      magicArtisanId -> at(ARTISAN_SUCCESS, known.levelIn(magicArtisanId))
+
       // A repair's chance is the recipe's own. The docs give Equipment Repair a max item level and no success
       // table, and inventing one here would be inventing content.
       else -> 0f
@@ -138,10 +141,11 @@ class CraftBonusService(
    * different trees, so a crafter holding both would otherwise get a discount the design never granted. Alchemy is
    * the same with Alchemy Mastery's table: a brew is not construction.
    *
-   * An etching takes the craft duration of the Bestia's level, [bestiaLevel].
+   * An etching takes the craft duration of the Bestia's level, [bestiaLevel], and an Altar binding that of the
+   * item's level, passed in the same place.
    */
   fun craftSeconds(known: KnownSkills?, recipe: Recipe, bestiaLevel: Int = 0): Float {
-    val base = if (recipe.etches) recipe.craftSeconds * bestiaLevel * bestiaLevel else recipe.craftSeconds
+    val base = if (recipe.runsOnItsOwn) recipe.craftSeconds * bestiaLevel * bestiaLevel else recipe.craftSeconds
     if (known == null) return base.coerceAtLeast(MIN_CRAFT_SECONDS)
 
     val reduction = when (recipe.requiredSkillId) {
@@ -250,6 +254,13 @@ class CraftBonusService(
     return at(CUSTOMIZATION_DESTROY_CHANCE, level.coerceAtLeast(1))
   }
 
+  /** The chance a failed Altar binding destroys its item: 40% at Magic Artisan 1, 3% less a level, 13% at 10. */
+  fun bindingDestroyChance(known: KnownSkills?): Float {
+    val level = known?.levelIn(magicArtisanId) ?: 1
+
+    return at(ARTISAN_DESTROY_CHANCE, level.coerceAtLeast(1))
+  }
+
   /** Master Craftsman's flat success contribution, which every workbench craft gets. */
   private fun masterCraftsmanSuccess(known: KnownSkills) =
     at(MASTER_CRAFTSMAN_SUCCESS, known.levelIn(masterCraftsmanId))
@@ -351,6 +362,10 @@ class CraftBonusService(
 
     // Manaflow Expert Lv.1-5: +4% a level, the skill text.
     private val MANAFLOW_SUCCESS = (1..5).map { it * 0.04f }
+
+    // Magic Artisan Lv.1-10: +4% a level, and a failed binding destroys the item at 40% falling 3% a level to 13%.
+    private val ARTISAN_SUCCESS = (1..10).map { it * 0.04f }
+    private val ARTISAN_DESTROY_CHANCE = (1..10).map { 0.40f - (it - 1) * 0.03f }
     private const val RELIABLE_ITEM_LEVEL_STEP = 10
     private const val RELIABLE_ITEM_UNCAPPED_AT = 10
     private const val BREWING_PENALTY_PER_LEVEL = 0.05f

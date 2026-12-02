@@ -25,36 +25,38 @@ namespace Bnet {
       byte[] descriptorData = global::System.Convert.FromBase64String(
           string.Concat(
             "Ci5tZXNzYWdlcy9jcmFmdGluZy9jcmFmdGFibGVfcmVjaXBlc19zbXNnLnBy",
-            "b3RvEgRibmV0IpECChRDcmFmdGFibGVSZWNpcGVzU01TRxIQCghza2lsbF9p",
-            "ZBgBIAEoBBIUCgxzdGF0aW9uX2tpbmQYAiABKA0SJgoHcmVjaXBlcxgDIAMo",
-            "CzIVLmJuZXQuQ3JhZnRhYmxlUmVjaXBlEhQKDHN0cnVjdHVyZV9pZBgEIAEo",
-            "BBIUCgxmdWVsX3NlY29uZHMYBSABKA0SKAoJZGVwb3NpdGVkGAggAygLMhUu",
-            "Ym5ldC5EZXBvc2l0ZWRCZXN0aWESLAoLZGVwb3NpdGFibGUYCSADKAsyFy5i",
-            "bmV0LkRlcG9zaXRhYmxlQmVzdGlhEhkKEXN0YXRpb25fZW50aXR5X2lkGAog",
-            "ASgESgQIBhAHSgQIBxAIItYBCg9EZXBvc2l0ZWRCZXN0aWESGAoQcGxheWVy",
-            "X2Jlc3RpYV9pZBgBIAEoBBIOCgZtb2JfaWQYAiABKA0SDQoFbGV2ZWwYAyAB",
-            "KA0SDAoEbmFtZRgEIAEoCRISCgpvd25lcl9uYW1lGAUgASgJEgwKBG1pbmUY",
-            "BiABKAgSFAoMZXRjaF9zZWNvbmRzGAcgASgNEhkKEWV0Y2hfc2Vjb25kc19s",
-            "ZWZ0GAggASgNEhMKC2V0Y2hlcl9uYW1lGAkgASgJEhQKDGV0Y2hpbmdfbWlu",
-            "ZRgKIAEoCCJuChFEZXBvc2l0YWJsZUJlc3RpYRIYChBwbGF5ZXJfYmVzdGlh",
-            "X2lkGAEgASgEEg4KBm1vYl9pZBgCIAEoDRINCgVsZXZlbBgDIAEoDRIMCgRu",
-            "YW1lGAQgASgJEhIKCmluX3N0b3JhZ2UYBSABKAgiiwIKD0NyYWZ0YWJsZVJl",
-            "Y2lwZRIRCglyZWNpcGVfaWQYASABKAQSDgoGZWZmZWN0GAIgASgNEhYKDm91",
-            "dHB1dF9pdGVtX2lkGAMgASgNEhUKDW91dHB1dF9hbW91bnQYBCABKA0SIQoG",
-            "aW5wdXRzGAUgAygLMhEuYm5ldC5SZWNpcGVJbnB1dBIYChBzdWNjZXNzX3Bl",
-            "cm1pbGxlGAYgASgNEhQKDGNyYWZ0X21pbGxpcxgHIAEoDRITCgtpbnB1dHNf",
-            "aGVsZBgIIAEoCBINCgVwb2ludBgJIAMoAhIQCghza2lsbF9pZBgKIAEoBBId",
-            "ChVyZWxpYWJsZV9iZXN0aWFfbGV2ZWwYCyABKA0iPAoLUmVjaXBlSW5wdXQS",
+            "b3RvEgRibmV0Gi5tZXNzYWdlcy9jb21wb25lbnQvaGVsZF9pdGVtX2VuY2hh",
+            "bnRtZW50LnByb3RvIpECChRDcmFmdGFibGVSZWNpcGVzU01TRxIQCghza2ls",
+            "bF9pZBgBIAEoBBIUCgxzdGF0aW9uX2tpbmQYAiABKA0SJgoHcmVjaXBlcxgD",
+            "IAMoCzIVLmJuZXQuQ3JhZnRhYmxlUmVjaXBlEhQKDHN0cnVjdHVyZV9pZBgE",
+            "IAEoBBIUCgxmdWVsX3NlY29uZHMYBSABKA0SKAoJZGVwb3NpdGVkGAggAygL",
+            "MhUuYm5ldC5EZXBvc2l0ZWRCZXN0aWESLAoLZGVwb3NpdGFibGUYCSADKAsy",
+            "Fy5ibmV0LkRlcG9zaXRhYmxlQmVzdGlhEhkKEXN0YXRpb25fZW50aXR5X2lk",
+            "GAogASgESgQIBhAHSgQIBxAIItYBCg9EZXBvc2l0ZWRCZXN0aWESGAoQcGxh",
+            "eWVyX2Jlc3RpYV9pZBgBIAEoBBIOCgZtb2JfaWQYAiABKA0SDQoFbGV2ZWwY",
+            "AyABKA0SDAoEbmFtZRgEIAEoCRISCgpvd25lcl9uYW1lGAUgASgJEgwKBG1p",
+            "bmUYBiABKAgSFAoMZXRjaF9zZWNvbmRzGAcgASgNEhkKEWV0Y2hfc2Vjb25k",
+            "c19sZWZ0GAggASgNEhMKC2V0Y2hlcl9uYW1lGAkgASgJEhQKDGV0Y2hpbmdf",
+            "bWluZRgKIAEoCCJuChFEZXBvc2l0YWJsZUJlc3RpYRIYChBwbGF5ZXJfYmVz",
+            "dGlhX2lkGAEgASgEEg4KBm1vYl9pZBgCIAEoDRINCgVsZXZlbBgDIAEoDRIM",
+            "CgRuYW1lGAQgASgJEhIKCmluX3N0b3JhZ2UYBSABKAgitQIKD0NyYWZ0YWJs",
+            "ZVJlY2lwZRIRCglyZWNpcGVfaWQYASABKAQSDgoGZWZmZWN0GAIgASgNEhYK",
+            "Dm91dHB1dF9pdGVtX2lkGAMgASgNEhUKDW91dHB1dF9hbW91bnQYBCABKA0S",
+            "IQoGaW5wdXRzGAUgAygLMhEuYm5ldC5SZWNpcGVJbnB1dBIYChBzdWNjZXNz",
+            "X3Blcm1pbGxlGAYgASgNEhQKDGNyYWZ0X21pbGxpcxgHIAEoDRITCgtpbnB1",
+            "dHNfaGVsZBgIIAEoCBINCgVwb2ludBgJIAMoAhIQCghza2lsbF9pZBgKIAEo",
+            "BBIdChVyZWxpYWJsZV9iZXN0aWFfbGV2ZWwYCyABKA0SKAoFYmluZHMYDCAB",
+            "KAsyGS5ibmV0LkhlbGRJdGVtRW5jaGFudG1lbnQiPAoLUmVjaXBlSW5wdXQS",
             "DwoHaXRlbV9pZBgBIAEoDRIOCgZhbW91bnQYAiABKA0SDAoEaGVsZBgDIAEo",
             "DUIyChVuZXQuYmVzdGlhLmJuZXQucHJvdG9CGUNyYWZ0YWJsZVJlY2lwZXNT",
             "bXNnUHJvdG9iBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
-          new pbr::FileDescriptor[] { },
+          new pbr::FileDescriptor[] { global::Bnet.HeldItemEnchantmentReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
             new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.CraftableRecipesSMSG), global::Bnet.CraftableRecipesSMSG.Parser, new[]{ "SkillId", "StationKind", "Recipes", "StructureId", "FuelSeconds", "Deposited", "Depositable", "StationEntityId" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.DepositedBestia), global::Bnet.DepositedBestia.Parser, new[]{ "PlayerBestiaId", "MobId", "Level", "Name", "OwnerName", "Mine", "EtchSeconds", "EtchSecondsLeft", "EtcherName", "EtchingMine" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.DepositableBestia), global::Bnet.DepositableBestia.Parser, new[]{ "PlayerBestiaId", "MobId", "Level", "Name", "InStorage" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.CraftableRecipe), global::Bnet.CraftableRecipe.Parser, new[]{ "RecipeId", "Effect", "OutputItemId", "OutputAmount", "Inputs", "SuccessPermille", "CraftMillis", "InputsHeld", "Point", "SkillId", "ReliableBestiaLevel" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.CraftableRecipe), global::Bnet.CraftableRecipe.Parser, new[]{ "RecipeId", "Effect", "OutputItemId", "OutputAmount", "Inputs", "SuccessPermille", "CraftMillis", "InputsHeld", "Point", "SkillId", "ReliableBestiaLevel", "Binds" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.RecipeInput), global::Bnet.RecipeInput.Parser, new[]{ "ItemId", "Amount", "Held" }, null, null, null, null)
           }));
     }
@@ -1463,6 +1465,7 @@ namespace Bnet {
       point_ = other.point_.Clone();
       skillId_ = other.skillId_;
       reliableBestiaLevel_ = other.reliableBestiaLevel_;
+      binds_ = other.binds_ != null ? other.binds_.Clone() : null;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -1632,6 +1635,22 @@ namespace Bnet {
       }
     }
 
+    /// <summary>Field number for the "binds" field.</summary>
+    public const int BindsFieldNumber = 12;
+    private global::Bnet.HeldItemEnchantment binds_;
+    /// <summary>
+    /// For BIND_ENCHANTMENT, what it binds and at which tier, named the way the bound item's detail names it. Unset for
+    /// every other recipe.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Bnet.HeldItemEnchantment Binds {
+      get { return binds_; }
+      set {
+        binds_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -1658,6 +1677,7 @@ namespace Bnet {
       if(!point_.Equals(other.point_)) return false;
       if (SkillId != other.SkillId) return false;
       if (ReliableBestiaLevel != other.ReliableBestiaLevel) return false;
+      if (!object.Equals(Binds, other.Binds)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -1676,6 +1696,7 @@ namespace Bnet {
       hash ^= point_.GetHashCode();
       if (SkillId != 0UL) hash ^= SkillId.GetHashCode();
       if (ReliableBestiaLevel != 0) hash ^= ReliableBestiaLevel.GetHashCode();
+      if (binds_ != null) hash ^= Binds.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -1732,6 +1753,10 @@ namespace Bnet {
         output.WriteRawTag(88);
         output.WriteUInt32(ReliableBestiaLevel);
       }
+      if (binds_ != null) {
+        output.WriteRawTag(98);
+        output.WriteMessage(Binds);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -1780,6 +1805,10 @@ namespace Bnet {
         output.WriteRawTag(88);
         output.WriteUInt32(ReliableBestiaLevel);
       }
+      if (binds_ != null) {
+        output.WriteRawTag(98);
+        output.WriteMessage(Binds);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -1818,6 +1847,9 @@ namespace Bnet {
       }
       if (ReliableBestiaLevel != 0) {
         size += 1 + pb::CodedOutputStream.ComputeUInt32Size(ReliableBestiaLevel);
+      }
+      if (binds_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Binds);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -1859,6 +1891,12 @@ namespace Bnet {
       }
       if (other.ReliableBestiaLevel != 0) {
         ReliableBestiaLevel = other.ReliableBestiaLevel;
+      }
+      if (other.binds_ != null) {
+        if (binds_ == null) {
+          Binds = new global::Bnet.HeldItemEnchantment();
+        }
+        Binds.MergeFrom(other.Binds);
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -1924,6 +1962,13 @@ namespace Bnet {
             ReliableBestiaLevel = input.ReadUInt32();
             break;
           }
+          case 98: {
+            if (binds_ == null) {
+              Binds = new global::Bnet.HeldItemEnchantment();
+            }
+            input.ReadMessage(Binds);
+            break;
+          }
         }
       }
     #endif
@@ -1986,6 +2031,13 @@ namespace Bnet {
           }
           case 88: {
             ReliableBestiaLevel = input.ReadUInt32();
+            break;
+          }
+          case 98: {
+            if (binds_ == null) {
+              Binds = new global::Bnet.HeldItemEnchantment();
+            }
+            input.ReadMessage(Binds);
             break;
           }
         }

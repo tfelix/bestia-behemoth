@@ -16,6 +16,7 @@ import net.bestia.zone.ecs.core.modify
 import net.bestia.zone.battle.ecs.skill.Crafting
 import net.bestia.zone.item.ItemProvenance
 import net.bestia.zone.item.ecs.Inventory
+import net.bestia.zone.item.enchant.HeldItemEnchantment
 import net.bestia.zone.item.ecs.ItemTemplateRegistry
 import net.bestia.zone.economy.CoinReserve
 import net.bestia.zone.economy.CommodityItems
@@ -264,8 +265,8 @@ class CraftingService(
     masterEntityId: EntityId = entityId,
     repeats: Int = 0,
   ): OpError? {
-    // An etching takes hours and runs at its Carving Table, see the etching slice.
-    val recipe = recipes.of(recipeId)?.takeUnless { it.etches } ?: return OpError.CRAFT_NOT_POSSIBLE
+    // An etching or a binding takes hours and runs at its station, see the etching and artificer slices.
+    val recipe = recipes.of(recipeId)?.takeUnless { it.runsOnItsOwn } ?: return OpError.CRAFT_NOT_POSSIBLE
 
     if (world.get(entityId, Crafting::class) != null) {
       return OpError.CRAFT_ALREADY_IN_PROGRESS
@@ -452,6 +453,7 @@ class CraftingService(
       RecipeEffect.REPAIR ->
         applyToTarget(inventory, masterId, playerBestiaId, target!!.copy(durability = target.maxDurability))
       RecipeEffect.ETCH_ESSENCE -> error("${recipe.identifier} is an etching, which runs at its Carving Table")
+      RecipeEffect.BIND_ENCHANTMENT -> error("${recipe.identifier} is a binding, which runs at its Enchantment Altar")
     }
 
     LOG.debug { "Master $masterId completed ${recipe.identifier} (${(chance * 100).roundToInt()}% chance)" }
@@ -573,7 +575,7 @@ class CraftingService(
 
       RecipeEffect.UPGRADE -> state.takeIf { it.upgradeLevel < MAX_UPGRADE_LEVEL }
 
-      RecipeEffect.PRODUCE, RecipeEffect.ETCH_ESSENCE -> null
+      RecipeEffect.PRODUCE, RecipeEffect.ETCH_ESSENCE, RecipeEffect.BIND_ENCHANTMENT -> null
     }
   }
 
@@ -658,6 +660,7 @@ class CraftingService(
     successPermille = (bonuses.successChance(known, recipe, attributes, itemLevel = outputLevelOf(recipe) ?: 0) * 1000).roundToInt(),
     craftMillis = (bonuses.craftSeconds(known, recipe) * 1000).roundToInt(),
     reliableBestiaLevel = if (recipe.etches) bonuses.reliableBestiaLevel(known) else 0,
+    binds = recipe.binding?.let { bound -> HeldItemEnchantment.altar(bound.enchantment.bound(bound.tier)) },
     point = blueprintPoints.pointOf(recipe.id)
   )
 

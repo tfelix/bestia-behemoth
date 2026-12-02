@@ -9,7 +9,7 @@ class_name ItemEnchantmentText
 static var _deadline_mark := RegEx.create_from_string("\\{ends_at_msec:(\\d+)\\}")
 
 
-## "Postal Seal", or "Endow Fire · 2 min left" as of now.
+## "Postal Seal", "Fire Brand · Red", or "Endow Fire · 2 min left" as of now.
 static func line(enchantment) -> String:
 	return with_time_left(marked_line(enchantment))
 
@@ -20,6 +20,8 @@ static func marked_line(enchantment) -> String:
 	if not enchantment.Element.is_empty():
 		var element_name := TranslationServer.translate("ELEMENT_" + enchantment.Element)
 		enchantment_name = enchantment_name.format({"element": element_name})
+	if enchantment.Points > 0:
+		enchantment_name = "%s · %s" % [enchantment_name, TranslationServer.translate("ALTAR_TIER_%d" % enchantment.Points)]
 	if enchantment.EndsAtMsec == 0:
 		return enchantment_name
 	return "%s · {ends_at_msec:%d}" % [enchantment_name, enchantment.EndsAtMsec]

@@ -5,6 +5,7 @@ import net.bestia.bnet.proto.EnvelopeProto
 import net.bestia.zone.message.SMSG
 import net.bestia.zone.crafting.discovery.CraftVector
 import net.bestia.zone.entity.StaticEntityKind
+import net.bestia.zone.item.enchant.HeldItemEnchantment
 import net.bestia.zone.util.EntityId
 
 /**
@@ -50,6 +51,7 @@ data class CraftableRecipesSMSG(
         .setSuccessPermille(recipe.successPermille)
         .setCraftMillis(recipe.craftMillis)
         .setReliableBestiaLevel(recipe.reliableBestiaLevel)
+        .apply { recipe.binds?.let { setBinds(it.toProto()) } }
         .setInputsHeld(recipe.inputs.all { it.held >= it.amount })
         .addAllPoint(recipe.point?.toAxisList().orEmpty())
         .addAllInputs(
@@ -126,7 +128,10 @@ data class CraftableRecipesSMSG(
      * For an etching, the highest Bestia level it binds at [successPermille]; each level above costs 5%.
      * [Int.MAX_VALUE] when no level is too high, 0 for any other recipe.
      */
-    val reliableBestiaLevel: Int = 0
+    val reliableBestiaLevel: Int = 0,
+
+    /** For an Altar binding, what it binds; null for any other recipe. */
+    val binds: HeldItemEnchantment? = null,
   )
 
   data class Input(

@@ -25,3 +25,103 @@ itemEnchantments:
     identifier: ENDOWED_WEAPON
     dispellable: true
     script: EndowedWeapon
+
+  # --- The Magic Artisan's Altar enchantments ----------------------------------------------------------
+  # Bound for good at an Enchantment Altar, one to an item, and no Dispel breaks them. `strength` is the points of
+  # the crystal tier it was bound at (Blue 3, Yellow 5, Red 8, Blackstar 11, Eternity 15; 20 for the Riftborn three).
+
+  # A weapon that strikes with an element. `value` is the element's ordinal.
+  - id: 4
+    identifier: ELEMENTAL_BRAND
+    dispellable: false
+    script: ElementalBrand
+
+  # A weapon that turns a share of its damage into mana.
+  - id: 5
+    identifier: MANATHIRST
+    dispellable: false
+    script: Manathirst
+
+  # A staff, wand or tome that strengthens its holder's spells.
+  - id: 6
+    identifier: SPELLSURGE
+    dispellable: false
+    script: Spellsurge
+
+  # Gear that wears down slower, and not at all at Eternity.
+  - id: 7
+    identifier: EVERLASTING
+    dispellable: false
+    script: Everlasting
+
+  # Body armour that gives back a share of the wearer's health every 10 s.
+  - id: 8
+    identifier: REJUVENATION
+    dispellable: false
+    script: Rejuvenation
+
+  # Body armour that hits a melee attacker back with a share of its blow.
+  - id: 9
+    identifier: THORNWARD
+    dispellable: false
+    script: Thornward
+
+  # A shield that may cancel a spell aimed at its bearer alone.
+  - id: 10
+    identifier: SPELL_PARRY
+    dispellable: false
+    script: SpellParry
+
+  # A garment that raises how much its wearer carries.
+  - id: 11
+    identifier: PACKMULES_MANTLE
+    dispellable: false
+    script: PackmulesMantle
+
+  # Footgear that makes running cost less stamina.
+  - id: 12
+    identifier: LIGHT_TREAD
+    dispellable: false
+    script: LightTread
+
+  # Headgear that makes every skill cost less mana.
+  - id: 13
+    identifier: MANA_THRIFT
+    dispellable: false
+    script: ManaThrift
+
+  # An accessory that makes its wearer's own Bestias nearby hit harder.
+  - id: 14
+    identifier: PACK_BOND
+    dispellable: false
+    script: PackBond
+
+  # An accessory that gives off a light of its own.
+  - id: 15
+    identifier: LUMINANCE
+    dispellable: false
+    script: Luminance
+
+  # A tool that may bring in twice what it fells, digs or catches.
+  - id: 16
+    identifier: BOUNTIFUL
+    dispellable: false
+    script: Bountiful
+
+  # Riftborn footgear: a dodged blow blinks its wearer away, once a minute.
+  - id: 17
+    identifier: RIFTSTEP
+    dispellable: false
+    script: Riftstep
+
+  # A Riftborn weapon: each kill draws mana out of the land into its wielder.
+  - id: 18
+    identifier: RIFT_SIPHON
+    dispellable: false
+    script: RiftSiphon
+
+  # Riftborn body armour: a killing blow leaves 1 HP instead, once every 5 minutes.
+  - id: 19
+    identifier: PRIMORDIAL_AEGIS
+    dispellable: false
+    script: PrimordialAegis

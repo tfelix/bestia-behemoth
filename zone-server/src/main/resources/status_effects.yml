@@ -1195,3 +1195,12 @@ statusEffects:
     showIcon: true
     isSyncedToClient: true
     script: CircleBlessing
+
+  # A Riftstep enchantment blinked its wearer away from a dodged blow; until this runs out, it does not again.
+  - id: 325
+    identifier: RIFTSTEP_SPENT
+    polarity: NEUTRAL
+    showIcon: true
+    isSyncedToClient: true
+    dispellable: false
+    script: RiftstepSpent

@@ -26,7 +26,7 @@ namespace Bnet {
           string.Concat(
             "CiVtZXNzYWdlcy9zeXN0ZW0vb3BlcmF0aW9uX2Vycm9yLnByb3RvEgRibmV0",
             "IjsKDk9wZXJhdGlvbkVycm9yEhsKBGNvZGUYASABKA4yDS5ibmV0Lk9wRXJy",
-            "b3ISDAoEYXJncxgCIAMoCSq/QwoHT3BFcnJvchIdChlNQVNURVJfTkFNRV9B",
+            "b3ISDAoEYXJncxgCIAMoCSqNRAoHT3BFcnJvchIdChlNQVNURVJfTkFNRV9B",
             "TFJFQURZX1RBS0VOEAASHgoaTUFTVEVSX01BWF9NQVNURVJTX1JFQUNIRUQQ",
             "ARIXChNNQVNURVJfSU5WQUxJRF9OQU1FEAISGAoUTUFTVEVSX0dFTkVSQUxf",
             "RVJST1IQAxIcChhFUVVJUF9TTE9UX05PVF9BVkFJTEFCTEUQBBIYChRFUVVJ",
@@ -217,9 +217,11 @@ namespace Bnet {
             "TlRfSE9OT1JfVE9PX0hJR0gQ2wMSHAoXQVRPTkVNRU5UX0NBTk5PVF9BRkZP",
             "UkQQ3AMSGwoWQVRPTkVNRU5UX0JFU1RJQV9VTkZJVBDdAxIYChNERVZJQ0Vf",
             "Tk9UX1BPU1NJQkxFEN4DEhYKEURFVklDRV9JTlBVVF9GVUxMEN8DEhMKDkRF",
-            "VklDRV9OT19ST09NEOADEhQKD0hBUlZFU1RFUl9MSU1JVBDhAyIECC4QLioS",
-            "U0hPUF9UUkVBU1VSWV9GVUxMQiwKFW5ldC5iZXN0aWEuYm5ldC5wcm90b0IT",
-            "T3BlcmF0aW9uRXJyb3JQcm90b2IGcHJvdG8z"));
+            "VklDRV9OT19ST09NEOADEhQKD0hBUlZFU1RFUl9MSU1JVBDhAxIcChdBTFRB",
+            "Ul9JVEVNX0RPRVNfTk9UX0ZJVBDiAxIdChhBTFRBUl9JVEVNX0xFVkVMX1RP",
+            "T19MT1cQ4wMSDwoKQUxUQVJfQlVTWRDkAyIECC4QLioSU0hPUF9UUkVBU1VS",
+            "WV9GVUxMQiwKFW5ldC5iZXN0aWEuYm5ldC5wcm90b0ITT3BlcmF0aW9uRXJy",
+            "b3JQcm90b2IGcHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Bnet.OpError), }, null, new pbr::GeneratedClrTypeInfo[] {
@@ -1428,6 +1430,19 @@ namespace Bnet {
     /// args: [0] how many that is.
     /// </summary>
     [pbr::OriginalName("HARVESTER_LIMIT")] HarvesterLimit = 481,
+    /// <summary>
+    /// An Enchantment Altar binding: that enchantment cannot go into that kind of item.
+    /// </summary>
+    [pbr::OriginalName("ALTAR_ITEM_DOES_NOT_FIT")] AltarItemDoesNotFit = 482,
+    /// <summary>
+    /// An Enchantment Altar binding: the item is below the lowest level the crystal tier takes.
+    /// args: [0] that level.
+    /// </summary>
+    [pbr::OriginalName("ALTAR_ITEM_LEVEL_TOO_LOW")] AltarItemLevelTooLow = 483,
+    /// <summary>
+    /// An Enchantment Altar already holds an item being bound.
+    /// </summary>
+    [pbr::OriginalName("ALTAR_BUSY")] AltarBusy = 484,
   }
 
   #endregion

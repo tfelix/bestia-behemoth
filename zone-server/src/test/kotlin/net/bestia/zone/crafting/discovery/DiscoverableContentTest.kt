@@ -1,6 +1,7 @@
 package net.bestia.zone.crafting.discovery
 
 import net.bestia.zone.crafting.RecipeRegistry
+import net.bestia.zone.crafting.enchant.EnchantRecipeGenerator
 import net.bestia.zone.crafting.gear.GearRecipeGenerator
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -28,6 +29,9 @@ class DiscoverableContentTest {
 
     // The equipment catalogue is generated into `gear_recipes.yml`, and every piece of it is discovered.
     val gear = ClassPathResource(GearRecipeGenerator.OUTPUT_FILE).inputStream
+      .use { GearRecipeGenerator.idsIn(String(it.readAllBytes())) }.keys
+    // So are the Magic Artisan's bindings, generated into `enchant_recipes.yml`.
+    val bindings = ClassPathResource(EnchantRecipeGenerator.OUTPUT_FILE).inputStream
       .use { GearRecipeGenerator.idsIn(String(it.readAllBytes())) }.keys
     val others = setOf(
       "WEAPON_BLUEPRINT", "ARMOR_BLUEPRINT", "WAR_BANNER", "BAMBOO_ROD", "ASH_ROD", "STEEL_ROD",
@@ -68,6 +72,7 @@ class DiscoverableContentTest {
     )
 
     assertTrue(gear.size >= 340, "expected the whole equipment catalogue, found ${gear.size}")
-    assertEquals(others + gear, discoverable)
+    assertEquals(83, bindings.size)
+    assertEquals(others + gear + bindings, discoverable)
   }
 }

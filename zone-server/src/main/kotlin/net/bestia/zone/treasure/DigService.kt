@@ -32,6 +32,7 @@ import net.bestia.zone.world.stream.ChunkCoords
 import net.bestia.zone.world.stream.ChunkService
 import net.bestia.zone.world.stream.ChunkStreamInbox
 import org.springframework.stereotype.Service
+import java.util.concurrent.ThreadLocalRandom
 import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.min
@@ -144,9 +145,17 @@ class DigService(
     deedObservers.forEach { it.onDeed(world, dugUp) }
 
     val relic = if (cache.artifact >= 0) relics.unearth(cache.artifact) else null
-    val contents = loot.roll(richness.of(cache), excavationLevelOf(world, entityId), cache.battlefieldAge) +
-      listOfNotNull(relic)
+    val contents = loot.roll(richness.of(cache), excavationLevelOf(world, entityId), cache.battlefieldAge)
+      .map { bountiful(world, entityId, it) } + listOfNotNull(relic)
     give(world, entityId, contents)
+  }
+
+  /** A Bountiful spade may bring up a plain pile twice. A rolled piece stays one of a kind, and so does a relic. */
+  private fun bountiful(world: World, entityId: EntityId, grant: CreateItemIntent): CreateItemIntent {
+    val chance = world.get(entityId, CombatStats::class)?.values?.toolPercent(ToolTerm.DOUBLE_YIELD_CHANCE) ?: 0
+    if (grant.roll != null || chance <= 0 || ThreadLocalRandom.current().nextInt(100) >= chance) return grant
+
+    return CreateItemIntent(grant.itemId, grant.amount * 2, provenance = grant.provenance)
   }
 
   /** Added to whatever the entity is already due this tick, because a second intent would replace the first. */

@@ -23,18 +23,25 @@ class WornGear : Component, Dirtyable {
   var lightLit: Boolean = false
     private set
 
+  /** A Luminance enchantment's light in metres; 0 for none. */
+  var glowMetres: Int = 0
+    private set
+
   /** Marks the component dirty only when the worn items or the light really changed. */
-  fun show(worn: Map<EquipmentSlot, Long>, lightLit: Boolean = false) {
-    if (worn == itemIds && lightLit == this.lightLit) {
+  fun show(worn: Map<EquipmentSlot, Long>, lightLit: Boolean = false, glowMetres: Int = 0) {
+    if (worn == itemIds && lightLit == this.lightLit && glowMetres == this.glowMetres) {
       return
     }
     itemIds = worn
     this.lightLit = lightLit
+    this.glowMetres = glowMetres
     markDirty()
   }
 
   override fun toEntityMessage(entityId: Long, removed: Boolean): EntitySMSG {
-    return WornGearComponentSMSG(entityId, itemIds.map { (slot, itemId) -> slot.ordinal to itemId.toInt() }, lightLit)
+    return WornGearComponentSMSG(
+      entityId, itemIds.map { (slot, itemId) -> slot.ordinal to itemId.toInt() }, lightLit, glowMetres
+    )
   }
 
   override fun syncTargets(world: World, entityId: EntityId): SyncTargets = SyncTargets.PublicInRange

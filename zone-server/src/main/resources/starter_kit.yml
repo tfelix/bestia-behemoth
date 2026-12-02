@@ -136,5 +136,7 @@ blueprints:
   - CRYSTAL_GRINDER
   # The Mana Harvester kit comes with the skill, like every station kit.
   - MANA_HARVESTER_KIT
+  # The Enchantment Altar kit comes with Magic Artisan, like every station kit.
+  - ENCHANTMENT_ALTAR_KIT
   # The plain trap, so Trapping shows in a Workbench's window and the stronger traps can be discovered there.
   - BESTIA_TRAP

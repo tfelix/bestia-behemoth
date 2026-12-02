@@ -952,7 +952,15 @@ namespace BestiaBehemothClient.Game.World
       {
         PlaceholderWidth = 1.0f, PlaceholderColour = new Color(0.36f, 0.52f, 0.78f), StructureHeight = 2f,
         PlaceholderGlow = 0.5f, Action = PropAction.Use
-      } // MANA_HARVESTER
+      }, // MANA_HARVESTER
+
+      // A Magic Artisan's Enchantment Altar: a low pale stone block with a violet glow until it has a model. Clicking
+      // it opens its bindings.
+      new Kind
+      {
+        PlaceholderWidth = 1.6f, PlaceholderColour = new Color(0.62f, 0.56f, 0.74f), StructureHeight = 1.2f,
+        PlaceholderGlow = 0.4f, Action = PropAction.Use
+      } // ENCHANTMENT_ALTAR
     };
 
     /// <summary>

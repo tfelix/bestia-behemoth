@@ -713,6 +713,13 @@ enum OpError {
   // The master already runs as many Mana Harvesters as their Mana Harvester level allows.
   // args: [0] how many that is.
   HARVESTER_LIMIT = 481;
+  // An Enchantment Altar binding: that enchantment cannot go into that kind of item.
+  ALTAR_ITEM_DOES_NOT_FIT = 482;
+  // An Enchantment Altar binding: the item is below the lowest level the crystal tier takes.
+  // args: [0] that level.
+  ALTAR_ITEM_LEVEL_TOO_LOW = 483;
+  // An Enchantment Altar already holds an item being bound.
+  ALTAR_BUSY = 484;
 }
 
 message OperationError {

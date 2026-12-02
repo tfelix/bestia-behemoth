@@ -15,6 +15,9 @@ message WornGearComponentSMSG {
   // The item in the light-source slot burns and gives light. The server decides, because it is also what
   // burns the item down; the client only draws it.
   bool light_lit = 2;
+
+  // A Luminance enchantment's light, in metres; 0 for none. It glows night and day, torch or not.
+  uint32 glow_metres = 3;
 }
 
 message WornItem {

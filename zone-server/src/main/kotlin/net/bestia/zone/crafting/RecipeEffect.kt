@@ -27,5 +27,11 @@ enum class RecipeEffect {
    * Binds the target Bestia into the recipe's cut gem, which becomes an Essence Gem of its species. Only success
    * takes the Bestia: a failure costs the gem alone, like any other input.
    */
-  ETCH_ESSENCE
+  ETCH_ESSENCE,
+
+  /**
+   * Binds [Recipe.binding]'s enchantment into an item the crafter picks from their bag, at an Enchantment Altar. Started
+   * from the Altar's window and run on its own, like an etching; a failure may destroy the item.
+   */
+  BIND_ENCHANTMENT
 }

@@ -2335,3 +2335,7 @@ ETERNITY_ALTAR_FOCUS,Eternity Altar Focus
 ETERNITY_ALTAR_FOCUS_DESC,"A Crystal of Eternity cut into a lens and ringed in mithril. It is never warm and never cold, whatever the weather."
 RIFTBORN_ALTAR_FOCUS,Riftborn Altar Focus
 RIFTBORN_ALTAR_FOCUS_DESC,"A Primordial Riftborn shard fused to a Crystal of Eternity, the only thing that holds it still. Its edges blur if you stare at them."
+ENCHANTMENT_ALTAR_KIT,Enchantment Altar Kit
+ENCHANTMENT_ALTAR_KIT_DESC,"A carved stone slab, a short pillar and a Blue Altar Focus wrapped in wool, roped together for carrying.
+
+Set it down and it becomes an Enchantment Altar, where a Magic Artisan binds a permanent enchantment into an item."
