@@ -56,7 +56,8 @@ namespace BestiaBehemothClient.Bnet.Message.Device
           Amount = input.Amount,
           Capacity = input.Capacity,
           UniqueId = input.UniqueId,
-          Takeable = input.Takeable
+          Takeable = input.Takeable,
+          Egg = Breeding.BestiaEggInfo.FromProto(input.Egg)
         };
         foreach (var accepted in input.Accepts)
         {

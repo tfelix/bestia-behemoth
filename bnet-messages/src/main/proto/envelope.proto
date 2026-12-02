@@ -228,8 +228,6 @@ import "messages/breeding/take_egg_cmsg.proto";
 import "messages/breeding/inspect_egg_cmsg.proto";
 import "messages/breeding/breeding_farm_smsg.proto";
 import "messages/breeding/bestia_egg_smsg.proto";
-import "messages/breeding/place_egg_cmsg.proto";
-import "messages/breeding/incubator_smsg.proto";
 import "messages/quest/quest_log_smsg.proto";
 import "messages/quest/quest_updated_smsg.proto";
 import "messages/quest/abandon_quest_cmsg.proto";
@@ -535,8 +533,6 @@ message Envelope {
     InspectEggCMSG inspect_egg = 933;
     BreedingFarmSMSG breeding_farm = 934;
     BestiaEggSMSG bestia_egg = 935;
-    PlaceEggCMSG place_egg = 936;
-    IncubatorSMSG incubator = 937;
 
     // BESTIA ORDERS 940
     GetBestiaOrdersCMSG get_bestia_orders = 940;

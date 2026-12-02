@@ -1,5 +1,6 @@
 package net.bestia.zone.prop.device
 
+import net.bestia.bnet.proto.BestiaEggProto
 import net.bestia.bnet.proto.DeviceStateSmsgProto
 
 /**
@@ -24,6 +25,8 @@ data class DeviceView(
     val uniqueId: Long = 0L,
     /** Whether the owner may take it back out. */
     val takeable: Boolean = false,
+    /** A Bestia egg in the slot, described for its owner; null for anything else. */
+    val egg: BestiaEggProto.BestiaEgg? = null,
   )
 
   data class Job(val doneMillis: Long, val totalMillis: Long, val itemId: Long = 0L)

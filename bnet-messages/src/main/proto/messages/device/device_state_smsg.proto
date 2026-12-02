@@ -5,6 +5,8 @@ package bnet;
 option java_package = "net.bestia.bnet.proto";
 option java_outer_classname = "DeviceStateSmsgProto";
 
+import "messages/breeding/bestia_egg.proto";
+
 /**
  * A device its owner loads and comes back to later, such as a Mana Harvester: what goes in, what it works on and
  * what waits to be taken out. Sent to the owner when they click it (opened) and on every change while they are
@@ -39,6 +41,8 @@ message DeviceInput {
   uint64 unique_id = 5;
   // Whether the owner may take what is in the slot back out.
   bool takeable = 6;
+  // When the unique item is a Bestia egg, what it holds, read as its owner's Bloodline Study reads it. Unset otherwise.
+  BestiaEgg egg = 7;
 }
 
 message DeviceJob {

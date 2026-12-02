@@ -117,9 +117,8 @@ signal post_office_opened(message: PostOfficeOpenSMSG)
 ## The parcels to the played master, as seen from the post office the window is open at.
 signal parcels_received(message: ParcelsSMSG)
 signal parcel_quote_received(message: ParcelQuoteSMSG)
-## A Breeding Farm or Incubator of the played master, when clicked and on every change.
+## A Breeding Farm of the played master, when clicked and on every change. An Incubator is a device.
 signal breeding_farm_received(message: BreedingFarmSMSG)
-signal incubator_received(message: IncubatorSMSG)
 ## What an egg in the bag holds, the answer to [method inspect_egg].
 signal bestia_egg_received(message: BestiaEggSMSG)
 ## A device of the played master, such as a Mana Harvester: when clicked (opened) and on every change.
@@ -261,7 +260,6 @@ var RefuseParcelCMSG = load("res://Bnet/Message/Postal/RefuseParcelCMSG.cs")
 var StartBreedingCMSG = load("res://Bnet/Message/Breeding/StartBreedingCMSG.cs")
 var ReleaseBreedingPairCMSG = load("res://Bnet/Message/Breeding/ReleaseBreedingPairCMSG.cs")
 var TakeEggCMSG = load("res://Bnet/Message/Breeding/TakeEggCMSG.cs")
-var PlaceEggCMSG = load("res://Bnet/Message/Breeding/PlaceEggCMSG.cs")
 var DeviceLoadCMSG = load("res://Bnet/Message/Device/DeviceLoadCMSG.cs")
 var DeviceTakeCMSG = load("res://Bnet/Message/Device/DeviceTakeCMSG.cs")
 var InspectEggCMSG = load("res://Bnet/Message/Breeding/InspectEggCMSG.cs")
@@ -1372,20 +1370,11 @@ func release_breeding_pair(structure_id: int) -> void:
 	_socket.SendMessage(msg)
 
 
-## From a Breeding Farm or an Incubator, whichever [param structure_id] is.
+## From a Breeding Farm. An Incubator's egg comes out through [method device_take_input].
 func take_egg(structure_id: int) -> void:
 	assert(is_ready_to_send())
 	var msg = TakeEggCMSG.new()
 	msg.StructureId = structure_id
-	_socket.SendMessage(msg)
-
-
-## [param unique_id] is the egg item's instance id.
-func place_egg(structure_id: int, unique_id: int) -> void:
-	assert(is_ready_to_send())
-	var msg = PlaceEggCMSG.new()
-	msg.StructureId = structure_id
-	msg.UniqueId = unique_id
 	_socket.SendMessage(msg)
 
 
@@ -2089,8 +2078,6 @@ func _on_bnet_socket_message_received(message: Object) -> void:
 		route_board_received.emit(message)
 	elif message is BreedingFarmSMSG:
 		breeding_farm_received.emit(message)
-	elif message is IncubatorSMSG:
-		incubator_received.emit(message)
 	elif message is DeviceStateSMSG:
 		device_state_received.emit(message)
 	elif message is BestiaEggSMSG:
