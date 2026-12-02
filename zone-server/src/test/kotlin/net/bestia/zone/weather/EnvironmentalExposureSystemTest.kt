@@ -4,6 +4,11 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import net.bestia.zone.battle.StatusEffectService
+import net.bestia.zone.battle.ecs.status.CombatStats
+import net.bestia.zone.battle.status.CombatValues
+import net.bestia.zone.battle.status.StatusValues
+import net.bestia.zone.entity.ecs.EntityVisual
+import net.bestia.zone.entity.ecs.VisualKind
 import net.bestia.zone.identity.ecs.Master
 import net.bestia.zone.world.mana.ManaTier
 import net.bestia.zone.world.mana.ManaTiers
@@ -70,6 +75,35 @@ class EnvironmentalExposureSystemTest {
 
     assertEquals(HEALTH, coldWorld.getOrThrow(warmed, Health::class).current)
     assertTrue(coldWorld.getOrThrow(cooled, Health::class).current < HEALTH, "cooling must not help in the cold")
+  }
+
+  @Test
+  fun `a snow species bears a cold that hurts a species without a window of its own`() {
+    val chilly = EnvironmentalExposureSystem(
+      coldAt(-15.0), readyChunks(), ExposureConfig(), mockk(relaxed = true), WorldRulesConfig(tickRate = 20),
+      speciesComfort = { if (it == SNOW_SPECIES) ComfortWindow(-40.0, 5.0) else null },
+    )
+    val coldWorld = testWorld(systems = listOf(chilly))
+    val snowBestia = coldWorld.exhausted().also { coldWorld.add(it, EntityVisual(VisualKind.BESTIA, SNOW_SPECIES)) }
+    val plainBestia = coldWorld.exhausted().also { coldWorld.add(it, EntityVisual(VisualKind.BESTIA, PLAIN_SPECIES)) }
+
+    repeat(chilly.periodTicks.toInt()) { coldWorld.tick(DELTA) }
+
+    assertEquals(HEALTH, coldWorld.getOrThrow(snowBestia, Health::class).current)
+    assertTrue(coldWorld.getOrThrow(plainBestia, Health::class).current < HEALTH, "no window must mean a master's")
+  }
+
+  @Test
+  fun `a body with high VIT and WIL bears a cold that hurts an average one`() {
+    val chilly = EnvironmentalExposureSystem(coldAt(-15.0), readyChunks(), ExposureConfig(), mockk(relaxed = true), WorldRulesConfig(tickRate = 20))
+    val coldWorld = testWorld(systems = listOf(chilly))
+    val tough = coldWorld.exhausted().also { coldWorld.add(it, statsOf(vitality = 100, willpower = 100)) }
+    val average = coldWorld.exhausted().also { coldWorld.add(it, statsOf(vitality = 10, willpower = 10)) }
+
+    repeat(chilly.periodTicks.toInt()) { coldWorld.tick(DELTA) }
+
+    assertEquals(HEALTH, coldWorld.getOrThrow(tough, Health::class).current)
+    assertTrue(coldWorld.getOrThrow(average, Health::class).current < HEALTH, "VIT and WIL 10 widen by about 2 degrees only")
   }
 
   @Test
@@ -147,6 +181,14 @@ class EnvironmentalExposureSystemTest {
     }
   }
 
+  private fun statsOf(vitality: Int, willpower: Int): CombatStats {
+    val values = StatusValues(
+      strength = 0, vitality = vitality, intelligence = 0, agility = 0, willpower = willpower, dexterity = 0
+    )
+
+    return CombatStats(CombatValues.ofBase(level = 1, base = values))
+  }
+
   /** Each period weighs every entity exactly once. */
   private fun exposeFor(periods: Int) {
     repeat(periods * exposure.periodTicks.toInt()) {
@@ -182,5 +224,7 @@ class EnvironmentalExposureSystemTest {
     /** Each period costs at least one point of health, so this many periods kill at any tuning. */
     const val HEALTH = 3
     const val DELTA = 0.05f
+    const val SNOW_SPECIES = 7L
+    const val PLAIN_SPECIES = 8L
   }
 }

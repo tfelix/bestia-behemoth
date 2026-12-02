@@ -18,6 +18,8 @@ import net.bestia.zone.ecs.core.System
 import net.bestia.zone.ecs.core.TickBuckets
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.entity.ecs.Dead
+import net.bestia.zone.entity.ecs.EntityVisual
+import net.bestia.zone.entity.ecs.VisualKind
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.skill.SkillId
 import net.bestia.zone.skill.SkillIds
@@ -31,6 +33,7 @@ import net.bestia.zone.util.EntityId
 import net.bestia.zone.world.mana.ManaTier
 import net.bestia.zone.world.mana.ManaTiers
 import kotlin.math.roundToInt
+import kotlin.math.sqrt
 import org.springframework.stereotype.Component as SpringComponent
 
 /**
@@ -55,6 +58,7 @@ class EnvironmentalExposureSystem(
   private val statusEffects: StatusEffectService? = null,
   private val corruption: CorruptionExposure? = null,
   private val roofs: Roofs? = null,
+  private val speciesComfort: SpeciesComfort? = null,
 ) : System {
   override val phase = Phase.UPKEEP
 
@@ -67,9 +71,12 @@ class EnvironmentalExposureSystem(
   override val schedule: Schedule get() = Schedule.EveryTick
 
   override val reads: ComponentClassSet =
-    setOf(Position::class, StatusEffects::class, CombatStats::class, Master::class) + OwnerSkills.READS + DamageGate.READS
+    setOf(Position::class, StatusEffects::class, CombatStats::class, Master::class, EntityVisual::class) +
+      OwnerSkills.READS + DamageGate.READS
 
   override val writes: ComponentClassSet = setOf(Stamina::class, Health::class, Dead::class, StatusEffects::class)
+
+  private val masterWindow = ComfortWindow(config.comfortLowCelsius, config.comfortHighCelsius)
 
   private var drained = 0L
   private var hurt = 0L
@@ -123,8 +130,9 @@ class EnvironmentalExposureSystem(
         OwnerSkills.levelOf(world, entityId, id) * config.tolerancePerResistanceLevel
       } ?: 0.0
 
-      // How far outside the comfort band, in degrees. Zero inside it, which is most of the world most of the
-      // year - the low-level country is meant to be comfortable, and `REMINDER.md` asks for exactly that.
+      val values = world.get(entityId, CombatStats::class)?.values
+      val stats = values?.attributes?.let { statToleranceOf(it.vitality, it.willpower) } ?: 0.0
+
       // A bestia's Warm Fur or Cooling Mist widens one side only: it helps in the cold or in the heat, not both.
       val effects = world.get(entityId, StatusEffects::class)
       val warmth = if (effects?.hasEffect(StatusEffectId.WARMED.id) == true) config.toleranceFromStatus else 0.0
@@ -133,12 +141,14 @@ class EnvironmentalExposureSystem(
       val camp = effects?.activeEffects?.firstOrNull { it.definitionId == StatusEffectId.CAMPED.id }
       if (camp != null && camp.level >= Camped.SHELTER_LEVEL) return@each
       val camping = if (camp != null) Camped.TOLERANCE_CELSIUS else 0.0
-      val low = config.comfortLowCelsius - tolerance - warmth - camping
-      val high = config.comfortHighCelsius + tolerance + coolness + camping
+      val window = baseWindowOf(world, entityId).widenedBy(
+        coldCelsius = stats + tolerance + warmth + camping,
+        heatCelsius = stats + tolerance + coolness + camping,
+      )
       // The roof is looked for only once the open air is too cold or too hot: most of the world needs no lookup.
-      val inTheOpen = excessOf(air, low, high)
+      val inTheOpen = window.excessOf(air)
       val excess = if (inTheOpen > 0.0 && roofs?.isRoofedAt(position.toVec3L()) == true) {
-        excessOf(weatherService.underRoofAt(position.x, position.y, ground).temperature.airCelsius, low, high)
+        window.excessOf(weatherService.underRoofAt(position.x, position.y, ground).temperature.airCelsius)
       } else {
         inTheOpen
       }
@@ -146,7 +156,7 @@ class EnvironmentalExposureSystem(
       stamina.exposedAtTick = world.tickCount
 
       // A wanderer's tune or a tough body loses less to the weather.
-      val reduction = world.get(entityId, CombatStats::class)?.values?.staminaDrainReduction ?: 0
+      val reduction = values?.staminaDrainReduction ?: 0
       val cost = (excess * config.staminaPerDegree * (100 - reduction.coerceIn(0, 100)) / 100).roundToInt().coerceAtLeast(1)
 
       if (stamina.current > 0) {
@@ -191,13 +201,11 @@ class EnvironmentalExposureSystem(
     statusEffects?.applyEffect(world, entityId, StatusEffectId.WITHERING, level = level)
   }
 
-  /** Degrees outside the comfort band, zero inside it. */
-  private fun excessOf(air: Double, low: Double, high: Double): Double {
-    return when {
-      air < low -> low - air
-      air > high -> air - high
-      else -> 0.0
-    }
+  /** A species' own window; a master's for a master and for a species without one. */
+  private fun baseWindowOf(world: World, entityId: EntityId): ComfortWindow {
+    val speciesId = world.get(entityId, EntityVisual::class)?.takeIf { it.kind == VisualKind.BESTIA }?.id
+
+    return speciesId?.let { speciesComfort?.comfortWindowOf(it) } ?: masterWindow
   }
 
   /** For the counters to be visible without a debugger; a stuck zero is the shipped-dead signal. */
@@ -209,5 +217,10 @@ class EnvironmentalExposureSystem(
     /** How corrupted the land must be to wither, and to wither twice as hard. */
     const val WITHERING_FROM = 0.5
     const val WITHERING_HARD_FROM = 0.8
+
+    /** The docs' `sqrt(VIT / 2 * WIL / 4) / 2` degrees on each side: about 2 at 10 and 10, about 18 at 100 and 100. */
+    fun statToleranceOf(vitality: Int, willpower: Int): Double {
+      return sqrt(vitality.coerceAtLeast(0) / 2.0 * willpower.coerceAtLeast(0) / 4.0) / 2.0
+    }
   }
 }
