@@ -7,8 +7,6 @@ import net.bestia.zone.blackboard.persistence.BlackboardPostingRepository
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.economy.CommodityItems
-import net.bestia.zone.economy.WorldReserve
-import net.bestia.zone.entity.GameMetrics.CoinSource
 import net.bestia.zone.item.container.InventoryService
 import net.bestia.zone.item.container.ReservedItem
 import net.bestia.zone.item.ecs.Equipment
@@ -16,7 +14,6 @@ import net.bestia.zone.item.ecs.Inventory
 import net.bestia.zone.item.ecs.ItemTemplateRegistry
 import net.bestia.zone.item.ecs.grantToLive
 import net.bestia.zone.item.ecs.takeFromLive
-import net.bestia.zone.item.persistence.ItemRepository
 import net.bestia.zone.message.OperationErrorSMSG
 import net.bestia.zone.message.OutMessageProcessor
 import net.bestia.zone.postal.parcel.ParcelService
@@ -34,7 +31,6 @@ import net.bestia.zone.text.TextArg
 import net.bestia.zone.text.TextRef
 import net.bestia.zone.util.EntityId
 import org.springframework.context.event.EventListener
-import org.springframework.data.repository.findByIdOrNull
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Service
 import org.springframework.transaction.support.TransactionTemplate
@@ -53,9 +49,9 @@ class BlackboardService(
   private val inventoryService: InventoryService,
   private val commodityItems: CommodityItems,
   private val itemTemplates: ItemTemplateRegistry,
-  private val itemRepository: ItemRepository,
   private val parcels: ParcelService,
-  private val reserve: WorldReserve,
+  private val escrow: BoardEscrow,
+  private val assigned: AssignedCommissions,
   private val levelHint: QuestLevelHint,
   private val world: WorldView,
   private val out: OutMessageProcessor,
@@ -74,7 +70,7 @@ class BlackboardService(
       BlackboardRequest.Open -> null
       is BlackboardRequest.Post -> post(visit, request)
       is BlackboardRequest.Withdraw -> withdraw(visit.masterId, request.questId)
-      is BlackboardRequest.Sign -> quests.accept(visit.masterId, request.questId)
+      is BlackboardRequest.Sign -> sign(visit, request.questId)
       is BlackboardRequest.HandIn -> handIn(visit, request)
     }
     refusal?.let { out.sendToPlayer(visit.accountId, OperationErrorSMSG(it)) }
@@ -98,31 +94,33 @@ class BlackboardService(
 
     val pay = request.amount * request.coinsEach
     val fee = BlackboardFees.feeFor(pay, feePercent)
-    val paid = transactions.execute { status ->
-      if (!inventoryService.consumeAll(visit.masterId, listOf(coinId to (pay + fee).toInt()))) {
-        status.setRollbackOnly()
-        return@execute false
-      }
-      val quest = quests.create(draftOf(visit, request))
-      postings.save(BlackboardPosting(quest.id, visit.masterId, request.coinsEach, pay, fee, quest.deadline))
-      true
-    }
-    if (paid != true) {
-      return OpError.BLACKBOARD_CANNOT_AFFORD
+    val draft = draftOf(visit, request)
+    val posted = escrow.post(visit, pay, fee, draft) { questId ->
+      BlackboardPosting(questId, visit.masterId, request.coinsEach, pay, fee, draft.deadline)
     }
 
-    world.takeFromLive(visit.masterEntityId, ReservedItem.stack(coinId, (pay + fee).toInt(), weight = 0))
-    world.read { reserve.charge(-fee.toDouble(), CoinSource.QUEST_FEE) }
-
-    return null
+    return if (posted) null else OpError.BLACKBOARD_CANNOT_AFFORD
   }
 
-  /** Starts the notice: the quest takes no new signers, and work under way is still paid until it runs out. */
+  /** An open commission takes every signer; an assigned one goes to the first, against its collateral. */
+  private fun sign(visit: BoardVisit, questId: Long): OpError? {
+    val kind = postings.findByQuestId(questId)?.kind ?: return OpError.QUEST_CLOSED
+
+    return if (kind.assigned) assigned.sign(visit, questId) else quests.accept(visit.masterId, questId)
+  }
+
+  /**
+   * Starts the notice: the quest takes no new signers, and work under way is still paid until it runs out. An
+   * assigned commission somebody already took on is called off at once instead, at the price of its reward.
+   */
   fun withdraw(masterId: Long, questId: Long): OpError? {
     return transactions.execute {
       val posting = postings.findLockedByQuestId(questId)
         ?.takeIf { it.posterMasterId == masterId && !it.settled && it.closesAt == null }
         ?: return@execute OpError.REQUEST_REFUSED
+      if (posting.accepterMasterId != null) {
+        return@execute assigned.cancel(masterId, questId)
+      }
       posting.closesAt = clock.instant().plus(config.withdrawNotice)
       quests.close(questId)
       null
@@ -143,6 +141,10 @@ class BlackboardService(
     }
     if (quest.origin == QuestOrigin.TOWN) {
       return townDeliveries?.handIn(visit, quest, request.amount) ?: OpError.REQUEST_REFUSED
+    }
+    if (quest.assigned) {
+      LOG.warn { "Master ${visit.masterId} tried to hand goods in for assigned commission ${request.questId}" }
+      return OpError.REQUEST_REFUSED
     }
     val wanted = quest.objectives.single()
     val itemId = wanted.itemId ?: return OpError.REQUEST_REFUSED
@@ -175,7 +177,7 @@ class BlackboardService(
   ): HandedIn? {
     val posting = postings.findLockedByQuestId(questId)?.takeUnless { it.settled } ?: return null
     val goods = ArrayList<ReservedItem>()
-    parcels.postInstant(posting.posterMasterId, SENDER_NAME) { parcel ->
+    parcels.postInstant(posting.posterMasterId, BoardEscrow.SENDER_NAME) { parcel ->
       var left = amount
       for (pile in piles) {
         if (left <= 0) break
@@ -214,7 +216,9 @@ class BlackboardService(
     val now = clock.instant()
     transactions.executeWithoutResult {
       postings.findAllBySettledFalseAndClosesAtBefore(now).forEach { settle(it, QuestStatus.WITHDRAWN) }
-      postings.findAllBySettledFalseAndDeadlineBefore(now).forEach { settle(it, QuestStatus.EXPIRED) }
+      postings.findAllBySettledFalseAndDeadlineBefore(now).forEach { posting ->
+        if (posting.accepterMasterId != null) assigned.failOverdue(posting) else settle(posting, QuestStatus.EXPIRED)
+      }
     }
   }
 
@@ -250,11 +254,7 @@ class BlackboardService(
   }
 
   private fun returnUnearnedPay(posting: BlackboardPosting) {
-    if (posting.payLeft <= 0) {
-      return
-    }
-    val coin = commodityItems.coinItemId()?.let { itemRepository.findByIdOrNull(it) } ?: return
-    parcels.postInstant(posting.posterMasterId, SENDER_NAME) { it.addStackable(coin, posting.payLeft.toInt()) }
+    escrow.mail(posting.posterMasterId, posting.payLeft)
     posting.payLeft = 0
   }
 
@@ -277,6 +277,5 @@ class BlackboardService(
     val LOG = KotlinLogging.logger { }
 
     const val TITLE_KEY = "QUEST_DELIVER_TITLE"
-    const val SENDER_NAME = "Blackboard"
   }
 }

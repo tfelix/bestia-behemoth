@@ -12,6 +12,8 @@ interface BlackboardPostingRepository : JpaRepository<BlackboardPosting, Long> {
   @Query("select p from BlackboardPosting p where p.questId = :questId")
   fun findLockedByQuestId(questId: Long): BlackboardPosting?
 
+  fun findByQuestId(questId: Long): BlackboardPosting?
+
   fun countByPosterMasterIdAndSettledFalse(posterMasterId: Long): Long
 
   fun findAllBySettledFalseAndClosesAtBefore(at: Instant): List<BlackboardPosting>
