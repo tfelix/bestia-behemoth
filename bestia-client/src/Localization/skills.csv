@@ -124,14 +124,17 @@ Bestia and fits a socket of its slot group. The rarer the gem, the stronger the 
 higher the level the Bestia must have reached. Converting a Bestia destroys it, and a failed
 etching shatters only the gem.
 
-Level 1 enables you to place a Carving Table, the Bestia must stand next to it
+Level 1 lets you make a Carving Table Kit. The Bestia's owner locks it into the table
+A Pyrelith also takes a Red mana crystal, a Diamond a Blackstar one
 `+5%/lv` success chance
 `+10 Bestia lv/lv` reliable Bestia level, 100+ at max rank
 `-5%` success chance per Bestia level above the reliable one, no hard cap"
-SKILL_19_DESC,"Can create magic artifacts by binding sustained enchantments to an item, going well
-beyond what a single etched rune can hold. Every binding needs refined mana crystals.
+SKILL_19_DESC,"Binds one permanent enchantment into an item at an Enchantment Altar: a crystal, an Altar
+Focus of its tier and the enchantment's signature material, each binding discovered once.
+No Dispel breaks it, and a new one replaces the old only if it holds.
 
-Level 1 enables you to place an Enchantment Altar
+Level 1 lets you make an Enchantment Altar Kit
+Higher crystals at Lv.3 (Yellow), 5 (Red), 7 (Blackstar), 9 (Eternity) and 10 (Riftborn)
 `+4%/lv` enchantment chance
 `-3%/lv` chance to destroy the item if the binding fails, from 40% down to 13%"
 SKILL_20_DESC,"Teaches which roots, herbs and mana-touched growth are worth the harvest, and how to

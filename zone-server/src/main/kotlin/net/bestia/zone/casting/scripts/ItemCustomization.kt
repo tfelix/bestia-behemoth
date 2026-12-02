@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component
  * chance on failure falling from 30% to 12%, and the hard cap of one slot up to level 3 and three from level 4.
  *
  * The cap is a cap rather than a bonus, so a level 3 crafter cannot cut a second slot however lucky they get.
- * Nothing can fill a slot yet: runes are Artificer work (`RUNIC_ETCHING`) and that sub-tree is not built.
+ * What fills a slot is an Essence Gem, which an Artificer etches out of a Bestia with Runic Etching.
  */
 @Component
 class ItemCustomization(losService: LineOfSightService) : CraftingSkillStrategy(losService)
