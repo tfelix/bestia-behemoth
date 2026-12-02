@@ -332,6 +332,14 @@ func _on_unequip_requested(slot: int) -> void:
 		ConnectionManager.unequip_item(slot)
 
 
+func wears_light() -> bool:
+	for equipped in _worn_by_slot().values():
+		var item := ItemDB.get_instance().get_item(equipped["item_id"])
+		if item != null and item.gives_light():
+			return true
+	return false
+
+
 func tutorial_targets() -> Dictionary[StringName, Control]:
 	return {
 		&"equipment_quiver": $MarginContainer/Layout/Quiver,
