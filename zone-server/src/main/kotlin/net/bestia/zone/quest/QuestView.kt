@@ -2,6 +2,7 @@ package net.bestia.zone.quest
 
 import net.bestia.zone.quest.persistence.Quest
 import net.bestia.zone.quest.persistence.QuestLogEntry
+import java.time.Duration
 import java.time.Instant
 import net.bestia.zone.text.TextRef
 
@@ -21,6 +22,12 @@ data class QuestView(
   val stage: Int = 0,
   /** Who took the prize, for a master whose quest was superseded. */
   val wonBy: String? = null,
+  val assigned: Boolean = false,
+  /** Somebody already took this assigned quest. Always true for the master who did. */
+  val taken: Boolean = false,
+  /** What taking it on costs as a pledge, see [QuestDraft.stake]. */
+  val stake: Long = 0,
+  val jobTime: Duration? = null,
 ) {
 
   enum class Role {
@@ -50,7 +57,7 @@ data class QuestView(
 
   companion object {
     fun accepted(entry: QuestLogEntry): QuestView {
-      val view = of(entry.quest, Role.ACCEPTED, entry.counts, entry.stage, entry::isFor, entry.choices)
+      val view = of(entry.quest, Role.ACCEPTED, entry.counts, entry.stage, entry::isFor, entry.choices, taken = true)
       if (entry.completedAt != null) {
         // Whatever the quest became for the others later, this master did it.
         return view.copy(status = QuestStatus.COMPLETED)
@@ -60,12 +67,12 @@ data class QuestView(
       return view.copy(status = QuestStatus.SUPERSEDED, wonBy = winner)
     }
 
-    fun posted(quest: Quest): QuestView {
-      return of(quest, Role.POSTED, counts = emptyList())
+    fun posted(quest: Quest, taken: Boolean = false): QuestView {
+      return of(quest, Role.POSTED, counts = emptyList(), taken = taken)
     }
 
-    fun offered(quest: Quest): QuestView {
-      return of(quest, Role.OFFERED, counts = emptyList())
+    fun offered(quest: Quest, taken: Boolean = false): QuestView {
+      return of(quest, Role.OFFERED, counts = emptyList(), taken = taken)
     }
 
     /** A master sees the stages it reached, so the log cannot be read ahead. The poster sees all of its quest. */
@@ -76,6 +83,7 @@ data class QuestView(
       stage: Int = 0,
       isForMaster: (QuestObjective) -> Boolean = { true },
       picked: List<String> = emptyList(),
+      taken: Boolean = false,
     ): QuestView {
       val lastShownStage = if (role == Role.POSTED) quest.stageCount else stage
       val shown = quest.objectives.withIndex().filter { it.value.stage <= lastShownStage && isForMaster(it.value) }
@@ -102,6 +110,10 @@ data class QuestView(
         objectives = objectives,
         rewards = quest.rewards,
         stage = stage,
+        assigned = quest.assigned,
+        taken = taken,
+        stake = quest.stake,
+        jobTime = quest.jobTime,
       )
     }
   }
