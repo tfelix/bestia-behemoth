@@ -5,12 +5,15 @@ extends PanelContainer
 
 signal read_confirmed
 signal dismissed
+## The answer to [method ask].
+signal answered(yes: bool)
 
 const _PARCHMENT := Color(0.95, 0.90, 0.78)
 const INK := Color(0.24, 0.17, 0.10)
 const _EDGE := Color(0.78, 0.58, 0.24)
 const _SLIDE_SECONDS := 0.25
 const _SLIDE_DISTANCE := 40.0
+const _ASK_ICON := preload("res://Theme/Icons/book.svg")
 
 @onready var _icon: TextureRect = %Icon
 @onready var _title: Label = %Title
@@ -18,6 +21,9 @@ const _SLIDE_DISTANCE := 40.0
 @onready var _step: Label = %Step
 @onready var _got_it: Button = %GotIt
 @onready var _close: Button = %Close
+@onready var _no: Button = %No
+
+var _asking := false
 
 
 func _ready() -> void:
@@ -26,19 +32,21 @@ func _ready() -> void:
 		label.add_theme_color_override("font_color", INK)
 	_close.add_theme_color_override("font_color", INK)
 	_icon.modulate = INK
-	_style_got_it()
-	_got_it.pressed.connect(read_confirmed.emit)
-	_close.pressed.connect(dismissed.emit)
+	_style_button(_got_it)
+	_style_button(_no)
+	_got_it.pressed.connect(_on_got_it_pressed)
+	_close.pressed.connect(_on_close_pressed)
+	_no.pressed.connect(_on_close_pressed)
 	hide()
 
 
-func _style_got_it() -> void:
-	_got_it.add_theme_stylebox_override("normal", UiStyle.flat(_EDGE, 4, 10))
-	_got_it.add_theme_stylebox_override("hover", UiStyle.flat(_EDGE.lightened(0.15), 4, 10))
-	_got_it.add_theme_stylebox_override("pressed", UiStyle.flat(_EDGE.darkened(0.15), 4, 10))
-	_got_it.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+func _style_button(button: Button) -> void:
+	button.add_theme_stylebox_override("normal", UiStyle.flat(_EDGE, 4, 10))
+	button.add_theme_stylebox_override("hover", UiStyle.flat(_EDGE.lightened(0.15), 4, 10))
+	button.add_theme_stylebox_override("pressed", UiStyle.flat(_EDGE.darkened(0.15), 4, 10))
+	button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	for state in ["font_color", "font_hover_color", "font_pressed_color"]:
-		_got_it.add_theme_color_override(state, INK)
+		button.add_theme_color_override(state, INK)
 
 
 func present(title: String, text: String, icon: Texture2D, step: int, step_count: int, closes_on_read: bool) -> void:
@@ -49,6 +57,25 @@ func present(title: String, text: String, icon: Texture2D, step: int, step_count
 	_step.text = "%d / %d" % [step + 1, step_count]
 	_step.visible = step_count > 1
 	_got_it.visible = closes_on_read
+	_got_it.text = tr("TUTORIAL_GOT_IT")
+	_no.hide()
+	_asking = false
+	if not visible:
+		_slide_in()
+
+
+## A yes/no question in the card's place, answered through [signal answered].
+func ask(title: String, text: String) -> void:
+	_title.text = title
+	_text.text = text
+	_icon.texture = _ASK_ICON
+	_icon.show()
+	_step.hide()
+	_got_it.text = tr("TUTORIAL_ASK_YES")
+	_got_it.show()
+	_no.text = tr("TUTORIAL_ASK_NO")
+	_no.show()
+	_asking = true
 	if not visible:
 		_slide_in()
 
@@ -61,3 +88,17 @@ func _slide_in() -> void:
 	var tween := create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	tween.tween_property(self, "modulate:a", 1.0, _SLIDE_SECONDS)
 	tween.tween_property(self, "position:x", rest_x, _SLIDE_SECONDS)
+
+
+func _on_got_it_pressed() -> void:
+	if _asking:
+		answered.emit(true)
+	else:
+		read_confirmed.emit()
+
+
+func _on_close_pressed() -> void:
+	if _asking:
+		answered.emit(false)
+	else:
+		dismissed.emit()

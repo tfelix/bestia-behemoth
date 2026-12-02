@@ -4,6 +4,8 @@ extends Control
 ##
 ## Trigger nodes below it decide when a hint is wanted ([method offer]) and when the player did what it asks
 ## ([method complete]). A closed hint is remembered in [TutorialProgress] and never offered again.
+##
+## A master the player never said yes or no for is asked once, before its first hint.
 
 const _GROUP := &"tutorial_coach"
 
@@ -23,6 +25,7 @@ var _queue: Array[StringName] = []
 var _active: TutorialHint = null
 var _step := 0
 var _calm_at_msec := 0
+var _asking := false
 
 @onready var _card: HintCard = %HintCard
 @onready var _ring: PulseRing = %PulseRing
@@ -54,6 +57,7 @@ func _ready() -> void:
 		_hints_by_id[hint.id] = hint
 	_card.read_confirmed.connect(_on_card_read)
 	_card.dismissed.connect(_on_card_dismissed)
+	_card.answered.connect(_on_asked)
 	ConnectionManager.entity_received.connect(_on_entity_received)
 	set_process(false)
 
@@ -113,22 +117,52 @@ func is_closed(hint_id: StringName) -> bool:
 	return _knows_player() and TutorialProgress.is_closed(_account_key(), _master_key(), hint_id)
 
 
+## False until the player has said yes, on the creation screen or when asked.
+func hints_enabled() -> bool:
+	return _knows_player() and TutorialProgress.is_enabled(_account_key(), _master_key())
+
+
+func set_hints_enabled(enabled: bool) -> void:
+	if not _knows_player():
+		return
+	TutorialProgress.set_enabled(_account_key(), _master_key(), enabled)
+	if not enabled:
+		_queue.clear()
+		_hide_active()
+
+
+## Every hint shows again when its moment comes.
+func reset_hints() -> void:
+	if not _knows_player():
+		return
+	TutorialProgress.reset(_account_key(), _master_key())
+	set_hints_enabled(true)
+
+
 func _process(_delta: float) -> void:
 	_show_next()
 
 
 func _show_next() -> void:
-	if _active != null:
+	if _active != null or _asking or _queue.is_empty():
 		set_process(false)
 		return
-	_queue = _queue.filter(func(hint_id: StringName) -> bool: return not is_closed(hint_id))
-	if _queue.is_empty():
+	# Polls until the player is known and nothing else holds the player's attention.
+	if not _is_screen_free():
+		set_process(true)
+		return
+	if not TutorialProgress.has_choice(_account_key(), _master_key()) and not _adopt_creation_choice():
+		_ask_whether_wanted()
+		return
+	if not hints_enabled():
+		_queue.clear()
 		set_process(false)
 		return
 
-	var next := _next_showable()
-	# Polls until the player is known, the screen is free and the fight is over.
-	set_process(next == null)
+	_queue = _queue.filter(func(hint_id: StringName) -> bool: return not is_closed(hint_id))
+	var next := _next_calm_hint()
+	# Polls until the fight is over.
+	set_process(next == null and not _queue.is_empty())
 	if next == null:
 		return
 
@@ -138,15 +172,38 @@ func _show_next() -> void:
 	_present()
 
 
-func _next_showable() -> TutorialHint:
-	if not _knows_player() or SceneManager.is_loading_screen_up() or DialogManager.is_showing():
-		return null
+func _is_screen_free() -> bool:
+	return _knows_player() and not SceneManager.is_loading_screen_up() and not DialogManager.is_showing()
+
+
+func _next_calm_hint() -> TutorialHint:
 	var in_calm := Time.get_ticks_msec() >= _calm_at_msec
 	for hint_id in _queue:
 		var hint := _hints_by_id[hint_id]
 		if hint.urgent or in_calm:
 			return hint
 	return null
+
+
+## The choice made on the creation screen, for the slot this master was created in.
+func _adopt_creation_choice() -> bool:
+	var choice = TutorialProgress.take_slot_choice(_account_key(), ConnectionManager.selected_master_info.Slot)
+	if choice == null:
+		return false
+	TutorialProgress.set_enabled(_account_key(), _master_key(), choice)
+	return true
+
+
+func _ask_whether_wanted() -> void:
+	_asking = true
+	_card.ask(tr("TUTORIAL_ASK_TITLE"), tr("TUTORIAL_ASK_TEXT"))
+
+
+func _on_asked(yes: bool) -> void:
+	_asking = false
+	_card.hide()
+	set_hints_enabled(yes)
+	_show_next()
 
 
 func _present() -> void:
@@ -186,11 +243,11 @@ func _on_entity_received(message: EntitySMSG) -> void:
 
 
 func _knows_player() -> bool:
-	return ConnectionManager.account_id != 0 and not _master_key().is_empty()
+	return not _account_key().is_empty() and not _master_key().is_empty()
 
 
 func _account_key() -> String:
-	return str(ConnectionManager.account_id)
+	return ConnectionManager.login_account_key()
 
 
 func _master_key() -> String:
