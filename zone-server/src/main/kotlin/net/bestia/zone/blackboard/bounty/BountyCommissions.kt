@@ -2,6 +2,10 @@ package net.bestia.zone.blackboard.bounty
 
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.bnet.proto.OperationErrorProto.OpError
+import net.bestia.zone.account.persistence.MasterRepository
+import net.bestia.zone.battle.ecs.effects.StatusEffects
+import net.bestia.zone.battle.ecs.level.Level
+import net.bestia.zone.battle.status.StatusEffectId
 import net.bestia.zone.bestia.BestiaCatalogue
 import net.bestia.zone.blackboard.AssignedCommissions
 import net.bestia.zone.blackboard.BlackboardConfig
@@ -14,8 +18,11 @@ import net.bestia.zone.blackboard.CommissionKind
 import net.bestia.zone.blackboard.persistence.BlackboardPosting
 import net.bestia.zone.blackboard.persistence.BlackboardPostingRepository
 import net.bestia.zone.compendium.CompendiumStore
+import net.bestia.zone.ecs.core.World
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.entity.observe.WorldTarget
+import net.bestia.zone.honor.ecs.Honor
+import net.bestia.zone.identity.MasterEntityResolver
 import net.bestia.zone.quest.ObjectiveKind
 import net.bestia.zone.quest.ObjectiveScope
 import net.bestia.zone.quest.QuestArea
@@ -27,6 +34,7 @@ import net.bestia.zone.quest.QuestService
 import net.bestia.zone.quest.QuestStatus
 import net.bestia.zone.text.TextArg
 import net.bestia.zone.text.TextRef
+import net.bestia.zone.util.EntityId
 import net.bestia.zone.worldboss.WorldBossLairService
 import org.springframework.stereotype.Service
 import org.springframework.transaction.support.TransactionTemplate
@@ -48,6 +56,8 @@ class BountyCommissions(
   private val assigned: AssignedCommissions,
   private val lairs: WorldBossLairService,
   private val world: WorldView,
+  private val masterRepository: MasterRepository,
+  private val masters: MasterEntityResolver,
   private val config: BlackboardConfig,
   private val transactions: TransactionTemplate,
   private val clock: Clock = Clock.systemUTC(),
@@ -108,6 +118,70 @@ class BountyCommissions(
     return escrow.post(visit, request.reward, fee, open) { questId ->
       BlackboardPosting(questId, visit.masterId, coinsEach = 0, payLeft = request.reward, feePaid = fee, open.deadline, kind = CommissionKind.BOUNTY)
     }
+  }
+
+  /**
+   * A bounty on a master who carries the Dishonored or the Thief mark now. It has to be in the world, so the board
+   * can see the mark; it must still carry one when it dies for the bounty to pay.
+   */
+  fun postOutlaw(visit: BoardVisit, request: BlackboardRequest.PostOutlawBounty): OpError? {
+    val feePercent = config.feePercentByDays[request.days]
+    val target = masterRepository.findByName(request.masterName)?.takeIf { it.id != visit.masterId }
+    if (target == null || feePercent == null || request.reward !in 1..config.maxCoinsEach * config.maxAmount) {
+      LOG.warn { "Master ${visit.masterId} sent an impossible outlaw bounty: $request" }
+      return OpError.REQUEST_REFUSED
+    }
+    val level = masters.playedMasterEntityOf(target.id)?.let { entity ->
+      world.read { if (isMarked(this, entity)) get(entity, Level::class)?.level ?: 1 else null }
+    } ?: return OpError.BOUNTY_TARGET_NOT_MARKED
+    if (postings.countByPosterMasterIdAndSettledFalse(visit.masterId) >= config.maxOpenPerMaster) {
+      return OpError.BLACKBOARD_POSTING_LIMIT
+    }
+
+    val exp = commissionExp.estimate(level, config.bountyOutlawSeconds)
+    val name = TextArg.Name(target.name)
+    val draft = QuestDraft(
+      origin = QuestOrigin.BLACKBOARD,
+      title = TextRef(OUTLAW_TITLE_KEY, mapOf("name" to name)),
+      suggestedLevel = level,
+      deadline = clock.instant().plus(Duration.ofDays(request.days.toLong())),
+      objectives = listOf(
+        QuestObjective(
+          ObjectiveKind.KILL, ObjectiveScope.SHARED, 1, target = WorldTarget.master(target.id),
+          text = TextRef(OUTLAW_OBJECTIVE_KEY, mapOf("name" to name)),
+        ),
+      ),
+      rewards = listOf(QuestReward(QuestReward.Kind.COINS, request.reward), QuestReward(QuestReward.Kind.EXP, exp.toLong())),
+      poster = QuestDraft.Poster(visit.masterId, visit.masterName),
+    )
+    val fee = BlackboardFees.feeFor(request.reward, feePercent)
+
+    return escrow.post(visit, request.reward, fee, draft) { questId ->
+      BlackboardPosting(questId, visit.masterId, coinsEach = 0, payLeft = request.reward, feePaid = fee, draft.deadline, kind = CommissionKind.BOUNTY)
+    }
+  }
+
+  /** A signer killed the marked master: the whole reward is its, and the bounty is done. */
+  fun outlawKilled(questId: Long, killerMasterId: Long) {
+    val paid = transactions.execute {
+      val posting = postings.findLockedByQuestId(questId)?.takeUnless { it.settled } ?: return@execute false
+      if (killerMasterId !in quests.acceptersOf(questId)) return@execute false
+
+      escrow.payIntoBag(killerMasterId, posting.payLeft)
+      quests.end(questId, QuestStatus.COMPLETED)
+      posting.payLeft = 0
+      posting.settled = true
+      true
+    }
+    if (paid == true) {
+      commissionExp.pay(killerMasterId, questId, quests.expRewardOf(questId).toInt())
+    }
+  }
+
+  private fun isMarked(world: World, master: EntityId): Boolean {
+    val honor = world.get(master, Honor::class)?.shownValue ?: return false
+
+    return honor < 0 || world.get(master, StatusEffects::class)?.hasEffect(StatusEffectId.THIEF.id) == true
   }
 
   /**
@@ -223,5 +297,7 @@ class BountyCommissions(
 
     const val SPECIES_TITLE_KEY = "QUEST_BOUNTY_SPECIES_TITLE"
     const val LAIR_TITLE_KEY = "QUEST_BOUNTY_LAIR_TITLE"
+    const val OUTLAW_TITLE_KEY = "QUEST_BOUNTY_OUTLAW_TITLE"
+    const val OUTLAW_OBJECTIVE_KEY = "QUEST_BOUNTY_OUTLAW_OBJECTIVE"
   }
 }

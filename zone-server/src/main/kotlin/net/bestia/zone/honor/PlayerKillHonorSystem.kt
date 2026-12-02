@@ -10,6 +10,7 @@ import net.bestia.zone.ecs.core.Phase
 import net.bestia.zone.ecs.core.System
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.entity.ecs.Dead
+import net.bestia.zone.entity.observe.OutlawKillObserver
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.honor.ecs.Honor
 import net.bestia.zone.identity.MasterEntityResolver
@@ -38,14 +39,15 @@ class PlayerKillHonorSystem(
   private val aggression: Aggression,
   private val rivalry: FactionRivalry,
   private val warZones: WarZoneMap,
+  private val outlawKills: List<OutlawKillObserver> = emptyList(),
   private val clock: Clock = Clock.systemUTC(),
 ) : System {
   override val phase = Phase.DEATH
   override val after = setOf(PlayerDeathSystem::class, BestiaBagDropSystem::class)
 
   override val reads: ComponentClassSet =
-    setOf(Account::class, TakenDamage::class, Level::class, OwnedBestia::class) + HonorService.READS +
-      FactionRivalry.READS
+    setOf(Account::class, TakenDamage::class, Level::class, OwnedBestia::class, Master::class) + HonorService.READS +
+      FactionRivalry.READS + outlawKills.flatMap { it.reads }
   override val writes: ComponentClassSet = setOf(Dead::class) + HonorService.WRITES
 
   /** When each killer was last paid for each victim, by master id. Lost on restart, which costs one extra bounty. */
@@ -73,6 +75,7 @@ class PlayerKillHonorSystem(
         rewardDefense(world, killer, victim, at)
       } else if (isMarked(world, victim)) {
         rewardBounty(world, killer, victim, at)
+        if (world.has(victim, Master::class)) outlawKills.forEach { it.onOutlawKilled(world, killer, victim) }
       } else {
         actFor(world, killer, victim)?.let { honor.record(world, it, killer, at) }
       }

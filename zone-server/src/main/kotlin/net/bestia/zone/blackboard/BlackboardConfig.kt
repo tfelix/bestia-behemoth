@@ -50,6 +50,9 @@ data class BlackboardConfig(
   /** How long a world boss is taken to take to bring down, for a bounty's EXP. */
   val bountyBossSeconds: Double = 600.0,
 
+  /** How long hunting down a marked player is taken to take, for an outlaw bounty's EXP. */
+  val bountyOutlawSeconds: Double = 300.0,
+
   /** What a boss adds to its species' level, as in the EXP of the kill. */
   val bountyBossLevelBonus: Int = 5,
 

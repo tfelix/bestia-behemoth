@@ -41,7 +41,7 @@ class BountyCommissionsTest {
 
   private val bounties = BountyCommissions(
     quests, postings, escrow, mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true), assigned,
-    mockk(relaxed = true), mockk(relaxed = true), BlackboardConfig(), transactions,
+    mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true), BlackboardConfig(), transactions,
   )
 
   @Test
@@ -72,6 +72,22 @@ class BountyCommissionsTest {
 
     bounties.lairKilled(QUEST, mapOf(ALICE to 0.2f, STRANGER to 0.8f))
     verify { assigned.targetGone(posting) }
+  }
+
+  @Test
+  fun `an outlaw bounty pays its whole reward to a signer who killed the outlaw`() {
+    bounties.outlawKilled(QUEST, ALICE)
+
+    verify { escrow.payIntoBag(ALICE, 1_000) }
+    verify { quests.end(QUEST, QuestStatus.COMPLETED) }
+  }
+
+  @Test
+  fun `an outlaw killed by somebody who did not sign leaves the bounty open`() {
+    bounties.outlawKilled(QUEST, STRANGER)
+
+    verify(exactly = 0) { escrow.payIntoBag(any(), any()) }
+    verify(exactly = 0) { quests.end(any(), any()) }
   }
 
   private companion object {
