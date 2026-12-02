@@ -34,14 +34,22 @@ class CatalogQueries(
         it.kind.name,
         it.element.name,
         it.referenceLevel,
-        it.habitat.split(',').filter { biome -> biome.isNotEmpty() },
+        namesOf(it.habitat),
         it.inCompendium,
         it.size.name,
         it.bodyWeightKg,
+        it.comfortMinCelsius,
+        it.comfortMaxCelsius,
+        namesOf(it.weatherLikes),
+        namesOf(it.weatherDislikes),
       )
     }
 
     return ZoneAnswer.CatalogData(version(itemRows, species), itemRows, species)
+  }
+
+  private fun namesOf(commaSeparated: String): List<String> {
+    return commaSeparated.split(',').filter { it.isNotEmpty() }
   }
 
   private fun version(items: List<ZoneAnswer.CatalogData.Item>, species: List<ZoneAnswer.CatalogData.Species>): String {

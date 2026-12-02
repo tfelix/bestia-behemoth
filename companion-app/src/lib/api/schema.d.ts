@@ -1728,6 +1728,15 @@ export interface components {
             size: string;
             /** Format: int32 */
             weightKg: number;
+            /** Format: double */
+            comfortMinCelsius?: number;
+            /** Format: double */
+            comfortMaxCelsius?: number;
+            weather: components["schemas"]["Weather"];
+        };
+        Weather: {
+            likes: string[];
+            dislikes: string[];
         };
         Unsubscribe: {
             endpoint: string;

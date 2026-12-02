@@ -279,7 +279,7 @@ class CompanionRequestDispatcherTest {
   }
 
   @Test
-  fun `the compendium lists what the master has seen, and the catalogue the habitat`() {
+  fun `the compendium lists what the master has seen, and the catalogue the habitat and weather`() {
     // A master of account 2 owns no bestias, so nothing else in the shared context writes to its book.
     val master = masters.findAllByAccountIdOrderBySlot(2L).first()
     try {
@@ -296,6 +296,8 @@ class CompanionRequestDispatcherTest {
       // blob.yml names no weight, so the SMALL default stands in for it.
       assertEquals("SMALL", blob.size)
       assertEquals(15, blob.weightKg)
+      assertEquals(-4.0 to 26.0, blob.comfortMinCelsius to blob.comfortMaxCelsius)
+      assertEquals(listOf("CLEAR"), catalog.bestias.single { it.identifier == "sunmane" }.weatherLikes)
     } finally {
       compendium.deleteAllOf(master.id)
     }
