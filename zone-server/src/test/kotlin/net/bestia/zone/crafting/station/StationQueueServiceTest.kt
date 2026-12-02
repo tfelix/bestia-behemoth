@@ -7,9 +7,9 @@ import io.mockk.verify
 import net.bestia.bnet.proto.OperationErrorProto.OpError
 import net.bestia.zone.crafting.CraftingService
 import net.bestia.zone.geometry.Vec3L
+import net.bestia.zone.honor.PropertySpill
 import net.bestia.zone.item.container.InventoryService
 import net.bestia.zone.item.ecs.ObtainItemIntent
-import net.bestia.zone.item.loot.LootItemEntitySpawner
 import net.bestia.zone.persistence.AsyncJobExecutor
 import net.bestia.zone.crafting.Crafters
 import net.bestia.zone.crafting.station.StationFixture.Companion.CHEST
@@ -33,7 +33,7 @@ class StationQueueServiceTest {
     every { it.grantStacksTo(any(), any(), any()) } returns true
   }
   private val profiles = mockk<CrafterProfiles>()
-  private val lootItems = mockk<LootItemEntitySpawner>(relaxed = true)
+  private val propertySpill = mockk<PropertySpill>(relaxed = true)
   private val service = StationQueueService(
     structures = fixture.structures,
     recipes = fixture.recipes,
@@ -47,7 +47,7 @@ class StationQueueServiceTest {
     asyncJobExecutor = mockk<AsyncJobExecutor> {
       every { submit(any<Long>(), any()) } answers { secondArg<() -> Unit>().invoke() }
     },
-    lootItems = lootItems,
+    propertySpill = propertySpill,
     work = StationWork(),
     states = mockk(relaxed = true),
   )
@@ -237,12 +237,12 @@ class StationQueueServiceTest {
   }
 
   @Test
-  fun `a station that is knocked down drops what it holds`() {
+  fun `a station that is knocked down drops what it holds as its owner's property`() {
     fixture.station = fixture.station.copy(held = mapOf(PLANK to 4))
 
     service.spill(fixture.world, fixture.station, Vec3L(3, 3, 0))
 
-    verify { lootItems.spawnLootItem(fixture.world, itemId = PLANK, amount = 4, pos = Vec3L(3, 3, 0)) }
+    verify { propertySpill.drop(OWNER, StationFixture.ACCOUNT, Vec3L(3, 3, 0), listOf(PropertySpill.Pile(PLANK, 4))) }
   }
 
   @Test

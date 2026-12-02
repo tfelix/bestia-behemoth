@@ -21,6 +21,7 @@ import net.bestia.zone.ecs.core.testWorld
 import net.bestia.zone.entity.StaticEntityKind
 import net.bestia.zone.entity.ecs.Dead
 import net.bestia.zone.geometry.Vec3L
+import net.bestia.zone.honor.PropertySpill
 import net.bestia.zone.identity.ecs.Master
 import net.bestia.zone.identity.ecs.OwnedBestia
 import net.bestia.zone.item.container.InventoryService
@@ -216,6 +217,17 @@ class BreedingFarmFlowTest {
     tick(farms.of(FARM).clutchTime.seconds + 1)
 
     verify { lootItems.spawnLootItem(any(), itemId = EGG, amount = 1, pos = Vec3L(0, 0, 0), uniqueId = EGG_INSTANCE) }
+  }
+
+  @Test
+  fun `a farm knocked down drops its bundle as its owner's property`() {
+    start()
+    val propertySpill = mockk<PropertySpill>(relaxed = true)
+
+    BreedingFarmSpill(farms, itemTemplates, propertySpill).spill(world, farmEntry!!, Vec3L(0, 0, 0))
+
+    verify { propertySpill.drop(OWNER, ACCOUNT, Vec3L(0, 0, 0), listOf(PropertySpill.Pile(BUNDLE, amount = 1))) }
+    assertFalse(farms.of(FARM).hasBundle)
   }
 
   private companion object {
