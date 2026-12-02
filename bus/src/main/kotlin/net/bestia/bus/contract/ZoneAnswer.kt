@@ -460,6 +460,37 @@ sealed interface ZoneAnswer {
     )
   }
 
+  /** The commissions on the boards as one master sees them, and the towns a Bodyguard may go to. */
+  data class Commissions(val commissions: List<Commission>, val destinations: Map<Int, String>) : ZoneAnswer {
+    data class Commission(
+      val questId: Long,
+      /** `GATHER`, `TRANSPORT`, `BOUNTY` or `BODYGUARD`. */
+      val kind: String,
+      /** `OPEN`, `CLOSING`, `COMPLETED`, `EXPIRED`, `WITHDRAWN`, `SUPERSEDED` or `FAILED`. */
+      val status: String,
+      /** `ACCEPTED`, `POSTED` or `OFFERED`. */
+      val role: String,
+      val titleKey: String,
+      /** The arguments of [titleKey]: an item as `item:<identifier>`, a species as `species:<identifier>`, else plain text. */
+      val titleArgs: Map<String, String>,
+      val suggestedLevel: Int,
+      val deadlineEpochMs: Long,
+      val posterName: String,
+      val coinsEach: Long,
+      val coins: Long,
+      val exp: Long,
+      val assigned: Boolean,
+      val taken: Boolean,
+      val stake: Long,
+      val jobMinutes: Int,
+      val progress: Int,
+      val required: Int,
+    )
+  }
+
+  /** [refusal] is the game's own code for why not, such as `BLACKBOARD_CANNOT_AFFORD`; null when it was done. */
+  data class CommissionDone(val refusal: String?) : ZoneAnswer
+
   /** Parcels to a master, soonest first. Collecting needs the master at a post office, so the app only shows them. */
   data class Parcels(val parcels: List<Parcel>) : ZoneAnswer {
     data class Parcel(

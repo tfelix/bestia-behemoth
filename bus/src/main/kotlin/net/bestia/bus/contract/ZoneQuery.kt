@@ -229,6 +229,38 @@ sealed interface ZoneQuery {
   /** Answered with [ZoneAnswer.Done]. A write. */
   data class DeleteLetter(val masterId: Long, val letterId: Long) : ZoneQuery
 
+  /** The blackboard commissions [masterId] may see: open, signed and its own. Answered with [ZoneAnswer.Commissions]. */
+  data class Commissions(val masterId: Long) : ZoneQuery
+
+  /**
+   * A commission posted from [masterId]'s home town, paid from its bag. [kind] is `GATHER`, `BOUNTY` (a species),
+   * `BOSS` (a lair), `OUTLAW` or `BODYGUARD`; a Transport needs its goods packed at a board. Each kind reads the
+   * fields its board form has. Answered with [ZoneAnswer.CommissionDone]. A write: send it with an idempotency key.
+   */
+  data class PostCommission(
+    val masterId: Long,
+    val kind: String,
+    val days: Int,
+    val amount: Int = 1,
+    val coinsEach: Long = 0,
+    val reward: Long = 0,
+    val itemId: Long? = null,
+    val speciesId: Long? = null,
+    val lairFeatureId: Long? = null,
+    val targetName: String? = null,
+    val destination: Int? = null,
+    val jobMinutes: Int? = null,
+  ) : ZoneQuery
+
+  /** Answered with [ZoneAnswer.CommissionDone]. A write. */
+  data class SignCommission(val masterId: Long, val questId: Long) : ZoneQuery
+
+  /** Answered with [ZoneAnswer.CommissionDone]. A write. */
+  data class WithdrawCommission(val masterId: Long, val questId: Long) : ZoneQuery
+
+  /** Answered with [ZoneAnswer.CommissionDone]. A write. */
+  data class AbandonCommission(val masterId: Long, val questId: Long) : ZoneQuery
+
   /** Every parcel to [masterId], on the road or waiting. Answered with [ZoneAnswer.Parcels]. */
   data class Parcels(val masterId: Long) : ZoneQuery
 
