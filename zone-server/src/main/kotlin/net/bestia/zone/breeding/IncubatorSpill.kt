@@ -3,8 +3,8 @@ package net.bestia.zone.breeding
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.entity.StaticEntityKind
 import net.bestia.zone.geometry.Vec3L
+import net.bestia.zone.honor.PropertySpill
 import net.bestia.zone.item.ecs.ItemTemplateRegistry
-import net.bestia.zone.item.loot.LootItemEntitySpawner
 import net.bestia.zone.persistence.AsyncJobExecutor
 import net.bestia.zone.prop.StationSpill
 import net.bestia.zone.prop.StructureEntry
@@ -17,7 +17,7 @@ class IncubatorSpill(
   private val incubators: Incubators,
   private val service: IncubatorService,
   private val itemTemplates: ItemTemplateRegistry,
-  private val lootItems: LootItemEntitySpawner,
+  private val propertySpill: PropertySpill,
   private val asyncJobExecutor: AsyncJobExecutor,
   private val clock: Clock = Clock.systemUTC(),
 ) : StationSpill {
@@ -30,7 +30,8 @@ class IncubatorSpill(
 
     val hatchedMillis = incubator.hatchedMillisAt(clock.instant())
     asyncJobExecutor.submit(station.id) { service.saveProgress(egg.instanceId, hatchedMillis) }
-    lootItems.spawnLootItem(world, itemId = eggItemId, amount = 1, pos = at, uniqueId = egg.instanceId)
+    val pile = PropertySpill.Pile(eggItemId, amount = 1, uniqueId = egg.instanceId)
+    propertySpill.drop(station.ownerMasterId, station.ownerAccountId, at, listOf(pile))
 
     incubators.put(incubator.empty())
   }
