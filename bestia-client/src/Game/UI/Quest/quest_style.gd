@@ -18,7 +18,11 @@ static var _formatter := QuestFormatter.new()
 
 
 static func title_of(quest) -> String:
-	return DialogText.resolve_ref(quest.Title)
+	var title := DialogText.resolve_ref(quest.Title)
+	# The master's bestia works it, and the log says which one.
+	if not quest.WorkerName.is_empty():
+		title += " (%s)" % quest.WorkerName
+	return title
 
 
 ## The longer text under the title: the title key's [code]_TEXT[/code] twin, with the poster and the pay added to
