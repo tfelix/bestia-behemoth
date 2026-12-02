@@ -7,7 +7,7 @@ class_name BestiaResource
 ## bestia_id], the two text keys, [member kind], [member equip_slots], [member armor_types], [member
 ## non_combatant], [member habitat], [member jobs], [member in_compendium], [member temperament], [member activity_cycle], [member level_min], [member
 ## level_max], [member size], [member weight_kg], [member loot_item_ids], [member loot_chances] and the four
-## [code]essence_*[/code] fields. The English text behind the keys is synced
+## [code]essence_*[/code] fields, and the comfort window and weather fields. The English text behind the keys is synced
 ## into Localization/bestias.csv, where it is translated. Anything else here is pure presentation with no
 ## server equivalent and is hand-authored.
 
@@ -94,6 +94,17 @@ enum PlaceholderShape { SPHERE, CAPSULE, BOX, CYLINDER, PRISM, TORUS }
 @export var essence_target: String = ""
 @export var essence_drawback: String = ""
 
+## The live air in degrees Celsius the species bears without losing stamina. Without its own window it bears what a
+## Bestia Master bears, and [member comfort_min] and [member comfort_max] are 0.
+@export var has_comfort_window: bool = false
+@export var comfort_min: int = 0
+@export var comfort_max: int = 0
+
+## The weather kinds the species likes and dislikes, comma-separated as the server's WeatherKind names them. Read them
+## through [method get_weather_likes] and [method get_weather_dislikes].
+@export var weather_likes: String = ""
+@export var weather_dislikes: String = ""
+
 ## The hand-drawn picture in the Bestia Compendium. Read it through [method get_portrait]. Kept as
 ## DB/<bestia_id>_<identifier>.png, the name the companion app finds it by.
 @export var portrait: Texture2D
@@ -121,6 +132,14 @@ func get_portrait() -> Texture2D:
 
 func get_habitat() -> PackedStringArray:
 	return habitat.split(",", false)
+
+
+func get_weather_likes() -> PackedStringArray:
+	return weather_likes.split(",", false)
+
+
+func get_weather_dislikes() -> PackedStringArray:
+	return weather_dislikes.split(",", false)
 
 
 ## A species whose mob YAML names no jobs may still rest and follow, as on the server.
