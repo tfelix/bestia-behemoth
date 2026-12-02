@@ -25,6 +25,16 @@ namespace BestiaBehemothClient.Bnet.Message.Quest
     /// <summary>The world bosses the viewer has seen, by lair feature id to species id: what a bounty may name.</summary>
     [Export] public Godot.Collections.Dictionary<long, long> Lairs { get; set; } = [];
 
+    /// <summary>Set in the answer to a quote: what the Transport or Bodyguard being written would ask.</summary>
+    [Export] public bool HasQuote { get; set; }
+    [Export] public int QuoteDestination { get; set; }
+    [Export] public double QuoteKm { get; set; }
+    [Export] public int QuoteShortestJobMinutes { get; set; }
+    [Export] public int QuoteSuggestedJobMinutes { get; set; }
+    [Export] public int QuoteDangerLevel { get; set; }
+    [Export] public long QuoteCollateral { get; set; }
+    [Export] public long QuoteExp { get; set; }
+
     public static BlackboardSMSG FromProto(global::Bnet.BlackboardSMSG proto)
     {
       var board = new BlackboardSMSG
@@ -35,7 +45,15 @@ namespace BestiaBehemothClient.Bnet.Message.Quest
         MaxPostings = (int)proto.MaxPostings,
         MaxAmount = (int)proto.MaxAmount,
         MaxCoinsEach = proto.MaxCoinsEach,
-        Settlement = proto.Settlement
+        Settlement = proto.Settlement,
+        HasQuote = proto.Quote != null,
+        QuoteDestination = proto.Quote?.Destination ?? 0,
+        QuoteKm = proto.Quote?.Km ?? 0,
+        QuoteShortestJobMinutes = (int)(proto.Quote?.ShortestJobMinutes ?? 0),
+        QuoteSuggestedJobMinutes = (int)(proto.Quote?.SuggestedJobMinutes ?? 0),
+        QuoteDangerLevel = (int)(proto.Quote?.DangerLevel ?? 0),
+        QuoteCollateral = proto.Quote?.Collateral ?? 0,
+        QuoteExp = proto.Quote?.Exp ?? 0
       };
       foreach (var lair in proto.Lairs)
       {

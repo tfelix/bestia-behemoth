@@ -1843,6 +1843,8 @@ BLACKBOARD_POST_ALONE_HINT,"Assigned to the first who signs, against collateral.
 BLACKBOARD_POST_SPECIES,Species
 BLACKBOARD_POST_DESTINATION,To
 BLACKBOARD_POST_JOB_HOURS,Job time (hours)
+BLACKBOARD_QUOTE,"%.1f km of road, at least %d h on foot. Danger Lv %d. A signer pledges %s gold, and earns about %d EXP."
+ERROR_COMMISSION_JOB_TIME_TOO_SHORT,The job time is shorter than it takes to walk the road.
 BLACKBOARD_POST_RUNS,Runs for
 BLACKBOARD_POST_RUN,%d d · %d%%
 BLACKBOARD_POST_PAY,Pay to deliverers: %s gold
