@@ -91,6 +91,7 @@ private fun ObjectiveKind.toProto(): QuestProto.ObjectiveKind {
     ObjectiveKind.TALK -> QuestProto.ObjectiveKind.OBJECTIVE_KIND_TALK
     ObjectiveKind.BRING -> QuestProto.ObjectiveKind.OBJECTIVE_KIND_BRING
     ObjectiveKind.CARRY -> QuestProto.ObjectiveKind.OBJECTIVE_KIND_CARRY
+    ObjectiveKind.ARRIVE -> QuestProto.ObjectiveKind.OBJECTIVE_KIND_ARRIVE
     ObjectiveKind.DECIDE -> QuestProto.ObjectiveKind.OBJECTIVE_KIND_DECIDE
   }
 }

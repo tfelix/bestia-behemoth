@@ -2,6 +2,7 @@ package net.bestia.zone.blackboard
 
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.bnet.proto.OperationErrorProto.OpError
+import net.bestia.zone.blackboard.bodyguard.BodyguardCommissions
 import net.bestia.zone.blackboard.bounty.BountyCommissions
 import net.bestia.zone.blackboard.persistence.BlackboardPosting
 import net.bestia.zone.blackboard.persistence.BlackboardPostingRepository
@@ -55,6 +56,7 @@ class BlackboardService(
   private val commissionExp: CommissionExp,
   private val transports: TransportCommissions,
   private val bounties: BountyCommissions,
+  private val bodyguards: BodyguardCommissions,
   private val offices: PostOffices,
   private val levelHint: QuestLevelHint,
   private val world: WorldView,
@@ -80,6 +82,7 @@ class BlackboardService(
       is BlackboardRequest.PostSpeciesBounty -> bounties.postSpecies(visit, request)
       is BlackboardRequest.PostLairBounty -> bounties.postLair(visit, request)
       is BlackboardRequest.PostOutlawBounty -> bounties.postOutlaw(visit, request)
+      is BlackboardRequest.PostBodyguard -> bodyguards.post(visit, request)
       BlackboardRequest.Deliver -> deliver(visit)
     }
     refusal?.let { out.sendToPlayer(visit.accountId, OperationErrorSMSG(it)) }
