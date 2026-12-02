@@ -7,7 +7,8 @@ namespace BestiaBehemothClient.Bnet.Message.Crafting
   /// <c>net.bestia.zone.crafting.RecipeEffect</c>, whose declaration order is the contract.
   ///
   /// Anything but <see cref="Produce"/> needs the player to pick a target: one of their Bestias for
-  /// <see cref="EtchEssence"/>, a held item for the rest.
+  /// <see cref="EtchEssence"/>, a held item for the rest, which for <see cref="BindEnchantment"/> lies on the
+  /// Enchantment Altar while it runs.
   /// </summary>
   public enum RecipeEffect
   {
@@ -15,7 +16,8 @@ namespace BestiaBehemothClient.Bnet.Message.Crafting
     AddSlot = 1,
     Upgrade = 2,
     Repair = 3,
-    EtchEssence = 4
+    EtchEssence = 4,
+    BindEnchantment = 5
   }
 
   /// <summary>
@@ -69,6 +71,9 @@ namespace BestiaBehemothClient.Bnet.Message.Crafting
     /// </summary>
     [Export] public uint ReliableBestiaLevel { get; set; }
 
+    /// <summary>For an Altar binding, what it binds and at which tier; null for any other recipe.</summary>
+    [Export] public BestiaBehemothClient.Bnet.Message.Entity.HeldItemEnchantment Binds { get; set; }
+
     /// <summary>True when the player has to pick something for this recipe to act on.</summary>
     [Export] public bool NeedsTarget { get; set; }
 
@@ -89,6 +94,11 @@ namespace BestiaBehemothClient.Bnet.Message.Crafting
         InputsHeld = proto.InputsHeld,
         Point = [.. proto.Point]
       };
+
+      if (proto.Binds != null)
+      {
+        recipe.Binds = BestiaBehemothClient.Bnet.Message.Entity.HeldItemEnchantment.FromProto(proto.Binds);
+      }
 
       recipe.SetEffect((RecipeEffect)proto.Effect);
 

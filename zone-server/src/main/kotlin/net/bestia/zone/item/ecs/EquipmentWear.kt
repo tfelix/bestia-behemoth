@@ -9,6 +9,8 @@ import net.bestia.zone.battle.ecs.status.IsStatusValueDirty
 import net.bestia.zone.battle.status.scripts.GearCoating
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.item.container.InventoryService
+import net.bestia.zone.item.enchant.AltarTier
+import net.bestia.zone.item.enchant.ItemEnchantmentId
 import net.bestia.zone.item.equip.EquipmentSlot
 import net.bestia.zone.persistence.AsyncJobExecutor
 import net.bestia.zone.util.EntityId
@@ -31,7 +33,9 @@ class EquipmentWear(
     val equipment = world.get(entityId, Equipment::class) ?: return
     val weapon = equipment.get(EquipmentSlot.RIGHT_HAND) ?: return
     if (weapon.maxDurability <= 0 || weapon.isBroken) return
-    val loss = durability * GearCoating.wearKeptPercent(world.get(entityId, StatusEffects::class)) / 100
+    val coated = GearCoating.wearKeptPercent(world.get(entityId, StatusEffects::class))
+    val kept = coated * everlastingKeptPercent(weapon) / 100
+    val loss = durability * kept / 100
     if (loss <= 0 || spared(world, entityId)) return
 
     val worn = weapon.copy(durability = (weapon.durability - loss).coerceAtLeast(0))
@@ -50,10 +54,22 @@ class EquipmentWear(
     }
   }
 
+  /** An Everlasting weapon wears 4% less a point, and not at all once bound with a Crystal of Eternity. */
+  private fun everlastingKeptPercent(weapon: Equipment.EquippedItem): Int {
+    val points = weapon.enchantments.find { it.enchantment == ItemEnchantmentId.EVERLASTING }?.strength ?: return 100
+    if (points >= AltarTier.ETERNITY.points) return 0
+
+    return (100 - EVERLASTING_PERCENT_PER_POINT * points).coerceAtLeast(0)
+  }
+
   /** A Tough Grip essence in the hand's tool: a chance a use wears nothing, since a use costs only a point or two. */
   private fun spared(world: World, entityId: EntityId): Boolean {
     val cut = world.get(entityId, CombatStats::class)?.values?.toolPercent(ToolTerm.WEAR_CUT) ?: 0
 
     return random.nextInt(100) < cut
+  }
+
+  private companion object {
+    const val EVERLASTING_PERCENT_PER_POINT = 4
   }
 }

@@ -26,10 +26,11 @@ class Crafters(
   ) {
     /**
      * Whether the master knows how to make what [recipe] makes: from the starter kit, or learned. Repairing,
-     * upgrading and cutting a slot are things a skill does to an item, so they need no blueprint.
+     * upgrading and cutting a slot are things a skill does to an item, so they need no blueprint. An Altar binding
+     * does: each enchantment and tier is discovered like any recipe.
      */
     fun knowsBlueprint(recipe: Recipe): Boolean {
-      if (recipe.needsTarget || starterKit.isStarterBlueprint(recipe.id)) return true
+      if ((recipe.needsTarget && !recipe.binds) || starterKit.isStarterBlueprint(recipe.id)) return true
 
       return blueprints?.knows(recipe.id) == true
     }

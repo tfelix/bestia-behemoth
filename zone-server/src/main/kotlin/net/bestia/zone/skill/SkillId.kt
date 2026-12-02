@@ -60,6 +60,9 @@ enum class SkillId {
   // Manaflow Expert: shapes crystals into parts at a Gem Cut Station, +4% success a rank (CraftBonusService).
   M_MANAFLOW_EXPERT,
 
+  // Magic Artisan: binds permanent enchantments at an Enchantment Altar; its rank sets the chance and the item risk.
+  M_MAGIC_ARTISAN,
+
   // Weather: EnvironmentalExposureSystem widens the comfortable band with one, WeatherPublisher
   // buys forecast reach with the other.
   M_WEATHER_RESISTANCE,

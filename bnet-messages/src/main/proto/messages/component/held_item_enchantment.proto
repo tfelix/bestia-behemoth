@@ -10,6 +10,10 @@ message HeldItemEnchantment {
   uint32 enchantment_id = 1;
   // Until it ends, from the moment the message was built; 0 for one without an end.
   float remaining_seconds = 2;
-  // The element an endow lends the weapon, as the server's Element name like "FIRE"; empty for anything else.
+  // The element an endow or an Elemental Brand lends the weapon, as the server's Element name like "FIRE"; empty for
+  // anything else.
   string element = 3;
+  // An Altar enchantment's points, which name its crystal tier: 3 Blue, 5 Yellow, 8 Red, 11 Blackstar, 15 Eternity,
+  // 20 Riftborn. 0 for any other enchantment.
+  uint32 points = 4;
 }

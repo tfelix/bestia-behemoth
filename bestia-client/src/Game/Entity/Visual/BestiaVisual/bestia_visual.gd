@@ -62,6 +62,8 @@ var _emote_clips: EmoteClips = null
 var _selected: bool = false
 ## Made on the first light worn, then kept and only switched, as on [MasterVisual].
 var _carried_light: CarriedLight = null
+## A Luminance enchantment's light, made on the first one worn.
+var _glow: LuminanceGlow = null
 
 @onready var _name_tag = $NameTag
 @onready var _anim_player = $AnimationPlayer as AnimationPlayer
@@ -230,6 +232,7 @@ func _tint_name_tag() -> void:
 ## Wild ones never send worn gear, so for them this is never called.
 func update_worn_gear(msg: WornGearComponentSMSG) -> void:
 	var light: ItemResource = null
+	_glow = LuminanceGlow.shown_on(self, _glow, msg.GlowMetres)
 	for item_id in msg.ItemIds:
 		var item := ItemDB.get_instance().get_item(item_id)
 		if item != null and EquipmentSlot.from_item_value(item.equip_slot) == EquipmentSlot.Slot.LIGHT_SOURCE:

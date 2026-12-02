@@ -329,6 +329,26 @@ class StatusValueRecalcContext(
   /** Above half its HP, a stun lasts half as long and a knockback goes half as far. Set by Unbreakable. */
   var halvesStunAndKnockback: Boolean = false
 
+  // The Magic Artisan's Altar enchantments that need a hook of their own, see `item.enchant.AltarEnchantment`.
+
+  /** Per mille of the damage this entity deals that comes back to it as mana. Set by Manathirst. */
+  var manaLeechPermille: Int = 0
+
+  /** Per mille chance to cancel a spell aimed at this entity alone. Set by Spell Parry. */
+  var spellParryPermille: Int = 0
+
+  /** Percent more damage this master's own Bestias deal near it. Set by Pack Bond. */
+  var packBondPercent: Int = 0
+
+  /** Per mille of its max HP this entity regains every 10 s, in a fight too. Set by Rejuvenation. */
+  var rejuvenationPermille: Int = 0
+
+  /** A dodged blow blinks it away, once per this many seconds; 0 for never. Set by Riftstep. */
+  var riftstepCooldownSeconds: Int = 0
+
+  /** Percent of its max mana a kill draws out of the land into it; 0 for none. Set by Rift Siphon. */
+  var riftSiphonManaPercent: Int = 0
+
   /** Stops natural regeneration outright; percentages add up, so -100% alone cannot promise that. */
   fun blockRegen(hp: Boolean = false, mana: Boolean = false) {
     if (hp) hpRegen = hpRegen.copy(blocked = true)

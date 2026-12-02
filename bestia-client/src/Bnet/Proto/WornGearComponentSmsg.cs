@@ -25,15 +25,15 @@ namespace Bnet {
       byte[] descriptorData = global::System.Convert.FromBase64String(
           string.Concat(
             "CjFtZXNzYWdlcy9jb21wb25lbnQvd29ybl9nZWFyX2NvbXBvbmVudF9zbXNn",
-            "LnByb3RvEgRibmV0IkkKFVdvcm5HZWFyQ29tcG9uZW50U01TRxIdCgVpdGVt",
-            "cxgBIAMoCzIOLmJuZXQuV29ybkl0ZW0SEQoJbGlnaHRfbGl0GAIgASgIIikK",
-            "CFdvcm5JdGVtEgwKBHNsb3QYASABKA0SDwoHaXRlbV9pZBgCIAEoDUIzChVu",
-            "ZXQuYmVzdGlhLmJuZXQucHJvdG9CGldvcm5HZWFyQ29tcG9uZW50U01TR1By",
-            "b3RvYgZwcm90bzM="));
+            "LnByb3RvEgRibmV0Il4KFVdvcm5HZWFyQ29tcG9uZW50U01TRxIdCgVpdGVt",
+            "cxgBIAMoCzIOLmJuZXQuV29ybkl0ZW0SEQoJbGlnaHRfbGl0GAIgASgIEhMK",
+            "C2dsb3dfbWV0cmVzGAMgASgNIikKCFdvcm5JdGVtEgwKBHNsb3QYASABKA0S",
+            "DwoHaXRlbV9pZBgCIAEoDUIzChVuZXQuYmVzdGlhLmJuZXQucHJvdG9CGldv",
+            "cm5HZWFyQ29tcG9uZW50U01TR1Byb3RvYgZwcm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.WornGearComponentSMSG), global::Bnet.WornGearComponentSMSG.Parser, new[]{ "Items", "LightLit" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.WornGearComponentSMSG), global::Bnet.WornGearComponentSMSG.Parser, new[]{ "Items", "LightLit", "GlowMetres" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.WornItem), global::Bnet.WornItem.Parser, new[]{ "Slot", "ItemId" }, null, null, null, null)
           }));
     }
@@ -83,6 +83,7 @@ namespace Bnet {
     public WornGearComponentSMSG(WornGearComponentSMSG other) : this() {
       items_ = other.items_.Clone();
       lightLit_ = other.lightLit_;
+      glowMetres_ = other.glowMetres_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -119,6 +120,21 @@ namespace Bnet {
       }
     }
 
+    /// <summary>Field number for the "glow_metres" field.</summary>
+    public const int GlowMetresFieldNumber = 3;
+    private uint glowMetres_;
+    /// <summary>
+    /// A Luminance enchantment's light, in metres; 0 for none. It glows night and day, torch or not.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint GlowMetres {
+      get { return glowMetres_; }
+      set {
+        glowMetres_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -136,6 +152,7 @@ namespace Bnet {
       }
       if(!items_.Equals(other.items_)) return false;
       if (LightLit != other.LightLit) return false;
+      if (GlowMetres != other.GlowMetres) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -145,6 +162,7 @@ namespace Bnet {
       int hash = 1;
       hash ^= items_.GetHashCode();
       if (LightLit != false) hash ^= LightLit.GetHashCode();
+      if (GlowMetres != 0) hash ^= GlowMetres.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -168,6 +186,10 @@ namespace Bnet {
         output.WriteRawTag(16);
         output.WriteBool(LightLit);
       }
+      if (GlowMetres != 0) {
+        output.WriteRawTag(24);
+        output.WriteUInt32(GlowMetres);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -183,6 +205,10 @@ namespace Bnet {
         output.WriteRawTag(16);
         output.WriteBool(LightLit);
       }
+      if (GlowMetres != 0) {
+        output.WriteRawTag(24);
+        output.WriteUInt32(GlowMetres);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -196,6 +222,9 @@ namespace Bnet {
       size += items_.CalculateSize(_repeated_items_codec);
       if (LightLit != false) {
         size += 1 + 1;
+      }
+      if (GlowMetres != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(GlowMetres);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -212,6 +241,9 @@ namespace Bnet {
       items_.Add(other.items_);
       if (other.LightLit != false) {
         LightLit = other.LightLit;
+      }
+      if (other.GlowMetres != 0) {
+        GlowMetres = other.GlowMetres;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -240,6 +272,10 @@ namespace Bnet {
             LightLit = input.ReadBool();
             break;
           }
+          case 24: {
+            GlowMetres = input.ReadUInt32();
+            break;
+          }
         }
       }
     #endif
@@ -265,6 +301,10 @@ namespace Bnet {
           }
           case 16: {
             LightLit = input.ReadBool();
+            break;
+          }
+          case 24: {
+            GlowMetres = input.ReadUInt32();
             break;
           }
         }

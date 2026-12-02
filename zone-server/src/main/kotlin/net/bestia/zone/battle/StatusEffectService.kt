@@ -21,6 +21,7 @@ import net.bestia.zone.battle.ecs.effects.StatusEffects
 import net.bestia.zone.battle.ecs.level.Level
 import net.bestia.zone.battle.ecs.status.CombatStats
 import net.bestia.zone.battle.ecs.status.IsStatusValueDirty
+import net.bestia.zone.battle.ecs.status.Mana
 import net.bestia.zone.battle.ecs.status.Nature
 import net.bestia.zone.battle.status.RemovalReason
 import net.bestia.zone.battle.status.StatusEffectHookContext
@@ -292,9 +293,10 @@ class StatusEffectService(
     }
   }
 
-  /** Lifesteal and a Leech essence give back a share of what [sourceId] dealt. */
+  /** Lifesteal and a Leech essence give back a share of what [sourceId] dealt as HP, a Manathirst weapon as mana. */
   override fun onDamageDealt(world: World, sourceId: EntityId, landed: Int) {
     if (landed <= 0) return
+    manaLeech(world, sourceId, landed)
     val lifesteal = world.get(sourceId, StatusEffects::class)?.hasEffect(StatusEffectId.LIFESTEAL.id) == true
     val lifestealPermille = if (lifesteal) Lifesteal.HEAL_PERCENT_OF_DAMAGE * 10 else 0
     val leechPermille = world.get(sourceId, CombatStats::class)?.values?.leechPermille ?: 0
@@ -302,6 +304,14 @@ class StatusEffectService(
     if (permille <= 0) return
 
     Healing.heal(world, sourceId, landed * permille / 1000)
+  }
+
+  private fun manaLeech(world: World, sourceId: EntityId, landed: Int) {
+    val permille = world.get(sourceId, CombatStats::class)?.values?.manaLeechPermille ?: 0
+    if (permille <= 0) return
+    val mana = world.get(sourceId, Mana::class) ?: return
+
+    mana.current = minOf(mana.max, mana.current + landed * permille / 1000)
   }
 
   /** Unbreakable: one lethal blow per cooldown leaves 1 HP, and the marker it leaves is that cooldown. */

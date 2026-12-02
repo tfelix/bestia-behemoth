@@ -115,7 +115,10 @@ class FishingService(
     // Appended rather than added on its own: one CreateItemIntent fits on an entity, and a second grant this
     // tick would replace it.
     val pending = world.get(entityId, ObtainItemIntent.CreateItemsIntent::class)?.grants.orEmpty()
-    world.add(entityId, ObtainItemIntent.CreateItemsIntent(pending + ObtainItemIntent.CreateItemIntent(itemId, 1)))
+    // A Bountiful rod may bring the catch in twice.
+    val bountiful = world.get(entityId, CombatStats::class)?.values?.toolPercent(ToolTerm.DOUBLE_YIELD_CHANCE) ?: 0
+    val amount = if (random.nextInt(100) < bountiful) 2 else 1
+    world.add(entityId, ObtainItemIntent.CreateItemsIntent(pending + ObtainItemIntent.CreateItemIntent(itemId, amount)))
 
     payCatch(world, entityId, level)
   }

@@ -664,6 +664,28 @@ ITEM_ENCHANTMENT_TIME_LEFT,{time} left
 ITEM_ENCHANTMENT_1,Postal Seal
 ITEM_ENCHANTMENT_2,Keepsake Ward
 ITEM_ENCHANTMENT_3,Endow {element}
+ITEM_ENCHANTMENT_4,{element} Brand
+ITEM_ENCHANTMENT_5,Manathirst
+ITEM_ENCHANTMENT_6,Spellsurge
+ITEM_ENCHANTMENT_7,Everlasting
+ITEM_ENCHANTMENT_8,Rejuvenation
+ITEM_ENCHANTMENT_9,Thornward
+ITEM_ENCHANTMENT_10,Spell Parry
+ITEM_ENCHANTMENT_11,Packmule's Mantle
+ITEM_ENCHANTMENT_12,Light Tread
+ITEM_ENCHANTMENT_13,Mana Thrift
+ITEM_ENCHANTMENT_14,Pack Bond
+ITEM_ENCHANTMENT_15,Luminance
+ITEM_ENCHANTMENT_16,Bountiful
+ITEM_ENCHANTMENT_17,Riftstep
+ITEM_ENCHANTMENT_18,Rift Siphon
+ITEM_ENCHANTMENT_19,Primordial Aegis
+ALTAR_TIER_3,Blue
+ALTAR_TIER_5,Yellow
+ALTAR_TIER_8,Red
+ALTAR_TIER_11,Blackstar
+ALTAR_TIER_15,Eternity
+ALTAR_TIER_20,Riftborn
 ITEM_ENCHANTMENT_ENDED,worn off
 QUIVER_SLOT_EMPTY,Drop arrows here. The leftmost is shot first; double click to take one out.
 CRAFT_HINT_TOO,too {pole}
@@ -1468,6 +1490,7 @@ STATUS_EFFECT_321,Advantage of the Circle: what your Order won in the last world
 STATUS_EFFECT_322,Blessing of Chaos: you prayed at your Order's temple. A little more damage.
 STATUS_EFFECT_323,Blessing of Eternity: you prayed at your Order's temple. A little more max HP and max mana.
 STATUS_EFFECT_324,Blessing of the Circle: you prayed at your Order's temple. Faster cooldowns and regeneration.
+STATUS_EFFECT_325,"Riftstep spent: your next dodge stays put, until this runs out."
 STATUS_EFFECT_235,Playing War March: everyone on your side near you moves and swings faster.
 STATUS_EFFECT_236,War March: a Bard's song. You move and swing faster.
 STATUS_EFFECT_237,Playing Mirage Dance: everyone on your side near you dodges more often.
@@ -1928,4 +1951,7 @@ DEVICE_PAUSE_NO_INPUT,Nothing loaded to work on.
 DEVICE_PAUSE_NO_MANA,The land here holds too little mana.
 DEVICE_PAUSE_NO_BESTIA_SLOT,"Ready, but you have no free bestia slot."
 ERROR_HARVESTER_LIMIT,You already run as many Mana Harvesters as your level allows (%s). A higher Mana Harvester level lets you run more.
+ERROR_ALTAR_ITEM_DOES_NOT_FIT,That enchantment cannot be bound into that kind of item.
+ERROR_ALTAR_ITEM_LEVEL_TOO_LOW,This crystal binds only into an item of level %s or higher.
+ERROR_ALTAR_BUSY,Another item is being bound at this Altar. Wait until it is done.
 DEVICE_TITLE_MANA_HARVESTER,Mana Harvester
