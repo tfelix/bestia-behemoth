@@ -1,6 +1,7 @@
 package net.bestia.zone.blackboard.persistence
 
 import jakarta.persistence.Column
+import jakarta.persistence.CascadeType
 import jakarta.persistence.Entity
 import jakarta.persistence.EnumType
 import jakarta.persistence.Enumerated
@@ -8,9 +9,12 @@ import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.Index
+import jakarta.persistence.JoinColumn
+import jakarta.persistence.OneToOne
 import jakarta.persistence.Table
 import jakarta.persistence.UniqueConstraint
 import net.bestia.zone.blackboard.CommissionKind
+import net.bestia.zone.item.persistence.ItemContainer
 import org.hibernate.annotations.JdbcTypeCode
 import org.hibernate.type.SqlTypes
 import java.time.Instant
@@ -54,6 +58,23 @@ class BlackboardPosting(
   /** What taking an assigned commission on costs. Held here from then on. */
   @Column(nullable = false)
   val collateral: Long = 0,
+
+  /** A Transport: the town its goods were packed in, where they are picked up. */
+  @Column(name = "origin_settlement")
+  val originSettlement: Int? = null,
+
+  /** A Transport: the town its goods go to. */
+  @Column(name = "destination_settlement")
+  val destinationSettlement: Int? = null,
+
+  /** A Transport: the item level of its goods, which the crate is stolen at. */
+  @Column(name = "cargo_level", nullable = false)
+  val cargoLevel: Int = 0,
+
+  /** A Transport: the goods, out of everybody's bag while they are on the road. */
+  @OneToOne(cascade = [CascadeType.ALL], orphanRemoval = true)
+  @JoinColumn(name = "cargo_container_id")
+  val cargo: ItemContainer? = null,
 ) {
 
   @Id
@@ -71,6 +92,10 @@ class BlackboardPosting(
   /** The settlement of the board where the accepter signed: it keeps the honor the job earns or costs. */
   @Column(name = "broker_settlement")
   var brokerSettlement: Int? = null
+
+  /** The sealed crate a Transport's accepter carries, once it picked it up. */
+  @Column(name = "crate_instance_id")
+  var crateInstanceId: Long? = null
 
   /** Ended and paid out: nothing more moves through this posting. */
   @Column(nullable = false)

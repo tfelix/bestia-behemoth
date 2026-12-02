@@ -32,6 +32,11 @@ object ScriptArgKeys {
   const val COINS_EACH = "coinsEach"
   const val DAYS = "days"
 
+  /** A blackboard commission: the settlement its goods or its issuer go to, its job time and its reward. */
+  const val DESTINATION = "destination"
+  const val JOB_MINUTES = "jobMinutes"
+  const val REWARD = "reward"
+
   /** Which investment track of a Stronghold, by `StrongholdTrack` name. */
   const val TRACK = "track"
 

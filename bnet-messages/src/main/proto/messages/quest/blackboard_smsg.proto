@@ -20,6 +20,16 @@ message BlackboardSMSG {
   int64 max_coins_each = 8;
   // The world events running in the board's province. Nobody signs them.
   repeated BlackboardNotice notices = 9;
+  // The towns a Transport may be sent to: every town with a post office.
+  repeated BlackboardDestination destinations = 10;
+  // The settlement this board stands in, 0 out in the wilds.
+  int32 settlement = 11;
+}
+
+// A town goods may be carried to.
+message BlackboardDestination {
+  int32 settlement = 1;
+  string name = 2;
 }
 
 // One run a quest may be posted for, and the fee it costs in percent of the pay.
