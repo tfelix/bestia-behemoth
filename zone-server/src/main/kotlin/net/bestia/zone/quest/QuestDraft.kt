@@ -1,5 +1,6 @@
 package net.bestia.zone.quest
 
+import java.time.Duration
 import java.time.Instant
 import net.bestia.zone.text.TextRef
 
@@ -14,9 +15,17 @@ data class QuestDraft(
   val poster: Poster? = null,
   /** Who asks, for a quest no master posted: the name of a town. */
   val issuer: String? = null,
+  /** One master at a time: see [QuestService.assign]. */
+  val assigned: Boolean = false,
+  /** The coins an assigned quest takes from its master as a pledge. The source holds them. */
+  val stake: Long = 0,
+  /** How long the master of an assigned quest has, from the moment it takes it. */
+  val jobTime: Duration? = null,
 ) {
 
   init {
+    require(assigned == (jobTime != null)) { "An assigned quest, and only one, needs a job time" }
+    require(stake >= 0 && (assigned || stake == 0L)) { "Only an assigned quest takes a stake" }
     val stages = objectives.map { it.stage }.toSortedSet()
     require(stages == (0 until stages.size).toSortedSet()) { "Stages must count up from 0 without a gap: $stages" }
     // A master moves on when its own counts are met. One shared counter would have to move every signer at once.

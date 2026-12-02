@@ -27,6 +27,8 @@ enum QuestStatus {
   QUEST_STATUS_WITHDRAWN = 4;
   // Somebody else took the one prize the quest was about.
   QUEST_STATUS_SUPERSEDED = 5;
+  // The master who took an assigned quest did not finish it in time, or gave it up.
+  QUEST_STATUS_FAILED = 6;
 }
 
 // Why the quest is in this master's log.
@@ -114,4 +116,12 @@ message Quest {
   uint32 stage = 12;
   // Who took the prize of a superseded quest. Empty when nobody is named.
   string won_by = 13;
+  // One master at a time takes it on, against a stake.
+  bool assigned = 14;
+  // Somebody took this assigned quest on. True for the master who did.
+  bool taken = 15;
+  // The coins taking it on costs as a pledge.
+  int64 stake = 16;
+  // How long the master has once it took the quest on.
+  uint32 job_minutes = 17;
 }

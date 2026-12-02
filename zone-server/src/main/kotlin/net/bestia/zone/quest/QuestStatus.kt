@@ -10,7 +10,10 @@ enum class QuestStatus {
   WITHDRAWN,
 
   /** Somebody else took the one prize the quest was about. */
-  SUPERSEDED;
+  SUPERSEDED,
+
+  /** The master who took an assigned quest did not finish it in time, or gave it up. */
+  FAILED;
 
   val takesWork: Boolean
     get() = this == OPEN || this == CLOSING

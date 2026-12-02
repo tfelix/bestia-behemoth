@@ -720,6 +720,10 @@ enum OpError {
   ALTAR_ITEM_LEVEL_TOO_LOW = 483;
   // An Enchantment Altar already holds an item being bound.
   ALTAR_BUSY = 484;
+  // Somebody else already took this assigned commission on.
+  QUEST_TAKEN = 485;
+  // The master has too few coins for the collateral the commission asks.
+  COMMISSION_CANNOT_AFFORD_COLLATERAL = 486;
 }
 
 message OperationError {

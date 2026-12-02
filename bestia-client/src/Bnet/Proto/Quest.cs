@@ -35,39 +35,41 @@ namespace Bnet {
             "ZhIiCgdjaG9pY2VzGAsgAygLMhEuYm5ldC5RdWVzdENob2ljZRIOCgZjaG9z",
             "ZW4YDCABKAkiUwoLUXVlc3RSZXdhcmQSIwoEa2luZBgBIAEoDjIVLmJuZXQu",
             "UXVlc3RSZXdhcmRLaW5kEg4KBmFtb3VudBgCIAEoAxIPCgdpdGVtX2lkGAMg",
-            "ASgDItICCgVRdWVzdBIQCghxdWVzdF9pZBgBIAEoBBIhCgZvcmlnaW4YAiAB",
+            "ASgDIpcDCgVRdWVzdBIQCghxdWVzdF9pZBgBIAEoBBIhCgZvcmlnaW4YAiAB",
             "KA4yES5ibmV0LlF1ZXN0T3JpZ2luEiEKBnN0YXR1cxgDIAEoDjIRLmJuZXQu",
             "UXVlc3RTdGF0dXMSHQoEcm9sZRgEIAEoDjIPLmJuZXQuUXVlc3RSb2xlEhwK",
             "BXRpdGxlGAUgASgLMg0uYm5ldC5UZXh0UmVmEhcKD3N1Z2dlc3RlZF9sZXZl",
             "bBgHIAEoDRIZChFkZWFkbGluZV9lcG9jaF9tcxgIIAEoAxITCgtwb3N0ZXJf",
             "bmFtZRgJIAEoCRIoCgpvYmplY3RpdmVzGAogAygLMhQuYm5ldC5RdWVzdE9i",
             "amVjdGl2ZRIiCgdyZXdhcmRzGAsgAygLMhEuYm5ldC5RdWVzdFJld2FyZBIN",
-            "CgVzdGFnZRgMIAEoDRIOCgZ3b25fYnkYDSABKAkqcQoLUXVlc3RPcmlnaW4S",
-            "GwoXUVVFU1RfT1JJR0lOX0JMQUNLQk9BUkQQABIWChJRVUVTVF9PUklHSU5f",
-            "V09STEQQARIVChFRVUVTVF9PUklHSU5fVE9XThACEhYKElFVRVNUX09SSUdJ",
-            "Tl9PUkRFUhADKq0BCgtRdWVzdFN0YXR1cxIVChFRVUVTVF9TVEFUVVNfT1BF",
-            "ThAAEhgKFFFVRVNUX1NUQVRVU19DTE9TSU5HEAESGgoWUVVFU1RfU1RBVFVT",
-            "X0NPTVBMRVRFRBACEhgKFFFVRVNUX1NUQVRVU19FWFBJUkVEEAMSGgoWUVVF",
-            "U1RfU1RBVFVTX1dJVEhEUkFXThAEEhsKF1FVRVNUX1NUQVRVU19TVVBFUlNF",
-            "REVEEAUqUwoJUXVlc3RSb2xlEhcKE1FVRVNUX1JPTEVfQUNDRVBURUQQABIV",
-            "ChFRVUVTVF9ST0xFX1BPU1RFRBABEhYKElFVRVNUX1JPTEVfT0ZGRVJFRBAC",
-            "KrMBCg1PYmplY3RpdmVLaW5kEh8KG09CSkVDVElWRV9LSU5EX0RFTElWRVJf",
-            "SVRFTRAAEhcKE09CSkVDVElWRV9LSU5EX0tJTEwQARIaChZPQkpFQ1RJVkVf",
-            "S0lORF9FWEFNSU5FEAISFwoTT0JKRUNUSVZFX0tJTkRfVEFMSxADEhkKFU9C",
-            "SkVDVElWRV9LSU5EX0RFQ0lERRAEEhgKFE9CSkVDVElWRV9LSU5EX0JSSU5H",
-            "EAUqSgoOT2JqZWN0aXZlU2NvcGUSGgoWT0JKRUNUSVZFX1NDT1BFX1NIQVJF",
-            "RBAAEhwKGE9CSkVDVElWRV9TQ09QRV9QRVJTT05BTBABKosBCg9RdWVzdFJl",
-            "d2FyZEtpbmQSJAogUVVFU1RfUkVXQVJEX0tJTkRfQ09JTlNfUEVSX1VOSVQQ",
-            "ABIbChdRVUVTVF9SRVdBUkRfS0lORF9DT0lOUxABEhkKFVFVRVNUX1JFV0FS",
-            "RF9LSU5EX0VYUBACEhoKFlFVRVNUX1JFV0FSRF9LSU5EX0lURU0QA0IjChVu",
-            "ZXQuYmVzdGlhLmJuZXQucHJvdG9CClF1ZXN0UHJvdG9iBnByb3RvMw=="));
+            "CgVzdGFnZRgMIAEoDRIOCgZ3b25fYnkYDSABKAkSEAoIYXNzaWduZWQYDiAB",
+            "KAgSDQoFdGFrZW4YDyABKAgSDQoFc3Rha2UYECABKAMSEwoLam9iX21pbnV0",
+            "ZXMYESABKA0qcQoLUXVlc3RPcmlnaW4SGwoXUVVFU1RfT1JJR0lOX0JMQUNL",
+            "Qk9BUkQQABIWChJRVUVTVF9PUklHSU5fV09STEQQARIVChFRVUVTVF9PUklH",
+            "SU5fVE9XThACEhYKElFVRVNUX09SSUdJTl9PUkRFUhADKsYBCgtRdWVzdFN0",
+            "YXR1cxIVChFRVUVTVF9TVEFUVVNfT1BFThAAEhgKFFFVRVNUX1NUQVRVU19D",
+            "TE9TSU5HEAESGgoWUVVFU1RfU1RBVFVTX0NPTVBMRVRFRBACEhgKFFFVRVNU",
+            "X1NUQVRVU19FWFBJUkVEEAMSGgoWUVVFU1RfU1RBVFVTX1dJVEhEUkFXThAE",
+            "EhsKF1FVRVNUX1NUQVRVU19TVVBFUlNFREVEEAUSFwoTUVVFU1RfU1RBVFVT",
+            "X0ZBSUxFRBAGKlMKCVF1ZXN0Um9sZRIXChNRVUVTVF9ST0xFX0FDQ0VQVEVE",
+            "EAASFQoRUVVFU1RfUk9MRV9QT1NURUQQARIWChJRVUVTVF9ST0xFX09GRkVS",
+            "RUQQAiqzAQoNT2JqZWN0aXZlS2luZBIfChtPQkpFQ1RJVkVfS0lORF9ERUxJ",
+            "VkVSX0lURU0QABIXChNPQkpFQ1RJVkVfS0lORF9LSUxMEAESGgoWT0JKRUNU",
+            "SVZFX0tJTkRfRVhBTUlORRACEhcKE09CSkVDVElWRV9LSU5EX1RBTEsQAxIZ",
+            "ChVPQkpFQ1RJVkVfS0lORF9ERUNJREUQBBIYChRPQkpFQ1RJVkVfS0lORF9C",
+            "UklORxAFKkoKDk9iamVjdGl2ZVNjb3BlEhoKFk9CSkVDVElWRV9TQ09QRV9T",
+            "SEFSRUQQABIcChhPQkpFQ1RJVkVfU0NPUEVfUEVSU09OQUwQASqLAQoPUXVl",
+            "c3RSZXdhcmRLaW5kEiQKIFFVRVNUX1JFV0FSRF9LSU5EX0NPSU5TX1BFUl9V",
+            "TklUEAASGwoXUVVFU1RfUkVXQVJEX0tJTkRfQ09JTlMQARIZChVRVUVTVF9S",
+            "RVdBUkRfS0lORF9FWFAQAhIaChZRVUVTVF9SRVdBUkRfS0lORF9JVEVNEANC",
+            "IwoVbmV0LmJlc3RpYS5ibmV0LnByb3RvQgpRdWVzdFByb3RvYgZwcm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Bnet.TextReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Bnet.QuestOrigin), typeof(global::Bnet.QuestStatus), typeof(global::Bnet.QuestRole), typeof(global::Bnet.ObjectiveKind), typeof(global::Bnet.ObjectiveScope), typeof(global::Bnet.QuestRewardKind), }, null, new pbr::GeneratedClrTypeInfo[] {
             new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.QuestChoice), global::Bnet.QuestChoice.Parser, new[]{ "Id", "Text" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.QuestObjective), global::Bnet.QuestObjective.Parser, new[]{ "Kind", "Scope", "ItemId", "Required", "Progress", "Yours", "SpeciesId", "PlaceName", "Stage", "Text", "Choices", "Chosen" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.QuestReward), global::Bnet.QuestReward.Parser, new[]{ "Kind", "Amount", "ItemId" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.Quest), global::Bnet.Quest.Parser, new[]{ "QuestId", "Origin", "Status", "Role", "Title", "SuggestedLevel", "DeadlineEpochMs", "PosterName", "Objectives", "Rewards", "Stage", "WonBy" }, null, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.Quest), global::Bnet.Quest.Parser, new[]{ "QuestId", "Origin", "Status", "Role", "Title", "SuggestedLevel", "DeadlineEpochMs", "PosterName", "Objectives", "Rewards", "Stage", "WonBy", "Assigned", "Taken", "Stake", "JobMinutes" }, null, null, null, null)
           }));
     }
     #endregion
@@ -106,6 +108,10 @@ namespace Bnet {
     /// Somebody else took the one prize the quest was about.
     /// </summary>
     [pbr::OriginalName("QUEST_STATUS_SUPERSEDED")] Superseded = 5,
+    /// <summary>
+    /// The master who took an assigned quest did not finish it in time, or gave it up.
+    /// </summary>
+    [pbr::OriginalName("QUEST_STATUS_FAILED")] Failed = 6,
   }
 
   /// <summary>
@@ -1355,6 +1361,10 @@ namespace Bnet {
       rewards_ = other.rewards_.Clone();
       stage_ = other.stage_;
       wonBy_ = other.wonBy_;
+      assigned_ = other.assigned_;
+      taken_ = other.taken_;
+      stake_ = other.stake_;
+      jobMinutes_ = other.jobMinutes_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -1512,6 +1522,66 @@ namespace Bnet {
       }
     }
 
+    /// <summary>Field number for the "assigned" field.</summary>
+    public const int AssignedFieldNumber = 14;
+    private bool assigned_;
+    /// <summary>
+    /// One master at a time takes it on, against a stake.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Assigned {
+      get { return assigned_; }
+      set {
+        assigned_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "taken" field.</summary>
+    public const int TakenFieldNumber = 15;
+    private bool taken_;
+    /// <summary>
+    /// Somebody took this assigned quest on. True for the master who did.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Taken {
+      get { return taken_; }
+      set {
+        taken_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "stake" field.</summary>
+    public const int StakeFieldNumber = 16;
+    private long stake_;
+    /// <summary>
+    /// The coins taking it on costs as a pledge.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public long Stake {
+      get { return stake_; }
+      set {
+        stake_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "job_minutes" field.</summary>
+    public const int JobMinutesFieldNumber = 17;
+    private uint jobMinutes_;
+    /// <summary>
+    /// How long the master has once it took the quest on.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint JobMinutes {
+      get { return jobMinutes_; }
+      set {
+        jobMinutes_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -1539,6 +1609,10 @@ namespace Bnet {
       if(!rewards_.Equals(other.rewards_)) return false;
       if (Stage != other.Stage) return false;
       if (WonBy != other.WonBy) return false;
+      if (Assigned != other.Assigned) return false;
+      if (Taken != other.Taken) return false;
+      if (Stake != other.Stake) return false;
+      if (JobMinutes != other.JobMinutes) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -1558,6 +1632,10 @@ namespace Bnet {
       hash ^= rewards_.GetHashCode();
       if (Stage != 0) hash ^= Stage.GetHashCode();
       if (WonBy.Length != 0) hash ^= WonBy.GetHashCode();
+      if (Assigned != false) hash ^= Assigned.GetHashCode();
+      if (Taken != false) hash ^= Taken.GetHashCode();
+      if (Stake != 0L) hash ^= Stake.GetHashCode();
+      if (JobMinutes != 0) hash ^= JobMinutes.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -1618,6 +1696,22 @@ namespace Bnet {
         output.WriteRawTag(106);
         output.WriteString(WonBy);
       }
+      if (Assigned != false) {
+        output.WriteRawTag(112);
+        output.WriteBool(Assigned);
+      }
+      if (Taken != false) {
+        output.WriteRawTag(120);
+        output.WriteBool(Taken);
+      }
+      if (Stake != 0L) {
+        output.WriteRawTag(128, 1);
+        output.WriteInt64(Stake);
+      }
+      if (JobMinutes != 0) {
+        output.WriteRawTag(136, 1);
+        output.WriteUInt32(JobMinutes);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -1670,6 +1764,22 @@ namespace Bnet {
         output.WriteRawTag(106);
         output.WriteString(WonBy);
       }
+      if (Assigned != false) {
+        output.WriteRawTag(112);
+        output.WriteBool(Assigned);
+      }
+      if (Taken != false) {
+        output.WriteRawTag(120);
+        output.WriteBool(Taken);
+      }
+      if (Stake != 0L) {
+        output.WriteRawTag(128, 1);
+        output.WriteInt64(Stake);
+      }
+      if (JobMinutes != 0) {
+        output.WriteRawTag(136, 1);
+        output.WriteUInt32(JobMinutes);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -1711,6 +1821,18 @@ namespace Bnet {
       }
       if (WonBy.Length != 0) {
         size += 1 + pb::CodedOutputStream.ComputeStringSize(WonBy);
+      }
+      if (Assigned != false) {
+        size += 1 + 1;
+      }
+      if (Taken != false) {
+        size += 1 + 1;
+      }
+      if (Stake != 0L) {
+        size += 2 + pb::CodedOutputStream.ComputeInt64Size(Stake);
+      }
+      if (JobMinutes != 0) {
+        size += 2 + pb::CodedOutputStream.ComputeUInt32Size(JobMinutes);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -1758,6 +1880,18 @@ namespace Bnet {
       }
       if (other.WonBy.Length != 0) {
         WonBy = other.WonBy;
+      }
+      if (other.Assigned != false) {
+        Assigned = other.Assigned;
+      }
+      if (other.Taken != false) {
+        Taken = other.Taken;
+      }
+      if (other.Stake != 0L) {
+        Stake = other.Stake;
+      }
+      if (other.JobMinutes != 0) {
+        JobMinutes = other.JobMinutes;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -1829,6 +1963,22 @@ namespace Bnet {
             WonBy = input.ReadString();
             break;
           }
+          case 112: {
+            Assigned = input.ReadBool();
+            break;
+          }
+          case 120: {
+            Taken = input.ReadBool();
+            break;
+          }
+          case 128: {
+            Stake = input.ReadInt64();
+            break;
+          }
+          case 136: {
+            JobMinutes = input.ReadUInt32();
+            break;
+          }
         }
       }
     #endif
@@ -1897,6 +2047,22 @@ namespace Bnet {
           }
           case 106: {
             WonBy = input.ReadString();
+            break;
+          }
+          case 112: {
+            Assigned = input.ReadBool();
+            break;
+          }
+          case 120: {
+            Taken = input.ReadBool();
+            break;
+          }
+          case 128: {
+            Stake = input.ReadInt64();
+            break;
+          }
+          case 136: {
+            JobMinutes = input.ReadUInt32();
             break;
           }
         }
