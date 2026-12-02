@@ -14,7 +14,7 @@ const _WALK_AWAY_METRES := 10.0
 const _MAX_NAME_MATCHES := 8
 
 ## What a poster may put on the board, in the order the form offers them.
-const _KINDS := ["gather", "transport", "bounty", "boss"]
+const _KINDS := ["gather", "transport", "bounty", "boss", "outlaw"]
 
 ## The list's groups, in order, by the quest's role for the played master.
 const _GROUPS := [["accepted", "BLACKBOARD_GROUP_SIGNED"], ["offered", "BLACKBOARD_GROUP_OPEN"], ["posted", "BLACKBOARD_GROUP_YOURS"]]
@@ -532,10 +532,13 @@ func _show_form() -> void:
 func _show_kind_fields() -> void:
 	var transport := _post_kind == "transport"
 	var boss := _post_kind == "boss"
-	_post_coins_label.text = tr("BLACKBOARD_POST_REWARD") if transport or boss else tr("BLACKBOARD_POST_COINS")
-	_post_subject_label.text = tr("BLACKBOARD_POST_SPECIES") if _post_kind == "bounty" else tr("BLACKBOARD_POST_ITEM")
-	for field in [_post_subject_label, _post_subject_cell, _post_amount_label, _post_amount]:
+	var outlaw := _post_kind == "outlaw"
+	_post_coins_label.text = tr("BLACKBOARD_POST_REWARD") if transport or boss or outlaw else tr("BLACKBOARD_POST_COINS")
+	_post_subject_label.text = tr({"bounty": "BLACKBOARD_POST_SPECIES", "outlaw": "BLACKBOARD_POST_OUTLAW"}.get(_post_kind, "BLACKBOARD_POST_ITEM"))
+	for field in [_post_subject_label, _post_subject_cell]:
 		field.visible = not boss
+	for field in [_post_amount_label, _post_amount]:
+		field.visible = not boss and not outlaw
 	for field in [_post_destination_label, _post_destination]:
 		field.visible = transport
 	for field in [_post_lair_label, _post_lair, _post_alone]:
@@ -597,6 +600,11 @@ func _build_runs(runs: Array) -> void:
 func _on_post_name_changed(text: String) -> void:
 	_post_subject_id = 0
 	_post_matches.clear()
+	# An outlaw is named as typed; the board checks the name and the mark.
+	if _post_kind == "outlaw":
+		_post_matches.visible = false
+		_update_cost()
+		return
 	var needle := text.strip_edges().to_lower()
 	if not needle.is_empty() and _post_kind == "bounty":
 		for bestia in BestiaDB.get_instance().listed_species():
@@ -635,7 +643,7 @@ func _fee_percent() -> int:
 
 
 func _update_cost() -> void:
-	var one_reward := _post_kind == "transport" or _post_kind == "boss"
+	var one_reward := _post_kind in ["transport", "boss", "outlaw"]
 	var pay := int(_post_coins.value) if one_reward else int(_post_amount.value) * int(_post_coins.value)
 	var fee := QuestStyle.board_fee(pay, _fee_percent())
 	var held := inventory.gold() if inventory != null else 0
@@ -645,7 +653,11 @@ func _update_cost() -> void:
 	_post_total.text = tr("BLACKBOARD_POST_TOTAL") % [UiStyle.group_digits(pay + fee), UiStyle.group_digits(held)]
 	_post_send.text = tr("BLACKBOARD_POST_SEND") % UiStyle.group_digits(pay + fee)
 	var no_town: bool = _post_kind == "transport" and _post_destination.selected < 0
-	var no_subject: bool = _post_lair.selected < 0 if _post_kind == "boss" else _post_subject_id == 0
+	var no_subject: bool = _post_subject_id == 0
+	if _post_kind == "boss":
+		no_subject = _post_lair.selected < 0
+	elif _post_kind == "outlaw":
+		no_subject = _post_name.text.strip_edges().is_empty()
 	_post_send.disabled = no_subject or _post_days == 0 or no_town or pay + fee > held
 
 
@@ -662,6 +674,10 @@ func _on_post_pressed() -> void:
 		args.SetInt(ScriptArgKeys.DESTINATION, _post_destination.get_selected_id())
 		args.SetInt(ScriptArgKeys.REWARD, int(_post_coins.value))
 		args.SetInt(ScriptArgKeys.JOB_MINUTES, int(_post_job_hours.value) * 60)
+	elif _post_kind == "outlaw":
+		args.SetText(ScriptArgKeys.ACTION, "postOutlawBounty")
+		args.SetText(ScriptArgKeys.MASTER_NAME, _post_name.text.strip_edges())
+		args.SetInt(ScriptArgKeys.REWARD, int(_post_coins.value))
 	elif _post_kind == "boss":
 		args.SetText(ScriptArgKeys.ACTION, "postLairBounty")
 		args.SetInt(ScriptArgKeys.LAIR_ID, _post_lair.get_item_metadata(_post_lair.selected))
