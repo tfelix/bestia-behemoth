@@ -42,8 +42,8 @@ learnset:
   - { skill: berserk, level: 88 }
   - { skill: titan_blow, level: 94 }
   - { skill: pillar_of_dawn, level: 100 }
-habitat: [TROPICAL_SEASONAL_FOREST, DRYLAND]
-temperature-min: 0
+habitat: [TROPICAL_SEASONAL_FOREST]
+temperature-min: 15
 temperature-max: 40
 spawn-weight: 30
 equip-slots: [HEAD_UPPER, ARMOR, GARMENT, ACCESSORY_1, ACCESSORY_2]
