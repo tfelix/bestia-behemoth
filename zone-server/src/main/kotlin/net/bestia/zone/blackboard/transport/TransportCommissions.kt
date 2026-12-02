@@ -74,6 +74,9 @@ class TransportCommissions(
       LOG.warn { "Master ${visit.masterId} asked for a Transport from $origin to ${request.destination}, which has no road" }
       return OpError.REQUEST_REFUSED
     }
+    if (Duration.ofMinutes(request.jobMinutes.toLong()) < route.walkingTime) {
+      return OpError.COMMISSION_JOB_TIME_TOO_SHORT
+    }
     val goods = world.read { looseCopiesOf(this, visit.masterEntityId, request.itemId) }.takeAmount(request.amount)
       ?: return OpError.BLACKBOARD_NOTHING_TO_HAND_IN
 

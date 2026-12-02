@@ -26,6 +26,18 @@ message BlackboardSMSG {
   int32 settlement = 11;
   // The world bosses the viewer has seen that still live in their lairs: what a bounty may name.
   repeated BlackboardLair lairs = 12;
+  // What the Transport or Bodyguard the viewer is writing would ask; set in the answer to its quote.
+  BlackboardQuote quote = 13;
+}
+
+message BlackboardQuote {
+  int32 destination = 1;
+  double km = 2;
+  uint32 shortest_job_minutes = 3;
+  uint32 suggested_job_minutes = 4;
+  uint32 danger_level = 5;
+  int64 collateral = 6;
+  int64 exp = 7;
 }
 
 // A world boss in its lair.

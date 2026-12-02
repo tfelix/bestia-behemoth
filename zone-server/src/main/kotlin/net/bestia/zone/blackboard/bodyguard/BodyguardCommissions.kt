@@ -43,6 +43,9 @@ class BodyguardCommissions(
       LOG.warn { "Master ${visit.masterId} asked for a bodyguard from $origin to ${request.destination}, which has no road" }
       return OpError.REQUEST_REFUSED
     }
+    if (Duration.ofMinutes(request.jobMinutes.toLong()) < route.walkingTime) {
+      return OpError.COMMISSION_JOB_TIME_TOO_SHORT
+    }
     val issuerLevel = world.read { get(visit.masterEntityId, Level::class)?.level } ?: 1
     val town = world.read { offices.officeOf(request.destination)?.name }.orEmpty()
     val args = mapOf("name" to TextArg.Name(visit.masterName), "town" to TextArg.Name(town))

@@ -18,16 +18,21 @@ class RoadDistance(
   private val macroGraph: MacroGraphService,
 ) {
 
+  /** The coach's way between two offices, and the road edges it takes, so a change to one of them can be noticed. */
+  data class Road(val km: Double, val edges: List<Int>)
+
   /** Null when either office does not exist. Safe off the tick: the graph is read on a lease. */
-  fun km(fromOffice: Int, toOffice: Int): Double? {
+  fun km(fromOffice: Int, toOffice: Int): Double? = road(fromOffice, toOffice)?.km
+
+  fun road(fromOffice: Int, toOffice: Int): Road? {
     return world.read {
       val from = offices.doorOf(fromOffice) ?: return@read null
       val to = offices.doorOf(toOffice) ?: return@read null
-      if (fromOffice == toOffice) return@read 0.0
+      if (fromOffice == toOffice) return@read Road(0.0, emptyList())
 
       val course = navigation.planCourse(from, to, COACH_PROFILE, isBlocked = macroGraph::isBlocked)
       if (course == null || course.edges.isEmpty()) {
-        return@read OFF_ROAD_FACTOR * from.distance(to) / METRES_PER_KM
+        return@read Road(OFF_ROAD_FACTOR * from.distance(to) / METRES_PER_KM, emptyList())
       }
 
       val graph = macroGraph.graph
@@ -40,7 +45,7 @@ class RoadDistance(
       val entry = from.distance(graph.nodePositions[firstNode])
       val exit = graph.nodePositions[course.nodes.last()].distance(to)
 
-      (onGraph + OFF_ROAD_FACTOR * (entry + exit)) / METRES_PER_KM
+      Road((onGraph + OFF_ROAD_FACTOR * (entry + exit)) / METRES_PER_KM, course.edges)
     }
   }
 
