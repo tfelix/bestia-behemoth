@@ -155,7 +155,8 @@ tasks.register('syncItemDb', ItemDbSyncTask) {
 
 /**
  * Draws the crafting chains - what each station takes and makes - as a docs page, from recipes.yml, items.yml and
- * starter_kit.yml. Writes to build/craftGraph by default; pass -PdocsDir=<dir> to write into a docs checkout. See
+ * starter_kit.yml, and writes every recipe as data for the docs' recipe tables. Writes to build/craftGraph by default;
+ * pass -PdocsDir=<dir> for the page and -PdocsDataDir=<docs>/data for the data to write into a docs checkout. See
  * buildSrc/src/main/kotlin/CraftGraphTask.kt.
  */
 tasks.register('craftGraph', CraftGraphTask) {
@@ -169,6 +170,9 @@ tasks.register('craftGraph', CraftGraphTask) {
     output = providers.gradleProperty('docsDir')
         .map { layout.projectDirectory.file("$it/crafting-chains-generated.md") }
         .orElse(layout.buildDirectory.file('craftGraph/crafting-chains-generated.md'))
+    recipesData = providers.gradleProperty('docsDataDir')
+        .map { layout.projectDirectory.file("$it/recipes.yaml") }
+        .orElse(layout.buildDirectory.file('craftGraph/recipes.yaml'))
 }
 
 /**
