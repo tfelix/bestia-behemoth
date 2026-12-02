@@ -728,6 +728,8 @@ enum OpError {
   TRANSPORT_PICK_UP_ELSEWHERE = 487;
   // An outlaw bounty names a master in the world who carries the Dishonored or the Thief mark now.
   BOUNTY_TARGET_NOT_MARKED = 488;
+  // A Transport or a Bodyguard gives less job time than it takes to walk the road.
+  COMMISSION_JOB_TIME_TOO_SHORT = 489;
 }
 
 message OperationError {

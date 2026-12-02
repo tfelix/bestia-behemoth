@@ -4,7 +4,7 @@ import io.mockk.every
 import io.mockk.mockk
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.postal.office.PostOffices
-import net.bestia.zone.postal.parcel.RoadDistance
+import net.bestia.zone.postal.parcel.TownRoads
 import net.bestia.zone.spawn.ecs.ambient.AmbientSiteResolver
 import org.junit.jupiter.api.Test
 import java.time.Duration
@@ -18,7 +18,7 @@ class RouteDangerTest {
     every { doorOf(AWAY) } returns Vec3L(2_000, 0, 0)
     every { doorOf(NOWHERE) } returns null
   }
-  private val roads = mockk<RoadDistance> { every { km(HOME, AWAY) } returns 2.4 }
+  private val roads = mockk<TownRoads> { every { km(HOME, AWAY) } returns 2.4 }
 
   /** Calm country with one wolf wood a kilometre out. */
   private val sites = mockk<AmbientSiteResolver> {
