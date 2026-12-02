@@ -7,6 +7,7 @@ import net.bestia.zone.battle.status.StatusEffectId
 import net.bestia.zone.blackboard.persistence.CommissionExpRecord
 import net.bestia.zone.blackboard.persistence.CommissionExpRecordRepository
 import net.bestia.zone.ecs.core.WorldView
+import net.bestia.zone.identity.BestiaEntities
 import net.bestia.zone.identity.MasterEntityResolver
 import net.bestia.zone.persistence.afterCommit
 import net.bestia.zone.workexp.ExpPayout
@@ -28,6 +29,7 @@ class CommissionExp(
   private val payout: ExpPayout,
   private val statusEffects: StatusEffectService,
   private val masters: MasterEntityResolver,
+  private val bestias: BestiaEntities,
   private val world: WorldView,
   private val config: BlackboardConfig,
   private val fightingTime: FightingTimeExp = FightingTimeExp(),
@@ -44,17 +46,20 @@ class CommissionExp(
   }
 
   /**
-   * Pays [exp] for work on quest [questId] to a played master, worn down by the commissions it was paid for before.
-   * One commission counts once for weariness, however many hand-ins it takes. A master nobody plays is paid nothing.
+   * Pays [exp] for work on quest [questId] to whoever did it - the master, or its bestia [workerBestiaId] - worn down
+   * by the commissions the master was paid for before. One commission counts once for weariness, however many
+   * hand-ins it takes. A worker not in the world is paid nothing.
    */
   @Transactional
-  fun pay(masterId: Long, questId: Long, exp: Int) {
+  fun pay(masterId: Long, questId: Long, exp: Int, workerBestiaId: Long? = null) {
     if (exp <= 0) {
       return
     }
+    // The bestia that did the work earns it; weariness is its master's all the same.
     val masterEntityId = masters.playedMasterEntityOf(masterId)
-    if (masterEntityId == null) {
-      LOG.info { "Master $masterId is not played, so the EXP of commission $questId is not paid" }
+    val earner = if (workerBestiaId != null) bestias.liveEntityOf(workerBestiaId) else masterEntityId
+    if (earner == null) {
+      LOG.info { "The worker of commission $questId for master $masterId is not in the world, so its EXP is not paid" }
       return
     }
 
@@ -68,10 +73,11 @@ class CommissionExp(
 
     afterCommit {
       world.post {
-        payout.pay(this, masterEntityId, paid)
-        statusEffects.removeEffect(this, masterEntityId, StatusEffectId.COMMISSION_WEARINESS.id, RemovalReason.CANCELLED)
+        payout.pay(this, earner, paid)
+        val master = masterEntityId ?: return@post
+        statusEffects.removeEffect(this, master, StatusEffectId.COMMISSION_WEARINESS.id, RemovalReason.CANCELLED)
         statusEffects.applyEffect(
-          this, masterEntityId, StatusEffectId.COMMISSION_WEARINESS, level = window.size,
+          this, master, StatusEffectId.COMMISSION_WEARINESS, level = window.size,
           durationSeconds = wearsOffIn.toSeconds().toDouble(),
         )
       }

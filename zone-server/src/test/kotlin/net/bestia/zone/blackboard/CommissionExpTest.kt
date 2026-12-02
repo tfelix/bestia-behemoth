@@ -42,7 +42,7 @@ class CommissionExpTest {
   }
 
   private val exp = CommissionExp(
-    records, payout, statusEffects, masters, world, config, FightingTimeExp(), Clock.fixed(now, ZoneOffset.UTC),
+    records, payout, statusEffects, masters, mockk(relaxed = true), world, config, FightingTimeExp(), Clock.fixed(now, ZoneOffset.UTC),
   )
 
   @Test

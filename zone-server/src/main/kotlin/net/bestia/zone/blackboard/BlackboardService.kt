@@ -128,7 +128,7 @@ class BlackboardService(
     return when {
       kind == CommissionKind.TRANSPORT -> transports.sign(visit, questId)
       quests.isAssigned(questId) -> assigned.sign(visit, questId)
-      else -> quests.accept(visit.masterId, questId)
+      else -> quests.accept(visit.masterId, questId, visit.worker)
     }
   }
 
@@ -178,7 +178,7 @@ class BlackboardService(
     }
     val wanted = quest.objectives.single()
     val itemId = wanted.itemId ?: return OpError.REQUEST_REFUSED
-    val piles = world.read { looseCopiesOf(this, visit.masterEntityId, itemId) }
+    val piles = world.read { looseCopiesOf(this, visit.actorEntityId, itemId) }
     if (piles.isEmpty()) {
       return OpError.BLACKBOARD_NOTHING_TO_HAND_IN
     }
@@ -189,10 +189,10 @@ class BlackboardService(
     } ?: return OpError.QUEST_CLOSED
 
     // Past the commit. A live inventory that disagrees is corrected by the next login; the database decided.
-    handed.goods.forEach { world.takeFromLive(visit.masterEntityId, it) }
-    world.grantToLive(visit.masterEntityId, listOf(ReservedItem.stack(coinId, handed.pay.toInt(), weight = 0)))
+    handed.goods.forEach { world.takeFromLive(visit.actorEntityId, it) }
     val handedIn = handed.goods.sumOf { it.amount }
-    commissionExp.pay(visit.masterId, request.questId, (quest.expReward() * handedIn / wanted.required).toInt())
+    val exp = (quest.expReward() * handedIn / wanted.required).toInt()
+    commissionExp.pay(visit.masterId, request.questId, exp, visit.worker?.playerBestiaId)
 
     return null
   }
@@ -213,7 +213,9 @@ class BlackboardService(
       var left = amount
       for (pile in piles) {
         if (left <= 0) break
-        inventoryService.moveToEscrow(visit.masterId, itemId, pile.uniqueId, minOf(left, pile.amount), parcel, pile.provenance)
+        inventoryService.moveToEscrow(
+          visit.masterId, itemId, pile.uniqueId, minOf(left, pile.amount), parcel, pile.provenance, visit.worker?.playerBestiaId,
+        )
           ?.let { goods += it; left -= it.amount }
       }
     }
@@ -226,7 +228,7 @@ class BlackboardService(
 
     val pay = counted * posting.coinsEach
     posting.payLeft -= pay
-    inventoryService.grantToMaster(visit.masterId, coinId, pay.toInt())
+    escrow.payInto(visit.purse, pay)
     if (quests.viewFor(visit.masterId, questId)?.status == QuestStatus.COMPLETED) {
       returnUnearnedPay(posting)
       posting.settled = true

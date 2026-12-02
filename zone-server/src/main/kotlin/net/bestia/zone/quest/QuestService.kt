@@ -60,7 +60,7 @@ class QuestService(
 
   /** @return the refusal, or null when the quest is now in [masterId]'s log. */
   @Transactional
-  fun accept(masterId: Long, questId: Long): OpError? {
+  fun accept(masterId: Long, questId: Long, worker: QuestWorker? = null): OpError? {
     val quest = quests.findByIdOrNull(questId) ?: return OpError.QUEST_CLOSED
     if (quest.assigned) {
       LOG.warn { "Master $masterId tried to accept assigned quest $questId without taking it on" }
@@ -68,7 +68,7 @@ class QuestService(
     }
 
     return refusalToAccept(masterId, quest) ?: run {
-      enter(masterId, quest)
+      enter(masterId, quest, worker)
       null
     }
   }
@@ -80,7 +80,7 @@ class QuestService(
    * @return the refusal, or null when the quest is now [masterId]'s.
    */
   @Transactional
-  fun assign(masterId: Long, questId: Long): OpError? {
+  fun assign(masterId: Long, questId: Long, worker: QuestWorker? = null): OpError? {
     val quest = quests.findLocked(questId) ?: return OpError.QUEST_CLOSED
     val jobTime = requireNotNull(quest.jobTime) { "Quest $questId is not assigned" }
     refusalToAccept(masterId, quest)?.let { return it }
@@ -89,9 +89,18 @@ class QuestService(
     }
 
     quest.deadline = clock.instant().plus(jobTime)
-    enter(masterId, quest)
+    enter(masterId, quest, worker)
 
     return null
+  }
+
+  /** Who works the quest for [masterId]: one of its bestias, or null for the master itself. */
+  @Transactional(readOnly = true)
+  fun workerOf(masterId: Long, questId: Long): QuestWorker? {
+    val entry = entries.findByMasterIdAndQuestId(masterId, questId) ?: return null
+    val bestia = entry.workerBestiaId ?: return null
+
+    return QuestWorker(bestia, entry.workerName.orEmpty())
   }
 
   @Transactional(readOnly = true)
@@ -136,8 +145,13 @@ class QuestService(
     return null
   }
 
-  private fun enter(masterId: Long, quest: Quest) {
-    val entry = entries.save(QuestLogEntry(masterId, quest, clock.instant(), counts = quest.objectives.map { 0 }))
+  private fun enter(masterId: Long, quest: Quest, worker: QuestWorker?) {
+    val entry = entries.save(
+      QuestLogEntry(
+        masterId, quest, clock.instant(), counts = quest.objectives.map { 0 },
+        workerBestiaId = worker?.playerBestiaId, workerName = worker?.name,
+      )
+    )
     events.publishEvent(QuestChangedEvent(quest.id))
     val tracked = trackedOf(entry)
     afterCommit { live.track(masterId, tracked) }

@@ -41,6 +41,13 @@ class QuestLogEntry(
   @Convert(converter = CountsConverter::class)
   @Column(columnDefinition = "TEXT", nullable = false)
   var counts: List<Int>,
+
+  /** The bestia that took the quest on for this master; null when the master did. */
+  @Column(name = "worker_bestia_id")
+  val workerBestiaId: Long? = null,
+
+  @Column(name = "worker_name")
+  val workerName: String? = null,
 ) {
 
   /** The stage this master works on. Equal to the quest's stage count once the master is through. */

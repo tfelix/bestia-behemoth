@@ -16,6 +16,7 @@ import net.bestia.zone.entity.GameMetrics.CoinSource
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.identity.MasterEntityResolver
 import net.bestia.zone.item.container.InventoryService
+import net.bestia.zone.item.container.ItemHolder
 import net.bestia.zone.item.ecs.ItemTemplateRegistry
 import net.bestia.zone.item.persistence.Item
 import net.bestia.zone.item.persistence.ItemRepository
@@ -73,7 +74,8 @@ class BlackboardServiceTest {
 
   private val inventory = mockk<InventoryService>(relaxed = true) {
     every { consumeAll(any(), any(), any()) } returns true
-    every { moveToEscrow(any(), IRON_ORE, any(), any(), any(), any()) } answers {
+    every { consumeAllFrom(any(), any()) } returns true
+    every { moveToEscrow(any(), IRON_ORE, any(), any(), any(), any(), any()) } answers {
       ReservedItem.stack(IRON_ORE, arg(3), weight = 0)
     }
   }
@@ -102,7 +104,7 @@ class BlackboardServiceTest {
   private val coins = mockk<CommodityItems> { every { coinItemId() } returns COIN }
   private val masters = mockk<MasterEntityResolver> { every { playedMasterEntityOf(any()) } returns null }
   private val escrow = BoardEscrow(
-    quests, postings, inventory, coins, mockk<ItemRepository> { every { findById(COIN) } returns Optional.of(mockk<Item>()) },
+    quests, postings, coins, mockk<ItemRepository> { every { findById(COIN) } returns Optional.of(mockk<Item>()) },
     parcels, reserve, SharedPurse(inventory, coins, masters, world), world, transactions,
   )
 
@@ -127,7 +129,7 @@ class BlackboardServiceTest {
   fun `posting takes the pay and the fee at once, and the fee goes to the reserve`() {
     assertNull(service.post(visit(), post(amount = 40, coinsEach = 12, days = 3)))
 
-    verify { inventory.consumeAll(POSTER, listOf(COIN to 504), any()) }
+    verify { inventory.consumeAllFrom(POSTER, mapOf(ItemHolder.Master to mapOf(COIN to 504))) }
     verify { reserve.charge(-24.0, CoinSource.QUEST_FEE) }
     assertEquals(480, rows.single().payLeft)
     assertEquals(18, drafts.single().suggestedLevel)
@@ -136,7 +138,7 @@ class BlackboardServiceTest {
 
   @Test
   fun `a poster short of coins posts nothing`() {
-    every { inventory.consumeAll(any(), any(), any()) } returns false
+    every { inventory.consumeAllFrom(any(), any()) } returns false
 
     assertEquals(OpError.BLACKBOARD_CANNOT_AFFORD, service.post(visit(), post()))
     assertTrue(rows.isEmpty())
@@ -194,9 +196,9 @@ class BlackboardServiceTest {
     assertNull(service.handIn(delivererVisit(), BlackboardRequest.HandIn(questId, amount = 8)))
 
     verify { parcels.postInstant(POSTER, any(), any()) }
-    verify { inventory.moveToEscrow(DELIVERER, IRON_ORE, any(), 6, any(), any()) }
-    verify { inventory.moveToEscrow(DELIVERER, IRON_ORE, any(), 2, any(), any()) }
-    verify { inventory.grantToMaster(DELIVERER, COIN, 40) }
+    verify { inventory.moveToEscrow(DELIVERER, IRON_ORE, any(), 6, any(), any(), null) }
+    verify { inventory.moveToEscrow(DELIVERER, IRON_ORE, any(), 2, any(), any(), null) }
+    verify { inventory.grantToOwner(DELIVERER, null, COIN, 40) }
     assertEquals(10L, rows.single().payLeft)
   }
 
