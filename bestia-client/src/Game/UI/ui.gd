@@ -335,6 +335,16 @@ func _register_tutorial_targets() -> void:
 	targets[&"map_overlay"] = _map_overlay
 	targets[&"weather"] = _weather
 	targets[&"respawn"] = $Death/Panel/CenterContainer/PanelContainer/VBoxContainer/RespawnButton
+	targets[&"crafting_window"] = _crafting_win
+	targets[&"crafting_discover"] = _crafting_win.get_content().get_node("Margin/Body/MakePage/RecipeColumn/DiscoverButton")
+	targets[&"shop"] = _shop_win.get_content()
+	targets[&"auction"] = _auction_win.get_content()
+	targets[&"quest_tracker"] = _quest_tracker
+	targets[&"compendium_window"] = _compendium_win
+	targets[&"letters_window"] = _letters_win
+	targets[&"invitations"] = _invitations
+	targets[&"bestia_party"] = _bestia_party
+	targets[&"orders_window"] = _bestia_orders_win
 	for target_id in targets:
 		_tutorial_coach.register_target(target_id, targets[target_id])
 
