@@ -37,6 +37,8 @@ import net.bestia.zone.prop.PlayerStructureService
 import net.bestia.zone.prop.PlayerStructureRegistry
 import net.bestia.zone.prop.StructureEntry
 import net.bestia.zone.prop.Campfire
+import net.bestia.zone.crafting.recycle.ItemRecycling
+import net.bestia.zone.crafting.recycle.RecycleYield
 import net.bestia.zone.crafting.station.StationStateSender
 import net.bestia.zone.entity.ecs.PlayerStructureIdentity
 import java.time.Clock
@@ -97,6 +99,7 @@ class CraftingService(
   private val structureRegistry: PlayerStructureRegistry,
   private val stationStates: StationStateSender,
   private val workExp: WorkExpService,
+  private val recycling: ItemRecycling,
   private val metrics: GameMetrics = GameMetrics(),
   private val clock: Clock = Clock.systemUTC(),
   private val random: Random = Random.Default,
@@ -246,7 +249,7 @@ class CraftingService(
         craftSecondsFor(crafter, recipe)
       )
     } else {
-      fail(world, workerId, accountId, masterId, crafter.playerBestiaId, recipe, null, known)
+      fail(world, workerId, accountId, masterId, crafter.playerBestiaId, recipe, null, known, craftSecondsFor(crafter, recipe))
     }
 
     return null
@@ -294,10 +297,12 @@ class CraftingService(
 
     val inventory = world.get(entityId, Inventory::class) ?: return OpError.CRAFT_NOT_POSSIBLE
 
-    if (recipe.needsTarget) {
-      val target = targetFor(recipe, inventory, targetUniqueId, known) ?: return OpError.CRAFT_NOT_POSSIBLE
-      if (!withinReach(known, recipe, target.effectiveLevel)) return OpError.CRAFT_ITEM_TOO_ADVANCED
-    } else if (!withinReach(known, recipe, outputLevelOf(recipe))) {
+    val target = if (recipe.needsTarget) {
+      targetFor(recipe, inventory, targetUniqueId, known) ?: return OpError.CRAFT_NOT_POSSIBLE
+    } else {
+      null
+    }
+    if (!withinReach(known, recipe, target?.effectiveLevel ?: outputLevelOf(recipe))) {
       return OpError.CRAFT_ITEM_TOO_ADVANCED
     }
 
@@ -312,7 +317,7 @@ class CraftingService(
       Crafting(
         recipeId = recipe.id,
         targetUniqueId = if (recipe.needsTarget) targetUniqueId else 0L,
-        totalSeconds = bonuses.craftSeconds(known, recipe),
+        totalSeconds = craftSecondsOf(known, recipe, target),
         masterEntityId = masterEntityId.takeIf { it != entityId },
         // A failed upgrade or slot cut can destroy its target, so only a recipe that makes something repeats.
         remainingRepeats = if (recipe.needsTarget) 0 else repeats.coerceIn(0, MAX_REPEATS),
@@ -366,7 +371,12 @@ class CraftingService(
     val inputs = required(recipe)
     val taken = takeInputs(inventory, inputs) ?: return refuse(accountId, OpError.CRAFT_MISSING_MATERIALS)
 
-    val chance = bonuses.successChance(known, recipe, attributesOf(world, entityId), itemLevel = outputLevelOf(recipe) ?: 0)
+    val attributes = attributesOf(world, entityId)
+    val chance = if (recipe.effect == RecipeEffect.RECYCLE) {
+      bonuses.recycleChance(known, attributes, target!!.itemLevel)
+    } else {
+      bonuses.successChance(known, recipe, attributes, itemLevel = outputLevelOf(recipe) ?: 0)
+    }
     val succeeded = random.nextFloat() <= chance
     val roll = if (succeeded) rollOutput(recipe, known, crafting.rollChanceBonus) else null
     val provenance = ItemProvenance(crafterName = crafter.master.name, worldName = worldService.record.name)
@@ -385,7 +395,7 @@ class CraftingService(
             crafting.totalSeconds,
           )
         } else {
-          fail(this, id, accountId, masterId, playerBestiaId, recipe, target, known)
+          fail(this, id, accountId, masterId, playerBestiaId, recipe, target, known, crafting.totalSeconds)
         }
       }
       if (applied == null) {
@@ -452,6 +462,7 @@ class CraftingService(
         applyToTarget(inventory, masterId, playerBestiaId, target!!.copy(upgradeLevel = target.upgradeLevel + 1))
       RecipeEffect.REPAIR ->
         applyToTarget(inventory, masterId, playerBestiaId, target!!.copy(durability = target.maxDurability))
+      RecipeEffect.RECYCLE -> recycle(world, entityId, inventory, masterId, playerBestiaId, target!!)
       RecipeEffect.ETCH_ESSENCE -> error("${recipe.identifier} is an etching, which runs at its Carving Table")
       RecipeEffect.BIND_ENCHANTMENT -> error("${recipe.identifier} is a binding, which runs at its Enchantment Altar")
     }
@@ -462,8 +473,8 @@ class CraftingService(
   }
 
   /**
-   * A failed craft. The materials are already gone; the only extra consequence is a failed rune-slot cut, which
-   * may take the item with it.
+   * A failed craft. The materials are already gone. A failed recycling takes its item and gives nothing back, and
+   * a failed rune-slot cut may take the item with it.
    */
   private fun fail(
     world: World,
@@ -473,13 +484,24 @@ class CraftingService(
     playerBestiaId: PlayerBestiaId?,
     recipe: Recipe,
     target: TargetState?,
-    known: KnownSkills?
+    known: KnownSkills?,
+    craftSeconds: Float,
   ) {
-    if (recipe.effect == RecipeEffect.ADD_SLOT && target != null &&
+    val inventory = world.get(entityId, Inventory::class)
+    if (recipe.effect == RecipeEffect.RECYCLE && target != null && inventory != null) {
+      destroyTarget(inventory, masterId, playerBestiaId, target)
+      // The work was done either way.
+      workExp.award(world, entityId, craftSeconds.toDouble())
+
+      LOG.debug { "A failed recycling destroyed instance ${target.uniqueId} of master $masterId" }
+      metrics.crafted(GameMetrics.Craft.ITEM_DESTROYED)
+      return refuse(accountId, OpError.CRAFT_ITEM_DESTROYED)
+    }
+
+    if (recipe.effect == RecipeEffect.ADD_SLOT && target != null && inventory != null &&
       random.nextFloat() <= bonuses.destroyChance(known)
     ) {
-      world.get(entityId, Inventory::class)?.removeByUniqueId(target.uniqueId)
-      asyncJobExecutor.submit(masterId) { inventoryService.destroyInstance(masterId, target.uniqueId, playerBestiaId) }
+      destroyTarget(inventory, masterId, playerBestiaId, target)
 
       LOG.debug { "A failed slot cut destroyed instance ${target.uniqueId} of master $masterId" }
       metrics.crafted(GameMetrics.Craft.ITEM_DESTROYED)
@@ -532,6 +554,40 @@ class CraftingService(
   }
 
   /**
+   * Gives back part of what made the target, then destroys it. The materials go through the one path that checks
+   * carry capacity, like any crafted item; they are plain piles with no maker.
+   */
+  private fun recycle(
+    world: World,
+    entityId: EntityId,
+    inventory: Inventory,
+    masterId: Long,
+    playerBestiaId: PlayerBestiaId?,
+    target: TargetState,
+  ) {
+    val breakdown = checkNotNull(recycling.breakdownOf(target.itemId)) { "targetFor let an unrecyclable item through" }
+    val share = RecycleYield.reclaimShare(target.itemLevel, attributesOf(world, entityId))
+    val grants = RecycleYield.materialsOf(breakdown, share, random)
+      .map { ObtainItemIntent.CreateItemIntent(itemId = it.itemId, amount = it.amount) }
+
+    if (grants.isNotEmpty()) world.add(entityId, ObtainItemIntent.CreateItemsIntent(grants))
+    destroyTarget(inventory, masterId, playerBestiaId, target)
+  }
+
+  private fun destroyTarget(inventory: Inventory, masterId: Long, playerBestiaId: PlayerBestiaId?, target: TargetState) {
+    inventory.removeByUniqueId(target.uniqueId)
+    asyncJobExecutor.submit(masterId) { inventoryService.destroyInstance(masterId, target.uniqueId, playerBestiaId) }
+  }
+
+  /** A recycling takes half as long as making the item did, before the crafter's time reduction. */
+  private fun craftSecondsOf(known: KnownSkills?, recipe: Recipe, target: TargetState?): Float {
+    val breakdown = target?.takeIf { recipe.effect == RecipeEffect.RECYCLE }?.let { recycling.breakdownOf(it.itemId) }
+    val timed = breakdown?.let { recipe.copy(craftSeconds = it.craftSeconds) } ?: recipe
+
+    return bonuses.craftSeconds(known, timed)
+  }
+
+  /**
    * The held item a targeted recipe may work on, or null when it is not a legal target.
    *
    * Read off the live [Inventory] rather than the database, both because this runs on the tick thread and
@@ -557,6 +613,7 @@ class CraftingService(
 
     val state = TargetState(
       uniqueId = uniqueId,
+      itemId = held.itemId,
       durability = held.durability,
       maxDurability = held.maxDurability,
       slots = held.slots,
@@ -575,8 +632,16 @@ class CraftingService(
 
       RecipeEffect.UPGRADE -> state.takeIf { it.upgradeLevel < MAX_UPGRADE_LEVEL }
 
+      RecipeEffect.RECYCLE -> state.takeIf { recycledHere(held.itemId, recipe) }
+
       RecipeEffect.PRODUCE, RecipeEffect.ETCH_ESSENCE, RecipeEffect.BIND_ENCHANTMENT -> null
     }
+  }
+
+  /** Each RECYCLE recipe names one station, and only takes the gear that is made there. */
+  private fun recycledHere(itemId: Long, recipe: Recipe): Boolean {
+    val breakdown = recycling.breakdownOf(itemId) ?: return false
+    return breakdown.station == recipe.station
   }
 
   private fun attributesOf(world: World, entityId: EntityId): StatusValues? =
@@ -657,8 +722,13 @@ class CraftingService(
         held = inventory?.let { heldAmount(it, input.itemId) } ?: 0
       )
     },
-    successPermille = (bonuses.successChance(known, recipe, attributes, itemLevel = outputLevelOf(recipe) ?: 0) * 1000).roundToInt(),
-    craftMillis = (bonuses.craftSeconds(known, recipe) * 1000).roundToInt(),
+    // Zero for a recycling: its chance and time depend on the item picked, which this list does not know.
+    successPermille = if (recipe.effect == RecipeEffect.RECYCLE) 0 else {
+      (bonuses.successChance(known, recipe, attributes, itemLevel = outputLevelOf(recipe) ?: 0) * 1000).roundToInt()
+    },
+    craftMillis = if (recipe.effect == RecipeEffect.RECYCLE) 0 else {
+      (bonuses.craftSeconds(known, recipe) * 1000).roundToInt()
+    },
     reliableBestiaLevel = if (recipe.etches) bonuses.reliableBestiaLevel(known) else 0,
     binds = recipe.binding?.let { bound -> HeldItemEnchantment.altar(bound.enchantment.bound(bound.tier)) },
     point = blueprintPoints.pointOf(recipe.id)
@@ -672,6 +742,7 @@ class CraftingService(
    */
   private data class TargetState(
     val uniqueId: Long,
+    val itemId: Long,
     val durability: Int,
     val maxDurability: Int,
     val slots: Int,

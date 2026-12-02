@@ -17,7 +17,7 @@ class KitCatalogue(
   /** Null for a kind no kit builds. */
   fun repairCostOf(kind: StaticEntityKind): RepairCost? {
     val kit = kits.firstOrNull { it.kind == kind } ?: return null
-    val recipe = recipes.all().firstOrNull { it.output?.itemId == kit.kitItemId }
+    val recipe = recipes.producerOf(kit.kitItemId)
     val materials = recipe?.inputs.orEmpty().associate { it.itemId to it.amount }
 
     return RepairCost(propKinds.of(kind).maxHp, kit.buildSeconds, materials)

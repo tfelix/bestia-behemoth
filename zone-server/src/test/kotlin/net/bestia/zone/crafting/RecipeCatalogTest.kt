@@ -87,13 +87,14 @@ class RecipeCatalogTest {
 
   /**
    * Every recipe costs something. A free craft would be an infinite item source, and the one recipe with an
-   * empty input list allowed by [Recipe] is a shape for later rather than one the catalogue should use.
+   * empty input list allowed by [Recipe] is a shape for later rather than one the catalogue should use. A
+   * recycling is the exception: the item it breaks down is its cost.
    */
   @Test
   fun `every shipped recipe consumes at least one input`() {
     load()
 
-    registry.all().forEach { recipe ->
+    registry.all().filter { it.effect != RecipeEffect.RECYCLE }.forEach { recipe ->
       assertTrue(recipe.inputs.isNotEmpty(), "${recipe.identifier} would be a free craft")
     }
   }
