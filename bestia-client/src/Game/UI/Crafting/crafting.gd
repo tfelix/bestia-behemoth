@@ -26,12 +26,13 @@ const _NO_STATION_TITLE := "Handiwork"
 const _BASIC_SKILL_ID := 1
 const _BASIC_SKILL_TITLE := "Basics"
 
-## What the three item-changing effects are called, keyed by [member CraftableRecipe.EffectName].
+## What the item-changing effects are called, keyed by [member CraftableRecipe.EffectName].
 ## Hardcoded English for now, like the rest of this window - none of it has a localization row yet.
 const _EFFECT_TITLES := {
 	"add_slot": "Cut a rune slot",
 	"upgrade": "Upgrade equipment",
 	"repair": "Repair equipment",
+	"recycle": "Recycle equipment",
 }
 
 ## Every message the crafting flow can answer with, by [code]OperationError.CodeName[/code] /
@@ -40,7 +41,7 @@ const _EFFECT_TITLES := {
 const _RESULT_MESSAGES := {
 	"craft_succeeded": "Done.",
 	"craft_failed": "The attempt failed. The materials are gone.",
-	"craft_item_destroyed": "The cut went wrong and the item was destroyed.",
+	"craft_item_destroyed": "It went wrong and the item was destroyed.",
 	"craft_missing_materials": "Not enough materials.",
 	"craft_already_in_progress": "Already working on something.",
 	"craft_not_possible": "You cannot do that here.",
@@ -363,6 +364,9 @@ func _build_detail() -> void:
 		_inputs.add_child(line)
 
 	_odds.text = "%.1f s · %d %% each" % [recipe.CraftMillis / 1000.0, roundi(recipe.SuccessPermille / 10.0)]
+	# The server sends neither for a recycling: both depend on the item picked.
+	if recipe.EffectName == "recycle":
+		_odds.text = "Time and chance depend on the item. It is lost if it fails."
 
 	# One picker for every recipe that works on an item: they all want the same list of held items. An etching
 	# works on a Bestia instead, and says its own odds per Bestia.
@@ -722,7 +726,7 @@ func _click_table(action: String, player_bestia_id: int, recipe_id := 0) -> void
 
 # --- Names --------------------------------------------------------------------------------------------------------
 
-## A producing recipe is titled by its output item and the three item-changing effects by what they do; the
+## A producing recipe is titled by its output item and the item-changing effects by what they do; the
 ## wire carries no names at all.
 func _title_of(recipe: CraftableRecipe) -> String:
 	# Named by the gem: picking one is picking how strong the essence gets.

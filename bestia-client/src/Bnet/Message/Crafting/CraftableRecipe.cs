@@ -17,7 +17,8 @@ namespace BestiaBehemothClient.Bnet.Message.Crafting
     Upgrade = 2,
     Repair = 3,
     EtchEssence = 4,
-    BindEnchantment = 5
+    BindEnchantment = 5,
+    Recycle = 6
   }
 
   /// <summary>
