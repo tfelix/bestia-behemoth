@@ -9,6 +9,14 @@
 [ext_resource type="Script" path="res://Game/UI/Tutorial/hint_card.gd" id="7_card"]
 [ext_resource type="FontFile" path="res://Theme/LilitaOne-Regular.ttf" id="8_lilita"]
 [ext_resource type="Script" path="res://Game/UI/Tutorial/first_steps_triggers.gd" id="9_first"]
+[ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/first_enemy.tres" id="first_enemy_hint"]
+[ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/bow_quiver.tres" id="bow_quiver_hint"]
+[ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/loot.tres" id="loot_hint"]
+[ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/inventory.tres" id="inventory_hint"]
+[ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/low_hp.tres" id="low_hp_hint"]
+[ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/talk_npc.tres" id="talk_npc_hint"]
+[ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/buff.tres" id="buff_hint"]
+[ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/debuff.tres" id="debuff_hint"]
 
 [node name="TutorialCoach" type="Control"]
 layout_mode = 3
@@ -19,7 +27,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_coach")
-hints = Array[ExtResource("2_hint")]([ExtResource("3_hud"), ExtResource("4_move")])
+hints = Array[ExtResource("2_hint")]([ExtResource("3_hud"), ExtResource("4_move"), ExtResource("first_enemy_hint"), ExtResource("bow_quiver_hint"), ExtResource("loot_hint"), ExtResource("inventory_hint"), ExtResource("low_hp_hint"), ExtResource("talk_npc_hint"), ExtResource("buff_hint"), ExtResource("debuff_hint")])
 
 [node name="PulseRing" type="Control" parent="."]
 unique_name_in_owner = true

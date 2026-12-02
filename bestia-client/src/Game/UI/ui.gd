@@ -328,6 +328,13 @@ func _ready() -> void:
 
 func _register_tutorial_targets() -> void:
 	var targets := _master_profile.tutorial_targets()
+	var equipment := _equipment_win.get_content() as Equipment
+	targets.merge(equipment.tutorial_targets())
+	targets[&"inventory"] = _inventory_win.get_content()
+	targets[&"inventory_window"] = _inventory_win
+	targets[&"equipment"] = equipment
+	targets[&"shortcuts"] = _shortcuts
+	targets[&"buff_list"] = $BuffList
 	for target_id in targets:
 		_tutorial_coach.register_target(target_id, targets[target_id])
 

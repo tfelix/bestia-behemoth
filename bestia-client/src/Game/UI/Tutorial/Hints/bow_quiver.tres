@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="TutorialHint" format=3]
+
+[ext_resource type="Script" path="res://Game/UI/Tutorial/tutorial_hint.gd" id="1_hint"]
+
+[resource]
+script = ExtResource("1_hint")
+id = &"bow_quiver"
+step_targets = Array[StringName]([&"menu_equip", &"equipment_quiver"])
+advance_when_next_shows = true
+closes_on_read = true

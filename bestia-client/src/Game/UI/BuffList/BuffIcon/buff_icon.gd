@@ -23,6 +23,14 @@ func _ready() -> void:
 	_button.gui_input.connect(_on_button_input)
 
 
+func is_debuff() -> bool:
+	return _is_debuff
+
+
+func effect_id() -> int:
+	return _effect_id
+
+
 func setup(entry: StatusEffectListEntry) -> void:
 	_effect_id = entry.EffectId
 	_is_debuff = entry.Debuff
