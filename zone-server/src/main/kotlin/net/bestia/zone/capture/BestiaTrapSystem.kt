@@ -1,45 +1,48 @@
 package net.bestia.zone.capture
 
 import io.github.oshai.kotlinlogging.KotlinLogging
-import net.bestia.zone.battle.attack.ThreadLocalRandomSource
-import net.bestia.zone.bestia.BestiaCatalogue
-import net.bestia.zone.bestia.persistence.Bestia
-import net.bestia.zone.bestia.WildBestia
 import net.bestia.zone.aoi.AoiLayer
 import net.bestia.zone.aoi.EntityAOIService
-import net.bestia.zone.battle.ecs.damage.TakenDamage
-import net.bestia.zone.skill.ecs.KnownSkills
-import net.bestia.zone.battle.ecs.status.Health
-import net.bestia.zone.battle.ecs.level.Level
-import net.bestia.zone.battle.damage.DamageGate
 import net.bestia.zone.battle.StatusEffectService
-import net.bestia.zone.battle.ecs.status.IsStatusValueDirty
+import net.bestia.zone.battle.attack.ThreadLocalRandomSource
+import net.bestia.zone.battle.damage.DamageGate
+import net.bestia.zone.battle.ecs.damage.TakenDamage
 import net.bestia.zone.battle.ecs.effects.StatusEffects
-import net.bestia.zone.battle.status.StatusEffectId
+import net.bestia.zone.battle.ecs.level.Level
 import net.bestia.zone.battle.ecs.status.CombatStats
+import net.bestia.zone.battle.ecs.status.Health
+import net.bestia.zone.battle.ecs.status.IsStatusValueDirty
+import net.bestia.zone.battle.status.StatusEffectId
+import net.bestia.zone.bestia.BestiaCatalogue
+import net.bestia.zone.bestia.WildBestia
+import net.bestia.zone.bestia.persistence.Bestia
 import net.bestia.zone.ecs.core.ComponentClassSet
 import net.bestia.zone.ecs.core.Phase
 import net.bestia.zone.ecs.core.Schedule
 import net.bestia.zone.ecs.core.System
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.ecs.core.update
-import net.bestia.zone.prop.ecs.construction.ConstructionSystem
-import net.bestia.zone.respawn.ecs.RespawnSystem
 import net.bestia.zone.entity.ecs.EntityVisual
+import net.bestia.zone.entity.ecs.EventCreature
+import net.bestia.zone.entity.observe.CatchObserver
+import net.bestia.zone.entity.observe.KillFact
+import net.bestia.zone.geometry.Vec3L
+import net.bestia.zone.message.OutMessageProcessor
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.persistence.PersistedEntityDeletionQueue
 import net.bestia.zone.persistence.Persistent
-import net.bestia.zone.geometry.Vec3L
-import net.bestia.zone.message.OutMessageProcessor
+import net.bestia.zone.prop.ecs.construction.ConstructionSystem
+import net.bestia.zone.respawn.ecs.RespawnSystem
 import net.bestia.zone.skill.SkillId
 import net.bestia.zone.skill.SkillIds
+import net.bestia.zone.skill.ecs.KnownSkills
 import net.bestia.zone.spawn.ecs.DenMember
 import net.bestia.zone.spawn.ecs.Spawner
-import net.bestia.zone.worldboss.WorldBossLairService
 import net.bestia.zone.util.EntityId
+import net.bestia.zone.worldboss.WorldBossLairService
 import org.springframework.context.ApplicationEventPublisher
-import java.util.Random
 import org.springframework.stereotype.Component as SpringComponent
+import java.util.Random
 
 /**
  * Springs a [BestiaTrap] on the first wild bestia standing on its tile and rolls the catch. A bestia that broke free
@@ -58,6 +61,7 @@ class BestiaTrapSystem(
   private val skillIds: SkillIds,
   private val statusEffects: StatusEffectService,
   private val lairs: WorldBossLairService,
+  private val catchObservers: List<CatchObserver> = emptyList(),
   private val random: Random = ThreadLocalRandomSource,
 ) : System {
 
@@ -67,8 +71,8 @@ class BestiaTrapSystem(
 
   override val reads: ComponentClassSet = setOf(
     Position::class, EntityVisual::class, Health::class, CombatStats::class, KnownSkills::class, Persistent::class,
-    Level::class, DenMember::class
-  ) + WildBestia.READS + DamageGate.READS
+    Level::class, DenMember::class, EventCreature::class
+  ) + WildBestia.READS + DamageGate.READS + catchObservers.flatMap { it.reads }
 
   /**
    * [TakenDamage] and [StatusEffects] are written on the creature that broke free, so it turns on the trapper. A
@@ -147,6 +151,7 @@ class BestiaTrapSystem(
     val den = world.get(s.targetId, DenMember::class)?.den
     val lair = den?.featureId?.takeIf(lairs::isLair)
     lair?.let { lairs.defeatedByPlayers(world, it, s.trap.ownerAccountId) }
+    reportCatch(world, s, speciesId, level, den?.featureId)
 
     // A den or ambient spawner notices the gap by itself; only the persisted row has to be told.
     if (world.has(s.targetId, Persistent::class)) {
@@ -160,6 +165,22 @@ class BestiaTrapSystem(
     events.publishEvent(
       BestiaCapturedEvent(s.trap.ownerAccountId, s.trap.masterId, speciesId, level, s.at, denBringsItBack)
     )
+  }
+
+  /**
+   * The catch as a kill would be told, while the creature's damage list still exists. The trap counts as a hit of
+   * the trapper, so a trapper who dealt no damage is still in the list.
+   */
+  private fun reportCatch(world: World, s: Sprung, speciesId: Long, level: Int, denFeatureId: Long?) {
+    if (catchObservers.isEmpty()) return
+    val shares = world.get(s.targetId, TakenDamage::class)?.damagePercentages().orEmpty()
+    val withTrapper = if (s.trap.trapperEntityId in shares) shares else shares + (s.trap.trapperEntityId to TRAP_SHARE)
+    val boss = bestiaCatalogue.byId(speciesId).let { it.boss || it.worldBoss }
+    val catch = KillFact(
+      speciesId, s.at, setOf(s.trap.trapperEntityId), level, boss, world.get(s.targetId, EventCreature::class),
+      denFeatureId, withTrapper,
+    )
+    catchObservers.forEach { it.onCaught(world, catch) }
   }
 
   /** The creature's own rolled level; a wild one with none is the species' reference level. */
@@ -222,5 +243,8 @@ class BestiaTrapSystem(
     val LOG = KotlinLogging.logger { }
 
     const val HEIGHT_TOLERANCE = 2L
+
+    /** What setting the trap weighs in a damage list: enough to be in it, too little to outweigh a real hit. */
+    const val TRAP_SHARE = 0.001f
   }
 }

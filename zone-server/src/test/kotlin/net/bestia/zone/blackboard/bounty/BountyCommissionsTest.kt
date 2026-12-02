@@ -45,11 +45,11 @@ class BountyCommissionsTest {
   )
 
   @Test
-  fun `an open lair bounty splits its reward among the signers by their damage`() {
+  fun `an open lair bounty pays its whole reward to the signer who dealt the most damage`() {
     bounties.lairKilled(QUEST, mapOf(ALICE to 0.3f, BOB to 0.1f, STRANGER to 0.6f))
 
-    verify { escrow.payIntoBag(ALICE, 750) }
-    verify { escrow.payIntoBag(BOB, 250) }
+    verify { escrow.payIntoBag(ALICE, 1_000) }
+    verify(exactly = 0) { escrow.payIntoBag(BOB, any()) }
     verify(exactly = 0) { escrow.payIntoBag(STRANGER, any()) }
     verify { quests.end(QUEST, QuestStatus.COMPLETED) }
     assertTrue(posting.settled)
@@ -63,14 +63,14 @@ class BountyCommissionsTest {
   }
 
   @Test
-  fun `an assigned lair bounty pays its accepter only when it dealt the most damage`() {
+  fun `an assigned lair bounty pays its accepter when it hit the boss at all`() {
     every { quests.isAssigned(QUEST) } returns true
     posting.accepterMasterId = ALICE
 
-    bounties.lairKilled(QUEST, mapOf(ALICE to 0.7f, STRANGER to 0.3f))
+    bounties.lairKilled(QUEST, mapOf(ALICE to 0.2f, STRANGER to 0.8f))
     verify { assigned.complete(QUEST) }
 
-    bounties.lairKilled(QUEST, mapOf(ALICE to 0.2f, STRANGER to 0.8f))
+    bounties.lairKilled(QUEST, mapOf(STRANGER to 1f))
     verify { assigned.targetGone(posting) }
   }
 
