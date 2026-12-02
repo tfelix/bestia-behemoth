@@ -57,6 +57,7 @@ class BlackboardService(
   private val transports: TransportCommissions,
   private val bounties: BountyCommissions,
   private val bodyguards: BodyguardCommissions,
+  private val quotes: CommissionQuotes,
   private val offices: PostOffices,
   private val levelHint: QuestLevelHint,
   private val world: WorldView,
@@ -74,7 +75,8 @@ class BlackboardService(
   fun handle(visit: BoardVisit, request: BlackboardRequest) {
     val refusal = act(visit, request)
     refusal?.let { out.sendToPlayer(visit.accountId, OperationErrorSMSG(it)) }
-    out.sendToPlayer(visit.accountId, boardFor(visit))
+    val quote = (request as? BlackboardRequest.Quote)?.let { quotes.quote(visit, it) }
+    out.sendToPlayer(visit.accountId, boardFor(visit, quote))
   }
 
   /** Acts on [request] without answering, for a caller with its own answer, like the companion app. @return the refusal */
@@ -91,6 +93,8 @@ class BlackboardService(
       is BlackboardRequest.PostOutlawBounty -> bounties.postOutlaw(visit, request)
       is BlackboardRequest.PostBodyguard -> bodyguards.post(visit, request)
       BlackboardRequest.Deliver -> deliver(visit)
+      // Answered in the board window.
+      is BlackboardRequest.Quote -> null
     }
   }
 
@@ -247,7 +251,7 @@ class BlackboardService(
     postings.deleteAllByQuestIdIn(event.questIds)
   }
 
-  fun boardFor(visit: BoardVisit): BlackboardSMSG {
+  fun boardFor(visit: BoardVisit, quote: CommissionQuotes.Quote? = null): BlackboardSMSG {
     val terms = BlackboardSMSG.Terms(
       feePercentByDays = config.feePercentByDays,
       openPostings = postings.countByPosterMasterIdAndSettledFalse(visit.masterId).toInt(),
@@ -265,7 +269,7 @@ class BlackboardService(
 
     val lairs = bounties.knownLairs(visit.masterId)
 
-    return BlackboardSMSG(visit.boardEntityId, visit.placeName, listed, terms, notices, destinations, visit.settlement, lairs)
+    return BlackboardSMSG(visit.boardEntityId, visit.placeName, listed, terms, notices, destinations, visit.settlement, lairs, quote)
   }
 
   private fun settle(posting: BlackboardPosting, status: QuestStatus) {

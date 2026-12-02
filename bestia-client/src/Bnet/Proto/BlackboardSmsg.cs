@@ -25,7 +25,7 @@ namespace Bnet {
       byte[] descriptorData = global::System.Convert.FromBase64String(
           string.Concat(
             "CiRtZXNzYWdlcy9xdWVzdC9ibGFja2JvYXJkX3Ntc2cucHJvdG8SBGJuZXQa",
-            "Gm1lc3NhZ2VzL3F1ZXN0L3F1ZXN0LnByb3RvIusCCg5CbGFja2JvYXJkU01T",
+            "Gm1lc3NhZ2VzL3F1ZXN0L3F1ZXN0LnByb3RvIpEDCg5CbGFja2JvYXJkU01T",
             "RxIXCg9ib2FyZF9lbnRpdHlfaWQYASABKAYSEgoKcGxhY2VfbmFtZRgCIAEo",
             "CRIbCgZxdWVzdHMYAyADKAsyCy5ibmV0LlF1ZXN0EiEKBHJ1bnMYBCADKAsy",
             "Ey5ibmV0LkJsYWNrYm9hcmRSdW4SFQoNb3Blbl9wb3N0aW5ncxgFIAEoDRIU",
@@ -33,19 +33,24 @@ namespace Bnet {
             "YXhfY29pbnNfZWFjaBgIIAEoAxInCgdub3RpY2VzGAkgAygLMhYuYm5ldC5C",
             "bGFja2JvYXJkTm90aWNlEjEKDGRlc3RpbmF0aW9ucxgKIAMoCzIbLmJuZXQu",
             "QmxhY2tib2FyZERlc3RpbmF0aW9uEhIKCnNldHRsZW1lbnQYCyABKAUSIwoF",
-            "bGFpcnMYDCADKAsyFC5ibmV0LkJsYWNrYm9hcmRMYWlyIk4KDkJsYWNrYm9h",
-            "cmRMYWlyEhIKCmZlYXR1cmVfaWQYASABKAMSEgoKc3BlY2llc19pZBgCIAEo",
-            "AxIJCgF4GAMgASgDEgkKAXkYBCABKAMiOQoVQmxhY2tib2FyZERlc3RpbmF0",
-            "aW9uEhIKCnNldHRsZW1lbnQYASABKAUSDAoEbmFtZRgCIAEoCSIyCg1CbGFj",
-            "a2JvYXJkUnVuEgwKBGRheXMYASABKA0SEwoLZmVlX3BlcmNlbnQYAiABKA0i",
-            "XQoQQmxhY2tib2FyZE5vdGljZRIQCghldmVudF9pZBgBIAEoCRISCgpwbGFj",
-            "ZV9uYW1lGAIgASgJEgkKAXgYAyABKAMSCQoBeRgEIAEoAxINCgVzdGFnZRgF",
-            "IAEoDUIsChVuZXQuYmVzdGlhLmJuZXQucHJvdG9CE0JsYWNrYm9hcmRTbXNn",
-            "UHJvdG9iBnByb3RvMw=="));
+            "bGFpcnMYDCADKAsyFC5ibmV0LkJsYWNrYm9hcmRMYWlyEiQKBXF1b3RlGA0g",
+            "ASgLMhUuYm5ldC5CbGFja2JvYXJkUXVvdGUipgEKD0JsYWNrYm9hcmRRdW90",
+            "ZRITCgtkZXN0aW5hdGlvbhgBIAEoBRIKCgJrbRgCIAEoARIcChRzaG9ydGVz",
+            "dF9qb2JfbWludXRlcxgDIAEoDRIdChVzdWdnZXN0ZWRfam9iX21pbnV0ZXMY",
+            "BCABKA0SFAoMZGFuZ2VyX2xldmVsGAUgASgNEhIKCmNvbGxhdGVyYWwYBiAB",
+            "KAMSCwoDZXhwGAcgASgDIk4KDkJsYWNrYm9hcmRMYWlyEhIKCmZlYXR1cmVf",
+            "aWQYASABKAMSEgoKc3BlY2llc19pZBgCIAEoAxIJCgF4GAMgASgDEgkKAXkY",
+            "BCABKAMiOQoVQmxhY2tib2FyZERlc3RpbmF0aW9uEhIKCnNldHRsZW1lbnQY",
+            "ASABKAUSDAoEbmFtZRgCIAEoCSIyCg1CbGFja2JvYXJkUnVuEgwKBGRheXMY",
+            "ASABKA0SEwoLZmVlX3BlcmNlbnQYAiABKA0iXQoQQmxhY2tib2FyZE5vdGlj",
+            "ZRIQCghldmVudF9pZBgBIAEoCRISCgpwbGFjZV9uYW1lGAIgASgJEgkKAXgY",
+            "AyABKAMSCQoBeRgEIAEoAxINCgVzdGFnZRgFIAEoDUIsChVuZXQuYmVzdGlh",
+            "LmJuZXQucHJvdG9CE0JsYWNrYm9hcmRTbXNnUHJvdG9iBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Bnet.QuestReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.BlackboardSMSG), global::Bnet.BlackboardSMSG.Parser, new[]{ "BoardEntityId", "PlaceName", "Quests", "Runs", "OpenPostings", "MaxPostings", "MaxAmount", "MaxCoinsEach", "Notices", "Destinations", "Settlement", "Lairs" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.BlackboardSMSG), global::Bnet.BlackboardSMSG.Parser, new[]{ "BoardEntityId", "PlaceName", "Quests", "Runs", "OpenPostings", "MaxPostings", "MaxAmount", "MaxCoinsEach", "Notices", "Destinations", "Settlement", "Lairs", "Quote" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.BlackboardQuote), global::Bnet.BlackboardQuote.Parser, new[]{ "Destination", "Km", "ShortestJobMinutes", "SuggestedJobMinutes", "DangerLevel", "Collateral", "Exp" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.BlackboardLair), global::Bnet.BlackboardLair.Parser, new[]{ "FeatureId", "SpeciesId", "X", "Y" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.BlackboardDestination), global::Bnet.BlackboardDestination.Parser, new[]{ "Settlement", "Name" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.BlackboardRun), global::Bnet.BlackboardRun.Parser, new[]{ "Days", "FeePercent" }, null, null, null, null),
@@ -106,6 +111,7 @@ namespace Bnet {
       destinations_ = other.destinations_.Clone();
       settlement_ = other.settlement_;
       lairs_ = other.lairs_.Clone();
+      quote_ = other.quote_ != null ? other.quote_.Clone() : null;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -269,6 +275,21 @@ namespace Bnet {
       get { return lairs_; }
     }
 
+    /// <summary>Field number for the "quote" field.</summary>
+    public const int QuoteFieldNumber = 13;
+    private global::Bnet.BlackboardQuote quote_;
+    /// <summary>
+    /// What the Transport or Bodyguard the viewer is writing would ask; set in the answer to its quote.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Bnet.BlackboardQuote Quote {
+      get { return quote_; }
+      set {
+        quote_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -296,6 +317,7 @@ namespace Bnet {
       if(!destinations_.Equals(other.destinations_)) return false;
       if (Settlement != other.Settlement) return false;
       if(!lairs_.Equals(other.lairs_)) return false;
+      if (!object.Equals(Quote, other.Quote)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -315,6 +337,7 @@ namespace Bnet {
       hash ^= destinations_.GetHashCode();
       if (Settlement != 0) hash ^= Settlement.GetHashCode();
       hash ^= lairs_.GetHashCode();
+      if (quote_ != null) hash ^= Quote.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -366,6 +389,10 @@ namespace Bnet {
         output.WriteInt32(Settlement);
       }
       lairs_.WriteTo(output, _repeated_lairs_codec);
+      if (quote_ != null) {
+        output.WriteRawTag(106);
+        output.WriteMessage(Quote);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -409,6 +436,10 @@ namespace Bnet {
         output.WriteInt32(Settlement);
       }
       lairs_.WriteTo(ref output, _repeated_lairs_codec);
+      if (quote_ != null) {
+        output.WriteRawTag(106);
+        output.WriteMessage(Quote);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -445,6 +476,9 @@ namespace Bnet {
         size += 1 + pb::CodedOutputStream.ComputeInt32Size(Settlement);
       }
       size += lairs_.CalculateSize(_repeated_lairs_codec);
+      if (quote_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Quote);
+      }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
       }
@@ -483,6 +517,12 @@ namespace Bnet {
         Settlement = other.Settlement;
       }
       lairs_.Add(other.lairs_);
+      if (other.quote_ != null) {
+        if (quote_ == null) {
+          Quote = new global::Bnet.BlackboardQuote();
+        }
+        Quote.MergeFrom(other.Quote);
+      }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
 
@@ -548,6 +588,13 @@ namespace Bnet {
           }
           case 98: {
             lairs_.AddEntriesFrom(input, _repeated_lairs_codec);
+            break;
+          }
+          case 106: {
+            if (quote_ == null) {
+              Quote = new global::Bnet.BlackboardQuote();
+            }
+            input.ReadMessage(Quote);
             break;
           }
         }
@@ -617,6 +664,433 @@ namespace Bnet {
             lairs_.AddEntriesFrom(ref input, _repeated_lairs_codec);
             break;
           }
+          case 106: {
+            if (quote_ == null) {
+              Quote = new global::Bnet.BlackboardQuote();
+            }
+            input.ReadMessage(Quote);
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class BlackboardQuote : pb::IMessage<BlackboardQuote>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<BlackboardQuote> _parser = new pb::MessageParser<BlackboardQuote>(() => new BlackboardQuote());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<BlackboardQuote> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Bnet.BlackboardSmsgReflection.Descriptor.MessageTypes[1]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public BlackboardQuote() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public BlackboardQuote(BlackboardQuote other) : this() {
+      destination_ = other.destination_;
+      km_ = other.km_;
+      shortestJobMinutes_ = other.shortestJobMinutes_;
+      suggestedJobMinutes_ = other.suggestedJobMinutes_;
+      dangerLevel_ = other.dangerLevel_;
+      collateral_ = other.collateral_;
+      exp_ = other.exp_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public BlackboardQuote Clone() {
+      return new BlackboardQuote(this);
+    }
+
+    /// <summary>Field number for the "destination" field.</summary>
+    public const int DestinationFieldNumber = 1;
+    private int destination_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int Destination {
+      get { return destination_; }
+      set {
+        destination_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "km" field.</summary>
+    public const int KmFieldNumber = 2;
+    private double km_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public double Km {
+      get { return km_; }
+      set {
+        km_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "shortest_job_minutes" field.</summary>
+    public const int ShortestJobMinutesFieldNumber = 3;
+    private uint shortestJobMinutes_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint ShortestJobMinutes {
+      get { return shortestJobMinutes_; }
+      set {
+        shortestJobMinutes_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "suggested_job_minutes" field.</summary>
+    public const int SuggestedJobMinutesFieldNumber = 4;
+    private uint suggestedJobMinutes_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint SuggestedJobMinutes {
+      get { return suggestedJobMinutes_; }
+      set {
+        suggestedJobMinutes_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "danger_level" field.</summary>
+    public const int DangerLevelFieldNumber = 5;
+    private uint dangerLevel_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint DangerLevel {
+      get { return dangerLevel_; }
+      set {
+        dangerLevel_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "collateral" field.</summary>
+    public const int CollateralFieldNumber = 6;
+    private long collateral_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public long Collateral {
+      get { return collateral_; }
+      set {
+        collateral_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "exp" field.</summary>
+    public const int ExpFieldNumber = 7;
+    private long exp_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public long Exp {
+      get { return exp_; }
+      set {
+        exp_ = value;
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as BlackboardQuote);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(BlackboardQuote other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (Destination != other.Destination) return false;
+      if (!pbc::ProtobufEqualityComparers.BitwiseDoubleEqualityComparer.Equals(Km, other.Km)) return false;
+      if (ShortestJobMinutes != other.ShortestJobMinutes) return false;
+      if (SuggestedJobMinutes != other.SuggestedJobMinutes) return false;
+      if (DangerLevel != other.DangerLevel) return false;
+      if (Collateral != other.Collateral) return false;
+      if (Exp != other.Exp) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (Destination != 0) hash ^= Destination.GetHashCode();
+      if (Km != 0D) hash ^= pbc::ProtobufEqualityComparers.BitwiseDoubleEqualityComparer.GetHashCode(Km);
+      if (ShortestJobMinutes != 0) hash ^= ShortestJobMinutes.GetHashCode();
+      if (SuggestedJobMinutes != 0) hash ^= SuggestedJobMinutes.GetHashCode();
+      if (DangerLevel != 0) hash ^= DangerLevel.GetHashCode();
+      if (Collateral != 0L) hash ^= Collateral.GetHashCode();
+      if (Exp != 0L) hash ^= Exp.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (Destination != 0) {
+        output.WriteRawTag(8);
+        output.WriteInt32(Destination);
+      }
+      if (Km != 0D) {
+        output.WriteRawTag(17);
+        output.WriteDouble(Km);
+      }
+      if (ShortestJobMinutes != 0) {
+        output.WriteRawTag(24);
+        output.WriteUInt32(ShortestJobMinutes);
+      }
+      if (SuggestedJobMinutes != 0) {
+        output.WriteRawTag(32);
+        output.WriteUInt32(SuggestedJobMinutes);
+      }
+      if (DangerLevel != 0) {
+        output.WriteRawTag(40);
+        output.WriteUInt32(DangerLevel);
+      }
+      if (Collateral != 0L) {
+        output.WriteRawTag(48);
+        output.WriteInt64(Collateral);
+      }
+      if (Exp != 0L) {
+        output.WriteRawTag(56);
+        output.WriteInt64(Exp);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (Destination != 0) {
+        output.WriteRawTag(8);
+        output.WriteInt32(Destination);
+      }
+      if (Km != 0D) {
+        output.WriteRawTag(17);
+        output.WriteDouble(Km);
+      }
+      if (ShortestJobMinutes != 0) {
+        output.WriteRawTag(24);
+        output.WriteUInt32(ShortestJobMinutes);
+      }
+      if (SuggestedJobMinutes != 0) {
+        output.WriteRawTag(32);
+        output.WriteUInt32(SuggestedJobMinutes);
+      }
+      if (DangerLevel != 0) {
+        output.WriteRawTag(40);
+        output.WriteUInt32(DangerLevel);
+      }
+      if (Collateral != 0L) {
+        output.WriteRawTag(48);
+        output.WriteInt64(Collateral);
+      }
+      if (Exp != 0L) {
+        output.WriteRawTag(56);
+        output.WriteInt64(Exp);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (Destination != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeInt32Size(Destination);
+      }
+      if (Km != 0D) {
+        size += 1 + 8;
+      }
+      if (ShortestJobMinutes != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(ShortestJobMinutes);
+      }
+      if (SuggestedJobMinutes != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(SuggestedJobMinutes);
+      }
+      if (DangerLevel != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(DangerLevel);
+      }
+      if (Collateral != 0L) {
+        size += 1 + pb::CodedOutputStream.ComputeInt64Size(Collateral);
+      }
+      if (Exp != 0L) {
+        size += 1 + pb::CodedOutputStream.ComputeInt64Size(Exp);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(BlackboardQuote other) {
+      if (other == null) {
+        return;
+      }
+      if (other.Destination != 0) {
+        Destination = other.Destination;
+      }
+      if (other.Km != 0D) {
+        Km = other.Km;
+      }
+      if (other.ShortestJobMinutes != 0) {
+        ShortestJobMinutes = other.ShortestJobMinutes;
+      }
+      if (other.SuggestedJobMinutes != 0) {
+        SuggestedJobMinutes = other.SuggestedJobMinutes;
+      }
+      if (other.DangerLevel != 0) {
+        DangerLevel = other.DangerLevel;
+      }
+      if (other.Collateral != 0L) {
+        Collateral = other.Collateral;
+      }
+      if (other.Exp != 0L) {
+        Exp = other.Exp;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 8: {
+            Destination = input.ReadInt32();
+            break;
+          }
+          case 17: {
+            Km = input.ReadDouble();
+            break;
+          }
+          case 24: {
+            ShortestJobMinutes = input.ReadUInt32();
+            break;
+          }
+          case 32: {
+            SuggestedJobMinutes = input.ReadUInt32();
+            break;
+          }
+          case 40: {
+            DangerLevel = input.ReadUInt32();
+            break;
+          }
+          case 48: {
+            Collateral = input.ReadInt64();
+            break;
+          }
+          case 56: {
+            Exp = input.ReadInt64();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 8: {
+            Destination = input.ReadInt32();
+            break;
+          }
+          case 17: {
+            Km = input.ReadDouble();
+            break;
+          }
+          case 24: {
+            ShortestJobMinutes = input.ReadUInt32();
+            break;
+          }
+          case 32: {
+            SuggestedJobMinutes = input.ReadUInt32();
+            break;
+          }
+          case 40: {
+            DangerLevel = input.ReadUInt32();
+            break;
+          }
+          case 48: {
+            Collateral = input.ReadInt64();
+            break;
+          }
+          case 56: {
+            Exp = input.ReadInt64();
+            break;
+          }
         }
       }
     }
@@ -642,7 +1116,7 @@ namespace Bnet {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Bnet.BlackboardSmsgReflection.Descriptor.MessageTypes[1]; }
+      get { return global::Bnet.BlackboardSmsgReflection.Descriptor.MessageTypes[2]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -954,7 +1428,7 @@ namespace Bnet {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Bnet.BlackboardSmsgReflection.Descriptor.MessageTypes[2]; }
+      get { return global::Bnet.BlackboardSmsgReflection.Descriptor.MessageTypes[3]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -1192,7 +1666,7 @@ namespace Bnet {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Bnet.BlackboardSmsgReflection.Descriptor.MessageTypes[3]; }
+      get { return global::Bnet.BlackboardSmsgReflection.Descriptor.MessageTypes[4]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -1430,7 +1904,7 @@ namespace Bnet {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Bnet.BlackboardSmsgReflection.Descriptor.MessageTypes[4]; }
+      get { return global::Bnet.BlackboardSmsgReflection.Descriptor.MessageTypes[5]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]

@@ -1,7 +1,7 @@
 package net.bestia.zone.blackboard
 
 import net.bestia.zone.postal.office.PostOffices
-import net.bestia.zone.postal.parcel.RoadDistance
+import net.bestia.zone.postal.parcel.TownRoads
 import net.bestia.zone.spawn.ecs.ambient.AmbientSiteResolver
 import org.springframework.stereotype.Component
 import java.time.Duration
@@ -14,7 +14,7 @@ import kotlin.math.max
  */
 @Component
 class RouteDanger(
-  private val roads: RoadDistance,
+  private val roads: TownRoads,
   private val offices: PostOffices,
   private val sites: AmbientSiteResolver,
 ) {
@@ -30,7 +30,7 @@ class RouteDanger(
       get() = Duration.ofSeconds(ceil(km * METRES_PER_KM / WALKING_METRES_PER_SECOND).toLong())
   }
 
-  /** Null when either town has no post office to measure from. */
+  /** Null when either town has no post office to measure from. The road length comes from the kept table. */
   fun between(fromSettlement: Int, toSettlement: Int): Route? {
     val from = offices.doorOf(fromSettlement) ?: return null
     val to = offices.doorOf(toSettlement) ?: return null

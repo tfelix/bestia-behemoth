@@ -26,7 +26,7 @@ namespace Bnet {
           string.Concat(
             "CiVtZXNzYWdlcy9zeXN0ZW0vb3BlcmF0aW9uX2Vycm9yLnByb3RvEgRibmV0",
             "IjsKDk9wZXJhdGlvbkVycm9yEhsKBGNvZGUYASABKA4yDS5ibmV0Lk9wRXJy",
-            "b3ISDAoEYXJncxgCIAMoCSqKRQoHT3BFcnJvchIdChlNQVNURVJfTkFNRV9B",
+            "b3ISDAoEYXJncxgCIAMoCSquRQoHT3BFcnJvchIdChlNQVNURVJfTkFNRV9B",
             "TFJFQURZX1RBS0VOEAASHgoaTUFTVEVSX01BWF9NQVNURVJTX1JFQUNIRUQQ",
             "ARIXChNNQVNURVJfSU5WQUxJRF9OQU1FEAISGAoUTUFTVEVSX0dFTkVSQUxf",
             "RVJST1IQAxIcChhFUVVJUF9TTE9UX05PVF9BVkFJTEFCTEUQBBIYChRFUVVJ",
@@ -222,9 +222,9 @@ namespace Bnet {
             "T19MT1cQ4wMSDwoKQUxUQVJfQlVTWRDkAxIQCgtRVUVTVF9UQUtFThDlAxIo",
             "CiNDT01NSVNTSU9OX0NBTk5PVF9BRkZPUkRfQ09MTEFURVJBTBDmAxIgChtU",
             "UkFOU1BPUlRfUElDS19VUF9FTFNFV0hFUkUQ5wMSHQoYQk9VTlRZX1RBUkdF",
-            "VF9OT1RfTUFSS0VEEOgDIgQILhAuKhJTSE9QX1RSRUFTVVJZX0ZVTExCLAoV",
-            "bmV0LmJlc3RpYS5ibmV0LnByb3RvQhNPcGVyYXRpb25FcnJvclByb3RvYgZw",
-            "cm90bzM="));
+            "VF9OT1RfTUFSS0VEEOgDEiIKHUNPTU1JU1NJT05fSk9CX1RJTUVfVE9PX1NI",
+            "T1JUEOkDIgQILhAuKhJTSE9QX1RSRUFTVVJZX0ZVTExCLAoVbmV0LmJlc3Rp",
+            "YS5ibmV0LnByb3RvQhNPcGVyYXRpb25FcnJvclByb3RvYgZwcm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Bnet.OpError), }, null, new pbr::GeneratedClrTypeInfo[] {
@@ -1462,6 +1462,10 @@ namespace Bnet {
     /// An outlaw bounty names a master in the world who carries the Dishonored or the Thief mark now.
     /// </summary>
     [pbr::OriginalName("BOUNTY_TARGET_NOT_MARKED")] BountyTargetNotMarked = 488,
+    /// <summary>
+    /// A Transport or a Bodyguard gives less job time than it takes to walk the road.
+    /// </summary>
+    [pbr::OriginalName("COMMISSION_JOB_TIME_TOO_SHORT")] CommissionJobTimeTooShort = 489,
   }
 
   #endregion

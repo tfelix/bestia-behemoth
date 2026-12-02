@@ -17,6 +17,7 @@ data class BlackboardSMSG(
   val destinations: List<Destination> = emptyList(),
   val settlement: Int? = null,
   val lairs: List<BountyCommissions.KnownLair> = emptyList(),
+  val quote: CommissionQuotes.Quote? = null,
 ) : SMSG {
 
   data class Destination(val settlement: Int, val name: String)
@@ -47,6 +48,18 @@ data class BlackboardSMSG(
       board.addDestinations(BlackboardSmsgProto.BlackboardDestination.newBuilder().setSettlement(it.settlement).setName(it.name))
     }
     board.setSettlement(settlement ?: 0)
+    quote?.let {
+      board.setQuote(
+        BlackboardSmsgProto.BlackboardQuote.newBuilder()
+          .setDestination(it.destination)
+          .setKm(it.km)
+          .setShortestJobMinutes(it.shortestJob.toMinutes().toInt())
+          .setSuggestedJobMinutes(it.suggestedJob.toMinutes().toInt())
+          .setDangerLevel(it.dangerLevel)
+          .setCollateral(it.collateral)
+          .setExp(it.exp.toLong()),
+      )
+    }
     lairs.forEach {
       board.addLairs(
         BlackboardSmsgProto.BlackboardLair.newBuilder().setFeatureId(it.featureId).setSpeciesId(it.speciesId).setX(it.x).setY(it.y),
