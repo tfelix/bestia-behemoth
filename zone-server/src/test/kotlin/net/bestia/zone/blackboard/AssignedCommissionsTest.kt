@@ -10,8 +10,10 @@ import net.bestia.zone.blackboard.persistence.BlackboardPostingRepository
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.economy.CommodityItems
+import net.bestia.zone.economy.SharedPurse
 import net.bestia.zone.identity.MasterEntityResolver
 import net.bestia.zone.item.container.InventoryService
+import net.bestia.zone.item.container.ItemHolder
 import net.bestia.zone.item.persistence.Item
 import net.bestia.zone.item.persistence.ItemContainer
 import net.bestia.zone.item.persistence.ItemRepository
@@ -62,6 +64,7 @@ class AssignedCommissionsTest {
 
   private val inventory = mockk<InventoryService>(relaxed = true) {
     every { consumeAll(any(), any(), any()) } returns true
+    every { consumeAllFrom(any(), any()) } returns true
   }
 
   /** Coins sent by post, by recipient. */
@@ -90,7 +93,7 @@ class AssignedCommissionsTest {
   private val coins = mockk<CommodityItems> { every { coinItemId() } returns COIN }
   private val escrow = BoardEscrow(
     quests, postings, inventory, coins, mockk<ItemRepository> { every { findById(COIN) } returns Optional.of(mockk<Item>()) },
-    parcels, mockk(relaxed = true), masters, world, transactions,
+    parcels, mockk(relaxed = true), SharedPurse(inventory, coins, masters, world), world, transactions,
   )
 
   private val commissionExp = mockk<CommissionExp>(relaxed = true) { every { estimate(20, EFFORT) } returns 90 }
@@ -128,7 +131,7 @@ class AssignedCommissionsTest {
 
     assertNull(commissions.sign(visit(ACCEPTER, settlement = TOWN), QUEST))
 
-    verify { inventory.consumeAll(ACCEPTER, listOf(COIN to 600), any()) }
+    verify { inventory.consumeAllFrom(ACCEPTER, mapOf(ItemHolder.Master to mapOf(COIN to 600))) }
     val posting = rows.single()
     assertEquals(ACCEPTER, posting.accepterMasterId)
     assertEquals(TOWN, posting.brokerSettlement)
@@ -139,7 +142,7 @@ class AssignedCommissionsTest {
   @Test
   fun `a signer short of the collateral is refused`() {
     posted()
-    every { inventory.consumeAll(ACCEPTER, any(), any()) } returns false
+    every { inventory.consumeAllFrom(ACCEPTER, any()) } returns false
 
     assertEquals(OpError.COMMISSION_CANNOT_AFFORD_COLLATERAL, commissions.sign(visit(ACCEPTER), QUEST))
     assertNull(rows.single().accepterMasterId)
@@ -152,7 +155,7 @@ class AssignedCommissionsTest {
 
     assertTrue(commissions.complete(QUEST))
 
-    verify { inventory.grantToMaster(ACCEPTER, COIN, 1_600) }
+    verify { inventory.grantToOwner(ACCEPTER, null, COIN, 1_600) }
     verify { commissionExp.pay(ACCEPTER, QUEST, 90) }
     verify { quests.end(QUEST, QuestStatus.COMPLETED) }
     assertTrue(rows.single().settled)

@@ -5,15 +5,13 @@ import net.bestia.zone.blackboard.persistence.BlackboardPosting
 import net.bestia.zone.blackboard.persistence.BlackboardPostingRepository
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.economy.CommodityItems
+import net.bestia.zone.economy.SharedPurse
 import net.bestia.zone.economy.WorldReserve
 import net.bestia.zone.entity.GameMetrics.CoinSource
-import net.bestia.zone.identity.MasterEntityResolver
 import net.bestia.zone.item.container.InventoryService
 import net.bestia.zone.item.container.ReservedItem
-import net.bestia.zone.item.ecs.grantToLive
 import net.bestia.zone.item.ecs.takeFromLive
 import net.bestia.zone.item.persistence.ItemRepository
-import net.bestia.zone.persistence.afterCommit
 import net.bestia.zone.postal.parcel.ParcelService
 import net.bestia.zone.quest.QuestDraft
 import net.bestia.zone.quest.QuestService
@@ -34,7 +32,7 @@ class BoardEscrow(
   private val itemRepository: ItemRepository,
   private val parcels: ParcelService,
   private val reserve: WorldReserve,
-  private val masters: MasterEntityResolver,
+  private val purse: SharedPurse,
   private val world: WorldView,
   private val transactions: TransactionTemplate,
 ) {
@@ -73,26 +71,12 @@ class BoardEscrow(
 
   /** Takes [coins] from [masterId]'s bag inside the caller's transaction. @return false when it holds too few */
   fun takeFromBag(masterId: Long, coins: Long): Boolean {
-    if (coins <= 0) {
-      return true
-    }
-    val coinId = commodityItems.coinItemId() ?: return false
-    if (!inventoryService.consumeAll(masterId, listOf(coinId to coins.toInt()))) {
-      return false
-    }
-    afterCommit { masters.playedMasterEntityOf(masterId)?.let { world.takeFromLive(it, ReservedItem.stack(coinId, coins.toInt(), weight = 0)) } }
-
-    return true
+    return purse.take(SharedPurse.Owner(masterId), coins)
   }
 
   /** Pays [coins] into [masterId]'s bag inside the caller's transaction, and into the live bag after it. */
   fun payIntoBag(masterId: Long, coins: Long) {
-    val coinId = commodityItems.coinItemId() ?: return
-    if (coins <= 0) {
-      return
-    }
-    inventoryService.grantToMaster(masterId, coinId, coins.toInt())
-    afterCommit { masters.playedMasterEntityOf(masterId)?.let { world.grantToLive(it, listOf(ReservedItem.stack(coinId, coins.toInt(), weight = 0))) } }
+    purse.pay(SharedPurse.Owner(masterId), coins)
   }
 
   /** Sends [coins] to [masterId]'s mailbox at once, inside the caller's transaction. */
