@@ -9,6 +9,7 @@ import net.bestia.zone.crafting.Crafters
 import net.bestia.zone.crafting.RecipeRegistry
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.geometry.Vec3L
+import net.bestia.zone.honor.PropertySpill
 import net.bestia.zone.identity.ecs.Master
 import net.bestia.zone.identity.ecs.OwnedBestia
 import net.bestia.zone.item.container.InventoryService
@@ -17,7 +18,6 @@ import net.bestia.zone.item.ecs.CarryCheck
 import net.bestia.zone.item.ecs.Inventory
 import net.bestia.zone.item.ecs.ItemTemplateRegistry
 import net.bestia.zone.item.ecs.ObtainItemIntent
-import net.bestia.zone.item.loot.LootItemEntitySpawner
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.persistence.AsyncJobExecutor
 import net.bestia.zone.prop.PlayerStructureRegistry
@@ -48,7 +48,7 @@ class StationQueueService(
   private val itemTemplates: ItemTemplateRegistry,
   private val inventoryService: InventoryService,
   private val asyncJobExecutor: AsyncJobExecutor,
-  private val lootItems: LootItemEntitySpawner,
+  private val propertySpill: PropertySpill,
   private val work: StationWork,
   private val states: StationStateSender,
 ) : StationSpill {
@@ -302,9 +302,13 @@ class StationQueueService(
     return structures.of(structureId)?.takeIf { it.ownerMasterId == masterId && !it.isUnderConstruction }
   }
 
-  /** Drops what a station holds on the ground where it stood: it was knocked down, or its fire is gone. */
+  /**
+   * Drops what a station holds on the ground where it stood, as its owner's property: it was knocked down, or its
+   * fire is gone.
+   */
   override fun spill(world: World, station: StructureEntry, at: Vec3L) {
-    station.held.forEach { (itemId, amount) -> lootItems.spawnLootItem(world, itemId = itemId, amount = amount, pos = at) }
+    val piles = station.held.map { (itemId, amount) -> PropertySpill.Pile(itemId, amount) }
+    propertySpill.drop(station.ownerMasterId, station.ownerAccountId, at, piles)
     work.forget(station.id)
     workers.unassign(world, station.id)
 
