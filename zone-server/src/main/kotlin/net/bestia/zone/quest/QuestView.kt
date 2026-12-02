@@ -30,6 +30,7 @@ data class QuestView(
   val jobTime: Duration? = null,
   /** The bestia that works the quest for this master; null when the master does. */
   val workerName: String? = null,
+  val workerBestiaId: Long? = null,
 ) {
 
   enum class Role {
@@ -60,7 +61,7 @@ data class QuestView(
   companion object {
     fun accepted(entry: QuestLogEntry): QuestView {
       val view = of(entry.quest, Role.ACCEPTED, entry.counts, entry.stage, entry::isFor, entry.choices, taken = true)
-        .copy(workerName = entry.workerName)
+        .copy(workerName = entry.workerName, workerBestiaId = entry.workerBestiaId)
       if (entry.completedAt != null) {
         // Whatever the quest became for the others later, this master did it.
         return view.copy(status = QuestStatus.COMPLETED)
