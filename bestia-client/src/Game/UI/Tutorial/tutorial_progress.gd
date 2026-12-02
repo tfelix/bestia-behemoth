@@ -4,7 +4,8 @@ extends RefCounted
 ##
 ## Static rather than a node, because the master creation screen asks it too, long before the game UI exists.
 ##
-## File layout: [code]{ "accounts": { account: { "masters": { master: { "closed": [hint ids] } } } } }[/code]
+## File layout: [code]{ "accounts": { account: { "masters": { master: { "enabled": bool, "closed": [hint ids] } },
+## "slot_choices": { slot: bool } } } }[/code]. A master without [code]enabled[/code] was never asked.
 
 const DEFAULT_SAVE_PATH := "user://tutorial.json"
 
@@ -27,6 +28,44 @@ static func close(account: String, master: String, hint_id: StringName) -> void:
 	closed.append(String(hint_id))
 	entry["closed"] = closed
 	_save()
+
+
+static func has_choice(account: String, master: String) -> bool:
+	return _master_entry(account, master).has("enabled")
+
+
+static func is_enabled(account: String, master: String) -> bool:
+	return _master_entry(account, master).get("enabled", false)
+
+
+static func set_enabled(account: String, master: String, enabled: bool) -> void:
+	_master_entry(account, master)["enabled"] = enabled
+	_save()
+
+
+## Whether any master of this account has made a choice or closed a hint on this machine.
+static func played_before(account: String) -> bool:
+	var masters: Dictionary = _account_entry(account).get("masters", {})
+	return masters.values().any(func(entry: Dictionary) -> bool: return not entry.is_empty())
+
+
+## The choice made on the creation screen, where the new master has no id yet. Kept by the account slot it is
+## created in until [method take_slot_choice] hands it to the master that appears there.
+static func choose_for_slot(account: String, slot: int, enabled: bool) -> void:
+	var choices: Dictionary = _account_entry(account).get_or_add("slot_choices", {})
+	choices[str(slot)] = enabled
+	_save()
+
+
+## The creation screen's choice for [param slot], or null. Taking it removes it.
+static func take_slot_choice(account: String, slot: int) -> Variant:
+	var choices: Dictionary = _account_entry(account).get("slot_choices", {})
+	if not choices.has(str(slot)):
+		return null
+	var enabled: bool = choices[str(slot)]
+	choices.erase(str(slot))
+	_save()
+	return enabled
 
 
 ## Shows every hint to this master again.
