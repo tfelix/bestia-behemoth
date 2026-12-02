@@ -128,4 +128,6 @@ message Quest {
   int64 stake = 16;
   // How long the master has once it took the quest on.
   uint32 job_minutes = 17;
+  // The bestia that works it for this master; empty when the master does.
+  string worker_name = 18;
 }

@@ -8,9 +8,6 @@ import net.bestia.zone.economy.CommodityItems
 import net.bestia.zone.economy.SharedPurse
 import net.bestia.zone.economy.WorldReserve
 import net.bestia.zone.entity.GameMetrics.CoinSource
-import net.bestia.zone.item.container.InventoryService
-import net.bestia.zone.item.container.ReservedItem
-import net.bestia.zone.item.ecs.takeFromLive
 import net.bestia.zone.item.persistence.ItemRepository
 import net.bestia.zone.postal.parcel.ParcelService
 import net.bestia.zone.quest.QuestDraft
@@ -27,7 +24,6 @@ import org.springframework.transaction.support.TransactionTemplate
 class BoardEscrow(
   private val quests: QuestService,
   private val postings: BlackboardPostingRepository,
-  private val inventoryService: InventoryService,
   private val commodityItems: CommodityItems,
   private val itemRepository: ItemRepository,
   private val parcels: ParcelService,
@@ -44,9 +40,8 @@ class BoardEscrow(
    * @return the refusal, or null once the quest is on the boards
    */
   fun post(visit: BoardVisit, pay: Long, fee: Long, draft: QuestDraft, postingOf: (questId: Long) -> BlackboardPosting?): OpError? {
-    val coinId = commodityItems.coinItemId() ?: return OpError.REQUEST_REFUSED
     val refusal = transactions.execute { status ->
-      if (!inventoryService.consumeAll(visit.masterId, listOf(coinId to (pay + fee).toInt()))) {
+      if (!purse.take(visit.purse, pay + fee)) {
         status.setRollbackOnly()
         return@execute OpError.BLACKBOARD_CANNOT_AFFORD
       }
@@ -63,20 +58,23 @@ class BoardEscrow(
       return refusal
     }
 
-    world.takeFromLive(visit.masterEntityId, ReservedItem.stack(coinId, (pay + fee).toInt(), weight = 0))
     world.read { reserve.charge(-fee.toDouble(), CoinSource.QUEST_FEE) }
 
     return null
   }
 
-  /** Takes [coins] from [masterId]'s bag inside the caller's transaction. @return false when it holds too few */
-  fun takeFromBag(masterId: Long, coins: Long): Boolean {
-    return purse.take(SharedPurse.Owner(masterId), coins)
+  /** Takes [coins] from [owner]'s purse inside the caller's transaction. @return false when it holds too few */
+  fun takeFrom(owner: SharedPurse.Owner, coins: Long): Boolean {
+    return purse.take(owner, coins)
   }
 
-  /** Pays [coins] into [masterId]'s bag inside the caller's transaction, and into the live bag after it. */
+  /** Pays [coins] into [owner]'s bag inside the caller's transaction, and into the live bag after it. */
+  fun payInto(owner: SharedPurse.Owner, coins: Long) {
+    purse.pay(owner, coins)
+  }
+
   fun payIntoBag(masterId: Long, coins: Long) {
-    purse.pay(SharedPurse.Owner(masterId), coins)
+    payInto(SharedPurse.Owner(masterId), coins)
   }
 
   /** Sends [coins] to [masterId]'s mailbox at once, inside the caller's transaction. */

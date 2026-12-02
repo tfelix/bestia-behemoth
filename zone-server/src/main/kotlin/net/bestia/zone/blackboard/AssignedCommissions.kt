@@ -2,12 +2,16 @@ package net.bestia.zone.blackboard
 
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.bnet.proto.OperationErrorProto.OpError
+import net.bestia.zone.account.persistence.MasterRepository
 import net.bestia.zone.blackboard.persistence.BlackboardPosting
 import net.bestia.zone.blackboard.persistence.BlackboardPostingRepository
 import net.bestia.zone.blackboard.transport.TransportCargo
-import net.bestia.zone.ecs.core.World
+import net.bestia.zone.economy.SharedPurse
 import net.bestia.zone.ecs.core.WorldView
+import net.bestia.zone.honor.HonorAct
 import net.bestia.zone.honor.HonorEvents
+import net.bestia.zone.honor.HonorService
+import net.bestia.zone.identity.BestiaEntities
 import net.bestia.zone.identity.MasterEntityResolver
 import net.bestia.zone.item.persistence.ItemContainer
 import net.bestia.zone.persistence.afterCommit
@@ -16,8 +20,8 @@ import net.bestia.zone.quest.QuestDraft
 import net.bestia.zone.quest.QuestReward
 import net.bestia.zone.quest.QuestService
 import net.bestia.zone.quest.QuestStatus
-import net.bestia.zone.util.EntityId
 import org.springframework.context.event.EventListener
+import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.transaction.support.TransactionTemplate
@@ -36,6 +40,9 @@ class AssignedCommissions(
   private val commissionExp: CommissionExp,
   private val cargo: TransportCargo,
   private val honor: HonorEvents,
+  private val honorService: HonorService,
+  private val masterRepository: MasterRepository,
+  private val bestias: BestiaEntities,
   private val masters: MasterEntityResolver,
   private val world: WorldView,
   private val config: BlackboardConfig,
@@ -117,12 +124,13 @@ class AssignedCommissions(
     if (posting.accepterMasterId != null) {
       return OpError.QUEST_TAKEN
     }
-    if (!escrow.takeFromBag(visit.masterId, posting.collateral)) {
+    if (!escrow.takeFrom(visit.purse, posting.collateral)) {
       return OpError.COMMISSION_CANNOT_AFFORD_COLLATERAL
     }
-    quests.assign(visit.masterId, questId)?.let { return it }
+    quests.assign(visit.masterId, questId, visit.worker)?.let { return it }
 
     posting.accepterMasterId = visit.masterId
+    posting.accepterBestiaId = visit.worker?.playerBestiaId
     posting.brokerSettlement = visit.settlement
     posting.deadline = requireNotNull(quests.deadlineOf(questId))
 
@@ -140,11 +148,12 @@ class AssignedCommissions(
     val posting = postings.findLockedByQuestId(questId)?.takeUnless { it.settled } ?: return false
     val accepter = posting.accepterMasterId ?: return false
 
+    val worker = posting.accepterBestiaId
     quests.end(questId, QuestStatus.COMPLETED)
-    escrow.payIntoBag(accepter, posting.payLeft + posting.collateral)
+    escrow.payInto(SharedPurse.Owner(accepter, worker, worker?.let(bestias::liveEntityOf)), posting.payLeft + posting.collateral)
     settle(posting)
-    commissionExp.pay(accepter, questId, quests.expRewardOf(questId).toInt())
-    posting.brokerSettlement?.let { broker -> afterCommit { onTick(accepter) { honor.completedCommission(this, it, broker) } } }
+    commissionExp.pay(accepter, questId, quests.expRewardOf(questId).toInt(), worker)
+    posting.brokerSettlement?.let { broker -> recordHonor(accepter, broker, HonorAct.COMPLETE_COMMISSION) }
 
     return true
   }
@@ -202,7 +211,7 @@ class AssignedCommissions(
     escrow.mail(posting.posterMasterId, posting.payLeft + posting.collateral)
     cargo.unload(posting)
     settle(posting)
-    posting.brokerSettlement?.let { broker -> afterCommit { onTick(event.masterId) { honor.abandonedCommission(this, it, broker) } } }
+    posting.brokerSettlement?.let { broker -> recordHonor(event.masterId, broker, HonorAct.ABANDON_COMMISSION) }
   }
 
   private fun settle(posting: BlackboardPosting) {
@@ -210,14 +219,23 @@ class AssignedCommissions(
     posting.settled = true
   }
 
-  /** Honor needs the live master. One who is not played misses it, as a deed nobody hears of. */
-  private fun onTick(masterId: Long, act: World.(masterEntityId: EntityId) -> Unit) {
-    val masterEntityId = masters.playedMasterEntityOf(masterId)
-    if (masterEntityId == null) {
-      LOG.info { "Master $masterId is not played, so the honor of its commission is not recorded" }
-      return
+  /**
+   * The master answers for a job, whoever of its side did it. Played, it gains or loses global honor too; when only
+   * one of its bestias is in the world, the brokering town still remembers.
+   */
+  private fun recordHonor(masterId: Long, broker: Int, act: HonorAct) {
+    afterCommit {
+      val masterEntityId = masters.playedMasterEntityOf(masterId)
+      if (masterEntityId != null) {
+        world.post {
+          if (act == HonorAct.COMPLETE_COMMISSION) honor.completedCommission(this, masterEntityId, broker)
+          else honor.abandonedCommission(this, masterEntityId, broker)
+        }
+      } else {
+        val name = masterRepository.findByIdOrNull(masterId)?.name ?: return@afterCommit
+        honorService.changeSettlement(masterId, name, broker, honorService.localAmountOf(act))
+      }
     }
-    world.post { act(masterEntityId) }
   }
 
   private companion object {

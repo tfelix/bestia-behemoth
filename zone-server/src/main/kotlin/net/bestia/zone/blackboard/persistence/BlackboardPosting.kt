@@ -89,6 +89,10 @@ class BlackboardPosting(
   @Column(name = "accepter_master_id")
   var accepterMasterId: Long? = null
 
+  /** The accepter's bestia that took the job on for it; null when the master did. */
+  @Column(name = "accepter_bestia_id")
+  var accepterBestiaId: Long? = null
+
   /** The settlement of the board where the accepter signed: it keeps the honor the job earns or costs. */
   @Column(name = "broker_settlement")
   var brokerSettlement: Int? = null
