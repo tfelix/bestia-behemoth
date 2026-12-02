@@ -41,6 +41,12 @@ data class BlackboardConfig(
   /** A Transport crate this heavy, in weight units, takes twice the effort of an empty one. */
   val transportHeavyWeight: Int = 2_000,
 
+  /** A species bounty counts kills this far around the board it was posted at. */
+  val bountyRadiusMetres: Long = 2_000,
+
+  /** How long one kill of a bounty is taken to take, for its EXP. */
+  val bountySecondsPerKill: Double = 30.0,
+
   /** How long one unit of a Gather commission is taken to take to gather. */
   val gatherSecondsPerUnit: Double = 8.0,
 

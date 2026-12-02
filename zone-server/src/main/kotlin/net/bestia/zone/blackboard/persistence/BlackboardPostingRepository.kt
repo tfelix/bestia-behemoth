@@ -1,6 +1,7 @@
 package net.bestia.zone.blackboard.persistence
 
 import jakarta.persistence.LockModeType
+import net.bestia.zone.blackboard.CommissionKind
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Lock
 import org.springframework.data.jpa.repository.Query
@@ -13,6 +14,8 @@ interface BlackboardPostingRepository : JpaRepository<BlackboardPosting, Long> {
   fun findLockedByQuestId(questId: Long): BlackboardPosting?
 
   fun findByQuestId(questId: Long): BlackboardPosting?
+
+  fun findAllByKindAndSettledFalse(kind: CommissionKind): List<BlackboardPosting>
 
   @Lock(LockModeType.PESSIMISTIC_WRITE)
   @Query("select p from BlackboardPosting p where p.crateInstanceId = :crateId")

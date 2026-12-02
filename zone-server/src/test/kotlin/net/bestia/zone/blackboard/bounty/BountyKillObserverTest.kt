@@ -1,0 +1,65 @@
+package net.bestia.zone.blackboard.bounty
+
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.verify
+import net.bestia.zone.ecs.core.testWorld
+import net.bestia.zone.entity.observe.KillFact
+import net.bestia.zone.geometry.Vec3L
+import net.bestia.zone.identity.MasterEntityResolver
+import net.bestia.zone.identity.ecs.Master
+import net.bestia.zone.persistence.AsyncJobExecutor
+import net.bestia.zone.quest.QuestArea
+import org.junit.jupiter.api.Test
+
+class BountyKillObserverTest {
+
+  private val world = testWorld()
+  private val alice = world.createEntity { id -> add(id, Master(masterId = ALICE, name = "Alice")) }
+  private val bob = world.createEntity { id -> add(id, Master(masterId = BOB, name = "Bob")) }
+  private val carol = world.createEntity { id -> add(id, Master(masterId = CAROL, name = "Carol")) }
+
+  private val bounties = mockk<OpenBounties> {
+    every { ofSpecies(WOLF) } returns listOf(OpenBounties.SpeciesBounty(QUEST, QuestArea.Around(0, 0, 100), signers = setOf(ALICE, BOB)))
+    every { ofSpecies(BEAR) } returns emptyList()
+  }
+  private val commissions = mockk<BountyCommissions>(relaxed = true)
+  private val masters = mockk<MasterEntityResolver> { every { masterEntityOf(any(), any()) } answers { secondArg() } }
+  private val jobs = mockk<AsyncJobExecutor> { every { submit(any(), any()) } answers { secondArg<() -> Unit>().invoke() } }
+
+  private val observer = BountyKillObserver(bounties, commissions, masters, jobs)
+
+  @Test
+  fun `the signer who dealt the most damage earns the kill, not a stranger who dealt more`() {
+    observer.onKill(world, kill(WOLF, Vec3L(10, 10, 0), mapOf(carol to 0.6f, bob to 0.3f, alice to 0.1f)))
+
+    verify(exactly = 1) { commissions.recordKill(QUEST, BOB) }
+  }
+
+  @Test
+  fun `a kill outside the bounty's area earns nothing`() {
+    observer.onKill(world, kill(WOLF, Vec3L(500, 0, 0), mapOf(alice to 1f)))
+
+    verify(exactly = 0) { commissions.recordKill(any(), any()) }
+  }
+
+  @Test
+  fun `a kill of a species nobody pays for is ignored`() {
+    observer.onKill(world, kill(BEAR, Vec3L(0, 0, 0), mapOf(alice to 1f)))
+
+    verify(exactly = 0) { commissions.recordKill(any(), any()) }
+  }
+
+  private fun kill(species: Long, at: Vec3L, shares: Map<Long, Float>): KillFact {
+    return KillFact(species, at, shares.keys, level = 10, boss = false, damageShares = shares)
+  }
+
+  private companion object {
+    const val QUEST = 7L
+    const val WOLF = 3L
+    const val BEAR = 4L
+    const val ALICE = 1L
+    const val BOB = 2L
+    const val CAROL = 5L
+  }
+}

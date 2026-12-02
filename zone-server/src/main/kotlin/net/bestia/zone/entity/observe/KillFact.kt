@@ -15,4 +15,6 @@ data class KillFact(
   val event: EventCreature? = null,
   /** The feature id of the den the bestia belonged to, if one bred it. */
   val denFeatureId: Long? = null,
+  /** The share of the damage each attacker dealt, by the attacking entity: a master or a bestia. */
+  val damageShares: Map<EntityId, Float> = emptyMap(),
 )
