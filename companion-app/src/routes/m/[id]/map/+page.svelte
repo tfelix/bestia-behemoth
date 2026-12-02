@@ -5,6 +5,7 @@
 	import { page } from '$app/state';
 	import { ApiError, getJson, sendJson } from '#lib/api/client.ts';
 	import type { AreaWrite, Bestia, BestiaPlace, BestiaPlaces, Catalog, MapMeta, MasterSheet, Place, PlaceDetail, Position, Service } from '#lib/api/model.ts';
+	import { routeTarget } from '#lib/board.ts';
 	import MapCard, { type Card } from '#lib/components/MapCard.svelte';
 	import TravelSheet from '#lib/components/TravelSheet.svelte';
 	import { guarded } from '#lib/guard.ts';
@@ -393,6 +394,21 @@
 		}).addTo(map);
 		map.setView(latLng(at), Math.max(map.getZoom(), -4));
 	}
+
+	/** A commission's destination, handed over from the board: its bestia is picked and the draft heads there. */
+	const plannedBestia = $derived(Number(page.url.searchParams.get('bestia')) || 0);
+	const plannedTo = $derived(routeTarget(page.url.searchParams.get('to')));
+	let plannedFor = 0;
+	$effect(() => {
+		const bestia = bestias.find((it) => it.id === plannedBestia);
+		if (!bestia || !plannedTo || plannedFor === plannedBestia) return;
+		plannedFor = plannedBestia;
+		select(bestia);
+		draft = [plannedTo];
+		routeMode = true;
+		map?.panTo(latLng(plannedTo));
+		note = `The way to ${page.url.searchParams.get('toName') || 'the destination'}: add stops on the way, then send.`;
+	});
 
 	function nameOf(b: Bestia): string {
 		return b.name ?? speciesName(b.species);
