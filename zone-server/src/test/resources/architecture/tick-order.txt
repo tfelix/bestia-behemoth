@@ -115,6 +115,7 @@
  - UPKEEP wave 65: ManaFieldSystem [EverySeconds(seconds=60.0)]
  - UPKEEP wave 65: MapMarkersSystem [EverySeconds(seconds=1.0)]
  - UPKEEP wave 65: OutpostWatchSystem [EverySeconds(seconds=60.0)]
+ - UPKEEP wave 65: PartyMemberBeaconSystem [EverySeconds(seconds=1.0)]
  - UPKEEP wave 65: RallySystem [EverySeconds(seconds=2.0)]
  - UPKEEP wave 65: RiftSystem [EverySeconds(seconds=60.0)]
  - UPKEEP wave 65: RumourExpirySystem [EverySeconds(seconds=180.0)]
