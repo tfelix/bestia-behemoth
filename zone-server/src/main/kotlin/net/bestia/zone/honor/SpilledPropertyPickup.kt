@@ -33,6 +33,6 @@ class SpilledPropertyPickup(
     val thief = masters.selectedMasterEntityOf(account) ?: return
     val at = world.get(stack, Position::class)?.toVec3L() ?: return
 
-    honorEvents.stole(world, thief, StolenTier.of(spilled.itemLevel), at)
+    honorEvents.stole(world, thief, StolenTier.of(spilled.itemLevel), at, spilled.ownerHonorableCitizen)
   }
 }

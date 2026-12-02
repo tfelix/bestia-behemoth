@@ -69,7 +69,7 @@ class PlayerStructureDeathSystem(
 
       val entry = structures.of(identity.structureId)
       entry?.let { found -> spills.forEach { it.spill(world, found, position) } }
-      chests.spill(identity.structureId, identity.ownerAccountId, position)
+      chests.spill(identity.structureId, identity.ownerMasterId, identity.ownerAccountId, position)
       entry?.let { found -> salvageFor(world, id, found, position) }
 
       val chunkSize = worldService.config.chunkSize.toLong()

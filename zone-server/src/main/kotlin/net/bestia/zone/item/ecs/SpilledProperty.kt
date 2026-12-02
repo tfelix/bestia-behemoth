@@ -8,4 +8,10 @@ import net.bestia.zone.util.AccountId
  * stealing, at the honor cost of [itemLevel], for everyone but [ownerAccountId], who takes back their own. Not
  * stored, so after a restart they lie there as plain items.
  */
-data class SpilledProperty(val itemLevel: Int, val ownerAccountId: AccountId? = null) : Component
+data class SpilledProperty(
+  val itemLevel: Int,
+  val ownerAccountId: AccountId? = null,
+
+  /** See [net.bestia.zone.honor.HonorableCitizen]. */
+  val ownerHonorableCitizen: Int = 0,
+) : Component
