@@ -1,4 +1,9 @@
 keys,en
+TUTORIAL_GOT_IT,Got it
+TUTORIAL_ASK_TITLE,Tutorial Hints
+TUTORIAL_ASK_TEXT,"Short hints can explain the game while you play. Do you want them for this master? You can change this later in Settings."
+TUTORIAL_ASK_YES,Show hints
+TUTORIAL_ASK_NO,No thanks
 TUTORIAL_HUD_TITLE,Your Vitals
 TUTORIAL_HUD_TEXT_1,"The red bar is your health, the blue bar your mana, the green bar your stamina. Keep an eye on them."
 TUTORIAL_MOVE_TITLE,Walking
