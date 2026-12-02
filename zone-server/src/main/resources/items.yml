@@ -14068,3 +14068,20 @@ items:
       A carved stone slab, a short pillar and a Blue Altar Focus wrapped in wool, roped together for carrying.
 
       Set it down and it becomes an Enchantment Altar, where a Magic Artisan binds a permanent enchantment into an item.
+
+  # --- Commissions -----------------------------------------------------------------------------------------
+  # Handed to the accepter of a Transport commission at the board where its goods were packed. Its weight is the
+  # goods'. Dropped where its carrier falls, and whoever else picks it up steals it. Using it breaks it open.
+  - id: 820
+    item-db-name: commission_crate
+    base-level: 1
+    weight: 50
+    type: USABLE
+    material: WOOD
+    stackable: false
+    bound: true
+    script: CommissionCrateScript
+    description: |
+      A nailed crate with a board's seal on every side. Somebody paid to have it carried.
+
+      Bring it to the town written on the seal before the job time runs out. Breaking it open spills the goods.

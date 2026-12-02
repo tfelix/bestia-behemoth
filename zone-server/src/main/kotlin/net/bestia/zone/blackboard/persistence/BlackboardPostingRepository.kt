@@ -14,6 +14,12 @@ interface BlackboardPostingRepository : JpaRepository<BlackboardPosting, Long> {
 
   fun findByQuestId(questId: Long): BlackboardPosting?
 
+  @Lock(LockModeType.PESSIMISTIC_WRITE)
+  @Query("select p from BlackboardPosting p where p.crateInstanceId = :crateId")
+  fun findLockedByCrateInstanceId(crateId: Long): BlackboardPosting?
+
+  fun findAllByAccepterMasterIdAndDestinationSettlementAndSettledFalse(accepterMasterId: Long, destination: Int): List<BlackboardPosting>
+
   fun countByPosterMasterIdAndSettledFalse(posterMasterId: Long): Long
 
   fun findAllBySettledFalseAndClosesAtBefore(at: Instant): List<BlackboardPosting>

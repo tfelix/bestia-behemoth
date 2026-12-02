@@ -4,10 +4,12 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.bnet.proto.OperationErrorProto.OpError
 import net.bestia.zone.blackboard.persistence.BlackboardPosting
 import net.bestia.zone.blackboard.persistence.BlackboardPostingRepository
+import net.bestia.zone.blackboard.transport.TransportCargo
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.honor.HonorEvents
 import net.bestia.zone.identity.MasterEntityResolver
+import net.bestia.zone.item.persistence.ItemContainer
 import net.bestia.zone.persistence.afterCommit
 import net.bestia.zone.quest.AssignedQuestDroppedEvent
 import net.bestia.zone.quest.QuestDraft
@@ -32,6 +34,7 @@ class AssignedCommissions(
   private val postings: BlackboardPostingRepository,
   private val escrow: BoardEscrow,
   private val commissionExp: CommissionExp,
+  private val cargo: TransportCargo,
   private val honor: HonorEvents,
   private val masters: MasterEntityResolver,
   private val world: WorldView,
@@ -51,10 +54,27 @@ class AssignedCommissions(
     val effortSeconds: Double,
     /** The quest the commission is, without the assignment, which this adds. */
     val draft: QuestDraft,
-  )
+    /** A Transport's route and the item level of its goods. */
+    val origin: Int? = null,
+    val destination: Int? = null,
+    val cargoLevel: Int = 0,
+  ) {
 
-  /** @return the refusal, or null when the commission is on the boards */
-  fun post(visit: BoardVisit, terms: Terms): OpError? {
+    fun postingOf(questId: Long, posterMasterId: Long, fee: Long, draft: QuestDraft, collateral: Long): BlackboardPosting {
+      return BlackboardPosting(
+        questId, posterMasterId, coinsEach = 0, payLeft = reward, feePaid = fee, deadline = draft.deadline,
+        kind = kind, collateral = collateral, originSettlement = origin, destinationSettlement = destination,
+        cargoLevel = cargoLevel, cargo = if (kind == CommissionKind.TRANSPORT) ItemContainer(ItemContainer.Type.MAIL) else null,
+      )
+    }
+  }
+
+  /**
+   * [stow] takes the type's goods along, inside the posting's transaction; null undoes the posting.
+   *
+   * @return the refusal, or null when the commission is on the boards
+   */
+  fun post(visit: BoardVisit, terms: Terms, stow: (BlackboardPosting) -> BlackboardPosting? = { it }): OpError? {
     require(terms.kind.assigned) { "${terms.kind} is not an assigned commission" }
     val feePercent = config.feePercentByDays[terms.days]
     val isPossible = feePercent != null && terms.reward in 1..config.maxCoinsEach * config.maxAmount &&
@@ -74,20 +94,18 @@ class AssignedCommissions(
       rewards = listOf(QuestReward(QuestReward.Kind.COINS, terms.reward), QuestReward(QuestReward.Kind.EXP, exp.toLong())),
     )
     val fee = BlackboardFees.feeFor(terms.reward, feePercent)
-    val posted = escrow.post(visit, terms.reward, fee, draft) { questId ->
-      BlackboardPosting(
-        questId, visit.masterId, coinsEach = 0, payLeft = terms.reward, feePaid = fee, deadline = draft.deadline,
-        kind = terms.kind, collateral = collateral,
-      )
+    return escrow.post(visit, terms.reward, fee, draft) { questId ->
+      stow(terms.postingOf(questId, visit.masterId, fee, draft, collateral))
     }
-
-    return if (posted) null else OpError.BLACKBOARD_CANNOT_AFFORD
   }
 
-  /** Takes the collateral from the signer's bag and gives the commission to it alone. */
-  fun sign(visit: BoardVisit, questId: Long): OpError? {
+  /**
+   * Takes the collateral from the signer's bag and gives the commission to it alone. [onTaken] adds what the type
+   * hands over with it, in the same transaction; a refusal from it undoes the signing.
+   */
+  fun sign(visit: BoardVisit, questId: Long, onTaken: (BlackboardPosting) -> OpError? = { null }): OpError? {
     return transactions.execute { status ->
-      val refusal = signLocked(visit, questId)
+      val refusal = signLocked(visit, questId, onTaken)
       if (refusal != null) {
         status.setRollbackOnly()
       }
@@ -95,7 +113,7 @@ class AssignedCommissions(
     }
   }
 
-  private fun signLocked(visit: BoardVisit, questId: Long): OpError? {
+  private fun signLocked(visit: BoardVisit, questId: Long, onTaken: (BlackboardPosting) -> OpError?): OpError? {
     val posting = postings.findLockedByQuestId(questId)?.takeUnless { it.settled } ?: return OpError.QUEST_CLOSED
     if (posting.accepterMasterId != null) {
       return OpError.QUEST_TAKEN
@@ -109,7 +127,7 @@ class AssignedCommissions(
     posting.brokerSettlement = visit.settlement
     posting.deadline = requireNotNull(quests.deadlineOf(questId))
 
-    return null
+    return onTaken(posting)
   }
 
   /**
@@ -142,20 +160,25 @@ class AssignedCommissions(
 
     quests.end(questId, QuestStatus.WITHDRAWN)
     escrow.mail(accepter, posting.payLeft + posting.collateral)
+    cargo.unload(posting)
     settle(posting)
 
     return null
   }
 
-  /** The job time ran out. That is a genuine attempt, whatever the reason: each side gets half the collateral. */
+  /**
+   * The job time ran out, or the job cannot be done any more, such as a crate somebody else broke open. That is a
+   * genuine attempt, whatever the reason: each side gets half the collateral.
+   */
   @Transactional
-  fun failOverdue(posting: BlackboardPosting) {
+  fun fail(posting: BlackboardPosting) {
     val accepter = posting.accepterMasterId ?: return
     val toIssuer = posting.collateral / 2
 
     quests.end(posting.questId, QuestStatus.FAILED)
     escrow.mail(posting.posterMasterId, posting.payLeft + toIssuer)
     escrow.mail(accepter, posting.collateral - toIssuer)
+    cargo.unload(posting)
     settle(posting)
   }
 
@@ -165,6 +188,7 @@ class AssignedCommissions(
     val posting = postings.findLockedByQuestId(event.questId)?.takeUnless { it.settled } ?: return
 
     escrow.mail(posting.posterMasterId, posting.payLeft + posting.collateral)
+    cargo.unload(posting)
     settle(posting)
     posting.brokerSettlement?.let { broker -> afterCommit { onTick(event.masterId) { honor.abandonedCommission(this, it, broker) } } }
   }

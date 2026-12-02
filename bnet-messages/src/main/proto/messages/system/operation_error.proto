@@ -724,6 +724,8 @@ enum OpError {
   QUEST_TAKEN = 485;
   // The master has too few coins for the collateral the commission asks.
   COMMISSION_CANNOT_AFFORD_COLLATERAL = 486;
+  // A Transport's goods are picked up at the board of the town they were packed in.
+  TRANSPORT_PICK_UP_ELSEWHERE = 487;
 }
 
 message OperationError {

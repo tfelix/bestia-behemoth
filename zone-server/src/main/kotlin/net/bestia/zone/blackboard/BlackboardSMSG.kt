@@ -13,7 +13,11 @@ data class BlackboardSMSG(
   val quests: List<QuestView>,
   val terms: Terms,
   val notices: List<EventNotices.Notice> = emptyList(),
+  val destinations: List<Destination> = emptyList(),
+  val settlement: Int? = null,
 ) : SMSG {
+
+  data class Destination(val settlement: Int, val name: String)
 
   /** What the poster may pick, so the client prices a quest the way the board will. */
   data class Terms(
@@ -37,6 +41,10 @@ data class BlackboardSMSG(
       board.addRuns(BlackboardSmsgProto.BlackboardRun.newBuilder().setDays(days).setFeePercent(percent))
     }
     notices.forEach { board.addNotices(it.toProto()) }
+    destinations.forEach {
+      board.addDestinations(BlackboardSmsgProto.BlackboardDestination.newBuilder().setSettlement(it.settlement).setName(it.name))
+    }
+    board.setSettlement(settlement ?: 0)
 
     return EnvelopeProto.Envelope.newBuilder()
       .setBlackboard(board)
