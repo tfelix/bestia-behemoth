@@ -19,6 +19,7 @@ import net.bestia.zone.postal.parcel.ParcelService
 import net.bestia.zone.quest.AssignedQuestDroppedEvent
 import net.bestia.zone.quest.QuestDraft
 import net.bestia.zone.quest.QuestOrigin
+import net.bestia.zone.quest.QuestReward
 import net.bestia.zone.quest.QuestService
 import net.bestia.zone.quest.QuestStatus
 import net.bestia.zone.quest.persistence.Quest
@@ -92,7 +93,10 @@ class AssignedCommissionsTest {
     parcels, mockk(relaxed = true), masters, world, transactions,
   )
 
-  private val commissions = AssignedCommissions(quests, postings, escrow, mockk(relaxed = true), masters, world, config, transactions)
+  private val commissionExp = mockk<CommissionExp>(relaxed = true) { every { estimate(20, EFFORT) } returns 90 }
+  private val commissions = AssignedCommissions(
+    quests, postings, escrow, commissionExp, mockk(relaxed = true), masters, world, config, transactions,
+  )
 
   @Test
   fun `the collateral is twenty coins a level, or a quarter of the reward when that is more`() {
@@ -109,6 +113,7 @@ class AssignedCommissionsTest {
     assertTrue(draft.assigned)
     assertEquals(600, draft.stake)
     assertEquals(JOB, draft.jobTime)
+    assertEquals(listOf(QuestReward(QuestReward.Kind.COINS, 1_000), QuestReward(QuestReward.Kind.EXP, 90)), draft.rewards)
     assertEquals(1_000, rows.single().payLeft)
   }
 
@@ -143,10 +148,12 @@ class AssignedCommissionsTest {
   @Test
   fun `a finished job pays the reward and returns the collateral into the bag`() {
     taken()
+    every { quests.expRewardOf(QUEST) } returns 90
 
     assertTrue(commissions.complete(QUEST))
 
     verify { inventory.grantToMaster(ACCEPTER, COIN, 1_600) }
+    verify { commissionExp.pay(ACCEPTER, QUEST, 90) }
     verify { quests.end(QUEST, QuestStatus.COMPLETED) }
     assertTrue(rows.single().settled)
     assertFalse(commissions.complete(QUEST))
@@ -211,7 +218,7 @@ class AssignedCommissionsTest {
       deadline = now.plus(Duration.ofDays(3)), objectives = emptyList(), rewards = emptyList(),
     )
 
-    return AssignedCommissions.Terms(CommissionKind.TRANSPORT, reward, days = 3, jobTime, subjectLevel = 30, draft)
+    return AssignedCommissions.Terms(CommissionKind.TRANSPORT, reward, days = 3, jobTime, subjectLevel = 30, EFFORT, draft)
   }
 
   private companion object {
@@ -222,5 +229,6 @@ class AssignedCommissionsTest {
     const val OTHER = 12L
     const val TOWN = 4
     val JOB: Duration = Duration.ofHours(2)
+    const val EFFORT = 600.0
   }
 }

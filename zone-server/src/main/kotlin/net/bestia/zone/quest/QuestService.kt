@@ -94,6 +94,12 @@ class QuestService(
     return null
   }
 
+  /** The EXP the quest says it pays, before anything wears it down. */
+  @Transactional(readOnly = true)
+  fun expRewardOf(questId: Long): Long {
+    return quests.findByIdOrNull(questId)?.rewards?.firstOrNull { it.kind == QuestReward.Kind.EXP }?.amount ?: 0
+  }
+
   @Transactional(readOnly = true)
   fun deadlineOf(questId: Long): Instant? {
     return quests.findByIdOrNull(questId)?.deadline
