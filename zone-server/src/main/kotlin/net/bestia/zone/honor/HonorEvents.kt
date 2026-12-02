@@ -47,13 +47,13 @@ class HonorEvents(
     honor.record(world, HonorAct.DESTROY_WARD_STONE, master, at)
   }
 
-  /** The broker who held the contract holds the grudge, wherever the master was when it lapsed. */
-  fun abandonedCommission(world: World, master: EntityId, broker: Long) {
-    honor.recordAgainst(world, HonorAct.ABANDON_COMMISSION, master, broker)
+  /** The town of the board where the master signed is the broker: it holds the grudge, wherever the master is. */
+  fun abandonedCommission(world: World, master: EntityId, brokerSettlement: Int) {
+    honor.recordWith(world, HonorAct.ABANDON_COMMISSION, master, brokerSettlement)
   }
 
-  fun completedCommission(world: World, master: EntityId, broker: Long) {
-    honor.recordAgainst(world, HonorAct.COMPLETE_COMMISSION, master, broker)
+  fun completedCommission(world: World, master: EntityId, brokerSettlement: Int) {
+    honor.recordWith(world, HonorAct.COMPLETE_COMMISSION, master, brokerSettlement)
   }
 
   fun helpedTownsperson(world: World, master: EntityId, at: Vec3L) {

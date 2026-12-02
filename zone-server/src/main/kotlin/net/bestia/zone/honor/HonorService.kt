@@ -210,10 +210,10 @@ class HonorService(
   }
 
   /**
-   * Charges or rewards [actor] for [act] towards one [townsperson], whether or not anybody saw it: a broker
-   * knows whose contract was dropped without having to watch.
+   * Charges or rewards [actor] for [act] in [settlement], whether or not anybody saw it: the town whose board held
+   * a contract knows who dropped it without having to watch.
    */
-  fun recordAgainst(world: World, act: HonorAct, actor: EntityId, townsperson: Long) {
+  fun recordWith(world: World, act: HonorAct, actor: EntityId, settlement: Int) {
     val honor = world.get(actor, Honor::class) ?: return
     val master = world.get(actor, Master::class) ?: return
     val amount = rules.amountOf(act)
@@ -221,7 +221,7 @@ class HonorService(
 
     val ledger = honor.ledger.apply(amount.global, now, rules.global)
     honor.update(ledger, ledger.valueAt(now, rules.global))
-    changeLocal(master.masterId, master.name, Scope.GRUDGE, townsperson, amount.local)
+    changeSettlement(master.masterId, master.name, settlement, amount.local)
   }
 
   /**
