@@ -1,6 +1,7 @@
 package net.bestia.zone.crafting
 
 import net.bestia.zone.battle.status.StatusValues
+import net.bestia.zone.crafting.recycle.RecycleYield
 import net.bestia.zone.skill.ecs.KnownSkills
 import net.bestia.zone.skill.SkillId
 import net.bestia.zone.skill.SkillIds
@@ -52,6 +53,7 @@ class CraftBonusService(
   private val alchemyMasteryId: Long? get() = skillIds[SkillId.M_ALCHEMY_MASTERY]
   private val manaflowExpertId: Long? get() = skillIds[SkillId.M_MANAFLOW_EXPERT]
   private val magicArtisanId: Long? get() = skillIds[SkillId.M_MAGIC_ARTISAN]
+  private val scavengerId: Long? get() = skillIds[SkillId.M_SCAVENGER]
 
   /**
    * The chance [recipe] succeeds for this crafter, clamped to [MIN_SUCCESS]..1: a recipe's base may be negative (see
@@ -118,6 +120,17 @@ class CraftBonusService(
     }
 
     return ((base + bonus).coerceIn(MIN_SUCCESS, 1f) - penalty).coerceIn(MIN_SUCCESS, 1f)
+  }
+
+  /**
+   * The chance a recycling of an item of [itemLevel] succeeds. Its own formula rather than a branch of
+   * [successChance]: it weighs the item, not the recipe, and takes INT and DEX where every other craft takes DEX
+   * and WIL. See [RecycleYield.chance].
+   */
+  fun recycleChance(known: KnownSkills?, attributes: StatusValues?, itemLevel: Int): Float {
+    val scavenger = known?.levelIn(scavengerId) ?: 0
+
+    return RecycleYield.chance(itemLevel, attributes, scavenger).coerceIn(MIN_SUCCESS, 1f)
   }
 
   /**

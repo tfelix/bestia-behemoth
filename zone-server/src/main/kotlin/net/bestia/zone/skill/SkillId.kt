@@ -74,6 +74,8 @@ enum class SkillId {
   M_TRADE_AGREEMENT,
   // Read when a Trader's goods spill, so a thief pays more honor. See net.bestia.zone.honor.HonorableCitizen.
   M_HONORABLE_CITIZEN,
+  // Adds to the chance of a recycling, see CraftBonusService.recycleChance.
+  M_SCAVENGER,
   // FishingCatalogue: its rank raises the catch level cap.
   M_FISHING,
 
