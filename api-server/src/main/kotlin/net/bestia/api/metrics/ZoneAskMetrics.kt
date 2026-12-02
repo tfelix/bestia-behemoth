@@ -60,6 +60,11 @@ enum class ZoneQueryKind {
   SEND_LETTER,
   READ_LETTER,
   DELETE_LETTER,
+  COMMISSIONS,
+  POST_COMMISSION,
+  SIGN_COMMISSION,
+  WITHDRAW_COMMISSION,
+  ABANDON_COMMISSION,
   PARCELS,
   THEODOLITES,
   START_SURVEY,
@@ -118,6 +123,11 @@ enum class ZoneQueryKind {
         is ZoneQuery.SendLetter -> SEND_LETTER
         is ZoneQuery.ReadLetter -> READ_LETTER
         is ZoneQuery.DeleteLetter -> DELETE_LETTER
+        is ZoneQuery.Commissions -> COMMISSIONS
+        is ZoneQuery.PostCommission -> POST_COMMISSION
+        is ZoneQuery.SignCommission -> SIGN_COMMISSION
+        is ZoneQuery.WithdrawCommission -> WITHDRAW_COMMISSION
+        is ZoneQuery.AbandonCommission -> ABANDON_COMMISSION
         is ZoneQuery.Parcels -> PARCELS
         is ZoneQuery.Theodolites -> THEODOLITES
         is ZoneQuery.StartSurvey -> START_SURVEY
