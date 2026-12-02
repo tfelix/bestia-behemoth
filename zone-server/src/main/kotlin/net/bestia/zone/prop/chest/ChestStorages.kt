@@ -4,11 +4,11 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.entity.StaticEntityKind
 import net.bestia.zone.geometry.Vec3L
-import net.bestia.zone.honor.PropertySpill
 import net.bestia.zone.item.ecs.ChestStorage
 import net.bestia.zone.item.ecs.SlotStorage
 import net.bestia.zone.item.ecs.Inventory
 import net.bestia.zone.item.ecs.toLiveInventory
+import net.bestia.zone.item.loot.PropertySpill
 import net.bestia.zone.item.stat.ItemStatCatalog
 import net.bestia.zone.prop.PlayerStructureRegistry
 import net.bestia.zone.prop.persistence.PlayerStructureRepository

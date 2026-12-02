@@ -3,8 +3,8 @@ package net.bestia.zone.breeding
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.entity.StaticEntityKind
 import net.bestia.zone.geometry.Vec3L
-import net.bestia.zone.honor.PropertySpill
 import net.bestia.zone.item.ecs.ItemTemplateRegistry
+import net.bestia.zone.item.loot.PropertySpill
 import net.bestia.zone.prop.StationSpill
 import net.bestia.zone.prop.StructureEntry
 import org.springframework.stereotype.Component

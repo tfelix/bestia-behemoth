@@ -7,7 +7,6 @@ import io.mockk.verify
 import net.bestia.bnet.proto.OperationErrorProto.OpError
 import net.bestia.zone.crafting.CraftingService
 import net.bestia.zone.geometry.Vec3L
-import net.bestia.zone.honor.PropertySpill
 import net.bestia.zone.item.container.InventoryService
 import net.bestia.zone.item.ecs.ObtainItemIntent
 import net.bestia.zone.persistence.AsyncJobExecutor
@@ -19,6 +18,7 @@ import net.bestia.zone.identity.ecs.Master
 import net.bestia.zone.item.container.ItemHolder
 import net.bestia.zone.crafting.station.StationFixture.Companion.RECIPE
 import net.bestia.zone.crafting.station.StationFixture.Companion.STATION
+import net.bestia.zone.item.loot.PropertySpill
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
