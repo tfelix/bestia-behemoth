@@ -6,7 +6,7 @@
 	import { touchesMaster } from '#lib/events.ts';
 	import { guarded } from '#lib/guard.ts';
 	import { live } from '#lib/live.svelte.ts';
-	import { biomeName, speciesDescription, speciesName } from '#lib/names.ts';
+	import { biomeName, speciesDescription, speciesName, weatherName } from '#lib/names.ts';
 	import { portraitOf } from '#lib/portraits.ts';
 
 	type Species = Catalog['bestias'][number];
@@ -60,6 +60,11 @@
 	function habitatText(s: Species): string {
 		return s.habitat.length === 0 ? 'anywhere on land' : s.habitat.map(biomeName).join(', ');
 	}
+
+	function comfortText(s: Species): string {
+		if (s.comfortMinCelsius == null || s.comfortMaxCelsius == null) return 'Bears the weather like a Bestia Master';
+		return `Comfortable from ${s.comfortMinCelsius} °C to ${s.comfortMaxCelsius} °C`;
+	}
 </script>
 
 <main class="page">
@@ -103,6 +108,11 @@
 							<p class="muted">{s.kind.charAt(0) + s.kind.slice(1).toLowerCase()} · {entry.caught ? 'Caught' : 'Not caught yet'}</p>
 							<p class="muted">{bodyText(s)}</p>
 							<p><span class="label">Habitat</span><br />{habitatText(s)}</p>
+							<p>
+								{comfortText(s)}
+								{#if s.weather.likes.length > 0}<br />Likes: {s.weather.likes.map(weatherName).join(', ')}{/if}
+								{#if s.weather.dislikes.length > 0}<br />Dislikes: {s.weather.dislikes.map(weatherName).join(', ')}{/if}
+							</p>
 							{#if speciesDescription(s.identifier)}<p>{speciesDescription(s.identifier)}</p>{/if}
 							<p class="muted small">First seen {new Date(entry.firstSeen).toLocaleDateString()}</p>
 							<a class="btn" href={`/m/${masterId}/map?habitat=${s.id}`}>Show habitat on the map</a>
