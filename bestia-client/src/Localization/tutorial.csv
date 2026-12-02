@@ -28,3 +28,31 @@ TUTORIAL_BUFF_TITLE,Buffs
 TUTORIAL_BUFF_TEXT_1,Effects on you show here. Hover for details. Right-click a buff to end it early.
 TUTORIAL_DEBUFF_TITLE,Debuffs
 TUTORIAL_DEBUFF_TEXT_1,"A red icon is a debuff. You cannot end it by hand, but some items and skills cure it. Hover for details."
+TUTORIAL_NIGHT_TORCH_TITLE,Night Is Coming
+TUTORIAL_NIGHT_TORCH_TEXT_1,It gets dark soon. Put a torch in your light slot: it lights by itself in the dark. Open Equipment {key:toggle_equipment}.
+TUTORIAL_NIGHT_TORCH_CALLOUT_1,Equipment {key:toggle_equipment}
+TUTORIAL_NIGHT_TORCH_TEXT_2,Drag a torch from your bag onto the light slot. A torch burns for about an hour. The next torch from your bag takes over.
+TUTORIAL_CRAFT_TORCH_TITLE,Out of Torches
+TUTORIAL_CRAFT_TORCH_TEXT_1,Your last torch burnt out. Make a new one by hand: open Handiwork {key:toggle_crafting} and craft a torch from 1 stick and 1 resin. No workbench needed.
+TUTORIAL_LEVEL_UP_TITLE,Level Up!
+TUTORIAL_LEVEL_UP_TEXT_1,"You reached a new level and got status points. Open Status {key:toggle_status}, raise your attributes, then press Confirm."
+TUTORIAL_LEVEL_UP_CALLOUT_1,Status {key:toggle_status}
+TUTORIAL_LEVEL_UP_TEXT_2,"You also got a skill point. Spend it in Skills {key:toggle_skills}, then press Apply. Start with Basic Skill: Lv 1 trade, Lv 2 chat and emotes, Lv 3 trade posts, Lv 4 faster rest, Lv 5 parties and all other skill trees."
+TUTORIAL_LEVEL_UP_CALLOUT_2,Skills {key:toggle_skills}
+TUTORIAL_CHAT_UNLOCKED_TITLE,You Can Chat
+TUTORIAL_CHAT_UNLOCKED_TEXT_1,"Press Enter, type, and press Enter again to talk to people near you. ""/w Name text"" whispers, ""/p"" talks to your party. You can also rest now with /sit."
+TUTORIAL_CHAT_LOCKED_TITLE,Not Yet
+TUTORIAL_CHAT_LOCKED_TEXT_1,Chat and emotes unlock at Basic Skill Lv 2. Raise it in Skills {key:toggle_skills} when you have skill points.
+TUTORIAL_CHAT_LOCKED_CALLOUT_1,Skills {key:toggle_skills}
+TUTORIAL_STAMINA_LOW_TITLE,You Are Tired
+TUTORIAL_STAMINA_LOW_TEXT_1,"Your stamina is low. Work and fights use it up. Below 30% you walk slower. Eat food, or rest with /sit."
+TUTORIAL_WEIGHT_TITLE,Heavy Bag
+TUTORIAL_WEIGHT_TEXT_1,"Your bag is almost full. Over the limit you cannot pick up more. Sell, store or drop what you do not need."
+TUTORIAL_DEATH_TITLE,You Died
+TUTORIAL_DEATH_TEXT_1,"You lost a little EXP, and your worn gear wore down. You keep your bag. Respawn takes you to your save point. Rest at an inn to move it."
+TUTORIAL_EXPOSURE_TITLE,Harsh Weather
+TUTORIAL_EXPOSURE_TEXT_1,"It is very cold or very hot here. Outside -6 to 34 °C you lose stamina, and then health. Find shelter or rest by a campfire."
+TUTORIAL_MAP_TITLE,Your Map
+TUTORIAL_MAP_TEXT_1,Open your map with {key:toggle_map}.
+TUTORIAL_MAP_CALLOUT_1,Map {key:toggle_map}
+TUTORIAL_MAP_TEXT_2,"Your map shows only the land your charts cover. You start with a chart of the land around your home. Chart new land at a theodolite with the Cartography skill. A chart is an item: trade or lose it, and its land goes with it."
