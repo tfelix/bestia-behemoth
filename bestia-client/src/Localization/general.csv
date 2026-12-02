@@ -1492,6 +1492,8 @@ STATUS_EFFECT_323,Blessing of Eternity: you prayed at your Order's temple. A lit
 STATUS_EFFECT_324,Blessing of the Circle: you prayed at your Order's temple. Faster cooldowns and regeneration.
 STATUS_EFFECT_325,"Riftstep spent: your next dodge stays put, until this runs out."
 STATUS_EFFECT_326,"Weary: you did many commissions today. From the 4th in a day they pay less EXP, from the 6th none. Gold is never less."
+STATUS_EFFECT_327,"Freezing: it is colder than this body can bear. It loses stamina, and once that is gone, health."
+STATUS_EFFECT_328,"Overheating: it is hotter than this body can bear. It loses stamina, and once that is gone, health."
 STATUS_EFFECT_235,Playing War March: everyone on your side near you moves and swings faster.
 STATUS_EFFECT_236,War March: a Bard's song. You move and swing faster.
 STATUS_EFFECT_237,Playing Mirage Dance: everyone on your side near you dodges more often.

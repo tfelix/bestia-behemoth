@@ -107,6 +107,25 @@ class EnvironmentalExposureSystemTest {
   }
 
   @Test
+  fun `a master shows freezing in the cold and overheating in the heat, and a wild bestia shows neither`() {
+    for ((celsius, shown) in listOf(-15.0 to StatusEffectId.FREEZING, 45.0 to StatusEffectId.OVERHEATING)) {
+      val statusEffects = mockk<StatusEffectService>(relaxed = true)
+      val weighing = EnvironmentalExposureSystem(
+        coldAt(celsius), readyChunks(), ExposureConfig(), mockk(relaxed = true), WorldRulesConfig(tickRate = 20),
+        statusEffects = statusEffects,
+      )
+      val weatherWorld = testWorld(systems = listOf(weighing))
+      val master = weatherWorld.exhausted().also { weatherWorld.add(it, Master(masterId = 1, name = "Ada")) }
+      val wild = weatherWorld.exhausted()
+
+      repeat(weighing.periodTicks.toInt()) { weatherWorld.tick(DELTA) }
+
+      verify { statusEffects.applyEffect(any(), master, shown, 1) }
+      verify(exactly = 0) { statusEffects.applyEffect(any(), wild, shown, any()) }
+    }
+  }
+
+  @Test
   fun `a roof keeps the storm's cold off and the open sky does not`() {
     val weather = coldAt(-15.0)
     every { weather.underRoofAt(any(), any(), any()) } returns WeatherAt(0, mockk(relaxed = true), Temperature(airCelsius = 15.0))

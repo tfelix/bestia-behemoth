@@ -146,14 +146,15 @@ class EnvironmentalExposureSystem(
         heatCelsius = stats + tolerance + coolness + camping,
       )
       // The roof is looked for only once the open air is too cold or too hot: most of the world needs no lookup.
-      val inTheOpen = window.excessOf(air)
-      val excess = if (inTheOpen > 0.0 && roofs?.isRoofedAt(position.toVec3L()) == true) {
-        window.excessOf(weatherService.underRoofAt(position.x, position.y, ground).temperature.airCelsius)
+      val felt = if (window.excessOf(air) > 0.0 && roofs?.isRoofedAt(position.toVec3L()) == true) {
+        weatherService.underRoofAt(position.x, position.y, ground).temperature.airCelsius
       } else {
-        inTheOpen
+        air
       }
+      val excess = window.excessOf(felt)
       if (excess <= 0.0) return@each
       stamina.exposedAtTick = world.tickCount
+      showDiscomfort(world, entityId, tooCold = felt < window.lowCelsius)
 
       // A wanderer's tune or a tough body loses less to the weather.
       val reduction = values?.staminaDrainReduction ?: 0
@@ -199,6 +200,14 @@ class EnvironmentalExposureSystem(
 
     val level = if (corrupted >= WITHERING_HARD_FROM) 2 else 1
     statusEffects?.applyEffect(world, entityId, StatusEffectId.WITHERING, level = level)
+  }
+
+  /** The buff-bar icon, for the bodies a player watches. Wild mobs have no buff bar. */
+  private fun showDiscomfort(world: World, entityId: EntityId, tooCold: Boolean) {
+    if (!world.has(entityId, Master::class) && !world.has(entityId, OwnedBestia::class)) return
+
+    val effect = if (tooCold) StatusEffectId.FREEZING else StatusEffectId.OVERHEATING
+    statusEffects?.applyEffect(world, entityId, effect, level = 1)
   }
 
   /** A species' own window; a master's for a master and for a species without one. */
