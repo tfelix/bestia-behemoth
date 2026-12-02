@@ -24,6 +24,14 @@ namespace BestiaBehemothClient.Bnet.Message.Quest
 
     /// <summary>Who took the prize of a superseded quest; empty when nobody is named.</summary>
     [Export] public string WonBy { get; set; } = "";
+
+    /// <summary>One master at a time takes it on, against <see cref="Stake"/>.</summary>
+    [Export] public bool Assigned { get; set; }
+
+    /// <summary>Somebody took this assigned quest on; true for the master who did.</summary>
+    [Export] public bool Taken { get; set; }
+    [Export] public long Stake { get; set; }
+    [Export] public int JobMinutes { get; set; }
     [Export] public Godot.Collections.Array<QuestObjectiveEntry> Objectives { get; set; } = [];
     [Export] public Godot.Collections.Array<QuestRewardEntry> Rewards { get; set; } = [];
 
@@ -40,7 +48,11 @@ namespace BestiaBehemothClient.Bnet.Message.Quest
         DeadlineEpochMs = proto.DeadlineEpochMs,
         PosterName = proto.PosterName,
         Stage = (int)proto.Stage,
-        WonBy = proto.WonBy
+        WonBy = proto.WonBy,
+        Assigned = proto.Assigned,
+        Taken = proto.Taken,
+        Stake = proto.Stake,
+        JobMinutes = (int)proto.JobMinutes
       };
       foreach (var objective in proto.Objectives)
       {

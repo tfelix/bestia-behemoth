@@ -12,7 +12,7 @@ const BAND_COLOURS := {
 	"deadly": Color(0.90, 0.38, 0.38),
 }
 
-const ENDED_STATUSES := ["completed", "expired", "withdrawn", "superseded"]
+const ENDED_STATUSES := ["completed", "expired", "withdrawn", "superseded", "failed"]
 
 static var _formatter := QuestFormatter.new()
 
@@ -65,6 +65,33 @@ static func _reward_text(reward) -> String:
 			var item_name: String = TranslationServer.translate(item.name_key) if item != null else "?"
 			return TranslationServer.translate("QUEST_REWARD_ITEM") % [reward.Amount, item_name]
 	return ""
+
+
+## How long the master of an assigned quest has, such as "6 h".
+static func job_time(quest) -> String:
+	var minutes: int = quest.JobMinutes
+	if minutes >= 24 * 60:
+		return TranslationServer.translate("QUEST_TIME_LEFT_DAYS") % (minutes / (24 * 60))
+	if minutes >= 60:
+		return TranslationServer.translate("QUEST_TIME_LEFT_HOURS") % (minutes / 60)
+	return TranslationServer.translate("QUEST_TIME_LEFT_MINUTES") % minutes
+
+
+## Drops [param quest] from the log. Giving up a running assigned quest costs its stake, so that asks first.
+static func drop(owner: Node, quest) -> void:
+	if not (quest.Assigned and quest.RoleName == "accepted" and not has_ended(quest)):
+		ConnectionManager.abandon_quest(quest.QuestId)
+		return
+
+	var dialog := ConfirmationDialog.new()
+	dialog.dialog_text = TranslationServer.translate("QUEST_DROP_ASSIGNED_CONFIRM") % quest.Stake
+	dialog.confirmed.connect(func() -> void: ConnectionManager.abandon_quest(quest.QuestId))
+	dialog.visibility_changed.connect(func() -> void:
+		if not dialog.visible:
+			dialog.queue_free()
+	)
+	owner.add_child(dialog)
+	dialog.popup_centered()
 
 
 static func time_left(quest) -> String:
