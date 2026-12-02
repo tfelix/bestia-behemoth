@@ -1,0 +1,120 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/UI/Tutorial/tutorial_coach.gd" id="1_coach"]
+[ext_resource type="Script" path="res://Game/UI/Tutorial/tutorial_hint.gd" id="2_hint"]
+[ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/hud.tres" id="3_hud"]
+[ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/move.tres" id="4_move"]
+[ext_resource type="Script" path="res://Game/UI/Tutorial/pulse_ring.gd" id="5_ring"]
+[ext_resource type="Script" path="res://Game/UI/Tutorial/hint_callout.gd" id="6_callout"]
+[ext_resource type="Script" path="res://Game/UI/Tutorial/hint_card.gd" id="7_card"]
+[ext_resource type="FontFile" path="res://Theme/LilitaOne-Regular.ttf" id="8_lilita"]
+[ext_resource type="Script" path="res://Game/UI/Tutorial/first_steps_triggers.gd" id="9_first"]
+
+[node name="TutorialCoach" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_coach")
+hints = Array[ExtResource("2_hint")]([ExtResource("3_hud"), ExtResource("4_move")])
+
+[node name="PulseRing" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("5_ring")
+
+[node name="HintCallout" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("6_callout")
+
+[node name="Panel" type="PanelContainer" parent="HintCallout"]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Label" type="Label" parent="HintCallout/Panel"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="HintCard" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 0)
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -388.0
+offset_top = -20.0
+offset_right = -68.0
+offset_bottom = -20.0
+grow_horizontal = 0
+script = ExtResource("7_card")
+
+[node name="Layout" type="VBoxContainer" parent="HintCard"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Header" type="HBoxContainer" parent="HintCard/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Icon" type="TextureRect" parent="HintCard/Layout/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+size_flags_vertical = 4
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="HintCard/Layout/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("8_lilita")
+theme_override_font_sizes/font_size = 20
+
+[node name="Step" type="Label" parent="HintCard/Layout/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+
+[node name="Close" type="Button" parent="HintCard/Layout/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 0
+tooltip_text = "Do not show this hint again"
+flat = true
+text = "×"
+
+[node name="Text" type="Label" parent="HintCard/Layout"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(296, 0)
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="GotIt" type="Button" parent="HintCard/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 8
+text = "Got it"
+
+[node name="FirstStepsTriggers" type="Node" parent="."]
+script = ExtResource("9_first")

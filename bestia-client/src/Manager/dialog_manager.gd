@@ -75,6 +75,10 @@ func on_closed() -> void:
 		all_dialogs_closed.emit()
 
 
+func is_showing() -> bool:
+	return _showing
+
+
 ## Number of dialogs waiting. Only really useful for tests and debugging.
 func pending_count() -> int:
 	return _queue.size()
