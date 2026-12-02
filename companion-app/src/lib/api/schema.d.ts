@@ -132,6 +132,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/companion/masters/{masterId}/commissions/{questId}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["withdraw"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/companion/masters/{masterId}/commissions/{questId}/sign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["sign"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/companion/masters/{masterId}/bestias/{bestiaId}/orders": {
         parameters: {
             query?: never;
@@ -324,6 +356,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/companion/masters/{masterId}/commissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_3"];
+        put?: never;
+        post: operations["post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/companion/masters/{masterId}/chat": {
         parameters: {
             query?: never;
@@ -475,7 +523,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_3"];
+        get: operations["list_4"];
         put?: never;
         post?: never;
         delete?: never;
@@ -523,7 +571,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_4"];
+        get: operations["list_5"];
         put?: never;
         post?: never;
         delete?: never;
@@ -571,7 +619,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_5"];
+        get: operations["list_6"];
         put?: never;
         post?: never;
         delete?: never;
@@ -900,6 +948,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/companion/masters/{masterId}/commissions/{questId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["abandon"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1168,6 +1232,28 @@ export interface components {
             recipientName: string;
             subject: string;
             body: string;
+        };
+        CommissionOrder: {
+            kind: string;
+            /** Format: int32 */
+            days: number;
+            /** Format: int32 */
+            amount: number;
+            /** Format: int64 */
+            coinsEach: number;
+            /** Format: int64 */
+            reward: number;
+            /** Format: int64 */
+            itemId?: number;
+            /** Format: int64 */
+            speciesId?: number;
+            /** Format: int64 */
+            lairFeatureId?: number;
+            targetName?: string;
+            /** Format: int32 */
+            destination?: number;
+            /** Format: int32 */
+            jobMinutes?: number;
         };
         ChatOrder: {
             channel: string;
@@ -1451,6 +1537,47 @@ export interface components {
             caught: boolean;
             /** Format: int64 */
             firstSeen: number;
+        };
+        Board: {
+            commissions: components["schemas"]["Commission"][];
+            destinations: components["schemas"]["Destination"][];
+        };
+        Commission: {
+            /** Format: int64 */
+            questId: number;
+            kind: string;
+            status: string;
+            role: string;
+            titleKey: string;
+            titleArgs: {
+                [key: string]: string;
+            };
+            /** Format: int32 */
+            suggestedLevel: number;
+            /** Format: int64 */
+            deadlineEpochMs: number;
+            posterName: string;
+            /** Format: int64 */
+            coinsEach: number;
+            /** Format: int64 */
+            coins: number;
+            /** Format: int64 */
+            exp: number;
+            assigned: boolean;
+            taken: boolean;
+            /** Format: int64 */
+            stake: number;
+            /** Format: int32 */
+            jobMinutes: number;
+            /** Format: int32 */
+            progress: number;
+            /** Format: int32 */
+            required: number;
+        };
+        Destination: {
+            /** Format: int32 */
+            settlement: number;
+            name: string;
         };
         Activity: {
             kind: string;
@@ -1918,6 +2045,48 @@ export interface operations {
             };
         };
     };
+    withdraw: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                masterId: number;
+                questId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    sign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                masterId: number;
+                questId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     set: {
         parameters: {
             query?: never;
@@ -2352,6 +2521,54 @@ export interface operations {
             };
         };
     };
+    list_3: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                masterId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Board"];
+                };
+            };
+        };
+    };
+    post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                masterId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommissionOrder"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     send_2: {
         parameters: {
             query?: never;
@@ -2561,7 +2778,7 @@ export interface operations {
             };
         };
     };
-    list_3: {
+    list_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -2625,7 +2842,7 @@ export interface operations {
             };
         };
     };
-    list_4: {
+    list_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -2691,7 +2908,7 @@ export interface operations {
             };
         };
     };
-    list_5: {
+    list_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -3174,6 +3391,27 @@ export interface operations {
             path: {
                 masterId: number;
                 letterId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    abandon: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                masterId: number;
+                questId: number;
             };
             cookie?: never;
         };
