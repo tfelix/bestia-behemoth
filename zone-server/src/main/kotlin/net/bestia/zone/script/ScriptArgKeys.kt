@@ -36,6 +36,7 @@ object ScriptArgKeys {
   const val DESTINATION = "destination"
   const val JOB_MINUTES = "jobMinutes"
   const val REWARD = "reward"
+  const val SPECIES_ID = "speciesId"
 
   /** Which investment track of a Stronghold, by `StrongholdTrack` name. */
   const val TRACK = "track"

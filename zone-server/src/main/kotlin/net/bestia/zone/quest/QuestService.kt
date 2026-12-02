@@ -94,6 +94,17 @@ class QuestService(
     return null
   }
 
+  @Transactional(readOnly = true)
+  fun objectivesOf(questId: Long): List<QuestObjective> {
+    return quests.findByIdOrNull(questId)?.objectives.orEmpty()
+  }
+
+  /** The masters who accepted the quest, without its poster. */
+  @Transactional(readOnly = true)
+  fun acceptersOf(questId: Long): Set<Long> {
+    return entries.findAllByQuestId(questId).mapTo(HashSet()) { it.masterId }
+  }
+
   /** The EXP the quest says it pays, before anything wears it down. */
   @Transactional(readOnly = true)
   fun expRewardOf(questId: Long): Long {
