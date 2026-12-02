@@ -22,6 +22,9 @@ namespace BestiaBehemothClient.Bnet.Message.Quest
     /// <summary>The settlement the board stands in, 0 out in the wilds.</summary>
     [Export] public int Settlement { get; set; }
 
+    /// <summary>The world bosses the viewer has seen, by lair feature id to species id: what a bounty may name.</summary>
+    [Export] public Godot.Collections.Dictionary<long, long> Lairs { get; set; } = [];
+
     public static BlackboardSMSG FromProto(global::Bnet.BlackboardSMSG proto)
     {
       var board = new BlackboardSMSG
@@ -34,6 +37,10 @@ namespace BestiaBehemothClient.Bnet.Message.Quest
         MaxCoinsEach = proto.MaxCoinsEach,
         Settlement = proto.Settlement
       };
+      foreach (var lair in proto.Lairs)
+      {
+        board.Lairs[lair.FeatureId] = lair.SpeciesId;
+      }
       foreach (var destination in proto.Destinations)
       {
         board.Destinations[destination.Settlement] = destination.Name;

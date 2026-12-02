@@ -14,7 +14,7 @@ const _WALK_AWAY_METRES := 10.0
 const _MAX_NAME_MATCHES := 8
 
 ## What a poster may put on the board, in the order the form offers them.
-const _KINDS := ["gather", "transport", "bounty"]
+const _KINDS := ["gather", "transport", "bounty", "boss"]
 
 ## The list's groups, in order, by the quest's role for the played master.
 const _GROUPS := [["accepted", "BLACKBOARD_GROUP_SIGNED"], ["offered", "BLACKBOARD_GROUP_OPEN"], ["posted", "BLACKBOARD_GROUP_YOURS"]]
@@ -67,6 +67,11 @@ var _post_destination_label: Label
 var _post_destination: OptionButton
 var _post_job_label: Label
 var _post_job_hours: SpinBox
+var _post_lair_label: Label
+var _post_amount_label: Label
+var _post_subject_cell: VBoxContainer
+var _post_lair: OptionButton
+var _post_alone: CheckBox
 var _deliver: Button
 
 
@@ -243,6 +248,7 @@ func _build_form() -> VBoxContainer:
 	var item_cell := UiStyle.vbox(2)
 	item_cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	fields.add_child(item_cell)
+	_post_subject_cell = item_cell
 
 	_post_name = LineEdit.new()
 	_post_name.placeholder_text = tr("BLACKBOARD_POST_ITEM_HINT")
@@ -255,7 +261,8 @@ func _build_form() -> VBoxContainer:
 	_post_matches.item_selected.connect(_on_post_match_selected)
 	item_cell.add_child(_post_matches)
 
-	fields.add_child(UiStyle.label(tr("BLACKBOARD_POST_AMOUNT"), 12, UiStyle.MUTED))
+	_post_amount_label = UiStyle.label(tr("BLACKBOARD_POST_AMOUNT"), 12, UiStyle.MUTED)
+	fields.add_child(_post_amount_label)
 	_post_amount = _spin_box()
 	fields.add_child(_post_amount)
 
@@ -268,6 +275,19 @@ func _build_form() -> VBoxContainer:
 	fields.add_child(_post_destination_label)
 	_post_destination = OptionButton.new()
 	fields.add_child(_post_destination)
+
+	_post_lair_label = UiStyle.label(tr("BLACKBOARD_POST_BOSS"), 12, UiStyle.MUTED)
+	fields.add_child(_post_lair_label)
+	_post_lair = OptionButton.new()
+	_post_lair.item_selected.connect(func(_index: int) -> void: _update_cost())
+	fields.add_child(_post_lair)
+
+	fields.add_child(Control.new())
+	_post_alone = CheckBox.new()
+	_post_alone.text = tr("BLACKBOARD_POST_ALONE")
+	_post_alone.tooltip_text = tr("BLACKBOARD_POST_ALONE_HINT")
+	_post_alone.toggled.connect(func(_on: bool) -> void: _show_kind_fields())
+	fields.add_child(_post_alone)
 
 	_post_job_label = UiStyle.label(tr("BLACKBOARD_POST_JOB_HOURS"), 12, UiStyle.MUTED)
 	fields.add_child(_post_job_label)
@@ -331,6 +351,7 @@ func _on_opened(msg: BlackboardSMSG) -> void:
 	_post_coins.max_value = msg.MaxCoinsEach
 	_build_runs(msg.Runs)
 	_build_destinations(msg)
+	_build_lairs(msg)
 	_show_notices(msg.Notices, player)
 	if not was_open:
 		_hide_form()
@@ -506,14 +527,32 @@ func _show_form() -> void:
 	_show_kind_fields()
 
 
-## A Transport's pay is one reward and it names a town and a job time; a Gather and a Bounty pay per unit.
+## A Transport and a boss bounty pay one reward; a Gather and a species bounty pay per unit. Only a Transport and a
+## boss bounty for one hunter have a job time.
 func _show_kind_fields() -> void:
 	var transport := _post_kind == "transport"
-	_post_coins_label.text = tr("BLACKBOARD_POST_REWARD") if transport else tr("BLACKBOARD_POST_COINS")
+	var boss := _post_kind == "boss"
+	_post_coins_label.text = tr("BLACKBOARD_POST_REWARD") if transport or boss else tr("BLACKBOARD_POST_COINS")
 	_post_subject_label.text = tr("BLACKBOARD_POST_SPECIES") if _post_kind == "bounty" else tr("BLACKBOARD_POST_ITEM")
-	for field in [_post_destination_label, _post_destination, _post_job_label, _post_job_hours]:
+	for field in [_post_subject_label, _post_subject_cell, _post_amount_label, _post_amount]:
+		field.visible = not boss
+	for field in [_post_destination_label, _post_destination]:
 		field.visible = transport
+	for field in [_post_lair_label, _post_lair, _post_alone]:
+		field.visible = boss
+	var has_job_time := transport or (boss and _post_alone.button_pressed)
+	_post_job_label.visible = has_job_time
+	_post_job_hours.visible = has_job_time
 	_update_cost()
+
+
+func _build_lairs(msg: BlackboardSMSG) -> void:
+	_post_lair.clear()
+	for lair_id in msg.Lairs:
+		var bestia := BestiaDB.get_instance().get_bestia(msg.Lairs[lair_id])
+		_post_lair.add_item(tr(bestia.name_key) if bestia != null else "?")
+		_post_lair.set_item_metadata(_post_lair.item_count - 1, lair_id)
+	_post_kinds.set_item_disabled(_KINDS.find("boss"), msg.Lairs.is_empty())
 
 
 func _build_destinations(msg: BlackboardSMSG) -> void:
@@ -596,7 +635,8 @@ func _fee_percent() -> int:
 
 
 func _update_cost() -> void:
-	var pay := int(_post_coins.value) if _post_kind == "transport" else int(_post_amount.value) * int(_post_coins.value)
+	var one_reward := _post_kind == "transport" or _post_kind == "boss"
+	var pay := int(_post_coins.value) if one_reward else int(_post_amount.value) * int(_post_coins.value)
 	var fee := QuestStyle.board_fee(pay, _fee_percent())
 	var held := inventory.gold() if inventory != null else 0
 
@@ -605,11 +645,12 @@ func _update_cost() -> void:
 	_post_total.text = tr("BLACKBOARD_POST_TOTAL") % [UiStyle.group_digits(pay + fee), UiStyle.group_digits(held)]
 	_post_send.text = tr("BLACKBOARD_POST_SEND") % UiStyle.group_digits(pay + fee)
 	var no_town: bool = _post_kind == "transport" and _post_destination.selected < 0
-	_post_send.disabled = _post_subject_id == 0 or _post_days == 0 or no_town or pay + fee > held
+	var no_subject: bool = _post_lair.selected < 0 if _post_kind == "boss" else _post_subject_id == 0
+	_post_send.disabled = no_subject or _post_days == 0 or no_town or pay + fee > held
 
 
 func _on_post_pressed() -> void:
-	if not is_open() or _post_subject_id == 0:
+	if not is_open():
 		return
 
 	var args = ConnectionManager.ScriptArgsCls.new()
@@ -621,6 +662,12 @@ func _on_post_pressed() -> void:
 		args.SetInt(ScriptArgKeys.DESTINATION, _post_destination.get_selected_id())
 		args.SetInt(ScriptArgKeys.REWARD, int(_post_coins.value))
 		args.SetInt(ScriptArgKeys.JOB_MINUTES, int(_post_job_hours.value) * 60)
+	elif _post_kind == "boss":
+		args.SetText(ScriptArgKeys.ACTION, "postLairBounty")
+		args.SetInt(ScriptArgKeys.LAIR_ID, _post_lair.get_item_metadata(_post_lair.selected))
+		args.SetInt(ScriptArgKeys.REWARD, int(_post_coins.value))
+		if _post_alone.button_pressed:
+			args.SetInt(ScriptArgKeys.JOB_MINUTES, int(_post_job_hours.value) * 60)
 	elif _post_kind == "bounty":
 		args.SetText(ScriptArgKeys.ACTION, "postSpeciesBounty")
 		args.SetInt(ScriptArgKeys.SPECIES_ID, _post_subject_id)
