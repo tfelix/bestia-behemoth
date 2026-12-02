@@ -89,6 +89,10 @@ class BlackboardPosting(
   @Column(name = "accepter_master_id")
   var accepterMasterId: Long? = null
 
+  /** The poster's bestia that posted it, such as one that hires a guard for its own trip; null when the master did. */
+  @Column(name = "poster_bestia_id")
+  var posterBestiaId: Long? = null
+
   /** The accepter's bestia that took the job on for it; null when the master did. */
   @Column(name = "accepter_bestia_id")
   var accepterBestiaId: Long? = null

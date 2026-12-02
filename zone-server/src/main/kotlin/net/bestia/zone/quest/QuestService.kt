@@ -113,6 +113,12 @@ class QuestService(
     return quests.findByIdOrNull(questId)?.objectives.orEmpty()
   }
 
+  /** Who accepted the quest, each master or the bestia working it for that master. */
+  @Transactional(readOnly = true)
+  fun signersOf(questId: Long): Set<QuestSigner> {
+    return entries.findAllByQuestId(questId).mapTo(HashSet()) { QuestSigner(it.masterId, it.workerBestiaId) }
+  }
+
   /** The masters who accepted the quest, without its poster. */
   @Transactional(readOnly = true)
   fun acceptersOf(questId: Long): Set<Long> {

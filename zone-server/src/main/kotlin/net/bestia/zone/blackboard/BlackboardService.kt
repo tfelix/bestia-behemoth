@@ -134,7 +134,7 @@ class BlackboardService(
 
   private fun deliver(visit: BoardVisit): OpError? {
     val settlement = visit.settlement ?: return OpError.BLACKBOARD_NOTHING_TO_HAND_IN
-    val delivered = transports.deliver(visit.masterId, visit.masterEntityId, settlement)
+    val delivered = transports.deliver(visit.masterId, visit.worker?.playerBestiaId, visit.actorEntityId, settlement)
 
     return if (delivered > 0) null else OpError.BLACKBOARD_NOTHING_TO_HAND_IN
   }

@@ -6,10 +6,13 @@ import io.mockk.verify
 import net.bestia.zone.blackboard.AssignedCommissions
 import net.bestia.zone.blackboard.BlackboardConfig
 import net.bestia.zone.blackboard.BoardEscrow
+import net.bestia.zone.blackboard.CommissionExp
 import net.bestia.zone.blackboard.CommissionKind
 import net.bestia.zone.blackboard.persistence.BlackboardPosting
 import net.bestia.zone.blackboard.persistence.BlackboardPostingRepository
+import net.bestia.zone.economy.SharedPurse
 import net.bestia.zone.quest.QuestService
+import net.bestia.zone.quest.QuestSigner
 import net.bestia.zone.quest.QuestStatus
 import org.junit.jupiter.api.Test
 import org.springframework.transaction.TransactionStatus
@@ -28,8 +31,9 @@ class BountyCommissionsTest {
     every { findLockedByQuestId(QUEST) } returns posting
   }
   private val quests = mockk<QuestService>(relaxed = true) {
-    every { acceptersOf(QUEST) } returns setOf(ALICE, BOB)
+    every { signersOf(QUEST) } returns setOf(QuestSigner(ALICE), QuestSigner(BOB, BLOBBY))
     every { isAssigned(QUEST) } returns false
+    every { expRewardOf(QUEST) } returns 400
   }
   private val escrow = mockk<BoardEscrow>(relaxed = true)
   private val assigned = mockk<AssignedCommissions>(relaxed = true)
@@ -39,25 +43,27 @@ class BountyCommissionsTest {
     }
   }
 
+  private val commissionExp = mockk<CommissionExp>(relaxed = true)
   private val bounties = BountyCommissions(
-    quests, postings, escrow, mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true), assigned,
-    mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true), BlackboardConfig(), transactions,
+    quests, postings, escrow, commissionExp, mockk(relaxed = true), mockk(relaxed = true), assigned,
+    mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true),
+    BlackboardConfig(), transactions,
   )
 
   @Test
   fun `an open lair bounty pays its whole reward to the signer who dealt the most damage`() {
-    bounties.lairKilled(QUEST, mapOf(ALICE to 0.3f, BOB to 0.1f, STRANGER to 0.6f))
+    bounties.lairKilled(QUEST, mapOf(QuestSigner(ALICE) to 0.3f, QuestSigner(BOB, BLOBBY) to 0.1f, QuestSigner(STRANGER) to 0.6f))
 
-    verify { escrow.payIntoBag(ALICE, 1_000) }
-    verify(exactly = 0) { escrow.payIntoBag(BOB, any()) }
-    verify(exactly = 0) { escrow.payIntoBag(STRANGER, any()) }
+    verify(exactly = 1) { escrow.payInto(any(), any()) }
+    verify { escrow.payInto(SharedPurse.Owner(ALICE, null, null), 1_000) }
+    verify { commissionExp.pay(BOB, QUEST, 100, BLOBBY) }
     verify { quests.end(QUEST, QuestStatus.COMPLETED) }
     assertTrue(posting.settled)
   }
 
   @Test
   fun `a boss no signer hurt ends the bounty and sends the reward home`() {
-    bounties.lairKilled(QUEST, mapOf(STRANGER to 1f))
+    bounties.lairKilled(QUEST, mapOf(QuestSigner(STRANGER) to 1f))
 
     verify { assigned.targetGone(posting) }
   }
@@ -67,10 +73,10 @@ class BountyCommissionsTest {
     every { quests.isAssigned(QUEST) } returns true
     posting.accepterMasterId = ALICE
 
-    bounties.lairKilled(QUEST, mapOf(ALICE to 0.2f, STRANGER to 0.8f))
+    bounties.lairKilled(QUEST, mapOf(QuestSigner(ALICE) to 0.2f, QuestSigner(STRANGER) to 0.8f))
     verify { assigned.complete(QUEST) }
 
-    bounties.lairKilled(QUEST, mapOf(STRANGER to 1f))
+    bounties.lairKilled(QUEST, mapOf(QuestSigner(STRANGER) to 1f))
     verify { assigned.targetGone(posting) }
   }
 
@@ -78,7 +84,7 @@ class BountyCommissionsTest {
   fun `an outlaw bounty pays its whole reward to a signer who killed the outlaw`() {
     bounties.outlawKilled(QUEST, ALICE)
 
-    verify { escrow.payIntoBag(ALICE, 1_000) }
+    verify { escrow.payInto(SharedPurse.Owner(ALICE, null, null), 1_000) }
     verify { quests.end(QUEST, QuestStatus.COMPLETED) }
   }
 
@@ -86,7 +92,7 @@ class BountyCommissionsTest {
   fun `an outlaw killed by somebody who did not sign leaves the bounty open`() {
     bounties.outlawKilled(QUEST, STRANGER)
 
-    verify(exactly = 0) { escrow.payIntoBag(any(), any()) }
+    verify(exactly = 0) { escrow.payInto(any(), any()) }
     verify(exactly = 0) { quests.end(any(), any()) }
   }
 
@@ -96,5 +102,6 @@ class BountyCommissionsTest {
     const val ALICE = 1L
     const val BOB = 2L
     const val STRANGER = 3L
+    const val BLOBBY = 77L
   }
 }
