@@ -3,6 +3,7 @@ package net.bestia.zone.crafting
 import io.mockk.every
 import io.mockk.mockk
 import net.bestia.worldgen.pop.BusinessCatalogue
+import net.bestia.zone.crafting.recycle.ItemRecycling
 import net.bestia.zone.item.persistence.Item
 import net.bestia.zone.item.persistence.ItemRepository
 import kotlin.test.Test
@@ -23,6 +24,9 @@ class EconomyCoverageTest {
   private val catalogue = EconomyCatalogue().apply { load() }
   private val recipes = RecipeRegistry()
   private val items = mockk<ItemRepository>()
+
+  /** Nothing breaks down unless a test says so. */
+  private val recycling = mockk<ItemRecycling> { every { breakdownOf(any()) } returns null }
 
   init {
     every { items.findByIdentifier(any()) } returns null
@@ -94,8 +98,34 @@ class EconomyCoverageTest {
     coverage().validate()
   }
 
+  @Test
+  fun `I21 backwards - an NPC good that recycles into dearer goods is refused`() {
+    // A loaf that broke down into five sacks of grain: about ten coins paid, thirteen back, after the spread.
+    recipes.load(emptyList())
+    every { recycling.breakdownOf(KNOWN.getValue("bread")) } returns breakingInto(grainPerLoaf = 5.0)
+
+    val error = assertFailsWith<IllegalArgumentException> { coverage().validate() }
+
+    assertTrue(error.message!!.contains("bread"), "the message does not name the item: ${error.message}")
+  }
+
+  @Test
+  fun `and one that recycles into less than it costs passes`() {
+    // Three sacks are worth just what the loaf is, and the spread on both legs eats it.
+    recipes.load(emptyList())
+    every { recycling.breakdownOf(KNOWN.getValue("bread")) } returns breakingInto(grainPerLoaf = 3.0)
+
+    coverage().validate()
+  }
+
+  private fun breakingInto(grainPerLoaf: Double) = ItemRecycling.Breakdown(
+    station = null,
+    materials = listOf(ItemRecycling.Material(KNOWN.getValue("grain"), grainPerLoaf)),
+    craftSeconds = 1f,
+  )
+
   private fun coverage(catalogue: EconomyCatalogue = this.catalogue) =
-    EconomyCoverage(catalogue, recipes, items, CommodityItems(catalogue, items))
+    EconomyCoverage(catalogue, recipes, items, CommodityItems(catalogue, items), recycling)
 
   /**
    * The shipped catalogue with one trade put back to waiting for an item.
