@@ -66,6 +66,7 @@ import net.bestia.zone.account.persistence.Master
 import net.bestia.zone.account.persistence.MasterRepository
 import net.bestia.zone.guild.GuildMemberships
 import net.bestia.zone.guild.ecs.GuildMemberBeacon
+import net.bestia.zone.party.ecs.PartyMemberBeacon
 import net.bestia.zone.identity.ecs.GuildMembership
 import net.bestia.zone.identity.ecs.PartyMembership
 import net.bestia.zone.party.membership
@@ -280,6 +281,7 @@ class MasterEntitySpawner(
       val spawn = master.currentPosition
       add(id, Place(placeNames.resolve(spawn.x, spawn.y)))
       add(id, GuildMemberBeacon())
+      add(id, PartyMemberBeacon())
 
       // Whatever the master was carrying when it last left the world, plus anything seeded for it
       // before it ever entered - MasterFactory puts MASTER_INTRO_MARKER here at creation. Nothing is

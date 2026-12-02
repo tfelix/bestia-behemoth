@@ -62,6 +62,7 @@ namespace BestiaBehemothClient.Bnet.Message.Entity
         case global::Bnet.ComponentDelta.ComponentOneofCase.CombatStats: return CombatStatsComponentSMSG.FromProto(entityId, delta.CombatStats);
         case global::Bnet.ComponentDelta.ComponentOneofCase.WornGear: return WornGearComponentSMSG.FromProto(entityId, delta.WornGear);
         case global::Bnet.ComponentDelta.ComponentOneofCase.GuildMemberBeacon: return GuildMemberBeaconComponentSMSG.FromProto(entityId, delta.GuildMemberBeacon);
+        case global::Bnet.ComponentDelta.ComponentOneofCase.PartyMemberBeacon: return PartyMemberBeaconComponentSMSG.FromProto(entityId, delta.PartyMemberBeacon);
         case global::Bnet.ComponentDelta.ComponentOneofCase.GuildTag: return GuildTagComponentSMSG.FromProto(entityId, delta.GuildTag);
         case global::Bnet.ComponentDelta.ComponentOneofCase.FactionBadge: return FactionBadgeComponentSMSG.FromProto(entityId, delta.FactionBadge);
         case global::Bnet.ComponentDelta.ComponentOneofCase.BestiaTag: return BestiaTagComponentSMSG.FromProto(entityId, delta.BestiaTag);
