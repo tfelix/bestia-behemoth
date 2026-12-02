@@ -12,6 +12,8 @@ interface QuestLogEntryRepository : JpaRepository<QuestLogEntry, Long> {
 
   fun findAllByQuestId(questId: Long): List<QuestLogEntry>
 
+  fun findAllByQuestIdIn(questIds: Collection<Long>): List<QuestLogEntry>
+
   fun countByMasterId(masterId: Long): Long
 
   fun deleteAllByQuestIdIn(questIds: Collection<Long>)

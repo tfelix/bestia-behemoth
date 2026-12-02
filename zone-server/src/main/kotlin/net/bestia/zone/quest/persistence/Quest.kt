@@ -18,6 +18,7 @@ import net.bestia.zone.quest.QuestStatus
 import net.bestia.zone.text.TextRef
 import org.hibernate.annotations.JdbcTypeCode
 import org.hibernate.type.SqlTypes
+import java.time.Duration
 import java.time.Instant
 
 /** A quest some source made at runtime. Everything it asks and pays is stored here; no definition stands behind it. */
@@ -39,7 +40,7 @@ class Quest(
   @Column(name = "suggested_level", nullable = false)
   val suggestedLevel: Int,
 
-  /** Only ever moved closer, by [endNoLaterThan]. */
+  /** Moved closer by [endNoLaterThan], and set to the job's end when an assigned quest is taken. */
   @Column(nullable = false)
   var deadline: Instant,
 
@@ -61,6 +62,15 @@ class Quest(
 
   @Column(name = "created_at", nullable = false)
   val createdAt: Instant,
+
+  @Column(nullable = false)
+  val assigned: Boolean = false,
+
+  @Column(nullable = false)
+  val stake: Long = 0,
+
+  @Column(name = "job_time")
+  val jobTime: Duration? = null,
 ) {
 
   @Id

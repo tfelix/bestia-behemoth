@@ -399,6 +399,50 @@ class QuestServiceTest {
     )
   }
 
+  @Test
+  fun `an assigned quest goes to its first taker alone, and its job time starts then`() {
+    val questId = postAssigned()
+
+    assertEquals(OpError.REQUEST_REFUSED, service.accept(alice, questId))
+    val before = Instant.now()
+    assertNull(service.assign(alice, questId))
+    assertEquals(OpError.QUEST_TAKEN, service.assign(bob, questId))
+
+    val deadline = quests.findById(questId).get().deadline
+    assertTrue(!deadline.isBefore(before.plus(JOB)) && deadline.isBefore(before.plus(JOB).plusSeconds(60)))
+    val seenByBob = service.boardFor(bob, QuestOrigin.BLACKBOARD).single()
+    assertTrue(seenByBob.assigned && seenByBob.taken)
+    assertEquals(150, seenByBob.stake)
+  }
+
+  @Test
+  fun `dropping an assigned quest fails it for the poster and tells its source`() {
+    val questId = postAssigned()
+    service.assign(alice, questId)
+
+    assertTrue(service.abandon(alice, questId))
+
+    assertEquals(QuestStatus.FAILED, quests.findById(questId).get().status)
+    assertEquals(listOf(AssignedQuestDroppedEvent(questId, alice)), published.stream(AssignedQuestDroppedEvent::class.java).toList())
+  }
+
+  private fun postAssigned(): Long {
+    val draft = QuestDraft(
+      origin = QuestOrigin.BLACKBOARD,
+      title = TextRef("QUEST_TRANSPORT_TITLE"),
+      suggestedLevel = 20,
+      deadline = Instant.now().plus(Duration.ofDays(3)),
+      objectives = emptyList(),
+      rewards = listOf(QuestReward(QuestReward.Kind.COINS, 500)),
+      poster = QuestDraft.Poster(poster, "Poster"),
+      assigned = true,
+      stake = 150,
+      jobTime = JOB,
+    )
+
+    return service.create(draft).id
+  }
+
   private fun postDeliveryOf(required: Int): Long {
     val draft = QuestDraft(
       origin = QuestOrigin.BLACKBOARD,
@@ -421,5 +465,6 @@ class QuestServiceTest {
     const val WOLF = 3L
     val TEMPLE_KEEPER = WorldTarget.townsfolk(4_000_012)
     const val BEAR = 4L
+    val JOB: Duration = Duration.ofHours(2)
   }
 }
