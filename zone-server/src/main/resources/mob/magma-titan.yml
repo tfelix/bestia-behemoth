@@ -45,6 +45,7 @@ temperature-min: 0
 temperature-max: 60
 comfort-min: -1
 comfort-max: 60
+weather: { likes: [CLEAR], dislikes: [RAIN, HEAVY_RAIN, THUNDERSTORM, SNOW, BLIZZARD] }
 spawn-weight: 100
 boss: true
 status-immunities: [STUN, FROZEN, STONING, FEARED, CONFUSED, CONTROLLED]

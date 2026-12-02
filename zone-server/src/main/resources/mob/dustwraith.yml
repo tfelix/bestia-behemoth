@@ -40,6 +40,7 @@ temperature-min: -20
 temperature-max: 48
 comfort-min: -22
 comfort-max: 15
+weather: { likes: [SANDSTORM] }
 spawn-weight: 100
 equip-slots: [GARMENT]
 armor-types: [CLOTH, LIGHT]

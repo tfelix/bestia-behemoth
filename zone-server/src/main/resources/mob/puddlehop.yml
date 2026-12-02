@@ -42,6 +42,7 @@ temperature-min: -10
 temperature-max: 40
 comfort-min: -3
 comfort-max: 24
+weather: { likes: [RAIN, HEAVY_RAIN] }
 spawn-weight: 100
 equip-slots: [HEAD_UPPER, ARMOR, ACCESSORY_1, ACCESSORY_2]
 armor-types: [LIGHT, MEDIUM]

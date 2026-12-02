@@ -45,6 +45,7 @@ learnset:
 habitat: [LAKE, RIPARIAN]
 temperature-min: -10
 temperature-max: 40
+weather: { likes: [RAIN, FOG] }
 spawn-weight: 100
 boss: true
 status-immunities: [STUN, FROZEN, STONING, FEARED, CONFUSED, CONTROLLED]
