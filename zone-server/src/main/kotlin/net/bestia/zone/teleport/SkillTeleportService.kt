@@ -23,9 +23,9 @@ import net.bestia.zone.movement.ecs.Path
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.movement.ecs.Teleporting
 import net.bestia.zone.persistence.AsyncJobExecutor
+import net.bestia.zone.teleport.disturbance.FarLanding
 import net.bestia.zone.travel.Journey
 import net.bestia.zone.util.EntityId
-import net.bestia.zone.world.disturbance.FarLanding
 import org.springframework.stereotype.Service
 import kotlin.math.roundToInt
 

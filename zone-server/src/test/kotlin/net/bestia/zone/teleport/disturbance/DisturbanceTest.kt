@@ -1,4 +1,4 @@
-package net.bestia.zone.world.disturbance
+package net.bestia.zone.teleport.disturbance
 
 import io.mockk.every
 import io.mockk.mockk

@@ -1,4 +1,4 @@
-package net.bestia.zone.world.disturbance
+package net.bestia.zone.teleport.disturbance
 
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.world.mana.ManaTier
