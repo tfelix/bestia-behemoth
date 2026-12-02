@@ -65,6 +65,10 @@ func _ready() -> void:
 	tabs.add_child(_build_video_tab())
 	tabs.add_child(_build_keys_tab())
 	tabs.add_child(_build_privacy_tab())
+	# Hints belong to a master, so the tab only exists in the game.
+	var coach := TutorialCoach.get_instance()
+	if coach != null:
+		tabs.add_child(_build_tutorial_tab(coach))
 	column.add_child(tabs)
 
 	_back_button = Button.new()
@@ -164,6 +168,31 @@ func _build_privacy_tab() -> Control:
 		SettingsManager.save()
 	)
 	grid.add_child(crash_reports)
+	return tab
+
+
+func _build_tutorial_tab(coach: TutorialCoach) -> Control:
+	var tab := _tab("Tutorial")
+	var grid := _grid()
+	tab.add_child(grid)
+
+	grid.add_child(_name_label("Show tutorial hints"))
+	var hints := _toggle(coach.hints_enabled())
+	hints.toggled.connect(coach.set_hints_enabled)
+	grid.add_child(hints)
+	# The master is not known yet when the menu is built, so the switch reads its state each time it is shown.
+	tab.visibility_changed.connect(func() -> void: hints.set_pressed_no_signal(coach.hints_enabled()))
+
+	grid.add_child(_name_label("Seen them all"))
+	var reset := Button.new()
+	reset.text = "Show all hints again"
+	reset.tooltip_text = "Every hint shows again when its moment comes."
+	reset.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	reset.pressed.connect(func() -> void:
+		coach.reset_hints()
+		hints.set_pressed_no_signal(true)
+	)
+	grid.add_child(reset)
 	return tab
 
 
