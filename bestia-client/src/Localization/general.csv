@@ -1789,6 +1789,8 @@ QUEST_TRANSPORT_TITLE,Carry {amount} {item} to {town}
 QUEST_BOUNTY_SPECIES_TITLE,Hunt {amount} {species} around {town}
 QUEST_BOUNTY_LAIR_TITLE,Bring down {species} in its lair
 QUEST_BOUNTY_OUTLAW_TITLE,Bounty on the outlaw {name}
+QUEST_BODYGUARD_TITLE,Guard {name} on the road to {town}
+QUEST_BODYGUARD_ARRIVE,Keep {name} alive until they reach {town}, and be close by when they do
 QUEST_BOUNTY_OUTLAW_OBJECTIVE,Kill {name} while they carry the Dishonored or the Thief mark
 QUEST_TRANSPORT_CARRY,Bring the sealed crate to the board or post office of {town}
 QUEST_NOVITIATE_TITLE_CHAOS,The Novitiate of Chaos
@@ -1833,6 +1835,7 @@ BLACKBOARD_KIND_TRANSPORT,Transport
 BLACKBOARD_KIND_BOUNTY,Bounty
 BLACKBOARD_KIND_BOSS,World boss
 BLACKBOARD_KIND_OUTLAW,Outlaw
+BLACKBOARD_KIND_BODYGUARD,Bodyguard
 BLACKBOARD_POST_OUTLAW,Master
 BLACKBOARD_POST_BOSS,Boss
 BLACKBOARD_POST_ALONE,One hunter
