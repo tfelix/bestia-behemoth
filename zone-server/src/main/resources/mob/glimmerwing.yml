@@ -43,6 +43,8 @@ learnset:
 habitat: [TROPICAL_RAINFOREST, TROPICAL_SEASONAL_FOREST]
 temperature-min: 15
 temperature-max: 40
+comfort-min: 8
+comfort-max: 30
 spawn-weight: 100
 equip-slots: [HEAD_UPPER, ARMOR, ACCESSORY_1, ACCESSORY_2]
 armor-types: [LIGHT, MEDIUM]

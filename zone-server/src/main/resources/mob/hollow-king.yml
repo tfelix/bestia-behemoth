@@ -35,6 +35,8 @@ learnset:
   - { skill: bleeding_wound, level: 88, active: true }
   - { skill: grave_tide, level: 100, active: true }
 habitat: []
+comfort-min: -17
+comfort-max: 29
 spawn-weight: 100
 boss: true
 status-immunities: [STUN, FROZEN, STONING, FEARED, CONFUSED, CONTROLLED]
