@@ -280,6 +280,14 @@ func _update_exp(exp: int, required_exp_next_level: int) -> void:
 	_portrait.tooltip_text = "EXP %s / %s" % [_group_digits(exp), _group_digits(required_exp_next_level)]
 
 
+## What tutorial hints may point at: the vitals, the weight, and each menu button as `menu_<name>`.
+func tutorial_targets() -> Dictionary[StringName, Control]:
+	var targets: Dictionary[StringName, Control] = {&"vitals": _health_bar.get_parent(), &"weight": _weight_label}
+	for button_name: String in _MENU_HOTKEYS:
+		targets[StringName("menu_" + button_name.to_lower())] = _menu.get_node(button_name)
+	return targets
+
+
 func _name_hotkeys_in_tooltips() -> void:
 	for button_name in _MENU_HOTKEYS:
 		var hotkey := Hotkeys.label_of(_MENU_HOTKEYS[button_name])

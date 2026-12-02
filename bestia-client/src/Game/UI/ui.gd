@@ -49,6 +49,7 @@ const _BASIC_SKILL_PRIMER := "BASIC_SKILL_PRIMER"
 @onready var _mark_delete_popup: MarkDeletePopup = $MarkDeletePopup
 @onready var _obtained_items: ObtainedItems = $ObtainedItems
 @onready var _item_info_popup: ItemInfoPopup = $ItemInfoPopup
+@onready var _tutorial_coach: TutorialCoach = $TutorialCoach
 
 ## Item ids of the map charts, from items.yml. The minimap exists exactly while one of these is carried.
 const _CHART_ENABLING_ITEM_IDS := [21]
@@ -322,6 +323,13 @@ func _ready() -> void:
 	_chat.item_hover_ended.connect(_item_info_popup.hide)
 
 	DialogManager.show_local_once(_BASIC_SKILL_PRIMER)
+	_register_tutorial_targets()
+
+
+func _register_tutorial_targets() -> void:
+	var targets := _master_profile.tutorial_targets()
+	for target_id in targets:
+		_tutorial_coach.register_target(target_id, targets[target_id])
 
 
 func _unhandled_input(event: InputEvent) -> void:
