@@ -44,6 +44,8 @@ learnset:
 habitat: [GRASSLAND, BADLANDS, ALPINE]
 temperature-min: -25
 temperature-max: 42
+comfort-min: -21
+comfort-max: 28
 spawn-weight: 100
 equip-slots: [HEAD_UPPER, HEAD_MID, ARMOR, GARMENT, FOOTGEAR, RIGHT_HAND, LEFT_HAND, ACCESSORY_1, ACCESSORY_2]
 armor-types: [CLOTH, LIGHT, MEDIUM, HEAVY]

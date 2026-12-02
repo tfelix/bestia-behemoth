@@ -45,6 +45,8 @@ learnset:
 habitat: [TROPICAL_SEASONAL_FOREST]
 temperature-min: 15
 temperature-max: 40
+comfort-min: 0
+comfort-max: 24
 spawn-weight: 30
 equip-slots: [HEAD_UPPER, ARMOR, GARMENT, ACCESSORY_1, ACCESSORY_2]
 armor-types: [CLOTH, LIGHT, MEDIUM, HEAVY]

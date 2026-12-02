@@ -44,6 +44,8 @@ learnset:
 habitat: [TAIGA]
 temperature-min: -25
 temperature-max: 15
+comfort-min: -13
+comfort-max: 3
 spawn-weight: 100
 equip-slots: [HEAD_UPPER, GARMENT, ACCESSORY_1, ACCESSORY_2]
 armor-types: [CLOTH]

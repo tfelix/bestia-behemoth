@@ -35,6 +35,8 @@ learnset:
   - { skill: bleeding_wound, level: 88, active: true }
   - { skill: ultima, level: 100 }
 habitat: []
+comfort-min: -10
+comfort-max: 30
 spawn-weight: 100
 corrupted-only: true
 equip-slots: [GARMENT]

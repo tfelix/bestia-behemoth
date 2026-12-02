@@ -45,6 +45,8 @@ learnset:
 habitat: [GEOTHERMAL_BASIN, LAKE]
 temperature-min: -10
 temperature-max: 50
+comfort-min: 1
+comfort-max: 41
 spawn-weight: 100
 equip-slots: [HEAD_UPPER, ARMOR, ACCESSORY_1, ACCESSORY_2]
 armor-types: [LIGHT, MEDIUM]

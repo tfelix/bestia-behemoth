@@ -44,6 +44,8 @@ learnset:
 habitat: [TUNDRA, TAIGA]
 temperature-min: -30
 temperature-max: 15
+comfort-min: -19
+comfort-max: 3
 spawn-weight: 100
 boss: true
 status-immunities: [STUN, FROZEN, STONING, FEARED, CONFUSED, CONTROLLED]

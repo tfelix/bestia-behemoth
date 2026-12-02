@@ -38,6 +38,8 @@ learnset:
 habitat: [VOLCANIC_FIELD, GEOTHERMAL_BASIN]
 temperature-min: 0
 temperature-max: 60
+comfort-min: 6
+comfort-max: 60
 spawn-weight: 100
 equip-slots: [GARMENT]
 armor-types: [CLOTH, LIGHT]
