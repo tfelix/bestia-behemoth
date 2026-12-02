@@ -14,9 +14,15 @@ namespace BestiaBehemothClient.Bnet.Message.Entity
     /// <summary>The item worn in the light-source slot burns. Decided by the server, which burns it down.</summary>
     [Export] public bool LightLit { get; set; }
 
+    /// <summary>A Luminance enchantment's light in metres, night and day; 0 for none.</summary>
+    [Export] public int GlowMetres { get; set; }
+
     public static WornGearComponentSMSG FromProto(ulong entityId, global::Bnet.WornGearComponentSMSG protoWornGear)
     {
-      var wornGear = new WornGearComponentSMSG { EntityId = entityId, LightLit = protoWornGear.LightLit };
+      var wornGear = new WornGearComponentSMSG
+      {
+        EntityId = entityId, LightLit = protoWornGear.LightLit, GlowMetres = (int)protoWornGear.GlowMetres
+      };
       foreach (var item in protoWornGear.Items)
       {
         wornGear.ItemIds.Add((int)item.ItemId);
@@ -26,7 +32,7 @@ namespace BestiaBehemothClient.Bnet.Message.Entity
 
     public override string ToString()
     {
-      return $"WornGearComponentSMSG(EntityId={EntityId}, ItemIds=[{string.Join(", ", ItemIds)}], LightLit={LightLit})";
+      return $"WornGearComponentSMSG(EntityId={EntityId}, ItemIds=[{string.Join(", ", ItemIds)}], LightLit={LightLit}, GlowMetres={GlowMetres})";
     }
   }
 }

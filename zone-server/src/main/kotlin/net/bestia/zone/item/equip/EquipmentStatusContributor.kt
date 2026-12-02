@@ -50,9 +50,26 @@ class EquipmentStatusContributor(
     context.wornArmorTypes = worn.values.mapNotNull { templates.templateOf(it.itemId)?.armorType }
 
     context.potencyFocus += focusOf(context.heldWeaponType) + focusOf(context.offHandWeaponType)
+    applyWornEnchantments(worn, context)
     applyEnchantmentsOf(rightHand, context)
 
     essences.applyTo(context, worn.values)
+  }
+
+  /**
+   * Every slot: an Altar enchantment works wherever the item it fits is worn. Before the weapon hand's, so a passing
+   * endow overrides a brand's element for as long as it lasts.
+   */
+  private fun applyWornEnchantments(
+    worn: Map<EquipmentSlot, Equipment.EquippedItem>,
+    context: StatusValueRecalcContext,
+  ) {
+    val now = clock.instant()
+    for ((slot, item) in worn) {
+      item.enchantments
+        .filterNot { it.hasEnded(now) }
+        .forEach { enchantmentScripts.of(it.enchantment).onWornRecalc(context, it, slot) }
+    }
   }
 
   /** Only the weapon hand: an endow is on the blade that strikes, not on a shield or a second blade. */

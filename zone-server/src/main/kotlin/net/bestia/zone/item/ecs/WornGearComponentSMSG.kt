@@ -8,7 +8,8 @@ import net.bestia.zone.message.EntitySMSG
 data class WornGearComponentSMSG(
   override val entityId: Long,
   val items: List<Pair<Int, Int>>,
-  val lightLit: Boolean = false
+  val lightLit: Boolean = false,
+  val glowMetres: Int = 0,
 ) : EntitySMSG {
 
   override fun writeTo(update: StateBatchSmsgProto.EntityUpdate.Builder) {
@@ -17,6 +18,7 @@ data class WornGearComponentSMSG(
         WornGearComponentSMSGProto.WornItem.newBuilder().setSlot(slot).setItemId(itemId).build()
       })
       .setLightLit(lightLit)
+      .setGlowMetres(glowMetres)
       .build()
 
     update.addComponents(StateBatchSmsgProto.ComponentDelta.newBuilder().setWornGear(wornGear))

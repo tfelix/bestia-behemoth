@@ -28,6 +28,8 @@ var _worn_gear: WornGearComponentSMSG = null
 var _parts: MasterParts = null
 ## Made on the first light worn, then kept and only switched, since a torch is put on every evening.
 var _carried_light: CarriedLight = null
+## A Luminance enchantment's light, made on the first one worn.
+var _glow: LuminanceGlow = null
 ## The emote this body is showing, so IDLE can stand it back up rather than snap.
 var _emote_clips: EmoteClips = null
 
@@ -96,6 +98,7 @@ func _apply_worn_gear() -> void:
 			light = item
 	_parts.wear(parts, hide_hair)
 	_carry_light(light)
+	_glow = LuminanceGlow.shown_on(self, _glow, _worn_gear.GlowMetres)
 
 
 func _carry_light(light: ItemResource) -> void:

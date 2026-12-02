@@ -5,6 +5,8 @@ package bnet;
 option java_package = "net.bestia.bnet.proto";
 option java_outer_classname = "CraftableRecipesSmsgProto";
 
+import "messages/component/held_item_enchantment.proto";
+
 /**
  * What the player can make here, right now: every known skill's recipes for the station in range, or
  * the ones that need no station (Handiwork) when none is.
@@ -115,6 +117,10 @@ message CraftableRecipe {
   // For ETCH_ESSENCE, the highest Bestia level it binds at success_permille; each level above costs 5%.
   // 2147483647 when no level is too high, 0 for every other recipe.
   uint32 reliable_bestia_level = 11;
+
+  // For BIND_ENCHANTMENT, what it binds and at which tier, named the way the bound item's detail names it. Unset for
+  // every other recipe.
+  HeldItemEnchantment binds = 12;
 }
 
 message RecipeInput {

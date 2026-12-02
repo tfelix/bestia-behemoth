@@ -15,8 +15,11 @@ namespace BestiaBehemothClient.Bnet.Message.Entity
     /// <summary><c>Time.GetTicksMsec()</c> at its end; 0 for an enchantment without an end.</summary>
     [Export] public ulong EndsAtMsec { get; set; }
 
-    /// <summary>The element an endow lends the weapon, like <c>"FIRE"</c>; empty for anything else.</summary>
+    /// <summary>The element an endow or a brand lends the weapon, like <c>"FIRE"</c>; empty for anything else.</summary>
     [Export] public string Element { get; set; } = "";
+
+    /// <summary>An Altar enchantment's points, which name its crystal tier; 0 for any other.</summary>
+    [Export] public uint Points { get; set; }
 
     public static HeldItemEnchantment FromProto(global::Bnet.HeldItemEnchantment proto)
     {
@@ -26,7 +29,7 @@ namespace BestiaBehemothClient.Bnet.Message.Entity
 
       return new HeldItemEnchantment
       {
-        EnchantmentId = proto.EnchantmentId, EndsAtMsec = endsAtMsec, Element = proto.Element
+        EnchantmentId = proto.EnchantmentId, EndsAtMsec = endsAtMsec, Element = proto.Element, Points = proto.Points
       };
     }
 

@@ -25,14 +25,14 @@ namespace Bnet {
       byte[] descriptorData = global::System.Convert.FromBase64String(
           string.Concat(
             "Ci5tZXNzYWdlcy9jb21wb25lbnQvaGVsZF9pdGVtX2VuY2hhbnRtZW50LnBy",
-            "b3RvEgRibmV0IlkKE0hlbGRJdGVtRW5jaGFudG1lbnQSFgoOZW5jaGFudG1l",
+            "b3RvEgRibmV0ImkKE0hlbGRJdGVtRW5jaGFudG1lbnQSFgoOZW5jaGFudG1l",
             "bnRfaWQYASABKA0SGQoRcmVtYWluaW5nX3NlY29uZHMYAiABKAISDwoHZWxl",
-            "bWVudBgDIAEoCUIxChVuZXQuYmVzdGlhLmJuZXQucHJvdG9CGEhlbGRJdGVt",
-            "RW5jaGFudG1lbnRQcm90b2IGcHJvdG8z"));
+            "bWVudBgDIAEoCRIOCgZwb2ludHMYBCABKA1CMQoVbmV0LmJlc3RpYS5ibmV0",
+            "LnByb3RvQhhIZWxkSXRlbUVuY2hhbnRtZW50UHJvdG9iBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.HeldItemEnchantment), global::Bnet.HeldItemEnchantment.Parser, new[]{ "EnchantmentId", "RemainingSeconds", "Element" }, null, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.HeldItemEnchantment), global::Bnet.HeldItemEnchantment.Parser, new[]{ "EnchantmentId", "RemainingSeconds", "Element", "Points" }, null, null, null, null)
           }));
     }
     #endregion
@@ -80,6 +80,7 @@ namespace Bnet {
       enchantmentId_ = other.enchantmentId_;
       remainingSeconds_ = other.remainingSeconds_;
       element_ = other.element_;
+      points_ = other.points_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -120,7 +121,8 @@ namespace Bnet {
     public const int ElementFieldNumber = 3;
     private string element_ = "";
     /// <summary>
-    /// The element an endow lends the weapon, as the server's Element name like "FIRE"; empty for anything else.
+    /// The element an endow or an Elemental Brand lends the weapon, as the server's Element name like "FIRE"; empty for
+    /// anything else.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -128,6 +130,22 @@ namespace Bnet {
       get { return element_; }
       set {
         element_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "points" field.</summary>
+    public const int PointsFieldNumber = 4;
+    private uint points_;
+    /// <summary>
+    /// An Altar enchantment's points, which name its crystal tier: 3 Blue, 5 Yellow, 8 Red, 11 Blackstar, 15 Eternity,
+    /// 20 Riftborn. 0 for any other enchantment.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint Points {
+      get { return points_; }
+      set {
+        points_ = value;
       }
     }
 
@@ -149,6 +167,7 @@ namespace Bnet {
       if (EnchantmentId != other.EnchantmentId) return false;
       if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(RemainingSeconds, other.RemainingSeconds)) return false;
       if (Element != other.Element) return false;
+      if (Points != other.Points) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -159,6 +178,7 @@ namespace Bnet {
       if (EnchantmentId != 0) hash ^= EnchantmentId.GetHashCode();
       if (RemainingSeconds != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(RemainingSeconds);
       if (Element.Length != 0) hash ^= Element.GetHashCode();
+      if (Points != 0) hash ^= Points.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -189,6 +209,10 @@ namespace Bnet {
         output.WriteRawTag(26);
         output.WriteString(Element);
       }
+      if (Points != 0) {
+        output.WriteRawTag(32);
+        output.WriteUInt32(Points);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -211,6 +235,10 @@ namespace Bnet {
         output.WriteRawTag(26);
         output.WriteString(Element);
       }
+      if (Points != 0) {
+        output.WriteRawTag(32);
+        output.WriteUInt32(Points);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -229,6 +257,9 @@ namespace Bnet {
       }
       if (Element.Length != 0) {
         size += 1 + pb::CodedOutputStream.ComputeStringSize(Element);
+      }
+      if (Points != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(Points);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -250,6 +281,9 @@ namespace Bnet {
       }
       if (other.Element.Length != 0) {
         Element = other.Element;
+      }
+      if (other.Points != 0) {
+        Points = other.Points;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -282,6 +316,10 @@ namespace Bnet {
             Element = input.ReadString();
             break;
           }
+          case 32: {
+            Points = input.ReadUInt32();
+            break;
+          }
         }
       }
     #endif
@@ -311,6 +349,10 @@ namespace Bnet {
           }
           case 26: {
             Element = input.ReadString();
+            break;
+          }
+          case 32: {
+            Points = input.ReadUInt32();
             break;
           }
         }

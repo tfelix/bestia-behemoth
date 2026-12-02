@@ -128,7 +128,9 @@ class PropDeathDivergenceSystem(
     if (kind != StaticEntityKind.TREE && kind != StaticEntityKind.BLIGHTED_TREE) return 0
     val feller = world.get(propId, TakenDamage::class)?.topSource() ?: return 0
     val level = lumberjackId?.let { OwnerSkills.levelOf(world, feller, it) } ?: 0
+    // A Bountiful hatchet adds its own chance of the stack again.
+    val bountiful = world.get(feller, CombatStats::class)?.values?.toolPercent(ToolTerm.DOUBLE_YIELD_CHANCE) ?: 0
 
-    return LUMBERJACK_DROP_PERCENT_PER_LEVEL * level
+    return LUMBERJACK_DROP_PERCENT_PER_LEVEL * level + bountiful
   }
 }

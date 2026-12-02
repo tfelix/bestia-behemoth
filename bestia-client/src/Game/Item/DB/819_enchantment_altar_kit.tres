@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemResource" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Game/Item/item_resource.gd" id="1_script"]
+[ext_resource type="Script" path="res://Game/Item/UseScripts/enchantment_altar_kit_use.gd" id="2_kit_use"]
+
+[resource]
+script = ExtResource("1_script")
+item_id = 819
+name_key = "ENCHANTMENT_ALTAR_KIT"
+description_key = "ENCHANTMENT_ALTAR_KIT_DESC"
+weight = 1200
+item_script = ExtResource("2_kit_use")

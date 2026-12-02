@@ -187,6 +187,16 @@ tasks.register('genGearRecipes', JavaExec) {
     dependsOn 'testClasses'
 }
 
+tasks.register('genEnchantRecipes', JavaExec) {
+    group = 'other'
+    description = 'Regenerates src/main/resources/enchant_recipes.yml, the Magic Artisan bindings, from AltarEnchantment.'
+    mainClass = 'net.bestia.zone.crafting.enchant.EnchantRecipeGenerator'
+    classpath = sourceSets.test.runtimeClasspath
+    javaLauncher = javaToolchains.launcherFor(java.toolchain)
+    args = [layout.projectDirectory.file('src/main/resources/enchant_recipes.yml').asFile.absolutePath]
+    dependsOn 'testClasses'
+}
+
 /**
  * Exports the per-species facts the client decides things with - its equipment slot and armor type masks,
  * whether it may be fought at all, whether its AI profile hunts on sight, its levels and its loot - into the

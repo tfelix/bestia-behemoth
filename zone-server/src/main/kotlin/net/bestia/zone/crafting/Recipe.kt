@@ -1,6 +1,8 @@
 package net.bestia.zone.crafting
 
 import net.bestia.zone.entity.StaticEntityKind
+import net.bestia.zone.item.enchant.AltarEnchantment
+import net.bestia.zone.item.enchant.AltarTier
 
 /**
  * One thing a crafter can do at a station, loaded from `recipes.yml`.
@@ -49,6 +51,10 @@ data class Recipe(
    * [CraftBonusService.successChance] adds those and clamps the total, so the base never has to.
    */
   val baseSuccessChance: Float
+,
+
+  /** Set only for [RecipeEffect.BIND_ENCHANTMENT]: what it binds, and at which crystal tier. */
+  val binding: Binding? = null,
 ) {
 
   init {
@@ -66,6 +72,10 @@ data class Recipe(
       require(output == null) { "Recipe $identifier is $effect and must not declare an output" }
     }
 
+    require((effect == RecipeEffect.BIND_ENCHANTMENT) == (binding != null)) {
+      "Recipe $identifier declares a binding if and only if it is BIND_ENCHANTMENT"
+    }
+
     if (effect == RecipeEffect.ETCH_ESSENCE) {
       require(inputs.firstOrNull()?.amount == 1) { "Recipe $identifier etches exactly one cut gem, named first" }
       require(inputs.size <= MAX_ETCH_INPUTS) { "Recipe $identifier etches with a gem and at most one crystal" }
@@ -78,6 +88,12 @@ data class Recipe(
   /** Whether the target is one of the crafter's Bestias rather than a held item. */
   val etches: Boolean get() = effect == RecipeEffect.ETCH_ESSENCE
 
+  /** Whether it binds an Altar enchantment into an item it holds while it runs. */
+  val binds: Boolean get() = effect == RecipeEffect.BIND_ENCHANTMENT
+
+  /** An etching and a binding are started at their station and run on their own, not in the crafter's hands. */
+  val runsOnItsOwn: Boolean get() = etches || binds
+
   /** The cut gem an etching binds the Bestia into: always the first input. */
   val etchedGemId: Long get() = inputs.first().itemId
 
@@ -89,6 +105,9 @@ data class Recipe(
     get() {
       return inputs.groupBy({ it.itemId }, { it.amount }).mapValues { (_, amounts) -> amounts.sum() }
     }
+
+  /** An Altar binding: the enchantment and the crystal tier it is bound at. */
+  data class Binding(val enchantment: AltarEnchantment, val tier: AltarTier)
 
   data class ItemStack(val itemId: Long, val amount: Int) {
     init {

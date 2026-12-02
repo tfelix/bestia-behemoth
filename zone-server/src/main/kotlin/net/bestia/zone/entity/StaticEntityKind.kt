@@ -252,7 +252,10 @@ enum class StaticEntityKind {
   ATONEMENT_SHRINE,
 
   /** An Artificer's Mana Harvester: grows mana crystals out of mana dust and the mana in the air, see `artificer`. */
-  MANA_HARVESTER;
+  MANA_HARVESTER,
+
+  /** A Magic Artisan's Enchantment Altar, where an item is bound with a permanent enchantment, see `artificer`. */
+  ENCHANTMENT_ALTAR;
 
   /** A scar the mana left, which nothing may break. */
   val isOmen: Boolean get() = name.startsWith("OMEN_")
