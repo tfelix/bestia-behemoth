@@ -6,9 +6,14 @@ package net.bestia.zone.entity.observe
  */
 data class WorldTarget(val kind: Kind, val key: String) {
 
-  enum class Kind { PROP, POI, TOWNSFOLK, GRAVE, CACHE, SETTLEMENT, ENVOY, TEMPLE, LAIR }
+  enum class Kind { PROP, POI, TOWNSFOLK, GRAVE, CACHE, SETTLEMENT, ENVOY, TEMPLE, LAIR, MASTER }
 
   companion object {
+
+    /** A player's master, by its master id. */
+    fun master(masterId: Long): WorldTarget {
+      return WorldTarget(Kind.MASTER, masterId.toString())
+    }
 
     /** A world boss, by the feature id of the lair it lives in. */
     fun lair(featureId: Long): WorldTarget {
