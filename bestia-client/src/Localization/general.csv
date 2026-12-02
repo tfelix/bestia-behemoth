@@ -1772,10 +1772,6 @@ BREEDING_FARM_FATHER,Male
 BREEDING_FARM_START,Breed
 BREEDING_FARM_RELEASE,Release pair
 BREEDING_TAKE_EGG,Take egg
-INCUBATOR_EMPTY,The incubator is empty.
-INCUBATOR_PLACE_EGG,Put in egg
-INCUBATOR_NO_EGGS,You carry no bestia egg.
-INCUBATOR_WAITING_FOR_SLOT,The egg is ready. Free a bestia slot and it hatches.
 SUCCESS_BREEDING_EGG_LAID,Your Breeding Farm laid an egg.
 SUCCESS_BESTIA_HATCHED,An egg hatched. Your new bestia waits next to the Incubator.
 SUCCESS_STAMINA_TIRED,"You are tired, and walk slower. Rest or eat to recover stamina."
@@ -2014,3 +2010,4 @@ ERROR_ALTAR_ITEM_DOES_NOT_FIT,That enchantment cannot be bound into that kind of
 ERROR_ALTAR_ITEM_LEVEL_TOO_LOW,This crystal binds only into an item of level %s or higher.
 ERROR_ALTAR_BUSY,Another item is being bound at this Altar. Wait until it is done.
 DEVICE_TITLE_MANA_HARVESTER,Mana Harvester
+DEVICE_TITLE_INCUBATOR,Incubator

@@ -38,7 +38,7 @@ namespace Bnet {
   }
   #region Messages
   /// <summary>
-  /// Takes the egg out of a Breeding Farm or an Incubator into the master's bag.
+  /// Takes the egg out of a Breeding Farm into the master's bag. An Incubator's egg comes out through DeviceTakeCMSG.
   /// </summary>
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class TakeEggCMSG : pb::IMessage<TakeEggCMSG>
