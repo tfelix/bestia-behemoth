@@ -2144,6 +2144,18 @@ func is_ready_to_send() -> bool:
 	return _connection_state == ConnectionState.CONNECTED_AUTHED
 
 
+## The signed-in account, from the login token's subject. Unlike [member account_id] it is known in the menus, before
+## a master enters the world. Empty before a login.
+func login_account_key() -> String:
+	var parts := _login_token.split(".")
+	if parts.size() != 3:
+		return ""
+	var payload := parts[1].replace("-", "+").replace("_", "/")
+	payload += "=".repeat((4 - payload.length() % 4) % 4)
+	var claims = JSON.parse_string(Marshalls.base64_to_utf8(payload))
+	return str(claims.get("sub", "")) if claims is Dictionary else ""
+
+
 func current_master_key() -> String:
 	if ConnectionManager.selected_master_info == null:
 		return ""

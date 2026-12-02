@@ -110,11 +110,19 @@ custom_minimum_size = Vector2(296, 0)
 layout_mode = 2
 autowrap_mode = 3
 
-[node name="GotIt" type="Button" parent="HintCard/Layout"]
+[node name="Buttons" type="HBoxContainer" parent="HintCard/Layout"]
+layout_mode = 2
+alignment = 2
+theme_override_constants/separation = 8
+
+[node name="No" type="Button" parent="HintCard/Layout/Buttons"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="GotIt" type="Button" parent="HintCard/Layout/Buttons"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 8
-text = "Got it"
 
 [node name="FirstStepsTriggers" type="Node" parent="."]
 script = ExtResource("9_first")
