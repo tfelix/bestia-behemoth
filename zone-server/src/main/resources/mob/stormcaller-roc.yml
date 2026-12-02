@@ -44,6 +44,7 @@ learnset:
 habitat: [ALPINE]
 temperature-min: -25
 temperature-max: 12
+weather: { likes: [THUNDERSTORM, TORNADO] }
 spawn-weight: 100
 boss: true
 status-immunities: [STUN, FROZEN, STONING, FEARED, CONFUSED, CONTROLLED]

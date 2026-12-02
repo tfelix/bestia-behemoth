@@ -47,6 +47,7 @@ temperature-min: -5
 temperature-max: 38
 comfort-min: -16
 comfort-max: 20
+weather: { likes: [THUNDERSTORM] }
 spawn-weight: 100
 equip-slots: [HEAD_UPPER, GARMENT, ACCESSORY_1, ACCESSORY_2]
 armor-types: [CLOTH, LIGHT]

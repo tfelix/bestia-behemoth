@@ -43,6 +43,7 @@ learnset:
 habitat: [TROPICAL_SEASONAL_FOREST]
 temperature-min: 15
 temperature-max: 40
+weather: { likes: [CLEAR], dislikes: [RAIN, HEAVY_RAIN, THUNDERSTORM, SNOW, BLIZZARD] }
 spawn-weight: 100
 boss: true
 status-immunities: [STUN, FROZEN, STONING, FEARED, CONFUSED, CONTROLLED]

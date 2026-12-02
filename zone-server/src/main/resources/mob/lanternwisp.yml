@@ -42,6 +42,7 @@ temperature-min: -10
 temperature-max: 38
 comfort-min: 5
 comfort-max: 34
+weather: { likes: [FOG] }
 spawn-weight: 100
 equip-slots: [GARMENT]
 armor-types: [CLOTH, LIGHT]

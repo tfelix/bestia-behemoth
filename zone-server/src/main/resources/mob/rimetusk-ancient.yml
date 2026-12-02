@@ -46,6 +46,7 @@ temperature-min: -40
 temperature-max: -5
 comfort-min: -23
 comfort-max: 1
+weather: { likes: [SNOW, BLIZZARD] }
 spawn-weight: 100
 boss: true
 status-immunities: [STUN, FROZEN, STONING, FEARED, CONFUSED, CONTROLLED]
