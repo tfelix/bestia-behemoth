@@ -27,6 +27,7 @@ var _selected_id: int = 0
 var _board: BlackboardSMSG
 var _post_item_id: int = 0
 var _post_days: int = 0
+var _post_is_transport := false
 
 var _title: Label
 var _notices: VBoxContainer
@@ -55,6 +56,13 @@ var _post_pay: Label
 var _post_fee: Label
 var _post_total: Label
 var _post_send: Button
+var _post_kind: OptionButton
+var _post_coins_label: Label
+var _post_destination_label: Label
+var _post_destination: OptionButton
+var _post_job_label: Label
+var _post_job_hours: SpinBox
+var _deliver: Button
 
 
 func _ready() -> void:
@@ -178,6 +186,11 @@ func _build_detail() -> VBoxContainer:
 	_hand_in.pressed.connect(_on_hand_in_pressed)
 	actions.add_child(_hand_in)
 
+	_deliver = Button.new()
+	_deliver.text = tr("BLACKBOARD_DELIVER")
+	_deliver.pressed.connect(func() -> void: _send_for_selected("deliver"))
+	actions.add_child(_deliver)
+
 	_drop = Button.new()
 	_drop.text = tr("BLACKBOARD_DROP")
 	_drop.pressed.connect(func() -> void:
@@ -207,6 +220,16 @@ func _build_form() -> VBoxContainer:
 	fields.add_theme_constant_override("h_separation", 8)
 	form.add_child(fields)
 
+	fields.add_child(UiStyle.label(tr("BLACKBOARD_POST_KIND"), 12, UiStyle.MUTED))
+	_post_kind = OptionButton.new()
+	_post_kind.add_item(tr("BLACKBOARD_KIND_GATHER"))
+	_post_kind.add_item(tr("BLACKBOARD_KIND_TRANSPORT"))
+	_post_kind.item_selected.connect(func(index: int) -> void:
+		_post_is_transport = index == 1
+		_show_kind_fields()
+	)
+	fields.add_child(_post_kind)
+
 	fields.add_child(UiStyle.label(tr("BLACKBOARD_POST_ITEM"), 12, UiStyle.MUTED))
 	# One cell for the name and its matches: a grid would shift every later row while the matches are hidden.
 	var item_cell := UiStyle.vbox(2)
@@ -228,9 +251,22 @@ func _build_form() -> VBoxContainer:
 	_post_amount = _spin_box()
 	fields.add_child(_post_amount)
 
-	fields.add_child(UiStyle.label(tr("BLACKBOARD_POST_COINS"), 12, UiStyle.MUTED))
+	_post_coins_label = UiStyle.label(tr("BLACKBOARD_POST_COINS"), 12, UiStyle.MUTED)
+	fields.add_child(_post_coins_label)
 	_post_coins = _spin_box()
 	fields.add_child(_post_coins)
+
+	_post_destination_label = UiStyle.label(tr("BLACKBOARD_POST_DESTINATION"), 12, UiStyle.MUTED)
+	fields.add_child(_post_destination_label)
+	_post_destination = OptionButton.new()
+	fields.add_child(_post_destination)
+
+	_post_job_label = UiStyle.label(tr("BLACKBOARD_POST_JOB_HOURS"), 12, UiStyle.MUTED)
+	fields.add_child(_post_job_label)
+	_post_job_hours = _spin_box()
+	_post_job_hours.max_value = 72
+	_post_job_hours.value = 6
+	fields.add_child(_post_job_hours)
 
 	fields.add_child(UiStyle.label(tr("BLACKBOARD_POST_RUNS"), 12, UiStyle.MUTED))
 	_post_runs = UiStyle.hbox(4)
@@ -286,6 +322,7 @@ func _on_opened(msg: BlackboardSMSG) -> void:
 	_post_amount.max_value = msg.MaxAmount
 	_post_coins.max_value = msg.MaxCoinsEach
 	_build_runs(msg.Runs)
+	_build_destinations(msg)
 	_show_notices(msg.Notices, player)
 	if not was_open:
 		_hide_form()
@@ -388,7 +425,9 @@ func _show(quest) -> void:
 	_withdraw.visible = quest.RoleName == "posted" and quest.StatusName == "open"
 	_sign.visible = quest.RoleName == "offered" and quest.StatusName == "open" and not quest.Taken
 	_drop.visible = signed
-	_hand_in.visible = signed and takes_work and _hand_in_amount(quest) > 0
+	var carries: bool = objective != null and objective.KindName == "carry"
+	_hand_in.visible = signed and takes_work and not carries and _hand_in_amount(quest) > 0
+	_deliver.visible = signed and takes_work and carries
 	_hand_in.text = tr("BLACKBOARD_HAND_IN") % _hand_in_amount(quest)
 	_carried.visible = signed and takes_work
 	_carried.text = tr("BLACKBOARD_CARRIED") % _carried_amount(quest)
@@ -456,7 +495,25 @@ func _show_form() -> void:
 	_post_item_id = 0
 	_post_name.text = ""
 	_post_matches.visible = false
+	_show_kind_fields()
+
+
+## A Transport's pay is one reward and it names a town and a job time; a Gather pays per unit.
+func _show_kind_fields() -> void:
+	_post_coins_label.text = tr("BLACKBOARD_POST_REWARD") if _post_is_transport else tr("BLACKBOARD_POST_COINS")
+	for field in [_post_destination_label, _post_destination, _post_job_label, _post_job_hours]:
+		field.visible = _post_is_transport
 	_update_cost()
+
+
+func _build_destinations(msg: BlackboardSMSG) -> void:
+	_post_destination.clear()
+	var towns: Array = msg.Destinations.keys().filter(func(settlement: int) -> bool: return settlement != msg.Settlement)
+	towns.sort_custom(func(a: int, b: int) -> bool: return msg.Destinations[a] < msg.Destinations[b])
+	for settlement in towns:
+		_post_destination.add_item(msg.Destinations[settlement], settlement)
+	# Goods are packed in the board's own town, so a board out in the wilds takes no Transport.
+	_post_kind.set_item_disabled(1, msg.Settlement == 0 or towns.is_empty())
 
 
 func _hide_form() -> void:
@@ -522,7 +579,7 @@ func _fee_percent() -> int:
 
 
 func _update_cost() -> void:
-	var pay := int(_post_amount.value) * int(_post_coins.value)
+	var pay := int(_post_coins.value) if _post_is_transport else int(_post_amount.value) * int(_post_coins.value)
 	var fee := QuestStyle.board_fee(pay, _fee_percent())
 	var held := inventory.gold() if inventory != null else 0
 
@@ -530,7 +587,8 @@ func _update_cost() -> void:
 	_post_fee.text = tr("BLACKBOARD_POST_FEE") % UiStyle.group_digits(fee)
 	_post_total.text = tr("BLACKBOARD_POST_TOTAL") % [UiStyle.group_digits(pay + fee), UiStyle.group_digits(held)]
 	_post_send.text = tr("BLACKBOARD_POST_SEND") % UiStyle.group_digits(pay + fee)
-	_post_send.disabled = _post_item_id == 0 or _post_days == 0 or pay + fee > held
+	var no_town: bool = _post_is_transport and _post_destination.selected < 0
+	_post_send.disabled = _post_item_id == 0 or _post_days == 0 or no_town or pay + fee > held
 
 
 func _on_post_pressed() -> void:
@@ -538,11 +596,17 @@ func _on_post_pressed() -> void:
 		return
 
 	var args = ConnectionManager.ScriptArgsCls.new()
-	args.SetText(ScriptArgKeys.ACTION, "post")
 	args.SetInt(ScriptArgKeys.ITEM_ID, _post_item_id)
 	args.SetInt(ScriptArgKeys.AMOUNT, int(_post_amount.value))
-	args.SetInt(ScriptArgKeys.COINS_EACH, int(_post_coins.value))
 	args.SetInt(ScriptArgKeys.DAYS, _post_days)
+	if _post_is_transport:
+		args.SetText(ScriptArgKeys.ACTION, "postTransport")
+		args.SetInt(ScriptArgKeys.DESTINATION, _post_destination.get_selected_id())
+		args.SetInt(ScriptArgKeys.REWARD, int(_post_coins.value))
+		args.SetInt(ScriptArgKeys.JOB_MINUTES, int(_post_job_hours.value) * 60)
+	else:
+		args.SetText(ScriptArgKeys.ACTION, "post")
+		args.SetInt(ScriptArgKeys.COINS_EACH, int(_post_coins.value))
 	ConnectionManager.interact_entity(_board_id, args)
 	_hide_form()
 
