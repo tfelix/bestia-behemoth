@@ -19,9 +19,9 @@ enum class AltarEnchantment(
   val riftborn: Boolean = false,
 ) {
   FIRE_BRAND(ItemEnchantmentId.ELEMENTAL_BRAND, AltarFit.WEAPON, "ember_core", Element.FIRE),
-  FROST_BRAND(ItemEnchantmentId.ELEMENTAL_BRAND, AltarFit.WEAPON, "frost_crystal", Element.WATER),
-  STORM_BRAND(ItemEnchantmentId.ELEMENTAL_BRAND, AltarFit.WEAPON, "storm_feather", Element.WIND),
-  STONE_BRAND(ItemEnchantmentId.ELEMENTAL_BRAND, AltarFit.WEAPON, "earth_crystal", Element.EARTH),
+  WATER_BRAND(ItemEnchantmentId.ELEMENTAL_BRAND, AltarFit.WEAPON, "frost_crystal", Element.WATER),
+  WIND_BRAND(ItemEnchantmentId.ELEMENTAL_BRAND, AltarFit.WEAPON, "storm_feather", Element.WIND),
+  EARTH_BRAND(ItemEnchantmentId.ELEMENTAL_BRAND, AltarFit.WEAPON, "earth_crystal", Element.EARTH),
   MANATHIRST(ItemEnchantmentId.MANATHIRST, AltarFit.WEAPON, "mana_herb"),
   SPELLSURGE(ItemEnchantmentId.SPELLSURGE, AltarFit.CASTER_WEAPON, "mana_ink"),
   EVERLASTING(ItemEnchantmentId.EVERLASTING, AltarFit.ANY_GEAR, "steel_ingot"),

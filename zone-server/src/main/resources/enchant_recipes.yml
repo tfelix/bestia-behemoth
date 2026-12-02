@@ -72,9 +72,9 @@ recipes:
     baseSuccessChance: 0.2
 
   - id: 616
-    identifier: BIND_FROST_BRAND_BLUE
+    identifier: BIND_WATER_BRAND_BLUE
     effect: BIND_ENCHANTMENT
-    binds: { enchantment: FROST_BRAND, tier: BLUE }
+    binds: { enchantment: WATER_BRAND, tier: BLUE }
     inputs:
       - { item: blue_mana_crystal, amount: 1 }
       - { item: blue_altar_focus, amount: 1 }
@@ -85,9 +85,9 @@ recipes:
     baseSuccessChance: 0.6
 
   - id: 617
-    identifier: BIND_FROST_BRAND_YELLOW
+    identifier: BIND_WATER_BRAND_YELLOW
     effect: BIND_ENCHANTMENT
-    binds: { enchantment: FROST_BRAND, tier: YELLOW }
+    binds: { enchantment: WATER_BRAND, tier: YELLOW }
     inputs:
       - { item: yellow_mana_crystal, amount: 1 }
       - { item: yellow_altar_focus, amount: 1 }
@@ -98,9 +98,9 @@ recipes:
     baseSuccessChance: 0.5
 
   - id: 618
-    identifier: BIND_FROST_BRAND_RED
+    identifier: BIND_WATER_BRAND_RED
     effect: BIND_ENCHANTMENT
-    binds: { enchantment: FROST_BRAND, tier: RED }
+    binds: { enchantment: WATER_BRAND, tier: RED }
     inputs:
       - { item: red_mana_crystal, amount: 1 }
       - { item: red_altar_focus, amount: 1 }
@@ -111,9 +111,9 @@ recipes:
     baseSuccessChance: 0.4
 
   - id: 619
-    identifier: BIND_FROST_BRAND_BLACKSTAR
+    identifier: BIND_WATER_BRAND_BLACKSTAR
     effect: BIND_ENCHANTMENT
-    binds: { enchantment: FROST_BRAND, tier: BLACKSTAR }
+    binds: { enchantment: WATER_BRAND, tier: BLACKSTAR }
     inputs:
       - { item: blackstar_crystal, amount: 1 }
       - { item: blackstar_altar_focus, amount: 1 }
@@ -124,9 +124,9 @@ recipes:
     baseSuccessChance: 0.3
 
   - id: 620
-    identifier: BIND_FROST_BRAND_ETERNITY
+    identifier: BIND_WATER_BRAND_ETERNITY
     effect: BIND_ENCHANTMENT
-    binds: { enchantment: FROST_BRAND, tier: ETERNITY }
+    binds: { enchantment: WATER_BRAND, tier: ETERNITY }
     inputs:
       - { item: crystal_of_eternity, amount: 1 }
       - { item: eternity_altar_focus, amount: 1 }
@@ -137,9 +137,9 @@ recipes:
     baseSuccessChance: 0.2
 
   - id: 621
-    identifier: BIND_STORM_BRAND_BLUE
+    identifier: BIND_WIND_BRAND_BLUE
     effect: BIND_ENCHANTMENT
-    binds: { enchantment: STORM_BRAND, tier: BLUE }
+    binds: { enchantment: WIND_BRAND, tier: BLUE }
     inputs:
       - { item: blue_mana_crystal, amount: 1 }
       - { item: blue_altar_focus, amount: 1 }
@@ -150,9 +150,9 @@ recipes:
     baseSuccessChance: 0.6
 
   - id: 622
-    identifier: BIND_STORM_BRAND_YELLOW
+    identifier: BIND_WIND_BRAND_YELLOW
     effect: BIND_ENCHANTMENT
-    binds: { enchantment: STORM_BRAND, tier: YELLOW }
+    binds: { enchantment: WIND_BRAND, tier: YELLOW }
     inputs:
       - { item: yellow_mana_crystal, amount: 1 }
       - { item: yellow_altar_focus, amount: 1 }
@@ -163,9 +163,9 @@ recipes:
     baseSuccessChance: 0.5
 
   - id: 623
-    identifier: BIND_STORM_BRAND_RED
+    identifier: BIND_WIND_BRAND_RED
     effect: BIND_ENCHANTMENT
-    binds: { enchantment: STORM_BRAND, tier: RED }
+    binds: { enchantment: WIND_BRAND, tier: RED }
     inputs:
       - { item: red_mana_crystal, amount: 1 }
       - { item: red_altar_focus, amount: 1 }
@@ -176,9 +176,9 @@ recipes:
     baseSuccessChance: 0.4
 
   - id: 624
-    identifier: BIND_STORM_BRAND_BLACKSTAR
+    identifier: BIND_WIND_BRAND_BLACKSTAR
     effect: BIND_ENCHANTMENT
-    binds: { enchantment: STORM_BRAND, tier: BLACKSTAR }
+    binds: { enchantment: WIND_BRAND, tier: BLACKSTAR }
     inputs:
       - { item: blackstar_crystal, amount: 1 }
       - { item: blackstar_altar_focus, amount: 1 }
@@ -189,9 +189,9 @@ recipes:
     baseSuccessChance: 0.3
 
   - id: 625
-    identifier: BIND_STORM_BRAND_ETERNITY
+    identifier: BIND_WIND_BRAND_ETERNITY
     effect: BIND_ENCHANTMENT
-    binds: { enchantment: STORM_BRAND, tier: ETERNITY }
+    binds: { enchantment: WIND_BRAND, tier: ETERNITY }
     inputs:
       - { item: crystal_of_eternity, amount: 1 }
       - { item: eternity_altar_focus, amount: 1 }
@@ -202,9 +202,9 @@ recipes:
     baseSuccessChance: 0.2
 
   - id: 626
-    identifier: BIND_STONE_BRAND_BLUE
+    identifier: BIND_EARTH_BRAND_BLUE
     effect: BIND_ENCHANTMENT
-    binds: { enchantment: STONE_BRAND, tier: BLUE }
+    binds: { enchantment: EARTH_BRAND, tier: BLUE }
     inputs:
       - { item: blue_mana_crystal, amount: 1 }
       - { item: blue_altar_focus, amount: 1 }
@@ -215,9 +215,9 @@ recipes:
     baseSuccessChance: 0.6
 
   - id: 627
-    identifier: BIND_STONE_BRAND_YELLOW
+    identifier: BIND_EARTH_BRAND_YELLOW
     effect: BIND_ENCHANTMENT
-    binds: { enchantment: STONE_BRAND, tier: YELLOW }
+    binds: { enchantment: EARTH_BRAND, tier: YELLOW }
     inputs:
       - { item: yellow_mana_crystal, amount: 1 }
       - { item: yellow_altar_focus, amount: 1 }
@@ -228,9 +228,9 @@ recipes:
     baseSuccessChance: 0.5
 
   - id: 628
-    identifier: BIND_STONE_BRAND_RED
+    identifier: BIND_EARTH_BRAND_RED
     effect: BIND_ENCHANTMENT
-    binds: { enchantment: STONE_BRAND, tier: RED }
+    binds: { enchantment: EARTH_BRAND, tier: RED }
     inputs:
       - { item: red_mana_crystal, amount: 1 }
       - { item: red_altar_focus, amount: 1 }
@@ -241,9 +241,9 @@ recipes:
     baseSuccessChance: 0.4
 
   - id: 629
-    identifier: BIND_STONE_BRAND_BLACKSTAR
+    identifier: BIND_EARTH_BRAND_BLACKSTAR
     effect: BIND_ENCHANTMENT
-    binds: { enchantment: STONE_BRAND, tier: BLACKSTAR }
+    binds: { enchantment: EARTH_BRAND, tier: BLACKSTAR }
     inputs:
       - { item: blackstar_crystal, amount: 1 }
       - { item: blackstar_altar_focus, amount: 1 }
@@ -254,9 +254,9 @@ recipes:
     baseSuccessChance: 0.3
 
   - id: 630
-    identifier: BIND_STONE_BRAND_ETERNITY
+    identifier: BIND_EARTH_BRAND_ETERNITY
     effect: BIND_ENCHANTMENT
-    binds: { enchantment: STONE_BRAND, tier: ETERNITY }
+    binds: { enchantment: EARTH_BRAND, tier: ETERNITY }
     inputs:
       - { item: crystal_of_eternity, amount: 1 }
       - { item: eternity_altar_focus, amount: 1 }
