@@ -93,6 +93,7 @@ const GENDER_BODIES := {
 @onready var _back_button: Button = %BackButton
 @onready var _next_button: Button = %NextButton
 @onready var _create_button: Button = %CreateButton
+@onready var _tutorial_toggle: CheckBox = %TutorialToggle
 @onready var _status_box: PanelContainer = %StatusBox
 @onready var _status_icon: TextureRect = %StatusIcon
 @onready var _status_label: Label = %StatusLabel
@@ -149,6 +150,7 @@ func _ready() -> void:
 		row.value_changed.connect(_on_effort_value_changed)
 		row.hovered.connect(_on_effort_row_hovered)
 
+	_offer_tutorial()
 	_preset_help_icon.modulate = _preset_help_label.get_theme_color("font_color")
 	_build_preset_chips()
 	_apply_preset(CUSTOM_PRESET)
@@ -493,9 +495,18 @@ func _on_create_button_pressed() -> void:
 	_create_in_flight = true
 	_refresh_navigation()
 	_show_status("Creating character...", false)
+	TutorialProgress.choose_for_slot(ConnectionManager.login_account_key(), slot_to_fill, _tutorial_toggle.button_pressed)
 	ConnectionManager.create_master(
 		character_name, body, face, hair, hair_color, skin_color, spawn_point_id, slot_to_fill, _collect_effort_values()
 	)
+
+
+## A player who has seen the hints on another master is asked whether they want them again, and the answer
+## defaults to no.
+func _offer_tutorial() -> void:
+	if TutorialProgress.played_before(ConnectionManager.login_account_key()):
+		_tutorial_toggle.text = "Show the tutorial hints again"
+		_tutorial_toggle.button_pressed = false
 
 
 func _on_back_button_pressed() -> void:
