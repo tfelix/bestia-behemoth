@@ -21,6 +21,7 @@ import net.bestia.zone.item.equip.EquipmentSlot
 import net.bestia.zone.item.equip.EquipmentSlots
 import net.bestia.zone.bestia.persistence.LootItem
 import net.bestia.zone.skill.persistence.SkillRepository
+import net.bestia.zone.weather.WeatherTaste
 import org.springframework.boot.CommandLineRunner
 import org.springframework.core.annotation.Order
 import org.springframework.stereotype.Component
@@ -137,6 +138,9 @@ class MobImporterBootRunner(
     @JsonProperty("comfort-max")
     val comfortMax: Double? = null,
 
+    /** Weather that speeds or slows this species' rest. Null for a species that does not care. */
+    val weather: WeatherTaste? = null,
+
     val essence: EssenceDefinition? = null
   ) {
     init {
@@ -239,6 +243,8 @@ class MobImporterBootRunner(
       temperatureMaxCelsius = dto.temperatureMax,
       comfortMinCelsius = dto.comfortMin,
       comfortMaxCelsius = dto.comfortMax,
+      weatherLikes = weatherLikesOf(dto),
+      weatherDislikes = weatherDislikesOf(dto),
       essence = dto.essence
     )
 
@@ -312,6 +318,8 @@ class MobImporterBootRunner(
         entity.temperatureMaxCelsius != dto.temperatureMax ||
         entity.comfortMinCelsius != dto.comfortMin ||
         entity.comfortMaxCelsius != dto.comfortMax ||
+        entity.weatherLikes != weatherLikesOf(dto) ||
+        entity.weatherDislikes != weatherDislikesOf(dto) ||
         entity.essence != dto.essence
 
     if (!changed) {
@@ -354,6 +362,8 @@ class MobImporterBootRunner(
     entity.temperatureMaxCelsius = dto.temperatureMax
     entity.comfortMinCelsius = dto.comfortMin
     entity.comfortMaxCelsius = dto.comfortMax
+    entity.weatherLikes = weatherLikesOf(dto)
+    entity.weatherDislikes = weatherDislikesOf(dto)
     entity.essence = dto.essence
 
     return true
@@ -389,6 +399,14 @@ class MobImporterBootRunner(
       }
     }
     return names.joinToString(",")
+  }
+
+  private fun weatherLikesOf(dto: MobYmlDto): String {
+    return dto.weather?.likes.orEmpty().joinToString(",")
+  }
+
+  private fun weatherDislikesOf(dto: MobYmlDto): String {
+    return dto.weather?.dislikes.orEmpty().joinToString(",")
   }
 
   private fun parseEquipSlotMask(dto: MobYmlDto): Int {

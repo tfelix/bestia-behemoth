@@ -1231,3 +1231,21 @@ statusEffects:
     isSyncedToClient: true
     dispellable: false
     script: Overheating
+
+  # Weather an owned bestia's species likes or dislikes. Only changes stamina recovery at rest. Exposure renews it
+  # while that lasts. See Weather and Bestia.
+  - id: 329
+    identifier: IN_ITS_ELEMENT
+    polarity: BUFF
+    showIcon: true
+    isSyncedToClient: true
+    dispellable: false
+    script: InItsElement
+
+  - id: 330
+    identifier: UNEASY
+    polarity: DEBUFF
+    showIcon: true
+    isSyncedToClient: true
+    dispellable: false
+    script: Uneasy

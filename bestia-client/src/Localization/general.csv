@@ -1494,6 +1494,8 @@ STATUS_EFFECT_325,"Riftstep spent: your next dodge stays put, until this runs ou
 STATUS_EFFECT_326,"Weary: you did many commissions today. From the 4th in a day they pay less EXP, from the 6th none. Gold is never less."
 STATUS_EFFECT_327,"Freezing: it is colder than this body can bear. It loses stamina, and once that is gone, health."
 STATUS_EFFECT_328,"Overheating: it is hotter than this body can bear. It loses stamina, and once that is gone, health."
+STATUS_EFFECT_329,"In its Element: this bestia likes the weather. It recovers stamina faster while it rests."
+STATUS_EFFECT_330,"Uneasy: this bestia dislikes the weather. It recovers stamina slower while it rests."
 STATUS_EFFECT_235,Playing War March: everyone on your side near you moves and swings faster.
 STATUS_EFFECT_236,War March: a Bard's song. You move and swing faster.
 STATUS_EFFECT_237,Playing Mirage Dance: everyone on your side near you dodges more often.
