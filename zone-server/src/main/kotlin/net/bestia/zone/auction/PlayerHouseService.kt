@@ -9,10 +9,10 @@ import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.economy.CommodityItems
 import net.bestia.zone.entity.StaticEntityKind
 import net.bestia.zone.geometry.Vec3L
-import net.bestia.zone.honor.PropertySpill
 import net.bestia.zone.item.container.InventoryService
 import net.bestia.zone.item.container.ReservedItem
 import net.bestia.zone.item.ecs.grantToLive
+import net.bestia.zone.item.loot.PropertySpill
 import net.bestia.zone.item.persistence.ItemRepository
 import net.bestia.zone.message.OperationErrorSMSG
 import net.bestia.zone.message.OutMessageProcessor

@@ -21,7 +21,6 @@ import net.bestia.zone.ecs.core.testWorld
 import net.bestia.zone.entity.StaticEntityKind
 import net.bestia.zone.entity.ecs.Dead
 import net.bestia.zone.geometry.Vec3L
-import net.bestia.zone.honor.PropertySpill
 import net.bestia.zone.identity.ecs.Master
 import net.bestia.zone.identity.ecs.OwnedBestia
 import net.bestia.zone.item.container.InventoryService
@@ -29,6 +28,7 @@ import net.bestia.zone.item.ecs.CarryCapacity
 import net.bestia.zone.item.ecs.Inventory
 import net.bestia.zone.item.ecs.ItemTemplateRegistry
 import net.bestia.zone.item.loot.LootItemEntitySpawner
+import net.bestia.zone.item.loot.PropertySpill
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.persistence.AsyncJobExecutor
 import net.bestia.zone.prop.PlayerStructureRegistry

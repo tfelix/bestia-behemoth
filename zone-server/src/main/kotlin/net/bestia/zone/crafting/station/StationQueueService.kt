@@ -9,7 +9,6 @@ import net.bestia.zone.crafting.Crafters
 import net.bestia.zone.crafting.RecipeRegistry
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.geometry.Vec3L
-import net.bestia.zone.honor.PropertySpill
 import net.bestia.zone.identity.ecs.Master
 import net.bestia.zone.identity.ecs.OwnedBestia
 import net.bestia.zone.item.container.InventoryService
@@ -18,6 +17,7 @@ import net.bestia.zone.item.ecs.CarryCheck
 import net.bestia.zone.item.ecs.Inventory
 import net.bestia.zone.item.ecs.ItemTemplateRegistry
 import net.bestia.zone.item.ecs.ObtainItemIntent
+import net.bestia.zone.item.loot.PropertySpill
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.persistence.AsyncJobExecutor
 import net.bestia.zone.prop.PlayerStructureRegistry

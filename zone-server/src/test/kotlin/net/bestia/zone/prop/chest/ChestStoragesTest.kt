@@ -3,12 +3,9 @@ package net.bestia.zone.prop.chest
 import io.mockk.every
 import io.mockk.mockk
 import net.bestia.zone.config.WorldRulesConfig
-import net.bestia.zone.ecs.core.World
 import net.bestia.zone.ecs.core.testWorld
 import net.bestia.zone.entity.StaticEntityKind
 import net.bestia.zone.geometry.Vec3L
-import net.bestia.zone.honor.HonorableCitizen
-import net.bestia.zone.honor.PropertySpill
 import net.bestia.zone.item.container.ItemHolder
 import net.bestia.zone.item.ecs.ChestStorage
 import net.bestia.zone.item.ecs.SlotStorage
@@ -16,10 +13,13 @@ import net.bestia.zone.item.ecs.GroundItemStack
 import net.bestia.zone.item.ecs.Inventory
 import net.bestia.zone.item.ecs.SpilledProperty
 import net.bestia.zone.item.loot.LootItemEntitySpawner
+import net.bestia.zone.item.loot.PropertySpill
 import net.bestia.zone.item.stat.ItemStatCatalog
+import net.bestia.zone.persistence.AsyncJobExecutor
 import net.bestia.zone.prop.PlayerStructureRegistry
 import net.bestia.zone.prop.StructureEntry
 import org.junit.jupiter.api.Test
+import java.util.concurrent.TimeUnit
 import kotlin.test.assertEquals
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
@@ -32,11 +32,12 @@ class ChestStoragesTest {
       CHEST_ID, StaticEntityKind.CHEST, ownerMasterId = OWNER_MASTER, ownerAccountId = OWNER, position = Vec3L(5, 5, 0), yaw = 0f
     )
   }
-  private val honorableCitizen = mockk<HonorableCitizen> {
-    every { spillOnTick(OWNER_MASTER, any()) } answers { secondArg<World.(Int) -> Unit>().invoke(world, OWNER_LEVEL) }
+  private val inlineJobs = mockk<AsyncJobExecutor> {
+    every { submit(any<Long>(), any()) } answers { secondArg<() -> Unit>().invoke() }
   }
   private val propertySpill = PropertySpill(
-    honorableCitizen, LootItemEntitySpawner(WorldRulesConfig(tickRate = 20), mockk(relaxed = true)), ItemStatCatalog(),
+    { master -> if (master == OWNER_MASTER) OWNER_LEVEL else 0 }, inlineJobs, world,
+    LootItemEntitySpawner(WorldRulesConfig(tickRate = 20), mockk(relaxed = true)), ItemStatCatalog(),
   )
   private val sut = ChestStorages(structures, mockk(), ItemStatCatalog(), propertySpill)
 
@@ -56,6 +57,7 @@ class ChestStoragesTest {
     sut.contentsOf(CHEST_ID).addItem(Inventory.Item(itemId = 11L, amount = 1, uniqueId = 77L, itemLevel = 34))
 
     sut.spill(CHEST_ID, OWNER_MASTER, OWNER, Vec3L(5, 5, 0))
+    world.runPostedUntil(System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(50))
 
     val lying = world.query(GroundItemStack::class, SpilledProperty::class)
       .map { get<GroundItemStack>() to get<SpilledProperty>() }
