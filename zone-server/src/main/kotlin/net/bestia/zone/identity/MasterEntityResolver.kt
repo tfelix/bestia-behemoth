@@ -34,6 +34,13 @@ class MasterEntityResolver(
     return selectedMasterEntityOf(accountId)
   }
 
+  /** The entity of master [masterId] while somebody plays it, or null. */
+  fun playedMasterEntityOf(masterId: Long): EntityId? {
+    val accountId = sessions.activeMasters().entries.firstOrNull { it.value == masterId }?.key ?: return null
+
+    return selectedMasterEntityOf(accountId)
+  }
+
   fun selectedMasterEntityOf(accountId: AccountId): EntityId? {
     return try {
       sessions.getSelectedMasterEntityId(accountId)

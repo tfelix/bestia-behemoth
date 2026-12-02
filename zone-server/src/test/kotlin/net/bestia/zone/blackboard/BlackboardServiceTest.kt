@@ -13,6 +13,7 @@ import net.bestia.zone.economy.CommodityItems
 import net.bestia.zone.economy.WorldReserve
 import net.bestia.zone.entity.GameMetrics.CoinSource
 import net.bestia.zone.geometry.Vec3L
+import net.bestia.zone.identity.MasterEntityResolver
 import net.bestia.zone.item.container.InventoryService
 import net.bestia.zone.item.ecs.ItemTemplateRegistry
 import net.bestia.zone.item.persistence.Item
@@ -96,15 +97,21 @@ class BlackboardServiceTest {
     }
   }
 
+  private val coins = mockk<CommodityItems> { every { coinItemId() } returns COIN }
+  private val masters = mockk<MasterEntityResolver> { every { playedMasterEntityOf(any()) } returns null }
+  private val escrow = BoardEscrow(
+    quests, postings, inventory, coins, mockk<ItemRepository> { every { findById(COIN) } returns Optional.of(mockk<Item>()) },
+    parcels, reserve, masters, world, transactions,
+  )
+
   private fun serviceAt(at: Instant, notices: EventNotices? = null): BlackboardService {
     return BlackboardService(
-      quests, postings, inventory,
-      mockk<CommodityItems> { every { coinItemId() } returns COIN },
+      quests, postings, inventory, coins,
       mockk<ItemTemplateRegistry> {
         every { templateOf(any()) } returns mockk()
         every { isBound(any()) } returns false
       },
-      mockk<ItemRepository> { every { findById(COIN) } returns Optional.of(mockk<Item>()) }, parcels, reserve,
+      parcels, escrow, mockk(relaxed = true),
       mockk<QuestLevelHint> { every { suggestedLevelOf(IRON_ORE) } returns 18 },
       world, mockk(relaxed = true), transactions, config, Clock.fixed(at, ZoneOffset.UTC), eventNotices = notices,
     )

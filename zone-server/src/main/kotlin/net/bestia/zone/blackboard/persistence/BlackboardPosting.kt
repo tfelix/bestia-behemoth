@@ -2,17 +2,23 @@ package net.bestia.zone.blackboard.persistence
 
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
+import jakarta.persistence.EnumType
+import jakarta.persistence.Enumerated
 import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.Index
 import jakarta.persistence.Table
 import jakarta.persistence.UniqueConstraint
+import net.bestia.zone.blackboard.CommissionKind
+import org.hibernate.annotations.JdbcTypeCode
+import org.hibernate.type.SqlTypes
 import java.time.Instant
 
 /**
  * The money behind one blackboard quest. The pay was taken from the poster's bag when it was posted and is held
  * here as a number, like an auction bid; deliverers are paid from [payLeft], and what is left goes back by post.
+ * An assigned commission also holds the [collateral] of the master who took it on.
  */
 @Entity
 @Table(
@@ -36,8 +42,18 @@ class BlackboardPosting(
   @Column(name = "fee_paid", nullable = false)
   val feePaid: Long,
 
+  /** The end of the board time, and once an assigned commission is taken, the end of its job. */
   @Column(nullable = false)
-  val deadline: Instant,
+  var deadline: Instant,
+
+  @Enumerated(EnumType.STRING)
+  @JdbcTypeCode(SqlTypes.VARCHAR)
+  @Column(nullable = false)
+  val kind: CommissionKind = CommissionKind.GATHER,
+
+  /** What taking an assigned commission on costs. Held here from then on. */
+  @Column(nullable = false)
+  val collateral: Long = 0,
 ) {
 
   @Id
@@ -47,6 +63,14 @@ class BlackboardPosting(
   /** When a withdrawn quest stops taking hand-ins. */
   @Column(name = "closes_at")
   var closesAt: Instant? = null
+
+  /** Who took an assigned commission on. */
+  @Column(name = "accepter_master_id")
+  var accepterMasterId: Long? = null
+
+  /** The settlement of the board where the accepter signed: it keeps the honor the job earns or costs. */
+  @Column(name = "broker_settlement")
+  var brokerSettlement: Int? = null
 
   /** Ended and paid out: nothing more moves through this posting. */
   @Column(nullable = false)
