@@ -47,6 +47,12 @@ data class BlackboardConfig(
   /** How long one kill of a bounty is taken to take, for its EXP. */
   val bountySecondsPerKill: Double = 30.0,
 
+  /** How long a world boss is taken to take to bring down, for a bounty's EXP. */
+  val bountyBossSeconds: Double = 600.0,
+
+  /** What a boss adds to its species' level, as in the EXP of the kill. */
+  val bountyBossLevelBonus: Int = 5,
+
   /** How long one unit of a Gather commission is taken to take to gather. */
   val gatherSecondsPerUnit: Double = 8.0,
 
