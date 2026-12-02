@@ -1778,7 +1778,7 @@ BLACKBOARD_NOTICE_HINT,"Nobody signs this. Whoever helps shares the loot and the
 BLACKBOARD_SUBTITLE,Posted by %s · ends in %s · suggested Lv %d
 BLACKBOARD_PROGRESS,%d / %d delivered
 BLACKBOARD_PROGRESS_YOURS,%d / %d delivered (you: %d)
-BLACKBOARD_PAYS_EACH,Pays %d gold each
+BLACKBOARD_PAYS,Pays %s
 QUEST_TIME_LEFT_DAYS,%d d
 QUEST_TIME_LEFT_HOURS,%d h
 QUEST_TIME_LEFT_MINUTES,%d min
@@ -1902,7 +1902,11 @@ QUESTGEN_STEP_HEAR_NEWS,Hear the news in {from}.
 QUESTGEN_STEP_TELL_NEWS,Tell the news to somebody in {to}.
 QUEST_LOG_OBJECTIVE,%s %d / %d
 QUEST_LOG_OBJECTIVE_YOURS,(you: %d · you carry %d)
-QUEST_LOG_REWARD_EACH,Reward: %d gold each
+QUEST_LOG_REWARD,Reward: %s
+QUEST_REWARD_COINS_EACH,%d gold each
+QUEST_REWARD_COINS,%d gold
+QUEST_REWARD_EXP,%d EXP
+QUEST_REWARD_ITEM,%d × %s
 QUEST_LOG_TRACK,Track
 QUEST_LOG_DROP,Drop quest
 QUEST_LOG_DECIDE,Decide ...

@@ -236,7 +236,7 @@ func _show(quest) -> void:
 
 	_reward.visible = not quest.Rewards.is_empty()
 	if _reward.visible:
-		_reward.text = tr("QUEST_LOG_REWARD_EACH") % quest.Rewards[0].Amount
+		_reward.text = tr("QUEST_LOG_REWARD") % QuestStyle.rewards_of(quest)
 
 	var ended := QuestStyle.has_ended(quest)
 	_track.visible = not ended and quest.RoleName == "accepted"
