@@ -9,6 +9,8 @@ extends Control
 
 const _GROUP := &"tutorial_coach"
 
+signal target_registered(target_id: StringName, control: Control)
+
 ## A non-urgent hint waits this long after the last blow, so it never lands in the middle of a fight.
 const _COMBAT_CALM_MSEC := 6000
 
@@ -69,6 +71,7 @@ func _ready() -> void:
 ## A control a hint step may point at, under a name the hint resources use.
 func register_target(target_id: StringName, control: Control) -> void:
 	_targets[target_id] = control
+	target_registered.emit(target_id, control)
 	if _active != null and _active.target_of(_step) == target_id:
 		_present()
 
@@ -140,11 +143,22 @@ func reset_hints() -> void:
 
 
 func _process(_delta: float) -> void:
-	_show_next()
+	if _active != null:
+		_advance_once_next_target_shows()
+	else:
+		_show_next()
+
+
+func _advance_once_next_target_shows() -> void:
+	var next_step := _step + 1
+	if next_step < _active.step_count() and is_on_screen(_targets.get(_active.target_of(next_step))):
+		advance(_active.id)
 
 
 func _show_next() -> void:
-	if _active != null or _asking or _queue.is_empty():
+	if _active != null:
+		return
+	if _asking or _queue.is_empty():
 		set_process(false)
 		return
 	# Polls until the player is known and nothing else holds the player's attention.
@@ -213,10 +227,12 @@ func _present() -> void:
 	var target: Control = _targets.get(_active.target_of(_step))
 	_ring.follow(target)
 	_callout.point_at(target, _optional_text(_active.callout_key(_step)))
+	set_process(_active.advance_when_next_shows)
 
 
 func _hide_active() -> void:
 	_active = null
+	set_process(false)
 	_card.hide()
 	_ring.follow(null)
 	_callout.point_at(null, "")
