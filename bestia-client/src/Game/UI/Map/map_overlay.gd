@@ -46,9 +46,6 @@ const _ROUTES := "routes"
 ## minute ago should be gone from it.
 const _SERVICES_REFRESH_SECONDS := 30.0
 
-## Edge of the glyph drawn beside each legend entry, in pixels.
-const _SWATCH_SIZE := 14.0
-
 ## The legend's toggles, by kind.
 var _toggles: Dictionary = {}
 
@@ -207,11 +204,11 @@ func _ready() -> void:
 func _build_legend() -> void:
 	for kind in MapView.SERVICE_KINDS:
 		var swatch := Control.new()
-		swatch.custom_minimum_size = Vector2(_SWATCH_SIZE, _SWATCH_SIZE)
+		swatch.custom_minimum_size = Vector2(MapView.SERVICE_ICON_PIXELS, MapView.SERVICE_ICON_PIXELS)
 		swatch.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		swatch.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		swatch.draw.connect(func() -> void:
-			MapView.draw_service_glyph(swatch, swatch.size * 0.5, kind, _SWATCH_SIZE * 0.3)
+			MapView.draw_service_glyph(swatch, swatch.size * 0.5, kind, MapView.SERVICE_ICON_PIXELS)
 		)
 
 		var toggle := CheckBox.new()

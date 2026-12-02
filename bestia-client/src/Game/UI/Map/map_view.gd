@@ -162,8 +162,8 @@ const SERVICE_KINDS: Array[String] = [
 ## The service kinds drawn at every zoom, as the server lists them: places players travel to from afar.
 const LANDMARK_KINDS: Array[String] = ["EMPYRITE_SEED", "STRONGHOLD", "WORLD_EVENT", "ATONEMENT_SHRINE"]
 
-## Ink per service kind. Each kind also has its own silhouette - see [constant _SERVICE_SHAPES] - so the
-## colour is a second cue rather than the only one, and none of them is the cool blue that means "mine".
+## Ink per service kind: the compass shows a service in it, and a kind with no icon is drawn in it. None of them is
+## the cool blue that means "mine".
 const _SERVICE_COLOURS := {
 	"MERCHANT": Color(0.96, 0.78, 0.30),
 	"MARKET": Color(0.94, 0.55, 0.24),
@@ -180,50 +180,28 @@ const _SERVICE_COLOURS := {
 	"ATONEMENT_SHRINE": Color(0.90, 0.88, 1.0),
 }
 
-## Each kind's outline, as points around its centre at radius one, screen y down. A kind with no entry - the
-## merchant among them - is a round coin.
+## The picture per service kind. A kind with none - one the server added since - is drawn as its outline in
+## [constant _SERVICE_SHAPES], or as a plain coin.
 ##
 ## Drawn by this view rather than baked into the tile like a town's symbol is, because a service is live: a
 ## baked icon would outlive the building it marks, and could not be selected, filtered or shown as closed.
+const _SERVICE_ICONS := {
+	"MERCHANT": preload("res://Game/UI/Map/Icons/service_merchant.png"),
+	"MARKET": preload("res://Game/UI/Map/Icons/service_market.png"),
+	"INN": preload("res://Game/UI/Map/Icons/service_inn.png"),
+	"TEMPLE": preload("res://Game/UI/Map/Icons/service_temple.png"),
+	"GUARD": preload("res://Game/UI/Map/Icons/service_guard.png"),
+	"WARD_STONE": preload("res://Game/UI/Map/Icons/service_ward_stone.png"),
+	"TOWN": preload("res://Game/UI/Map/Icons/service_town.png"),
+	"POST_OFFICE": preload("res://Game/UI/Map/Icons/service_post_office.png"),
+	"BESTIA_CENTER": preload("res://Game/UI/Map/Icons/service_bestia_center.png"),
+	"EMPYRITE_SEED": preload("res://Game/UI/Map/Icons/service_empyrite_seed.png"),
+	"STRONGHOLD": preload("res://Game/UI/Map/Icons/service_stronghold.png"),
+	"WORLD_EVENT": preload("res://Game/UI/Map/Icons/service_world_event.png"),
+}
+
+## Outlines for the kinds that have no icon yet, as points around the centre at radius one, screen y down.
 const _SERVICE_SHAPES := {
-	# A market stall's diamond.
-	"MARKET": [Vector2(0.0, -1.1), Vector2(1.1, 0.0), Vector2(0.0, 1.1), Vector2(-1.1, 0.0)],
-	# A house: a roof on a box.
-	"INN": [
-		Vector2(0.0, -1.1), Vector2(1.0, -0.15), Vector2(1.0, 0.95), Vector2(-1.0, 0.95), Vector2(-1.0, -0.15),
-	],
-	# A spire.
-	"TEMPLE": [Vector2(0.0, -1.25), Vector2(0.9, 0.95), Vector2(-0.9, 0.95)],
-	# A shield.
-	"GUARD": [
-		Vector2(-0.95, -0.95), Vector2(0.95, -0.95), Vector2(0.95, 0.15), Vector2(0.0, 1.1), Vector2(-0.95, 0.15),
-	],
-	# A standing stone, narrower at the top.
-	"WARD_STONE": [Vector2(-0.35, -1.2), Vector2(0.35, -1.2), Vector2(0.55, 1.0), Vector2(-0.55, 1.0)],
-	# A sign on a post.
-	"TOWN": [
-		Vector2(-1.0, -1.1), Vector2(1.0, -1.1), Vector2(1.0, 0.0), Vector2(0.2, 0.0), Vector2(0.2, 1.1),
-		Vector2(-0.2, 1.1), Vector2(-0.2, 0.0), Vector2(-1.0, 0.0),
-	],
-	# A letter.
-	"POST_OFFICE": [Vector2(-1.1, -0.7), Vector2(1.1, -0.7), Vector2(1.1, 0.7), Vector2(-1.1, 0.7)],
-	# A heart: where bestia are cared for.
-	"BESTIA_CENTER": [
-		Vector2(0.0, -0.55), Vector2(0.35, -1.0), Vector2(0.85, -1.0), Vector2(1.15, -0.55), Vector2(1.0, 0.05),
-		Vector2(0.0, 1.1), Vector2(-1.0, 0.05), Vector2(-1.15, -0.55), Vector2(-0.85, -1.0), Vector2(-0.35, -1.0),
-	],
-	# A small sprout, as the seed stands in the world.
-	"EMPYRITE_SEED": [Vector2(0.0, -1.0), Vector2(0.65, 0.8), Vector2(-0.65, 0.8)],
-	# The Empyrite crystal's six sides.
-	"STRONGHOLD": [
-		Vector2(0.0, -1.3), Vector2(1.1, -0.65), Vector2(1.1, 0.65), Vector2(0.0, 1.3), Vector2(-1.1, 0.65),
-		Vector2(-1.1, -0.65),
-	],
-	# A burst: something is happening here.
-	"WORLD_EVENT": [
-		Vector2(0.0, -1.3), Vector2(0.35, -0.35), Vector2(1.3, 0.0), Vector2(0.35, 0.35), Vector2(0.0, 1.3),
-		Vector2(-0.35, 0.35), Vector2(-1.3, 0.0), Vector2(-0.35, -0.35),
-	],
 	# An altar stone on its dais.
 	"ATONEMENT_SHRINE": [
 		Vector2(-0.45, -1.2), Vector2(0.45, -1.2), Vector2(0.45, 0.4), Vector2(1.1, 0.4), Vector2(1.1, 1.0),
@@ -231,8 +209,15 @@ const _SERVICE_SHAPES := {
 	],
 }
 
-## Glyph size in pixels, and the dark rim drawn under it so it reads over any tile - the player marker's trick.
-const _SERVICE_RADIUS := 4.5
+## Edge of a service icon on screen, in pixels.
+const SERVICE_ICON_PIXELS := 16.0
+
+## The point of an icon that sits on the spot it marks, in fractions of its size: most are centred on it.
+const _ICON_CENTRE := Vector2(0.5, 0.5)
+
+## An outline drawn in place of an icon, as a fraction of [constant SERVICE_ICON_PIXELS], with the dark rim
+## drawn under it so it reads over any tile.
+const _SERVICE_SHAPE_RADIUS := 0.28
 const _SERVICE_RIM := 1.5
 
 ## The ring around the selected service, in the selected label's ink.
@@ -1200,7 +1185,7 @@ func _draw_places() -> void:
 
 ## A glyph per service in view, dimmed where it is shut, and the selected one's name and hours over it.
 func _draw_services() -> void:
-	var bounds := Rect2(Vector2.ZERO, size).grow(_SERVICE_RADIUS)
+	var bounds := Rect2(Vector2.ZERO, size).grow(SERVICE_ICON_PIXELS)
 	var hour := _hour_of_day()
 	var selected_at: Variant = null
 
@@ -1210,7 +1195,7 @@ func _draw_services() -> void:
 			continue
 
 		var selected := MapSource.service_identity(service) == _selected_service_identity
-		draw_service_glyph(self, at, _text_of(service, "kind"), _SERVICE_RADIUS, is_open(service, hour), selected)
+		draw_service_glyph(self, at, _text_of(service, "kind"), SERVICE_ICON_PIXELS, is_open(service, hour), selected)
 		if selected:
 			selected_at = at
 
@@ -1233,7 +1218,7 @@ func _draw_service_label(at: Vector2, service: Dictionary) -> void:
 		lines.append(hours)
 
 	var line_height := font.get_height(_LABEL_SIZE_DEFAULT)
-	var baseline := at.y - _SERVICE_RADIUS - _SERVICE_RIM - _SERVICE_SELECTED_GAP - 3.0
+	var baseline := at.y - SERVICE_ICON_PIXELS * 0.5 - _SERVICE_SELECTED_GAP - 3.0
 	baseline -= line_height * (lines.size() - 1)
 
 	for text in lines:
@@ -1248,34 +1233,48 @@ func _draw_haloed(font: Font, origin: Vector2, text: String, points: int, ink: C
 	draw_string(font, origin, text, HORIZONTAL_ALIGNMENT_LEFT, -1, points, ink)
 
 
-## Draws one service glyph onto [param canvas], centred on [param at].
+## Draws one service glyph onto [param canvas], [param edge] pixels across and centred on [param at].
 ##
 ## Static and canvas-agnostic so the overlay's legend draws its swatches with exactly what the map draws:
 ## a key whose symbols were drawn by a second copy of this would sooner or later stop matching the map.
 static func draw_service_glyph(
-	canvas: CanvasItem, at: Vector2, kind: String, radius: float, open: bool = true, selected: bool = false
+	canvas: CanvasItem, at: Vector2, kind: String, edge: float, open: bool = true, selected: bool = false
 ) -> void:
-	var fill := service_colour(kind)
-	var rim := _MARKER_OUTLINE
-	if not open:
-		fill.a = _SERVICE_CLOSED_ALPHA
-		rim.a = _SERVICE_CLOSED_ALPHA
+	var dim := Color(1.0, 1.0, 1.0, 1.0 if open else _SERVICE_CLOSED_ALPHA)
 
 	if selected:
-		canvas.draw_arc(
-			at, radius + _SERVICE_RIM + _SERVICE_SELECTED_GAP, 0.0, TAU, 24, _LABEL_SELECTED, 1.5, true
-		)
+		canvas.draw_arc(at, edge * 0.5 + _SERVICE_SELECTED_GAP, 0.0, TAU, 24, _LABEL_SELECTED, 1.5, true)
 
+	var icon: Texture2D = _SERVICE_ICONS.get(kind)
+	if icon != null:
+		draw_icon(canvas, icon, at, edge, _ICON_CENTRE, dim)
+		return
+
+	var radius := edge * _SERVICE_SHAPE_RADIUS
+	var fill := service_colour(kind) * dim
+	var rim := _MARKER_OUTLINE * dim
 	var shape: Array = _SERVICE_SHAPES.get(kind, [])
 	if shape.is_empty():
 		canvas.draw_circle(at, radius + _SERVICE_RIM, rim)
 		canvas.draw_circle(at, radius, fill)
 		return
 
-	# Scaled about the centre rather than inset, like the player arrow: these are all convex enough that the
-	# larger copy is a rim of near enough even width.
+	# Scaled about the centre rather than inset: these are all convex enough that the larger copy is a rim of
+	# near enough even width.
 	canvas.draw_colored_polygon(_shape_at(shape, at, radius + _SERVICE_RIM), rim)
 	canvas.draw_colored_polygon(_shape_at(shape, at, radius), fill)
+
+
+## Draws [param icon] [param edge] pixels square, with its point [param anchor] - in fractions of its size - on
+## [param at].
+##
+## The corner is snapped to a whole pixel. The icons are pixel art at twice the size they are drawn, so the
+## linear filter averages each 2x2 block cleanly; half a pixel off, it smears every one of them.
+static func draw_icon(
+	canvas: CanvasItem, icon: Texture2D, at: Vector2, edge: float, anchor := _ICON_CENTRE, tint := Color.WHITE
+) -> void:
+	var extent := Vector2(edge, edge)
+	canvas.draw_texture_rect(icon, Rect2((at - anchor * extent).round(), extent), false, tint)
 
 
 ## The ink a service kind is drawn in, so whatever else shows one - the compass - shows it in the same colour.
