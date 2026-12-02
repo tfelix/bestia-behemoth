@@ -989,6 +989,10 @@ COMPENDIUM_CAUGHT,Caught
 COMPENDIUM_NOT_CAUGHT,Not caught yet
 COMPENDIUM_HABITAT,Habitat
 COMPENDIUM_HABITAT_ANYWHERE,anywhere on land
+COMPENDIUM_COMFORT,Comfortable from %d °C to %d °C
+COMPENDIUM_COMFORT_MASTER,Bears the weather like a Bestia Master
+COMPENDIUM_WEATHER_LIKES,Likes
+COMPENDIUM_WEATHER_DISLIKES,Dislikes
 COMPENDIUM_FIRST_SEEN,First seen on %s.
 COMPENDIUM_NEW_ENTRY,New in your Bestia Compendium: %s
 COMPENDIUM_SHOW_HABITAT,Show on map
@@ -1307,6 +1311,17 @@ ERROR_SURVEY_MISSED,"The needle slipped. The survey failed, and the paper and in
 ERROR_SURVEY_NOT_YOURS,This theodolite belongs to someone else.
 ERROR_SURVEY_IN_PROGRESS,The survey needs about %s more minutes of work at the theodolite.
 ERROR_HERB_TOO_RARE,You do not know enough Herbalism to pick this herb.
+WEATHER_KIND_CLEAR,clear sky
+WEATHER_KIND_CLOUDY,clouds
+WEATHER_KIND_FOG,fog
+WEATHER_KIND_RAIN,rain
+WEATHER_KIND_HEAVY_RAIN,heavy rain
+WEATHER_KIND_THUNDERSTORM,thunderstorm
+WEATHER_KIND_SNOW,snow
+WEATHER_KIND_BLIZZARD,blizzard
+WEATHER_KIND_SANDSTORM,sandstorm
+WEATHER_KIND_MANA_STORM,mana storm
+WEATHER_KIND_TORNADO,tornado
 WEATHER_SENSE_FORECAST,%s in %d min
 WEATHER_SENSE_MANA,Mana %d%%
 SENSE_FOUND,You sense: %s.

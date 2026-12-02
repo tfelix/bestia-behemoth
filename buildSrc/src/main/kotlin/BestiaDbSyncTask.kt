@@ -25,7 +25,7 @@ import java.io.File
  * `bestia` table. Today that is which equipment slots and armor types a species has, so the UI can grey
  * out the rest, whether it is a non-combatant, so a click can mean talking rather than swinging, its kind, and
  * what the Bestia Compendium shows: its habitat, its level range, its body size and weight, its loot and whether
- * it is listed at all, and what its essence does in a socket.
+ * it is listed at all, what its essence does in a socket, and how it bears the weather.
  *
  * Loot names items by identifier, the client by id, so this task also reads `items.yml` to translate. A loot
  * chance stays in the server's fixed point (10000 is 100%).
@@ -101,7 +101,12 @@ abstract class BestiaDbSyncTask : DefaultTask() {
     /** Body weight in kilograms. Absent (0) means the default [bodyWeightKg] derives. */
     val weight: Int = 0,
     val boss: Boolean = false,
-    val essence: EssenceDto? = null
+    val essence: EssenceDto? = null,
+    @JsonProperty("comfort-min")
+    val comfortMin: Int? = null,
+    @JsonProperty("comfort-max")
+    val comfortMax: Int? = null,
+    val weather: WeatherTasteDto? = null
   ) {
     /**
      * The weight a player is shown: the YML's own, or else the documented default from the size (15 kg SMALL,
@@ -173,6 +178,11 @@ abstract class BestiaDbSyncTask : DefaultTask() {
     val drawback: String? = null
   )
 
+  private data class WeatherTasteDto(
+    val likes: List<String> = emptyList(),
+    val dislikes: List<String> = emptyList()
+  )
+
   private fun exportedFields(
     mob: MobDto,
     profiles: Map<String, AiProfileDto>,
@@ -198,7 +208,12 @@ abstract class BestiaDbSyncTask : DefaultTask() {
     "essence_group" to quoted(mob.essence?.group.orEmpty()),
     "essence_effect" to quoted(mob.essence?.effect.orEmpty()),
     "essence_target" to quoted(mob.essence?.target.orEmpty()),
-    "essence_drawback" to quoted(mob.essence?.drawback.orEmpty())
+    "essence_drawback" to quoted(mob.essence?.drawback.orEmpty()),
+    "has_comfort_window" to (mob.comfortMin != null).toString(),
+    "comfort_min" to (mob.comfortMin ?: 0).toString(),
+    "comfort_max" to (mob.comfortMax ?: 0).toString(),
+    "weather_likes" to quoted(mob.weather?.likes.orEmpty().joinToString(",")),
+    "weather_dislikes" to quoted(mob.weather?.dislikes.orEmpty().joinToString(","))
   )
 
   private fun itemIdOf(loot: LootDto, mob: MobDto, itemIds: Map<String, Long>): Long =
