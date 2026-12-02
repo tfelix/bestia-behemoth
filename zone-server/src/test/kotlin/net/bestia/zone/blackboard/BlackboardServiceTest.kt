@@ -10,6 +10,7 @@ import net.bestia.zone.blackboard.persistence.BlackboardPostingRepository
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.economy.CommodityItems
+import net.bestia.zone.economy.SharedPurse
 import net.bestia.zone.economy.WorldReserve
 import net.bestia.zone.entity.GameMetrics.CoinSource
 import net.bestia.zone.geometry.Vec3L
@@ -102,7 +103,7 @@ class BlackboardServiceTest {
   private val masters = mockk<MasterEntityResolver> { every { playedMasterEntityOf(any()) } returns null }
   private val escrow = BoardEscrow(
     quests, postings, inventory, coins, mockk<ItemRepository> { every { findById(COIN) } returns Optional.of(mockk<Item>()) },
-    parcels, reserve, masters, world, transactions,
+    parcels, reserve, SharedPurse(inventory, coins, masters, world), world, transactions,
   )
 
   private fun serviceAt(at: Instant, notices: EventNotices? = null): BlackboardService {
