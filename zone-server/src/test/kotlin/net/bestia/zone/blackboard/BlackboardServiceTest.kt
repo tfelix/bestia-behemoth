@@ -112,7 +112,7 @@ class BlackboardServiceTest {
         every { templateOf(any()) } returns mockk()
         every { isBound(any()) } returns false
       },
-      parcels, escrow, mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true),
+      parcels, escrow, mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true),
       mockk<PostOffices> { every { standingOffices() } returns emptyList() },
       mockk<QuestLevelHint> { every { suggestedLevelOf(IRON_ORE) } returns 18 },
       world, mockk(relaxed = true), transactions, config, Clock.fixed(at, ZoneOffset.UTC), eventNotices = notices,
