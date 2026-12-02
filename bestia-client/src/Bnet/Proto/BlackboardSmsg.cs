@@ -25,24 +25,28 @@ namespace Bnet {
       byte[] descriptorData = global::System.Convert.FromBase64String(
           string.Concat(
             "CiRtZXNzYWdlcy9xdWVzdC9ibGFja2JvYXJkX3Ntc2cucHJvdG8SBGJuZXQa",
-            "Gm1lc3NhZ2VzL3F1ZXN0L3F1ZXN0LnByb3RvIsYCCg5CbGFja2JvYXJkU01T",
+            "Gm1lc3NhZ2VzL3F1ZXN0L3F1ZXN0LnByb3RvIusCCg5CbGFja2JvYXJkU01T",
             "RxIXCg9ib2FyZF9lbnRpdHlfaWQYASABKAYSEgoKcGxhY2VfbmFtZRgCIAEo",
             "CRIbCgZxdWVzdHMYAyADKAsyCy5ibmV0LlF1ZXN0EiEKBHJ1bnMYBCADKAsy",
             "Ey5ibmV0LkJsYWNrYm9hcmRSdW4SFQoNb3Blbl9wb3N0aW5ncxgFIAEoDRIU",
             "CgxtYXhfcG9zdGluZ3MYBiABKA0SEgoKbWF4X2Ftb3VudBgHIAEoDRIWCg5t",
             "YXhfY29pbnNfZWFjaBgIIAEoAxInCgdub3RpY2VzGAkgAygLMhYuYm5ldC5C",
             "bGFja2JvYXJkTm90aWNlEjEKDGRlc3RpbmF0aW9ucxgKIAMoCzIbLmJuZXQu",
-            "QmxhY2tib2FyZERlc3RpbmF0aW9uEhIKCnNldHRsZW1lbnQYCyABKAUiOQoV",
-            "QmxhY2tib2FyZERlc3RpbmF0aW9uEhIKCnNldHRsZW1lbnQYASABKAUSDAoE",
-            "bmFtZRgCIAEoCSIyCg1CbGFja2JvYXJkUnVuEgwKBGRheXMYASABKA0SEwoL",
-            "ZmVlX3BlcmNlbnQYAiABKA0iXQoQQmxhY2tib2FyZE5vdGljZRIQCghldmVu",
-            "dF9pZBgBIAEoCRISCgpwbGFjZV9uYW1lGAIgASgJEgkKAXgYAyABKAMSCQoB",
-            "eRgEIAEoAxINCgVzdGFnZRgFIAEoDUIsChVuZXQuYmVzdGlhLmJuZXQucHJv",
-            "dG9CE0JsYWNrYm9hcmRTbXNnUHJvdG9iBnByb3RvMw=="));
+            "QmxhY2tib2FyZERlc3RpbmF0aW9uEhIKCnNldHRsZW1lbnQYCyABKAUSIwoF",
+            "bGFpcnMYDCADKAsyFC5ibmV0LkJsYWNrYm9hcmRMYWlyIk4KDkJsYWNrYm9h",
+            "cmRMYWlyEhIKCmZlYXR1cmVfaWQYASABKAMSEgoKc3BlY2llc19pZBgCIAEo",
+            "AxIJCgF4GAMgASgDEgkKAXkYBCABKAMiOQoVQmxhY2tib2FyZERlc3RpbmF0",
+            "aW9uEhIKCnNldHRsZW1lbnQYASABKAUSDAoEbmFtZRgCIAEoCSIyCg1CbGFj",
+            "a2JvYXJkUnVuEgwKBGRheXMYASABKA0SEwoLZmVlX3BlcmNlbnQYAiABKA0i",
+            "XQoQQmxhY2tib2FyZE5vdGljZRIQCghldmVudF9pZBgBIAEoCRISCgpwbGFj",
+            "ZV9uYW1lGAIgASgJEgkKAXgYAyABKAMSCQoBeRgEIAEoAxINCgVzdGFnZRgF",
+            "IAEoDUIsChVuZXQuYmVzdGlhLmJuZXQucHJvdG9CE0JsYWNrYm9hcmRTbXNn",
+            "UHJvdG9iBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Bnet.QuestReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.BlackboardSMSG), global::Bnet.BlackboardSMSG.Parser, new[]{ "BoardEntityId", "PlaceName", "Quests", "Runs", "OpenPostings", "MaxPostings", "MaxAmount", "MaxCoinsEach", "Notices", "Destinations", "Settlement" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.BlackboardSMSG), global::Bnet.BlackboardSMSG.Parser, new[]{ "BoardEntityId", "PlaceName", "Quests", "Runs", "OpenPostings", "MaxPostings", "MaxAmount", "MaxCoinsEach", "Notices", "Destinations", "Settlement", "Lairs" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.BlackboardLair), global::Bnet.BlackboardLair.Parser, new[]{ "FeatureId", "SpeciesId", "X", "Y" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.BlackboardDestination), global::Bnet.BlackboardDestination.Parser, new[]{ "Settlement", "Name" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.BlackboardRun), global::Bnet.BlackboardRun.Parser, new[]{ "Days", "FeePercent" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.BlackboardNotice), global::Bnet.BlackboardNotice.Parser, new[]{ "EventId", "PlaceName", "X", "Y", "Stage" }, null, null, null, null)
@@ -101,6 +105,7 @@ namespace Bnet {
       notices_ = other.notices_.Clone();
       destinations_ = other.destinations_.Clone();
       settlement_ = other.settlement_;
+      lairs_ = other.lairs_.Clone();
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -250,6 +255,20 @@ namespace Bnet {
       }
     }
 
+    /// <summary>Field number for the "lairs" field.</summary>
+    public const int LairsFieldNumber = 12;
+    private static readonly pb::FieldCodec<global::Bnet.BlackboardLair> _repeated_lairs_codec
+        = pb::FieldCodec.ForMessage(98, global::Bnet.BlackboardLair.Parser);
+    private readonly pbc::RepeatedField<global::Bnet.BlackboardLair> lairs_ = new pbc::RepeatedField<global::Bnet.BlackboardLair>();
+    /// <summary>
+    /// The world bosses the viewer has seen that still live in their lairs: what a bounty may name.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public pbc::RepeatedField<global::Bnet.BlackboardLair> Lairs {
+      get { return lairs_; }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -276,6 +295,7 @@ namespace Bnet {
       if(!notices_.Equals(other.notices_)) return false;
       if(!destinations_.Equals(other.destinations_)) return false;
       if (Settlement != other.Settlement) return false;
+      if(!lairs_.Equals(other.lairs_)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -294,6 +314,7 @@ namespace Bnet {
       hash ^= notices_.GetHashCode();
       hash ^= destinations_.GetHashCode();
       if (Settlement != 0) hash ^= Settlement.GetHashCode();
+      hash ^= lairs_.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -344,6 +365,7 @@ namespace Bnet {
         output.WriteRawTag(88);
         output.WriteInt32(Settlement);
       }
+      lairs_.WriteTo(output, _repeated_lairs_codec);
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -386,6 +408,7 @@ namespace Bnet {
         output.WriteRawTag(88);
         output.WriteInt32(Settlement);
       }
+      lairs_.WriteTo(ref output, _repeated_lairs_codec);
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -421,6 +444,7 @@ namespace Bnet {
       if (Settlement != 0) {
         size += 1 + pb::CodedOutputStream.ComputeInt32Size(Settlement);
       }
+      size += lairs_.CalculateSize(_repeated_lairs_codec);
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
       }
@@ -458,6 +482,7 @@ namespace Bnet {
       if (other.Settlement != 0) {
         Settlement = other.Settlement;
       }
+      lairs_.Add(other.lairs_);
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
 
@@ -519,6 +544,10 @@ namespace Bnet {
           }
           case 88: {
             Settlement = input.ReadInt32();
+            break;
+          }
+          case 98: {
+            lairs_.AddEntriesFrom(input, _repeated_lairs_codec);
             break;
           }
         }
@@ -584,6 +613,322 @@ namespace Bnet {
             Settlement = input.ReadInt32();
             break;
           }
+          case 98: {
+            lairs_.AddEntriesFrom(ref input, _repeated_lairs_codec);
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  /// <summary>
+  /// A world boss in its lair.
+  /// </summary>
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class BlackboardLair : pb::IMessage<BlackboardLair>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<BlackboardLair> _parser = new pb::MessageParser<BlackboardLair>(() => new BlackboardLair());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<BlackboardLair> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Bnet.BlackboardSmsgReflection.Descriptor.MessageTypes[1]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public BlackboardLair() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public BlackboardLair(BlackboardLair other) : this() {
+      featureId_ = other.featureId_;
+      speciesId_ = other.speciesId_;
+      x_ = other.x_;
+      y_ = other.y_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public BlackboardLair Clone() {
+      return new BlackboardLair(this);
+    }
+
+    /// <summary>Field number for the "feature_id" field.</summary>
+    public const int FeatureIdFieldNumber = 1;
+    private long featureId_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public long FeatureId {
+      get { return featureId_; }
+      set {
+        featureId_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "species_id" field.</summary>
+    public const int SpeciesIdFieldNumber = 2;
+    private long speciesId_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public long SpeciesId {
+      get { return speciesId_; }
+      set {
+        speciesId_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "x" field.</summary>
+    public const int XFieldNumber = 3;
+    private long x_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public long X {
+      get { return x_; }
+      set {
+        x_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "y" field.</summary>
+    public const int YFieldNumber = 4;
+    private long y_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public long Y {
+      get { return y_; }
+      set {
+        y_ = value;
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as BlackboardLair);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(BlackboardLair other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (FeatureId != other.FeatureId) return false;
+      if (SpeciesId != other.SpeciesId) return false;
+      if (X != other.X) return false;
+      if (Y != other.Y) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (FeatureId != 0L) hash ^= FeatureId.GetHashCode();
+      if (SpeciesId != 0L) hash ^= SpeciesId.GetHashCode();
+      if (X != 0L) hash ^= X.GetHashCode();
+      if (Y != 0L) hash ^= Y.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (FeatureId != 0L) {
+        output.WriteRawTag(8);
+        output.WriteInt64(FeatureId);
+      }
+      if (SpeciesId != 0L) {
+        output.WriteRawTag(16);
+        output.WriteInt64(SpeciesId);
+      }
+      if (X != 0L) {
+        output.WriteRawTag(24);
+        output.WriteInt64(X);
+      }
+      if (Y != 0L) {
+        output.WriteRawTag(32);
+        output.WriteInt64(Y);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (FeatureId != 0L) {
+        output.WriteRawTag(8);
+        output.WriteInt64(FeatureId);
+      }
+      if (SpeciesId != 0L) {
+        output.WriteRawTag(16);
+        output.WriteInt64(SpeciesId);
+      }
+      if (X != 0L) {
+        output.WriteRawTag(24);
+        output.WriteInt64(X);
+      }
+      if (Y != 0L) {
+        output.WriteRawTag(32);
+        output.WriteInt64(Y);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (FeatureId != 0L) {
+        size += 1 + pb::CodedOutputStream.ComputeInt64Size(FeatureId);
+      }
+      if (SpeciesId != 0L) {
+        size += 1 + pb::CodedOutputStream.ComputeInt64Size(SpeciesId);
+      }
+      if (X != 0L) {
+        size += 1 + pb::CodedOutputStream.ComputeInt64Size(X);
+      }
+      if (Y != 0L) {
+        size += 1 + pb::CodedOutputStream.ComputeInt64Size(Y);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(BlackboardLair other) {
+      if (other == null) {
+        return;
+      }
+      if (other.FeatureId != 0L) {
+        FeatureId = other.FeatureId;
+      }
+      if (other.SpeciesId != 0L) {
+        SpeciesId = other.SpeciesId;
+      }
+      if (other.X != 0L) {
+        X = other.X;
+      }
+      if (other.Y != 0L) {
+        Y = other.Y;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 8: {
+            FeatureId = input.ReadInt64();
+            break;
+          }
+          case 16: {
+            SpeciesId = input.ReadInt64();
+            break;
+          }
+          case 24: {
+            X = input.ReadInt64();
+            break;
+          }
+          case 32: {
+            Y = input.ReadInt64();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 8: {
+            FeatureId = input.ReadInt64();
+            break;
+          }
+          case 16: {
+            SpeciesId = input.ReadInt64();
+            break;
+          }
+          case 24: {
+            X = input.ReadInt64();
+            break;
+          }
+          case 32: {
+            Y = input.ReadInt64();
+            break;
+          }
         }
       }
     }
@@ -609,7 +954,7 @@ namespace Bnet {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Bnet.BlackboardSmsgReflection.Descriptor.MessageTypes[1]; }
+      get { return global::Bnet.BlackboardSmsgReflection.Descriptor.MessageTypes[2]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -847,7 +1192,7 @@ namespace Bnet {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Bnet.BlackboardSmsgReflection.Descriptor.MessageTypes[2]; }
+      get { return global::Bnet.BlackboardSmsgReflection.Descriptor.MessageTypes[3]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -1085,7 +1430,7 @@ namespace Bnet {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Bnet.BlackboardSmsgReflection.Descriptor.MessageTypes[3]; }
+      get { return global::Bnet.BlackboardSmsgReflection.Descriptor.MessageTypes[4]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]

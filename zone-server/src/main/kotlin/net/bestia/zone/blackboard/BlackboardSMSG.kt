@@ -2,6 +2,7 @@ package net.bestia.zone.blackboard
 
 import net.bestia.bnet.proto.BlackboardSmsgProto
 import net.bestia.bnet.proto.EnvelopeProto
+import net.bestia.zone.blackboard.bounty.BountyCommissions
 import net.bestia.zone.message.SMSG
 import net.bestia.zone.quest.QuestView
 import net.bestia.zone.quest.toProto
@@ -15,6 +16,7 @@ data class BlackboardSMSG(
   val notices: List<EventNotices.Notice> = emptyList(),
   val destinations: List<Destination> = emptyList(),
   val settlement: Int? = null,
+  val lairs: List<BountyCommissions.KnownLair> = emptyList(),
 ) : SMSG {
 
   data class Destination(val settlement: Int, val name: String)
@@ -45,6 +47,11 @@ data class BlackboardSMSG(
       board.addDestinations(BlackboardSmsgProto.BlackboardDestination.newBuilder().setSettlement(it.settlement).setName(it.name))
     }
     board.setSettlement(settlement ?: 0)
+    lairs.forEach {
+      board.addLairs(
+        BlackboardSmsgProto.BlackboardLair.newBuilder().setFeatureId(it.featureId).setSpeciesId(it.speciesId).setX(it.x).setY(it.y),
+      )
+    }
 
     return EnvelopeProto.Envelope.newBuilder()
       .setBlackboard(board)

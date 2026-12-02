@@ -24,6 +24,16 @@ message BlackboardSMSG {
   repeated BlackboardDestination destinations = 10;
   // The settlement this board stands in, 0 out in the wilds.
   int32 settlement = 11;
+  // The world bosses the viewer has seen that still live in their lairs: what a bounty may name.
+  repeated BlackboardLair lairs = 12;
+}
+
+// A world boss in its lair.
+message BlackboardLair {
+  int64 feature_id = 1;
+  int64 species_id = 2;
+  int64 x = 3;
+  int64 y = 4;
 }
 
 // A town goods may be carried to.
