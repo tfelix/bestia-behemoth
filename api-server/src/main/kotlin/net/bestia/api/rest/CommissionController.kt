@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestAttribute
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.server.ResponseStatusException
@@ -26,7 +27,10 @@ import org.springframework.web.server.ResponseStatusException
 @RequestMapping("/v1/companion/masters/{masterId}/commissions")
 class CommissionController(private val zone: ZoneClient) {
 
-  data class Board(val commissions: List<Commission>, val destinations: List<Destination>)
+  data class Board(val commissions: List<Commission>, val destinations: List<Destination>, val workers: List<Worker>)
+
+  /** One of the master's bestias that stands at a board now and can post and sign there. */
+  data class Worker(val playerBestiaId: Long, val name: String, val placeName: String)
 
   data class Destination(val settlement: Int, val name: String)
 
@@ -50,6 +54,11 @@ class CommissionController(private val zone: ZoneClient) {
     val jobMinutes: Int,
     val progress: Int,
     val required: Int,
+    val workerName: String?,
+    val workerBestiaId: Long?,
+    val destinationName: String?,
+    val destinationEastMetres: Double?,
+    val destinationNorthMetres: Double?,
   )
 
   /**
@@ -68,6 +77,8 @@ class CommissionController(private val zone: ZoneClient) {
     val targetName: String? = null,
     val destination: Int? = null,
     val jobMinutes: Int? = null,
+    /** One of the master's bestias at a board, which posts there; without it the master posts at its home town. */
+    val playerBestiaId: Long? = null,
   )
 
   @GetMapping
@@ -79,10 +90,11 @@ class CommissionController(private val zone: ZoneClient) {
         Commission(
           it.questId, it.kind, it.status, it.role, it.titleKey, it.titleArgs, it.suggestedLevel, it.deadlineEpochMs,
           it.posterName, it.coinsEach, it.coins, it.exp, it.assigned, it.taken, it.stake, it.jobMinutes, it.progress,
-          it.required,
+          it.required, it.workerName, it.workerBestiaId, it.destinationName, it.destinationEastMetres, it.destinationNorthMetres,
         )
       },
       board.destinations.map { (settlement, name) -> Destination(settlement, name) }.sortedBy { it.name },
+      board.workers.map { Worker(it.playerBestiaId, it.name, it.placeName) },
     )
   }
 
@@ -100,16 +112,24 @@ class CommissionController(private val zone: ZoneClient) {
   ) {
     val query = ZoneQuery.PostCommission(
       masterId, order.kind, order.days, order.amount, order.coinsEach, order.reward, order.itemId, order.speciesId,
-      order.lairFeatureId, order.targetName, order.destination, order.jobMinutes,
+      order.lairFeatureId, order.targetName, order.destination, order.jobMinutes, order.playerBestiaId,
     )
     refuseIfNot(zone.ask(accountId, query, idempotencyKey.take(MAX_KEY_LENGTH)).answerOrThrow())
   }
 
-  /** Signs a commission. An assigned one takes its collateral from the bag at once: 402 when the bag holds too little. */
+  /**
+   * Signs a commission: the master at its home town, or with [bestiaId] that bestia at the board it stands at. An
+   * assigned one takes its collateral at once: 402 when the purse holds too little.
+   */
   @PutMapping("/{questId}/sign")
   @ResponseStatus(HttpStatus.NO_CONTENT)
-  fun sign(@RequestAttribute(ACCOUNT_ID) accountId: Long, @PathVariable masterId: Long, @PathVariable questId: Long) {
-    refuseIfNot(zone.ask(accountId, ZoneQuery.SignCommission(masterId, questId)).answerOrThrow())
+  fun sign(
+    @RequestAttribute(ACCOUNT_ID) accountId: Long,
+    @PathVariable masterId: Long,
+    @PathVariable questId: Long,
+    @RequestParam(required = false) bestiaId: Long?,
+  ) {
+    refuseIfNot(zone.ask(accountId, ZoneQuery.SignCommission(masterId, questId, bestiaId)).answerOrThrow())
   }
 
   /** Withdraws one of the master's own commissions; one somebody took on is called off by paying its reward. */

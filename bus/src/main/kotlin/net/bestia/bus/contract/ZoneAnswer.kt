@@ -460,8 +460,18 @@ sealed interface ZoneAnswer {
     )
   }
 
-  /** The commissions on the boards as one master sees them, and the towns a Bodyguard may go to. */
-  data class Commissions(val commissions: List<Commission>, val destinations: Map<Int, String>) : ZoneAnswer {
+  /**
+   * The commissions on the boards as one master sees them, the towns a Bodyguard may go to, and the master's bestias
+   * that stand at a board now and can work there.
+   */
+  data class Commissions(
+    val commissions: List<Commission>,
+    val destinations: Map<Int, String>,
+    val workers: List<Worker> = emptyList(),
+  ) : ZoneAnswer {
+
+    data class Worker(val playerBestiaId: Long, val name: String, val placeName: String)
+
     data class Commission(
       val questId: Long,
       /** `GATHER`, `TRANSPORT`, `BOUNTY` or `BODYGUARD`. */
@@ -485,6 +495,13 @@ sealed interface ZoneAnswer {
       val jobMinutes: Int,
       val progress: Int,
       val required: Int,
+      /** The bestia that works it for this master; null when the master does. */
+      val workerName: String? = null,
+      val workerBestiaId: Long? = null,
+      /** Where a Transport or a Bodyguard goes, on the map, for planning the way there; null for the other kinds. */
+      val destinationName: String? = null,
+      val destinationEastMetres: Double? = null,
+      val destinationNorthMetres: Double? = null,
     )
   }
 
