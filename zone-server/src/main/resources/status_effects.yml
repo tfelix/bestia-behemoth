@@ -1214,3 +1214,20 @@ statusEffects:
     isSyncedToClient: true
     dispellable: false
     script: CommissionWeariness
+
+  # Too cold or too hot for the body's comfort window. Exposure renews it while that lasts. See Weather and Bestia.
+  - id: 327
+    identifier: FREEZING
+    polarity: DEBUFF
+    showIcon: true
+    isSyncedToClient: true
+    dispellable: false
+    script: Freezing
+
+  - id: 328
+    identifier: OVERHEATING
+    polarity: DEBUFF
+    showIcon: true
+    isSyncedToClient: true
+    dispellable: false
+    script: Overheating
