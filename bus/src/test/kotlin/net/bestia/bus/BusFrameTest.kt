@@ -64,6 +64,11 @@ class BusFrameTest {
       ZoneQuery.SendLetter(7, recipientName = "Ayla", subject = "Bridge", body = "It is down.\nTake the ford."),
       ZoneQuery.ReadLetter(7, letterId = 3),
       ZoneQuery.DeleteLetter(7, letterId = 3),
+      ZoneQuery.Commissions(7),
+      ZoneQuery.PostCommission(7, "BODYGUARD", days = 3, reward = 400, destination = 12, jobMinutes = 360),
+      ZoneQuery.SignCommission(7, questId = 3),
+      ZoneQuery.WithdrawCommission(7, questId = 3),
+      ZoneQuery.AbandonCommission(7, questId = 3),
       ZoneQuery.Parcels(7),
       ZoneQuery.Theodolites(7),
       ZoneQuery.StartSurvey(7, structureId = 3, km = 5),
@@ -149,6 +154,17 @@ class BusFrameTest {
       ZoneAnswer.ChatSent(ZoneAnswer.ChatSent.TARGET_UNAVAILABLE),
       ZoneAnswer.Letters(listOf(ZoneAnswer.Letters.Letter(3, "Ayla", "Bridge", "It is down.", 5, 6, read = true))),
       ZoneAnswer.LetterSent(ZoneAnswer.LetterSent.RECIPIENT_UNKNOWN),
+      ZoneAnswer.Commissions(
+        listOf(
+          ZoneAnswer.Commissions.Commission(
+            3, "GATHER", "OPEN", "OFFERED", "QUEST_DELIVER_TITLE", mapOf("item" to "item:iron_ore", "amount" to "40"), 18,
+            9, "Kaelin", coinsEach = 12, coins = 0, exp = 90, assigned = false, taken = false, stake = 0, jobMinutes = 0,
+            progress = 5, required = 40,
+          ),
+        ),
+        destinations = mapOf(12 to "Ashfen"),
+      ),
+      ZoneAnswer.CommissionDone("QUEST_TAKEN"),
       ZoneAnswer.Parcels(
         listOf(ZoneAnswer.Parcels.Parcel(4, "Ayla", "Ashfen", 9, arrived = true, returning = false, listOf(ZoneAnswer.Parcels.Goods("apple", 3))))
       ),

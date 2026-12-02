@@ -14,6 +14,7 @@ import net.bestia.zone.companion.query.GuildEmblemQueries
 import net.bestia.zone.companion.query.GuildQueries
 import net.bestia.zone.companion.query.InventoryQueries
 import net.bestia.zone.companion.query.JourneyCommand
+import net.bestia.zone.companion.query.CommissionCommands
 import net.bestia.zone.companion.query.LetterCommands
 import net.bestia.zone.companion.query.MapQueries
 import net.bestia.zone.companion.query.MasterQueries
@@ -54,6 +55,7 @@ class CompanionRequestDispatcher(
   private val journeys: JourneyCommand,
   private val notebook: NotebookCommands,
   private val letters: LetterCommands,
+  private val commissions: CommissionCommands,
   private val parcels: ParcelQueries,
   private val surveys: SurveyCommands,
   private val texts: TextQueries,
@@ -116,6 +118,11 @@ class CompanionRequestDispatcher(
       is ZoneQuery.SendLetter -> letters.send(id, account, query)
       is ZoneQuery.ReadLetter -> letters.read(id, account, query)
       is ZoneQuery.DeleteLetter -> letters.delete(id, account, query)
+      is ZoneQuery.Commissions -> commissions.list(id, account, query)
+      is ZoneQuery.PostCommission -> commissions.post(id, account, query)
+      is ZoneQuery.SignCommission -> commissions.sign(id, account, query)
+      is ZoneQuery.WithdrawCommission -> commissions.withdraw(id, account, query)
+      is ZoneQuery.AbandonCommission -> commissions.abandon(id, account, query)
       is ZoneQuery.Parcels -> parcels.parcels(id, account, query)
       is ZoneQuery.Theodolites -> surveys.list(id, account, query)
       is ZoneQuery.StartSurvey -> surveys.start(id, account, query)

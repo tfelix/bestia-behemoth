@@ -72,7 +72,14 @@ class BlackboardService(
 
   /** Acts on [request] and answers with the board as it now stands, and the refusal first if there was one. */
   fun handle(visit: BoardVisit, request: BlackboardRequest) {
-    val refusal = when (request) {
+    val refusal = act(visit, request)
+    refusal?.let { out.sendToPlayer(visit.accountId, OperationErrorSMSG(it)) }
+    out.sendToPlayer(visit.accountId, boardFor(visit))
+  }
+
+  /** Acts on [request] without answering, for a caller with its own answer, like the companion app. @return the refusal */
+  fun act(visit: BoardVisit, request: BlackboardRequest): OpError? {
+    return when (request) {
       BlackboardRequest.Open -> null
       is BlackboardRequest.Post -> post(visit, request)
       is BlackboardRequest.Withdraw -> withdraw(visit.masterId, request.questId)
@@ -85,8 +92,6 @@ class BlackboardService(
       is BlackboardRequest.PostBodyguard -> bodyguards.post(visit, request)
       BlackboardRequest.Deliver -> deliver(visit)
     }
-    refusal?.let { out.sendToPlayer(visit.accountId, OperationErrorSMSG(it)) }
-    out.sendToPlayer(visit.accountId, boardFor(visit))
   }
 
   fun post(visit: BoardVisit, request: BlackboardRequest.Post): OpError? {
