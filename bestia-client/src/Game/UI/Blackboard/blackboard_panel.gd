@@ -180,7 +180,11 @@ func _build_detail() -> VBoxContainer:
 
 	_drop = Button.new()
 	_drop.text = tr("BLACKBOARD_DROP")
-	_drop.pressed.connect(func() -> void: ConnectionManager.abandon_quest(_selected_id))
+	_drop.pressed.connect(func() -> void:
+		var quest = _selected_quest()
+		if quest != null:
+			QuestStyle.drop(self, quest)
+	)
 	actions.add_child(_drop)
 
 	_withdraw = Button.new()
@@ -346,6 +350,8 @@ func _row(quest) -> Button:
 	row.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	row.focus_mode = Control.FOCUS_NONE
 	row.text = "[%d] %s" % [quest.SuggestedLevel, QuestStyle.title_of(quest)]
+	if quest.Taken and quest.RoleName != "accepted":
+		row.text += " (%s)" % tr("BLACKBOARD_TAKEN")
 	row.add_theme_color_override("font_color", QuestStyle.level_colour(quest.SuggestedLevel))
 	row.pressed.connect(func() -> void: _show(quest))
 	return row
@@ -380,7 +386,7 @@ func _show(quest) -> void:
 	var takes_work: bool = quest.StatusName == "open" or quest.StatusName == "closing"
 	var signed: bool = quest.RoleName == "accepted"
 	_withdraw.visible = quest.RoleName == "posted" and quest.StatusName == "open"
-	_sign.visible = quest.RoleName == "offered" and quest.StatusName == "open"
+	_sign.visible = quest.RoleName == "offered" and quest.StatusName == "open" and not quest.Taken
 	_drop.visible = signed
 	_hand_in.visible = signed and takes_work and _hand_in_amount(quest) > 0
 	_hand_in.text = tr("BLACKBOARD_HAND_IN") % _hand_in_amount(quest)
@@ -388,6 +394,8 @@ func _show(quest) -> void:
 	_carried.text = tr("BLACKBOARD_CARRIED") % _carried_amount(quest)
 	if quest.StatusName == "closing":
 		_detail_subtitle.text += " · " + tr("BLACKBOARD_CLOSING")
+	if quest.Assigned:
+		_detail_subtitle.text += " · " + tr("BLACKBOARD_ASSIGNED") % [QuestStyle.job_time(quest), quest.Stake]
 
 
 ## What the played master carries of what the quest wants.
