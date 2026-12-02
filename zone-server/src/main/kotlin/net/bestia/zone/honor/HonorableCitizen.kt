@@ -1,9 +1,7 @@
 package net.bestia.zone.honor
 
 import net.bestia.zone.account.persistence.LearnedSkillRepository
-import net.bestia.zone.ecs.core.World
-import net.bestia.zone.ecs.core.WorldView
-import net.bestia.zone.persistence.AsyncJobExecutor
+import net.bestia.zone.item.loot.PropertySpill
 import net.bestia.zone.skill.SkillId
 import net.bestia.zone.skill.SkillIds
 import org.springframework.stereotype.Service
@@ -17,21 +15,11 @@ import org.springframework.stereotype.Service
 class HonorableCitizen(
   private val skillIds: SkillIds,
   private val learnedSkills: LearnedSkillRepository,
-  private val jobs: AsyncJobExecutor,
-  private val worldView: WorldView,
-) {
+) : PropertySpill.OwnerLevel {
 
   /** For a caller off the tick, whose master may be offline. */
-  fun levelOf(ownerMasterId: Long): Int {
+  override fun levelOf(ownerMasterId: Long): Int {
     val id = skillIds[SkillId.M_HONORABLE_CITIZEN] ?: return 0
     return learnedSkills.findByMasterIdAndSkillId(ownerMasterId, id)?.level ?: 0
-  }
-
-  /** For the tick: reads the owner's level off it, then runs [spill] back on it. */
-  fun spillOnTick(ownerMasterId: Long, spill: World.(level: Int) -> Unit) {
-    jobs.submit(ownerMasterId) {
-      val level = levelOf(ownerMasterId)
-      worldView.post { spill(level) }
-    }
   }
 }
