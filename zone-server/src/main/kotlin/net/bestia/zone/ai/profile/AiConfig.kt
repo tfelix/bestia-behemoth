@@ -98,6 +98,10 @@ data class AiConfig(
     /** The actions that carry [SELF_CARE_GOALS]. */
     val SELF_CARE_ACTIONS = listOf("healFromBag", "eatFromBag", "retreatHome", "shelter")
 
+    /** Finishing a commission it took on for its master, whatever its job. See `BestiaDomain.Goals.HAND_OVER_COMMISSION`. */
+    val COMMISSION_GOALS = listOf("HandOverCommission")
+    val COMMISSION_ACTIONS = listOf("handOverCommission")
+
     /**
      * Joining a fight its master or another of its master's bestias is in, whatever its job. Courage and
      * [staysOutOfFights] decide whether it does; see `BestiaDomain.Goals.HELP_ALLY`.

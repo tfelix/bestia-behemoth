@@ -41,7 +41,7 @@ data class AiProfile(
    * The fallback job adds only what the main job lacks, and those goals wait until the main job runs out of work.
    */
   fun underOrders(orders: AiConfig): AiProfile {
-    val ownedBestiaGoals = AiConfig.SELF_CARE_GOALS + AiConfig.HELP_ALLY_GOAL
+    val ownedBestiaGoals = AiConfig.SELF_CARE_GOALS + AiConfig.HELP_ALLY_GOAL + AiConfig.COMMISSION_GOALS
     val main = goalsOf(orders.job) + ownedBestiaGoals.map { GoalTuning(it, basePriority = null) }
     val fallback = orders.fallbackJob?.let(::goalsOf).orEmpty()
       .filter { candidate -> main.none { it.name == candidate.name } }
@@ -50,7 +50,7 @@ data class AiProfile(
 
     return copy(
       goals = main + fallback,
-      actionIds = (actionIds + orders.job.workActions + fallbackActions + AiConfig.SELF_CARE_ACTIONS).distinct(),
+      actionIds = (actionIds + orders.job.workActions + fallbackActions + AiConfig.SELF_CARE_ACTIONS + AiConfig.COMMISSION_ACTIONS).distinct(),
     )
   }
 
