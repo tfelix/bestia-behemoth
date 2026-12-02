@@ -18,4 +18,14 @@ data class BlackboardConfig(
   /** Bounds a client also enforces, so a quest's pay always fits a stack of coins. */
   val maxAmount: Int = 9_999,
   val maxCoinsEach: Long = 100_000,
+
+  /** The collateral of an assigned commission: this many coins per level of what it is about... */
+  val collateralPerLevel: Long = 20,
+
+  /** ...or this share of the reward in percent, whichever is more. */
+  val collateralRewardPercent: Int = 25,
+
+  /** The job times a poster may give an assigned commission. */
+  val minJobTime: Duration = Duration.ofMinutes(15),
+  val maxJobTime: Duration = Duration.ofDays(3),
 )
