@@ -44,6 +44,7 @@ learnset:
 habitat: [VOLCANIC_FIELD]
 temperature-min: 5
 temperature-max: 60
+weather: { likes: [CLEAR], dislikes: [RAIN, HEAVY_RAIN, THUNDERSTORM, SNOW, BLIZZARD] }
 spawn-weight: 100
 boss: true
 world-boss: true

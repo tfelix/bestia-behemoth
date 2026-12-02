@@ -37,6 +37,7 @@ learnset:
 habitat: []
 comfort-min: -10
 comfort-max: 30
+weather: { likes: [MANA_STORM] }
 spawn-weight: 100
 corrupted-only: true
 equip-slots: [GARMENT]

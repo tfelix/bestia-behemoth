@@ -44,6 +44,7 @@ learnset:
 habitat: [OCEAN]
 temperature-min: -10
 temperature-max: 35
+weather: { likes: [HEAVY_RAIN, THUNDERSTORM] }
 spawn-weight: 100
 boss: true
 world-boss: true

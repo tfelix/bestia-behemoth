@@ -45,6 +45,7 @@ learnset:
 habitat: [DESERT, BADLANDS]
 temperature-min: 0
 temperature-max: 48
+weather: { likes: [CLEAR], dislikes: [RAIN, HEAVY_RAIN, THUNDERSTORM, SNOW, BLIZZARD] }
 spawn-weight: 100
 boss: true
 status-immunities: [STUN, FROZEN, STONING, FEARED, CONFUSED, CONTROLLED]
