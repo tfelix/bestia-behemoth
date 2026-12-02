@@ -79,6 +79,7 @@ class BlackboardService(
       is BlackboardRequest.PostTransport -> transports.post(visit, request)
       is BlackboardRequest.PostSpeciesBounty -> bounties.postSpecies(visit, request)
       is BlackboardRequest.PostLairBounty -> bounties.postLair(visit, request)
+      is BlackboardRequest.PostOutlawBounty -> bounties.postOutlaw(visit, request)
       BlackboardRequest.Deliver -> deliver(visit)
     }
     refusal?.let { out.sendToPlayer(visit.accountId, OperationErrorSMSG(it)) }

@@ -30,6 +30,8 @@ sealed interface BlackboardRequest {
   /** A bounty on a world boss, open to all or, with a [jobMinutes], assigned to one master. */
   data class PostLairBounty(val lairFeatureId: Long, val reward: Long, val days: Int, val jobMinutes: Int?) : BlackboardRequest
 
+  data class PostOutlawBounty(val masterName: String, val reward: Long, val days: Int) : BlackboardRequest
+
   /** Hands over every Transport crate the master carries for this board's town. */
   data object Deliver : BlackboardRequest
 
@@ -46,6 +48,7 @@ sealed interface BlackboardRequest {
         "deliver" -> Deliver
         "postSpeciesBounty" -> postSpeciesBounty(args)
         "postLairBounty" -> postLairBounty(args)
+        "postOutlawBounty" -> postOutlawBounty(args)
         else -> null
       }
     }
@@ -64,6 +67,14 @@ sealed interface BlackboardRequest {
       val days = args.long(ScriptArgKeys.DAYS)?.takeIf { it in 1..Int.MAX_VALUE.toLong() } ?: return null
 
       return PostSpeciesBounty(speciesId, amount.toInt(), coinsEach, days.toInt())
+    }
+
+    private fun postOutlawBounty(args: ScriptArgs): PostOutlawBounty? {
+      val name = args.text(ScriptArgKeys.MASTER_NAME)?.takeIf { it.isNotBlank() } ?: return null
+      val reward = args.long(ScriptArgKeys.REWARD) ?: return null
+      val days = args.long(ScriptArgKeys.DAYS)?.takeIf { it in 1..Int.MAX_VALUE.toLong() } ?: return null
+
+      return PostOutlawBounty(name, reward, days.toInt())
     }
 
     private fun postLairBounty(args: ScriptArgs): PostLairBounty? {

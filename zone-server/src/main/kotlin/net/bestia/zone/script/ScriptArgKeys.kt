@@ -39,6 +39,9 @@ object ScriptArgKeys {
   const val SPECIES_ID = "speciesId"
   const val LAIR_ID = "lairId"
 
+  /** A master named in a request, such as the target of an outlaw bounty. */
+  const val MASTER_NAME = "masterName"
+
   /** Which investment track of a Stronghold, by `StrongholdTrack` name. */
   const val TRACK = "track"
 

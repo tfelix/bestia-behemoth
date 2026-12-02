@@ -26,7 +26,7 @@ namespace Bnet {
           string.Concat(
             "CiVtZXNzYWdlcy9zeXN0ZW0vb3BlcmF0aW9uX2Vycm9yLnByb3RvEgRibmV0",
             "IjsKDk9wZXJhdGlvbkVycm9yEhsKBGNvZGUYASABKA4yDS5ibmV0Lk9wRXJy",
-            "b3ISDAoEYXJncxgCIAMoCSrrRAoHT3BFcnJvchIdChlNQVNURVJfTkFNRV9B",
+            "b3ISDAoEYXJncxgCIAMoCSqKRQoHT3BFcnJvchIdChlNQVNURVJfTkFNRV9B",
             "TFJFQURZX1RBS0VOEAASHgoaTUFTVEVSX01BWF9NQVNURVJTX1JFQUNIRUQQ",
             "ARIXChNNQVNURVJfSU5WQUxJRF9OQU1FEAISGAoUTUFTVEVSX0dFTkVSQUxf",
             "RVJST1IQAxIcChhFUVVJUF9TTE9UX05PVF9BVkFJTEFCTEUQBBIYChRFUVVJ",
@@ -221,9 +221,10 @@ namespace Bnet {
             "Ul9JVEVNX0RPRVNfTk9UX0ZJVBDiAxIdChhBTFRBUl9JVEVNX0xFVkVMX1RP",
             "T19MT1cQ4wMSDwoKQUxUQVJfQlVTWRDkAxIQCgtRVUVTVF9UQUtFThDlAxIo",
             "CiNDT01NSVNTSU9OX0NBTk5PVF9BRkZPUkRfQ09MTEFURVJBTBDmAxIgChtU",
-            "UkFOU1BPUlRfUElDS19VUF9FTFNFV0hFUkUQ5wMiBAguEC4qElNIT1BfVFJF",
-            "QVNVUllfRlVMTEIsChVuZXQuYmVzdGlhLmJuZXQucHJvdG9CE09wZXJhdGlv",
-            "bkVycm9yUHJvdG9iBnByb3RvMw=="));
+            "UkFOU1BPUlRfUElDS19VUF9FTFNFV0hFUkUQ5wMSHQoYQk9VTlRZX1RBUkdF",
+            "VF9OT1RfTUFSS0VEEOgDIgQILhAuKhJTSE9QX1RSRUFTVVJZX0ZVTExCLAoV",
+            "bmV0LmJlc3RpYS5ibmV0LnByb3RvQhNPcGVyYXRpb25FcnJvclByb3RvYgZw",
+            "cm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Bnet.OpError), }, null, new pbr::GeneratedClrTypeInfo[] {
@@ -1457,6 +1458,10 @@ namespace Bnet {
     /// A Transport's goods are picked up at the board of the town they were packed in.
     /// </summary>
     [pbr::OriginalName("TRANSPORT_PICK_UP_ELSEWHERE")] TransportPickUpElsewhere = 487,
+    /// <summary>
+    /// An outlaw bounty names a master in the world who carries the Dishonored or the Thief mark now.
+    /// </summary>
+    [pbr::OriginalName("BOUNTY_TARGET_NOT_MARKED")] BountyTargetNotMarked = 488,
   }
 
   #endregion
