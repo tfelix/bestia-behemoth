@@ -56,3 +56,32 @@ TUTORIAL_MAP_TITLE,Your Map
 TUTORIAL_MAP_TEXT_1,Open your map with {key:toggle_map}.
 TUTORIAL_MAP_CALLOUT_1,Map {key:toggle_map}
 TUTORIAL_MAP_TEXT_2,"Your map shows only the land your charts cover. You start with a chart of the land around your home. Chart new land at a theodolite with the Cartography skill. A chart is an item: trade or lose it, and its land goes with it."
+TUTORIAL_TREES_OPEN_TITLE,New Skill Trees
+TUTORIAL_TREES_OPEN_TEXT_1,Basic Skill Lv 5 opens the other skill trees. Choose with care: your first point outside Novice closes the Novice tree for good.
+TUTORIAL_TREES_OPEN_CALLOUT_1,Skills {key:toggle_skills}
+TUTORIAL_PROFESSION_TITLE,Your Profession
+TUTORIAL_PROFESSION_TEXT_1,Your first point in a branch of a skill tree decides your profession. It sets which weapons and armor you can use.
+TUTORIAL_GATHERING_TITLE,Resources
+TUTORIAL_GATHERING_TEXT_1,"You gathered your first resources. Logs, resin, stone and ore are what crafting is made of. Open Handiwork {key:toggle_crafting} to see what you can make."
+TUTORIAL_CRAFTING_TITLE,Crafting
+TUTORIAL_CRAFTING_TEXT_1,"Try ingredients together to discover new recipes. Most recipes need a station, like a workbench. Craft its kit here in Handiwork, then place it in the world."
+TUTORIAL_SHOP_TITLE,Shopping
+TUTORIAL_SHOP_TEXT_1,"Put what you want to buy or sell into the basket, then pay once. Merchants only trade during their working hours."
+TUTORIAL_QUESTS_TITLE,Quests
+TUTORIAL_QUESTS_TEXT_1,Your quests show here. Open the quest log with {key:toggle_quest_log} for details.
+TUTORIAL_FISHING_TITLE,Fishing
+TUTORIAL_FISHING_TEXT_1,"Click water close by to cast. When the bobber dips, click it quickly to pull in your catch."
+TUTORIAL_COMPENDIUM_TITLE,Compendium
+TUTORIAL_COMPENDIUM_TEXT_1,You have met many species. The Compendium {key:toggle_compendium} lists every species you have seen and caught.
+TUTORIAL_COMPENDIUM_CALLOUT_1,Compendium {key:toggle_compendium}
+TUTORIAL_LETTERS_TITLE,A Letter
+TUTORIAL_LETTERS_TEXT_1,A letter arrived for you. Read it in Letters {key:toggle_letters}.
+TUTORIAL_LETTERS_CALLOUT_1,Letters {key:toggle_letters}
+TUTORIAL_INVITATION_TITLE,An Invitation
+TUTORIAL_INVITATION_TEXT_1,Someone invites you. Accept or decline here. A party fights together and shares its loot.
+TUTORIAL_TRAPPING_TITLE,Catching Bestias
+TUTORIAL_TRAPPING_TEXT_1,"You can trap bestias now. Craft a bestia trap from 2 planks and 1 mana crystal. Weaken a bestia first: the lower its health, the better your chance."
+TUTORIAL_FIRST_BESTIA_TITLE,Your First Bestia
+TUTORIAL_FIRST_BESTIA_TEXT_1,Your bestia fights at your side. Click the flag next to it to give it orders.
+TUTORIAL_AUCTION_TITLE,Auction House
+TUTORIAL_AUCTION_TEXT_1,Browsing the auction house is free. To list or buy here you need Basic Skill Lv 3.
