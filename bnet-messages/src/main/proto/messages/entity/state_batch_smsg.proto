@@ -16,6 +16,7 @@ import "messages/component/entity_fx_component_smsg.proto";
 import "messages/component/equipment_component_smsg.proto";
 import "messages/component/exp_component_smsg.proto";
 import "messages/component/guild_member_beacon_smsg.proto";
+import "messages/component/party_member_beacon_smsg.proto";
 import "messages/component/guild_tag_component_smsg.proto";
 import "messages/component/health_component_smsg.proto";
 import "messages/component/honor_component_smsg.proto";
@@ -116,5 +117,6 @@ message ComponentDelta {
     BestiaTagComponentSMSG bestia_tag = 41;
     LootClaimComponentSMSG loot_claim = 42;
     FactionBadgeComponentSMSG faction_badge = 43;
+    PartyMemberBeaconSMSG party_member_beacon = 44;
   }
 }
