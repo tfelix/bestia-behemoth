@@ -49,11 +49,12 @@ const _MARKER_STYLES := {
 }
 const _MARKER_STYLE_DEFAULT := {"ink": Color(0.15, 0.11, 0.08), "fill": 0.0, "width": 1.5}
 
-## The entities on the map, told apart by colour: red is the one being played, white the player's others, orange
-## their guild.
+## The entities on the map, told apart by colour: red is the one being played, white the player's others, blue
+## their party's, orange their guild.
 const _PLAYER_ICON := preload("res://Game/UI/Map/Icons/marker_player.png")
 const _OWNED_ICON := preload("res://Game/UI/Map/Icons/marker_owned.png")
 const _GUILD_ICON := preload("res://Game/UI/Map/Icons/marker_guild.png")
+const _PARTY_ICON := preload("res://Game/UI/Map/Icons/marker_party.png")
 const _DETECTED_CREATURE_ICON := preload("res://Game/UI/Map/Icons/marker_detected_creature.png")
 const _DETECTED_MASTER_ICON := preload("res://Game/UI/Map/Icons/marker_detected_master.png")
 const _PREY_ICON := preload("res://Game/UI/Map/Icons/marker_prey.png")
@@ -398,6 +399,7 @@ var _marker_at: Variant = null
 var _marker_forward := Vector2.ZERO
 var _owned_dots_drawn: Array[Dictionary] = []
 var _guild_dots_drawn: Array[Vector2] = []
+var _party_dots_drawn: Array[Vector2] = []
 
 var _dragging := false
 
@@ -577,13 +579,18 @@ func _process(_delta: float) -> void:
 	var forward := _player_forward()
 	var owned_dots := _owned_dots()
 	var guild_dots := _guild_dots()
-	if at == _marker_at and forward == _marker_forward and owned_dots == _owned_dots_drawn and guild_dots == _guild_dots_drawn:
+	var party_dots := _party_dots()
+	if (
+		at == _marker_at and forward == _marker_forward and owned_dots == _owned_dots_drawn
+		and guild_dots == _guild_dots_drawn and party_dots == _party_dots_drawn
+	):
 		return
 
 	_marker_at = at
 	_marker_forward = forward
 	_owned_dots_drawn = owned_dots
 	_guild_dots_drawn = guild_dots
+	_party_dots_drawn = party_dots
 	queue_redraw()
 
 
@@ -670,7 +677,10 @@ func _draw() -> void:
 	_draw_journeys()
 	_draw_draft()
 	_draw_failures()
-	_draw_guild_members()
+	# The guild under the party, and both under the player's own: the closer the bond, the more an overlap
+	# should show it.
+	_draw_dots(_guild_dots(), _GUILD_ICON)
+	_draw_dots(_party_dots(), _PARTY_ICON)
 	_draw_detected()
 	_draw_marked_prey()
 	_draw_owned_entities()
@@ -1556,15 +1566,14 @@ func _on_journey_ended(message: JourneyEndedSMSG) -> void:
 	queue_redraw()
 
 
-## Under the player's own dots, which matter more when they overlap.
-func _draw_guild_members() -> void:
+func _draw_dots(dots: Array[Vector2], icon: Texture2D) -> void:
 	var bounds := Rect2(Vector2.ZERO, size)
 	var edge := _marker_pixels()
 
-	for world_at in _guild_dots():
+	for world_at in dots:
 		var at := _to_screen(world_at)
 		if bounds.has_point(at):
-			draw_icon(self, _GUILD_ICON, at, edge)
+			draw_icon(self, icon, at, edge)
 
 
 func _on_detection_changed(_entity_id: int) -> void:
@@ -1620,6 +1629,18 @@ func _guild_dots() -> Array[Vector2]:
 		if entity_id == own_master_id:
 			continue
 		var beacon: GuildMemberBeaconComponentSMSG = beacons[entity_id]
+		dots.append(Vector2(beacon.Position.x, beacon.Position.z) * _metres_per_voxel)
+
+	return dots
+
+
+## Every entity of the other party members, master or bestia, in world metres, as its beacon last said.
+func _party_dots() -> Array[Vector2]:
+	var dots: Array[Vector2] = []
+	if entity_manager == null:
+		return dots
+
+	for beacon: PartyMemberBeaconComponentSMSG in entity_manager.get_party_beacons().values():
 		dots.append(Vector2(beacon.Position.x, beacon.Position.z) * _metres_per_voxel)
 
 	return dots
