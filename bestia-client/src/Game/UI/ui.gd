@@ -1,9 +1,5 @@
 extends Control
 
-## The client-only primer shown to each master once, explaining that Basic Skill is what unlocks chat and
-## parties - which is otherwise something a new player discovers by being refused.
-const _BASIC_SKILL_PRIMER := "BASIC_SKILL_PRIMER"
-
 @onready var _inventory_win: WidgetWindow = $InventoryWin
 @onready var _skills: WidgetWindow = $SkillsWin
 @onready var _equipment_win: WidgetWindow = $EquipmentWin
@@ -322,7 +318,6 @@ func _ready() -> void:
 	_chat.item_hovered.connect(_item_info_popup.show_for)
 	_chat.item_hover_ended.connect(_item_info_popup.hide)
 
-	DialogManager.show_local_once(_BASIC_SKILL_PRIMER)
 	_register_tutorial_targets()
 
 
