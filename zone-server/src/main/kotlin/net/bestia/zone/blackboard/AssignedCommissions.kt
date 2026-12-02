@@ -11,6 +11,7 @@ import net.bestia.zone.identity.MasterEntityResolver
 import net.bestia.zone.persistence.afterCommit
 import net.bestia.zone.quest.AssignedQuestDroppedEvent
 import net.bestia.zone.quest.QuestDraft
+import net.bestia.zone.quest.QuestReward
 import net.bestia.zone.quest.QuestService
 import net.bestia.zone.quest.QuestStatus
 import net.bestia.zone.util.EntityId
@@ -30,6 +31,7 @@ class AssignedCommissions(
   private val quests: QuestService,
   private val postings: BlackboardPostingRepository,
   private val escrow: BoardEscrow,
+  private val commissionExp: CommissionExp,
   private val honor: HonorEvents,
   private val masters: MasterEntityResolver,
   private val world: WorldView,
@@ -45,6 +47,8 @@ class AssignedCommissions(
     val jobTime: Duration,
     /** The level the collateral is measured by: the cargo's item level, the target's, the issuer's. */
     val subjectLevel: Int,
+    /** How long the job takes, which its EXP is priced by; see [CommissionExp.estimate]. */
+    val effortSeconds: Double,
     /** The quest the commission is, without the assignment, which this adds. */
     val draft: QuestDraft,
   )
@@ -64,7 +68,11 @@ class AssignedCommissions(
     }
 
     val collateral = BlackboardFees.collateralFor(terms.subjectLevel, terms.reward, config)
-    val draft = terms.draft.copy(assigned = true, stake = collateral, jobTime = terms.jobTime)
+    val exp = commissionExp.estimate(terms.draft.suggestedLevel, terms.effortSeconds)
+    val draft = terms.draft.copy(
+      assigned = true, stake = collateral, jobTime = terms.jobTime,
+      rewards = listOf(QuestReward(QuestReward.Kind.COINS, terms.reward), QuestReward(QuestReward.Kind.EXP, exp.toLong())),
+    )
     val fee = BlackboardFees.feeFor(terms.reward, feePercent)
     val posted = escrow.post(visit, terms.reward, fee, draft) { questId ->
       BlackboardPosting(
@@ -118,6 +126,7 @@ class AssignedCommissions(
     quests.end(questId, QuestStatus.COMPLETED)
     escrow.payIntoBag(accepter, posting.payLeft + posting.collateral)
     settle(posting)
+    commissionExp.pay(accepter, questId, quests.expRewardOf(questId).toInt())
     posting.brokerSettlement?.let { broker -> afterCommit { onTick(accepter) { honor.completedCommission(this, it, broker) } } }
 
     return true
