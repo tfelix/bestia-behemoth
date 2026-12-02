@@ -544,9 +544,9 @@ listings into a single, wider marketplace. To be linked, the other player needs 
 level 1 of this skill too. Cooldown 60s.
 
 `+1/lv` linked players"
-SKILL_54_DESC,"A quiet ledger of who's been caught with sticky fingers. Anyone caught stealing from this
-Trader's stock, mint or linked auction listings suffers a steeper honor penalty than they
-otherwise would.
+SKILL_54_DESC,"A quiet ledger of who's been caught with sticky fingers. Whoever takes the goods of this
+Trader's fallen chests, stations, mint or auction house till, or of a parcel the Trader sent,
+loses more honor than they otherwise would.
 
 `+20%/lv` honor penalty for robbers"
 SKILL_55_DESC,"Trains a spell from a scroll into a Bestia's memory, the first step of every Sage's

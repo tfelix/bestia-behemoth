@@ -769,9 +769,9 @@ skills:
     identifier: M_HONORABLE_CITIZEN
     targetType: FRIENDLY
     description: |
-      A quiet ledger of who's been caught with sticky fingers. Anyone caught stealing from this
-      Trader's stock, mint or linked auction listings suffers a steeper honor penalty than they
-      otherwise would.
+      A quiet ledger of who's been caught with sticky fingers. Whoever takes the goods of this
+      Trader's fallen chests, stations, mint or auction house till, or of a parcel the Trader sent,
+      loses more honor than they otherwise would.
 
       `+20%/lv` honor penalty for robbers
 

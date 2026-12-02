@@ -12,6 +12,7 @@ import net.bestia.zone.economy.WorldReserve
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.entity.GameMetrics.CoinSource
 import net.bestia.zone.geometry.Vec3L
+import net.bestia.zone.honor.HonorableCitizen
 import net.bestia.zone.item.ItemProvenance
 import net.bestia.zone.item.container.InventoryService
 import net.bestia.zone.item.container.ReservedItem
@@ -61,6 +62,7 @@ class CourierService(
   private val storedEffects: StatusEffectPersistenceService,
   private val world: WorldView,
   private val transactions: TransactionTemplate,
+  private val honorableCitizen: HonorableCitizen,
   private val clock: Clock = Clock.systemUTC(),
 ) {
 
@@ -204,7 +206,10 @@ class CourierService(
     val spilled = transactions.execute {
       val coin = itemRepository.findByIdOrNull(coinId) ?: return@execute null
       val robbed = parcels.findBySackInstanceId(sackId)
-      val goods = robbed.flatMap { parcel -> parcel.container.removeAllFree().map(::spilledGoods) }
+      val goods = robbed.flatMap { parcel ->
+        val senderLevel = honorableCitizen.levelOf(parcel.senderMasterId)
+        parcel.container.removeAllFree().map { spilledGoods(it, senderLevel) }
+      }
 
       robbed.forEach { parcel ->
         parcelService.postInstant(parcel.senderMasterId, POST) { it.addStackable(coin, parcel.freightFee.toInt()) }
@@ -221,7 +226,8 @@ class CourierService(
           this, itemId = goods.itemId, amount = goods.amount, pos = at, uniqueId = goods.uniqueId,
           provenance = goods.provenance,
         )
-        add(lying, SpilledProperty(goods.itemLevel))
+        // No owner: the post already paid the senders back, so taking their goods back is stealing too.
+        add(lying, SpilledProperty(goods.itemLevel, ownerHonorableCitizen = goods.senderHonorableCitizen))
       }
       reserve.charge(spilled.refunds.toDouble(), CoinSource.FREIGHT)
     }
@@ -235,9 +241,10 @@ class CourierService(
     val uniqueId: Long,
     val provenance: ItemProvenance?,
     val itemLevel: Int,
+    val senderHonorableCitizen: Int,
   )
 
-  private fun spilledGoods(detached: ItemContainer.DetachedItem): SpilledGoods {
+  private fun spilledGoods(detached: ItemContainer.DetachedItem, senderHonorableCitizen: Int): SpilledGoods {
     val instance = detached.instance
 
     return SpilledGoods(
@@ -246,6 +253,7 @@ class CourierService(
       uniqueId = instance?.id ?: 0L,
       provenance = instance?.provenance ?: detached.provenance,
       itemLevel = instance?.itemLevel ?: detached.template.baseLevel,
+      senderHonorableCitizen = senderHonorableCitizen,
     )
   }
 
