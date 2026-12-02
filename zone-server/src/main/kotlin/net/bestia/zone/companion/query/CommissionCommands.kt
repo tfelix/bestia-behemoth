@@ -25,8 +25,8 @@ import net.bestia.zone.text.TextArg
 import org.springframework.stereotype.Service
 
 /**
- * Blackboard commissions from the companion app, by the board's own rules. The app stands at no board, so a master
- * posts and signs as if at the board of its home town. Writes run in the account's inbox, because the coins may
+ * Blackboard commissions from the companion app, by the board's own rules. Without one of its bestias at a board, a
+ * master posts and signs as if at the board of its home town. Writes run in the account's inbox, because the coins may
  * leave the bag of a master that is being played.
  */
 @Service
@@ -108,6 +108,12 @@ class CommissionCommands(
   private fun requestOf(query: ZoneQuery.PostCommission): BlackboardRequest? {
     return when (query.kind) {
       "GATHER" -> query.itemId?.let { BlackboardRequest.Post(it, query.amount, query.coinsEach, query.days) }
+      // Packed from the master's bag at the board of its home town, where a courier picks the crate up.
+      "TRANSPORT" -> query.itemId?.let { item ->
+        query.destination?.let { destination ->
+          query.jobMinutes?.let { BlackboardRequest.PostTransport(item, query.amount, destination, query.reward, query.days, it) }
+        }
+      }
       "BOUNTY" -> query.speciesId?.let { BlackboardRequest.PostSpeciesBounty(it, query.amount, query.coinsEach, query.days) }
       "BOSS" -> query.lairFeatureId?.let { BlackboardRequest.PostLairBounty(it, query.reward, query.days, query.jobMinutes) }
       "OUTLAW" -> query.targetName?.let { BlackboardRequest.PostOutlawBounty(it, query.reward, query.days) }

@@ -1,7 +1,6 @@
 package net.bestia.zone.blackboard
 
 import net.bestia.zone.account.persistence.MasterRepository
-import net.bestia.zone.identity.BestiaEntities
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Component
 

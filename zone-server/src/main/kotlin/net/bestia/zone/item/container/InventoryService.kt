@@ -124,13 +124,29 @@ class InventoryService(
    */
   @Transactional
   fun mintInstanceForMaster(masterId: Long, item: Item): ItemInstance {
-    val master = owners.lockedMaster(masterId)
-    val instance = itemInstanceRepository.save(ItemInstance(item = item))
+    return mintInstanceForOwner(masterId, null, item)
+  }
 
-    master.container.addInstance(instance)
-    owners.save(master)
+  /** A new copy of [item] in the bag of the master or, with [playerBestiaId], one of its bestias. */
+  @Transactional
+  fun mintInstanceForOwner(masterId: Long, playerBestiaId: PlayerBestiaId?, item: Item): ItemInstance {
+    val instance = itemInstanceRepository.save(ItemInstance(item = item))
+    withOwnerContainer(masterId, playerBestiaId) { it.addInstance(instance) }
 
     return instance
+  }
+
+  /** A pile or copy of one item, free to give away, as the database holds it. */
+  data class FreePile(val uniqueId: Long, val amount: Int, val weight: Int, val itemLevel: Int, val provenance: ItemProvenance?)
+
+  /** The free piles of [itemId] in the bag of the master or one of its bestias: not worn, not promised. */
+  @Transactional
+  fun freePilesOf(masterId: Long, playerBestiaId: PlayerBestiaId?, itemId: Long): List<FreePile> {
+    return withOwnerContainer(masterId, playerBestiaId) { container ->
+      container.slots.filter { it.isFree && it.template.id == itemId }.map { slot ->
+        FreePile(slot.uniqueId, slot.amount, slot.weight, slot.itemInstance?.itemLevel ?: slot.template.baseLevel, slot.heldProvenance)
+      }
+    }
   }
 
   /**

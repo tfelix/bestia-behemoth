@@ -233,9 +233,10 @@ sealed interface ZoneQuery {
   data class Commissions(val masterId: Long) : ZoneQuery
 
   /**
-   * A commission posted from [masterId]'s home town, paid from its bag. [kind] is `GATHER`, `BOUNTY` (a species),
-   * `BOSS` (a lair), `OUTLAW` or `BODYGUARD`; a Transport needs its goods packed at a board. Each kind reads the
-   * fields its board form has. Answered with [ZoneAnswer.CommissionDone]. A write: send it with an idempotency key.
+   * A commission posted from [masterId]'s home town, paid from its bag. [kind] is `GATHER`, `TRANSPORT` (goods packed
+   * from the bag at the home-town board), `BOUNTY` (a species), `BOSS` (a lair), `OUTLAW` or `BODYGUARD`. Each kind
+   * reads the fields its board form has. Answered with [ZoneAnswer.CommissionDone]. A write: send it with an
+   * idempotency key.
    */
   data class PostCommission(
     val masterId: Long,

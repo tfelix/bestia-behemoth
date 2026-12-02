@@ -1,4 +1,4 @@
-package net.bestia.zone.identity
+package net.bestia.zone.blackboard
 
 import net.bestia.zone.account.persistence.PlayerBestiaRepository
 import net.bestia.zone.ecs.core.WorldView
