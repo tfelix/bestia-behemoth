@@ -379,6 +379,12 @@ class InventoryService(
     }
   }
 
+  /** How much of [itemId] the master's or one of its bestias' bag holds free to spend. */
+  @Transactional
+  fun freeAmount(masterId: Long, playerBestiaId: PlayerBestiaId?, itemId: Long): Int {
+    return withOwnerContainer(masterId, playerBestiaId) { it.freeAmount(itemId) }
+  }
+
   /**
    * Reads the [ItemInstance] a master is holding under [uniqueId], or null when they are not holding it -
    * which includes holding it *worn* or promised to a trade, because every craft that changes an item
