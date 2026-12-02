@@ -12,9 +12,9 @@ import net.bestia.zone.message.OperationErrorSMSG
 import net.bestia.zone.message.OutMessageProcessor
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.movement.ecs.Teleporting
+import net.bestia.zone.teleport.disturbance.Disturbance
+import net.bestia.zone.teleport.disturbance.FarLanding
 import net.bestia.zone.world.SafeGround
-import net.bestia.zone.world.disturbance.Disturbance
-import net.bestia.zone.world.disturbance.FarLanding
 import net.bestia.zone.world.stream.ChunkService
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
