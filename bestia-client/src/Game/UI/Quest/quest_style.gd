@@ -32,11 +32,39 @@ static func text_of(quest) -> String:
 	var args: Array = []
 	args.append_array(quest.Title.Args)
 	args.append({"Name": "poster", "KindName": "name", "Text": quest.PosterName})
-	var pay := 0
-	for reward in quest.Rewards:
-		pay = reward.Amount
-	args.append({"Name": "pay", "KindName": "number", "Number": pay})
+	args.append({"Name": "pay", "KindName": "number", "Number": coins_of(quest)})
 	return DialogText.resolve_line(key, args)
+
+
+## The coins a quest pays, per unit or once: what a quest text calls its pay.
+static func coins_of(quest) -> int:
+	for reward in quest.Rewards:
+		if reward.KindName == "coins_per_unit" or reward.KindName == "coins":
+			return reward.Amount
+	return 0
+
+
+## Every reward of the quest in one line, such as "40 gold each, 120 EXP".
+static func rewards_of(quest) -> String:
+	var parts: PackedStringArray = []
+	for reward in quest.Rewards:
+		parts.append(_reward_text(reward))
+	return ", ".join(parts)
+
+
+static func _reward_text(reward) -> String:
+	match reward.KindName:
+		"coins_per_unit":
+			return TranslationServer.translate("QUEST_REWARD_COINS_EACH") % reward.Amount
+		"coins":
+			return TranslationServer.translate("QUEST_REWARD_COINS") % reward.Amount
+		"exp":
+			return TranslationServer.translate("QUEST_REWARD_EXP") % reward.Amount
+		"item":
+			var item := ItemDB.get_instance().get_item(reward.ItemId)
+			var item_name: String = TranslationServer.translate(item.name_key) if item != null else "?"
+			return TranslationServer.translate("QUEST_REWARD_ITEM") % [reward.Amount, item_name]
+	return ""
 
 
 static func time_left(quest) -> String:
