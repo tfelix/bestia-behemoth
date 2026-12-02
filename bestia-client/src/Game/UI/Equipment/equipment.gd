@@ -332,6 +332,13 @@ func _on_unequip_requested(slot: int) -> void:
 		ConnectionManager.unequip_item(slot)
 
 
+func tutorial_targets() -> Dictionary[StringName, Control]:
+	return {
+		&"equipment_quiver": $MarginContainer/Layout/Quiver,
+		&"equipment_light": $MarginContainer/Layout/Columns/Center/LightSource,
+	}
+
+
 ## True if [param unique_id] is currently worn by the shown entity - used by [Inventory] so a worn
 ## item is not also listed as a loose inventory stack.
 func is_worn(unique_id: int) -> bool:

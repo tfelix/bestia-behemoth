@@ -861,6 +861,14 @@ func held_of(entity_id: int, item_ids: Array) -> Array:
 	)
 
 
+func potions_held() -> int:
+	var count := 0
+	for inv_item in _items.get(selected_entity_id, []):
+		if inv_item.item != null and inv_item.item.is_potion:
+			count += inv_item.amount
+	return count
+
+
 ## Summed over every pile, since copies made by different crafters do not merge.
 func get_item_count(item_id: int) -> int:
 	var count := 0

@@ -8,3 +8,23 @@ TUTORIAL_HUD_TITLE,Your Vitals
 TUTORIAL_HUD_TEXT_1,"The red bar is your health, the blue bar your mana, the green bar your stamina. Keep an eye on them."
 TUTORIAL_MOVE_TITLE,Walking
 TUTORIAL_MOVE_TEXT_1,"Click the ground to walk there. Hold the right mouse button to turn the camera, and scroll to zoom."
+TUTORIAL_FIRST_ENEMY_TITLE,A Creature!
+TUTORIAL_FIRST_ENEMY_TEXT_1,Click a creature to attack it. You hold a knife now. A sword and a bow wait in your bag: swap them in Equipment {key:toggle_equipment}.
+TUTORIAL_FIRST_ENEMY_CALLOUT_1,Equipment {key:toggle_equipment}
+TUTORIAL_BOW_QUIVER_TITLE,Arrows
+TUTORIAL_BOW_QUIVER_TEXT_1,A bow shoots arrows from your quiver. Open Equipment {key:toggle_equipment} to see it.
+TUTORIAL_BOW_QUIVER_CALLOUT_1,Equipment {key:toggle_equipment}
+TUTORIAL_BOW_QUIVER_TEXT_2,"The quiver points at arrows in your bag. Drop arrows here, or double-click them in your bag."
+TUTORIAL_LOOT_TITLE,Loot
+TUTORIAL_LOOT_TEXT_1,Your kill left loot on the ground. Click it to pick it up. For 6 seconds only you may take it.
+TUTORIAL_INVENTORY_TITLE,Your Bag
+TUTORIAL_INVENTORY_TEXT_1,You picked something up. Open your bag {key:toggle_inventory} to see it. Double-click an item to use it.
+TUTORIAL_INVENTORY_CALLOUT_1,Bag {key:toggle_inventory}
+TUTORIAL_LOW_HP_TITLE,Low Health
+TUTORIAL_LOW_HP_TEXT_1,"Your health is low. Drag a health potion from your bag onto this bar, then press its key to drink it."
+TUTORIAL_TALK_NPC_TITLE,Townsfolk
+TUTORIAL_TALK_NPC_TEXT_1,"Click townsfolk to talk to them. Right-click for more, like trading. Listen to their stories: they pass on rumours of what happens in the world."
+TUTORIAL_BUFF_TITLE,Buffs
+TUTORIAL_BUFF_TEXT_1,Effects on you show here. Hover for details. Right-click a buff to end it early.
+TUTORIAL_DEBUFF_TITLE,Debuffs
+TUTORIAL_DEBUFF_TEXT_1,"A red icon is a debuff. You cannot end it by hand, but some items and skills cure it. Hover for details."
