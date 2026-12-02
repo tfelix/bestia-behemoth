@@ -3,7 +3,7 @@
 	import { age } from '#lib/age.ts';
 	import { ApiError, getJson, sendJson } from '#lib/api/client.ts';
 	import type { Board, Catalog, Commission, CommissionOrder } from '#lib/api/model.ts';
-	import { commissionRefusal, commissionTitle, KIND_NAMES, POST_KINDS, RUNS, type PostKind } from '#lib/board.ts';
+	import { commissionRefusal, commissionTitle, KIND_NAMES, POST_KINDS, routeLink, RUNS, type PostKind } from '#lib/board.ts';
 	import { guarded } from '#lib/guard.ts';
 	import { itemName, speciesName } from '#lib/names.ts';
 
@@ -25,6 +25,9 @@
 	let days = $state(3);
 	let destination = $state<number | null>(null);
 	let jobHours = $state(6);
+	/** Who acts: null for the master at its home town's board, else one of its bestias at the board it stands at. */
+	let actor = $state<number | null>(null);
+	const actorQuery = $derived(actor === null ? '' : `?bestiaId=${actor}`);
 	// Kept until the commission is surely posted or surely refused, so posting again after a timeout cannot pay twice.
 	let key = crypto.randomUUID();
 
@@ -62,7 +65,9 @@
 	/** The catalog id of what the poster typed: an item for a Gather, a species for a Bounty. */
 	function subjectId(): number | null {
 		const wanted = subject.trim().toLowerCase();
-		if (kind === 'GATHER') return catalog?.items.find((it) => itemName(it.identifier).toLowerCase() === wanted)?.id ?? null;
+		if (kind === 'GATHER' || kind === 'TRANSPORT') {
+			return catalog?.items.find((it) => itemName(it.identifier).toLowerCase() === wanted)?.id ?? null;
+		}
 		if (kind === 'BOUNTY') return catalog?.bestias.find((it) => speciesName(it.identifier).toLowerCase() === wanted)?.id ?? null;
 		return null;
 	}
@@ -99,23 +104,29 @@
 		e.preventDefault();
 		const id = subjectId();
 		const perUnit = kind === 'GATHER' || kind === 'BOUNTY';
+		const travels = kind === 'TRANSPORT' || kind === 'BODYGUARD';
 		const order: CommissionOrder = {
 			kind,
 			days,
-			amount: perUnit ? amount : 1,
+			amount: perUnit || kind === 'TRANSPORT' ? amount : 1,
 			coinsEach: perUnit ? coins : 0,
 			reward: perUnit ? 0 : coins,
-			itemId: kind === 'GATHER' ? (id ?? undefined) : undefined,
+			itemId: kind === 'GATHER' || kind === 'TRANSPORT' ? (id ?? undefined) : undefined,
 			speciesId: kind === 'BOUNTY' ? (id ?? undefined) : undefined,
 			targetName: kind === 'OUTLAW' ? subject.trim() : undefined,
-			destination: kind === 'BODYGUARD' ? (destination ?? undefined) : undefined,
-			jobMinutes: kind === 'BODYGUARD' ? jobHours * 60 : undefined
+			destination: travels ? (destination ?? undefined) : undefined,
+			jobMinutes: travels ? jobHours * 60 : undefined,
+			playerBestiaId: actor ?? undefined
 		};
 		void act('POST', path, order, 'Posted. Every board shows it now.');
 	}
 
 	const ready = $derived(
-		kind === 'BODYGUARD' ? destination !== null : kind === 'OUTLAW' ? subject.trim().length > 0 : subjectId() !== null
+		kind === 'BODYGUARD'
+			? destination !== null
+			: kind === 'OUTLAW'
+				? subject.trim().length > 0
+				: subjectId() !== null && (kind !== 'TRANSPORT' || destination !== null)
 	);
 </script>
 
@@ -124,14 +135,31 @@
 		<h1 class="title">Commissions</h1>
 		{#if !posting}<button class="btn" onclick={() => (posting = true)}>Post</button>{/if}
 	</div>
-	<p class="muted small">Posted and signed as if at the board of your home town. The gold comes from your bag.</p>
+	<label class="actor">
+		Act as
+		<select bind:value={actor} aria-label="Act as">
+			<option value={null}>You, at the board of your home town</option>
+			{#each board?.workers ?? [] as worker (worker.playerBestiaId)}
+				<option value={worker.playerBestiaId}>{worker.name}, at the board of {worker.placeName}</option>
+			{/each}
+		</select>
+	</label>
+	<p class="muted small">
+		{actor === null
+			? 'The gold comes from your bag.'
+			: 'Your Bestia works it in its own name: it pays from its own coins first, then yours, and it earns the reward.'}
+	</p>
 
 	{#if posting}
 		<form class="panel composer" onsubmit={post}>
 			<select bind:value={kind} aria-label="Kind">
 				{#each POST_KINDS as k (k)}<option value={k}>{KIND_NAMES[k]}</option>{/each}
 			</select>
-			{#if kind === 'BODYGUARD'}
+			{#if kind === 'TRANSPORT'}
+				<input bind:value={subject} placeholder="Item name" aria-label="What" autocomplete="off" />
+				<label>How many <input type="number" min="1" bind:value={amount} /></label>
+			{/if}
+			{#if kind === 'BODYGUARD' || kind === 'TRANSPORT'}
 				<select bind:value={destination} aria-label="To">
 					<option value={null}>To which town?</option>
 					{#each board?.destinations ?? [] as town (town.settlement)}<option value={town.settlement}>{town.name}</option>{/each}
@@ -173,7 +201,7 @@
 					<h2 class="label">{group.title}</h2>
 					{#each group.items as c (c.questId)}
 						<article class="commission">
-							<strong>{commissionTitle(c.titleKey, c.titleArgs)}</strong>
+							<strong>{commissionTitle(c.titleKey, c.titleArgs)}{c.workerName ? ` (${c.workerName})` : ''}</strong>
 							<span class="muted small">
 								{KIND_NAMES[c.kind] ?? c.kind} · Lv {c.suggestedLevel} · {pay(c)}
 								{#if c.required > 1} · {c.progress} / {c.required}{/if}
@@ -184,7 +212,7 @@
 							</span>
 							<div class="actions">
 								{#if c.role === 'OFFERED' && c.status === 'OPEN' && !c.taken}
-									<button class="btn" disabled={busy} onclick={() => act('PUT', `${path}/${c.questId}/sign`, {}, 'Signed.')}>
+									<button class="btn" disabled={busy} onclick={() => act('PUT', `${path}/${c.questId}/sign${actorQuery}`, {}, 'Signed.')}>
 										Sign{c.assigned ? ` (${c.stake} gold collateral)` : ''}
 									</button>
 								{/if}
@@ -192,6 +220,14 @@
 									<button class="btn" disabled={busy} onclick={() => act('PUT', `${path}/${c.questId}/withdraw`, {}, 'Withdrawn.')}>
 										{c.taken ? 'Call off (pays the reward)' : 'Withdraw'}
 									</button>
+								{/if}
+								{#if c.role === 'ACCEPTED' && c.workerBestiaId != null && c.destinationEastMetres != null && c.destinationNorthMetres != null}
+									<a
+										class="btn"
+										href={routeLink(masterId, c.workerBestiaId, c.destinationEastMetres, c.destinationNorthMetres, c.destinationName ?? '')}
+									>
+										Plan route to {c.destinationName}
+									</a>
 								{/if}
 								{#if c.role === 'ACCEPTED'}
 									<button class="btn" disabled={busy} onclick={() => act('DELETE', `${path}/${c.questId}`, undefined, 'Given up.')}>
@@ -223,6 +259,20 @@
 	}
 	.composer input,
 	.composer select {
+		min-height: 2.75rem;
+		padding: 0.5rem 0.75rem;
+		border: 1px solid var(--edge);
+		border-radius: 0.5rem;
+		background: #171310;
+		color: var(--ink);
+		font: inherit;
+	}
+	.actor {
+		display: grid;
+		gap: 0.25rem;
+		margin-bottom: 0.25rem;
+	}
+	.actor select {
 		min-height: 2.75rem;
 		padding: 0.5rem 0.75rem;
 		border: 1px solid var(--edge);

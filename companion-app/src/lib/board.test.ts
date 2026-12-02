@@ -9,7 +9,7 @@ vi.mock('virtual:bestia-names', () => ({
 	}
 }));
 
-const { commissionTitle, commissionRefusal } = await import('./board.ts');
+const { commissionTitle, commissionRefusal, routeLink, routeTarget } = await import('./board.ts');
 
 describe('commissionTitle', () => {
 	it('fills the template with item and species names', () => {
@@ -29,5 +29,16 @@ describe('commissionRefusal', () => {
 	it('words the refusals the board gives', () => {
 		expect(commissionRefusal(402)).toContain('too little gold');
 		expect(commissionRefusal(500)).toBeNull();
+	});
+});
+
+describe('route links', () => {
+	it('hand the destination to the map and back', () => {
+		const link = routeLink(5, 77, 1200.5, -300, 'Ashfen');
+		const query = new URL(link, 'http://app').searchParams;
+
+		expect(query.get('bestia')).toBe('77');
+		expect(routeTarget(query.get('to'))).toEqual({ eastMetres: 1200.5, northMetres: -300 });
+		expect(routeTarget(null)).toBeNull();
 	});
 });

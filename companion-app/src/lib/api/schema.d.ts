@@ -1254,6 +1254,8 @@ export interface components {
             destination?: number;
             /** Format: int32 */
             jobMinutes?: number;
+            /** Format: int64 */
+            playerBestiaId?: number;
         };
         ChatOrder: {
             channel: string;
@@ -1541,6 +1543,7 @@ export interface components {
         Board: {
             commissions: components["schemas"]["Commission"][];
             destinations: components["schemas"]["Destination"][];
+            workers: components["schemas"]["Worker"][];
         };
         Commission: {
             /** Format: int64 */
@@ -1573,11 +1576,25 @@ export interface components {
             progress: number;
             /** Format: int32 */
             required: number;
+            workerName?: string;
+            /** Format: int64 */
+            workerBestiaId?: number;
+            destinationName?: string;
+            /** Format: double */
+            destinationEastMetres?: number;
+            /** Format: double */
+            destinationNorthMetres?: number;
         };
         Destination: {
             /** Format: int32 */
             settlement: number;
             name: string;
+        };
+        Worker: {
+            /** Format: int64 */
+            playerBestiaId: number;
+            name: string;
+            placeName: string;
         };
         Activity: {
             kind: string;
@@ -2068,7 +2085,9 @@ export interface operations {
     };
     sign: {
         parameters: {
-            query?: never;
+            query?: {
+                bestiaId?: number;
+            };
             header?: never;
             path: {
                 masterId: number;
