@@ -52,6 +52,7 @@ class BlackboardService(
   private val parcels: ParcelService,
   private val escrow: BoardEscrow,
   private val assigned: AssignedCommissions,
+  private val commissionExp: CommissionExp,
   private val levelHint: QuestLevelHint,
   private val world: WorldView,
   private val out: OutMessageProcessor,
@@ -161,6 +162,8 @@ class BlackboardService(
     // Past the commit. A live inventory that disagrees is corrected by the next login; the database decided.
     handed.goods.forEach { world.takeFromLive(visit.masterEntityId, it) }
     world.grantToLive(visit.masterEntityId, listOf(ReservedItem.stack(coinId, handed.pay.toInt(), weight = 0)))
+    val handedIn = handed.goods.sumOf { it.amount }
+    commissionExp.pay(visit.masterId, request.questId, (quest.expReward() * handedIn / wanted.required).toInt())
 
     return null
   }
@@ -259,16 +262,19 @@ class BlackboardService(
   }
 
   private fun draftOf(visit: BoardVisit, request: BlackboardRequest.Post): QuestDraft {
+    val level = levelHint.suggestedLevelOf(request.itemId)
+    val exp = commissionExp.estimate(level, request.amount * config.gatherSecondsPerUnit)
+
     return QuestDraft(
       origin = QuestOrigin.BLACKBOARD,
       title = TextRef(
         TITLE_KEY,
         mapOf("amount" to TextArg.Number(request.amount.toLong()), "item" to TextArg.Item(request.itemId)),
       ),
-      suggestedLevel = levelHint.suggestedLevelOf(request.itemId),
+      suggestedLevel = level,
       deadline = clock.instant().plus(Duration.ofDays(request.days.toLong())),
       objectives = listOf(QuestObjective(ObjectiveKind.DELIVER_ITEM, ObjectiveScope.SHARED, request.amount, request.itemId)),
-      rewards = listOf(QuestReward(QuestReward.Kind.COINS_PER_UNIT, request.coinsEach)),
+      rewards = listOf(QuestReward(QuestReward.Kind.COINS_PER_UNIT, request.coinsEach), QuestReward(QuestReward.Kind.EXP, exp.toLong())),
       poster = QuestDraft.Poster(visit.masterId, visit.masterName),
     )
   }
@@ -278,4 +284,9 @@ class BlackboardService(
 
     const val TITLE_KEY = "QUEST_DELIVER_TITLE"
   }
+}
+
+/** The EXP the whole quest pays, before weariness; 0 when it pays none. */
+private fun QuestView.expReward(): Long {
+  return rewards.firstOrNull { it.kind == QuestReward.Kind.EXP }?.amount ?: 0
 }
