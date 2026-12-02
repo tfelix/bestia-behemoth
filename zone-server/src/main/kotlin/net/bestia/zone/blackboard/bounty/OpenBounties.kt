@@ -40,6 +40,13 @@ class OpenBounties(
   /** The quests that pay for the boss of lair [featureId]. Read on the tick. */
   fun ofLair(featureId: Long): List<Long> = byLair[featureId].orEmpty()
 
+  /** The bounties on each marked master, by its master id. */
+  @Volatile
+  private var byMaster: Map<Long, List<Long>> = emptyMap()
+
+  /** The quests that pay for master [masterId]. Read on the tick. */
+  fun ofMaster(masterId: Long): List<Long> = byMaster[masterId].orEmpty()
+
   @EventListener(ApplicationReadyEvent::class)
   fun onReady() {
     jobs.submit(REFRESH_KEY) { refresh() }
@@ -54,9 +61,11 @@ class OpenBounties(
     val kills = postings.findAllByKindAndSettledFalse(CommissionKind.BOUNTY).mapNotNull { posting ->
       quests.objectivesOf(posting.questId).singleOrNull { it.kind == ObjectiveKind.KILL }?.let { posting.questId to it }
     }
-    val (onLairs, onSpecies) = kills.partition { (_, kill) -> kill.target?.kind == WorldTarget.Kind.LAIR }
+    val byTarget = kills.groupBy { (_, kill) -> kill.target?.kind }
 
-    byLair = onLairs.groupBy({ (_, kill) -> kill.target!!.key.toLong() }, { (questId, _) -> questId })
+    byLair = byTarget[WorldTarget.Kind.LAIR].orEmpty().groupBy({ (_, kill) -> kill.target!!.key.toLong() }, { (questId, _) -> questId })
+    byMaster = byTarget[WorldTarget.Kind.MASTER].orEmpty().groupBy({ (_, kill) -> kill.target!!.key.toLong() }, { (questId, _) -> questId })
+    val onSpecies = byTarget[null].orEmpty()
     bySpecies = onSpecies
       .mapNotNull { (questId, kill) -> kill.speciesId?.let { it to SpeciesBounty(questId, kill.area, quests.acceptersOf(questId)) } }
       .groupBy({ it.first }, { it.second })
