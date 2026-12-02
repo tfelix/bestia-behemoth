@@ -14,7 +14,7 @@ const _WALK_AWAY_METRES := 10.0
 const _MAX_NAME_MATCHES := 8
 
 ## What a poster may put on the board, in the order the form offers them.
-const _KINDS := ["gather", "transport", "bounty", "boss", "outlaw"]
+const _KINDS := ["gather", "transport", "bounty", "boss", "outlaw", "bodyguard"]
 
 ## The list's groups, in order, by the quest's role for the played master.
 const _GROUPS := [["accepted", "BLACKBOARD_GROUP_SIGNED"], ["offered", "BLACKBOARD_GROUP_OPEN"], ["posted", "BLACKBOARD_GROUP_YOURS"]]
@@ -533,17 +533,19 @@ func _show_kind_fields() -> void:
 	var transport := _post_kind == "transport"
 	var boss := _post_kind == "boss"
 	var outlaw := _post_kind == "outlaw"
-	_post_coins_label.text = tr("BLACKBOARD_POST_REWARD") if transport or boss or outlaw else tr("BLACKBOARD_POST_COINS")
+	var bodyguard := _post_kind == "bodyguard"
+	var travels := transport or bodyguard
+	_post_coins_label.text = tr("BLACKBOARD_POST_REWARD") if travels or boss or outlaw else tr("BLACKBOARD_POST_COINS")
 	_post_subject_label.text = tr({"bounty": "BLACKBOARD_POST_SPECIES", "outlaw": "BLACKBOARD_POST_OUTLAW"}.get(_post_kind, "BLACKBOARD_POST_ITEM"))
 	for field in [_post_subject_label, _post_subject_cell]:
-		field.visible = not boss
+		field.visible = not boss and not bodyguard
 	for field in [_post_amount_label, _post_amount]:
-		field.visible = not boss and not outlaw
+		field.visible = not boss and not outlaw and not bodyguard
 	for field in [_post_destination_label, _post_destination]:
-		field.visible = transport
+		field.visible = travels
 	for field in [_post_lair_label, _post_lair, _post_alone]:
 		field.visible = boss
-	var has_job_time := transport or (boss and _post_alone.button_pressed)
+	var has_job_time := travels or (boss and _post_alone.button_pressed)
 	_post_job_label.visible = has_job_time
 	_post_job_hours.visible = has_job_time
 	_update_cost()
@@ -564,8 +566,9 @@ func _build_destinations(msg: BlackboardSMSG) -> void:
 	towns.sort_custom(func(a: int, b: int) -> bool: return msg.Destinations[a] < msg.Destinations[b])
 	for settlement in towns:
 		_post_destination.add_item(msg.Destinations[settlement], settlement)
-	# Goods are packed in the board's own town, so a board out in the wilds takes no Transport.
-	_post_kinds.set_item_disabled(_KINDS.find("transport"), msg.Settlement == 0 or towns.is_empty())
+	# Goods are packed and trips start in the board's own town, so a board out in the wilds offers neither.
+	for kind in ["transport", "bodyguard"]:
+		_post_kinds.set_item_disabled(_KINDS.find(kind), msg.Settlement == 0 or towns.is_empty())
 
 
 func _hide_form() -> void:
@@ -643,7 +646,7 @@ func _fee_percent() -> int:
 
 
 func _update_cost() -> void:
-	var one_reward := _post_kind in ["transport", "boss", "outlaw"]
+	var one_reward := _post_kind in ["transport", "boss", "outlaw", "bodyguard"]
 	var pay := int(_post_coins.value) if one_reward else int(_post_amount.value) * int(_post_coins.value)
 	var fee := QuestStyle.board_fee(pay, _fee_percent())
 	var held := inventory.gold() if inventory != null else 0
@@ -652,10 +655,12 @@ func _update_cost() -> void:
 	_post_fee.text = tr("BLACKBOARD_POST_FEE") % UiStyle.group_digits(fee)
 	_post_total.text = tr("BLACKBOARD_POST_TOTAL") % [UiStyle.group_digits(pay + fee), UiStyle.group_digits(held)]
 	_post_send.text = tr("BLACKBOARD_POST_SEND") % UiStyle.group_digits(pay + fee)
-	var no_town: bool = _post_kind == "transport" and _post_destination.selected < 0
+	var no_town: bool = _post_kind in ["transport", "bodyguard"] and _post_destination.selected < 0
 	var no_subject: bool = _post_subject_id == 0
 	if _post_kind == "boss":
 		no_subject = _post_lair.selected < 0
+	elif _post_kind == "bodyguard":
+		no_subject = false
 	elif _post_kind == "outlaw":
 		no_subject = _post_name.text.strip_edges().is_empty()
 	_post_send.disabled = no_subject or _post_days == 0 or no_town or pay + fee > held
@@ -671,6 +676,11 @@ func _on_post_pressed() -> void:
 	args.SetInt(ScriptArgKeys.DAYS, _post_days)
 	if _post_kind == "transport":
 		args.SetText(ScriptArgKeys.ACTION, "postTransport")
+		args.SetInt(ScriptArgKeys.DESTINATION, _post_destination.get_selected_id())
+		args.SetInt(ScriptArgKeys.REWARD, int(_post_coins.value))
+		args.SetInt(ScriptArgKeys.JOB_MINUTES, int(_post_job_hours.value) * 60)
+	elif _post_kind == "bodyguard":
+		args.SetText(ScriptArgKeys.ACTION, "postBodyguard")
 		args.SetInt(ScriptArgKeys.DESTINATION, _post_destination.get_selected_id())
 		args.SetInt(ScriptArgKeys.REWARD, int(_post_coins.value))
 		args.SetInt(ScriptArgKeys.JOB_MINUTES, int(_post_job_hours.value) * 60)
