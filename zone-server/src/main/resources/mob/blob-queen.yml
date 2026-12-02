@@ -45,6 +45,8 @@ learnset:
 habitat: [GRASSLAND, RIPARIAN]
 temperature-min: -5
 temperature-max: 40
+comfort-min: -12
+comfort-max: 16
 spawn-weight: 100
 boss: true
 status-immunities: [STUN, FROZEN, STONING, FEARED, CONFUSED, CONTROLLED]

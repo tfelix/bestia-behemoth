@@ -38,6 +38,8 @@ learnset:
 habitat: [TEMPERATE_RAINFOREST, BOG]
 temperature-min: -10
 temperature-max: 25
+comfort-min: -1
+comfort-max: 27
 spawn-weight: 100
 equip-slots: [HEAD_UPPER, GARMENT, ACCESSORY_1, ACCESSORY_2]
 armor-types: [CLOTH]

@@ -44,6 +44,8 @@ learnset:
 habitat: [TROPICAL_RAINFOREST, SWAMP]
 temperature-min: 10
 temperature-max: 40
+comfort-min: 15
+comfort-max: 31
 spawn-weight: 100
 equip-slots: [HEAD_UPPER, GARMENT, ACCESSORY_1, ACCESSORY_2]
 armor-types: [CLOTH]
