@@ -4,7 +4,7 @@ package net.bestia.zone.crafting
  * What a successful craft does.
  *
  * A [Recipe] with anything but [PRODUCE] is aimed at something the crafter picks. [ETCH_ESSENCE] aims at one of
- * the crafter's Bestias; the other three aim at an item instance the crafter is holding and refuse a plain
+ * the crafter's Bestias; the others aim at an item instance the crafter is holding and refuse a plain
  * stackable pile: wear, upgrade level and rune slots are per-instance state, and a stack has none by construction.
  */
 enum class RecipeEffect {
@@ -33,5 +33,11 @@ enum class RecipeEffect {
    * Binds [Recipe.binding]'s enchantment into an item the crafter picks from their bag, at an Enchantment Altar. Started
    * from the Altar's window and run on its own, like an etching; a failure may destroy the item.
    */
-  BIND_ENCHANTMENT
+  BIND_ENCHANTMENT,
+
+  /**
+   * Breaks the target down into part of what made it, at the station that made it, and destroys it either way. See
+   * [net.bestia.zone.crafting.recycle.ItemRecycling].
+   */
+  RECYCLE,
 }

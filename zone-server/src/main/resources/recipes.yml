@@ -9,7 +9,8 @@
 #   ADD_SLOT  - cuts a rune slot into an item the crafter holds; declares no output
 #   UPGRADE   - raises that item's upgrade level by one
 #   REPAIR    - restores its durability
-# The three targeted effects all refuse a plain stackable pile: wear, upgrade level and slots are
+#   RECYCLE   - breaks gear made at its station back into part of its inputs, see `ItemRecycling`
+# The targeted effects all refuse a plain stackable pile: wear, upgrade level and slots are
 # per-instance state.
 #
 # `inputs` are consumed on failure as well as on success. That is the whole risk in a craft, and the
@@ -3381,3 +3382,33 @@ recipes:
     skill: { skill: M_MAGIC_ARTISAN, level: 1 }
     craftSeconds: 20.0
     baseSuccessChance: 1
+
+  # --- Recycling ---------------------------------------------------------------------------------------------
+  # One per station that makes gear, and one for gear made by hand. What comes back, the chance and the time
+  # all depend on the item picked (`ItemRecycling`, `RecycleYield`), so `craftSeconds` and
+  # `baseSuccessChance` here are never read. Every master may recycle; Scavenger raises the chance.
+  - id: 694
+    identifier: RECYCLE_AT_FORGE
+    effect: RECYCLE
+    inputs: []
+    skill: { skill: M_BASIC_SKILL, level: 1 }
+    station: FORGE
+    craftSeconds: 1.0
+    baseSuccessChance: 0
+
+  - id: 695
+    identifier: RECYCLE_AT_WORKBENCH
+    effect: RECYCLE
+    inputs: []
+    skill: { skill: M_BASIC_SKILL, level: 1 }
+    station: WORKBENCH
+    craftSeconds: 1.0
+    baseSuccessChance: 0
+
+  - id: 696
+    identifier: RECYCLE_BY_HAND
+    effect: RECYCLE
+    inputs: []
+    skill: { skill: M_BASIC_SKILL, level: 1 }
+    craftSeconds: 1.0
+    baseSuccessChance: 0

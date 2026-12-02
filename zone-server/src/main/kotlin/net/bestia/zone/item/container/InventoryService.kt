@@ -15,6 +15,7 @@ import net.bestia.zone.item.persistence.ItemInstance
 import net.bestia.zone.item.persistence.ItemInstanceRepository
 import net.bestia.zone.item.persistence.findByIdOrThrow
 import net.bestia.zone.util.PlayerBestiaId
+import org.springframework.beans.factory.ObjectProvider
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -40,6 +41,8 @@ class InventoryService(
   private val itemRepository: ItemRepository,
   private val itemInstanceRepository: ItemInstanceRepository,
   private val itemStats: ItemStatCatalog,
+  // A provider, because some slices that keep such rows sit above `item` and use this service themselves.
+  private val dependents: ObjectProvider<ItemInstanceDependents>,
 ) {
 
   /**
@@ -458,7 +461,7 @@ class InventoryService(
   }
 
   /**
-   * Destroys a held, not-worn instance outright - what a failed rune-slot cut does to the item.
+   * Destroys a held, not-worn instance outright - what a failed rune-slot cut or a recycling does to the item.
    *
    * Deletes the row rather than only detaching it, which is the opposite of every other removal path here
    * (see [removeOneFromMaster], whose whole point is keeping the instance alive in transit). Nothing is
@@ -470,6 +473,7 @@ class InventoryService(
   fun destroyInstance(masterId: Long, uniqueId: Long, playerBestiaId: PlayerBestiaId? = null): Boolean {
     val taken = withOwnerContainer(masterId, playerBestiaId) { it.takeInstance(uniqueId) } ?: return false
 
+    dependents.forEach { it.deleteFor(listOf(taken.id)) }
     itemInstanceRepository.delete(taken)
 
     return true

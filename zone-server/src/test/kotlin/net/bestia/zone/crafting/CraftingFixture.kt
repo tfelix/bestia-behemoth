@@ -6,6 +6,7 @@ import net.bestia.zone.workexp.testWorkExpService
 import net.bestia.zone.item.essence.Essence
 import net.bestia.zone.item.essence.GemTier
 import net.bestia.zone.crafting.discovery.BlueprintPoints
+import net.bestia.zone.crafting.recycle.ItemRecycling
 import net.bestia.zone.identity.ecs.OwnedBestia
 import net.bestia.zone.battle.ecs.status.CombatStats
 import net.bestia.zone.battle.status.CombatValues
@@ -156,6 +157,7 @@ class CraftingFixture(
         sessions = sessions,
         clock = Clock.fixed(Instant.ofEpochSecond(NOW_EPOCH_SECONDS), ZoneOffset.UTC),
       ),
+      recycling = ItemRecycling(recipes, itemTemplates),
       random = random,
     )
   }
