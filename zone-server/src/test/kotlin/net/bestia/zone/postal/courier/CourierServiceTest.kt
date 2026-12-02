@@ -41,6 +41,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import net.bestia.zone.item.ecs.Inventory
+import net.bestia.zone.item.ecs.SpilledProperty
 import net.bestia.zone.util.EntityId
 
 class CourierServiceTest {
@@ -55,8 +56,9 @@ class CourierServiceTest {
   private val sackTemplate = mockk<Item>(relaxed = true) { every { id } returns SACK }
   private val items = mockk<ItemRepository> { every { findByIdentifier(CourierService.MAIL_SACK) } returns sackTemplate }
   private val reserve = mockk<WorldReserve>(relaxed = true)
+  private val readWorld = mockk<World>(relaxed = true)
   private val world = mockk<WorldView>(relaxed = true).also { view ->
-    every { view.read<Any?>(any()) } answers { firstArg<World.() -> Any?>().invoke(mockk(relaxed = true)) }
+    every { view.read<Any?>(any()) } answers { firstArg<World.() -> Any?>().invoke(readWorld) }
   }
   private val transactions = mockk<TransactionTemplate>().also { template ->
     every { template.execute<Any?>(any()) } answers {
@@ -86,6 +88,7 @@ class CourierServiceTest {
     storedEffects = storedEffects,
     world = world,
     transactions = transactions,
+    honorableCitizen = mockk { every { levelOf(SENDER) } returns SENDER_HONORABLE_CITIZEN },
     clock = Clock.fixed(now, ZoneOffset.UTC),
   )
 
@@ -227,7 +230,7 @@ class CourierServiceTest {
   }
 
   @Test
-  fun `a broken seal spills the goods as stolen mail and pays each sender back the fee`() {
+  fun `a broken seal spills the goods as stolen mail of the sender and pays each sender back the fee`() {
     val apple = mockk<Item>(relaxed = true) { every { id } returns APPLE; every { baseLevel } returns 3 }
     val robbed = parcel(fee = 40).also { it.sackInstanceId = 555L; it.container.addStackable(apple, 4, null) }
     every { parcels.findBySackInstanceId(555L) } returns listOf(robbed)
@@ -236,7 +239,8 @@ class CourierServiceTest {
     service.spill(555L, Vec3L(1, 2, 3))
 
     verify { lootItems.spawnLootItem(any(), APPLE, 4, Vec3L(1, 2, 3), 0L, provenance = null) }
-    verify { parcelService.postInstant(3, CourierService.POST, any()) }
+    verify { readWorld.add(any(), SpilledProperty(3, ownerHonorableCitizen = SENDER_HONORABLE_CITIZEN)) }
+    verify { parcelService.postInstant(SENDER, CourierService.POST, any()) }
     verify { reserve.charge(40.0, CoinSource.FREIGHT) }
     verify { parcels.delete(robbed) }
     verify { itemInstances.deleteById(555L) }
@@ -251,13 +255,15 @@ class CourierServiceTest {
     destination: Int = IRONHILL,
   ): Parcel {
     return Parcel(
-      senderMasterId = 3, senderName = "Torvald", recipientMasterId = 4, originOffice = ASHFEN,
+      senderMasterId = SENDER, senderName = "Torvald", recipientMasterId = 4, originOffice = ASHFEN,
       destinationOffice = destination, weightUnits = weight, freightFee = fee, coachOnly = coachOnly,
       sentAt = now, latestArrival = now.plusSeconds(3600),
     )
   }
 
   private companion object {
+    const val SENDER = 3L
+    const val SENDER_HONORABLE_CITIZEN = 2
     const val COIN = 43L
     const val APPLE = 4L
     const val SACK = 100L
