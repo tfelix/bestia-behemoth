@@ -16,6 +16,12 @@ namespace BestiaBehemothClient.Bnet.Message.Quest
     [Export] public long MaxCoinsEach { get; set; }
     [Export] public Godot.Collections.Array<BlackboardNoticeEntry> Notices { get; set; } = [];
 
+    /// <summary>The towns a Transport may go to, by settlement.</summary>
+    [Export] public Godot.Collections.Dictionary<int, string> Destinations { get; set; } = [];
+
+    /// <summary>The settlement the board stands in, 0 out in the wilds.</summary>
+    [Export] public int Settlement { get; set; }
+
     public static BlackboardSMSG FromProto(global::Bnet.BlackboardSMSG proto)
     {
       var board = new BlackboardSMSG
@@ -25,8 +31,13 @@ namespace BestiaBehemothClient.Bnet.Message.Quest
         OpenPostings = (int)proto.OpenPostings,
         MaxPostings = (int)proto.MaxPostings,
         MaxAmount = (int)proto.MaxAmount,
-        MaxCoinsEach = proto.MaxCoinsEach
+        MaxCoinsEach = proto.MaxCoinsEach,
+        Settlement = proto.Settlement
       };
+      foreach (var destination in proto.Destinations)
+      {
+        board.Destinations[destination.Settlement] = destination.Name;
+      }
       foreach (var run in proto.Runs)
       {
         board.Runs.Add(BlackboardRunEntry.FromProto(run));
