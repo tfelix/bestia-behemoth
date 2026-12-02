@@ -8,19 +8,27 @@ import net.bestia.bus.contract.ZoneAnswer
 import net.bestia.bus.contract.ZoneQuery
 import net.bestia.zone.account.persistence.Master
 import net.bestia.zone.bestia.BestiaCatalogue
+import net.bestia.zone.blackboard.BestiaEntities
 import net.bestia.zone.blackboard.BlackboardRequest
 import net.bestia.zone.blackboard.BlackboardService
+import net.bestia.zone.blackboard.BoardTowns
 import net.bestia.zone.blackboard.BoardVisit
+import net.bestia.zone.blackboard.ecs.Blackboard
+import net.bestia.zone.blackboard.persistence.BlackboardPostingRepository
 import net.bestia.zone.ecs.core.WorldView
+import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.identity.MasterEntityResolver
+import net.bestia.zone.identity.ecs.OwnedBestia
 import net.bestia.zone.item.ecs.ItemTemplateRegistry
 import net.bestia.zone.message.AccountTaskExecutor
+import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.postal.office.PostOffices
 import net.bestia.zone.quest.ObjectiveKind
 import net.bestia.zone.quest.QuestOrigin
 import net.bestia.zone.quest.QuestReward
 import net.bestia.zone.quest.QuestService
 import net.bestia.zone.quest.QuestView
+import net.bestia.zone.quest.QuestWorker
 import net.bestia.zone.text.TextArg
 import org.springframework.stereotype.Service
 
@@ -40,6 +48,10 @@ class CommissionCommands(
   private val species: BestiaCatalogue,
   private val world: WorldView,
   private val inbox: AccountTaskExecutor,
+  private val postings: BlackboardPostingRepository,
+  private val bestias: BestiaEntities,
+  private val towns: BoardTowns,
+  private val plane: MapPlane,
 ) {
 
   fun list(correlationId: String, accountId: Long, query: ZoneQuery.Commissions): BusReply {
@@ -49,36 +61,48 @@ class CommissionCommands(
     val endedOwn = quests.logOf(query.masterId).filter { it.status.isEnded && it.origin == QuestOrigin.BLACKBOARD }
     val destinations = world.read { offices.standingOffices() }.associate { it.settlement to it.name }
 
-    return BusReply.ok(correlationId, ZoneAnswer.Commissions((seen + endedOwn).map(::toAnswer), destinations))
+    return BusReply.ok(
+      correlationId, ZoneAnswer.Commissions((seen + endedOwn).map(::toAnswer), destinations, workersAtBoards(query.masterId)),
+    )
   }
 
   fun post(correlationId: String, accountId: Long, query: ZoneQuery.PostCommission): BusReply {
     val request = requestOf(query) ?: return BusReply.of(correlationId, Status.INVALID, "No board form takes that commission")
 
-    return inInbox(correlationId, accountId, query.masterId) { visit -> boards.act(visit, request) }
+    return inInbox(correlationId, accountId, query.masterId, query.playerBestiaId) { visit -> boards.act(visit, request) }
   }
 
   fun sign(correlationId: String, accountId: Long, query: ZoneQuery.SignCommission): BusReply {
-    return inInbox(correlationId, accountId, query.masterId) { visit -> boards.act(visit, BlackboardRequest.Sign(query.questId)) }
+    return inInbox(correlationId, accountId, query.masterId, query.playerBestiaId) { visit ->
+      boards.act(visit, BlackboardRequest.Sign(query.questId))
+    }
   }
 
   fun withdraw(correlationId: String, accountId: Long, query: ZoneQuery.WithdrawCommission): BusReply {
-    return inInbox(correlationId, accountId, query.masterId) { visit -> boards.withdraw(visit.masterId, query.questId) }
+    return inInbox(correlationId, accountId, query.masterId, bestiaId = null) { visit -> boards.withdraw(visit.masterId, query.questId) }
   }
 
   fun abandon(correlationId: String, accountId: Long, query: ZoneQuery.AbandonCommission): BusReply {
-    return inInbox(correlationId, accountId, query.masterId) { visit ->
+    return inInbox(correlationId, accountId, query.masterId, bestiaId = null) { visit ->
       if (quests.abandon(visit.masterId, query.questId)) null else OpError.REQUEST_REFUSED
     }
   }
 
-  private fun inInbox(correlationId: String, accountId: Long, masterId: Long, act: (BoardVisit) -> OpError?): BusReply {
+  private fun inInbox(
+    correlationId: String,
+    accountId: Long,
+    masterId: Long,
+    bestiaId: Long?,
+    act: (BoardVisit) -> OpError?,
+  ): BusReply {
     var reply = BusReply.of(correlationId, Status.NOT_FOUND)
     inbox.onIo(accountId) {
       // Never let this throw: a failure in an account's inbox closes that account's game connection.
       reply = try {
         val master = owned.find(accountId, masterId) ?: return@onIo
-        BusReply.ok(correlationId, ZoneAnswer.CommissionDone(act(homeVisitOf(accountId, master))?.name))
+        val visit = if (bestiaId == null) homeVisitOf(accountId, master) else bestiaVisitOf(accountId, master, bestiaId)
+        val answer = if (visit == null) NOT_AT_A_BOARD else act(visit)?.name
+        BusReply.ok(correlationId, ZoneAnswer.CommissionDone(answer))
       } catch (e: Exception) {
         LOG.error(e) { "Commission request of master $masterId of account $accountId failed" }
         BusReply.of(correlationId, Status.BUSY, "internal error")
@@ -105,6 +129,65 @@ class CommissionCommands(
     )
   }
 
+  /** One of the master's bestias at the board it stands at, as if it had walked up and clicked it. */
+  private fun bestiaVisitOf(accountId: Long, master: Master, bestiaId: Long): BoardVisit? {
+    val bestia = bestias.liveEntityOf(bestiaId) ?: return null
+    val at = boardNear(bestia, master.id, bestiaId) ?: return null
+    val settlement = towns.settlementAt(at.position)
+
+    return BoardVisit(
+      accountId = accountId,
+      masterId = master.id,
+      masterEntityId = masters.playedMasterEntityOf(master.id) ?: BoardVisit.NOT_IN_WORLD,
+      masterName = master.name,
+      boardEntityId = at.boardEntityId,
+      placeName = settlement?.let { world.read { offices.officeOf(it)?.name } }.orEmpty(),
+      boardAt = at.position,
+      settlement = settlement,
+      worker = QuestWorker(bestiaId, bestias.nameOf(bestiaId)),
+      actorEntityId = bestia,
+    )
+  }
+
+  private data class BoardAt(val boardEntityId: Long, val position: Vec3L)
+
+  /** The board within reach of the master's bestia [entityId], if it stands at one. */
+  private fun boardNear(entityId: Long, masterId: Long, bestiaId: Long): BoardAt? {
+    return world.read {
+      get(entityId, OwnedBestia::class)?.takeIf { it.masterId == masterId && it.playerBestiaId == bestiaId } ?: return@read null
+      val at = get(entityId, Position::class)?.toVec3L() ?: return@read null
+      var nearest: BoardAt? = null
+      query(Blackboard::class, Position::class).each { id ->
+        val boardAt = get<Position>().toVec3L()
+        if (boardAt.distance(at) <= BOARD_REACH && (nearest == null || boardAt.distance(at) < nearest!!.position.distance(at))) {
+          nearest = BoardAt(id, boardAt)
+        }
+      }
+      nearest
+    }
+  }
+
+  /** The master's bestias that stand at a board now, and the town each is in. */
+  private fun workersAtBoards(masterId: Long): List<ZoneAnswer.Commissions.Worker> {
+    val atBoards = world.read {
+      val found = ArrayList<Pair<Long, Vec3L>>()
+      query(OwnedBestia::class, Position::class).each { id ->
+        val owner = get<OwnedBestia>()
+        if (owner.masterId != masterId) return@each
+        val at = get<Position>().toVec3L()
+        var near = false
+        query(Blackboard::class, Position::class).each { _ -> if (get<Position>().toVec3L().distance(at) <= BOARD_REACH) near = true }
+        if (near) found += owner.playerBestiaId to at
+      }
+      found
+    }
+
+    return atBoards.map { (bestiaId, at) ->
+      val town = towns.settlementAt(at)?.let { world.read { offices.officeOf(it)?.name } }.orEmpty()
+      ZoneAnswer.Commissions.Worker(bestiaId, bestias.nameOf(bestiaId), town)
+    }
+  }
+
   private fun requestOf(query: ZoneQuery.PostCommission): BlackboardRequest? {
     return when (query.kind) {
       "GATHER" -> query.itemId?.let { BlackboardRequest.Post(it, query.amount, query.coinsEach, query.days) }
@@ -126,6 +209,8 @@ class CommissionCommands(
 
   private fun toAnswer(view: QuestView): ZoneAnswer.Commissions.Commission {
     val objective = view.objectives.firstOrNull()
+    val destination = postings.findByQuestId(view.questId)?.destinationSettlement
+    val door = destination?.let { world.read { offices.doorOf(it) } }
 
     return ZoneAnswer.Commissions.Commission(
       questId = view.questId,
@@ -146,6 +231,11 @@ class CommissionCommands(
       jobMinutes = view.jobTime?.toMinutes()?.toInt() ?: 0,
       progress = objective?.progress ?: 0,
       required = objective?.required ?: 0,
+      workerName = view.workerName,
+      workerBestiaId = view.workerBestiaId,
+      destinationName = destination?.let { world.read { offices.officeOf(it)?.name } },
+      destinationEastMetres = door?.let(plane::eastMetres),
+      destinationNorthMetres = door?.let(plane::northMetres),
     )
   }
 
@@ -178,5 +268,11 @@ class CommissionCommands(
 
     /** No entity: the master is not in the world, or there is no board. */
     const val NOT_IN_WORLD = -1L
+
+    /** How close to a board a bestia must stand to work there from the phone, in metres: reasonably close. */
+    const val BOARD_REACH = 30L
+
+    /** The refusal when the bestia named is not standing at a board. */
+    const val NOT_AT_A_BOARD = "BESTIA_NOT_AT_A_BOARD"
   }
 }

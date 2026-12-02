@@ -251,10 +251,12 @@ sealed interface ZoneQuery {
     val targetName: String? = null,
     val destination: Int? = null,
     val jobMinutes: Int? = null,
+    /** One of the master's bestias standing at a board: it posts there, in its own name. */
+    val playerBestiaId: Long? = null,
   ) : ZoneQuery
 
-  /** Answered with [ZoneAnswer.CommissionDone]. A write. */
-  data class SignCommission(val masterId: Long, val questId: Long) : ZoneQuery
+  /** Answered with [ZoneAnswer.CommissionDone]. A write. With [playerBestiaId], that bestia signs at the board it stands at. */
+  data class SignCommission(val masterId: Long, val questId: Long, val playerBestiaId: Long? = null) : ZoneQuery
 
   /** Answered with [ZoneAnswer.CommissionDone]. A write. */
   data class WithdrawCommission(val masterId: Long, val questId: Long) : ZoneQuery
