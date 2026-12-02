@@ -13,4 +13,6 @@ data class BoardVisit(
   val placeName: String,
   /** Where the board stands, for the world events it posts. */
   val boardAt: Vec3L? = null,
+  /** The settlement the board stands in: the broker of what is signed here. Null for a board out in the wilds. */
+  val settlement: Int? = null,
 )

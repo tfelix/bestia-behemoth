@@ -25,6 +25,7 @@ class BlackboardInteraction(
   private val boards: BlackboardService,
   private val sessions: ConnectionInfoService,
   private val jobs: AsyncJobExecutor,
+  private val towns: BoardTowns,
 ) : PropInteraction {
 
   override val kind = StaticEntityKind.BLACKBOARD
@@ -57,7 +58,9 @@ class BlackboardInteraction(
     val placeName = world.get(actorId, Place::class)?.place?.name ?: ""
     val boardAt = world.get(boardId, Position::class)?.toVec3L()
 
-    return BoardVisit(accountId, master.masterId, masterEntityId, master.name, boardId, placeName, boardAt)
+    val settlement = boardAt?.let(towns::settlementAt)
+
+    return BoardVisit(accountId, master.masterId, masterEntityId, master.name, boardId, placeName, boardAt, settlement)
   }
 
   private fun isInReach(world: World, actorId: EntityId, boardId: EntityId): Boolean {
