@@ -15,7 +15,7 @@ abstract class WeatherDiscomfort : StatusEffectScript {
     return LINGER_SECONDS
   }
 
-  private companion object {
+  companion object {
     /** More than two of exposure's five-second weighings, so the icon never blinks out between them. */
     const val LINGER_SECONDS = 12.0
   }
