@@ -4,7 +4,7 @@ import net.bestia.zone.battle.ecs.effects.StatusEffects
 import net.bestia.zone.battle.status.StatusEffectId
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.honor.ecs.Honor
-import net.bestia.zone.townsfolk.ecs.TownsfolkIdentity
+import net.bestia.zone.identity.ecs.Master
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -45,13 +45,14 @@ class HonorEventsTest {
   }
 
   @Test
-  fun `the broker of an abandoned commission holds the grudge unseen`() {
-    val broker = TownsfolkIdentity.of(HonorFixture.VILLAGE, household = 7, member = 0)
+  fun `the town that brokered an abandoned commission holds the grudge unseen`() {
+    val thiefMasterId = world.get(thief, Master::class)!!.masterId
+    val before = fixture.service.settlementValue(thiefMasterId, HonorFixture.VILLAGE)
 
-    events.abandonedCommission(world, thief, broker)
+    events.abandonedCommission(world, thief, HonorFixture.VILLAGE)
 
     assertEquals(15, globalOf(thief))
-    assertEquals(15 + 10 - 20, fixture.service.combined(world, thief, HonorFixture.VILLAGE, broker))
+    assertEquals(before - 20, fixture.service.settlementValue(thiefMasterId, HonorFixture.VILLAGE))
   }
 
   private fun globalOf(entity: Long): Int {
