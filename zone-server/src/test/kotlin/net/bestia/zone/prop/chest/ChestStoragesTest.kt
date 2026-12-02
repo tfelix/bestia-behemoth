@@ -8,6 +8,7 @@ import net.bestia.zone.ecs.core.testWorld
 import net.bestia.zone.entity.StaticEntityKind
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.honor.HonorableCitizen
+import net.bestia.zone.honor.PropertySpill
 import net.bestia.zone.item.container.ItemHolder
 import net.bestia.zone.item.ecs.ChestStorage
 import net.bestia.zone.item.ecs.SlotStorage
@@ -34,10 +35,10 @@ class ChestStoragesTest {
   private val honorableCitizen = mockk<HonorableCitizen> {
     every { spillOnTick(OWNER_MASTER, any()) } answers { secondArg<World.(Int) -> Unit>().invoke(world, OWNER_LEVEL) }
   }
-  private val sut = ChestStorages(
-    structures, mockk(), ItemStatCatalog(), LootItemEntitySpawner(WorldRulesConfig(tickRate = 20), mockk(relaxed = true)),
-    honorableCitizen,
+  private val propertySpill = PropertySpill(
+    honorableCitizen, LootItemEntitySpawner(WorldRulesConfig(tickRate = 20), mockk(relaxed = true)), ItemStatCatalog(),
   )
+  private val sut = ChestStorages(structures, mockk(), ItemStatCatalog(), propertySpill)
 
   @Test
   fun `a chest's prop gets the same contents each time it spawns`() {
