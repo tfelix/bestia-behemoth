@@ -40,8 +40,8 @@ learnset:
   - { skill: berserk, level: 88 }
   - { skill: titan_blow, level: 94 }
   - { skill: inferno, level: 100 }
-habitat: [TROPICAL_SEASONAL_FOREST, DRYLAND]
-temperature-min: 0
+habitat: [TROPICAL_SEASONAL_FOREST]
+temperature-min: 15
 temperature-max: 40
 spawn-weight: 100
 boss: true
