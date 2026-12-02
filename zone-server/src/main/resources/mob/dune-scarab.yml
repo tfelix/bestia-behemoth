@@ -41,8 +41,8 @@ learnset:
   - { skill: skull_breaker, level: 88 }
   - { skill: divine_heal, level: 94 }
   - { skill: fissure, level: 100 }
-habitat: [DESERT, DRYLAND]
-temperature-min: 0
+habitat: [DESERT]
+temperature-min: 8
 temperature-max: 48
 spawn-weight: 100
 equip-slots: [HEAD_UPPER, ARMOR, ACCESSORY_1, ACCESSORY_2]

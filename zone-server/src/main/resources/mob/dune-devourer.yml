@@ -41,8 +41,8 @@ learnset:
   - { skill: berserk, level: 88 }
   - { skill: titan_blow, level: 94 }
   - { skill: fissure, level: 100 }
-habitat: [DESERT, COLD_DESERT]
-temperature-min: -20
+habitat: [DESERT]
+temperature-min: 8
 temperature-max: 48
 spawn-weight: 100
 equip-slots: [HEAD_UPPER, ARMOR, ACCESSORY_1, ACCESSORY_2]
