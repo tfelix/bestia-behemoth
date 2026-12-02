@@ -133,7 +133,11 @@ func _build() -> void:
 	actions.add_child(_track)
 
 	_drop = Button.new()
-	_drop.pressed.connect(func() -> void: ConnectionManager.abandon_quest(_selected_id))
+	_drop.pressed.connect(func() -> void:
+		var quest = _quests.get(_selected_id)
+		if quest != null:
+			QuestStyle.drop(self, quest)
+	)
 	actions.add_child(_drop)
 
 	_detail.visible = false
