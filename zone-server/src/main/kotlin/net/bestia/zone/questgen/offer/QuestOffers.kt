@@ -15,6 +15,7 @@ import net.bestia.zone.questgen.plan.QuestPlan
 import net.bestia.zone.questgen.seed.QuestSeed
 import net.bestia.zone.text.TextSubject
 import net.bestia.zone.text.WorldTexts
+import net.bestia.zone.workexp.FightingTimeExp
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.Clock
@@ -32,6 +33,7 @@ class QuestOffers(
   private val texts: WorldTexts,
   private val config: QuestgenConfig,
   private val clock: Clock = Clock.systemUTC(),
+  private val fightingTime: FightingTimeExp = FightingTimeExp(),
 ) {
 
   /** What a giver needs on the tick to speak of its quest. */
@@ -117,6 +119,11 @@ class QuestOffers(
     first.teaches.forEach { facts.learn(masterId, it, FactSource.TOWNSFOLK) }
   }
 
+  /** As [net.bestia.zone.questgen.ending.QuestRewards.expFor] pays it at the end. */
+  private fun expFor(plan: QuestPlan): Int {
+    return fightingTime.expFor(plan.suggestedLevel, config.expFightingSeconds, config.expMaxLevelShare)
+  }
+
   /** Each step's line gets the id of the text written for it, when the text job wrote one. */
   private fun draftOf(planId: Long, plan: QuestPlan): QuestDraft {
     val objectives = plan.steps.mapIndexed { step, planned ->
@@ -130,8 +137,8 @@ class QuestOffers(
       suggestedLevel = plan.suggestedLevel,
       deadline = clock.instant().plus(config.questRunsFor),
       objectives = objectives,
-      // What a quest of the world pays is decided by its ending.
-      rewards = emptyList(),
+      // Coins and honor depend on how it ends, and the town's treasury then. The experience is known now.
+      rewards = listOf(QuestReward(QuestReward.Kind.EXP, expFor(plan).toLong())),
     )
   }
 }

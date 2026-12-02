@@ -53,7 +53,14 @@ enum ObjectiveScope {
 }
 
 enum QuestRewardKind {
+  // Coins for each unit handed in or each kill.
   QUEST_REWARD_KIND_COINS_PER_UNIT = 0;
+  // Coins once, when the work is done.
+  QUEST_REWARD_KIND_COINS = 1;
+  // Experience when the work is done. An estimate: weariness and levies may take a share.
+  QUEST_REWARD_KIND_EXP = 2;
+  // Copies of the item in item_id.
+  QUEST_REWARD_KIND_ITEM = 3;
 }
 
 // One thing a decide objective lets the master pick.
@@ -87,6 +94,8 @@ message QuestObjective {
 message QuestReward {
   QuestRewardKind kind = 1;
   int64 amount = 2;
+  // The item of an item reward, 0 for every other kind.
+  int64 item_id = 3;
 }
 
 // Everything the client shows of one quest. Complete on its own: there is no quest definition to look up.

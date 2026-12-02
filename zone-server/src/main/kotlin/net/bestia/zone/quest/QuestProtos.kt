@@ -42,9 +42,12 @@ private fun QuestView.Objective.toProto(): QuestProto.QuestObjective {
 private fun QuestReward.toProto(): QuestProto.QuestReward {
   val protoKind = when (kind) {
     QuestReward.Kind.COINS_PER_UNIT -> QuestProto.QuestRewardKind.QUEST_REWARD_KIND_COINS_PER_UNIT
+    QuestReward.Kind.COINS -> QuestProto.QuestRewardKind.QUEST_REWARD_KIND_COINS
+    QuestReward.Kind.EXP -> QuestProto.QuestRewardKind.QUEST_REWARD_KIND_EXP
+    QuestReward.Kind.ITEM -> QuestProto.QuestRewardKind.QUEST_REWARD_KIND_ITEM
   }
 
-  return QuestProto.QuestReward.newBuilder().setKind(protoKind).setAmount(amount).build()
+  return QuestProto.QuestReward.newBuilder().setKind(protoKind).setAmount(amount).setItemId(itemId ?: 0).build()
 }
 
 private fun QuestOrigin.toProto(): QuestProto.QuestOrigin {
