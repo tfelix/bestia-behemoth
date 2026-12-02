@@ -32,8 +32,7 @@ const _BORDER_INK := Color(0.15, 0.11, 0.08, 0.85)
 const _BORDER_PIXELS := 24.0
 const _BORDER_PIXELS_SMALL := 8.0
 
-## The player marker: a dark hull with a lighter one inside it, so it reads over any tile. The light one is the
-## driven entity's slot colour from [OwnedSlots], as are the dots of the player's other entities.
+## The dark edge under every line and outline this view draws, so it reads over any tile.
 const _MARKER_OUTLINE := Color(0.15, 0.11, 0.08)
 ## A treasure map's circle, in the gold the shimmer of Treasure Sense uses.
 const _TREASURE_INK := Color(0.9, 0.68, 0.2)
@@ -50,38 +49,51 @@ const _MARKER_STYLES := {
 }
 const _MARKER_STYLE_DEFAULT := {"ink": Color(0.15, 0.11, 0.08), "fill": 0.0, "width": 1.5}
 
-## The arrow head, in pixels from the player's own position at [member marker_scale] 1. The notch is what
-## stops it reading as a plain triangle, which at this size is the difference between "facing" and "here".
+## The entities on the map, told apart by colour: red is the one being played, white the player's others, orange
+## their guild.
+const _PLAYER_ICON := preload("res://Game/UI/Map/Icons/marker_player.png")
+const _OWNED_ICON := preload("res://Game/UI/Map/Icons/marker_owned.png")
+const _GUILD_ICON := preload("res://Game/UI/Map/Icons/marker_guild.png")
+const _DETECTED_CREATURE_ICON := preload("res://Game/UI/Map/Icons/marker_detected_creature.png")
+const _DETECTED_MASTER_ICON := preload("res://Game/UI/Map/Icons/marker_detected_master.png")
+const _PREY_ICON := preload("res://Game/UI/Map/Icons/marker_prey.png")
+const _MARK_ICON := preload("res://Game/UI/Map/Icons/marker_mark.png")
+const _STOP_ICON := preload("res://Game/UI/Map/Icons/marker_stop.png")
+const _DESTINATION_ICON := preload("res://Game/UI/Map/Icons/marker_destination.png")
+const _FAILURE_ICON := preload("res://Game/UI/Map/Icons/marker_failure.png")
+const _SEARCH_ICON := preload("res://Game/UI/Map/Icons/marker_search.png")
+const _NORTH_ICON := preload("res://Game/UI/Map/Icons/marker_north.png")
+
+## Edge of a marker icon at [member marker_scale] 1. Both views draw at 2, the 16 pixels the icons are made for.
+const _MARKER_ICON_PIXELS := 8.0
+
+## Where the marker icons that are not centred on their spot - see [constant _ICON_CENTRE] - touch it, in
+## fractions of their size: a pin with its point, a flag with the foot of its pole, the magnifier with its lens.
+const _MARK_ANCHOR := Vector2(0.19, 0.9)
+const _STOP_ANCHOR := Vector2(0.48, 0.875)
+const _DESTINATION_ANCHOR := Vector2(0.16, 1.0)
+const _SEARCH_ANCHOR := Vector2(0.4, 0.39)
+
+## The heading: an arrow head under the player's ball, pushed forward so only its point shows past the rim. In
+## pixels from its own origin at [member marker_scale] 1. The notch is what stops it reading as a plain triangle.
 const _ARROW_TIP := 6.0
 const _ARROW_TAIL := 3.5
 const _ARROW_HALF := 4.0
 const _ARROW_NOTCH := 1.0
+const _ARROW_OFFSET := 0.45
 
 ## How much of the dark hull the lighter one inside it covers. A ratio rather than a second set of lengths, so
 ## that resizing the marker keeps the outline an outline instead of swallowing it.
 const _ARROW_FILL_RATIO := 0.62
 
-## The dot the marker falls back to before the character has turned, in pixels at [member marker_scale] 1.
-const _DOT_OUTLINE_RADIUS := 4.0
-const _DOT_FILL_RADIUS := 2.5
+## The red of the player's ball, so the arrow and the ball read as one marker.
+const _PLAYER_INK := Color(0.87, 0.08, 0.08)
 
-## How much larger the player's own marker is drawn than [member marker_scale] alone makes it. At the plain
-## scale it came out smaller than a route's stop pins and no bigger than an owned bestia's dot, so the one
-## thing on the map that is the player read as the least of them.
-const _PLAYER_MARKER_BOOST := 1.5
-
-## The north mark. Warm rather than the marker's amber, so that the fixed thing and the moving thing are not
-## the same colour at a glance.
+## The north mark: the arrow at the top edge and the letter under it. Fixed in size, as the view's frame is.
 const _NORTH_COLOUR := Color(1.0, 0.94, 0.78)
 const _NORTH_FONT_SIZE := 11
-const _NORTH_PIP_TIP := 2.0
-const _NORTH_PIP_BASE := 9.0
-const _NORTH_PIP_HALF := 4.0
-const _NORTH_PIP_INSET := 1.5
-
-## The tip is a point rather than an edge, so pulling it in by the plain inset would barely move it. This is
-## the ratio that keeps the light triangle's apex clear of the dark one's.
-const _NORTH_PIP_TIP_INSET_RATIO := 1.6
+const _NORTH_ICON_PIXELS := 16.0
+const _NORTH_INSET := 2.0
 
 ## Label ink, and the halo behind it. The halo is the fog colour so a name reads over any tile.
 const _LABEL_COLOUR := Color(0.97, 0.93, 0.85)
@@ -108,18 +120,14 @@ const _HOVER_BORDER := Color(0.62, 0.50, 0.32)
 ## The player's own marks. A cool ink against the warm one the world's places use, because the difference
 ## that matters at a glance is 'mine' against 'the world's' rather than which kind of place it is.
 const _MARK_COLOUR := Color(0.62, 0.85, 1.0)
-const _MARK_PIN_RADIUS := 2.6
-
 ## Routes are drawn in the entity's slot colour from [OwnedSlots], over a dark edge like the marker's.
 const _ROUTE_WIDTH := 2.0
 const _DRAFT_DASH := 6.0
-const _STOP_RADIUS := 3.0
-const _DESTINATION_RADIUS := 4.5
 const _STOP_FONT_SIZE := 10
-## Stops are numbered only where a pin is big enough to hold a digit: the overlay, not the minimap.
-const _NUMBERED_FROM_SCALE := 1.5
-const _FAILURE_COLOUR := Color(0.92, 0.26, 0.22)
-const _FAILURE_ARM := 4.0
+
+## The entity's colour as a spot on the ground under each stop, as a fraction of the icon. The pins and the flag
+## are the same for everyone, so the spot is what says whose route it is.
+const _STOP_SPOT_RATIO := 0.22
 
 ## Point size per settlement tier, and for everything that is not a settlement. A city's name carries further
 ## than a hamlet's for the same reason its symbol does.
@@ -326,11 +334,10 @@ var route_mode: bool = false:
 ## line and pin for every click; there only a real route (several stops, or a saved one) is shown.
 @export var show_plain_walks: bool = true
 
-## Size of the player marker, as a multiple of the size the minimap is tuned for.
+## Size of the markers - entities, pins, stops - as a multiple of [constant _MARKER_ICON_PIXELS].
 ##
-## Exported for the same reason the zoom is: the minimap is a 168 pixel window, where a 6 pixel arrow is a
-## fair share of the view, while on the full overlay that same arrow is a speck. Scales the dot the marker
-## falls back to as well, so an unturned character does not change size relative to a turned one.
+## Exported for the same reason the zoom is: each view picks the size that suits it. A value other than 2 draws
+## the icons at a size they were not made for, which blurs them.
 @export_range(0.25, 4.0, 0.05, "or_greater") var marker_scale: float = 1.0:
 	set(value):
 		marker_scale = value
@@ -856,12 +863,7 @@ func _draw_pin() -> void:
 	if pin == null:
 		return
 
-	var at := _to_screen(pin)
-	for pass_ink: Color in [_MARKER_OUTLINE, _LABEL_SELECTED]:
-		var width := 4.0 if pass_ink == _MARKER_OUTLINE else 2.0
-		draw_arc(at, _PIN_RADIUS, 0.0, TAU, 24, pass_ink, width, true)
-		draw_line(at - Vector2(_PIN_RADIUS + 3.0, 0.0), at + Vector2(_PIN_RADIUS + 3.0, 0.0), pass_ink, width)
-		draw_line(at - Vector2(0.0, _PIN_RADIUS + 3.0), at + Vector2(0.0, _PIN_RADIUS + 3.0), pass_ink, width)
+	draw_icon(self, _SEARCH_ICON, _to_screen(pin), _marker_pixels(), _SEARCH_ANCHOR)
 
 
 ## [param world] metres as a grid reference with a cell no finer than a pixel at this zoom. Empty before [code]/meta[/code] has said how big the world is.
@@ -1372,21 +1374,21 @@ func _draw_marks() -> void:
 
 	var font := get_theme_default_font()
 	var bounds := Rect2(Vector2.ZERO, size)
+	var edge := _marker_pixels()
 
 	for mark in marks.all():
 		var at := _to_screen(Vector2(float(mark["x"]), float(mark["y"])))
 		if not bounds.has_point(at):
 			continue
 
-		draw_circle(at, _MARK_PIN_RADIUS + 1.0, _MARKER_OUTLINE)
-		draw_circle(at, _MARK_PIN_RADIUS, _MARK_COLOUR)
+		draw_icon(self, _MARK_ICON, at, edge, _MARK_ANCHOR)
 
 		if font == null:
 			continue
 
 		var text := str(mark["name"])
 		var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, _LABEL_SIZE_DEFAULT).x
-		var origin := Vector2(at.x - width * 0.5, at.y - _LABEL_OFFSET)
+		var origin := Vector2(at.x - width * 0.5, at.y - edge * _MARK_ANCHOR.y - 2.0)
 		_draw_haloed(font, origin, text, _LABEL_SIZE_DEFAULT, _MARK_COLOUR)
 
 
@@ -1454,14 +1456,12 @@ func _place_at(at: Vector2) -> Dictionary:
 
 func _draw_owned_entities() -> void:
 	var bounds := Rect2(Vector2.ZERO, size)
+	var edge := _marker_pixels()
 
 	for dot in _owned_dots():
 		var at := _to_screen(dot["at"])
-		if not bounds.has_point(at):
-			continue
-
-		draw_circle(at, _DOT_OUTLINE_RADIUS * marker_scale, _MARKER_OUTLINE)
-		draw_circle(at, _DOT_FILL_RADIUS * marker_scale, OwnedSlots.color_of(dot["slot"]))
+		if bounds.has_point(at):
+			draw_icon(self, _OWNED_ICON, at, edge)
 
 
 ## The master while a bestia is driven, and every other bestia, as [code]{slot, at}[/code] in world metres.
@@ -1535,30 +1535,29 @@ func _draw_draft() -> void:
 
 ## A cross where a journey gave up, so the player can see where the bestia is stuck.
 func _draw_failures() -> void:
-	var arm := _FAILURE_ARM * marker_scale
+	var edge := _marker_pixels()
 	for entity_id in _failed_at:
-		var at := _to_screen(_failed_at[entity_id])
-		draw_line(at - Vector2(arm, arm), at + Vector2(arm, arm), _MARKER_OUTLINE, 4.0 * marker_scale)
-		draw_line(at - Vector2(arm, -arm), at + Vector2(arm, -arm), _MARKER_OUTLINE, 4.0 * marker_scale)
-		draw_line(at - Vector2(arm, arm), at + Vector2(arm, arm), _FAILURE_COLOUR, 2.0 * marker_scale)
-		draw_line(at - Vector2(arm, -arm), at + Vector2(arm, -arm), _FAILURE_COLOUR, 2.0 * marker_scale)
+		draw_icon(self, _FAILURE_ICON, _to_screen(_failed_at[entity_id]), edge)
 
 
-## A stop's pin, numbered on a map big enough to read it. The destination is a size up.
+## A stop's pin, or the destination's flag, over a spot in the entity's colour, and its number.
 func _draw_stop(at: Vector2, number: int, colour: Color, is_destination: bool) -> void:
-	var radius := (_DESTINATION_RADIUS if is_destination else _STOP_RADIUS) * marker_scale
-	draw_circle(at, radius + marker_scale, _MARKER_OUTLINE)
-	draw_circle(at, radius, colour)
+	var edge := _marker_pixels()
+	var spot := edge * _STOP_SPOT_RATIO
+	draw_circle(at, spot + marker_scale, _MARKER_OUTLINE)
+	draw_circle(at, spot, colour)
 
-	if marker_scale < _NUMBERED_FROM_SCALE:
-		return
+	if is_destination:
+		draw_icon(self, _DESTINATION_ICON, at, edge, _DESTINATION_ANCHOR)
+	else:
+		draw_icon(self, _STOP_ICON, at, edge, _STOP_ANCHOR)
 
+	# Left of the pin's head rather than in it: the head is a few pixels across, and the flag waves right.
 	var font := get_theme_default_font()
-	var text := str(number)
 	var points := int(_STOP_FONT_SIZE * marker_scale * 0.5)
-	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, -1, points).x
-	var baseline := at + Vector2(-width * 0.5, points * 0.35)
-	draw_string(font, baseline, text, HORIZONTAL_ALIGNMENT_CENTER, -1, points, _MARKER_OUTLINE)
+	var text := str(number)
+	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, points).x
+	_draw_haloed(font, at + Vector2(-edge * 0.3 - width, -edge * 0.45), text, points, colour)
 
 
 func _order_colour() -> Color:
@@ -1585,21 +1584,19 @@ func _on_journey_ended(message: JourneyEndedSMSG) -> void:
 ## Under the player's own dots, which matter more when they overlap.
 func _draw_guild_members() -> void:
 	var bounds := Rect2(Vector2.ZERO, size)
+	var edge := _marker_pixels()
 
 	for world_at in _guild_dots():
 		var at := _to_screen(world_at)
-		if not bounds.has_point(at):
-			continue
-
-		draw_circle(at, _DOT_OUTLINE_RADIUS * marker_scale, _MARKER_OUTLINE)
-		draw_circle(at, _DOT_FILL_RADIUS * marker_scale, UiStyle.GUILD)
+		if bounds.has_point(at):
+			draw_icon(self, _GUILD_ICON, at, edge)
 
 
 func _on_detection_changed(_entity_id: int) -> void:
 	queue_redraw()
 
 
-## A master is a ring, a bestia a dot: the player tells at a glance who is coming.
+## A master is a skull, a bestia a face: the player tells at a glance who is coming.
 func _draw_detected() -> void:
 	if entity_manager == null:
 		return
@@ -1613,14 +1610,8 @@ func _draw_detected() -> void:
 
 
 func _draw_detected_mark(at: Vector2, master: bool, bounds: Rect2) -> void:
-	if not bounds.has_point(at):
-		return
-
-	draw_circle(at, _DOT_OUTLINE_RADIUS * marker_scale, _MARKER_OUTLINE)
-	if master:
-		draw_arc(at, _DOT_FILL_RADIUS * marker_scale, 0.0, TAU, 12, UiStyle.DANGER, 1.5 * marker_scale)
-	else:
-		draw_circle(at, _DOT_FILL_RADIUS * marker_scale, UiStyle.DANGER)
+	if bounds.has_point(at):
+		draw_icon(self, _DETECTED_MASTER_ICON if master else _DETECTED_CREATURE_ICON, at, _marker_pixels())
 
 
 func _on_marked_prey_changed(_entity_id: int) -> void:
@@ -1633,17 +1624,12 @@ func _draw_marked_prey() -> void:
 		return
 
 	var bounds := Rect2(Vector2.ZERO, size)
-	var ring := _DOT_FILL_RADIUS * 1.8 * marker_scale
+	var edge := _marker_pixels()
 
 	for prey in entity_manager.get_marked_prey().values():
 		var at := _to_screen(Vector2(prey.Position.x, prey.Position.z) * _metres_per_voxel)
-		if not bounds.has_point(at):
-			continue
-
-		draw_arc(at, ring, 0.0, TAU, 20, _MARKER_OUTLINE, 3.0 * marker_scale)
-		draw_arc(at, ring, 0.0, TAU, 20, UiStyle.DANGER, 1.5 * marker_scale)
-		for direction in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
-			draw_line(at + direction * ring * 0.5, at + direction * ring * 1.4, UiStyle.DANGER, 1.5 * marker_scale)
+		if bounds.has_point(at):
+			draw_icon(self, _PREY_ICON, at, edge)
 
 
 ## Every other guild member being played, in world metres, as its beacon last said: a few metres behind at
@@ -1673,33 +1659,27 @@ func _draw_player() -> void:
 	if not Rect2(Vector2.ZERO, size).has_point(screen):
 		return
 
-	var fill := _controlled_slot_color()
+	var edge := _marker_pixels()
 	var forward := _player_forward()
-	var player_scale := marker_scale * _PLAYER_MARKER_BOOST
 
-	# A dot until the character has turned at all. An arrow needs a direction to be honest about, and a
-	# default one would point north on every spawn - which reads as a heading rather than as the absence of
-	# one.
-	if forward.is_zero_approx():
-		draw_circle(screen, _DOT_OUTLINE_RADIUS * player_scale, _MARKER_OUTLINE)
-		draw_circle(screen, _DOT_FILL_RADIUS * player_scale, fill)
-		return
+	# No arrow until the character has turned at all. A default heading would point north on every spawn,
+	# which reads as a heading rather than as the absence of one.
+	if not forward.is_zero_approx():
+		var arrow_at := screen + forward * edge * _ARROW_OFFSET
+		_draw_arrow(arrow_at, forward, marker_scale, _MARKER_OUTLINE)
+		_draw_arrow(arrow_at, forward, marker_scale * _ARROW_FILL_RATIO, _PLAYER_INK)
 
-	# Dark under light, the same two passes the dot used: a chart tile can be any brightness, and a
-	# single-colour marker disappears into half of them.
-	_draw_arrow(screen, forward, player_scale, _MARKER_OUTLINE)
-	_draw_arrow(screen, forward, player_scale * _ARROW_FILL_RATIO, fill)
+	draw_icon(self, _PLAYER_ICON, screen, edge)
 
 
-func _controlled_slot_color() -> Color:
-	var slot: int = entity_manager.get_owned_entity_ids().find(entity_manager.get_controlled_entity_id())
-	return OwnedSlots.color_of(maxi(slot, 0))
+## Edge of a marker icon at this view's [member marker_scale], in whole pixels.
+func _marker_pixels() -> float:
+	return roundf(_MARKER_ICON_PIXELS * marker_scale)
 
 
 ## An arrow head pointing along [param forward], scaled about [param at] rather than about its own centroid.
 ##
-## Scaling about the point is what lets the light pass sit inside the dark one while both stay centred on the
-## player's actual position - the same trick the two concentric circles above play.
+## Scaling about the point is what lets the light pass sit inside the dark one.
 func _draw_arrow(at: Vector2, forward: Vector2, scale: float, colour: Color) -> void:
 	var f := forward * scale
 	var r := Vector2(-forward.y, forward.x) * scale
@@ -1716,39 +1696,21 @@ func _draw_arrow(at: Vector2, forward: Vector2, scale: float, colour: Color) -> 
 ##
 ## Static geometry, because this view is north-up and has no way not to be - see [method _to_screen], which is
 ## a translate and a flip with no rotation in it anywhere. If that ever stops being true, this is one of the
-## two places that has to learn about it; the other is the player arrow.
+## two places that has to learn about it; the other is the player's arrow.
 func _draw_north() -> void:
 	if not show_north:
 		return
 
 	var centre_x := size.x * 0.5
-
-	# Two passes, dark under light, for the reason the player marker has two: the tile underneath can be any
-	# brightness.
-	_draw_north_pip(centre_x, 0.0, _MARKER_OUTLINE)
-	_draw_north_pip(centre_x, _NORTH_PIP_INSET, _NORTH_COLOUR)
+	draw_icon(self, _NORTH_ICON, Vector2(centre_x, _NORTH_INSET), _NORTH_ICON_PIXELS, Vector2(0.5, 0.0))
 
 	# draw_string positions the *baseline*, not the top left, so the ascent has to be added on and the width
 	# measured to centre it. The project has no Theme resource, hence the default font.
 	var font := get_theme_default_font()
 	var width := font.get_string_size("N", HORIZONTAL_ALIGNMENT_LEFT, -1, _NORTH_FONT_SIZE).x
-	var baseline := _NORTH_PIP_BASE + 1.0 + font.get_ascent(_NORTH_FONT_SIZE)
+	var baseline := _NORTH_INSET + _NORTH_ICON_PIXELS + font.get_ascent(_NORTH_FONT_SIZE)
 
-	draw_string(font, Vector2(centre_x - width * 0.5, baseline), "N",
-		HORIZONTAL_ALIGNMENT_LEFT, -1, _NORTH_FONT_SIZE, _NORTH_COLOUR)
-
-
-## The pip, pulled [param inset] pixels in from every edge.
-##
-## Inset rather than scaled, unlike the player arrow above. The arrow is scaled about the player's own
-## position, which is inside it; this triangle has no such point to scale about, and scaling it about its tip
-## left the two passes sharing that vertex - so the light one had no dark edge exactly where it needed one.
-func _draw_north_pip(centre_x: float, inset: float, colour: Color) -> void:
-	draw_colored_polygon(PackedVector2Array([
-		Vector2(centre_x, _NORTH_PIP_TIP + inset * _NORTH_PIP_TIP_INSET_RATIO),
-		Vector2(centre_x - _NORTH_PIP_HALF + inset, _NORTH_PIP_BASE - inset),
-		Vector2(centre_x + _NORTH_PIP_HALF - inset, _NORTH_PIP_BASE - inset),
-	]), colour)
+	_draw_haloed(font, Vector2(centre_x - width * 0.5, baseline), "N", _NORTH_FONT_SIZE, _NORTH_COLOUR)
 
 
 ## Which way the player faces in this view's pixels, or [constant Vector2.ZERO] when there is nothing to ask.
