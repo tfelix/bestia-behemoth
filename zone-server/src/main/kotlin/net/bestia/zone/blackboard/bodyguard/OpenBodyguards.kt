@@ -17,7 +17,15 @@ class OpenBodyguards(
   private val jobs: AsyncJobExecutor,
 ) {
 
-  data class Job(val questId: Long, val issuerMasterId: Long, val guardMasterId: Long, val destination: Int)
+  /** Either side may be a master or one of its bestias, named by its bestia id. */
+  data class Job(
+    val questId: Long,
+    val issuerMasterId: Long,
+    val guardMasterId: Long,
+    val destination: Int,
+    val issuerBestiaId: Long? = null,
+    val guardBestiaId: Long? = null,
+  )
 
   @Volatile
   private var running: List<Job> = emptyList()
@@ -39,7 +47,7 @@ class OpenBodyguards(
     running = postings.findAllByKindAndSettledFalse(CommissionKind.BODYGUARD).mapNotNull { posting ->
       val guard = posting.accepterMasterId ?: return@mapNotNull null
       val destination = posting.destinationSettlement ?: return@mapNotNull null
-      Job(posting.questId, posting.posterMasterId, guard, destination)
+      Job(posting.questId, posting.posterMasterId, guard, destination, posting.posterBestiaId, posting.accepterBestiaId)
     }
   }
 

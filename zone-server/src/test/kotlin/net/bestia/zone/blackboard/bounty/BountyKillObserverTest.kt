@@ -6,10 +6,11 @@ import io.mockk.verify
 import net.bestia.zone.ecs.core.testWorld
 import net.bestia.zone.entity.observe.KillFact
 import net.bestia.zone.geometry.Vec3L
-import net.bestia.zone.identity.MasterEntityResolver
 import net.bestia.zone.identity.ecs.Master
+import net.bestia.zone.identity.ecs.OwnedBestia
 import net.bestia.zone.persistence.AsyncJobExecutor
 import net.bestia.zone.quest.QuestArea
+import net.bestia.zone.quest.QuestSigner
 import org.junit.jupiter.api.Test
 
 class BountyKillObserverTest {
@@ -18,24 +19,32 @@ class BountyKillObserverTest {
   private val alice = world.createEntity { id -> add(id, Master(masterId = ALICE, name = "Alice")) }
   private val bob = world.createEntity { id -> add(id, Master(masterId = BOB, name = "Bob")) }
   private val carol = world.createEntity { id -> add(id, Master(masterId = CAROL, name = "Carol")) }
+  private val alicesBestia = world.createEntity { id -> add(id, OwnedBestia(ALICE, BLOBBY)) }
 
+  private val signers = setOf(QuestSigner(ALICE), QuestSigner(BOB))
   private val bounties = mockk<OpenBounties> {
-    every { ofSpecies(WOLF) } returns listOf(OpenBounties.SpeciesBounty(QUEST, QuestArea.Around(0, 0, 100), signers = setOf(ALICE, BOB)))
+    every { ofSpecies(WOLF) } returns listOf(OpenBounties.SpeciesBounty(QUEST, QuestArea.Around(0, 0, 100), signers))
     every { ofSpecies(BEAR) } returns emptyList()
     every { ofLair(any()) } returns emptyList()
-    every { ofLair(LAIR) } returns listOf(LAIR_QUEST)
+    every { ofLair(LAIR) } returns listOf(OpenBounties.LairBounty(LAIR_QUEST, setOf(QuestSigner(ALICE, BLOBBY))))
   }
   private val commissions = mockk<BountyCommissions>(relaxed = true)
-  private val masters = mockk<MasterEntityResolver> { every { masterEntityOf(any(), any()) } answers { secondArg() } }
   private val jobs = mockk<AsyncJobExecutor> { every { submit(any(), any()) } answers { secondArg<() -> Unit>().invoke() } }
 
-  private val observer = BountyKillObserver(bounties, commissions, masters, jobs)
+  private val observer = BountyKillObserver(bounties, commissions, jobs)
 
   @Test
   fun `the signer who dealt the most damage earns the kill, not a stranger who dealt more`() {
     observer.onKill(world, kill(WOLF, Vec3L(10, 10, 0), mapOf(carol to 0.6f, bob to 0.3f, alice to 0.1f)))
 
-    verify(exactly = 1) { commissions.recordKill(QUEST, BOB) }
+    verify(exactly = 1) { commissions.recordKill(QUEST, QuestSigner(BOB)) }
+  }
+
+  @Test
+  fun `a bestia that did not sign itself hunts for its master`() {
+    observer.onKill(world, kill(WOLF, Vec3L(10, 10, 0), mapOf(alicesBestia to 0.4f, alice to 0.1f, bob to 0.3f)))
+
+    verify(exactly = 1) { commissions.recordKill(QUEST, QuestSigner(ALICE)) }
   }
 
   @Test
@@ -53,17 +62,17 @@ class BountyKillObserverTest {
   }
 
   @Test
-  fun `a world boss's death hands every master's share to its lair bounties`() {
-    observer.onKill(world, kill(BEAR, Vec3L(0, 0, 0), mapOf(alice to 0.25f, carol to 0.75f), den = LAIR))
-
-    verify { commissions.lairKilled(LAIR_QUEST, mapOf(ALICE to 0.25f, CAROL to 0.75f)) }
-  }
-
-  @Test
   fun `a catch ends a bounty target like a kill`() {
     observer.onCaught(world, kill(WOLF, Vec3L(10, 10, 0), mapOf(alice to 0.4f, bob to 0.6f)))
 
-    verify(exactly = 1) { commissions.recordKill(QUEST, BOB) }
+    verify(exactly = 1) { commissions.recordKill(QUEST, QuestSigner(BOB)) }
+  }
+
+  @Test
+  fun `a bestia that signed a lair bounty itself earns by its own damage`() {
+    observer.onKill(world, kill(BEAR, Vec3L(0, 0, 0), mapOf(alicesBestia to 0.25f, carol to 0.75f), den = LAIR))
+
+    verify { commissions.lairKilled(LAIR_QUEST, mapOf(QuestSigner(ALICE, BLOBBY) to 0.25f, QuestSigner(CAROL) to 0.75f)) }
   }
 
   private fun kill(species: Long, at: Vec3L, shares: Map<Long, Float>, den: Long? = null): KillFact {
@@ -77,6 +86,7 @@ class BountyKillObserverTest {
     const val ALICE = 1L
     const val BOB = 2L
     const val CAROL = 5L
+    const val BLOBBY = 77L
     const val LAIR = 600L
     const val LAIR_QUEST = 8L
   }

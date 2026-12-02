@@ -12,12 +12,14 @@ import net.bestia.zone.blackboard.BlackboardConfig
 import net.bestia.zone.blackboard.BlackboardFees
 import net.bestia.zone.blackboard.BlackboardRequest
 import net.bestia.zone.blackboard.BoardEscrow
+import net.bestia.zone.blackboard.BestiaEntities
 import net.bestia.zone.blackboard.BoardVisit
 import net.bestia.zone.blackboard.CommissionExp
 import net.bestia.zone.blackboard.CommissionKind
 import net.bestia.zone.blackboard.persistence.BlackboardPosting
 import net.bestia.zone.blackboard.persistence.BlackboardPostingRepository
 import net.bestia.zone.compendium.CompendiumStore
+import net.bestia.zone.economy.SharedPurse
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.entity.observe.WorldTarget
@@ -31,6 +33,7 @@ import net.bestia.zone.quest.QuestObjective
 import net.bestia.zone.quest.QuestOrigin
 import net.bestia.zone.quest.QuestReward
 import net.bestia.zone.quest.QuestService
+import net.bestia.zone.quest.QuestSigner
 import net.bestia.zone.quest.QuestStatus
 import net.bestia.zone.text.TextArg
 import net.bestia.zone.text.TextRef
@@ -58,6 +61,7 @@ class BountyCommissions(
   private val world: WorldView,
   private val masterRepository: MasterRepository,
   private val masters: MasterEntityResolver,
+  private val bestias: BestiaEntities,
   private val config: BlackboardConfig,
   private val transactions: TransactionTemplate,
   private val clock: Clock = Clock.systemUTC(),
@@ -161,21 +165,29 @@ class BountyCommissions(
     }
   }
 
-  /** A signer killed the marked master: the whole reward is its, and the bounty is done. */
+  /**
+   * The master [killerMasterId] - or one of its bestias for it - killed the marked master: the whole reward goes to
+   * whoever of that side signed, and the bounty is done.
+   */
   fun outlawKilled(questId: Long, killerMasterId: Long) {
-    val paid = transactions.execute {
-      val posting = postings.findLockedByQuestId(questId)?.takeUnless { it.settled } ?: return@execute false
-      if (killerMasterId !in quests.acceptersOf(questId)) return@execute false
+    val earner = transactions.execute {
+      val posting = postings.findLockedByQuestId(questId)?.takeUnless { it.settled } ?: return@execute null
+      val signers = quests.signersOf(questId)
+      val earner = QuestSigner(killerMasterId).takeIf { it in signers } ?: signers.firstOrNull { it.masterId == killerMasterId }
+        ?: return@execute null
 
-      escrow.payIntoBag(killerMasterId, posting.payLeft)
+      escrow.payInto(ownerOf(earner), posting.payLeft)
       quests.end(questId, QuestStatus.COMPLETED)
       posting.payLeft = 0
       posting.settled = true
-      true
-    }
-    if (paid == true) {
-      commissionExp.pay(killerMasterId, questId, quests.expRewardOf(questId).toInt())
-    }
+      earner
+    } ?: return
+
+    commissionExp.pay(earner.masterId, questId, quests.expRewardOf(questId).toInt(), earner.workerBestiaId)
+  }
+
+  private fun ownerOf(signer: QuestSigner): SharedPurse.Owner {
+    return SharedPurse.Owner(signer.masterId, signer.workerBestiaId, signer.workerBestiaId?.let(bestias::liveEntityOf))
   }
 
   private fun isMarked(world: World, master: EntityId): Boolean {
@@ -189,16 +201,16 @@ class BountyCommissions(
    * open bounty pays its whole reward to the signer who dealt the most, and every signer who hit it earns EXP by its
    * share. An assigned bounty pays its accepter if it hit the boss at all.
    */
-  fun lairKilled(questId: Long, shares: Map<Long, Float>) {
+  fun lairKilled(questId: Long, shares: Map<QuestSigner, Float>) {
     val earned = transactions.execute {
       val posting = postings.findLockedByQuestId(questId)?.takeUnless { it.settled } ?: return@execute emptyMap()
-      val accepter = posting.accepterMasterId
+      val accepter = posting.accepterMasterId?.let { QuestSigner(it, posting.accepterBestiaId) }
       if (quests.isAssigned(questId)) {
         if (accepter != null && accepter in shares) assigned.complete(questId) else assigned.targetGone(posting)
         return@execute emptyMap()
       }
 
-      val signers = quests.acceptersOf(questId)
+      val signers = quests.signersOf(questId)
       val signerShares = shares.filterKeys { it in signers }
       val total = signerShares.values.sum()
       if (signerShares.isEmpty() || total <= 0f) {
@@ -206,7 +218,7 @@ class BountyCommissions(
         return@execute emptyMap()
       }
       val mvp = signerShares.maxBy { it.value }.key
-      escrow.payIntoBag(mvp, posting.payLeft)
+      escrow.payInto(ownerOf(mvp), posting.payLeft)
       quests.end(questId, QuestStatus.COMPLETED)
       posting.payLeft = 0
       posting.settled = true
@@ -214,10 +226,8 @@ class BountyCommissions(
     }.orEmpty()
 
     val exp = quests.expRewardOf(questId)
-    earned.forEach { (masterId, share) -> commissionExp.pay(masterId, questId, (exp * share).toInt()) }
+    earned.forEach { (signer, share) -> commissionExp.pay(signer.masterId, questId, (exp * share).toInt(), signer.workerBestiaId) }
   }
-
-
 
   fun postSpecies(visit: BoardVisit, request: BlackboardRequest.PostSpeciesBounty): OpError? {
     val feePercent = config.feePercentByDays[request.days]
@@ -264,13 +274,14 @@ class BountyCommissions(
   }
 
   /** A signer made a kill the bounty asks for: it is paid at once, and the bounty ends with the last one. */
-  fun recordKill(questId: Long, masterId: Long) {
+  fun recordKill(questId: Long, earner: QuestSigner) {
+    val masterId = earner.masterId
     val paid = transactions.execute {
       val posting = postings.findLockedByQuestId(questId)?.takeUnless { it.settled } ?: return@execute false
       if (quests.advanceShared(questId, objectiveIndex = 0, amount = 1, byMasterId = masterId) != 1) {
         return@execute false
       }
-      escrow.payIntoBag(masterId, posting.coinsEach)
+      escrow.payInto(ownerOf(earner), posting.coinsEach)
       posting.payLeft -= posting.coinsEach
       if (quests.viewFor(masterId, questId)?.status == QuestStatus.COMPLETED) {
         escrow.mail(posting.posterMasterId, posting.payLeft)
@@ -281,7 +292,7 @@ class BountyCommissions(
     }
     if (paid == true) {
       val required = quests.objectivesOf(questId).firstOrNull()?.required ?: return
-      commissionExp.pay(masterId, questId, (quests.expRewardOf(questId) / required).toInt())
+      commissionExp.pay(masterId, questId, (quests.expRewardOf(questId) / required).toInt(), earner.workerBestiaId)
     }
   }
 

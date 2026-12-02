@@ -9,11 +9,11 @@ import net.bestia.zone.blackboard.BlackboardRequest
 import net.bestia.zone.blackboard.BoardVisit
 import net.bestia.zone.blackboard.CommissionKind
 import net.bestia.zone.blackboard.RouteDanger
-import net.bestia.zone.blackboard.looseCopiesOf
 import net.bestia.zone.blackboard.persistence.BlackboardPosting
 import net.bestia.zone.blackboard.persistence.BlackboardPostingRepository
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.geometry.Vec3L
+import net.bestia.zone.identity.MasterEntityResolver
 import net.bestia.zone.item.container.InventoryService
 import net.bestia.zone.item.container.ReservedItem
 import net.bestia.zone.item.ecs.Inventory
@@ -62,6 +62,7 @@ class TransportCommissions(
   private val masterRepository: MasterRepository,
   private val lootItems: LootItemEntitySpawner,
   private val world: WorldView,
+  private val masters: MasterEntityResolver,
   private val config: BlackboardConfig,
   private val transactions: TransactionTemplate,
   private val clock: Clock = Clock.systemUTC(),
@@ -77,8 +78,9 @@ class TransportCommissions(
     if (Duration.ofMinutes(request.jobMinutes.toLong()) < route.walkingTime) {
       return OpError.COMMISSION_JOB_TIME_TOO_SHORT
     }
-    val goods = world.read { looseCopiesOf(this, visit.masterEntityId, request.itemId) }.takeAmount(request.amount)
-      ?: return OpError.BLACKBOARD_NOTHING_TO_HAND_IN
+    // Read from the database, so goods packed from the phone come from the bag even while nobody plays the master.
+    val goods = inventoryService.freePilesOf(visit.masterId, visit.worker?.playerBestiaId, request.itemId)
+      .takeAmount(request.amount) ?: return OpError.BLACKBOARD_NOTHING_TO_HAND_IN
 
     val weight = goods.sumOf { (pile, take) -> pile.weight * take }
     val heaviness = 1.0 + weight.toDouble() / config.transportHeavyWeight
@@ -98,9 +100,9 @@ class TransportCommissions(
     )
 
     val packed = ArrayList<ReservedItem>()
-    val refusal = assigned.post(visit, terms) { posting -> pack(visit.masterId, posting, goods, packed) }
+    val refusal = assigned.post(visit, terms) { posting -> pack(visit, posting, request.itemId, goods, packed) }
     if (refusal == null) {
-      packed.forEach { world.takeFromLive(visit.masterEntityId, it) }
+      liveBagOf(visit)?.let { bag -> packed.forEach { world.takeFromLive(bag, it) } }
     }
 
     return refusal
@@ -111,23 +113,28 @@ class TransportCommissions(
     var crate: ReservedItem? = null
     val refusal = assigned.sign(visit, questId) { posting ->
       if (posting.originSettlement == visit.settlement) {
-        crate = sealCrate(visit.masterId, posting)
+        crate = sealCrate(visit, posting)
         null
       } else {
         OpError.TRANSPORT_PICK_UP_ELSEWHERE
       }
     }
-    crate?.takeIf { refusal == null }?.let { world.grantToLive(visit.masterEntityId, listOf(it)) }
+    crate?.takeIf { refusal == null }?.let { item -> liveBagOf(visit)?.let { world.grantToLive(it, listOf(item)) } }
 
     return refusal
   }
 
-  /** Hands over every crate the master carries for [settlement]. @return how many it delivered */
-  fun deliver(masterId: Long, masterEntityId: EntityId, settlement: Int): Int {
+  /**
+   * Hands over every crate the master - or with [workerBestiaId], that one of its bestias - carries for [settlement].
+   * Only the one who took a job on hands its crate over. @return how many it delivered
+   */
+  fun deliver(masterId: Long, workerBestiaId: Long?, carrierEntityId: EntityId, settlement: Int): Int {
     val delivered = transactions.execute {
       postings.findAllByAccepterMasterIdAndDestinationSettlementAndSettledFalse(masterId, settlement)
-        .filter { it.kind == CommissionKind.TRANSPORT }
-        .mapNotNull { posting -> posting.crateInstanceId?.takeIf { inventoryService.destroyInstance(masterId, it) }?.let { posting to it } }
+        .filter { it.kind == CommissionKind.TRANSPORT && it.accepterBestiaId == workerBestiaId }
+        .mapNotNull { posting ->
+          posting.crateInstanceId?.takeIf { inventoryService.destroyInstance(masterId, it, workerBestiaId) }?.let { posting to it }
+        }
         .map { (posting, crateId) ->
           posting.crateInstanceId = null
           cargo.handOver(posting, posting.posterMasterId)
@@ -136,24 +143,25 @@ class TransportCommissions(
         }
     }.orEmpty()
 
-    world.modify(masterEntityId) { id -> get(id, Inventory::class)?.let { bag -> delivered.forEach(bag::removeByUniqueId) } }
+    world.modify(carrierEntityId) { id -> get(id, Inventory::class)?.let { bag -> delivered.forEach(bag::removeByUniqueId) } }
 
     return delivered.size
   }
 
   override fun deliverAt(masterId: Long, masterEntityId: EntityId, settlement: Int) {
-    deliver(masterId, masterEntityId, settlement)
+    deliver(masterId, workerBestiaId = null, masterEntityId, settlement)
   }
 
   /**
    * The carrier fell: its crate lies where it fell, still sealed. The accepter may take it on again; anybody else
    * who does steals it.
    */
-  fun dropCrate(masterId: Long, crateId: Long, fellAt: Vec3L) {
+  fun dropCrate(masterId: Long, carrierBestiaId: Long?, crateId: Long, fellAt: Vec3L) {
     val fallen = transactions.execute {
       val posting = postings.findLockedByCrateInstanceId(crateId) ?: return@execute null
       val crateItemId = itemRepository.findByIdentifierOrThrow(CRATE).id
-      val removed = inventoryService.removeNamedFromOwner(masterId, null, crateItemId, 1, crateId, null) ?: return@execute null
+      val removed = inventoryService.removeNamedFromOwner(masterId, carrierBestiaId, crateItemId, 1, crateId, null)
+        ?: return@execute null
       val ownerAccount = posting.accepterMasterId?.let { masterRepository.findByIdOrNull(it)?.account?.id }
 
       FallenCrate(crateItemId, removed.instance?.heldWeight, posting.cargoLevel, ownerAccount)
@@ -200,23 +208,31 @@ class TransportCommissions(
 
   /** Moves the goods out of the poster's bag into the posting. Null, which undoes the posting, when one is missing. */
   private fun pack(
-    masterId: Long,
+    visit: BoardVisit,
     posting: BlackboardPosting,
-    goods: List<Pair<Inventory.Item, Int>>,
+    itemId: Long,
+    goods: List<Pair<InventoryService.FreePile, Int>>,
     packed: MutableList<ReservedItem>,
   ): BlackboardPosting? {
     val saved = postings.save(posting)
     val crateGoods = requireNotNull(saved.cargo) { "A Transport posting holds its goods" }
     for ((pile, take) in goods) {
-      packed += inventoryService.moveToEscrow(masterId, pile.itemId, pile.uniqueId, take, crateGoods, pile.provenance) ?: return null
+      packed += inventoryService.moveToEscrow(
+        visit.masterId, itemId, pile.uniqueId, take, crateGoods, pile.provenance, visit.worker?.playerBestiaId,
+      ) ?: return null
     }
 
     return saved
   }
 
-  private fun sealCrate(masterId: Long, posting: BlackboardPosting): ReservedItem {
+  /** The bag the visit's goods live in in the world: the worker's, or the master's while it is played. */
+  private fun liveBagOf(visit: BoardVisit): EntityId? {
+    return visit.actorEntityId.takeIf { it != BoardVisit.NOT_IN_WORLD } ?: masters.playedMasterEntityOf(visit.masterId)
+  }
+
+  private fun sealCrate(visit: BoardVisit, posting: BlackboardPosting): ReservedItem {
     val template = itemRepository.findByIdentifierOrThrow(CRATE)
-    val crate = inventoryService.mintInstanceForMaster(masterId, template)
+    val crate = inventoryService.mintInstanceForOwner(visit.masterId, visit.worker?.playerBestiaId, template)
     val weight = posting.cargo?.slots?.sumOf { it.weight * it.amount } ?: 0
     crate.heldWeight = weight
     posting.crateInstanceId = crate.id
@@ -250,7 +266,7 @@ class TransportCommissions(
   }
 
   /** Piles that make up exactly [amount], or null when the bag holds fewer. */
-  private fun List<Inventory.Item>.takeAmount(amount: Int): List<Pair<Inventory.Item, Int>>? {
+  private fun List<InventoryService.FreePile>.takeAmount(amount: Int): List<Pair<InventoryService.FreePile, Int>>? {
     var left = amount
     val taken = mapNotNull { pile ->
       val take = minOf(left, pile.amount).takeIf { it > 0 } ?: return@mapNotNull null

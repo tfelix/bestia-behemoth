@@ -7,7 +7,6 @@ import net.bestia.zone.battle.status.StatusEffectId
 import net.bestia.zone.blackboard.persistence.CommissionExpRecord
 import net.bestia.zone.blackboard.persistence.CommissionExpRecordRepository
 import net.bestia.zone.ecs.core.WorldView
-import net.bestia.zone.identity.BestiaEntities
 import net.bestia.zone.identity.MasterEntityResolver
 import net.bestia.zone.persistence.afterCommit
 import net.bestia.zone.workexp.ExpPayout

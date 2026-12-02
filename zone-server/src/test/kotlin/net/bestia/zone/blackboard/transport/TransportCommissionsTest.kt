@@ -45,7 +45,7 @@ class TransportCommissionsTest {
     every { findLockedByCrateInstanceId(CRATE_ID) } answers { posting.takeIf { it.crateInstanceId == CRATE_ID } }
   }
   private val inventory = mockk<InventoryService>(relaxed = true) {
-    every { destroyInstance(ACCEPTER, CRATE_ID) } returns true
+    every { destroyInstance(ACCEPTER, CRATE_ID, null) } returns true
   }
   private val cargo = mockk<TransportCargo>(relaxed = true)
   private val quests = mockk<QuestService>(relaxed = true)
@@ -63,7 +63,7 @@ class TransportCommissionsTest {
     mockk(relaxed = true), mockk(relaxed = true),
     mockk(relaxed = true) { every { findById(any()) } returns Optional.empty() },
     mockk(relaxed = true) { every { findById(any()) } returns Optional.empty() },
-    mockk(relaxed = true), world, BlackboardConfig(), transactions,
+    mockk(relaxed = true), world, mockk(relaxed = true), BlackboardConfig(), transactions,
   )
 
   @Test
@@ -73,11 +73,20 @@ class TransportCommissionsTest {
 
   @Test
   fun `delivering in the destination hands the goods to the issuer and completes the job`() {
-    assertEquals(1, transports.deliver(ACCEPTER, masterEntityId = 70, settlement = AWAY))
+    assertEquals(1, transports.deliver(ACCEPTER, workerBestiaId = null, carrierEntityId = 70, settlement = AWAY))
 
     verify { cargo.handOver(posting, ISSUER) }
     verify { assigned.complete(QUEST) }
     assertNull(posting.crateInstanceId)
+  }
+
+  @Test
+  fun `only the bestia that took a Transport on hands its crate over`() {
+    posting.accepterBestiaId = BLOBBY
+    every { inventory.destroyInstance(ACCEPTER, CRATE_ID, BLOBBY) } returns true
+
+    assertEquals(0, transports.deliver(ACCEPTER, workerBestiaId = null, carrierEntityId = 70, settlement = AWAY))
+    assertEquals(1, transports.deliver(ACCEPTER, workerBestiaId = BLOBBY, carrierEntityId = 90, settlement = AWAY))
   }
 
   @Test
@@ -109,6 +118,7 @@ class TransportCommissionsTest {
     const val ACCEPTER = 11L
     const val THIEF = 12L
     const val CRATE_ID = 900L
+    const val BLOBBY = 77L
     const val HOME = 1
     const val AWAY = 2
   }

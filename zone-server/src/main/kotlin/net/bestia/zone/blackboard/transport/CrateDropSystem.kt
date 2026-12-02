@@ -44,7 +44,7 @@ class CrateDropSystem(
       // Out of the live bag at once, so the next tick does not drop them again.
       crates.forEach(bag::removeByUniqueId)
       val masterId = get<Master>().masterId
-      jobs.submit(masterId) { crates.forEach { transports.dropCrate(masterId, it, fellAt) } }
+      jobs.submit(masterId) { crates.forEach { transports.dropCrate(masterId, carrierBestiaId = null, it, fellAt) } }
     }
   }
 }

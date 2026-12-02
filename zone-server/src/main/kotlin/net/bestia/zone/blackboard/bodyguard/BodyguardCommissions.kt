@@ -46,9 +46,10 @@ class BodyguardCommissions(
     if (Duration.ofMinutes(request.jobMinutes.toLong()) < route.walkingTime) {
       return OpError.COMMISSION_JOB_TIME_TOO_SHORT
     }
-    val issuerLevel = world.read { get(visit.masterEntityId, Level::class)?.level } ?: 1
+    // Whoever travels is the one to guard: the master, or the bestia that posted it.
+    val issuerLevel = world.read { get(visit.actorEntityId, Level::class)?.level } ?: 1
     val town = world.read { offices.officeOf(request.destination)?.name }.orEmpty()
-    val args = mapOf("name" to TextArg.Name(visit.masterName), "town" to TextArg.Name(town))
+    val args = mapOf("name" to TextArg.Name(visit.worker?.name ?: visit.masterName), "town" to TextArg.Name(town))
     val draft = QuestDraft(
       origin = QuestOrigin.BLACKBOARD,
       title = TextRef(TITLE_KEY, args),
