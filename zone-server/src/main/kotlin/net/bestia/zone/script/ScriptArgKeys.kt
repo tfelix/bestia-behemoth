@@ -36,6 +36,7 @@ object ScriptArgKeys {
   const val DESTINATION = "destination"
   const val JOB_MINUTES = "jobMinutes"
   const val REWARD = "reward"
+  const val KIND = "kind"
   const val SPECIES_ID = "speciesId"
   const val LAIR_ID = "lairId"
 

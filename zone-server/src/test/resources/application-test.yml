@@ -3,6 +3,10 @@ zone:
   # A statement on the tick thread, or inside a world lease, stalls the whole world; in tests it is an error.
   sql-on-tick: fail
 
+# Measuring every road between towns after boot would slow every test context down.
+blackboard:
+  measure-roads-at-boot: false
+
 spring:
   datasource:
     url: jdbc:h2:mem:behemoth-test
