@@ -1204,3 +1204,13 @@ statusEffects:
     isSyncedToClient: true
     dispellable: false
     script: RiftstepSpent
+
+  # Shows how many commissions paid this master EXP in the last 24 real hours: from the 4th on they pay less. The
+  # count itself is stored by the board; this only shows it. Not dispellable, since a Dispel would hide the count.
+  - id: 326
+    identifier: COMMISSION_WEARINESS
+    polarity: NEUTRAL
+    showIcon: true
+    isSyncedToClient: true
+    dispellable: false
+    script: CommissionWeariness

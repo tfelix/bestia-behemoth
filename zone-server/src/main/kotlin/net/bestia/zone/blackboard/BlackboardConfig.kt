@@ -28,4 +28,20 @@ data class BlackboardConfig(
   /** The job times a poster may give an assigned commission. */
   val minJobTime: Duration = Duration.ofMinutes(15),
   val maxJobTime: Duration = Duration.ofDays(3),
+
+  /** The EXP of a commission: this share of what the same time spent fighting at its danger level earns... */
+  val expShare: Double = 0.5,
+
+  /** ...but never more than this share of that level. */
+  val expMaxLevelShare: Double = 0.25,
+
+  /** Work shorter than this pays no EXP at all, only its gold. */
+  val expTrivialSeconds: Double = 60.0,
+
+  /** How long one unit of a Gather commission is taken to take to gather. */
+  val gatherSecondsPerUnit: Double = 8.0,
+
+  /** How weariness scales the EXP of the 1st, 2nd... commission within [wearinessWindow]; the last step holds on. */
+  val weariness: List<Double> = listOf(1.0, 1.0, 1.0, 0.67, 0.34, 0.0),
+  val wearinessWindow: Duration = Duration.ofHours(24),
 )
