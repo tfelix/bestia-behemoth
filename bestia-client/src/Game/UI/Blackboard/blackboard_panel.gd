@@ -373,10 +373,9 @@ func _show(quest) -> void:
 			_detail_progress.text = tr("BLACKBOARD_PROGRESS") % [objective.Progress, objective.Required]
 		UiStyle.set_bar(_detail_bar, objective.Progress, objective.Required)
 
-	var reward = quest.Rewards[0] if not quest.Rewards.is_empty() else null
-	_detail_reward.visible = reward != null
-	if reward != null:
-		_detail_reward.text = tr("BLACKBOARD_PAYS_EACH") % reward.Amount
+	_detail_reward.visible = not quest.Rewards.is_empty()
+	if _detail_reward.visible:
+		_detail_reward.text = tr("BLACKBOARD_PAYS") % QuestStyle.rewards_of(quest)
 
 	var takes_work: bool = quest.StatusName == "open" or quest.StatusName == "closing"
 	var signed: bool = quest.RoleName == "accepted"
