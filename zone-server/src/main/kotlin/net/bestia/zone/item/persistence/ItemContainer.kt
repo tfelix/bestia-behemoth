@@ -257,8 +257,11 @@ class ItemContainer(
 
   /** How much of [itemId] is actually available to spend - worn and promised copies do not count. */
   fun hasItem(itemId: Long, minAmount: Int = 1): Boolean {
-    val held = _slots.filter { it.isFree && it.template.id == itemId }.sumOf { it.amount }
-    return held >= minAmount
+    return freeAmount(itemId) >= minAmount
+  }
+
+  fun freeAmount(itemId: Long): Int {
+    return _slots.filter { it.isFree && it.template.id == itemId }.sumOf { it.amount }
   }
 
   /**
