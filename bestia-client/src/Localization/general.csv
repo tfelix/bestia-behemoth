@@ -1788,6 +1788,8 @@ QUEST_DELIVER_TITLE,Deliver {amount} {item}
 QUEST_TRANSPORT_TITLE,Carry {amount} {item} to {town}
 QUEST_BOUNTY_SPECIES_TITLE,Hunt {amount} {species} around {town}
 QUEST_BOUNTY_LAIR_TITLE,Bring down {species} in its lair
+QUEST_BOUNTY_OUTLAW_TITLE,Bounty on the outlaw {name}
+QUEST_BOUNTY_OUTLAW_OBJECTIVE,Kill {name} while they carry the Dishonored or the Thief mark
 QUEST_TRANSPORT_CARRY,Bring the sealed crate to the board or post office of {town}
 QUEST_NOVITIATE_TITLE_CHAOS,The Novitiate of Chaos
 QUEST_NOVITIATE_TITLE_ETERNITY,The Novitiate of Eternity
@@ -1830,6 +1832,8 @@ BLACKBOARD_KIND_GATHER,Gather
 BLACKBOARD_KIND_TRANSPORT,Transport
 BLACKBOARD_KIND_BOUNTY,Bounty
 BLACKBOARD_KIND_BOSS,World boss
+BLACKBOARD_KIND_OUTLAW,Outlaw
+BLACKBOARD_POST_OUTLAW,Master
 BLACKBOARD_POST_BOSS,Boss
 BLACKBOARD_POST_ALONE,One hunter
 BLACKBOARD_POST_ALONE_HINT,"Assigned to the first who signs, against collateral. Without it, everybody who signs shares the reward by damage."
@@ -1861,6 +1865,7 @@ ERROR_BLACKBOARD_HAND_IN_ELSEWHERE,This town did not ask for it. Bring it to the
 ERROR_QUEST_TAKEN,Somebody else already took this job on.
 ERROR_COMMISSION_CANNOT_AFFORD_COLLATERAL,You do not have enough gold for the collateral this job asks.
 ERROR_TRANSPORT_PICK_UP_ELSEWHERE,The goods wait at the board of the town they were packed in. Sign there.
+ERROR_BOUNTY_TARGET_NOT_MARKED,That master is not in the world with the Dishonored or the Thief mark right now.
 ERROR_FACTION_LEVEL_TOO_LOW,You are not yet seasoned enough to join an Order.
 ERROR_FACTION_STILL_UNSWORN,You left an Order not long ago. No Order takes you back yet.
 ERROR_FACTION_SWORN_ELSEWHERE,You are sworn to another Order.
