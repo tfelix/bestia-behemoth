@@ -7,10 +7,11 @@ namespace BestiaBehemothClient.Bnet.Message.Quest
   {
     [Export] public string KindName { get; set; } = "";
     [Export] public long Amount { get; set; }
+    [Export] public long ItemId { get; set; }
 
     public static QuestRewardEntry FromProto(global::Bnet.QuestReward proto)
     {
-      return new QuestRewardEntry { KindName = EnumName.Of(proto.Kind), Amount = proto.Amount };
+      return new QuestRewardEntry { KindName = EnumName.Of(proto.Kind), Amount = proto.Amount, ItemId = proto.ItemId };
     }
   }
 }
