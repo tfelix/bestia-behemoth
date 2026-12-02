@@ -1,6 +1,7 @@
 package net.bestia.zone.master.bestia
 
 import net.bestia.zone.movement.ecs.Facing
+import net.bestia.zone.party.ecs.PartyMemberBeacon
 import net.bestia.zone.crafting.station.StationWorkers
 import net.bestia.zone.bestia.BestiaSkillLevel
 import net.bestia.zone.item.stat.ItemStatCatalog
@@ -197,6 +198,7 @@ class PlayerBestiaEntitySpawner(
     // to REST sleeps, and its owner should be able to see that it is asleep.
     add(id, Animation())
     add(id, Account(playerBestia.master.account.id))
+    add(id, PartyMemberBeacon())
     add(id, loaded.knownSkills)
     add(id, loaded.inventory)
     add(id, loaded.equipment)
