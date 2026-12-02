@@ -8,21 +8,6 @@ The world ahead is yours to explore.
 
 Good luck! You will need it."
 DIALOG_2_TEXT,"Well met, traveller. I have nothing to offer you yet - come back once I do."
-DIALOG_BASIC_SKILL_PRIMER_TITLE,Where To Begin
-DIALOG_BASIC_SKILL_PRIMER_TEXT,"Welcome traveller,
-
-Since you are new to this world you need to learn the most basic skills first.
-When you open your Skills window. The first entry there is [b]Basic Skill[/b].
-
-[table=2]
-[cell]Lv. 1[/cell][cell]Trade with other players[/cell]
-[cell]Lv. 2[/cell][cell]Speak - every channel, including the one around you[/cell]
-[cell]Lv. 3[/cell][cell]Use trade posts[/cell]
-[cell]Lv. 4[/cell][cell]Sit down and recover twice as fast[/cell]
-[cell]Lv. 5[/cell][cell]Form parties, and open every other skill tree[/cell]
-[/table]
-
-Every level you gain is one point to put into the skill tree."
 TALK_FAREWELL,Nothing for now.
 TALK_GOODBYE_1,Mind how you go.
 TALK_GOODBYE_2,Aye. Watch the road out.
