@@ -2,6 +2,7 @@ package net.bestia.zone.crafting
 
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.worldgen.pop.BusinessCatalogue
+import net.bestia.zone.crafting.recycle.ItemRecycling
 import net.bestia.zone.util.CatalogValidator
 import net.bestia.zone.item.persistence.ItemRepository
 import org.springframework.stereotype.Component
@@ -20,7 +21,8 @@ import net.bestia.zone.economy.Shop
  * - **A stale block.** An `unbound` entry naming an item that now exists is a trade somebody could have
  *   bound and did not. Refusing it makes the list prune itself.
  * - **I21.** A crafting loop that pays inside one town is a gold printer, and it looks exactly like a
- *   well-priced recipe until somebody runs it ten thousand times.
+ *   well-priced recipe until somebody runs it ten thousand times. Buying an item to recycle it is the same
+ *   loop run backwards.
  */
 @Component
 class EconomyCoverage(
@@ -28,6 +30,7 @@ class EconomyCoverage(
   private val recipes: RecipeRegistry,
   private val items: ItemRepository,
   private val commodityItems: CommodityItems,
+  private val recycling: ItemRecycling,
 ) : CatalogValidator {
 
   override fun validate() {
@@ -38,6 +41,7 @@ class EconomyCoverage(
     checkCoinExists()
     checkBlockedItemsAreStillMissing()
     checkNoCraftingLoopPrints(priced)
+    checkNoRecyclingLoopPrints(priced)
 
     LOG.info {
       "Economy binds ${catalogue.trades().size} trades, ${priced.size} priced items; " +
@@ -106,6 +110,27 @@ class EconomyCoverage(
 
     require(printers.isEmpty()) {
       "These recipes turn NPC goods into money inside one town: ${printers.sorted()}"
+    }
+  }
+
+  /**
+   * I21 backwards: no NPC good is worth recycling for profit inside one town. Measured at the best case, a sure
+   * success that gives everything back, so no skill or stat can ever tip it over.
+   */
+  private fun checkNoRecyclingLoopPrints(priced: Map<Long, Commodity>) {
+    val printers = priced.mapNotNull { (itemId, commodity) ->
+      val breakdown = recycling.breakdownOf(itemId) ?: return@mapNotNull null
+      val revenue = breakdown.materials.sumOf { material ->
+        // A material no NPC buys is worth nothing to this loop.
+        (priced[material.itemId]?.refPrice ?: 0.0) * (1.0 - Shop.SPREAD) * material.amount
+      }
+      val profit = revenue - commodity.refPrice * (1.0 + Shop.SPREAD)
+
+      if (profit >= 0.0) "${commodity.item} (+${"%.1f".format(profit)} per item)" else null
+    }
+
+    require(printers.isEmpty()) {
+      "Recycling these NPC goods pays inside one town: ${printers.sorted()}"
     }
   }
 
