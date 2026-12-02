@@ -46,6 +46,7 @@ import net.bestia.zone.ai.profile.TransportRoute
 import net.bestia.zone.travel.JourneyService
 import net.bestia.zone.ai.domain.bestia.action.UseFromBagActionTemplate
 import net.bestia.zone.ai.domain.bestia.action.FollowMasterActionTemplate
+import net.bestia.zone.ai.domain.bestia.action.HandOverCommissionActionTemplate
 import net.bestia.zone.ai.domain.bestia.action.ReturnHomeActionTemplate
 import net.bestia.zone.ai.domain.bestia.action.ReturnToMiddleActionTemplate
 import net.bestia.zone.ai.domain.bestia.action.SleepActionTemplate
@@ -285,6 +286,12 @@ object BestiaDomain : AiDomainCatalogue {
 
   /** Where a bestia under TEND orders looks after its master's devices; absent under any other job. */
   val TEND_AREA = StateKey<WorkArea>("tendArea", retain = Blackboard.PERMANENT)
+
+  /** The board of the town it stands in, where it has a commission's work to hand over. See `CommissionSense`. */
+  val HANDOVER_BOARD = StateKey<HandoverBoard>("handoverBoard", observed = true)
+
+  /** Clicked that board a moment ago: [Goals.HAND_OVER_COMMISSION] is met, and wanted again once this lapses. */
+  val HANDED_OVER = StateKey<Boolean>("handedOver", retain = 5f)
 
   /** Its master's devices in its tend area that want it, nearest first. See `TendSense`. */
   val OPEN_DEVICES = StateKey<List<OpenDevice>>("openDevices", observed = true)
@@ -833,6 +840,17 @@ object BestiaDomain : AiDomainCatalogue {
     )
 
     /**
+     * Hands over the commission work it carries for the town it stands in, such as a Transport crate, whatever its
+     * job: the job can wait, a deadline cannot. Under eating and fleeing, so it does not starve on the way.
+     */
+    val HAND_OVER_COMMISSION = Goal(
+      name = "HandOverCommission",
+      priority = priority(base = 79f),
+      availability = Precondition { s -> s.get(HANDOVER_BOARD) != null },
+      desiredState = listOf(Preconditions.equalTo(HANDED_OVER, true)),
+    )
+
+    /**
      * A builder working on its master's construction sites, one site per plan, until it stands, and then repairing
      * its master's buildings. Over [WANDER], so idling is what it does once nothing is left.
      */
@@ -922,7 +940,7 @@ object BestiaDomain : AiDomainCatalogue {
     val ALL = listOf(
       EAT_VEGETATION, SLEEP, RETURN_HOME, KILL_ATTACKER, KILL_ENEMY, WANDER, HEAL_FROM_BAG, EAT_FROM_BAG, RETREAT,
       GATHER, HAUL_TO_CHEST, RESTOCK_FOOD, CRAFT, MINE, RETURN_TO_MIDDLE, REST_AT_HOME, HELP_ALLY, SHELTER, BUILD,
-      DELIVER, STOCK_FROM, LOAD_UP, STAY_NEAR_MASTER, TEND,
+      DELIVER, STOCK_FROM, LOAD_UP, STAY_NEAR_MASTER, TEND, HAND_OVER_COMMISSION,
     )
 
     val BY_NAME = ALL.associateBy { it.name }
@@ -958,6 +976,8 @@ object BestiaDomain : AiDomainCatalogue {
     val guildDrops: GuildStorageDrops = GuildStorageDrops.NONE,
     /** How a tender empties and loads its master's devices. */
     val tending: DeviceTending = DeviceTending.NONE,
+    /** How a bestia finishes a commission it took on for its master. */
+    val handovers: CommissionHandover = CommissionHandover.NONE,
   )
 
   /**
@@ -1006,6 +1026,7 @@ object BestiaDomain : AiDomainCatalogue {
     "claimStation" to { c -> ClaimStationActionTemplate.forStations(c.locomotion, c.stations) },
     "claimShaft" to { c -> ClaimStationActionTemplate.forShafts(c.locomotion, c.stations) },
     "tendDevice" to { c -> TendDeviceActionTemplate(c.locomotion, c.tending, c.handover, c.aoi) },
+    "handOverCommission" to { c -> HandOverCommissionActionTemplate(c.locomotion, c.handovers) },
   )
 
   /** Every action id a profile may name, for fail-fast validation at boot without building anything. */
