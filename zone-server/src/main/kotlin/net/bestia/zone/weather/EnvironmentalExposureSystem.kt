@@ -32,6 +32,7 @@ import net.bestia.zone.structure.Roofs
 import net.bestia.zone.util.EntityId
 import net.bestia.zone.world.mana.ManaTier
 import net.bestia.zone.world.mana.ManaTiers
+import net.bestia.worldgen.climate.WeatherKind
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
 import org.springframework.stereotype.Component as SpringComponent
@@ -59,6 +60,7 @@ class EnvironmentalExposureSystem(
   private val corruption: CorruptionExposure? = null,
   private val roofs: Roofs? = null,
   private val speciesComfort: SpeciesComfort? = null,
+  private val speciesTaste: SpeciesWeatherTaste? = null,
 ) : System {
   override val phase = Phase.UPKEEP
 
@@ -118,7 +120,8 @@ class EnvironmentalExposureSystem(
       // upper floor or down a shaft that is its own z rather than the column's surface.
       val ground = ChunkCoords.elevationOf(worldConfig, position.z)
 
-      val air = weatherService.at(position.x, position.y, ground).temperature.airCelsius
+      val weather = weatherService.at(position.x, position.y, ground)
+      val air = weather.temperature.airCelsius
 
       // WEATHER_RESISTANCE **widens the band** rather than reducing the damage, and that distinction is the
       // whole design of the passive. A damage multiplier would let a resistant player stand in a blizzard
@@ -141,7 +144,8 @@ class EnvironmentalExposureSystem(
       val camp = effects?.activeEffects?.firstOrNull { it.definitionId == StatusEffectId.CAMPED.id }
       if (camp != null && camp.level >= Camped.SHELTER_LEVEL) return@each
       val camping = if (camp != null) Camped.TOLERANCE_CELSIUS else 0.0
-      val window = baseWindowOf(world, entityId).widenedBy(
+      val speciesId = speciesIdOf(world, entityId)
+      val window = baseWindowOf(speciesId).widenedBy(
         coldCelsius = stats + tolerance + warmth + camping,
         heatCelsius = stats + tolerance + coolness + camping,
       )
@@ -152,6 +156,7 @@ class EnvironmentalExposureSystem(
         air
       }
       val excess = window.excessOf(felt)
+      feelWeather(world, entityId, speciesId, weather.state.kind, comfortable = excess <= 0.0, position)
       if (excess <= 0.0) return@each
       stamina.exposedAtTick = world.tickCount
       showDiscomfort(world, entityId, tooCold = felt < window.lowCelsius)
@@ -210,10 +215,36 @@ class EnvironmentalExposureSystem(
     statusEffects?.applyEffect(world, entityId, effect, level = 1)
   }
 
-  /** A species' own window; a master's for a master and for a species without one. */
-  private fun baseWindowOf(world: World, entityId: EntityId): ComfortWindow {
-    val speciesId = world.get(entityId, EntityVisual::class)?.takeIf { it.kind == VisualKind.BESTIA }?.id
+  /**
+   * Liked weather speeds an owned bestia's rest, but only while it is comfortable; disliked weather slows it. A roof
+   * hides the weather, except a mana storm. Wild bestia rest by other rules, so only owned ones are weighed.
+   */
+  private fun feelWeather(
+    world: World,
+    entityId: EntityId,
+    speciesId: Long?,
+    kind: WeatherKind,
+    comfortable: Boolean,
+    position: Position,
+  ) {
+    if (!world.has(entityId, OwnedBestia::class)) return
+    val taste = speciesId?.let { speciesTaste?.weatherTasteOf(it) } ?: return
+    val mood = when {
+      kind in taste.dislikes -> StatusEffectId.UNEASY
+      kind in taste.likes && comfortable -> StatusEffectId.IN_ITS_ELEMENT
+      else -> return
+    }
+    if (!kind.ignoresShelter && roofs?.isRoofedAt(position.toVec3L()) == true) return
 
+    statusEffects?.applyEffect(world, entityId, mood, level = 1)
+  }
+
+  private fun speciesIdOf(world: World, entityId: EntityId): Long? {
+    return world.get(entityId, EntityVisual::class)?.takeIf { it.kind == VisualKind.BESTIA }?.id
+  }
+
+  /** A species' own window; a master's for a master and for a species without one. */
+  private fun baseWindowOf(speciesId: Long?): ComfortWindow {
     return speciesId?.let { speciesComfort?.comfortWindowOf(it) } ?: masterWindow
   }
 
