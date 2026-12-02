@@ -651,17 +651,15 @@ class InventoryService(
     uniqueId: Long,
     amount: Int,
     escrow: ItemContainer,
-    provenance: ItemProvenance? = null
+    provenance: ItemProvenance? = null,
+    playerBestiaId: PlayerBestiaId? = null,
   ): ReservedItem? {
     require(amount > 0) { "amount > 0 required, was $amount" }
 
-    val master = owners.lockedMaster(masterId)
-    val reserved = reserveInTransaction(master.container, itemId, uniqueId, amount, provenance) ?: return null
-
-    val moved = move(IN_TX_MARKER, setOf(reserved.id), from = master.container, to = escrow).single()
-    owners.save(master)
-
-    return moved
+    return withOwnerContainer(masterId, playerBestiaId) { container ->
+      val reserved = reserveInTransaction(container, itemId, uniqueId, amount, provenance) ?: return@withOwnerContainer null
+      move(IN_TX_MARKER, setOf(reserved.id), from = container, to = escrow).single()
+    }
   }
 
   /**

@@ -19,6 +19,7 @@ fun QuestView.toProto(): QuestProto.Quest {
     .setTaken(taken)
     .setStake(stake)
     .setJobMinutes(jobTime?.toMinutes()?.toInt() ?: 0)
+    .setWorkerName(workerName ?: "")
   objectives.forEach { quest.addObjectives(it.toProto()) }
   rewards.forEach { quest.addRewards(it.toProto()) }
 

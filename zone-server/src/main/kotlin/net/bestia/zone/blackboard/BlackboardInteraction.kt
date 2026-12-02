@@ -4,15 +4,17 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.bnet.proto.OperationErrorProto.OpError
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.entity.StaticEntityKind
+import net.bestia.zone.identity.MasterEntityResolver
 import net.bestia.zone.identity.ecs.Account
 import net.bestia.zone.identity.ecs.Master
+import net.bestia.zone.identity.ecs.OwnedBestia
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.persistence.AsyncJobExecutor
 import net.bestia.zone.place.ecs.Place
 import net.bestia.zone.prop.PlayerStructureService
 import net.bestia.zone.prop.PropInteraction
+import net.bestia.zone.quest.QuestWorker
 import net.bestia.zone.script.ScriptArgs
-import net.bestia.zone.session.ConnectionInfoService
 import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component
 
@@ -23,9 +25,10 @@ import org.springframework.stereotype.Component
 @Component
 class BlackboardInteraction(
   private val boards: BlackboardService,
-  private val sessions: ConnectionInfoService,
   private val jobs: AsyncJobExecutor,
   private val towns: BoardTowns,
+  private val masters: MasterEntityResolver,
+  private val names: BoardVisitNames,
 ) : PropInteraction {
 
   override val kind = StaticEntityKind.BLACKBOARD
@@ -45,22 +48,32 @@ class BlackboardInteraction(
     }
     val visit = visitOf(world, actorId, propId) ?: return null
 
-    jobs.submit(visit.masterId) { boards.handle(visit, request) }
+    jobs.submit(visit.masterId) { boards.handle(names.filledIn(visit), request) }
 
     return null
   }
 
-  /** The master answers for whatever it plays, so a bestia at the board posts in its master's name. */
+  /**
+   * A bestia at the board works for its master in its own name: it signs, carries and earns, and its master answers
+   * for it. Their names are filled in off the tick.
+   */
   private fun visitOf(world: World, actorId: EntityId, boardId: EntityId): BoardVisit? {
     val accountId = world.get(actorId, Account::class)?.accountId ?: return null
-    val masterEntityId = sessions.getSelectedMasterEntityId(accountId)
-    val master = world.get(masterEntityId, Master::class) ?: return null
     val placeName = world.get(actorId, Place::class)?.place?.name ?: ""
     val boardAt = world.get(boardId, Position::class)?.toVec3L()
-
     val settlement = boardAt?.let(towns::settlementAt)
 
-    return BoardVisit(accountId, master.masterId, masterEntityId, master.name, boardId, placeName, boardAt, settlement)
+    val bestia = world.get(actorId, OwnedBestia::class)
+    if (bestia != null) {
+      val masterEntityId = masters.playedMasterEntityOf(bestia.masterId) ?: BoardVisit.NOT_IN_WORLD
+      return BoardVisit(
+        accountId, bestia.masterId, masterEntityId, masterName = "", boardId, placeName, boardAt, settlement,
+        worker = QuestWorker(bestia.playerBestiaId, name = ""), actorEntityId = actorId,
+      )
+    }
+    val master = world.get(actorId, Master::class) ?: return null
+
+    return BoardVisit(accountId, master.masterId, actorId, master.name, boardId, placeName, boardAt, settlement)
   }
 
   private fun isInReach(world: World, actorId: EntityId, boardId: EntityId): Boolean {

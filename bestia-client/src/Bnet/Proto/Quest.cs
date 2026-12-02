@@ -35,7 +35,7 @@ namespace Bnet {
             "ZhIiCgdjaG9pY2VzGAsgAygLMhEuYm5ldC5RdWVzdENob2ljZRIOCgZjaG9z",
             "ZW4YDCABKAkiUwoLUXVlc3RSZXdhcmQSIwoEa2luZBgBIAEoDjIVLmJuZXQu",
             "UXVlc3RSZXdhcmRLaW5kEg4KBmFtb3VudBgCIAEoAxIPCgdpdGVtX2lkGAMg",
-            "ASgDIpcDCgVRdWVzdBIQCghxdWVzdF9pZBgBIAEoBBIhCgZvcmlnaW4YAiAB",
+            "ASgDIqwDCgVRdWVzdBIQCghxdWVzdF9pZBgBIAEoBBIhCgZvcmlnaW4YAiAB",
             "KA4yES5ibmV0LlF1ZXN0T3JpZ2luEiEKBnN0YXR1cxgDIAEoDjIRLmJuZXQu",
             "UXVlc3RTdGF0dXMSHQoEcm9sZRgEIAEoDjIPLmJuZXQuUXVlc3RSb2xlEhwK",
             "BXRpdGxlGAUgASgLMg0uYm5ldC5UZXh0UmVmEhcKD3N1Z2dlc3RlZF9sZXZl",
@@ -44,34 +44,34 @@ namespace Bnet {
             "amVjdGl2ZRIiCgdyZXdhcmRzGAsgAygLMhEuYm5ldC5RdWVzdFJld2FyZBIN",
             "CgVzdGFnZRgMIAEoDRIOCgZ3b25fYnkYDSABKAkSEAoIYXNzaWduZWQYDiAB",
             "KAgSDQoFdGFrZW4YDyABKAgSDQoFc3Rha2UYECABKAMSEwoLam9iX21pbnV0",
-            "ZXMYESABKA0qcQoLUXVlc3RPcmlnaW4SGwoXUVVFU1RfT1JJR0lOX0JMQUNL",
-            "Qk9BUkQQABIWChJRVUVTVF9PUklHSU5fV09STEQQARIVChFRVUVTVF9PUklH",
-            "SU5fVE9XThACEhYKElFVRVNUX09SSUdJTl9PUkRFUhADKsYBCgtRdWVzdFN0",
-            "YXR1cxIVChFRVUVTVF9TVEFUVVNfT1BFThAAEhgKFFFVRVNUX1NUQVRVU19D",
-            "TE9TSU5HEAESGgoWUVVFU1RfU1RBVFVTX0NPTVBMRVRFRBACEhgKFFFVRVNU",
-            "X1NUQVRVU19FWFBJUkVEEAMSGgoWUVVFU1RfU1RBVFVTX1dJVEhEUkFXThAE",
-            "EhsKF1FVRVNUX1NUQVRVU19TVVBFUlNFREVEEAUSFwoTUVVFU1RfU1RBVFVT",
-            "X0ZBSUxFRBAGKlMKCVF1ZXN0Um9sZRIXChNRVUVTVF9ST0xFX0FDQ0VQVEVE",
-            "EAASFQoRUVVFU1RfUk9MRV9QT1NURUQQARIWChJRVUVTVF9ST0xFX09GRkVS",
-            "RUQQAiroAQoNT2JqZWN0aXZlS2luZBIfChtPQkpFQ1RJVkVfS0lORF9ERUxJ",
-            "VkVSX0lURU0QABIXChNPQkpFQ1RJVkVfS0lORF9LSUxMEAESGgoWT0JKRUNU",
-            "SVZFX0tJTkRfRVhBTUlORRACEhcKE09CSkVDVElWRV9LSU5EX1RBTEsQAxIZ",
-            "ChVPQkpFQ1RJVkVfS0lORF9ERUNJREUQBBIYChRPQkpFQ1RJVkVfS0lORF9C",
-            "UklORxAFEhgKFE9CSkVDVElWRV9LSU5EX0NBUlJZEAYSGQoVT0JKRUNUSVZF",
-            "X0tJTkRfQVJSSVZFEAcqSgoOT2JqZWN0aXZlU2NvcGUSGgoWT0JKRUNUSVZF",
-            "X1NDT1BFX1NIQVJFRBAAEhwKGE9CSkVDVElWRV9TQ09QRV9QRVJTT05BTBAB",
-            "KosBCg9RdWVzdFJld2FyZEtpbmQSJAogUVVFU1RfUkVXQVJEX0tJTkRfQ09J",
-            "TlNfUEVSX1VOSVQQABIbChdRVUVTVF9SRVdBUkRfS0lORF9DT0lOUxABEhkK",
-            "FVFVRVNUX1JFV0FSRF9LSU5EX0VYUBACEhoKFlFVRVNUX1JFV0FSRF9LSU5E",
-            "X0lURU0QA0IjChVuZXQuYmVzdGlhLmJuZXQucHJvdG9CClF1ZXN0UHJvdG9i",
-            "BnByb3RvMw=="));
+            "ZXMYESABKA0SEwoLd29ya2VyX25hbWUYEiABKAkqcQoLUXVlc3RPcmlnaW4S",
+            "GwoXUVVFU1RfT1JJR0lOX0JMQUNLQk9BUkQQABIWChJRVUVTVF9PUklHSU5f",
+            "V09STEQQARIVChFRVUVTVF9PUklHSU5fVE9XThACEhYKElFVRVNUX09SSUdJ",
+            "Tl9PUkRFUhADKsYBCgtRdWVzdFN0YXR1cxIVChFRVUVTVF9TVEFUVVNfT1BF",
+            "ThAAEhgKFFFVRVNUX1NUQVRVU19DTE9TSU5HEAESGgoWUVVFU1RfU1RBVFVT",
+            "X0NPTVBMRVRFRBACEhgKFFFVRVNUX1NUQVRVU19FWFBJUkVEEAMSGgoWUVVF",
+            "U1RfU1RBVFVTX1dJVEhEUkFXThAEEhsKF1FVRVNUX1NUQVRVU19TVVBFUlNF",
+            "REVEEAUSFwoTUVVFU1RfU1RBVFVTX0ZBSUxFRBAGKlMKCVF1ZXN0Um9sZRIX",
+            "ChNRVUVTVF9ST0xFX0FDQ0VQVEVEEAASFQoRUVVFU1RfUk9MRV9QT1NURUQQ",
+            "ARIWChJRVUVTVF9ST0xFX09GRkVSRUQQAiroAQoNT2JqZWN0aXZlS2luZBIf",
+            "ChtPQkpFQ1RJVkVfS0lORF9ERUxJVkVSX0lURU0QABIXChNPQkpFQ1RJVkVf",
+            "S0lORF9LSUxMEAESGgoWT0JKRUNUSVZFX0tJTkRfRVhBTUlORRACEhcKE09C",
+            "SkVDVElWRV9LSU5EX1RBTEsQAxIZChVPQkpFQ1RJVkVfS0lORF9ERUNJREUQ",
+            "BBIYChRPQkpFQ1RJVkVfS0lORF9CUklORxAFEhgKFE9CSkVDVElWRV9LSU5E",
+            "X0NBUlJZEAYSGQoVT0JKRUNUSVZFX0tJTkRfQVJSSVZFEAcqSgoOT2JqZWN0",
+            "aXZlU2NvcGUSGgoWT0JKRUNUSVZFX1NDT1BFX1NIQVJFRBAAEhwKGE9CSkVD",
+            "VElWRV9TQ09QRV9QRVJTT05BTBABKosBCg9RdWVzdFJld2FyZEtpbmQSJAog",
+            "UVVFU1RfUkVXQVJEX0tJTkRfQ09JTlNfUEVSX1VOSVQQABIbChdRVUVTVF9S",
+            "RVdBUkRfS0lORF9DT0lOUxABEhkKFVFVRVNUX1JFV0FSRF9LSU5EX0VYUBAC",
+            "EhoKFlFVRVNUX1JFV0FSRF9LSU5EX0lURU0QA0IjChVuZXQuYmVzdGlhLmJu",
+            "ZXQucHJvdG9CClF1ZXN0UHJvdG9iBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Bnet.TextReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Bnet.QuestOrigin), typeof(global::Bnet.QuestStatus), typeof(global::Bnet.QuestRole), typeof(global::Bnet.ObjectiveKind), typeof(global::Bnet.ObjectiveScope), typeof(global::Bnet.QuestRewardKind), }, null, new pbr::GeneratedClrTypeInfo[] {
             new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.QuestChoice), global::Bnet.QuestChoice.Parser, new[]{ "Id", "Text" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.QuestObjective), global::Bnet.QuestObjective.Parser, new[]{ "Kind", "Scope", "ItemId", "Required", "Progress", "Yours", "SpeciesId", "PlaceName", "Stage", "Text", "Choices", "Chosen" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.QuestReward), global::Bnet.QuestReward.Parser, new[]{ "Kind", "Amount", "ItemId" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.Quest), global::Bnet.Quest.Parser, new[]{ "QuestId", "Origin", "Status", "Role", "Title", "SuggestedLevel", "DeadlineEpochMs", "PosterName", "Objectives", "Rewards", "Stage", "WonBy", "Assigned", "Taken", "Stake", "JobMinutes" }, null, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.Quest), global::Bnet.Quest.Parser, new[]{ "QuestId", "Origin", "Status", "Role", "Title", "SuggestedLevel", "DeadlineEpochMs", "PosterName", "Objectives", "Rewards", "Stage", "WonBy", "Assigned", "Taken", "Stake", "JobMinutes", "WorkerName" }, null, null, null, null)
           }));
     }
     #endregion
@@ -1375,6 +1375,7 @@ namespace Bnet {
       taken_ = other.taken_;
       stake_ = other.stake_;
       jobMinutes_ = other.jobMinutes_;
+      workerName_ = other.workerName_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -1592,6 +1593,21 @@ namespace Bnet {
       }
     }
 
+    /// <summary>Field number for the "worker_name" field.</summary>
+    public const int WorkerNameFieldNumber = 18;
+    private string workerName_ = "";
+    /// <summary>
+    /// The bestia that works it for this master; empty when the master does.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string WorkerName {
+      get { return workerName_; }
+      set {
+        workerName_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -1623,6 +1639,7 @@ namespace Bnet {
       if (Taken != other.Taken) return false;
       if (Stake != other.Stake) return false;
       if (JobMinutes != other.JobMinutes) return false;
+      if (WorkerName != other.WorkerName) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -1646,6 +1663,7 @@ namespace Bnet {
       if (Taken != false) hash ^= Taken.GetHashCode();
       if (Stake != 0L) hash ^= Stake.GetHashCode();
       if (JobMinutes != 0) hash ^= JobMinutes.GetHashCode();
+      if (WorkerName.Length != 0) hash ^= WorkerName.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -1722,6 +1740,10 @@ namespace Bnet {
         output.WriteRawTag(136, 1);
         output.WriteUInt32(JobMinutes);
       }
+      if (WorkerName.Length != 0) {
+        output.WriteRawTag(146, 1);
+        output.WriteString(WorkerName);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -1790,6 +1812,10 @@ namespace Bnet {
         output.WriteRawTag(136, 1);
         output.WriteUInt32(JobMinutes);
       }
+      if (WorkerName.Length != 0) {
+        output.WriteRawTag(146, 1);
+        output.WriteString(WorkerName);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -1843,6 +1869,9 @@ namespace Bnet {
       }
       if (JobMinutes != 0) {
         size += 2 + pb::CodedOutputStream.ComputeUInt32Size(JobMinutes);
+      }
+      if (WorkerName.Length != 0) {
+        size += 2 + pb::CodedOutputStream.ComputeStringSize(WorkerName);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -1902,6 +1931,9 @@ namespace Bnet {
       }
       if (other.JobMinutes != 0) {
         JobMinutes = other.JobMinutes;
+      }
+      if (other.WorkerName.Length != 0) {
+        WorkerName = other.WorkerName;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -1989,6 +2021,10 @@ namespace Bnet {
             JobMinutes = input.ReadUInt32();
             break;
           }
+          case 146: {
+            WorkerName = input.ReadString();
+            break;
+          }
         }
       }
     #endif
@@ -2073,6 +2109,10 @@ namespace Bnet {
           }
           case 136: {
             JobMinutes = input.ReadUInt32();
+            break;
+          }
+          case 146: {
+            WorkerName = input.ReadString();
             break;
           }
         }

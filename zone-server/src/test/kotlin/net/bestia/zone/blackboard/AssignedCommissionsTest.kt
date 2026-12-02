@@ -5,6 +5,7 @@ import io.mockk.mockk
 import io.mockk.slot
 import io.mockk.verify
 import net.bestia.bnet.proto.OperationErrorProto.OpError
+import net.bestia.zone.account.persistence.MasterRepository
 import net.bestia.zone.blackboard.persistence.BlackboardPosting
 import net.bestia.zone.blackboard.persistence.BlackboardPostingRepository
 import net.bestia.zone.ecs.core.World
@@ -24,6 +25,7 @@ import net.bestia.zone.quest.QuestOrigin
 import net.bestia.zone.quest.QuestReward
 import net.bestia.zone.quest.QuestService
 import net.bestia.zone.quest.QuestStatus
+import net.bestia.zone.quest.QuestWorker
 import net.bestia.zone.quest.persistence.Quest
 import net.bestia.zone.text.TextRef
 import org.junit.jupiter.api.Test
@@ -58,7 +60,7 @@ class AssignedCommissionsTest {
       drafts += draft.captured
       mockk<Quest> { every { id } returns QUEST }
     }
-    every { assign(any(), any()) } returns null
+    every { assign(any(), any(), any()) } returns null
     every { deadlineOf(QUEST) } returns now.plus(JOB)
   }
 
@@ -92,13 +94,15 @@ class AssignedCommissionsTest {
   private val masters = mockk<MasterEntityResolver> { every { playedMasterEntityOf(any()) } returns null }
   private val coins = mockk<CommodityItems> { every { coinItemId() } returns COIN }
   private val escrow = BoardEscrow(
-    quests, postings, inventory, coins, mockk<ItemRepository> { every { findById(COIN) } returns Optional.of(mockk<Item>()) },
+    quests, postings, coins, mockk<ItemRepository> { every { findById(COIN) } returns Optional.of(mockk<Item>()) },
     parcels, mockk(relaxed = true), SharedPurse(inventory, coins, masters, world), world, transactions,
   )
 
   private val commissionExp = mockk<CommissionExp>(relaxed = true) { every { estimate(20, EFFORT) } returns 90 }
   private val commissions = AssignedCommissions(
-    quests, postings, escrow, commissionExp, mockk(relaxed = true), mockk(relaxed = true), masters, world, config, transactions,
+    quests, postings, escrow, commissionExp, mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true),
+    mockk<MasterRepository> { every { findById(any()) } returns Optional.empty() }, mockk(relaxed = true), masters, world,
+    config, transactions,
   )
 
   @Test
@@ -111,7 +115,7 @@ class AssignedCommissionsTest {
   fun `posting takes the reward and the fee, and asks the collateral of the quest`() {
     assertNull(commissions.post(visit(POSTER), terms(reward = 1_000)))
 
-    verify { inventory.consumeAll(POSTER, listOf(COIN to 1_050), any()) }
+    verify { inventory.consumeAllFrom(POSTER, mapOf(ItemHolder.Master to mapOf(COIN to 1_050))) }
     val draft = drafts.single()
     assertTrue(draft.assigned)
     assertEquals(600, draft.stake)
@@ -156,10 +160,24 @@ class AssignedCommissionsTest {
     assertTrue(commissions.complete(QUEST))
 
     verify { inventory.grantToOwner(ACCEPTER, null, COIN, 1_600) }
-    verify { commissionExp.pay(ACCEPTER, QUEST, 90) }
+    verify { commissionExp.pay(ACCEPTER, QUEST, 90, null) }
     verify { quests.end(QUEST, QuestStatus.COMPLETED) }
     assertTrue(rows.single().settled)
     assertFalse(commissions.complete(QUEST))
+  }
+
+  @Test
+  fun `a bestia that took the job on is the one paid for it`() {
+    posted()
+    val worker = visit(ACCEPTER).copy(worker = QuestWorker(BESTIA, "Blobby"), actorEntityId = 990)
+    commissions.sign(worker, QUEST)
+    every { quests.expRewardOf(QUEST) } returns 90
+
+    commissions.complete(QUEST)
+
+    verify { quests.assign(ACCEPTER, QUEST, QuestWorker(BESTIA, "Blobby")) }
+    verify { inventory.grantToOwner(ACCEPTER, BESTIA, COIN, 1_600) }
+    verify { commissionExp.pay(ACCEPTER, QUEST, 90, BESTIA) }
   }
 
   @Test
@@ -230,6 +248,7 @@ class AssignedCommissionsTest {
     const val POSTER = 10L
     const val ACCEPTER = 11L
     const val OTHER = 12L
+    const val BESTIA = 77L
     const val TOWN = 4
     val JOB: Duration = Duration.ofHours(2)
     const val EFFORT = 600.0
