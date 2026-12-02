@@ -24,9 +24,9 @@ import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.persistence.AsyncJobExecutor
 import net.bestia.zone.session.ConnectionInfoService
 import net.bestia.zone.session.NoActiveSessionException
+import net.bestia.zone.teleport.disturbance.FarLanding
 import net.bestia.zone.util.AccountId
 import net.bestia.zone.util.EntityId
-import net.bestia.zone.world.disturbance.FarLanding
 import net.bestia.zone.world.stream.ChunkService
 import net.bestia.zone.world.stream.RemoteViewpoints
 import org.springframework.stereotype.Service
