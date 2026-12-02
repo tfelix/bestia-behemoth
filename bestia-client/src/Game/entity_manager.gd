@@ -33,6 +33,11 @@ var _detached_vitals: Dictionary[int, Dictionary] = {}
 ## The last beacon of each guild member's master, by entity id. Apart from the nodes for the reason
 ## [member _detached_vitals] is: most of them stand far out of view.
 var _guild_beacons: Dictionary[int, GuildMemberBeaconComponentSMSG] = {}
+## The last beacon of each entity of the other party members - their masters and bestias - by entity id. Apart
+## from the nodes for the same reason.
+var _party_beacons: Dictionary[int, PartyMemberBeaconComponentSMSG] = {}
+## The party the player is in, 0 for none, as the last roster said.
+var _party_id: int = 0
 ## Where the player's own entities are travelling, by entity id. Apart from the nodes as well: a bestia sent
 ## far off has a route on the map and no body in the scene.
 var _journeys: Dictionary[int, JourneyComponentSMSG] = {}
@@ -50,6 +55,8 @@ signal controlled_entity_changed(previous_id: int, entity_id: int)
 signal owned_bestias_changed(bestias: Array[BestiaInfo])
 ## A guild member's beacon arrived; see [method get_guild_beacon].
 signal guild_beacon_changed(entity_id: int)
+## A party member's entity moved, or is gone; see [method get_party_beacons].
+signal party_beacons_changed
 ## One of the player's own entities set off, got on, or ended a journey; see [method get_journey].
 signal journey_changed(entity_id: int)
 ## What one of the player's own entities senses through Detect changed or ran out; see [method get_detections].
@@ -86,6 +93,7 @@ func _ready() -> void:
 	ConnectionManager.connect("self_received", _on_self_message_received)
 	ConnectionManager.connect("owned_bestias_received", _on_owned_bestias_received)
 	ConnectionManager.connect("active_entity_received", _on_active_entity_received)
+	ConnectionManager.party_message_received.connect(_on_party_message)
 	# Information about ourself; the entities around us arrive with the ground they stand on.
 	ConnectionManager.get_self()
 
@@ -333,6 +341,15 @@ func _on_entity_message_received(msg: EntitySMSG) -> void:
 		guild_beacon_changed.emit(msg.EntityId)
 		return
 
+	if msg is PartyMemberBeaconComponentSMSG:
+		_party_beacons[msg.EntityId] = msg
+		party_beacons_changed.emit()
+		return
+
+	# Before the detached check: the entity of a party member far away has no node here, only its beacon.
+	if msg is VanishEntitySMSG and _party_beacons.erase(msg.EntityId):
+		party_beacons_changed.emit()
+
 	if msg is JourneyComponentSMSG:
 		if msg.Removed:
 			_journeys.erase(msg.EntityId)
@@ -518,6 +535,28 @@ func get_guild_beacon(entity_id: int) -> GuildMemberBeaconComponentSMSG:
 
 func get_guild_beacons() -> Dictionary[int, GuildMemberBeaconComponentSMSG]:
 	return _guild_beacons
+
+
+func get_party_beacons() -> Dictionary[int, PartyMemberBeaconComponentSMSG]:
+	return _party_beacons
+
+
+## Keeps the beacons of the masters still in the party and online. The server tells nobody else when a member
+## leaves or logs out far away, but the roster that says so reaches everyone.
+func _on_party_message(message: PartySMSG) -> void:
+	var kept: Array[int] = []
+	if message is PartyInfoSMSG:
+		_party_id = message.PartyId
+		for member in message.Members:
+			if member.IsOnline:
+				kept.append(member.MasterId)
+	elif not (message is DisbandPartySMSG and message.PartyId == _party_id):
+		return
+
+	for entity_id in _party_beacons.keys():
+		if _party_beacons[entity_id].MasterId not in kept:
+			_party_beacons.erase(entity_id)
+	party_beacons_changed.emit()
 
 
 ## Drops the beacons of every master but [param entity_ids]. The guild window calls it with the members being
