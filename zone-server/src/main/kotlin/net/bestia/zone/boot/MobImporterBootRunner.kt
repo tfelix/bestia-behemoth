@@ -131,6 +131,12 @@ class MobImporterBootRunner(
     @JsonProperty("temperature-max")
     val temperatureMax: Double? = null,
 
+    /** Live air temperature window in degrees Celsius that costs no stamina, or neither for a master's. */
+    @JsonProperty("comfort-min")
+    val comfortMin: Double? = null,
+    @JsonProperty("comfort-max")
+    val comfortMax: Double? = null,
+
     val essence: EssenceDefinition? = null
   ) {
     init {
@@ -138,6 +144,27 @@ class MobImporterBootRunner(
       require(aspd in 0..AttackSpeed.aspd(AttackSpeed.MIN_MOTION_MS)) { "$identifier: aspd $aspd is outside 0..190" }
       require(attackPower > 0f) { "$identifier: attack-power must be > 0" }
       require(weight >= 0) { "$identifier: weight $weight must not be negative" }
+      requireWindow("temperature", temperatureMin, temperatureMax)
+      requireWindow("comfort", comfortMin, comfortMax)
+    }
+
+    /**
+     * A temperature window, spawn or comfort, is both bounds or neither, and the low one is low.
+     *
+     * Thrown rather than warned, for [parseHabitat]'s reason: a one-sided window is a designer's typo, and the
+     * quiet outcome of accepting one is a species that draws at a penalty everywhere for the rest of the
+     * world's life. Half a window carries no meaning worth guessing at.
+     */
+    private fun requireWindow(key: String, min: Double?, max: Double?) {
+      require((min == null) == (max == null)) {
+        "Mob '$identifier' sets only one of $key-min/$key-max; set both or neither"
+      }
+
+      if (min != null && max != null) {
+        require(min <= max) {
+          "Mob '$identifier' has $key-min $min above $key-max $max"
+        }
+      }
     }
 
     /** The species' body weight in kilograms: its own, or the documented default for its size. */
@@ -171,7 +198,6 @@ class MobImporterBootRunner(
   }
 
   override fun newEntity(dto: MobYmlDto): Bestia {
-    validateTemperature(dto)
     warnWithoutJobs(dto)
 
     val bestia = Bestia(
@@ -211,6 +237,8 @@ class MobImporterBootRunner(
       inCompendium = dto.compendium,
       temperatureMinCelsius = dto.temperatureMin,
       temperatureMaxCelsius = dto.temperatureMax,
+      comfortMinCelsius = dto.comfortMin,
+      comfortMaxCelsius = dto.comfortMax,
       essence = dto.essence
     )
 
@@ -242,7 +270,6 @@ class MobImporterBootRunner(
    * added rows without removing them would be worse than not doing it.
    */
   override fun tryUpdate(dto: MobYmlDto, entity: Bestia): Boolean {
-    validateTemperature(dto)
     warnWithoutJobs(dto)
 
     val habitat = parseHabitat(dto)
@@ -283,6 +310,8 @@ class MobImporterBootRunner(
         entity.inCompendium != dto.compendium ||
         entity.temperatureMinCelsius != dto.temperatureMin ||
         entity.temperatureMaxCelsius != dto.temperatureMax ||
+        entity.comfortMinCelsius != dto.comfortMin ||
+        entity.comfortMaxCelsius != dto.comfortMax ||
         entity.essence != dto.essence
 
     if (!changed) {
@@ -323,6 +352,8 @@ class MobImporterBootRunner(
     entity.inCompendium = dto.compendium
     entity.temperatureMinCelsius = dto.temperatureMin
     entity.temperatureMaxCelsius = dto.temperatureMax
+    entity.comfortMinCelsius = dto.comfortMin
+    entity.comfortMaxCelsius = dto.comfortMax
     entity.essence = dto.essence
 
     return true
@@ -339,28 +370,6 @@ class MobImporterBootRunner(
   private fun warnWithoutJobs(dto: MobYmlDto) {
     if (dto.jobs == null && dto.identifier !in SPECIES_WITHOUT_JOBS) {
       LOG.warn { "Mob '${dto.identifier}' names no jobs; tamed, it may only rest and follow" }
-    }
-  }
-
-  /**
-   * A temperature window is both bounds or neither, and the low one is low.
-   *
-   * Thrown rather than warned, for [parseHabitat]'s reason: a one-sided window is a designer's typo, and the
-   * quiet outcome of accepting one is a species that draws at a penalty everywhere for the rest of the
-   * world's life. Half a window carries no meaning worth guessing at.
-   */
-  private fun validateTemperature(dto: MobYmlDto) {
-    val min = dto.temperatureMin
-    val max = dto.temperatureMax
-
-    require((min == null) == (max == null)) {
-      "Mob '${dto.identifier}' sets only one of temperature-min/temperature-max; set both or neither"
-    }
-
-    if (min != null && max != null) {
-      require(min <= max) {
-        "Mob '${dto.identifier}' has temperature-min $min above temperature-max $max"
-      }
     }
   }
 
