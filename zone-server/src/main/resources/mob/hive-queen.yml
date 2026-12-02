@@ -42,6 +42,8 @@ learnset:
 habitat: [TEMPERATE_FOREST, GRASSLAND]
 temperature-min: -5
 temperature-max: 30
+comfort-min: -10
+comfort-max: 29
 spawn-weight: 100
 boss: true
 status-immunities: [STUN, FROZEN, STONING, FEARED, CONFUSED, CONTROLLED]

@@ -37,6 +37,8 @@ learnset:
 habitat: [SWAMP, TROPICAL_RAINFOREST]
 temperature-min: 10
 temperature-max: 40
+comfort-min: 16
+comfort-max: 31
 spawn-weight: 100
 boss: true
 status-immunities: [STUN, FROZEN, STONING, FEARED, CONFUSED, CONTROLLED]

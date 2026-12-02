@@ -37,6 +37,8 @@ learnset:
 habitat: [GEOTHERMAL_BASIN]
 temperature-min: 0
 temperature-max: 50
+comfort-min: -8
+comfort-max: 33
 spawn-weight: 100
 boss: true
 status-immunities: [STUN, FROZEN, STONING, FEARED, CONFUSED, CONTROLLED]

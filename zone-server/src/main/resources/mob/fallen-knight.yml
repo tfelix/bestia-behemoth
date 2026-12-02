@@ -43,6 +43,8 @@ learnset:
   - { skill: divine_heal, level: 94 }
   - { skill: grave_tide, level: 100 }
 habitat: []
+comfort-min: -11
+comfort-max: 30
 spawn-weight: 100
 corrupted-only: true
 equip-slots: [HEAD_UPPER, HEAD_MID, ARMOR, GARMENT, FOOTGEAR, RIGHT_HAND, LEFT_HAND, ACCESSORY_1, ACCESSORY_2]

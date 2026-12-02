@@ -37,6 +37,8 @@ learnset:
 habitat: [BOG, SWAMP]
 temperature-min: -10
 temperature-max: 38
+comfort-min: 6
+comfort-max: 32
 spawn-weight: 100
 equip-slots: [HEAD_UPPER, HEAD_MID, ARMOR, GARMENT, FOOTGEAR, RIGHT_HAND, LEFT_HAND, ACCESSORY_1, ACCESSORY_2]
 armor-types: [CLOTH, LIGHT, MEDIUM, HEAVY]

@@ -40,6 +40,8 @@ learnset:
 habitat: [RIPARIAN, LAKE, BOG]
 temperature-min: -10
 temperature-max: 40
+comfort-min: -3
+comfort-max: 24
 spawn-weight: 100
 equip-slots: [HEAD_UPPER, ARMOR, ACCESSORY_1, ACCESSORY_2]
 armor-types: [LIGHT, MEDIUM]
