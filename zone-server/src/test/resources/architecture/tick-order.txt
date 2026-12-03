@@ -89,6 +89,7 @@
  - DEATH wave 50: TempleSystem [EveryTick]
  - DEATH wave 51: PlayerDeathSystem [EveryTick]
  - DEATH wave 52: NpcKillReporter [EveryTick]
+ - DEATH wave 52: ShopkeeperDropSystem [EveryTick]
  - DEATH wave 52: WorldBossSlainSystem [EveryTick]
  - DEATH wave 53: BuildingDamageHonorSystem [EveryTick]
  - DEATH wave 54: OrderNpcKillReporter [EveryTick]
