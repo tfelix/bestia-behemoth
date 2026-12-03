@@ -124,6 +124,27 @@ class HouseholdPlacementTest {
   }
 
   @Test
+  fun `the first guard household keeps watch at the temple door, across from the treasury box`() {
+    val barracks = BusinessCatalogue.ALL.indexOfFirst { it.id == "barracks" }
+    val garrisonTown = SettlementSite(
+      index = GARRISON_TOWN,
+      centre = Vec2d(500.0, 500.0),
+      tier = SettlementTier.entries.first(),
+      population = summary(householdCount = 4, businesses = listOf(barracks to 2)),
+      unordered = listOf(
+        building(propId = 10, BuildingFunction.RESIDENCE, at = 100.0),
+        building(propId = 20, BuildingFunction.RESIDENCE, at = 200.0),
+        building(propId = 40, BuildingFunction.TEMPLE, at = 400.0),
+      ),
+    )
+    every { sites.siteOf(GARRISON_TOWN) } returns garrisonTown
+
+    assertEquals(0, sut.templeGuardOf(GARRISON_TOWN))
+    assertEquals(404L, assertNotNull(sut.of(GARRISON_TOWN, 0)?.workplace).x)
+    assertEquals(-1, sut.templeGuardOf(SETTLEMENT), "a town without a guard has nobody at its temple")
+  }
+
+  @Test
   fun `a farming household is sent to the barn`() {
     // Past the roster every household farms, and a farm building is the nearest thing to a field there is.
     assertEquals(700L, workX(household = 4))
@@ -212,5 +233,6 @@ class HouseholdPlacementTest {
 
   private companion object {
     const val SETTLEMENT = 12
+    const val GARRISON_TOWN = 13
   }
 }
