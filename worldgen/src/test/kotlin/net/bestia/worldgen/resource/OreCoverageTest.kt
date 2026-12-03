@@ -99,6 +99,7 @@ class OreCoverageTest {
 
       for (i in markers.indices) {
         for (j in i + 1 until markers.size) {
+          if (!MinableOre.keepApart(typeOf(markers[i]), typeOf(markers[j]))) continue
           if (markers[i].position.distanceTo(markers[j].position) < target) {
             involved.add(i)
             involved.add(j)
@@ -122,6 +123,10 @@ class OreCoverageTest {
       counts[ore] = (counts[ore] ?: 0) + 1
     }
     return counts
+  }
+
+  private fun typeOf(marker: PointMarker): ResourceType {
+    return ResourceType.entries[marker.attribute(DepositChannels.TYPE).toInt()]
   }
 
   private fun depositsOf(world: GeneratedWorld) = world.world.features.all()
