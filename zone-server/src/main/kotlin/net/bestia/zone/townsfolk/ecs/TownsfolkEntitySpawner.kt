@@ -35,6 +35,7 @@ class TownsfolkEntitySpawner(
   private val bestiaCatalogue: BestiaCatalogue,
   private val spawner: BestiaEntitySpawner,
   private val naming: TownsfolkNaming,
+  private val guardLevels: GuardLevels,
 ) {
 
   /** @return the entities put down, or empty when the settlement has no such household to expand */
@@ -90,6 +91,9 @@ class TownsfolkEntitySpawner(
       world,
       bestiaId = bestiaCatalogue.byIdentifier(COMMONER).id,
       pos = at,
+      // A guard has to matter to whoever it fights, so it is as strong as the wild around its town. Everybody
+      // else is a commoner of the species' own level.
+      level = if (occupation.holdsGround) guardLevels.levelIn(placed.settlement) else null,
       persistent = false,
       aiMemory = memory,
       homePosition = placed.home,

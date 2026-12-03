@@ -1,5 +1,6 @@
 package net.bestia.zone.townsfolk.domain
 
+import io.mockk.mockk
 import net.bestia.zone.ai.bt.Locomotion
 import net.bestia.zone.ai.core.action.ActionResolver
 import net.bestia.zone.townsfolk.perception.SettlementWork
@@ -36,7 +37,7 @@ object TownsfolkDomainFixture {
     return TownsfolkDomain.resolver(
       actionIds,
       TownsfolkDomain.Collaborators(
-        Locomotion(TestNavigation.service(), Random(SEED)), indoors, work, TownsfolkProduction()
+        Locomotion(TestNavigation.service(), Random(SEED)), indoors, work, TownsfolkProduction(), mockk(relaxed = true),
       )
     )
   }
