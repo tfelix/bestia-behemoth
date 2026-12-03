@@ -27,6 +27,9 @@ import net.bestia.zone.fact.FactSource
 import net.bestia.zone.identity.ecs.Account
 import net.bestia.zone.message.OutMessageProcessor
 import net.bestia.zone.movement.ecs.Position
+import net.bestia.zone.questgen.offer.GraveLeads
+import net.bestia.zone.script.ScriptArgKeys
+import net.bestia.zone.script.ScriptArgs
 import net.bestia.zone.text.ReadableSMSG
 import net.bestia.zone.text.TextArg
 import net.bestia.zone.text.TextRef
@@ -55,6 +58,7 @@ class ReadableFixtures(
   private val outMessageProcessor: OutMessageProcessor,
   private val facts: FactService,
   private val texts: WorldTexts,
+  private val graveLeads: GraveLeads,
   private val deedObservers: List<DeedObserver> = emptyList(),
 ) {
 
@@ -67,8 +71,9 @@ class ReadableFixtures(
     val accountId = world.get(actorId, Account::class)?.accountId ?: return null
 
     val text = textOf(world, propId, pose, kind) ?: return null
-    outMessageProcessor.sendToPlayer(accountId, ReadableSMSG(propId, text))
     val buried = buriedFigure(pose, kind)
+    val lead = buried?.let { graveLeads.leadFor(world, actorId, it) } ?: 0
+    outMessageProcessor.sendToPlayer(accountId, ReadableSMSG(propId, text, lead))
     if (buried != null) {
       // An epitaph gives the name and the years of the dead.
       facts.learnAsPlayed(accountId, FactRef(FactRef.Subject.FIGURE, buried.toLong(), FactRef.Aspect.NAME), FactSource.CARRIER)
@@ -82,6 +87,16 @@ class ReadableFixtures(
       deedObservers.forEach { it.onDeed(world, DeedFact(actorId, DeedFact.Deed.EXAMINED, target)) }
     }
     return null
+  }
+
+  /** Joins the quest whose trail passes the named grave [propId], for a master who knows of it. */
+  fun follow(world: World, actorId: EntityId, propId: EntityId, planId: Long): OpError? {
+    val pose = world.get(propId, PropPose::class) ?: return null
+    val actorAt = world.get(actorId, Position::class)?.toVec3L()
+    if (actorAt != null && actorAt.distance(pose.position) > READ_RANGE) return null
+    val buried = buriedFigure(pose, FixtureKind.NAMED_GRAVE) ?: return OpError.REQUEST_REFUSED
+
+    return graveLeads.follow(world, actorId, buried, planId)
   }
 
   /** What a fixture reads as, or null when the world under it no longer carries what it named. */
@@ -242,4 +257,19 @@ class MilestoneInteraction(fixtures: ReadableFixtures) : ReadableFixtureInteract
 class GravestoneInteraction(fixtures: ReadableFixtures) : ReadableFixtureInteraction(FixtureKind.GRAVESTONE, fixtures)
 
 @Component
-class NamedGraveInteraction(fixtures: ReadableFixtures) : ReadableFixtureInteraction(FixtureKind.NAMED_GRAVE, fixtures)
+class NamedGraveInteraction(private val fixtures: ReadableFixtures) : ReadableFixtureInteraction(FixtureKind.NAMED_GRAVE, fixtures) {
+
+  /** The sheet of a grave that lies on a quest's trail offers to follow it. */
+  override fun interact(world: World, actorId: EntityId, propId: EntityId, args: ScriptArgs): OpError? {
+    if (args.text(ScriptArgKeys.ACTION) != FOLLOW) {
+      return interact(world, actorId, propId)
+    }
+    val planId = args.long(ScriptArgKeys.PLAN_ID) ?: return OpError.REQUEST_REFUSED
+
+    return fixtures.follow(world, actorId, propId, planId)
+  }
+
+  private companion object {
+    const val FOLLOW = "follow"
+  }
+}

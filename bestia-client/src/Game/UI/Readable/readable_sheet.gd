@@ -19,8 +19,12 @@ const _TOP_SHARE := 0.16
 
 var _header: Label
 var _body: Label
+var _follow: Button
 ## What the sheet shows now, so a text that arrives late is not put under another thing's header.
 var _shown: TextRef
+## The thing read and the quest the master may join there, for the follow button.
+var _source_id := 0
+var _lead_plan_id := 0
 
 
 func _ready() -> void:
@@ -46,6 +50,9 @@ func _on_readable_received(message: ReadableSMSG) -> void:
 
 	_header.text = tr(header_key).to_upper()
 	_shown = message.Text
+	_source_id = message.SourceEntityId
+	_lead_plan_id = message.LeadPlanId
+	_follow.visible = _lead_plan_id != 0
 	TextSource.show_ref(message.Text, func(text: String):
 		# A text written for this world may arrive after the master read something else.
 		if _shown == message.Text:
@@ -69,6 +76,20 @@ func _build() -> void:
 	_body.add_theme_constant_override("line_spacing", 5)
 	rows.add_child(_body)
 
+	# A grave on the trail of a quest the master heard of lets them join it here.
+	_follow = Button.new()
+	_follow.text = tr("QUESTGEN_FOLLOW_LEAD")
+	_follow.focus_mode = Control.FOCUS_NONE
+	_follow.add_theme_font_size_override("font_size", 13)
+	_follow.add_theme_color_override("font_color", _INK)
+	_follow.add_theme_color_override("font_hover_color", _FAINT_INK)
+	_follow.add_theme_stylebox_override("normal", UiStyle.flat(_PAPER.darkened(0.08), 3, 12, _FAINT_INK, 1))
+	_follow.add_theme_stylebox_override("hover", UiStyle.flat(_PAPER.darkened(0.14), 3, 12, _INK, 1))
+	_follow.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_follow.visible = false
+	_follow.pressed.connect(_on_follow_pressed)
+	rows.add_child(_follow)
+
 	var rule := HSeparator.new()
 	var line := StyleBoxLine.new()
 	line.color = _FAINT_INK
@@ -88,6 +109,14 @@ func _build() -> void:
 	close.pressed.connect(hide)
 	foot.add_child(close)
 	rows.add_child(foot)
+
+
+func _on_follow_pressed() -> void:
+	var args = ConnectionManager.ScriptArgsCls.new()
+	args.SetText(ScriptArgKeys.ACTION, "follow")
+	args.SetInt(ScriptArgKeys.PLAN_ID, _lead_plan_id)
+	ConnectionManager.interact_entity(_source_id, args)
+	hide()
 
 
 func _sheet() -> StyleBoxFlat:
