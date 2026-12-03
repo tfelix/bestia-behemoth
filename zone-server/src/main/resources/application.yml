@@ -823,6 +823,11 @@ economy:
   #
   # Share of that NPC half that opens in the world reserve. The rest is the towns' treasuries.
   reserve-share: 0.5
+  # Share of a bar's gold a mint strikes as coin: recovery-base + recovery-per-level x Minting level, at most
+  # all of it. The rest goes to the world reserve.
+  mint:
+    recovery-base: 0.5
+    recovery-per-level: 0.1
 
 quest:
   # Quests one master may have accepted at once, ended ones included until cleared.

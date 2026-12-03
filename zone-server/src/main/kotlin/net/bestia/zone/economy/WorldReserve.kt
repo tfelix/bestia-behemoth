@@ -38,6 +38,15 @@ class WorldReserve(
   @Volatile
   private var balance: Double = 0.0
 
+  @Volatile
+  private var released: Double = 0.0
+
+  /** Coins' worth of gold minting has taken out of the ground; what I23 adds to the NPC side's opening coin. */
+  val goldReleased: Double
+    get() {
+      return released
+    }
+
   private var dirty: Boolean = false
 
   /** Never negative: a shortfall is the reserve being empty, not the world owing itself money. */
@@ -59,15 +68,23 @@ class WorldReserve(
     metrics.reserveCharged(coins, source)
   }
 
+  override fun mint(goldValue: Double, struck: Double) {
+    released += goldValue
+    charge(struck - goldValue, CoinSource.MINT)
+    dirty = true
+  }
+
   fun flush() {
     if (!dirty) return
 
     val saved = balance
+    val savedReleased = released
     dirty = false
     asyncJobExecutor.submit(JOB_KEY) {
       repository.save(
         WorldTreasury(
           reserve = saved,
+          goldReleased = savedReleased,
           worldShapeVersion = worldService.record.shapeVersion,
           pipelineVersion = worldService.record.pipelineVersion,
         )
@@ -83,6 +100,7 @@ class WorldReserve(
 
     if (belongsHere) {
       balance = stored.reserve
+      released = stored.goldReleased
       LOG.info { "World reserve: ${balance.toLong()} coin(s) not yet handed out" }
       return
     }
@@ -105,6 +123,7 @@ class WorldReserve(
 
   private fun reset() {
     balance = money.reserveAtCreation
+    released = 0.0
     dirty = true
     LOG.info { "World reserve opens at ${balance.toLong()} coin(s)" }
   }
