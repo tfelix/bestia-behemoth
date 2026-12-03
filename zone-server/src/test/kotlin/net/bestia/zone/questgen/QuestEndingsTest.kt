@@ -6,6 +6,7 @@ import net.bestia.worldgen.core.EventKind
 import net.bestia.zone.chronicle.LivingChronicle
 import net.bestia.zone.chronicle.persistence.WorldFactRepository
 import net.bestia.zone.entity.observe.WorldTarget
+import net.bestia.zone.fact.FactRef
 import net.bestia.zone.fact.FactService
 import net.bestia.zone.quest.QuestService
 import net.bestia.zone.quest.QuestStatus
@@ -90,6 +91,7 @@ class QuestEndingsTest {
 
     val lost = questService.viewFor(BOB, questId)!!
     assertEquals(QuestStatus.SUPERSEDED to "Alice", lost.status to lost.wonBy)
+    assertTrue(FactRef(FactRef.Subject.ARTIFACT, BLADE.toLong(), FactRef.Aspect.FATE) in facts.factsOf(BOB), "the loser learns who has it")
     assertEquals(QuestStatus.OPEN, questService.viewFor(ALICE, questId)!!.status)
     assertEquals(State.RUNNING, plan().state, "the winner's dig is still to be counted")
 

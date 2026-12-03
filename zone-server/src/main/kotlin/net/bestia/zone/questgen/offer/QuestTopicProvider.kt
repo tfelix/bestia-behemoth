@@ -39,6 +39,7 @@ import org.springframework.stereotype.Component
 @Component
 class QuestTopicProvider(
   private val offers: QuestOffers,
+  private val awaited: AwaitedRelics,
   private val sessions: ConnectionInfoService,
   private val jobs: AsyncJobExecutor,
   private val out: OutMessageProcessor,
@@ -61,8 +62,8 @@ class QuestTopicProvider(
 
   override fun rootOptions(speaker: Speaker): List<ConversationOption> {
     val tell = offerOf(speaker)?.let { ConversationOption(Topics.QUEST + TELL, TextRef(ASK_KEY)) }
-    val bringHome = awaitedBy(speaker)?.let {
-      ConversationOption(Topics.QUEST + BRING_HOME, TextRef(BRING_HOME_KEY, it.plan.title.args), OptionKind.ACTION)
+    val bringHome = awaitedBy(speaker).firstOrNull()?.let {
+      ConversationOption(Topics.QUEST + BRING_HOME, TextRef(BRING_HOME_KEY, mapOf(ARTIFACT_ARG to it.name)), OptionKind.ACTION)
     }
 
     return listOfNotNull(tell, bringHome)
@@ -71,7 +72,7 @@ class QuestTopicProvider(
   override fun nodeFor(asker: Asker, speaker: Speaker, topicId: Int): ConversationNode? {
     val local = Topics.localOf(Topics.QUEST, topicId)
     if (local == BRING_HOME) {
-      return awaitedBy(speaker)?.let { takeBack(asker, it) }
+      return awaitedBy(speaker).takeIf { it.isNotEmpty() }?.let { takeBack(asker, speaker.settlement, it) }
     }
 
     val offer = offerOf(speaker) ?: return null
@@ -107,37 +108,41 @@ class QuestTopicProvider(
   }
 
   /**
-   * The town thanks whoever carries its artifact, and waits on for anybody else. The bag is read here on the
+   * The town thanks whoever carries one of its artifacts, and waits on for anybody else. The bag is read here on the
    * tick; taking the artifact out of it is a job, and its refusal reaches the player as an error.
    */
-  private fun takeBack(asker: Asker, awaited: QuestOffers.Offer): ConversationNode {
-    val args = awaited.plan.title.args
+  private fun takeBack(asker: Asker, town: Int, awaited: List<AwaitedRelics.Awaited>): ConversationNode {
     val masterEntityId = masters.selectedMasterEntityOf(asker.accountId)
-    val carried = masterEntityId?.let { relicCarriedBy(it, awaited.plan.seed.subject.index) }
+    val carried = masterEntityId?.let { relicCarriedBy(it, awaited) }
     val master = masterEntityId?.let { id -> world.read { get(id, Master::class) } }
     if (masterEntityId == null || carried == null || master == null) {
-      return ConversationNode(TextRef(STILL_WAITING_KEY, args), emptyList())
+      return ConversationNode(TextRef(STILL_WAITING_KEY, mapOf(ARTIFACT_ARG to awaited.first().name)), emptyList())
     }
 
     val doer = LivingChronicle.Doer(master.masterId, master.name)
     jobs.submit(doer.masterId) {
-      val refusal = returns.handOver(doer, awaited.planId, carried)
+      val refusal = returns.handOver(doer, carried.uniqueId, town)
       if (refusal != null) {
         out.sendToPlayer(asker.accountId, OperationErrorSMSG(refusal))
       } else {
-        world.post { get(masterEntityId, Inventory::class)?.take(carried, 1) }
+        world.post { get(masterEntityId, Inventory::class)?.take(carried.uniqueId, 1) }
       }
     }
 
-    return ConversationNode(TextRef(HOME_AGAIN_KEY, args), emptyList())
+    return ConversationNode(TextRef(HOME_AGAIN_KEY, mapOf(ARTIFACT_ARG to carried.name)), emptyList())
   }
 
-  /** The id of the loose copy of the artifact in the master's bag, or null. Gear being worn is not handed over. */
-  private fun relicCarriedBy(masterEntityId: EntityId, artifact: Int): Long? {
+  /** A loose copy in the master's bag of an artifact the town awaits. Gear being worn is not handed over. */
+  private class Carried(val uniqueId: Long, val name: TextArg)
+
+  private fun relicCarriedBy(masterEntityId: EntityId, awaited: List<AwaitedRelics.Awaited>): Carried? {
+    val nameOf = awaited.associate { it.artifact to it.name }
+
     return world.read {
-      get(masterEntityId, Inventory::class)?.getItems()
-        ?.firstOrNull { !it.equipped && relics.artifactOf(it.uniqueId) == artifact }
-        ?.uniqueId
+      get(masterEntityId, Inventory::class)?.getItems()?.firstNotNullOfOrNull { item ->
+        val name = relics.artifactOf(item.uniqueId)?.let(nameOf::get)
+        if (item.equipped || name == null) null else Carried(item.uniqueId, name)
+      }
     }
   }
 
@@ -174,8 +179,12 @@ class QuestTopicProvider(
   }
 
   /** One voice per house speaks for the town, so not every child offers to take the artifact. */
-  private fun awaitedBy(speaker: Speaker): QuestOffers.Offer? {
-    return offers.broughtTo(speaker.settlement).takeIf { speaker.member.kinship == Kinship.HEAD }
+  private fun awaitedBy(speaker: Speaker): List<AwaitedRelics.Awaited> {
+    if (speaker.member.kinship != Kinship.HEAD) {
+      return emptyList()
+    }
+
+    return awaited.awaitedIn(speaker.settlement)
   }
 
   private companion object {
@@ -192,6 +201,7 @@ class QuestTopicProvider(
     const val NEWS_GOES_TO = "to"
 
     const val LEVEL_ARG = "level"
+    const val ARTIFACT_ARG = "artifact"
 
     const val TITLE_SUFFIX = "_TITLE"
     const val OFFER_SUFFIX = "_OFFER"
