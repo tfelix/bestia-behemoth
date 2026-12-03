@@ -235,8 +235,8 @@ class QuestService(
    * is left to do. When the winner is not in the quest, it ends for everyone.
    */
   @Transactional
-  fun supersede(questId: Long, winnerMasterId: Long?, winnerName: String) {
-    val quest = quests.findLocked(questId) ?: return
+  fun supersede(questId: Long, winnerMasterId: Long?, winnerName: String): List<Long> {
+    val quest = quests.findLocked(questId) ?: return emptyList()
     val holders = entries.findAllByQuestId(questId)
     val losers = holders.filter { it.masterId != winnerMasterId && it.supersededBy == null }
     losers.forEach { it.supersededBy = winnerName }
@@ -247,6 +247,8 @@ class QuestService(
     events.publishEvent(QuestChangedEvent(questId))
     val loserIds = losers.map { it.masterId }
     afterCommit { live.untrack(loserIds, questId) }
+
+    return loserIds
   }
 
   /**
