@@ -171,6 +171,12 @@ faction:
     mana-band-low: 0.45
     mana-band-high: 0.55
     rank-points-per-unit: 1
+    # The blessings the priest sells for coins, beside the free prayer (factions.md#the-temples-people).
+    insight-coins: 2500
+    insight-minutes: 60
+    insight-exp-percent: 10
+    last-rites-coins: 4000
+    last-rites-minutes: 120
   advantage:
     curve-points: 240
     max-percent: 20

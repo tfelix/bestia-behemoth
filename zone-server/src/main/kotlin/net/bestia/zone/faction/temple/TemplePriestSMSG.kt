@@ -16,6 +16,8 @@ data class TemplePriestSMSG(
   val guards: Int,
   val guardCap: Int,
   val guardCoins: Long,
+  val insightCoins: Long,
+  val lastRitesCoins: Long,
 ) : SMSG {
 
   override fun toBnetEnvelope(): EnvelopeProto.Envelope {
@@ -29,6 +31,8 @@ data class TemplePriestSMSG(
       .setGuards(guards)
       .setGuardCap(guardCap)
       .setGuardCoins(guardCoins)
+      .setInsightCoins(insightCoins)
+      .setLastRitesCoins(lastRitesCoins)
       .build()
 
     return EnvelopeProto.Envelope.newBuilder()

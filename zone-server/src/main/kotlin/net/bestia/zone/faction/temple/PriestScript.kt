@@ -25,7 +25,7 @@ import org.springframework.stereotype.Component
 /**
  * Speaking to a temple's priest counts as talking to the temple for any quest, such as the Novitiate's pilgrimage.
  * A member of its Order gets the priest's window, and each of its buttons clicks the priest again with an action.
- * Fees go to the world reserve.
+ * Fees and the blessings it sells go to the world reserve.
  */
 @Component
 class PriestScript(
@@ -64,6 +64,8 @@ class PriestScript(
       BIND -> bind(world, actorId, temple)
       CLEANSE -> cleanse(world, actorId)
       HIRE_GUARD -> guards.hire(world, actorId, temple.siteStructureId)
+      INSIGHT -> sellBlessing(world, actorId, StatusEffectId.PILGRIMS_INSIGHT, config.temples.insightCoins)
+      LAST_RITES -> sellBlessing(world, actorId, StatusEffectId.LAST_RITES, config.temples.lastRitesCoins)
       else -> OpError.REQUEST_REFUSED
     }
     sendWindow(world, actorId, entityId, temple)
@@ -106,6 +108,17 @@ class PriestScript(
     return null
   }
 
+  /** Stronger than the free prayer, and paid once. Buying it again while it lasts starts its time anew. */
+  private fun sellBlessing(world: World, memberId: EntityId, blessing: StatusEffectId, price: Long): OpError? {
+    val masterId = world.get(memberId, Master::class)?.masterId ?: return OpError.REQUEST_REFUSED
+    if (!coins.pay(world, memberId, masterId, price, CoinSource.TEMPLE)) {
+      return OpError.TEMPLE_CANNOT_AFFORD_BLESSING
+    }
+    statusEffects.applyEffect(world, memberId, blessing, level = 1)
+
+    return null
+  }
+
   /** [temple] as it was before the action; the window shows it as it is now. */
   private fun sendWindow(world: World, memberId: EntityId, priestId: EntityId, temple: Temple) {
     val accountId = world.get(memberId, Account::class)?.accountId ?: return
@@ -116,6 +129,7 @@ class PriestScript(
     val window = TemplePriestSMSG(
       priestId, current.defense.level, current.defense.steps, fortifyCoins, boundHere, config.temples.cleanseCoins,
       current.guards, guards.capOf(current), config.temples.guardCoins,
+      config.temples.insightCoins, config.temples.lastRitesCoins,
     )
     out.sendToPlayer(accountId, window)
   }
@@ -134,6 +148,8 @@ class PriestScript(
     const val BIND = "bind"
     const val CLEANSE = "cleanse"
     const val HIRE_GUARD = "hire_guard"
+    const val INSIGHT = "insight"
+    const val LAST_RITES = "last_rites"
 
     private val BLESSING_OF = mapOf(
       Faction.CHAOS to StatusEffectId.CHAOS_BLESSING,
