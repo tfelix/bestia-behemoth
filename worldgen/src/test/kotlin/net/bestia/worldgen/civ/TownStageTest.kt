@@ -158,6 +158,9 @@ class TownStageTest {
     val params = TownParams()
 
     for (building in buildings) {
+      // A wall tower is a small square block by design; this is about plots cut too small to house anyone.
+      if (building.attribute(BuildingChannels.FUNCTION).toInt() == BuildingFunction.FORTIFICATION.ordinal) continue
+
       val short = minOf(building.halfLength, building.halfWidth) * 2.0
       val long = maxOf(building.halfLength, building.halfWidth) * 2.0
       assertTrue(

@@ -79,6 +79,20 @@ internal class Building(
 
   val eaveElevation: Double get() = floorElevation + storeys * STOREY_HEIGHT
 
+  /** Whether the two footprints share ground. Separating axes, as in `LotIndex`. */
+  fun overlaps(other: Building): Boolean {
+    val axes = listOf(bearing, bearing.perpendicular(), other.bearing, other.bearing.perpendicular())
+    for (axis in axes) {
+      val gap = abs((other.centre - centre) dot axis)
+      if (gap >= extentAlong(axis) + other.extentAlong(axis)) return false
+    }
+    return true
+  }
+
+  private fun extentAlong(axis: Vec2d): Double {
+    return abs(halfLength * (bearing dot axis)) + abs(halfWidth * (bearing.perpendicular() dot axis))
+  }
+
   companion object {
     /**
      * Floor-to-floor height in metres, and therefore the shortest a building can be.

@@ -342,7 +342,8 @@ class TownStage(
   // 16: a town's high streets are laid along the roads into it, and no building stands on a road - see
   // `StreetPlanner.roadStreets` and `WorldGround.Roadside`.
   // 17: a wall closes across the seam of its circuit, and the towers there stand apart.
-  override val version = 17
+  // 18: no building stands across a town wall or in the citadel's keep - see `WorldGround.WallLine` and `keepOf`.
+  override val version = 18
 
   override val paramsVersion get() = GenRng.hash(params.digest().value, Culture.catalogueDigest(), SettlementTier.catalogueDigest())
   /**
@@ -481,6 +482,10 @@ class TownStage(
     // Every road that comes near, village or town, for the last word on where a building may not stand.
     val roadside = world.roadsideOf(town.position, builtRadius + params.lotDepth * MAX_BLOCK_PLOT * 2.0)
 
+    // Decided now rather than with the wall itself, so that no building stands where the wall will run.
+    val circuits = circuitsOf(town, frame, streamBase)
+    val wallLine = WorldGround.WallLine(circuits.map { it.ring }, params.wallThickness * TOWER_SIZE * sqrt(2.0))
+
     // A patched core, for the settlements big enough to have quarters. Below `TOWN` a settlement is one to three
     // patches across, so a partition of it is a partition of nothing - and the grown streets it already had are
     // what a village looks like anyway.
@@ -513,6 +518,10 @@ class TownStage(
       downstream = world.downstreamAt(town.position),
       roll = roll
     )
+
+    // The keep before the plots, so they give way to it: it is laid out to the citadel patch and cannot move.
+    val keep = keepOf(patches, quarters, town, frame, grading)
+      ?.takeIf { !roadside.blocks(it) && !wallLine.blocks(it) }
 
     // Patch edges become streets, so the core's blocks are separated by real streets rather than by a gap. Fed to
     // the planner with the grown suburb streets so that both halves of the town are welded into *one* planar
@@ -608,6 +617,10 @@ class TownStage(
     // town will have, and computing them from the plot count instead left a city with eighty houses in it.
     val functions = zoning.assign(lots, limit)
 
+    fun isClear(building: Building): Boolean {
+      return !roadside.blocks(building) && !wallLine.blocks(building) && keep?.overlaps(building) != true
+    }
+
     // Walked in value order and *filled* to the limit rather than sliced at it, so that a lot rejected below
     // costs the town a worse lot rather than a building. Slicing first and filtering after would shrink every
     // town by however many bad sites its best lots happened to contain.
@@ -620,13 +633,13 @@ class TownStage(
       // and not a running count - renumbering here would change every building in the town.
       val building = zoning.buildingFor(lots[index], functions[index], index)
       if (!standsLevel(building, grading)) continue
-      if (roadside.blocks(building)) continue
+      if (!isClear(building)) continue
       placed.add(building)
 
       // The barn across the yard. Outside the limit because that counts the households a settlement houses and
       // a barn is not one, and after the house because a farmstead with no farmhouse is a shed in a field.
       zoning.outbuildingFor(lots[index], functions[index], index)
-        ?.takeIf { standsLevel(it, grading) && !roadside.blocks(it) }
+        ?.takeIf { standsLevel(it, grading) && isClear(it) }
         ?.let { outbuildings.add(it) }
     }
     placed.addAll(outbuildings)
@@ -681,8 +694,8 @@ class TownStage(
     )
 
     if (town.wallYear != 0) {
-      out.addAll(fortify(town, frame, graph, world, grading, streamBase, nextId))
-      out.addAll(citadelOf(patches, quarters, town, frame, world, grading, nextId))
+      out.addAll(fortify(town, frame, graph, world, grading, circuits, nextId))
+      out.addAll(citadelOf(patches, quarters, town, keep, world, grading, nextId))
     }
 
     return out
@@ -1014,23 +1027,25 @@ class TownStage(
     graph: StreetGraph,
     world: WorldGround,
     grading: WorldGround.Grading,
-    streamBase: Long,
+    circuits: List<Circuit>,
     nextId: () -> FeatureId
   ): List<VectorFeature> {
+    return circuits.flatMap { circuitOf(town, frame, graph, world, grading, nextId, it.ring, it.radius, it.inner) }
+  }
+
+  /** Where a circuit runs, decided before the buildings so that none of them is built across it. */
+  private class Circuit(val ring: List<Vec2d>, val radius: Double, val inner: Boolean)
+
+  /** The wall circuits of a town that was ever threatened, outer first. */
+  private fun circuitsOf(town: TownReader.Town, frame: TownFrame, streamBase: Long): List<Circuit> {
+    if (town.wallYear == 0) return emptyList()
+
     val enclosed = builtRadiusFor(max(town.wallPopulation, MIN_WALL_POPULATION), town.tier)
     val radius = min(enclosed * WALL_MARGIN, frame.builtRadius * WALL_MAX_SHARE)
     if (radius < params.gateWidth * 3.0) return emptyList()
 
-    val out = ArrayList<VectorFeature>()
-
-    out.addAll(
-      circuitOf(
-        town, frame, graph, world, grading, nextId,
-        radius = radius,
-        seed = GenRng.hash(streamBase, town.index.toLong(), WALL_WARP_SALT),
-        inner = false
-      )
-    )
+    val outerSeed = GenRng.hash(streamBase, town.index.toLong(), WALL_WARP_SALT)
+    val out = arrayListOf(Circuit(circuit(frame, radius, outerSeed), radius, inner = false))
 
     /*
      * A second circuit around the old core, for a city that outgrew the first one.
@@ -1044,14 +1059,9 @@ class TownStage(
      */
     val original = builtRadiusFor(max(town.wallPopulation, MIN_WALL_POPULATION), town.tier)
     if (radius > original * INNER_CIRCUIT_GROWTH && original > params.gateWidth * 3.0) {
-      out.addAll(
-        circuitOf(
-          town, frame, graph, world, grading, nextId,
-          radius = original * WALL_MARGIN,
-          seed = GenRng.hash(streamBase, town.index.toLong(), INNER_WALL_SALT),
-          inner = true
-        )
-      )
+      val innerRadius = original * WALL_MARGIN
+      val innerSeed = GenRng.hash(streamBase, town.index.toLong(), INNER_WALL_SALT)
+      out.add(Circuit(circuit(frame, innerRadius, innerSeed), innerRadius, inner = true))
     }
 
     return out
@@ -1072,11 +1082,10 @@ class TownStage(
     world: WorldGround,
     grading: WorldGround.Grading,
     nextId: () -> FeatureId,
+    ring: List<Vec2d>,
     radius: Double,
-    seed: Long,
     inner: Boolean
   ): List<VectorFeature> {
-    val ring = circuit(frame, radius, seed)
     val ringLine = runCatching { Polyline(ring) }.getOrNull() ?: return emptyList()
 
     // Where the main streets leave: those are the gates. A gate that is not on a street is a gate nobody
@@ -1156,20 +1165,13 @@ class TownStage(
     patches: List<TownPatch>,
     quarters: List<DistrictKind>,
     town: TownReader.Town,
-    frame: TownFrame,
+    keep: Building?,
     world: WorldGround,
     grading: WorldGround.Grading,
     nextId: () -> FeatureId
   ): List<VectorFeature> {
-    val index = quarters.indexOf(DistrictKind.CITADEL)
-    if (index < 0) return emptyList()
-
-    val patch = patches[index]
+    val wall = citadelWallOf(patches, quarters) ?: return emptyList()
     val out = ArrayList<VectorFeature>()
-
-    // Closed, so the last vertex repeats the first the way `circuit` does.
-    val closed = patch.polygon + patch.polygon.first()
-    val wall = runCatching { Polyline(closed) }.getOrNull() ?: return emptyList()
 
     // One opening, on the side facing the town. Everything else is wall.
     val entrance = wall.project(frameCentreOf(wall)).s
@@ -1181,35 +1183,53 @@ class TownStage(
       )
     )
 
-    val keepPlan = ConvexPolygons.inset(patch.polygon) { params.streets.widthOfRank(0) * KEEP_INSET }
-    val keep = ConvexPolygons.orientedExtent(keepPlan)
-    if (keep != null && frame.encloses(keep.centre)) {
-      val floor = grading.groundAt(keep.centre)
-      if (floor.isFinite()) {
-        out.add(
-          buildingFeature(
-            nextId(),
-            Building(
-              centre = keep.centre,
-              bearing = keep.along,
-              halfLength = min(keep.halfAlong, params.lotDepth * KEEP_MAX_HALF),
-              halfWidth = min(keep.halfAcross, params.lotDepth * KEEP_MAX_HALF),
-              function = BuildingFunction.FORTIFICATION,
-              storeys = KEEP_STOREYS,
-              wall = WallMaterial.STONE,
-              roof = RoofMaterial.TILE,
-              roofShape = RoofShape.FLAT,
-              floorElevation = floor,
-              grammarSeed = 0L,
-              doorBearing = (frameCentreOf(wall) - keep.centre).normalized()
-            ),
-            town.index
-          )
-        )
-      }
-    }
+    if (keep != null) out.add(buildingFeature(nextId(), keep, town.index))
 
     return out
+  }
+
+  /** The citadel patch's outline as a closed line, or null for a town without a citadel. */
+  private fun citadelWallOf(patches: List<TownPatch>, quarters: List<DistrictKind>): Polyline? {
+    val index = quarters.indexOf(DistrictKind.CITADEL)
+    if (index < 0) return null
+
+    // Closed, so the last vertex repeats the first the way `circuit` does.
+    val polygon = patches[index].polygon
+    return runCatching { Polyline(polygon + polygon.first()) }.getOrNull()
+  }
+
+  /** The citadel's keep: its patch inset by a main street's width, which leaves a bailey inside the wall. */
+  private fun keepOf(
+    patches: List<TownPatch>,
+    quarters: List<DistrictKind>,
+    town: TownReader.Town,
+    frame: TownFrame,
+    grading: WorldGround.Grading
+  ): Building? {
+    if (town.wallYear == 0) return null
+    val wall = citadelWallOf(patches, quarters) ?: return null
+    val polygon = patches[quarters.indexOf(DistrictKind.CITADEL)].polygon
+
+    val keepPlan = ConvexPolygons.inset(polygon) { params.streets.widthOfRank(0) * KEEP_INSET }
+    val keep = ConvexPolygons.orientedExtent(keepPlan) ?: return null
+    if (!frame.encloses(keep.centre)) return null
+    val floor = grading.groundAt(keep.centre)
+    if (!floor.isFinite()) return null
+
+    return Building(
+      centre = keep.centre,
+      bearing = keep.along,
+      halfLength = min(keep.halfAlong, params.lotDepth * KEEP_MAX_HALF),
+      halfWidth = min(keep.halfAcross, params.lotDepth * KEEP_MAX_HALF),
+      function = BuildingFunction.FORTIFICATION,
+      storeys = KEEP_STOREYS,
+      wall = WallMaterial.STONE,
+      roof = RoofMaterial.TILE,
+      roofShape = RoofShape.FLAT,
+      floorElevation = floor,
+      grammarSeed = 0L,
+      doorBearing = (frameCentreOf(wall) - keep.centre).normalized()
+    )
   }
 
   /**
@@ -1982,6 +2002,48 @@ internal class WorldGround(
         }
       }
       return false
+    }
+  }
+
+  /**
+   * Whether a building would stand across a town wall. The wall and its towers are laid after the buildings,
+   * so without this a curtain or a tower could run straight through a house. [keep] is a tower's half-diagonal,
+   * the furthest any part of the wall reaches from its line.
+   */
+  internal class WallLine(private val rings: List<List<Vec2d>>, private val keep: Double) {
+
+    fun blocks(building: Building): Boolean {
+      for (ring in rings) {
+        for (i in 0 until ring.size - 1) {
+          if (crosses(building, ring[i], ring[i + 1])) return true
+        }
+      }
+      return false
+    }
+
+    /** Clips the segment against the footprint grown by [keep], in the building's own frame. */
+    private fun crosses(building: Building, from: Vec2d, to: Vec2d): Boolean {
+      val across = building.bearing.perpendicular()
+      val start = from - building.centre
+      val delta = to - from
+      val axes = listOf(building.bearing to building.halfLength + keep, across to building.halfWidth + keep)
+
+      var enter = 0.0
+      var exit = 1.0
+      for ((axis, half) in axes) {
+        val origin = start dot axis
+        val step = delta dot axis
+        if (abs(step) < 1e-12) {
+          if (abs(origin) > half) return false
+          continue
+        }
+        val a = (-half - origin) / step
+        val b = (half - origin) / step
+        enter = max(enter, min(a, b))
+        exit = min(exit, max(a, b))
+        if (enter > exit) return false
+      }
+      return true
     }
   }
 
