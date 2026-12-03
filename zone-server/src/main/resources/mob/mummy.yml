@@ -53,4 +53,4 @@ armor-types: [CLOTH, LIGHT, MEDIUM, HEAVY]
 loot:
   - { item: old_bandage, chance: 4000 }
   - { item: cloth, chance: 1500 }
-  - { item: gold_coin, chance: 1000 }
+  - { item: rough_gem, chance: 1000 }

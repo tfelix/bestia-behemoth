@@ -50,5 +50,5 @@ equip-slots: [HEAD_UPPER, HEAD_MID, ARMOR, GARMENT, FOOTGEAR, RIGHT_HAND, LEFT_H
 armor-types: [CLOTH, LIGHT, MEDIUM, HEAVY]
 loot:
   - { item: raw_fish, chance: 3000 }
-  - { item: gold_coin, chance: 1500 }
+  - { item: rough_gem, chance: 1500 }
   - { item: sea_pearl, chance: 600 }
