@@ -88,7 +88,11 @@ class HistoryMixTest {
 
   private companion object {
     val SMALL_SEEDS = listOf(1L, 2L, 3L, 4L, 5L, 6L, 7L, 8L)
-    val LARGE_SEEDS = listOf(1L, 2L, 3L, 4L)
+    /**
+     * As many as [SMALL_SEEDS]: wars per world range from 1 to 24 between seeds, so four large worlds measured
+     * x1.29 where sixteen small and ten large measured x1.72 on the same code.
+     */
+    val LARGE_SEEDS = listOf(1L, 2L, 3L, 4L, 5L, 6L, 7L, 8L)
 
     /** What the land does to people, rather than what people do: the filler a history must not drown in. */
     val NATURE = setOf(EventKind.ERUPTION, EventKind.FAMINE, EventKind.PLAGUE, EventKind.FLOOD, EventKind.BLIGHT_SPREAD)
