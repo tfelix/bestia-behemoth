@@ -269,6 +269,16 @@ class EquipmentServiceTest {
   }
 
   @Test
+  fun `a second weapon stops being wearable once Dual Wield is forgotten`() {
+    val stillWearable = { canDualWield: Boolean ->
+      service.checkStillWearable(DAGGER, WELL_ABOVE_ITEM_LEVEL, false, slot = EquipmentSlot.LEFT_HAND, canDualWield = canDualWield)
+    }
+
+    assertEquals(EquipmentService.Denial.NEEDS_DUAL_WIELD, stillWearable(false))
+    assertNull(stillWearable(true))
+  }
+
+  @Test
   fun `a two-handed or a ranged weapon never goes into the left hand`() {
     assertEquals(EquipmentService.Denial.NOT_ALLOWED, check(BOW, EquipmentSlot.LEFT_HAND, canDualWield = true))
     assertEquals(EquipmentService.Denial.NOT_ALLOWED, check(SLING, EquipmentSlot.LEFT_HAND, canDualWield = true))
