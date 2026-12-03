@@ -16,6 +16,8 @@ class SettlementMarket(
   private val reference: SettlementReference,
   private val state: LedgerState,
   private val dayOfYear: Double,
+  /** From [TownPriceBand]: how the town's purse moves what it charges and what it pays. */
+  private val wealth: TownPriceBand.Wealth = TownPriceBand.Wealth.NEUTRAL,
 ) {
 
   /** I3 and I4: never negative, never more than the warehouse holds. */
@@ -26,9 +28,19 @@ class SettlementMarket(
     return (expected + delta).coerceIn(0.0, reference.warehouseCap(commodity))
   }
 
+  /** What the town charges for a unit, before the spread: its shelf price, raised by a full purse. */
+  fun priceOf(commodity: String): Double {
+    return shelfPriceOf(commodity) * wealth.charge
+  }
+
+  /** What the town pays for a unit, before the spread: its shelf price, raised by a full purse and lowered by a thin one. */
+  fun payoutPriceOf(commodity: String): Double {
+    return shelfPriceOf(commodity) * wealth.payout
+  }
+
   /**
    * I1: between half and four times the reference, because the premium is clamped here as well as in
-   * the step that feeds it.
+   * the step that feeds it. The town's purse moves it afterwards, within [TownPriceBand].
    *
    * ### A little of the price moves at once
    *
@@ -41,7 +53,7 @@ class SettlementMarket(
    * The seasonal term is derived from the stock season rather than authored separately - a glut is
    * cheap, and saying that twice would let the two curves disagree about when the harvest is.
    */
-  fun priceOf(commodity: String): Double {
+  private fun shelfPriceOf(commodity: String): Double {
     val good = catalogue.commodityOrThrow(commodity)
     val season = good.seasonAt(dayOfYear)
     val settled = state.deltaLogPrice[commodity] ?: 0.0
