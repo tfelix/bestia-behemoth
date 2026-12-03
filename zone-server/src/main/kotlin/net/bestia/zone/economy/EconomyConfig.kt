@@ -30,6 +30,8 @@ data class EconomyConfig(
   val treasuries: Treasuries = Treasuries(),
 
   val priceBand: PriceBand = PriceBand(),
+
+  val census: Census = Census(),
 ) {
 
   /** Share of a bar's gold that becomes coin is `recoveryBase + recoveryPerLevel × Minting level`, at most all. */
@@ -53,5 +55,12 @@ data class EconomyConfig(
     val exponent: Double = 0.5,
     val min: Double = 0.7,
     val max: Double = 1.4,
+  )
+
+  /** How often the coin census counts, and how much drift it lets pass as coin in flight to the database. */
+  data class Census(
+    val intervalSeconds: Float = 600f,
+    /** As a share of all coin I23 says exists. */
+    val driftTolerance: Double = 1e-4,
   )
 }
