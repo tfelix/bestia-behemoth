@@ -26,11 +26,23 @@ data class EconomyConfig(
   val coinsPerPlayer: Long = 1_000_000,
 
   val mint: Mint = Mint(),
+
+  val treasuries: Treasuries = Treasuries(),
 ) {
 
   /** Share of a bar's gold that becomes coin is `recoveryBase + recoveryPerLevel × Minting level`, at most all. */
   data class Mint(
     val recoveryBase: Double = 0.5,
     val recoveryPerLevel: Double = 0.1,
+  )
+
+  /** Time constants of the daily treasury pass, in game-days. */
+  data class Treasuries(
+    /** How fast the reserve refills towns that hold less than their fair shares. */
+    val reserveRefillTauDays: Double = 60.0,
+    /** How fast a surplus over the fair shares goes back to the reserve. */
+    val reserveDrainTauDays: Double = 30.0,
+    /** How fast the towns even out between each other. */
+    val balanceTauDays: Double = 30.0,
   )
 }

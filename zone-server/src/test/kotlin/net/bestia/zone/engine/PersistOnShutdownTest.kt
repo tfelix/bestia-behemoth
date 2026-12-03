@@ -8,6 +8,7 @@ import net.bestia.zone.ecs.core.World
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.ecs.core.testWorld
 import net.bestia.zone.economy.SettlementEconomyService
+import net.bestia.zone.economy.SettlementTreasuries
 import net.bestia.zone.economy.WorldReserve
 import net.bestia.zone.ground.GroundLevelStore
 import net.bestia.zone.water.WaterJournal
@@ -26,6 +27,7 @@ class PersistOnShutdownTest {
   }
   private val persistence = mockk<EntityPersistenceService>(relaxed = true)
   private val economy = mockk<SettlementEconomyService>(relaxed = true)
+  private val treasuries = mockk<SettlementTreasuries>(relaxed = true)
   private val reserve = mockk<WorldReserve>(relaxed = true)
   private val water = mockk<WaterService>(relaxed = true)
   private val waterJournal = mockk<WaterJournal>(relaxed = true)
@@ -37,7 +39,7 @@ class PersistOnShutdownTest {
 
   private val sut =
     PersistOnShutdown(
-      engine, worldView, persistence, economy, reserve, water, waterJournal, chunkEdits, manaJournal,
+      engine, worldView, persistence, economy, treasuries, reserve, water, waterJournal, chunkEdits, manaJournal,
       listOf(wear, blood), executor
     )
 

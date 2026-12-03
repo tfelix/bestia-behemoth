@@ -828,6 +828,14 @@ economy:
   mint:
     recovery-base: 0.5
     recovery-per-level: 0.1
+  # The daily treasury pass, in game-days (8 real hours each). See docs/server/settlements/economy.
+  treasuries:
+    # The reserve refills towns that hold less than their fair shares, as far as it can pay.
+    reserve-refill-tau-days: 60
+    # A surplus over the fair shares goes back to the reserve.
+    reserve-drain-tau-days: 30
+    # Towns even out between each other: NPC trade along the roads.
+    balance-tau-days: 30
 
 quest:
   # Quests one master may have accepted at once, ended ones included until cleared.

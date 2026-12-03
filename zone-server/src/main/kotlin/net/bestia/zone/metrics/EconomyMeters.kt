@@ -4,6 +4,7 @@ import io.micrometer.core.instrument.Gauge
 import io.micrometer.core.instrument.MeterRegistry
 import io.micrometer.core.instrument.binder.MeterBinder
 import net.bestia.zone.economy.SettlementEconomyService
+import net.bestia.zone.economy.TreasuryDirector
 import net.bestia.zone.economy.WorldMoneySupply
 import net.bestia.zone.economy.WorldReserve
 import org.springframework.stereotype.Component
@@ -20,6 +21,7 @@ class EconomyMeters(
   private val supply: WorldMoneySupply,
   private val reserve: WorldReserve,
   private val settlements: SettlementEconomyService,
+  private val director: TreasuryDirector,
 ) : MeterBinder {
 
   override fun bindTo(registry: MeterRegistry) {
@@ -28,12 +30,12 @@ class EconomyMeters(
     held(registry, "players") { supply.npcHoldings + reserve.goldReleased - reserve.available() - settlementsHold() }
 
     Gauge.builder("zone.economy.settlements.disturbed", settlements) { it.disturbedSettlements.toDouble() }
-      .description("Settlements whose stock, price or treasury is away from their reference")
+      .description("Settlements whose stock or price is away from their reference")
       .register(registry)
   }
 
   private fun settlementsHold(): Double {
-    return supply.treasuryHoldings + settlements.treasurySurplus
+    return director.townsHold
   }
 
   private fun held(registry: MeterRegistry, holder: String, value: () -> Double) {

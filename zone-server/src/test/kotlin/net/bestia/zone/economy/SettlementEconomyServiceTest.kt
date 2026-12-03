@@ -47,6 +47,7 @@ class SettlementEconomyServiceTest {
     sites = sites,
     money = PerResidentTreasury(),
     reserve = UnlimitedReserve(),
+    treasuries = SettlementTreasuries(mockk(relaxed = true), worldService, mockk(relaxed = true)),
     repository = repository,
     // Runs the durable write on the calling thread, so a test can assert on it without waiting.
     asyncJobExecutor = mockk<AsyncJobExecutor>().also {
@@ -159,15 +160,23 @@ class SettlementEconomyServiceTest {
   }
 
   @Test
-  fun `a flush publishes what the disturbed towns hold above their reference`() {
+  fun `a trade moves the town's treasury by exactly the coins paid`() {
+    val before = assertNotNull(service.marketOf(VILLAGE)).treasuryWith(0)
+
     service.settle(VILLAGE, "bread", units = 50, coins = 100, selling = false)
     service.settle(VILLAGE, "bread", units = 20, coins = 40, selling = true)
 
-    assertEquals(0.0, service.treasurySurplus, "the snapshot moved before the flush")
+    assertEquals(before + 60.0, assertNotNull(service.marketOf(VILLAGE)).treasuryWith(0), 1e-9)
+  }
+
+  @Test
+  fun `a flush publishes how many towns are disturbed`() {
+    service.settle(VILLAGE, "bread", units = 50, coins = 100, selling = false)
+
+    assertEquals(0, service.disturbedSettlements, "the snapshot moved before the flush")
 
     service.flush()
 
-    assertEquals(60.0, service.treasurySurplus, 1e-9)
     assertEquals(1, service.disturbedSettlements)
   }
 
@@ -204,7 +213,6 @@ class SettlementEconomyServiceTest {
     val state = LedgerState(
       deltaStock = mapOf("grain" to -42.5, "bread" to 3.25),
       deltaLogPrice = mapOf("grain" to 0.125),
-      treasury = 1_234.5,
       lastStepDay = 77.0,
     )
 
