@@ -2,6 +2,7 @@ package net.bestia.zone.questgen.offer
 
 import net.bestia.bnet.proto.OperationErrorProto.OpError
 import net.bestia.zone.entity.observe.WorldTarget
+import net.bestia.zone.fact.FactRef
 import net.bestia.zone.fact.FactService
 import net.bestia.zone.fact.FactSource
 import net.bestia.zone.quest.QuestDraft
@@ -37,7 +38,12 @@ class QuestOffers(
 ) {
 
   /** What a giver needs on the tick to speak of its quest. */
-  class Offer(val planId: Long, val plan: QuestPlan)
+  class Offer(val planId: Long, val plan: QuestPlan) {
+
+    /** What a master knows once a giver told them of this quest, whether they took it or not. */
+    val clue: FactRef
+      get() = clueOf(planId)
+  }
 
   /** Read on the tick by the conversation, written off it by [refresh]. */
   private val byStart = ConcurrentHashMap<WorldTarget, Offer>()
@@ -140,5 +146,13 @@ class QuestOffers(
       // Coins and honor depend on how it ends, and the town's treasury then. The experience is known now.
       rewards = listOf(QuestReward(QuestReward.Kind.EXP, expFor(plan).toLong())),
     )
+  }
+
+  companion object {
+
+    /** A master who heard of a quest may later pick up its trail elsewhere, at the grave of a keeper. */
+    fun clueOf(planId: Long): FactRef {
+      return FactRef(FactRef.Subject.CLUE, planId, FactRef.Aspect.TALE)
+    }
   }
 }
