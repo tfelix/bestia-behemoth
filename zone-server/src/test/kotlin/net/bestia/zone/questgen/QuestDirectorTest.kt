@@ -9,6 +9,7 @@ import net.bestia.zone.quest.QuestStatus
 import net.bestia.zone.questgen.board.TownBoardPosts
 import net.bestia.zone.questgen.offer.QuestDirector
 import net.bestia.zone.questgen.offer.QuestOffers
+import net.bestia.zone.questgen.offer.TownQuestLevels
 import net.bestia.zone.questgen.persistence.StoredQuestPlan
 import net.bestia.zone.questgen.persistence.StoredQuestPlan.State
 import net.bestia.zone.questgen.persistence.StoredQuestPlanRepository
@@ -45,7 +46,9 @@ class QuestDirectorTest {
     every { post(any()) } answers { firstArg<StoredQuestPlan>().questId = BOARD_QUEST; true }
   }
 
-  private val director = QuestDirector(plans, listOf(seeds), sites, offers, quests, planning, boards, QuestgenConfig())
+  private val levels = mockk<TownQuestLevels> { every { hardestFor(any()) } returns 100 }
+
+  private val director = QuestDirector(plans, listOf(seeds), sites, offers, quests, planning, boards, levels, QuestgenConfig())
 
   @Test
   fun `every round plans what is new before it offers`() {
@@ -118,6 +121,17 @@ class QuestDirectorTest {
   }
 
   @Test
+  fun `a quest too hard for its town waits, and the town offers an easier one instead`() {
+    every { levels.hardestFor(HALE) } returns 15
+    val tooHard = planned(artifact = 1, giverIn(HALE, household = 1), score = 2.0, level = 60)
+    val easy = planned(artifact = 2, giverIn(HALE, household = 2), score = 1.0, level = 12)
+
+    director.run()
+
+    assertEquals(State.PLANNED to State.OFFERED, tooHard.state to easy.state)
+  }
+
+  @Test
   fun `a plan whose cause is gone is withdrawn before anybody takes it`() {
     val found = planned(artifact = GONE, giverIn(HALE, household = 1), score = 2.0)
     val open = planned(artifact = 2, giverIn(HALE, household = 2), score = 1.0)
@@ -128,8 +142,8 @@ class QuestDirectorTest {
     assertEquals(State.OFFERED, open.state)
   }
 
-  private fun planned(artifact: Int, giver: WorldTarget, score: Double): StoredQuestPlan {
-    return StoredQuestPlan(lostRelicPlan(artifact, giver, score)).also { stored += it }
+  private fun planned(artifact: Int, giver: WorldTarget, score: Double, level: Int = 80): StoredQuestPlan {
+    return StoredQuestPlan(lostRelicPlan(artifact, giver, score, level = level)).also { stored += it }
   }
 
   private fun giverIn(town: Int, household: Int): WorldTarget {
