@@ -847,6 +847,8 @@ economy:
   census:
     interval-seconds: 600
     drift-tolerance: 0.0001
+  # A killed shopkeeper drops this share of the town's treasury, times a random half to whole.
+  shopkeeper-drop-share: 0.0003
 
 quest:
   # Quests one master may have accepted at once, ended ones included until cleared.

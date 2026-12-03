@@ -38,6 +38,11 @@ class SpeakerResolver(
   fun of(entityId: EntityId): Speaker? {
     val identity = world.read { get(entityId, Townsfolk::class)?.identity } ?: return null
 
+    return of(entityId, identity)
+  }
+
+  /** For a caller already on the tick, which has read [identity] itself. */
+  fun of(entityId: EntityId, identity: Long): Speaker? {
     val settlement = TownsfolkIdentity.settlementOf(identity)
     val household = TownsfolkIdentity.householdOf(identity)
     val member = TownsfolkIdentity.memberOf(identity)
