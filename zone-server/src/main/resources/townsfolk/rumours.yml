@@ -49,3 +49,6 @@ rumours:
   DOOM_GROWS: { variants: 2, slots: [] }
   TEMPLE_RISING: { variants: 2, slots: [order] }
   TEMPLE_RAZED: { variants: 2, slots: [order] }
+  # The artifact is named by the chronicle; the thief only when townsfolk saw them, so that is a kind of its own.
+  RELIC_STOLEN: { variants: 2, slots: [artifact] }
+  RELIC_STOLEN_SEEN: { variants: 2, slots: [artifact, name] }
