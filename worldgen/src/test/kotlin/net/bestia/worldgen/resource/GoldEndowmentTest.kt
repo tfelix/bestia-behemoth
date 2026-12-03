@@ -7,27 +7,36 @@ import kotlin.test.assertTrue
 /**
  * The two terms that decide how much gold a world holds, and which of them is in charge at what size.
  *
- * Worth pinning because the currency is backed by this: a change to the abundance or to the guaranteed
- * deposit count re-sizes every world that would be generated from a player count.
+ * Worth pinning because the currency is backed by this: a change to the abundance or to the lode floor
+ * re-sizes every world that would be generated from a player count.
  */
 class GoldEndowmentTest {
 
+  private val minLodeTons = GoldParams().minLodeTons
+
   @Test
-  fun `the guaranteed deposits are what a small world actually gets`() {
-    // 0.49 t per thousand square kilometres asks for about eight tons of lode on a 128 km world, and
-    // three deposits that may not be drawn empty hold twenty-four.
-    assertEquals(24.0, GoldEndowment.guaranteedTons())
+  fun `the lode floor is what a small world actually gets`() {
+    // 0.49 t per thousand square kilometres asks for about eight tons of lode on a 128 km world.
     assertTrue(
-      MinableOre.GOLD.worldTons(areaOf(128.0)) < GoldEndowment.guaranteedTons(),
+      MinableOre.GOLD.worldTons(areaOf(128.0)) < minLodeTons,
       "the abundance already beats the floor at 128 km, so no world is floor-dominated"
     )
-    assertEquals(GoldEndowment.guaranteedTons(), GoldEndowment.lodeTonsIn(areaOf(128.0)))
+    assertEquals(minLodeTons, GoldEndowment.lodeTonsIn(areaOf(128.0)))
+  }
+
+  @Test
+  fun `Genesis holds about fifteen thousand gold voxels`() {
+    val tons = GoldEndowment.tonsIn(areaOf(128.0))
+    val voxels = GoldEndowment.voxelsForTons(tons, GradeMix().meanYieldKg)
+
+    assertEquals(17.5, tons, 0.05)
+    assertEquals(15_000.0, voxels, 100.0)
   }
 
   @Test
   fun `the abundance takes over on a large world`() {
     assertTrue(
-      GoldEndowment.lodeTonsIn(areaOf(512.0)) > GoldEndowment.guaranteedTons() * 4,
+      GoldEndowment.lodeTonsIn(areaOf(512.0)) > minLodeTons * 4,
       "a 512 km world is still being carried by its floor, which would make it no richer than Genesis"
     )
   }
@@ -56,7 +65,7 @@ class GoldEndowmentTest {
     val area = areaOf(512.0)
 
     assertEquals(
-      GoldEndowment.lodeTonsIn(area) * (1.0 + GoldEndowment.PLACER_SHARE_OF_LODE),
+      GoldEndowment.lodeTonsIn(area) * (1.0 + GoldParams().placerShareOfLode),
       GoldEndowment.tonsIn(area)
     )
   }

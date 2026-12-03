@@ -360,6 +360,13 @@ have. Two things follow that are easy to get wrong:
   It never fires at 192 km, touches at most four deposits on a 128 km world, and is what makes 64 km
   worlds work at all.
 
+**Gold is sized by the economy, not by `sized`.** Gold backs the coin, so `GoldEndowment` (shared with the zone's
+`WorldSizing`) fixes the total and `GoldParams` splits it: the guaranteed gold deposits are three motherlodes with
+75% of the lode, a late vein pass adds small veins (0.2 t floor) only 3 km from other deposits, and placer bars share
+one budget of 0.45 × lode (it stays in the lodes where no river carries gold). `MinableOre.keepApart` exempts gold from
+the 12 km dispersal target - other ores' discs cover nearly all land on a 128 km world, so veins only fit between
+mines. `Invariants.checkGoldHoldsItsEndowment` holds the placed total to the model.
+
 `OreCoverageTest` asserts the promise on the shipped tuning, per world. `GemDepositTest` and
 `VolcanicResourceTest` deliberately build with the floors **off** (`RawGeology.PARAMS`) — on the real
 defaults the floor would answer their question for them and hide an unreachable suitability arm.
