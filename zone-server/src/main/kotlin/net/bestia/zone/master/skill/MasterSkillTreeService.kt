@@ -108,6 +108,32 @@ class MasterSkillTreeService(
     return changed
   }
 
+  /**
+   * Takes every node of the tree back to level 0 and returns its points, for a respec. Basic Skill and the Novice
+   * tree too, so the master starts over from the first step.
+   *
+   * @return the points refunded
+   */
+  fun forgetAll(world: World, accountId: AccountId, entityId: EntityId): Int {
+    val masterId = world.get(entityId, MasterComponent::class)?.masterId ?: throw MasterNotFoundException()
+    val known = world.get(entityId, KnownSkills::class) ?: throw MasterNotFoundException()
+    val points = world.get(entityId, SkillPoints::class) ?: throw MasterNotFoundException()
+
+    val forgotten = investedLevels(known)
+    if (forgotten.isEmpty()) return 0
+
+    val refund = forgotten.values.sum()
+    points.value += refund
+    commit(world, accountId, masterId, entityId, known, forgotten.mapValues { 0 })
+
+    return refund
+  }
+
+  /** Every tree node [known] holds above level 0. Order skills, essence tricks and bestia skills are not in it. */
+  fun investedLevels(known: KnownSkills): Map<Long, Int> {
+    return known.levels().filter { (skillId, level) -> level > 0 && masterSkillTreeRegistry.findBySkillId(skillId) != null }
+  }
+
   private fun commit(
     world: World,
     accountId: AccountId,
@@ -116,7 +142,9 @@ class MasterSkillTreeService(
     known: KnownSkills,
     changed: Map<Long, Int>
   ) {
-    changed.forEach { (skillId, level) -> known.learnOrUpdate(skillId, level) }
+    changed.forEach { (skillId, level) ->
+      if (level == 0) known.forget(skillId) else known.learnOrUpdate(skillId, level)
+    }
     // Before the event below: its listener takes off gear by the professions this spend may have changed.
     professions.refresh(world, entityId)
     // A newly learned or levelled passive feeds the status recalc, so the effective values are now stale - the
