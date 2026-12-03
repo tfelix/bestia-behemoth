@@ -52,5 +52,4 @@ equip-slots: [HEAD_UPPER, ARMOR, ACCESSORY_1, ACCESSORY_2]
 armor-types: [LIGHT, MEDIUM]
 loot:
   - { item: reptile_scale, chance: 3500 }
-  - { item: gold_coin, chance: 1500 }
-  - { item: rough_gem, chance: 800 }
+  - { item: rough_gem, chance: 2200 }

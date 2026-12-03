@@ -47,6 +47,6 @@ event-only: true
 equip-slots: [GARMENT]
 armor-types: [CLOTH, LIGHT]
 loot:
-  - { item: gold_coin, chance: 6000 }
+  - { item: rough_diamond, chance: 6000 }
   - { item: apple, chance: 3000 }
   - { item: gold_ring, chance: 500 }

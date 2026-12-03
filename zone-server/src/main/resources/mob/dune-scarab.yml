@@ -5,7 +5,7 @@ level-min: 23
 level-max: 27
 name: "Dune Scarab"
 description: >-
-  Rolls balls of dung across the dunes and buries them with lost coins inside. Dig where it digs.
+  Rolls balls of dung across the dunes and buries them with rough stones inside. Dig where it digs.
 kind: INSECT
 element: EARTH
 size: SMALL
@@ -52,4 +52,4 @@ equip-slots: [HEAD_UPPER, ARMOR, ACCESSORY_1, ACCESSORY_2]
 armor-types: [LIGHT, MEDIUM]
 loot:
   - { item: chitin, chance: 3000 }
-  - { item: gold_coin, chance: 1500 }
+  - { item: rough_gem, chance: 1500 }

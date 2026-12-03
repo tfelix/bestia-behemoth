@@ -5122,11 +5122,9 @@ skills:
     yields:
     - item: clay
       chance: 5000
-    - item: gold_coin
-      chance: 3000
     - item: rough_gem
-      chance: 800
-    description: 'Digs where it smells something buried: clay, a lost coin, now and then a rough gem.'
+      chance: 1500
+    description: 'Digs where it smells something buried: clay, and now and then a rough gem.'
 
   - id: 2140
     identifier: gather_herbs
