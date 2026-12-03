@@ -23,15 +23,16 @@ class WorldSizing(private val config: EconomyConfig) {
   fun playersSupportedByEdgeKm(edgeKm: Double): Int {
     val edgeMetres = edgeKm * METRES_PER_KM
     val voxels = GoldEndowment.voxelsForTons(GoldEndowment.tonsIn(edgeMetres * edgeMetres), MEAN_YIELD_KG)
+    val groundCoin = voxels * config.coinsPerOreVoxel
 
-    return (voxels * config.coinsPerOreVoxel / config.coinsPerPlayer).toInt()
+    return (groundCoin * SUPPLY_PER_GROUND_COIN / config.coinsPerPlayer).toInt()
   }
 
   /**
    * The shortest world edge, in whole kilometres, whose gold carries [players].
    *
-   * Searched rather than solved. The guaranteed deposits make the gold total flat across every world
-   * below about 375 km, so the relation has a step in it and inverting it algebraically would answer
+   * Searched rather than solved. The lode floor makes the gold total flat across every world
+   * below about 157 km, so the relation has a step in it and inverting it algebraically would answer
    * confidently in the range where the answer is "the gold is not what decides this".
    */
   fun suggestedEdgeKm(players: Int): Int {
@@ -50,6 +51,9 @@ class WorldSizing(private val config: EconomyConfig) {
 
   private companion object {
     const val METRES_PER_KM = 1_000.0
+
+    /** The NPC side starts with as much coin as the ground holds, so the supply is twice the ground. */
+    const val SUPPLY_PER_GROUND_COIN = 2.0
 
     /** Below this the gold floor carries far more players than a world that small could hold anyway. */
     const val MIN_EDGE_KM = 1
