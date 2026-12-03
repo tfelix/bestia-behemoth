@@ -74,7 +74,8 @@ class EquipmentRevalidationServiceTest {
     noviceGate = NoviceGate(registry),
     inventoryService = inventoryService,
     asyncJobExecutor = asyncJobExecutor,
-    outMessageProcessor = outMessageProcessor
+    outMessageProcessor = outMessageProcessor,
+    skills = mockk(relaxed = true),
   )
 
   private val noviceShirt = Item(
