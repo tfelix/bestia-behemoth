@@ -25,6 +25,9 @@ object ScriptArgKeys {
   const val TARGET_ITEM = "targetItem"
 
   const val QUEST_ID = "questId"
+
+  /** A world quest plan, such as the one a grave lets a master join. */
+  const val PLAN_ID = "planId"
   const val ITEM_ID = "itemId"
   const val PLAYER_BESTIA_ID = "playerBestiaId"
   const val RECIPE_ID = "recipeId"
