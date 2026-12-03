@@ -318,10 +318,11 @@ class SettlementStage(
       features.add(gradingFor(nextId(), site, rivers))
     }
 
-    val waterCost = Timings.measure("settle.waterCost") { waterCostField(ctx, region, terms) }
+    val ground = groundOf(ctx)
+    val waterCost = Timings.measure("settle.waterCost") { waterCostField(ctx, region, terms, ground) }
     features.addAll(
       Timings.measure("settle.buildRoads") {
-        buildRoads(ctx, region, sites, movementCost, waterCost, elevation, groundOf(ctx), rivers, terms, nextId)
+        buildRoads(ctx, region, sites, movementCost, waterCost, elevation, ground, rivers, terms, nextId)
       }
     )
 
@@ -1023,8 +1024,12 @@ class SettlementStage(
    * a player following it would sail off one edge of the world and arrive at the other. Forbidding those cells
    * makes the invariant hold *by construction* rather than by a rejection test after the fact, which also means
    * a pair that can only be joined through the margin is simply left unconnected, correctly.
+   *
+   * **A sailable cell is wet at its centre on the detailed [ground]**, not only on the kilometre raster. A lane's
+   * vertices are cell centres and its depth is read there, so a shallow shore cell the detail lifts above sea
+   * level would put a port on the beach.
    */
-  private fun waterCostField(ctx: GenContext, region: CellRegion, terms: Terms): Grid {
+  private fun waterCostField(ctx: GenContext, region: CellRegion, terms: Terms, ground: BaseHeightField): Grid {
     val lakeId = ctx.layers.int(LayerId.LAKE_ID)
     val wrap = WorldWrap(ctx.config)
     val metres = region.resolution.metresPerCell
@@ -1038,8 +1043,9 @@ class SettlementStage(
         val worldX = (region.minX + x + 0.5) * metres
         val worldY = (region.minY + y + 0.5) * metres
         val margin = wrap.isInOceanBorder(worldX, worldY)
+        val sailable = ocean && !margin && ground.heightAt(worldX, worldY) < ctx.config.seaLevel
 
-        grid.data[i] = if (ocean && !margin) SEA_COST else Terms.IMPASSABLE
+        grid.data[i] = if (sailable) SEA_COST else Terms.IMPASSABLE
       }
     }
 
