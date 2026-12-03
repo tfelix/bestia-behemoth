@@ -28,6 +28,8 @@ data class EconomyConfig(
   val mint: Mint = Mint(),
 
   val treasuries: Treasuries = Treasuries(),
+
+  val priceBand: PriceBand = PriceBand(),
 ) {
 
   /** Share of a bar's gold that becomes coin is `recoveryBase + recoveryPerLevel × Minting level`, at most all. */
@@ -44,5 +46,12 @@ data class EconomyConfig(
     val reserveDrainTauDays: Double = 30.0,
     /** How fast the towns even out between each other. */
     val balanceTauDays: Double = 30.0,
+  )
+
+  /** A town's price multiplier is `(treasury / fair share) ^ exponent`, held between [min] and [max]. */
+  data class PriceBand(
+    val exponent: Double = 0.5,
+    val min: Double = 0.7,
+    val max: Double = 1.4,
   )
 }
