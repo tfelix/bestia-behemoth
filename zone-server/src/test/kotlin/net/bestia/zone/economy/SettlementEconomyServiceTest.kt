@@ -15,6 +15,7 @@ import net.bestia.zone.world.persistence.PersistedWorld
 import net.bestia.zone.world.WorldService
 import net.bestia.zone.world.settlement.SettlementSite
 import net.bestia.zone.world.settlement.SettlementSiteIndex
+import kotlin.math.sqrt
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -167,6 +168,31 @@ class SettlementEconomyServiceTest {
     service.settle(VILLAGE, "bread", units = 20, coins = 40, selling = true)
 
     assertEquals(before + 60.0, assertNotNull(service.marketOf(VILLAGE)).treasuryWith(0), 1e-9)
+  }
+
+  @Test
+  fun `a town that holds more coin charges more`() {
+    val before = assertNotNull(service.marketOf(VILLAGE))
+    val treasury = before.treasuryWith(0)
+
+    // Coin paid in for nothing, so only the purse moves and the stock price stays where it was.
+    service.settle(VILLAGE, "bread", units = 0, coins = (treasury * 3).toLong(), selling = false)
+
+    val after = assertNotNull(service.marketOf(VILLAGE))
+    assertEquals(before.priceOf("bread") * 1.4, after.priceOf("bread"), 1e-9)
+  }
+
+  @Test
+  fun `a town that lost its coin pays less but charges the same`() {
+    val before = assertNotNull(service.marketOf(VILLAGE))
+    val treasury = before.treasuryWith(0)
+
+    // Coin paid out for nothing, so only the purse moves and the stock price stays where it was.
+    service.settle(VILLAGE, "bread", units = 0, coins = (treasury * 0.5).toLong(), selling = true)
+
+    val after = assertNotNull(service.marketOf(VILLAGE))
+    assertEquals(before.priceOf("bread"), after.priceOf("bread"), 1e-9)
+    assertEquals(before.payoutPriceOf("bread") * sqrt(0.5), after.payoutPriceOf("bread"), 1e-2)
   }
 
   @Test

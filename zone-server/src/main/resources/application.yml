@@ -836,6 +836,12 @@ economy:
     reserve-drain-tau-days: 30
     # Towns even out between each other: NPC trade along the roads.
     balance-tau-days: 30
+  # A town's prices follow its purse: (treasury / fair share) ^ exponent, held between min and max. It moves
+  # what the town charges and what it pays alike.
+  price-band:
+    exponent: 0.5
+    min: 0.7
+    max: 1.4
 
 quest:
   # Quests one master may have accepted at once, ended ones included until cleared.

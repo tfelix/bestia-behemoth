@@ -44,10 +44,10 @@ class TownBoardPosts(
     return true
   }
 
-  /** What the town's own market asks for the good today. The books of the towns are kept on the tick. */
+  /** What the town's own market pays for the good today. The books of the towns are kept on the tick. */
   private fun marketPriceOf(town: Int, itemId: Long): Double? {
     val commodity = commodityItems.commodityOf(itemId) ?: return null
 
-    return world.read { economy.marketOf(town)?.priceOf(commodity.id) }
+    return world.read { economy.marketOf(town)?.payoutPriceOf(commodity.id) }
   }
 }
