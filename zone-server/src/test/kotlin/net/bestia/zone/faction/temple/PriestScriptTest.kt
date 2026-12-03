@@ -67,7 +67,7 @@ class PriestScriptTest {
     assertNull(script.onInteract(world, member, priest))
 
     verify { deeds.onDeed(world, DeedFact(member, DeedFact.Deed.TALKED_TO, WorldTarget.temple(40L))) }
-    verify { out.sendToPlayer(ACCOUNT, TemplePriestSMSG(priest, 0, 0, 500L, boundHere = false, cleanseCoins = 500L, guards = 0, guardCap = 2, guardCoins = 20_000L)) }
+    verify { out.sendToPlayer(ACCOUNT, TemplePriestSMSG(priest, 0, 0, 500L, boundHere = false, cleanseCoins = 500L, guards = 0, guardCap = 2, guardCoins = 20_000L, insightCoins = 2_500L, lastRitesCoins = 4_000L)) }
   }
 
   @Test
@@ -96,7 +96,7 @@ class PriestScriptTest {
 
     script.onInteract(world, member, priest, ScriptArgs.of(ScriptArgKeys.ACTION to PriestScript.BIND))
 
-    verify { out.sendToPlayer(ACCOUNT, TemplePriestSMSG(priest, 0, 0, 500L, boundHere = true, cleanseCoins = 500L, guards = 0, guardCap = 2, guardCoins = 20_000L)) }
+    verify { out.sendToPlayer(ACCOUNT, TemplePriestSMSG(priest, 0, 0, 500L, boundHere = true, cleanseCoins = 500L, guards = 0, guardCap = 2, guardCoins = 20_000L, insightCoins = 2_500L, lastRitesCoins = 4_000L)) }
     assertEquals(Vec3L(108, 198, 30), bindings.respawnPointFor(world, member))
   }
 
@@ -113,6 +113,20 @@ class PriestScriptTest {
     assertNull(script.onInteract(world, member, priest, cleanse))
     verify { coins.pay(world, member, MASTER_ID, 500L, CoinSource.TEMPLE) }
     verify { statusEffects.cleanse(world, member) }
+  }
+
+  @Test
+  fun `the priest sells a blessing to who can pay, and gives nothing to who cannot`() {
+    val member = visitor(Faction.ETERNITY)
+
+    assertNull(script.onInteract(world, member, priest, ScriptArgs.of(ScriptArgKeys.ACTION to PriestScript.LAST_RITES)))
+    verify { coins.pay(world, member, MASTER_ID, 4_000L, CoinSource.TEMPLE) }
+    verify { statusEffects.applyEffect(world, member, StatusEffectId.LAST_RITES, level = 1) }
+
+    every { coins.pay(world, member, MASTER_ID, 2_500L, CoinSource.TEMPLE) } returns false
+    val insight = ScriptArgs.of(ScriptArgKeys.ACTION to PriestScript.INSIGHT)
+    assertEquals(OpError.TEMPLE_CANNOT_AFFORD_BLESSING, script.onInteract(world, member, priest, insight))
+    verify(exactly = 0) { statusEffects.applyEffect(world, member, StatusEffectId.PILGRIMS_INSIGHT, any()) }
   }
 
   @Test

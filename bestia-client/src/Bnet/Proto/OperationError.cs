@@ -26,7 +26,7 @@ namespace Bnet {
           string.Concat(
             "CiVtZXNzYWdlcy9zeXN0ZW0vb3BlcmF0aW9uX2Vycm9yLnByb3RvEgRibmV0",
             "IjsKDk9wZXJhdGlvbkVycm9yEhsKBGNvZGUYASABKA4yDS5ibmV0Lk9wRXJy",
-            "b3ISDAoEYXJncxgCIAMoCSquRQoHT3BFcnJvchIdChlNQVNURVJfTkFNRV9B",
+            "b3ISDAoEYXJncxgCIAMoCSrSRQoHT3BFcnJvchIdChlNQVNURVJfTkFNRV9B",
             "TFJFQURZX1RBS0VOEAASHgoaTUFTVEVSX01BWF9NQVNURVJTX1JFQUNIRUQQ",
             "ARIXChNNQVNURVJfSU5WQUxJRF9OQU1FEAISGAoUTUFTVEVSX0dFTkVSQUxf",
             "RVJST1IQAxIcChhFUVVJUF9TTE9UX05PVF9BVkFJTEFCTEUQBBIYChRFUVVJ",
@@ -223,8 +223,9 @@ namespace Bnet {
             "CiNDT01NSVNTSU9OX0NBTk5PVF9BRkZPUkRfQ09MTEFURVJBTBDmAxIgChtU",
             "UkFOU1BPUlRfUElDS19VUF9FTFNFV0hFUkUQ5wMSHQoYQk9VTlRZX1RBUkdF",
             "VF9OT1RfTUFSS0VEEOgDEiIKHUNPTU1JU1NJT05fSk9CX1RJTUVfVE9PX1NI",
-            "T1JUEOkDIgQILhAuKhJTSE9QX1RSRUFTVVJZX0ZVTExCLAoVbmV0LmJlc3Rp",
-            "YS5ibmV0LnByb3RvQhNPcGVyYXRpb25FcnJvclByb3RvYgZwcm90bzM="));
+            "T1JUEOkDEiIKHVRFTVBMRV9DQU5OT1RfQUZGT1JEX0JMRVNTSU5HEOoDIgQI",
+            "LhAuKhJTSE9QX1RSRUFTVVJZX0ZVTExCLAoVbmV0LmJlc3RpYS5ibmV0LnBy",
+            "b3RvQhNPcGVyYXRpb25FcnJvclByb3RvYgZwcm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Bnet.OpError), }, null, new pbr::GeneratedClrTypeInfo[] {
@@ -1466,6 +1467,10 @@ namespace Bnet {
     /// A Transport or a Bodyguard gives less job time than it takes to walk the road.
     /// </summary>
     [pbr::OriginalName("COMMISSION_JOB_TIME_TOO_SHORT")] CommissionJobTimeTooShort = 489,
+    /// <summary>
+    /// The member cannot pay the priest for a blessing.
+    /// </summary>
+    [pbr::OriginalName("TEMPLE_CANNOT_AFFORD_BLESSING")] TempleCannotAffordBlessing = 490,
   }
 
   #endregion
