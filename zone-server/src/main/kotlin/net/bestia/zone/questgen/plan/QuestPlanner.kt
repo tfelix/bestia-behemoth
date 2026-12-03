@@ -151,10 +151,18 @@ class QuestPlanner(
       motif = motif.id,
       title = TextRef(motif.title, args),
       startsAt = best.bindings.first().target,
-      suggestedLevel = world.levelOf(seed),
+      suggestedLevel = levelOf(best),
       steps = steps + endingStepsOf(best.ending, firstStage = steps.size, args),
       score = score,
     )
+  }
+
+  /**
+   * A quest is as hard as the most dangerous place it sends a master to. The prize does not count: a relic of
+   * level 80 that lies in a meadow is a quest for a beginner.
+   */
+  private fun levelOf(candidate: Candidate): Int {
+    return candidate.allBindings.maxOf { world.levelAt(it.at) }.coerceAtLeast(1)
   }
 
   private fun endingStepsOf(ending: Ending?, firstStage: Int, args: Map<String, TextArg>): List<QuestPlan.Step> {
