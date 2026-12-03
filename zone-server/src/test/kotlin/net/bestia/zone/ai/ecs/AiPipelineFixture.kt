@@ -79,6 +79,7 @@ import net.bestia.zone.townsfolk.perception.SettlementWork
 import net.bestia.zone.economy.Trade
 import net.bestia.zone.townsfolk.perception.SettlementSense
 import net.bestia.zone.townsfolk.perception.ShelterSense
+import net.bestia.zone.townsfolk.perception.ThiefSense
 import net.bestia.zone.ai.profile.AiProfileRegistry
 import net.bestia.zone.battle.attack.AttackExecutionService
 import net.bestia.zone.casting.SkillExecutionService
@@ -193,6 +194,9 @@ class AiPipelineFixture(
    * fighting never has anybody make for one - see [ShelterSense].
    */
   val doorsteps = mutableListOf<Vec3L>()
+
+  /** The settlement a point lies in, for the guards' sense of a thief still in town. Everywhere is settlement 1. */
+  var townAt: (Vec3L) -> Int? = { 1 }
 
   /**
    * Where a hungry townsperson can buy a meal, and whether there is one to buy.
@@ -407,6 +411,7 @@ class AiPipelineFixture(
       override fun supplierNear(at: Vec3L, business: String?) = workshops.supplierNear(at, business)
     },
     production = production,
+    attacks = attackExecution,
     random = random,
   )
 
@@ -434,6 +439,7 @@ class AiPipelineFixture(
         CarrierRouteSense(structureRegistry, chests, bagCare, news, placeLookup, guildDrops),
         FollowSense(sessions, news),
         ShelterSense(aoi) { at, reach -> doorsteps.filter { it.distance(at) <= reach } },
+        ThiefSense(aoi, { at -> townAt(at) }),
         StormSense(
           sky = { storm },
           roofs = { it in roofedSpots },
