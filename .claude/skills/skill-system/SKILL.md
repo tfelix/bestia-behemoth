@@ -362,6 +362,14 @@ levels a skill costs. It acts on the active entity and then pushes a fresh `Skil
   **or** a custom row exists, at the higher of the two. A bestia's level-gated skills are not stored: they are
   derived at spawn and are not refreshed on level-up, so only a respawn picks up a newly unlocked one.
 
+## Forgetting everything: the respec
+
+A town priest sells a respec (`master/skill/respec/`, rules on the docs page `mechanics/master/basics`, Respec).
+`MasterSkillTreeService.forgetAll` removes every tree node from `KnownSkills` in place and refunds the points; the
+write-behind then deletes the `learned_skill` rows of tree skills the entity no longer knows. Mutate `KnownSkills`,
+never replace it: `CrafterProfiles` holds the instance for absent masters. Order skills, essence tricks and bestia
+skills are not tree nodes and stay.
+
 ## Adding a new skill end-to-end
 
 1. Add the entry to `skills.yml` with the next free `id` of its range (see above), at the end of that range's
