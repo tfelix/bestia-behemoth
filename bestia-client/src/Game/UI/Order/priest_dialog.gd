@@ -10,6 +10,8 @@ const _FORTIFY := "fortify"
 const _BIND := "bind"
 const _CLEANSE := "cleanse"
 const _HIRE_GUARD := "hire_guard"
+const _INSIGHT := "insight"
+const _LAST_RITES := "last_rites"
 const _STEPS_PER_LEVEL := 5
 
 var _priest_entity_id: int = 0
@@ -18,6 +20,8 @@ var _fortification: Label
 var _fortify: Button
 var _bind: Button
 var _cleanse: Button
+var _insight: Button
+var _last_rites: Button
 var _guards: Label
 var _hire_guard: Button
 
@@ -29,6 +33,12 @@ func _ready() -> void:
 	add_child(_rows)
 
 	_rows.add_child(_action_button(tr("TEMPLE_PRIEST_BLESS"), _BLESS))
+	_insight = _action_button("", _INSIGHT)
+	_insight.tooltip_text = tr("STATUS_EFFECT_331")
+	_rows.add_child(_insight)
+	_last_rites = _action_button("", _LAST_RITES)
+	_last_rites.tooltip_text = tr("STATUS_EFFECT_332")
+	_rows.add_child(_last_rites)
 	_fortification = _text_row()
 	_fortify = _action_button(tr("TEMPLE_FORTIFY"), _FORTIFY)
 	_rows.add_child(_fortify)
@@ -46,6 +56,8 @@ func _ready() -> void:
 func _on_offered(message: TemplePriestSMSG) -> void:
 	_priest_entity_id = message.PriestEntityId
 	_show_fortification(message)
+	_insight.text = tr("TEMPLE_PRIEST_INSIGHT") % message.InsightCoins
+	_last_rites.text = tr("TEMPLE_PRIEST_LAST_RITES") % message.LastRitesCoins
 	_bind.disabled = message.BoundHere
 	_bind.text = tr("TEMPLE_PRIEST_BOUND") if message.BoundHere else tr("TEMPLE_PRIEST_BIND")
 	_cleanse.text = tr("TEMPLE_PRIEST_CLEANSE") % message.CleanseCoins

@@ -17,6 +17,9 @@ namespace BestiaBehemothClient.Bnet.Message.Faction
     [Export] public uint Guards { get; set; }
     [Export] public uint GuardCap { get; set; }
     [Export] public long GuardCoins { get; set; }
+    /// <summary>What the blessings the priest sells cost.</summary>
+    [Export] public long InsightCoins { get; set; }
+    [Export] public long LastRitesCoins { get; set; }
 
     public static TemplePriestSMSG FromProto(global::Bnet.TemplePriestSMSG proto)
     {
@@ -24,7 +27,8 @@ namespace BestiaBehemothClient.Bnet.Message.Faction
       {
         PriestEntityId = proto.PriestEntityId, Level = proto.Level, Steps = proto.Steps, FortifyCoins = proto.FortifyCoins,
         BoundHere = proto.BoundHere, CleanseCoins = proto.CleanseCoins,
-        Guards = proto.Guards, GuardCap = proto.GuardCap, GuardCoins = proto.GuardCoins
+        Guards = proto.Guards, GuardCap = proto.GuardCap, GuardCoins = proto.GuardCoins,
+        InsightCoins = proto.InsightCoins, LastRitesCoins = proto.LastRitesCoins
       };
     }
   }

@@ -1192,6 +1192,8 @@ WORLD_GAUGE_T,The world stands at %d%% of its life span.
 TEMPLE_PRIEST_TITLE,The temple's priest
 TEMPLE_PRIEST_CLOSE,Farewell
 TEMPLE_PRIEST_BLESS,Pray for a blessing
+TEMPLE_PRIEST_INSIGHT,Buy Pilgrim's Insight for %d coins
+TEMPLE_PRIEST_LAST_RITES,Buy the Last Rites for %d coins
 TEMPLE_PRIEST_BIND,Return here when you fall
 TEMPLE_PRIEST_BOUND,You return here when you fall
 TEMPLE_PRIEST_CLEANSE,Lift what harms you for %d coins
@@ -1511,6 +1513,8 @@ STATUS_EFFECT_327,"Freezing: it is colder than this body can bear. It loses stam
 STATUS_EFFECT_328,"Overheating: it is hotter than this body can bear. It loses stamina, and once that is gone, health."
 STATUS_EFFECT_329,"In its Element: this bestia likes the weather. It recovers stamina faster while it rests."
 STATUS_EFFECT_330,"Uneasy: this bestia dislikes the weather. It recovers stamina slower while it rests."
+STATUS_EFFECT_331,"Pilgrim's Insight: a blessing bought at your Order's temple. You gain more EXP."
+STATUS_EFFECT_332,"Last Rites: a blessing bought at your Order's temple. Your next death costs no EXP, then the rites end."
 STATUS_EFFECT_235,Playing War March: everyone on your side near you moves and swings faster.
 STATUS_EFFECT_236,War March: a Bard's song. You move and swing faster.
 STATUS_EFFECT_237,Playing Mirage Dance: everyone on your side near you dodges more often.
@@ -1919,6 +1923,7 @@ ERROR_TEMPLE_NOTHING_TO_CLEANSE,Nothing harms you that the priest could lift.
 ERROR_TEMPLE_CANNOT_AFFORD_CLEANSE,You cannot pay the priest for the cleansing.
 ERROR_TEMPLE_GUARDS_FULL,The temple keeps as many guards as it may. Fortify it to keep more.
 ERROR_TEMPLE_CANNOT_AFFORD_GUARD,You cannot pay for a temple guard.
+ERROR_TEMPLE_CANNOT_AFFORD_BLESSING,You cannot pay the priest for the blessing.
 ERROR_TEMPLE_NONE,Your Order has no standing temple to walk to.
 ERROR_STRUCTURE_NEEDS_SETTLEMENT,This can only be built in a town.
 ERROR_STRUCTURE_TOO_FAR_FROM_TOWN,Build closer to the city sign or to a building of this town.
