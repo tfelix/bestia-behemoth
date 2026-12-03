@@ -41,6 +41,7 @@ class TownsfolkSpawnerTest {
   private val bestiaSpawner = mockk<BestiaEntitySpawner>()
   private val occupations = OccupationCatalogue().apply { load() }
   private val naming = mockk<TownsfolkNaming>()
+  private val guardLevels = mockk<GuardLevels>()
 
   private val persistent = slot<Boolean>()
 
@@ -84,11 +85,25 @@ class TownsfolkSpawnerTest {
 
     every {
       bestiaSpawner.spawnMob(
-        any(), any(), any(), any(), any(), capture(persistent), capture(seeded), any(), captureNullable(visuals)
+        any(), any(), any(), any(), any(), capture(persistent), capture(seeded), any(), captureNullable(visuals), level = any(),
       )
     } answers { world.createEntity { } }
 
-    sut = TownsfolkEntitySpawner(placement, catalogue, bestiaSpawner, naming)
+    every { guardLevels.levelIn(any()) } returns GUARD_LEVEL
+
+    sut = TownsfolkEntitySpawner(placement, catalogue, bestiaSpawner, naming, guardLevels)
+  }
+
+  @Test
+  fun `a guard is as strong as the wild around its town, a commoner keeps the species' level`() {
+    every { placement.occupationFor(any(), any(), any()) } answers {
+      occupations.getOrThrow(if (secondArg<Member>().kinship == Kinship.HEAD) "guard" else "child")
+    }
+
+    sut.spawnHousehold(world, settlement = 12, household = 3)
+
+    verify(exactly = 1) { bestiaSpawner.spawnMob(any(), any(), any(), any(), any(), any(), any(), any(), any(), level = GUARD_LEVEL) }
+    verify(exactly = RESIDENTS_WITHOUT_THE_HEAD) { bestiaSpawner.spawnMob(any(), any(), any(), any(), any(), any(), any(), any(), any(), level = null) }
   }
 
   @Test
@@ -196,5 +211,7 @@ class TownsfolkSpawnerTest {
   private companion object {
     /** The head and the child. Deliberately not contiguous, so a member index cannot pass as a position. */
     val RESIDENTS = listOf(0, 2)
+    const val RESIDENTS_WITHOUT_THE_HEAD = 1
+    const val GUARD_LEVEL = 40
   }
 }
