@@ -316,6 +316,10 @@ enum class MinableOre(
    */
   EMERALD(ResourceType.EMERALD, 3, 2.4, 0.11, 120.0, 240.0, guaranteedDeposits = 1),
 
+  /**
+   * Backs the coin, so its total comes from [GoldEndowment] and [GoldParams] splits it: the guaranteed
+   * deposits are the motherlodes, and a late vein pass adds small deposits between the other mines.
+   */
   GOLD(ResourceType.GOLD_LODE, 4, 2.4, 0.49, 10.0, 150.0),
 
   /**
@@ -392,6 +396,14 @@ enum class MinableOre(
 
     /** The mining facts for a resource, or null if it is not something in the rock. */
     fun of(resource: ResourceType): MinableOre? = BY_RESOURCE[resource]
+
+    /**
+     * Whether two deposits must keep `ResourceParams.oreSeparation` apart. Gold is the prospector's ore: its
+     * small veins sit between the other mines on purpose ([GoldParams.veinSeparation]).
+     */
+    fun keepApart(a: ResourceType, b: ResourceType): Boolean {
+      return a != ResourceType.GOLD_LODE && b != ResourceType.GOLD_LODE
+    }
 
     /** Ordered rarest first, which is the order the dispersal pass hands out ground in. */
     val byScarcity: List<MinableOre> = entries.sortedBy { it.scarcityRank }

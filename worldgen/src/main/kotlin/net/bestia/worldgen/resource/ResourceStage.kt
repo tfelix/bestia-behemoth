@@ -219,6 +219,9 @@ data class ResourceParams(
   /** How the ore inside a deposit splits between the three grades. */
   val grades: GradeMix = GradeMix(),
 
+  /** How gold is split between motherlodes, veins and river gravels. */
+  val gold: GoldParams = GoldParams(),
+
   /** Radius over which a deposit contributes to the resource-value field, in metres. */
   val valueRadius: Double = 42_000.0,
 
@@ -251,6 +254,10 @@ data class ResourceParams(
     require(guaranteeSeparation in reach..oreSeparation) {
       "guaranteeSeparation $guaranteeSeparation is outside $reach..$oreSeparation"
     }
+    // Same grid, same reason, and no closer than the hard floor `Invariants` holds every pair to.
+    require(gold.veinSeparation in guaranteeSeparation..oreSeparation) {
+      "gold.veinSeparation ${gold.veinSeparation} is outside $guaranteeSeparation..$oreSeparation"
+    }
   }
 
   /**
@@ -280,6 +287,7 @@ data class ResourceParams(
     tonnageScale = source.double("tonnageScale", tonnageScale),
     ore = ore.overriddenBy(source.scope("ore")),
     grades = grades.overriddenBy(source.scope("grades")),
+    gold = gold.overriddenBy(source.scope("gold")),
     valueRadius = source.double("valueRadius", valueRadius),
     placerRange = source.double("placerRange", placerRange),
     placerSpacing = source.double("placerSpacing", placerSpacing)
@@ -294,6 +302,7 @@ data class ResourceParams(
     .put("tonnageScale", tonnageScale)
     .nested("ore", ore.digest().value)
     .nested("grades", grades.digest().value)
+    .nested("gold", gold.digest().value)
     .put("valueRadius", valueRadius)
     .put("placerRange", placerRange)
     .put("placerSpacing", placerSpacing)
@@ -344,6 +353,8 @@ class ResourceStage(
   // change rather than a retune, so it belongs here and not in `paramsVersion` - see `Stage.version`.
   // 3: the guaranteed top-up covers every ore, and falls back to a shorter separation rather than leave one
   // out of a world. Both are changes to what `generate` does, not to a number it reads.
+  // Not bumped for the gold layout: `ResourceParams.gold` already moves `paramsVersion`, and a bump would reseed
+  // every other ore and so move every settlement in the world.
   override val version = 3
 
   override val paramsVersion
@@ -379,21 +390,17 @@ class ResourceStage(
     // offered and the scarce metals are the ones with nowhere else to go.
     //
     // Three passes, and they have to be in this order. Placement decides *where*, the guarantee fills in any
-    // ore the sampler missed, and only then does sizing run - because how much metal is in one deposit is the
-    // world's total for that ore divided by how many of them there turned out to be, which is not knowable
-    // until the first two have finished.
+    // ore the sampler missed and gold veins fill what is left, and only then does sizing run - because how
+    // much metal is in one deposit is the world's total for that ore divided by how many of them there turned
+    // out to be, which is not knowable until the first two have finished.
     val shrink = params.spacingShrink(min(ctx.config.widthMetres, ctx.config.heightMetres))
     val placed = LinkedHashMap<MinableOre, MutableList<Site>>()
     val taken = Occupied(params.oreSeparation)
 
     for (mineable in MinableOre.byScarcity) {
-      val kept = ArrayList<Site>()
-      for (site in sitesFor(ctx, terrain, mineable, shrink)) {
-        if (taken.blocks(site.position)) continue
-        taken.add(site.position)
-        kept.add(site)
-      }
-      placed[mineable] = kept
+      val spacing = params.candidateSpacing * params.ore.spacingOf(mineable) * shrink
+      val sites = sitesFor(ctx, terrain, mineable, spacing, CANDIDATE_STREAM)
+      placed[mineable] = disperse(sites, taken, params.oreSeparation)
     }
 
     // Rarest first here too, and it matters more than it does above: a top-up blocks the ground around it, so
@@ -406,9 +413,19 @@ class ResourceStage(
       }
     }
 
+    // Gold veins last, so a vein never costs another ore its floor. They keep only a short distance from
+    // other deposits, so they fit between the other ores' mines - see `MinableOre.keepApart`.
+    val veinSpacing = params.candidateSpacing * params.gold.veinSpacing
+    val veinCandidates = sitesFor(ctx, terrain, MinableOre.GOLD, veinSpacing, VEIN_STREAM)
+    val veinSites = disperse(veinCandidates, taken, params.gold.veinSeparation)
+
     val area = ctx.config.widthMetres * ctx.config.heightMetres
     for ((mineable, sites) in placed) {
-      for (candidate in sized(mineable, sites, area, voxelSize)) {
+      val bodies = when (mineable) {
+        MinableOre.GOLD -> goldDeposits(ctx, terrain, sites, veinSites, area, voxelSize)
+        else -> sized(mineable, sites, area, voxelSize)
+      }
+      for (candidate in bodies) {
         deposits.add(marker(nextId(), candidate))
       }
     }
@@ -442,8 +459,6 @@ class ResourceStage(
       }
     }
 
-    deposits.addAll(tracePlacers(ctx, terrain, deposits.toList(), nextId, voxelSize))
-
     return StageResult(
       layers = listOf(terrain.valueField(deposits, params.valueRadius).toLayer(LayerId.RESOURCE_VALUE, region)),
       features = deposits
@@ -455,12 +470,12 @@ class ResourceStage(
     ctx: GenContext,
     terrain: Terrain,
     mineable: MinableOre,
-    shrink: Double
+    spacing: Double,
+    stream: Long
   ): List<Site> {
     val type = mineable.resource
     val suitability = terrain.suitabilityFor(type)
-    val spacing = params.candidateSpacing * params.ore.spacingOf(mineable) * shrink
-    val rng = ctx.rng(CANDIDATE_STREAM, type.ordinal.toLong())
+    val rng = ctx.rng(stream, type.ordinal.toLong())
     val out = ArrayList<Site>()
 
     for (position in PoissonDisk.sample(terrain.bounds, spacing, rng)) {
@@ -481,6 +496,17 @@ class ResourceStage(
 
     // Best ground first, so when two sites of one ore collide the dispersal pass keeps the better of them.
     return out.sortedByDescending { it.score }
+  }
+
+  /** The [sites] that keep [separation] from every deposit already in [taken]. */
+  private fun disperse(sites: List<Site>, taken: Occupied, separation: Double): MutableList<Site> {
+    val kept = ArrayList<Site>()
+    for (site in sites) {
+      if (taken.blocks(site.position, separation)) continue
+      taken.add(site.position)
+      kept.add(site)
+    }
+    return kept
   }
 
   /**
@@ -588,19 +614,107 @@ class ResourceStage(
     if (sites.isEmpty()) return emptyList()
 
     val total = mineable.worldTons(areaSqMetres, params.ore.abundanceOf(mineable)) * params.tonnageScale
-    // Squared, so most deposits are modest and a big one is a find. Floored above zero so no site is left
-    // with nothing in it at all.
-    val weights = sites.map { MIN_SHARE + it.share * it.share }
+    // The floor the density model is deliberately allowed to breach. On a world small enough that its whole
+    // supply of an ore divided between the sites it is guaranteed comes to a few hundred kilograms, the
+    // honest answer is a deposit too small to be worth walking to - so the floor wins and the world ends up
+    // slightly richer than its abundance says. That is the trade the floor exists to make.
+    return shareOut(mineable, sites, total, MIN_DEPOSIT_TONS, ::skewedWeight, voxelSize)
+  }
+
+  /**
+   * Gold lodes and the placer bars below them. Gold backs the coin, so both totals come from [GoldEndowment].
+   * Where no river carries gold away, the placer budget stays in the lodes, and the world still holds what
+   * the endowment promises.
+   */
+  private fun goldDeposits(
+    ctx: GenContext,
+    terrain: Terrain,
+    sites: List<Site>,
+    veinSites: List<Site>,
+    areaSqMetres: Double,
+    voxelSize: Double
+  ): List<Candidate> {
+    val lodeTons = GoldEndowment.lodeTonsIn(areaSqMetres, params)
+    val placerTons = lodeTons * params.gold.placerShareOfLode
+    val lodes = sizedGold(sites, veinSites, lodeTons, voxelSize)
+    val placers = placerBodies(tracePlacers(ctx, terrain, lodes), placerTons, voxelSize)
+    if (placers.isEmpty()) return sizedGold(sites, veinSites, lodeTons + placerTons, voxelSize)
+    return lodes + placers
+  }
+
+  /**
+   * Shares [budget] between [bars] by weight. A bar whose share is below the smallest body would be rounded up
+   * to it, so it is dropped and its share goes to the others: the placer total stays on budget.
+   */
+  private fun placerBodies(bars: List<PlacerBar>, budget: Double, voxelSize: Double): List<Candidate> {
+    val smallestBody = OreBody.tonsOf(OreBody.MIN_RADIUS, MIN_RICHNESS, voxelSize, params.grades.meanYieldKg)
+    val lightestFirst = bars.map { it.weight }.sorted()
+    var weightLeft = lightestFirst.sum()
+    var dropped = 0
+    while (dropped < lightestFirst.size && lightestFirst[dropped] * budget / weightLeft < smallestBody) {
+      weightLeft -= lightestFirst[dropped]
+      dropped++
+    }
+    if (dropped == lightestFirst.size) return emptyList()
+
+    val lightestKept = lightestFirst[dropped]
+    val tonsPerWeight = budget / weightLeft
+    return bars.filter { it.weight >= lightestKept }.map { bar ->
+      body(ResourceType.GOLD_PLACER, bar.position, bar.decay, bar.weight * tonsPerWeight, bar.richness, bar.depth,
+        voxelSize)
+    }
+  }
+
+  /**
+   * The best-scoring of the fully dispersed [sites] are the motherlodes and hold most of [lodeTons]. Every
+   * other site is a vein a prospector can dig out in an afternoon.
+   */
+  private fun sizedGold(
+    sites: List<Site>,
+    veinSites: List<Site>,
+    lodeTons: Double,
+    voxelSize: Double
+  ): List<Candidate> {
+    val gold = MinableOre.GOLD
+    val ranked = sites.sortedByDescending { it.score }
+    val motherlodes = ranked.take(params.ore.floorOf(gold))
+    val veins = ranked.drop(motherlodes.size) + veinSites
+
+    val motherlodeTons = when {
+      veins.isEmpty() -> lodeTons
+      motherlodes.isEmpty() -> 0.0
+      else -> lodeTons * params.gold.motherlodeShare
+    }
+    // Linear rather than squared: the motherlodes differ, but none of them is a disappointment.
+    val motherlodeBodies = shareOut(gold, motherlodes, motherlodeTons, 0.0, { 1.0 + it.share }, voxelSize)
+    val veinTons = lodeTons - motherlodeTons
+    val veinBodies = shareOut(gold, veins, veinTons, params.gold.minVeinTons, ::skewedWeight, voxelSize)
+    return motherlodeBodies + veinBodies
+  }
+
+  /** Splits [total] between [sites] by [weightOf], no deposit below [minTons]. */
+  private fun shareOut(
+    mineable: MinableOre,
+    sites: List<Site>,
+    total: Double,
+    minTons: Double,
+    weightOf: (Site) -> Double,
+    voxelSize: Double
+  ): List<Candidate> {
+    if (sites.isEmpty()) return emptyList()
+
+    val weights = sites.map(weightOf)
     val perWeight = total / weights.sum()
 
     return sites.mapIndexed { index, site ->
-      // The floor the density model is deliberately allowed to breach. On a world small enough that its whole
-      // supply of an ore divided between the sites it is guaranteed comes to a few hundred kilograms, the
-      // honest answer is a deposit too small to be worth walking to - so the floor wins and the world ends up
-      // slightly richer than its abundance says. That is the trade the floor exists to make.
-      val tons = max(MIN_DEPOSIT_TONS, weights[index] * perWeight)
+      val tons = max(minTons, weights[index] * perWeight)
       body(mineable.resource, site.position, site.score, tons, site.richness, site.depth, voxelSize)
     }
+  }
+
+  /** Squared, so most deposits are modest and a big one is a find. Floored so no site is drawn empty. */
+  private fun skewedWeight(site: Site): Double {
+    return MIN_SHARE + site.share * site.share
   }
 
   /**
@@ -717,27 +831,21 @@ class ResourceStage(
   )
 
   /**
-   * Placer gold: the gravels downstream of a hard-rock gold deposit.
+   * Placer gold: the gravel bars downstream of the gold lodes.
    *
-   * Walks the D8 flow network from each lode and drops deposits at intervals with richness decaying by
+   * Walks the D8 flow network from each lode and drops a bar at intervals with richness decaying by
    * distance - which is what a river actually does to eroded gold. The vector river graph is not even
    * needed for this; the raster flow directions are enough, and following them is a loop.
+   *
+   * A bar's weight is its claim on the world's one placer budget: the lode above it and the distance from it.
+   * A per-lode amount would grow with the number of veins rather than with the world.
    */
-  private fun tracePlacers(
-    ctx: GenContext,
-    terrain: Terrain,
-    lodes: List<PointMarker>,
-    nextId: () -> net.bestia.worldgen.vector.FeatureId,
-    voxelSize: Double
-  ): List<PointMarker> {
-    val out = ArrayList<PointMarker>()
-    val typeChannel = DepositChannels.TYPE
+  private fun tracePlacers(ctx: GenContext, terrain: Terrain, lodes: List<Candidate>): List<PlacerBar> {
+    val bars = ArrayList<PlacerBar>()
+    val barCells = HashSet<Int>()
     val rng = ctx.rng(PLACER_STREAM)
 
     for (lode in lodes) {
-      if (lode.attribute(typeChannel).toInt() != ResourceType.GOLD_LODE.ordinal) continue
-
-      val lodeRichness = lode.attribute(DepositChannels.RICHNESS)
       var cell = terrain.cellAt(lode.position) ?: continue
       var travelled = 0.0
       var sinceLast = 0.0
@@ -757,33 +865,34 @@ class ResourceStage(
 
         if (sinceLast < params.placerSpacing) continue
         sinceLast = 0.0
+        // Two lodes on one river would otherwise stack two bars on one gravel.
+        if (!barCells.add(cell)) continue
 
         val decay = exp(-travelled / (params.placerRange * 0.45))
-        val position = terrain.centreOf(cell)
-        val richness = lodeRichness * decay * (0.6 + rng.nextDouble() * 0.5)
-        // A bar holds what a river could carry to it, which is a fraction of a ton, not a seam's worth.
-        val tons = PLACER_TONS * decay * (0.5 + rng.nextDouble())
-
-        out.add(
-          marker(
-            nextId(),
-            body(
-              type = ResourceType.GOLD_PLACER,
-              position = position,
-              score = decay,
-              tons = tons,
-              richness = richness,
-              // In the gravels, which is why it is panned rather than mined.
-              depth = rng.nextDouble() * 3.0,
-              voxelSize = voxelSize
-            )
+        bars.add(
+          PlacerBar(
+            position = terrain.centreOf(cell),
+            decay = decay,
+            richness = lode.richness * decay * (0.6 + rng.nextDouble() * 0.5),
+            weight = lode.tons * decay * (0.5 + rng.nextDouble()),
+            // In the gravels, which is why it is panned rather than mined.
+            depth = rng.nextDouble() * 3.0
           )
         )
       }
     }
 
-    return out
+    return bars
   }
+
+  /** A gravel bar found by [tracePlacers], waiting for its share of the placer budget. */
+  private class PlacerBar(
+    val position: Vec2d,
+    val decay: Double,
+    val richness: Double,
+    val weight: Double,
+    val depth: Double
+  )
 
   /**
    * How much rarer than the baseline a surface resource's candidate sites are.
@@ -852,12 +961,10 @@ class ResourceStage(
     private const val CANDIDATE_STREAM = 1L
     private const val PLACER_STREAM = 2L
     private const val GUARANTEE_STREAM = 3L
+    private const val VEIN_STREAM = 4L
 
     /** Discharge in cubic metres per second below which a stream carries no worthwhile gravel bar. */
     private const val PLACER_MIN_DISCHARGE = 2.0
-
-    /** Tons of gold a gravel bar holds right below the lode, before the downstream decay. */
-    private const val PLACER_TONS = 3.0
 
     /**
      * Nominal tonnage range for the surface resources, in tons.
@@ -882,7 +989,7 @@ class ResourceStage(
      * Smallest deposit worth walking to, in tons.
      *
      * The one place the density model is allowed to be overruled - see `sized`. About seven thousand ore
-     * voxels, which is a mining site rather than an afternoon.
+     * voxels, which is a mining site rather than an afternoon. Gold veins use [GoldParams.minVeinTons].
      */
     const val MIN_DEPOSIT_TONS = 8.0
 

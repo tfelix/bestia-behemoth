@@ -147,7 +147,8 @@ class WorldParamsTest {
     // Only the world tier moved when POIs got a count and kept apart: `PoiParams.poiClearance`.
     // Only the world tier moved when Empyrite Seeds were placed: `EmpyriteSeedParams`.
     // Only the world tier moved when the Shrines of Atonement were placed: `AtonementShrineParams`.
-    assertEquals(-8_249_192_273_228_145_508L, WorldParams.DEFAULT.version, "re-pin: the world tuning moved")
+    // Only the world tier moved when gold was split into motherlodes, veins and placer: `ResourceParams.gold`.
+    assertEquals(-135_121_013_751_975_896L, WorldParams.DEFAULT.version, "re-pin: the world tuning moved")
     // Pinned as a pair so each half stays checkable: a world-tier retune has to move the number above and
     // leave this one alone, and a chunk-tier one the reverse. This is the half the chunk cache is keyed on.
     // Moved with `ChunkMaterializer.VERSION` 19, when POIs stopped being props, and with `LootScatterParams` and

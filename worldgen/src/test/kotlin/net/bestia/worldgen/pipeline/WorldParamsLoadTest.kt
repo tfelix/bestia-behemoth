@@ -17,6 +17,7 @@ import net.bestia.worldgen.mana.CorruptionParams
 import net.bestia.worldgen.climate.WeatherParams
 import net.bestia.worldgen.mana.ManaParams
 import net.bestia.worldgen.pop.EconomyParams
+import net.bestia.worldgen.resource.GoldParams
 import net.bestia.worldgen.resource.GradeMix
 import net.bestia.worldgen.resource.OreTuning
 import net.bestia.worldgen.resource.ResourceParams
@@ -61,6 +62,7 @@ class WorldParamsLoadTest {
     Triple("erosion.basins", ClosedBasinParams(), emptySet()),
     Triple("resource", ResourceParams(), emptySet()),
     Triple("resource.grades", GradeMix(), emptySet()),
+    Triple("resource.gold", GoldParams(), emptySet()),
     // Per ore rather than per field: its keys are `resource.ore.<ore name>.abundance` and the ore names come
     // from `MinableOre`, so the digest's entries are `diamond.abundance` and not `abundance`. Listed all the
     // same, because what this file checks is that a hashed scope has a loader at all.

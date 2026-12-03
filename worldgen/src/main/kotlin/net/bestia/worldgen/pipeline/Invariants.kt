@@ -38,6 +38,7 @@ import net.bestia.worldgen.pop.BusinessCatalogue
 import net.bestia.worldgen.pop.BusinessChannels
 import net.bestia.worldgen.pop.EconomyChannels
 import net.bestia.worldgen.resource.DepositChannels
+import net.bestia.worldgen.resource.GoldEndowment
 import net.bestia.worldgen.resource.MinableOre
 import net.bestia.worldgen.resource.OreBody
 import net.bestia.worldgen.resource.ResourceType
@@ -291,6 +292,7 @@ object Invariants {
     checkDepositsAreWellFormed(generated, ::fail)
     checkOreDepositsAreSpacedApart(generated, ::fail)
     checkEveryOreIsInTheWorld(generated, ::fail)
+    checkGoldHoldsItsEndowment(generated, ::fail)
     checkFjordSillsAreShallowerThanTheirBasins(generated, ::fail)
     // Was written and never registered, so the property the architecture document lists as asserted was not
     // being checked by anything. Registered here rather than left as documentation of an intention.
@@ -2369,7 +2371,8 @@ object Invariants {
               )
               return
             }
-            if (distance < target * (1.0 - SEPARATION_TOLERANCE)) {
+            val keptApart = MinableOre.keepApart(typeOf(deposit), typeOf(other))
+            if (keptApart && distance < target * (1.0 - SEPARATION_TOLERANCE)) {
               relaxed.add(deposit.id)
               relaxed.add(other.id)
             }
@@ -2432,6 +2435,41 @@ object Invariants {
       )
       return
     }
+  }
+
+  /**
+   * The gold placed is the gold [GoldEndowment] promised. The zone mints coin against it, so a world that drifts
+   * from the model silently re-sizes its economy.
+   *
+   * The total may only exceed the model by what the vein floor adds. A world whose rivers carry no gold keeps
+   * the placer budget in its lodes, so only the total is held to the model.
+   */
+  private fun checkGoldHoldsItsEndowment(generated: GeneratedWorld, fail: (String, String) -> Unit) {
+    var lodeTons = 0.0
+    var placerTons = 0.0
+    for (feature in generated.world.features.all()) {
+      if (feature.kind != FeatureKind.ORE_DEPOSIT) continue
+      val marker = feature as? PointMarker ?: continue
+      when (marker.attribute(DepositChannels.TYPE).toInt()) {
+        ResourceType.GOLD_LODE.ordinal -> lodeTons += marker.attribute(DepositChannels.TONS)
+        ResourceType.GOLD_PLACER.ordinal -> placerTons += marker.attribute(DepositChannels.TONS)
+      }
+    }
+
+    val area = generated.config.widthMetres * generated.config.heightMetres
+    val model = GoldEndowment.tonsIn(area, generated.params.resource)
+    val held = lodeTons + placerTons
+
+    if (held < model * (1.0 - GOLD_TOLERANCE) || held > model * GOLD_OVERSHOOT) {
+      fail(
+        "gold holds its endowment",
+        "lodes ${lodeTons.toInt()} t and placers ${placerTons.toInt()} t against a model of ${model.toInt()} t"
+      )
+    }
+  }
+
+  private fun typeOf(deposit: PointMarker): ResourceType {
+    return ResourceType.entries[deposit.attribute(DepositChannels.TYPE).toInt()]
   }
 
   private fun bucketKey(cx: Int, cy: Int) = (cx.toLong() shl 32) xor (cy.toLong() and 0xFFFF_FFFFL)
@@ -3374,6 +3412,12 @@ object Invariants {
    * side changed and the other did not.
    */
   private const val TONNAGE_TOLERANCE = 0.001
+
+  /** Rounding room under the gold model; nothing in the stage places less gold than it was asked to. */
+  private const val GOLD_TOLERANCE = 0.02
+
+  /** Most the vein floor may lift the gold total above the model. Measured at most 1.02 on 128 and 512 km worlds. */
+  private const val GOLD_OVERSHOOT = 1.05
 
   /** People a settlement's sector counts may miss by, from truncating seven shares. */
   private const val EMPLOYMENT_TOLERANCE = 8
