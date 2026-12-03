@@ -32,6 +32,9 @@ data class EconomyConfig(
   val priceBand: PriceBand = PriceBand(),
 
   val census: Census = Census(),
+
+  /** Share of its town's treasury a killed shopkeeper drops, times a random half to whole. */
+  val shopkeeperDropShare: Double = 0.0003,
 ) {
 
   /** Share of a bar's gold that becomes coin is `recoveryBase + recoveryPerLevel × Minting level`, at most all. */
