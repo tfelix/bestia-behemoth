@@ -67,7 +67,7 @@ class TreasureLoot(
   private fun coins(tier: TreasureTier): CreateItemIntent? {
     val coinItemId = commodities.coinItemId() ?: return null
     val range = COINS.getValue(tier)
-    val fill = (reserve.available() / money.unminted).coerceIn(0.0, 1.0)
+    val fill = (reserve.available() / money.reserveAtCreation).coerceIn(0.0, 1.0)
     val amount = (randomIn(range) * fill).toInt()
     if (amount <= 0) return null
 

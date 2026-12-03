@@ -91,7 +91,7 @@ class WorldReserve(
       // Discarded rather than carried over: a reserve counted against a different world's treasuries is
       // not a smaller number, it is a meaningless one.
       repository.deleteAll()
-      LOG.warn { "The world reserve does not belong to this world; started again from the unminted supply" }
+      LOG.warn { "The world reserve does not belong to this world; started again from its opening balance" }
     }
 
     reset()
@@ -104,9 +104,9 @@ class WorldReserve(
   }
 
   private fun reset() {
-    balance = money.unminted
+    balance = money.reserveAtCreation
     dirty = true
-    LOG.info { "World reserve opens at ${balance.toLong()} coin(s), all of it still in the ground" }
+    LOG.info { "World reserve opens at ${balance.toLong()} coin(s)" }
   }
 
   private companion object {
