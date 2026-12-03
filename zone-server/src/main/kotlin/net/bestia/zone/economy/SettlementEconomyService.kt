@@ -45,6 +45,7 @@ class SettlementEconomyService(
   private val worldService: WorldService,
   private val clock: BestiaClock,
   private val fates: SettlementFates = SettlementFates.NONE,
+  private val priceBand: TownPriceBand = TownPriceBand(EconomyConfig()),
 ) {
 
   /** Only settlements away from their reference. A town at rest is absent, exactly as its row is. */
@@ -79,7 +80,10 @@ class SettlementEconomyService(
     val reference = referenceOf(settlement) ?: return null
     val today = clock.now().absoluteDay
 
-    return SettlementMarket(catalogue, reference, advance(settlement, reference, today), today.mod(YEAR))
+    val state = advance(settlement, reference, today)
+    val wealth = priceBand.wealthOf(state.treasury, reference.treasury)
+
+    return SettlementMarket(catalogue, reference, state, today.mod(YEAR), wealth)
   }
 
   /**

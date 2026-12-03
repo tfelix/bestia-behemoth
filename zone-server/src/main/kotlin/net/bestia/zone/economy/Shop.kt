@@ -141,7 +141,7 @@ class Shop(
 
   /** Rounded down, and never below nothing: a town pays no coin at all for something worthless. */
   private fun sellTotal(commodity: Commodity, units: Int, personal: PersonalPrice): Long {
-    val price = market.priceOf(commodity.id) * (1.0 - SPREAD) * personal.sellFactor
+    val price = market.payoutPriceOf(commodity.id) * (1.0 - SPREAD) * personal.sellFactor
     val total = (0 until units).sumOf { price / impactOf(commodity, it) }
 
     return max(0L, floor(total).toLong())
