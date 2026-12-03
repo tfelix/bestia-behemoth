@@ -16,6 +16,7 @@ import net.bestia.zone.message.OperationErrorSMSG
 import net.bestia.zone.message.OutMessageProcessor
 import net.bestia.zone.persistence.AsyncJobExecutor
 import net.bestia.zone.session.ConnectionInfoService
+import net.bestia.zone.text.TextArg
 import net.bestia.zone.text.TextRef
 import net.bestia.zone.text.TextSubject
 import net.bestia.zone.text.WorldTexts
@@ -75,7 +76,7 @@ class QuestTopicProvider(
     return when (local) {
       TELL -> ConversationNode(
         offerLineOf(offer),
-        listOf(ConversationOption(Topics.QUEST + ACCEPT, lineOf(offer, ACCEPT_SUFFIX), OptionKind.ACTION)),
+        listOf(ConversationOption(Topics.QUEST + ACCEPT, acceptLineOf(offer), OptionKind.ACTION)),
       )
 
       ACCEPT -> {
@@ -155,6 +156,13 @@ class QuestTopicProvider(
     return TextRef(title.key.replace(TITLE_SUFFIX, suffix), title.args)
   }
 
+  /** The player's answer names the level, so they know what they take on before they say yes. */
+  private fun acceptLineOf(offer: QuestOffers.Offer): TextRef {
+    val line = lineOf(offer, ACCEPT_SUFFIX)
+
+    return line.copy(args = line.args + (LEVEL_ARG to TextArg.Number(offer.plan.suggestedLevel.toLong())))
+  }
+
   private fun offerOf(speaker: Speaker): QuestOffers.Offer? {
     return offers.at(WorldTarget.townsfolk(speaker.identity))
   }
@@ -176,6 +184,8 @@ class QuestTopicProvider(
 
     /** The arg of a news plan's title that names the town the news goes to. */
     const val NEWS_GOES_TO = "to"
+
+    const val LEVEL_ARG = "level"
 
     const val TITLE_SUFFIX = "_TITLE"
     const val OFFER_SUFFIX = "_OFFER"
