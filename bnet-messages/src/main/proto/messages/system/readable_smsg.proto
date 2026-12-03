@@ -11,4 +11,6 @@ option java_outer_classname = "ReadableSmsgProto";
 message ReadableSMSG {
   uint64 source_entity_id = 1;
   TextRef text = 2;
+  /** A quest the reader may join here, such as the race for a relic at its keeper's grave. 0 for none. */
+  uint64 lead_plan_id = 3;
 }
