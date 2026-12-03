@@ -33,4 +33,8 @@ class KnownSkills(
   fun learnOrUpdate(skillId: Long, skillLevel: Int = 1) {
     availableSkills[skillId] = skillLevel
   }
+
+  fun forget(skillId: Long) {
+    availableSkills.remove(skillId)
+  }
 }
