@@ -8,6 +8,7 @@ import net.bestia.zone.account.SavePointService
 import net.bestia.zone.account.persistence.Master
 import net.bestia.zone.account.persistence.MasterRepository
 import net.bestia.zone.skill.tree.MasterSkillTreeRegistry
+import net.bestia.zone.master.skill.respec.SkillRespecs
 import net.bestia.zone.identity.ecs.Master as MasterComponent
 import net.bestia.zone.entity.ecs.Dead
 import net.bestia.zone.battle.ecs.exp.Exp
@@ -62,6 +63,7 @@ data class MasterSnapshot(
   val learnedSkills: Map<Long, Int>?,
   val honor: HonorLedger,
   val atonements: Int = 0,
+  val skillRespecs: Int = 0,
   val professions: List<Profession>,
   val warpMarks: List<Vec3L>,
   val faction: FactionMembership,
@@ -97,7 +99,7 @@ class MasterEntityPersister(
   override val reads: ComponentClassSet = setOf(
     MasterComponent::class, Position::class, Level::class, Exp::class, SkillPoints::class,
     StatusPoints::class, BaseStatusValues::class, Health::class, Mana::class, Dead::class, KnownSkills::class,
-    Honor::class, Professions::class, WarpMarks::class, WorkExpLedger::class, FactionMembership::class, PersistAndRemove::class,
+    Honor::class, SkillRespecs::class, Professions::class, WarpMarks::class, WorkExpLedger::class, FactionMembership::class, PersistAndRemove::class,
   )
 
   override fun supports(world: World, id: EntityId): Boolean =
@@ -132,6 +134,7 @@ class MasterEntityPersister(
       learnedSkills = world.get(id, KnownSkills::class)?.levels(),
       honor = world.get(id, Honor::class)?.ledger ?: HonorLedger(),
       atonements = world.get(id, Honor::class)?.atonements ?: 0,
+      skillRespecs = world.get(id, SkillRespecs::class)?.count ?: 0,
       professions = world.get(id, Professions::class)?.held.orEmpty(),
       warpMarks = world.get(id, WarpMarks::class)?.spots.orEmpty(),
       faction = world.get(id, FactionMembership::class) ?: FactionMembership(),
@@ -174,6 +177,7 @@ class MasterEntityPersister(
       master.honorDebt = snap.honor.debt
       master.honorLastLossAt = snap.honor.lastLossAt
       master.atonements = snap.atonements
+      master.skillRespecs = snap.skillRespecs
       master.professions = Profession.stored(snap.professions)
       master.warpMarks = WarpMarks.encode(snap.warpMarks)
       master.faction = snap.faction.faction
