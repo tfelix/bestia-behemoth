@@ -27,15 +27,24 @@ class WorldSizingTest {
   }
 
   @Test
-  fun `the deposit floor makes every small world hold the same gold`() {
-    // Three guaranteed deposits that may not be drawn empty outweigh the abundance well past 128 km, so
-    // below that threshold gold is not what decides how big a world should be. A closed-form inverse
-    // would answer confidently here and be wrong.
+  fun `the lode floor makes every small world hold the same gold`() {
+    // The lode floor outweighs the abundance up to about 157 km, so below that gold is not what decides
+    // how big a world should be. A closed-form inverse would answer confidently here and be wrong.
     assertEquals(
       sizing.playersSupportedByEdgeKm(64.0),
       sizing.playersSupportedByEdgeKm(GENESIS_KM),
-      "the guaranteed deposits stopped dominating somewhere below 128 km"
+      "the lode floor stopped dominating somewhere below 128 km"
     )
+  }
+
+  @Test
+  fun `the suggested edges match the published table`() {
+    // 300 players is left out: the floor carries them on any world up to 157 km, so the search answers 1 km.
+    val expected = mapOf(1_000 to 287, 1_600 to 363, 5_000 to 641, 10_000 to 907)
+
+    for ((players, edgeKm) in expected) {
+      assertEquals(edgeKm, sizing.suggestedEdgeKm(players), "suggested edge for $players players")
+    }
   }
 
   @Test
