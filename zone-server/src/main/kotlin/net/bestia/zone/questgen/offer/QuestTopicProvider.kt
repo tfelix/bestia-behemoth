@@ -2,6 +2,8 @@ package net.bestia.zone.questgen.offer
 
 import net.bestia.worldgen.pop.Kinship
 import net.bestia.zone.chronicle.LivingChronicle
+import net.bestia.zone.fact.FactService
+import net.bestia.zone.fact.FactSource
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.identity.MasterEntityResolver
 import net.bestia.zone.identity.ecs.Master
@@ -44,6 +46,7 @@ class QuestTopicProvider(
   private val relics: Relics,
   private val world: WorldView,
   private val texts: WorldTexts,
+  private val facts: FactService,
   private val config: QuestgenConfig,
   private val masters: MasterEntityResolver = MasterEntityResolver(sessions),
 ) : DialogTopicProvider {
@@ -74,10 +77,13 @@ class QuestTopicProvider(
     val offer = offerOf(speaker) ?: return null
 
     return when (local) {
-      TELL -> ConversationNode(
-        offerLineOf(offer),
-        listOf(ConversationOption(Topics.QUEST + ACCEPT, acceptLineOf(offer), OptionKind.ACTION)),
-      )
+      TELL -> {
+        facts.learnAsPlayed(asker.accountId, offer.clue, FactSource.TOWNSFOLK)
+        ConversationNode(
+          offerLineOf(offer),
+          listOf(ConversationOption(Topics.QUEST + ACCEPT, acceptLineOf(offer), OptionKind.ACTION)),
+        )
+      }
 
       ACCEPT -> {
         accept(asker, offer)

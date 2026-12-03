@@ -1,6 +1,8 @@
 package net.bestia.zone.questgen
 
 import net.bestia.zone.chronicle.LivingChronicle
+import net.bestia.zone.fact.FactService
+import net.bestia.zone.fact.FactSource
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.ecs.core.testWorld
@@ -72,7 +74,9 @@ class QuestTopicProviderTest {
   private val texts = WorldTexts(mockk())
   private val returns = mockk<QuestReturns> { every { handOver(any(), any(), any()) } returns null }
 
-  private val provider = QuestTopicProvider(offers, sessions, jobs, out, returns, relics, view, texts, QuestgenConfig(), masters)
+  private val facts = mockk<FactService>(relaxed = true)
+
+  private val provider = QuestTopicProvider(offers, sessions, jobs, out, returns, relics, view, texts, facts, QuestgenConfig(), masters)
 
   @Test
   fun `in the artifact's home town a head of household takes it back from the master who carries it`() {
@@ -113,6 +117,7 @@ class QuestTopicProviderTest {
     val accept = told.options.single()
     assertEquals(OptionKind.ACTION, accept.kind)
     assertEquals(TextArg.Number(80), accept.line.args["level"], "the answer says how hard the quest is")
+    verify { facts.learnAsPlayed(ACCOUNT, QuestOffers.clueOf(PLAN_ID), FactSource.TOWNSFOLK) }
 
     every { offers.accept(MASTER, PLAN_ID) } returns null
     assertNotNull(provider.nodeFor(ASKER, giver, accept.topicId))
