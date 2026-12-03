@@ -53,4 +53,4 @@ armor-types: [CLOTH, LIGHT, MEDIUM, HEAVY]
 loot:
   - { item: soft_fur, chance: 1500 }
   - { item: wild_herb, chance: 1500 }
-  - { item: gold_coin, chance: 800 }
+  - { item: rough_gem, chance: 800 }

@@ -52,5 +52,5 @@ armor-types: [CLOTH, LIGHT, MEDIUM, HEAVY]
 loot:
   - { item: raw_meat, chance: 3000 }
   - { item: log, chance: 2000 }
-  - { item: gold_coin, chance: 1500 }
+  - { item: rough_gem, chance: 1500 }
   - { item: iron_ore, chance: 1000 }
