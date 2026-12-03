@@ -1,7 +1,6 @@
 package net.bestia.zone.crafting
 
 import net.bestia.zone.entity.GameMetrics
-import net.bestia.zone.entity.GameMetrics.CoinSource
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.bnet.proto.OperationErrorProto.OpError
 import net.bestia.bnet.proto.OperationSuccessProto.OpSuccess
@@ -19,6 +18,8 @@ import net.bestia.zone.item.ecs.Inventory
 import net.bestia.zone.item.enchant.HeldItemEnchantment
 import net.bestia.zone.item.ecs.ItemTemplateRegistry
 import net.bestia.zone.economy.CoinReserve
+import net.bestia.zone.economy.EconomyConfig
+import net.bestia.zone.economy.MintYield
 import net.bestia.zone.economy.CommodityItems
 import net.bestia.zone.item.ecs.ObtainItemIntent
 import net.bestia.zone.movement.ecs.Position
@@ -100,6 +101,7 @@ class CraftingService(
   private val stationStates: StationStateSender,
   private val workExp: WorkExpService,
   private val recycling: ItemRecycling,
+  private val mintYield: MintYield = MintYield(EconomyConfig()),
   private val metrics: GameMetrics = GameMetrics(),
   private val clock: Clock = Clock.systemUTC(),
   private val random: Random = Random.Default,
@@ -233,10 +235,8 @@ class CraftingService(
   fun produceFromStation(world: World, workerId: EntityId, crafter: Crafters.Crafter, recipe: Recipe): OpError? {
     refusalToQueue(crafter, recipe)?.let { return it }
 
-    val minted = mintedBy(recipe)
-    if (minted > 0 && reserve.available() < minted) return OpError.CRAFT_WORLD_OUT_OF_GOLD
-
     val known = crafter.skills
+    val mint = mintOf(recipe, known)
     val accountId = world.get(workerId, Account::class)?.accountId
     val masterId = crafter.master.masterId
     val chance = bonuses.successChance(known, recipe, attributesOf(world, workerId), itemLevel = outputLevelOf(recipe) ?: 0)
@@ -245,7 +245,7 @@ class CraftingService(
       val provenance = ItemProvenance(crafterName = crafter.master.name, worldName = worldService.record.name)
       val roll = rollOutput(recipe, known, GloriaGrace.rollChanceBonusOf(world, workerId))
       succeed(
-        world, workerId, accountId, masterId, crafter.playerBestiaId, recipe, null, minted, chance, roll, provenance,
+        world, workerId, accountId, masterId, crafter.playerBestiaId, recipe, null, mint, chance, roll, provenance,
         craftSecondsFor(crafter, recipe)
       )
     } else {
@@ -361,12 +361,7 @@ class CraftingService(
       return refuse(accountId, OpError.CRAFT_ITEM_TOO_ADVANCED)
     }
 
-    // Before the inputs are spent, because they are never returned: a mint refused after the bar is gone
-    // would take the gold out of the world without putting it back in the reserve.
-    val minted = mintedBy(recipe)
-    if (minted > 0 && reserve.available() < minted) {
-      return refuse(accountId, OpError.CRAFT_WORLD_OUT_OF_GOLD)
-    }
+    val mint = mintOf(recipe, known)
 
     val inputs = required(recipe)
     val taken = takeInputs(inventory, inputs) ?: return refuse(accountId, OpError.CRAFT_MISSING_MATERIALS)
@@ -391,7 +386,7 @@ class CraftingService(
       val applied = world.modify(entityId) { id ->
         if (succeeded) {
           succeed(
-            this, id, accountId, masterId, playerBestiaId, recipe, target, minted, chance, roll, provenance,
+            this, id, accountId, masterId, playerBestiaId, recipe, target, mint, chance, roll, provenance,
             crafting.totalSeconds,
           )
         } else {
@@ -428,7 +423,7 @@ class CraftingService(
     playerBestiaId: PlayerBestiaId?,
     recipe: Recipe,
     target: TargetState?,
-    minted: Int,
+    mint: Mint?,
     chance: Float,
     roll: ItemRoll?,
     provenance: ItemProvenance,
@@ -446,15 +441,14 @@ class CraftingService(
           entityId,
           ObtainItemIntent.CreateItemIntent(
             itemId = output.itemId,
-            amount = output.amount,
+            amount = mint?.struck ?: output.amount,
             roll = roll,
             provenance = provenance
           )
         )
 
-        // Charged even if the grant overflows onto the ground: the coin exists in the world either way,
-        // and the reserve is a count of the world's coin rather than of anybody's pack.
-        if (minted > 0) reserve.charge(minted.toDouble(), CoinSource.MINT)
+        // Booked even if the grant overflows onto the ground: the coin exists in the world either way.
+        mint?.let { reserve.mint(goldValue = it.goldValue.toDouble(), struck = it.struck.toDouble()) }
       }
 
       RecipeEffect.ADD_SLOT -> applyToTarget(inventory, masterId, playerBestiaId, target!!.withSlots(target.slots + 1))
@@ -665,18 +659,24 @@ class CraftingService(
     recipe.output?.let { itemTemplates.baseLevelOf(it.itemId) }
 
   /**
-   * Coin this recipe would strike, or zero for the ones that make things rather than money.
+   * The coin a mint strikes for this crafter, or null for a recipe that makes things rather than money.
    *
-   * Recognised by the output being the coin item rather than by naming the recipe, so a second mint - a
-   * different denomination, a faction's own coin - is drawn from the reserve without anybody remembering
-   * to add it here.
+   * Recognised by the output being the coin item rather than by naming the recipe, so a second mint - a different
+   * denomination, a faction's own coin - is booked against the ground without anybody remembering to add it here.
+   * The recipe's output is the bar's whole gold; the crafter's level of the recipe's skill decides how much of it
+   * becomes coin.
    */
-  private fun mintedBy(recipe: Recipe): Int {
-    val output = recipe.output ?: return 0
-    val coin = commodities.coinItemId() ?: return 0
+  private fun mintOf(recipe: Recipe, known: KnownSkills?): Mint? {
+    val output = recipe.output ?: return null
+    val coin = commodities.coinItemId() ?: return null
+    if (output.itemId != coin) return null
 
-    return if (output.itemId == coin) output.amount else 0
+    val mintingLevel = known?.levelOf(recipe.requiredSkillId) ?: 0
+
+    return Mint(goldValue = output.amount, struck = mintYield.coinsFrom(output.amount, mintingLevel))
   }
+
+  private class Mint(val goldValue: Int, val struck: Int)
 
   private fun holdsInputs(recipe: Recipe, inventory: Inventory): Boolean =
     required(recipe).all { (itemId, amount) -> heldAmount(inventory, itemId) >= amount }

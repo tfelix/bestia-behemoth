@@ -41,7 +41,7 @@ class GameMetrics(private val registry: MeterRegistry = SimpleMeterRegistry()) {
     /** A settlement's treasury drifting toward its reference, and its trade beyond the map. */
     SETTLEMENT,
 
-    /** A player striking coin from a gold bar. */
+    /** The gold a mint does not recover as coin. */
     MINT,
 
     /** An auction listing fee. */

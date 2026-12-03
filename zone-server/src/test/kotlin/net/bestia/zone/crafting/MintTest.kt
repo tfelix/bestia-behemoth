@@ -1,6 +1,5 @@
 package net.bestia.zone.crafting
 
-import net.bestia.bnet.proto.OperationErrorProto.OpError
 import net.bestia.zone.crafting.CraftingFixture.Companion.COIN_ITEM_ID
 import net.bestia.zone.crafting.CraftingFixture.Companion.INPUT_ITEM
 import net.bestia.zone.crafting.CraftingFixture.Companion.SKILL_ID
@@ -12,80 +11,77 @@ import net.bestia.zone.economy.CoinReserve
 import net.bestia.zone.entity.GameMetrics.CoinSource
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
-import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 
 /**
- * Minting is the only way coin enters the world, so it is the one craft that can be refused because the
- * world itself has run out - and the one whose output has to be taken off the reserve rather than made.
+ * A mint strikes the gold of the bar itself: the Minting level decides how much of it becomes coin, and the waste goes
+ * to the world reserve. Nothing about it waits on the reserve.
  */
 class MintTest {
 
   private val mint = recipe(
     id = 1,
     identifier = "GOLD_COIN",
-    output = Recipe.ItemStack(itemId = COIN_ITEM_ID, amount = COINS),
+    output = Recipe.ItemStack(itemId = COIN_ITEM_ID, amount = BAR_GOLD),
     inputs = listOf(Recipe.ItemStack(itemId = INPUT_ITEM, amount = 1)),
   )
 
   @Test
-  fun `minting takes its coin off the reserve`() {
-    val purse = CountingReserve(balance = COINS * 4.0)
+  fun `a novice minter recovers sixty percent and the reserve takes the waste`() {
+    val purse = CountingReserve()
     val fixture = CraftingFixture(listOf(mint), reserve = purse)
-    val crafter = minter(fixture)
+    val crafter = minter(fixture, mintingLevel = 1)
 
     fixture.service.resolve(fixture.world, crafter, Crafting(recipeId = mint.id, targetUniqueId = 0, totalSeconds = 1f))
 
-    assertEquals(COINS.toDouble(), purse.charged, "the coin was struck without being taken off the reserve")
-    val granted = fixture.world.get(crafter, ObtainItemIntent.CreateItemIntent::class)
-    assertNotNull(granted)
-    assertEquals(COINS, granted!!.amount)
+    assertEquals(6_000, fixture.world.get(crafter, ObtainItemIntent.CreateItemIntent::class)!!.amount)
+    assertEquals(listOf(BAR_GOLD.toDouble() to 6_000.0), purse.mints)
   }
 
   @Test
-  fun `a world with no gold left refuses, and the bar survives`() {
-    val purse = CountingReserve(balance = COINS - 1.0)
+  fun `a master minter recovers the whole bar`() {
+    val purse = CountingReserve()
     val fixture = CraftingFixture(listOf(mint), reserve = purse)
-    val crafter = minter(fixture)
+    val crafter = minter(fixture, mintingLevel = 5)
 
     fixture.service.resolve(fixture.world, crafter, Crafting(recipeId = mint.id, targetUniqueId = 0, totalSeconds = 1f))
 
-    assertNull(
-      fixture.world.get(crafter, ObtainItemIntent.CreateItemIntent::class),
-      "coin was minted out of a reserve that could not cover it"
-    )
-    // Inputs are spent before the roll and never returned, so the refusal has to come first - otherwise
-    // the bar's gold leaves the world without going back to the reserve and the supply quietly shrinks.
-    assertEquals(
-      BARS_HELD,
-      fixture.inventoryOf(crafter).getItems().single { it.itemId == INPUT_ITEM }.amount,
-      "a bar was consumed by a mint that was refused"
-    )
-    assertEquals(0.0, purse.charged)
+    assertEquals(BAR_GOLD, fixture.world.get(crafter, ObtainItemIntent.CreateItemIntent::class)!!.amount)
+    assertEquals(listOf(BAR_GOLD.toDouble() to BAR_GOLD.toDouble()), purse.mints)
+  }
+
+  @Test
+  fun `an empty reserve does not stop a mint`() {
+    val purse = CountingReserve(balance = 0.0)
+    val fixture = CraftingFixture(listOf(mint), reserve = purse)
+    val crafter = minter(fixture, mintingLevel = 1)
+
+    fixture.service.resolve(fixture.world, crafter, Crafting(recipeId = mint.id, targetUniqueId = 0, totalSeconds = 1f))
+
+    assertNotNull(fixture.world.get(crafter, ObtainItemIntent.CreateItemIntent::class), "the mint waited on the reserve")
   }
 
   @Test
   fun `an ordinary craft never touches the reserve`() {
     val forge = recipe(id = 2, identifier = "PRODUCE_ONE")
-    val purse = CountingReserve(balance = 0.0)
+    val purse = CountingReserve()
     val fixture = CraftingFixture(listOf(forge), reserve = purse)
-    val crafter = minter(fixture)
+    val crafter = minter(fixture, mintingLevel = 1)
 
     fixture.service.resolve(fixture.world, crafter, Crafting(recipeId = forge.id, targetUniqueId = 0, totalSeconds = 1f))
 
-    assertNotNull(
-      fixture.world.get(crafter, ObtainItemIntent.CreateItemIntent::class),
-      "an empty reserve blocked a craft that makes no money"
-    )
+    assertNotNull(fixture.world.get(crafter, ObtainItemIntent.CreateItemIntent::class))
+    assertEquals(emptyList<Pair<Double, Double>>(), purse.mints)
     assertEquals(0.0, purse.charged)
   }
 
-  private fun minter(fixture: CraftingFixture): Long {
-    return fixture.givenCrafter(items = listOf(stack(INPUT_ITEM, BARS_HELD)), knownSkills = mapOf(SKILL_ID to 1))
+  private fun minter(fixture: CraftingFixture, mintingLevel: Int): Long {
+    return fixture.givenCrafter(items = listOf(stack(INPUT_ITEM, INPUTS_HELD)), knownSkills = mapOf(SKILL_ID to mintingLevel))
   }
 
-  private class CountingReserve(private val balance: Double) : CoinReserve {
+  private class CountingReserve(private val balance: Double = 1e9) : CoinReserve {
     var charged: Double = 0.0
+    val mints = mutableListOf<Pair<Double, Double>>()
 
     override fun available(): Double {
       return balance
@@ -94,12 +90,16 @@ class MintTest {
     override fun charge(coins: Double, source: CoinSource) {
       charged += coins
     }
+
+    override fun mint(goldValue: Double, struck: Double) {
+      mints += goldValue to struck
+    }
   }
 
   private companion object {
-    const val COINS = 10_000
+    const val BAR_GOLD = 10_000
 
-    /** More than one craft needs, so "the bar survives" is about the refusal and not about the stack. */
-    const val BARS_HELD = 4
+    /** Enough for the ordinary recipe too, which takes more than a mint's single bar. */
+    const val INPUTS_HELD = 4
   }
 }

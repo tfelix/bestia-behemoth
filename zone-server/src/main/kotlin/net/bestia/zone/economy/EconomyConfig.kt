@@ -24,4 +24,13 @@ data class EconomyConfig(
 
   /** Coin the supply must stretch to per concurrent player, held and unmined together. */
   val coinsPerPlayer: Long = 1_000_000,
-)
+
+  val mint: Mint = Mint(),
+) {
+
+  /** Share of a bar's gold that becomes coin is `recoveryBase + recoveryPerLevel × Minting level`, at most all. */
+  data class Mint(
+    val recoveryBase: Double = 0.5,
+    val recoveryPerLevel: Double = 0.1,
+  )
+}

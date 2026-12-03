@@ -16,6 +16,12 @@ interface CoinReserve {
 
   /** Moves [coins] out of the reserve, or back into it when negative, on behalf of [source]. */
   fun charge(coins: Double, source: CoinSource)
+
+  /**
+   * Books a bar of [goldValue] coins' worth of gold leaving the ground, [struck] of it as coin. The rest is the
+   * mint's waste, and the reserve takes it in.
+   */
+  fun mint(goldValue: Double, struck: Double)
 }
 
 /**
@@ -31,5 +37,8 @@ class UnlimitedReserve : CoinReserve {
   }
 
   override fun charge(coins: Double, source: CoinSource) {
+  }
+
+  override fun mint(goldValue: Double, struck: Double) {
   }
 }
