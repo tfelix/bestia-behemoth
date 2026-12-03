@@ -49,9 +49,6 @@ class QuestOffers(
   /** Read on the tick by the conversation, written off it by [refresh]. */
   private val byStart = ConcurrentHashMap<WorldTarget, Offer>()
 
-  /** The running quests whose artifact a town wants back, by the town. Read on the tick. */
-  private val byHome = ConcurrentHashMap<Int, Offer>()
-
   /** Plans a master may join further along, by the grave that lies on their way. Read on the tick. */
   private val byGrave = ConcurrentHashMap<WorldTarget, Offer>()
 
@@ -69,11 +66,6 @@ class QuestOffers(
 
   fun isHeldBy(planId: Long, masterId: Long): Boolean {
     return holdersByPlan[planId]?.contains(masterId) == true
-  }
-
-  /** The running quest that ends with something brought to [settlement], if there is one. */
-  fun broughtTo(settlement: Int): Offer? {
-    return byHome[settlement]
   }
 
   /** Reads again what can be picked up. Called whenever a plan starts or stops being offered. */
@@ -95,12 +87,6 @@ class QuestOffers(
       .associate { stored -> stored.id to stored.questId?.let(quests::holdersOf).orEmpty() }
     holdersByPlan.keys.retainAll(holders.keys)
     holdersByPlan.putAll(holders)
-
-    val awaited = plans.findAllByState(StoredQuestPlan.State.RUNNING)
-      .mapNotNull { stored -> stored.plan.broughtTo?.let { it to Offer(stored.id, stored.plan) } }
-      .toMap()
-    byHome.keys.retainAll(awaited.keys)
-    byHome.putAll(awaited)
   }
 
   /**
