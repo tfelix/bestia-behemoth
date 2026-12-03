@@ -22,6 +22,8 @@ import net.bestia.zone.townsfolk.perception.SettlementWork
 import net.bestia.zone.townsfolk.ecs.IndoorRegistry
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.ai.domain.AiDomainCatalogue
+import net.bestia.zone.battle.attack.AttackExecutionService
+import net.bestia.zone.townsfolk.domain.action.ApproachThiefActionTemplate
 import net.bestia.zone.townsfolk.domain.action.BuyFoodActionTemplate
 import net.bestia.zone.townsfolk.domain.action.CollectStockActionTemplate
 import net.bestia.zone.townsfolk.domain.action.DeliverStockActionTemplate
@@ -37,6 +39,7 @@ import net.bestia.zone.townsfolk.domain.action.GoToWorkActionTemplate
 import net.bestia.zone.townsfolk.domain.action.LoiterActionTemplate
 import net.bestia.zone.townsfolk.domain.action.ShelterAtDoorActionTemplate
 import net.bestia.zone.townsfolk.domain.action.SleepAtHomeActionTemplate
+import net.bestia.zone.townsfolk.domain.action.StrikeThiefActionTemplate
 import net.bestia.zone.townsfolk.domain.action.WorkShiftActionTemplate
 import net.bestia.zone.townsfolk.domain.action.TendLanternsActionTemplate
 
@@ -112,6 +115,21 @@ object TownsfolkDomain : AiDomainCatalogue {
 
   /** The doorway picked to run for, held until the fight is over so nobody dithers mid-street. */
   val SHELTER_DOOR = StateKey<Vec3L>("shelterDoor", observed = true)
+
+  /**
+   * Who a guard strikes for a theft it saw: the thief's bestia, or the thief. Written and cleared by
+   * [net.bestia.zone.townsfolk.perception.ThiefSense] on every sweep, so the thief leaving town ends the chase.
+   */
+  val THIEF_ID = StateKey<Long>("thiefId", observed = true)
+
+  /** Where [THIEF_ID] stands, as of the last sweep. */
+  val THIEF_POSITION = StateKey<Vec3L>("thiefPosition", observed = true)
+
+  /**
+   * The thief stopped. A *planning* device, as [SHELTERED] is, and never written: nothing a guard does ends the
+   * chase for good, the thief leaving town or the warrant running out does. See [Goals.APPREHEND_THIEF].
+   */
+  val THIEF_STOPPED = StateKey<Boolean>("thiefStopped", retain = Blackboard.PERMANENT)
 
   /** Where a meal can be had, from [net.bestia.zone.townsfolk.perception.SettlementSense]. */
   val MEAL_POSITION = StateKey<Vec3L>("mealPosition", observed = true, retain = Blackboard.PERMANENT)
@@ -488,6 +506,20 @@ object TownsfolkDomain : AiDomainCatalogue {
     )
 
     /**
+     * The thief this guard saw stealing from the temple, while the thief is in town.
+     *
+     * Above sleep and meals: a guard on duty drops everything for it. Below [TAKE_SHELTER] in rank only on paper,
+     * because a guard holds its ground and so never shelters. Available only with a target, for [WORK_SHIFT]'s
+     * reason: a goal without a plan freezes the agent.
+     */
+    val APPREHEND_THIEF = Goal(
+      name = "ApprehendThief",
+      priority = priority(base = 98f),
+      availability = Precondition { s -> s.get(THIEF_ID) != null && s.get(THIEF_POSITION) != null },
+      desiredState = listOf(Preconditions.equalTo(THIEF_STOPPED, true)),
+    )
+
+    /**
      * A meal, once hunger says so.
      *
      * A hungry villager breaks off what they are doing and walks to the vendor, which is the behaviour
@@ -624,6 +656,7 @@ object TownsfolkDomain : AiDomainCatalogue {
     )
 
     val ALL = listOf(
+      APPREHEND_THIEF,
       EAT,
       GO_HOME,
       LOITER,
@@ -644,6 +677,7 @@ object TownsfolkDomain : AiDomainCatalogue {
     val indoors: IndoorRegistry,
     val work: SettlementWork,
     val production: TownsfolkProduction,
+    val attacks: AttackExecutionService,
   )
 
   private val TEMPLATE_FACTORIES: Map<String, (Collaborators) -> ActionTemplate> = mapOf(
@@ -664,6 +698,8 @@ object TownsfolkDomain : AiDomainCatalogue {
     "sleepAtHome" to { _ -> SleepAtHomeActionTemplate() },
     "workShift" to { c -> WorkShiftActionTemplate(c.work, c.production) },
     "tendLanterns" to { c -> TendLanternsActionTemplate(c.locomotion) },
+    "approachThief" to { c -> ApproachThiefActionTemplate(c.locomotion) },
+    "strikeThief" to { c -> StrikeThiefActionTemplate(c.attacks) },
   )
 
   override val actionIds: Set<String> get() = TEMPLATE_FACTORIES.keys

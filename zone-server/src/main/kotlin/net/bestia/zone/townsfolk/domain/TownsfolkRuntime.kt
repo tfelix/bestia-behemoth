@@ -1,5 +1,6 @@
 package net.bestia.zone.townsfolk.domain
 
+import net.bestia.zone.battle.attack.AttackExecutionService
 import net.bestia.zone.ai.bt.Locomotion
 import net.bestia.zone.ai.core.action.ActionResolver
 import net.bestia.zone.ai.core.state.Blackboard
@@ -20,8 +21,8 @@ import net.bestia.zone.townsfolk.ecs.Townsfolk
 /**
  * Builds townspeople out of [TownsfolkDomain].
  *
- * Needs only navigation, where the creatures' runtime needs both attack pathways as well - which is the
- * seam earning its keep: townsfolk do not fight, so nothing about them reaches the battle system.
+ * Needs navigation, and of the battle system only the plain swing: a guard strikes a thief it saw, and that is
+ * the only fighting townsfolk do. Skills and held weapons stay with the creatures' runtime.
  */
 @Service
 class TownsfolkRuntime(
@@ -29,6 +30,7 @@ class TownsfolkRuntime(
   private val indoors: IndoorRegistry,
   private val work: SettlementWork,
   private val production: TownsfolkProduction,
+  private val attacks: AttackExecutionService,
   /** Where wandering draws from. Defaulted for the server; a test passes a seed to pin a walk. */
   random: Random = Random.Default,
 ) : AiDomainRuntime {
@@ -56,7 +58,7 @@ class TownsfolkRuntime(
   override fun resolver(profile: AiProfile): ActionResolver {
     return TownsfolkDomain.resolver(
       profile.actionIds,
-      TownsfolkDomain.Collaborators(locomotion, indoors, work, production),
+      TownsfolkDomain.Collaborators(locomotion, indoors, work, production, attacks),
     )
   }
 
