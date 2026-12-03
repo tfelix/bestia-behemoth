@@ -7,7 +7,8 @@ import jakarta.persistence.Table
 
 /**
  * A treasure cache somebody has dug at. The cache itself is the world generator's; this row is only how far the
- * trench above it got, and whether it was opened. An opened cache is gone for good.
+ * trench above it got, and whether it was opened. An opened cache is gone for good, unless its relic was
+ * destroyed: then the relic lies in it again, alone.
  *
  * The two versions guard against a row outliving the world it was dug in, as `HeldWaterChunk`'s do.
  */
@@ -36,4 +37,8 @@ class DugTreasureCache(
 
   @Column(name = "pipeline_version", nullable = false)
   var pipelineVersion: Long = 0,
+
+  /** Its loot was taken once. A cache reburied for its relic gives the relic and nothing else. */
+  @Column(nullable = false)
+  var emptied: Boolean = false,
 )
