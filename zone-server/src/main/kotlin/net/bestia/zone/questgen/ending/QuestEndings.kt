@@ -4,6 +4,9 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.worldgen.core.ActorType
 import net.bestia.worldgen.core.EventKind
 import net.bestia.zone.chronicle.WorldFactRecordedEvent
+import net.bestia.zone.fact.FactRef
+import net.bestia.zone.fact.FactService
+import net.bestia.zone.fact.FactSource
 import net.bestia.zone.persistence.afterCommit
 import net.bestia.zone.quest.QuestService
 import net.bestia.zone.quest.QuestStageDoneEvent
@@ -28,6 +31,7 @@ class QuestEndings(
   private val offers: QuestOffers,
   private val rewards: QuestRewards,
   private val news: NewsArrivals,
+  private val facts: FactService,
   private val config: QuestgenConfig,
 ) {
 
@@ -42,7 +46,9 @@ class QuestEndings(
         val questId = plan.questId
         val finderIsInQuest = questId != null && finder != null && finder.masterId in quests.holdersOf(questId)
         if (questId != null) {
-          quests.supersede(questId, finder?.masterId, finder?.name ?: "")
+          val losers = quests.supersede(questId, finder?.masterId, finder?.name ?: "")
+          // Who was faster is a lead too: the losers learn what became of the artifact, and so who to ask for it.
+          losers.forEach { facts.learn(it, FactRef(FactRef.Subject.ARTIFACT, artifact.index.toLong(), FactRef.Aspect.FATE), FactSource.REWARD) }
         }
         // A finder who is in the quest ends the plan with their last step, which may still be ahead.
         if (!finderIsInQuest && plan.state != State.ENDED) {
