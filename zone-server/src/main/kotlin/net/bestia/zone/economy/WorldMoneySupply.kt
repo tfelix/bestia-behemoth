@@ -31,7 +31,7 @@ class WorldMoneySupply(
   private var cachedGround: Double? = null
 
   @Volatile
-  private var cachedWeight: Double? = null
+  private var cachedWeights: Map<Int, Double>? = null
 
   /** Coin the gold in the ground mints, at Minting's full recovery. */
   val groundCoins: Double
@@ -60,7 +60,12 @@ class WorldMoneySupply(
     }
 
   override fun treasuryFor(population: Int, wealth: Double): Double {
-    return shareOf(treasuryHoldings, weightOf(population, wealth), totalWeight())
+    return shareOf(treasuryHoldings, weightOf(population, wealth), weights().values.sum())
+  }
+
+  /** Every settlement with a treasury: an economy marker, and somebody living there. */
+  fun economyTowns(): Set<Int> {
+    return weights().keys
   }
 
   private fun countGround(): Double {
@@ -82,18 +87,18 @@ class WorldMoneySupply(
     return ResourceType.entries.getOrNull(attribute(DepositChannels.TYPE).toInt())
   }
 
-  private fun totalWeight(): Double {
-    return cachedWeight ?: synchronized(this) {
-      cachedWeight ?: sumWeights().also { cachedWeight = it }
+  private fun weights(): Map<Int, Double> {
+    return cachedWeights ?: synchronized(this) {
+      cachedWeights ?: weighTowns().also { cachedWeights = it }
     }
   }
 
   /**
-   * Summed over the settlements [SettlementEconomyService.referenceOf] will actually answer for - an
-   * economy marker, and somebody living there. A share taken against a wider total would allocate coin
-   * to a town no player can ever trade in, and the treasuries would then not sum to [treasuryHoldings].
+   * Over the settlements [SettlementEconomyService.referenceOf] will actually answer for - an economy marker,
+   * and somebody living there. A share taken against a wider total would allocate coin to a town no player can
+   * ever trade in, and the treasuries would then not sum to [treasuryHoldings].
    */
-  private fun sumWeights(): Double {
+  private fun weighTowns(): Map<Int, Double> {
     val features = worldService.generated.world.features.all()
 
     val withEconomy = features
@@ -101,28 +106,29 @@ class WorldMoneySupply(
       .filter { it.kind == FeatureKind.SETTLEMENT_ECONOMY }
       .mapNotNullTo(HashSet()) { runCatching { it.attribute(EconomyChannels.INDEX).toInt() }.getOrNull() }
 
-    var total = 0.0
+    val weights = HashMap<Int, Double>()
     for (feature in features) {
       if (feature !is PointMarker || feature.kind != FeatureKind.SETTLEMENT_HISTORY) continue
 
       // A marker missing its channels costs that settlement its share rather than failing the boot, which
       // is `SettlementSiteIndex.build`'s reasoning for a hand-built feature in a test.
       runCatching {
-        if (feature.attribute(HistoryChannels.INDEX).toInt() !in withEconomy) return@runCatching
+        val index = feature.attribute(HistoryChannels.INDEX).toInt()
+        if (index !in withEconomy) return@runCatching
 
         val population = feature.attribute(HistoryChannels.POPULATION).toInt()
-        if (population > 0) total += weightOf(population, feature.attribute(HistoryChannels.WEALTH))
+        if (population > 0) weights[index] = weightOf(population, feature.attribute(HistoryChannels.WEALTH))
       }
     }
 
-    return total
+    return weights
   }
 
   @EventListener
   @Order(WorldRecreatedEvent.ListenerOrder.MONEY_SUPPLY)
   fun handleWorldRecreated(event: WorldRecreatedEvent) {
     cachedGround = null
-    cachedWeight = null
+    cachedWeights = null
   }
 
   companion object {

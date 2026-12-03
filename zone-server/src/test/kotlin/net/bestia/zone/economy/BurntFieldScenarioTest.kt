@@ -81,6 +81,7 @@ class BurntFieldScenarioTest {
     sites = sites,
     money = PerResidentTreasury(),
     reserve = UnlimitedReserve(),
+    treasuries = SettlementTreasuries(mockk(relaxed = true), worldService, mockk(relaxed = true)),
     repository = repository,
     asyncJobExecutor = asyncJobExecutor,
     worldService = worldService,

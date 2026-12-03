@@ -48,6 +48,7 @@ class ShopSettlementTest {
     sites = sites,
     money = PerResidentTreasury(),
     reserve = UnlimitedReserve(),
+    treasuries = SettlementTreasuries(mockk(relaxed = true), worldService, mockk(relaxed = true)),
     repository = repository,
     asyncJobExecutor = mockk<AsyncJobExecutor>().also {
       every { it.submit(any(), any()) } answers { secondArg<() -> Unit>().invoke() }

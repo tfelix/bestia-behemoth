@@ -74,8 +74,8 @@ class Shop(
    * Every line priced on its own, and the treasury checked against the **balance** alone: only the
    * difference changes hands, so a town with an empty purse can still take grain in exchange for flour.
    *
-   * Only an empty purse refuses. A town takes any amount of coin, and what it holds above its reference
-   * drains back to the world reserve - see `EconomyStep` - so the goods on offer are the only limit on buying.
+   * Only an empty purse refuses. A town takes any amount of coin, and [TreasuryDirector] spreads a surplus to
+   * the other towns and the world reserve, so the goods on offer are the only limit on buying.
    */
   fun quoteBasket(lines: List<BasketLine>, personal: PersonalPrice = PersonalPrice.NEUTRAL): BasketQuote {
     val lineCoins = ArrayList<Long>(lines.size)

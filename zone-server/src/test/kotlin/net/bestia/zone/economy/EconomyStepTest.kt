@@ -43,12 +43,7 @@ class EconomyStepTest {
     val looked = walk(LedgerState(treasury = village.treasury, lastStepDay = START), days = 90)
 
     assertTrue(
-      looked.isNegligible(
-        stockTolerance = 1e-3,
-        priceTolerance = 1e-6,
-        treasuryReference = village.treasury,
-        treasuryTolerance = 1e-9,
-      ),
+      looked.isNegligible(stockTolerance = 1e-3, priceTolerance = 1e-6) && looked.treasury == village.treasury,
       "standing in the town for ninety days moved its books to $looked"
     )
   }
@@ -70,29 +65,6 @@ class EconomyStepTest {
         short < expected * 0.05,
         "${commodity.id} is still $short short of $expected after sixty days, so the world can be killed"
       )
-    }
-  }
-
-  @Test
-  fun `a town whose workshops are gone is poor, not merely idle`() {
-    // The other half of charging for imports. A settlement that produces nothing still collects the
-    // reference treasury unless its income follows its output, and a full purse buys its way back to
-    // normal however thoroughly its workshops were knocked down.
-    val idle = EconomyStep(catalogue, ClosedWorkshops(), UnclaimedProduction())
-
-    val ruined = walk(LedgerState(treasury = village.treasury, lastStepDay = START), days = 90, with = idle)
-    val working = walk(LedgerState(treasury = village.treasury, lastStepDay = START), days = 90)
-
-    assertTrue(
-      ruined.treasury < working.treasury * 0.9,
-      "a town making nothing kept ${ruined.treasury} against a working town's ${working.treasury}"
-    )
-  }
-
-  /** Every workshop down to I20's floor, which is what a thorough siege leaves. */
-  private class ClosedWorkshops : SettlementCapacity {
-    override fun capacityOf(settlement: Int, trade: String): Double {
-      return 1.0 - SettlementDamage.WORKPLACE_CEILING
     }
   }
 
