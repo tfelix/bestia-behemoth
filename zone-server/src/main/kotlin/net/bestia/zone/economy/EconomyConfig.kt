@@ -22,7 +22,7 @@ data class EconomyConfig(
    */
   val coinsPerOreVoxel: Long = 10_000,
 
-  /** Coin the supply must stretch to per concurrent player, held and unmined together. */
+  /** Coin the supply must stretch to per concurrent player, ground and NPC side together. */
   val coinsPerPlayer: Long = 1_000_000,
 
   val mint: Mint = Mint(),
