@@ -17,6 +17,10 @@ import net.bestia.zone.item.container.InventoryService
 import net.bestia.zone.message.OperationErrorSMSG
 import net.bestia.zone.message.OutMessageProcessor
 import net.bestia.zone.skill.MasterSkillsChangedEvent
+import net.bestia.zone.skill.SkillId
+import net.bestia.zone.skill.ecs.KnownSkills
+import net.bestia.zone.skill.persistence.SkillRepository
+import net.bestia.zone.skill.persistence.findByIdentifier
 import net.bestia.zone.util.EntityId
 import net.bestia.zone.util.PlayerBestiaId
 import org.springframework.context.event.EventListener
@@ -50,8 +54,11 @@ class EquipmentRevalidationService(
   private val noviceGate: NoviceGate,
   private val inventoryService: InventoryService,
   private val asyncJobExecutor: AsyncJobExecutor,
-  private val outMessageProcessor: OutMessageProcessor
+  private val outMessageProcessor: OutMessageProcessor,
+  private val skills: SkillRepository,
 ) {
+
+  private val dualWieldId: Long? by lazy { skills.findByIdentifier(SkillId.M_DUAL_WIELD)?.id }
 
   /**
    * A plain listener rather than a transactional one: [MasterSkillsChangedEvent] is already published after
@@ -77,7 +84,7 @@ class EquipmentRevalidationService(
     val refused = wearer.worn.mapNotNull { piece ->
       val template = templates[piece.itemId] ?: return@mapNotNull null
       val denial = equipmentService.checkStillWearable(
-        template, wearer.level, wearer.isNovice, wearer.allowance
+        template, wearer.level, wearer.isNovice, wearer.allowance, piece.slot, wearer.canDualWield
       )
         ?: return@mapNotNull null
 
@@ -107,6 +114,9 @@ class EquipmentRevalidationService(
   }
 
   private fun readWearer(entityId: EntityId): Wearer? {
+    // Outside the scope: the first call reads the skill table, and no SQL may run on a world lease.
+    val dualWield = dualWieldId
+
     return world.read {
       val equipment = get(entityId, Equipment::class) ?: return@read null
       val accountId = get(entityId, Account::class)?.accountId ?: return@read null
@@ -118,6 +128,7 @@ class EquipmentRevalidationService(
         level = get(entityId, Level::class)?.level ?: 0,
         isNovice = noviceGate.isNovice(this, entityId),
         allowance = get(entityId, Professions::class)?.allowance,
+        canDualWield = dualWield?.let { get(entityId, KnownSkills::class)?.knowsSkill(it, 1) } == true,
         worn = equipment.getWorn().map { (slot, item) -> WornPiece(slot, item.itemId, item.uniqueId, item.itemLevel) }
       )
     }
@@ -158,6 +169,7 @@ class EquipmentRevalidationService(
     val isNovice: Boolean,
     /** Null for a bestia, which professions do not limit. */
     val allowance: GearAllowance?,
+    val canDualWield: Boolean,
     val worn: List<WornPiece>
   )
 
