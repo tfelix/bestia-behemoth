@@ -58,8 +58,8 @@ data class MasterSnapshot(
   val currentMana: Int?,
   /** Left the world dead, so the write-back resolves the respawn instead of storing where it fell. */
   val died: Boolean,
-  /** Skill id to invested level, from `KnownSkills`. */
-  val learnedSkills: Map<Long, Int>,
+  /** Skill id to invested level, from `KnownSkills`. Null when the entity had none, so nothing is forgotten. */
+  val learnedSkills: Map<Long, Int>?,
   val honor: HonorLedger,
   val atonements: Int = 0,
   val professions: List<Profession>,
@@ -129,7 +129,7 @@ class MasterEntityPersister(
       currentHealth = world.get(id, Health::class)?.current,
       currentMana = world.get(id, Mana::class)?.current,
       died = world.has(id, Dead::class),
-      learnedSkills = world.get(id, KnownSkills::class)?.levels().orEmpty(),
+      learnedSkills = world.get(id, KnownSkills::class)?.levels(),
       honor = world.get(id, Honor::class)?.ledger ?: HonorLedger(),
       atonements = world.get(id, Honor::class)?.atonements ?: 0,
       professions = world.get(id, Professions::class)?.held.orEmpty(),
@@ -183,16 +183,20 @@ class MasterEntityPersister(
       master.persistedAtEpochMs = System.currentTimeMillis()
       if (snap.leftWorld) master.loggedOutAtEpochMs = master.persistedAtEpochMs
       masterRepository.save(master)
-      saveLearnedSkills(master, snap.learnedSkills)
+      snap.learnedSkills?.let { saveLearnedSkills(master, it) }
       LOG.debug { "Persisted master ${master.id} at ${master.currentPosition} (level ${master.level})" }
     }
   }
 
-  /** Never deletes a level, and skips a skill the tree no longer has, whose row would only fail its foreign key. */
+  /**
+   * Deletes a tree skill the master no longer knows, which only a respec does. Skips a skill the tree no longer has,
+   * whose row would only fail its foreign key, and leaves such rows alone.
+   */
   private fun saveLearnedSkills(master: Master, levels: Map<Long, Int>) {
-    if (levels.isEmpty()) return
-
     val stored = learnedSkillRepository.findAllByMasterId(master.id).associateBy { it.skill.id }
+
+    val forgotten = stored.filterKeys { it !in levels && skillTree.findBySkillId(it) != null }.values
+    learnedSkillRepository.deleteAll(forgotten)
 
     for ((skillId, level) in levels) {
       if (skillTree.findBySkillId(skillId) == null) continue

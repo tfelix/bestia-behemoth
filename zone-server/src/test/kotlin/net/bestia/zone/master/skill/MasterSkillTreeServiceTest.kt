@@ -120,6 +120,30 @@ class MasterSkillTreeServiceTest {
   }
 
   @Test
+  fun `forgetting refunds every tree point and forgets the skills`() {
+    val entityId = givenMaster(skillPoints = 7)
+    invest(entityId, BASIC_SKILL_ID to 5, CARPENTRY_ID to 1)
+    world.get(entityId, KnownSkills::class)!!.learnOrUpdate(NOT_IN_TREE_ID, 1)
+
+    val refunded = service.forgetAll(world, ACCOUNT_ID, entityId)
+
+    assertEquals(6, refunded)
+    assertEquals(7, pointsOf(entityId))
+    assertEquals(mapOf(NOT_IN_TREE_ID to 1), world.get(entityId, KnownSkills::class)!!.levels(), "only tree skills go")
+    assertTrue(publishedEvents.last() is MasterSkillsChangedEvent)
+  }
+
+  @Test
+  fun `after forgetting the novice tree is open again`() {
+    val entityId = givenMaster()
+    invest(entityId, BASIC_SKILL_ID to 5, CARPENTRY_ID to 1)
+
+    service.forgetAll(world, ACCOUNT_ID, entityId)
+
+    assertEquals(mapOf(BASIC_SKILL_ID to 1), invest(entityId, BASIC_SKILL_ID to 1))
+  }
+
+  @Test
   fun `the skills-changed event goes out only once the entity knows the new skill`() {
     val entityId = givenMaster()
     invest(entityId, BASIC_SKILL_ID to 5)
@@ -240,6 +264,7 @@ class MasterSkillTreeServiceTest {
   }
 
   companion object {
+    private const val NOT_IN_TREE_ID = 999L
     private const val ACCOUNT_ID = 1L
     private const val MASTER_ID = 7L
     private const val BASIC_SKILL_ID = 1L
