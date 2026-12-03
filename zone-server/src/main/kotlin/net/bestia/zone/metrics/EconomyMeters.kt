@@ -13,7 +13,7 @@ import org.springframework.stereotype.Component
  * holder has, which is what shows a town hoarding or the reserve running dry.
  *
  * The players' share is not counted from their bags, which would mean reading every inventory. It is what the
- * NPC side's opening coin leaves after the reserve and the settlements.
+ * NPC side's opening coin and the minted gold leave after the reserve and the settlements.
  */
 @Component
 class EconomyMeters(
@@ -25,7 +25,7 @@ class EconomyMeters(
   override fun bindTo(registry: MeterRegistry) {
     held(registry, "reserve") { reserve.available() }
     held(registry, "settlements") { settlementsHold() }
-    held(registry, "players") { supply.npcHoldings - reserve.available() - settlementsHold() }
+    held(registry, "players") { supply.npcHoldings + reserve.goldReleased - reserve.available() - settlementsHold() }
 
     Gauge.builder("zone.economy.settlements.disturbed", settlements) { it.disturbedSettlements.toDouble() }
       .description("Settlements whose stock, price or treasury is away from their reference")
@@ -39,7 +39,7 @@ class EconomyMeters(
   private fun held(registry: MeterRegistry, holder: String, value: () -> Double) {
     Gauge.builder("zone.economy.coin.held") { value() }
       .tag("holder", holder)
-      .description("Coin held by the world reserve, the settlement treasuries, and the players (the rest of the NPC side)")
+      .description("Coin held by the world reserve, the settlement treasuries, and the players (the rest)")
       .register(registry)
   }
 }

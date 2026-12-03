@@ -26,6 +26,10 @@ class WorldTreasury(
   @Column(nullable = false)
   var reserve: Double = 0.0,
 
+  /** Coins' worth of gold minted out of the ground so far. */
+  @Column(name = "gold_released", nullable = false)
+  var goldReleased: Double = 0.0,
+
   @Column(name = "world_shape_version", nullable = false)
   var worldShapeVersion: Long = 0,
 
