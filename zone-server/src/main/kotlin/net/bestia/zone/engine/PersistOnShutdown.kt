@@ -4,6 +4,7 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.persistence.AsyncJobExecutor
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.economy.SettlementEconomyService
+import net.bestia.zone.economy.SettlementTreasuries
 import net.bestia.zone.economy.WorldReserve
 import net.bestia.zone.ground.GroundLevelStore
 import net.bestia.zone.water.WaterJournal
@@ -27,6 +28,7 @@ class PersistOnShutdown(
   private val world: WorldView,
   private val persistence: EntityPersistenceService,
   private val economy: SettlementEconomyService,
+  private val treasuries: SettlementTreasuries,
   private val reserve: WorldReserve,
   private val water: WaterService,
   private val waterJournal: WaterJournal,
@@ -51,6 +53,7 @@ class PersistOnShutdown(
     world.read {
       persistence.syncAll(this)
       economy.flush()
+      treasuries.flush()
       reserve.flush()
       // Into the chunks first, so the edit flush below writes the water the simulation still held.
       water.commitAll()

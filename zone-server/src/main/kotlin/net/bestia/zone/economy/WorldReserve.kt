@@ -16,10 +16,9 @@ import net.bestia.zone.economy.persistence.WorldTreasuryRepository
 /**
  * The counterparty that makes the coin supply finite.
  *
- * A settlement's books move for reasons that are not a player: it reverts toward what a town that size
- * ought to hold, and it trades with the world beyond the map. Both used to conjure the coin, which is
- * what made the supply notional. They are now drawn from here and paid back here, so every coin a
- * settlement gains is one the reserve no longer has.
+ * A town's treasury moves for reasons that are not a player: [TreasuryDirector] refills or drains it, and it
+ * trades with the world beyond the map. Every such coin is drawn from here or paid back here, so a town only
+ * gains what the reserve no longer has.
  *
  * Held in memory and flushed on the economy sweep rather than written per change. The reserve moves on
  * every catch-up of every town, and `ShopTradeIntentSystem` already states what a crash may cost: under
@@ -45,6 +44,13 @@ class WorldReserve(
   val goldReleased: Double
     get() {
       return released
+    }
+
+  /** The game-day [TreasuryDirector] last ran for. Kept here because it is part of this row. */
+  var balancedThroughDay: Double? = null
+    set(value) {
+      field = value
+      dirty = true
     }
 
   private var dirty: Boolean = false
@@ -79,12 +85,14 @@ class WorldReserve(
 
     val saved = balance
     val savedReleased = released
+    val savedBalancedDay = balancedThroughDay
     dirty = false
     asyncJobExecutor.submit(JOB_KEY) {
       repository.save(
         WorldTreasury(
           reserve = saved,
           goldReleased = savedReleased,
+          balancedThroughDay = savedBalancedDay,
           worldShapeVersion = worldService.record.shapeVersion,
           pipelineVersion = worldService.record.pipelineVersion,
         )
@@ -101,6 +109,7 @@ class WorldReserve(
     if (belongsHere) {
       balance = stored.reserve
       released = stored.goldReleased
+      balancedThroughDay = stored.balancedThroughDay
       LOG.info { "World reserve: ${balance.toLong()} coin(s) not yet handed out" }
       return
     }
@@ -124,6 +133,7 @@ class WorldReserve(
   private fun reset() {
     balance = money.reserveAtCreation
     released = 0.0
+    balancedThroughDay = null
     dirty = true
     LOG.info { "World reserve opens at ${balance.toLong()} coin(s)" }
   }

@@ -12,6 +12,7 @@ import kotlin.math.abs
  * @param deltaStock units above or below the reference stock, per commodity
  * @param deltaLogPrice log-price deviation, per commodity. Log because price moves multiplicatively and
  *   because the bound that keeps it sane - I1's half to four times - is symmetric there
+ * @param treasury the town's purse while the step works with it; stored apart, in [SettlementTreasuries]
  * @param lastStepDay the game day the books were brought up to. Whole days only, so a fraction of a day
  *   is carried rather than lost; see [EconomyStep]
  */
@@ -31,14 +32,8 @@ data class LedgerState(
    * A tolerance rather than an equality because relaxation is exponential and never quite arrives, and
    * because the price target divides two numbers that are equal in arithmetic and not in floating point.
    */
-  fun isNegligible(
-    stockTolerance: Double,
-    priceTolerance: Double,
-    treasuryReference: Double,
-    treasuryTolerance: Double,
-  ): Boolean {
+  fun isNegligible(stockTolerance: Double, priceTolerance: Double): Boolean {
     return deltaStock.values.all { abs(it) < stockTolerance } &&
-      deltaLogPrice.values.all { abs(it) < priceTolerance } &&
-      abs(treasury - treasuryReference) < treasuryReference * treasuryTolerance
+      deltaLogPrice.values.all { abs(it) < priceTolerance }
   }
 }
