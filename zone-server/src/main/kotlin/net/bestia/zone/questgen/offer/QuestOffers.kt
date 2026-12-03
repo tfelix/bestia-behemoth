@@ -5,6 +5,7 @@ import net.bestia.zone.entity.observe.WorldTarget
 import net.bestia.zone.fact.FactRef
 import net.bestia.zone.fact.FactService
 import net.bestia.zone.fact.FactSource
+import net.bestia.zone.quest.ObjectiveKind
 import net.bestia.zone.quest.QuestDraft
 import net.bestia.zone.quest.QuestOrigin
 import net.bestia.zone.quest.QuestReward
@@ -51,8 +52,16 @@ class QuestOffers(
   /** The running quests whose artifact a town wants back, by the town. Read on the tick. */
   private val byHome = ConcurrentHashMap<Int, Offer>()
 
+  /** Plans a master may join further along, by the grave that lies on their way. Read on the tick. */
+  private val byGrave = ConcurrentHashMap<WorldTarget, Offer>()
+
   fun at(start: WorldTarget): Offer? {
     return byStart[start]
+  }
+
+  /** The plan whose trail passes [grave], so a master who knows of it can join there. */
+  fun leadAt(grave: WorldTarget): Offer? {
+    return byGrave[grave]
   }
 
   /** The running quest that ends with something brought to [settlement], if there is one. */
@@ -63,10 +72,16 @@ class QuestOffers(
   /** Reads again what can be picked up. Called whenever a plan starts or stops being offered. */
   @Transactional(readOnly = true)
   fun refresh() {
-    val open = plans.findAllByStateIn(StoredQuestPlan.State.entries.filter { it.canBeAccepted })
-      .associate { it.plan.startsAt to Offer(it.id, it.plan) }
+    val acceptable = plans.findAllByStateIn(StoredQuestPlan.State.entries.filter { it.canBeAccepted })
+    val open = acceptable.associate { it.plan.startsAt to Offer(it.id, it.plan) }
     byStart.keys.retainAll(open.keys)
     byStart.putAll(open)
+
+    val graves = acceptable
+      .flatMap { stored -> gravesOnTheWay(stored.plan).map { it to Offer(stored.id, stored.plan) } }
+      .toMap()
+    byGrave.keys.retainAll(graves.keys)
+    byGrave.putAll(graves)
 
     val awaited = plans.findAllByState(StoredQuestPlan.State.RUNNING)
       .mapNotNull { stored -> stored.plan.broughtTo?.let { it to Offer(stored.id, stored.plan) } }
@@ -92,7 +107,29 @@ class QuestOffers(
   /** @return the refusal, or null when the quest is now in [masterId]'s log. */
   @Transactional
   fun accept(masterId: Long, planId: Long): OpError? {
+    return join(masterId, planId) { plan -> Joining(plan.startsAt, stage = 0, FactSource.TOWNSFOLK) }
+  }
+
+  /**
+   * Joins at the step done at [grave]: a master who reads the epitaph of the relic's keeper and knew of the quest
+   * picks up the trail there, and skips the steps before it.
+   *
+   * @return the refusal, or null when the quest is now in [masterId]'s log.
+   */
+  @Transactional
+  fun acceptAt(masterId: Long, planId: Long, grave: WorldTarget): OpError? {
+    return join(masterId, planId) { plan ->
+      plan.steps.firstOrNull { it.objective.target == grave && it.objective.afterChoice == null }
+        ?.let { Joining(grave, it.objective.stage, FactSource.CARRIER) }
+    }
+  }
+
+  /** Where a master comes into a quest, and what they learned there. */
+  private class Joining(val at: WorldTarget, val stage: Int, val source: FactSource)
+
+  private fun join(masterId: Long, planId: Long, joiningOf: (QuestPlan) -> Joining?): OpError? {
     val stored = plans.findLocked(planId)?.takeIf { it.state.canBeAccepted } ?: return OpError.QUEST_CLOSED
+    val joining = joiningOf(stored.plan) ?: return OpError.REQUEST_REFUSED
     if (isFull(stored)) {
       return OpError.QUEST_CLOSED
     }
@@ -101,8 +138,8 @@ class QuestOffers(
       stored.state = StoredQuestPlan.State.RUNNING
     }
 
-    quests.accept(masterId, questId)?.let { return it }
-    hearTheGiverOut(masterId, questId, stored.plan)
+    quests.accept(masterId, questId, fromStage = joining.stage)?.let { return it }
+    doTheStepAt(masterId, questId, stored.plan, joining)
 
     return null
   }
@@ -114,15 +151,25 @@ class QuestOffers(
     return stored.plan.seed.uniqueness == QuestSeed.Uniqueness.PERSONAL && quests.holdersOf(questId).size >= config.newsMaxCarriers
   }
 
-  /** The master stands before the giver, so a first step that is "hear them out" is done as they accept. */
-  private fun hearTheGiverOut(masterId: Long, questId: Long, plan: QuestPlan) {
-    val first = plan.steps.first()
-    if (first.objective.target != plan.startsAt) {
-      return
-    }
+  /**
+   * The master stands where they join: before the giver, or at the grave. So a step there that is "hear them
+   * out" or "read the epitaph" is done as they accept.
+   */
+  private fun doTheStepAt(masterId: Long, questId: Long, plan: QuestPlan, joining: Joining) {
+    val index = plan.steps.indexOfFirst { it.objective.stage == joining.stage }
+    val step = plan.steps.getOrNull(index)?.takeIf { it.objective.target == joining.at } ?: return
 
-    quests.advancePersonal(masterId, questId, objectiveIndex = 0, amount = first.objective.required)
-    first.teaches.forEach { facts.learn(masterId, it, FactSource.TOWNSFOLK) }
+    quests.advancePersonal(masterId, questId, objectiveIndex = index, amount = step.objective.required)
+    step.teaches.forEach { facts.learn(masterId, it, joining.source) }
+  }
+
+  /** The graves a master reads on the way, before any choice. A trail cannot be picked up behind a decide. */
+  private fun gravesOnTheWay(plan: QuestPlan): List<WorldTarget> {
+    val firstDecide = plan.steps.firstOrNull { it.objective.kind == ObjectiveKind.DECIDE }?.objective?.stage ?: Int.MAX_VALUE
+
+    return plan.steps
+      .filter { it.objective.target?.kind == WorldTarget.Kind.GRAVE && it.objective.stage in 1 until firstDecide }
+      .mapNotNull { it.objective.target }
   }
 
   /** As [net.bestia.zone.questgen.ending.QuestRewards.expFor] pays it at the end. */

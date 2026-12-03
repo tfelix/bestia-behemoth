@@ -88,6 +88,30 @@ class QuestOffersTest {
   }
 
   @Test
+  fun `a master joins the race at the keeper's grave, reads it there and goes on to the dig`() {
+    val grave = WorldTarget.grave(KEEPER)
+    planId = plans.save(StoredQuestPlan(lostRelicPlanPastGrave(artifact = 9_001, GIVER, KEEPER)).apply { state = StoredQuestPlan.State.OFFERED }).id
+    offers.refresh()
+    assertEquals(planId, assertNotNull(offers.leadAt(grave)).planId)
+
+    assertNull(offers.acceptAt(ALICE, planId, grave))
+
+    val view = questService.logOf(ALICE).single()
+    assertEquals(2, view.stage, "the giver's tale is skipped, the epitaph is read as she joins")
+    assertTrue(FactRef(FactRef.Subject.FIGURE, KEEPER.toLong(), FactRef.Aspect.NAME) in facts.factsOf(ALICE))
+    assertEquals(WorldTarget.cache(55), questService.trackedFor(ALICE).deeds.single().target)
+  }
+
+  @Test
+  fun `a grave that is not on the plan's way joins nothing`() {
+    planId = plans.save(StoredQuestPlan(lostRelicPlanPastGrave(artifact = 9_001, GIVER, KEEPER)).apply { state = StoredQuestPlan.State.OFFERED }).id
+    offers.refresh()
+
+    assertNull(offers.leadAt(WorldTarget.grave(KEEPER + 1)))
+    assertEquals(OpError.REQUEST_REFUSED, offers.acceptAt(ALICE, planId, WorldTarget.grave(KEEPER + 1)))
+  }
+
+  @Test
   fun `a plan that is not offered cannot be accepted`() {
     planId = plans.save(StoredQuestPlan(lostRelicPlan(artifact = 9_001, GIVER))).id
 
@@ -101,5 +125,6 @@ class QuestOffersTest {
     const val ALICE = 9_200_001L
     const val BOB = 9_200_002L
     val GIVER = WorldTarget.townsfolk(77_000_001)
+    const val KEEPER = 7
   }
 }

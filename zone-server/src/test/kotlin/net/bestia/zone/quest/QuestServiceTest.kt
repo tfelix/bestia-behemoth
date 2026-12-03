@@ -221,6 +221,22 @@ class QuestServiceTest {
   }
 
   @Test
+  fun `a master who picked up the trail along the way joins at that stage, the ones before count as done`() {
+    val questId = service.create(stagedKillDraft()).id
+
+    service.accept(alice, questId, fromStage = 1)
+
+    assertEquals(listOf(BEAR), service.trackedFor(alice).kills.map { it.speciesId })
+    val view = service.viewFor(alice, questId)!!
+    assertEquals(1, view.stage)
+    assertTrue(published.stream(QuestStageDoneEvent::class.java).toList().isEmpty(), "a skipped stage is not done by anybody")
+
+    service.recordPersonal(alice, questId, 1, 1)
+
+    assertEquals(listOf(QuestStageDoneEvent(questId, alice, 1, wasLast = true)), published.stream(QuestStageDoneEvent::class.java).toList())
+  }
+
+  @Test
   fun `a quest with stages takes personal objectives only, and its stages have no gap`() {
     val shared = QuestObjective(ObjectiveKind.DELIVER_ITEM, ObjectiveScope.SHARED, 5, IRON_ORE, stage = 1)
     val late = QuestObjective(ObjectiveKind.KILL, ObjectiveScope.PERSONAL, 1, speciesId = BEAR, stage = 2)
