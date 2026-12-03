@@ -71,9 +71,19 @@ class LivingChronicle(
     val untouched = chronicle.threads
       .filterNot { it.kind in ARTIFACT_THREADS && it.actors.first().index in lastMove }
       .map { LivingThread(it.kind, it.actors, sinceEvent = it.since) }
+    val lostAgain = lastMove.values.mapNotNull { move -> lostAgain(move) }
     val reopened = lastMove.values.mapNotNull { move -> awayFromHome(chronicle, move) }
 
-    return untouched + reopened
+    return untouched + lostAgain + reopened
+  }
+
+  /** A relic that was destroyed lies in its site again, and the search for it is open once more. */
+  private fun lostAgain(move: WorldFact): LivingThread? {
+    if (whereaboutsAfter(move) !is ArtifactWhereabouts.AtSite) {
+      return null
+    }
+
+    return LivingThread(ThreadKind.ARTIFACT_LOST, move.actors, sinceFact = move.id)
   }
 
   /** A moved artifact is no longer lost. It is away while its home temple stands and does not keep it. */
@@ -98,6 +108,8 @@ class LivingChronicle(
         ArtifactWhereabouts.WithMaster(takerId, fact.byMasterName ?: "")
 
       fact.kind == EventKind.ARTIFACT_ENSHRINED && keeper != null -> ArtifactWhereabouts.KeptAt(keeper.index)
+      fact.kind == EventKind.ARTIFACT_LOST -> fact.actors.firstOrNull { it.type == ActorType.SITE }
+        ?.let { ArtifactWhereabouts.AtSite(it.index) } ?: ArtifactWhereabouts.Unknown
       else -> null
     }
   }
