@@ -818,12 +818,11 @@ teleport-items:
   butterfly-wing-appear-ms: 600
 
 economy:
-  # Every coin the world can ever hold. Derived, not chosen: it is what the gold the generator places on a
-  # 128 km world mints at 10,000 coins per ore voxel, which is sized for ~300 concurrent players.
-  # See docs/server/settlements/money-supply in bestia-docs before changing it.
-  coin-supply: 300000000
-  # Share of that sitting in settlement treasuries the day a world opens. The rest is still in the ground.
-  npc-share: 0.5
+  # The supply is not set here: the NPC side starts with as much coin as the generated world has gold in the
+  # ground. See docs/server/settlements/money-supply in bestia-docs before changing anything below.
+  #
+  # Share of that NPC half that opens in the world reserve. The rest is the towns' treasuries.
+  reserve-share: 0.5
 
 quest:
   # Quests one master may have accepted at once, ended ones included until cleared.

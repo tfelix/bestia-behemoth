@@ -61,8 +61,16 @@ class WorldMoneySupplyTest {
     assertTrue(rich > poor, "wealth has to move the fallback purse too, or tests prove nothing about it")
   }
 
+  @Test
+  fun `a ton of gold in the ground is worth its voxels at the mint's rate`() {
+    val coins = WorldMoneySupply.groundCoinsOf(goldTons = 1.0, coinsPerOreVoxel = 10_000)
+
+    // 857 voxels make a ton: the generator's own reconciliation of tonnage and ore blocks.
+    assertTrue(abs(coins - 8_571_000.0) < 1_000.0, "a ton of gold came out at $coins coins")
+  }
+
   private companion object {
-    /** Genesis: 300,000,000 coins, half of them in NPC hands. */
-    const val NPC_HOLDINGS = 150_000_000.0
+    /** The town treasuries on Genesis: half of the 150,000,000 NPC coins. */
+    const val NPC_HOLDINGS = 75_000_000.0
   }
 }
