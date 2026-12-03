@@ -140,6 +140,27 @@ class QuestPlannerTest {
   }
 
   @Test
+  fun `a quest is as hard as the wildest place it leads to, not as its prize`() {
+    val plan = assertNotNull(planner.plan(BLADE).plan)
+
+    assertEquals(50, plan.suggestedLevel, "the home temple at 5 km lies furthest east")
+  }
+
+  @Test
+  fun `a quest in safe country still asks for level 1`() {
+    world.add(
+      BindSlot.TOWN_NEED,
+      Binding(WorldTarget.settlement(6), Vec2d(0.0, 0.0), mapOf("town" to TextArg.Name("Hale")), itemId = IRON_ORE, amount = 40),
+    )
+    val shortage = QuestSeed(
+      QuestSeed.Kind.TOWN_SHORTAGE, Actor(ActorType.SETTLEMENT, 6), uniqueness = QuestSeed.Uniqueness.SHARED,
+      need = QuestSeed.Need(IRON_ORE, 40),
+    )
+
+    assertEquals(1, assertNotNull(planner.plan(shortage).plan).suggestedLevel)
+  }
+
+  @Test
   fun `the same world gives the same plan`() {
     assertEquals(planner.plan(BLADE).plan, planner.plan(BLADE).plan)
   }
@@ -177,13 +198,15 @@ class QuestPlannerTest {
       return mapOf("artifact" to TextArg.Name("Ashbrand"))
     }
 
-    override fun levelOf(seed: QuestSeed): Int {
-      return 80
+    /** Wilder the further east, so each test can tell which place set the level. */
+    override fun levelAt(at: Vec2d): Int {
+      return (at.x / METRES_PER_LEVEL).toInt()
     }
   }
 
   private companion object {
     const val RELIC_ITEM = 900L
+    const val METRES_PER_LEVEL = 100.0
     const val IRON_ORE = 8L
     val BLADE = QuestSeed(QuestSeed.Kind.LOST_RELIC, Actor(ActorType.ARTIFACT, 3), uniqueness = QuestSeed.Uniqueness.UNIQUE)
     val NEAR_TELLER = WorldTarget.townsfolk(1)
