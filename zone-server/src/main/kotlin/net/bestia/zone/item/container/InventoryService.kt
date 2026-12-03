@@ -310,6 +310,7 @@ class InventoryService(
       container.unequip(slot)?.uniqueId?.let { container.takeInstance(it) }
     } ?: return false
 
+    dependents.forEach { it.deleteFor(listOf(burnt.id)) }
     itemInstanceRepository.delete(burnt)
 
     return true
