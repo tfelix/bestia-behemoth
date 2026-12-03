@@ -751,6 +751,12 @@ RUMOUR_TEMPLE_RISING_2,"{order} are raising a temple not far from here. Mark my 
 RUMOUR_TEMPLE_RAZED_ASK,What was that smoke on the horizon?
 RUMOUR_TEMPLE_RAZED_1,"The temple of {order} fell. Their rivals tore it down stone by stone, and nobody came in time."
 RUMOUR_TEMPLE_RAZED_2,"You did not hear? {order} lost their temple. Some say it was a long time coming."
+RUMOUR_RELIC_STOLEN_ASK,Why are the priests so upset?
+RUMOUR_RELIC_STOLEN_1,"{artifact} is gone from the temple box. Nobody saw the thief, and the priests have not slept since."
+RUMOUR_RELIC_STOLEN_2,"Somebody took {artifact} from the temple. In broad daylight, they say, and nobody noticed a thing."
+RUMOUR_RELIC_STOLEN_SEEN_ASK,Why are the priests so upset?
+RUMOUR_RELIC_STOLEN_SEEN_1,"{name} took {artifact} right out of the temple box. People saw it, and they will not forget."
+RUMOUR_RELIC_STOLEN_SEEN_2,"Have you heard? {name} stole {artifact} from the temple. If you see them, tell the priests."
 DIALOG_4_TITLE,Tracks
 DIALOG_4_TEXT,"{what}, level {level}.
 {passages} prints, heading {heading}.

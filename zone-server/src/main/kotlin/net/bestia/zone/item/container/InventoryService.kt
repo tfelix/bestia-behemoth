@@ -765,6 +765,17 @@ class InventoryService(
     from.removeAllFree().forEach { add(to, it) }
   }
 
+  /** Moves the one copy [uniqueId] out of [escrow] into a master's bag. @return what arrived, for the live inventory */
+  @Transactional
+  fun moveOneFromEscrow(escrow: ItemContainer, masterId: Long, uniqueId: Long): ReservedItem? {
+    val instance = escrow.takeInstance(uniqueId) ?: return null
+    val owner = owners.lockedMaster(masterId)
+    owner.container.addInstance(instance)
+    owners.save(owner)
+
+    return arrivedAs(slotId = 0L, ItemContainer.DetachedItem(instance.item, amount = 1, instance))
+  }
+
   /** Moves everything held in [escrow] to a master. @return what arrived, for the live inventory */
   @Transactional
   fun moveFromEscrow(escrow: ItemContainer, masterId: Long): List<ReservedItem> {
