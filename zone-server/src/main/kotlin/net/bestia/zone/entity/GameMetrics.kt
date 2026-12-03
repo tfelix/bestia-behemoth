@@ -72,6 +72,9 @@ class GameMetrics(private val registry: MeterRegistry = SimpleMeterRegistry()) {
 
     /** What a master pays at a Shrine of Atonement. */
     ATONEMENT,
+
+    /** What a master pays a priest to forget its skills. */
+    RESPEC,
   }
 
   private val hits = Counter.builder("zone.combat.hits")
