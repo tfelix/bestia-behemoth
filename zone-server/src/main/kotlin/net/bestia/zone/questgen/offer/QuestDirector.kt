@@ -10,6 +10,7 @@ import net.bestia.zone.questgen.QuestgenConfig
 import net.bestia.zone.questgen.persistence.StoredQuestPlan
 import net.bestia.zone.questgen.persistence.StoredQuestPlan.State
 import net.bestia.zone.questgen.persistence.StoredQuestPlanRepository
+import net.bestia.zone.questgen.seed.QuestSeed
 import net.bestia.zone.questgen.seed.QuestSeedSource
 import net.bestia.zone.townsfolk.ecs.TownsfolkIdentity
 import net.bestia.zone.world.settlement.SettlementSiteIndex
@@ -31,6 +32,7 @@ class QuestDirector(
   private val planning: QuestPlanning,
   private val boards: TownBoardPosts,
   private val levels: TownQuestLevels,
+  private val provinces: TownProvinces,
   private val config: QuestgenConfig,
 ) {
 
@@ -76,8 +78,11 @@ class QuestDirector(
   }
 
   private fun offerWithinBudget(): Int {
-    val offeredPerTown = plans.findAllByStateIn(listOf(State.OFFERED, State.RUNNING))
-      .mapNotNull { townOf(it) }
+    val live = plans.findAllByStateIn(listOf(State.OFFERED, State.RUNNING))
+    val offeredPerTown = live.mapNotNull { townOf(it) }.groupingBy { it }.eachCount().toMutableMap()
+    val provinceOfTown = HashMap<Int, Int?>()
+    val racesPerProvince = live.filter(::isRace)
+      .mapNotNull { plan -> townOf(plan)?.let { provinceOfTown.getOrPut(it) { provinces.provinceOf(it) } } }
       .groupingBy { it }
       .eachCount()
       .toMutableMap()
@@ -96,15 +101,25 @@ class QuestDirector(
         continue
       }
 
+      val province = if (isRace(plan)) provinceOfTown.getOrPut(town) { provinces.provinceOf(town) } else null
+      if (province != null && racesPerProvince.getOrDefault(province, 0) >= config.racesPerProvince) {
+        continue
+      }
+
       if (boards.isForBoard(plan) && !boards.post(plan)) {
         continue
       }
       plan.state = State.OFFERED
       offeredPerTown.merge(town, 1, Int::plus)
+      province?.let { racesPerProvince.merge(it, 1, Int::plus) }
       offered++
     }
 
     return offered
+  }
+
+  private fun isRace(stored: StoredQuestPlan): Boolean {
+    return stored.plan.seed.uniqueness == QuestSeed.Uniqueness.UNIQUE
   }
 
   private fun budgetOf(town: Int): Int {

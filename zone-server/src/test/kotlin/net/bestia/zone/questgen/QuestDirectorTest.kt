@@ -9,6 +9,7 @@ import net.bestia.zone.quest.QuestStatus
 import net.bestia.zone.questgen.board.TownBoardPosts
 import net.bestia.zone.questgen.offer.QuestDirector
 import net.bestia.zone.questgen.offer.QuestOffers
+import net.bestia.zone.questgen.offer.TownProvinces
 import net.bestia.zone.questgen.offer.TownQuestLevels
 import net.bestia.zone.questgen.persistence.StoredQuestPlan
 import net.bestia.zone.questgen.persistence.StoredQuestPlan.State
@@ -48,7 +49,9 @@ class QuestDirectorTest {
 
   private val levels = mockk<TownQuestLevels> { every { hardestFor(any()) } returns 100 }
 
-  private val director = QuestDirector(plans, listOf(seeds), sites, offers, quests, planning, boards, levels, QuestgenConfig())
+  private val provinces = mockk<TownProvinces> { every { provinceOf(any()) } answers { firstArg<Int>() } }
+
+  private val director = QuestDirector(plans, listOf(seeds), sites, offers, quests, planning, boards, levels, provinces, QuestgenConfig())
 
   @Test
   fun `every round plans what is new before it offers`() {
@@ -132,6 +135,33 @@ class QuestDirectorTest {
   }
 
   @Test
+  fun `a province holds only so many races at once, so the rest of the world gets some too`() {
+    every { provinces.provinceOf(any()) } returns MARCH
+    val running = planned(artifact = 1, giverIn(HALE, household = 1), score = 3.0).apply { state = State.RUNNING }
+    val second = planned(artifact = 2, giverIn(DUNMERE, household = 1), score = 2.0)
+    val third = planned(artifact = 3, giverIn(FARFIELD, household = 1), score = 1.0)
+
+    director.run()
+
+    assertEquals(State.RUNNING, running.state)
+    assertEquals(State.OFFERED to State.PLANNED, second.state to third.state)
+  }
+
+  @Test
+  fun `a town's request does not count against the races of its province`() {
+    every { provinces.provinceOf(any()) } returns MARCH
+    planned(artifact = 1, giverIn(HALE, household = 1), score = 3.0).apply { state = State.RUNNING }
+    planned(artifact = 2, giverIn(DUNMERE, household = 1), score = 2.0).apply { state = State.RUNNING }
+    val request = StoredQuestPlan(lostRelicPlan(4, WorldTarget.settlement(FARFIELD)).let {
+      it.copy(seed = it.seed.copy(kind = QuestSeed.Kind.TOWN_SHORTAGE, uniqueness = QuestSeed.Uniqueness.SHARED))
+    }).also { stored += it }
+
+    director.run()
+
+    assertEquals(State.OFFERED, request.state)
+  }
+
+  @Test
   fun `a plan whose cause is gone is withdrawn before anybody takes it`() {
     val found = planned(artifact = GONE, giverIn(HALE, household = 1), score = 2.0)
     val open = planned(artifact = 2, giverIn(HALE, household = 2), score = 1.0)
@@ -153,6 +183,8 @@ class QuestDirectorTest {
   private companion object {
     const val HALE = 3
     const val DUNMERE = 4
+    const val FARFIELD = 5
+    const val MARCH = 1
     const val GONE = 99
     const val BOARD_QUEST = 70L
   }
