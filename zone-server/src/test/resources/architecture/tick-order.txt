@@ -105,6 +105,7 @@
  - SPAWN wave 62: SpawnerSystem [EverySeconds(seconds=0.25)]
  - SPAWN wave 63: TownsfolkResidencySystem [EverySeconds(seconds=0.25)]
  - SPAWN wave 64: IndoorEmergenceSystem [EverySeconds(seconds=20.0)]
+ - UPKEEP wave 65: CoinCensusSystem [EverySeconds(seconds=600.0)]
  - UPKEEP wave 65: FactionBadgeSystem [EverySeconds(seconds=1.0)]
  - UPKEEP wave 65: GroundLevelDecaySystem [EveryTick]
  - UPKEEP wave 65: GuildStorageSystem [EverySeconds(seconds=1.0)]
