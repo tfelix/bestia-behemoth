@@ -47,7 +47,7 @@ class QuestReturnsTest {
     verify { inventory.destroyInstance(AYLA.masterId, COPY) }
     val actors = listOf(Actor(ActorType.ARTIFACT, BLADE), Actor(ActorType.SETTLEMENT, HOME))
     verify { chronicle.record(EventKind.ARTIFACT_ENSHRINED, actors, null, AYLA) }
-    verify { relics.forget(listOf(COPY)) }
+    verify { relics.retire(COPY) }
   }
 
   @Test

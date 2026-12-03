@@ -86,6 +86,15 @@ class Relics(
     copies.forEach(artifactByCopy::remove)
   }
 
+  /**
+   * A copy that leaves play on purpose, such as one laid in a temple, stops being the relic first. So destroying it
+   * afterwards does not lose the artifact again. Joins the caller's transaction.
+   */
+  fun retire(copy: Long) {
+    records.deleteById(copy)
+    forget(listOf(copy))
+  }
+
   /** Shown as "crafted by the forger in the town", which is what it is. */
   private fun provenanceOf(record: ArtifactRecord): ItemProvenance? {
     val chronicle = chronicle()

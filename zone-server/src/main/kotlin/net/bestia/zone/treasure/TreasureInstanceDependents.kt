@@ -12,12 +12,15 @@ class TreasureInstanceDependents(
   private val registry: TreasureMapRegistry,
   private val relicRecords: RelicRecordRepository,
   private val relics: Relics,
+  private val lostRelics: LostRelics,
 ) : ItemInstanceDependents {
 
   override fun deleteFor(instanceIds: Collection<Long>) {
     records.deleteAllById(instanceIds)
     registry.forget(instanceIds)
-    relicRecords.deleteAllById(instanceIds)
+    val destroyedRelics = relicRecords.findAllById(instanceIds)
+    relicRecords.deleteAll(destroyedRelics)
     relics.forget(instanceIds)
+    destroyedRelics.forEach { lostRelics.lose(it.artifact) }
   }
 }
