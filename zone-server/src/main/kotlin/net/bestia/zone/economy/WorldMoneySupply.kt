@@ -3,6 +3,10 @@ package net.bestia.zone.economy
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.worldgen.history.HistoryChannels
 import net.bestia.worldgen.pop.EconomyChannels
+import net.bestia.worldgen.resource.DepositChannels
+import net.bestia.worldgen.resource.GoldEndowment
+import net.bestia.worldgen.resource.GradeMix
+import net.bestia.worldgen.resource.ResourceType
 import net.bestia.worldgen.vector.FeatureKind
 import net.bestia.worldgen.vector.PointMarker
 import net.bestia.zone.world.WorldRecreatedEvent
@@ -12,11 +16,10 @@ import org.springframework.stereotype.Service
 import org.springframework.core.annotation.Order
 
 /**
- * The world's coin supply, and each settlement's share of the part of it that starts in NPC hands.
+ * The world's coin supply: the gold the generator put in the ground, and as much again in NPC hands.
  *
- * A treasury is a slice of a fixed total rather than an amount per resident, and that is what makes the
- * treasuries sum to [npcHoldings] on any seed. Per resident they sum to whatever population the history
- * simulation happened to arrive at, so "NPCs hold half the coin in the world" could not be stated at all.
+ * Counted from the generated deposits rather than configured, so the two halves are equal on every seed. A
+ * treasury is a share of the NPC half, which is what makes the treasuries sum to [treasuryHoldings].
  */
 @Service
 class WorldMoneySupply(
@@ -25,44 +28,70 @@ class WorldMoneySupply(
 ) : MoneySupply {
 
   @Volatile
+  private var cachedGround: Double? = null
+
+  @Volatile
   private var cachedWeight: Double? = null
 
-  /** Coin across every settlement treasury once they all sit at their reference. */
-  val npcHoldings: Double
+  /** Coin the gold in the ground mints, at Minting's full recovery. */
+  val groundCoins: Double
     get() {
-      return config.coinSupply * config.npcShare
+      return cachedGround ?: synchronized(this) {
+        cachedGround ?: countGround().also { cachedGround = it }
+      }
     }
 
-  /** Coin the world has still to mint, which is the gold that is in the ground rather than in a purse. */
-  val unminted: Double
+  /** Coin on the NPC side when the world is created: as much as the ground holds. */
+  val npcHoldings: Double
     get() {
-      return config.coinSupply - npcHoldings
+      return groundCoins
+    }
+
+  /** The part of [npcHoldings] the world reserve opens with. */
+  val reserveAtCreation: Double
+    get() {
+      return npcHoldings * config.reserveShare
+    }
+
+  /** Coin across every settlement treasury once they all sit at their fair share. */
+  val treasuryHoldings: Double
+    get() {
+      return npcHoldings - reserveAtCreation
     }
 
   override fun treasuryFor(population: Int, wealth: Double): Double {
-    return shareOf(npcHoldings, weightOf(population, wealth), totalWeight())
+    return shareOf(treasuryHoldings, weightOf(population, wealth), totalWeight())
+  }
+
+  private fun countGround(): Double {
+    val goldTons = worldService.generated.world.features.all()
+      .filterIsInstance<PointMarker>()
+      .filter { it.kind == FeatureKind.ORE_DEPOSIT && it.resourceType() in GOLD }
+      .sumOf { it.attribute(DepositChannels.TONS) }
+    val coins = groundCoinsOf(goldTons, config.coinsPerOreVoxel)
+
+    LOG.info {
+      "Money supply: ${"%.1f".format(goldTons)} t of gold in the ground, worth ${coins.toLong()} coin(s); " +
+        "as much again on the NPC side"
+    }
+
+    return coins
+  }
+
+  private fun PointMarker.resourceType(): ResourceType? {
+    return ResourceType.entries.getOrNull(attribute(DepositChannels.TYPE).toInt())
   }
 
   private fun totalWeight(): Double {
-    cachedWeight?.let { return it }
-
-    synchronized(this) {
-      cachedWeight?.let { return it }
-
-      val summed = sumWeights()
-      cachedWeight = summed
-      LOG.info {
-        "Money supply: ${config.coinSupply} coin(s), ${npcHoldings.toLong()} of it across the settlements"
-      }
-
-      return summed
+    return cachedWeight ?: synchronized(this) {
+      cachedWeight ?: sumWeights().also { cachedWeight = it }
     }
   }
 
   /**
    * Summed over the settlements [SettlementEconomyService.referenceOf] will actually answer for - an
    * economy marker, and somebody living there. A share taken against a wider total would allocate coin
-   * to a town no player can ever trade in, and the treasuries would then not sum to [npcHoldings].
+   * to a town no player can ever trade in, and the treasuries would then not sum to [treasuryHoldings].
    */
   private fun sumWeights(): Double {
     val features = worldService.generated.world.features.all()
@@ -92,10 +121,20 @@ class WorldMoneySupply(
   @EventListener
   @Order(WorldRecreatedEvent.ListenerOrder.MONEY_SUPPLY)
   fun handleWorldRecreated(event: WorldRecreatedEvent) {
+    cachedGround = null
     cachedWeight = null
   }
 
   companion object {
+
+    /** Lode and placer: placer voxels break into the same gold ore. */
+    private val GOLD = setOf(ResourceType.GOLD_LODE, ResourceType.GOLD_PLACER)
+
+    private val MEAN_YIELD_KG = GradeMix().meanYieldKg
+
+    fun groundCoinsOf(goldTons: Double, coinsPerOreVoxel: Long): Double {
+      return GoldEndowment.voxelsForTons(goldTons, MEAN_YIELD_KG) * coinsPerOreVoxel
+    }
 
     /**
      * The distribution key: wealth tilts a town's share without letting a rich hamlet outweigh a city.
@@ -106,10 +145,10 @@ class WorldMoneySupply(
     }
 
     /** Zero for a world with nobody in it, where any share would be a division by nothing. */
-    fun shareOf(npcHoldings: Double, weight: Double, totalWeight: Double): Double {
+    fun shareOf(holdings: Double, weight: Double, totalWeight: Double): Double {
       if (totalWeight <= 0.0) return 0.0
 
-      return npcHoldings * weight / totalWeight
+      return holdings * weight / totalWeight
     }
 
     private val LOG = KotlinLogging.logger { }

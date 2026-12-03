@@ -7,7 +7,7 @@ import jakarta.persistence.Table
 import java.time.Instant
 
 /**
- * The coin the world has not handed out: gold still in the ground, plus everything spent back into it.
+ * The NPC coin no town holds: the reserve's opening share, plus everything spent back into it.
  *
  * One row, unlike [SettlementLedger]. A settlement at its reference needs no row because its deviation is
  * zero; the reserve has no reference to be at, and a missing row would read as a world with no gold left
