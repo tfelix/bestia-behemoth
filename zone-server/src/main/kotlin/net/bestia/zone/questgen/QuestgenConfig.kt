@@ -12,6 +12,12 @@ data class QuestgenConfig(
   /** One more offer for every this many people of a town. */
   val peoplePerExtraOffer: Int = 400,
 
+  /** How many levels harder than the wild country around it a town's quests may be. */
+  val levelBand: Int = 10,
+
+  /** The hardest quest a start town offers, wherever it stands. */
+  val startTownMaxLevel: Int = 15,
+
   /** How long a quest takes work after its first master accepted it. */
   val questRunsFor: Duration = Duration.ofDays(30),
 
