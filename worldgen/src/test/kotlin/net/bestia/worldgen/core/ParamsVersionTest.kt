@@ -240,8 +240,8 @@ class ParamsVersionTest {
       "GradeMix" to -7_184_838_964_596_318_845L,
       // Moved when `ResourceParams.ore` arrived: per-ore abundance and candidate spacing are settable from a
       // params file now, and the digest folds the effective numbers so a file that changes one changes the
-      // world's identity. See `OreTuning`.
-      "ResourceParams" to -3_082_852_477_049_862_381L,
+      // world's identity. See `OreTuning`. Moved again when `ResourceParams.gold` split the gold layout.
+      "ResourceParams" to -1_256_450_050_789_788_208L,
       "CaveParams" to -4_263_381_643_348_589_984L,
       "ManaParams" to -7_122_319_974_616_012_373L,
       "HabitabilityParams" to 3_602_572_268_469_044_617L,

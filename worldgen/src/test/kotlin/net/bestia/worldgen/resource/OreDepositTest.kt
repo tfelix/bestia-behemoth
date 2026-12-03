@@ -370,6 +370,7 @@ class OreDepositTest {
 
     for (i in mineable.indices) {
       for (j in i + 1 until mineable.size) {
+        if (!MinableOre.keepApart(typeOf(mineable[i]), typeOf(mineable[j]))) continue
         val distance = mineable[i].position.distanceTo(mineable[j].position)
         assertTrue(
           distance >= separation * 0.98,
