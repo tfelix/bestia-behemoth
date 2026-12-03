@@ -8,6 +8,7 @@ import net.bestia.zone.account.SavePointService
 import net.bestia.zone.account.persistence.Master
 import net.bestia.zone.account.persistence.MasterRepository
 import net.bestia.zone.skill.tree.MasterSkillTreeRegistry
+import net.bestia.zone.master.skill.respec.SkillRespecs
 import net.bestia.zone.identity.ecs.Master as MasterComponent
 import net.bestia.zone.entity.ecs.Dead
 import net.bestia.zone.battle.ecs.exp.Exp
@@ -58,10 +59,11 @@ data class MasterSnapshot(
   val currentMana: Int?,
   /** Left the world dead, so the write-back resolves the respawn instead of storing where it fell. */
   val died: Boolean,
-  /** Skill id to invested level, from `KnownSkills`. */
-  val learnedSkills: Map<Long, Int>,
+  /** Skill id to invested level, from `KnownSkills`. Null when the entity had none, so nothing is forgotten. */
+  val learnedSkills: Map<Long, Int>?,
   val honor: HonorLedger,
   val atonements: Int = 0,
+  val skillRespecs: Int = 0,
   val professions: List<Profession>,
   val warpMarks: List<Vec3L>,
   val faction: FactionMembership,
@@ -97,7 +99,7 @@ class MasterEntityPersister(
   override val reads: ComponentClassSet = setOf(
     MasterComponent::class, Position::class, Level::class, Exp::class, SkillPoints::class,
     StatusPoints::class, BaseStatusValues::class, Health::class, Mana::class, Dead::class, KnownSkills::class,
-    Honor::class, Professions::class, WarpMarks::class, WorkExpLedger::class, FactionMembership::class, PersistAndRemove::class,
+    Honor::class, SkillRespecs::class, Professions::class, WarpMarks::class, WorkExpLedger::class, FactionMembership::class, PersistAndRemove::class,
   )
 
   override fun supports(world: World, id: EntityId): Boolean =
@@ -129,9 +131,10 @@ class MasterEntityPersister(
       currentHealth = world.get(id, Health::class)?.current,
       currentMana = world.get(id, Mana::class)?.current,
       died = world.has(id, Dead::class),
-      learnedSkills = world.get(id, KnownSkills::class)?.levels().orEmpty(),
+      learnedSkills = world.get(id, KnownSkills::class)?.levels(),
       honor = world.get(id, Honor::class)?.ledger ?: HonorLedger(),
       atonements = world.get(id, Honor::class)?.atonements ?: 0,
+      skillRespecs = world.get(id, SkillRespecs::class)?.count ?: 0,
       professions = world.get(id, Professions::class)?.held.orEmpty(),
       warpMarks = world.get(id, WarpMarks::class)?.spots.orEmpty(),
       faction = world.get(id, FactionMembership::class) ?: FactionMembership(),
@@ -174,6 +177,7 @@ class MasterEntityPersister(
       master.honorDebt = snap.honor.debt
       master.honorLastLossAt = snap.honor.lastLossAt
       master.atonements = snap.atonements
+      master.skillRespecs = snap.skillRespecs
       master.professions = Profession.stored(snap.professions)
       master.warpMarks = WarpMarks.encode(snap.warpMarks)
       master.faction = snap.faction.faction
@@ -183,16 +187,20 @@ class MasterEntityPersister(
       master.persistedAtEpochMs = System.currentTimeMillis()
       if (snap.leftWorld) master.loggedOutAtEpochMs = master.persistedAtEpochMs
       masterRepository.save(master)
-      saveLearnedSkills(master, snap.learnedSkills)
+      snap.learnedSkills?.let { saveLearnedSkills(master, it) }
       LOG.debug { "Persisted master ${master.id} at ${master.currentPosition} (level ${master.level})" }
     }
   }
 
-  /** Never deletes a level, and skips a skill the tree no longer has, whose row would only fail its foreign key. */
+  /**
+   * Deletes a tree skill the master no longer knows, which only a respec does. Skips a skill the tree no longer has,
+   * whose row would only fail its foreign key, and leaves such rows alone.
+   */
   private fun saveLearnedSkills(master: Master, levels: Map<Long, Int>) {
-    if (levels.isEmpty()) return
-
     val stored = learnedSkillRepository.findAllByMasterId(master.id).associateBy { it.skill.id }
+
+    val forgotten = stored.filterKeys { it !in levels && skillTree.findBySkillId(it) != null }.values
+    learnedSkillRepository.deleteAll(forgotten)
 
     for ((skillId, level) in levels) {
       if (skillTree.findBySkillId(skillId) == null) continue

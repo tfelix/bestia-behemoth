@@ -196,6 +196,11 @@ class Master(
   @ColumnDefault("0")
   var atonements: Int = 0
 
+  /** How often this master had its skills forgotten at a temple. Raises the next price, see `RespecConfig`. */
+  @Column(name = "skill_respecs", nullable = false)
+  @ColumnDefault("0")
+  var skillRespecs: Int = 0
+
   /** The professions held at the last save, strongest first, see `Profession.stored`. Breaks ties on login. */
   @Column(name = "professions", nullable = false, length = 64)
   @ColumnDefault("''")

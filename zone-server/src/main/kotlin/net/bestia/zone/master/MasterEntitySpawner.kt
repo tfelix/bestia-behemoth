@@ -12,6 +12,7 @@ import net.bestia.zone.honor.HonorService
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.account.persistence.LearnedSkillRepository
 import net.bestia.zone.skill.ecs.KnownSkills
+import net.bestia.zone.master.skill.respec.SkillRespecs
 import net.bestia.zone.crafting.KnownRecipeStore
 import net.bestia.zone.crafting.ecs.KnownRecipes
 import net.bestia.zone.battle.ecs.status.BaseStatusValues
@@ -189,6 +190,7 @@ class MasterEntitySpawner(
       add(id, ActiveQuests(masterId, trackedObjectives))
       add(id, KnownFacts(knownFacts))
       add(id, SkillPoints(master.skillPoints))
+      add(id, SkillRespecs(master.skillRespecs))
       add(id, StatusPoints(master.statusPoints))
       add(
         id,
