@@ -58,17 +58,26 @@ class QuestService(
     return quest
   }
 
-  /** @return the refusal, or null when the quest is now in [masterId]'s log. */
+  /**
+   * @param fromStage where the master comes in. A master who picked up the trail somewhere along the way skips
+   *   the stages before it, which count as done. No decide may lie before it, or the branches after it would have
+   *   no pick.
+   * @return the refusal, or null when the quest is now in [masterId]'s log.
+   */
   @Transactional
-  fun accept(masterId: Long, questId: Long, worker: QuestWorker? = null): OpError? {
+  fun accept(masterId: Long, questId: Long, worker: QuestWorker? = null, fromStage: Int = 0): OpError? {
     val quest = quests.findByIdOrNull(questId) ?: return OpError.QUEST_CLOSED
     if (quest.assigned) {
       LOG.warn { "Master $masterId tried to accept assigned quest $questId without taking it on" }
       return OpError.REQUEST_REFUSED
     }
+    require(fromStage in 0 until quest.stageCount) { "Quest $questId has no stage $fromStage" }
+    require(quest.objectives.none { it.stage < fromStage && it.kind == ObjectiveKind.DECIDE }) {
+      "Quest $questId cannot be joined behind a decide"
+    }
 
     return refusalToAccept(masterId, quest) ?: run {
-      enter(masterId, quest, worker)
+      enter(masterId, quest, worker, fromStage)
       null
     }
   }
@@ -151,12 +160,12 @@ class QuestService(
     return null
   }
 
-  private fun enter(masterId: Long, quest: Quest, worker: QuestWorker?) {
+  private fun enter(masterId: Long, quest: Quest, worker: QuestWorker?, fromStage: Int = 0) {
     val entry = entries.save(
       QuestLogEntry(
-        masterId, quest, clock.instant(), counts = quest.objectives.map { 0 },
+        masterId, quest, clock.instant(), counts = quest.objectives.map { if (it.stage < fromStage) it.required else 0 },
         workerBestiaId = worker?.playerBestiaId, workerName = worker?.name,
-      )
+      ).apply { stage = fromStage }
     )
     events.publishEvent(QuestChangedEvent(quest.id))
     val tracked = trackedOf(entry)
