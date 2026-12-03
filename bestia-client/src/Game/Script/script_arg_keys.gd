@@ -29,6 +29,9 @@ const TRACK := "track"
 const WATCHER := "watcher"
 
 const QUEST_ID := "questId"
+
+## A world quest plan, such as the one a grave lets the master join.
+const PLAN_ID := "planId"
 const ITEM_ID := "itemId"
 const PLAYER_BESTIA_ID := "playerBestiaId"
 const RECIPE_ID := "recipeId"
