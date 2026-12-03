@@ -71,15 +71,22 @@ class Relics(
     return chronicle().artifacts.getOrNull(artifact)?.homeTemple?.takeIf { it >= 0 }
   }
 
-  /** The relic the chronicle buried as [artifact], ready to be given, or null when there is none. */
-  fun unearth(artifact: Int): CreateItemIntent? {
+  /**
+   * The relic the chronicle buried as [artifact], ready to be given, or null when there is none.
+   *
+   * @param recordNow writes the copy's row in the caller's transaction rather than behind, for a caller that must
+   *   find it again before anything else runs, such as the boot that lays kept artifacts into their boxes
+   */
+  fun unearth(artifact: Int, recordNow: Boolean = false): CreateItemIntent? {
     val record = chronicle().artifacts.getOrNull(artifact) ?: return null
     val itemId = itemIdOf(artifact) ?: return null
 
     val copy = PlayerItemIds.next()
     artifactByCopy[copy] = artifact
-    asyncJobExecutor.submit(JOB_KEY) {
+    if (recordNow) {
       records.save(RelicRecord(copy, artifact))
+    } else {
+      asyncJobExecutor.submit(JOB_KEY) { records.save(RelicRecord(copy, artifact)) }
     }
 
     val sheet = stats.sheetOf(itemId)
@@ -91,14 +98,6 @@ class Relics(
     copies.forEach(artifactByCopy::remove)
   }
 
-  /**
-   * A copy that leaves play on purpose, such as one laid in a temple, stops being the relic first. So destroying it
-   * afterwards does not lose the artifact again. Joins the caller's transaction.
-   */
-  fun retire(copy: Long) {
-    records.deleteById(copy)
-    forget(listOf(copy))
-  }
 
   /** Shown as "crafted by the forger in the town", which is what it is. */
   private fun provenanceOf(record: ArtifactRecord): ItemProvenance? {

@@ -287,6 +287,13 @@ kinds:
     collider: { half-x: 1, half-y: 1, height: 2 }
     variants: 1
 
+  # A temple's treasury box, iron-bound oak. Raised as an entity without health, so nothing breaks it open: the
+  # artifacts in it are taken by hand, which is theft.
+  - kind: RELIQUARY
+    max-hp: 1
+    collider: { half-x: 1, half-y: 1, height: 1 }
+    variants: 1
+
   # Stone and an iron press: as tough as a chest, because gold bars wait in its queue.
   - kind: MINT
     max-hp: 200
