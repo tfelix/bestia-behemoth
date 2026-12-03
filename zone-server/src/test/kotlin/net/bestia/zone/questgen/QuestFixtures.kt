@@ -19,7 +19,7 @@ const val RELIC_ITEM_ID = 900L
  * A plan made by hand: hear of the loss from [giver], then dig. With [home] the master then decides, and may
  * bring the artifact to that town.
  */
-fun lostRelicPlan(artifact: Int, giver: WorldTarget, score: Double = 1.0, home: Int? = null): QuestPlan {
+fun lostRelicPlan(artifact: Int, giver: WorldTarget, score: Double = 1.0, home: Int? = null, level: Int = 80): QuestPlan {
   val args = mapOf("artifact" to TextArg.Name("Ashbrand"), "town" to TextArg.Name("Dunmere"), "near" to TextArg.Name("Hale")) +
     (home?.let { mapOf("home" to TextArg.Name("Hale")) } ?: emptyMap())
 
@@ -28,7 +28,7 @@ fun lostRelicPlan(artifact: Int, giver: WorldTarget, score: Double = 1.0, home: 
     motif = "lost_relic",
     title = TextRef("QUESTGEN_LOST_RELIC_TITLE", args),
     startsAt = giver,
-    suggestedLevel = 80,
+    suggestedLevel = level,
     steps = listOf(
       QuestPlan.Step(
         "hear_of_loss",
