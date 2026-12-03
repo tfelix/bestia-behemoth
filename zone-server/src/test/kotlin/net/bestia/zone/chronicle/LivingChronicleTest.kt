@@ -36,7 +36,9 @@ class LivingChronicleTest {
     every { generated.world.chronicle } returns CHRONICLE
   }
 
-  private val living = LivingChronicle(worldService, facts, mockk(), mockk(relaxed = true))
+  private var carrier: LivingChronicle.Doer? = null
+
+  private val living = LivingChronicle(worldService, facts, mockk(), mockk(relaxed = true)) { carrier }
 
   @Test
   fun `before anything happens in play the history stands as it was generated`() {
@@ -59,6 +61,21 @@ class LivingChronicleTest {
       ),
       living.openThreads(),
     )
+  }
+
+  @Test
+  fun `a blade that changed hands is with whoever carries it now`() {
+    happened(EventKind.ARTIFACT_TAKEN, listOf(BLADE_ACTOR), byMasterId = 9, byMasterName = "Ayla")
+    carrier = LivingChronicle.Doer(12, "Brann")
+
+    assertEquals(ArtifactWhereabouts.WithMaster(12, "Brann"), living.whereaboutsOf(BLADE))
+  }
+
+  @Test
+  fun `a blade nobody carries, such as one in storage, is still with whoever had it last`() {
+    happened(EventKind.ARTIFACT_TAKEN, listOf(BLADE_ACTOR), byMasterId = 9, byMasterName = "Ayla")
+
+    assertEquals(ArtifactWhereabouts.WithMaster(9, "Ayla"), living.whereaboutsOf(BLADE))
   }
 
   @Test
