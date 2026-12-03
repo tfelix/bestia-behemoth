@@ -21,7 +21,6 @@ extends Control
 @onready var _quest_tracker: QuestTracker = $QuestTracker
 @onready var _quest_decide_dialog: QuestDecideDialog = $QuestDecideDialog
 @onready var _breeding_farm_win: WidgetWindow = $BreedingFarmWin
-@onready var _incubator_win: WidgetWindow = $IncubatorWin
 @onready var _device_win: WidgetWindow = $DeviceWin
 @onready var _bestia_orders_win: WidgetWindow = $BestiaOrdersWin
 @onready var _auction_win: WidgetWindow = $AuctionWin
@@ -234,13 +233,10 @@ func _ready() -> void:
 	)
 	ConnectionManager.faction_standing_received.connect(_on_faction_standing)
 
-	# Clicking an own Breeding Farm or Incubator is what opens it. Placing an egg picks it from the bag.
+	# Clicking an own Breeding Farm is what opens it. An Incubator opens the shared device window below.
 	(_breeding_farm_win.get_content() as BreedingFarmPanel).farm_opened.connect(
 		func() -> void: _breeding_farm_win.visible = true
 	)
-	var incubator := _incubator_win.get_content() as IncubatorPanel
-	incubator.inventory = inventory
-	incubator.incubator_opened.connect(func() -> void: _incubator_win.visible = true)
 	# Every device loaded now and emptied later shares one window, titled for the device that opened it.
 	var device := _device_win.get_content() as DevicePanel
 	device.inventory = inventory

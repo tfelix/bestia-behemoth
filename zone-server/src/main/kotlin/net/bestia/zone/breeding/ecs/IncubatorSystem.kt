@@ -7,6 +7,7 @@ import net.bestia.zone.account.OwnedBestiaPolicyViolationException
 import net.bestia.zone.breeding.BreedingStateSender
 import net.bestia.zone.breeding.Hatching
 import net.bestia.zone.breeding.Incubator
+import net.bestia.zone.breeding.IncubatorStates
 import net.bestia.zone.breeding.Incubators
 import net.bestia.zone.ecs.core.ComponentClassSet
 import net.bestia.zone.ecs.core.Phase
@@ -33,6 +34,7 @@ class IncubatorSystem(
   private val incubators: Incubators,
   private val hatching: Hatching,
   private val states: BreedingStateSender,
+  private val incubatorStates: IncubatorStates,
   private val ownedBestias: OwnedBestiasPublisher,
   private val asyncJobExecutor: AsyncJobExecutor,
   private val worldView: WorldView,
@@ -96,7 +98,7 @@ class IncubatorSystem(
       Outcome.FAILED -> incubators.put(incubator.copy(hatching = false, retryAt = retryAt))
     }
 
-    states.sendIncubator(world, structureId)
+    incubatorStates.send(world, structureId)
   }
 
   /** Outside the incubator's walls, so the hatchling does not stand inside them. */

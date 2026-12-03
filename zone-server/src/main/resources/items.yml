@@ -2632,7 +2632,7 @@ items:
       A bottle with a wax seal and a rolled paper inside. Collectors pay well for one unopened.
 
       Opened, the paper is mostly a map to treasure buried somewhere near. The bottle is kept for the alchemist.
-  # What the Sage's spells burn. The GM item command is their only source until crafting can make them.
+  # What the Sage's spells burn. Grown in a Mana Harvester, or transmuted up from a plain Mana Crystal.
   - id: 194
     item-db-name: yellow_mana_crystal
     base-level: 40

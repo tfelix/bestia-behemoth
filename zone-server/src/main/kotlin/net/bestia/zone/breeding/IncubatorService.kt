@@ -37,15 +37,9 @@ class IncubatorService(
   private val eggs: BestiaEggRepository,
   private val asyncJobExecutor: AsyncJobExecutor,
   private val worldView: WorldView,
-  private val states: BreedingStateSender,
+  private val states: IncubatorStates,
   private val clock: Clock = Clock.systemUTC(),
 ) {
-
-  fun open(world: World, masterEntityId: EntityId, structureId: Long): OpError? {
-    ownIncubatorNear(world, masterEntityId, structureId) ?: return OpError.BREEDING_NOT_POSSIBLE
-    states.sendIncubator(world, structureId)
-    return null
-  }
 
   /** [egg] is read from its row by the caller; the egg item must be in the master's own bag. */
   fun place(world: World, masterEntityId: EntityId, structureId: Long, egg: EggSummary): OpError? {
@@ -68,7 +62,7 @@ class IncubatorService(
         reductionPercent = BloodlineStudy.timeReductionPercent(bloodlineStudy),
       )
     )
-    states.sendIncubator(world, structureId)
+    states.send(world, structureId)
 
     val masterId = structure.ownerMasterId
     asyncJobExecutor.submit(masterId) {
@@ -78,7 +72,7 @@ class IncubatorService(
         worldView.post {
           incubators.put(incubators.of(structureId).empty())
           worldView.modify(masterEntityId) { id -> get(id, Inventory::class)?.addItem(held) }
-          states.sendIncubator(this, structureId)
+          states.send(this, structureId)
         }
       }
     }
@@ -97,7 +91,7 @@ class IncubatorService(
 
     val hatchedMillis = incubator.hatchedMillisAt(clock.instant())
     incubators.put(incubator.empty())
-    states.sendIncubator(world, structureId)
+    states.send(world, structureId)
 
     val masterId = structure.ownerMasterId
     asyncJobExecutor.submit(masterId) {

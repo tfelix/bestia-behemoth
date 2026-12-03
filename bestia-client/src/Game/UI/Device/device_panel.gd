@@ -4,7 +4,7 @@ extends PanelContainer
 ## One window for every device the played master loads and comes back to later, such as a Mana Harvester: what
 ## goes in, what it works on, what waits to be taken out. Drawn from [DeviceStateSMSG] alone, so a new device needs
 ## no new window. Opened by the server when the owner clicks the device, and kept current by it while open. Built
-## in code, like [IncubatorPanel].
+## in code, like [PostOfficePanel].
 
 ## The server opened a device: the window should show, titled [param title].
 signal device_opened(title: String)
@@ -12,6 +12,9 @@ signal device_opened(title: String)
 ## Set by the UI, which owns the inventory window. Untyped like [member InventoryItem.inventory], for the same load
 ## cycle.
 var inventory = null
+
+## A pile with this name key is a Bestia egg, whose load button names what the egg holds.
+const _BESTIA_EGG_KEY := "BESTIA_EGG"
 
 var _state: DeviceStateSMSG = null
 ## Ticks when [member _state] arrived, so job progress runs on between two messages.
@@ -33,6 +36,7 @@ func _ready() -> void:
 	_build()
 
 	ConnectionManager.device_state_received.connect(_on_device_state)
+	ConnectionManager.bestia_egg_received.connect(_on_egg_read)
 	set_process(false)
 
 
@@ -96,6 +100,11 @@ func _show_inputs() -> void:
 			back.pressed.connect(_on_take_input.bind(i))
 			row.add_child(back)
 		_inputs.add_child(row)
+		# An egg says what it holds, as the Incubator's window always did.
+		if input.Egg != null:
+			var detail := UiStyle.label(BreedingText.egg_detail(input.Egg), 11, UiStyle.MUTED)
+			detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			_inputs.add_child(detail)
 		_list_loadable(i, input)
 
 
@@ -122,6 +131,20 @@ func _list_loadable(index: int, input: DeviceInputInfo) -> void:
 		button.text = tr("DEVICE_LOAD") % [amount, tr(pile.item.name_key)]
 		button.pressed.connect(_on_load.bind(index, pile.item.item_id, amount, pile.unique_id))
 		_inputs.add_child(button)
+		# A Bestia egg is named by what it holds once the server has read it.
+		if pile.unique_id != 0 and pile.item.name_key == _BESTIA_EGG_KEY and ConnectionManager.is_ready_to_send():
+			button.set_meta("unique_id", pile.unique_id)
+			ConnectionManager.inspect_egg(pile.unique_id)
+
+
+## Names the load button of the egg the server has just read.
+func _on_egg_read(message: BestiaEggSMSG) -> void:
+	if message.Egg == null:
+		return
+	for child in _inputs.get_children():
+		if child is Button and child.has_meta("unique_id") and child.get_meta("unique_id") == message.Egg.UniqueId:
+			child.text = "%s: %s" % [child.text, BreedingText.egg_title(message.Egg)]
+			child.tooltip_text = BreedingText.egg_detail(message.Egg)
 
 
 func _show_jobs() -> void:

@@ -25,27 +25,28 @@ namespace Bnet {
       byte[] descriptorData = global::System.Convert.FromBase64String(
           string.Concat(
             "CidtZXNzYWdlcy9kZXZpY2UvZGV2aWNlX3N0YXRlX3Ntc2cucHJvdG8SBGJu",
-            "ZXQi5QEKD0RldmljZVN0YXRlU01TRxIUCgxzdHJ1Y3R1cmVfaWQYASABKAQS",
-            "DAoEa2luZBgCIAEoCRIOCgZvcGVuZWQYAyABKAgSIQoGaW5wdXRzGAQgAygL",
-            "MhEuYm5ldC5EZXZpY2VJbnB1dBIdCgRqb2JzGAUgAygLMg8uYm5ldC5EZXZp",
-            "Y2VKb2ISIQoGb3V0cHV0GAYgAygLMhEuYm5ldC5EZXZpY2VTdGFjaxIXCg9v",
-            "dXRwdXRfY2FwYWNpdHkYByABKA0SIAoFcGF1c2UYCCABKA4yES5ibmV0LkRl",
-            "dmljZVBhdXNlInYKC0RldmljZUlucHV0Eg8KB2FjY2VwdHMYASADKA0SDwoH",
-            "aXRlbV9pZBgCIAEoDRIOCgZhbW91bnQYAyABKA0SEAoIY2FwYWNpdHkYBCAB",
-            "KA0SEQoJdW5pcXVlX2lkGAUgASgEEhAKCHRha2VhYmxlGAYgASgIIkcKCURl",
-            "dmljZUpvYhIPCgdpdGVtX2lkGAEgASgNEhMKC2RvbmVfbWlsbGlzGAIgASgN",
-            "EhQKDHRvdGFsX21pbGxpcxgDIAEoDSIuCgtEZXZpY2VTdGFjaxIPCgdpdGVt",
-            "X2lkGAEgASgNEg4KBmFtb3VudBgCIAEoDSqYAQoLRGV2aWNlUGF1c2USFQoR",
-            "REVWSUNFX1BBVVNFX05PTkUQABIcChhERVZJQ0VfUEFVU0VfT1VUUFVUX0ZV",
-            "TEwQARIZChVERVZJQ0VfUEFVU0VfTk9fSU5QVVQQAhIYChRERVZJQ0VfUEFV",
-            "U0VfTk9fTUFOQRADEh8KG0RFVklDRV9QQVVTRV9OT19CRVNUSUFfU0xPVBAE",
-            "Qi0KFW5ldC5iZXN0aWEuYm5ldC5wcm90b0IURGV2aWNlU3RhdGVTbXNnUHJv",
-            "dG9iBnByb3RvMw=="));
+            "ZXQaIm1lc3NhZ2VzL2JyZWVkaW5nL2Jlc3RpYV9lZ2cucHJvdG8i5QEKD0Rl",
+            "dmljZVN0YXRlU01TRxIUCgxzdHJ1Y3R1cmVfaWQYASABKAQSDAoEa2luZBgC",
+            "IAEoCRIOCgZvcGVuZWQYAyABKAgSIQoGaW5wdXRzGAQgAygLMhEuYm5ldC5E",
+            "ZXZpY2VJbnB1dBIdCgRqb2JzGAUgAygLMg8uYm5ldC5EZXZpY2VKb2ISIQoG",
+            "b3V0cHV0GAYgAygLMhEuYm5ldC5EZXZpY2VTdGFjaxIXCg9vdXRwdXRfY2Fw",
+            "YWNpdHkYByABKA0SIAoFcGF1c2UYCCABKA4yES5ibmV0LkRldmljZVBhdXNl",
+            "IpQBCgtEZXZpY2VJbnB1dBIPCgdhY2NlcHRzGAEgAygNEg8KB2l0ZW1faWQY",
+            "AiABKA0SDgoGYW1vdW50GAMgASgNEhAKCGNhcGFjaXR5GAQgASgNEhEKCXVu",
+            "aXF1ZV9pZBgFIAEoBBIQCgh0YWtlYWJsZRgGIAEoCBIcCgNlZ2cYByABKAsy",
+            "Dy5ibmV0LkJlc3RpYUVnZyJHCglEZXZpY2VKb2ISDwoHaXRlbV9pZBgBIAEo",
+            "DRITCgtkb25lX21pbGxpcxgCIAEoDRIUCgx0b3RhbF9taWxsaXMYAyABKA0i",
+            "LgoLRGV2aWNlU3RhY2sSDwoHaXRlbV9pZBgBIAEoDRIOCgZhbW91bnQYAiAB",
+            "KA0qmAEKC0RldmljZVBhdXNlEhUKEURFVklDRV9QQVVTRV9OT05FEAASHAoY",
+            "REVWSUNFX1BBVVNFX09VVFBVVF9GVUxMEAESGQoVREVWSUNFX1BBVVNFX05P",
+            "X0lOUFVUEAISGAoUREVWSUNFX1BBVVNFX05PX01BTkEQAxIfChtERVZJQ0Vf",
+            "UEFVU0VfTk9fQkVTVElBX1NMT1QQBEItChVuZXQuYmVzdGlhLmJuZXQucHJv",
+            "dG9CFERldmljZVN0YXRlU21zZ1Byb3RvYgZwcm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
-          new pbr::FileDescriptor[] { },
+          new pbr::FileDescriptor[] { global::Bnet.BestiaEggReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Bnet.DevicePause), }, null, new pbr::GeneratedClrTypeInfo[] {
             new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.DeviceStateSMSG), global::Bnet.DeviceStateSMSG.Parser, new[]{ "StructureId", "Kind", "Opened", "Inputs", "Jobs", "Output", "OutputCapacity", "Pause" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.DeviceInput), global::Bnet.DeviceInput.Parser, new[]{ "Accepts", "ItemId", "Amount", "Capacity", "UniqueId", "Takeable" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.DeviceInput), global::Bnet.DeviceInput.Parser, new[]{ "Accepts", "ItemId", "Amount", "Capacity", "UniqueId", "Takeable", "Egg" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.DeviceJob), global::Bnet.DeviceJob.Parser, new[]{ "ItemId", "DoneMillis", "TotalMillis" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.DeviceStack), global::Bnet.DeviceStack.Parser, new[]{ "ItemId", "Amount" }, null, null, null, null)
           }));
@@ -569,6 +570,7 @@ namespace Bnet {
       capacity_ = other.capacity_;
       uniqueId_ = other.uniqueId_;
       takeable_ = other.takeable_;
+      egg_ = other.egg_ != null ? other.egg_.Clone() : null;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -661,6 +663,21 @@ namespace Bnet {
       }
     }
 
+    /// <summary>Field number for the "egg" field.</summary>
+    public const int EggFieldNumber = 7;
+    private global::Bnet.BestiaEgg egg_;
+    /// <summary>
+    /// When the unique item is a Bestia egg, what it holds, read as its owner's Bloodline Study reads it. Unset otherwise.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Bnet.BestiaEgg Egg {
+      get { return egg_; }
+      set {
+        egg_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -682,6 +699,7 @@ namespace Bnet {
       if (Capacity != other.Capacity) return false;
       if (UniqueId != other.UniqueId) return false;
       if (Takeable != other.Takeable) return false;
+      if (!object.Equals(Egg, other.Egg)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -695,6 +713,7 @@ namespace Bnet {
       if (Capacity != 0) hash ^= Capacity.GetHashCode();
       if (UniqueId != 0UL) hash ^= UniqueId.GetHashCode();
       if (Takeable != false) hash ^= Takeable.GetHashCode();
+      if (egg_ != null) hash ^= Egg.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -734,6 +753,10 @@ namespace Bnet {
         output.WriteRawTag(48);
         output.WriteBool(Takeable);
       }
+      if (egg_ != null) {
+        output.WriteRawTag(58);
+        output.WriteMessage(Egg);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -765,6 +788,10 @@ namespace Bnet {
         output.WriteRawTag(48);
         output.WriteBool(Takeable);
       }
+      if (egg_ != null) {
+        output.WriteRawTag(58);
+        output.WriteMessage(Egg);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -790,6 +817,9 @@ namespace Bnet {
       }
       if (Takeable != false) {
         size += 1 + 1;
+      }
+      if (egg_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Egg);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -818,6 +848,12 @@ namespace Bnet {
       }
       if (other.Takeable != false) {
         Takeable = other.Takeable;
+      }
+      if (other.egg_ != null) {
+        if (egg_ == null) {
+          Egg = new global::Bnet.BestiaEgg();
+        }
+        Egg.MergeFrom(other.Egg);
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -863,6 +899,13 @@ namespace Bnet {
             Takeable = input.ReadBool();
             break;
           }
+          case 58: {
+            if (egg_ == null) {
+              Egg = new global::Bnet.BestiaEgg();
+            }
+            input.ReadMessage(Egg);
+            break;
+          }
         }
       }
     #endif
@@ -905,6 +948,13 @@ namespace Bnet {
           }
           case 48: {
             Takeable = input.ReadBool();
+            break;
+          }
+          case 58: {
+            if (egg_ == null) {
+              Egg = new global::Bnet.BestiaEgg();
+            }
+            input.ReadMessage(Egg);
             break;
           }
         }
