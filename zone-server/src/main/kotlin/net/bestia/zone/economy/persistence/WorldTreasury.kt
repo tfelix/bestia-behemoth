@@ -30,6 +30,10 @@ class WorldTreasury(
   @Column(name = "gold_released", nullable = false)
   var goldReleased: Double = 0.0,
 
+  /** The game-day the daily treasury pass last ran for; null before its first run. */
+  @Column(name = "balanced_through_day", nullable = true)
+  var balancedThroughDay: Double? = null,
+
   @Column(name = "world_shape_version", nullable = false)
   var worldShapeVersion: Long = 0,
 

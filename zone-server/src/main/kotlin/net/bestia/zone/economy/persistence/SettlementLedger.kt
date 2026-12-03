@@ -50,9 +50,6 @@ class SettlementLedger(
   @Column(name = "price_deviation", nullable = false, length = Length.LONG32)
   var priceDeviation: String = "",
 
-  @Column(nullable = false)
-  var treasury: Double = 0.0,
-
   /**
    * The game day the books were brought up to.
    *
@@ -76,7 +73,6 @@ class SettlementLedger(
     return LedgerState(
       deltaStock = decode(stockDeviation),
       deltaLogPrice = decode(priceDeviation),
-      treasury = treasury,
       lastStepDay = lastStepDay,
     )
   }
@@ -88,7 +84,6 @@ class SettlementLedger(
         settlement = settlement,
         stockDeviation = encode(state.deltaStock),
         priceDeviation = encode(state.deltaLogPrice),
-        treasury = state.treasury,
         lastStepDay = state.lastStepDay,
         worldShapeVersion = shapeVersion,
         pipelineVersion = pipelineVersion,

@@ -83,12 +83,6 @@ class EconomyStep(
     val price = HashMap(state.deltaLogPrice)
     var purse = state.treasury
 
-    // The town's tax base, gathered as the day is worked: what its trades actually made, against what
-    // they would have made undamaged. Both at reference prices, so it weighs a loaf against a sack the
-    // way the town's own income does.
-    var earned = 0.0
-    var earnable = 0.0
-
     // In topological order, so a day's grain is milled and baked the same day rather than a shock taking
     // one extra day to travel each stage of the chain. It is also the order the purse is spent in, which
     // means a town short of money buys the staple at the bottom of the chain before the luxuries above it.
@@ -102,9 +96,6 @@ class EconomyStep(
       val run = runFraction(reference, commodity.id, stock, dayOfYear)
       val made = rate * run * restockingEffort(standing, expected, run) -
         budget.claimed(reference.settlement, commodity.id)
-
-      earned += max(0.0, made) * commodity.refPrice
-      earnable += rate * commodity.refPrice
 
       // Everything below is a *deviation*: at full production `made` equals `rate`, the flow is zero, and
       // what is left is the decay pulling an existing deviation back toward nothing.
@@ -120,44 +111,14 @@ class EconomyStep(
     return LedgerState(
       deltaStock = stock,
       deltaLogPrice = price,
-      treasury = withinReserve(
-        state.treasury,
-        revertTreasury(purse, reference.treasury * livelihood(earned, earnable)),
-        reserveLeft,
-      ),
+      treasury = withinReserve(state.treasury, purse, reserveLeft),
       lastStepDay = day,
     )
   }
 
   /**
-   * What a town's purse tends back toward: taxes and trade the map does not simulate, in proportion to
-   * what the town still makes.
-   *
-   * A town that has lost its workshops is poor as well as idle, and without this it would keep a full
-   * income while producing nothing. What it does *not* do is set how hard damage bites overall - a fire
-   * in the fields moves it very little, because a village's income is mostly the value of the bread at
-   * the end of the chain and that keeps flowing while the stores last. [TREASURY_TAU_DAYS] is the figure
-   * that governs that.
-   */
-  private fun livelihood(earned: Double, earnable: Double): Double {
-    if (earnable <= 0.0) return 1.0
-
-    return (earned / earnable).coerceIn(0.0, 1.0)
-  }
-
-  /**
-   * A surplus drains much faster than a shortfall refills. Coin players paid in should be back in the world
-   * reserve within days, where it can reach the other towns. A refill is a subsidy, and it has to stay slow
-   * or damage stops mattering - see [TREASURY_TAU_DAYS].
-   */
-  private fun revertTreasury(purse: Double, target: Double): Double {
-    val tau = if (purse > target) SURPLUS_TAU_DAYS else TREASURY_TAU_DAYS
-
-    return target + (purse - target) * exp(-1.0 / tau)
-  }
-
-  /**
-   * A settlement cannot end a day holding coin the world has not got left to give it.
+   * A settlement cannot end a day holding coin the world has not got left to give it: what it sells beyond
+   * the map is paid out of the world reserve.
    *
    * Only a gain is rationed. Coin moving the other way is being handed back, and refusing a repayment
    * would leave the world short of its own supply.
@@ -331,18 +292,5 @@ class EconomyStep(
 
     /** Game-days a price takes to make most of its move, so a shortage is felt over a day or two. */
     private const val PRICE_TAU_DAYS = 2.0
-
-    /**
-     * Game-days a short treasury takes to refill to what a town that size ought to hold.
-     *
-     * Two game-months, because this is the one figure that decides whether damage lasts. Reversion is
-     * the only income the model gives a settlement, so it is also a subsidy of `treasury / this` coins a
-     * day that a ruined town spends on imports - at twenty days that subsidy buys most of the shortfall
-     * a fire creates, and the fire stops mattering. Rebuilding savings from nothing is slow work.
-     */
-    private const val TREASURY_TAU_DAYS = 60.0
-
-    /** Game-days a treasury takes to hand back what it holds above its target, to the world reserve. */
-    private const val SURPLUS_TAU_DAYS = 10.0
   }
 }

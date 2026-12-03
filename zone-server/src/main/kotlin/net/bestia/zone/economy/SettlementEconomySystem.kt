@@ -24,6 +24,8 @@ import org.springframework.stereotype.Component
 @Component
 class SettlementEconomySystem(
   private val economy: SettlementEconomyService,
+  private val director: TreasuryDirector,
+  private val treasuries: SettlementTreasuries,
   private val reserve: WorldReserve,
 ) : System {
   override val phase = Phase.UPKEEP
@@ -40,7 +42,10 @@ class SettlementEconomySystem(
 
   override fun update(world: World, deltaTime: Float) {
     economy.catchUpAll()
+    director.runDue()
+    director.publishSnapshot()
     economy.flush()
+    treasuries.flush()
     reserve.flush()
   }
 }

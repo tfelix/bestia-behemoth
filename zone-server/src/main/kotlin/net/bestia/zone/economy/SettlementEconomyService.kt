@@ -39,6 +39,7 @@ class SettlementEconomyService(
   private val sites: SettlementSiteIndex,
   private val money: MoneySupply,
   private val reserve: CoinReserve,
+  private val treasuries: SettlementTreasuries,
   private val repository: SettlementLedgerRepository,
   private val asyncJobExecutor: AsyncJobExecutor,
   private val worldService: WorldService,
@@ -59,20 +60,14 @@ class SettlementEconomyService(
 
   val trackedSettlements: Int get() = live.size
 
-  /**
-   * What the tracked settlements hold above their reference treasuries, in sum, as of the last [flush].
-   *
-   * Every other town sits at its reference, and the references sum to the NPC share of the supply. So this
-   * one number is all it takes to say how much coin the settlements hold. A snapshot because [live] is the
-   * tick thread's and the metrics scrape is not.
-   */
-  val treasurySurplus: Double get() = snapshot.treasurySurplus
-
-  /** [trackedSettlements] as of the last [flush], for the same reason. */
-  val disturbedSettlements: Int get() = snapshot.disturbedSettlements
-
   @Volatile
-  private var snapshot = Snapshot(treasurySurplus = 0.0, disturbedSettlements = 0)
+  private var disturbedAtFlush: Int = 0
+
+  /** [trackedSettlements] as of the last [flush]: [live] is the tick thread's and the metrics scrape is not. */
+  val disturbedSettlements: Int
+    get() {
+      return disturbedAtFlush
+    }
 
   /**
    * What a settlement's shelves look like right now, or null for a place with no economy at all.
@@ -120,9 +115,8 @@ class SettlementEconomyService(
     val moved = units.toDouble() * if (selling) 1.0 else -1.0
     val paid = coins.toDouble() * if (selling) -1.0 else 1.0
 
-    rememberIfWorthIt(
+    book(
       settlement,
-      reference,
       current.copy(
         deltaStock = current.deltaStock + (commodity to (current.deltaStock[commodity] ?: 0.0) + moved),
         treasury = current.treasury + paid,
@@ -141,7 +135,7 @@ class SettlementEconomyService(
     val current = advance(settlement, reference, clock.now().absoluteDay)
     val paid = minOf(cap, (current.treasury * share).toLong()).coerceAtLeast(0)
     if (paid > 0) {
-      rememberIfWorthIt(settlement, reference, current.copy(treasury = current.treasury - paid))
+      book(settlement, current.copy(treasury = current.treasury - paid))
     }
 
     return paid
@@ -158,9 +152,8 @@ class SettlementEconomyService(
     val current = advance(settlement, reference, clock.now().absoluteDay)
     val paid = minOf(wantedCoins, current.treasury.toLong()).coerceAtLeast(0)
 
-    rememberIfWorthIt(
+    book(
       settlement,
-      reference,
       current.copy(
         deltaStock = current.deltaStock + (commodity to (current.deltaStock[commodity] ?: 0.0) + units),
         treasury = current.treasury - paid,
@@ -181,7 +174,7 @@ class SettlementEconomyService(
     val current = advance(settlement, reference, clock.now().absoluteDay)
     val paid = minOf(wantedCoins, current.treasury.toLong()).coerceAtLeast(0)
     if (paid > 0) {
-      rememberIfWorthIt(settlement, reference, current.copy(treasury = current.treasury - paid))
+      book(settlement, current.copy(treasury = current.treasury - paid))
     }
 
     return paid
@@ -253,7 +246,7 @@ class SettlementEconomyService(
 
   /** Writes every ledger that changed since the last flush: a save while off its reference, a delete once back. */
   fun flush() {
-    publishSnapshot()
+    disturbedAtFlush = live.size
     if (dirty.isEmpty()) return
 
     val shapeVersion = worldService.record.shapeVersion
@@ -274,31 +267,29 @@ class SettlementEconomyService(
     dirty.clear()
   }
 
-  private fun publishSnapshot() {
-    val surplus = live.entries.sumOf { (settlement, state) ->
-      state.treasury - (referenceOf(settlement)?.treasury ?: state.treasury)
-    }
-    snapshot = Snapshot(surplus, live.size)
-  }
-
   private fun advance(settlement: Int, reference: SettlementReference, today: Double): LedgerState {
-    val current = live[settlement] ?: atReference(reference, today)
+    val ledger = live[settlement] ?: atReference(reference, today)
+    val current = ledger.copy(treasury = treasuries.of(settlement, reference.treasury))
     val moved = step.advance(reference, current, today, reserve.available())
 
     // Less than a day since the last step: nothing moved, and nothing needs remembering.
     if (moved === current) return current
 
-    // The other half of every coin the step moved. Nothing here came out of a player's purse - it is
-    // reversion and trade beyond the map - so the reserve is what it came out of.
+    // The other half of every coin the step moved. Trade beyond the map is paid by, and paid to, the reserve.
     reserve.charge(moved.treasury - current.treasury, CoinSource.SETTLEMENT)
-    rememberIfWorthIt(settlement, reference, moved)
+    book(settlement, moved)
 
     return moved
   }
 
-  private fun rememberIfWorthIt(settlement: Int, reference: SettlementReference, state: LedgerState) {
-    val worthKeeping =
-      !state.isNegligible(STOCK_TOLERANCE, PRICE_TOLERANCE, reference.treasury, TREASURY_TOLERANCE)
+  /** The treasury always; the ledger only while it is away from the reference. */
+  private fun book(settlement: Int, state: LedgerState) {
+    treasuries.set(settlement, state.treasury)
+    rememberIfWorthIt(settlement, state)
+  }
+
+  private fun rememberIfWorthIt(settlement: Int, state: LedgerState) {
+    val worthKeeping = !state.isNegligible(STOCK_TOLERANCE, PRICE_TOLERANCE)
 
     if (worthKeeping) {
       live[settlement] = state
@@ -327,22 +318,9 @@ class SettlementEconomyService(
     return LedgerState(treasury = reference.treasury, lastStepDay = today - FIRST_STEP_DAYS)
   }
 
-  /** Read together, so the scrape never pairs one flush's surplus with another's count. */
-  private class Snapshot(val treasurySurplus: Double, val disturbedSettlements: Int)
-
   companion object {
     /** Units of stock below which a settlement counts as being at its reference. */
     const val STOCK_TOLERANCE = 0.5
-
-    /**
-     * How far a purse may sit from the reference and still count as being at it, as a share of it.
-     *
-     * Relative, where the stock tolerance is absolute, because a treasury is thousands of coins and half
-     * a coin of it is a precision nothing observes. Held absolute, how long a row survives would be set
-     * by whatever time constant the purse happens to revert on rather than by whether the town is
-     * actually disturbed.
-     */
-    const val TREASURY_TOLERANCE = 0.05
 
     /** In log price, so about a twentieth of a percent - well under the smallest coin. */
     const val PRICE_TOLERANCE = 5e-4
