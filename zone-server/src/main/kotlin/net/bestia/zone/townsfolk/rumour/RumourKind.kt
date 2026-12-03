@@ -82,4 +82,10 @@ enum class RumourKind(
 
   /** An Order's temple was razed by its rivals. */
   TEMPLE_RAZED(baseImportance = 75, lifetimeDays = 21),
+
+  /** Somebody took an artifact out of a temple's treasury box, and nobody saw who. Posted by `reliquary`. */
+  RELIC_STOLEN(baseImportance = 70, lifetimeDays = 30),
+
+  /** Somebody took an artifact out of a temple's treasury box, and townsfolk saw who. */
+  RELIC_STOLEN_SEEN(baseImportance = 75, lifetimeDays = 30),
 }

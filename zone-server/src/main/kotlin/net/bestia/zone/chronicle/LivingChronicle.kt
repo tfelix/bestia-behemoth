@@ -104,7 +104,7 @@ class LivingChronicle(
     val takerId = fact.byMasterId
 
     return when {
-      fact.kind == EventKind.ARTIFACT_TAKEN && takerId != null ->
+      fact.kind in TAKEN_BY_A_MASTER && takerId != null ->
         ArtifactWhereabouts.WithMaster(takerId, fact.byMasterName ?: "")
 
       fact.kind == EventKind.ARTIFACT_ENSHRINED && keeper != null -> ArtifactWhereabouts.KeptAt(keeper.index)
@@ -129,5 +129,8 @@ class LivingChronicle(
 
   private companion object {
     val ARTIFACT_THREADS = setOf(ThreadKind.ARTIFACT_LOST, ThreadKind.ARTIFACT_AWAY)
+
+    /** Dug up, or carried out of the temple box of a town that kept it. */
+    val TAKEN_BY_A_MASTER = setOf(EventKind.ARTIFACT_TAKEN, EventKind.ARTIFACT_PLUNDERED)
   }
 }
