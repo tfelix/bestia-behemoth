@@ -16,6 +16,7 @@ import net.bestia.zone.questgen.ending.QuestRewards
 import net.bestia.zone.questgen.persistence.StoredQuestPlan
 import net.bestia.zone.questgen.persistence.StoredQuestPlanRepository
 import net.bestia.zone.questgen.seed.QuestSeed
+import net.bestia.zone.reliquary.Reliquaries
 import net.bestia.zone.treasure.Relics
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
@@ -36,7 +37,6 @@ class QuestReturnsTest {
   }
   private val inventory = mockk<InventoryService> {
     every { heldInstance(any(), any()) } returns mockk()
-    every { destroyInstance(any(), any()) } returns true
   }
   private val relics = mockk<Relics>(relaxed = true) {
     every { artifactOf(any()) } returns null
@@ -45,16 +45,16 @@ class QuestReturnsTest {
   }
   private val chronicle = mockk<LivingChronicle>(relaxed = true)
   private val rewards = mockk<QuestRewards>(relaxed = true)
+  private val reliquaries = mockk<Reliquaries> { every { keep(any(), any(), any()) } returns true }
 
-  private val returns = QuestReturns(plans, quests, inventory, relics, chronicle, rewards)
+  private val returns = QuestReturns(plans, quests, inventory, relics, chronicle, rewards, reliquaries)
 
   @Test
   fun `the winner on the way home finishes the quest, and its ending pays`() {
     assertNull(returns.handOver(AYLA, COPY, HOME))
 
     verify { quests.advancePersonal(AYLA.masterId, QUEST, BRING_STEP, 1) }
-    verify { relics.retire(COPY) }
-    verify { inventory.destroyInstance(AYLA.masterId, COPY) }
+    verify { reliquaries.keep(AYLA.masterId, COPY, HOME) }
     val actors = listOf(Actor(ActorType.ARTIFACT, BLADE), Actor(ActorType.SETTLEMENT, HOME))
     verify { chronicle.record(EventKind.ARTIFACT_ENSHRINED, actors, null, AYLA) }
     verify(exactly = 0) { rewards.payReturn(any(), any()) }
@@ -64,7 +64,7 @@ class QuestReturnsTest {
   fun `anybody else who carries it home is paid by the town at once`() {
     assertNull(returns.handOver(BRANN, COPY, HOME))
 
-    verify { inventory.destroyInstance(BRANN.masterId, COPY) }
+    verify { reliquaries.keep(BRANN.masterId, COPY, HOME) }
     verify { rewards.payReturn(BRANN.masterId, HOME) }
   }
 
@@ -73,7 +73,7 @@ class QuestReturnsTest {
     assertEquals(OpError.REQUEST_REFUSED, returns.handOver(AYLA, relicCopy = 78, HOME))
     assertEquals(OpError.REQUEST_REFUSED, returns.handOver(AYLA, COPY, town = HOME + 1))
 
-    verify(exactly = 0) { inventory.destroyInstance(any(), any()) }
+    verify(exactly = 0) { reliquaries.keep(any(), any(), any()) }
   }
 
   private companion object {

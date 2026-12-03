@@ -255,7 +255,10 @@ enum class StaticEntityKind {
   MANA_HARVESTER,
 
   /** A Magic Artisan's Enchantment Altar, where an item is bound with a permanent enchantment, see `artificer`. */
-  ENCHANTMENT_ALTAR;
+  ENCHANTMENT_ALTAR,
+
+  /** The treasury box at a temple door, which holds the artifacts the town keeps, see `reliquary`. */
+  RELIQUARY;
 
   /** A scar the mana left, which nothing may break. */
   val isOmen: Boolean get() = name.startsWith("OMEN_")
