@@ -77,6 +77,12 @@ data class FactionConfig(
     val npcReturnMinutes: Long = 60,
     /** What the priest asks for lifting every harmful effect from a member. */
     val cleanseCoins: Long = 500,
+    /** The blessings the priest sells: Pilgrim's Insight raises EXP gained, Last Rites spare it on one death. */
+    val insightCoins: Long = 2_500,
+    val insightMinutes: Long = 60,
+    val insightExpPercent: Int = 10,
+    val lastRitesCoins: Long = 4_000,
+    val lastRitesMinutes: Long = 120,
     /** A temple keeps this many hired guards, one more per two levels of fortification, twice that at a citadel. */
     val guardBaseCap: Int = 2,
     val guardCoins: Long = 20_000,

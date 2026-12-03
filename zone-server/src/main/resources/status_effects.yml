@@ -1249,3 +1249,21 @@ statusEffects:
     isSyncedToClient: true
     dispellable: false
     script: Uneasy
+
+  # Blessings a temple's priest sells to its Order's members, see PriestScript. Rites, not spells, so no dispel ends
+  # them early.
+  - id: 331
+    identifier: PILGRIMS_INSIGHT
+    polarity: BUFF
+    showIcon: true
+    isSyncedToClient: true
+    dispellable: false
+    script: PilgrimsInsight
+
+  - id: 332
+    identifier: LAST_RITES
+    polarity: BUFF
+    showIcon: true
+    isSyncedToClient: true
+    dispellable: false
+    script: LastRites

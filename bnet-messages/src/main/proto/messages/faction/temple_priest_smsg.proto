@@ -22,4 +22,7 @@ message TemplePriestSMSG {
   uint32 guards = 7;
   uint32 guard_cap = 8;
   int64 guard_coins = 9;
+  // What the blessings the priest sells cost.
+  int64 insight_coins = 10;
+  int64 last_rites_coins = 11;
 }
