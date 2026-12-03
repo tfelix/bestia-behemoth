@@ -872,6 +872,10 @@ economy:
   # materials of a forge repair), at most the price of a repair kit. Must stay above the shop markup (1.12).
   repair:
     price-factor: 1.5
+  # The rite of forgetting at a town priest: coins for the 1st, 2nd, ... skill respec of a master. The last price
+  # repeats. Never decays, so a respec stays a decision. See docs: mechanics/master/basics, Respec.
+  respec:
+    prices: [1000, 5000, 10000, 25000, 50000]
 
 quest:
   # Quests one master may have accepted at once, ended ones included until cleared.
