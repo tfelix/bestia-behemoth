@@ -151,6 +151,8 @@ class EquipmentService(
     wearerLevel: Int,
     wearerIsNovice: Boolean,
     allowance: GearAllowance? = null,
+    slot: EquipmentSlot? = null,
+    canDualWield: Boolean = true,
   ): Denial? {
     // The template's min level, not the copy's item level: rolls and upgrades make gear better or harder to
     // work on, never harder to hold, and taking it away from the player who improved it would punish exactly
@@ -166,6 +168,11 @@ class EquipmentService(
     // Null for a bestia, which only its species limits.
     if (allowance != null && !allowance.allows(item)) {
       return Denial.NOT_YOUR_PROFESSION
+    }
+
+    // A respec can forget Dual Wield while the second weapon is in the left hand.
+    if (slot != null && isSecondWeapon(item, slot) && !canDualWield) {
+      return Denial.NEEDS_DUAL_WIELD
     }
 
     return null
