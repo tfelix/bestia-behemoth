@@ -46,4 +46,4 @@ armor-types: [CLOTH, LIGHT, MEDIUM, HEAVY]
 loot:
   - { item: shadow_shard, chance: 8000 }
   - { item: void_essence, chance: 4000 }
-  - { item: gold_coin, chance: 10000 }
+  - { item: rough_diamond, chance: 10000 }

@@ -50,6 +50,6 @@ status-immunities: [STUN, FROZEN, STONING, FEARED, CONFUSED, CONTROLLED]
 equip-slots: [HEAD_UPPER, HEAD_MID, ARMOR, GARMENT, FOOTGEAR, RIGHT_HAND, LEFT_HAND, ACCESSORY_1, ACCESSORY_2]
 armor-types: [CLOTH, LIGHT, MEDIUM, HEAVY]
 loot:
-  - { item: gold_coin, chance: 6000 }
+  - { item: rough_gem, chance: 6000 }
   - { item: iron_ingot, chance: 4000 }
   - { item: iron_helmet, chance: 1000 }
