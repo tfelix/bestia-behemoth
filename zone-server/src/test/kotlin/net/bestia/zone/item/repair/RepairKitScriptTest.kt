@@ -39,8 +39,10 @@ class RepairKitScriptTest {
     every { submit(any<Long>(), any()) } answers { secondArg<() -> Unit>().invoke() }
   }
 
-  private val weaponKit = RepairKitScript(RepairKit.WEAPON, templates, inventoryService, asyncJobExecutor)
-  private val armorKit = RepairKitScript(RepairKit.ARMOR, templates, inventoryService, asyncJobExecutor)
+  private val mender = GearMender(templates, inventoryService, asyncJobExecutor)
+
+  private val weaponKit = RepairKitScript(RepairKit.WEAPON, templates, mender)
+  private val armorKit = RepairKitScript(RepairKit.ARMOR, templates, mender)
 
   @Test
   fun `a weapon kit restores the full durability of a held weapon`() {
