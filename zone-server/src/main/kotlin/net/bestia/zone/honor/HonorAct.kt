@@ -28,4 +28,7 @@ enum class HonorAct {
 
   /** Helping end a world event that threatened a settlement: an apex nearby, a rift drained or sealed. */
   DEFEND_SETTLEMENT,
+
+  /** Coin given to a town work, once per `economy.town-works.coins-per-honor`. */
+  DONATE_TO_TOWN,
 }

@@ -258,7 +258,10 @@ enum class StaticEntityKind {
   ENCHANTMENT_ALTAR,
 
   /** The treasury box at a temple door, which holds the artifacts the town keeps, see `reliquary`. */
-  RELIQUARY;
+  RELIQUARY,
+
+  /** The sign in a generated town's centre, where players fund its works. Raised at boot, see `TownSigns`. */
+  TOWN_SIGN;
 
   /** A scar the mana left, which nothing may break. */
   val isOmen: Boolean get() = name.startsWith("OMEN_")

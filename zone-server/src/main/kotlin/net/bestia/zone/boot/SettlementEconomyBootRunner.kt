@@ -3,6 +3,7 @@ package net.bestia.zone.boot
 import net.bestia.zone.economy.SettlementEconomyService
 import net.bestia.zone.economy.SettlementTreasuries
 import net.bestia.zone.economy.WorldReserve
+import net.bestia.zone.townworks.TownWorks
 import net.bestia.zone.world.WorldService
 import org.springframework.boot.CommandLineRunner
 import org.springframework.core.annotation.Order
@@ -21,6 +22,7 @@ class SettlementEconomyBootRunner(
   private val economy: SettlementEconomyService,
   private val treasuries: SettlementTreasuries,
   private val reserve: WorldReserve,
+  private val townWorks: TownWorks,
 ) : CommandLineRunner {
 
   override fun run(vararg args: String?) {
@@ -28,5 +30,6 @@ class SettlementEconomyBootRunner(
     reserve.load()
     treasuries.loadAll()
     economy.loadAll()
+    townWorks.loadAll()
   }
 }

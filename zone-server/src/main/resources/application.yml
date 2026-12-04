@@ -849,6 +849,19 @@ economy:
     drift-tolerance: 0.0001
   # A killed shopkeeper drops this share of the town's treasury, times a random half to whole.
   shopkeeper-drop-share: 0.0003
+  # One-time projects players fund at a town sign; the coin goes to that town's treasury.
+  town-works:
+    min-donation: 100
+    # Every full coins-per-honor one master gives to one work earns DONATE_TO_TOWN, at most max-honor-per-work times.
+    coins-per-honor: 10000
+    max-honor-per-work: 10
+    # The biggest donors named on a work's plaque.
+    plaque-names: 5
+    post-office:
+      goal: 500000
+      # Office levels added, up to the highest. Freight from the office costs freight-factor of the usual fee.
+      level-bonus: 1
+      freight-factor: 0.75
 
 quest:
   # Quests one master may have accepted at once, ended ones included until cleared.

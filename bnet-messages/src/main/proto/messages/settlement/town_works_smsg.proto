@@ -1,0 +1,37 @@
+syntax = "proto3";
+
+package bnet;
+
+option java_package = "net.bestia.bnet.proto";
+option java_outer_classname = "TownWorksSmsgProto";
+
+// A town sign's window: the town's works, how far each is funded, and who gave most.
+message TownWorksSMSG {
+  fixed64 sign_entity_id = 1;
+  string town_name = 2;
+  repeated TownWorkEntry works = 3;
+  // The smallest donation the sign takes, unless the work needs less.
+  int64 min_donation = 4;
+  // Every full coins_per_honor one master gives to one work earns honor, at most max_honor_per_work times.
+  int64 coins_per_honor = 5;
+  uint32 max_honor_per_work = 6;
+}
+
+message TownWorkEntry {
+  // The TownWork name, which the client words.
+  string work = 1;
+  int64 goal = 2;
+  int64 donated = 3;
+  bool built = 4;
+  // What the viewer gave to it.
+  int64 yours = 5;
+  // The numbers the work's description fills in, in order.
+  repeated int64 terms = 6;
+  // The plaque: the biggest donors first.
+  repeated TownWorkDonor donors = 7;
+}
+
+message TownWorkDonor {
+  string name = 1;
+  int64 coins = 2;
+}
