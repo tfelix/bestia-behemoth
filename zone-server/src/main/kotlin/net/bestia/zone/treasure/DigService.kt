@@ -145,8 +145,10 @@ class DigService(
     deedObservers.forEach { it.onDeed(world, dugUp) }
 
     val relic = if (cache.artifact >= 0) relics.unearth(cache.artifact) else null
-    val contents = loot.roll(richness.of(cache), excavationLevelOf(world, entityId), cache.battlefieldAge)
-      .map { bountiful(world, entityId, it) } + listOfNotNull(relic)
+    val rolled = if (registry.wasEmptied(cache.id)) emptyList() else {
+      loot.roll(richness.of(cache), excavationLevelOf(world, entityId), cache.battlefieldAge)
+    }
+    val contents = rolled.map { bountiful(world, entityId, it) } + listOfNotNull(relic)
     give(world, entityId, contents)
   }
 

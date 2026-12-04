@@ -73,9 +73,26 @@ class TreasureCacheRegistry(
     persist(row)
   }
 
+  /** True for a cache whose loot was taken once. */
+  fun wasEmptied(cacheId: Long): Boolean {
+    return dug[cacheId]?.emptied == true
+  }
+
+  /**
+   * The relic of [artifact] lies in its cache again, at the site the chronicle left it at ([siteX], [siteY]).
+   * The trench stays as it was dug.
+   */
+  fun reburyRelic(artifact: Int, siteX: Double, siteY: Double) {
+    val cache = caches.near(siteX, siteY, SITE_RADIUS).firstOrNull { it.artifact == artifact } ?: return
+    val row = dug[cache.id] ?: return
+    row.opened = false
+    row.emptied = true
+    persist(row)
+  }
+
   private fun persist(row: DugTreasureCache) {
     val copy = DugTreasureCache(
-      row.cacheId, row.dugMetres, row.opened, row.towardX, row.towardY, row.worldShapeVersion, row.pipelineVersion
+      row.cacheId, row.dugMetres, row.opened, row.towardX, row.towardY, row.worldShapeVersion, row.pipelineVersion, row.emptied,
     )
     asyncJobExecutor.submit(JOB_KEY) {
       repository.save(copy)
@@ -87,5 +104,8 @@ class TreasureCacheRegistry(
 
     /** One key for every write, so two writes of one cache can never land out of order. */
     const val JOB_KEY = "treasure-caches"
+
+    /** An artifact's cache lies at its site. A site is settlement-sized, so this reaches across any of them. */
+    const val SITE_RADIUS = 1_000.0
   }
 }

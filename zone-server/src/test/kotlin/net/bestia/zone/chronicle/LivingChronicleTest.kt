@@ -88,6 +88,18 @@ class LivingChronicleTest {
   }
 
   @Test
+  fun `a destroyed blade lies on its battlefield again, and the search for it is open anew`() {
+    happened(EventKind.ARTIFACT_TAKEN, listOf(BLADE_ACTOR), byMasterId = 9, byMasterName = "Ayla")
+    val lost = happened(EventKind.ARTIFACT_LOST, listOf(BLADE_ACTOR, Actor(ActorType.SITE, BATTLEFIELD)))
+
+    assertEquals(ArtifactWhereabouts.AtSite(BATTLEFIELD), living.whereaboutsOf(BLADE))
+    assertEquals(
+      LivingThread(ThreadKind.ARTIFACT_LOST, listOf(BLADE_ACTOR, Actor(ActorType.SITE, BATTLEFIELD)), sinceFact = lost.id),
+      living.openThreads().single { it.kind == ThreadKind.ARTIFACT_LOST },
+    )
+  }
+
+  @Test
   fun `enshrined in another town it is found, but still away from home`() {
     happened(EventKind.ARTIFACT_ENSHRINED, listOf(BLADE_ACTOR, Actor(ActorType.SETTLEMENT, OTHER_TOWN)))
 

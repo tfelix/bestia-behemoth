@@ -6,7 +6,6 @@ import net.bestia.worldgen.core.ActorType
 import net.bestia.worldgen.core.EventKind
 import net.bestia.zone.chronicle.LivingChronicle
 import net.bestia.zone.item.container.InventoryService
-import net.bestia.zone.persistence.afterCommit
 import net.bestia.zone.quest.QuestService
 import net.bestia.zone.questgen.persistence.StoredQuestPlan
 import net.bestia.zone.questgen.persistence.StoredQuestPlanRepository
@@ -47,9 +46,9 @@ class QuestReturns(
     }
 
     // Counted, so from here the hand-over happens whole or the transaction rolls back.
+    relics.retire(relicCopy)
     check(inventory.destroyInstance(master.masterId, relicCopy)) { "Relic copy $relicCopy left the bag while it was handed over" }
     chronicle.record(EventKind.ARTIFACT_ENSHRINED, listOf(artifact, Actor(ActorType.SETTLEMENT, home)), by = master)
-    afterCommit { relics.forget(listOf(relicCopy)) }
 
     return null
   }
