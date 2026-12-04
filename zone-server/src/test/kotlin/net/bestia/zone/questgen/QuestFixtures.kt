@@ -47,6 +47,22 @@ fun lostRelicPlan(artifact: Int, giver: WorldTarget, score: Double = 1.0, home: 
   )
 }
 
+/** [lostRelicPlan] with the epitaph of the relic's keeper read between hearing of the loss and the dig. */
+fun lostRelicPlanPastGrave(artifact: Int, giver: WorldTarget, keeper: Int): QuestPlan {
+  val plan = lostRelicPlan(artifact, giver)
+  val epitaph = QuestPlan.Step(
+    "read_epitaph",
+    QuestObjective(
+      ObjectiveKind.EXAMINE, ObjectiveScope.PERSONAL, 1, stage = 1, target = WorldTarget.grave(keeper),
+      text = TextRef("QUESTGEN_STEP_READ_EPITAPH", plan.title.args),
+    ),
+    teaches = listOf(FactRef(FactRef.Subject.FIGURE, keeper.toLong(), FactRef.Aspect.NAME)),
+  )
+  val dig = plan.steps[1].let { it.copy(objective = it.objective.copy(stage = 2)) }
+
+  return plan.copy(steps = listOf(plan.steps[0], epitaph, dig))
+}
+
 private fun returnStepsTo(home: Int?, args: Map<String, TextArg>): List<QuestPlan.Step> {
   if (home == null) {
     return emptyList()
