@@ -111,6 +111,10 @@ data class CombatValues(
   val markedPreyDamagePercent: Int = 0,
   val throwReachTiles: Int = 0,
   val toolTerms: Map<ToolTerm, Int> = emptyMap(),
+  val gearBacklashes: List<GearBacklash> = emptyList(),
+  val killHealPercent: Int = 0,
+  val shopSharePercent: Int = 0,
+  val glowMetres: Int = 0,
 
   /** What is held in the right hand, for a rule about it: a tree falls only to an axe or a felling tool. */
   val heldWeaponType: WeaponType? = null,
@@ -237,6 +241,10 @@ data class CombatValues(
         markedPreyDamagePercent = context.markedPreyDamagePercent,
         throwReachTiles = context.throwReachTiles,
         toolTerms = context.toolTerms,
+        gearBacklashes = context.gearBacklashes,
+        killHealPercent = context.killHealPercent,
+        shopSharePercent = context.shopSharePercent,
+        glowMetres = context.glowMetres,
         heldWeaponType = context.heldWeaponType,
         heldTool = context.heldTool,
         shieldArmorType = context.shieldArmorType,

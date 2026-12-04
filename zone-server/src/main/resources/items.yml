@@ -2252,20 +2252,18 @@ items:
     attack: 2
     description: A smooth river stone the size of an egg.
 
-  # A thrown weapon is its own ammunition: each throw uses up one piece of the stack in hand.
+  # Thrown ammunition: put in the quiver and thrown with an empty right hand, one spent per throw.
   - id: 161
     item-db-name: javelin
     base-level: 10
-    min-level: 5
     weight: 60
-    type: EQUIP
+    type: AMMO
+    ammo-type: THROWN
+    element: NORMAL
     material: WOOD
-    equip-slot: RIGHT_HAND
-    weapon-type: THROWN
-    stackable: true
-    max-durability: 0
     attack: 24
-    description: A light spear made to be thrown. Each throw spends one.
+    attack-range: 9
+    description: A light spear made to be thrown.
 
   - id: 162
     item-db-name: iron_kite_shield
@@ -3653,6 +3651,8 @@ items:
 
   - id: 275
     item-db-name: whisper_of_the_veil
+    script: WhisperOfTheVeilScript
+    effect: "4% chance per hit to blind the target."
     base-level: 52
     min-level: 68
     weight: 75
@@ -3891,6 +3891,7 @@ items:
     attack: 174
     stats:
       STR: 8
+      STUN_CHANCE: 4
       VIT: 6
       HP_REGEN: 4
     random-stats:
@@ -4110,6 +4111,8 @@ items:
 
   - id: 295
     item-db-name: tongue_of_the_tempest
+    script: TongueOfTheTempestScript
+    effect: "4% chance per hit to call a Thunder Bolt down on the foe."
     base-level: 80
     min-level: 64
     weight: 90
@@ -4562,6 +4565,8 @@ items:
 
   - id: 315
     item-db-name: heartwood_cleaver
+    script: HeartwoodCleaverScript
+    effect: "Each kill heals 3% of your max HP."
     base-level: 86
     min-level: 66
     weight: 220
@@ -4790,6 +4795,8 @@ items:
 
   - id: 325
     item-db-name: dawnbringer
+    script: DawnbringerScript
+    effect: "5% chance per hit to strike the foe with Holy Light."
     base-level: 82
     min-level: 70
     weight: 220
@@ -5176,6 +5183,9 @@ items:
 
   - id: 342
     item-db-name: runeblade
+    script: RunebladeScript
+    effect: "+15% attack."
+    drawback: "1.5% chance per hit to be confused for 2 s."
     base-level: 60
     min-level: 31
     weight: 525
@@ -5203,6 +5213,9 @@ items:
 
   - id: 343
     item-db-name: wyrmbone_greatsword
+    script: WyrmboneGreatswordScript
+    effect: "Strikes as Fire. +10% attack."
+    drawback: "2% chance per hit to set yourself burning for 3 s."
     base-level: 68
     min-level: 35
     weight: 540
@@ -5495,6 +5508,9 @@ items:
 
   - id: 355
     item-db-name: veinsplitter
+    script: VeinsplitterScript
+    effect: "+15% attack."
+    drawback: "2% chance per hit to lose 5 durability."
     base-level: 86
     min-level: 66
     weight: 660
@@ -5970,6 +5986,9 @@ items:
 
   - id: 375
     item-db-name: skyrender_halberd
+    script: SkyrenderHalberdScript
+    effect: "4% chance per hit to call a Thunder Bolt down on the foe."
+    drawback: "1% chance per hit to be stunned for 1 s."
     base-level: 75
     min-level: 88
     weight: 610
@@ -6216,6 +6235,8 @@ items:
 
   - id: 385
     item-db-name: staff_of_the_seventh_ember
+    script: StaffOfTheSeventhEmberScript
+    effect: "5% chance to answer a melee blow with a Fire Bolt."
     base-level: 82
     min-level: 70
     weight: 220
@@ -7436,160 +7457,146 @@ items:
       A lyre of pale wood with one string more than it should have. It knows one more verse than any song has, and nobody has heard it played to the end.
 
 
-  # Thrown, 1H, stackable (Al, As, Hu)
+  # Thrown ammunition (everyone): put in the quiver and thrown with an empty right hand, one spent per throw.
+  # A thrown piece reaches as far as its own attack-range, since there is no weapon in hand to set it.
   - id: 435
     item-db-name: throwing_knife
     base-level: 8
-    min-level: 4
     weight: 20
-    type: EQUIP
+    type: AMMO
+    ammo-type: THROWN
+    element: NORMAL
     material: METAL
-    equip-slot: RIGHT_HAND
-    weapon-type: THROWN
-    stackable: true
-    max-durability: 0
     attack: 20
+    attack-range: 8
     description: |
-      A small, flat knife balanced to turn once in the air. Each throw spends one.
+      A small, flat knife balanced to turn once in the air.
 
   - id: 436
     item-db-name: darts
     base-level: 14
-    min-level: 7
     weight: 20
-    type: EQUIP
+    type: AMMO
+    ammo-type: THROWN
+    element: NORMAL
     material: METAL
-    equip-slot: RIGHT_HAND
-    weapon-type: THROWN
-    stackable: true
-    max-durability: 0
     attack: 31
+    attack-range: 8
     description: |
-      Weighted darts with feather flights. Each throw spends one.
+      Weighted darts with feather flights.
 
   - id: 437
     item-db-name: throwing_axe
     base-level: 22
-    min-level: 11
     weight: 20
-    type: EQUIP
+    type: AMMO
+    ammo-type: THROWN
+    element: NORMAL
     material: METAL
-    equip-slot: RIGHT_HAND
-    weapon-type: THROWN
-    stackable: true
-    max-durability: 0
     attack: 46
+    attack-range: 9
     description: |
-      A small axe with a short haft, made to be thrown. Each throw spends one.
+      A small axe with a short haft, made to be thrown.
 
   - id: 438
     item-db-name: bolas
+    effect: "25% chance per hit to slow the target."
     base-level: 28
-    min-level: 14
     weight: 20
-    type: EQUIP
+    type: AMMO
+    ammo-type: THROWN
+    element: NORMAL
     material: LEATHER
-    equip-slot: RIGHT_HAND
-    weapon-type: THROWN
-    stackable: true
-    max-durability: 0
     attack: 56
+    attack-range: 10
+    script: Ensnaring
     description: |
-      Three weighted cords that wrap around legs. Each throw spends one.
+      Three weighted cords that wrap around legs.
 
   - id: 439
     item-db-name: weighted_javelin
     base-level: 34
-    min-level: 17
     weight: 20
-    type: EQUIP
+    type: AMMO
+    ammo-type: THROWN
+    element: NORMAL
     material: WOOD
-    equip-slot: RIGHT_HAND
-    weapon-type: THROWN
-    stackable: true
-    max-durability: 0
     attack: 67
+    attack-range: 10
     description: |
-      A javelin with a lead weight behind its head. Each throw spends one.
+      A javelin with a lead weight behind its head.
 
   - id: 440
     item-db-name: star_darts
     base-level: 42
-    min-level: 21
     weight: 20
-    type: EQUIP
+    type: AMMO
+    ammo-type: THROWN
+    element: NORMAL
     material: METAL
-    equip-slot: RIGHT_HAND
-    weapon-type: THROWN
-    stackable: true
-    max-durability: 0
     attack: 82
+    attack-range: 10
     description: |
-      Four-pointed steel stars. Each throw spends one.
+      Four-pointed steel stars.
 
   - id: 441
     item-db-name: caustic_flask
+    effect: "Strikes as Poison. 20% chance per hit to poison."
     base-level: 48
-    min-level: 24
     weight: 20
-    type: EQUIP
+    type: AMMO
+    ammo-type: THROWN
+    element: POISON
     material: GLASS
-    equip-slot: RIGHT_HAND
-    weapon-type: THROWN
-    stackable: true
-    max-durability: 0
     attack: 92
+    attack-range: 11
+    script: PoisonArrow
     description: |
-      A thin glass flask of something that eats through leather. Each throw spends one.
+      A thin glass flask of something that eats through leather.
 
   - id: 442
     item-db-name: steel_chakram
     base-level: 58
-    min-level: 29
     weight: 20
-    type: EQUIP
+    type: AMMO
+    ammo-type: THROWN
+    element: NORMAL
     material: METAL
-    equip-slot: RIGHT_HAND
-    weapon-type: THROWN
-    stackable: true
-    max-durability: 0
     attack: 110
+    attack-range: 11
     description: |
-      A flat steel ring with a sharpened outer edge. Each throw spends one.
+      A flat steel ring with a sharpened outer edge.
 
   - id: 443
     item-db-name: fire_flask
+    effect: "Strikes as Fire. 15% chance per hit to set the target burning."
     base-level: 66
-    min-level: 33
     weight: 20
-    type: EQUIP
+    type: AMMO
+    ammo-type: THROWN
+    element: FIRE
     material: GLASS
-    equip-slot: RIGHT_HAND
-    weapon-type: THROWN
-    stackable: true
-    max-durability: 0
     attack: 125
+    attack-range: 12
+    script: BurningFlask
     description: |
-      A sealed flask that bursts into flame when it shatters. Each throw spends one.
+      A sealed flask that bursts into flame when it shatters.
 
+  # Not a stack and never spent: every throw costs it one point of durability instead, until it breaks.
   - id: 444
     item-db-name: philosophers_orb
+    effect: "Comes back after every throw and wears instead of being spent. 3% chance per hit to start turning the target to stone."
     base-level: 86
-    min-level: 64
     weight: 30
-    type: EQUIP
+    type: AMMO
+    ammo-type: THROWN
+    element: NORMAL
     material: CRYSTAL
-    equip-slot: RIGHT_HAND
-    weapon-type: THROWN
+    stackable: false
     max-durability: 380
-    attack: 172
-    stats:
-      DEX: 6
-      INT: 5
-    random-stats:
-      affixes:
-        - pool: OFFENSE
-      sockets: [40, 20, 10]
+    attack: 190
+    attack-range: 13
+    script: Petrifying
     description: |
       A crystal orb that flies true, strikes, and always finds its way back to the hand that threw it.
 
@@ -8990,6 +8997,8 @@ items:
 
   - id: 503
     item-db-name: hood_of_the_silent_hunt
+    script: HoodOfTheSilentHuntScript
+    effect: "Wild creatures notice you 25% later."
     base-level: 71
     min-level: 37
     weight: 110
@@ -9037,6 +9046,8 @@ items:
 
   - id: 505
     item-db-name: miners_lamp_helm
+    script: MinersLampHelmScript
+    effect: "Glows 6 m around you in the dark."
     base-level: 28
     min-level: 14
     weight: 230
@@ -9936,6 +9947,8 @@ items:
 
   - id: 542
     item-db-name: boots_of_the_seven_leagues
+    script: SevenLeaguesBootsScript
+    effect: "+10% movement speed."
     base-level: 88
     min-level: 60
     weight: 145
@@ -10154,6 +10167,8 @@ items:
 
   - id: 551
     item-db-name: treads_of_the_last_stand
+    script: TreadsOfTheLastStandScript
+    effect: "You cannot be knocked back."
     base-level: 84
     min-level: 62
     weight: 580
@@ -11288,6 +11303,9 @@ items:
 
   - id: 600
     item-db-name: onyx_ring
+    script: OnyxRingScript
+    effect: "+2 critical."
+    drawback: "1% chance per hit to be blinded for 2 s."
     base-level: 70
     min-level: 37
     weight: 5
@@ -11336,6 +11354,9 @@ items:
 
   - id: 602
     item-db-name: band_of_a_thousand_bargains
+    script: BargainBandScript
+    effect: "4% better prices at every shop."
+    drawback: "5% less EXP from everything."
     base-level: 87
     min-level: 60
     weight: 5
@@ -11401,6 +11422,9 @@ items:
 
   - id: 605
     item-db-name: ring_of_the_hollow_king
+    script: RingOfTheHollowKingScript
+    effect: "2% of the damage you deal comes back as HP."
+    drawback: "1% chance per hit to lose a tenth of your mana."
     base-level: 77
     min-level: 72
     weight: 5
@@ -11902,7 +11926,7 @@ items:
     description: |
       An arrow whose head is stained green and smells of the venom it was dipped in.
 
-      It strikes as Poison, and may poison what it hits.
+     
 
   - id: 639
     item-db-name: stun_arrow

@@ -71,6 +71,7 @@
  - RECOVERY wave 38: StaminaExhaustionSystem [EverySeconds(seconds=1.0)]
  - RECOVERY wave 39: RepairSystem [EveryTick]
  - RECOVERY wave 40: RejuvenationSystem [EverySeconds(seconds=10.0)]
+ - ITEMS wave 41: GearEffectSystem [EveryTick]
  - ITEMS wave 41: StationWorkSystem [EveryTick]
  - ITEMS wave 41: WornGearSystem [EveryTick]
  - ITEMS wave 42: GainExpSystem [EveryTick]

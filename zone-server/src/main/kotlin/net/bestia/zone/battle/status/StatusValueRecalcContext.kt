@@ -349,6 +349,25 @@ class StatusValueRecalcContext(
   /** Percent of its max mana a kill draws out of the land into it; 0 for none. Set by Rift Siphon. */
   var riftSiphonManaPercent: Int = 0
 
+  // What a special piece of gear does beyond its stats, see `item.equip.script`.
+
+  /** What a cursed piece does to its own wearer now and then, see `GearBacklashSystem`. */
+  var gearBacklashes: List<GearBacklash> = emptyList()
+    private set
+
+  fun addBacklash(backlash: GearBacklash) {
+    gearBacklashes = gearBacklashes + backlash
+  }
+
+  /** Percent of its max HP a kill gives back, see `GearKillSystem`. */
+  var killHealPercent: Int = 0
+
+  /** Percent better prices at a shop, beside Haggling and within the same bounds. */
+  var shopSharePercent: Int = 0
+
+  /** How far the worn gear itself glows in the dark, in metres; the brightest piece counts. */
+  var glowMetres: Int = 0
+
   /** Stops natural regeneration outright; percentages add up, so -100% alone cannot promise that. */
   fun blockRegen(hp: Boolean = false, mana: Boolean = false) {
     if (hp) hpRegen = hpRegen.copy(blocked = true)

@@ -249,7 +249,7 @@ recipes:
   - id: 151
     identifier: THROWING_KNIFE
     effect: PRODUCE
-    output: { item: throwing_knife, amount: 1 }
+    output: { item: throwing_knife, amount: 10 }
     inputs:
       - { item: iron_ingot, amount: 3 }
       - { item: feather, amount: 1 }
@@ -571,7 +571,7 @@ recipes:
   - id: 176
     identifier: DARTS
     effect: PRODUCE
-    output: { item: darts, amount: 1 }
+    output: { item: darts, amount: 10 }
     inputs:
       - { item: bronze_ingot, amount: 2 }
       - { item: feather, amount: 2 }
@@ -1023,7 +1023,7 @@ recipes:
   - id: 210
     identifier: THROWING_AXE
     effect: PRODUCE
-    output: { item: throwing_axe, amount: 1 }
+    output: { item: throwing_axe, amount: 10 }
     inputs:
       - { item: steel_ingot, amount: 2 }
       - { item: feather, amount: 3 }
@@ -1397,7 +1397,7 @@ recipes:
   - id: 238
     identifier: BOLAS
     effect: PRODUCE
-    output: { item: bolas, amount: 1 }
+    output: { item: bolas, amount: 10 }
     inputs:
       - { item: fine_leather, amount: 2 }
       - { item: feather, amount: 2 }
@@ -1776,7 +1776,7 @@ recipes:
   - id: 266
     identifier: WEIGHTED_JAVELIN
     effect: PRODUCE
-    output: { item: weighted_javelin, amount: 1 }
+    output: { item: weighted_javelin, amount: 10 }
     inputs:
       - { item: yew_billet, amount: 2 }
       - { item: feather, amount: 2 }
@@ -2278,7 +2278,7 @@ recipes:
   - id: 303
     identifier: STAR_DARTS
     effect: PRODUCE
-    output: { item: star_darts, amount: 1 }
+    output: { item: star_darts, amount: 10 }
     inputs:
       - { item: steel_ingot, amount: 2 }
       - { item: feather, amount: 1 }
@@ -2555,7 +2555,7 @@ recipes:
   - id: 323
     identifier: CAUSTIC_FLASK
     effect: PRODUCE
-    output: { item: caustic_flask, amount: 1 }
+    output: { item: caustic_flask, amount: 10 }
     inputs:
       - { item: glass, amount: 2 }
       - { item: feather, amount: 1 }
@@ -3131,7 +3131,7 @@ recipes:
   - id: 366
     identifier: STEEL_CHAKRAM
     effect: PRODUCE
-    output: { item: steel_chakram, amount: 1 }
+    output: { item: steel_chakram, amount: 10 }
     inputs:
       - { item: steel_ingot, amount: 2 }
       - { item: feather, amount: 1 }
@@ -3550,7 +3550,7 @@ recipes:
   - id: 397
     identifier: FIRE_FLASK
     effect: PRODUCE
-    output: { item: fire_flask, amount: 1 }
+    output: { item: fire_flask, amount: 10 }
     inputs:
       - { item: glass, amount: 3 }
       - { item: feather, amount: 1 }
@@ -4288,8 +4288,8 @@ recipes:
       - { item: cut_stone, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 10 }
     station: WORKBENCH
-    craftSeconds: 10156.8
-    baseSuccessChance: -0.330
+    craftSeconds: 11761.2
+    baseSuccessChance: -0.435
 
   - id: 453
     identifier: TONGUE_OF_THE_TEMPEST
@@ -4323,12 +4323,12 @@ recipes:
     effect: PRODUCE
     output: { item: philosophers_orb, amount: 1 }
     inputs:
-      - { item: star_core, amount: 3 }
+      - { item: blackstar_crystal, amount: 3 }
       - { item: feather, amount: 1 }
-    skill: { skill: M_FORGE_WEAPON, level: 10 }
+    skill: { skill: M_FORGE_WEAPON, level: 9 }
     station: WORKBENCH
-    craftSeconds: 10156.8
-    baseSuccessChance: -0.330
+    craftSeconds: 8875.2
+    baseSuccessChance: -0.240
 
   - id: 456
     identifier: DEEPFORGED_HAUBERK
@@ -4626,9 +4626,9 @@ recipes:
     effect: PRODUCE
     output: { item: starfall_wand, amount: 1 }
     inputs:
-      - { item: star_core, amount: 3 }
-      - { item: stick, amount: 2 }
-      - { item: mana_dust, amount: 2 }
+      - { item: star_core, amount: 4 }
+      - { item: stick, amount: 1 }
+      - { item: mana_dust, amount: 1 }
       - { item: blackstar_crystal, amount: 1 }
     skill: { skill: M_FORGE_WEAPON, level: 10 }
     station: WORKBENCH

@@ -25,6 +25,11 @@ enum class WeaponType(
   BOW(Hands.TWO),
   CROSSBOW(Hands.TWO),
   SLING(Hands.ONE),
+
+  /**
+   * No item's type: what an empty right hand fights with while the quiver holds thrown ammo, see
+   * [net.bestia.zone.battle.ammo.AmmoType.THROWN]. Every master may throw.
+   */
   THROWN(Hands.ONE),
   INSTRUMENT(Hands.TWO),
   TOOL(Hands.ONE);

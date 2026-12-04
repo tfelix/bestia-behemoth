@@ -27,8 +27,16 @@ class EquipmentScriptRegistry(
   @Volatile
   private var byItemId: Map<Long, EquipmentScript> = emptyMap()
 
-  /** Binds the equip items that declare a script. The others fall back to [StatBonusEquipmentScript]. */
+  /**
+   * Binds the equip items that declare a script. The others fall back to [StatBonusEquipmentScript]. A name no bean
+   * answers to refuses the boot: such an item would quietly lose its effect and keep only its stats.
+   */
   fun bind(equipItems: List<Item>) {
+    val unknown = equipItems.filter { item -> item.script != null && item.script !in byName }
+    require(unknown.isEmpty()) {
+      "Equipment script(s) without a bean: ${unknown.joinToString { "${it.identifier} -> ${it.script}" }}"
+    }
+
     byItemId = equipItems
       .mapNotNull { item -> item.script?.let { name -> byName[name]?.let { item.id to it } } }
       .toMap()
