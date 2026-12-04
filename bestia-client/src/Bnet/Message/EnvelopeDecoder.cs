@@ -99,6 +99,7 @@ namespace BestiaBehemothClient.Bnet.Message
       [Envelope.MessageOneofCase.SettlementSign] = e => Settlement.SettlementSignSMSG.FromProto(e.SettlementSign),
       [Envelope.MessageOneofCase.SettlementOffer] = e => Settlement.SettlementOfferSMSG.FromProto(e.SettlementOffer),
       [Envelope.MessageOneofCase.SettlementNotice] = e => Settlement.SettlementNoticeSMSG.FromProto(e.SettlementNotice),
+      [Envelope.MessageOneofCase.TownWorks] = e => Settlement.TownWorksSMSG.FromProto(e.TownWorks),
       [Envelope.MessageOneofCase.EmpyritePlantOffer] =
         e => Stronghold.EmpyritePlantOfferSMSG.FromProto(e.EmpyritePlantOffer),
       [Envelope.MessageOneofCase.Stronghold] = e => Stronghold.StrongholdSMSG.FromProto(e.Stronghold),

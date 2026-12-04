@@ -1668,6 +1668,17 @@ SETTLEMENT_HAND_OVER_NAME,Master name
 SETTLEMENT_HAND_OVER,Hand over
 SETTLEMENT_TEAR_DOWN,Tear down the sign
 SETTLEMENT_OFFER_PROMPT,%s offers you the town %s.
+TOWN_WORKS_TITLE,Works of %s
+TOWN_WORKS_NONE,This town asks for nothing right now.
+TOWN_WORKS_BUILT,built
+TOWN_WORKS_PROGRESS,"%s / %s gold"
+TOWN_WORKS_YOURS,"You gave %s gold · honor %d / %d"
+TOWN_WORKS_LEADING,Leading donors
+TOWN_WORKS_PLAQUE,Plaque
+TOWN_WORKS_HELD,of %s in your bag
+TOWN_WORKS_DONATE,Donate
+TOWN_WORK_POST_OFFICE_UPGRADE,Post office upgrade
+TOWN_WORK_POST_OFFICE_UPGRADE_DESC,"The post office gains %d level, up to 3, so the coach leaves more often. Freight from here costs %d%% less. Stays built until the town falls."
 SETTLEMENT_NOTICE_FOUNDED,The sign of %s stands. Your town is founded.
 SETTLEMENT_NOTICE_FELL,The sign of %s was destroyed. The town has fallen.
 SETTLEMENT_NOTICE_TORN_DOWN,You tore down the sign of %s.

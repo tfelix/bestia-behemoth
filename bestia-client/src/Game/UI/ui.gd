@@ -27,6 +27,7 @@ extends Control
 @onready var _survey_win: WidgetWindow = $SurveyWin
 @onready var _stall_win: WidgetWindow = $StallWin
 @onready var _city_sign_win: WidgetWindow = $CitySignWin
+@onready var _town_works_win: WidgetWindow = $TownWorksWin
 @onready var _stronghold_win: WidgetWindow = $StrongholdWin
 @onready var _won_bought_win: WidgetWindow = $WonBoughtWin
 @onready var _invitations: InvitationTray = $Invitations
@@ -170,6 +171,15 @@ func _ready() -> void:
 	city_sign.notice.connect(_chat.system_line)
 	city_sign.sign_opened.connect(func() -> void: _city_sign_win.visible = true)
 	city_sign.sign_closed.connect(func() -> void: _city_sign_win.visible = false)
+
+	# Donating needs the bag in view, as at the blackboard.
+	var town_works := _town_works_win.get_content() as TownWorksPanel
+	town_works.inventory = _inventory_win.get_content() as Inventory
+	town_works.works_opened.connect(func() -> void:
+		_town_works_win.visible = true
+		_inventory_win.visible = true
+	)
+	town_works.works_closed.connect(func() -> void: _town_works_win.visible = false)
 	# Clicking the guild's own Empyrite opens its Stronghold window, which shows each step invested there.
 	var stronghold := _stronghold_win.get_content() as StrongholdPanel
 	stronghold.stronghold_opened.connect(func() -> void: _stronghold_win.visible = true)
