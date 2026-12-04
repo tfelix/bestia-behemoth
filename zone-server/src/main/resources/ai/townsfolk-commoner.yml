@@ -13,6 +13,7 @@ tiredness_threshold: 80
 hunger_threshold: 70
 goals:
   - { name: TakeShelter }
+  - { name: ApprehendThief }
   - { name: Sleep }
   - { name: Eat }
   - { name: Restock }
@@ -22,6 +23,7 @@ goals:
   - { name: Socialise }
   - { name: Loiter }
 actions:
+  - approachThief
   - buyFood
   - collectStock
   - deliverStock
@@ -37,5 +39,6 @@ actions:
   - mingle
   - shelterAtDoor
   - sleepAtHome
+  - strikeThief
   - tendLanterns
   - workShift

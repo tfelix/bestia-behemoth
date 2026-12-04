@@ -14,11 +14,13 @@ import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.persistence.AsyncJobExecutor
 import net.bestia.zone.prop.PropInteraction
 import net.bestia.zone.reliquary.ecs.Reliquary
+import net.bestia.zone.townsfolk.ecs.Wanted
 import net.bestia.zone.townsfolk.knowledge.Knowledge
 import net.bestia.zone.townsfolk.rumour.RumourKind
 import net.bestia.zone.townsfolk.rumour.RumourService
 import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component
+import java.time.Clock
 
 /**
  * Clicking a temple's treasury box takes an artifact out of it. Nobody may: it is theft at the highest tier, the
@@ -31,6 +33,7 @@ class ReliquaryInteraction(
   private val view: WorldView,
   private val honor: HonorService,
   private val rumours: RumourService,
+  private val clock: Clock = Clock.systemUTC(),
 ) : PropInteraction {
 
   override val kind = StaticEntityKind.RELIQUARY
@@ -47,16 +50,20 @@ class ReliquaryInteraction(
     val thief = LivingChronicle.Doer(master.masterId, master.name)
     jobs.submit(thief.masterId) {
       val stolen = reliquaries.steal(thief, town) ?: return@submit
-      view.post { afterTheTheft(this, actorId, boxAt, stolen) }
+      view.post { afterTheTheft(this, actorId, town, boxAt, stolen) }
     }
 
     return null
   }
 
-  private fun afterTheTheft(world: World, thiefId: EntityId, boxAt: Vec3L, stolen: Reliquaries.Stolen) {
+  private fun afterTheTheft(world: World, thiefId: EntityId, town: Int, boxAt: Vec3L, stolen: Reliquaries.Stolen) {
     world.get(thiefId, Inventory::class)?.addItem(stolen.item.toLiveItem())
     val recorded = honor.record(world, HonorAct.STEAL_LEGENDARY, thiefId, boxAt)
     val thiefName = world.get(thiefId, Master::class)?.name
+    if (recorded.grudges.isNotEmpty()) {
+      // A guard among the witnesses goes after the thief, see `ThiefSense`.
+      world.add(thiefId, Wanted(town, clock.millis() + WANTED_FOR_MS, recorded.grudges.toSet()))
+    }
 
     val artifact = ARTIFACT_SLOT to Knowledge.Slot.Name(stolen.name)
     if (recorded.grudges.isNotEmpty() && thiefName != null) {
@@ -69,6 +76,9 @@ class ReliquaryInteraction(
   private companion object {
     /** Position units: a hand's reach from beside the box. */
     const val REACH = 3L
+
+    /** How long the guards who saw it go after the thief, for as long as the thief stays in town. */
+    const val WANTED_FOR_MS = 10 * 60 * 1000L
 
     /** Match `slots` of `RELIC_STOLEN` and `RELIC_STOLEN_SEEN` in `townsfolk/rumours.yml`. */
     const val ARTIFACT_SLOT = "artifact"
