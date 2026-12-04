@@ -318,10 +318,20 @@ class InventoryService(
   /**
    * Makes [amount] of [itemId] inside [container], such as a parcel the post is about to send. Call it inside the
    * transaction that saves the container.
+   *
+   * @param freshId names the one new copy up front, for a caller that keeps a row about it, such as a relic
    */
-  fun grantInto(container: ItemContainer, itemId: Long, amount: Int, roll: ItemRoll? = null, provenance: ItemProvenance? = null) {
+  fun grantInto(
+    container: ItemContainer,
+    itemId: Long,
+    amount: Int,
+    roll: ItemRoll? = null,
+    provenance: ItemProvenance? = null,
+    freshId: Long = 0L,
+  ) {
     val item = itemRepository.findByIdOrNull(itemId) ?: throw ItemNotFoundException(itemId.toString())
-    grant(container, item, amount, uniqueId = 0L, roll = roll, provenance = provenance)
+    val freshInstanceIds = listOfNotNull(freshId.takeIf { it != 0L })
+    grant(container, item, amount, uniqueId = 0L, roll = roll, provenance = provenance, freshInstanceIds = freshInstanceIds)
   }
 
   /**

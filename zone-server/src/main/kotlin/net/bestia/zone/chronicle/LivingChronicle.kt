@@ -26,6 +26,7 @@ class LivingChronicle(
   private val facts: WorldFactRepository,
   private val clock: BestiaClock,
   private val events: ApplicationEventPublisher,
+  private val holders: RelicHolders,
 ) {
 
   /** The master a fact is told of. */
@@ -49,7 +50,14 @@ class LivingChronicle(
     val record = chronicle().artifacts[artifact]
     val moves = facts.findAllBySubjectTypeAndSubjectIndexOrderById(ActorType.ARTIFACT, artifact)
 
-    return moves.asReversed().firstNotNullOfOrNull { whereaboutsAfter(it) } ?: generatedWhereabouts(record)
+    val lastKnown = moves.asReversed().firstNotNullOfOrNull { whereaboutsAfter(it) } ?: generatedWhereabouts(record)
+    if (lastKnown !is ArtifactWhereabouts.WithMaster) {
+      return lastKnown
+    }
+    // A taken relic changes hands without a fact: traded, sent by post, looted from a bestia. Its copy knows.
+    val carrier = holders.holderOf(artifact) ?: return lastKnown
+
+    return ArtifactWhereabouts.WithMaster(carrier.masterId, carrier.name)
   }
 
   /** Every story still open: those the history left, without the ones play ended, and those play opened. */
