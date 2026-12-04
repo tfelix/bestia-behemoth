@@ -93,6 +93,7 @@ signal pickups_received(message: PickupsSMSG)
 signal settlement_planned(message: SettlementPlannedSMSG)
 ## A standing city sign was clicked within reach.
 signal settlement_sign_opened(message: SettlementSignSMSG)
+signal town_works_opened(message: TownWorksSMSG)
 signal settlement_offered(message: SettlementOfferSMSG)
 signal empyrite_plant_offered(message: EmpyritePlantOfferSMSG)
 signal stronghold_opened(message: StrongholdSMSG)
@@ -2038,6 +2039,8 @@ func _on_bnet_socket_message_received(message: Object) -> void:
 		settlement_planned.emit(message)
 	elif message is SettlementSignSMSG:
 		settlement_sign_opened.emit(message)
+	elif message is TownWorksSMSG:
+		town_works_opened.emit(message)
 	elif message is SettlementOfferSMSG:
 		settlement_offered.emit(message)
 	elif message is EmpyritePlantOfferSMSG:

@@ -42,3 +42,5 @@ const KIND := "kind"
 const SPECIES_ID := "speciesId"
 const LAIR_ID := "lairId"
 const MASTER_NAME := "masterName"
+## A town work, by its server TownWork name.
+const WORK := "work"

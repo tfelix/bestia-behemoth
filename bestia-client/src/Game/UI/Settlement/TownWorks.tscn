@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/UI/Settlement/town_works.gd" id="1_works"]
+
+[node name="TownWorks" type="PanelContainer"]
+custom_minimum_size = Vector2(560, 320)
+offset_right = 560.0
+offset_bottom = 320.0
+script = ExtResource("1_works")

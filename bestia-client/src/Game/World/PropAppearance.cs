@@ -960,7 +960,14 @@ namespace BestiaBehemothClient.Game.World
       {
         PlaceholderWidth = 1.6f, PlaceholderColour = new Color(0.62f, 0.56f, 0.74f), StructureHeight = 1.2f,
         PlaceholderGlow = 0.4f, Action = PropAction.Use
-      } // ENCHANTMENT_ALTAR
+      }, // ENCHANTMENT_ALTAR
+
+      // A generated town's sign, drawn like a player town's city sign. Clicked to open the town's works.
+      new Kind
+      {
+        PlaceholderWidth = 0.5f, PlaceholderColour = new Color(0.66f, 0.50f, 0.30f), StructureHeight = 3f,
+        Action = PropAction.Use
+      } // TOWN_SIGN
     };
 
     /// <summary>
