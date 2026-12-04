@@ -72,6 +72,9 @@ class GameMetrics(private val registry: MeterRegistry = SimpleMeterRegistry()) {
 
     /** What a master pays at a Shrine of Atonement. */
     ATONEMENT,
+
+    /** A donation to a town work whose town fell before the database took it, so the reserve has it. */
+    DONATION,
   }
 
   private val hits = Counter.builder("zone.combat.hits")
