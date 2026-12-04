@@ -24,6 +24,7 @@ import net.bestia.zone.persistence.AsyncJobExecutor
 import net.bestia.zone.questgen.offer.QuestOffers
 import net.bestia.zone.questgen.offer.QuestTopicProvider
 import net.bestia.zone.session.ConnectionInfoService
+import net.bestia.zone.text.TextArg
 import net.bestia.zone.text.WorldTexts
 import net.bestia.zone.townsfolk.conversation.Asker
 import net.bestia.zone.townsfolk.conversation.OptionKind
@@ -111,6 +112,7 @@ class QuestTopicProviderTest {
     assertEquals("QUESTGEN_LOST_RELIC_OFFER", told.speech.key)
     val accept = told.options.single()
     assertEquals(OptionKind.ACTION, accept.kind)
+    assertEquals(TextArg.Number(80), accept.line.args["level"], "the answer says how hard the quest is")
 
     every { offers.accept(MASTER, PLAN_ID) } returns null
     assertNotNull(provider.nodeFor(ASKER, giver, accept.topicId))

@@ -30,6 +30,7 @@ class QuestDirector(
   private val quests: QuestService,
   private val planning: QuestPlanning,
   private val boards: TownBoardPosts,
+  private val levels: TownQuestLevels,
   private val config: QuestgenConfig,
 ) {
 
@@ -83,10 +84,15 @@ class QuestDirector(
 
     // The best plans first, so a town with more plans than room offers its best.
     val waiting = plans.findAllByState(State.PLANNED).sortedWith(compareByDescending<StoredQuestPlan> { it.plan.score }.thenBy { it.id })
+    val hardestPerTown = HashMap<Int, Int>()
     var offered = 0
     for (plan in waiting) {
       val town = townOf(plan) ?: continue
       if (offeredPerTown.getOrDefault(town, 0) >= budgetOf(town)) {
+        continue
+      }
+      // A plan starts with one giver, so one that is too hard for its town waits. It is not offered elsewhere.
+      if (plan.plan.suggestedLevel > hardestPerTown.getOrPut(town) { levels.hardestFor(town) }) {
         continue
       }
 
