@@ -1,8 +1,6 @@
 package net.bestia.zone.item.repair
 
-import net.bestia.zone.item.container.InventoryService
 import net.bestia.zone.item.ecs.ItemTemplateRegistry
-import net.bestia.zone.persistence.AsyncJobExecutor
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 
@@ -13,18 +11,16 @@ class RepairKitScripts {
   @Bean
   fun weaponRepairKitScript(
     templates: ItemTemplateRegistry,
-    inventoryService: InventoryService,
-    asyncJobExecutor: AsyncJobExecutor,
+    mender: GearMender,
   ): RepairKitScript {
-    return RepairKitScript(RepairKit.WEAPON, templates, inventoryService, asyncJobExecutor)
+    return RepairKitScript(RepairKit.WEAPON, templates, mender)
   }
 
   @Bean
   fun armorRepairKitScript(
     templates: ItemTemplateRegistry,
-    inventoryService: InventoryService,
-    asyncJobExecutor: AsyncJobExecutor,
+    mender: GearMender,
   ): RepairKitScript {
-    return RepairKitScript(RepairKit.ARMOR, templates, inventoryService, asyncJobExecutor)
+    return RepairKitScript(RepairKit.ARMOR, templates, mender)
   }
 }
