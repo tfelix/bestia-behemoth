@@ -968,7 +968,14 @@ namespace BestiaBehemothClient.Game.World
       {
         PlaceholderWidth = 1.2f, PlaceholderColour = new Color(0.42f, 0.30f, 0.16f), StructureHeight = 1f,
         PlaceholderGlow = 0.2f, Action = PropAction.Use
-      } // RELIQUARY
+      }, // RELIQUARY
+
+      // A generated town's sign, drawn like a player town's city sign. Clicked to open the town's works.
+      new Kind
+      {
+        PlaceholderWidth = 0.5f, PlaceholderColour = new Color(0.66f, 0.50f, 0.30f), StructureHeight = 3f,
+        Action = PropAction.Use
+      } // TOWN_SIGN
     };
 
     /// <summary>
