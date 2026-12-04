@@ -26,6 +26,7 @@ import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Component
 import net.bestia.zone.item.equip.EquipmentService
 import net.bestia.zone.item.equip.SlotLock
+import net.bestia.zone.item.equip.ThrowingHands
 import net.bestia.zone.item.equip.toOpError
 import net.bestia.zone.skill.SkillId
 import net.bestia.zone.skill.ecs.KnownSkills
@@ -55,6 +56,7 @@ class EquipItemHandler(
   private val world: WorldView,
   private val itemStats: ItemStatCatalog,
   private val skills: SkillRepository,
+  private val throwingHands: ThrowingHands,
 ) : IoMessageHandler<EquipItemCMSG> {
   private val dualWieldId: Long? by lazy { skills.findByIdentifier(SkillId.M_DUAL_WIELD)?.id }
 
@@ -128,6 +130,12 @@ class EquipItemHandler(
         return@modify Applied(denial = EquipmentService.Denial.NOT_ALLOWED)
       }
 
+      // An armed hand does not throw: the thrown ammo leaves the quiver and stays in the bag.
+      val quiver = equipment.getQuiver()
+        .takeIf { throwingHands.arms(item.id, msg.slot) && throwingHands.throws(it) }
+        ?.filterNot(throwingHands::isThrown)
+        ?.also { equipment.setQuiver(it) }
+
       // Gear feeds StatusValueRecalcSystem, so the derived values have to be rebuilt next tick.
       add(id, IsStatusValueDirty)
 
@@ -136,7 +144,8 @@ class EquipItemHandler(
         uniqueId = worn.uniqueId,
         replacedUniqueId = previous?.uniqueId,
         fromPile = held.isStackable,
-        provenance = worn.provenance
+        provenance = worn.provenance,
+        quiver = quiver,
       )
     }
 
@@ -170,6 +179,7 @@ class EquipItemHandler(
       } else {
         inventoryService.equip(masterId, playerBestiaId, applied.itemId, applied.uniqueId, msg.slot)
       }
+      applied.quiver?.let { inventoryService.setQuiver(masterId, playerBestiaId, it) }
     }
   }
 
@@ -184,6 +194,8 @@ class EquipItemHandler(
     /** Worn as a copy split off a pile, see [EquipmentChanges.putOn]. */
     val fromPile: Boolean = false,
     val provenance: ItemProvenance? = null,
+    /** The quiver without its thrown ammo, when putting this on emptied it of that. */
+    val quiver: List<Long>? = null,
     val denial: EquipmentService.Denial? = null
   )
 

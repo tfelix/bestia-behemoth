@@ -58,8 +58,8 @@ class SkillStrikes(
   }
 
   /**
-   * What [casterId] throws: the spear in hand, which comes back to it, or one more of the thrown weapon in hand from
-   * the bag. Null when it holds neither, or has nothing left to throw.
+   * What [casterId] throws: the spear in hand, which comes back to it, or with an empty hand one piece of the quiver's
+   * thrown ammo. Null when it has neither, or nothing left to throw.
    */
   fun throwHeldWeapon(world: World, casterId: EntityId): Ammunition? {
     val combat = world.get(casterId, CombatStats::class)?.values ?: return null

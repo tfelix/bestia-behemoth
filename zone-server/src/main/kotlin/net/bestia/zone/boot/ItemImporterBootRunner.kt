@@ -77,6 +77,10 @@ class ItemImporterBootRunner(
     val element: Element? = null,
     val description: String? = null,
 
+    /** The client's text for what a special item does, and a cursed one's price; the script does the work. */
+    val effect: String? = null,
+    val drawback: String? = null,
+
     /**
      * Whether fresh grants of this item merge into a stack. Omit it and the type decides, which is right for
      * everything whose identity is only its template.

@@ -11,4 +11,10 @@ enum class AmmoType {
 
   /** Hooked on a fishing line, never shot: see `fishing.yml`. */
   BAIT,
+
+  /**
+   * Thrown by hand: no weapon fires it, an empty right hand does. A thrown item carries its own `attack-range`.
+   * See [net.bestia.zone.item.equip.EquipmentStatusContributor].
+   */
+  THROWN,
 }

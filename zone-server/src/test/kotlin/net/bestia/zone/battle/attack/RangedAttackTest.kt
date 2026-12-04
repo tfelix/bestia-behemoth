@@ -19,6 +19,7 @@ import net.bestia.zone.battle.damage.DamageEntitySMSG
 import net.bestia.zone.battle.ecs.attack.AttackDelay
 import net.bestia.zone.battle.ecs.damage.IncomingDamage
 import net.bestia.zone.battle.ecs.status.CombatStats
+import net.bestia.zone.battle.ecs.status.IsStatusValueDirty
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.ecs.core.testWorld
 import net.bestia.zone.geometry.Vec3L
@@ -54,11 +55,16 @@ class RangedAttackTest {
   private val counting = CountingArrow()
 
   private val itemStats = ItemStatCatalog().apply {
-    load(mapOf(ARROW.id to ItemStatSheet(attack = 3), HEAVY_ARROW.id to ItemStatSheet(attack = 40)))
+    load(
+      mapOf(
+        ARROW.id to ItemStatSheet(attack = 3), HEAVY_ARROW.id to ItemStatSheet(attack = 40),
+        FLASK.id to ItemStatSheet(attack = 92), ORB.id to ItemStatSheet(attack = 190),
+      )
+    )
   }
 
   private val ammoSupply = QuiverAmmoSupply(
-    templates = itemTemplatesOf(ARROW, HEAVY_ARROW, FIRE_ARROW, COUNTING_ARROW),
+    templates = itemTemplatesOf(ARROW, HEAVY_ARROW, FIRE_ARROW, COUNTING_ARROW, FLASK, ORB),
     itemStats = itemStats,
     effects = AmmoEffectRegistry(listOf(counting)),
     inventoryService = inventoryService,
@@ -177,6 +183,48 @@ class RangedAttackTest {
     assertEquals(listOf(target), counting.hit)
   }
 
+  @Test
+  fun `an empty hand throws the quiver's flask, spending one, with its element and effect`() {
+    val thrower = world.spawnArcher(quiver = listOf(FLASK.id), FLASK.id to 3, weapon = THROW)
+    val target = world.spawnTarget(at = Vec3L(8, 0, 0))
+
+    assertEquals(AttackOutcome.SWUNG, sut.attackWithHeldWeapon(world, thrower, target))
+
+    assertEquals(2, heldArrows(thrower, FLASK.id))
+    assertEquals(listOf(target), counting.hit)
+    verify { messages.sendToObserversOf(world, target, match<DamageEntitySMSG> { it.projectileItemId == FLASK.id }) }
+  }
+
+  @Test
+  fun `a thrown piece carries its own attack, since no weapon in hand adds one`() {
+    val thrower = world.spawnArcher(quiver = listOf(FLASK.id), FLASK.id to 1, weapon = THROW)
+
+    val thrown = ammoSupply.drawThrown(world, thrower)!!
+
+    assertEquals(92, thrown.attack)
+    assertEquals(Element.FIRE, thrown.element)
+  }
+
+  @Test
+  fun `the returning orb is not spent but wears, and breaks on its last point`() {
+    val thrower = world.spawnArcher(quiver = listOf(ORB.id), weapon = THROW)
+    world.get(thrower, Inventory::class)!!.addItem(
+      Inventory.Item(ORB.id, amount = 1, uniqueId = ORB_COPY, stackable = false, durability = 2, maxDurability = 380)
+    )
+
+    assertTrue(ammoSupply.drawThrown(world, thrower) != null)
+    assertEquals(1, world.get(thrower, Inventory::class)!!.getItems().single { it.itemId == ORB.id }.durability)
+    verify { inventoryService.recordWear(ORB_COPY, 1) }
+
+    assertTrue(ammoSupply.drawThrown(world, thrower) != null)
+    assertEquals(0, heldArrows(thrower, ORB.id))
+    assertTrue(world.has(thrower, IsStatusValueDirty::class), "the next throw may reach differently")
+    verify { inventoryService.destroyInstance(MASTER_ID, ORB_COPY, null) }
+    verify(exactly = 0) { inventoryService.consumeAll(any(), any(), any()) }
+
+    assertEquals(null, ammoSupply.drawThrown(world, thrower))
+  }
+
   private fun heldArrows(entityId: EntityId, itemId: Long): Int {
     return world.get(entityId, Inventory::class)!!.getItems().filter { it.itemId == itemId }.sumOf { it.amount }
   }
@@ -224,6 +272,32 @@ class RangedAttackTest {
     val HEAVY_ARROW = ammo(200L, "heavy_arrow")
     val FIRE_ARROW = ammo(201L, "fire_arrow", element = Element.FIRE)
     val COUNTING_ARROW = ammo(202L, "counting_arrow", script = CountingArrow::class.simpleName)
+
+    val THROW = RangedWeapon(range = 8, ammoType = AmmoType.THROWN)
+    const val ORB_COPY = 9L
+
+    val FLASK = Item(
+      id = 441L,
+      identifier = "fire_flask",
+      weight = 20,
+      type = Item.ItemType.AMMO,
+      script = CountingArrow::class.simpleName,
+      ammoType = AmmoType.THROWN,
+      attackRange = 8,
+      element = Element.FIRE,
+      material = ItemMaterial.GLASS
+    )
+    val ORB = Item(
+      id = 444L,
+      identifier = "philosophers_orb",
+      weight = 30,
+      type = Item.ItemType.AMMO,
+      stackable = false,
+      maxDurability = 380,
+      ammoType = AmmoType.THROWN,
+      attackRange = 13,
+      material = ItemMaterial.CRYSTAL
+    )
 
     fun ammo(id: Long, identifier: String, element: Element = Element.NORMAL, script: String? = null): Item {
       return Item(

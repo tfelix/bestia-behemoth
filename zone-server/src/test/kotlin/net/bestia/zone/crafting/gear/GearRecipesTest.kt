@@ -39,11 +39,20 @@ class GearRecipesTest {
   fun `weapons are Forge Weapon, armour and trinkets are Forge Armor, at a rank that exists`() {
     gear.forEach { item ->
       val recipe = recipeOf(item.identifier).single()
-      val expected = if (item.weaponType != null) forgeWeapon else forgeArmor
+      val expected = if (item.weaponType != null || GearRecipeGenerator.isThrown(item)) forgeWeapon else forgeArmor
 
       assertEquals(RecipeEffect.PRODUCE, recipe.effect)
       assertEquals(expected, recipe.requiredSkillId, "${item.identifier} is made with the wrong skill")
       assertTrue(recipe.requiredSkillLevel in 1..10, "${item.identifier} asks for rank ${recipe.requiredSkillLevel}")
+    }
+  }
+
+  @Test
+  fun `a thrown pile is forged as a batch, everything else one piece at a time`() {
+    gear.forEach { item ->
+      val expected = if (GearRecipeGenerator.isThrown(item) && item.stackable != false) GearRecipeGenerator.THROWN_BATCH else 1
+
+      assertEquals(expected, recipeOf(item.identifier).single().output?.amount, "${item.identifier} makes the wrong amount")
     }
   }
 

@@ -77,7 +77,9 @@ abstract class ItemDbSyncTask : DefaultTask() {
     val tool: String? = null,
     @JsonProperty("attack-range")
     val attackRange: Int = 0,
-    val description: String? = null
+    val description: String? = null,
+    val effect: String? = null,
+    val drawback: String? = null
   )
 
   private data class ItemsFile(val items: List<ItemDto> = emptyList())
@@ -93,7 +95,9 @@ abstract class ItemDbSyncTask : DefaultTask() {
     val weaponType: String?,
     val toolKind: String?,
     val attackRange: Int,
-    val description: String?
+    val description: String?,
+    val effect: String?,
+    val drawback: String?
   )
 
   @TaskAction
@@ -115,7 +119,9 @@ abstract class ItemDbSyncTask : DefaultTask() {
         weaponType = item.weaponType,
         toolKind = item.tool,
         attackRange = item.attackRange,
-        description = item.description?.trim()?.takeIf { it.isNotEmpty() }
+        description = item.description?.trim()?.takeIf { it.isNotEmpty() },
+        effect = item.effect?.trim()?.takeIf { it.isNotEmpty() },
+        drawback = item.drawback?.trim()?.takeIf { it.isNotEmpty() }
       )
     }
 
@@ -220,6 +226,18 @@ abstract class ItemDbSyncTask : DefaultTask() {
           logger.lifecycle("ItemDbSync: synced $descriptionKey English text from items.yml into items.csv")
         } else {
           problems += "items.csv: '$descriptionKey' en text is missing/stale vs items.yml description (id=$id)"
+        }
+      }
+
+      // A special item's effect and a cursed one's drawback: the client shows the rows when they exist.
+      for ((suffix, text) in listOf("_EFFECT" to expected.effect, "_DRAWBACK" to expected.drawback)) {
+        val key = nameKey + suffix
+        if (text == null || csv.get(key) == text) continue
+        if (shouldFix) {
+          csvDirty = csv.upsert(key, text) || csvDirty
+          logger.lifecycle("ItemDbSync: synced $key English text from items.yml into items.csv")
+        } else {
+          problems += "items.csv: '$key' en text is missing/stale vs items.yml (id=$id)"
         }
       }
     }

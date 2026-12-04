@@ -16,9 +16,9 @@ import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component
 
 /**
- * Javelin (`skills.yml` id 173): hurls the spear or the thrown weapon in hand at a foe for `150% + 30%/lv` ATK, as a
- * shot. A spear comes back to hand; a thrown weapon spends one more of its kind from the bag, like an arrow, and
- * reaches as much farther as Vulture's Eye lets it.
+ * Javelin (`skills.yml` id 156): hurls the spear in hand, or with an empty hand the quiver's thrown ammo, at a foe for
+ * `150% + 30%/lv` ATK, as a shot. A spear comes back to hand; thrown ammo spends one piece, like an arrow, and reaches
+ * as much farther as Vulture's Eye lets it.
  */
 @Component
 class Javelin(

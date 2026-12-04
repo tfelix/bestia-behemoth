@@ -73,6 +73,8 @@ func show_row(row) -> void:
 	_add_enchantments(row.enchantments)
 	_add_wear(item, row.durability, row.max_durability)
 	_add_bonuses(row.rolled_stats)
+	_add_rich(ItemDetail.effect_of(item), ItemDetail.EFFECT_COLOR)
+	_add_rich(ItemDetail.drawback_of(item), ItemDetail.DRAWBACK_COLOR)
 	_add_rich(row.extra_detail, UiStyle.TEXT)
 	_add_origin(item, row.crafted_by, row.crafted_in)
 	_add_description(item)

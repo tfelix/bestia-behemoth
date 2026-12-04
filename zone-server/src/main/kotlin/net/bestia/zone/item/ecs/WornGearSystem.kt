@@ -1,5 +1,6 @@
 package net.bestia.zone.item.ecs
 
+import net.bestia.zone.battle.ecs.status.CombatStats
 import net.bestia.zone.ecs.core.ComponentClassSet
 import net.bestia.zone.ecs.core.Phase
 import net.bestia.zone.ecs.core.System
@@ -14,7 +15,8 @@ import org.springframework.stereotype.Component as SpringComponent
  * Mirrors [Equipment] into [WornGear] every tick, the way [CarryCapacitySystem] mirrors the inventory. Equip,
  * unequip and revalidation all change [Equipment] alone; this one place makes each of them visible to others.
  *
- * Whether a worn light is lit follows [LightSourceRules], the rule [LightSourceSystem] burns it by.
+ * Whether a worn light is lit follows [LightSourceRules], the rule [LightSourceSystem] burns it by; so does the glow
+ * of gear like a lamp helm, while a Luminance enchantment glows by day too.
  */
 @SpringComponent
 class WornGearSystem(
@@ -22,7 +24,7 @@ class WornGearSystem(
 ) : System {
   override val phase = Phase.ITEMS
 
-  override val reads: ComponentClassSet = setOf(Equipment::class)
+  override val reads: ComponentClassSet = setOf(Equipment::class, CombatStats::class)
   override val writes: ComponentClassSet = setOf(WornGear::class)
 
   override fun update(world: World, deltaTime: Float) {
@@ -31,7 +33,9 @@ class WornGearSystem(
     world.query(WornGear::class).each { id ->
       val equipment = world.get(id, Equipment::class) ?: return@each
       val lightLit = dark && equipment.get(EquipmentSlot.LIGHT_SOURCE) != null
-      get<WornGear>().show(equipment.getWorn().mapValues { (_, item) -> item.itemId }, lightLit, glowOf(equipment))
+      val gearGlow = if (dark) world.get(id, CombatStats::class)?.values?.glowMetres ?: 0 else 0
+      val glow = maxOf(glowOf(equipment), gearGlow)
+      get<WornGear>().show(equipment.getWorn().mapValues { (_, item) -> item.itemId }, lightLit, glow)
     }
   }
 
