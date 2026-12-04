@@ -53,14 +53,24 @@ class QuestRewards(
   }
 
   fun pay(masterId: Long, plan: QuestPlan, ending: Ending) {
-    val accountId = sessions.activeMasters().entries.firstOrNull { it.value == masterId }?.key
-    val masterEntityId = accountId?.let(masters::selectedMasterEntityOf)
+    val masterEntityId = playedEntityOf(masterId)
     if (masterEntityId == null) {
       LOG.warn { "Master $masterId finished the quest of ${plan.seed.subject} but is not played, so nothing is paid" }
       return
     }
 
     world.post { payOnTick(this, masterEntityId, masterId, plan, ending) }
+  }
+
+  /** A town pays for its artifact whoever brings it home, by the same rule as the end of its quest. */
+  fun payReturn(masterId: Long, home: Int) {
+    val masterEntityId = playedEntityOf(masterId)
+    if (masterEntityId == null) {
+      LOG.warn { "Master $masterId brought an artifact home to $home but is not played, so nothing is paid" }
+      return
+    }
+
+    world.post { payTheTown(this, masterEntityId, masterId, home) }
   }
 
   fun expFor(plan: QuestPlan): Int {
@@ -78,11 +88,20 @@ class QuestRewards(
     val home = plan.broughtTo ?: return
     when (ending) {
       Ending.KEEP -> honor.changeSettlement(masterId, name, home, -config.keepHonorLoss)
-      Ending.RETURN -> {
-        honor.changeSettlement(masterId, name, home, config.returnHonor)
-        payCoins(world, masterEntityId, economy.payReward(home, config.returnTreasuryShare, config.returnCoinsCap))
-      }
+      Ending.RETURN -> payTheTown(world, masterEntityId, masterId, home)
     }
+  }
+
+  private fun payTheTown(world: World, masterEntityId: EntityId, masterId: Long, home: Int) {
+    val name = world.get(masterEntityId, Master::class)?.name ?: return
+    honor.changeSettlement(masterId, name, home, config.returnHonor)
+    payCoins(world, masterEntityId, economy.payReward(home, config.returnTreasuryShare, config.returnCoinsCap))
+  }
+
+  private fun playedEntityOf(masterId: Long): EntityId? {
+    val accountId = sessions.activeMasters().entries.firstOrNull { it.value == masterId }?.key
+
+    return accountId?.let(masters::selectedMasterEntityOf)
   }
 
   /** Added to whatever the master is already due this tick, because a second intent would replace the first. */

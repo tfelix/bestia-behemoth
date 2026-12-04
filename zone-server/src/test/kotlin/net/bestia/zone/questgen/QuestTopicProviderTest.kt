@@ -23,6 +23,7 @@ import net.bestia.zone.entity.observe.WorldTarget
 import net.bestia.zone.message.OperationErrorSMSG
 import net.bestia.zone.message.OutMessageProcessor
 import net.bestia.zone.persistence.AsyncJobExecutor
+import net.bestia.zone.questgen.offer.AwaitedRelics
 import net.bestia.zone.questgen.offer.QuestOffers
 import net.bestia.zone.questgen.offer.QuestTopicProvider
 import net.bestia.zone.session.ConnectionInfoService
@@ -40,7 +41,6 @@ import kotlin.test.assertTrue
 class QuestTopicProviderTest {
 
   private val offers = mockk<QuestOffers> {
-    every { broughtTo(any()) } returns null
     every { at(any()) } returns null
     every { at(GIVER) } returns QuestOffers.Offer(PLAN_ID, lostRelicPlan(artifact = 3, GIVER))
   }
@@ -76,24 +76,26 @@ class QuestTopicProviderTest {
 
   private val facts = mockk<FactService>(relaxed = true)
 
-  private val provider = QuestTopicProvider(offers, sessions, jobs, out, returns, relics, view, texts, facts, QuestgenConfig(), masters)
+  private val awaited = mockk<AwaitedRelics> { every { awaitedIn(any()) } returns emptyList() }
+
+  private val provider = QuestTopicProvider(offers, awaited, sessions, jobs, out, returns, relics, view, texts, facts, QuestgenConfig(), masters)
 
   @Test
-  fun `in the artifact's home town a head of household takes it back from the master who carries it`() {
-    every { offers.broughtTo(HOME) } returns QuestOffers.Offer(PLAN_ID, lostRelicPlan(BLADE, GIVER, home = HOME))
+  fun `in the artifact's home town a head of household takes it back from whoever carries it`() {
+    every { awaited.awaitedIn(HOME) } returns listOf(AwaitedRelics.Awaited(BLADE, TextArg.Name("Ashbrand")))
     val elder = speaker(identity = 5, settlement = HOME)
     assertTrue(provider.rootOptions(speaker(identity = 6, settlement = HOME, kinship = Kinship.CHILD)).isEmpty())
 
     val told = assertNotNull(provider.nodeFor(ASKER, elder, provider.rootOptions(elder).single().topicId))
 
     assertEquals("QUESTGEN_HOME_AGAIN", told.speech.key)
-    verify { returns.handOver(LivingChronicle.Doer(MASTER, "Ayla"), PLAN_ID, RELIC_COPY) }
+    verify { returns.handOver(LivingChronicle.Doer(MASTER, "Ayla"), RELIC_COPY, HOME) }
     assertTrue(bag.getItems().isEmpty(), "the live bag follows the database")
   }
 
   @Test
   fun `a master without the artifact is told the town still waits`() {
-    every { offers.broughtTo(HOME) } returns QuestOffers.Offer(PLAN_ID, lostRelicPlan(artifact = 99, GIVER, home = HOME))
+    every { awaited.awaitedIn(HOME) } returns listOf(AwaitedRelics.Awaited(99, TextArg.Name("Gloomfang")))
     val elder = speaker(identity = 5, settlement = HOME)
 
     val told = assertNotNull(provider.nodeFor(ASKER, elder, provider.rootOptions(elder).single().topicId))

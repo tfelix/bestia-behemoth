@@ -66,6 +66,11 @@ class Relics(
     return items.idOf(identifierOf(record.kind))
   }
 
+  /** The town whose temple first kept [artifact] and wants it back, or null when it has none. */
+  fun homeOf(artifact: Int): Int? {
+    return chronicle().artifacts.getOrNull(artifact)?.homeTemple?.takeIf { it >= 0 }
+  }
+
   /** The relic the chronicle buried as [artifact], ready to be given, or null when there is none. */
   fun unearth(artifact: Int): CreateItemIntent? {
     val record = chronicle().artifacts.getOrNull(artifact) ?: return null
