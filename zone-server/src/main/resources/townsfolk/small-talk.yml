@@ -100,6 +100,11 @@ lines:
     variants: 4
     occupations: [charcoal_burner]
 
+  # --- Smithing ------------------------------------------------------------------------------------
+  - key: TALK_SMALL_BLACKSMITH_HEAT
+    variants: 4
+    occupations: [blacksmith]
+
   # --- Innkeeper -----------------------------------------------------------------------------------
   - key: TALK_SMALL_INNKEEPER_BREWING
     variants: 4
