@@ -23,6 +23,7 @@ acts:
   COMPLETE_COMMISSION: { global: 1, local: 5 }
   RETURN_STOLEN_ITEM: { global: 2, local: 10 }
   DEFEND_SETTLEMENT: { global: 3, local: 10 }
+  DONATE_TO_TOWN: { global: 1, local: 5 }
 
 # Inside a ward stone's field every act counts without a witness.
 protected-zone:

@@ -171,6 +171,20 @@ class SettlementEconomyServiceTest {
   }
 
   @Test
+  fun `a donation grows the town's treasury by exactly the coins given`() {
+    val before = assertNotNull(service.marketOf(VILLAGE)).treasuryWith(0)
+
+    assertTrue(service.receive(VILLAGE, 1_000))
+
+    assertEquals(before + 1_000.0, assertNotNull(service.marketOf(VILLAGE)).treasuryWith(0), 1e-9)
+  }
+
+  @Test
+  fun `a place without books turns a donation away`() {
+    assertFalse(service.receive(VILLAGE + 1, 1_000))
+  }
+
+  @Test
   fun `a town that holds more coin charges more`() {
     val before = assertNotNull(service.marketOf(VILLAGE))
     val treasury = before.treasuryWith(0)

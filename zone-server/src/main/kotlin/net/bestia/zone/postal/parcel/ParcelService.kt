@@ -239,7 +239,7 @@ class ParcelService(
     val now = clock.instant()
     // A parcel to the office it is handed in at needs no coach.
     val latestArrival = if (origin.settlement == destination) now else CoachTimetable.latestArrival(origin.level, km, now)
-    val fee = Freight.fee(km, weightUnits)
+    val fee = Freight.fee(km, weightUnits, origin.freightFactor)
 
     return Outcome.Quoted(Quote(recipientName, officeName(destination), weightUnits, fee, latestArrival))
   }
