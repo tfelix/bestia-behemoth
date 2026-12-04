@@ -22,11 +22,11 @@ class OccupationCatalogueTest {
   private val catalogue = OccupationCatalogue().apply { load() }
 
   @Test
-  fun `the sixteen occupations load`() {
+  fun `the seventeen occupations load`() {
     assertEquals(
       listOf(
-        "baker", "beggar", "bestia_keeper", "carpenter", "charcoal_burner", "child", "farmer", "guard", "innkeeper",
-        "labourer", "lamplighter", "miller", "postmaster", "priest", "shopkeeper", "woodcutter"
+        "baker", "beggar", "bestia_keeper", "blacksmith", "carpenter", "charcoal_burner", "child", "farmer", "guard",
+        "innkeeper", "labourer", "lamplighter", "miller", "postmaster", "priest", "shopkeeper", "woodcutter"
       ),
       catalogue.ids().sorted()
     )
