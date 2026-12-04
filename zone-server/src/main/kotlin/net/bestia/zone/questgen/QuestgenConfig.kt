@@ -18,6 +18,9 @@ data class QuestgenConfig(
   /** The hardest quest a start town offers, wherever it stands. */
   val startTownMaxLevel: Int = 15,
 
+  /** Races for a unique prize offered at once in one province, so the races are spread over the world. */
+  val racesPerProvince: Int = 2,
+
   /** How long a quest takes work after its first master accepted it. */
   val questRunsFor: Duration = Duration.ofDays(30),
 
