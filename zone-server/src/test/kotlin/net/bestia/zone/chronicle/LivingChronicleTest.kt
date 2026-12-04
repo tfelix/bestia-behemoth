@@ -100,6 +100,15 @@ class LivingChronicleTest {
   }
 
   @Test
+  fun `a blade stolen from its home temple is with the thief, and the temple wants it back again`() {
+    happened(EventKind.ARTIFACT_ENSHRINED, listOf(BLADE_ACTOR, HOME_ACTOR), byMasterId = 9, byMasterName = "Ayla")
+    happened(EventKind.ARTIFACT_PLUNDERED, listOf(BLADE_ACTOR, HOME_ACTOR), byMasterId = 12, byMasterName = "Brann")
+
+    assertEquals(ArtifactWhereabouts.WithMaster(12, "Brann"), living.whereaboutsOf(BLADE))
+    assertEquals(setOf(ThreadKind.ARTIFACT_AWAY, ThreadKind.VENGEANCE_UNFULFILLED), living.openThreads().map { it.kind }.toSet())
+  }
+
+  @Test
   fun `enshrined in another town it is found, but still away from home`() {
     happened(EventKind.ARTIFACT_ENSHRINED, listOf(BLADE_ACTOR, Actor(ActorType.SETTLEMENT, OTHER_TOWN)))
 
