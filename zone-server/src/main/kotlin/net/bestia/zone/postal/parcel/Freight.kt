@@ -17,10 +17,10 @@ object Freight {
   /** A courier is paid 60% of the fee; the rest stays with the reserve, which took all of it at sending. */
   private const val COURIER_SHARE = 0.6
 
-  /** `10 * road_km * weight_kg`, rounded up like every fee, and at least 1. */
-  fun fee(roadKm: Double, weightUnits: Int): Long {
+  /** `10 * road_km * weight_kg` times the sending office's [factor], rounded up like every fee, and at least 1. */
+  fun fee(roadKm: Double, weightUnits: Int, factor: Double = 1.0): Long {
     val kg = weightUnits.toDouble() / UNITS_PER_KG
-    return max(1L, ceil(GOLD_PER_KM_AND_KG * roadKm * kg).toLong())
+    return max(1L, ceil(GOLD_PER_KM_AND_KG * roadKm * kg * factor).toLong())
   }
 
   /** Rounded down, so the reserve never pays out more than its share allows. */
