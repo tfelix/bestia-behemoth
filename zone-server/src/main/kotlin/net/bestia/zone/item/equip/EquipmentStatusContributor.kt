@@ -5,7 +5,9 @@ import net.bestia.zone.battle.status.StatusValueContributor
 import net.bestia.zone.battle.status.StatusValueRecalcContext
 import net.bestia.zone.ecs.core.ComponentClassSet
 import net.bestia.zone.ecs.core.World
+import net.bestia.zone.item.ammo.QuiverAmmoSupply
 import net.bestia.zone.item.ecs.Equipment
+import net.bestia.zone.item.ecs.Inventory
 import net.bestia.zone.item.ecs.ItemTemplateRegistry
 import net.bestia.zone.item.enchant.ItemEnchantmentScripts
 import net.bestia.zone.item.essence.EssenceStats
@@ -26,7 +28,7 @@ class EquipmentStatusContributor(
   private val clock: Clock = Clock.systemUTC(),
 ) : StatusValueContributor {
 
-  override val reads: ComponentClassSet = setOf(Equipment::class)
+  override val reads: ComponentClassSet = setOf(Equipment::class, Inventory::class)
 
   override fun contribute(context: StatusValueRecalcContext, world: World, id: EntityId) {
     val worn = world.get(id, Equipment::class)?.getWorn().orEmpty()
@@ -42,6 +44,9 @@ class EquipmentStatusContributor(
     context.rangedWeapon = rightHand?.let { templates.templateOf(it.itemId)?.rangedWeapon }
 
     context.heldWeaponType = rightHand?.let { templates.templateOf(it.itemId)?.weaponType }
+    if (rightHand == null) {
+      throwFromQuiver(world, id, context)
+    }
     context.heldTool = rightHand?.let { templates.templateOf(it.itemId)?.toolKind }
     context.offHandWeaponType = worn[EquipmentSlot.LEFT_HAND]?.let { templates.templateOf(it.itemId)?.weaponType }
     context.offHandUpgradeLevel = worn[EquipmentSlot.LEFT_HAND]?.upgradeLevel ?: 0
@@ -54,6 +59,22 @@ class EquipmentStatusContributor(
     applyEnchantmentsOf(rightHand, context)
 
     essences.applyTo(context, worn.values)
+  }
+
+  /**
+   * An empty right hand throws the quiver's thrown ammo, as far as the first piece the bag still holds reaches. With
+   * none left it takes the first thrown entry's reach, so a refilled bag throws again without a recalc.
+   */
+  private fun throwFromQuiver(world: World, id: EntityId, context: StatusValueRecalcContext) {
+    val quiver = world.get(id, Equipment::class)?.getQuiver().orEmpty()
+    val inventory = world.get(id, Inventory::class)
+    val thrown = quiver.mapNotNull { itemId -> templates.templateOf(itemId)?.takeIf { it.thrownWeapon != null } }
+    val next = thrown.firstOrNull { inventory != null && QuiverAmmoSupply.shotsLeft(inventory, it) > 0 }
+      ?: thrown.firstOrNull()
+      ?: return
+
+    context.rangedWeapon = next.thrownWeapon
+    context.heldWeaponType = WeaponType.THROWN
   }
 
   /**

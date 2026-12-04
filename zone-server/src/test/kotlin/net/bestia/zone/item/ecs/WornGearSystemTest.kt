@@ -2,6 +2,8 @@ package net.bestia.zone.item.ecs
 
 import io.mockk.every
 import io.mockk.mockk
+import net.bestia.zone.battle.ecs.status.CombatStats
+import net.bestia.zone.battle.status.CombatValues
 import net.bestia.zone.ecs.core.EcsWorld
 import net.bestia.zone.ecs.core.testWorld
 import net.bestia.zone.item.equip.EquipmentSlot
@@ -72,6 +74,22 @@ class WornGearSystemTest {
     world.tick(0.1f)
 
     assertFalse(wornGear(entity).lightLit)
+  }
+
+  @Test
+  fun `a lamp helm glows in the dark only`() {
+    val entity = world.createEntity { id ->
+      add(id, Equipment(availableSlotMask = EquipmentSlots.ALL))
+      add(id, WornGear())
+      add(id, CombatStats(CombatValues.OBJECT_BASELINE.copy(glowMetres = 6)))
+    }
+    world.tick(0.1f)
+    assertEquals(0, wornGear(entity).glowMetres)
+
+    now = MIDNIGHT
+    world.tick(0.1f)
+
+    assertEquals(6, wornGear(entity).glowMetres)
   }
 
   private fun createWearer(): EntityId {

@@ -1,5 +1,6 @@
 package net.bestia.zone.crafting.gear
 
+import net.bestia.zone.battle.ammo.AmmoType
 import net.bestia.zone.boot.ItemImporterBootRunner.ItemYamlDto
 import net.bestia.zone.boot.RecipeImporterBootRunner
 import net.bestia.zone.crafting.CraftingCatalog
@@ -69,7 +70,22 @@ object GearRecipeGenerator {
     val seconds: Float get() = (1.2 * itemLevel * itemLevel).toFloat()
   }
 
-  fun craftable(item: ItemYamlDto): Boolean = item.type.uppercase() == "EQUIP" && item.id >= CATALOGUE_FIRST_ID
+  /** How many pieces of a thrown pile one craft makes: dearer than arrows per piece, but no longer one at a time. */
+  const val THROWN_BATCH = 10
+
+  fun craftable(item: ItemYamlDto): Boolean {
+    return (item.type.uppercase() == "EQUIP" || isThrown(item)) && item.id >= CATALOGUE_FIRST_ID
+  }
+
+  /** Thrown ammo is forged like the weapons it used to be, with the THROWN kit. */
+  fun isThrown(item: ItemYamlDto): Boolean {
+    return item.type.uppercase() == "AMMO" && item.ammoType == AmmoType.THROWN
+  }
+
+  /** A batch for a thrown pile; one for everything else, the returning orb included. */
+  fun outputAmountOf(item: ItemYamlDto): Int {
+    return if (isThrown(item) && item.stackable != false) THROWN_BATCH else 1
+  }
 
   /** One item and the recipe it has been given so far. */
   private class Chosen(
@@ -98,7 +114,7 @@ object GearRecipeGenerator {
     val gear = catalog.items.filter(::craftable).map { it to itemLevelOf(it) }.sortedWith(compareBy({ it.second }, { it.first.id }))
     val chosen = ArrayList<Chosen>()
     for ((item, itemLevel) in gear) {
-      val skill = if (item.weaponType != null) "M_FORGE_WEAPON" else "M_FORGE_ARMOR"
+      val skill = if (item.weaponType != null || isThrown(item)) "M_FORGE_WEAPON" else "M_FORGE_ARMOR"
       val others = fixed.getOrDefault(skill, emptyList<CraftVector>()) + chosen.filter { it.skill == skill }.map { it.point }
       val (inputs, point, _) = best(catalog, item, itemLevel, others)
       chosen.add(Chosen(item, itemLevel, skill, inputs, point))
@@ -202,7 +218,7 @@ object GearRecipeGenerator {
       out.appendLine("  - id: ${ids.getValue(plan.identifier)}")
       out.appendLine("    identifier: ${plan.identifier}")
       out.appendLine("    effect: PRODUCE")
-      out.appendLine("    output: { item: ${plan.item.identifier}, amount: 1 }")
+      out.appendLine("    output: { item: ${plan.item.identifier}, amount: ${outputAmountOf(plan.item)} }")
       out.appendLine("    inputs:")
       plan.inputs.forEach { (name, amount) -> out.appendLine("      - { item: $name, amount: $amount }") }
       out.appendLine("    skill: { skill: ${plan.skill}, level: ${plan.skillLevel} }")
@@ -294,6 +310,7 @@ object GearRecipeGenerator {
 
   private fun kitOf(item: ItemYamlDto): Map<String, Int> {
     item.weaponType?.let { return WEAPON_KITS[it.name].orEmpty() }
+    if (isThrown(item)) return WEAPON_KITS["THROWN"].orEmpty()
 
     return when (item.equipSlot) {
       "LIGHT_SOURCE" -> mapOf("lamp_oil" to 1, "glass" to 1)

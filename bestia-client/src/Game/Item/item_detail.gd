@@ -12,6 +12,8 @@ class_name ItemDetail
 
 const EMPTY_SOCKET := "○"
 const FILLED_SOCKET := "●"
+const EFFECT_COLOR := Color(0.92, 0.76, 0.35)
+const DRAWBACK_COLOR := Color(0.92, 0.42, 0.38)
 
 
 ## The item's name, what it takes to use it, the state of this copy, and finally what it is for.
@@ -83,6 +85,13 @@ static func as_bbcode(
 	if not crafted_by.is_empty():
 		lines.append(_translate("ITEM_CRAFTED_BY").format({"crafter": crafted_by, "world": crafted_in}))
 
+	var effect := effect_of(item)
+	if not effect.is_empty():
+		lines.append("[color=#%s]%s[/color]" % [EFFECT_COLOR.to_html(false), effect])
+	var drawback := drawback_of(item)
+	if not drawback.is_empty():
+		lines.append("[color=#%s]%s[/color]" % [DRAWBACK_COLOR.to_html(false), drawback])
+
 	var description := description_of(item)
 	if not description.is_empty():
 		lines.append("")
@@ -121,6 +130,21 @@ static func description_of(item: ItemResource) -> String:
 	# apart from a real description - the same test [DialogText] uses for an absent title.
 	var translated := _translate(item.description_key)
 	return "" if translated == item.description_key else translated
+
+
+## What a special item does beyond its stats, from its [code]<NAME>_EFFECT[/code] row; nothing for a plain item.
+static func effect_of(item: ItemResource) -> String:
+	return _row_of(item.name_key + "_EFFECT") if not item.name_key.is_empty() else ""
+
+
+## What a cursed item does to its own wearer, from its [code]<NAME>_DRAWBACK[/code] row; nothing for most items.
+static func drawback_of(item: ItemResource) -> String:
+	return _row_of(item.name_key + "_DRAWBACK") if not item.name_key.is_empty() else ""
+
+
+static func _row_of(key: String) -> String:
+	var translated := _translate(key)
+	return "" if translated == key else translated
 
 
 ## [code]general.csv[/code] holds one [code]ITEM_STAT_<NAME>[/code] row per stat, with a

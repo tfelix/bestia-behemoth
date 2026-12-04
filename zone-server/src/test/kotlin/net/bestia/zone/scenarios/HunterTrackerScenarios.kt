@@ -30,7 +30,7 @@ import net.bestia.zone.item.ecs.Equipment
 import net.bestia.zone.item.ecs.Inventory
 import net.bestia.zone.item.equip.EquipmentSlot
 import net.bestia.zone.item.net.EquipItemCMSG
-import net.bestia.zone.item.net.UnequipItemCMSG
+import net.bestia.zone.item.net.SetQuiverCMSG
 import net.bestia.zone.item.profession.Profession
 import net.bestia.zone.item.profession.Professions
 import net.bestia.zone.master.MasterFactory
@@ -231,24 +231,26 @@ class HunterTrackerScenarios : BestiaNoSocketScenario(autoClientConnect = false)
 
   @Test
   @Order(6)
-  fun `Javelin throws a javelin from the bag, and the last one stays in hand`() {
+  fun `javelins in the quiver take the spear off, and Javelin throws them until none is left`() {
     val blob = assertNotNull(prey)
     val javelin = skillId("M_JAVELIN")
-    equip(JAVELIN, EquipmentSlot.RIGHT_HAND)
-    // The throw reads the hand from the recalculated values, which follow the equip a tick later.
+    client.sendMessage(SetQuiverCMSG(accountId, listOf(JAVELIN_ID)))
+    // The throw reads the hand from the recalculated values, which follow the quiver a tick later.
     await { assertEquals(WeaponType.THROWN, combat(hunter()).heldWeaponType) }
-    assertEquals(1, javelinsInTheBag(), "one in hand, one in the bag")
-    awaitReady(javelin)
-    client.clearMessages()
+    assertNull(worn(EquipmentSlot.RIGHT_HAND), "the spear came off")
 
-    cast("M_JAVELIN", target = blob)
+    repeat(2) { thrown ->
+      awaitReady(javelin)
+      client.clearMessages()
+      cast("M_JAVELIN", target = blob)
 
-    await {
-      assertTrue(client.receivedAny(DamageEntitySMSG::class) {
-        it.entityId == blob && it.attackId == javelin.toInt() && it.projectileItemId == JAVELIN_ID
-      })
+      await {
+        assertTrue(client.receivedAny(DamageEntitySMSG::class) {
+          it.entityId == blob && it.attackId == javelin.toInt() && it.projectileItemId == JAVELIN_ID
+        })
+      }
+      await { assertEquals(1 - thrown, javelinsInTheBag()) }
     }
-    assertEquals(0, javelinsInTheBag())
 
     awaitReady(javelin)
     client.clearMessages()
@@ -256,13 +258,12 @@ class HunterTrackerScenarios : BestiaNoSocketScenario(autoClientConnect = false)
 
     val refusal = awaitValue { assertNotNull(client.tryGetLastReceived(OperationErrorSMSG::class)) }
     assertEquals(OpError.SKILL_NOTHING_TO_THROW, refusal.code)
-    assertEquals(JAVELIN_ID, worn(EquipmentSlot.RIGHT_HAND)?.itemId)
   }
 
   @Test
   @Order(7)
-  fun `with empty hands Javelin is refused`() {
-    client.sendMessage(UnequipItemCMSG(accountId, EquipmentSlot.RIGHT_HAND))
+  fun `with empty hands and nothing to throw Javelin is refused`() {
+    client.sendMessage(SetQuiverCMSG(accountId, emptyList()))
     await { assertNull(combat(hunter()).heldWeaponType) }
     awaitReady(skillId("M_JAVELIN"))
     client.clearMessages()
@@ -311,7 +312,7 @@ class HunterTrackerScenarios : BestiaNoSocketScenario(autoClientConnect = false)
     }
   }
 
-  /** The pile in the bag, without the copy in hand. */
+  /** The javelins left in the bag. */
   private fun javelinsInTheBag(): Int {
     return world.read {
       getOrThrow(hunter(), Inventory::class).getItems().filter { it.itemId == JAVELIN_ID && it.isStackable }.sumOf { it.amount }

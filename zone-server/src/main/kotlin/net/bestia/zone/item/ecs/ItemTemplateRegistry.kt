@@ -61,6 +61,22 @@ class ItemTemplateRegistry(
 
         return RangedWeapon(range = attackRange.toLong(), ammoType = ammoType)
       }
+
+    /** What an empty right hand does with this item in the quiver: null unless it is thrown ammo. */
+    val thrownWeapon: RangedWeapon?
+      get() {
+        if (!isAmmo || ammoType != AmmoType.THROWN || attackRange == null) {
+          return null
+        }
+
+        return RangedWeapon(range = attackRange.toLong(), ammoType = AmmoType.THROWN)
+      }
+
+    /** Ammo that comes back after the shot and wears instead of being spent: a single piece with durability. */
+    val isReturning: Boolean
+      get() {
+        return isAmmo && !stackable && maxDurability > 0
+      }
   }
 
   // Lazy: the importer writes the table after this bean exists, so an eager read finds a fresh database empty.

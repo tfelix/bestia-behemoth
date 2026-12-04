@@ -3,6 +3,8 @@ package net.bestia.zone.item.persistence
 import net.bestia.zone.battle.Element
 import net.bestia.zone.battle.ammo.AmmoType
 import net.bestia.zone.battle.gear.ArmorType
+import net.bestia.zone.battle.gear.WeaponType
+import net.bestia.zone.item.equip.EquipmentSlot
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
@@ -114,5 +116,55 @@ class ItemTest {
         material = ItemMaterial.WOOD
       )
     }
+  }
+
+  @Test
+  fun `thrown ammo carries its own attack-range, and only thrown ammo may`() {
+    thrown(attackRange = 8)
+
+    assertThrows<IllegalArgumentException> { thrown(attackRange = null) }
+    assertThrows<IllegalArgumentException> {
+      Item(
+        id = 4, identifier = "arrow", weight = 1, type = Item.ItemType.AMMO, ammoType = AmmoType.ARROW, attackRange = 8,
+        material = ItemMaterial.WOOD
+      )
+    }
+  }
+
+  @Test
+  fun `nothing is a THROWN weapon, and no weapon fires THROWN`() {
+    assertThrows<IllegalArgumentException> {
+      Item(
+        id = 5, identifier = "knife", weight = 20, type = Item.ItemType.EQUIP, equipSlot = EquipmentSlot.RIGHT_HAND,
+        weaponType = WeaponType.THROWN, material = ItemMaterial.METAL
+      )
+    }
+    assertThrows<IllegalArgumentException> {
+      Item(
+        id = 6, identifier = "launcher", weight = 20, type = Item.ItemType.EQUIP, equipSlot = EquipmentSlot.RIGHT_HAND,
+        ammoType = AmmoType.THROWN, attackRange = 8, material = ItemMaterial.METAL
+      )
+    }
+  }
+
+  @Test
+  fun `only a single returning piece of ammo wears`() {
+    thrown(attackRange = 13, stackable = false, maxDurability = 380)
+
+    assertThrows<IllegalArgumentException> { thrown(attackRange = 13, maxDurability = 380) }
+  }
+
+  private fun thrown(attackRange: Int?, stackable: Boolean = true, maxDurability: Int = 0): Item {
+    return Item(
+      id = 7,
+      identifier = "throwing_knife",
+      weight = 20,
+      type = Item.ItemType.AMMO,
+      stackable = stackable,
+      maxDurability = maxDurability,
+      ammoType = AmmoType.THROWN,
+      attackRange = attackRange,
+      material = ItemMaterial.METAL
+    )
   }
 }

@@ -134,7 +134,7 @@ class Item(
 
   /**
    * How many tiles a ranged weapon shoots. Set together with [ammoType], which for a weapon is the kind it fires;
-   * together they are what makes a weapon ranged.
+   * together they are what makes a weapon ranged. [AmmoType.THROWN] ammo carries its own, since no weapon throws it.
    */
   @Column(name = "attack_range", nullable = true)
   var attackRange: Int? = null,
@@ -256,8 +256,24 @@ class Item(
       "Item $identifier is a ranged weapon only with both an ammo-type and an attack-range"
     }
 
-    require(attackRange == null || (type == ItemType.EQUIP && equipSlot == EquipmentSlot.RIGHT_HAND)) {
-      "Item $identifier declares an attack-range but is no RIGHT_HAND weapon"
+    require(attackRange == null || (type == ItemType.EQUIP && equipSlot == EquipmentSlot.RIGHT_HAND) || isThrown) {
+      "Item $identifier declares an attack-range but is no RIGHT_HAND weapon and no thrown ammo"
+    }
+
+    require(!isThrown || attackRange != null) {
+      "Item $identifier is thrown ammo and must declare the attack-range it is thrown to"
+    }
+
+    require(weaponType != WeaponType.THROWN) {
+      "Item $identifier is a THROWN weapon; thrown pieces are AMMO with ammo-type THROWN"
+    }
+
+    require(type == ItemType.AMMO || ammoType != AmmoType.THROWN) {
+      "Item $identifier is a weapon firing THROWN, but thrown ammo is thrown by an empty hand"
+    }
+
+    require(type != ItemType.AMMO || maxDurability == 0 || !stackable) {
+      "Item $identifier is ammo with a max-durability, which only a single returning piece may have, not a stack"
     }
 
     require(weaponType == null || (type == ItemType.EQUIP && equipSlot == heldSlotOf(weaponType!!))) {
@@ -280,6 +296,11 @@ class Item(
       "Item $identifier declares element $element, but only a level 1 element can be shot"
     }
   }
+
+  private val isThrown: Boolean
+    get() {
+      return type == ItemType.AMMO && ammoType == AmmoType.THROWN
+    }
 
   /** An off-hand weapon, a tome, is held in the left hand; every other weapon in the right. */
   private fun heldSlotOf(weaponType: WeaponType): EquipmentSlot {

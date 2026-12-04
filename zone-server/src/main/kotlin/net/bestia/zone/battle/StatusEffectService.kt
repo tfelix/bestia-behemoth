@@ -51,6 +51,7 @@ class StatusEffectService(
    * Returns false when the damage gate turns a harmful effect away or the target's species is immune.
    * [durationSeconds] replaces the script's own duration, for a skill that says how long its effect lasts.
    * [amount] goes to [ActiveStatusEffect.amount], so an endowment can name its element.
+   * [pricePaid] passes the gate and blanket immunity like [PRICES_PAID]: a cursed weapon biting its own wielder.
    */
   fun applyEffect(
     world: World,
@@ -61,13 +62,14 @@ class StatusEffectService(
     durationSeconds: Double? = null,
     amount: Int = 0,
     potency: Int = 0,
+    pricePaid: Boolean = false,
   ): Boolean {
     val definition = statusEffectDefinitionRegistry.getOrThrow(definitionId)
-    if (isTurnedAway(world, definition, sourceEntityId, targetId)) {
+    if (isTurnedAway(world, definition, sourceEntityId, targetId, pricePaid)) {
       LOG.debug { "${definition.identifier} from $sourceEntityId turned away from $targetId" }
       return false
     }
-    if (isImmune(world, definition, targetId)) {
+    if (isImmune(world, definition, targetId, pricePaid)) {
       return false
     }
 
@@ -349,20 +351,21 @@ class StatusEffectService(
     world: World,
     definition: StatusEffectDefinition,
     sourceEntityId: EntityId?,
-    targetId: EntityId
+    targetId: EntityId,
+    pricePaid: Boolean = false,
   ): Boolean {
-    return definition.polarity == StatusEffectPolarity.DEBUFF && definition.id !in PRICES_PAID &&
+    return definition.polarity == StatusEffectPolarity.DEBUFF && !pricePaid && definition.id !in PRICES_PAID &&
         DamageGate.verdict(world, sourceEntityId, targetId) != DamageGate.Verdict.ADMITTED
   }
 
   /** Only harm is turned away: a help never needed it, and an aura applied from a system need not read Nature. */
-  private fun isImmune(world: World, definition: StatusEffectDefinition, targetId: EntityId): Boolean {
+  private fun isImmune(world: World, definition: StatusEffectDefinition, targetId: EntityId, pricePaid: Boolean = false): Boolean {
     if (definition.polarity != StatusEffectPolarity.DEBUFF) return false
 
     // The species' own immunities, and whatever a buff or a passive grants for the time being (Juggernaut).
     val species = world.get(targetId, Nature::class)?.statusImmunities.orEmpty()
     val values = world.get(targetId, CombatStats::class)?.values
-    if (values?.immuneToDebuffs == true && definition.id !in PRICES_PAID) return true
+    if (values?.immuneToDebuffs == true && !pricePaid && definition.id !in PRICES_PAID) return true
     val granted = values?.statusImmunities.orEmpty()
 
     return (species + granted).any { it.id == definition.id }

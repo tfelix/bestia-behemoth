@@ -504,7 +504,7 @@ LEATHER_SLING_DESC,"A leather strap with a worn pouch at its middle. Every maste
 SLING_STONE,Sling Stone
 SLING_STONE_DESC,A smooth river stone the size of an egg.
 JAVELIN,Javelin
-JAVELIN_DESC,A light spear made to be thrown. Each throw spends one.
+JAVELIN_DESC,A light spear made to be thrown.
 IRON_KITE_SHIELD,Iron Kite Shield
 IRON_KITE_SHIELD_DESC,"A tall iron-rimmed shield, pointed at the bottom."
 TOWER_SHIELD,Tower Shield
@@ -1180,15 +1180,15 @@ WARBAND_DRUM_DESC,A war drum whose beat keeps a column marching long after its l
 SILVER_HARP_DESC,A small harp strung with silver wire.
 HURDY_GURDY_OF_HOURS_DESC,"A painted hurdy-gurdy with a small clock face on its crank. It plays a tune nobody wrote, slightly different every hour."
 LYRE_OF_THE_LAST_VERSE_DESC,"A lyre of pale wood with one string more than it should have. It knows one more verse than any song has, and nobody has heard it played to the end."
-THROWING_KNIFE_DESC,"A small, flat knife balanced to turn once in the air. Each throw spends one."
-DARTS_DESC,Weighted darts with feather flights. Each throw spends one.
-THROWING_AXE_DESC,"A small axe with a short haft, made to be thrown. Each throw spends one."
-BOLAS_DESC,Three weighted cords that wrap around legs. Each throw spends one.
-WEIGHTED_JAVELIN_DESC,A javelin with a lead weight behind its head. Each throw spends one.
-STAR_DARTS_DESC,Four-pointed steel stars. Each throw spends one.
-CAUSTIC_FLASK_DESC,A thin glass flask of something that eats through leather. Each throw spends one.
-STEEL_CHAKRAM_DESC,A flat steel ring with a sharpened outer edge. Each throw spends one.
-FIRE_FLASK_DESC,A sealed flask that bursts into flame when it shatters. Each throw spends one.
+THROWING_KNIFE_DESC,"A small, flat knife balanced to turn once in the air."
+DARTS_DESC,Weighted darts with feather flights.
+THROWING_AXE_DESC,"A small axe with a short haft, made to be thrown."
+BOLAS_DESC,Three weighted cords that wrap around legs.
+WEIGHTED_JAVELIN_DESC,A javelin with a lead weight behind its head.
+STAR_DARTS_DESC,Four-pointed steel stars.
+CAUSTIC_FLASK_DESC,A thin glass flask of something that eats through leather.
+STEEL_CHAKRAM_DESC,A flat steel ring with a sharpened outer edge.
+FIRE_FLASK_DESC,A sealed flask that bursts into flame when it shatters.
 PHILOSOPHERS_ORB_DESC,"A crystal orb that flies true, strikes, and always finds its way back to the hand that threw it."
 SHEPHERDS_SLING_DESC,A shepherd's sling of plaited wool and a leather cradle.
 BRAIDED_SLING_DESC,A tightly braided sling that does not stretch in the rain.
@@ -1638,9 +1638,7 @@ SHARP_ARROW_DESC,"An arrow with a barbed fang for a head, filed thin along both 
 
 It finds the gaps in a hide: far more of its shots are critical."
 POISON_ARROW,Poison Arrow
-POISON_ARROW_DESC,"An arrow whose head is stained green and smells of the venom it was dipped in.
-
-It strikes as Poison, and may poison what it hits."
+POISON_ARROW_DESC,An arrow whose head is stained green and smells of the venom it was dipped in.
 STUN_ARROW,Stun Arrow
 STUN_ARROW_DESC,"An arrow with a dark, blunt head of lodestone that hums against the palm.
 
@@ -2343,3 +2341,30 @@ COMMISSION_CRATE,Commission Crate
 COMMISSION_CRATE_DESC,"A nailed crate with a board's seal on every side. Somebody paid to have it carried.
 
 Bring it to the town written on the seal before the job time runs out. Breaking it open spills the goods."
+WHISPER_OF_THE_VEIL_EFFECT,4% chance per hit to blind the target.
+TONGUE_OF_THE_TEMPEST_EFFECT,4% chance per hit to call a Thunder Bolt down on the foe.
+HEARTWOOD_CLEAVER_EFFECT,Each kill heals 3% of your max HP.
+DAWNBRINGER_EFFECT,5% chance per hit to strike the foe with Holy Light.
+RUNEBLADE_EFFECT,+15% attack.
+RUNEBLADE_DRAWBACK,1.5% chance per hit to be confused for 2 s.
+WYRMBONE_GREATSWORD_EFFECT,Strikes as Fire. +10% attack.
+WYRMBONE_GREATSWORD_DRAWBACK,2% chance per hit to set yourself burning for 3 s.
+VEINSPLITTER_EFFECT,+15% attack.
+VEINSPLITTER_DRAWBACK,2% chance per hit to lose 5 durability.
+SKYRENDER_HALBERD_EFFECT,4% chance per hit to call a Thunder Bolt down on the foe.
+SKYRENDER_HALBERD_DRAWBACK,1% chance per hit to be stunned for 1 s.
+STAFF_OF_THE_SEVENTH_EMBER_EFFECT,5% chance to answer a melee blow with a Fire Bolt.
+BOLAS_EFFECT,25% chance per hit to slow the target.
+CAUSTIC_FLASK_EFFECT,Strikes as Poison. 20% chance per hit to poison.
+FIRE_FLASK_EFFECT,Strikes as Fire. 15% chance per hit to set the target burning.
+PHILOSOPHERS_ORB_EFFECT,Comes back after every throw and wears instead of being spent. 3% chance per hit to start turning the target to stone.
+HOOD_OF_THE_SILENT_HUNT_EFFECT,Wild creatures notice you 25% later.
+MINERS_LAMP_HELM_EFFECT,Glows 6 m around you in the dark.
+BOOTS_OF_THE_SEVEN_LEAGUES_EFFECT,+10% movement speed.
+TREADS_OF_THE_LAST_STAND_EFFECT,You cannot be knocked back.
+ONYX_RING_EFFECT,+2 critical.
+ONYX_RING_DRAWBACK,1% chance per hit to be blinded for 2 s.
+BAND_OF_A_THOUSAND_BARGAINS_EFFECT,4% better prices at every shop.
+BAND_OF_A_THOUSAND_BARGAINS_DRAWBACK,5% less EXP from everything.
+RING_OF_THE_HOLLOW_KING_EFFECT,2% of the damage you deal comes back as HP.
+RING_OF_THE_HOLLOW_KING_DRAWBACK,1% chance per hit to lose a tenth of your mana.

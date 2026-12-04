@@ -18,9 +18,9 @@ interface AmmoSupply {
   /** Takes one [ammunition] out of the bag. False when none is left, which a stale plan can still ask for. */
   fun draw(world: World, entityId: EntityId, ammunition: Ammunition): Boolean
 
-  /** Whether the bag holds another of the thrown weapon in hand. The one in hand stays to aim with. */
+  /** Whether an empty right hand has thrown ammo in the quiver that the bag still holds. */
   fun hasThrownSpare(world: World, entityId: EntityId): Boolean
 
-  /** Takes one more of the thrown weapon in hand out of the bag, as a shot; null when none is left. */
+  /** Takes one piece of the quiver's thrown ammo, as a shot; null with a weapon in hand or none left. */
   fun drawThrown(world: World, entityId: EntityId): Ammunition?
 }
