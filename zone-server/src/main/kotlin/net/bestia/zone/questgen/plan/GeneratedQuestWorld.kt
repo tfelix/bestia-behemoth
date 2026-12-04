@@ -12,8 +12,8 @@ import net.bestia.worldgen.vector.Vec2d
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.entity.observe.WorldTarget
 import net.bestia.zone.fact.FactRef
-import net.bestia.zone.item.ecs.ItemTemplateRegistry
 import net.bestia.zone.questgen.seed.QuestSeed
+import net.bestia.zone.spawn.ecs.ambient.AmbientSiteResolver
 import net.bestia.zone.text.TextArg
 import net.bestia.zone.townsfolk.ecs.TownsfolkIdentity
 import net.bestia.zone.townsfolk.knowledge.ChronicleNames
@@ -38,7 +38,7 @@ class GeneratedQuestWorld(
   private val worldService: WorldService,
   private val knowledge: KnowledgeService,
   private val relics: Relics,
-  private val items: ItemTemplateRegistry,
+  private val sites: AmbientSiteResolver,
   private val rumours: RumourRegistry,
   private val world: WorldView,
 ) : QuestWorld {
@@ -86,11 +86,8 @@ class GeneratedQuestWorld(
     return mapOf(ARG_ARTIFACT to TextArg.Name(name))
   }
 
-  override fun levelOf(seed: QuestSeed): Int {
-    val artifact = seed.subject.takeIf { it.type == ActorType.ARTIFACT }?.index
-    val prize = seed.need?.itemId ?: artifact?.let(relics::itemIdOf)
-
-    return prize?.let(items::baseLevelOf) ?: 1
+  override fun levelAt(at: Vec2d): Int {
+    return sites.levelsAt(at.x, at.y).last
   }
 
   /** A house in the town that heard the news and still tells it. The town's first house when all of it knows. */
