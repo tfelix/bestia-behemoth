@@ -65,6 +65,7 @@
 [ext_resource type="PackedScene" path="res://Game/UI/Atonement/AtonementDialog.tscn" id="104_atonement"]
 [ext_resource type="PackedScene" path="res://Game/UI/Device/DevicePanel.tscn" id="105_device"]
 [ext_resource type="PackedScene" path="res://Game/UI/Tutorial/TutorialCoach.tscn" id="110_tutorial"]
+[ext_resource type="PackedScene" path="res://Game/UI/Settlement/TownWorks.tscn" id="111_townworks"]
 
 [node name="UI" type="Control" unique_id=549600065]
 layout_mode = 3
@@ -260,6 +261,12 @@ visible = false
 layout_mode = 1
 content = ExtResource("43_citysign")
 window_title = "City Sign"
+
+[node name="TownWorksWin" parent="." instance=ExtResource("8_wdgtw")]
+visible = false
+layout_mode = 1
+content = ExtResource("111_townworks")
+window_title = "Town Works"
 
 [node name="StrongholdWin" parent="." instance=ExtResource("8_wdgtw")]
 visible = false
