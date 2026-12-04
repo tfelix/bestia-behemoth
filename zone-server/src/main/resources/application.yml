@@ -862,6 +862,10 @@ economy:
       # Office levels added, up to the highest. Freight from the office costs freight-factor of the usual fee.
       level-bonus: 1
       freight-factor: 0.75
+  # A town smith mends a worn piece for this factor times the town's price of an iron ingot and a charcoal (the
+  # materials of a forge repair), at most the price of a repair kit. Must stay above the shop markup (1.12).
+  repair:
+    price-factor: 1.5
 
 quest:
   # Quests one master may have accepted at once, ended ones included until cleared.

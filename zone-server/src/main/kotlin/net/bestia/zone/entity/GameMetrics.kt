@@ -75,6 +75,9 @@ class GameMetrics(private val registry: MeterRegistry = SimpleMeterRegistry()) {
 
     /** A donation to a town work whose town fell before the database took it, so the reserve has it. */
     DONATION,
+
+    /** What a town smith takes for mending gear. */
+    REPAIR,
   }
 
   private val hits = Counter.builder("zone.combat.hits")
