@@ -2,11 +2,14 @@ package net.bestia.zone.postal.office
 
 import net.bestia.worldgen.pop.BusinessCatalogue
 import net.bestia.worldgen.vector.Vec2d
+import net.bestia.zone.economy.EconomyConfig
 import net.bestia.zone.entity.StaticEntityKind
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.prop.PlayerStructureRegistry
 import net.bestia.zone.settlement.Town
 import net.bestia.zone.settlement.TownRegistry
+import net.bestia.zone.townworks.TownWork
+import net.bestia.zone.townworks.TownWorks
 import net.bestia.zone.world.WorldService
 import net.bestia.zone.cartography.SettlementNames
 import net.bestia.zone.world.settlement.SettlementSiteIndex
@@ -29,10 +32,15 @@ class PostOffices(
   private val towns: TownRegistry,
   private val structures: PlayerStructureRegistry,
   private val settlementNames: SettlementNames,
+  private val townWorks: TownWorks,
+  private val config: EconomyConfig,
 ) {
 
-  /** [level] 1 to 3 sets how often the coach leaves; see the design docs' office levels. */
-  data class Office(val settlement: Int, val name: String, val level: Int)
+  /**
+   * [level] 1 to 3 sets how often the coach leaves; see the design docs' office levels. A parcel sent from here
+   * pays [freightFactor] of the usual fee.
+   */
+  data class Office(val settlement: Int, val name: String, val level: Int, val freightFactor: Double = 1.0)
 
   private val namesBySettlement: Map<Int, String>
     get() = settlementNames.all
@@ -52,7 +60,15 @@ class PostOffices(
     val name = namesBySettlement[settlement] ?: return null
     val level = if (startTowns.isStartTown(settlement)) START_TOWN_LEVEL else GENERATED_LEVEL
 
-    return Office(settlement, name, level)
+    return withUpgrade(Office(settlement, name, level))
+  }
+
+  /** What the town's funded post office upgrade adds, once it stands. */
+  private fun withUpgrade(office: Office): Office {
+    if (!townWorks.isBuilt(office.settlement, TownWork.POST_OFFICE_UPGRADE)) return office
+
+    val upgrade = config.townWorks.postOffice
+    return office.copy(level = minOf(HIGHEST_LEVEL, office.level + upgrade.levelBonus), freightFactor = upgrade.freightFactor)
   }
 
   /** Where the coach stops: the doorstep of the office's building. */
@@ -135,5 +151,6 @@ class PostOffices(
     private const val PLAYER_LEVEL = 1
     private const val GENERATED_LEVEL = 2
     private const val START_TOWN_LEVEL = 3
+    private const val HIGHEST_LEVEL = 3
   }
 }
