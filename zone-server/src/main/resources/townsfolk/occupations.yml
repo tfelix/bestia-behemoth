@@ -95,6 +95,12 @@ occupations:
     business: charcoaler
     shift: { from: 7, to: 19 }
 
+  # Makes the town's nails, and mends a master's gear for coin (SmithRepairTopicProvider).
+  - id: blacksmith
+    dialog: { greetings: 3, trade: 3 }
+    business: blacksmith
+    shift: { from: 7, to: 18 }
+
   # No shop of their own. A town has these whether or not its roster has room for a trade.
   - id: farmer
     dialog: { greetings: 5, trade: 5 }
@@ -142,7 +148,6 @@ unstaffed:
   - apothecary
   - armourer
   - banker
-  - blacksmith
   - bookbinder
   - brewer
   - butcher

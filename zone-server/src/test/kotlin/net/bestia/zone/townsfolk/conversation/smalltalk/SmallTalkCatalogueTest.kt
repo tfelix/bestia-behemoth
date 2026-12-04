@@ -187,10 +187,10 @@ class SmallTalkCatalogueTest {
   private companion object {
     /**
      * Three per occupation plus a dozen shared. Raised by one for each trade after the postmaster: the
-     * lamplighter, the bestia keeper and the three timber trades get one line each, since a trade with no
-     * unconditional line falls silent and fails the boot. The rethink this number held room for is overdue.
+     * lamplighter, the bestia keeper, the three timber trades and the blacksmith get one line each, since a trade
+     * with no unconditional line falls silent and fails the boot. The rethink this number held room for is overdue.
      */
-    const val BUDGET = 45
+    const val BUDGET = 46
 
     const val ASK_SUFFIX = "_ASK"
   }
