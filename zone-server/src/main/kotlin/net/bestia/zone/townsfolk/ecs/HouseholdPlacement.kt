@@ -36,6 +36,9 @@ class HouseholdPlacement(
   /** Settlement -> the household whose head lights its lanterns, or -1 for none. Derived once each. */
   private val lamplighters = ConcurrentHashMap<Int, Int>()
 
+  /** Settlement -> the guard household that keeps watch at the temple, or -1 for none. Derived once each. */
+  private val templeGuards = ConcurrentHashMap<Int, Int>()
+
   /**
    * @param household the expansion of the settlement's seed at this index
    * @param residents indices into [Household.members] of the people who are out of doors
@@ -72,7 +75,7 @@ class HouseholdPlacement(
       residents = residentsOf(summary.seed, expanded),
       home = sites.doorstepOf(house),
       homeBuilding = house.propId,
-      workplace = workplaceOf(site, expanded, household)?.let { sites.doorstepOf(it) },
+      workplace = templePostOf(site, household) ?: workplaceOf(site, expanded, household)?.let { sites.doorstepOf(it) },
     )
   }
 
@@ -170,6 +173,26 @@ class HouseholdPlacement(
     } ?: -1
   }
 
+  /**
+   * The household whose head keeps watch at the temple, or -1 when the town has no temple or no guard. The first
+   * guard household by index, as [lamplighterOf] finds its labourer: the temple's treasury box holds what the town
+   * keeps, and one guard stands beside it through the day shift.
+   */
+  fun templeGuardOf(settlement: Int): Int = templeGuards.computeIfAbsent(settlement) { index ->
+    val site = sites.siteOf(index) ?: return@computeIfAbsent -1
+    val summary = site.population ?: return@computeIfAbsent -1
+    if (site.buildingsOf(BuildingFunction.TEMPLE).isEmpty()) return@computeIfAbsent -1
+    (0 until summary.householdCount).firstOrNull { i -> tradeOf(Households.one(summary, i)).id == GUARD } ?: -1
+  }
+
+  /** The temple door, across from the box, for the temple's guard; null for everybody else. */
+  private fun templePostOf(site: SettlementSite, household: Int): Vec3L? {
+    if (household != templeGuardOf(site.index)) return null
+    val door = site.buildingsOf(BuildingFunction.TEMPLE).firstOrNull()?.let(sites::doorstepOf) ?: return null
+
+    return Vec3L(door.x + ACROSS_FROM_THE_BOX, door.y, door.z)
+  }
+
   private fun workplaceOf(site: SettlementSite, household: Household, index: Int): SettlementSite.Building? {
     val candidates = when {
       household.business >= 0 -> site.buildingsFor(household.business)
@@ -185,6 +208,10 @@ class HouseholdPlacement(
     const val FARMER = "farmer"
     const val LABOURER = "labourer"
     const val LAMPLIGHTER = "lamplighter"
+    const val GUARD = "guard"
+
+    /** The box stands four units to one side of the temple door, see `ReliquaryBootRunner`; the guard on the other. */
+    const val ACROSS_FROM_THE_BOX = 4L
 
     /** No settlement given: the lamplighter rule is skipped, and only the household's trade decides. */
     const val NO_SETTLEMENT = -1
