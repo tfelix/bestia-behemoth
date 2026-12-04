@@ -34,6 +34,14 @@ class CoinPayments(
    * @return false when the bag does not hold them
    */
   fun pay(world: World, entityId: EntityId, masterId: Long, coins: Long, source: CoinSource): Boolean {
+    return payTo(world, entityId, masterId, coins, source) { reserve.charge(-coins.toDouble(), source) }
+  }
+
+  /**
+   * Like [pay], but [receive] takes the coins in on the tick once the database agrees, for a purse other than the
+   * reserve.
+   */
+  fun payTo(world: World, entityId: EntityId, masterId: Long, coins: Long, source: CoinSource, receive: () -> Unit): Boolean {
     if (coins == 0L) return true
 
     val coin = commodities.coinItemId() ?: return false
@@ -43,7 +51,7 @@ class CoinPayments(
 
     asyncJobExecutor.submit(masterId) {
       if (inventoryService.consumeAll(masterId, listOf(coin to amount))) {
-        this.world.read { reserve.charge(-coins.toDouble(), source) }
+        this.world.read { receive() }
       } else {
         // The live bag is put right by the next login; what was paid for already happened, so it came free.
         LOG.warn { "Master $masterId paid $coins coins to $source, but the database still holds them" }

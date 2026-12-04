@@ -185,6 +185,20 @@ class SettlementEconomyService(
   }
 
   /**
+   * Takes [coins] a player gave into the settlement's purse: [payFor] the other way round. Tick thread, like
+   * [settle].
+   *
+   * @return false for a town with no books, such as a fallen one, so the caller pays them elsewhere
+   */
+  fun receive(settlement: Int, coins: Long): Boolean {
+    val reference = referenceOf(settlement) ?: return false
+    val current = advance(settlement, reference, clock.now().absoluteDay)
+    book(settlement, current.copy(treasury = current.treasury + coins))
+
+    return true
+  }
+
+  /**
    * The derived path this settlement's ledger is a deviation from, cached per settlement. Null for a fallen
    * town, which has nobody left to trade: its shops close and its books stop where they were.
    */
