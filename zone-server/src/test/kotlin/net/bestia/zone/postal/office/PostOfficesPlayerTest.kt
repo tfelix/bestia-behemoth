@@ -3,6 +3,7 @@ package net.bestia.zone.postal.office
 import io.mockk.every
 import io.mockk.mockk
 import net.bestia.worldgen.core.WorldConfig
+import net.bestia.zone.economy.EconomyConfig
 import net.bestia.zone.entity.StaticEntityKind
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.prop.PlayerStructureRegistry
@@ -41,7 +42,7 @@ class PostOfficesPlayerTest {
   }
   private val registry = mockk<PlayerStructureRegistry> { every { all() } answers { structures } }
 
-  private val offices = PostOffices(worldService, mockk(), mockk(), towns, registry, mockk())
+  private val offices = PostOffices(worldService, mockk(), mockk(), towns, registry, mockk(), mockk(), EconomyConfig())
 
   @Test
   fun `a town without a finished post office has no office`() {
