@@ -849,6 +849,10 @@ economy:
     drift-tolerance: 0.0001
   # A killed shopkeeper drops this share of the town's treasury, times a random half to whole.
   shopkeeper-drop-share: 0.0003
+  # A town smith mends a worn piece for this factor times the town's price of an iron ingot and a charcoal (the
+  # materials of a forge repair), at most the price of a repair kit. Must stay above the shop markup (1.12).
+  repair:
+    price-factor: 1.5
 
 quest:
   # Quests one master may have accepted at once, ended ones included until cleared.

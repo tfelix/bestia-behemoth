@@ -25,6 +25,12 @@ TALK_NEWS_NONE_2,Not a thing. It has been that sort of month.
 TALK_NEWS_NONE_3,You would be the first to hear it if there were.
 TALK_NEWS_NONE_4,Nothing. Ask me again when somebody does something.
 TALK_SHOP_TRADE_ASK,Let's trade.
+TALK_REPAIR_ASK,Can you mend my gear?
+TALK_REPAIR_OFFER,"I see {pieces} worn pieces on you. I can make them whole for {price} coins."
+TALK_REPAIR_MEND,Mend them ({price} coins).
+TALK_REPAIR_DONE,"There. All {pieces} as good as new. Try not to bring them back too soon."
+TALK_REPAIR_CANNOT_AFFORD,That is {price} coins. Come back when you carry them.
+TALK_REPAIR_NOTHING,Your gear is in good shape. Nothing for me to mend.
 TALK_SHOP_HOURS_ASK,When are you open?
 TALK_SHOP_OPENED_1,"Have a look, then. Everything out is everything I have."
 TALK_SHOP_OPENED_2,"Right. Mind the prices, they are not mine to argue with."
@@ -130,6 +136,9 @@ TALK_GREETING_CARPENTER_3,"{name} looks you up and down, as if measuring you for
 TALK_GREETING_CHARCOAL_BURNER_1,{name} wipes a black hand on a blacker apron.
 TALK_GREETING_CHARCOAL_BURNER_2,"{name} squints at you through the smoke, eyes red from it."
 TALK_GREETING_CHARCOAL_BURNER_3,{name} keeps one eye on the smouldering clamp while you talk.
+TALK_GREETING_BLACKSMITH_1,{name} lets the hammer rest on the anvil and wipes their brow.
+TALK_GREETING_BLACKSMITH_2,"{name} plunges something red-hot into the trough, then turns to you through the steam."
+TALK_GREETING_BLACKSMITH_3,"{name} glances at your gear first, and only then at your face."
 TALK_TRADE_ASK,What is it you do here?
 TALK_TRADE_GUARD_1,"The {trade}. Walk it, stand in it, walk it again."
 TALK_TRADE_GUARD_2,"I keep the {trade}. Most days that means being seen and nothing else."
@@ -201,6 +210,9 @@ TALK_TRADE_CARPENTER_3,"The {trade}. When the woodcutter is short, so am I."
 TALK_TRADE_CHARCOAL_BURNER_1,"The {trade}. One log in the clamp, three handfuls of charcoal out."
 TALK_TRADE_CHARCOAL_BURNER_2,"I am the {trade}. Every hearth and every forge in town burns what I make."
 TALK_TRADE_CHARCOAL_BURNER_3,"The {trade}. The smith takes most of it and never says thank you."
+TALK_TRADE_BLACKSMITH_1,"The {trade}. Twenty nails from every ingot, and every roof in town needs them."
+TALK_TRADE_BLACKSMITH_2,"I keep the {trade}. Bring me a dented blade and I send you off with a straight one."
+TALK_TRADE_BLACKSMITH_3,"The {trade}. Iron from far away, charcoal from the burner, sweat from me."
 TRADE_ALCHEMIST,alchemy workshop
 TRADE_APOTHECARY,apothecary
 TRADE_ARMOURER,armoury
@@ -682,6 +694,11 @@ TALK_SMALL_CHARCOAL_BURNER_CLAMP_1,"Days, if it is done right. Hours, if the win
 TALK_SMALL_CHARCOAL_BURNER_CLAMP_2,Long enough that I sleep beside it.
 TALK_SMALL_CHARCOAL_BURNER_CLAMP_3,"Until the smoke turns blue. Then you have charcoal, or nothing."
 TALK_SMALL_CHARCOAL_BURNER_CLAMP_4,Slower than anyone wants and faster than I can watch.
+TALK_SMALL_BLACKSMITH_HEAT_ASK,Is it not too hot in here?
+TALK_SMALL_BLACKSMITH_HEAT_1,"Too hot is when the iron is ready. Until then it is just warm."
+TALK_SMALL_BLACKSMITH_HEAT_2,In winter the whole street comes to stand at my door.
+TALK_SMALL_BLACKSMITH_HEAT_3,"You get used to it. My hands did, at least."
+TALK_SMALL_BLACKSMITH_HEAT_4,"The colour tells me the heat. Cherry red, then orange, then I work fast."
 RUMOUR_BOSS_SLAIN_ASK,Has anything been happening?
 RUMOUR_BOSS_SLAIN_1,"Something big was killed out past the ridge. Folk went to look and came back quiet."
 RUMOUR_BOSS_SLAIN_2,"There was a thing out there. Somebody put it down. I have not been out that way since."

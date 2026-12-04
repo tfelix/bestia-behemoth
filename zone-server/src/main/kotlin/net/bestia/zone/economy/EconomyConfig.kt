@@ -35,6 +35,8 @@ data class EconomyConfig(
 
   /** Share of its town's treasury a killed shopkeeper drops, times a random half to whole. */
   val shopkeeperDropShare: Double = 0.0003,
+
+  val repair: Repair = Repair(),
 ) {
 
   /** Share of a bar's gold that becomes coin is `recoveryBase + recoveryPerLevel × Minting level`, at most all. */
@@ -59,6 +61,18 @@ data class EconomyConfig(
     val min: Double = 0.7,
     val max: Double = 1.4,
   )
+
+  /**
+   * A town smith charges [priceFactor] times what the town asks for the materials of one forge repair. Above the
+   * shop's markup, so mending your own gear with bought materials stays cheaper.
+   */
+  data class Repair(
+    val priceFactor: Double = 1.5,
+  ) {
+    init {
+      require(priceFactor > 1 + Shop.SPREAD) { "economy.repair.price-factor must be above ${1 + Shop.SPREAD}" }
+    }
+  }
 
   /** How often the coin census counts, and how much drift it lets pass as coin in flight to the database. */
   data class Census(
