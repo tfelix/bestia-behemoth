@@ -35,6 +35,8 @@ data class EconomyConfig(
 
   /** Share of its town's treasury a killed shopkeeper drops, times a random half to whole. */
   val shopkeeperDropShare: Double = 0.0003,
+
+  val townWorks: TownWorkTerms = TownWorkTerms(),
 ) {
 
   /** Share of a bar's gold that becomes coin is `recoveryBase + recoveryPerLevel × Minting level`, at most all. */
@@ -65,5 +67,24 @@ data class EconomyConfig(
     val intervalSeconds: Float = 600f,
     /** As a share of all coin I23 says exists. */
     val driftTolerance: Double = 1e-4,
+  )
+
+  /** One-time projects players fund at a town sign. */
+  data class TownWorkTerms(
+    val minDonation: Long = 100,
+    /** Coin one master gives to one work per honor act. */
+    val coinsPerHonor: Long = 10_000,
+    val maxHonorPerWork: Int = 10,
+    /** Donors named on a work's plaque. */
+    val plaqueNames: Int = 5,
+    val postOffice: PostOfficeWork = PostOfficeWork(),
+  )
+
+  data class PostOfficeWork(
+    val goal: Long = 500_000,
+    /** Office levels the work adds, up to the highest level there is. */
+    val levelBonus: Int = 1,
+    /** Share of the usual freight fee a parcel sent from the office pays. */
+    val freightFactor: Double = 0.75,
   )
 }
