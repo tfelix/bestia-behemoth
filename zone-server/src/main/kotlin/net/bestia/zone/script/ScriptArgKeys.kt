@@ -48,4 +48,7 @@ object ScriptArgKeys {
 
   /** A Stronghold watcher's kind, by its name, for the Stronghold window's watcher buttons. */
   const val WATCHER = "watcher"
+
+  /** A town work, by its `TownWork` name. */
+  const val WORK = "work"
 }
