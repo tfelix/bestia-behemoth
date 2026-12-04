@@ -960,7 +960,15 @@ namespace BestiaBehemothClient.Game.World
       {
         PlaceholderWidth = 1.6f, PlaceholderColour = new Color(0.62f, 0.56f, 0.74f), StructureHeight = 1.2f,
         PlaceholderGlow = 0.4f, Action = PropAction.Use
-      } // ENCHANTMENT_ALTAR
+      }, // ENCHANTMENT_ALTAR
+
+      // A temple's treasury box: a low dark oak chest with a gold glint until it has a model. Clicking it takes an
+      // artifact out, which is theft.
+      new Kind
+      {
+        PlaceholderWidth = 1.2f, PlaceholderColour = new Color(0.42f, 0.30f, 0.16f), StructureHeight = 1f,
+        PlaceholderGlow = 0.2f, Action = PropAction.Use
+      } // RELIQUARY
     };
 
     /// <summary>

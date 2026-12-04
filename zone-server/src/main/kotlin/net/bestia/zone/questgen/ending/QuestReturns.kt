@@ -10,6 +10,7 @@ import net.bestia.zone.quest.QuestService
 import net.bestia.zone.questgen.persistence.StoredQuestPlan
 import net.bestia.zone.questgen.persistence.StoredQuestPlanRepository
 import net.bestia.zone.questgen.seed.QuestSeed
+import net.bestia.zone.reliquary.Reliquaries
 import net.bestia.zone.treasure.Relics
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -27,10 +28,11 @@ class QuestReturns(
   private val relics: Relics,
   private val chronicle: LivingChronicle,
   private val rewards: QuestRewards,
+  private val reliquaries: Reliquaries,
 ) {
 
   /**
-   * [relicCopy] leaves the master's bag for good and the history says where the artifact rests now. A master on
+   * [relicCopy] goes into the town's temple box and the history says where the artifact rests now. A master on
    * the way home in its quest finishes the quest and is paid by its ending, see [QuestEndings]. Anybody else is
    * paid by the town at once, by the same rule.
    *
@@ -45,8 +47,7 @@ class QuestReturns(
 
     val finishedItsQuest = countedOnTheWayHome(master, artifact)
     // From here the hand-over happens whole or the transaction rolls back.
-    relics.retire(relicCopy)
-    check(inventory.destroyInstance(master.masterId, relicCopy)) { "Relic copy $relicCopy left the bag while it was handed over" }
+    check(reliquaries.keep(master.masterId, relicCopy, town)) { "Relic copy $relicCopy left the bag while it was handed over" }
     chronicle.record(EventKind.ARTIFACT_ENSHRINED, listOf(Actor(ActorType.ARTIFACT, artifact), Actor(ActorType.SETTLEMENT, town)), by = master)
     if (!finishedItsQuest) {
       rewards.payReturn(master.masterId, town)
