@@ -242,6 +242,7 @@ import "messages/system/world_end_smsg.proto";
 import "messages/inn/inn_smsg.proto";
 import "messages/inn/set_inn_save_point_cmsg.proto";
 import "messages/inn/tend_bestias_cmsg.proto";
+import "messages/settlement/town_works_smsg.proto";
 
 option java_package = "net.bestia.bnet.proto";
 option java_outer_classname = "EnvelopeProto";
@@ -568,6 +569,9 @@ message Envelope {
 
     // DOOMSDAY 994
     WorldEndSMSG world_end = 994;
+
+    // TOWN WORKS 995
+    TownWorksSMSG town_works = 995;
 
     // MISC
   }
