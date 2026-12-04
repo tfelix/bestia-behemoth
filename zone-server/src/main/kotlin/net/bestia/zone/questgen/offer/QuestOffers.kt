@@ -55,6 +55,9 @@ class QuestOffers(
   /** Plans a master may join further along, by the grave that lies on their way. Read on the tick. */
   private val byGrave = ConcurrentHashMap<WorldTarget, Offer>()
 
+  /** Who took each plan that has a grave on its way, so a grave does not offer a master their own quest. */
+  private val holdersByPlan = ConcurrentHashMap<Long, Set<Long>>()
+
   fun at(start: WorldTarget): Offer? {
     return byStart[start]
   }
@@ -62,6 +65,10 @@ class QuestOffers(
   /** The plan whose trail passes [grave], so a master who knows of it can join there. */
   fun leadAt(grave: WorldTarget): Offer? {
     return byGrave[grave]
+  }
+
+  fun isHeldBy(planId: Long, masterId: Long): Boolean {
+    return holdersByPlan[planId]?.contains(masterId) == true
   }
 
   /** The running quest that ends with something brought to [settlement], if there is one. */
@@ -82,6 +89,12 @@ class QuestOffers(
       .toMap()
     byGrave.keys.retainAll(graves.keys)
     byGrave.putAll(graves)
+
+    val holders = acceptable
+      .filter { gravesOnTheWay(it.plan).isNotEmpty() }
+      .associate { stored -> stored.id to stored.questId?.let(quests::holdersOf).orEmpty() }
+    holdersByPlan.keys.retainAll(holders.keys)
+    holdersByPlan.putAll(holders)
 
     val awaited = plans.findAllByState(StoredQuestPlan.State.RUNNING)
       .mapNotNull { stored -> stored.plan.broughtTo?.let { it to Offer(stored.id, stored.plan) } }
@@ -140,6 +153,7 @@ class QuestOffers(
 
     quests.accept(masterId, questId, fromStage = joining.stage)?.let { return it }
     doTheStepAt(masterId, questId, stored.plan, joining)
+    holdersByPlan.merge(planId, setOf(masterId), Set<Long>::plus)
 
     return null
   }

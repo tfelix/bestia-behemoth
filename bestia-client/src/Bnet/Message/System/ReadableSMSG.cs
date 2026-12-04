@@ -14,12 +14,17 @@ namespace BestiaBehemothClient.Bnet.Message.System
     [Export]
     public TextRef Text { get; set; } = new();
 
+    /// <summary>A quest we may join here, such as the race for a relic at its keeper's grave. 0 for none.</summary>
+    [Export]
+    public ulong LeadPlanId { get; set; } = 0;
+
     public static ReadableSMSG FromProto(global::Bnet.ReadableSMSG proto)
     {
       return new ReadableSMSG
       {
         SourceEntityId = proto.SourceEntityId,
-        Text = TextRef.FromProto(proto.Text)
+        Text = TextRef.FromProto(proto.Text),
+        LeadPlanId = proto.LeadPlanId
       };
     }
   }

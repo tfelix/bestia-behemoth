@@ -25,14 +25,14 @@ namespace Bnet {
       byte[] descriptorData = global::System.Convert.FromBase64String(
           string.Concat(
             "CiNtZXNzYWdlcy9zeXN0ZW0vcmVhZGFibGVfc21zZy5wcm90bxIEYm5ldBoa",
-            "bWVzc2FnZXMvc3lzdGVtL3RleHQucHJvdG8iRQoMUmVhZGFibGVTTVNHEhgK",
+            "bWVzc2FnZXMvc3lzdGVtL3RleHQucHJvdG8iWwoMUmVhZGFibGVTTVNHEhgK",
             "EHNvdXJjZV9lbnRpdHlfaWQYASABKAQSGwoEdGV4dBgCIAEoCzINLmJuZXQu",
-            "VGV4dFJlZkIqChVuZXQuYmVzdGlhLmJuZXQucHJvdG9CEVJlYWRhYmxlU21z",
-            "Z1Byb3RvYgZwcm90bzM="));
+            "VGV4dFJlZhIUCgxsZWFkX3BsYW5faWQYAyABKARCKgoVbmV0LmJlc3RpYS5i",
+            "bmV0LnByb3RvQhFSZWFkYWJsZVNtc2dQcm90b2IGcHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Bnet.TextReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.ReadableSMSG), global::Bnet.ReadableSMSG.Parser, new[]{ "SourceEntityId", "Text" }, null, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.ReadableSMSG), global::Bnet.ReadableSMSG.Parser, new[]{ "SourceEntityId", "Text", "LeadPlanId" }, null, null, null, null)
           }));
     }
     #endregion
@@ -79,6 +79,7 @@ namespace Bnet {
     public ReadableSMSG(ReadableSMSG other) : this() {
       sourceEntityId_ = other.sourceEntityId_;
       text_ = other.text_ != null ? other.text_.Clone() : null;
+      leadPlanId_ = other.leadPlanId_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -112,6 +113,21 @@ namespace Bnet {
       }
     }
 
+    /// <summary>Field number for the "lead_plan_id" field.</summary>
+    public const int LeadPlanIdFieldNumber = 3;
+    private ulong leadPlanId_;
+    /// <summary>
+    ///* A quest the reader may join here, such as the race for a relic at its keeper's grave. 0 for none. 
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ulong LeadPlanId {
+      get { return leadPlanId_; }
+      set {
+        leadPlanId_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -129,6 +145,7 @@ namespace Bnet {
       }
       if (SourceEntityId != other.SourceEntityId) return false;
       if (!object.Equals(Text, other.Text)) return false;
+      if (LeadPlanId != other.LeadPlanId) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -138,6 +155,7 @@ namespace Bnet {
       int hash = 1;
       if (SourceEntityId != 0UL) hash ^= SourceEntityId.GetHashCode();
       if (text_ != null) hash ^= Text.GetHashCode();
+      if (LeadPlanId != 0UL) hash ^= LeadPlanId.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -164,6 +182,10 @@ namespace Bnet {
         output.WriteRawTag(18);
         output.WriteMessage(Text);
       }
+      if (LeadPlanId != 0UL) {
+        output.WriteRawTag(24);
+        output.WriteUInt64(LeadPlanId);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -182,6 +204,10 @@ namespace Bnet {
         output.WriteRawTag(18);
         output.WriteMessage(Text);
       }
+      if (LeadPlanId != 0UL) {
+        output.WriteRawTag(24);
+        output.WriteUInt64(LeadPlanId);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -197,6 +223,9 @@ namespace Bnet {
       }
       if (text_ != null) {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(Text);
+      }
+      if (LeadPlanId != 0UL) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt64Size(LeadPlanId);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -218,6 +247,9 @@ namespace Bnet {
           Text = new global::Bnet.TextRef();
         }
         Text.MergeFrom(other.Text);
+      }
+      if (other.LeadPlanId != 0UL) {
+        LeadPlanId = other.LeadPlanId;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -249,6 +281,10 @@ namespace Bnet {
             input.ReadMessage(Text);
             break;
           }
+          case 24: {
+            LeadPlanId = input.ReadUInt64();
+            break;
+          }
         }
       }
     #endif
@@ -277,6 +313,10 @@ namespace Bnet {
               Text = new global::Bnet.TextRef();
             }
             input.ReadMessage(Text);
+            break;
+          }
+          case 24: {
+            LeadPlanId = input.ReadUInt64();
             break;
           }
         }
