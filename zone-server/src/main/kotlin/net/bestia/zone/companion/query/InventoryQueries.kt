@@ -37,6 +37,7 @@ class InventoryQueries(
       durability = slot.durability,
       maxDurability = slot.maxDurability,
       upgradeLevel = slot.itemInstance?.upgradeLevel ?: 0,
+      uniqueId = slot.itemInstance?.id ?: 0,
     )
   }
 }

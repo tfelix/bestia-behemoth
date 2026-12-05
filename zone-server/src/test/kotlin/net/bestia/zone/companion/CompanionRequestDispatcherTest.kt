@@ -16,6 +16,7 @@ import net.bestia.zone.account.persistence.PlayerBestiaRepository
 import net.bestia.zone.ai.profile.AiConfig
 import net.bestia.zone.ai.profile.BestiaJob
 import net.bestia.zone.ai.profile.Courage
+import net.bestia.zone.cartography.chart.ChartService
 import net.bestia.zone.companion.query.MapPlane
 import net.bestia.zone.companion.query.NotebookCommands
 import net.bestia.zone.compendium.CompendiumStore
@@ -62,6 +63,9 @@ class CompanionRequestDispatcherTest {
 
   @Autowired
   private lateinit var worldService: WorldService
+
+  @Autowired
+  private lateinit var chartService: ChartService
 
   @Autowired
   private lateinit var worldTexts: WorldTextRepository
@@ -264,12 +268,19 @@ class CompanionRequestDispatcherTest {
     val master = masters.findAllByAccountIdOrderBySlot(1L).first()
     val bestia = playerBestias.findAllByMasterId(master.id).first()
 
-    val order = ZoneQuery.SendOnJourney(master.id, bestia.id, listOf(somewhereDry()))
+    val charted = chartService.inventoryCoverage(master.id)
+    val order = ZoneQuery.SendOnJourney(master.id, bestia.id, listOf(somewhereDry(near = plane.pointOf(master.spawnPosition)) { charted.contains(it.east, it.north) }))
 
     assertEquals(Status.NOT_FOUND, ask(2L, order).status)
 
     val roster = assertIs<ZoneAnswer.Roster>(ask(1L, ZoneQuery.BestiaRoster(master.id)).answer)
     assertTrue(roster.bestias.single { it.id == bestia.id }.inWorld, "spawned at boot, its master never selected")
+
+    // A stop set on the map has to be on the master's charts.
+    val intoFog = ZoneQuery.SendOnJourney(master.id, bestia.id, listOf(somewhereDry { !charted.contains(it.east, it.north) }))
+    val refused = ask(1L, intoFog)
+    assertEquals(Status.INVALID, refused.status)
+    assertEquals("JOURNEY_UNCHARTED", refused.detail)
 
     try {
       assertEquals(ZoneAnswer.Done, ask(1L, order).answer)
@@ -336,16 +347,19 @@ class CompanionRequestDispatcherTest {
    * Land nearest the middle of the world. A journey into deep water is refused before it starts, and the world's
    * rim is ocean - so is the fixture's spawn point at the origin, which is why the walk is not aimed there.
    */
-  private fun somewhereDry(): MapPoint {
+  /** Dry land closest to [near] (the world's middle by default) that passes [also], on a grid of 250 m. */
+  private fun somewhereDry(near: MapPoint? = null, also: (MapPoint) -> Boolean = { true }): MapPoint {
     val config = worldService.config
-    val steps = 16
-    val candidates = (1 until steps).flatMap { i ->
-      (1 until steps).map { j -> MapPoint(config.widthMetres * i / steps, config.heightMetres * j / steps) }
-    }
+    val centre = near ?: MapPoint(config.widthMetres / 2, config.heightMetres / 2)
+    val step = 250.0
+    val reach = 16
+    val candidates = (-reach..reach).flatMap { i ->
+      (-reach..reach).map { j -> MapPoint(centre.east + i * step, centre.north + j * step) }
+    }.filter { it.east in 0.0..config.widthMetres && it.north in 0.0..config.heightMetres }
 
     return candidates
-      .sortedBy { abs(it.east - config.widthMetres / 2) + abs(it.north - config.heightMetres / 2) }
-      .first { !journeys.isAnyInWater(listOf(plane.positionAt(it))) }
+      .sortedBy { abs(it.east - centre.east) + abs(it.north - centre.north) }
+      .first { also(it) && !journeys.isAnyInWater(listOf(plane.positionAt(it))) }
   }
 
   private companion object {

@@ -25,11 +25,16 @@ import net.bestia.zone.cartography.persistence.MapChartRepository
  * through `AsyncJobExecutor` (see [net.bestia.zone.cartography.SurveyService], which is the one place that
  * does).
  *
- * ### Only surveying needs the skill
+ * ### Who may do what
  *
- * `CARTOGRAPHY` creates charts and nothing else. [merge] and [copy] are inventory operations gated on holding
- * the right items, so a player who has never taken the skill can still buy two charts and join them - which is
- * what makes charts worth trading rather than merely worth owning.
+ * Surveying needs `CARTOGRAPHY`, and copying needs `COPY_CHART`, which comes with Cartography 2. Merging needs
+ * nothing: anyone can buy two charts and join them, which is what makes charts worth trading. The skill checks
+ * and the paper and ink are the caller's: the cast pays its reagents, and the companion app pays them itself.
+ *
+ * ### A chart's ground never changes
+ *
+ * Every write here makes a new instance, a merge included, so the coverage of one instance is fixed once its row
+ * exists. [HeldCharts] relies on that to cache charts by instance on the tick.
  *
  * ### No cache, deliberately
  *
@@ -80,56 +85,58 @@ class ChartService(
   }
 
   /**
-   * Joins [fromUniqueId] into [intoUniqueId] and destroys the source chart.
-   *
-   * The union goes into the chart that stays, so the player keeps whichever one they aimed at - and the other
-   * is consumed, because a merge that left both would make charts free to duplicate.
+   * Joins two held charts into a new one and destroys both. Consuming both is what keeps a merge from
+   * duplicating a chart; making a new one is what keeps every instance's ground fixed.
    */
   @Transactional
-  fun merge(masterId: Long, intoUniqueId: Long, fromUniqueId: Long): Result {
-    if (intoUniqueId == fromUniqueId) return Result.Refused(OpError.CHART_MERGE_SAME)
+  fun merge(masterId: Long, firstUniqueId: Long, secondUniqueId: Long): Result {
+    if (firstUniqueId == secondUniqueId) return Result.Refused(OpError.CHART_MERGE_SAME)
 
     val grid = grid
-    val into = heldChart(masterId, intoUniqueId) ?: return Result.Refused(OpError.CHART_NOT_FOUND)
-    val from = heldChart(masterId, fromUniqueId) ?: return Result.Refused(OpError.CHART_NOT_FOUND)
+    val first = heldChart(masterId, firstUniqueId) ?: return Result.Refused(OpError.CHART_NOT_FOUND)
+    val second = heldChart(masterId, secondUniqueId) ?: return Result.Refused(OpError.CHART_NOT_FOUND)
+    val union = readable(first, grid) ?: return Result.Refused(OpError.CHART_STALE_WORLD)
+    union.orWith(readable(second, grid) ?: return Result.Refused(OpError.CHART_STALE_WORLD))
+    val chartItem = first.itemInstance.item
 
-    val target = readable(into, grid) ?: return Result.Refused(OpError.CHART_STALE_WORLD)
-    val source = readable(from, grid) ?: return Result.Refused(OpError.CHART_STALE_WORLD)
+    // Each row before its instance: the row references the instance.
+    for (consumed in listOf(first, second)) {
+      charts.delete(consumed)
+      inventoryService.destroyInstance(masterId, consumed.itemInstance.id)
+    }
 
-    target.orWith(source)
-    into.coverage = CoverageCodec.encode(target)
-    into.worldShapeVersion = worldService.record.shapeVersion
-    charts.save(into)
-
-    // The row first, then the instance: the chart row references the instance, so the other order would leave a
-    // dangling reference for as long as the transaction lasted.
-    charts.delete(from)
-    inventoryService.destroyInstance(masterId, fromUniqueId)
-
-    // A merge cannot grow the union - both charts were already held - but it rewrites the rows the union is
-    // read from, and "this class changed a master's charts" is a simpler rule to keep true than "this class
-    // changed what a master can see".
-    events.publishEvent(ChartsChangedEvent(this, masterId))
-
-    LOG.debug { "Master $masterId merged chart $fromUniqueId into $intoUniqueId, now ${target.cellCount()} cells" }
-    return Result.Ok(intoUniqueId, into.itemInstance.item, target.cellCount())
+    val mergedId = write(masterId, chartItem, union)
+    LOG.debug { "Master $masterId merged charts $firstUniqueId and $secondUniqueId into $mergedId, ${union.cellCount()} cells" }
+    return Result.Ok(mergedId, chartItem, union.cellCount())
   }
 
-  /** Duplicates a chart onto a blank, which is what lets one be sold without giving up the knowledge. */
+  /**
+   * Duplicates a held chart, which is what lets one be sold without giving up the knowledge. The empty paper and
+   * ink are the caller's to take.
+   */
   @Transactional
   fun copy(masterId: Long, uniqueId: Long): Result {
-    val grid = grid
     val source = heldChart(masterId, uniqueId) ?: return Result.Refused(OpError.CHART_NOT_FOUND)
     val coverage = readable(source, grid) ?: return Result.Refused(OpError.CHART_STALE_WORLD)
 
-    val blank = itemRepository.findByIdentifier(BLANK_IDENTIFIER) ?: return Result.Refused(OpError.CHART_NOT_FOUND)
-    if (inventoryService.removeOneFromMaster(masterId, blank.id, 1) == null) {
-      return Result.Refused(OpError.CHART_NEEDS_BLANK)
-    }
-
     val chartItem = source.itemInstance.item
-    return Result.Ok(write(masterId, chartItem, coverage), chartItem, coverage.cellCount(), blank.id)
+    return Result.Ok(write(masterId, chartItem, coverage), chartItem, coverage.cellCount())
   }
+
+  /**
+   * The ground each chart in [masterId]'s bag covers, by instance id. A chart of a world that no longer exists is
+   * listed as covering nothing, so a caller can tell it from one it has not asked about.
+   */
+  @Transactional(readOnly = true)
+  fun heldCoverages(masterId: Long): Map<Long, Coverage> {
+    val grid = grid
+    val master = masterRepository.findByIdOrThrow(masterId)
+    val held = master.container.slots.mapNotNull { it.itemInstance?.id }
+    if (held.isEmpty()) return emptyMap()
+
+    return charts.findAllByItemInstanceIdIn(held).associate { it.itemInstance.id to (readable(it, grid) ?: Coverage(grid)) }
+  }
+
 
   /**
    * Everything a master can currently see: the union of the charts in their inventory.
@@ -210,16 +217,11 @@ class ChartService(
      * @property uniqueId the chart instance the player now holds
      * @property item its template, which is what the live inventory mirror needs to list it
      * @property cells how much ground it covers, for logging and for the client's own display
-     * @property consumedBlankPaperItemId the blank this operation used up, or null when it used none. Carried
-     *   rather than looked up again because the live [net.bestia.zone.item.ecs.Inventory] has to be corrected
-     *   by whoever applies this, and it is the one fact about the operation that is not visible from the
-     *   result otherwise.
      */
     data class Ok(
       val uniqueId: Long,
       val item: Item,
       val cells: Long,
-      val consumedBlankPaperItemId: Long? = null
     ) : Result
 
     data class Refused(val error: OpError) : Result

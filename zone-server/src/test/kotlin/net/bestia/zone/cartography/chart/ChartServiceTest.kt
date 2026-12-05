@@ -128,26 +128,27 @@ class ChartServiceTest {
   }
 
   @Test
-  fun `merging joins both surveys into the chart that stays and consumes the other`() {
+  fun `merging joins both surveys into a new chart and consumes both`() {
     val master = givenMaster()
-    inventoryService.addItem(master.id, ChartService.BLANK_IDENTIFIER, 2)
 
     val west = assertIs<ChartService.Result.Ok>(chartService.mint(master.id, 30_000.0, 30_000.0, 1_000.0))
     val east = assertIs<ChartService.Result.Ok>(chartService.mint(master.id, 60_000.0, 60_000.0, 1_000.0))
 
     val merged = assertIs<ChartService.Result.Ok>(chartService.merge(master.id, west.uniqueId, east.uniqueId))
 
-    assertEquals(west.uniqueId, merged.uniqueId, "the merge should land in the chart that was kept")
+    assertFalse(merged.uniqueId == west.uniqueId || merged.uniqueId == east.uniqueId, "a merge makes a new chart")
     assertEquals(west.cells + east.cells, merged.cells, "the two discs do not overlap, so the counts add")
 
-    val kept = assertNotNull(mapChartRepository.findByItemInstanceId(west.uniqueId))
-    val coverage = CoverageCodec.decode(kept.coverage, chartService.grid)
+    val made = assertNotNull(mapChartRepository.findByItemInstanceId(merged.uniqueId))
+    val coverage = CoverageCodec.decode(made.coverage, chartService.grid)
     assertTrue(coverage.contains(30_000.0, 30_000.0))
     assertTrue(coverage.contains(60_000.0, 60_000.0))
 
-    // The consumed chart is gone from the inventory *and* from the chart table.
-    assertNull(inventoryService.heldInstance(master.id, east.uniqueId))
-    assertNull(mapChartRepository.findByItemInstanceId(east.uniqueId))
+    // Both inputs are gone from the inventory *and* from the chart table.
+    for (consumed in listOf(west, east)) {
+      assertNull(inventoryService.heldInstance(master.id, consumed.uniqueId))
+      assertNull(mapChartRepository.findByItemInstanceId(consumed.uniqueId))
+    }
   }
 
   /** `map_chart.item_instance_id` is a foreign key, so the chart row has to go first. */
@@ -183,13 +184,13 @@ class ChartServiceTest {
     inventoryService.addItem(master.id, ChartService.BLANK_IDENTIFIER, 1)
     val chart = assertIs<ChartService.Result.Ok>(chartService.mint(master.id, 30_000.0, 30_000.0, 1_000.0))
 
-    val result = chartService.merge(master.id, chart.uniqueId, fromUniqueId = 999_999L)
+    val result = chartService.merge(master.id, chart.uniqueId, secondUniqueId = 999_999L)
 
     assertEquals(OpError.CHART_NOT_FOUND, assertIs<ChartService.Result.Refused>(result).error)
   }
 
   @Test
-  fun `copying spends a blank, leaves the original and produces the same coverage`() {
+  fun `copying leaves the original, produces the same coverage and takes no paper itself`() {
     val master = givenMaster()
     inventoryService.addItem(master.id, ChartService.BLANK_IDENTIFIER, 1)
     val original = assertIs<ChartService.Result.Ok>(chartService.mint(master.id, 30_000.0, 30_000.0, 1_000.0))
@@ -199,18 +200,8 @@ class ChartServiceTest {
     assertFalse(copy.uniqueId == original.uniqueId, "a copy has to be its own item")
     assertEquals(original.cells, copy.cells)
     assertNotNull(mapChartRepository.findByItemInstanceId(original.uniqueId), "copying consumed the original")
-    assertEquals(0, blanksHeld(master.id), "the blank should be gone: copied onto")
-  }
-
-  @Test
-  fun `copying with no blank is refused and leaves the original alone`() {
-    val master = givenMaster()
-    val original = assertIs<ChartService.Result.Ok>(chartService.mint(master.id, 30_000.0, 30_000.0, 1_000.0))
-
-    val result = chartService.copy(master.id, original.uniqueId)
-
-    assertEquals(OpError.CHART_NEEDS_BLANK, assertIs<ChartService.Result.Refused>(result).error)
-    assertNotNull(mapChartRepository.findByItemInstanceId(original.uniqueId))
+    // The cast or the companion command pays the paper and ink.
+    assertEquals(1, blanksHeld(master.id))
   }
 
   @Test

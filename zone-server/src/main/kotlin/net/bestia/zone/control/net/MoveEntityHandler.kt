@@ -16,6 +16,7 @@ import net.bestia.zone.battle.ecs.skill.CastCancelService
 import net.bestia.zone.battle.status.ActionLock
 import net.bestia.zone.battle.status.EntityAction
 import net.bestia.zone.battle.status.StatusEffectId
+import net.bestia.zone.cartography.chart.ChartedStops
 import net.bestia.zone.control.ClientLeg
 import net.bestia.zone.control.MoveRequestRateLimit
 import net.bestia.zone.ecs.core.World
@@ -55,6 +56,7 @@ class MoveEntityHandler(
   private val rateLimit: MoveRequestRateLimit,
   private val journeys: JourneyService,
   private val clientLeg: ClientLeg,
+  private val chartedStops: ChartedStops,
   private val outMessageProcessor: OutMessageProcessor,
   private val actionReactions: ActionReactions = ActionReactions.NONE,
   private val random: Random = ThreadLocalRandomSource,
@@ -99,6 +101,12 @@ class MoveEntityHandler(
       return true
     }
 
+    // A route into fog is refused; walking there click by click is not.
+    if (msg.waypoints.isNotEmpty() && !areCharted(world, msg)) {
+      outMessageProcessor.sendToPlayer(msg.playerId, OperationErrorSMSG(OpError.JOURNEY_UNCHARTED))
+      return true
+    }
+
     // A stop is no step, so standing still in hiding stays hidden.
     if (msg.waypoints.isNotEmpty()) actionReactions.notifyActed(world, id, EntityAction.MOVED)
 
@@ -128,6 +136,13 @@ class MoveEntityHandler(
     attackCancelService.cancelAttack(world, id)
     // Standing up from a sit, on this tick rather than when EmoteSystem sees the path.
     world.get(id, Animation::class)?.endEmote()
+  }
+
+  private fun areCharted(world: World, msg: MoveEntityCMSG): Boolean {
+    val masterEntityId = runCatching { connectionInfoService.getSelectedMasterEntityId(msg.playerId) }.getOrNull()
+      ?: return false
+
+    return chartedStops.areCharted(world, msg.entityId, masterEntityId, msg.waypoints)
   }
 
   private fun isConfused(world: World, id: EntityId): Boolean {

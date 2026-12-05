@@ -404,6 +404,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/companion/masters/{masterId}/charts/{uniqueId}/copy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["copy"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/companion/masters/{masterId}/charts/merge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["merge"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/companion/gm/accounts/{accountId}/kick": {
         parameters: {
             query?: never;
@@ -1265,6 +1297,12 @@ export interface components {
             targetName: string;
             text: string;
         };
+        MergeOrder: {
+            /** Format: int64 */
+            firstUniqueId: number;
+            /** Format: int64 */
+            secondUniqueId: number;
+        };
         AccountKick: {
             note: string;
         };
@@ -1495,6 +1533,8 @@ export interface components {
             maxDurability: number;
             /** Format: int32 */
             upgradeLevel: number;
+            /** Format: int64 */
+            uniqueId: number;
         };
         Guild: {
             name: string;
@@ -2637,6 +2677,55 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["WhisperOrder"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    copy: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                masterId: number;
+                uniqueId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    merge: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                masterId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MergeOrder"];
             };
         };
         responses: {

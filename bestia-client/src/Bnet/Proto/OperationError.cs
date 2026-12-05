@@ -26,7 +26,7 @@ namespace Bnet {
           string.Concat(
             "CiVtZXNzYWdlcy9zeXN0ZW0vb3BlcmF0aW9uX2Vycm9yLnByb3RvEgRibmV0",
             "IjsKDk9wZXJhdGlvbkVycm9yEhsKBGNvZGUYASABKA4yDS5ibmV0Lk9wRXJy",
-            "b3ISDAoEYXJncxgCIAMoCSrURQoHT3BFcnJvchIdChlNQVNURVJfTkFNRV9B",
+            "b3ISDAoEYXJncxgCIAMoCSrsRQoHT3BFcnJvchIdChlNQVNURVJfTkFNRV9B",
             "TFJFQURZX1RBS0VOEAASHgoaTUFTVEVSX01BWF9NQVNURVJTX1JFQUNIRUQQ",
             "ARIXChNNQVNURVJfSU5WQUxJRF9OQU1FEAISGAoUTUFTVEVSX0dFTkVSQUxf",
             "RVJST1IQAxIcChhFUVVJUF9TTE9UX05PVF9BVkFJTEFCTEUQBBIYChRFUVVJ",
@@ -223,9 +223,10 @@ namespace Bnet {
             "TExBVEVSQUwQ5gMSIAobVFJBTlNQT1JUX1BJQ0tfVVBfRUxTRVdIRVJFEOcD",
             "Eh0KGEJPVU5UWV9UQVJHRVRfTk9UX01BUktFRBDoAxIiCh1DT01NSVNTSU9O",
             "X0pPQl9USU1FX1RPT19TSE9SVBDpAxIiCh1URU1QTEVfQ0FOTk9UX0FGRk9S",
-            "RF9CTEVTU0lORxDqAyIECC4QLiIECDEQMSoSU0hPUF9UUkVBU1VSWV9GVUxM",
-            "KhdDUkFGVF9XT1JMRF9PVVRfT0ZfR09MREIsChVuZXQuYmVzdGlhLmJuZXQu",
-            "cHJvdG9CE09wZXJhdGlvbkVycm9yUHJvdG9iBnByb3RvMw=="));
+            "RF9CTEVTU0lORxDqAxIWChFKT1VSTkVZX1VOQ0hBUlRFRBDrAyIECC4QLiIE",
+            "CDEQMSoSU0hPUF9UUkVBU1VSWV9GVUxMKhdDUkFGVF9XT1JMRF9PVVRfT0Zf",
+            "R09MREIsChVuZXQuYmVzdGlhLmJuZXQucHJvdG9CE09wZXJhdGlvbkVycm9y",
+            "UHJvdG9iBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Bnet.OpError), }, null, new pbr::GeneratedClrTypeInfo[] {
@@ -324,12 +325,12 @@ namespace Bnet {
     /// </summary>
     [pbr::OriginalName("CHART_NOT_FOUND")] ChartNotFound = 26,
     /// <summary>
-    /// Surveying and copying both consume a blank chart, and there is none in the inventory.
+    /// Drawing a map needs a blank chart, and there is none in the inventory.
     /// </summary>
     [pbr::OriginalName("CHART_NEEDS_BLANK")] ChartNeedsBlank = 27,
     /// <summary>
-    /// A chart cannot be merged into itself. Reachable only from a hand-built client - the map window picks two
-    /// rows - but the alternative would be silently consuming the chart into itself.
+    /// A chart cannot be merged with itself. Reachable only from a hand-built client - the merge window takes a
+    /// second chart - but the alternative would be silently consuming the chart into itself.
     /// </summary>
     [pbr::OriginalName("CHART_MERGE_SAME")] ChartMergeSame = 28,
     /// <summary>
@@ -1463,6 +1464,10 @@ namespace Bnet {
     /// The member cannot pay the priest for a blessing.
     /// </summary>
     [pbr::OriginalName("TEMPLE_CANNOT_AFFORD_BLESSING")] TempleCannotAffordBlessing = 490,
+    /// <summary>
+    /// A stop set on the map lies on ground none of the master's charts show. Walking there by hand is allowed.
+    /// </summary>
+    [pbr::OriginalName("JOURNEY_UNCHARTED")] JourneyUncharted = 491,
   }
 
   #endregion

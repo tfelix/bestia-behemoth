@@ -41,7 +41,8 @@ class MasterSkillTreeImporterBootRunner(
        * than failing the boot. [subTree] stays optional - a tree's trunk skills have none.
        */
       val tree: String,
-      val subTree: String? = null
+      val subTree: String? = null,
+      val autoLearned: Boolean = false,
     )
 
     data class PrerequisiteDto(
@@ -84,7 +85,8 @@ class MasterSkillTreeImporterBootRunner(
       maxLevel = dto.maxLevel,
       tree = dto.tree,
       subTree = dto.subTree,
-      prerequisites = prerequisites
+      prerequisites = prerequisites,
+      autoLearned = dto.autoLearned,
     )
   }
 

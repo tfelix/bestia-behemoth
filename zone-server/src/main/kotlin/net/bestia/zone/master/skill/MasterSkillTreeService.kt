@@ -96,7 +96,7 @@ class MasterSkillTreeService(
 
     val changed = LinkedHashMap<Long, Int>()
     for (node in masterSkillTreeRegistry.all()) {
-      if (known.levelOf(node.skillId) < node.maxLevel) {
+      if (!node.autoLearned && known.levelOf(node.skillId) < node.maxLevel) {
         changed[node.skillId] = node.maxLevel
       }
     }
@@ -167,6 +167,8 @@ class MasterSkillTreeService(
   private fun nextLevel(masterId: Long, levels: Map<Long, Int>, skillId: Long): Int {
     val node = masterSkillTreeRegistry.findBySkillId(skillId)
       ?: throw SkillTreeNodeNotFoundException(skillId)
+    // Learned by itself, and already at its only level once it can be had at all.
+    if (node.autoLearned) throw SkillMaxLevelReachedException(skillId, node.maxLevel)
 
     // The Novice tree is the first steps; once a master has stepped into another tree it closes behind them.
     if (node.tree == MasterSkillTreeRegistry.NOVICE_TREE && hasInvestedOutsideNovice(levels)) {

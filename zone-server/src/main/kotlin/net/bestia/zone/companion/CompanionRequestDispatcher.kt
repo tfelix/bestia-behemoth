@@ -27,6 +27,7 @@ import net.bestia.zone.companion.query.PlaceCommands
 import net.bestia.zone.companion.query.WorkshopCommands
 import net.bestia.zone.companion.query.ParcelQueries
 import net.bestia.zone.companion.query.SurveyCommands
+import net.bestia.zone.companion.query.ChartCommands
 import net.bestia.zone.companion.query.TextQueries
 import net.bestia.zone.companion.query.TicketQueries
 import net.bestia.zone.companion.query.CovenantQueries
@@ -58,6 +59,7 @@ class CompanionRequestDispatcher(
   private val commissions: CommissionCommands,
   private val parcels: ParcelQueries,
   private val surveys: SurveyCommands,
+  private val charts: ChartCommands,
   private val texts: TextQueries,
   private val bugReports: BugReportSnapshots,
   private val world: WorldQueries,
@@ -127,6 +129,8 @@ class CompanionRequestDispatcher(
       is ZoneQuery.Theodolites -> surveys.list(id, account, query)
       is ZoneQuery.StartSurvey -> surveys.start(id, account, query)
       is ZoneQuery.SurveyStops -> surveys.stops(id, account, query)
+      is ZoneQuery.MergeCharts -> charts.merge(id, account, query)
+      is ZoneQuery.CopyChart -> charts.copy(id, account, query)
     }
   }
 

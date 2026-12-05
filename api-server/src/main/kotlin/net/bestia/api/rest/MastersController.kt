@@ -104,6 +104,8 @@ class MastersController(
     val durability: Int,
     val maxDurability: Int,
     val upgradeLevel: Int,
+    /** The copy's own id for an item every copy of which differs, such as a chart; 0 for a pile. */
+    val uniqueId: Long,
   )
 
   /** [kind] is MASTER or BESTIA. */
@@ -219,7 +221,7 @@ class MastersController(
         holder.kind,
         holder.id,
         holder.name,
-        holder.slots.map { Slot(it.itemId, it.item, it.amount, it.equippedIn, it.durability, it.maxDurability, it.upgradeLevel) },
+        holder.slots.map { Slot(it.itemId, it.item, it.amount, it.equippedIn, it.durability, it.maxDurability, it.upgradeLevel, it.uniqueId) },
       )
     }
   }
