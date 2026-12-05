@@ -1,7 +1,9 @@
 package net.bestia.zone.control.net
 
+import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import net.bestia.zone.cartography.chart.ChartedStops
 import net.bestia.bnet.proto.OperationErrorProto.OpError
 import net.bestia.worldgen.vector.Aabb
 import net.bestia.zone.battle.ActionGuard
@@ -89,7 +91,9 @@ class MoveEntityHandlerTest {
     rateLimit: MoveRequestRateLimit = MoveRequestRateLimit(WorldRulesConfig(tickRate = 20)),
     water: WaterSource = WaterSource.NONE,
     actionReactions: ActionReactions = ActionReactions.NONE,
+    isCharted: Boolean = true,
   ): MoveEntityHandler {
+    val chartedStops = mockk<ChartedStops> { every { areCharted(any(), any(), any(), any()) } returns isCharted }
     connectionInfoService.activateSession(accountId, masterId = 1L, masterEntityId = entityId)
 
     return MoveEntityHandler(
@@ -103,6 +107,7 @@ class MoveEntityHandlerTest {
       rateLimit = rateLimit,
       journeys = JourneyService(TravelConfig(), AttackCancelService(), RegionGrid(water)),
       clientLeg = ClientLeg(walkQuery, WorldRulesConfig(tickRate = 20)),
+      chartedStops = chartedStops,
       outMessageProcessor = messages,
       actionReactions = actionReactions,
     )
@@ -123,6 +128,19 @@ class MoveEntityHandlerTest {
 
     assertNull(world.get(id, Journey::class), "it set off for the lake")
     verify { messages.sendToPlayer(accountId, OperationErrorSMSG(OpError.TRAVEL_DESTINATION_IN_WATER)) }
+  }
+
+  @Test
+  fun `a route to uncharted ground is refused and said why`() {
+    val world = testWorld()
+    val id = world.createEntity { }
+    world.add(id, Position(0, 0, 0))
+    val handler = handlerFor(world, id, OpenWalkQuery(), isCharted = false)
+
+    handler.handle(world, MoveEntityCMSG(accountId, id, waypoints = listOf(Vec3L(5_000, 0, 0))))
+
+    assertNull(world.get(id, Journey::class), "it set off into the fog")
+    verify { messages.sendToPlayer(accountId, OperationErrorSMSG(OpError.JOURNEY_UNCHARTED)) }
   }
 
   /** A click the way the client sends one: to the last tile, with the steps it already walks there. */

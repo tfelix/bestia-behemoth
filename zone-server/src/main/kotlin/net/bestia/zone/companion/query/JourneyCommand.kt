@@ -5,7 +5,10 @@ import net.bestia.bus.contract.BusReply
 import net.bestia.bus.contract.BusReply.Status
 import net.bestia.bus.contract.ZoneAnswer
 import net.bestia.bus.contract.ZoneQuery
+import net.bestia.bnet.proto.OperationErrorProto.OpError
 import net.bestia.zone.account.persistence.PlayerBestiaRepository
+import net.bestia.zone.cartography.chart.ChartService
+import net.bestia.zone.cartography.chart.ChartedStops
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.message.AccountTaskExecutor
@@ -28,6 +31,8 @@ class JourneyCommand(
   private val notebook: NotebookService,
   private val routes: RoutesCollection,
   private val journeys: JourneyService,
+  private val charts: ChartService,
+  private val chartedStops: ChartedStops,
   private val world: WorldView,
   private val plane: MapPlane,
   private val inbox: AccountTaskExecutor,
@@ -49,6 +54,10 @@ class JourneyCommand(
     val entityId = bestiaEntity(accountId, query.masterId, query.playerBestiaId) ?: return resting(correlationId)
     val (waypoints, name) = waypointsOf(accountId, query) ?: return BusReply.of(correlationId, Status.NOT_FOUND, "no such route")
     if (waypoints.isEmpty()) return BusReply.of(correlationId, Status.INVALID, "a journey needs a destination")
+    // Every stop here was set on a map: nothing in the app is steered by hand.
+    if (!chartedStops.areCharted(charts.inventoryCoverage(query.masterId), waypoints)) {
+      return BusReply.of(correlationId, Status.INVALID, OpError.JOURNEY_UNCHARTED.name)
+    }
 
     // Wrapped, because modify's null means the entity is gone, and start's null means it set off.
     val attempt = world.modify(entityId) { id ->

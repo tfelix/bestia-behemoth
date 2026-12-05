@@ -269,6 +269,16 @@ skills:
       - skill: M_CARTOGRAPHY
         level: 2
 
+  # Known by itself once Cartography reaches 2; it takes no points.
+  - skill: M_COPY_CHART
+    tree: SURVIVAL
+    subTree: PROSPECTOR
+    maxLevel: 1
+    autoLearned: true
+    prerequisites:
+      - skill: M_CARTOGRAPHY
+        level: 2
+
   - skill: M_FOUNDER
     tree: SURVIVAL
     subTree: PROSPECTOR

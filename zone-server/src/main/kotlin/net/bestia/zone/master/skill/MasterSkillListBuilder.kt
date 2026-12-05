@@ -29,7 +29,7 @@ class MasterSkillListBuilder(
     val tree = masterSkillTreeRegistry.all().map { node ->
       SkillListSMSG.SkillListEntry(
         skillId = node.skillId,
-        level = levels[node.skillId] ?: 0,
+        level = AutoLearnedSkills.levelOf(node, levels),
       )
     }
     val copy = copied?.let { SkillListSMSG.SkillListEntry(it.skillId, it.level, temporary = true) }

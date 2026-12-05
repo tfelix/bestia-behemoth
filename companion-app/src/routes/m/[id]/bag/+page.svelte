@@ -1,8 +1,9 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { getJson } from '#lib/api/client.ts';
-	import type { Bestia, Holder } from '#lib/api/model.ts';
+	import { getJson, sendJson } from '#lib/api/client.ts';
+	import type { Bestia, Holder, Slot } from '#lib/api/model.ts';
 	import Icon from '#lib/components/Icon.svelte';
+	import { chartRefusal } from '#lib/charts.ts';
 	import { guarded } from '#lib/guard.ts';
 	import { itemDescription, itemName, speciesName } from '#lib/names.ts';
 
@@ -12,24 +13,58 @@
 	let species = $state<Record<number, string>>({});
 	let failure = $state<string | null>(null);
 	let open = $state<string | null>(null);
+	/** The chart picked to join with the open one. */
+	let mergeWith = $state<number | null>(null);
+	let chartNote = $state<string | null>(null);
+	let busy = $state(false);
 
 	$effect(() => {
-		const id = masterId;
+		load(masterId);
+	});
+
+	function load(id: number) {
 		guarded(() => Promise.all([getJson<Holder[]>(`/v1/companion/masters/${id}/inventory`), getJson<Bestia[]>(`/v1/companion/masters/${id}/bestias`)]))
 			.then(([h, roster]) => {
 				species = Object.fromEntries(roster.map((b) => [b.id, speciesName(b.species)]));
 				holders = h;
 			})
 			.catch((e) => (failure = e instanceof Error ? e.message : String(e)));
-	});
+	}
 
 	function gold(holder: Holder): number {
 		return holder.slots.filter((s) => s.item === 'gold_coin').reduce((sum, s) => sum + s.amount, 0);
+	}
+
+	/** The master's own charts other than [slot]: what it can be joined with. */
+	function otherCharts(holder: Holder, slot: Slot): Slot[] {
+		return holder.slots.filter((s) => s.item === 'chart' && s.uniqueId !== 0 && s.uniqueId !== slot.uniqueId);
+	}
+
+	function toggle(id: string) {
+		open = open === id ? null : id;
+		mergeWith = null;
+		chartNote = null;
+	}
+
+	async function chartOrder(path: string, body: unknown, done: string) {
+		busy = true;
+		chartNote = null;
+		try {
+			await guarded(() => sendJson<void>('POST', `/v1/companion/masters/${masterId}/charts/${path}`, body, { 'Idempotency-Key': crypto.randomUUID() }));
+			chartNote = done;
+			open = null;
+			load(masterId);
+		} catch (e) {
+			chartNote = chartRefusal(e);
+		} finally {
+			busy = false;
+		}
 	}
 </script>
 
 <main class="page">
 	<h1 class="title">Bags</h1>
+	{#if chartNote}<p class="muted">{chartNote}</p>{/if}
 
 	{#if failure}
 		<p class="alert">{failure}</p>
@@ -49,7 +84,7 @@
 						{#each holder.slots.filter((s) => s.item !== 'gold_coin') as slot, i (i)}
 							{@const id = `${holder.id}-${i}`}
 							<li>
-								<button class="row" onclick={() => (open = open === id ? null : id)} aria-expanded={open === id}>
+								<button class="row" onclick={() => toggle(id)} aria-expanded={open === id}>
 									<span class="name">
 										{itemName(slot.item)}{slot.upgradeLevel > 0 ? ` +${slot.upgradeLevel}` : ''}
 										{#if slot.equippedIn}<span class="chip">worn</span>{/if}
@@ -60,6 +95,29 @@
 									<div class="detail muted">
 										{#if slot.maxDurability > 0}<p>Durability {slot.durability} / {slot.maxDurability}</p>{/if}
 										<p>{itemDescription(slot.item) ?? ''}</p>
+										{#if holder.kind === 'MASTER' && slot.item === 'chart' && slot.uniqueId !== 0}
+											{@const others = otherCharts(holder, slot)}
+											<div class="chart-actions">
+												{#if others.length > 0}
+													<label>
+														Join with
+														<select bind:value={mergeWith} disabled={busy}>
+															<option value={null}>pick a chart…</option>
+															{#each others as other (other.uniqueId)}
+																<option value={other.uniqueId}>{itemName(other.item)} #{other.uniqueId}</option>
+															{/each}
+														</select>
+													</label>
+													<button
+														class="btn"
+														disabled={busy || mergeWith === null}
+														onclick={() => chartOrder('merge', { firstUniqueId: slot.uniqueId, secondUniqueId: mergeWith }, 'The charts are joined into a new one.')}
+														>Merge</button
+													>
+												{/if}
+												<button class="btn" disabled={busy} onclick={() => chartOrder(`${slot.uniqueId}/copy`, {}, 'The chart is copied.')}>Copy</button>
+											</div>
+										{/if}
 									</div>
 								{/if}
 							</li>
@@ -134,6 +192,14 @@
 
 	.detail p {
 		margin: 0.2rem 0;
+	}
+
+	.chart-actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem;
+		margin-top: 0.5rem;
 	}
 
 </style>

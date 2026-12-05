@@ -73,6 +73,8 @@ class BusFrameTest {
       ZoneQuery.Theodolites(7),
       ZoneQuery.StartSurvey(7, structureId = 3, km = 5),
       ZoneQuery.SurveyStops(7, structureId = 3, stopsMs = listOf(120, 0, 2399)),
+      ZoneQuery.MergeCharts(7, firstUniqueId = 40, secondUniqueId = 41),
+      ZoneQuery.CopyChart(7, uniqueId = 40),
     )
 
     for (query in queries) {
