@@ -16,6 +16,13 @@ ERROR_CHART_NEEDS_BLANK,You have no empty paper to draw on.
 ERROR_CHART_NOT_FOUND,You are not carrying that chart.
 ERROR_CHART_MERGE_SAME,A chart cannot be joined with itself.
 ERROR_CHART_STALE_WORLD,That chart shows land that no longer exists.
+ERROR_JOURNEY_UNCHARTED,You cannot plan a route there: none of your charts show that land. Walk there by hand instead.
+CHART_MERGE_TITLE,Join charts
+CHART_MERGE_CONFIRM,Merge
+CHART_MERGE_USED,Join %s with:
+CHART_MERGE_SLOT_EMPTY,Drop a second chart here or pick one below
+CHART_MERGE_NONE,You carry no other chart.
+CHART_COPY_NONE,You carry no chart to copy.
 ERROR_TRADE_TARGET_UNAVAILABLE,They cannot trade right now.
 ERROR_TRADE_OUT_OF_RANGE,You are too far away to trade with them.
 ERROR_TRADE_DECLINED,%s declined the trade.

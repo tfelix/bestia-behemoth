@@ -19,5 +19,10 @@ data class MasterSkillTreeNode(
   val maxLevel: Int,
   val tree: String,
   val subTree: String? = null,
-  val prerequisites: List<MasterSkillPrerequisite> = emptyList()
+  val prerequisites: List<MasterSkillPrerequisite> = emptyList(),
+  /**
+   * Known at level 1 as soon as every prerequisite is met, and never bought with points. See
+   * [net.bestia.zone.master.skill.AutoLearnedSkills].
+   */
+  val autoLearned: Boolean = false,
 )

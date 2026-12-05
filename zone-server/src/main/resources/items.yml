@@ -316,7 +316,8 @@ items:
     description: |
       A hand-drawn chart of surveyed land, inked line by careful line.
 
-      Shows the ground its maker walked, and can be joined with another chart or copied onto empty paper.
+      Shows the ground its maker surveyed. Use it to join it with another chart.
+      A Cartographer can copy it onto empty paper.
 
   - id: 21
     item-db-name: chart_blank

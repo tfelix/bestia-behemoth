@@ -131,6 +131,8 @@ sealed interface ZoneAnswer {
       val durability: Int,
       val maxDurability: Int,
       val upgradeLevel: Int,
+      /** The copy's own id, for an item every copy of which is different, such as a chart; 0 for a pile. */
+      val uniqueId: Long = 0,
     )
   }
 

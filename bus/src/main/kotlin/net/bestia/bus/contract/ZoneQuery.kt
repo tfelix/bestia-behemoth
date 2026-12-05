@@ -281,4 +281,16 @@ sealed interface ZoneQuery {
    * [ZoneAnswer.SurveyOutcome]. A write: send it with an idempotency key.
    */
   data class SurveyStops(val masterId: Long, val structureId: Long, val stopsMs: List<Long>) : ZoneQuery
+
+  /**
+   * Joins two of [masterId]'s charts, by unique id, into a new one, using both up. Answered with [ZoneAnswer.Done].
+   * A write: send it with an idempotency key.
+   */
+  data class MergeCharts(val masterId: Long, val firstUniqueId: Long, val secondUniqueId: Long) : ZoneQuery
+
+  /**
+   * Copies one of [masterId]'s charts onto empty paper; needs Copy Chart and spends paper and ink. Answered with
+   * [ZoneAnswer.Done]. A write: send it with an idempotency key.
+   */
+  data class CopyChart(val masterId: Long, val uniqueId: Long) : ZoneQuery
 }

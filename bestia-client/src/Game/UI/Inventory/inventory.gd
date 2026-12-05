@@ -43,6 +43,10 @@ var InventoryItem = preload("res://Game/UI/Inventory/InventoryItem/InventoryItem
 var DropAmountDialogScn = preload("res://Game/UI/Inventory/DropAmountDialog/DropAmountDialog.tscn")
 var EssenceSocketDialogScn = preload("res://Game/UI/Inventory/EssenceSocketDialog/EssenceSocketDialog.tscn")
 var RepairKitDialogScn = preload("res://Game/UI/Inventory/RepairKitDialog/RepairKitDialog.tscn")
+var ChartMergeDialogScn = preload("res://Game/UI/Inventory/ChartMergeDialog/ChartMergeDialog.tscn")
+
+## `M_MERGE_CHARTS` in skills.yml: every master knows it, and no Skills window lists it.
+const MERGE_CHARTS_SKILL_ID := 170
 
 ## This is only for testing. In reality you will receive the items from the server.
 @export var preset_items: Array[InventoryItemResource]
@@ -792,6 +796,31 @@ func ask_to_repair(kit_player_item_id: int) -> void:
 	add_child(dialog)
 	dialog.item_picked.connect(_use_on.bind(kit_player_item_id))
 	dialog.open_for(kits[0].item.item_id, held.filter(func(item) -> bool: return item.unique_id != 0), _worn_durability())
+
+
+## Opens the merge window for the chart [param chart_player_item_id], offering the other charts held.
+func ask_to_merge_chart(chart_player_item_id: int) -> void:
+	var held: Array = _items.get(selected_entity_id, [])
+	var used: Array = held.filter(func(item) -> bool: return item.player_item_id == chart_player_item_id)
+	if used.is_empty():
+		return
+
+	var chart_item_id: int = used[0].item.item_id
+	var others := held.filter(func(item) -> bool:
+		return item.item != null and item.item.item_id == chart_item_id and item.unique_id != used[0].unique_id
+	)
+	var dialog = ChartMergeDialogScn.instantiate() as ChartMergeDialog
+	add_child(dialog)
+	dialog.merge_picked.connect(_merge_charts)
+	dialog.open_for(used[0], others)
+
+
+func _merge_charts(first_unique_id: int, second_unique_id: int) -> void:
+	if not ConnectionManager.is_ready_to_send():
+		return
+	ConnectionManager.activate_skill(
+		MERGE_CHARTS_SKILL_ID, 1, Vector3.ZERO, 0, PackedInt64Array([first_unique_id, second_unique_id])
+	)
 
 
 ## Durability by unique id of what the shown entity wears.

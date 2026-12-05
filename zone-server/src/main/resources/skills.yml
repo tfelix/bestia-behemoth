@@ -2321,6 +2321,34 @@ skills:
       `-20%/lv` time to dig out a treasure cache
       `+5%/lv` chance for the cache's best item
 
+  # Every master knows it without learning it, and it is in no tree: using a chart opens the merge window.
+  - id: 170
+    identifier: M_MERGE_CHARTS
+    script: MergeCharts
+    targetType: FRIENDLY
+    needsLineOfSight: false
+    castTime: 3.0
+    description: |
+      Joins two charts into one new chart that shows the ground of both. Both charts are used up.
+
+  # Learned by itself at Cartography Lv. 2; it takes no skill points.
+  - id: 171
+    identifier: M_COPY_CHART
+    script: CopyChart
+    targetType: FRIENDLY
+    needsLineOfSight: false
+    castTime: 5.0
+    mechanics:
+      reagents:
+        - item: chart_blank
+          amount: 1
+        - item: ink
+          amount: 1
+    description: |
+      Copies a chart onto empty paper, so it can be sold without giving up the ground it shows.
+
+      Learned with Cartography Lv. 2
+
 # GUILD SKILLS (1000-1499). The guild learns these with its own skill points, not a master; see
 # guild_skill_tree.yml for the tree.
   - id: 1000

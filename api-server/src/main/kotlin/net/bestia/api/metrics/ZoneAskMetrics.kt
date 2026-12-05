@@ -69,6 +69,8 @@ enum class ZoneQueryKind {
   THEODOLITES,
   START_SURVEY,
   SURVEY_STOPS,
+  MERGE_CHARTS,
+  COPY_CHART,
   ;
 
   companion object {
@@ -132,6 +134,8 @@ enum class ZoneQueryKind {
         is ZoneQuery.Theodolites -> THEODOLITES
         is ZoneQuery.StartSurvey -> START_SURVEY
         is ZoneQuery.SurveyStops -> SURVEY_STOPS
+        is ZoneQuery.MergeCharts -> MERGE_CHARTS
+        is ZoneQuery.CopyChart -> COPY_CHART
       }
     }
   }

@@ -14,6 +14,7 @@ import net.bestia.zone.persistence.EntityWriteBehind
 import net.bestia.zone.message.AccountTaskExecutor
 import net.bestia.zone.skill.BasicSkillTooLowForTreeException
 import net.bestia.zone.skill.NoSkillPointsAvailableException
+import net.bestia.zone.skill.SkillMaxLevelReachedException
 import net.bestia.zone.skill.SkillPrerequisiteNotMetException
 import net.bestia.zone.skill.SkillSubTreeNotUnlockedException
 import net.bestia.zone.util.AccountId
@@ -77,6 +78,14 @@ class MasterSkillTreeServiceTest {
           tree = "CRAFTSMAN",
           subTree = "BLACKSMITH",
           prerequisites = listOf(MasterSkillPrerequisite(prerequisiteSkillId = CARPENTRY_ID, requiredLevel = 6))
+        ),
+        MasterSkillTreeNode(
+          skillId = AUTO_ID,
+          identifier = "M_AUTO",
+          maxLevel = 1,
+          tree = "NOVICE",
+          prerequisites = listOf(MasterSkillPrerequisite(prerequisiteSkillId = BASIC_SKILL_ID, requiredLevel = 1)),
+          autoLearned = true
         )
       )
     )
@@ -263,8 +272,17 @@ class MasterSkillTreeServiceTest {
     verify(exactly = 1) { writeBehind.persist(any(), any(), any(), any()) }
   }
 
+  @Test
+  fun `an auto-learned node takes no points`() {
+    val entityId = givenMaster()
+
+    assertThrows<SkillMaxLevelReachedException> { invest(entityId, AUTO_ID to 1) }
+    assertEquals(0, levelOf(entityId, AUTO_ID), "it is never stored, only worked out")
+  }
+
   companion object {
     private const val NOT_IN_TREE_ID = 999L
+    private const val AUTO_ID = 5L
     private const val ACCOUNT_ID = 1L
     private const val MASTER_ID = 7L
     private const val BASIC_SKILL_ID = 1L

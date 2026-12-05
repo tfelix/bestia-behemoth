@@ -1139,3 +1139,7 @@ SKILL_1514_DESC,"The Order of the Circle reads the World Gauge anywhere, without
 Cooldown 300s.
 
 Uses up one Seer's Candle."
+SKILL_170_DESC,Joins two charts into one new chart that shows the ground of both. Both charts are used up.
+SKILL_171_DESC,"Copies a chart onto empty paper, so it can be sold without giving up the ground it shows.
+
+Learned with Cartography Lv. 2"
