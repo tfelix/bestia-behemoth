@@ -64,6 +64,7 @@
 [ext_resource type="Script" path="res://Game/UI/Order/priest_dialog.gd" id="103_priest"]
 [ext_resource type="PackedScene" path="res://Game/UI/Atonement/AtonementDialog.tscn" id="104_atonement"]
 [ext_resource type="PackedScene" path="res://Game/UI/Device/DevicePanel.tscn" id="105_device"]
+[ext_resource type="PackedScene" path="res://Game/UI/MiningShaft/MiningShaftPanel.tscn" id="112_shaft"]
 [ext_resource type="PackedScene" path="res://Game/UI/Tutorial/TutorialCoach.tscn" id="110_tutorial"]
 [ext_resource type="PackedScene" path="res://Game/UI/Settlement/TownWorks.tscn" id="111_townworks"]
 
@@ -290,6 +291,12 @@ visible = false
 layout_mode = 1
 content = ExtResource("105_device")
 window_title = "Device"
+
+[node name="MiningShaftWin" parent="." instance=ExtResource("8_wdgtw")]
+visible = false
+layout_mode = 1
+content = ExtResource("112_shaft")
+window_title = "Mining Shaft"
 
 [node name="BestiaOrdersWin" parent="." instance=ExtResource("8_wdgtw")]
 visible = false

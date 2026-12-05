@@ -19,6 +19,7 @@ import "messages/crafting/open_crafting_cmsg.proto";
 import "messages/crafting/add_wood_cmsg.proto";
 import "messages/crafting/queue_craft_cmsg.proto";
 import "messages/crafting/cancel_queue_entry_cmsg.proto";
+import "messages/crafting/mining_shaft_smsg.proto";
 import "messages/crafting/station_state_smsg.proto";
 import "messages/crafting/set_station_worker_cmsg.proto";
 import "messages/device/device_state_smsg.proto";
@@ -427,6 +428,7 @@ message Envelope {
     DeviceStateSMSG device_state = 712;
     DeviceLoadCMSG device_load = 713;
     DeviceTakeCMSG device_take = 714;
+    MiningShaftSMSG mining_shaft = 715;
 
     // TRADE 800
     RequestTradeCMSG request_trade = 800;

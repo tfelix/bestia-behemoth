@@ -22,6 +22,7 @@ extends Control
 @onready var _quest_decide_dialog: QuestDecideDialog = $QuestDecideDialog
 @onready var _breeding_farm_win: WidgetWindow = $BreedingFarmWin
 @onready var _device_win: WidgetWindow = $DeviceWin
+@onready var _mining_shaft_win: WidgetWindow = $MiningShaftWin
 @onready var _bestia_orders_win: WidgetWindow = $BestiaOrdersWin
 @onready var _auction_win: WidgetWindow = $AuctionWin
 @onready var _survey_win: WidgetWindow = $SurveyWin
@@ -254,6 +255,12 @@ func _ready() -> void:
 		func(title: String) -> void:
 			_device_win.window_title = title
 			_device_win.visible = true
+	)
+	# Clicking an own mining shaft shows the ore left in its reach.
+	(_mining_shaft_win.get_content() as MiningShaftPanel).shaft_opened.connect(
+		func() -> void:
+			_mining_shaft_win.window_title = tr("MINING_SHAFT_TITLE")
+			_mining_shaft_win.visible = true
 	)
 	ConnectionManager.operation_success.connect(_on_breeding_success)
 

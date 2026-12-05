@@ -9,7 +9,13 @@ import net.bestia.zone.battle.ecs.level.Level
 import net.bestia.zone.battle.ecs.status.IsStatusValueDirty
 import net.bestia.zone.battle.ecs.status.Mana
 import net.bestia.zone.casting.net.ActivateSkillCMSG
+import net.bestia.zone.control.net.InteractEntityCMSG
+import net.bestia.zone.crafting.station.MiningShaftSMSG
 import net.bestia.zone.ecs.core.WorldView
+import net.bestia.zone.entity.StaticEntityKind
+import net.bestia.zone.entity.ecs.PlayerStructureIdentity
+import net.bestia.zone.entity.ecs.PropPose
+import net.bestia.zone.entity.ecs.StaticVisual
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.item.container.InventoryService
 import net.bestia.zone.item.ecs.CarryCapacity
@@ -23,6 +29,7 @@ import net.bestia.zone.item.equip.EquipmentSlot
 import net.bestia.zone.item.mining.OreInBrush
 import net.bestia.zone.item.mining.PickaxeMining
 import net.bestia.zone.item.mining.RoughGemScript
+import net.bestia.zone.item.mining.ShaftOre
 import net.bestia.zone.item.mining.ecs.MiningSwing
 import net.bestia.zone.item.net.EquipItemCMSG
 import net.bestia.zone.item.net.UseItemCMSG
@@ -33,6 +40,7 @@ import net.bestia.zone.message.OperationErrorSMSG
 import net.bestia.zone.mocks.GameClientMock
 import net.bestia.zone.mocks.GameClientMockFactory
 import net.bestia.zone.movement.ecs.Position
+import net.bestia.zone.prop.PlayerStructureRegistry
 import net.bestia.zone.script.ScriptArgs
 import net.bestia.zone.session.ConnectionInfoService
 import net.bestia.zone.skill.ecs.KnownSkills
@@ -47,6 +55,7 @@ import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import java.awt.Color
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -87,6 +96,9 @@ class MiningScenarios : BestiaNoSocketScenario(autoClientConnect = false) {
 
   @Autowired
   private lateinit var oreInBrush: OreInBrush
+
+  @Autowired
+  private lateinit var structures: PlayerStructureRegistry
 
   private lateinit var client: GameClientMock
 
@@ -244,6 +256,54 @@ class MiningScenarios : BestiaNoSocketScenario(autoClientConnect = false) {
       val listed = client.getLastReceived(SkillListSMSG::class).skills.firstOrNull { it.skillId == sonar }
       assertEquals(2, listed?.level)
     }
+  }
+
+  @Test
+  @Order(8)
+  fun `a mining shaft's window counts the ore left in its reach, and the count falls when ore is dug`() {
+    val room = world.read { getOrThrow(miner(), CarryCapacity::class).max - getOrThrow(miner(), Inventory::class).totalWeight }
+    val ore = oreSpots.find(positionOf(miner())) { stack ->
+      (items.baseLevelOf(stack.itemId) ?: 0) <= UNTRAINED_CAP && (items.templateOf(stack.itemId)?.weight ?: 0) * stack.amount <= room
+    }
+    val itemId = oreSpots.itemAt(ore)
+    val shaftAt = ore + Vec3L(0, 0, ShaftOre.TOP_CLEARANCE + 1)
+    val masterId = connectionInfoService.getMasterId(accountId)
+    val shaftId = structures.place(StaticEntityKind.MINING_SHAFT, masterId, accountId, shaftAt, 0f, 0, 0).id
+    val shaft = world.read {
+      createEntity { id ->
+        add(id, PropPose(shaftAt, yaw = 0f))
+        add(id, PlayerStructureIdentity(shaftId, accountId, 1L))
+        add(id, StaticVisual(StaticEntityKind.MINING_SHAFT, variant = 0, heightDm = 40, halfLengthDm = 20, halfWidthDm = 20))
+      }
+    }
+
+    try {
+      val before = clickShaft(shaft, shaftAt)
+      assertEquals(shaftId, before.structureId)
+      assertFalse(before.cannotMine)
+      assertTrue((before.ore[itemId] ?: 0) > 0, "the shaft sees the ore below it")
+
+      standNextTo(ore)
+      client.sendMessage(DigCMSG(accountId, ore + ABOVE))
+      hurry(awaitValue { assertNotNull(world.read { get(miner(), MiningSwing::class) }) })
+      await { assertTrue(world.read { get(miner(), MiningSwing::class) } == null, "the swing landed") }
+
+      await {
+        val after = clickShaft(shaft, shaftAt)
+        assertTrue((after.ore[itemId] ?: 0) < before.ore.getValue(itemId), "the count fell")
+      }
+    } finally {
+      world.modify(shaft) { id -> destroy(id) }
+      structures.remove(shaftId, 0, 0)
+    }
+  }
+
+  private fun clickShaft(shaft: EntityId, shaftAt: Vec3L): MiningShaftSMSG {
+    world.modify(miner()) { id -> get(id, Position::class)!!.apply { x = shaftAt.x + 1; y = shaftAt.y; z = shaftAt.z } }
+    client.clearMessages()
+    client.sendMessage(InteractEntityCMSG(accountId, shaft, ScriptArgs.EMPTY))
+
+    return awaitValue { assertNotNull(client.tryGetLastReceived(MiningShaftSMSG::class)).also { assertTrue(it.opened) } }
   }
 
   /** Ore no untrained miner may break, so that both scenarios aim at the same kind of rock. */

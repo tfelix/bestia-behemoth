@@ -2040,3 +2040,9 @@ ERROR_ALTAR_ITEM_LEVEL_TOO_LOW,This crystal binds only into an item of level %s 
 ERROR_ALTAR_BUSY,Another item is being bound at this Altar. Wait until it is done.
 DEVICE_TITLE_MANA_HARVESTER,Mana Harvester
 DEVICE_TITLE_INCUBATOR,Incubator
+MINING_SHAFT_TITLE,Mining Shaft
+MINING_SHAFT_ORE_LEFT,Ore left in reach
+MINING_SHAFT_NOTHING_LEFT,Nothing left in reach.
+MINING_SHAFT_CANNOT_MINE,You know no Mining: this shaft reaches no ore.
+MINING_SHAFT_WORKER,Miner
+MINING_SHAFT_ANY_FREE_MINER,Any free miner
