@@ -10,6 +10,7 @@ import net.bestia.zone.ai.profile.BestiaJob
 import net.bestia.zone.crafting.Crafters
 import net.bestia.zone.crafting.StarterKit
 import net.bestia.zone.crafting.station.CrafterProfiles
+import net.bestia.zone.crafting.station.MiningShaftSender
 import net.bestia.zone.crafting.station.ShaftWorkSystem
 import net.bestia.zone.crafting.station.StationWorkers
 import net.bestia.zone.entity.StaticEntityKind
@@ -188,8 +189,10 @@ class MinerTest {
     }
     val mining = mockk<MiningSkill> { every { levelOf(any()) } returns 9 }
 
-    return ShaftWorkSystem(ai.structureRegistry, ai.stationWorkers, profiles, ConnectionInfoService(), mining, ore)
+    return ShaftWorkSystem(ai.structureRegistry, ai.stationWorkers, profiles, ConnectionInfoService(), mining, ore, relaxedShaftWindow)
   }
+
+  private val relaxedShaftWindow = mockk<MiningShaftSender>(relaxed = true)
 
   private companion object {
     const val MASTER = 1L

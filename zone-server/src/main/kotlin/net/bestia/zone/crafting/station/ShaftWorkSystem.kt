@@ -42,6 +42,7 @@ class ShaftWorkSystem(
   private val connections: ConnectionInfoService,
   private val mining: MiningSkill,
   private val ore: ShaftOre,
+  private val shaftWindow: MiningShaftSender,
   private val news: BestiaNews = BestiaNews { },
   private val labourLedger: LabourLedger = LabourLedger(),
 ) : System {
@@ -92,6 +93,7 @@ class ShaftWorkSystem(
     val dug = ore.dig(shaft.id, shaft.position, reach, shaft.ownerAccountId ?: NO_ACCOUNT, miner)
     labour[shaft.id] = done - dug * secondsPerVoxel
     labourLedger.record(miner, dug * secondsPerVoxel)
+    if (dug > 0) shaftWindow.send(shaft)
   }
 
   /** A shaft dug out, or a master who cannot mine: its miner goes back to its area and looks for another. */
@@ -103,6 +105,7 @@ class ShaftWorkSystem(
     }
     workers.unassign(world, shaft.id)
     labour.remove(shaft.id)
+    shaftWindow.send(shaft)
   }
 
   /** The master's Mining, kept for while they are away. Null while it is still loading. */

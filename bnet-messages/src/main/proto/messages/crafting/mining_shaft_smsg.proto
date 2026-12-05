@@ -1,0 +1,33 @@
+syntax = "proto3";
+
+package bnet;
+
+option java_package = "net.bestia.bnet.proto";
+option java_outer_classname = "MiningShaftSmsgProto";
+
+/**
+ * A mining shaft's window, sent to its owner when they click the shaft and again after every dig, so an open window
+ * counts down.
+ */
+message MiningShaftSMSG {
+  uint64 structure_id = 1;
+
+  // True when the owner clicked the shaft and the window should open; false for an update to a window already open.
+  bool opened = 2;
+
+  // The ore still in the ground within the shaft's reach, ground the shaft may not dig included.
+  repeated ShaftOreCount ore = 3;
+
+  // The bestia that digs, or 0 when nobody does.
+  uint64 worker_entity_id = 4;
+
+  // The owner has no Mining, so the shaft reaches no ore at all.
+  bool cannot_mine = 5;
+}
+
+message ShaftOreCount {
+  uint32 item_id = 1;
+
+  // Lumps of ore.
+  uint32 count = 2;
+}

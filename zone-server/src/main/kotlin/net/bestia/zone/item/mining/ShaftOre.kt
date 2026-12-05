@@ -30,9 +30,16 @@ class ShaftOre(
   /** How far below and around its shaft a miner reaches. */
   data class Reach(val radius: Long, val depth: Long)
 
-  private class Scan(val reach: Reach, val ore: ArrayDeque<Vec3L>)
+  /** [amount]: the lumps of [itemId] the voxel comes out as. */
+  private class OreVoxel(val at: Vec3L, val itemId: Long, val amount: Int)
 
-  /** Shaft id -> the ore it has found and not dug yet, top first. */
+  /**
+   * [ore] is what the shaft still digs, top first. [held] is ore it found under ground that holds, such as a
+   * Stronghold's grounds.
+   */
+  private class Scan(val reach: Reach, val ore: ArrayDeque<OreVoxel>, val held: MutableList<OreVoxel> = ArrayList())
+
+  /** Shaft id -> the ore it has found and not dug yet. */
   private val scans = HashMap<Long, Scan>()
 
   /** The ore blocks that come out as an item. Digging the others would only waste them. */
@@ -49,6 +56,24 @@ class ShaftOre(
   }
 
   /**
+   * The lumps of ore still in the ground within [reach] of the shaft, by item id. Ore under ground that holds counts
+   * too: the shaft cannot dig it, but its owner sees that something is there. Cheap like [hasOre].
+   */
+  fun remainingInReach(shaftId: Long, shaftAt: Vec3L, reach: Reach): Map<Long, Int> {
+    val scan = scanOf(shaftId, shaftAt, reach)
+    val read = HashMap<ChunkPos, VoxelChunk>()
+    val isGone = { voxel: OreVoxel -> blockAt(voxel.at, read) !in yieldingBlocks }
+    scan.ore.removeAll(isGone)
+    scan.held.removeAll(isGone)
+
+    val left = HashMap<Long, Int>()
+    scan.ore.forEach { left.merge(it.itemId, it.amount, Int::plus) }
+    scan.held.forEach { left.merge(it.itemId, it.amount, Int::plus) }
+
+    return left
+  }
+
+  /**
    * Digs out the next ore below the shaft, for [diggerId] to receive. The carve lands with the next world tick.
    *
    * @return how many ore voxels the carve takes out, 0 when the shaft has nothing left to dig
@@ -58,7 +83,7 @@ class ShaftOre(
     val brush = CarveBrush.sphere(target.x + 0.5, target.y + 0.5, target.z + 0.5, CarveBrush.MIN_RADIUS)
 
     val ore = scans.getValue(shaftId).ore
-    val taken = ore.filter { brush.removedFractionOf(it.x, it.y, it.z.toInt()) >= 1.0 }
+    val taken = ore.filter { brush.removedFractionOf(it.at.x, it.at.y, it.at.z.toInt()) >= 1.0 }
     ore.removeAll(taken.toSet())
 
     inbox.offerCarve(ChunkStreamInbox.Carve(ownerAccountId, brush, yieldTo = diggerId))
@@ -89,7 +114,10 @@ class ShaftOre(
 
     while (scan.ore.isNotEmpty()) {
       val next = scan.ore.first()
-      if (blockAt(next) in yieldingBlocks && claims.digRefusal(next, CarveBrush.MIN_RADIUS.toDouble()) == null) return next
+      if (blockAt(next.at) in yieldingBlocks) {
+        if (claims.digRefusal(next.at, CarveBrush.MIN_RADIUS.toDouble()) == null) return next.at
+        scan.held += next
+      }
       scan.ore.removeFirst()
     }
 
@@ -100,7 +128,7 @@ class ShaftOre(
     val top = shaftAt.z - TOP_CLEARANCE
     val bottom = shaftAt.z - reach.depth
     val read = HashMap<ChunkPos, VoxelChunk>()
-    val found = ArrayList<Vec3L>()
+    val found = ArrayList<OreVoxel>()
 
     for (dx in -reach.radius..reach.radius) {
       for (dy in -reach.radius..reach.radius) {
@@ -108,12 +136,13 @@ class ShaftOre(
 
         for (z in bottom..top) {
           val voxel = Vec3L(shaftAt.x + dx, shaftAt.y + dy, z)
-          if (blockAt(voxel, read) in yieldingBlocks) found += voxel
+          val stack = blockAt(voxel, read)?.takeIf { it in yieldingBlocks }?.let(oreYield::of) ?: continue
+          found += OreVoxel(voxel, stack.itemId, stack.amount)
         }
       }
     }
 
-    val topFirst = found.sortedWith(compareByDescending<Vec3L> { it.z }.thenBy { it.distanceSquaredXY(shaftAt) })
+    val topFirst = found.sortedWith(compareByDescending<OreVoxel> { it.at.z }.thenBy { it.at.distanceSquaredXY(shaftAt) })
     return Scan(reach, ArrayDeque(topFirst))
   }
 

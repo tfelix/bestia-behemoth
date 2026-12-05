@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/UI/MiningShaft/mining_shaft_panel.gd" id="1_panel"]
+
+[node name="MiningShaftPanel" type="PanelContainer"]
+custom_minimum_size = Vector2(300, 220)
+offset_right = 300.0
+offset_bottom = 220.0
+script = ExtResource("1_panel")
