@@ -35,6 +35,7 @@ data class WorldRecreatedEvent(val world: PersistedWorld, val cause: Cause) {
     const val MASTER_HOMES = 10
     const val KNOWLEDGE = 20
     const val MONEY_SUPPLY = 30
+    const val ORE_DEPOSITS = 35
     const val RESERVE = 40
     const val PLACE_REGIONS = 50
     const val PROVINCES = 60

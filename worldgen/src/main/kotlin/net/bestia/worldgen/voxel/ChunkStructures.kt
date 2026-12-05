@@ -69,11 +69,7 @@ class OreVeins(
     .filterIsInstance<PointMarker>()
     .mapNotNull { marker ->
       runCatching {
-        val type = ResourceType.entries[marker.attribute(DepositChannels.TYPE).toInt()]
-        val corrupted = (corruption?.sampleBilinear(marker.position.x, marker.position.y) ?: 0.0) >=
-            aetheriteCorruption
-        val blocks = blocksFor(if (corrupted) ResourceType.AETHERITE else type)
-          ?: return@runCatching null
+        val blocks = blocksFor(yieldOf(marker, corruption, aetheriteCorruption)) ?: return@runCatching null
         Body(
           idSalt = marker.id.value,
           x = marker.position.x,
@@ -136,7 +132,17 @@ class OreVeins(
     return null
   }
 
-  private companion object {
+  companion object {
+
+    /** What digging [deposit] yields: its own type, or aetherite where the rock around it is corrupted. */
+    fun yieldOf(deposit: PointMarker, corruption: FloatLayer?, aetheriteCorruption: Double): ResourceType {
+      val type = ResourceType.entries[deposit.attribute(DepositChannels.TYPE).toInt()]
+      val corrupted = (corruption?.sampleBilinear(deposit.position.x, deposit.position.y) ?: 0.0) >=
+          aetheriteCorruption
+
+      return if (corrupted) ResourceType.AETHERITE else type
+    }
+
     /**
      * Fixed-point resolution for hashing a position, in units per metre.
      *
@@ -145,10 +151,10 @@ class OreVeins(
      * every node deciding it for the same voxel decides the same way regardless of how the coordinate was
      * arrived at.
      */
-    const val QUANTISE = 100.0
+    private const val QUANTISE = 100.0
 
     /** Salt separating the grade roll from the is-it-ore roll, so the two are not the same number. */
-    const val GRADE_STREAM = 0x67ADEL
+    private const val GRADE_STREAM = 0x67ADEL
 
     /**
      * The three grade blocks for a resource, or null when it does not show as gradeable ore.
@@ -157,7 +163,7 @@ class OreVeins(
      * cubic metre rather than picked up by the kilogram, so a grade would be a number nobody could spend, and
      * the caller does not need to know they are a special case.
      */
-    fun blocksFor(type: ResourceType): List<BlockType>? =
+    private fun blocksFor(type: ResourceType): List<BlockType>? =
       OreBlocks.blocksFor(type) ?: OreBlocks.plainBlockFor(type)?.let { listOf(it, it, it) }
   }
 }

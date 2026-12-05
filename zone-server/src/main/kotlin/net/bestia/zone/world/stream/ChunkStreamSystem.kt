@@ -60,6 +60,8 @@ class ChunkStreamSystem(
   private val carveYield: CarveYield,
   private val connections: ConnectionInfoService,
   private val workers: ChunkWorkers,
+  /** Null in a test that keeps no count of what is dug. */
+  private val carveTally: CarveTally? = null,
   private val viewpoints: RemoteViewpoints = RemoteViewpoints(),
   private val metrics: ChunkStreamMetrics = ChunkStreamMetrics(),
 ) : System {
@@ -148,6 +150,8 @@ class ChunkStreamSystem(
       carvedChunks.addAll(result.chunks)
       metrics.carved(result.voxels.size, result.chunks.size)
 
+      // Before `bank`, which skips a carve nobody is there to be paid for: the ore is gone all the same.
+      carveTally?.record(result)
       bank(world, result, carve)
 
       LOG.debug {

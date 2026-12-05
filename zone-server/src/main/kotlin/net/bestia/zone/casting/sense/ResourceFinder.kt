@@ -8,6 +8,7 @@ import net.bestia.worldgen.vector.PointMarker
 import net.bestia.worldgen.voxel.HerbKind
 import net.bestia.zone.bestia.WildBestia
 import net.bestia.zone.ecs.core.World
+import net.bestia.zone.item.mining.deposit.OreDepositLedger
 import net.bestia.zone.entity.ecs.EntityVisual
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.util.EntityId
@@ -27,14 +28,18 @@ import kotlin.math.sin
 @Component
 class ResourceFinder(
   private val worldService: WorldService,
+  /** Null in a test where nothing has been dug. */
+  private val oreDeposits: OreDepositLedger? = null,
 ) {
 
+  /** The nearest deposit that still holds ore. Tick thread, like the ledger. */
   fun nearestOre(east: Double, north: Double, rangeMetres: Double): SenseMark? {
     val area = Aabb(east - rangeMetres, north - rangeMetres, east + rangeMetres, north + rangeMetres)
     val deposit = worldService.generated.world.features.query(area)
       .asSequence()
       .filter { it.kind == FeatureKind.ORE_DEPOSIT }
       .filterIsInstance<PointMarker>()
+      .filterNot { oreDeposits?.isExhausted(it.id.value) == true }
       .map { it to hypot(it.position.x - east, it.position.y - north) }
       .filter { (_, distance) -> distance <= rangeMetres }
       .minByOrNull { (_, distance) -> distance }

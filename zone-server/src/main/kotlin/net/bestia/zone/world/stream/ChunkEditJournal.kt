@@ -14,6 +14,8 @@ class ChunkEditJournal(
   private val repository: PersistedChunkEditRepository,
   private val worldService: WorldService,
   private val asyncJobExecutor: AsyncJobExecutor,
+  /** Restored and flushed with the terrain, so a crash cannot leave the tallies and the dug ground apart. */
+  private val carveTally: CarveTally? = null,
 ) {
 
   /**
@@ -48,10 +50,12 @@ class ChunkEditJournal(
     }
 
     LOG.info { "Restored $restored edited chunks" }
+    carveTally?.restoreAll()
   }
 
   /** Writes every chunk edited since the last call. On the tick or inside a lease; the write is a DB job. */
   fun flushDirty(): Int {
+    carveTally?.flushDirty()
     val edits = chunkService.drainUnsaved()
     if (edits.isEmpty()) return 0
 

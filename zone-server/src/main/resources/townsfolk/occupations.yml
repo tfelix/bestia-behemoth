@@ -101,6 +101,12 @@ occupations:
     business: blacksmith
     shift: { from: 7, to: 18 }
 
+  # Feeds the furnace from the iron dug near town, and the blacksmith from the furnace.
+  - id: smelter
+    dialog: { greetings: 3, trade: 3 }
+    business: smelter
+    shift: { from: 6, to: 18 }
+
   # No shop of their own. A town has these whether or not its roster has room for a trade.
   - id: farmer
     dialog: { greetings: 5, trade: 5 }

@@ -91,8 +91,8 @@ commodities:
     cover-days: 10
     per-capita: 0.02
 
-  # No settlement smelts iron, so ingots come from the outside world like the repair kits. An ingot is
-  # priced at about 1.8 times the twenty nails the NAILS recipe makes of it (I21). A short cover, because
+  # Smelted from the iron dug near the town, and imported as well where there is no smelter or too little ore
+  # left. Priced at about 1.8 times the twenty nails the NAILS recipe makes of it (I21). A short cover, because
   # an emptied town has to buy it all back.
   - id: iron_ingot
     item: iron_ingot
@@ -167,6 +167,15 @@ trades:
     consumes:
       - { commodity: iron_ingot, per-unit: 0.05 }
       - { commodity: charcoal, per-unit: 0.1 }
+
+  # The ore is not a commodity: it is the ground the smelter works, like the farm's fields, so digging out the iron
+  # within the resource range is what slows it. No charcoal input: a fourth link under the nails would keep an
+  # emptied town from recovering within I17's sixty days.
+  - id: smelting
+    business: smelter
+    building: CRAFT
+    land: IRON_ORE
+    produces: iron_ingot
 
 # Hold stock and sell it without producing any of it.
 retail:
