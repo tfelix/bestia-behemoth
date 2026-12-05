@@ -9,6 +9,8 @@ import net.bestia.worldgen.core.FloatLayer
 import net.bestia.worldgen.core.WorldConfig
 import net.bestia.worldgen.karst.CaveParams
 import net.bestia.worldgen.resource.GradeMix
+import net.bestia.worldgen.resource.ResourceType
+import net.bestia.worldgen.vector.PointMarker
 import net.bestia.worldgen.vector.Quantize
 import java.util.Arrays
 import kotlin.math.ceil
@@ -177,6 +179,11 @@ class ChunkMaterializer(
 
   /** Where the boulders, loose stones and sticks lie. Public for [groundCover]'s reason. */
   val loot = LootScatter(config, surface, config.seed, lootParams)
+
+  /** What digging [deposit]'s body yields, decided exactly as the ore voxels are. */
+  fun yieldOf(deposit: PointMarker): ResourceType {
+    return OreVeins.yieldOf(deposit, corruption, aetheriteCorruption)
+  }
 
   /** Materialises one chunk volume. */
   fun materialize(chunk: ChunkPos): VoxelChunk {

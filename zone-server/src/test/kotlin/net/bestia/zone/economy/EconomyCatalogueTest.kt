@@ -44,10 +44,13 @@ class EconomyCatalogueTest {
   }
 
   @Test
-  fun `only the woodcutter works the woods, and only the farm the fields`() {
+  fun `only the woodcutter works the woods, the farm the fields and the smelter the iron`() {
     val byLand = catalogue.trades().filter { it.land != null }.associate { it.id to it.land }
 
-    assertEquals(mapOf("farm" to Trade.Land.ARABLE, "woodcutting" to Trade.Land.WOODLAND), byLand)
+    assertEquals(
+      mapOf("farm" to Trade.Land.ARABLE, "woodcutting" to Trade.Land.WOODLAND, "smelting" to Trade.Land.IRON_ORE),
+      byLand
+    )
   }
 
   @Test

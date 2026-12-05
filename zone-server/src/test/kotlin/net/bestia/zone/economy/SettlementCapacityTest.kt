@@ -21,6 +21,10 @@ import net.bestia.zone.prop.FelledWoods
 import net.bestia.zone.prop.DivergenceEntry
 import net.bestia.zone.prop.persistence.DivergenceState
 import net.bestia.zone.entity.StaticEntityKind
+import net.bestia.worldgen.resource.ResourceType
+import net.bestia.zone.item.mining.deposit.OreDeposit
+import net.bestia.zone.item.mining.deposit.OreDepositLedger
+import net.bestia.zone.item.mining.deposit.OreDeposits
 import net.bestia.zone.prop.WorldObjectDivergenceRegistry
 import net.bestia.zone.world.settlement.SettlementSite
 import net.bestia.zone.world.settlement.SettlementSiteIndex
@@ -48,14 +52,20 @@ class SettlementCapacityTest {
   private val settings = mockk<WorldGenConfig>()
   private val felled = mockk<FelledWoods>()
   private val commodityItems = mockk<CommodityItems>()
+  private val oreDeposits = mockk<OreDeposits>()
+  private val oreLedger = mockk<OreDepositLedger>()
 
   private val destroyed = HashSet<Long>()
   private val regrowing = HashMap<Long, Instant>()
   private var scars = emptyMap<Long, Scar>()
   private var felledTrees = emptyMap<Long, Double>()
+  private var ironNear = emptyList<OreDeposit>()
+  private var dugShare = emptyMap<Long, Double>()
 
   private val sut =
-    SettlementDamage(sites, scorch, divergence, felled, catalogue, commodityItems, worldService, settings)
+    SettlementDamage(
+      sites, scorch, divergence, felled, catalogue, commodityItems, worldService, settings, oreDeposits, oreLedger
+    )
 
   init {
     every { sites.siteOf(VILLAGE) } returns village()
@@ -71,6 +81,11 @@ class SettlementCapacityTest {
     every { felled.regrowthDays() } returns REGROWTH_DAYS
     every { felled.yieldPerTree(LOG_ITEM) } returns LOGS_PER_TREE
     every { commodityItems.itemIdOf("log") } returns LOG_ITEM
+    every { oreDeposits.within(any(), any(), any()) } answers {
+      ironNear.filter { it.distanceTo(firstArg(), secondArg()) <= thirdArg<Double>() }
+    }
+    every { oreLedger.minedShare(any()) } answers { dugShare[firstArg<OreDeposit>().id] ?: 0.0 }
+    every { oreLedger.touched() } answers { ironNear.filter { (dugShare[it.id] ?: 0.0) > 0.0 } }
     every { divergence.of(any()) } answers {
       val propId = firstArg<Long>()
       when {
@@ -211,6 +226,54 @@ class SettlementCapacityTest {
   }
 
   @Test
+  fun `digging out the iron near the town slows its smelting, and only its smelting`() {
+    ironNear = listOf(iron(1L, at = 2_000.0), iron(2L, at = 5_000.0))
+    dugShare = mapOf(1L to 1.0)
+
+    val smelting = capacityOf("smelting")
+    assertTrue(smelting < 0.75 && smelting > 0.0, "one of two deposits dug out and the smelter is at $smelting")
+    assertEquals(1.0, capacityOf("smithing"), "digging stopped the forge, which only the Leontief minimum may")
+    assertEquals(1.0, capacityOf("farm"))
+    assertTrue(VILLAGE in sut.damagedSettlements(), "a dug-out deposit did not pull the village into the sweep")
+  }
+
+  @Test
+  fun `every deposit in reach dug out leaves no smelting at all`() {
+    ironNear = listOf(iron(1L, at = 2_000.0), iron(2L, at = 5_000.0))
+    dugShare = mapOf(1L to 1.0, 2L to 1.0)
+
+    assertEquals(0.0, capacityOf("smelting"), 1e-9)
+  }
+
+  @Test
+  fun `I19 - digging more is never better`() {
+    ironNear = listOf(iron(1L, at = 2_000.0))
+
+    val outcomes = listOf(0.0, 0.1, 0.4, 0.8, 1.0).map { share ->
+      dugShare = mapOf(1L to share)
+      capacityOf("smelting")
+    }
+
+    assertEquals(outcomes.sortedDescending(), outcomes, "digging more of the iron helped: $outcomes")
+  }
+
+  @Test
+  fun `iron dug beyond the resource range belongs to nobody`() {
+    ironNear = listOf(iron(1L, at = 20_000.0))
+    dugShare = mapOf(1L to 1.0)
+
+    assertEquals(1.0, capacityOf("smelting"))
+  }
+
+  @Test
+  fun `a corrupted body yields aetherite, so digging it costs the smelter nothing`() {
+    ironNear = listOf(iron(1L, at = 2_000.0, yields = ResourceType.AETHERITE))
+    dugShare = mapOf(1L to 1.0)
+
+    assertEquals(1.0, capacityOf("smelting"))
+  }
+
+  @Test
   fun `a settlement that was never founded has nothing to lose`() {
     assertEquals(1.0, sut.capacityOf(VILLAGE + 1, "farm"))
   }
@@ -268,6 +331,11 @@ class SettlementCapacityTest {
 
     return PI * radius * radius * Catchment.MEAN_CLAIM_WEIGHT * worked * CEREAL_SHARE
   }
+
+  private fun iron(id: Long, at: Double, yields: ResourceType = ResourceType.IRON) = OreDeposit(
+    id = id, x = at, y = 0.0, radius = 60.0, depth = 20.0,
+    type = ResourceType.IRON, yields = yields, expectedVoxels = 1_000.0,
+  )
 
   private fun capacityOf(trade: String): Double {
     sut.invalidate()
