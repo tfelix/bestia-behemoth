@@ -105,6 +105,10 @@ lines:
     variants: 4
     occupations: [blacksmith]
 
+  - key: TALK_SMALL_SMELTER_ORE
+    variants: 4
+    occupations: [smelter]
+
   # --- Innkeeper -----------------------------------------------------------------------------------
   - key: TALK_SMALL_INNKEEPER_BREWING
     variants: 4

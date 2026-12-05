@@ -31,8 +31,8 @@ data class Trade(
     }
   }
 
-  /** Which kind of ground damage reaches a trade: burnt fields or felled woods. */
-  enum class Land { ARABLE, WOODLAND }
+  /** Which kind of ground damage reaches a trade: burnt fields, felled woods or iron dug out. */
+  enum class Land { ARABLE, WOODLAND, IRON_ORE }
 
   /** @param perUnit how much of [commodity] one unit of the trade's output takes. */
   data class Input(val commodity: String, val perUnit: Double) {

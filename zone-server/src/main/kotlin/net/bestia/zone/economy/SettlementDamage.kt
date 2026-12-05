@@ -2,6 +2,10 @@ package net.bestia.zone.economy
 
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.worldgen.pop.Catchment
+import net.bestia.worldgen.resource.ResourceType
+import net.bestia.zone.item.mining.deposit.OreDeposit
+import net.bestia.zone.item.mining.deposit.OreDepositLedger
+import net.bestia.zone.item.mining.deposit.OreDeposits
 import net.bestia.zone.world.WorldGenConfig
 import net.bestia.zone.world.WorldService
 import net.bestia.zone.ground.ColumnKey
@@ -31,10 +35,10 @@ import kotlin.math.sqrt
  * are known, so asking the divergence map about each is cheaper than walking a map that may hold
  * thousands of felled trees.
  *
- * ### Three channels
+ * ### Four channels
  *
- * Burnt ground, felled woods and destroyed workplaces. Collected props such as herbs have no channel,
- * because no trade in the catalogue takes one as an input.
+ * Burnt ground, felled woods, iron dug out and destroyed workplaces. Collected props such as herbs have no
+ * channel, because no trade in the catalogue takes one as an input.
  *
  * ### Read-only, and it must stay that way
  *
@@ -53,6 +57,9 @@ class SettlementDamage(
   private val commodityItems: CommodityItems,
   private val worldService: WorldService,
   private val settings: WorldGenConfig,
+  /** Null in a test that digs no ore: the iron channel then reads untouched. */
+  private val oreDeposits: OreDeposits? = null,
+  private val oreLedger: OreDepositLedger? = null,
 ) : SettlementCapacity {
 
   /** What one settlement's trades can manage, and when it was worked out. */
@@ -77,7 +84,8 @@ class SettlementDamage(
    */
   override fun damagedSettlements(): Set<Int> {
     val keys = scorch.scarredKeys() + felled.felledColumns()
-    if (keys.isEmpty()) return emptySet()
+    val dug = dugIron()
+    if (keys.isEmpty() && dug.isEmpty()) return emptySet()
 
     val config = worldService.config
     val chunkMetres = config.chunkSize * config.voxelSize
@@ -88,6 +96,11 @@ class SettlementDamage(
       val x = ((key shr 32).toInt() + 0.5) * chunkMetres / config.voxelSize
       val y = (key.toInt() + 0.5) * chunkMetres / config.voxelSize
       near.addAll(sites.coveringWithin(x.toLong(), y.toLong(), reach))
+    }
+
+    val oreReach = (economyParams().resourceRange / config.voxelSize).toLong()
+    for (deposit in dug) {
+      near.addAll(sites.coveringWithin((deposit.x / config.voxelSize).toLong(), (deposit.y / config.voxelSize).toLong(), oreReach))
     }
 
     // The coarse pass over-selects on purpose - one reach for every tier - so the assessment itself is
@@ -116,6 +129,7 @@ class SettlementDamage(
     val site = sites.siteOf(settlement) ?: return emptyMap()
     val fields = groundHealthOf(site)
     val woods = woodlandHealthOf(site)
+    val iron = ironHealthOf(site)
 
     return catalogue.trades().associate { trade ->
       // Land damage reaches the trades that work that land and nothing else - a burnt field does not
@@ -124,6 +138,7 @@ class SettlementDamage(
       val land = when (trade.land) {
         Trade.Land.ARABLE -> fields
         Trade.Land.WOODLAND -> woods
+        Trade.Land.IRON_ORE -> iron
         null -> 1.0
       }
 
@@ -229,6 +244,35 @@ class SettlementDamage(
     }
 
     return min(summary.woodlandTrees, treesPerDay * felled.regrowthDays())
+  }
+
+  /**
+   * How much of the iron within reach is still in the ground: the deposits the town's smelter was placed for,
+   * each weighted as the catchment weights its fields. No ceiling, because dug-out ore never comes back; the
+   * town still buys ingots in, which is what keeps it from going without.
+   */
+  private fun ironHealthOf(site: SettlementSite): Double {
+    val deposits = oreDeposits ?: return 1.0
+    val ledger = oreLedger ?: return 1.0
+    val range = economyParams().resourceRange
+    val near = deposits.within(site.centre.x, site.centre.y, range).filter { it.yields == ResourceType.IRON }
+
+    var held = 0.0
+    var dug = 0.0
+    for (deposit in near) {
+      val weight = Catchment.weightAt(deposit.distanceTo(site.centre.x, site.centre.y), range)
+      held += weight * deposit.expectedVoxels
+      dug += weight * deposit.expectedVoxels * ledger.minedShare(deposit)
+    }
+    if (held <= 0.0 || dug <= 0.0) return 1.0
+
+    LOG.debug { "Settlement ${site.index}: ${"%.1f".format(100.0 * dug / held)}% of its iron dug out" }
+
+    return 1.0 - dug / held
+  }
+
+  private fun dugIron(): List<OreDeposit> {
+    return oreLedger?.touched().orEmpty().filter { it.yields == ResourceType.IRON }
   }
 
   /**

@@ -4,6 +4,14 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
 import io.mockk.verify
+import net.bestia.worldgen.vector.FeatureId
+import net.bestia.worldgen.resource.DepositChannels
+import net.bestia.worldgen.resource.ResourceType
+import net.bestia.worldgen.vector.FeatureKind
+import net.bestia.worldgen.vector.PointMarker
+import net.bestia.worldgen.vector.StationTable
+import net.bestia.worldgen.vector.Vec2d
+import net.bestia.zone.item.mining.deposit.OreDepositLedger
 import net.bestia.zone.ecs.core.testWorld
 import net.bestia.zone.entity.ecs.EntityVisual
 import net.bestia.zone.entity.ecs.VisualKind
@@ -25,6 +33,23 @@ class ResourceSensingTest {
   private val world = testWorld()
   private val worldService = mockk<WorldService> { every { config.voxelSize } returns 1.0 }
   private val finder = ResourceFinder(worldService)
+
+  @Test
+  fun `an exhausted deposit is passed over for the next one`() {
+    every { worldService.generated.world.features.query(any()) } returns listOf(
+      deposit(id = 1L, east = 100.0, type = ResourceType.IRON),
+      deposit(id = 2L, east = 400.0, type = ResourceType.COPPER),
+    )
+    val ledger = mockk<OreDepositLedger> {
+      every { isExhausted(1L) } returns true
+      every { isExhausted(2L) } returns false
+    }
+
+    val mark = ResourceFinder(worldService, ledger).nearestOre(0.0, 0.0, rangeMetres = 1000.0)!!
+
+    assertEquals(400.0, mark.eastMetres)
+    assertEquals(ResourceType.COPPER.label, mark.label)
+  }
 
   @Test
   fun `game is the nearest wild bestia in range`() {
@@ -67,4 +92,11 @@ class ResourceSensingTest {
     add(id, Position.fromVec3(at))
     if (owned) add(id, Account(2L))
   }
+
+  private fun deposit(id: Long, east: Double, type: ResourceType) = PointMarker(
+    id = FeatureId(id),
+    kind = FeatureKind.ORE_DEPOSIT,
+    position = Vec2d(east, 0.0),
+    attributes = StationTable.Builder(1).channel(DepositChannels.TYPE) { type.ordinal.toDouble() }.build(),
+  )
 }

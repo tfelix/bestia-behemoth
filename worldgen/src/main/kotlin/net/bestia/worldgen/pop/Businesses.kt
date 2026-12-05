@@ -184,7 +184,9 @@ object BusinessCatalogue {
     ),
     // Fells the woods in the catchment for the carpenter and the charcoal burner. Works the land like a
     // farmer does, which is why it sits in the farm sector. Appended, because markers store list positions.
-    BusinessType("woodcutter", "woodcutter", Sector.FARM, 300.0, 60, listOf(Precondition.NEEDS_TIMBER))
+    BusinessType("woodcutter", "woodcutter", Sector.FARM, 300.0, 60, listOf(Precondition.NEEDS_TIMBER)),
+    // Smelts the iron dug near the town into ingots for the blacksmith, so mining that iron out hurts the town.
+    BusinessType("smelter", "smelter", Sector.CRAFT, 600.0, 150, listOf(Precondition.NEEDS_IRON))
   )
 
   /**

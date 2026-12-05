@@ -136,6 +136,9 @@ TALK_GREETING_CARPENTER_3,"{name} looks you up and down, as if measuring you for
 TALK_GREETING_CHARCOAL_BURNER_1,{name} wipes a black hand on a blacker apron.
 TALK_GREETING_CHARCOAL_BURNER_2,"{name} squints at you through the smoke, eyes red from it."
 TALK_GREETING_CHARCOAL_BURNER_3,{name} keeps one eye on the smouldering clamp while you talk.
+TALK_GREETING_SMELTER_1,{name} pulls off a scorched leather glove to greet you.
+TALK_GREETING_SMELTER_2,"{name} steps back from the furnace mouth, face red with the heat."
+TALK_GREETING_SMELTER_3,{name} knocks a crust of slag off the tongs before looking up.
 TALK_GREETING_BLACKSMITH_1,{name} lets the hammer rest on the anvil and wipes their brow.
 TALK_GREETING_BLACKSMITH_2,"{name} plunges something red-hot into the trough, then turns to you through the steam."
 TALK_GREETING_BLACKSMITH_3,"{name} glances at your gear first, and only then at your face."
@@ -210,6 +213,9 @@ TALK_TRADE_CARPENTER_3,"The {trade}. When the woodcutter is short, so am I."
 TALK_TRADE_CHARCOAL_BURNER_1,"The {trade}. One log in the clamp, three handfuls of charcoal out."
 TALK_TRADE_CHARCOAL_BURNER_2,"I am the {trade}. Every hearth and every forge in town burns what I make."
 TALK_TRADE_CHARCOAL_BURNER_3,"The {trade}. The smith takes most of it and never says thank you."
+TALK_TRADE_SMELTER_1,"The {trade}. Ore and charcoal go in at the top, iron runs out at the bottom."
+TALK_TRADE_SMELTER_2,"I am the {trade}. The smith works only what I can pull out of the rock round here."
+TALK_TRADE_SMELTER_3,"The {trade}. When the hills near town are dug out, our iron comes by cart and costs twice as much."
 TALK_TRADE_BLACKSMITH_1,"The {trade}. Twenty nails from every ingot, and every roof in town needs them."
 TALK_TRADE_BLACKSMITH_2,"I keep the {trade}. Bring me a dented blade and I send you off with a straight one."
 TALK_TRADE_BLACKSMITH_3,"The {trade}. Iron from far away, charcoal from the burner, sweat from me."
@@ -246,6 +252,7 @@ TRADE_TEMPLE,temple
 TRADE_VINTNER,wine press
 TRADE_WEAVER,weaving shed
 TRADE_WOODCUTTER,woodyard
+TRADE_SMELTER,smelting furnace
 TRADE_FARMER,fields
 TRADE_LABOURER,work
 TRADE_BEGGAR,corner
@@ -699,6 +706,11 @@ TALK_SMALL_BLACKSMITH_HEAT_1,"Too hot is when the iron is ready. Until then it i
 TALK_SMALL_BLACKSMITH_HEAT_2,In winter the whole street comes to stand at my door.
 TALK_SMALL_BLACKSMITH_HEAT_3,"You get used to it. My hands did, at least."
 TALK_SMALL_BLACKSMITH_HEAT_4,"The colour tells me the heat. Cherry red, then orange, then I work fast."
+TALK_SMALL_SMELTER_ORE_ASK,Where does your ore come from?
+TALK_SMALL_SMELTER_ORE_1,"The diggings in the hills. Every year we dig deeper for the same cartload."
+TALK_SMALL_SMELTER_ORE_2,"Wherever the miners still find any. A seam does not grow back."
+TALK_SMALL_SMELTER_ORE_3,"From the hills, as long as they hold out. After that, from whoever sells it."
+TALK_SMALL_SMELTER_ORE_4,"Red rock, rusty water, that is where the iron is. My grandfather dug where I now buy."
 RUMOUR_BOSS_SLAIN_ASK,Has anything been happening?
 RUMOUR_BOSS_SLAIN_1,"Something big was killed out past the ridge. Folk went to look and came back quiet."
 RUMOUR_BOSS_SLAIN_2,"There was a thing out there. Somebody put it down. I have not been out that way since."
