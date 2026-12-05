@@ -1,5 +1,6 @@
 package net.bestia.zone.crafting.station
 
+import net.bestia.zone.entity.StaticEntityKind
 import net.bestia.zone.message.OutMessageProcessor
 import net.bestia.zone.prop.StructureEntry
 import org.springframework.stereotype.Component
@@ -10,9 +11,16 @@ class StationStateSender(
   private val work: StationWork,
   private val workers: StationWorkers,
   private val outMessageProcessor: OutMessageProcessor,
+  private val shafts: MiningShaftSender,
 ) {
 
   fun send(station: StructureEntry) {
+    // A shaft has no queue; its window shows the ore instead.
+    if (station.kind == StaticEntityKind.MINING_SHAFT) {
+      shafts.send(station)
+      return
+    }
+
     val accountId = station.ownerAccountId ?: return
     val progress = work.peek(station.id)
 

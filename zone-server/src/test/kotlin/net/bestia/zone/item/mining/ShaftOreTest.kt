@@ -2,11 +2,13 @@ package net.bestia.zone.item.mining
 
 import io.mockk.every
 import io.mockk.mockk
+import net.bestia.bnet.proto.OperationErrorProto.OpError
 import net.bestia.worldgen.core.ChunkPos
 import net.bestia.worldgen.core.WorldConfig
 import net.bestia.worldgen.voxel.BlockType
 import net.bestia.worldgen.voxel.VoxelChunk
 import net.bestia.zone.geometry.Vec3L
+import net.bestia.zone.world.GroundClaims
 import net.bestia.zone.world.stream.ChunkService
 import net.bestia.zone.world.stream.ChunkStreamInbox
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -31,7 +33,13 @@ class ShaftOreTest {
   }
 
   private val oreYield = mockk<OreYield> {
-    every { of(any()) } answers { if (firstArg<BlockType>() == GOLD) OreYield.Stack(GOLD_ORE_ID, 2) else null }
+    every { of(any()) } answers {
+      when (firstArg<BlockType>()) {
+        GOLD -> OreYield.Stack(GOLD_ORE_ID, 2)
+        BlockType.ORE_IRON_MEDIUM -> OreYield.Stack(IRON_ORE_ID, 3)
+        else -> null
+      }
+    }
   }
 
   private val shaftOre = ShaftOre(chunks, inbox, oreYield)
@@ -102,6 +110,41 @@ class ShaftOreTest {
   }
 
   @Test
+  fun `counts the lumps of each ore left in reach`() {
+    place(GOLD, Vec3L(10, 10, 90))
+    place(GOLD, Vec3L(12, 10, 60))
+    place(BlockType.ORE_IRON_MEDIUM, Vec3L(11, 10, 70))
+    place(GOLD, Vec3L(30, 10, 90))
+
+    assertEquals(mapOf(GOLD_ORE_ID to 4, IRON_ORE_ID to 3), shaftOre.remainingInReach(SHAFT_ID, shaftAt, levelOne))
+  }
+
+  @Test
+  fun `counts down as the shaft digs and as others dig`() {
+    place(GOLD, Vec3L(10, 10, 90))
+    place(GOLD, Vec3L(12, 10, 60))
+    place(GOLD, Vec3L(9, 10, 70))
+
+    dig()
+    assertEquals(mapOf(GOLD_ORE_ID to 4), shaftOre.remainingInReach(SHAFT_ID, shaftAt, levelOne))
+
+    place(BlockType.AIR, Vec3L(9, 10, 70))
+    assertEquals(mapOf(GOLD_ORE_ID to 2), shaftOre.remainingInReach(SHAFT_ID, shaftAt, levelOne))
+  }
+
+  @Test
+  fun `still counts ore under ground that holds`() {
+    val holds = mockk<GroundClaims> {
+      every { digRefusal(any(), any()) } returns OpError.DIG_TOO_FAR
+    }
+    val heldShaft = ShaftOre(chunks, inbox, oreYield, listOf(holds))
+    place(GOLD, Vec3L(10, 10, 90))
+
+    assertEquals(0, heldShaft.dig(SHAFT_ID, shaftAt, levelOne, OWNER_ACCOUNT, DIGGER))
+    assertEquals(mapOf(GOLD_ORE_ID to 2), heldShaft.remainingInReach(SHAFT_ID, shaftAt, levelOne))
+  }
+
+  @Test
   fun `a master without Mining reaches nothing`() {
     assertNull(ShaftOre.reachAt(0))
   }
@@ -109,6 +152,7 @@ class ShaftOreTest {
   private companion object {
     val GOLD = BlockType.ORE_GOLD_MEDIUM
     const val GOLD_ORE_ID = 5L
+    const val IRON_ORE_ID = 6L
     const val SHAFT_ID = 1L
     const val OWNER_ACCOUNT = 3L
     const val DIGGER = 42L

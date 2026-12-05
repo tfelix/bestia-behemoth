@@ -124,6 +124,8 @@ signal breeding_farm_received(message: BreedingFarmSMSG)
 signal bestia_egg_received(message: BestiaEggSMSG)
 ## A device of the played master, such as a Mana Harvester: when clicked (opened) and on every change.
 signal device_state_received(message: DeviceStateSMSG)
+## A mining shaft of the played master: when clicked (opened) and after every dig.
+signal mining_shaft_received(message: MiningShaftSMSG)
 ## The orders of one owned bestia: the answer to [method get_bestia_orders], and on every change from anywhere.
 signal bestia_orders_received(message: BestiaAiConfigSMSG)
 ## The played master's order presets and named places: the answer to [method get_order_book] and to every change of them.
@@ -2083,6 +2085,8 @@ func _on_bnet_socket_message_received(message: Object) -> void:
 		breeding_farm_received.emit(message)
 	elif message is DeviceStateSMSG:
 		device_state_received.emit(message)
+	elif message is MiningShaftSMSG:
+		mining_shaft_received.emit(message)
 	elif message is BestiaEggSMSG:
 		bestia_egg_received.emit(message)
 	elif message is BestiaAiConfigSMSG:

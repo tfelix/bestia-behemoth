@@ -42,6 +42,7 @@ namespace BestiaBehemothClient.Bnet.Message
       [Envelope.MessageOneofCase.MaterialAxes] = e => Crafting.MaterialAxesSMSG.FromProto(e.MaterialAxes),
       [Envelope.MessageOneofCase.StationState] = e => Crafting.StationStateSMSG.FromProto(e.StationState),
       [Envelope.MessageOneofCase.DeviceState] = e => Device.DeviceStateSMSG.FromProto(e.DeviceState),
+      [Envelope.MessageOneofCase.MiningShaft] = e => Crafting.MiningShaftSMSG.FromProto(e.MiningShaft),
       [Envelope.MessageOneofCase.StorageOpened] = e => Inventory.StorageOpenedSMSG.FromProto(e.StorageOpened),
       [Envelope.MessageOneofCase.BreedingFarm] = e => Breeding.BreedingFarmSMSG.FromProto(e.BreedingFarm),
       [Envelope.MessageOneofCase.BestiaAiConfig] = e => Master.BestiaAiConfigSMSG.FromProto(e.BestiaAiConfig),
