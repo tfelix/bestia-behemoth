@@ -5,7 +5,7 @@ import net.bestia.zone.economy.CommodityItems
 import net.bestia.zone.economy.SettlementEconomyService
 import net.bestia.zone.economy.PersonalPrice
 import net.bestia.zone.economy.Shop
-import net.bestia.zone.economy.TraderStanding
+import net.bestia.zone.economy.PersonalPrices
 import net.bestia.zone.message.OutMessageProcessor
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.movement.ecs.Position
@@ -27,7 +27,7 @@ class ShopCounter(
   private val commodities: CommodityItems,
   private val out: OutMessageProcessor,
   private val clock: BestiaClock,
-  private val standing: TraderStanding,
+  private val standing: PersonalPrices,
   private val haggling: Haggling,
   private val closures: ShopClosures = ShopClosures.NONE,
 ) {

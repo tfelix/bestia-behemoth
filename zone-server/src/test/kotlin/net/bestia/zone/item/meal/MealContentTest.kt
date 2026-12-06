@@ -8,6 +8,7 @@ import io.mockk.mockk
 import net.bestia.zone.crafting.CraftingCatalog
 import net.bestia.zone.entity.StaticEntityKind
 import net.bestia.zone.item.ecs.ItemTemplateRegistry
+import net.bestia.zone.pantheon.FeastStall
 import net.bestia.zone.prop.HerbPicking
 import net.bestia.zone.prop.forage.ForageTable
 import org.springframework.core.io.ClassPathResource
@@ -27,13 +28,15 @@ class MealContentTest {
   private val meals = MealCatalog(items).also { it.load(); it.warmUp() }
   private val forage = ForageTable(items).also { it.load(); it.warmUp() }
   private val cookingId = catalog.skillIdByName.getValue("M_COOKING")
+  // The feast pie is sold at the feast stall, not cooked.
+  private val cooked = meals.all().filter { catalog.item(it.itemId).identifier !in FeastStall.GOODS }
   private val cooking = catalog.recipes.all().filter { it.requiredSkillId == cookingId && it.output != null }
     .filter { meals.isMeal(it.output!!.itemId) }
 
   @Test
   fun `forty-four meals, each cooked at a campfire by exactly one recipe`() {
-    assertEquals(44, meals.all().size)
-    assertEquals(meals.all().map { it.itemId }.toSet(), cooking.map { it.output!!.itemId }.toSet())
+    assertEquals(44, cooked.size)
+    assertEquals(cooked.map { it.itemId }.toSet(), cooking.map { it.output!!.itemId }.toSet())
     assertEquals(cooking.size, cooking.map { it.output!!.itemId }.toSet().size)
     assertTrue(cooking.all { it.station == StaticEntityKind.CAMPFIRE })
   }

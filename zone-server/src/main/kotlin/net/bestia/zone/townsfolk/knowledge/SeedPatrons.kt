@@ -4,7 +4,6 @@ import net.bestia.worldgen.core.Chronicle
 import net.bestia.worldgen.core.CultKind
 import net.bestia.worldgen.core.CultRecord
 import net.bestia.worldgen.stronghold.EmpyriteSeed
-import net.bestia.zone.pantheon.PatronGods
 import net.bestia.zone.world.SettlementLoreService
 import kotlin.math.hypot
 

@@ -7,6 +7,7 @@ import net.bestia.zone.battle.BestiaKind
 import net.bestia.zone.bestia.BestiaCatalogue
 import net.bestia.zone.spawn.ecs.WildSpawnerService
 import net.bestia.zone.townsfolk.knowledge.ChronicleNames
+import net.bestia.zone.townsfolk.knowledge.PatronGods
 import net.bestia.zone.world.SettlementLoreService
 import net.bestia.zone.world.WorldService
 import org.springframework.stereotype.Service

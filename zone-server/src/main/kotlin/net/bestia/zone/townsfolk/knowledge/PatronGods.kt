@@ -1,4 +1,4 @@
-package net.bestia.zone.pantheon
+package net.bestia.zone.townsfolk.knowledge
 
 import net.bestia.worldgen.core.Chronicle
 
