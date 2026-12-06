@@ -358,80 +358,77 @@ skills:
     identifier: M_MEDITATION
     targetType: FRIENDLY
     description: |
-      A calm, centered breathing that quickens the master's natural mending.
+      [i]Slow breaths, a still mind, and the body quietly knits itself back together.[/i]
 
-      `+6%/lv` HP and Mana regeneration
+      +6% HP and Mana regeneration per level (Lv. 1: +6%, Lv. 5: +30%).
+      Works for the Master only. Regeneration counts whole points and rounds down, so a small bonus on a small pool can round away.
 
   - id: 25
     identifier: M_WEATHER_RESISTANCE
     targetType: FRIENDLY
     description: |
-      Nights in the snow and noons in the desert teach a Master and their Bestia to shrug off
-      the weather. Widens the band of temperatures they can bear, on the cold side and the hot
-      side alike.
+      [i]Nights in the snow and noons in the desert teach a Master and their Bestia to shrug off the weather.[/i]
 
-      `+3 °C/lv` temperature tolerance
+      Widens the band of temperatures you bear unharmed by 3 °C per level, on the cold side and the hot side alike (Lv. 1: 3 °C, Lv. 5: 15 °C).
+      Works for the Master and for every Bestia they own. Outside the band, the weather drains stamina first and HP only once stamina is gone.
 
   - id: 26
     identifier: M_QUICK_TRAVEL
     targetType: FRIENDLY
     description: |
-      Years on the road teach a Master and their Bestia how to cross any terrain without losing
-      a step.
+      [i]Years on the road teach a Master and their Bestia to cross any terrain without losing a step.[/i]
 
-      `+3%/lv` movement speed
+      +3% movement speed per level (Lv. 1: +3%, Lv. 5: +15%).
+      Works for the Master and for every Bestia they own.
 
   - id: 27
     identifier: M_FISHING
     targetType: FRIENDLY
     description: |
-      A patient hand with rod and net that pulls fish from any water worth casting into - as
-      good on the plate as it is at the trade post. Anyone with a fishing rod can fish, but an
-      untrained angler mostly catches fish and loot up to level 10.
+      [i]A patient hand with rod and line pulls supper from any water worth casting into, and now and then something stranger.[/i]
 
-      Catch level cap `20/lv`, 10 untrained. Above the cap a catch's odds halve every 5 levels
+      Anyone with a fishing rod in hand can fish. The skill raises your catch level cap: 10 untrained, 20 per level (Lv. 1: 20, Lv. 5: 100). Above the cap, a catch's odds halve for every 5 levels it lies over it. The rod still sets the highest catch level that can bite at all.
+      Opens bait recipes: Minnow Bait at Lv. 1 and Chum Ball at Lv. 2 (both at a Workbench), Glowgrub Lure at Lv. 3 (at an Alchemy Laboratory).
 
 # Forester
   - id: 28
     identifier: M_LUMBERJACK
     targetType: FRIENDLY
     description: |
-      An axeman's read of the forest - which trunks fell clean, which grain splits true, and how
-      to bring both down efficiently.
+      [i]An axeman's read of the forest: which trunks fall clean, which grain splits true, and where to strike to bring both down.[/i]
 
-      Level 1 lets you build a Lumberjack Cabin
-      `-10%/lv` wood gathering time
-      `+20%/lv` resource drop chance
+      Felling still needs an axe or a felling tool in hand. Trees fall 10% faster per level (Lv. 1: 10% less time, Lv. 5: half the time).
+      Whoever did the most to a felled tree gets a 20% chance per level that each stack it drops comes out doubled (Lv. 1: 20%, Lv. 5: 100%).
+      Works for the Master and for every Bestia they own.
 
   - id: 29
     identifier: M_TRAPPING
     targetType: FRIENDLY
     description: |
-      Knowing where to set a trap, how to bait it and when to spring it. Raises the catch chance
-      of every Bestia trap the master throws.
+      [i]Knowing where to set a trap, how to bait it and the moment it will spring.[/i]
 
-      `+6%/lv` catch chance
-      Builds traps at a Workbench: the Bestia Trap at Lv.1, and the Super Trap at Lv.2, the Mega
-      Trap at Lv.3 and the Master Trap at Lv.4 once discovered
+      +6% catch chance per level on every Bestia trap you set (Lv. 1: +6%, Lv. 5: +30%), added to the trap's own chance; the total stays capped at 95%. If you have logged out since setting a trap, it springs with the trap's own chance alone.
+      Builds traps at a Workbench: the Bestia Trap at Lv. 1, and once discovered the Super Trap at Lv. 2, the Mega Trap at Lv. 3 and the Master Trap at Lv. 4.
 
   - id: 30
     identifier: M_EXPERT_TAMING
     targetType: FRIENDLY
     description: |
-      A Forester's patient hand with wild Bestia rubs off on them, sharpening how fast they learn
-      and how little they need to keep going out in the open.
+      [i]"The wild kin learn nothing from the whip. They learn from the hand that stays."
+      — Warden Ysolde, Field Notes on the Wild Kin[/i]
 
-      `+5%/lv` EXP gain
-      `-2%/lv` stamina loss
+      For the Master's Bestias only; the Master gains nothing from it:
+      +5% EXP per level (Lv. 1: +5%, Lv. 5: +25%).
+      −2% stamina loss per level, on their skills' stamina costs and on the drain from weather and work (Lv. 1: −2%, Lv. 5: −10%).
 
   - id: 31
     identifier: M_BEASTFRIEND
     targetType: FRIENDLY
     description: |
-      A lifetime studying Bestia behavior down to the last twitch of an ear, making both the
-      taming and the trapping of them that much easier.
+      [i]A lifetime spent reading Bestia down to the last twitch of an ear: when one will step into a snare, and which pair will pass on its best.[/i]
 
-      `+5%/lv` chance to tame
+      +5% catch chance per level on every Bestia trap you set (Lv. 1: +5%, Lv. 5: +25%), on top of Trapping.
+      Breeding: +2% per level on the chance that each of the father's attacks passes to the clutch (Lv. 1: +2%, Lv. 5: +10%). The farm owner's level counts at the moment the pair is set.
 
 # Prospector
   # Maximize Carry Capacity sits on the Survival trunk, but keeps the id it had in this tree.
@@ -439,10 +436,10 @@ skills:
     identifier: M_MAXIMIZE_CARRY_CAPACITY
     targetType: FRIENDLY
     description: |
-      Smarter packing, better-fitted saddlebags and a stronger back. Everything a Master and
-      their Bestia can shoulder gets easier to shoulder.
+      [i]Smarter packing, better-fitted saddlebags and a stronger back: everything a Master and their Bestia shoulder gets easier to shoulder.[/i]
 
-      `+15%/lv` weight limit of the Master and of every Bestia under their command
+      +15% weight limit per level (Lv. 1: +15%, Lv. 5: +75%).
+      Works for the Master and for every Bestia they own.
 
   - id: 33
     identifier: M_CARTOGRAPHY
@@ -459,39 +456,45 @@ skills:
         - item: ink
           amount: 1
     description: |
-      Enables the player to chart unexplored land, revealing terrain that can be shared,
-      traded on, or built on.
+      [i]Brass, tripod and a steady eye: the land is measured, and what is measured can be shared, traded and built on.[/i]
 
-      Used at your own theodolite. Spends one empty paper and one ink on a needle game; a won
-      game makes the theodolite draw a chart of 1 km, 3 km (Lv3) or 5 km (Lv5) around it.
-
-      `-10/lv` survey difficulty
+      Cast within 2 tiles of your own idle theodolite and choose how far the survey reaches: 1 km from Lv. 1, 3 km from Lv. 3, 5 km at Lv. 5. Spends 1 Empty Paper and 1 Ink when the cast resolves.
+      The cast opens a needle game: stop the swinging needle inside its arc three times. Its difficulty is the survey's base (1 km: 30, 3 km: 50, 5 km: 80), +10 per km from land you already carry a chart of, +0.5 per percent of mana at the theodolite, −10 per Cartography level. A harder game swings faster and narrows the arc.
+      A won game sets the theodolite to work for 10 minutes; click it afterwards to collect the chart. A lost game keeps the paper and ink spent.
 
   - id: 34
     identifier: M_WEATHER_SENSE
     targetType: FRIENDLY
     description: |
-      Charting the same valley through a dozen seasons teaches a Prospector to read the sky
-      above it. An instinct for what the wind is about to do, well before the storm arrives.
+      [i]"The sky writes its intentions in the wind long before it acts. Most of us simply never learned to read the hand."
+      — Surveyor Hallam Rees, A Prospector's Almanac[/i]
 
-      It also reads the mana in the land: how strong it is where you stand, and where it grows
-      stronger or weaker.
-
-      `+5min/lv` how far ahead upcoming weather changes can be sensed. Level 1 shows you the
-      current wind direction and speed, and the mana concentration where you stand.
-      `+1 km/lv` from Lv.2: the direction of the nearest stronger and weaker mana fields
+      Shows the next change of weather where you stand, and when it comes, if it falls inside the forecast window. Reads the mana concentration where you stand; from Lv. 2 it also points to the nearest clearly stronger and weaker mana field in range (at least 10 points apart on the mana readout).
+      [table=3]
+      [cell][b]Lv.[/b][/cell][cell][b]Forecast[/b][/cell][cell][b]Mana pointers[/b][/cell]
+      [cell]1[/cell][cell]5 min[/cell][cell]none[/cell]
+      [cell]2[/cell][cell]10 min[/cell][cell]1 km[/cell]
+      [cell]3[/cell][cell]15 min[/cell][cell]2 km[/cell]
+      [/table]
 
 # Miner
   - id: 35
     identifier: M_MINING
     targetType: FRIENDLY
     description: |
-      A pickaxe, a steady lamp, and the nose for where the rock is worth breaking. Anyone with a
-      pickaxe can mine, but an untrained miner only gets resources up to level 10.
+      [i]A pickaxe, a steady lamp and a nose for where the rock is worth breaking.[/i]
 
-      Level 1 lets you craft a pickaxe and build a Mining Shaft
-      `-10%/lv` mining time
-      `+20 resource lv/lv` that can be mined, up to resource level 100+ at max rank
+      Anyone with a Pickaxe in hand can mine. Mining sets the highest ore level you can break: a swing at rock holding harder ore is refused. It also shortens each swing, which takes 10 s plus 20 s per ore block it breaks before the cut.
+      [table=3]
+      [cell][b]Lv.[/b][/cell][cell][b]Max ore level[/b][/cell][cell][b]Swing time[/b][/cell]
+      [cell]0[/cell][cell]10[/cell][cell]100%[/cell]
+      [cell]1[/cell][cell]20[/cell][cell]90%[/cell]
+      [cell]2[/cell][cell]40[/cell][cell]80%[/cell]
+      [cell]3[/cell][cell]60[/cell][cell]70%[/cell]
+      [cell]4[/cell][cell]80[/cell][cell]60%[/cell]
+      [cell]5[/cell][cell]no limit[/cell][cell]50%[/cell]
+      [/table]
+      Lv. 1 opens the Pickaxe recipe. A Mining Shaft you own digs only while you know Mining: its Bestia worker reaches 8 m around the shaft and 40 m deep per level, and digs 10% faster per level.
 
   - id: 36
     identifier: M_GEM_CUTTING
@@ -501,33 +504,39 @@ skills:
     manaCost: 20
     castTime: 10.0
     description: |
-      Turns the rough gemstones a Miner digs up into cut gems. A cut gem holds a Bestia essence
-      for an Artificer; the rarer the gem, the stronger the essence. A failed cut shatters the gem.
+      [i]A steady hand at the wheel turns a dull stone into a facet-bright gem, or into a pinch of glittering grit.[/i]
 
-      Level 1 enables you to place a Gem Cut Station
-      `+8%/lv` success chance
-      `+20 gem lv/lv` reliable gem level, 100+ at max rank
-      `-5%` success chance per gem level above the reliable one, no hard cap
+      Casting opens the crafting window for gem cutting; the cuts are made at a Gem Cut Station. Lv. 1 opens the Gem Cut Station Kit. Each level opens more cuts, each with its own base success chance:
+      [table=2]
+      [cell][b]Lv.[/b][/cell][cell][b]Cuts (base success chance)[/b][/cell]
+      [cell]1[/cell][cell]Amethyst, Garnet (90%)[/cell]
+      [cell]2[/cell][cell]Emerald, Sapphire, Jade (75%), Tiger's Eye (70%)[/cell]
+      [cell]3[/cell][cell]Ruby, Onyx, Opal (60%)[/cell]
+      [cell]4[/cell][cell]Pyrelith (50%)[/cell]
+      [cell]5[/cell][cell]Diamond (40%)[/cell]
+      [/table]
+      +2% success chance per 10 DEX and +1% per 10 WIL, as for every craft. A failed cut shatters the gem. Cut Amethyst, Emerald, Ruby, Pyrelith and Diamond can hold a Bestia essence for an Artificer; the rarer the gem, the stronger the essence.
+      Not in effect yet: a success bonus per level and a reliable gem level.
 
   - id: 37
     identifier: M_RICH_VEINS
     targetType: FRIENDLY
     description: |
-      A Miner learns to follow a vein instead of hacking at it, and the rock gives up more for
-      every swing.
+      [i]A Miner learns to follow a vein instead of hacking at it, and the rock gives up more for every swing.[/i]
 
-      `+10%/lv` chance that a mined ore or gem block drops a second piece
+      10% chance per level that a mined ore or gem block gives one more piece (Lv. 1: 10%, Lv. 5: 50%). Gold never does.
+      Works for the Master and for every Bestia they own, a Bestia working a Mining Shaft included.
 
   - id: 38
     identifier: M_RESOURCE_SONAR
     targetType: FRIENDLY
     description: |
-      The Miner's capstone: a feel for what's underfoot precise enough to map a shaft before
-      the first swing of the pick.
+      [i]A feel for what lies underfoot, sharp enough to map a shaft before the first swing of the pick.[/i]
 
-      While a pickaxe is in hand, every ore and gem block nearby glows through the rock.
-
-      `+5m/lv` sense range, from 5m at Lv.1
+      While you hold a Pickaxe, every ore and gem block around you glows through the rock.
+      Lv. 1: 5 m
+      Lv. 2: 10 m
+      Lv. 3: 15 m
 
   # Craftsman tree - see the tree grouping in master_skill_tree.yml.
   - id: 39
@@ -537,11 +546,11 @@ skills:
     range: 2
     manaCost: 18
     description: |
-      Time spent far from settlements teaches a Craftsman to adapt and improvise, reworking
-      weapons and armor in the field to better suit their needs. Each attempt can fail, and a
-      failed attempt can destroy the equipment outright.
+      [i]Time far from any settlement teaches a Craftsman to rework weapons and armor in the field, one careful fitting at a time.[/i]
 
-      Weaponry Research raises the odds; Master Smith raises them further.
+      Casting opens the crafting window; no station is needed. Raises an unequipped piece of equipment by one upgrade level, up to +10, for 2 Iron Ingot and 1 Mana Dust.
+      Success chance: 30%, +8% per level of Weaponry Research, +5% per level of Master Smith, +2% per 10 DEX and +1% per 10 WIL. A failed upgrade loses the materials and keeps the item.
+      A weapon gains 2 ATK per upgrade level; some pieces strengthen their own effects with it as well.
 
   - id: 40
     identifier: M_TRACK_READING
@@ -552,14 +561,14 @@ skills:
     # Deliberately no cast time: reading the ground is a look, not a working, and the answer is already
     # in memory. Cartography channels because it produces a thing; this produces a sentence.
     description: |
-      Reads what has walked over a patch of ground, from the prints it left. Ground that takes
-      no print - rock, paving, ice - keeps no tracks at all, at any rank.
+      [i]Bent grass, a smeared print, a stride too long for any traveller on foot: the ground remembers who passed, for those who know how to ask.[/i]
 
-      `+3 tiles/lv` how far around the read point you can search
-      Level 2 reads which way the trail led
-      Level 3 names what made it, and how strong it was
-      Level 4 names another master by name
-      Level 5 only searches further
+      Reads the tracks around the aimed point, 3 tiles around it per level (Lv. 1: 3 tiles, Lv. 5: 15 tiles). Ground that takes no print, such as rock, paving or ice, keeps no tracks at any level.
+      A reading tells of whoever left most of the prints there: how fresh the trail is, how many prints it left, and how many others walked there.
+      Lv. 2: also which way the trail led.
+      Lv. 3: also what made it and its level, unless the trail is too old to tell. A Master shows only as a traveller.
+      Lv. 4: also names a Master.
+      Lv. 5: only searches further.
 
   - id: 41
     identifier: M_SPRINT
@@ -568,15 +577,13 @@ skills:
     needsLineOfSight: false
     cooldown: 30
     description: |
-      A burst of speed for when walking away is not fast enough - the first escape every
-      wanderer learns, and the one they never stop using.
+      [i]A burst of speed for when walking away is not fast enough: the first escape every wanderer learns, and the one they never stop using.[/i]
 
-      Lasts 5s and costs 20 stamina instead of mana. Ends early when you attack or cast a
-      skill. Cooldown 30s.
-
-      Lv.1 `+30%` movement speed
-      Lv.2 `+40%` movement speed
-      Lv.3 `+50%` movement speed
+      Costs 20 stamina instead of mana. For 5 s:
+      Lv. 1: +30% movement speed
+      Lv. 2: +40% movement speed
+      Lv. 3: +50% movement speed
+      Ends early when you attack or cast a skill.
 
   - id: 42
     identifier: M_CALL_BESTIA
@@ -587,12 +594,9 @@ skills:
     castTime: 5.0
     cooldown: 300
     description: |
-      A whistle every Bestia learns to answer. Calls your Bestias back from wherever they
-      wandered off to.
+      [i]A whistle every Bestia learns to answer, however far it has wandered.[/i]
 
-      Every Bestia you own that is out in the world, and not in storage, appears next to you
-      when the channel ends. Taking damage breaks the channel. A Bestia that is fighting does
-      not answer. Cooldown 5min.
+      When the channel ends, every Bestia you own that is out in the world appears around you. A Bestia that is fighting, dead or in storage does not answer. Taking damage interrupts the channel.
 
   - id: 43
     identifier: M_RESOURCE_SENSE
@@ -603,22 +607,35 @@ skills:
     castTime: 2.0
     cooldown: 60
     description: |
-      An instinct for the direction and distance of nearby physical resources - ore veins,
-      herb patches, timber stands and game trails - long before they come into view. Each
-      cast points to the nearest resources of every kind within reach. Cooldown 60s.
+      [i]An instinct for what the land holds: the pull of ore underground, the scent of rare herbs, the shade of timber and the stir of game, long before any of it comes into view.[/i]
 
-      `+1 km/lv` detection distance
-      `+10%/lv` detection accuracy
+      Marks the nearest of each within range for 60 s: an ore deposit that still holds ore, land where rare herbs grow, forest, and a living wild Bestia. Each mark can sit off its true spot, by up to 40% of its distance less a tenth of that per level.
+      [table=3]
+      [cell][b]Lv.[/b][/cell][cell][b]Range[/b][/cell][cell][b]Mark off by up to[/b][/cell]
+      [cell]1[/cell][cell]1 km[/cell][cell]36% of the distance[/cell]
+      [cell]2[/cell][cell]2 km[/cell][cell]32% of the distance[/cell]
+      [cell]3[/cell][cell]3 km[/cell][cell]28% of the distance[/cell]
+      [cell]4[/cell][cell]4 km[/cell][cell]24% of the distance[/cell]
+      [cell]5[/cell][cell]5 km[/cell][cell]20% of the distance[/cell]
+      [/table]
 
   - id: 44
     identifier: M_BLOODLINE_STUDY
     targetType: FRIENDLY
     description: |
-      Knowing which pair of Bestia is worth putting in a Breeder, and why the last clutch came
-      out the way it did. Applies to every Breeder the master owns.
+      [i]"A clutch is a letter written by two parents. The breeder's art is knowing what it will say before the ink is dry."
+      — Mother Aveline, The Breeder's Ledger[/i]
 
-      `-5%/lv` breeding and hatch time, within the same 50% floor as upgrades and feed
-      Level 4 draws a fourth dominant IV per clutch
+      Works at your own Breeding Farms and Incubators. From Lv. 1 you read individual values exactly instead of as grades, at your farms and when inspecting an egg.
+      [table=3]
+      [cell][b]Lv.[/b][/cell][cell][b]Breeding and hatch time[/b][/cell][cell][b]Dominant IVs[/b][/cell]
+      [cell]1[/cell][cell]−5%[/cell][cell]3[/cell]
+      [cell]2[/cell][cell]−10%[/cell][cell]3[/cell]
+      [cell]3[/cell][cell]−15%[/cell][cell]3[/cell]
+      [cell]4[/cell][cell]−20%[/cell][cell]4[/cell]
+      [cell]5[/cell][cell]−25%[/cell][cell]4[/cell]
+      [/table]
+      A dominant IV takes the better parent's value; the others come from either parent at random. The level counts when the pair is set at the farm or the egg goes into the incubator.
 
 # Scholar trunk
   - id: 45
@@ -630,17 +647,19 @@ skills:
     castTime: 2.0
     cooldown: 10
     description: |
-      A prickle at the back of the mind that flags mana at work nearby, and picks apart what
-      spell an item or entity carries bound to it. Each cast sweeps the area once. Local mana
-      concentration widens the range in a mana-rich region and shrinks it in a drained one.
-      Cooldown 10s.
+      [i]A prickle at the back of the neck, a taste of copper on the tongue: somewhere close, mana is at work.[/i]
 
-      `+10m/lv` range
-      Lv.1 shows that something nearby carries mana
-      Lv.2 shows the direction and rough strength of each source
-      Lv.3 shows the element of the mana
-      Lv.4 shows the exact spell bound to an item or place
-      Lv.5 shows who bound it, and what trigger a Spell Binding waits for
+      Sweeps the area around you once and marks every source of mana for 15 s: spell fields on the ground, creatures under a buff or debuff (their strongest one), enchanted items on the ground, mana crystals, aetherite shards and mana circles.
+      [table=3]
+      [cell][b]Lv.[/b][/cell][cell][b]Range[/b][/cell][cell][b]Shows[/b][/cell]
+      [cell]1[/cell][cell]10 m[/cell][cell]a rough mark that something carries mana[/cell]
+      [cell]2[/cell][cell]20 m[/cell][cell]the exact spot and its strength: faint, strong or overwhelming[/cell]
+      [cell]3[/cell][cell]30 m[/cell][cell]also the element[/cell]
+      [cell]4[/cell][cell]40 m[/cell][cell]also the exact spell[/cell]
+      [cell]5[/cell][cell]50 m[/cell][cell]also a Spell Binding's trigger, filter and binder[/cell]
+      [/table]
+      Ordinary land leaves the range as it is. Drained land cuts it down to half, a full mana field raises it up to 1.5 ×.
+      A Spell Binding hides: the weaker your Potency against the binding's, the closer you must be to find it. At Lv. 5 its glyph shows to you and your party for 15 s.
 
   - id: 46
     identifier: M_SENSE
@@ -651,8 +670,10 @@ skills:
     castTime: 1.0
     cooldown: 3
     description: |
-      Cast on a monster to read what mana and instinct alone can tell about it. Reveals its
-      status values, element, HP and mana. Cooldown 3s.
+      [i]Every beast tells you what it is, if you are quiet long enough to listen. — Wendel Haskamp, A Field Guide to Things That Bite[/i]
+
+      Reads one creature and shows its values in a window: level, element, kind and size, HP and mana (current and max), STR, VIT, INT, AGI, WIL, DEX, DEF and MDEF.
+      The element is the one its body has right now, so a frozen creature or one in endowed armor shows the changed element.
 
   - id: 47
     identifier: M_RUWACH
@@ -662,9 +683,10 @@ skills:
     manaCost: 14
     cooldown: 10
     description: |
-      A pulse of second sight that peels back concealment. For 10s, hiding Bestia and
-      cloaked Assassins within 10m of the caster stand out for what they are.
-      Detection resistance does not help against it. Cooldown 10s.
+      [i]A ring of pale light rolls out from the caster, and every shadow it touches gives up what it hides.[/i]
+
+      For 10 s, once a second, ends Hide and Cloak on everything within 10 m of you, players and bestias alike. Detection resistance does not help against it.
+      It also uncovers the hidden eye of a Sage's Scry, which a Dispel can then end.
 
   - id: 48
     identifier: M_OBSERVATION
@@ -675,12 +697,19 @@ skills:
     castTime: 5.0
     cooldown: 60
     description: |
-      The Scholar's ear to the ground - a sense for the direction and distance of world-changing
-      events long before word of them travels. Only works at an Observation Outpost. Level 1
-      lets you build one from an outpost kit. A rift is felt three times further. Cooldown 60s.
+      [i]From a lookout of poles and planks the Scholar listens to the land, and hears trouble stir long before the roads bring word of it.[/i]
 
-      `+1 km/lv` detection distance around the outpost; each level tells more: direction, near or
-      far, the distance and the kind, how far along, and what exactly and when
+      Cast within 5 m of a finished Observation Outpost. Feels the world events brewing around the outpost and marks them for 120 s.
+      [table=3]
+      [cell][b]Lv.[/b][/cell][cell][b]Reach[/b][/cell][cell][b]Tells[/b][/cell]
+      [cell]1[/cell][cell]1 km[/cell][cell]the direction[/cell]
+      [cell]2[/cell][cell]2 km[/cell][cell]also near or far[/cell]
+      [cell]3[/cell][cell]3 km[/cell][cell]also the distance to the nearest 500 m and the kind: mana, beasts, earth, sky, people or doom; pinned on your map[/cell]
+      [cell]4[/cell][cell]4 km[/cell][cell]also how far along it is[/cell]
+      [cell]5[/cell][cell]5 km[/cell][cell]also exactly what it is, and within how many hours it moves on[/cell]
+      [/table]
+      Big events are felt further: an old seal or a town raid twice as far, a rift three times, a doomsday ten times.
+      Lv. 1 lets you put up an Observation Outpost from its kit. Anyone may cast at it once it stands. A bestia left within 20 m of an outpost keeps watch as far as Lv. 3 and tells its master when an event begins to stir.
 
   - id: 169
     identifier: M_AUGURY
@@ -691,11 +720,12 @@ skills:
     castTime: 2.0
     cooldown: 30
     description: |
-      A quick reading of the omens around you, cast anywhere: is this land calm, uneasy or
-      ominous? It never says where something is, only how restless the land feels. A world event
-      brewing in a region makes it read worse than the mana alone would. Cooldown 30s.
+      [i]The land does not speak in words. It speaks in birds that will not land and dogs that will not sleep. — Augur Thessaly Brand, Signs Before the Storm[/i]
 
-      `Lv1` your own region; `Lv2` whether a neighbouring region is worse; `Lv3` every neighbour by name
+      Reads how restless the land is, anywhere. It never says where something is. A region reads by the mana in nine tenths of it, and a world event brewing there makes it ominous whatever the mana says. The reading shows for 60 s.
+      Lv. 1: your own region: calm, uneasy or ominous
+      Lv. 2: also whether a neighbouring region reads worse
+      Lv. 3: every neighbouring land region by name, with its reading
 
   # Founder sits in the Prospector sub-tree.
   - id: 49
@@ -707,18 +737,20 @@ skills:
     castTime: 60.0
     cooldown: 86400
     description: |
-      The founding rite that plants a city sign in the ground and calls a settlement into being
-      around it. Only one settlement can be active at a time. Cooldown 24h.
+      [i]A post driven into empty ground, a name spoken over it, and the wilderness gains a place that people will one day call home.[/i]
+
+      Name the settlement first, then cast where you stand: it plants the site of a city sign, which takes 10 minutes of building to finish. Once the sign stands, the town exists and grows around it.
+      Refused when you already hold a town, when the name is taken, within 5 km of another town or a generated settlement, or too close to the Empyrite Seed of a Guild Stronghold.
 
 # Trader
   - id: 50
     identifier: M_SCAVENGER
     targetType: FRIENDLY
     description: |
-      A scrapper's eye for what's still worth keeping - coaxes more usable components out of
-      anything broken down for parts.
+      [i]Where others see a broken blade, the scrapper sees a hilt, a rivet and a good length of steel.[/i]
 
-      `+10%/lv` recycle success chance
+      Raises the chance that recycling a piece of gear succeeds: +10% per level, from +10% at Lv. 1 to +50% at Lv. 5.
+      The base chance is 70% for gear up to item level 20, 50% up to 60 and 30% above, plus INT / 40 and DEX / 20 points. Scavenger does not change how much material comes back.
 
   - id: 51
     identifier: M_MINTING
@@ -728,12 +760,15 @@ skills:
     manaCost: 15
     castTime: 10.0
     description: |
-      The final step between a fistful of raw gold and coin that actually spends. Allows the
-      master to mint gold bars into gold coins. The gold a mint does not recover goes back to
-      the world reserve.
+      [i]A ring of the hammer, a hiss of the die, and a heavy bar becomes coin that every merchant will take.[/i]
 
-      Level 1 enables you to place a Mint
-      `60%` of a bar's gold becomes coin at Lv.1, `+10%/lv`, all of it at max rank
+      Casting it opens the crafting window. At a Mint it strikes a gold bar into gold coins, and the strike never fails. A bar holds 10,000 gold; the share that becomes coin is 50% + 10% per level:
+      Lv. 1: 6,000 coins
+      Lv. 2: 7,000 coins
+      Lv. 3: 8,000 coins
+      Lv. 4: 9,000 coins
+      Lv. 5: 10,000 coins
+      The rest goes back to the world reserve. Lv. 1 also lets you make a Mint Kit in Handiwork.
 
   - id: 52
     identifier: M_TRADE_POST_OWNER
@@ -747,11 +782,15 @@ skills:
         - item: auction_house_kit
           amount: 1
     description: |
-      Builds an auction house where other citizens can buy and sell their wares, turning any
-      settlement into a proper marketplace. Only one auction house can stand in a settlement.
+      [i]Stalls become counters, counters become ledgers, and one day the whole town comes to your hall to buy and sell.[/i]
 
-      `+1/lv` auction houses the master may run
-      `+5%/lv` highest owner fee
+      Builds an auction house where you aim, in a founded town that has a player post office. Consumes an Auction House Kit; the building takes 60 minutes. A town holds only one auction house.
+      Lv. 1: own 1 house, owner fee up to 5%
+      Lv. 2: 2 houses, fee up to 10%
+      Lv. 3: 3 houses, fee up to 15%
+      Lv. 4: 4 houses, fee up to 20%
+      Lv. 5: 5 houses, fee up to 25%
+      A new house starts at a 1% fee, which you can change once every 24 h. Half of each fee goes to the house's till, which you empty in person; the other half goes to the townsfolk.
 
   - id: 53
     identifier: M_TRADE_AGREEMENT
@@ -762,21 +801,19 @@ skills:
     castTime: 5.0
     cooldown: 60
     description: |
-      Weaves this Trader's auction house into those of other consenting players, merging their
-      listings into a single, wider marketplace. To be linked, the other player needs at least
-      level 1 of this skill too. Cooldown 60s.
+      [i]Two honest ledgers are worth more than ten clever ones. — Saying of the Open Scale, a traders' fellowship[/i]
 
-      `+1/lv` linked players
+      Cast on another player who owns an auction house to offer them a link. If they accept, every house of either of you also shows the listings of the other's houses.
+      You both need an auction house and a free partner slot, and the other player needs Trade Agreement too. Partners: one per level, from 1 at Lv. 1 to 5 at Lv. 5. Links do not chain: a partner's own partners stay out.
 
   - id: 54
     identifier: M_HONORABLE_CITIZEN
     targetType: FRIENDLY
     description: |
-      A quiet ledger of who's been caught with sticky fingers. Whoever takes the goods of this
-      Trader's fallen chests, stations, mint or auction house till, or of a parcel the Trader sent,
-      loses more honor than they otherwise would.
+      [i]Rob a beggar and the street forgets by morning. Rob a merchant and the whole town keeps the account. — Proverb of the market towns[/i]
 
-      `+20%/lv` honor penalty for robbers
+      When goods of yours spill on the ground, whoever takes them loses more honor: the contents of your destroyed chests, crafting stations, breeding farms and incubators, the till of your auction house, and a parcel you sent whose sealed sack was broken open.
+      +20% honor loss per level, from +20% at Lv. 1 to +100% at Lv. 5.
 
 # Sage
   - id: 55
@@ -787,20 +824,37 @@ skills:
     manaCost: 25
     castTime: 10.0
     description: |
-      Trains a spell from a scroll into a Bestia's memory, the first step of every Sage's
-      education. Consumes the scroll, also when the training fails. The base chance depends on the
-      level of the spell, as with Spell Inscription.
+      [i]The Sage reads the scroll aloud, slowly, again and again, until the words settle in the bestia's mind - or crumble to ash on the page.[/i]
 
-      `+10%/lv` success chance
+      Teaches the attack on a spell scroll to one of your own bestias, at the scroll's level. The bestia's level must be at least the attack's level, and it must not know the attack at that level already. The scroll is spent, also when the training fails.
+      Chance: the base chance by attack level, +10% per skill level (from +10% at Lv. 1 to +50% at Lv. 5).
+      [table=2]
+      [cell][b]Attack level[/b][/cell][cell][b]Base chance[/b][/cell]
+      [cell]up to 20[/cell][cell]80%[/cell]
+      [cell]21-40[/cell][cell]70%[/cell]
+      [cell]41-60[/cell][cell]60%[/cell]
+      [cell]61-80[/cell][cell]50%[/cell]
+      [cell]81-90[/cell][cell]10%[/cell]
+      [cell]91-100[/cell][cell]-20%[/cell]
+      [cell]above 100[/cell][cell]-40%[/cell]
+      [/table]
+      An attack's level is the bestia level at which it is learned.
 
   - id: 56
     identifier: M_FREE_CAST
     targetType: FRIENDLY
     description: |
-      Trains a Sage to keep moving through an incantation instead of rooting to the spot.
+      [i]The incantation flows on while the feet keep walking, as easily as humming a tune on the road.[/i]
 
-      `+20%/lv` movement speed kept while casting, all of it at max rank
-      `+10%/lv` resistance against a hit breaking the cast
+      Lets you walk while casting instead of breaking the cast, and gives a hit a chance not to break it. A channelled skill still breaks when you move.
+      [table=3]
+      [cell][b]Lv.[/b][/cell][cell][b]Walking speed kept[/b][/cell][cell][b]Hit does not break the cast[/b][/cell]
+      [cell]1[/cell][cell]20%[/cell][cell]10%[/cell]
+      [cell]2[/cell][cell]40%[/cell][cell]20%[/cell]
+      [cell]3[/cell][cell]60%[/cell][cell]30%[/cell]
+      [cell]4[/cell][cell]80%[/cell][cell]40%[/cell]
+      [cell]5[/cell][cell]100%[/cell][cell]50%[/cell]
+      [/table]
 
   - id: 57
     identifier: M_SCRY
@@ -811,12 +865,11 @@ skills:
     castTime: 5.0
     cooldown: 60
     description: |
-      Casts a Sage's sight far beyond their own eyes, scouting distant ground and the resources
-      hiding on it before ever setting foot there. Works on any charted location, or where a party
-      member stands. A far spot drifts off target. The body stays in a trance, and any step, act or
-      hit calls the sight back. The sight lasts 20s. Cooldown 60s.
+      [i]The Sage's eyes glaze over, and far away a hidden eye opens over a valley the body has never walked.[/i]
 
-      `+20m/lv` view radius
+      Looks at a far place for 20 s: any spot covered by a chart in your bag, or wherever a party member who is playing stands. View radius 20 m per level, from 20 m at Lv. 1 to 100 m at Lv. 5.
+      The sight can open off target, up to 500 m away: the further the spot, the more restless the mana and the nearer an open rift, the more it drifts, unless your Potency is strong enough.
+      Your body stays in a trance. Any action, any hit, or casting Scry again calls the sight back. While it lasts you speak where you look. The far eye is hidden: Ruwach uncovers it, and a Dispel on it ends the sight. Warp Portal can mark the spot you look at.
 
   - id: 58
     identifier: M_DISPEL
@@ -831,11 +884,11 @@ skills:
         - item: yellow_mana_crystal
           amount: 1
     description: |
-      Unravels every magical effect clinging to a target in a single word, undoing buffs and
-      curses alike. The target's soft magic defense lowers the chance. Consumes a Yellow Mana
-      Crystal. Cooldown 15s.
+      [i]One sharp word, and every glamour and curse on the target comes apart like wet paper.[/i]
 
-      `50% + 10%/lv` base success chance
+      Rolls once for every buff and debuff on the target and removes each roll that succeeds. Base chance 50% + 10% per level, from 60% at Lv. 1 to 100% at Lv. 5.
+      Against an effect cast with a higher Potency than yours, the chance shrinks by the ratio of the two. Some effects cannot be dispelled at all.
+      Also breaks a Spell Binding that Magic Sense showed, the enchantments of an item lying on the ground, and the eye of a Scry once Ruwach has uncovered it. Consumes a Yellow Mana Crystal.
 
   - id: 59
     identifier: M_MAGIC_ROD
@@ -844,12 +897,12 @@ skills:
     manaCost: 20
     cooldown: 20
     description: |
-      A reactive ward raised at a gesture. The next single-target spell to strike the caster is
-      caught and unravelled instead of landing, its energy siphoned back as mana. Area spells wash
-      straight over it. Cooldown 20s.
+      [i]A raised palm, a ripple in the air, and the incoming spell folds into the caster's hand as harmless warmth.[/i]
 
-      `+25%/lv` of the spell's cost recovered as mana, from 50% at Lv.1
-      `+5s/lv` ward duration, from 10s at Lv.1
+      Raises a ward on yourself. The next hostile magic spell that targets you is caught whole, damage and curses alike, and part of its mana cost comes back to you. The catch ends the ward. Spells aimed at the ground and physical attacks pass through.
+      Lv. 1: lasts 10 s, 50% of the spell's mana cost back
+      Lv. 2: lasts 15 s, 75% back
+      Lv. 3: lasts 20 s, 100% back
 
   - id: 60
     identifier: M_MANA_DRAIN
@@ -859,13 +912,12 @@ skills:
     castTime: 1.0
     cooldown: 15
     description: |
-      Opens a slow siphon on the mana of everything hostile standing too close, pulling it
-      steadily into the Sage's own reserves. Each second drains a share of each target's max mana.
-      Cooldown 15s.
+      [i]Faint blue threads pull loose from every foe nearby and wind slowly into the Sage's own chest.[/i]
 
-      `+2m/lv` range
-      `+1%/lv` max mana drained per second
-      `+10s/lv` duration
+      Every second, each creature or player within range that is not allied with you loses a share of its max mana to you. The share is rounded down.
+      Lv. 1: 2 m, 1% per second, for 10 s
+      Lv. 2: 4 m, 2% per second, for 20 s
+      Lv. 3: 6 m, 3% per second, for 30 s
 
   - id: 61
     identifier: M_LAND_PROTECTOR
@@ -876,11 +928,12 @@ skills:
     castTime: 3.0
     cooldown: 40
     description: |
-      Consecrates a patch of ground against hostile magic. While it holds, no area-of-effect or
-      ground-targeted spell can take root inside its bounds - friend and foe alike. Cooldown 40s.
+      [i]The Sage traces a square of holy sigils, and the ground inside refuses to listen to anyone else's magic.[/i]
 
-      `+1m/lv` radius, from 3m at Lv.1
-      `+10s/lv` duration, from 15s at Lv.1
+      Wards a square of ground. A skill aimed at a spot inside it fails before anything is paid, unless its caster wins a Potency contest against the ward: an equal Potency gets through half the time, a lead of 25 always. The ward holds against friend and foe, you included. Fields already there stay.
+      Lv. 1: radius 3 m (a 7 × 7 square), lasts 15 s
+      Lv. 2: radius 4 m, lasts 25 s
+      Lv. 3: radius 5 m, lasts 35 s
 
   - id: 62
     identifier: M_SPELL_INSCRIPTION
@@ -894,12 +947,11 @@ skills:
         - item: blank_spell_scroll
           amount: 1
     description: |
-      Extracts an attack from the memory of a Bestia onto a scroll, which can then either trigger
-      the attack once or teach it to another Bestia. The extraction can destroy the Bestia's mind
-      and kill it. The base chance depends on the level of the attack. Consumes a Blank Spell
-      Scroll, also when the extraction fails.
+      [i]The Sage draws the spell out of the bestia's memory thread by thread and lays it down in ink - delicate work that can tear the mind apart.[/i]
 
-      `+10%/lv` success chance
+      Copies an attack one of your own bestias knows onto a new spell scroll, at the level the bestia knows it. The bestia keeps the attack. Read from the bag, the scroll casts the attack once with the reader's stats and no cost; Spell Training teaches it to another bestia. Consumes a Blank Spell Scroll, also when it fails.
+      Chance: the base chance by attack level as for Spell Training, +10% per skill level (from +10% at Lv. 1 to +50% at Lv. 5), + INT / 2 + WIL / 4 points of the Sage.
+      When it fails, the bestia's mind breaks half the time: the bestia is lost for good, and its bag goes to you.
 
   - id: 63
     identifier: M_SPELL_BINDING
@@ -909,15 +961,18 @@ skills:
     manaCost: 45
     castTime: 10.0
     description: |
-      Binds the attack on a spell scroll to a spot or an item and ties it to a trigger, giving
-      rise to enchanted artifacts, standing alarms and hidden traps alike. It fires once and
-      tells you who set it off. Only Magic Sense finds it. The scroll is spent.
+      [i]The scroll burns away and leaves only a faint glyph on the ground, waiting patiently for the wrong step.[/i]
 
-      `+1/lv` bindings at once, from 1 at Lv.1
-      `+20/lv` highest attack level, any at Lv.5
-      Lv.1 steps on it, Lv.2 comes near, Lv.3 after a delay
-      Lv.4 items: holder is struck, holder strikes
-      Lv.5 items: holder's HP gets low, a stranger picks it up
+      Binds the attack on a spell scroll in your bag to the spot you aim at, or to an item you carry or wear that does not stack. You pick a trigger and who may set it off: foes, allies, anyone but you, or wild bestias only. It fires once, with your stats as they were when you bound it, wherever you are, and tells you who set it off. The scroll is spent.
+      [table=4]
+      [cell][b]Lv.[/b][/cell][cell][b]Bindings[/b][/cell][cell][b]Strongest attack[/b][/cell][cell][b]New triggers[/b][/cell]
+      [cell]1[/cell][cell]1[/cell][cell]level 20[/cell][cell]steps on it[/cell]
+      [cell]2[/cell][cell]2[/cell][cell]level 40[/cell][cell]comes within 5 m[/cell]
+      [cell]3[/cell][cell]3[/cell][cell]level 60[/cell][cell]after a delay of 5 to 300 s, at a target within 5 m[/cell]
+      [cell]4[/cell][cell]4[/cell][cell]level 80[/cell][cell]items: the holder is struck, the holder strikes[/cell]
+      [cell]5[/cell][cell]5[/cell][cell]any[/cell][cell]items: a hit takes the holder below 30% HP, a stranger picks it up[/cell]
+      [/table]
+      A new binding past your limit replaces your oldest. A helpful spell bound to low HP goes to the holder. A bound spot shows only to you; Magic Sense finds it, and Dispel can break it. You can release a binding of your own at any time.
 
   - id: 64
     identifier: M_TELEPORT
@@ -931,11 +986,12 @@ skills:
         - item: teleport_rune
           amount: 1
     description: |
-      Moves the caster and their Bestias close by. Consumes a Teleport Rune. A teleported entity
-      cannot teleport again for 5min. Cooldown 30s.
+      [i]A flash, a smell of ozone, and the spot where the Sage stood is empty.[/i]
 
-      Lv.1 a random spot within 150m
-      Lv.2 the home settlement
+      Takes you and your own bestias within 10 m away. Consumes a Teleport Rune.
+      Lv. 1: a random spot within 150 m
+      Lv. 2: your save point
+      Whoever was teleported cannot be teleported by this skill again for 5 min.
 
   - id: 65
     identifier: M_WARP_PORTAL
@@ -950,10 +1006,11 @@ skills:
         - item: portal_rune
           amount: 1
     description: |
-      The Sage's capstone. Tears a standing hole that anyone can walk through, in both
-      directions, for 30s. Consumes a Portal Rune. Cooldown 120s.
+      [i]The air splits along a seam of light, and through the gap blows the wind of somewhere else entirely.[/i]
 
-      `+2/lv` users who may pass
+      Marking a spot is free and needs no cast: it saves where you stand, or the spot your open Scry looks at. You keep one spot per level; a new one replaces the oldest.
+      Casting opens a portal where you aim, to your save point or to one of your marked spots. It stands for 30 s and lets 2 bodies per level pass, in either direction: 2 at Lv. 1, 10 at Lv. 5. Anyone may step through. Consumes a Portal Rune.
+      A portal to a marked spot can open off the mark, up to 1.5 km away: the further the spot, the more restless the mana and the nearer an open rift, the more it drifts, unless your Potency is strong enough. It always opens on dry ground, and you are told when it lands 5 m or more off.
 
   - id: 66
     identifier: M_ENDOW
@@ -968,12 +1025,13 @@ skills:
         - item: blue_mana_crystal
           amount: 1
     description: |
-      Temporarily infuses an ally's weapon with fire, water, wind or earth; the caster picks the
-      element when casting. The weapon takes on the element, and the bonus damage comes on top.
-      Consumes a Blue Mana Crystal. Cooldown 5s.
+      [i]Flame, tide, gale or stone crawls up the blade at the Sage's word and settles there, humming.[/i]
 
-      `+60s/lv` duration
-      `+5%/lv` bonus damage of the element
+      Gives an ally's weapon the element you pick, Fire, Water, Wind or Earth, and +5% ATK per level. Plain melee strikes hit with that element; ranged shots and elemental skills keep their own.
+      The endow binds to the weapon in hand and stays with it; an ally without a weapon carries it on the body. It replaces Aspersio and an earlier Endow. Consumes a Blue Mana Crystal.
+      Lv. 1: +5% ATK for 60 s
+      Lv. 2: +10% ATK for 120 s
+      Lv. 3: +15% ATK for 180 s
 
 # Priest (Heal, Divine Protection and Blessing keep their low ids above)
   - id: 67
@@ -1305,11 +1363,18 @@ skills:
     manaCost: 18
     castTime: 2.0
     description: |
-      A shard of hardened cold flung at a single target - the water-elemental counterpart to
-      Fire Bolt.
+      [i]Frost gathers on the fingertips and leaves them as one shard of ice, whistling as it flies.[/i]
 
-      `+20%/lv` MATK
-      `-0.2s/lv` cast time
+      Strikes one target with a magic bolt. Needs line of sight.
+      [table=3]
+      [cell][b]Lv.[/b][/cell][cell][b]Damage[/b][/cell][cell][b]Cast time[/b][/cell]
+      [cell]1[/cell][cell]120% MATK[/cell][cell]1.8 s[/cell]
+      [cell]2[/cell][cell]140% MATK[/cell][cell]1.6 s[/cell]
+      [cell]3[/cell][cell]160% MATK[/cell][cell]1.4 s[/cell]
+      [cell]4[/cell][cell]180% MATK[/cell][cell]1.2 s[/cell]
+      [cell]5[/cell][cell]200% MATK[/cell][cell]1.0 s[/cell]
+      [/table]
+      MATK includes the weapon's MATK. The element table, the target's elemental resistance and its MDEF reduce the damage, never below 1. A target that this element heals is healed instead.
 
   - id: 88
     identifier: M_THUNDER_BOLT
@@ -1321,11 +1386,18 @@ skills:
     manaCost: 18
     castTime: 2.0
     description: |
-      A crack of lightning called down onto a single target - the wind-elemental counterpart to
-      Fire Bolt.
+      [i]The air tightens, every hair stands on end, and a white crack of lightning drops onto the target.[/i]
 
-      `+20%/lv` MATK
-      `-0.2s/lv` cast time
+      Strikes one target with a magic bolt. Needs line of sight.
+      [table=3]
+      [cell][b]Lv.[/b][/cell][cell][b]Damage[/b][/cell][cell][b]Cast time[/b][/cell]
+      [cell]1[/cell][cell]120% MATK[/cell][cell]1.8 s[/cell]
+      [cell]2[/cell][cell]140% MATK[/cell][cell]1.6 s[/cell]
+      [cell]3[/cell][cell]160% MATK[/cell][cell]1.4 s[/cell]
+      [cell]4[/cell][cell]180% MATK[/cell][cell]1.2 s[/cell]
+      [cell]5[/cell][cell]200% MATK[/cell][cell]1.0 s[/cell]
+      [/table]
+      MATK includes the weapon's MATK. The element table, the target's elemental resistance and its MDEF reduce the damage, never below 1. A target that this element heals is healed instead.
 
   - id: 89
     identifier: M_EARTH_SPIKE
@@ -1337,20 +1409,30 @@ skills:
     manaCost: 18
     castTime: 2.0
     description: |
-      A jagged spar of stone erupts beneath a single target - the earth-elemental counterpart to
-      Fire Bolt.
+      [i]Stone remembers being a mountain. For a heartbeat it rises under the target as a jagged spar.[/i]
 
-      `+20%/lv` MATK
-      `-0.2s/lv` cast time
+      Strikes one target with a magic bolt. Needs line of sight.
+      [table=3]
+      [cell][b]Lv.[/b][/cell][cell][b]Damage[/b][/cell][cell][b]Cast time[/b][/cell]
+      [cell]1[/cell][cell]120% MATK[/cell][cell]1.8 s[/cell]
+      [cell]2[/cell][cell]140% MATK[/cell][cell]1.6 s[/cell]
+      [cell]3[/cell][cell]160% MATK[/cell][cell]1.4 s[/cell]
+      [cell]4[/cell][cell]180% MATK[/cell][cell]1.2 s[/cell]
+      [cell]5[/cell][cell]200% MATK[/cell][cell]1.0 s[/cell]
+      [/table]
+      MATK includes the weapon's MATK. The element table, the target's elemental resistance and its MDEF reduce the damage, never below 1. A target that this element heals is healed instead.
 
   - id: 90
     identifier: M_ARCANE_MASTERY
     targetType: FRIENDLY
     description: |
-      A deeper communion with raw mana beyond the elements, sharpening the spells that draw on
-      it: Soul Break's damage and the magic attack Mindbreak gives.
+      [i]Fire, water, wind and earth are only the clothes that mana wears. Learn to touch it bare, and the clothes stop mattering. — Archmage Severin Dahl, On the Undressed Flame[/i]
 
-      `+10%/lv` raw-mana power, from 5% at Lv.1
+      Passive. Raises the damage of Soul Break and the MATK bonus that Mindbreak gives.
+      Lv. 1: +5%
+      Lv. 2: +15%
+      Lv. 3: +25%
+      The bonus multiplies: Mindbreak Lv. 3 with Arcane Mastery Lv. 3 gives +125% MATK instead of +100%.
 
   - id: 91
     identifier: M_SAFETY_WALL
@@ -1361,12 +1443,13 @@ skills:
     castTime: 1.0
     cooldown: 10
     description: |
-      Conjures a barrier of solidified mana on one tile. It shields every ally standing on it
-      from melee strikes and projectiles until it has absorbed enough hits or its time runs out.
-      Spells pass through. Cooldown 10s.
+      [i]A column of pale, glassy mana rises from the ground, and steel rings off it like a struck bell.[/i]
 
-      `+4/lv` hits absorbed, from 2 at Lv.1
-      `+16s/lv` duration, from 20s at Lv.1
+      Raises a wall of mana on one tile. Every ally standing on it, masters and their bestias, is shielded: each melee or ranged physical blow against them is stopped completely and uses up one of the wall's hits. Spells pass through. When the hits run out or the time ends, the wall breaks.
+      Lv. 1: 2 hits, 20 s
+      Lv. 2: 6 hits, 36 s
+      Lv. 3: 10 hits, 52 s
+      Everyone on the tile shares the one count.
 
   - id: 92
     identifier: M_STONE_CURSE
@@ -1381,11 +1464,13 @@ skills:
         - item: red_mana_crystal
           amount: 1
     description: |
-      Encases a target in stone. It applies Stoning, which turns into Stone after 10s unless it
-      is cured first. Consumes a Red Mana Crystal. Cooldown 15s.
+      [i]Grey creeps up from the feet, slow as frost on a window, until the skin is cold and hard and still.[/i]
 
-      `+20%/lv` chance, from 20% at Lv.1
-      `+15s/lv` Stone duration, from 15s at Lv.1
+      Tries to put Stoning on one target. Stoning lasts 10 s: the target can still act, and a cure in that time saves it. When it runs out, the target turns to Stone. It cannot move or act, counts as Earth and has +90% DEF, and a blow does not break the stone.
+      Lv. 1: 20% chance, Stone for 15 s
+      Lv. 2: 40% chance, Stone for 30 s
+      Lv. 3: 60% chance, Stone for 45 s
+      The target's WIL and INT lower the chance. Consumes one Red Mana Crystal, whether the curse takes hold or not.
 
   - id: 93
     identifier: M_SUPPRESS_MAGIC
@@ -1395,11 +1480,13 @@ skills:
     manaCost: 30
     cooldown: 20
     description: |
-      A ward of counter-mana thrown over a target mid-incantation. If it takes hold, it breaks
-      the spell being woven and leaves the target Silenced. Cooldown 20s.
+      [i]A knot of counter-mana snaps shut around the half-spoken words, and the spell dies in the throat.[/i]
 
-      `+20%/lv` chance, from 20% at Lv.1
-      `+2s/lv` silence, from 3s at Lv.1
+      Tries to silence one target. If it takes hold, the spell the target is casting breaks and it is Silenced: it cannot cast, but can still move and attack.
+      Lv. 1: 20% chance, 3 s
+      Lv. 2: 40% chance, 5 s
+      Lv. 3: 60% chance, 7 s
+      The target's INT and WIL lower the chance and shorten the silence.
 
   - id: 94
     identifier: M_FIRE_WALL
@@ -1411,11 +1498,13 @@ skills:
     castTime: 2.0
     cooldown: 10
     description: |
-      Conjures a wall of roaring flame three tiles long for 20s, across the line of the cast.
-      Twice a second it burns every foe on it and shoves it back the way it came. Cooldown 10s.
+      [i]Flame springs up in a straight, roaring line, and whatever tries to cross it is flung back scorched.[/i]
 
-      `+20%/lv` MATK per tick, from 110% at Lv.1
-      `+1m/lv` knockback, from 1m at Lv.1
+      Raises a wall of flame 3 tiles long for 20 s, across the line from the caster to the aimed tile. Every 0.5 s each tile burns the foe standing on it and throws it back to the side it came from.
+      Lv. 1: 110% MATK per tick, knockback 1 tile
+      Lv. 2: 130% MATK per tick, knockback 2 tiles
+      Lv. 3: 150% MATK per tick, knockback 3 tiles
+      Each hit lands like a bolt: the element table, elemental resistance and MDEF apply, and a foe the element heals is healed instead. A creature immune to knockback stays put, and a steady one above half health is pushed only half as far.
 
   - id: 95
     identifier: M_METEOR_STORM
@@ -1428,11 +1517,13 @@ skills:
     castTime: 6.0
     cooldown: 30
     description: |
-      Calls down a rain of blazing meteors onto a 7m area for 10s. Each one falls at random
-      and burns every foe within 3m of where it lands. Cooldown 30s.
+      [i]The sky reddens, and burning stones come down one after another, each leaving a crater of fire.[/i]
 
-      `+20%/lv` MATK per meteor, from 110% at Lv.1
-      `+2/lv` meteors, from 3 at Lv.1
+      Meteors fall on random spots of the aimed area, spread evenly over 10 s. Each one burns every foe within 3 tiles of where it lands.
+      Lv. 1: 3 meteors, 110% MATK each
+      Lv. 2: 5 meteors, 130% MATK each
+      Lv. 3: 7 meteors, 150% MATK each
+      Each hit lands like a bolt: the element table, elemental resistance and MDEF apply, and a foe the element heals is healed instead. Nothing behind a wall is hit.
 
   - id: 96
     identifier: M_STORM_GUST
@@ -1445,11 +1536,14 @@ skills:
     castTime: 5.0
     cooldown: 25
     description: |
-      A freezing gale that batters a 9m area with a wave of ice every second for 10s. Each wave
-      can freeze the foes it hits. Cooldown 25s.
+      [i]A howling white gale sweeps the ground. Ice forms on armour, on fur, and on anyone too slow to leave.[/i]
 
-      `+16%/lv` MATK per wave, from 108% at Lv.1
-      `+10%/lv` freeze chance per wave, from 5% at Lv.1
+      A freezing gale covers the aimed area for 10 s. Every second a wave hits every foe in it and may freeze it.
+      Lv. 1: 108% MATK per wave, 5% freeze chance
+      Lv. 2: 124% MATK per wave, 15% freeze chance
+      Lv. 3: 140% MATK per wave, 25% freeze chance
+      Each hit lands like a bolt: the element table, elemental resistance and MDEF apply, and a foe the element heals is healed instead.
+      Frozen lasts 4 s: the target cannot move or act, counts as Water and has +10% DEF, until the next blow shatters the ice. Fire creatures cannot be frozen. The target's VIT and WIL lower the chance.
 
   - id: 97
     identifier: M_FROST_NOVA
@@ -1460,11 +1554,13 @@ skills:
     castTime: 2.0
     cooldown: 15
     description: |
-      A burst of subzero cold erupts outward from the caster. It does no harm, but may freeze
-      every foe it reaches. Cooldown 15s.
+      [i]Cold bursts from the caster in a silent ring, and the air itself turns to rime.[/i]
 
-      `+2m/lv` radius, from 2m at Lv.1
-      `+20%/lv` freeze chance, from 15% at Lv.1
+      A burst of cold around where the caster stands. It does no damage, but every foe it reaches may be Frozen.
+      Lv. 1: 2 tiles around, 15% chance
+      Lv. 2: 4 tiles around, 35% chance
+      Lv. 3: 6 tiles around, 55% chance
+      Frozen lasts 4 s: the target cannot move or act, counts as Water and has +10% DEF, until the next blow shatters the ice. Fire creatures cannot be frozen. The target's VIT and WIL lower the chance.
 
   - id: 98
     identifier: M_QUAGMIRE
@@ -1476,11 +1572,13 @@ skills:
     castTime: 2.0
     cooldown: 20
     description: |
-      Turns a 5m patch of ground into clinging mud for 30s. It strips AGI-increasing buffs from
-      the foes in it and drags down their AGI and DEX, at most 25% against Masters and their
-      Bestias and 50% against wild Bestias. Cooldown 20s.
+      [i]The ground softens into black, sucking mud. Every step costs twice the effort, and every hand turns clumsy.[/i]
 
-      `-20%/lv` AGI and DEX, from 10% at Lv.1
+      Turns the aimed area into mud for 30 s. Every foe in it loses AGI and DEX and has Increase AGI removed. The effect ends soon after it wades out.
+      Lv. 1: -10% AGI and DEX
+      Lv. 2: -30% AGI and DEX
+      Lv. 3: -50% AGI and DEX
+      On a master or a player's bestia the cut is at most 25%.
 
   - id: 99
     identifier: M_THUNDER_STORM
@@ -1493,11 +1591,13 @@ skills:
     castTime: 4.0
     cooldown: 20
     description: |
-      Wind churns into a storm overhead for 8s, calling down lightning at random across a 5m
-      area. Each strike hits every foe within 1m of it. Cooldown 20s.
+      [i]Clouds boil together overhead, and lightning stabs down at random until the storm is spent.[/i]
 
-      `+20%/lv` MATK per strike, from 110% at Lv.1
-      `+2/lv` strikes, from 3 at Lv.1
+      Lightning strikes random spots of the aimed area, spread evenly over 8 s. Each strike hits every foe within 1 tile of it.
+      Lv. 1: 3 strikes, 110% MATK each
+      Lv. 2: 5 strikes, 130% MATK each
+      Lv. 3: 7 strikes, 150% MATK each
+      Each hit lands like a bolt: the element table, elemental resistance and MDEF apply, and a foe the element heals is healed instead. Nothing behind a wall is hit.
 
   - id: 100
     identifier: M_EARTHQUAKE
@@ -1508,11 +1608,13 @@ skills:
     castTime: 4.0
     cooldown: 25
     description: |
-      Splits the ground around the caster for 8s. Every second it hits every foe standing on it.
-      The ground stays split where it was cast. Cooldown 25s.
+      [i]The caster stamps once, and the earth answers: the ground heaves and splits in a widening ring.[/i]
 
-      `+20%/lv` MATK per tick, from 110% at Lv.1
-      `+2m/lv` radius, from 2m at Lv.1
+      Splits the ground around where the caster stands for 8 s. Every second it hits every foe in the area. The area stays where it was cast.
+      Lv. 1: 2 tiles around, 110% MATK per second
+      Lv. 2: 4 tiles around, 130% MATK per second
+      Lv. 3: 6 tiles around, 150% MATK per second
+      Each hit lands like a bolt: the element table, elemental resistance and MDEF apply, and a foe the element heals is healed instead.
 
   - id: 101
     identifier: M_SOUL_BREAK
@@ -1523,11 +1625,12 @@ skills:
     castTime: 2.0
     cooldown: 15
     description: |
-      Tears into a target with raw mana that ignores elemental resistance, ripping away part of
-      its current mana. Cooldown 15s.
+      [i]Raw mana, with no element to soften it, tears through flesh and the spirit beneath.[/i]
 
-      `+40%/lv` MATK, from 20% at Lv.1
-      `+10%/lv` of the target's mana drained, from 5% at Lv.1
+      Hits one target with raw mana and drains part of its current mana. Raw mana has no element: neither the element table nor a resistance weighs it, only MDEF. Arcane Mastery raises the damage. The caster gains none of the drained mana.
+      Lv. 1: 120% MATK, drains 5% of current mana
+      Lv. 2: 160% MATK, drains 15% of current mana
+      Lv. 3: 200% MATK, drains 25% of current mana
 
   - id: 102
     identifier: M_MINDBREAK
@@ -1538,12 +1641,13 @@ skills:
     castTime: 3.0
     cooldown: 60
     description: |
-      Channels so much raw magic through one of the master's own Bestias for 60s that its armor
-      is the first thing to give: magic attack rises and soft magic defense falls. Arcane Mastery
-      raises the magic attack it gives. Cooldown 60s.
+      [i]Too much magic poured through one body. The bestia's eyes blaze, and its guard cracks under the strain.[/i]
 
-      `+40%/lv` MATK, from 20% at Lv.1
-      `-40%/lv` SMDEF, from 20% at Lv.1
+      Only on one of the caster's own bestias. For 60 s its MATK rises and its soft MDEF, the part that comes from attributes, falls.
+      Lv. 1: +20% MATK, -20% soft MDEF
+      Lv. 2: +60% MATK, -60% soft MDEF
+      Lv. 3: +100% MATK, -100% soft MDEF
+      Arcane Mastery raises the MATK bonus. The effect is lost on logout.
 
 # Assassin
   - id: 103
@@ -1555,24 +1659,31 @@ skills:
     manaCost: 22
     cooldown: 12
     description: |
-      Knocks a random piece of equipment off the target and keeps its slot empty for a while.
-      Accessories cannot be stripped. Stripping a dual wielder's weapon or shield takes both
-      weapons. A monster with no gear loses 25% of its ATK or DEF for that time instead. Fails
-      against Equipment Coating. Cooldown 12s.
+      [i]A flick of the wrist, a cut strap, and a helmet or a blade clatters to the ground.[/i]
 
-      `+10%/lv` strip chance, from 20% at Lv.1
-      `+5s/lv` slot blocked
+      Tries to knock a random worn piece off one target: headgear, armor, garment, footgear, weapon or shield. The piece goes back into the bag and its slot stays locked for a while. Accessories are never taken. A dual wielder who loses one hand's weapon loses both.
+      [table=3]
+      [cell][b]Lv.[/b][/cell][cell][b]Chance[/b][/cell][cell][b]Slot locked[/b][/cell]
+      [cell]1[/cell][cell]20%[/cell][cell]5 s[/cell]
+      [cell]2[/cell][cell]30%[/cell][cell]10 s[/cell]
+      [cell]3[/cell][cell]40%[/cell][cell]15 s[/cell]
+      [cell]4[/cell][cell]50%[/cell][cell]20 s[/cell]
+      [cell]5[/cell][cell]60%[/cell][cell]25 s[/cell]
+      [/table]
+      A creature with no gear loses 25% ATK or 25% DEF for that time instead, at random. A master with nothing on loses nothing. Armor that cannot be stripped stays on. Always fails against Equipment Coating.
 
   - id: 104
     identifier: M_DUAL_WIELD
     targetType: FRIENDLY
     description: |
-      Lets the Assassin carry a one-handed weapon in each hand. Without this skill no master can
-      hold a weapon in the left hand. The off-hand weapon strikes after every swing that lands,
-      always for less, and swings come slower.
+      [i]A second blade in the off hand, never quite as quick or as sure as the first, but always right behind it.[/i]
 
-      `+10%/lv` off-hand damage, from 30% at Lv.1
-      `-5%/lv` attack speed penalty, from 25% at Lv.1
+      Passive. Lets the master hold a one-handed weapon in the left hand: a dagger, sword, axe, mace, spear, fist weapon, whip or wand, but no sling. Without this skill no master can. After every melee swing that connects, the left-hand weapon strikes too, for part of a blow, and swings come slower.
+      Lv. 1: 30% off-hand damage, -25% attack speed
+      Lv. 2: 40% off-hand damage, -20% attack speed
+      Lv. 3: 50% off-hand damage, -15% attack speed
+      Lv. 4: 60% off-hand damage, -10% attack speed
+      Lv. 5: 70% off-hand damage, -5% attack speed
 
   - id: 105
     identifier: M_EQUIPMENT_COATING
@@ -1581,10 +1692,12 @@ skills:
     manaCost: 26
     castTime: 2.0
     description: |
-      A thin, oiled coating worked into everything the Assassin wears, for 10min. While it holds,
-      Strip Equipment cannot take any coated piece.
+      [i]A thin film of oil, worked into every buckle and seam, leaves nothing for a grasping hand to hold.[/i]
 
-      `-40%/lv` durability wear of the coated equipment, from 20% at Lv.1
+      Coats everything the caster wears for 10 min. While it lasts, Strip Equipment always fails against the caster, and worn gear loses less durability.
+      Lv. 1: -20% durability wear
+      Lv. 2: -60% durability wear
+      Lv. 3: no durability wear at all
 
   - id: 106
     identifier: M_HIDE
@@ -1593,12 +1706,18 @@ skills:
     manaCost: 18
     cooldown: 5
     description: |
-      Drops the Assassin flat against whatever cover is at hand. Nothing hostile can see them
-      while they stay put. Breaks on moving, attacking or casting; recast to come out. Ruwach
-      always reveals. Cooldown 5s.
+      [i]Pressed flat against stone or bark, breath held, the Assassin becomes part of the scenery.[/i]
 
-      `-0.5/lv` mana drain per second, from 3 at Lv.1
-      `+10%/lv` detection resistance
+      Hides the caster. Other players stop seeing them, nothing can target them, monsters stop noticing them, and area attacks pass over them. Moving, attacking or casting ends it, and casting Hide again ends it for free. It also ends when the mana runs out, or when a Ruwach comes within reach.
+      [table=3]
+      [cell][b]Lv.[/b][/cell][cell][b]Mana per second[/b][/cell][cell][b]Detect reach[/b][/cell]
+      [cell]1[/cell][cell]3[/cell][cell]-10%[/cell]
+      [cell]2[/cell][cell]2.5[/cell][cell]-20%[/cell]
+      [cell]3[/cell][cell]2[/cell][cell]-30%[/cell]
+      [cell]4[/cell][cell]1.5[/cell][cell]-40%[/cell]
+      [cell]5[/cell][cell]1[/cell][cell]-50%[/cell]
+      [/table]
+      Detect reach shortens the range at which the bestia skill Detect finds the hidden Assassin. Ruwach ignores it. A hunter whose mark is on the Assassin still sees them.
 
   - id: 107
     identifier: M_CLOAK
@@ -1607,20 +1726,26 @@ skills:
     manaCost: 30
     cooldown: 8
     description: |
-      What Hide is for standing still, Cloak is for walking. Still breaks on attacking or
-      casting; recast to come out. Ruwach strips it outright. Cooldown 8s.
+      [i]The shadows come along. The Assassin walks unseen, if a little slower than before.[/i]
 
-      `+20%/lv` movement speed kept, from 50% at Lv.1
-      `-1/lv` mana drain per second, from 6 at Lv.1
+      Hides the caster, who may keep walking. Other players stop seeing them, nothing can target them and monsters stop noticing them, but they move slower. Attacking or casting ends it, and casting Cloak again ends it for free. It also ends when the mana runs out, or when a Ruwach comes within reach. Area attacks still hit. A hunter whose mark is on the Assassin still sees them.
+      Lv. 1: 50% movement speed, 6 mana per second
+      Lv. 2: 70% movement speed, 5 mana per second
+      Lv. 3: 90% movement speed, 4 mana per second
 
   - id: 108
     identifier: M_POISON_RESEARCH
     targetType: FRIENDLY
     description: |
-      A long, unhealthy familiarity with everything that should not be swallowed.
+      [i]Every poison is a cure that has not yet met the right patient. I have met a great many patients. — Mother Ysolde, Ledger of the Quiet Trade[/i]
 
-      `+20%/lv` damage of the poison the Assassin's own blade leaves
-      `+10%/lv` resistance to being poisoned
+      Passive. Resistance to Poison, and a harder drain from the poison the master's own weapon leaves under Enchant Poison.
+      Lv. 1: +10% Poison resistance, +20% drain
+      Lv. 2: +20% Poison resistance, +40% drain
+      Lv. 3: +30% Poison resistance, +60% drain
+      Lv. 4: +40% Poison resistance, +80% drain
+      Lv. 5: +50% Poison resistance, +100% drain
+      Resistance lowers the chance to be poisoned, and shortens a poison that lands by half as much. All resistance together stops at 80%.
 
   - id: 109
     identifier: M_ENCHANT_POISON
@@ -1634,24 +1759,32 @@ skills:
         - item: basic_poison
           amount: 1
     description: |
-      Works a brewed poison into the edge of your own or an ally's weapon for 5min, so every
-      swing that lands can leave it behind. Consumes one poison, such as Basic Poison. The poison
-      decides how hard it bites.
+      [i]A few drops of murky green venom are worked into the edge until the steel itself smells of bitter almonds.[/i]
 
-      `+5%/lv` poison chance per hit
+      Works poison into the weapon of the caster or an ally for 5 min. Every plain swing that lands may then poison its target; skill blows such as Sonic Blow do not.
+      Lv. 1: 5% chance per hit
+      Lv. 2: 10% chance per hit
+      Lv. 3: 15% chance per hit
+      Lv. 4: 20% chance per hit
+      Lv. 5: 25% chance per hit
+      The poison lasts 30 s and drains 1% of max HP every 2 s, but never below 1 HP. It also stops natural HP recovery and lowers DEF by 25%. The wielder's Poison Research makes the drain harder; the target's VIT and AGI resist the poison. Consumes one Basic Poison.
 
   - id: 110
     identifier: M_PLAGIARISM
     targetType: FRIENDLY
     description: |
-      When an enemy spell strikes the Assassin, they may memorize it well enough to cast it back
-      once. Bestia attacks can be copied too. Casting the copy consumes it, and a new copy
-      overwrites the old one. A master's spell counts 10 attack levels per skill level and is
-      copied at the cap when it is above it; a bestia attack above the cap is not copied.
+      [i]Do not learn the spell. Learn the one who casts it, and the spell comes along. — Teodor the Quiet, as recorded at his trial[/i]
 
-      `+10%/lv` copy chance
-      `+20/lv` highest attack level copied, 100+ at max rank
-      Lv.5 a new copy no longer overwrites the old one
+      Passive. When a spell hurts the master, it may be copied, to be cast once. Bestia attacks can be copied too. Casting the copy uses it up.
+      [table=4]
+      [cell][b]Lv.[/b][/cell][cell][b]Chance[/b][/cell][cell][b]Master spell up to[/b][/cell][cell][b]Bestia attack up to[/b][/cell]
+      [cell]1[/cell][cell]10%[/cell][cell]Lv. 2[/cell][cell]attack level 20[/cell]
+      [cell]2[/cell][cell]20%[/cell][cell]Lv. 4[/cell][cell]attack level 40[/cell]
+      [cell]3[/cell][cell]30%[/cell][cell]Lv. 6[/cell][cell]attack level 60[/cell]
+      [cell]4[/cell][cell]40%[/cell][cell]Lv. 8[/cell][cell]attack level 80[/cell]
+      [cell]5[/cell][cell]50%[/cell][cell]any[/cell][cell]any[/cell]
+      [/table]
+      A master spell above the cap is copied at the cap; a bestia attack above it is not copied at all. Below Lv. 5 a new copy replaces the old one; at Lv. 5 the old copy is kept until it is cast. Spells that linger on the ground, like Storm Gust or Meteor Storm, are never copied.
 
   - id: 111
     identifier: M_BACKSTAB
@@ -1663,10 +1796,15 @@ skills:
     manaCost: 16
     cooldown: 8
     description: |
-      A blade driven in from behind. Only works from Hide or Cloak, and only from behind the
-      target. The strike ends the hiding. Cooldown 8s.
+      [i]No warning and no sound: only a blade between the shoulders, out of a shadow that was empty a moment ago.[/i]
 
-      `+50%/lv` ATK, from 200% at Lv.1
+      A weapon blow that works only from Hide or Cloak, and only from behind the target. It ends the hiding.
+      Lv. 1: 200% ATK
+      Lv. 2: 250% ATK
+      Lv. 3: 300% ATK
+      Lv. 4: 350% ATK
+      Lv. 5: 400% ATK
+      It rolls to hit and to crit like a normal swing.
 
   - id: 112
     identifier: M_GUT_PUNCH
@@ -1677,10 +1815,12 @@ skills:
     manaCost: 20
     cooldown: 30
     description: |
-      A short, vicious blow below the ribs that leaves the target stunned and gasping. A boss
-      recovers twice as fast. Cooldown 30s.
+      [i]One short fist below the ribs, and the target folds up, gasping for breath.[/i]
 
-      `+1s/lv` stun, from 4s at Lv.1
+      Stuns one target. It deals no damage and always lands; only a creature immune to Stun is spared. A stunned target cannot move, attack, cast or use items, and loses the spell it was casting.
+      Lv. 1: 4 s, 2 s on a boss
+      Lv. 2: 5 s, 2.5 s on a boss
+      Lv. 3: 6 s, 3 s on a boss
 
   - id: 113
     identifier: M_SONIC_BLOW
@@ -1692,10 +1832,15 @@ skills:
     manaCost: 20
     cooldown: 5
     description: |
-      Eight weapon blows in a heartbeat. With a weapon in each hand, every second blow comes
-      from the left. Cooldown 5s.
+      [i]Steel flickers faster than the eye can follow, and eight wounds open before the first one bleeds.[/i]
 
-      `+40%/lv` ATK over all eight hits, from 340% at Lv.1
+      Eight weapon blows in quick succession, sharing the skill's power evenly. With a weapon in each hand, every second blow comes from the left hand, at the same share as the others.
+      Lv. 1: 340% ATK in total
+      Lv. 2: 380% ATK in total
+      Lv. 3: 420% ATK in total
+      Lv. 4: 460% ATK in total
+      Lv. 5: 500% ATK in total
+      Each blow rolls to hit and to crit on its own.
 
   - id: 114
     identifier: M_SHADOW_STEP
@@ -1705,10 +1850,12 @@ skills:
     manaCost: 15
     cooldown: 20
     description: |
-      Slips through the shadows to stand right behind a target, still hidden, so a Backstab can
-      follow. Only from Hide or Cloak. Cooldown 20s.
+      [i]One moment the Assassin is a shadow at the edge of sight; the next, a breath on the back of the neck.[/i]
 
-      `+2m/lv` range, from 4m at Lv.1
+      Only from Hide or Cloak. The caster blinks onto the tile behind one target and stays hidden, ready for a Backstab.
+      Lv. 1: range 4 tiles
+      Lv. 2: range 6 tiles
+      Lv. 3: range 8 tiles
 
 # Knight
   - id: 115
@@ -2060,10 +2207,14 @@ skills:
     identifier: M_NIMBLE_STEPS
     targetType: FRIENDLY
     description: |
-      A Bard trusts footwork over plate and simply is not where the hit lands. Works in light
-      body armor, cloth or none.
+      [i]Plate clanks and drags. A Bard in soft leather is already a step to the side when the blade comes down.[/i]
 
-      `+2/lv` FLEE
+      Passive. While the body armor is light, cloth or none:
+      Lv. 1: +2 FLEE
+      Lv. 2: +4 FLEE
+      Lv. 3: +6 FLEE
+      Lv. 4: +8 FLEE
+      Lv. 5: +10 FLEE
 
   - id: 145
     identifier: M_HOBBLING_LASH
@@ -2073,11 +2224,17 @@ skills:
     manaCost: 15
     cooldown: 6
     description: |
-      Needs a whip. A strike at the footing that leaves the target Slowed (-20% move speed) if it
-      hits. Cooldown 6s.
+      [i]The whip cracks low and coils around an ankle, and the foe limps on with every step a struggle.[/i]
 
-      `120% + 20%/lv` ATK
-      `3s + 1s/lv` Slowed
+      Needs a whip in hand. A weapon blow on an enemy. If it lands (no miss, no block), the target is Slowed: 20% less movement speed.
+      [table=3]
+      [cell][b]Lv.[/b][/cell][cell][b]Damage[/b][/cell][cell][b]Slowed[/b][/cell]
+      [cell]1[/cell][cell]140% ATK[/cell][cell]4 s[/cell]
+      [cell]2[/cell][cell]160% ATK[/cell][cell]5 s[/cell]
+      [cell]3[/cell][cell]180% ATK[/cell][cell]6 s[/cell]
+      [cell]4[/cell][cell]200% ATK[/cell][cell]7 s[/cell]
+      [cell]5[/cell][cell]220% ATK[/cell][cell]8 s[/cell]
+      [/table]
 
   - id: 146
     identifier: M_DISCORD_STRIKE
@@ -2088,10 +2245,14 @@ skills:
     cooldown: 2
     castTime: 1
     description: |
-      Needs an instrument. One sharp, ugly note that hits the target as a sound wave. It flies
-      like an arrow, so DEX drives it and a Pneuma stops it. Cooldown 2s.
+      [i]One wrong note, played on purpose and far too loud. It hits like a thrown stone.[/i]
 
-      `150% + 30%/lv` ATK
+      Needs an instrument in hand. A sound wave at an enemy. It counts as a ranged physical attack, like an arrow: DEX drives its damage and Pneuma turns it aside.
+      Lv. 1: 180% ATK
+      Lv. 2: 210% ATK
+      Lv. 3: 240% ATK
+      Lv. 4: 270% ATK
+      Lv. 5: 300% ATK
 
   - id: 147
     identifier: M_DISSONANT_CHORD
@@ -2101,20 +2262,33 @@ skills:
     cooldown: 20
     castTime: 2
     description: |
-      Needs an instrument. Every enemy within 3 tiles of the Bard swings slower and aims worse
-      for 20s. Cooldown 20s.
+      [i]The chord grinds like a rusted gate. Every foe nearby flinches, and their swings lose all rhythm.[/i]
 
-      `-5%/lv` ASPD
-      `-3%/lv` HIT
+      Needs an instrument in hand. Every enemy within 3 tiles of the Bard suffers Dissonance for 20 s: it attacks slower and aims worse.
+      [table=3]
+      [cell][b]Lv.[/b][/cell][cell][b]ASPD[/b][/cell][cell][b]HIT[/b][/cell]
+      [cell]1[/cell][cell]-5%[/cell][cell]-3%[/cell]
+      [cell]2[/cell][cell]-10%[/cell][cell]-6%[/cell]
+      [cell]3[/cell][cell]-15%[/cell][cell]-9%[/cell]
+      [cell]4[/cell][cell]-20%[/cell][cell]-12%[/cell]
+      [cell]5[/cell][cell]-25%[/cell][cell]-15%[/cell]
+      [/table]
 
   - id: 148
     identifier: M_VOICE_TRAINING
     targetType: FRIENDLY
     description: |
-      A trained voice reaches further and holds a note longer, in every song the Bard plays.
+      [i]A song that dies before the second row was never a song. Sing for the back of the hall. — Mistress Ilse Varrow, The Singer's Breath[/i]
 
-      `+1/lv` song radius in tiles
-      `+10%/lv` song duration
+      Passive. Every song of the Bard (Battle Hymn, War March, Mirage Dance, Wanderer's Tune) reaches further and plays longer. Without it a song reaches 3 tiles.
+      [table=3]
+      [cell][b]Lv.[/b][/cell][cell][b]Song radius[/b][/cell][cell][b]Song duration[/b][/cell]
+      [cell]1[/cell][cell]4 tiles[/cell][cell]110%[/cell]
+      [cell]2[/cell][cell]5 tiles[/cell][cell]120%[/cell]
+      [cell]3[/cell][cell]6 tiles[/cell][cell]130%[/cell]
+      [cell]4[/cell][cell]7 tiles[/cell][cell]140%[/cell]
+      [cell]5[/cell][cell]8 tiles[/cell][cell]150%[/cell]
+      [/table]
 
   - id: 149
     identifier: M_BATTLE_HYMN
@@ -2124,11 +2298,14 @@ skills:
     cooldown: 5
     castTime: 2
     description: |
-      A song: needs an instrument. It plays for 60s around the Bard, and everyone on the Bard's
-      side within 3 tiles hears it and keeps it 5s after leaving. It stops early if the Bard puts the
-      instrument away, falls or cannot cast. Cooldown 5s.
+      [i]Drums in the chest, brass in the blood: the hymn makes every arm swing as if the battle were already won.[/i]
 
-      `+3%/lv` ATK and MATK
+      A song: needs an instrument in hand. It plays around the Bard for 60 s and moves with the Bard. Every player and player-owned Bestia within 3 tiles hears it, the Bard included, and keeps its effect for 5 s after leaving. It ends early when the Bard puts the instrument away, falls or cannot cast (silenced, stunned). Casting it again starts it anew; other songs play alongside. Voice Training widens and lengthens it, Grand Performance strengthens it.
+      Lv. 1: +3% ATK and MATK
+      Lv. 2: +6% ATK and MATK
+      Lv. 3: +9% ATK and MATK
+      Lv. 4: +12% ATK and MATK
+      Lv. 5: +15% ATK and MATK
 
   - id: 150
     identifier: M_WAR_MARCH
@@ -2138,11 +2315,14 @@ skills:
     cooldown: 5
     castTime: 2
     description: |
-      A song: needs an instrument. It plays for 60s around the Bard, and everyone on the Bard's
-      side within 3 tiles hears it and keeps it 5s after leaving. It stops early if the Bard puts the
-      instrument away, falls or cannot cast. Cooldown 5s.
+      [i]A steady, stamping beat that feet cannot help but follow, a little faster with every bar.[/i]
 
-      `+2%/lv` movement and attack speed
+      A song: needs an instrument in hand. It plays around the Bard for 60 s and moves with the Bard. Every player and player-owned Bestia within 3 tiles hears it, the Bard included, and keeps its effect for 5 s after leaving. It ends early when the Bard puts the instrument away, falls or cannot cast (silenced, stunned). Casting it again starts it anew; other songs play alongside. Voice Training widens and lengthens it, Grand Performance strengthens it.
+      Lv. 1: +2% movement speed and ASPD
+      Lv. 2: +4% movement speed and ASPD
+      Lv. 3: +6% movement speed and ASPD
+      Lv. 4: +8% movement speed and ASPD
+      Lv. 5: +10% movement speed and ASPD
 
   - id: 151
     identifier: M_MIRAGE_DANCE
@@ -2152,11 +2332,14 @@ skills:
     cooldown: 5
     castTime: 2
     description: |
-      A song: needs an instrument. It plays for 60s around the Bard, and everyone on the Bard's
-      side within 3 tiles hears it and keeps it 5s after leaving. It stops early if the Bard puts the
-      instrument away, falls or cannot cast. Cooldown 5s.
+      [i]The melody shimmers like heat over sand, and no one who hears it stands quite where the eye says.[/i]
 
-      `+3/lv` FLEE
+      A song: needs an instrument in hand. It plays around the Bard for 60 s and moves with the Bard. Every player and player-owned Bestia within 3 tiles hears it, the Bard included, and keeps its effect for 5 s after leaving. It ends early when the Bard puts the instrument away, falls or cannot cast (silenced, stunned). Casting it again starts it anew; other songs play alongside. Voice Training widens and lengthens it, Grand Performance strengthens it.
+      Lv. 1: +3 FLEE
+      Lv. 2: +6 FLEE
+      Lv. 3: +9 FLEE
+      Lv. 4: +12 FLEE
+      Lv. 5: +15 FLEE
 
   - id: 152
     identifier: M_WANDERERS_TUNE
@@ -2166,20 +2349,27 @@ skills:
     cooldown: 5
     castTime: 2
     description: |
-      A song: needs an instrument. It plays for 10min around the Bard, and everyone on the Bard's
-      side within 3 tiles hears it and keeps it 5s after leaving. It stops early if the Bard puts the
-      instrument away, falls or cannot cast. Cooldown 5s.
-      Made for long journeys with a Bestia team.
+      [i]An old walking song with no last verse, made for long roads. The miles pass and the legs barely notice.[/i]
 
-      `-10%/lv` stamina drain
+      A song: needs an instrument in hand. It plays around the Bard for 10 min and moves with the Bard. Every player and player-owned Bestia within 3 tiles hears it, the Bard included, and keeps its effect for 5 s after leaving. It ends early when the Bard puts the instrument away, falls or cannot cast (silenced, stunned). Casting it again starts it anew; other songs play alongside. Voice Training widens and lengthens it, Grand Performance strengthens it.
+      Less stamina lost to heat and cold and to work:
+      Lv. 1: -10%
+      Lv. 2: -20%
+      Lv. 3: -30%
+      Lv. 4: -40%
+      Lv. 5: -50%
 
   - id: 153
     identifier: M_GRAND_PERFORMANCE
     targetType: FRIENDLY
     description: |
-      The Bard's capstone. Every song the Bard plays lands a little harder.
+      [i]The Bard no longer plays for the fight, but for the ballads that will be sung about it.[/i]
 
-      `+10%/lv` effect of every song
+      Passive. Every song of the Bard works more strongly: its bonus is multiplied and rounded down, so a small bonus may not grow.
+      Lv. 1: 110%
+      Lv. 2: 120%
+      Lv. 3: 130%
+      Example: Battle Hymn Lv. 5 gives +19% ATK and MATK at Lv. 3 instead of +15%.
 
   - id: 154
     identifier: M_DEVOTION
@@ -2189,12 +2379,12 @@ skills:
     manaCost: 25
     cooldown: 30
     description: |
-      Takes the hits meant for a party member, a party Bestia or one of the Knight's own Bestias.
-      While it lasts, every blow and spell on the ally hits the Knight instead, as hard as it would
-      have hit the ally. Poison and burns stay with the ally. It ends early when the ally moves
-      more than 7m away or the Knight falls. Cooldown 30s.
+      [i]The Knight steps into the blow's path without a thought. The ally hears the clang and never feels the steel.[/i]
 
-      `+15s/lv` duration
+      Shields a party member, a Bestia of the party or one of the Knight's own Bestias, never the Knight. While it lasts, every blow and spell that would hurt the ally hurts the Knight instead, by as much as it would have hurt the ally. Damage over time such as poison and burns stays with the ally. It ends early when the two are more than 7 m apart or the Knight falls. A newer Devotion on the same ally replaces the older one, another Knight's too.
+      Lv. 1: 15 s
+      Lv. 2: 30 s
+      Lv. 3: 45 s
 
   - id: 155
     identifier: M_BRANDISH_SPEAR
@@ -2204,11 +2394,14 @@ skills:
     manaCost: 12
     cooldown: 4
     description: |
-      Needs a spear or a polearm. A wide sweep that hits every enemy in a 3x3 area in front of the
-      Knight, turned towards the enemy it aims at. Each hit can miss and crit on its own.
-      Cooldown 4s.
+      [i]The shaft whistles through a wide arc, and everything in front of the Knight is swept aside.[/i]
 
-      `+40%/lv` ATK, from 120% at Lv.1
+      Needs a spear or a polearm in hand. A weapon blow on every enemy in the 3×3 tiles in front of the Knight, turned towards the enemy it aims at. Each hit can miss and crit on its own.
+      Lv. 1: 120% ATK
+      Lv. 2: 160% ATK
+      Lv. 3: 200% ATK
+      Lv. 4: 240% ATK
+      Lv. 5: 280% ATK
 
   - id: 156
     identifier: M_JAVELIN
@@ -2218,20 +2411,25 @@ skills:
     manaCost: 14
     cooldown: 3
     description: |
-      Needs a spear or a thrown weapon. Hurls it at an enemy up to 7 tiles away as a ranged
-      attack, so Pneuma stops it. A spear comes back to hand. A thrown weapon takes one more
-      from the bag, and the last one stays in hand. Cooldown 3s.
+      [i]Weight back, arm high, and the shaft leaves the hand like a bolt from a storm cloud.[/i]
 
-      `150% + 30%/lv` ATK
+      Hurls the spear in hand, or with an empty hand a piece of thrown ammo from the quiver, at an enemy. It counts as a ranged physical attack: DEX drives it and Pneuma turns it aside. A spear comes back to hand. Thrown ammo uses up one piece, and Vulture's Eye adds its tiles to the range.
+      Lv. 1: 180% ATK
+      Lv. 2: 210% ATK
+      Lv. 3: 240% ATK
+      Lv. 4: 270% ATK
+      Lv. 5: 300% ATK
 
   - id: 157
     identifier: M_PACK_HUNT
     targetType: FRIENDLY
     description: |
-      The Hunter's Bestias learn whom to go for. They hit the target of the master's Hunter's
-      Mark harder, wherever the master stands. The master gains nothing.
+      [i]The master points, and the pack understands: that one, and no other.[/i]
 
-      `+10%/lv` damage of the master's Bestias against the marked target
+      Passive. The master's own Bestias deal more damage to the target of the master's Hunter's Mark, wherever the master stands. The master gains nothing.
+      Lv. 1: +10% damage
+      Lv. 2: +20% damage
+      Lv. 3: +30% damage
 
   - id: 158
     identifier: M_POTION_PITCHER
@@ -2241,11 +2439,16 @@ skills:
     manaCost: 1
     cooldown: 1
     description: |
-      Throws a potion from the bag onto an ally up to 7 tiles away, so it works as if the ally had
-      drunk it. Any health, mana or stamina potion can be thrown, and so can the cures: an Antidote, a
-      Panacea, a Stone Softener. Buffs and elixirs cannot. Cooldown 1s.
+      [i]A flick of the wrist, a glint of glass in the air, and the potion bursts over the ally right where it is needed.[/i]
 
-      `+10%/lv` health, mana and stamina from the thrown potion
+      Throws a potion from the bag at an ally (any player or player-owned Bestia), where it works as if they had drunk it. Every potion can be thrown: health, mana and stamina potions, the cures such as Antidote, Panacea and Stone Softener, the Regeneration Draught and the Elixir of Life. The potion is used up only if it did something.
+      Health, mana and stamina it restores:
+      Lv. 1: 110%
+      Lv. 2: 120%
+      Lv. 3: 130%
+      Lv. 4: 140%
+      Lv. 5: 150%
+      Cures and the effects a potion grants work in full at every level.
 
   - id: 159
     identifier: M_REPLANTING
@@ -2259,20 +2462,29 @@ skills:
         - item: log
           amount: 1
     description: |
-      Plants a sapling in a tree stump. The new tree grows back faster than one left to nature.
-      Consumes a log.
+      [i]A green shoot set into an old stump, a handful of earth pressed around it: the forest owes the Forester a tree.[/i]
 
-      `-25%/lv` regrowth time
-      Lv.3 the grown tree gives one more log
+      Plants a sapling in a tree stump within a tile of the aimed spot. Uses up one Log. The sapling starts at once, without waiting for a grown tree nearby, and each growth stage takes only part of the usual time:
+      Lv. 1: 75%
+      Lv. 2: 50%
+      Lv. 3: 25%, and the grown tree gives one more Log when felled
 
   - id: 160
     identifier: M_HAGGLING
     targetType: FRIENDLY
     description: |
-      A Trader never pays the price on the sign. Better prices at every merchant.
+      [i]The price on the sign is where the talking starts. — saying of the Velm harbour traders[/i]
 
-      `-2%/lv` price when buying from a merchant
-      `+2%/lv` price when selling to a merchant
+      Passive. Better prices at every merchant.
+      [table=3]
+      [cell][b]Lv.[/b][/cell][cell][b]Buying[/b][/cell][cell][b]Selling[/b][/cell]
+      [cell]1[/cell][cell]-2%[/cell][cell]+2%[/cell]
+      [cell]2[/cell][cell]-4%[/cell][cell]+4%[/cell]
+      [cell]3[/cell][cell]-6%[/cell][cell]+6%[/cell]
+      [cell]4[/cell][cell]-8%[/cell][cell]+8%[/cell]
+      [cell]5[/cell][cell]-10%[/cell][cell]+10%[/cell]
+      [/table]
+      It stacks with other price bonuses, but buying never drops below 88% and selling never rises above 110% of the merchant's price.
 
   - id: 161
     identifier: M_STREET_STALL
@@ -2282,10 +2494,14 @@ skills:
     manaCost: 10
     castTime: 5
     description: |
-      Sets up a market stall where the Trader stands. Other players buy the listed items from it.
-      The stall closes when the Trader walks away or after 1h.
+      [i]A cloth on the cobbles, a few crates, a voice that carries: and the street is a market.[/i]
 
-      `+2/lv` listings, from 3 at Lv.1
+      Sets up a stall where the Trader stands, for 1 h. The Trader lists items from the bag at their own prices. Other players within 3 tiles buy them, and the coins go straight into the Trader's bag. Bound items cannot be listed. A Trader has one stall at a time. It packs up when the hour ends or the Trader goes more than 5 tiles away or leaves the world; unsold items go back to the bag, or by post. Buyers need the Basic Skill rank that opens the trade posts.
+      Lv. 1: 3 listings
+      Lv. 2: 5 listings
+      Lv. 3: 7 listings
+      Lv. 4: 9 listings
+      Lv. 5: 11 listings
 
   - id: 162
     identifier: M_BLASTING
@@ -2300,20 +2516,26 @@ skills:
         - item: blasting_charge
           amount: 1
     description: |
-      Sets a blasting charge on the ground. 3s later it breaks every block around it and hurts every
-      foe inside. The ore it breaks scatters on the ground. Consumes a Blasting Charge.
+      [i]A hiss, a fizzing fuse, three heartbeats of silence, and then the rock is simply gone.[/i]
 
-      `+1m/lv` radius, from 2m at Lv.1
-      `+20%/lv` ATK damage, from 120% at Lv.1
+      Sets a Blasting Charge (used up) on the ground. 3 s later it breaks every block within its radius, scatters the ore on the ground and hits every enemy inside for (ATK + weapon ATK) × the percentage below. It is refused on claimed ground and when the rock holds ore too hard for the caster's Mining.
+      [table=3]
+      [cell][b]Lv.[/b][/cell][cell][b]Radius[/b][/cell][cell][b]Damage[/b][/cell]
+      [cell]1[/cell][cell]2 m[/cell][cell]120%[/cell]
+      [cell]2[/cell][cell]3 m[/cell][cell]140%[/cell]
+      [cell]3[/cell][cell]4 m[/cell][cell]160%[/cell]
+      [cell]4[/cell][cell]5 m[/cell][cell]180%[/cell]
+      [cell]5[/cell][cell]6 m[/cell][cell]200%[/cell]
+      [/table]
 
   - id: 163
     identifier: M_GEM_LORE
     targetType: FRIENDLY
     description: |
-      A Miner who has cut enough stones sees what a rough gem holds before the first cut. Shows
-      which gem an unknown Rough Gemstone is.
+      [i]Turned against the light, the dull grey stone shows a spark of colour deep inside, and the Miner knows its name.[/i]
 
-      `+5%/lv` Gem Cutting success chance
+      Using a Rough Gem turns it into the rough gem it really is, rolled by how common each one is: Rough Amethyst 50%, Rough Emerald 25%, Rough Ruby 15%, Rough Pyrelith 8%, Rough Diamond 2%. Lv. 1 is enough; without Gem Lore the stone cannot be appraised.
+      Not in effect yet: higher levels add nothing (no Gem Cutting bonus).
 
   - id: 164
     identifier: M_BASE_CAMP
@@ -2324,13 +2546,12 @@ skills:
     cooldown: 300
     castTime: 5
     description: |
-      Turns a campfire into a camp. Party members and their Bestias within 5m bear the weather
-      better: `+-5` degrees temperature tolerance, in both directions. Only one camp per master.
-      Cooldown 5min.
+      [i]A ring of stones, a pot over the coals, bedrolls close to the warmth: out in the wild, this is home for the night.[/i]
 
-      `+30min/lv` duration
-      Lv.2 +50% HP and stamina regeneration, and storms and mana storms do not reach inside
-      Lv.3 party members who die respawn at the camp
+      Turns a burning campfire within 2 tiles of the aimed spot into a camp. The fire must be the caster's own or a party member's. The caster, the party and their Bestias within 5 tiles of the fire are Camped. A master has one camp at a time: a new one ends the old.
+      Lv. 1: 30 min. Heat and cold are 5 °C easier to bear.
+      Lv. 2: 60 min. Heat and cold do not hurt inside at all, and +50% HP and stamina regeneration. Bestias seek it out as shelter in a storm.
+      Lv. 3: 90 min. As Lv. 2, and a party member who dies respawns at the camp instead of the save point.
 
   - id: 165
     identifier: M_TREASURE_SENSE
@@ -2342,12 +2563,17 @@ skills:
     cooldown: 30
     castTime: 2
     description: |
-      A Prospector's nose for what someone buried and never came back for. Senses treasure caches
-      nearby. Cooldown 30s.
+      [i]The Prospector kneels, palm flat on the earth, and feels for what someone buried and never came back for.[/i]
 
-      `+20m/lv` radius, from 20m at Lv.1
-      Lv.3 also how deep the cache lies
-      Lv.5 also how rich it is
+      Senses the buried treasure caches around the caster. The ground above each one shimmers for 60 s, and a message tells how many there are and the direction and distance of the nearest. A sensed cache can be charted with Treasure Map for 10 minutes.
+      [table=3]
+      [cell][b]Lv.[/b][/cell][cell][b]Radius[/b][/cell][cell][b]Also tells[/b][/cell]
+      [cell]1[/cell][cell]20 m[/cell][cell]-[/cell]
+      [cell]2[/cell][cell]40 m[/cell][cell]-[/cell]
+      [cell]3[/cell][cell]60 m[/cell][cell]depth of the nearest[/cell]
+      [cell]4[/cell][cell]80 m[/cell][cell]depth of the nearest[/cell]
+      [cell]5[/cell][cell]100 m[/cell][cell]depth and richness of the nearest[/cell]
+      [/table]
 
   - id: 166
     identifier: M_ECHO_SOUNDING
@@ -2357,11 +2583,14 @@ skills:
     cooldown: 20
     castTime: 2
     description: |
-      A sound pulse that marks hollow spaces nearby on the map: cave openings, hollows and buried
-      chambers. Cooldown 20s.
+      [i]Three sharp knocks on the ground, and the Prospector listens for where the echo comes back hollow.[/i]
 
-      `+5m/lv` radius, from 10m at Lv.1
-      Lv.3 also how deep and how large a hollow is
+      Marks the hollows under the ground around the caster for 20 s: caves, cellars, buried chambers. At most the 8 largest are shown, and pockets of fewer than 8 blocks not at all.
+      Lv. 1: 10 m
+      Lv. 2: 15 m
+      Lv. 3: 20 m, and how deep and how large each hollow is
+      Lv. 4: 25 m, with depth and size
+      Lv. 5: 30 m, with depth and size
 
   - id: 167
     identifier: M_TREASURE_MAP
@@ -2375,19 +2604,26 @@ skills:
         - item: chart_blank
           amount: 1
     description: |
-      Charts a sensed treasure cache onto a sheet of empty paper. The map is an item that can be
-      traded or sold, so whoever holds it can dig the cache up.
+      [i]Charcoal lines, a few landmarks, a circle and a cross: enough for whoever holds it to go digging.[/i]
 
-      `-25m/lv` uncertainty of the marked spot, exact at max rank
+      Draws the nearest cache sensed with Treasure Sense in the last 10 minutes onto Empty Paper (used up). The Treasure Map is an item that can be traded or sold. It shows a circle the cache lies somewhere inside, rolled once when the map is drawn. When anyone digs the cache up, every map of it crumbles.
+      Lv. 1: a circle of 50 m
+      Lv. 2: a circle of 25 m
+      Lv. 3: the exact spot
 
   - id: 168
     identifier: M_EXCAVATION
     targetType: FRIENDLY
     description: |
-      Knowing where to dig and how not to break what lies below.
+      [i]Dig like a thief and you find shards. Dig like a scholar and you find history. — Chronicle of the Lowland Barrows[/i]
 
-      `-20%/lv` time to dig out a treasure cache
-      `+5%/lv` chance for the cache's best item
+      Passive. Digging out a treasure cache goes faster, and the cache more often holds a piece of gear. Without the skill each metre takes 20 s and the gear chance is 25%.
+      [table=3]
+      [cell][b]Lv.[/b][/cell][cell][b]Dig time[/b][/cell][cell][b]Gear chance[/b][/cell]
+      [cell]1[/cell][cell]80%[/cell][cell]30%[/cell]
+      [cell]2[/cell][cell]60%[/cell][cell]35%[/cell]
+      [cell]3[/cell][cell]40%[/cell][cell]40%[/cell]
+      [/table]
 
   # Every master knows it without learning it, and it is in no tree: using a chart opens the merge window.
   - id: 170
@@ -2397,7 +2633,9 @@ skills:
     needsLineOfSight: false
     castTime: 3.0
     description: |
-      Joins two charts into one new chart that shows the ground of both. Both charts are used up.
+      [i]Two half-truths, laid one over the other at just the right angle, make a whole map.[/i]
+
+      Joins two charts from the bag into one new chart that shows the ground of both. Both charts are used up. Every master knows it without learning it: using a chart opens the window to cast it. Charts of an earlier world cannot be merged.
 
   # Learned by itself at Cartography Lv. 2; it takes no skill points.
   - id: 171
@@ -2413,9 +2651,9 @@ skills:
         - item: ink
           amount: 1
     description: |
-      Copies a chart onto empty paper, so it can be sold without giving up the ground it shows.
+      [i]Line by line the copy grows under the pen, until even the smudge in the corner sits where it belongs.[/i]
 
-      Learned with Cartography Lv. 2
+      Copies a chart from the bag onto Empty Paper, so it can be sold without giving up the ground it shows. Uses up one Empty Paper and one Ink. Learned by itself at Cartography Lv. 2, for no skill points; forgetting Cartography takes it away again.
 
 # GUILD SKILLS (1000-1499). The guild learns these with its own skill points, not a master; see
 # guild_skill_tree.yml for the tree.
@@ -3019,12 +3257,11 @@ skills:
     range: 6
     manaCost: 6
     description: |
-      Sets a patch of ground alight. Everything standing in the flames is burnt every 1.2s for
-      9.6s - eight times in all.
+      [i]Sparks leap from the caster's breath and catch in the grass. A moment later the ground itself is burning.[/i]
 
-      Aimed at the ground rather than at a creature, and it does not care whose side anyone is on:
-      the flames burn the caster too.
-
+      Sets the ground alight. Everything standing in the patch takes fire damage every 1.2 s for 9.6 s, eight hits in all, friend or foe. Only the caster and what its owner owns are spared.
+      Each hit: (BaseLv / 8 + INT / 2 + MATK / 4) × skill level, at least 1. Magic defence does not reduce it.
+      Dry grass catches and the fire may spread on its own. On stone, in rain or in a bog it does not.
 
   # BEGIN generated from bestia-docs data/attacks.yaml by tools/bestia_export.py - do not edit by hand
   - id: 2001
