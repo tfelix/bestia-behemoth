@@ -775,15 +775,45 @@ namespace BestiaBehemothClient.Game.World
       }
 
       var appearance = PropAppearance.Of(kind);
+      var material = new StandardMaterial3D { AlbedoColor = appearance.PlaceholderColour };
 
-      var mesh = new BoxMesh
-      {
-        Size = new Vector3(appearance.PlaceholderWidth, 1f, appearance.PlaceholderWidth),
-        Material = new StandardMaterial3D { AlbedoColor = appearance.PlaceholderColour }
-      };
+      Godot.Mesh mesh = appearance.OpenTopped
+        ? OpenToppedBox(appearance.PlaceholderWidth, material)
+        : new BoxMesh
+        {
+          Size = new Vector3(appearance.PlaceholderWidth, 1f, appearance.PlaceholderWidth),
+          Material = material
+        };
 
       _placeholders[kind] = mesh;
       return mesh;
+    }
+
+    /// <summary>
+    /// Four walls round a <paramref name="width"/> square, unit height and centred like a <see cref="BoxMesh"/>.
+    /// Scaled with the footprint like the box, so the walls thicken a little on a bigger lot.
+    /// </summary>
+    private static Godot.Mesh OpenToppedBox(float width, Material material)
+    {
+      const float wallShare = 0.03f;
+      var wall = width * wallShare;
+      var half = (width - wall) * 0.5f;
+      var walls = new[]
+      {
+        (new Vector3(width, 1f, wall), new Vector3(0f, 0f, half)),
+        (new Vector3(width, 1f, wall), new Vector3(0f, 0f, -half)),
+        (new Vector3(wall, 1f, width), new Vector3(half, 0f, 0f)),
+        (new Vector3(wall, 1f, width), new Vector3(-half, 0f, 0f)),
+      };
+
+      var tool = new SurfaceTool();
+      foreach (var (size, offset) in walls)
+      {
+        tool.AppendFrom(new BoxMesh { Size = size }, 0, new Transform3D(Basis.Identity, offset));
+      }
+      tool.SetMaterial(material);
+
+      return tool.Commit();
     }
 
     /// <summary>

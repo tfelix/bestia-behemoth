@@ -205,6 +205,12 @@ namespace BestiaBehemothClient.Game.World
       public float PlaceholderGlow { get; init; }
 
       /// <summary>
+      /// Draws the batched placeholder as four walls with no roof, so the props standing inside the building show
+      /// until it has art: the temple, whose furnishings the server places on its floor.
+      /// </summary>
+      public bool OpenTopped { get; init; }
+
+      /// <summary>
       /// How tall a prop of this kind stands, in metres, for the kinds that are also drawn as ordinary
       /// entities.
       /// </summary>
@@ -411,7 +417,10 @@ namespace BestiaBehemothClient.Game.World
         PlaceholderWidth = 6.0f, PlaceholderColour = new Color(0.80f, 0.64f, 0.26f), StructureHeight = 4f,
         Action = PropAction.Use
       }, // AUCTION_HOUSE
-      new Kind { PlaceholderWidth = 6.0f, PlaceholderColour = new Color(0.74f, 0.72f, 0.66f) }, // BUILDING_TEMPLE
+      new Kind
+      {
+        PlaceholderWidth = 6.0f, PlaceholderColour = new Color(0.74f, 0.72f, 0.66f), OpenTopped = true
+      }, // BUILDING_TEMPLE
       new Kind { PlaceholderWidth = 6.0f, PlaceholderColour = new Color(0.66f, 0.65f, 0.62f) }, // BUILDING_CIVIC
       new Kind { PlaceholderWidth = 4.5f, PlaceholderColour = new Color(0.72f, 0.62f, 0.44f) }, // BUILDING_SHOP
       new Kind { PlaceholderWidth = 4.5f, PlaceholderColour = new Color(0.58f, 0.46f, 0.32f) }, // BUILDING_CRAFT
