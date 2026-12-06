@@ -36,7 +36,8 @@ object TownGrowth {
       StaticEntityKind.GLASSBLOWING_BENCH, StaticEntityKind.ALCHEMY_LABORATORY, StaticEntityKind.GEM_CUT_STATION,
       StaticEntityKind.TRANSMUTATION_WORKBENCH, StaticEntityKind.CARVING_TABLE, StaticEntityKind.MINT,
       StaticEntityKind.ENCHANTMENT_ALTAR -> 1.0
-      StaticEntityKind.STRUCTURE_WALL, StaticEntityKind.STRUCTURE_FLOOR, StaticEntityKind.STRUCTURE_STAIRS -> 0.1
+      StaticEntityKind.STRUCTURE_WALL, StaticEntityKind.STRUCTURE_FLOOR, StaticEntityKind.STRUCTURE_STAIRS,
+      StaticEntityKind.STRUCTURE_DOORWAY, StaticEntityKind.STRUCTURE_ROOF -> 0.1
       else -> 0.0
     }
   }

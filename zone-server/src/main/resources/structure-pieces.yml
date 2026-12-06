@@ -54,3 +54,21 @@ pieces:
       - { x: 5, y: 0, z: 0, fill: 1.0 }
       - { x: 5, y: 0, z: 1, fill: 1.0 }
       - { x: 5, y: 0, z: 2, fill: 1.0 }
+
+  # A wall's frame with a one metre opening at y = 0. The opening runs to the top: a body standing on a half-metre
+  # floor reaches two and a half metres, and a lintel cell would bar it.
+  - kind: STRUCTURE_DOORWAY
+    material: WOOD
+    cells:
+      - { x: 0, y: 1, z: 0, walls: [X_PLUS] }
+      - { x: 0, y: 1, z: 1, walls: [X_PLUS] }
+      - { x: 0, y: 1, z: 2, walls: [X_PLUS] }
+
+  # Two by two metres and a quarter thick: cover overhead, and thin enough to see across.
+  - kind: STRUCTURE_ROOF
+    material: WOOD
+    cells:
+      - { x: 0, y: 0, z: 0, fill: 0.25 }
+      - { x: 1, y: 0, z: 0, fill: 0.25 }
+      - { x: 0, y: 1, z: 0, fill: 0.25 }
+      - { x: 1, y: 1, z: 0, fill: 0.25 }
