@@ -2423,173 +2423,220 @@ skills:
     identifier: GUILD_EMBLEM
     targetType: FRIENDLY
     description: |
-      The guild may carry an emblem. It shows on its members, its Stronghold and its banners.
+      [i]Stitched on cloaks and painted on shields, a mark that tells friend from stranger at a glance.[/i]
+
+      The guild master may upload an emblem, a 32×32 picture made in the guild window. It shows beside the guild name on the name tag of every member and their bestias, and in the guild window.
+      Not in effect yet: the emblem on the Stronghold and on banners.
 
   - id: 1001
     identifier: OFFICIAL_GUILD_APPROVAL
     script: OfficialGuildApproval
     targetType: FRIENDLY
     description: |
-      The guild is recognised by the realm. It may found a Guild Stronghold and attack the
-      installations of other guilds - and its own Stronghold may be attacked in turn.
+      [i]A guild without the realm's seal is a band of friends. With it, it is a power, and powers make enemies. — Chancellor Vessa Brand, The Charter Rolls[/i]
 
-      Cast it to sense the awake Empyrite Seeds nearby: up to 3 within 30 km, as faint marks on
-      the compass. Cast again closer for a sharper mark.
-
-      Cooldown 60s for the whole guild.
+      The realm recognises the guild. Its members and their bestias may harm the Strongholds, watchers and banners of other recognised guilds, and theirs may be harmed in turn. Guilds without it cannot harm any guild's installations.
+      A member whose rank may use guild skills may plant an Empyrite on the core of an awake Empyrite Seed for 10,000 coins, while the guild holds no Stronghold.
+      Every 25 recognised guilds wake one more Empyrite Seed (at least 4 are awake).
+      Cast: shows the caster the 3 nearest awake Empyrite Seeds within 30 km as marks on the compass for 60 s. Each mark is off by up to a third of its distance, so cast again closer for a sharper mark. A seed the caster has already discovered shows its name.
+      Cast by the guild master or a rank allowed to use guild skills, at the guild's level.
+      Cooldown 60 s, shared by the whole guild.
 
   - id: 1002
     identifier: STEWARD_CONTRACT
     targetType: FRIENDLY
     description: |
-      Lets any member hire a steward at the Stronghold's Empyrite. Members can open the guild
-      storage at the steward and return to the Stronghold when they fall.
+      [i]A quiet figure in guild colours keeps the keys and the ledgers, and a lantern lit for those who come back from death.[/i]
+
+      Any member may hire a steward at the guild's Stronghold, standing within 6 tiles of the Empyrite, for 200,000 of their own coins, when the Stronghold has none. The steward appears beside the Empyrite at once and cannot be harmed.
+      At the steward, members open the guild storage (needs Guild Storage), and bestias deliver goods to it.
+      A fallen master gets up at the nearest of the guild's Strongholds that has a steward, unless a base camp or an Order temple binding comes first.
+      The steward leaves when the Stronghold falls or is taken.
 
   - id: 1003
     identifier: GUILD_STORAGE
     targetType: FRIENDLY
     description: |
-      A storage every member with the right rank can use, kept by the steward.
+      [i]Shelves of oak and iron behind the steward's desk, where every member's spare blade waits for someone who needs it.[/i]
 
-      Each level adds more storage space.
+      The guild's storage, opened at any steward of the guild. Only one member can have it open at a time.
+      Slots: 100 × level (100 at Lv. 1, 500 at Lv. 5), plus 50 per Storage level of each Stronghold the guild holds.
+      A member's rank decides whether they may put items in, take them out, or both; the guild master may do both.
+      Also needed for the guild master to collect a Stronghold's treasure drops, and for bestias to deliver goods to the steward.
+      Without a steward the storage is sealed and cannot be opened.
 
   - id: 1004
     identifier: WATCHER_RESEARCH
     targetType: FRIENDLY
     description: |
-      Allows the guild to call watchers, Bestia that guard the Guild Stronghold.
+      [i]Bestias raised to the hum of the Empyrite stand guard around it, and they know no friend but the guild that called them.[/i]
+
+      The guild master calls watchers to the Stronghold and picks the mix of melee and archer guardians in the Stronghold window. Calling them is free.
+      Posts: 2 plus 1 per Defense level, at most 12. Watcher level: 50 plus 5 per Defense level.
+      Watchers roam and fight within 120 m of the Empyrite. They attack only members of other recognised guilds (Official Guild Approval) and their bestias, and only while the Stronghold is open to attack.
+      A fallen watcher comes back after 30 minutes, or at once when any member pays 50,000 coins.
 
   - id: 1005
     identifier: STRENGTHEN_WATCHERS
     targetType: FRIENDLY
     description: |
-      The watchers of the Guild Stronghold hit harder and attack faster.
+      [i]Fed on Empyrite dust, the watchers strike harder and turn faster than any bestia of the wild.[/i]
+
+      Every watcher of the guild's Strongholds gains attack and attack speed, from the moment the level is learned.
+      Lv. 1: +10% attack, +10% attack speed
+      Lv. 2: +20% attack, +20% attack speed
+      Lv. 3: +30% attack, +30% attack speed
 
   - id: 1006
     identifier: PERMANENT_DEVELOPMENT
     targetType: FRIENDLY
     description: |
-      Investing in the Guild Stronghold has a 50% chance to give one free extra point.
+      [i]Lay each stone as though your grandchildren will lean on the wall, and the wall will grow faster than you paid for. — Master Mason Hollin Tarr, Sayings of the Builders' Lodge[/i]
+
+      Each step a member buys in one of the Stronghold's tracks (Defense, Storage, Economy) has a 50% chance to count as two steps. The second step is free.
+      A step towards level N costs N × 20,000 coins; 5 steps make a level, up to level 10.
 
   - id: 1007
     identifier: GUILD_EXTENSION
     targetType: FRIENDLY
     description: |
-      More members can join the guild.
+      [i]New names in the roll book, new chairs at the long table.[/i]
 
-      `+4 members/lv`
+      Raises how many members the guild may have: 16 + 4 × level. Lv. 1: 20 members, Lv. 10: 56 members.
 
   - id: 1008
     identifier: GREAT_LEADERSHIP
     targetType: FRIENDLY
     description: |
-      Members near the guild master fight with more strength.
+      [i]Where the guild master walks, backs straighten and hands close tighter round their hilts.[/i]
 
-      `+1 STR/lv` within 15 m of the guild master
+      While the guild master is in the world, every guild member and their bestias within 15 m of them (measured flat) gain +1 STR per level, +5 at Lv. 5. The guild master gains it too. When the guild master plays a bestia, the range counts from that bestia.
+      All six auras of the guild come as one buff, Guild Aura, which fades a few seconds after leaving the range.
 
   - id: 1009
     identifier: SHARP_GAZE
     targetType: FRIENDLY
     description: |
-      Members near the guild master aim more precisely.
+      [i]One look from the guild master, and every archer finds the gap in the enemy's armour.[/i]
 
-      `+1 DEX/lv` within 15 m of the guild master
+      While the guild master is in the world, every guild member and their bestias within 15 m of them (measured flat) gain +1 DEX per level, +5 at Lv. 5. The guild master gains it too. When the guild master plays a bestia, the range counts from that bestia.
+      All six auras of the guild come as one buff, Guild Aura, which fades a few seconds after leaving the range.
 
   - id: 1010
     identifier: GLORIOUS_WOUNDS
     targetType: FRIENDLY
     description: |
-      Members near the guild master endure more.
+      [i]Scars earned at the guild master's side are worn like medals, and nobody wants to be the first to fall.[/i]
 
-      `+1 VIT/lv` within 15 m of the guild master
+      While the guild master is in the world, every guild member and their bestias within 15 m of them (measured flat) gain +1 VIT per level, +5 at Lv. 5. The guild master gains it too. When the guild master plays a bestia, the range counts from that bestia.
+      All six auras of the guild come as one buff, Guild Aura, which fades a few seconds after leaving the range.
 
   - id: 1011
     identifier: COLD_HEART
     targetType: FRIENDLY
     description: |
-      Members near the guild master move and react faster.
+      [i]Fear drains out of those who stand by the guild master, and their feet grow light.[/i]
 
-      `+1 AGI/lv` within 15 m of the guild master
+      While the guild master is in the world, every guild member and their bestias within 15 m of them (measured flat) gain +1 AGI per level, +5 at Lv. 5. The guild master gains it too. When the guild master plays a bestia, the range counts from that bestia.
+      All six auras of the guild come as one buff, Guild Aura, which fades a few seconds after leaving the range.
 
   - id: 1012
     identifier: ARCANE_ACCORD
     targetType: FRIENDLY
     description: |
-      Members near the guild master channel more magic.
+      [i]Near the guild master, the spells of the whole guild seem to hum in one key.[/i]
 
-      `+1 INT/lv` within 15 m of the guild master
+      While the guild master is in the world, every guild member and their bestias within 15 m of them (measured flat) gain +1 INT per level, +5 at Lv. 5. The guild master gains it too. When the guild master plays a bestia, the range counts from that bestia.
+      All six auras of the guild come as one buff, Guild Aura, which fades a few seconds after leaving the range.
 
   - id: 1013
     identifier: STEADFAST_MIND
     targetType: FRIENDLY
     description: |
-      Members near the guild master resist magic better.
+      [i]A mind that knows whom it follows does not bend to another's will. — Sister Aldra, Letters on Fellowship[/i]
 
-      `+1 WIL/lv` within 15 m of the guild master
+      While the guild master is in the world, every guild member and their bestias within 15 m of them (measured flat) gain +1 WIL per level, +5 at Lv. 5. The guild master gains it too. When the guild master plays a bestia, the range counts from that bestia.
+      All six auras of the guild come as one buff, Guild Aura, which fades a few seconds after leaving the range.
 
   - id: 1014
     identifier: FORTUNES_FAVOR
     targetType: FRIENDLY
     description: |
-      Everything a member of the guild defeats is more likely to drop its items.
+      [i]Luck is a member of the guild too: the coins fall the right way, and the beasts leave more than bones.[/i]
 
-      `+5%/lv` of each drop's own chance - at Lv.5 a 10% drop becomes 12.5%
+      Raises the drop chance of every item a creature drops when a guild member kills it, wherever the member is: chance × (1 + 0.05 × level). Lv. 1: ×1.05, Lv. 5: ×1.25, so a 10% drop becomes 12.5%.
+      It counts for the player who dealt the most damage on the side that wins the loot.
 
   - id: 1015
     identifier: EMERGENCY_MOVE
     script: EmergencyMove
     targetType: FRIENDLY
     description: |
-      The members around the caster move faster for a short time.
+      [i]A sharp horn call, and the whole guild breaks into a run.[/i]
 
-      `+25%` movement speed for 10s, within 15 m. Cooldown 60s for the whole guild.
+      Every guild member and their bestias within 15 m of the caster, the caster included, move 25% faster for 10 s.
+      Cast by the guild master or a rank allowed to use guild skills, at the guild's level.
+      Cooldown 60 s, shared by the whole guild.
 
   - id: 1016
     identifier: BATTLE_ORDERS
     script: BattleOrders
     targetType: FRIENDLY
     description: |
-      The members around the caster gain strength, dexterity and intelligence.
+      [i]A commander's shout cuts through the din, and every fighter remembers what they trained for.[/i]
 
-      `+5 STR, DEX and INT` for 180s, within 30 m. Cooldown 180s for the whole guild.
+      Every guild member and their bestias within 30 m of the caster, the caster included, gain +5 STR, +5 DEX and +5 INT for 180 s.
+      Cast by the guild master or a rank allowed to use guild skills, at the guild's level.
+      Cooldown 180 s, shared by the whole guild.
 
   - id: 1017
     identifier: GUILD_REGENERATION
     script: GuildRegeneration
     targetType: FRIENDLY
     description: |
-      The members around the caster recover HP, Mana and stamina faster.
+      [i]Weariness lifts from the guild like morning mist; wounds close and breath comes easy again.[/i]
 
-      `+50%/lv` regeneration for 60s, within 30 m. Cooldown 300s for the whole guild.
+      Every guild member and their bestias within 30 m of the caster, the caster included, regenerate HP, Mana and stamina faster for 60 s.
+      Lv. 1: +50%
+      Lv. 2: +100%
+      Lv. 3: +150%
+      Cast by the guild master or a rank allowed to use guild skills, at the guild's level.
+      Cooldown 300 s, shared by the whole guild.
 
   - id: 1018
     identifier: RESTORATION
     script: Restoration
     targetType: FRIENDLY
     description: |
-      Restores 90% of the HP and Mana of the members around the caster, within 30 m.
+      [i]A wave of golden light rolls out from the caster, and the guild stands as if the battle had only just begun.[/i]
 
-      Cooldown 180s for the whole guild.
+      Every living guild member and their bestias within 30 m of the caster, the caster included, regain 90% of their max HP and max Mana at once. The dead are not raised.
+      Cast by the guild master or a rank allowed to use guild skills, at the guild's level.
+      Cooldown 180 s, shared by the whole guild.
 
   - id: 1019
     identifier: EMERGENCY_RECALL
     script: EmergencyRecall
     targetType: FRIENDLY
     description: |
-      Calls every member of the guild to the caster. Works only inside the guild's own
-      Stronghold.
+      [i]The Empyrite flares, and wherever they are, the guild's members are pulled home through its light.[/i]
 
-      Cooldown 300s for the whole guild.
+      Moves every living guild member who is in the world to the caster, spread over the tiles around them; the caster stays where they are. What a member plays right now is moved. The dead stay where they fell.
+      Only cast within 500 m of the Empyrite of a Stronghold the guild holds.
+      Cast by the guild master or a rank allowed to use guild skills, at the guild's level.
+      Cooldown 300 s, shared by the whole guild.
 
   - id: 1020
     identifier: RALLY_TO_THE_BANNER
     script: RallyToTheBanner
     targetType: FRIENDLY
     description: |
-      Members may plant a War Banner. Casting the skill calls every member of the guild to the
-      banner - even into an enemy Stronghold. Enemies can cut the banner down.
+      [i]The banner snaps in a wind nobody else feels, and the guild steps out of the air around it.[/i]
 
-      Cooldown 900s for the whole guild, separate from Emergency Recall.
+      Moves every living guild member who is in the world, the caster too, to the guild's War Banner, wherever it stands, an enemy Stronghold included. The dead stay where they fell. Needs a planted War Banner.
+      War Banner (item): planted by a member whose rank may use guild skills, on a tile up to 5 tiles away, never in a protected zone. It has 1,500 HP and stands for 300 s. A guild has one banner; a new one replaces the old. Only members of other recognised guilds and their bestias can cut it down.
+      Cast by the guild master or a rank allowed to use guild skills, at the guild's level.
+      Cooldown 900 s, shared by the whole guild. Separate from Emergency Recall.
 
 # ORDER SKILLS (1500-1999). A master sworn to an Order holds these by its Order and rank, see FactionSkillGrant.
   - id: 1500

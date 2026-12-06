@@ -1328,87 +1328,220 @@ SKILL_171_NAME,Copy Chart,
 SKILL_171_DESC,"Copies a chart onto empty paper, so it can be sold without giving up the ground it shows.
 
 Learned with Cartography Lv. 2",
-SKILL_1000_NAME,Guild Emblem,
-SKILL_1000_DESC,"The guild may carry an emblem. It shows on its members, its Stronghold and its banners.",
-SKILL_1001_NAME,Official Guild Approval,
-SKILL_1001_DESC,"The guild is recognised by the realm. It may found a Guild Stronghold and attack the
-installations of other guilds - and its own Stronghold may be attacked in turn.
+SKILL_1000_NAME,Guild Emblem,Gildenwappen
+SKILL_1000_DESC,"[i]Stitched on cloaks and painted on shields, a mark that tells friend from stranger at a glance.[/i]
 
-Cast it to sense the awake Empyrite Seeds nearby: up to 3 within 30 km, as faint marks on
-the compass. Cast again closer for a sharper mark.
+The guild master may upload an emblem, a 32×32 picture made in the guild window. It shows beside the guild name on the name tag of every member and their bestias, and in the guild window.
+Not in effect yet: the emblem on the Stronghold and on banners.","[i]Auf Umhänge gestickt und auf Schilde gemalt: ein Zeichen, das Freund und Fremden auf den ersten Blick unterscheidet.[/i]
 
-Cooldown 60s for the whole guild.",
-SKILL_1002_NAME,Steward Contract,
-SKILL_1002_DESC,"Lets any member hire a steward at the Stronghold's Empyrite. Members can open the guild
-storage at the steward and return to the Stronghold when they fall.",
-SKILL_1003_NAME,Guild Storage,
-SKILL_1003_DESC,"A storage every member with the right rank can use, kept by the steward.
+Der Gildenmeister kann ein Wappen hochladen, ein Bild von 32 × 32 Pixeln, das im Gildenfenster entsteht. Es erscheint neben dem Gildennamen auf dem Namensschild jedes Mitglieds und seiner Bestien sowie im Gildenfenster.
+Noch nicht wirksam: das Wappen an der Gildenfestung und auf Bannern."
+SKILL_1001_NAME,Official Guild Approval,Offizielle Gildenanerkennung
+SKILL_1001_DESC,"[i]A guild without the realm's seal is a band of friends. With it, it is a power, and powers make enemies. — Chancellor Vessa Brand, The Charter Rolls[/i]
 
-Each level adds more storage space.",
-SKILL_1004_NAME,Watcher Research,
-SKILL_1004_DESC,"Allows the guild to call watchers, Bestia that guard the Guild Stronghold.",
-SKILL_1005_NAME,Strengthen Watchers,
-SKILL_1005_DESC,The watchers of the Guild Stronghold hit harder and attack faster.,
-SKILL_1006_NAME,Permanent Development,
-SKILL_1006_DESC,Investing in the Guild Stronghold has a 50% chance to give one free extra point.,
-SKILL_1007_NAME,Guild Extension,
-SKILL_1007_DESC,"More members can join the guild.
+The realm recognises the guild. Its members and their bestias may harm the Strongholds, watchers and banners of other recognised guilds, and theirs may be harmed in turn. Guilds without it cannot harm any guild's installations.
+A member whose rank may use guild skills may plant an Empyrite on the core of an awake Empyrite Seed for 10,000 coins, while the guild holds no Stronghold.
+Every 25 recognised guilds wake one more Empyrite Seed (at least 4 are awake).
+Cast: shows the caster the 3 nearest awake Empyrite Seeds within 30 km as marks on the compass for 60 s. Each mark is off by up to a third of its distance, so cast again closer for a sharper mark. A seed the caster has already discovered shows its name.
+Cast by the guild master or a rank allowed to use guild skills, at the guild's level.
+Cooldown 60 s, shared by the whole guild.","[i]Eine Gilde ohne das Siegel des Reiches ist ein Haufen Freunde. Mit ihm ist sie eine Macht, und Mächte haben Feinde. — Kanzlerin Vessa Brand, Die Urkundenrollen[/i]
 
-`+4 members/lv`",
-SKILL_1008_NAME,Great Leadership,
-SKILL_1008_DESC,"Members near the guild master fight with more strength.
+Das Reich erkennt die Gilde an. Ihre Mitglieder und deren Bestien dürfen Gildenfestungen, Wächter und Banner anderer anerkannter Gilden angreifen, und die eigenen dürfen ebenso angegriffen werden. Gilden ohne Anerkennung können den Anlagen keiner Gilde schaden.
+Ein Mitglied, dessen Rang Gildenfertigkeiten nutzen darf, kann für 10.000 Münzen ein Empyrit auf dem Kern eines erwachten Empyritsamens pflanzen, solange die Gilde keine Gildenfestung hält.
+Je 25 anerkannte Gilden erwacht ein weiterer Empyritsamen (mindestens 4 sind wach).
+Wirken: zeigt dem Wirkenden die 3 nächsten erwachten Empyritsamen im Umkreis von 30 km 60 s lang als Markierungen auf dem Kompass. Jede Markierung liegt um bis zu ein Drittel ihrer Entfernung daneben; wer näher erneut wirkt, erhält eine genauere Markierung. Ein Samen, den der Wirkende schon entdeckt hat, trägt seinen Namen.
+Wirken dürfen der Gildenmeister und Ränge, die Gildenfertigkeiten nutzen dürfen, auf der Stufe der Gilde.
+Abklingzeit 60 s, für die ganze Gilde gemeinsam."
+SKILL_1002_NAME,Steward Contract,Verwaltervertrag
+SKILL_1002_DESC,"[i]A quiet figure in guild colours keeps the keys and the ledgers, and a lantern lit for those who come back from death.[/i]
 
-`+1 STR/lv` within 15 m of the guild master",
-SKILL_1009_NAME,Sharp Gaze,
-SKILL_1009_DESC,"Members near the guild master aim more precisely.
+Any member may hire a steward at the guild's Stronghold, standing within 6 tiles of the Empyrite, for 200,000 of their own coins, when the Stronghold has none. The steward appears beside the Empyrite at once and cannot be harmed.
+At the steward, members open the guild storage (needs Guild Storage), and bestias deliver goods to it.
+A fallen master gets up at the nearest of the guild's Strongholds that has a steward, unless a base camp or an Order temple binding comes first.
+The steward leaves when the Stronghold falls or is taken.","[i]Eine stille Gestalt in den Farben der Gilde verwahrt Schlüssel und Bücher und hält eine Laterne bereit für jene, die vom Tod zurückkehren.[/i]
 
-`+1 DEX/lv` within 15 m of the guild master",
-SKILL_1010_NAME,Glorious Wounds,
-SKILL_1010_DESC,"Members near the guild master endure more.
+Jedes Mitglied kann an der Gildenfestung, höchstens 6 Felder vom Empyrit entfernt, für 200.000 eigene Münzen einen Verwalter anwerben, wenn die Festung noch keinen hat. Der Verwalter erscheint sofort neben dem Empyrit und kann nicht verletzt werden.
+Beim Verwalter öffnen Mitglieder das Gildenlager (dafür braucht es Gildenlager), und Bestien liefern dort Waren ab.
+Ein gefallener Meister steht an der nächsten Festung der Gilde mit Verwalter wieder auf, sofern ihn nicht zuvor ein Basislager oder ein Ordenstempel bindet.
+Der Verwalter geht, wenn die Festung fällt oder erobert wird."
+SKILL_1003_NAME,Guild Storage,Gildenlager
+SKILL_1003_DESC,"[i]Shelves of oak and iron behind the steward's desk, where every member's spare blade waits for someone who needs it.[/i]
 
-`+1 VIT/lv` within 15 m of the guild master",
-SKILL_1011_NAME,Cold Heart,
-SKILL_1011_DESC,"Members near the guild master move and react faster.
+The guild's storage, opened at any steward of the guild. Only one member can have it open at a time.
+Slots: 100 × level (100 at Lv. 1, 500 at Lv. 5), plus 50 per Storage level of each Stronghold the guild holds.
+A member's rank decides whether they may put items in, take them out, or both; the guild master may do both.
+Also needed for the guild master to collect a Stronghold's treasure drops, and for bestias to deliver goods to the steward.
+Without a steward the storage is sealed and cannot be opened.","[i]Regale aus Eiche und Eisen hinter dem Pult des Verwalters, in denen die übrige Klinge jedes Mitglieds auf jemanden wartet, der sie braucht.[/i]
 
-`+1 AGI/lv` within 15 m of the guild master",
-SKILL_1012_NAME,Arcane Accord,
-SKILL_1012_DESC,"Members near the guild master channel more magic.
+Das Lager der Gilde, zu öffnen bei jedem ihrer Verwalter. Es kann immer nur ein Mitglied zugleich geöffnet haben.
+Plätze: 100 × Stufe (100 auf Stufe 1, 500 auf Stufe 5), dazu 50 je Stufe im Lager-Ausbau jeder Festung, die die Gilde hält.
+Der Rang eines Mitglieds bestimmt, ob es Gegenstände hineinlegen, herausnehmen oder beides darf; der Gildenmeister darf beides.
+Auch nötig, damit der Gildenmeister die Schatzlieferungen einer Festung einsammeln kann und Bestien Waren beim Verwalter abliefern.
+Ohne Verwalter ist das Lager versiegelt und lässt sich nicht öffnen."
+SKILL_1004_NAME,Watcher Research,Wächterforschung
+SKILL_1004_DESC,"[i]Bestias raised to the hum of the Empyrite stand guard around it, and they know no friend but the guild that called them.[/i]
 
-`+1 INT/lv` within 15 m of the guild master",
-SKILL_1013_NAME,Steadfast Mind,
-SKILL_1013_DESC,"Members near the guild master resist magic better.
+The guild master calls watchers to the Stronghold and picks the mix of melee and archer guardians in the Stronghold window. Calling them is free.
+Posts: 2 plus 1 per Defense level, at most 12. Watcher level: 50 plus 5 per Defense level.
+Watchers roam and fight within 120 m of the Empyrite. They attack only members of other recognised guilds (Official Guild Approval) and their bestias, and only while the Stronghold is open to attack.
+A fallen watcher comes back after 30 minutes, or at once when any member pays 50,000 coins.","[i]Bestien, die mit dem Summen des Empyrits aufgezogen wurden, halten Wache um es herum und kennen keinen Freund außer der Gilde, die sie rief.[/i]
 
-`+1 WIL/lv` within 15 m of the guild master",
-SKILL_1014_NAME,Fortune's Favor,
-SKILL_1014_DESC,"Everything a member of the guild defeats is more likely to drop its items.
+Der Gildenmeister ruft Wächter zur Festung und wählt im Festungsfenster die Mischung aus Nahkampf- und Bogenwächtern. Das Rufen kostet nichts.
+Posten: 2 plus 1 je Verteidigungsstufe, höchstens 12. Stufe der Wächter: 50 plus 5 je Verteidigungsstufe.
+Wächter streifen und kämpfen bis 120 m um das Empyrit. Sie greifen nur Mitglieder anderer anerkannter Gilden (Offizielle Gildenanerkennung) und deren Bestien an, und nur solange die Festung angreifbar ist.
+Ein gefallener Wächter kehrt nach 30 Minuten zurück, oder sofort, wenn ein beliebiges Mitglied 50.000 Münzen zahlt."
+SKILL_1005_NAME,Strengthen Watchers,Wächter stärken
+SKILL_1005_DESC,"[i]Fed on Empyrite dust, the watchers strike harder and turn faster than any bestia of the wild.[/i]
 
-`+5%/lv` of each drop's own chance - at Lv.5 a 10% drop becomes 12.5%",
-SKILL_1015_NAME,Emergency Move,
-SKILL_1015_DESC,"The members around the caster move faster for a short time.
+Every watcher of the guild's Strongholds gains attack and attack speed, from the moment the level is learned.
+Lv. 1: +10% attack, +10% attack speed
+Lv. 2: +20% attack, +20% attack speed
+Lv. 3: +30% attack, +30% attack speed","[i]Mit Empyritstaub gefüttert, schlagen die Wächter härter zu und wenden sich schneller als jede wilde Bestie.[/i]
 
-`+25%` movement speed for 10s, within 15 m. Cooldown 60s for the whole guild.",
-SKILL_1016_NAME,Battle Orders,
-SKILL_1016_DESC,"The members around the caster gain strength, dexterity and intelligence.
+Alle Wächter der Festungen der Gilde erhalten mehr Angriff und Angriffsgeschwindigkeit, sobald die Stufe erlernt ist.
+Stufe 1: +10 % Angriff, +10 % Angriffsgeschwindigkeit
+Stufe 2: +20 % Angriff, +20 % Angriffsgeschwindigkeit
+Stufe 3: +30 % Angriff, +30 % Angriffsgeschwindigkeit"
+SKILL_1006_NAME,Permanent Development,Stetiger Ausbau
+SKILL_1006_DESC,"[i]Lay each stone as though your grandchildren will lean on the wall, and the wall will grow faster than you paid for. — Master Mason Hollin Tarr, Sayings of the Builders' Lodge[/i]
 
-`+5 STR, DEX and INT` for 180s, within 30 m. Cooldown 180s for the whole guild.",
-SKILL_1017_NAME,Regeneration,
-SKILL_1017_DESC,"The members around the caster recover HP, Mana and stamina faster.
+Each step a member buys in one of the Stronghold's tracks (Defense, Storage, Economy) has a 50% chance to count as two steps. The second step is free.
+A step towards level N costs N × 20,000 coins; 5 steps make a level, up to level 10.","[i]Setz jeden Stein, als würden sich deine Enkel einst an die Mauer lehnen, und die Mauer wächst schneller, als du bezahlt hast. — Steinmetzmeister Hollin Tarr, Sprüche der Bauhütte[/i]
 
-`+50%/lv` regeneration for 60s, within 30 m. Cooldown 300s for the whole guild.",
-SKILL_1018_NAME,Restoration,
-SKILL_1018_DESC,"Restores 90% of the HP and Mana of the members around the caster, within 30 m.
+Jeder Schritt, den ein Mitglied in einem Ausbau der Festung (Verteidigung, Lager, Wirtschaft) kauft, zählt mit 50 % Chance doppelt. Der zweite Schritt ist kostenlos.
+Ein Schritt zur Stufe N kostet N × 20.000 Münzen; 5 Schritte ergeben eine Stufe, bis Stufe 10."
+SKILL_1007_NAME,Guild Extension,Gildenerweiterung
+SKILL_1007_DESC,"[i]New names in the roll book, new chairs at the long table.[/i]
 
-Cooldown 180s for the whole guild.",
-SKILL_1019_NAME,Emergency Recall,
-SKILL_1019_DESC,"Calls every member of the guild to the caster. Works only inside the guild's own
-Stronghold.
+Raises how many members the guild may have: 16 + 4 × level. Lv. 1: 20 members, Lv. 10: 56 members.","[i]Neue Namen im Mitgliederbuch, neue Stühle an der langen Tafel.[/i]
 
-Cooldown 300s for the whole guild.",
-SKILL_1020_NAME,Rally to the Banner,
-SKILL_1020_DESC,"Members may plant a War Banner. Casting the skill calls every member of the guild to the
-banner - even into an enemy Stronghold. Enemies can cut the banner down.
+Erhöht die Zahl der Mitglieder, die die Gilde haben kann: 16 + 4 × Stufe. Stufe 1: 20 Mitglieder, Stufe 10: 56 Mitglieder."
+SKILL_1008_NAME,Great Leadership,Führungsstärke
+SKILL_1008_DESC,"[i]Where the guild master walks, backs straighten and hands close tighter round their hilts.[/i]
 
-Cooldown 900s for the whole guild, separate from Emergency Recall.",
+While the guild master is in the world, every guild member and their bestias within 15 m of them (measured flat) gain +1 STR per level, +5 at Lv. 5. The guild master gains it too. When the guild master plays a bestia, the range counts from that bestia.
+All six auras of the guild come as one buff, Guild Aura, which fades a few seconds after leaving the range.","[i]Wo der Gildenmeister geht, strecken sich die Rücken, und die Hände fassen die Griffe fester.[/i]
+
+Solange der Gildenmeister in der Welt ist, erhalten alle Mitglieder der Gilde und ihre Bestien im Umkreis von 15 m um ihn (flach gemessen) +1 STR je Stufe, +5 auf Stufe 5. Der Gildenmeister selbst ebenfalls. Steuert er eine Bestie, zählt der Abstand zu ihr.
+Alle sechs Auren der Gilde wirken zusammen als eine Stärkung, die Gildenaura; sie endet wenige Sekunden nach Verlassen des Umkreises."
+SKILL_1009_NAME,Sharp Gaze,Scharfer Blick
+SKILL_1009_DESC,"[i]One look from the guild master, and every archer finds the gap in the enemy's armour.[/i]
+
+While the guild master is in the world, every guild member and their bestias within 15 m of them (measured flat) gain +1 DEX per level, +5 at Lv. 5. The guild master gains it too. When the guild master plays a bestia, the range counts from that bestia.
+All six auras of the guild come as one buff, Guild Aura, which fades a few seconds after leaving the range.","[i]Ein Blick des Gildenmeisters, und jeder Schütze findet die Lücke in der Rüstung des Feindes.[/i]
+
+Solange der Gildenmeister in der Welt ist, erhalten alle Mitglieder der Gilde und ihre Bestien im Umkreis von 15 m um ihn (flach gemessen) +1 DEX je Stufe, +5 auf Stufe 5. Der Gildenmeister selbst ebenfalls. Steuert er eine Bestie, zählt der Abstand zu ihr.
+Alle sechs Auren der Gilde wirken zusammen als eine Stärkung, die Gildenaura; sie endet wenige Sekunden nach Verlassen des Umkreises."
+SKILL_1010_NAME,Glorious Wounds,Ruhmreiche Wunden
+SKILL_1010_DESC,"[i]Scars earned at the guild master's side are worn like medals, and nobody wants to be the first to fall.[/i]
+
+While the guild master is in the world, every guild member and their bestias within 15 m of them (measured flat) gain +1 VIT per level, +5 at Lv. 5. The guild master gains it too. When the guild master plays a bestia, the range counts from that bestia.
+All six auras of the guild come as one buff, Guild Aura, which fades a few seconds after leaving the range.","[i]Narben, an der Seite des Gildenmeisters erworben, trägt man wie Orden, und niemand will als Erster fallen.[/i]
+
+Solange der Gildenmeister in der Welt ist, erhalten alle Mitglieder der Gilde und ihre Bestien im Umkreis von 15 m um ihn (flach gemessen) +1 VIT je Stufe, +5 auf Stufe 5. Der Gildenmeister selbst ebenfalls. Steuert er eine Bestie, zählt der Abstand zu ihr.
+Alle sechs Auren der Gilde wirken zusammen als eine Stärkung, die Gildenaura; sie endet wenige Sekunden nach Verlassen des Umkreises."
+SKILL_1011_NAME,Cold Heart,Kaltes Herz
+SKILL_1011_DESC,"[i]Fear drains out of those who stand by the guild master, and their feet grow light.[/i]
+
+While the guild master is in the world, every guild member and their bestias within 15 m of them (measured flat) gain +1 AGI per level, +5 at Lv. 5. The guild master gains it too. When the guild master plays a bestia, the range counts from that bestia.
+All six auras of the guild come as one buff, Guild Aura, which fades a few seconds after leaving the range.","[i]Wer beim Gildenmeister steht, verliert die Angst, und die Füße werden leicht.[/i]
+
+Solange der Gildenmeister in der Welt ist, erhalten alle Mitglieder der Gilde und ihre Bestien im Umkreis von 15 m um ihn (flach gemessen) +1 AGI je Stufe, +5 auf Stufe 5. Der Gildenmeister selbst ebenfalls. Steuert er eine Bestie, zählt der Abstand zu ihr.
+Alle sechs Auren der Gilde wirken zusammen als eine Stärkung, die Gildenaura; sie endet wenige Sekunden nach Verlassen des Umkreises."
+SKILL_1012_NAME,Arcane Accord,Arkaner Einklang
+SKILL_1012_DESC,"[i]Near the guild master, the spells of the whole guild seem to hum in one key.[/i]
+
+While the guild master is in the world, every guild member and their bestias within 15 m of them (measured flat) gain +1 INT per level, +5 at Lv. 5. The guild master gains it too. When the guild master plays a bestia, the range counts from that bestia.
+All six auras of the guild come as one buff, Guild Aura, which fades a few seconds after leaving the range.","[i]In der Nähe des Gildenmeisters scheinen die Zauber der ganzen Gilde in einer Tonart zu summen.[/i]
+
+Solange der Gildenmeister in der Welt ist, erhalten alle Mitglieder der Gilde und ihre Bestien im Umkreis von 15 m um ihn (flach gemessen) +1 INT je Stufe, +5 auf Stufe 5. Der Gildenmeister selbst ebenfalls. Steuert er eine Bestie, zählt der Abstand zu ihr.
+Alle sechs Auren der Gilde wirken zusammen als eine Stärkung, die Gildenaura; sie endet wenige Sekunden nach Verlassen des Umkreises."
+SKILL_1013_NAME,Steadfast Mind,Standhafter Geist
+SKILL_1013_DESC,"[i]A mind that knows whom it follows does not bend to another's will. — Sister Aldra, Letters on Fellowship[/i]
+
+While the guild master is in the world, every guild member and their bestias within 15 m of them (measured flat) gain +1 WIL per level, +5 at Lv. 5. The guild master gains it too. When the guild master plays a bestia, the range counts from that bestia.
+All six auras of the guild come as one buff, Guild Aura, which fades a few seconds after leaving the range.","[i]Ein Geist, der weiß, wem er folgt, beugt sich keinem fremden Willen. — Schwester Aldra, Briefe über die Gemeinschaft[/i]
+
+Solange der Gildenmeister in der Welt ist, erhalten alle Mitglieder der Gilde und ihre Bestien im Umkreis von 15 m um ihn (flach gemessen) +1 WIL je Stufe, +5 auf Stufe 5. Der Gildenmeister selbst ebenfalls. Steuert er eine Bestie, zählt der Abstand zu ihr.
+Alle sechs Auren der Gilde wirken zusammen als eine Stärkung, die Gildenaura; sie endet wenige Sekunden nach Verlassen des Umkreises."
+SKILL_1014_NAME,Fortune's Favor,Gunst des Glücks
+SKILL_1014_DESC,"[i]Luck is a member of the guild too: the coins fall the right way, and the beasts leave more than bones.[/i]
+
+Raises the drop chance of every item a creature drops when a guild member kills it, wherever the member is: chance × (1 + 0.05 × level). Lv. 1: ×1.05, Lv. 5: ×1.25, so a 10% drop becomes 12.5%.
+It counts for the player who dealt the most damage on the side that wins the loot.","[i]Das Glück ist auch Mitglied der Gilde: Die Münzen fallen richtig, und die Bestien lassen mehr zurück als Knochen.[/i]
+
+Erhöht die Beutechance jedes Gegenstands, den eine Kreatur fallen lässt, wenn ein Mitglied der Gilde sie erlegt, wo auch immer es ist: Chance × (1 + 0,05 × Stufe). Stufe 1: × 1,05, Stufe 5: × 1,25; ein Fund mit 10 % wird so zu 12,5 %.
+Es zählt der Spieler, der auf der Seite, die die Beute gewinnt, den meisten Schaden verursacht hat."
+SKILL_1015_NAME,Emergency Move,Eilmarsch
+SKILL_1015_DESC,"[i]A sharp horn call, and the whole guild breaks into a run.[/i]
+
+Every guild member and their bestias within 15 m of the caster, the caster included, move 25% faster for 10 s.
+Cast by the guild master or a rank allowed to use guild skills, at the guild's level.
+Cooldown 60 s, shared by the whole guild.","[i]Ein scharfer Hornstoß, und die ganze Gilde rennt los.[/i]
+
+Alle Mitglieder der Gilde und ihre Bestien im Umkreis von 15 m um den Wirkenden, er selbst eingeschlossen, bewegen sich 10 s lang 25 % schneller.
+Wirken dürfen der Gildenmeister und Ränge, die Gildenfertigkeiten nutzen dürfen, auf der Stufe der Gilde.
+Abklingzeit 60 s, für die ganze Gilde gemeinsam."
+SKILL_1016_NAME,Battle Orders,Schlachtbefehle
+SKILL_1016_DESC,"[i]A commander's shout cuts through the din, and every fighter remembers what they trained for.[/i]
+
+Every guild member and their bestias within 30 m of the caster, the caster included, gain +5 STR, +5 DEX and +5 INT for 180 s.
+Cast by the guild master or a rank allowed to use guild skills, at the guild's level.
+Cooldown 180 s, shared by the whole guild.","[i]Der Ruf eines Anführers durchschneidet den Lärm, und jeder Kämpfer erinnert sich, wofür er geübt hat.[/i]
+
+Alle Mitglieder der Gilde und ihre Bestien im Umkreis von 30 m um den Wirkenden, er selbst eingeschlossen, erhalten 180 s lang +5 STR, +5 DEX und +5 INT.
+Wirken dürfen der Gildenmeister und Ränge, die Gildenfertigkeiten nutzen dürfen, auf der Stufe der Gilde.
+Abklingzeit 180 s, für die ganze Gilde gemeinsam."
+SKILL_1017_NAME,Regeneration,Regeneration
+SKILL_1017_DESC,"[i]Weariness lifts from the guild like morning mist; wounds close and breath comes easy again.[/i]
+
+Every guild member and their bestias within 30 m of the caster, the caster included, regenerate HP, Mana and stamina faster for 60 s.
+Lv. 1: +50%
+Lv. 2: +100%
+Lv. 3: +150%
+Cast by the guild master or a rank allowed to use guild skills, at the guild's level.
+Cooldown 300 s, shared by the whole guild.","[i]Die Müdigkeit hebt sich von der Gilde wie Morgennebel; Wunden schließen sich, und der Atem geht wieder leicht.[/i]
+
+Alle Mitglieder der Gilde und ihre Bestien im Umkreis von 30 m um den Wirkenden, er selbst eingeschlossen, regenerieren 60 s lang schneller HP, Mana und Ausdauer.
+Stufe 1: +50 %
+Stufe 2: +100 %
+Stufe 3: +150 %
+Wirken dürfen der Gildenmeister und Ränge, die Gildenfertigkeiten nutzen dürfen, auf der Stufe der Gilde.
+Abklingzeit 300 s, für die ganze Gilde gemeinsam."
+SKILL_1018_NAME,Restoration,Wiederherstellung
+SKILL_1018_DESC,"[i]A wave of golden light rolls out from the caster, and the guild stands as if the battle had only just begun.[/i]
+
+Every living guild member and their bestias within 30 m of the caster, the caster included, regain 90% of their max HP and max Mana at once. The dead are not raised.
+Cast by the guild master or a rank allowed to use guild skills, at the guild's level.
+Cooldown 180 s, shared by the whole guild.","[i]Eine Welle goldenen Lichts rollt vom Wirkenden aus, und die Gilde steht da, als hätte die Schlacht gerade erst begonnen.[/i]
+
+Alle lebenden Mitglieder der Gilde und ihre Bestien im Umkreis von 30 m um den Wirkenden, er selbst eingeschlossen, erhalten sofort 90 % ihrer maximalen HP und ihres maximalen Manas zurück. Tote werden nicht erweckt.
+Wirken dürfen der Gildenmeister und Ränge, die Gildenfertigkeiten nutzen dürfen, auf der Stufe der Gilde.
+Abklingzeit 180 s, für die ganze Gilde gemeinsam."
+SKILL_1019_NAME,Emergency Recall,Notruf
+SKILL_1019_DESC,"[i]The Empyrite flares, and wherever they are, the guild's members are pulled home through its light.[/i]
+
+Moves every living guild member who is in the world to the caster, spread over the tiles around them; the caster stays where they are. What a member plays right now is moved. The dead stay where they fell.
+Only cast within 500 m of the Empyrite of a Stronghold the guild holds.
+Cast by the guild master or a rank allowed to use guild skills, at the guild's level.
+Cooldown 300 s, shared by the whole guild.","[i]Das Empyrit flammt auf, und wo immer sie sind, werden die Mitglieder der Gilde durch sein Licht nach Hause gezogen.[/i]
+
+Versetzt jedes lebende Mitglied der Gilde, das in der Welt ist, zum Wirkenden, verteilt auf die Felder um ihn; der Wirkende selbst bleibt stehen. Versetzt wird, was das Mitglied gerade steuert. Tote bleiben, wo sie gefallen sind.
+Nur im Umkreis von 500 m um das Empyrit einer Festung wirkbar, die die Gilde hält.
+Wirken dürfen der Gildenmeister und Ränge, die Gildenfertigkeiten nutzen dürfen, auf der Stufe der Gilde.
+Abklingzeit 300 s, für die ganze Gilde gemeinsam."
+SKILL_1020_NAME,Rally to the Banner,Sammeln am Banner
+SKILL_1020_DESC,"[i]The banner snaps in a wind nobody else feels, and the guild steps out of the air around it.[/i]
+
+Moves every living guild member who is in the world, the caster too, to the guild's War Banner, wherever it stands, an enemy Stronghold included. The dead stay where they fell. Needs a planted War Banner.
+War Banner (item): planted by a member whose rank may use guild skills, on a tile up to 5 tiles away, never in a protected zone. It has 1,500 HP and stands for 300 s. A guild has one banner; a new one replaces the old. Only members of other recognised guilds and their bestias can cut it down.
+Cast by the guild master or a rank allowed to use guild skills, at the guild's level.
+Cooldown 900 s, shared by the whole guild. Separate from Emergency Recall.","[i]Das Banner knattert in einem Wind, den sonst niemand spürt, und die Gilde tritt rings um es aus der Luft.[/i]
+
+Versetzt jedes lebende Mitglied der Gilde, das in der Welt ist, den Wirkenden eingeschlossen, zum Kriegsbanner der Gilde, wo immer es steht, auch in einer feindlichen Festung. Tote bleiben, wo sie gefallen sind. Braucht ein gepflanztes Kriegsbanner.
+Kriegsbanner (Gegenstand): wird von einem Mitglied, dessen Rang Gildenfertigkeiten nutzen darf, auf ein Feld bis 5 Felder entfernt gepflanzt, nie in einer Schutzzone. Es hat 1.500 HP und steht 300 s. Eine Gilde hat nur ein Banner; ein neues ersetzt das alte. Nur Mitglieder anderer anerkannter Gilden und deren Bestien können es umhauen.
+Wirken dürfen der Gildenmeister und Ränge, die Gildenfertigkeiten nutzen dürfen, auf der Stufe der Gilde.
+Abklingzeit 900 s, für die ganze Gilde gemeinsam. Unabhängig von Notruf."
 SKILL_1500_NAME,Kindle,Schüren
 SKILL_1500_DESC,"[i]Salt hisses into the gate and the rift drinks it, brighter and hungrier than before. Every world burns in the end; Chaos only gives the fire its due.[/i]
 
