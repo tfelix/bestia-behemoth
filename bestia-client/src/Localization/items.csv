@@ -2391,3 +2391,23 @@ FEAST_PIE,Feast Pie
 FEAST_PIE_DESC,"A great round pie baked for a town's feast, cut in wedges and sold from the temple steps.
 
 Satisfied for 30 min: +1 to every attribute, +10% stamina regeneration."
+VALOR_LAUREL,Valor Feast Laurel
+VALOR_LAUREL_DESC,"A laurel of oak leaves and red ribbon, given by a war god's temple to the most generous at its feast.
+
+Wear it when you choose: the feast blessing of Valor for a Bestia week."
+VIGOR_LAUREL,Vigor Feast Laurel
+VIGOR_LAUREL_DESC,"A laurel of wheat ears and green ribbon, given by a temple to the most generous at its god's feast.
+
+Wear it when you choose: the feast blessing of Vigor for a Bestia week."
+INSIGHT_LAUREL,Insight Feast Laurel
+INSIGHT_LAUREL_DESC,"A laurel of silvered leaves and violet ribbon, given by a temple to the most generous at its god's feast.
+
+Wear it when you choose: the feast blessing of Insight for a Bestia week."
+FORTUNE_LAUREL,Fortune Feast Laurel
+FORTUNE_LAUREL_DESC,"A laurel of vine leaves and golden ribbon, given by a temple to the most generous at its god's feast.
+
+Wear it when you choose: the feast blessing of Fortune for a Bestia week."
+WARD_LAUREL,Ward Feast Laurel
+WARD_LAUREL_DESC,"A laurel of bay leaves and white ribbon, given by a temple to the most generous at its god's feast.
+
+Wear it when you choose: the feast blessing of Ward for a Bestia week."

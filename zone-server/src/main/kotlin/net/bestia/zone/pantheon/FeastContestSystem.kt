@@ -1,8 +1,5 @@
 package net.bestia.zone.pantheon
 
-import net.bestia.zone.battle.StatusEffectService
-import net.bestia.zone.battle.ecs.effects.StatusEffects
-import net.bestia.zone.battle.ecs.status.IsStatusValueDirty
 import net.bestia.zone.chat.ChatSMSG
 import net.bestia.zone.chat.ChatType
 import net.bestia.zone.ecs.core.ComponentClassSet
@@ -15,7 +12,7 @@ import net.bestia.zone.honor.HonorAct
 import net.bestia.zone.honor.HonorService
 import net.bestia.zone.identity.ecs.Master
 import net.bestia.zone.message.OutMessageProcessor
-import net.bestia.zone.pantheon.blessing.PatronBlessing
+import net.bestia.zone.townsfolk.knowledge.ChronicleNames
 import net.bestia.zone.util.EntityId
 import net.bestia.zone.world.WorldService
 import net.bestia.zone.world.settlement.SettlementSiteIndex
@@ -26,15 +23,15 @@ import net.bestia.zone.worldevent.contract.ContributionLedger
 import org.springframework.stereotype.Component
 
 /**
- * Closes each town's offering contest once its feast is over: the three most generous are blessed for a week and
- * honoured by the town, and the town hears their names. A winner who is away when it closes is named but not blessed.
+ * Closes each town's offering contest once its feast is over: the three most generous are sent the god's laurel by
+ * post and honoured by the town, and the town hears their names. Only the world's regard needs the winner present.
  */
 @Component
 class FeastContestSystem(
   private val ledger: ContributionLedger,
   private val clock: BestiaClock,
   private val patrons: TownPatrons,
-  private val statusEffects: StatusEffectService,
+  private val prizes: FeastPrizes,
   private val honor: HonorService,
   private val sites: SettlementSiteIndex,
   private val worldService: WorldService,
@@ -46,7 +43,7 @@ class FeastContestSystem(
   override val after = setOf(SacredWelcomeSystem::class)
 
   override val reads: ComponentClassSet = setOf(Master::class)
-  override val writes: ComponentClassSet = HonorService.WRITES + setOf(StatusEffects::class, IsStatusValueDirty::class)
+  override val writes: ComponentClassSet = HonorService.WRITES
 
   override fun update(world: World, deltaTime: Float) {
     val today = clock.now().absoluteDay.toLong()
@@ -63,20 +60,22 @@ class FeastContestSystem(
   private fun close(world: World, key: ContributionLedger.Key) {
     val settlement = TempleOfferings.settlementOf(key)
     val winners = ledger.sharesOf(key).take(WINNERS).map { it.first }
-    if (winners.isEmpty()) return
+    val patron = patrons.of(settlement)
+    if (winners.isEmpty() || patron == null) return
 
     val online = HashMap<Long, EntityId>()
     world.query(Master::class).each { entity ->
       world.get(entity, Master::class)?.let { online[it.masterId] = entity }
     }
-    val effect = patrons.of(settlement)?.let { DomainCustoms.of(it.domain).blessing.effect }
+    val town = ChronicleNames.placeOf(worldService.generated.world.chronicle, settlement)
+    val theme = DomainCustoms.of(patron.domain).blessing
     for (winner in winners) {
-      val entity = online[winner.masterId] ?: continue
-      effect?.let { statusEffects.applyEffect(world, entity, it, PatronBlessing.FEAST_LEVEL, durationSeconds = WEEK_SECONDS) }
-      honor.recordWith(world, HonorAct.WIN_FEAST_CONTEST, entity, settlement)
+      prizes.send(winner.masterId, theme, town?.let { "The temple of $it" } ?: TEMPLE)
+      honor.changeSettlement(winner.masterId, winner.masterName, settlement, honor.localAmountOf(HonorAct.WIN_FEAST_CONTEST))
+      online[winner.masterId]?.let { honor.rewardGlobal(world, HonorAct.WIN_FEAST_CONTEST, it) }
     }
 
-    val god = patrons.of(settlement)?.let(patrons::godNameOf) ?: return
+    val god = patrons.godNameOf(patron) ?: return
     val centre = centreOf(settlement) ?: return
     val line = "The feast of $god is over. The richest offerings were laid by ${winners.joinToString(", ") { it.masterName }}."
     out.sendToAllPlayersInRange(centre, ChatSMSG(type = ChatType.BROADCAST, text = line))
@@ -96,8 +95,6 @@ class FeastContestSystem(
 
   private companion object {
     const val WINNERS = 3
-
-    /** One Bestia week, in the real seconds a status effect runs for. */
-    const val WEEK_SECONDS = BestiaDateTime.DAYS_PER_WEEK * BestiaDateTime.HOURS_PER_DAY * 3_600.0 / BestiaDateTime.SPEED_FACTOR
+    const val TEMPLE = "The temple"
   }
 }
