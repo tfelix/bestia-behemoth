@@ -460,104 +460,256 @@ Consumes a Blue Mana Crystal. Cooldown 5s.
 
 `+60s/lv` duration
 `+5%/lv` bonus damage of the element",
-SKILL_67_NAME,Suffragium,
-SKILL_67_DESC,"A murmured rite that lightens the burden of spellcasting. Applies to the next spell the
-target casts within 30s. Cooldown 20s.
+SKILL_67_NAME,Suffragium,Suffragium
+SKILL_67_DESC,"[i]The Priest lays two fingers on an ally's brow and murmurs a short prayer, and the next spell rises to their lips already half-formed.[/i]
 
-`-30%` cast time",
-SKILL_68_NAME,Gloria,
-SKILL_68_DESC,"A quiet benediction that lets a crafter's hands find the better cut. Every item the party
-starts crafting while it holds rolls its random stats with better odds. Lasts 90s.
-Cooldown 30s.
+Blesses one ally for 30 s: the next skill they start that has a cast bar gets a 30% shorter cast time. The reduction adds to cast time reductions from gear and other buffs. The first cast bar started uses the blessing up.","[i]Der Priester legt einem Verbündeten zwei Finger auf die Stirn und murmelt ein kurzes Gebet, und der nächste Zauber liegt ihm schon halb geformt auf den Lippen.[/i]
 
-`+15%` chance for every random stat slot and socket",
-SKILL_69_NAME,Status Recovery,
-SKILL_69_DESC,"Clears the mind of a target. Lifts Blind, Confused and Feared in a single rite. Cooldown
-10s.",
-SKILL_70_NAME,Aqua Benedicta,
-SKILL_70_DESC,"The rite of blessing plain water into Holy Water. The Priest must stand in water and fills
-one Empty Bottle. Cast 3s, cooldown 5s.",
-SKILL_71_NAME,Increase AGI,
-SKILL_71_DESC,"Lightens a target's limbs with borrowed haste, quickening step and swing alike.
+Segnet einen Verbündeten für 30 s: Die nächste Fertigkeit mit Wirkzeit, die er beginnt, hat 30 % weniger Wirkzeit. Der Abzug addiert sich zu Wirkzeitverkürzungen durch Ausrüstung und andere Stärkungen. Die erste begonnene Wirkzeit verbraucht den Segen."
+SKILL_68_NAME,Gloria,Gloria
+SKILL_68_DESC,"[i]A hymn of praise hums over the workbench, and every chisel stroke seems to land where the grain wanted it.[/i]
 
-`+15%` movement speed at every level
-`+2/lv` AGI, from +4 at Lv.1
-`+2%/lv` attack speed, from 1% at Lv.1
-`+40s/lv` duration, from 80s at Lv.1",
-SKILL_72_NAME,Kyrie Eleison,
-SKILL_72_DESC,"A shimmering ward that stands between a target and harm for 60s, soaking up hits until it
-gives out. Cooldown 15s.
+Blesses the Priest and every party member within 30 m, with their bestias, for 90 s. Without a party it reaches the Priest and their own bestias. Every item a blessed master or bestia starts crafting rolls each random stat slot and each socket with 15 percentage points more chance.","[i]Ein Lobgesang summt über der Werkbank, und jeder Meißelschlag scheint dort zu landen, wo die Maserung ihn haben wollte.[/i]
 
-`+1/lv` hits absorbed
-`+10%/lv` of the target's max HP absorbed per hit",
-SKILL_73_NAME,Pneuma,
-SKILL_73_DESC,"Lays a veil of still air 3m wide over the ground for 20s. Anything standing in it, friend
-or foe, cannot be hit by arrows, bolts or thrown weapons. Cooldown 10s.",
-SKILL_74_NAME,Signum Crucis,
-SKILL_74_DESC,"Burns a sigil onto a target that pries its guard open, and bites hardest into Demons and
-the Undead. Cooldown 8s.
+Segnet den Priester und jedes Gruppenmitglied im Umkreis von 30 m samt ihren Bestien für 90 s. Ohne Gruppe erreicht der Segen nur den Priester und seine eigenen Bestien. Jeder Gegenstand, den ein gesegneter Meister oder eine gesegnete Bestia herzustellen beginnt, würfelt jeden zufälligen Wertplatz und jeden Sockel mit 15 Prozentpunkten mehr Chance aus."
+SKILL_69_NAME,Status Recovery,Genesung
+SKILL_69_DESC,"[i]A cool hand, a quiet word, and the fog lifts from behind the eyes.[/i]
 
-`-10%/lv` physical DEF
-`-10%/lv` more against Demon and Undead
-`+15s/lv` duration, from 30s at Lv.1",
-SKILL_75_NAME,Holy Light,
-SKILL_75_DESC,"Condenses raw holy mana into a single searing beam of holy damage.
+Removes Blind, Confused and Feared from one ally. Other status effects stay.","[i]Eine kühle Hand, ein leises Wort, und der Nebel hinter den Augen lichtet sich.[/i]
 
-`+10%/lv` MATK, from 110% at Lv.1",
-SKILL_76_NAME,Demon Bane,
-SKILL_76_DESC,"Years spent studying the weak points of the unholy pay off - every strike against a Demon
-or Undead lands harder, and what they strike back with lands softer.
+Entfernt Geblendet, Verwirrt und Verängstigt von einem Verbündeten. Andere Zustände bleiben."
+SKILL_70_NAME,Aqua Benedicta,Aqua Benedicta
+SKILL_70_DESC,"[i]Knee-deep in the stream, the Priest holds a bottle under the surface and speaks the old blessing until the water inside glows faintly.[/i]
 
-`+5%/lv` damage against Demon and Undead Bestias
-`-6%/lv` damage taken from Demon and Undead Bestias",
-SKILL_77_NAME,Aspersio,
-SKILL_77_DESC,"Anoints a weapon with Holy Water, so its strikes carry the holy element. It replaces an
-Endow. Consumes one Holy Water. Cooldown 10s.
+Turns one Empty Bottle into one Holy Water, the reagent of Aspersio. The Priest must stand in water when the cast starts and still when it ends.","[i]Knietief im Bach hält der Priester eine Flasche unter die Oberfläche und spricht den alten Segen, bis das Wasser darin schwach leuchtet.[/i]
 
-`+60s/lv` duration",
-SKILL_78_NAME,Turn Undead,
-SKILL_78_DESC,"A judgment of pure holy mana that punches through armor. Against an Undead target it can
-end its existence outright, more likely the more it is wounded. The damage is that of a Holy
-Light of the same level. Cooldown 5s.
+Macht aus einer leeren Flasche ein Weihwasser, das Reagenz von Aspersio. Der Priester muss zu Beginn der Wirkzeit im Wasser stehen und an ihrem Ende noch immer."
+SKILL_71_NAME,Increase AGI,AGI-Steigerung
+SKILL_71_DESC,"[i]Borrowed haste settles into the target's legs like a spring breeze, and step and swing alike come quicker.[/i]
 
-`+16%/lv` base chance to destroy an Undead, from 8% at Lv.1",
-SKILL_79_NAME,Lex Aeterna,
-SKILL_79_DESC,"Marks a single target so that the very next hit it takes lands twice as hard. The mark
-lasts 20s. Cooldown 15s.",
-SKILL_80_NAME,Magnificat,
-SKILL_80_DESC,"A hymn of thanksgiving that quickens the natural recovery of the party for 90s. Cooldown
-60s.
+Hastens one ally. Movement speed is +15% at every level and multiplies with other speed bonuses.
 
-`+10%/lv` HP and mana regeneration",
-SKILL_81_NAME,Magnus Exorcismus,
-SKILL_81_DESC,"A pillar of holy mana erupts 7m wide around the target spot. For 15s a holy wave sears
-every foe caught in it every 3s, and Demons and the Undead worst of all. Cooldown 30s.
+[table=4]
+[cell][b]Lv.[/b][/cell][cell][b]AGI[/b][/cell][cell][b]Attack speed[/b][/cell][cell][b]Duration[/b][/cell]
+[cell]1[/cell][cell]+4[/cell][cell]+1%[/cell][cell]80 s[/cell]
+[cell]2[/cell][cell]+6[/cell][cell]+3%[/cell][cell]120 s[/cell]
+[cell]3[/cell][cell]+8[/cell][cell]+5%[/cell][cell]160 s[/cell]
+[/table]","[i]Geliehene Eile legt sich wie eine Frühlingsbrise in die Beine des Ziels, und Schritt wie Hieb kommen schneller.[/i]
 
-`+15%/lv` MATK per wave, from 115% at Lv.1
-`+10%/lv` extra against Demon and Undead",
-SKILL_82_NAME,Sanctuary,
-SKILL_82_DESC,"Consecrates a patch of ground 5m wide for 30s. Every second it heals allies standing in
-it, and burns Demons and the Undead for the same share of the Priest's own max HP.
-Cooldown 30s.
+Beschleunigt einen Verbündeten. Die Bewegungsgeschwindigkeit steigt auf jeder Stufe um 15 % und multipliziert sich mit anderen Tempoboni.
 
-`+5%/lv` max HP healed per second",
-SKILL_83_NAME,Resurrection,
-SKILL_83_DESC,"Calls a fallen Bestia or Master back over the threshold with 30% of their HP. Can not be
-used on the caster. Cooldown 10min.",
-SKILL_84_NAME,Endure,
-SKILL_84_DESC,"A warrior's steadied breath - the body keeps mending itself even in the thick of a fight.
-HP and mana regeneration does not stop during combat.",
-SKILL_85_NAME,Iron Skin,
-SKILL_85_DESC,"Hide toughened by nothing more than sheer stubbornness. Unlike Magic Armor it costs no
-mana, but the reduction is more modest.
+[table=4]
+[cell][b]St.[/b][/cell][cell][b]AGI[/b][/cell][cell][b]Angriffstempo[/b][/cell][cell][b]Dauer[/b][/cell]
+[cell]1[/cell][cell]+4[/cell][cell]+1 %[/cell][cell]80 s[/cell]
+[cell]2[/cell][cell]+6[/cell][cell]+3 %[/cell][cell]120 s[/cell]
+[cell]3[/cell][cell]+8[/cell][cell]+5 %[/cell][cell]160 s[/cell]
+[/table]"
+SKILL_72_NAME,Kyrie Eleison,Kyrie Eleison
+SKILL_72_DESC,"[i]A pane of shimmering light hangs before the target and takes the edge off every blow that falls on it, until it cracks.[/i]
 
-`-3%/lv` physical damage taken",
-SKILL_86_NAME,Magic Armor,
-SKILL_86_DESC,"A shimmering ward of raw mana wrapped around the caster for 5min, turning aside blade and
-spell alike. Each hit costs 2% of the current mana, and the ward ends when mana drops
-below 20%. Cooldown 10s.
+Raises a ward on one ally for 60 s. Each of the next hits the ally takes, blow or spell, is reduced by a fixed share of the ally's max HP at the moment of casting. The ward ends after its last hit or when the time runs out. Burn and poison ticks pass through and do not use it up. Recasting replaces the ward with a fresh one.
 
-`-10%/lv` damage taken",
+Lv. 1: 1 hit, 10% of max HP soaked
+Lv. 2: 2 hits, 20% of max HP soaked each
+Lv. 3: 3 hits, 30% of max HP soaked each","[i]Eine Scheibe aus schimmerndem Licht schwebt vor dem Ziel und nimmt jedem Schlag die Schärfe, bis sie zerspringt.[/i]
+
+Errichtet für 60 s einen Schild auf einem Verbündeten. Jeder seiner nächsten Treffer, Schlag oder Zauber, wird um einen festen Anteil der maximalen HP verringert, die der Verbündete beim Wirken hat. Der Schild endet nach seinem letzten Treffer oder wenn die Zeit abläuft. Brand- und Giftschaden geht hindurch und verbraucht ihn nicht. Erneutes Wirken ersetzt den Schild durch einen frischen.
+
+Stufe 1: 1 Treffer, 10 % der max. HP abgefangen
+Stufe 2: 2 Treffer, je 20 % der max. HP abgefangen
+Stufe 3: 3 Treffer, je 30 % der max. HP abgefangen"
+SKILL_73_NAME,Pneuma,Pneuma
+SKILL_73_DESC,"[i]The air over the spot goes utterly still; arrows that enter it lose their flight and drop harmlessly to the grass.[/i]
+
+Lays still air over the target area for 20 s. Everyone standing in it, friend or foe, is Sheltered: every ranged physical attack at them, such as arrows, bolts and thrown weapons, misses. Spells and melee attacks pass through. Sheltered fades 2 s after leaving the area.","[i]Die Luft über der Stelle wird vollkommen still; Pfeile, die hineinfliegen, verlieren ihren Schwung und fallen harmlos ins Gras.[/i]
+
+Legt für 20 s stille Luft über die Zielfläche. Wer darin steht, Freund oder Feind, ist Abgeschirmt: Jeder physische Fernangriff auf ihn, etwa Pfeile, Bolzen und Wurfwaffen, verfehlt. Zauber und Nahkampfangriffe gehen hindurch. Abgeschirmt endet 2 s nach Verlassen der Fläche."
+SKILL_74_NAME,Signum Crucis,Signum Crucis
+SKILL_74_DESC,"[i]A sigil of light burns into the target's armor and the guard behind it sags; the unholy writhe beneath it.[/i]
+
+Marks one foe with a sigil that cuts its physical DEF, soft and hard. Demons and the Undead, by kind or by element, lose twice as much. Magic defense is untouched.
+
+[table=4]
+[cell][b]Lv.[/b][/cell][cell][b]DEF cut[/b][/cell][cell][b]Demon / Undead[/b][/cell][cell][b]Duration[/b][/cell]
+[cell]1[/cell][cell]10%[/cell][cell]20%[/cell][cell]30 s[/cell]
+[cell]2[/cell][cell]20%[/cell][cell]40%[/cell][cell]45 s[/cell]
+[cell]3[/cell][cell]30%[/cell][cell]60%[/cell][cell]60 s[/cell]
+[/table]","[i]Ein Siegel aus Licht brennt sich in die Rüstung des Ziels, und die Deckung dahinter sackt ein; das Unheilige windet sich darunter.[/i]
+
+Zeichnet einen Feind mit einem Siegel, das seine physische DEF senkt, weiche wie harte. Dämonen und Untote, nach Art oder Element, verlieren doppelt so viel. Die magische Verteidigung bleibt unberührt.
+
+[table=4]
+[cell][b]St.[/b][/cell][cell][b]DEF-Abzug[/b][/cell][cell][b]Dämon / Untot[/b][/cell][cell][b]Dauer[/b][/cell]
+[cell]1[/cell][cell]10 %[/cell][cell]20 %[/cell][cell]30 s[/cell]
+[cell]2[/cell][cell]20 %[/cell][cell]40 %[/cell][cell]45 s[/cell]
+[cell]3[/cell][cell]30 %[/cell][cell]60 %[/cell][cell]60 s[/cell]
+[/table]"
+SKILL_75_NAME,Holy Light,Heiliges Licht
+SKILL_75_DESC,"[i]Holy mana gathers in the Priest's open palm and leaves it as a single searing beam.[/i]
+
+Strikes one foe with holy magic damage. MDEF reduces it and the target's element weighs it.
+
+Lv. 1: 110% MATK
+Lv. 2: 120% MATK
+Lv. 3: 130% MATK
+Lv. 4: 140% MATK
+Lv. 5: 150% MATK","[i]Heiliges Mana sammelt sich in der offenen Hand des Priesters und verlässt sie als einzelner, sengender Strahl.[/i]
+
+Trifft einen Feind mit heiligem magischem Schaden. MDEF verringert ihn, das Element des Ziels gewichtet ihn.
+
+Stufe 1: 110 % MATK
+Stufe 2: 120 % MATK
+Stufe 3: 130 % MATK
+Stufe 4: 140 % MATK
+Stufe 5: 150 % MATK"
+SKILL_76_NAME,Demon Bane,Dämonenbann
+SKILL_76_DESC,"[i]Learn where the dead are stitched together, and you need not strike hard, only true. — Sister Maud, Litany of the Long Watch[/i]
+
+Passive. The Priest deals more damage to Demons and the Undead, by kind or by element, and takes less from them. A master is never counted as one. Burn and poison ticks are not affected.
+
+[table=3]
+[cell][b]Lv.[/b][/cell][cell][b]Damage dealt[/b][/cell][cell][b]Damage taken[/b][/cell]
+[cell]1[/cell][cell]+5%[/cell][cell]-6%[/cell]
+[cell]2[/cell][cell]+10%[/cell][cell]-12%[/cell]
+[cell]3[/cell][cell]+15%[/cell][cell]-18%[/cell]
+[cell]4[/cell][cell]+20%[/cell][cell]-24%[/cell]
+[cell]5[/cell][cell]+25%[/cell][cell]-30%[/cell]
+[/table]","[i]Lerne, wo die Toten zusammengenäht sind, dann musst du nicht hart zuschlagen, nur genau. — Schwester Maud, Litanei der langen Wacht[/i]
+
+Passiv. Der Priester verursacht mehr Schaden an Dämonen und Untoten, nach Art oder Element, und erleidet weniger von ihnen. Ein Meister zählt nie dazu. Brand- und Giftschaden bleibt unverändert.
+
+[table=3]
+[cell][b]St.[/b][/cell][cell][b]Verursachter Schaden[/b][/cell][cell][b]Erlittener Schaden[/b][/cell]
+[cell]1[/cell][cell]+5 %[/cell][cell]-6 %[/cell]
+[cell]2[/cell][cell]+10 %[/cell][cell]-12 %[/cell]
+[cell]3[/cell][cell]+15 %[/cell][cell]-18 %[/cell]
+[cell]4[/cell][cell]+20 %[/cell][cell]-24 %[/cell]
+[cell]5[/cell][cell]+25 %[/cell][cell]-30 %[/cell]
+[/table]"
+SKILL_77_NAME,Aspersio,Aspersio
+SKILL_77_DESC,"[i]The Priest sprinkles holy water along the blade, and where it runs the steel takes on a pale, steady shine.[/i]
+
+Anoints one ally's weapon: their attacks strike with the Holy element. Consumes one Holy Water. A weapon holds one element, so Aspersio removes an Endow on it, and a later Endow removes Aspersio.
+
+Lv. 1: 60 s
+Lv. 2: 120 s
+Lv. 3: 180 s","[i]Der Priester sprengt Weihwasser über die Klinge, und wo es entlangläuft, nimmt der Stahl einen blassen, ruhigen Glanz an.[/i]
+
+Salbt die Waffe eines Verbündeten: Seine Angriffe treffen mit dem Element Heilig. Verbraucht ein Weihwasser. Eine Waffe trägt nur ein Element, darum entfernt Aspersio eine Elementverzauberung (etwa durch Endow), und eine spätere Verzauberung entfernt Aspersio.
+
+Stufe 1: 60 s
+Stufe 2: 120 s
+Stufe 3: 180 s"
+SKILL_78_NAME,Turn Undead,Untote vertreiben
+SKILL_78_DESC,"[i]The Priest raises a hand and speaks the word of judgment, and the dead remember that they are dead.[/i]
+
+Strikes one foe with holy magic damage that ignores MDEF, as a Holy Light of the same level. Against an Undead, by kind or by element, that is not a boss, it may instead destroy the target outright.
+
+Destroy chance in % = base + BaseLv / 10 + INT / 10 + WIL / 10 + 20 × share of HP the target has lost
+
+Lv. 1: base 8%, otherwise 110% MATK
+Lv. 2: base 24%, otherwise 120% MATK
+Lv. 3: base 40%, otherwise 130% MATK","[i]Der Priester hebt die Hand und spricht das Wort des Gerichts, und die Toten erinnern sich, dass sie tot sind.[/i]
+
+Trifft einen Feind mit heiligem magischem Schaden, der MDEF ignoriert, wie ein Heiliges Licht derselben Stufe. Gegen einen Untoten, nach Art oder Element, der kein Boss ist, kann es das Ziel stattdessen sofort vernichten.
+
+Vernichtungschance in % = Basis + BaseLv / 10 + INT / 10 + WIL / 10 + 20 × verlorener Anteil der HP des Ziels
+
+Stufe 1: Basis 8 %, sonst 110 % MATK
+Stufe 2: Basis 24 %, sonst 120 % MATK
+Stufe 3: Basis 40 %, sonst 130 % MATK"
+SKILL_79_NAME,Lex Aeterna,Lex Aeterna
+SKILL_79_DESC,"[i]A seal of law glows on the foe's chest, patient as a ledger; the next blow to land is written down twice.[/i]
+
+Marks one foe for 20 s. The next hit it takes, blow or spell, deals double damage and spends the mark. Burn and poison ticks do not count.","[i]Ein Siegel des Gesetzes glüht auf der Brust des Feindes, geduldig wie ein Kassenbuch; der nächste Treffer wird doppelt verbucht.[/i]
+
+Zeichnet einen Feind für 20 s. Der nächste Treffer, den er erleidet, Schlag oder Zauber, verursacht doppelten Schaden und verbraucht das Zeichen. Brand- und Giftschaden zählt nicht."
+SKILL_80_NAME,Magnificat,Magnificat
+SKILL_80_DESC,"[i]The hymn of thanksgiving carries across the field, and tired allies breathe easier with every verse.[/i]
+
+Blesses the Priest and every party member within 30 m, with their bestias, for 90 s: faster HP and mana regeneration. Without a party it reaches the Priest and their own bestias.
+
+Lv. 1: +10% HP and mana regeneration
+Lv. 2: +20% HP and mana regeneration
+Lv. 3: +30% HP and mana regeneration","[i]Der Dankgesang trägt über das Feld, und müde Verbündete atmen mit jeder Strophe leichter.[/i]
+
+Segnet den Priester und jedes Gruppenmitglied im Umkreis von 30 m samt ihren Bestien für 90 s: schnellere HP- und Mana-Regeneration. Ohne Gruppe erreicht der Segen nur den Priester und seine eigenen Bestien.
+
+Stufe 1: +10 % HP- und Mana-Regeneration
+Stufe 2: +20 % HP- und Mana-Regeneration
+Stufe 3: +30 % HP- und Mana-Regeneration"
+SKILL_81_NAME,Magnus Exorcismus,Magnus Exorcismus
+SKILL_81_DESC,"[i]A pillar of white fire splits the ground, and wave after wave of holy light rolls out from it.[/i]
+
+Raises a pillar of holy mana at the target spot for 15 s. Every 3 s, five waves in all, it deals holy damage to every foe inside. The target's element weighs it, MDEF does not reduce it. Demons and the Undead, by kind or by element, take extra. Masters and owned bestias are never hit. The damage is fixed from the Priest's MATK when the pillar rises.
+
+Lv. 1: 115% MATK per wave, +10% against Demon and Undead
+Lv. 2: 130% MATK per wave, +20% against Demon and Undead
+Lv. 3: 145% MATK per wave, +30% against Demon and Undead","[i]Eine Säule aus weißem Feuer spaltet den Boden, und Welle um Welle heiligen Lichts rollt von ihr aus.[/i]
+
+Lässt für 15 s eine Säule aus heiligem Mana auf der Zielstelle aufsteigen. Alle 3 s, insgesamt fünf Wellen, verursacht sie heiligen Schaden an jedem Feind darin. Das Element des Ziels gewichtet ihn, MDEF verringert ihn nicht. Dämonen und Untote, nach Art oder Element, erleiden zusätzlichen Schaden. Meister und eigene Bestien werden nie getroffen. Der Schaden steht fest, sobald die Säule aufsteigt, berechnet aus dem MATK des Priesters.
+
+Stufe 1: 115 % MATK pro Welle, +10 % gegen Dämon und Untot
+Stufe 2: 130 % MATK pro Welle, +20 % gegen Dämon und Untot
+Stufe 3: 145 % MATK pro Welle, +30 % gegen Dämon und Untot"
+SKILL_82_NAME,Sanctuary,Heiligtum
+SKILL_82_DESC,"[i]The ground turns warm and golden; the wounded who stand on it mend, and the unholy blister.[/i]
+
+Consecrates the target area for 30 s. Every second it heals each master and owned bestia standing in it by a share of their own max HP. Demons and the Undead inside, by kind or by element, take holy damage of the same share of the Priest's max HP, weighed by their element. Other foes are left alone.
+
+Lv. 1: 5% per second
+Lv. 2: 10% per second
+Lv. 3: 15% per second","[i]Der Boden wird warm und golden; die Verwundeten, die darauf stehen, heilen, und das Unheilige wirft Blasen.[/i]
+
+Weiht die Zielfläche für 30 s. Jede Sekunde heilt sie jeden Meister und jede eigene Bestia darin um einen Anteil ihrer eigenen maximalen HP. Dämonen und Untote darin, nach Art oder Element, erleiden heiligen Schaden in Höhe desselben Anteils der maximalen HP des Priesters, gewichtet nach ihrem Element. Andere Feinde bleiben unberührt.
+
+Stufe 1: 5 % pro Sekunde
+Stufe 2: 10 % pro Sekunde
+Stufe 3: 15 % pro Sekunde"
+SKILL_83_NAME,Resurrection,Auferstehung
+SKILL_83_DESC,"[i]""Not yet,"" the Priest tells the fallen, and the light that left them turns back at the door.[/i]
+
+Raises a fallen master or bestia where it lies, with 30% of its max HP. Refused on the caster and on the living before any mana or cooldown is spent.","[i]„Noch nicht“, sagt der Priester zu dem Gefallenen, und das Licht, das ihn verlassen hat, kehrt an der Schwelle um.[/i]
+
+Erweckt einen gefallenen Meister oder eine gefallene Bestia dort, wo sie liegen, mit 30 % ihrer maximalen HP. Auf den Priester selbst und auf Lebende wird die Fertigkeit verweigert, bevor Mana oder Abklingzeit verbraucht werden."
+SKILL_84_NAME,Endure,Durchhalten
+SKILL_84_DESC,"[i]A soldier who waits for the fight to end before he breathes will not see it end. — Captain Rhosk, Drill of the Ninth Wall[/i]
+
+Passive. HP and mana keep regenerating in combat, where they would otherwise stop.","[i]Ein Soldat, der mit dem Atmen wartet, bis der Kampf vorbei ist, wird sein Ende nicht erleben. — Hauptmann Rhosk, Drill der Neunten Mauer[/i]
+
+Passiv. HP und Mana regenerieren sich im Kampf weiter, wo sie sonst stillstehen."
+SKILL_85_NAME,Iron Skin,Eisenhaut
+SKILL_85_DESC,"[i]Years of bruises have left the warrior's hide as tough as boiled leather; a blade that should bite merely glances off.[/i]
+
+Passive. Less physical damage taken, at no cost to keep up.
+
+Lv. 1: -3% physical damage taken
+Lv. 2: -6% physical damage taken
+Lv. 3: -9% physical damage taken
+Lv. 4: -12% physical damage taken
+Lv. 5: -15% physical damage taken","[i]Jahre voller Prellungen haben die Haut des Kriegers zäh wie gesottenes Leder gemacht; eine Klinge, die beißen sollte, gleitet nur ab.[/i]
+
+Passiv. Weniger erlittener physischer Schaden, ohne laufende Kosten.
+
+Stufe 1: -3 % erlittener physischer Schaden
+Stufe 2: -6 % erlittener physischer Schaden
+Stufe 3: -9 % erlittener physischer Schaden
+Stufe 4: -12 % erlittener physischer Schaden
+Stufe 5: -15 % erlittener physischer Schaden"
+SKILL_86_NAME,Magic Armor,Magische Rüstung
+SKILL_86_DESC,"[i]Raw mana wraps the warrior like a second skin, flaring blue wherever blade or spell strikes it.[/i]
+
+Wraps the caster in a ward for 5 min that reduces the damage of every blow and spell. Each hit costs 2% of the current mana, at least 1, and the ward breaks once mana falls below 20% of max. Burn and poison ticks neither drain it nor are reduced.
+
+Lv. 1: -10% damage taken
+Lv. 2: -20% damage taken
+Lv. 3: -30% damage taken","[i]Rohes Mana umhüllt den Krieger wie eine zweite Haut und flammt blau auf, wo immer Klinge oder Zauber ihn treffen.[/i]
+
+Hüllt den Anwender für 5 min in einen Schild, der den Schaden jedes Schlags und Zaubers verringert. Jeder Treffer kostet 2 % des aktuellen Manas, mindestens 1, und der Schild bricht, sobald das Mana unter 20 % des Maximums fällt. Brand- und Giftschaden zehrt nicht an ihm und wird nicht verringert.
+
+Stufe 1: -10 % erlittener Schaden
+Stufe 2: -20 % erlittener Schaden
+Stufe 3: -30 % erlittener Schaden"
 SKILL_87_NAME,Ice Bolt,
 SKILL_87_DESC,"A shard of hardened cold flung at a single target - the water-elemental counterpart to
 Fire Bolt.
@@ -1119,70 +1271,174 @@ SKILL_1020_DESC,"Members may plant a War Banner. Casting the skill calls every m
 banner - even into an enemy Stronghold. Enemies can cut the banner down.
 
 Cooldown 900s for the whole guild, separate from Emergency Recall.",
-SKILL_1500_NAME,Kindle,
-SKILL_1500_DESC,"The Order of Chaos feeds a rift at its gate. The rift grows stronger and reaches its collapse an hour sooner.
-Only cast with the charge of a ritual. Cooldown 60s.
+SKILL_1500_NAME,Kindle,Schüren
+SKILL_1500_DESC,"[i]Salt hisses into the gate and the rift drinks it, brighter and hungrier than before. Every world burns in the end; Chaos only gives the fire its due.[/i]
 
-`+5%` of the rift's mana per Kindle
+Order of Chaos, rank 1.
+Feeds the open rift behind the targeted gate: its gathered mana grows by 5%, and it reaches its next stages and its collapse 1 real hour sooner. Kindled during the seal window, it can collapse before anyone seals it.
+Needs a ritual charge, which the cast spends. Refused while the rift is tempered.
+Uses up one Rift Salt.
+Deed: 4 points for you and your Order. When a kindled rift collapses, your Order earns 10 more.","[i]Salz zischt ins Tor, und der Riss trinkt es, heller und hungriger als zuvor. Jede Welt verbrennt am Ende; das Chaos gibt dem Feuer nur, was ihm zusteht.[/i]
 
-Uses up one Rift Salt.",
-SKILL_1501_NAME,Temper,
-SKILL_1501_DESC,"The Order of the Circle holds a rift still at its gate. For 8 hours its stage and its collapse wait, and
-nobody can seal or kindle it. A strong Dispel lifts it early. A rift once tempered dissolves at its end
-instead of collapsing. Only cast with the charge of a ritual. Cooldown 60s.
+Orden des Chaos, Rang 1.
+Nährt den offenen Riss hinter dem anvisierten Risstor: Sein gesammeltes Mana wächst um 5 %, und er erreicht seine nächsten Phasen und seinen Zusammenbruch 1 Stunde Echtzeit früher. Im Siegelfenster geschürt, kann er zusammenbrechen, bevor ihn jemand versiegelt.
+Braucht eine Ritualladung, die der Zauber verbraucht. Verweigert, solange der Riss gezügelt ist.
+Verbraucht ein Risssalz.
+Tat: 4 Punkte für dich und deinen Orden. Bricht ein geschürter Riss zusammen, erhält dein Orden 10 weitere."
+SKILL_1501_NAME,Temper,Zügeln
+SKILL_1501_DESC,"[i]The Circle lays its measure on the gate, and the rift's clock stops mid-beat, neither hastened nor sealed before its proper hour.[/i]
 
-Uses up one Rift Salt.",
-SKILL_1502_NAME,Measure,
-SKILL_1502_DESC,"The Order of the Circle reads the mana on the spot, not just how it feels but exactly how much there is.
-Needs rank 2 in the Circle. Cooldown 10s.",
-SKILL_1503_NAME,Scent the Wound,
-SKILL_1503_DESC,"The Order of Chaos smells the wounds of the world: every seal stone and every rift knot in the province shows
-for two minutes. Needs rank 3 in Chaos. Cooldown 60s.",
-SKILL_1504_NAME,Rally,
-SKILL_1504_DESC,"Calls the Order to where you stand. The spot shows on every member's map for one hour, until another member
-rallies. Needs rank 3 in any Order. Cooldown 600s.",
-SKILL_1505_NAME,Unbind,
-SKILL_1505_DESC,"The Order of Chaos breaks a seal stone. The mana its rift gathered spills over the land around it. Aim at
-the stone. Needs rank 4 in Chaos. Cooldown 30min.
+Order of the Circle, rank 1.
+Puts the open rift behind the targeted gate into stasis for 8 real hours: its stage and its collapse wait, though it keeps drawing mana from the land. Nobody can seal or kindle it while the stasis holds. Casting Temper again starts the 8 hours anew.
+A Dispel that beats the Temper's Potency lifts the stasis early.
+A rift that was ever tempered dissolves at its end instead of collapsing: its mana goes back thinly over all the land it drew from, and Chaos earns no collapse bonus for it.
+Needs a ritual charge, which the cast spends.
+Uses up one Rift Salt.
+Deed: 3 points for you and your Order, then 3 for your Order every further real hour the stasis holds, doubled where a rival Order did deeds in the province this week.","[i]Der Kreis legt sein Maß an das Tor, und die Uhr des Risses hält mitten im Schlag inne, weder beschleunigt noch versiegelt vor ihrer Stunde.[/i]
 
-Uses up one Sigil Shard.",
-SKILL_1506_NAME,Bulwark,
-SKILL_1506_DESC,"The Order of Eternity holds a rift's seal window open 15 minutes longer, once per window. Cast it at the
-gate while the window is open. Needs rank 4 in Eternity. Cooldown 300s.
+Orden des Kreises, Rang 1.
+Versetzt den offenen Riss hinter dem anvisierten Risstor für 8 Stunden Echtzeit in Stase: Seine Phase und sein Zusammenbruch warten, doch er zieht weiter Mana aus dem Land. Solange die Stase hält, kann ihn niemand versiegeln oder schüren. Erneutes Zügeln beginnt die 8 Stunden von vorn.
+Ein Bannen, dessen Wirkkraft die des Zügelns übertrifft, hebt die Stase vorzeitig auf.
+Ein Riss, der je gezügelt wurde, löst sich an seinem Ende auf, statt zusammenzubrechen: Sein Mana kehrt dünn über das ganze Land zurück, aus dem er es zog, und das Chaos erhält keinen Bonus für einen Zusammenbruch.
+Braucht eine Ritualladung, die der Zauber verbraucht.
+Verbraucht ein Risssalz.
+Tat: 3 Punkte für dich und deinen Orden, danach 3 für deinen Orden in jeder weiteren Stunde Echtzeit, die die Stase hält, doppelt, wo ein rivalisierender Orden diese Woche Taten in der Provinz vollbracht hat."
+SKILL_1502_NAME,Measure,Messen
+SKILL_1502_DESC,"[i]""Chaos feels the flood and Eternity fears it. We take its measure, to the last drop.""
+— Archivist Tamsin Vell, The Circle's Ledger[/i]
 
-Uses up one Sigil Shard.",
-SKILL_1507_NAME,Temple Road,
-SKILL_1507_DESC,Takes you back to your Order's nearest temple. Needs rank 2 in any Order. Cooldown 60min.,
-SKILL_1508_NAME,Flux Rite,
-SKILL_1508_DESC,"The Order of Chaos raises the mana of the land around its temple. Cast at your Order's temple, with the
-charge of a ritual. Needs rank 2 in Chaos. Cooldown 60min.",
-SKILL_1509_NAME,Quiet Rite,
-SKILL_1509_DESC,"The Order of Eternity lowers the mana of the land around its temple. Cast at your Order's temple, with the
-charge of a ritual. Needs rank 2 in Eternity. Cooldown 60min.",
-SKILL_1510_NAME,Counterweight,
-SKILL_1510_DESC,"The Order of the Circle moves the mana of the land around its temple toward the band, up where it is low and
-down where it is high. Cast at your Order's temple, with the charge of a ritual. Needs rank 3 in the Circle.
-Cooldown 60min.",
-SKILL_1511_NAME,Read the Flux,
-SKILL_1511_DESC,"Reads the mana of the land around your Order's temple, exactly. Cast at your Order's temple. Needs rank 1 in
-any Order. Cooldown 30s.
+Order of the Circle, rank 2.
+Reads the mana where you stand: its exact percentage and its tier. The reading marks your map for 30 seconds.","[i]„Das Chaos fühlt die Flut, die Ewigkeit fürchtet sie. Wir nehmen ihr Maß, bis auf den letzten Tropfen.“
+— Archivarin Tamsin Vell, Das Hauptbuch des Kreises[/i]
 
-Uses up one Seer's Candle.",
-SKILL_1512_NAME,Vigil,
-SKILL_1512_DESC,"The Order of Eternity keeps watch: every open rift in the temple's province shows for two minutes, and how often
-Chaos kindled it. Cast at your Order's temple. Needs rank 3 in Eternity. Cooldown 60s.
+Orden des Kreises, Rang 2.
+Liest das Mana dort, wo du stehst: seinen genauen Prozentwert und seine Einstufung. Die Messung steht 30 Sekunden lang auf deiner Karte."
+SKILL_1503_NAME,Scent the Wound,Wunden wittern
+SKILL_1503_DESC,"[i]Chaos breathes in and smells the world's old scars: the cold ache of seal stones, the sweet rot of knots still gathering.[/i]
 
-Uses up one Seer's Candle.",
-SKILL_1513_NAME,World Gauge,
-SKILL_1513_DESC,"Shows where the world stands against its life span, and how all three Orders do in this Covenant week. Cast at
-your Order's citadel. Needs rank 4 in any Order. Cooldown 60s.
+Order of Chaos, rank 3.
+Marks every seal stone and every rift knot (a rift still gathering, not yet open) of the province you stand in on your map for 2 minutes.","[i]Das Chaos atmet ein und riecht die alten Narben der Welt: den kalten Schmerz der Siegelsteine, die süße Fäulnis der Knoten, die noch sammeln.[/i]
 
-Uses up one Seer's Candle.",
-SKILL_1514_NAME,True Hour,
-SKILL_1514_DESC,"The Order of the Circle reads the World Gauge anywhere, without a citadel near. Needs rank 4 in the Circle.
-Cooldown 300s.
+Orden des Chaos, Rang 3.
+Markiert 2 Minuten lang jeden Siegelstein und jeden Rissknoten (einen Riss, der noch sammelt und sich nicht geöffnet hat) der Provinz, in der du stehst, auf deiner Karte."
+SKILL_1504_NAME,Rally,Sammelruf
+SKILL_1504_DESC,"[i]A sign flares on every sworn map at once, and wherever they are, the Order's faithful turn toward it.[/i]
 
-Uses up one Seer's Candle.",
+Every Order, rank 3.
+Marks where you stand on the map of every member of your Order, with your name, for 1 real hour or until another member rallies. Each member is told the direction and distance in chat, also one who logs in during that hour.","[i]Auf jeder Karte der Eingeschworenen flammt zugleich ein Zeichen auf, und wo immer sie sind, wenden sich die Getreuen des Ordens ihm zu.[/i]
+
+Jeder Orden, Rang 3.
+Markiert deinen Standort mit deinem Namen auf der Karte jedes Mitglieds deines Ordens, 1 Stunde Echtzeit lang oder bis ein anderes Mitglied zum Sammeln ruft. Jedes Mitglied erfährt Richtung und Entfernung im Chat, auch wer sich in dieser Stunde erst anmeldet."
+SKILL_1505_NAME,Unbind,Entsiegeln
+SKILL_1505_DESC,"[i]A sliver of sigil glass in the seam, one word of unmaking, and the stone that held a wound shut splits wide.[/i]
+
+Order of Chaos, rank 4; needs your Order's citadel standing.
+Aim at a seal stone: the nearest one within 3 tiles of the spot breaks. The mana its rift gathered spills over the land within 300 m.
+With no stone there, the cast and the Sigil Shard are spent for nothing.
+Uses up one Sigil Shard.
+Deed: 5 points for you and your Order.","[i]Ein Splitter Siegelglas in die Fuge, ein Wort der Auflösung, und der Stein, der eine Wunde verschloss, birst auseinander.[/i]
+
+Orden des Chaos, Rang 4; nur solange die Zitadelle deines Ordens steht.
+Ziele auf einen Siegelstein: Der nächste im Umkreis von 3 Feldern um die Stelle zerbricht. Das Mana, das sein Riss gesammelt hatte, ergießt sich über das Land im Umkreis von 300 m.
+Steht dort kein Stein, sind Zauber und Siegelsplitter umsonst verbraucht.
+Verbraucht einen Siegelsplitter.
+Tat: 5 Punkte für dich und deinen Orden."
+SKILL_1506_NAME,Bulwark,Bollwerk
+SKILL_1506_DESC,"[i]Eternity sets its shoulder against the closing seal and holds it open a little longer, as it has always held the line.[/i]
+
+Order of Eternity, rank 4; needs your Order's citadel standing.
+Cast at a rift gate while its seal window is open: the window stays open 15 real minutes longer. Once per window. Needs no ritual charge.
+Uses up one Sigil Shard.","[i]Die Ewigkeit stemmt sich gegen das sich schließende Siegel und hält es noch ein wenig offen, wie sie die Linie seit jeher hält.[/i]
+
+Orden der Ewigkeit, Rang 4; nur solange die Zitadelle deines Ordens steht.
+Auf ein Risstor gewirkt, solange sein Siegelfenster offen ist: Das Fenster bleibt 15 Minuten Echtzeit länger offen. Einmal je Fenster. Braucht keine Ritualladung.
+Verbraucht einen Siegelsplitter."
+SKILL_1507_NAME,Temple Road,Tempelweg
+SKILL_1507_DESC,"[i]The Order remembers the way home, and the road folds short beneath a sworn traveller's feet.[/i]
+
+Every Order, rank 2.
+Takes you to the nearest standing temple of your Order, the citadel included, and sets you down beside it. Refused while your Order has no temple standing.","[i]Der Orden kennt den Weg nach Hause, und unter den Füßen der Eingeschworenen faltet sich die Straße kurz.[/i]
+
+Jeder Orden, Rang 2.
+Bringt dich zum nächsten stehenden Tempel deines Ordens, die Zitadelle eingeschlossen, und setzt dich neben ihm ab. Verweigert, solange dein Orden keinen stehenden Tempel hat."
+SKILL_1508_NAME,Flux Rite,Ritus der Flut
+SKILL_1508_DESC,"[i]Chanted from the temple steps, the rite pries the land open and lets the mana pour in, as the end of every world demands.[/i]
+
+Order of Chaos, rank 2.
+Cast within 20 tiles of a standing temple or the citadel of your Order. Raises the mana by about 0.7% everywhere within 1.5 km of the temple.
+Needs a ritual charge, which the cast spends.
+Deed: 8 points for you and your Order.","[i]Von den Tempelstufen gesungen, bricht der Ritus das Land auf und lässt das Mana hereinströmen, wie es das Ende jeder Welt verlangt.[/i]
+
+Orden des Chaos, Rang 2.
+Wirkbar bis 20 Felder von einem stehenden Tempel oder der Zitadelle deines Ordens. Hebt das Mana überall im Umkreis von 1,5 km um den Tempel um etwa 0,7 %.
+Braucht eine Ritualladung, die der Zauber verbraucht.
+Tat: 8 Punkte für dich und deinen Orden."
+SKILL_1509_NAME,Quiet Rite,Ritus der Stille
+SKILL_1509_DESC,"[i]Eternity's priests hum one low note the land remembers, and the restless mana around the temple settles and thins.[/i]
+
+Order of Eternity, rank 2.
+Cast within 20 tiles of a standing temple or the citadel of your Order. Lowers the mana by about 0.7% everywhere within 1.5 km of the temple.
+Needs a ritual charge, which the cast spends.
+Deed: 8 points for you and your Order.","[i]Die Priester der Ewigkeit summen einen tiefen Ton, an den sich das Land erinnert, und das unruhige Mana um den Tempel legt sich und wird dünner.[/i]
+
+Orden der Ewigkeit, Rang 2.
+Wirkbar bis 20 Felder von einem stehenden Tempel oder der Zitadelle deines Ordens. Senkt das Mana überall im Umkreis von 1,5 km um den Tempel um etwa 0,7 %.
+Braucht eine Ritualladung, die der Zauber verbraucht.
+Tat: 8 Punkte für dich und deinen Orden."
+SKILL_1510_NAME,Counterweight,Gegengewicht
+SKILL_1510_DESC,"[i]Where the scale dips, the Circle lifts; where it rises, the Circle presses down, until the beam hangs level again.[/i]
+
+Order of the Circle, rank 3.
+Cast within 20 tiles of a standing temple or the citadel of your Order. Moves the mana toward the band of 45% to 55%, judged by the mana at the temple: below 45% it rises by about 0.7% everywhere within 1.5 km of the temple, above 55% it falls by as much, and inside the band nothing changes.
+Needs a ritual charge, which the cast spends.
+Deed: 8 points for you and your Order, also when nothing changed.","[i]Wo die Waage sinkt, hebt der Kreis; wo sie steigt, drückt er nieder, bis der Balken wieder gerade hängt.[/i]
+
+Orden des Kreises, Rang 3.
+Wirkbar bis 20 Felder von einem stehenden Tempel oder der Zitadelle deines Ordens. Rückt das Mana in Richtung des Bereichs von 45 % bis 55 %, gemessen am Mana beim Tempel: Unter 45 % steigt es überall im Umkreis von 1,5 km um den Tempel um etwa 0,7 %, über 55 % sinkt es ebenso stark, innerhalb des Bereichs ändert sich nichts.
+Braucht eine Ritualladung, die der Zauber verbraucht.
+Tat: 8 Punkte für dich und deinen Orden, auch wenn sich nichts geändert hat."
+SKILL_1511_NAME,Read the Flux,Die Flut lesen
+SKILL_1511_DESC,"[i]Candle smoke leans and curls above the temple stones, and to sworn eyes it draws the flux as plainly as ink.[/i]
+
+Every Order, rank 1.
+Cast within 20 tiles of a standing temple or the citadel of your Order. Reads the mana at the temple: its exact percentage and its tier, marked on your map for 2 minutes.
+Uses up one Seer's Candle.","[i]Kerzenrauch neigt und kräuselt sich über den Tempelsteinen, und eingeschworenen Augen zeichnet er die Flut so klar wie Tinte.[/i]
+
+Jeder Orden, Rang 1.
+Wirkbar bis 20 Felder von einem stehenden Tempel oder der Zitadelle deines Ordens. Liest das Mana beim Tempel: seinen genauen Prozentwert und seine Einstufung, 2 Minuten lang auf deiner Karte markiert.
+Verbraucht eine Seherkerze."
+SKILL_1512_NAME,Vigil,Wacht
+SKILL_1512_DESC,"[i]Through the long night watch Eternity counts every wound still open in its province, and remembers whose hand fed each one.[/i]
+
+Order of Eternity, rank 3.
+Cast within 20 tiles of a standing temple or the citadel of your Order. Marks every open rift of the temple's province on your map for 2 minutes, each with how often Chaos kindled it.
+Uses up one Seer's Candle.","[i]In der langen Nachtwache zählt die Ewigkeit jede Wunde, die in ihrer Provinz noch offen ist, und merkt sich, wessen Hand jede genährt hat.[/i]
+
+Orden der Ewigkeit, Rang 3.
+Wirkbar bis 20 Felder von einem stehenden Tempel oder der Zitadelle deines Ordens. Markiert 2 Minuten lang jeden offenen Riss der Provinz des Tempels auf deiner Karte, jeden mit der Zahl, wie oft das Chaos ihn geschürt hat.
+Verbraucht eine Seherkerze."
+SKILL_1513_NAME,World Gauge,Weltenmaß
+SKILL_1513_DESC,"[i]""Every world is given an hour. We cannot change it; we can only read the gauge, and know who is running early.""
+— Brother Aldous Venn, The Citadel Hours[/i]
+
+Every Order, rank 4; needs your Order's citadel standing.
+Cast within 20 tiles of your Order's citadel. Your Order window shows how far the world has come through its life span, in percent, beside the Covenant week's standing of all three Orders. The reading stays in the window until the next one.
+Uses up one Seer's Candle.","[i]„Jeder Welt ist eine Stunde gegeben. Ändern können wir sie nicht; wir können nur das Maß ablesen und wissen, wer zu früh dran ist.“
+— Bruder Aldous Venn, Die Stunden der Zitadelle[/i]
+
+Jeder Orden, Rang 4; nur solange die Zitadelle deines Ordens steht.
+Wirkbar bis 20 Felder von der Zitadelle deines Ordens. Dein Ordensfenster zeigt in Prozent, wie weit die Welt durch ihre Lebensspanne vorangeschritten ist, neben dem Stand aller drei Orden in der Bundeswoche. Die Ablesung bleibt bis zur nächsten im Fenster.
+Verbraucht eine Seherkerze."
+SKILL_1514_NAME,True Hour,Wahre Stunde
+SKILL_1514_DESC,"[i]The Circle carries the world's clock within itself; it needs no citadel wall to hear the hour strike.[/i]
+
+Order of the Circle, rank 4; needs your Order's citadel standing.
+The World Gauge's reading, anywhere: your Order window shows how far the world has come through its life span, in percent, beside the Covenant week's standing of all three Orders.
+Uses up one Seer's Candle.","[i]Der Kreis trägt die Uhr der Welt in sich; er braucht keine Zitadellenmauer, um die Stunde schlagen zu hören.[/i]
+
+Orden des Kreises, Rang 4; nur solange die Zitadelle deines Ordens steht.
+Die Ablesung des Weltenmaßes, überall: Dein Ordensfenster zeigt in Prozent, wie weit die Welt durch ihre Lebensspanne vorangeschritten ist, neben dem Stand aller drei Orden in der Bundeswoche.
+Verbraucht eine Seherkerze."
 SKILL_2000_NAME,Ember,
 SKILL_2000_DESC,"Sets a patch of ground alight. Everything standing in the flames is burnt every 1.2s for
 9.6s - eight times in all.
