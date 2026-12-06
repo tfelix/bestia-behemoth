@@ -85,9 +85,12 @@ class FeastStall(
     return sales.pricesOf(mapOf(charm to CHARM_COINS, FEAST_PIE to PIE_COINS))
   }
 
-  private companion object {
-    const val FEAST_PIE = "feast_pie"
-    const val CHARM_COINS = 800L
-    const val PIE_COINS = 80L
+  companion object {
+    private const val FEAST_PIE = "feast_pie"
+    private const val CHARM_COINS = 800L
+    private const val PIE_COINS = 80L
+
+    /** Item identifiers sold at a feast stall and nowhere else: nobody crafts or cooks them. */
+    val GOODS: Set<String> = BlessingTheme.entries.map { it.charm }.toSet() + FEAST_PIE
   }
 }

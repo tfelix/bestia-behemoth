@@ -7,6 +7,7 @@ import net.bestia.zone.crafting.CraftingCatalog
 import net.bestia.zone.crafting.discovery.CraftVector
 import net.bestia.zone.item.material.ItemMaterial
 import net.bestia.zone.item.stat.ItemLevel
+import net.bestia.zone.pantheon.FeastStall
 import org.springframework.core.io.ClassPathResource
 import java.io.File
 import kotlin.math.ceil
@@ -74,7 +75,7 @@ object GearRecipeGenerator {
   const val THROWN_BATCH = 10
 
   fun craftable(item: ItemYamlDto): Boolean {
-    return (item.type.uppercase() == "EQUIP" || isThrown(item)) && item.id >= CATALOGUE_FIRST_ID
+    return (item.type.uppercase() == "EQUIP" || isThrown(item)) && item.id >= CATALOGUE_FIRST_ID && item.identifier !in FeastStall.GOODS
   }
 
   /** Thrown ammo is forged like the weapons it used to be, with the THROWN kit. */

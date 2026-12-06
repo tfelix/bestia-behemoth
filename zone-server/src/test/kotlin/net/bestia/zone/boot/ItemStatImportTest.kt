@@ -66,8 +66,8 @@ class ItemStatImportTest {
   fun `the equipment catalogue keeps its min levels within the guideline`() {
     val catalogue = items.filter { it.id >= CATALOGUE_FIRST_ID && it.type.uppercase() == "EQUIP" }
 
-    // 347 pieces, of which the ten thrown piles are ammunition now, not worn.
-    assertEquals(337, catalogue.size)
+    // The 347 pieces less the ten thrown piles, which are ammunition now, plus the five feast charms.
+    assertEquals(342, catalogue.size)
     catalogue.forEach {
       val minLevel = requireNotNull(it.minLevel)
       assertTrue(minLevel in 1..40 || minLevel >= 60) { "${it.identifier} has min level $minLevel, between 40 and 60" }

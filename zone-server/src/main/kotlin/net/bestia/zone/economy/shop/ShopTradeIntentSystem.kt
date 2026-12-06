@@ -20,7 +20,7 @@ import net.bestia.zone.item.ecs.ObtainItemIntent
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.economy.CommodityItems
 import net.bestia.zone.economy.SettlementEconomyService
-import net.bestia.zone.economy.TraderStanding
+import net.bestia.zone.economy.PersonalPrices
 import net.bestia.zone.item.container.InventoryService
 import net.bestia.zone.message.OperationErrorSMSG
 import net.bestia.zone.message.OutMessageProcessor
@@ -57,7 +57,7 @@ class ShopTradeIntentSystem(
   private val offers: ShopOfferPublisher,
   private val outMessageProcessor: OutMessageProcessor,
   private val itemTemplates: ItemTemplateRegistry,
-  private val standing: TraderStanding,
+  private val standing: PersonalPrices,
   private val metrics: GameMetrics = GameMetrics(),
 ) : System {
   override val phase = Phase.ITEMS
