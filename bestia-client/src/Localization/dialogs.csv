@@ -812,3 +812,27 @@ The nearest lies {distance} m to the {heading}, about {depth} m deep.
 {richness}"
 DIALOG_10_TITLE,Treasure
 DIALOG_10_TEXT,"You sense nothing buried nearby."
+TALK_PATRON_ASK,To whom is this temple dedicated?
+TALK_PATRON_ANSWER,"To {god}, who keeps {domain}. For {god}'s sake this town spares the {species}. Harm one near our walls and you will answer for it."
+TALK_PATRON_ANSWER_NO_BEAST,"To {god}, who keeps {domain}. {god} asks no beast of us, only our prayers."
+TALK_SACRED_ASK,Is there a beast you never hunt here?
+TALK_SACRED_ANSWER,"The {species}. It belongs to {god}. Nobody here would raise a hand against one, and we do not forgive a stranger who does."
+DOMAIN_WAR,war
+DOMAIN_LOVE,love
+DOMAIN_DEATH,the dead
+DOMAIN_SUN,the sun
+DOMAIN_MOON,the moon
+DOMAIN_SKY,sky and thunder
+DOMAIN_SEA,the sea
+DOMAIN_HARVEST,the harvest
+DOMAIN_HEARTH,hearth and home
+DOMAIN_WISDOM,wisdom
+DOMAIN_CRAFT,craft and the forge
+DOMAIN_TRADE,trade and the roads
+DOMAIN_TRICKERY,tricks and masks
+DOMAIN_HEALING,healing
+DOMAIN_HUNT,the hunt
+DOMAIN_FATE,fate
+DOMAIN_JUSTICE,justice
+DOMAIN_REVELRY,wine and revelry
+DOMAIN_NIGHT,night and dreams
