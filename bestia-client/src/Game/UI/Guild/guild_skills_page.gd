@@ -80,7 +80,9 @@ func _rich_text() -> RichTextLabel:
 	text.bbcode_enabled = true
 	text.fit_content = true
 	text.scroll_active = false
-	text.add_theme_font_size_override("normal_font_size", 12)
+	# The flavor line is italic and table headers bold; each of those fonts has its own size.
+	for size: String in ["normal_font_size", "italics_font_size", "bold_font_size", "bold_italics_font_size"]:
+		text.add_theme_font_size_override(size, 12)
 	text.add_theme_color_override("default_color", UiStyle.MUTED)
 	return text
 
