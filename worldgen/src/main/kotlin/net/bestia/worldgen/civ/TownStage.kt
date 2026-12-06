@@ -343,7 +343,8 @@ class TownStage(
   // `StreetPlanner.roadStreets` and `WorldGround.Roadside`.
   // 17: a wall closes across the seam of its circuit, and the towers there stand apart.
   // 18: no building stands across a town wall or in the citadel's keep - see `WorldGround.WallLine` and `keepOf`.
-  override val version = 18
+  // 19: a building is a prefab turned to the nearest world axis and set on whole metres - see `BuildingPrefabs`.
+  override val version = 19
 
   override val paramsVersion get() = GenRng.hash(params.digest().value, Culture.catalogueDigest(), SettlementTier.catalogueDigest())
   /**
@@ -631,15 +632,18 @@ class TownStage(
 
       // `index` is also the RNG salt for storeys, materials and roof, so it has to stay the lot's own index
       // and not a running count - renumbering here would change every building in the town.
-      val building = zoning.buildingFor(lots[index], functions[index], index)
+      val building = zoning.buildingFor(lots[index], functions[index], index) ?: continue
       if (!standsLevel(building, grading)) continue
       if (!isClear(building)) continue
+      // A prefab may fill its whole plot, see `Zoning.buildingFor`, so the plots no longer keep two buildings apart on
+      // their own.
+      if (overlapsAny(building, placed) || overlapsAny(building, outbuildings)) continue
       placed.add(building)
 
       // The barn across the yard. Outside the limit because that counts the households a settlement houses and
       // a barn is not one, and after the house because a farmstead with no farmhouse is a shed in a field.
       zoning.outbuildingFor(lots[index], functions[index], index)
-        ?.takeIf { standsLevel(it, grading) && isClear(it) }
+        ?.takeIf { standsLevel(it, grading) && isClear(it) && !overlapsAny(it, placed) && !overlapsAny(it, outbuildings) }
         ?.let { outbuildings.add(it) }
     }
     placed.addAll(outbuildings)
@@ -715,6 +719,14 @@ class TownStage(
    * floor is known. Predicting the residual rather than measuring it afterwards is what lets the caller fall
    * through to the next lot instead of losing the building.
    */
+  /** Rejected by distance first: a city places a thousand buildings, and almost every pair is streets apart. */
+  private fun overlapsAny(building: Building, others: List<Building>): Boolean {
+    return others.any { other ->
+      val reach = building.halfLength + other.halfLength
+      (other.centre - building.centre).lengthSquared < reach * reach * 2.0 && building.overlaps(other)
+    }
+  }
+
   private fun standsLevel(building: Building, grading: WorldGround.Grading): Boolean {
     val floor = building.floorElevation
     val along = building.bearing * building.halfLength
@@ -1004,9 +1016,18 @@ class TownStage(
         .channel(BuildingChannels.DOOR_X) { building.doorBearing.x }
         .channel(BuildingChannels.DOOR_Y) { building.doorBearing.y }
         .channel(BuildingChannels.GRAMMAR_SEED) { building.grammarSeed.toDouble() }
+        .also { table -> building.prefab?.let { prefabChannels(table, it) } }
         .build(),
       blend = BlendMode.REPLACE
     )
+
+  private fun prefabChannels(table: StationTable.Builder, placed: PlacedPrefab) {
+    table
+      .channel(BuildingChannels.PREFAB) { placed.prefab.id.toDouble() }
+      .channel(BuildingChannels.PREFAB_TURNS) { placed.turns.toDouble() }
+      .channel(BuildingChannels.PREFAB_ORIGIN_X) { placed.originX.toDouble() }
+      .channel(BuildingChannels.PREFAB_ORIGIN_Y) { placed.originY.toDouble() }
+  }
 
   // --- Walls ----------------------------------------------------------------------------------------
 

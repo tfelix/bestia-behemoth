@@ -1,0 +1,33 @@
+# house: 8 m along the street, 12 m back from it, 2 storey(s). The door is the gap at x = 2.
+id: 2
+name: house
+functions: [RESIDENCE]
+width: 8
+depth: 12
+storeys: 2
+door-x: 2
+roof: GABLE
+
+pieces:
+  # Ground floor walls, standing on the building's slab.
+  - { kind: WALL, x: 0, y: 0, z: 0, turns: 1, repeat-x: 1 }
+  - { kind: DOORWAY, x: 2, y: 0, z: 0, turns: 1 }
+  - { kind: WALL, x: 4, y: 0, z: 0, turns: 1, repeat-x: 2 }
+  - { kind: WALL, x: 1, y: 11, z: 0, turns: 3, repeat-x: 4 }
+  - { kind: WALL, x: 0, y: 1, z: 0, turns: 2, repeat-y: 6 }
+  - { kind: WALL, x: 7, y: 0, z: 0, turns: 0, repeat-y: 6 }
+  # Storey 2: its floor with the stairwell left open, then its walls.
+  - { kind: FLOOR, x: 0, y: 0, z: 3, repeat-x: 4, repeat-y: 5 }
+  - { kind: FLOOR, x: 6, y: 10, z: 3, repeat-x: 1 }
+  - { kind: STAIRS, x: 0, y: 10, z: 0 }
+  - { kind: WALL, x: 0, y: 0, z: 3, turns: 1, repeat-x: 4 }
+  - { kind: WALL, x: 1, y: 11, z: 3, turns: 3, repeat-x: 4 }
+  - { kind: WALL, x: 0, y: 1, z: 3, turns: 2, repeat-y: 6 }
+  - { kind: WALL, x: 7, y: 0, z: 3, turns: 0, repeat-y: 6 }
+  # The roof, drawn pitched by the client and flat as far as walking goes.
+  - { kind: ROOF, x: 0, y: 0, z: 6, repeat-x: 4, repeat-y: 6 }
+
+anchors:
+  - { kind: HEARTH, x: 5, y: 5 }
+  - { kind: BED, x: 6, y: 1, z: 3 }
+  - { kind: BED, x: 1, y: 1, z: 3 }

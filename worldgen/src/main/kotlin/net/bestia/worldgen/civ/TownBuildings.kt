@@ -73,7 +73,9 @@ internal class Building(
    */
   val grammarSeed: Long,
   /** Which way the door faces: towards the street the lot fronts. */
-  val doorBearing: Vec2d
+  val doorBearing: Vec2d,
+  /** The prefab it is built from, or null for a fortification, which stays voxels. */
+  val prefab: PlacedPrefab? = null
 ) {
   val storeyHeight: Double get() = STOREY_HEIGHT
 
@@ -338,7 +340,7 @@ internal class Zoning(
         lot.inwards * (lot.halfDepth * BARN_BACK) +
         along * (lot.halfFrontage * BARN_ASIDE * side)
 
-    return Building(
+    val boxed = Building(
       centre = centre,
       bearing = along,
       halfLength = lot.halfFrontage * BARN_HALF_FRONTAGE,
@@ -354,6 +356,16 @@ internal class Zoning(
       // Onto the yard, which is the side a barn is worked from.
       doorBearing = -lot.inwards
     )
+
+    // Its door onto the yard, which is towards the street, so it faces the way the farmhouse does.
+    val barn = BuildingPrefabs.of(BARN_PREFAB)
+    val halfFrontage = lot.halfFrontage * Building.FOOTPRINT_FILL
+    if (!PlacedPrefab.fits(barn, lot.inwards, halfFrontage, lot.halfDepth * BARN_PREFAB_DEPTH)) return null
+
+    // Centred across the plot: the fit is measured from its middle, and a barn as wide as the yard has no side to keep to.
+    val behindTheYard = lot.centre + lot.inwards * (lot.halfDepth * BARN_BACK)
+
+    return onPrefab(boxed, PlacedPrefab.near(barn, behindTheYard, lot.inwards))
   }
 
   /**
@@ -364,8 +376,11 @@ internal class Zoning(
    * frontage on an expensive street, and it is why a medieval street reads as a row of narrow gables
    * rather than a row of wide fronts. A temple or a market does the opposite: it wants to be seen, so its
    * long axis runs along the street.
+   *
+   * Every function but a fortification is then built from a prefab: the largest one that fits the footprint above,
+   * turned to the world axis nearest the plot's own. Null when none fits, and the plot stays empty.
    */
-  fun buildingFor(lot: Lot, function: BuildingFunction, index: Int): Building {
+  fun buildingFor(lot: Lot, function: BuildingFunction, index: Int): Building? {
     val broadFront = function == BuildingFunction.TEMPLE || function == BuildingFunction.MARKET ||
         function == BuildingFunction.CIVIC || function == BuildingFunction.WAREHOUSE
 
@@ -455,7 +470,7 @@ internal class Zoning(
       Vec2d.ZERO
     }
 
-    return Building(
+    val boxed = Building(
       centre = lot.centre + forward,
       bearing = bearing,
       halfLength = halfLength,
@@ -468,6 +483,81 @@ internal class Zoning(
       floorElevation = floor,
       grammarSeed = (roll(index.toLong(), GRAMMAR_SALT) * (1L shl 40)).toLong(),
       doorBearing = -lot.inwards
+    )
+    if (function == BuildingFunction.FORTIFICATION) return boxed
+
+    // The whole plot rather than the box above. A prefab is turned square to the world, and on a street at an angle a
+    // square building fills a plot badly: the box left room for a house only up to about 25 degrees off the grid.
+    // The plots' own gaps, and `TownStage` refusing a building that overlaps one already placed, keep neighbours
+    // apart. A farmhouse keeps to the front half, leaving the back for the yard and the barn.
+    val depthBudget = if (function == BuildingFunction.FARM && hasYard(lot)) {
+      lot.halfDepth * FARMHOUSE_PREFAB_DEPTH
+    } else {
+      lot.halfDepth
+    }
+    val prefab = prefabFor(function, lot.inwards, lot.halfFrontage, depthBudget, storeys, index) ?: return null
+
+    return onPrefab(boxed, PlacedPrefab.near(prefab, boxed.centre, lot.inwards))
+  }
+
+  /**
+   * The largest prefab of [function] that fits, the storeys nearest [storeys] among equals. A trade with no prefab
+   * that fits keeps house in the largest dwelling that does.
+   */
+  private fun prefabFor(
+    function: BuildingFunction,
+    inwards: Vec2d,
+    halfFrontage: Double,
+    halfDepth: Double,
+    storeys: Int,
+    index: Int
+  ): BuildingPrefab? {
+    val chosen = largestFitting(BuildingPrefabs.forFunction(function), inwards, halfFrontage, halfDepth, storeys, index)
+    if (chosen != null || function == BuildingFunction.RESIDENCE) return chosen
+
+    return largestFitting(
+      BuildingPrefabs.forFunction(BuildingFunction.RESIDENCE), inwards, halfFrontage, halfDepth, storeys, index
+    )
+  }
+
+  private fun largestFitting(
+    candidates: List<BuildingPrefab>,
+    inwards: Vec2d,
+    halfFrontage: Double,
+    halfDepth: Double,
+    storeys: Int,
+    index: Int
+  ): BuildingPrefab? {
+    val fitting = candidates.filter { PlacedPrefab.fits(it, inwards, halfFrontage, halfDepth) }
+    if (fitting.isEmpty()) return null
+
+    val largest = fitting.maxOf { it.width * it.depth }
+    val best = fitting.filter { it.width * it.depth == largest }
+    val nearest = best.minOf { abs(it.storeys - storeys) }
+    val tied = best.filter { abs(it.storeys - storeys) == nearest }
+
+    return tied[(roll(index.toLong(), PREFAB_SALT) * tied.size).toInt().coerceAtMost(tied.size - 1)]
+  }
+
+  /** [building] reshaped to the prefab it is built from: its footprint, storeys and door are the prefab's now. */
+  private fun onPrefab(building: Building, placed: PlacedPrefab): Building {
+    val prefab = placed.prefab
+    val alongIsLong = prefab.width >= prefab.depth
+
+    return Building(
+      centre = placed.centre,
+      bearing = if (alongIsLong) placed.along else placed.inwards,
+      halfLength = maxOf(prefab.width, prefab.depth) / 2.0,
+      halfWidth = minOf(prefab.width, prefab.depth) / 2.0,
+      function = building.function,
+      storeys = prefab.storeys,
+      wall = building.wall,
+      roof = building.roof,
+      roofShape = building.roofShape,
+      floorElevation = building.floorElevation,
+      grammarSeed = building.grammarSeed,
+      doorBearing = -placed.inwards,
+      prefab = placed
     )
   }
 
@@ -527,6 +617,12 @@ internal class Zoning(
     const val BARN_ASIDE = 0.32
     const val BARN_HALF_FRONTAGE = 0.55
     const val BARN_HALF_DEPTH = 0.34
+
+    // The room prefabs get on a farm plot: half the depth for the farmhouse, a little over a third for the barn.
+    const val FARMHOUSE_PREFAB_DEPTH = 0.5
+    const val BARN_PREFAB_DEPTH = 0.4
+    const val BARN_PREFAB = 13
+    const val PREFAB_SALT = 0x48L
   }
 }
 
@@ -563,6 +659,15 @@ object BuildingChannels {
 
   /** Seed for the shape-grammar detail nothing generates yet. See [Building.grammarSeed]. */
   const val GRAMMAR_SEED = "grammar_seed"
+
+  /**
+   * The [PlacedPrefab]: its [BuildingPrefab.id], its quarter turns, and the world cell its own cell (0, 0) went to.
+   * Absent on a fortification. The zone builds the walls from these, see its `BuildingPrefabCatalogue`.
+   */
+  const val PREFAB = "prefab"
+  const val PREFAB_TURNS = "prefab_turns"
+  const val PREFAB_ORIGIN_X = "prefab_origin_x"
+  const val PREFAB_ORIGIN_Y = "prefab_origin_y"
 }
 
 /** Station channels on a [net.bestia.worldgen.vector.FeatureKind.TOWN_WALL] stretch. */

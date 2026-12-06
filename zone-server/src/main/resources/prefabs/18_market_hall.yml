@@ -1,0 +1,23 @@
+# market hall: 16 m along the street, 12 m back from it, 1 storey(s). The door is the gap at x = 6.
+id: 18
+name: market_hall
+functions: [MARKET]
+width: 16
+depth: 12
+storeys: 1
+door-x: 6
+roof: FLAT
+
+pieces:
+  # Ground floor walls, standing on the building's slab.
+  - { kind: WALL, x: 0, y: 0, z: 0, turns: 1, repeat-x: 3 }
+  - { kind: DOORWAY, x: 6, y: 0, z: 0, turns: 1 }
+  - { kind: WALL, x: 8, y: 0, z: 0, turns: 1, repeat-x: 4 }
+  - { kind: WALL, x: 1, y: 11, z: 0, turns: 3, repeat-x: 8 }
+  - { kind: WALL, x: 0, y: 1, z: 0, turns: 2, repeat-y: 6 }
+  - { kind: WALL, x: 15, y: 0, z: 0, turns: 0, repeat-y: 6 }
+  # The roof, drawn pitched by the client and flat as far as walking goes.
+  - { kind: ROOF, x: 0, y: 0, z: 3, repeat-x: 8, repeat-y: 6 }
+
+anchors:
+  - { kind: COUNTER, x: 8, y: 6 }
