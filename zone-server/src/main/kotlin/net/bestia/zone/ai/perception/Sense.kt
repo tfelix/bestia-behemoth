@@ -48,6 +48,9 @@ interface Sense {
    */
   val reads: ComponentClassSet get() = emptySet()
 
+  /** ECS components this sense changes beyond the agent's own blackboard, folded in like [reads]. Rare: a sense notices. */
+  val writes: ComponentClassSet get() = emptySet()
+
   fun sense(context: SenseContext)
 }
 

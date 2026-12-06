@@ -3,6 +3,7 @@ package net.bestia.zone.ai.perception
 import net.bestia.zone.ai.domain.bestia.BestiaDomain
 import net.bestia.zone.ai.domain.bestia.OpenStation
 import net.bestia.zone.ai.domain.bestia.StationClaims
+import net.bestia.zone.ai.domain.bestia.action.ClaimStationActionTemplate
 import net.bestia.zone.ai.profile.BestiaJob
 import net.bestia.zone.ai.profile.OrderRule
 import net.bestia.zone.ecs.core.ComponentClassSet
@@ -31,6 +32,9 @@ class StationSense(
   override val intervalSeconds = 2f
 
   override val reads: ComponentClassSet = setOf(OwnedBestia::class)
+
+  /** A worker told to put its station down is taken off it here, see [StationClaims.quit]. */
+  override val writes: ComponentClassSet = ClaimStationActionTemplate.WRITES
 
   override fun sense(context: SenseContext) {
     val craftArea = context.recall(BestiaDomain.CRAFT_AREA)

@@ -10,7 +10,8 @@ class RareBestiaCatalogueTest {
 
   @Test
   fun `every rare is an event-only species, so nothing else places it`() {
-    val mobs = File("src/main/resources/mob").listFiles()!!.map { it.readText() }
+    // A Windows checkout holds the mob files as CRLF.
+    val mobs = File("src/main/resources/mob").listFiles()!!.map { it.readText().replace("\r\n", "\n") }
 
     catalogue.all().forEach { rare ->
       val mob = mobs.firstOrNull { "\nidentifier: ${rare.bestia}\n" in it }
@@ -21,7 +22,7 @@ class RareBestiaCatalogueTest {
 
   @Test
   fun `every rare has a hint the townsfolk can say`() {
-    val dialogs = File("../bestia-client/src/Localization/dialogs.csv").readText()
+    val dialogs = File("../bestia-client/src/Localization/dialogs.csv").readText().replace("\r\n", "\n")
 
     catalogue.all().forEach { assertTrue("\n${it.hintKey}," in dialogs, "dialogs.csv has no ${it.hintKey}") }
   }

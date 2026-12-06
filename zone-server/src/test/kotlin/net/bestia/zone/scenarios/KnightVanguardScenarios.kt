@@ -34,6 +34,7 @@ import net.bestia.zone.message.OperationErrorSMSG
 import net.bestia.zone.mocks.GameClientMock
 import net.bestia.zone.mocks.GameClientMockFactory
 import net.bestia.zone.movement.ecs.Position
+import net.bestia.zone.battle.LineOfSightService
 import net.bestia.zone.navigation.local.LocalWalkQuery
 import net.bestia.zone.session.ConnectionInfoService
 import net.bestia.zone.skill.ecs.KnownSkills
@@ -88,6 +89,9 @@ class KnightVanguardScenarios : BestiaNoSocketScenario(autoClientConnect = false
 
   @Autowired
   private lateinit var walk: LocalWalkQuery
+
+  @Autowired
+  private lateinit var sight: LineOfSightService
 
   @Autowired
   private lateinit var cooldowns: SkillCooldownService
@@ -280,7 +284,8 @@ class KnightVanguardScenarios : BestiaNoSocketScenario(autoClientConnect = false
 
   /**
    * A tile [RUN_UP_TILES] away from [target] from which a dash reaches it: every step on the way is ground the walk
-   * data lets a body step onto, as the dash will ask.
+   * data lets a body step onto, as the dash will ask, and the target is in sight, as the cast will ask. The Knight
+   * stands somewhere else each run, and a run-up climbing to the target hides it behind the slope.
    */
   private fun runUpTo(target: Vec3L): Vec3L {
     val directions = listOf(-1 to 0, 0 to -1, 0 to 1, 1 to 0, -1 to -1, -1 to 1, 1 to -1, 1 to 1)
@@ -299,7 +304,7 @@ class KnightVanguardScenarios : BestiaNoSocketScenario(autoClientConnect = false
     }
     val walkable = tiles.zipWithNext().all { (from, to) -> world.read { walk.canStep(from, to) } }
 
-    return tiles.first().takeIf { walkable }
+    return tiles.first().takeIf { start -> walkable && world.read { sight.hasLineOfSight(start, target) } }
   }
 
   private fun chebyshev(a: Vec3L, b: Vec3L): Long {

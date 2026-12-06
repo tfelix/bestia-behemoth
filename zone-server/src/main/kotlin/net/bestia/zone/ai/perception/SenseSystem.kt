@@ -64,7 +64,7 @@ class SenseSystem(
   override val reads: ComponentClassSet = setOf(Position::class) + senses.flatMap { it.reads }
 
   /** Writes the agents' (and their packs') blackboards, so it conflicts with the AI stages by declaration. */
-  override val writes: ComponentClassSet = setOf(AiAgent::class)
+  override val writes: ComponentClassSet = setOf(AiAgent::class) + senses.flatMap { it.writes }
 
   /** Each sense's interval in ticks, parallel to [senses]. */
   private val periods = LongArray(senses.size) { (senses[it].intervalSeconds * zoneConfig.tickRate).toLong() }
