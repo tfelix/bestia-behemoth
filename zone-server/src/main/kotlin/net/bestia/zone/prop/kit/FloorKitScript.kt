@@ -4,7 +4,7 @@ import net.bestia.zone.entity.StaticEntityKind
 import net.bestia.zone.prop.PlayerStructureService
 import org.springframework.stereotype.Component
 
-/** The Floor Kit (`items.yml` id 107): a floor two metres square. */
+/** The Floor Kit (`items.yml` id 124): a floor two metres square. */
 @Component
 class FloorKitScript(
   structures: PlayerStructureService

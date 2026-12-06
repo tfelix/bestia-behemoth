@@ -4,7 +4,7 @@ import net.bestia.zone.entity.StaticEntityKind
 import net.bestia.zone.prop.PlayerStructureService
 import org.springframework.stereotype.Component
 
-/** The Wall Kit (`items.yml` id 106): a wall two metres wide and three high. */
+/** The Wall Kit (`items.yml` id 123): a wall two metres wide and three high. */
 @Component
 class WallKitScript(
   structures: PlayerStructureService

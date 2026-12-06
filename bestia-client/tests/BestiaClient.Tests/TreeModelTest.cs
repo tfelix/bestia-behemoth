@@ -23,7 +23,7 @@ namespace BestiaBehemothClient.Tests
     public void ServerRollsOneVariantPerTreeModel()
     {
       var kinds = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "prop-kinds.yml"));
-      var treeRow = Regex.Match(kinds, @"- kind: TREE\n(?:\s+.*\n)*?\s+variants: (\d+)");
+      var treeRow = Regex.Match(kinds, @"- kind: TREE\r?\n(?:\s+.*\r?\n)*?\s+variants: (\d+)");
 
       Assert.True(treeRow.Success, "prop-kinds.yml has no TREE row with variants");
       Assert.Equal(PropAppearance.Of(Tree).Scenes.Length, int.Parse(treeRow.Groups[1].Value));
