@@ -395,11 +395,22 @@ Descriptive skill names are translated (Heal -> Heilung); proper nouns stay.
 | Rift Salt / Sigil Shard | Risssalz / Siegelsplitter | Seer's Candle | Seherkerze |
 | recipe / station | Rezept / Werkstation | workbench / campfire | Werkbank / Lagerfeuer |
 | item level / success chance | Gegenstandsstufe / Erfolgschance | ore / vein / deposit | Erz / Ader / Lagerstätte |
-| bandage / blank vellum | Verband / leeres Pergament | chart / map | Karte / Landkarte |
-| "X Bolt" (skill name) | X-geschoss (Feuergeschoss) | friend / ally (as a target) | Gefährte / Verbündeter |
-| Blessing / Dispel | Segen / Bannen | beast-tamer | Bestienbändiger |
+| bandage / Empty Paper | Verband / Leeres Papier | chart / map | Karte / Landkarte |
+| "X Bolt" (skill name) | X-bolzen (Feuerbolzen) | friend / ally (as a target) | Gefährte / Verbündeter |
+| Blessing / Dispel | Segen / Entzauberung | beast-tamer | Bestienbändiger |
+| kit / rune slot | Bausatz / Runensockel | Potency | Potenz |
+| save point / spell scroll | Speicherpunkt / Zauberrolle | reagent / ward | Reagenz / Schild |
+| knockback / off hand | Rückstoß / Nebenhand | attack speed / movement speed | Angriffsgeschwindigkeit / Bewegungsgeschwindigkeit |
+| Silenced, Stoning | Verstummt, Versteinernd | Sheltered | Abgeschirmt |
+| quiver / thrown ammo | Köcher / Wurfmunition | durability wear | Abnutzung |
+| trade post / street stall | Handelsposten / Straßenstand | stasis / ritual charge | Stase / Ritualladung |
+| stage (of a rift) | Phase (not Stufe, which is level) | Covenant | Bund |
 
 Add a row here when a new term needs a fixed German word, so the next skill uses the same one.
+
+The player is addressed as `du`. A text that names another skill uses that skill's German name from its
+`SKILL_<id>_NAME` row, never a fresh translation. `items.csv` has no German column yet, so item names in German
+skill texts are translated freely; reuse the German an earlier skill text already gave the same item.
 
 ## Work EXP: which skills pay EXP, and why
 
