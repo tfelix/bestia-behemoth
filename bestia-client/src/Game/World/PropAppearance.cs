@@ -979,7 +979,15 @@ namespace BestiaBehemothClient.Game.World
 
       // Building pieces past the first three, appended for the ordinal.
       new Kind { PlaceholderWidth = 1.0f, PlaceholderColour = new Color(0.58f, 0.46f, 0.33f) }, // STRUCTURE_DOORWAY
-      new Kind { PlaceholderWidth = 1.0f, PlaceholderColour = new Color(0.52f, 0.30f, 0.24f) } // STRUCTURE_ROOF
+      new Kind { PlaceholderWidth = 1.0f, PlaceholderColour = new Color(0.52f, 0.30f, 0.24f) }, // STRUCTURE_ROOF
+
+      // An Eternity ward pillar: a pale stone column with a faint glow until it has a model. Unbind is cast at it,
+      // Raise a Ward empties it where the caster stands, so it offers no click of its own.
+      new Kind
+      {
+        PlaceholderWidth = 0.8f, PlaceholderColour = new Color(0.78f, 0.80f, 0.86f), StructureHeight = 3f,
+        PlaceholderGlow = 0.3f
+      } // WARD_PILLAR
     };
 
     /// <summary>

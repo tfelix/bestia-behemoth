@@ -580,6 +580,32 @@ class RecordingSkillWorld(
     return true
   }
 
+  var wardsRaised = 0
+    private set
+
+  override fun raiseWard(): Boolean {
+    wardsRaised++
+    return true
+  }
+
+  /** Each rite cast at a rift seed, by name: quicken, seal or hold. */
+  val seedRites = mutableListOf<String>()
+
+  override fun quickenRiftSeed(): Boolean {
+    seedRites += "quicken"
+    return true
+  }
+
+  override fun sealRiftSeed(): Boolean {
+    seedRites += "seal"
+    return true
+  }
+
+  override fun holdRiftSeed(): Boolean {
+    seedRites += "hold"
+    return true
+  }
+
   var templeRoads = 0
     private set
 

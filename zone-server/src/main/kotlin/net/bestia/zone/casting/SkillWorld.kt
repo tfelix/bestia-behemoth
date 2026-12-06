@@ -213,8 +213,20 @@ interface SkillWorld {
   /** Keeps the seal window of the rift behind the gate [targetId] open longer, for Bulwark. One op. */
   fun bulwarkRift(targetId: EntityId): Boolean
 
-  /** Breaks the seal stone at [at], for Unbind; false when none stands there. One op. */
+  /** Breaks the seal stone or ward pillar at [at], for Unbind; false when none stands there. One op. */
   fun unbindSealStone(at: Vec3L): Boolean
+
+  /** Empties the full ward pillar beside the caster, or raises the caster's own there, for Raise a Ward. One op. */
+  fun raiseWard(): Boolean
+
+  /** Opens the rift seed near the caster at once, for Quicken the Seed. One op. */
+  fun quickenRiftSeed(): Boolean
+
+  /** Ends the rift seed near the caster in a seal stone, for Seal the Seed. One op. */
+  fun sealRiftSeed(): Boolean
+
+  /** Stops the clock of the rift seed near the caster at the cast's Potency, for Hold the Seed. One op. */
+  fun holdRiftSeed(): Boolean
 
   /** Sends the caster to its Order's nearest temple, for Temple Road; false when there is none. One op. */
   fun walkTempleRoad(): Boolean
@@ -225,16 +237,16 @@ interface SkillWorld {
   /** Shows the caster the mana at its own temple, for Read the Flux. One scan. */
   fun readTheFlux()
 
-  /** Shows the caster the open rifts of its temple's province, for Vigil. One scan. */
+  /** Shows the caster the open rifts and rift seeds of its temple's province, for Vigil. One scan. */
   fun keepVigil()
 
   /** Shows the caster the world's T and the Covenant bars, for World Gauge and True Hour. One op. */
   fun readWorldGauge()
 
-  /** Shows the caster the exact mana where it stands, for Measure. One scan. */
+  /** Shows the caster the exact mana where it stands and any rift seed near, for Measure. One scan. */
   fun measureMana()
 
-  /** Shows the caster the seal stones and rift knots of its province, for Scent the Wound. One scan. */
+  /** Shows the caster the seal stones and rift seeds (knots) of its province, for Scent the Wound. One scan. */
   fun scentWounds()
 
   /** Marks the caster's spot for every member of its Order, for Rally. One op. */

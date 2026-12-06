@@ -47,11 +47,32 @@ class FactionSensesTest {
   fun `Measure tells the exact mana and its tier where the caster stands`() {
     val caster = caster(at = Vec3L(10, 20, 0))
     every { mana.densityAt(Vec3L(10, 20, 0)) } returns 0.473
+    every { rifts.active() } returns emptyList()
 
     sut.measure(world, caster)
 
     val mark = SenseMark(SenseKind.MANA_MEASURE, 20.0, 40.0, label = "UNEASY", refId = 47)
     verify { messages.sendToPlayer(ACCOUNT_ID, SenseMarksSMSG(listOf(mark), 30)) }
+  }
+
+  @Test
+  fun `Measure also marks a rift seed within 300 m, and no open rift or farther seed`() {
+    val caster = caster(at = Vec3L(10, 20, 0))
+    every { mana.densityAt(any()) } returns 0.473
+    every { rifts.active() } returns listOf(
+      StoredRift(x = 300.0, y = 40.0, provinceIndex = 2, formedAtSecond = 0, opensAtSecond = 0),
+      StoredRift(x = 330.0, y = 40.0, provinceIndex = 2, formedAtSecond = 0, opensAtSecond = 0),
+      StoredRift(x = 100.0, y = 40.0, provinceIndex = 2, formedAtSecond = 0, opensAtSecond = 0)
+        .also { it.phase = StoredRift.Phase.OPEN },
+    )
+
+    sut.measure(world, caster)
+
+    val marks = listOf(
+      SenseMark(SenseKind.MANA_MEASURE, 20.0, 40.0, label = "UNEASY", refId = 47),
+      SenseMark(SenseKind.RIFT_KNOT, 300.0, 40.0),
+    )
+    verify { messages.sendToPlayer(ACCOUNT_ID, SenseMarksSMSG(marks, 30)) }
   }
 
   @Test
