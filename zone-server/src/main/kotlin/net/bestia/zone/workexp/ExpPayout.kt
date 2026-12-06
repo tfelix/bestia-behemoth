@@ -5,6 +5,9 @@ import net.bestia.zone.ecs.core.ComponentClassSet
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.ecs.core.update
 import net.bestia.zone.identity.MasterEntityResolver
+import net.bestia.zone.identity.ecs.Account
+import net.bestia.zone.identity.ecs.Master
+import net.bestia.zone.identity.ecs.OwnedBestia
 import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component
 
@@ -21,7 +24,7 @@ class ExpPayout(
 ) {
 
   /** What [pay] touches, for a system that calls it to declare. */
-  val reads: ComponentClassSet = levies.flatMapTo(HashSet()) { it.reads }
+  val reads: ComponentClassSet = setOf(Master::class, Account::class, OwnedBestia::class) + levies.flatMap { it.reads }
   val writes: ComponentClassSet = setOf(GainExp::class)
 
   /** @return the EXP [recipientId] kept */

@@ -16,11 +16,12 @@ class BuildingPlacesGoldenTest {
   @Test
   fun `the building places match the file the client checks against`() {
     val mapper = ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT)
-    val written = mapper.writeValueAsString(describe()) + "\n"
+    // Jackson indents with the platform's line separator, and a Windows checkout may hold the golden file as CRLF.
+    val written = mapper.writeValueAsString(describe()).replace("\r\n", "\n") + "\n"
 
     if (System.getenv("UPDATE_GOLDEN") != null) GOLDEN.writeText(written)
 
-    assertEquals(GOLDEN.readText(), written, "run with UPDATE_GOLDEN=1, then fix the client's copy to match")
+    assertEquals(GOLDEN.readText().replace("\r\n", "\n"), written, "run with UPDATE_GOLDEN=1, then fix the client's copy to match")
   }
 
   /** Kinds by name with their ordinal, which is what the client sees on the wire. */

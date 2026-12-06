@@ -182,7 +182,7 @@ class BardSongScenarios : BestiaNoSocketScenario(autoClientConnect = false) {
     assertTrue(has(bard(), StatusEffectId.BATTLE_HYMN), "the Bard hears the own song")
     assertFalse(has(wild, StatusEffectId.BATTLE_HYMN), "never the other side")
     // Grand Performance 3: 15% becomes 19%.
-    await { assertEquals(unsung.weapon.atk * 119 / 100, combat().weapon.atk) }
+    await { assertEquals(unsung.weapon.atk * 119 / 100, combat().weapon.atk, "unsung $unsung, now ${combat()}, effects ${effectsOn(bard())}") }
     val song = assertNotNull(effectOn(bard(), StatusEffectId.SONG_BATTLE_HYMN))
     assertTrue(song.remainingSeconds > 60f, "Voice Training 2 holds it 72 s, was ${song.remainingSeconds}")
   }
@@ -204,7 +204,7 @@ class BardSongScenarios : BestiaNoSocketScenario(autoClientConnect = false) {
       val bard = combat()
       assertEquals(13, bard.aspdPercent, "War March 5 with Grand Performance 3")
       assertEquals(unsung.derived.flee + 19, bard.derived.flee, "Mirage Dance 5 with Grand Performance 3")
-      assertEquals(65, bard.staminaDrainReduction, "Wanderer's Tune 5 with Grand Performance 3")
+      assertEquals(65, bard.staminaDrainReduction, "Wanderer's Tune 5 with Grand Performance 3; $bard, effects ${effectsOn(bard())}")
     }
     assertTrue(world.read { getOrThrow(bard(), Speed::class).speed } > unsungSpeed, "War March is faster on foot")
     assertTrue(has(bard(), StatusEffectId.BATTLE_HYMN), "a new song stops no other")
@@ -298,6 +298,10 @@ class BardSongScenarios : BestiaNoSocketScenario(autoClientConnect = false) {
 
   private fun effectOn(entityId: EntityId, effect: StatusEffectId): ActiveStatusEffect? {
     return world.read { get(entityId, StatusEffects::class)?.activeEffects?.firstOrNull { it.definitionId == effect.id } }
+  }
+
+  private fun effectsOn(entityId: EntityId): List<String> {
+    return world.read { get(entityId, StatusEffects::class)?.activeEffects.orEmpty().map { "${it.definitionId}@${it.level}/${it.amount}" } }
   }
 
   private fun has(entityId: EntityId, effect: StatusEffectId): Boolean {

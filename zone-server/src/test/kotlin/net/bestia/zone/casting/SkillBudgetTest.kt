@@ -76,10 +76,11 @@ class SkillBudgetTest {
   @Test
   fun `a cast whose thread is held up without working is not stopped`() {
     // A sleep stands in for a GC pause or a busy machine: the thread waits, but the script does no work.
-    val budget = SkillBudget(maxOps = 1_000, maxQueryResults = 1_000, maxMillis = 10)
+    // The deadline sits well above Windows' ~15.6 ms thread-CPU tick, or one tick of class loading trips it.
+    val budget = SkillBudget(maxOps = 1_000, maxQueryResults = 1_000, maxMillis = 100)
 
     budget.charge()
-    Thread.sleep(30)
+    Thread.sleep(150)
 
     budget.charge()
     assertEquals(998, budget.remainingOps)

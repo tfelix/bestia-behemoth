@@ -88,6 +88,40 @@ class WorldTest {
   }
 
   @Test
+  fun `a system may give the entity it creates components it did not declare`() {
+    val spawner = object : System {
+      override val phase = Phase.UPKEEP
+      override fun update(world: World, deltaTime: Float) {
+        world.createEntity { id -> add(id, Position(1f, 2f)) }
+      }
+    }
+    val world = testWorld(systems = listOf(spawner))
+
+    world.tick(0.05f)
+
+    assertEquals(1, world.query(Position::class).map { it }.size)
+  }
+
+  @Test
+  fun `a system still may not give an existing entity a component it did not declare`() {
+    val existing = AtomicReference<EntityId>()
+    val failure = AtomicReference<Throwable>()
+    val system = object : System {
+      override val phase = Phase.UPKEEP
+      override fun update(world: World, deltaTime: Float) {
+        // Outside the block that creates it, an add is checked like any other.
+        world.createEntity { id -> existing.set(id) }
+        runCatching { world.add(existing.get(), Position()) }.onFailure(failure::set)
+      }
+    }
+    val world = testWorld(systems = listOf(system))
+
+    world.tick(0.05f)
+
+    assertTrue(failure.get() is IllegalStateException, "was ${failure.get()}")
+  }
+
+  @Test
   fun `deferred changes still apply when a later system throws`() {
     val remover = object : System {
       override val phase = Phase.UPKEEP
