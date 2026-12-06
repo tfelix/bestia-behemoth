@@ -7,7 +7,7 @@ import net.bestia.zone.battle.status.StatusEffectId
 import org.springframework.stereotype.Component
 
 /**
- * Play Dead (`skills.yml` id 7): the novice drops and stops being worth hunting.
+ * Play Dead: the novice drops and stops being worth hunting.
  *
  * No range or line-of-sight gate of its own - it is cast on oneself, so the checks
  * [net.bestia.zone.casting.BasicMagicSkillStrategy] performs would only ever compare a position with

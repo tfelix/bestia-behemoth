@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component
 import kotlin.math.roundToLong
 
 /**
- * Storm Gust (`skills.yml` id 109): a freezing gale over the 9x9 aimed at for 10 s. Every second a wave hits each foe
+ * Storm Gust (`M_STORM_GUST` in `skills.yml`): a freezing gale over the 9x9 aimed at for 10 s. Every second a wave hits each foe
  * in it for `MATK * (108% + 16%/lv after Lv.1)` and may freeze it, `5% + 10%/lv after Lv.1`.
  */
 @Component

@@ -5,7 +5,7 @@ import net.bestia.zone.battle.status.StatusValueRecalcContext
 import net.bestia.zone.skill.SkillId
 import org.springframework.stereotype.Component
 
-/** Endure (`skills.yml` id 96): HP and mana keep regenerating in combat. */
+/** Endure (`M_ENDURE` in `skills.yml`): HP and mana keep regenerating in combat. */
 @Component
 class Endure : PassiveSkillScript {
 

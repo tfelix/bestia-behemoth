@@ -5,7 +5,7 @@ import net.bestia.zone.battle.status.StatusValueRecalcContext
 import net.bestia.zone.skill.SkillId
 import org.springframework.stereotype.Component
 
-/** Quick Travel (`skills.yml` id 29): `+3%/lv` movement speed for the master and the master's bestias. */
+/** Quick Travel (`M_QUICK_TRAVEL` in `skills.yml`): `+3%/lv` movement speed for the master and the master's bestias. */
 @Component
 class QuickTravel : PassiveSkillScript {
 

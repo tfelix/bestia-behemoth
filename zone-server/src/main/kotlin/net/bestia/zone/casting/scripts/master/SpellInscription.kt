@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component
 import java.util.Random
 
 /**
- * Spell Inscription (`skills.yml` id 69): copies the attack `args[0]` off one of the Sage's own bestias onto a new
+ * Spell Inscription (`M_SPELL_INSCRIPTION` in `skills.yml`): copies the attack `args[0]` off one of the Sage's own bestias onto a new
  * spell scroll. The bestia keeps the attack. The blank scroll is the skill's reagent, so a failure spends it too,
  * and a failure breaks the bestia's mind half of the time.
  */

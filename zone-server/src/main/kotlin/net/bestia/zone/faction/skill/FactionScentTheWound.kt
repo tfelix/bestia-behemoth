@@ -5,7 +5,7 @@ import net.bestia.zone.casting.SkillContext
 import net.bestia.zone.casting.SkillStrategy
 import org.springframework.stereotype.Component
 
-/** Scent the Wound (`skills.yml` id 1503), Chaos's rank 3 skill. See [net.bestia.zone.faction.sense.FactionSenses]. */
+/** Scent the Wound (`FACTION_SCENT_THE_WOUND` in `skills.yml`), Chaos's rank 3 skill. See [net.bestia.zone.faction.sense.FactionSenses]. */
 @Component
 class FactionScentTheWound : SkillStrategy {
 

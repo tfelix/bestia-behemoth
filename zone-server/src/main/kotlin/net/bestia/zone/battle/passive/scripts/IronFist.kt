@@ -6,7 +6,7 @@ import net.bestia.zone.battle.status.StatusValueRecalcContext
 import net.bestia.zone.skill.SkillId
 import org.springframework.stereotype.Component
 
-/** Iron Fist (`skills.yml` id 143): `+3/lv` ATK with a fist weapon in the right hand, or with nothing in it. */
+/** Iron Fist (`M_IRON_FIST` in `skills.yml`): `+3/lv` ATK with a fist weapon in the right hand, or with nothing in it. */
 @Component
 class IronFist : PassiveSkillScript {
 

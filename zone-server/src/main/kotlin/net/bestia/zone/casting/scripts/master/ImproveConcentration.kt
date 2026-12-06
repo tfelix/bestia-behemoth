@@ -7,7 +7,7 @@ import net.bestia.zone.casting.SkillStrategy
 import org.springframework.stereotype.Component
 
 /**
- * Improve Concentration (`skills.yml` id 158): puts [StatusEffectId.IMPROVE_CONCENTRATION] on the Hunter, and the
+ * Improve Concentration (`M_IMPROVE_CONCENTRATION` in `skills.yml`): puts [StatusEffectId.IMPROVE_CONCENTRATION] on the Hunter, and the
  * cast ends every Hide and Cloak within 3 m once.
  */
 @Component

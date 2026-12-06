@@ -13,7 +13,7 @@ import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component
 
 /**
- * Staff Sweep (`skills.yml` id 146): with a staff, a weapon blow at `100% + 20%/lv` ATK on every foe within 2 m of the
+ * Staff Sweep (`M_STAFF_SWEEP` in `skills.yml`): with a staff, a weapon blow at `100% + 20%/lv` ATK on every foe within 2 m of the
  * Brawler. A blow that lands pushes its foe 1 m away.
  */
 @Component

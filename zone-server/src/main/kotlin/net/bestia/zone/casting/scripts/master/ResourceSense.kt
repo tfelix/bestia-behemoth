@@ -6,7 +6,7 @@ import net.bestia.zone.casting.SkillStrategy
 import org.springframework.stereotype.Component
 
 /**
- * Resource Sense (`skills.yml` id 48): points at the nearest ore, rare herbs, timber and game within 1 km per level,
+ * Resource Sense (`M_RESOURCE_SENSE` in `skills.yml`): points at the nearest ore, rare herbs, timber and game within 1 km per level,
  * with +10% accuracy per level. See [net.bestia.zone.casting.sense.ResourceSensing].
  */
 @Component

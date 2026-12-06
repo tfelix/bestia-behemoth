@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component
 import kotlin.math.roundToLong
 
 /**
- * Quagmire (`skills.yml` id 112): mud over the 5x5 aimed at for 30 s. Every foe in it is [StatusEffectId.QUAGMIRE]
+ * Quagmire (`M_QUAGMIRE` in `skills.yml`): mud over the 5x5 aimed at for 30 s. Every foe in it is [StatusEffectId.QUAGMIRE]
  * at the cast's level. A bestia's mire is `BestiaZoneSkill`.
  */
 @Component

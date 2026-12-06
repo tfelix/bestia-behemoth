@@ -6,7 +6,7 @@ import net.bestia.zone.skill.SkillId
 import org.springframework.stereotype.Component
 
 /**
- * Dual Wield (`skills.yml` id 120): a second weapon in the left hand strikes after every swing at `30% + 10%/lv` of
+ * Dual Wield (`M_DUAL_WIELD` in `skills.yml`): a second weapon in the left hand strikes after every swing at `30% + 10%/lv` of
  * a blow, and swings come `25% - 5%/lv` slower. Holding the weapon at all is the equip rules', see `EquipmentService`.
  */
 @Component

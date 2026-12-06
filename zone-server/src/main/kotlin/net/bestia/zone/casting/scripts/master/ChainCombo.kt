@@ -12,7 +12,7 @@ import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component
 
 /**
- * Chain Combo (`skills.yml` id 145): right after a Triple Blow, four weapon blows on a foe that share
+ * Chain Combo (`M_CHAIN_COMBO` in `skills.yml`): right after a Triple Blow, four weapon blows on a foe that share
  * `250% + 50%/lv` ATK. Each Triple Blow allows one.
  */
 @Component

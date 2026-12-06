@@ -6,7 +6,7 @@ import net.bestia.zone.battle.status.StatusValueRecalcContext
 import net.bestia.zone.skill.SkillId
 import org.springframework.stereotype.Component
 
-/** Nimble Steps (`skills.yml` id 161): `+2/lv` FLEE while the body wears light armor, cloth or nothing. */
+/** Nimble Steps (`M_NIMBLE_STEPS` in `skills.yml`): `+2/lv` FLEE while the body wears light armor, cloth or nothing. */
 @Component
 class NimbleSteps : PassiveSkillScript {
 

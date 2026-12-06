@@ -8,7 +8,7 @@ import net.bestia.zone.casting.BasicMagicSkillStrategy
 import net.bestia.zone.casting.SkillContext
 import org.springframework.stereotype.Component
 
-/** Status Recovery (`skills.yml` id 79): lifts the effects that cloud the mind from an ally. */
+/** Status Recovery (`M_STATUS_RECOVERY` in `skills.yml`): lifts the effects that cloud the mind from an ally. */
 @Component
 class StatusRecovery(losService: LineOfSightService) : BasicMagicSkillStrategy(losService) {
 

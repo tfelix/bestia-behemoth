@@ -8,7 +8,7 @@ import net.bestia.zone.casting.SkillContext
 import org.springframework.stereotype.Component
 
 /**
- * Charge Arrow (`skills.yml` id 157): one shot at a foe for 150% ATK. If it lands, it pushes the foe 6 m away from the
+ * Charge Arrow (`M_CHARGE_ARROW` in `skills.yml`): one shot at a foe for 150% ATK. If it lands, it pushes the foe 6 m away from the
  * Hunter.
  */
 @Component

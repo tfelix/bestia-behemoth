@@ -5,7 +5,7 @@ import net.bestia.zone.casting.CraftingSkillStrategy
 import org.springframework.stereotype.Component
 
 /**
- * Upgrade Equipment (`skills.yml` id 44): raises an item's upgrade level by one, with a real chance of getting
+ * Upgrade Equipment (`M_UPGRADE_EQUIPMENT` in `skills.yml`): raises an item's upgrade level by one, with a real chance of getting
  * nothing for the materials.
  *
  * The one craft in the Blacksmith block with no station, because the docs give it none - it sits in the

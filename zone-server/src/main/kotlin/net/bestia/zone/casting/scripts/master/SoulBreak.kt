@@ -10,7 +10,7 @@ import net.bestia.zone.casting.SkillContext
 import org.springframework.stereotype.Component
 
 /**
- * Soul Break (`skills.yml` id 116): raw mana of `MATK * (120% + 40%/lv after Lv.1)`, raised by Arcane Mastery, less
+ * Soul Break (`M_SOUL_BREAK` in `skills.yml`): raw mana of `MATK * (120% + 40%/lv after Lv.1)`, raised by Arcane Mastery, less
  * MDEF. Raw mana has no element, so neither the element table nor a resistance weighs it. The target loses
  * `5% + 10%/lv after Lv.1` of its current mana; the caster gains none of it.
  */
