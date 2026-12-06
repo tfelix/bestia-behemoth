@@ -6,7 +6,7 @@ import net.bestia.zone.casting.SkillContext
 import net.bestia.zone.casting.SkillStrategy
 import org.springframework.stereotype.Component
 
-/** Magnificat (`skills.yml` id 92): [StatusEffectId.MAGNIFICAT] on the caster's party in sight and their bestias. */
+/** Magnificat (`M_MAGNIFICAT` in `skills.yml`): [StatusEffectId.MAGNIFICAT] on the caster's party in sight and their bestias. */
 @Component
 class Magnificat : SkillStrategy {
 

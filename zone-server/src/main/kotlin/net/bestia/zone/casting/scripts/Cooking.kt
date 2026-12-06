@@ -5,7 +5,7 @@ import net.bestia.zone.casting.CraftingSkillStrategy
 import org.springframework.stereotype.Component
 
 /**
- * Cooking (`skills.yml` id 3): the Novice tree's one craft, and the only one that needs no station.
+ * Cooking (`M_COOKING` in `skills.yml`): the Novice tree's one craft, and the only one that needs no station.
  *
  * The docs put it at a camp fire, and there is no camp-fire prop to stand next to - so it is unstationed rather
  * than gated on something that does not exist. Its level buys what the docs say it buys: `-20%` cooking time and

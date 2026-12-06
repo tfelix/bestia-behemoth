@@ -8,7 +8,7 @@ import net.bestia.zone.casting.SkillContext
 import org.springframework.stereotype.Component
 
 /**
- * Dispel (`skills.yml` id 58), the Sage's: buffs and curses alike, `(50 + 10/lv)%` each, cut by a stronger spell, a
+ * Dispel (`M_DISPEL` in `skills.yml`), the Sage's: buffs and curses alike, `(50 + 10/lv)%` each, cut by a stronger spell, a
  * Spell Binding Magic Sense showed, or an enchanted item on the ground. The Yellow Mana Crystal is the skill's
  * reagent. A bestia's Dispel is `scripts.bestia.Dispel`.
  */

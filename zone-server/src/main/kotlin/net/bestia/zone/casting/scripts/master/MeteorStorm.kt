@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component
 import kotlin.math.roundToLong
 
 /**
- * Meteor Storm (`skills.yml` id 108): `3 + 2/lv after Lv.1` meteors fall at random spots of the 7x7 aimed at, spread
+ * Meteor Storm (`M_METEOR_STORM` in `skills.yml`): `3 + 2/lv after Lv.1` meteors fall at random spots of the 7x7 aimed at, spread
  * evenly over 10 s. Each burns every foe in the 7x7 around where it lands for `MATK * (110% + 20%/lv after Lv.1)`.
  */
 @Component

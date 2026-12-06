@@ -11,7 +11,7 @@ import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component
 
 /**
- * Aqua Benedicta (`skills.yml` id 80): blesses the water the Priest stands in into one Holy Water. The Empty
+ * Aqua Benedicta (`M_AQUA_BENEDICTA` in `skills.yml`): blesses the water the Priest stands in into one Holy Water. The Empty
  * Bottle it fills is the skill's reagent.
  */
 @Component

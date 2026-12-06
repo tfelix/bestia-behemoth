@@ -6,7 +6,7 @@ import net.bestia.zone.casting.SkillContext
 import net.bestia.zone.casting.SkillStrategy
 import org.springframework.stereotype.Component
 
-/** Cloak (`skills.yml` id 123): the caster goes [StatusEffectId.CLOAKING] until a recast or an attack. */
+/** Cloak (`M_CLOAK` in `skills.yml`): the caster goes [StatusEffectId.CLOAKING] until a recast or an attack. */
 @Component
 class Cloak : SkillStrategy {
 

@@ -5,7 +5,7 @@ import net.bestia.zone.casting.SkillContext
 import net.bestia.zone.casting.SkillStrategy
 import org.springframework.stereotype.Component
 
-/** Augury (`skills.yml` id 169): reads the omens of the land around. See [net.bestia.zone.casting.sense.OmenReading]. */
+/** Augury (`M_AUGURY` in `skills.yml`): reads the omens of the land around. See [net.bestia.zone.casting.sense.OmenReading]. */
 @Component
 class Augury : SkillStrategy {
 

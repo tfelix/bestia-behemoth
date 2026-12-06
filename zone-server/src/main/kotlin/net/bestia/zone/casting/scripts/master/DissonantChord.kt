@@ -10,7 +10,7 @@ import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component
 
 /**
- * Dissonant Chord (`skills.yml` id 164): with an instrument, puts [StatusEffectId.DISSONANCE] at the skill's level on
+ * Dissonant Chord (`M_DISSONANT_CHORD` in `skills.yml`): with an instrument, puts [StatusEffectId.DISSONANCE] at the skill's level on
  * every foe within 3 tiles of the Bard.
  */
 @Component

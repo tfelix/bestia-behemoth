@@ -5,7 +5,7 @@ import net.bestia.zone.casting.CraftingSkillStrategy
 import org.springframework.stereotype.Component
 
 /**
- * Equipment Repair (`skills.yml` id 16): puts a worn item back to full durability, at a forge.
+ * Equipment Repair (`M_EQUIPMENT_REPAIR` in `skills.yml`): puts a worn item back to full durability, at a forge.
  *
  * The first thing in the game to read `ItemInstance.durability`, and the reason it exists. Refuses an item that
  * does not wear at all and one that is already whole - both would take the materials for nothing.

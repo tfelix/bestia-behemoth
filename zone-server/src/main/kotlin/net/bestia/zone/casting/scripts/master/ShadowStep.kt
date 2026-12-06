@@ -13,7 +13,7 @@ import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component
 
 /**
- * Shadow Step (`skills.yml` id 131): from Hide or Cloak, the caster blinks onto the tile behind a foe up to
+ * Shadow Step (`M_SHADOW_STEP` in `skills.yml`): from Hide or Cloak, the caster blinks onto the tile behind a foe up to
  * `2 m + 2 m/lv` away and stays hidden, so a Backstab can follow.
  */
 @Component

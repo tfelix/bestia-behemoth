@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component
 import java.util.Random
 
 /**
- * Strip Equipment (`skills.yml` id 119): a `10% + 10%/lv` roll to knock a random worn piece off a foe, whose slot then
+ * Strip Equipment (`M_STRIP_EQUIPMENT` in `skills.yml`): a `10% + 10%/lv` roll to knock a random worn piece off a foe, whose slot then
  * stays empty for `5 s/lv` (see `StrippedGear`). Fails outright against Equipment Coating. A body with no gear to take,
  * like a wild bestia, is weakened instead, as Ragnarok Online's strips do to monsters.
  */

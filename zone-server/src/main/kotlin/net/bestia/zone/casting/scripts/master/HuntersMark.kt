@@ -8,7 +8,7 @@ import net.bestia.zone.casting.SkillContext
 import org.springframework.stereotype.Component
 
 /**
- * Hunter's Mark (`skills.yml` id 152): marks one foe as the Hunter's prey for 30 s, see `HuntersMarked`. A new mark ends
+ * Hunter's Mark (`M_HUNTERS_MARK` in `skills.yml`): marks one foe as the Hunter's prey for 30 s, see `HuntersMarked`. A new mark ends
  * the old one.
  */
 @Component

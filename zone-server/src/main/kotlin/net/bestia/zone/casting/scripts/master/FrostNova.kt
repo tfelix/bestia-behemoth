@@ -10,7 +10,7 @@ import net.bestia.zone.casting.SkillStrategy
 import org.springframework.stereotype.Component
 
 /**
- * Frost Nova (`skills.yml` id 111): one burst of cold `2 m/lv` around the caster. It deals no damage; each foe in it
+ * Frost Nova (`M_FROST_NOVA` in `skills.yml`): one burst of cold `2 m/lv` around the caster. It deals no damage; each foe in it
  * freezes at `15% + 20%/lv after Lv.1`.
  */
 @Component

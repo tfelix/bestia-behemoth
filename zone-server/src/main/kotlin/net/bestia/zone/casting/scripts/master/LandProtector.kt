@@ -10,7 +10,7 @@ import net.bestia.zone.casting.scripts.bestia.BestiaPatchVisual
 import org.springframework.stereotype.Component
 
 /**
- * Land Protector (`skills.yml` id 68): a zone of 3 m, 1 m more per level, for 15 s, 10 s more per level, in which no
+ * Land Protector (`M_LAND_PROTECTOR` in `skills.yml`): a zone of 3 m, 1 m more per level, for 15 s, 10 s more per level, in which no
  * ground spell takes root unless its Potency wins. See `GroundWards`.
  */
 @Component

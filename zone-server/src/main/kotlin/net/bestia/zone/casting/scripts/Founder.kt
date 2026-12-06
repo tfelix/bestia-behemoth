@@ -10,7 +10,7 @@ import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component
 
 /**
- * The Founder skill (`skills.yml` id 55): plants a city sign site where the caster stands, under the name the
+ * The Founder skill (`M_FOUNDER` in `skills.yml`): plants a city sign site where the caster stands, under the name the
  * caster chose with `PlanSettlementCMSG` before casting. The aimed point is ignored, so there is no range to check.
  */
 @Component

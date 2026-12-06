@@ -6,7 +6,7 @@ import net.bestia.zone.skill.SkillId
 import org.springframework.stereotype.Component
 
 /**
- * Tough Guy (`skills.yml` id 140): `-10%/lv` stamina spent, on skills like Sprint and to the weather alike, and
+ * Tough Guy (`M_TOUGH_GUY` in `skills.yml`): `-10%/lv` stamina spent, on skills like Sprint and to the weather alike, and
  * `+10%/lv` stamina regeneration.
  */
 @Component

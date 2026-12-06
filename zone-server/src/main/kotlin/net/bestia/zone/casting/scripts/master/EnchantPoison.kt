@@ -10,7 +10,7 @@ import net.bestia.zone.casting.SkillContext
 import org.springframework.stereotype.Component
 
 /**
- * Enchant Poison (`skills.yml` id 125): works the poison the cast spends into an ally's weapon for 5 min, see
+ * Enchant Poison (`M_ENCHANT_POISON` in `skills.yml`): works the poison the cast spends into an ally's weapon for 5 min, see
  * `PoisonedWeapon`. The skill's level sets how often a swing poisons, the poison how hard.
  */
 @Component

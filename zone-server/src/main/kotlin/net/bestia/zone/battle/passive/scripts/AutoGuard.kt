@@ -5,7 +5,7 @@ import net.bestia.zone.battle.status.StatusValueRecalcContext
 import net.bestia.zone.skill.SkillId
 import org.springframework.stereotype.Component
 
-/** Auto Guard (`skills.yml` id 137): with a shield, a `4%/lv` chance to block a weapon blow whole. */
+/** Auto Guard (`M_AUTO_GUARD` in `skills.yml`): with a shield, a `4%/lv` chance to block a weapon blow whole. */
 @Component
 class AutoGuard : PassiveSkillScript {
 

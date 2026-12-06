@@ -5,7 +5,7 @@ import net.bestia.zone.casting.CraftingSkillStrategy
 import org.springframework.stereotype.Component
 
 /**
- * Forge Weapon (`skills.yml` id 13): beats ingots and a blueprint into a weapon, and is what puts a forge up.
+ * Forge Weapon (`M_FORGE_WEAPON` in `skills.yml`): beats ingots and a blueprint into a weapon, and is what puts a forge up.
  *
  * The docs give forge placement to this skill and not to [ForgeArmor], so this is the one that builds one -
  * which also means a smith who took only armour smithing works at somebody else's forge, or at the one they

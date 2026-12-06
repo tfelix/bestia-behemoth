@@ -14,7 +14,7 @@ import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component
 
 /**
- * Provoke (`skills.yml` id 134): a monster or a bestia, owned or wild, fights the Knight for `3 s + 1 s/lv`. A master
+ * Provoke (`M_PROVOKE` in `skills.yml`): a monster or a bestia, owned or wild, fights the Knight for `3 s + 1 s/lv`. A master
  * cannot be forced. A newer provoke takes the creature from whoever provoked it before.
  */
 @Component

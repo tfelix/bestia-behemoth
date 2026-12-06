@@ -8,7 +8,7 @@ import net.bestia.zone.casting.SkillContext
 import org.springframework.stereotype.Component
 
 /**
- * Double Strafe (`skills.yml` id 155): two shots at a foe for `100% + 10%/lv` ATK each, both from the one arrow it
+ * Double Strafe (`M_DOUBLE_STRAFE` in `skills.yml`): two shots at a foe for `100% + 10%/lv` ATK each, both from the one arrow it
  * takes out of the quiver.
  */
 @Component

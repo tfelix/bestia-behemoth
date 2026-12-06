@@ -6,7 +6,7 @@ import net.bestia.zone.casting.SkillStrategy
 import org.springframework.stereotype.Component
 
 /**
- * Magic Sense (`skills.yml` id 51): sweeps 10 m per level for mana at work. See
+ * Magic Sense (`M_MAGIC_SENSE` in `skills.yml`): sweeps 10 m per level for mana at work. See
  * [net.bestia.zone.casting.sense.MagicSensing] for what each level tells.
  */
 @Component

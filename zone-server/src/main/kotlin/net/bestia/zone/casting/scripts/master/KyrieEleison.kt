@@ -8,7 +8,7 @@ import net.bestia.zone.casting.BasicMagicSkillStrategy
 import net.bestia.zone.casting.SkillContext
 import org.springframework.stereotype.Component
 
-/** Kyrie Eleison (`skills.yml` id 83): raises the [StatusEffectId.KYRIE_ELEISON] ward on an ally. */
+/** Kyrie Eleison (`M_KYRIE_ELEISON` in `skills.yml`): raises the [StatusEffectId.KYRIE_ELEISON] ward on an ally. */
 @Component
 class KyrieEleison(losService: LineOfSightService) : BasicMagicSkillStrategy(losService) {
 

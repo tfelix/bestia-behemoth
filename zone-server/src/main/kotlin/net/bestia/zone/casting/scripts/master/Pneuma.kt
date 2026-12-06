@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component
 import kotlin.math.roundToLong
 
 /**
- * Pneuma (`skills.yml` id 84): still air over the ground for 20 s. Whoever stands in it, foe or friend, is
+ * Pneuma (`M_PNEUMA` in `skills.yml`): still air over the ground for 20 s. Whoever stands in it, foe or friend, is
  * [StatusEffectId.SHELTERED], so every arrow, bolt and throw at them misses.
  */
 @Component

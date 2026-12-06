@@ -6,7 +6,7 @@ import net.bestia.zone.skill.SkillId
 import org.springframework.stereotype.Component
 
 /**
- * Camouflage (`skills.yml` id 150): wild creatures notice the master `10%/lv` closer than they would. It hides
+ * Camouflage (`M_CAMOUFLAGE` in `skills.yml`): wild creatures notice the master `10%/lv` closer than they would. It hides
  * nothing, see `NoticeRange`.
  */
 @Component

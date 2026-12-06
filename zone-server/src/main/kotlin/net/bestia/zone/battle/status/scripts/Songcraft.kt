@@ -8,8 +8,8 @@ import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component
 
 /**
- * What a Bard's two song passives add to every song: Voice Training (`skills.yml` id 165) a wider field and a longer
- * song, Grand Performance (id 170) a stronger effect. Read off the Bard while the song plays.
+ * What a Bard's two song passives add to every song: Voice Training (`M_VOICE_TRAINING`) a wider field and a longer
+ * song, Grand Performance (`M_GRAND_PERFORMANCE`) a stronger effect. Read off the Bard while the song plays.
  */
 @Component
 class Songcraft(private val skillIds: SkillIds) {
