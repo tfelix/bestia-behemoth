@@ -24,10 +24,22 @@ namespace BestiaBehemothClient.Bnet.Message.Entity
     [Export] public bool FromOrder { get; set; }
 
     /// <summary>
+    /// What a cast costs at each level, Lv. 1 first, for a skill whose script prices its levels differently.
+    /// Empty for every other skill, whose single values the Attack DB holds.
+    /// </summary>
+    [Export] public Godot.Collections.Array<SkillLevelCost> LevelCosts { get; set; } = [];
+
+    /// <summary>
     /// Creates a SkillListEntry from protobuf data
     /// </summary>
     public static SkillListEntry FromProto(global::Bnet.SkillListEntry protoEntry)
     {
+      var levelCosts = new Godot.Collections.Array<SkillLevelCost>();
+      foreach (var cost in protoEntry.LevelCosts)
+      {
+        levelCosts.Add(SkillLevelCost.FromProto(cost));
+      }
+
       return new SkillListEntry
       {
         SkillId = protoEntry.SkillId,
@@ -35,7 +47,8 @@ namespace BestiaBehemothClient.Bnet.Message.Entity
         PotencyBand = protoEntry.PotencyBand,
         Temporary = protoEntry.Temporary,
         FromEssence = protoEntry.FromEssence,
-        FromOrder = protoEntry.FromOrder
+        FromOrder = protoEntry.FromOrder,
+        LevelCosts = levelCosts
       };
     }
   }

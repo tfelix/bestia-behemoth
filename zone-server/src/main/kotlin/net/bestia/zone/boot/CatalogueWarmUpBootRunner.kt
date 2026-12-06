@@ -1,6 +1,7 @@
 package net.bestia.zone.boot
 
 import net.bestia.zone.casting.SkillExecutionService
+import net.bestia.zone.casting.SkillLevelCostTable
 import net.bestia.zone.battle.attack.PoisonedBlade
 import net.bestia.zone.battle.attack.TripleBlow
 import net.bestia.zone.battle.status.scripts.Songcraft
@@ -28,6 +29,7 @@ class CatalogueWarmUpBootRunner(
   private val loot: MobLootSpawner,
   private val bestias: BestiaCatalogue,
   private val skills: SkillExecutionService,
+  private val skillLevelCosts: SkillLevelCostTable,
   private val fishing: FishingCatalogue,
   private val meals: MealCatalog,
   private val forage: ForageTable,
@@ -39,6 +41,7 @@ class CatalogueWarmUpBootRunner(
     loot.warmUp()
     bestias.warmUp()
     skills.warmUp()
+    skillLevelCosts.warmUp()
     fishing.warmUp()
     meals.warmUp()
     forage.warmUp()

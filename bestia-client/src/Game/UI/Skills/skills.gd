@@ -54,6 +54,8 @@ var _from_essence: Dictionary[int, bool] = {}
 var _from_order: Dictionary[int, bool] = {}
 ## The Potency band each learned skill casts at now, from the server: 0 for none, 1 (Faint) to 5 (Overwhelming).
 var _potency_bands: Dictionary[int, int] = {}
+## What each level costs, Lv. 1 first, for a skill whose script prices its levels differently; see [method _level_cost].
+var _level_costs: Dictionary[int, Array] = {}
 ## One entry per queued point, in the order they were queued.
 var _queued: Array[int] = []
 ## The level a skill is used at, from the picker in the details; a skill missing here uses its own level.
@@ -130,7 +132,10 @@ func _show_list(msg: SkillListSMSG) -> void:
 	_from_essence.clear()
 	_from_order.clear()
 	_potency_bands.clear()
+	_level_costs.clear()
 	for entry in msg.Skills:
+		if entry.LevelCosts.size() > _level_costs.get(entry.SkillId, []).size():
+			_level_costs[entry.SkillId] = Array(entry.LevelCosts)
 		if entry.Temporary or entry.FromEssence or entry.FromOrder:
 			_copied[entry.SkillId] = entry.Level
 			if entry.FromEssence:
@@ -411,6 +416,15 @@ func _is_copied_tab() -> bool:
 	return _current_tree() == COPIED_TAB
 
 
+## What [param level] of a skill costs, as the server charges it, or null when its single values hold at every level.
+## A skill not learned yet shows its first level.
+func _level_cost(id: int, level: int) -> SkillLevelCost:
+	var costs: Array = _level_costs.get(id, [])
+	if costs.is_empty():
+		return null
+	return costs[clampi(level, 1, costs.size()) - 1]
+
+
 ## The level [param id] is known at in the open tab: the copy's own on the copied tab, the learned one elsewhere.
 func _known_level(id: int) -> int:
 	return _copied.get(id, 0) if _is_copied_tab() else _levels.get(id, 0)
@@ -633,7 +647,7 @@ func _show_selected(levels: Dictionary, remaining: int) -> void:
 	_kind.text = _temporary_text(id) if _is_copied_tab() else _kind_text(attack)
 	_description.text = tr(attack.description_key) if not attack.description_key.is_empty() else ""
 	_description.visible = not _description.text.is_empty()
-	_stats.text = attack.stats_line(_potency_bands.get(id, 0))
+	_stats.text = attack.stats_line(_potency_bands.get(id, 0), _level_cost(id, level + queued))
 	_stats.visible = not _stats.text.is_empty()
 	_requirements.text = "" if _is_copied_tab() else _requirements_text(id, levels)
 	_requirements.visible = not _requirements.text.is_empty()

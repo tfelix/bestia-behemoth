@@ -26,16 +26,21 @@ namespace Bnet {
           string.Concat(
             "CihtZXNzYWdlcy9jb21wb25lbnQvc2tpbGxfbGlzdF9zbXNnLnByb3RvEgRi",
             "bmV0IjsKDVNraWxsTGlzdFNNU0cSJAoGc2tpbGxzGAIgAygLMhQuYm5ldC5T",
-            "a2lsbExpc3RFbnRyeUoECAEQAiKEAQoOU2tpbGxMaXN0RW50cnkSEAoIc2tp",
+            "a2lsbExpc3RFbnRyeUoECAEQAiKvAQoOU2tpbGxMaXN0RW50cnkSEAoIc2tp",
             "bGxfaWQYASABKAQSDQoFbGV2ZWwYAiABKA0SFAoMcG90ZW5jeV9iYW5kGAMg",
             "ASgNEhEKCXRlbXBvcmFyeRgEIAEoCBIUCgxmcm9tX2Vzc2VuY2UYBSABKAgS",
-            "EgoKZnJvbV9vcmRlchgGIAEoCEIrChVuZXQuYmVzdGlhLmJuZXQucHJvdG9C",
-            "ElNraWxsTGlzdFNNU0dQcm90b2IGcHJvdG8z"));
+            "EgoKZnJvbV9vcmRlchgGIAEoCBIpCgtsZXZlbF9jb3N0cxgHIAMoCzIULmJu",
+            "ZXQuU2tpbGxMZXZlbENvc3QigwEKDlNraWxsTGV2ZWxDb3N0EhEKCW1hbmFf",
+            "Y29zdBgBIAEoDRIUCgxzdGFtaW5hX2Nvc3QYAiABKA0SGAoQY29vbGRvd25f",
+            "c2Vjb25kcxgDIAEoAhIZChFjYXN0X3RpbWVfc2Vjb25kcxgEIAEoAhITCgty",
+            "YW5nZV90aWxlcxgFIAEoDUIrChVuZXQuYmVzdGlhLmJuZXQucHJvdG9CElNr",
+            "aWxsTGlzdFNNU0dQcm90b2IGcHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
             new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.SkillListSMSG), global::Bnet.SkillListSMSG.Parser, new[]{ "Skills" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.SkillListEntry), global::Bnet.SkillListEntry.Parser, new[]{ "SkillId", "Level", "PotencyBand", "Temporary", "FromEssence", "FromOrder" }, null, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.SkillListEntry), global::Bnet.SkillListEntry.Parser, new[]{ "SkillId", "Level", "PotencyBand", "Temporary", "FromEssence", "FromOrder", "LevelCosts" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.SkillLevelCost), global::Bnet.SkillLevelCost.Parser, new[]{ "ManaCost", "StaminaCost", "CooldownSeconds", "CastTimeSeconds", "RangeTiles" }, null, null, null, null)
           }));
     }
     #endregion
@@ -278,6 +283,7 @@ namespace Bnet {
       temporary_ = other.temporary_;
       fromEssence_ = other.fromEssence_;
       fromOrder_ = other.fromOrder_;
+      levelCosts_ = other.levelCosts_.Clone();
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -373,6 +379,21 @@ namespace Bnet {
       }
     }
 
+    /// <summary>Field number for the "level_costs" field.</summary>
+    public const int LevelCostsFieldNumber = 7;
+    private static readonly pb::FieldCodec<global::Bnet.SkillLevelCost> _repeated_levelCosts_codec
+        = pb::FieldCodec.ForMessage(58, global::Bnet.SkillLevelCost.Parser);
+    private readonly pbc::RepeatedField<global::Bnet.SkillLevelCost> levelCosts_ = new pbc::RepeatedField<global::Bnet.SkillLevelCost>();
+    /// <summary>
+    /// What a cast costs at each level, Lv. 1 first, for a skill whose script prices its levels differently from
+    /// skills.yml. Empty for every other skill: the client's Attack DB already holds its single values.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public pbc::RepeatedField<global::Bnet.SkillLevelCost> LevelCosts {
+      get { return levelCosts_; }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -394,6 +415,7 @@ namespace Bnet {
       if (Temporary != other.Temporary) return false;
       if (FromEssence != other.FromEssence) return false;
       if (FromOrder != other.FromOrder) return false;
+      if(!levelCosts_.Equals(other.levelCosts_)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -407,6 +429,7 @@ namespace Bnet {
       if (Temporary != false) hash ^= Temporary.GetHashCode();
       if (FromEssence != false) hash ^= FromEssence.GetHashCode();
       if (FromOrder != false) hash ^= FromOrder.GetHashCode();
+      hash ^= levelCosts_.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -449,6 +472,7 @@ namespace Bnet {
         output.WriteRawTag(48);
         output.WriteBool(FromOrder);
       }
+      levelCosts_.WriteTo(output, _repeated_levelCosts_codec);
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -483,6 +507,7 @@ namespace Bnet {
         output.WriteRawTag(48);
         output.WriteBool(FromOrder);
       }
+      levelCosts_.WriteTo(ref output, _repeated_levelCosts_codec);
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -511,6 +536,7 @@ namespace Bnet {
       if (FromOrder != false) {
         size += 1 + 1;
       }
+      size += levelCosts_.CalculateSize(_repeated_levelCosts_codec);
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
       }
@@ -541,6 +567,7 @@ namespace Bnet {
       if (other.FromOrder != false) {
         FromOrder = other.FromOrder;
       }
+      levelCosts_.Add(other.levelCosts_);
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
 
@@ -584,6 +611,10 @@ namespace Bnet {
             FromOrder = input.ReadBool();
             break;
           }
+          case 58: {
+            levelCosts_.AddEntriesFrom(input, _repeated_levelCosts_codec);
+            break;
+          }
         }
       }
     #endif
@@ -625,6 +656,359 @@ namespace Bnet {
           }
           case 48: {
             FromOrder = input.ReadBool();
+            break;
+          }
+          case 58: {
+            levelCosts_.AddEntriesFrom(ref input, _repeated_levelCosts_codec);
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  /// <summary>
+  /// What one level of a skill costs to cast and how far it reaches, before the caster's gear and stats change it.
+  /// </summary>
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class SkillLevelCost : pb::IMessage<SkillLevelCost>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<SkillLevelCost> _parser = new pb::MessageParser<SkillLevelCost>(() => new SkillLevelCost());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<SkillLevelCost> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Bnet.SkillListSmsgReflection.Descriptor.MessageTypes[2]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public SkillLevelCost() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public SkillLevelCost(SkillLevelCost other) : this() {
+      manaCost_ = other.manaCost_;
+      staminaCost_ = other.staminaCost_;
+      cooldownSeconds_ = other.cooldownSeconds_;
+      castTimeSeconds_ = other.castTimeSeconds_;
+      rangeTiles_ = other.rangeTiles_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public SkillLevelCost Clone() {
+      return new SkillLevelCost(this);
+    }
+
+    /// <summary>Field number for the "mana_cost" field.</summary>
+    public const int ManaCostFieldNumber = 1;
+    private uint manaCost_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint ManaCost {
+      get { return manaCost_; }
+      set {
+        manaCost_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "stamina_cost" field.</summary>
+    public const int StaminaCostFieldNumber = 2;
+    private uint staminaCost_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint StaminaCost {
+      get { return staminaCost_; }
+      set {
+        staminaCost_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "cooldown_seconds" field.</summary>
+    public const int CooldownSecondsFieldNumber = 3;
+    private float cooldownSeconds_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public float CooldownSeconds {
+      get { return cooldownSeconds_; }
+      set {
+        cooldownSeconds_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "cast_time_seconds" field.</summary>
+    public const int CastTimeSecondsFieldNumber = 4;
+    private float castTimeSeconds_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public float CastTimeSeconds {
+      get { return castTimeSeconds_; }
+      set {
+        castTimeSeconds_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "range_tiles" field.</summary>
+    public const int RangeTilesFieldNumber = 5;
+    private uint rangeTiles_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint RangeTiles {
+      get { return rangeTiles_; }
+      set {
+        rangeTiles_ = value;
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as SkillLevelCost);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(SkillLevelCost other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (ManaCost != other.ManaCost) return false;
+      if (StaminaCost != other.StaminaCost) return false;
+      if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(CooldownSeconds, other.CooldownSeconds)) return false;
+      if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(CastTimeSeconds, other.CastTimeSeconds)) return false;
+      if (RangeTiles != other.RangeTiles) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (ManaCost != 0) hash ^= ManaCost.GetHashCode();
+      if (StaminaCost != 0) hash ^= StaminaCost.GetHashCode();
+      if (CooldownSeconds != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(CooldownSeconds);
+      if (CastTimeSeconds != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(CastTimeSeconds);
+      if (RangeTiles != 0) hash ^= RangeTiles.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (ManaCost != 0) {
+        output.WriteRawTag(8);
+        output.WriteUInt32(ManaCost);
+      }
+      if (StaminaCost != 0) {
+        output.WriteRawTag(16);
+        output.WriteUInt32(StaminaCost);
+      }
+      if (CooldownSeconds != 0F) {
+        output.WriteRawTag(29);
+        output.WriteFloat(CooldownSeconds);
+      }
+      if (CastTimeSeconds != 0F) {
+        output.WriteRawTag(37);
+        output.WriteFloat(CastTimeSeconds);
+      }
+      if (RangeTiles != 0) {
+        output.WriteRawTag(40);
+        output.WriteUInt32(RangeTiles);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (ManaCost != 0) {
+        output.WriteRawTag(8);
+        output.WriteUInt32(ManaCost);
+      }
+      if (StaminaCost != 0) {
+        output.WriteRawTag(16);
+        output.WriteUInt32(StaminaCost);
+      }
+      if (CooldownSeconds != 0F) {
+        output.WriteRawTag(29);
+        output.WriteFloat(CooldownSeconds);
+      }
+      if (CastTimeSeconds != 0F) {
+        output.WriteRawTag(37);
+        output.WriteFloat(CastTimeSeconds);
+      }
+      if (RangeTiles != 0) {
+        output.WriteRawTag(40);
+        output.WriteUInt32(RangeTiles);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (ManaCost != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(ManaCost);
+      }
+      if (StaminaCost != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(StaminaCost);
+      }
+      if (CooldownSeconds != 0F) {
+        size += 1 + 4;
+      }
+      if (CastTimeSeconds != 0F) {
+        size += 1 + 4;
+      }
+      if (RangeTiles != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(RangeTiles);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(SkillLevelCost other) {
+      if (other == null) {
+        return;
+      }
+      if (other.ManaCost != 0) {
+        ManaCost = other.ManaCost;
+      }
+      if (other.StaminaCost != 0) {
+        StaminaCost = other.StaminaCost;
+      }
+      if (other.CooldownSeconds != 0F) {
+        CooldownSeconds = other.CooldownSeconds;
+      }
+      if (other.CastTimeSeconds != 0F) {
+        CastTimeSeconds = other.CastTimeSeconds;
+      }
+      if (other.RangeTiles != 0) {
+        RangeTiles = other.RangeTiles;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 8: {
+            ManaCost = input.ReadUInt32();
+            break;
+          }
+          case 16: {
+            StaminaCost = input.ReadUInt32();
+            break;
+          }
+          case 29: {
+            CooldownSeconds = input.ReadFloat();
+            break;
+          }
+          case 37: {
+            CastTimeSeconds = input.ReadFloat();
+            break;
+          }
+          case 40: {
+            RangeTiles = input.ReadUInt32();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 8: {
+            ManaCost = input.ReadUInt32();
+            break;
+          }
+          case 16: {
+            StaminaCost = input.ReadUInt32();
+            break;
+          }
+          case 29: {
+            CooldownSeconds = input.ReadFloat();
+            break;
+          }
+          case 37: {
+            CastTimeSeconds = input.ReadFloat();
+            break;
+          }
+          case 40: {
+            RangeTiles = input.ReadUInt32();
             break;
           }
         }

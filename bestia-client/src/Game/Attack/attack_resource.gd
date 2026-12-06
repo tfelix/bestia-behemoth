@@ -75,23 +75,32 @@ func display_name() -> String:
 
 
 ## The fixed numbers of an active skill on one line, so its description never has to repeat them. Empty for a
-## passive.
-func stats_line(potency_band: int = 0) -> String:
+## passive. [param level_cost] is what the server charges at the level shown, for a skill whose script prices its
+## levels differently; without one the single values here hold.
+func stats_line(potency_band: int = 0, level_cost: SkillLevelCost = null) -> String:
 	if is_passive:
 		return ""
+	var mana: int = level_cost.ManaCost if level_cost != null else mana_cost
+	var stamina: int = level_cost.StaminaCost if level_cost != null else 0
+	var cast: float = level_cost.CastTimeSeconds if level_cost != null else cast_time
+	var cool: float = level_cost.CooldownSeconds if level_cost != null else cooldown
+	# A self-cast has no reach to show, though the server prices it at one tile.
+	var reach: int = level_cost.RangeTiles if level_cost != null and skill_range > 0 else skill_range
 	var parts: PackedStringArray = []
 	if potency_band > 0:
 		parts.append(TranslationServer.translate("SKILLS_POTENCY") % TranslationServer.translate("POTENCY_BAND_%d" % potency_band))
 	if element != "NORMAL":
 		parts.append(TranslationServer.translate("ELEMENT_" + element))
-	if mana_cost > 0:
-		parts.append(TranslationServer.translate("SKILLS_MANA") % mana_cost)
-	if cast_time > 0.0:
-		parts.append(TranslationServer.translate("SKILLS_CAST_TIME") % String.num(cast_time, 1))
-	if cooldown > 0.0:
-		parts.append(TranslationServer.translate("SKILLS_COOLDOWN") % String.num(cooldown, 1))
-	if skill_range > 0:
-		parts.append(TranslationServer.translate("SKILLS_RANGE") % skill_range)
+	if mana > 0:
+		parts.append(TranslationServer.translate("SKILLS_MANA") % mana)
+	if stamina > 0:
+		parts.append(TranslationServer.translate("SKILLS_STAMINA") % stamina)
+	if cast > 0.0:
+		parts.append(TranslationServer.translate("SKILLS_CAST_TIME") % String.num(cast, 1))
+	if cool > 0.0:
+		parts.append(TranslationServer.translate("SKILLS_COOLDOWN") % String.num(cool, 1))
+	if reach > 0:
+		parts.append(TranslationServer.translate("SKILLS_RANGE") % reach)
 	if aoe_radius > 0.0:
 		parts.append(TranslationServer.translate("SKILLS_AREA") % String.num(aoe_radius, 1))
 	return "  ·  ".join(parts)

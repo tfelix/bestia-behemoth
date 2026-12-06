@@ -254,8 +254,8 @@ matching `skills.yml`'s `id`/`identifier` — not required by any loader code (o
 
 Field provenance — the fields `SkillDbSyncTask` mirrors from the server are `skill_id`,
 `max_level`, `description_key`, `target_type`, `aoe_radius`, `cast_time`, `skill_range`, `element`, `tree`, `sub_tree`,
-`is_passive`, `mana_cost`/`cooldown` (only when `skills.yml` names one: a cooldown or per-level mana cost that lives in
-code — a guild skill's `cooldownSeconds`, a script's `costOf` — stays hand-set on the resource) and
+`is_passive`, `mana_cost`/`cooldown` (only when `skills.yml` names one: a guild skill's `cooldownSeconds`, which
+lives in code, stays hand-set on the resource) and
 `prerequisite_ids`/`prerequisite_levels` (master tree only; the window lays the
 tree out and names missing requirements from them). `is_passive` is derived from whether `skills.yml` gives the skill a `script`,
 which is the server's own definition of castable: a skill the client cannot activate is refused
@@ -266,6 +266,13 @@ castable here while the server refuses the cast — that is the unimplemented ca
 whoever adds the skill (a bestia skill's `name` excepted, which follows `skills.yml`). The Skills window shows
 mana, cast time, cooldown, range, area and element beside the description (`AttackResource.stats_line`), so those
 numbers must be right here, and the description never repeats them.
+
+**A script that prices its levels itself** (overrides `SkillStrategy.costOf`: First Aid, Heal, the four bolts, Charge,
+Juggernaut, Second Wind, Shadow Step, Sprint) is not mirrored into the `.tres` at all: the build cannot run a script.
+The server sends the cost of every level instead, as `SkillListEntry.level_costs` (`SkillLevelCostTable`, called from
+`MasterSkillListBuilder` and `SkillListService`), and only for a skill whose cost differs from `skills.yml` at some
+level, so the list stays small. `skills.gd` hands `stats_line` the entry for the level shown (learned plus queued, Lv. 1
+before the first point). So a new `costOf` override needs no client work, and its numbers live in exactly one place.
 
 A `.tres` is normally edited straight in Godot's inspector, which rewrites the whole file on
 save and **drops every property still equal to its script default** — one save can remove
