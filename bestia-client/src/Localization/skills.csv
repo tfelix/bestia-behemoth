@@ -2882,745 +2882,623 @@ Heilt den Verbündeten, auf den sie gewirkt wird, oder sich selbst um (BaseLv + 
 SKILL_2004_NAME,Tackle,Rempler
 SKILL_2004_DESC,"[i]Head down, legs pumping, the creature throws its weight forward and bowls into its foe.[/i]
 
-Physical attack for 130% ATK.
-Misses and crits like a normal attack.","[i]Kopf gesenkt, Beine stampfend, wirft sich das Tier nach vorn und rempelt seinen Gegner um.[/i]
+Physical attack for 130% ATK.","[i]Kopf gesenkt, Beine stampfend, wirft sich das Tier nach vorn und rempelt seinen Gegner um.[/i]
 
-Physischer Angriff mit 130 % ATK.
-Verfehlt und trifft kritisch wie ein normaler Angriff."
+Physischer Angriff mit 130 % ATK."
 SKILL_2005_NAME,Headbutt,Kopfstoß
 SKILL_2005_DESC,"[i]With a snort and a short run, it lowers its skull and meets the target with a dull crack.[/i]
 
 Rushes up to 3 tiles to the target first.
-Physical attack for 130% ATK.
-Misses and crits like a normal attack.","[i]Mit einem Schnauben und einem kurzen Anlauf senkt es den Schädel und trifft sein Ziel mit dumpfem Krachen.[/i]
+Physical attack for 130% ATK.","[i]Mit einem Schnauben und einem kurzen Anlauf senkt es den Schädel und trifft sein Ziel mit dumpfem Krachen.[/i]
 
 Stürmt zuerst bis zu 3 Felder auf das Ziel zu.
-Physischer Angriff mit 130 % ATK.
-Verfehlt und trifft kritisch wie ein normaler Angriff."
+Physischer Angriff mit 130 % ATK."
 SKILL_2006_NAME,Pounce,Ansprung
 SKILL_2006_DESC,"[i]Crouched low in the grass, it springs in one long arc and lands with a thud that shakes everyone nearby.[/i]
 
 Leaps up to 5 tiles to the target first.
 Physical attack for 100% ATK.
-Misses and crits like a normal attack.
 The hit has a 30% chance to inflict Stunned for 1.5 s.
 The same chance applies to every foe within 1 tile of the landing.","[i]Tief ins Gras geduckt, schnellt es in einem langen Bogen empor und landet mit einem Aufprall, der alle in der Nähe erschüttert.[/i]
 
 Springt zuerst bis zu 5 Felder auf das Ziel zu.
 Physischer Angriff mit 100 % ATK.
-Verfehlt und trifft kritisch wie ein normaler Angriff.
 Der Treffer hat 30 % Chance auf den Zustand Betäubt für 1,5 s.
 Dieselbe Chance gilt für jeden Feind bis 1 Feld um die Landestelle."
 SKILL_2007_NAME,Body Slam,Körperwucht
 SKILL_2007_DESC,"[i]Never stand downhill of a laden pack beast that has lost its temper. — Teamster Hobb Gale, Advice for the Caravan Road[/i]
 
 Physical attack for 130% ATK.
-Misses and crits like a normal attack.
 Damage × √((body weight + carried load in kg) / 60), between × 0.5 and × 3.","[i]Stell dich nie unterhalb eines beladenen Lasttiers, das die Geduld verloren hat. — Fuhrmann Hobb Gale, Ratschläge für die Karawanenstraße[/i]
 
 Physischer Angriff mit 130 % ATK.
-Verfehlt und trifft kritisch wie ein normaler Angriff.
 Schaden × √((Körpergewicht + Traglast in kg) / 60), zwischen × 0,5 und × 3."
 SKILL_2008_NAME,Thrash,Schlaghagel
 SKILL_2008_DESC,"[i]Claws, hooves and tail flail in a frenzy, landing blow after blow before the target can find its footing.[/i]
 
-Physical attack that hits 5 times, each for 35% ATK.
-Misses and crits like a normal attack.","[i]Klauen, Hufe und Schwanz schlagen wild um sich und treffen Schlag auf Schlag, bevor das Ziel wieder festen Stand findet.[/i]
+Physical attack that hits 5 times, each for 35% ATK.","[i]Klauen, Hufe und Schwanz schlagen wild um sich und treffen Schlag auf Schlag, bevor das Ziel wieder festen Stand findet.[/i]
 
-Physischer Angriff, der 5-mal trifft, je mit 35 % ATK.
-Verfehlt und trifft kritisch wie ein normaler Angriff."
+Physischer Angriff, der 5-mal trifft, je mit 35 % ATK."
 SKILL_2009_NAME,Ram,Rammstoß
 SKILL_2009_DESC,"[i]Hooves drum faster and faster across the ground until the beast hits like a falling tree.[/i]
 
 Rushes up to 10 tiles to the target first.
 Physical attack for 200% ATK.
-Misses and crits like a normal attack.
 +10% damage per tile rushed.","[i]Die Hufe trommeln immer schneller über den Boden, bis das Tier einschlägt wie ein stürzender Baum.[/i]
 
 Stürmt zuerst bis zu 10 Felder auf das Ziel zu.
 Physischer Angriff mit 200 % ATK.
-Verfehlt und trifft kritisch wie ein normaler Angriff.
 +10 % Schaden je gestürmtem Feld."
 SKILL_2010_NAME,Crushing Blow,Zermalmender Hieb
 SKILL_2010_DESC,"[i]Bone grinds on bone as the blow comes down, and whatever it strikes buckles rather than breaks clean.[/i]
 
-Physical attack for 200% ATK.
-Misses and crits like a normal attack.","[i]Knochen knirscht auf Knochen, wenn der Schlag niedergeht, und was er trifft, wird eher zerquetscht als sauber gebrochen.[/i]
+Physical attack for 200% ATK.","[i]Knochen knirscht auf Knochen, wenn der Schlag niedergeht, und was er trifft, wird eher zerquetscht als sauber gebrochen.[/i]
 
-Physischer Angriff mit 200 % ATK.
-Verfehlt und trifft kritisch wie ein normaler Angriff."
+Physischer Angriff mit 200 % ATK."
 SKILL_2011_NAME,Hammer Blow,Hammerschlag
 SKILL_2011_DESC,"[i]Rearing up to its full height, it drops onto the target with a ringing thud, like iron struck on an anvil.[/i]
 
-Physical attack for 200% ATK.
-Misses and crits like a normal attack.","[i]Es bäumt sich zu voller Größe auf und lässt sich mit dröhnendem Schlag auf das Ziel fallen, wie Eisen auf dem Amboss.[/i]
+Physical attack for 200% ATK.","[i]Es bäumt sich zu voller Größe auf und lässt sich mit dröhnendem Schlag auf das Ziel fallen, wie Eisen auf dem Amboss.[/i]
 
-Physischer Angriff mit 200 % ATK.
-Verfehlt und trifft kritisch wie ein normaler Angriff."
+Physischer Angriff mit 200 % ATK."
 SKILL_2012_NAME,Savage Maul,Wildes Zerfleischen
 SKILL_2012_DESC,"[i]Jaws lock, claws dig in, and the beast shakes its prey like a hound with a rag.[/i]
 
-Physical attack for 200% ATK.
-Misses and crits like a normal attack.","[i]Die Kiefer schnappen zu, die Klauen graben sich ein, und das Tier schüttelt seine Beute wie ein Hund einen Lumpen.[/i]
+Physical attack for 200% ATK.","[i]Die Kiefer schnappen zu, die Klauen graben sich ein, und das Tier schüttelt seine Beute wie ein Hund einen Lumpen.[/i]
 
-Physischer Angriff mit 200 % ATK.
-Verfehlt und trifft kritisch wie ein normaler Angriff."
+Physischer Angriff mit 200 % ATK."
 SKILL_2013_NAME,Rampage,Raserei
 SKILL_2013_DESC,"[i]Bellowing, it charges blind and straight, and anything in its way ends up beneath its feet.[/i]
 
-Physical attack for 200% ATK.
-Misses and crits like a normal attack.","[i]Brüllend stürmt es blindlings geradeaus, und was ihm im Weg steht, landet unter seinen Füßen.[/i]
+Physical attack for 200% ATK.","[i]Brüllend stürmt es blindlings geradeaus, und was ihm im Weg steht, landet unter seinen Füßen.[/i]
 
-Physischer Angriff mit 200 % ATK.
-Verfehlt und trifft kritisch wie ein normaler Angriff."
+Physischer Angriff mit 200 % ATK."
 SKILL_2014_NAME,Skull Breaker,Schädelbrecher
 SKILL_2014_DESC,"[i]One sharp crack to the crown, and the target's eyes roll back while it sways on its feet.[/i]
 
 Physical attack for 200% ATK.
-Misses and crits like a normal attack.
 The hit has a 70% chance to inflict Stunned for 2.5 s.","[i]Ein harter Schlag auf den Scheitel, und dem Ziel verdrehen sich die Augen, während es auf den Beinen schwankt.[/i]
 
 Physischer Angriff mit 200 % ATK.
-Verfehlt und trifft kritisch wie ein normaler Angriff.
 Der Treffer hat 70 % Chance auf den Zustand Betäubt für 2,5 s."
 SKILL_2015_NAME,Titan Blow,Titanenhieb
 SKILL_2015_DESC,"[i]Mountains seem to move behind this single blow; the target is lifted off its feet and hurled away.[/i]
 
 Physical attack for 200% ATK.
-Misses and crits like a normal attack.
 Pushes the target up to 3 tiles away.","[i]Hinter diesem einen Schlag scheinen Berge in Bewegung zu geraten. Das Ziel wird von den Füßen gerissen und davongeschleudert.[/i]
 
 Physischer Angriff mit 200 % ATK.
-Verfehlt und trifft kritisch wie ein normaler Angriff.
 Stößt das Ziel bis zu 3 Felder zurück."
 SKILL_2016_NAME,Pebble Toss,Kieselwurf
 SKILL_2016_DESC,"[i]Plink. A small stone bounces off a brow, and the chant on the caster's lips stumbles into silence.[/i]
 
 Physical attack for 140% ATK.
-Misses and crits like a normal attack.
 30% chance to interrupt the target's cast.","[i]Pling. Ein kleiner Stein prallt von einer Stirn ab, und der Zauberspruch auf den Lippen des Wirkenden verstummt.[/i]
 
 Physischer Angriff mit 140 % ATK.
-Verfehlt und trifft kritisch wie ein normaler Angriff.
 30 % Chance, das Wirken des Ziels zu unterbrechen."
 SKILL_2017_NAME,Quill Shot,Stachelpfeil
 SKILL_2017_DESC,"[i]It will wait an hour for the one clean opening, then send a single quill there, and only there. — Huntress Mara Venn, On the Habits of Spined Beasts[/i]
 
 Physical attack for 140% ATK.
-Misses and crits like a normal attack.
 20% more likely to crit.","[i]Es wartet eine Stunde auf die eine Lücke, schickt dann einen einzigen Stachel genau dorthin und nirgendwo anders. — Jägerin Mara Venn, Über die Gewohnheiten der Stacheltiere[/i]
 
 Physischer Angriff mit 140 % ATK.
-Verfehlt und trifft kritisch wie ein normaler Angriff.
 Kritische Treffer sind 20 % wahrscheinlicher."
 SKILL_2018_NAME,Spine Volley,Stachelsalve
 SKILL_2018_DESC,"[i]Bristling with a rattle, it shakes loose a quick flurry of spines that patter against its target.[/i]
 
-Physical attack that hits 2 to 3 times, each for 60% ATK.
-Misses and crits like a normal attack.","[i]Mit einem Rasseln sträubt es sich und schüttelt eine schnelle Handvoll Stacheln ab, die auf sein Ziel prasseln.[/i]
+Physical attack that hits 2 to 3 times, each for 60% ATK.","[i]Mit einem Rasseln sträubt es sich und schüttelt eine schnelle Handvoll Stacheln ab, die auf sein Ziel prasseln.[/i]
 
-Physischer Angriff, der 2- bis 3-mal trifft, je mit 60 % ATK.
-Verfehlt und trifft kritisch wie ein normaler Angriff."
+Physischer Angriff, der 2- bis 3-mal trifft, je mit 60 % ATK."
 SKILL_2019_NAME,Piercing Spike,Durchschlagender Dorn
 SKILL_2019_DESC,"[i]Hard as horn and polished smooth, the spike punches through mail and leather as though they were cloth.[/i]
 
 Physical attack for 140% ATK.
-Misses and crits like a normal attack.
 Ignores DEF.","[i]Hart wie Horn und glatt geschliffen, schlägt der Dorn durch Kettenhemd und Leder, als wären sie Stoff.[/i]
 
 Physischer Angriff mit 140 % ATK.
-Verfehlt und trifft kritisch wie ein normaler Angriff.
 Ignoriert DEF."
 SKILL_2020_NAME,Barbed Barrage,Widerhakenhagel
 SKILL_2020_DESC,"[i]Dozens of hooked darts hiss through the air; those that bite in tear free only with a gush of blood.[/i]
 
 Physical attack for 140% ATK.
-Misses and crits like a normal attack.
 The hit has a 15% chance to inflict Bleeding for 30 s.","[i]Dutzende Hakenpfeile zischen durch die Luft. Wer getroffen wird, reißt sie nur unter einem Schwall Blut wieder heraus.[/i]
 
 Physischer Angriff mit 140 % ATK.
-Verfehlt und trifft kritisch wie ein normaler Angriff.
 Der Treffer hat 15 % Chance auf den Zustand Blutend für 30 s."
 SKILL_2021_NAME,Thorn Volley,Dornensalve
 SKILL_2021_DESC,"[i]Thorns long as daggers fan out in a deadly crown, each one finding its mark.[/i]
 
-Physical attack for 140% ATK.
-Misses and crits like a normal attack.","[i]Dornen, lang wie Dolche, fächern sich zu einer tödlichen Krone auf, und jeder findet sein Ziel.[/i]
+Physical attack for 140% ATK.","[i]Dornen, lang wie Dolche, fächern sich zu einer tödlichen Krone auf, und jeder findet sein Ziel.[/i]
 
-Physischer Angriff mit 140 % ATK.
-Verfehlt und trifft kritisch wie ein normaler Angriff."
+Physischer Angriff mit 140 % ATK."
 SKILL_2022_NAME,Bleeding Wound,Blutende Wunde
 SKILL_2022_DESC,"[i]The cut is not deep, but it will not close. Every step the quarry takes leaves a redder trail. — Tracker Ennis Holt, Signs Along the Game Path[/i]
 
 Physical attack for 100% ATK.
-Misses and crits like a normal attack.
 The hit has an 80% chance to inflict Bleeding for 30 s.","[i]Der Schnitt ist nicht tief, aber er schließt sich nicht. Mit jedem Schritt hinterlässt die Beute eine rötere Spur. — Fährtenleser Ennis Holt, Zeichen am Wildwechsel[/i]
 
 Physischer Angriff mit 100 % ATK.
-Verfehlt und trifft kritisch wie ein normaler Angriff.
 Der Treffer hat 80 % Chance auf den Zustand Blutend für 30 s."
 SKILL_2023_NAME,Shockwave,Druckwelle
 SKILL_2023_DESC,"[i]It slams both forelegs into the earth, and a ring of dust and force bursts outward, flinging foes aside.[/i]
 
 Centred on itself.
 Magic damage of (BaseLv / 4 + INT + MATK) × 0.7 to every foe in the area.
-Neither MDEF nor the target's element reduces it.
 Each hit pushes the foe up to 3 tiles away from the centre.","[i]Es rammt beide Vorderläufe in die Erde, und ein Ring aus Staub und Wucht bricht nach außen und schleudert die Gegner beiseite.[/i]
 
 Um sich selbst zentriert.
 Magischer Schaden von (BaseLv / 4 + INT + MATK) × 0,7 an jedem Feind in der Fläche.
-Weder MDEF noch das Element des Ziels mindern ihn.
 Jeder Treffer stößt den Feind bis zu 3 Felder von der Mitte weg."
 SKILL_2024_NAME,Mana Storm,Manasturm
 SKILL_2024_DESC,"[i]It falls like warm rain and burns like lye, and afterwards your head is clearer than before. — Magister Coll Rheme, Letters from the Shattered Plain[/i]
 
 Magic damage of (BaseLv / 4 + INT + MATK) × 0.7 to every foe in the area.
-Neither MDEF nor the target's element reduces it.
 Everyone in the area, foe and friend alike, regains 3% of their max mana each time it strikes.","[i]Er fällt wie warmer Regen und brennt wie Lauge, und danach ist der Kopf klarer als zuvor. — Magister Coll Rheme, Briefe aus der Zerbrochenen Ebene[/i]
 
 Magischer Schaden von (BaseLv / 4 + INT + MATK) × 0,7 an jedem Feind in der Fläche.
-Weder MDEF noch das Element des Ziels mindern ihn.
 Jeder in der Fläche, Freund wie Feind, erhält bei jedem Schlag 3 % seines max. Manas zurück."
 SKILL_2025_NAME,Flame Dart,Flammenpfeil
 SKILL_2025_DESC,"[i]Sparks gather on its tongue and leave in a thin, hissing streak too quick for the eye to follow.[/i]
 
-Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.","[i]Funken sammeln sich auf seiner Zunge und schießen als dünner, zischender Streif davon, zu schnell für das Auge.[/i]
+Magic attack for (BaseLv / 4 + INT + MATK).","[i]Funken sammeln sich auf seiner Zunge und schießen als dünner, zischender Streif davon, zu schnell für das Auge.[/i]
 
-Magischer Angriff für (BaseLv / 4 + INT + MATK), nach Element gewichtet und durch MDEF gemindert."
+Magischer Angriff für (BaseLv / 4 + INT + MATK)."
 SKILL_2026_NAME,Flame Fang,Flammenzahn
 SKILL_2026_DESC,"[i]Its teeth glow like coals in a forge, and where they close, the flesh hisses and smokes.[/i]
 
-Physical attack for 130% ATK.
-Misses and crits like a normal attack.","[i]Seine Zähne glühen wie Kohlen in der Esse, und wo sie zubeißen, zischt und raucht das Fleisch.[/i]
+Physical attack for 130% ATK.","[i]Seine Zähne glühen wie Kohlen in der Esse, und wo sie zubeißen, zischt und raucht das Fleisch.[/i]
 
-Physischer Angriff mit 130 % ATK.
-Verfehlt und trifft kritisch wie ein normaler Angriff."
+Physischer Angriff mit 130 % ATK."
 SKILL_2027_NAME,Burning Ground,Brennender Boden
 SKILL_2027_DESC,"[i]Flames lick up from the cracked earth and spread in a crackling carpet; anyone who lingers soon smells their own singed hair.[/i]
 
 Leaves a patch that hits every foe in it every 1.2 s for 9.6 s (8 times), each for (BaseLv / 8 + INT / 2 + MATK / 4) damage.
-Neither MDEF nor the target's element reduces it.
 Sets the grass under the patch alight.
 Each hit has a 3% chance to inflict Burning for 8 s.","[i]Flammen züngeln aus der rissigen Erde und breiten sich als knisternder Teppich aus. Wer dort verweilt, riecht bald sein eigenes versengtes Haar.[/i]
 
 Hinterlässt eine Fläche, die jeden Feind darin 9,6 s lang alle 1,2 s trifft (8-mal), je mit (BaseLv / 8 + INT / 2 + MATK / 4) Schaden.
-Weder MDEF noch das Element des Ziels mindern ihn.
 Setzt das Gras unter der Fläche in Brand.
 Jeder Treffer hat 3 % Chance auf den Zustand Brennend für 8 s."
 SKILL_2028_NAME,Fire Ball,Feuerball
 SKILL_2028_DESC,"[i]Roaring as it flies, the sphere of flame bursts in a gout of heat and scatters embers across the ground.[/i]
 
 Magic damage of (BaseLv / 4 + INT + MATK) × 0.7 to every foe in the area.
-Neither MDEF nor the target's element reduces it.
 35% chance to set the ground alight at the centre.","[i]Brausend fliegt die Feuerkugel heran, birst in einem Hitzeschwall und verstreut glühende Funken über den Boden.[/i]
 
 Magischer Schaden von (BaseLv / 4 + INT + MATK) × 0,7 an jedem Feind in der Fläche.
-Weder MDEF noch das Element des Ziels mindern ihn.
 35 % Chance, den Boden in der Mitte in Brand zu setzen."
 SKILL_2029_NAME,Blazing Charge,Lodernder Ansturm
 SKILL_2029_DESC,"[i]Wreathed in fire from snout to tail, it hurtles forward like a burning log rolling downhill.[/i]
 
-Physical attack for 200% ATK.
-Misses and crits like a normal attack.","[i]Von der Schnauze bis zum Schwanz in Flammen gehüllt, rast es heran wie ein brennender Stamm, der den Hang hinabrollt.[/i]
+Physical attack for 200% ATK.","[i]Von der Schnauze bis zum Schwanz in Flammen gehüllt, rast es heran wie ein brennender Stamm, der den Hang hinabrollt.[/i]
 
-Physischer Angriff mit 200 % ATK.
-Verfehlt und trifft kritisch wie ein normaler Angriff."
+Physischer Angriff mit 200 % ATK."
 SKILL_2030_NAME,Searing Ray,Sengender Strahl
 SKILL_2030_DESC,"[i]So bright it leaves a line burned into the eye, the ray slips past every ward as if none were raised.[/i]
 
-Magic attack for (BaseLv / 4 + INT + MATK), weighed by element, ignoring MDEF.","[i]So hell, dass er eine Linie ins Auge brennt, gleitet der Strahl durch jeden Schutzzauber, als wäre keiner errichtet.[/i]
+Magic attack for (BaseLv / 4 + INT + MATK), ignoring MDEF.","[i]So hell, dass er eine Linie ins Auge brennt, gleitet der Strahl durch jeden Schutzzauber, als wäre keiner errichtet.[/i]
 
-Magischer Angriff für (BaseLv / 4 + INT + MATK), nach Element gewichtet, ohne Abzug von MDEF."
+Magischer Angriff für (BaseLv / 4 + INT + MATK), ohne Abzug von MDEF."
 SKILL_2031_NAME,Inferno,Inferno
 SKILL_2031_DESC,"[i]Swaying with eyes shut, the caster calls the fire down, and column after column of flame crashes into the earth.[/i]
 
-Magic attack for (BaseLv / 4 + INT + MATK) × 2.5, weighed by element and reduced by MDEF.
+Magic attack for (BaseLv / 4 + INT + MATK) × 2.5.
 Then stands channelling for 4 s.","[i]Mit geschlossenen Augen wiegt sich der Wirkende und ruft das Feuer herab, und Säule um Säule stürzt die Flamme in die Erde.[/i]
 
-Magischer Angriff für (BaseLv / 4 + INT + MATK) × 2,5, nach Element gewichtet und durch MDEF gemindert.
+Magischer Angriff für (BaseLv / 4 + INT + MATK) × 2,5.
 Kanalisiert danach 4 s lang im Stand."
 SKILL_2032_NAME,Ice Shard,Eissplitter
 SKILL_2032_DESC,"[i]Frost crackles in the air as a jagged sliver of ice forms and whistles toward its mark.[/i]
 
-Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.","[i]Frost knistert in der Luft, als sich ein gezackter Eissplitter bildet und pfeifend auf sein Ziel zufliegt.[/i]
+Magic attack for (BaseLv / 4 + INT + MATK).","[i]Frost knistert in der Luft, als sich ein gezackter Eissplitter bildet und pfeifend auf sein Ziel zufliegt.[/i]
 
-Magischer Angriff für (BaseLv / 4 + INT + MATK), nach Element gewichtet und durch MDEF gemindert."
+Magischer Angriff für (BaseLv / 4 + INT + MATK)."
 SKILL_2033_NAME,Water Jet,Wasserstrahl
 SKILL_2033_DESC,"[i]With cheeks puffed like a river toad, it spits a hard stream that leaves the target sodden and sluggish.[/i]
 
 Physical attack for 140% ATK.
-Misses and crits like a normal attack.
 The hit has a 35% chance to inflict Slowed for 2 s (movement speed -30%).","[i]Mit aufgeblähten Backen wie eine Flusskröte spuckt es einen harten Strahl, der das Ziel durchnässt und schwerfällig zurücklässt.[/i]
 
 Physischer Angriff mit 140 % ATK.
-Verfehlt und trifft kritisch wie ein normaler Angriff.
 Der Treffer hat 35 % Chance auf den Zustand Verlangsamt für 2 s (Laufgeschwindigkeit -30 %)."
 SKILL_2034_NAME,Frost Bite,Frostbiss
 SKILL_2034_DESC,"[i]Rime spreads from the tooth marks, and the bitten limb goes white and numb.[/i]
 
-Physical attack for 130% ATK.
-Misses and crits like a normal attack.","[i]Raureif breitet sich von den Zahnabdrücken aus, und das gebissene Glied wird weiß und taub.[/i]
+Physical attack for 130% ATK.","[i]Raureif breitet sich von den Zahnabdrücken aus, und das gebissene Glied wird weiß und taub.[/i]
 
-Physischer Angriff mit 130 % ATK.
-Verfehlt und trifft kritisch wie ein normaler Angriff."
+Physischer Angriff mit 130 % ATK."
 SKILL_2035_NAME,Frost Breath,Frostatem
 SKILL_2035_DESC,"[i]Its breath streams out in a pale fan, and grass, armour and beard all turn white with frost.[/i]
 
-Magic damage of (BaseLv / 4 + INT + MATK) × 0.7 to every foe in the area.
-Neither MDEF nor the target's element reduces it.","[i]Sein Atem strömt als bleicher Fächer hervor, und Gras, Rüstung und Bart werden weiß vor Frost.[/i]
+Magic damage of (BaseLv / 4 + INT + MATK) × 0.7 to every foe in the area.","[i]Sein Atem strömt als bleicher Fächer hervor, und Gras, Rüstung und Bart werden weiß vor Frost.[/i]
 
-Magischer Schaden von (BaseLv / 4 + INT + MATK) × 0,7 an jedem Feind in der Fläche.
-Weder MDEF noch das Element des Ziels mindern ihn."
+Magischer Schaden von (BaseLv / 4 + INT + MATK) × 0,7 an jedem Feind in der Fläche."
 SKILL_2036_NAME,Chilling Mist,Eisiger Nebel
 SKILL_2036_DESC,"[i]Grey fog creeps in at ankle height, and those who wade through it feel the cold climb toward their hearts.[/i]
 
 Leaves a patch that hits every foe in it every 1.2 s for 9.6 s (8 times), each for (BaseLv / 8 + INT / 2 + MATK / 4) damage.
-Neither MDEF nor the target's element reduces it.
 Each hit has an 8% chance to inflict Frozen for 4 s.","[i]Grauer Nebel kriecht knöchelhoch heran, und wer hindurchwatet, spürt die Kälte zum Herzen hinaufsteigen.[/i]
 
 Hinterlässt eine Fläche, die jeden Feind darin 9,6 s lang alle 1,2 s trifft (8-mal), je mit (BaseLv / 8 + INT / 2 + MATK / 4) Schaden.
-Weder MDEF noch das Element des Ziels mindern ihn.
 Jeder Treffer hat 8 % Chance auf den Zustand Gefroren für 4 s."
 SKILL_2037_NAME,Tidal Slam,Flutschlag
 SKILL_2037_DESC,"[i]Water swells around its body and comes down with the boom of surf on a sea cliff.[/i]
 
-Physical attack for 200% ATK.
-Misses and crits like a normal attack.","[i]Wasser schwillt um seinen Körper an und kracht nieder wie die Brandung an einer Steilküste.[/i]
+Physical attack for 200% ATK.","[i]Wasser schwillt um seinen Körper an und kracht nieder wie die Brandung an einer Steilküste.[/i]
 
-Physischer Angriff mit 200 % ATK.
-Verfehlt und trifft kritisch wie ein normaler Angriff."
+Physischer Angriff mit 200 % ATK."
 SKILL_2038_NAME,Hailstone,Hagelkorn
 SKILL_2038_DESC,"[i]Out of a clear sky drops a lump of ice the size of a fist, and the thud is followed by chattering teeth.[/i]
 
-Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.","[i]Aus heiterem Himmel fällt ein faustgroßer Eisbrocken, und auf den dumpfen Aufprall folgt Zähneklappern.[/i]
+Magic attack for (BaseLv / 4 + INT + MATK).","[i]Aus heiterem Himmel fällt ein faustgroßer Eisbrocken, und auf den dumpfen Aufprall folgt Zähneklappern.[/i]
 
-Magischer Angriff für (BaseLv / 4 + INT + MATK), nach Element gewichtet und durch MDEF gemindert."
+Magischer Angriff für (BaseLv / 4 + INT + MATK)."
 SKILL_2039_NAME,Torrent,Sturzflut
 SKILL_2039_DESC,"[i]Like a dam bursting, a roaring flood of water slams into the target and nearly drags it off its feet.[/i]
 
-Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.","[i]Wie bei einem Dammbruch schlägt eine tosende Flut gegen das Ziel und reißt es beinahe von den Füßen.[/i]
+Magic attack for (BaseLv / 4 + INT + MATK).","[i]Wie bei einem Dammbruch schlägt eine tosende Flut gegen das Ziel und reißt es beinahe von den Füßen.[/i]
 
-Magischer Angriff für (BaseLv / 4 + INT + MATK), nach Element gewichtet und durch MDEF gemindert."
+Magischer Angriff für (BaseLv / 4 + INT + MATK)."
 SKILL_2040_NAME,Blizzard,Schneesturm
 SKILL_2040_DESC,"[i]Snow and ice whirl up into a howling white wall, and for as long as the caster holds firm, nothing inside can see its own hand.[/i]
 
-Magic attack for (BaseLv / 4 + INT + MATK) × 2.5, weighed by element and reduced by MDEF.
+Magic attack for (BaseLv / 4 + INT + MATK) × 2.5.
 Then stands channelling for 4 s.","[i]Schnee und Eis wirbeln zu einer heulenden weißen Wand auf, und solange der Wirkende standhält, sieht darin niemand die eigene Hand.[/i]
 
-Magischer Angriff für (BaseLv / 4 + INT + MATK) × 2,5, nach Element gewichtet und durch MDEF gemindert.
+Magischer Angriff für (BaseLv / 4 + INT + MATK) × 2,5.
 Kanalisiert danach 4 s lang im Stand."
 SKILL_2041_NAME,Stone Dart,Steinpfeil
 SKILL_2041_DESC,"[i]Grit trembles at its feet, then a splinter of stone bursts from the soil and flies straight and true.[/i]
 
-Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.","[i]Kies zittert zu seinen Füßen, dann bricht ein Steinsplitter aus dem Boden und fliegt geradewegs ins Ziel.[/i]
+Magic attack for (BaseLv / 4 + INT + MATK).","[i]Kies zittert zu seinen Füßen, dann bricht ein Steinsplitter aus dem Boden und fliegt geradewegs ins Ziel.[/i]
 
-Magischer Angriff für (BaseLv / 4 + INT + MATK), nach Element gewichtet und durch MDEF gemindert."
+Magischer Angriff für (BaseLv / 4 + INT + MATK)."
 SKILL_2042_NAME,Rock Throw,Felswurf
 SKILL_2042_DESC,"[i]Clods and roots still cling to the rock it rips from the ground and hurls with a grunt.[/i]
 
-Physical attack for 140% ATK.
-Misses and crits like a normal attack.","[i]Erdklumpen und Wurzeln hängen noch an dem Felsen, den es aus dem Boden reißt und mit einem Grunzen schleudert.[/i]
+Physical attack for 140% ATK.","[i]Erdklumpen und Wurzeln hängen noch an dem Felsen, den es aus dem Boden reißt und mit einem Grunzen schleudert.[/i]
 
-Physischer Angriff mit 140 % ATK.
-Verfehlt und trifft kritisch wie ein normaler Angriff."
+Physischer Angriff mit 140 % ATK."
 SKILL_2043_NAME,Stone Fist,Steinfaust
 SKILL_2043_DESC,"[i]Grey stone creeps over fist or hoof in an instant, and the blow lands with the weight of a quarry block.[/i]
 
-Physical attack for 130% ATK.
-Misses and crits like a normal attack.","[i]Im Nu überzieht grauer Stein Faust oder Huf, und der Schlag trifft mit dem Gewicht eines Steinbruchblocks.[/i]
+Physical attack for 130% ATK.","[i]Im Nu überzieht grauer Stein Faust oder Huf, und der Schlag trifft mit dem Gewicht eines Steinbruchblocks.[/i]
 
-Physischer Angriff mit 130 % ATK.
-Verfehlt und trifft kritisch wie ein normaler Angriff."
+Physischer Angriff mit 130 % ATK."
 SKILL_2044_NAME,Sand Tomb,Sandgrab
 SKILL_2044_DESC,"[i]The dunes do not bury a careless traveller all at once. They hold the feet first, and then they wait. — Guide Asra Toumi, Crossing the Red Waste[/i]
 
 Leaves a patch that hits every foe in it every 1.2 s for 9.6 s (8 times), each for (BaseLv / 8 + INT / 2 + MATK / 4) damage.
-Neither MDEF nor the target's element reduces it.
 Each hit has a 3% chance to inflict Immobilized for 3 s.","[i]Die Dünen begraben einen leichtsinnigen Reisenden nicht auf einmal. Sie halten zuerst die Füße fest, und dann warten sie. — Führerin Asra Toumi, Durch die Rote Öde[/i]
 
 Hinterlässt eine Fläche, die jeden Feind darin 9,6 s lang alle 1,2 s trifft (8-mal), je mit (BaseLv / 8 + INT / 2 + MATK / 4) Schaden.
-Weder MDEF noch das Element des Ziels mindern ihn.
 Jeder Treffer hat 3 % Chance auf den Zustand Festgehalten für 3 s."
 SKILL_2045_NAME,Tremor,Erdstoß
 SKILL_2045_DESC,"[i]Stamp after heavy stamp, the ground begins to rumble and roll, and those nearby stagger as if on a ship's deck.[/i]
 
 Centred on itself.
 Magic damage of (BaseLv / 4 + INT + MATK) × 0.7 to every foe in the area.
-Neither MDEF nor the target's element reduces it.
 Each hit inflicts Slowed for 3 s (movement speed -50%).","[i]Stampfen um Stampfen beginnt der Boden zu grollen und zu wogen, und wer in der Nähe steht, taumelt wie auf einem Schiffsdeck.[/i]
 
 Um sich selbst zentriert.
 Magischer Schaden von (BaseLv / 4 + INT + MATK) × 0,7 an jedem Feind in der Fläche.
-Weder MDEF noch das Element des Ziels mindern ihn.
 Jeder Treffer verursacht den Zustand Verlangsamt für 3 s (Laufgeschwindigkeit -50 %)."
 SKILL_2046_NAME,Boulder Slam,Findlingsschlag
 SKILL_2046_DESC,"[i]Whether it heaves up a boulder or curls into one, the result is the same: a crash, a cloud of dust, and a crater.[/i]
 
-Physical attack for 200% ATK.
-Misses and crits like a normal attack.","[i]Ob es einen Findling hochstemmt oder sich selbst zu einem zusammenrollt, das Ergebnis ist dasselbe: ein Krachen, eine Staubwolke und ein Krater.[/i]
+Physical attack for 200% ATK.","[i]Ob es einen Findling hochstemmt oder sich selbst zu einem zusammenrollt, das Ergebnis ist dasselbe: ein Krachen, eine Staubwolke und ein Krater.[/i]
 
-Physischer Angriff mit 200 % ATK.
-Verfehlt und trifft kritisch wie ein normaler Angriff."
+Physischer Angriff mit 200 % ATK."
 SKILL_2047_NAME,Stone Lance,Steinlanze
 SKILL_2047_DESC,"[i]A spear of rock thrusts up at a slant from the ground, skewering the target and holding it fast.[/i]
 
-Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.
+Magic attack for (BaseLv / 4 + INT + MATK).
 The hit has a 35% chance to inflict Immobilized for 3 s.","[i]Ein Felsspeer stößt schräg aus dem Boden, spießt das Ziel auf und hält es fest.[/i]
 
-Magischer Angriff für (BaseLv / 4 + INT + MATK), nach Element gewichtet und durch MDEF gemindert.
+Magischer Angriff für (BaseLv / 4 + INT + MATK).
 Der Treffer hat 35 % Chance auf den Zustand Festgehalten für 3 s."
 SKILL_2048_NAME,Fissure,Erdspalte
 SKILL_2048_DESC,"[i]With a groan from deep below, the earth splits wide, and what stood on it tumbles into the dark.[/i]
 
-Magic attack for (BaseLv / 4 + INT + MATK) × 2.5, weighed by element and reduced by MDEF.","[i]Mit einem Stöhnen aus der Tiefe reißt die Erde weit auf, und was darauf stand, stürzt ins Dunkel.[/i]
+Magic attack for (BaseLv / 4 + INT + MATK) × 2.5.","[i]Mit einem Stöhnen aus der Tiefe reißt die Erde weit auf, und was darauf stand, stürzt ins Dunkel.[/i]
 
-Magischer Angriff für (BaseLv / 4 + INT + MATK) × 2,5, nach Element gewichtet und durch MDEF gemindert."
+Magischer Angriff für (BaseLv / 4 + INT + MATK) × 2,5."
 SKILL_2049_NAME,Shock,Schock
 SKILL_2049_DESC,"[i]Fur bristles, there is a sharp snap, and a thin blue arc leaps across to its foe.[/i]
 
-Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.","[i]Das Fell sträubt sich, es knackt scharf, und ein dünner blauer Bogen springt zum Gegner über.[/i]
+Magic attack for (BaseLv / 4 + INT + MATK).","[i]Das Fell sträubt sich, es knackt scharf, und ein dünner blauer Bogen springt zum Gegner über.[/i]
 
-Magischer Angriff für (BaseLv / 4 + INT + MATK), nach Element gewichtet und durch MDEF gemindert."
+Magischer Angriff für (BaseLv / 4 + INT + MATK)."
 SKILL_2050_NAME,Wind Cutter,Windschneide
 SKILL_2050_DESC,"[i]A flick of the wing sends a crescent of air whistling outward, sharp enough to shave bark.[/i]
 
-Physical attack for 140% ATK.
-Misses and crits like a normal attack.","[i]Ein Flügelschnippen schickt eine pfeifende Luftsichel hinaus, scharf genug, um Rinde abzuschaben.[/i]
+Physical attack for 140% ATK.","[i]Ein Flügelschnippen schickt eine pfeifende Luftsichel hinaus, scharf genug, um Rinde abzuschaben.[/i]
 
-Physischer Angriff mit 140 % ATK.
-Verfehlt und trifft kritisch wie ein normaler Angriff."
+Physischer Angriff mit 140 % ATK."
 SKILL_2051_NAME,Wing Buffet,Flügelschlag
 SKILL_2051_DESC,"[i]Great wings beat down once, twice, and the gust strikes like an open hand.[/i]
 
-Physical attack for 130% ATK.
-Misses and crits like a normal attack.","[i]Mächtige Flügel schlagen einmal, zweimal nieder, und die Bö trifft wie eine offene Hand.[/i]
+Physical attack for 130% ATK.","[i]Mächtige Flügel schlagen einmal, zweimal nieder, und die Bö trifft wie eine offene Hand.[/i]
 
-Physischer Angriff mit 130 % ATK.
-Verfehlt und trifft kritisch wie ein normaler Angriff."
+Physischer Angriff mit 130 % ATK."
 SKILL_2052_NAME,Static Field,Statische Ladung
 SKILL_2052_DESC,"[i]Hair stands on end and the air tastes of copper. Then the sparks start, and they do not stop. — Stormwatcher Bren Ascot, Logbook of the High Pass[/i]
 
-Leaves a patch that hits every foe in it every 1.2 s for 9.6 s (8 times), each for (BaseLv / 8 + INT / 2 + MATK / 4) damage.
-Neither MDEF nor the target's element reduces it.","[i]Die Haare stellen sich auf, und die Luft schmeckt nach Kupfer. Dann beginnen die Funken, und sie hören nicht mehr auf. — Sturmwächter Bren Ascot, Logbuch des Hohen Passes[/i]
+Leaves a patch that hits every foe in it every 1.2 s for 9.6 s (8 times), each for (BaseLv / 8 + INT / 2 + MATK / 4) damage.","[i]Die Haare stellen sich auf, und die Luft schmeckt nach Kupfer. Dann beginnen die Funken, und sie hören nicht mehr auf. — Sturmwächter Bren Ascot, Logbuch des Hohen Passes[/i]
 
-Hinterlässt eine Fläche, die jeden Feind darin 9,6 s lang alle 1,2 s trifft (8-mal), je mit (BaseLv / 8 + INT / 2 + MATK / 4) Schaden.
-Weder MDEF noch das Element des Ziels mindern ihn."
+Hinterlässt eine Fläche, die jeden Feind darin 9,6 s lang alle 1,2 s trifft (8-mal), je mit (BaseLv / 8 + INT / 2 + MATK / 4) Schaden."
 SKILL_2053_NAME,Cyclone,Zyklon
 SKILL_2053_DESC,"[i]Leaves, dust and foes alike are caught up in a spinning funnel and tossed about like straw.[/i]
 
-Magic damage of (BaseLv / 4 + INT + MATK) × 0.7 to every foe in the area.
-Neither MDEF nor the target's element reduces it.","[i]Laub, Staub und Gegner werden gleichermaßen von einem kreisenden Trichter erfasst und wie Stroh herumgewirbelt.[/i]
+Magic damage of (BaseLv / 4 + INT + MATK) × 0.7 to every foe in the area.","[i]Laub, Staub und Gegner werden gleichermaßen von einem kreisenden Trichter erfasst und wie Stroh herumgewirbelt.[/i]
 
-Magischer Schaden von (BaseLv / 4 + INT + MATK) × 0,7 an jedem Feind in der Fläche.
-Weder MDEF noch das Element des Ziels mindern ihn."
+Magischer Schaden von (BaseLv / 4 + INT + MATK) × 0,7 an jedem Feind in der Fläche."
 SKILL_2054_NAME,Tempest Dive,Sturmsturz
 SKILL_2054_DESC,"[i]High overhead it folds its wings and drops, riding a screaming gale straight down onto its prey.[/i]
 
-Physical attack for 200% ATK.
-Misses and crits like a normal attack.","[i]Hoch oben legt es die Flügel an und stürzt herab, getragen von einem kreischenden Sturm, geradewegs auf seine Beute.[/i]
+Physical attack for 200% ATK.","[i]Hoch oben legt es die Flügel an und stürzt herab, getragen von einem kreischenden Sturm, geradewegs auf seine Beute.[/i]
 
-Physischer Angriff mit 200 % ATK.
-Verfehlt und trifft kritisch wie ein normaler Angriff."
+Physischer Angriff mit 200 % ATK."
 SKILL_2055_NAME,Chain Lightning,Kettenblitz
 SKILL_2055_DESC,"[i]Crackling white, the bolt strikes and then forks onward, leaping from one foe to the next in a single blinding heartbeat.[/i]
 
-Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.
+Magic attack for (BaseLv / 4 + INT + MATK).
 Then jumps to up to 2 more foes, each the nearest one in sight within 4 tiles of the last, for 80% of the damage before.","[i]Knisternd weiß schlägt der Blitz ein und gabelt sich weiter, springt in einem einzigen blendenden Herzschlag von Gegner zu Gegner.[/i]
 
-Magischer Angriff für (BaseLv / 4 + INT + MATK), nach Element gewichtet und durch MDEF gemindert.
+Magischer Angriff für (BaseLv / 4 + INT + MATK).
 Springt danach auf bis zu 2 weitere Feinde über, jeweils den nächsten sichtbaren bis 4 Felder vom letzten, mit 80 % des vorigen Schadens."
 SKILL_2056_NAME,Hurricane,Orkan
 SKILL_2056_DESC,"[i]Unleashed, the storm will not stay; it wanders off across the land, ripping up turf and flinging everything it touches.[/i]
 
-Magic attack for (BaseLv / 4 + INT + MATK) × 2.5, weighed by element and reduced by MDEF.","[i]Einmal entfesselt, bleibt der Sturm nicht stehen. Er zieht über das Land davon, reißt Grasnarben auf und schleudert alles fort, was er berührt.[/i]
+Magic attack for (BaseLv / 4 + INT + MATK) × 2.5.","[i]Einmal entfesselt, bleibt der Sturm nicht stehen. Er zieht über das Land davon, reißt Grasnarben auf und schleudert alles fort, was er berührt.[/i]
 
-Magischer Angriff für (BaseLv / 4 + INT + MATK) × 2,5, nach Element gewichtet und durch MDEF gemindert."
+Magischer Angriff für (BaseLv / 4 + INT + MATK) × 2,5."
 SKILL_2057_NAME,Venom Spit,Giftspucke
 SKILL_2057_DESC,"[i]Rearing back with a hiss, it spits a glob of venom aimed squarely at the eyes.[/i]
 
 Physical attack for 140% ATK.
-Misses and crits like a normal attack.
 The hit has a 35% chance to inflict Blind for 10 s.","[i]Mit einem Zischen bäumt es sich auf und spuckt einen Klumpen Gift, genau auf die Augen gezielt.[/i]
 
 Physischer Angriff mit 140 % ATK.
-Verfehlt und trifft kritisch wie ein normaler Angriff.
 Der Treffer hat 35 % Chance auf den Zustand Geblendet für 10 s."
 SKILL_2058_NAME,Poison Sting,Giftstachel
 SKILL_2058_DESC,"[i]Quick as a wasp, the stinger darts in and out, leaving a tiny red mark that soon begins to throb.[/i]
 
 Physical attack for 130% ATK.
-Misses and crits like a normal attack.
 The hit has a 15% chance to inflict Poisoned for 30 s.","[i]Flink wie eine Wespe sticht der Stachel zu und zieht sich zurück. Zurück bleibt ein winziger roter Punkt, der bald zu pochen beginnt.[/i]
 
 Physischer Angriff mit 130 % ATK.
-Verfehlt und trifft kritisch wie ein normaler Angriff.
 Der Treffer hat 15 % Chance auf den Zustand Vergiftet für 30 s."
 SKILL_2059_NAME,Venom Bolt,Giftgeschoss
 SKILL_2059_DESC,"[i]Sickly green and dripping, the bolt splashes against its target and sizzles where it lands.[/i]
 
-Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.
+Magic attack for (BaseLv / 4 + INT + MATK).
 The hit has a 35% chance to inflict Poisoned for 30 s.","[i]Kränklich grün und tropfend klatscht das Geschoss gegen sein Ziel und zischt, wo es auftrifft.[/i]
 
-Magischer Angriff für (BaseLv / 4 + INT + MATK), nach Element gewichtet und durch MDEF gemindert.
+Magischer Angriff für (BaseLv / 4 + INT + MATK).
 Der Treffer hat 35 % Chance auf den Zustand Vergiftet für 30 s."
 SKILL_2060_NAME,Poison Cloud,Giftwolke
 SKILL_2060_DESC,"[i]Yellow-green gas seeps out and hangs low and heavy, stinking of rot and bitter almonds.[/i]
 
 Leaves a patch that hits every foe in it every 1.2 s for 9.6 s (8 times), each for (BaseLv / 8 + INT / 2 + MATK / 4) damage.
-Neither MDEF nor the target's element reduces it.
 Each hit has a 3% chance to inflict Poisoned for 30 s.","[i]Gelbgrünes Gas sickert hervor und hängt tief und schwer über dem Boden, es stinkt nach Fäulnis und bitteren Mandeln.[/i]
 
 Hinterlässt eine Fläche, die jeden Feind darin 9,6 s lang alle 1,2 s trifft (8-mal), je mit (BaseLv / 8 + INT / 2 + MATK / 4) Schaden.
-Weder MDEF noch das Element des Ziels mindern ihn.
 Jeder Treffer hat 3 % Chance auf den Zustand Vergiftet für 30 s."
 SKILL_2061_NAME,Toxic Rend,Giftklaue
 SKILL_2061_DESC,"[i]Venom beads on its claws like dew, and every gash they open turns dark and swollen.[/i]
 
 Physical attack for 200% ATK.
-Misses and crits like a normal attack.
 The hit has a 70% chance to inflict Poisoned for 30 s.","[i]Gift perlt wie Tau an seinen Klauen, und jede Wunde, die sie reißen, färbt sich dunkel und schwillt an.[/i]
 
 Physischer Angriff mit 200 % ATK.
-Verfehlt und trifft kritisch wie ein normaler Angriff.
 Der Treffer hat 70 % Chance auf den Zustand Vergiftet für 30 s."
 SKILL_2062_NAME,Miasma,Miasma
 SKILL_2062_DESC,"[i]From its gaping maw rolls a sweetish, rotten haze that clings to everything around it.[/i]
 
 Centred on itself.
 Magic damage of (BaseLv / 4 + INT + MATK) × 0.7 to every foe in the area.
-Neither MDEF nor the target's element reduces it.
 Each hit has a 70% chance to inflict Poisoned for 30 s.","[i]Aus seinem aufgerissenen Maul quillt ein süßlich fauliger Dunst, der sich an alles ringsum heftet.[/i]
 
 Um sich selbst zentriert.
 Magischer Schaden von (BaseLv / 4 + INT + MATK) × 0,7 an jedem Feind in der Fläche.
-Weder MDEF noch das Element des Ziels mindern ihn.
 Jeder Treffer hat 70 % Chance auf den Zustand Vergiftet für 30 s."
 SKILL_2063_NAME,Acid Lance,Säurelanze
 SKILL_2063_DESC,"[i]Steaming and hissing, the stream of acid eats pits into metal and blisters the skin beneath.[/i]
 
-Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.","[i]Dampfend und zischend frisst der Säurestrahl Löcher ins Metall und lässt die Haut darunter Blasen werfen.[/i]
+Magic attack for (BaseLv / 4 + INT + MATK).","[i]Dampfend und zischend frisst der Säurestrahl Löcher ins Metall und lässt die Haut darunter Blasen werfen.[/i]
 
-Magischer Angriff für (BaseLv / 4 + INT + MATK), nach Element gewichtet und durch MDEF gemindert."
+Magischer Angriff für (BaseLv / 4 + INT + MATK)."
 SKILL_2064_NAME,Pestilence,Pestilenz
 SKILL_2064_DESC,"[i]In the valley the birds fell silent first, then the flies came, and then no one went there at all. — Anonymous chronicle of the Grey Year[/i]
 
-Magic attack for (BaseLv / 4 + INT + MATK) × 2.5, weighed by element and reduced by MDEF.
+Magic attack for (BaseLv / 4 + INT + MATK) × 2.5.
 The hit has a 70% chance to inflict Poisoned for 30 s.","[i]Im Tal verstummten zuerst die Vögel, dann kamen die Fliegen, und dann ging niemand mehr dorthin. — Unbekannte Chronik des Grauen Jahres[/i]
 
-Magischer Angriff für (BaseLv / 4 + INT + MATK) × 2,5, nach Element gewichtet und durch MDEF gemindert.
+Magischer Angriff für (BaseLv / 4 + INT + MATK) × 2,5.
 Der Treffer hat 70 % Chance auf den Zustand Vergiftet für 30 s."
 SKILL_2065_NAME,Sunbeam,Sonnenstrahl
 SKILL_2065_DESC,"[i]All the light around seems to gather into one point, then lances out in a beam hot enough to scorch.[/i]
 
-Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.","[i]Alles Licht ringsum scheint sich in einem Punkt zu sammeln und bricht dann als Strahl hervor, heiß genug, um zu versengen.[/i]
+Magic attack for (BaseLv / 4 + INT + MATK).","[i]Alles Licht ringsum scheint sich in einem Punkt zu sammeln und bricht dann als Strahl hervor, heiß genug, um zu versengen.[/i]
 
-Magischer Angriff für (BaseLv / 4 + INT + MATK), nach Element gewichtet und durch MDEF gemindert."
+Magischer Angriff für (BaseLv / 4 + INT + MATK)."
 SKILL_2066_NAME,Smite,Strafschlag
 SKILL_2066_DESC,"[i]Its strike flashes with pale holy light, and creatures of the dark flinch away before it even lands.[/i]
 
-Physical attack for 130% ATK.
-Misses and crits like a normal attack.","[i]Sein Schlag blitzt in fahlem heiligem Licht auf, und Geschöpfe der Dunkelheit zucken zurück, noch bevor er trifft.[/i]
+Physical attack for 130% ATK.","[i]Sein Schlag blitzt in fahlem heiligem Licht auf, und Geschöpfe der Dunkelheit zucken zurück, noch bevor er trifft.[/i]
 
-Physischer Angriff mit 130 % ATK.
-Verfehlt und trifft kritisch wie ein normaler Angriff."
+Physischer Angriff mit 130 % ATK."
 SKILL_2067_NAME,Hallowed Ground,Geweihter Boden
 SKILL_2067_DESC,"[i]Faint runes of light trace themselves into the soil; the living feel only warmth, but the dead begin to smoulder.[/i]
 
 Leaves a patch that hits every foe in it every 1.2 s for 9.6 s (8 times), each for (BaseLv / 8 + INT / 2 + MATK / 4) damage.
-Neither MDEF nor the target's element reduces it.
 Each hit has a 20% chance to inflict Burning for 8 s.
 It touches only creatures of kind Undead or Demon, or of element Undead.","[i]Schwache Lichtrunen zeichnen sich in den Boden. Die Lebenden spüren nur Wärme, doch die Toten beginnen zu schwelen.[/i]
 
 Hinterlässt eine Fläche, die jeden Feind darin 9,6 s lang alle 1,2 s trifft (8-mal), je mit (BaseLv / 8 + INT / 2 + MATK / 4) Schaden.
-Weder MDEF noch das Element des Ziels mindern ihn.
 Jeder Treffer hat 20 % Chance auf den Zustand Brennend für 8 s.
 Es trifft nur Wesen der Art Untot oder Dämon oder mit Element Untot."
 SKILL_2068_NAME,Judgement,Richtspruch
 SKILL_2068_DESC,"[i]There is no appeal once the blow has been raised. It falls, and the matter is settled. — Abbess Cerin Vael, Sermons at the Dawn Gate[/i]
 
-Physical attack for 200% ATK.
-Misses and crits like a normal attack.","[i]Ist der Schlag einmal erhoben, gibt es keine Berufung mehr. Er fällt, und die Sache ist entschieden. — Äbtissin Cerin Vael, Predigten am Morgentor[/i]
+Physical attack for 200% ATK.","[i]Ist der Schlag einmal erhoben, gibt es keine Berufung mehr. Er fällt, und die Sache ist entschieden. — Äbtissin Cerin Vael, Predigten am Morgentor[/i]
 
-Physischer Angriff mit 200 % ATK.
-Verfehlt und trifft kritisch wie ein normaler Angriff."
+Physischer Angriff mit 200 % ATK."
 SKILL_2069_NAME,Divine Nova,Göttliche Nova
 SKILL_2069_DESC,"[i]Light swells in its chest until it cannot be held, then bursts outward in a blazing ring.[/i]
 
-Magic damage of (BaseLv / 4 + INT + MATK) × 0.7 to every foe in the area.
-Neither MDEF nor the target's element reduces it.","[i]Licht schwillt in seiner Brust an, bis es sich nicht mehr halten lässt, und bricht dann als lodernder Ring nach außen.[/i]
+Magic damage of (BaseLv / 4 + INT + MATK) × 0.7 to every foe in the area.","[i]Licht schwillt in seiner Brust an, bis es sich nicht mehr halten lässt, und bricht dann als lodernder Ring nach außen.[/i]
 
-Magischer Schaden von (BaseLv / 4 + INT + MATK) × 0,7 an jedem Feind in der Fläche.
-Weder MDEF noch das Element des Ziels mindern ihn."
+Magischer Schaden von (BaseLv / 4 + INT + MATK) × 0,7 an jedem Feind in der Fläche."
 SKILL_2070_NAME,Purifying Ray,Läuternder Strahl
 SKILL_2070_DESC,"[i]Clean, cold light pours from it in a straight line, and the undead it touches crumble like ash in the wind.[/i]
 
-Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.","[i]Reines, kühles Licht strömt in gerader Linie aus ihm hervor, und Untote, die es berührt, zerfallen wie Asche im Wind.[/i]
+Magic attack for (BaseLv / 4 + INT + MATK).","[i]Reines, kühles Licht strömt in gerader Linie aus ihm hervor, und Untote, die es berührt, zerfallen wie Asche im Wind.[/i]
 
-Magischer Angriff für (BaseLv / 4 + INT + MATK), nach Element gewichtet und durch MDEF gemindert."
+Magischer Angriff für (BaseLv / 4 + INT + MATK)."
 SKILL_2071_NAME,Pillar of Dawn,Säule der Morgenröte
 SKILL_2071_DESC,"[i]As if the sun rose in a single spot, a column of blinding light tears upward from the earth and scorches everything within it.[/i]
 
-Magic attack for (BaseLv / 4 + INT + MATK) × 2.5, weighed by element and reduced by MDEF.","[i]Als ginge die Sonne an einer einzigen Stelle auf, reißt eine Säule aus gleißendem Licht aus der Erde empor und versengt alles darin.[/i]
+Magic attack for (BaseLv / 4 + INT + MATK) × 2.5.","[i]Als ginge die Sonne an einer einzigen Stelle auf, reißt eine Säule aus gleißendem Licht aus der Erde empor und versengt alles darin.[/i]
 
-Magischer Angriff für (BaseLv / 4 + INT + MATK) × 2,5, nach Element gewichtet und durch MDEF gemindert."
+Magischer Angriff für (BaseLv / 4 + INT + MATK) × 2,5."
 SKILL_2072_NAME,Shadow Bolt,Schattengeschoss
 SKILL_2072_DESC,"[i]Writhing like smoke with a will of its own, the dark bolt strikes and leaves a chill that goes deeper than the skin.[/i]
 
-Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.","[i]Wie Rauch mit eigenem Willen windet sich das dunkle Geschoss, trifft und hinterlässt eine Kälte, die tiefer geht als die Haut.[/i]
+Magic attack for (BaseLv / 4 + INT + MATK).","[i]Wie Rauch mit eigenem Willen windet sich das dunkle Geschoss, trifft und hinterlässt eine Kälte, die tiefer geht als die Haut.[/i]
 
-Magischer Angriff für (BaseLv / 4 + INT + MATK), nach Element gewichtet und durch MDEF gemindert."
+Magischer Angriff für (BaseLv / 4 + INT + MATK)."
 SKILL_2073_NAME,Shadow Rake,Schattenkralle
 SKILL_2073_DESC,"[i]Claws of solid shadow sprout from its paws and rake across the target, leaving welts that look burned by frost.[/i]
 
-Physical attack for 130% ATK.
-Misses and crits like a normal attack.","[i]Krallen aus festem Schatten wachsen aus seinen Pfoten und reißen über das Ziel. Zurück bleiben Striemen, die wie vom Frost verbrannt aussehen.[/i]
+Physical attack for 130% ATK.","[i]Krallen aus festem Schatten wachsen aus seinen Pfoten und reißen über das Ziel. Zurück bleiben Striemen, die wie vom Frost verbrannt aussehen.[/i]
 
-Physischer Angriff mit 130 % ATK.
-Verfehlt und trifft kritisch wie ein normaler Angriff."
+Physischer Angriff mit 130 % ATK."
 SKILL_2074_NAME,Creeping Dark,Kriechende Finsternis
 SKILL_2074_DESC,"[i]Ink-black darkness spills across the ground like a spreading pool, and whatever stands in it feels something gnawing at its heels.[/i]
 
-Leaves a patch that hits every foe in it every 1.2 s for 9.6 s (8 times), each for (BaseLv / 8 + INT / 2 + MATK / 4) damage.
-Neither MDEF nor the target's element reduces it.","[i]Tintenschwarze Finsternis breitet sich wie eine Lache über den Boden, und wer darin steht, spürt etwas an seinen Fersen nagen.[/i]
+Leaves a patch that hits every foe in it every 1.2 s for 9.6 s (8 times), each for (BaseLv / 8 + INT / 2 + MATK / 4) damage.","[i]Tintenschwarze Finsternis breitet sich wie eine Lache über den Boden, und wer darin steht, spürt etwas an seinen Fersen nagen.[/i]
 
-Hinterlässt eine Fläche, die jeden Feind darin 9,6 s lang alle 1,2 s trifft (8-mal), je mit (BaseLv / 8 + INT / 2 + MATK / 4) Schaden.
-Weder MDEF noch das Element des Ziels mindern ihn."
+Hinterlässt eine Fläche, die jeden Feind darin 9,6 s lang alle 1,2 s trifft (8-mal), je mit (BaseLv / 8 + INT / 2 + MATK / 4) Schaden."
 SKILL_2075_NAME,Umbral Wave,Schattenwoge
 SKILL_2075_DESC,"[i]Torches gutter and colours drain away as a rolling wave of dark sweeps outward over everything nearby.[/i]
 
-Magic damage of (BaseLv / 4 + INT + MATK) × 0.7 to every foe in the area.
-Neither MDEF nor the target's element reduces it.","[i]Fackeln flackern, und die Farben verblassen, als eine rollende Woge der Dunkelheit über alles in der Nähe hinwegfegt.[/i]
+Magic damage of (BaseLv / 4 + INT + MATK) × 0.7 to every foe in the area.","[i]Fackeln flackern, und die Farben verblassen, als eine rollende Woge der Dunkelheit über alles in der Nähe hinwegfegt.[/i]
 
-Magischer Schaden von (BaseLv / 4 + INT + MATK) × 0,7 an jedem Feind in der Fläche.
-Weder MDEF noch das Element des Ziels mindern ihn."
+Magischer Schaden von (BaseLv / 4 + INT + MATK) × 0,7 an jedem Feind in der Fläche."
 SKILL_2076_NAME,Eclipse Strike,Finsternishieb
 SKILL_2076_DESC,"[i]Suddenly the sky goes black, as though the sun had been swallowed, and out of that darkness the blow arrives.[/i]
 
-Physical attack for 200% ATK.
-Misses and crits like a normal attack.","[i]Plötzlich wird der Himmel schwarz, als wäre die Sonne verschluckt worden, und aus dieser Finsternis kommt der Schlag.[/i]
+Physical attack for 200% ATK.","[i]Plötzlich wird der Himmel schwarz, als wäre die Sonne verschluckt worden, und aus dieser Finsternis kommt der Schlag.[/i]
 
-Physischer Angriff mit 200 % ATK.
-Verfehlt und trifft kritisch wie ein normaler Angriff."
+Physischer Angriff mit 200 % ATK."
 SKILL_2077_NAME,Abyssal Lance,Abgrundlanze
 SKILL_2077_DESC,"[i]From a crack in the air it draws a spear of utter blackness, cold with the breath of some bottomless place.[/i]
 
-Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.","[i]Aus einem Spalt in der Luft zieht es einen Speer aus vollkommener Schwärze, kalt vom Atem eines bodenlosen Ortes.[/i]
+Magic attack for (BaseLv / 4 + INT + MATK).","[i]Aus einem Spalt in der Luft zieht es einen Speer aus vollkommener Schwärze, kalt vom Atem eines bodenlosen Ortes.[/i]
 
-Magischer Angriff für (BaseLv / 4 + INT + MATK), nach Element gewichtet und durch MDEF gemindert."
+Magischer Angriff für (BaseLv / 4 + INT + MATK)."
 SKILL_2078_NAME,Endless Night,Endlose Nacht
 SKILL_2078_DESC,"[i]Stars vanish, the moon goes out, and within the darkness unseen things tear at anyone who stumbles blindly through it.[/i]
 
-Magic attack for (BaseLv / 4 + INT + MATK) × 2.5, weighed by element and reduced by MDEF.
+Magic attack for (BaseLv / 4 + INT + MATK) × 2.5.
 The hit has a 30% chance to inflict Blind for 10 s.","[i]Die Sterne verschwinden, der Mond erlischt, und in der Finsternis reißen unsichtbare Dinge an jedem, der blind hindurchstolpert.[/i]
 
-Magischer Angriff für (BaseLv / 4 + INT + MATK) × 2,5, nach Element gewichtet und durch MDEF gemindert.
+Magischer Angriff für (BaseLv / 4 + INT + MATK) × 2,5.
 Der Treffer hat 30 % Chance auf den Zustand Geblendet für 10 s."
 SKILL_2079_NAME,Soul Strike,Seelenschlag
 SKILL_2079_DESC,"[i]A pale flicker of spirit tears loose and passes through plate and mail as if through mist, striking what lies beneath.[/i]
 
-Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.","[i]Ein bleiches Geisterflackern löst sich, gleitet durch Platte und Kettenhemd wie durch Nebel und trifft, was darunter liegt.[/i]
+Magic attack for (BaseLv / 4 + INT + MATK).","[i]Ein bleiches Geisterflackern löst sich, gleitet durch Platte und Kettenhemd wie durch Nebel und trifft, was darunter liegt.[/i]
 
-Magischer Angriff für (BaseLv / 4 + INT + MATK), nach Element gewichtet und durch MDEF gemindert."
+Magischer Angriff für (BaseLv / 4 + INT + MATK)."
 SKILL_2080_NAME,Spectral Touch,Geisterhafte Berührung
 SKILL_2080_DESC,"[i]Feeling it is like grave-cold water poured down the spine. You turn, and there is no one there. — Beast-tamer Odo Fenwick, Notes on Unquiet Companions[/i]
 
-Physical attack for 130% ATK.
-Misses and crits like a normal attack.","[i]Es fühlt sich an wie grabeskaltes Wasser, das einem den Rücken hinabläuft. Man dreht sich um, und niemand ist da. — Bestienbändiger Odo Fenwick, Notizen über ruhelose Gefährten[/i]
+Physical attack for 130% ATK.","[i]Es fühlt sich an wie grabeskaltes Wasser, das einem den Rücken hinabläuft. Man dreht sich um, und niemand ist da. — Bestienbändiger Odo Fenwick, Notizen über ruhelose Gefährten[/i]
 
-Physischer Angriff mit 130 % ATK.
-Verfehlt und trifft kritisch wie ein normaler Angriff."
+Physischer Angriff mit 130 % ATK."
 SKILL_2081_NAME,Haunt,Spuk
 SKILL_2081_DESC,"[i]Whispers rise from nowhere, cold fingers brush the neck, and thin grey shapes claw at every living thing that lingers.[/i]
 
-Leaves a patch that hits every foe in it every 1.2 s for 9.6 s (8 times), each for (BaseLv / 8 + INT / 2 + MATK / 4) damage.
-Neither MDEF nor the target's element reduces it.","[i]Flüstern erhebt sich aus dem Nichts, kalte Finger streifen den Nacken, und dünne graue Gestalten krallen nach allem Lebendigen, das verweilt.[/i]
+Leaves a patch that hits every foe in it every 1.2 s for 9.6 s (8 times), each for (BaseLv / 8 + INT / 2 + MATK / 4) damage.","[i]Flüstern erhebt sich aus dem Nichts, kalte Finger streifen den Nacken, und dünne graue Gestalten krallen nach allem Lebendigen, das verweilt.[/i]
 
-Hinterlässt eine Fläche, die jeden Feind darin 9,6 s lang alle 1,2 s trifft (8-mal), je mit (BaseLv / 8 + INT / 2 + MATK / 4) Schaden.
-Weder MDEF noch das Element des Ziels mindern ihn."
+Hinterlässt eine Fläche, die jeden Feind darin 9,6 s lang alle 1,2 s trifft (8-mal), je mit (BaseLv / 8 + INT / 2 + MATK / 4) Schaden."
 SKILL_2082_NAME,Spirit Burst,Geisterstoß
 SKILL_2082_DESC,"[i]Pale light swells around the bestia until it bursts, and for a breath everyone close by hears a chorus of whispering voices.[/i]
 
-Magic damage of (BaseLv / 4 + INT + MATK) × 0.7 to every foe in the area.
-Neither MDEF nor the target's element reduces it.","[i]Fahles Licht schwillt um die Bestia an, bis es zerbirst, und für einen Atemzug hört jeder in der Nähe einen Chor flüsternder Stimmen.[/i]
+Magic damage of (BaseLv / 4 + INT + MATK) × 0.7 to every foe in the area.","[i]Fahles Licht schwillt um die Bestia an, bis es zerbirst, und für einen Atemzug hört jeder in der Nähe einen Chor flüsternder Stimmen.[/i]
 
-Magischer Schaden von (BaseLv / 4 + INT + MATK) × 0,7 an jedem Feind in der Fläche.
-Weder MDEF noch das Element des Ziels mindern ihn."
+Magischer Schaden von (BaseLv / 4 + INT + MATK) × 0,7 an jedem Feind in der Fläche."
 SKILL_2083_NAME,Phantom Rush,Phantomsturm
 SKILL_2083_DESC,"[i]It charges straight through its prey like mist through a fence, leaving a chill deep in the bones where no bruise will ever show.[/i]
 
-Physical attack for 200% ATK.
-Misses and crits like a normal attack.","[i]Es stürmt mitten durch seine Beute wie Nebel durch einen Zaun und hinterlässt eine Kälte tief in den Knochen, wo nie ein blauer Fleck zu sehen sein wird.[/i]
+Physical attack for 200% ATK.","[i]Es stürmt mitten durch seine Beute wie Nebel durch einen Zaun und hinterlässt eine Kälte tief in den Knochen, wo nie ein blauer Fleck zu sehen sein wird.[/i]
 
-Physischer Angriff mit 200 % ATK.
-Verfehlt und trifft kritisch wie ein normaler Angriff."
+Physischer Angriff mit 200 % ATK."
 SKILL_2084_NAME,Soul Rend,Seelenriss
 SKILL_2084_DESC,"[i]Ghostly talons rake not the flesh but something beneath it, and the victim feels its magic seep out through the wound.[/i]
 
-Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.","[i]Geisterhafte Krallen reißen nicht am Fleisch, sondern an etwas darunter, und das Opfer spürt, wie seine Magie durch die Wunde entweicht.[/i]
+Magic attack for (BaseLv / 4 + INT + MATK).","[i]Geisterhafte Krallen reißen nicht am Fleisch, sondern an etwas darunter, und das Opfer spürt, wie seine Magie durch die Wunde entweicht.[/i]
 
-Magischer Angriff für (BaseLv / 4 + INT + MATK), nach Element gewichtet und durch MDEF gemindert."
+Magischer Angriff für (BaseLv / 4 + INT + MATK)."
 SKILL_2085_NAME,Soul Harvest,Seelenernte
 SKILL_2085_DESC,"[i]Faint threads of light rise from every living thing nearby and wind back into the bestia, which grows brighter as they grow dim.[/i]
 
-Magic attack for (BaseLv / 4 + INT + MATK) × 2.5, weighed by element and reduced by MDEF.
+Magic attack for (BaseLv / 4 + INT + MATK) × 2.5.
 Heals itself for 30% of the damage dealt.","[i]Aus allem Lebenden ringsum steigen feine Lichtfäden auf und winden sich zur Bestia zurück, die heller strahlt, während die anderen verblassen.[/i]
 
-Magischer Angriff für (BaseLv / 4 + INT + MATK) × 2,5, nach Element gewichtet und durch MDEF gemindert.
+Magischer Angriff für (BaseLv / 4 + INT + MATK) × 2,5.
 Heilt sich selbst um 30 % des verursachten Schadens."
 SKILL_2086_NAME,Bone Shard,Knochensplitter
 SKILL_2086_DESC,"[i]With a dry crack it snaps a sliver from its own ribs and hurls it, edge first.[/i]
 
-Physical attack for 140% ATK.
-Misses and crits like a normal attack.","[i]Mit trockenem Knacken bricht es einen Span aus den eigenen Rippen und schleudert ihn, Schneide voran.[/i]
+Physical attack for 140% ATK.","[i]Mit trockenem Knacken bricht es einen Span aus den eigenen Rippen und schleudert ihn, Schneide voran.[/i]
 
-Physischer Angriff mit 140 % ATK.
-Verfehlt und trifft kritisch wie ein normaler Angriff."
+Physischer Angriff mit 140 % ATK."
 SKILL_2087_NAME,Rotting Grasp,Fauliger Griff
 SKILL_2087_DESC,"[i]Cold fingers close around the arm, slick with grave mould; such scratches have a way of turning green by morning.[/i]
 
 Physical attack for 130% ATK.
-Misses and crits like a normal attack.
 The hit has a 10% chance to inflict Poisoned for 30 s.","[i]Kalte Finger, schmierig von Grabmoder, schließen sich um den Arm; solche Kratzer werden gern bis zum Morgen grün.[/i]
 
 Physischer Angriff mit 130 % ATK.
-Verfehlt und trifft kritisch wie ein normaler Angriff.
 Der Treffer hat 10 % Chance auf den Zustand Vergiftet für 30 s."
 SKILL_2088_NAME,Necrotic Bolt,Nekrotisches Geschoss
 SKILL_2088_DESC,"[i]Grey-green light lances out, and the grass curls brown along its path.[/i]
 
-Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.","[i]Graugrünes Licht schießt hervor, und entlang seiner Bahn rollt sich das Gras braun ein.[/i]
+Magic attack for (BaseLv / 4 + INT + MATK).","[i]Graugrünes Licht schießt hervor, und entlang seiner Bahn rollt sich das Gras braun ein.[/i]
 
-Magischer Angriff für (BaseLv / 4 + INT + MATK), nach Element gewichtet und durch MDEF gemindert."
+Magischer Angriff für (BaseLv / 4 + INT + MATK)."
 SKILL_2089_NAME,Blight,Fäulnis
 SKILL_2089_DESC,"[i]Where the dead have lain too long, nothing green takes root, and even a healer's touch comes up short. — Brother Aldric Venn, On the Barren Acres[/i]
 
 Leaves a patch that hits every foe in it every 1.2 s for 9.6 s (8 times), each for (BaseLv / 8 + INT / 2 + MATK / 4) damage.
-Neither MDEF nor the target's element reduces it.
 Each hit has an 8% chance to inflict Sick for 20 s.","[i]Wo die Toten zu lange gelegen haben, schlägt nichts Grünes mehr Wurzeln, und selbst die Hand eines Heilers greift zu kurz. — Bruder Aldric Venn, Über die öden Äcker[/i]
 
 Hinterlässt eine Fläche, die jeden Feind darin 9,6 s lang alle 1,2 s trifft (8-mal), je mit (BaseLv / 8 + INT / 2 + MATK / 4) Schaden.
-Weder MDEF noch das Element des Ziels mindern ihn.
 Jeder Treffer hat 8 % Chance auf den Zustand Krank für 20 s."
 SKILL_2090_NAME,Bone Crusher,Knochenbrecher
 SKILL_2090_DESC,"[i]Bones fused into a crude club come down with a sound like a slammed coffin lid.[/i]
 
-Physical attack for 200% ATK.
-Misses and crits like a normal attack.","[i]Zu einer groben Keule verschmolzene Knochen sausen herab, mit einem Laut wie ein zugeschlagener Sargdeckel.[/i]
+Physical attack for 200% ATK.","[i]Zu einer groben Keule verschmolzene Knochen sausen herab, mit einem Laut wie ein zugeschlagener Sargdeckel.[/i]
 
-Physischer Angriff mit 200 % ATK.
-Verfehlt und trifft kritisch wie ein normaler Angriff."
+Physischer Angriff mit 200 % ATK."
 SKILL_2091_NAME,Drain Life,Lebensentzug
 SKILL_2091_DESC,"[i]Its victim's pulse slows to match its own, and every lost beat flows across the gap between them.[/i]
 
-Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.","[i]Der Puls des Opfers verlangsamt sich, bis er dem eigenen gleicht, und jeder verlorene Schlag fließt zu ihm hinüber.[/i]
+Magic attack for (BaseLv / 4 + INT + MATK).","[i]Der Puls des Opfers verlangsamt sich, bis er dem eigenen gleicht, und jeder verlorene Schlag fließt zu ihm hinüber.[/i]
 
-Magischer Angriff für (BaseLv / 4 + INT + MATK), nach Element gewichtet und durch MDEF gemindert."
+Magischer Angriff für (BaseLv / 4 + INT + MATK)."
 SKILL_2092_NAME,Grave Tide,Grabesflut
 SKILL_2092_DESC,"[i]Skeletal hands claw up through the earth in a rolling wave, seize every ankle they find and sink back with whatever they can hold.[/i]
 
-Magic attack for (BaseLv / 4 + INT + MATK) × 2.5, weighed by element and reduced by MDEF.","[i]In einer rollenden Welle krallen sich Knochenhände durch die Erde, packen jeden Knöchel, den sie finden, und sinken mit allem zurück, was sie halten können.[/i]
+Magic attack for (BaseLv / 4 + INT + MATK) × 2.5.","[i]In einer rollenden Welle krallen sich Knochenhände durch die Erde, packen jeden Knöchel, den sie finden, und sinken mit allem zurück, was sie halten können.[/i]
 
-Magischer Angriff für (BaseLv / 4 + INT + MATK) × 2,5, nach Element gewichtet und durch MDEF gemindert."
+Magischer Angriff für (BaseLv / 4 + INT + MATK) × 2,5."
 SKILL_2093_NAME,Lick Wounds,Wunden lecken
 SKILL_2093_DESC,"[i]Patient strokes of a rough tongue, the oldest medicine there is.[/i]
 
@@ -3706,11 +3584,9 @@ Belegt das Ziel 10 s lang mit dem Zustand Lahmend: ASPD -40 %."
 SKILL_2106_NAME,Quagmire,Morast
 SKILL_2106_DESC,"[i]Ground softens, bubbles and gives way to sucking black mud that pulls at every boot.[/i]
 
-Lays a zone for 10 s that keeps Quagmire on every foe inside: DEX and AGI halved, movement speed -30%, ends Swiftness and Tailwind.
-It ends 2 s after leaving the zone.","[i]Der Boden wird weich, blubbert und weicht saugendem schwarzem Schlamm, der an jedem Stiefel zieht.[/i]
+Lays a zone for 10 s that keeps Quagmire on every foe inside: DEX and AGI halved, movement speed -30%, ends Swiftness and Tailwind.","[i]Der Boden wird weich, blubbert und weicht saugendem schwarzem Schlamm, der an jedem Stiefel zieht.[/i]
 
-Legt für 10 s eine Zone, die jedem Feind darin den Zustand Morast gibt: DEX und AGI halbiert, Laufgeschwindigkeit -30 %, beendet Eile und Rückenwind.
-Er endet 2 s nach dem Verlassen der Zone."
+Legt für 10 s eine Zone, die jedem Feind darin den Zustand Morast gibt: DEX und AGI halbiert, Laufgeschwindigkeit -30 %, beendet Eile und Rückenwind."
 SKILL_2107_NAME,Stone Curse,Steinfluch
 SKILL_2107_DESC,"[i]Grey creeps inward from the fingertips, and the skin grows cold and grainy as fieldstone.[/i]
 
@@ -3732,42 +3608,38 @@ SKILL_2109_DESC,"[i]Hair greys, skin thins and joints stiffen, as if a whole run
 SKILL_2110_NAME,Frost Diver,Eisstoß
 SKILL_2110_DESC,"[i]A sliver of ice skims along the ground and bursts against its target, sealing it in a shell of rime.[/i]
 
-Magic attack for (BaseLv / 4 + INT + MATK) × 0.6, weighed by element and reduced by MDEF.
+Magic attack for (BaseLv / 4 + INT + MATK) × 0.6.
 The hit has a 50% chance to inflict Frozen for 4 s.","[i]Ein Eissplitter gleitet über den Boden, zerspringt am Ziel und schließt es in eine Hülle aus Raureif ein.[/i]
 
-Magischer Angriff für (BaseLv / 4 + INT + MATK) × 0,6, nach Element gewichtet und durch MDEF gemindert.
+Magischer Angriff für (BaseLv / 4 + INT + MATK) × 0,6.
 Der Treffer hat 50 % Chance auf den Zustand Gefroren für 4 s."
 SKILL_2111_NAME,Frost Nova,Frostnova
 SKILL_2111_DESC,"[i]Breath turns white and the air cracks as a ring of frost races outward, glazing everything it passes.[/i]
 
 Centred on itself.
 Magic damage of (BaseLv / 4 + INT + MATK) × 0.5 to every foe in the area.
-Neither MDEF nor the target's element reduces it.
 Each hit has a 30% chance to inflict Frozen for 4 s.","[i]Der Atem wird weiß, die Luft knackt, und ein Ring aus Frost rast nach außen und überzieht alles, was er streift, mit Eis.[/i]
 
 Um sich selbst zentriert.
 Magischer Schaden von (BaseLv / 4 + INT + MATK) × 0,5 an jedem Feind in der Fläche.
-Weder MDEF noch das Element des Ziels mindern ihn.
 Jeder Treffer hat 30 % Chance auf den Zustand Gefroren für 4 s."
 SKILL_2112_NAME,Turn Undead,Untote vertreiben
 SKILL_2112_DESC,"[i]Light pours from the bestia in one unbearable flash; what should have stayed buried either crumbles to dust or burns where it stands.[/i]
 
 Only on the Undead, by kind or element.
-9% chance to destroy a target that is no boss outright, otherwise a magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.","[i]Licht bricht in einem einzigen unerträglichen Blitz aus der Bestia hervor; was begraben bleiben sollte, zerfällt zu Staub oder brennt, wo es steht.[/i]
+9% chance to destroy a target that is no boss outright, otherwise a magic attack for (BaseLv / 4 + INT + MATK).","[i]Licht bricht in einem einzigen unerträglichen Blitz aus der Bestia hervor; was begraben bleiben sollte, zerfällt zu Staub oder brennt, wo es steht.[/i]
 
 Nur gegen Untote, nach Art oder Element.
-9 % Chance, ein Ziel, das kein Boss ist, sofort zu vernichten, sonst ein magischer Angriff für (BaseLv / 4 + INT + MATK), nach Element gewichtet und durch MDEF gemindert."
+9 % Chance, ein Ziel, das kein Boss ist, sofort zu vernichten, sonst ein magischer Angriff für (BaseLv / 4 + INT + MATK)."
 SKILL_2113_NAME,Great Exorcism,Großer Exorzismus
 SKILL_2113_DESC,"[i]Pillar after pillar of white fire falls on the hallowed ground, and only the restless dead and the demon-born scream beneath it.[/i]
 
 Magic damage of (BaseLv / 4 + INT + MATK) × 1.2 to every foe in the area.
-Neither MDEF nor the target's element reduces it.
 Then channels for 3 s and strikes again every second (3 times).
 It touches only creatures of kind Undead or Demon, or of element Ghost or Undead.
 Uses up 1 Mana Crystal, but only when a player's bestia casts it.","[i]Säule um Säule aus weißem Feuer fällt auf den geweihten Boden, und nur die ruhelosen Toten und die Dämonenbrut schreien darunter.[/i]
 
 Magischer Schaden von (BaseLv / 4 + INT + MATK) × 1,2 an jedem Feind in der Fläche.
-Weder MDEF noch das Element des Ziels mindern ihn.
 Kanalisiert danach 3 s lang und schlägt jede Sekunde erneut zu (3-mal).
 Es trifft nur Wesen der Art Untot oder Dämon oder mit Element Geist oder Untot.
 Verbraucht 1 Mana Crystal, aber nur bei der Bestia eines Spielers."
@@ -3886,11 +3758,9 @@ Verleiht dem Verbündeten, auf den sie gewirkt wird, oder sich selbst 3 min lang
 SKILL_2131_NAME,Wind Ward,Windschild
 SKILL_2131_DESC,"[i]Up springs a howling wall of wind, and arrows loosed into it tumble aside like dry leaves.[/i]
 
-Lays a zone for 10 s that keeps Sheltered on every friend inside: every ranged physical hit on it misses.
-It ends 2 s after leaving the zone.","[i]Eine heulende Wand aus Wind erhebt sich, und Pfeile, die hineinfliegen, taumeln zur Seite wie trockenes Laub.[/i]
+Lays a zone for 10 s that keeps Sheltered on every friend inside: every ranged physical hit on it misses.","[i]Eine heulende Wand aus Wind erhebt sich, und Pfeile, die hineinfliegen, taumeln zur Seite wie trockenes Laub.[/i]
 
-Legt für 10 s eine Zone, die jedem Verbündeten darin den Zustand Abgeschirmt gibt: jeder physische Fernkampftreffer verfehlt es.
-Er endet 2 s nach dem Verlassen der Zone."
+Legt für 10 s eine Zone, die jedem Verbündeten darin den Zustand Abgeschirmt gibt: jeder physische Fernkampftreffer verfehlt es."
 SKILL_2132_NAME,Bewilder,Verwirrung
 SKILL_2132_DESC,"[i]Pale motes swirl around the target's head until up and down, left and right, lose all meaning.[/i]
 
@@ -3923,11 +3793,9 @@ SKILL_2136_NAME,Corrode,Ätzen
 SKILL_2136_DESC,"[i]Hissing acid drips from its claws, leaving leather blistered and iron flaking with rust.[/i]
 
 Physical attack for 130% ATK.
-Misses and crits like a normal attack.
 The hit wears 15% of the max durability off the target's weapon and armor.","[i]Zischende Säure tropft von seinen Krallen, lässt Leder Blasen werfen und Eisen vor Rost abblättern.[/i]
 
 Physischer Angriff mit 130 % ATK.
-Verfehlt und trifft kritisch wie ein normaler Angriff.
 Der Treffer kostet Waffe und Rüstung des Ziels 15 % ihrer max. Haltbarkeit."
 SKILL_2137_NAME,Forage,Futtersuche
 SKILL_2137_DESC,"[i]Nose down and tail up, it roots through the brush and comes back proud, with leaves in its fur and something in its mouth.[/i]
