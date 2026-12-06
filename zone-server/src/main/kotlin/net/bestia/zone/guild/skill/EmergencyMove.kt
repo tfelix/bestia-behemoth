@@ -5,7 +5,7 @@ import net.bestia.zone.casting.SkillContext
 import net.bestia.zone.skill.SkillId
 import org.springframework.stereotype.Component
 
-/** `skills.yml` id 9016: the members around the caster move 25% faster for a short time. */
+/** `skills.yml` EMERGENCY_MOVE: the members around the caster move 25% faster for a short time. */
 @Component
 class EmergencyMove(
   tree: GuildSkillTree,

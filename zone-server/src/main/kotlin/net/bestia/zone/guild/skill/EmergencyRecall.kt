@@ -8,7 +8,7 @@ import net.bestia.zone.skill.SkillId
 import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component
 
-/** `skills.yml` id 9020: calls every member of the guild to the caster, inside the guild's own Stronghold. */
+/** `skills.yml` EMERGENCY_RECALL: calls every member of the guild to the caster, inside the guild's own Stronghold. */
 @Component
 class EmergencyRecall(
   tree: GuildSkillTree,
