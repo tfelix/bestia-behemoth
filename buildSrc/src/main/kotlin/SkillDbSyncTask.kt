@@ -19,11 +19,11 @@ import java.io.File
  * (`*.tres` files under `bestia-client/src/Game/Attack/DB/`). See
  * `.claude/skills/skill-system/SKILL.md` for the full relationship between these files.
  *
- * Only `skill_id`/`max_level`/`description_key`/`target_type`/`aoe_radius`/`cast_time`/`tree`/
- * `sub_tree`/`is_passive`/`prerequisite_ids`/`prerequisite_levels` are touched on a `.tres` file — every other field (icon, name, mana_cost, cooldown) is hand-authored client
- * presentation and is left alone. A new stub takes name, mana cost and cooldown from `skills.yml` when it has them. A bestia
- * skill ([BESTIA_SKILL_IDS]) is generated from the docs' Attack List, so its name, mana cost and cooldown are kept in step
- * too. `aoe_radius` is only checked/patched when `target_type` is `AOE_GROUND` - non-AOE skills never need the line at
+ * Only `skill_id`/`max_level`/`description_key`/`target_type`/`aoe_radius`/`cast_time`/`mana_cost`/`cooldown`/
+ * `skill_range`/`element`/`tree`/`sub_tree`/`is_passive`/`prerequisite_ids`/`prerequisite_levels` are touched on a
+ * `.tres` file - `icon` and `name` are hand-authored client presentation and left alone. A new stub takes its name from
+ * `skills.yml` when it has one. A bestia skill ([BESTIA_SKILL_IDS]) is generated from the docs' Attack List, so its
+ * name is kept in step too. `aoe_radius` is only checked/patched when `target_type` is `AOE_GROUND` - non-AOE skills never need the line at
  * all. `cast_time` is likewise only checked/patched for skills that declare a non-zero `castTime` server-side, or whose
  * resource still names one; an instant-cast skill never needs the line.
  *
@@ -33,9 +33,9 @@ import java.io.File
  *
  * `description_key` points into `bestia-client/src/Localization/skills.csv`, a Godot CSV
  * translation source (same mechanism as `items.csv`). Whenever `skills.yml` declares a
- * `description` for a skill, this task also syncs that text into the CSV's `en` column - that is
- * the *only* column it ever writes. Any other language column, and any key whose skill has no
- * `description` in `skills.yml` yet, is hand-translated/hand-authored and left untouched.
+ * `description` for a skill, this task also syncs that text into the CSV's `en` column, and the resource's `name` into
+ * `SKILL_<id>_NAME` - `en` is the *only* column it ever writes. Every other language column is hand-translated, and a
+ * key with an empty cell in any of them is reported, so no skill ships untranslated.
  */
 abstract class SkillDbSyncTask : DefaultTask() {
 
@@ -48,6 +48,7 @@ abstract class SkillDbSyncTask : DefaultTask() {
     const val DEFAULT_TARGET_TYPE = "GROUND"
     const val DEFAULT_IS_PASSIVE = false
     const val GUILD_TREE = "GUILD"
+    const val DEFAULT_ELEMENT = "NORMAL"
   }
 
   @get:InputFile
@@ -79,7 +80,9 @@ abstract class SkillDbSyncTask : DefaultTask() {
     val castTime: Double = 0.0,
     val name: String? = null,
     val manaCost: Int = 0,
-    val cooldown: Double = 0.0
+    val cooldown: Double = 0.0,
+    val range: Int = 0,
+    val element: String? = null
   )
   private data class SkillsFile(val skills: List<SkillDto> = emptyList())
   private data class PrerequisiteDto(val skill: String, val level: Int)
@@ -126,10 +129,17 @@ abstract class SkillDbSyncTask : DefaultTask() {
     val prerequisiteIds: List<Long>,
     val prerequisiteLevels: List<Int>,
 
-    /** For a new stub, and for a generated bestia skill; any other `.tres` is the client's to tune once it exists. */
+    /** For a new stub, and for a generated bestia skill; any other `.tres` keeps the name the client gave it. */
     val name: String,
+
+    /**
+     * The fixed numbers the Skills window shows beside the description, so the description never repeats them.
+     * Kept in step for every skill: a client value that differs from the server's is a wrong number on screen.
+     */
     val manaCost: Int,
-    val cooldown: Double
+    val cooldown: Double,
+    val range: Int,
+    val element: String
   )
 
   @TaskAction
@@ -170,7 +180,9 @@ abstract class SkillDbSyncTask : DefaultTask() {
         node?.prerequisites.orEmpty().map { it.level },
         skill.name ?: skill.identifier,
         skill.manaCost,
-        skill.cooldown
+        skill.cooldown,
+        skill.range,
+        skill.element ?: DEFAULT_ELEMENT
       )
     }
 
@@ -193,8 +205,6 @@ abstract class SkillDbSyncTask : DefaultTask() {
     val prerequisiteLevelsPattern =
       Regex("^prerequisite_levels\\s*=\\s*PackedInt32Array\\(([^)]*)\\)\\R?", RegexOption.MULTILINE)
     val namePattern = Regex("^name\\s*=\\s*(\"[^\"]*\")", RegexOption.MULTILINE)
-    val manaCostPattern = Regex("^mana_cost\\s*=\\s*(\\d+)", RegexOption.MULTILINE)
-    val cooldownPattern = Regex("^cooldown\\s*=\\s*([\\d.]+)", RegexOption.MULTILINE)
     val iconPattern = Regex("^icon\\s*=", RegexOption.MULTILINE)
 
     val fileBySkillId = mutableMapOf<Long, File>()
@@ -218,6 +228,7 @@ abstract class SkillDbSyncTask : DefaultTask() {
         if (shouldFix) {
           val newFile = File(dbDir, "${id}_${expected.identifier.lowercase()}.tres")
           newFile.writeText(stubTres(id, expected, descriptionKey))
+          csvDirty = csv.upsertIfAbsent("SKILL_${id}_NAME", expected.name) || csvDirty
           if (expected.description != null) {
             csvDirty = csv.upsert(descriptionKey, expected.description) || csvDirty
           } else {
@@ -326,26 +337,35 @@ abstract class SkillDbSyncTask : DefaultTask() {
       }
 
       if (id in BESTIA_SKILL_IDS) {
-        for ((field, pattern, expectedValue) in listOf(
-          Triple("name", namePattern, "\"${expected.name}\""),
-          Triple("mana_cost", manaCostPattern, expected.manaCost.toString()),
-          Triple("cooldown", cooldownPattern, expected.cooldown.toString())
-        )) {
-          val currentText = file.readText()
-          val current = pattern.find(currentText)?.groupValues?.get(1)
+        syncLine(file, id, "name", "\"${expected.name}\"", default = null, shouldFix, problems)
+      }
+      // Only where skills.yml names one: a cooldown or mana cost that lives in code (a guild skill's
+      // cooldownSeconds, a script's costOf) is set by hand on the resource.
+      if (expected.manaCost > 0) {
+        syncLine(file, id, "mana_cost", expected.manaCost.toString(), default = "0", shouldFix, problems)
+      }
+      if (expected.cooldown > 0.0) {
+        syncLine(file, id, "cooldown", expected.cooldown.toString(), default = "0.0", shouldFix, problems)
+      }
+      syncLine(file, id, "skill_range", expected.range.toString(), default = "0", shouldFix, problems)
+      syncLine(file, id, "element", "\"${expected.element}\"", default = "\"$DEFAULT_ELEMENT\"", shouldFix, problems)
 
-          if (current != expectedValue) {
-            if (shouldFix) {
-              val newText = if (pattern.containsMatchIn(currentText)) {
-                pattern.replace(currentText) { "$field = $expectedValue" }
-              } else {
-                currentText.trimEnd('\n') + "\n$field = $expectedValue\n"
-              }
-              file.writeText(newText)
-              logger.lifecycle("SkillDbSync: patched ${file.name}: $field $current -> $expectedValue")
-            } else {
-              problems += "${file.name}: $field=$current but skills.yml expects $expectedValue (id=$id)"
-            }
+      // The name is translated like the description, so its English text has to follow the resource's name.
+      val nameKey = "SKILL_${id}_NAME"
+      val currentName = namePattern.find(file.readText())?.groupValues?.get(1)?.removeSurrounding("\"")
+      if (currentName != null && csv.get(nameKey) != currentName) {
+        if (shouldFix) {
+          csvDirty = csv.upsert(nameKey, currentName) || csvDirty
+          logger.lifecycle("SkillDbSync: synced $nameKey English text from ${file.name} into skills.csv")
+        } else {
+          problems += "skills.csv: '$nameKey' en text is missing/stale vs the name in ${file.name} (id=$id)"
+        }
+      }
+
+      for (language in csv.translations()) {
+        for (key in listOf(nameKey, descriptionKey)) {
+          if (csv.get(key, language).isNullOrBlank()) {
+            problems += "skills.csv: '$key' has no '$language' translation (id=$id)"
           }
         }
       }
@@ -475,6 +495,8 @@ abstract class SkillDbSyncTask : DefaultTask() {
       if (expected.targetType != DEFAULT_TARGET_TYPE) "\ntarget_type = \"${expected.targetType}\"" else ""
     val aoeRadiusLine = if (expected.aoeRadius != null) "\naoe_radius = ${expected.aoeRadius}" else ""
     val castTimeLine = if (expected.castTime > 0.0) "\ncast_time = ${expected.castTime}" else ""
+    val rangeLine = if (expected.range != 0) "\nskill_range = ${expected.range}" else ""
+    val elementLine = if (expected.element != DEFAULT_ELEMENT) "\nelement = \"${expected.element}\"" else ""
     // Omitted for a skill outside the master tree: the resource default is the empty string the
     // check compares against, so a bestia skill wants no line rather than an empty one.
     val treeLine = if (expected.tree.isNotEmpty()) "\ntree = \"${expected.tree}\"" else ""
@@ -496,8 +518,42 @@ abstract class SkillDbSyncTask : DefaultTask() {
     description_key = "$descriptionKey"
     mana_cost = ${expected.manaCost}
     cooldown = ${expected.cooldown}
-    """.trimIndent() + maxLevelLine + targetTypeLine + aoeRadiusLine + castTimeLine +
+    """.trimIndent() + maxLevelLine + targetTypeLine + aoeRadiusLine + castTimeLine + rangeLine + elementLine +
       treeLine + subTreeLine + isPassiveLine + prerequisiteLines + "\n"
+  }
+
+  /**
+   * Checks the `field = value` line of [file] against [expected], and with [shouldFix] rewrites or appends it. A
+   * missing line reads as [default], the resource default a Godot save drops; null means the line must be there.
+   * Numbers compare by value, since Godot writes `60.0` where `skills.yml` says `60`.
+   */
+  private fun syncLine(
+    file: File,
+    id: Long,
+    field: String,
+    expected: String,
+    default: String?,
+    shouldFix: Boolean,
+    problems: MutableList<String>,
+  ) {
+    val pattern = Regex("^$field\\s*=\\s*([^\\r\\n]*)", RegexOption.MULTILINE)
+    val text = file.readText()
+    val current = pattern.find(text)?.groupValues?.get(1)?.trim() ?: default
+    val same = current == expected ||
+      (current?.toDoubleOrNull() != null && current.toDoubleOrNull() == expected.toDoubleOrNull())
+    if (same) return
+
+    if (!shouldFix) {
+      problems += "${file.name}: $field=$current but skills.yml expects $expected (id=$id)"
+      return
+    }
+    val newText = if (pattern.containsMatchIn(text)) {
+      pattern.replace(text) { "$field = $expected" }
+    } else {
+      text.trimEnd('\n', '\r') + "\n$field = $expected\n"
+    }
+    file.writeText(newText)
+    logger.lifecycle("SkillDbSync: patched ${file.name}: $field $current -> $expected")
   }
 
   /** One `PackedInt32Array` property line the way a Godot save writes it, newline included. */

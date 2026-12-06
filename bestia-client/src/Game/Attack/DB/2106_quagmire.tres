@@ -13,3 +13,5 @@ max_level = 10
 target_type = "AOE_GROUND"
 cast_time = 1.0
 aoe_radius = 2.0
+skill_range = 6
+element = "EARTH"

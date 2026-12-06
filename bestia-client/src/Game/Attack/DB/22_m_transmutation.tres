@@ -18,3 +18,4 @@ sub_tree = "ALCHEMIST"
 cast_time = 10.0
 prerequisite_ids = PackedInt32Array(21)
 prerequisite_levels = PackedInt32Array(5)
+skill_range = 2

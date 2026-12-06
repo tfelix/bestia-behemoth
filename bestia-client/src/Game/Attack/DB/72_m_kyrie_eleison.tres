@@ -16,3 +16,4 @@ target_type = "FRIENDLY"
 cast_time = 1.0
 tree = "SCHOLAR"
 sub_tree = "PRIEST"
+skill_range = 9

@@ -14,3 +14,4 @@ cooldown = 0.0
 tree = "WARRIOR"
 sub_tree = "HUNTER"
 max_level = 5
+skill_range = 2
