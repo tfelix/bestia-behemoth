@@ -23,11 +23,18 @@ import org.springframework.stereotype.Service
 class StructureCollision(
   private val chunkService: ChunkService,
   private val catalogue: StructurePieceCatalogue,
-  private val aoi: EntityAOIService
+  private val aoi: EntityAOIService,
+  private val generated: List<GeneratedStructureCells> = emptyList(),
 ) {
 
   /** Built on first use: the world's chunk shape is only known once it has loaded. */
-  private val index by lazy { StructureCellIndex(chunkService.config, chunkService::normalise) }
+  private val index by lazy {
+    StructureCellIndex(
+      chunkService.config,
+      generated = { chunk -> generated.flatMap { it.cellsIn(chunk) } },
+      normalise = chunkService::normalise
+    )
+  }
 
   private val support = StructureSupport()
 
@@ -37,6 +44,12 @@ class StructureCollision(
   @PostConstruct
   fun register() {
     chunkService.useStructures { chunk -> index.cellsOf(chunk) }
+    generated.forEach { source ->
+      source.onChanged { chunks ->
+        index.forget(chunks)
+        chunkService.structuresChanged(chunks)
+      }
+    }
   }
 
   fun isPiece(kind: StaticEntityKind): Boolean {
