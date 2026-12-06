@@ -6,6 +6,7 @@ skills:
       [i]First you learn to listen, then to speak, then to bargain. Only then does the world teach you anything else. — Gatekeeper Hollis, Sayings of the Crossroads[/i]
 
       A ladder of permissions. It is never cast. Each level unlocks:
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]Unlocks[/b][/cell]
       [cell]1[/cell][cell]Trading with players[/cell]
@@ -14,6 +15,7 @@ skills:
       [cell]4[/cell][cell]Sitting doubles HP and Mana recovery[/cell]
       [cell]5[/cell][cell]Creating a party; all other skill trees[/cell]
       [/table]
+
       Lv. 1 also unlocks the first recipes: stone tools, torches and the Workbench Kit.
 
   - id: 2
@@ -25,12 +27,14 @@ skills:
       [i]Smoke, sizzle and the smell of something good: a meal over open flame keeps a Master and their Bestias on their feet.[/i]
 
       Cooks meals at a burning Campfire; Lv. 1 also makes the Campfire Kit. Every recipe is discovered first and needs only Lv. 1.
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Cooking time[/b][/cell][cell][b]Success[/b][/cell]
       [cell]1[/cell][cell]-[/cell][cell]-[/cell]
       [cell]2[/cell][cell]-20%[/cell][cell]+20%[/cell]
       [cell]3[/cell][cell]-40%[/cell][cell]+40%[/cell]
       [/table]
+
       Not in effect yet: a stamina cost of 5, 8 and 11.
 
   - id: 3
@@ -45,6 +49,7 @@ skills:
       [i]A warm light gathers in the Priest's palm and sinks into the wound, which closes as if it had never been.[/i]
 
       Heals a friend, or yourself, by a multiple of (BaseLv + INT) / 8:
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Heal[/b][/cell][cell][b]Mana[/b][/cell]
       [cell]1[/cell][cell]× 12[/cell][cell]13[/cell]
@@ -58,6 +63,7 @@ skills:
       [cell]9[/cell][cell]× 76[/cell][cell]37[/cell]
       [cell]10[/cell][cell]× 84[/cell][cell]40[/cell]
       [/table]
+
       Deals half as much Holy damage to an Undead foe. Hold Shift to aim at a monster.
 
   - id: 4
@@ -93,6 +99,7 @@ skills:
       [i]A soft chime and a shimmer of gold settle over the target. Muscles steady, and thoughts run clear.[/i]
 
       Blesses a friend, or yourself: raises STR, DEX and INT (Stats), HIT, and ATK and MATK:
+
       [table=5]
       [cell][b]Lv.[/b][/cell][cell][b]Stats[/b][/cell][cell][b]HIT[/b][/cell][cell][b]ATK, MATK[/b][/cell][cell][b]Time[/b][/cell]
       [cell]1[/cell][cell]+2[/cell][cell]+4[/cell][cell]+3[/cell][cell]80 s[/cell]
@@ -101,6 +108,7 @@ skills:
       [cell]4[/cell][cell]+8[/cell][cell]+16[/cell][cell]+12[/cell][cell]200 s[/cell]
       [cell]5[/cell][cell]+10[/cell][cell]+20[/cell][cell]+15[/cell][cell]240 s[/cell]
       [/table]
+
       Curses an Undead or Demon foe instead, halving its DEX and INT. Hold Shift to aim at a monster.
 
   - id: 6
@@ -121,12 +129,14 @@ skills:
       [i]A quick knot, a firm bandage, and steady hands that keep pressure on the wound until the bleeding slows.[/i]
 
       Bandages yourself or a friend, using up a Bandage, and heals a share of the target's max HP over 10 s, up to a cap:
+
       [table=4]
       [cell][b]Lv.[/b][/cell][cell][b]Max HP[/b][/cell][cell][b]Cap[/b][/cell][cell][b]Mana[/b][/cell]
       [cell]1[/cell][cell]30%[/cell][cell]100 HP[/cell][cell]12[/cell]
       [cell]2[/cell][cell]60%[/cell][cell]200 HP[/cell][cell]16[/cell]
       [cell]3[/cell][cell]100%[/cell][cell]350 HP[/cell][cell]20[/cell]
       [/table]
+
       A target can receive First Aid only once every 60 s.
 
 # --- Craftsman Tree ---
@@ -140,6 +150,7 @@ skills:
       [i]The rasp of the saw, the knock of the mallet: timber becomes the benches, kits and halls a settlement stands on.[/i]
 
       Crafts station kits and wooden goods, at a Workbench or by hand:
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Success[/b][/cell][cell][b]Item level[/b][/cell]
       [cell]1[/cell][cell]+5%[/cell][cell]10[/cell]
@@ -153,6 +164,7 @@ skills:
       [cell]9[/cell][cell]+45%[/cell][cell]90[/cell]
       [cell]10[/cell][cell]+50%[/cell][cell]any[/cell]
       [/table]
+
       Lv. 1 to 5 unlock the station kits, from the Forge and Furnace at Lv. 1 to the Auction House at Lv. 5.
 
   - id: 8
@@ -162,6 +174,7 @@ skills:
       [i]"Measure twice, cut once, and never apologise to the wood." — Guild-Elder Torvin, Workshop Sayings[/i]
 
       Raises success on Carpentry and Item Customization, and shortens every craft except Cooking and Alchemy:
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Success[/b][/cell][cell][b]Crafting time[/b][/cell]
       [cell]1[/cell][cell]+2%[/cell][cell]-10%[/cell]
@@ -170,6 +183,7 @@ skills:
       [cell]4[/cell][cell]+8%[/cell][cell]-40%[/cell]
       [cell]5[/cell][cell]+10%[/cell][cell]-50%[/cell]
       [/table]
+
       A Bestia crafting for you uses your levels.
 
   - id: 9
@@ -182,6 +196,7 @@ skills:
       [i]A fine chisel and a held breath: a hollow is cut into the item's frame, ready to cradle an essence.[/i]
 
       At a Workbench, cuts a rune slot into an item you carry, using up an Engraving Set and 2 Mana Dust. Base chance 25%; a failure may destroy the item:
+
       [table=4]
       [cell][b]Lv.[/b][/cell][cell][b]Success[/b][/cell][cell][b]Destroyed[/b][/cell][cell][b]Slots[/b][/cell]
       [cell]1[/cell][cell]+10%[/cell][cell]30%[/cell][cell]1[/cell]
@@ -195,6 +210,7 @@ skills:
       [cell]9[/cell][cell]+90%[/cell][cell]14%[/cell][cell]3[/cell]
       [cell]10[/cell][cell]+100%[/cell][cell]12%[/cell][cell]3[/cell]
       [/table]
+
       A slot holds an Essence Gem from Runic Etching.
 
 # Blacksmith
@@ -209,12 +225,14 @@ skills:
       [i]The bellows roar, the crucible glows white, and out of the slag runs a thin bright stream of metal.[/i]
 
       Smelts ore into metal at a Furnace, mostly burning Coal or Charcoal:
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Success[/b][/cell][cell][b]Metals[/b][/cell]
       [cell]1[/cell][cell]+30%[/cell][cell]Common[/cell]
       [cell]2[/cell][cell]+60%[/cell][cell]+ Silver, steel[/cell]
       [cell]3[/cell][cell]+90%[/cell][cell]+ Rare metals[/cell]
       [/table]
+
       Rare metals (mithril, palladium, adamantium, blackiron, quicksilver) start from a negative base chance. Smelting chance grows with STR and WIL, not DEX.
 
   - id: 11
@@ -228,6 +246,7 @@ skills:
       [i]Ringing hammer, hissing quench: glowing metal is beaten flat, folded and drawn out into an edge.[/i]
 
       Forges weapons, metal ones at a Forge and the rest at a Workbench. Each recipe is discovered first.
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Item level[/b][/cell][cell][b]Success[/b][/cell]
       [cell]1[/cell][cell]up to 10[/cell][cell]+2%[/cell]
@@ -241,6 +260,7 @@ skills:
       [cell]9[/cell][cell]up to 90[/cell][cell]+18%[/cell]
       [cell]10[/cell][cell]any[/cell][cell]+20%[/cell]
       [/table]
+
       Also forges parts such as Nails, Cogs and the Clockwork Core.
 
   - id: 12
@@ -254,6 +274,7 @@ skills:
       [i]Plate by plate and ring by ring, the smith hammers out the shell that will stand between a fighter and the blade.[/i]
 
       Forges armor, metal pieces at a Forge and the rest at a Workbench. Each recipe is discovered first.
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Item level[/b][/cell][cell][b]Success[/b][/cell]
       [cell]1[/cell][cell]up to 10[/cell][cell]+2%[/cell]
@@ -279,6 +300,7 @@ skills:
       [i]Dents hammered out, rivets set anew, a fresh edge drawn along the blade: worn gear leaves the anvil ready for another season.[/i]
 
       At a Forge, restores a worn weapon or armor piece to full durability for 1 Iron Ingot and 1 Coal. Highest item level plus upgrade level:
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]Item level[/b][/cell]
       [cell]1[/cell][cell]20[/cell]
@@ -287,6 +309,7 @@ skills:
       [cell]4[/cell][cell]80[/cell]
       [cell]5[/cell][cell]any[/cell]
       [/table]
+
       Lv. 2 also makes the Weapon and Armor Repair Kits, which mend one item anywhere. Take gear off before repairing it.
 
   - id: 14
@@ -296,6 +319,7 @@ skills:
       [i]The grain of good steel, the balance of a hilt, the weak seam in a plate: a smith who studies the work learns where it breaks.[/i]
 
       Raises success chance on Upgrade Equipment and on Forge Weapon and Forge Armor:
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Upgrade[/b][/cell][cell][b]Forging[/b][/cell]
       [cell]1[/cell][cell]+8%[/cell][cell]+2%[/cell]
@@ -312,6 +336,7 @@ skills:
       [i]Under a master's hand even mithril and adamantium yield, and the hammer seems to know where to fall.[/i]
 
       Raises success chance on Forge Weapon, Forge Armor and Upgrade Equipment:
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]Success[/b][/cell]
       [cell]1[/cell][cell]+5%[/cell]
@@ -334,6 +359,7 @@ skills:
       [i]Copper coils hum, the glass sweats cold light, and slowly a crystal blooms out of the essence in the tray.[/i]
 
       Lv. 1 makes a Mana Harvester Kit. Loaded with Mana Essence, it grows mana crystals, faster and finer where the land holds more mana. Best crystal, harvesters you may run and chance of a second crystal:
+
       [table=4]
       [cell][b]Lv.[/b][/cell][cell][b]Best[/b][/cell][cell][b]Max[/b][/cell][cell][b]2nd[/b][/cell]
       [cell]1[/cell][cell]Blue[/cell][cell]1[/cell][cell]3%[/cell]
@@ -347,6 +373,7 @@ skills:
       [cell]9[/cell][cell]Eternity[/cell][cell]3[/cell][cell]27%[/cell]
       [cell]10[/cell][cell]Eternity[/cell][cell]4[/cell][cell]30%[/cell]
       [/table]
+
       Each level also grows crystals 5% faster. On land with almost no mana it stands still.
 
   - id: 17
@@ -360,6 +387,7 @@ skills:
       [i]Held to the light, a crystal shows its grain. The cutter follows it, and the mana flows where the cut leads.[/i]
 
       At a Gem Cut Station, cuts mana crystals into trap cores, Altar Foci and the runes Teleport and Warp Portal burn. Each part is discovered first.
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Success[/b][/cell][cell][b]New parts[/b][/cell]
       [cell]1[/cell][cell]+4%[/cell][cell]Blue, Teleport Rune[/cell]
@@ -368,6 +396,7 @@ skills:
       [cell]4[/cell][cell]+16%[/cell][cell]Blackstar[/cell]
       [cell]5[/cell][cell]+20%[/cell][cell]Eternity, Riftborn[/cell]
       [/table]
+
       Yellow, Eternity and Riftborn come as Altar Foci only.
 
   - id: 18
@@ -381,6 +410,7 @@ skills:
       [i]Under the etcher's stylus the runes take light, and the Bestia's essence pours into the gem like water into a cup.[/i]
 
       Lv. 1 makes a Carving Table Kit. There you etch a Bestia its owner locked in into a cut gem; the Bestia is gone, and its owner gets the Essence Gem by post. Each Bestia level above your reliable one costs 5%:
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Chance[/b][/cell][cell][b]Reliable level[/b][/cell]
       [cell]1[/cell][cell]55%[/cell][cell]10[/cell]
@@ -394,6 +424,7 @@ skills:
       [cell]9[/cell][cell]95%[/cell][cell]90[/cell]
       [cell]10[/cell][cell]100%[/cell][cell]any[/cell]
       [/table]
+
       Gem by Bestia level: Amethyst 1+, Emerald 21+, Ruby 41+, Pyrelith 61+ (and a Red Mana Crystal), Diamond 81+ (and a Blackstar Crystal). A failure shatters the gem; the Bestia is unharmed.
 
   - id: 19
@@ -407,6 +438,7 @@ skills:
       [i]Crystal, focus and a sliver of something wild meet on the Altar, and for one bright moment the item drinks the light.[/i]
 
       Lv. 1 makes an Enchantment Altar Kit. At the Altar, binds a permanent enchantment into an item you are not wearing, using the tier's crystal, its Altar Focus and the enchantment's material. Each binding is discovered first.
+
       [table=4]
       [cell][b]Lv.[/b][/cell][cell][b]New tier[/b][/cell][cell][b]Chance[/b][/cell][cell][b]Destroyed[/b][/cell]
       [cell]1[/cell][cell]Blue[/cell][cell]+4%[/cell][cell]40%[/cell]
@@ -420,6 +452,7 @@ skills:
       [cell]9[/cell][cell]Eternity[/cell][cell]+36%[/cell][cell]16%[/cell]
       [cell]10[/cell][cell]Riftborn[/cell][cell]+40%[/cell][cell]13%[/cell]
       [/table]
+
       Base chance by tier: 60%, 50%, 40%, 30%, 20%, 15%; higher tiers need a higher item level. "Destroyed" is the risk on a failed binding.
 
 # Alchemist
@@ -430,6 +463,7 @@ skills:
       [i]Which leaf heals and which one kills, where the frost-herb hides and when the sun-herb opens: the herbalist reads a meadow like a book.[/i]
 
       Raises the highest herb level you can pick, from herbs and forage patches:
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]Herb level[/b][/cell]
       [cell]0[/cell][cell]10[/cell]
@@ -439,6 +473,7 @@ skills:
       [cell]4[/cell][cell]80[/cell]
       [cell]5[/cell][cell]any[/cell]
       [/table]
+
       Your Bestias pick with your level.
 
   - id: 21
@@ -452,6 +487,7 @@ skills:
       [i]Glass clinks, the alembic bubbles, and a measure of green turns to gold as the reagents give up their virtue.[/i]
 
       At an Alchemy Laboratory, brews potions, elixirs, salves, poisons and other consumables. Each brew needs Alchemy at its own level and is discovered first.
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Success[/b][/cell][cell][b]Reliable[/b][/cell]
       [cell]1[/cell][cell]+5%[/cell][cell]10[/cell]
@@ -465,6 +501,7 @@ skills:
       [cell]9[/cell][cell]+45%[/cell][cell]90[/cell]
       [cell]10[/cell][cell]+50%[/cell][cell]any[/cell]
       [/table]
+
       Each item level above Reliable costs 5% chance.
 
   - id: 22
@@ -478,6 +515,7 @@ skills:
       [i]Lead dulls, silver brightens, and plain matter remembers that it was once something rarer.[/i]
 
       At a Transmutation Workbench, reshapes matter into rare magical materials. Each is discovered first.
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Unlocks[/b][/cell][cell][b]Success[/b][/cell]
       [cell]1[/cell][cell]Pure Mana Essence[/cell][cell]+5%[/cell]
@@ -491,6 +529,7 @@ skills:
       [cell]9[/cell][cell]Blackstar Crystal[/cell][cell]+45%[/cell]
       [cell]10[/cell][cell]Philosopher's Stone[/cell][cell]+50%[/cell]
       [/table]
+
       Each item level above 10 × your skill level costs 5% chance; at Lv. 10 there is no limit.
 
   - id: 23
@@ -500,6 +539,7 @@ skills:
       [i]"The cauldron forgives nothing, but it remembers a patient hand." — Mother Isolde, The Stillroom Book[/i]
 
       Raises Alchemy success chance and shortens brewing:
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Success[/b][/cell][cell][b]Brewing time[/b][/cell]
       [cell]1[/cell][cell]+5%[/cell][cell]-10%[/cell]
@@ -518,6 +558,7 @@ skills:
       [i]Slow breaths, a still mind, and the body quietly knits itself back together.[/i]
 
       Raises your HP and Mana regeneration (not your Bestias'):
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]Regeneration[/b][/cell]
       [cell]1[/cell][cell]+6%[/cell]
@@ -534,6 +575,7 @@ skills:
       [i]Nights in the snow and noons in the desert teach a Master and their Bestia to shrug off the weather.[/i]
 
       Widens the band of temperatures you and your Bestias bear unharmed, on the cold and the hot side alike:
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]Each side[/b][/cell]
       [cell]1[/cell][cell]+3 °C[/cell]
@@ -550,6 +592,7 @@ skills:
       [i]Years on the road teach a Master and their Bestia to cross any terrain without losing a step.[/i]
 
       Raises the movement speed of you and every Bestia you own:
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]Speed[/b][/cell]
       [cell]1[/cell][cell]+3%[/cell]
@@ -566,6 +609,7 @@ skills:
       [i]A patient hand with rod and line pulls supper from any water worth casting into, and now and then something stranger.[/i]
 
       Anyone with a fishing rod can fish. The skill raises your catch level cap and opens bait recipes:
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Catch level[/b][/cell][cell][b]Bait[/b][/cell]
       [cell]0[/cell][cell]10[/cell][cell]-[/cell]
@@ -575,6 +619,7 @@ skills:
       [cell]4[/cell][cell]80[/cell][cell]-[/cell]
       [cell]5[/cell][cell]100[/cell][cell]-[/cell]
       [/table]
+
       Above the cap, a catch's odds halve for every 5 levels it lies over it.
 
 # Forester
@@ -585,6 +630,7 @@ skills:
       [i]An axeman's read of the forest: which trunks fall clean, which grain splits true, and where to strike to bring both down.[/i]
 
       With an axe in hand, you and every Bestia you own fell trees faster, and whoever did the most to a tree may get each stack it drops doubled:
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Felling time[/b][/cell][cell][b]Doubled[/b][/cell]
       [cell]1[/cell][cell]-10%[/cell][cell]20%[/cell]
@@ -601,6 +647,7 @@ skills:
       [i]Knowing where to set a trap, how to bait it and the moment it will spring.[/i]
 
       Raises the catch chance of every Bestia trap you set, to at most 95%, and builds traps at a Workbench:
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Catch[/b][/cell][cell][b]New trap[/b][/cell]
       [cell]1[/cell][cell]+6%[/cell][cell]Bestia Trap[/cell]
@@ -609,6 +656,7 @@ skills:
       [cell]4[/cell][cell]+24%[/cell][cell]Master Trap[/cell]
       [cell]5[/cell][cell]+30%[/cell][cell]-[/cell]
       [/table]
+
       Super, Mega and Master Trap are discovered first.
 
   - id: 30
@@ -619,6 +667,7 @@ skills:
       — Warden Ysolde, Field Notes on the Wild Kin[/i]
 
       For your Bestias only, not for you: more EXP, and less stamina lost to skills, weather and work.
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]EXP[/b][/cell][cell][b]Stamina loss[/b][/cell]
       [cell]1[/cell][cell]+5%[/cell][cell]−2%[/cell]
@@ -635,6 +684,7 @@ skills:
       [i]A lifetime spent reading Bestia down to the last twitch of an ear: when one will step into a snare, and which pair will pass on its best.[/i]
 
       Raises the catch chance of every Bestia trap you set, and in breeding the chance that each of the father's attacks passes to the clutch:
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Catch[/b][/cell][cell][b]Inheritance[/b][/cell]
       [cell]1[/cell][cell]+5%[/cell][cell]+2%[/cell]
@@ -653,6 +703,7 @@ skills:
       [i]Smarter packing, better-fitted saddlebags and a stronger back: everything a Master and their Bestia shoulder gets easier to shoulder.[/i]
 
       Raises the weight limit of you and every Bestia you own:
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]Weight limit[/b][/cell]
       [cell]1[/cell][cell]+15%[/cell]
@@ -680,6 +731,7 @@ skills:
       [i]Brass, tripod and a steady eye: the land is measured, and what is measured can be shared, traded and built on.[/i]
 
       Surveys the land around your own idle theodolite into a chart, using up 1 Empty Paper and 1 Ink. Stop the swinging needle inside its arc three times, and the chart is ready at the theodolite 10 minutes later.
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Reach[/b][/cell][cell][b]Difficulty[/b][/cell]
       [cell]1[/cell][cell]1 km[/cell][cell]−10[/cell]
@@ -688,6 +740,7 @@ skills:
       [cell]4[/cell][cell]3 km[/cell][cell]−40[/cell]
       [cell]5[/cell][cell]5 km[/cell][cell]−50[/cell]
       [/table]
+
       A longer reach, land far from the charts you carry and mana at the theodolite make the needle harder.
 
   - id: 34
@@ -698,6 +751,7 @@ skills:
       — Surveyor Hallam Rees, A Prospector's Almanac[/i]
 
       Shows the next change of weather where you stand and reads the mana there. From Lv. 2 it also points to the nearest clearly stronger and weaker mana field.
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Forecast[/b][/cell][cell][b]Mana pointers[/b][/cell]
       [cell]1[/cell][cell]5 min[/cell][cell]none[/cell]
@@ -713,6 +767,7 @@ skills:
       [i]A pickaxe, a steady lamp and a nose for where the rock is worth breaking.[/i]
 
       Anyone with a Pickaxe in hand can mine. Mining sets the highest ore level you can break and shortens each swing:
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Max ore level[/b][/cell][cell][b]Swing time[/b][/cell]
       [cell]0[/cell][cell]10[/cell][cell]100%[/cell]
@@ -722,6 +777,7 @@ skills:
       [cell]4[/cell][cell]80[/cell][cell]60%[/cell]
       [cell]5[/cell][cell]no limit[/cell][cell]50%[/cell]
       [/table]
+
       Lv. 1 opens the Pickaxe recipe. A Mining Shaft you own digs only while you know Mining, deeper and faster with each level.
 
   - id: 36
@@ -735,6 +791,7 @@ skills:
       [i]A steady hand at the wheel turns a dull stone into a facet-bright gem, or into a pinch of glittering grit.[/i]
 
       Opens the crafting window for cutting gems at a Gem Cut Station; Lv. 1 opens the Gem Cut Station Kit. A failed cut shatters the gem.
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]Cuts (base success chance)[/b][/cell]
       [cell]1[/cell][cell]Amethyst, Garnet (90%)[/cell]
@@ -743,6 +800,7 @@ skills:
       [cell]4[/cell][cell]Pyrelith (50%)[/cell]
       [cell]5[/cell][cell]Diamond (40%)[/cell]
       [/table]
+
       Not in effect yet: a success bonus per level and a reliable gem level.
 
   - id: 37
@@ -752,6 +810,7 @@ skills:
       [i]A Miner learns to follow a vein instead of hacking at it, and the rock gives up more for every swing.[/i]
 
       A mined ore or gem block can give one more piece, for you and every Bestia you own. Gold never does.
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]Chance[/b][/cell]
       [cell]1[/cell][cell]10%[/cell]
@@ -768,6 +827,7 @@ skills:
       [i]A feel for what lies underfoot, sharp enough to map a shaft before the first swing of the pick.[/i]
 
       While you hold a Pickaxe, every ore and gem block around you glows through the rock.
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]Radius[/b][/cell]
       [cell]1[/cell][cell]5 m[/cell]
@@ -800,6 +860,7 @@ skills:
       [i]Bent grass, a smeared print, a stride too long for any traveller on foot: the ground remembers who passed, for those who know how to ask.[/i]
 
       Reads the trail of whoever left most prints around the aimed point: how fresh, how many prints, how many others walked there. Rock, paving and ice keep none.
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Tiles[/b][/cell][cell][b]Also tells[/b][/cell]
       [cell]1[/cell][cell]3[/cell][cell]-[/cell]
@@ -819,6 +880,7 @@ skills:
       [i]A burst of speed for when walking away is not fast enough: the first escape every wanderer learns, and the one they never stop using.[/i]
 
       Costs 20 stamina instead of mana. Raises your movement speed for 5 s; attacking or casting ends it early.
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]Movement speed[/b][/cell]
       [cell]1[/cell][cell]+30%[/cell]
@@ -851,6 +913,7 @@ skills:
       [i]An instinct for what the land holds: the pull of ore underground, the scent of rare herbs, the shade of timber and the stir of game, long before any of it comes into view.[/i]
 
       Marks for 60 s the nearest ore deposit that still holds ore, land with rare herbs, forest and living wild Bestia in range. A mark can sit off its true spot by part of its distance:
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Range[/b][/cell][cell][b]Off by up to[/b][/cell]
       [cell]1[/cell][cell]1 km[/cell][cell]36%[/cell]
@@ -868,6 +931,7 @@ skills:
       — Mother Aveline, The Breeder's Ledger[/i]
 
       Works at your own Breeding Farms and Incubators. From Lv. 1 you read individual values exactly instead of as grades.
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Breed and hatch time[/b][/cell][cell][b]Dominant IVs[/b][/cell]
       [cell]1[/cell][cell]−5%[/cell][cell]3[/cell]
@@ -876,6 +940,7 @@ skills:
       [cell]4[/cell][cell]−20%[/cell][cell]4[/cell]
       [cell]5[/cell][cell]−25%[/cell][cell]4[/cell]
       [/table]
+
       A dominant IV takes the better parent's value.
 
 # Scholar trunk
@@ -891,6 +956,7 @@ skills:
       [i]A prickle at the back of the neck, a taste of copper on the tongue: somewhere close, mana is at work.[/i]
 
       Marks every source of mana around you for 15 s: spell fields, creatures under a buff or debuff, enchanted items on the ground, mana crystals, aetherite shards and mana circles.
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Range[/b][/cell][cell][b]Shows[/b][/cell]
       [cell]1[/cell][cell]10 m[/cell][cell]a rough mark[/cell]
@@ -899,6 +965,7 @@ skills:
       [cell]4[/cell][cell]40 m[/cell][cell]+ exact spell[/cell]
       [cell]5[/cell][cell]50 m[/cell][cell]+ a Spell Binding's trigger, filter, binder[/cell]
       [/table]
+
       The weaker your Potency against a Spell Binding's, the closer you must be to find it.
 
   - id: 46
@@ -938,6 +1005,7 @@ skills:
       [i]From a lookout of poles and planks the Scholar listens to the land, and hears trouble stir long before the roads bring word of it.[/i]
 
       Cast within 5 m of a finished Observation Outpost: marks the world events brewing around it for 120 s. Lv. 1 lets you build the outpost from its kit.
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Reach[/b][/cell][cell][b]Tells[/b][/cell]
       [cell]1[/cell][cell]1 km[/cell][cell]the direction[/cell]
@@ -946,6 +1014,7 @@ skills:
       [cell]4[/cell][cell]4 km[/cell][cell]+ how far along[/cell]
       [cell]5[/cell][cell]5 km[/cell][cell]+ exactly what, hours left[/cell]
       [/table]
+
       Big events are felt further: seals and raids twice, rifts three times, a doomsday ten times as far.
 
   - id: 169
@@ -960,6 +1029,7 @@ skills:
       [i]The land does not speak in words. It speaks in birds that will not land and dogs that will not sleep. — Augur Thessaly Brand, Signs Before the Storm[/i]
 
       Reads how restless the land is, anywhere, for 60 s: calm, uneasy or ominous. It never says where something is.
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]Reads[/b][/cell]
       [cell]1[/cell][cell]your own region[/cell]
@@ -990,6 +1060,7 @@ skills:
       [i]Where others see a broken blade, the scrapper sees a hilt, a rivet and a good length of steel.[/i]
 
       Raises the chance that recycling a piece of gear succeeds:
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]Success chance[/b][/cell]
       [cell]1[/cell][cell]+10%[/cell]
@@ -1010,6 +1081,7 @@ skills:
       [i]A ring of the hammer, a hiss of the die, and a heavy bar becomes coin that every merchant will take.[/i]
 
       Opens the crafting window. At a Mint it strikes a 10,000-gold bar into gold coins, and never fails. Lv. 1 also lets you make a Mint Kit in Handiwork.
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]Coins per bar[/b][/cell]
       [cell]1[/cell][cell]6,000[/cell]
@@ -1034,6 +1106,7 @@ skills:
       [i]Stalls become counters, counters become ledgers, and one day the whole town comes to your hall to buy and sell.[/i]
 
       Builds an auction house where you aim, in a founded town with a player post office; one per town. Consumes an Auction House Kit.
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Houses[/b][/cell][cell][b]Fee up to[/b][/cell]
       [cell]1[/cell][cell]1[/cell][cell]5%[/cell]
@@ -1042,6 +1115,7 @@ skills:
       [cell]4[/cell][cell]4[/cell][cell]20%[/cell]
       [cell]5[/cell][cell]5[/cell][cell]25%[/cell]
       [/table]
+
       Half of each fee goes to the house's till, which you empty in person.
 
   - id: 53
@@ -1056,6 +1130,7 @@ skills:
       [i]Two honest ledgers are worth more than ten clever ones. — Saying of the Open Scale, a traders' fellowship[/i]
 
       Cast on another auction house owner who knows Trade Agreement to offer a link. If they accept, every house of either of you also shows the other's listings.
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]Partners[/b][/cell]
       [cell]1[/cell][cell]1[/cell]
@@ -1072,6 +1147,7 @@ skills:
       [i]Rob a beggar and the street forgets by morning. Rob a merchant and the whole town keeps the account. — Proverb of the market towns[/i]
 
       Whoever takes your spilled goods loses more honor: the contents of your destroyed chests, stations, farms and incubators, your auction house till, and a parcel broken open.
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]Honor loss[/b][/cell]
       [cell]1[/cell][cell]+20%[/cell]
@@ -1094,6 +1170,7 @@ skills:
 
       Teaches the attack on a spell scroll to one of your own bestias, at the scroll's level, if the bestia's level is at least the attack's. The scroll is spent, also when it fails.
       Chance: a base chance by attack level, plus a bonus by skill level:
+
       [table=2]
       [cell][b]Attack level[/b][/cell][cell][b]Base chance[/b][/cell]
       [cell]up to 20[/cell][cell]80%[/cell]
@@ -1104,6 +1181,7 @@ skills:
       [cell]91-100[/cell][cell]-20%[/cell]
       [cell]above 100[/cell][cell]-40%[/cell]
       [/table]
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]Bonus[/b][/cell]
       [cell]1[/cell][cell]+10%[/cell]
@@ -1120,6 +1198,7 @@ skills:
       [i]The incantation flows on while the feet keep walking, as easily as humming a tune on the road.[/i]
 
       Lets you walk while casting, and gives a hit a chance not to break the cast. A channelled skill still breaks when you move.
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Walk speed[/b][/cell][cell][b]Hit ignored[/b][/cell]
       [cell]1[/cell][cell]20%[/cell][cell]10%[/cell]
@@ -1141,6 +1220,7 @@ skills:
       [i]The Sage's eyes glaze over, and far away a hidden eye opens over a valley the body has never walked.[/i]
 
       Looks at a far place for 20 s: any spot a chart in your bag covers, or a party member who is playing. Your body stays in a trance; any action or hit ends the sight.
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]View radius[/b][/cell]
       [cell]1[/cell][cell]20 m[/cell]
@@ -1149,6 +1229,7 @@ skills:
       [cell]4[/cell][cell]80 m[/cell]
       [cell]5[/cell][cell]100 m[/cell]
       [/table]
+
       The sight can drift up to 500 m off target, more so far away, in restless mana or near a rift, unless your Potency is strong enough.
 
   - id: 58
@@ -1167,6 +1248,7 @@ skills:
       [i]One sharp word, and every glamour and curse on the target comes apart like wet paper.[/i]
 
       Rolls once for every buff and debuff on the target and removes each that succeeds. Consumes a Yellow Mana Crystal.
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]Chance[/b][/cell]
       [cell]1[/cell][cell]60%[/cell]
@@ -1175,6 +1257,7 @@ skills:
       [cell]4[/cell][cell]90%[/cell]
       [cell]5[/cell][cell]100%[/cell]
       [/table]
+
       An effect cast with a higher Potency than yours is harder to remove.
 
   - id: 59
@@ -1187,6 +1270,7 @@ skills:
       [i]A raised palm, a ripple in the air, and the incoming spell folds into the caster's hand as harmless warmth.[/i]
 
       Wards you: the next hostile magic spell that targets you is caught whole, and part of its mana cost comes back to you. Ground spells and physical attacks pass through.
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Lasts[/b][/cell][cell][b]Mana back[/b][/cell]
       [cell]1[/cell][cell]10 s[/cell][cell]50%[/cell]
@@ -1205,6 +1289,7 @@ skills:
       [i]Faint blue threads pull loose from every foe nearby and wind slowly into the Sage's own chest.[/i]
 
       Every second, each creature or player in range not allied with you loses a share of its max mana to you.
+
       [table=4]
       [cell][b]Lv.[/b][/cell][cell][b]Range[/b][/cell][cell][b]Per s[/b][/cell][cell][b]Lasts[/b][/cell]
       [cell]1[/cell][cell]2 m[/cell][cell]1%[/cell][cell]10 s[/cell]
@@ -1224,6 +1309,7 @@ skills:
       [i]The Sage traces a square of holy sigils, and the ground inside refuses to listen to anyone else's magic.[/i]
 
       Wards a square of ground against friend and foe, you included: a skill aimed inside fails unless its caster wins a Potency contest against the ward.
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Radius[/b][/cell][cell][b]Lasts[/b][/cell]
       [cell]1[/cell][cell]3 m[/cell][cell]15 s[/cell]
@@ -1247,6 +1333,7 @@ skills:
 
       Copies an attack one of your own bestias knows onto a new spell scroll, at the level it knows it; the bestia keeps the attack. Consumes a Blank Spell Scroll, also when it fails.
       Chance: the base chance of Spell Training + INT / 2 + WIL / 4, plus:
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]Bonus[/b][/cell]
       [cell]1[/cell][cell]+10%[/cell]
@@ -1255,6 +1342,7 @@ skills:
       [cell]4[/cell][cell]+40%[/cell]
       [cell]5[/cell][cell]+50%[/cell]
       [/table]
+
       A failure breaks the bestia's mind half the time: it is lost for good.
 
   - id: 63
@@ -1268,6 +1356,7 @@ skills:
       [i]The scroll burns away and leaves only a faint glyph on the ground, waiting patiently for the wrong step.[/i]
 
       Binds the attack on a spell scroll in your bag to the aimed spot, or to a non-stacking item you carry. You pick a trigger and who may set it off; it fires once, with your stats at binding time. The scroll is spent.
+
       [table=4]
       [cell][b]Lv.[/b][/cell][cell][b]Bindings[/b][/cell][cell][b]Attack up to[/b][/cell][cell][b]New trigger[/b][/cell]
       [cell]1[/cell][cell]1[/cell][cell]Lv. 20[/cell][cell]steps on it[/cell]
@@ -1292,6 +1381,7 @@ skills:
       [i]A flash, a smell of ozone, and the spot where the Sage stood is empty.[/i]
 
       Takes you and your own bestias within 10 m away. Consumes a Teleport Rune.
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]Destination[/b][/cell]
       [cell]1[/cell][cell]random spot within 150 m[/cell]
@@ -1314,6 +1404,7 @@ skills:
       [i]The air splits along a seam of light, and through the gap blows the wind of somewhere else entirely.[/i]
 
       Opens a portal where you aim, to your save point or a marked spot, for 30 s; anyone may pass. Consumes a Portal Rune. Marking is free: it saves where you stand, or where your Scry looks.
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Marks[/b][/cell][cell][b]Passes[/b][/cell]
       [cell]1[/cell][cell]1[/cell][cell]2[/cell]
@@ -1322,6 +1413,7 @@ skills:
       [cell]4[/cell][cell]4[/cell][cell]8[/cell]
       [cell]5[/cell][cell]5[/cell][cell]10[/cell]
       [/table]
+
       A portal to a mark can drift up to 1.5 km off unless your Potency is strong enough.
 
   - id: 66
@@ -1340,6 +1432,7 @@ skills:
       [i]Flame, tide, gale or stone crawls up the blade at the Sage's word and settles there, humming.[/i]
 
       Gives an ally's weapon the element you pick, Fire, Water, Wind or Earth, and more ATK. Plain melee strikes hit with that element. Consumes a Blue Mana Crystal.
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]ATK[/b][/cell][cell][b]Lasts[/b][/cell]
       [cell]1[/cell][cell]+5%[/cell][cell]60 s[/cell]
@@ -1411,6 +1504,7 @@ skills:
       [i]Borrowed haste settles into the target's legs like a spring breeze, and step and swing alike come quicker.[/i]
 
       Hastens one ally: +15% movement speed at every level, plus AGI and attack speed:
+
       [table=4]
       [cell][b]Lv.[/b][/cell][cell][b]AGI[/b][/cell][cell][b]Attack speed[/b][/cell][cell][b]Duration[/b][/cell]
       [cell]1[/cell][cell]+4[/cell][cell]+1%[/cell][cell]80 s[/cell]
@@ -1430,6 +1524,7 @@ skills:
       [i]A pane of shimmering light hangs before the target and takes the edge off every blow that falls on it, until it cracks.[/i]
 
       Wards one ally for 60 s. Each of its next hits, blow or spell, is reduced by a share of its max HP:
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Hits[/b][/cell][cell][b]Reduced by[/b][/cell]
       [cell]1[/cell][cell]1[/cell][cell]10%[/cell]
@@ -1463,6 +1558,7 @@ skills:
       [i]A sigil of light burns into the target's armor and the guard behind it sags; the unholy writhe beneath it.[/i]
 
       Marks one foe with a sigil that cuts its physical DEF. Demons and the Undead lose twice as much:
+
       [table=4]
       [cell][b]Lv.[/b][/cell][cell][b]DEF cut[/b][/cell][cell][b]Demon / Undead[/b][/cell][cell][b]Duration[/b][/cell]
       [cell]1[/cell][cell]10%[/cell][cell]20%[/cell][cell]30 s[/cell]
@@ -1482,6 +1578,7 @@ skills:
       [i]Holy mana gathers in the Priest's open palm and leaves it as a single searing beam.[/i]
 
       Strikes one foe with holy magic damage:
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]Damage[/b][/cell]
       [cell]1[/cell][cell]110% MATK[/cell]
@@ -1498,6 +1595,7 @@ skills:
       [i]Learn where the dead are stitched together, and you need not strike hard, only true. — Sister Maud, Litany of the Long Watch[/i]
 
       Passive. You deal more damage to Demons and the Undead and take less from them:
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Dealt[/b][/cell][cell][b]Taken[/b][/cell]
       [cell]1[/cell][cell]+5%[/cell][cell]-6%[/cell]
@@ -1523,6 +1621,7 @@ skills:
       [i]The Priest sprinkles holy water along the blade, and where it runs the steel takes on a pale, steady shine.[/i]
 
       Anoints one ally's weapon so its attacks strike as Holy. Consumes one Holy Water.
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]Duration[/b][/cell]
       [cell]1[/cell][cell]60 s[/cell]
@@ -1543,12 +1642,14 @@ skills:
       [i]The Priest raises a hand and speaks the word of judgment, and the dead remember that they are dead.[/i]
 
       Strikes one foe with holy magic damage that ignores MDEF. A non-boss Undead may be destroyed outright instead:
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Damage[/b][/cell][cell][b]Destroy base[/b][/cell]
       [cell]1[/cell][cell]110% MATK[/cell][cell]8%[/cell]
       [cell]2[/cell][cell]120% MATK[/cell][cell]24%[/cell]
       [cell]3[/cell][cell]130% MATK[/cell][cell]40%[/cell]
       [/table]
+
       Destroy chance in % = base + BaseLv / 10 + INT / 10 + WIL / 10 + 20 × share of HP lost.
 
   - id: 79
@@ -1575,6 +1676,7 @@ skills:
       [i]The hymn of thanksgiving carries across the field, and tired allies breathe easier with every verse.[/i]
 
       Blesses you and party members within 30 m, with their bestias, for 90 s: faster HP and mana regeneration.
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]Regeneration[/b][/cell]
       [cell]1[/cell][cell]+10%[/cell]
@@ -1596,6 +1698,7 @@ skills:
       [i]A pillar of white fire splits the ground, and wave after wave of holy light rolls out from it.[/i]
 
       Raises a pillar of holy light at the target spot: five waves, one every 3 s, each hitting every foe inside. MDEF does not reduce it. Damage per wave in % of MATK:
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Per wave[/b][/cell][cell][b]Demon, Undead[/b][/cell]
       [cell]1[/cell][cell]115%[/cell][cell]+10%[/cell]
@@ -1617,6 +1720,7 @@ skills:
       [i]The ground turns warm and golden; the wounded who stand on it mend, and the unholy blister.[/i]
 
       Consecrates the target area for 30 s. Every second it heals each master and owned bestia in it by a share of their max HP, and Demons and the Undead in it take holy damage of that share of your max HP:
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]Per second[/b][/cell]
       [cell]1[/cell][cell]5%[/cell]
@@ -1653,6 +1757,7 @@ skills:
       [i]Years of bruises have left the warrior's hide as tough as boiled leather; a blade that should bite merely glances off.[/i]
 
       Passive. You take less physical damage:
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]Damage taken[/b][/cell]
       [cell]1[/cell][cell]-3%[/cell]
@@ -1673,6 +1778,7 @@ skills:
       [i]Raw mana wraps the warrior like a second skin, flaring blue wherever blade or spell strikes it.[/i]
 
       Wards you for 5 min against blows and spells. Each hit costs 2% of current mana; the ward breaks below 20% mana.
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]Damage taken[/b][/cell]
       [cell]1[/cell][cell]-10%[/cell]
@@ -1751,6 +1857,7 @@ skills:
       [i]Fire, water, wind and earth are only the clothes that mana wears. Learn to touch it bare, and the clothes stop mattering. — Archmage Severin Dahl, On the Undressed Flame[/i]
 
       Passive. Raises the damage of Soul Break and the MATK bonus of Mindbreak:
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]Bonus[/b][/cell]
       [cell]1[/cell][cell]+5%[/cell]
@@ -1770,6 +1877,7 @@ skills:
       [i]A column of pale, glassy mana rises from the ground, and steel rings off it like a struck bell.[/i]
 
       Raises a wall of mana on one tile. It stops every physical blow, melee or ranged, against the allies on it, until its hits or its time run out:
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Hits[/b][/cell][cell][b]Duration[/b][/cell]
       [cell]1[/cell][cell]2[/cell][cell]20 s[/cell]
@@ -1793,6 +1901,7 @@ skills:
       [i]Grey creeps up from the feet, slow as frost on a window, until the skin is cold and hard and still.[/i]
 
       Tries to curse one target with Stoning, using up one Red Mana Crystal. After 10 s, unless cured, it turns to Stone: it cannot move or act, counts as Earth and has +90% DEF.
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Chance[/b][/cell][cell][b]Stone[/b][/cell]
       [cell]1[/cell][cell]20%[/cell][cell]15 s[/cell]
@@ -1811,6 +1920,7 @@ skills:
       [i]A knot of counter-mana snaps shut around the half-spoken words, and the spell dies in the throat.[/i]
 
       Tries to Silence one target and break the spell it is casting. Silenced, it cannot cast but can still move and attack.
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Chance[/b][/cell][cell][b]Duration[/b][/cell]
       [cell]1[/cell][cell]20%[/cell][cell]3 s[/cell]
@@ -1831,6 +1941,7 @@ skills:
       [i]Flame springs up in a straight, roaring line, and whatever tries to cross it is flung back scorched.[/i]
 
       Raises a wall of fire 3 tiles long for 20 s, across the line to the aimed tile. Every 0.5 s each tile burns the foe on it and throws it back:
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Per tick[/b][/cell][cell][b]Knockback[/b][/cell]
       [cell]1[/cell][cell]110% MATK[/cell][cell]1 tile[/cell]
@@ -1852,6 +1963,7 @@ skills:
       [i]The sky reddens, and burning stones come down one after another, each leaving a crater of fire.[/i]
 
       Over 10 s, meteors fall on random spots of the aimed area, each burning every foe within 3 tiles:
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Meteors[/b][/cell][cell][b]Damage each[/b][/cell]
       [cell]1[/cell][cell]3[/cell][cell]110% MATK[/cell]
@@ -1873,12 +1985,14 @@ skills:
       [i]A howling white gale sweeps the ground. Ice forms on armour, on fur, and on anyone too slow to leave.[/i]
 
       A freezing gale covers the aimed area for 10 s. Every second a wave hits every foe in it and may freeze it:
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Per wave[/b][/cell][cell][b]Freeze[/b][/cell]
       [cell]1[/cell][cell]108% MATK[/cell][cell]5%[/cell]
       [cell]2[/cell][cell]124% MATK[/cell][cell]15%[/cell]
       [cell]3[/cell][cell]140% MATK[/cell][cell]25%[/cell]
       [/table]
+
       Frozen: for 4 s the foe cannot move or act, until the next blow shatters the ice. Fire creatures cannot be frozen.
 
   - id: 97
@@ -1893,12 +2007,14 @@ skills:
       [i]Cold bursts from the caster in a silent ring, and the air itself turns to rime.[/i]
 
       A burst of cold around you. It does no damage, but may freeze every foe it reaches:
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Radius[/b][/cell][cell][b]Freeze[/b][/cell]
       [cell]1[/cell][cell]2 tiles[/cell][cell]15%[/cell]
       [cell]2[/cell][cell]4 tiles[/cell][cell]35%[/cell]
       [cell]3[/cell][cell]6 tiles[/cell][cell]55%[/cell]
       [/table]
+
       Frozen: for 4 s the foe cannot move or act, until the next blow shatters the ice. Fire creatures cannot be frozen.
 
   - id: 98
@@ -1914,12 +2030,14 @@ skills:
       [i]The ground softens into black, sucking mud. Every step costs twice the effort, and every hand turns clumsy.[/i]
 
       Turns the aimed area into mud for 30 s. Every foe in it loses AGI and DEX:
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]AGI and DEX[/b][/cell]
       [cell]1[/cell][cell]-10%[/cell]
       [cell]2[/cell][cell]-30%[/cell]
       [cell]3[/cell][cell]-50%[/cell]
       [/table]
+
       At most -25% on a master or a player's bestia.
 
   - id: 99
@@ -1936,6 +2054,7 @@ skills:
       [i]Clouds boil together overhead, and lightning stabs down at random until the storm is spent.[/i]
 
       Over 8 s, lightning strikes random spots of the aimed area, each hitting every foe within 1 tile:
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Strikes[/b][/cell][cell][b]Damage each[/b][/cell]
       [cell]1[/cell][cell]3[/cell][cell]110% MATK[/cell]
@@ -1955,6 +2074,7 @@ skills:
       [i]The caster stamps once, and the earth answers: the ground heaves and splits in a widening ring.[/i]
 
       Splits the ground around you for 8 s, hitting every foe in the area each second:
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Radius[/b][/cell][cell][b]Per second[/b][/cell]
       [cell]1[/cell][cell]2 tiles[/cell][cell]110% MATK[/cell]
@@ -1974,6 +2094,7 @@ skills:
       [i]Raw mana, with no element to soften it, tears through flesh and the spirit beneath.[/i]
 
       Hits one target with raw mana, which has no element, and drains part of its current mana:
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Damage[/b][/cell][cell][b]Mana drained[/b][/cell]
       [cell]1[/cell][cell]120% MATK[/cell][cell]5%[/cell]
@@ -1993,6 +2114,7 @@ skills:
       [i]Too much magic poured through one body. The bestia's eyes blaze, and its guard cracks under the strain.[/i]
 
       Only on one of your own bestias: for 60 s its MATK rises and its soft MDEF, from attributes, falls:
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]MATK[/b][/cell][cell][b]Soft MDEF[/b][/cell]
       [cell]1[/cell][cell]+20%[/cell][cell]-20%[/cell]
@@ -2013,6 +2135,7 @@ skills:
       [i]A flick of the wrist, a cut strap, and a helmet or a blade clatters to the ground.[/i]
 
       Tries to knock a random worn piece, never an accessory, off one target into its bag, and locks the slot:
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Chance[/b][/cell][cell][b]Locked[/b][/cell]
       [cell]1[/cell][cell]20%[/cell][cell]5 s[/cell]
@@ -2021,6 +2144,7 @@ skills:
       [cell]4[/cell][cell]50%[/cell][cell]20 s[/cell]
       [cell]5[/cell][cell]60%[/cell][cell]25 s[/cell]
       [/table]
+
       A creature with no gear loses 25% ATK or DEF for that time instead.
 
   - id: 104
@@ -2030,6 +2154,7 @@ skills:
       [i]A second blade in the off hand, never quite as quick or as sure as the first, but always right behind it.[/i]
 
       Passive. Lets you hold a one-handed weapon, but no sling, in the off hand. After every melee hit it strikes too, for part of the damage, and swings come slower:
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Off hand[/b][/cell][cell][b]Attack speed[/b][/cell]
       [cell]1[/cell][cell]30%[/cell][cell]-25%[/cell]
@@ -2049,6 +2174,7 @@ skills:
       [i]A thin film of oil, worked into every buckle and seam, leaves nothing for a grasping hand to hold.[/i]
 
       Coats your worn gear for 10 min: Strip Equipment always fails against you, and the gear wears less:
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]Wear[/b][/cell]
       [cell]1[/cell][cell]-20%[/cell]
@@ -2066,6 +2192,7 @@ skills:
       [i]Pressed flat against stone or bark, breath held, the Assassin becomes part of the scenery.[/i]
 
       Hides you: players and monsters lose sight of you, nothing can target you, and area attacks pass over you. Moving, attacking or casting ends it.
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Mana/s[/b][/cell][cell][b]Detect reach[/b][/cell]
       [cell]1[/cell][cell]3[/cell][cell]-10%[/cell]
@@ -2074,6 +2201,7 @@ skills:
       [cell]4[/cell][cell]1.5[/cell][cell]-40%[/cell]
       [cell]5[/cell][cell]1[/cell][cell]-50%[/cell]
       [/table]
+
       Detect reach shortens the range at which the bestia skill Detect finds you.
 
   - id: 107
@@ -2086,6 +2214,7 @@ skills:
       [i]The shadows come along. The Assassin walks unseen, if a little slower than before.[/i]
 
       Hides you while you keep walking, slower. Players and monsters lose sight of you and nothing can target you, but area attacks still hit. Attacking or casting ends it.
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Speed[/b][/cell][cell][b]Mana/s[/b][/cell]
       [cell]1[/cell][cell]50%[/cell][cell]6[/cell]
@@ -2100,6 +2229,7 @@ skills:
       [i]Every poison is a cure that has not yet met the right patient. I have met a great many patients. — Mother Ysolde, Ledger of the Quiet Trade[/i]
 
       Passive. Resistance to Poison, and a stronger drain from the poison your weapon leaves under Enchant Poison.
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Resistance[/b][/cell][cell][b]Drain[/b][/cell]
       [cell]1[/cell][cell]+10%[/cell][cell]+20%[/cell]
@@ -2124,6 +2254,7 @@ skills:
       [i]A few drops of murky green venom are worked into the edge until the steel itself smells of bitter almonds.[/i]
 
       Works poison into your weapon or an ally's for 5 min, using up one Basic Poison. Every plain hit may then poison the target:
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]Chance[/b][/cell]
       [cell]1[/cell][cell]5%[/cell]
@@ -2132,6 +2263,7 @@ skills:
       [cell]4[/cell][cell]20%[/cell]
       [cell]5[/cell][cell]25%[/cell]
       [/table]
+
       The poison lasts 30 s, drains 1% of max HP every 2 s and lowers DEF by 25%.
 
   - id: 110
@@ -2141,6 +2273,7 @@ skills:
       [i]Do not learn the spell. Learn the one who casts it, and the spell comes along. — Teodor the Quiet, as recorded at his trial[/i]
 
       Passive. A spell or bestia attack that hurts you may be copied, to be cast once. Copies up to:
+
       [table=4]
       [cell][b]Lv.[/b][/cell][cell][b]Chance[/b][/cell][cell][b]Spell[/b][/cell][cell][b]Bestia[/b][/cell]
       [cell]1[/cell][cell]10%[/cell][cell]Lv. 2[/cell][cell]Lv. 20[/cell]
@@ -2149,6 +2282,7 @@ skills:
       [cell]4[/cell][cell]40%[/cell][cell]Lv. 8[/cell][cell]Lv. 80[/cell]
       [cell]5[/cell][cell]50%[/cell][cell]any[/cell][cell]any[/cell]
       [/table]
+
       A spell above the cap is copied at the cap; a bestia attack above it is not copied.
 
   - id: 111
@@ -2164,6 +2298,7 @@ skills:
       [i]No warning and no sound: only a blade between the shoulders, out of a shadow that was empty a moment ago.[/i]
 
       A weapon blow from behind the target, only from Hide or Cloak; it ends the hiding.
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]Damage[/b][/cell]
       [cell]1[/cell][cell]200% ATK[/cell]
@@ -2185,6 +2320,7 @@ skills:
       [i]One short fist below the ribs, and the target folds up, gasping for breath.[/i]
 
       Stuns one target without dealing damage; it always lands unless the target is immune.
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Stun[/b][/cell][cell][b]On a boss[/b][/cell]
       [cell]1[/cell][cell]4 s[/cell][cell]2 s[/cell]
@@ -2205,6 +2341,7 @@ skills:
       [i]Steel flickers faster than the eye can follow, and eight wounds open before the first one bleeds.[/i]
 
       Eight quick weapon blows on one target that share the damage:
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]Total damage[/b][/cell]
       [cell]1[/cell][cell]340% ATK[/cell]
@@ -2225,6 +2362,7 @@ skills:
       [i]One moment the Assassin is a shadow at the edge of sight; the next, a breath on the back of the neck.[/i]
 
       Only from Hide or Cloak: you blink onto the tile behind one target and stay hidden, ready for a Backstab.
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]Range[/b][/cell]
       [cell]1[/cell][cell]4 tiles[/cell]
@@ -2240,6 +2378,7 @@ skills:
       [i]Years of drill with sword, axe, mace and spear, until the weight of the steel stops mattering.[/i]
 
       ATK with a sword, greatsword, axe, greataxe, mace, hammer, spear or polearm in your main hand:
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]ATK[/b][/cell]
       [cell]1[/cell][cell]+3[/cell]
@@ -2261,6 +2400,7 @@ skills:
       [i]Plate is not worn, it is endured, until the day you forget it is there. — Ser Hadric of the Grey March, Notes from the Drill Yard[/i]
 
       Hard DEF for each piece of heavy armor you wear; a heavy shield counts as a piece too:
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]Hard DEF per piece[/b][/cell]
       [cell]1[/cell][cell]+2[/cell]
@@ -2286,6 +2426,7 @@ skills:
       [i]A roar, a blade rung against a shield, and the beast forgets everyone else on the field.[/i]
 
       Forces a monster or a Bestia, wild or owned, to fight only you. Masters cannot be provoked.
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]Duration[/b][/cell]
       [cell]1[/cell][cell]4 s[/cell]
@@ -2305,6 +2446,7 @@ skills:
       [i]Feet planted, shield up, shoulder behind it: for as long as it stands, the Knight is part of the battlement.[/i]
 
       A toggle that needs a shield: you take less physical damage but move slower. Cast it again to lower the wall.
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Damage taken[/b][/cell][cell][b]Speed[/b][/cell]
       [cell]1[/cell][cell]-15%[/cell][cell]-50%[/cell]
@@ -2313,6 +2455,7 @@ skills:
       [cell]4[/cell][cell]-30%[/cell][cell]-30%[/cell]
       [cell]5[/cell][cell]-35%[/cell][cell]-30%[/cell]
       [/table]
+
       Lv. 5 also returns 10% of the stopped damage to the attacker.
 
   - id: 119
@@ -2326,6 +2469,7 @@ skills:
       [i]No feint, no finesse: one committed swing that lands like a falling portcullis.[/i]
 
       A weapon blow on an enemy that may stun it for 1 s.
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Damage[/b][/cell][cell][b]Stun chance[/b][/cell]
       [cell]1[/cell][cell]120% ATK[/cell][cell]5%[/cell]
@@ -2342,6 +2486,7 @@ skills:
       [i]The shield arm moves before the mind does, and the blow rings off iron instead of bone.[/i]
 
       While you hold a shield, a chance to block a weapon blow completely, melee or ranged. Spells are never blocked.
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]Block chance[/b][/cell]
       [cell]1[/cell][cell]4%[/cell]
@@ -2362,6 +2507,7 @@ skills:
       [i]Armor thunders, the ground shakes, and the distance between Knight and foe is simply gone.[/i]
 
       Dashes next to an enemy in sight, strikes it for 150% ATK and provokes it for 3 s; a master is not provoked.
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]Cooldown[/b][/cell]
       [cell]1[/cell][cell]14.5 s[/cell]
@@ -2380,12 +2526,14 @@ skills:
       [i]For a few heartbeats the Knight is wall and weapon at once, and nothing on the field can halt the advance.[/i]
 
       +20% ATK and +20 hard DEF for a short time.
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Duration[/b][/cell][cell][b]Cooldown[/b][/cell]
       [cell]1[/cell][cell]10 s[/cell][cell]120 s[/cell]
       [cell]2[/cell][cell]15 s[/cell][cell]120 s[/cell]
       [cell]3[/cell][cell]15 s[/cell][cell]90 s[/cell]
       [/table]
+
       From Lv. 2 you are immune to stun and knockback. At Lv. 3 a blow your shield blocks restarts the duration.
 
 # Brawler
@@ -2396,6 +2544,7 @@ skills:
       [i]Tired is a feeling, and feelings can wait. — saying of the pit fighters of Harrowgate[/i]
 
       Lowers the stamina cost of skills and the stamina drained by weather and work, and raises stamina regeneration, each by:
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]Each[/b][/cell]
       [cell]1[/cell][cell]10%[/cell]
@@ -2413,6 +2562,7 @@ skills:
       [i]Knees in the mud, lungs on fire, then one long breath, and the fighter is back on their feet.[/i]
 
       Restores 50% of max stamina at once, and from Lv. 2 also heals part of your max HP.
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]HP healed[/b][/cell][cell][b]Cooldown[/b][/cell]
       [cell]1[/cell][cell]-[/cell][cell]180 s[/cell]
@@ -2427,12 +2577,14 @@ skills:
       [i]The blow should have ended it. The Brawler spits blood, grins, and stays standing.[/i]
 
       Once per cooldown, a hit that would kill you leaves you at 1 HP instead.
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]Cooldown[/b][/cell]
       [cell]1[/cell][cell]10 min[/cell]
       [cell]2[/cell][cell]10 min[/cell]
       [cell]3[/cell][cell]6 min[/cell]
       [/table]
+
       From Lv. 2, while above 50% HP, a stun lasts half as long and a knockback goes half as far.
 
   - id: 126
@@ -2442,6 +2594,7 @@ skills:
       [i]Knuckles hardened on posts, walls and the occasional jaw.[/i]
 
       Raises ATK with a fist weapon or nothing in your main hand:
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]ATK[/b][/cell]
       [cell]1[/cell][cell]+3[/cell]
@@ -2463,6 +2616,7 @@ skills:
       [i]One punch becomes three before the first has finished landing.[/i]
 
       A basic melee attack that lands may become three blows dealing 200% of its damage in all, and opens Chain Combo for 1.5 s.
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]Chance[/b][/cell]
       [cell]1[/cell][cell]3%[/cell]
@@ -2487,6 +2641,7 @@ skills:
       [i]The rhythm of the first three blows carries straight on into four more: elbow, knee, fist, fist.[/i]
 
       Only within 1.5 s after a Triple Blow: four weapon blows on an enemy that share the damage:
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]Total damage[/b][/cell]
       [cell]1[/cell][cell]300% ATK[/cell]
@@ -2506,6 +2661,7 @@ skills:
       [i]The staff whirls a full circle, and everyone standing too close is suddenly standing a little further away.[/i]
 
       Needs a staff. A weapon blow on every enemy around you that knocks each one hit back 1 m.
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]Damage[/b][/cell]
       [cell]1[/cell][cell]120% ATK[/cell]
@@ -2525,6 +2681,7 @@ skills:
       [i]The red mist rises, and every thought but the next blow burns away.[/i]
 
       You go Berserk: +60% ATK and +30% attack speed, but no DEF and no hard MDEF.
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]Duration[/b][/cell]
       [cell]1[/cell][cell]10 s[/cell]
@@ -2542,6 +2699,7 @@ skills:
       [i]Everything the Brawler has left, poured into one fist, and the world goes quiet around the impact.[/i]
 
       Only while Berserk and with at least half your max mana. Spends all your mana on one weapon blow of ATK × (4 + mana spent / 10), raised by:
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]Factor[/b][/cell]
       [cell]1[/cell][cell]× 1.1[/cell]
@@ -2550,6 +2708,7 @@ skills:
       [cell]4[/cell][cell]× 1.4[/cell]
       [cell]5[/cell][cell]× 1.5[/cell]
       [/table]
+
       Then Berserk ends and your mana does not regenerate for 5 min.
 
   - id: 132
@@ -2572,6 +2731,7 @@ skills:
       [i]The deer does not see the hunter. It sees a stump that breathes very slowly. — Old Wenna, A Trapper's Almanac[/i]
 
       Wild creatures notice you later. It does not hide you.
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]Notice range[/b][/cell]
       [cell]1[/cell][cell]-10%[/cell]
@@ -2586,6 +2746,7 @@ skills:
       [i]Where the road gives out, the Hunter's stride only lengthens; roots, scree and bracken pass underfoot without a stumble.[/i]
 
       You walk faster off roads, paving, bridges and built floors. Your Bestias do not gain it.
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]Walk speed[/b][/cell]
       [cell]1[/cell][cell]+3%[/cell]
@@ -2606,6 +2767,7 @@ skills:
       [i]A smear of ash, a whispered name, and the prey may run as far as it likes.[/i]
 
       Marks an enemy as prey for 30 s. It shows on your map, cannot hide from you, and you crit it more often:
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]Crit[/b][/cell]
       [cell]1[/cell][cell]+3%[/cell]
@@ -2622,6 +2784,7 @@ skills:
       [i]Eyes trained on far and small things, until the aim follows them by itself.[/i]
 
       Raises DEX:
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]DEX[/b][/cell]
       [cell]1[/cell][cell]+1[/cell]
@@ -2638,6 +2801,7 @@ skills:
       [i]Patience on the draw, until the shot lands where the eye already is.[/i]
 
       With a bow, crossbow or sling, or throwing from the quiver:
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Range[/b][/cell][cell][b]HIT[/b][/cell]
       [cell]1[/cell][cell]+1 m[/cell][cell]+2[/cell]
@@ -2656,6 +2820,7 @@ skills:
       [i]The bowstring sings twice in one heartbeat, and two shafts bite where only one was nocked.[/i]
 
       Needs a bow. Two shots at the target, using one arrow:
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]Per shot[/b][/cell]
       [cell]1[/cell][cell]110% ATK[/cell]
@@ -2681,6 +2846,7 @@ skills:
       [i]Loosed high into the sky, the arrow comes down as a hissing rain.[/i]
 
       Needs a bow. Hits every enemy in the area and knocks each one back 1 m, using one arrow.
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]Damage[/b][/cell]
       [cell]1[/cell][cell]90% ATK[/cell]
@@ -2711,6 +2877,7 @@ skills:
       [i]Breath slows, the world sharpens, and nothing hiding nearby stays hidden for long.[/i]
 
       Raises AGI and DEX for 60 s. When cast, it reveals everyone Hidden or Cloaked within 3 m of you.
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]AGI, DEX[/b][/cell]
       [cell]1[/cell][cell]+2[/cell]
@@ -2729,6 +2896,7 @@ skills:
       [i]Reed, feather and a steady knife by the fire: a Hunter's quiver never stays empty for long.[/i]
 
       Opens the arrow recipes; needs no station. Each makes 20 arrows and always succeeds; a special arrow takes 20 plain arrows and one material.
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Arrows[/b][/cell][cell][b]Material[/b][/cell]
       [cell]1[/cell][cell]Arrow[/cell][cell]2 Reed Stalks, 1 Feather[/cell]
@@ -2745,6 +2913,7 @@ skills:
       [i]A lute string and a whip crack teach the same lesson: timing. — Ilse Varrow, The Wandering Stage[/i]
 
       Raises ATK while your main hand holds an instrument or a whip.
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]ATK[/b][/cell]
       [cell]1[/cell][cell]+2[/cell]
@@ -2766,6 +2935,7 @@ skills:
       [i]Plate clanks and drags. A Bard in soft leather is already a step to the side when the blade comes down.[/i]
 
       Passive. While your body armor is light, cloth or none:
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]FLEE[/b][/cell]
       [cell]1[/cell][cell]+2[/cell]
@@ -2786,6 +2956,7 @@ skills:
       [i]The whip cracks low and coils around an ankle, and the foe limps on with every step a struggle.[/i]
 
       Needs a whip. A weapon blow that leaves the enemy Slowed (20% less movement speed).
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Damage[/b][/cell][cell][b]Slowed[/b][/cell]
       [cell]1[/cell][cell]140% ATK[/cell][cell]4 s[/cell]
@@ -2807,6 +2978,7 @@ skills:
       [i]One wrong note, played on purpose and far too loud. It hits like a thrown stone.[/i]
 
       Needs an instrument. A sound wave strikes an enemy as a ranged physical attack.
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]Damage[/b][/cell]
       [cell]1[/cell][cell]180% ATK[/cell]
@@ -2827,6 +2999,7 @@ skills:
       [i]The chord grinds like a rusted gate. Every foe nearby flinches, and their swings lose all rhythm.[/i]
 
       Needs an instrument. Every enemy around you suffers Dissonance for 20 s: it attacks slower and aims worse.
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]ASPD[/b][/cell][cell][b]HIT[/b][/cell]
       [cell]1[/cell][cell]-5%[/cell][cell]-3%[/cell]
@@ -2843,6 +3016,7 @@ skills:
       [i]A song that dies before the second row was never a song. Sing for the back of the hall. — Mistress Ilse Varrow, The Singer's Breath[/i]
 
       Passive. Your songs reach further and play longer.
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Radius[/b][/cell][cell][b]Duration[/b][/cell]
       [cell]1[/cell][cell]4 tiles[/cell][cell]110%[/cell]
@@ -2863,6 +3037,7 @@ skills:
       [i]Drums in the chest, brass in the blood: the hymn makes every arm swing as if the battle were already won.[/i]
 
       A song: needs an instrument in hand. For 60 s you and every player and player-owned Bestia near you gain:
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]ATK, MATK[/b][/cell]
       [cell]1[/cell][cell]+3%[/cell]
@@ -2871,6 +3046,7 @@ skills:
       [cell]4[/cell][cell]+12%[/cell]
       [cell]5[/cell][cell]+15%[/cell]
       [/table]
+
       It ends when you put the instrument away.
 
   - id: 150
@@ -2884,6 +3060,7 @@ skills:
       [i]A steady, stamping beat that feet cannot help but follow, a little faster with every bar.[/i]
 
       A song: needs an instrument in hand. For 60 s you and every player and player-owned Bestia near you gain:
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]Speed, ASPD[/b][/cell]
       [cell]1[/cell][cell]+2%[/cell]
@@ -2892,6 +3069,7 @@ skills:
       [cell]4[/cell][cell]+8%[/cell]
       [cell]5[/cell][cell]+10%[/cell]
       [/table]
+
       It ends when you put the instrument away.
 
   - id: 151
@@ -2905,6 +3083,7 @@ skills:
       [i]The melody shimmers like heat over sand, and no one who hears it stands quite where the eye says.[/i]
 
       A song: needs an instrument in hand. For 60 s you and every player and player-owned Bestia near you gain:
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]FLEE[/b][/cell]
       [cell]1[/cell][cell]+3[/cell]
@@ -2913,6 +3092,7 @@ skills:
       [cell]4[/cell][cell]+12[/cell]
       [cell]5[/cell][cell]+15[/cell]
       [/table]
+
       It ends when you put the instrument away.
 
   - id: 152
@@ -2926,6 +3106,7 @@ skills:
       [i]An old walking song with no last verse, made for long roads. The miles pass and the legs barely notice.[/i]
 
       A song: needs an instrument in hand. For 10 min you and every player and player-owned Bestia near you lose less stamina to heat, cold and work:
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]Stamina loss[/b][/cell]
       [cell]1[/cell][cell]-10%[/cell]
@@ -2934,6 +3115,7 @@ skills:
       [cell]4[/cell][cell]-40%[/cell]
       [cell]5[/cell][cell]-50%[/cell]
       [/table]
+
       It ends when you put the instrument away.
 
   - id: 153
@@ -2943,6 +3125,7 @@ skills:
       [i]The Bard no longer plays for the fight, but for the ballads that will be sung about it.[/i]
 
       Passive. Your songs work more strongly:
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]Song bonus[/b][/cell]
       [cell]1[/cell][cell]110%[/cell]
@@ -2961,12 +3144,14 @@ skills:
       [i]The Knight steps into the blow's path without a thought. The ally hears the clang and never feels the steel.[/i]
 
       Shields a party member or one of your own Bestias, never yourself: every blow and spell that would hurt the ally hurts you instead.
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]Duration[/b][/cell]
       [cell]1[/cell][cell]15 s[/cell]
       [cell]2[/cell][cell]30 s[/cell]
       [cell]3[/cell][cell]45 s[/cell]
       [/table]
+
       It ends when you are more than 7 m apart.
 
   - id: 155
@@ -2980,6 +3165,7 @@ skills:
       [i]The shaft whistles through a wide arc, and everything in front of the Knight is swept aside.[/i]
 
       Needs a spear or a polearm. A weapon blow on every enemy in the 3×3 tiles in front of you.
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]Damage[/b][/cell]
       [cell]1[/cell][cell]120% ATK[/cell]
@@ -3000,6 +3186,7 @@ skills:
       [i]Weight back, arm high, and the shaft leaves the hand like a bolt from a storm cloud.[/i]
 
       Hurls the spear in your hand at an enemy, and it comes back. With an empty hand you throw one piece of thrown ammo from the quiver instead.
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]Damage[/b][/cell]
       [cell]1[/cell][cell]180% ATK[/cell]
@@ -3016,6 +3203,7 @@ skills:
       [i]The master points, and the pack understands: that one, and no other.[/i]
 
       Passive. Your own Bestias deal more damage to the target of your Hunter's Mark.
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]Damage[/b][/cell]
       [cell]1[/cell][cell]+10%[/cell]
@@ -3034,6 +3222,7 @@ skills:
       [i]A flick of the wrist, a glint of glass in the air, and the potion bursts over the ally right where it is needed.[/i]
 
       Throws a potion from your bag at an ally, where it works as if they had drunk it. Every potion can be thrown.
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]HP, mana, stamina[/b][/cell]
       [cell]1[/cell][cell]110%[/cell]
@@ -3042,6 +3231,7 @@ skills:
       [cell]4[/cell][cell]140%[/cell]
       [cell]5[/cell][cell]150%[/cell]
       [/table]
+
       Cures and other effects work in full at every level.
 
   - id: 159
@@ -3059,12 +3249,14 @@ skills:
       [i]A green shoot set into an old stump, a handful of earth pressed around it: the forest owes the Forester a tree.[/i]
 
       Plants a sapling in a tree stump near the aimed spot. Uses up one Log. It grows at once, and each growth stage takes part of the usual time:
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]Growth time[/b][/cell]
       [cell]1[/cell][cell]75%[/cell]
       [cell]2[/cell][cell]50%[/cell]
       [cell]3[/cell][cell]25%[/cell]
       [/table]
+
       At Lv. 3 the grown tree gives one more Log.
 
   - id: 160
@@ -3074,6 +3266,7 @@ skills:
       [i]The price on the sign is where the talking starts. — saying of the Velm harbour traders[/i]
 
       Passive. Better prices at every merchant.
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Buying[/b][/cell][cell][b]Selling[/b][/cell]
       [cell]1[/cell][cell]-2%[/cell][cell]+2%[/cell]
@@ -3094,6 +3287,7 @@ skills:
       [i]A cloth on the cobbles, a few crates, a voice that carries: and the street is a market.[/i]
 
       Sets up a stall where you stand for 1 h. List items from your bag at your own prices; players nearby buy them, and the coins go straight into your bag.
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]Listings[/b][/cell]
       [cell]1[/cell][cell]3[/cell]
@@ -3102,6 +3296,7 @@ skills:
       [cell]4[/cell][cell]9[/cell]
       [cell]5[/cell][cell]11[/cell]
       [/table]
+
       It packs up when you go more than 5 tiles away.
 
   - id: 162
@@ -3120,6 +3315,7 @@ skills:
       [i]A hiss, a fizzing fuse, three heartbeats of silence, and then the rock is simply gone.[/i]
 
       Sets a Blasting Charge (used up). 3 s later it breaks every block around it and hits every enemy inside. Damage in % of (ATK + weapon ATK):
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Radius[/b][/cell][cell][b]Damage[/b][/cell]
       [cell]1[/cell][cell]2 m[/cell][cell]120%[/cell]
@@ -3128,6 +3324,7 @@ skills:
       [cell]4[/cell][cell]5 m[/cell][cell]180%[/cell]
       [cell]5[/cell][cell]6 m[/cell][cell]200%[/cell]
       [/table]
+
       Refused on claimed ground and on ore too hard for your Mining.
 
   - id: 163
@@ -3151,6 +3348,7 @@ skills:
       [i]A ring of stones, a pot over the coals, bedrolls close to the warmth: out in the wild, this is home for the night.[/i]
 
       Turns a burning campfire (yours or a party member's) into a camp. You, your party and your Bestias near the fire are Camped.
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Duration[/b][/cell][cell][b]Effect[/b][/cell]
       [cell]1[/cell][cell]30 min[/cell][cell]Heat and cold 5 °C easier[/cell]
@@ -3171,6 +3369,7 @@ skills:
       [i]The Prospector kneels, palm flat on the earth, and feels for what someone buried and never came back for.[/i]
 
       Makes the ground above every buried treasure cache around you shimmer for 60 s, and tells how many there are and the direction and distance of the nearest.
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Radius[/b][/cell][cell][b]Also tells[/b][/cell]
       [cell]1[/cell][cell]20 m[/cell][cell]-[/cell]
@@ -3191,6 +3390,7 @@ skills:
       [i]Three sharp knocks on the ground, and the Prospector listens for where the echo comes back hollow.[/i]
 
       Marks the hollows under the ground around you for 20 s: caves, cellars, buried chambers.
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Radius[/b][/cell][cell][b]Depth, size[/b][/cell]
       [cell]1[/cell][cell]10 m[/cell][cell]-[/cell]
@@ -3215,6 +3415,7 @@ skills:
       [i]Charcoal lines, a few landmarks, a circle and a cross: enough for whoever holds it to go digging.[/i]
 
       Draws the nearest cache you sensed with Treasure Sense in the last 10 minutes onto Empty Paper (used up). The map can be traded; it crumbles once anyone digs the cache up.
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]The map shows[/b][/cell]
       [cell]1[/cell][cell]a circle of 50 m[/cell]
@@ -3229,6 +3430,7 @@ skills:
       [i]Dig like a thief and you find shards. Dig like a scholar and you find history. — Chronicle of the Lowland Barrows[/i]
 
       Passive. Digging out a treasure cache goes faster, and it more often holds gear. Dig time in % of the usual 20 s per metre:
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Dig time[/b][/cell][cell][b]Gear[/b][/cell]
       [cell]1[/cell][cell]80%[/cell][cell]30%[/cell]
@@ -3306,6 +3508,7 @@ skills:
       [i]Shelves of oak and iron behind the steward's desk, where every member's spare blade waits for someone who needs it.[/i]
 
       The guild's shared storage, opened at any of its stewards. A member's rank decides whether they may put items in, take them out, or both.
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]Slots[/b][/cell]
       [cell]1[/cell][cell]100[/cell]
@@ -3314,6 +3517,7 @@ skills:
       [cell]4[/cell][cell]400[/cell]
       [cell]5[/cell][cell]500[/cell]
       [/table]
+
       Each Stronghold the guild holds adds 50 slots per Storage level. Also needed to collect a Stronghold's treasure.
 
   - id: 1004
@@ -3332,6 +3536,7 @@ skills:
       [i]Fed on Empyrite dust, the watchers strike harder and turn faster than any bestia of the wild.[/i]
 
       Every watcher of the guild's Strongholds attacks harder and faster:
+
       [table=3]
       [cell][b]Lv.[/b][/cell][cell][b]Attack[/b][/cell][cell][b]Attack speed[/b][/cell]
       [cell]1[/cell][cell]+10%[/cell][cell]+10%[/cell]
@@ -3354,6 +3559,7 @@ skills:
       [i]New names in the roll book, new chairs at the long table.[/i]
 
       Raises how many members the guild may have:
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]Members[/b][/cell]
       [cell]1[/cell][cell]20[/cell]
@@ -3375,6 +3581,7 @@ skills:
       [i]Where the guild master walks, backs straighten and hands close tighter round their hilts.[/i]
 
       While the guild master is in the world, every guild member and their bestias within 15 m of them, the guild master too, gain STR:
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]STR[/b][/cell]
       [cell]1[/cell][cell]+1[/cell]
@@ -3391,6 +3598,7 @@ skills:
       [i]One look from the guild master, and every archer finds the gap in the enemy's armour.[/i]
 
       While the guild master is in the world, every guild member and their bestias within 15 m of them, the guild master too, gain DEX:
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]DEX[/b][/cell]
       [cell]1[/cell][cell]+1[/cell]
@@ -3407,6 +3615,7 @@ skills:
       [i]Scars earned at the guild master's side are worn like medals, and nobody wants to be the first to fall.[/i]
 
       While the guild master is in the world, every guild member and their bestias within 15 m of them, the guild master too, gain VIT:
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]VIT[/b][/cell]
       [cell]1[/cell][cell]+1[/cell]
@@ -3423,6 +3632,7 @@ skills:
       [i]Fear drains out of those who stand by the guild master, and their feet grow light.[/i]
 
       While the guild master is in the world, every guild member and their bestias within 15 m of them, the guild master too, gain AGI:
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]AGI[/b][/cell]
       [cell]1[/cell][cell]+1[/cell]
@@ -3439,6 +3649,7 @@ skills:
       [i]Near the guild master, the spells of the whole guild seem to hum in one key.[/i]
 
       While the guild master is in the world, every guild member and their bestias within 15 m of them, the guild master too, gain INT:
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]INT[/b][/cell]
       [cell]1[/cell][cell]+1[/cell]
@@ -3455,6 +3666,7 @@ skills:
       [i]A mind that knows whom it follows does not bend to another's will. — Sister Aldra, Letters on Fellowship[/i]
 
       While the guild master is in the world, every guild member and their bestias within 15 m of them, the guild master too, gain WIL:
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]WIL[/b][/cell]
       [cell]1[/cell][cell]+1[/cell]
@@ -3471,6 +3683,7 @@ skills:
       [i]Luck is a member of the guild too: the coins fall the right way, and the beasts leave more than bones.[/i]
 
       Raises the drop chance of every item a creature drops when a guild member kills it, wherever the member is:
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]Drop chance[/b][/cell]
       [cell]1[/cell][cell]× 1.05[/cell]
@@ -3508,12 +3721,14 @@ skills:
       [i]Weariness lifts from the guild like morning mist; wounds close and breath comes easy again.[/i]
 
       You and every guild member and their bestias within 30 m of you regenerate HP, Mana and stamina faster for 60 s:
+
       [table=2]
       [cell][b]Lv.[/b][/cell][cell][b]Regeneration[/b][/cell]
       [cell]1[/cell][cell]+50%[/cell]
       [cell]2[/cell][cell]+100%[/cell]
       [cell]3[/cell][cell]+150%[/cell]
       [/table]
+
       Only the guild master and ranks allowed to use guild skills may cast it; the cooldown is shared by the whole guild.
 
   - id: 1018

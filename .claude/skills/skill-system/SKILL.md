@@ -364,15 +364,18 @@ Leave out:
 [i]A warm light gathers in the Priest's palm and sinks into the wound.[/i]
 
 Heals a friend, or yourself, by a multiple of (BaseLv + INT) / 8:
+
 [table=3]
 [cell][b]Lv.[/b][/cell][cell][b]Heal[/b][/cell][cell][b]Mana[/b][/cell]
 [cell]1[/cell][cell]× 12[/cell][cell]13[/cell]
 ...
 [/table]
+
 Deals half as much Holy damage to an Undead foe. Hold Shift to aim at a monster.
 ```
 
-The theme sets `table_h_separation`, so cells need no padding of their own. Write `×` for multiplication; `/` stays.
+A blank line goes before and after every table, so it stands apart from the text. The theme sets
+`table_h_separation`, so cells need no padding of their own. Write `×` for multiplication; `/` stays.
 In the technical section a number and its unit are joined by a no-break space (U+00A0: `1,5 s`, `30 %`), or the
 narrow pane wraps the unit onto its own line; the bestia exporter does this itself. A table cell must hold one short
 word or number: a long item name in a narrow column breaks mid-word, so give such a column more room by dropping
