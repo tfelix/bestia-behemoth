@@ -344,7 +344,9 @@ numbers and no rules in the flavor.
 
 1. **One or two sentences on what the skill does**: the effect, its target and what it costs beyond mana (a
    reagent). Not how it does it.
-2. **A table of what changes per level**, right after that line. A value that grows per level goes in a column
+2. **A table of what changes per level**, right after that line. When the table has no room left for one more
+   value, that value becomes one short line under it instead: `Cast time reduced by 0.1 s / Lv.` (German
+   `Wirkzeit um 0,1 s / St. verkürzt`). Never a vague "with each level". A value that grows per level goes in a column
    (`Lv.` | `Damage` | `Duration`); a skill with a single level or nothing that changes has no table. A formula that is
    hard to read inline (`12 × [(BaseLv + INT) / 8]`) becomes a column of multipliers under one short lead-in line
    ("Heals a multiple of (BaseLv + INT) / 8:"). The pane is 236 px wide, so keep to three or four short columns.
