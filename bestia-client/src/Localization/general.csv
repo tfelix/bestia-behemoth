@@ -2059,3 +2059,7 @@ MINING_SHAFT_NOTHING_LEFT,Nothing left in reach.
 MINING_SHAFT_CANNOT_MINE,You know no Mining: this shaft reaches no ore.
 MINING_SHAFT_WORKER,Miner
 MINING_SHAFT_ANY_FREE_MINER,Any free miner
+READABLE_TEMPLE_BELL,The bell rings out over the town. Somewhere a dog answers it.
+READABLE_TEMPLE_BELL_MOURNING,"You ring the bell for the dead of the year {year}. {god} remembers with you, and so does the town."
+READABLE_TEMPLE_BELL_RUNG,You have already rung the bell for the dead of the year {year}.
+READABLE_OFFERING_BOWL,"A bowl for offerings to {god}. Speak to the priest to make one."

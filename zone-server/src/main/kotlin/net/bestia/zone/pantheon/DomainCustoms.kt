@@ -11,10 +11,11 @@ import net.bestia.zone.world.time.Season
  */
 object DomainCustoms {
 
-  class Customs(val feastSeason: Season, val blessing: BlessingTheme)
+  /** @param favoured the offerings that count double in the feast contest */
+  class Customs(val feastSeason: Season, val blessing: BlessingTheme, val favoured: OfferingKind)
 
   fun of(domain: Domain): Customs {
-    return Customs(feastSeasonOf(domain), blessingOf(domain))
+    return Customs(feastSeasonOf(domain), blessingOf(domain), favouredOf(domain))
   }
 
   private fun feastSeasonOf(domain: Domain): Season {
@@ -33,6 +34,15 @@ object DomainCustoms {
       WISDOM, FATE, MOON, NIGHT -> BlessingTheme.INSIGHT
       TRADE, TRICKERY, REVELRY, CRAFT -> BlessingTheme.FORTUNE
       DEATH, SUN, SEA, JUSTICE -> BlessingTheme.WARD
+    }
+  }
+
+  private fun favouredOf(domain: Domain): OfferingKind {
+    return when (domain) {
+      HARVEST, HEARTH, REVELRY, LOVE, SEA -> OfferingKind.FOOD
+      WAR, HUNT, SKY -> OfferingKind.AMMO
+      CRAFT, TRADE, JUSTICE, SUN, DEATH -> OfferingKind.MATERIAL
+      HEALING, WISDOM, FATE, MOON, NIGHT, TRICKERY -> OfferingKind.REMEDY
     }
   }
 }

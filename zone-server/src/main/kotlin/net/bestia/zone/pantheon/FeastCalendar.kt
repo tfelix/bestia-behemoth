@@ -45,6 +45,18 @@ class FeastCalendar(
     return feastOn(settlement, day)?.kind == FeastKind.PATRON
   }
 
+  /** The day of the week [settlement]'s god keeps, `0 until DAYS_PER_WEEK`, or null for a town with no god. */
+  fun godsDayOf(settlement: Int): Int? {
+    val patron = patrons.of(settlement) ?: return null
+    val deity = worldService.generated.world.chronicle.deities.getOrNull(patron.deity) ?: return null
+
+    return Math.floorMod(GenRng.hash(deity.nameSeed, WEEKDAY_SALT), BestiaDateTime.DAYS_PER_WEEK)
+  }
+
+  fun isGodsDay(settlement: Int, day: Long): Boolean {
+    return godsDayOf(settlement) == BestiaDateTime.dayOfWeekOn(day)
+  }
+
   /** What [settlement]'s own week remembers, or null for a town with no history of its own. */
   fun remembranceOf(settlement: Int): HistoryEvent? {
     return weeksOf(settlement).event
@@ -88,6 +100,7 @@ class FeastCalendar(
     const val WEEKS = BestiaDateTime.WEEKS_PER_YEAR
     const val PATRON_SALT = 0xFEA57L
     const val TOWN_SALT = 0x70DA1L
+    const val WEEKDAY_SALT = 0x6DA7L
 
     /** What a town marks with a week of mourning. */
     val MOURNED = setOf(
