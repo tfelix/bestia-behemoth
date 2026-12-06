@@ -180,286 +180,594 @@ reliably under this Alchemist's hand.
 
 `+5%/lv` Alchemy success chance
 `+10%/lv` Alchemy crafting speed",
-SKILL_24_NAME,Meditation,
-SKILL_24_DESC,"A calm, centered breathing that quickens the master's natural mending.
+SKILL_24_NAME,Meditation,Meditation
+SKILL_24_DESC,"[i]Slow breaths, a still mind, and the body quietly knits itself back together.[/i]
 
-`+6%/lv` HP and Mana regeneration",
-SKILL_25_NAME,Weather Resistance,
-SKILL_25_DESC,"Nights in the snow and noons in the desert teach a Master and their Bestia to shrug off
-the weather. Widens the band of temperatures they can bear, on the cold side and the hot
-side alike.
++6% HP and Mana regeneration per level (Lv. 1: +6%, Lv. 5: +30%).
+Works for the Master only. Regeneration counts whole points and rounds down, so a small bonus on a small pool can round away.","[i]Langsamer Atem, ein stiller Geist, und der Körper flickt sich leise selbst wieder zusammen.[/i]
 
-`+3 °C/lv` temperature tolerance",
-SKILL_26_NAME,Quick Travel,
-SKILL_26_DESC,"Years on the road teach a Master and their Bestia how to cross any terrain without losing
-a step.
++6 % HP- und Mana-Regeneration pro Stufe (Stufe 1: +6 %, Stufe 5: +30 %).
+Wirkt nur für den Meister. Regeneration zählt in ganzen Punkten und wird abgerundet, ein kleiner Bonus auf einen kleinen Vorrat kann also ganz verloren gehen."
+SKILL_25_NAME,Weather Resistance,Wetterfestigkeit
+SKILL_25_DESC,"[i]Nights in the snow and noons in the desert teach a Master and their Bestia to shrug off the weather.[/i]
 
-`+3%/lv` movement speed",
-SKILL_27_NAME,Fishing,
-SKILL_27_DESC,"A patient hand with rod and net that pulls fish from any water worth casting into - as
-good on the plate as it is at the trade post. Anyone with a fishing rod can fish, but an
-untrained angler mostly catches fish and loot up to level 10.
+Widens the band of temperatures you bear unharmed by 3 °C per level, on the cold side and the hot side alike (Lv. 1: 3 °C, Lv. 5: 15 °C).
+Works for the Master and for every Bestia they own. Outside the band, the weather drains stamina first and HP only once stamina is gone.","[i]Nächte im Schnee und Mittage in der Wüste lehren Meister und Bestia, dem Wetter die Stirn zu bieten.[/i]
 
-Catch level cap `20/lv`, 10 untrained. Above the cap a catch's odds halve every 5 levels",
-SKILL_28_NAME,Lumberjack,
-SKILL_28_DESC,"An axeman's read of the forest - which trunks fell clean, which grain splits true, and how
-to bring both down efficiently.
+Erweitert den Temperaturbereich, den du schadlos erträgst, um 3 °C pro Stufe, auf der kalten wie auf der heißen Seite (Stufe 1: 3 °C, Stufe 5: 15 °C).
+Wirkt für den Meister und jede Bestia, die ihm gehört. Außerhalb des Bereichs zehrt das Wetter zuerst an der Ausdauer und erst danach an den HP."
+SKILL_26_NAME,Quick Travel,Schnelles Reisen
+SKILL_26_DESC,"[i]Years on the road teach a Master and their Bestia to cross any terrain without losing a step.[/i]
 
-Level 1 lets you build a Lumberjack Cabin
-`-10%/lv` wood gathering time
-`+20%/lv` resource drop chance",
-SKILL_29_NAME,Trapping,
-SKILL_29_DESC,"Knowing where to set a trap, how to bait it and when to spring it. Raises the catch chance
-of every Bestia trap the master throws.
++3% movement speed per level (Lv. 1: +3%, Lv. 5: +15%).
+Works for the Master and for every Bestia they own.","[i]Jahre auf der Straße lehren Meister und Bestia, jedes Gelände zu durchqueren, ohne einen Schritt zu verlieren.[/i]
 
-`+6%/lv` catch chance
-Builds traps at a Workbench: the Bestia Trap at Lv.1, and the Super Trap at Lv.2, the Mega
-Trap at Lv.3 and the Master Trap at Lv.4 once discovered",
-SKILL_30_NAME,Expert Taming,
-SKILL_30_DESC,"A Forester's patient hand with wild Bestia rubs off on them, sharpening how fast they learn
-and how little they need to keep going out in the open.
++3 % Bewegungstempo pro Stufe (Stufe 1: +3 %, Stufe 5: +15 %).
+Wirkt für den Meister und jede Bestia, die ihm gehört."
+SKILL_27_NAME,Fishing,Angeln
+SKILL_27_DESC,"[i]A patient hand with rod and line pulls supper from any water worth casting into, and now and then something stranger.[/i]
 
-`+5%/lv` EXP gain
-`-2%/lv` stamina loss",
-SKILL_31_NAME,Beastfriend,
-SKILL_31_DESC,"A lifetime studying Bestia behavior down to the last twitch of an ear, making both the
-taming and the trapping of them that much easier.
+Anyone with a fishing rod in hand can fish. The skill raises your catch level cap: 10 untrained, 20 per level (Lv. 1: 20, Lv. 5: 100). Above the cap, a catch's odds halve for every 5 levels it lies over it. The rod still sets the highest catch level that can bite at all.
+Opens bait recipes: Minnow Bait at Lv. 1 and Chum Ball at Lv. 2 (both at a Workbench), Glowgrub Lure at Lv. 3 (at an Alchemy Laboratory).","[i]Eine geduldige Hand mit Rute und Schnur zieht aus jedem Gewässer ein Abendessen, und hin und wieder etwas Seltsameres.[/i]
 
-`+5%/lv` chance to tame",
-SKILL_32_NAME,Maximize Carry Capacity,
-SKILL_32_DESC,"Smarter packing, better-fitted saddlebags and a stronger back. Everything a Master and
-their Bestia can shoulder gets easier to shoulder.
+Angeln kann jeder mit einer Angelrute in der Hand. Die Fertigkeit hebt deine Obergrenze für die Fangstufe: 10 ungeübt, 20 pro Stufe (Stufe 1: 20, Stufe 5: 100). Über der Grenze halbiert sich die Chance eines Fangs für alle 5 Stufen, die er darüber liegt. Welche Fangstufe überhaupt anbeißen kann, bestimmt weiterhin die Rute.
+Schaltet Köderrezepte frei: Elritzenköder auf Stufe 1 und Futterball auf Stufe 2 (beide an einer Werkbank), Glühmadenköder auf Stufe 3 (in einem Alchemielabor)."
+SKILL_28_NAME,Lumberjack,Holzfäller
+SKILL_28_DESC,"[i]An axeman's read of the forest: which trunks fall clean, which grain splits true, and where to strike to bring both down.[/i]
 
-`+15%/lv` weight limit of the Master and of every Bestia under their command",
-SKILL_33_NAME,Cartography,
-SKILL_33_DESC,"Enables the player to chart unexplored land, revealing terrain that can be shared,
-traded on, or built on.
+Felling still needs an axe or a felling tool in hand. Trees fall 10% faster per level (Lv. 1: 10% less time, Lv. 5: half the time).
+Whoever did the most to a felled tree gets a 20% chance per level that each stack it drops comes out doubled (Lv. 1: 20%, Lv. 5: 100%).
+Works for the Master and for every Bestia they own.","[i]Der Blick eines Holzfällers für den Wald: welcher Stamm sauber fällt, welche Maserung gerade spaltet und wo man ansetzt, um beide zu Fall zu bringen.[/i]
 
-Used at your own theodolite. Spends one empty paper and one ink on a needle game; a won
-game makes the theodolite draw a chart of 1 km, 3 km (Lv3) or 5 km (Lv5) around it.
+Zum Fällen braucht es weiterhin eine Axt oder ein Fällwerkzeug in der Hand. Bäume fallen pro Stufe 10 % schneller (Stufe 1: 10 % weniger Zeit, Stufe 5: halbe Zeit).
+Wer am meisten an einem gefällten Baum getan hat, erhält pro Stufe 20 % Chance, dass jeder Stapel, den der Baum fallen lässt, doppelt ausfällt (Stufe 1: 20 %, Stufe 5: 100 %).
+Wirkt für den Meister und jede Bestia, die ihm gehört."
+SKILL_29_NAME,Trapping,Fallenstellen
+SKILL_29_DESC,"[i]Knowing where to set a trap, how to bait it and the moment it will spring.[/i]
 
-`-10/lv` survey difficulty",
-SKILL_34_NAME,Weather Sense,
-SKILL_34_DESC,"Charting the same valley through a dozen seasons teaches a Prospector to read the sky
-above it. An instinct for what the wind is about to do, well before the storm arrives.
++6% catch chance per level on every Bestia trap you set (Lv. 1: +6%, Lv. 5: +30%), added to the trap's own chance; the total stays capped at 95%. If you have logged out since setting a trap, it springs with the trap's own chance alone.
+Builds traps at a Workbench: the Bestia Trap at Lv. 1, and once discovered the Super Trap at Lv. 2, the Mega Trap at Lv. 3 and the Master Trap at Lv. 4.","[i]Zu wissen, wo man eine Falle stellt, wie man sie ködert und in welchem Moment sie zuschnappt.[/i]
 
-It also reads the mana in the land: how strong it is where you stand, and where it grows
-stronger or weaker.
++6 % Fangchance pro Stufe für jede Bestiafalle, die du stellst (Stufe 1: +6 %, Stufe 5: +30 %), zusätzlich zur Chance der Falle selbst; insgesamt höchstens 95 %. Hast du dich seit dem Aufstellen abgemeldet, zählt nur noch die Chance der Falle.
+Baut Fallen an einer Werkbank: die Bestiafalle ab Stufe 1, und sobald entdeckt die Superfalle ab Stufe 2, die Megafalle ab Stufe 3 und die Meisterfalle ab Stufe 4."
+SKILL_30_NAME,Expert Taming,Meisterliche Zähmung
+SKILL_30_DESC,"[i]""The wild kin learn nothing from the whip. They learn from the hand that stays.""
+— Warden Ysolde, Field Notes on the Wild Kin[/i]
 
-`+5min/lv` how far ahead upcoming weather changes can be sensed. Level 1 shows you the
-current wind direction and speed, and the mana concentration where you stand.
-`+1 km/lv` from Lv.2: the direction of the nearest stronger and weaker mana fields",
-SKILL_35_NAME,Mining,
-SKILL_35_DESC,"A pickaxe, a steady lamp, and the nose for where the rock is worth breaking. Anyone with a
-pickaxe can mine, but an untrained miner only gets resources up to level 10.
+For the Master's Bestias only; the Master gains nothing from it:
++5% EXP per level (Lv. 1: +5%, Lv. 5: +25%).
+−2% stamina loss per level, on their skills' stamina costs and on the drain from weather and work (Lv. 1: −2%, Lv. 5: −10%).","[i]„Die wilde Sippe lernt nichts von der Peitsche. Sie lernt von der Hand, die bleibt.“
+— Hüterin Ysolde, Feldnotizen über die wilde Sippe[/i]
 
-Level 1 lets you craft a pickaxe and build a Mining Shaft
-`-10%/lv` mining time
-`+20 resource lv/lv` that can be mined, up to resource level 100+ at max rank",
-SKILL_36_NAME,Gem Cutting,
-SKILL_36_DESC,"Turns the rough gemstones a Miner digs up into cut gems. A cut gem holds a Bestia essence
-for an Artificer; the rarer the gem, the stronger the essence. A failed cut shatters the gem.
+Nur für die Bestien des Meisters; der Meister selbst gewinnt nichts:
++5 % EXP pro Stufe (Stufe 1: +5 %, Stufe 5: +25 %).
+−2 % Ausdauerverlust pro Stufe, bei den Ausdauerkosten ihrer Fertigkeiten und beim Verlust durch Wetter und Arbeit (Stufe 1: −2 %, Stufe 5: −10 %)."
+SKILL_31_NAME,Beastfriend,Bestienfreund
+SKILL_31_DESC,"[i]A lifetime spent reading Bestia down to the last twitch of an ear: when one will step into a snare, and which pair will pass on its best.[/i]
 
-Level 1 enables you to place a Gem Cut Station
-`+8%/lv` success chance
-`+20 gem lv/lv` reliable gem level, 100+ at max rank
-`-5%` success chance per gem level above the reliable one, no hard cap",
-SKILL_37_NAME,Rich Veins,
-SKILL_37_DESC,"A Miner learns to follow a vein instead of hacking at it, and the rock gives up more for
-every swing.
++5% catch chance per level on every Bestia trap you set (Lv. 1: +5%, Lv. 5: +25%), on top of Trapping.
+Breeding: +2% per level on the chance that each of the father's attacks passes to the clutch (Lv. 1: +2%, Lv. 5: +10%). The farm owner's level counts at the moment the pair is set.","[i]Ein Leben lang Bestien gelesen, bis zum letzten Zucken eines Ohrs: wann eine in die Schlinge tritt und welches Paar sein Bestes weitergibt.[/i]
 
-`+10%/lv` chance that a mined ore or gem block drops a second piece",
-SKILL_38_NAME,Resource Sonar,
-SKILL_38_DESC,"The Miner's capstone: a feel for what's underfoot precise enough to map a shaft before
-the first swing of the pick.
++5 % Fangchance pro Stufe für jede Bestiafalle, die du stellst (Stufe 1: +5 %, Stufe 5: +25 %), zusätzlich zu Fallenstellen.
+Zucht: +2 % pro Stufe auf die Chance, dass jede Attacke des Vaters an das Gelege weitergegeben wird (Stufe 1: +2 %, Stufe 5: +10 %). Es zählt die Stufe des Farmbesitzers in dem Moment, in dem das Paar zusammengestellt wird."
+SKILL_32_NAME,Maximize Carry Capacity,Maximale Traglast
+SKILL_32_DESC,"[i]Smarter packing, better-fitted saddlebags and a stronger back: everything a Master and their Bestia shoulder gets easier to shoulder.[/i]
 
-While a pickaxe is in hand, every ore and gem block nearby glows through the rock.
++15% weight limit per level (Lv. 1: +15%, Lv. 5: +75%).
+Works for the Master and for every Bestia they own.","[i]Klügeres Packen, besser sitzende Satteltaschen und ein kräftigerer Rücken: Alles, was Meister und Bestia schultern, trägt sich leichter.[/i]
 
-`+5m/lv` sense range, from 5m at Lv.1",
-SKILL_39_NAME,Upgrade Equipment,
-SKILL_39_DESC,"Time spent far from settlements teaches a Craftsman to adapt and improvise, reworking
-weapons and armor in the field to better suit their needs. Each attempt can fail, and a
-failed attempt can destroy the equipment outright.
++15 % Traglast pro Stufe (Stufe 1: +15 %, Stufe 5: +75 %).
+Wirkt für den Meister und jede Bestia, die ihm gehört."
+SKILL_33_NAME,Cartography,Kartografie
+SKILL_33_DESC,"[i]Brass, tripod and a steady eye: the land is measured, and what is measured can be shared, traded and built on.[/i]
 
-Weaponry Research raises the odds; Master Smith raises them further.",
-SKILL_40_NAME,Track Reading,
-SKILL_40_DESC,"Reads what has walked over a patch of ground, from the prints it left. Ground that takes
-no print - rock, paving, ice - keeps no tracks at all, at any rank.
+Cast within 2 tiles of your own idle theodolite and choose how far the survey reaches: 1 km from Lv. 1, 3 km from Lv. 3, 5 km at Lv. 5. Spends 1 Empty Paper and 1 Ink when the cast resolves.
+The cast opens a needle game: stop the swinging needle inside its arc three times. Its difficulty is the survey's base (1 km: 30, 3 km: 50, 5 km: 80), +10 per km from land you already carry a chart of, +0.5 per percent of mana at the theodolite, −10 per Cartography level. A harder game swings faster and narrows the arc.
+A won game sets the theodolite to work for 10 minutes; click it afterwards to collect the chart. A lost game keeps the paper and ink spent.","[i]Messing, Dreibein und ein ruhiges Auge: Das Land wird vermessen, und was vermessen ist, lässt sich teilen, handeln und bebauen.[/i]
 
-`+3 tiles/lv` how far around the read point you can search
-Level 2 reads which way the trail led
-Level 3 names what made it, and how strong it was
-Level 4 names another master by name
-Level 5 only searches further",
-SKILL_41_NAME,Sprint,
-SKILL_41_DESC,"A burst of speed for when walking away is not fast enough - the first escape every
-wanderer learns, and the one they never stop using.
+Wirke sie bis zu 2 Felder von deinem eigenen, freien Theodolit entfernt und wähle, wie weit die Vermessung reicht: 1 km ab Stufe 1, 3 km ab Stufe 3, 5 km auf Stufe 5. Verbraucht beim Auslösen 1 leeres Pergament und 1 Tinte.
+Das Wirken öffnet ein Nadelspiel: Halte die schwingende Nadel dreimal innerhalb ihres Bogens an. Die Schwierigkeit ist der Grundwert der Vermessung (1 km: 30, 3 km: 50, 5 km: 80), +10 pro km Abstand zu Land, von dem du schon eine Karte bei dir trägst, +0,5 pro Prozent Mana am Theodolit, −10 pro Stufe Kartografie. Ein schwereres Spiel schwingt schneller und hat einen schmaleren Bogen.
+Ein gewonnenes Spiel lässt den Theodolit 10 Minuten arbeiten; klicke ihn danach an, um die Karte abzuholen. Bei einem verlorenen Spiel bleiben Pergament und Tinte verbraucht."
+SKILL_34_NAME,Weather Sense,Wettergespür
+SKILL_34_DESC,"[i]""The sky writes its intentions in the wind long before it acts. Most of us simply never learned to read the hand.""
+— Surveyor Hallam Rees, A Prospector's Almanac[/i]
 
-Lasts 5s and costs 20 stamina instead of mana. Ends early when you attack or cast a
-skill. Cooldown 30s.
+Shows the next change of weather where you stand, and when it comes, if it falls inside the forecast window. Reads the mana concentration where you stand; from Lv. 2 it also points to the nearest clearly stronger and weaker mana field in range (at least 10 points apart on the mana readout).
+[table=3]
+[cell][b]Lv.[/b][/cell][cell][b]Forecast[/b][/cell][cell][b]Mana pointers[/b][/cell]
+[cell]1[/cell][cell]5 min[/cell][cell]none[/cell]
+[cell]2[/cell][cell]10 min[/cell][cell]1 km[/cell]
+[cell]3[/cell][cell]15 min[/cell][cell]2 km[/cell]
+[/table]","[i]„Der Himmel schreibt seine Absichten in den Wind, lange bevor er handelt. Die meisten von uns haben nur nie gelernt, die Schrift zu lesen.“
+— Landvermesser Hallam Rees, Almanach eines Prospektors[/i]
 
-Lv.1 `+30%` movement speed
-Lv.2 `+40%` movement speed
-Lv.3 `+50%` movement speed",
-SKILL_42_NAME,Call Bestia,
-SKILL_42_DESC,"A whistle every Bestia learns to answer. Calls your Bestias back from wherever they
-wandered off to.
+Zeigt den nächsten Wetterwechsel an deinem Standort und wann er eintritt, sofern er ins Vorhersagefenster fällt. Liest die Manakonzentration, wo du stehst; ab Stufe 2 zeigt sie außerdem die Richtung zum nächsten deutlich stärkeren und schwächeren Manafeld in Reichweite (mindestens 10 Punkte Unterschied auf der Manaanzeige).
+[table=3]
+[cell][b]St.[/b][/cell][cell][b]Vorhersage[/b][/cell][cell][b]Manazeiger[/b][/cell]
+[cell]1[/cell][cell]5 min[/cell][cell]keine[/cell]
+[cell]2[/cell][cell]10 min[/cell][cell]1 km[/cell]
+[cell]3[/cell][cell]15 min[/cell][cell]2 km[/cell]
+[/table]"
+SKILL_35_NAME,Mining,Bergbau
+SKILL_35_DESC,"[i]A pickaxe, a steady lamp and a nose for where the rock is worth breaking.[/i]
 
-Every Bestia you own that is out in the world, and not in storage, appears next to you
-when the channel ends. Taking damage breaks the channel. A Bestia that is fighting does
-not answer. Cooldown 5min.",
-SKILL_43_NAME,Resource Sense,
-SKILL_43_DESC,"An instinct for the direction and distance of nearby physical resources - ore veins,
-herb patches, timber stands and game trails - long before they come into view. Each
-cast points to the nearest resources of every kind within reach. Cooldown 60s.
+Anyone with a Pickaxe in hand can mine. Mining sets the highest ore level you can break: a swing at rock holding harder ore is refused. It also shortens each swing, which takes 10 s plus 20 s per ore block it breaks before the cut.
+[table=3]
+[cell][b]Lv.[/b][/cell][cell][b]Max ore level[/b][/cell][cell][b]Swing time[/b][/cell]
+[cell]0[/cell][cell]10[/cell][cell]100%[/cell]
+[cell]1[/cell][cell]20[/cell][cell]90%[/cell]
+[cell]2[/cell][cell]40[/cell][cell]80%[/cell]
+[cell]3[/cell][cell]60[/cell][cell]70%[/cell]
+[cell]4[/cell][cell]80[/cell][cell]60%[/cell]
+[cell]5[/cell][cell]no limit[/cell][cell]50%[/cell]
+[/table]
+Lv. 1 opens the Pickaxe recipe. A Mining Shaft you own digs only while you know Mining: its Bestia worker reaches 8 m around the shaft and 40 m deep per level, and digs 10% faster per level.","[i]Eine Spitzhacke, eine ruhige Lampe und ein Gespür dafür, wo sich das Gestein zu brechen lohnt.[/i]
 
-`+1 km/lv` detection distance
-`+10%/lv` detection accuracy",
-SKILL_44_NAME,Bloodline Study,
-SKILL_44_DESC,"Knowing which pair of Bestia is worth putting in a Breeder, and why the last clutch came
-out the way it did. Applies to every Breeder the master owns.
+Abbauen kann jeder mit einer Spitzhacke in der Hand. Bergbau legt die höchste Erzstufe fest, die du brechen kannst: Ein Schlag gegen Gestein mit härterem Erz wird verweigert. Außerdem verkürzt die Fertigkeit jeden Schlag, der vor dem Abzug 10 s plus 20 s pro gebrochenem Erzblock dauert.
+[table=3]
+[cell][b]St.[/b][/cell][cell][b]Max. Erzstufe[/b][/cell][cell][b]Schlagzeit[/b][/cell]
+[cell]0[/cell][cell]10[/cell][cell]100 %[/cell]
+[cell]1[/cell][cell]20[/cell][cell]90 %[/cell]
+[cell]2[/cell][cell]40[/cell][cell]80 %[/cell]
+[cell]3[/cell][cell]60[/cell][cell]70 %[/cell]
+[cell]4[/cell][cell]80[/cell][cell]60 %[/cell]
+[cell]5[/cell][cell]keine Grenze[/cell][cell]50 %[/cell]
+[/table]
+Stufe 1 schaltet das Rezept für die Spitzhacke frei. Ein Bergwerksschacht, der dir gehört, gräbt nur, solange du Bergbau beherrschst: Seine Bestia-Arbeitskraft reicht 8 m um den Schacht und 40 m tief pro Stufe und gräbt pro Stufe 10 % schneller."
+SKILL_36_NAME,Gem Cutting,Edelsteinschleifen
+SKILL_36_DESC,"[i]A steady hand at the wheel turns a dull stone into a facet-bright gem, or into a pinch of glittering grit.[/i]
 
-`-5%/lv` breeding and hatch time, within the same 50% floor as upgrades and feed
-Level 4 draws a fourth dominant IV per clutch",
-SKILL_45_NAME,Magic Sense,
-SKILL_45_DESC,"A prickle at the back of the mind that flags mana at work nearby, and picks apart what
-spell an item or entity carries bound to it. Each cast sweeps the area once. Local mana
-concentration widens the range in a mana-rich region and shrinks it in a drained one.
-Cooldown 10s.
+Casting opens the crafting window for gem cutting; the cuts are made at a Gem Cut Station. Lv. 1 opens the Gem Cut Station Kit. Each level opens more cuts, each with its own base success chance:
+[table=2]
+[cell][b]Lv.[/b][/cell][cell][b]Cuts (base success chance)[/b][/cell]
+[cell]1[/cell][cell]Amethyst, Garnet (90%)[/cell]
+[cell]2[/cell][cell]Emerald, Sapphire, Jade (75%), Tiger's Eye (70%)[/cell]
+[cell]3[/cell][cell]Ruby, Onyx, Opal (60%)[/cell]
+[cell]4[/cell][cell]Pyrelith (50%)[/cell]
+[cell]5[/cell][cell]Diamond (40%)[/cell]
+[/table]
++2% success chance per 10 DEX and +1% per 10 WIL, as for every craft. A failed cut shatters the gem. Cut Amethyst, Emerald, Ruby, Pyrelith and Diamond can hold a Bestia essence for an Artificer; the rarer the gem, the stronger the essence.
+Not in effect yet: a success bonus per level and a reliable gem level.","[i]Eine ruhige Hand am Schleifrad macht aus einem stumpfen Stein einen funkelnden Edelstein, oder eine Prise glitzernden Grus.[/i]
 
-`+10m/lv` range
-Lv.1 shows that something nearby carries mana
-Lv.2 shows the direction and rough strength of each source
-Lv.3 shows the element of the mana
-Lv.4 shows the exact spell bound to an item or place
-Lv.5 shows who bound it, and what trigger a Spell Binding waits for",
-SKILL_46_NAME,Sense,
-SKILL_46_DESC,"Cast on a monster to read what mana and instinct alone can tell about it. Reveals its
-status values, element, HP and mana. Cooldown 3s.",
-SKILL_47_NAME,Ruwach,
-SKILL_47_DESC,"A pulse of second sight that peels back concealment. For 10s, hiding Bestia and
-cloaked Assassins within 10m of the caster stand out for what they are.
-Detection resistance does not help against it. Cooldown 10s.",
-SKILL_48_NAME,Observation,
-SKILL_48_DESC,"The Scholar's ear to the ground - a sense for the direction and distance of world-changing
-events long before word of them travels. Only works at an Observation Outpost. Level 1
-lets you build one from an outpost kit. A rift is felt three times further. Cooldown 60s.
+Das Wirken öffnet das Herstellungsfenster für das Edelsteinschleifen; geschliffen wird an einer Edelsteinschleiferei. Stufe 1 schaltet den Bausatz für die Edelsteinschleiferei frei. Jede Stufe schaltet weitere Schliffe frei, jeder mit eigener Grund-Erfolgschance:
+[table=2]
+[cell][b]St.[/b][/cell][cell][b]Schliffe (Grund-Erfolgschance)[/b][/cell]
+[cell]1[/cell][cell]Amethyst, Granat (90 %)[/cell]
+[cell]2[/cell][cell]Smaragd, Saphir, Jade (75 %), Tigerauge (70 %)[/cell]
+[cell]3[/cell][cell]Rubin, Onyx, Opal (60 %)[/cell]
+[cell]4[/cell][cell]Pyrelith (50 %)[/cell]
+[cell]5[/cell][cell]Diamant (40 %)[/cell]
+[/table]
++2 % Erfolgschance pro 10 DEX und +1 % pro 10 WIL, wie bei jeder Herstellung. Bei einem misslungenen Schliff zerspringt der Stein. Geschliffener Amethyst, Smaragd, Rubin, Pyrelith und Diamant können für einen Artefaktbauer eine Bestia-Essenz aufnehmen; je seltener der Stein, desto stärker die Essenz.
+Noch nicht wirksam: ein Erfolgsbonus pro Stufe und eine verlässliche Edelsteinstufe."
+SKILL_37_NAME,Rich Veins,Reiche Adern
+SKILL_37_DESC,"[i]A Miner learns to follow a vein instead of hacking at it, and the rock gives up more for every swing.[/i]
 
-`+1 km/lv` detection distance around the outpost; each level tells more: direction, near or
-far, the distance and the kind, how far along, and what exactly and when",
-SKILL_49_NAME,Founder,
-SKILL_49_DESC,"The founding rite that plants a city sign in the ground and calls a settlement into being
-around it. Only one settlement can be active at a time. Cooldown 24h.",
-SKILL_50_NAME,Scavenger,
-SKILL_50_DESC,"A scrapper's eye for what's still worth keeping - coaxes more usable components out of
-anything broken down for parts.
+10% chance per level that a mined ore or gem block gives one more piece (Lv. 1: 10%, Lv. 5: 50%). Gold never does.
+Works for the Master and for every Bestia they own, a Bestia working a Mining Shaft included.","[i]Ein Bergmann lernt, einer Ader zu folgen, statt auf sie einzuhacken, und das Gestein gibt mit jedem Schlag mehr her.[/i]
 
-`+10%/lv` recycle success chance",
-SKILL_51_NAME,Minting,
-SKILL_51_DESC,"The final step between a fistful of raw gold and coin that actually spends. Allows the
-master to mint gold bars into gold coins. The gold a mint does not recover goes back to
-the world reserve.
+10 % Chance pro Stufe, dass ein abgebauter Erz- oder Edelsteinblock ein Stück mehr abwirft (Stufe 1: 10 %, Stufe 5: 50 %). Gold nie.
+Wirkt für den Meister und jede Bestia, die ihm gehört, auch für eine Bestia, die in einem Bergwerksschacht arbeitet."
+SKILL_38_NAME,Resource Sonar,Rohstoffsonar
+SKILL_38_DESC,"[i]A feel for what lies underfoot, sharp enough to map a shaft before the first swing of the pick.[/i]
 
-Level 1 enables you to place a Mint
-`60%` of a bar's gold becomes coin at Lv.1, `+10%/lv`, all of it at max rank",
-SKILL_52_NAME,Trade Post Owner,
-SKILL_52_DESC,"Builds an auction house where other citizens can buy and sell their wares, turning any
-settlement into a proper marketplace. Only one auction house can stand in a settlement.
+While you hold a Pickaxe, every ore and gem block around you glows through the rock.
+Lv. 1: 5 m
+Lv. 2: 10 m
+Lv. 3: 15 m","[i]Ein Gespür für das, was unter den Füßen liegt, so scharf, dass ein Schacht schon vor dem ersten Hieb der Hacke geplant ist.[/i]
 
-`+1/lv` auction houses the master may run
-`+5%/lv` highest owner fee",
-SKILL_53_NAME,Trade Agreement,
-SKILL_53_DESC,"Weaves this Trader's auction house into those of other consenting players, merging their
-listings into a single, wider marketplace. To be linked, the other player needs at least
-level 1 of this skill too. Cooldown 60s.
+Solange du eine Spitzhacke hältst, leuchtet jeder Erz- und Edelsteinblock in deiner Nähe durch das Gestein.
+Stufe 1: 5 m
+Stufe 2: 10 m
+Stufe 3: 15 m"
+SKILL_39_NAME,Upgrade Equipment,Ausrüstung verbessern
+SKILL_39_DESC,"[i]Time far from any settlement teaches a Craftsman to rework weapons and armor in the field, one careful fitting at a time.[/i]
 
-`+1/lv` linked players",
-SKILL_54_NAME,Honorable Citizen,
-SKILL_54_DESC,"A quiet ledger of who's been caught with sticky fingers. Whoever takes the goods of this
-Trader's fallen chests, stations, mint or auction house till, or of a parcel the Trader sent,
-loses more honor than they otherwise would.
+Casting opens the crafting window; no station is needed. Raises an unequipped piece of equipment by one upgrade level, up to +10, for 2 Iron Ingot and 1 Mana Dust.
+Success chance: 30%, +8% per level of Weaponry Research, +5% per level of Master Smith, +2% per 10 DEX and +1% per 10 WIL. A failed upgrade loses the materials and keeps the item.
+A weapon gains 2 ATK per upgrade level; some pieces strengthen their own effects with it as well.","[i]Die Zeit fern jeder Siedlung lehrt einen Handwerker, Waffen und Rüstungen im Feld umzuarbeiten, einen sorgfältigen Handgriff nach dem anderen.[/i]
 
-`+20%/lv` honor penalty for robbers",
-SKILL_55_NAME,Spell Training,
-SKILL_55_DESC,"Trains a spell from a scroll into a Bestia's memory, the first step of every Sage's
-education. Consumes the scroll, also when the training fails. The base chance depends on the
-level of the spell, as with Spell Inscription.
+Das Wirken öffnet das Herstellungsfenster; eine Werkstation ist nicht nötig. Hebt ein nicht angelegtes Ausrüstungsteil um eine Verbesserungsstufe, bis +10, für 2 Eisenbarren und 1 Manastaub.
+Erfolgschance: 30 %, +8 % pro Stufe Waffenforschung, +5 % pro Stufe Meisterschmied, +2 % pro 10 DEX und +1 % pro 10 WIL. Eine misslungene Verbesserung kostet die Materialien, der Gegenstand bleibt erhalten.
+Eine Waffe gewinnt 2 ATK pro Verbesserungsstufe; manche Teile verstärken damit zusätzlich ihre eigenen Effekte."
+SKILL_40_NAME,Track Reading,Spurenlesen
+SKILL_40_DESC,"[i]Bent grass, a smeared print, a stride too long for any traveller on foot: the ground remembers who passed, for those who know how to ask.[/i]
 
-`+10%/lv` success chance",
-SKILL_56_NAME,Free Cast,
-SKILL_56_DESC,"Trains a Sage to keep moving through an incantation instead of rooting to the spot.
+Reads the tracks around the aimed point, 3 tiles around it per level (Lv. 1: 3 tiles, Lv. 5: 15 tiles). Ground that takes no print, such as rock, paving or ice, keeps no tracks at any level.
+A reading tells of whoever left most of the prints there: how fresh the trail is, how many prints it left, and how many others walked there.
+Lv. 2: also which way the trail led.
+Lv. 3: also what made it and its level, unless the trail is too old to tell. A Master shows only as a traveller.
+Lv. 4: also names a Master.
+Lv. 5: only searches further.","[i]Geknicktes Gras, ein verwischter Abdruck, ein Schritt zu lang für jeden Wanderer zu Fuß: Der Boden erinnert sich, wer vorbeikam, für alle, die ihn zu fragen wissen.[/i]
 
-`+20%/lv` movement speed kept while casting, all of it at max rank
-`+10%/lv` resistance against a hit breaking the cast",
-SKILL_57_NAME,Scry,
-SKILL_57_DESC,"Casts a Sage's sight far beyond their own eyes, scouting distant ground and the resources
-hiding on it before ever setting foot there. Works on any charted location, or where a party
-member stands. A far spot drifts off target. The body stays in a trance, and any step, act or
-hit calls the sight back. The sight lasts 20s. Cooldown 60s.
+Liest die Spuren rund um den anvisierten Punkt, 3 Felder im Umkreis pro Stufe (Stufe 1: 3 Felder, Stufe 5: 15 Felder). Boden, der keinen Abdruck annimmt, etwa Fels, Pflaster oder Eis, bewahrt auf keiner Stufe Spuren.
+Eine Lesung erzählt von dem, der dort die meisten Abdrücke hinterlassen hat: wie frisch die Fährte ist, wie viele Abdrücke sie zählt und wie viele andere dort gingen.
+Stufe 2: zusätzlich, in welche Richtung die Fährte führt.
+Stufe 3: zusätzlich, was sie hinterlassen hat und auf welcher Stufe, sofern die Fährte nicht zu alt dafür ist. Ein Meister erscheint nur als Reisender.
+Stufe 4: nennt zusätzlich einen Meister beim Namen.
+Stufe 5: sucht nur weiter."
+SKILL_41_NAME,Sprint,Sprint
+SKILL_41_DESC,"[i]A burst of speed for when walking away is not fast enough: the first escape every wanderer learns, and the one they never stop using.[/i]
 
-`+20m/lv` view radius",
-SKILL_58_NAME,Dispel,
-SKILL_58_DESC,"Unravels every magical effect clinging to a target in a single word, undoing buffs and
-curses alike. The target's soft magic defense lowers the chance. Consumes a Yellow Mana
-Crystal. Cooldown 15s.
+Costs 20 stamina instead of mana. For 5 s:
+Lv. 1: +30% movement speed
+Lv. 2: +40% movement speed
+Lv. 3: +50% movement speed
+Ends early when you attack or cast a skill.","[i]Ein Tempostoß für den Moment, in dem Weggehen nicht schnell genug ist: die erste Flucht, die jeder Wanderer lernt, und die er nie mehr aufgibt.[/i]
 
-`50% + 10%/lv` base success chance",
-SKILL_59_NAME,Magic Rod,
-SKILL_59_DESC,"A reactive ward raised at a gesture. The next single-target spell to strike the caster is
-caught and unravelled instead of landing, its energy siphoned back as mana. Area spells wash
-straight over it. Cooldown 20s.
+Kostet 20 Ausdauer statt Mana. Für 5 s:
+Stufe 1: +30 % Bewegungstempo
+Stufe 2: +40 % Bewegungstempo
+Stufe 3: +50 % Bewegungstempo
+Endet vorzeitig, wenn du angreifst oder eine Fertigkeit wirkst."
+SKILL_42_NAME,Call Bestia,Bestia rufen
+SKILL_42_DESC,"[i]A whistle every Bestia learns to answer, however far it has wandered.[/i]
 
-`+25%/lv` of the spell's cost recovered as mana, from 50% at Lv.1
-`+5s/lv` ward duration, from 10s at Lv.1",
-SKILL_60_NAME,Mana Drain,
-SKILL_60_DESC,"Opens a slow siphon on the mana of everything hostile standing too close, pulling it
-steadily into the Sage's own reserves. Each second drains a share of each target's max mana.
-Cooldown 15s.
+When the channel ends, every Bestia you own that is out in the world appears around you. A Bestia that is fighting, dead or in storage does not answer. Taking damage interrupts the channel.","[i]Ein Pfiff, auf den jede Bestia zu antworten lernt, wie weit sie auch umhergestreift ist.[/i]
 
-`+2m/lv` range
-`+1%/lv` max mana drained per second
-`+10s/lv` duration",
-SKILL_61_NAME,Land Protector,
-SKILL_61_DESC,"Consecrates a patch of ground against hostile magic. While it holds, no area-of-effect or
-ground-targeted spell can take root inside its bounds - friend and foe alike. Cooldown 40s.
+Wenn die Kanalisierung endet, erscheint jede Bestia, die dir gehört und draußen in der Welt ist, um dich herum. Eine Bestia, die kämpft, tot ist oder eingelagert ist, antwortet nicht. Erlittener Schaden unterbricht die Kanalisierung."
+SKILL_43_NAME,Resource Sense,Rohstoffgespür
+SKILL_43_DESC,"[i]An instinct for what the land holds: the pull of ore underground, the scent of rare herbs, the shade of timber and the stir of game, long before any of it comes into view.[/i]
 
-`+1m/lv` radius, from 3m at Lv.1
-`+10s/lv` duration, from 15s at Lv.1",
-SKILL_62_NAME,Spell Inscription,
-SKILL_62_DESC,"Extracts an attack from the memory of a Bestia onto a scroll, which can then either trigger
-the attack once or teach it to another Bestia. The extraction can destroy the Bestia's mind
-and kill it. The base chance depends on the level of the attack. Consumes a Blank Spell
-Scroll, also when the extraction fails.
+Marks the nearest of each within range for 60 s: an ore deposit that still holds ore, land where rare herbs grow, forest, and a living wild Bestia. Each mark can sit off its true spot, by up to 40% of its distance less a tenth of that per level.
+[table=3]
+[cell][b]Lv.[/b][/cell][cell][b]Range[/b][/cell][cell][b]Mark off by up to[/b][/cell]
+[cell]1[/cell][cell]1 km[/cell][cell]36% of the distance[/cell]
+[cell]2[/cell][cell]2 km[/cell][cell]32% of the distance[/cell]
+[cell]3[/cell][cell]3 km[/cell][cell]28% of the distance[/cell]
+[cell]4[/cell][cell]4 km[/cell][cell]24% of the distance[/cell]
+[cell]5[/cell][cell]5 km[/cell][cell]20% of the distance[/cell]
+[/table]","[i]Ein Instinkt für das, was das Land birgt: der Zug des Erzes im Untergrund, der Duft seltener Kräuter, der Schatten von Bauholz und die Unruhe des Wilds, lange bevor etwas davon in Sicht kommt.[/i]
 
-`+10%/lv` success chance",
-SKILL_63_NAME,Spell Binding,
-SKILL_63_DESC,"Binds the attack on a spell scroll to a spot or an item and ties it to a trigger, giving
-rise to enchanted artifacts, standing alarms and hidden traps alike. It fires once and
-tells you who set it off. Only Magic Sense finds it. The scroll is spent.
+Markiert für 60 s das jeweils Nächste in Reichweite: eine Lagerstätte, die noch Erz enthält, Land, auf dem seltene Kräuter wachsen, Wald und eine lebende wilde Bestia. Jede Markierung kann neben ihrem wahren Ort liegen, um bis zu 40 % ihrer Entfernung, abzüglich eines Zehntels davon pro Stufe.
+[table=3]
+[cell][b]St.[/b][/cell][cell][b]Reichweite[/b][/cell][cell][b]Markierung daneben um bis zu[/b][/cell]
+[cell]1[/cell][cell]1 km[/cell][cell]36 % der Entfernung[/cell]
+[cell]2[/cell][cell]2 km[/cell][cell]32 % der Entfernung[/cell]
+[cell]3[/cell][cell]3 km[/cell][cell]28 % der Entfernung[/cell]
+[cell]4[/cell][cell]4 km[/cell][cell]24 % der Entfernung[/cell]
+[cell]5[/cell][cell]5 km[/cell][cell]20 % der Entfernung[/cell]
+[/table]"
+SKILL_44_NAME,Bloodline Study,Blutlinienkunde
+SKILL_44_DESC,"[i]""A clutch is a letter written by two parents. The breeder's art is knowing what it will say before the ink is dry.""
+— Mother Aveline, The Breeder's Ledger[/i]
 
-`+1/lv` bindings at once, from 1 at Lv.1
-`+20/lv` highest attack level, any at Lv.5
-Lv.1 steps on it, Lv.2 comes near, Lv.3 after a delay
-Lv.4 items: holder is struck, holder strikes
-Lv.5 items: holder's HP gets low, a stranger picks it up",
-SKILL_64_NAME,Teleport,
-SKILL_64_DESC,"Moves the caster and their Bestias close by. Consumes a Teleport Rune. A teleported entity
-cannot teleport again for 5min. Cooldown 30s.
+Works at your own Breeding Farms and Incubators. From Lv. 1 you read individual values exactly instead of as grades, at your farms and when inspecting an egg.
+[table=3]
+[cell][b]Lv.[/b][/cell][cell][b]Breeding and hatch time[/b][/cell][cell][b]Dominant IVs[/b][/cell]
+[cell]1[/cell][cell]−5%[/cell][cell]3[/cell]
+[cell]2[/cell][cell]−10%[/cell][cell]3[/cell]
+[cell]3[/cell][cell]−15%[/cell][cell]3[/cell]
+[cell]4[/cell][cell]−20%[/cell][cell]4[/cell]
+[cell]5[/cell][cell]−25%[/cell][cell]4[/cell]
+[/table]
+A dominant IV takes the better parent's value; the others come from either parent at random. The level counts when the pair is set at the farm or the egg goes into the incubator.","[i]„Ein Gelege ist ein Brief, den zwei Eltern schreiben. Die Kunst des Züchters ist, zu wissen, was darin steht, bevor die Tinte trocken ist.“
+— Mutter Aveline, Das Kontobuch des Züchters[/i]
 
-Lv.1 a random spot within 150m
-Lv.2 the home settlement",
-SKILL_65_NAME,Warp Portal,
-SKILL_65_DESC,"The Sage's capstone. Tears a standing hole that anyone can walk through, in both
-directions, for 30s. Consumes a Portal Rune. Cooldown 120s.
+Wirkt an deinen eigenen Zuchtfarmen und Brutkästen. Ab Stufe 1 liest du Individualwerte genau statt als Noten, an deinen Farmen und beim Untersuchen eines Eis.
+[table=3]
+[cell][b]St.[/b][/cell][cell][b]Zucht- und Brutzeit[/b][/cell][cell][b]Dominante IVs[/b][/cell]
+[cell]1[/cell][cell]−5 %[/cell][cell]3[/cell]
+[cell]2[/cell][cell]−10 %[/cell][cell]3[/cell]
+[cell]3[/cell][cell]−15 %[/cell][cell]3[/cell]
+[cell]4[/cell][cell]−20 %[/cell][cell]4[/cell]
+[cell]5[/cell][cell]−25 %[/cell][cell]4[/cell]
+[/table]
+Ein dominanter IV übernimmt den besseren Wert der Eltern; die übrigen kommen zufällig von einem der beiden. Es zählt die Stufe in dem Moment, in dem das Paar an der Farm zusammengestellt oder das Ei in den Brutkasten gelegt wird."
+SKILL_45_NAME,Magic Sense,Magiegespür
+SKILL_45_DESC,"[i]A prickle at the back of the neck, a taste of copper on the tongue: somewhere close, mana is at work.[/i]
 
-`+2/lv` users who may pass",
-SKILL_66_NAME,Endow,
-SKILL_66_DESC,"Temporarily infuses an ally's weapon with fire, water, wind or earth; the caster picks the
-element when casting. The weapon takes on the element, and the bonus damage comes on top.
-Consumes a Blue Mana Crystal. Cooldown 5s.
+Sweeps the area around you once and marks every source of mana for 15 s: spell fields on the ground, creatures under a buff or debuff (their strongest one), enchanted items on the ground, mana crystals, aetherite shards and mana circles.
+[table=3]
+[cell][b]Lv.[/b][/cell][cell][b]Range[/b][/cell][cell][b]Shows[/b][/cell]
+[cell]1[/cell][cell]10 m[/cell][cell]a rough mark that something carries mana[/cell]
+[cell]2[/cell][cell]20 m[/cell][cell]the exact spot and its strength: faint, strong or overwhelming[/cell]
+[cell]3[/cell][cell]30 m[/cell][cell]also the element[/cell]
+[cell]4[/cell][cell]40 m[/cell][cell]also the exact spell[/cell]
+[cell]5[/cell][cell]50 m[/cell][cell]also a Spell Binding's trigger, filter and binder[/cell]
+[/table]
+Ordinary land leaves the range as it is. Drained land cuts it down to half, a full mana field raises it up to 1.5 ×.
+A Spell Binding hides: the weaker your Potency against the binding's, the closer you must be to find it. At Lv. 5 its glyph shows to you and your party for 15 s.","[i]Ein Kribbeln im Nacken, ein Geschmack von Kupfer auf der Zunge: Ganz in der Nähe wirkt Mana.[/i]
 
-`+60s/lv` duration
-`+5%/lv` bonus damage of the element",
+Tastet einmal die Umgebung ab und markiert jede Manaquelle für 15 s: Zauberfelder am Boden, Wesen unter einer Stärkung oder Schwächung (ihre stärkste), verzauberte Gegenstände am Boden, Manakristalle, Ätheritsplitter und Manakreise.
+[table=3]
+[cell][b]St.[/b][/cell][cell][b]Reichweite[/b][/cell][cell][b]Zeigt[/b][/cell]
+[cell]1[/cell][cell]10 m[/cell][cell]eine grobe Markierung, dass dort etwas Mana trägt[/cell]
+[cell]2[/cell][cell]20 m[/cell][cell]die genaue Stelle und die Stärke: schwach, stark oder überwältigend[/cell]
+[cell]3[/cell][cell]30 m[/cell][cell]dazu das Element[/cell]
+[cell]4[/cell][cell]40 m[/cell][cell]dazu den genauen Zauber[/cell]
+[cell]5[/cell][cell]50 m[/cell][cell]dazu Auslöser, Ziel und Urheber einer Zauberbindung[/cell]
+[/table]
+Gewöhnliches Land ändert die Reichweite nicht. Ausgelaugtes Land halbiert sie höchstens, ein volles Manafeld steigert sie auf bis zu 1,5 ×.
+Eine Zauberbindung verbirgt sich: Je schwächer deine Potenz gegen die der Bindung, desto näher musst du heran, um sie zu finden. Auf Stufe 5 sehen du und deine Gruppe ihre Glyphe 15 s lang."
+SKILL_46_NAME,Sense,Erspüren
+SKILL_46_DESC,"[i]Every beast tells you what it is, if you are quiet long enough to listen. — Wendel Haskamp, A Field Guide to Things That Bite[/i]
+
+Reads one creature and shows its values in a window: level, element, kind and size, HP and mana (current and max), STR, VIT, INT, AGI, WIL, DEX, DEF and MDEF.
+The element is the one its body has right now, so a frozen creature or one in endowed armor shows the changed element.","[i]Jedes Tier verrät dir, was es ist, wenn du nur lange genug still bist, um zuzuhören. — Wendel Haskamp, Feldführer für alles, was beißt[/i]
+
+Liest ein Wesen aus und zeigt seine Werte in einem Fenster: Stufe, Element, Art und Größe, HP und Mana (aktuell und maximal), STR, VIT, INT, AGI, WIL, DEX, DEF und MDEF.
+Das Element ist das, welches sein Körper gerade hat: Ein gefrorenes Wesen oder eines in verzauberter Rüstung zeigt das geänderte Element."
+SKILL_47_NAME,Ruwach,Ruwach
+SKILL_47_DESC,"[i]A ring of pale light rolls out from the caster, and every shadow it touches gives up what it hides.[/i]
+
+For 10 s, once a second, ends Hide and Cloak on everything within 10 m of you, players and bestias alike. Detection resistance does not help against it.
+It also uncovers the hidden eye of a Sage's Scry, which a Dispel can then end.","[i]Ein Ring aus fahlem Licht rollt vom Wirkenden aus, und jeder Schatten, den er berührt, gibt preis, was er verbirgt.[/i]
+
+Beendet 10 s lang jede Sekunde Verbergen und Tarnen bei allem im Umkreis von 10 m um dich, bei Spielern wie Bestien. Widerstand gegen Entdeckung hilft nicht dagegen.
+Deckt auch das verborgene Auge der Fernsicht eines Weisen auf, das eine Entzauberung dann beenden kann."
+SKILL_48_NAME,Observation,Beobachtung
+SKILL_48_DESC,"[i]From a lookout of poles and planks the Scholar listens to the land, and hears trouble stir long before the roads bring word of it.[/i]
+
+Cast within 5 m of a finished Observation Outpost. Feels the world events brewing around the outpost and marks them for 120 s.
+[table=3]
+[cell][b]Lv.[/b][/cell][cell][b]Reach[/b][/cell][cell][b]Tells[/b][/cell]
+[cell]1[/cell][cell]1 km[/cell][cell]the direction[/cell]
+[cell]2[/cell][cell]2 km[/cell][cell]also near or far[/cell]
+[cell]3[/cell][cell]3 km[/cell][cell]also the distance to the nearest 500 m and the kind: mana, beasts, earth, sky, people or doom; pinned on your map[/cell]
+[cell]4[/cell][cell]4 km[/cell][cell]also how far along it is[/cell]
+[cell]5[/cell][cell]5 km[/cell][cell]also exactly what it is, and within how many hours it moves on[/cell]
+[/table]
+Big events are felt further: an old seal or a town raid twice as far, a rift three times, a doomsday ten times.
+Lv. 1 lets you put up an Observation Outpost from its kit. Anyone may cast at it once it stands. A bestia left within 20 m of an outpost keeps watch as far as Lv. 3 and tells its master when an event begins to stir.","[i]Von einem Ausguck aus Stangen und Brettern lauscht der Gelehrte dem Land und hört Unheil aufziehen, lange bevor die Straßen Kunde davon bringen.[/i]
+
+Wird im Umkreis von 5 m um einen fertigen Beobachtungsposten gewirkt. Spürt die Weltereignisse, die sich rund um den Posten zusammenbrauen, und markiert sie für 120 s.
+[table=3]
+[cell][b]St.[/b][/cell][cell][b]Reichweite[/b][/cell][cell][b]Verrät[/b][/cell]
+[cell]1[/cell][cell]1 km[/cell][cell]die Richtung[/cell]
+[cell]2[/cell][cell]2 km[/cell][cell]dazu nah oder fern[/cell]
+[cell]3[/cell][cell]3 km[/cell][cell]dazu die Entfernung auf 500 m genau und die Art: Mana, Tiere, Erde, Himmel, Volk oder Untergang; auf deiner Landkarte markiert[/cell]
+[cell]4[/cell][cell]4 km[/cell][cell]dazu, wie weit es fortgeschritten ist[/cell]
+[cell]5[/cell][cell]5 km[/cell][cell]dazu genau, was es ist, und in wie vielen Stunden es weiterzieht[/cell]
+[/table]
+Große Ereignisse spürt man weiter: ein altes Siegel oder einen Überfall auf eine Stadt doppelt so weit, einen Riss dreimal, einen Weltuntergang zehnmal so weit.
+Stufe 1 erlaubt, einen Beobachtungsposten aus seinem Bausatz zu errichten. Steht er, darf jeder dort wirken. Eine Bestie, die im Umkreis von 20 m um einen Posten bleibt, hält Wache so weit wie Stufe 3 und meldet ihrem Meister, wenn sich ein Ereignis regt."
+SKILL_49_NAME,Founder,Gründer
+SKILL_49_DESC,"[i]A post driven into empty ground, a name spoken over it, and the wilderness gains a place that people will one day call home.[/i]
+
+Name the settlement first, then cast where you stand: it plants the site of a city sign, which takes 10 minutes of building to finish. Once the sign stands, the town exists and grows around it.
+Refused when you already hold a town, when the name is taken, within 5 km of another town or a generated settlement, or too close to the Empyrite Seed of a Guild Stronghold.","[i]Ein Pfahl, in leeren Boden getrieben, ein Name darüber gesprochen, und die Wildnis gewinnt einen Ort, den Menschen eines Tages Heimat nennen werden.[/i]
+
+Gib der Siedlung zuerst einen Namen und wirke dann, wo du stehst: Es setzt die Baustelle eines Stadtschilds, die 10 Minuten Bauarbeit braucht. Steht das Schild, gibt es die Stadt, und sie wächst um es herum.
+Verweigert, wenn du schon eine Stadt hältst, der Name vergeben ist, im Umkreis von 5 km um eine andere Stadt oder eine generierte Siedlung, oder zu nah an der Empyrit-Saat einer Gildenfestung."
+SKILL_50_NAME,Scavenger,Verwerter
+SKILL_50_DESC,"[i]Where others see a broken blade, the scrapper sees a hilt, a rivet and a good length of steel.[/i]
+
+Raises the chance that recycling a piece of gear succeeds: +10% per level, from +10% at Lv. 1 to +50% at Lv. 5.
+The base chance is 70% for gear up to item level 20, 50% up to 60 and 30% above, plus INT / 40 and DEX / 20 points. Scavenger does not change how much material comes back.","[i]Wo andere eine zerbrochene Klinge sehen, sieht der Altwarensammler einen Griff, eine Niete und ein gutes Stück Stahl.[/i]
+
+Erhöht die Erfolgschance beim Zerlegen von Ausrüstung: +10 % je Stufe, von +10 % auf Stufe 1 bis +50 % auf Stufe 5.
+Die Grundchance beträgt 70 % für Ausrüstung bis Gegenstandsstufe 20, 50 % bis 60 und 30 % darüber, plus INT / 40 und DEX / 20 Punkte. Wie viel Material zurückkommt, ändert Verwerter nicht."
+SKILL_51_NAME,Minting,Münzprägung
+SKILL_51_DESC,"[i]A ring of the hammer, a hiss of the die, and a heavy bar becomes coin that every merchant will take.[/i]
+
+Casting it opens the crafting window. At a Mint it strikes a gold bar into gold coins, and the strike never fails. A bar holds 10,000 gold; the share that becomes coin is 50% + 10% per level:
+Lv. 1: 6,000 coins
+Lv. 2: 7,000 coins
+Lv. 3: 8,000 coins
+Lv. 4: 9,000 coins
+Lv. 5: 10,000 coins
+The rest goes back to the world reserve. Lv. 1 also lets you make a Mint Kit in Handiwork.","[i]Ein Klingen des Hammers, ein Zischen des Prägestocks, und ein schwerer Barren wird zu Münzen, die jeder Händler nimmt.[/i]
+
+Öffnet beim Wirken das Herstellungsfenster. An einer Münzpräge schlägt es einen Goldbarren zu Goldmünzen, und das Prägen misslingt nie. Ein Barren hält 10.000 Gold; der Anteil, der zu Münzen wird, beträgt 50 % + 10 % je Stufe:
+Stufe 1: 6.000 Münzen
+Stufe 2: 7.000 Münzen
+Stufe 3: 8.000 Münzen
+Stufe 4: 9.000 Münzen
+Stufe 5: 10.000 Münzen
+Der Rest geht zurück an die Weltreserve. Stufe 1 erlaubt außerdem, in der Handarbeit einen Münzpräge-Bausatz herzustellen."
+SKILL_52_NAME,Trade Post Owner,Handelshausbesitzer
+SKILL_52_DESC,"[i]Stalls become counters, counters become ledgers, and one day the whole town comes to your hall to buy and sell.[/i]
+
+Builds an auction house where you aim, in a founded town that has a player post office. Consumes an Auction House Kit; the building takes 60 minutes. A town holds only one auction house.
+Lv. 1: own 1 house, owner fee up to 5%
+Lv. 2: 2 houses, fee up to 10%
+Lv. 3: 3 houses, fee up to 15%
+Lv. 4: 4 houses, fee up to 20%
+Lv. 5: 5 houses, fee up to 25%
+A new house starts at a 1% fee, which you can change once every 24 h. Half of each fee goes to the house's till, which you empty in person; the other half goes to the townsfolk.","[i]Aus Ständen werden Tresen, aus Tresen werden Kontobücher, und eines Tages kommt die ganze Stadt in deine Halle, um zu kaufen und zu verkaufen.[/i]
+
+Baut ein Auktionshaus, wohin du zielst, in einer gegründeten Stadt mit einem Postamt der Spieler. Verbraucht einen Auktionshaus-Bausatz; der Bau dauert 60 Minuten. Eine Stadt fasst nur ein Auktionshaus.
+Stufe 1: 1 eigenes Haus, Besitzergebühr bis 5 %
+Stufe 2: 2 Häuser, Gebühr bis 10 %
+Stufe 3: 3 Häuser, Gebühr bis 15 %
+Stufe 4: 4 Häuser, Gebühr bis 20 %
+Stufe 5: 5 Häuser, Gebühr bis 25 %
+Ein neues Haus beginnt mit 1 % Gebühr, die du einmal alle 24 h ändern kannst. Die Hälfte jeder Gebühr geht in die Kasse des Hauses, die du persönlich leerst; die andere Hälfte geht an die Stadtbewohner."
+SKILL_53_NAME,Trade Agreement,Handelsabkommen
+SKILL_53_DESC,"[i]Two honest ledgers are worth more than ten clever ones. — Saying of the Open Scale, a traders' fellowship[/i]
+
+Cast on another player who owns an auction house to offer them a link. If they accept, every house of either of you also shows the listings of the other's houses.
+You both need an auction house and a free partner slot, and the other player needs Trade Agreement too. Partners: one per level, from 1 at Lv. 1 to 5 at Lv. 5. Links do not chain: a partner's own partners stay out.","[i]Zwei ehrliche Kontobücher sind mehr wert als zehn schlaue. — Spruch der Offenen Waage, einer Händlergemeinschaft[/i]
+
+Wird auf einen anderen Spieler mit Auktionshaus gewirkt und bietet ihm eine Verbindung an. Nimmt er an, zeigt jedes Haus von euch beiden auch die Angebote in den Häusern des anderen.
+Ihr braucht beide ein Auktionshaus und einen freien Partnerplatz, und der andere Spieler braucht ebenfalls Handelsabkommen. Partner: einer je Stufe, von 1 auf Stufe 1 bis 5 auf Stufe 5. Verbindungen setzen sich nicht fort: Die Partner eines Partners bleiben außen vor."
+SKILL_54_NAME,Honorable Citizen,Ehrbarer Bürger
+SKILL_54_DESC,"[i]Rob a beggar and the street forgets by morning. Rob a merchant and the whole town keeps the account. — Proverb of the market towns[/i]
+
+When goods of yours spill on the ground, whoever takes them loses more honor: the contents of your destroyed chests, crafting stations, breeding farms and incubators, the till of your auction house, and a parcel you sent whose sealed sack was broken open.
++20% honor loss per level, from +20% at Lv. 1 to +100% at Lv. 5.","[i]Bestiehl einen Bettler, und die Straße hat es bis zum Morgen vergessen. Bestiehl einen Händler, und die ganze Stadt führt Buch darüber. — Sprichwort der Marktstädte[/i]
+
+Fallen deine Waren zu Boden, verliert mehr Ehre, wer sie nimmt: der Inhalt deiner zerstörten Truhen, Werkstationen, Zuchtfarmen und Brutkästen, die Kasse deines Auktionshauses und ein Paket von dir, dessen versiegelter Sack aufgebrochen wurde.
++20 % Ehrverlust je Stufe, von +20 % auf Stufe 1 bis +100 % auf Stufe 5."
+SKILL_55_NAME,Spell Training,Zauberschulung
+SKILL_55_DESC,"[i]The Sage reads the scroll aloud, slowly, again and again, until the words settle in the bestia's mind - or crumble to ash on the page.[/i]
+
+Teaches the attack on a spell scroll to one of your own bestias, at the scroll's level. The bestia's level must be at least the attack's level, and it must not know the attack at that level already. The scroll is spent, also when the training fails.
+Chance: the base chance by attack level, +10% per skill level (from +10% at Lv. 1 to +50% at Lv. 5).
+[table=2]
+[cell][b]Attack level[/b][/cell][cell][b]Base chance[/b][/cell]
+[cell]up to 20[/cell][cell]80%[/cell]
+[cell]21-40[/cell][cell]70%[/cell]
+[cell]41-60[/cell][cell]60%[/cell]
+[cell]61-80[/cell][cell]50%[/cell]
+[cell]81-90[/cell][cell]10%[/cell]
+[cell]91-100[/cell][cell]-20%[/cell]
+[cell]above 100[/cell][cell]-40%[/cell]
+[/table]
+An attack's level is the bestia level at which it is learned.","[i]Der Weise liest die Rolle laut vor, langsam, wieder und wieder, bis sich die Worte im Geist der Bestie festsetzen - oder auf dem Blatt zu Asche zerfallen.[/i]
+
+Lehrt eine deiner eigenen Bestien den Angriff auf einer Zauberrolle, auf der Stufe der Rolle. Die Stufe der Bestie muss mindestens die Stufe des Angriffs sein, und sie darf den Angriff auf dieser Stufe noch nicht kennen. Die Rolle ist verbraucht, auch wenn die Schulung misslingt.
+Chance: die Grundchance nach Angriffsstufe, +10 % je Fertigkeitsstufe (von +10 % auf Stufe 1 bis +50 % auf Stufe 5).
+[table=2]
+[cell][b]Angriffsstufe[/b][/cell][cell][b]Grundchance[/b][/cell]
+[cell]bis 20[/cell][cell]80 %[/cell]
+[cell]21-40[/cell][cell]70 %[/cell]
+[cell]41-60[/cell][cell]60 %[/cell]
+[cell]61-80[/cell][cell]50 %[/cell]
+[cell]81-90[/cell][cell]10 %[/cell]
+[cell]91-100[/cell][cell]-20 %[/cell]
+[cell]über 100[/cell][cell]-40 %[/cell]
+[/table]
+Die Stufe eines Angriffs ist die Bestienstufe, auf der er erlernt wird."
+SKILL_56_NAME,Free Cast,Freies Wirken
+SKILL_56_DESC,"[i]The incantation flows on while the feet keep walking, as easily as humming a tune on the road.[/i]
+
+Lets you walk while casting instead of breaking the cast, and gives a hit a chance not to break it. A channelled skill still breaks when you move.
+[table=3]
+[cell][b]Lv.[/b][/cell][cell][b]Walking speed kept[/b][/cell][cell][b]Hit does not break the cast[/b][/cell]
+[cell]1[/cell][cell]20%[/cell][cell]10%[/cell]
+[cell]2[/cell][cell]40%[/cell][cell]20%[/cell]
+[cell]3[/cell][cell]60%[/cell][cell]30%[/cell]
+[cell]4[/cell][cell]80%[/cell][cell]40%[/cell]
+[cell]5[/cell][cell]100%[/cell][cell]50%[/cell]
+[/table]","[i]Die Beschwörung fließt weiter, während die Füße weitergehen, so leicht, wie man unterwegs eine Melodie summt.[/i]
+
+Erlaubt dir, beim Wirken zu gehen, ohne es abzubrechen, und gibt einem Treffer eine Chance, es nicht zu unterbrechen. Eine kanalisierte Fertigkeit bricht weiterhin ab, wenn du dich bewegst.
+[table=3]
+[cell][b]St.[/b][/cell][cell][b]Behaltene Gehgeschwindigkeit[/b][/cell][cell][b]Treffer unterbricht nicht[/b][/cell]
+[cell]1[/cell][cell]20 %[/cell][cell]10 %[/cell]
+[cell]2[/cell][cell]40 %[/cell][cell]20 %[/cell]
+[cell]3[/cell][cell]60 %[/cell][cell]30 %[/cell]
+[cell]4[/cell][cell]80 %[/cell][cell]40 %[/cell]
+[cell]5[/cell][cell]100 %[/cell][cell]50 %[/cell]
+[/table]"
+SKILL_57_NAME,Scry,Fernsicht
+SKILL_57_DESC,"[i]The Sage's eyes glaze over, and far away a hidden eye opens over a valley the body has never walked.[/i]
+
+Looks at a far place for 20 s: any spot covered by a chart in your bag, or wherever a party member who is playing stands. View radius 20 m per level, from 20 m at Lv. 1 to 100 m at Lv. 5.
+The sight can open off target, up to 500 m away: the further the spot, the more restless the mana and the nearer an open rift, the more it drifts, unless your Potency is strong enough.
+Your body stays in a trance. Any action, any hit, or casting Scry again calls the sight back. While it lasts you speak where you look. The far eye is hidden: Ruwach uncovers it, and a Dispel on it ends the sight. Warp Portal can mark the spot you look at.","[i]Der Blick des Weisen wird glasig, und weit entfernt öffnet sich ein verborgenes Auge über einem Tal, das sein Körper nie betreten hat.[/i]
+
+Blickt 20 s lang an einen fernen Ort: an jede Stelle, die eine Karte in deiner Tasche abdeckt, oder dorthin, wo ein spielendes Gruppenmitglied steht. Sichtradius 20 m je Stufe, von 20 m auf Stufe 1 bis 100 m auf Stufe 5.
+Die Sicht kann bis zu 500 m neben dem Ziel aufgehen: Je weiter die Stelle, je unruhiger das Mana und je näher ein offener Riss, desto mehr weicht sie ab, sofern deine Potenz nicht stark genug ist.
+Dein Körper verharrt in Trance. Jede Handlung, jeder Treffer oder erneutes Wirken von Fernsicht ruft die Sicht zurück. Solange sie anhält, sprichst du dort, wo du hinsiehst. Das ferne Auge ist verborgen: Ruwach deckt es auf, und eine Entzauberung darauf beendet die Sicht. Warpportal kann die Stelle markieren, die du ansiehst."
+SKILL_58_NAME,Dispel,Entzauberung
+SKILL_58_DESC,"[i]One sharp word, and every glamour and curse on the target comes apart like wet paper.[/i]
+
+Rolls once for every buff and debuff on the target and removes each roll that succeeds. Base chance 50% + 10% per level, from 60% at Lv. 1 to 100% at Lv. 5.
+Against an effect cast with a higher Potency than yours, the chance shrinks by the ratio of the two. Some effects cannot be dispelled at all.
+Also breaks a Spell Binding that Magic Sense showed, the enchantments of an item lying on the ground, and the eye of a Scry once Ruwach has uncovered it. Consumes a Yellow Mana Crystal.","[i]Ein scharfes Wort, und jeder Zauberglanz und jeder Fluch auf dem Ziel zerfällt wie nasses Papier.[/i]
+
+Würfelt einmal für jede Stärkung und Schwächung auf dem Ziel und entfernt jede, bei der der Wurf gelingt. Grundchance 50 % + 10 % je Stufe, von 60 % auf Stufe 1 bis 100 % auf Stufe 5.
+Gegen einen Effekt, der mit höherer Potenz als deiner gewirkt wurde, sinkt die Chance im Verhältnis der beiden. Manche Effekte lassen sich gar nicht entzaubern.
+Bricht außerdem eine Zauberbindung, die Magiegespür gezeigt hat, die Verzauberungen eines Gegenstands am Boden und das Auge einer Fernsicht, sobald Ruwach es aufgedeckt hat. Verbraucht einen Gelben Manakristall."
+SKILL_59_NAME,Magic Rod,Magiestab
+SKILL_59_DESC,"[i]A raised palm, a ripple in the air, and the incoming spell folds into the caster's hand as harmless warmth.[/i]
+
+Raises a ward on yourself. The next hostile magic spell that targets you is caught whole, damage and curses alike, and part of its mana cost comes back to you. The catch ends the ward. Spells aimed at the ground and physical attacks pass through.
+Lv. 1: lasts 10 s, 50% of the spell's mana cost back
+Lv. 2: lasts 15 s, 75% back
+Lv. 3: lasts 20 s, 100% back","[i]Eine erhobene Handfläche, ein Kräuseln in der Luft, und der heranfliegende Zauber faltet sich als harmlose Wärme in die Hand des Wirkenden.[/i]
+
+Errichtet einen Schutz auf dir selbst. Der nächste feindliche magische Zauber, der dich als Ziel hat, wird ganz abgefangen, Schaden wie Flüche, und ein Teil seiner Manakosten kommt zu dir zurück. Das Abfangen beendet den Schutz. Auf den Boden gezielte Zauber und physische Angriffe gehen hindurch.
+Stufe 1: hält 10 s, 50 % der Manakosten des Zaubers zurück
+Stufe 2: hält 15 s, 75 % zurück
+Stufe 3: hält 20 s, 100 % zurück"
+SKILL_60_NAME,Mana Drain,Manaentzug
+SKILL_60_DESC,"[i]Faint blue threads pull loose from every foe nearby and wind slowly into the Sage's own chest.[/i]
+
+Every second, each creature or player within range that is not allied with you loses a share of its max mana to you. The share is rounded down.
+Lv. 1: 2 m, 1% per second, for 10 s
+Lv. 2: 4 m, 2% per second, for 20 s
+Lv. 3: 6 m, 3% per second, for 30 s","[i]Feine blaue Fäden lösen sich von jedem Feind ringsum und winden sich langsam in die Brust des Weisen.[/i]
+
+Jede Sekunde verliert jedes Wesen und jeder Spieler in Reichweite, der nicht mit dir verbündet ist, einen Anteil seines maximalen Manas an dich. Der Anteil wird abgerundet.
+Stufe 1: 2 m, 1 % je Sekunde, 10 s lang
+Stufe 2: 4 m, 2 % je Sekunde, 20 s lang
+Stufe 3: 6 m, 3 % je Sekunde, 30 s lang"
+SKILL_61_NAME,Land Protector,Landschutz
+SKILL_61_DESC,"[i]The Sage traces a square of holy sigils, and the ground inside refuses to listen to anyone else's magic.[/i]
+
+Wards a square of ground. A skill aimed at a spot inside it fails before anything is paid, unless its caster wins a Potency contest against the ward: an equal Potency gets through half the time, a lead of 25 always. The ward holds against friend and foe, you included. Fields already there stay.
+Lv. 1: radius 3 m (a 7 × 7 square), lasts 15 s
+Lv. 2: radius 4 m, lasts 25 s
+Lv. 3: radius 5 m, lasts 35 s","[i]Der Weise zeichnet ein Viereck heiliger Siegelzeichen, und der Boden darin weigert sich, auf fremde Magie zu hören.[/i]
+
+Schützt ein Viereck Boden. Eine Fertigkeit, die auf eine Stelle darin zielt, misslingt, bevor etwas bezahlt wird, außer ihr Wirkender gewinnt einen Potenz-Wettstreit gegen den Schutz: Bei gleicher Potenz kommt sie in der Hälfte der Fälle durch, mit 25 Vorsprung immer. Der Schutz gilt für Freund und Feind, auch für dich. Bereits liegende Felder bleiben.
+Stufe 1: Radius 3 m (ein Viereck von 7 × 7), hält 15 s
+Stufe 2: Radius 4 m, hält 25 s
+Stufe 3: Radius 5 m, hält 35 s"
+SKILL_62_NAME,Spell Inscription,Zauberinschrift
+SKILL_62_DESC,"[i]The Sage draws the spell out of the bestia's memory thread by thread and lays it down in ink - delicate work that can tear the mind apart.[/i]
+
+Copies an attack one of your own bestias knows onto a new spell scroll, at the level the bestia knows it. The bestia keeps the attack. Read from the bag, the scroll casts the attack once with the reader's stats and no cost; Spell Training teaches it to another bestia. Consumes a Blank Spell Scroll, also when it fails.
+Chance: the base chance by attack level as for Spell Training, +10% per skill level (from +10% at Lv. 1 to +50% at Lv. 5), + INT / 2 + WIL / 4 points of the Sage.
+When it fails, the bestia's mind breaks half the time: the bestia is lost for good, and its bag goes to you.","[i]Der Weise zieht den Zauber Faden um Faden aus dem Gedächtnis der Bestie und legt ihn in Tinte nieder - eine feine Arbeit, die den Geist zerreißen kann.[/i]
+
+Kopiert einen Angriff, den eine deiner eigenen Bestien kennt, auf eine neue Zauberrolle, auf der Stufe, auf der die Bestie ihn kennt. Die Bestie behält den Angriff. Aus der Tasche gelesen, wirkt die Rolle den Angriff einmal mit den Werten des Lesers und ohne Kosten; Zauberschulung lehrt ihn eine andere Bestie. Verbraucht eine leere Zauberrolle, auch wenn es misslingt.
+Chance: die Grundchance nach Angriffsstufe wie bei Zauberschulung, +10 % je Fertigkeitsstufe (von +10 % auf Stufe 1 bis +50 % auf Stufe 5), + INT / 2 + WIL / 4 Punkte des Weisen.
+Misslingt es, zerbricht der Geist der Bestie in der Hälfte der Fälle: Die Bestie ist für immer verloren, und ihre Tasche geht an dich."
+SKILL_63_NAME,Spell Binding,Zauberbindung
+SKILL_63_DESC,"[i]The scroll burns away and leaves only a faint glyph on the ground, waiting patiently for the wrong step.[/i]
+
+Binds the attack on a spell scroll in your bag to the spot you aim at, or to an item you carry or wear that does not stack. You pick a trigger and who may set it off: foes, allies, anyone but you, or wild bestias only. It fires once, with your stats as they were when you bound it, wherever you are, and tells you who set it off. The scroll is spent.
+[table=4]
+[cell][b]Lv.[/b][/cell][cell][b]Bindings[/b][/cell][cell][b]Strongest attack[/b][/cell][cell][b]New triggers[/b][/cell]
+[cell]1[/cell][cell]1[/cell][cell]level 20[/cell][cell]steps on it[/cell]
+[cell]2[/cell][cell]2[/cell][cell]level 40[/cell][cell]comes within 5 m[/cell]
+[cell]3[/cell][cell]3[/cell][cell]level 60[/cell][cell]after a delay of 5 to 300 s, at a target within 5 m[/cell]
+[cell]4[/cell][cell]4[/cell][cell]level 80[/cell][cell]items: the holder is struck, the holder strikes[/cell]
+[cell]5[/cell][cell]5[/cell][cell]any[/cell][cell]items: a hit takes the holder below 30% HP, a stranger picks it up[/cell]
+[/table]
+A new binding past your limit replaces your oldest. A helpful spell bound to low HP goes to the holder. A bound spot shows only to you; Magic Sense finds it, and Dispel can break it. You can release a binding of your own at any time.","[i]Die Rolle verbrennt und hinterlässt nur eine schwache Glyphe am Boden, die geduldig auf den falschen Schritt wartet.[/i]
+
+Bindet den Angriff einer Zauberrolle aus deiner Tasche an die Stelle, auf die du zielst, oder an einen nicht stapelbaren Gegenstand, den du trägst oder angelegt hast. Du wählst einen Auslöser und wer ihn auslösen darf: Feinde, Verbündete, alle außer dir oder nur wilde Bestien. Sie löst einmal aus, mit deinen Werten vom Zeitpunkt des Bindens, wo immer du bist, und verrät dir, wer sie ausgelöst hat. Die Rolle ist verbraucht.
+[table=4]
+[cell][b]St.[/b][/cell][cell][b]Bindungen[/b][/cell][cell][b]Stärkster Angriff[/b][/cell][cell][b]Neue Auslöser[/b][/cell]
+[cell]1[/cell][cell]1[/cell][cell]Stufe 20[/cell][cell]tritt darauf[/cell]
+[cell]2[/cell][cell]2[/cell][cell]Stufe 40[/cell][cell]kommt auf 5 m heran[/cell]
+[cell]3[/cell][cell]3[/cell][cell]Stufe 60[/cell][cell]nach 5 bis 300 s, auf ein Ziel im Umkreis von 5 m[/cell]
+[cell]4[/cell][cell]4[/cell][cell]Stufe 80[/cell][cell]Gegenstände: Träger wird getroffen, Träger schlägt zu[/cell]
+[cell]5[/cell][cell]5[/cell][cell]jeder[/cell][cell]Gegenstände: ein Treffer bringt den Träger unter 30 % HP, ein Fremder hebt ihn auf[/cell]
+[/table]
+Eine neue Bindung über deiner Grenze ersetzt deine älteste. Ein hilfreicher Zauber, an niedrige HP gebunden, geht an den Träger. Eine gebundene Stelle siehst nur du; Magiegespür findet sie, und Entzauberung kann sie brechen. Eigene Bindungen kannst du jederzeit lösen."
+SKILL_64_NAME,Teleport,Teleportation
+SKILL_64_DESC,"[i]A flash, a smell of ozone, and the spot where the Sage stood is empty.[/i]
+
+Takes you and your own bestias within 10 m away. Consumes a Teleport Rune.
+Lv. 1: a random spot within 150 m
+Lv. 2: your save point
+Whoever was teleported cannot be teleported by this skill again for 5 min.","[i]Ein Blitz, ein Geruch nach Gewitterluft, und die Stelle, an der der Weise stand, ist leer.[/i]
+
+Bringt dich und deine eigenen Bestien im Umkreis von 10 m fort. Verbraucht eine Teleportrune.
+Stufe 1: eine zufällige Stelle im Umkreis von 150 m
+Stufe 2: dein Speicherpunkt
+Wer teleportiert wurde, kann 5 min lang nicht erneut durch diese Fertigkeit teleportiert werden."
+SKILL_65_NAME,Warp Portal,Warpportal
+SKILL_65_DESC,"[i]The air splits along a seam of light, and through the gap blows the wind of somewhere else entirely.[/i]
+
+Marking a spot is free and needs no cast: it saves where you stand, or the spot your open Scry looks at. You keep one spot per level; a new one replaces the oldest.
+Casting opens a portal where you aim, to your save point or to one of your marked spots. It stands for 30 s and lets 2 bodies per level pass, in either direction: 2 at Lv. 1, 10 at Lv. 5. Anyone may step through. Consumes a Portal Rune.
+A portal to a marked spot can open off the mark, up to 1.5 km away: the further the spot, the more restless the mana and the nearer an open rift, the more it drifts, unless your Potency is strong enough. It always opens on dry ground, and you are told when it lands 5 m or more off.","[i]Die Luft reißt entlang einer Naht aus Licht auf, und durch den Spalt weht der Wind eines ganz anderen Ortes.[/i]
+
+Eine Stelle zu markieren ist kostenlos und braucht kein Wirken: Es speichert, wo du stehst, oder die Stelle, die deine offene Fernsicht ansieht. Du behältst eine Stelle je Stufe; eine neue ersetzt die älteste.
+Das Wirken öffnet ein Portal, wohin du zielst, zu deinem Speicherpunkt oder zu einer deiner markierten Stellen. Es steht 30 s und lässt 2 Körper je Stufe durch, in beide Richtungen: 2 auf Stufe 1, 10 auf Stufe 5. Jeder darf hindurchtreten. Verbraucht eine Portalrune.
+Ein Portal zu einer markierten Stelle kann neben der Markierung aufgehen, bis zu 1,5 km entfernt: Je weiter die Stelle, je unruhiger das Mana und je näher ein offener Riss, desto mehr weicht es ab, sofern deine Potenz nicht stark genug ist. Es öffnet sich immer auf trockenem Boden, und du erfährst es, wenn es 5 m oder mehr danebenliegt."
+SKILL_66_NAME,Endow,Elementarweihe
+SKILL_66_DESC,"[i]Flame, tide, gale or stone crawls up the blade at the Sage's word and settles there, humming.[/i]
+
+Gives an ally's weapon the element you pick, Fire, Water, Wind or Earth, and +5% ATK per level. Plain melee strikes hit with that element; ranged shots and elemental skills keep their own.
+The endow binds to the weapon in hand and stays with it; an ally without a weapon carries it on the body. It replaces Aspersio and an earlier Endow. Consumes a Blue Mana Crystal.
+Lv. 1: +5% ATK for 60 s
+Lv. 2: +10% ATK for 120 s
+Lv. 3: +15% ATK for 180 s","[i]Flamme, Flut, Sturm oder Stein kriecht auf das Wort des Weisen die Klinge hinauf und setzt sich dort summend fest.[/i]
+
+Verleiht der Waffe eines Verbündeten das gewählte Element, Feuer, Wasser, Wind oder Erde, und +5 % ATK je Stufe. Einfache Nahkampfschläge treffen mit diesem Element; Fernkampfschüsse und elementare Fertigkeiten behalten ihr eigenes.
+Die Weihe haftet an der Waffe in der Hand und bleibt bei ihr; ein Verbündeter ohne Waffe trägt sie am Körper. Sie ersetzt Aspersio und eine frühere Elementarweihe. Verbraucht einen Blauen Manakristall.
+Stufe 1: +5 % ATK für 60 s
+Stufe 2: +10 % ATK für 120 s
+Stufe 3: +15 % ATK für 180 s"
 SKILL_67_NAME,Suffragium,Suffragium
 SKILL_67_DESC,"[i]The Priest lays two fingers on an ally's brow and murmurs a short prayer, and the next spell rises to their lips already half-formed.[/i]
 
@@ -710,176 +1018,468 @@ Hüllt den Anwender für 5 min in einen Schild, der den Schaden jedes Schlags un
 Stufe 1: -10 % erlittener Schaden
 Stufe 2: -20 % erlittener Schaden
 Stufe 3: -30 % erlittener Schaden"
-SKILL_87_NAME,Ice Bolt,
-SKILL_87_DESC,"A shard of hardened cold flung at a single target - the water-elemental counterpart to
-Fire Bolt.
+SKILL_87_NAME,Ice Bolt,Eisbolzen
+SKILL_87_DESC,"[i]Frost gathers on the fingertips and leaves them as one shard of ice, whistling as it flies.[/i]
 
-`+20%/lv` MATK
-`-0.2s/lv` cast time",
-SKILL_88_NAME,Thunder Bolt,
-SKILL_88_DESC,"A crack of lightning called down onto a single target - the wind-elemental counterpart to
-Fire Bolt.
+Strikes one target with a magic bolt. Needs line of sight.
+[table=3]
+[cell][b]Lv.[/b][/cell][cell][b]Damage[/b][/cell][cell][b]Cast time[/b][/cell]
+[cell]1[/cell][cell]120% MATK[/cell][cell]1.8 s[/cell]
+[cell]2[/cell][cell]140% MATK[/cell][cell]1.6 s[/cell]
+[cell]3[/cell][cell]160% MATK[/cell][cell]1.4 s[/cell]
+[cell]4[/cell][cell]180% MATK[/cell][cell]1.2 s[/cell]
+[cell]5[/cell][cell]200% MATK[/cell][cell]1.0 s[/cell]
+[/table]
+MATK includes the weapon's MATK. The element table, the target's elemental resistance and its MDEF reduce the damage, never below 1. A target that this element heals is healed instead.","[i]Frost sammelt sich an den Fingerspitzen und verlässt sie als einzelner Eissplitter, der pfeifend durch die Luft schneidet.[/i]
 
-`+20%/lv` MATK
-`-0.2s/lv` cast time",
-SKILL_89_NAME,Earth Spike,
-SKILL_89_DESC,"A jagged spar of stone erupts beneath a single target - the earth-elemental counterpart to
-Fire Bolt.
+Trifft ein Ziel mit einem magischen Bolzen. Braucht freie Sicht.
+[table=3]
+[cell][b]St.[/b][/cell][cell][b]Schaden[/b][/cell][cell][b]Wirkzeit[/b][/cell]
+[cell]1[/cell][cell]120 % MATK[/cell][cell]1,8 s[/cell]
+[cell]2[/cell][cell]140 % MATK[/cell][cell]1,6 s[/cell]
+[cell]3[/cell][cell]160 % MATK[/cell][cell]1,4 s[/cell]
+[cell]4[/cell][cell]180 % MATK[/cell][cell]1,2 s[/cell]
+[cell]5[/cell][cell]200 % MATK[/cell][cell]1,0 s[/cell]
+[/table]
+Die MATK der Waffe zählt mit. Elementtabelle, Elementresistenz des Ziels und seine MDEF mindern den Schaden, nie unter 1. Ein Ziel, das dieses Element heilt, wird stattdessen geheilt."
+SKILL_88_NAME,Thunder Bolt,Blitzbolzen
+SKILL_88_DESC,"[i]The air tightens, every hair stands on end, and a white crack of lightning drops onto the target.[/i]
 
-`+20%/lv` MATK
-`-0.2s/lv` cast time",
-SKILL_90_NAME,Arcane Mastery,
-SKILL_90_DESC,"A deeper communion with raw mana beyond the elements, sharpening the spells that draw on
-it: Soul Break's damage and the magic attack Mindbreak gives.
+Strikes one target with a magic bolt. Needs line of sight.
+[table=3]
+[cell][b]Lv.[/b][/cell][cell][b]Damage[/b][/cell][cell][b]Cast time[/b][/cell]
+[cell]1[/cell][cell]120% MATK[/cell][cell]1.8 s[/cell]
+[cell]2[/cell][cell]140% MATK[/cell][cell]1.6 s[/cell]
+[cell]3[/cell][cell]160% MATK[/cell][cell]1.4 s[/cell]
+[cell]4[/cell][cell]180% MATK[/cell][cell]1.2 s[/cell]
+[cell]5[/cell][cell]200% MATK[/cell][cell]1.0 s[/cell]
+[/table]
+MATK includes the weapon's MATK. The element table, the target's elemental resistance and its MDEF reduce the damage, never below 1. A target that this element heals is healed instead.","[i]Die Luft spannt sich, jedes Haar stellt sich auf, und ein weißer Blitz kracht auf das Ziel herab.[/i]
 
-`+10%/lv` raw-mana power, from 5% at Lv.1",
-SKILL_91_NAME,Safety Wall,
-SKILL_91_DESC,"Conjures a barrier of solidified mana on one tile. It shields every ally standing on it
-from melee strikes and projectiles until it has absorbed enough hits or its time runs out.
-Spells pass through. Cooldown 10s.
+Trifft ein Ziel mit einem magischen Bolzen. Braucht freie Sicht.
+[table=3]
+[cell][b]St.[/b][/cell][cell][b]Schaden[/b][/cell][cell][b]Wirkzeit[/b][/cell]
+[cell]1[/cell][cell]120 % MATK[/cell][cell]1,8 s[/cell]
+[cell]2[/cell][cell]140 % MATK[/cell][cell]1,6 s[/cell]
+[cell]3[/cell][cell]160 % MATK[/cell][cell]1,4 s[/cell]
+[cell]4[/cell][cell]180 % MATK[/cell][cell]1,2 s[/cell]
+[cell]5[/cell][cell]200 % MATK[/cell][cell]1,0 s[/cell]
+[/table]
+Die MATK der Waffe zählt mit. Elementtabelle, Elementresistenz des Ziels und seine MDEF mindern den Schaden, nie unter 1. Ein Ziel, das dieses Element heilt, wird stattdessen geheilt."
+SKILL_89_NAME,Earth Spike,Erdstachel
+SKILL_89_DESC,"[i]Stone remembers being a mountain. For a heartbeat it rises under the target as a jagged spar.[/i]
 
-`+4/lv` hits absorbed, from 2 at Lv.1
-`+16s/lv` duration, from 20s at Lv.1",
-SKILL_92_NAME,Stone Curse,
-SKILL_92_DESC,"Encases a target in stone. It applies Stoning, which turns into Stone after 10s unless it
-is cured first. Consumes a Red Mana Crystal. Cooldown 15s.
+Strikes one target with a magic bolt. Needs line of sight.
+[table=3]
+[cell][b]Lv.[/b][/cell][cell][b]Damage[/b][/cell][cell][b]Cast time[/b][/cell]
+[cell]1[/cell][cell]120% MATK[/cell][cell]1.8 s[/cell]
+[cell]2[/cell][cell]140% MATK[/cell][cell]1.6 s[/cell]
+[cell]3[/cell][cell]160% MATK[/cell][cell]1.4 s[/cell]
+[cell]4[/cell][cell]180% MATK[/cell][cell]1.2 s[/cell]
+[cell]5[/cell][cell]200% MATK[/cell][cell]1.0 s[/cell]
+[/table]
+MATK includes the weapon's MATK. The element table, the target's elemental resistance and its MDEF reduce the damage, never below 1. A target that this element heals is healed instead.","[i]Stein erinnert sich daran, ein Berg gewesen zu sein. Einen Herzschlag lang bricht er unter dem Ziel als gezackter Dorn hervor.[/i]
 
-`+20%/lv` chance, from 20% at Lv.1
-`+15s/lv` Stone duration, from 15s at Lv.1",
-SKILL_93_NAME,Suppress Magic,
-SKILL_93_DESC,"A ward of counter-mana thrown over a target mid-incantation. If it takes hold, it breaks
-the spell being woven and leaves the target Silenced. Cooldown 20s.
+Trifft ein Ziel mit einem magischen Bolzen. Braucht freie Sicht.
+[table=3]
+[cell][b]St.[/b][/cell][cell][b]Schaden[/b][/cell][cell][b]Wirkzeit[/b][/cell]
+[cell]1[/cell][cell]120 % MATK[/cell][cell]1,8 s[/cell]
+[cell]2[/cell][cell]140 % MATK[/cell][cell]1,6 s[/cell]
+[cell]3[/cell][cell]160 % MATK[/cell][cell]1,4 s[/cell]
+[cell]4[/cell][cell]180 % MATK[/cell][cell]1,2 s[/cell]
+[cell]5[/cell][cell]200 % MATK[/cell][cell]1,0 s[/cell]
+[/table]
+Die MATK der Waffe zählt mit. Elementtabelle, Elementresistenz des Ziels und seine MDEF mindern den Schaden, nie unter 1. Ein Ziel, das dieses Element heilt, wird stattdessen geheilt."
+SKILL_90_NAME,Arcane Mastery,Arkane Meisterschaft
+SKILL_90_DESC,"[i]Fire, water, wind and earth are only the clothes that mana wears. Learn to touch it bare, and the clothes stop mattering. — Archmage Severin Dahl, On the Undressed Flame[/i]
 
-`+20%/lv` chance, from 20% at Lv.1
-`+2s/lv` silence, from 3s at Lv.1",
-SKILL_94_NAME,Fire Wall,
-SKILL_94_DESC,"Conjures a wall of roaring flame three tiles long for 20s, across the line of the cast.
-Twice a second it burns every foe on it and shoves it back the way it came. Cooldown 10s.
+Passive. Raises the damage of Soul Break and the MATK bonus that Mindbreak gives.
+Lv. 1: +5%
+Lv. 2: +15%
+Lv. 3: +25%
+The bonus multiplies: Mindbreak Lv. 3 with Arcane Mastery Lv. 3 gives +125% MATK instead of +100%.","[i]Feuer, Wasser, Wind und Erde sind nur die Kleider, die das Mana trägt. Lerne es nackt zu berühren, und die Kleider zählen nicht mehr. — Erzmagier Severin Dahl, Von der entkleideten Flamme[/i]
 
-`+20%/lv` MATK per tick, from 110% at Lv.1
-`+1m/lv` knockback, from 1m at Lv.1",
-SKILL_95_NAME,Meteor Storm,
-SKILL_95_DESC,"Calls down a rain of blazing meteors onto a 7m area for 10s. Each one falls at random
-and burns every foe within 3m of where it lands. Cooldown 30s.
+Passiv. Erhöht den Schaden von Seelenbruch und den MATK-Bonus, den Geistbruch verleiht.
+Stufe 1: +5 %
+Stufe 2: +15 %
+Stufe 3: +25 %
+Der Bonus wird multipliziert: Geistbruch Stufe 3 mit Arkaner Meisterschaft Stufe 3 gibt +125 % MATK statt +100 %."
+SKILL_91_NAME,Safety Wall,Schutzwall
+SKILL_91_DESC,"[i]A column of pale, glassy mana rises from the ground, and steel rings off it like a struck bell.[/i]
 
-`+20%/lv` MATK per meteor, from 110% at Lv.1
-`+2/lv` meteors, from 3 at Lv.1",
-SKILL_96_NAME,Storm Gust,
-SKILL_96_DESC,"A freezing gale that batters a 9m area with a wave of ice every second for 10s. Each wave
-can freeze the foes it hits. Cooldown 25s.
+Raises a wall of mana on one tile. Every ally standing on it, masters and their bestias, is shielded: each melee or ranged physical blow against them is stopped completely and uses up one of the wall's hits. Spells pass through. When the hits run out or the time ends, the wall breaks.
+Lv. 1: 2 hits, 20 s
+Lv. 2: 6 hits, 36 s
+Lv. 3: 10 hits, 52 s
+Everyone on the tile shares the one count.","[i]Eine Säule aus blassem, gläsernem Mana steigt aus dem Boden, und Stahl prallt klingend von ihr ab wie von einer Glocke.[/i]
 
-`+16%/lv` MATK per wave, from 108% at Lv.1
-`+10%/lv` freeze chance per wave, from 5% at Lv.1",
-SKILL_97_NAME,Frost Nova,
-SKILL_97_DESC,"A burst of subzero cold erupts outward from the caster. It does no harm, but may freeze
-every foe it reaches. Cooldown 15s.
+Errichtet auf einem Feld eine Wand aus Mana. Jeder Verbündete darauf, Meister wie ihre Bestien, ist geschützt: Jeder physische Nah- oder Fernkampftreffer gegen ihn wird ganz abgefangen und verbraucht einen Treffer der Wand. Zauber gehen hindurch. Sind die Treffer aufgebraucht oder ist die Zeit um, bricht die Wand.
+Stufe 1: 2 Treffer, 20 s
+Stufe 2: 6 Treffer, 36 s
+Stufe 3: 10 Treffer, 52 s
+Alle auf dem Feld teilen sich denselben Zähler."
+SKILL_92_NAME,Stone Curse,Steinfluch
+SKILL_92_DESC,"[i]Grey creeps up from the feet, slow as frost on a window, until the skin is cold and hard and still.[/i]
 
-`+2m/lv` radius, from 2m at Lv.1
-`+20%/lv` freeze chance, from 15% at Lv.1",
-SKILL_98_NAME,Quagmire,
-SKILL_98_DESC,"Turns a 5m patch of ground into clinging mud for 30s. It strips AGI-increasing buffs from
-the foes in it and drags down their AGI and DEX, at most 25% against Masters and their
-Bestias and 50% against wild Bestias. Cooldown 20s.
+Tries to put Stoning on one target. Stoning lasts 10 s: the target can still act, and a cure in that time saves it. When it runs out, the target turns to Stone. It cannot move or act, counts as Earth and has +90% DEF, and a blow does not break the stone.
+Lv. 1: 20% chance, Stone for 15 s
+Lv. 2: 40% chance, Stone for 30 s
+Lv. 3: 60% chance, Stone for 45 s
+The target's WIL and INT lower the chance. Consumes one Red Mana Crystal, whether the curse takes hold or not.","[i]Grau kriecht von den Füßen herauf, langsam wie Frost auf einer Fensterscheibe, bis die Haut kalt, hart und reglos ist.[/i]
 
-`-20%/lv` AGI and DEX, from 10% at Lv.1",
-SKILL_99_NAME,Thunder Storm,
-SKILL_99_DESC,"Wind churns into a storm overhead for 8s, calling down lightning at random across a 5m
-area. Each strike hits every foe within 1m of it. Cooldown 20s.
+Versucht, ein Ziel mit Versteinernd zu belegen. Versteinernd hält 10 s: Das Ziel kann noch handeln, und ein Heilmittel in dieser Zeit rettet es. Läuft es ab, wird das Ziel Versteinert. Es kann sich weder bewegen noch handeln, gilt als Erde und hat +90 % DEF, und ein Treffer bricht den Stein nicht.
+Stufe 1: 20 % Chance, 15 s Versteinert
+Stufe 2: 40 % Chance, 30 s Versteinert
+Stufe 3: 60 % Chance, 45 s Versteinert
+WIL und INT des Ziels senken die Chance. Verbraucht einen Roten Manakristall, ob der Fluch wirkt oder nicht."
+SKILL_93_NAME,Suppress Magic,Magieunterdrückung
+SKILL_93_DESC,"[i]A knot of counter-mana snaps shut around the half-spoken words, and the spell dies in the throat.[/i]
 
-`+20%/lv` MATK per strike, from 110% at Lv.1
-`+2/lv` strikes, from 3 at Lv.1",
-SKILL_100_NAME,Earthquake,
-SKILL_100_DESC,"Splits the ground around the caster for 8s. Every second it hits every foe standing on it.
-The ground stays split where it was cast. Cooldown 25s.
+Tries to silence one target. If it takes hold, the spell the target is casting breaks and it is Silenced: it cannot cast, but can still move and attack.
+Lv. 1: 20% chance, 3 s
+Lv. 2: 40% chance, 5 s
+Lv. 3: 60% chance, 7 s
+The target's INT and WIL lower the chance and shorten the silence.","[i]Ein Knoten aus Gegenmana zieht sich um die halb gesprochenen Worte zusammen, und der Zauber erstickt in der Kehle.[/i]
 
-`+20%/lv` MATK per tick, from 110% at Lv.1
-`+2m/lv` radius, from 2m at Lv.1",
-SKILL_101_NAME,Soul Break,
-SKILL_101_DESC,"Tears into a target with raw mana that ignores elemental resistance, ripping away part of
-its current mana. Cooldown 15s.
+Versucht, ein Ziel zum Schweigen zu bringen. Gelingt es, bricht der Zauber ab, den das Ziel gerade wirkt, und es ist Verstummt: Es kann nicht zaubern, sich aber noch bewegen und angreifen.
+Stufe 1: 20 % Chance, 3 s
+Stufe 2: 40 % Chance, 5 s
+Stufe 3: 60 % Chance, 7 s
+INT und WIL des Ziels senken die Chance und verkürzen das Verstummen."
+SKILL_94_NAME,Fire Wall,Feuerwand
+SKILL_94_DESC,"[i]Flame springs up in a straight, roaring line, and whatever tries to cross it is flung back scorched.[/i]
 
-`+40%/lv` MATK, from 20% at Lv.1
-`+10%/lv` of the target's mana drained, from 5% at Lv.1",
-SKILL_102_NAME,Mindbreak,
-SKILL_102_DESC,"Channels so much raw magic through one of the master's own Bestias for 60s that its armor
-is the first thing to give: magic attack rises and soft magic defense falls. Arcane Mastery
-raises the magic attack it gives. Cooldown 60s.
+Raises a wall of flame 3 tiles long for 20 s, across the line from the caster to the aimed tile. Every 0.5 s each tile burns the foe standing on it and throws it back to the side it came from.
+Lv. 1: 110% MATK per tick, knockback 1 tile
+Lv. 2: 130% MATK per tick, knockback 2 tiles
+Lv. 3: 150% MATK per tick, knockback 3 tiles
+Each hit lands like a bolt: the element table, elemental resistance and MDEF apply, and a foe the element heals is healed instead. A creature immune to knockback stays put, and a steady one above half health is pushed only half as far.","[i]Flammen schießen in einer geraden, tosenden Linie empor, und wer sie zu überqueren versucht, wird versengt zurückgeschleudert.[/i]
 
-`+40%/lv` MATK, from 20% at Lv.1
-`-40%/lv` SMDEF, from 20% at Lv.1",
-SKILL_103_NAME,Strip Equipment,
-SKILL_103_DESC,"Knocks a random piece of equipment off the target and keeps its slot empty for a while.
-Accessories cannot be stripped. Stripping a dual wielder's weapon or shield takes both
-weapons. A monster with no gear loses 25% of its ATK or DEF for that time instead. Fails
-against Equipment Coating. Cooldown 12s.
+Errichtet für 20 s eine 3 Felder lange Feuerwand quer zur Linie vom Zaubernden zum Zielfeld. Alle 0,5 s verbrennt jedes Feld den Gegner darauf und wirft ihn auf die Seite zurück, von der er kam.
+Stufe 1: 110 % MATK je Tick, 1 Feld Rückstoß
+Stufe 2: 130 % MATK je Tick, 2 Felder Rückstoß
+Stufe 3: 150 % MATK je Tick, 3 Felder Rückstoß
+Jeder Treffer wirkt wie ein Bolzen: Elementtabelle, Elementresistenz und MDEF zählen, und einen Gegner, den das Element heilt, heilt er stattdessen. Eine gegen Rückstoß immune Kreatur bleibt stehen, eine standfeste über der Hälfte ihrer HP wird nur halb so weit gestoßen."
+SKILL_95_NAME,Meteor Storm,Meteorsturm
+SKILL_95_DESC,"[i]The sky reddens, and burning stones come down one after another, each leaving a crater of fire.[/i]
 
-`+10%/lv` strip chance, from 20% at Lv.1
-`+5s/lv` slot blocked",
-SKILL_104_NAME,Dual Wield,
-SKILL_104_DESC,"Lets the Assassin carry a one-handed weapon in each hand. Without this skill no master can
-hold a weapon in the left hand. The off-hand weapon strikes after every swing that lands,
-always for less, and swings come slower.
+Meteors fall on random spots of the aimed area, spread evenly over 10 s. Each one burns every foe within 3 tiles of where it lands.
+Lv. 1: 3 meteors, 110% MATK each
+Lv. 2: 5 meteors, 130% MATK each
+Lv. 3: 7 meteors, 150% MATK each
+Each hit lands like a bolt: the element table, elemental resistance and MDEF apply, and a foe the element heals is healed instead. Nothing behind a wall is hit.","[i]Der Himmel färbt sich rot, und brennende Steine stürzen einer nach dem anderen herab, jeder hinterlässt einen Krater aus Feuer.[/i]
 
-`+10%/lv` off-hand damage, from 30% at Lv.1
-`-5%/lv` attack speed penalty, from 25% at Lv.1",
-SKILL_105_NAME,Equipment Coating,
-SKILL_105_DESC,"A thin, oiled coating worked into everything the Assassin wears, for 10min. While it holds,
-Strip Equipment cannot take any coated piece.
+Meteore stürzen, gleichmäßig über 10 s verteilt, auf zufällige Stellen der Zielfläche. Jeder verbrennt alle Gegner im Umkreis von 3 Feldern um seinen Einschlag.
+Stufe 1: 3 Meteore, je 110 % MATK
+Stufe 2: 5 Meteore, je 130 % MATK
+Stufe 3: 7 Meteore, je 150 % MATK
+Jeder Treffer wirkt wie ein Bolzen: Elementtabelle, Elementresistenz und MDEF zählen, und einen Gegner, den das Element heilt, heilt er stattdessen. Was hinter einer Mauer steht, wird nicht getroffen."
+SKILL_96_NAME,Storm Gust,Sturmböe
+SKILL_96_DESC,"[i]A howling white gale sweeps the ground. Ice forms on armour, on fur, and on anyone too slow to leave.[/i]
 
-`-40%/lv` durability wear of the coated equipment, from 20% at Lv.1",
-SKILL_106_NAME,Hide,
-SKILL_106_DESC,"Drops the Assassin flat against whatever cover is at hand. Nothing hostile can see them
-while they stay put. Breaks on moving, attacking or casting; recast to come out. Ruwach
-always reveals. Cooldown 5s.
+A freezing gale covers the aimed area for 10 s. Every second a wave hits every foe in it and may freeze it.
+Lv. 1: 108% MATK per wave, 5% freeze chance
+Lv. 2: 124% MATK per wave, 15% freeze chance
+Lv. 3: 140% MATK per wave, 25% freeze chance
+Each hit lands like a bolt: the element table, elemental resistance and MDEF apply, and a foe the element heals is healed instead.
+Frozen lasts 4 s: the target cannot move or act, counts as Water and has +10% DEF, until the next blow shatters the ice. Fire creatures cannot be frozen. The target's VIT and WIL lower the chance.","[i]Ein heulender weißer Sturm fegt über den Boden. Eis bildet sich auf Rüstungen, auf Fell und auf jedem, der zu langsam flieht.[/i]
 
-`-0.5/lv` mana drain per second, from 3 at Lv.1
-`+10%/lv` detection resistance",
-SKILL_107_NAME,Cloak,
-SKILL_107_DESC,"What Hide is for standing still, Cloak is for walking. Still breaks on attacking or
-casting; recast to come out. Ruwach strips it outright. Cooldown 8s.
+Ein eisiger Sturm bedeckt die Zielfläche 10 s lang. Jede Sekunde trifft eine Welle alle Gegner darin und kann sie einfrieren.
+Stufe 1: 108 % MATK je Welle, 5 % Chance zu frieren
+Stufe 2: 124 % MATK je Welle, 15 % Chance zu frieren
+Stufe 3: 140 % MATK je Welle, 25 % Chance zu frieren
+Jeder Treffer wirkt wie ein Bolzen: Elementtabelle, Elementresistenz und MDEF zählen, und einen Gegner, den das Element heilt, heilt er stattdessen.
+Gefroren hält 4 s: Das Ziel kann sich weder bewegen noch handeln, gilt als Wasser und hat +10 % DEF, bis der nächste Treffer das Eis zerschlägt. Feuerkreaturen frieren nicht ein. VIT und WIL des Ziels senken die Chance."
+SKILL_97_NAME,Frost Nova,Frostnova
+SKILL_97_DESC,"[i]Cold bursts from the caster in a silent ring, and the air itself turns to rime.[/i]
 
-`+20%/lv` movement speed kept, from 50% at Lv.1
-`-1/lv` mana drain per second, from 6 at Lv.1",
-SKILL_108_NAME,Poison Research,
-SKILL_108_DESC,"A long, unhealthy familiarity with everything that should not be swallowed.
+A burst of cold around where the caster stands. It does no damage, but every foe it reaches may be Frozen.
+Lv. 1: 2 tiles around, 15% chance
+Lv. 2: 4 tiles around, 35% chance
+Lv. 3: 6 tiles around, 55% chance
+Frozen lasts 4 s: the target cannot move or act, counts as Water and has +10% DEF, until the next blow shatters the ice. Fire creatures cannot be frozen. The target's VIT and WIL lower the chance.","[i]Kälte bricht in einem lautlosen Ring aus dem Zaubernden hervor, und die Luft selbst gefriert zu Raureif.[/i]
 
-`+20%/lv` damage of the poison the Assassin's own blade leaves
-`+10%/lv` resistance to being poisoned",
-SKILL_109_NAME,Enchant Poison,
-SKILL_109_DESC,"Works a brewed poison into the edge of your own or an ally's weapon for 5min, so every
-swing that lands can leave it behind. Consumes one poison, such as Basic Poison. The poison
-decides how hard it bites.
+Ein Kälteausbruch rund um den Zaubernden. Er richtet keinen Schaden an, aber jeder Gegner, den er erreicht, kann Gefroren werden.
+Stufe 1: 2 Felder im Umkreis, 15 % Chance
+Stufe 2: 4 Felder im Umkreis, 35 % Chance
+Stufe 3: 6 Felder im Umkreis, 55 % Chance
+Gefroren hält 4 s: Das Ziel kann sich weder bewegen noch handeln, gilt als Wasser und hat +10 % DEF, bis der nächste Treffer das Eis zerschlägt. Feuerkreaturen frieren nicht ein. VIT und WIL des Ziels senken die Chance."
+SKILL_98_NAME,Quagmire,Morast
+SKILL_98_DESC,"[i]The ground softens into black, sucking mud. Every step costs twice the effort, and every hand turns clumsy.[/i]
 
-`+5%/lv` poison chance per hit",
-SKILL_110_NAME,Plagiarism,
-SKILL_110_DESC,"When an enemy spell strikes the Assassin, they may memorize it well enough to cast it back
-once. Bestia attacks can be copied too. Casting the copy consumes it, and a new copy
-overwrites the old one. A master's spell counts 10 attack levels per skill level and is
-copied at the cap when it is above it; a bestia attack above the cap is not copied.
+Turns the aimed area into mud for 30 s. Every foe in it loses AGI and DEX and has Increase AGI removed. The effect ends soon after it wades out.
+Lv. 1: -10% AGI and DEX
+Lv. 2: -30% AGI and DEX
+Lv. 3: -50% AGI and DEX
+On a master or a player's bestia the cut is at most 25%.","[i]Der Boden wird zu schwarzem, saugendem Schlamm. Jeder Schritt kostet doppelte Mühe, und jede Hand wird ungeschickt.[/i]
 
-`+10%/lv` copy chance
-`+20/lv` highest attack level copied, 100+ at max rank
-Lv.5 a new copy no longer overwrites the old one",
-SKILL_111_NAME,Backstab,
-SKILL_111_DESC,"A blade driven in from behind. Only works from Hide or Cloak, and only from behind the
-target. The strike ends the hiding. Cooldown 8s.
+Verwandelt die Zielfläche 30 s lang in Schlamm. Jeder Gegner darin verliert AGI und DEX, und Increase AGI wird von ihm genommen. Die Wirkung endet kurz nachdem er herausgewatet ist.
+Stufe 1: -10 % AGI und DEX
+Stufe 2: -30 % AGI und DEX
+Stufe 3: -50 % AGI und DEX
+Bei einem Meister oder der Bestia eines Spielers sind es höchstens 25 %."
+SKILL_99_NAME,Thunder Storm,Gewittersturm
+SKILL_99_DESC,"[i]Clouds boil together overhead, and lightning stabs down at random until the storm is spent.[/i]
 
-`+50%/lv` ATK, from 200% at Lv.1",
-SKILL_112_NAME,Gut Punch,
-SKILL_112_DESC,"A short, vicious blow below the ribs that leaves the target stunned and gasping. A boss
-recovers twice as fast. Cooldown 30s.
+Lightning strikes random spots of the aimed area, spread evenly over 8 s. Each strike hits every foe within 1 tile of it.
+Lv. 1: 3 strikes, 110% MATK each
+Lv. 2: 5 strikes, 130% MATK each
+Lv. 3: 7 strikes, 150% MATK each
+Each hit lands like a bolt: the element table, elemental resistance and MDEF apply, and a foe the element heals is healed instead. Nothing behind a wall is hit.","[i]Über den Köpfen ballen sich brodelnde Wolken, und Blitze zucken wahllos herab, bis das Unwetter verbraucht ist.[/i]
 
-`+1s/lv` stun, from 4s at Lv.1",
-SKILL_113_NAME,Sonic Blow,
-SKILL_113_DESC,"Eight weapon blows in a heartbeat. With a weapon in each hand, every second blow comes
-from the left. Cooldown 5s.
+Blitze schlagen, gleichmäßig über 8 s verteilt, an zufälligen Stellen der Zielfläche ein. Jeder trifft alle Gegner im Umkreis von 1 Feld.
+Stufe 1: 3 Blitze, je 110 % MATK
+Stufe 2: 5 Blitze, je 130 % MATK
+Stufe 3: 7 Blitze, je 150 % MATK
+Jeder Treffer wirkt wie ein Bolzen: Elementtabelle, Elementresistenz und MDEF zählen, und einen Gegner, den das Element heilt, heilt er stattdessen. Was hinter einer Mauer steht, wird nicht getroffen."
+SKILL_100_NAME,Earthquake,Erdbeben
+SKILL_100_DESC,"[i]The caster stamps once, and the earth answers: the ground heaves and splits in a widening ring.[/i]
 
-`+40%/lv` ATK over all eight hits, from 340% at Lv.1",
-SKILL_114_NAME,Shadow Step,
-SKILL_114_DESC,"Slips through the shadows to stand right behind a target, still hidden, so a Backstab can
-follow. Only from Hide or Cloak. Cooldown 20s.
+Splits the ground around where the caster stands for 8 s. Every second it hits every foe in the area. The area stays where it was cast.
+Lv. 1: 2 tiles around, 110% MATK per second
+Lv. 2: 4 tiles around, 130% MATK per second
+Lv. 3: 6 tiles around, 150% MATK per second
+Each hit lands like a bolt: the element table, elemental resistance and MDEF apply, and a foe the element heals is healed instead.","[i]Der Zaubernde stampft einmal auf, und die Erde antwortet: Der Boden bäumt sich auf und reißt in einem wachsenden Ring.[/i]
 
-`+2m/lv` range, from 4m at Lv.1",
+Spaltet 8 s lang den Boden rund um die Stelle, an der der Zaubernde steht. Jede Sekunde trifft es alle Gegner auf der Fläche. Die Fläche bleibt, wo sie gewirkt wurde.
+Stufe 1: 2 Felder im Umkreis, 110 % MATK je Sekunde
+Stufe 2: 4 Felder im Umkreis, 130 % MATK je Sekunde
+Stufe 3: 6 Felder im Umkreis, 150 % MATK je Sekunde
+Jeder Treffer wirkt wie ein Bolzen: Elementtabelle, Elementresistenz und MDEF zählen, und einen Gegner, den das Element heilt, heilt er stattdessen."
+SKILL_101_NAME,Soul Break,Seelenbruch
+SKILL_101_DESC,"[i]Raw mana, with no element to soften it, tears through flesh and the spirit beneath.[/i]
+
+Hits one target with raw mana and drains part of its current mana. Raw mana has no element: neither the element table nor a resistance weighs it, only MDEF. Arcane Mastery raises the damage. The caster gains none of the drained mana.
+Lv. 1: 120% MATK, drains 5% of current mana
+Lv. 2: 160% MATK, drains 15% of current mana
+Lv. 3: 200% MATK, drains 25% of current mana","[i]Rohes Mana, von keinem Element gemildert, reißt durch das Fleisch und den Geist darunter.[/i]
+
+Trifft ein Ziel mit rohem Mana und entzieht ihm einen Teil seines aktuellen Manas. Rohes Mana hat kein Element: Weder die Elementtabelle noch eine Resistenz wiegt es, nur die MDEF. Arkane Meisterschaft erhöht den Schaden. Der Zaubernde erhält nichts vom entzogenen Mana.
+Stufe 1: 120 % MATK, entzieht 5 % des aktuellen Manas
+Stufe 2: 160 % MATK, entzieht 15 % des aktuellen Manas
+Stufe 3: 200 % MATK, entzieht 25 % des aktuellen Manas"
+SKILL_102_NAME,Mindbreak,Geistbruch
+SKILL_102_DESC,"[i]Too much magic poured through one body. The bestia's eyes blaze, and its guard cracks under the strain.[/i]
+
+Only on one of the caster's own bestias. For 60 s its MATK rises and its soft MDEF, the part that comes from attributes, falls.
+Lv. 1: +20% MATK, -20% soft MDEF
+Lv. 2: +60% MATK, -60% soft MDEF
+Lv. 3: +100% MATK, -100% soft MDEF
+Arcane Mastery raises the MATK bonus. The effect is lost on logout.","[i]Zu viel Magie strömt durch einen einzigen Körper. Die Augen der Bestia lodern, und ihre Abwehr bekommt Risse.[/i]
+
+Nur auf eine eigene Bestia. 60 s lang steigt ihre MATK, und ihre MDEF aus Attributen sinkt.
+Stufe 1: +20 % MATK, -20 % MDEF aus Attributen
+Stufe 2: +60 % MATK, -60 % MDEF aus Attributen
+Stufe 3: +100 % MATK, -100 % MDEF aus Attributen
+Arkane Meisterschaft erhöht den MATK-Bonus. Die Wirkung geht beim Abmelden verloren."
+SKILL_103_NAME,Strip Equipment,Ausrüstung entreißen
+SKILL_103_DESC,"[i]A flick of the wrist, a cut strap, and a helmet or a blade clatters to the ground.[/i]
+
+Tries to knock a random worn piece off one target: headgear, armor, garment, footgear, weapon or shield. The piece goes back into the bag and its slot stays locked for a while. Accessories are never taken. A dual wielder who loses one hand's weapon loses both.
+[table=3]
+[cell][b]Lv.[/b][/cell][cell][b]Chance[/b][/cell][cell][b]Slot locked[/b][/cell]
+[cell]1[/cell][cell]20%[/cell][cell]5 s[/cell]
+[cell]2[/cell][cell]30%[/cell][cell]10 s[/cell]
+[cell]3[/cell][cell]40%[/cell][cell]15 s[/cell]
+[cell]4[/cell][cell]50%[/cell][cell]20 s[/cell]
+[cell]5[/cell][cell]60%[/cell][cell]25 s[/cell]
+[/table]
+A creature with no gear loses 25% ATK or 25% DEF for that time instead, at random. A master with nothing on loses nothing. Armor that cannot be stripped stays on. Always fails against Equipment Coating.","[i]Eine schnelle Drehung des Handgelenks, ein durchtrennter Riemen, und ein Helm oder eine Klinge fällt scheppernd zu Boden.[/i]
+
+Versucht, einem Ziel ein zufälliges getragenes Stück abzunehmen: Kopfschmuck, Rüstung, Umhang, Schuhe, Waffe oder Schild. Das Stück wandert zurück in die Tasche, und sein Platz bleibt eine Weile gesperrt. Accessoires werden nie genommen. Wer beidhändig kämpft und die Waffe einer Hand verliert, verliert beide.
+[table=3]
+[cell][b]St.[/b][/cell][cell][b]Chance[/b][/cell][cell][b]Platz gesperrt[/b][/cell]
+[cell]1[/cell][cell]20 %[/cell][cell]5 s[/cell]
+[cell]2[/cell][cell]30 %[/cell][cell]10 s[/cell]
+[cell]3[/cell][cell]40 %[/cell][cell]15 s[/cell]
+[cell]4[/cell][cell]50 %[/cell][cell]20 s[/cell]
+[cell]5[/cell][cell]60 %[/cell][cell]25 s[/cell]
+[/table]
+Eine Kreatur ohne Ausrüstung verliert stattdessen für diese Zeit zufällig 25 % ATK oder 25 % DEF. Ein Meister, der nichts trägt, verliert nichts. Rüstung, die sich nicht entreißen lässt, bleibt am Körper. Scheitert immer an Ausrüstungsschutz."
+SKILL_104_NAME,Dual Wield,Beidhändiger Kampf
+SKILL_104_DESC,"[i]A second blade in the off hand, never quite as quick or as sure as the first, but always right behind it.[/i]
+
+Passive. Lets the master hold a one-handed weapon in the left hand: a dagger, sword, axe, mace, spear, fist weapon, whip or wand, but no sling. Without this skill no master can. After every melee swing that connects, the left-hand weapon strikes too, for part of a blow, and swings come slower.
+Lv. 1: 30% off-hand damage, -25% attack speed
+Lv. 2: 40% off-hand damage, -20% attack speed
+Lv. 3: 50% off-hand damage, -15% attack speed
+Lv. 4: 60% off-hand damage, -10% attack speed
+Lv. 5: 70% off-hand damage, -5% attack speed","[i]Eine zweite Klinge in der Nebenhand, nie ganz so schnell und sicher wie die erste, aber immer dicht hinter ihr.[/i]
+
+Passiv. Erlaubt dem Meister, eine einhändige Waffe in der linken Hand zu führen: Dolch, Schwert, Axt, Streitkolben, Speer, Faustwaffe, Peitsche oder Zauberstab, aber keine Schleuder. Ohne diese Fertigkeit kann das kein Meister. Nach jedem Nahkampfschlag, der trifft, schlägt auch die Waffe der linken Hand zu, mit einem Teil eines Treffers, und die Schläge kommen langsamer.
+Stufe 1: 30 % Schaden der Nebenhand, -25 % Angriffsgeschwindigkeit
+Stufe 2: 40 % Schaden der Nebenhand, -20 % Angriffsgeschwindigkeit
+Stufe 3: 50 % Schaden der Nebenhand, -15 % Angriffsgeschwindigkeit
+Stufe 4: 60 % Schaden der Nebenhand, -10 % Angriffsgeschwindigkeit
+Stufe 5: 70 % Schaden der Nebenhand, -5 % Angriffsgeschwindigkeit"
+SKILL_105_NAME,Equipment Coating,Ausrüstungsschutz
+SKILL_105_DESC,"[i]A thin film of oil, worked into every buckle and seam, leaves nothing for a grasping hand to hold.[/i]
+
+Coats everything the caster wears for 10 min. While it lasts, Strip Equipment always fails against the caster, and worn gear loses less durability.
+Lv. 1: -20% durability wear
+Lv. 2: -60% durability wear
+Lv. 3: no durability wear at all","[i]Ein dünner Ölfilm, in jede Schnalle und jede Naht eingearbeitet, lässt einer greifenden Hand keinen Halt.[/i]
+
+Überzieht 10 min lang alles, was der Zaubernde trägt. Solange es hält, scheitert Ausrüstung entreißen an ihm immer, und die getragene Ausrüstung nutzt sich weniger ab.
+Stufe 1: -20 % Abnutzung
+Stufe 2: -60 % Abnutzung
+Stufe 3: keine Abnutzung mehr"
+SKILL_106_NAME,Hide,Verstecken
+SKILL_106_DESC,"[i]Pressed flat against stone or bark, breath held, the Assassin becomes part of the scenery.[/i]
+
+Hides the caster. Other players stop seeing them, nothing can target them, monsters stop noticing them, and area attacks pass over them. Moving, attacking or casting ends it, and casting Hide again ends it for free. It also ends when the mana runs out, or when a Ruwach comes within reach.
+[table=3]
+[cell][b]Lv.[/b][/cell][cell][b]Mana per second[/b][/cell][cell][b]Detect reach[/b][/cell]
+[cell]1[/cell][cell]3[/cell][cell]-10%[/cell]
+[cell]2[/cell][cell]2.5[/cell][cell]-20%[/cell]
+[cell]3[/cell][cell]2[/cell][cell]-30%[/cell]
+[cell]4[/cell][cell]1.5[/cell][cell]-40%[/cell]
+[cell]5[/cell][cell]1[/cell][cell]-50%[/cell]
+[/table]
+Detect reach shortens the range at which the bestia skill Detect finds the hidden Assassin. Ruwach ignores it. A hunter whose mark is on the Assassin still sees them.","[i]Flach an Stein oder Rinde gepresst, den Atem angehalten, wird der Assassine Teil der Umgebung.[/i]
+
+Verbirgt den Zaubernden. Andere Spieler sehen ihn nicht mehr, nichts kann ihn anvisieren, Monster bemerken ihn nicht mehr, und Flächenangriffe gehen über ihn hinweg. Bewegen, Angreifen oder Zaubern beendet es, und ein erneutes Wirken von Verstecken beendet es kostenlos. Es endet auch, wenn das Mana ausgeht oder ein Ruwach in die Nähe kommt.
+[table=3]
+[cell][b]St.[/b][/cell][cell][b]Mana je Sekunde[/b][/cell][cell][b]Reichweite von Aufspüren[/b][/cell]
+[cell]1[/cell][cell]3[/cell][cell]-10 %[/cell]
+[cell]2[/cell][cell]2,5[/cell][cell]-20 %[/cell]
+[cell]3[/cell][cell]2[/cell][cell]-30 %[/cell]
+[cell]4[/cell][cell]1,5[/cell][cell]-40 %[/cell]
+[cell]5[/cell][cell]1[/cell][cell]-50 %[/cell]
+[/table]
+Die letzte Spalte verkürzt die Reichweite, auf die die Bestia-Fertigkeit Aufspüren den verborgenen Assassinen findet. Ruwach kümmert das nicht. Ein Jäger, dessen Mal auf dem Assassinen liegt, sieht ihn weiterhin."
+SKILL_107_NAME,Cloak,Tarnung
+SKILL_107_DESC,"[i]The shadows come along. The Assassin walks unseen, if a little slower than before.[/i]
+
+Hides the caster, who may keep walking. Other players stop seeing them, nothing can target them and monsters stop noticing them, but they move slower. Attacking or casting ends it, and casting Cloak again ends it for free. It also ends when the mana runs out, or when a Ruwach comes within reach. Area attacks still hit. A hunter whose mark is on the Assassin still sees them.
+Lv. 1: 50% movement speed, 6 mana per second
+Lv. 2: 70% movement speed, 5 mana per second
+Lv. 3: 90% movement speed, 4 mana per second","[i]Die Schatten gehen mit. Der Assassine wandelt ungesehen, wenn auch etwas langsamer als zuvor.[/i]
+
+Verbirgt den Zaubernden, der dabei weitergehen kann. Andere Spieler sehen ihn nicht mehr, nichts kann ihn anvisieren, und Monster bemerken ihn nicht mehr, doch er bewegt sich langsamer. Angreifen oder Zaubern beendet es, und ein erneutes Wirken von Tarnung beendet es kostenlos. Es endet auch, wenn das Mana ausgeht oder ein Ruwach in die Nähe kommt. Flächenangriffe treffen weiterhin. Ein Jäger, dessen Mal auf dem Assassinen liegt, sieht ihn weiterhin.
+Stufe 1: 50 % Bewegungsgeschwindigkeit, 6 Mana je Sekunde
+Stufe 2: 70 % Bewegungsgeschwindigkeit, 5 Mana je Sekunde
+Stufe 3: 90 % Bewegungsgeschwindigkeit, 4 Mana je Sekunde"
+SKILL_108_NAME,Poison Research,Giftkunde
+SKILL_108_DESC,"[i]Every poison is a cure that has not yet met the right patient. I have met a great many patients. — Mother Ysolde, Ledger of the Quiet Trade[/i]
+
+Passive. Resistance to Poison, and a harder drain from the poison the master's own weapon leaves under Enchant Poison.
+Lv. 1: +10% Poison resistance, +20% drain
+Lv. 2: +20% Poison resistance, +40% drain
+Lv. 3: +30% Poison resistance, +60% drain
+Lv. 4: +40% Poison resistance, +80% drain
+Lv. 5: +50% Poison resistance, +100% drain
+Resistance lowers the chance to be poisoned, and shortens a poison that lands by half as much. All resistance together stops at 80%.","[i]Jedes Gift ist ein Heilmittel, das den richtigen Patienten noch nicht gefunden hat. Ich habe sehr viele Patienten gefunden. — Mutter Ysolde, Kontobuch des stillen Gewerbes[/i]
+
+Passiv. Resistenz gegen Vergiftet und ein stärkerer Entzug durch das Gift, das die eigene Waffe des Meisters unter Gift auftragen hinterlässt.
+Stufe 1: +10 % Resistenz gegen Vergiftet, +20 % Entzug
+Stufe 2: +20 % Resistenz gegen Vergiftet, +40 % Entzug
+Stufe 3: +30 % Resistenz gegen Vergiftet, +60 % Entzug
+Stufe 4: +40 % Resistenz gegen Vergiftet, +80 % Entzug
+Stufe 5: +50 % Resistenz gegen Vergiftet, +100 % Entzug
+Resistenz senkt die Chance, vergiftet zu werden, und verkürzt ein Gift, das doch wirkt, um die Hälfte davon. Alle Resistenz zusammen endet bei 80 %."
+SKILL_109_NAME,Enchant Poison,Gift auftragen
+SKILL_109_DESC,"[i]A few drops of murky green venom are worked into the edge until the steel itself smells of bitter almonds.[/i]
+
+Works poison into the weapon of the caster or an ally for 5 min. Every plain swing that lands may then poison its target; skill blows such as Sonic Blow do not.
+Lv. 1: 5% chance per hit
+Lv. 2: 10% chance per hit
+Lv. 3: 15% chance per hit
+Lv. 4: 20% chance per hit
+Lv. 5: 25% chance per hit
+The poison lasts 30 s and drains 1% of max HP every 2 s, but never below 1 HP. It also stops natural HP recovery and lowers DEF by 25%. The wielder's Poison Research makes the drain harder; the target's VIT and AGI resist the poison. Consumes one Basic Poison.","[i]Ein paar Tropfen trüben grünen Gifts werden in die Schneide eingearbeitet, bis der Stahl selbst nach bitteren Mandeln riecht.[/i]
+
+Arbeitet 5 min lang Gift in die Waffe des Zaubernden oder eines Verbündeten ein. Jeder gewöhnliche Schlag, der trifft, kann sein Ziel dann vergiften; Fertigkeitsschläge wie Schallhieb nicht.
+Stufe 1: 5 % Chance je Treffer
+Stufe 2: 10 % Chance je Treffer
+Stufe 3: 15 % Chance je Treffer
+Stufe 4: 20 % Chance je Treffer
+Stufe 5: 25 % Chance je Treffer
+Das Gift hält 30 s und entzieht alle 2 s 1 % der maximalen HP, aber nie unter 1 HP. Außerdem stoppt es die natürliche HP-Erholung und senkt die DEF um 25 %. Die Giftkunde des Trägers verstärkt den Entzug; VIT und AGI des Ziels widerstehen ihm. Verbraucht ein Einfaches Gift."
+SKILL_110_NAME,Plagiarism,Plagiat
+SKILL_110_DESC,"[i]Do not learn the spell. Learn the one who casts it, and the spell comes along. — Teodor the Quiet, as recorded at his trial[/i]
+
+Passive. When a spell hurts the master, it may be copied, to be cast once. Bestia attacks can be copied too. Casting the copy uses it up.
+[table=4]
+[cell][b]Lv.[/b][/cell][cell][b]Chance[/b][/cell][cell][b]Master spell up to[/b][/cell][cell][b]Bestia attack up to[/b][/cell]
+[cell]1[/cell][cell]10%[/cell][cell]Lv. 2[/cell][cell]attack level 20[/cell]
+[cell]2[/cell][cell]20%[/cell][cell]Lv. 4[/cell][cell]attack level 40[/cell]
+[cell]3[/cell][cell]30%[/cell][cell]Lv. 6[/cell][cell]attack level 60[/cell]
+[cell]4[/cell][cell]40%[/cell][cell]Lv. 8[/cell][cell]attack level 80[/cell]
+[cell]5[/cell][cell]50%[/cell][cell]any[/cell][cell]any[/cell]
+[/table]
+A master spell above the cap is copied at the cap; a bestia attack above it is not copied at all. Below Lv. 5 a new copy replaces the old one; at Lv. 5 the old copy is kept until it is cast. Spells that linger on the ground, like Storm Gust or Meteor Storm, are never copied.","[i]Lerne nicht den Zauber. Lerne den, der ihn wirkt, und der Zauber kommt von selbst. — Teodor der Stille, laut Protokoll seines Prozesses[/i]
+
+Passiv. Wenn ein Zauber den Meister verletzt, kann er ihn kopieren und einmal selbst wirken. Auch Angriffe von Bestien lassen sich kopieren. Das Wirken der Kopie verbraucht sie.
+[table=4]
+[cell][b]St.[/b][/cell][cell][b]Chance[/b][/cell][cell][b]Meisterzauber bis[/b][/cell][cell][b]Bestia-Angriff bis[/b][/cell]
+[cell]1[/cell][cell]10 %[/cell][cell]Stufe 2[/cell][cell]Angriffsstufe 20[/cell]
+[cell]2[/cell][cell]20 %[/cell][cell]Stufe 4[/cell][cell]Angriffsstufe 40[/cell]
+[cell]3[/cell][cell]30 %[/cell][cell]Stufe 6[/cell][cell]Angriffsstufe 60[/cell]
+[cell]4[/cell][cell]40 %[/cell][cell]Stufe 8[/cell][cell]Angriffsstufe 80[/cell]
+[cell]5[/cell][cell]50 %[/cell][cell]jede[/cell][cell]jeder[/cell]
+[/table]
+Ein Meisterzauber über der Grenze wird auf der Grenze kopiert; ein Bestia-Angriff darüber gar nicht. Unter Stufe 5 ersetzt eine neue Kopie die alte; auf Stufe 5 bleibt die alte Kopie, bis sie gewirkt wird. Zauber, die auf dem Boden verweilen, wie Sturmböe oder Meteorsturm, werden nie kopiert."
+SKILL_111_NAME,Backstab,Rückenstich
+SKILL_111_DESC,"[i]No warning and no sound: only a blade between the shoulders, out of a shadow that was empty a moment ago.[/i]
+
+A weapon blow that works only from Hide or Cloak, and only from behind the target. It ends the hiding.
+Lv. 1: 200% ATK
+Lv. 2: 250% ATK
+Lv. 3: 300% ATK
+Lv. 4: 350% ATK
+Lv. 5: 400% ATK
+It rolls to hit and to crit like a normal swing.","[i]Keine Warnung, kein Laut: nur eine Klinge zwischen den Schulterblättern, aus einem Schatten, der eben noch leer war.[/i]
+
+Ein Waffenschlag, der nur aus Verstecken oder Tarnung heraus wirkt und nur von hinten. Er beendet das Versteck.
+Stufe 1: 200 % ATK
+Stufe 2: 250 % ATK
+Stufe 3: 300 % ATK
+Stufe 4: 350 % ATK
+Stufe 5: 400 % ATK
+Er würfelt Treffer und kritischen Treffer wie ein normaler Schlag."
+SKILL_112_NAME,Gut Punch,Magenschlag
+SKILL_112_DESC,"[i]One short fist below the ribs, and the target folds up, gasping for breath.[/i]
+
+Stuns one target. It deals no damage and always lands; only a creature immune to Stun is spared. A stunned target cannot move, attack, cast or use items, and loses the spell it was casting.
+Lv. 1: 4 s, 2 s on a boss
+Lv. 2: 5 s, 2.5 s on a boss
+Lv. 3: 6 s, 3 s on a boss","[i]Ein kurzer Faustschlag unter die Rippen, und das Ziel klappt nach Luft ringend zusammen.[/i]
+
+Betäubt ein Ziel. Er richtet keinen Schaden an und wirkt immer; nur eine gegen Betäubung immune Kreatur bleibt verschont. Ein betäubtes Ziel kann sich nicht bewegen, angreifen, zaubern oder Gegenstände benutzen und verliert den Zauber, den es gerade wirkt.
+Stufe 1: 4 s, 2 s bei einem Boss
+Stufe 2: 5 s, 2,5 s bei einem Boss
+Stufe 3: 6 s, 3 s bei einem Boss"
+SKILL_113_NAME,Sonic Blow,Schallhieb
+SKILL_113_DESC,"[i]Steel flickers faster than the eye can follow, and eight wounds open before the first one bleeds.[/i]
+
+Eight weapon blows in quick succession, sharing the skill's power evenly. With a weapon in each hand, every second blow comes from the left hand, at the same share as the others.
+Lv. 1: 340% ATK in total
+Lv. 2: 380% ATK in total
+Lv. 3: 420% ATK in total
+Lv. 4: 460% ATK in total
+Lv. 5: 500% ATK in total
+Each blow rolls to hit and to crit on its own.","[i]Stahl flackert schneller, als das Auge folgen kann, und acht Wunden öffnen sich, bevor die erste blutet.[/i]
+
+Acht Waffenschläge in rascher Folge, die sich die Kraft der Fertigkeit gleichmäßig teilen. Mit einer Waffe in jeder Hand kommt jeder zweite Schlag aus der linken Hand, mit demselben Anteil wie die anderen.
+Stufe 1: 340 % ATK insgesamt
+Stufe 2: 380 % ATK insgesamt
+Stufe 3: 420 % ATK insgesamt
+Stufe 4: 460 % ATK insgesamt
+Stufe 5: 500 % ATK insgesamt
+Jeder Schlag würfelt Treffer und kritischen Treffer für sich."
+SKILL_114_NAME,Shadow Step,Schattenschritt
+SKILL_114_DESC,"[i]One moment the Assassin is a shadow at the edge of sight; the next, a breath on the back of the neck.[/i]
+
+Only from Hide or Cloak. The caster blinks onto the tile behind one target and stays hidden, ready for a Backstab.
+Lv. 1: range 4 tiles
+Lv. 2: range 6 tiles
+Lv. 3: range 8 tiles","[i]Eben noch ist der Assassine ein Schatten am Rand des Blickfelds, im nächsten Augenblick ein Atemzug im Nacken.[/i]
+
+Nur aus Verstecken oder Tarnung heraus. Der Zaubernde springt auf das Feld hinter einem Ziel und bleibt verborgen, bereit für einen Rückenstich.
+Stufe 1: Reichweite 4 Felder
+Stufe 2: Reichweite 6 Felder
+Stufe 3: Reichweite 8 Felder"
 SKILL_115_NAME,Heavy Weapon Mastery,Meisterschaft schwerer Waffen
 SKILL_115_DESC,"[i]Years of drill with sword, axe, mace and spear, until the weight of the steel stops mattering.[/i]
 
@@ -1172,162 +1772,446 @@ Lv. 1: +2 ATK, Lv. 10: +20 ATK.","[i]Eine Lautensaite und ein Peitschenknall leh
 
 +2 ATK pro Stufe, solange die Haupthand ein Instrument oder eine Peitsche hält. Ein Bogen erhält nichts.
 Stufe 1: +2 ATK, Stufe 10: +20 ATK."
-SKILL_144_NAME,Nimble Steps,
-SKILL_144_DESC,"A Bard trusts footwork over plate and simply is not where the hit lands. Works in light
-body armor, cloth or none.
+SKILL_144_NAME,Nimble Steps,Flinke Schritte
+SKILL_144_DESC,"[i]Plate clanks and drags. A Bard in soft leather is already a step to the side when the blade comes down.[/i]
 
-`+2/lv` FLEE",
-SKILL_145_NAME,Hobbling Lash,
-SKILL_145_DESC,"Needs a whip. A strike at the footing that leaves the target Slowed (-20% move speed) if it
-hits. Cooldown 6s.
+Passive. While the body armor is light, cloth or none:
+Lv. 1: +2 FLEE
+Lv. 2: +4 FLEE
+Lv. 3: +6 FLEE
+Lv. 4: +8 FLEE
+Lv. 5: +10 FLEE","[i]Plattenrüstung scheppert und schleift. Ein Barde in weichem Leder steht schon einen Schritt daneben, wenn die Klinge niederfährt.[/i]
 
-`120% + 20%/lv` ATK
-`3s + 1s/lv` Slowed",
-SKILL_146_NAME,Discord Strike,
-SKILL_146_DESC,"Needs an instrument. One sharp, ugly note that hits the target as a sound wave. It flies
-like an arrow, so DEX drives it and a Pneuma stops it. Cooldown 2s.
+Passiv. Solange die Körperrüstung leicht, aus Stoff oder gar nicht vorhanden ist:
+Stufe 1: +2 FLEE
+Stufe 2: +4 FLEE
+Stufe 3: +6 FLEE
+Stufe 4: +8 FLEE
+Stufe 5: +10 FLEE"
+SKILL_145_NAME,Hobbling Lash,Knöchelhieb
+SKILL_145_DESC,"[i]The whip cracks low and coils around an ankle, and the foe limps on with every step a struggle.[/i]
 
-`150% + 30%/lv` ATK",
-SKILL_147_NAME,Dissonant Chord,
-SKILL_147_DESC,"Needs an instrument. Every enemy within 3 tiles of the Bard swings slower and aims worse
-for 20s. Cooldown 20s.
+Needs a whip in hand. A weapon blow on an enemy. If it lands (no miss, no block), the target is Slowed: 20% less movement speed.
+[table=3]
+[cell][b]Lv.[/b][/cell][cell][b]Damage[/b][/cell][cell][b]Slowed[/b][/cell]
+[cell]1[/cell][cell]140% ATK[/cell][cell]4 s[/cell]
+[cell]2[/cell][cell]160% ATK[/cell][cell]5 s[/cell]
+[cell]3[/cell][cell]180% ATK[/cell][cell]6 s[/cell]
+[cell]4[/cell][cell]200% ATK[/cell][cell]7 s[/cell]
+[cell]5[/cell][cell]220% ATK[/cell][cell]8 s[/cell]
+[/table]","[i]Die Peitsche knallt dicht über dem Boden und schlingt sich um einen Knöchel. Danach humpelt der Gegner, und jeder Schritt wird zur Mühe.[/i]
 
-`-5%/lv` ASPD
-`-3%/lv` HIT",
-SKILL_148_NAME,Voice Training,
-SKILL_148_DESC,"A trained voice reaches further and holds a note longer, in every song the Bard plays.
+Braucht eine Peitsche in der Hand. Ein Waffenschlag gegen einen Feind. Trifft er (kein Fehlschlag, nicht geblockt), ist das Ziel Verlangsamt: 20 % weniger Bewegungstempo.
+[table=3]
+[cell][b]St.[/b][/cell][cell][b]Schaden[/b][/cell][cell][b]Verlangsamt[/b][/cell]
+[cell]1[/cell][cell]140 % ATK[/cell][cell]4 s[/cell]
+[cell]2[/cell][cell]160 % ATK[/cell][cell]5 s[/cell]
+[cell]3[/cell][cell]180 % ATK[/cell][cell]6 s[/cell]
+[cell]4[/cell][cell]200 % ATK[/cell][cell]7 s[/cell]
+[cell]5[/cell][cell]220 % ATK[/cell][cell]8 s[/cell]
+[/table]"
+SKILL_146_NAME,Discord Strike,Misstonschlag
+SKILL_146_DESC,"[i]One wrong note, played on purpose and far too loud. It hits like a thrown stone.[/i]
 
-`+1/lv` song radius in tiles
-`+10%/lv` song duration",
-SKILL_149_NAME,Battle Hymn,
-SKILL_149_DESC,"A song: needs an instrument. It plays for 60s around the Bard, and everyone on the Bard's
-side within 3 tiles hears it and keeps it 5s after leaving. It stops early if the Bard puts the
-instrument away, falls or cannot cast. Cooldown 5s.
+Needs an instrument in hand. A sound wave at an enemy. It counts as a ranged physical attack, like an arrow: DEX drives its damage and Pneuma turns it aside.
+Lv. 1: 180% ATK
+Lv. 2: 210% ATK
+Lv. 3: 240% ATK
+Lv. 4: 270% ATK
+Lv. 5: 300% ATK","[i]Ein einziger falscher Ton, mit Absicht und viel zu laut gespielt. Er trifft wie ein geworfener Stein.[/i]
 
-`+3%/lv` ATK and MATK",
-SKILL_150_NAME,War March,
-SKILL_150_DESC,"A song: needs an instrument. It plays for 60s around the Bard, and everyone on the Bard's
-side within 3 tiles hears it and keeps it 5s after leaving. It stops early if the Bard puts the
-instrument away, falls or cannot cast. Cooldown 5s.
+Braucht ein Instrument in der Hand. Eine Schallwelle gegen einen Feind. Sie zählt als physischer Fernangriff wie ein Pfeil: DEX bestimmt den Schaden, und Pneuma lenkt sie ab.
+Stufe 1: 180 % ATK
+Stufe 2: 210 % ATK
+Stufe 3: 240 % ATK
+Stufe 4: 270 % ATK
+Stufe 5: 300 % ATK"
+SKILL_147_NAME,Dissonant Chord,Dissonanter Akkord
+SKILL_147_DESC,"[i]The chord grinds like a rusted gate. Every foe nearby flinches, and their swings lose all rhythm.[/i]
 
-`+2%/lv` movement and attack speed",
-SKILL_151_NAME,Mirage Dance,
-SKILL_151_DESC,"A song: needs an instrument. It plays for 60s around the Bard, and everyone on the Bard's
-side within 3 tiles hears it and keeps it 5s after leaving. It stops early if the Bard puts the
-instrument away, falls or cannot cast. Cooldown 5s.
+Needs an instrument in hand. Every enemy within 3 tiles of the Bard suffers Dissonance for 20 s: it attacks slower and aims worse.
+[table=3]
+[cell][b]Lv.[/b][/cell][cell][b]ASPD[/b][/cell][cell][b]HIT[/b][/cell]
+[cell]1[/cell][cell]-5%[/cell][cell]-3%[/cell]
+[cell]2[/cell][cell]-10%[/cell][cell]-6%[/cell]
+[cell]3[/cell][cell]-15%[/cell][cell]-9%[/cell]
+[cell]4[/cell][cell]-20%[/cell][cell]-12%[/cell]
+[cell]5[/cell][cell]-25%[/cell][cell]-15%[/cell]
+[/table]","[i]Der Akkord knirscht wie ein rostiges Tor. Jeder Gegner in der Nähe zuckt zusammen, und seine Schläge verlieren jeden Takt.[/i]
 
-`+3/lv` FLEE",
-SKILL_152_NAME,Wanderer's Tune,
-SKILL_152_DESC,"A song: needs an instrument. It plays for 10min around the Bard, and everyone on the Bard's
-side within 3 tiles hears it and keeps it 5s after leaving. It stops early if the Bard puts the
-instrument away, falls or cannot cast. Cooldown 5s.
-Made for long journeys with a Bestia team.
+Braucht ein Instrument in der Hand. Jeder Feind im Umkreis von 3 Feldern um den Barden erleidet 20 s lang Dissonanz: Er greift langsamer an und zielt schlechter.
+[table=3]
+[cell][b]St.[/b][/cell][cell][b]ASPD[/b][/cell][cell][b]HIT[/b][/cell]
+[cell]1[/cell][cell]-5 %[/cell][cell]-3 %[/cell]
+[cell]2[/cell][cell]-10 %[/cell][cell]-6 %[/cell]
+[cell]3[/cell][cell]-15 %[/cell][cell]-9 %[/cell]
+[cell]4[/cell][cell]-20 %[/cell][cell]-12 %[/cell]
+[cell]5[/cell][cell]-25 %[/cell][cell]-15 %[/cell]
+[/table]"
+SKILL_148_NAME,Voice Training,Stimmbildung
+SKILL_148_DESC,"[i]A song that dies before the second row was never a song. Sing for the back of the hall. — Mistress Ilse Varrow, The Singer's Breath[/i]
 
-`-10%/lv` stamina drain",
-SKILL_153_NAME,Grand Performance,
-SKILL_153_DESC,"The Bard's capstone. Every song the Bard plays lands a little harder.
+Passive. Every song of the Bard (Battle Hymn, War March, Mirage Dance, Wanderer's Tune) reaches further and plays longer. Without it a song reaches 3 tiles.
+[table=3]
+[cell][b]Lv.[/b][/cell][cell][b]Song radius[/b][/cell][cell][b]Song duration[/b][/cell]
+[cell]1[/cell][cell]4 tiles[/cell][cell]110%[/cell]
+[cell]2[/cell][cell]5 tiles[/cell][cell]120%[/cell]
+[cell]3[/cell][cell]6 tiles[/cell][cell]130%[/cell]
+[cell]4[/cell][cell]7 tiles[/cell][cell]140%[/cell]
+[cell]5[/cell][cell]8 tiles[/cell][cell]150%[/cell]
+[/table]","[i]Ein Lied, das vor der zweiten Reihe verklingt, war nie ein Lied. Sing für die hinterste Ecke des Saals. — Meisterin Ilse Varrow, Der Atem des Sängers[/i]
 
-`+10%/lv` effect of every song",
-SKILL_154_NAME,Devotion,
-SKILL_154_DESC,"Takes the hits meant for a party member, a party Bestia or one of the Knight's own Bestias.
-While it lasts, every blow and spell on the ally hits the Knight instead, as hard as it would
-have hit the ally. Poison and burns stay with the ally. It ends early when the ally moves
-more than 7m away or the Knight falls. Cooldown 30s.
+Passiv. Jedes Lied des Barden (Schlachthymne, Kriegsmarsch, Trugbildtanz, Wanderweise) reicht weiter und spielt länger. Ohne sie reicht ein Lied 3 Felder weit.
+[table=3]
+[cell][b]St.[/b][/cell][cell][b]Liedradius[/b][/cell][cell][b]Lieddauer[/b][/cell]
+[cell]1[/cell][cell]4 Felder[/cell][cell]110 %[/cell]
+[cell]2[/cell][cell]5 Felder[/cell][cell]120 %[/cell]
+[cell]3[/cell][cell]6 Felder[/cell][cell]130 %[/cell]
+[cell]4[/cell][cell]7 Felder[/cell][cell]140 %[/cell]
+[cell]5[/cell][cell]8 Felder[/cell][cell]150 %[/cell]
+[/table]"
+SKILL_149_NAME,Battle Hymn,Schlachthymne
+SKILL_149_DESC,"[i]Drums in the chest, brass in the blood: the hymn makes every arm swing as if the battle were already won.[/i]
 
-`+15s/lv` duration",
-SKILL_155_NAME,Brandish Spear,
-SKILL_155_DESC,"Needs a spear or a polearm. A wide sweep that hits every enemy in a 3x3 area in front of the
-Knight, turned towards the enemy it aims at. Each hit can miss and crit on its own.
-Cooldown 4s.
+A song: needs an instrument in hand. It plays around the Bard for 60 s and moves with the Bard. Every player and player-owned Bestia within 3 tiles hears it, the Bard included, and keeps its effect for 5 s after leaving. It ends early when the Bard puts the instrument away, falls or cannot cast (silenced, stunned). Casting it again starts it anew; other songs play alongside. Voice Training widens and lengthens it, Grand Performance strengthens it.
+Lv. 1: +3% ATK and MATK
+Lv. 2: +6% ATK and MATK
+Lv. 3: +9% ATK and MATK
+Lv. 4: +12% ATK and MATK
+Lv. 5: +15% ATK and MATK","[i]Trommeln in der Brust, Blech im Blut: Die Hymne lässt jeden Arm schlagen, als wäre die Schlacht schon gewonnen.[/i]
 
-`+40%/lv` ATK, from 120% at Lv.1",
-SKILL_156_NAME,Javelin,
-SKILL_156_DESC,"Needs a spear or a thrown weapon. Hurls it at an enemy up to 7 tiles away as a ranged
-attack, so Pneuma stops it. A spear comes back to hand. A thrown weapon takes one more
-from the bag, and the last one stays in hand. Cooldown 3s.
+Ein Lied: braucht ein Instrument in der Hand. Es spielt 60 s lang um den Barden und zieht mit ihm. Jeder Spieler und jede Bestia eines Spielers im Umkreis von 3 Feldern hört es, der Barde eingeschlossen, und behält die Wirkung noch 5 s nach dem Verlassen. Es endet vorzeitig, wenn der Barde das Instrument wegsteckt, fällt oder nicht zaubern kann (zum Schweigen gebracht, Betäubt). Erneutes Wirken startet es neu; andere Lieder spielen daneben. Stimmbildung erweitert und verlängert es, Große Darbietung verstärkt es.
+Stufe 1: +3 % ATK und MATK
+Stufe 2: +6 % ATK und MATK
+Stufe 3: +9 % ATK und MATK
+Stufe 4: +12 % ATK und MATK
+Stufe 5: +15 % ATK und MATK"
+SKILL_150_NAME,War March,Kriegsmarsch
+SKILL_150_DESC,"[i]A steady, stamping beat that feet cannot help but follow, a little faster with every bar.[/i]
 
-`150% + 30%/lv` ATK",
-SKILL_157_NAME,Pack Hunt,
-SKILL_157_DESC,"The Hunter's Bestias learn whom to go for. They hit the target of the master's Hunter's
-Mark harder, wherever the master stands. The master gains nothing.
+A song: needs an instrument in hand. It plays around the Bard for 60 s and moves with the Bard. Every player and player-owned Bestia within 3 tiles hears it, the Bard included, and keeps its effect for 5 s after leaving. It ends early when the Bard puts the instrument away, falls or cannot cast (silenced, stunned). Casting it again starts it anew; other songs play alongside. Voice Training widens and lengthens it, Grand Performance strengthens it.
+Lv. 1: +2% movement speed and ASPD
+Lv. 2: +4% movement speed and ASPD
+Lv. 3: +6% movement speed and ASPD
+Lv. 4: +8% movement speed and ASPD
+Lv. 5: +10% movement speed and ASPD","[i]Ein gleichmäßiger, stampfender Takt, dem die Füße folgen müssen, mit jedem Takt ein wenig schneller.[/i]
 
-`+10%/lv` damage of the master's Bestias against the marked target",
-SKILL_158_NAME,Potion Pitcher,
-SKILL_158_DESC,"Throws a potion from the bag onto an ally up to 7 tiles away, so it works as if the ally had
-drunk it. Any health, mana or stamina potion can be thrown, and so can the cures: an Antidote, a
-Panacea, a Stone Softener. Buffs and elixirs cannot. Cooldown 1s.
+Ein Lied: braucht ein Instrument in der Hand. Es spielt 60 s lang um den Barden und zieht mit ihm. Jeder Spieler und jede Bestia eines Spielers im Umkreis von 3 Feldern hört es, der Barde eingeschlossen, und behält die Wirkung noch 5 s nach dem Verlassen. Es endet vorzeitig, wenn der Barde das Instrument wegsteckt, fällt oder nicht zaubern kann (zum Schweigen gebracht, Betäubt). Erneutes Wirken startet es neu; andere Lieder spielen daneben. Stimmbildung erweitert und verlängert es, Große Darbietung verstärkt es.
+Stufe 1: +2 % Bewegungstempo und ASPD
+Stufe 2: +4 % Bewegungstempo und ASPD
+Stufe 3: +6 % Bewegungstempo und ASPD
+Stufe 4: +8 % Bewegungstempo und ASPD
+Stufe 5: +10 % Bewegungstempo und ASPD"
+SKILL_151_NAME,Mirage Dance,Trugbildtanz
+SKILL_151_DESC,"[i]The melody shimmers like heat over sand, and no one who hears it stands quite where the eye says.[/i]
 
-`+10%/lv` health, mana and stamina from the thrown potion",
-SKILL_159_NAME,Replanting,
-SKILL_159_DESC,"Plants a sapling in a tree stump. The new tree grows back faster than one left to nature.
-Consumes a log.
+A song: needs an instrument in hand. It plays around the Bard for 60 s and moves with the Bard. Every player and player-owned Bestia within 3 tiles hears it, the Bard included, and keeps its effect for 5 s after leaving. It ends early when the Bard puts the instrument away, falls or cannot cast (silenced, stunned). Casting it again starts it anew; other songs play alongside. Voice Training widens and lengthens it, Grand Performance strengthens it.
+Lv. 1: +3 FLEE
+Lv. 2: +6 FLEE
+Lv. 3: +9 FLEE
+Lv. 4: +12 FLEE
+Lv. 5: +15 FLEE","[i]Die Melodie flimmert wie Hitze über Sand, und wer sie hört, steht nie ganz dort, wo das Auge ihn sieht.[/i]
 
-`-25%/lv` regrowth time
-Lv.3 the grown tree gives one more log",
-SKILL_160_NAME,Haggling,
-SKILL_160_DESC,"A Trader never pays the price on the sign. Better prices at every merchant.
+Ein Lied: braucht ein Instrument in der Hand. Es spielt 60 s lang um den Barden und zieht mit ihm. Jeder Spieler und jede Bestia eines Spielers im Umkreis von 3 Feldern hört es, der Barde eingeschlossen, und behält die Wirkung noch 5 s nach dem Verlassen. Es endet vorzeitig, wenn der Barde das Instrument wegsteckt, fällt oder nicht zaubern kann (zum Schweigen gebracht, Betäubt). Erneutes Wirken startet es neu; andere Lieder spielen daneben. Stimmbildung erweitert und verlängert es, Große Darbietung verstärkt es.
+Stufe 1: +3 FLEE
+Stufe 2: +6 FLEE
+Stufe 3: +9 FLEE
+Stufe 4: +12 FLEE
+Stufe 5: +15 FLEE"
+SKILL_152_NAME,Wanderer's Tune,Wanderweise
+SKILL_152_DESC,"[i]An old walking song with no last verse, made for long roads. The miles pass and the legs barely notice.[/i]
 
-`-2%/lv` price when buying from a merchant
-`+2%/lv` price when selling to a merchant",
-SKILL_161_NAME,Street Stall,
-SKILL_161_DESC,"Sets up a market stall where the Trader stands. Other players buy the listed items from it.
-The stall closes when the Trader walks away or after 1h.
+A song: needs an instrument in hand. It plays around the Bard for 10 min and moves with the Bard. Every player and player-owned Bestia within 3 tiles hears it, the Bard included, and keeps its effect for 5 s after leaving. It ends early when the Bard puts the instrument away, falls or cannot cast (silenced, stunned). Casting it again starts it anew; other songs play alongside. Voice Training widens and lengthens it, Grand Performance strengthens it.
+Less stamina lost to heat and cold and to work:
+Lv. 1: -10%
+Lv. 2: -20%
+Lv. 3: -30%
+Lv. 4: -40%
+Lv. 5: -50%","[i]Ein altes Wanderlied ohne letzte Strophe, gemacht für lange Wege. Die Meilen vergehen, und die Beine merken es kaum.[/i]
 
-`+2/lv` listings, from 3 at Lv.1",
-SKILL_162_NAME,Blasting,
-SKILL_162_DESC,"Sets a blasting charge on the ground. 3s later it breaks every block around it and hurts every
-foe inside. The ore it breaks scatters on the ground. Consumes a Blasting Charge.
+Ein Lied: braucht ein Instrument in der Hand. Es spielt 10 min lang um den Barden und zieht mit ihm. Jeder Spieler und jede Bestia eines Spielers im Umkreis von 3 Feldern hört es, der Barde eingeschlossen, und behält die Wirkung noch 5 s nach dem Verlassen. Es endet vorzeitig, wenn der Barde das Instrument wegsteckt, fällt oder nicht zaubern kann (zum Schweigen gebracht, Betäubt). Erneutes Wirken startet es neu; andere Lieder spielen daneben. Stimmbildung erweitert und verlängert es, Große Darbietung verstärkt es.
+Weniger Ausdauerverlust durch Hitze und Kälte und durch Arbeit:
+Stufe 1: -10 %
+Stufe 2: -20 %
+Stufe 3: -30 %
+Stufe 4: -40 %
+Stufe 5: -50 %"
+SKILL_153_NAME,Grand Performance,Große Darbietung
+SKILL_153_DESC,"[i]The Bard no longer plays for the fight, but for the ballads that will be sung about it.[/i]
 
-`+1m/lv` radius, from 2m at Lv.1
-`+20%/lv` ATK damage, from 120% at Lv.1",
-SKILL_163_NAME,Gem Lore,
-SKILL_163_DESC,"A Miner who has cut enough stones sees what a rough gem holds before the first cut. Shows
-which gem an unknown Rough Gemstone is.
+Passive. Every song of the Bard works more strongly: its bonus is multiplied and rounded down, so a small bonus may not grow.
+Lv. 1: 110%
+Lv. 2: 120%
+Lv. 3: 130%
+Example: Battle Hymn Lv. 5 gives +19% ATK and MATK at Lv. 3 instead of +15%.","[i]Der Barde spielt nicht mehr für den Kampf, sondern für die Balladen, die man später darüber singen wird.[/i]
 
-`+5%/lv` Gem Cutting success chance",
-SKILL_164_NAME,Base Camp,
-SKILL_164_DESC,"Turns a campfire into a camp. Party members and their Bestias within 5m bear the weather
-better: `+-5` degrees temperature tolerance, in both directions. Only one camp per master.
-Cooldown 5min.
+Passiv. Jedes Lied des Barden wirkt stärker: Sein Bonus wird vervielfacht und abgerundet, ein kleiner Bonus wächst daher womöglich nicht.
+Stufe 1: 110 %
+Stufe 2: 120 %
+Stufe 3: 130 %
+Beispiel: Schlachthymne Stufe 5 gibt auf Stufe 3 +19 % ATK und MATK statt +15 %."
+SKILL_154_NAME,Devotion,Hingabe
+SKILL_154_DESC,"[i]The Knight steps into the blow's path without a thought. The ally hears the clang and never feels the steel.[/i]
 
-`+30min/lv` duration
-Lv.2 +50% HP and stamina regeneration, and storms and mana storms do not reach inside
-Lv.3 party members who die respawn at the camp",
-SKILL_165_NAME,Treasure Sense,
-SKILL_165_DESC,"A Prospector's nose for what someone buried and never came back for. Senses treasure caches
-nearby. Cooldown 30s.
+Shields a party member, a Bestia of the party or one of the Knight's own Bestias, never the Knight. While it lasts, every blow and spell that would hurt the ally hurts the Knight instead, by as much as it would have hurt the ally. Damage over time such as poison and burns stays with the ally. It ends early when the two are more than 7 m apart or the Knight falls. A newer Devotion on the same ally replaces the older one, another Knight's too.
+Lv. 1: 15 s
+Lv. 2: 30 s
+Lv. 3: 45 s","[i]Der Ritter tritt ohne Zögern in die Bahn des Schlags. Der Verbündete hört das Klirren und spürt den Stahl nie.[/i]
 
-`+20m/lv` radius, from 20m at Lv.1
-Lv.3 also how deep the cache lies
-Lv.5 also how rich it is",
-SKILL_166_NAME,Echo Sounding,
-SKILL_166_DESC,"A sound pulse that marks hollow spaces nearby on the map: cave openings, hollows and buried
-chambers. Cooldown 20s.
+Schützt ein Gruppenmitglied, eine Bestia der Gruppe oder eine der eigenen Bestien des Ritters, nie den Ritter selbst. Solange sie wirkt, trifft jeder Schlag und jeder Zauber, der den Verbündeten verletzen würde, stattdessen den Ritter, so stark, wie er den Verbündeten getroffen hätte. Schaden über Zeit wie Gift und Verbrennungen bleibt beim Verbündeten. Sie endet vorzeitig, wenn die beiden mehr als 7 m auseinander sind oder der Ritter fällt. Eine neuere Hingabe auf demselben Verbündeten ersetzt die ältere, auch die eines anderen Ritters.
+Stufe 1: 15 s
+Stufe 2: 30 s
+Stufe 3: 45 s"
+SKILL_155_NAME,Brandish Spear,Speerschwung
+SKILL_155_DESC,"[i]The shaft whistles through a wide arc, and everything in front of the Knight is swept aside.[/i]
 
-`+5m/lv` radius, from 10m at Lv.1
-Lv.3 also how deep and how large a hollow is",
-SKILL_167_NAME,Treasure Map,
-SKILL_167_DESC,"Charts a sensed treasure cache onto a sheet of empty paper. The map is an item that can be
-traded or sold, so whoever holds it can dig the cache up.
+Needs a spear or a polearm in hand. A weapon blow on every enemy in the 3×3 tiles in front of the Knight, turned towards the enemy it aims at. Each hit can miss and crit on its own.
+Lv. 1: 120% ATK
+Lv. 2: 160% ATK
+Lv. 3: 200% ATK
+Lv. 4: 240% ATK
+Lv. 5: 280% ATK","[i]Der Schaft pfeift in weitem Bogen, und alles vor dem Ritter wird beiseitegefegt.[/i]
 
-`-25m/lv` uncertainty of the marked spot, exact at max rank",
-SKILL_168_NAME,Excavation,
-SKILL_168_DESC,"Knowing where to dig and how not to break what lies below.
+Braucht einen Speer oder eine Stangenwaffe in der Hand. Ein Waffenschlag gegen jeden Feind in den 3×3 Feldern vor dem Ritter, ausgerichtet auf den anvisierten Feind. Jeder Treffer kann für sich verfehlen oder kritisch treffen.
+Stufe 1: 120 % ATK
+Stufe 2: 160 % ATK
+Stufe 3: 200 % ATK
+Stufe 4: 240 % ATK
+Stufe 5: 280 % ATK"
+SKILL_156_NAME,Javelin,Speerwurf
+SKILL_156_DESC,"[i]Weight back, arm high, and the shaft leaves the hand like a bolt from a storm cloud.[/i]
 
-`-20%/lv` time to dig out a treasure cache
-`+5%/lv` chance for the cache's best item",
-SKILL_169_NAME,Augury,
-SKILL_169_DESC,"A quick reading of the omens around you, cast anywhere: is this land calm, uneasy or
-ominous? It never says where something is, only how restless the land feels. A world event
-brewing in a region makes it read worse than the mana alone would. Cooldown 30s.
+Hurls the spear in hand, or with an empty hand a piece of thrown ammo from the quiver, at an enemy. It counts as a ranged physical attack: DEX drives it and Pneuma turns it aside. A spear comes back to hand. Thrown ammo uses up one piece, and Vulture's Eye adds its tiles to the range.
+Lv. 1: 180% ATK
+Lv. 2: 210% ATK
+Lv. 3: 240% ATK
+Lv. 4: 270% ATK
+Lv. 5: 300% ATK","[i]Gewicht nach hinten, Arm hoch, und der Schaft verlässt die Hand wie ein Blitz aus der Gewitterwolke.[/i]
 
-`Lv1` your own region; `Lv2` whether a neighbouring region is worse; `Lv3` every neighbour by name",
-SKILL_170_NAME,Merge Charts,
-SKILL_170_DESC,Joins two charts into one new chart that shows the ground of both. Both charts are used up.,
-SKILL_171_NAME,Copy Chart,
-SKILL_171_DESC,"Copies a chart onto empty paper, so it can be sold without giving up the ground it shows.
+Schleudert den Speer in der Hand oder, mit leerer Hand, ein Stück Wurfmunition aus dem Köcher auf einen Feind. Es zählt als physischer Fernangriff: DEX bestimmt ihn, und Pneuma lenkt ihn ab. Ein Speer kehrt in die Hand zurück. Wurfmunition verbraucht ein Stück, und Geierauge erhöht die Reichweite um seine Felder.
+Stufe 1: 180 % ATK
+Stufe 2: 210 % ATK
+Stufe 3: 240 % ATK
+Stufe 4: 270 % ATK
+Stufe 5: 300 % ATK"
+SKILL_157_NAME,Pack Hunt,Rudeljagd
+SKILL_157_DESC,"[i]The master points, and the pack understands: that one, and no other.[/i]
 
-Learned with Cartography Lv. 2",
+Passive. The master's own Bestias deal more damage to the target of the master's Hunter's Mark, wherever the master stands. The master gains nothing.
+Lv. 1: +10% damage
+Lv. 2: +20% damage
+Lv. 3: +30% damage","[i]Der Meister zeigt, und das Rudel versteht: diesen da und keinen anderen.[/i]
+
+Passiv. Die eigenen Bestien des Meisters fügen dem Ziel seines Mal des Jägers mehr Schaden zu, wo auch immer der Meister steht. Der Meister selbst gewinnt nichts.
+Stufe 1: +10 % Schaden
+Stufe 2: +20 % Schaden
+Stufe 3: +30 % Schaden"
+SKILL_158_NAME,Potion Pitcher,Trankwurf
+SKILL_158_DESC,"[i]A flick of the wrist, a glint of glass in the air, and the potion bursts over the ally right where it is needed.[/i]
+
+Throws a potion from the bag at an ally (any player or player-owned Bestia), where it works as if they had drunk it. Every potion can be thrown: health, mana and stamina potions, the cures such as Antidote, Panacea and Stone Softener, the Regeneration Draught and the Elixir of Life. The potion is used up only if it did something.
+Health, mana and stamina it restores:
+Lv. 1: 110%
+Lv. 2: 120%
+Lv. 3: 130%
+Lv. 4: 140%
+Lv. 5: 150%
+Cures and the effects a potion grants work in full at every level.","[i]Ein Schwung aus dem Handgelenk, ein Glitzern von Glas in der Luft, und der Trank zerplatzt genau dort über dem Verbündeten, wo er gebraucht wird.[/i]
+
+Wirft einen Trank aus der Tasche auf einen Verbündeten (jeden Spieler oder jede Bestia eines Spielers). Dort wirkt er, als hätte das Ziel ihn getrunken. Jeder Trank lässt sich werfen: Heil-, Mana- und Ausdauertränke, die Heilmittel wie Gegengift, Allheilmittel und Steinlöser, der Regenerationstrunk und das Lebenselixier. Der Trank wird nur verbraucht, wenn er etwas bewirkt hat.
+Wiederhergestellte HP, Mana und Ausdauer:
+Stufe 1: 110 %
+Stufe 2: 120 %
+Stufe 3: 130 %
+Stufe 4: 140 %
+Stufe 5: 150 %
+Heilmittel und die Wirkungen, die ein Trank verleiht, wirken auf jeder Stufe voll."
+SKILL_159_NAME,Replanting,Nachpflanzen
+SKILL_159_DESC,"[i]A green shoot set into an old stump, a handful of earth pressed around it: the forest owes the Forester a tree.[/i]
+
+Plants a sapling in a tree stump within a tile of the aimed spot. Uses up one Log. The sapling starts at once, without waiting for a grown tree nearby, and each growth stage takes only part of the usual time:
+Lv. 1: 75%
+Lv. 2: 50%
+Lv. 3: 25%, and the grown tree gives one more Log when felled","[i]Ein grüner Trieb in einem alten Stumpf, eine Handvoll Erde darum festgedrückt: Der Wald schuldet dem Förster einen Baum.[/i]
+
+Pflanzt einen Setzling in einen Baumstumpf bis zu einem Feld vom Zielpunkt entfernt. Verbraucht einen Holzstamm. Der Setzling wächst sofort an, ohne auf einen ausgewachsenen Baum in der Nähe zu warten, und jede Wachstumsstufe dauert nur einen Teil der üblichen Zeit:
+Stufe 1: 75 %
+Stufe 2: 50 %
+Stufe 3: 25 %, und der ausgewachsene Baum gibt beim Fällen einen Holzstamm mehr"
+SKILL_160_NAME,Haggling,Feilschen
+SKILL_160_DESC,"[i]The price on the sign is where the talking starts. — saying of the Velm harbour traders[/i]
+
+Passive. Better prices at every merchant.
+[table=3]
+[cell][b]Lv.[/b][/cell][cell][b]Buying[/b][/cell][cell][b]Selling[/b][/cell]
+[cell]1[/cell][cell]-2%[/cell][cell]+2%[/cell]
+[cell]2[/cell][cell]-4%[/cell][cell]+4%[/cell]
+[cell]3[/cell][cell]-6%[/cell][cell]+6%[/cell]
+[cell]4[/cell][cell]-8%[/cell][cell]+8%[/cell]
+[cell]5[/cell][cell]-10%[/cell][cell]+10%[/cell]
+[/table]
+It stacks with other price bonuses, but buying never drops below 88% and selling never rises above 110% of the merchant's price.","[i]Der Preis auf dem Schild ist nur der Anfang des Gesprächs. — Spruch der Hafenhändler von Velm[/i]
+
+Passiv. Bessere Preise bei jedem Händler.
+[table=3]
+[cell][b]St.[/b][/cell][cell][b]Einkauf[/b][/cell][cell][b]Verkauf[/b][/cell]
+[cell]1[/cell][cell]-2 %[/cell][cell]+2 %[/cell]
+[cell]2[/cell][cell]-4 %[/cell][cell]+4 %[/cell]
+[cell]3[/cell][cell]-6 %[/cell][cell]+6 %[/cell]
+[cell]4[/cell][cell]-8 %[/cell][cell]+8 %[/cell]
+[cell]5[/cell][cell]-10 %[/cell][cell]+10 %[/cell]
+[/table]
+Es addiert sich zu anderen Preisvorteilen, doch der Einkauf fällt nie unter 88 % und der Verkauf steigt nie über 110 % des Händlerpreises."
+SKILL_161_NAME,Street Stall,Straßenstand
+SKILL_161_DESC,"[i]A cloth on the cobbles, a few crates, a voice that carries: and the street is a market.[/i]
+
+Sets up a stall where the Trader stands, for 1 h. The Trader lists items from the bag at their own prices. Other players within 3 tiles buy them, and the coins go straight into the Trader's bag. Bound items cannot be listed. A Trader has one stall at a time. It packs up when the hour ends or the Trader goes more than 5 tiles away or leaves the world; unsold items go back to the bag, or by post. Buyers need the Basic Skill rank that opens the trade posts.
+Lv. 1: 3 listings
+Lv. 2: 5 listings
+Lv. 3: 7 listings
+Lv. 4: 9 listings
+Lv. 5: 11 listings","[i]Ein Tuch auf dem Pflaster, ein paar Kisten, eine Stimme, die trägt: und die Straße ist ein Markt.[/i]
+
+Stellt für 1 h einen Stand auf, wo der Händler steht. Der Händler bietet Gegenstände aus seiner Tasche zu eigenen Preisen an. Andere Spieler im Umkreis von 3 Feldern kaufen sie, und die Münzen gehen direkt in die Tasche des Händlers. Gebundene Gegenstände lassen sich nicht anbieten. Ein Händler hat immer nur einen Stand. Er wird abgebaut, wenn die Stunde um ist oder der Händler sich mehr als 5 Felder entfernt oder die Welt verlässt; Unverkauftes geht zurück in die Tasche oder per Post. Käufer brauchen den Rang der Grundfertigkeit, der die Handelsposten öffnet.
+Stufe 1: 3 Angebote
+Stufe 2: 5 Angebote
+Stufe 3: 7 Angebote
+Stufe 4: 9 Angebote
+Stufe 5: 11 Angebote"
+SKILL_162_NAME,Blasting,Sprengen
+SKILL_162_DESC,"[i]A hiss, a fizzing fuse, three heartbeats of silence, and then the rock is simply gone.[/i]
+
+Sets a Blasting Charge (used up) on the ground. 3 s later it breaks every block within its radius, scatters the ore on the ground and hits every enemy inside for (ATK + weapon ATK) × the percentage below. It is refused on claimed ground and when the rock holds ore too hard for the caster's Mining.
+[table=3]
+[cell][b]Lv.[/b][/cell][cell][b]Radius[/b][/cell][cell][b]Damage[/b][/cell]
+[cell]1[/cell][cell]2 m[/cell][cell]120%[/cell]
+[cell]2[/cell][cell]3 m[/cell][cell]140%[/cell]
+[cell]3[/cell][cell]4 m[/cell][cell]160%[/cell]
+[cell]4[/cell][cell]5 m[/cell][cell]180%[/cell]
+[cell]5[/cell][cell]6 m[/cell][cell]200%[/cell]
+[/table]","[i]Ein Zischen, eine knisternde Lunte, drei Herzschläge Stille, und dann ist der Fels einfach fort.[/i]
+
+Legt eine Sprengladung (wird verbraucht) auf den Boden. 3 s später bricht sie jeden Block in ihrem Radius, verstreut das Erz auf dem Boden und trifft jeden Feind darin mit (ATK + Waffen-ATK) × dem Prozentwert unten. Sie wird verweigert auf beanspruchtem Boden und wenn der Fels Erz enthält, das für den Bergbau des Zaubernden zu hart ist.
+[table=3]
+[cell][b]St.[/b][/cell][cell][b]Radius[/b][/cell][cell][b]Schaden[/b][/cell]
+[cell]1[/cell][cell]2 m[/cell][cell]120 %[/cell]
+[cell]2[/cell][cell]3 m[/cell][cell]140 %[/cell]
+[cell]3[/cell][cell]4 m[/cell][cell]160 %[/cell]
+[cell]4[/cell][cell]5 m[/cell][cell]180 %[/cell]
+[cell]5[/cell][cell]6 m[/cell][cell]200 %[/cell]
+[/table]"
+SKILL_163_NAME,Gem Lore,Edelsteinkunde
+SKILL_163_DESC,"[i]Turned against the light, the dull grey stone shows a spark of colour deep inside, and the Miner knows its name.[/i]
+
+Using a Rough Gem turns it into the rough gem it really is, rolled by how common each one is: Rough Amethyst 50%, Rough Emerald 25%, Rough Ruby 15%, Rough Pyrelith 8%, Rough Diamond 2%. Lv. 1 is enough; without Gem Lore the stone cannot be appraised.
+Not in effect yet: higher levels add nothing (no Gem Cutting bonus).","[i]Gegen das Licht gedreht, zeigt der stumpfgraue Stein tief im Inneren einen Funken Farbe, und der Bergmann kennt seinen Namen.[/i]
+
+Ein Rohedelstein verwandelt sich beim Benutzen in den Rohstein, der er wirklich ist, ausgewürfelt danach, wie häufig jeder ist: Roher Amethyst 50 %, Roher Smaragd 25 %, Roher Rubin 15 %, Roher Pyrelith 8 %, Roher Diamant 2 %. Stufe 1 genügt; ohne Edelsteinkunde lässt sich der Stein nicht bestimmen.
+Noch nicht wirksam: Höhere Stufen bringen nichts (kein Bonus auf Edelsteinschliff)."
+SKILL_164_NAME,Base Camp,Basislager
+SKILL_164_DESC,"[i]A ring of stones, a pot over the coals, bedrolls close to the warmth: out in the wild, this is home for the night.[/i]
+
+Turns a burning campfire within 2 tiles of the aimed spot into a camp. The fire must be the caster's own or a party member's. The caster, the party and their Bestias within 5 tiles of the fire are Camped. A master has one camp at a time: a new one ends the old.
+Lv. 1: 30 min. Heat and cold are 5 °C easier to bear.
+Lv. 2: 60 min. Heat and cold do not hurt inside at all, and +50% HP and stamina regeneration. Bestias seek it out as shelter in a storm.
+Lv. 3: 90 min. As Lv. 2, and a party member who dies respawns at the camp instead of the save point.","[i]Ein Ring aus Steinen, ein Topf über der Glut, Schlafrollen dicht an der Wärme: Draußen in der Wildnis ist das ein Zuhause für die Nacht.[/i]
+
+Macht ein brennendes Lagerfeuer bis zu 2 Felder vom Zielpunkt entfernt zu einem Lager. Das Feuer muss dem Zaubernden oder einem Gruppenmitglied gehören. Der Zaubernde, die Gruppe und ihre Bestien im Umkreis von 5 Feldern um das Feuer sind im Lager. Ein Meister hat immer nur ein Lager: Ein neues beendet das alte.
+Stufe 1: 30 min. Hitze und Kälte sind um 5 °C leichter zu ertragen.
+Stufe 2: 60 min. Hitze und Kälte schaden darin gar nicht, und +50 % Regeneration von HP und Ausdauer. Bestien suchen es bei Sturm als Unterschlupf auf.
+Stufe 3: 90 min. Wie Stufe 2, und ein Gruppenmitglied, das stirbt, erscheint im Lager wieder statt am Speicherpunkt."
+SKILL_165_NAME,Treasure Sense,Schatzgespür
+SKILL_165_DESC,"[i]The Prospector kneels, palm flat on the earth, and feels for what someone buried and never came back for.[/i]
+
+Senses the buried treasure caches around the caster. The ground above each one shimmers for 60 s, and a message tells how many there are and the direction and distance of the nearest. A sensed cache can be charted with Treasure Map for 10 minutes.
+[table=3]
+[cell][b]Lv.[/b][/cell][cell][b]Radius[/b][/cell][cell][b]Also tells[/b][/cell]
+[cell]1[/cell][cell]20 m[/cell][cell]-[/cell]
+[cell]2[/cell][cell]40 m[/cell][cell]-[/cell]
+[cell]3[/cell][cell]60 m[/cell][cell]depth of the nearest[/cell]
+[cell]4[/cell][cell]80 m[/cell][cell]depth of the nearest[/cell]
+[cell]5[/cell][cell]100 m[/cell][cell]depth and richness of the nearest[/cell]
+[/table]","[i]Der Prospektor kniet nieder, die Handfläche flach auf der Erde, und tastet nach dem, was jemand vergraben hat und nie wieder holen kam.[/i]
+
+Spürt die vergrabenen Schatzverstecke um den Zaubernden auf. Der Boden über jedem schimmert 60 s lang, und eine Nachricht nennt ihre Zahl sowie Richtung und Entfernung des nächsten. Ein aufgespürtes Versteck lässt sich 10 Minuten lang mit Schatzkarte festhalten.
+[table=3]
+[cell][b]St.[/b][/cell][cell][b]Radius[/b][/cell][cell][b]Nennt auch[/b][/cell]
+[cell]1[/cell][cell]20 m[/cell][cell]-[/cell]
+[cell]2[/cell][cell]40 m[/cell][cell]-[/cell]
+[cell]3[/cell][cell]60 m[/cell][cell]Tiefe des nächsten[/cell]
+[cell]4[/cell][cell]80 m[/cell][cell]Tiefe des nächsten[/cell]
+[cell]5[/cell][cell]100 m[/cell][cell]Tiefe und Reichtum des nächsten[/cell]
+[/table]"
+SKILL_166_NAME,Echo Sounding,Echolot
+SKILL_166_DESC,"[i]Three sharp knocks on the ground, and the Prospector listens for where the echo comes back hollow.[/i]
+
+Marks the hollows under the ground around the caster for 20 s: caves, cellars, buried chambers. At most the 8 largest are shown, and pockets of fewer than 8 blocks not at all.
+Lv. 1: 10 m
+Lv. 2: 15 m
+Lv. 3: 20 m, and how deep and how large each hollow is
+Lv. 4: 25 m, with depth and size
+Lv. 5: 30 m, with depth and size","[i]Drei kurze Schläge auf den Boden, und der Prospektor horcht, wo das Echo hohl zurückkommt.[/i]
+
+Markiert 20 s lang die Hohlräume unter der Erde um den Zaubernden: Höhlen, Keller, verschüttete Kammern. Höchstens die 8 größten werden gezeigt, Taschen aus weniger als 8 Blöcken gar nicht.
+Stufe 1: 10 m
+Stufe 2: 15 m
+Stufe 3: 20 m, dazu wie tief und wie groß jeder Hohlraum ist
+Stufe 4: 25 m, mit Tiefe und Größe
+Stufe 5: 30 m, mit Tiefe und Größe"
+SKILL_167_NAME,Treasure Map,Schatzkarte
+SKILL_167_DESC,"[i]Charcoal lines, a few landmarks, a circle and a cross: enough for whoever holds it to go digging.[/i]
+
+Draws the nearest cache sensed with Treasure Sense in the last 10 minutes onto Empty Paper (used up). The Treasure Map is an item that can be traded or sold. It shows a circle the cache lies somewhere inside, rolled once when the map is drawn. When anyone digs the cache up, every map of it crumbles.
+Lv. 1: a circle of 50 m
+Lv. 2: a circle of 25 m
+Lv. 3: the exact spot","[i]Kohlestriche, ein paar Landmarken, ein Kreis und ein Kreuz: genug für jeden, der sie hält, um zu graben.[/i]
+
+Zeichnet das nächste Versteck, das in den letzten 10 Minuten mit Schatzgespür aufgespürt wurde, auf leeres Pergament (wird verbraucht). Die Schatzkarte ist ein Gegenstand, der sich handeln oder verkaufen lässt. Sie zeigt einen Kreis, in dem das Versteck irgendwo liegt, einmal beim Zeichnen ausgewürfelt. Gräbt irgendwer das Versteck aus, zerfällt jede Karte davon.
+Stufe 1: ein Kreis von 50 m
+Stufe 2: ein Kreis von 25 m
+Stufe 3: die genaue Stelle"
+SKILL_168_NAME,Excavation,Ausgrabung
+SKILL_168_DESC,"[i]Dig like a thief and you find shards. Dig like a scholar and you find history. — Chronicle of the Lowland Barrows[/i]
+
+Passive. Digging out a treasure cache goes faster, and the cache more often holds a piece of gear. Without the skill each metre takes 20 s and the gear chance is 25%.
+[table=3]
+[cell][b]Lv.[/b][/cell][cell][b]Dig time[/b][/cell][cell][b]Gear chance[/b][/cell]
+[cell]1[/cell][cell]80%[/cell][cell]30%[/cell]
+[cell]2[/cell][cell]60%[/cell][cell]35%[/cell]
+[cell]3[/cell][cell]40%[/cell][cell]40%[/cell]
+[/table]","[i]Grab wie ein Dieb, und du findest Scherben. Grab wie ein Gelehrter, und du findest Geschichte. — Chronik der Tieflandhügelgräber[/i]
+
+Passiv. Das Ausgraben eines Schatzverstecks geht schneller, und das Versteck enthält öfter ein Ausrüstungsstück. Ohne die Fertigkeit dauert jeder Meter 20 s, und die Chance auf Ausrüstung liegt bei 25 %.
+[table=3]
+[cell][b]St.[/b][/cell][cell][b]Grabzeit[/b][/cell][cell][b]Ausrüstungschance[/b][/cell]
+[cell]1[/cell][cell]80 %[/cell][cell]30 %[/cell]
+[cell]2[/cell][cell]60 %[/cell][cell]35 %[/cell]
+[cell]3[/cell][cell]40 %[/cell][cell]40 %[/cell]
+[/table]"
+SKILL_169_NAME,Augury,Weissagung
+SKILL_169_DESC,"[i]The land does not speak in words. It speaks in birds that will not land and dogs that will not sleep. — Augur Thessaly Brand, Signs Before the Storm[/i]
+
+Reads how restless the land is, anywhere. It never says where something is. A region reads by the mana in nine tenths of it, and a world event brewing there makes it ominous whatever the mana says. The reading shows for 60 s.
+Lv. 1: your own region: calm, uneasy or ominous
+Lv. 2: also whether a neighbouring region reads worse
+Lv. 3: every neighbouring land region by name, with its reading","[i]Das Land spricht nicht in Worten. Es spricht in Vögeln, die nicht landen, und Hunden, die nicht schlafen. — Augurin Thessaly Brand, Zeichen vor dem Sturm[/i]
+
+Liest überall, wie unruhig das Land ist. Sie verrät nie, wo etwas ist. Eine Region liest sich nach dem Mana in neun Zehnteln ihrer Fläche, und ein Weltereignis, das sich dort zusammenbraut, macht sie unheilvoll, was auch immer das Mana sagt. Die Deutung bleibt 60 s sichtbar.
+Stufe 1: die eigene Region: ruhig, unruhig oder unheilvoll
+Stufe 2: dazu, ob eine Nachbarregion schlimmer ist
+Stufe 3: jede benachbarte Landregion mit Namen und Deutung"
+SKILL_170_NAME,Merge Charts,Karten vereinen
+SKILL_170_DESC,"[i]Two half-truths, laid one over the other at just the right angle, make a whole map.[/i]
+
+Joins two charts from the bag into one new chart that shows the ground of both. Both charts are used up. Every master knows it without learning it: using a chart opens the window to cast it. Charts of an earlier world cannot be merged.","[i]Zwei halbe Wahrheiten, genau im richtigen Winkel übereinandergelegt, ergeben eine ganze Karte.[/i]
+
+Vereint zwei Karten aus der Tasche zu einer neuen Karte, die das Gelände beider zeigt. Beide Karten werden verbraucht. Jeder Meister kennt sie, ohne sie zu lernen: Das Benutzen einer Karte öffnet das Fenster, um sie zu wirken. Karten einer früheren Welt lassen sich nicht vereinen."
+SKILL_171_NAME,Copy Chart,Karte abschreiben
+SKILL_171_DESC,"[i]Line by line the copy grows under the pen, until even the smudge in the corner sits where it belongs.[/i]
+
+Copies a chart from the bag onto Empty Paper, so it can be sold without giving up the ground it shows. Uses up one Empty Paper and one Ink. Learned by itself at Cartography Lv. 2, for no skill points; forgetting Cartography takes it away again.","[i]Strich für Strich wächst die Abschrift unter der Feder, bis selbst der Fleck in der Ecke an seinem Platz sitzt.[/i]
+
+Kopiert eine Karte aus der Tasche auf leeres Pergament, sodass sie verkauft werden kann, ohne das Gelände aufzugeben, das sie zeigt. Verbraucht ein leeres Pergament und eine Tinte. Wird mit Kartografie Stufe 2 von selbst gelernt, ohne Fertigkeitspunkte; wer Kartografie vergisst, verliert sie wieder."
 SKILL_1000_NAME,Guild Emblem,Gildenwappen
 SKILL_1000_DESC,"[i]Stitched on cloaks and painted on shields, a mark that tells friend from stranger at a glance.[/i]
 
@@ -1710,12 +2594,16 @@ Uses up one Seer's Candle.","[i]Der Kreis trägt die Uhr der Welt in sich; er br
 Orden des Kreises, Rang 4; nur solange die Zitadelle deines Ordens steht.
 Die Ablesung des Weltenmaßes, überall: Dein Ordensfenster zeigt in Prozent, wie weit die Welt durch ihre Lebensspanne vorangeschritten ist, neben dem Stand aller drei Orden in der Bundeswoche.
 Verbraucht eine Seherkerze."
-SKILL_2000_NAME,Ember,
-SKILL_2000_DESC,"Sets a patch of ground alight. Everything standing in the flames is burnt every 1.2s for
-9.6s - eight times in all.
+SKILL_2000_NAME,Ember,Glut
+SKILL_2000_DESC,"[i]Sparks leap from the caster's breath and catch in the grass. A moment later the ground itself is burning.[/i]
 
-Aimed at the ground rather than at a creature, and it does not care whose side anyone is on:
-the flames burn the caster too.",
+Sets the ground alight. Everything standing in the patch takes fire damage every 1.2 s for 9.6 s, eight hits in all, friend or foe. Only the caster and what its owner owns are spared.
+Each hit: (BaseLv / 8 + INT / 2 + MATK / 4) × skill level, at least 1. Magic defence does not reduce it.
+Dry grass catches and the fire may spread on its own. On stone, in rain or in a bog it does not.","[i]Funken springen aus dem Atem und fangen sich im Gras. Einen Augenblick später brennt der Boden selbst.[/i]
+
+Setzt den Boden in Brand. Alles, was im Feuer steht, erleidet alle 1,2 s Feuerschaden, 9,6 s lang, achtmal insgesamt, ob Freund oder Feind. Nur der Zaubernde und was seinem Besitzer gehört bleiben verschont.
+Je Treffer: (BaseLv / 8 + INT / 2 + MATK / 4) × Fertigkeitsstufe, mindestens 1. Magische Verteidigung mindert ihn nicht.
+Trockenes Gras fängt Feuer, das sich von selbst ausbreiten kann. Auf Stein, im Regen oder im Moor nicht."
 SKILL_2001_NAME,Minor Heal,
 SKILL_2001_DESC,Heals a friend a little. The first spell every healer learns.,
 SKILL_2002_NAME,Mending Light,
