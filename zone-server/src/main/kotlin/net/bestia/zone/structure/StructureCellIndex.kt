@@ -15,7 +15,9 @@ import net.bestia.zone.world.stream.ChunkCoords
  */
 class StructureCellIndex(
   private val config: WorldConfig,
-  private val normalise: (ChunkPos) -> ChunkPos
+  /** The world's own cells in a chunk, merged under the pieces; see [GeneratedStructureCells]. */
+  private val generated: (ChunkPos) -> List<StructureCell> = { emptyList() },
+  private val normalise: (ChunkPos) -> ChunkPos,
 ) {
 
   private class LocalCell(
@@ -30,6 +32,16 @@ class StructureCellIndex(
   private val cellsByPiece = HashMap<Long, List<LocalCell>>()
   private val piecesByChunk = HashMap<ChunkPos, MutableSet<Long>>()
   private val snapshots = HashMap<ChunkPos, StructureCells>()
+
+  /**
+   * Snapshots of chunks only the world built in, the most recently asked last. Bounded, unlike [snapshots]: those
+   * are kept for as long as a player's pieces stand, these are rebuilt from the world on a miss.
+   */
+  private val generatedOnly = object : LinkedHashMap<ChunkPos, StructureCells>(MAX_GENERATED_ONLY, 0.75f, true) {
+    override fun removeEldestEntry(eldest: MutableMap.MutableEntry<ChunkPos, StructureCells>?): Boolean {
+      return size > MAX_GENERATED_ONLY
+    }
+  }
 
   val pieceCount: Int
     get() {
@@ -50,7 +62,7 @@ class StructureCellIndex(
       piecesByChunk.getOrPut(cell.chunk) { HashSet() }.add(pieceId)
       changed.add(cell.chunk)
     }
-    changed.forEach(snapshots::remove)
+    forget(changed)
 
     return changed
   }
@@ -64,25 +76,44 @@ class StructureCellIndex(
       val pieces = piecesByChunk.getValue(chunk)
       pieces.remove(pieceId)
       if (pieces.isEmpty()) piecesByChunk.remove(chunk)
-      snapshots.remove(chunk)
+      forget(listOf(chunk))
     }
 
     return changed
   }
 
-  /** The built cells of a chunk, or null where nobody built. */
+  /** The built cells of a chunk, or null where nobody and nothing built. */
   fun cellsOf(chunk: ChunkPos): StructureCells? {
     snapshots[chunk]?.let { return it }
+    generatedOnly[chunk]?.let { return it }
 
-    val pieces = piecesByChunk[chunk] ?: return null
+    val pieces = piecesByChunk[chunk]
+    val world = generated(chunk)
+    if (pieces == null && world.isEmpty()) return null
+
     val builder = StructureCells.Builder(config.chunkSize)
-    for (pieceId in pieces) {
+    for (cell in world) {
+      val local = localise(cell)
+      if (local.chunk == chunk) builder.add(local.localX, local.localY, local.localZ, local.fill, local.edges)
+    }
+    pieces?.forEach { pieceId ->
       for (cell in cellsByPiece.getValue(pieceId)) {
         if (cell.chunk == chunk) builder.add(cell.localX, cell.localY, cell.localZ, cell.fill, cell.edges)
       }
     }
 
-    return builder.build().also { snapshots[chunk] = it }
+    val built = builder.build()
+    if (pieces == null) generatedOnly[chunk] = built else snapshots[chunk] = built
+
+    return built
+  }
+
+  /** Drops what is remembered of [chunks], because the world's own cells in them changed. */
+  fun forget(chunks: Collection<ChunkPos>) {
+    for (chunk in chunks) {
+      snapshots.remove(chunk)
+      generatedOnly.remove(chunk)
+    }
   }
 
   /** Whether a piece fills any of the voxel at [x], [y], [z]. */
@@ -111,5 +142,10 @@ class StructureCellIndex(
     val at = requireNotNull(ChunkCoords.localise(config, cell.x, cell.y, cell.z)) { "$cell is outside the world" }
 
     return LocalCell(normalise(at.chunk), at.localX, at.localY, at.localZ, cell.fill, cell.edges)
+  }
+
+  private companion object {
+    /** About a city's worth of chunks with buildings in them. */
+    const val MAX_GENERATED_ONLY = 4096
   }
 }
