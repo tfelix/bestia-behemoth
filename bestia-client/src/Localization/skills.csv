@@ -2861,327 +2861,1233 @@ Dry grass catches and the fire may spread on its own. On stone, in rain or in a 
 Setzt den Boden in Brand. Alles, was im Feuer steht, erleidet alle 1,2 s Feuerschaden, 9,6 s lang, achtmal insgesamt, ob Freund oder Feind. Nur der Zaubernde und was seinem Besitzer gehört bleiben verschont.
 Je Treffer: (BaseLv / 8 + INT / 2 + MATK / 4) × Fertigkeitsstufe, mindestens 1. Magische Verteidigung mindert ihn nicht.
 Trockenes Gras fängt Feuer, das sich von selbst ausbreiten kann. Auf Stein, im Regen oder im Moor nicht."
-SKILL_2001_NAME,Minor Heal,
-SKILL_2001_DESC,Heals a friend a little. The first spell every healer learns.,
-SKILL_2002_NAME,Mending Light,
-SKILL_2002_DESC,Heals a friend for a fair amount. Used to treat wounds.,
-SKILL_2003_NAME,Greater Heal,
-SKILL_2003_DESC,Heals a friend for a great amount.,
-SKILL_2004_NAME,Tackle,
-SKILL_2004_DESC,Quick attack which uses the body weight in a short range melee attack. It does only little damage but is quick and cheap.,
-SKILL_2005_NAME,Headbutt,
-SKILL_2005_DESC,Rushes up to three tiles at the target and drives the skull into it.,
-SKILL_2006_NAME,Pounce,
-SKILL_2006_DESC,Leaps up to five tiles onto the target. Everything within a tile of the landing may be stunned for a moment.,
-SKILL_2007_NAME,Body Slam,
-SKILL_2007_DESC,"Throws its whole body against the target. The heavier the bestia and its load, the harder it lands.",
-SKILL_2008_NAME,Thrash,
-SKILL_2008_DESC,"Five quick, light blows on the target, one after the other.",
-SKILL_2009_NAME,Ram,
-SKILL_2009_DESC,"Charges up to ten tiles at the target. The longer the run-up, the harder it hits.",
-SKILL_2010_NAME,Crushing Blow,
-SKILL_2010_DESC,A heavy blow aimed to crush rather than cut. Shields and bones bend under it.,
-SKILL_2011_NAME,Hammer Blow,
-SKILL_2011_DESC,"Brings its full weight down in one blow, like a smith's hammer on the anvil.",
-SKILL_2012_NAME,Savage Maul,
-SKILL_2012_DESC,Grabs the target and tears at it with everything it has.,
-SKILL_2013_NAME,Rampage,
-SKILL_2013_DESC,Charges in a straight line and tramples the target into the ground.,
-SKILL_2014_NAME,Skull Breaker,
-SKILL_2014_DESC,A blow to the head that very likely leaves the target stunned.,
-SKILL_2015_NAME,Titan Blow,
-SKILL_2015_DESC,One blow with the strength of a landslide. It throws the target three tiles back.,
-SKILL_2016_NAME,Pebble Toss,
-SKILL_2016_DESC,"Flings a small stone. Weak, but quick, and it often breaks off what the target was casting.",
-SKILL_2017_NAME,Quill Shot,
-SKILL_2017_DESC,"A long, aimed shot with a single quill. It reaches far and finds weak spots.",
-SKILL_2018_NAME,Spine Volley,
-SKILL_2018_DESC,"Two or three spines at the same target, each weaker than a single shot.",
-SKILL_2019_NAME,Piercing Spike,
-SKILL_2019_DESC,"A long, hardened spike that goes straight through armour.",
-SKILL_2020_NAME,Barbed Barrage,
-SKILL_2020_DESC,A storm of barbed darts. Now and then one sticks and leaves a bleeding wound.,
-SKILL_2021_NAME,Thorn Volley,
-SKILL_2021_DESC,"A wave of thorns as long as daggers, shot with deadly aim.",
-SKILL_2022_NAME,Bleeding Wound,
-SKILL_2022_DESC,A deep cut that very likely keeps bleeding while the target moves or fights.,
-SKILL_2023_NAME,Shockwave,
-SKILL_2023_DESC,Slams the ground and throws everyone close by three tiles away.,
-SKILL_2024_NAME,Mana Storm,
-SKILL_2024_DESC,Raw mana rains down on an area. It hurts everyone inside and fills their mana a little.,
-SKILL_2025_NAME,Flame Dart,
-SKILL_2025_DESC,Spits a small dart of flame at a single target. Quick to cast and hard to dodge.,
-SKILL_2026_NAME,Flame Fang,
-SKILL_2026_DESC,Bites with jaws that glow like coals. The wound keeps smoking afterwards.,
-SKILL_2027_NAME,Burning Ground,
-SKILL_2027_DESC,"Sets the ground ablaze. Whatever stands in the flames burns, and may catch fire itself.",
-SKILL_2028_NAME,Fire Ball,
-SKILL_2028_DESC,A ball of fire that bursts on impact. It may set the ground alight.,
-SKILL_2029_NAME,Blazing Charge,
-SKILL_2029_DESC,Wraps itself in flame and crashes into the target.,
-SKILL_2030_NAME,Searing Ray,
-SKILL_2030_DESC,A thin ray of white-hot fire that burns straight through any magic guard.,
-SKILL_2031_NAME,Inferno,
-SKILL_2031_DESC,"While the caster holds the spell, pillars of fire strike the area one after another.",
-SKILL_2032_NAME,Ice Shard,
-SKILL_2032_DESC,Flings a sharp shard of ice at a single target.,
-SKILL_2033_NAME,Water Jet,
-SKILL_2033_DESC,Spits a hard jet of water. It may slow the target for a moment.,
-SKILL_2034_NAME,Frost Bite,
-SKILL_2034_DESC,A bite so cold it numbs the flesh around it.,
-SKILL_2035_NAME,Frost Breath,
-SKILL_2035_DESC,Breathes a cone of freezing air over everyone in front of it.,
-SKILL_2036_NAME,Chilling Mist,
-SKILL_2036_DESC,A cold fog settles on the ground. Whatever stands in it may freeze solid.,
-SKILL_2037_NAME,Tidal Slam,
-SKILL_2037_DESC,Strikes with the weight of a breaking wave.,
-SKILL_2038_NAME,Hailstone,
-SKILL_2038_DESC,Hurls a hailstone the size of a fist. It hits hard and leaves the target shivering.,
-SKILL_2039_NAME,Torrent,
-SKILL_2039_DESC,A rushing stream of water that slams into the target.,
-SKILL_2040_NAME,Blizzard,
-SKILL_2040_DESC,"While the caster holds the spell, a howling blizzard batters the area.",
-SKILL_2041_NAME,Stone Dart,
-SKILL_2041_DESC,Shoots a sharp splinter of stone out of the ground at a single target.,
-SKILL_2042_NAME,Rock Throw,
-SKILL_2042_DESC,Tears a rock out of the ground and throws it.,
-SKILL_2043_NAME,Stone Fist,
-SKILL_2043_DESC,A blow with a fist or hoof hardened like stone.,
-SKILL_2044_NAME,Sand Tomb,
-SKILL_2044_DESC,Whirling sand grinds at the target and may trap it in place.,
-SKILL_2045_NAME,Tremor,
-SKILL_2045_DESC,Stamps until the ground shakes. Everyone close by is hurt and slowed to half speed.,
-SKILL_2046_NAME,Boulder Slam,
-SKILL_2046_DESC,"Lifts a boulder, or becomes one, and brings it down on the target.",
-SKILL_2047_NAME,Stone Lance,
-SKILL_2047_DESC,A lance of stone impales the target and may pin it in place for three seconds.,
-SKILL_2048_NAME,Fissure,
-SKILL_2048_DESC,The ground opens up under an area and swallows what stands on it.,
-SKILL_2049_NAME,Shock,
-SKILL_2049_DESC,A small arc of lightning that jumps to a single target.,
-SKILL_2050_NAME,Wind Cutter,
-SKILL_2050_DESC,A blade of wind that cuts at range.,
-SKILL_2051_NAME,Wing Buffet,
-SKILL_2051_DESC,Beats its wings against the target with the force of a gust.,
-SKILL_2052_NAME,Static Field,
-SKILL_2052_DESC,Charges the air in an area. Anyone inside is shocked again and again.,
-SKILL_2053_NAME,Cyclone,
-SKILL_2053_DESC,A spinning wind that sweeps over an area and throws everyone about.,
-SKILL_2054_NAME,Tempest Dive,
-SKILL_2054_DESC,"Dives from above, carried by a howling wind.",
-SKILL_2055_NAME,Chain Lightning,
-SKILL_2055_DESC,A bolt of lightning that jumps on to up to two more foes close to each other.,
-SKILL_2056_NAME,Hurricane,
-SKILL_2056_DESC,"A hurricane breaks loose and moves away from its caster, tearing at everything in its path.",
-SKILL_2057_NAME,Venom Spit,
-SKILL_2057_DESC,Spits venom into the target's eyes. It may blind it.,
-SKILL_2058_NAME,Poison Sting,
-SKILL_2058_DESC,A quick sting that leaves a little poison behind.,
-SKILL_2059_NAME,Venom Bolt,
-SKILL_2059_DESC,A bolt of green venom that may poison the target.,
-SKILL_2060_NAME,Poison Cloud,
-SKILL_2060_DESC,A cloud of foul gas hangs over the ground and may poison whoever breathes it.,
-SKILL_2061_NAME,Toxic Rend,
-SKILL_2061_DESC,Tears into the target with claws dripping with venom. It is very likely poisoned.,
-SKILL_2062_NAME,Miasma,
-SKILL_2062_DESC,Exhales a sickly haze around itself. Everyone in it is very likely poisoned.,
-SKILL_2063_NAME,Acid Lance,
-SKILL_2063_DESC,A stream of acid that eats through armor and flesh.,
-SKILL_2064_NAME,Pestilence,
-SKILL_2064_DESC,Spreads a plague across an area. Everyone in it is very likely poisoned.,
-SKILL_2065_NAME,Sunbeam,
-SKILL_2065_DESC,"Focuses light into a single, searing beam.",
-SKILL_2066_NAME,Smite,
-SKILL_2066_DESC,A strike blessed with holy light. The unnatural fear it.,
-SKILL_2067_NAME,Hallowed Ground,
-SKILL_2067_DESC,"Consecrates the ground. Only the undead and demons on it are hurt, and they often catch fire.",
-SKILL_2068_NAME,Judgement,
-SKILL_2068_DESC,A heavy blow that falls like a verdict.,
-SKILL_2069_NAME,Divine Nova,
-SKILL_2069_DESC,A ring of holy light bursts out from the caster.,
-SKILL_2070_NAME,Purifying Ray,
-SKILL_2070_DESC,A ray of pure light that burns away the unnatural. The undead fear it most.,
-SKILL_2071_NAME,Pillar of Dawn,
-SKILL_2071_DESC,"A pillar of light erupts and sears everything in it, the undead and demons worst of all.",
-SKILL_2072_NAME,Shadow Bolt,
-SKILL_2072_DESC,A bolt of living darkness that chills the soul.,
-SKILL_2073_NAME,Shadow Rake,
-SKILL_2073_DESC,Rakes the target with claws made of shadow.,
-SKILL_2074_NAME,Creeping Dark,
-SKILL_2074_DESC,Darkness pools on the ground and gnaws at anyone inside.,
-SKILL_2075_NAME,Umbral Wave,
-SKILL_2075_DESC,A wave of darkness rolls out and swallows the light.,
-SKILL_2076_NAME,Eclipse Strike,
-SKILL_2076_DESC,"For a moment the light goes out, and then the blow lands.",
-SKILL_2077_NAME,Abyssal Lance,
-SKILL_2077_DESC,A spear of darkness pulled from somewhere far below.,
-SKILL_2078_NAME,Endless Night,
-SKILL_2078_DESC,Night falls on an area. Everything in it is hurt and blinded while it lasts.,
-SKILL_2079_NAME,Soul Strike,
-SKILL_2079_DESC,Hurls a fragment of spirit at the target. It passes through armor as if it were not there.,
-SKILL_2080_NAME,Spectral Touch,
-SKILL_2080_DESC,A cold touch from a hand that is not quite there.,
-SKILL_2081_NAME,Haunt,
-SKILL_2081_DESC,Restless spirits cling to an area and claw at the living.,
-SKILL_2082_NAME,Spirit Burst,
-SKILL_2082_DESC,A burst of spirit energy that tears at everyone close by.,
-SKILL_2083_NAME,Phantom Rush,
-SKILL_2083_DESC,"Rushes through the target. Its body passes, the pain stays.",
-SKILL_2084_NAME,Soul Rend,
-SKILL_2084_DESC,Tears at the target's spirit and rips away some of its mana.,
-SKILL_2085_NAME,Soul Harvest,
-SKILL_2085_DESC,Reaches for every soul in an area. The caster heals for part of what it takes.,
-SKILL_2086_NAME,Bone Shard,
-SKILL_2086_DESC,Flings a sharp splinter of bone.,
-SKILL_2087_NAME,Rotting Grasp,
-SKILL_2087_DESC,"Grabs with a cold, rotting hand. Now and then the wound festers into poison.",
-SKILL_2088_NAME,Necrotic Bolt,
-SKILL_2088_DESC,A bolt of grave energy that withers what it touches.,
-SKILL_2089_NAME,Blight,
-SKILL_2089_DESC,"Rot spreads across the ground. Whatever stands in it may sicken, and heals do it only half the good.",
-SKILL_2090_NAME,Bone Crusher,
-SKILL_2090_DESC,A blow with a club of fused bones.,
-SKILL_2091_NAME,Drain Life,
-SKILL_2091_DESC,"Pulls the life out of the target, one heartbeat at a time.",
-SKILL_2092_NAME,Grave Tide,
-SKILL_2092_DESC,The dead rise for a moment and drag the living down with them.,
-SKILL_2093_NAME,Lick Wounds,
-SKILL_2093_DESC,"Licks its own wounds. Not much, but it keeps a young bestia going.",
-SKILL_2094_NAME,Regenerate,
-SKILL_2094_DESC,Knits its own flesh together over the next seconds.,
-SKILL_2095_NAME,Renewal,
-SKILL_2095_DESC,"Heals a friend and washes out poison, wounds, fire, sickness and blindness.",
-SKILL_2096_NAME,Howl,
-SKILL_2096_DESC,A long howl that makes its blood run hot. It hits harder for a while.,
-SKILL_2097_NAME,Enrage,
-SKILL_2097_DESC,Hits harder and shrugs off blows for a while. Afterwards it is worn out for a few seconds.,
-SKILL_2098_NAME,Bless Weapon,
-SKILL_2098_DESC,Blesses a friend's weapon. Its plain blows hit as Holy for a while.,
-SKILL_2099_NAME,Tailwind,
-SKILL_2099_DESC,A wind at its back makes every step and every swing quicker.,
-SKILL_2100_NAME,War Cry,
-SKILL_2100_DESC,A roar that makes every friend within ten tiles hit harder.,
-SKILL_2101_NAME,Bloodlust,
-SKILL_2101_DESC,For a while every blow heals it by half the damage it deals.,
-SKILL_2102_NAME,Berserk,
-SKILL_2102_DESC,Drops all defence for raw strength and quicker swings.,
-SKILL_2103_NAME,Growl,
-SKILL_2103_DESC,A low growl that makes every foe close by hit softer.,
-SKILL_2104_NAME,Screech,
-SKILL_2104_DESC,A piercing screech that throws off the aim of every foe close by.,
-SKILL_2105_NAME,Hamstring,
-SKILL_2105_DESC,Bites at the target's legs. Its swings come much slower for a while.,
-SKILL_2106_NAME,Quagmire,
-SKILL_2106_DESC,"Turns a 5×5 patch into a mire. Whoever stands in it is clumsy, slow and loses any haste.",
-SKILL_2107_NAME,Stone Curse,
-SKILL_2107_DESC,"The target starts turning to stone. If nothing cures it within ten seconds, it is stone for thirty.",
-SKILL_2108_NAME,Terrifying Roar,
-SKILL_2108_DESC,A roar so fierce that foes close by may run away in fear.,
-SKILL_2109_NAME,Withering Curse,
-SKILL_2109_DESC,"Ages the target's body by years: less health, less vitality, slower healing.",
-SKILL_2110_NAME,Frost Diver,
-SKILL_2110_DESC,A shard of ice that does little harm but often freezes the target solid.,
-SKILL_2111_NAME,Frost Nova,
-SKILL_2111_DESC,A burst of frost around the caster that may freeze everyone close by.,
-SKILL_2112_NAME,Turn Undead,
-SKILL_2112_DESC,"Only for the undead: it may destroy one outright, else it burns with holy light. Bosses are never destroyed.",
-SKILL_2113_NAME,Great Exorcism,
-SKILL_2113_DESC,"While the caster holds the spell, holy light strikes the area again and again. It hurts only the undead, ghosts and demons. Uses up a mana crystal.",
-SKILL_2114_NAME,Control Undead,
-SKILL_2114_DESC,Bends a wild undead to fight its own kind for a while. Bosses and the much stronger resist.,
-SKILL_2115_NAME,Ultima,
-SKILL_2115_DESC,"Takes a quarter of the target's health, whatever its guard. A boss loses a twentieth.",
-SKILL_2116_NAME,Ultima Fist,
-SKILL_2116_DESC,Only while berserk and with half its mana: pours all of it into one devastating blow. Afterwards the mana does not come back for five minutes.,
-SKILL_2117_NAME,Divine Heal,
-SKILL_2117_DESC,Heals a friend for a huge amount.,
-SKILL_2118_NAME,Healing Circle,
-SKILL_2118_DESC,Heals every friend in a small circle.,
-SKILL_2119_NAME,Sanctuary,
-SKILL_2119_DESC,Hallows a large patch of ground that heals every friend in it for ten seconds. Uses up a mana crystal.,
-SKILL_2120_NAME,Mirror Veil,
-SKILL_2120_DESC,"A friend turns single-target skills back on their caster, a few times.",
-SKILL_2121_NAME,Bone Armor,
-SKILL_2121_DESC,Wraps a friend in plates of bone that soak up the next few blows. Uses up a bone shard.,
-SKILL_2122_NAME,Acid Skin,
-SKILL_2122_DESC,Its hide turns acid. Weapons that hit it wear down.,
-SKILL_2123_NAME,Flame Weapon,
-SKILL_2123_DESC,A friend's weapon burns: its plain blows hit as Fire.,
-SKILL_2124_NAME,Frost Weapon,
-SKILL_2124_DESC,A friend's weapon freezes over: its plain blows hit as Water.,
-SKILL_2125_NAME,Quake Weapon,
-SKILL_2125_DESC,A friend's weapon grows heavy as stone: its plain blows hit as Earth.,
-SKILL_2126_NAME,Storm Weapon,
-SKILL_2126_DESC,A friend's weapon crackles: its plain blows hit as Wind.,
-SKILL_2127_NAME,Flame Coat,
-SKILL_2127_DESC,A friend is wrapped in fire: hits on it are weighed as against Fire.,
-SKILL_2128_NAME,Frost Coat,
-SKILL_2128_DESC,A friend is wrapped in frost: hits on it are weighed as against Water.,
-SKILL_2129_NAME,Stone Coat,
-SKILL_2129_DESC,A friend is wrapped in stone: hits on it are weighed as against Earth.,
-SKILL_2130_NAME,Storm Coat,
-SKILL_2130_DESC,A friend is wrapped in wind: hits on it are weighed as against Wind.,
-SKILL_2131_NAME,Wind Ward,
-SKILL_2131_DESC,A 3×3 wall of wind for ten seconds. Shots and arrows at anyone inside miss.,
-SKILL_2132_NAME,Bewilder,
-SKILL_2132_DESC,Muddles the target's head. It may walk the wrong way for a while.,
-SKILL_2133_NAME,Dispel,
-SKILL_2133_DESC,Strips the target of its buffs.,
-SKILL_2134_NAME,Disarm,
-SKILL_2134_DESC,"Knocks the weapon out of the target's hand, and it stays empty for a while. A wild bestia hits softer instead.",
-SKILL_2135_NAME,Strip Armor,
-SKILL_2135_DESC,Tears the target's armour off. Nothing can be worn in its place for a while.,
-SKILL_2136_NAME,Corrode,
-SKILL_2136_DESC,A blow with acid on its claws. The target's weapon and armour lose a good part of their durability.,
-SKILL_2137_NAME,Forage,
-SKILL_2137_DESC,"Snuffles through the undergrowth and turns up grain, berries or herbs at its feet. Works once every five minutes.",
-SKILL_2138_NAME,Shed Wool,
-SKILL_2138_DESC,"Shakes out a fleece of wool, and sometimes a tuft of soft fur. Works once every ten minutes.",
-SKILL_2139_NAME,Unearth,
-SKILL_2139_DESC,"Digs where it smells something buried: clay, and now and then a rough gem.",
-SKILL_2140_NAME,Gather Herbs,
-SKILL_2140_DESC,"Picks the herbs it knows are good to eat, and a few you would not have known about.",
-SKILL_2141_NAME,Spin Silk,
-SKILL_2141_DESC,Spins a spool of fine silk thread for tailors.,
-SKILL_2142_NAME,Collect Honey,
-SKILL_2142_DESC,"Raids a wild hive and brings back a dripping honeycomb, stings and all.",
-SKILL_2143_NAME,Mine Ore,
-SKILL_2143_DESC,Breaks a lump of ore out of the nearest rock. It never asks which rock is yours.,
-SKILL_2144_NAME,Uproot,
-SKILL_2144_DESC,Tears a young tree out by its roots for firewood or timber.,
-SKILL_2145_NAME,Drip Jelly,
-SKILL_2145_DESC,Wobbles until a blob of jelly drips off. It does not seem to mind.,
-SKILL_2146_NAME,Salt Crust,
-SKILL_2146_DESC,Scrapes the salt that dries on its hide after a swim in the sea.,
-SKILL_2147_NAME,Warm Fur,
-SKILL_2147_DESC,"Huddles up against a friend. For five minutes and more, the cold has to be 15 °C colder before it hurts them.",
-SKILL_2148_NAME,Cooling Mist,
-SKILL_2148_DESC,"Wraps a friend in cool mist. For five minutes and more, the heat has to be 15 °C hotter before it hurts them.",
-SKILL_2149_NAME,Gale Step,
-SKILL_2149_DESC,"Puts the wind at a friend's back, so they run faster for a while.",
-SKILL_2150_NAME,Blessing,
-SKILL_2150_DESC,"Blessing 5 on a friend: more strength, dexterity and intelligence for a while.",
-SKILL_2151_NAME,Sniff Trail,
-SKILL_2151_DESC,"Puts its nose to the ground and reads the tracks there: who passed, how many and how long ago.",
-SKILL_2152_NAME,Keen Eye,
-SKILL_2152_DESC,Circles above and reads the tracks below from the air.,
-SKILL_2153_NAME,Splash,
-SKILL_2153_DESC,Splashes around with all its might. Nothing happens. Nothing ever happens.,
-SKILL_2154_NAME,Cackle,
-SKILL_2154_DESC,"Laughs out loud. Everyone nearby hears it, and nobody likes it.",
-SKILL_2155_NAME,Mock,
-SKILL_2155_DESC,Makes rude faces and noises at whoever is looking.,
-SKILL_2156_NAME,Wail,
-SKILL_2156_DESC,Wails in grief. It frightens nobody it is fond of.,
-SKILL_2157_NAME,Proclaim Doom,
-SKILL_2157_DESC,"Announces the doom of everyone nearby, at length. The doom never quite arrives.",
-SKILL_2158_NAME,Greater Blessing,
-SKILL_2158_DESC,"Blessing 10 on a friend: much more strength, dexterity and intelligence for a while.",
-SKILL_2159_NAME,Detect,
-SKILL_2159_DESC,"Senses masters and their bestia within fifteen tiles, hidden ones too, and marks them on the map for thirty seconds.",
-SKILL_2160_NAME,Burrow,
-SKILL_2160_DESC,"Digs in out of sight. It cannot move, but area attacks pass over it. Staying hidden costs mana, and any action gives it away.",
-SKILL_2161_NAME,Shadow Cloak,
-SKILL_2161_DESC,"Moves unseen and slower. Any blow, an area one too, gives it away. Staying hidden costs mana.",
-SKILL_2162_NAME,Keepsake Ward,
-SKILL_2162_DESC,"Wards a bestia's bag until it falls. Then the bag drops as one bundle that only its master may take, and after a minute it goes home by post. A strong Dispel can break the ward first.",
+SKILL_2001_NAME,Minor Heal,Kleine Heilung
+SKILL_2001_DESC,"[i]Every healer starts with a warm palm and a quiet word. The rest is only patience. — Sister Wenna Lark, Primer for Young Menders[/i]
+
+Heals the friend it is cast on, or itself, for (BaseLv + INT) / 8 × 12 HP.","[i]Jeder Heiler beginnt mit einer warmen Hand und einem leisen Wort. Der Rest ist nur Geduld. — Schwester Wenna Lark, Fibel für junge Heiler[/i]
+
+Heilt den Verbündeten, auf den sie gewirkt wird, oder sich selbst um (BaseLv + INT) / 8 × 12 HP."
+SKILL_2002_NAME,Mending Light,Heilendes Licht
+SKILL_2002_DESC,"[i]Soft golden light pours over the wound like warm water, and torn skin knits itself shut beneath it.[/i]
+
+Heals the friend it is cast on, or itself, for (BaseLv + INT) / 8 × 12 × 2.2 HP.","[i]Sanftes goldenes Licht fließt wie warmes Wasser über die Wunde, und darunter schließt sich die zerrissene Haut.[/i]
+
+Heilt den Verbündeten, auf den sie gewirkt wird, oder sich selbst um (BaseLv + INT) / 8 × 12 × 2,2 HP."
+SKILL_2003_NAME,Greater Heal,Große Heilung
+SKILL_2003_DESC,"[i]For a heartbeat the whole body glows from within; when the light fades, even deep wounds have closed.[/i]
+
+Heals the friend it is cast on, or itself, for (BaseLv + INT) / 8 × 12 × 3.5 HP.","[i]Einen Herzschlag lang leuchtet der ganze Körper von innen heraus. Wenn das Licht verblasst, haben sich selbst tiefe Wunden geschlossen.[/i]
+
+Heilt den Verbündeten, auf den sie gewirkt wird, oder sich selbst um (BaseLv + INT) / 8 × 12 × 3,5 HP."
+SKILL_2004_NAME,Tackle,Rempler
+SKILL_2004_DESC,"[i]Head down, legs pumping, the creature throws its weight forward and bowls into its foe.[/i]
+
+Physical attack for 130% ATK.
+Misses and crits like a normal attack.","[i]Kopf gesenkt, Beine stampfend, wirft sich das Tier nach vorn und rempelt seinen Gegner um.[/i]
+
+Physischer Angriff mit 130 % ATK.
+Verfehlt und trifft kritisch wie ein normaler Angriff."
+SKILL_2005_NAME,Headbutt,Kopfstoß
+SKILL_2005_DESC,"[i]With a snort and a short run, it lowers its skull and meets the target with a dull crack.[/i]
+
+Rushes up to 3 tiles to the target first.
+Physical attack for 130% ATK.
+Misses and crits like a normal attack.","[i]Mit einem Schnauben und einem kurzen Anlauf senkt es den Schädel und trifft sein Ziel mit dumpfem Krachen.[/i]
+
+Stürmt zuerst bis zu 3 Felder auf das Ziel zu.
+Physischer Angriff mit 130 % ATK.
+Verfehlt und trifft kritisch wie ein normaler Angriff."
+SKILL_2006_NAME,Pounce,Ansprung
+SKILL_2006_DESC,"[i]Crouched low in the grass, it springs in one long arc and lands with a thud that shakes everyone nearby.[/i]
+
+Leaps up to 5 tiles to the target first.
+Physical attack for 100% ATK.
+Misses and crits like a normal attack.
+The hit has a 30% chance to inflict Stunned for 1.5 s.
+The same chance applies to every foe within 1 tile of the landing.","[i]Tief ins Gras geduckt, schnellt es in einem langen Bogen empor und landet mit einem Aufprall, der alle in der Nähe erschüttert.[/i]
+
+Springt zuerst bis zu 5 Felder auf das Ziel zu.
+Physischer Angriff mit 100 % ATK.
+Verfehlt und trifft kritisch wie ein normaler Angriff.
+Der Treffer hat 30 % Chance auf den Zustand Betäubt für 1,5 s.
+Dieselbe Chance gilt für jeden Feind bis 1 Feld um die Landestelle."
+SKILL_2007_NAME,Body Slam,Körperwucht
+SKILL_2007_DESC,"[i]Never stand downhill of a laden pack beast that has lost its temper. — Teamster Hobb Gale, Advice for the Caravan Road[/i]
+
+Physical attack for 130% ATK.
+Misses and crits like a normal attack.
+Damage × √((body weight + carried load in kg) / 60), between × 0.5 and × 3.","[i]Stell dich nie unterhalb eines beladenen Lasttiers, das die Geduld verloren hat. — Fuhrmann Hobb Gale, Ratschläge für die Karawanenstraße[/i]
+
+Physischer Angriff mit 130 % ATK.
+Verfehlt und trifft kritisch wie ein normaler Angriff.
+Schaden × √((Körpergewicht + Traglast in kg) / 60), zwischen × 0,5 und × 3."
+SKILL_2008_NAME,Thrash,Schlaghagel
+SKILL_2008_DESC,"[i]Claws, hooves and tail flail in a frenzy, landing blow after blow before the target can find its footing.[/i]
+
+Physical attack that hits 5 times, each for 35% ATK.
+Misses and crits like a normal attack.","[i]Klauen, Hufe und Schwanz schlagen wild um sich und treffen Schlag auf Schlag, bevor das Ziel wieder festen Stand findet.[/i]
+
+Physischer Angriff, der 5-mal trifft, je mit 35 % ATK.
+Verfehlt und trifft kritisch wie ein normaler Angriff."
+SKILL_2009_NAME,Ram,Rammstoß
+SKILL_2009_DESC,"[i]Hooves drum faster and faster across the ground until the beast hits like a falling tree.[/i]
+
+Rushes up to 10 tiles to the target first.
+Physical attack for 200% ATK.
+Misses and crits like a normal attack.
++10% damage per tile rushed.","[i]Die Hufe trommeln immer schneller über den Boden, bis das Tier einschlägt wie ein stürzender Baum.[/i]
+
+Stürmt zuerst bis zu 10 Felder auf das Ziel zu.
+Physischer Angriff mit 200 % ATK.
+Verfehlt und trifft kritisch wie ein normaler Angriff.
++10 % Schaden je gestürmtem Feld."
+SKILL_2010_NAME,Crushing Blow,Zermalmender Hieb
+SKILL_2010_DESC,"[i]Bone grinds on bone as the blow comes down, and whatever it strikes buckles rather than breaks clean.[/i]
+
+Physical attack for 200% ATK.
+Misses and crits like a normal attack.","[i]Knochen knirscht auf Knochen, wenn der Schlag niedergeht, und was er trifft, wird eher zerquetscht als sauber gebrochen.[/i]
+
+Physischer Angriff mit 200 % ATK.
+Verfehlt und trifft kritisch wie ein normaler Angriff."
+SKILL_2011_NAME,Hammer Blow,Hammerschlag
+SKILL_2011_DESC,"[i]Rearing up to its full height, it drops onto the target with a ringing thud, like iron struck on an anvil.[/i]
+
+Physical attack for 200% ATK.
+Misses and crits like a normal attack.","[i]Es bäumt sich zu voller Größe auf und lässt sich mit dröhnendem Schlag auf das Ziel fallen, wie Eisen auf dem Amboss.[/i]
+
+Physischer Angriff mit 200 % ATK.
+Verfehlt und trifft kritisch wie ein normaler Angriff."
+SKILL_2012_NAME,Savage Maul,Wildes Zerfleischen
+SKILL_2012_DESC,"[i]Jaws lock, claws dig in, and the beast shakes its prey like a hound with a rag.[/i]
+
+Physical attack for 200% ATK.
+Misses and crits like a normal attack.","[i]Die Kiefer schnappen zu, die Klauen graben sich ein, und das Tier schüttelt seine Beute wie ein Hund einen Lumpen.[/i]
+
+Physischer Angriff mit 200 % ATK.
+Verfehlt und trifft kritisch wie ein normaler Angriff."
+SKILL_2013_NAME,Rampage,Raserei
+SKILL_2013_DESC,"[i]Bellowing, it charges blind and straight, and anything in its way ends up beneath its feet.[/i]
+
+Physical attack for 200% ATK.
+Misses and crits like a normal attack.","[i]Brüllend stürmt es blindlings geradeaus, und was ihm im Weg steht, landet unter seinen Füßen.[/i]
+
+Physischer Angriff mit 200 % ATK.
+Verfehlt und trifft kritisch wie ein normaler Angriff."
+SKILL_2014_NAME,Skull Breaker,Schädelbrecher
+SKILL_2014_DESC,"[i]One sharp crack to the crown, and the target's eyes roll back while it sways on its feet.[/i]
+
+Physical attack for 200% ATK.
+Misses and crits like a normal attack.
+The hit has a 70% chance to inflict Stunned for 2.5 s.","[i]Ein harter Schlag auf den Scheitel, und dem Ziel verdrehen sich die Augen, während es auf den Beinen schwankt.[/i]
+
+Physischer Angriff mit 200 % ATK.
+Verfehlt und trifft kritisch wie ein normaler Angriff.
+Der Treffer hat 70 % Chance auf den Zustand Betäubt für 2,5 s."
+SKILL_2015_NAME,Titan Blow,Titanenhieb
+SKILL_2015_DESC,"[i]Mountains seem to move behind this single blow; the target is lifted off its feet and hurled away.[/i]
+
+Physical attack for 200% ATK.
+Misses and crits like a normal attack.
+Pushes the target up to 3 tiles away.","[i]Hinter diesem einen Schlag scheinen Berge in Bewegung zu geraten. Das Ziel wird von den Füßen gerissen und davongeschleudert.[/i]
+
+Physischer Angriff mit 200 % ATK.
+Verfehlt und trifft kritisch wie ein normaler Angriff.
+Stößt das Ziel bis zu 3 Felder zurück."
+SKILL_2016_NAME,Pebble Toss,Kieselwurf
+SKILL_2016_DESC,"[i]Plink. A small stone bounces off a brow, and the chant on the caster's lips stumbles into silence.[/i]
+
+Physical attack for 140% ATK.
+Misses and crits like a normal attack.
+30% chance to interrupt the target's cast.","[i]Pling. Ein kleiner Stein prallt von einer Stirn ab, und der Zauberspruch auf den Lippen des Wirkenden verstummt.[/i]
+
+Physischer Angriff mit 140 % ATK.
+Verfehlt und trifft kritisch wie ein normaler Angriff.
+30 % Chance, das Wirken des Ziels zu unterbrechen."
+SKILL_2017_NAME,Quill Shot,Stachelpfeil
+SKILL_2017_DESC,"[i]It will wait an hour for the one clean opening, then send a single quill there, and only there. — Huntress Mara Venn, On the Habits of Spined Beasts[/i]
+
+Physical attack for 140% ATK.
+Misses and crits like a normal attack.
+20% more likely to crit.","[i]Es wartet eine Stunde auf die eine Lücke, schickt dann einen einzigen Stachel genau dorthin und nirgendwo anders. — Jägerin Mara Venn, Über die Gewohnheiten der Stacheltiere[/i]
+
+Physischer Angriff mit 140 % ATK.
+Verfehlt und trifft kritisch wie ein normaler Angriff.
+Kritische Treffer sind 20 % wahrscheinlicher."
+SKILL_2018_NAME,Spine Volley,Stachelsalve
+SKILL_2018_DESC,"[i]Bristling with a rattle, it shakes loose a quick flurry of spines that patter against its target.[/i]
+
+Physical attack that hits 2 to 3 times, each for 60% ATK.
+Misses and crits like a normal attack.","[i]Mit einem Rasseln sträubt es sich und schüttelt eine schnelle Handvoll Stacheln ab, die auf sein Ziel prasseln.[/i]
+
+Physischer Angriff, der 2- bis 3-mal trifft, je mit 60 % ATK.
+Verfehlt und trifft kritisch wie ein normaler Angriff."
+SKILL_2019_NAME,Piercing Spike,Durchschlagender Dorn
+SKILL_2019_DESC,"[i]Hard as horn and polished smooth, the spike punches through mail and leather as though they were cloth.[/i]
+
+Physical attack for 140% ATK.
+Misses and crits like a normal attack.
+Ignores DEF.","[i]Hart wie Horn und glatt geschliffen, schlägt der Dorn durch Kettenhemd und Leder, als wären sie Stoff.[/i]
+
+Physischer Angriff mit 140 % ATK.
+Verfehlt und trifft kritisch wie ein normaler Angriff.
+Ignoriert DEF."
+SKILL_2020_NAME,Barbed Barrage,Widerhakenhagel
+SKILL_2020_DESC,"[i]Dozens of hooked darts hiss through the air; those that bite in tear free only with a gush of blood.[/i]
+
+Physical attack for 140% ATK.
+Misses and crits like a normal attack.
+The hit has a 15% chance to inflict Bleeding for 30 s.","[i]Dutzende Hakenpfeile zischen durch die Luft. Wer getroffen wird, reißt sie nur unter einem Schwall Blut wieder heraus.[/i]
+
+Physischer Angriff mit 140 % ATK.
+Verfehlt und trifft kritisch wie ein normaler Angriff.
+Der Treffer hat 15 % Chance auf den Zustand Blutend für 30 s."
+SKILL_2021_NAME,Thorn Volley,Dornensalve
+SKILL_2021_DESC,"[i]Thorns long as daggers fan out in a deadly crown, each one finding its mark.[/i]
+
+Physical attack for 140% ATK.
+Misses and crits like a normal attack.","[i]Dornen, lang wie Dolche, fächern sich zu einer tödlichen Krone auf, und jeder findet sein Ziel.[/i]
+
+Physischer Angriff mit 140 % ATK.
+Verfehlt und trifft kritisch wie ein normaler Angriff."
+SKILL_2022_NAME,Bleeding Wound,Blutende Wunde
+SKILL_2022_DESC,"[i]The cut is not deep, but it will not close. Every step the quarry takes leaves a redder trail. — Tracker Ennis Holt, Signs Along the Game Path[/i]
+
+Physical attack for 100% ATK.
+Misses and crits like a normal attack.
+The hit has an 80% chance to inflict Bleeding for 30 s.","[i]Der Schnitt ist nicht tief, aber er schließt sich nicht. Mit jedem Schritt hinterlässt die Beute eine rötere Spur. — Fährtenleser Ennis Holt, Zeichen am Wildwechsel[/i]
+
+Physischer Angriff mit 100 % ATK.
+Verfehlt und trifft kritisch wie ein normaler Angriff.
+Der Treffer hat 80 % Chance auf den Zustand Blutend für 30 s."
+SKILL_2023_NAME,Shockwave,Druckwelle
+SKILL_2023_DESC,"[i]It slams both forelegs into the earth, and a ring of dust and force bursts outward, flinging foes aside.[/i]
+
+Centred on itself.
+Magic damage of (BaseLv / 4 + INT + MATK) × 0.7 to every foe in the area.
+Neither MDEF nor the target's element reduces it.
+Each hit pushes the foe up to 3 tiles away from the centre.","[i]Es rammt beide Vorderläufe in die Erde, und ein Ring aus Staub und Wucht bricht nach außen und schleudert die Gegner beiseite.[/i]
+
+Um sich selbst zentriert.
+Magischer Schaden von (BaseLv / 4 + INT + MATK) × 0,7 an jedem Feind in der Fläche.
+Weder MDEF noch das Element des Ziels mindern ihn.
+Jeder Treffer stößt den Feind bis zu 3 Felder von der Mitte weg."
+SKILL_2024_NAME,Mana Storm,Manasturm
+SKILL_2024_DESC,"[i]It falls like warm rain and burns like lye, and afterwards your head is clearer than before. — Magister Coll Rheme, Letters from the Shattered Plain[/i]
+
+Magic damage of (BaseLv / 4 + INT + MATK) × 0.7 to every foe in the area.
+Neither MDEF nor the target's element reduces it.
+Everyone in the area, foe and friend alike, regains 3% of their max mana each time it strikes.","[i]Er fällt wie warmer Regen und brennt wie Lauge, und danach ist der Kopf klarer als zuvor. — Magister Coll Rheme, Briefe aus der Zerbrochenen Ebene[/i]
+
+Magischer Schaden von (BaseLv / 4 + INT + MATK) × 0,7 an jedem Feind in der Fläche.
+Weder MDEF noch das Element des Ziels mindern ihn.
+Jeder in der Fläche, Freund wie Feind, erhält bei jedem Schlag 3 % seines max. Manas zurück."
+SKILL_2025_NAME,Flame Dart,Flammenpfeil
+SKILL_2025_DESC,"[i]Sparks gather on its tongue and leave in a thin, hissing streak too quick for the eye to follow.[/i]
+
+Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.","[i]Funken sammeln sich auf seiner Zunge und schießen als dünner, zischender Streif davon, zu schnell für das Auge.[/i]
+
+Magischer Angriff für (BaseLv / 4 + INT + MATK), nach Element gewichtet und durch MDEF gemindert."
+SKILL_2026_NAME,Flame Fang,Flammenzahn
+SKILL_2026_DESC,"[i]Its teeth glow like coals in a forge, and where they close, the flesh hisses and smokes.[/i]
+
+Physical attack for 130% ATK.
+Misses and crits like a normal attack.","[i]Seine Zähne glühen wie Kohlen in der Esse, und wo sie zubeißen, zischt und raucht das Fleisch.[/i]
+
+Physischer Angriff mit 130 % ATK.
+Verfehlt und trifft kritisch wie ein normaler Angriff."
+SKILL_2027_NAME,Burning Ground,Brennender Boden
+SKILL_2027_DESC,"[i]Flames lick up from the cracked earth and spread in a crackling carpet; anyone who lingers soon smells their own singed hair.[/i]
+
+Leaves a patch that hits every foe in it every 1.2 s for 9.6 s (8 times), each for (BaseLv / 8 + INT / 2 + MATK / 4) damage.
+Neither MDEF nor the target's element reduces it.
+Sets the grass under the patch alight.
+Each hit has a 3% chance to inflict Burning for 8 s.","[i]Flammen züngeln aus der rissigen Erde und breiten sich als knisternder Teppich aus. Wer dort verweilt, riecht bald sein eigenes versengtes Haar.[/i]
+
+Hinterlässt eine Fläche, die jeden Feind darin 9,6 s lang alle 1,2 s trifft (8-mal), je mit (BaseLv / 8 + INT / 2 + MATK / 4) Schaden.
+Weder MDEF noch das Element des Ziels mindern ihn.
+Setzt das Gras unter der Fläche in Brand.
+Jeder Treffer hat 3 % Chance auf den Zustand Brennend für 8 s."
+SKILL_2028_NAME,Fire Ball,Feuerball
+SKILL_2028_DESC,"[i]Roaring as it flies, the sphere of flame bursts in a gout of heat and scatters embers across the ground.[/i]
+
+Magic damage of (BaseLv / 4 + INT + MATK) × 0.7 to every foe in the area.
+Neither MDEF nor the target's element reduces it.
+35% chance to set the ground alight at the centre.","[i]Brausend fliegt die Feuerkugel heran, birst in einem Hitzeschwall und verstreut glühende Funken über den Boden.[/i]
+
+Magischer Schaden von (BaseLv / 4 + INT + MATK) × 0,7 an jedem Feind in der Fläche.
+Weder MDEF noch das Element des Ziels mindern ihn.
+35 % Chance, den Boden in der Mitte in Brand zu setzen."
+SKILL_2029_NAME,Blazing Charge,Lodernder Ansturm
+SKILL_2029_DESC,"[i]Wreathed in fire from snout to tail, it hurtles forward like a burning log rolling downhill.[/i]
+
+Physical attack for 200% ATK.
+Misses and crits like a normal attack.","[i]Von der Schnauze bis zum Schwanz in Flammen gehüllt, rast es heran wie ein brennender Stamm, der den Hang hinabrollt.[/i]
+
+Physischer Angriff mit 200 % ATK.
+Verfehlt und trifft kritisch wie ein normaler Angriff."
+SKILL_2030_NAME,Searing Ray,Sengender Strahl
+SKILL_2030_DESC,"[i]So bright it leaves a line burned into the eye, the ray slips past every ward as if none were raised.[/i]
+
+Magic attack for (BaseLv / 4 + INT + MATK), weighed by element, ignoring MDEF.","[i]So hell, dass er eine Linie ins Auge brennt, gleitet der Strahl durch jeden Schutzzauber, als wäre keiner errichtet.[/i]
+
+Magischer Angriff für (BaseLv / 4 + INT + MATK), nach Element gewichtet, ohne Abzug von MDEF."
+SKILL_2031_NAME,Inferno,Inferno
+SKILL_2031_DESC,"[i]Swaying with eyes shut, the caster calls the fire down, and column after column of flame crashes into the earth.[/i]
+
+Magic attack for (BaseLv / 4 + INT + MATK) × 2.5, weighed by element and reduced by MDEF.
+Then stands channelling for 4 s.","[i]Mit geschlossenen Augen wiegt sich der Wirkende und ruft das Feuer herab, und Säule um Säule stürzt die Flamme in die Erde.[/i]
+
+Magischer Angriff für (BaseLv / 4 + INT + MATK) × 2,5, nach Element gewichtet und durch MDEF gemindert.
+Kanalisiert danach 4 s lang im Stand."
+SKILL_2032_NAME,Ice Shard,Eissplitter
+SKILL_2032_DESC,"[i]Frost crackles in the air as a jagged sliver of ice forms and whistles toward its mark.[/i]
+
+Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.","[i]Frost knistert in der Luft, als sich ein gezackter Eissplitter bildet und pfeifend auf sein Ziel zufliegt.[/i]
+
+Magischer Angriff für (BaseLv / 4 + INT + MATK), nach Element gewichtet und durch MDEF gemindert."
+SKILL_2033_NAME,Water Jet,Wasserstrahl
+SKILL_2033_DESC,"[i]With cheeks puffed like a river toad, it spits a hard stream that leaves the target sodden and sluggish.[/i]
+
+Physical attack for 140% ATK.
+Misses and crits like a normal attack.
+The hit has a 35% chance to inflict Slowed for 2 s (movement speed -30%).","[i]Mit aufgeblähten Backen wie eine Flusskröte spuckt es einen harten Strahl, der das Ziel durchnässt und schwerfällig zurücklässt.[/i]
+
+Physischer Angriff mit 140 % ATK.
+Verfehlt und trifft kritisch wie ein normaler Angriff.
+Der Treffer hat 35 % Chance auf den Zustand Verlangsamt für 2 s (Laufgeschwindigkeit -30 %)."
+SKILL_2034_NAME,Frost Bite,Frostbiss
+SKILL_2034_DESC,"[i]Rime spreads from the tooth marks, and the bitten limb goes white and numb.[/i]
+
+Physical attack for 130% ATK.
+Misses and crits like a normal attack.","[i]Raureif breitet sich von den Zahnabdrücken aus, und das gebissene Glied wird weiß und taub.[/i]
+
+Physischer Angriff mit 130 % ATK.
+Verfehlt und trifft kritisch wie ein normaler Angriff."
+SKILL_2035_NAME,Frost Breath,Frostatem
+SKILL_2035_DESC,"[i]Its breath streams out in a pale fan, and grass, armour and beard all turn white with frost.[/i]
+
+Magic damage of (BaseLv / 4 + INT + MATK) × 0.7 to every foe in the area.
+Neither MDEF nor the target's element reduces it.","[i]Sein Atem strömt als bleicher Fächer hervor, und Gras, Rüstung und Bart werden weiß vor Frost.[/i]
+
+Magischer Schaden von (BaseLv / 4 + INT + MATK) × 0,7 an jedem Feind in der Fläche.
+Weder MDEF noch das Element des Ziels mindern ihn."
+SKILL_2036_NAME,Chilling Mist,Eisiger Nebel
+SKILL_2036_DESC,"[i]Grey fog creeps in at ankle height, and those who wade through it feel the cold climb toward their hearts.[/i]
+
+Leaves a patch that hits every foe in it every 1.2 s for 9.6 s (8 times), each for (BaseLv / 8 + INT / 2 + MATK / 4) damage.
+Neither MDEF nor the target's element reduces it.
+Each hit has an 8% chance to inflict Frozen for 4 s.","[i]Grauer Nebel kriecht knöchelhoch heran, und wer hindurchwatet, spürt die Kälte zum Herzen hinaufsteigen.[/i]
+
+Hinterlässt eine Fläche, die jeden Feind darin 9,6 s lang alle 1,2 s trifft (8-mal), je mit (BaseLv / 8 + INT / 2 + MATK / 4) Schaden.
+Weder MDEF noch das Element des Ziels mindern ihn.
+Jeder Treffer hat 8 % Chance auf den Zustand Gefroren für 4 s."
+SKILL_2037_NAME,Tidal Slam,Flutschlag
+SKILL_2037_DESC,"[i]Water swells around its body and comes down with the boom of surf on a sea cliff.[/i]
+
+Physical attack for 200% ATK.
+Misses and crits like a normal attack.","[i]Wasser schwillt um seinen Körper an und kracht nieder wie die Brandung an einer Steilküste.[/i]
+
+Physischer Angriff mit 200 % ATK.
+Verfehlt und trifft kritisch wie ein normaler Angriff."
+SKILL_2038_NAME,Hailstone,Hagelkorn
+SKILL_2038_DESC,"[i]Out of a clear sky drops a lump of ice the size of a fist, and the thud is followed by chattering teeth.[/i]
+
+Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.","[i]Aus heiterem Himmel fällt ein faustgroßer Eisbrocken, und auf den dumpfen Aufprall folgt Zähneklappern.[/i]
+
+Magischer Angriff für (BaseLv / 4 + INT + MATK), nach Element gewichtet und durch MDEF gemindert."
+SKILL_2039_NAME,Torrent,Sturzflut
+SKILL_2039_DESC,"[i]Like a dam bursting, a roaring flood of water slams into the target and nearly drags it off its feet.[/i]
+
+Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.","[i]Wie bei einem Dammbruch schlägt eine tosende Flut gegen das Ziel und reißt es beinahe von den Füßen.[/i]
+
+Magischer Angriff für (BaseLv / 4 + INT + MATK), nach Element gewichtet und durch MDEF gemindert."
+SKILL_2040_NAME,Blizzard,Schneesturm
+SKILL_2040_DESC,"[i]Snow and ice whirl up into a howling white wall, and for as long as the caster holds firm, nothing inside can see its own hand.[/i]
+
+Magic attack for (BaseLv / 4 + INT + MATK) × 2.5, weighed by element and reduced by MDEF.
+Then stands channelling for 4 s.","[i]Schnee und Eis wirbeln zu einer heulenden weißen Wand auf, und solange der Wirkende standhält, sieht darin niemand die eigene Hand.[/i]
+
+Magischer Angriff für (BaseLv / 4 + INT + MATK) × 2,5, nach Element gewichtet und durch MDEF gemindert.
+Kanalisiert danach 4 s lang im Stand."
+SKILL_2041_NAME,Stone Dart,Steinpfeil
+SKILL_2041_DESC,"[i]Grit trembles at its feet, then a splinter of stone bursts from the soil and flies straight and true.[/i]
+
+Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.","[i]Kies zittert zu seinen Füßen, dann bricht ein Steinsplitter aus dem Boden und fliegt geradewegs ins Ziel.[/i]
+
+Magischer Angriff für (BaseLv / 4 + INT + MATK), nach Element gewichtet und durch MDEF gemindert."
+SKILL_2042_NAME,Rock Throw,Felswurf
+SKILL_2042_DESC,"[i]Clods and roots still cling to the rock it rips from the ground and hurls with a grunt.[/i]
+
+Physical attack for 140% ATK.
+Misses and crits like a normal attack.","[i]Erdklumpen und Wurzeln hängen noch an dem Felsen, den es aus dem Boden reißt und mit einem Grunzen schleudert.[/i]
+
+Physischer Angriff mit 140 % ATK.
+Verfehlt und trifft kritisch wie ein normaler Angriff."
+SKILL_2043_NAME,Stone Fist,Steinfaust
+SKILL_2043_DESC,"[i]Grey stone creeps over fist or hoof in an instant, and the blow lands with the weight of a quarry block.[/i]
+
+Physical attack for 130% ATK.
+Misses and crits like a normal attack.","[i]Im Nu überzieht grauer Stein Faust oder Huf, und der Schlag trifft mit dem Gewicht eines Steinbruchblocks.[/i]
+
+Physischer Angriff mit 130 % ATK.
+Verfehlt und trifft kritisch wie ein normaler Angriff."
+SKILL_2044_NAME,Sand Tomb,Sandgrab
+SKILL_2044_DESC,"[i]The dunes do not bury a careless traveller all at once. They hold the feet first, and then they wait. — Guide Asra Toumi, Crossing the Red Waste[/i]
+
+Leaves a patch that hits every foe in it every 1.2 s for 9.6 s (8 times), each for (BaseLv / 8 + INT / 2 + MATK / 4) damage.
+Neither MDEF nor the target's element reduces it.
+Each hit has a 3% chance to inflict Immobilized for 3 s.","[i]Die Dünen begraben einen leichtsinnigen Reisenden nicht auf einmal. Sie halten zuerst die Füße fest, und dann warten sie. — Führerin Asra Toumi, Durch die Rote Öde[/i]
+
+Hinterlässt eine Fläche, die jeden Feind darin 9,6 s lang alle 1,2 s trifft (8-mal), je mit (BaseLv / 8 + INT / 2 + MATK / 4) Schaden.
+Weder MDEF noch das Element des Ziels mindern ihn.
+Jeder Treffer hat 3 % Chance auf den Zustand Festgehalten für 3 s."
+SKILL_2045_NAME,Tremor,Erdstoß
+SKILL_2045_DESC,"[i]Stamp after heavy stamp, the ground begins to rumble and roll, and those nearby stagger as if on a ship's deck.[/i]
+
+Centred on itself.
+Magic damage of (BaseLv / 4 + INT + MATK) × 0.7 to every foe in the area.
+Neither MDEF nor the target's element reduces it.
+Each hit inflicts Slowed for 3 s (movement speed -50%).","[i]Stampfen um Stampfen beginnt der Boden zu grollen und zu wogen, und wer in der Nähe steht, taumelt wie auf einem Schiffsdeck.[/i]
+
+Um sich selbst zentriert.
+Magischer Schaden von (BaseLv / 4 + INT + MATK) × 0,7 an jedem Feind in der Fläche.
+Weder MDEF noch das Element des Ziels mindern ihn.
+Jeder Treffer verursacht den Zustand Verlangsamt für 3 s (Laufgeschwindigkeit -50 %)."
+SKILL_2046_NAME,Boulder Slam,Findlingsschlag
+SKILL_2046_DESC,"[i]Whether it heaves up a boulder or curls into one, the result is the same: a crash, a cloud of dust, and a crater.[/i]
+
+Physical attack for 200% ATK.
+Misses and crits like a normal attack.","[i]Ob es einen Findling hochstemmt oder sich selbst zu einem zusammenrollt, das Ergebnis ist dasselbe: ein Krachen, eine Staubwolke und ein Krater.[/i]
+
+Physischer Angriff mit 200 % ATK.
+Verfehlt und trifft kritisch wie ein normaler Angriff."
+SKILL_2047_NAME,Stone Lance,Steinlanze
+SKILL_2047_DESC,"[i]A spear of rock thrusts up at a slant from the ground, skewering the target and holding it fast.[/i]
+
+Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.
+The hit has a 35% chance to inflict Immobilized for 3 s.","[i]Ein Felsspeer stößt schräg aus dem Boden, spießt das Ziel auf und hält es fest.[/i]
+
+Magischer Angriff für (BaseLv / 4 + INT + MATK), nach Element gewichtet und durch MDEF gemindert.
+Der Treffer hat 35 % Chance auf den Zustand Festgehalten für 3 s."
+SKILL_2048_NAME,Fissure,Erdspalte
+SKILL_2048_DESC,"[i]With a groan from deep below, the earth splits wide, and what stood on it tumbles into the dark.[/i]
+
+Magic attack for (BaseLv / 4 + INT + MATK) × 2.5, weighed by element and reduced by MDEF.","[i]Mit einem Stöhnen aus der Tiefe reißt die Erde weit auf, und was darauf stand, stürzt ins Dunkel.[/i]
+
+Magischer Angriff für (BaseLv / 4 + INT + MATK) × 2,5, nach Element gewichtet und durch MDEF gemindert."
+SKILL_2049_NAME,Shock,Schock
+SKILL_2049_DESC,"[i]Fur bristles, there is a sharp snap, and a thin blue arc leaps across to its foe.[/i]
+
+Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.","[i]Das Fell sträubt sich, es knackt scharf, und ein dünner blauer Bogen springt zum Gegner über.[/i]
+
+Magischer Angriff für (BaseLv / 4 + INT + MATK), nach Element gewichtet und durch MDEF gemindert."
+SKILL_2050_NAME,Wind Cutter,Windschneide
+SKILL_2050_DESC,"[i]A flick of the wing sends a crescent of air whistling outward, sharp enough to shave bark.[/i]
+
+Physical attack for 140% ATK.
+Misses and crits like a normal attack.","[i]Ein Flügelschnippen schickt eine pfeifende Luftsichel hinaus, scharf genug, um Rinde abzuschaben.[/i]
+
+Physischer Angriff mit 140 % ATK.
+Verfehlt und trifft kritisch wie ein normaler Angriff."
+SKILL_2051_NAME,Wing Buffet,Flügelschlag
+SKILL_2051_DESC,"[i]Great wings beat down once, twice, and the gust strikes like an open hand.[/i]
+
+Physical attack for 130% ATK.
+Misses and crits like a normal attack.","[i]Mächtige Flügel schlagen einmal, zweimal nieder, und die Bö trifft wie eine offene Hand.[/i]
+
+Physischer Angriff mit 130 % ATK.
+Verfehlt und trifft kritisch wie ein normaler Angriff."
+SKILL_2052_NAME,Static Field,Statische Ladung
+SKILL_2052_DESC,"[i]Hair stands on end and the air tastes of copper. Then the sparks start, and they do not stop. — Stormwatcher Bren Ascot, Logbook of the High Pass[/i]
+
+Leaves a patch that hits every foe in it every 1.2 s for 9.6 s (8 times), each for (BaseLv / 8 + INT / 2 + MATK / 4) damage.
+Neither MDEF nor the target's element reduces it.","[i]Die Haare stellen sich auf, und die Luft schmeckt nach Kupfer. Dann beginnen die Funken, und sie hören nicht mehr auf. — Sturmwächter Bren Ascot, Logbuch des Hohen Passes[/i]
+
+Hinterlässt eine Fläche, die jeden Feind darin 9,6 s lang alle 1,2 s trifft (8-mal), je mit (BaseLv / 8 + INT / 2 + MATK / 4) Schaden.
+Weder MDEF noch das Element des Ziels mindern ihn."
+SKILL_2053_NAME,Cyclone,Zyklon
+SKILL_2053_DESC,"[i]Leaves, dust and foes alike are caught up in a spinning funnel and tossed about like straw.[/i]
+
+Magic damage of (BaseLv / 4 + INT + MATK) × 0.7 to every foe in the area.
+Neither MDEF nor the target's element reduces it.","[i]Laub, Staub und Gegner werden gleichermaßen von einem kreisenden Trichter erfasst und wie Stroh herumgewirbelt.[/i]
+
+Magischer Schaden von (BaseLv / 4 + INT + MATK) × 0,7 an jedem Feind in der Fläche.
+Weder MDEF noch das Element des Ziels mindern ihn."
+SKILL_2054_NAME,Tempest Dive,Sturmsturz
+SKILL_2054_DESC,"[i]High overhead it folds its wings and drops, riding a screaming gale straight down onto its prey.[/i]
+
+Physical attack for 200% ATK.
+Misses and crits like a normal attack.","[i]Hoch oben legt es die Flügel an und stürzt herab, getragen von einem kreischenden Sturm, geradewegs auf seine Beute.[/i]
+
+Physischer Angriff mit 200 % ATK.
+Verfehlt und trifft kritisch wie ein normaler Angriff."
+SKILL_2055_NAME,Chain Lightning,Kettenblitz
+SKILL_2055_DESC,"[i]Crackling white, the bolt strikes and then forks onward, leaping from one foe to the next in a single blinding heartbeat.[/i]
+
+Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.
+Then jumps to up to 2 more foes, each the nearest one in sight within 4 tiles of the last, for 80% of the damage before.","[i]Knisternd weiß schlägt der Blitz ein und gabelt sich weiter, springt in einem einzigen blendenden Herzschlag von Gegner zu Gegner.[/i]
+
+Magischer Angriff für (BaseLv / 4 + INT + MATK), nach Element gewichtet und durch MDEF gemindert.
+Springt danach auf bis zu 2 weitere Feinde über, jeweils den nächsten sichtbaren bis 4 Felder vom letzten, mit 80 % des vorigen Schadens."
+SKILL_2056_NAME,Hurricane,Orkan
+SKILL_2056_DESC,"[i]Unleashed, the storm will not stay; it wanders off across the land, ripping up turf and flinging everything it touches.[/i]
+
+Magic attack for (BaseLv / 4 + INT + MATK) × 2.5, weighed by element and reduced by MDEF.","[i]Einmal entfesselt, bleibt der Sturm nicht stehen. Er zieht über das Land davon, reißt Grasnarben auf und schleudert alles fort, was er berührt.[/i]
+
+Magischer Angriff für (BaseLv / 4 + INT + MATK) × 2,5, nach Element gewichtet und durch MDEF gemindert."
+SKILL_2057_NAME,Venom Spit,Giftspucke
+SKILL_2057_DESC,"[i]Rearing back with a hiss, it spits a glob of venom aimed squarely at the eyes.[/i]
+
+Physical attack for 140% ATK.
+Misses and crits like a normal attack.
+The hit has a 35% chance to inflict Blind for 10 s.","[i]Mit einem Zischen bäumt es sich auf und spuckt einen Klumpen Gift, genau auf die Augen gezielt.[/i]
+
+Physischer Angriff mit 140 % ATK.
+Verfehlt und trifft kritisch wie ein normaler Angriff.
+Der Treffer hat 35 % Chance auf den Zustand Geblendet für 10 s."
+SKILL_2058_NAME,Poison Sting,Giftstachel
+SKILL_2058_DESC,"[i]Quick as a wasp, the stinger darts in and out, leaving a tiny red mark that soon begins to throb.[/i]
+
+Physical attack for 130% ATK.
+Misses and crits like a normal attack.
+The hit has a 15% chance to inflict Poisoned for 30 s.","[i]Flink wie eine Wespe sticht der Stachel zu und zieht sich zurück. Zurück bleibt ein winziger roter Punkt, der bald zu pochen beginnt.[/i]
+
+Physischer Angriff mit 130 % ATK.
+Verfehlt und trifft kritisch wie ein normaler Angriff.
+Der Treffer hat 15 % Chance auf den Zustand Vergiftet für 30 s."
+SKILL_2059_NAME,Venom Bolt,Giftgeschoss
+SKILL_2059_DESC,"[i]Sickly green and dripping, the bolt splashes against its target and sizzles where it lands.[/i]
+
+Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.
+The hit has a 35% chance to inflict Poisoned for 30 s.","[i]Kränklich grün und tropfend klatscht das Geschoss gegen sein Ziel und zischt, wo es auftrifft.[/i]
+
+Magischer Angriff für (BaseLv / 4 + INT + MATK), nach Element gewichtet und durch MDEF gemindert.
+Der Treffer hat 35 % Chance auf den Zustand Vergiftet für 30 s."
+SKILL_2060_NAME,Poison Cloud,Giftwolke
+SKILL_2060_DESC,"[i]Yellow-green gas seeps out and hangs low and heavy, stinking of rot and bitter almonds.[/i]
+
+Leaves a patch that hits every foe in it every 1.2 s for 9.6 s (8 times), each for (BaseLv / 8 + INT / 2 + MATK / 4) damage.
+Neither MDEF nor the target's element reduces it.
+Each hit has a 3% chance to inflict Poisoned for 30 s.","[i]Gelbgrünes Gas sickert hervor und hängt tief und schwer über dem Boden, es stinkt nach Fäulnis und bitteren Mandeln.[/i]
+
+Hinterlässt eine Fläche, die jeden Feind darin 9,6 s lang alle 1,2 s trifft (8-mal), je mit (BaseLv / 8 + INT / 2 + MATK / 4) Schaden.
+Weder MDEF noch das Element des Ziels mindern ihn.
+Jeder Treffer hat 3 % Chance auf den Zustand Vergiftet für 30 s."
+SKILL_2061_NAME,Toxic Rend,Giftklaue
+SKILL_2061_DESC,"[i]Venom beads on its claws like dew, and every gash they open turns dark and swollen.[/i]
+
+Physical attack for 200% ATK.
+Misses and crits like a normal attack.
+The hit has a 70% chance to inflict Poisoned for 30 s.","[i]Gift perlt wie Tau an seinen Klauen, und jede Wunde, die sie reißen, färbt sich dunkel und schwillt an.[/i]
+
+Physischer Angriff mit 200 % ATK.
+Verfehlt und trifft kritisch wie ein normaler Angriff.
+Der Treffer hat 70 % Chance auf den Zustand Vergiftet für 30 s."
+SKILL_2062_NAME,Miasma,Miasma
+SKILL_2062_DESC,"[i]From its gaping maw rolls a sweetish, rotten haze that clings to everything around it.[/i]
+
+Centred on itself.
+Magic damage of (BaseLv / 4 + INT + MATK) × 0.7 to every foe in the area.
+Neither MDEF nor the target's element reduces it.
+Each hit has a 70% chance to inflict Poisoned for 30 s.","[i]Aus seinem aufgerissenen Maul quillt ein süßlich fauliger Dunst, der sich an alles ringsum heftet.[/i]
+
+Um sich selbst zentriert.
+Magischer Schaden von (BaseLv / 4 + INT + MATK) × 0,7 an jedem Feind in der Fläche.
+Weder MDEF noch das Element des Ziels mindern ihn.
+Jeder Treffer hat 70 % Chance auf den Zustand Vergiftet für 30 s."
+SKILL_2063_NAME,Acid Lance,Säurelanze
+SKILL_2063_DESC,"[i]Steaming and hissing, the stream of acid eats pits into metal and blisters the skin beneath.[/i]
+
+Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.","[i]Dampfend und zischend frisst der Säurestrahl Löcher ins Metall und lässt die Haut darunter Blasen werfen.[/i]
+
+Magischer Angriff für (BaseLv / 4 + INT + MATK), nach Element gewichtet und durch MDEF gemindert."
+SKILL_2064_NAME,Pestilence,Pestilenz
+SKILL_2064_DESC,"[i]In the valley the birds fell silent first, then the flies came, and then no one went there at all. — Anonymous chronicle of the Grey Year[/i]
+
+Magic attack for (BaseLv / 4 + INT + MATK) × 2.5, weighed by element and reduced by MDEF.
+The hit has a 70% chance to inflict Poisoned for 30 s.","[i]Im Tal verstummten zuerst die Vögel, dann kamen die Fliegen, und dann ging niemand mehr dorthin. — Unbekannte Chronik des Grauen Jahres[/i]
+
+Magischer Angriff für (BaseLv / 4 + INT + MATK) × 2,5, nach Element gewichtet und durch MDEF gemindert.
+Der Treffer hat 70 % Chance auf den Zustand Vergiftet für 30 s."
+SKILL_2065_NAME,Sunbeam,Sonnenstrahl
+SKILL_2065_DESC,"[i]All the light around seems to gather into one point, then lances out in a beam hot enough to scorch.[/i]
+
+Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.","[i]Alles Licht ringsum scheint sich in einem Punkt zu sammeln und bricht dann als Strahl hervor, heiß genug, um zu versengen.[/i]
+
+Magischer Angriff für (BaseLv / 4 + INT + MATK), nach Element gewichtet und durch MDEF gemindert."
+SKILL_2066_NAME,Smite,Strafschlag
+SKILL_2066_DESC,"[i]Its strike flashes with pale holy light, and creatures of the dark flinch away before it even lands.[/i]
+
+Physical attack for 130% ATK.
+Misses and crits like a normal attack.","[i]Sein Schlag blitzt in fahlem heiligem Licht auf, und Geschöpfe der Dunkelheit zucken zurück, noch bevor er trifft.[/i]
+
+Physischer Angriff mit 130 % ATK.
+Verfehlt und trifft kritisch wie ein normaler Angriff."
+SKILL_2067_NAME,Hallowed Ground,Geweihter Boden
+SKILL_2067_DESC,"[i]Faint runes of light trace themselves into the soil; the living feel only warmth, but the dead begin to smoulder.[/i]
+
+Leaves a patch that hits every foe in it every 1.2 s for 9.6 s (8 times), each for (BaseLv / 8 + INT / 2 + MATK / 4) damage.
+Neither MDEF nor the target's element reduces it.
+Each hit has a 20% chance to inflict Burning for 8 s.
+It touches only creatures of kind Undead or Demon, or of element Undead.","[i]Schwache Lichtrunen zeichnen sich in den Boden. Die Lebenden spüren nur Wärme, doch die Toten beginnen zu schwelen.[/i]
+
+Hinterlässt eine Fläche, die jeden Feind darin 9,6 s lang alle 1,2 s trifft (8-mal), je mit (BaseLv / 8 + INT / 2 + MATK / 4) Schaden.
+Weder MDEF noch das Element des Ziels mindern ihn.
+Jeder Treffer hat 20 % Chance auf den Zustand Brennend für 8 s.
+Es trifft nur Wesen der Art Untot oder Dämon oder mit Element Untot."
+SKILL_2068_NAME,Judgement,Richtspruch
+SKILL_2068_DESC,"[i]There is no appeal once the blow has been raised. It falls, and the matter is settled. — Abbess Cerin Vael, Sermons at the Dawn Gate[/i]
+
+Physical attack for 200% ATK.
+Misses and crits like a normal attack.","[i]Ist der Schlag einmal erhoben, gibt es keine Berufung mehr. Er fällt, und die Sache ist entschieden. — Äbtissin Cerin Vael, Predigten am Morgentor[/i]
+
+Physischer Angriff mit 200 % ATK.
+Verfehlt und trifft kritisch wie ein normaler Angriff."
+SKILL_2069_NAME,Divine Nova,Göttliche Nova
+SKILL_2069_DESC,"[i]Light swells in its chest until it cannot be held, then bursts outward in a blazing ring.[/i]
+
+Magic damage of (BaseLv / 4 + INT + MATK) × 0.7 to every foe in the area.
+Neither MDEF nor the target's element reduces it.","[i]Licht schwillt in seiner Brust an, bis es sich nicht mehr halten lässt, und bricht dann als lodernder Ring nach außen.[/i]
+
+Magischer Schaden von (BaseLv / 4 + INT + MATK) × 0,7 an jedem Feind in der Fläche.
+Weder MDEF noch das Element des Ziels mindern ihn."
+SKILL_2070_NAME,Purifying Ray,Läuternder Strahl
+SKILL_2070_DESC,"[i]Clean, cold light pours from it in a straight line, and the undead it touches crumble like ash in the wind.[/i]
+
+Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.","[i]Reines, kühles Licht strömt in gerader Linie aus ihm hervor, und Untote, die es berührt, zerfallen wie Asche im Wind.[/i]
+
+Magischer Angriff für (BaseLv / 4 + INT + MATK), nach Element gewichtet und durch MDEF gemindert."
+SKILL_2071_NAME,Pillar of Dawn,Säule der Morgenröte
+SKILL_2071_DESC,"[i]As if the sun rose in a single spot, a column of blinding light tears upward from the earth and scorches everything within it.[/i]
+
+Magic attack for (BaseLv / 4 + INT + MATK) × 2.5, weighed by element and reduced by MDEF.","[i]Als ginge die Sonne an einer einzigen Stelle auf, reißt eine Säule aus gleißendem Licht aus der Erde empor und versengt alles darin.[/i]
+
+Magischer Angriff für (BaseLv / 4 + INT + MATK) × 2,5, nach Element gewichtet und durch MDEF gemindert."
+SKILL_2072_NAME,Shadow Bolt,Schattengeschoss
+SKILL_2072_DESC,"[i]Writhing like smoke with a will of its own, the dark bolt strikes and leaves a chill that goes deeper than the skin.[/i]
+
+Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.","[i]Wie Rauch mit eigenem Willen windet sich das dunkle Geschoss, trifft und hinterlässt eine Kälte, die tiefer geht als die Haut.[/i]
+
+Magischer Angriff für (BaseLv / 4 + INT + MATK), nach Element gewichtet und durch MDEF gemindert."
+SKILL_2073_NAME,Shadow Rake,Schattenkralle
+SKILL_2073_DESC,"[i]Claws of solid shadow sprout from its paws and rake across the target, leaving welts that look burned by frost.[/i]
+
+Physical attack for 130% ATK.
+Misses and crits like a normal attack.","[i]Krallen aus festem Schatten wachsen aus seinen Pfoten und reißen über das Ziel. Zurück bleiben Striemen, die wie vom Frost verbrannt aussehen.[/i]
+
+Physischer Angriff mit 130 % ATK.
+Verfehlt und trifft kritisch wie ein normaler Angriff."
+SKILL_2074_NAME,Creeping Dark,Kriechende Finsternis
+SKILL_2074_DESC,"[i]Ink-black darkness spills across the ground like a spreading pool, and whatever stands in it feels something gnawing at its heels.[/i]
+
+Leaves a patch that hits every foe in it every 1.2 s for 9.6 s (8 times), each for (BaseLv / 8 + INT / 2 + MATK / 4) damage.
+Neither MDEF nor the target's element reduces it.","[i]Tintenschwarze Finsternis breitet sich wie eine Lache über den Boden, und wer darin steht, spürt etwas an seinen Fersen nagen.[/i]
+
+Hinterlässt eine Fläche, die jeden Feind darin 9,6 s lang alle 1,2 s trifft (8-mal), je mit (BaseLv / 8 + INT / 2 + MATK / 4) Schaden.
+Weder MDEF noch das Element des Ziels mindern ihn."
+SKILL_2075_NAME,Umbral Wave,Schattenwoge
+SKILL_2075_DESC,"[i]Torches gutter and colours drain away as a rolling wave of dark sweeps outward over everything nearby.[/i]
+
+Magic damage of (BaseLv / 4 + INT + MATK) × 0.7 to every foe in the area.
+Neither MDEF nor the target's element reduces it.","[i]Fackeln flackern, und die Farben verblassen, als eine rollende Woge der Dunkelheit über alles in der Nähe hinwegfegt.[/i]
+
+Magischer Schaden von (BaseLv / 4 + INT + MATK) × 0,7 an jedem Feind in der Fläche.
+Weder MDEF noch das Element des Ziels mindern ihn."
+SKILL_2076_NAME,Eclipse Strike,Finsternishieb
+SKILL_2076_DESC,"[i]Suddenly the sky goes black, as though the sun had been swallowed, and out of that darkness the blow arrives.[/i]
+
+Physical attack for 200% ATK.
+Misses and crits like a normal attack.","[i]Plötzlich wird der Himmel schwarz, als wäre die Sonne verschluckt worden, und aus dieser Finsternis kommt der Schlag.[/i]
+
+Physischer Angriff mit 200 % ATK.
+Verfehlt und trifft kritisch wie ein normaler Angriff."
+SKILL_2077_NAME,Abyssal Lance,Abgrundlanze
+SKILL_2077_DESC,"[i]From a crack in the air it draws a spear of utter blackness, cold with the breath of some bottomless place.[/i]
+
+Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.","[i]Aus einem Spalt in der Luft zieht es einen Speer aus vollkommener Schwärze, kalt vom Atem eines bodenlosen Ortes.[/i]
+
+Magischer Angriff für (BaseLv / 4 + INT + MATK), nach Element gewichtet und durch MDEF gemindert."
+SKILL_2078_NAME,Endless Night,Endlose Nacht
+SKILL_2078_DESC,"[i]Stars vanish, the moon goes out, and within the darkness unseen things tear at anyone who stumbles blindly through it.[/i]
+
+Magic attack for (BaseLv / 4 + INT + MATK) × 2.5, weighed by element and reduced by MDEF.
+The hit has a 30% chance to inflict Blind for 10 s.","[i]Die Sterne verschwinden, der Mond erlischt, und in der Finsternis reißen unsichtbare Dinge an jedem, der blind hindurchstolpert.[/i]
+
+Magischer Angriff für (BaseLv / 4 + INT + MATK) × 2,5, nach Element gewichtet und durch MDEF gemindert.
+Der Treffer hat 30 % Chance auf den Zustand Geblendet für 10 s."
+SKILL_2079_NAME,Soul Strike,Seelenschlag
+SKILL_2079_DESC,"[i]A pale flicker of spirit tears loose and passes through plate and mail as if through mist, striking what lies beneath.[/i]
+
+Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.","[i]Ein bleiches Geisterflackern löst sich, gleitet durch Platte und Kettenhemd wie durch Nebel und trifft, was darunter liegt.[/i]
+
+Magischer Angriff für (BaseLv / 4 + INT + MATK), nach Element gewichtet und durch MDEF gemindert."
+SKILL_2080_NAME,Spectral Touch,Geisterhafte Berührung
+SKILL_2080_DESC,"[i]Feeling it is like grave-cold water poured down the spine. You turn, and there is no one there. — Beast-tamer Odo Fenwick, Notes on Unquiet Companions[/i]
+
+Physical attack for 130% ATK.
+Misses and crits like a normal attack.","[i]Es fühlt sich an wie grabeskaltes Wasser, das einem den Rücken hinabläuft. Man dreht sich um, und niemand ist da. — Bestienbändiger Odo Fenwick, Notizen über ruhelose Gefährten[/i]
+
+Physischer Angriff mit 130 % ATK.
+Verfehlt und trifft kritisch wie ein normaler Angriff."
+SKILL_2081_NAME,Haunt,Spuk
+SKILL_2081_DESC,"[i]Whispers rise from nowhere, cold fingers brush the neck, and thin grey shapes claw at every living thing that lingers.[/i]
+
+Leaves a patch that hits every foe in it every 1.2 s for 9.6 s (8 times), each for (BaseLv / 8 + INT / 2 + MATK / 4) damage.
+Neither MDEF nor the target's element reduces it.","[i]Flüstern erhebt sich aus dem Nichts, kalte Finger streifen den Nacken, und dünne graue Gestalten krallen nach allem Lebendigen, das verweilt.[/i]
+
+Hinterlässt eine Fläche, die jeden Feind darin 9,6 s lang alle 1,2 s trifft (8-mal), je mit (BaseLv / 8 + INT / 2 + MATK / 4) Schaden.
+Weder MDEF noch das Element des Ziels mindern ihn."
+SKILL_2082_NAME,Spirit Burst,Geisterstoß
+SKILL_2082_DESC,"[i]Pale light swells around the bestia until it bursts, and for a breath everyone close by hears a chorus of whispering voices.[/i]
+
+Magic damage of (BaseLv / 4 + INT + MATK) × 0.7 to every foe in the area.
+Neither MDEF nor the target's element reduces it.","[i]Fahles Licht schwillt um die Bestia an, bis es zerbirst, und für einen Atemzug hört jeder in der Nähe einen Chor flüsternder Stimmen.[/i]
+
+Magischer Schaden von (BaseLv / 4 + INT + MATK) × 0,7 an jedem Feind in der Fläche.
+Weder MDEF noch das Element des Ziels mindern ihn."
+SKILL_2083_NAME,Phantom Rush,Phantomsturm
+SKILL_2083_DESC,"[i]It charges straight through its prey like mist through a fence, leaving a chill deep in the bones where no bruise will ever show.[/i]
+
+Physical attack for 200% ATK.
+Misses and crits like a normal attack.","[i]Es stürmt mitten durch seine Beute wie Nebel durch einen Zaun und hinterlässt eine Kälte tief in den Knochen, wo nie ein blauer Fleck zu sehen sein wird.[/i]
+
+Physischer Angriff mit 200 % ATK.
+Verfehlt und trifft kritisch wie ein normaler Angriff."
+SKILL_2084_NAME,Soul Rend,Seelenriss
+SKILL_2084_DESC,"[i]Ghostly talons rake not the flesh but something beneath it, and the victim feels its magic seep out through the wound.[/i]
+
+Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.","[i]Geisterhafte Krallen reißen nicht am Fleisch, sondern an etwas darunter, und das Opfer spürt, wie seine Magie durch die Wunde entweicht.[/i]
+
+Magischer Angriff für (BaseLv / 4 + INT + MATK), nach Element gewichtet und durch MDEF gemindert."
+SKILL_2085_NAME,Soul Harvest,Seelenernte
+SKILL_2085_DESC,"[i]Faint threads of light rise from every living thing nearby and wind back into the bestia, which grows brighter as they grow dim.[/i]
+
+Magic attack for (BaseLv / 4 + INT + MATK) × 2.5, weighed by element and reduced by MDEF.
+Heals itself for 30% of the damage dealt.","[i]Aus allem Lebenden ringsum steigen feine Lichtfäden auf und winden sich zur Bestia zurück, die heller strahlt, während die anderen verblassen.[/i]
+
+Magischer Angriff für (BaseLv / 4 + INT + MATK) × 2,5, nach Element gewichtet und durch MDEF gemindert.
+Heilt sich selbst um 30 % des verursachten Schadens."
+SKILL_2086_NAME,Bone Shard,Knochensplitter
+SKILL_2086_DESC,"[i]With a dry crack it snaps a sliver from its own ribs and hurls it, edge first.[/i]
+
+Physical attack for 140% ATK.
+Misses and crits like a normal attack.","[i]Mit trockenem Knacken bricht es einen Span aus den eigenen Rippen und schleudert ihn, Schneide voran.[/i]
+
+Physischer Angriff mit 140 % ATK.
+Verfehlt und trifft kritisch wie ein normaler Angriff."
+SKILL_2087_NAME,Rotting Grasp,Fauliger Griff
+SKILL_2087_DESC,"[i]Cold fingers close around the arm, slick with grave mould; such scratches have a way of turning green by morning.[/i]
+
+Physical attack for 130% ATK.
+Misses and crits like a normal attack.
+The hit has a 10% chance to inflict Poisoned for 30 s.","[i]Kalte Finger, schmierig von Grabmoder, schließen sich um den Arm; solche Kratzer werden gern bis zum Morgen grün.[/i]
+
+Physischer Angriff mit 130 % ATK.
+Verfehlt und trifft kritisch wie ein normaler Angriff.
+Der Treffer hat 10 % Chance auf den Zustand Vergiftet für 30 s."
+SKILL_2088_NAME,Necrotic Bolt,Nekrotisches Geschoss
+SKILL_2088_DESC,"[i]Grey-green light lances out, and the grass curls brown along its path.[/i]
+
+Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.","[i]Graugrünes Licht schießt hervor, und entlang seiner Bahn rollt sich das Gras braun ein.[/i]
+
+Magischer Angriff für (BaseLv / 4 + INT + MATK), nach Element gewichtet und durch MDEF gemindert."
+SKILL_2089_NAME,Blight,Fäulnis
+SKILL_2089_DESC,"[i]Where the dead have lain too long, nothing green takes root, and even a healer's touch comes up short. — Brother Aldric Venn, On the Barren Acres[/i]
+
+Leaves a patch that hits every foe in it every 1.2 s for 9.6 s (8 times), each for (BaseLv / 8 + INT / 2 + MATK / 4) damage.
+Neither MDEF nor the target's element reduces it.
+Each hit has an 8% chance to inflict Sick for 20 s.","[i]Wo die Toten zu lange gelegen haben, schlägt nichts Grünes mehr Wurzeln, und selbst die Hand eines Heilers greift zu kurz. — Bruder Aldric Venn, Über die öden Äcker[/i]
+
+Hinterlässt eine Fläche, die jeden Feind darin 9,6 s lang alle 1,2 s trifft (8-mal), je mit (BaseLv / 8 + INT / 2 + MATK / 4) Schaden.
+Weder MDEF noch das Element des Ziels mindern ihn.
+Jeder Treffer hat 8 % Chance auf den Zustand Krank für 20 s."
+SKILL_2090_NAME,Bone Crusher,Knochenbrecher
+SKILL_2090_DESC,"[i]Bones fused into a crude club come down with a sound like a slammed coffin lid.[/i]
+
+Physical attack for 200% ATK.
+Misses and crits like a normal attack.","[i]Zu einer groben Keule verschmolzene Knochen sausen herab, mit einem Laut wie ein zugeschlagener Sargdeckel.[/i]
+
+Physischer Angriff mit 200 % ATK.
+Verfehlt und trifft kritisch wie ein normaler Angriff."
+SKILL_2091_NAME,Drain Life,Lebensentzug
+SKILL_2091_DESC,"[i]Its victim's pulse slows to match its own, and every lost beat flows across the gap between them.[/i]
+
+Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.","[i]Der Puls des Opfers verlangsamt sich, bis er dem eigenen gleicht, und jeder verlorene Schlag fließt zu ihm hinüber.[/i]
+
+Magischer Angriff für (BaseLv / 4 + INT + MATK), nach Element gewichtet und durch MDEF gemindert."
+SKILL_2092_NAME,Grave Tide,Grabesflut
+SKILL_2092_DESC,"[i]Skeletal hands claw up through the earth in a rolling wave, seize every ankle they find and sink back with whatever they can hold.[/i]
+
+Magic attack for (BaseLv / 4 + INT + MATK) × 2.5, weighed by element and reduced by MDEF.","[i]In einer rollenden Welle krallen sich Knochenhände durch die Erde, packen jeden Knöchel, den sie finden, und sinken mit allem zurück, was sie halten können.[/i]
+
+Magischer Angriff für (BaseLv / 4 + INT + MATK) × 2,5, nach Element gewichtet und durch MDEF gemindert."
+SKILL_2093_NAME,Lick Wounds,Wunden lecken
+SKILL_2093_DESC,"[i]Patient strokes of a rough tongue, the oldest medicine there is.[/i]
+
+Heals the friend it is cast on, or itself, for (BaseLv + INT) / 8 × 12 HP.","[i]Geduldige Striche einer rauen Zunge, die älteste Medizin der Welt.[/i]
+
+Heilt den Verbündeten, auf den sie gewirkt wird, oder sich selbst um (BaseLv + INT) / 8 × 12 HP."
+SKILL_2094_NAME,Regenerate,Regeneration
+SKILL_2094_DESC,"[i]Torn skin creeps back over the wound like frost spreading on a pond, slowly and without a sound.[/i]
+
+Gives the friend it is cast on, or itself, Regenerating for 10 s: heals 3% of max HP every 2 s.","[i]Zerrissene Haut kriecht über die Wunde zurück wie Raureif über einen Teich, langsam und lautlos.[/i]
+
+Verleiht dem Verbündeten, auf den sie gewirkt wird, oder sich selbst 10 s lang den Zustand Regeneration: heilt alle 2 s 3 % der max. HP."
+SKILL_2095_NAME,Renewal,Erneuerung
+SKILL_2095_DESC,"[i]Warm light washes over a friend like spring rain, carrying off venom, fever, flame and blood, and the dark before their eyes.[/i]
+
+Heals the friend it is cast on, or itself, for (BaseLv + INT) / 8 × 12 HP.
+Also ends Poisoned, Bleeding, Burning, Sick, Blind, Confused and Stoning on it.","[i]Warmes Licht spült wie Frühlingsregen über einen Gefährten und nimmt Gift, Fieber, Flammen und Blut mit sich fort, und auch das Dunkel vor seinen Augen.[/i]
+
+Heilt den Verbündeten, auf den sie gewirkt wird, oder sich selbst um (BaseLv + INT) / 8 × 12 HP.
+Beendet außerdem die Zustände Vergiftet, Blutend, Brennend, Krank, Geblendet, Verwirrt und Versteinernd."
+SKILL_2096_NAME,Howl,Heulen
+SKILL_2096_DESC,"[i]Head thrown back, it lets out a howl that rolls across the hills, and its eyes are wild when it lowers its muzzle again.[/i]
+
+Gives the friend it is cast on, or itself, Empowered for 15 s: STR, DEX and INT +25%.","[i]Den Kopf in den Nacken geworfen, stößt es ein Heulen aus, das über die Hügel rollt, und als es die Schnauze wieder senkt, blicken seine Augen wild.[/i]
+
+Verleiht dem Verbündeten, auf den sie gewirkt wird, oder sich selbst 15 s lang den Zustand Gestärkt: STR, DEX und INT +25 %."
+SKILL_2097_NAME,Enrage,Raserei
+SKILL_2097_DESC,"[i]Hackles up and teeth bared, it no longer feels the blows; only later, when the fury drains away, does it stand there trembling.[/i]
+
+Gives the friend it is cast on, or itself, Enraged for 15 s: ATK, MATK and DEF +25%, then Fatigued for 8 s (ATK, MATK and DEF -20%, ASPD -20%).
+Cannot be cast while Fatigued.","[i]Mit gesträubtem Nackenfell und gefletschten Zähnen spürt es die Schläge nicht mehr; erst später, wenn die Wut verebbt, steht es zitternd da.[/i]
+
+Verleiht dem Verbündeten, auf den sie gewirkt wird, oder sich selbst 15 s lang den Zustand Wütend: ATK, MATK und DEF +25 %, danach 8 s lang Erschöpft (ATK, MATK und DEF -20 %, ASPD -20 %).
+Kann nicht gewirkt werden, solange es Erschöpft ist."
+SKILL_2098_NAME,Bless Weapon,Waffensegen
+SKILL_2098_DESC,"[i]A soft chime rings out as light settles along the blade, steady as a candle in a chapel.[/i]
+
+Gives the friend it is cast on, or itself, Endowed weapon for 3 min: plain blows hit as Holy.","[i]Ein sanfter Glockenton erklingt, als sich Licht entlang der Klinge legt, ruhig wie eine Kerze in einer Kapelle.[/i]
+
+Verleiht dem Verbündeten, auf den sie gewirkt wird, oder sich selbst 3 min lang den Zustand Verzauberte Waffe: normale Angriffe treffen als Heilig."
+SKILL_2099_NAME,Tailwind,Rückenwind
+SKILL_2099_DESC,"[i]Loose leaves spin around its feet, and the breeze at its back never once changes direction.[/i]
+
+Gives the friend it is cast on, or itself, Tailwind for 30 s: ASPD +20%, movement speed +25%.","[i]Lose Blätter wirbeln um seine Füße, und die Brise in seinem Rücken dreht kein einziges Mal.[/i]
+
+Verleiht dem Verbündeten, auf den sie gewirkt wird, oder sich selbst 30 s lang den Zustand Rückenwind: ASPD +20 %, Laufgeschwindigkeit +25 %."
+SKILL_2100_NAME,War Cry,Kriegsschrei
+SKILL_2100_DESC,"[i]Its bellow shakes the ground, and every ally within earshot answers with a fiercer grip on their weapon.[/i]
+
+Gives itself and every friend within 10 tiles Empowered for 15 s: STR, DEX and INT +25%.","[i]Sein Brüllen lässt den Boden erzittern, und jeder Verbündete in Hörweite antwortet darauf, indem er seine Waffe fester packt.[/i]
+
+Verleiht sich selbst und jedem Verbündeten im Umkreis von 10 Feldern 15 s lang den Zustand Gestärkt: STR, DEX und INT +25 %."
+SKILL_2101_NAME,Bloodlust,Blutdurst
+SKILL_2101_DESC,"[i]Its eyes darken to red, and every wound it opens seems to feed it.[/i]
+
+Gives the friend it is cast on, or itself, Lifesteal for 10 s: its blows heal it for 50% of the damage they deal.","[i]Seine Augen färben sich dunkelrot, und jede Wunde, die es schlägt, scheint es zu nähren.[/i]
+
+Verleiht dem Verbündeten, auf den sie gewirkt wird, oder sich selbst 10 s lang den Zustand Lebensraub: seine Treffer heilen es um 50 % des verursachten Schadens."
+SKILL_2102_NAME,Berserk,Berserker
+SKILL_2102_DESC,"[i]Never stand near a beast that has stopped guarding its throat. It has decided only one of you walks away. — Hedda Thornbrook, beast-tamer of Kessel Ford[/i]
+
+Gives the friend it is cast on, or itself, Berserk for 15 s: ATK and MATK +60%, ASPD +30%, no DEF at all.","[i]Komm nie einem Tier nahe, das aufgehört hat, seine Kehle zu schützen. Es hat beschlossen, dass nur einer von euch davonkommt. — Hedda Thornbrook, Bestienbändigerin aus Kessel Ford[/i]
+
+Verleiht dem Verbündeten, auf den sie gewirkt wird, oder sich selbst 15 s lang den Zustand Berserker: ATK und MATK +60 %, ASPD +30 %, keinerlei DEF."
+SKILL_2103_NAME,Growl,Knurren
+SKILL_2103_DESC,"[i]Deep in its chest a rumble builds, low enough to feel through the boots, and foes close by feel their courage falter.[/i]
+
+Inflicts Weakened on every foe within 3 tiles for 10 s: ATK and MATK -20%.","[i]Tief in seiner Brust baut sich ein Grollen auf, so tief, dass man es durch die Stiefel spürt, und Gegnern in der Nähe sinkt der Mut.[/i]
+
+Belegt jeden Feind im Umkreis von 3 Feldern 10 s lang mit dem Zustand Geschwächt: ATK und MATK -20 %."
+SKILL_2104_NAME,Screech,Kreischen
+SKILL_2104_DESC,"[i]So shrill it makes the teeth ache, the cry sets every nearby foe blinking and swinging at shadows.[/i]
+
+Inflicts Off balance on every foe within 3 tiles for 10 s: HIT -25%.","[i]So schrill, dass die Zähne schmerzen, lässt der Schrei jeden Gegner in der Nähe blinzeln und nach Schatten schlagen.[/i]
+
+Belegt jeden Feind im Umkreis von 3 Feldern 10 s lang mit dem Zustand Aus dem Gleichgewicht: HIT -25 %."
+SKILL_2105_NAME,Hamstring,Sehnenbiss
+SKILL_2105_DESC,"[i]Low and quick, it snaps at the back of the legs, and afterwards every swing of its prey comes heavy and late.[/i]
+
+Inflicts Hamstrung on the target for 10 s: ASPD -40%.","[i]Flach und schnell schnappt es nach den Kniekehlen, und danach kommt jeder Hieb seiner Beute schwer und verspätet.[/i]
+
+Belegt das Ziel 10 s lang mit dem Zustand Lahmend: ASPD -40 %."
+SKILL_2106_NAME,Quagmire,Morast
+SKILL_2106_DESC,"[i]Ground softens, bubbles and gives way to sucking black mud that pulls at every boot.[/i]
+
+Lays a zone for 10 s that keeps Quagmire on every foe inside: DEX and AGI halved, movement speed -30%, ends Swiftness and Tailwind.
+It ends 2 s after leaving the zone.","[i]Der Boden wird weich, blubbert und weicht saugendem schwarzem Schlamm, der an jedem Stiefel zieht.[/i]
+
+Legt für 10 s eine Zone, die jedem Feind darin den Zustand Morast gibt: DEX und AGI halbiert, Laufgeschwindigkeit -30 %, beendet Eile und Rückenwind.
+Er endet 2 s nach dem Verlassen der Zone."
+SKILL_2107_NAME,Stone Curse,Steinfluch
+SKILL_2107_DESC,"[i]Grey creeps inward from the fingertips, and the skin grows cold and grainy as fieldstone.[/i]
+
+60% chance to inflict Stoning on the target for 10 s: if it runs out uncured, Stone follows for 30 s (no acting, counts as Earth, DEF +90%).","[i]Grau kriecht von den Fingerspitzen nach innen, und die Haut wird kalt und körnig wie Feldstein.[/i]
+
+60 % Chance, das Ziel 10 s lang mit dem Zustand Versteinernd zu belegen: läuft er ungeheilt ab, folgt 30 s lang Versteinert (keine Handlung, zählt als Erde, DEF +90 %)."
+SKILL_2108_NAME,Terrifying Roar,Schreckensbrüllen
+SKILL_2108_DESC,"[i]This roar comes from somewhere older than the forest itself; seasoned hunters have dropped their spears and fled from it.[/i]
+
+60% chance to inflict Feared on every foe within 4 tiles for 3 s.","[i]Dieses Brüllen stammt von irgendwo, das älter ist als der Wald selbst; erfahrene Jäger haben davor ihre Speere fallen lassen und sind geflohen.[/i]
+
+60 % Chance, jeden Feind im Umkreis von 4 Feldern 3 s lang mit dem Zustand Verängstigt zu belegen."
+SKILL_2109_NAME,Withering Curse,Welkfluch
+SKILL_2109_DESC,"[i]Hair greys, skin thins and joints stiffen, as if a whole run of winters had passed in a single breath.[/i]
+
+70% chance to inflict Withered on the target for 30 s: VIT -20%, max HP -20% (masters and owned bestias only), HP regeneration -50%.","[i]Haare ergrauen, die Haut wird dünn, die Gelenke steif, als wären viele Winter in einem einzigen Atemzug vergangen.[/i]
+
+70 % Chance, das Ziel 30 s lang mit dem Zustand Verdorrt zu belegen: VIT -20 %, max. HP -20 % (nur Meister und eigene Bestien), HP-Regeneration -50 %."
+SKILL_2110_NAME,Frost Diver,Eisstoß
+SKILL_2110_DESC,"[i]A sliver of ice skims along the ground and bursts against its target, sealing it in a shell of rime.[/i]
+
+Magic attack for (BaseLv / 4 + INT + MATK) × 0.6, weighed by element and reduced by MDEF.
+The hit has a 50% chance to inflict Frozen for 4 s.","[i]Ein Eissplitter gleitet über den Boden, zerspringt am Ziel und schließt es in eine Hülle aus Raureif ein.[/i]
+
+Magischer Angriff für (BaseLv / 4 + INT + MATK) × 0,6, nach Element gewichtet und durch MDEF gemindert.
+Der Treffer hat 50 % Chance auf den Zustand Gefroren für 4 s."
+SKILL_2111_NAME,Frost Nova,Frostnova
+SKILL_2111_DESC,"[i]Breath turns white and the air cracks as a ring of frost races outward, glazing everything it passes.[/i]
+
+Centred on itself.
+Magic damage of (BaseLv / 4 + INT + MATK) × 0.5 to every foe in the area.
+Neither MDEF nor the target's element reduces it.
+Each hit has a 30% chance to inflict Frozen for 4 s.","[i]Der Atem wird weiß, die Luft knackt, und ein Ring aus Frost rast nach außen und überzieht alles, was er streift, mit Eis.[/i]
+
+Um sich selbst zentriert.
+Magischer Schaden von (BaseLv / 4 + INT + MATK) × 0,5 an jedem Feind in der Fläche.
+Weder MDEF noch das Element des Ziels mindern ihn.
+Jeder Treffer hat 30 % Chance auf den Zustand Gefroren für 4 s."
+SKILL_2112_NAME,Turn Undead,Untote vertreiben
+SKILL_2112_DESC,"[i]Light pours from the bestia in one unbearable flash; what should have stayed buried either crumbles to dust or burns where it stands.[/i]
+
+Only on the Undead, by kind or element.
+9% chance to destroy a target that is no boss outright, otherwise a magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.","[i]Licht bricht in einem einzigen unerträglichen Blitz aus der Bestia hervor; was begraben bleiben sollte, zerfällt zu Staub oder brennt, wo es steht.[/i]
+
+Nur gegen Untote, nach Art oder Element.
+9 % Chance, ein Ziel, das kein Boss ist, sofort zu vernichten, sonst ein magischer Angriff für (BaseLv / 4 + INT + MATK), nach Element gewichtet und durch MDEF gemindert."
+SKILL_2113_NAME,Great Exorcism,Großer Exorzismus
+SKILL_2113_DESC,"[i]Pillar after pillar of white fire falls on the hallowed ground, and only the restless dead and the demon-born scream beneath it.[/i]
+
+Magic damage of (BaseLv / 4 + INT + MATK) × 1.2 to every foe in the area.
+Neither MDEF nor the target's element reduces it.
+Then channels for 3 s and strikes again every second (3 times).
+It touches only creatures of kind Undead or Demon, or of element Ghost or Undead.
+Uses up 1 Mana Crystal, but only when a player's bestia casts it.","[i]Säule um Säule aus weißem Feuer fällt auf den geweihten Boden, und nur die ruhelosen Toten und die Dämonenbrut schreien darunter.[/i]
+
+Magischer Schaden von (BaseLv / 4 + INT + MATK) × 1,2 an jedem Feind in der Fläche.
+Weder MDEF noch das Element des Ziels mindern ihn.
+Kanalisiert danach 3 s lang und schlägt jede Sekunde erneut zu (3-mal).
+Es trifft nur Wesen der Art Untot oder Dämon oder mit Element Geist oder Untot.
+Verbraucht 1 Mana Crystal, aber nur bei der Bestia eines Spielers."
+SKILL_2114_NAME,Control Undead,Untote beherrschen
+SKILL_2114_DESC,"[i]The dead have no loyalty, only hunger. Give them a better master and they will turn on their own. — Necromancer Sabeth Kroll, confession before the tribunal of Varn[/i]
+
+Turns a wild Undead (by kind or element) against its own kind for 22 s.
+Not on a boss, nor on a target more than 5 levels above it. The target may resist.","[i]Die Toten kennen keine Treue, nur Hunger. Gib ihnen einen besseren Herrn, und sie wenden sich gegen ihresgleichen. — Nekromantin Sabeth Kroll, Geständnis vor dem Tribunal von Varn[/i]
+
+Wendet einen wilden Untoten (nach Art oder Element) 22 s lang gegen seinesgleichen.
+Nicht gegen einen Boss und nicht gegen ein Ziel, das mehr als 5 Stufen über ihm steht. Das Ziel kann widerstehen."
+SKILL_2115_NAME,Ultima,Ultima
+SKILL_2115_DESC,"[i]For a moment all sound stops. Then the air folds inward around the target, and something no armour could guard is torn out of it.[/i]
+
+Takes 25% of the target's max HP, 5% from a boss, whatever its own power or the target's defense.","[i]Einen Augenblick lang verstummt jeder Laut. Dann faltet sich die Luft um das Ziel nach innen, und etwas, das keine Rüstung schützen könnte, wird ihm entrissen.[/i]
+
+Nimmt dem Ziel 25 % seiner max. HP, einem Boss 5 %, ungeachtet der eigenen Stärke und der Verteidigung des Ziels."
+SKILL_2116_NAME,Ultima Fist,Ultima-Faust
+SKILL_2116_DESC,"[i]Every drop of mana floods into one clenched fist that glows white-hot, and when it lands the ground jumps; long afterwards the beast stands hollow and spent.[/i]
+
+Only while Berserk and with at least half its mana.
+Spends all its mana on one physical attack for ATK × (4 + mana spent / 10).
+Then ends Berserk and inflicts Mana sealed on itself for 5 min: no natural mana regeneration.","[i]Jeder Tropfen Mana strömt in eine einzige geballte Faust, die weißglühend leuchtet, und wenn sie trifft, bebt der Boden; noch lange danach steht das Tier ausgebrannt und leer da.[/i]
+
+Nur im Zustand Berserker und mit mindestens halbem Mana.
+Steckt sein ganzes Mana in einen physischen Angriff mit ATK × (4 + verbrauchtes Mana / 10).
+Beendet danach Berserker und belegt sich selbst 5 min lang mit dem Zustand Mana versiegelt: keine natürliche Mana-Regeneration."
+SKILL_2117_NAME,Divine Heal,Göttliche Heilung
+SKILL_2117_DESC,"[i]Golden light falls from above like a sunbeam through clouds, and even deep wounds close without a scar.[/i]
+
+Heals the friend it is cast on, or itself, for (BaseLv + INT) / 8 × 12 × 1.6 HP.","[i]Goldenes Licht fällt von oben wie ein Sonnenstrahl durch die Wolken, und selbst tiefe Wunden schließen sich ohne Narbe.[/i]
+
+Heilt den Verbündeten, auf den sie gewirkt wird, oder sich selbst um (BaseLv + INT) / 8 × 12 × 1,6 HP."
+SKILL_2118_NAME,Healing Circle,Heilkreis
+SKILL_2118_DESC,"[i]Soft light blooms in a ring on the ground, and whoever stands within it breathes easier.[/i]
+
+Heals every friend in the area once for (BaseLv + INT) / 8 × 12 HP.","[i]Sanftes Licht erblüht als Ring auf dem Boden, und wer darin steht, atmet leichter.[/i]
+
+Heilt jeden Verbündeten in der Fläche einmal um (BaseLv + INT) / 8 × 12 HP."
+SKILL_2119_NAME,Sanctuary,Heiligtum
+SKILL_2119_DESC,"[i]Where the crystal shatters, the ground glows with a quiet radiance, and wounds close for as long as it lasts.[/i]
+
+Heals every friend in the area every second for 10 s (10 times), each time for (BaseLv + INT) / 8 × 12 / 10 HP.
+Uses up 1 Mana Crystal, but only when a player's bestia casts it.","[i]Wo der Kristall zerspringt, leuchtet der Boden in stillem Glanz, und solange er währt, schließen sich die Wunden.[/i]
+
+Heilt jeden Verbündeten in der Fläche 10 s lang jede Sekunde (10-mal), jedes Mal um (BaseLv + INT) / 8 × 12 / 10 HP.
+Verbraucht 1 Mana Crystal, aber nur bei der Bestia eines Spielers."
+SKILL_2120_NAME,Mirror Veil,Spiegelschleier
+SKILL_2120_DESC,"[i]A shimmer like a soap bubble settles over a friend, and spells aimed at them glance back the way they came.[/i]
+
+Gives the friend it is cast on, or itself, Mirror veil for 30 s: the next single-target skill that hits it turns back on its caster.","[i]Ein Schimmer wie von einer Seifenblase legt sich über einen Gefährten, und Zauber, die ihm gelten, prallen dorthin zurück, woher sie kamen.[/i]
+
+Verleiht dem Verbündeten, auf den sie gewirkt wird, oder sich selbst 30 s lang den Zustand Spiegelschleier: die nächste Einzelziel-Fertigkeit, die es trifft, fällt auf ihren Wirker zurück."
+SKILL_2121_NAME,Bone Armor,Knochenpanzer
+SKILL_2121_DESC,"[i]Bones click and lock into overlapping plates around a friend, rattling with each blow they turn aside.[/i]
+
+Gives the friend it is cast on, or itself, Barrier for 2 min: soaks up to 17% of max HP in damage, over at most 3 hits.
+Uses up 1 Bone Shard, but only when a player's bestia casts it.","[i]Knochen klicken und fügen sich zu überlappenden Platten um einen Gefährten, die bei jedem abgewehrten Schlag klappern.[/i]
+
+Verleiht dem Verbündeten, auf den sie gewirkt wird, oder sich selbst 2 min lang den Zustand Barriere: fängt bis zu 17 % der max. HP an Schaden ab, höchstens 3 Treffer lang.
+Verbraucht 1 Bone Shard, aber nur bei der Bestia eines Spielers."
+SKILL_2122_NAME,Acid Skin,Säurehaut
+SKILL_2122_DESC,"[i]Its hide begins to sweat a stinking yellow film; steel that touches it comes away pitted and smoking.[/i]
+
+Gives the friend it is cast on, or itself, Corrosive for 60 s: every melee blow on it costs the weapon 2 durability.","[i]Seine Haut schwitzt einen stinkenden gelben Film aus; Stahl, der sie berührt, kommt zerfressen und rauchend zurück.[/i]
+
+Verleiht dem Verbündeten, auf den sie gewirkt wird, oder sich selbst 60 s lang den Zustand Ätzend: jeder Nahkampftreffer darauf kostet die Waffe 2 Haltbarkeit."
+SKILL_2123_NAME,Flame Weapon,Flammenwaffe
+SKILL_2123_DESC,"[i]With a soft whump, fire runs along the weapon from hilt to tip and sets the air above it shimmering.[/i]
+
+Gives the friend it is cast on, or itself, Endowed weapon for 3 min: plain blows hit as Fire.","[i]Mit einem dumpfen Fauchen läuft Feuer vom Griff bis zur Spitze über die Waffe und lässt die Luft darüber flimmern.[/i]
+
+Verleiht dem Verbündeten, auf den sie gewirkt wird, oder sich selbst 3 min lang den Zustand Verzauberte Waffe: normale Angriffe treffen als Feuer."
+SKILL_2124_NAME,Frost Weapon,Frostwaffe
+SKILL_2124_DESC,"[i]Rime spreads across the weapon with a faint crackle, and it smokes with cold in the warm air.[/i]
+
+Gives the friend it is cast on, or itself, Endowed weapon for 3 min: plain blows hit as Water.","[i]Raureif breitet sich mit leisem Knistern über die Waffe, und in der warmen Luft dampft sie vor Kälte.[/i]
+
+Verleiht dem Verbündeten, auf den sie gewirkt wird, oder sich selbst 3 min lang den Zustand Verzauberte Waffe: normale Angriffe treffen als Wasser."
+SKILL_2125_NAME,Quake Weapon,Bebenwaffe
+SKILL_2125_DESC,"[i]Grit and pebbles crawl up the weapon and cling there, and each swing lands with the weight of a falling boulder.[/i]
+
+Gives the friend it is cast on, or itself, Endowed weapon for 3 min: plain blows hit as Earth.","[i]Kies und Steinchen kriechen an der Waffe hoch und haften daran, und jeder Hieb trifft mit der Wucht eines stürzenden Felsbrockens.[/i]
+
+Verleiht dem Verbündeten, auf den sie gewirkt wird, oder sich selbst 3 min lang den Zustand Verzauberte Waffe: normale Angriffe treffen als Erde."
+SKILL_2126_NAME,Storm Weapon,Sturmwaffe
+SKILL_2126_DESC,"[i]Blue sparks dance along the edge, and the hair on the wielder's arm stands on end.[/i]
+
+Gives the friend it is cast on, or itself, Endowed weapon for 3 min: plain blows hit as Wind.","[i]Blaue Funken tanzen über die Schneide, und dem Träger stellen sich die Härchen am Arm auf.[/i]
+
+Verleiht dem Verbündeten, auf den sie gewirkt wird, oder sich selbst 3 min lang den Zustand Verzauberte Waffe: normale Angriffe treffen als Wind."
+SKILL_2127_NAME,Flame Coat,Flammenmantel
+SKILL_2127_DESC,"[i]Tongues of fire lick harmlessly over a friend's body, and any blow that strikes them meets living flame.[/i]
+
+Gives the friend it is cast on, or itself, Elemental coat for 3 min: counts as Fire against hits.","[i]Feuerzungen lecken harmlos über den Körper eines Gefährten, und jeder Schlag, der ihn trifft, trifft auf lebendige Flammen.[/i]
+
+Verleiht dem Verbündeten, auf den sie gewirkt wird, oder sich selbst 3 min lang den Zustand Elementarmantel: zählt bei Treffern als Feuer."
+SKILL_2128_NAME,Frost Coat,Frostmantel
+SKILL_2128_DESC,"[i]Frost feathers over a friend's skin until they glitter like a winter morning.[/i]
+
+Gives the friend it is cast on, or itself, Elemental coat for 3 min: counts as Water against hits.","[i]Frost legt sich federgleich über die Haut eines Gefährten, bis er glitzert wie ein Wintermorgen.[/i]
+
+Verleiht dem Verbündeten, auf den sie gewirkt wird, oder sich selbst 3 min lang den Zustand Elementarmantel: zählt bei Treffern als Wasser."
+SKILL_2129_NAME,Stone Coat,Steinmantel
+SKILL_2129_DESC,"[i]Wise beasts dress for the weather they expect. One in a coat of stone expects hammers. — Orrin Haddel, Beasts of the Quarry Hills[/i]
+
+Gives the friend it is cast on, or itself, Elemental coat for 3 min: counts as Earth against hits.","[i]Kluge Tiere kleiden sich für das Wetter, das sie erwarten. Eines im Steinmantel erwartet Hämmer. — Orrin Haddel, Die Tiere der Steinbruchhügel[/i]
+
+Verleiht dem Verbündeten, auf den sie gewirkt wird, oder sich selbst 3 min lang den Zustand Elementarmantel: zählt bei Treffern als Erde."
+SKILL_2130_NAME,Storm Coat,Sturmmantel
+SKILL_2130_DESC,"[i]Restless air whirls in a ring around a friend, tugging at cloaks and kicking up dust with every blow.[/i]
+
+Gives the friend it is cast on, or itself, Elemental coat for 3 min: counts as Wind against hits.","[i]Unruhige Luft wirbelt in einem Ring um einen Gefährten, zerrt an Umhängen und wirbelt bei jedem Schlag Staub auf.[/i]
+
+Verleiht dem Verbündeten, auf den sie gewirkt wird, oder sich selbst 3 min lang den Zustand Elementarmantel: zählt bei Treffern als Wind."
+SKILL_2131_NAME,Wind Ward,Windschild
+SKILL_2131_DESC,"[i]Up springs a howling wall of wind, and arrows loosed into it tumble aside like dry leaves.[/i]
+
+Lays a zone for 10 s that keeps Sheltered on every friend inside: every ranged physical hit on it misses.
+It ends 2 s after leaving the zone.","[i]Eine heulende Wand aus Wind erhebt sich, und Pfeile, die hineinfliegen, taumeln zur Seite wie trockenes Laub.[/i]
+
+Legt für 10 s eine Zone, die jedem Verbündeten darin den Zustand Abgeschirmt gibt: jeder physische Fernkampftreffer verfehlt es.
+Er endet 2 s nach dem Verlassen der Zone."
+SKILL_2132_NAME,Bewilder,Verwirrung
+SKILL_2132_DESC,"[i]Pale motes swirl around the target's head until up and down, left and right, lose all meaning.[/i]
+
+60% chance to inflict Confused on the target for 5 s.","[i]Fahle Lichtpunkte kreisen um den Kopf des Ziels, bis oben und unten, links und rechts jede Bedeutung verlieren.[/i]
+
+60 % Chance, das Ziel 5 s lang mit dem Zustand Verwirrt zu belegen."
+SKILL_2133_NAME,Dispel,Bannen
+SKILL_2133_DESC,"[i]One clear note rings out, and every ward and blessing on the target unravels like wet thread.[/i]
+
+Removes every buff a dispel can lift from the target.
+Aimed at an enchanted item on the ground, it has a 60% chance to break each enchantment.","[i]Ein klarer Ton erklingt, und jeder Schutz und jeder Segen auf dem Ziel löst sich auf wie nasser Faden.[/i]
+
+Entfernt vom Ziel jede Stärkung, die sich bannen lässt.
+Auf einen verzauberten Gegenstand am Boden gezielt, hat sie 60 % Chance, jede Verzauberung zu brechen."
+SKILL_2134_NAME,Disarm,Entwaffnen
+SKILL_2134_DESC,"[i]One snap of the jaws at the wrist, a yelp, and the weapon is spinning across the ground.[/i]
+
+Moves the target's weapon into the target's bag and inflicts Disarmed on it for 15 s: it cannot take up a weapon.
+A target with no weapon to take, like a wild bestia, is also Weakened for 10 s: ATK and MATK -20%.","[i]Ein Schnappen der Kiefer nach dem Handgelenk, ein Aufschrei, und die Waffe wirbelt über den Boden.[/i]
+
+Legt die Waffe des Ziels in dessen Tasche und belegt es 15 s lang mit dem Zustand Entwaffnet: es kann keine Waffe aufnehmen.
+Ein Ziel ohne Waffe, etwa eine wilde Bestia, erhält zusätzlich 10 s lang den Zustand Geschwächt: ATK und MATK -20 %."
+SKILL_2135_NAME,Strip Armor,Rüstungsriss
+SKILL_2135_DESC,"[i]Claws hook under the straps and tear, and buckles scatter like seeds.[/i]
+
+Moves the target's armor into the target's bag and inflicts Armor stripped on it for 15 s: it cannot put armor on.","[i]Krallen haken sich unter die Riemen und reißen, und Schnallen fliegen davon wie Samenkörner.[/i]
+
+Legt die Rüstung des Ziels in dessen Tasche und belegt es 15 s lang mit dem Zustand Rüstung entrissen: es kann keine Rüstung anlegen."
+SKILL_2136_NAME,Corrode,Ätzen
+SKILL_2136_DESC,"[i]Hissing acid drips from its claws, leaving leather blistered and iron flaking with rust.[/i]
+
+Physical attack for 130% ATK.
+Misses and crits like a normal attack.
+The hit wears 15% of the max durability off the target's weapon and armor.","[i]Zischende Säure tropft von seinen Krallen, lässt Leder Blasen werfen und Eisen vor Rost abblättern.[/i]
+
+Physischer Angriff mit 130 % ATK.
+Verfehlt und trifft kritisch wie ein normaler Angriff.
+Der Treffer kostet Waffe und Rüstung des Ziels 15 % ihrer max. Haltbarkeit."
+SKILL_2137_NAME,Forage,Futtersuche
+SKILL_2137_DESC,"[i]Nose down and tail up, it roots through the brush and comes back proud, with leaves in its fur and something in its mouth.[/i]
+
+Each of these lands at its feet by its own chance: Grain 40%, Bramble Berries 40%, Wild Herb 20%.","[i]Nase am Boden, Schwanz in der Luft, wühlt es sich durchs Gestrüpp und kommt stolz zurück, mit Laub im Fell und etwas im Maul.[/i]
+
+Jeder dieser Funde fällt mit eigener Chance zu seinen Füßen: Grain 40 %, Bramble Berries 40 %, Wild Herb 20 %."
+SKILL_2138_NAME,Shed Wool,Wolle abschütteln
+SKILL_2138_DESC,"[i]One long, luxurious shake, and a soft cloud of wool drifts to the ground.[/i]
+
+Each of these lands at its feet by its own chance: Wool 100%, Soft Fur 30%.","[i]Ein langes, genüssliches Schütteln, und eine weiche Wolke aus Wolle sinkt zu Boden.[/i]
+
+Jeder dieser Funde fällt mit eigener Chance zu seinen Füßen: Wool 100 %, Soft Fur 30 %."
+SKILL_2139_NAME,Unearth,Ausgraben
+SKILL_2139_DESC,"[i]Dirt flies between its hind legs as it digs with sudden purpose at a spot that looks like any other.[/i]
+
+Each of these lands at its feet by its own chance: Clay 50%, Rough Gem 15%.","[i]Erde fliegt zwischen seinen Hinterbeinen hervor, als es plötzlich zielstrebig an einer Stelle gräbt, die aussieht wie jede andere.[/i]
+
+Jeder dieser Funde fällt mit eigener Chance zu seinen Füßen: Clay 50 %, Rough Gem 15 %."
+SKILL_2140_NAME,Gather Herbs,Kräuter sammeln
+SKILL_2140_DESC,"[i]Never argue with a beast about which leaves are safe. It has been eating them longer than your grandmother. — Old Mag Wenning, herb-woman of the Ashen Downs[/i]
+
+Each of these lands at its feet by its own chance: Wild Herb 80%, Spore Dust 20%, Medicine 5%.","[i]Streite nie mit einem Tier darüber, welche Blätter bekömmlich sind. Es frisst sie schon länger als deine Großmutter. — Die alte Mag Wenning, Kräuterfrau der Ashen Downs[/i]
+
+Jeder dieser Funde fällt mit eigener Chance zu seinen Füßen: Wild Herb 80 %, Spore Dust 20 %, Medicine 5 %."
+SKILL_2141_NAME,Spin Silk,Seide spinnen
+SKILL_2141_DESC,"[i]Its spinnerets work in patient silence, drawing out thread so fine it vanishes when held against the light.[/i]
+
+Each of these lands at its feet by its own chance: Silk Thread 100%.","[i]Seine Spinndrüsen arbeiten in geduldiger Stille und ziehen einen Faden, so fein, dass er gegen das Licht gehalten verschwindet.[/i]
+
+Jeder dieser Funde fällt mit eigener Chance zu seinen Füßen: Silk Thread 100 %."
+SKILL_2142_NAME,Collect Honey,Honig sammeln
+SKILL_2142_DESC,"[i]It comes back sticky to the elbows, trailing a furious cloud of bees and looking entirely satisfied.[/i]
+
+Each of these lands at its feet by its own chance: Honeycomb 80%.","[i]Es kehrt bis zu den Ellbogen verklebt zurück, verfolgt von einer wütenden Bienenwolke und sichtlich höchst zufrieden.[/i]
+
+Jeder dieser Funde fällt mit eigener Chance zu seinen Füßen: Honeycomb 80 %."
+SKILL_2143_NAME,Mine Ore,Erz abbauen
+SKILL_2143_DESC,"[i]Claws ring against rock, sparks spit, and a fist-sized chunk of ore tumbles free.[/i]
+
+Each of these lands at its feet by its own chance: Iron Ore 60%, Coal 40%, Gold Ore 8%.","[i]Krallen klirren gegen Fels, Funken stieben, und ein faustgroßer Erzbrocken löst sich.[/i]
+
+Jeder dieser Funde fällt mit eigener Chance zu seinen Füßen: Iron Ore 60 %, Coal 40 %, Gold Ore 8 %."
+SKILL_2144_NAME,Uproot,Entwurzeln
+SKILL_2144_DESC,"[i]It braces, heaves and groans, and with a tearing of roots a young tree topples over.[/i]
+
+Each of these lands at its feet by its own chance: Log 100%.","[i]Es stemmt sich ein, zerrt und ächzt, und unter dem Reißen der Wurzeln kippt ein junger Baum um.[/i]
+
+Jeder dieser Funde fällt mit eigener Chance zu seinen Füßen: Log 100 %."
+SKILL_2145_NAME,Drip Jelly,Gelee tropfen
+SKILL_2145_DESC,"[i]Wobble, wobble, plop. It looks a little smaller and no less cheerful.[/i]
+
+Each of these lands at its feet by its own chance: Jelly 100%.","[i]Wabbel, wabbel, plopp. Es sieht ein wenig kleiner aus und kein bisschen weniger fröhlich.[/i]
+
+Jeder dieser Funde fällt mit eigener Chance zu seinen Füßen: Jelly 100 %."
+SKILL_2146_NAME,Salt Crust,Salzkruste
+SKILL_2146_DESC,"[i]Once its coat dries in the sun, a white crust flakes away that any cook would gladly scrape up.[/i]
+
+Each of these lands at its feet by its own chance: Salt 80%.","[i]Sobald sein Fell in der Sonne trocknet, blättert eine weiße Kruste ab, die jeder Koch gern aufkratzt.[/i]
+
+Jeder dieser Funde fällt mit eigener Chance zu seinen Füßen: Salt 80 %."
+SKILL_2147_NAME,Warm Fur,Warmes Fell
+SKILL_2147_DESC,"[i]It presses its thick, warm coat against a friend, and the frost seems to lose its teeth.[/i]
+
+Gives the friend it is cast on, or itself, Warmed for 6 min: its comfort window reaches 15 °C further into the cold.","[i]Es schmiegt sein dichtes, warmes Fell an einen Gefährten, und der Frost scheint seine Zähne zu verlieren.[/i]
+
+Verleiht dem Verbündeten, auf den sie gewirkt wird, oder sich selbst 6 min lang den Zustand Gewärmt: sein Wohlfühlbereich reicht 15 °C weiter in die Kälte."
+SKILL_2148_NAME,Cooling Mist,Kühlender Nebel
+SKILL_2148_DESC,"[i]Fine, cool mist settles over a friend, beading on skin and hair like dew at dawn.[/i]
+
+Gives the friend it is cast on, or itself, Cooled for 6 min: its comfort window reaches 15 °C further into the heat, and it ends Burning.","[i]Ein feiner, kühler Nebel legt sich über einen Gefährten und perlt auf Haut und Haar wie Tau im Morgengrauen.[/i]
+
+Verleiht dem Verbündeten, auf den sie gewirkt wird, oder sich selbst 6 min lang den Zustand Gekühlt: sein Wohlfühlbereich reicht 15 °C weiter in die Hitze, und er beendet Brennend."
+SKILL_2149_NAME,Gale Step,Sturmschritt
+SKILL_2149_DESC,"[i]A gust curls around a friend's legs and pushes, so that every stride carries a little farther than it should.[/i]
+
+Gives the friend it is cast on, or itself, Swiftness for 30 s: movement speed +10%.","[i]Eine Böe schlingt sich um die Beine eines Gefährten und schiebt, sodass jeder Schritt ein wenig weiter trägt, als er sollte.[/i]
+
+Verleiht dem Verbündeten, auf den sie gewirkt wird, oder sich selbst 30 s lang den Zustand Eile: Laufgeschwindigkeit +10 %."
+SKILL_2150_NAME,Blessing,Segen
+SKILL_2150_DESC,"[i]Soft light settles on a friend's brow, and with it come a steadier hand, a stronger arm and a clearer mind.[/i]
+
+Gives the friend it is cast on, or itself, Blessing for 4 min: STR, DEX and INT +10, HIT +20, ATK and MATK +15. An Undead-element or Demon target has its DEX and INT halved instead.","[i]Sanftes Licht legt sich auf die Stirn eines Gefährten, und mit ihm kommen eine ruhigere Hand, ein stärkerer Arm und ein klarerer Geist.[/i]
+
+Verleiht dem Verbündeten, auf den sie gewirkt wird, oder sich selbst 4 min lang den Zustand Segen: STR, DEX und INT +10, HIT +20, ATK und MATK +15. Einem Ziel mit Element Untot oder der Art Dämon halbiert er stattdessen DEX und INT."
+SKILL_2151_NAME,Sniff Trail,Fährte wittern
+SKILL_2151_DESC,"[i]Snout pressed to the dirt, it snorts and huffs, ears twitching at a story only it can smell.[/i]
+
+Reads the tracks within 3 tiles of the aimed spot and tells its player how fresh they are, how often something passed and how many walked there.
+At skill level 1 it names neither the direction nor what left them.","[i]Die Schnauze in den Dreck gedrückt, schnaubt und prustet es, und seine Ohren zucken bei einer Geschichte, die nur es riechen kann.[/i]
+
+Liest die Spuren bis 3 Felder um die gezielte Stelle und sagt seinem Spieler, wie frisch sie sind, wie oft etwas vorbeikam und wie viele dort gingen.
+Auf Stufe 1 nennt sie weder die Richtung noch, was sie hinterließ."
+SKILL_2152_NAME,Keen Eye,Scharfes Auge
+SKILL_2152_DESC,"[i]A hawk reads the ground the way a scribe reads a page: every bent stalk is a letter. — Fenna Ashgrove, A Falconer's Year[/i]
+
+Reads the tracks within 3 tiles of the aimed spot and tells its player how fresh they are, how often something passed and how many walked there.
+At skill level 1 it names neither the direction nor what left them.","[i]Ein Falke liest den Boden, wie ein Schreiber eine Seite liest: Jeder geknickte Halm ist ein Buchstabe. — Fenna Ashgrove, Das Jahr eines Falkners[/i]
+
+Liest die Spuren bis 3 Felder um die gezielte Stelle und sagt seinem Spieler, wie frisch sie sind, wie oft etwas vorbeikam und wie viele dort gingen.
+Auf Stufe 1 nennt sie weder die Richtung noch, was sie hinterließ."
+SKILL_2153_NAME,Splash,Platschen
+SKILL_2153_DESC,"[i]It flops and thrashes with tremendous dignity, and the puddle is very impressed.[/i]
+
+Says one of 3 lines at random. Nothing else happens.","[i]Es zappelt und platscht mit gewaltiger Würde, und die Pfütze ist sehr beeindruckt.[/i]
+
+Sagt zufällig eine von 3 Zeilen. Sonst geschieht nichts."
+SKILL_2154_NAME,Cackle,Gekicher
+SKILL_2154_DESC,"[i]Its laughter rattles off the rocks and goes on long after anything could have been funny.[/i]
+
+Says one of 3 lines at random. Nothing else happens.","[i]Sein Gelächter hallt von den Felsen wider und geht noch lange weiter, nachdem längst nichts mehr komisch sein kann.[/i]
+
+Sagt zufällig eine von 3 Zeilen. Sonst geschieht nichts."
+SKILL_2155_NAME,Mock,Verspotten
+SKILL_2155_DESC,"[i]Ears pulled wide, tongue out, rump turned your way: it has clearly practised.[/i]
+
+Says one of 3 lines at random. Nothing else happens.","[i]Ohren weit abgespreizt, Zunge raus, Hinterteil in deine Richtung: Das hat es eindeutig geübt.[/i]
+
+Sagt zufällig eine von 3 Zeilen. Sonst geschieht nichts."
+SKILL_2156_NAME,Wail,Wehklage
+SKILL_2156_DESC,"[i]Bog-folk say a wailing spirit is only lonely, and that it follows home the very ones who run from it. — Ballad-keeper Tomas Reed, Songs of the Drowned Moor[/i]
+
+Says one of 3 lines at random. Nothing else happens.","[i]Die Moorleute sagen, ein klagender Geist sei nur einsam, und gerade wer vor ihm flieht, dem folgt er nach Hause. — Balladenhüter Tomas Reed, Lieder vom ertrunkenen Moor[/i]
+
+Sagt zufällig eine von 3 Zeilen. Sonst geschieht nichts."
+SKILL_2157_NAME,Proclaim Doom,Untergang verkünden
+SKILL_2157_DESC,"[i]Drawn up to its full, unimpressive height, it booms its prophecy at anyone who will listen, and louder at everyone who will not.[/i]
+
+Says one of 5 lines at random. Nothing else happens.","[i]Zu seiner vollen, wenig beeindruckenden Größe aufgerichtet, dröhnt es seine Prophezeiung jedem entgegen, der zuhört, und noch lauter jedem, der es nicht tut.[/i]
+
+Sagt zufällig eine von 5 Zeilen. Sonst geschieht nichts."
+SKILL_2158_NAME,Greater Blessing,Großer Segen
+SKILL_2158_DESC,"[i]Warm light pours down on a friend in a column, and for a while they move like a hero out of an old song.[/i]
+
+Gives the friend it is cast on, or itself, Blessing for 7 min 20 s: STR, DEX and INT +20, HIT +40, ATK and MATK +30. An Undead-element or Demon target has its DEX and INT halved instead.","[i]Eine Säule warmen Lichts ergießt sich über einen Gefährten, und eine Weile bewegt er sich wie ein Held aus einem alten Lied.[/i]
+
+Verleiht dem Verbündeten, auf den sie gewirkt wird, oder sich selbst 7 min 20 s lang den Zustand Segen: STR, DEX und INT +20, HIT +40, ATK und MATK +30. Einem Ziel mit Element Untot oder der Art Dämon halbiert er stattdessen DEX und INT."
+SKILL_2159_NAME,Detect,Aufspüren
+SKILL_2159_DESC,"[i]You may hide from its eyes, but not from its whiskers. Every soul hums, and it hears the hum. — Inquisitor Maren Holt, Report on the Thornwood Smugglers[/i]
+
+For 30 s, marks every master and player bestia within 15 tiles on its player's map, hidden ones too, but those only the closer the better they hide.
+Nothing is revealed in the world.","[i]Vor seinen Augen kannst du dich verbergen, nicht vor seinen Schnurrhaaren. Jede Seele summt, und es hört das Summen. — Inquisitorin Maren Holt, Bericht über die Schmuggler von Thornwood[/i]
+
+Markiert 30 s lang jeden Meister und jede Spieler-Bestia im Umkreis von 15 Feldern auf der Karte seines Spielers, auch verborgene, diese aber nur umso näher, je besser sie sich verbergen.
+In der Welt wird nichts aufgedeckt."
+SKILL_2160_NAME,Burrow,Eingraben
+SKILL_2160_DESC,"[i]In a flurry of claws and a spray of earth it is gone, and where it stood there is only a small mound that breathes.[/i]
+
+Gives the friend it is cast on, or itself, Hidden for 60 s: other players cannot see it, it cannot move, and area attacks pass over it. It costs 1% of max mana a second, and attacking, casting or using an item ends it.","[i]Ein Wirbel aus Krallen, ein Schwall Erde, und wo es eben noch stand, ist nur ein kleiner Hügel, der atmet.[/i]
+
+Verleiht dem Verbündeten, auf den sie gewirkt wird, oder sich selbst 60 s lang den Zustand Verborgen: andere Spieler sehen es nicht, es kann sich nicht bewegen, und Flächenangriffe gehen darüber hinweg. Es kostet 1 % des max. Manas pro Sekunde, und Angreifen, Wirken oder ein Gegenstand beenden es."
+SKILL_2161_NAME,Shadow Cloak,Schattenmantel
+SKILL_2161_DESC,"[i]Shadows peel from the ground and drape over it, and it slips away like dusk sliding under a door.[/i]
+
+Gives the friend it is cast on, or itself, Cloaked for 60 s: other players cannot see it, movement speed -30%. It costs 1% of max mana a second, and attacking, casting, using an item or being hit ends it.","[i]Schatten lösen sich vom Boden und hüllen es ein, und es gleitet davon wie die Dämmerung, die unter einer Tür hindurchkriecht.[/i]
+
+Verleiht dem Verbündeten, auf den sie gewirkt wird, oder sich selbst 60 s lang den Zustand Getarnt: andere Spieler sehen es nicht, Laufgeschwindigkeit -30 %. Es kostet 1 % des max. Manas pro Sekunde, und Angreifen, Wirken, ein Gegenstand oder ein Treffer beenden es."
+SKILL_2162_NAME,Keepsake Ward,Andenkenschutz
+SKILL_2162_DESC,"[i]Every courier in the realm knows the mark. A warded bundle goes to its master, and woe to the thief who opens it. — Postmistress Wilma Crane, Rules of the Road[/i]
+
+Gives the friend it is cast on, or itself, Keepsake Ward with no time limit: if it falls, its bag drops as one warded bundle that goes to its master by post unless someone breaks the ward.","[i]Jeder Bote im Reich kennt das Zeichen. Ein gebanntes Bündel geht zu seinem Meister, und wehe dem Dieb, der es öffnet. — Postmeisterin Wilma Crane, Regeln der Straße[/i]
+
+Verleiht dem Verbündeten, auf den sie gewirkt wird, oder sich selbst ohne Zeitlimit den Zustand Andenkenschutz: fällt es, fällt seine Tasche als ein geschütztes Bündel, das per Post zu seinem Meister geht, wenn niemand den Schutz bricht."
