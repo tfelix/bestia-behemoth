@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/World/Props/Temple/DomainMarked.cs" id="1_marked"]
+
+[sub_resource type="StandardMaterial3D" id="wood"]
+albedo_color = Color(0.46, 0.32, 0.20, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="cloth"]
+albedo_color = Color(0.85, 0.85, 0.85, 1)
+roughness = 0.9
+
+[sub_resource type="CylinderMesh" id="pole"]
+material = SubResource("wood")
+top_radius = 0.04
+bottom_radius = 0.04
+height = 3.0
+
+[sub_resource type="CylinderMesh" id="bar"]
+material = SubResource("wood")
+top_radius = 0.03
+bottom_radius = 0.03
+height = 1.2
+
+[sub_resource type="BoxMesh" id="cloth"]
+material = SubResource("cloth")
+size = Vector3(0.04, 1.8, 1.1)
+
+[node name="TempleBanner" type="Node3D" node_paths=PackedStringArray("Mark")]
+script = ExtResource("1_marked")
+Mark = NodePath("Cloth")
+
+[node name="Pole" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+mesh = SubResource("pole")
+
+[node name="Bar" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0.04, 2.8, 0)
+mesh = SubResource("bar")
+
+[node name="Cloth" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.06, 1.85, 0)
+mesh = SubResource("cloth")
+

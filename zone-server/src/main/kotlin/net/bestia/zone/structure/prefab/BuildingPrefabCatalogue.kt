@@ -43,6 +43,7 @@ class BuildingPrefabCatalogue(
     val x: Int,
     val y: Int,
     val z: Int = 0,
+    val facing: Int = 0,
   )
 
   private class PrefabDto(
@@ -109,7 +110,7 @@ class BuildingPrefabCatalogue(
       }
     }
 
-    return BuildingPrefabLayout(outline, dto.roof, expanded, dto.anchors.map { PrefabAnchor(it.kind, it.x, it.y, it.z) })
+    return BuildingPrefabLayout(outline, dto.roof, expanded, dto.anchors.map { PrefabAnchor(it.kind, it.x, it.y, it.z, it.facing) })
   }
 
   /** `WALL` for `STRUCTURE_WALL`: every kind a prefab can use is a building piece. */

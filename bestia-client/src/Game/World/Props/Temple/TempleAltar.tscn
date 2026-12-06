@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/World/Props/Temple/DomainMarked.cs" id="1_marked"]
+
+[sub_resource type="StandardMaterial3D" id="stone"]
+albedo_color = Color(0.70, 0.68, 0.64, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="cloth"]
+albedo_color = Color(0.85, 0.85, 0.85, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="block"]
+material = SubResource("stone")
+size = Vector3(1.0, 0.9, 1.8)
+
+[sub_resource type="BoxMesh" id="cover"]
+material = SubResource("cloth")
+size = Vector3(1.02, 0.06, 1.2)
+
+[node name="TempleAltar" type="Node3D" node_paths=PackedStringArray("Mark")]
+script = ExtResource("1_marked")
+Mark = NodePath("Cover")
+
+[node name="Block" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+mesh = SubResource("block")
+
+[node name="Cover" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.93, 0)
+mesh = SubResource("cover")
+

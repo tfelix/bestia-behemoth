@@ -268,13 +268,39 @@ enum class StaticEntityKind {
   STRUCTURE_ROOF,
 
   /** An Eternity ward pillar: soaks the mana around it into its charge until it is emptied, see `worldevent/ward`. */
-  WARD_PILLAR;
+  WARD_PILLAR,
+
+  // A god's house, furnished from the temple prefabs' anchors and its door; see `pantheon/TempleFurnishings`. The
+  // domain-marked ones carry the town god's `Domain` ordinal as their variant, the statue the sacred `BeastKind`'s.
+  TEMPLE_ALTAR,
+  TEMPLE_IDOL,
+  TEMPLE_BRAZIER,
+  TEMPLE_PEW,
+  OFFERING_BOWL,
+  TEMPLE_BANNER,
+  SACRED_STATUE,
+  TEMPLE_BELL,
+
+  /** What is left of a ruined town's idol, at its centre. */
+  FALLEN_IDOL;
 
   /** A scar the mana left, which nothing may break. */
   val isOmen: Boolean get() = name.startsWith("OMEN_")
 
   /** Placed at runtime by the mana and kept until something says otherwise: the scars, seal stones and ward pillars. */
   val isLeftByMana: Boolean get() = isOmen || this == SEAL_STONE || this == WARD_PILLAR
+
+  /** A temple's furnishing, which stands for its god and is no target. */
+  val isTempleFurnishing: Boolean
+    get() {
+      return this in TEMPLE_FURNISHINGS
+    }
+
+  /** Nothing may break it, so nothing promotes it to a combat entity. */
+  val isUnbreakable: Boolean
+    get() {
+      return isLeftByMana || isTempleFurnishing
+    }
 
   /**
    * Whether this is a building, whose walls are voxels rather than something drawn from the prop alone.
@@ -370,6 +396,11 @@ enum class StaticEntityKind {
     fun ofPoi(poi: PoiKind): StaticEntityKind {
       return POI_KINDS[poi.ordinal]
     }
+
+    private val TEMPLE_FURNISHINGS = setOf(
+      TEMPLE_ALTAR, TEMPLE_IDOL, TEMPLE_BRAZIER, TEMPLE_PEW, OFFERING_BOWL, TEMPLE_BANNER, SACRED_STATUE, TEMPLE_BELL,
+      FALLEN_IDOL,
+    )
 
     private val POI_KINDS: List<StaticEntityKind> = PoiKind.entries.map { poi ->
       val name = "POI_${poi.name}"
