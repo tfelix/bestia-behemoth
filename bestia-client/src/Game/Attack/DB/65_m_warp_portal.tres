@@ -19,3 +19,4 @@ sub_tree = "SAGE"
 prerequisite_ids = PackedInt32Array(64)
 prerequisite_levels = PackedInt32Array(2)
 attack_script = ExtResource("2_use")
+skill_range = 3

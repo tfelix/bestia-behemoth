@@ -15,3 +15,4 @@ max_level = 5
 cast_time = 10.0
 tree = "SCHOLAR"
 sub_tree = "TRADER"
+skill_range = 2

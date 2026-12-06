@@ -13,3 +13,4 @@ mana_cost = 60
 cooldown = 300.0
 target_type = "ENEMY"
 cast_time = 3.0
+skill_range = 9

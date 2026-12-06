@@ -85,7 +85,7 @@ func _process(_delta: float) -> void:
 ## prerequisite, a tree that is still closed) keeps shut.
 func show_skill(level: int, max_level: int, pending: int, raisable: bool, locked: bool) -> void:
 	var attack := AttackDB.get_instance().get_attack(skill_id)
-	_title.text = attack.name if attack != null else str(skill_id)
+	_title.text = attack.display_name() if attack != null else str(skill_id)
 	_icon.texture = attack.get_icon() if attack != null else AttackResource.MISSING_ICON
 
 	var shown := level + pending

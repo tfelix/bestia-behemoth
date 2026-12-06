@@ -28,6 +28,10 @@ const MISSING_ICON: Texture2D = preload("res://Game/UI/Inventory/InventoryItem/i
 @export var attack_script: GDScript
 @export_enum("GROUND", "AOE_GROUND", "ENEMY", "FRIENDLY") var target_type: String = TARGET_TYPE_GROUND
 @export var aoe_radius: float = 0.0
+## Tiles. 0 for a skill without a reach of its own (a self-cast, a passive).
+@export var skill_range: int = 0
+## The server's Element name, `NORMAL` when the skill has none.
+@export var element: String = "NORMAL"
 ## An ENEMY skill that may also be aimed at an enchanted item on the ground, like Dispel at a sealed sack.
 ## Hand-authored: the server decides by the skill's script, which skills.yml cannot say.
 @export var targets_enchanted_items: bool = false
@@ -60,6 +64,37 @@ static var _script_instance_cache: Dictionary = {}
 ## not-authored-yet fallback lives in exactly one place rather than at each of the call sites.
 func get_icon() -> Texture2D:
 	return icon if icon != null else MISSING_ICON
+
+
+## The name in the player's language, from `SKILL_<id>_NAME` in skills.csv. Always prefer this over [member name],
+## which is only the English fallback until that row exists.
+func display_name() -> String:
+	var key := "SKILL_%d_NAME" % skill_id
+	var text := String(TranslationServer.translate(key))
+	return name if text == key else text
+
+
+## The fixed numbers of an active skill on one line, so its description never has to repeat them. Empty for a
+## passive.
+func stats_line(potency_band: int = 0) -> String:
+	if is_passive:
+		return ""
+	var parts: PackedStringArray = []
+	if potency_band > 0:
+		parts.append(TranslationServer.translate("SKILLS_POTENCY") % TranslationServer.translate("POTENCY_BAND_%d" % potency_band))
+	if element != "NORMAL":
+		parts.append(TranslationServer.translate("ELEMENT_" + element))
+	if mana_cost > 0:
+		parts.append(TranslationServer.translate("SKILLS_MANA") % mana_cost)
+	if cast_time > 0.0:
+		parts.append(TranslationServer.translate("SKILLS_CAST_TIME") % String.num(cast_time, 1))
+	if cooldown > 0.0:
+		parts.append(TranslationServer.translate("SKILLS_COOLDOWN") % String.num(cooldown, 1))
+	if skill_range > 0:
+		parts.append(TranslationServer.translate("SKILLS_RANGE") % skill_range)
+	if aoe_radius > 0.0:
+		parts.append(TranslationServer.translate("SKILLS_AREA") % String.num(aoe_radius, 1))
+	return "  ·  ".join(parts)
 
 
 ## [param max_level] is the learned level the mouse wheel may raise [param level] to while aiming; 0 keeps it fixed.

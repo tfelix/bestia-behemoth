@@ -14,3 +14,4 @@ cooldown = 0.0
 max_level = 1
 target_type = "GROUND"
 tree = "CRAFTSMAN"
+skill_range = 2

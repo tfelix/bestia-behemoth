@@ -17,3 +17,4 @@ target_type = "FRIENDLY"
 tree = "NOVICE"
 prerequisite_ids = PackedInt32Array(1)
 prerequisite_levels = PackedInt32Array(3)
+skill_range = 2
