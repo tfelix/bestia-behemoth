@@ -27,7 +27,7 @@ import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component
 
 /**
- * The War Banner (`items.yml` id 73): plants the guild's banner on a tile within reach. A guild has one banner;
+ * The War Banner (`war_banner` in `items.yml`): plants the guild's banner on a tile within reach. A guild has one banner;
  * a new one takes the old one down. Every refusal returns false, which keeps the banner in the bag.
  */
 @Component
