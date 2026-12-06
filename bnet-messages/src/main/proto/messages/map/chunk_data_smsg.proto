@@ -2,6 +2,7 @@ syntax = "proto3";
 
 package bnet;
 
+import "messages/map/biome.proto";
 import "messages/map/chunk.proto";
 
 option java_package = "net.bestia.bnet.proto";
@@ -38,4 +39,11 @@ message ChunkDataSMSG {
    * silent desync - ground where the server sees air - into a request for the full payload.
    */
   fixed64 base_hash = 6;
+
+  /**
+   * The biome at the centre of this chunk's column, the same for every slab of it. One answer per 32 m column
+   * rather than per metre keeps the frayed biome edges off the wire. The client uses it to know what land the
+   * player walks through, which picks the music.
+   */
+  Biome biome = 7;
 }

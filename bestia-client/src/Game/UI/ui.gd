@@ -1,5 +1,8 @@
 extends Control
 
+## The inn window opened or closed. The music plays the inn's song while it is open.
+signal inn_window_toggled(is_open: bool)
+
 @onready var _inventory_win: WidgetWindow = $InventoryWin
 @onready var _skills: WidgetWindow = $SkillsWin
 @onready var _equipment_win: WidgetWindow = $EquipmentWin
@@ -219,6 +222,7 @@ func _ready() -> void:
 
 	# An innkeeper at work or a player-built inn sends its offer; that opens the window.
 	(_inn_win.get_content() as InnPanel).inn_opened.connect(func() -> void: _inn_win.visible = true)
+	_inn_win.visibility_changed.connect(func() -> void: inn_window_toggled.emit(_inn_win.visible))
 
 	var blackboard := _blackboard_win.get_content() as BlackboardPanel
 	blackboard.inventory = _inventory_win.get_content() as Inventory

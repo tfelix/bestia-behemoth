@@ -227,6 +227,12 @@ namespace BestiaBehemothClient.Game.World
       return transform;
     }
 
+    /// <summary>Whether this kind is one of the points of interest: a standing stone, an obelisk, a lost grave.</summary>
+    public bool IsPointOfInterest(int kind)
+    {
+      return PropAppearance.IsPointOfInterest(kind);
+    }
+
     /// <summary>What a click on this kind does, as <see cref="PropAppearance.ActionName"/> spells it.</summary>
     public string ActionName(int kind)
     {

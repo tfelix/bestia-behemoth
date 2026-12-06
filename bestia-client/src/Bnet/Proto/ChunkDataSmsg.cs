@@ -25,16 +25,17 @@ namespace Bnet {
       byte[] descriptorData = global::System.Convert.FromBase64String(
           string.Concat(
             "CiJtZXNzYWdlcy9tYXAvY2h1bmtfZGF0YV9zbXNnLnByb3RvEgRibmV0Ghht",
-            "ZXNzYWdlcy9tYXAvY2h1bmsucHJvdG8itgEKDUNodW5rRGF0YVNNU0cSGwoD",
-            "cG9zGAEgASgLMg4uYm5ldC5DaHVua1BvcxIQCghyZXZpc2lvbhgCIAEoDRIl",
-            "CghlbmNvZGluZxgDIAEoDjITLmJuZXQuQ2h1bmtFbmNvZGluZxIrCgtjb21w",
-            "cmVzc2lvbhgEIAEoDjIWLmJuZXQuQ2h1bmtDb21wcmVzc2lvbhIPCgdwYXls",
-            "b2FkGAUgASgMEhEKCWJhc2VfaGFzaBgGIAEoBkIrChVuZXQuYmVzdGlhLmJu",
-            "ZXQucHJvdG9CEkNodW5rRGF0YVNNU0dQcm90b2IGcHJvdG8z"));
+            "ZXNzYWdlcy9tYXAvYmlvbWUucHJvdG8aGG1lc3NhZ2VzL21hcC9jaHVuay5w",
+            "cm90byLSAQoNQ2h1bmtEYXRhU01TRxIbCgNwb3MYASABKAsyDi5ibmV0LkNo",
+            "dW5rUG9zEhAKCHJldmlzaW9uGAIgASgNEiUKCGVuY29kaW5nGAMgASgOMhMu",
+            "Ym5ldC5DaHVua0VuY29kaW5nEisKC2NvbXByZXNzaW9uGAQgASgOMhYuYm5l",
+            "dC5DaHVua0NvbXByZXNzaW9uEg8KB3BheWxvYWQYBSABKAwSEQoJYmFzZV9o",
+            "YXNoGAYgASgGEhoKBWJpb21lGAcgASgOMgsuYm5ldC5CaW9tZUIrChVuZXQu",
+            "YmVzdGlhLmJuZXQucHJvdG9CEkNodW5rRGF0YVNNU0dQcm90b2IGcHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
-          new pbr::FileDescriptor[] { global::Bnet.ChunkReflection.Descriptor, },
+          new pbr::FileDescriptor[] { global::Bnet.BiomeReflection.Descriptor, global::Bnet.ChunkReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.ChunkDataSMSG), global::Bnet.ChunkDataSMSG.Parser, new[]{ "Pos", "Revision", "Encoding", "Compression", "Payload", "BaseHash" }, null, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.ChunkDataSMSG), global::Bnet.ChunkDataSMSG.Parser, new[]{ "Pos", "Revision", "Encoding", "Compression", "Payload", "BaseHash", "Biome" }, null, null, null, null)
           }));
     }
     #endregion
@@ -94,6 +95,7 @@ namespace Bnet {
       compression_ = other.compression_;
       payload_ = other.payload_;
       baseHash_ = other.baseHash_;
+      biome_ = other.biome_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -187,6 +189,24 @@ namespace Bnet {
       }
     }
 
+    /// <summary>Field number for the "biome" field.</summary>
+    public const int BiomeFieldNumber = 7;
+    private global::Bnet.Biome biome_ = global::Bnet.Biome.Unspecified;
+    /// <summary>
+    ///*
+    /// The biome at the centre of this chunk's column, the same for every slab of it. One answer per 32 m column
+    /// rather than per metre keeps the frayed biome edges off the wire. The client uses it to know what land the
+    /// player walks through, which picks the music.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Bnet.Biome Biome {
+      get { return biome_; }
+      set {
+        biome_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -208,6 +228,7 @@ namespace Bnet {
       if (Compression != other.Compression) return false;
       if (Payload != other.Payload) return false;
       if (BaseHash != other.BaseHash) return false;
+      if (Biome != other.Biome) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -221,6 +242,7 @@ namespace Bnet {
       if (Compression != global::Bnet.ChunkCompression.None) hash ^= Compression.GetHashCode();
       if (Payload.Length != 0) hash ^= Payload.GetHashCode();
       if (BaseHash != 0UL) hash ^= BaseHash.GetHashCode();
+      if (Biome != global::Bnet.Biome.Unspecified) hash ^= Biome.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -263,6 +285,10 @@ namespace Bnet {
         output.WriteRawTag(49);
         output.WriteFixed64(BaseHash);
       }
+      if (Biome != global::Bnet.Biome.Unspecified) {
+        output.WriteRawTag(56);
+        output.WriteEnum((int) Biome);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -297,6 +323,10 @@ namespace Bnet {
         output.WriteRawTag(49);
         output.WriteFixed64(BaseHash);
       }
+      if (Biome != global::Bnet.Biome.Unspecified) {
+        output.WriteRawTag(56);
+        output.WriteEnum((int) Biome);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -324,6 +354,9 @@ namespace Bnet {
       }
       if (BaseHash != 0UL) {
         size += 1 + 8;
+      }
+      if (Biome != global::Bnet.Biome.Unspecified) {
+        size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) Biome);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -357,6 +390,9 @@ namespace Bnet {
       }
       if (other.BaseHash != 0UL) {
         BaseHash = other.BaseHash;
+      }
+      if (other.Biome != global::Bnet.Biome.Unspecified) {
+        Biome = other.Biome;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -404,6 +440,10 @@ namespace Bnet {
             BaseHash = input.ReadFixed64();
             break;
           }
+          case 56: {
+            Biome = (global::Bnet.Biome) input.ReadEnum();
+            break;
+          }
         }
       }
     #endif
@@ -448,6 +488,10 @@ namespace Bnet {
           }
           case 49: {
             BaseHash = input.ReadFixed64();
+            break;
+          }
+          case 56: {
+            Biome = (global::Bnet.Biome) input.ReadEnum();
             break;
           }
         }
