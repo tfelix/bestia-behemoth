@@ -1715,19 +1715,19 @@ skills:
     identifier: M_HEAVY_WEAPON_MASTERY
     targetType: FRIENDLY
     description: |
-      Years spent drilling with sword, axe, mace and spear until the weight stops mattering. Counts
-      for swords, greatswords, axes, greataxes, maces, hammers, spears and polearms.
+      [i]Years of drill with sword, axe, mace and spear, until the weight of the steel stops mattering.[/i]
 
-      `+3/lv` ATK
+      +3 ATK per level while the main hand holds a sword, greatsword, axe, greataxe, mace, hammer, spear or polearm.
+      Lv. 1: +3 ATK, Lv. 10: +30 ATK.
 
   - id: 116
     identifier: M_HEAVY_ARMOR_MASTERY
     targetType: FRIENDLY
     description: |
-      Teaches the body to carry plate and mail, complementing the protection of Iron Skin. Counts
-      every worn piece of heavy armor, a heavy shield too.
+      [i]Plate is not worn, it is endured, until the day you forget it is there. — Ser Hadric of the Grey March, Notes from the Drill Yard[/i]
 
-      `+2/lv` hard DEF for each heavy piece
+      +2 hard DEF per level for each worn piece of heavy armor; a heavy shield counts as a piece too. Each point of hard DEF takes 1% off a physical blow.
+      Lv. 1: +2 hard DEF per piece, Lv. 10: +20 hard DEF per piece.
 
   - id: 117
     identifier: M_PROVOKE
@@ -1737,11 +1737,10 @@ skills:
     manaCost: 14
     cooldown: 10
     description: |
-      A shout or a slammed shield that forces a monster or a Bestia, wild or owned, to attack
-      only the Knight, even one that would never pick a fight. It has no effect on masters. A
-      newer provoke takes the target from whoever provoked it before. Cooldown 10s.
+      [i]A roar, a blade rung against a shield, and the beast forgets everyone else on the field.[/i]
 
-      `3s + 1s/lv` duration
+      Forces a monster or a Bestia, wild or owned, to fight only the Knight, even one that would never pick a fight. Masters cannot be provoked. A newer provoke takes the target from whoever provoked it before.
+      Lasts 3 s + 1 s per level. Lv. 1: 4 s, Lv. 5: 8 s.
 
   - id: 118
     identifier: M_SHIELD_WALL
@@ -1750,13 +1749,18 @@ skills:
     manaCost: 25
     cooldown: 15
     description: |
-      Plants the Knight's feet and raises their shield into a proper wall. Needs a shield, and
-      drops with it. Toggle: cast it again to lower the wall at no cost. The cut adds to Iron
-      Skin. Cooldown 15s.
+      [i]Feet planted, shield up, shoulder behind it: for as long as it stands, the Knight is part of the battlement.[/i]
 
-      `-5%/lv` physical damage taken, from 15% at Lv.1
-      `-50%` movement speed at Lv.1, `-40%` at Lv.2, `-30%` from Lv.3
-      Lv.5 returns 10% of the blocked damage to the attacker
+      A toggle that needs a shield. Cast it again to lower the wall at no cost, even during the cooldown. It drops when the shield is taken off, and ends on logout. The damage cut adds to Iron Skin.
+      [table=3]
+      [cell][b]Lv.[/b][/cell][cell][b]Physical damage taken[/b][/cell][cell][b]Movement speed[/b][/cell]
+      [cell]1[/cell][cell]-15%[/cell][cell]-50%[/cell]
+      [cell]2[/cell][cell]-20%[/cell][cell]-40%[/cell]
+      [cell]3[/cell][cell]-25%[/cell][cell]-30%[/cell]
+      [cell]4[/cell][cell]-30%[/cell][cell]-30%[/cell]
+      [cell]5[/cell][cell]-35%[/cell][cell]-30%[/cell]
+      [/table]
+      Lv. 5 also returns 10% of the damage the wall stopped to the attacker of each physical hit.
 
   - id: 119
     identifier: M_BASH
@@ -1766,20 +1770,27 @@ skills:
     manaCost: 18
     cooldown: 6
     description: |
-      A single committed swing that trades finesse for raw impact, with a chance to stun what it
-      lands on for 1s. The chance adds to the stun chance of the Knight's gear. Cooldown 6s.
+      [i]No feint, no finesse: one committed swing that lands like a falling portcullis.[/i]
 
-      `+20%/lv` bonus damage
-      `+5%/lv` stun chance
+      A weapon blow on an enemy. If it lands (no miss, no block), it may stun the target for 1 s. The skill's stun chance adds to the stun chance of the Knight's gear, against the target's resistance.
+      [table=3]
+      [cell][b]Lv.[/b][/cell][cell][b]Damage[/b][/cell][cell][b]Stun chance[/b][/cell]
+      [cell]1[/cell][cell]120% ATK[/cell][cell]+5%[/cell]
+      [cell]2[/cell][cell]140% ATK[/cell][cell]+10%[/cell]
+      [cell]3[/cell][cell]160% ATK[/cell][cell]+15%[/cell]
+      [cell]4[/cell][cell]180% ATK[/cell][cell]+20%[/cell]
+      [cell]5[/cell][cell]200% ATK[/cell][cell]+25%[/cell]
+      [/table]
 
   - id: 120
     identifier: M_AUTO_GUARD
     targetType: FRIENDLY
     description: |
-      A trained reflex that raises the shield on its own the instant a blow lands, sometimes fast
-      enough to stop it cold. Needs a shield. A spell cannot be blocked.
+      [i]The shield arm moves before the mind does, and the blow rings off iron instead of bone.[/i]
 
-      `+4%/lv` chance to block a hit fully
+      While a shield is held, a chance to block a weapon blow completely, melee or ranged. A blocked blow shows as Block and deals nothing. Spells are never blocked.
+      Lv. 1: 4%, Lv. 2: 8%, Lv. 3: 12%, Lv. 4: 16%, Lv. 5: 20%.
+      A block renews Juggernaut at its Lv. 3.
 
   - id: 121
     identifier: M_CHARGE
@@ -1789,11 +1800,10 @@ skills:
     needsLineOfSight: true
     manaCost: 22
     description: |
-      Closes the distance to a target in sight in an instant, weapon first. The impact deals 150%
-      ATK and provokes the target for 3s. Ground the Knight cannot step onto stops the dash short,
-      and then nothing is struck.
+      [i]Armor thunders, the ground shakes, and the distance between Knight and foe is simply gone.[/i]
 
-      `15s - 0.5s/lv` cooldown
+      Dashes to stand next to an enemy in sight, strikes it for 150% ATK and provokes it for 3 s. A master is struck but not provoked. Ground the Knight cannot step onto stops the dash short, and then nothing is struck.
+      Cooldown: Lv. 1: 14.5 s, Lv. 2: 14 s, Lv. 3: 13.5 s, Lv. 4: 13 s, Lv. 5: 12.5 s.
 
   - id: 122
     identifier: M_JUGGERNAUT
@@ -1801,62 +1811,66 @@ skills:
     targetType: FRIENDLY
     manaCost: 60
     description: |
-      The Knight's capstone. For a short time the line between wall and weapon stops meaning
-      anything: +20% DEF and +20% ATK.
+      [i]For a few heartbeats the Knight is wall and weapon at once, and nothing on the field can halt the advance.[/i]
 
-      Lv.1 10s, cooldown 120s
-      Lv.2 15s, and immune to stun and knockback
-      Lv.3 15s, cooldown 90s, and a hit fully blocked by Auto Guard refreshes the duration
+      The Knight's capstone: +20% ATK and +20 hard DEF, so a physical blow loses another 20%.
+      [table=4]
+      [cell][b]Lv.[/b][/cell][cell][b]Duration[/b][/cell][cell][b]Cooldown[/b][/cell][cell][b]Also[/b][/cell]
+      [cell]1[/cell][cell]10 s[/cell][cell]120 s[/cell][cell]-[/cell]
+      [cell]2[/cell][cell]15 s[/cell][cell]120 s[/cell][cell]immune to stun and knockback[/cell]
+      [cell]3[/cell][cell]15 s[/cell][cell]90 s[/cell][cell]immune to stun and knockback; a blow the shield blocks starts the duration again[/cell]
+      [/table]
 
 # Brawler
   - id: 123
     identifier: M_TOUGH_GUY
     targetType: FRIENDLY
     description: |
-      A Brawler's conditioning - stamina holds out longer under strain and comes back quicker once
-      it's spent. Skills like Sprint cost less stamina, and the weather drains less.
+      [i]Tired is a feeling, and feelings can wait. — saying of the pit fighters of Harrowgate[/i]
 
-      `-10%/lv` stamina cost and drain
-      `+10%/lv` stamina regeneration
+      Per level: -10% stamina cost of skills such as Sprint, -10% stamina drained by the weather and by work, and +10% stamina regeneration.
+      Lv. 1: 10% each, Lv. 5: 50% each.
 
   - id: 124
     identifier: M_SECOND_WIND
     script: SecondWind
     targetType: FRIENDLY
     description: |
-      A Brawler's answer to running on empty: dig deep once, and get back up. Restores 50% of
-      the stamina at once. Cooldown 180s.
+      [i]Knees in the mud, lungs on fire, then one long breath, and the fighter is back on their feet.[/i]
 
-      Lv.2 also heals 20% HP
-      Lv.3 cooldown 120s instead of 180s
+      Restores 50% of max stamina at once.
+      Lv. 1: cooldown 180 s.
+      Lv. 2: also heals 20% of max HP, cooldown 180 s.
+      Lv. 3: also heals 20% of max HP, cooldown 120 s.
 
   - id: 125
     identifier: M_UNBREAKABLE
     targetType: FRIENDLY
     description: |
-      The Brawler's capstone. Once per cooldown, an otherwise lethal hit leaves the master at
-      1 HP instead. An icon counts the cooldown down, and a relog does not reset it. Cooldown
-      10min.
+      [i]The blow should have ended it. The Brawler spits blood, grins, and stays standing.[/i]
 
-      Lv.2 a stun lasts half as long and a knockback goes half as far while above 50% HP
-      Lv.3 cooldown 6min
+      The Brawler's capstone. Once per cooldown, a hit that would kill the master leaves them at 1 HP instead. An icon counts the cooldown down; it cannot be removed and a relog does not reset it.
+      Lv. 1: cooldown 10 min.
+      Lv. 2: cooldown 10 min. While above 50% HP, a stun lasts half as long and a knockback goes half as far.
+      Lv. 3: cooldown 6 min, stun and knockback halved as at Lv. 2.
 
   - id: 126
     identifier: M_IRON_FIST
     targetType: FRIENDLY
     description: |
-      Knuckles hardened on posts, walls and the occasional jaw.
+      [i]Knuckles hardened on posts, walls and the occasional jaw.[/i]
 
-      `+3/lv` ATK with a fist weapon or bare hands
+      +3 ATK per level with a fist weapon in the main hand, or with nothing in it. An empty hand that throws from the quiver, or one holding a tool, gains nothing.
+      Lv. 1: +3 ATK, Lv. 10: +30 ATK.
 
   - id: 127
     identifier: M_TRIPLE_BLOW
     targetType: FRIENDLY
     description: |
-      A basic melee attack that lands may become three blows in a row, for 200% of the blow in
-      all. Only the main hand rolls, once per attack.
+      [i]One punch becomes three before the first has finished landing.[/i]
 
-      `+3%/lv` chance per basic attack
+      A basic melee attack that lands may become three blows in a row that deal 200% of its damage in all. Only the main hand rolls, once per attack, and never against a tree. For 1.5 s afterwards, Chain Combo can follow.
+      Chance per basic attack: 3% per level. Lv. 1: 3%, Lv. 10: 30%.
 
   - id: 128
     identifier: M_CHAIN_COMBO
@@ -1865,10 +1879,10 @@ skills:
     range: 1
     manaCost: 15
     description: |
-      Follows a Triple Blow at once with four more hits on an enemy. Only within 1.5s after a
-      Triple Blow, and once for each.
+      [i]The rhythm of the first three blows carries straight on into four more: elbow, knee, fist, fist.[/i]
 
-      `250% + 50%/lv` ATK over all hits
+      Only within 1.5 s after a Triple Blow, and once for each: four weapon blows on an enemy that share the damage between them.
+      Lv. 1: 300% ATK, Lv. 2: 350%, Lv. 3: 400%, Lv. 4: 450%, Lv. 5: 500% ATK over all four blows.
 
   - id: 129
     identifier: M_STAFF_SWEEP
@@ -1877,10 +1891,10 @@ skills:
     manaCost: 20
     cooldown: 6
     description: |
-      A wide sweep of the staff that hits every enemy within 2m and knocks back 1m each one it
-      hits. Needs a staff. Cooldown 6s.
+      [i]The staff whirls a full circle, and everyone standing too close is suddenly standing a little further away.[/i]
 
-      `100% + 20%/lv` ATK
+      Needs a staff. A weapon blow on every enemy within 2 m of the Brawler. Each one it hits (no miss, no block) is knocked back 1 m.
+      Lv. 1: 120% ATK, Lv. 2: 140%, Lv. 3: 160%, Lv. 4: 180%, Lv. 5: 200% ATK.
 
   - id: 130
     identifier: M_BATTLE_FURY
@@ -1889,10 +1903,10 @@ skills:
     manaCost: 20
     cooldown: 60
     description: |
-      Works the Brawler into a Berserk: +60% ATK and +30% attack speed, but no DEF at all and no
-      armor against spells. Cooldown 60s.
+      [i]The red mist rises, and every thought but the next blow burns away.[/i]
 
-      `+10s/lv` duration
+      The Brawler goes Berserk: +60% ATK and +30% attack speed, but no DEF at all, soft or hard, and no hard MDEF. Ultima Fist needs it.
+      Lv. 1: 10 s, Lv. 2: 20 s, Lv. 3: 30 s.
 
   - id: 131
     identifier: M_ULTIMA_FIST
@@ -1901,11 +1915,11 @@ skills:
     range: 1
     manaCost: 10
     description: |
-      Only while Berserk and with at least half the mana: pours all of it into one weapon blow of
-      ATK * (4 + mana spent / 10). Afterwards the Berserk ends and Mana Sealed stops mana
-      regeneration for 5min.
+      [i]Everything the Brawler has left, poured into one fist, and the world goes quiet around the impact.[/i]
 
-      `+10%/lv` damage
+      Only while Berserk and with at least half of max mana. Spends all remaining mana on one weapon blow of ATK × (4 + mana spent / 10), raised by the level:
+      Lv. 1: ×1.1, Lv. 2: ×1.2, Lv. 3: ×1.3, Lv. 4: ×1.4, Lv. 5: ×1.5.
+      Afterwards Berserk ends, and Mana Sealed stops natural mana regeneration for 5 min.
 
   - id: 132
     identifier: M_RUSH
@@ -1916,27 +1930,27 @@ skills:
     manaCost: 12
     cooldown: 10
     description: |
-      Dashes up to 6m to a target in sight and lands one basic blow on arrival. Ground the
-      Brawler cannot step onto stops the dash short, and then nothing is struck. Cooldown 10s.
+      [i]A low crouch, a burst of dust, and the Brawler is already there.[/i]
+
+      Dashes to stand next to an enemy in sight and lands one basic blow (100% ATK) on arrival. Ground the Brawler cannot step onto stops the dash short, and then nothing is struck.
 
   - id: 133
     identifier: M_CAMOUFLAGE
     targetType: FRIENDLY
     description: |
-      Teaches the Hunter to read the land well enough to disappear into it. Wild Bestia
-      notice the master later. It does not hide the master, and tamed Bestia notice the
-      master as usual.
+      [i]The deer does not see the hunter. It sees a stump that breathes very slowly. — Old Wenna, A Trapper's Almanac[/i]
 
-      `-10%/lv` notice range of wild Bestia
+      Wild creatures notice the master later: their notice range shrinks by 10% per level. It does not hide the master, and tamed Bestias notice the master as usual.
+      Lv. 1: -10%, Lv. 2: -20%, Lv. 3: -30%.
 
   - id: 134
     identifier: M_TRAILBLAZER
     targetType: FRIENDLY
     description: |
-      A Hunter's sure footing, at home where the road ends. Faster on any ground that is not
-      a made road, paving, a bridge or a built floor. The master's Bestias do not gain it.
+      [i]Where the road gives out, the Hunter's stride only lengthens; roots, scree and bracken pass underfoot without a stumble.[/i]
 
-      `+3%/lv` walk speed off roads
+      +3% walk speed per level on ground nobody made: anything but a road, paving, a bridge or a built floor. Only the master gains it, not their Bestias.
+      Lv. 1: +3%, Lv. 5: +15%.
 
   - id: 135
     identifier: M_HUNTERS_MARK
@@ -1946,28 +1960,27 @@ skills:
     manaCost: 15
     cooldown: 10
     description: |
-      Marks one enemy for 30s. It shows on the master's map wherever it goes, and its Hide
-      and Cloak do not work against the master. A new mark ends the old one. Cooldown 10s.
+      [i]A smear of ash, a whispered name, and the prey may run as far as it likes.[/i]
 
-      `+3%/lv` critical rate against the target
+      Marks one enemy as the master's prey for 30 s. It shows on the master's map wherever it goes, and its Hide and Cloak do not work against the master. A new mark ends the old one; several hunters may mark the same prey.
+      The marking master's critical rate against the prey: Lv. 1: +3%, Lv. 2: +6%, Lv. 3: +9%, Lv. 4: +12%, Lv. 5: +15%.
 
   - id: 136
     identifier: M_OWLS_EYE
     targetType: FRIENDLY
     description: |
-      Eyes trained on far and small things, until the aim follows them by itself.
+      [i]Eyes trained on far and small things, until the aim follows them by itself.[/i]
 
-      `+1/lv` DEX
+      +1 DEX per level. Lv. 1: +1 DEX, Lv. 5: +5 DEX.
 
   - id: 137
     identifier: M_VULTURES_EYE
     targetType: FRIENDLY
     description: |
-      Patience on the draw, until the shot lands where the eye already is. Works while a bow,
-      crossbow, sling or thrown weapon is in hand. With a thrown weapon, Javelin reaches farther.
+      [i]Patience on the draw, until the shot lands where the eye already is.[/i]
 
-      `+1/lv` range in tiles
-      `+2/lv` HIT
+      While a bow, crossbow or sling is in hand, or the empty hand throws from the quiver: +1 m range and +2 HIT per level. With thrown weapons, Javelin reaches as much farther.
+      Lv. 1: +1 m, +2 HIT. Lv. 5: +5 m, +10 HIT.
 
   - id: 138
     identifier: M_DOUBLE_STRAFE
@@ -1975,10 +1988,10 @@ skills:
     targetType: ENEMY
     manaCost: 12
     description: |
-      Needs a bow and reaches as far as the bow. Shoots two arrows at the target but takes only
-      one out of the quiver.
+      [i]The bowstring sings twice in one heartbeat, and two shafts bite where only one was nocked.[/i]
 
-      `100% + 10%/lv` ATK per arrow
+      Needs a bow and reaches as far as the bow. Two shots at the target for 100% + 10% ATK per level each, but only one arrow is taken out of the quiver. Both carry the arrow's element.
+      Lv. 1: 110% ATK per shot, Lv. 10: 200% ATK per shot.
 
   - id: 139
     identifier: M_ARROW_SHOWER
@@ -1988,11 +2001,10 @@ skills:
     manaCost: 15
     cooldown: 1
     description: |
-      Needs a bow and reaches as far as the bow. A volley that hits every enemy in a 3x3 area and
-      knocks each one it hits back 1m, away from the Hunter. Takes one arrow out of the quiver.
-      Cooldown 1s.
+      [i]Loosed high into the sky, the arrow comes down as a hissing rain.[/i]
 
-      `80% + 10%/lv` ATK
+      Needs a bow and reaches as far as the bow. Hits every enemy in a 3×3 area and knocks each one it hits back 1 m, away from the Hunter. Takes one arrow out of the quiver.
+      Lv. 1: 90% ATK, Lv. 2: 100%, Lv. 3: 110%, Lv. 4: 120%, Lv. 5: 130% ATK.
 
   - id: 140
     identifier: M_CHARGE_ARROW
@@ -2002,8 +2014,9 @@ skills:
     cooldown: 10
     castTime: 1.5
     description: |
-      Needs a bow and reaches as far as the bow. One shot for 150% ATK that knocks the target
-      back 6m if it hits. Takes one arrow out of the quiver. Cooldown 10s.
+      [i]Drawn until the bow groans, the shot strikes like a battering ram.[/i]
+
+      Needs a bow and reaches as far as the bow. One shot for 150% ATK that knocks the target back 6 m, away from the Hunter, if it hits. Takes one arrow out of the quiver.
 
   - id: 141
     identifier: M_IMPROVE_CONCENTRATION
@@ -2011,10 +2024,10 @@ skills:
     targetType: FRIENDLY
     manaCost: 25
     description: |
-      The Hunter's senses, sharpened to a point. Lasts 60s. When cast, it ends Hide and Cloak on
-      everyone within 3m of the master, once.
+      [i]Breath slows, the world sharpens, and nothing hiding nearby stays hidden for long.[/i]
 
-      `+2/lv` AGI and DEX
+      +2 AGI and +2 DEX per level for 60 s. When cast, it ends Hide and Cloak on everyone within 3 m of the master, once.
+      Lv. 1: +2 AGI and DEX, Lv. 5: +10 AGI and DEX.
 
   - id: 142
     identifier: M_ARROW_CRAFTING
@@ -2022,18 +2035,26 @@ skills:
     targetType: GROUND
     range: 2
     description: |
-      Opens the crafting window with the arrow recipes. Needs no station.
-      Each level adds arrows: steel and sharp at 2, fire, crystal, wind and stone at 3, silver, shadow and poison at 4,
-      stun at 5.
+      [i]Reed, feather and a steady knife by the fire: a Hunter's quiver never stays empty for long.[/i]
+
+      Opens the crafting window with the arrow recipes. Needs no station. Every recipe makes 20 arrows and always succeeds; a special arrow takes 20 plain arrows and one material.
+      [table=3]
+      [cell][b]Lv.[/b][/cell][cell][b]Arrows[/b][/cell][cell][b]Material[/b][/cell]
+      [cell]1[/cell][cell]Arrow[/cell][cell]2 Reed Stalks, 1 Feather[/cell]
+      [cell]2[/cell][cell]Steel, Sharp[/cell][cell]Steel Ingot, Sharp Fang[/cell]
+      [cell]3[/cell][cell]Fire, Crystal, Wind, Stone[/cell][cell]Ember Core, Frost Crystal, Storm Feather, Earth Crystal[/cell]
+      [cell]4[/cell][cell]Silver, Shadow, Poison[/cell][cell]Silver Ingot, Shadow Shard, Venom Sac[/cell]
+      [cell]5[/cell][cell]Stun[/cell][cell]Lodestone[/cell]
+      [/table]
 
   - id: 143
     identifier: M_INSTRUMENT_MASTERY
     targetType: FRIENDLY
     description: |
-      Training with lute, flute and whip until each one is as much a weapon as an instrument.
-      Works while an instrument or a whip is in hand; a bow gains nothing.
+      [i]A lute string and a whip crack teach the same lesson: timing. — Ilse Varrow, The Wandering Stage[/i]
 
-      `+2/lv` ATK
+      +2 ATK per level while the main hand holds an instrument or a whip. A bow gains nothing.
+      Lv. 1: +2 ATK, Lv. 10: +20 ATK.
 
   - id: 144
     identifier: M_NIMBLE_STEPS
