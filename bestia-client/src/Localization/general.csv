@@ -1636,6 +1636,7 @@ SKILLS_TARGET_AOE_GROUND,Active: hits an area on the ground
 SKILLS_TARGET_ENEMY,Active: aimed at an enemy
 SKILLS_TARGET_FRIENDLY,Active: aimed at yourself or an ally
 SKILLS_MANA,%d mana
+SKILLS_STAMINA,%d stamina
 SKILLS_COOLDOWN,%s s cooldown
 SKILLS_POTENCY,%s potency
 POTENCY_BAND_1,Faint

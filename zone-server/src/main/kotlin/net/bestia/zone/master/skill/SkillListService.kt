@@ -1,6 +1,7 @@
 package net.bestia.zone.master.skill
 
 import net.bestia.zone.casting.SkillExecutionService
+import net.bestia.zone.casting.SkillLevelCostTable
 import net.bestia.zone.casting.essence.LearnedTricks
 import net.bestia.zone.battle.potency.PotencyCalculator
 import net.bestia.zone.battle.potency.Potency
@@ -31,6 +32,7 @@ class SkillListService(
   private val potency: PotencyCalculator,
   private val skills: SkillExecutionService,
   private val learnedTricks: LearnedTricks,
+  private val levelCosts: SkillLevelCostTable? = null,
 ) {
 
   @Transactional(readOnly = true)
@@ -94,7 +96,16 @@ class SkillListService(
       .filterKeys { it !in fixedSkillIds }
       .map { (skillId, level) -> SkillListSMSG.SkillListEntry(skillId = skillId, level = level) }
 
-    return fixedEntries + customEntries + trickEntries(activeEntityId, fixedEntries + customEntries)
+    val entries = fixedEntries + customEntries + trickEntries(activeEntityId, fixedEntries + customEntries)
+
+    return entries.map(::withLevelCosts)
+  }
+
+  /** A Bestia cannot raise a skill itself, so it gets the costs up to the level it holds. */
+  private fun withLevelCosts(entry: SkillListSMSG.SkillListEntry): SkillListSMSG.SkillListEntry {
+    val costs = levelCosts?.of(entry.skillId, entry.level).orEmpty()
+
+    return if (costs.isEmpty()) entry else entry.copy(levelCosts = costs)
   }
 
   /** The attacks its gear lends it, as the master's list shows them, leaving out those it learned itself. */
