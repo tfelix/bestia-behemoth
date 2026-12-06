@@ -340,27 +340,43 @@ saying, with an invented source ("— Magister Orlen, *Notes for the Unlit*" is 
 the Unlit`). Vary the voice by tree: Priests liturgical, crafters workshop wisdom, Orders their own conviction. No
 numbers and no rules in the flavor.
 
-**Technical** says exactly what the code does, and code wins over any older text:
+**Technical** is short, and what it says matches the code (code wins over any older text). In this order:
 
-- Exact values per level, never `+20%/lv`: up to five levels one line each (`Lv. 1: 120% MATK`); more levels, or
-  several values per level, a table. One formula that covers every level is written once, with the Lv. 1 and max values.
-- Targets, conditions, durations, reagents, what interrupts it, what it does to Undead or allies.
-- **Not** what the Skills window already shows beside the text (`AttackResource.stats_line`): mana, cast time,
-  cooldown, range, area radius, element. Exception: a value that changes per level (Heal's mana, Charge's cooldown) or
-  that only code knows (a guild-wide shared cooldown is "shared by the whole guild").
+1. **One or two sentences on what the skill does**: the effect, its target and what it costs beyond mana (a
+   reagent). Not how it does it.
+2. **A table of what changes per level**, right after that line. A value that grows per level goes in a column
+   (`Lv.` | `Damage` | `Duration`); a skill with a single level or nothing that changes has no table. A formula that is
+   hard to read inline (`12 × [(BaseLv + INT) / 8]`) becomes a column of multipliers under one short lead-in line
+   ("Heals a multiple of (BaseLv + INT) / 8:"). The pane is 236 px wide, so keep to three or four short columns.
+3. **At most one or two short lines of what a player must know** to use it: a special effect on Undead, "Hold Shift
+   to aim at a monster", "Not in effect yet: ...". Nothing else.
+
+Leave out:
+- **Core game mechanics** every player knows: that MATK includes the weapon, that damage goes through the element
+  table and MDEF, that moving or a hit breaks a cast, that a strike can miss or crit, rounding.
+- **Interactions with other skills** (Aspersio replaces Endow, Dispel lifts it, a new mark ends the old one, several
+  hunters may mark the same prey) and edge cases.
+- What the Skills window already shows beside the text (`AttackResource.stats_line`): mana, cast time, cooldown,
+  range, area radius, element. A value that changes per level (Heal's mana, a bolt's cast time) is a table column.
 - BBCode only, no markdown: the client renders a `RichTextLabel`. Backticks show up literally.
 
 ```
+[i]A warm light gathers in the Priest's palm and sinks into the wound.[/i]
+
+Heals a friend, or yourself, by a multiple of (BaseLv + INT) / 8:
 [table=3]
-[cell][b]Lv.[/b][/cell][cell][b]Heals[/b][/cell][cell][b]Mana[/b][/cell]
-[cell]1[/cell][cell]12 × (BaseLv + INT) / 8[/cell][cell]13[/cell]
+[cell][b]Lv.[/b][/cell][cell][b]Heal[/b][/cell][cell][b]Mana[/b][/cell]
+[cell]1[/cell][cell]× 12[/cell][cell]13[/cell]
+...
 [/table]
+Deals half as much Holy damage to an Undead foe. Hold Shift to aim at a monster.
 ```
 
 The theme sets `table_h_separation`, so cells need no padding of their own. Write `×` for multiplication; `/` stays.
 
-Bestia skills (2001+) are generated: their flavor is `description` in bestia-docs `data/attacks.yaml`, and
-`tools/bestia_export.py` adds the technical section from the row's numbers. Edit them there, never in `skills.yml`.
+Bestia skills (2001+) are generated: their flavor is `flavor` / `flavor_de` (and the German name `name_de`) in
+bestia-docs `data/attacks.yaml`, and `tools/bestia_export.py` adds the technical section from the row's script and
+mechanics, in English into `skills.yml` and in German into `skills.csv`. Edit them there, never in `skills.yml`.
 
 ### German
 
