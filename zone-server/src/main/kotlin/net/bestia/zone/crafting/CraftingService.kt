@@ -105,6 +105,7 @@ class CraftingService(
   private val metrics: GameMetrics = GameMetrics(),
   private val clock: Clock = Clock.systemUTC(),
   private val random: Random = Random.Default,
+  private val customs: StationCustoms = StationCustoms.NONE,
 ) : RecipeOffering {
 
   /** A crafting skill was cast: open the window with that skill picked. */
@@ -293,6 +294,7 @@ class CraftingService(
     recipe.station?.let { station ->
       val position = world.get(entityId, Position::class)?.toVec3L() ?: return OpError.CRAFT_NOT_POSSIBLE
       if (structures.stationNear(world, position, station) == null) return OpError.CRAFT_NOT_POSSIBLE
+      customs.stationWorked(world, masterEntityId, position)
     }
 
     val inventory = world.get(entityId, Inventory::class) ?: return OpError.CRAFT_NOT_POSSIBLE

@@ -25,6 +25,9 @@ acts:
   DEFEND_SETTLEMENT: { global: 3, local: 10 }
   DONATE_TO_TOWN: { global: 1, local: 5 }
   KILL_SACRED_BESTIA: { global: -2, local: -25 }
+  KEEP_CUSTOM: { global: 0, local: 2 }
+  BREAK_CUSTOM: { global: 0, local: -5 }
+  WIN_FEAST_CONTEST: { global: 1, local: 15 }
 
 # Inside a ward stone's field every act counts without a witness.
 protected-zone:
