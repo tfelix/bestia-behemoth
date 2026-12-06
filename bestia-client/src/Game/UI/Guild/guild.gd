@@ -631,7 +631,7 @@ func _show_guild(info: GuildInfoSMSG) -> void:
 	var may_invite := is_leader or (my_rank != null and my_rank.CanInvite)
 	var may_kick := is_leader or (my_rank != null and my_rank.CanKick)
 	var may_manage := is_leader or (my_rank != null and my_rank.CanManageRanks)
-	var may_cast := is_leader or (my_rank != null and my_rank.CanUseGuildSkills)
+	var may_cast := info.MayUseGuildSkills()
 	var may_edit_motd := is_leader or (my_rank != null and my_rank.CanEditMotd)
 	var my_position: int = my_rank.Position if my_rank != null else 1 << 30
 

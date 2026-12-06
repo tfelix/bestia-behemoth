@@ -56,6 +56,35 @@ namespace BestiaBehemothClient.Bnet.Message.Guild
     /// <summary>Masters kicked out, newest first; none of them can be invited until it is lifted.</summary>
     [Export] public Godot.Collections.Array<GuildExpulsionInfo> Expulsions { get; set; } = [];
 
+    /// <summary>Whether this player's rank may cast the guild's skills. The leader always may, as on the server.</summary>
+    public bool MayUseGuildSkills()
+    {
+      foreach (var member in Members)
+      {
+        if (member.MasterId != OwnMasterId)
+        {
+          continue;
+        }
+
+        if (member.IsLeader)
+        {
+          return true;
+        }
+
+        foreach (var rank in Ranks)
+        {
+          if (rank.RankId == member.RankId)
+          {
+            return rank.CanUseGuildSkills;
+          }
+        }
+
+        return false;
+      }
+
+      return false;
+    }
+
     public static GuildInfoSMSG FromProto(global::Bnet.GuildInfoSMSG proto)
     {
       var ranks = new Godot.Collections.Array<GuildRankInfo>();
