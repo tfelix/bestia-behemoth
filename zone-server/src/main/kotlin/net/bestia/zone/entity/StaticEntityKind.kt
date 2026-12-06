@@ -265,13 +265,16 @@ enum class StaticEntityKind {
 
   // Building pieces after the first three, appended for the ordinal; see STRUCTURE_WALL.
   STRUCTURE_DOORWAY,
-  STRUCTURE_ROOF;
+  STRUCTURE_ROOF,
+
+  /** An Eternity ward pillar: soaks the mana around it into its charge until it is emptied, see `worldevent/ward`. */
+  WARD_PILLAR;
 
   /** A scar the mana left, which nothing may break. */
   val isOmen: Boolean get() = name.startsWith("OMEN_")
 
-  /** Placed at runtime by the mana and kept until something says otherwise: the scars and the seal stones. */
-  val isLeftByMana: Boolean get() = isOmen || this == SEAL_STONE
+  /** Placed at runtime by the mana and kept until something says otherwise: the scars, seal stones and ward pillars. */
+  val isLeftByMana: Boolean get() = isOmen || this == SEAL_STONE || this == WARD_PILLAR
 
   /**
    * Whether this is a building, whose walls are voxels rather than something drawn from the prop alone.

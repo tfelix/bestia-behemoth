@@ -19,6 +19,7 @@ import net.bestia.zone.worldevent.persistence.StoredRift
 import net.bestia.zone.worldevent.rift.Rifts
 import net.bestia.zone.worldevent.rift.SealStones
 import org.springframework.stereotype.Component
+import kotlin.math.hypot
 import kotlin.math.roundToLong
 
 /** Measure, Scent the Wound and Rally. Positions are voxels, the map counts metres, rifts already do. */
@@ -33,18 +34,22 @@ class FactionSenses(
   private val messages: OutMessageProcessor,
 ) : OrderSenses {
 
-  /** Everybody else only learns the tier: the exact density is the Circle's craft. */
+  /** Everybody else only learns the tier: the exact density is the Circle's craft. So is finding a rift seed near. */
   override fun measure(world: World, caster: EntityId) {
     val accountId = world.get(caster, Account::class)?.accountId ?: return
     val at = world.get(caster, Position::class)?.toVec3L() ?: return
     val voxel = worldService.config.voxelSize
+    val x = at.x * voxel
+    val y = at.y * voxel
 
     val density = mana.densityAt(at)
     val mark = SenseMark(
-      SenseKind.MANA_MEASURE, at.x * voxel, at.y * voxel, label = ManaTier.of(density).name,
-      refId = (density * PERCENT).roundToLong(),
+      SenseKind.MANA_MEASURE, x, y, label = ManaTier.of(density).name, refId = (density * PERCENT).roundToLong(),
     )
-    messages.sendToPlayer(accountId, SenseMarksSMSG(listOf(mark), MEASURE_SECONDS))
+    val seeds = rifts.active()
+      .filter { it.phase == StoredRift.Phase.KNOT && hypot(it.x - x, it.y - y) <= SEED_NOTICE_METRES }
+      .map { SenseMark(SenseKind.RIFT_KNOT, it.x, it.y) }
+    messages.sendToPlayer(accountId, SenseMarksSMSG(listOf(mark) + seeds, MEASURE_SECONDS))
   }
 
   override fun scentWounds(world: World, caster: EntityId) {
@@ -76,5 +81,8 @@ class FactionSenses(
     const val PERCENT = 100.0
     const val MEASURE_SECONDS = 30
     const val SCENT_SECONDS = 120
+
+    /** How near a rift seed must lie for Measure to find it, in metres. */
+    const val SEED_NOTICE_METRES = 300.0
   }
 }

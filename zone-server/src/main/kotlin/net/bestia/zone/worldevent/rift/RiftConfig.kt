@@ -1,5 +1,6 @@
 package net.bestia.zone.worldevent.rift
 
+import net.bestia.zone.worldevent.persistence.StoredRift
 import org.springframework.boot.context.properties.ConfigurationProperties
 
 /** How a rift grows, pulls and ends. `RiftCalibrationTest` checks the numbers feel as the design asks. */
@@ -66,4 +67,19 @@ data class RiftConfig(
 
   /** An Eternity Bulwark keeps a rift's seal window open this much longer, once per window. */
   val bulwarkRealMinutes: Double = 15.0,
-)
+
+  /** How near a knot an Order's rank-5 rite must be cast, in metres. Players call a knot a rift seed. */
+  val seedReachMetres: Double = 60.0,
+
+  /** Real hours Hold the Seed stops a knot's clock. */
+  val seedHoldRealHours: Double = 8.0,
+) {
+
+  /** How far a rift of [phase] at [stage] pulls, in metres: a knot's radius, growing to the open one at stage 5. */
+  fun pullRadiusOf(phase: StoredRift.Phase, stage: Int): Double {
+    if (phase != StoredRift.Phase.OPEN) return knotRadiusMetres
+
+    return knotRadiusMetres +
+      (openRadiusMetres - knotRadiusMetres) * (stage - 1).coerceAtLeast(0) / (RiftLifecycle.STAGES - 1)
+  }
+}

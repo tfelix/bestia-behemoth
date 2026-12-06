@@ -87,6 +87,23 @@ class RiftLifecycleTest {
   }
 
   @Test
+  fun `a held seed neither opens nor gathers until the hold ends`() {
+    thicken(radius = 2_000.0, to = THICK)
+    val rift = knot(opensAfterBestiaDays = 0.01)
+    rift.temperedUntilSecond = now + (2 * 3600 * SPEED).toLong()
+    val opensIn = rift.opensAtSecond - now
+
+    val held = runRealMinutes(rift, minutes = 60)
+    assertTrue(held.isEmpty(), "a held seed does not open: $held")
+    assertEquals(0.0, rift.reservoir)
+    assertEquals(opensIn, rift.opensAtSecond - now, "the time to its opening stood still")
+
+    rift.temperedUntilSecond = 0
+    val opened = runRealMinutes(rift, minutes = (opensIn / SPEED / 60).toInt() + 2)
+    assertEquals(listOf(News.OPENED), opened)
+  }
+
+  @Test
   fun `the older of two touching rifts swallows the younger`() {
     val older = StoredRift(x = CENTRE, y = CENTRE, phase = Phase.KNOT, reservoir = 100.0).also { it.id = 1 }
     val younger = StoredRift(x = CENTRE + 400, y = CENTRE, phase = Phase.OPEN, stage = 2, reservoir = 50.0).also { it.id = 2 }

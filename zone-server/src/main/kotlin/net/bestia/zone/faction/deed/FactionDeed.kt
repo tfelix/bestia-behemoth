@@ -11,8 +11,16 @@ enum class FactionDeed(val faction: Faction?) {
   KINDLED_RIFT_COLLAPSED(Faction.CHAOS),
   /** Every real hour a Temper holds a rift still. */
   RIFT_TEMPERED(Faction.CIRCLE),
-  /** A seal stone broken by Unbind. */
+  /** A seal stone or a ward pillar broken by Unbind. */
   STORE_BROKEN(Faction.CHAOS),
+  /** Seal the Seed ended a rift seed in a seal stone. */
+  SEED_SEALED(Faction.ETERNITY),
+  /** A full ward pillar emptied into crystals. */
+  WARD_EMPTIED(Faction.ETERNITY),
+  /** Quicken the Seed tore a rift open. */
+  SEED_QUICKENED(Faction.CHAOS),
+  /** Hold the Seed, and every real hour it holds a rift seed still. */
+  SEED_HELD(Faction.CIRCLE),
   /** An Order finished a temple. */
   TEMPLE_BUILT(null),
   /** Every Covenant week a temple of the Order stands. */

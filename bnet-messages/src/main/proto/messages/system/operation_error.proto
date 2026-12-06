@@ -732,6 +732,16 @@ enum OpError {
   TEMPLE_CANNOT_AFFORD_BLESSING = 490;
   // A stop set on the map lies on ground none of the master's charts show. Walking there by hand is allowed.
   JOURNEY_UNCHARTED = 491;
+  // A rank-5 Order rite is cast near a rift seed, and none lies near enough.
+  FACTION_NO_RIFT_SEED = 492;
+  // Hold the Seed holds this rift seed, and the rite was too weak to break the hold.
+  FACTION_RIFT_SEED_HELD = 493;
+  // Raise a Ward: another ward pillar stands too near.
+  FACTION_WARD_TOO_CLOSE = 494;
+  // Raise a Ward: no ward pillar goes up inside a rift's pull.
+  FACTION_WARD_IN_RIFT = 495;
+  // Raise a Ward beside a ward pillar empties it, and this one is not full yet.
+  FACTION_WARD_NOT_FULL = 496;
 }
 
 message OperationError {

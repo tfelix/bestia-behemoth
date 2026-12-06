@@ -26,7 +26,7 @@ namespace Bnet {
           string.Concat(
             "CiVtZXNzYWdlcy9zeXN0ZW0vb3BlcmF0aW9uX2Vycm9yLnByb3RvEgRibmV0",
             "IjsKDk9wZXJhdGlvbkVycm9yEhsKBGNvZGUYASABKA4yDS5ibmV0Lk9wRXJy",
-            "b3ISDAoEYXJncxgCIAMoCSrsRQoHT3BFcnJvchIdChlNQVNURVJfTkFNRV9B",
+            "b3ISDAoEYXJncxgCIAMoCSr4RgoHT3BFcnJvchIdChlNQVNURVJfTkFNRV9B",
             "TFJFQURZX1RBS0VOEAASHgoaTUFTVEVSX01BWF9NQVNURVJTX1JFQUNIRUQQ",
             "ARIXChNNQVNURVJfSU5WQUxJRF9OQU1FEAISGAoUTUFTVEVSX0dFTkVSQUxf",
             "RVJST1IQAxIcChhFUVVJUF9TTE9UX05PVF9BVkFJTEFCTEUQBBIYChRFUVVJ",
@@ -223,10 +223,13 @@ namespace Bnet {
             "TExBVEVSQUwQ5gMSIAobVFJBTlNQT1JUX1BJQ0tfVVBfRUxTRVdIRVJFEOcD",
             "Eh0KGEJPVU5UWV9UQVJHRVRfTk9UX01BUktFRBDoAxIiCh1DT01NSVNTSU9O",
             "X0pPQl9USU1FX1RPT19TSE9SVBDpAxIiCh1URU1QTEVfQ0FOTk9UX0FGRk9S",
-            "RF9CTEVTU0lORxDqAxIWChFKT1VSTkVZX1VOQ0hBUlRFRBDrAyIECC4QLiIE",
-            "CDEQMSoSU0hPUF9UUkVBU1VSWV9GVUxMKhdDUkFGVF9XT1JMRF9PVVRfT0Zf",
-            "R09MREIsChVuZXQuYmVzdGlhLmJuZXQucHJvdG9CE09wZXJhdGlvbkVycm9y",
-            "UHJvdG9iBnByb3RvMw=="));
+            "RF9CTEVTU0lORxDqAxIWChFKT1VSTkVZX1VOQ0hBUlRFRBDrAxIZChRGQUNU",
+            "SU9OX05PX1JJRlRfU0VFRBDsAxIbChZGQUNUSU9OX1JJRlRfU0VFRF9IRUxE",
+            "EO0DEhsKFkZBQ1RJT05fV0FSRF9UT09fQ0xPU0UQ7gMSGQoURkFDVElPTl9X",
+            "QVJEX0lOX1JJRlQQ7wMSGgoVRkFDVElPTl9XQVJEX05PVF9GVUxMEPADIgQI",
+            "LhAuIgQIMRAxKhJTSE9QX1RSRUFTVVJZX0ZVTEwqF0NSQUZUX1dPUkxEX09V",
+            "VF9PRl9HT0xEQiwKFW5ldC5iZXN0aWEuYm5ldC5wcm90b0ITT3BlcmF0aW9u",
+            "RXJyb3JQcm90b2IGcHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Bnet.OpError), }, null, new pbr::GeneratedClrTypeInfo[] {
@@ -1468,6 +1471,26 @@ namespace Bnet {
     /// A stop set on the map lies on ground none of the master's charts show. Walking there by hand is allowed.
     /// </summary>
     [pbr::OriginalName("JOURNEY_UNCHARTED")] JourneyUncharted = 491,
+    /// <summary>
+    /// A rank-5 Order rite is cast near a rift seed, and none lies near enough.
+    /// </summary>
+    [pbr::OriginalName("FACTION_NO_RIFT_SEED")] FactionNoRiftSeed = 492,
+    /// <summary>
+    /// Hold the Seed holds this rift seed, and the rite was too weak to break the hold.
+    /// </summary>
+    [pbr::OriginalName("FACTION_RIFT_SEED_HELD")] FactionRiftSeedHeld = 493,
+    /// <summary>
+    /// Raise a Ward: another ward pillar stands too near.
+    /// </summary>
+    [pbr::OriginalName("FACTION_WARD_TOO_CLOSE")] FactionWardTooClose = 494,
+    /// <summary>
+    /// Raise a Ward: no ward pillar goes up inside a rift's pull.
+    /// </summary>
+    [pbr::OriginalName("FACTION_WARD_IN_RIFT")] FactionWardInRift = 495,
+    /// <summary>
+    /// Raise a Ward beside a ward pillar empties it, and this one is not full yet.
+    /// </summary>
+    [pbr::OriginalName("FACTION_WARD_NOT_FULL")] FactionWardNotFull = 496,
   }
 
   #endregion
