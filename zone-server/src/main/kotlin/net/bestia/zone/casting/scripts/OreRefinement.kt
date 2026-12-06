@@ -5,7 +5,7 @@ import net.bestia.zone.casting.CraftingSkillStrategy
 import org.springframework.stereotype.Component
 
 /**
- * Ore Refinement (`skills.yml` id 12): smelts iron ore into ingots, and is what puts a furnace up.
+ * Ore Refinement (`M_ORE_REFINEMENT` in `skills.yml`): smelts iron ore into ingots, and is what puts a furnace up.
  *
  * Reconciled with the docs in the catalogue pass: it used to be `PASSIVE` here, and the docs make it an active
  * 10-second cast that also unlocks placing a furnace at level 1. So it builds one on empty ground and opens the

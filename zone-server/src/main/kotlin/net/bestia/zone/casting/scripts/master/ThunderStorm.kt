@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component
 import kotlin.math.roundToLong
 
 /**
- * Thunder Storm (`skills.yml` id 113): `3 + 2/lv after Lv.1` lightning bolts strike random spots of the 5x5 aimed at,
+ * Thunder Storm (`M_THUNDER_STORM` in `skills.yml`): `3 + 2/lv after Lv.1` lightning bolts strike random spots of the 5x5 aimed at,
  * spread evenly over 8 s. Each hits every foe in the 3x3 around where it strikes for `MATK * (110% + 20%/lv after
  * Lv.1)`.
  */

@@ -9,7 +9,7 @@ import net.bestia.zone.casting.SkillContext
 import org.springframework.stereotype.Component
 
 /**
- * Suppress Magic (`skills.yml` id 105): one `20%/lv` roll. A win breaks the target's running cast and leaves it
+ * Suppress Magic (`M_SUPPRESS_MAGIC` in `skills.yml`): one `20%/lv` roll. A win breaks the target's running cast and leaves it
  * [StatusEffectId.SILENCED]; a loss does nothing.
  */
 @Component

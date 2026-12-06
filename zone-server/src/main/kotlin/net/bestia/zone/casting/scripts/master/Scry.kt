@@ -13,7 +13,7 @@ import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component
 
 /**
- * Scry (`skills.yml` id 63): the Sage sees a far place for 20 s. `args[0]` picks what it looks at:
+ * Scry (`M_SCRY` in `skills.yml`): the Sage sees a far place for 20 s. `args[0]` picks what it looks at:
  * - [SPOT]: the aimed-at spot on the map, which must be charted.
  * - [PARTY_MEMBER]: where the party member whose master id is `args[1]` stands when the cast ends.
  *

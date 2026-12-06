@@ -5,7 +5,7 @@ import net.bestia.zone.casting.CraftingSkillStrategy
 import org.springframework.stereotype.Component
 
 /**
- * Forge Armor (`skills.yml` id 14): beats ingots and a blueprint into a cuirass, at a forge.
+ * Forge Armor (`M_FORGE_ARMOR` in `skills.yml`): beats ingots and a blueprint into a cuirass, at a forge.
  *
  * Uses a forge and never builds one, unlike [ForgeWeapon] - the docs give placement to the weapon half of the
  * pair and say nothing about it here, and inventing a second way to build a forge would make the distinction

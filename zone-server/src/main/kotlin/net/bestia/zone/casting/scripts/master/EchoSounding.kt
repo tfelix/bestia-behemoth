@@ -6,7 +6,7 @@ import net.bestia.zone.casting.SkillStrategy
 import org.springframework.stereotype.Component
 
 /**
- * Echo Sounding (`skills.yml` id 183): marks the hollows within 10 m, 5 m more per level, and from level 3 how deep
+ * Echo Sounding (`M_ECHO_SOUNDING` in `skills.yml`): marks the hollows within 10 m, 5 m more per level, and from level 3 how deep
  * and how large each one is. See [net.bestia.zone.casting.sense.HollowFinder].
  */
 @Component

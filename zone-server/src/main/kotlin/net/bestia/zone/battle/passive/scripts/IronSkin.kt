@@ -6,7 +6,7 @@ import net.bestia.zone.battle.status.StatusValueRecalcContext
 import net.bestia.zone.skill.SkillId
 import org.springframework.stereotype.Component
 
-/** Iron Skin (`skills.yml` id 97): `-3%/lv` physical damage taken. */
+/** Iron Skin (`M_IRON_SKIN` in `skills.yml`): `-3%/lv` physical damage taken. */
 @Component
 class IronSkin : PassiveSkillScript {
 

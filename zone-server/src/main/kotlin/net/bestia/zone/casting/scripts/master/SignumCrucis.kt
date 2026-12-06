@@ -8,7 +8,7 @@ import net.bestia.zone.casting.BasicMagicSkillStrategy
 import net.bestia.zone.casting.SkillContext
 import org.springframework.stereotype.Component
 
-/** Signum Crucis (`skills.yml` id 85): burns the [StatusEffectId.SIGNUM_CRUCIS] sigil onto a foe. */
+/** Signum Crucis (`M_SIGNUM_CRUCIS` in `skills.yml`): burns the [StatusEffectId.SIGNUM_CRUCIS] sigil onto a foe. */
 @Component
 class SignumCrucis(losService: LineOfSightService) : BasicMagicSkillStrategy(losService) {
 

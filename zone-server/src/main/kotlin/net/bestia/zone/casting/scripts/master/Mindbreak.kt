@@ -15,7 +15,7 @@ import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component
 
 /**
- * Mindbreak (`skills.yml` id 118): puts [StatusEffectId.MINDBREAK] on one of the caster's own bestias. Arcane Mastery
+ * Mindbreak (`M_MINDBREAK` in `skills.yml`): puts [StatusEffectId.MINDBREAK] on one of the caster's own bestias. Arcane Mastery
  * raises the MATK it gives by its own percent.
  */
 @Component

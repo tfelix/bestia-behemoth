@@ -5,7 +5,7 @@ import net.bestia.zone.battle.status.StatusValueRecalcContext
 import net.bestia.zone.skill.SkillId
 import org.springframework.stereotype.Component
 
-/** Demon Bane (`skills.yml` id 87): `+5%/lv` damage dealt to, and `-6%/lv` taken from, Demons and the Undead. */
+/** Demon Bane (`M_DEMON_BANE` in `skills.yml`): `+5%/lv` damage dealt to, and `-6%/lv` taken from, Demons and the Undead. */
 @Component
 class DemonBane : PassiveSkillScript {
 

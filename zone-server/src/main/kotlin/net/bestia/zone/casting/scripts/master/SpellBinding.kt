@@ -11,7 +11,7 @@ import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component
 
 /**
- * Spell Binding (`skills.yml` id 70): binds the attack on a spell scroll to a spot or an item, with a trigger and a
+ * Spell Binding (`M_SPELL_BINDING` in `skills.yml`): binds the attack on a spell scroll to a spot or an item, with a trigger and a
  * filter. Releasing an own binding is a free action. The args belong to the spellbinding slice, see [SpellBindings].
  */
 @Component

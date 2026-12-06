@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component
 import kotlin.math.roundToLong
 
 /**
- * Ember (`skills.yml` id 1000): sets a patch of ground alight, which burns everything standing in it every
+ * Ember (`ember` in `skills.yml`): sets a patch of ground alight, which burns everything standing in it every
  * 1.2 seconds for 9.6 seconds - eight ticks.
  *
  * The per-tick number is computed once, at cast time, from the caster's stats: a patch has no single

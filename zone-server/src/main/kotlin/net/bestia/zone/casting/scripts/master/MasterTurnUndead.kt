@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component
 import java.util.Random
 
 /**
- * Turn Undead (`skills.yml` id 90): a Holy Light of the same level that pierces MDEF. An Undead may be destroyed
+ * Turn Undead (`M_TURN_UNDEAD` in `skills.yml`): a Holy Light of the same level that pierces MDEF. An Undead may be destroyed
  * outright instead, more likely the more it is wounded. A boss never is.
  */
 @Component

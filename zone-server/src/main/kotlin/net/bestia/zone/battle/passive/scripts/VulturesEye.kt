@@ -7,7 +7,7 @@ import net.bestia.zone.skill.SkillId
 import org.springframework.stereotype.Component
 
 /**
- * Vulture's Eye (`skills.yml` id 137): with a weapon that shoots, or an empty hand throwing from the quiver, `+1/lv`
+ * Vulture's Eye (`M_VULTURES_EYE` in `skills.yml`): with a weapon that shoots, or an empty hand throwing from the quiver, `+1/lv`
  * tile of range and `+2/lv` HIT. A throw's tiles also go to Javelin, see `Javelin`.
  */
 @Component

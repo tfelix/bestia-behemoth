@@ -5,7 +5,7 @@ import net.bestia.zone.battle.status.StatusValueRecalcContext
 import net.bestia.zone.skill.SkillId
 import org.springframework.stereotype.Component
 
-/** Free Cast (`skills.yml` id 62): `+20%/lv` of the walking speed kept while casting, `+10%/lv` interrupt resistance. */
+/** Free Cast (`M_FREE_CAST` in `skills.yml`): `+20%/lv` of the walking speed kept while casting, `+10%/lv` interrupt resistance. */
 @Component
 class FreeCast : PassiveSkillScript {
 

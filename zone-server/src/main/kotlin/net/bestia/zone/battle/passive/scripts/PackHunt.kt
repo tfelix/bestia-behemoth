@@ -6,7 +6,7 @@ import net.bestia.zone.skill.SkillId
 import org.springframework.stereotype.Component
 
 /**
- * Pack Hunt (`skills.yml` id 174): the master's bestias deal `10%/lv` more damage to the prey of the master's Hunter's
+ * Pack Hunt (`M_PACK_HUNT` in `skills.yml`): the master's bestias deal `10%/lv` more damage to the prey of the master's Hunter's
  * Mark, see `DamageLanding`. The master itself gains nothing.
  */
 @Component

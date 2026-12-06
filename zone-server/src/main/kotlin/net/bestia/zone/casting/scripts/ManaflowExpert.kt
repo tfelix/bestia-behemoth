@@ -5,7 +5,7 @@ import net.bestia.zone.casting.CraftingSkillStrategy
 import org.springframework.stereotype.Component
 
 /**
- * Manaflow Expert (`skills.yml` id 17): the cast opens the crafting window on its parts, which are shaped at a Gem Cut
+ * Manaflow Expert (`M_MANAFLOW_EXPERT` in `skills.yml`): the cast opens the crafting window on its parts, which are shaped at a Gem Cut
  * Station. A rank reaches crystals one tier above it; that is the recipes' required levels, not a rule in code.
  */
 @Component

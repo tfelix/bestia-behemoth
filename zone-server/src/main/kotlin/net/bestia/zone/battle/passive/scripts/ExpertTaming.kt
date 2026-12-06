@@ -6,7 +6,7 @@ import net.bestia.zone.skill.SkillId
 import org.springframework.stereotype.Component
 
 /**
- * Expert Taming (`skills.yml` id 33), for the master's bestias alone: `-2%/lv` stamina loss, to the weather and to
+ * Expert Taming (`M_EXPERT_TAMING` in `skills.yml`), for the master's bestias alone: `-2%/lv` stamina loss, to the weather and to
  * their own skills. The `+5%/lv` EXP is granted where experience is, in `GainExpSystem`.
  */
 @Component

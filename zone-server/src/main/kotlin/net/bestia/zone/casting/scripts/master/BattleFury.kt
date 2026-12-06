@@ -6,7 +6,7 @@ import net.bestia.zone.casting.SkillContext
 import net.bestia.zone.casting.SkillStrategy
 import org.springframework.stereotype.Component
 
-/** Battle Fury (`skills.yml` id 147): the Brawler goes [StatusEffectId.BERSERK] for `10 s/lv`. */
+/** Battle Fury (`M_BATTLE_FURY` in `skills.yml`): the Brawler goes [StatusEffectId.BERSERK] for `10 s/lv`. */
 @Component
 class BattleFury : SkillStrategy {
 

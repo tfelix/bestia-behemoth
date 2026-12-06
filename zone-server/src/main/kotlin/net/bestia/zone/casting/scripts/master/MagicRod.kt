@@ -6,7 +6,7 @@ import net.bestia.zone.casting.SkillContext
 import net.bestia.zone.casting.SkillStrategy
 import org.springframework.stereotype.Component
 
-/** Magic Rod (`skills.yml` id 65): raises the [StatusEffectId.MAGIC_ROD] ward on the caster. */
+/** Magic Rod (`M_MAGIC_ROD` in `skills.yml`): raises the [StatusEffectId.MAGIC_ROD] ward on the caster. */
 @Component
 class MagicRod : SkillStrategy {
 

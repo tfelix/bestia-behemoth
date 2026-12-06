@@ -12,7 +12,7 @@ import java.time.Clock
 import java.util.Random
 
 /**
- * Triple Blow (`skills.yml` id 144): a landed melee swing may become three blows that deal [DAMAGE_PERCENT] of it in
+ * Triple Blow (`M_TRIPLE_BLOW` in `skills.yml`): a landed melee swing may become three blows that deal [DAMAGE_PERCENT] of it in
  * all, `3%/lv` of the time. [AttackExecutionService] asks once per attack. A Chain Combo may follow it for
  * [FOLLOW_UP_MILLIS].
  */

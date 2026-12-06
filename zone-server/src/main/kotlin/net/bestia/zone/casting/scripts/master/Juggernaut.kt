@@ -8,7 +8,7 @@ import net.bestia.zone.casting.SkillStrategy
 import net.bestia.zone.skill.persistence.Skill
 import org.springframework.stereotype.Component
 
-/** Juggernaut (`skills.yml` id 139): the Knight takes on [StatusEffectId.JUGGERNAUT]. Cools down 120 s, 90 s at Lv.3. */
+/** Juggernaut (`M_JUGGERNAUT` in `skills.yml`): the Knight takes on [StatusEffectId.JUGGERNAUT]. Cools down 120 s, 90 s at Lv.3. */
 @Component
 class Juggernaut : SkillStrategy {
 

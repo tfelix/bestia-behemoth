@@ -12,7 +12,7 @@ import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component
 
 /**
- * Warp Portal (`skills.yml` id 72). `args[0]` picks what the cast does:
+ * Warp Portal (`M_WARP_PORTAL` in `skills.yml`). `args[0]` picks what the cast does:
  * - [MARK]: saves the spot the Sage stands on, or looks at through Scry, at once and for free. One spot per level,
  *   the oldest makes room.
  * - [HOME]: opens a portal to the Sage's home.

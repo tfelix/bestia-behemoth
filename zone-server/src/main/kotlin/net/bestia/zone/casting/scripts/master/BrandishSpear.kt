@@ -15,7 +15,7 @@ import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component
 
 /**
- * Brandish Spear (`skills.yml` id 172): with a spear or a polearm, a weapon blow at `120% + 40%/lv` ATK on every foe in
+ * Brandish Spear (`M_BRANDISH_SPEAR` in `skills.yml`): with a spear or a polearm, a weapon blow at `120% + 40%/lv` ATK on every foe in
  * the 3x3 tiles in front of the Knight, turned towards the foe it was aimed at.
  */
 @Component

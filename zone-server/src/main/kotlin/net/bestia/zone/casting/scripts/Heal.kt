@@ -15,7 +15,7 @@ import net.bestia.zone.skill.persistence.Skill
 import org.springframework.stereotype.Component
 
 /**
- * Heal (`skills.yml` id 4), with the Ragnarok Online formula: `[(BaseLv + INT) / 8] * (4 + 8 * SkillLv)`.
+ * Heal (`M_HEAL` in `skills.yml`), with the Ragnarok Online formula: `[(BaseLv + INT) / 8] * (4 + 8 * SkillLv)`.
  *
  * On an Undead-element foe it is a holy blow for half that amount, weighed by the element table and by no defence.
  * An Undead that is no foe, like an ally's bestia, is neither healed nor hurt.

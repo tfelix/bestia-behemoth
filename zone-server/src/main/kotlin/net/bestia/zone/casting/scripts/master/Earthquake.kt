@@ -7,7 +7,7 @@ import net.bestia.zone.casting.SkillStrategy
 import org.springframework.stereotype.Component
 
 /**
- * Earthquake (`skills.yml` id 114): the ground splits `2 m/lv` around where the caster stands for 8 s. Every second
+ * Earthquake (`M_EARTHQUAKE` in `skills.yml`): the ground splits `2 m/lv` around where the caster stands for 8 s. Every second
  * it hits each foe on it for `MATK * (110% + 20%/lv after Lv.1)`. It stays where it was cast.
  */
 @Component

@@ -8,7 +8,7 @@ import net.bestia.zone.casting.SkillContext
 import org.springframework.stereotype.Component
 
 /**
- * Rush (`skills.yml` id 149): the Brawler dashes up to 6 m next to a foe and lands one basic blow on it. Ground it
+ * Rush (`M_RUSH` in `skills.yml`): the Brawler dashes up to 6 m next to a foe and lands one basic blow on it. Ground it
  * cannot step onto stops the dash short; then nothing is struck.
  */
 @Component

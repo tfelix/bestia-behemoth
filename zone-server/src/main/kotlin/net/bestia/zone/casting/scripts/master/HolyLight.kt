@@ -9,7 +9,7 @@ import net.bestia.zone.casting.BasicMagicSkillStrategy
 import net.bestia.zone.casting.SkillContext
 import org.springframework.stereotype.Component
 
-/** Holy Light (`skills.yml` id 86): a holy bolt of `MATK * (100% + 10%/lv)`, weighed by element, less MDEF. */
+/** Holy Light (`M_HOLY_LIGHT` in `skills.yml`): a holy bolt of `MATK * (100% + 10%/lv)`, weighed by element, less MDEF. */
 @Component
 class HolyLight(losService: LineOfSightService) : BasicMagicSkillStrategy(losService) {
 

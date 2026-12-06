@@ -6,7 +6,7 @@ import net.bestia.zone.casting.SkillContext
 import net.bestia.zone.casting.SkillStrategy
 import org.springframework.stereotype.Component
 
-/** Gloria (`skills.yml` id 78): [StatusEffectId.GLORIA] on the caster's party in sight and their bestias. */
+/** Gloria (`M_GLORIA` in `skills.yml`): [StatusEffectId.GLORIA] on the caster's party in sight and their bestias. */
 @Component
 class Gloria : SkillStrategy {
 

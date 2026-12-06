@@ -6,7 +6,7 @@ import net.bestia.zone.casting.SkillContext
 import net.bestia.zone.casting.SkillStrategy
 import org.springframework.stereotype.Component
 
-/** Mana Drain (`skills.yml` id 66): opens the [StatusEffectId.MANA_DRAINING] siphon around the caster. */
+/** Mana Drain (`M_MANA_DRAIN` in `skills.yml`): opens the [StatusEffectId.MANA_DRAINING] siphon around the caster. */
 @Component
 class ManaDrain : SkillStrategy {
 
