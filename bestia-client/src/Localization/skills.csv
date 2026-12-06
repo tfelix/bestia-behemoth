@@ -1,4 +1,5 @@
-keys,en
+keys,en,de
+SKILL_1_NAME,Basic Skill,
 SKILL_1_DESC,"The first lessons every wanderer learns before mana ever answers their call - how to speak
 with others, strike a fair trade, and hold their own among strangers.
 
@@ -7,7 +8,8 @@ Lv.2 Allows to chat with other players via public and whisper chat.
 Lv.3 Allows to use trade posts.
 Lv.4 Allows sitting to double HP & Mana recovery.
 Lv.5 Allows to create parties and invite players into them. Joining a party needs no rank.
-Unlocks all the other skill trees."
+Unlocks all the other skill trees.",
+SKILL_2_NAME,Cooking,
 SKILL_2_DESC,"The Master and his Bestia can learn recipes and start to cook meals on fire places. Food
 helps a Bestia to keep its health and stamina up and usually applies buff effects when it
 is eaten.
@@ -17,31 +19,30 @@ recipes you discover, not with the rank.
 
 Lv.1 `-0%` cooking time, `+0%` success chance, 5 stamina
 Lv.2 `-20%` cooking time, `+20%` success chance, 8 stamina
-Lv.3 `-40%` cooking time, `+40%` success chance, 11 stamina"
+Lv.3 `-40%` cooking time, `+40%` success chance, 11 stamina",
+SKILL_3_NAME,Heal,
 SKILL_3_DESC,"Channels mana directly into a target's wounds, restoring HP in an instant. The Priest's
 bread and butter - simple, reliable, and the first rite every Priest learns.
 
 Heals `[(BaseLv + INT) / 8] * (4 + 8 * SkillLv)` HP. Against an Undead foe it is a holy
 attack for half that amount. Hold Shift to aim it at a monster.
-`+3/lv` mana cost, from 13 at Lv.1"
-SKILL_2000_DESC,"Sets a patch of ground alight. Everything standing in the flames is burnt every 1.2s for
-9.6s - eight times in all.
-
-Aimed at the ground rather than at a creature, and it does not care whose side anyone is on:
-the flames burn the caster too."
+`+3/lv` mana cost, from 13 at Lv.1",
+SKILL_4_NAME,Fire Bolt,
 SKILL_4_DESC,"A quick bolt of flame hurled at a single target. The first spell most Wizards ever learn,
 and the one they cast the most often. Must be channelled - moving or taking damage
 interrupts the cast.
 
 `+20%/lv` MATK
-`-0.2s/lv` cast time"
+`-0.2s/lv` cast time",
+SKILL_5_NAME,Blessing,
 SKILL_5_DESC,"A benediction that steadies body and mind. On an Undead or Demon foe it turns into a curse
 that halves DEX and INT instead. Hold Shift to aim it at a monster.
 
 `+2/lv` STR, DEX and INT
 `+4/lv` HIT
 `+3/lv` ATK and MATK
-`40s + 40s/lv` duration"
+`40s + 40s/lv` duration",
+SKILL_6_NAME,First Aid,
 SKILL_6_DESC,"Put a bandage on yourself or on a friendly Bestia or master, then channel a healing effect
 over 10s, a pulse every 2s. A hit breaks the channel. The cooldown of this skill is 3
 minutes. A target can only receive a single First Aid every 60 secs.
@@ -49,60 +50,70 @@ minutes. A target can only receive a single First Aid every 60 secs.
 Whichever is smaller, a share of the maximum health of the target or a flat amount:
 Lv.1 `+30%` max HP or `+100 HP`, 12 mana
 Lv.2 `+60%` max HP or `+200 HP`, 16 mana
-Lv.3 `+100%` max HP or `+350 HP`, 20 mana"
+Lv.3 `+100%` max HP or `+350 HP`, 20 mana",
+SKILL_7_NAME,Carpentry,
 SKILL_7_DESC,"Turns raw timber and honest labor into the workbenches, furniture and structures every
 settlement needs to stand on its own.
 
 Level 1 enables you to place a Workbench
 `+5%/lv` success chance
-`+10 item lv/lv` of items that can be produced, up to item level 100+ at max rank"
+`+10 item lv/lv` of items that can be produced, up to item level 100+ at max rank",
+SKILL_8_NAME,Master Craftsman,
 SKILL_8_DESC,"A lifetime of calluses paid off - tools answer faster and structures rise quicker under
 this Craftsman's hand, and the Bestia working alongside them keep pace.
 
 `-10%/lv` construction time of structures
-`+2%/lv` construction success chance"
+`+2%/lv` construction success chance",
+SKILL_9_NAME,Item Customization,
 SKILL_9_DESC,"A meticulous rework that opens sockets in an item's frame, letting a Runic Etcher's runes
 be slotted into it later. Requires an Engraving Set which will be consumed in the process.
 
 `+10%/lv` success chance
 `-2%/lv` chance to destroy the item when the engraving fails, from 30% down to 12%
 1 rune slot, rising to 2 at Lv.4 and 3 at Lv.7
-Every slot beyond the first lowers the success chance by 40%"
+Every slot beyond the first lowers the success chance by 40%",
+SKILL_10_NAME,Ore Refinement,
 SKILL_10_DESC,"Feeds raw ore to the roar of the furnace, coaxing out the pure ingots every weapon and
 suit of armor is ultimately built from. Burns Coal as fuel. A failed smelt loses both
 the ore and the fuel.
 
 Level 1 enables you to place a Furnace
-`+30%/lv` refinement success chance, no ore level cap"
+`+30%/lv` refinement success chance, no ore level cap",
+SKILL_11_NAME,Forge Weapon,
 SKILL_11_DESC,"Discovers and forges weapon blueprints from smelted ingots - the Blacksmith's bread and
 butter. Higher skill levels reliably reach higher-level weapons.
 
 Level 1 enables you to place a Forge
 `+5%/lv` success chance
 `+10 item lv/lv` reliable item level, 100+ at max rank
-`-5%` success chance per item level above the reliable one, no hard cap"
+`-5%` success chance per item level above the reliable one, no hard cap",
+SKILL_12_NAME,Forge Armor,
 SKILL_12_DESC,"The counterpart to Forge Weapon: discovers and forges armor blueprints - plate, mail and
 shields - from smelted ingots. Higher skill levels reliably reach higher-level armor.
 
 Level 1 enables you to place a Forge
 `+5%/lv` success chance
 `+10 item lv/lv` reliable item level, 100+ at max rank
-`-5%` success chance per item level above the reliable one, no hard cap"
+`-5%` success chance per item level above the reliable one, no hard cap",
+SKILL_13_NAME,Equipment Repair,
 SKILL_13_DESC,"Hammers dents from armor and sets a fresh edge to broken blades, coaxing worn-out
 equipment back into fighting shape. Only weapons and armor wear out and can be repaired.
 The burnt time of a light source is gone for good.
 
-`+20 item lv/lv` of equipment that can be repaired, up to item level 100+ at max rank"
+`+20 item lv/lv` of equipment that can be repaired, up to item level 100+ at max rank",
+SKILL_14_NAME,Weaponry Research,
 SKILL_14_DESC,"Deeper knowledge of weapons and armor that raises the odds of successfully refining
 either one further after forging. If an upgrade fails the equipment can be destroyed.
 
 `+8%/lv` success chance when upgrading a weapon or armor
-`+2%/lv` success chance when forging"
+`+2%/lv` success chance when forging",
+SKILL_15_NAME,Master Smith,
 SKILL_15_DESC,"The capstone of the forge. Makes a Blacksmith's hands steady enough to trust with the
 rarest ore.
 
 `+5%/lv` Weapon/Armor forging chance
-`+5%/lv` upgrade chance"
+`+5%/lv` upgrade chance",
+SKILL_16_NAME,Mana Harvester,
 SKILL_16_DESC,"Build and run Mana Harvesters, which grow mana crystals out of mana dust and the mana in the air
 around them. The richer the land in mana, the faster they grow, and every crystal takes its mana
 out of the land.
@@ -111,14 +122,16 @@ Level 1 lets you make a Mana Harvester Kit
 `-5%/lv` time per crystal
 `+3%/lv` chance of a second crystal
 Higher crystals at Lv.3, 5, 7 and 9
-One more harvester at Lv.4, Lv.7 and Lv.10"
+One more harvester at Lv.4, Lv.7 and Lv.10",
+SKILL_17_NAME,Manaflow Expert,
 SKILL_17_DESC,"Shape mana crystals at a Gem Cut Station into the parts magic is built from: trap cores for
 the stronger Bestia traps, Altar Foci for the Magic Artisan, and the runes Teleport and Warp
 Portal burn. Every part is discovered.
 
 `+4%/lv` success chance
 Shapes crystals up to Blue at Lv.1, Yellow at Lv.2, Red at Lv.3, Blackstar at Lv.4, and
-Eternity and Riftborn at Lv.5"
+Eternity and Riftborn at Lv.5",
+SKILL_18_NAME,Runic Etching,
 SKILL_18_DESC,"Binds the essence of a Bestia into a cut gem. The Essence Gem carries the power of the
 Bestia and fits a socket of its slot group. The rarer the gem, the stronger the essence, and the
 higher the level the Bestia must have reached. Converting a Bestia destroys it, and a failed
@@ -128,7 +141,8 @@ Level 1 lets you make a Carving Table Kit. The Bestia's owner locks it into the 
 A Pyrelith also takes a Red mana crystal, a Diamond a Blackstar one
 `+5%/lv` success chance
 `+10 Bestia lv/lv` reliable Bestia level, 100+ at max rank
-`-5%` success chance per Bestia level above the reliable one, no hard cap"
+`-5%` success chance per Bestia level above the reliable one, no hard cap",
+SKILL_19_NAME,Magic Artisan,
 SKILL_19_DESC,"Binds one permanent enchantment into an item at an Enchantment Altar: a crystal, an Altar
 Focus of its tier and the enchantment's signature material, each binding discovered once.
 No Dispel breaks it, and a new one replaces the old only if it holds.
@@ -136,19 +150,22 @@ No Dispel breaks it, and a new one replaces the old only if it holds.
 Level 1 lets you make an Enchantment Altar Kit
 Higher crystals at Lv.3 (Yellow), 5 (Red), 7 (Blackstar), 9 (Eternity) and 10 (Riftborn)
 `+4%/lv` enchantment chance
-`-3%/lv` chance to destroy the item if the binding fails, from 40% down to 13%"
+`-3%/lv` chance to destroy the item if the binding fails, from 40% down to 13%",
+SKILL_20_NAME,Herbalism,
 SKILL_20_DESC,"Teaches which roots, herbs and mana-touched growth are worth the harvest, and how to
 keep them potent until they reach the cauldron. A herb above your max level cannot be
 gathered.
 
-`+20 herb lv/lv` max herb level, 100+ at max rank"
+`+20 herb lv/lv` max herb level, 100+ at max rank",
+SKILL_21_NAME,Alchemy,
 SKILL_21_DESC,"The core craft of the Alchemist: brewing reagents down into potions, tonics and other
 consumables. Builds directly on what Herbalism teaches about picking the right ingredient.
 
 Level 1 enables you to place an Alchemy Laboratory
 `+5%/lv` success chance
 `+10 item lv/lv` reliable item level, 100+ at max rank
-`-5%` success chance per item level above the reliable one, no hard cap"
+`-5%` success chance per item level above the reliable one, no hard cap",
+SKILL_22_NAME,Transmutation,
 SKILL_22_DESC,"The Alchemist's capstone. Where Alchemy brews what nature already provides,
 Transmutation reshapes mundane matter itself into the rare magically-infused resources
 needed for strong artifact creation and weapon refinements.
@@ -156,61 +173,73 @@ needed for strong artifact creation and weapon refinements.
 Level 1 enables you to place a Transmutation Workbench
 `+5%/lv` success chance
 `+10 item lv/lv` reliable item level, 100+ at max rank
-`-5%` success chance per item level above the reliable one, no hard cap"
+`-5%` success chance per item level above the reliable one, no hard cap",
+SKILL_23_NAME,Alchemy Mastery,
 SKILL_23_DESC,"A deeper feel for the cauldron - reagents stretch further and brews take hold more
 reliably under this Alchemist's hand.
 
 `+5%/lv` Alchemy success chance
-`+10%/lv` Alchemy crafting speed"
+`+10%/lv` Alchemy crafting speed",
+SKILL_24_NAME,Meditation,
 SKILL_24_DESC,"A calm, centered breathing that quickens the master's natural mending.
 
-`+6%/lv` HP and Mana regeneration"
+`+6%/lv` HP and Mana regeneration",
+SKILL_25_NAME,Weather Resistance,
 SKILL_25_DESC,"Nights in the snow and noons in the desert teach a Master and their Bestia to shrug off
 the weather. Widens the band of temperatures they can bear, on the cold side and the hot
 side alike.
 
-`+3 °C/lv` temperature tolerance"
+`+3 °C/lv` temperature tolerance",
+SKILL_26_NAME,Quick Travel,
 SKILL_26_DESC,"Years on the road teach a Master and their Bestia how to cross any terrain without losing
 a step.
 
-`+3%/lv` movement speed"
+`+3%/lv` movement speed",
+SKILL_27_NAME,Fishing,
 SKILL_27_DESC,"A patient hand with rod and net that pulls fish from any water worth casting into - as
 good on the plate as it is at the trade post. Anyone with a fishing rod can fish, but an
 untrained angler mostly catches fish and loot up to level 10.
 
-Catch level cap `20/lv`, 10 untrained. Above the cap a catch's odds halve every 5 levels"
+Catch level cap `20/lv`, 10 untrained. Above the cap a catch's odds halve every 5 levels",
+SKILL_28_NAME,Lumberjack,
 SKILL_28_DESC,"An axeman's read of the forest - which trunks fell clean, which grain splits true, and how
 to bring both down efficiently.
 
 Level 1 lets you build a Lumberjack Cabin
 `-10%/lv` wood gathering time
-`+20%/lv` resource drop chance"
+`+20%/lv` resource drop chance",
+SKILL_29_NAME,Trapping,
 SKILL_29_DESC,"Knowing where to set a trap, how to bait it and when to spring it. Raises the catch chance
 of every Bestia trap the master throws.
 
 `+6%/lv` catch chance
 Builds traps at a Workbench: the Bestia Trap at Lv.1, and the Super Trap at Lv.2, the Mega
-Trap at Lv.3 and the Master Trap at Lv.4 once discovered"
+Trap at Lv.3 and the Master Trap at Lv.4 once discovered",
+SKILL_30_NAME,Expert Taming,
 SKILL_30_DESC,"A Forester's patient hand with wild Bestia rubs off on them, sharpening how fast they learn
 and how little they need to keep going out in the open.
 
 `+5%/lv` EXP gain
-`-2%/lv` stamina loss"
+`-2%/lv` stamina loss",
+SKILL_31_NAME,Beastfriend,
 SKILL_31_DESC,"A lifetime studying Bestia behavior down to the last twitch of an ear, making both the
 taming and the trapping of them that much easier.
 
-`+5%/lv` chance to tame"
+`+5%/lv` chance to tame",
+SKILL_32_NAME,Maximize Carry Capacity,
 SKILL_32_DESC,"Smarter packing, better-fitted saddlebags and a stronger back. Everything a Master and
 their Bestia can shoulder gets easier to shoulder.
 
-`+15%/lv` weight limit of the Master and of every Bestia under their command"
+`+15%/lv` weight limit of the Master and of every Bestia under their command",
+SKILL_33_NAME,Cartography,
 SKILL_33_DESC,"Enables the player to chart unexplored land, revealing terrain that can be shared,
 traded on, or built on.
 
 Used at your own theodolite. Spends one empty paper and one ink on a needle game; a won
 game makes the theodolite draw a chart of 1 km, 3 km (Lv3) or 5 km (Lv5) around it.
 
-`-10/lv` survey difficulty"
+`-10/lv` survey difficulty",
+SKILL_34_NAME,Weather Sense,
 SKILL_34_DESC,"Charting the same valley through a dozen seasons teaches a Prospector to read the sky
 above it. An instinct for what the wind is about to do, well before the storm arrives.
 
@@ -219,35 +248,41 @@ stronger or weaker.
 
 `+5min/lv` how far ahead upcoming weather changes can be sensed. Level 1 shows you the
 current wind direction and speed, and the mana concentration where you stand.
-`+1 km/lv` from Lv.2: the direction of the nearest stronger and weaker mana fields"
+`+1 km/lv` from Lv.2: the direction of the nearest stronger and weaker mana fields",
+SKILL_35_NAME,Mining,
 SKILL_35_DESC,"A pickaxe, a steady lamp, and the nose for where the rock is worth breaking. Anyone with a
 pickaxe can mine, but an untrained miner only gets resources up to level 10.
 
 Level 1 lets you craft a pickaxe and build a Mining Shaft
 `-10%/lv` mining time
-`+20 resource lv/lv` that can be mined, up to resource level 100+ at max rank"
+`+20 resource lv/lv` that can be mined, up to resource level 100+ at max rank",
+SKILL_36_NAME,Gem Cutting,
 SKILL_36_DESC,"Turns the rough gemstones a Miner digs up into cut gems. A cut gem holds a Bestia essence
 for an Artificer; the rarer the gem, the stronger the essence. A failed cut shatters the gem.
 
 Level 1 enables you to place a Gem Cut Station
 `+8%/lv` success chance
 `+20 gem lv/lv` reliable gem level, 100+ at max rank
-`-5%` success chance per gem level above the reliable one, no hard cap"
+`-5%` success chance per gem level above the reliable one, no hard cap",
+SKILL_37_NAME,Rich Veins,
 SKILL_37_DESC,"A Miner learns to follow a vein instead of hacking at it, and the rock gives up more for
 every swing.
 
-`+10%/lv` chance that a mined ore or gem block drops a second piece"
+`+10%/lv` chance that a mined ore or gem block drops a second piece",
+SKILL_38_NAME,Resource Sonar,
 SKILL_38_DESC,"The Miner's capstone: a feel for what's underfoot precise enough to map a shaft before
 the first swing of the pick.
 
 While a pickaxe is in hand, every ore and gem block nearby glows through the rock.
 
-`+5m/lv` sense range, from 5m at Lv.1"
+`+5m/lv` sense range, from 5m at Lv.1",
+SKILL_39_NAME,Upgrade Equipment,
 SKILL_39_DESC,"Time spent far from settlements teaches a Craftsman to adapt and improvise, reworking
 weapons and armor in the field to better suit their needs. Each attempt can fail, and a
 failed attempt can destroy the equipment outright.
 
-Weaponry Research raises the odds; Master Smith raises them further."
+Weaponry Research raises the odds; Master Smith raises them further.",
+SKILL_40_NAME,Track Reading,
 SKILL_40_DESC,"Reads what has walked over a patch of ground, from the prints it left. Ground that takes
 no print - rock, paving, ice - keeps no tracks at all, at any rank.
 
@@ -255,228 +290,8 @@ no print - rock, paving, ice - keeps no tracks at all, at any rank.
 Level 2 reads which way the trail led
 Level 3 names what made it, and how strong it was
 Level 4 names another master by name
-Level 5 only searches further"
-SKILL_1000_DESC,"The guild may carry an emblem. It shows on its members, its Stronghold and its banners."
-SKILL_1001_DESC,"The guild is recognised by the realm. It may found a Guild Stronghold and attack the
-installations of other guilds - and its own Stronghold may be attacked in turn.
-
-Cast it to sense the awake Empyrite Seeds nearby: up to 3 within 30 km, as faint marks on
-the compass. Cast again closer for a sharper mark.
-
-Cooldown 60s for the whole guild."
-SKILL_1002_DESC,"Lets any member hire a steward at the Stronghold's Empyrite. Members can open the guild
-storage at the steward and return to the Stronghold when they fall."
-SKILL_1003_DESC,"A storage every member with the right rank can use, kept by the steward.
-
-Each level adds more storage space."
-SKILL_1004_DESC,"Allows the guild to call watchers, Bestia that guard the Guild Stronghold."
-SKILL_1005_DESC,The watchers of the Guild Stronghold hit harder and attack faster.
-SKILL_1006_DESC,Investing in the Guild Stronghold has a 50% chance to give one free extra point.
-SKILL_1007_DESC,"More members can join the guild.
-
-`+4 members/lv`"
-SKILL_1008_DESC,"Members near the guild master fight with more strength.
-
-`+1 STR/lv` within 15 m of the guild master"
-SKILL_1009_DESC,"Members near the guild master aim more precisely.
-
-`+1 DEX/lv` within 15 m of the guild master"
-SKILL_1010_DESC,"Members near the guild master endure more.
-
-`+1 VIT/lv` within 15 m of the guild master"
-SKILL_1011_DESC,"Members near the guild master move and react faster.
-
-`+1 AGI/lv` within 15 m of the guild master"
-SKILL_1012_DESC,"Members near the guild master channel more magic.
-
-`+1 INT/lv` within 15 m of the guild master"
-SKILL_1013_DESC,"Members near the guild master resist magic better.
-
-`+1 WIL/lv` within 15 m of the guild master"
-SKILL_1014_DESC,"Everything a member of the guild defeats is more likely to drop its items.
-
-`+5%/lv` of each drop's own chance - at Lv.5 a 10% drop becomes 12.5%"
-SKILL_1015_DESC,"The members around the caster move faster for a short time.
-
-`+25%` movement speed for 10s, within 15 m. Cooldown 60s for the whole guild."
-SKILL_1016_DESC,"The members around the caster gain strength, dexterity and intelligence.
-
-`+5 STR, DEX and INT` for 180s, within 30 m. Cooldown 180s for the whole guild."
-SKILL_1017_DESC,"The members around the caster recover HP, Mana and stamina faster.
-
-`+50%/lv` regeneration for 60s, within 30 m. Cooldown 300s for the whole guild."
-SKILL_1018_DESC,"Restores 90% of the HP and Mana of the members around the caster, within 30 m.
-
-Cooldown 180s for the whole guild."
-SKILL_1019_DESC,"Calls every member of the guild to the caster. Works only inside the guild's own
-Stronghold.
-
-Cooldown 300s for the whole guild."
-SKILL_1020_DESC,"Members may plant a War Banner. Casting the skill calls every member of the guild to the
-banner - even into an enemy Stronghold. Enemies can cut the banner down.
-
-Cooldown 900s for the whole guild, separate from Emergency Recall."
-SKILL_2001_DESC,Heals a friend a little. The first spell every healer learns.
-SKILL_2002_DESC,Heals a friend for a fair amount. Used to treat wounds.
-SKILL_2003_DESC,Heals a friend for a great amount.
-SKILL_2004_DESC,Quick attack which uses the body weight in a short range melee attack. It does only little damage but is quick and cheap.
-SKILL_2005_DESC,Rushes up to three tiles at the target and drives the skull into it.
-SKILL_2006_DESC,Leaps up to five tiles onto the target. Everything within a tile of the landing may be stunned for a moment.
-SKILL_2007_DESC,"Throws its whole body against the target. The heavier the bestia and its load, the harder it lands."
-SKILL_2008_DESC,"Five quick, light blows on the target, one after the other."
-SKILL_2009_DESC,"Charges up to ten tiles at the target. The longer the run-up, the harder it hits."
-SKILL_2010_DESC,A heavy blow aimed to crush rather than cut. Shields and bones bend under it.
-SKILL_2011_DESC,"Brings its full weight down in one blow, like a smith's hammer on the anvil."
-SKILL_2012_DESC,Grabs the target and tears at it with everything it has.
-SKILL_2013_DESC,Charges in a straight line and tramples the target into the ground.
-SKILL_2014_DESC,A blow to the head that very likely leaves the target stunned.
-SKILL_2015_DESC,One blow with the strength of a landslide. It throws the target three tiles back.
-SKILL_2016_DESC,"Flings a small stone. Weak, but quick, and it often breaks off what the target was casting."
-SKILL_2017_DESC,"A long, aimed shot with a single quill. It reaches far and finds weak spots."
-SKILL_2018_DESC,"Two or three spines at the same target, each weaker than a single shot."
-SKILL_2019_DESC,"A long, hardened spike that goes straight through armour."
-SKILL_2020_DESC,A storm of barbed darts. Now and then one sticks and leaves a bleeding wound.
-SKILL_2021_DESC,"A wave of thorns as long as daggers, shot with deadly aim."
-SKILL_2022_DESC,A deep cut that very likely keeps bleeding while the target moves or fights.
-SKILL_2023_DESC,Slams the ground and throws everyone close by three tiles away.
-SKILL_2024_DESC,Raw mana rains down on an area. It hurts everyone inside and fills their mana a little.
-SKILL_2025_DESC,Spits a small dart of flame at a single target. Quick to cast and hard to dodge.
-SKILL_2026_DESC,Bites with jaws that glow like coals. The wound keeps smoking afterwards.
-SKILL_2027_DESC,"Sets the ground ablaze. Whatever stands in the flames burns, and may catch fire itself."
-SKILL_2028_DESC,A ball of fire that bursts on impact. It may set the ground alight.
-SKILL_2029_DESC,Wraps itself in flame and crashes into the target.
-SKILL_2030_DESC,A thin ray of white-hot fire that burns straight through any magic guard.
-SKILL_2031_DESC,"While the caster holds the spell, pillars of fire strike the area one after another."
-SKILL_2032_DESC,Flings a sharp shard of ice at a single target.
-SKILL_2033_DESC,Spits a hard jet of water. It may slow the target for a moment.
-SKILL_2034_DESC,A bite so cold it numbs the flesh around it.
-SKILL_2035_DESC,Breathes a cone of freezing air over everyone in front of it.
-SKILL_2036_DESC,A cold fog settles on the ground. Whatever stands in it may freeze solid.
-SKILL_2037_DESC,Strikes with the weight of a breaking wave.
-SKILL_2038_DESC,Hurls a hailstone the size of a fist. It hits hard and leaves the target shivering.
-SKILL_2039_DESC,A rushing stream of water that slams into the target.
-SKILL_2040_DESC,"While the caster holds the spell, a howling blizzard batters the area."
-SKILL_2041_DESC,Shoots a sharp splinter of stone out of the ground at a single target.
-SKILL_2042_DESC,Tears a rock out of the ground and throws it.
-SKILL_2043_DESC,A blow with a fist or hoof hardened like stone.
-SKILL_2044_DESC,Whirling sand grinds at the target and may trap it in place.
-SKILL_2045_DESC,Stamps until the ground shakes. Everyone close by is hurt and slowed to half speed.
-SKILL_2046_DESC,"Lifts a boulder, or becomes one, and brings it down on the target."
-SKILL_2047_DESC,A lance of stone impales the target and may pin it in place for three seconds.
-SKILL_2048_DESC,The ground opens up under an area and swallows what stands on it.
-SKILL_2049_DESC,A small arc of lightning that jumps to a single target.
-SKILL_2050_DESC,A blade of wind that cuts at range.
-SKILL_2051_DESC,Beats its wings against the target with the force of a gust.
-SKILL_2052_DESC,Charges the air in an area. Anyone inside is shocked again and again.
-SKILL_2053_DESC,A spinning wind that sweeps over an area and throws everyone about.
-SKILL_2054_DESC,"Dives from above, carried by a howling wind."
-SKILL_2055_DESC,A bolt of lightning that jumps on to up to two more foes close to each other.
-SKILL_2056_DESC,"A hurricane breaks loose and moves away from its caster, tearing at everything in its path."
-SKILL_2057_DESC,Spits venom into the target's eyes. It may blind it.
-SKILL_2058_DESC,A quick sting that leaves a little poison behind.
-SKILL_2059_DESC,A bolt of green venom that may poison the target.
-SKILL_2060_DESC,A cloud of foul gas hangs over the ground and may poison whoever breathes it.
-SKILL_2061_DESC,Tears into the target with claws dripping with venom. It is very likely poisoned.
-SKILL_2062_DESC,Exhales a sickly haze around itself. Everyone in it is very likely poisoned.
-SKILL_2063_DESC,A stream of acid that eats through armor and flesh.
-SKILL_2064_DESC,Spreads a plague across an area. Everyone in it is very likely poisoned.
-SKILL_2065_DESC,"Focuses light into a single, searing beam."
-SKILL_2066_DESC,A strike blessed with holy light. The unnatural fear it.
-SKILL_2067_DESC,"Consecrates the ground. Only the undead and demons on it are hurt, and they often catch fire."
-SKILL_2068_DESC,A heavy blow that falls like a verdict.
-SKILL_2069_DESC,A ring of holy light bursts out from the caster.
-SKILL_2070_DESC,A ray of pure light that burns away the unnatural. The undead fear it most.
-SKILL_2071_DESC,"A pillar of light erupts and sears everything in it, the undead and demons worst of all."
-SKILL_2072_DESC,A bolt of living darkness that chills the soul.
-SKILL_2073_DESC,Rakes the target with claws made of shadow.
-SKILL_2074_DESC,Darkness pools on the ground and gnaws at anyone inside.
-SKILL_2075_DESC,A wave of darkness rolls out and swallows the light.
-SKILL_2076_DESC,"For a moment the light goes out, and then the blow lands."
-SKILL_2077_DESC,A spear of darkness pulled from somewhere far below.
-SKILL_2078_DESC,Night falls on an area. Everything in it is hurt and blinded while it lasts.
-SKILL_2079_DESC,Hurls a fragment of spirit at the target. It passes through armor as if it were not there.
-SKILL_2080_DESC,A cold touch from a hand that is not quite there.
-SKILL_2081_DESC,Restless spirits cling to an area and claw at the living.
-SKILL_2082_DESC,A burst of spirit energy that tears at everyone close by.
-SKILL_2083_DESC,"Rushes through the target. Its body passes, the pain stays."
-SKILL_2084_DESC,Tears at the target's spirit and rips away some of its mana.
-SKILL_2085_DESC,Reaches for every soul in an area. The caster heals for part of what it takes.
-SKILL_2086_DESC,Flings a sharp splinter of bone.
-SKILL_2087_DESC,"Grabs with a cold, rotting hand. Now and then the wound festers into poison."
-SKILL_2088_DESC,A bolt of grave energy that withers what it touches.
-SKILL_2089_DESC,"Rot spreads across the ground. Whatever stands in it may sicken, and heals do it only half the good."
-SKILL_2090_DESC,A blow with a club of fused bones.
-SKILL_2091_DESC,"Pulls the life out of the target, one heartbeat at a time."
-SKILL_2092_DESC,The dead rise for a moment and drag the living down with them.
-SKILL_2093_DESC,"Licks its own wounds. Not much, but it keeps a young bestia going."
-SKILL_2094_DESC,Knits its own flesh together over the next seconds.
-SKILL_2095_DESC,"Heals a friend and washes out poison, wounds, fire, sickness and blindness."
-SKILL_2096_DESC,A long howl that makes its blood run hot. It hits harder for a while.
-SKILL_2097_DESC,Hits harder and shrugs off blows for a while. Afterwards it is worn out for a few seconds.
-SKILL_2098_DESC,Blesses a friend's weapon. Its plain blows hit as Holy for a while.
-SKILL_2099_DESC,A wind at its back makes every step and every swing quicker.
-SKILL_2100_DESC,A roar that makes every friend within ten tiles hit harder.
-SKILL_2101_DESC,For a while every blow heals it by half the damage it deals.
-SKILL_2102_DESC,Drops all defence for raw strength and quicker swings.
-SKILL_2103_DESC,A low growl that makes every foe close by hit softer.
-SKILL_2104_DESC,A piercing screech that throws off the aim of every foe close by.
-SKILL_2105_DESC,Bites at the target's legs. Its swings come much slower for a while.
-SKILL_2106_DESC,"Turns a 5×5 patch into a mire. Whoever stands in it is clumsy, slow and loses any haste."
-SKILL_2107_DESC,"The target starts turning to stone. If nothing cures it within ten seconds, it is stone for thirty."
-SKILL_2108_DESC,A roar so fierce that foes close by may run away in fear.
-SKILL_2109_DESC,"Ages the target's body by years: less health, less vitality, slower healing."
-SKILL_2137_DESC,"Snuffles through the undergrowth and turns up grain, berries or herbs at its feet. Works once every five minutes."
-SKILL_2138_DESC,"Shakes out a fleece of wool, and sometimes a tuft of soft fur. Works once every ten minutes."
-SKILL_2139_DESC,"Digs where it smells something buried: clay, and now and then a rough gem."
-SKILL_2140_DESC,"Picks the herbs it knows are good to eat, and a few you would not have known about."
-SKILL_2141_DESC,Spins a spool of fine silk thread for tailors.
-SKILL_2142_DESC,"Raids a wild hive and brings back a dripping honeycomb, stings and all."
-SKILL_2143_DESC,Breaks a lump of ore out of the nearest rock. It never asks which rock is yours.
-SKILL_2144_DESC,Tears a young tree out by its roots for firewood or timber.
-SKILL_2145_DESC,Wobbles until a blob of jelly drips off. It does not seem to mind.
-SKILL_2146_DESC,Scrapes the salt that dries on its hide after a swim in the sea.
-SKILL_2147_DESC,"Huddles up against a friend. For five minutes and more, the cold has to be 15 °C colder before it hurts them."
-SKILL_2148_DESC,"Wraps a friend in cool mist. For five minutes and more, the heat has to be 15 °C hotter before it hurts them."
-SKILL_2149_DESC,"Puts the wind at a friend's back, so they run faster for a while."
-SKILL_2150_DESC,"Blessing 5 on a friend: more strength, dexterity and intelligence for a while."
-SKILL_2151_DESC,"Puts its nose to the ground and reads the tracks there: who passed, how many and how long ago."
-SKILL_2152_DESC,Circles above and reads the tracks below from the air.
-SKILL_2153_DESC,Splashes around with all its might. Nothing happens. Nothing ever happens.
-SKILL_2154_DESC,"Laughs out loud. Everyone nearby hears it, and nobody likes it."
-SKILL_2155_DESC,Makes rude faces and noises at whoever is looking.
-SKILL_2156_DESC,Wails in grief. It frightens nobody it is fond of.
-SKILL_2157_DESC,"Announces the doom of everyone nearby, at length. The doom never quite arrives."
-SKILL_2110_DESC,A shard of ice that does little harm but often freezes the target solid.
-SKILL_2111_DESC,A burst of frost around the caster that may freeze everyone close by.
-SKILL_2112_DESC,"Only for the undead: it may destroy one outright, else it burns with holy light. Bosses are never destroyed."
-SKILL_2113_DESC,"While the caster holds the spell, holy light strikes the area again and again. It hurts only the undead, ghosts and demons. Uses up a mana crystal."
-SKILL_2114_DESC,Bends a wild undead to fight its own kind for a while. Bosses and the much stronger resist.
-SKILL_2115_DESC,"Takes a quarter of the target's health, whatever its guard. A boss loses a twentieth."
-SKILL_2116_DESC,Only while berserk and with half its mana: pours all of it into one devastating blow. Afterwards the mana does not come back for five minutes.
-SKILL_2117_DESC,Heals a friend for a huge amount.
-SKILL_2118_DESC,Heals every friend in a small circle.
-SKILL_2119_DESC,Hallows a large patch of ground that heals every friend in it for ten seconds. Uses up a mana crystal.
-SKILL_2120_DESC,"A friend turns single-target skills back on their caster, a few times."
-SKILL_2121_DESC,Wraps a friend in plates of bone that soak up the next few blows. Uses up a bone shard.
-SKILL_2122_DESC,Its hide turns acid. Weapons that hit it wear down.
-SKILL_2123_DESC,A friend's weapon burns: its plain blows hit as Fire.
-SKILL_2124_DESC,A friend's weapon freezes over: its plain blows hit as Water.
-SKILL_2125_DESC,A friend's weapon grows heavy as stone: its plain blows hit as Earth.
-SKILL_2126_DESC,A friend's weapon crackles: its plain blows hit as Wind.
-SKILL_2127_DESC,A friend is wrapped in fire: hits on it are weighed as against Fire.
-SKILL_2128_DESC,A friend is wrapped in frost: hits on it are weighed as against Water.
-SKILL_2129_DESC,A friend is wrapped in stone: hits on it are weighed as against Earth.
-SKILL_2130_DESC,A friend is wrapped in wind: hits on it are weighed as against Wind.
-SKILL_2131_DESC,A 3×3 wall of wind for ten seconds. Shots and arrows at anyone inside miss.
-SKILL_2132_DESC,Muddles the target's head. It may walk the wrong way for a while.
-SKILL_2133_DESC,Strips the target of its buffs.
-SKILL_2134_DESC,"Knocks the weapon out of the target's hand, and it stays empty for a while. A wild bestia hits softer instead."
-SKILL_2135_DESC,Tears the target's armour off. Nothing can be worn in its place for a while.
-SKILL_2136_DESC,A blow with acid on its claws. The target's weapon and armour lose a good part of their durability.
-SKILL_2158_DESC,"Blessing 10 on a friend: much more strength, dexterity and intelligence for a while."
-SKILL_2159_DESC,"Senses masters and their bestia within fifteen tiles, hidden ones too, and marks them on the map for thirty seconds."
-SKILL_2160_DESC,"Digs in out of sight. It cannot move, but area attacks pass over it. Staying hidden costs mana, and any action gives it away."
-SKILL_2161_DESC,"Moves unseen and slower. Any blow, an area one too, gives it away. Staying hidden costs mana."
+Level 5 only searches further",
+SKILL_41_NAME,Sprint,
 SKILL_41_DESC,"A burst of speed for when walking away is not fast enough - the first escape every
 wanderer learns, and the one they never stop using.
 
@@ -485,24 +300,28 @@ skill. Cooldown 30s.
 
 Lv.1 `+30%` movement speed
 Lv.2 `+40%` movement speed
-Lv.3 `+50%` movement speed"
+Lv.3 `+50%` movement speed",
+SKILL_42_NAME,Call Bestia,
 SKILL_42_DESC,"A whistle every Bestia learns to answer. Calls your Bestias back from wherever they
 wandered off to.
 
 Every Bestia you own that is out in the world, and not in storage, appears next to you
 when the channel ends. Taking damage breaks the channel. A Bestia that is fighting does
-not answer. Cooldown 5min."
+not answer. Cooldown 5min.",
+SKILL_43_NAME,Resource Sense,
 SKILL_43_DESC,"An instinct for the direction and distance of nearby physical resources - ore veins,
 herb patches, timber stands and game trails - long before they come into view. Each
 cast points to the nearest resources of every kind within reach. Cooldown 60s.
 
 `+1 km/lv` detection distance
-`+10%/lv` detection accuracy"
+`+10%/lv` detection accuracy",
+SKILL_44_NAME,Bloodline Study,
 SKILL_44_DESC,"Knowing which pair of Bestia is worth putting in a Breeder, and why the last clutch came
 out the way it did. Applies to every Breeder the master owns.
 
 `-5%/lv` breeding and hatch time, within the same 50% floor as upgrades and feed
-Level 4 draws a fourth dominant IV per clutch"
+Level 4 draws a fourth dominant IV per clutch",
+SKILL_45_NAME,Magic Sense,
 SKILL_45_DESC,"A prickle at the back of the mind that flags mana at work nearby, and picks apart what
 spell an item or entity carries bound to it. Each cast sweeps the area once. Local mana
 concentration widens the range in a mana-rich region and shrinks it in a drained one.
@@ -513,89 +332,107 @@ Lv.1 shows that something nearby carries mana
 Lv.2 shows the direction and rough strength of each source
 Lv.3 shows the element of the mana
 Lv.4 shows the exact spell bound to an item or place
-Lv.5 shows who bound it, and what trigger a Spell Binding waits for"
+Lv.5 shows who bound it, and what trigger a Spell Binding waits for",
+SKILL_46_NAME,Sense,
 SKILL_46_DESC,"Cast on a monster to read what mana and instinct alone can tell about it. Reveals its
-status values, element, HP and mana. Cooldown 3s."
+status values, element, HP and mana. Cooldown 3s.",
+SKILL_47_NAME,Ruwach,
 SKILL_47_DESC,"A pulse of second sight that peels back concealment. For 10s, hiding Bestia and
 cloaked Assassins within 10m of the caster stand out for what they are.
-Detection resistance does not help against it. Cooldown 10s."
+Detection resistance does not help against it. Cooldown 10s.",
+SKILL_48_NAME,Observation,
 SKILL_48_DESC,"The Scholar's ear to the ground - a sense for the direction and distance of world-changing
 events long before word of them travels. Only works at an Observation Outpost. Level 1
 lets you build one from an outpost kit. A rift is felt three times further. Cooldown 60s.
 
 `+1 km/lv` detection distance around the outpost; each level tells more: direction, near or
-far, the distance and the kind, how far along, and what exactly and when"
+far, the distance and the kind, how far along, and what exactly and when",
+SKILL_49_NAME,Founder,
 SKILL_49_DESC,"The founding rite that plants a city sign in the ground and calls a settlement into being
-around it. Only one settlement can be active at a time. Cooldown 24h."
+around it. Only one settlement can be active at a time. Cooldown 24h.",
+SKILL_50_NAME,Scavenger,
 SKILL_50_DESC,"A scrapper's eye for what's still worth keeping - coaxes more usable components out of
 anything broken down for parts.
 
-`+10%/lv` recycle success chance"
+`+10%/lv` recycle success chance",
+SKILL_51_NAME,Minting,
 SKILL_51_DESC,"The final step between a fistful of raw gold and coin that actually spends. Allows the
 master to mint gold bars into gold coins. The gold a mint does not recover goes back to
 the world reserve.
 
 Level 1 enables you to place a Mint
-`60%` of a bar's gold becomes coin at Lv.1, `+10%/lv`, all of it at max rank"
+`60%` of a bar's gold becomes coin at Lv.1, `+10%/lv`, all of it at max rank",
+SKILL_52_NAME,Trade Post Owner,
 SKILL_52_DESC,"Builds an auction house where other citizens can buy and sell their wares, turning any
 settlement into a proper marketplace. Only one auction house can stand in a settlement.
 
 `+1/lv` auction houses the master may run
-`+5%/lv` highest owner fee"
+`+5%/lv` highest owner fee",
+SKILL_53_NAME,Trade Agreement,
 SKILL_53_DESC,"Weaves this Trader's auction house into those of other consenting players, merging their
 listings into a single, wider marketplace. To be linked, the other player needs at least
 level 1 of this skill too. Cooldown 60s.
 
-`+1/lv` linked players"
+`+1/lv` linked players",
+SKILL_54_NAME,Honorable Citizen,
 SKILL_54_DESC,"A quiet ledger of who's been caught with sticky fingers. Whoever takes the goods of this
 Trader's fallen chests, stations, mint or auction house till, or of a parcel the Trader sent,
 loses more honor than they otherwise would.
 
-`+20%/lv` honor penalty for robbers"
+`+20%/lv` honor penalty for robbers",
+SKILL_55_NAME,Spell Training,
 SKILL_55_DESC,"Trains a spell from a scroll into a Bestia's memory, the first step of every Sage's
 education. Consumes the scroll, also when the training fails. The base chance depends on the
 level of the spell, as with Spell Inscription.
 
-`+10%/lv` success chance"
+`+10%/lv` success chance",
+SKILL_56_NAME,Free Cast,
 SKILL_56_DESC,"Trains a Sage to keep moving through an incantation instead of rooting to the spot.
 
 `+20%/lv` movement speed kept while casting, all of it at max rank
-`+10%/lv` resistance against a hit breaking the cast"
+`+10%/lv` resistance against a hit breaking the cast",
+SKILL_57_NAME,Scry,
 SKILL_57_DESC,"Casts a Sage's sight far beyond their own eyes, scouting distant ground and the resources
 hiding on it before ever setting foot there. Works on any charted location, or where a party
 member stands. A far spot drifts off target. The body stays in a trance, and any step, act or
 hit calls the sight back. The sight lasts 20s. Cooldown 60s.
 
-`+20m/lv` view radius"
+`+20m/lv` view radius",
+SKILL_58_NAME,Dispel,
 SKILL_58_DESC,"Unravels every magical effect clinging to a target in a single word, undoing buffs and
 curses alike. The target's soft magic defense lowers the chance. Consumes a Yellow Mana
 Crystal. Cooldown 15s.
 
-`50% + 10%/lv` base success chance"
+`50% + 10%/lv` base success chance",
+SKILL_59_NAME,Magic Rod,
 SKILL_59_DESC,"A reactive ward raised at a gesture. The next single-target spell to strike the caster is
 caught and unravelled instead of landing, its energy siphoned back as mana. Area spells wash
 straight over it. Cooldown 20s.
 
 `+25%/lv` of the spell's cost recovered as mana, from 50% at Lv.1
-`+5s/lv` ward duration, from 10s at Lv.1"
+`+5s/lv` ward duration, from 10s at Lv.1",
+SKILL_60_NAME,Mana Drain,
 SKILL_60_DESC,"Opens a slow siphon on the mana of everything hostile standing too close, pulling it
 steadily into the Sage's own reserves. Each second drains a share of each target's max mana.
 Cooldown 15s.
 
 `+2m/lv` range
 `+1%/lv` max mana drained per second
-`+10s/lv` duration"
+`+10s/lv` duration",
+SKILL_61_NAME,Land Protector,
 SKILL_61_DESC,"Consecrates a patch of ground against hostile magic. While it holds, no area-of-effect or
 ground-targeted spell can take root inside its bounds - friend and foe alike. Cooldown 40s.
 
 `+1m/lv` radius, from 3m at Lv.1
-`+10s/lv` duration, from 15s at Lv.1"
+`+10s/lv` duration, from 15s at Lv.1",
+SKILL_62_NAME,Spell Inscription,
 SKILL_62_DESC,"Extracts an attack from the memory of a Bestia onto a scroll, which can then either trigger
 the attack once or teach it to another Bestia. The extraction can destroy the Bestia's mind
 and kill it. The base chance depends on the level of the attack. Consumes a Blank Spell
 Scroll, also when the extraction fails.
 
-`+10%/lv` success chance"
+`+10%/lv` success chance",
+SKILL_63_NAME,Spell Binding,
 SKILL_63_DESC,"Binds the attack on a spell scroll to a spot or an item and ties it to a trigger, giving
 rise to enchanted artifacts, standing alarms and hidden traps alike. It fires once and
 tells you who set it off. Only Magic Sense finds it. The scroll is spent.
@@ -604,218 +441,265 @@ tells you who set it off. Only Magic Sense finds it. The scroll is spent.
 `+20/lv` highest attack level, any at Lv.5
 Lv.1 steps on it, Lv.2 comes near, Lv.3 after a delay
 Lv.4 items: holder is struck, holder strikes
-Lv.5 items: holder's HP gets low, a stranger picks it up"
+Lv.5 items: holder's HP gets low, a stranger picks it up",
+SKILL_64_NAME,Teleport,
 SKILL_64_DESC,"Moves the caster and their Bestias close by. Consumes a Teleport Rune. A teleported entity
 cannot teleport again for 5min. Cooldown 30s.
 
 Lv.1 a random spot within 150m
-Lv.2 the home settlement"
+Lv.2 the home settlement",
+SKILL_65_NAME,Warp Portal,
 SKILL_65_DESC,"The Sage's capstone. Tears a standing hole that anyone can walk through, in both
 directions, for 30s. Consumes a Portal Rune. Cooldown 120s.
 
-`+2/lv` users who may pass"
+`+2/lv` users who may pass",
+SKILL_66_NAME,Endow,
 SKILL_66_DESC,"Temporarily infuses an ally's weapon with fire, water, wind or earth; the caster picks the
 element when casting. The weapon takes on the element, and the bonus damage comes on top.
 Consumes a Blue Mana Crystal. Cooldown 5s.
 
 `+60s/lv` duration
-`+5%/lv` bonus damage of the element"
+`+5%/lv` bonus damage of the element",
+SKILL_67_NAME,Suffragium,
 SKILL_67_DESC,"A murmured rite that lightens the burden of spellcasting. Applies to the next spell the
 target casts within 30s. Cooldown 20s.
 
-`-30%` cast time"
+`-30%` cast time",
+SKILL_68_NAME,Gloria,
 SKILL_68_DESC,"A quiet benediction that lets a crafter's hands find the better cut. Every item the party
 starts crafting while it holds rolls its random stats with better odds. Lasts 90s.
 Cooldown 30s.
 
-`+15%` chance for every random stat slot and socket"
+`+15%` chance for every random stat slot and socket",
+SKILL_69_NAME,Status Recovery,
 SKILL_69_DESC,"Clears the mind of a target. Lifts Blind, Confused and Feared in a single rite. Cooldown
-10s."
+10s.",
+SKILL_70_NAME,Aqua Benedicta,
 SKILL_70_DESC,"The rite of blessing plain water into Holy Water. The Priest must stand in water and fills
-one Empty Bottle. Cast 3s, cooldown 5s."
+one Empty Bottle. Cast 3s, cooldown 5s.",
+SKILL_71_NAME,Increase AGI,
 SKILL_71_DESC,"Lightens a target's limbs with borrowed haste, quickening step and swing alike.
 
 `+15%` movement speed at every level
 `+2/lv` AGI, from +4 at Lv.1
 `+2%/lv` attack speed, from 1% at Lv.1
-`+40s/lv` duration, from 80s at Lv.1"
+`+40s/lv` duration, from 80s at Lv.1",
+SKILL_72_NAME,Kyrie Eleison,
 SKILL_72_DESC,"A shimmering ward that stands between a target and harm for 60s, soaking up hits until it
 gives out. Cooldown 15s.
 
 `+1/lv` hits absorbed
-`+10%/lv` of the target's max HP absorbed per hit"
+`+10%/lv` of the target's max HP absorbed per hit",
+SKILL_73_NAME,Pneuma,
 SKILL_73_DESC,"Lays a veil of still air 3m wide over the ground for 20s. Anything standing in it, friend
-or foe, cannot be hit by arrows, bolts or thrown weapons. Cooldown 10s."
+or foe, cannot be hit by arrows, bolts or thrown weapons. Cooldown 10s.",
+SKILL_74_NAME,Signum Crucis,
 SKILL_74_DESC,"Burns a sigil onto a target that pries its guard open, and bites hardest into Demons and
 the Undead. Cooldown 8s.
 
 `-10%/lv` physical DEF
 `-10%/lv` more against Demon and Undead
-`+15s/lv` duration, from 30s at Lv.1"
+`+15s/lv` duration, from 30s at Lv.1",
+SKILL_75_NAME,Holy Light,
 SKILL_75_DESC,"Condenses raw holy mana into a single searing beam of holy damage.
 
-`+10%/lv` MATK, from 110% at Lv.1"
+`+10%/lv` MATK, from 110% at Lv.1",
+SKILL_76_NAME,Demon Bane,
 SKILL_76_DESC,"Years spent studying the weak points of the unholy pay off - every strike against a Demon
 or Undead lands harder, and what they strike back with lands softer.
 
 `+5%/lv` damage against Demon and Undead Bestias
-`-6%/lv` damage taken from Demon and Undead Bestias"
+`-6%/lv` damage taken from Demon and Undead Bestias",
+SKILL_77_NAME,Aspersio,
 SKILL_77_DESC,"Anoints a weapon with Holy Water, so its strikes carry the holy element. It replaces an
 Endow. Consumes one Holy Water. Cooldown 10s.
 
-`+60s/lv` duration"
+`+60s/lv` duration",
+SKILL_78_NAME,Turn Undead,
 SKILL_78_DESC,"A judgment of pure holy mana that punches through armor. Against an Undead target it can
 end its existence outright, more likely the more it is wounded. The damage is that of a Holy
 Light of the same level. Cooldown 5s.
 
-`+16%/lv` base chance to destroy an Undead, from 8% at Lv.1"
+`+16%/lv` base chance to destroy an Undead, from 8% at Lv.1",
+SKILL_79_NAME,Lex Aeterna,
 SKILL_79_DESC,"Marks a single target so that the very next hit it takes lands twice as hard. The mark
-lasts 20s. Cooldown 15s."
+lasts 20s. Cooldown 15s.",
+SKILL_80_NAME,Magnificat,
 SKILL_80_DESC,"A hymn of thanksgiving that quickens the natural recovery of the party for 90s. Cooldown
 60s.
 
-`+10%/lv` HP and mana regeneration"
+`+10%/lv` HP and mana regeneration",
+SKILL_81_NAME,Magnus Exorcismus,
 SKILL_81_DESC,"A pillar of holy mana erupts 7m wide around the target spot. For 15s a holy wave sears
 every foe caught in it every 3s, and Demons and the Undead worst of all. Cooldown 30s.
 
 `+15%/lv` MATK per wave, from 115% at Lv.1
-`+10%/lv` extra against Demon and Undead"
+`+10%/lv` extra against Demon and Undead",
+SKILL_82_NAME,Sanctuary,
 SKILL_82_DESC,"Consecrates a patch of ground 5m wide for 30s. Every second it heals allies standing in
 it, and burns Demons and the Undead for the same share of the Priest's own max HP.
 Cooldown 30s.
 
-`+5%/lv` max HP healed per second"
+`+5%/lv` max HP healed per second",
+SKILL_83_NAME,Resurrection,
 SKILL_83_DESC,"Calls a fallen Bestia or Master back over the threshold with 30% of their HP. Can not be
-used on the caster. Cooldown 10min."
+used on the caster. Cooldown 10min.",
+SKILL_84_NAME,Endure,
 SKILL_84_DESC,"A warrior's steadied breath - the body keeps mending itself even in the thick of a fight.
-HP and mana regeneration does not stop during combat."
+HP and mana regeneration does not stop during combat.",
+SKILL_85_NAME,Iron Skin,
 SKILL_85_DESC,"Hide toughened by nothing more than sheer stubbornness. Unlike Magic Armor it costs no
 mana, but the reduction is more modest.
 
-`-3%/lv` physical damage taken"
+`-3%/lv` physical damage taken",
+SKILL_86_NAME,Magic Armor,
 SKILL_86_DESC,"A shimmering ward of raw mana wrapped around the caster for 5min, turning aside blade and
 spell alike. Each hit costs 2% of the current mana, and the ward ends when mana drops
 below 20%. Cooldown 10s.
 
-`-10%/lv` damage taken"
+`-10%/lv` damage taken",
+SKILL_87_NAME,Ice Bolt,
 SKILL_87_DESC,"A shard of hardened cold flung at a single target - the water-elemental counterpart to
 Fire Bolt.
 
 `+20%/lv` MATK
-`-0.2s/lv` cast time"
+`-0.2s/lv` cast time",
+SKILL_88_NAME,Thunder Bolt,
 SKILL_88_DESC,"A crack of lightning called down onto a single target - the wind-elemental counterpart to
 Fire Bolt.
 
 `+20%/lv` MATK
-`-0.2s/lv` cast time"
+`-0.2s/lv` cast time",
+SKILL_89_NAME,Earth Spike,
 SKILL_89_DESC,"A jagged spar of stone erupts beneath a single target - the earth-elemental counterpart to
 Fire Bolt.
 
 `+20%/lv` MATK
-`-0.2s/lv` cast time"
+`-0.2s/lv` cast time",
+SKILL_90_NAME,Arcane Mastery,
 SKILL_90_DESC,"A deeper communion with raw mana beyond the elements, sharpening the spells that draw on
 it: Soul Break's damage and the magic attack Mindbreak gives.
 
-`+10%/lv` raw-mana power, from 5% at Lv.1"
+`+10%/lv` raw-mana power, from 5% at Lv.1",
+SKILL_91_NAME,Safety Wall,
 SKILL_91_DESC,"Conjures a barrier of solidified mana on one tile. It shields every ally standing on it
 from melee strikes and projectiles until it has absorbed enough hits or its time runs out.
 Spells pass through. Cooldown 10s.
 
 `+4/lv` hits absorbed, from 2 at Lv.1
-`+16s/lv` duration, from 20s at Lv.1"
+`+16s/lv` duration, from 20s at Lv.1",
+SKILL_92_NAME,Stone Curse,
 SKILL_92_DESC,"Encases a target in stone. It applies Stoning, which turns into Stone after 10s unless it
 is cured first. Consumes a Red Mana Crystal. Cooldown 15s.
 
 `+20%/lv` chance, from 20% at Lv.1
-`+15s/lv` Stone duration, from 15s at Lv.1"
+`+15s/lv` Stone duration, from 15s at Lv.1",
+SKILL_93_NAME,Suppress Magic,
 SKILL_93_DESC,"A ward of counter-mana thrown over a target mid-incantation. If it takes hold, it breaks
 the spell being woven and leaves the target Silenced. Cooldown 20s.
 
 `+20%/lv` chance, from 20% at Lv.1
-`+2s/lv` silence, from 3s at Lv.1"
+`+2s/lv` silence, from 3s at Lv.1",
+SKILL_94_NAME,Fire Wall,
 SKILL_94_DESC,"Conjures a wall of roaring flame three tiles long for 20s, across the line of the cast.
 Twice a second it burns every foe on it and shoves it back the way it came. Cooldown 10s.
 
 `+20%/lv` MATK per tick, from 110% at Lv.1
-`+1m/lv` knockback, from 1m at Lv.1"
+`+1m/lv` knockback, from 1m at Lv.1",
+SKILL_95_NAME,Meteor Storm,
 SKILL_95_DESC,"Calls down a rain of blazing meteors onto a 7m area for 10s. Each one falls at random
 and burns every foe within 3m of where it lands. Cooldown 30s.
 
 `+20%/lv` MATK per meteor, from 110% at Lv.1
-`+2/lv` meteors, from 3 at Lv.1"
+`+2/lv` meteors, from 3 at Lv.1",
+SKILL_96_NAME,Storm Gust,
 SKILL_96_DESC,"A freezing gale that batters a 9m area with a wave of ice every second for 10s. Each wave
 can freeze the foes it hits. Cooldown 25s.
 
 `+16%/lv` MATK per wave, from 108% at Lv.1
-`+10%/lv` freeze chance per wave, from 5% at Lv.1"
+`+10%/lv` freeze chance per wave, from 5% at Lv.1",
+SKILL_97_NAME,Frost Nova,
 SKILL_97_DESC,"A burst of subzero cold erupts outward from the caster. It does no harm, but may freeze
 every foe it reaches. Cooldown 15s.
 
 `+2m/lv` radius, from 2m at Lv.1
-`+20%/lv` freeze chance, from 15% at Lv.1"
+`+20%/lv` freeze chance, from 15% at Lv.1",
+SKILL_98_NAME,Quagmire,
 SKILL_98_DESC,"Turns a 5m patch of ground into clinging mud for 30s. It strips AGI-increasing buffs from
 the foes in it and drags down their AGI and DEX, at most 25% against Masters and their
 Bestias and 50% against wild Bestias. Cooldown 20s.
 
-`-20%/lv` AGI and DEX, from 10% at Lv.1"
+`-20%/lv` AGI and DEX, from 10% at Lv.1",
+SKILL_99_NAME,Thunder Storm,
 SKILL_99_DESC,"Wind churns into a storm overhead for 8s, calling down lightning at random across a 5m
 area. Each strike hits every foe within 1m of it. Cooldown 20s.
 
 `+20%/lv` MATK per strike, from 110% at Lv.1
-`+2/lv` strikes, from 3 at Lv.1"
+`+2/lv` strikes, from 3 at Lv.1",
+SKILL_100_NAME,Earthquake,
 SKILL_100_DESC,"Splits the ground around the caster for 8s. Every second it hits every foe standing on it.
 The ground stays split where it was cast. Cooldown 25s.
 
 `+20%/lv` MATK per tick, from 110% at Lv.1
-`+2m/lv` radius, from 2m at Lv.1"
+`+2m/lv` radius, from 2m at Lv.1",
+SKILL_101_NAME,Soul Break,
 SKILL_101_DESC,"Tears into a target with raw mana that ignores elemental resistance, ripping away part of
 its current mana. Cooldown 15s.
 
 `+40%/lv` MATK, from 20% at Lv.1
-`+10%/lv` of the target's mana drained, from 5% at Lv.1"
+`+10%/lv` of the target's mana drained, from 5% at Lv.1",
+SKILL_102_NAME,Mindbreak,
 SKILL_102_DESC,"Channels so much raw magic through one of the master's own Bestias for 60s that its armor
 is the first thing to give: magic attack rises and soft magic defense falls. Arcane Mastery
 raises the magic attack it gives. Cooldown 60s.
 
 `+40%/lv` MATK, from 20% at Lv.1
-`-40%/lv` SMDEF, from 20% at Lv.1"
+`-40%/lv` SMDEF, from 20% at Lv.1",
+SKILL_103_NAME,Strip Equipment,
 SKILL_103_DESC,"Knocks a random piece of equipment off the target and keeps its slot empty for a while.
 Accessories cannot be stripped. Stripping a dual wielder's weapon or shield takes both
 weapons. A monster with no gear loses 25% of its ATK or DEF for that time instead. Fails
 against Equipment Coating. Cooldown 12s.
 
 `+10%/lv` strip chance, from 20% at Lv.1
-`+5s/lv` slot blocked"
+`+5s/lv` slot blocked",
+SKILL_104_NAME,Dual Wield,
 SKILL_104_DESC,"Lets the Assassin carry a one-handed weapon in each hand. Without this skill no master can
 hold a weapon in the left hand. The off-hand weapon strikes after every swing that lands,
 always for less, and swings come slower.
 
 `+10%/lv` off-hand damage, from 30% at Lv.1
-`-5%/lv` attack speed penalty, from 25% at Lv.1"
+`-5%/lv` attack speed penalty, from 25% at Lv.1",
+SKILL_105_NAME,Equipment Coating,
 SKILL_105_DESC,"A thin, oiled coating worked into everything the Assassin wears, for 10min. While it holds,
 Strip Equipment cannot take any coated piece.
 
-`-40%/lv` durability wear of the coated equipment, from 20% at Lv.1"
+`-40%/lv` durability wear of the coated equipment, from 20% at Lv.1",
+SKILL_106_NAME,Hide,
 SKILL_106_DESC,"Drops the Assassin flat against whatever cover is at hand. Nothing hostile can see them
 while they stay put. Breaks on moving, attacking or casting; recast to come out. Ruwach
 always reveals. Cooldown 5s.
 
 `-0.5/lv` mana drain per second, from 3 at Lv.1
-`+10%/lv` detection resistance"
+`+10%/lv` detection resistance",
+SKILL_107_NAME,Cloak,
 SKILL_107_DESC,"What Hide is for standing still, Cloak is for walking. Still breaks on attacking or
 casting; recast to come out. Ruwach strips it outright. Cooldown 8s.
 
 `+20%/lv` movement speed kept, from 50% at Lv.1
-`-1/lv` mana drain per second, from 6 at Lv.1"
+`-1/lv` mana drain per second, from 6 at Lv.1",
+SKILL_108_NAME,Poison Research,
 SKILL_108_DESC,"A long, unhealthy familiarity with everything that should not be swallowed.
 
 `+20%/lv` damage of the poison the Assassin's own blade leaves
-`+10%/lv` resistance to being poisoned"
+`+10%/lv` resistance to being poisoned",
+SKILL_109_NAME,Enchant Poison,
 SKILL_109_DESC,"Works a brewed poison into the edge of your own or an ally's weapon for 5min, so every
 swing that lands can leave it behind. Consumes one poison, such as Basic Poison. The poison
 decides how hard it bites.
 
-`+5%/lv` poison chance per hit"
+`+5%/lv` poison chance per hit",
+SKILL_110_NAME,Plagiarism,
 SKILL_110_DESC,"When an enemy spell strikes the Assassin, they may memorize it well enough to cast it back
 once. Bestia attacks can be copied too. Casting the copy consumes it, and a new copy
 overwrites the old one. A master's spell counts 10 attack levels per skill level and is
@@ -823,348 +707,809 @@ copied at the cap when it is above it; a bestia attack above the cap is not copi
 
 `+10%/lv` copy chance
 `+20/lv` highest attack level copied, 100+ at max rank
-Lv.5 a new copy no longer overwrites the old one"
+Lv.5 a new copy no longer overwrites the old one",
+SKILL_111_NAME,Backstab,
 SKILL_111_DESC,"A blade driven in from behind. Only works from Hide or Cloak, and only from behind the
 target. The strike ends the hiding. Cooldown 8s.
 
-`+50%/lv` ATK, from 200% at Lv.1"
+`+50%/lv` ATK, from 200% at Lv.1",
+SKILL_112_NAME,Gut Punch,
 SKILL_112_DESC,"A short, vicious blow below the ribs that leaves the target stunned and gasping. A boss
 recovers twice as fast. Cooldown 30s.
 
-`+1s/lv` stun, from 4s at Lv.1"
+`+1s/lv` stun, from 4s at Lv.1",
+SKILL_113_NAME,Sonic Blow,
 SKILL_113_DESC,"Eight weapon blows in a heartbeat. With a weapon in each hand, every second blow comes
 from the left. Cooldown 5s.
 
-`+40%/lv` ATK over all eight hits, from 340% at Lv.1"
+`+40%/lv` ATK over all eight hits, from 340% at Lv.1",
+SKILL_114_NAME,Shadow Step,
 SKILL_114_DESC,"Slips through the shadows to stand right behind a target, still hidden, so a Backstab can
 follow. Only from Hide or Cloak. Cooldown 20s.
 
-`+2m/lv` range, from 4m at Lv.1"
+`+2m/lv` range, from 4m at Lv.1",
+SKILL_115_NAME,Heavy Weapon Mastery,
 SKILL_115_DESC,"Years spent drilling with sword, axe, mace and spear until the weight stops mattering. Counts
 for swords, greatswords, axes, greataxes, maces, hammers, spears and polearms.
 
-`+3/lv` ATK"
+`+3/lv` ATK",
+SKILL_116_NAME,Heavy Armor Mastery,
 SKILL_116_DESC,"Teaches the body to carry plate and mail, complementing the protection of Iron Skin. Counts
 every worn piece of heavy armor, a heavy shield too.
 
-`+2/lv` hard DEF for each heavy piece"
+`+2/lv` hard DEF for each heavy piece",
+SKILL_117_NAME,Provoke,
 SKILL_117_DESC,"A shout or a slammed shield that forces a monster or a Bestia, wild or owned, to attack
 only the Knight, even one that would never pick a fight. It has no effect on masters. A
 newer provoke takes the target from whoever provoked it before. Cooldown 10s.
 
-`3s + 1s/lv` duration"
+`3s + 1s/lv` duration",
+SKILL_118_NAME,Shield Wall,
 SKILL_118_DESC,"Plants the Knight's feet and raises their shield into a proper wall. Needs a shield, and
 drops with it. Toggle: cast it again to lower the wall at no cost. The cut adds to Iron
 Skin. Cooldown 15s.
 
 `-5%/lv` physical damage taken, from 15% at Lv.1
 `-50%` movement speed at Lv.1, `-40%` at Lv.2, `-30%` from Lv.3
-Lv.5 returns 10% of the blocked damage to the attacker"
+Lv.5 returns 10% of the blocked damage to the attacker",
+SKILL_119_NAME,Bash,
 SKILL_119_DESC,"A single committed swing that trades finesse for raw impact, with a chance to stun what it
 lands on for 1s. The chance adds to the stun chance of the Knight's gear. Cooldown 6s.
 
 `+20%/lv` bonus damage
-`+5%/lv` stun chance"
+`+5%/lv` stun chance",
+SKILL_120_NAME,Auto Guard,
 SKILL_120_DESC,"A trained reflex that raises the shield on its own the instant a blow lands, sometimes fast
 enough to stop it cold. Needs a shield. A spell cannot be blocked.
 
-`+4%/lv` chance to block a hit fully"
+`+4%/lv` chance to block a hit fully",
+SKILL_121_NAME,Charge,
 SKILL_121_DESC,"Closes the distance to a target in sight in an instant, weapon first. The impact deals 150%
 ATK and provokes the target for 3s. Ground the Knight cannot step onto stops the dash short,
 and then nothing is struck.
 
-`15s - 0.5s/lv` cooldown"
+`15s - 0.5s/lv` cooldown",
+SKILL_122_NAME,Juggernaut,
 SKILL_122_DESC,"The Knight's capstone. For a short time the line between wall and weapon stops meaning
 anything: +20% DEF and +20% ATK.
 
 Lv.1 10s, cooldown 120s
 Lv.2 15s, and immune to stun and knockback
-Lv.3 15s, cooldown 90s, and a hit fully blocked by Auto Guard refreshes the duration"
+Lv.3 15s, cooldown 90s, and a hit fully blocked by Auto Guard refreshes the duration",
+SKILL_123_NAME,Tough Guy,
 SKILL_123_DESC,"A Brawler's conditioning - stamina holds out longer under strain and comes back quicker once
 it's spent. Skills like Sprint cost less stamina, and the weather drains less.
 
 `-10%/lv` stamina cost and drain
-`+10%/lv` stamina regeneration"
+`+10%/lv` stamina regeneration",
+SKILL_124_NAME,Second Wind,
 SKILL_124_DESC,"A Brawler's answer to running on empty: dig deep once, and get back up. Restores 50% of
 the stamina at once. Cooldown 180s.
 
 Lv.2 also heals 20% HP
-Lv.3 cooldown 120s instead of 180s"
+Lv.3 cooldown 120s instead of 180s",
+SKILL_125_NAME,Unbreakable,
 SKILL_125_DESC,"The Brawler's capstone. Once per cooldown, an otherwise lethal hit leaves the master at
 1 HP instead. An icon counts the cooldown down, and a relog does not reset it. Cooldown
 10min.
 
 Lv.2 a stun lasts half as long and a knockback goes half as far while above 50% HP
-Lv.3 cooldown 6min"
+Lv.3 cooldown 6min",
+SKILL_126_NAME,Iron Fist,
 SKILL_126_DESC,"Knuckles hardened on posts, walls and the occasional jaw.
 
-`+3/lv` ATK with a fist weapon or bare hands"
+`+3/lv` ATK with a fist weapon or bare hands",
+SKILL_127_NAME,Triple Blow,
 SKILL_127_DESC,"A basic melee attack that lands may become three blows in a row, for 200% of the blow in
 all. Only the main hand rolls, once per attack.
 
-`+3%/lv` chance per basic attack"
+`+3%/lv` chance per basic attack",
+SKILL_128_NAME,Chain Combo,
 SKILL_128_DESC,"Follows a Triple Blow at once with four more hits on an enemy. Only within 1.5s after a
 Triple Blow, and once for each.
 
-`250% + 50%/lv` ATK over all hits"
+`250% + 50%/lv` ATK over all hits",
+SKILL_129_NAME,Staff Sweep,
 SKILL_129_DESC,"A wide sweep of the staff that hits every enemy within 2m and knocks back 1m each one it
 hits. Needs a staff. Cooldown 6s.
 
-`100% + 20%/lv` ATK"
+`100% + 20%/lv` ATK",
+SKILL_130_NAME,Battle Fury,
 SKILL_130_DESC,"Works the Brawler into a Berserk: +60% ATK and +30% attack speed, but no DEF at all and no
 armor against spells. Cooldown 60s.
 
-`+10s/lv` duration"
+`+10s/lv` duration",
+SKILL_131_NAME,Ultima Fist,
 SKILL_131_DESC,"Only while Berserk and with at least half the mana: pours all of it into one weapon blow of
 ATK * (4 + mana spent / 10). Afterwards the Berserk ends and Mana Sealed stops mana
 regeneration for 5min.
 
-`+10%/lv` damage"
+`+10%/lv` damage",
+SKILL_132_NAME,Rush,
 SKILL_132_DESC,"Dashes up to 6m to a target in sight and lands one basic blow on arrival. Ground the
-Brawler cannot step onto stops the dash short, and then nothing is struck. Cooldown 10s."
+Brawler cannot step onto stops the dash short, and then nothing is struck. Cooldown 10s.",
+SKILL_133_NAME,Camouflage,
 SKILL_133_DESC,"Teaches the Hunter to read the land well enough to disappear into it. Wild Bestia
 notice the master later. It does not hide the master, and tamed Bestia notice the
 master as usual.
 
-`-10%/lv` notice range of wild Bestia"
+`-10%/lv` notice range of wild Bestia",
+SKILL_134_NAME,Trailblazer,
 SKILL_134_DESC,"A Hunter's sure footing, at home where the road ends. Faster on any ground that is not
 a made road, paving, a bridge or a built floor. The master's Bestias do not gain it.
 
-`+3%/lv` walk speed off roads"
+`+3%/lv` walk speed off roads",
+SKILL_135_NAME,Hunter's Mark,
 SKILL_135_DESC,"Marks one enemy for 30s. It shows on the master's map wherever it goes, and its Hide
 and Cloak do not work against the master. A new mark ends the old one. Cooldown 10s.
 
-`+3%/lv` critical rate against the target"
+`+3%/lv` critical rate against the target",
+SKILL_136_NAME,Owl's Eye,
 SKILL_136_DESC,"Eyes trained on far and small things, until the aim follows them by itself.
 
-`+1/lv` DEX"
+`+1/lv` DEX",
+SKILL_137_NAME,Vulture's Eye,
 SKILL_137_DESC,"Patience on the draw, until the shot lands where the eye already is. Works while a bow,
 crossbow, sling or thrown weapon is in hand. With a thrown weapon, Javelin reaches farther.
 
 `+1/lv` range in tiles
-`+2/lv` HIT"
+`+2/lv` HIT",
+SKILL_138_NAME,Double Strafe,
 SKILL_138_DESC,"Needs a bow and reaches as far as the bow. Shoots two arrows at the target but takes only
 one out of the quiver.
 
-`100% + 10%/lv` ATK per arrow"
+`100% + 10%/lv` ATK per arrow",
+SKILL_139_NAME,Arrow Shower,
 SKILL_139_DESC,"Needs a bow and reaches as far as the bow. A volley that hits every enemy in a 3x3 area and
 knocks each one it hits back 1m, away from the Hunter. Takes one arrow out of the quiver.
 Cooldown 1s.
 
-`80% + 10%/lv` ATK"
+`80% + 10%/lv` ATK",
+SKILL_140_NAME,Charge Arrow,
 SKILL_140_DESC,"Needs a bow and reaches as far as the bow. One shot for 150% ATK that knocks the target
-back 6m if it hits. Takes one arrow out of the quiver. Cooldown 10s."
+back 6m if it hits. Takes one arrow out of the quiver. Cooldown 10s.",
+SKILL_141_NAME,Improve Concentration,
 SKILL_141_DESC,"The Hunter's senses, sharpened to a point. Lasts 60s. When cast, it ends Hide and Cloak on
 everyone within 3m of the master, once.
 
-`+2/lv` AGI and DEX"
+`+2/lv` AGI and DEX",
+SKILL_142_NAME,Arrow Crafting,
 SKILL_142_DESC,"Opens the crafting window with the arrow recipes. Needs no station.
 Each level adds arrows: steel and sharp at 2, fire, crystal, wind and stone at 3, silver, shadow and poison at 4,
-stun at 5."
+stun at 5.",
+SKILL_143_NAME,Instrument Mastery,
 SKILL_143_DESC,"Training with lute, flute and whip until each one is as much a weapon as an instrument.
 Works while an instrument or a whip is in hand; a bow gains nothing.
 
-`+2/lv` ATK"
+`+2/lv` ATK",
+SKILL_144_NAME,Nimble Steps,
 SKILL_144_DESC,"A Bard trusts footwork over plate and simply is not where the hit lands. Works in light
 body armor, cloth or none.
 
-`+2/lv` FLEE"
+`+2/lv` FLEE",
+SKILL_145_NAME,Hobbling Lash,
 SKILL_145_DESC,"Needs a whip. A strike at the footing that leaves the target Slowed (-20% move speed) if it
 hits. Cooldown 6s.
 
 `120% + 20%/lv` ATK
-`3s + 1s/lv` Slowed"
+`3s + 1s/lv` Slowed",
+SKILL_146_NAME,Discord Strike,
 SKILL_146_DESC,"Needs an instrument. One sharp, ugly note that hits the target as a sound wave. It flies
 like an arrow, so DEX drives it and a Pneuma stops it. Cooldown 2s.
 
-`150% + 30%/lv` ATK"
+`150% + 30%/lv` ATK",
+SKILL_147_NAME,Dissonant Chord,
 SKILL_147_DESC,"Needs an instrument. Every enemy within 3 tiles of the Bard swings slower and aims worse
 for 20s. Cooldown 20s.
 
 `-5%/lv` ASPD
-`-3%/lv` HIT"
+`-3%/lv` HIT",
+SKILL_148_NAME,Voice Training,
 SKILL_148_DESC,"A trained voice reaches further and holds a note longer, in every song the Bard plays.
 
 `+1/lv` song radius in tiles
-`+10%/lv` song duration"
+`+10%/lv` song duration",
+SKILL_149_NAME,Battle Hymn,
 SKILL_149_DESC,"A song: needs an instrument. It plays for 60s around the Bard, and everyone on the Bard's
 side within 3 tiles hears it and keeps it 5s after leaving. It stops early if the Bard puts the
 instrument away, falls or cannot cast. Cooldown 5s.
 
-`+3%/lv` ATK and MATK"
+`+3%/lv` ATK and MATK",
+SKILL_150_NAME,War March,
 SKILL_150_DESC,"A song: needs an instrument. It plays for 60s around the Bard, and everyone on the Bard's
 side within 3 tiles hears it and keeps it 5s after leaving. It stops early if the Bard puts the
 instrument away, falls or cannot cast. Cooldown 5s.
 
-`+2%/lv` movement and attack speed"
+`+2%/lv` movement and attack speed",
+SKILL_151_NAME,Mirage Dance,
 SKILL_151_DESC,"A song: needs an instrument. It plays for 60s around the Bard, and everyone on the Bard's
 side within 3 tiles hears it and keeps it 5s after leaving. It stops early if the Bard puts the
 instrument away, falls or cannot cast. Cooldown 5s.
 
-`+3/lv` FLEE"
+`+3/lv` FLEE",
+SKILL_152_NAME,Wanderer's Tune,
 SKILL_152_DESC,"A song: needs an instrument. It plays for 10min around the Bard, and everyone on the Bard's
 side within 3 tiles hears it and keeps it 5s after leaving. It stops early if the Bard puts the
 instrument away, falls or cannot cast. Cooldown 5s.
 Made for long journeys with a Bestia team.
 
-`-10%/lv` stamina drain"
+`-10%/lv` stamina drain",
+SKILL_153_NAME,Grand Performance,
 SKILL_153_DESC,"The Bard's capstone. Every song the Bard plays lands a little harder.
 
-`+10%/lv` effect of every song"
+`+10%/lv` effect of every song",
+SKILL_154_NAME,Devotion,
 SKILL_154_DESC,"Takes the hits meant for a party member, a party Bestia or one of the Knight's own Bestias.
 While it lasts, every blow and spell on the ally hits the Knight instead, as hard as it would
 have hit the ally. Poison and burns stay with the ally. It ends early when the ally moves
 more than 7m away or the Knight falls. Cooldown 30s.
 
-`+15s/lv` duration"
+`+15s/lv` duration",
+SKILL_155_NAME,Brandish Spear,
 SKILL_155_DESC,"Needs a spear or a polearm. A wide sweep that hits every enemy in a 3x3 area in front of the
 Knight, turned towards the enemy it aims at. Each hit can miss and crit on its own.
 Cooldown 4s.
 
-`+40%/lv` ATK, from 120% at Lv.1"
+`+40%/lv` ATK, from 120% at Lv.1",
+SKILL_156_NAME,Javelin,
 SKILL_156_DESC,"Needs a spear or a thrown weapon. Hurls it at an enemy up to 7 tiles away as a ranged
 attack, so Pneuma stops it. A spear comes back to hand. A thrown weapon takes one more
 from the bag, and the last one stays in hand. Cooldown 3s.
 
-`150% + 30%/lv` ATK"
+`150% + 30%/lv` ATK",
+SKILL_157_NAME,Pack Hunt,
 SKILL_157_DESC,"The Hunter's Bestias learn whom to go for. They hit the target of the master's Hunter's
 Mark harder, wherever the master stands. The master gains nothing.
 
-`+10%/lv` damage of the master's Bestias against the marked target"
+`+10%/lv` damage of the master's Bestias against the marked target",
+SKILL_158_NAME,Potion Pitcher,
 SKILL_158_DESC,"Throws a potion from the bag onto an ally up to 7 tiles away, so it works as if the ally had
 drunk it. Any health, mana or stamina potion can be thrown, and so can the cures: an Antidote, a
 Panacea, a Stone Softener. Buffs and elixirs cannot. Cooldown 1s.
 
-`+10%/lv` health, mana and stamina from the thrown potion"
+`+10%/lv` health, mana and stamina from the thrown potion",
+SKILL_159_NAME,Replanting,
 SKILL_159_DESC,"Plants a sapling in a tree stump. The new tree grows back faster than one left to nature.
 Consumes a log.
 
 `-25%/lv` regrowth time
-Lv.3 the grown tree gives one more log"
+Lv.3 the grown tree gives one more log",
+SKILL_160_NAME,Haggling,
 SKILL_160_DESC,"A Trader never pays the price on the sign. Better prices at every merchant.
 
 `-2%/lv` price when buying from a merchant
-`+2%/lv` price when selling to a merchant"
+`+2%/lv` price when selling to a merchant",
+SKILL_161_NAME,Street Stall,
 SKILL_161_DESC,"Sets up a market stall where the Trader stands. Other players buy the listed items from it.
 The stall closes when the Trader walks away or after 1h.
 
-`+2/lv` listings, from 3 at Lv.1"
+`+2/lv` listings, from 3 at Lv.1",
+SKILL_162_NAME,Blasting,
 SKILL_162_DESC,"Sets a blasting charge on the ground. 3s later it breaks every block around it and hurts every
 foe inside. The ore it breaks scatters on the ground. Consumes a Blasting Charge.
 
 `+1m/lv` radius, from 2m at Lv.1
-`+20%/lv` ATK damage, from 120% at Lv.1"
+`+20%/lv` ATK damage, from 120% at Lv.1",
+SKILL_163_NAME,Gem Lore,
 SKILL_163_DESC,"A Miner who has cut enough stones sees what a rough gem holds before the first cut. Shows
 which gem an unknown Rough Gemstone is.
 
-`+5%/lv` Gem Cutting success chance"
+`+5%/lv` Gem Cutting success chance",
+SKILL_164_NAME,Base Camp,
 SKILL_164_DESC,"Turns a campfire into a camp. Party members and their Bestias within 5m bear the weather
 better: `+-5` degrees temperature tolerance, in both directions. Only one camp per master.
 Cooldown 5min.
 
 `+30min/lv` duration
 Lv.2 +50% HP and stamina regeneration, and storms and mana storms do not reach inside
-Lv.3 party members who die respawn at the camp"
+Lv.3 party members who die respawn at the camp",
+SKILL_165_NAME,Treasure Sense,
 SKILL_165_DESC,"A Prospector's nose for what someone buried and never came back for. Senses treasure caches
 nearby. Cooldown 30s.
 
 `+20m/lv` radius, from 20m at Lv.1
 Lv.3 also how deep the cache lies
-Lv.5 also how rich it is"
+Lv.5 also how rich it is",
+SKILL_166_NAME,Echo Sounding,
 SKILL_166_DESC,"A sound pulse that marks hollow spaces nearby on the map: cave openings, hollows and buried
 chambers. Cooldown 20s.
 
 `+5m/lv` radius, from 10m at Lv.1
-Lv.3 also how deep and how large a hollow is"
+Lv.3 also how deep and how large a hollow is",
+SKILL_167_NAME,Treasure Map,
 SKILL_167_DESC,"Charts a sensed treasure cache onto a sheet of empty paper. The map is an item that can be
 traded or sold, so whoever holds it can dig the cache up.
 
-`-25m/lv` uncertainty of the marked spot, exact at max rank"
+`-25m/lv` uncertainty of the marked spot, exact at max rank",
+SKILL_168_NAME,Excavation,
 SKILL_168_DESC,"Knowing where to dig and how not to break what lies below.
 
 `-20%/lv` time to dig out a treasure cache
-`+5%/lv` chance for the cache's best item"
-SKILL_2162_DESC,"Wards a bestia's bag until it falls. Then the bag drops as one bundle that only its master may take, and after a minute it goes home by post. A strong Dispel can break the ward first."
+`+5%/lv` chance for the cache's best item",
+SKILL_169_NAME,Augury,
 SKILL_169_DESC,"A quick reading of the omens around you, cast anywhere: is this land calm, uneasy or
 ominous? It never says where something is, only how restless the land feels. A world event
 brewing in a region makes it read worse than the mana alone would. Cooldown 30s.
 
-`Lv1` your own region; `Lv2` whether a neighbouring region is worse; `Lv3` every neighbour by name"
+`Lv1` your own region; `Lv2` whether a neighbouring region is worse; `Lv3` every neighbour by name",
+SKILL_170_NAME,Merge Charts,
+SKILL_170_DESC,Joins two charts into one new chart that shows the ground of both. Both charts are used up.,
+SKILL_171_NAME,Copy Chart,
+SKILL_171_DESC,"Copies a chart onto empty paper, so it can be sold without giving up the ground it shows.
+
+Learned with Cartography Lv. 2",
+SKILL_1000_NAME,Guild Emblem,
+SKILL_1000_DESC,"The guild may carry an emblem. It shows on its members, its Stronghold and its banners.",
+SKILL_1001_NAME,Official Guild Approval,
+SKILL_1001_DESC,"The guild is recognised by the realm. It may found a Guild Stronghold and attack the
+installations of other guilds - and its own Stronghold may be attacked in turn.
+
+Cast it to sense the awake Empyrite Seeds nearby: up to 3 within 30 km, as faint marks on
+the compass. Cast again closer for a sharper mark.
+
+Cooldown 60s for the whole guild.",
+SKILL_1002_NAME,Steward Contract,
+SKILL_1002_DESC,"Lets any member hire a steward at the Stronghold's Empyrite. Members can open the guild
+storage at the steward and return to the Stronghold when they fall.",
+SKILL_1003_NAME,Guild Storage,
+SKILL_1003_DESC,"A storage every member with the right rank can use, kept by the steward.
+
+Each level adds more storage space.",
+SKILL_1004_NAME,Watcher Research,
+SKILL_1004_DESC,"Allows the guild to call watchers, Bestia that guard the Guild Stronghold.",
+SKILL_1005_NAME,Strengthen Watchers,
+SKILL_1005_DESC,The watchers of the Guild Stronghold hit harder and attack faster.,
+SKILL_1006_NAME,Permanent Development,
+SKILL_1006_DESC,Investing in the Guild Stronghold has a 50% chance to give one free extra point.,
+SKILL_1007_NAME,Guild Extension,
+SKILL_1007_DESC,"More members can join the guild.
+
+`+4 members/lv`",
+SKILL_1008_NAME,Great Leadership,
+SKILL_1008_DESC,"Members near the guild master fight with more strength.
+
+`+1 STR/lv` within 15 m of the guild master",
+SKILL_1009_NAME,Sharp Gaze,
+SKILL_1009_DESC,"Members near the guild master aim more precisely.
+
+`+1 DEX/lv` within 15 m of the guild master",
+SKILL_1010_NAME,Glorious Wounds,
+SKILL_1010_DESC,"Members near the guild master endure more.
+
+`+1 VIT/lv` within 15 m of the guild master",
+SKILL_1011_NAME,Cold Heart,
+SKILL_1011_DESC,"Members near the guild master move and react faster.
+
+`+1 AGI/lv` within 15 m of the guild master",
+SKILL_1012_NAME,Arcane Accord,
+SKILL_1012_DESC,"Members near the guild master channel more magic.
+
+`+1 INT/lv` within 15 m of the guild master",
+SKILL_1013_NAME,Steadfast Mind,
+SKILL_1013_DESC,"Members near the guild master resist magic better.
+
+`+1 WIL/lv` within 15 m of the guild master",
+SKILL_1014_NAME,Fortune's Favor,
+SKILL_1014_DESC,"Everything a member of the guild defeats is more likely to drop its items.
+
+`+5%/lv` of each drop's own chance - at Lv.5 a 10% drop becomes 12.5%",
+SKILL_1015_NAME,Emergency Move,
+SKILL_1015_DESC,"The members around the caster move faster for a short time.
+
+`+25%` movement speed for 10s, within 15 m. Cooldown 60s for the whole guild.",
+SKILL_1016_NAME,Battle Orders,
+SKILL_1016_DESC,"The members around the caster gain strength, dexterity and intelligence.
+
+`+5 STR, DEX and INT` for 180s, within 30 m. Cooldown 180s for the whole guild.",
+SKILL_1017_NAME,Regeneration,
+SKILL_1017_DESC,"The members around the caster recover HP, Mana and stamina faster.
+
+`+50%/lv` regeneration for 60s, within 30 m. Cooldown 300s for the whole guild.",
+SKILL_1018_NAME,Restoration,
+SKILL_1018_DESC,"Restores 90% of the HP and Mana of the members around the caster, within 30 m.
+
+Cooldown 180s for the whole guild.",
+SKILL_1019_NAME,Emergency Recall,
+SKILL_1019_DESC,"Calls every member of the guild to the caster. Works only inside the guild's own
+Stronghold.
+
+Cooldown 300s for the whole guild.",
+SKILL_1020_NAME,Rally to the Banner,
+SKILL_1020_DESC,"Members may plant a War Banner. Casting the skill calls every member of the guild to the
+banner - even into an enemy Stronghold. Enemies can cut the banner down.
+
+Cooldown 900s for the whole guild, separate from Emergency Recall.",
+SKILL_1500_NAME,Kindle,
 SKILL_1500_DESC,"The Order of Chaos feeds a rift at its gate. The rift grows stronger and reaches its collapse an hour sooner.
 Only cast with the charge of a ritual. Cooldown 60s.
 
 `+5%` of the rift's mana per Kindle
 
-Uses up one Rift Salt."
+Uses up one Rift Salt.",
+SKILL_1501_NAME,Temper,
 SKILL_1501_DESC,"The Order of the Circle holds a rift still at its gate. For 8 hours its stage and its collapse wait, and
 nobody can seal or kindle it. A strong Dispel lifts it early. A rift once tempered dissolves at its end
 instead of collapsing. Only cast with the charge of a ritual. Cooldown 60s.
 
-Uses up one Rift Salt."
+Uses up one Rift Salt.",
+SKILL_1502_NAME,Measure,
 SKILL_1502_DESC,"The Order of the Circle reads the mana on the spot, not just how it feels but exactly how much there is.
-Needs rank 2 in the Circle. Cooldown 10s."
+Needs rank 2 in the Circle. Cooldown 10s.",
+SKILL_1503_NAME,Scent the Wound,
 SKILL_1503_DESC,"The Order of Chaos smells the wounds of the world: every seal stone and every rift knot in the province shows
-for two minutes. Needs rank 3 in Chaos. Cooldown 60s."
+for two minutes. Needs rank 3 in Chaos. Cooldown 60s.",
+SKILL_1504_NAME,Rally,
 SKILL_1504_DESC,"Calls the Order to where you stand. The spot shows on every member's map for one hour, until another member
-rallies. Needs rank 3 in any Order. Cooldown 600s."
+rallies. Needs rank 3 in any Order. Cooldown 600s.",
+SKILL_1505_NAME,Unbind,
 SKILL_1505_DESC,"The Order of Chaos breaks a seal stone. The mana its rift gathered spills over the land around it. Aim at
 the stone. Needs rank 4 in Chaos. Cooldown 30min.
 
-Uses up one Sigil Shard."
+Uses up one Sigil Shard.",
+SKILL_1506_NAME,Bulwark,
 SKILL_1506_DESC,"The Order of Eternity holds a rift's seal window open 15 minutes longer, once per window. Cast it at the
 gate while the window is open. Needs rank 4 in Eternity. Cooldown 300s.
 
-Uses up one Sigil Shard."
-SKILL_1507_DESC,Takes you back to your Order's nearest temple. Needs rank 2 in any Order. Cooldown 60min.
+Uses up one Sigil Shard.",
+SKILL_1507_NAME,Temple Road,
+SKILL_1507_DESC,Takes you back to your Order's nearest temple. Needs rank 2 in any Order. Cooldown 60min.,
+SKILL_1508_NAME,Flux Rite,
 SKILL_1508_DESC,"The Order of Chaos raises the mana of the land around its temple. Cast at your Order's temple, with the
-charge of a ritual. Needs rank 2 in Chaos. Cooldown 60min."
+charge of a ritual. Needs rank 2 in Chaos. Cooldown 60min.",
+SKILL_1509_NAME,Quiet Rite,
 SKILL_1509_DESC,"The Order of Eternity lowers the mana of the land around its temple. Cast at your Order's temple, with the
-charge of a ritual. Needs rank 2 in Eternity. Cooldown 60min."
+charge of a ritual. Needs rank 2 in Eternity. Cooldown 60min.",
+SKILL_1510_NAME,Counterweight,
 SKILL_1510_DESC,"The Order of the Circle moves the mana of the land around its temple toward the band, up where it is low and
 down where it is high. Cast at your Order's temple, with the charge of a ritual. Needs rank 3 in the Circle.
-Cooldown 60min."
+Cooldown 60min.",
+SKILL_1511_NAME,Read the Flux,
 SKILL_1511_DESC,"Reads the mana of the land around your Order's temple, exactly. Cast at your Order's temple. Needs rank 1 in
 any Order. Cooldown 30s.
 
-Uses up one Seer's Candle."
+Uses up one Seer's Candle.",
+SKILL_1512_NAME,Vigil,
 SKILL_1512_DESC,"The Order of Eternity keeps watch: every open rift in the temple's province shows for two minutes, and how often
 Chaos kindled it. Cast at your Order's temple. Needs rank 3 in Eternity. Cooldown 60s.
 
-Uses up one Seer's Candle."
+Uses up one Seer's Candle.",
+SKILL_1513_NAME,World Gauge,
 SKILL_1513_DESC,"Shows where the world stands against its life span, and how all three Orders do in this Covenant week. Cast at
 your Order's citadel. Needs rank 4 in any Order. Cooldown 60s.
 
-Uses up one Seer's Candle."
+Uses up one Seer's Candle.",
+SKILL_1514_NAME,True Hour,
 SKILL_1514_DESC,"The Order of the Circle reads the World Gauge anywhere, without a citadel near. Needs rank 4 in the Circle.
 Cooldown 300s.
 
-Uses up one Seer's Candle."
-SKILL_170_DESC,Joins two charts into one new chart that shows the ground of both. Both charts are used up.
-SKILL_171_DESC,"Copies a chart onto empty paper, so it can be sold without giving up the ground it shows.
+Uses up one Seer's Candle.",
+SKILL_2000_NAME,Ember,
+SKILL_2000_DESC,"Sets a patch of ground alight. Everything standing in the flames is burnt every 1.2s for
+9.6s - eight times in all.
 
-Learned with Cartography Lv. 2"
-SKILL_1515_DESC,"[i]Eternity drives a pillar into the uneasy ground, and the land around it falls quiet as the pillar drinks.[/i]
-
-Order of Eternity, rank 1.
-Raises a ward pillar where you stand. It soaks the mana within 300 m into its charge, but never draws the land below Stirring. Uses up one Rift Salt.
-You keep one ward pillar: raising a new one takes the old one down. None goes up within 300 m of another or inside a rift's pull.
-Cast beside a full ward pillar to empty it: its charge falls out as 20 Mana Crystals. A pillar left full for a Bestia day breaks and spills.
-Deed: 3 points for you and your Order for every full pillar you empty."
-SKILL_1516_DESC,"[i]Chaos tears at the calm around a rift seed until the gate breaks through, long before the land is ready for it.[/i]
-
-Order of Chaos, rank 5; needs your Order's citadel standing.
-Cast within 60 m of a rift seed: its rift tears open now at stage 1, with the mana the seed gathered so far. Spends a ritual charge and uses up one Sigil Shard.
-A seed the Circle holds gives way only to a rite with more Potency than the hold.
-Deed: 6 points for you and your Order."
-SKILL_1517_DESC,"[i]Before the rift can wake, Eternity closes the seed in stone, and the eerie calm settles into a lasting quiet.[/i]
-
-Order of Eternity, rank 5; needs your Order's citadel standing.
-Cast within 60 m of a rift seed: the seed ends before it opens, and the mana it gathered goes into a seal stone. Spends a ritual charge and uses up one Sigil Shard.
-A seed the Circle holds gives way only to a rite with more Potency than the hold.
-Deed: 10 points for you and your Order, and 5 more for the seal stone."
-SKILL_1518_DESC,"[i]The Circle stills the seed's slow heartbeat: it will open at its proper hour, and not one hour before.[/i]
-
-Order of the Circle, rank 5; needs your Order's citadel standing.
-Cast within 60 m of a rift seed: for 8 real hours its clock stops and it gathers no more mana. Casting it again renews the hold. Spends a ritual charge and uses up one Sigil Shard.
-Quicken the Seed and Seal the Seed fail while it holds, unless their Potency beats the hold's.
-Deed: 3 points for you and your Order, then 3 for your Order every further real hour the hold lasts."
+Aimed at the ground rather than at a creature, and it does not care whose side anyone is on:
+the flames burn the caster too.",
+SKILL_2001_NAME,Minor Heal,
+SKILL_2001_DESC,Heals a friend a little. The first spell every healer learns.,
+SKILL_2002_NAME,Mending Light,
+SKILL_2002_DESC,Heals a friend for a fair amount. Used to treat wounds.,
+SKILL_2003_NAME,Greater Heal,
+SKILL_2003_DESC,Heals a friend for a great amount.,
+SKILL_2004_NAME,Tackle,
+SKILL_2004_DESC,Quick attack which uses the body weight in a short range melee attack. It does only little damage but is quick and cheap.,
+SKILL_2005_NAME,Headbutt,
+SKILL_2005_DESC,Rushes up to three tiles at the target and drives the skull into it.,
+SKILL_2006_NAME,Pounce,
+SKILL_2006_DESC,Leaps up to five tiles onto the target. Everything within a tile of the landing may be stunned for a moment.,
+SKILL_2007_NAME,Body Slam,
+SKILL_2007_DESC,"Throws its whole body against the target. The heavier the bestia and its load, the harder it lands.",
+SKILL_2008_NAME,Thrash,
+SKILL_2008_DESC,"Five quick, light blows on the target, one after the other.",
+SKILL_2009_NAME,Ram,
+SKILL_2009_DESC,"Charges up to ten tiles at the target. The longer the run-up, the harder it hits.",
+SKILL_2010_NAME,Crushing Blow,
+SKILL_2010_DESC,A heavy blow aimed to crush rather than cut. Shields and bones bend under it.,
+SKILL_2011_NAME,Hammer Blow,
+SKILL_2011_DESC,"Brings its full weight down in one blow, like a smith's hammer on the anvil.",
+SKILL_2012_NAME,Savage Maul,
+SKILL_2012_DESC,Grabs the target and tears at it with everything it has.,
+SKILL_2013_NAME,Rampage,
+SKILL_2013_DESC,Charges in a straight line and tramples the target into the ground.,
+SKILL_2014_NAME,Skull Breaker,
+SKILL_2014_DESC,A blow to the head that very likely leaves the target stunned.,
+SKILL_2015_NAME,Titan Blow,
+SKILL_2015_DESC,One blow with the strength of a landslide. It throws the target three tiles back.,
+SKILL_2016_NAME,Pebble Toss,
+SKILL_2016_DESC,"Flings a small stone. Weak, but quick, and it often breaks off what the target was casting.",
+SKILL_2017_NAME,Quill Shot,
+SKILL_2017_DESC,"A long, aimed shot with a single quill. It reaches far and finds weak spots.",
+SKILL_2018_NAME,Spine Volley,
+SKILL_2018_DESC,"Two or three spines at the same target, each weaker than a single shot.",
+SKILL_2019_NAME,Piercing Spike,
+SKILL_2019_DESC,"A long, hardened spike that goes straight through armour.",
+SKILL_2020_NAME,Barbed Barrage,
+SKILL_2020_DESC,A storm of barbed darts. Now and then one sticks and leaves a bleeding wound.,
+SKILL_2021_NAME,Thorn Volley,
+SKILL_2021_DESC,"A wave of thorns as long as daggers, shot with deadly aim.",
+SKILL_2022_NAME,Bleeding Wound,
+SKILL_2022_DESC,A deep cut that very likely keeps bleeding while the target moves or fights.,
+SKILL_2023_NAME,Shockwave,
+SKILL_2023_DESC,Slams the ground and throws everyone close by three tiles away.,
+SKILL_2024_NAME,Mana Storm,
+SKILL_2024_DESC,Raw mana rains down on an area. It hurts everyone inside and fills their mana a little.,
+SKILL_2025_NAME,Flame Dart,
+SKILL_2025_DESC,Spits a small dart of flame at a single target. Quick to cast and hard to dodge.,
+SKILL_2026_NAME,Flame Fang,
+SKILL_2026_DESC,Bites with jaws that glow like coals. The wound keeps smoking afterwards.,
+SKILL_2027_NAME,Burning Ground,
+SKILL_2027_DESC,"Sets the ground ablaze. Whatever stands in the flames burns, and may catch fire itself.",
+SKILL_2028_NAME,Fire Ball,
+SKILL_2028_DESC,A ball of fire that bursts on impact. It may set the ground alight.,
+SKILL_2029_NAME,Blazing Charge,
+SKILL_2029_DESC,Wraps itself in flame and crashes into the target.,
+SKILL_2030_NAME,Searing Ray,
+SKILL_2030_DESC,A thin ray of white-hot fire that burns straight through any magic guard.,
+SKILL_2031_NAME,Inferno,
+SKILL_2031_DESC,"While the caster holds the spell, pillars of fire strike the area one after another.",
+SKILL_2032_NAME,Ice Shard,
+SKILL_2032_DESC,Flings a sharp shard of ice at a single target.,
+SKILL_2033_NAME,Water Jet,
+SKILL_2033_DESC,Spits a hard jet of water. It may slow the target for a moment.,
+SKILL_2034_NAME,Frost Bite,
+SKILL_2034_DESC,A bite so cold it numbs the flesh around it.,
+SKILL_2035_NAME,Frost Breath,
+SKILL_2035_DESC,Breathes a cone of freezing air over everyone in front of it.,
+SKILL_2036_NAME,Chilling Mist,
+SKILL_2036_DESC,A cold fog settles on the ground. Whatever stands in it may freeze solid.,
+SKILL_2037_NAME,Tidal Slam,
+SKILL_2037_DESC,Strikes with the weight of a breaking wave.,
+SKILL_2038_NAME,Hailstone,
+SKILL_2038_DESC,Hurls a hailstone the size of a fist. It hits hard and leaves the target shivering.,
+SKILL_2039_NAME,Torrent,
+SKILL_2039_DESC,A rushing stream of water that slams into the target.,
+SKILL_2040_NAME,Blizzard,
+SKILL_2040_DESC,"While the caster holds the spell, a howling blizzard batters the area.",
+SKILL_2041_NAME,Stone Dart,
+SKILL_2041_DESC,Shoots a sharp splinter of stone out of the ground at a single target.,
+SKILL_2042_NAME,Rock Throw,
+SKILL_2042_DESC,Tears a rock out of the ground and throws it.,
+SKILL_2043_NAME,Stone Fist,
+SKILL_2043_DESC,A blow with a fist or hoof hardened like stone.,
+SKILL_2044_NAME,Sand Tomb,
+SKILL_2044_DESC,Whirling sand grinds at the target and may trap it in place.,
+SKILL_2045_NAME,Tremor,
+SKILL_2045_DESC,Stamps until the ground shakes. Everyone close by is hurt and slowed to half speed.,
+SKILL_2046_NAME,Boulder Slam,
+SKILL_2046_DESC,"Lifts a boulder, or becomes one, and brings it down on the target.",
+SKILL_2047_NAME,Stone Lance,
+SKILL_2047_DESC,A lance of stone impales the target and may pin it in place for three seconds.,
+SKILL_2048_NAME,Fissure,
+SKILL_2048_DESC,The ground opens up under an area and swallows what stands on it.,
+SKILL_2049_NAME,Shock,
+SKILL_2049_DESC,A small arc of lightning that jumps to a single target.,
+SKILL_2050_NAME,Wind Cutter,
+SKILL_2050_DESC,A blade of wind that cuts at range.,
+SKILL_2051_NAME,Wing Buffet,
+SKILL_2051_DESC,Beats its wings against the target with the force of a gust.,
+SKILL_2052_NAME,Static Field,
+SKILL_2052_DESC,Charges the air in an area. Anyone inside is shocked again and again.,
+SKILL_2053_NAME,Cyclone,
+SKILL_2053_DESC,A spinning wind that sweeps over an area and throws everyone about.,
+SKILL_2054_NAME,Tempest Dive,
+SKILL_2054_DESC,"Dives from above, carried by a howling wind.",
+SKILL_2055_NAME,Chain Lightning,
+SKILL_2055_DESC,A bolt of lightning that jumps on to up to two more foes close to each other.,
+SKILL_2056_NAME,Hurricane,
+SKILL_2056_DESC,"A hurricane breaks loose and moves away from its caster, tearing at everything in its path.",
+SKILL_2057_NAME,Venom Spit,
+SKILL_2057_DESC,Spits venom into the target's eyes. It may blind it.,
+SKILL_2058_NAME,Poison Sting,
+SKILL_2058_DESC,A quick sting that leaves a little poison behind.,
+SKILL_2059_NAME,Venom Bolt,
+SKILL_2059_DESC,A bolt of green venom that may poison the target.,
+SKILL_2060_NAME,Poison Cloud,
+SKILL_2060_DESC,A cloud of foul gas hangs over the ground and may poison whoever breathes it.,
+SKILL_2061_NAME,Toxic Rend,
+SKILL_2061_DESC,Tears into the target with claws dripping with venom. It is very likely poisoned.,
+SKILL_2062_NAME,Miasma,
+SKILL_2062_DESC,Exhales a sickly haze around itself. Everyone in it is very likely poisoned.,
+SKILL_2063_NAME,Acid Lance,
+SKILL_2063_DESC,A stream of acid that eats through armor and flesh.,
+SKILL_2064_NAME,Pestilence,
+SKILL_2064_DESC,Spreads a plague across an area. Everyone in it is very likely poisoned.,
+SKILL_2065_NAME,Sunbeam,
+SKILL_2065_DESC,"Focuses light into a single, searing beam.",
+SKILL_2066_NAME,Smite,
+SKILL_2066_DESC,A strike blessed with holy light. The unnatural fear it.,
+SKILL_2067_NAME,Hallowed Ground,
+SKILL_2067_DESC,"Consecrates the ground. Only the undead and demons on it are hurt, and they often catch fire.",
+SKILL_2068_NAME,Judgement,
+SKILL_2068_DESC,A heavy blow that falls like a verdict.,
+SKILL_2069_NAME,Divine Nova,
+SKILL_2069_DESC,A ring of holy light bursts out from the caster.,
+SKILL_2070_NAME,Purifying Ray,
+SKILL_2070_DESC,A ray of pure light that burns away the unnatural. The undead fear it most.,
+SKILL_2071_NAME,Pillar of Dawn,
+SKILL_2071_DESC,"A pillar of light erupts and sears everything in it, the undead and demons worst of all.",
+SKILL_2072_NAME,Shadow Bolt,
+SKILL_2072_DESC,A bolt of living darkness that chills the soul.,
+SKILL_2073_NAME,Shadow Rake,
+SKILL_2073_DESC,Rakes the target with claws made of shadow.,
+SKILL_2074_NAME,Creeping Dark,
+SKILL_2074_DESC,Darkness pools on the ground and gnaws at anyone inside.,
+SKILL_2075_NAME,Umbral Wave,
+SKILL_2075_DESC,A wave of darkness rolls out and swallows the light.,
+SKILL_2076_NAME,Eclipse Strike,
+SKILL_2076_DESC,"For a moment the light goes out, and then the blow lands.",
+SKILL_2077_NAME,Abyssal Lance,
+SKILL_2077_DESC,A spear of darkness pulled from somewhere far below.,
+SKILL_2078_NAME,Endless Night,
+SKILL_2078_DESC,Night falls on an area. Everything in it is hurt and blinded while it lasts.,
+SKILL_2079_NAME,Soul Strike,
+SKILL_2079_DESC,Hurls a fragment of spirit at the target. It passes through armor as if it were not there.,
+SKILL_2080_NAME,Spectral Touch,
+SKILL_2080_DESC,A cold touch from a hand that is not quite there.,
+SKILL_2081_NAME,Haunt,
+SKILL_2081_DESC,Restless spirits cling to an area and claw at the living.,
+SKILL_2082_NAME,Spirit Burst,
+SKILL_2082_DESC,A burst of spirit energy that tears at everyone close by.,
+SKILL_2083_NAME,Phantom Rush,
+SKILL_2083_DESC,"Rushes through the target. Its body passes, the pain stays.",
+SKILL_2084_NAME,Soul Rend,
+SKILL_2084_DESC,Tears at the target's spirit and rips away some of its mana.,
+SKILL_2085_NAME,Soul Harvest,
+SKILL_2085_DESC,Reaches for every soul in an area. The caster heals for part of what it takes.,
+SKILL_2086_NAME,Bone Shard,
+SKILL_2086_DESC,Flings a sharp splinter of bone.,
+SKILL_2087_NAME,Rotting Grasp,
+SKILL_2087_DESC,"Grabs with a cold, rotting hand. Now and then the wound festers into poison.",
+SKILL_2088_NAME,Necrotic Bolt,
+SKILL_2088_DESC,A bolt of grave energy that withers what it touches.,
+SKILL_2089_NAME,Blight,
+SKILL_2089_DESC,"Rot spreads across the ground. Whatever stands in it may sicken, and heals do it only half the good.",
+SKILL_2090_NAME,Bone Crusher,
+SKILL_2090_DESC,A blow with a club of fused bones.,
+SKILL_2091_NAME,Drain Life,
+SKILL_2091_DESC,"Pulls the life out of the target, one heartbeat at a time.",
+SKILL_2092_NAME,Grave Tide,
+SKILL_2092_DESC,The dead rise for a moment and drag the living down with them.,
+SKILL_2093_NAME,Lick Wounds,
+SKILL_2093_DESC,"Licks its own wounds. Not much, but it keeps a young bestia going.",
+SKILL_2094_NAME,Regenerate,
+SKILL_2094_DESC,Knits its own flesh together over the next seconds.,
+SKILL_2095_NAME,Renewal,
+SKILL_2095_DESC,"Heals a friend and washes out poison, wounds, fire, sickness and blindness.",
+SKILL_2096_NAME,Howl,
+SKILL_2096_DESC,A long howl that makes its blood run hot. It hits harder for a while.,
+SKILL_2097_NAME,Enrage,
+SKILL_2097_DESC,Hits harder and shrugs off blows for a while. Afterwards it is worn out for a few seconds.,
+SKILL_2098_NAME,Bless Weapon,
+SKILL_2098_DESC,Blesses a friend's weapon. Its plain blows hit as Holy for a while.,
+SKILL_2099_NAME,Tailwind,
+SKILL_2099_DESC,A wind at its back makes every step and every swing quicker.,
+SKILL_2100_NAME,War Cry,
+SKILL_2100_DESC,A roar that makes every friend within ten tiles hit harder.,
+SKILL_2101_NAME,Bloodlust,
+SKILL_2101_DESC,For a while every blow heals it by half the damage it deals.,
+SKILL_2102_NAME,Berserk,
+SKILL_2102_DESC,Drops all defence for raw strength and quicker swings.,
+SKILL_2103_NAME,Growl,
+SKILL_2103_DESC,A low growl that makes every foe close by hit softer.,
+SKILL_2104_NAME,Screech,
+SKILL_2104_DESC,A piercing screech that throws off the aim of every foe close by.,
+SKILL_2105_NAME,Hamstring,
+SKILL_2105_DESC,Bites at the target's legs. Its swings come much slower for a while.,
+SKILL_2106_NAME,Quagmire,
+SKILL_2106_DESC,"Turns a 5×5 patch into a mire. Whoever stands in it is clumsy, slow and loses any haste.",
+SKILL_2107_NAME,Stone Curse,
+SKILL_2107_DESC,"The target starts turning to stone. If nothing cures it within ten seconds, it is stone for thirty.",
+SKILL_2108_NAME,Terrifying Roar,
+SKILL_2108_DESC,A roar so fierce that foes close by may run away in fear.,
+SKILL_2109_NAME,Withering Curse,
+SKILL_2109_DESC,"Ages the target's body by years: less health, less vitality, slower healing.",
+SKILL_2110_NAME,Frost Diver,
+SKILL_2110_DESC,A shard of ice that does little harm but often freezes the target solid.,
+SKILL_2111_NAME,Frost Nova,
+SKILL_2111_DESC,A burst of frost around the caster that may freeze everyone close by.,
+SKILL_2112_NAME,Turn Undead,
+SKILL_2112_DESC,"Only for the undead: it may destroy one outright, else it burns with holy light. Bosses are never destroyed.",
+SKILL_2113_NAME,Great Exorcism,
+SKILL_2113_DESC,"While the caster holds the spell, holy light strikes the area again and again. It hurts only the undead, ghosts and demons. Uses up a mana crystal.",
+SKILL_2114_NAME,Control Undead,
+SKILL_2114_DESC,Bends a wild undead to fight its own kind for a while. Bosses and the much stronger resist.,
+SKILL_2115_NAME,Ultima,
+SKILL_2115_DESC,"Takes a quarter of the target's health, whatever its guard. A boss loses a twentieth.",
+SKILL_2116_NAME,Ultima Fist,
+SKILL_2116_DESC,Only while berserk and with half its mana: pours all of it into one devastating blow. Afterwards the mana does not come back for five minutes.,
+SKILL_2117_NAME,Divine Heal,
+SKILL_2117_DESC,Heals a friend for a huge amount.,
+SKILL_2118_NAME,Healing Circle,
+SKILL_2118_DESC,Heals every friend in a small circle.,
+SKILL_2119_NAME,Sanctuary,
+SKILL_2119_DESC,Hallows a large patch of ground that heals every friend in it for ten seconds. Uses up a mana crystal.,
+SKILL_2120_NAME,Mirror Veil,
+SKILL_2120_DESC,"A friend turns single-target skills back on their caster, a few times.",
+SKILL_2121_NAME,Bone Armor,
+SKILL_2121_DESC,Wraps a friend in plates of bone that soak up the next few blows. Uses up a bone shard.,
+SKILL_2122_NAME,Acid Skin,
+SKILL_2122_DESC,Its hide turns acid. Weapons that hit it wear down.,
+SKILL_2123_NAME,Flame Weapon,
+SKILL_2123_DESC,A friend's weapon burns: its plain blows hit as Fire.,
+SKILL_2124_NAME,Frost Weapon,
+SKILL_2124_DESC,A friend's weapon freezes over: its plain blows hit as Water.,
+SKILL_2125_NAME,Quake Weapon,
+SKILL_2125_DESC,A friend's weapon grows heavy as stone: its plain blows hit as Earth.,
+SKILL_2126_NAME,Storm Weapon,
+SKILL_2126_DESC,A friend's weapon crackles: its plain blows hit as Wind.,
+SKILL_2127_NAME,Flame Coat,
+SKILL_2127_DESC,A friend is wrapped in fire: hits on it are weighed as against Fire.,
+SKILL_2128_NAME,Frost Coat,
+SKILL_2128_DESC,A friend is wrapped in frost: hits on it are weighed as against Water.,
+SKILL_2129_NAME,Stone Coat,
+SKILL_2129_DESC,A friend is wrapped in stone: hits on it are weighed as against Earth.,
+SKILL_2130_NAME,Storm Coat,
+SKILL_2130_DESC,A friend is wrapped in wind: hits on it are weighed as against Wind.,
+SKILL_2131_NAME,Wind Ward,
+SKILL_2131_DESC,A 3×3 wall of wind for ten seconds. Shots and arrows at anyone inside miss.,
+SKILL_2132_NAME,Bewilder,
+SKILL_2132_DESC,Muddles the target's head. It may walk the wrong way for a while.,
+SKILL_2133_NAME,Dispel,
+SKILL_2133_DESC,Strips the target of its buffs.,
+SKILL_2134_NAME,Disarm,
+SKILL_2134_DESC,"Knocks the weapon out of the target's hand, and it stays empty for a while. A wild bestia hits softer instead.",
+SKILL_2135_NAME,Strip Armor,
+SKILL_2135_DESC,Tears the target's armour off. Nothing can be worn in its place for a while.,
+SKILL_2136_NAME,Corrode,
+SKILL_2136_DESC,A blow with acid on its claws. The target's weapon and armour lose a good part of their durability.,
+SKILL_2137_NAME,Forage,
+SKILL_2137_DESC,"Snuffles through the undergrowth and turns up grain, berries or herbs at its feet. Works once every five minutes.",
+SKILL_2138_NAME,Shed Wool,
+SKILL_2138_DESC,"Shakes out a fleece of wool, and sometimes a tuft of soft fur. Works once every ten minutes.",
+SKILL_2139_NAME,Unearth,
+SKILL_2139_DESC,"Digs where it smells something buried: clay, and now and then a rough gem.",
+SKILL_2140_NAME,Gather Herbs,
+SKILL_2140_DESC,"Picks the herbs it knows are good to eat, and a few you would not have known about.",
+SKILL_2141_NAME,Spin Silk,
+SKILL_2141_DESC,Spins a spool of fine silk thread for tailors.,
+SKILL_2142_NAME,Collect Honey,
+SKILL_2142_DESC,"Raids a wild hive and brings back a dripping honeycomb, stings and all.",
+SKILL_2143_NAME,Mine Ore,
+SKILL_2143_DESC,Breaks a lump of ore out of the nearest rock. It never asks which rock is yours.,
+SKILL_2144_NAME,Uproot,
+SKILL_2144_DESC,Tears a young tree out by its roots for firewood or timber.,
+SKILL_2145_NAME,Drip Jelly,
+SKILL_2145_DESC,Wobbles until a blob of jelly drips off. It does not seem to mind.,
+SKILL_2146_NAME,Salt Crust,
+SKILL_2146_DESC,Scrapes the salt that dries on its hide after a swim in the sea.,
+SKILL_2147_NAME,Warm Fur,
+SKILL_2147_DESC,"Huddles up against a friend. For five minutes and more, the cold has to be 15 °C colder before it hurts them.",
+SKILL_2148_NAME,Cooling Mist,
+SKILL_2148_DESC,"Wraps a friend in cool mist. For five minutes and more, the heat has to be 15 °C hotter before it hurts them.",
+SKILL_2149_NAME,Gale Step,
+SKILL_2149_DESC,"Puts the wind at a friend's back, so they run faster for a while.",
+SKILL_2150_NAME,Blessing,
+SKILL_2150_DESC,"Blessing 5 on a friend: more strength, dexterity and intelligence for a while.",
+SKILL_2151_NAME,Sniff Trail,
+SKILL_2151_DESC,"Puts its nose to the ground and reads the tracks there: who passed, how many and how long ago.",
+SKILL_2152_NAME,Keen Eye,
+SKILL_2152_DESC,Circles above and reads the tracks below from the air.,
+SKILL_2153_NAME,Splash,
+SKILL_2153_DESC,Splashes around with all its might. Nothing happens. Nothing ever happens.,
+SKILL_2154_NAME,Cackle,
+SKILL_2154_DESC,"Laughs out loud. Everyone nearby hears it, and nobody likes it.",
+SKILL_2155_NAME,Mock,
+SKILL_2155_DESC,Makes rude faces and noises at whoever is looking.,
+SKILL_2156_NAME,Wail,
+SKILL_2156_DESC,Wails in grief. It frightens nobody it is fond of.,
+SKILL_2157_NAME,Proclaim Doom,
+SKILL_2157_DESC,"Announces the doom of everyone nearby, at length. The doom never quite arrives.",
+SKILL_2158_NAME,Greater Blessing,
+SKILL_2158_DESC,"Blessing 10 on a friend: much more strength, dexterity and intelligence for a while.",
+SKILL_2159_NAME,Detect,
+SKILL_2159_DESC,"Senses masters and their bestia within fifteen tiles, hidden ones too, and marks them on the map for thirty seconds.",
+SKILL_2160_NAME,Burrow,
+SKILL_2160_DESC,"Digs in out of sight. It cannot move, but area attacks pass over it. Staying hidden costs mana, and any action gives it away.",
+SKILL_2161_NAME,Shadow Cloak,
+SKILL_2161_DESC,"Moves unseen and slower. Any blow, an area one too, gives it away. Staying hidden costs mana.",
+SKILL_2162_NAME,Keepsake Ward,
+SKILL_2162_DESC,"Wards a bestia's bag until it falls. Then the bag drops as one bundle that only its master may take, and after a minute it goes home by post. A strong Dispel can break the ward first.",

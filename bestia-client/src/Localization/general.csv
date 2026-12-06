@@ -1644,6 +1644,8 @@ POTENCY_BAND_3,Strong
 POTENCY_BAND_4,Mighty
 POTENCY_BAND_5,Overwhelming
 SKILLS_CAST_TIME,%s s cast
+SKILLS_RANGE,%d tiles range
+SKILLS_AREA,%s tiles radius
 SKILLS_REQUIRES,Requires %s
 SKILLS_LEADS_TO,Leads to %s
 SKILLS_TREE_LOCKED,Opens at %s Lv. %d (now %d)

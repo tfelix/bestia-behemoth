@@ -11,3 +11,5 @@ mana_cost = 6
 cooldown = 4.0
 max_level = 10
 target_type = "ENEMY"
+skill_range = 1
+element = "POISON"

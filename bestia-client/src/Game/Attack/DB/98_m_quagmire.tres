@@ -19,3 +19,4 @@ prerequisite_ids = PackedInt32Array(88)
 prerequisite_levels = PackedInt32Array(2)
 target_type = "AOE_GROUND"
 aoe_radius = 2.0
+skill_range = 9

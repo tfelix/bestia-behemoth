@@ -10,3 +10,4 @@ description_key = "SKILL_2151_DESC"
 mana_cost = 6
 cooldown = 30.0
 max_level = 10
+skill_range = 6

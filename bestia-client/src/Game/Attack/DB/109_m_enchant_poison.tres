@@ -18,3 +18,4 @@ tree = "WARRIOR"
 sub_tree = "ASSASSIN"
 prerequisite_ids = PackedInt32Array(108)
 prerequisite_levels = PackedInt32Array(3)
+skill_range = 2

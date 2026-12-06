@@ -440,7 +440,7 @@ func _max_level(id: int) -> int:
 
 func _skill_name(id: int) -> String:
 	var attack := AttackDB.get_instance().get_attack(id)
-	return attack.name if attack else str(id)
+	return attack.display_name() if attack else str(id)
 
 
 func _queued_on(id: int) -> int:
@@ -623,7 +623,7 @@ func _show_selected(levels: Dictionary, remaining: int) -> void:
 	var queued := 0 if _is_copied_tab() else _queued_on(id)
 	var max_level := level if _is_copied_tab() else attack.max_level
 	_icon.texture = attack.get_icon()
-	_name.text = attack.name
+	_name.text = attack.display_name()
 	_level.text = tr("SKILLS_LEVEL") % [level + queued, max_level]
 	if queued > 0:
 		_level.text += "  " + tr("SKILLS_LEVEL_QUEUED") % queued
@@ -631,7 +631,7 @@ func _show_selected(levels: Dictionary, remaining: int) -> void:
 	_kind.text = _temporary_text(id) if _is_copied_tab() else _kind_text(attack)
 	_description.text = tr(attack.description_key) if not attack.description_key.is_empty() else ""
 	_description.visible = not _description.text.is_empty()
-	_stats.text = _stats_text(attack, _potency_bands.get(id, 0))
+	_stats.text = attack.stats_line(_potency_bands.get(id, 0))
 	_stats.visible = not _stats.text.is_empty()
 	_requirements.text = "" if _is_copied_tab() else _requirements_text(id, levels)
 	_requirements.visible = not _requirements.text.is_empty()
@@ -664,21 +664,6 @@ func _kind_text(attack: AttackResource) -> String:
 	return tr("SKILLS_TARGET_" + attack.target_type)
 
 
-func _stats_text(attack: AttackResource, potency_band: int = 0) -> String:
-	if attack.is_passive:
-		return ""
-	var parts: PackedStringArray = []
-	if potency_band > 0:
-		parts.append(tr("SKILLS_POTENCY") % tr("POTENCY_BAND_%d" % potency_band))
-	if attack.mana_cost > 0:
-		parts.append(tr("SKILLS_MANA") % attack.mana_cost)
-	if attack.cooldown > 0.0:
-		parts.append(tr("SKILLS_COOLDOWN") % String.num(attack.cooldown, 1))
-	if attack.cast_time > 0.0:
-		parts.append(tr("SKILLS_CAST_TIME") % String.num(attack.cast_time, 1))
-	return "  ·  ".join(parts)
-
-
 ## Each prerequisite in green once met and red until then, and below them whatever closes the tree.
 func _requirements_text(id: int, levels: Dictionary) -> String:
 	var lines: PackedStringArray = []
@@ -708,7 +693,7 @@ func _leads_to_text(id: int) -> String:
 			continue
 		var at := attack.prerequisite_ids.find(id)
 		if at >= 0:
-			parts.append("%s (Lv. %d)" % [attack.name, attack.prerequisite_levels[at]])
+			parts.append("%s (Lv. %d)" % [attack.display_name(), attack.prerequisite_levels[at]])
 	return "" if parts.is_empty() else tr("SKILLS_LEADS_TO") % ", ".join(parts)
 
 

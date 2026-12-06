@@ -18,3 +18,4 @@ sub_tree = "PRIEST"
 cast_time = 2.0
 prerequisite_ids = PackedInt32Array(3)
 prerequisite_levels = PackedInt32Array(3)
+skill_range = 9

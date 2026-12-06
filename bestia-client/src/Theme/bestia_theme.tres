@@ -180,6 +180,10 @@ base_font = ExtResource("1_font")
 variation_embolden = 1.2
 variation_transform = Transform2D(1, 0.2, 0, 1, 0, 0)
 
+[sub_resource type="FontVariation" id="FontVariation_italics"]
+base_font = ExtResource("1_font")
+variation_transform = Transform2D(1, 0.2, 0, 1, 0, 0)
+
 [sub_resource type="StyleBoxFlat" id="StyleBox_stat_bar_background"]
 bg_color = Color(0.11, 0.11, 0.105, 1)
 corner_radius_top_left = 3
@@ -243,8 +247,10 @@ PrimaryButton/styles/focus = SubResource("StyleBox_primary_focus")
 PrimaryButton/styles/hover = SubResource("StyleBox_primary_hover")
 PrimaryButton/styles/normal = SubResource("StyleBox_primary_normal")
 PrimaryButton/styles/pressed = SubResource("StyleBox_primary_pressed")
+RichTextLabel/constants/table_h_separation = 14
 RichTextLabel/fonts/bold_font = SubResource("FontVariation_bold")
 RichTextLabel/fonts/bold_italics_font = SubResource("FontVariation_bold_italics")
+RichTextLabel/fonts/italics_font = SubResource("FontVariation_italics")
 StatBar/base_type = &"ProgressBar"
 StatBar/styles/background = SubResource("StyleBox_stat_bar_background")
 StatBar/styles/fill = SubResource("StyleBox_stat_bar_fill")

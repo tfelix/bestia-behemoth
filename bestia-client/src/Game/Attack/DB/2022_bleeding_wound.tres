@@ -15,3 +15,4 @@ max_level = 10
 target_type = "ENEMY"
 aoe_radius = 1.0
 cast_time = 0.0
+skill_range = 1

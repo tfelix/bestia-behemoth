@@ -44,7 +44,7 @@ static func describe(unique_id: int) -> String:
 	if attack == null:
 		return ""
 
-	return TranslationServer.translate("SPELL_SCROLL_PICK") % [attack.name, spell.y]
+	return TranslationServer.translate("SPELL_SCROLL_PICK") % [attack.display_name(), spell.y]
 
 
 static func _on_answer(message: SpellScrollsSMSG) -> void:

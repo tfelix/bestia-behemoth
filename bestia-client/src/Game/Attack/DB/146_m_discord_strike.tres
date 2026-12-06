@@ -18,3 +18,4 @@ sub_tree = "BARD"
 prerequisite_ids = PackedInt32Array(143)
 prerequisite_levels = PackedInt32Array(3)
 cast_time = 1.0
+skill_range = 9

@@ -11,3 +11,4 @@ mana_cost = 16
 cooldown = 20.0
 max_level = 10
 target_type = "ENEMY"
+skill_range = 1

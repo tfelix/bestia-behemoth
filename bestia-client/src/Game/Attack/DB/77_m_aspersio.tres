@@ -18,3 +18,4 @@ tree = "SCHOLAR"
 sub_tree = "PRIEST"
 prerequisite_ids = PackedInt32Array(70)
 prerequisite_levels = PackedInt32Array(1)
+skill_range = 2

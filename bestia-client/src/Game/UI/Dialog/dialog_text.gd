@@ -112,7 +112,7 @@ static func _resolve_arg(arg) -> String:
 			if attack == null:
 				printerr("DialogText: unknown skill id %d in dialog arg '%s'" % [arg.Number, arg.Name])
 				return "?"
-			return attack.name
+			return attack.display_name()
 		"name":
 			# A proper noun out of the world generator, deliberately not translated: it is built from
 			# invented stems that belong to no language, and a lookup would replace a real place name

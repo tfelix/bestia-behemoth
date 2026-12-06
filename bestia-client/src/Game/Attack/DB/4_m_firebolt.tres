@@ -16,3 +16,5 @@ max_level = 5
 target_type = "ENEMY"
 tree = "WARRIOR"
 sub_tree = "WIZARD"
+skill_range = 9
+element = "FIRE"

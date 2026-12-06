@@ -28,7 +28,7 @@ game (master-castable, bestia-species, item-taught) gets one entry here, loaded 
   basic attack's comes from the weapon.
 - `requiredLevel` — **not** used by the master skill tree; per-bestia-species skill
   unlocks are a third, separate mechanism.
-- `description` (optional) — long-form BBCode flavor text, English only. When present,
+- `description` (optional) — flavor plus technical section in BBCode, English only (§5 has the shape). When present,
   it's the authoritative source for the skill's English description and gets synced by
   `syncSkillDb` into `bestia-client/src/Localization/skills.csv` (see the translation
   pipeline below). Skills without a `description` here are still hand-authored directly
@@ -253,15 +253,19 @@ matching `skills.yml`'s `id`/`identifier` — not required by any loader code (o
 `skill_id` inside the file matters), but keep it for greppability.
 
 Field provenance — the fields `SkillDbSyncTask` mirrors from the server are `skill_id`,
-`max_level`, `description_key`, `target_type`, `aoe_radius`, `cast_time`, `tree`, `sub_tree`,
-`is_passive` and `prerequisite_ids`/`prerequisite_levels` (master tree only; the window lays the
+`max_level`, `description_key`, `target_type`, `aoe_radius`, `cast_time`, `skill_range`, `element`, `tree`, `sub_tree`,
+`is_passive`, `mana_cost`/`cooldown` (only when `skills.yml` names one: a cooldown or per-level mana cost that lives in
+code — a guild skill's `cooldownSeconds`, a script's `costOf` — stays hand-set on the resource) and
+`prerequisite_ids`/`prerequisite_levels` (master tree only; the window lays the
 tree out and names missing requirements from them). `is_passive` is derived from whether `skills.yml` gives the skill a `script`,
 which is the server's own definition of castable: a skill the client cannot activate is refused
 by the Skills window as a hotbar drag (`skills.gd`) and by `ShortcutContainer` as a drop.
 The build cannot see Spring beans, so a script name with no bean behind it still reads as
 castable here while the server refuses the cast — that is the unimplemented case, and
-`SkillScriptBootValidator` is what reports it. Everything else (`icon`, `name`, `mana_cost`, `cooldown`) is client-only
-presentation, hand-authored by whoever adds the skill; the task never touches it.
+`SkillScriptBootValidator` is what reports it. `icon` and `name` are client-only presentation, hand-authored by
+whoever adds the skill (a bestia skill's `name` excepted, which follows `skills.yml`). The Skills window shows
+mana, cast time, cooldown, range, area and element beside the description (`AttackResource.stats_line`), so those
+numbers must be right here, and the description never repeats them.
 
 A `.tres` is normally edited straight in Godot's inspector, which rewrites the whole file on
 save and **drops every property still equal to its script default** — one save can remove
@@ -303,30 +307,97 @@ is a lookup key into this Godot CSV translation source, resolved at display time
 already use against `Localization/items.csv`. The `.tres` file never holds description
 text directly.
 
-`skills.csv` has one row per key, one column per locale (`keys,en` to start; additional
-locale columns like `de`/`fr` get added over time):
+`skills.csv` has two rows per skill, `SKILL_<id>_NAME` then `SKILL_<id>_DESC`, and one column per locale:
+`keys,en,de`. German is supported, so **every skill needs its `de` name and description**; `checkSkillDb` fails on an
+empty cell in any language column. The name is read through `AttackResource.display_name()`, never `name` directly.
 
-```csv
-keys,en,de
-SKILL_1_DESC,"Blesses the target with divine power.",Segnet das Ziel mit göttlicher Macht.
+The workflow for a skill's text:
+
+1. A dev writes (or edits) the English `description` on the skill in `skills.yml`, following "Writing a skill
+   description" below.
+2. `./gradlew syncSkillDb` copies that English text into `skills.csv`'s `en` column for `SKILL_<id>_DESC`, and the
+   resource's `name` into `SKILL_<id>_NAME`. **`en` is the only column the sync task ever writes.**
+3. In the same change, write the `de` cells of both rows by hand. When the English changes, the German changes with
+   it: the task cannot tell a stale translation from a current one.
+4. Godot's `csv_translation` importer compiles `skills.csv` into `skills.en.translation` and
+   `skills.de.translation` on next editor load. Both binaries are tracked: commit them with the csv (an editor pass,
+   `--editor --quit-after`, regenerates them).
+
+## 5. Writing a skill description
+
+Every skill — master, guild, Order and bestia — has the same shape:
+
+```
+[i]One or two sentences of flavor.[/i]
+
+Technical section.
 ```
 
-The intended workflow for a skill's flavor text:
+**Flavor** is in-world: what the skill looks, sounds or feels like, or its place in the world. Usually a short
+description of the effect ("A faint light shines from every wound and closes it."). Now and then — roughly one skill
+in eight, and mostly where there is nothing visible to describe — it is a quote from a scholar, a chronicle or a guild
+saying, with an invented source ("— Magister Orlen, *Notes for the Unlit*" is written as `— Magister Orlen, Notes for
+the Unlit`). Vary the voice by tree: Priests liturgical, crafters workshop wisdom, Orders their own conviction. No
+numbers and no rules in the flavor.
 
-1. A dev writes (or edits) the English `description` on the skill in `skills.yml`.
-2. `./gradlew syncSkillDb` copies that English text into `skills.csv`'s `en` column
-   for `SKILL_<id>_DESC`, creating the row if it doesn't exist yet. **This is the only
-   column the sync task ever writes.**
-3. An LLM (or a human translator) fills in/updates the other locale columns in
-   `skills.csv` by hand, translating from the `en` column. This step is not automated by
-   `syncSkillDb` — do it as a follow-up editing pass over the CSV whenever `en` changes.
-4. Godot's `csv_translation` importer compiles `skills.csv` into `.translation`
-   resources on next editor load (see `Localization/items.csv.import` for the analogous,
-   already-generated example) — no manual step needed for that part.
+**Technical** says exactly what the code does, and code wins over any older text:
 
-A skill with no `description` in `skills.yml` yet still needs a `description_key` (so
-the `.tres` schema is uniform), but its `skills.csv` row is hand-authored/placeholder
-until someone backfills a `skills.yml` description for it.
+- Exact values per level, never `+20%/lv`: up to five levels one line each (`Lv. 1: 120% MATK`); more levels, or
+  several values per level, a table. One formula that covers every level is written once, with the Lv. 1 and max values.
+- Targets, conditions, durations, reagents, what interrupts it, what it does to Undead or allies.
+- **Not** what the Skills window already shows beside the text (`AttackResource.stats_line`): mana, cast time,
+  cooldown, range, area radius, element. Exception: a value that changes per level (Heal's mana, Charge's cooldown) or
+  that only code knows (a guild-wide shared cooldown is "shared by the whole guild").
+- BBCode only, no markdown: the client renders a `RichTextLabel`. Backticks show up literally.
+
+```
+[table=3]
+[cell][b]Lv.[/b][/cell][cell][b]Heals[/b][/cell][cell][b]Mana[/b][/cell]
+[cell]1[/cell][cell]12 × (BaseLv + INT) / 8[/cell][cell]13[/cell]
+[/table]
+```
+
+The theme sets `table_h_separation`, so cells need no padding of their own. Write `×` for multiplication; `/` stays.
+
+Bestia skills (2001+) are generated: their flavor is `description` in bestia-docs `data/attacks.yaml`, and
+`tools/bestia_export.py` adds the technical section from the row's numbers. Edit them there, never in `skills.yml`.
+
+### German
+
+The same structure, BBCode, tables and numbers as the English. Stat and formula abbreviations stay as the game shows
+them (`STR`, `AGI`, `VIT`, `INT`, `DEX`, `WIL`, `ATK`, `MATK`, `DEF`, `MDEF`, `HIT`, `FLEE`, `HP`, `BaseLv`). German
+number format: `1,5 s`, `120 %`. Per-level lines read `Stufe 1: ...`; a table's level column is headed `St.`.
+Descriptive skill names are translated (Heal -> Heilung); proper nouns stay.
+
+| English | Deutsch | English | Deutsch |
+| --- | --- | --- | --- |
+| Master | Meister | Bestia / bestias | Bestia / Bestien |
+| skill | Fertigkeit | skill point | Fertigkeitspunkt |
+| level (skill, character) | Stufe | tile | Feld |
+| Mana / stamina | Mana / Ausdauer | damage / heal | Schaden / Heilung |
+| cooldown / cast time | Abklingzeit / Wirkzeit | range / area | Reichweite / Fläche |
+| status effect | Zustand | buff / debuff | Stärkung / Schwächung |
+| physical / magic | physisch / magisch | critical hit | kritischer Treffer |
+| Fire, Water, Wind, Earth | Feuer, Wasser, Wind, Erde | Neutral, Poison, Holy | Neutral, Gift, Heilig |
+| Shadow, Ghost, Undead | Schatten, Geist, Untot | Demon | Dämon |
+| Stunned, Frozen, Stone | Betäubt, Gefroren, Versteinert | Blind, Poisoned, Bleeding | Geblendet, Vergiftet, Blutend |
+| Burning, Slowed, Feared | Brennend, Verlangsamt, Verängstigt | Confused, Immobilized | Verwirrt, Festgehalten |
+| Hidden, Cloaked | Verborgen, Getarnt | Sick, Withered | Krank, Verdorrt |
+| Novice, Craftsman | Novize, Handwerker | Survival, Scholar, Warrior | Überleben, Gelehrter, Krieger |
+| Alchemist, Artificer | Alchemist, Artefaktbauer | Blacksmith, Miner | Schmied, Bergmann |
+| Forester, Prospector | Förster, Prospektor | Trader, Sage | Händler, Weiser |
+| Priest, Wizard, Bard | Priester, Zauberer, Barde | Assassin, Knight, Brawler, Hunter | Assassine, Ritter, Raufbold, Jäger |
+| guild / guild master | Gilde / Gildenmeister | Guild Stronghold | Gildenfestung |
+| steward / watcher | Verwalter / Wächter | party | Gruppe |
+| Order / rank | Orden / Rang | Order of Chaos / of the Circle / of Eternity | Orden des Chaos / des Kreises / der Ewigkeit |
+| rift / seal stone | Riss / Siegelstein | seal window | Siegelfenster |
+| ritual / temple / citadel | Ritual / Tempel / Zitadelle | deed | Tat |
+| Rift Salt / Sigil Shard | Risssalz / Siegelsplitter | Seer's Candle | Seherkerze |
+| recipe / station | Rezept / Werkstation | workbench / campfire | Werkbank / Lagerfeuer |
+| item level / success chance | Gegenstandsstufe / Erfolgschance | ore / vein / deposit | Erz / Ader / Lagerstätte |
+| bandage / blank vellum | Verband / leeres Pergament | chart / map | Karte / Landkarte |
+
+Add a row here when a new term needs a fixed German word, so the next skill uses the same one.
 
 ## Work EXP: which skills pay EXP, and why
 

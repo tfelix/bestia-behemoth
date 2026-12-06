@@ -12,3 +12,5 @@ cooldown = 30.0
 max_level = 10
 target_type = "ENEMY"
 cast_time = 3.0
+skill_range = 8
+element = "SHADOW"

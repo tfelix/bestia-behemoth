@@ -13,6 +13,7 @@ var _tree: GuildSkillTree
 var _name: Label
 var _level: Label
 var _description: RichTextLabel
+var _stats: Label
 var _requirements: RichTextLabel
 var _note: Label
 var _invest: Button
@@ -54,6 +55,9 @@ func _build_details() -> Control:
 
 	_description = _rich_text()
 	rows.add_child(_description)
+	_stats = UiStyle.label("", 12, UiStyle.MUTED)
+	_stats.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	rows.add_child(_stats)
 	_requirements = _rich_text()
 	rows.add_child(_requirements)
 	_note = UiStyle.label("", 11, UiStyle.DANGER)
@@ -97,6 +101,7 @@ func _may_raise(skill: GuildSkillInfo) -> bool:
 func _show_selected() -> void:
 	var skill := _selected_skill()
 	_description.visible = skill != null
+	_stats.visible = false
 	_requirements.visible = skill != null
 	_level.visible = skill != null
 	_invest.visible = skill != null and _is_leader
@@ -106,9 +111,11 @@ func _show_selected() -> void:
 		return
 
 	var attack := AttackDB.get_instance().get_attack(skill.SkillId)
-	_name.text = attack.name if attack != null else str(skill.SkillId)
+	_name.text = attack.display_name() if attack != null else str(skill.SkillId)
 	_level.text = tr("GUILD_SKILL_LEVEL") % [skill.Level, skill.MaxLevel]
 	_description.text = tr(attack.description_key) if attack != null else ""
+	_stats.text = attack.stats_line() if attack != null else ""
+	_stats.visible = not _stats.text.is_empty()
 	_requirements.text = _requirements_text(skill)
 	_requirements.visible = skill.PrerequisiteSkillIds.size() > 0
 	_invest.disabled = not _may_raise(skill)
@@ -124,7 +131,7 @@ func _requirements_text(skill: GuildSkillInfo) -> String:
 		var required_id: int = skill.PrerequisiteSkillIds[i]
 		var required_level: int = skill.PrerequisiteLevels[i]
 		var attack := AttackDB.get_instance().get_attack(required_id)
-		var required_name: String = attack.name if attack != null else str(required_id)
+		var required_name: String = attack.display_name() if attack != null else str(required_id)
 		var color := UiStyle.ONLINE if _tree.level_of(required_id) >= required_level else UiStyle.DANGER
 		parts.append("[color=#%s]%s Lv.%d[/color]" % [color.to_html(false), required_name, required_level])
 	return tr("GUILD_SKILL_REQUIRES") % ", ".join(parts)

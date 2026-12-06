@@ -19,3 +19,5 @@ prerequisite_ids = PackedInt32Array(87)
 prerequisite_levels = PackedInt32Array(5)
 target_type = "AOE_GROUND"
 aoe_radius = 4.0
+skill_range = 12
+element = "WATER"
