@@ -8,6 +8,7 @@ import net.bestia.zone.ecs.core.System
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.entity.ecs.PlayerStructureIdentity
 import net.bestia.zone.prop.PlayerStructureDestroyedEvent
+import net.bestia.zone.prop.piece.ecs.PieceDemotionSystem
 import net.bestia.zone.prop.PlayerStructureRegistry
 import net.bestia.zone.prop.PropKindRegistry
 import net.bestia.zone.prop.StructureEntry
@@ -38,6 +39,7 @@ class TownDecaySystem(
   override val schedule: Schedule = Schedule.EverySeconds(RUN_SECONDS)
   override val phase = Phase.UPKEEP
   override val after = setOf(TownUpkeepSystem::class)
+  override val before = setOf(PieceDemotionSystem::class)
 
   override val reads: ComponentClassSet = setOf(PlayerStructureIdentity::class)
   override val writes: ComponentClassSet = setOf(Health::class)

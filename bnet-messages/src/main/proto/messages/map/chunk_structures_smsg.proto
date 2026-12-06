@@ -1,0 +1,63 @@
+syntax = "proto3";
+
+package bnet;
+
+import "messages/map/chunk.proto";
+
+option java_package = "net.bestia.bnet.proto";
+option java_outer_classname = "ChunkStructuresSMSGProto";
+
+/**
+ * One standing building piece: a wall, floor, stair or roof. Chunk data rather than an entity, so a house of a
+ * hundred pieces costs a hundred of these and no entity anywhere.
+ */
+message StructurePiece {
+  /**
+   * The piece's own id, which is also what a client targets it with. Minted from the same generator as entity ids,
+   * so it never collides with one. Unlike a static entity id it is durable.
+   */
+  fixed64 piece_id = 1;
+
+  /** `StaticEntityKind` ordinal. */
+  uint32 kind = 2;
+
+  /** Voxel column inside the chunk, `0..chunkSize-1`. */
+  uint32 local_x = 3;
+  uint32 local_y = 4;
+
+  /** Global voxel z of the piece's origin cell. */
+  sint32 z = 5;
+
+  /** Quarter turns, `0..3`. */
+  uint32 turns = 6;
+
+  /** The master who built it, or 0 for a piece the world generated. */
+  uint64 owner_master_id = 7;
+
+  /** Missing health in thousandths of the piece's maximum. 0, the common case, costs nothing on the wire. */
+  uint32 missing_permille = 8;
+}
+
+/**
+ * Every building piece whose origin lies in one chunk column. Follows the chunk payload like
+ * `ChunkStaticEntitiesSMSG` and replaces the column's pieces outright, so a re-send is harmless.
+ */
+message ChunkStructuresSMSG {
+  ChunkPos pos = 1;
+  repeated StructurePiece pieces = 2;
+}
+
+/** What changed in one column's pieces this tick. */
+message StructureDeltaSMSG {
+  message Damage {
+    fixed64 piece_id = 1;
+    uint32 missing_permille = 2;
+    /** Health taken off by this tick's hits, for the number a client floats over the piece. */
+    uint32 dealt = 3;
+  }
+
+  ChunkPos pos = 1;
+  repeated StructurePiece added = 2;
+  repeated fixed64 removed = 3;
+  repeated Damage damaged = 4;
+}

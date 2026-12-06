@@ -29,6 +29,7 @@ class PlayerStructureServiceTest {
     collision = mockk(relaxed = true),
     placementRules = listOf(placementRule),
     outMessageProcessor = messages,
+    pieceStream = mockk(relaxed = true),
   )
 
   @Test
