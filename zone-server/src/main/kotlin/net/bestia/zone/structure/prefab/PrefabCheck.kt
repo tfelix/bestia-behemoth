@@ -1,0 +1,176 @@
+package net.bestia.zone.structure.prefab
+
+import net.bestia.worldgen.derived.Edges
+import net.bestia.worldgen.voxel.Occupancy
+import net.bestia.zone.geometry.Vec3L
+import net.bestia.zone.structure.StructureCell
+import net.bestia.zone.structure.StructurePieceCatalogue
+import net.bestia.zone.structure.StructureRasterizer
+import net.bestia.zone.structure.StructureSupport
+
+/**
+ * What is wrong with a prefab, as sentences: an empty list means it can be built.
+ *
+ * Checked the way the game would build it - every piece rasterised, overlap and support judged by the same rules a
+ * player's kit is - plus what a house needs that a heap of pieces does not: a ground floor closed all round but for
+ * its door.
+ */
+class PrefabCheck(private val catalogue: StructurePieceCatalogue) {
+
+  fun problemsOf(layout: BuildingPrefabLayout): List<String> {
+    val problems = ArrayList<String>()
+    val name = layout.prefab.name
+
+    val unknown = layout.pieces.filterNot { catalogue.isPiece(it.kind) }
+    if (unknown.isNotEmpty()) return listOf("$name uses ${unknown.map { it.kind }.toSet()}, which are not pieces")
+
+    val cellsByPiece = layout.pieces.map(::cellsOf)
+    problems += outOfBounds(layout, cellsByPiece)
+    problems += overlaps(layout, cellsByPiece)
+    problems += unsupported(layout, cellsByPiece)
+    problems += groundFloorGaps(layout, cellsByPiece.flatten())
+    problems += misplacedAnchors(layout)
+
+    return problems.map { "$name: $it" }
+  }
+
+  private fun cellsOf(piece: PrefabPiece): List<StructureCell> {
+    val origin = Vec3L(piece.x.toLong(), piece.y.toLong(), piece.z.toLong())
+
+    return StructureRasterizer.rasterize(catalogue.of(piece.kind), origin, piece.turns)
+  }
+
+  /** A wall writes into the cell across its border too, so the box is one cell wider than the footprint. */
+  private fun outOfBounds(layout: BuildingPrefabLayout, cellsByPiece: List<List<StructureCell>>): List<String> {
+    val prefab = layout.prefab
+    val top = prefab.storeys * STOREY_CELLS
+
+    return layout.pieces.indices.mapNotNull { i ->
+      val outside = cellsByPiece[i].firstOrNull {
+        it.x !in -1..prefab.width || it.y !in -1..prefab.depth || it.z !in 0..top
+      }
+      outside?.let { "${describe(layout.pieces[i])} reaches outside the building at (${it.x}, ${it.y}, ${it.z})" }
+    }
+  }
+
+  private fun overlaps(layout: BuildingPrefabLayout, cellsByPiece: List<List<StructureCell>>): List<String> {
+    val fillOwner = HashMap<Triple<Long, Long, Long>, Int>()
+    val edgesAt = HashMap<Triple<Long, Long, Long>, Int>()
+    val problems = ArrayList<String>()
+
+    cellsByPiece.forEachIndexed { i, cells ->
+      for (cell in cells) {
+        val at = Triple(cell.x, cell.y, cell.z)
+        if (cell.fill != Occupancy.EMPTY) {
+          fillOwner.put(at, i)?.let { problems += "${describe(layout.pieces[i])} fills a cell ${describe(layout.pieces[it])} fills" }
+        }
+        val standing = edgesAt[at] ?: Edges.NONE
+        if (standing and cell.edges != Edges.NONE) {
+          problems += "${describe(layout.pieces[i])} puts a wall where another stands at $at"
+        }
+        edgesAt[at] = standing or cell.edges
+      }
+    }
+
+    return problems
+  }
+
+  /** The ground floor stands on the building's slab, so every piece in the bottom layer is grounded. */
+  private fun unsupported(layout: BuildingPrefabLayout, cellsByPiece: List<List<StructureCell>>): List<String> {
+    val support = StructureSupport()
+    support.addAll(layout.pieces.indices.map { i ->
+      val piece = catalogue.of(layout.pieces[i].kind)
+      StructureSupport.PlacedPiece(i.toLong(), piece.material, cellsByPiece[i], cellsByPiece[i].any { it.z == 0L })
+    })
+
+    return layout.pieces.indices.mapNotNull { i ->
+      val minimum = catalogue.of(layout.pieces[i].kind).material.minStability
+      val stability = support.stabilityOf(i.toLong())
+      if (stability < minimum) "${describe(layout.pieces[i])} hangs in the air (stability $stability)" else null
+    }
+  }
+
+  /**
+   * Floods the ground floor from outside. With the door shut nothing inside may be reached; with it open the
+   * doorway must be, at every height a body fills.
+   */
+  private fun groundFloorGaps(layout: BuildingPrefabLayout, cells: List<StructureCell>): List<String> {
+    val prefab = layout.prefab
+    val edges = HashMap<Pair<Long, Long>, Int>()
+    cells.filter { it.z == 0L }.forEach { edges.merge(it.x to it.y, it.edges, Int::or) }
+
+    val door = prefab.doorX.toLong() to 0L
+    val doorstep = prefab.doorX.toLong() to -1L
+    val problems = ArrayList<String>()
+
+    val reachedShut = flood(prefab.width, prefab.depth, edges, shut = doorstep to door)
+    val leak = reachedShut.firstOrNull { (x, y) -> x in 0 until prefab.width && y in 0 until prefab.depth }
+    if (leak != null) problems += "the ground floor is open to the outside at $leak, not only through its door"
+
+    val doorBlocked = (0 until STOREY_CELLS).any { z ->
+      cells.any { it.z == z.toLong() && blocks(it, doorstep, door) }
+    }
+    if (doorBlocked) problems += "the door at x = ${prefab.doorX} is walled"
+
+    return problems
+  }
+
+  private fun misplacedAnchors(layout: BuildingPrefabLayout): List<String> {
+    val prefab = layout.prefab
+
+    return layout.anchors.mapNotNull { anchor ->
+      val inside = anchor.x in 0 until prefab.width && anchor.y in 0 until prefab.depth
+      val onAFloor = anchor.z % STOREY_CELLS == 0 && anchor.z / STOREY_CELLS in 0 until prefab.storeys
+      if (inside && onAFloor) null else "${anchor.kind} at (${anchor.x}, ${anchor.y}, ${anchor.z}) is not on a floor inside"
+    }
+  }
+
+  private fun flood(
+    width: Int,
+    depth: Int,
+    edges: Map<Pair<Long, Long>, Int>,
+    shut: Pair<Pair<Long, Long>, Pair<Long, Long>>,
+  ): Set<Pair<Long, Long>> {
+    val start = -1L to -1L
+    val reached = hashSetOf(start)
+    val open = ArrayDeque(listOf(start))
+
+    while (open.isNotEmpty()) {
+      val (x, y) = open.removeFirst()
+      for ((dx, dy) in STEPS) {
+        val next = x + dx to y + dy
+        if (next.first !in -1L..width.toLong() || next.second !in -1L..depth.toLong()) continue
+        if (next in reached) continue
+        if ((x to y) to next == shut || next to (x to y) == shut) continue
+
+        val crossing = Edges.crossedBy(dx.toInt(), dy.toInt())
+        val blocked = (edges[x to y] ?: Edges.NONE) and crossing != Edges.NONE ||
+            (edges[next] ?: Edges.NONE) and Edges.opposite(crossing) != Edges.NONE
+        if (blocked) continue
+
+        reached += next
+        open += next
+      }
+    }
+
+    return reached
+  }
+
+  private fun blocks(cell: StructureCell, from: Pair<Long, Long>, to: Pair<Long, Long>): Boolean {
+    val crossing = Edges.crossedBy((to.first - from.first).toInt(), (to.second - from.second).toInt())
+
+    return (cell.x to cell.y == from && cell.edges and crossing != Edges.NONE) ||
+        (cell.x to cell.y == to && cell.edges and Edges.opposite(crossing) != Edges.NONE)
+  }
+
+  private fun describe(piece: PrefabPiece): String {
+    return "${piece.kind.name.removePrefix("STRUCTURE_")} at (${piece.x}, ${piece.y}, ${piece.z}) turned ${piece.turns}"
+  }
+
+  private companion object {
+    /** A storey is three cells: three metres of wall. */
+    const val STOREY_CELLS = 3
+
+    val STEPS = listOf(1L to 0L, -1L to 0L, 0L to 1L, 0L to -1L)
+  }
+}
