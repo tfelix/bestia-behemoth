@@ -1,0 +1,23 @@
+# barn: 10 m along the street, 6 m back from it, 1 storey(s). The door is the gap at x = 4.
+id: 13
+name: barn
+functions: [FARM]
+width: 10
+depth: 6
+storeys: 1
+door-x: 4
+roof: GABLE
+
+pieces:
+  # Ground floor walls, standing on the building's slab.
+  - { kind: WALL, x: 0, y: 0, z: 0, turns: 1, repeat-x: 2 }
+  - { kind: DOORWAY, x: 4, y: 0, z: 0, turns: 1 }
+  - { kind: WALL, x: 6, y: 0, z: 0, turns: 1, repeat-x: 2 }
+  - { kind: WALL, x: 1, y: 5, z: 0, turns: 3, repeat-x: 5 }
+  - { kind: WALL, x: 0, y: 1, z: 0, turns: 2, repeat-y: 3 }
+  - { kind: WALL, x: 9, y: 0, z: 0, turns: 0, repeat-y: 3 }
+  # The roof, drawn pitched by the client and flat as far as walking goes.
+  - { kind: ROOF, x: 0, y: 0, z: 3, repeat-x: 5, repeat-y: 3 }
+
+anchors:
+  - { kind: WORK, x: 5, y: 3 }
