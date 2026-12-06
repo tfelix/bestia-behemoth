@@ -1003,10 +1003,10 @@ namespace BestiaBehemothClient.Game.World
       new Kind { Scenes = TempleScene("TempleIdol", 3f), PlaceholderWidth = 1.0f, PlaceholderColour = new Color(0.70f, 0.68f, 0.64f) }, // TEMPLE_IDOL
       new Kind { Scenes = TempleScene("TempleBrazier", 1f), PlaceholderWidth = 0.9f, PlaceholderColour = new Color(0.62f, 0.44f, 0.22f) }, // TEMPLE_BRAZIER
       new Kind { Scenes = TempleScene("TemplePew", 1f), PlaceholderWidth = 2.4f, PlaceholderColour = new Color(0.46f, 0.32f, 0.20f) }, // TEMPLE_PEW
-      new Kind { Scenes = TempleScene("OfferingBowl", 1f), PlaceholderWidth = 0.8f, PlaceholderColour = new Color(0.60f, 0.38f, 0.26f) }, // OFFERING_BOWL
+      new Kind { Scenes = TempleScene("OfferingBowl", 1f), PlaceholderWidth = 0.8f, PlaceholderColour = new Color(0.60f, 0.38f, 0.26f), Action = PropAction.Use }, // OFFERING_BOWL
       new Kind { Scenes = TempleScene("TempleBanner", 3f), PlaceholderWidth = 1.1f, PlaceholderColour = new Color(0.85f, 0.85f, 0.85f) }, // TEMPLE_BANNER
       new Kind { Scenes = TempleScene("SacredStatue", 3f), PlaceholderWidth = 1.4f, PlaceholderColour = new Color(0.70f, 0.68f, 0.64f) }, // SACRED_STATUE
-      new Kind { Scenes = TempleScene("TempleBell", 3f), PlaceholderWidth = 1.5f, PlaceholderColour = new Color(0.62f, 0.44f, 0.22f) }, // TEMPLE_BELL
+      new Kind { Scenes = TempleScene("TempleBell", 3f), PlaceholderWidth = 1.5f, PlaceholderColour = new Color(0.62f, 0.44f, 0.22f), Action = PropAction.Use }, // TEMPLE_BELL
       new Kind { Scenes = TempleScene("FallenIdol", 1f), PlaceholderWidth = 2.0f, PlaceholderColour = new Color(0.50f, 0.54f, 0.46f) } // FALLEN_IDOL
     };
 

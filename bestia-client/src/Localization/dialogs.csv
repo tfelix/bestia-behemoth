@@ -813,8 +813,8 @@ The nearest lies {distance} m to the {heading}, about {depth} m deep.
 DIALOG_10_TITLE,Treasure
 DIALOG_10_TEXT,"You sense nothing buried nearby."
 TALK_PATRON_ASK,To whom is this temple dedicated?
-TALK_PATRON_ANSWER,"To {god}, who keeps {domain}. For {god}'s sake this town spares the {species}. Harm one near our walls and you will answer for it."
-TALK_PATRON_ANSWER_NO_BEAST,"To {god}, who keeps {domain}. {god} asks no beast of us, only our prayers."
+TALK_PATRON_ANSWER,"To {god}, who keeps {domain}. For {god}'s sake this town spares the {species}. Harm one near our walls and you will answer for it. {weekday} is {god}'s day: no forge fire burns in town on it."
+TALK_PATRON_ANSWER_NO_BEAST,"To {god}, who keeps {domain}. {god} asks no beast of us, only our prayers, and rest on {weekday}: no forge fire burns in town on it."
 TALK_SACRED_ASK,Is there a beast you never hunt here?
 TALK_SACRED_ANSWER,"The {species}. It belongs to {god}. Nobody here would raise a hand against one, and we do not forgive a stranger who does."
 DOMAIN_WAR,war
@@ -844,3 +844,19 @@ TALK_BLESSING_REFUSED,"Not you. Make your peace with this town first, then ask a
 TALK_FEAST_STALL_ASK,What do you sell for the feast?
 TALK_FEAST_STALL_OPENED,"Charms blessed for the feast, and pie still warm. Take your pick."
 TALK_FEAST_STALL_CLOSED,The feast is over. The stall is packed away until next year.
+WEEKDAY_0,Seedday
+WEEKDAY_1,Toilday
+WEEKDAY_2,Marketday
+WEEKDAY_3,Hearthday
+WEEKDAY_4,Starday
+WEEKDAY_5,Restday
+TALK_OFFERING_ASK,I would like to make an offering.
+TALK_OFFERING_WHAT,What will you lay before {god}? Food laid down at dusk keeps the old custom.
+TALK_OFFERING_WHAT_FEAST,"It is {god}'s feast, and the richest offerings will be named when it ends. What will you give?"
+TALK_OFFERING_NOTHING,You carry nothing {god} would take.
+TALK_OFFERING_GIVE,Offer {item}.
+TALK_OFFERING_SCORED,{god} sees your gift. It counts {points} toward the feast.
+TALK_OFFERING_SCORED_FAVOURED,"Just what {god} loves. It counts double, {points} toward the feast."
+TALK_OFFERING_KEPT,"Food at dusk, as the custom asks. The town will remember it."
+TALK_OFFERING_ACCEPTED,{god} accepts your gift.
+TALK_OFFERING_NOT_HELD,You no longer carry that.
