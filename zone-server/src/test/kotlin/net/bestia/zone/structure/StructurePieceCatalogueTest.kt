@@ -27,11 +27,12 @@ class StructurePieceCatalogueTest {
   @Test
   fun `rasterized pieces match the file the client checks against`() {
     val mapper = ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT)
-    val rasterized = mapper.writeValueAsString(rasterizeAll()) + "\n"
+    // Jackson indents with the platform's line separator, and a Windows checkout may hold the golden file as CRLF.
+    val rasterized = mapper.writeValueAsString(rasterizeAll()).replace("\r\n", "\n") + "\n"
 
     if (System.getenv("UPDATE_GOLDEN") != null) GOLDEN.writeText(rasterized)
 
-    assertEquals(GOLDEN.readText(), rasterized, "run with UPDATE_GOLDEN=1, then fix the client's copy to match")
+    assertEquals(GOLDEN.readText().replace("\r\n", "\n"), rasterized, "run with UPDATE_GOLDEN=1, then fix the client's copy to match")
   }
 
   /** Every piece at the origin in all four turns, as `[x, y, z, fill, edges]` rows in a stable order. */

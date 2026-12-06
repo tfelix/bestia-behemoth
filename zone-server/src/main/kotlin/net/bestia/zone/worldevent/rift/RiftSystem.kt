@@ -103,7 +103,18 @@ class RiftSystem(
       gone
     }
 
-    open.values.filter { it.id !in gates }.forEach { rift ->
+    val gateless = open.values.filter { it.id !in gates }
+    if (gateless.isEmpty()) return
+
+    // One gate per rift: one standing already, such as a scenario put up by hand, is the one tended, not a second.
+    val standing = HashMap<Long, EntityId>()
+    world.query(RiftGate::class).each { id -> standing[get<RiftGate>().riftId] = id }
+
+    gateless.forEach { rift ->
+      standing[rift.id]?.let { gate ->
+        gates[rift.id] = gate
+        return@forEach
+      }
       val at = groundAt(rift) ?: return@forEach
       gates[rift.id] = world.createEntity { id ->
         add(id, Position.fromVec3(at))

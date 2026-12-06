@@ -146,15 +146,31 @@ class EcsWorld(
   override fun createEntity(configure: World.(EntityId) -> Unit): EntityId = owner.withWorld {
     val id = entities.create()
     created++
-    this.configure(id)
+    configureNewborn(id, configure)
     id
   }
 
   override fun createEntity(id: EntityId, configure: World.(EntityId) -> Unit): EntityId = owner.withWorld {
     entities.create(id)
     created++
-    this.configure(id)
+    configureNewborn(id, configure)
     id
+  }
+
+  /**
+   * A system may give the entity it is creating any component: no other system can see the entity before the end of
+   * the tick, so there is no ordering for the scheduler to keep. Only adds to that entity are exempt from the check.
+   */
+  private fun configureNewborn(id: EntityId, configure: World.(EntityId) -> Unit) {
+    if (undeclaredAccess == UndeclaredAccess.OFF) return this.configure(id)
+
+    val outer = newborn.get()
+    newborn.set(id)
+    try {
+      this.configure(id)
+    } finally {
+      newborn.set(outer)
+    }
   }
 
   override fun destroy(id: EntityId) {
@@ -185,7 +201,7 @@ class EcsWorld(
     stores.computeIfAbsent(type) { ComponentStore(type, dirtyLog = dirtyLog) } as ComponentStore<T>
 
   override fun <T : Component> add(id: EntityId, component: T): T = owner.requireOwned {
-    checkDeclared(component::class)
+    if (undeclaredAccess != UndeclaredAccess.OFF && newborn.get() != id) checkDeclared(component::class)
     if (iterating) {
       deferred.add {
         addNow(id, component)
@@ -276,6 +292,9 @@ class EcsWorld(
   }
 
   private val undeclaredAccessLog = RateLimitedLog()
+
+  /** The entity the calling thread is creating, see [configureNewborn]. Per thread, because a wave runs in parallel. */
+  private val newborn = ThreadLocal<EntityId?>()
 
   // --------------------------------------------------- deferred structural ops
   override fun defer(block: () -> Unit) {
