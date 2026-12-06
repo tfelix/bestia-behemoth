@@ -20,3 +20,4 @@ sub_tree = "PRIEST"
 prerequisite_ids = PackedInt32Array(72, 5)
 prerequisite_levels = PackedInt32Array(3, 3)
 attack_script = ExtResource("2_self")
+skill_range = 9

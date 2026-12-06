@@ -13,3 +13,5 @@ max_level = 10
 target_type = "ENEMY"
 cast_time = 1.0
 targets_enchanted_items = true
+skill_range = 6
+element = "HOLY"

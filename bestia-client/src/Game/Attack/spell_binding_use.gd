@@ -122,7 +122,7 @@ func _bind_item(attack: AttackResource, level: int, args: Array) -> void:
 
 func _describe_binding(binding) -> String:
 	var attack := AttackDB.get_instance().get_attack(int(binding.SkillId))
-	var name: String = attack.name if attack != null else "?"
+	var name: String = attack.display_name() if attack != null else "?"
 
 	return tr("SPELL_BINDING_ENTRY") % [name, binding.Level, tr("SPELL_BINDING_TRIGGER_%d" % binding.Trigger)]
 

@@ -16,3 +16,4 @@ target_type = "GROUND"
 cast_time = 10.0
 tree = "CRAFTSMAN"
 sub_tree = "BLACKSMITH"
+skill_range = 2

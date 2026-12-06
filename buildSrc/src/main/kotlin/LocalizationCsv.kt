@@ -14,7 +14,12 @@ internal class LocalizationCsv(
   private val rows: MutableList<LinkedHashMap<String, String>>
 ) {
 
-  fun get(key: String): String? = rows.firstOrNull { it["keys"] == key }?.get("en")
+  fun get(key: String): String? = get(key, "en")
+
+  fun get(key: String, language: String): String? = rows.firstOrNull { it["keys"] == key }?.get(language)
+
+  /** The translated languages: every column but `keys` and `en`. */
+  fun translations(): List<String> = header.filter { it != "keys" && it != "en" }
 
   /** Every translation key present, in file order. Used to spot rows left behind by deleted content. */
   fun keys(): List<String> = rows.mapNotNull { it["keys"] }.filter { it.isNotBlank() }

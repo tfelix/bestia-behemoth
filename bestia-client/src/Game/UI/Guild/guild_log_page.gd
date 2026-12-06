@@ -44,7 +44,7 @@ func _describe(entry: GuildLogEntryInfo) -> String:
 	if entry.KindName == "skill_learned":
 		var attack := AttackDB.get_instance().get_attack(int(detail))
 		if attack != null:
-			detail = attack.name
+			detail = attack.display_name()
 	elif entry.KindName == "storage_taken":
 		var item := ItemDB.get_instance().get_item(int(detail))
 		if item != null:

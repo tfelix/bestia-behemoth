@@ -287,7 +287,7 @@ func _title_of_skill(skill_id: int) -> String:
 		return _BASIC_SKILL_TITLE
 
 	var attack := AttackDB.get_instance().get_attack(skill_id)
-	return tr(attack.name) if attack else "Skill %d" % skill_id
+	return attack.display_name() if attack else "Skill %d" % skill_id
 
 
 func _icon_of(skill_id: int) -> Texture2D:

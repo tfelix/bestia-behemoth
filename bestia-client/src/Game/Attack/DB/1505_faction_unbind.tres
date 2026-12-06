@@ -12,3 +12,4 @@ description_key = "SKILL_1505_DESC"
 mana_cost = 60
 cooldown = 1800.0
 cast_time = 8.0
+skill_range = 5

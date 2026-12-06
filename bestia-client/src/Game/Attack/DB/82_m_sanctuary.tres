@@ -19,3 +19,5 @@ prerequisite_ids = PackedInt32Array(80, 73)
 prerequisite_levels = PackedInt32Array(3, 1)
 target_type = "AOE_GROUND"
 aoe_radius = 2.0
+skill_range = 6
+element = "HOLY"

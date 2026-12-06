@@ -20,3 +20,4 @@ sub_tree = "WIZARD"
 prerequisite_ids = PackedInt32Array(89)
 prerequisite_levels = PackedInt32Array(3)
 attack_script = ExtResource("2_self")
+element = "EARTH"

@@ -14,3 +14,5 @@ cooldown = 20.0
 max_level = 10
 target_type = "FRIENDLY"
 cast_time = 1.5
+skill_range = 5
+element = "HOLY"

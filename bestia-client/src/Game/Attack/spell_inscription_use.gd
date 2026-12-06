@@ -20,7 +20,7 @@ func _show_options(message: InscriptionOptionsSMSG, attack: AttackResource, leve
 			continue
 		menu.add_item(
 			tr("SPELL_INSCRIPTION_PICK")
-			% [_bestia_name(int(option.BestiaEntityId)), copied.name, option.Level, option.SuccessPercent, option.MindBreakPercent]
+			% [_bestia_name(int(option.BestiaEntityId)), copied.display_name(), option.Level, option.SuccessPercent, option.MindBreakPercent]
 		)
 		menu.set_item_metadata(menu.item_count - 1, option)
 
