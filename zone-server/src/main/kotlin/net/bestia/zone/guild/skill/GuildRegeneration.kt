@@ -5,7 +5,7 @@ import net.bestia.zone.casting.SkillContext
 import net.bestia.zone.skill.SkillId
 import org.springframework.stereotype.Component
 
-/** `skills.yml` id 9018: faster HP, mana and stamina regeneration for the members around the caster. */
+/** `skills.yml` GUILD_REGENERATION: faster HP, mana and stamina regeneration for the members around the caster. */
 @Component
 class GuildRegeneration(
   tree: GuildSkillTree,

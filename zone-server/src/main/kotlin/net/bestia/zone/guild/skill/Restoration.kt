@@ -4,7 +4,7 @@ import net.bestia.zone.casting.SkillContext
 import net.bestia.zone.skill.SkillId
 import org.springframework.stereotype.Component
 
-/** `skills.yml` id 9019: heals 90% of the HP and mana of the members around the caster. */
+/** `skills.yml` RESTORATION: heals 90% of the HP and mana of the members around the caster. */
 @Component
 class Restoration(
   tree: GuildSkillTree,

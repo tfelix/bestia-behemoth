@@ -9,7 +9,7 @@ import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component
 
 /**
- * `skills.yml` id 9021: calls every member of the guild to its War Banner, the caster too - wherever the banner
+ * `skills.yml` RALLY_TO_THE_BANNER: calls every member of the guild to its War Banner, the caster too - wherever the banner
  * stands, an enemy Stronghold included. Its cooldown is its own, apart from Emergency Recall's.
  */
 @Component

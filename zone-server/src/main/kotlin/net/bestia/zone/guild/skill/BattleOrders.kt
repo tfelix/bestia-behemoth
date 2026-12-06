@@ -5,7 +5,7 @@ import net.bestia.zone.casting.SkillContext
 import net.bestia.zone.skill.SkillId
 import org.springframework.stereotype.Component
 
-/** `skills.yml` id 9017: +5 STR, DEX and INT for the members around the caster. */
+/** `skills.yml` BATTLE_ORDERS: +5 STR, DEX and INT for the members around the caster. */
 @Component
 class BattleOrders(
   tree: GuildSkillTree,
