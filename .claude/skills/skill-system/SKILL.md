@@ -373,6 +373,10 @@ Deals half as much Holy damage to an Undead foe. Hold Shift to aim at a monster.
 ```
 
 The theme sets `table_h_separation`, so cells need no padding of their own. Write `×` for multiplication; `/` stays.
+In the technical section a number and its unit are joined by a no-break space (U+00A0: `1,5 s`, `30 %`), or the
+narrow pane wraps the unit onto its own line; the bestia exporter does this itself. A table cell must hold one short
+word or number: a long item name in a narrow column breaks mid-word, so give such a column more room by dropping
+another one.
 
 Bestia skills (2001+) are generated: their flavor is `flavor` / `flavor_de` (and the German name `name_de`) in
 bestia-docs `data/attacks.yaml`, and `tools/bestia_export.py` adds the technical section from the row's script and
