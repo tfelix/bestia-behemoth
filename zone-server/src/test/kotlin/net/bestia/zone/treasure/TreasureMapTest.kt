@@ -43,7 +43,7 @@ class TreasureMapTest {
       val y = slot<Double>()
       cast(level)
 
-      verify { maps.draw(any(), MASTER, ACCOUNT, cache, capture(x), capture(y), radius) }
+      verify { maps.draw(any(), MASTER, ACCOUNT, cache, capture(x), capture(y), radius, spendsBlank = false) }
       assertTrue(hypot(x.captured - cache.x, y.captured - cache.y) <= radius + 1e-9, "the cache lies outside the circle")
     }
   }
@@ -53,7 +53,7 @@ class TreasureMapTest {
     cast(level = 1)
 
     verify { messages.sendToPlayer(ACCOUNT, OperationErrorSMSG(OpError.TREASURE_MAP_NOTHING_SENSED)) }
-    verify(exactly = 0) { maps.draw(any(), any(), any(), any(), any(), any(), any()) }
+    verify(exactly = 0) { maps.draw(any(), any(), any(), any(), any(), any(), any(), any()) }
   }
 
   @Test

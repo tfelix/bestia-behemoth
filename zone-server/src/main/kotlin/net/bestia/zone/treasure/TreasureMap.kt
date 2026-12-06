@@ -47,7 +47,11 @@ class TreasureMap(
     // Anywhere in the circle, evenly, so the cache is not likelier near its middle.
     val offset = radius * sqrt(random.nextDouble())
     val angle = 2.0 * PI * random.nextDouble()
-    maps.draw(ctx.casterId, masterId, accountId, cache, cache.x - offset * cos(angle), cache.y - offset * sin(angle), radius)
+    // The sheet is the skill's reagent, already paid before this runs: the map must not take a second one.
+    maps.draw(
+      ctx.casterId, masterId, accountId, cache, cache.x - offset * cos(angle), cache.y - offset * sin(angle), radius,
+      spendsBlank = false,
+    )
 
     return null
   }
