@@ -34,4 +34,13 @@ enum class HonorAct {
 
   /** Killing the species a nearby town holds sacred, see [net.bestia.zone.pantheon.SacredKillReporter]. */
   KILL_SACRED_BESTIA,
+
+  /** Keeping a town god's custom: an offering at dusk, the bell on the town's day of mourning. */
+  KEEP_CUSTOM,
+
+  /** Breaking one in front of the town: working a craft station on its god's day. */
+  BREAK_CUSTOM,
+
+  /** One of the three greatest offerings at a town god's feast. */
+  WIN_FEAST_CONTEST,
 }
