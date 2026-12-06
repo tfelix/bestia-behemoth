@@ -374,7 +374,7 @@ skills:
       [cell]10[/cell][cell]Eternity[/cell][cell]4[/cell][cell]30%[/cell]
       [/table]
 
-      Each level also grows crystals 5% faster. On land with almost no mana it stands still.
+      Growing time reduced by 5% / Lv. On land with almost no mana it stands still.
 
   - id: 17
     identifier: M_MANAFLOW_EXPERT
@@ -778,7 +778,7 @@ skills:
       [cell]5[/cell][cell]no limit[/cell][cell]50%[/cell]
       [/table]
 
-      Lv. 1 opens the Pickaxe recipe. A Mining Shaft you own digs only while you know Mining, deeper and faster with each level.
+      Lv. 1 opens the Pickaxe recipe. A Mining Shaft you own digs only while you know Mining: 8 m around it, 40 m deep / Lv., 10% faster / Lv.
 
   - id: 36
     identifier: M_GEM_CUTTING
