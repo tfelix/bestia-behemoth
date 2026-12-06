@@ -17,7 +17,7 @@ class ShopQuoteHandler(
   private val connectionInfoService: ConnectionInfoService,
   private val merchants: MerchantStock,
   private val shops: ShopCounter,
-  private val fixedCounters: FixedPriceCounters? = null,
+  private val fixedCounters: List<FixedPriceCounters> = emptyList(),
 ) : TickMessageHandler<ShopQuoteCMSG> {
   override val wire = decoder(MessageCase.SHOP_QUOTE) { accountId, envelope ->
     ShopQuoteCMSG.fromBnet(accountId, envelope.shopQuote)
@@ -26,7 +26,7 @@ class ShopQuoteHandler(
   override fun handle(world: World, msg: ShopQuoteCMSG): Boolean {
     if (!ShopTradeLine.isWellFormed(msg.lines)) return true
     val activeEntityId = connectionInfoService.getActiveEntityId(msg.playerId)
-    val fixed = fixedCounters?.takeIf { it.keeps(world, msg.merchantEntityId) }
+    val fixed = fixedCounters.firstOrNull { it.keeps(world, msg.merchantEntityId) }
     if (fixed != null) {
       fixed.quote(world, activeEntityId, msg.merchantEntityId, msg.lines)
       return true

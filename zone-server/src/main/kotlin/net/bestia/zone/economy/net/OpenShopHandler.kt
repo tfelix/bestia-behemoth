@@ -25,7 +25,7 @@ class OpenShopHandler(
   private val merchants: MerchantStock,
   private val shops: ShopCounter,
   private val outMessageProcessor: OutMessageProcessor,
-  private val fixedCounters: FixedPriceCounters? = null,
+  private val fixedCounters: List<FixedPriceCounters> = emptyList(),
 ) : TickMessageHandler<OpenShopCMSG> {
   override val wire = decoder(MessageCase.OPEN_SHOP) { accountId, envelope ->
     OpenShopCMSG.fromBnet(accountId, envelope.openShop)
@@ -34,7 +34,7 @@ class OpenShopHandler(
   override fun handle(world: World, msg: OpenShopCMSG): Boolean {
     val activeEntityId = connectionInfoService.getActiveEntityId(msg.playerId)
 
-    val fixed = fixedCounters?.takeIf { it.keeps(world, msg.merchantEntityId) }
+    val fixed = fixedCounters.firstOrNull { it.keeps(world, msg.merchantEntityId) }
     val counter = merchants.counterOf(msg.merchantEntityId)
     val refusal = when {
       fixed != null -> fixed.open(world, activeEntityId, msg.merchantEntityId)
