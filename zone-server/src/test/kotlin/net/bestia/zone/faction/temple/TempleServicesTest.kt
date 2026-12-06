@@ -106,10 +106,11 @@ class TempleServicesTest {
   }
 
   @Test
-  fun `Vigil shows the open rifts of the temple's province and how often each was kindled`() {
+  fun `Vigil shows the open rifts and rift seeds of the temple's province, and how often each rift was kindled`() {
     sut.keepVigil(world, member(Faction.ETERNITY, Vec3L(100, 3, 0)))
 
-    verify { out.sendToPlayer(7L, SenseMarksSMSG(listOf(SenseMark(SenseKind.OPEN_RIFT, 300.0, 7.0, refId = 2)), 120)) }
+    val marks = listOf(SenseMark(SenseKind.OPEN_RIFT, 300.0, 7.0, refId = 2), SenseMark(SenseKind.RIFT_KNOT, 400.0, 7.0))
+    verify { out.sendToPlayer(7L, SenseMarksSMSG(marks, 120)) }
   }
 
   @Test

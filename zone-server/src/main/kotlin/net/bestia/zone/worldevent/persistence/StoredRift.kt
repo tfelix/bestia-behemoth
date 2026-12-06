@@ -80,22 +80,25 @@ class StoredRift(
   @ColumnDefault("0")
   var kindles: Int = 0,
 
-  /** How often the Circle tempered it. A rift once tempered dissolves at its end instead of collapsing. */
+  /**
+   * How often the Circle tempered it. A rift once tempered dissolves at its end instead of collapsing. Hold the Seed
+   * on a knot does not count.
+   */
   @Column(nullable = false)
   @ColumnDefault("0")
   var tempers: Int = 0,
 
-  /** When the stasis of a Temper ends, or 0 while none holds. Its stage and collapse stand still until then. */
+  /** When a Temper's stasis or a knot's Hold the Seed ends, or 0 while none holds. Its clock stands still. */
   @Column(name = "tempered_until_second", nullable = false)
   @ColumnDefault("0")
   var temperedUntilSecond: Long = 0,
 
-  /** The Potency of the Temper that holds, which a Dispel has to beat. */
+  /** The Potency of the Temper or hold, which a Dispel, Quicken the Seed or Seal the Seed has to beat. */
   @Column(name = "temper_potency", nullable = false)
   @ColumnDefault("0")
   var temperPotency: Int = 0,
 
-  /** When the stasis earns the Circle its next hourly deed. */
+  /** When the stasis or hold earns the Circle its next hourly deed. */
   @Column(name = "next_temper_deed_second", nullable = false)
   @ColumnDefault("0")
   var nextTemperDeedSecond: Long = 0,

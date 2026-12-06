@@ -712,6 +712,30 @@ class BudgetedSkillWorld(
     return services.sealUnbinding?.unbind(world, casterId, at) ?: false
   }
 
+  override fun raiseWard(): Boolean {
+    budget.charge()
+
+    return services.wardRites?.raise(world, casterId) ?: false
+  }
+
+  override fun quickenRiftSeed(): Boolean {
+    budget.charge()
+
+    return services.riftSeedRites?.quicken(world, casterId, castPotency) ?: false
+  }
+
+  override fun sealRiftSeed(): Boolean {
+    budget.charge()
+
+    return services.riftSeedRites?.seal(world, casterId, castPotency) ?: false
+  }
+
+  override fun holdRiftSeed(): Boolean {
+    budget.charge()
+
+    return services.riftSeedRites?.hold(world, casterId, castPotency) ?: false
+  }
+
   override fun walkTempleRoad(): Boolean {
     budget.charge()
 

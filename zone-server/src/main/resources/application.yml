@@ -116,6 +116,10 @@ faction:
     kindled-rift-collapsed: 10
     rift-tempered: 3
     store-broken: 5
+    seed-sealed: 10
+    ward-emptied: 3
+    seed-quickened: 6
+    seed-held: 3
     temple-built: 50
     temple-standing: 20
     temple-razed: 60
@@ -592,6 +596,17 @@ world-events:
     # A rift's Potency against a seal: the base, and more for every stage it reached.
     seal-potency-base: 100
     seal-potency-per-stage: 30
+    # Players call a knot a rift seed. The rank-5 Order rites reach this far, and Hold the Seed lasts these real hours.
+    seed-reach-metres: 60
+    seed-hold-real-hours: 8
+  # An Eternity ward pillar (Raise a Ward): how far it draws, never below Stirring, and when it is full (factions.md).
+  ward:
+    radius-metres: 300
+    floor-density: 0.35
+    pull-per-minute: 0.0005
+    capacity-density: 0.10
+    full-bestia-days: 1.0
+    crystals-when-full: 20
 
 # Reading tracks: what the world remembers about the things that left prints, and how much of it a rank
 # earns. None of this changes what is stored, so all of it may be retuned on a restart.

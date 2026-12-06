@@ -26,10 +26,8 @@ class RiftLifecycle(
   }
 
   /** How far [rift] pulls right now, in metres. */
-  fun radiusOf(rift: StoredRift): Double = when (rift.phase) {
-    Phase.OPEN -> config.knotRadiusMetres +
-      (config.openRadiusMetres - config.knotRadiusMetres) * (rift.stage - 1).coerceAtLeast(0) / (STAGES - 1)
-    else -> config.knotRadiusMetres
+  fun radiusOf(rift: StoredRift): Double {
+    return config.pullRadiusOf(rift.phase, rift.stage)
   }
 
   /** The Bestia seconds an open rift stands before it collapses. */
@@ -66,6 +64,12 @@ class RiftLifecycle(
       rift.reservoir = 0.0
       rift.phase = Phase.DISSOLVED
       return News.DISSOLVED
+    }
+
+    if (rift.isTempered(now)) {
+      // Held by the Circle: its clock stands still and it gathers nothing until the hold ends.
+      rift.opensAtSecond += (seconds / realSecondsPerBestiaSecond).toLong()
+      return null
     }
 
     if (now >= rift.opensAtSecond) {

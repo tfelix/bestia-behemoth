@@ -28,7 +28,7 @@ class FactionSkillGrant(
     val membership = world.get(master, FactionMembership::class) ?: return emptyMap()
     val faction = membership.faction ?: return emptyMap()
     val rank = config.rankFor(membership.rankPoints)
-    // The rank-4 skills need the Order's citadel standing (factions.md#the-citadel).
+    // The rank-4 and rank-5 skills need the Order's citadel standing (factions.md#the-citadel).
     val topRank = if (temples.citadelStands(faction)) Int.MAX_VALUE else CITADEL_RANK - 1
 
     return RANK_SKILLS
@@ -59,6 +59,10 @@ class FactionSkillGrant(
       RankSkill(SkillId.FACTION_VIGIL, Faction.ETERNITY, rank = 3),
       RankSkill(SkillId.FACTION_WORLD_GAUGE, order = null, rank = 4),
       RankSkill(SkillId.FACTION_TRUE_HOUR, Faction.CIRCLE, rank = 4),
+      RankSkill(SkillId.FACTION_RAISE_A_WARD, Faction.ETERNITY, rank = 1),
+      RankSkill(SkillId.FACTION_QUICKEN_THE_SEED, Faction.CHAOS, rank = 5),
+      RankSkill(SkillId.FACTION_SEAL_THE_SEED, Faction.ETERNITY, rank = 5),
+      RankSkill(SkillId.FACTION_HOLD_THE_SEED, Faction.CIRCLE, rank = 5),
     )
   }
 }

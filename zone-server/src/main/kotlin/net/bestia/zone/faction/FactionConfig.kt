@@ -176,6 +176,10 @@ data class FactionConfig(
     val kindledRiftCollapsed: Int = 10,
     val riftTempered: Int = 3,
     val storeBroken: Int = 5,
+    val seedSealed: Int = 10,
+    val wardEmptied: Int = 3,
+    val seedQuickened: Int = 6,
+    val seedHeld: Int = 3,
     val templeBuilt: Int = 50,
     val templeStanding: Int = 20,
     val templeRazed: Int = 60,
@@ -193,6 +197,10 @@ data class FactionConfig(
         FactionDeed.KINDLED_RIFT_COLLAPSED -> kindledRiftCollapsed
         FactionDeed.RIFT_TEMPERED -> riftTempered
         FactionDeed.STORE_BROKEN -> storeBroken
+        FactionDeed.SEED_SEALED -> seedSealed
+        FactionDeed.WARD_EMPTIED -> wardEmptied
+        FactionDeed.SEED_QUICKENED -> seedQuickened
+        FactionDeed.SEED_HELD -> seedHeld
         FactionDeed.TEMPLE_BUILT -> templeBuilt
         FactionDeed.TEMPLE_STANDING -> templeStanding
         FactionDeed.TEMPLE_RAZED -> templeRazed
