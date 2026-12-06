@@ -47,7 +47,7 @@ Heilt [(BaseLv + INT) / 8] × (4 + 8 × Stufe) HP, die Klammer abgerundet: 12 ×
 Mana: 13 auf Stufe 1, +3 pro Stufe, 40 auf Stufe 10.
 Gegen einen untoten Feind wirkt sie als heiliger Schaden: die halbe Heilung, gewichtet nach der Elementtabelle, ohne DEF und MDEF. Ein Untoter, der kein Feind ist, wird weder geheilt noch verletzt.
 Halte beim Zielen Shift gedrückt, um ein Monster anzuvisieren."
-SKILL_4_NAME,Fire Bolt,Feuerpfeil
+SKILL_4_NAME,Fire Bolt,Feuerbolzen
 SKILL_4_DESC,"[i]A spark leaps from the fingertips, swells into a spear of flame and bursts against its target in a gout of heat.[/i]
 
 [table=3]
@@ -299,7 +299,7 @@ Lv. 3: +12%; Red Trap Core, Red Altar Focus
 Lv. 4: +16%; Blackstar Trap Core, Blackstar Altar Focus
 Lv. 5: +20%; Eternity Altar Focus, Riftborn Altar Focus","[i]Gegen das Licht gehalten, zeigt ein Kristall seine Maserung. Der Schleifer folgt ihr, und das Mana fließt, wohin der Schnitt es führt.[/i]
 
-Formt an einer Edelsteinschleiferei Manakristalle zu den Teilen, aus denen Magie gebaut wird: Fallenkerne für die stärkeren Bestienfallen, Altarfoki für den Zauberhandwerker und die Runen, die Teleport und Warpportal verbrennen. Jedes Teil muss erst entdeckt werden. Den Bausatz der Edelsteinschleiferei gibt das Edelsteinschleifen.
+Formt an einer Edelsteinschleiferei Manakristalle zu den Teilen, aus denen Magie gebaut wird: Fallenkerne für die stärkeren Bestienfallen, Altarfoki für den Zauberhandwerker und die Runen, die Teleportation und Warpportal verbrennen. Jedes Teil muss erst entdeckt werden. Den Bausatz der Edelsteinschleiferei gibt das Edelsteinschleifen.
 Stufe 1: +4 % Erfolgschance; Blauer Fallenkern, Blauer Altarfokus, Teleportrune
 Stufe 2: +8 %; Gelber Altarfokus, Portalrune
 Stufe 3: +12 %; Roter Fallenkern, Roter Altarfokus
@@ -522,9 +522,9 @@ Cast within 2 tiles of your own idle theodolite and choose how far the survey re
 The cast opens a needle game: stop the swinging needle inside its arc three times. Its difficulty is the survey's base (1 km: 30, 3 km: 50, 5 km: 80), +10 per km from land you already carry a chart of, +0.5 per percent of mana at the theodolite, −10 per Cartography level. A harder game swings faster and narrows the arc.
 A won game sets the theodolite to work for 10 minutes; click it afterwards to collect the chart. A lost game keeps the paper and ink spent.","[i]Messing, Dreibein und ein ruhiges Auge: Das Land wird vermessen, und was vermessen ist, lässt sich teilen, handeln und bebauen.[/i]
 
-Wirke sie bis zu 2 Felder von deinem eigenen, freien Theodolit entfernt und wähle, wie weit die Vermessung reicht: 1 km ab Stufe 1, 3 km ab Stufe 3, 5 km auf Stufe 5. Verbraucht beim Auslösen 1 leeres Pergament und 1 Tinte.
+Wirke sie bis zu 2 Felder von deinem eigenen, freien Theodolit entfernt und wähle, wie weit die Vermessung reicht: 1 km ab Stufe 1, 3 km ab Stufe 3, 5 km auf Stufe 5. Verbraucht beim Auslösen 1 Leeres Papier und 1 Tinte.
 Das Wirken öffnet ein Nadelspiel: Halte die schwingende Nadel dreimal innerhalb ihres Bogens an. Die Schwierigkeit ist der Grundwert der Vermessung (1 km: 30, 3 km: 50, 5 km: 80), +10 pro km Abstand zu Land, von dem du schon eine Karte bei dir trägst, +0,5 pro Prozent Mana am Theodolit, −10 pro Stufe Kartografie. Ein schwereres Spiel schwingt schneller und hat einen schmaleren Bogen.
-Ein gewonnenes Spiel lässt den Theodolit 10 Minuten arbeiten; klicke ihn danach an, um die Karte abzuholen. Bei einem verlorenen Spiel bleiben Pergament und Tinte verbraucht."
+Ein gewonnenes Spiel lässt den Theodolit 10 Minuten arbeiten; klicke ihn danach an, um die Karte abzuholen. Bei einem verlorenen Spiel bleiben Papier und Tinte verbraucht."
 SKILL_34_NAME,Weather Sense,Wettergespür
 SKILL_34_DESC,"[i]""The sky writes its intentions in the wind long before it acts. Most of us simply never learned to read the hand.""
 — Surveyor Hallam Rees, A Prospector's Almanac[/i]
@@ -625,7 +625,7 @@ Success chance: 30%, +8% per level of Weaponry Research, +5% per level of Master
 A weapon gains 2 ATK per upgrade level; some pieces strengthen their own effects with it as well.","[i]Die Zeit fern jeder Siedlung lehrt einen Handwerker, Waffen und Rüstungen im Feld umzuarbeiten, einen sorgfältigen Handgriff nach dem anderen.[/i]
 
 Das Wirken öffnet das Herstellungsfenster; eine Werkstation ist nicht nötig. Hebt ein nicht angelegtes Ausrüstungsteil um eine Verbesserungsstufe, bis +10, für 2 Eisenbarren und 1 Manastaub.
-Erfolgschance: 30 %, +8 % pro Stufe Waffenforschung, +5 % pro Stufe Meisterschmied, +2 % pro 10 DEX und +1 % pro 10 WIL. Eine misslungene Verbesserung kostet die Materialien, der Gegenstand bleibt erhalten.
+Erfolgschance: 30 %, +8 % pro Stufe Waffenkunde, +5 % pro Stufe Schmiedemeister, +2 % pro 10 DEX und +1 % pro 10 WIL. Eine misslungene Verbesserung kostet die Materialien, der Gegenstand bleibt erhalten.
 Eine Waffe gewinnt 2 ATK pro Verbesserungsstufe; manche Teile verstärken damit zusätzlich ihre eigenen Effekte."
 SKILL_40_NAME,Track Reading,Spurenlesen
 SKILL_40_DESC,"[i]Bent grass, a smeared print, a stride too long for any traveller on foot: the ground remembers who passed, for those who know how to ask.[/i]
@@ -751,7 +751,7 @@ SKILL_47_DESC,"[i]A ring of pale light rolls out from the caster, and every shad
 For 10 s, once a second, ends Hide and Cloak on everything within 10 m of you, players and bestias alike. Detection resistance does not help against it.
 It also uncovers the hidden eye of a Sage's Scry, which a Dispel can then end.","[i]Ein Ring aus fahlem Licht rollt vom Wirkenden aus, und jeder Schatten, den er berührt, gibt preis, was er verbirgt.[/i]
 
-Beendet 10 s lang jede Sekunde Verbergen und Tarnen bei allem im Umkreis von 10 m um dich, bei Spielern wie Bestien. Widerstand gegen Entdeckung hilft nicht dagegen.
+Beendet 10 s lang jede Sekunde Verstecken und Tarnung bei allem im Umkreis von 10 m um dich, bei Spielern wie Bestien. Widerstand gegen Entdeckung hilft nicht dagegen.
 Deckt auch das verborgene Auge der Fernsicht eines Weisen auf, das eine Entzauberung dann beenden kann."
 SKILL_48_NAME,Observation,Beobachtung
 SKILL_48_DESC,"[i]From a lookout of poles and planks the Scholar listens to the land, and hears trouble stir long before the roads bring word of it.[/i]
@@ -1064,7 +1064,7 @@ Hastens one ally. Movement speed is +15% at every level and multiplies with othe
 Beschleunigt einen Verbündeten. Die Bewegungsgeschwindigkeit steigt auf jeder Stufe um 15 % und multipliziert sich mit anderen Tempoboni.
 
 [table=4]
-[cell][b]St.[/b][/cell][cell][b]AGI[/b][/cell][cell][b]Angriffstempo[/b][/cell][cell][b]Dauer[/b][/cell]
+[cell][b]St.[/b][/cell][cell][b]AGI[/b][/cell][cell][b]Angriffsgeschwindigkeit[/b][/cell][cell][b]Dauer[/b][/cell]
 [cell]1[/cell][cell]+4[/cell][cell]+1 %[/cell][cell]80 s[/cell]
 [cell]2[/cell][cell]+6[/cell][cell]+3 %[/cell][cell]120 s[/cell]
 [cell]3[/cell][cell]+8[/cell][cell]+5 %[/cell][cell]160 s[/cell]
@@ -1160,7 +1160,7 @@ Lv. 1: 60 s
 Lv. 2: 120 s
 Lv. 3: 180 s","[i]Der Priester sprengt Weihwasser über die Klinge, und wo es entlangläuft, nimmt der Stahl einen blassen, ruhigen Glanz an.[/i]
 
-Salbt die Waffe eines Verbündeten: Seine Angriffe treffen mit dem Element Heilig. Verbraucht ein Weihwasser. Eine Waffe trägt nur ein Element, darum entfernt Aspersio eine Elementverzauberung (etwa durch Endow), und eine spätere Verzauberung entfernt Aspersio.
+Salbt die Waffe eines Verbündeten: Seine Angriffe treffen mit dem Element Heilig. Verbraucht ein Weihwasser. Eine Waffe trägt nur ein Element, darum entfernt Aspersio eine Elementverzauberung (etwa durch Elementarweihe), und eine spätere Verzauberung entfernt Aspersio.
 
 Stufe 1: 60 s
 Stufe 2: 120 s
@@ -1470,7 +1470,7 @@ Lv. 2: -30% AGI and DEX
 Lv. 3: -50% AGI and DEX
 On a master or a player's bestia the cut is at most 25%.","[i]Der Boden wird zu schwarzem, saugendem Schlamm. Jeder Schritt kostet doppelte Mühe, und jede Hand wird ungeschickt.[/i]
 
-Verwandelt die Zielfläche 30 s lang in Schlamm. Jeder Gegner darin verliert AGI und DEX, und Increase AGI wird von ihm genommen. Die Wirkung endet kurz nachdem er herausgewatet ist.
+Verwandelt die Zielfläche 30 s lang in Schlamm. Jeder Gegner darin verliert AGI und DEX, und AGI-Steigerung wird von ihm genommen. Die Wirkung endet kurz nachdem er herausgewatet ist.
 Stufe 1: -10 % AGI und DEX
 Stufe 2: -30 % AGI und DEX
 Stufe 3: -50 % AGI und DEX
@@ -1913,7 +1913,7 @@ SKILL_130_DESC,"[i]The red mist rises, and every thought but the next blow burns
 The Brawler goes Berserk: +60% ATK and +30% attack speed, but no DEF at all, soft or hard, and no hard MDEF. Ultima Fist needs it.
 Lv. 1: 10 s, Lv. 2: 20 s, Lv. 3: 30 s.","[i]Der rote Nebel steigt auf, und jeder Gedanke außer dem nächsten Schlag verbrennt.[/i]
 
-Der Raufbold verfällt in Berserkerwut: +60 % ATK und +30 % Angriffstempo, aber überhaupt keine DEF mehr, weder weiche noch harte, und keine harte MDEF. Ultima-Faust setzt sie voraus.
+Der Raufbold verfällt in Berserkerwut: +60 % ATK und +30 % Angriffsgeschwindigkeit, aber überhaupt keine DEF mehr, weder weiche noch harte, und keine harte MDEF. Ultima-Faust setzt sie voraus.
 Stufe 1: 10 s, Stufe 2: 20 s, Stufe 3: 30 s."
 SKILL_131_NAME,Ultima Fist,Ultima-Faust
 SKILL_131_DESC,"[i]Everything the Brawler has left, poured into one fist, and the world goes quiet around the impact.[/i]
@@ -1953,7 +1953,7 @@ SKILL_135_DESC,"[i]A smear of ash, a whispered name, and the prey may run as far
 Marks one enemy as the master's prey for 30 s. It shows on the master's map wherever it goes, and its Hide and Cloak do not work against the master. A new mark ends the old one; several hunters may mark the same prey.
 The marking master's critical rate against the prey: Lv. 1: +3%, Lv. 2: +6%, Lv. 3: +9%, Lv. 4: +12%, Lv. 5: +15%.","[i]Ein Strich Asche, ein geflüsterter Name, und die Beute kann so weit laufen, wie sie will.[/i]
 
-Markiert einen Feind 30 s lang als Beute des Meisters. Sie erscheint auf seiner Landkarte, wohin sie auch geht, und ihr Verbergen und Tarnen wirkt nicht gegen den Meister. Ein neues Mal beendet das alte; mehrere Jäger können dieselbe Beute markieren.
+Markiert einen Feind 30 s lang als Beute des Meisters. Sie erscheint auf seiner Landkarte, wohin sie auch geht, und ihr Verstecken und ihre Tarnung wirken nicht gegen den Meister. Ein neues Mal beendet das alte; mehrere Jäger können dieselbe Beute markieren.
 Kritische Trefferrate des markierenden Meisters gegen die Beute: Stufe 1: +3 %, Stufe 2: +6 %, Stufe 3: +9 %, Stufe 4: +12 %, Stufe 5: +15 %."
 SKILL_136_NAME,Owl's Eye,Eulenauge
 SKILL_136_DESC,"[i]Eyes trained on far and small things, until the aim follows them by itself.[/i]
@@ -1997,7 +1997,7 @@ SKILL_141_DESC,"[i]Breath slows, the world sharpens, and nothing hiding nearby s
 +2 AGI and +2 DEX per level for 60 s. When cast, it ends Hide and Cloak on everyone within 3 m of the master, once.
 Lv. 1: +2 AGI and DEX, Lv. 5: +10 AGI and DEX.","[i]Der Atem wird ruhig, die Welt scharf, und nichts, was sich in der Nähe versteckt, bleibt lange verborgen.[/i]
 
-+2 AGI und +2 DEX pro Stufe für 60 s. Beim Wirken endet einmalig Verborgen und Getarnt bei allen im Umkreis von 3 m um den Meister.
++2 AGI und +2 DEX pro Stufe für 60 s. Beim Wirken enden einmalig Verstecken und Tarnung bei allen im Umkreis von 3 m um den Meister.
 Stufe 1: +2 AGI und DEX, Stufe 5: +10 AGI und DEX."
 SKILL_142_NAME,Arrow Crafting,Pfeilherstellung
 SKILL_142_DESC,"[i]Reed, feather and a steady knife by the fire: a Hunter's quiver never stays empty for long.[/i]
@@ -2259,7 +2259,7 @@ Lv. 1: +10% damage
 Lv. 2: +20% damage
 Lv. 3: +30% damage","[i]Der Meister zeigt, und das Rudel versteht: diesen da und keinen anderen.[/i]
 
-Passiv. Die eigenen Bestien des Meisters fügen dem Ziel seines Mal des Jägers mehr Schaden zu, wo auch immer der Meister steht. Der Meister selbst gewinnt nichts.
+Passiv. Die eigenen Bestien des Meisters fügen dem Ziel seines Jägermals mehr Schaden zu, wo auch immer der Meister steht. Der Meister selbst gewinnt nichts.
 Stufe 1: +10 % Schaden
 Stufe 2: +20 % Schaden
 Stufe 3: +30 % Schaden"
@@ -2364,7 +2364,7 @@ Using a Rough Gem turns it into the rough gem it really is, rolled by how common
 Not in effect yet: higher levels add nothing (no Gem Cutting bonus).","[i]Gegen das Licht gedreht, zeigt der stumpfgraue Stein tief im Inneren einen Funken Farbe, und der Bergmann kennt seinen Namen.[/i]
 
 Ein Rohedelstein verwandelt sich beim Benutzen in den Rohstein, der er wirklich ist, ausgewürfelt danach, wie häufig jeder ist: Roher Amethyst 50 %, Roher Smaragd 25 %, Roher Rubin 15 %, Roher Pyrelith 8 %, Roher Diamant 2 %. Stufe 1 genügt; ohne Edelsteinkunde lässt sich der Stein nicht bestimmen.
-Noch nicht wirksam: Höhere Stufen bringen nichts (kein Bonus auf Edelsteinschliff)."
+Noch nicht wirksam: Höhere Stufen bringen nichts (kein Bonus auf Edelsteinschleifen)."
 SKILL_164_NAME,Base Camp,Basislager
 SKILL_164_DESC,"[i]A ring of stones, a pot over the coals, bedrolls close to the warmth: out in the wild, this is home for the night.[/i]
 
@@ -2423,7 +2423,7 @@ Lv. 1: a circle of 50 m
 Lv. 2: a circle of 25 m
 Lv. 3: the exact spot","[i]Kohlestriche, ein paar Landmarken, ein Kreis und ein Kreuz: genug für jeden, der sie hält, um zu graben.[/i]
 
-Zeichnet das nächste Versteck, das in den letzten 10 Minuten mit Schatzgespür aufgespürt wurde, auf leeres Pergament (wird verbraucht). Die Schatzkarte ist ein Gegenstand, der sich handeln oder verkaufen lässt. Sie zeigt einen Kreis, in dem das Versteck irgendwo liegt, einmal beim Zeichnen ausgewürfelt. Gräbt irgendwer das Versteck aus, zerfällt jede Karte davon.
+Zeichnet das nächste Versteck, das in den letzten 10 Minuten mit Schatzgespür aufgespürt wurde, auf Leeres Papier (wird verbraucht). Die Schatzkarte ist ein Gegenstand, der sich handeln oder verkaufen lässt. Sie zeigt einen Kreis, in dem das Versteck irgendwo liegt, einmal beim Zeichnen ausgewürfelt. Gräbt irgendwer das Versteck aus, zerfällt jede Karte davon.
 Stufe 1: ein Kreis von 50 m
 Stufe 2: ein Kreis von 25 m
 Stufe 3: die genaue Stelle"
@@ -2468,7 +2468,7 @@ SKILL_171_DESC,"[i]Line by line the copy grows under the pen, until even the smu
 
 Copies a chart from the bag onto Empty Paper, so it can be sold without giving up the ground it shows. Uses up one Empty Paper and one Ink. Learned by itself at Cartography Lv. 2, for no skill points; forgetting Cartography takes it away again.","[i]Strich für Strich wächst die Abschrift unter der Feder, bis selbst der Fleck in der Ecke an seinem Platz sitzt.[/i]
 
-Kopiert eine Karte aus der Tasche auf leeres Pergament, sodass sie verkauft werden kann, ohne das Gelände aufzugeben, das sie zeigt. Verbraucht ein leeres Pergament und eine Tinte. Wird mit Kartografie Stufe 2 von selbst gelernt, ohne Fertigkeitspunkte; wer Kartografie vergisst, verliert sie wieder."
+Kopiert eine Karte aus der Tasche auf Leeres Papier, sodass sie verkauft werden kann, ohne das Gelände aufzugeben, das sie zeigt. Verbraucht ein Leeres Papier und eine Tinte. Wird mit Kartografie Stufe 2 von selbst gelernt, ohne Fertigkeitspunkte; wer Kartografie vergisst, verliert sie wieder."
 SKILL_1000_NAME,Guild Emblem,Gildenwappen
 SKILL_1000_DESC,"[i]Stitched on cloaks and painted on shields, a mark that tells friend from stranger at a glance.[/i]
 
@@ -2710,7 +2710,7 @@ Deed: 3 points for you and your Order, then 3 for your Order every further real 
 
 Orden des Kreises, Rang 1.
 Versetzt den offenen Riss hinter dem anvisierten Risstor für 8 Stunden Echtzeit in Stase: Seine Phase und sein Zusammenbruch warten, doch er zieht weiter Mana aus dem Land. Solange die Stase hält, kann ihn niemand versiegeln oder schüren. Erneutes Zügeln beginnt die 8 Stunden von vorn.
-Ein Bannen, dessen Wirkkraft die des Zügelns übertrifft, hebt die Stase vorzeitig auf.
+Eine Entzauberung, deren Potenz die des Zügelns übertrifft, hebt die Stase vorzeitig auf.
 Ein Riss, der je gezügelt wurde, löst sich an seinem Ende auf, statt zusammenzubrechen: Sein Mana kehrt dünn über das ganze Land zurück, aus dem er es zog, und das Chaos erhält keinen Bonus für einen Zusammenbruch.
 Braucht eine Ritualladung, die der Zauber verbraucht.
 Verbraucht ein Risssalz.
