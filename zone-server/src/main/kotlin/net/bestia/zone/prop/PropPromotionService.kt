@@ -12,6 +12,7 @@ import net.bestia.zone.entity.ecs.PropVitality
 import net.bestia.zone.entity.ecs.StaticVisual
 import net.bestia.zone.entity.ecs.WorldObjectIdentity
 import net.bestia.zone.geometry.Vec3L
+import net.bestia.zone.prop.piece.PiecePromotion
 import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component
 
@@ -38,6 +39,7 @@ import org.springframework.stereotype.Component
 @Component
 class PropPromotionService(
   private val divergence: WorldObjectDivergenceRegistry,
+  private val pieces: PiecePromotion? = null,
 ) : CombatTargetPromotion {
 
   /**
@@ -53,6 +55,10 @@ class PropPromotionService(
    *   any other unresolvable target.
    */
   override fun promoteIfNeeded(world: World, entityId: EntityId, from: Vec3L, reach: Long): Boolean {
+    // A building piece is no entity until somebody targets it; its id is the piece's own.
+    if (!world.isAlive(entityId) && pieces?.isStandingPiece(entityId) == true) {
+      return pieces.promote(world, entityId, from, reach)
+    }
     if (world.has(entityId, Position::class)) return true
 
     val identity = world.get(entityId, WorldObjectIdentity::class) ?: return true

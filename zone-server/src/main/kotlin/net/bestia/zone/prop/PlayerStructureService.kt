@@ -12,6 +12,7 @@ import net.bestia.zone.entity.ecs.StaticVisual
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.message.OperationErrorSMSG
 import net.bestia.zone.message.OutMessageProcessor
+import net.bestia.zone.prop.piece.PieceStream
 import net.bestia.zone.structure.StructureCollision
 import net.bestia.zone.structure.StructureRasterizer
 import net.bestia.zone.util.AccountId
@@ -44,6 +45,7 @@ class PlayerStructureService(
   private val collision: StructureCollision,
   private val placementRules: List<PlacementRule>,
   private val outMessageProcessor: OutMessageProcessor,
+  private val pieceStream: PieceStream,
   private val claims: List<GroundClaims> = emptyList(),
   private val clock: Clock = Clock.systemUTC(),
 ) {
@@ -196,7 +198,11 @@ class PlayerStructureService(
     }
 
     world.destroy(siteEntityId)
-    residency.placeNow(world, source.siteOf(entry))
+    if (collision.isPiece(entry.kind)) {
+      pieceStream.added(entry)
+    } else {
+      residency.placeNow(world, source.siteOf(entry))
+    }
 
     LOG.info { "Master ${site.ownerMasterId} finished a ${site.kind} at $settled (structure ${entry.id})" }
 

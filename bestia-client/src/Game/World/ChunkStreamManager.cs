@@ -164,6 +164,12 @@ namespace BestiaBehemothClient.Game.World
     private readonly StructureCells _structures = new();
 
     /// <summary>
+    /// The building pieces of each held column, by piece id. They arrive apart from the static batch and are drawn
+    /// with it: see <see cref="BatchWithPieces"/>.
+    /// </summary>
+    private readonly Dictionary<ChunkKey, Dictionary<long, ChunkStaticEntitiesSMSG.Entry>> _pieces = new();
+
+    /// <summary>
     /// How many of a column's prop slabs were decoded when its batch was last handed to the renderer.
     /// </summary>
     /// <remarks>
@@ -484,12 +490,19 @@ namespace BestiaBehemothClient.Game.World
           // The key is already a column: the server addresses a batch `ChunkPos(x, y, 0)`. See ApplyStatics
           // for why that must not be handed to the slab-keyed store as it stands.
           _staticBatches[statics.Key.Column] = statics;
-          _structures.ReplaceColumn(statics.Key.Column, statics.Entries);
           ApplyStatics(statics.Key.Column);
           break;
 
         case StaticEntityRemovedSMSG removed:
           OnStaticEntityRemoved(removed);
+          break;
+
+        case ChunkStructuresSMSG structures:
+          OnStructures(structures);
+          break;
+
+        case StructureDeltaSMSG delta:
+          OnStructureDelta(delta);
           break;
       }
     }
@@ -634,14 +647,72 @@ namespace BestiaBehemothClient.Game.World
         return;
       }
 
-      var ready = ReadySlabsOf(batch);
+      var drawn = BatchWithPieces(batch);
+      var ready = ReadySlabsOf(drawn);
       if (ready == 0 || ready <= (_appliedStatics.TryGetValue(column, out var done) ? done : 0))
       {
         return;
       }
 
       _appliedStatics[column] = ready;
-      StaticEntities.Apply(batch);
+      StaticEntities.Apply(drawn);
+    }
+
+    /// <summary>The column's static batch with its building pieces added, which is how the renderer draws them.</summary>
+    private ChunkStaticEntitiesSMSG BatchWithPieces(ChunkStaticEntitiesSMSG batch)
+    {
+      if (!_pieces.TryGetValue(batch.Key.Column, out var pieces) || pieces.Count == 0)
+      {
+        return batch;
+      }
+
+      return batch.With(pieces.Values);
+    }
+
+    private void OnStructures(ChunkStructuresSMSG structures)
+    {
+      var column = structures.Key.Column;
+      var pieces = new Dictionary<long, ChunkStaticEntitiesSMSG.Entry>(structures.Pieces.Count);
+      foreach (var piece in structures.Pieces)
+      {
+        pieces[piece.EntityId] = piece;
+      }
+
+      _pieces[column] = pieces;
+      PiecesChanged(column, pieces);
+    }
+
+    private void OnStructureDelta(StructureDeltaSMSG delta)
+    {
+      var column = delta.Key.Column;
+      if (!_pieces.TryGetValue(column, out var pieces))
+      {
+        // Not held, or its column batch is still on its way and will carry the change.
+        return;
+      }
+
+      foreach (var id in delta.Removed)
+      {
+        pieces.Remove(id);
+      }
+
+      foreach (var piece in delta.Added)
+      {
+        pieces[piece.EntityId] = piece;
+      }
+
+      if (delta.Removed.Count > 0 || delta.Added.Count > 0)
+      {
+        PiecesChanged(column, pieces);
+      }
+    }
+
+    /// <summary>Re-derives a column's walk cells and redraws it, since its pieces are drawn as part of its batch.</summary>
+    private void PiecesChanged(ChunkKey column, Dictionary<long, ChunkStaticEntitiesSMSG.Entry> pieces)
+    {
+      _structures.ReplaceColumn(column, pieces.Values);
+      _appliedStatics.Remove(column);
+      ApplyStatics(column);
     }
 
     /// <summary>How many distinct slabs this batch has props in that are decoded and ready to stand on.</summary>
@@ -712,6 +783,7 @@ namespace BestiaBehemothClient.Game.World
       Store.Clear();
       _toDecode.Clear();
       _staticBatches.Clear();
+      _pieces.Clear();
       _structures.Clear();
       _appliedStatics.Clear();
       _fire.Clear();
@@ -755,6 +827,7 @@ namespace BestiaBehemothClient.Game.World
         }
 
         _staticBatches.Remove(column);
+        _pieces.Remove(column);
         _structures.DropColumn(column);
         _fire.Drop(column);
         _appliedStatics.Remove(column);

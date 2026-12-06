@@ -58,6 +58,7 @@ class AreaEffectSystem(
   private val mechanicsApplier: AreaMechanicsApplier? = null,
   private val random: Random = Random.Default,
   private val lineOfSight: LineOfSightService = LineOfSightService(),
+  private val pieceStrikes: AreaPieceStrikes? = null,
 ) : System {
   override val phase = Phase.COMBAT
 
@@ -68,7 +69,7 @@ class AreaEffectSystem(
     setOf(Position::class, Health::class, Dead::class, StatusEffects::class, Nature::class, Facing::class) +
       EntityAudience.READS +
       DamageGate.READS + Sides.READS + DamageLanding.READS +
-      areaDamageReceiver.reads
+      areaDamageReceiver.reads + (pieceStrikes?.reads ?: emptySet())
   /**
    * Includes what `PropPromotionService` adds to a *victim*, not just what this touches on the effect.
    *
@@ -239,6 +240,8 @@ class AreaEffectSystem(
       if (!lineOfSight.hasLineOfSight(origin.x, origin.y, origin.z, x, y, z)) return@forEachInCube
       inside.add(id)
     }
+
+    pieceStrikes?.strike(world, effect, origin, edge / 2)
 
     // Deferred for the reason SkillExecutionService.applyResult defers: `World.add` is itself
     // deferred while a system iterates, so staging inline would let two sources landing on one target

@@ -134,6 +134,15 @@ namespace BestiaBehemothClient.Bnet.Message.Map
       return new ChunkStaticEntitiesSMSG { Key = Key, Entries = remaining };
     }
 
+    /// <summary>This batch with <paramref name="more"/> appended, as a new instance for the reason <see cref="Without"/> gives.</summary>
+    public ChunkStaticEntitiesSMSG With(IEnumerable<Entry> more)
+    {
+      var entries = new List<Entry>(Entries);
+      entries.AddRange(more);
+
+      return new ChunkStaticEntitiesSMSG { Key = Key, Entries = entries };
+    }
+
     public override string ToString() => $"ChunkStaticEntitiesSMSG({Key}, {Entries.Count} entries)";
   }
 }
