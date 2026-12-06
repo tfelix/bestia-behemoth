@@ -9,4 +9,9 @@ package net.bestia.zone.place.ecs
  * for the building rules. Only the one settlement a player is inside, which its sign window and the map show
  * anyway; no id, so a few walks do not add up to the shape of the world map.
  */
-data class PlaceRef(val name: String, val settlement: SettlementArea? = null)
+data class PlaceRef(
+  val name: String,
+  val settlement: SettlementArea? = null,
+  /** The guild whose Stronghold grounds the point lies on, 0 when none. See [PlayerPlaces]. */
+  val strongholdGuildId: Long = 0L
+)

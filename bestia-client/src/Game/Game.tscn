@@ -12,6 +12,8 @@
 [ext_resource type="PackedScene" uid="uid://45jpbbdakcsg" path="res://Dev/RenderDebug/RenderDebug.tscn" id="15_rdebug"]
 [ext_resource type="Script" path="res://Game/World/resource_sonar.gd" id="16_sonar"]
 [ext_resource type="Script" uid="uid://c56jmog2c02jq" path="res://Game/Scry/scry_view.gd" id="16_scry"]
+[ext_resource type="Script" uid="uid://w8e2nen6v84" path="res://Game/Music/master_surroundings.gd" id="18_surround"]
+[ext_resource type="Script" uid="uid://3pa1aavudgu" path="res://Game/Music/music_director.gd" id="19_music"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_oscxy"]
 transparency = 1
@@ -65,3 +67,11 @@ cast_shadow = 0
 script = ExtResource("16_sonar")
 
 [node name="RenderDebug" parent="." instance=ExtResource("15_rdebug")]
+
+[node name="MasterSurroundings" type="Node" parent="."]
+script = ExtResource("18_surround")
+
+[node name="MusicDirector" type="Node" parent="." node_paths=PackedStringArray("surroundings", "ui")]
+script = ExtResource("19_music")
+surroundings = NodePath("../MasterSurroundings")
+ui = NodePath("../UI")

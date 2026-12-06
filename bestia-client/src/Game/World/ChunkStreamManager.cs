@@ -237,6 +237,9 @@ namespace BestiaBehemothClient.Game.World
     /// <summary>The world's chunk grid, for the addresses this class derives rather than receives.</summary>
     private ChunkWrap _wrap = ChunkWrap.None;
 
+    /// <summary>The biome of each column a chunk has arrived for, by its worldgen name, keyed by normalised x and y.</summary>
+    private readonly Dictionary<(int X, int Y), string> _biomes = new();
+
     /// <summary>
     /// Whether a renderer reference is still safe to call.
     /// </summary>
@@ -449,6 +452,7 @@ namespace BestiaBehemothClient.Game.World
           break;
 
         case ChunkDataSMSG data:
+          RecordBiome(data);
           _toDecode.Enqueue(data);
           break;
 
@@ -789,6 +793,7 @@ namespace BestiaBehemothClient.Game.World
       _fire.Clear();
       _marks.Clear();
       StaticEntities?.Clear();
+      _biomes.Clear();
     }
 
     /// <summary>The view's extent along one axis, in columns. <paramref name="worldChunks"/> of 0 means unknown.</summary>
@@ -930,6 +935,39 @@ namespace BestiaBehemothClient.Game.World
       // voxels - dropping it here would put a fire out because somebody mined a rock nearby. The next manifest
       // prunes both by the ordinary rule.
       Renderer?.Remove(patch.Key);
+    }
+
+    /// <summary>
+    /// The worldgen name of the biome under (<paramref name="worldX"/>, <paramref name="worldZ"/>), Godot space, or
+    /// an empty string if no chunk of that column has arrived. One answer per chunk column: the server sends the
+    /// biome at the column's centre.
+    /// </summary>
+    public string BiomeAt(float worldX, float worldZ)
+    {
+      var column = ColumnOf(worldX, worldZ);
+
+      return _biomes.TryGetValue((column.X, column.Y), out var biome) ? biome : "";
+    }
+
+    private void RecordBiome(ChunkDataSMSG data)
+    {
+      if (data.Biome.Length == 0)
+      {
+        return;
+      }
+
+      var column = _wrap.Normalise(new ChunkKey(data.Key.X, data.Key.Y, 0));
+      _biomes[(column.X, column.Y)] = data.Biome;
+    }
+
+    private ChunkKey ColumnOf(float worldX, float worldZ)
+    {
+      const float voxelSize = (float)WorldLayout.VoxelSizeMetres;
+
+      var x = Mathf.FloorToInt(worldX / voxelSize / WorldLayout.ChunkSize);
+      var y = Mathf.FloorToInt(worldZ / voxelSize / WorldLayout.ChunkSize);
+
+      return _wrap.Normalise(new ChunkKey(x, y, 0));
     }
 
     /// <summary>

@@ -8,6 +8,7 @@ import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.guild.skill.GuildStrongholds
 import net.bestia.zone.identity.ecs.GuildAffiliation
 import net.bestia.zone.movement.ecs.Position
+import net.bestia.zone.place.ecs.StrongholdGroundsOwners
 import net.bestia.zone.stronghold.persistence.StrongholdRecord.State
 import net.bestia.zone.util.EntityId
 import net.bestia.zone.world.GroundClaims
@@ -26,7 +27,7 @@ class StrongholdGrounds(
   private val seeds: EmpyriteSeedRegistry,
   private val worldService: WorldService,
   private val config: StrongholdConfig,
-) : GuildStrongholds, GroundClaims, RepairGrounds {
+) : GuildStrongholds, GroundClaims, RepairGrounds, StrongholdGroundsOwners {
 
   override fun isInOwnStronghold(world: World, entityId: EntityId, guildId: Long): Boolean {
     val at = world.get(entityId, Position::class)?.toVec3L() ?: return false
@@ -59,6 +60,10 @@ class StrongholdGrounds(
     val stronghold = strongholdAt(at) ?: return false
 
     return GuildAffiliation.membershipOf(world, repairerId)?.guildId == stronghold.guildId
+  }
+
+  override fun guildOwningGroundsAt(x: Long, y: Long): Long? {
+    return strongholdAt(Vec3L(x, y, 0))?.guildId
   }
 
   /** The Stronghold, planted or standing, whose grounds [at] lies on, or reaches within [reachMetres] of. */
