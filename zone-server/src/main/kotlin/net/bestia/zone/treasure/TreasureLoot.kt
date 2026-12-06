@@ -84,12 +84,21 @@ class TreasureLoot(
     }
   }
 
+  /** Gear of the tier's band, by item level: a legendary carries most of its level in fixed stats, not its base. */
   private fun gear(tier: TreasureTier): CreateItemIntent? {
-    val candidates = stats.withRandomStats()
+    val levels = GEAR_LEVELS.getValue(tier)
+    val candidates = stats.withRandomStats().filter { stats.sheetOf(it).itemLevel in levels && isFindable(it) }
     if (candidates.isEmpty()) return null
 
     val itemId = candidates[random.nextInt(candidates.size)]
-    return CreateItemIntent(itemId, 1, roller.roll(stats.sheetOf(itemId), GEAR_LEVEL_CAP.getValue(tier)))
+    return CreateItemIntent(itemId, 1, roller.roll(stats.sheetOf(itemId), levels.last))
+  }
+
+  /** What a sunken strongbox leaves out as well: tools, bound gear and novice gear. */
+  private fun isFindable(itemId: Long): Boolean {
+    val template = items.templateOf(itemId) ?: return false
+
+    return template.toolKind == null && !template.bound && !template.noviceOnly
   }
 
   private fun randomIn(range: IntRange): Int {
@@ -131,12 +140,12 @@ class TreasureLoot(
       TreasureTier.SPLENDID to listOf("rough_ruby", "rough_emerald", "cut_ruby", "cut_emerald", "cut_diamond")
     )
 
-    /** The highest item level the gear in a cache may roll. */
-    val GEAR_LEVEL_CAP = mapOf(
-      TreasureTier.POOR to 10,
-      TreasureTier.MODEST to 25,
-      TreasureTier.RICH to 45,
-      TreasureTier.SPLENDID to 70
+    /** The item levels a cache's gear is drawn from. The top of the band is also the cap on what it rolls. */
+    val GEAR_LEVELS = mapOf(
+      TreasureTier.POOR to 1..10,
+      TreasureTier.MODEST to 11..25,
+      TreasureTier.RICH to 26..45,
+      TreasureTier.SPLENDID to 46..70
     )
   }
 }
