@@ -29,7 +29,7 @@ class MerchantStock(
   fun counterOf(entityId: EntityId, merchant: Merchant): Counter? {
     val stocked = forBusiness(merchant.business) ?: return null
 
-    return Counter(entityId, merchant.name, stocked, merchant.hours)
+    return Counter(entityId, merchant.name, stocked, merchant.hours, merchant.business)
   }
 
   /** Commodity ids a business deals in, or null when it keeps no shop. */

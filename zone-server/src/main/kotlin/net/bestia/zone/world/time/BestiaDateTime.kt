@@ -120,6 +120,18 @@ data class BestiaDateTime(
   /** Whole Bestia-days elapsed in the current year, `0..DAYS_PER_YEAR - 1`. */
   val dayOfYear: Int get() = (month - 1) * DAYS_PER_MONTH + (day - 1)
 
+  /** The day of the Bestia week, `0 until DAYS_PER_WEEK`. */
+  val dayOfWeek: Int
+    get() {
+      return dayOfYear % DAYS_PER_WEEK
+    }
+
+  /** The Bestia week of the year, `0 until WEEKS_PER_YEAR`; each season holds [WEEKS_PER_MONTH] of them. */
+  val weekOfYear: Int
+    get() {
+      return dayOfYear / DAYS_PER_WEEK
+    }
+
   /**
    * Bestia-days since the world began, fractional within the day.
    *
@@ -152,6 +164,15 @@ data class BestiaDateTime(
     const val MONTHS_PER_YEAR = 4
 
     /**
+     * A Bestia week, two real days: long enough that a feast lasting one reaches every time zone. Months and years
+     * hold whole weeks, so a week never straddles a season and [dayOfWeek] runs on unbroken from the first day.
+     */
+    const val DAYS_PER_WEEK = 6
+    const val WEEKS_PER_MONTH = DAYS_PER_MONTH / DAYS_PER_WEEK
+    const val WEEKS_PER_YEAR = WEEKS_PER_MONTH * MONTHS_PER_YEAR
+    const val DAYS_PER_YEAR = DAYS_PER_MONTH * MONTHS_PER_YEAR
+
+    /**
      * The four hours the day is cut at. See the class KDoc for the picture.
      *
      * They must stay ordered `NIGHT_END < DAWN_END < DUSK_START < NIGHT_START < HOURS_PER_DAY`, which is
@@ -171,7 +192,6 @@ data class BestiaDateTime(
     private const val SECONDS_PER_HOUR = 3600L
     private const val SECONDS_PER_DAY = HOURS_PER_DAY * SECONDS_PER_HOUR
     private const val SECONDS_PER_MOON_CYCLE = DAYS_PER_MONTH * SECONDS_PER_DAY
-    private const val DAYS_PER_YEAR = DAYS_PER_MONTH * MONTHS_PER_YEAR
 
     /** The Bestia date/time [speedFactor]x real-time-speed [elapsed] real-world duration after a world's creation. */
     fun since(elapsed: Duration, speedFactor: Double = SPEED_FACTOR): BestiaDateTime {
@@ -200,6 +220,16 @@ data class BestiaDateTime(
     /** The Bestia date/time at [now], given the world was created at [worldEpoch]. */
     fun at(worldEpoch: Instant, now: Instant, speedFactor: Double = SPEED_FACTOR): BestiaDateTime =
       since(Duration.between(worldEpoch, now), speedFactor)
+
+    /** The week of the year a whole [absoluteDay] falls in, as [weekOfYear] would give it. */
+    fun weekOfYearOn(absoluteDay: Long): Int {
+      return (Math.floorMod(absoluteDay, DAYS_PER_YEAR.toLong()) / DAYS_PER_WEEK).toInt()
+    }
+
+    /** The day of the week a whole [absoluteDay] falls on, as [dayOfWeek] would give it. */
+    fun dayOfWeekOn(absoluteDay: Long): Int {
+      return Math.floorMod(absoluteDay, DAYS_PER_WEEK.toLong()).toInt()
+    }
 
     /** Hermite ease over `[0, 1]`, clamped. The ramp shape [daylight] uses. */
     private fun smoothstep(t: Double): Double {

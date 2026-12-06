@@ -27,7 +27,7 @@ class ShopTradeHandler(
   private val merchants: MerchantStock,
   private val shops: ShopCounter,
   private val outMessageProcessor: OutMessageProcessor,
-  private val fixedCounters: FixedPriceCounters? = null,
+  private val fixedCounters: List<FixedPriceCounters> = emptyList(),
 ) : TickMessageHandler<ShopTradeCMSG> {
   override val wire = decoder(MessageCase.SHOP_TRADE) { accountId, envelope ->
     ShopTradeCMSG.fromBnet(accountId, envelope.shopTrade)
@@ -41,7 +41,7 @@ class ShopTradeHandler(
     }
 
     // A fixed price moves no market, so such a counter trades at once rather than through an intent.
-    val fixed = fixedCounters?.takeIf { it.keeps(world, msg.merchantEntityId) }
+    val fixed = fixedCounters.firstOrNull { it.keeps(world, msg.merchantEntityId) }
     if (fixed != null) {
       val refusal = fixed.trade(world, activeEntityId, msg.merchantEntityId, msg.lines, msg.expectedBalance)
       return refusal?.let { deny(msg, it) } ?: true
