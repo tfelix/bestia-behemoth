@@ -173,7 +173,12 @@ enum class StatusEffectId(val id: Long) {
   IN_ITS_ELEMENT(329),
   UNEASY(330),
   PILGRIMS_INSIGHT(331),
-  LAST_RITES(332);
+  LAST_RITES(332),
+  VALOR_BLESSING(333),
+  VIGOR_BLESSING(334),
+  INSIGHT_BLESSING(335),
+  FORTUNE_BLESSING(336),
+  WARD_BLESSING(337);
 
   companion object {
     private val byId = entries.associateBy { it.id }

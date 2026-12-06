@@ -1267,3 +1267,45 @@ statusEffects:
     isSyncedToClient: true
     dispellable: false
     script: LastRites
+
+  # A town priest's blessing in the name of the town's god, one per theme, see net.bestia.zone.pantheon. Level 2 is
+  # the stronger blessing of the god's feast.
+  - id: 333
+    identifier: VALOR_BLESSING
+    polarity: BUFF
+    showIcon: true
+    isSyncedToClient: true
+    dispellable: false
+    script: ValorBlessing
+
+  - id: 334
+    identifier: VIGOR_BLESSING
+    polarity: BUFF
+    showIcon: true
+    isSyncedToClient: true
+    dispellable: false
+    script: VigorBlessing
+
+  - id: 335
+    identifier: INSIGHT_BLESSING
+    polarity: BUFF
+    showIcon: true
+    isSyncedToClient: true
+    dispellable: false
+    script: InsightBlessing
+
+  - id: 336
+    identifier: FORTUNE_BLESSING
+    polarity: BUFF
+    showIcon: true
+    isSyncedToClient: true
+    dispellable: false
+    script: FortuneBlessing
+
+  - id: 337
+    identifier: WARD_BLESSING
+    polarity: BUFF
+    showIcon: true
+    isSyncedToClient: true
+    dispellable: false
+    script: WardBlessing

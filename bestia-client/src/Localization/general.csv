@@ -1521,6 +1521,11 @@ STATUS_EFFECT_329,"In its Element: this bestia likes the weather. It recovers st
 STATUS_EFFECT_330,"Uneasy: this bestia dislikes the weather. It recovers stamina slower while it rests."
 STATUS_EFFECT_331,"Pilgrim's Insight: a blessing bought at your Order's temple. You gain more EXP."
 STATUS_EFFECT_332,"Last Rites: a blessing bought at your Order's temple. Your next death costs no EXP, then the rites end."
+STATUS_EFFECT_333,"Blessing of Valor: a town priest blessed you in the name of the town's god. You hit harder and surer."
+STATUS_EFFECT_334,"Blessing of Vigor: a town priest blessed you in the name of the town's god. Health and stamina come back faster."
+STATUS_EFFECT_335,"Blessing of Insight: a town priest blessed you in the name of the town's god. Mana comes back faster and your spells come quicker."
+STATUS_EFFECT_336,"Blessing of Fortune: a town priest blessed you in the name of the town's god. Better prices at shops and luckier traps."
+STATUS_EFFECT_337,"Blessing of Ward: a town priest blessed you in the name of the town's god. You resist shadow and the undead, and have more health."
 STATUS_EFFECT_235,Playing War March: everyone on your side near you moves and swings faster.
 STATUS_EFFECT_236,War March: a Bard's song. You move and swing faster.
 STATUS_EFFECT_237,Playing Mirage Dance: everyone on your side near you dodges more often.
