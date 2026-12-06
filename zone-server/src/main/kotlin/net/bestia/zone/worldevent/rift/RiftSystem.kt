@@ -13,7 +13,6 @@ import net.bestia.zone.ecs.core.World
 import net.bestia.zone.entity.StaticEntityKind
 import net.bestia.zone.entity.ecs.EntityVisual
 import net.bestia.zone.entity.ecs.VisualKind
-import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.prop.omen.OmenRaiser
 import net.bestia.zone.townsfolk.rumour.RumourKind
@@ -22,8 +21,6 @@ import net.bestia.zone.util.EntityId
 import net.bestia.zone.world.WorldService
 import net.bestia.zone.world.mana.ManaField
 import net.bestia.zone.world.mana.ManaGround
-import net.bestia.zone.world.stream.ChunkCoords
-import net.bestia.zone.world.stream.ChunkService
 import net.bestia.zone.world.time.BestiaClock
 import net.bestia.zone.worldevent.persistence.StoredRift
 import net.bestia.zone.worldevent.rift.RiftLifecycle.News
@@ -38,10 +35,9 @@ import org.springframework.stereotype.Component
 class RiftSystem(
   private val rifts: Rifts,
   private val field: ManaField,
-  ground: ManaGround,
+  manaGround: ManaGround,
   config: RiftConfig,
   private val clock: BestiaClock,
-  private val chunks: ChunkService,
   private val worldService: WorldService,
   private val rumours: RumourService,
   private val hordes: RiftHordes,
@@ -50,10 +46,12 @@ class RiftSystem(
   private val omens: OmenRaiser,
   private val crystals: RiftCrystals,
   private val tempers: RiftTempers,
+  private val seeds: RiftSeeds,
+  private val ground: RiftGround,
   private val events: ApplicationEventPublisher,
 ) : System {
 
-  private val lifecycle = RiftLifecycle(config, RiftField(field, ground), realSecondsPerBestiaSecond = 1.0 / clock.speedFactor)
+  private val lifecycle = RiftLifecycle(config, RiftField(field, manaGround), realSecondsPerBestiaSecond = 1.0 / clock.speedFactor)
 
   /** Gate entities by rift. Not persisted: a gate is put up again after a restart. */
   private val gates = HashMap<Long, EntityId>()
@@ -80,6 +78,7 @@ class RiftSystem(
     world.defer {
       keepGates(world, active, now)
       active.forEach { rift -> gates[rift.id]?.let { tempers.tend(world, rift, it, now) } }
+      active.filter { it.phase == StoredRift.Phase.KNOT }.forEach { seeds.tend(it, now) }
       val sealed = active.filter { rift -> gates[rift.id]?.let { seals.tend(world, rift, it, now) } == true }
       hordes.tend(world, active, now)
       crystals.tend(world, active, now)
@@ -115,7 +114,7 @@ class RiftSystem(
         gates[rift.id] = gate
         return@forEach
       }
-      val at = groundAt(rift) ?: return@forEach
+      val at = ground.at(rift.x, rift.y) ?: return@forEach
       gates[rift.id] = world.createEntity { id ->
         add(id, Position.fromVec3(at))
         add(id, EntityVisual(VisualKind.STRUCTURE, StaticEntityKind.RIFT_GATE.ordinal.toLong()))
@@ -143,13 +142,5 @@ class RiftSystem(
   private companion object {
     const val GATE_DEFENSE = 100
     const val GATE_HEALTH = 1_000_000
-  }
-
-  private fun groundAt(rift: StoredRift): Vec3L? {
-    val config = worldService.config
-    val voxelX = Math.floor(rift.x / config.voxelSize).toLong()
-    val voxelY = Math.floor(rift.y / config.voxelSize).toLong()
-    val elevation = chunks.surfaceElevationAt(voxelX, voxelY) ?: return null
-    return Vec3L(voxelX, voxelY, ChunkCoords.standingZ(config, elevation))
   }
 }

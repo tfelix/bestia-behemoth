@@ -2770,6 +2770,91 @@ skills:
 
       Uses up one Seer's Candle.
 
+  - id: 1515
+    identifier: FACTION_RAISE_A_WARD
+    name: Raise a Ward
+    script: FactionRaiseAWard
+    targetType: FRIENDLY
+    needsLineOfSight: false
+    manaCost: 40
+    castTime: 4.0
+    cooldown: 60
+    mechanics:
+      reagents:
+        - item: rift_salt
+          amount: 1
+    description: |
+      [i]Eternity drives a pillar into the uneasy ground, and the land around it falls quiet as the pillar drinks.[/i]
+
+      Order of Eternity, rank 1.
+      Raises a ward pillar where you stand. It soaks the mana within 300 m into its charge, but never draws the land below Stirring. Uses up one Rift Salt.
+      You keep one ward pillar: raising a new one takes the old one down. None goes up within 300 m of another or inside a rift's pull.
+      Cast beside a full ward pillar to empty it: its charge falls out as 20 Mana Crystals. A pillar left full for a Bestia day breaks and spills.
+      Deed: 3 points for you and your Order for every full pillar you empty.
+
+  - id: 1516
+    identifier: FACTION_QUICKEN_THE_SEED
+    name: Quicken the Seed
+    script: FactionQuickenTheSeed
+    targetType: FRIENDLY
+    needsLineOfSight: false
+    manaCost: 80
+    castTime: 6.0
+    cooldown: 300
+    mechanics:
+      reagents:
+        - item: sigil_shard
+          amount: 1
+    description: |
+      [i]Chaos tears at the calm around a rift seed until the gate breaks through, long before the land is ready for it.[/i]
+
+      Order of Chaos, rank 5; needs your Order's citadel standing.
+      Cast within 60 m of a rift seed: its rift tears open now at stage 1, with the mana the seed gathered so far. Spends a ritual charge and uses up one Sigil Shard.
+      A seed the Circle holds gives way only to a rite with more Potency than the hold.
+      Deed: 6 points for you and your Order.
+
+  - id: 1517
+    identifier: FACTION_SEAL_THE_SEED
+    name: Seal the Seed
+    script: FactionSealTheSeed
+    targetType: FRIENDLY
+    needsLineOfSight: false
+    manaCost: 80
+    castTime: 6.0
+    cooldown: 300
+    mechanics:
+      reagents:
+        - item: sigil_shard
+          amount: 1
+    description: |
+      [i]Before the rift can wake, Eternity closes the seed in stone, and the eerie calm settles into a lasting quiet.[/i]
+
+      Order of Eternity, rank 5; needs your Order's citadel standing.
+      Cast within 60 m of a rift seed: the seed ends before it opens, and the mana it gathered goes into a seal stone. Spends a ritual charge and uses up one Sigil Shard.
+      A seed the Circle holds gives way only to a rite with more Potency than the hold.
+      Deed: 10 points for you and your Order, and 5 more for the seal stone.
+
+  - id: 1518
+    identifier: FACTION_HOLD_THE_SEED
+    name: Hold the Seed
+    script: FactionHoldTheSeed
+    targetType: FRIENDLY
+    needsLineOfSight: false
+    manaCost: 80
+    castTime: 6.0
+    cooldown: 300
+    mechanics:
+      reagents:
+        - item: sigil_shard
+          amount: 1
+    description: |
+      [i]The Circle stills the seed's slow heartbeat: it will open at its proper hour, and not one hour before.[/i]
+
+      Order of the Circle, rank 5; needs your Order's citadel standing.
+      Cast within 60 m of a rift seed: for 8 real hours its clock stops and it gathers no more mana. Casting it again renews the hold. Spends a ritual charge and uses up one Sigil Shard.
+      Quicken the Seed and Seal the Seed fail while it holds, unless their Potency beats the hold's.
+      Deed: 3 points for you and your Order, then 3 for your Order every further real hour the hold lasts.
+
 # BESTIA SKILLS (2000 and up, see master_skill_tree.yml / skill-system SKILL.md)
   - id: 2000
     identifier: ember

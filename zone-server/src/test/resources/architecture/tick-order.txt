@@ -137,6 +137,7 @@
  - UPKEEP wave 65: TreasurySystem [EverySeconds(seconds=60.0)]
  - UPKEEP wave 65: TreeRegrowthSystem [EverySeconds(seconds=60.0)]
  - UPKEEP wave 65: WarZoneSystem [EverySeconds(seconds=5.0)]
+ - UPKEEP wave 65: WardSystem [EverySeconds(seconds=60.0)]
  - UPKEEP wave 65: WarpPortalSystem [EverySeconds(seconds=1.0)]
  - UPKEEP wave 65: WorldStateSampler [EverySeconds(seconds=5.0)]
  - UPKEEP wave 66: KeepsakeReturnSystem [EverySeconds(seconds=1.0)]

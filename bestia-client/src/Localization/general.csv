@@ -1365,7 +1365,7 @@ SENSE_EVENT_NEAR,near
 SENSE_EVENT_FAR,far
 SENSE_EVENT_READING,"From the outpost: %s."
 SENSE_SEAL_STONE,seal stone
-SENSE_RIFT_KNOT,rift knot
+SENSE_RIFT_KNOT,rift seed
 SENSE_MANA_MEASURE,mana %d%% (%s)
 SENSE_MANA_MEASURE_READING,"You measure the mana here: %s."
 SENSE_MANA_TIER_CALM,calm
@@ -1919,7 +1919,12 @@ ERROR_FACTION_NOT_A_RIFT_GATE,Cast it at the gate of an open rift.
 ERROR_FACTION_RIFT_TEMPERED,A Temper holds this rift still. It cannot be kindled.
 ERROR_FACTION_NO_SEAL_WINDOW,This rift has no open seal window to hold.
 ERROR_FACTION_SEAL_WINDOW_HELD,This seal window was already held open longer.
-ERROR_FACTION_NO_SEAL_STONE,No seal stone stands there.
+ERROR_FACTION_NO_SEAL_STONE,No seal stone or ward pillar stands there.
+ERROR_FACTION_NO_RIFT_SEED,No rift seed lies near enough.
+ERROR_FACTION_RIFT_SEED_HELD,The Circle holds this rift seed more strongly than your rite.
+ERROR_FACTION_WARD_TOO_CLOSE,Another ward pillar stands too near.
+ERROR_FACTION_WARD_IN_RIFT,A rift pulls on this land. No ward may stand here.
+ERROR_FACTION_WARD_NOT_FULL,This ward pillar is not full yet.
 ERROR_TEMPLE_IN_SANCTUARY,No temple may rise in a start province.
 ERROR_IN_PROTECTED_ZONE,A ward stone protects this land. Nothing of an Order or a guild may stand here.
 ERROR_TEMPLE_ONE_PER_PROVINCE,Your Order already raises a temple in this province.

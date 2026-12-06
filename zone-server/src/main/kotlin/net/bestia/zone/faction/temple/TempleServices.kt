@@ -89,9 +89,15 @@ class TempleServices(
     val temple = sites.ownTempleAt(world, caster) ?: return
     val accountId = world.get(caster, Account::class)?.accountId ?: return
 
-    val marks = rifts.active()
-      .filter { it.phase == StoredRift.Phase.OPEN && it.provinceIndex == temple.provinceIndex }
+    val inProvince = rifts.active().filter { it.provinceIndex == temple.provinceIndex }
+    val open = inProvince
+      .filter { it.phase == StoredRift.Phase.OPEN }
       .map { SenseMark(SenseKind.OPEN_RIFT, it.x, it.y, refId = it.kindles.toLong()) }
+    // Rift seeds too: Eternity means to seal them before they open.
+    val seeds = inProvince
+      .filter { it.phase == StoredRift.Phase.KNOT }
+      .map { SenseMark(SenseKind.RIFT_KNOT, it.x, it.y) }
+    val marks = open + seeds
     out.sendToPlayer(accountId, SenseMarksSMSG(marks, READING_SECONDS))
   }
 
