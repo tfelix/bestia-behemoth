@@ -41,7 +41,9 @@ import net.bestia.zone.worldevent.rift.Rifts
 import net.bestia.zone.worldevent.rift.SealStones
 import net.bestia.zone.faction.temple.Temple
 import net.bestia.zone.faction.temple.TempleRegistry
+import net.bestia.zone.world.mana.ManaField
 import org.junit.jupiter.api.AfterAll
+import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.data.repository.findByIdOrNull
@@ -100,11 +102,24 @@ class RiftRiteScenarios : BestiaNoSocketScenario(autoClientConnect = false) {
   @Autowired
   private lateinit var world: WorldView
 
+  @Autowired
+  private lateinit var manaField: ManaField
+
   private val openedRifts = mutableListOf<StoredRift>()
   private val gates = mutableListOf<EntityId>()
   private val levelsBefore = mutableMapOf<EntityId, Int>()
   private val raisedStones = mutableListOf<Vec3L>()
   private val citadels = mutableListOf<Temple>()
+
+  /**
+   * Every test opens its rift where its master stands, and both masters stand in the same town. A rift left open would
+   * swallow the next test's on the rift tick (the older of two touching rifts merges the younger), and a rite cast at
+   * the swallowed one's gate does nothing.
+   */
+  @AfterEach
+  fun endRifts() {
+    synchronized(manaField) { openedRifts.forEach { it.phase = StoredRift.Phase.DISSOLVED } }
+  }
 
   @AfterAll
   fun cleanUp() {
@@ -172,8 +187,11 @@ class RiftRiteScenarios : BestiaNoSocketScenario(autoClientConnect = false) {
     val at = world.modify(holder) { id -> get(id, Position::class)!!.toVec3L() }!!
     val (rift, gate) = openRiftAt(at, province = 8)
     val windowEnds = bestiaClock.now().absoluteSecond + FAR_AHEAD
-    rift.sealWindowEndsAtSecond = windowEnds
-    world.modify(gate) { id -> statusEffects.applyEffect(this, id, StatusEffectId.RIFT_SEAL_WINDOW, 1, potency = 100) }
+    // In one lease: a rift tick between the two would find the window open with nothing holding it, and seal it.
+    world.modify(gate) { id ->
+      rift.sealWindowEndsAtSecond = windowEnds
+      statusEffects.applyEffect(this, id, StatusEffectId.RIFT_SEAL_WINDOW, 1, potency = 100)
+    }
     raiseToSwearLevel(holder)
     world.modify(holder) { id -> get(id, Mana::class)!!.apply { current = max } }
     carry(clientPlayer2, holder, "sigil_shard")
@@ -248,12 +266,16 @@ class RiftRiteScenarios : BestiaNoSocketScenario(autoClientConnect = false) {
   /** An open rift that stays young and quiet through the test, with its gate two steps from [at]. */
   private fun openRiftAt(at: Vec3L, province: Int): Pair<StoredRift, EntityId> {
     val now = bestiaClock.now().absoluteSecond
-    val rift = rifts.formKnot(at.x.toDouble(), at.y.toDouble(), province, now, opensAt = now)
-    rift.phase = StoredRift.Phase.OPEN
-    rift.stage = 1
-    rift.reservoir = 1_000.0
-    rift.collapsesAtSecond = now + FAR_AHEAD
-    rift.nextWaveAtSecond = now + FAR_AHEAD
+    // The rift tick steps rifts under the field's lock. A knot it saw before it is opened here dissolves in a calm town.
+    val rift = synchronized(manaField) {
+      rifts.formKnot(at.x.toDouble(), at.y.toDouble(), province, now, opensAt = now).apply {
+        phase = StoredRift.Phase.OPEN
+        stage = 1
+        reservoir = 1_000.0
+        collapsesAtSecond = now + FAR_AHEAD
+        nextWaveAtSecond = now + FAR_AHEAD
+      }
+    }
     openedRifts += rift
 
     val gate = world.createEntity { id ->

@@ -9,6 +9,8 @@ import net.bestia.zone.battle.ecs.effects.StatusEffects
 import net.bestia.zone.battle.ecs.status.Health
 import net.bestia.zone.battle.status.StatusEffectId
 import net.bestia.zone.battle.damage.DamageGate
+import net.bestia.zone.battle.ecs.status.IsStatusValueDirty
+import net.bestia.zone.battle.ecs.status.Nature
 import net.bestia.zone.battle.ecs.status.Stamina
 import net.bestia.zone.config.WorldRulesConfig
 import net.bestia.zone.ecs.core.ComponentClassSet
@@ -73,10 +75,12 @@ class EnvironmentalExposureSystem(
   override val schedule: Schedule get() = Schedule.EveryTick
 
   override val reads: ComponentClassSet =
-    setOf(Position::class, StatusEffects::class, CombatStats::class, Master::class, EntityVisual::class) +
+    // Nature: whether a species shrugs off the sickness or the cold it is handed, see StatusEffectService.isImmune.
+    setOf(Position::class, StatusEffects::class, CombatStats::class, Master::class, EntityVisual::class, Nature::class) +
       OwnerSkills.READS + DamageGate.READS
 
-  override val writes: ComponentClassSet = setOf(Stamina::class, Health::class, Dead::class, StatusEffects::class)
+  override val writes: ComponentClassSet =
+    setOf(Stamina::class, Health::class, Dead::class, StatusEffects::class, IsStatusValueDirty::class)
 
   private val masterWindow = ComfortWindow(config.comfortLowCelsius, config.comfortHighCelsius)
 
