@@ -1,0 +1,25 @@
+# large workshop: 10 m along the street, 16 m back from it, 1 storey(s). The door is the gap at x = 4.
+id: 7
+name: large_workshop
+functions: [CRAFT]
+width: 10
+depth: 16
+storeys: 1
+door-x: 4
+roof: GABLE
+
+pieces:
+  # Ground floor walls, standing on the building's slab.
+  - { kind: WALL, x: 0, y: 0, z: 0, turns: 1, repeat-x: 2 }
+  - { kind: DOORWAY, x: 4, y: 0, z: 0, turns: 1 }
+  - { kind: WALL, x: 6, y: 0, z: 0, turns: 1, repeat-x: 2 }
+  - { kind: WALL, x: 1, y: 15, z: 0, turns: 3, repeat-x: 5 }
+  - { kind: WALL, x: 0, y: 1, z: 0, turns: 2, repeat-y: 8 }
+  - { kind: WALL, x: 9, y: 0, z: 0, turns: 0, repeat-y: 8 }
+  # The roof, drawn pitched by the client and flat as far as walking goes.
+  - { kind: ROOF, x: 0, y: 0, z: 3, repeat-x: 5, repeat-y: 8 }
+
+anchors:
+  - { kind: WORK, x: 5, y: 7 }
+  - { kind: WORK, x: 2, y: 11 }
+  - { kind: BED, x: 8, y: 14 }

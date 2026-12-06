@@ -1,0 +1,24 @@
+# cottage: 6 m along the street, 10 m back from it, 1 storey(s). The door is the gap at x = 2.
+id: 1
+name: cottage
+functions: [RESIDENCE]
+width: 6
+depth: 10
+storeys: 1
+door-x: 2
+roof: GABLE
+
+pieces:
+  # Ground floor walls, standing on the building's slab.
+  - { kind: WALL, x: 0, y: 0, z: 0, turns: 1, repeat-x: 1 }
+  - { kind: DOORWAY, x: 2, y: 0, z: 0, turns: 1 }
+  - { kind: WALL, x: 4, y: 0, z: 0, turns: 1, repeat-x: 1 }
+  - { kind: WALL, x: 1, y: 9, z: 0, turns: 3, repeat-x: 3 }
+  - { kind: WALL, x: 0, y: 1, z: 0, turns: 2, repeat-y: 5 }
+  - { kind: WALL, x: 5, y: 0, z: 0, turns: 0, repeat-y: 5 }
+  # The roof, drawn pitched by the client and flat as far as walking goes.
+  - { kind: ROOF, x: 0, y: 0, z: 3, repeat-x: 3, repeat-y: 5 }
+
+anchors:
+  - { kind: HEARTH, x: 1, y: 5 }
+  - { kind: BED, x: 4, y: 8 }

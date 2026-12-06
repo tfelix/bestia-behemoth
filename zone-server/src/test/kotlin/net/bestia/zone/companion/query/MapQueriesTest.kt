@@ -310,10 +310,11 @@ class MapQueriesTest {
 
   @Test
   fun `a place is found by part of its name only once it is charted`() {
-    val town = someService(3)
+    // The first town the other tests' charts have not reached: which one that is depends on where the world put them.
+    val town = generateSequence(3) { it + 1 }
+      .map(::someService)
+      .first { candidate -> found(candidate.settlement!!).none { it.name == candidate.settlement } }
     val name = town.settlement ?: error("a service with a business names its settlement")
-
-    assertTrue(found(name).none { it.name == name }, "$name was found before anyone charted it")
 
     chartedAt(town.x, town.y, radiusMetres = 500.0)
 
