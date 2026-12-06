@@ -36,6 +36,12 @@ namespace BestiaBehemothClient.Bnet.Message.Map
 
     public int PayloadBytes => Payload.Length;
 
+    /// <summary>
+    /// The biome at the centre of this chunk's column, by its worldgen name (<c>TEMPERATE_FOREST</c>); empty when the
+    /// server sent none.
+    /// </summary>
+    public string Biome { get; private init; } = "";
+
     public static ChunkDataSMSG FromProto(global::Bnet.ChunkDataSMSG proto)
     {
       if (proto.Encoding != global::Bnet.ChunkEncoding.RleV2)
@@ -53,8 +59,21 @@ namespace BestiaBehemothClient.Bnet.Message.Map
         Revision = proto.Revision,
         BaseHash = proto.BaseHash,
         Deflated = proto.Compression == global::Bnet.ChunkCompression.Deflate,
-        Payload = proto.Payload.ToByteArray()
+        Payload = proto.Payload.ToByteArray(),
+        Biome = BiomeName(proto.Biome)
       };
+    }
+
+    private const string BiomePrefix = "BIOME_";
+
+    /// <summary>The proto value's own name less its prefix, which is the worldgen enum's name.</summary>
+    private static string BiomeName(global::Bnet.Biome biome)
+    {
+      if (biome == global::Bnet.Biome.Unspecified) return "";
+
+      var name = global::Bnet.BiomeReflection.Descriptor.EnumTypes[0].FindValueByNumber((int)biome)?.Name ?? "";
+
+      return name.StartsWith(BiomePrefix) ? name[BiomePrefix.Length..] : name;
     }
 
     /// <summary>Inflates if needed and decodes. Throws on anything malformed; see <see cref="RleCodec"/>.</summary>

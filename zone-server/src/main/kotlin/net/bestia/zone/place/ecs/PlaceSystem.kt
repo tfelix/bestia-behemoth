@@ -36,7 +36,7 @@ import org.springframework.stereotype.Component as SpringComponent
  */
 @SpringComponent
 class PlaceSystem(
-  private val names: PlaceNameService
+  private val places: PlayerPlaces
 ) : System {
   override val phase = Phase.WORLD
   override val after = setOf(ChunkStreamSystem::class)
@@ -54,14 +54,14 @@ class PlaceSystem(
 
   override fun update(world: World, deltaTime: Float) {
     // A town founded or grown around a player standing still changes their place without a step.
-    val isEveryPlaceStale = names.version != resolvedVersion
-    resolvedVersion = names.version
+    val isEveryPlaceStale = places.version != resolvedVersion
+    resolvedVersion = places.version
 
     world.query(Position::class, Place::class).each {
       val position = get<Position>()
       if (!position.isDirty() && !isEveryPlaceStale) return@each
 
-      get<Place>().place = names.resolve(position.x, position.y)
+      get<Place>().place = places.at(position.x, position.y)
     }
   }
 }

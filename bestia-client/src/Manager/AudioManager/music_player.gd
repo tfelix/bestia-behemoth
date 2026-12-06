@@ -1,13 +1,24 @@
 extends Node
 class_name MusicPlayer
 
-## Plays the music for the scene the player is in, crossfading when that changes.
+## Plays the music: one cue at a time, crossfaded, with a looping combat layer over it and stingers on top.
 ##
-## Scenes that are not listed in [constant CONTEXT_OF_SCENE] keep whatever is playing, so the settings
-## and credits screens do not restart the menu music.
-##
-## In the world the music follows the time of day instead of a playlist: the day track while the sun is up,
-## the night track while it is down, crossfaded as the world clock passes dawn and dusk.
+## What plays is decided elsewhere. In the menus it is the scene, see [constant CONTEXT_OF_SCENE]; scenes not
+## listed there keep whatever is playing, so the settings and credits screens do not restart the menu music. In
+## the world it is the MusicDirector in Game.tscn, which calls [method play_cue].
+
+## A cue played with [constant Repeat.ONCE] reached its end, or had no song to play.
+signal cue_ended(cue: StringName)
+
+## What a cue does when its song ends.
+enum Repeat {
+	## Starts again at once.
+	LOOP,
+	## Starts again after a stretch of silence, so the land is heard between the songs.
+	AFTER_SILENCE,
+	## Stops, and says so with [signal cue_ended].
+	ONCE,
+}
 
 const MENU := &"menu"
 const WORLD := &"world"
@@ -19,31 +30,64 @@ const CONTEXT_OF_SCENE := {
 
 const LIBRARY_PATH := "res://Manager/AudioManager/music_library.tres"
 
-## Daylight is a ramp through dawn and dusk. The track changes over once it has clearly crossed the middle,
-## so a clock that wobbles around the half way point does not flip the music back and forth.
-const _DAY_BEGINS := 0.55
-const _NIGHT_BEGINS := 0.45
+const COMBAT_LAYER := &"combat_layer"
 
-## Short enough not to drag on across a dusk, long enough not to sound like a cut.
-@export var crossfade_seconds: float = 2.5
+## A cue left and taken up again within this long carries on where it was, so a short fight does not restart the
+## song it interrupted.
+const _RESUME_WITHIN_SECONDS := 90.0
+## Too close to its end to be worth resuming.
+const _RESUME_TAIL_SECONDS := 10.0
 
-var _library: MusicLibrary
+const _MENU_CROSSFADE_SECONDS := 2.5
+const _LAYER_FADE_IN_SECONDS := 1.0
+const _LAYER_FADE_OUT_SECONDS := 3.0
+
+## About -8 dB under a stinger.
+const _DUCKED := 0.4
+const _DUCK_IN_SECONDS := 0.3
+const _DUCK_OUT_SECONDS := 1.0
+
+var library: MusicLibrary
+
 var _context: StringName = &""
-var _is_day := true
+var _cue: StringName = &""
+var _repeat := Repeat.ONCE
+var _silence := Vector2.ZERO
 
-# Two players, so the outgoing track can fade while the incoming one rises.
+# Two players, so the outgoing song can fade while the incoming one rises.
 var _current: AudioStreamPlayer
 var _fading: AudioStreamPlayer
+var _layer: AudioStreamPlayer
+
+## Each player's share of the volume, 0 to 1, before ducking. Tweened by the fades; applied in _process.
+var _mix: Dictionary[AudioStreamPlayer, float] = {}
+var _duck := 1.0
+var _stingers_playing := 0
+var _is_layer_on := false
+
 var _fade: Tween
+var _layer_fade: Tween
+var _duck_tween: Tween
+var _gap: Timer
+
+## Where each cue was left: cue -> [playback seconds, Time.get_ticks_msec() when it was left].
+var _left_at: Dictionary[StringName, Array] = {}
 
 
 func _ready() -> void:
-	_library = load(LIBRARY_PATH) as MusicLibrary
-	if _library == null:
+	library = load(LIBRARY_PATH) as MusicLibrary
+	if library == null:
 		push_error("MusicPlayer: could not load %s; playing no music" % LIBRARY_PATH)
-		_library = MusicLibrary.new()
+		library = MusicLibrary.new()
+
 	_current = _new_player()
 	_fading = _new_player()
+	_layer = _new_player()
+
+	_gap = Timer.new()
+	_gap.one_shot = true
+	_gap.timeout.connect(_on_gap_timeout)
+	add_child(_gap)
 
 	SceneManager.scene_changed.connect(_on_scene_changed)
 	# The main scene is loaded by the engine rather than through SceneManager, so nothing announces it.
@@ -51,12 +95,68 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	if _context != WORLD:
+	for player in _mix:
+		player.volume_linear = _mix[player] * _duck
+
+
+## Plays [param cue]'s song, crossfading over [param fade_seconds]. The cue already playing is left alone, so a
+## caller may ask every time it decides. [code]&""[/code], or a cue whose song is still missing, fades to silence.
+func play_cue(
+	cue: StringName, fade_seconds: float, repeat := Repeat.AFTER_SILENCE, silence := Vector2(60.0, 180.0)
+) -> void:
+	_repeat = repeat
+	_silence = silence
+	if cue == _cue:
 		return
 
-	_update_is_day()
-	if _world_track() != _current.stream:
-		_play_next()
+	_remember_where_left()
+	_cue = cue
+	_gap.stop()
+
+	var stream := _stream_for(cue)
+	_crossfade(stream, _resume_point(cue, stream), fade_seconds)
+
+	if stream == null and repeat == Repeat.ONCE:
+		cue_ended.emit.call_deferred(cue)
+
+
+## The looping combat drums over whatever plays. Asking for what is already so does nothing.
+func set_combat_layer(is_on: bool) -> void:
+	var stream := library.track(COMBAT_LAYER)
+	if stream == null or is_on == _is_layer_on:
+		return
+	_is_layer_on = is_on
+
+	if _layer_fade != null:
+		_layer_fade.kill()
+	_layer_fade = create_tween()
+
+	if is_on:
+		if not _layer.playing:
+			_layer.stream = stream
+			_mix[_layer] = 0.0
+			_layer.play()
+		_layer_fade.tween_method(_set_mix.bind(_layer), _mix[_layer], 1.0, _LAYER_FADE_IN_SECONDS)
+	else:
+		_layer_fade.tween_method(_set_mix.bind(_layer), _mix[_layer], 0.0, _LAYER_FADE_OUT_SECONDS)
+		_layer_fade.tween_callback(_layer.stop)
+
+
+## A short piece over the music, which ducks while it plays.
+func play_stinger(cue: StringName) -> void:
+	var stream := library.track(cue)
+	if stream == null:
+		return
+
+	var stinger := AudioStreamPlayer.new()
+	stinger.bus = AudioManager.MUSIC
+	stinger.stream = stream
+	stinger.finished.connect(_on_stinger_finished.bind(stinger))
+	add_child(stinger)
+	stinger.play()
+
+	_stingers_playing += 1
+	_duck_to(_DUCKED, _DUCK_IN_SECONDS)
 
 
 func play_context(context: StringName) -> void:
@@ -64,8 +164,9 @@ func play_context(context: StringName) -> void:
 		return
 
 	_context = context
-	_update_is_day()
-	_play_next()
+	set_combat_layer(false)
+	# The world starts silent; its director picks the first cue as soon as it knows where the player is.
+	play_cue(MENU if context == MENU else &"", _MENU_CROSSFADE_SECONDS, Repeat.AFTER_SILENCE, Vector2.ZERO)
 
 
 func _announce_main_scene() -> void:
@@ -79,25 +180,33 @@ func _on_scene_changed(path: String) -> void:
 		play_context(CONTEXT_OF_SCENE[path])
 
 
-func _update_is_day() -> void:
-	var clock := ConnectionManager.world_clock
-	if clock == null:
-		return
-
-	var daylight: float = clock.Daylight
-	if daylight >= _DAY_BEGINS:
-		_is_day = true
-	elif daylight <= _NIGHT_BEGINS:
-		_is_day = false
+func _stream_for(cue: StringName) -> AudioStream:
+	if cue == MENU:
+		return _pick(library.menu_tracks)
+	if cue == &"":
+		return null
+	return library.track(cue)
 
 
-func _world_track() -> AudioStream:
-	return _library.day_track if _is_day else _library.night_track
+func _remember_where_left() -> void:
+	if _cue != &"" and _current.playing:
+		_left_at[_cue] = [_current.get_playback_position(), Time.get_ticks_msec()]
 
 
-func _play_next() -> void:
-	var next := _world_track() if _context == WORLD else _pick(_library.tracks_for(_context))
+func _resume_point(cue: StringName, stream: AudioStream) -> float:
+	var left: Array = _left_at.get(cue, [])
+	_left_at.erase(cue)
+	if stream == null or left.is_empty():
+		return 0.0
 
+	var seconds_away := (Time.get_ticks_msec() - int(left[1])) / 1000.0
+	var position: float = left[0]
+	if seconds_away > _RESUME_WITHIN_SECONDS or position > stream.get_length() - _RESUME_TAIL_SECONDS:
+		return 0.0
+	return position
+
+
+func _crossfade(stream: AudioStream, from_seconds: float, fade_seconds: float) -> void:
 	var outgoing := _current
 	_current = _fading
 	_fading = outgoing
@@ -105,16 +214,28 @@ func _play_next() -> void:
 	if _fade != null:
 		_fade.kill()
 	_fade = create_tween().set_parallel()
-	_fade.tween_property(_fading, "volume_linear", 0.0, crossfade_seconds)
+	_fade.tween_method(_set_mix.bind(_fading), _mix[_fading], 0.0, fade_seconds)
+	_fade.chain().tween_callback(_fading.stop)
 
-	if next == null:
-		_current.stop()
+	_current.stop()
+	if stream == null:
 		return
 
-	_current.stream = next
-	_current.volume_linear = 0.0
-	_current.play()
-	_fade.tween_property(_current, "volume_linear", 1.0, crossfade_seconds)
+	_current.stream = stream
+	_mix[_current] = 0.0
+	_current.play(from_seconds)
+	_fade.parallel().tween_method(_set_mix.bind(_current), 0.0, 1.0, fade_seconds)
+
+
+func _set_mix(value: float, player: AudioStreamPlayer) -> void:
+	_mix[player] = value
+
+
+func _duck_to(level: float, seconds: float) -> void:
+	if _duck_tween != null:
+		_duck_tween.kill()
+	_duck_tween = create_tween()
+	_duck_tween.tween_property(self, "_duck", level, seconds)
 
 
 ## A random track, but not the one that just played when there is a choice.
@@ -134,9 +255,38 @@ func _new_player() -> AudioStreamPlayer:
 	player.bus = AudioManager.MUSIC
 	player.finished.connect(_on_track_finished.bind(player))
 	add_child(player)
+	_mix[player] = 0.0
 	return player
 
 
 func _on_track_finished(player: AudioStreamPlayer) -> void:
-	if player == _current:
-		_play_next()
+	if player == _layer:
+		_layer.play()
+		return
+	if player != _current:
+		return
+
+	match _repeat:
+		Repeat.LOOP:
+			_current.play()
+		Repeat.AFTER_SILENCE:
+			_gap.start(maxf(randf_range(_silence.x, _silence.y), 0.05))
+		Repeat.ONCE:
+			cue_ended.emit(_cue)
+
+
+func _on_gap_timeout() -> void:
+	var stream := _stream_for(_cue)
+	if stream == null:
+		return
+
+	_current.stream = stream
+	_mix[_current] = 1.0
+	_current.play()
+
+
+func _on_stinger_finished(stinger: AudioStreamPlayer) -> void:
+	stinger.queue_free()
+	_stingers_playing -= 1
+	if _stingers_playing == 0:
+		_duck_to(1.0, _DUCK_OUT_SECONDS)

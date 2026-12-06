@@ -1,11 +1,82 @@
-[gd_resource type="Resource" script_class="MusicLibrary" format=3]
+[gd_resource type="Resource" script_class="MusicLibrary" load_steps=27 format=3]
 
 [ext_resource type="Script" uid="uid://yytugneh7p87" path="res://Manager/AudioManager/music_library.gd" id="1_script"]
-[ext_resource type="AudioStream" uid="uid://bs2hetikbloi3" path="res://Manager/AudioManager/audio/drifting_clouds.ogg" id="2_day"]
-[ext_resource type="AudioStream" uid="uid://yw8d4k30yhcl" path="res://Manager/AudioManager/audio/nocturnal_cycle.ogg" id="3_night"]
+[ext_resource type="AudioStream" uid="uid://df5a4x2bckhtd" path="res://Manager/AudioManager/audio/music/meadowsong.ogg" id="2_meadowsong"]
+[ext_resource type="AudioStream" uid="uid://ben63www8qnc5" path="res://Manager/AudioManager/audio/music/fireflies_over_the_ford.ogg" id="3_fireflies_over_the_ford"]
+[ext_resource type="AudioStream" uid="uid://cbis78yefow6m" path="res://Manager/AudioManager/audio/music/under_the_green_roof.ogg" id="4_under_the_green_roof"]
+[ext_resource type="AudioStream" uid="uid://bu3wrrxt6g4oi" path="res://Manager/AudioManager/audio/music/the_canopy_breathes.ogg" id="5_the_canopy_breathes"]
+[ext_resource type="AudioStream" uid="uid://cmmcmhhv5vlq1" path="res://Manager/AudioManager/audio/music/long_white_mile.ogg" id="6_long_white_mile"]
+[ext_resource type="AudioStream" uid="uid://b0egewn3wku1d" path="res://Manager/AudioManager/audio/music/aurora_hush.ogg" id="7_aurora_hush"]
+[ext_resource type="AudioStream" uid="uid://cqdqa5xhs3u7m" path="res://Manager/AudioManager/audio/music/heat_on_the_old_road.ogg" id="8_heat_on_the_old_road"]
+[ext_resource type="AudioStream" uid="uid://vxi774b6fdrx" path="res://Manager/AudioManager/audio/music/salt_and_starlight.ogg" id="9_salt_and_starlight"]
+[ext_resource type="AudioStream" uid="uid://dm8sxrgg2h4cl" path="res://Manager/AudioManager/audio/music/where_the_ground_gives.ogg" id="10_where_the_ground_gives"]
+[ext_resource type="AudioStream" uid="uid://dl43g1203o6hg" path="res://Manager/AudioManager/audio/music/lanterns_in_the_reeds.ogg" id="11_lanterns_in_the_reeds"]
+[ext_resource type="AudioStream" uid="uid://dt3ped4avufog" path="res://Manager/AudioManager/audio/music/ash_country.ogg" id="12_ash_country"]
+[ext_resource type="AudioStream" uid="uid://d3iqwcenrhwy6" path="res://Manager/AudioManager/audio/music/the_earths_slow_heart.ogg" id="13_the_earths_slow_heart"]
+[ext_resource type="AudioStream" uid="uid://cgb0iywx1aoys" path="res://Manager/AudioManager/audio/music/tidewalk.ogg" id="14_tidewalk"]
+[ext_resource type="AudioStream" uid="uid://c5fgf50u2yxek" path="res://Manager/AudioManager/audio/music/low_tide_lullaby.ogg" id="15_low_tide_lullaby"]
+[ext_resource type="AudioStream" uid="uid://b1ihrn6wperwa" path="res://Manager/AudioManager/audio/music/open_water.ogg" id="16_open_water"]
+[ext_resource type="AudioStream" uid="uid://wpknrgjq1m8j" path="res://Manager/AudioManager/audio/music/the_deep_below_the_keel.ogg" id="17_the_deep_below_the_keel"]
+[ext_resource type="AudioStream" uid="uid://ddew5a27a560g" path="res://Manager/AudioManager/audio/music/hearth_and_hedgerow.ogg" id="18_hearth_and_hedgerow"]
+[ext_resource type="AudioStream" uid="uid://daqg883mc5bxh" path="res://Manager/AudioManager/audio/music/market_day.ogg" id="19_market_day"]
+[ext_resource type="AudioStream" uid="uid://dxgkcs7aqcvj0" path="res://Manager/AudioManager/audio/music/the_crowned_streets.ogg" id="20_the_crowned_streets"]
+[ext_resource type="AudioStream" uid="uid://cy0sfc8rn4dv7" path="res://Manager/AudioManager/audio/music/another_round_for_the_road.ogg" id="21_another_round_for_the_road"]
+[ext_resource type="AudioStream" uid="uid://ynvca7b3wkp0" path="res://Manager/AudioManager/audio/music/our_banner_holds.ogg" id="22_our_banner_holds"]
+[ext_resource type="AudioStream" uid="uid://nms6opx7ivft" path="res://Manager/AudioManager/audio/music/what_the_stones_remember.ogg" id="23_what_the_stones_remember"]
+[ext_resource type="AudioStream" uid="uid://bmxshq5fc2iwn" path="res://Manager/AudioManager/audio/music/blood_on_the_grass.ogg" id="24_blood_on_the_grass"]
+[ext_resource type="AudioStream" uid="uid://cs71a1ll0wctw" path="res://Manager/AudioManager/audio/music/teeth_and_claws.ogg" id="25_teeth_and_claws"]
+[ext_resource type="AudioStream" uid="uid://tug17sdwva6s" path="res://Manager/AudioManager/audio/music/new_craft.ogg" id="26_new_craft"]
 
 [resource]
 script = ExtResource("1_script")
 menu_tracks = Array[AudioStream]([])
-day_track = ExtResource("2_day")
-night_track = ExtResource("3_night")
+tracks = Dictionary[StringName, AudioStream]({
+&"region_heartland_day": ExtResource("2_meadowsong"),
+&"region_heartland_night": ExtResource("3_fireflies_over_the_ford"),
+&"region_deep_woods_day": ExtResource("4_under_the_green_roof"),
+&"region_deep_woods_night": ExtResource("5_the_canopy_breathes"),
+&"region_northreach_day": ExtResource("6_long_white_mile"),
+&"region_northreach_night": ExtResource("7_aurora_hush"),
+&"region_drylands_day": ExtResource("8_heat_on_the_old_road"),
+&"region_drylands_night": ExtResource("9_salt_and_starlight"),
+&"region_mire_day": ExtResource("10_where_the_ground_gives"),
+&"region_mire_night": ExtResource("11_lanterns_in_the_reeds"),
+&"region_fire_country_day": ExtResource("12_ash_country"),
+&"region_fire_country_night": ExtResource("13_the_earths_slow_heart"),
+&"region_shoreline_day": ExtResource("14_tidewalk"),
+&"region_shoreline_night": ExtResource("15_low_tide_lullaby"),
+&"region_open_sea_day": ExtResource("16_open_water"),
+&"region_open_sea_night": ExtResource("17_the_deep_below_the_keel"),
+&"settlement_village": ExtResource("18_hearth_and_hedgerow"),
+&"settlement_town": ExtResource("19_market_day"),
+&"settlement_city": ExtResource("20_the_crowned_streets"),
+&"inn": ExtResource("21_another_round_for_the_road"),
+&"own_stronghold": ExtResource("22_our_banner_holds"),
+&"old_place": ExtResource("23_what_the_stones_remember"),
+&"battle": ExtResource("24_blood_on_the_grass"),
+&"combat_layer": ExtResource("25_teeth_and_claws"),
+&"skill_learned": ExtResource("26_new_craft"),
+})
+region_of_biome = Dictionary[StringName, StringName]({
+&"GRASSLAND": &"heartland",
+&"TEMPERATE_FOREST": &"heartland",
+&"RIPARIAN": &"heartland",
+&"TEMPERATE_RAINFOREST": &"deep_woods",
+&"TROPICAL_RAINFOREST": &"deep_woods",
+&"TROPICAL_SEASONAL_FOREST": &"deep_woods",
+&"TAIGA": &"northreach",
+&"TUNDRA": &"northreach",
+&"ALPINE": &"northreach",
+&"ICE_SHEET": &"northreach",
+&"DESERT": &"drylands",
+&"COLD_DESERT": &"drylands",
+&"DRYLAND": &"drylands",
+&"BADLANDS": &"drylands",
+&"BOG": &"mire",
+&"SWAMP": &"mire",
+&"VOLCANIC_FIELD": &"fire_country",
+&"GEOTHERMAL_BASIN": &"fire_country",
+&"BEACH": &"shoreline",
+&"LAKE": &"shoreline",
+&"OCEAN": &"open_sea",
+})

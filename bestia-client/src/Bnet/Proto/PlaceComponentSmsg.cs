@@ -25,15 +25,16 @@ namespace Bnet {
       byte[] descriptorData = global::System.Convert.FromBase64String(
           string.Concat(
             "Ci1tZXNzYWdlcy9jb21wb25lbnQvcGxhY2VfY29tcG9uZW50X3Ntc2cucHJv",
-            "dG8SBGJuZXQiUgoSUGxhY2VDb21wb25lbnRTTVNHEgwKBG5hbWUYAiABKAkS",
-            "KAoKc2V0dGxlbWVudBgDIAEoCzIULmJuZXQuU2V0dGxlbWVudEFyZWFKBAgB",
-            "EAIiNgoOU2V0dGxlbWVudEFyZWESCQoBeBgBIAEoEhIJCgF5GAIgASgSEg4K",
-            "BnJhZGl1cxgDIAEoA0IwChVuZXQuYmVzdGlhLmJuZXQucHJvdG9CF1BsYWNl",
-            "Q29tcG9uZW50U01TR1Byb3RvYgZwcm90bzM="));
+            "dG8SBGJuZXQibwoSUGxhY2VDb21wb25lbnRTTVNHEgwKBG5hbWUYAiABKAkS",
+            "KAoKc2V0dGxlbWVudBgDIAEoCzIULmJuZXQuU2V0dGxlbWVudEFyZWESGwoT",
+            "c3Ryb25naG9sZF9ndWlsZF9pZBgEIAEoBEoECAEQAiI2Cg5TZXR0bGVtZW50",
+            "QXJlYRIJCgF4GAEgASgSEgkKAXkYAiABKBISDgoGcmFkaXVzGAMgASgDQjAK",
+            "FW5ldC5iZXN0aWEuYm5ldC5wcm90b0IXUGxhY2VDb21wb25lbnRTTVNHUHJv",
+            "dG9iBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.PlaceComponentSMSG), global::Bnet.PlaceComponentSMSG.Parser, new[]{ "Name", "Settlement" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.PlaceComponentSMSG), global::Bnet.PlaceComponentSMSG.Parser, new[]{ "Name", "Settlement", "StrongholdGuildId" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.SettlementArea), global::Bnet.SettlementArea.Parser, new[]{ "X", "Y", "Radius" }, null, null, null, null)
           }));
     }
@@ -97,6 +98,7 @@ namespace Bnet {
     public PlaceComponentSMSG(PlaceComponentSMSG other) : this() {
       name_ = other.name_;
       settlement_ = other.settlement_ != null ? other.settlement_.Clone() : null;
+      strongholdGuildId_ = other.strongholdGuildId_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -133,6 +135,22 @@ namespace Bnet {
       }
     }
 
+    /// <summary>Field number for the "stronghold_guild_id" field.</summary>
+    public const int StrongholdGuildIdFieldNumber = 4;
+    private ulong strongholdGuildId_;
+    /// <summary>
+    /// The guild whose Stronghold grounds this place lies on, 0 when none. The owner compares it with its own
+    /// guild to know it is home.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ulong StrongholdGuildId {
+      get { return strongholdGuildId_; }
+      set {
+        strongholdGuildId_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -150,6 +168,7 @@ namespace Bnet {
       }
       if (Name != other.Name) return false;
       if (!object.Equals(Settlement, other.Settlement)) return false;
+      if (StrongholdGuildId != other.StrongholdGuildId) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -159,6 +178,7 @@ namespace Bnet {
       int hash = 1;
       if (Name.Length != 0) hash ^= Name.GetHashCode();
       if (settlement_ != null) hash ^= Settlement.GetHashCode();
+      if (StrongholdGuildId != 0UL) hash ^= StrongholdGuildId.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -185,6 +205,10 @@ namespace Bnet {
         output.WriteRawTag(26);
         output.WriteMessage(Settlement);
       }
+      if (StrongholdGuildId != 0UL) {
+        output.WriteRawTag(32);
+        output.WriteUInt64(StrongholdGuildId);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -203,6 +227,10 @@ namespace Bnet {
         output.WriteRawTag(26);
         output.WriteMessage(Settlement);
       }
+      if (StrongholdGuildId != 0UL) {
+        output.WriteRawTag(32);
+        output.WriteUInt64(StrongholdGuildId);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -218,6 +246,9 @@ namespace Bnet {
       }
       if (settlement_ != null) {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(Settlement);
+      }
+      if (StrongholdGuildId != 0UL) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt64Size(StrongholdGuildId);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -239,6 +270,9 @@ namespace Bnet {
           Settlement = new global::Bnet.SettlementArea();
         }
         Settlement.MergeFrom(other.Settlement);
+      }
+      if (other.StrongholdGuildId != 0UL) {
+        StrongholdGuildId = other.StrongholdGuildId;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -270,6 +304,10 @@ namespace Bnet {
             input.ReadMessage(Settlement);
             break;
           }
+          case 32: {
+            StrongholdGuildId = input.ReadUInt64();
+            break;
+          }
         }
       }
     #endif
@@ -298,6 +336,10 @@ namespace Bnet {
               Settlement = new global::Bnet.SettlementArea();
             }
             input.ReadMessage(Settlement);
+            break;
+          }
+          case 32: {
+            StrongholdGuildId = input.ReadUInt64();
             break;
           }
         }

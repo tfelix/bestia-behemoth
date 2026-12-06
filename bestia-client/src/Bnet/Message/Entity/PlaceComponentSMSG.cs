@@ -29,6 +29,8 @@ namespace BestiaBehemothClient.Bnet.Message.Entity
 
     /// <summary>How far the settlement reaches from its centre, in tiles.</summary>
     [Export] public float SettlementRadius { get; set; }
+    /// <summary>The guild whose Stronghold grounds this place lies on, 0 when none.</summary>
+    [Export] public long StrongholdGuildId { get; set; }
 
     public PlaceComponentSMSG()
     {
@@ -44,7 +46,8 @@ namespace BestiaBehemothClient.Bnet.Message.Entity
         Name = protoPlace.Name,
         InSettlement = settlement != null,
         SettlementCentre = settlement != null ? new Vector3(settlement.X, 0f, settlement.Y) : Vector3.Zero,
-        SettlementRadius = settlement?.Radius ?? 0f
+        SettlementRadius = settlement?.Radius ?? 0f,
+        StrongholdGuildId = (long)protoPlace.StrongholdGuildId
       };
     }
 

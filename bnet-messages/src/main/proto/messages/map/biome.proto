@@ -1,0 +1,35 @@
+syntax = "proto3";
+
+package bnet;
+
+option java_package = "net.bestia.bnet.proto";
+option java_outer_classname = "BiomeProto";
+
+/**
+ * The worldgen biomes, one for one with `net.bestia.worldgen.bio.Biome`. The zone maps between the two with an
+ * exhaustive `when`, so a biome added there does not compile until it has a value here.
+ */
+enum Biome {
+  BIOME_UNSPECIFIED = 0;
+  BIOME_OCEAN = 1;
+  BIOME_LAKE = 2;
+  BIOME_ICE_SHEET = 3;
+  BIOME_TUNDRA = 4;
+  BIOME_TAIGA = 5;
+  BIOME_COLD_DESERT = 6;
+  BIOME_ALPINE = 7;
+  BIOME_TEMPERATE_FOREST = 8;
+  BIOME_TEMPERATE_RAINFOREST = 9;
+  BIOME_GRASSLAND = 10;
+  BIOME_DRYLAND = 11;
+  BIOME_DESERT = 12;
+  BIOME_TROPICAL_SEASONAL_FOREST = 13;
+  BIOME_TROPICAL_RAINFOREST = 14;
+  BIOME_BOG = 15;
+  BIOME_SWAMP = 16;
+  BIOME_RIPARIAN = 17;
+  BIOME_BEACH = 18;
+  BIOME_BADLANDS = 19;
+  BIOME_VOLCANIC_FIELD = 20;
+  BIOME_GEOTHERMAL_BASIN = 21;
+}

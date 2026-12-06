@@ -29,6 +29,10 @@ message PlaceComponentSMSG {
 
   // The settlement this place is. Unset in the open, where the name is a region's.
   SettlementArea settlement = 3;
+
+  // The guild whose Stronghold grounds this place lies on, 0 when none. The owner compares it with its own
+  // guild to know it is home.
+  uint64 stronghold_guild_id = 4;
 }
 
 // The ground a settlement covers: a circle around its centre, in tiles.

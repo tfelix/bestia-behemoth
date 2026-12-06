@@ -4,6 +4,7 @@ import com.google.protobuf.ByteString
 import net.bestia.bnet.proto.ChunkDataSMSGProto
 import net.bestia.bnet.proto.ChunkProto
 import net.bestia.bnet.proto.EnvelopeProto
+import net.bestia.worldgen.bio.Biome
 import net.bestia.worldgen.core.ChunkPos
 import net.bestia.zone.message.SMSG
 
@@ -20,7 +21,9 @@ data class ChunkDataSMSG(
   val encoding: Encoding,
   val compression: Compression,
   val payload: ByteArray,
-  val baseHash: Long
+  val baseHash: Long,
+  /** The biome at the centre of the chunk's column. */
+  val biome: Biome
 ) : SMSG {
 
   /** Mirrors `ChunkEncoding` in the proto. `RLE_V2` is what `RleCodec` writes. */
@@ -46,6 +49,7 @@ data class ChunkDataSMSG(
       )
       .setPayload(ByteString.copyFrom(payload))
       .setBaseHash(baseHash)
+      .setBiome(BiomeWire.toProto(biome))
       .build()
 
     return EnvelopeProto.Envelope.newBuilder()
@@ -65,6 +69,7 @@ data class ChunkDataSMSG(
         encoding == other.encoding &&
         compression == other.compression &&
         baseHash == other.baseHash &&
+        biome == other.biome &&
         payload.contentEquals(other.payload)
   }
 
@@ -74,6 +79,7 @@ data class ChunkDataSMSG(
     result = 31 * result + encoding.hashCode()
     result = 31 * result + compression.hashCode()
     result = 31 * result + baseHash.hashCode()
+    result = 31 * result + biome.hashCode()
     result = 31 * result + payload.contentHashCode()
     return result
   }
