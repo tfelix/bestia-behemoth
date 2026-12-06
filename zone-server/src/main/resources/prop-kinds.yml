@@ -819,3 +819,46 @@ kinds:
     max-hp: 1
     collider: { half-x: 1, half-y: 1, height: 3 }
     variants: 1
+
+  # A god's house: the furnishings inside a temple, and the statue and bell at its door. None of them breaks.
+  # The altar, idol, banner and fallen idol come in one variant per worldgen `Domain`, the statue one per `BeastKind`.
+  - kind: TEMPLE_ALTAR
+    max-hp: 1
+    collider: { half-x: 1, half-y: 1, height: 1 }
+    variants: 19
+
+  - kind: TEMPLE_IDOL
+    max-hp: 1
+    collider: { half-x: 1, half-y: 1, height: 3 }
+    variants: 19
+
+  - kind: TEMPLE_BRAZIER
+    max-hp: 1
+    collider: { half-x: 1, half-y: 1, height: 1 }
+
+  - kind: TEMPLE_PEW
+    max-hp: 1
+    collider: { half-x: 1, half-y: 1, height: 1 }
+
+  - kind: OFFERING_BOWL
+    max-hp: 1
+    collider: { half-x: 1, half-y: 1, height: 1 }
+
+  - kind: TEMPLE_BANNER
+    max-hp: 1
+    collider: { half-x: 1, half-y: 1, height: 3 }
+    variants: 19
+
+  - kind: SACRED_STATUE
+    max-hp: 1
+    collider: { half-x: 1, half-y: 1, height: 3 }
+    variants: 11
+
+  - kind: TEMPLE_BELL
+    max-hp: 1
+    collider: { half-x: 1, half-y: 1, height: 3 }
+
+  - kind: FALLEN_IDOL
+    max-hp: 1
+    collider: { half-x: 2, half-y: 1, height: 1 }
+    variants: 19

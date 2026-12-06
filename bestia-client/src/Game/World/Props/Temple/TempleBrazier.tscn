@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="bronze"]
+albedo_color = Color(0.62, 0.44, 0.22, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="fire"]
+albedo_color = Color(1.0, 0.55, 0.15, 1)
+roughness = 0.9
+emission_enabled = true
+emission = Color(1.0, 0.55, 0.15, 1)
+emission_energy_multiplier = 2.0
+
+[sub_resource type="CylinderMesh" id="stand"]
+material = SubResource("bronze")
+top_radius = 0.1
+bottom_radius = 0.2
+height = 0.7
+
+[sub_resource type="CylinderMesh" id="bowl"]
+material = SubResource("bronze")
+top_radius = 0.45
+bottom_radius = 0.25
+height = 0.25
+
+[sub_resource type="SphereMesh" id="flame"]
+material = SubResource("fire")
+radius = 0.25
+height = 0.4
+
+[node name="TempleBrazier" type="Node3D"]
+
+[node name="Stand" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+mesh = SubResource("stand")
+
+[node name="Bowl" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82, 0)
+mesh = SubResource("bowl")
+
+[node name="Flame" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+mesh = SubResource("flame")
+
