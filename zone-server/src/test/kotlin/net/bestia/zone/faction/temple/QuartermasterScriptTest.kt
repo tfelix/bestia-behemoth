@@ -6,6 +6,7 @@ import io.mockk.verify
 import net.bestia.bnet.proto.OperationErrorProto.OpError
 import net.bestia.worldgen.core.Faction
 import net.bestia.zone.economy.CoinPayments
+import net.bestia.zone.economy.shop.FixedPriceSales
 import net.bestia.zone.economy.shop.ShopOfferSMSG
 import net.bestia.zone.economy.shop.ShopQuoteSMSG
 import net.bestia.zone.economy.shop.ShopTradeLine
@@ -41,7 +42,7 @@ class QuartermasterScriptTest {
   private val coins = mockk<CoinPayments> { every { pay(any(), any(), any(), any(), any()) } returns true }
   private val out = mockk<OutMessageProcessor>(relaxed = true)
   private val config = FactionConfig(temples = FactionConfig.Temples(quartermasterPrices = mapOf("rift_salt" to 400L)))
-  private val quartermaster = QuartermasterScript(temples, items, coins, out, config)
+  private val quartermaster = QuartermasterScript(temples, FixedPriceSales(items, coins, out), config)
 
   private val counter = world.createEntity { id ->
     add(id, Position.fromVec3(HERE))

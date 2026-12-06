@@ -25,8 +25,10 @@ import net.bestia.zone.ai.domain.AiDomainCatalogue
 import net.bestia.zone.battle.attack.AttackExecutionService
 import net.bestia.zone.townsfolk.domain.action.ApproachThiefActionTemplate
 import net.bestia.zone.townsfolk.domain.action.BuyFoodActionTemplate
+import net.bestia.zone.townsfolk.domain.action.CelebrateActionTemplate
 import net.bestia.zone.townsfolk.domain.action.CollectStockActionTemplate
 import net.bestia.zone.townsfolk.domain.action.DeliverStockActionTemplate
+import net.bestia.zone.townsfolk.domain.action.GoToFeastActionTemplate
 import net.bestia.zone.townsfolk.domain.action.GoToGatheringActionTemplate
 import net.bestia.zone.townsfolk.domain.action.GoToSupplierActionTemplate
 import net.bestia.zone.townsfolk.domain.action.MingleActionTemplate
@@ -183,6 +185,18 @@ object TownsfolkDomain : AiDomainCatalogue {
 
   /** The [DAY_INDEX] the evening was spent out on. [WORKED_ON_DAY]'s twin, and for the same reason. */
   val SOCIALISED_ON_DAY = StateKey<Long>("socialisedOnDay", retain = Blackboard.PERMANENT)
+
+  /**
+   * Where the town feasts today, from [net.bestia.zone.townsfolk.perception.SettlementSense]. Absent on an ordinary
+   * day, which is what keeps [Goals.CELEBRATE] off the list.
+   */
+  val FEAST_POSITION = StateKey<Vec3L>("feastPosition", observed = true, retain = Blackboard.PERMANENT)
+
+  /** The [DAY_INDEX] the feast was last kept on. [WORKED_ON_DAY]'s twin, and for the same reason. */
+  val CELEBRATED_ON_DAY = StateKey<Long>("celebratedOnDay", retain = Blackboard.PERMANENT)
+
+  /** The hours a feast day is kept in, late morning to bedtime. */
+  val FEAST_HOURS = HourWindow(10, 22)
 
   /**
    * Carrying a meal, bought and not yet eaten.
@@ -393,6 +407,22 @@ object TownsfolkDomain : AiDomainCatalogue {
   }
 
   private const val TENDING_SALT = 0x4C414D50L
+
+  fun hasCelebratedToday(state: WorldState): Boolean {
+    val today = state.get(DAY_INDEX) ?: return true
+    return state.get(CELEBRATED_ON_DAY) == today
+  }
+
+  fun isFeastHour(state: WorldState): Boolean {
+    val minuteOfDay = state.get(MINUTE_OF_DAY) ?: return false
+    return FEAST_HOURS.coversMinute(minuteOfDay, dayOffsetOf(state))
+  }
+
+  fun isAtFeast(state: WorldState): Boolean {
+    val spot = state.get(FEAST_POSITION) ?: return false
+    val position = state.get(POSITION) ?: return false
+    return position.distance(spot) <= DOORSTEP_RADIUS
+  }
 
   fun hasSocialisedToday(state: WorldState): Boolean {
     val today = state.get(DAY_INDEX) ?: return true
@@ -611,6 +641,21 @@ object TownsfolkDomain : AiDomainCatalogue {
     )
 
     /**
+     * The town's feast, through the feast hours, at the temple door or in the square.
+     *
+     * Above [WORK_SHIFT] and [RESTOCK], so the town downs tools for it; below eating, sleep and shelter. Satisfied by a
+     * stamp, for [SOCIALISE]'s reason: satisfied on arrival, [GO_HOME] would walk everybody back again.
+     */
+    val CELEBRATE = Goal(
+      name = "Celebrate",
+      priority = priority(base = 80f),
+      availability = Precondition { s ->
+        s.get(FEAST_POSITION) != null && isFeastHour(s) && !hasCelebratedToday(s)
+      },
+      desiredState = listOf(Precondition { s -> hasCelebratedToday(s) }),
+    )
+
+    /**
      * The floor. Always available, so there is never a moment with no goal at all.
      *
      * That is not decoration: `Planner.selectCurrentGoal` returns null when nothing is both available and
@@ -657,6 +702,7 @@ object TownsfolkDomain : AiDomainCatalogue {
 
     val ALL = listOf(
       APPREHEND_THIEF,
+      CELEBRATE,
       EAT,
       GO_HOME,
       LOITER,
@@ -689,6 +735,8 @@ object TownsfolkDomain : AiDomainCatalogue {
     "goToShelter" to { c -> GoToShelterActionTemplate(c.locomotion) },
     "goToGathering" to { c -> GoToGatheringActionTemplate(c.locomotion) },
     "mingle" to { _ -> MingleActionTemplate() },
+    "goToFeast" to { c -> GoToFeastActionTemplate(c.locomotion) },
+    "celebrate" to { _ -> CelebrateActionTemplate() },
     "goToSupplier" to { c -> GoToSupplierActionTemplate(c.locomotion) },
     "collectStock" to { _ -> CollectStockActionTemplate() },
     "deliverStock" to { _ -> DeliverStockActionTemplate() },

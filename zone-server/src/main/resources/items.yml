@@ -14135,3 +14135,97 @@ items:
       Shingles nailed to thin battens, two metres square.
 
       Lay it over the top of walls to keep the weather off whoever is below.
+
+  # --- Feast goods ----------------------------------------------------------------------------------------
+  # Sold only by a town's priest while the town keeps its god's feast; one charm per blessing theme.
+  - id: 823
+    item-db-name: valor_charm
+    base-level: 10
+    min-level: 5
+    weight: 5
+    type: EQUIP
+    material: METAL
+    equip-slot: ACCESSORY_1
+    max-durability: 200
+    stackable: false
+    stats:
+      ATK: 2
+      HIT: 2
+    description: |
+      A bronze token stamped with crossed spears, hung on a red cord at a war god's feast.
+
+  - id: 824
+    item-db-name: vigor_charm
+    base-level: 10
+    min-level: 5
+    weight: 5
+    type: EQUIP
+    material: WOOD
+    equip-slot: ACCESSORY_1
+    max-durability: 200
+    stackable: false
+    stats:
+      HP_REGEN: 5
+      STAMINA_REGEN: 5
+    description: |
+      A knot of dried wheat and willow bark, blessed at a feast of the hearth and the harvest.
+
+  - id: 825
+    item-db-name: insight_charm
+    base-level: 10
+    min-level: 5
+    weight: 5
+    type: EQUIP
+    material: CRYSTAL
+    equip-slot: ACCESSORY_1
+    max-durability: 200
+    stackable: false
+    stats:
+      MANA_REGEN: 5
+      CAST_TIME: 2
+    description: |
+      A chip of clouded glass on a silver thread. Priests of the moon and of fate hand them out at their feasts.
+
+  - id: 826
+    item-db-name: fortune_charm
+    base-level: 10
+    min-level: 5
+    weight: 5
+    type: EQUIP
+    material: METAL
+    equip-slot: ACCESSORY_1
+    max-durability: 200
+    stackable: false
+    stats:
+      FLEE: 3
+      CRIT: 2
+    description: |
+      A coin with a hole punched through it and a die cut into one face, sold at a market god's feast.
+
+  - id: 827
+    item-db-name: ward_charm
+    base-level: 10
+    min-level: 5
+    weight: 5
+    type: EQUIP
+    material: STONE
+    equip-slot: ACCESSORY_1
+    max-durability: 200
+    stackable: false
+    stats:
+      MDEF: 3
+      RESIST_SHADOW: 3
+    description: |
+      A smooth grey pebble with a ward scratched into it, given out at the feasts of the sun, the sea and the dead.
+
+  - id: 828
+    item-db-name: feast_pie
+    base-level: 5
+    weight: 40
+    type: USABLE
+    material: FOOD
+    script: MealScript
+    description: |
+      A great round pie baked for a town's feast, cut in wedges and sold from the temple steps.
+
+      Satisfied for 30 min: +1 to every attribute, +10% stamina regeneration.

@@ -16,6 +16,7 @@ goals:
   - { name: ApprehendThief }
   - { name: Sleep }
   - { name: Eat }
+  - { name: Celebrate }
   - { name: Restock }
   - { name: WorkShift }
   - { name: TendLanterns }
@@ -25,11 +26,13 @@ goals:
 actions:
   - approachThief
   - buyFood
+  - celebrate
   - collectStock
   - deliverStock
   - eat
   - enterHome
   - goHome
+  - goToFeast
   - goToGathering
   - goToMeal
   - goToShelter

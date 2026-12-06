@@ -81,6 +81,9 @@ class GameMetrics(private val registry: MeterRegistry = SimpleMeterRegistry()) {
 
     /** What a master pays a priest to forget its skills. */
     RESPEC,
+
+    /** What a master pays at a town's feast stall. */
+    FEAST,
   }
 
   private val hits = Counter.builder("zone.combat.hits")

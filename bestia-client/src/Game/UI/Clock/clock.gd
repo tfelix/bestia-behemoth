@@ -13,6 +13,10 @@ extends PanelContainer
 ## belongs to whatever displays it; which season it *is* belongs to the calendar.
 const SEASON_NAMES := ["Spring", "Summer", "Fall", "Winter"]
 
+## The six days of the Bestia week, the server's `BestiaDateTime.DAYS_PER_WEEK`. A month holds five whole weeks, so the
+## day of the month alone says which day of the week it is.
+const WEEKDAY_NAMES := ["Seedday", "Toilday", "Marketday", "Hearthday", "Starday", "Restday"]
+
 @onready var _time_label: Label = $Margin/Rows/TopRow/Time
 @onready var _phase_label: Label = $Margin/Rows/TopRow/Phase
 @onready var _date_label: Label = $Margin/Rows/Date
@@ -54,7 +58,8 @@ func _on_time_changed(
 	_phase_label.text = _phase_name(hour, is_night)
 
 	var season_name: String = SEASON_NAMES[season] if season >= 0 and season < SEASON_NAMES.size() else "Month %d" % month
-	_date_label.text = "%s · Day %d · Year %d" % [season_name, day, year]
+	var weekday: String = WEEKDAY_NAMES[(day - 1) % WEEKDAY_NAMES.size()]
+	_date_label.text = "%s · %s, Day %d · Year %d" % [season_name, weekday, day, year]
 
 
 ## Which quarter of the day it is, from the same light level the world is lit by.

@@ -252,4 +252,19 @@ class BestiaDateTimeTest {
       BestiaDateTime(year = 0, month = 1, day = 1, hour = 0, minute = 0, second = 0)
     }
   }
+
+  @Test
+  fun `a Bestia week is six days, five to a season, running on across the year`() {
+    val lastOfYear = BestiaDateTime(year = 1, month = 4, day = 30, hour = 12, minute = 0, second = 0)
+    val firstOfNext = BestiaDateTime(year = 2, month = 1, day = 1, hour = 0, minute = 0, second = 0)
+    val summer = BestiaDateTime(year = 1, month = 2, day = 7, hour = 0, minute = 0, second = 0)
+
+    assertEquals(5, lastOfYear.dayOfWeek)
+    assertEquals(19, lastOfYear.weekOfYear)
+    assertEquals(0, firstOfNext.dayOfWeek)
+    assertEquals(0, firstOfNext.weekOfYear)
+    assertEquals(6, summer.weekOfYear)
+    assertEquals(summer.weekOfYear, BestiaDateTime.weekOfYearOn(summer.absoluteDay.toLong()))
+    assertEquals(summer.dayOfWeek, BestiaDateTime.dayOfWeekOn(summer.absoluteDay.toLong()))
+  }
 }

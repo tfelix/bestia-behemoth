@@ -31,6 +31,7 @@ class SettlementSense(
   private val work: SettlementWork,
   private val gathering: SettlementGathering,
   private val lanterns: LanternRoutes = NoLanternRoutes,
+  private val feasts: SettlementFeasts = SettlementFeasts.NONE,
 ) : Sense {
 
   override val name = "settlement"
@@ -51,6 +52,7 @@ class SettlementSense(
     senseSupplier(context)
     senseGathering(context)
     senseLanterns(context, TownsfolkIdentity.settlementOf(townsfolk.identity))
+    senseFeast(context, TownsfolkIdentity.settlementOf(townsfolk.identity))
   }
 
   /**
@@ -69,6 +71,17 @@ class SettlementSense(
       return
     }
     context.remember(TownsfolkDomain.LANTERN_ROUTE, route)
+  }
+
+  /** Where the town feasts today. Absent on an ordinary day, which keeps [TownsfolkDomain.Goals.CELEBRATE] off the list. */
+  private fun senseFeast(context: SenseContext, settlement: Int) {
+    val day = context.recall(TownsfolkDomain.DAY_INDEX)
+    val spot = day?.let { feasts.feastSpot(settlement, it) }
+    if (spot == null) {
+      context.forget(TownsfolkDomain.FEAST_POSITION)
+      return
+    }
+    context.remember(TownsfolkDomain.FEAST_POSITION, spot)
   }
 
   private fun senseGathering(context: SenseContext) {

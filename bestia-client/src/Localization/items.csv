@@ -2377,3 +2377,17 @@ Set it where a wall would go, and it stands as a wall you can walk through."
 ROOF_KIT_DESC,"Shingles nailed to thin battens, two metres square.
 
 Lay it over the top of walls to keep the weather off whoever is below."
+VALOR_CHARM,Valor Charm
+VALOR_CHARM_DESC,"A bronze token stamped with crossed spears, hung on a red cord at a war god's feast."
+VIGOR_CHARM,Vigor Charm
+VIGOR_CHARM_DESC,"A knot of dried wheat and willow bark, blessed at a feast of the hearth and the harvest."
+INSIGHT_CHARM,Insight Charm
+INSIGHT_CHARM_DESC,A chip of clouded glass on a silver thread. Priests of the moon and of fate hand them out at their feasts.
+FORTUNE_CHARM,Fortune Charm
+FORTUNE_CHARM_DESC,"A coin with a hole punched through it and a die cut into one face, sold at a market god's feast."
+WARD_CHARM,Ward Charm
+WARD_CHARM_DESC,"A smooth grey pebble with a ward scratched into it, given out at the feasts of the sun, the sea and the dead."
+FEAST_PIE,Feast Pie
+FEAST_PIE_DESC,"A great round pie baked for a town's feast, cut in wedges and sold from the temple steps.
+
+Satisfied for 30 min: +1 to every attribute, +10% stamina regeneration."
