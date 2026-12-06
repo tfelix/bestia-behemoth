@@ -1,185 +1,442 @@
 keys,en,de
-SKILL_1_NAME,Basic Skill,
-SKILL_1_DESC,"The first lessons every wanderer learns before mana ever answers their call - how to speak
-with others, strike a fair trade, and hold their own among strangers.
+SKILL_1_NAME,Basic Skill,Grundfertigkeit
+SKILL_1_DESC,"[i]First you learn to listen, then to speak, then to bargain. Only then does the world teach you anything else. — Gatekeeper Hollis, Sayings of the Crossroads[/i]
 
-Lv.1 Allows to trade with other players.
-Lv.2 Allows to chat with other players via public and whisper chat.
-Lv.3 Allows to use trade posts.
-Lv.4 Allows sitting to double HP & Mana recovery.
-Lv.5 Allows to create parties and invite players into them. Joining a party needs no rank.
-Unlocks all the other skill trees.",
-SKILL_2_NAME,Cooking,
-SKILL_2_DESC,"The Master and his Bestia can learn recipes and start to cook meals on fire places. Food
-helps a Bestia to keep its health and stamina up and usually applies buff effects when it
-is eaten.
+A ladder of permissions. It is never cast.
+Lv. 1: Trade with other players. Both traders need it.
+Lv. 2: Public chat, whispers, letters and emotes.
+Lv. 3: List and buy at trade posts, and buy from street stalls. Browsing needs no level.
+Lv. 4: Sitting doubles HP and Mana recovery, for you and for your Bestias when they sit.
+Lv. 5: Create a party and invite players into it. Opens every skill tree besides Novice.
 
-Level 1 enables you to place a campfire to cook at. What you can cook grows with the
-recipes you discover, not with the rank.
+Joining a party needs no level. Lv. 1 also unlocks the first recipes: stone tools, torches, the Workbench Kit and simple materials such as planks, rope, leather and cloth.","[i]Erst lernst du zuzuhören, dann zu sprechen, dann zu feilschen. Erst danach lehrt dich die Welt etwas anderes. — Torhüterin Hollis, Sprüche vom Kreuzweg[/i]
 
-Lv.1 `-0%` cooking time, `+0%` success chance, 5 stamina
-Lv.2 `-20%` cooking time, `+20%` success chance, 8 stamina
-Lv.3 `-40%` cooking time, `+40%` success chance, 11 stamina",
-SKILL_3_NAME,Heal,
-SKILL_3_DESC,"Channels mana directly into a target's wounds, restoring HP in an instant. The Priest's
-bread and butter - simple, reliable, and the first rite every Priest learns.
+Eine Leiter von Erlaubnissen. Sie wird nie gewirkt.
+Stufe 1: Handel mit anderen Spielern. Beide Handelspartner brauchen sie.
+Stufe 2: Öffentlicher Chat, Flüstern, Briefe und Emotes.
+Stufe 3: An Handelsposten anbieten und kaufen, an Straßenständen kaufen. Stöbern geht ohne Stufe.
+Stufe 4: Sitzen verdoppelt die Erholung von HP und Mana, für dich und für deine Bestien, wenn sie sitzen.
+Stufe 5: Eine Gruppe gründen und Spieler einladen. Öffnet jeden Fertigkeitsbaum außer Novize.
 
-Heals `[(BaseLv + INT) / 8] * (4 + 8 * SkillLv)` HP. Against an Undead foe it is a holy
-attack for half that amount. Hold Shift to aim it at a monster.
-`+3/lv` mana cost, from 13 at Lv.1",
-SKILL_4_NAME,Fire Bolt,
-SKILL_4_DESC,"A quick bolt of flame hurled at a single target. The first spell most Wizards ever learn,
-and the one they cast the most often. Must be channelled - moving or taking damage
-interrupts the cast.
+Einer Gruppe beitreten geht ohne Stufe. Stufe 1 schaltet außerdem die ersten Rezepte frei: Steinwerkzeug, Fackeln, den Werkbank-Bausatz und einfache Materialien wie Bretter, Seil, Leder und Stoff."
+SKILL_2_NAME,Cooking,Kochen
+SKILL_2_DESC,"[i]Smoke, sizzle and the smell of something good: a meal over open flame keeps a Master and their Bestias on their feet.[/i]
 
-`+20%/lv` MATK
-`-0.2s/lv` cast time",
-SKILL_5_NAME,Blessing,
-SKILL_5_DESC,"A benediction that steadies body and mind. On an Undead or Demon foe it turns into a curse
-that halves DEX and INT instead. Hold Shift to aim it at a monster.
+Lv. 1 lets you make a Campfire Kit. Meals are cooked at a burning Campfire. Every recipe is discovered first and needs only Lv. 1.
+Lv. 1: no bonus
+Lv. 2: -20% cooking time, +20% success chance
+Lv. 3: -40% cooking time, +40% success chance
+Master Craftsman does not shorten cooking.
+Not in effect yet: a stamina cost of 5, 8 and 11.","[i]Rauch, Brutzeln und der Duft von etwas Gutem: Eine Mahlzeit über offener Flamme hält Meister und Bestien auf den Beinen.[/i]
 
-`+2/lv` STR, DEX and INT
-`+4/lv` HIT
-`+3/lv` ATK and MATK
-`40s + 40s/lv` duration",
-SKILL_6_NAME,First Aid,
-SKILL_6_DESC,"Put a bandage on yourself or on a friendly Bestia or master, then channel a healing effect
-over 10s, a pulse every 2s. A hit breaks the channel. The cooldown of this skill is 3
-minutes. A target can only receive a single First Aid every 60 secs.
+Stufe 1 lässt dich einen Lagerfeuer-Bausatz herstellen. Gekocht wird an einem brennenden Lagerfeuer. Jedes Rezept muss erst entdeckt werden und braucht nur Stufe 1.
+Stufe 1: kein Bonus
+Stufe 2: -20 % Kochzeit, +20 % Erfolgschance
+Stufe 3: -40 % Kochzeit, +40 % Erfolgschance
+Handwerksmeister verkürzt das Kochen nicht.
+Noch nicht in Kraft: Ausdauerkosten von 5, 8 und 11."
+SKILL_3_NAME,Heal,Heilung
+SKILL_3_DESC,"[i]A warm light gathers in the Priest's palm and sinks into the wound, which closes as if it had never been.[/i]
 
-Whichever is smaller, a share of the maximum health of the target or a flat amount:
-Lv.1 `+30%` max HP or `+100 HP`, 12 mana
-Lv.2 `+60%` max HP or `+200 HP`, 16 mana
-Lv.3 `+100%` max HP or `+350 HP`, 20 mana",
-SKILL_7_NAME,Carpentry,
-SKILL_7_DESC,"Turns raw timber and honest labor into the workbenches, furniture and structures every
-settlement needs to stand on its own.
+Heals [(BaseLv + INT) / 8] × (4 + 8 × SkillLv) HP, the bracket rounded down: 12 × [(BaseLv + INT) / 8] at Lv. 1, 84 × [(BaseLv + INT) / 8] at Lv. 10.
+Mana: 13 at Lv. 1, +3 per level, 40 at Lv. 10.
+On an Undead foe it deals Holy damage instead: half the heal, weighed by the element table, ignoring DEF and MDEF. An Undead that is not a foe is neither healed nor hurt.
+Hold Shift while aiming to target a monster.","[i]Ein warmes Licht sammelt sich in der Hand des Priesters und sinkt in die Wunde, die sich schließt, als wäre sie nie gewesen.[/i]
 
-Level 1 enables you to place a Workbench
-`+5%/lv` success chance
-`+10 item lv/lv` of items that can be produced, up to item level 100+ at max rank",
-SKILL_8_NAME,Master Craftsman,
-SKILL_8_DESC,"A lifetime of calluses paid off - tools answer faster and structures rise quicker under
-this Craftsman's hand, and the Bestia working alongside them keep pace.
+Heilt [(BaseLv + INT) / 8] × (4 + 8 × Stufe) HP, die Klammer abgerundet: 12 × [(BaseLv + INT) / 8] auf Stufe 1, 84 × [(BaseLv + INT) / 8] auf Stufe 10.
+Mana: 13 auf Stufe 1, +3 pro Stufe, 40 auf Stufe 10.
+Gegen einen untoten Feind wirkt sie als heiliger Schaden: die halbe Heilung, gewichtet nach der Elementtabelle, ohne DEF und MDEF. Ein Untoter, der kein Feind ist, wird weder geheilt noch verletzt.
+Halte beim Zielen Shift gedrückt, um ein Monster anzuvisieren."
+SKILL_4_NAME,Fire Bolt,Feuerpfeil
+SKILL_4_DESC,"[i]A spark leaps from the fingertips, swells into a spear of flame and bursts against its target in a gout of heat.[/i]
 
-`-10%/lv` construction time of structures
-`+2%/lv` construction success chance",
-SKILL_9_NAME,Item Customization,
-SKILL_9_DESC,"A meticulous rework that opens sockets in an item's frame, letting a Runic Etcher's runes
-be slotted into it later. Requires an Engraving Set which will be consumed in the process.
+[table=3]
+[cell][b]Lv.[/b][/cell][cell][b]Damage[/b][/cell][cell][b]Cast time[/b][/cell]
+[cell]1[/cell][cell]120% MATK[/cell][cell]1.8 s[/cell]
+[cell]2[/cell][cell]140% MATK[/cell][cell]1.6 s[/cell]
+[cell]3[/cell][cell]160% MATK[/cell][cell]1.4 s[/cell]
+[cell]4[/cell][cell]180% MATK[/cell][cell]1.2 s[/cell]
+[cell]5[/cell][cell]200% MATK[/cell][cell]1.0 s[/cell]
+[/table]
+MATK includes the weapon's MATK. The damage goes through the element table, the target's resistance and MDEF, and is at least 1. A target that Fire restores is healed instead.
+Moving or taking a hit breaks the cast.","[i]Ein Funke springt von den Fingerspitzen, schwillt zu einem Flammenspeer an und zerbirst am Ziel in einer Welle aus Hitze.[/i]
 
-`+10%/lv` success chance
-`-2%/lv` chance to destroy the item when the engraving fails, from 30% down to 12%
-1 rune slot, rising to 2 at Lv.4 and 3 at Lv.7
-Every slot beyond the first lowers the success chance by 40%",
-SKILL_10_NAME,Ore Refinement,
-SKILL_10_DESC,"Feeds raw ore to the roar of the furnace, coaxing out the pure ingots every weapon and
-suit of armor is ultimately built from. Burns Coal as fuel. A failed smelt loses both
-the ore and the fuel.
+[table=3]
+[cell][b]St.[/b][/cell][cell][b]Schaden[/b][/cell][cell][b]Wirkzeit[/b][/cell]
+[cell]1[/cell][cell]120 % MATK[/cell][cell]1,8 s[/cell]
+[cell]2[/cell][cell]140 % MATK[/cell][cell]1,6 s[/cell]
+[cell]3[/cell][cell]160 % MATK[/cell][cell]1,4 s[/cell]
+[cell]4[/cell][cell]180 % MATK[/cell][cell]1,2 s[/cell]
+[cell]5[/cell][cell]200 % MATK[/cell][cell]1,0 s[/cell]
+[/table]
+MATK schließt die MATK der Waffe ein. Der Schaden läuft durch die Elementtabelle, die Resistenz und die MDEF des Ziels und beträgt mindestens 1. Ein Ziel, das Feuer heilt, wird stattdessen geheilt.
+Bewegung oder ein Treffer bricht das Wirken ab."
+SKILL_5_NAME,Blessing,Segen
+SKILL_5_DESC,"[i]A soft chime and a shimmer of gold settle over the target. Muscles steady, and thoughts run clear.[/i]
 
-Level 1 enables you to place a Furnace
-`+30%/lv` refinement success chance, no ore level cap",
-SKILL_11_NAME,Forge Weapon,
-SKILL_11_DESC,"Discovers and forges weapon blueprints from smelted ingots - the Blacksmith's bread and
-butter. Higher skill levels reliably reach higher-level weapons.
+[table=5]
+[cell][b]Lv.[/b][/cell][cell][b]STR, DEX, INT[/b][/cell][cell][b]HIT[/b][/cell][cell][b]ATK, MATK[/b][/cell][cell][b]Duration[/b][/cell]
+[cell]1[/cell][cell]+2[/cell][cell]+4[/cell][cell]+3[/cell][cell]80 s[/cell]
+[cell]2[/cell][cell]+4[/cell][cell]+8[/cell][cell]+6[/cell][cell]120 s[/cell]
+[cell]3[/cell][cell]+6[/cell][cell]+12[/cell][cell]+9[/cell][cell]160 s[/cell]
+[cell]4[/cell][cell]+8[/cell][cell]+16[/cell][cell]+12[/cell][cell]200 s[/cell]
+[cell]5[/cell][cell]+10[/cell][cell]+20[/cell][cell]+15[/cell][cell]240 s[/cell]
+[/table]
+On an Undead or Demon foe it is a curse instead: DEX and INT are halved for the same duration, STR is untouched. An Undead or Demon that is not a foe gets neither.
+Hold Shift while aiming to target a monster.","[i]Ein leiser Glockenton und goldenes Schimmern legen sich auf das Ziel. Die Muskeln werden ruhig, die Gedanken klar.[/i]
 
-Level 1 enables you to place a Forge
-`+5%/lv` success chance
-`+10 item lv/lv` reliable item level, 100+ at max rank
-`-5%` success chance per item level above the reliable one, no hard cap",
-SKILL_12_NAME,Forge Armor,
-SKILL_12_DESC,"The counterpart to Forge Weapon: discovers and forges armor blueprints - plate, mail and
-shields - from smelted ingots. Higher skill levels reliably reach higher-level armor.
+[table=5]
+[cell][b]St.[/b][/cell][cell][b]STR, DEX, INT[/b][/cell][cell][b]HIT[/b][/cell][cell][b]ATK, MATK[/b][/cell][cell][b]Dauer[/b][/cell]
+[cell]1[/cell][cell]+2[/cell][cell]+4[/cell][cell]+3[/cell][cell]80 s[/cell]
+[cell]2[/cell][cell]+4[/cell][cell]+8[/cell][cell]+6[/cell][cell]120 s[/cell]
+[cell]3[/cell][cell]+6[/cell][cell]+12[/cell][cell]+9[/cell][cell]160 s[/cell]
+[cell]4[/cell][cell]+8[/cell][cell]+16[/cell][cell]+12[/cell][cell]200 s[/cell]
+[cell]5[/cell][cell]+10[/cell][cell]+20[/cell][cell]+15[/cell][cell]240 s[/cell]
+[/table]
+Auf einen untoten oder dämonischen Feind wirkt er als Fluch: DEX und INT werden für dieselbe Dauer halbiert, STR bleibt unverändert. Ein Untoter oder Dämon, der kein Feind ist, bekommt keins von beiden.
+Halte beim Zielen Shift gedrückt, um ein Monster anzuvisieren."
+SKILL_6_NAME,First Aid,Erste Hilfe
+SKILL_6_DESC,"[i]A quick knot, a firm bandage, and steady hands that keep pressure on the wound until the bleeding slows.[/i]
 
-Level 1 enables you to place a Forge
-`+5%/lv` success chance
-`+10 item lv/lv` reliable item level, 100+ at max rank
-`-5%` success chance per item level above the reliable one, no hard cap",
-SKILL_13_NAME,Equipment Repair,
-SKILL_13_DESC,"Hammers dents from armor and sets a fresh edge to broken blades, coaxing worn-out
-equipment back into fighting shape. Only weapons and armor wear out and can be repaired.
-The burnt time of a light source is gone for good.
+Puts a Bandage on yourself or on a friendly Bestia or Master, then mends for 10 s in five pulses, one every 2 s. Together they heal a share of the target's max HP, capped at a flat amount:
+Lv. 1: 30% of max HP, at most 100 HP, 12 Mana
+Lv. 2: 60% of max HP, at most 200 HP, 16 Mana
+Lv. 3: 100% of max HP, at most 350 HP, 20 Mana
+The Bandage is used up as the cast starts. A hit or moving breaks the channel, and what was healed so far stays. A target can receive First Aid only once every 60 s, from anyone.","[i]Ein schneller Knoten, ein fester Verband und ruhige Hände, die auf die Wunde drücken, bis die Blutung nachlässt.[/i]
 
-`+20 item lv/lv` of equipment that can be repaired, up to item level 100+ at max rank",
-SKILL_14_NAME,Weaponry Research,
-SKILL_14_DESC,"Deeper knowledge of weapons and armor that raises the odds of successfully refining
-either one further after forging. If an upgrade fails the equipment can be destroyed.
+Legt dir selbst, einer befreundeten Bestia oder einem Meister einen Verband an und heilt dann 10 s lang in fünf Schüben, alle 2 s einer. Zusammen heilen sie einen Anteil der maximalen HP des Ziels, höchstens einen festen Betrag:
+Stufe 1: 30 % der max. HP, höchstens 100 HP, 12 Mana
+Stufe 2: 60 % der max. HP, höchstens 200 HP, 16 Mana
+Stufe 3: 100 % der max. HP, höchstens 350 HP, 20 Mana
+Der Verband wird zu Beginn des Wirkens verbraucht. Ein Treffer oder eine Bewegung bricht die Kanalisierung ab, und was bis dahin geheilt ist, bleibt. Ein Ziel kann nur alle 60 s Erste Hilfe erhalten, von wem auch immer."
+SKILL_7_NAME,Carpentry,Zimmerei
+SKILL_7_DESC,"[i]The rasp of the saw, the knock of the mallet: timber becomes the benches, kits and halls a settlement stands on.[/i]
 
-`+8%/lv` success chance when upgrading a weapon or armor
-`+2%/lv` success chance when forging",
-SKILL_15_NAME,Master Smith,
-SKILL_15_DESC,"The capstone of the forge. Makes a Blacksmith's hands steady enough to trust with the
-rarest ore.
+Opens the crafting window: at a Workbench on its recipes, away from one on the kits you make by hand.
+Lv. 1: Forge, Furnace, Chest, Mining Shaft and Observation Outpost Kits; Engraving Set, Nesting Bundle
+Lv. 2: Alchemy Laboratory, Loom, Tanning Rack, Glass Furnace, Glassblowing Bench, Blackboard and Breeding Farm Kits; Weapon and Armor Blueprints; Bamboo Rod
+Lv. 3: Transmutation Workbench, Storage Center, Incubator, Inn and Post Office Kits
+Lv. 4: Ash Rod
+Lv. 5: Auction House Kit
++5% success chance per level, +50% at Lv. 10.
+Reaches items up to item level 10 per level, with no limit at Lv. 10.
+The Workbench Kit itself comes with Basic Skill.","[i]Das Raspeln der Säge, das Klopfen des Holzhammers: Aus Holz werden die Bänke, Bausätze und Hallen, auf denen eine Siedlung steht.[/i]
 
-`+5%/lv` Weapon/Armor forging chance
-`+5%/lv` upgrade chance",
-SKILL_16_NAME,Mana Harvester,
-SKILL_16_DESC,"Build and run Mana Harvesters, which grow mana crystals out of mana dust and the mana in the air
-around them. The richer the land in mana, the faster they grow, and every crystal takes its mana
-out of the land.
+Öffnet das Handwerksfenster: an einer Werkbank mit ihren Rezepten, fern davon mit den Bausätzen, die du von Hand fertigst.
+Stufe 1: Bausätze für Schmiede, Schmelzofen, Truhe, Grubenschacht und Beobachtungsposten; Gravurset, Nistbündel
+Stufe 2: Bausätze für Alchemielabor, Webstuhl, Gerbrahmen, Glasofen, Glasbläserbank, Schwarzes Brett und Zuchtfarm; Waffen- und Rüstungsbauplan; Bambusrute
+Stufe 3: Bausätze für Transmutationswerkbank, Lagerzentrum, Brutkasten, Gasthaus und Postamt
+Stufe 4: Eschenrute
+Stufe 5: Bausatz für das Auktionshaus
++5 % Erfolgschance pro Stufe, +50 % auf Stufe 10.
+Erreicht Gegenstände bis Gegenstandsstufe 10 pro Stufe, auf Stufe 10 ohne Grenze.
+Den Werkbank-Bausatz selbst gibt die Grundfertigkeit."
+SKILL_8_NAME,Master Craftsman,Handwerksmeister
+SKILL_8_DESC,"[i]""Measure twice, cut once, and never apologise to the wood."" — Guild-Elder Torvin, Workshop Sayings[/i]
 
-Level 1 lets you make a Mana Harvester Kit
-`-5%/lv` time per crystal
-`+3%/lv` chance of a second crystal
-Higher crystals at Lv.3, 5, 7 and 9
-One more harvester at Lv.4, Lv.7 and Lv.10",
-SKILL_17_NAME,Manaflow Expert,
-SKILL_17_DESC,"Shape mana crystals at a Gem Cut Station into the parts magic is built from: trap cores for
-the stronger Bestia traps, Altar Foci for the Magic Artisan, and the runes Teleport and Warp
-Portal burn. Every part is discovered.
++2% success chance per level on Carpentry and Item Customization crafts (+10% at Lv. 5).
+-10% crafting time per level on every craft except Cooking and Alchemy (-50% at Lv. 5). Smithing, smelting, Runic Etching and Altar bindings count too.
+A Bestia crafting for you uses your levels.","[i]„Zweimal messen, einmal schneiden, und nie beim Holz entschuldigen.“ — Zunftältester Torvin, Werkstattsprüche[/i]
 
-`+4%/lv` success chance
-Shapes crystals up to Blue at Lv.1, Yellow at Lv.2, Red at Lv.3, Blackstar at Lv.4, and
-Eternity and Riftborn at Lv.5",
-SKILL_18_NAME,Runic Etching,
-SKILL_18_DESC,"Binds the essence of a Bestia into a cut gem. The Essence Gem carries the power of the
-Bestia and fits a socket of its slot group. The rarer the gem, the stronger the essence, and the
-higher the level the Bestia must have reached. Converting a Bestia destroys it, and a failed
-etching shatters only the gem.
++2 % Erfolgschance pro Stufe auf Zimmerei und Gegenstandsanpassung (+10 % auf Stufe 5).
+-10 % Herstellungszeit pro Stufe auf jedes Handwerk außer Kochen und Alchemie (-50 % auf Stufe 5). Schmieden, Schmelzen, Runenätzung und Altarbindungen zählen mit.
+Eine Bestia, die für dich herstellt, nutzt deine Stufen."
+SKILL_9_NAME,Item Customization,Gegenstandsanpassung
+SKILL_9_DESC,"[i]A fine chisel and a held breath: a hollow is cut into the item's frame, ready to cradle an essence.[/i]
 
-Level 1 lets you make a Carving Table Kit. The Bestia's owner locks it into the table
-A Pyrelith also takes a Red mana crystal, a Diamond a Blackstar one
-`+5%/lv` success chance
-`+10 Bestia lv/lv` reliable Bestia level, 100+ at max rank
-`-5%` success chance per Bestia level above the reliable one, no hard cap",
-SKILL_19_NAME,Magic Artisan,
-SKILL_19_DESC,"Binds one permanent enchantment into an item at an Enchantment Altar: a crystal, an Altar
-Focus of its tier and the enchantment's signature material, each binding discovered once.
-No Dispel breaks it, and a new one replaces the old only if it holds.
+At a Workbench, cuts one rune slot into an item you carry (not one you wear), for an Engraving Set and 2 Mana Dust. The base chance is 25%.
+[table=4]
+[cell][b]Lv.[/b][/cell][cell][b]Success[/b][/cell][cell][b]Destroyed on failure[/b][/cell][cell][b]Max slots[/b][/cell]
+[cell]1[/cell][cell]+10%[/cell][cell]30%[/cell][cell]1[/cell]
+[cell]2[/cell][cell]+20%[/cell][cell]28%[/cell][cell]1[/cell]
+[cell]3[/cell][cell]+30%[/cell][cell]26%[/cell][cell]1[/cell]
+[cell]4[/cell][cell]+40%[/cell][cell]24%[/cell][cell]3[/cell]
+[cell]5[/cell][cell]+50%[/cell][cell]22%[/cell][cell]3[/cell]
+[cell]6[/cell][cell]+60%[/cell][cell]20%[/cell][cell]3[/cell]
+[cell]7[/cell][cell]+70%[/cell][cell]18%[/cell][cell]3[/cell]
+[cell]8[/cell][cell]+80%[/cell][cell]16%[/cell][cell]3[/cell]
+[cell]9[/cell][cell]+90%[/cell][cell]14%[/cell][cell]3[/cell]
+[cell]10[/cell][cell]+100%[/cell][cell]12%[/cell][cell]3[/cell]
+[/table]
+Master Craftsman adds its bonus. Each slot raises the item's item level. A slot holds an Essence Gem from Runic Etching.","[i]Ein feiner Meißel und angehaltener Atem: In den Rahmen des Gegenstands wird eine Mulde geschnitten, bereit, eine Essenz aufzunehmen.[/i]
 
-Level 1 lets you make an Enchantment Altar Kit
-Higher crystals at Lv.3 (Yellow), 5 (Red), 7 (Blackstar), 9 (Eternity) and 10 (Riftborn)
-`+4%/lv` enchantment chance
-`-3%/lv` chance to destroy the item if the binding fails, from 40% down to 13%",
-SKILL_20_NAME,Herbalism,
-SKILL_20_DESC,"Teaches which roots, herbs and mana-touched growth are worth the harvest, and how to
-keep them potent until they reach the cauldron. A herb above your max level cannot be
-gathered.
+Schneidet an einer Werkbank einen Runensockel in einen Gegenstand, den du trägst (nicht angelegt), für ein Gravurset und 2 Manastaub. Die Grundchance beträgt 25 %.
+[table=4]
+[cell][b]St.[/b][/cell][cell][b]Erfolg[/b][/cell][cell][b]Zerstört bei Fehlschlag[/b][/cell][cell][b]Max. Sockel[/b][/cell]
+[cell]1[/cell][cell]+10 %[/cell][cell]30 %[/cell][cell]1[/cell]
+[cell]2[/cell][cell]+20 %[/cell][cell]28 %[/cell][cell]1[/cell]
+[cell]3[/cell][cell]+30 %[/cell][cell]26 %[/cell][cell]1[/cell]
+[cell]4[/cell][cell]+40 %[/cell][cell]24 %[/cell][cell]3[/cell]
+[cell]5[/cell][cell]+50 %[/cell][cell]22 %[/cell][cell]3[/cell]
+[cell]6[/cell][cell]+60 %[/cell][cell]20 %[/cell][cell]3[/cell]
+[cell]7[/cell][cell]+70 %[/cell][cell]18 %[/cell][cell]3[/cell]
+[cell]8[/cell][cell]+80 %[/cell][cell]16 %[/cell][cell]3[/cell]
+[cell]9[/cell][cell]+90 %[/cell][cell]14 %[/cell][cell]3[/cell]
+[cell]10[/cell][cell]+100 %[/cell][cell]12 %[/cell][cell]3[/cell]
+[/table]
+Handwerksmeister gibt seinen Bonus dazu. Jeder Sockel hebt die Gegenstandsstufe des Gegenstands. Ein Sockel nimmt ein Essenzjuwel aus der Runenätzung auf."
+SKILL_10_NAME,Ore Refinement,Erzveredelung
+SKILL_10_DESC,"[i]The bellows roar, the crucible glows white, and out of the slag runs a thin bright stream of metal.[/i]
 
-`+20 herb lv/lv` max herb level, 100+ at max rank",
-SKILL_21_NAME,Alchemy,
-SKILL_21_DESC,"The core craft of the Alchemist: brewing reagents down into potions, tonics and other
-consumables. Builds directly on what Herbalism teaches about picking the right ingredient.
+Opens the crafting window on smelting at a Furnace. Most smelts burn Coal or Charcoal, and a failed smelt loses ore and fuel alike. The Furnace Kit comes with Carpentry.
+Lv. 1: +30% success chance; iron, copper, tin, gold, bronze, brick and charcoal
+Lv. 2: +60%; also silver and steel
+Lv. 3: +90%; also mithril, palladium, adamantium, blackiron and quicksilver
+Smelting weighs STR where other crafts weigh DEX: +2% per 10 STR and +1% per 10 WIL. The rarer metals start from a negative base chance, so only skill and attributes bring them in reach.","[i]Der Blasebalg brüllt, der Tiegel glüht weiß, und aus der Schlacke rinnt ein dünner, heller Strom aus Metall.[/i]
 
-Level 1 enables you to place an Alchemy Laboratory
-`+5%/lv` success chance
-`+10 item lv/lv` reliable item level, 100+ at max rank
-`-5%` success chance per item level above the reliable one, no hard cap",
-SKILL_22_NAME,Transmutation,
-SKILL_22_DESC,"The Alchemist's capstone. Where Alchemy brews what nature already provides,
-Transmutation reshapes mundane matter itself into the rare magically-infused resources
-needed for strong artifact creation and weapon refinements.
+Öffnet das Handwerksfenster mit dem Schmelzen an einem Schmelzofen. Die meisten Schmelzen verbrennen Kohle oder Holzkohle, und eine misslungene Schmelze kostet Erz und Brennstoff gleichermaßen. Den Schmelzofen-Bausatz gibt die Zimmerei.
+Stufe 1: +30 % Erfolgschance; Eisen, Kupfer, Zinn, Gold, Bronze, Ziegel und Holzkohle
+Stufe 2: +60 %; dazu Silber und Stahl
+Stufe 3: +90 %; dazu Mithril, Palladium, Adamantium, Schwarzeisen und Quecksilber
+Schmelzen wiegt STR, wo anderes Handwerk DEX wiegt: +2 % je 10 STR und +1 % je 10 WIL. Die selteneren Metalle beginnen mit einer negativen Grundchance, nur Fertigkeit und Attribute bringen sie in Reichweite."
+SKILL_11_NAME,Forge Weapon,Waffenschmieden
+SKILL_11_DESC,"[i]Ringing hammer, hissing quench: glowing metal is beaten flat, folded and drawn out into an edge.[/i]
 
-Level 1 enables you to place a Transmutation Workbench
-`+5%/lv` success chance
-`+10 item lv/lv` reliable item level, 100+ at max rank
-`-5%` success chance per item level above the reliable one, no hard cap",
-SKILL_23_NAME,Alchemy Mastery,
-SKILL_23_DESC,"A deeper feel for the cauldron - reagents stretch further and brews take hold more
-reliably under this Alchemist's hand.
+Opens the crafting window on weapon recipes: metal ones at a Forge, the rest at a Workbench. Every weapon needs this skill at its item level / 10, rounded up, and is discovered first.
+Success chance: the recipe's own (for most gear 90% up to item level 10, 1.5% less per level above, below zero past item level 70), +2% per level of this skill (+20% at Lv. 10), plus Weaponry Research and Master Smith.
+Random stats can raise a forged weapon's item level to at most 10 per level of this skill (no limit at Lv. 10), and never past its main material's level + 20.
+It also forges parts: Nails, Cogs, the War Banner, the Steel Rod and the Clockwork Core.
+The Forge Kit comes with Carpentry.","[i]Klingender Hammer, zischendes Abschrecken: Glühendes Metall wird flach geschlagen, gefaltet und zu einer Schneide ausgezogen.[/i]
 
-`+5%/lv` Alchemy success chance
-`+10%/lv` Alchemy crafting speed",
+Öffnet das Handwerksfenster mit Waffenrezepten: aus Metall an einer Schmiede, den Rest an einer Werkbank. Jede Waffe braucht diese Fertigkeit auf ihrer Gegenstandsstufe / 10, aufgerundet, und muss erst entdeckt werden.
+Erfolgschance: die des Rezepts (für die meiste Ausrüstung 90 % bis Gegenstandsstufe 10, je Stufe darüber 1,5 % weniger, ab Gegenstandsstufe 70 unter null), +2 % pro Stufe dieser Fertigkeit (+20 % auf Stufe 10), dazu Waffenkunde und Schmiedemeister.
+Zufallswerte können die Gegenstandsstufe einer geschmiedeten Waffe auf höchstens 10 pro Stufe dieser Fertigkeit heben (auf Stufe 10 ohne Grenze), nie aber über die Stufe ihres Hauptmaterials + 20.
+Sie schmiedet auch Teile: Nägel, Zahnräder, das Kriegsbanner, den Stahlstab und das Uhrwerkherz.
+Den Schmiede-Bausatz gibt die Zimmerei."
+SKILL_12_NAME,Forge Armor,Rüstungsschmieden
+SKILL_12_DESC,"[i]Plate by plate and ring by ring, the smith hammers out the shell that will stand between a fighter and the blade.[/i]
+
+Opens the crafting window on armor recipes: metal ones at a Forge, the rest at a Workbench. Every armor piece needs this skill at its item level / 10, rounded up, and is discovered first.
+Success chance: the recipe's own (for most gear 90% up to item level 10, 1.5% less per level above, below zero past item level 70), +2% per level of this skill (+20% at Lv. 10), plus Weaponry Research and Master Smith.
+Random stats can raise a forged armor piece's item level to at most 10 per level of this skill (no limit at Lv. 10), and never past its main material's level + 20.
+The Forge Kit comes with Carpentry.","[i]Platte um Platte und Ring um Ring hämmert der Schmied die Hülle, die zwischen Kämpfer und Klinge stehen wird.[/i]
+
+Öffnet das Handwerksfenster mit Rüstungsrezepten: aus Metall an einer Schmiede, den Rest an einer Werkbank. Jede Rüstung braucht diese Fertigkeit auf ihrer Gegenstandsstufe / 10, aufgerundet, und muss erst entdeckt werden.
+Erfolgschance: die des Rezepts (für die meiste Ausrüstung 90 % bis Gegenstandsstufe 10, je Stufe darüber 1,5 % weniger, ab Gegenstandsstufe 70 unter null), +2 % pro Stufe dieser Fertigkeit (+20 % auf Stufe 10), dazu Waffenkunde und Schmiedemeister.
+Zufallswerte können die Gegenstandsstufe einer geschmiedeten Rüstung auf höchstens 10 pro Stufe dieser Fertigkeit heben (auf Stufe 10 ohne Grenze), nie aber über die Stufe ihres Hauptmaterials + 20.
+Den Schmiede-Bausatz gibt die Zimmerei."
+SKILL_13_NAME,Equipment Repair,Ausrüstungsreparatur
+SKILL_13_DESC,"[i]Dents hammered out, rivets set anew, a fresh edge drawn along the blade: worn gear leaves the anvil ready for another season.[/i]
+
+At a Forge, restores the full durability of a worn weapon or armor piece for 1 Iron Ingot and 1 Coal. The chance is the recipe's own 80% before DEX and WIL; this skill does not raise it.
+Reaches gear up to an item level (plus upgrade level) of:
+Lv. 1: 20
+Lv. 2: 40
+Lv. 3: 60
+Lv. 4: 80
+Lv. 5: no limit
+Lv. 2 also makes the Weapon and Armor Repair Kits, which mend one item anywhere and never fail.
+Take gear off before repairing it. Stackable items such as torches cannot be repaired.","[i]Dellen ausgehämmert, Nieten neu gesetzt, eine frische Schneide an der Klinge entlang gezogen: Abgenutzte Ausrüstung verlässt den Amboss bereit für eine weitere Saison.[/i]
+
+Stellt an einer Schmiede die volle Haltbarkeit einer abgenutzten Waffe oder Rüstung wieder her, für 1 Eisenbarren und 1 Kohle. Die Chance ist die des Rezepts, 80 % vor DEX und WIL; diese Fertigkeit hebt sie nicht.
+Erreicht Ausrüstung bis zu einer Gegenstandsstufe (plus Verbesserungsstufe) von:
+Stufe 1: 20
+Stufe 2: 40
+Stufe 3: 60
+Stufe 4: 80
+Stufe 5: ohne Grenze
+Stufe 2 stellt außerdem die Waffen- und Rüstungsreparatursets her, die einen Gegenstand überall ausbessern und nie fehlschlagen.
+Lege Ausrüstung vor der Reparatur ab. Stapelbare Gegenstände wie Fackeln lassen sich nicht reparieren."
+SKILL_14_NAME,Weaponry Research,Waffenkunde
+SKILL_14_DESC,"[i]The grain of good steel, the balance of a hilt, the weak seam in a plate: a smith who studies the work learns where it breaks.[/i]
+
++8% success chance per level on Upgrade Equipment (+40% at Lv. 5).
++2% success chance per level on Forge Weapon and Forge Armor crafts (+10% at Lv. 5).
+A failed upgrade loses its materials, never the item.","[i]Die Maserung guten Stahls, die Balance eines Hefts, die schwache Naht einer Platte: Ein Schmied, der sein Werk studiert, lernt, wo es bricht.[/i]
+
++8 % Erfolgschance pro Stufe auf Ausrüstung verbessern (+40 % auf Stufe 5).
++2 % Erfolgschance pro Stufe auf Waffenschmieden und Rüstungsschmieden (+10 % auf Stufe 5).
+Eine misslungene Verbesserung kostet die Materialien, nie den Gegenstand."
+SKILL_15_NAME,Master Smith,Schmiedemeister
+SKILL_15_DESC,"[i]Under a master's hand even mithril and adamantium yield, and the hammer seems to know where to fall.[/i]
+
++5% success chance per level on Forge Weapon and Forge Armor crafts (+25% at Lv. 5).
++5% success chance per level on Upgrade Equipment (+25% at Lv. 5).","[i]Unter der Hand eines Meisters geben selbst Mithril und Adamantium nach, und der Hammer scheint zu wissen, wohin er fallen muss.[/i]
+
++5 % Erfolgschance pro Stufe auf Waffenschmieden und Rüstungsschmieden (+25 % auf Stufe 5).
++5 % Erfolgschance pro Stufe auf Ausrüstung verbessern (+25 % auf Stufe 5)."
+SKILL_16_NAME,Mana Harvester,Manaernter
+SKILL_16_DESC,"[i]Copper coils hum, the glass sweats cold light, and slowly a crystal blooms out of the essence in the tray.[/i]
+
+Lv. 1 lets you make a Mana Harvester Kit, which stands in the wild or in a town. Load it with Mana Essence, Pure Mana Essence or Mana Concentrate, and it grows one crystal from each, faster where the land holds more mana. On land with almost no mana it stands still.
+Per level: -5% time per crystal (-50% at Lv. 10) and +3% chance of a second crystal (+30% at Lv. 10).
+Every crystal starts as a Mana Crystal and climbs one tier at a time, each step at 15% + 2.5% per level + up to 25% for the land's mana, +5% from Pure Mana Essence or +10% from Mana Concentrate.
+[table=3]
+[cell][b]Lv.[/b][/cell][cell][b]Highest crystal[/b][/cell][cell][b]Harvesters[/b][/cell]
+[cell]1-2[/cell][cell]Blue[/cell][cell]1[/cell]
+[cell]3[/cell][cell]Yellow[/cell][cell]1[/cell]
+[cell]4[/cell][cell]Yellow[/cell][cell]2[/cell]
+[cell]5-6[/cell][cell]Red[/cell][cell]2[/cell]
+[cell]7-8[/cell][cell]Blackstar[/cell][cell]3[/cell]
+[cell]9[/cell][cell]Eternity[/cell][cell]3[/cell]
+[cell]10[/cell][cell]Eternity[/cell][cell]4[/cell]
+[/table]
+At Lv. 10 on land full of mana, a crystal has a 0.15% chance to be a Primordial Riftborn Crystal.
+Every crystal takes its mana out of the land around the harvester. A harvester knocked down shatters its crystals, and their mana returns to the land.","[i]Kupferspulen summen, das Glas schwitzt kaltes Licht, und langsam erblüht ein Kristall aus der Essenz in der Schale.[/i]
+
+Stufe 1 lässt dich einen Manaernter-Bausatz herstellen, der in der Wildnis oder in einer Stadt stehen kann. Belade ihn mit Manaessenz, Reiner Manaessenz oder Mana-Konzentrat, und er lässt aus jeder Einheit einen Kristall wachsen, schneller, wo das Land mehr Mana hält. Auf Land fast ohne Mana steht er still.
+Pro Stufe: -5 % Zeit pro Kristall (-50 % auf Stufe 10) und +3 % Chance auf einen zweiten Kristall (+30 % auf Stufe 10).
+Jeder Kristall beginnt als Manakristall und steigt Stufe um Stufe auf, jeder Schritt mit 15 % + 2,5 % pro Fertigkeitsstufe + bis zu 25 % für das Mana des Landes, +5 % durch Reine Manaessenz oder +10 % durch Mana-Konzentrat.
+[table=3]
+[cell][b]St.[/b][/cell][cell][b]Höchster Kristall[/b][/cell][cell][b]Ernter[/b][/cell]
+[cell]1-2[/cell][cell]Blau[/cell][cell]1[/cell]
+[cell]3[/cell][cell]Gelb[/cell][cell]1[/cell]
+[cell]4[/cell][cell]Gelb[/cell][cell]2[/cell]
+[cell]5-6[/cell][cell]Rot[/cell][cell]2[/cell]
+[cell]7-8[/cell][cell]Schwarzstern[/cell][cell]3[/cell]
+[cell]9[/cell][cell]Ewigkeit[/cell][cell]3[/cell]
+[cell]10[/cell][cell]Ewigkeit[/cell][cell]4[/cell]
+[/table]
+Auf Stufe 10 und auf Land voller Mana wird ein Kristall mit 0,15 % Chance zum Urzeitlichen Rissgeborenen Kristall.
+Jeder Kristall nimmt sein Mana aus dem Land um den Ernter. Wird ein Ernter niedergerissen, zerspringen seine Kristalle, und ihr Mana kehrt ins Land zurück."
+SKILL_17_NAME,Manaflow Expert,Manafluss-Experte
+SKILL_17_DESC,"[i]Held to the light, a crystal shows its grain. The cutter follows it, and the mana flows where the cut leads.[/i]
+
+At a Gem Cut Station, shapes mana crystals into the parts magic is built from: trap cores for the stronger Bestia traps, Altar Foci for Magic Artisan, and the runes Teleport and Warp Portal burn. Every part is discovered first. The Gem Cut Station Kit comes with Gem Cutting.
+Lv. 1: +4% success chance; Blue Trap Core, Blue Altar Focus, Teleport Rune
+Lv. 2: +8%; Yellow Altar Focus, Portal Rune
+Lv. 3: +12%; Red Trap Core, Red Altar Focus
+Lv. 4: +16%; Blackstar Trap Core, Blackstar Altar Focus
+Lv. 5: +20%; Eternity Altar Focus, Riftborn Altar Focus","[i]Gegen das Licht gehalten, zeigt ein Kristall seine Maserung. Der Schleifer folgt ihr, und das Mana fließt, wohin der Schnitt es führt.[/i]
+
+Formt an einer Edelsteinschleiferei Manakristalle zu den Teilen, aus denen Magie gebaut wird: Fallenkerne für die stärkeren Bestienfallen, Altarfoki für den Zauberhandwerker und die Runen, die Teleport und Warpportal verbrennen. Jedes Teil muss erst entdeckt werden. Den Bausatz der Edelsteinschleiferei gibt das Edelsteinschleifen.
+Stufe 1: +4 % Erfolgschance; Blauer Fallenkern, Blauer Altarfokus, Teleportrune
+Stufe 2: +8 %; Gelber Altarfokus, Portalrune
+Stufe 3: +12 %; Roter Fallenkern, Roter Altarfokus
+Stufe 4: +16 %; Schwarzstern-Fallenkern, Schwarzstern-Altarfokus
+Stufe 5: +20 %; Ewigkeits-Altarfokus, Rissgeborener Altarfokus"
+SKILL_18_NAME,Runic Etching,Runenätzung
+SKILL_18_DESC,"[i]Under the etcher's stylus the runes take light, and the Bestia's essence pours into the gem like water into a cup.[/i]
+
+Lv. 1 lets you make a Carving Table Kit. The Bestia's owner locks it into the table, and you etch it there into a cut gem. The etching runs on its own for 1.2 s × the Bestia's level squared (50 min at level 50), so you may leave.
+[table=3]
+[cell][b]Gem[/b][/cell][cell][b]Bestia level[/b][/cell][cell][b]Also takes[/b][/cell]
+[cell]Cut Amethyst[/cell][cell]1+[/cell][cell]-[/cell]
+[cell]Cut Emerald[/cell][cell]21+[/cell][cell]-[/cell]
+[cell]Cut Ruby[/cell][cell]41+[/cell][cell]-[/cell]
+[cell]Cut Pyrelith[/cell][cell]61+[/cell][cell]Red Mana Crystal[/cell]
+[cell]Cut Diamond[/cell][cell]81+[/cell][cell]Blackstar Crystal[/cell]
+[/table]
+Only species with an essence can be etched. A boss fills only the gem of its level: Ruby up to level 60, Pyrelith up to 80, Diamond above.
+Chance: 50% + 5% per level (+50% at Lv. 10), minus 5% per Bestia level above your reliable level: 10 per skill level, with no limit at Lv. 10.
+On success the Bestia is gone, and its owner receives the Essence Gem by post. On failure the gem and its crystal shatter and the Bestia is unharmed. Calling the etching off, taking the Bestia out or removing the table posts the gem back to you.","[i]Unter dem Griffel des Ätzers fangen die Runen Licht, und die Essenz der Bestia fließt in den Edelstein wie Wasser in einen Becher.[/i]
+
+Stufe 1 lässt dich einen Schnitztisch-Bausatz herstellen. Der Besitzer der Bestia schließt sie im Tisch ein, und du ätzt sie dort in einen geschliffenen Edelstein. Die Ätzung läuft von selbst, 1,2 s × die Stufe der Bestia zum Quadrat (50 min bei Stufe 50), du darfst also gehen.
+[table=3]
+[cell][b]Edelstein[/b][/cell][cell][b]Bestia-Stufe[/b][/cell][cell][b]Braucht außerdem[/b][/cell]
+[cell]Geschliffener Amethyst[/cell][cell]1+[/cell][cell]-[/cell]
+[cell]Geschliffener Smaragd[/cell][cell]21+[/cell][cell]-[/cell]
+[cell]Geschliffener Rubin[/cell][cell]41+[/cell][cell]-[/cell]
+[cell]Geschliffener Pyrelith[/cell][cell]61+[/cell][cell]Roter Manakristall[/cell]
+[cell]Geschliffener Diamant[/cell][cell]81+[/cell][cell]Schwarzsternkristall[/cell]
+[/table]
+Nur Arten mit einer Essenz lassen sich ätzen. Ein Boss füllt nur den Edelstein seiner Stufe: Rubin bis Stufe 60, Pyrelith bis 80, Diamant darüber.
+Chance: 50 % + 5 % pro Stufe (+50 % auf Stufe 10), abzüglich 5 % für jede Bestia-Stufe über deiner sicheren Stufe: 10 pro Fertigkeitsstufe, auf Stufe 10 ohne Grenze.
+Bei Erfolg ist die Bestia fort, und ihr Besitzer erhält das Essenzjuwel per Post. Bei einem Fehlschlag zerspringen Edelstein und Kristall, die Bestia bleibt unversehrt. Wird die Ätzung abgebrochen, die Bestia herausgenommen oder der Tisch entfernt, geht der Edelstein per Post an dich zurück."
+SKILL_19_NAME,Magic Artisan,Zauberhandwerker
+SKILL_19_DESC,"[i]Crystal, focus and a sliver of something wild meet on the Altar, and for one bright moment the item drinks the light.[/i]
+
+Lv. 1 lets you make an Enchantment Altar Kit. At the Altar, binds one permanent enchantment into an item from your bag that you are not wearing, using the tier's crystal, its Altar Focus and the enchantment's signature material. Every binding is discovered first. No Dispel breaks it.
+[table=4]
+[cell][b]Tier[/b][/cell][cell][b]Lv.[/b][/cell][cell][b]Item level[/b][/cell][cell][b]Base chance[/b][/cell]
+[cell]Blue[/cell][cell]1[/cell][cell]0+[/cell][cell]60%[/cell]
+[cell]Yellow[/cell][cell]3[/cell][cell]1+[/cell][cell]50%[/cell]
+[cell]Red[/cell][cell]5[/cell][cell]21+[/cell][cell]40%[/cell]
+[cell]Blackstar[/cell][cell]7[/cell][cell]41+[/cell][cell]30%[/cell]
+[cell]Eternity[/cell][cell]9[/cell][cell]61+[/cell][cell]20%[/cell]
+[cell]Riftborn[/cell][cell]10[/cell][cell]81+[/cell][cell]15%[/cell]
+[/table]
++4% chance per level (+40% at Lv. 10).
+A failed binding destroys the item at 40% at Lv. 1, 3% less per level, 13% at Lv. 10. Otherwise the item keeps any enchantment it had.
+The binding runs on its own for 0.6 s × the item level squared, one item per Altar. The item comes back by post. A success replaces the item's earlier Altar enchantment.","[i]Kristall, Fokus und ein Splitter von etwas Wildem treffen sich auf dem Altar, und für einen hellen Augenblick trinkt der Gegenstand das Licht.[/i]
+
+Stufe 1 lässt dich einen Verzauberungsaltar-Bausatz herstellen. Bindet am Altar eine dauerhafte Verzauberung in einen Gegenstand aus deiner Tasche, den du nicht angelegt hast, mit dem Kristall der Stufe, ihrem Altarfokus und dem Kennmaterial der Verzauberung. Jede Bindung muss erst entdeckt werden. Keine Bannung bricht sie.
+[table=4]
+[cell][b]Rang[/b][/cell][cell][b]St.[/b][/cell][cell][b]Gegenstandsstufe[/b][/cell][cell][b]Grundchance[/b][/cell]
+[cell]Blau[/cell][cell]1[/cell][cell]0+[/cell][cell]60 %[/cell]
+[cell]Gelb[/cell][cell]3[/cell][cell]1+[/cell][cell]50 %[/cell]
+[cell]Rot[/cell][cell]5[/cell][cell]21+[/cell][cell]40 %[/cell]
+[cell]Schwarzstern[/cell][cell]7[/cell][cell]41+[/cell][cell]30 %[/cell]
+[cell]Ewigkeit[/cell][cell]9[/cell][cell]61+[/cell][cell]20 %[/cell]
+[cell]Rissgeboren[/cell][cell]10[/cell][cell]81+[/cell][cell]15 %[/cell]
+[/table]
++4 % Chance pro Stufe (+40 % auf Stufe 10).
+Eine misslungene Bindung zerstört den Gegenstand mit 40 % auf Stufe 1, 3 % weniger pro Stufe, 13 % auf Stufe 10. Sonst behält der Gegenstand jede Verzauberung, die er hatte.
+Die Bindung läuft von selbst, 0,6 s × die Gegenstandsstufe zum Quadrat, ein Gegenstand pro Altar. Der Gegenstand kommt per Post zurück. Ein Erfolg ersetzt die frühere Altarverzauberung des Gegenstands."
+SKILL_20_NAME,Herbalism,Kräuterkunde
+SKILL_20_DESC,"[i]Which leaf heals and which one kills, where the frost-herb hides and when the sun-herb opens: the herbalist reads a meadow like a book.[/i]
+
+Raises the highest herb level you can pick, from herbs and from forage patches. A herb's level is the item level of what it yields.
+Without the skill: up to 10
+Lv. 1: up to 20
+Lv. 2: up to 40
+Lv. 3: up to 60
+Lv. 4: up to 80
+Lv. 5: every herb
+Your Bestias pick with your level.","[i]Welches Blatt heilt und welches tötet, wo das Frostkraut sich versteckt und wann das Sonnenkraut aufgeht: Der Kräuterkundige liest eine Wiese wie ein Buch.[/i]
+
+Hebt die höchste Kräuterstufe, die du pflücken kannst, an Kräutern und an Sammelstellen. Die Stufe eines Krauts ist die Gegenstandsstufe dessen, was es liefert.
+Ohne die Fertigkeit: bis 10
+Stufe 1: bis 20
+Stufe 2: bis 40
+Stufe 3: bis 60
+Stufe 4: bis 80
+Stufe 5: jedes Kraut
+Deine Bestien pflücken mit deiner Stufe."
+SKILL_21_NAME,Alchemy,Alchemie
+SKILL_21_DESC,"[i]Glass clinks, the alembic bubbles, and a measure of green turns to gold as the reagents give up their virtue.[/i]
+
+At an Alchemy Laboratory, brews potions, elixirs, salves, poisons and other consumables. Every brew needs Alchemy at its own level, from 1 to 10, and is discovered first. The Alchemy Laboratory Kit comes with Carpentry 2.
++5% success chance per level (+50% at Lv. 10).
+Reliable item level: 10 per level, with no limit at Lv. 10. Every item level of a brew above it costs 5% chance.
+Alchemy Mastery raises the chance and shortens brewing; Master Craftsman does not.","[i]Glas klirrt, der Destillierkolben blubbert, und ein Maß Grün wird zu Gold, während die Zutaten ihre Kraft hergeben.[/i]
+
+Braut an einem Alchemielabor Tränke, Elixiere, Salben, Gifte und andere Verbrauchsgüter. Jedes Gebräu braucht Alchemie auf seiner eigenen Stufe, von 1 bis 10, und muss erst entdeckt werden. Den Alchemielabor-Bausatz gibt Zimmerei 2.
++5 % Erfolgschance pro Stufe (+50 % auf Stufe 10).
+Sichere Gegenstandsstufe: 10 pro Stufe, auf Stufe 10 ohne Grenze. Jede Gegenstandsstufe eines Gebräus darüber kostet 5 % Chance.
+Alchemiemeisterschaft hebt die Chance und verkürzt das Brauen, Handwerksmeister nicht."
+SKILL_22_NAME,Transmutation,Transmutation
+SKILL_22_DESC,"[i]Lead dulls, silver brightens, and plain matter remembers that it was once something rarer.[/i]
+
+At a Transmutation Workbench, reshapes matter into rare magical materials. Each is discovered first. The Transmutation Workbench Kit comes with Carpentry 3.
+[table=2]
+[cell][b]Lv.[/b][/cell][cell][b]Unlocks[/b][/cell]
+[cell]1[/cell][cell]Pure Mana Essence[/cell]
+[cell]3[/cell][cell]Mana Concentrate[/cell]
+[cell]5[/cell][cell]Yellow Mana Crystal[/cell]
+[cell]6[/cell][cell]Quicksilver[/cell]
+[cell]7[/cell][cell]Red Mana Crystal[/cell]
+[cell]8[/cell][cell]Arcane Flux[/cell]
+[cell]9[/cell][cell]Blackstar Crystal[/cell]
+[cell]10[/cell][cell]Philosopher's Stone[/cell]
+[/table]
++5% success chance per level (+50% at Lv. 10).
+Reliable item level: 10 per level, with no limit at Lv. 10. Every item level above it costs 5% chance.","[i]Blei wird stumpf, Silber hell, und schlichter Stoff erinnert sich daran, dass er einst etwas Selteneres war.[/i]
+
+Formt an einer Transmutationswerkbank Stoff zu seltenen magischen Materialien um. Jedes muss erst entdeckt werden. Den Transmutationswerkbank-Bausatz gibt Zimmerei 3.
+[table=2]
+[cell][b]St.[/b][/cell][cell][b]Schaltet frei[/b][/cell]
+[cell]1[/cell][cell]Reine Manaessenz[/cell]
+[cell]3[/cell][cell]Mana-Konzentrat[/cell]
+[cell]5[/cell][cell]Gelber Manakristall[/cell]
+[cell]6[/cell][cell]Quecksilber[/cell]
+[cell]7[/cell][cell]Roter Manakristall[/cell]
+[cell]8[/cell][cell]Arkaner Fluss[/cell]
+[cell]9[/cell][cell]Schwarzsternkristall[/cell]
+[cell]10[/cell][cell]Stein der Weisen[/cell]
+[/table]
++5 % Erfolgschance pro Stufe (+50 % auf Stufe 10).
+Sichere Gegenstandsstufe: 10 pro Stufe, auf Stufe 10 ohne Grenze. Jede Gegenstandsstufe darüber kostet 5 % Chance."
+SKILL_23_NAME,Alchemy Mastery,Alchemiemeisterschaft
+SKILL_23_DESC,"[i]""The cauldron forgives nothing, but it remembers a patient hand."" — Mother Isolde, The Stillroom Book[/i]
+
++5% Alchemy success chance per level (+25% at Lv. 5).
+-10% Alchemy brewing time per level (-50% at Lv. 5). For brews it takes the place of Master Craftsman.
+Transmutation is not affected.","[i]„Der Kessel verzeiht nichts, aber er erinnert sich an eine geduldige Hand.“ — Mutter Isolde, Das Destillierbuch[/i]
+
++5 % Erfolgschance auf Alchemie pro Stufe (+25 % auf Stufe 5).
+-10 % Brauzeit der Alchemie pro Stufe (-50 % auf Stufe 5). Beim Brauen tritt sie an die Stelle des Handwerksmeisters.
+Transmutation ist nicht betroffen."
 SKILL_24_NAME,Meditation,Meditation
 SKILL_24_DESC,"[i]Slow breaths, a still mind, and the body quietly knits itself back together.[/i]
 
