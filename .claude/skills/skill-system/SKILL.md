@@ -396,6 +396,8 @@ Descriptive skill names are translated (Heal -> Heilung); proper nouns stay.
 | recipe / station | Rezept / Werkstation | workbench / campfire | Werkbank / Lagerfeuer |
 | item level / success chance | Gegenstandsstufe / Erfolgschance | ore / vein / deposit | Erz / Ader / Lagerstätte |
 | bandage / blank vellum | Verband / leeres Pergament | chart / map | Karte / Landkarte |
+| "X Bolt" (skill name) | X-geschoss (Feuergeschoss) | friend / ally (as a target) | Gefährte / Verbündeter |
+| Blessing / Dispel | Segen / Bannen | beast-tamer | Bestienbändiger |
 
 Add a row here when a new term needs a fixed German word, so the next skill uses the same one.
 

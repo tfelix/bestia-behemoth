@@ -984,10 +984,9 @@ skills:
     manaCost: 18
     cooldown: 20
     description: |
-      A murmured rite that lightens the burden of spellcasting. Applies to the next spell the
-      target casts within 30s. Cooldown 20s.
+      [i]The Priest lays two fingers on an ally's brow and murmurs a short prayer, and the next spell rises to their lips already half-formed.[/i]
 
-      `-30%` cast time
+      Blesses one ally for 30 s: the next skill they start that has a cast bar gets a 30% shorter cast time. The reduction adds to cast time reductions from gear and other buffs. The first cast bar started uses the blessing up.
 
   - id: 68
     identifier: M_GLORIA
@@ -998,11 +997,9 @@ skills:
     castTime: 2.0
     cooldown: 30
     description: |
-      A quiet benediction that lets a crafter's hands find the better cut. Every item the party
-      starts crafting while it holds rolls its random stats with better odds. Lasts 90s.
-      Cooldown 30s.
+      [i]A hymn of praise hums over the workbench, and every chisel stroke seems to land where the grain wanted it.[/i]
 
-      `+15%` chance for every random stat slot and socket
+      Blesses the Priest and every party member within 30 m, with their bestias, for 90 s. Without a party it reaches the Priest and their own bestias. Every item a blessed master or bestia starts crafting rolls each random stat slot and each socket with 15 percentage points more chance.
 
   - id: 69
     identifier: M_STATUS_RECOVERY
@@ -1012,8 +1009,9 @@ skills:
     manaCost: 20
     cooldown: 10
     description: |
-      Clears the mind of a target. Lifts Blind, Confused and Feared in a single rite. Cooldown
-      10s.
+      [i]A cool hand, a quiet word, and the fog lifts from behind the eyes.[/i]
+
+      Removes Blind, Confused and Feared from one ally. Other status effects stay.
 
   - id: 70
     identifier: M_AQUA_BENEDICTA
@@ -1027,8 +1025,9 @@ skills:
         - item: empty_bottle
           amount: 1
     description: |
-      The rite of blessing plain water into Holy Water. The Priest must stand in water and fills
-      one Empty Bottle. Cast 3s, cooldown 5s.
+      [i]Knee-deep in the stream, the Priest holds a bottle under the surface and speaks the old blessing until the water inside glows faintly.[/i]
+
+      Turns one Empty Bottle into one Holy Water, the reagent of Aspersio. The Priest must stand in water when the cast starts and still when it ends.
 
   - id: 71
     identifier: M_INCREASE_AGI
@@ -1037,12 +1036,16 @@ skills:
     range: 9
     manaCost: 20
     description: |
-      Lightens a target's limbs with borrowed haste, quickening step and swing alike.
+      [i]Borrowed haste settles into the target's legs like a spring breeze, and step and swing alike come quicker.[/i]
 
-      `+15%` movement speed at every level
-      `+2/lv` AGI, from +4 at Lv.1
-      `+2%/lv` attack speed, from 1% at Lv.1
-      `+40s/lv` duration, from 80s at Lv.1
+      Hastens one ally. Movement speed is +15% at every level and multiplies with other speed bonuses.
+
+      [table=4]
+      [cell][b]Lv.[/b][/cell][cell][b]AGI[/b][/cell][cell][b]Attack speed[/b][/cell][cell][b]Duration[/b][/cell]
+      [cell]1[/cell][cell]+4[/cell][cell]+1%[/cell][cell]80 s[/cell]
+      [cell]2[/cell][cell]+6[/cell][cell]+3%[/cell][cell]120 s[/cell]
+      [cell]3[/cell][cell]+8[/cell][cell]+5%[/cell][cell]160 s[/cell]
+      [/table]
 
   - id: 72
     identifier: M_KYRIE_ELEISON
@@ -1053,11 +1056,13 @@ skills:
     castTime: 1.0
     cooldown: 15
     description: |
-      A shimmering ward that stands between a target and harm for 60s, soaking up hits until it
-      gives out. Cooldown 15s.
+      [i]A pane of shimmering light hangs before the target and takes the edge off every blow that falls on it, until it cracks.[/i]
 
-      `+1/lv` hits absorbed
-      `+10%/lv` of the target's max HP absorbed per hit
+      Raises a ward on one ally for 60 s. Each of the next hits the ally takes, blow or spell, is reduced by a fixed share of the ally's max HP at the moment of casting. The ward ends after its last hit or when the time runs out. Burn and poison ticks pass through and do not use it up. Recasting replaces the ward with a fresh one.
+
+      Lv. 1: 1 hit, 10% of max HP soaked
+      Lv. 2: 2 hits, 20% of max HP soaked each
+      Lv. 3: 3 hits, 30% of max HP soaked each
 
   - id: 73
     identifier: M_PNEUMA
@@ -1069,8 +1074,9 @@ skills:
     castTime: 1.0
     cooldown: 10
     description: |
-      Lays a veil of still air 3m wide over the ground for 20s. Anything standing in it, friend
-      or foe, cannot be hit by arrows, bolts or thrown weapons. Cooldown 10s.
+      [i]The air over the spot goes utterly still; arrows that enter it lose their flight and drop harmlessly to the grass.[/i]
+
+      Lays still air over the target area for 20 s. Everyone standing in it, friend or foe, is Sheltered: every ranged physical attack at them, such as arrows, bolts and thrown weapons, misses. Spells and melee attacks pass through. Sheltered fades 2 s after leaving the area.
 
   - id: 74
     identifier: M_SIGNUM_CRUCIS
@@ -1081,12 +1087,16 @@ skills:
     castTime: 1.0
     cooldown: 8
     description: |
-      Burns a sigil onto a target that pries its guard open, and bites hardest into Demons and
-      the Undead. Cooldown 8s.
+      [i]A sigil of light burns into the target's armor and the guard behind it sags; the unholy writhe beneath it.[/i]
 
-      `-10%/lv` physical DEF
-      `-10%/lv` more against Demon and Undead
-      `+15s/lv` duration, from 30s at Lv.1
+      Marks one foe with a sigil that cuts its physical DEF, soft and hard. Demons and the Undead, by kind or by element, lose twice as much. Magic defense is untouched.
+
+      [table=4]
+      [cell][b]Lv.[/b][/cell][cell][b]DEF cut[/b][/cell][cell][b]Demon / Undead[/b][/cell][cell][b]Duration[/b][/cell]
+      [cell]1[/cell][cell]10%[/cell][cell]20%[/cell][cell]30 s[/cell]
+      [cell]2[/cell][cell]20%[/cell][cell]40%[/cell][cell]45 s[/cell]
+      [cell]3[/cell][cell]30%[/cell][cell]60%[/cell][cell]60 s[/cell]
+      [/table]
 
   - id: 75
     identifier: M_HOLY_LIGHT
@@ -1097,19 +1107,32 @@ skills:
     manaCost: 24
     castTime: 1.5
     description: |
-      Condenses raw holy mana into a single searing beam of holy damage.
+      [i]Holy mana gathers in the Priest's open palm and leaves it as a single searing beam.[/i]
 
-      `+10%/lv` MATK, from 110% at Lv.1
+      Strikes one foe with holy magic damage. MDEF reduces it and the target's element weighs it.
+
+      Lv. 1: 110% MATK
+      Lv. 2: 120% MATK
+      Lv. 3: 130% MATK
+      Lv. 4: 140% MATK
+      Lv. 5: 150% MATK
 
   - id: 76
     identifier: M_DEMON_BANE
     targetType: FRIENDLY
     description: |
-      Years spent studying the weak points of the unholy pay off - every strike against a Demon
-      or Undead lands harder, and what they strike back with lands softer.
+      [i]Learn where the dead are stitched together, and you need not strike hard, only true. — Sister Maud, Litany of the Long Watch[/i]
 
-      `+5%/lv` damage against Demon and Undead Bestias
-      `-6%/lv` damage taken from Demon and Undead Bestias
+      Passive. The Priest deals more damage to Demons and the Undead, by kind or by element, and takes less from them. A master is never counted as one. Burn and poison ticks are not affected.
+
+      [table=3]
+      [cell][b]Lv.[/b][/cell][cell][b]Damage dealt[/b][/cell][cell][b]Damage taken[/b][/cell]
+      [cell]1[/cell][cell]+5%[/cell][cell]-6%[/cell]
+      [cell]2[/cell][cell]+10%[/cell][cell]-12%[/cell]
+      [cell]3[/cell][cell]+15%[/cell][cell]-18%[/cell]
+      [cell]4[/cell][cell]+20%[/cell][cell]-24%[/cell]
+      [cell]5[/cell][cell]+25%[/cell][cell]-30%[/cell]
+      [/table]
 
   - id: 77
     identifier: M_ASPERSIO
@@ -1124,10 +1147,13 @@ skills:
         - item: holy_water
           amount: 1
     description: |
-      Anoints a weapon with Holy Water, so its strikes carry the holy element. It replaces an
-      Endow. Consumes one Holy Water. Cooldown 10s.
+      [i]The Priest sprinkles holy water along the blade, and where it runs the steel takes on a pale, steady shine.[/i]
 
-      `+60s/lv` duration
+      Anoints one ally's weapon: their attacks strike with the Holy element. Consumes one Holy Water. A weapon holds one element, so Aspersio removes an Endow on it, and a later Endow removes Aspersio.
+
+      Lv. 1: 60 s
+      Lv. 2: 120 s
+      Lv. 3: 180 s
 
   - id: 78
     identifier: M_TURN_UNDEAD
@@ -1139,11 +1165,15 @@ skills:
     castTime: 2.0
     cooldown: 5
     description: |
-      A judgment of pure holy mana that punches through armor. Against an Undead target it can
-      end its existence outright, more likely the more it is wounded. The damage is that of a Holy
-      Light of the same level. Cooldown 5s.
+      [i]The Priest raises a hand and speaks the word of judgment, and the dead remember that they are dead.[/i]
 
-      `+16%/lv` base chance to destroy an Undead, from 8% at Lv.1
+      Strikes one foe with holy magic damage that ignores MDEF, as a Holy Light of the same level. Against an Undead, by kind or by element, that is not a boss, it may instead destroy the target outright.
+
+      Destroy chance in % = base + BaseLv / 10 + INT / 10 + WIL / 10 + 20 × share of HP the target has lost
+
+      Lv. 1: base 8%, otherwise 110% MATK
+      Lv. 2: base 24%, otherwise 120% MATK
+      Lv. 3: base 40%, otherwise 130% MATK
 
   - id: 79
     identifier: M_LEX_AETERNA
@@ -1153,8 +1183,9 @@ skills:
     manaCost: 18
     cooldown: 15
     description: |
-      Marks a single target so that the very next hit it takes lands twice as hard. The mark
-      lasts 20s. Cooldown 15s.
+      [i]A seal of law glows on the foe's chest, patient as a ledger; the next blow to land is written down twice.[/i]
+
+      Marks one foe for 20 s. The next hit it takes, blow or spell, deals double damage and spends the mark. Burn and poison ticks do not count.
 
   - id: 80
     identifier: M_MAGNIFICAT
@@ -1165,10 +1196,13 @@ skills:
     castTime: 3.0
     cooldown: 60
     description: |
-      A hymn of thanksgiving that quickens the natural recovery of the party for 90s. Cooldown
-      60s.
+      [i]The hymn of thanksgiving carries across the field, and tired allies breathe easier with every verse.[/i]
 
-      `+10%/lv` HP and mana regeneration
+      Blesses the Priest and every party member within 30 m, with their bestias, for 90 s: faster HP and mana regeneration. Without a party it reaches the Priest and their own bestias.
+
+      Lv. 1: +10% HP and mana regeneration
+      Lv. 2: +20% HP and mana regeneration
+      Lv. 3: +30% HP and mana regeneration
 
   - id: 81
     identifier: M_MAGNUS_EXORCISMUS
@@ -1181,11 +1215,13 @@ skills:
     castTime: 5.0
     cooldown: 30
     description: |
-      A pillar of holy mana erupts 7m wide around the target spot. For 15s a holy wave sears
-      every foe caught in it every 3s, and Demons and the Undead worst of all. Cooldown 30s.
+      [i]A pillar of white fire splits the ground, and wave after wave of holy light rolls out from it.[/i]
 
-      `+15%/lv` MATK per wave, from 115% at Lv.1
-      `+10%/lv` extra against Demon and Undead
+      Raises a pillar of holy mana at the target spot for 15 s. Every 3 s, five waves in all, it deals holy damage to every foe inside. The target's element weighs it, MDEF does not reduce it. Demons and the Undead, by kind or by element, take extra. Masters and owned bestias are never hit. The damage is fixed from the Priest's MATK when the pillar rises.
+
+      Lv. 1: 115% MATK per wave, +10% against Demon and Undead
+      Lv. 2: 130% MATK per wave, +20% against Demon and Undead
+      Lv. 3: 145% MATK per wave, +30% against Demon and Undead
 
   - id: 82
     identifier: M_SANCTUARY
@@ -1198,11 +1234,13 @@ skills:
     castTime: 3.0
     cooldown: 30
     description: |
-      Consecrates a patch of ground 5m wide for 30s. Every second it heals allies standing in
-      it, and burns Demons and the Undead for the same share of the Priest's own max HP.
-      Cooldown 30s.
+      [i]The ground turns warm and golden; the wounded who stand on it mend, and the unholy blister.[/i]
 
-      `+5%/lv` max HP healed per second
+      Consecrates the target area for 30 s. Every second it heals each master and owned bestia standing in it by a share of their own max HP. Demons and the Undead inside, by kind or by element, take holy damage of the same share of the Priest's max HP, weighed by their element. Other foes are left alone.
+
+      Lv. 1: 5% per second
+      Lv. 2: 10% per second
+      Lv. 3: 15% per second
 
   - id: 83
     identifier: M_RESURRECTION
@@ -1213,25 +1251,32 @@ skills:
     castTime: 10.0
     cooldown: 600
     description: |
-      Calls a fallen Bestia or Master back over the threshold with 30% of their HP. Can not be
-      used on the caster. Cooldown 10min.
+      [i]"Not yet," the Priest tells the fallen, and the light that left them turns back at the door.[/i]
+
+      Raises a fallen master or bestia where it lies, with 30% of its max HP. Refused on the caster and on the living before any mana or cooldown is spent.
 
 # Warrior trunk (Meditation keeps id 27 above)
   - id: 84
     identifier: M_ENDURE
     targetType: FRIENDLY
     description: |
-      A warrior's steadied breath - the body keeps mending itself even in the thick of a fight.
-      HP and mana regeneration does not stop during combat.
+      [i]A soldier who waits for the fight to end before he breathes will not see it end. — Captain Rhosk, Drill of the Ninth Wall[/i]
+
+      Passive. HP and mana keep regenerating in combat, where they would otherwise stop.
 
   - id: 85
     identifier: M_IRON_SKIN
     targetType: FRIENDLY
     description: |
-      Hide toughened by nothing more than sheer stubbornness. Unlike Magic Armor it costs no
-      mana, but the reduction is more modest.
+      [i]Years of bruises have left the warrior's hide as tough as boiled leather; a blade that should bite merely glances off.[/i]
 
-      `-3%/lv` physical damage taken
+      Passive. Less physical damage taken, at no cost to keep up.
+
+      Lv. 1: -3% physical damage taken
+      Lv. 2: -6% physical damage taken
+      Lv. 3: -9% physical damage taken
+      Lv. 4: -12% physical damage taken
+      Lv. 5: -15% physical damage taken
 
   - id: 86
     identifier: M_MAGIC_ARMOR
@@ -1241,11 +1286,13 @@ skills:
     castTime: 5.0
     cooldown: 10
     description: |
-      A shimmering ward of raw mana wrapped around the caster for 5min, turning aside blade and
-      spell alike. Each hit costs 2% of the current mana, and the ward ends when mana drops
-      below 20%. Cooldown 10s.
+      [i]Raw mana wraps the warrior like a second skin, flaring blue wherever blade or spell strikes it.[/i]
 
-      `-10%/lv` damage taken
+      Wraps the caster in a ward for 5 min that reduces the damage of every blow and spell. Each hit costs 2% of the current mana, at least 1, and the ward breaks once mana falls below 20% of max. Burn and poison ticks neither drain it nor are reduced.
+
+      Lv. 1: -10% damage taken
+      Lv. 2: -20% damage taken
+      Lv. 3: -30% damage taken
 
 # Wizard (Fire Bolt keeps id 5 above)
   - id: 87
@@ -2538,12 +2585,13 @@ skills:
         - item: rift_salt
           amount: 1
     description: |
-      The Order of Chaos feeds a rift at its gate. The rift grows stronger and reaches its collapse an hour sooner.
-      Only cast with the charge of a ritual. Cooldown 60s.
+      [i]Salt hisses into the gate and the rift drinks it, brighter and hungrier than before. Every world burns in the end; Chaos only gives the fire its due.[/i]
 
-      `+5%` of the rift's mana per Kindle
-
+      Order of Chaos, rank 1.
+      Feeds the open rift behind the targeted gate: its gathered mana grows by 5%, and it reaches its next stages and its collapse 1 real hour sooner. Kindled during the seal window, it can collapse before anyone seals it.
+      Needs a ritual charge, which the cast spends. Refused while the rift is tempered.
       Uses up one Rift Salt.
+      Deed: 4 points for you and your Order. When a kindled rift collapses, your Order earns 10 more.
 
   - id: 1501
     identifier: FACTION_TEMPER
@@ -2559,11 +2607,15 @@ skills:
         - item: rift_salt
           amount: 1
     description: |
-      The Order of the Circle holds a rift still at its gate. For 8 hours its stage and its collapse wait, and
-      nobody can seal or kindle it. A strong Dispel lifts it early. A rift once tempered dissolves at its end
-      instead of collapsing. Only cast with the charge of a ritual. Cooldown 60s.
+      [i]The Circle lays its measure on the gate, and the rift's clock stops mid-beat, neither hastened nor sealed before its proper hour.[/i]
 
+      Order of the Circle, rank 1.
+      Puts the open rift behind the targeted gate into stasis for 8 real hours: its stage and its collapse wait, though it keeps drawing mana from the land. Nobody can seal or kindle it while the stasis holds. Casting Temper again starts the 8 hours anew.
+      A Dispel that beats the Temper's Potency lifts the stasis early.
+      A rift that was ever tempered dissolves at its end instead of collapsing: its mana goes back thinly over all the land it drew from, and Chaos earns no collapse bonus for it.
+      Needs a ritual charge, which the cast spends.
       Uses up one Rift Salt.
+      Deed: 3 points for you and your Order, then 3 for your Order every further real hour the stasis holds, doubled where a rival Order did deeds in the province this week.
 
   - id: 1502
     identifier: FACTION_MEASURE
@@ -2575,8 +2627,11 @@ skills:
     castTime: 1.0
     cooldown: 10
     description: |
-      The Order of the Circle reads the mana on the spot, not just how it feels but exactly how much there is.
-      Needs rank 2 in the Circle. Cooldown 10s.
+      [i]"Chaos feels the flood and Eternity fears it. We take its measure, to the last drop."
+      — Archivist Tamsin Vell, The Circle's Ledger[/i]
+
+      Order of the Circle, rank 2.
+      Reads the mana where you stand: its exact percentage and its tier. The reading marks your map for 30 seconds.
 
   - id: 1503
     identifier: FACTION_SCENT_THE_WOUND
@@ -2588,8 +2643,10 @@ skills:
     castTime: 2.0
     cooldown: 60
     description: |
-      The Order of Chaos smells the wounds of the world: every seal stone and every rift knot in the province shows
-      for two minutes. Needs rank 3 in Chaos. Cooldown 60s.
+      [i]Chaos breathes in and smells the world's old scars: the cold ache of seal stones, the sweet rot of knots still gathering.[/i]
+
+      Order of Chaos, rank 3.
+      Marks every seal stone and every rift knot (a rift still gathering, not yet open) of the province you stand in on your map for 2 minutes.
 
   - id: 1504
     identifier: FACTION_RALLY
@@ -2601,8 +2658,10 @@ skills:
     castTime: 1.0
     cooldown: 600
     description: |
-      Calls the Order to where you stand. The spot shows on every member's map for one hour, until another member
-      rallies. Needs rank 3 in any Order. Cooldown 600s.
+      [i]A sign flares on every sworn map at once, and wherever they are, the Order's faithful turn toward it.[/i]
+
+      Every Order, rank 3.
+      Marks where you stand on the map of every member of your Order, with your name, for 1 real hour or until another member rallies. Each member is told the direction and distance in chat, also one who logs in during that hour.
 
   - id: 1505
     identifier: FACTION_UNBIND
@@ -2618,10 +2677,13 @@ skills:
         - item: sigil_shard
           amount: 1
     description: |
-      The Order of Chaos breaks a seal stone. The mana its rift gathered spills over the land around it. Aim at
-      the stone. Needs rank 4 in Chaos. Cooldown 30min.
+      [i]A sliver of sigil glass in the seam, one word of unmaking, and the stone that held a wound shut splits wide.[/i]
 
+      Order of Chaos, rank 4; needs your Order's citadel standing.
+      Aim at a seal stone: the nearest one within 3 tiles of the spot breaks. The mana its rift gathered spills over the land within 300 m.
+      With no stone there, the cast and the Sigil Shard are spent for nothing.
       Uses up one Sigil Shard.
+      Deed: 5 points for you and your Order.
 
   - id: 1506
     identifier: FACTION_BULWARK
@@ -2637,9 +2699,10 @@ skills:
         - item: sigil_shard
           amount: 1
     description: |
-      The Order of Eternity holds a rift's seal window open 15 minutes longer, once per window. Cast it at the
-      gate while the window is open. Needs rank 4 in Eternity. Cooldown 300s.
+      [i]Eternity sets its shoulder against the closing seal and holds it open a little longer, as it has always held the line.[/i]
 
+      Order of Eternity, rank 4; needs your Order's citadel standing.
+      Cast at a rift gate while its seal window is open: the window stays open 15 real minutes longer. Once per window. Needs no ritual charge.
       Uses up one Sigil Shard.
 
   - id: 1507
@@ -2652,7 +2715,10 @@ skills:
     castTime: 6.0
     cooldown: 3600
     description: |
-      Takes you back to your Order's nearest temple. Needs rank 2 in any Order. Cooldown 60min.
+      [i]The Order remembers the way home, and the road folds short beneath a sworn traveller's feet.[/i]
+
+      Every Order, rank 2.
+      Takes you to the nearest standing temple of your Order, the citadel included, and sets you down beside it. Refused while your Order has no temple standing.
 
   - id: 1508
     identifier: FACTION_FLUX_RITE
@@ -2664,8 +2730,12 @@ skills:
     castTime: 6.0
     cooldown: 3600
     description: |
-      The Order of Chaos raises the mana of the land around its temple. Cast at your Order's temple, with the
-      charge of a ritual. Needs rank 2 in Chaos. Cooldown 60min.
+      [i]Chanted from the temple steps, the rite pries the land open and lets the mana pour in, as the end of every world demands.[/i]
+
+      Order of Chaos, rank 2.
+      Cast within 20 tiles of a standing temple or the citadel of your Order. Raises the mana by about 0.7% everywhere within 1.5 km of the temple.
+      Needs a ritual charge, which the cast spends.
+      Deed: 8 points for you and your Order.
 
   - id: 1509
     identifier: FACTION_QUIET_RITE
@@ -2677,8 +2747,12 @@ skills:
     castTime: 6.0
     cooldown: 3600
     description: |
-      The Order of Eternity lowers the mana of the land around its temple. Cast at your Order's temple, with the
-      charge of a ritual. Needs rank 2 in Eternity. Cooldown 60min.
+      [i]Eternity's priests hum one low note the land remembers, and the restless mana around the temple settles and thins.[/i]
+
+      Order of Eternity, rank 2.
+      Cast within 20 tiles of a standing temple or the citadel of your Order. Lowers the mana by about 0.7% everywhere within 1.5 km of the temple.
+      Needs a ritual charge, which the cast spends.
+      Deed: 8 points for you and your Order.
 
   - id: 1510
     identifier: FACTION_COUNTERWEIGHT
@@ -2690,9 +2764,12 @@ skills:
     castTime: 6.0
     cooldown: 3600
     description: |
-      The Order of the Circle moves the mana of the land around its temple toward the band, up where it is low and
-      down where it is high. Cast at your Order's temple, with the charge of a ritual. Needs rank 3 in the Circle.
-      Cooldown 60min.
+      [i]Where the scale dips, the Circle lifts; where it rises, the Circle presses down, until the beam hangs level again.[/i]
+
+      Order of the Circle, rank 3.
+      Cast within 20 tiles of a standing temple or the citadel of your Order. Moves the mana toward the band of 45% to 55%, judged by the mana at the temple: below 45% it rises by about 0.7% everywhere within 1.5 km of the temple, above 55% it falls by as much, and inside the band nothing changes.
+      Needs a ritual charge, which the cast spends.
+      Deed: 8 points for you and your Order, also when nothing changed.
 
   - id: 1511
     identifier: FACTION_READ_THE_FLUX
@@ -2708,9 +2785,10 @@ skills:
         - item: seers_candle
           amount: 1
     description: |
-      Reads the mana of the land around your Order's temple, exactly. Cast at your Order's temple. Needs rank 1 in
-      any Order. Cooldown 30s.
+      [i]Candle smoke leans and curls above the temple stones, and to sworn eyes it draws the flux as plainly as ink.[/i]
 
+      Every Order, rank 1.
+      Cast within 20 tiles of a standing temple or the citadel of your Order. Reads the mana at the temple: its exact percentage and its tier, marked on your map for 2 minutes.
       Uses up one Seer's Candle.
 
   - id: 1512
@@ -2727,9 +2805,10 @@ skills:
         - item: seers_candle
           amount: 1
     description: |
-      The Order of Eternity keeps watch: every open rift in the temple's province shows for two minutes, and how often
-      Chaos kindled it. Cast at your Order's temple. Needs rank 3 in Eternity. Cooldown 60s.
+      [i]Through the long night watch Eternity counts every wound still open in its province, and remembers whose hand fed each one.[/i]
 
+      Order of Eternity, rank 3.
+      Cast within 20 tiles of a standing temple or the citadel of your Order. Marks every open rift of the temple's province on your map for 2 minutes, each with how often Chaos kindled it.
       Uses up one Seer's Candle.
 
   - id: 1513
@@ -2746,9 +2825,11 @@ skills:
         - item: seers_candle
           amount: 1
     description: |
-      Shows where the world stands against its life span, and how all three Orders do in this Covenant week. Cast at
-      your Order's citadel. Needs rank 4 in any Order. Cooldown 60s.
+      [i]"Every world is given an hour. We cannot change it; we can only read the gauge, and know who is running early."
+      — Brother Aldous Venn, The Citadel Hours[/i]
 
+      Every Order, rank 4; needs your Order's citadel standing.
+      Cast within 20 tiles of your Order's citadel. Your Order window shows how far the world has come through its life span, in percent, beside the Covenant week's standing of all three Orders. The reading stays in the window until the next one.
       Uses up one Seer's Candle.
 
   - id: 1514
@@ -2765,9 +2846,10 @@ skills:
         - item: seers_candle
           amount: 1
     description: |
-      The Order of the Circle reads the World Gauge anywhere, without a citadel near. Needs rank 4 in the Circle.
-      Cooldown 300s.
+      [i]The Circle carries the world's clock within itself; it needs no citadel wall to hear the hour strike.[/i]
 
+      Order of the Circle, rank 4; needs your Order's citadel standing.
+      The World Gauge's reading, anywhere: your Order window shows how far the world has come through its life span, in percent, beside the Covenant week's standing of all three Orders.
       Uses up one Seer's Candle.
 
 # BESTIA SKILLS (2000 and up, see master_skill_tree.yml / skill-system SKILL.md)
