@@ -18,3 +18,4 @@ sub_tree = "PRIEST"
 prerequisite_ids = PackedInt32Array(3, 69)
 prerequisite_levels = PackedInt32Array(8, 1)
 targets_fallen = true
+skill_range = 5

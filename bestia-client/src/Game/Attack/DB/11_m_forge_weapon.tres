@@ -18,3 +18,4 @@ tree = "CRAFTSMAN"
 sub_tree = "BLACKSMITH"
 prerequisite_ids = PackedInt32Array(10, 9)
 prerequisite_levels = PackedInt32Array(1, 5)
+skill_range = 2

@@ -18,3 +18,4 @@ sub_tree = "ARTIFICER"
 cast_time = 10.0
 prerequisite_ids = PackedInt32Array(18, 17)
 prerequisite_levels = PackedInt32Array(5, 3)
+skill_range = 2

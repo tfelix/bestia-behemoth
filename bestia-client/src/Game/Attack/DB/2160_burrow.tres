@@ -11,3 +11,4 @@ mana_cost = 8
 cooldown = 30.0
 max_level = 10
 target_type = "FRIENDLY"
+skill_range = 5

@@ -15,3 +15,4 @@ max_level = 5
 target_type = "ENEMY"
 tree = "WARRIOR"
 sub_tree = "KNIGHT"
+skill_range = 6
