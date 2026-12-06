@@ -31,4 +31,7 @@ enum class HonorAct {
 
   /** Coin given to a town work, once per `economy.town-works.coins-per-honor`. */
   DONATE_TO_TOWN,
+
+  /** Killing the species a nearby town holds sacred, see [net.bestia.zone.pantheon.SacredKillReporter]. */
+  KILL_SACRED_BESTIA,
 }
