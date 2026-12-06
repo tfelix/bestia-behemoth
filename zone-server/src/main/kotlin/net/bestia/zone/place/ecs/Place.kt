@@ -37,7 +37,12 @@ class Place(place: PlaceRef) : DirtyableComponent() {
     }
 
   override fun toEntityMessage(entityId: Long, removed: Boolean): EntitySMSG {
-    return PlaceComponentSMSG(entityId = entityId, name = place.name, settlement = place.settlement)
+    return PlaceComponentSMSG(
+      entityId = entityId,
+      name = place.name,
+      settlement = place.settlement,
+      strongholdGuildId = place.strongholdGuildId
+    )
   }
 
   override fun syncTargets(world: World, entityId: EntityId): SyncTargets {

@@ -201,6 +201,7 @@ var _frame_time_since_path: float = 0.0
 const _PREDICTION_GRACE_FLOOR_MSEC: int = 600
 const _ROTATION_DURATION: float = 0.3  # Time to turn the model to face movement direction
 const _VISUAL_NODE_NAME = "Visual"
+const _LEVEL_UP_SOUND: AudioStream = preload("res://Manager/AudioManager/audio/fx/level_up.wav")
 const _WARDED_EFFECT_ID: int = 10  # the server's StatusEffectId.WARDED
 const _SPELL_BINDING_GLYPH_EFFECT_ID: int = 18  # the server's SpellBindingGlyphs.GLYPH_VISUAL_ID
 
@@ -1341,6 +1342,9 @@ func update_mana(msg: ManaComponentSMSG) -> void:
 
 
 func update_level(msg: LevelComponentSMSG) -> void:
+	# The first level after a spawn is not news, only a rise from a known one.
+	if _level > 0 and msg.Level > _level and _is_owned_master():
+		_play_level_up_sound()
 	_level = msg.Level
 	var visual = get_node_or_null(_VISUAL_NODE_NAME)
 	if visual != null and visual.has_method("set_level"):
@@ -1350,6 +1354,21 @@ func update_level(msg: LevelComponentSMSG) -> void:
 ## 0 until the server has sent it.
 func get_level() -> int:
 	return _level
+
+
+func _is_owned_master() -> bool:
+	var entities := EntityManager.get_instance()
+	return entities != null and entities.get_owned_master_entity_id() == entity_id
+
+
+## A one-shot on the Effects bus that frees itself, like the weather's thunder.
+func _play_level_up_sound() -> void:
+	var player := AudioStreamPlayer.new()
+	player.bus = AudioManager.EFFECTS
+	player.stream = _LEVEL_UP_SOUND
+	player.finished.connect(player.queue_free)
+	add_child(player)
+	player.play()
 
 
 ## This entity, one of the player's own, struck or was struck at.

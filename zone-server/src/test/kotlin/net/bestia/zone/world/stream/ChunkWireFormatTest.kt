@@ -1,7 +1,9 @@
 package net.bestia.zone.world.stream
 
+import net.bestia.bnet.proto.BiomeProto
 import net.bestia.bnet.proto.ChunkProto
 import net.bestia.bnet.proto.EnvelopeProto
+import net.bestia.worldgen.bio.Biome
 import net.bestia.worldgen.core.ChunkPos
 import net.bestia.worldgen.derived.VoxelEdit
 import net.bestia.worldgen.pipeline.GeneratedWorld
@@ -92,7 +94,8 @@ class ChunkWireFormatTest {
       encoding = ChunkDataSMSG.Encoding.RLE_V2,
       compression = ChunkDataSMSG.Compression.DEFLATE,
       payload = deflate(encoded),
-      baseHash = BaseHash.of(surfaceChunk)
+      baseHash = BaseHash.of(surfaceChunk),
+      biome = Biome.GRASSLAND
     )
 
     // Through real protobuf bytes rather than the builder, because a `bytes` field mishandled by one byte is
@@ -102,6 +105,7 @@ class ChunkWireFormatTest {
 
     assertEquals(ChunkProto.ChunkEncoding.CHUNK_ENCODING_RLE_V2, parsed.encoding)
     assertEquals(ChunkProto.ChunkCompression.CHUNK_COMPRESSION_DEFLATE, parsed.compression)
+    assertEquals(BiomeProto.Biome.BIOME_GRASSLAND, parsed.biome)
 
     val decoded = RleCodec.decode(
       ChunkCoords.fromProto(parsed.pos),
@@ -132,7 +136,8 @@ class ChunkWireFormatTest {
       encoding = ChunkDataSMSG.Encoding.RLE_V2,
       compression = ChunkDataSMSG.Compression.DEFLATE,
       payload = deflated,
-      baseHash = 0L
+      baseHash = 0L,
+      biome = Biome.GRASSLAND
     ).toBnetEnvelope().toByteArray()
 
     // Measured at roughly 14.7 kB encoded and 3.1 kB deflated. Bounds are generous: they catch a regression of

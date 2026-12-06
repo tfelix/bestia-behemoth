@@ -999,5 +999,8 @@ namespace BestiaBehemothClient.Game.World
       new() { PlaceholderWidth = 0.5f, PlaceholderColour = new Color(1f, 0f, 1f) };
 
     public static Kind Of(int kind) => (uint)kind < (uint)Kinds.Length ? Kinds[kind] : Unknown;
+
+    /// <summary>The points of interest are the kinds whose scene lives in <see cref="PoiDir"/>.</summary>
+    public static bool IsPointOfInterest(int kind) => Of(kind).VisualScene?.StartsWith(PoiDir) ?? false;
   }
 }

@@ -38,7 +38,7 @@ import net.bestia.zone.movement.ecs.Speed
 import net.bestia.zone.identity.ecs.Account
 import net.bestia.zone.identity.ecs.ActivePlayer
 import net.bestia.zone.place.ecs.Place
-import net.bestia.zone.place.ecs.PlaceNameService
+import net.bestia.zone.place.ecs.PlayerPlaces
 import net.bestia.zone.identity.ecs.Master as MasterComponent
 import net.bestia.zone.session.ConnectionInfoService
 import net.bestia.zone.battle.ecs.level.Level
@@ -96,7 +96,7 @@ class MasterEntitySpawner(
   private val levelUpExpCalculator: LevelUpExperienceCalculator,
   private val conditionValueCalculator: ConditionValueCalculator,
   private val statusEffectPersistenceService: StatusEffectPersistenceService,
-  private val placeNames: PlaceNameService,
+  private val places: PlayerPlaces,
   private val playerBestiaEntitySpawner: PlayerBestiaEntitySpawner,
   private val itemStats: ItemStatCatalog,
   private val guildMemberships: GuildMemberships,
@@ -281,7 +281,7 @@ class MasterEntitySpawner(
       // an empty location panel for a frame after every login. `clock.gd`'s replay problem in reverse:
       // there the message arrives before the HUD, here the HUD would arrive before the message.
       val spawn = master.currentPosition
-      add(id, Place(placeNames.resolve(spawn.x, spawn.y)))
+      add(id, Place(places.at(spawn.x, spawn.y)))
       add(id, GuildMemberBeacon())
       add(id, PartyMemberBeacon())
 

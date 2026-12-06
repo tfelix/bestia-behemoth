@@ -1,6 +1,7 @@
 package net.bestia.zone.world.stream
 
 import io.github.oshai.kotlinlogging.KotlinLogging
+import net.bestia.worldgen.bio.Biome
 import net.bestia.worldgen.core.ChunkColumnSource
 import net.bestia.worldgen.core.ChunkPos
 import net.bestia.worldgen.core.ColumnHeights
@@ -801,7 +802,19 @@ class ChunkService(
       encoding = ChunkDataSMSG.Encoding.RLE_V2,
       compression = payload.compression,
       payload = payload.payload,
-      baseHash = payload.baseHash
+      baseHash = payload.baseHash,
+      biome = biomeOf(payload.chunk)
+    )
+  }
+
+  /** The biome at the centre of [chunk]'s column: one answer per column, so the frayed edges stay on the server. */
+  private fun biomeOf(chunk: ChunkPos): Biome {
+    val config = worldService.config
+    val centre = config.chunkSize / 2.0
+
+    return worldService.generated.materializer.surface.biomeAt(
+      (chunk.x * config.chunkSize + centre) * config.voxelSize,
+      (chunk.y * config.chunkSize + centre) * config.voxelSize
     )
   }
 
