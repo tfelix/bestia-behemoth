@@ -3311,7 +3311,6 @@ skills:
       [i]Head down, legs pumping, the creature throws its weight forward and bowls into its foe.[/i]
 
       Physical attack for 130% ATK.
-      Misses and crits like a normal attack.
 
   - id: 2005
     identifier: headbutt
@@ -3333,7 +3332,6 @@ skills:
 
       Rushes up to 3 tiles to the target first.
       Physical attack for 130% ATK.
-      Misses and crits like a normal attack.
 
   - id: 2006
     identifier: pounce
@@ -3360,7 +3358,6 @@ skills:
 
       Leaps up to 5 tiles to the target first.
       Physical attack for 100% ATK.
-      Misses and crits like a normal attack.
       The hit has a 30% chance to inflict Stunned for 1.5 s.
       The same chance applies to every foe within 1 tile of the landing.
 
@@ -3383,7 +3380,6 @@ skills:
       [i]Never stand downhill of a laden pack beast that has lost its temper. — Teamster Hobb Gale, Advice for the Caravan Road[/i]
 
       Physical attack for 130% ATK.
-      Misses and crits like a normal attack.
       Damage × √((body weight + carried load in kg) / 60), between × 0.5 and × 3.
 
   - id: 2008
@@ -3406,7 +3402,6 @@ skills:
       [i]Claws, hooves and tail flail in a frenzy, landing blow after blow before the target can find its footing.[/i]
 
       Physical attack that hits 5 times, each for 35% ATK.
-      Misses and crits like a normal attack.
 
   - id: 2009
     identifier: ram
@@ -3429,7 +3424,6 @@ skills:
 
       Rushes up to 10 tiles to the target first.
       Physical attack for 200% ATK.
-      Misses and crits like a normal attack.
       +10% damage per tile rushed.
 
   - id: 2010
@@ -3449,7 +3443,6 @@ skills:
       [i]Bone grinds on bone as the blow comes down, and whatever it strikes buckles rather than breaks clean.[/i]
 
       Physical attack for 200% ATK.
-      Misses and crits like a normal attack.
 
   - id: 2011
     identifier: hammer_blow
@@ -3468,7 +3461,6 @@ skills:
       [i]Rearing up to its full height, it drops onto the target with a ringing thud, like iron struck on an anvil.[/i]
 
       Physical attack for 200% ATK.
-      Misses and crits like a normal attack.
 
   - id: 2012
     identifier: savage_maul
@@ -3487,7 +3479,6 @@ skills:
       [i]Jaws lock, claws dig in, and the beast shakes its prey like a hound with a rag.[/i]
 
       Physical attack for 200% ATK.
-      Misses and crits like a normal attack.
 
   - id: 2013
     identifier: rampage
@@ -3506,7 +3497,6 @@ skills:
       [i]Bellowing, it charges blind and straight, and anything in its way ends up beneath its feet.[/i]
 
       Physical attack for 200% ATK.
-      Misses and crits like a normal attack.
 
   - id: 2014
     identifier: skull_breaker
@@ -3530,7 +3520,6 @@ skills:
       [i]One sharp crack to the crown, and the target's eyes roll back while it sways on its feet.[/i]
 
       Physical attack for 200% ATK.
-      Misses and crits like a normal attack.
       The hit has a 70% chance to inflict Stunned for 2.5 s.
 
   - id: 2015
@@ -3552,7 +3541,6 @@ skills:
       [i]Mountains seem to move behind this single blow; the target is lifted off its feet and hurled away.[/i]
 
       Physical attack for 200% ATK.
-      Misses and crits like a normal attack.
       Pushes the target up to 3 tiles away.
 
   - id: 2016
@@ -3574,7 +3562,6 @@ skills:
       [i]Plink. A small stone bounces off a brow, and the chant on the caster's lips stumbles into silence.[/i]
 
       Physical attack for 140% ATK.
-      Misses and crits like a normal attack.
       30% chance to interrupt the target's cast.
 
   - id: 2017
@@ -3596,7 +3583,6 @@ skills:
       [i]It will wait an hour for the one clean opening, then send a single quill there, and only there. — Huntress Mara Venn, On the Habits of Spined Beasts[/i]
 
       Physical attack for 140% ATK.
-      Misses and crits like a normal attack.
       20% more likely to crit.
 
   - id: 2018
@@ -3619,7 +3605,6 @@ skills:
       [i]Bristling with a rattle, it shakes loose a quick flurry of spines that patter against its target.[/i]
 
       Physical attack that hits 2 to 3 times, each for 60% ATK.
-      Misses and crits like a normal attack.
 
   - id: 2019
     identifier: piercing_spike
@@ -3640,7 +3625,6 @@ skills:
       [i]Hard as horn and polished smooth, the spike punches through mail and leather as though they were cloth.[/i]
 
       Physical attack for 140% ATK.
-      Misses and crits like a normal attack.
       Ignores DEF.
 
   - id: 2020
@@ -3664,7 +3648,6 @@ skills:
       [i]Dozens of hooked darts hiss through the air; those that bite in tear free only with a gush of blood.[/i]
 
       Physical attack for 140% ATK.
-      Misses and crits like a normal attack.
       The hit has a 15% chance to inflict Bleeding for 30 s.
 
   - id: 2021
@@ -3684,7 +3667,6 @@ skills:
       [i]Thorns long as daggers fan out in a deadly crown, each one finding its mark.[/i]
 
       Physical attack for 140% ATK.
-      Misses and crits like a normal attack.
 
   - id: 2022
     identifier: bleeding_wound
@@ -3707,7 +3689,6 @@ skills:
       [i]The cut is not deep, but it will not close. Every step the quarry takes leaves a redder trail. — Tracker Ennis Holt, Signs Along the Game Path[/i]
 
       Physical attack for 100% ATK.
-      Misses and crits like a normal attack.
       The hit has an 80% chance to inflict Bleeding for 30 s.
 
   - id: 2023
@@ -3732,7 +3713,6 @@ skills:
 
       Centred on itself.
       Magic damage of (BaseLv / 4 + INT + MATK) × 0.7 to every foe in the area.
-      Neither MDEF nor the target's element reduces it.
       Each hit pushes the foe up to 3 tiles away from the centre.
 
   - id: 2024
@@ -3755,7 +3735,6 @@ skills:
       [i]It falls like warm rain and burns like lye, and afterwards your head is clearer than before. — Magister Coll Rheme, Letters from the Shattered Plain[/i]
 
       Magic damage of (BaseLv / 4 + INT + MATK) × 0.7 to every foe in the area.
-      Neither MDEF nor the target's element reduces it.
       Everyone in the area, foe and friend alike, regains 3% of their max mana each time it strikes.
 
   - id: 2025
@@ -3774,7 +3753,7 @@ skills:
     description: |-
       [i]Sparks gather on its tongue and leave in a thin, hissing streak too quick for the eye to follow.[/i]
 
-      Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.
+      Magic attack for (BaseLv / 4 + INT + MATK).
 
   - id: 2026
     identifier: flame_fang
@@ -3793,7 +3772,6 @@ skills:
       [i]Its teeth glow like coals in a forge, and where they close, the flesh hisses and smokes.[/i]
 
       Physical attack for 130% ATK.
-      Misses and crits like a normal attack.
 
   - id: 2027
     identifier: burning_ground
@@ -3817,7 +3795,6 @@ skills:
       [i]Flames lick up from the cracked earth and spread in a crackling carpet; anyone who lingers soon smells their own singed hair.[/i]
 
       Leaves a patch that hits every foe in it every 1.2 s for 9.6 s (8 times), each for (BaseLv / 8 + INT / 2 + MATK / 4) damage.
-      Neither MDEF nor the target's element reduces it.
       Sets the grass under the patch alight.
       Each hit has a 3% chance to inflict Burning for 8 s.
 
@@ -3841,7 +3818,6 @@ skills:
       [i]Roaring as it flies, the sphere of flame bursts in a gout of heat and scatters embers across the ground.[/i]
 
       Magic damage of (BaseLv / 4 + INT + MATK) × 0.7 to every foe in the area.
-      Neither MDEF nor the target's element reduces it.
       35% chance to set the ground alight at the centre.
 
   - id: 2029
@@ -3861,7 +3837,6 @@ skills:
       [i]Wreathed in fire from snout to tail, it hurtles forward like a burning log rolling downhill.[/i]
 
       Physical attack for 200% ATK.
-      Misses and crits like a normal attack.
 
   - id: 2030
     identifier: searing_ray
@@ -3881,7 +3856,7 @@ skills:
     description: |-
       [i]So bright it leaves a line burned into the eye, the ray slips past every ward as if none were raised.[/i]
 
-      Magic attack for (BaseLv / 4 + INT + MATK), weighed by element, ignoring MDEF.
+      Magic attack for (BaseLv / 4 + INT + MATK), ignoring MDEF.
 
   - id: 2031
     identifier: inferno
@@ -3903,7 +3878,7 @@ skills:
     description: |-
       [i]Swaying with eyes shut, the caster calls the fire down, and column after column of flame crashes into the earth.[/i]
 
-      Magic attack for (BaseLv / 4 + INT + MATK) × 2.5, weighed by element and reduced by MDEF.
+      Magic attack for (BaseLv / 4 + INT + MATK) × 2.5.
       Then stands channelling for 4 s.
 
   - id: 2032
@@ -3922,7 +3897,7 @@ skills:
     description: |-
       [i]Frost crackles in the air as a jagged sliver of ice forms and whistles toward its mark.[/i]
 
-      Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.
+      Magic attack for (BaseLv / 4 + INT + MATK).
 
   - id: 2033
     identifier: water_jet
@@ -3947,7 +3922,6 @@ skills:
       [i]With cheeks puffed like a river toad, it spits a hard stream that leaves the target sodden and sluggish.[/i]
 
       Physical attack for 140% ATK.
-      Misses and crits like a normal attack.
       The hit has a 35% chance to inflict Slowed for 2 s (movement speed -30%).
 
   - id: 2034
@@ -3967,7 +3941,6 @@ skills:
       [i]Rime spreads from the tooth marks, and the bitten limb goes white and numb.[/i]
 
       Physical attack for 130% ATK.
-      Misses and crits like a normal attack.
 
   - id: 2035
     identifier: frost_breath
@@ -3987,7 +3960,6 @@ skills:
       [i]Its breath streams out in a pale fan, and grass, armour and beard all turn white with frost.[/i]
 
       Magic damage of (BaseLv / 4 + INT + MATK) × 0.7 to every foe in the area.
-      Neither MDEF nor the target's element reduces it.
 
   - id: 2036
     identifier: chilling_mist
@@ -4011,7 +3983,6 @@ skills:
       [i]Grey fog creeps in at ankle height, and those who wade through it feel the cold climb toward their hearts.[/i]
 
       Leaves a patch that hits every foe in it every 1.2 s for 9.6 s (8 times), each for (BaseLv / 8 + INT / 2 + MATK / 4) damage.
-      Neither MDEF nor the target's element reduces it.
       Each hit has an 8% chance to inflict Frozen for 4 s.
 
   - id: 2037
@@ -4031,7 +4002,6 @@ skills:
       [i]Water swells around its body and comes down with the boom of surf on a sea cliff.[/i]
 
       Physical attack for 200% ATK.
-      Misses and crits like a normal attack.
 
   - id: 2038
     identifier: hailstone
@@ -4049,7 +4019,7 @@ skills:
     description: |-
       [i]Out of a clear sky drops a lump of ice the size of a fist, and the thud is followed by chattering teeth.[/i]
 
-      Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.
+      Magic attack for (BaseLv / 4 + INT + MATK).
 
   - id: 2039
     identifier: torrent
@@ -4067,7 +4037,7 @@ skills:
     description: |-
       [i]Like a dam bursting, a roaring flood of water slams into the target and nearly drags it off its feet.[/i]
 
-      Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.
+      Magic attack for (BaseLv / 4 + INT + MATK).
 
   - id: 2040
     identifier: blizzard
@@ -4088,7 +4058,7 @@ skills:
     description: |-
       [i]Snow and ice whirl up into a howling white wall, and for as long as the caster holds firm, nothing inside can see its own hand.[/i]
 
-      Magic attack for (BaseLv / 4 + INT + MATK) × 2.5, weighed by element and reduced by MDEF.
+      Magic attack for (BaseLv / 4 + INT + MATK) × 2.5.
       Then stands channelling for 4 s.
 
   - id: 2041
@@ -4107,7 +4077,7 @@ skills:
     description: |-
       [i]Grit trembles at its feet, then a splinter of stone bursts from the soil and flies straight and true.[/i]
 
-      Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.
+      Magic attack for (BaseLv / 4 + INT + MATK).
 
   - id: 2042
     identifier: rock_throw
@@ -4126,7 +4096,6 @@ skills:
       [i]Clods and roots still cling to the rock it rips from the ground and hurls with a grunt.[/i]
 
       Physical attack for 140% ATK.
-      Misses and crits like a normal attack.
 
   - id: 2043
     identifier: stone_fist
@@ -4145,7 +4114,6 @@ skills:
       [i]Grey stone creeps over fist or hoof in an instant, and the blow lands with the weight of a quarry block.[/i]
 
       Physical attack for 130% ATK.
-      Misses and crits like a normal attack.
 
   - id: 2044
     identifier: sand_tomb
@@ -4170,7 +4138,6 @@ skills:
       [i]The dunes do not bury a careless traveller all at once. They hold the feet first, and then they wait. — Guide Asra Toumi, Crossing the Red Waste[/i]
 
       Leaves a patch that hits every foe in it every 1.2 s for 9.6 s (8 times), each for (BaseLv / 8 + INT / 2 + MATK / 4) damage.
-      Neither MDEF nor the target's element reduces it.
       Each hit has a 3% chance to inflict Immobilized for 3 s.
 
   - id: 2045
@@ -4199,7 +4166,6 @@ skills:
 
       Centred on itself.
       Magic damage of (BaseLv / 4 + INT + MATK) × 0.7 to every foe in the area.
-      Neither MDEF nor the target's element reduces it.
       Each hit inflicts Slowed for 3 s (movement speed -50%).
 
   - id: 2046
@@ -4219,7 +4185,6 @@ skills:
       [i]Whether it heaves up a boulder or curls into one, the result is the same: a crash, a cloud of dust, and a crater.[/i]
 
       Physical attack for 200% ATK.
-      Misses and crits like a normal attack.
 
   - id: 2047
     identifier: stone_lance
@@ -4242,7 +4207,7 @@ skills:
     description: |-
       [i]A spear of rock thrusts up at a slant from the ground, skewering the target and holding it fast.[/i]
 
-      Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.
+      Magic attack for (BaseLv / 4 + INT + MATK).
       The hit has a 35% chance to inflict Immobilized for 3 s.
 
   - id: 2048
@@ -4261,7 +4226,7 @@ skills:
     description: |-
       [i]With a groan from deep below, the earth splits wide, and what stood on it tumbles into the dark.[/i]
 
-      Magic attack for (BaseLv / 4 + INT + MATK) × 2.5, weighed by element and reduced by MDEF.
+      Magic attack for (BaseLv / 4 + INT + MATK) × 2.5.
 
   - id: 2049
     identifier: shock
@@ -4279,7 +4244,7 @@ skills:
     description: |-
       [i]Fur bristles, there is a sharp snap, and a thin blue arc leaps across to its foe.[/i]
 
-      Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.
+      Magic attack for (BaseLv / 4 + INT + MATK).
 
   - id: 2050
     identifier: wind_cutter
@@ -4298,7 +4263,6 @@ skills:
       [i]A flick of the wing sends a crescent of air whistling outward, sharp enough to shave bark.[/i]
 
       Physical attack for 140% ATK.
-      Misses and crits like a normal attack.
 
   - id: 2051
     identifier: wing_buffet
@@ -4317,7 +4281,6 @@ skills:
       [i]Great wings beat down once, twice, and the gust strikes like an open hand.[/i]
 
       Physical attack for 130% ATK.
-      Misses and crits like a normal attack.
 
   - id: 2052
     identifier: static_field
@@ -4337,7 +4300,6 @@ skills:
       [i]Hair stands on end and the air tastes of copper. Then the sparks start, and they do not stop. — Stormwatcher Bren Ascot, Logbook of the High Pass[/i]
 
       Leaves a patch that hits every foe in it every 1.2 s for 9.6 s (8 times), each for (BaseLv / 8 + INT / 2 + MATK / 4) damage.
-      Neither MDEF nor the target's element reduces it.
 
   - id: 2053
     identifier: cyclone
@@ -4357,7 +4319,6 @@ skills:
       [i]Leaves, dust and foes alike are caught up in a spinning funnel and tossed about like straw.[/i]
 
       Magic damage of (BaseLv / 4 + INT + MATK) × 0.7 to every foe in the area.
-      Neither MDEF nor the target's element reduces it.
 
   - id: 2054
     identifier: tempest_dive
@@ -4376,7 +4337,6 @@ skills:
       [i]High overhead it folds its wings and drops, riding a screaming gale straight down onto its prey.[/i]
 
       Physical attack for 200% ATK.
-      Misses and crits like a normal attack.
 
   - id: 2055
     identifier: chain_lightning
@@ -4397,7 +4357,7 @@ skills:
     description: |-
       [i]Crackling white, the bolt strikes and then forks onward, leaping from one foe to the next in a single blinding heartbeat.[/i]
 
-      Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.
+      Magic attack for (BaseLv / 4 + INT + MATK).
       Then jumps to up to 2 more foes, each the nearest one in sight within 4 tiles of the last, for 80% of the damage before.
 
   - id: 2056
@@ -4419,7 +4379,7 @@ skills:
     description: |-
       [i]Unleashed, the storm will not stay; it wanders off across the land, ripping up turf and flinging everything it touches.[/i]
 
-      Magic attack for (BaseLv / 4 + INT + MATK) × 2.5, weighed by element and reduced by MDEF.
+      Magic attack for (BaseLv / 4 + INT + MATK) × 2.5.
 
   - id: 2057
     identifier: venom_spit
@@ -4442,7 +4402,6 @@ skills:
       [i]Rearing back with a hiss, it spits a glob of venom aimed squarely at the eyes.[/i]
 
       Physical attack for 140% ATK.
-      Misses and crits like a normal attack.
       The hit has a 35% chance to inflict Blind for 10 s.
 
   - id: 2058
@@ -4466,7 +4425,6 @@ skills:
       [i]Quick as a wasp, the stinger darts in and out, leaving a tiny red mark that soon begins to throb.[/i]
 
       Physical attack for 130% ATK.
-      Misses and crits like a normal attack.
       The hit has a 15% chance to inflict Poisoned for 30 s.
 
   - id: 2059
@@ -4489,7 +4447,7 @@ skills:
     description: |-
       [i]Sickly green and dripping, the bolt splashes against its target and sizzles where it lands.[/i]
 
-      Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.
+      Magic attack for (BaseLv / 4 + INT + MATK).
       The hit has a 35% chance to inflict Poisoned for 30 s.
 
   - id: 2060
@@ -4514,7 +4472,6 @@ skills:
       [i]Yellow-green gas seeps out and hangs low and heavy, stinking of rot and bitter almonds.[/i]
 
       Leaves a patch that hits every foe in it every 1.2 s for 9.6 s (8 times), each for (BaseLv / 8 + INT / 2 + MATK / 4) damage.
-      Neither MDEF nor the target's element reduces it.
       Each hit has a 3% chance to inflict Poisoned for 30 s.
 
   - id: 2061
@@ -4538,7 +4495,6 @@ skills:
       [i]Venom beads on its claws like dew, and every gash they open turns dark and swollen.[/i]
 
       Physical attack for 200% ATK.
-      Misses and crits like a normal attack.
       The hit has a 70% chance to inflict Poisoned for 30 s.
 
   - id: 2062
@@ -4565,7 +4521,6 @@ skills:
 
       Centred on itself.
       Magic damage of (BaseLv / 4 + INT + MATK) × 0.7 to every foe in the area.
-      Neither MDEF nor the target's element reduces it.
       Each hit has a 70% chance to inflict Poisoned for 30 s.
 
   - id: 2063
@@ -4584,7 +4539,7 @@ skills:
     description: |-
       [i]Steaming and hissing, the stream of acid eats pits into metal and blisters the skin beneath.[/i]
 
-      Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.
+      Magic attack for (BaseLv / 4 + INT + MATK).
 
   - id: 2064
     identifier: pestilence
@@ -4606,7 +4561,7 @@ skills:
     description: |-
       [i]In the valley the birds fell silent first, then the flies came, and then no one went there at all. — Anonymous chronicle of the Grey Year[/i]
 
-      Magic attack for (BaseLv / 4 + INT + MATK) × 2.5, weighed by element and reduced by MDEF.
+      Magic attack for (BaseLv / 4 + INT + MATK) × 2.5.
       The hit has a 70% chance to inflict Poisoned for 30 s.
 
   - id: 2065
@@ -4625,7 +4580,7 @@ skills:
     description: |-
       [i]All the light around seems to gather into one point, then lances out in a beam hot enough to scorch.[/i]
 
-      Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.
+      Magic attack for (BaseLv / 4 + INT + MATK).
 
   - id: 2066
     identifier: smite
@@ -4644,7 +4599,6 @@ skills:
       [i]Its strike flashes with pale holy light, and creatures of the dark flinch away before it even lands.[/i]
 
       Physical attack for 130% ATK.
-      Misses and crits like a normal attack.
 
   - id: 2067
     identifier: hallowed_ground
@@ -4673,7 +4627,6 @@ skills:
       [i]Faint runes of light trace themselves into the soil; the living feel only warmth, but the dead begin to smoulder.[/i]
 
       Leaves a patch that hits every foe in it every 1.2 s for 9.6 s (8 times), each for (BaseLv / 8 + INT / 2 + MATK / 4) damage.
-      Neither MDEF nor the target's element reduces it.
       Each hit has a 20% chance to inflict Burning for 8 s.
       It touches only creatures of kind Undead or Demon, or of element Undead.
 
@@ -4694,7 +4647,6 @@ skills:
       [i]There is no appeal once the blow has been raised. It falls, and the matter is settled. — Abbess Cerin Vael, Sermons at the Dawn Gate[/i]
 
       Physical attack for 200% ATK.
-      Misses and crits like a normal attack.
 
   - id: 2069
     identifier: divine_nova
@@ -4714,7 +4666,6 @@ skills:
       [i]Light swells in its chest until it cannot be held, then bursts outward in a blazing ring.[/i]
 
       Magic damage of (BaseLv / 4 + INT + MATK) × 0.7 to every foe in the area.
-      Neither MDEF nor the target's element reduces it.
 
   - id: 2070
     identifier: purifying_ray
@@ -4732,7 +4683,7 @@ skills:
     description: |-
       [i]Clean, cold light pours from it in a straight line, and the undead it touches crumble like ash in the wind.[/i]
 
-      Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.
+      Magic attack for (BaseLv / 4 + INT + MATK).
 
   - id: 2071
     identifier: pillar_of_dawn
@@ -4750,7 +4701,7 @@ skills:
     description: |-
       [i]As if the sun rose in a single spot, a column of blinding light tears upward from the earth and scorches everything within it.[/i]
 
-      Magic attack for (BaseLv / 4 + INT + MATK) × 2.5, weighed by element and reduced by MDEF.
+      Magic attack for (BaseLv / 4 + INT + MATK) × 2.5.
 
   - id: 2072
     identifier: shadow_bolt
@@ -4768,7 +4719,7 @@ skills:
     description: |-
       [i]Writhing like smoke with a will of its own, the dark bolt strikes and leaves a chill that goes deeper than the skin.[/i]
 
-      Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.
+      Magic attack for (BaseLv / 4 + INT + MATK).
 
   - id: 2073
     identifier: shadow_rake
@@ -4787,7 +4738,6 @@ skills:
       [i]Claws of solid shadow sprout from its paws and rake across the target, leaving welts that look burned by frost.[/i]
 
       Physical attack for 130% ATK.
-      Misses and crits like a normal attack.
 
   - id: 2074
     identifier: creeping_dark
@@ -4807,7 +4757,6 @@ skills:
       [i]Ink-black darkness spills across the ground like a spreading pool, and whatever stands in it feels something gnawing at its heels.[/i]
 
       Leaves a patch that hits every foe in it every 1.2 s for 9.6 s (8 times), each for (BaseLv / 8 + INT / 2 + MATK / 4) damage.
-      Neither MDEF nor the target's element reduces it.
 
   - id: 2075
     identifier: umbral_wave
@@ -4827,7 +4776,6 @@ skills:
       [i]Torches gutter and colours drain away as a rolling wave of dark sweeps outward over everything nearby.[/i]
 
       Magic damage of (BaseLv / 4 + INT + MATK) × 0.7 to every foe in the area.
-      Neither MDEF nor the target's element reduces it.
 
   - id: 2076
     identifier: eclipse_strike
@@ -4846,7 +4794,6 @@ skills:
       [i]Suddenly the sky goes black, as though the sun had been swallowed, and out of that darkness the blow arrives.[/i]
 
       Physical attack for 200% ATK.
-      Misses and crits like a normal attack.
 
   - id: 2077
     identifier: abyssal_lance
@@ -4864,7 +4811,7 @@ skills:
     description: |-
       [i]From a crack in the air it draws a spear of utter blackness, cold with the breath of some bottomless place.[/i]
 
-      Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.
+      Magic attack for (BaseLv / 4 + INT + MATK).
 
   - id: 2078
     identifier: endless_night
@@ -4887,7 +4834,7 @@ skills:
     description: |-
       [i]Stars vanish, the moon goes out, and within the darkness unseen things tear at anyone who stumbles blindly through it.[/i]
 
-      Magic attack for (BaseLv / 4 + INT + MATK) × 2.5, weighed by element and reduced by MDEF.
+      Magic attack for (BaseLv / 4 + INT + MATK) × 2.5.
       The hit has a 30% chance to inflict Blind for 10 s.
 
   - id: 2079
@@ -4906,7 +4853,7 @@ skills:
     description: |-
       [i]A pale flicker of spirit tears loose and passes through plate and mail as if through mist, striking what lies beneath.[/i]
 
-      Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.
+      Magic attack for (BaseLv / 4 + INT + MATK).
 
   - id: 2080
     identifier: spectral_touch
@@ -4925,7 +4872,6 @@ skills:
       [i]Feeling it is like grave-cold water poured down the spine. You turn, and there is no one there. — Beast-tamer Odo Fenwick, Notes on Unquiet Companions[/i]
 
       Physical attack for 130% ATK.
-      Misses and crits like a normal attack.
 
   - id: 2081
     identifier: haunt
@@ -4945,7 +4891,6 @@ skills:
       [i]Whispers rise from nowhere, cold fingers brush the neck, and thin grey shapes claw at every living thing that lingers.[/i]
 
       Leaves a patch that hits every foe in it every 1.2 s for 9.6 s (8 times), each for (BaseLv / 8 + INT / 2 + MATK / 4) damage.
-      Neither MDEF nor the target's element reduces it.
 
   - id: 2082
     identifier: spirit_burst
@@ -4965,7 +4910,6 @@ skills:
       [i]Pale light swells around the bestia until it bursts, and for a breath everyone close by hears a chorus of whispering voices.[/i]
 
       Magic damage of (BaseLv / 4 + INT + MATK) × 0.7 to every foe in the area.
-      Neither MDEF nor the target's element reduces it.
 
   - id: 2083
     identifier: phantom_rush
@@ -4984,7 +4928,6 @@ skills:
       [i]It charges straight through its prey like mist through a fence, leaving a chill deep in the bones where no bruise will ever show.[/i]
 
       Physical attack for 200% ATK.
-      Misses and crits like a normal attack.
 
   - id: 2084
     identifier: soul_rend
@@ -5002,7 +4945,7 @@ skills:
     description: |-
       [i]Ghostly talons rake not the flesh but something beneath it, and the victim feels its magic seep out through the wound.[/i]
 
-      Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.
+      Magic attack for (BaseLv / 4 + INT + MATK).
 
   - id: 2085
     identifier: soul_harvest
@@ -5022,7 +4965,7 @@ skills:
     description: |-
       [i]Faint threads of light rise from every living thing nearby and wind back into the bestia, which grows brighter as they grow dim.[/i]
 
-      Magic attack for (BaseLv / 4 + INT + MATK) × 2.5, weighed by element and reduced by MDEF.
+      Magic attack for (BaseLv / 4 + INT + MATK) × 2.5.
       Heals itself for 30% of the damage dealt.
 
   - id: 2086
@@ -5042,7 +4985,6 @@ skills:
       [i]With a dry crack it snaps a sliver from its own ribs and hurls it, edge first.[/i]
 
       Physical attack for 140% ATK.
-      Misses and crits like a normal attack.
 
   - id: 2087
     identifier: rotting_grasp
@@ -5065,7 +5007,6 @@ skills:
       [i]Cold fingers close around the arm, slick with grave mould; such scratches have a way of turning green by morning.[/i]
 
       Physical attack for 130% ATK.
-      Misses and crits like a normal attack.
       The hit has a 10% chance to inflict Poisoned for 30 s.
 
   - id: 2088
@@ -5084,7 +5025,7 @@ skills:
     description: |-
       [i]Grey-green light lances out, and the grass curls brown along its path.[/i]
 
-      Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.
+      Magic attack for (BaseLv / 4 + INT + MATK).
 
   - id: 2089
     identifier: blight
@@ -5108,7 +5049,6 @@ skills:
       [i]Where the dead have lain too long, nothing green takes root, and even a healer's touch comes up short. — Brother Aldric Venn, On the Barren Acres[/i]
 
       Leaves a patch that hits every foe in it every 1.2 s for 9.6 s (8 times), each for (BaseLv / 8 + INT / 2 + MATK / 4) damage.
-      Neither MDEF nor the target's element reduces it.
       Each hit has an 8% chance to inflict Sick for 20 s.
 
   - id: 2090
@@ -5128,7 +5068,6 @@ skills:
       [i]Bones fused into a crude club come down with a sound like a slammed coffin lid.[/i]
 
       Physical attack for 200% ATK.
-      Misses and crits like a normal attack.
 
   - id: 2091
     identifier: drain_life
@@ -5146,7 +5085,7 @@ skills:
     description: |-
       [i]Its victim's pulse slows to match its own, and every lost beat flows across the gap between them.[/i]
 
-      Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.
+      Magic attack for (BaseLv / 4 + INT + MATK).
 
   - id: 2092
     identifier: grave_tide
@@ -5164,7 +5103,7 @@ skills:
     description: |-
       [i]Skeletal hands claw up through the earth in a rolling wave, seize every ankle they find and sink back with whatever they can hold.[/i]
 
-      Magic attack for (BaseLv / 4 + INT + MATK) × 2.5, weighed by element and reduced by MDEF.
+      Magic attack for (BaseLv / 4 + INT + MATK) × 2.5.
 
   - id: 2093
     identifier: lick_wounds
@@ -5450,7 +5389,6 @@ skills:
       [i]Ground softens, bubbles and gives way to sucking black mud that pulls at every boot.[/i]
 
       Lays a zone for 10 s that keeps Quagmire on every foe inside: DEX and AGI halved, movement speed -30%, ends Swiftness and Tailwind.
-      It ends 2 s after leaving the zone.
 
   - id: 2107
     identifier: stone_curse
@@ -5542,7 +5480,7 @@ skills:
     description: |-
       [i]A sliver of ice skims along the ground and bursts against its target, sealing it in a shell of rime.[/i]
 
-      Magic attack for (BaseLv / 4 + INT + MATK) × 0.6, weighed by element and reduced by MDEF.
+      Magic attack for (BaseLv / 4 + INT + MATK) × 0.6.
       The hit has a 50% chance to inflict Frozen for 4 s.
 
   - id: 2111
@@ -5569,7 +5507,6 @@ skills:
 
       Centred on itself.
       Magic damage of (BaseLv / 4 + INT + MATK) × 0.5 to every foe in the area.
-      Neither MDEF nor the target's element reduces it.
       Each hit has a 30% chance to inflict Frozen for 4 s.
 
   - id: 2112
@@ -5589,7 +5526,7 @@ skills:
       [i]Light pours from the bestia in one unbearable flash; what should have stayed buried either crumbles to dust or burns where it stands.[/i]
 
       Only on the Undead, by kind or element.
-      9% chance to destroy a target that is no boss outright, otherwise a magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.
+      9% chance to destroy a target that is no boss outright, otherwise a magic attack for (BaseLv / 4 + INT + MATK).
 
   - id: 2113
     identifier: great_exorcism
@@ -5621,7 +5558,6 @@ skills:
       [i]Pillar after pillar of white fire falls on the hallowed ground, and only the restless dead and the demon-born scream beneath it.[/i]
 
       Magic damage of (BaseLv / 4 + INT + MATK) × 1.2 to every foe in the area.
-      Neither MDEF nor the target's element reduces it.
       Then channels for 3 s and strikes again every second (3 times).
       It touches only creatures of kind Undead or Demon, or of element Ghost or Undead.
       Uses up 1 Mana Crystal, but only when a player's bestia casts it.
@@ -5980,7 +5916,6 @@ skills:
       [i]Up springs a howling wall of wind, and arrows loosed into it tumble aside like dry leaves.[/i]
 
       Lays a zone for 10 s that keeps Sheltered on every friend inside: every ranged physical hit on it misses.
-      It ends 2 s after leaving the zone.
 
   - id: 2132
     identifier: bewilder
@@ -6079,7 +6014,6 @@ skills:
       [i]Hissing acid drips from its claws, leaving leather blistered and iron flaking with rust.[/i]
 
       Physical attack for 130% ATK.
-      Misses and crits like a normal attack.
       The hit wears 15% of the max durability off the target's weapon and armor.
 
   - id: 2137
