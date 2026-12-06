@@ -1,9 +1,28 @@
 package net.bestia.zone.structure.prefab
 
-/** What a spot inside a building is for, so the people living and working there know where to stand. */
+/**
+ * What a spot inside a building is for, so the people living and working there know where to stand, and the
+ * temple knows where its furnishings go.
+ */
 enum class AnchorKind {
   BED,
   COUNTER,
   WORK,
   HEARTH,
+  ALTAR,
+  IDOL,
+  BRAZIER,
+  PEW,
+  OFFERING,
+  BANNER;
+
+  /** A temple's furnishing, drawn as a prop of its own. */
+  val isFurnishing: Boolean
+    get() {
+      return this in FURNISHINGS
+    }
+
+  private companion object {
+    val FURNISHINGS = setOf(ALTAR, IDOL, BRAZIER, PEW, OFFERING, BANNER)
+  }
 }

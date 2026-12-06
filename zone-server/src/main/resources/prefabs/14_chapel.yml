@@ -21,3 +21,13 @@ pieces:
 
 anchors:
   - { kind: COUNTER, x: 6, y: 7 }
+  # The nave: the god's altar and idol at the far end, facing the pews and the door.
+  - { kind: ALTAR, x: 4, y: 6, facing: 1 }
+  - { kind: IDOL, x: 4, y: 8, facing: 1 }
+  - { kind: BRAZIER, x: 2, y: 7 }
+  - { kind: BRAZIER, x: 8, y: 7 }
+  - { kind: OFFERING, x: 6, y: 5 }
+  - { kind: PEW, x: 2, y: 3, facing: 3 }
+  - { kind: PEW, x: 8, y: 3, facing: 3 }
+  - { kind: BANNER, x: 1, y: 5, facing: 0 }
+  - { kind: BANNER, x: 10, y: 5, facing: 2 }

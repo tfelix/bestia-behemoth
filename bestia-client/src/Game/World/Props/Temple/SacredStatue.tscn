@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="stone"]
+albedo_color = Color(0.70, 0.68, 0.64, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="plinth"]
+material = SubResource("stone")
+size = Vector3(1.4, 0.8, 1.4)
+
+[sub_resource type="BoxMesh" id="body"]
+material = SubResource("stone")
+size = Vector3(1.4, 0.8, 0.7)
+
+[sub_resource type="BoxMesh" id="head"]
+material = SubResource("stone")
+size = Vector3(0.5, 0.5, 0.5)
+
+[node name="SacredStatue" type="Node3D"]
+
+[node name="Plinth" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+mesh = SubResource("plinth")
+
+[node name="Body" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+mesh = SubResource("body")
+
+[node name="Head" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 2.0, 0)
+mesh = SubResource("head")
+

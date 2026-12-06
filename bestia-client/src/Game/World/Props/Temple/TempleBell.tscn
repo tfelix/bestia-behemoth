@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="wood"]
+albedo_color = Color(0.46, 0.32, 0.20, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="bronze"]
+albedo_color = Color(0.62, 0.44, 0.22, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="post"]
+material = SubResource("wood")
+size = Vector3(0.15, 2.8, 0.15)
+
+[sub_resource type="BoxMesh" id="beam"]
+material = SubResource("wood")
+size = Vector3(0.2, 0.15, 1.5)
+
+[sub_resource type="CylinderMesh" id="bell"]
+material = SubResource("bronze")
+top_radius = 0.2
+bottom_radius = 0.4
+height = 0.6
+
+[node name="TempleBell" type="Node3D"]
+
+[node name="PostLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, -0.6)
+mesh = SubResource("post")
+
+[node name="PostRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0.6)
+mesh = SubResource("post")
+
+[node name="Beam" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.87, 0)
+mesh = SubResource("beam")
+
+[node name="Bell" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, 0)
+mesh = SubResource("bell")
+

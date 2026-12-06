@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="wood"]
+albedo_color = Color(0.46, 0.32, 0.20, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="seat"]
+material = SubResource("wood")
+size = Vector3(0.5, 0.1, 2.4)
+
+[sub_resource type="BoxMesh" id="back"]
+material = SubResource("wood")
+size = Vector3(0.1, 0.5, 2.4)
+
+[node name="TemplePew" type="Node3D"]
+
+[node name="Seat" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+mesh = SubResource("seat")
+
+[node name="Back" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 0.75, 0)
+mesh = SubResource("back")
+

@@ -62,6 +62,19 @@ class BuildingPrefabCatalogueTest {
   }
 
   @Test
+  fun `a temple without its idol, or with a pew in the wall, is caught`() {
+    val temple = catalogue.of(TEMPLE)
+    val idol = temple.anchors.first { it.kind == AnchorKind.IDOL }
+    val pew = temple.anchors.first { it.kind == AnchorKind.PEW }
+    val broken = temple.anchors - idol - pew + pew.copy(x = 0)
+
+    val problems = PrefabCheck(pieces).problemsOf(temple.copy(anchors = broken))
+
+    assertTrue(problems.any { "one IDOL, not 0" in it }, "$problems")
+    assertTrue(problems.any { "PEW at (0, " in it }, "$problems")
+  }
+
+  @Test
   fun `the client's copy matches what the server builds`() {
     val mapper = ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT)
     // Jackson's pretty printer breaks lines the platform's way.
@@ -85,12 +98,13 @@ class BuildingPrefabCatalogueTest {
       "doorX" to prefab.doorX,
       "roof" to layout.roof.name,
       "pieces" to layout.pieces.map { listOf(it.kind.ordinal, it.x, it.y, it.z, it.turns) },
-      "anchors" to layout.anchors.map { listOf(it.kind.name, it.x, it.y, it.z) },
+      "anchors" to layout.anchors.map { listOf(it.kind.name, it.x, it.y, it.z, it.facing) },
     )
   }
 
   private companion object {
     const val COTTAGE = 1
+    const val TEMPLE = 15
 
     val CLIENT_COPY = File("../bestia-client/src/Game/World/Prefabs/prefabs.json")
   }
