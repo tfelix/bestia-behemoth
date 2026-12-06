@@ -9,7 +9,7 @@ import net.bestia.zone.casting.SkillContext
 import org.springframework.stereotype.Component
 
 /**
- * Aspersio (`skills.yml` id 89): anoints an ally's weapon with [StatusEffectId.ASPERSIO]. Holy Water is its reagent. A
+ * Aspersio (`M_ASPERSIO` in `skills.yml`): anoints an ally's weapon with [StatusEffectId.ASPERSIO]. Holy Water is its reagent. A
  * weapon holds one element, so the anointing lifts an endow off it.
  */
 @Component

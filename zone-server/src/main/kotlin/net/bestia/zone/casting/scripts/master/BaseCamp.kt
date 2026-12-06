@@ -6,7 +6,7 @@ import net.bestia.zone.casting.SkillStrategy
 import org.springframework.stereotype.Component
 
 /**
- * Base Camp (`skills.yml` id 181): turns a burning campfire - the caster's or a party member's - into a camp for
+ * Base Camp (`M_BASE_CAMP` in `skills.yml`): turns a burning campfire - the caster's or a party member's - into a camp for
  * 30/60/90 minutes. See [net.bestia.zone.casting.camp.BaseCamps] for what the camp does.
  */
 @Component

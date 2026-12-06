@@ -5,7 +5,7 @@ import net.bestia.zone.battle.status.StatusValueRecalcContext
 import net.bestia.zone.skill.SkillId
 import org.springframework.stereotype.Component
 
-/** Owl's Eye (`skills.yml` id 153): `+1/lv` DEX. */
+/** Owl's Eye (`M_OWLS_EYE` in `skills.yml`): `+1/lv` DEX. */
 @Component
 class OwlsEye : PassiveSkillScript {
 

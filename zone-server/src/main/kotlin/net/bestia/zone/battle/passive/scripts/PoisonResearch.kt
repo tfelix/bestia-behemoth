@@ -7,7 +7,7 @@ import net.bestia.zone.skill.SkillId
 import org.springframework.stereotype.Component
 
 /**
- * Poison Research (`skills.yml` id 124): `+10%/lv` resistance to poison. Its `+20%/lv` drain is for the poison a
+ * Poison Research (`M_POISON_RESEARCH` in `skills.yml`): `+10%/lv` resistance to poison. Its `+20%/lv` drain is for the poison a
  * researcher's own blade leaves, see `PoisonedBlade`.
  */
 @Component

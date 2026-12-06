@@ -14,7 +14,7 @@ import kotlin.math.abs
 import kotlin.math.max
 
 /**
- * Charge (`skills.yml` id 138): the Knight dashes next to a foe, strikes it at 150% ATK and provokes it for 3 s.
+ * Charge (`M_CHARGE` in `skills.yml`): the Knight dashes next to a foe, strikes it at 150% ATK and provokes it for 3 s.
  * Ground it cannot step onto stops the dash short; then nothing is struck. Cools down `15 s - 0.5 s/lv`.
  */
 @Component

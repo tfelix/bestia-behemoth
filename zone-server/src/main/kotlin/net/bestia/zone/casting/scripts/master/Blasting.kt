@@ -9,7 +9,7 @@ import net.bestia.zone.casting.SkillStrategy
 import org.springframework.stereotype.Component
 
 /**
- * Blasting (`skills.yml` id 179): a charge on the ground that goes off 3 s later. It breaks the rock `1 m/lv + 1 m`
+ * Blasting (`M_BLASTING` in `skills.yml`): a charge on the ground that goes off 3 s later. It breaks the rock `1 m/lv + 1 m`
  * around it and scatters the ore (see `Blasts`), and hits every foe in that radius for `ATK * (100% + 20%/lv)`. The
  * Blasting Charge it burns is the skill's reagent.
  */

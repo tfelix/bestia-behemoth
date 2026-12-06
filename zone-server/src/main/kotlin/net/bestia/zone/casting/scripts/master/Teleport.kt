@@ -11,7 +11,7 @@ import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component
 
 /**
- * Teleport (`skills.yml` id 71): the Sage and its own bestias close by go to a random spot within 150 m at level 1,
+ * Teleport (`M_TELEPORT` in `skills.yml`): the Sage and its own bestias close by go to a random spot within 150 m at level 1,
  * home at level 2. The Teleport Rune is the skill's reagent. See `SkillTeleports`.
  */
 @Component

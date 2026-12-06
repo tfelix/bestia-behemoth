@@ -13,7 +13,7 @@ import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component
 
 /**
- * The Trade Agreement skill (`skills.yml` id 59): offers the targeted auction house owner a link. Once they accept,
+ * The Trade Agreement skill (`M_TRADE_AGREEMENT` in `skills.yml`): offers the targeted auction house owner a link. Once they accept,
  * every house of each shows the listings of the other's. The caster may have as many partners as the skill's level.
  */
 @Component

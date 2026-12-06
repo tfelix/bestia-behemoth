@@ -9,7 +9,7 @@ import net.bestia.zone.casting.SkillContext
 import org.springframework.stereotype.Component
 
 /**
- * Gut Punch (`skills.yml` id 129): stuns a foe for `3 s + 1 s/lv`, a boss for half as long. The table has no chance,
+ * Gut Punch (`M_GUT_PUNCH` in `skills.yml`): stuns a foe for `3 s + 1 s/lv`, a boss for half as long. The table has no chance,
  * so the stun always lands; only an immunity turns it away.
  */
 @Component

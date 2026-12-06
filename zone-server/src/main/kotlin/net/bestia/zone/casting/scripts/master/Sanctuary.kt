@@ -13,7 +13,7 @@ import org.springframework.stereotype.Component
 import kotlin.math.roundToLong
 
 /**
- * Sanctuary (`skills.yml` id 94): holy ground for 30 s. Every second it heals each ally inside `5%/lv` of their
+ * Sanctuary (`M_SANCTUARY` in `skills.yml`): holy ground for 30 s. Every second it heals each ally inside `5%/lv` of their
  * max HP, and burns each Demon or Undead foe for the same share of the caster's max HP, weighed by element.
  */
 @Component

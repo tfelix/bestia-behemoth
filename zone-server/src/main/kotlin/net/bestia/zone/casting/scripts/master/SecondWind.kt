@@ -8,7 +8,7 @@ import net.bestia.zone.skill.persistence.Skill
 import org.springframework.stereotype.Component
 
 /**
- * Second Wind (`skills.yml` id 141): the Brawler gets back half its stamina, and from Lv.2 a fifth of its HP. Cools
+ * Second Wind (`M_SECOND_WIND` in `skills.yml`): the Brawler gets back half its stamina, and from Lv.2 a fifth of its HP. Cools
  * down 180 s, 120 s at Lv.3.
  */
 @Component

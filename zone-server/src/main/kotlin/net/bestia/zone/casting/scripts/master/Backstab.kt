@@ -13,7 +13,7 @@ import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component
 
 /**
- * Backstab (`skills.yml` id 128): a weapon blow at `200% + 50%/lv` ATK, only from Hide or Cloak and only from behind
+ * Backstab (`M_BACKSTAB` in `skills.yml`): a weapon blow at `200% + 50%/lv` ATK, only from Hide or Cloak and only from behind
  * the target. Like any cast it ends the hiding.
  */
 @Component

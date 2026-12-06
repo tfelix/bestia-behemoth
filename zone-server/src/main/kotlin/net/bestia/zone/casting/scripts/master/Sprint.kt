@@ -9,7 +9,7 @@ import net.bestia.zone.skill.persistence.Skill
 import org.springframework.stereotype.Component
 
 /**
- * Sprint (`skills.yml` id 46): a burst of speed for five seconds, paid in stamina rather than mana. The SPRINTING
+ * Sprint (`M_SPRINT` in `skills.yml`): a burst of speed for five seconds, paid in stamina rather than mana. The SPRINTING
  * status carries the speed and ends early on an attack or a cast.
  */
 @Component

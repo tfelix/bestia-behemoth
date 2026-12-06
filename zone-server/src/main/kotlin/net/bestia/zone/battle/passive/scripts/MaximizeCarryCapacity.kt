@@ -5,7 +5,7 @@ import net.bestia.zone.battle.status.StatusValueRecalcContext
 import net.bestia.zone.skill.SkillId
 import org.springframework.stereotype.Component
 
-/** Maximize Carry Capacity (`skills.yml` id 35): `+15%/lv` weight limit for the master and every bestia. */
+/** Maximize Carry Capacity (`M_MAXIMIZE_CARRY_CAPACITY` in `skills.yml`): `+15%/lv` weight limit for the master and every bestia. */
 @Component
 class MaximizeCarryCapacity : PassiveSkillScript {
 

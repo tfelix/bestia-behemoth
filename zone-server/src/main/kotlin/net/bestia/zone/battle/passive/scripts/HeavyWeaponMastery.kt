@@ -6,7 +6,7 @@ import net.bestia.zone.battle.status.StatusValueRecalcContext
 import net.bestia.zone.skill.SkillId
 import org.springframework.stereotype.Component
 
-/** Heavy Weapon Mastery (`skills.yml` id 132): `+3/lv` ATK while the right hand holds one of the Knight's weapons. */
+/** Heavy Weapon Mastery (`M_HEAVY_WEAPON_MASTERY` in `skills.yml`): `+3/lv` ATK while the right hand holds one of the Knight's weapons. */
 @Component
 class HeavyWeaponMastery : PassiveSkillScript {
 

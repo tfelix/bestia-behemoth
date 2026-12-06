@@ -5,7 +5,7 @@ import net.bestia.zone.casting.SkillContext
 import net.bestia.zone.casting.SkillStrategy
 import org.springframework.stereotype.Component
 
-/** Rally (`skills.yml` id 1504), every Order's rank 3 skill. See [net.bestia.zone.faction.sense.FactionRallies]. */
+/** Rally (`FACTION_RALLY` in `skills.yml`), every Order's rank 3 skill. See [net.bestia.zone.faction.sense.FactionRallies]. */
 @Component
 class FactionRally : SkillStrategy {
 

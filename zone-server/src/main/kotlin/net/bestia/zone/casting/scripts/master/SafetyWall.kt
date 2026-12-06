@@ -11,7 +11,7 @@ import net.bestia.zone.casting.SkillContext
 import org.springframework.stereotype.Component
 
 /**
- * Safety Wall (`skills.yml` id 103): one tile of solid mana for `20 s + 16 s/lv after Lv.1`. Every ally on it is
+ * Safety Wall (`M_SAFETY_WALL` in `skills.yml`): one tile of solid mana for `20 s + 16 s/lv after Lv.1`. Every ally on it is
  * [StatusEffectId.SAFETY_WALL], which stops `2 + 4/lv after Lv.1` physical blows between them before the wall breaks.
  */
 @Component

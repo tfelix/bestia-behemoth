@@ -6,7 +6,7 @@ import net.bestia.zone.casting.SkillStrategy
 import org.springframework.stereotype.Component
 
 /**
- * Street Stall (`skills.yml` id 178): puts a stall down at the Trader's feet for an hour, with
+ * Street Stall (`M_STREET_STALL` in `skills.yml`): puts a stall down at the Trader's feet for an hour, with
  * 3 listing places and 2 more per level. See `net.bestia.zone.trade.stall.StreetStalls`.
  */
 @Component

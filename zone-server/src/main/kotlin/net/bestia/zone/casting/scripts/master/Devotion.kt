@@ -13,7 +13,7 @@ import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component
 
 /**
- * Devotion (`skills.yml` id 171): puts [StatusEffectId.DEVOTED] on a party member, a bestia of the party or one of the
+ * Devotion (`M_DEVOTION` in `skills.yml`): puts [StatusEffectId.DEVOTED] on a party member, a bestia of the party or one of the
  * Knight's own, never the Knight. A newer Devotion takes the ally from whoever devoted it before.
  */
 @Component

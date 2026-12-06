@@ -12,7 +12,7 @@ import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component
 
 /**
- * Discord Strike (`skills.yml` id 163): with an instrument, a sound wave at a foe for `150% + 30%/lv` ATK. It flies
+ * Discord Strike (`M_DISCORD_STRIKE` in `skills.yml`): with an instrument, a sound wave at a foe for `150% + 30%/lv` ATK. It flies
  * like a shot, so it rolls DEX as a bow does and a Pneuma stops it.
  */
 @Component

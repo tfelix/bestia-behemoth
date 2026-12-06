@@ -8,7 +8,7 @@ import net.bestia.zone.casting.BasicMagicSkillStrategy
 import net.bestia.zone.casting.SkillContext
 import org.springframework.stereotype.Component
 
-/** Lex Aeterna (`skills.yml` id 91): marks a foe with [StatusEffectId.LEX_AETERNA]. */
+/** Lex Aeterna (`M_LEX_AETERNA` in `skills.yml`): marks a foe with [StatusEffectId.LEX_AETERNA]. */
 @Component
 class LexAeterna(losService: LineOfSightService) : BasicMagicSkillStrategy(losService) {
 

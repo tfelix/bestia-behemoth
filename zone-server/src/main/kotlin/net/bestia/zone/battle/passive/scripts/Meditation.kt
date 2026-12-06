@@ -6,7 +6,7 @@ import net.bestia.zone.skill.SkillId
 import org.springframework.stereotype.Component
 
 /**
- * `MEDITATION` (`skills.yml` id 27, `maxLevel: 5`): *"A calm, centered breathing that quickens the
+ * `MEDITATION` (`M_MEDITATION` in `skills.yml`, `maxLevel: 5`): *"A calm, centered breathing that quickens the
  * master's natural mending. `+6%/lv` HP and Mana regeneration"*.
  *
  * HP and mana only - the authored description does not mention stamina.

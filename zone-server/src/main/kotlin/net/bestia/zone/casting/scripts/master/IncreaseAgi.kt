@@ -8,7 +8,7 @@ import net.bestia.zone.casting.BasicMagicSkillStrategy
 import net.bestia.zone.casting.SkillContext
 import org.springframework.stereotype.Component
 
-/** Increase AGI (`skills.yml` id 81): hastens an ally with [StatusEffectId.INCREASE_AGI]. */
+/** Increase AGI (`M_INCREASE_AGI` in `skills.yml`): hastens an ally with [StatusEffectId.INCREASE_AGI]. */
 @Component
 class IncreaseAgi(losService: LineOfSightService) : BasicMagicSkillStrategy(losService) {
 

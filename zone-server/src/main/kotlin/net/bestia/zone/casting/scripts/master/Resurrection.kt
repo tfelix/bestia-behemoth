@@ -8,7 +8,7 @@ import net.bestia.zone.casting.SkillContext
 import org.springframework.stereotype.Component
 
 /**
- * Resurrection (`skills.yml` id 95): raises a fallen master or bestia where it lies with 30% of its HP. Never the
+ * Resurrection (`M_RESURRECTION` in `skills.yml`): raises a fallen master or bestia where it lies with 30% of its HP. Never the
  * caster. Nothing stops two Priests raising the same body: only the caster's own cooldown limits it.
  */
 @Component

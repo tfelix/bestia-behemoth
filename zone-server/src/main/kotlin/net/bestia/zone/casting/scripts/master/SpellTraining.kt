@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component
 import java.util.Random
 
 /**
- * Spell Training (`skills.yml` id 61): teaches the attack on a spell scroll to one of the Sage's own bestias.
+ * Spell Training (`M_SPELL_TRAINING` in `skills.yml`): teaches the attack on a spell scroll to one of the Sage's own bestias.
  * `args[0]` is the scroll's unique id. The scroll is spent whether the training takes or not.
  */
 @Component

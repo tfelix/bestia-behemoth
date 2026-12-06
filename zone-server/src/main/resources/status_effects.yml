@@ -40,7 +40,7 @@ statusEffects:
     isSyncedToClient: false
     script: ResistedOnceMarker
 
-  # Applied by the BLESSING skill (skills.yml id 1).
+  # Applied by the M_BLESSING skill.
   - id: 5
     identifier: BLESSING
     polarity: BUFF
@@ -48,7 +48,7 @@ statusEffects:
     isSyncedToClient: true
     script: BlessingStatusEffect
 
-  # Applied by the PLAY_DEAD skill (skills.yml id 7). Synced so the client can show the player they
+  # Applied by the PlayDead skill script. Synced so the client can show the player they
   # are still feigning; what it actually does is make PerceptionSystem look past them.
   - id: 7
     identifier: PLAY_DEAD
@@ -57,7 +57,7 @@ statusEffects:
     isSyncedToClient: true
     script: PlayDeadStatusEffect
 
-  # Internal bookkeeping only: a bestia may only receive First Aid once a minute (skills.yml id 8).
+  # Internal bookkeeping only: a bestia may only receive First Aid (M_FIRST_AID) once a minute.
   - id: 8
     identifier: FIRST_AID_COOLDOWN
     polarity: NEUTRAL

@@ -6,7 +6,7 @@ import net.bestia.zone.casting.SkillContext
 import net.bestia.zone.casting.SkillStrategy
 import org.springframework.stereotype.Component
 
-/** Hide (`skills.yml` id 122): the caster goes [StatusEffectId.HIDING] until a recast, a step or an attack. */
+/** Hide (`M_HIDE` in `skills.yml`): the caster goes [StatusEffectId.HIDING] until a recast, a step or an attack. */
 @Component
 class Hide : SkillStrategy {
 
