@@ -79,6 +79,9 @@ class HonorFixture(systems: (HonorFixture) -> List<System> = { emptyList() }) {
       val index = settlementAt(Vec3L(firstArg<Long>(), secondArg<Long>(), 0L))
       index?.let { site -> mockk<SettlementSite> { every { this@mockk.index } returns site } }
     }
+    every { it.coveringWithin(any(), any(), any()) } answers {
+      listOfNotNull(settlementAt(Vec3L(firstArg<Long>(), secondArg<Long>(), 0L)))
+    }
   }
 
   val localHonor = LocalHonorRegistry(repository, jobs, worldService)

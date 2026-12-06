@@ -4,6 +4,7 @@ import net.bestia.worldgen.core.Chronicle
 import net.bestia.worldgen.core.CultKind
 import net.bestia.worldgen.core.CultRecord
 import net.bestia.worldgen.stronghold.EmpyriteSeed
+import net.bestia.zone.pantheon.PatronGods
 import net.bestia.zone.world.SettlementLoreService
 import kotlin.math.hypot
 
@@ -22,13 +23,7 @@ object SeedPatrons {
 
     nearestSanctuaryOf(chronicle, seed)?.let { cult -> return ofCult(chronicle, cult, culture) }
 
-    val town = chronicle.settlements.getOrNull(seed.settlement)
-    val townGod = town?.patron?.takeIf { it >= 0 }
-    val peoplesGod = town?.let { it.ownerCiv.takeIf { civ -> civ >= 0 } ?: it.foundingCiv }
-      ?.let { chronicle.civs.getOrNull(it)?.patron }
-      ?.takeIf { it >= 0 }
-
-    return ofGod(chronicle, townGod ?: peoplesGod ?: -1, culture)
+    return ofGod(chronicle, PatronGods.of(chronicle, seed.settlement), culture)
   }
 
   private fun nearestSanctuaryOf(chronicle: Chronicle, seed: EmpyriteSeed): CultRecord? {

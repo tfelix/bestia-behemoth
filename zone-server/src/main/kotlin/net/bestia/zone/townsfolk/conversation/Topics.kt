@@ -36,6 +36,8 @@ object Topics {
   const val QUEST = 8 * STRIDE
   const val RESPEC = 9 * STRIDE
   const val REPAIR = 10 * STRIDE
+  const val PATRON = 11 * STRIDE
+  const val SACRED_BEAST = 12 * STRIDE
 
   fun owns(base: Int, topicId: Int): Boolean {
     return topicId >= base && topicId < base + STRIDE
