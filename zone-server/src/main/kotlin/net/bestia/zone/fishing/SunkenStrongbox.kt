@@ -49,7 +49,7 @@ class SunkenStrongbox(
     val range = gearLevels(levels, catalogue.sunkenChestLevelsAbove, catalogue.sunkenChestMaxLevel)
     val candidates = items.all()
       .filter { it.type == Item.ItemType.EQUIP && it.equipSlot != null && it.toolKind == null }
-      .filter { !it.bound && !it.noviceOnly && it.baseLevel in range }
+      .filter { !it.bound && !it.noviceOnly && stats.sheetOf(it.id).itemLevel in range }
       .map { it.id }
       .sorted()
     if (candidates.isEmpty()) {
