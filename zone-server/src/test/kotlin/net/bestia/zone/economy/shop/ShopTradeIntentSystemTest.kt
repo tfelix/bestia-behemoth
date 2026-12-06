@@ -19,6 +19,7 @@ import net.bestia.zone.economy.CommodityItems
 import net.bestia.zone.economy.SettlementEconomyService
 import net.bestia.zone.economy.PersonalPrice
 import net.bestia.zone.economy.Shop
+import net.bestia.zone.economy.PersonalPrices
 import net.bestia.zone.economy.TraderStanding
 import net.bestia.zone.item.container.InventoryService
 import net.bestia.zone.message.OperationErrorSMSG
@@ -69,7 +70,7 @@ class ShopTradeIntentSystemTest {
 
   private val world = testWorld(
     systems = listOf(
-      ShopTradeIntentSystem(economy, commodities, inventoryService, inlineJobs, offers, out, itemTemplates, standing)
+      ShopTradeIntentSystem(economy, commodities, inventoryService, inlineJobs, offers, out, itemTemplates, PersonalPrices(standing, emptyList()))
     )
   )
 
