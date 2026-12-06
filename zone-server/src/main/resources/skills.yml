@@ -3253,7 +3253,10 @@ skills:
     range: 5
     needsLineOfSight: true
     manaCost: 10
-    description: Heals a friend a little. The first spell every healer learns.
+    description: |-
+      [i]Every healer starts with a warm palm and a quiet word. The rest is only patience. — Sister Wenna Lark, Primer for Young Menders[/i]
+
+      Heals the friend it is cast on, or itself, for (BaseLv + INT) / 8 × 12 HP.
 
   - id: 2002
     identifier: mending_light
@@ -3261,14 +3264,17 @@ skills:
     script: BestiaHealSkill
     archetype: HEAL
     element: HOLY
-    power: 1.0
+    power: 2.2
     cooldown: 20
     castTime: 1.5
     targetType: FRIENDLY
     range: 5
     needsLineOfSight: true
     manaCost: 25
-    description: Heals a friend for a fair amount. Used to treat wounds.
+    description: |-
+      [i]Soft golden light pours over the wound like warm water, and torn skin knits itself shut beneath it.[/i]
+
+      Heals the friend it is cast on, or itself, for (BaseLv + INT) / 8 × 12 × 2.2 HP.
 
   - id: 2003
     identifier: greater_heal
@@ -3276,14 +3282,17 @@ skills:
     script: BestiaHealSkill
     archetype: HEAL
     element: HOLY
-    power: 1.0
+    power: 3.5
     cooldown: 20
     castTime: 1.5
     targetType: FRIENDLY
     range: 5
     needsLineOfSight: true
     manaCost: 49
-    description: Heals a friend for a great amount.
+    description: |-
+      [i]For a heartbeat the whole body glows from within; when the light fades, even deep wounds have closed.[/i]
+
+      Heals the friend it is cast on, or itself, for (BaseLv + INT) / 8 × 12 × 3.5 HP.
 
   - id: 2004
     identifier: tackle
@@ -3298,8 +3307,11 @@ skills:
     range: 1
     needsLineOfSight: false
     manaCost: 2
-    description: Quick attack which uses the body weight in a short range melee attack. It does only little damage
-      but is quick and cheap.
+    description: |-
+      [i]Head down, legs pumping, the creature throws its weight forward and bowls into its foe.[/i]
+
+      Physical attack for 130% ATK.
+      Misses and crits like a normal attack.
 
   - id: 2005
     identifier: headbutt
@@ -3316,7 +3328,12 @@ skills:
     manaCost: 5
     mechanics:
       dash: 3
-    description: Rushes up to three tiles at the target and drives the skull into it.
+    description: |-
+      [i]With a snort and a short run, it lowers its skull and meets the target with a dull crack.[/i]
+
+      Rushes up to 3 tiles to the target first.
+      Physical attack for 130% ATK.
+      Misses and crits like a normal attack.
 
   - id: 2006
     identifier: pounce
@@ -3338,8 +3355,14 @@ skills:
       - status: STUN
         chance: 30
         durationSeconds: 1.5
-    description: Leaps up to five tiles onto the target. Everything within a tile of the landing may be stunned for
-      a moment.
+    description: |-
+      [i]Crouched low in the grass, it springs in one long arc and lands with a thud that shakes everyone nearby.[/i]
+
+      Leaps up to 5 tiles to the target first.
+      Physical attack for 100% ATK.
+      Misses and crits like a normal attack.
+      The hit has a 30% chance to inflict Stunned for 1.5 s.
+      The same chance applies to every foe within 1 tile of the landing.
 
   - id: 2007
     identifier: body_slam
@@ -3356,7 +3379,12 @@ skills:
     manaCost: 7
     mechanics:
       weightScaling: true
-    description: Throws its whole body against the target. The heavier the bestia and its load, the harder it lands.
+    description: |-
+      [i]Never stand downhill of a laden pack beast that has lost its temper. — Teamster Hobb Gale, Advice for the Caravan Road[/i]
+
+      Physical attack for 130% ATK.
+      Misses and crits like a normal attack.
+      Damage × √((body weight + carried load in kg) / 60), between × 0.5 and × 3.
 
   - id: 2008
     identifier: thrash
@@ -3374,7 +3402,11 @@ skills:
     mechanics:
       hitsMin: 5
       hitsMax: 5
-    description: Five quick, light blows on the target, one after the other.
+    description: |-
+      [i]Claws, hooves and tail flail in a frenzy, landing blow after blow before the target can find its footing.[/i]
+
+      Physical attack that hits 5 times, each for 35% ATK.
+      Misses and crits like a normal attack.
 
   - id: 2009
     identifier: ram
@@ -3392,7 +3424,13 @@ skills:
     mechanics:
       dash: 10
       dashBonusPerTile: 0.1
-    description: Charges up to ten tiles at the target. The longer the run-up, the harder it hits.
+    description: |-
+      [i]Hooves drum faster and faster across the ground until the beast hits like a falling tree.[/i]
+
+      Rushes up to 10 tiles to the target first.
+      Physical attack for 200% ATK.
+      Misses and crits like a normal attack.
+      +10% damage per tile rushed.
 
   - id: 2010
     identifier: crushing_blow
@@ -3407,7 +3445,11 @@ skills:
     range: 1
     needsLineOfSight: false
     manaCost: 10
-    description: A heavy blow aimed to crush rather than cut. Shields and bones bend under it.
+    description: |-
+      [i]Bone grinds on bone as the blow comes down, and whatever it strikes buckles rather than breaks clean.[/i]
+
+      Physical attack for 200% ATK.
+      Misses and crits like a normal attack.
 
   - id: 2011
     identifier: hammer_blow
@@ -3422,7 +3464,11 @@ skills:
     range: 1
     needsLineOfSight: false
     manaCost: 11
-    description: Brings its full weight down in one blow, like a smith's hammer on the anvil.
+    description: |-
+      [i]Rearing up to its full height, it drops onto the target with a ringing thud, like iron struck on an anvil.[/i]
+
+      Physical attack for 200% ATK.
+      Misses and crits like a normal attack.
 
   - id: 2012
     identifier: savage_maul
@@ -3437,7 +3483,11 @@ skills:
     range: 1
     needsLineOfSight: false
     manaCost: 14
-    description: Grabs the target and tears at it with everything it has.
+    description: |-
+      [i]Jaws lock, claws dig in, and the beast shakes its prey like a hound with a rag.[/i]
+
+      Physical attack for 200% ATK.
+      Misses and crits like a normal attack.
 
   - id: 2013
     identifier: rampage
@@ -3452,7 +3502,11 @@ skills:
     range: 1
     needsLineOfSight: false
     manaCost: 16
-    description: Charges in a straight line and tramples the target into the ground.
+    description: |-
+      [i]Bellowing, it charges blind and straight, and anything in its way ends up beneath its feet.[/i]
+
+      Physical attack for 200% ATK.
+      Misses and crits like a normal attack.
 
   - id: 2014
     identifier: skull_breaker
@@ -3472,7 +3526,12 @@ skills:
       - status: STUN
         chance: 70
         durationSeconds: 2.5
-    description: A blow to the head that very likely leaves the target stunned.
+    description: |-
+      [i]One sharp crack to the crown, and the target's eyes roll back while it sways on its feet.[/i]
+
+      Physical attack for 200% ATK.
+      Misses and crits like a normal attack.
+      The hit has a 70% chance to inflict Stunned for 2.5 s.
 
   - id: 2015
     identifier: titan_blow
@@ -3489,7 +3548,12 @@ skills:
     manaCost: 23
     mechanics:
       knockback: 3
-    description: One blow with the strength of a landslide. It throws the target three tiles back.
+    description: |-
+      [i]Mountains seem to move behind this single blow; the target is lifted off its feet and hurled away.[/i]
+
+      Physical attack for 200% ATK.
+      Misses and crits like a normal attack.
+      Pushes the target up to 3 tiles away.
 
   - id: 2016
     identifier: pebble_toss
@@ -3506,7 +3570,12 @@ skills:
     manaCost: 4
     mechanics:
       interruptChance: 30
-    description: Flings a small stone. Weak, but quick, and it often breaks off what the target was casting.
+    description: |-
+      [i]Plink. A small stone bounces off a brow, and the chant on the caster's lips stumbles into silence.[/i]
+
+      Physical attack for 140% ATK.
+      Misses and crits like a normal attack.
+      30% chance to interrupt the target's cast.
 
   - id: 2017
     identifier: quill_shot
@@ -3523,7 +3592,12 @@ skills:
     manaCost: 5
     mechanics:
       critBonus: 20
-    description: A long, aimed shot with a single quill. It reaches far and finds weak spots.
+    description: |-
+      [i]It will wait an hour for the one clean opening, then send a single quill there, and only there. — Huntress Mara Venn, On the Habits of Spined Beasts[/i]
+
+      Physical attack for 140% ATK.
+      Misses and crits like a normal attack.
+      20% more likely to crit.
 
   - id: 2018
     identifier: spine_volley
@@ -3541,7 +3615,11 @@ skills:
     mechanics:
       hitsMin: 2
       hitsMax: 3
-    description: Two or three spines at the same target, each weaker than a single shot.
+    description: |-
+      [i]Bristling with a rattle, it shakes loose a quick flurry of spines that patter against its target.[/i]
+
+      Physical attack that hits 2 to 3 times, each for 60% ATK.
+      Misses and crits like a normal attack.
 
   - id: 2019
     identifier: piercing_spike
@@ -3558,7 +3636,12 @@ skills:
     manaCost: 11
     mechanics:
       ignoreDefense: true
-    description: A long, hardened spike that goes straight through armour.
+    description: |-
+      [i]Hard as horn and polished smooth, the spike punches through mail and leather as though they were cloth.[/i]
+
+      Physical attack for 140% ATK.
+      Misses and crits like a normal attack.
+      Ignores DEF.
 
   - id: 2020
     identifier: barbed_barrage
@@ -3577,7 +3660,12 @@ skills:
       onHit:
       - status: BLEEDING
         chance: 15
-    description: A storm of barbed darts. Now and then one sticks and leaves a bleeding wound.
+    description: |-
+      [i]Dozens of hooked darts hiss through the air; those that bite in tear free only with a gush of blood.[/i]
+
+      Physical attack for 140% ATK.
+      Misses and crits like a normal attack.
+      The hit has a 15% chance to inflict Bleeding for 30 s.
 
   - id: 2021
     identifier: thorn_volley
@@ -3592,7 +3680,11 @@ skills:
     range: 7
     needsLineOfSight: true
     manaCost: 12
-    description: A wave of thorns as long as daggers, shot with deadly aim.
+    description: |-
+      [i]Thorns long as daggers fan out in a deadly crown, each one finding its mark.[/i]
+
+      Physical attack for 140% ATK.
+      Misses and crits like a normal attack.
 
   - id: 2022
     identifier: bleeding_wound
@@ -3611,7 +3703,12 @@ skills:
       onHit:
       - status: BLEEDING
         chance: 80
-    description: A deep cut that very likely keeps bleeding while the target moves or fights.
+    description: |-
+      [i]The cut is not deep, but it will not close. Every step the quarry takes leaves a redder trail. — Tracker Ennis Holt, Signs Along the Game Path[/i]
+
+      Physical attack for 100% ATK.
+      Misses and crits like a normal attack.
+      The hit has an 80% chance to inflict Bleeding for 30 s.
 
   - id: 2023
     identifier: shockwave
@@ -3630,7 +3727,13 @@ skills:
     mechanics:
       selfCentred: true
       knockback: 3
-    description: Slams the ground and throws everyone close by three tiles away.
+    description: |-
+      [i]It slams both forelegs into the earth, and a ring of dust and force bursts outward, flinging foes aside.[/i]
+
+      Centred on itself.
+      Magic damage of (BaseLv / 4 + INT + MATK) × 0.7 to every foe in the area.
+      Neither MDEF nor the target's element reduces it.
+      Each hit pushes the foe up to 3 tiles away from the centre.
 
   - id: 2024
     identifier: mana_storm
@@ -3648,7 +3751,12 @@ skills:
     aoeRadius: 2.0
     mechanics:
       manaPercentPerTick: 3
-    description: Raw mana rains down on an area. It hurts everyone inside and fills their mana a little.
+    description: |-
+      [i]It falls like warm rain and burns like lye, and afterwards your head is clearer than before. — Magister Coll Rheme, Letters from the Shattered Plain[/i]
+
+      Magic damage of (BaseLv / 4 + INT + MATK) × 0.7 to every foe in the area.
+      Neither MDEF nor the target's element reduces it.
+      Everyone in the area, foe and friend alike, regains 3% of their max mana each time it strikes.
 
   - id: 2025
     identifier: flame_dart
@@ -3663,7 +3771,10 @@ skills:
     range: 8
     needsLineOfSight: true
     manaCost: 10
-    description: Spits a small dart of flame at a single target. Quick to cast and hard to dodge.
+    description: |-
+      [i]Sparks gather on its tongue and leave in a thin, hissing streak too quick for the eye to follow.[/i]
+
+      Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.
 
   - id: 2026
     identifier: flame_fang
@@ -3678,7 +3789,11 @@ skills:
     range: 1
     needsLineOfSight: false
     manaCost: 4
-    description: Bites with jaws that glow like coals. The wound keeps smoking afterwards.
+    description: |-
+      [i]Its teeth glow like coals in a forge, and where they close, the flesh hisses and smokes.[/i]
+
+      Physical attack for 130% ATK.
+      Misses and crits like a normal attack.
 
   - id: 2027
     identifier: burning_ground
@@ -3698,7 +3813,13 @@ skills:
       onHit:
       - status: BURNING
         chance: 3
-    description: Sets the ground ablaze. Whatever stands in the flames burns, and may catch fire itself.
+    description: |-
+      [i]Flames lick up from the cracked earth and spread in a crackling carpet; anyone who lingers soon smells their own singed hair.[/i]
+
+      Leaves a patch that hits every foe in it every 1.2 s for 9.6 s (8 times), each for (BaseLv / 8 + INT / 2 + MATK / 4) damage.
+      Neither MDEF nor the target's element reduces it.
+      Sets the grass under the patch alight.
+      Each hit has a 3% chance to inflict Burning for 8 s.
 
   - id: 2028
     identifier: fire_ball
@@ -3716,7 +3837,12 @@ skills:
     aoeRadius: 2.0
     mechanics:
       igniteChance: 35
-    description: A ball of fire that bursts on impact. It may set the ground alight.
+    description: |-
+      [i]Roaring as it flies, the sphere of flame bursts in a gout of heat and scatters embers across the ground.[/i]
+
+      Magic damage of (BaseLv / 4 + INT + MATK) × 0.7 to every foe in the area.
+      Neither MDEF nor the target's element reduces it.
+      35% chance to set the ground alight at the centre.
 
   - id: 2029
     identifier: blazing_charge
@@ -3731,7 +3857,11 @@ skills:
     range: 1
     needsLineOfSight: false
     manaCost: 12
-    description: Wraps itself in flame and crashes into the target.
+    description: |-
+      [i]Wreathed in fire from snout to tail, it hurtles forward like a burning log rolling downhill.[/i]
+
+      Physical attack for 200% ATK.
+      Misses and crits like a normal attack.
 
   - id: 2030
     identifier: searing_ray
@@ -3748,7 +3878,10 @@ skills:
     manaCost: 28
     mechanics:
       ignoreDefense: true
-    description: A thin ray of white-hot fire that burns straight through any magic guard.
+    description: |-
+      [i]So bright it leaves a line burned into the eye, the ray slips past every ward as if none were raised.[/i]
+
+      Magic attack for (BaseLv / 4 + INT + MATK), weighed by element, ignoring MDEF.
 
   - id: 2031
     identifier: inferno
@@ -3767,7 +3900,11 @@ skills:
       channelSeconds: 4
       channelInterval: 0.5
       pillars: true
-    description: While the caster holds the spell, pillars of fire strike the area one after another.
+    description: |-
+      [i]Swaying with eyes shut, the caster calls the fire down, and column after column of flame crashes into the earth.[/i]
+
+      Magic attack for (BaseLv / 4 + INT + MATK) × 2.5, weighed by element and reduced by MDEF.
+      Then stands channelling for 4 s.
 
   - id: 2032
     identifier: ice_shard
@@ -3782,7 +3919,10 @@ skills:
     range: 8
     needsLineOfSight: true
     manaCost: 10
-    description: Flings a sharp shard of ice at a single target.
+    description: |-
+      [i]Frost crackles in the air as a jagged sliver of ice forms and whistles toward its mark.[/i]
+
+      Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.
 
   - id: 2033
     identifier: water_jet
@@ -3803,7 +3943,12 @@ skills:
         chance: 35
         durationSeconds: 2
         level: 3
-    description: Spits a hard jet of water. It may slow the target for a moment.
+    description: |-
+      [i]With cheeks puffed like a river toad, it spits a hard stream that leaves the target sodden and sluggish.[/i]
+
+      Physical attack for 140% ATK.
+      Misses and crits like a normal attack.
+      The hit has a 35% chance to inflict Slowed for 2 s (movement speed -30%).
 
   - id: 2034
     identifier: frost_bite
@@ -3818,7 +3963,11 @@ skills:
     range: 1
     needsLineOfSight: false
     manaCost: 4
-    description: A bite so cold it numbs the flesh around it.
+    description: |-
+      [i]Rime spreads from the tooth marks, and the bitten limb goes white and numb.[/i]
+
+      Physical attack for 130% ATK.
+      Misses and crits like a normal attack.
 
   - id: 2035
     identifier: frost_breath
@@ -3834,7 +3983,11 @@ skills:
     needsLineOfSight: true
     manaCost: 18
     aoeRadius: 2.0
-    description: Breathes a cone of freezing air over everyone in front of it.
+    description: |-
+      [i]Its breath streams out in a pale fan, and grass, armour and beard all turn white with frost.[/i]
+
+      Magic damage of (BaseLv / 4 + INT + MATK) × 0.7 to every foe in the area.
+      Neither MDEF nor the target's element reduces it.
 
   - id: 2036
     identifier: chilling_mist
@@ -3854,7 +4007,12 @@ skills:
       onHit:
       - status: FROZEN
         chance: 8
-    description: A cold fog settles on the ground. Whatever stands in it may freeze solid.
+    description: |-
+      [i]Grey fog creeps in at ankle height, and those who wade through it feel the cold climb toward their hearts.[/i]
+
+      Leaves a patch that hits every foe in it every 1.2 s for 9.6 s (8 times), each for (BaseLv / 8 + INT / 2 + MATK / 4) damage.
+      Neither MDEF nor the target's element reduces it.
+      Each hit has an 8% chance to inflict Frozen for 4 s.
 
   - id: 2037
     identifier: tidal_slam
@@ -3869,7 +4027,11 @@ skills:
     range: 1
     needsLineOfSight: false
     manaCost: 12
-    description: Strikes with the weight of a breaking wave.
+    description: |-
+      [i]Water swells around its body and comes down with the boom of surf on a sea cliff.[/i]
+
+      Physical attack for 200% ATK.
+      Misses and crits like a normal attack.
 
   - id: 2038
     identifier: hailstone
@@ -3884,7 +4046,10 @@ skills:
     range: 8
     needsLineOfSight: true
     manaCost: 20
-    description: Hurls a hailstone the size of a fist. It hits hard and leaves the target shivering.
+    description: |-
+      [i]Out of a clear sky drops a lump of ice the size of a fist, and the thud is followed by chattering teeth.[/i]
+
+      Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.
 
   - id: 2039
     identifier: torrent
@@ -3899,7 +4064,10 @@ skills:
     range: 8
     needsLineOfSight: true
     manaCost: 22
-    description: A rushing stream of water that slams into the target.
+    description: |-
+      [i]Like a dam bursting, a roaring flood of water slams into the target and nearly drags it off its feet.[/i]
+
+      Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.
 
   - id: 2040
     identifier: blizzard
@@ -3917,7 +4085,11 @@ skills:
     mechanics:
       channelSeconds: 4
       channelInterval: 1
-    description: While the caster holds the spell, a howling blizzard batters the area.
+    description: |-
+      [i]Snow and ice whirl up into a howling white wall, and for as long as the caster holds firm, nothing inside can see its own hand.[/i]
+
+      Magic attack for (BaseLv / 4 + INT + MATK) × 2.5, weighed by element and reduced by MDEF.
+      Then stands channelling for 4 s.
 
   - id: 2041
     identifier: stone_dart
@@ -3932,7 +4104,10 @@ skills:
     range: 8
     needsLineOfSight: true
     manaCost: 10
-    description: Shoots a sharp splinter of stone out of the ground at a single target.
+    description: |-
+      [i]Grit trembles at its feet, then a splinter of stone bursts from the soil and flies straight and true.[/i]
+
+      Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.
 
   - id: 2042
     identifier: rock_throw
@@ -3947,7 +4122,11 @@ skills:
     range: 7
     needsLineOfSight: true
     manaCost: 5
-    description: Tears a rock out of the ground and throws it.
+    description: |-
+      [i]Clods and roots still cling to the rock it rips from the ground and hurls with a grunt.[/i]
+
+      Physical attack for 140% ATK.
+      Misses and crits like a normal attack.
 
   - id: 2043
     identifier: stone_fist
@@ -3962,7 +4141,11 @@ skills:
     range: 1
     needsLineOfSight: false
     manaCost: 4
-    description: A blow with a fist or hoof hardened like stone.
+    description: |-
+      [i]Grey stone creeps over fist or hoof in an instant, and the blow lands with the weight of a quarry block.[/i]
+
+      Physical attack for 130% ATK.
+      Misses and crits like a normal attack.
 
   - id: 2044
     identifier: sand_tomb
@@ -3983,7 +4166,12 @@ skills:
       - status: IMMOBILIZED
         chance: 3
         durationSeconds: 3
-    description: Whirling sand grinds at the target and may trap it in place.
+    description: |-
+      [i]The dunes do not bury a careless traveller all at once. They hold the feet first, and then they wait. — Guide Asra Toumi, Crossing the Red Waste[/i]
+
+      Leaves a patch that hits every foe in it every 1.2 s for 9.6 s (8 times), each for (BaseLv / 8 + INT / 2 + MATK / 4) damage.
+      Neither MDEF nor the target's element reduces it.
+      Each hit has a 3% chance to inflict Immobilized for 3 s.
 
   - id: 2045
     identifier: tremor
@@ -4006,7 +4194,13 @@ skills:
         chance: 100
         durationSeconds: 3
         level: 5
-    description: Stamps until the ground shakes. Everyone close by is hurt and slowed to half speed.
+    description: |-
+      [i]Stamp after heavy stamp, the ground begins to rumble and roll, and those nearby stagger as if on a ship's deck.[/i]
+
+      Centred on itself.
+      Magic damage of (BaseLv / 4 + INT + MATK) × 0.7 to every foe in the area.
+      Neither MDEF nor the target's element reduces it.
+      Each hit inflicts Slowed for 3 s (movement speed -50%).
 
   - id: 2046
     identifier: boulder_slam
@@ -4021,7 +4215,11 @@ skills:
     range: 1
     needsLineOfSight: false
     manaCost: 14
-    description: Lifts a boulder, or becomes one, and brings it down on the target.
+    description: |-
+      [i]Whether it heaves up a boulder or curls into one, the result is the same: a crash, a cloud of dust, and a crater.[/i]
+
+      Physical attack for 200% ATK.
+      Misses and crits like a normal attack.
 
   - id: 2047
     identifier: stone_lance
@@ -4041,7 +4239,11 @@ skills:
       - status: IMMOBILIZED
         chance: 35
         durationSeconds: 3
-    description: A lance of stone impales the target and may pin it in place for three seconds.
+    description: |-
+      [i]A spear of rock thrusts up at a slant from the ground, skewering the target and holding it fast.[/i]
+
+      Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.
+      The hit has a 35% chance to inflict Immobilized for 3 s.
 
   - id: 2048
     identifier: fissure
@@ -4056,7 +4258,10 @@ skills:
     range: 8
     needsLineOfSight: true
     manaCost: 66
-    description: The ground opens up under an area and swallows what stands on it.
+    description: |-
+      [i]With a groan from deep below, the earth splits wide, and what stood on it tumbles into the dark.[/i]
+
+      Magic attack for (BaseLv / 4 + INT + MATK) × 2.5, weighed by element and reduced by MDEF.
 
   - id: 2049
     identifier: shock
@@ -4071,7 +4276,10 @@ skills:
     range: 8
     needsLineOfSight: true
     manaCost: 10
-    description: A small arc of lightning that jumps to a single target.
+    description: |-
+      [i]Fur bristles, there is a sharp snap, and a thin blue arc leaps across to its foe.[/i]
+
+      Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.
 
   - id: 2050
     identifier: wind_cutter
@@ -4086,7 +4294,11 @@ skills:
     range: 7
     needsLineOfSight: true
     manaCost: 5
-    description: A blade of wind that cuts at range.
+    description: |-
+      [i]A flick of the wing sends a crescent of air whistling outward, sharp enough to shave bark.[/i]
+
+      Physical attack for 140% ATK.
+      Misses and crits like a normal attack.
 
   - id: 2051
     identifier: wing_buffet
@@ -4101,7 +4313,11 @@ skills:
     range: 1
     needsLineOfSight: false
     manaCost: 4
-    description: Beats its wings against the target with the force of a gust.
+    description: |-
+      [i]Great wings beat down once, twice, and the gust strikes like an open hand.[/i]
+
+      Physical attack for 130% ATK.
+      Misses and crits like a normal attack.
 
   - id: 2052
     identifier: static_field
@@ -4117,7 +4333,11 @@ skills:
     needsLineOfSight: true
     manaCost: 9
     aoeRadius: 1.0
-    description: Charges the air in an area. Anyone inside is shocked again and again.
+    description: |-
+      [i]Hair stands on end and the air tastes of copper. Then the sparks start, and they do not stop. — Stormwatcher Bren Ascot, Logbook of the High Pass[/i]
+
+      Leaves a patch that hits every foe in it every 1.2 s for 9.6 s (8 times), each for (BaseLv / 8 + INT / 2 + MATK / 4) damage.
+      Neither MDEF nor the target's element reduces it.
 
   - id: 2053
     identifier: cyclone
@@ -4133,7 +4353,11 @@ skills:
     needsLineOfSight: true
     manaCost: 22
     aoeRadius: 2.0
-    description: A spinning wind that sweeps over an area and throws everyone about.
+    description: |-
+      [i]Leaves, dust and foes alike are caught up in a spinning funnel and tossed about like straw.[/i]
+
+      Magic damage of (BaseLv / 4 + INT + MATK) × 0.7 to every foe in the area.
+      Neither MDEF nor the target's element reduces it.
 
   - id: 2054
     identifier: tempest_dive
@@ -4148,7 +4372,11 @@ skills:
     range: 1
     needsLineOfSight: false
     manaCost: 14
-    description: Dives from above, carried by a howling wind.
+    description: |-
+      [i]High overhead it folds its wings and drops, riding a screaming gale straight down onto its prey.[/i]
+
+      Physical attack for 200% ATK.
+      Misses and crits like a normal attack.
 
   - id: 2055
     identifier: chain_lightning
@@ -4166,7 +4394,11 @@ skills:
     mechanics:
       chainTargets: 2
       chainHop: 4
-    description: A bolt of lightning that jumps on to up to two more foes close to each other.
+    description: |-
+      [i]Crackling white, the bolt strikes and then forks onward, leaping from one foe to the next in a single blinding heartbeat.[/i]
+
+      Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.
+      Then jumps to up to 2 more foes, each the nearest one in sight within 4 tiles of the last, for 80% of the damage before.
 
   - id: 2056
     identifier: hurricane
@@ -4184,7 +4416,10 @@ skills:
     mechanics:
       drift: 1
       areaSeconds: 6
-    description: A hurricane breaks loose and moves away from its caster, tearing at everything in its path.
+    description: |-
+      [i]Unleashed, the storm will not stay; it wanders off across the land, ripping up turf and flinging everything it touches.[/i]
+
+      Magic attack for (BaseLv / 4 + INT + MATK) × 2.5, weighed by element and reduced by MDEF.
 
   - id: 2057
     identifier: venom_spit
@@ -4203,7 +4438,12 @@ skills:
       onHit:
       - status: BLIND
         chance: 35
-    description: Spits venom into the target's eyes. It may blind it.
+    description: |-
+      [i]Rearing back with a hiss, it spits a glob of venom aimed squarely at the eyes.[/i]
+
+      Physical attack for 140% ATK.
+      Misses and crits like a normal attack.
+      The hit has a 35% chance to inflict Blind for 10 s.
 
   - id: 2058
     identifier: poison_sting
@@ -4222,7 +4462,12 @@ skills:
       onHit:
       - status: POISON
         chance: 15
-    description: A quick sting that leaves a little poison behind.
+    description: |-
+      [i]Quick as a wasp, the stinger darts in and out, leaving a tiny red mark that soon begins to throb.[/i]
+
+      Physical attack for 130% ATK.
+      Misses and crits like a normal attack.
+      The hit has a 15% chance to inflict Poisoned for 30 s.
 
   - id: 2059
     identifier: venom_bolt
@@ -4241,7 +4486,11 @@ skills:
       onHit:
       - status: POISON
         chance: 35
-    description: A bolt of green venom that may poison the target.
+    description: |-
+      [i]Sickly green and dripping, the bolt splashes against its target and sizzles where it lands.[/i]
+
+      Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.
+      The hit has a 35% chance to inflict Poisoned for 30 s.
 
   - id: 2060
     identifier: poison_cloud
@@ -4261,7 +4510,12 @@ skills:
       onHit:
       - status: POISON
         chance: 3
-    description: A cloud of foul gas hangs over the ground and may poison whoever breathes it.
+    description: |-
+      [i]Yellow-green gas seeps out and hangs low and heavy, stinking of rot and bitter almonds.[/i]
+
+      Leaves a patch that hits every foe in it every 1.2 s for 9.6 s (8 times), each for (BaseLv / 8 + INT / 2 + MATK / 4) damage.
+      Neither MDEF nor the target's element reduces it.
+      Each hit has a 3% chance to inflict Poisoned for 30 s.
 
   - id: 2061
     identifier: toxic_rend
@@ -4280,7 +4534,12 @@ skills:
       onHit:
       - status: POISON
         chance: 70
-    description: Tears into the target with claws dripping with venom. It is very likely poisoned.
+    description: |-
+      [i]Venom beads on its claws like dew, and every gash they open turns dark and swollen.[/i]
+
+      Physical attack for 200% ATK.
+      Misses and crits like a normal attack.
+      The hit has a 70% chance to inflict Poisoned for 30 s.
 
   - id: 2062
     identifier: miasma
@@ -4301,7 +4560,13 @@ skills:
       onHit:
       - status: POISON
         chance: 70
-    description: Exhales a sickly haze around itself. Everyone in it is very likely poisoned.
+    description: |-
+      [i]From its gaping maw rolls a sweetish, rotten haze that clings to everything around it.[/i]
+
+      Centred on itself.
+      Magic damage of (BaseLv / 4 + INT + MATK) × 0.7 to every foe in the area.
+      Neither MDEF nor the target's element reduces it.
+      Each hit has a 70% chance to inflict Poisoned for 30 s.
 
   - id: 2063
     identifier: acid_lance
@@ -4316,7 +4581,10 @@ skills:
     range: 8
     needsLineOfSight: true
     manaCost: 22
-    description: A stream of acid that eats through armor and flesh.
+    description: |-
+      [i]Steaming and hissing, the stream of acid eats pits into metal and blisters the skin beneath.[/i]
+
+      Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.
 
   - id: 2064
     identifier: pestilence
@@ -4335,7 +4603,11 @@ skills:
       onHit:
       - status: POISON
         chance: 70
-    description: Spreads a plague across an area. Everyone in it is very likely poisoned.
+    description: |-
+      [i]In the valley the birds fell silent first, then the flies came, and then no one went there at all. — Anonymous chronicle of the Grey Year[/i]
+
+      Magic attack for (BaseLv / 4 + INT + MATK) × 2.5, weighed by element and reduced by MDEF.
+      The hit has a 70% chance to inflict Poisoned for 30 s.
 
   - id: 2065
     identifier: sunbeam
@@ -4350,7 +4622,10 @@ skills:
     range: 8
     needsLineOfSight: true
     manaCost: 12
-    description: Focuses light into a single, searing beam.
+    description: |-
+      [i]All the light around seems to gather into one point, then lances out in a beam hot enough to scorch.[/i]
+
+      Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.
 
   - id: 2066
     identifier: smite
@@ -4365,7 +4640,11 @@ skills:
     range: 1
     needsLineOfSight: false
     manaCost: 5
-    description: A strike blessed with holy light. The unnatural fear it.
+    description: |-
+      [i]Its strike flashes with pale holy light, and creatures of the dark flinch away before it even lands.[/i]
+
+      Physical attack for 130% ATK.
+      Misses and crits like a normal attack.
 
   - id: 2067
     identifier: hallowed_ground
@@ -4390,7 +4669,13 @@ skills:
       - DEMON
       affectsElements:
       - UNDEAD
-    description: Consecrates the ground. Only the undead and demons on it are hurt, and they often catch fire.
+    description: |-
+      [i]Faint runes of light trace themselves into the soil; the living feel only warmth, but the dead begin to smoulder.[/i]
+
+      Leaves a patch that hits every foe in it every 1.2 s for 9.6 s (8 times), each for (BaseLv / 8 + INT / 2 + MATK / 4) damage.
+      Neither MDEF nor the target's element reduces it.
+      Each hit has a 20% chance to inflict Burning for 8 s.
+      It touches only creatures of kind Undead or Demon, or of element Undead.
 
   - id: 2068
     identifier: judgement
@@ -4405,7 +4690,11 @@ skills:
     range: 1
     needsLineOfSight: false
     manaCost: 14
-    description: A heavy blow that falls like a verdict.
+    description: |-
+      [i]There is no appeal once the blow has been raised. It falls, and the matter is settled. — Abbess Cerin Vael, Sermons at the Dawn Gate[/i]
+
+      Physical attack for 200% ATK.
+      Misses and crits like a normal attack.
 
   - id: 2069
     identifier: divine_nova
@@ -4421,7 +4710,11 @@ skills:
     needsLineOfSight: true
     manaCost: 24
     aoeRadius: 2.0
-    description: A ring of holy light bursts out from the caster.
+    description: |-
+      [i]Light swells in its chest until it cannot be held, then bursts outward in a blazing ring.[/i]
+
+      Magic damage of (BaseLv / 4 + INT + MATK) × 0.7 to every foe in the area.
+      Neither MDEF nor the target's element reduces it.
 
   - id: 2070
     identifier: purifying_ray
@@ -4436,7 +4729,10 @@ skills:
     range: 8
     needsLineOfSight: true
     manaCost: 22
-    description: A ray of pure light that burns away the unnatural. The undead fear it most.
+    description: |-
+      [i]Clean, cold light pours from it in a straight line, and the undead it touches crumble like ash in the wind.[/i]
+
+      Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.
 
   - id: 2071
     identifier: pillar_of_dawn
@@ -4451,7 +4747,10 @@ skills:
     range: 8
     needsLineOfSight: true
     manaCost: 66
-    description: A pillar of light erupts and sears everything in it, the undead and demons worst of all.
+    description: |-
+      [i]As if the sun rose in a single spot, a column of blinding light tears upward from the earth and scorches everything within it.[/i]
+
+      Magic attack for (BaseLv / 4 + INT + MATK) × 2.5, weighed by element and reduced by MDEF.
 
   - id: 2072
     identifier: shadow_bolt
@@ -4466,7 +4765,10 @@ skills:
     range: 8
     needsLineOfSight: true
     manaCost: 10
-    description: A bolt of living darkness that chills the soul.
+    description: |-
+      [i]Writhing like smoke with a will of its own, the dark bolt strikes and leaves a chill that goes deeper than the skin.[/i]
+
+      Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.
 
   - id: 2073
     identifier: shadow_rake
@@ -4481,7 +4783,11 @@ skills:
     range: 1
     needsLineOfSight: false
     manaCost: 4
-    description: Rakes the target with claws made of shadow.
+    description: |-
+      [i]Claws of solid shadow sprout from its paws and rake across the target, leaving welts that look burned by frost.[/i]
+
+      Physical attack for 130% ATK.
+      Misses and crits like a normal attack.
 
   - id: 2074
     identifier: creeping_dark
@@ -4497,7 +4803,11 @@ skills:
     needsLineOfSight: true
     manaCost: 9
     aoeRadius: 1.0
-    description: Darkness pools on the ground and gnaws at anyone inside.
+    description: |-
+      [i]Ink-black darkness spills across the ground like a spreading pool, and whatever stands in it feels something gnawing at its heels.[/i]
+
+      Leaves a patch that hits every foe in it every 1.2 s for 9.6 s (8 times), each for (BaseLv / 8 + INT / 2 + MATK / 4) damage.
+      Neither MDEF nor the target's element reduces it.
 
   - id: 2075
     identifier: umbral_wave
@@ -4513,7 +4823,11 @@ skills:
     needsLineOfSight: true
     manaCost: 22
     aoeRadius: 2.0
-    description: A wave of darkness rolls out and swallows the light.
+    description: |-
+      [i]Torches gutter and colours drain away as a rolling wave of dark sweeps outward over everything nearby.[/i]
+
+      Magic damage of (BaseLv / 4 + INT + MATK) × 0.7 to every foe in the area.
+      Neither MDEF nor the target's element reduces it.
 
   - id: 2076
     identifier: eclipse_strike
@@ -4528,7 +4842,11 @@ skills:
     range: 1
     needsLineOfSight: false
     manaCost: 14
-    description: For a moment the light goes out, and then the blow lands.
+    description: |-
+      [i]Suddenly the sky goes black, as though the sun had been swallowed, and out of that darkness the blow arrives.[/i]
+
+      Physical attack for 200% ATK.
+      Misses and crits like a normal attack.
 
   - id: 2077
     identifier: abyssal_lance
@@ -4543,7 +4861,10 @@ skills:
     range: 8
     needsLineOfSight: true
     manaCost: 22
-    description: A spear of darkness pulled from somewhere far below.
+    description: |-
+      [i]From a crack in the air it draws a spear of utter blackness, cold with the breath of some bottomless place.[/i]
+
+      Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.
 
   - id: 2078
     identifier: endless_night
@@ -4563,7 +4884,11 @@ skills:
       onHit:
       - status: BLIND
         chance: 30
-    description: Night falls on an area. Everything in it is hurt and blinded while it lasts.
+    description: |-
+      [i]Stars vanish, the moon goes out, and within the darkness unseen things tear at anyone who stumbles blindly through it.[/i]
+
+      Magic attack for (BaseLv / 4 + INT + MATK) × 2.5, weighed by element and reduced by MDEF.
+      The hit has a 30% chance to inflict Blind for 10 s.
 
   - id: 2079
     identifier: soul_strike
@@ -4578,7 +4903,10 @@ skills:
     range: 8
     needsLineOfSight: true
     manaCost: 12
-    description: Hurls a fragment of spirit at the target. It passes through armor as if it were not there.
+    description: |-
+      [i]A pale flicker of spirit tears loose and passes through plate and mail as if through mist, striking what lies beneath.[/i]
+
+      Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.
 
   - id: 2080
     identifier: spectral_touch
@@ -4593,7 +4921,11 @@ skills:
     range: 1
     needsLineOfSight: false
     manaCost: 5
-    description: A cold touch from a hand that is not quite there.
+    description: |-
+      [i]Feeling it is like grave-cold water poured down the spine. You turn, and there is no one there. — Beast-tamer Odo Fenwick, Notes on Unquiet Companions[/i]
+
+      Physical attack for 130% ATK.
+      Misses and crits like a normal attack.
 
   - id: 2081
     identifier: haunt
@@ -4609,7 +4941,11 @@ skills:
     needsLineOfSight: true
     manaCost: 10
     aoeRadius: 1.0
-    description: Restless spirits cling to an area and claw at the living.
+    description: |-
+      [i]Whispers rise from nowhere, cold fingers brush the neck, and thin grey shapes claw at every living thing that lingers.[/i]
+
+      Leaves a patch that hits every foe in it every 1.2 s for 9.6 s (8 times), each for (BaseLv / 8 + INT / 2 + MATK / 4) damage.
+      Neither MDEF nor the target's element reduces it.
 
   - id: 2082
     identifier: spirit_burst
@@ -4625,7 +4961,11 @@ skills:
     needsLineOfSight: true
     manaCost: 22
     aoeRadius: 2.0
-    description: A burst of spirit energy that tears at everyone close by.
+    description: |-
+      [i]Pale light swells around the bestia until it bursts, and for a breath everyone close by hears a chorus of whispering voices.[/i]
+
+      Magic damage of (BaseLv / 4 + INT + MATK) × 0.7 to every foe in the area.
+      Neither MDEF nor the target's element reduces it.
 
   - id: 2083
     identifier: phantom_rush
@@ -4640,7 +4980,11 @@ skills:
     range: 1
     needsLineOfSight: false
     manaCost: 14
-    description: Rushes through the target. Its body passes, the pain stays.
+    description: |-
+      [i]It charges straight through its prey like mist through a fence, leaving a chill deep in the bones where no bruise will ever show.[/i]
+
+      Physical attack for 200% ATK.
+      Misses and crits like a normal attack.
 
   - id: 2084
     identifier: soul_rend
@@ -4655,7 +4999,10 @@ skills:
     range: 8
     needsLineOfSight: true
     manaCost: 20
-    description: Tears at the target's spirit and rips away some of its mana.
+    description: |-
+      [i]Ghostly talons rake not the flesh but something beneath it, and the victim feels its magic seep out through the wound.[/i]
+
+      Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.
 
   - id: 2085
     identifier: soul_harvest
@@ -4672,7 +5019,11 @@ skills:
     manaCost: 86
     mechanics:
       lifesteal: 0.3
-    description: Reaches for every soul in an area. The caster heals for part of what it takes.
+    description: |-
+      [i]Faint threads of light rise from every living thing nearby and wind back into the bestia, which grows brighter as they grow dim.[/i]
+
+      Magic attack for (BaseLv / 4 + INT + MATK) × 2.5, weighed by element and reduced by MDEF.
+      Heals itself for 30% of the damage dealt.
 
   - id: 2086
     identifier: bone_shard
@@ -4687,7 +5038,11 @@ skills:
     range: 7
     needsLineOfSight: true
     manaCost: 5
-    description: Flings a sharp splinter of bone.
+    description: |-
+      [i]With a dry crack it snaps a sliver from its own ribs and hurls it, edge first.[/i]
+
+      Physical attack for 140% ATK.
+      Misses and crits like a normal attack.
 
   - id: 2087
     identifier: rotting_grasp
@@ -4706,7 +5061,12 @@ skills:
       onHit:
       - status: POISON
         chance: 10
-    description: Grabs with a cold, rotting hand. Now and then the wound festers into poison.
+    description: |-
+      [i]Cold fingers close around the arm, slick with grave mould; such scratches have a way of turning green by morning.[/i]
+
+      Physical attack for 130% ATK.
+      Misses and crits like a normal attack.
+      The hit has a 10% chance to inflict Poisoned for 30 s.
 
   - id: 2088
     identifier: necrotic_bolt
@@ -4721,7 +5081,10 @@ skills:
     range: 8
     needsLineOfSight: true
     manaCost: 14
-    description: A bolt of grave energy that withers what it touches.
+    description: |-
+      [i]Grey-green light lances out, and the grass curls brown along its path.[/i]
+
+      Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.
 
   - id: 2089
     identifier: blight
@@ -4741,7 +5104,12 @@ skills:
       onHit:
       - status: SICK
         chance: 8
-    description: Rot spreads across the ground. Whatever stands in it may sicken, and heals do it only half the good.
+    description: |-
+      [i]Where the dead have lain too long, nothing green takes root, and even a healer's touch comes up short. — Brother Aldric Venn, On the Barren Acres[/i]
+
+      Leaves a patch that hits every foe in it every 1.2 s for 9.6 s (8 times), each for (BaseLv / 8 + INT / 2 + MATK / 4) damage.
+      Neither MDEF nor the target's element reduces it.
+      Each hit has an 8% chance to inflict Sick for 20 s.
 
   - id: 2090
     identifier: bone_crusher
@@ -4756,7 +5124,11 @@ skills:
     range: 1
     needsLineOfSight: false
     manaCost: 12
-    description: A blow with a club of fused bones.
+    description: |-
+      [i]Bones fused into a crude club come down with a sound like a slammed coffin lid.[/i]
+
+      Physical attack for 200% ATK.
+      Misses and crits like a normal attack.
 
   - id: 2091
     identifier: drain_life
@@ -4771,7 +5143,10 @@ skills:
     range: 8
     needsLineOfSight: true
     manaCost: 22
-    description: Pulls the life out of the target, one heartbeat at a time.
+    description: |-
+      [i]Its victim's pulse slows to match its own, and every lost beat flows across the gap between them.[/i]
+
+      Magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.
 
   - id: 2092
     identifier: grave_tide
@@ -4786,7 +5161,10 @@ skills:
     range: 8
     needsLineOfSight: true
     manaCost: 66
-    description: The dead rise for a moment and drag the living down with them.
+    description: |-
+      [i]Skeletal hands claw up through the earth in a rolling wave, seize every ankle they find and sink back with whatever they can hold.[/i]
+
+      Magic attack for (BaseLv / 4 + INT + MATK) × 2.5, weighed by element and reduced by MDEF.
 
   - id: 2093
     identifier: lick_wounds
@@ -4801,7 +5179,10 @@ skills:
     range: 5
     needsLineOfSight: true
     manaCost: 12
-    description: Licks its own wounds. Not much, but it keeps a young bestia going.
+    description: |-
+      [i]Patient strokes of a rough tongue, the oldest medicine there is.[/i]
+
+      Heals the friend it is cast on, or itself, for (BaseLv + INT) / 8 × 12 HP.
 
   - id: 2094
     identifier: regenerate
@@ -4817,7 +5198,10 @@ skills:
     needsLineOfSight: true
     manaCost: 16
     status: REGENERATING
-    description: Knits its own flesh together over the next seconds.
+    description: |-
+      [i]Torn skin creeps back over the wound like frost spreading on a pond, slowly and without a sound.[/i]
+
+      Gives the friend it is cast on, or itself, Regenerating for 10 s: heals 3% of max HP every 2 s.
 
   - id: 2095
     identifier: renewal
@@ -4832,7 +5216,11 @@ skills:
     range: 5
     needsLineOfSight: true
     manaCost: 24
-    description: Heals a friend and washes out poison, wounds, fire, sickness and blindness.
+    description: |-
+      [i]Warm light washes over a friend like spring rain, carrying off venom, fever, flame and blood, and the dark before their eyes.[/i]
+
+      Heals the friend it is cast on, or itself, for (BaseLv + INT) / 8 × 12 HP.
+      Also ends Poisoned, Bleeding, Burning, Sick, Blind, Confused and Stoning on it.
 
   - id: 2096
     identifier: howl
@@ -4848,7 +5236,10 @@ skills:
     needsLineOfSight: true
     manaCost: 9
     status: EMPOWERED
-    description: A long howl that makes its blood run hot. It hits harder for a while.
+    description: |-
+      [i]Head thrown back, it lets out a howl that rolls across the hills, and its eyes are wild when it lowers its muzzle again.[/i]
+
+      Gives the friend it is cast on, or itself, Empowered for 15 s: STR, DEX and INT +25%.
 
   - id: 2097
     identifier: enrage
@@ -4864,7 +5255,11 @@ skills:
     needsLineOfSight: true
     manaCost: 10
     status: ENRAGED
-    description: Hits harder and shrugs off blows for a while. Afterwards it is worn out for a few seconds.
+    description: |-
+      [i]Hackles up and teeth bared, it no longer feels the blows; only later, when the fury drains away, does it stand there trembling.[/i]
+
+      Gives the friend it is cast on, or itself, Enraged for 15 s: ATK, MATK and DEF +25%, then Fatigued for 8 s (ATK, MATK and DEF -20%, ASPD -20%).
+      Cannot be cast while Fatigued.
 
   - id: 2098
     identifier: bless_weapon
@@ -4880,7 +5275,10 @@ skills:
     needsLineOfSight: true
     manaCost: 11
     status: ENDOWED
-    description: Blesses a friend's weapon. Its plain blows hit as Holy for a while.
+    description: |-
+      [i]A soft chime rings out as light settles along the blade, steady as a candle in a chapel.[/i]
+
+      Gives the friend it is cast on, or itself, Endowed weapon for 3 min: plain blows hit as Holy.
 
   - id: 2099
     identifier: tailwind
@@ -4896,7 +5294,10 @@ skills:
     needsLineOfSight: true
     manaCost: 12
     status: TAILWIND
-    description: A wind at its back makes every step and every swing quicker.
+    description: |-
+      [i]Loose leaves spin around its feet, and the breeze at its back never once changes direction.[/i]
+
+      Gives the friend it is cast on, or itself, Tailwind for 30 s: ASPD +20%, movement speed +25%.
 
   - id: 2100
     identifier: war_cry
@@ -4915,7 +5316,10 @@ skills:
     mechanics:
       selfCentred: true
       reach: 10
-    description: A roar that makes every friend within ten tiles hit harder.
+    description: |-
+      [i]Its bellow shakes the ground, and every ally within earshot answers with a fiercer grip on their weapon.[/i]
+
+      Gives itself and every friend within 10 tiles Empowered for 15 s: STR, DEX and INT +25%.
 
   - id: 2101
     identifier: bloodlust
@@ -4931,7 +5335,10 @@ skills:
     needsLineOfSight: true
     manaCost: 14
     status: LIFESTEAL
-    description: For a while every blow heals it by half the damage it deals.
+    description: |-
+      [i]Its eyes darken to red, and every wound it opens seems to feed it.[/i]
+
+      Gives the friend it is cast on, or itself, Lifesteal for 10 s: its blows heal it for 50% of the damage they deal.
 
   - id: 2102
     identifier: berserk
@@ -4947,7 +5354,10 @@ skills:
     needsLineOfSight: true
     manaCost: 16
     status: BERSERK
-    description: Drops all defence for raw strength and quicker swings.
+    description: |-
+      [i]Never stand near a beast that has stopped guarding its throat. It has decided only one of you walks away. — Hedda Thornbrook, beast-tamer of Kessel Ford[/i]
+
+      Gives the friend it is cast on, or itself, Berserk for 15 s: ATK and MATK +60%, ASPD +30%, no DEF at all.
 
   - id: 2103
     identifier: growl
@@ -4968,7 +5378,10 @@ skills:
       onHit:
       - status: WEAKENED
         chance: 100
-    description: A low growl that makes every foe close by hit softer.
+    description: |-
+      [i]Deep in its chest a rumble builds, low enough to feel through the boots, and foes close by feel their courage falter.[/i]
+
+      Inflicts Weakened on every foe within 3 tiles for 10 s: ATK and MATK -20%.
 
   - id: 2104
     identifier: screech
@@ -4989,7 +5402,10 @@ skills:
       onHit:
       - status: HIT_DOWN
         chance: 100
-    description: A piercing screech that throws off the aim of every foe close by.
+    description: |-
+      [i]So shrill it makes the teeth ache, the cry sets every nearby foe blinking and swinging at shadows.[/i]
+
+      Inflicts Off balance on every foe within 3 tiles for 10 s: HIT -25%.
 
   - id: 2105
     identifier: hamstring
@@ -5008,7 +5424,10 @@ skills:
       onHit:
       - status: ASPD_DOWN
         chance: 100
-    description: Bites at the target's legs. Its swings come much slower for a while.
+    description: |-
+      [i]Low and quick, it snaps at the back of the legs, and afterwards every swing of its prey comes heavy and late.[/i]
+
+      Inflicts Hamstrung on the target for 10 s: ASPD -40%.
 
   - id: 2106
     identifier: quagmire
@@ -5027,7 +5446,11 @@ skills:
     mechanics:
       zoneStatus: QUAGMIRED
       areaSeconds: 10
-    description: Turns a 5×5 patch into a mire. Whoever stands in it is clumsy, slow and loses any haste.
+    description: |-
+      [i]Ground softens, bubbles and gives way to sucking black mud that pulls at every boot.[/i]
+
+      Lays a zone for 10 s that keeps Quagmire on every foe inside: DEX and AGI halved, movement speed -30%, ends Swiftness and Tailwind.
+      It ends 2 s after leaving the zone.
 
   - id: 2107
     identifier: stone_curse
@@ -5046,7 +5469,10 @@ skills:
       onHit:
       - status: STONING
         chance: 60
-    description: The target starts turning to stone. If nothing cures it within ten seconds, it is stone for thirty.
+    description: |-
+      [i]Grey creeps inward from the fingertips, and the skin grows cold and grainy as fieldstone.[/i]
+
+      60% chance to inflict Stoning on the target for 10 s: if it runs out uncured, Stone follows for 30 s (no acting, counts as Earth, DEF +90%).
 
   - id: 2108
     identifier: terrifying_roar
@@ -5068,7 +5494,10 @@ skills:
       - status: FEARED
         chance: 60
         durationSeconds: 3
-    description: A roar so fierce that foes close by may run away in fear.
+    description: |-
+      [i]This roar comes from somewhere older than the forest itself; seasoned hunters have dropped their spears and fled from it.[/i]
+
+      60% chance to inflict Feared on every foe within 4 tiles for 3 s.
 
   - id: 2109
     identifier: withering_curse
@@ -5088,7 +5517,10 @@ skills:
       - status: WITHERED
         chance: 70
         durationSeconds: 30
-    description: 'Ages the target''s body by years: less health, less vitality, slower healing.'
+    description: |-
+      [i]Hair greys, skin thins and joints stiffen, as if a whole run of winters had passed in a single breath.[/i]
+
+      70% chance to inflict Withered on the target for 30 s: VIT -20%, max HP -20% (masters and owned bestias only), HP regeneration -50%.
 
   - id: 2110
     identifier: frost_diver
@@ -5107,7 +5539,11 @@ skills:
       onHit:
       - status: FROZEN
         chance: 50
-    description: A shard of ice that does little harm but often freezes the target solid.
+    description: |-
+      [i]A sliver of ice skims along the ground and bursts against its target, sealing it in a shell of rime.[/i]
+
+      Magic attack for (BaseLv / 4 + INT + MATK) × 0.6, weighed by element and reduced by MDEF.
+      The hit has a 50% chance to inflict Frozen for 4 s.
 
   - id: 2111
     identifier: frost_nova
@@ -5128,7 +5564,13 @@ skills:
       onHit:
       - status: FROZEN
         chance: 30
-    description: A burst of frost around the caster that may freeze everyone close by.
+    description: |-
+      [i]Breath turns white and the air cracks as a ring of frost races outward, glazing everything it passes.[/i]
+
+      Centred on itself.
+      Magic damage of (BaseLv / 4 + INT + MATK) × 0.5 to every foe in the area.
+      Neither MDEF nor the target's element reduces it.
+      Each hit has a 30% chance to inflict Frozen for 4 s.
 
   - id: 2112
     identifier: turn_undead
@@ -5143,8 +5585,11 @@ skills:
     range: 8
     needsLineOfSight: true
     manaCost: 20
-    description: 'Only for the undead: it may destroy one outright, else it burns with holy light. Bosses are never
-      destroyed.'
+    description: |-
+      [i]Light pours from the bestia in one unbearable flash; what should have stayed buried either crumbles to dust or burns where it stands.[/i]
+
+      Only on the Undead, by kind or element.
+      9% chance to destroy a target that is no boss outright, otherwise a magic attack for (BaseLv / 4 + INT + MATK), weighed by element and reduced by MDEF.
 
   - id: 2113
     identifier: great_exorcism
@@ -5170,10 +5615,16 @@ skills:
       - GHOST
       - UNDEAD
       reagents:
-        - item: mana_crystal
-          amount: 1
-    description: While the caster holds the spell, holy light strikes the area again and again. It hurts only the
-      undead, ghosts and demons. Uses up a mana crystal.
+      - item: mana_crystal
+        amount: 1
+    description: |-
+      [i]Pillar after pillar of white fire falls on the hallowed ground, and only the restless dead and the demon-born scream beneath it.[/i]
+
+      Magic damage of (BaseLv / 4 + INT + MATK) × 1.2 to every foe in the area.
+      Neither MDEF nor the target's element reduces it.
+      Then channels for 3 s and strikes again every second (3 times).
+      It touches only creatures of kind Undead or Demon, or of element Ghost or Undead.
+      Uses up 1 Mana Crystal, but only when a player's bestia casts it.
 
   - id: 2114
     identifier: control_undead
@@ -5188,7 +5639,11 @@ skills:
     range: 6
     needsLineOfSight: true
     manaCost: 30
-    description: Bends a wild undead to fight its own kind for a while. Bosses and the much stronger resist.
+    description: |-
+      [i]The dead have no loyalty, only hunger. Give them a better master and they will turn on their own. — Necromancer Sabeth Kroll, confession before the tribunal of Varn[/i]
+
+      Turns a wild Undead (by kind or element) against its own kind for 22 s.
+      Not on a boss, nor on a target more than 5 levels above it. The target may resist.
 
   - id: 2115
     identifier: ultima
@@ -5203,7 +5658,10 @@ skills:
     range: 8
     needsLineOfSight: true
     manaCost: 90
-    description: Takes a quarter of the target's health, whatever its guard. A boss loses a twentieth.
+    description: |-
+      [i]For a moment all sound stops. Then the air folds inward around the target, and something no armour could guard is torn out of it.[/i]
+
+      Takes 25% of the target's max HP, 5% from a boss, whatever its own power or the target's defense.
 
   - id: 2116
     identifier: ultima_fist
@@ -5218,8 +5676,12 @@ skills:
     range: 1
     needsLineOfSight: false
     manaCost: 10
-    description: 'Only while berserk and with half its mana: pours all of it into one devastating blow. Afterwards
-      the mana does not come back for five minutes.'
+    description: |-
+      [i]Every drop of mana floods into one clenched fist that glows white-hot, and when it lands the ground jumps; long afterwards the beast stands hollow and spent.[/i]
+
+      Only while Berserk and with at least half its mana.
+      Spends all its mana on one physical attack for ATK × (4 + mana spent / 10).
+      Then ends Berserk and inflicts Mana sealed on itself for 5 min: no natural mana regeneration.
 
   - id: 2117
     identifier: divine_heal
@@ -5234,7 +5696,10 @@ skills:
     range: 5
     needsLineOfSight: true
     manaCost: 60
-    description: Heals a friend for a huge amount.
+    description: |-
+      [i]Golden light falls from above like a sunbeam through clouds, and even deep wounds close without a scar.[/i]
+
+      Heals the friend it is cast on, or itself, for (BaseLv + INT) / 8 × 12 × 1.6 HP.
 
   - id: 2118
     identifier: healing_circle
@@ -5250,7 +5715,10 @@ skills:
     needsLineOfSight: true
     manaCost: 30
     aoeRadius: 2.0
-    description: Heals every friend in a small circle.
+    description: |-
+      [i]Soft light blooms in a ring on the ground, and whoever stands within it breathes easier.[/i]
+
+      Heals every friend in the area once for (BaseLv + INT) / 8 × 12 HP.
 
   - id: 2119
     identifier: sanctuary
@@ -5269,9 +5737,13 @@ skills:
     mechanics:
       areaSeconds: 10
       reagents:
-        - item: mana_crystal
-          amount: 1
-    description: Hallows a large patch of ground that heals every friend in it for ten seconds. Uses up a mana crystal.
+      - item: mana_crystal
+        amount: 1
+    description: |-
+      [i]Where the crystal shatters, the ground glows with a quiet radiance, and wounds close for as long as it lasts.[/i]
+
+      Heals every friend in the area every second for 10 s (10 times), each time for (BaseLv + INT) / 8 × 12 / 10 HP.
+      Uses up 1 Mana Crystal, but only when a player's bestia casts it.
 
   - id: 2120
     identifier: mirror_veil
@@ -5287,7 +5759,10 @@ skills:
     needsLineOfSight: true
     manaCost: 20
     status: REFLECT
-    description: A friend turns single-target skills back on their caster, a few times.
+    description: |-
+      [i]A shimmer like a soap bubble settles over a friend, and spells aimed at them glance back the way they came.[/i]
+
+      Gives the friend it is cast on, or itself, Mirror veil for 30 s: the next single-target skill that hits it turns back on its caster.
 
   - id: 2121
     identifier: bone_armor
@@ -5305,9 +5780,13 @@ skills:
     status: BARRIER
     mechanics:
       reagents:
-        - item: bone_shard
-          amount: 1
-    description: Wraps a friend in plates of bone that soak up the next few blows. Uses up a bone shard.
+      - item: bone_shard
+        amount: 1
+    description: |-
+      [i]Bones click and lock into overlapping plates around a friend, rattling with each blow they turn aside.[/i]
+
+      Gives the friend it is cast on, or itself, Barrier for 2 min: soaks up to 17% of max HP in damage, over at most 3 hits.
+      Uses up 1 Bone Shard, but only when a player's bestia casts it.
 
   - id: 2122
     identifier: acid_skin
@@ -5323,7 +5802,10 @@ skills:
     needsLineOfSight: true
     manaCost: 12
     status: CORROSIVE
-    description: Its hide turns acid. Weapons that hit it wear down.
+    description: |-
+      [i]Its hide begins to sweat a stinking yellow film; steel that touches it comes away pitted and smoking.[/i]
+
+      Gives the friend it is cast on, or itself, Corrosive for 60 s: every melee blow on it costs the weapon 2 durability.
 
   - id: 2123
     identifier: flame_weapon
@@ -5339,7 +5821,10 @@ skills:
     needsLineOfSight: true
     manaCost: 12
     status: ENDOWED
-    description: 'A friend''s weapon burns: its plain blows hit as Fire.'
+    description: |-
+      [i]With a soft whump, fire runs along the weapon from hilt to tip and sets the air above it shimmering.[/i]
+
+      Gives the friend it is cast on, or itself, Endowed weapon for 3 min: plain blows hit as Fire.
 
   - id: 2124
     identifier: frost_weapon
@@ -5355,7 +5840,10 @@ skills:
     needsLineOfSight: true
     manaCost: 12
     status: ENDOWED
-    description: 'A friend''s weapon freezes over: its plain blows hit as Water.'
+    description: |-
+      [i]Rime spreads across the weapon with a faint crackle, and it smokes with cold in the warm air.[/i]
+
+      Gives the friend it is cast on, or itself, Endowed weapon for 3 min: plain blows hit as Water.
 
   - id: 2125
     identifier: quake_weapon
@@ -5371,7 +5859,10 @@ skills:
     needsLineOfSight: true
     manaCost: 12
     status: ENDOWED
-    description: 'A friend''s weapon grows heavy as stone: its plain blows hit as Earth.'
+    description: |-
+      [i]Grit and pebbles crawl up the weapon and cling there, and each swing lands with the weight of a falling boulder.[/i]
+
+      Gives the friend it is cast on, or itself, Endowed weapon for 3 min: plain blows hit as Earth.
 
   - id: 2126
     identifier: storm_weapon
@@ -5387,7 +5878,10 @@ skills:
     needsLineOfSight: true
     manaCost: 12
     status: ENDOWED
-    description: 'A friend''s weapon crackles: its plain blows hit as Wind.'
+    description: |-
+      [i]Blue sparks dance along the edge, and the hair on the wielder's arm stands on end.[/i]
+
+      Gives the friend it is cast on, or itself, Endowed weapon for 3 min: plain blows hit as Wind.
 
   - id: 2127
     identifier: flame_coat
@@ -5403,7 +5897,10 @@ skills:
     needsLineOfSight: true
     manaCost: 12
     status: ARMOR_ENDOWED
-    description: 'A friend is wrapped in fire: hits on it are weighed as against Fire.'
+    description: |-
+      [i]Tongues of fire lick harmlessly over a friend's body, and any blow that strikes them meets living flame.[/i]
+
+      Gives the friend it is cast on, or itself, Elemental coat for 3 min: counts as Fire against hits.
 
   - id: 2128
     identifier: frost_coat
@@ -5419,7 +5916,10 @@ skills:
     needsLineOfSight: true
     manaCost: 12
     status: ARMOR_ENDOWED
-    description: 'A friend is wrapped in frost: hits on it are weighed as against Water.'
+    description: |-
+      [i]Frost feathers over a friend's skin until they glitter like a winter morning.[/i]
+
+      Gives the friend it is cast on, or itself, Elemental coat for 3 min: counts as Water against hits.
 
   - id: 2129
     identifier: stone_coat
@@ -5435,7 +5935,10 @@ skills:
     needsLineOfSight: true
     manaCost: 12
     status: ARMOR_ENDOWED
-    description: 'A friend is wrapped in stone: hits on it are weighed as against Earth.'
+    description: |-
+      [i]Wise beasts dress for the weather they expect. One in a coat of stone expects hammers. — Orrin Haddel, Beasts of the Quarry Hills[/i]
+
+      Gives the friend it is cast on, or itself, Elemental coat for 3 min: counts as Earth against hits.
 
   - id: 2130
     identifier: storm_coat
@@ -5451,7 +5954,10 @@ skills:
     needsLineOfSight: true
     manaCost: 12
     status: ARMOR_ENDOWED
-    description: 'A friend is wrapped in wind: hits on it are weighed as against Wind.'
+    description: |-
+      [i]Restless air whirls in a ring around a friend, tugging at cloaks and kicking up dust with every blow.[/i]
+
+      Gives the friend it is cast on, or itself, Elemental coat for 3 min: counts as Wind against hits.
 
   - id: 2131
     identifier: wind_ward
@@ -5470,7 +5976,11 @@ skills:
     mechanics:
       zoneStatus: SHELTERED
       areaSeconds: 10
-    description: A 3×3 wall of wind for ten seconds. Shots and arrows at anyone inside miss.
+    description: |-
+      [i]Up springs a howling wall of wind, and arrows loosed into it tumble aside like dry leaves.[/i]
+
+      Lays a zone for 10 s that keeps Sheltered on every friend inside: every ranged physical hit on it misses.
+      It ends 2 s after leaving the zone.
 
   - id: 2132
     identifier: bewilder
@@ -5489,7 +5999,10 @@ skills:
       onHit:
       - status: CONFUSED
         chance: 60
-    description: Muddles the target's head. It may walk the wrong way for a while.
+    description: |-
+      [i]Pale motes swirl around the target's head until up and down, left and right, lose all meaning.[/i]
+
+      60% chance to inflict Confused on the target for 5 s.
 
   - id: 2133
     identifier: dispel
@@ -5504,7 +6017,11 @@ skills:
     range: 6
     needsLineOfSight: true
     manaCost: 20
-    description: Strips the target of its buffs.
+    description: |-
+      [i]One clear note rings out, and every ward and blessing on the target unravels like wet thread.[/i]
+
+      Removes every buff a dispel can lift from the target.
+      Aimed at an enchanted item on the ground, it has a 60% chance to break each enchantment.
 
   - id: 2134
     identifier: disarm
@@ -5519,8 +6036,11 @@ skills:
     range: 1
     needsLineOfSight: false
     manaCost: 16
-    description: Knocks the weapon out of the target's hand, and it stays empty for a while. A wild bestia hits softer
-      instead.
+    description: |-
+      [i]One snap of the jaws at the wrist, a yelp, and the weapon is spinning across the ground.[/i]
+
+      Moves the target's weapon into the target's bag and inflicts Disarmed on it for 15 s: it cannot take up a weapon.
+      A target with no weapon to take, like a wild bestia, is also Weakened for 10 s: ATK and MATK -20%.
 
   - id: 2135
     identifier: strip_armor
@@ -5535,7 +6055,10 @@ skills:
     range: 1
     needsLineOfSight: false
     manaCost: 16
-    description: Tears the target's armour off. Nothing can be worn in its place for a while.
+    description: |-
+      [i]Claws hook under the straps and tear, and buckles scatter like seeds.[/i]
+
+      Moves the target's armor into the target's bag and inflicts Armor stripped on it for 15 s: it cannot put armor on.
 
   - id: 2136
     identifier: corrode
@@ -5552,7 +6075,12 @@ skills:
     manaCost: 6
     mechanics:
       gearWearPercent: 15
-    description: A blow with acid on its claws. The target's weapon and armour lose a good part of their durability.
+    description: |-
+      [i]Hissing acid drips from its claws, leaving leather blistered and iron flaking with rust.[/i]
+
+      Physical attack for 130% ATK.
+      Misses and crits like a normal attack.
+      The hit wears 15% of the max durability off the target's weapon and armor.
 
   - id: 2137
     identifier: forage
@@ -5570,8 +6098,10 @@ skills:
       chance: 4000
     - item: wild_herb
       chance: 2000
-    description: Snuffles through the undergrowth and turns up grain, berries or herbs at its feet. Works once every
-      five minutes.
+    description: |-
+      [i]Nose down and tail up, it roots through the brush and comes back proud, with leaves in its fur and something in its mouth.[/i]
+
+      Each of these lands at its feet by its own chance: Grain 40%, Bramble Berries 40%, Wild Herb 20%.
 
   - id: 2138
     identifier: shed_wool
@@ -5587,7 +6117,10 @@ skills:
       chance: 10000
     - item: soft_fur
       chance: 3000
-    description: Shakes out a fleece of wool, and sometimes a tuft of soft fur. Works once every ten minutes.
+    description: |-
+      [i]One long, luxurious shake, and a soft cloud of wool drifts to the ground.[/i]
+
+      Each of these lands at its feet by its own chance: Wool 100%, Soft Fur 30%.
 
   - id: 2139
     identifier: unearth
@@ -5603,7 +6136,10 @@ skills:
       chance: 5000
     - item: rough_gem
       chance: 1500
-    description: 'Digs where it smells something buried: clay, and now and then a rough gem.'
+    description: |-
+      [i]Dirt flies between its hind legs as it digs with sudden purpose at a spot that looks like any other.[/i]
+
+      Each of these lands at its feet by its own chance: Clay 50%, Rough Gem 15%.
 
   - id: 2140
     identifier: gather_herbs
@@ -5621,7 +6157,10 @@ skills:
       chance: 2000
     - item: medicine
       chance: 500
-    description: Picks the herbs it knows are good to eat, and a few you would not have known about.
+    description: |-
+      [i]Never argue with a beast about which leaves are safe. It has been eating them longer than your grandmother. — Old Mag Wenning, herb-woman of the Ashen Downs[/i]
+
+      Each of these lands at its feet by its own chance: Wild Herb 80%, Spore Dust 20%, Medicine 5%.
 
   - id: 2141
     identifier: spin_silk
@@ -5635,7 +6174,10 @@ skills:
     yields:
     - item: silk_thread
       chance: 10000
-    description: Spins a spool of fine silk thread for tailors.
+    description: |-
+      [i]Its spinnerets work in patient silence, drawing out thread so fine it vanishes when held against the light.[/i]
+
+      Each of these lands at its feet by its own chance: Silk Thread 100%.
 
   - id: 2142
     identifier: collect_honey
@@ -5649,7 +6191,10 @@ skills:
     yields:
     - item: honeycomb
       chance: 8000
-    description: Raids a wild hive and brings back a dripping honeycomb, stings and all.
+    description: |-
+      [i]It comes back sticky to the elbows, trailing a furious cloud of bees and looking entirely satisfied.[/i]
+
+      Each of these lands at its feet by its own chance: Honeycomb 80%.
 
   - id: 2143
     identifier: mine_ore
@@ -5667,7 +6212,10 @@ skills:
       chance: 4000
     - item: gold_ore
       chance: 800
-    description: Breaks a lump of ore out of the nearest rock. It never asks which rock is yours.
+    description: |-
+      [i]Claws ring against rock, sparks spit, and a fist-sized chunk of ore tumbles free.[/i]
+
+      Each of these lands at its feet by its own chance: Iron Ore 60%, Coal 40%, Gold Ore 8%.
 
   - id: 2144
     identifier: uproot
@@ -5681,7 +6229,10 @@ skills:
     yields:
     - item: log
       chance: 10000
-    description: Tears a young tree out by its roots for firewood or timber.
+    description: |-
+      [i]It braces, heaves and groans, and with a tearing of roots a young tree topples over.[/i]
+
+      Each of these lands at its feet by its own chance: Log 100%.
 
   - id: 2145
     identifier: drip_jelly
@@ -5695,7 +6246,10 @@ skills:
     yields:
     - item: jelly
       chance: 10000
-    description: Wobbles until a blob of jelly drips off. It does not seem to mind.
+    description: |-
+      [i]Wobble, wobble, plop. It looks a little smaller and no less cheerful.[/i]
+
+      Each of these lands at its feet by its own chance: Jelly 100%.
 
   - id: 2146
     identifier: salt_crust
@@ -5709,7 +6263,10 @@ skills:
     yields:
     - item: salt
       chance: 8000
-    description: Scrapes the salt that dries on its hide after a swim in the sea.
+    description: |-
+      [i]Once its coat dries in the sun, a white crust flakes away that any cook would gladly scrape up.[/i]
+
+      Each of these lands at its feet by its own chance: Salt 80%.
 
   - id: 2147
     identifier: warm_fur
@@ -5721,8 +6278,10 @@ skills:
     range: 5
     manaCost: 10
     status: WARMED
-    description: Huddles up against a friend. For five minutes and more, the cold has to be 15 °C colder before it
-      hurts them.
+    description: |-
+      [i]It presses its thick, warm coat against a friend, and the frost seems to lose its teeth.[/i]
+
+      Gives the friend it is cast on, or itself, Warmed for 6 min: its comfort window reaches 15 °C further into the cold.
 
   - id: 2148
     identifier: cooling_mist
@@ -5734,8 +6293,10 @@ skills:
     range: 5
     manaCost: 10
     status: COOLED
-    description: Wraps a friend in cool mist. For five minutes and more, the heat has to be 15 °C hotter before it
-      hurts them.
+    description: |-
+      [i]Fine, cool mist settles over a friend, beading on skin and hair like dew at dawn.[/i]
+
+      Gives the friend it is cast on, or itself, Cooled for 6 min: its comfort window reaches 15 °C further into the heat, and it ends Burning.
 
   - id: 2149
     identifier: gale_step
@@ -5747,7 +6308,10 @@ skills:
     range: 5
     manaCost: 10
     status: SWIFTNESS
-    description: Puts the wind at a friend's back, so they run faster for a while.
+    description: |-
+      [i]A gust curls around a friend's legs and pushes, so that every stride carries a little farther than it should.[/i]
+
+      Gives the friend it is cast on, or itself, Swiftness for 30 s: movement speed +10%.
 
   - id: 2150
     identifier: benediction
@@ -5763,7 +6327,10 @@ skills:
       - status: BLESSING
         chance: 100
         level: 5
-    description: 'Blessing 5 on a friend: more strength, dexterity and intelligence for a while.'
+    description: |-
+      [i]Soft light settles on a friend's brow, and with it come a steadier hand, a stronger arm and a clearer mind.[/i]
+
+      Gives the friend it is cast on, or itself, Blessing for 4 min: STR, DEX and INT +10, HIT +20, ATK and MATK +15. An Undead-element or Demon target has its DEX and INT halved instead.
 
   - id: 2151
     identifier: sniff_trail
@@ -5774,7 +6341,11 @@ skills:
     targetType: GROUND
     range: 6
     manaCost: 6
-    description: 'Puts its nose to the ground and reads the tracks there: who passed, how many and how long ago.'
+    description: |-
+      [i]Snout pressed to the dirt, it snorts and huffs, ears twitching at a story only it can smell.[/i]
+
+      Reads the tracks within 3 tiles of the aimed spot and tells its player how fresh they are, how often something passed and how many walked there.
+      At skill level 1 it names neither the direction nor what left them.
 
   - id: 2152
     identifier: keen_eye
@@ -5785,7 +6356,11 @@ skills:
     targetType: GROUND
     range: 6
     manaCost: 8
-    description: Circles above and reads the tracks below from the air.
+    description: |-
+      [i]A hawk reads the ground the way a scribe reads a page: every bent stalk is a letter. — Fenna Ashgrove, A Falconer's Year[/i]
+
+      Reads the tracks within 3 tiles of the aimed spot and tells its player how fresh they are, how often something passed and how many walked there.
+      At skill level 1 it names neither the direction nor what left them.
 
   - id: 2153
     identifier: splash
@@ -5800,7 +6375,10 @@ skills:
     - '*splash* *splash* ...But nothing happened.'
     - '*flops around with great pride* Nothing happened.'
     - '*splash!* It is very pleased with itself.'
-    description: Splashes around with all its might. Nothing happens. Nothing ever happens.
+    description: |-
+      [i]It flops and thrashes with tremendous dignity, and the puddle is very impressed.[/i]
+
+      Says one of 3 lines at random. Nothing else happens.
 
   - id: 2154
     identifier: cackle
@@ -5815,7 +6393,10 @@ skills:
     - Hee-hee-hee-hee!
     - Ha-HAAA! Ha-ha-ha!
     - '*laughs at something only it finds funny*'
-    description: Laughs out loud. Everyone nearby hears it, and nobody likes it.
+    description: |-
+      [i]Its laughter rattles off the rocks and goes on long after anything could have been funny.[/i]
+
+      Says one of 3 lines at random. Nothing else happens.
 
   - id: 2155
     identifier: mock
@@ -5830,7 +6411,10 @@ skills:
     - Oo-oo-AA-AA!
     - '*sticks out its tongue at you*'
     - '*waves something shiny it just took from you*'
-    description: Makes rude faces and noises at whoever is looking.
+    description: |-
+      [i]Ears pulled wide, tongue out, rump turned your way: it has clearly practised.[/i]
+
+      Says one of 3 lines at random. Nothing else happens.
 
   - id: 2156
     identifier: wail
@@ -5845,7 +6429,10 @@ skills:
     - Ooooooooooh...
     - Why... why did you leave me in the bog...
     - '*a wail that freezes the blood*'
-    description: Wails in grief. It frightens nobody it is fond of.
+    description: |-
+      [i]Bog-folk say a wailing spirit is only lonely, and that it follows home the very ones who run from it. — Ballad-keeper Tomas Reed, Songs of the Drowned Moor[/i]
+
+      Says one of 3 lines at random. Nothing else happens.
 
   - id: 2157
     identifier: proclaim_doom
@@ -5862,7 +6449,10 @@ skills:
     - Your doom is near. Very near. Do not look behind you.
     - Doom, doom, doom-di-doom...
     - Kneel before the Doommaster of Doom!
-    description: Announces the doom of everyone nearby, at length. The doom never quite arrives.
+    description: |-
+      [i]Drawn up to its full, unimpressive height, it booms its prophecy at anyone who will listen, and louder at everyone who will not.[/i]
+
+      Says one of 5 lines at random. Nothing else happens.
 
   - id: 2158
     identifier: greater_blessing
@@ -5878,7 +6468,10 @@ skills:
       - status: BLESSING
         chance: 100
         level: 10
-    description: 'Blessing 10 on a friend: much more strength, dexterity and intelligence for a while.'
+    description: |-
+      [i]Warm light pours down on a friend in a column, and for a while they move like a hero out of an old song.[/i]
+
+      Gives the friend it is cast on, or itself, Blessing for 7 min 20 s: STR, DEX and INT +20, HIT +40, ATK and MATK +30. An Undead-element or Demon target has its DEX and INT halved instead.
 
   - id: 2159
     identifier: detect
@@ -5889,8 +6482,11 @@ skills:
     targetType: FRIENDLY
     range: 5
     manaCost: 10
-    description: Senses masters and their bestia within fifteen tiles, hidden ones too, and marks them on the map
-      for thirty seconds.
+    description: |-
+      [i]You may hide from its eyes, but not from its whiskers. Every soul hums, and it hears the hum. — Inquisitor Maren Holt, Report on the Thornwood Smugglers[/i]
+
+      For 30 s, marks every master and player bestia within 15 tiles on its player's map, hidden ones too, but those only the closer the better they hide.
+      Nothing is revealed in the world.
 
   - id: 2160
     identifier: burrow
@@ -5902,8 +6498,10 @@ skills:
     range: 5
     manaCost: 8
     status: HIDDEN
-    description: Digs in out of sight. It cannot move, but area attacks pass over it. Staying hidden costs mana, and
-      any action gives it away.
+    description: |-
+      [i]In a flurry of claws and a spray of earth it is gone, and where it stood there is only a small mound that breathes.[/i]
+
+      Gives the friend it is cast on, or itself, Hidden for 60 s: other players cannot see it, it cannot move, and area attacks pass over it. It costs 1% of max mana a second, and attacking, casting or using an item ends it.
 
   - id: 2161
     identifier: shadow_cloak
@@ -5915,7 +6513,10 @@ skills:
     range: 5
     manaCost: 14
     status: CLOAKED
-    description: Moves unseen and slower. Any blow, an area one too, gives it away. Staying hidden costs mana.
+    description: |-
+      [i]Shadows peel from the ground and drape over it, and it slips away like dusk sliding under a door.[/i]
+
+      Gives the friend it is cast on, or itself, Cloaked for 60 s: other players cannot see it, movement speed -30%. It costs 1% of max mana a second, and attacking, casting, using an item or being hit ends it.
 
   - id: 2162
     identifier: keepsake_ward
@@ -5927,7 +6528,9 @@ skills:
     range: 5
     manaCost: 30
     status: KEEPSAKE_WARD
-    description: Wards a bestia's bag until it falls. Then the bag drops as one bundle that only its master may take,
-      and after a minute it goes home by post. A strong Dispel can break the ward first.
+    description: |-
+      [i]Every courier in the realm knows the mark. A warded bundle goes to its master, and woe to the thief who opens it. — Postmistress Wilma Crane, Rules of the Road[/i]
+
+      Gives the friend it is cast on, or itself, Keepsake Ward with no time limit: if it falls, its bag drops as one warded bundle that goes to its master by post unless someone breaks the ward.
 
   # END generated bestia skills
