@@ -9,4 +9,6 @@ class Counter(
   /** Commodity ids; the town may hold plenty the counter has never had. */
   val stocked: Set<String>,
   val hours: ShopHours,
+  /** A `BusinessType.id`. */
+  val business: String? = null,
 )

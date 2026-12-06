@@ -294,3 +294,9 @@ meals:
     duration-seconds: 2700
     restore: { health: 780, stamina: 269 }
     bonus: { stamina-regen-percent: 40, agility: 8, aspd-percent: 5 }
+
+  # Feast Pie, sold at a town's feast
+  - meal: feast_pie
+    duration-seconds: 1800
+    restore: { health: 120, stamina: 80 }
+    bonus: { all-attributes: 1, stamina-regen-percent: 10 }

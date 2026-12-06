@@ -29,10 +29,13 @@ class ShopCounter(
   private val clock: BestiaClock,
   private val standing: TraderStanding,
   private val haggling: Haggling,
+  private val closures: ShopClosures = ShopClosures.NONE,
 ) {
 
   fun isOpen(counter: Counter): Boolean {
-    return counter.hours.isOpenAt(clock.now().minuteOfDay)
+    val now = clock.now()
+
+    return counter.hours.isOpenAt(now.minuteOfDay) && !closures.isShut(counter, now)
   }
 
   /** Pushes the window to [accountId]. @return why it could not, or null once it is on its way. */
