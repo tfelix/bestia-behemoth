@@ -1,5 +1,6 @@
 package net.bestia.zone.structure.prefab
 
+import net.bestia.worldgen.civ.BuildingFunction
 import net.bestia.worldgen.derived.Edges
 import net.bestia.worldgen.voxel.Occupancy
 import net.bestia.zone.geometry.Vec3L
@@ -30,6 +31,7 @@ class PrefabCheck(private val catalogue: StructurePieceCatalogue) {
     problems += unsupported(layout, cellsByPiece)
     problems += groundFloorGaps(layout, cellsByPiece.flatten())
     problems += misplacedAnchors(layout)
+    problems += misplacedFurnishings(layout)
 
     return problems.map { "$name: $it" }
   }
@@ -123,6 +125,25 @@ class PrefabCheck(private val catalogue: StructurePieceCatalogue) {
       val onAFloor = anchor.z % STOREY_CELLS == 0 && anchor.z / STOREY_CELLS in 0 until prefab.storeys
       if (inside && onAFloor) null else "${anchor.kind} at (${anchor.x}, ${anchor.y}, ${anchor.z}) is not on a floor inside"
     }
+  }
+
+  /** A furnishing stands in the room, clear of the walls, and a temple has the one altar and idol it is built round. */
+  private fun misplacedFurnishings(layout: BuildingPrefabLayout): List<String> {
+    val prefab = layout.prefab
+    val furnishings = layout.anchors.filter { it.kind.isFurnishing }
+    val problems = ArrayList<String>()
+
+    furnishings.filterNot { it.x in 1 until prefab.width - 1 && it.y in 1 until prefab.depth - 1 && it.facing in 0..3 }
+      .forEach { problems += "${it.kind} at (${it.x}, ${it.y}) stands against a wall or faces nowhere" }
+
+    if (BuildingFunction.TEMPLE in prefab.functions) {
+      for (kind in listOf(AnchorKind.ALTAR, AnchorKind.IDOL)) {
+        val count = furnishings.count { it.kind == kind }
+        if (count != 1) problems += "a temple needs one $kind, not $count"
+      }
+    }
+
+    return problems
   }
 
   private fun flood(

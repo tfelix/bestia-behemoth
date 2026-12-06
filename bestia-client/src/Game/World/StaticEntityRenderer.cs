@@ -337,6 +337,10 @@ namespace BestiaBehemothClient.Game.World
       }
 
       var node = scene.Instantiate<Node3D>();
+      if (node is IVariantProp marked)
+      {
+        marked.ShowVariant(entry.Variant);
+      }
 
       var scale = variant.NaturalHeight > 0f ? entry.Height / variant.NaturalHeight : 1f;
       var rise = stump ? Mathf.Min(scale, MaxStumpRise) : scale;
