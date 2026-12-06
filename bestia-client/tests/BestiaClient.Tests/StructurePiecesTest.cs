@@ -18,7 +18,9 @@ namespace BestiaBehemothClient.Tests
     {
       ["STRUCTURE_WALL"] = StructurePieces.Wall,
       ["STRUCTURE_FLOOR"] = StructurePieces.Floor,
-      ["STRUCTURE_STAIRS"] = StructurePieces.Stairs
+      ["STRUCTURE_STAIRS"] = StructurePieces.Stairs,
+      ["STRUCTURE_DOORWAY"] = StructurePieces.Doorway,
+      ["STRUCTURE_ROOF"] = StructurePieces.Roof
     };
 
     [Fact]

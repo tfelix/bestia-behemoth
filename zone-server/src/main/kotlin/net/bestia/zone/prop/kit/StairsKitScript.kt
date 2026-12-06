@@ -4,7 +4,7 @@ import net.bestia.zone.entity.StaticEntityKind
 import net.bestia.zone.prop.PlayerStructureService
 import org.springframework.stereotype.Component
 
-/** The Stairs Kit (`items.yml` id 108): a flight of stairs up one storey. */
+/** The Stairs Kit (`items.yml` id 125): a flight of stairs up one storey. */
 @Component
 class StairsKitScript(
   structures: PlayerStructureService

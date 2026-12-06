@@ -109,7 +109,9 @@ class StructurePieceCatalogue {
     val PIECE_KINDS = setOf(
       StaticEntityKind.STRUCTURE_WALL,
       StaticEntityKind.STRUCTURE_FLOOR,
-      StaticEntityKind.STRUCTURE_STAIRS
+      StaticEntityKind.STRUCTURE_STAIRS,
+      StaticEntityKind.STRUCTURE_DOORWAY,
+      StaticEntityKind.STRUCTURE_ROOF
     )
   }
 }

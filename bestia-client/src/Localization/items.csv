@@ -2369,3 +2369,11 @@ BAND_OF_A_THOUSAND_BARGAINS_EFFECT,4% better prices at every shop.
 BAND_OF_A_THOUSAND_BARGAINS_DRAWBACK,5% less EXP from everything.
 RING_OF_THE_HOLLOW_KING_EFFECT,2% of the damage you deal comes back as HP.
 RING_OF_THE_HOLLOW_KING_DRAWBACK,1% chance per hit to lose a tenth of your mana.
+DOORWAY_KIT,Doorway Kit
+ROOF_KIT,Roof Kit
+DOORWAY_KIT_DESC,"A wall frame two metres wide with a door-wide gap left in it.
+
+Set it where a wall would go, and it stands as a wall you can walk through."
+ROOF_KIT_DESC,"Shingles nailed to thin battens, two metres square.
+
+Lay it over the top of walls to keep the weather off whoever is below."

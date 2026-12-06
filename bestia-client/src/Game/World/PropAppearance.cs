@@ -975,7 +975,11 @@ namespace BestiaBehemothClient.Game.World
       {
         PlaceholderWidth = 0.5f, PlaceholderColour = new Color(0.66f, 0.50f, 0.30f), StructureHeight = 3f,
         Action = PropAction.Use
-      } // TOWN_SIGN
+      }, // TOWN_SIGN
+
+      // Building pieces past the first three, appended for the ordinal.
+      new Kind { PlaceholderWidth = 1.0f, PlaceholderColour = new Color(0.58f, 0.46f, 0.33f) }, // STRUCTURE_DOORWAY
+      new Kind { PlaceholderWidth = 1.0f, PlaceholderColour = new Color(0.52f, 0.30f, 0.24f) } // STRUCTURE_ROOF
     };
 
     /// <summary>

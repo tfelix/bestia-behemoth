@@ -261,7 +261,11 @@ enum class StaticEntityKind {
   RELIQUARY,
 
   /** The sign in a generated town's centre, where players fund its works. Raised at boot, see `TownSigns`. */
-  TOWN_SIGN;
+  TOWN_SIGN,
+
+  // Building pieces after the first three, appended for the ordinal; see STRUCTURE_WALL.
+  STRUCTURE_DOORWAY,
+  STRUCTURE_ROOF;
 
   /** A scar the mana left, which nothing may break. */
   val isOmen: Boolean get() = name.startsWith("OMEN_")

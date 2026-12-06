@@ -146,6 +146,8 @@ namespace BestiaBehemothClient.Game.World
         "STRUCTURE_WALL" => Mesh.StructurePieces.Wall,
         "STRUCTURE_FLOOR" => Mesh.StructurePieces.Floor,
         "STRUCTURE_STAIRS" => Mesh.StructurePieces.Stairs,
+        "STRUCTURE_DOORWAY" => Mesh.StructurePieces.Doorway,
+        "STRUCTURE_ROOF" => Mesh.StructurePieces.Roof,
         _ => -1
       };
 

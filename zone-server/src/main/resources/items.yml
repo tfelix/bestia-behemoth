@@ -14110,3 +14110,28 @@ items:
       A nailed crate with a board's seal on every side. Somebody paid to have it carried.
 
       Bring it to the town written on the seal before the job time runs out. Breaking it open spills the goods.
+
+  # --- More building pieces -------------------------------------------------------------------------------
+  - id: 821
+    item-db-name: doorway_kit
+    base-level: 1
+    weight: 350
+    type: USABLE
+    material: WOOD
+    script: DoorwayKitScript
+    description: |
+      A wall frame two metres wide with a door-wide gap left in it.
+
+      Set it where a wall would go, and it stands as a wall you can walk through.
+
+  - id: 822
+    item-db-name: roof_kit
+    base-level: 1
+    weight: 200
+    type: USABLE
+    material: WOOD
+    script: RoofKitScript
+    description: |
+      Shingles nailed to thin battens, two metres square.
+
+      Lay it over the top of walls to keep the weather off whoever is below.

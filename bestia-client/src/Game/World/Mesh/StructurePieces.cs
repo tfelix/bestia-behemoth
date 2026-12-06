@@ -23,9 +23,12 @@ namespace BestiaBehemothClient.Game.World.Mesh
     public const int Wall = 52;
     public const int Floor = 53;
     public const int Stairs = 54;
+    public const int Doorway = 114;
+    public const int Roof = 115;
 
     private const int Full = 255;
     private const int Half = 128;
+    private const int Quarter = 64;
 
     /// <summary>A cell of a piece before it is placed, or of a placed piece in the world.</summary>
     /// <param name="Fill">How full the cell is from the bottom up, 0 to 255.</param>
@@ -51,6 +54,15 @@ namespace BestiaBehemothClient.Game.World.Mesh
         new Cell(3, 0, 0, Full, 0), new Cell(3, 0, 1, Full, 0),
         new Cell(4, 0, 0, Full, 0), new Cell(4, 0, 1, Full, 0), new Cell(4, 0, 2, Half, 0),
         new Cell(5, 0, 0, Full, 0), new Cell(5, 0, 1, Full, 0), new Cell(5, 0, 2, Full, 0)
+      },
+      [Doorway] = new[]
+      {
+        new Cell(0, 1, 0, 0, EdgeXPlus), new Cell(0, 1, 1, 0, EdgeXPlus), new Cell(0, 1, 2, 0, EdgeXPlus)
+      },
+      [Roof] = new[]
+      {
+        new Cell(0, 0, 0, Quarter, 0), new Cell(1, 0, 0, Quarter, 0), new Cell(0, 1, 0, Quarter, 0),
+        new Cell(1, 1, 0, Quarter, 0)
       }
     };
 

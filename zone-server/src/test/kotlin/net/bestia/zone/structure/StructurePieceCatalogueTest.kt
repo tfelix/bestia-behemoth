@@ -19,7 +19,7 @@ class StructurePieceCatalogueTest {
 
   @Test
   fun `every building piece is described`() {
-    for (kind in listOf(StaticEntityKind.STRUCTURE_WALL, StaticEntityKind.STRUCTURE_FLOOR, StaticEntityKind.STRUCTURE_STAIRS)) {
+    for (kind in PIECES) {
       assertTrue(catalogue.isPiece(kind), "$kind")
     }
   }
@@ -48,6 +48,9 @@ class StructurePieceCatalogueTest {
   private companion object {
     val GOLDEN = File("src/test/resources/structure-cells.golden.json")
 
-    val PIECES = listOf(StaticEntityKind.STRUCTURE_WALL, StaticEntityKind.STRUCTURE_FLOOR, StaticEntityKind.STRUCTURE_STAIRS)
+    val PIECES = listOf(
+      StaticEntityKind.STRUCTURE_WALL, StaticEntityKind.STRUCTURE_FLOOR, StaticEntityKind.STRUCTURE_STAIRS,
+      StaticEntityKind.STRUCTURE_DOORWAY, StaticEntityKind.STRUCTURE_ROOF
+    )
   }
 }
