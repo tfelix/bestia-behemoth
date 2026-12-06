@@ -26,6 +26,7 @@ import net.bestia.zone.persistence.AsyncJobExecutor
 import net.bestia.zone.util.EntityId
 import net.bestia.zone.world.WorldService
 import net.bestia.zone.world.mana.ManaConcentrationService
+import net.bestia.zone.world.mana.ManaTier
 import net.bestia.zone.world.stream.ChunkStreamInbox
 import net.bestia.zone.worldevent.persistence.StoredRift
 import net.bestia.zone.worldevent.rift.Rifts
@@ -109,6 +110,16 @@ class TempleServicesTest {
     sut.keepVigil(world, member(Faction.ETERNITY, Vec3L(100, 3, 0)))
 
     verify { out.sendToPlayer(7L, SenseMarksSMSG(listOf(SenseMark(SenseKind.OPEN_RIFT, 300.0, 7.0, refId = 2)), 120)) }
+  }
+
+  @Test
+  fun `Read the Flux marks the temple with the mana there`() {
+    density = 0.62
+
+    sut.readTheFlux(world, member(Faction.ETERNITY, Vec3L(100, 3, 0)))
+
+    val mark = SenseMark(SenseKind.MANA_MEASURE, 100.0, 0.0, label = ManaTier.of(0.62).name, refId = 62)
+    verify { out.sendToPlayer(7L, SenseMarksSMSG(listOf(mark), 120)) }
   }
 
   @Test

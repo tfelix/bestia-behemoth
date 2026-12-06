@@ -33,6 +33,10 @@ var _controlled_entity_id := 0
 ## Entity id -> { skill id -> level } from the last skill list of that entity. A shared slot can hold a skill the
 ## controlled entity does not know, or knows at a lower level.
 var _known_skills: Dictionary = {}
+## Guild skill id -> the guild's level in it, kept only while this player's rank may cast guild skills.
+var _guild_skill_levels: Dictionary[int, int] = {}
+## False until the first guild info has arrived. Until then a guild skill slot keeps its own level.
+var _guild_synced := false
 
 
 func _ready() -> void:
@@ -161,6 +165,7 @@ func _connect_signals() -> void:
 	if entity_manager != null:
 		entity_manager.controlled_entity_changed.connect(_on_controlled_entity_changed)
 	ConnectionManager.entity_received.connect(_on_entity_received)
+	ConnectionManager.guild_message_received.connect(_on_guild_message)
 
 
 func _on_controlled_entity_changed(_previous_id: int, entity_id: int) -> void:
@@ -186,21 +191,48 @@ func _on_entity_received(msg: EntitySMSG) -> void:
 		_show_active_layer()
 
 
-## Until the controlled entity's skill list has arrived, every skill counts as known at the slot's level. A guild skill
-## always does: it is on no entity's list, and the server checks the member's rank when it is cast.
+## Until the controlled entity's skill list has arrived, every skill counts as known at the slot's level.
 func _usable_skill_level(slot: ShortcutData) -> int:
-	if not _known_skills.has(_controlled_entity_id) or _is_guild_skill(slot):
+	if _is_guild_skill(slot):
+		return _guild_skill_level(slot)
+	if not _known_skills.has(_controlled_entity_id):
 		return slot.skill_level
 	return mini(slot.skill_level, _known_skills[_controlled_entity_id].get(slot.reference_id, 0))
 
 
 ## The highest level the controlled entity may cast the slot's skill at, which the wheel may pick while aiming it. The
-## slot's own level while that is all there is to go on: before the skill list arrives, and for a guild skill, whose
-## rank the server checks.
+## slot's own level until the skill list arrives.
 func _learned_skill_level(slot: ShortcutData) -> int:
-	if not _known_skills.has(_controlled_entity_id) or _is_guild_skill(slot):
+	if _is_guild_skill(slot):
+		return _guild_skill_level(slot)
+	if not _known_skills.has(_controlled_entity_id):
 		return slot.skill_level
 	return _known_skills[_controlled_entity_id].get(slot.reference_id, 0)
+
+
+## A guild skill is on no entity's skill list. The master casts it at the guild's current level, not at the level the
+## slot was dragged at, and only while its rank allows it, the same rule as GuildSkillGrant on the server. A bestia
+## never may.
+func _guild_skill_level(slot: ShortcutData) -> int:
+	if not _guild_synced:
+		return slot.skill_level
+	if _entity_key != ShortcutLayout.MASTER_KEY:
+		return 0
+	return _guild_skill_levels.get(slot.reference_id, 0)
+
+
+func _on_guild_message(message: GuildSMSG) -> void:
+	if message is GuildInfoSMSG:
+		_guild_skill_levels.clear()
+		if message.MayUseGuildSkills():
+			for skill in message.Skills:
+				_guild_skill_levels[skill.SkillId] = skill.Level
+	elif message is GuildLeftSMSG:
+		_guild_skill_levels.clear()
+	else:
+		return
+	_guild_synced = true
+	_show_active_layer()
 
 
 func _is_guild_skill(slot: ShortcutData) -> bool:
