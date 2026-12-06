@@ -3,15 +3,16 @@ skills:
     identifier: M_BASIC_SKILL
     targetType: FRIENDLY
     description: |
-      The first lessons every wanderer learns before mana ever answers their call - how to speak
-      with others, strike a fair trade, and hold their own among strangers.
+      [i]First you learn to listen, then to speak, then to bargain. Only then does the world teach you anything else. — Gatekeeper Hollis, Sayings of the Crossroads[/i]
 
-      Lv.1 Allows to trade with other players.
-      Lv.2 Allows to chat with other players via public and whisper chat.
-      Lv.3 Allows to use trade posts.
-      Lv.4 Allows sitting to double HP & Mana recovery.
-      Lv.5 Allows to create parties and invite players into them. Joining a party needs no rank.
-      Unlocks all the other skill trees.
+      A ladder of permissions. It is never cast.
+      Lv. 1: Trade with other players. Both traders need it.
+      Lv. 2: Public chat, whispers, letters and emotes.
+      Lv. 3: List and buy at trade posts, and buy from street stalls. Browsing needs no level.
+      Lv. 4: Sitting doubles HP and Mana recovery, for you and for your Bestias when they sit.
+      Lv. 5: Create a party and invite players into it. Opens every skill tree besides Novice.
+
+      Joining a party needs no level. Lv. 1 also unlocks the first recipes: stone tools, torches, the Workbench Kit and simple materials such as planks, rope, leather and cloth.
 
   - id: 2
     identifier: M_COOKING
@@ -19,16 +20,14 @@ skills:
     targetType: GROUND
     range: 2
     description: |
-      The Master and his Bestia can learn recipes and start to cook meals on fire places. Food
-      helps a Bestia to keep its health and stamina up and usually applies buff effects when it
-      is eaten.
+      [i]Smoke, sizzle and the smell of something good: a meal over open flame keeps a Master and their Bestias on their feet.[/i]
 
-      Level 1 enables you to place a campfire to cook at. What you can cook grows with the
-      recipes you discover, not with the rank.
-
-      Lv.1 `-0%` cooking time, `+0%` success chance, 5 stamina
-      Lv.2 `-20%` cooking time, `+20%` success chance, 8 stamina
-      Lv.3 `-40%` cooking time, `+40%` success chance, 11 stamina
+      Lv. 1 lets you make a Campfire Kit. Meals are cooked at a burning Campfire. Every recipe is discovered first and needs only Lv. 1.
+      Lv. 1: no bonus
+      Lv. 2: -20% cooking time, +20% success chance
+      Lv. 3: -40% cooking time, +40% success chance
+      Master Craftsman does not shorten cooking.
+      Not in effect yet: a stamina cost of 5, 8 and 11.
 
   - id: 3
     identifier: M_HEAL
@@ -39,12 +38,12 @@ skills:
     manaCost: 13
     castTime: 1.5
     description: |
-      Channels mana directly into a target's wounds, restoring HP in an instant. The Priest's
-      bread and butter - simple, reliable, and the first rite every Priest learns.
+      [i]A warm light gathers in the Priest's palm and sinks into the wound, which closes as if it had never been.[/i]
 
-      Heals `[(BaseLv + INT) / 8] * (4 + 8 * SkillLv)` HP. Against an Undead foe it is a holy
-      attack for half that amount. Hold Shift to aim it at a monster.
-      `+3/lv` mana cost, from 13 at Lv.1
+      Heals [(BaseLv + INT) / 8] × (4 + 8 × SkillLv) HP, the bracket rounded down: 12 × [(BaseLv + INT) / 8] at Lv. 1, 84 × [(BaseLv + INT) / 8] at Lv. 10.
+      Mana: 13 at Lv. 1, +3 per level, 40 at Lv. 10.
+      On an Undead foe it deals Holy damage instead: half the heal, weighed by the element table, ignoring DEF and MDEF. An Undead that is not a foe is neither healed nor hurt.
+      Hold Shift while aiming to target a monster.
 
   - id: 4
     identifier: M_FIREBOLT
@@ -56,12 +55,18 @@ skills:
     manaCost: 18
     castTime: 2.0
     description: |
-      A quick bolt of flame hurled at a single target. The first spell most Wizards ever learn,
-      and the one they cast the most often. Must be channelled - moving or taking damage
-      interrupts the cast.
+      [i]A spark leaps from the fingertips, swells into a spear of flame and bursts against its target in a gout of heat.[/i]
 
-      `+20%/lv` MATK
-      `-0.2s/lv` cast time
+      [table=3]
+      [cell][b]Lv.[/b][/cell][cell][b]Damage[/b][/cell][cell][b]Cast time[/b][/cell]
+      [cell]1[/cell][cell]120% MATK[/cell][cell]1.8 s[/cell]
+      [cell]2[/cell][cell]140% MATK[/cell][cell]1.6 s[/cell]
+      [cell]3[/cell][cell]160% MATK[/cell][cell]1.4 s[/cell]
+      [cell]4[/cell][cell]180% MATK[/cell][cell]1.2 s[/cell]
+      [cell]5[/cell][cell]200% MATK[/cell][cell]1.0 s[/cell]
+      [/table]
+      MATK includes the weapon's MATK. The damage goes through the element table, the target's resistance and MDEF, and is at least 1. A target that Fire restores is healed instead.
+      Moving or taking a hit breaks the cast.
 
   - id: 5
     identifier: M_BLESSING
@@ -72,13 +77,18 @@ skills:
     manaCost: 28
     castTime: 2.0
     description: |
-      A benediction that steadies body and mind. On an Undead or Demon foe it turns into a curse
-      that halves DEX and INT instead. Hold Shift to aim it at a monster.
+      [i]A soft chime and a shimmer of gold settle over the target. Muscles steady, and thoughts run clear.[/i]
 
-      `+2/lv` STR, DEX and INT
-      `+4/lv` HIT
-      `+3/lv` ATK and MATK
-      `40s + 40s/lv` duration
+      [table=5]
+      [cell][b]Lv.[/b][/cell][cell][b]STR, DEX, INT[/b][/cell][cell][b]HIT[/b][/cell][cell][b]ATK, MATK[/b][/cell][cell][b]Duration[/b][/cell]
+      [cell]1[/cell][cell]+2[/cell][cell]+4[/cell][cell]+3[/cell][cell]80 s[/cell]
+      [cell]2[/cell][cell]+4[/cell][cell]+8[/cell][cell]+6[/cell][cell]120 s[/cell]
+      [cell]3[/cell][cell]+6[/cell][cell]+12[/cell][cell]+9[/cell][cell]160 s[/cell]
+      [cell]4[/cell][cell]+8[/cell][cell]+16[/cell][cell]+12[/cell][cell]200 s[/cell]
+      [cell]5[/cell][cell]+10[/cell][cell]+20[/cell][cell]+15[/cell][cell]240 s[/cell]
+      [/table]
+      On an Undead or Demon foe it is a curse instead: DEX and INT are halved for the same duration, STR is untouched. An Undead or Demon that is not a foe gets neither.
+      Hold Shift while aiming to target a monster.
 
   - id: 6
     identifier: M_FIRST_AID
@@ -95,14 +105,13 @@ skills:
         - item: bandage
           amount: 1
     description: |
-      Put a bandage on yourself or on a friendly Bestia or master, then channel a healing effect
-      over 10s, a pulse every 2s. A hit breaks the channel. The cooldown of this skill is 3
-      minutes. A target can only receive a single First Aid every 60 secs.
+      [i]A quick knot, a firm bandage, and steady hands that keep pressure on the wound until the bleeding slows.[/i]
 
-      Whichever is smaller, a share of the maximum health of the target or a flat amount:
-      Lv.1 `+30%` max HP or `+100 HP`, 12 mana
-      Lv.2 `+60%` max HP or `+200 HP`, 16 mana
-      Lv.3 `+100%` max HP or `+350 HP`, 20 mana
+      Puts a Bandage on yourself or on a friendly Bestia or Master, then mends for 10 s in five pulses, one every 2 s. Together they heal a share of the target's max HP, capped at a flat amount:
+      Lv. 1: 30% of max HP, at most 100 HP, 12 Mana
+      Lv. 2: 60% of max HP, at most 200 HP, 16 Mana
+      Lv. 3: 100% of max HP, at most 350 HP, 20 Mana
+      The Bandage is used up as the cast starts. A hit or moving breaks the channel, and what was healed so far stays. A target can receive First Aid only once every 60 s, from anyone.
 
 # --- Craftsman Tree ---
   - id: 7
@@ -112,22 +121,27 @@ skills:
     range: 2
     manaCost: 20
     description: |
-      Turns raw timber and honest labor into the workbenches, furniture and structures every
-      settlement needs to stand on its own.
+      [i]The rasp of the saw, the knock of the mallet: timber becomes the benches, kits and halls a settlement stands on.[/i]
 
-      Level 1 enables you to place a Workbench
-      `+5%/lv` success chance
-      `+10 item lv/lv` of items that can be produced, up to item level 100+ at max rank
+      Opens the crafting window: at a Workbench on its recipes, away from one on the kits you make by hand.
+      Lv. 1: Forge, Furnace, Chest, Mining Shaft and Observation Outpost Kits; Engraving Set, Nesting Bundle
+      Lv. 2: Alchemy Laboratory, Loom, Tanning Rack, Glass Furnace, Glassblowing Bench, Blackboard and Breeding Farm Kits; Weapon and Armor Blueprints; Bamboo Rod
+      Lv. 3: Transmutation Workbench, Storage Center, Incubator, Inn and Post Office Kits
+      Lv. 4: Ash Rod
+      Lv. 5: Auction House Kit
+      +5% success chance per level, +50% at Lv. 10.
+      Reaches items up to item level 10 per level, with no limit at Lv. 10.
+      The Workbench Kit itself comes with Basic Skill.
 
   - id: 8
     identifier: M_MASTER_CRAFTSMAN
     targetType: FRIENDLY
     description: |
-      A lifetime of calluses paid off - tools answer faster and structures rise quicker under
-      this Craftsman's hand, and the Bestia working alongside them keep pace.
+      [i]"Measure twice, cut once, and never apologise to the wood." — Guild-Elder Torvin, Workshop Sayings[/i]
 
-      `-10%/lv` construction time of structures
-      `+2%/lv` construction success chance
+      +2% success chance per level on Carpentry and Item Customization crafts (+10% at Lv. 5).
+      -10% crafting time per level on every craft except Cooking and Alchemy (-50% at Lv. 5). Smithing, smelting, Runic Etching and Altar bindings count too.
+      A Bestia crafting for you uses your levels.
 
   - id: 9
     identifier: M_ITEM_CUSTOMIZATION
@@ -136,13 +150,23 @@ skills:
     range: 2
     manaCost: 23
     description: |
-      A meticulous rework that opens sockets in an item's frame, letting a Runic Etcher's runes
-      be slotted into it later. Requires an Engraving Set which will be consumed in the process.
+      [i]A fine chisel and a held breath: a hollow is cut into the item's frame, ready to cradle an essence.[/i]
 
-      `+10%/lv` success chance
-      `-2%/lv` chance to destroy the item when the engraving fails, from 30% down to 12%
-      1 rune slot, rising to 2 at Lv.4 and 3 at Lv.7
-      Every slot beyond the first lowers the success chance by 40%
+      At a Workbench, cuts one rune slot into an item you carry (not one you wear), for an Engraving Set and 2 Mana Dust. The base chance is 25%.
+      [table=4]
+      [cell][b]Lv.[/b][/cell][cell][b]Success[/b][/cell][cell][b]Destroyed on failure[/b][/cell][cell][b]Max slots[/b][/cell]
+      [cell]1[/cell][cell]+10%[/cell][cell]30%[/cell][cell]1[/cell]
+      [cell]2[/cell][cell]+20%[/cell][cell]28%[/cell][cell]1[/cell]
+      [cell]3[/cell][cell]+30%[/cell][cell]26%[/cell][cell]1[/cell]
+      [cell]4[/cell][cell]+40%[/cell][cell]24%[/cell][cell]3[/cell]
+      [cell]5[/cell][cell]+50%[/cell][cell]22%[/cell][cell]3[/cell]
+      [cell]6[/cell][cell]+60%[/cell][cell]20%[/cell][cell]3[/cell]
+      [cell]7[/cell][cell]+70%[/cell][cell]18%[/cell][cell]3[/cell]
+      [cell]8[/cell][cell]+80%[/cell][cell]16%[/cell][cell]3[/cell]
+      [cell]9[/cell][cell]+90%[/cell][cell]14%[/cell][cell]3[/cell]
+      [cell]10[/cell][cell]+100%[/cell][cell]12%[/cell][cell]3[/cell]
+      [/table]
+      Master Craftsman adds its bonus. Each slot raises the item's item level. A slot holds an Essence Gem from Runic Etching.
 
 # Blacksmith
   - id: 10
@@ -153,12 +177,13 @@ skills:
     manaCost: 18
     castTime: 10.0
     description: |
-      Feeds raw ore to the roar of the furnace, coaxing out the pure ingots every weapon and
-      suit of armor is ultimately built from. Burns Coal as fuel. A failed smelt loses both
-      the ore and the fuel.
+      [i]The bellows roar, the crucible glows white, and out of the slag runs a thin bright stream of metal.[/i]
 
-      Level 1 enables you to place a Furnace
-      `+30%/lv` refinement success chance, no ore level cap
+      Opens the crafting window on smelting at a Furnace. Most smelts burn Coal or Charcoal, and a failed smelt loses ore and fuel alike. The Furnace Kit comes with Carpentry.
+      Lv. 1: +30% success chance; iron, copper, tin, gold, bronze, brick and charcoal
+      Lv. 2: +60%; also silver and steel
+      Lv. 3: +90%; also mithril, palladium, adamantium, blackiron and quicksilver
+      Smelting weighs STR where other crafts weigh DEX: +2% per 10 STR and +1% per 10 WIL. The rarer metals start from a negative base chance, so only skill and attributes bring them in reach.
 
   - id: 11
     identifier: M_FORGE_WEAPON
@@ -168,13 +193,13 @@ skills:
     manaCost: 23
     castTime: 10.0
     description: |
-      Discovers and forges weapon blueprints from smelted ingots - the Blacksmith's bread and
-      butter. Higher skill levels reliably reach higher-level weapons.
+      [i]Ringing hammer, hissing quench: glowing metal is beaten flat, folded and drawn out into an edge.[/i]
 
-      Level 1 enables you to place a Forge
-      `+5%/lv` success chance
-      `+10 item lv/lv` reliable item level, 100+ at max rank
-      `-5%` success chance per item level above the reliable one, no hard cap
+      Opens the crafting window on weapon recipes: metal ones at a Forge, the rest at a Workbench. Every weapon needs this skill at its item level / 10, rounded up, and is discovered first.
+      Success chance: the recipe's own (for most gear 90% up to item level 10, 1.5% less per level above, below zero past item level 70), +2% per level of this skill (+20% at Lv. 10), plus Weaponry Research and Master Smith.
+      Random stats can raise a forged weapon's item level to at most 10 per level of this skill (no limit at Lv. 10), and never past its main material's level + 20.
+      It also forges parts: Nails, Cogs, the War Banner, the Steel Rod and the Clockwork Core.
+      The Forge Kit comes with Carpentry.
 
   - id: 12
     identifier: M_FORGE_ARMOR
@@ -184,13 +209,12 @@ skills:
     manaCost: 23
     castTime: 10.0
     description: |
-      The counterpart to Forge Weapon: discovers and forges armor blueprints - plate, mail and
-      shields - from smelted ingots. Higher skill levels reliably reach higher-level armor.
+      [i]Plate by plate and ring by ring, the smith hammers out the shell that will stand between a fighter and the blade.[/i]
 
-      Level 1 enables you to place a Forge
-      `+5%/lv` success chance
-      `+10 item lv/lv` reliable item level, 100+ at max rank
-      `-5%` success chance per item level above the reliable one, no hard cap
+      Opens the crafting window on armor recipes: metal ones at a Forge, the rest at a Workbench. Every armor piece needs this skill at its item level / 10, rounded up, and is discovered first.
+      Success chance: the recipe's own (for most gear 90% up to item level 10, 1.5% less per level above, below zero past item level 70), +2% per level of this skill (+20% at Lv. 10), plus Weaponry Research and Master Smith.
+      Random stats can raise a forged armor piece's item level to at most 10 per level of this skill (no limit at Lv. 10), and never past its main material's level + 20.
+      The Forge Kit comes with Carpentry.
 
   - id: 13
     identifier: M_EQUIPMENT_REPAIR
@@ -200,31 +224,36 @@ skills:
     manaCost: 33
     castTime: 3.0
     description: |
-      Hammers dents from armor and sets a fresh edge to broken blades, coaxing worn-out
-      equipment back into fighting shape. Only weapons and armor wear out and can be repaired.
-      The burnt time of a light source is gone for good.
+      [i]Dents hammered out, rivets set anew, a fresh edge drawn along the blade: worn gear leaves the anvil ready for another season.[/i]
 
-      `+20 item lv/lv` of equipment that can be repaired, up to item level 100+ at max rank
+      At a Forge, restores the full durability of a worn weapon or armor piece for 1 Iron Ingot and 1 Coal. The chance is the recipe's own 80% before DEX and WIL; this skill does not raise it.
+      Reaches gear up to an item level (plus upgrade level) of:
+      Lv. 1: 20
+      Lv. 2: 40
+      Lv. 3: 60
+      Lv. 4: 80
+      Lv. 5: no limit
+      Lv. 2 also makes the Weapon and Armor Repair Kits, which mend one item anywhere and never fail.
+      Take gear off before repairing it. Stackable items such as torches cannot be repaired.
 
   - id: 14
     identifier: M_WEAPONRY_RESEARCH
     targetType: FRIENDLY
     description: |
-      Deeper knowledge of weapons and armor that raises the odds of successfully refining
-      either one further after forging. If an upgrade fails the equipment can be destroyed.
+      [i]The grain of good steel, the balance of a hilt, the weak seam in a plate: a smith who studies the work learns where it breaks.[/i]
 
-      `+8%/lv` success chance when upgrading a weapon or armor
-      `+2%/lv` success chance when forging
+      +8% success chance per level on Upgrade Equipment (+40% at Lv. 5).
+      +2% success chance per level on Forge Weapon and Forge Armor crafts (+10% at Lv. 5).
+      A failed upgrade loses its materials, never the item.
 
   - id: 15
     identifier: M_MASTER_SMITH
     targetType: FRIENDLY
     description: |
-      The capstone of the forge. Makes a Blacksmith's hands steady enough to trust with the
-      rarest ore.
+      [i]Under a master's hand even mithril and adamantium yield, and the hammer seems to know where to fall.[/i]
 
-      `+5%/lv` Weapon/Armor forging chance
-      `+5%/lv` upgrade chance
+      +5% success chance per level on Forge Weapon and Forge Armor crafts (+25% at Lv. 5).
+      +5% success chance per level on Upgrade Equipment (+25% at Lv. 5).
 
 # Artificer
   - id: 16
@@ -236,15 +265,23 @@ skills:
     castTime: 10.0
     cooldown: 30
     description: |
-      Build and run Mana Harvesters, which grow mana crystals out of mana dust and the mana in the air
-      around them. The richer the land in mana, the faster they grow, and every crystal takes its mana
-      out of the land.
+      [i]Copper coils hum, the glass sweats cold light, and slowly a crystal blooms out of the essence in the tray.[/i]
 
-      Level 1 lets you make a Mana Harvester Kit
-      `-5%/lv` time per crystal
-      `+3%/lv` chance of a second crystal
-      Higher crystals at Lv.3, 5, 7 and 9
-      One more harvester at Lv.4, Lv.7 and Lv.10
+      Lv. 1 lets you make a Mana Harvester Kit, which stands in the wild or in a town. Load it with Mana Essence, Pure Mana Essence or Mana Concentrate, and it grows one crystal from each, faster where the land holds more mana. On land with almost no mana it stands still.
+      Per level: -5% time per crystal (-50% at Lv. 10) and +3% chance of a second crystal (+30% at Lv. 10).
+      Every crystal starts as a Mana Crystal and climbs one tier at a time, each step at 15% + 2.5% per level + up to 25% for the land's mana, +5% from Pure Mana Essence or +10% from Mana Concentrate.
+      [table=3]
+      [cell][b]Lv.[/b][/cell][cell][b]Highest crystal[/b][/cell][cell][b]Harvesters[/b][/cell]
+      [cell]1-2[/cell][cell]Blue[/cell][cell]1[/cell]
+      [cell]3[/cell][cell]Yellow[/cell][cell]1[/cell]
+      [cell]4[/cell][cell]Yellow[/cell][cell]2[/cell]
+      [cell]5-6[/cell][cell]Red[/cell][cell]2[/cell]
+      [cell]7-8[/cell][cell]Blackstar[/cell][cell]3[/cell]
+      [cell]9[/cell][cell]Eternity[/cell][cell]3[/cell]
+      [cell]10[/cell][cell]Eternity[/cell][cell]4[/cell]
+      [/table]
+      At Lv. 10 on land full of mana, a crystal has a 0.15% chance to be a Primordial Riftborn Crystal.
+      Every crystal takes its mana out of the land around the harvester. A harvester knocked down shatters its crystals, and their mana returns to the land.
 
   - id: 17
     identifier: M_MANAFLOW_EXPERT
@@ -254,13 +291,14 @@ skills:
     manaCost: 22
     castTime: 10.0
     description: |
-      Shape mana crystals at a Gem Cut Station into the parts magic is built from: trap cores for
-      the stronger Bestia traps, Altar Foci for the Magic Artisan, and the runes Teleport and Warp
-      Portal burn. Every part is discovered.
+      [i]Held to the light, a crystal shows its grain. The cutter follows it, and the mana flows where the cut leads.[/i]
 
-      `+4%/lv` success chance
-      Shapes crystals up to Blue at Lv.1, Yellow at Lv.2, Red at Lv.3, Blackstar at Lv.4, and
-      Eternity and Riftborn at Lv.5
+      At a Gem Cut Station, shapes mana crystals into the parts magic is built from: trap cores for the stronger Bestia traps, Altar Foci for Magic Artisan, and the runes Teleport and Warp Portal burn. Every part is discovered first. The Gem Cut Station Kit comes with Gem Cutting.
+      Lv. 1: +4% success chance; Blue Trap Core, Blue Altar Focus, Teleport Rune
+      Lv. 2: +8%; Yellow Altar Focus, Portal Rune
+      Lv. 3: +12%; Red Trap Core, Red Altar Focus
+      Lv. 4: +16%; Blackstar Trap Core, Blackstar Altar Focus
+      Lv. 5: +20%; Eternity Altar Focus, Riftborn Altar Focus
 
   - id: 18
     identifier: M_RUNIC_ETCHING
@@ -270,16 +308,20 @@ skills:
     manaCost: 25
     castTime: 10.0
     description: |
-      Binds the essence of a Bestia into a cut gem. The Essence Gem carries the power of the
-      Bestia and fits a socket of its slot group. The rarer the gem, the stronger the essence, and the
-      higher the level the Bestia must have reached. Converting a Bestia destroys it, and a failed
-      etching shatters only the gem.
+      [i]Under the etcher's stylus the runes take light, and the Bestia's essence pours into the gem like water into a cup.[/i]
 
-      Level 1 lets you make a Carving Table Kit. The Bestia's owner locks it into the table
-      A Pyrelith also takes a Red mana crystal, a Diamond a Blackstar one
-      `+5%/lv` success chance
-      `+10 Bestia lv/lv` reliable Bestia level, 100+ at max rank
-      `-5%` success chance per Bestia level above the reliable one, no hard cap
+      Lv. 1 lets you make a Carving Table Kit. The Bestia's owner locks it into the table, and you etch it there into a cut gem. The etching runs on its own for 1.2 s × the Bestia's level squared (50 min at level 50), so you may leave.
+      [table=3]
+      [cell][b]Gem[/b][/cell][cell][b]Bestia level[/b][/cell][cell][b]Also takes[/b][/cell]
+      [cell]Cut Amethyst[/cell][cell]1+[/cell][cell]-[/cell]
+      [cell]Cut Emerald[/cell][cell]21+[/cell][cell]-[/cell]
+      [cell]Cut Ruby[/cell][cell]41+[/cell][cell]-[/cell]
+      [cell]Cut Pyrelith[/cell][cell]61+[/cell][cell]Red Mana Crystal[/cell]
+      [cell]Cut Diamond[/cell][cell]81+[/cell][cell]Blackstar Crystal[/cell]
+      [/table]
+      Only species with an essence can be etched. A boss fills only the gem of its level: Ruby up to level 60, Pyrelith up to 80, Diamond above.
+      Chance: 50% + 5% per level (+50% at Lv. 10), minus 5% per Bestia level above your reliable level: 10 per skill level, with no limit at Lv. 10.
+      On success the Bestia is gone, and its owner receives the Essence Gem by post. On failure the gem and its crystal shatter and the Bestia is unharmed. Calling the etching off, taking the Bestia out or removing the table posts the gem back to you.
 
   - id: 19
     identifier: M_MAGIC_ARTISAN
@@ -289,25 +331,37 @@ skills:
     manaCost: 38
     castTime: 10.0
     description: |
-      Binds one permanent enchantment into an item at an Enchantment Altar: a crystal, an Altar
-      Focus of its tier and the enchantment's signature material, each binding discovered once.
-      No Dispel breaks it, and a new one replaces the old only if it holds.
+      [i]Crystal, focus and a sliver of something wild meet on the Altar, and for one bright moment the item drinks the light.[/i]
 
-      Level 1 lets you make an Enchantment Altar Kit
-      Higher crystals at Lv.3 (Yellow), 5 (Red), 7 (Blackstar), 9 (Eternity) and 10 (Riftborn)
-      `+4%/lv` enchantment chance
-      `-3%/lv` chance to destroy the item if the binding fails, from 40% down to 13%
+      Lv. 1 lets you make an Enchantment Altar Kit. At the Altar, binds one permanent enchantment into an item from your bag that you are not wearing, using the tier's crystal, its Altar Focus and the enchantment's signature material. Every binding is discovered first. No Dispel breaks it.
+      [table=4]
+      [cell][b]Tier[/b][/cell][cell][b]Lv.[/b][/cell][cell][b]Item level[/b][/cell][cell][b]Base chance[/b][/cell]
+      [cell]Blue[/cell][cell]1[/cell][cell]0+[/cell][cell]60%[/cell]
+      [cell]Yellow[/cell][cell]3[/cell][cell]1+[/cell][cell]50%[/cell]
+      [cell]Red[/cell][cell]5[/cell][cell]21+[/cell][cell]40%[/cell]
+      [cell]Blackstar[/cell][cell]7[/cell][cell]41+[/cell][cell]30%[/cell]
+      [cell]Eternity[/cell][cell]9[/cell][cell]61+[/cell][cell]20%[/cell]
+      [cell]Riftborn[/cell][cell]10[/cell][cell]81+[/cell][cell]15%[/cell]
+      [/table]
+      +4% chance per level (+40% at Lv. 10).
+      A failed binding destroys the item at 40% at Lv. 1, 3% less per level, 13% at Lv. 10. Otherwise the item keeps any enchantment it had.
+      The binding runs on its own for 0.6 s × the item level squared, one item per Altar. The item comes back by post. A success replaces the item's earlier Altar enchantment.
 
 # Alchemist
   - id: 20
     identifier: M_HERBALISM
     targetType: FRIENDLY
     description: |
-      Teaches which roots, herbs and mana-touched growth are worth the harvest, and how to
-      keep them potent until they reach the cauldron. A herb above your max level cannot be
-      gathered.
+      [i]Which leaf heals and which one kills, where the frost-herb hides and when the sun-herb opens: the herbalist reads a meadow like a book.[/i]
 
-      `+20 herb lv/lv` max herb level, 100+ at max rank
+      Raises the highest herb level you can pick, from herbs and from forage patches. A herb's level is the item level of what it yields.
+      Without the skill: up to 10
+      Lv. 1: up to 20
+      Lv. 2: up to 40
+      Lv. 3: up to 60
+      Lv. 4: up to 80
+      Lv. 5: every herb
+      Your Bestias pick with your level.
 
   - id: 21
     identifier: M_ALCHEMY
@@ -317,13 +371,12 @@ skills:
     manaCost: 24
     castTime: 10.0
     description: |
-      The core craft of the Alchemist: brewing reagents down into potions, tonics and other
-      consumables. Builds directly on what Herbalism teaches about picking the right ingredient.
+      [i]Glass clinks, the alembic bubbles, and a measure of green turns to gold as the reagents give up their virtue.[/i]
 
-      Level 1 enables you to place an Alchemy Laboratory
-      `+5%/lv` success chance
-      `+10 item lv/lv` reliable item level, 100+ at max rank
-      `-5%` success chance per item level above the reliable one, no hard cap
+      At an Alchemy Laboratory, brews potions, elixirs, salves, poisons and other consumables. Every brew needs Alchemy at its own level, from 1 to 10, and is discovered first. The Alchemy Laboratory Kit comes with Carpentry 2.
+      +5% success chance per level (+50% at Lv. 10).
+      Reliable item level: 10 per level, with no limit at Lv. 10. Every item level of a brew above it costs 5% chance.
+      Alchemy Mastery raises the chance and shortens brewing; Master Craftsman does not.
 
   - id: 22
     identifier: M_TRANSMUTATION
@@ -333,24 +386,32 @@ skills:
     manaCost: 34
     castTime: 10.0
     description: |
-      The Alchemist's capstone. Where Alchemy brews what nature already provides,
-      Transmutation reshapes mundane matter itself into the rare magically-infused resources
-      needed for strong artifact creation and weapon refinements.
+      [i]Lead dulls, silver brightens, and plain matter remembers that it was once something rarer.[/i]
 
-      Level 1 enables you to place a Transmutation Workbench
-      `+5%/lv` success chance
-      `+10 item lv/lv` reliable item level, 100+ at max rank
-      `-5%` success chance per item level above the reliable one, no hard cap
+      At a Transmutation Workbench, reshapes matter into rare magical materials. Each is discovered first. The Transmutation Workbench Kit comes with Carpentry 3.
+      [table=2]
+      [cell][b]Lv.[/b][/cell][cell][b]Unlocks[/b][/cell]
+      [cell]1[/cell][cell]Pure Mana Essence[/cell]
+      [cell]3[/cell][cell]Mana Concentrate[/cell]
+      [cell]5[/cell][cell]Yellow Mana Crystal[/cell]
+      [cell]6[/cell][cell]Quicksilver[/cell]
+      [cell]7[/cell][cell]Red Mana Crystal[/cell]
+      [cell]8[/cell][cell]Arcane Flux[/cell]
+      [cell]9[/cell][cell]Blackstar Crystal[/cell]
+      [cell]10[/cell][cell]Philosopher's Stone[/cell]
+      [/table]
+      +5% success chance per level (+50% at Lv. 10).
+      Reliable item level: 10 per level, with no limit at Lv. 10. Every item level above it costs 5% chance.
 
   - id: 23
     identifier: M_ALCHEMY_MASTERY
     targetType: FRIENDLY
     description: |
-      A deeper feel for the cauldron - reagents stretch further and brews take hold more
-      reliably under this Alchemist's hand.
+      [i]"The cauldron forgives nothing, but it remembers a patient hand." — Mother Isolde, The Stillroom Book[/i]
 
-      `+5%/lv` Alchemy success chance
-      `+10%/lv` Alchemy crafting speed
+      +5% Alchemy success chance per level (+25% at Lv. 5).
+      -10% Alchemy brewing time per level (-50% at Lv. 5). For brews it takes the place of Master Craftsman.
+      Transmutation is not affected.
 
 # --- Survival Tree ---
   # Meditation sits on the Warrior trunk, but keeps the id it had as Inner Peace in this tree.
