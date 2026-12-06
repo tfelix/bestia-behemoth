@@ -456,7 +456,7 @@ Lv. 1 makes a Mana Harvester Kit. Loaded with Mana Essence, it grows mana crysta
 [cell]10[/cell][cell]Eternity[/cell][cell]4[/cell][cell]30%[/cell]
 [/table]
 
-Each level also grows crystals 5% faster. On land with almost no mana it stands still.","[i]Kupferspulen summen, das Glas schwitzt kaltes Licht, und langsam erblüht ein Kristall aus der Essenz in der Schale.[/i]
+Growing time reduced by 5% / Lv. On land with almost no mana it stands still.","[i]Kupferspulen summen, das Glas schwitzt kaltes Licht, und langsam erblüht ein Kristall aus der Essenz in der Schale.[/i]
 
 Stufe 1 stellt einen Manaernter-Bausatz her. Mit Manaessenz beladen, lässt er Manakristalle wachsen, schneller und edler, wo das Land mehr Mana hält. Bester Kristall, Zahl deiner Ernter und Chance auf einen zweiten Kristall:
 
@@ -474,7 +474,7 @@ Stufe 1 stellt einen Manaernter-Bausatz her. Mit Manaessenz beladen, lässt er M
 [cell]10[/cell][cell]Ewigkeit[/cell][cell]4[/cell][cell]30 %[/cell]
 [/table]
 
-Jede Stufe lässt die Kristalle zudem 5 % schneller wachsen. Auf Land fast ohne Mana steht er still."
+Wachstumszeit um 5 % / St. verkürzt. Auf Land fast ohne Mana steht er still."
 SKILL_17_NAME,Manaflow Expert,Manafluss-Experte
 SKILL_17_DESC,"[i]Held to the light, a crystal shows its grain. The cutter follows it, and the mana flows where the cut leads.[/i]
 
@@ -1002,7 +1002,7 @@ Anyone with a Pickaxe in hand can mine. Mining sets the highest ore level you ca
 [cell]5[/cell][cell]no limit[/cell][cell]50%[/cell]
 [/table]
 
-Lv. 1 opens the Pickaxe recipe. A Mining Shaft you own digs only while you know Mining, deeper and faster with each level.","[i]Eine Spitzhacke, eine ruhige Lampe und ein Gespür dafür, wo sich das Gestein zu brechen lohnt.[/i]
+Lv. 1 opens the Pickaxe recipe. A Mining Shaft you own digs only while you know Mining: 8 m around it, 40 m deep / Lv., 10% faster / Lv.","[i]Eine Spitzhacke, eine ruhige Lampe und ein Gespür dafür, wo sich das Gestein zu brechen lohnt.[/i]
 
 Abbauen kann jeder mit einer Spitzhacke in der Hand. Bergbau legt die höchste Erzstufe fest, die du brechen kannst, und verkürzt jeden Schlag:
 
@@ -1016,7 +1016,7 @@ Abbauen kann jeder mit einer Spitzhacke in der Hand. Bergbau legt die höchste E
 [cell]5[/cell][cell]keine Grenze[/cell][cell]50 %[/cell]
 [/table]
 
-Stufe 1 schaltet das Rezept für die Spitzhacke frei. Ein Bergwerksschacht, der dir gehört, gräbt nur, solange du Bergbau beherrschst, mit jeder Stufe tiefer und schneller."
+Stufe 1 schaltet das Rezept für die Spitzhacke frei. Ein Bergwerksschacht, der dir gehört, gräbt nur, solange du Bergbau beherrschst: 8 m um ihn herum, 40 m tief / St., 10 % schneller / St."
 SKILL_36_NAME,Gem Cutting,Edelsteinschleifen
 SKILL_36_DESC,"[i]A steady hand at the wheel turns a dull stone into a facet-bright gem, or into a pinch of glittering grit.[/i]
 
