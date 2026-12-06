@@ -1,5 +1,6 @@
 package net.bestia.zone.master.skill
 
+import net.bestia.zone.casting.SkillLevelCostTable
 import net.bestia.zone.casting.essence.LearnedTricks
 import net.bestia.zone.casting.plagiarism.PlagiarizedSkill
 import net.bestia.zone.ecs.core.World
@@ -19,6 +20,7 @@ class MasterSkillListBuilder(
   private val masterSkillTreeRegistry: MasterSkillTreeRegistry,
   private val learnedTricks: LearnedTricks? = null,
   private val orderSkills: OrderSkills? = null,
+  private val levelCosts: SkillLevelCostTable? = null,
 ) {
 
   /**
@@ -47,6 +49,16 @@ class MasterSkillListBuilder(
       SkillListSMSG.SkillListEntry(skillId, level, fromOrder = true)
     }
 
-    return entriesFor(levels, world.get(masterEntityId, PlagiarizedSkill::class)) + tricks + rites
+    val entries = entriesFor(levels, world.get(masterEntityId, PlagiarizedSkill::class)) + tricks + rites
+
+    return entries.map(::withLevelCosts)
+  }
+
+  /** A tree skill gets the cost of every level it can be raised to, any other the costs up to the level it is held at. */
+  private fun withLevelCosts(entry: SkillListSMSG.SkillListEntry): SkillListSMSG.SkillListEntry {
+    val maxLevel = maxOf(entry.level, masterSkillTreeRegistry.findBySkillId(entry.skillId)?.maxLevel ?: 1)
+    val costs = levelCosts?.of(entry.skillId, maxLevel).orEmpty()
+
+    return if (costs.isEmpty()) entry else entry.copy(levelCosts = costs)
   }
 }
