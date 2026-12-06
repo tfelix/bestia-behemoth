@@ -880,160 +880,298 @@ SKILL_114_DESC,"Slips through the shadows to stand right behind a target, still 
 follow. Only from Hide or Cloak. Cooldown 20s.
 
 `+2m/lv` range, from 4m at Lv.1",
-SKILL_115_NAME,Heavy Weapon Mastery,
-SKILL_115_DESC,"Years spent drilling with sword, axe, mace and spear until the weight stops mattering. Counts
-for swords, greatswords, axes, greataxes, maces, hammers, spears and polearms.
+SKILL_115_NAME,Heavy Weapon Mastery,Meisterschaft schwerer Waffen
+SKILL_115_DESC,"[i]Years of drill with sword, axe, mace and spear, until the weight of the steel stops mattering.[/i]
 
-`+3/lv` ATK",
-SKILL_116_NAME,Heavy Armor Mastery,
-SKILL_116_DESC,"Teaches the body to carry plate and mail, complementing the protection of Iron Skin. Counts
-every worn piece of heavy armor, a heavy shield too.
++3 ATK per level while the main hand holds a sword, greatsword, axe, greataxe, mace, hammer, spear or polearm.
+Lv. 1: +3 ATK, Lv. 10: +30 ATK.","[i]Jahrelanger Drill mit Schwert, Axt, Streitkolben und Speer, bis das Gewicht des Stahls nicht mehr zählt.[/i]
 
-`+2/lv` hard DEF for each heavy piece",
-SKILL_117_NAME,Provoke,
-SKILL_117_DESC,"A shout or a slammed shield that forces a monster or a Bestia, wild or owned, to attack
-only the Knight, even one that would never pick a fight. It has no effect on masters. A
-newer provoke takes the target from whoever provoked it before. Cooldown 10s.
++3 ATK pro Stufe, solange die Haupthand ein Schwert, Großschwert, eine Axt, Großaxt, einen Streitkolben, Hammer, Speer oder eine Stangenwaffe hält.
+Stufe 1: +3 ATK, Stufe 10: +30 ATK."
+SKILL_116_NAME,Heavy Armor Mastery,Meisterschaft schwerer Rüstung
+SKILL_116_DESC,"[i]Plate is not worn, it is endured, until the day you forget it is there. — Ser Hadric of the Grey March, Notes from the Drill Yard[/i]
 
-`3s + 1s/lv` duration",
-SKILL_118_NAME,Shield Wall,
-SKILL_118_DESC,"Plants the Knight's feet and raises their shield into a proper wall. Needs a shield, and
-drops with it. Toggle: cast it again to lower the wall at no cost. The cut adds to Iron
-Skin. Cooldown 15s.
++2 hard DEF per level for each worn piece of heavy armor; a heavy shield counts as a piece too. Each point of hard DEF takes 1% off a physical blow.
+Lv. 1: +2 hard DEF per piece, Lv. 10: +20 hard DEF per piece.","[i]Plattenrüstung trägt man nicht, man erträgt sie, bis man eines Tages vergisst, dass sie da ist. — Ser Hadric von der Grauen Mark, Notizen vom Exerzierplatz[/i]
 
-`-5%/lv` physical damage taken, from 15% at Lv.1
-`-50%` movement speed at Lv.1, `-40%` at Lv.2, `-30%` from Lv.3
-Lv.5 returns 10% of the blocked damage to the attacker",
-SKILL_119_NAME,Bash,
-SKILL_119_DESC,"A single committed swing that trades finesse for raw impact, with a chance to stun what it
-lands on for 1s. The chance adds to the stun chance of the Knight's gear. Cooldown 6s.
++2 harte DEF pro Stufe für jedes getragene Stück schwerer Rüstung; ein schwerer Schild zählt ebenfalls als Stück. Jeder Punkt harte DEF nimmt einem physischen Treffer 1 % ab.
+Stufe 1: +2 harte DEF pro Stück, Stufe 10: +20 harte DEF pro Stück."
+SKILL_117_NAME,Provoke,Provokation
+SKILL_117_DESC,"[i]A roar, a blade rung against a shield, and the beast forgets everyone else on the field.[/i]
 
-`+20%/lv` bonus damage
-`+5%/lv` stun chance",
-SKILL_120_NAME,Auto Guard,
-SKILL_120_DESC,"A trained reflex that raises the shield on its own the instant a blow lands, sometimes fast
-enough to stop it cold. Needs a shield. A spell cannot be blocked.
+Forces a monster or a Bestia, wild or owned, to fight only the Knight, even one that would never pick a fight. Masters cannot be provoked. A newer provoke takes the target from whoever provoked it before.
+Lasts 3 s + 1 s per level. Lv. 1: 4 s, Lv. 5: 8 s.","[i]Ein Brüllen, eine Klinge, die gegen den Schild schlägt, und das Biest vergisst alle anderen auf dem Feld.[/i]
 
-`+4%/lv` chance to block a hit fully",
-SKILL_121_NAME,Charge,
-SKILL_121_DESC,"Closes the distance to a target in sight in an instant, weapon first. The impact deals 150%
-ATK and provokes the target for 3s. Ground the Knight cannot step onto stops the dash short,
-and then nothing is struck.
+Zwingt ein Monster oder eine Bestia, wild oder gezähmt, nur noch gegen den Ritter zu kämpfen, selbst eine, die nie von sich aus angreift. Meister lassen sich nicht provozieren. Eine neuere Provokation nimmt das Ziel dem ab, der es zuvor provoziert hat.
+Dauert 3 s + 1 s pro Stufe. Stufe 1: 4 s, Stufe 5: 8 s."
+SKILL_118_NAME,Shield Wall,Schildwall
+SKILL_118_DESC,"[i]Feet planted, shield up, shoulder behind it: for as long as it stands, the Knight is part of the battlement.[/i]
 
-`15s - 0.5s/lv` cooldown",
-SKILL_122_NAME,Juggernaut,
-SKILL_122_DESC,"The Knight's capstone. For a short time the line between wall and weapon stops meaning
-anything: +20% DEF and +20% ATK.
+A toggle that needs a shield. Cast it again to lower the wall at no cost, even during the cooldown. It drops when the shield is taken off, and ends on logout. The damage cut adds to Iron Skin.
+[table=3]
+[cell][b]Lv.[/b][/cell][cell][b]Physical damage taken[/b][/cell][cell][b]Movement speed[/b][/cell]
+[cell]1[/cell][cell]-15%[/cell][cell]-50%[/cell]
+[cell]2[/cell][cell]-20%[/cell][cell]-40%[/cell]
+[cell]3[/cell][cell]-25%[/cell][cell]-30%[/cell]
+[cell]4[/cell][cell]-30%[/cell][cell]-30%[/cell]
+[cell]5[/cell][cell]-35%[/cell][cell]-30%[/cell]
+[/table]
+Lv. 5 also returns 10% of the damage the wall stopped to the attacker of each physical hit.","[i]Füße fest, Schild hoch, die Schulter dahinter: Solange er steht, ist der Ritter ein Stück der Brustwehr.[/i]
 
-Lv.1 10s, cooldown 120s
-Lv.2 15s, and immune to stun and knockback
-Lv.3 15s, cooldown 90s, and a hit fully blocked by Auto Guard refreshes the duration",
-SKILL_123_NAME,Tough Guy,
-SKILL_123_DESC,"A Brawler's conditioning - stamina holds out longer under strain and comes back quicker once
-it's spent. Skills like Sprint cost less stamina, and the weather drains less.
+Ein Umschalter, der einen Schild braucht. Erneut wirken senkt den Wall kostenlos, auch während der Abklingzeit. Er fällt, sobald der Schild abgelegt wird, und endet beim Ausloggen. Die Schadensminderung addiert sich zu Eisenhaut.
+[table=3]
+[cell][b]St.[/b][/cell][cell][b]Erlittener physischer Schaden[/b][/cell][cell][b]Bewegungstempo[/b][/cell]
+[cell]1[/cell][cell]-15 %[/cell][cell]-50 %[/cell]
+[cell]2[/cell][cell]-20 %[/cell][cell]-40 %[/cell]
+[cell]3[/cell][cell]-25 %[/cell][cell]-30 %[/cell]
+[cell]4[/cell][cell]-30 %[/cell][cell]-30 %[/cell]
+[cell]5[/cell][cell]-35 %[/cell][cell]-30 %[/cell]
+[/table]
+Auf Stufe 5 erhält der Angreifer jedes physischen Treffers außerdem 10 % des Schadens zurück, den der Wall abgefangen hat."
+SKILL_119_NAME,Bash,Wuchtschlag
+SKILL_119_DESC,"[i]No feint, no finesse: one committed swing that lands like a falling portcullis.[/i]
 
-`-10%/lv` stamina cost and drain
-`+10%/lv` stamina regeneration",
-SKILL_124_NAME,Second Wind,
-SKILL_124_DESC,"A Brawler's answer to running on empty: dig deep once, and get back up. Restores 50% of
-the stamina at once. Cooldown 180s.
+A weapon blow on an enemy. If it lands (no miss, no block), it may stun the target for 1 s. The skill's stun chance adds to the stun chance of the Knight's gear, against the target's resistance.
+[table=3]
+[cell][b]Lv.[/b][/cell][cell][b]Damage[/b][/cell][cell][b]Stun chance[/b][/cell]
+[cell]1[/cell][cell]120% ATK[/cell][cell]+5%[/cell]
+[cell]2[/cell][cell]140% ATK[/cell][cell]+10%[/cell]
+[cell]3[/cell][cell]160% ATK[/cell][cell]+15%[/cell]
+[cell]4[/cell][cell]180% ATK[/cell][cell]+20%[/cell]
+[cell]5[/cell][cell]200% ATK[/cell][cell]+25%[/cell]
+[/table]","[i]Keine Finte, keine Feinheit: ein einziger entschlossener Hieb, der einschlägt wie ein fallendes Fallgatter.[/i]
 
-Lv.2 also heals 20% HP
-Lv.3 cooldown 120s instead of 180s",
-SKILL_125_NAME,Unbreakable,
-SKILL_125_DESC,"The Brawler's capstone. Once per cooldown, an otherwise lethal hit leaves the master at
-1 HP instead. An icon counts the cooldown down, and a relog does not reset it. Cooldown
-10min.
+Ein Waffenschlag gegen einen Feind. Trifft er (kein Fehlschlag, kein Block), kann er das Ziel 1 s lang betäuben. Die Betäubungschance der Fertigkeit addiert sich zu der der Ausrüstung des Ritters und wird gegen die Resistenz des Ziels gewürfelt.
+[table=3]
+[cell][b]St.[/b][/cell][cell][b]Schaden[/b][/cell][cell][b]Betäubungschance[/b][/cell]
+[cell]1[/cell][cell]120 % ATK[/cell][cell]+5 %[/cell]
+[cell]2[/cell][cell]140 % ATK[/cell][cell]+10 %[/cell]
+[cell]3[/cell][cell]160 % ATK[/cell][cell]+15 %[/cell]
+[cell]4[/cell][cell]180 % ATK[/cell][cell]+20 %[/cell]
+[cell]5[/cell][cell]200 % ATK[/cell][cell]+25 %[/cell]
+[/table]"
+SKILL_120_NAME,Auto Guard,Schildreflex
+SKILL_120_DESC,"[i]The shield arm moves before the mind does, and the blow rings off iron instead of bone.[/i]
 
-Lv.2 a stun lasts half as long and a knockback goes half as far while above 50% HP
-Lv.3 cooldown 6min",
-SKILL_126_NAME,Iron Fist,
-SKILL_126_DESC,"Knuckles hardened on posts, walls and the occasional jaw.
+While a shield is held, a chance to block a weapon blow completely, melee or ranged. A blocked blow shows as Block and deals nothing. Spells are never blocked.
+Lv. 1: 4%, Lv. 2: 8%, Lv. 3: 12%, Lv. 4: 16%, Lv. 5: 20%.
+A block renews Juggernaut at its Lv. 3.","[i]Der Schildarm bewegt sich, bevor der Kopf es tut, und der Hieb klirrt an Eisen statt an Knochen ab.[/i]
 
-`+3/lv` ATK with a fist weapon or bare hands",
-SKILL_127_NAME,Triple Blow,
-SKILL_127_DESC,"A basic melee attack that lands may become three blows in a row, for 200% of the blow in
-all. Only the main hand rolls, once per attack.
+Solange ein Schild gehalten wird, eine Chance, einen Waffentreffer ganz abzublocken, im Nahkampf wie auf Distanz. Ein geblockter Treffer erscheint als Block und richtet nichts an. Zauber werden nie geblockt.
+Stufe 1: 4 %, Stufe 2: 8 %, Stufe 3: 12 %, Stufe 4: 16 %, Stufe 5: 20 %.
+Ein Block erneuert Koloss auf dessen Stufe 3."
+SKILL_121_NAME,Charge,Sturmangriff
+SKILL_121_DESC,"[i]Armor thunders, the ground shakes, and the distance between Knight and foe is simply gone.[/i]
 
-`+3%/lv` chance per basic attack",
-SKILL_128_NAME,Chain Combo,
-SKILL_128_DESC,"Follows a Triple Blow at once with four more hits on an enemy. Only within 1.5s after a
-Triple Blow, and once for each.
+Dashes to stand next to an enemy in sight, strikes it for 150% ATK and provokes it for 3 s. A master is struck but not provoked. Ground the Knight cannot step onto stops the dash short, and then nothing is struck.
+Cooldown: Lv. 1: 14.5 s, Lv. 2: 14 s, Lv. 3: 13.5 s, Lv. 4: 13 s, Lv. 5: 12.5 s.","[i]Rüstung donnert, der Boden bebt, und die Entfernung zwischen Ritter und Feind ist einfach verschwunden.[/i]
 
-`250% + 50%/lv` ATK over all hits",
-SKILL_129_NAME,Staff Sweep,
-SKILL_129_DESC,"A wide sweep of the staff that hits every enemy within 2m and knocks back 1m each one it
-hits. Needs a staff. Cooldown 6s.
+Stürmt an die Seite eines Feindes in Sichtlinie, trifft ihn mit 150 % ATK und provoziert ihn 3 s lang. Ein Meister wird getroffen, aber nicht provoziert. Boden, den der Ritter nicht betreten kann, stoppt den Sturm vorzeitig, und dann wird nichts getroffen.
+Abklingzeit: Stufe 1: 14,5 s, Stufe 2: 14 s, Stufe 3: 13,5 s, Stufe 4: 13 s, Stufe 5: 12,5 s."
+SKILL_122_NAME,Juggernaut,Koloss
+SKILL_122_DESC,"[i]For a few heartbeats the Knight is wall and weapon at once, and nothing on the field can halt the advance.[/i]
 
-`100% + 20%/lv` ATK",
-SKILL_130_NAME,Battle Fury,
-SKILL_130_DESC,"Works the Brawler into a Berserk: +60% ATK and +30% attack speed, but no DEF at all and no
-armor against spells. Cooldown 60s.
+The Knight's capstone: +20% ATK and +20 hard DEF, so a physical blow loses another 20%.
+[table=4]
+[cell][b]Lv.[/b][/cell][cell][b]Duration[/b][/cell][cell][b]Cooldown[/b][/cell][cell][b]Also[/b][/cell]
+[cell]1[/cell][cell]10 s[/cell][cell]120 s[/cell][cell]-[/cell]
+[cell]2[/cell][cell]15 s[/cell][cell]120 s[/cell][cell]immune to stun and knockback[/cell]
+[cell]3[/cell][cell]15 s[/cell][cell]90 s[/cell][cell]immune to stun and knockback; a blow the shield blocks starts the duration again[/cell]
+[/table]","[i]Für ein paar Herzschläge ist der Ritter Wall und Waffe zugleich, und nichts auf dem Feld kann seinen Vormarsch aufhalten.[/i]
 
-`+10s/lv` duration",
-SKILL_131_NAME,Ultima Fist,
-SKILL_131_DESC,"Only while Berserk and with at least half the mana: pours all of it into one weapon blow of
-ATK * (4 + mana spent / 10). Afterwards the Berserk ends and Mana Sealed stops mana
-regeneration for 5min.
+Die Krönung des Ritters: +20 % ATK und +20 harte DEF, ein physischer Treffer verliert also weitere 20 %.
+[table=4]
+[cell][b]St.[/b][/cell][cell][b]Dauer[/b][/cell][cell][b]Abklingzeit[/b][/cell][cell][b]Außerdem[/b][/cell]
+[cell]1[/cell][cell]10 s[/cell][cell]120 s[/cell][cell]-[/cell]
+[cell]2[/cell][cell]15 s[/cell][cell]120 s[/cell][cell]immun gegen Betäubt und Rückstoß[/cell]
+[cell]3[/cell][cell]15 s[/cell][cell]90 s[/cell][cell]immun gegen Betäubt und Rückstoß; ein vom Schild geblockter Treffer startet die Dauer neu[/cell]
+[/table]"
+SKILL_123_NAME,Tough Guy,Harter Kerl
+SKILL_123_DESC,"[i]Tired is a feeling, and feelings can wait. — saying of the pit fighters of Harrowgate[/i]
 
-`+10%/lv` damage",
-SKILL_132_NAME,Rush,
-SKILL_132_DESC,"Dashes up to 6m to a target in sight and lands one basic blow on arrival. Ground the
-Brawler cannot step onto stops the dash short, and then nothing is struck. Cooldown 10s.",
-SKILL_133_NAME,Camouflage,
-SKILL_133_DESC,"Teaches the Hunter to read the land well enough to disappear into it. Wild Bestia
-notice the master later. It does not hide the master, and tamed Bestia notice the
-master as usual.
+Per level: -10% stamina cost of skills such as Sprint, -10% stamina drained by the weather and by work, and +10% stamina regeneration.
+Lv. 1: 10% each, Lv. 5: 50% each.","[i]Müdigkeit ist ein Gefühl, und Gefühle können warten. — Spruch der Grubenkämpfer von Harrowgate[/i]
 
-`-10%/lv` notice range of wild Bestia",
-SKILL_134_NAME,Trailblazer,
-SKILL_134_DESC,"A Hunter's sure footing, at home where the road ends. Faster on any ground that is not
-a made road, paving, a bridge or a built floor. The master's Bestias do not gain it.
+Pro Stufe: -10 % Ausdauerkosten von Fertigkeiten wie Sprint, -10 % Ausdauerverlust durch Wetter und Arbeit und +10 % Ausdauerregeneration.
+Stufe 1: je 10 %, Stufe 5: je 50 %."
+SKILL_124_NAME,Second Wind,Zweiter Atem
+SKILL_124_DESC,"[i]Knees in the mud, lungs on fire, then one long breath, and the fighter is back on their feet.[/i]
 
-`+3%/lv` walk speed off roads",
-SKILL_135_NAME,Hunter's Mark,
-SKILL_135_DESC,"Marks one enemy for 30s. It shows on the master's map wherever it goes, and its Hide
-and Cloak do not work against the master. A new mark ends the old one. Cooldown 10s.
+Restores 50% of max stamina at once.
+Lv. 1: cooldown 180 s.
+Lv. 2: also heals 20% of max HP, cooldown 180 s.
+Lv. 3: also heals 20% of max HP, cooldown 120 s.","[i]Knie im Schlamm, die Lunge brennt, dann ein langer Atemzug, und der Kämpfer steht wieder.[/i]
 
-`+3%/lv` critical rate against the target",
-SKILL_136_NAME,Owl's Eye,
-SKILL_136_DESC,"Eyes trained on far and small things, until the aim follows them by itself.
+Stellt sofort 50 % der maximalen Ausdauer wieder her.
+Stufe 1: Abklingzeit 180 s.
+Stufe 2: heilt außerdem 20 % der maximalen HP, Abklingzeit 180 s.
+Stufe 3: heilt außerdem 20 % der maximalen HP, Abklingzeit 120 s."
+SKILL_125_NAME,Unbreakable,Unzerbrechlich
+SKILL_125_DESC,"[i]The blow should have ended it. The Brawler spits blood, grins, and stays standing.[/i]
 
-`+1/lv` DEX",
-SKILL_137_NAME,Vulture's Eye,
-SKILL_137_DESC,"Patience on the draw, until the shot lands where the eye already is. Works while a bow,
-crossbow, sling or thrown weapon is in hand. With a thrown weapon, Javelin reaches farther.
+The Brawler's capstone. Once per cooldown, a hit that would kill the master leaves them at 1 HP instead. An icon counts the cooldown down; it cannot be removed and a relog does not reset it.
+Lv. 1: cooldown 10 min.
+Lv. 2: cooldown 10 min. While above 50% HP, a stun lasts half as long and a knockback goes half as far.
+Lv. 3: cooldown 6 min, stun and knockback halved as at Lv. 2.","[i]Der Hieb hätte das Ende sein sollen. Der Raufbold spuckt Blut, grinst und bleibt stehen.[/i]
 
-`+1/lv` range in tiles
-`+2/lv` HIT",
-SKILL_138_NAME,Double Strafe,
-SKILL_138_DESC,"Needs a bow and reaches as far as the bow. Shoots two arrows at the target but takes only
-one out of the quiver.
+Die Krönung des Raufbolds. Einmal pro Abklingzeit lässt ein tödlicher Treffer den Meister stattdessen mit 1 HP stehen. Ein Symbol zählt die Abklingzeit herunter; es lässt sich nicht entfernen, und neues Einloggen setzt es nicht zurück.
+Stufe 1: Abklingzeit 10 min.
+Stufe 2: Abklingzeit 10 min. Über 50 % HP dauert Betäubt halb so lange und ein Rückstoß reicht halb so weit.
+Stufe 3: Abklingzeit 6 min, Betäubt und Rückstoß halbiert wie auf Stufe 2."
+SKILL_126_NAME,Iron Fist,Eiserne Faust
+SKILL_126_DESC,"[i]Knuckles hardened on posts, walls and the occasional jaw.[/i]
 
-`100% + 10%/lv` ATK per arrow",
-SKILL_139_NAME,Arrow Shower,
-SKILL_139_DESC,"Needs a bow and reaches as far as the bow. A volley that hits every enemy in a 3x3 area and
-knocks each one it hits back 1m, away from the Hunter. Takes one arrow out of the quiver.
-Cooldown 1s.
++3 ATK per level with a fist weapon in the main hand, or with nothing in it. An empty hand that throws from the quiver, or one holding a tool, gains nothing.
+Lv. 1: +3 ATK, Lv. 10: +30 ATK.","[i]Knöchel, gehärtet an Pfosten, Mauern und dem einen oder anderen Kiefer.[/i]
 
-`80% + 10%/lv` ATK",
-SKILL_140_NAME,Charge Arrow,
-SKILL_140_DESC,"Needs a bow and reaches as far as the bow. One shot for 150% ATK that knocks the target
-back 6m if it hits. Takes one arrow out of the quiver. Cooldown 10s.",
-SKILL_141_NAME,Improve Concentration,
-SKILL_141_DESC,"The Hunter's senses, sharpened to a point. Lasts 60s. When cast, it ends Hide and Cloak on
-everyone within 3m of the master, once.
++3 ATK pro Stufe mit einer Faustwaffe in der Haupthand oder mit leerer Haupthand. Eine leere Hand, die aus dem Köcher wirft, oder eine, die ein Werkzeug hält, erhält nichts.
+Stufe 1: +3 ATK, Stufe 10: +30 ATK."
+SKILL_127_NAME,Triple Blow,Dreifachschlag
+SKILL_127_DESC,"[i]One punch becomes three before the first has finished landing.[/i]
 
-`+2/lv` AGI and DEX",
-SKILL_142_NAME,Arrow Crafting,
-SKILL_142_DESC,"Opens the crafting window with the arrow recipes. Needs no station.
-Each level adds arrows: steel and sharp at 2, fire, crystal, wind and stone at 3, silver, shadow and poison at 4,
-stun at 5.",
-SKILL_143_NAME,Instrument Mastery,
-SKILL_143_DESC,"Training with lute, flute and whip until each one is as much a weapon as an instrument.
-Works while an instrument or a whip is in hand; a bow gains nothing.
+A basic melee attack that lands may become three blows in a row that deal 200% of its damage in all. Only the main hand rolls, once per attack, and never against a tree. For 1.5 s afterwards, Chain Combo can follow.
+Chance per basic attack: 3% per level. Lv. 1: 3%, Lv. 10: 30%.","[i]Aus einem Schlag werden drei, bevor der erste ganz gelandet ist.[/i]
 
-`+2/lv` ATK",
+Ein normaler Nahkampfangriff, der trifft, kann zu drei Schlägen in Folge werden, die zusammen 200 % seines Schadens anrichten. Nur die Haupthand würfelt, einmal pro Angriff, und nie gegen einen Baum. Für 1,5 s danach kann Kettenkombo folgen.
+Chance pro normalem Angriff: 3 % pro Stufe. Stufe 1: 3 %, Stufe 10: 30 %."
+SKILL_128_NAME,Chain Combo,Kettenkombo
+SKILL_128_DESC,"[i]The rhythm of the first three blows carries straight on into four more: elbow, knee, fist, fist.[/i]
+
+Only within 1.5 s after a Triple Blow, and once for each: four weapon blows on an enemy that share the damage between them.
+Lv. 1: 300% ATK, Lv. 2: 350%, Lv. 3: 400%, Lv. 4: 450%, Lv. 5: 500% ATK over all four blows.","[i]Der Rhythmus der ersten drei Schläge trägt geradewegs in vier weitere: Ellbogen, Knie, Faust, Faust.[/i]
+
+Nur innerhalb von 1,5 s nach einem Dreifachschlag und einmal pro Dreifachschlag: vier Waffenschläge gegen einen Feind, die sich den Schaden teilen.
+Stufe 1: 300 % ATK, Stufe 2: 350 %, Stufe 3: 400 %, Stufe 4: 450 %, Stufe 5: 500 % ATK über alle vier Schläge."
+SKILL_129_NAME,Staff Sweep,Stabschwung
+SKILL_129_DESC,"[i]The staff whirls a full circle, and everyone standing too close is suddenly standing a little further away.[/i]
+
+Needs a staff. A weapon blow on every enemy within 2 m of the Brawler. Each one it hits (no miss, no block) is knocked back 1 m.
+Lv. 1: 120% ATK, Lv. 2: 140%, Lv. 3: 160%, Lv. 4: 180%, Lv. 5: 200% ATK.","[i]Der Stab wirbelt einen vollen Kreis, und wer zu nah stand, steht plötzlich ein Stück weiter weg.[/i]
+
+Braucht einen Stab. Ein Waffenschlag gegen jeden Feind im Umkreis von 2 m um den Raufbold. Jeder getroffene (kein Fehlschlag, kein Block) wird 1 m zurückgestoßen.
+Stufe 1: 120 % ATK, Stufe 2: 140 %, Stufe 3: 160 %, Stufe 4: 180 %, Stufe 5: 200 % ATK."
+SKILL_130_NAME,Battle Fury,Kampfrausch
+SKILL_130_DESC,"[i]The red mist rises, and every thought but the next blow burns away.[/i]
+
+The Brawler goes Berserk: +60% ATK and +30% attack speed, but no DEF at all, soft or hard, and no hard MDEF. Ultima Fist needs it.
+Lv. 1: 10 s, Lv. 2: 20 s, Lv. 3: 30 s.","[i]Der rote Nebel steigt auf, und jeder Gedanke außer dem nächsten Schlag verbrennt.[/i]
+
+Der Raufbold verfällt in Berserkerwut: +60 % ATK und +30 % Angriffstempo, aber überhaupt keine DEF mehr, weder weiche noch harte, und keine harte MDEF. Ultima-Faust setzt sie voraus.
+Stufe 1: 10 s, Stufe 2: 20 s, Stufe 3: 30 s."
+SKILL_131_NAME,Ultima Fist,Ultima-Faust
+SKILL_131_DESC,"[i]Everything the Brawler has left, poured into one fist, and the world goes quiet around the impact.[/i]
+
+Only while Berserk and with at least half of max mana. Spends all remaining mana on one weapon blow of ATK × (4 + mana spent / 10), raised by the level:
+Lv. 1: ×1.1, Lv. 2: ×1.2, Lv. 3: ×1.3, Lv. 4: ×1.4, Lv. 5: ×1.5.
+Afterwards Berserk ends, and Mana Sealed stops natural mana regeneration for 5 min.","[i]Alles, was dem Raufbold bleibt, in eine einzige Faust gelegt, und um den Einschlag wird die Welt still.[/i]
+
+Nur während der Berserkerwut und mit mindestens der Hälfte des maximalen Manas. Verbraucht das gesamte restliche Mana für einen Waffenschlag mit ATK × (4 + verbrauchtes Mana / 10), erhöht je nach Stufe:
+Stufe 1: ×1,1, Stufe 2: ×1,2, Stufe 3: ×1,3, Stufe 4: ×1,4, Stufe 5: ×1,5.
+Danach endet die Berserkerwut, und Mana versiegelt stoppt die natürliche Manaregeneration für 5 min."
+SKILL_132_NAME,Rush,Ansturm
+SKILL_132_DESC,"[i]A low crouch, a burst of dust, and the Brawler is already there.[/i]
+
+Dashes to stand next to an enemy in sight and lands one basic blow (100% ATK) on arrival. Ground the Brawler cannot step onto stops the dash short, and then nothing is struck.","[i]Ein tiefes Ducken, eine Staubwolke, und der Raufbold ist schon da.[/i]
+
+Stürmt an die Seite eines Feindes in Sichtlinie und landet bei der Ankunft einen normalen Schlag (100 % ATK). Boden, den der Raufbold nicht betreten kann, stoppt den Sturm vorzeitig, und dann wird nichts getroffen."
+SKILL_133_NAME,Camouflage,Tarnkunst
+SKILL_133_DESC,"[i]The deer does not see the hunter. It sees a stump that breathes very slowly. — Old Wenna, A Trapper's Almanac[/i]
+
+Wild creatures notice the master later: their notice range shrinks by 10% per level. It does not hide the master, and tamed Bestias notice the master as usual.
+Lv. 1: -10%, Lv. 2: -20%, Lv. 3: -30%.","[i]Das Reh sieht den Jäger nicht. Es sieht einen Baumstumpf, der sehr langsam atmet. — Die alte Wenna, Almanach eines Fallenstellers[/i]
+
+Wilde Kreaturen bemerken den Meister später: Ihre Wahrnehmungsreichweite sinkt um 10 % pro Stufe. Der Meister wird dadurch nicht verborgen, und gezähmte Bestien bemerken ihn wie gewohnt.
+Stufe 1: -10 %, Stufe 2: -20 %, Stufe 3: -30 %."
+SKILL_134_NAME,Trailblazer,Pfadfinder
+SKILL_134_DESC,"[i]Where the road gives out, the Hunter's stride only lengthens; roots, scree and bracken pass underfoot without a stumble.[/i]
+
++3% walk speed per level on ground nobody made: anything but a road, paving, a bridge or a built floor. Only the master gains it, not their Bestias.
+Lv. 1: +3%, Lv. 5: +15%.","[i]Wo der Weg endet, wird der Schritt des Jägers nur länger; Wurzeln, Geröll und Farn ziehen ohne Stolpern unter ihm vorbei.[/i]
+
++3 % Lauftempo pro Stufe auf Boden, den niemand angelegt hat: alles außer Straßen, Pflaster, Brücken und gebauten Böden. Nur der Meister erhält es, nicht seine Bestien.
+Stufe 1: +3 %, Stufe 5: +15 %."
+SKILL_135_NAME,Hunter's Mark,Jägermal
+SKILL_135_DESC,"[i]A smear of ash, a whispered name, and the prey may run as far as it likes.[/i]
+
+Marks one enemy as the master's prey for 30 s. It shows on the master's map wherever it goes, and its Hide and Cloak do not work against the master. A new mark ends the old one; several hunters may mark the same prey.
+The marking master's critical rate against the prey: Lv. 1: +3%, Lv. 2: +6%, Lv. 3: +9%, Lv. 4: +12%, Lv. 5: +15%.","[i]Ein Strich Asche, ein geflüsterter Name, und die Beute kann so weit laufen, wie sie will.[/i]
+
+Markiert einen Feind 30 s lang als Beute des Meisters. Sie erscheint auf seiner Landkarte, wohin sie auch geht, und ihr Verbergen und Tarnen wirkt nicht gegen den Meister. Ein neues Mal beendet das alte; mehrere Jäger können dieselbe Beute markieren.
+Kritische Trefferrate des markierenden Meisters gegen die Beute: Stufe 1: +3 %, Stufe 2: +6 %, Stufe 3: +9 %, Stufe 4: +12 %, Stufe 5: +15 %."
+SKILL_136_NAME,Owl's Eye,Eulenauge
+SKILL_136_DESC,"[i]Eyes trained on far and small things, until the aim follows them by itself.[/i]
+
++1 DEX per level. Lv. 1: +1 DEX, Lv. 5: +5 DEX.","[i]Augen, geschult an fernen und kleinen Dingen, bis das Zielen ihnen von selbst folgt.[/i]
+
++1 DEX pro Stufe. Stufe 1: +1 DEX, Stufe 5: +5 DEX."
+SKILL_137_NAME,Vulture's Eye,Geierauge
+SKILL_137_DESC,"[i]Patience on the draw, until the shot lands where the eye already is.[/i]
+
+While a bow, crossbow or sling is in hand, or the empty hand throws from the quiver: +1 m range and +2 HIT per level. With thrown weapons, Javelin reaches as much farther.
+Lv. 1: +1 m, +2 HIT. Lv. 5: +5 m, +10 HIT.","[i]Geduld beim Spannen, bis der Schuss dort landet, wo das Auge schon ist.[/i]
+
+Solange ein Bogen, eine Armbrust oder eine Schleuder in der Hand liegt oder die leere Hand aus dem Köcher wirft: +1 m Reichweite und +2 HIT pro Stufe. Mit Wurfwaffen reicht Speerwurf ebenso viel weiter.
+Stufe 1: +1 m, +2 HIT. Stufe 5: +5 m, +10 HIT."
+SKILL_138_NAME,Double Strafe,Doppelschuss
+SKILL_138_DESC,"[i]The bowstring sings twice in one heartbeat, and two shafts bite where only one was nocked.[/i]
+
+Needs a bow and reaches as far as the bow. Two shots at the target for 100% + 10% ATK per level each, but only one arrow is taken out of the quiver. Both carry the arrow's element.
+Lv. 1: 110% ATK per shot, Lv. 10: 200% ATK per shot.","[i]Die Sehne singt zweimal in einem Herzschlag, und zwei Schäfte treffen, wo nur einer eingelegt war.[/i]
+
+Braucht einen Bogen und reicht so weit wie der Bogen. Zwei Schüsse auf das Ziel mit je 100 % + 10 % ATK pro Stufe, aber nur ein Pfeil wird aus dem Köcher genommen. Beide tragen das Element des Pfeils.
+Stufe 1: 110 % ATK pro Schuss, Stufe 10: 200 % ATK pro Schuss."
+SKILL_139_NAME,Arrow Shower,Pfeilhagel
+SKILL_139_DESC,"[i]Loosed high into the sky, the arrow comes down as a hissing rain.[/i]
+
+Needs a bow and reaches as far as the bow. Hits every enemy in a 3×3 area and knocks each one it hits back 1 m, away from the Hunter. Takes one arrow out of the quiver.
+Lv. 1: 90% ATK, Lv. 2: 100%, Lv. 3: 110%, Lv. 4: 120%, Lv. 5: 130% ATK.","[i]Hoch in den Himmel geschossen, kommt der Pfeil als zischender Regen herab.[/i]
+
+Braucht einen Bogen und reicht so weit wie der Bogen. Trifft jeden Feind in einer 3×3-Fläche und stößt jeden getroffenen 1 m zurück, vom Jäger weg. Nimmt einen Pfeil aus dem Köcher.
+Stufe 1: 90 % ATK, Stufe 2: 100 %, Stufe 3: 110 %, Stufe 4: 120 %, Stufe 5: 130 % ATK."
+SKILL_140_NAME,Charge Arrow,Wuchtpfeil
+SKILL_140_DESC,"[i]Drawn until the bow groans, the shot strikes like a battering ram.[/i]
+
+Needs a bow and reaches as far as the bow. One shot for 150% ATK that knocks the target back 6 m, away from the Hunter, if it hits. Takes one arrow out of the quiver.","[i]Gespannt, bis der Bogen ächzt, trifft der Schuss wie ein Rammbock.[/i]
+
+Braucht einen Bogen und reicht so weit wie der Bogen. Ein Schuss mit 150 % ATK, der das Ziel bei einem Treffer 6 m zurückstößt, vom Jäger weg. Nimmt einen Pfeil aus dem Köcher."
+SKILL_141_NAME,Improve Concentration,Verbesserte Konzentration
+SKILL_141_DESC,"[i]Breath slows, the world sharpens, and nothing hiding nearby stays hidden for long.[/i]
+
++2 AGI and +2 DEX per level for 60 s. When cast, it ends Hide and Cloak on everyone within 3 m of the master, once.
+Lv. 1: +2 AGI and DEX, Lv. 5: +10 AGI and DEX.","[i]Der Atem wird ruhig, die Welt scharf, und nichts, was sich in der Nähe versteckt, bleibt lange verborgen.[/i]
+
++2 AGI und +2 DEX pro Stufe für 60 s. Beim Wirken endet einmalig Verborgen und Getarnt bei allen im Umkreis von 3 m um den Meister.
+Stufe 1: +2 AGI und DEX, Stufe 5: +10 AGI und DEX."
+SKILL_142_NAME,Arrow Crafting,Pfeilherstellung
+SKILL_142_DESC,"[i]Reed, feather and a steady knife by the fire: a Hunter's quiver never stays empty for long.[/i]
+
+Opens the crafting window with the arrow recipes. Needs no station. Every recipe makes 20 arrows and always succeeds; a special arrow takes 20 plain arrows and one material.
+[table=3]
+[cell][b]Lv.[/b][/cell][cell][b]Arrows[/b][/cell][cell][b]Material[/b][/cell]
+[cell]1[/cell][cell]Arrow[/cell][cell]2 Reed Stalks, 1 Feather[/cell]
+[cell]2[/cell][cell]Steel, Sharp[/cell][cell]Steel Ingot, Sharp Fang[/cell]
+[cell]3[/cell][cell]Fire, Crystal, Wind, Stone[/cell][cell]Ember Core, Frost Crystal, Storm Feather, Earth Crystal[/cell]
+[cell]4[/cell][cell]Silver, Shadow, Poison[/cell][cell]Silver Ingot, Shadow Shard, Venom Sac[/cell]
+[cell]5[/cell][cell]Stun[/cell][cell]Lodestone[/cell]
+[/table]","[i]Schilf, Feder und ein ruhiges Messer am Feuer: Der Köcher eines Jägers bleibt nie lange leer.[/i]
+
+Öffnet das Handwerksfenster mit den Pfeilrezepten. Braucht keine Werkstation. Jedes Rezept ergibt 20 Pfeile und gelingt immer; ein besonderer Pfeil braucht 20 einfache Pfeile und ein Material.
+[table=3]
+[cell][b]St.[/b][/cell][cell][b]Pfeile[/b][/cell][cell][b]Material[/b][/cell]
+[cell]1[/cell][cell]Pfeil[/cell][cell]2 Schilfhalme, 1 Feder[/cell]
+[cell]2[/cell][cell]Stahl, Scharf[/cell][cell]Stahlbarren, Scharfer Reißzahn[/cell]
+[cell]3[/cell][cell]Feuer, Kristall, Wind, Stein[/cell][cell]Glutkern, Frostkristall, Sturmfeder, Erdkristall[/cell]
+[cell]4[/cell][cell]Silber, Schatten, Gift[/cell][cell]Silberbarren, Schattensplitter, Giftbeutel[/cell]
+[cell]5[/cell][cell]Betäubung[/cell][cell]Magnetstein[/cell]
+[/table]"
+SKILL_143_NAME,Instrument Mastery,Instrumentenmeisterschaft
+SKILL_143_DESC,"[i]A lute string and a whip crack teach the same lesson: timing. — Ilse Varrow, The Wandering Stage[/i]
+
++2 ATK per level while the main hand holds an instrument or a whip. A bow gains nothing.
+Lv. 1: +2 ATK, Lv. 10: +20 ATK.","[i]Eine Lautensaite und ein Peitschenknall lehren dasselbe: das Timing. — Ilse Varrow, Die wandernde Bühne[/i]
+
++2 ATK pro Stufe, solange die Haupthand ein Instrument oder eine Peitsche hält. Ein Bogen erhält nichts.
+Stufe 1: +2 ATK, Stufe 10: +20 ATK."
 SKILL_144_NAME,Nimble Steps,
 SKILL_144_DESC,"A Bard trusts footwork over plate and simply is not where the hit lands. Works in light
 body armor, cloth or none.

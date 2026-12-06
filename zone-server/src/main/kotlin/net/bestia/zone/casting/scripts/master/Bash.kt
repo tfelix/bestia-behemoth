@@ -11,7 +11,7 @@ import net.bestia.zone.casting.SkillContext
 import org.springframework.stereotype.Component
 
 /**
- * Bash (`M_BASH` in `skills.yml`): a weapon blow at `120% + 20%/lv` ATK. A blow that lands stuns for 1 s at `5%/lv` on top
+ * Bash (`M_BASH` in `skills.yml`): a weapon blow at `100% + 20%/lv` ATK. A blow that lands stuns for 1 s at `5%/lv` on top
  * of the stun chance the Knight's gear gives every swing, against the target's resistance.
  */
 @Component
