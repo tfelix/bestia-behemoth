@@ -4,6 +4,7 @@ import java.time.Clock
 import net.bestia.worldgen.core.ChunkPos
 import org.springframework.stereotype.Component
 import net.bestia.zone.entity.StaticEntityKind
+import net.bestia.zone.structure.StructurePieceCatalogue
 
 /**
  * The crafting stations players have put up.
@@ -20,6 +21,8 @@ import net.bestia.zone.entity.StaticEntityKind
 class PlayerStructureSource(
   private val structures: PlayerStructureRegistry,
   private val propKinds: PropKindRegistry,
+  /** Building pieces reach clients as chunk data through `PieceStream`, never as entities. */
+  private val pieces: StructurePieceCatalogue? = null,
   private val clock: Clock = Clock.systemUTC(),
 ) : WorldObjectSource {
 
@@ -61,7 +64,7 @@ class PlayerStructureSource(
    */
   override fun sitesIn(chunk: ChunkPos): List<WorldObjectSite> =
     structures.`in`(chunk.x, chunk.y)
-      .filterNot { it.isUnderConstruction || it.kind in STANDS_AS_ENTITY }
+      .filterNot { it.isUnderConstruction || it.kind in STANDS_AS_ENTITY || pieces?.isPiece(it.kind) == true }
       .map { siteOf(it) }
 
   /**

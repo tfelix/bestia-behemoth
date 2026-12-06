@@ -75,6 +75,9 @@ namespace BestiaBehemothClient.Bnet.Message
       // Also a MapSMSG, and for the same reason: it names a prop, not an entity the client ever spawned.
       [Envelope.MessageOneofCase.StaticEntityRemoved] =
         e => Map.StaticEntityRemovedSMSG.FromProto(e.StaticEntityRemoved),
+      // Building pieces are chunk data on the server, never entities.
+      [Envelope.MessageOneofCase.ChunkStructures] = e => Map.ChunkStructuresSMSG.FromProto(e.ChunkStructures),
+      [Envelope.MessageOneofCase.StructureDelta] = e => Map.StructureDeltaSMSG.FromProto(e.StructureDelta),
       [Envelope.MessageOneofCase.TreasureShimmer] = e => Map.TreasureShimmerSMSG.FromProto(e.TreasureShimmer),
       [Envelope.MessageOneofCase.GmManaLayer] = e => Map.GmManaLayerSMSG.FromProto(e.GmManaLayer),
       [Envelope.MessageOneofCase.MapMarkersChanged] = e => Map.MapMarkersChangedSMSG.FromProto(e.MapMarkersChanged),
