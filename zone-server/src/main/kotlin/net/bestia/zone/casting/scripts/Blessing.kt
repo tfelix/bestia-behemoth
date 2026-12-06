@@ -10,7 +10,7 @@ import net.bestia.zone.battle.status.scripts.BlessingStatusEffect
 import org.springframework.stereotype.Component
 
 /**
- * Blessing (`skills.yml` id 6), on a single target.
+ * Blessing (`M_BLESSING` in `skills.yml`), on a single target.
  *
  * Applies the `BLESSING` status effect (`status_effects.yml` id 5) at the cast level. What the effect does to
  * the target's stats, and for how long, is `net.bestia.zone.battle.status.scripts.BlessingStatusEffect`.

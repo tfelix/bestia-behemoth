@@ -6,7 +6,7 @@ import net.bestia.zone.skill.SkillId
 import org.springframework.stereotype.Component
 
 /**
- * Unbreakable (`skills.yml` id 142): once per 10 min, 6 min at Lv.3, a blow that would kill the Brawler leaves it at
+ * Unbreakable (`M_UNBREAKABLE` in `skills.yml`): once per 10 min, 6 min at Lv.3, a blow that would kill the Brawler leaves it at
  * 1 HP. See `StatusEffectService.survivesLethalDamage`. From Lv.2 a stun and a knockback hit it half as hard while it
  * is above half its HP.
  */

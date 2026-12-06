@@ -5,7 +5,7 @@ import net.bestia.zone.battle.status.StatusValueRecalcContext
 import net.bestia.zone.skill.SkillId
 import org.springframework.stereotype.Component
 
-/** Trailblazer (`skills.yml` id 151): the master walks `3%/lv` faster on ground nobody made, see `OffRoadSystem`. */
+/** Trailblazer (`M_TRAILBLAZER` in `skills.yml`): the master walks `3%/lv` faster on ground nobody made, see `OffRoadSystem`. */
 @Component
 class Trailblazer : PassiveSkillScript {
 

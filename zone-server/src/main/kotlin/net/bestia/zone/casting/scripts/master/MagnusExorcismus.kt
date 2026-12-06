@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component
 import kotlin.math.roundToLong
 
 /**
- * Magnus Exorcismus (`skills.yml` id 93): a holy wave of `MATK * (100% + 15%/lv)` every 3 s for 15 s on every foe
+ * Magnus Exorcismus (`M_MAGNUS_EXORCISMUS` in `skills.yml`): a holy wave of `MATK * (100% + 15%/lv)` every 3 s for 15 s on every foe
  * in the area, weighed by element. Demons and the Undead take `10%/lv` more.
  */
 @Component

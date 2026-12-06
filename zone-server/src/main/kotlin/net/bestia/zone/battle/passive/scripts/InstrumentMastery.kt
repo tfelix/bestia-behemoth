@@ -6,7 +6,7 @@ import net.bestia.zone.battle.status.StatusValueRecalcContext
 import net.bestia.zone.skill.SkillId
 import org.springframework.stereotype.Component
 
-/** Instrument Mastery (`skills.yml` id 160): `+2/lv` ATK while the right hand holds an instrument or a whip. */
+/** Instrument Mastery (`M_INSTRUMENT_MASTERY` in `skills.yml`): `+2/lv` ATK while the right hand holds an instrument or a whip. */
 @Component
 class InstrumentMastery : PassiveSkillScript {
 

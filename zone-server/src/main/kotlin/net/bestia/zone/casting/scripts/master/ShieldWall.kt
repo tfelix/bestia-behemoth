@@ -10,7 +10,7 @@ import net.bestia.zone.ecs.core.World
 import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component
 
-/** Shield Wall (`skills.yml` id 135): with a shield, the Knight takes up [StatusEffectId.SHIELD_WALL] until a recast. */
+/** Shield Wall (`M_SHIELD_WALL` in `skills.yml`): with a shield, the Knight takes up [StatusEffectId.SHIELD_WALL] until a recast. */
 @Component
 class ShieldWall : SkillStrategy {
 

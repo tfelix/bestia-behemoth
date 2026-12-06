@@ -6,7 +6,7 @@ import net.bestia.zone.casting.SkillStrategy
 import org.springframework.stereotype.Component
 
 /**
- * Replanting (`skills.yml` id 176): plants a sapling in a tree stump for a log - the log is the skill's reagent. The
+ * Replanting (`M_REPLANTING` in `skills.yml`): plants a sapling in a tree stump for a log - the log is the skill's reagent. The
  * tree grows back `-25%/lv` faster than one left to nature, and at Lv.3 gives one more log when it is felled grown.
  */
 @Component

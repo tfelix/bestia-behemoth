@@ -8,7 +8,7 @@ import net.bestia.zone.casting.SkillContext
 import org.springframework.stereotype.Component
 
 /**
- * Sonic Blow (`skills.yml` id 130): eight weapon blows that share `340% + 40%/lv` ATK evenly. A dual wielder strikes
+ * Sonic Blow (`M_SONIC_BLOW` in `skills.yml`): eight weapon blows that share `340% + 40%/lv` ATK evenly. A dual wielder strikes
  * every second blow with the left hand; anyone else strikes all eight with the main hand.
  */
 @Component

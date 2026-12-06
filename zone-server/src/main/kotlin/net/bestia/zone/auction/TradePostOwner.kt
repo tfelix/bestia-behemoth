@@ -19,7 +19,7 @@ import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component
 
 /**
- * The Trade Post Owner skill (`skills.yml` id 58): uses up an auction house kit and starts an auction house where
+ * The Trade Post Owner skill (`M_TRADE_POST_OWNER` in `skills.yml`): uses up an auction house kit and starts an auction house where
  * it is aimed. The house belongs to the caster, who may own as many as the skill's level.
  */
 @Component

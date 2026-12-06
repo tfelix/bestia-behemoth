@@ -6,7 +6,7 @@ import net.bestia.zone.casting.SkillContext
 import net.bestia.zone.casting.SkillStrategy
 import org.springframework.stereotype.Component
 
-/** Magic Armor (`skills.yml` id 98): wraps the caster in the [StatusEffectId.MAGIC_ARMOR] ward. */
+/** Magic Armor (`M_MAGIC_ARMOR` in `skills.yml`): wraps the caster in the [StatusEffectId.MAGIC_ARMOR] ward. */
 @Component
 class MagicArmor : SkillStrategy {
 

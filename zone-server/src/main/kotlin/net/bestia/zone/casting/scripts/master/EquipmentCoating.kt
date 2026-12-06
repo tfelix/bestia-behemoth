@@ -6,7 +6,7 @@ import net.bestia.zone.casting.SkillContext
 import net.bestia.zone.casting.SkillStrategy
 import org.springframework.stereotype.Component
 
-/** Equipment Coating (`skills.yml` id 121): coats everything the caster wears, see [StatusEffectId.EQUIPMENT_COATING]. */
+/** Equipment Coating (`M_EQUIPMENT_COATING` in `skills.yml`): coats everything the caster wears, see [StatusEffectId.EQUIPMENT_COATING]. */
 @Component
 class EquipmentCoating : SkillStrategy {
 

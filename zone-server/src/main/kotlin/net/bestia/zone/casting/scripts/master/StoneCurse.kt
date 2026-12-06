@@ -9,7 +9,7 @@ import net.bestia.zone.casting.SkillContext
 import org.springframework.stereotype.Component
 
 /**
- * Stone Curse (`skills.yml` id 104): a `20%/lv` roll for [StatusEffectId.STONING], whose Stone then lasts `15 s/lv`.
+ * Stone Curse (`M_STONE_CURSE` in `skills.yml`): a `20%/lv` roll for [StatusEffectId.STONING], whose Stone then lasts `15 s/lv`.
  * The Red Mana Crystal is the skill's reagent, spent whether the roll wins or not. A bestia's is `BestiaDebuffSkill`.
  */
 @Component

@@ -13,7 +13,7 @@ import org.springframework.stereotype.Component
 import java.util.Random
 
 /**
- * Plagiarism (`skills.yml` id 126): a spell that strikes the master may be copied, `10%/lv` of the time, to be cast
+ * Plagiarism (`M_PLAGIARISM` in `skills.yml`): a spell that strikes the master may be copied, `10%/lv` of the time, to be cast
  * once as a [PlagiarizedSkill]. The copy is known to the cast checks through [grantedLevel]. Below Lv. 5 a new copy
  * replaces the old one; at Lv. 5 the old one is kept until it is cast.
  *

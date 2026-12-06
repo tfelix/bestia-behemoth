@@ -5,7 +5,7 @@ import net.bestia.zone.casting.CraftingSkillStrategy
 import org.springframework.stereotype.Component
 
 /**
- * Item Customization (`skills.yml` id 11): cuts rune slots into a finished item, at a workbench.
+ * Item Customization (`M_ITEM_CUSTOMIZATION` in `skills.yml`): cuts rune slots into a finished item, at a workbench.
  *
  * Uses a workbench and never builds one - that is Carpentry's job, and this skill sits behind it in the tree
  * anyway. Its level decides three things, all in `CraftBonusService`: `+10%` success a level, a destroy

@@ -6,7 +6,7 @@ import net.bestia.zone.casting.SkillContext
 import net.bestia.zone.casting.SkillStrategy
 import org.springframework.stereotype.Component
 
-/** Ruwach (`skills.yml` id 53): puts the [StatusEffectId.RUWACH] pulse on the caster. */
+/** Ruwach (`M_RUWACH` in `skills.yml`): puts the [StatusEffectId.RUWACH] pulse on the caster. */
 @Component
 class Ruwach : SkillStrategy {
 

@@ -9,7 +9,7 @@ import net.bestia.zone.ecs.core.World
 import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component
 
-/** Observation (`skills.yml` id 48): cast at an Observation Outpost. See [EventObservation]. */
+/** Observation (`M_OBSERVATION` in `skills.yml`): cast at an Observation Outpost. See [EventObservation]. */
 @Component
 class Observation(
   private val observation: EventObservation,

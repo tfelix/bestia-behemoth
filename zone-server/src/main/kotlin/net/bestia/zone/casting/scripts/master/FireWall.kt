@@ -12,7 +12,7 @@ import net.bestia.zone.movement.ecs.Facing
 import org.springframework.stereotype.Component
 
 /**
- * Fire Wall (`skills.yml` id 107): three tiles of flame across the line of the cast for 20 s. Twice a second each
+ * Fire Wall (`M_FIRE_WALL` in `skills.yml`): three tiles of flame across the line of the cast for 20 s. Twice a second each
  * tile burns the foe on it for `MATK * (110% + 20%/lv after Lv.1)` and throws it `1 m/lv` back across the wall.
  *
  * One area per tile rather than one with a [LineFootprint]: the client draws an effect by its id alone, so it

@@ -13,7 +13,7 @@ import org.springframework.stereotype.Component
 import kotlin.math.min
 
 /**
- * First Aid (`skills.yml` id 8): a bandage is put on at the start, then the mend is channelled for ten seconds,
+ * First Aid (`M_FIRST_AID` in `skills.yml`): a bandage is put on at the start, then the mend is channelled for ten seconds,
  * healing in a pulse every two seconds. Together the pulses heal a share of the target's maximum health or a flat
  * amount, whichever is smaller - the flat value caps it, so a big pool cannot turn a bandage into a full heal. A
  * hit breaks the channel and keeps what was healed so far.

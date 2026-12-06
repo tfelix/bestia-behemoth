@@ -14,7 +14,7 @@ import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component
 
 /**
- * Ultima Fist (`skills.yml` id 148): only while Berserk and at least half full of mana, a weapon blow of
+ * Ultima Fist (`M_ULTIMA_FIST` in `skills.yml`): only while Berserk and at least half full of mana, a weapon blow of
  * `ATK * (4 + mana spent / 10)` and `+10%/lv` that spends all mana. It ends the Berserk and seals the mana for 5 min.
  * The bestia skill of the same name is `UltimaFist`.
  */

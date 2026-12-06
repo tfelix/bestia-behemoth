@@ -6,7 +6,7 @@ import net.bestia.zone.battle.status.StatusValueRecalcContext
 import net.bestia.zone.skill.SkillId
 import org.springframework.stereotype.Component
 
-/** Heavy Armor Mastery (`skills.yml` id 133): `+2/lv` hard DEF for each worn piece of heavy armor, a shield too. */
+/** Heavy Armor Mastery (`M_HEAVY_ARMOR_MASTERY` in `skills.yml`): `+2/lv` hard DEF for each worn piece of heavy armor, a shield too. */
 @Component
 class HeavyArmorMastery : PassiveSkillScript {
 

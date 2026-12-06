@@ -14,7 +14,7 @@ import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component
 
 /**
- * Hobbling Lash (`skills.yml` id 162): with a whip, a weapon blow at `120% + 20%/lv` ATK on a foe. A blow that lands
+ * Hobbling Lash (`M_HOBBLING_LASH` in `skills.yml`): with a whip, a weapon blow at `120% + 20%/lv` ATK on a foe. A blow that lands
  * leaves it Slowed by 20% for `3 s + 1 s/lv`.
  */
 @Component

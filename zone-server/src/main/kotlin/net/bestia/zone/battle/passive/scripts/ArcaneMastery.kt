@@ -5,7 +5,7 @@ import net.bestia.zone.battle.status.StatusValueRecalcContext
 import net.bestia.zone.skill.SkillId
 import org.springframework.stereotype.Component
 
-/** Arcane Mastery (`skills.yml` id 102): `+10%/lv` from 5% at Lv.1 on Soul Break's damage and Mindbreak's MATK. */
+/** Arcane Mastery (`M_ARCANE_MASTERY` in `skills.yml`): `+10%/lv` from 5% at Lv.1 on Soul Break's damage and Mindbreak's MATK. */
 @Component
 class ArcaneMastery : PassiveSkillScript {
 

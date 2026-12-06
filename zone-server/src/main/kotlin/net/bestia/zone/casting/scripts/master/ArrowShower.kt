@@ -7,7 +7,7 @@ import net.bestia.zone.casting.SkillContext
 import org.springframework.stereotype.Component
 
 /**
- * Arrow Shower (`skills.yml` id 156): one arrow loosed high, coming down on every foe in the 3x3 tiles aimed at for
+ * Arrow Shower (`M_ARROW_SHOWER` in `skills.yml`): one arrow loosed high, coming down on every foe in the 3x3 tiles aimed at for
  * `80% + 10%/lv` ATK. A shot that lands pushes its foe 1 m away from the Hunter.
  */
 @Component

@@ -5,7 +5,7 @@ import net.bestia.zone.casting.CraftingSkillStrategy
 import org.springframework.stereotype.Component
 
 /**
- * Carpentry (`skills.yml` id 9): the root of the Craftsman tree, and the only way a workbench gets built.
+ * Carpentry (`M_CARPENTRY` in `skills.yml`): the root of the Craftsman tree, and the only way a workbench gets built.
  *
  * Aimed at ground with no workbench near it, this puts one up; aimed at a workbench, it opens what can be made
  * there. That double duty is deliberate and is what makes the tree discoverable from one skill: the docs give

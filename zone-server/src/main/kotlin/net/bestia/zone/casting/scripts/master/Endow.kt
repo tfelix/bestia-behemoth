@@ -13,7 +13,7 @@ import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component
 
 /**
- * Endow (`skills.yml` id 73): an ally's weapon strikes as fire, water, wind or earth, picked in `args[0]` as the
+ * Endow (`M_ENDOW` in `skills.yml`): an ally's weapon strikes as fire, water, wind or earth, picked in `args[0]` as the
  * element's ordinal, with `+5%/lv` attack for `60 s/lv`. The Blue Mana Crystal is the skill's reagent.
  *
  * The endow binds to the weapon in hand, so it stays with that weapon. A creature without one carries it on its body
