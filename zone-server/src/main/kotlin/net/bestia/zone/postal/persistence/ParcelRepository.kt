@@ -27,5 +27,7 @@ interface ParcelRepository : JpaRepository<Parcel, Long> {
 
   fun findBySackInstanceId(sackInstanceId: Long): List<Parcel>
 
+  fun findBySackInstanceIdIsNotNull(): List<Parcel>
+
   fun findByOriginOfficeOrDestinationOffice(originOffice: Int, destinationOffice: Int): List<Parcel>
 }

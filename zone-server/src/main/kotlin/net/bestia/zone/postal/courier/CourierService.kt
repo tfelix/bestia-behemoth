@@ -17,8 +17,8 @@ import net.bestia.zone.identity.ecs.OwnedBestia
 import net.bestia.zone.item.ItemProvenance
 import net.bestia.zone.item.container.InventoryService
 import net.bestia.zone.item.container.ReservedItem
-import net.bestia.zone.item.ecs.SpilledProperty
 import net.bestia.zone.item.ecs.Inventory
+import net.bestia.zone.item.ecs.SpilledProperty
 import net.bestia.zone.item.ecs.grantToLive
 import net.bestia.zone.item.enchant.ActiveItemEnchantment
 import net.bestia.zone.item.enchant.ItemEnchantmentId
@@ -30,13 +30,15 @@ import net.bestia.zone.item.persistence.findByIdentifierOrThrow
 import net.bestia.zone.postal.office.PostOffices
 import net.bestia.zone.postal.parcel.Freight
 import net.bestia.zone.postal.parcel.ParcelService
-import net.bestia.zone.postal.parcel.RouteDanger
 import net.bestia.zone.postal.parcel.ParcelService.Outcome
+import net.bestia.zone.postal.parcel.RouteDanger
 import net.bestia.zone.postal.persistence.Parcel
 import net.bestia.zone.postal.persistence.ParcelRepository
 import net.bestia.zone.postal.seal.PostalSeal
 import net.bestia.zone.util.EntityId
 import net.bestia.zone.util.PlayerBestiaId
+import org.springframework.boot.context.event.ApplicationReadyEvent
+import org.springframework.context.event.EventListener
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Service
@@ -73,6 +75,9 @@ class CourierService(
 
   /** Fallen sacks by id, with the danger of their road; filled before a sack touches the ground. */
   private val fallenSackDanger = ConcurrentHashMap<Long, Int>()
+
+  /** Every sealed sack by id, with the office it goes to, so a bestia courier knows its way on the tick. */
+  private val sackDestinations = ConcurrentHashMap<Long, Int>()
 
   /** A master at a route board, with what its bag can still take and its level, which caps the roads it takes. */
   data class Courier(
@@ -149,6 +154,7 @@ class CourierService(
 
       val sacks = carried.mapNotNull { it.sackInstanceId }.distinct()
       sacks.forEach { inventoryService.destroyInstance(courier.masterId, it, courier.playerBestiaId) }
+      sacks.forEach(sackDestinations::remove)
       val pay = carried.sumOf { Freight.courierPay(it.freightFee) }
       carried.forEach { it.deliver(now) }
       if (pay > 0) inventoryService.grantToOwner(courier.masterId, courier.playerBestiaId, coinId, pay.toInt())
@@ -179,6 +185,7 @@ class CourierService(
           val (courierMasterId, bestiaId) = carrier
           val sacks = carried.mapNotNull { it.sackInstanceId }.distinct()
           sacks.forEach { inventoryService.destroyInstance(courierMasterId, it, bestiaId) }
+          sacks.forEach(sackDestinations::remove)
           carried.forEach(Parcel::leaveSack)
           // A bestia that missed the deadline strikes off its master, who answers for it.
           LateCourier(masters.findByIdOrThrow(courierMasterId).entityId, sacks, bestiaId)
@@ -227,6 +234,44 @@ class CourierService(
     }
   }
 
+  /** The office a sealed sack goes to. Safe on the tick. */
+  fun destinationOfSack(sackId: Long): Int? = sackDestinations[sackId]
+
+  /** The sacks already on the road when the server started, so their couriers know where they go. */
+  @EventListener(ApplicationReadyEvent::class)
+  @Transactional(readOnly = true)
+  fun rememberSackDestinations() {
+    parcels.findBySackInstanceIdIsNotNull().forEach { sackDestinations[it.sackInstanceId!!] = it.destinationOffice }
+  }
+
+  /**
+   * Takes the best load on the route board for a courier that picks for itself, such as a bestia: the destination
+   * with the most pay whose road its level allows, as many of its parcels as its bag carries.
+   *
+   * @return why not, or null once a sack is in the bag
+   */
+  fun takeBestFor(courier: Courier, at: PostOffices.Office): Outcome.Refused? {
+    val now = clock.instant()
+    val load = transactions.execute {
+      parcels.findByOriginOfficeAndSackInstanceIdIsNullOrderByLatestArrival(at.settlement)
+        .filter { it.isOnBoard(now) }
+        .groupBy { it.destinationOffice }
+        .filterKeys { RouteLevel.mayCarry(courier.level, dangerOf(at.settlement, it)) }
+        .values
+        .map { waiting -> fittingIn(waiting, courier.freeWeight) }
+        .maxByOrNull { taken -> taken.sumOf { Freight.courierPay(it.freightFee) } }
+        ?.map { it.id }
+    }.orEmpty()
+    if (load.isEmpty()) return Outcome.Refused(OpError.ROUTE_TOO_HEAVY)
+
+    return take(courier, at, load)
+  }
+
+  private fun fittingIn(waiting: List<Parcel>, freeWeight: Int): List<Parcel> {
+    var room = freeWeight
+    return waiting.filter { parcel -> (parcel.weightUnits <= room).also { if (it) room -= parcel.weightUnits } }
+  }
+
   /** The danger of a fallen sack's road, so whoever picks it up obeys the board's rules. Safe on the tick. */
   fun dangerOfFallenSack(sackId: Long): Int = fallenSackDanger[sackId] ?: 0
 
@@ -253,6 +298,7 @@ class CourierService(
         items.map { spilledGoods(it, senderLevel) }
       }
       itemInstances.deleteById(sackId)
+      sackDestinations.remove(sackId)
 
       Spill(goods, refunds = robbed.sumOf { it.freightFee })
     } ?: return
@@ -299,6 +345,7 @@ class CourierService(
   fun returnToBoard(sackId: Long) {
     parcels.findBySackInstanceId(sackId).forEach(Parcel::leaveSack)
     itemInstances.deleteById(sackId)
+    sackDestinations.remove(sackId)
   }
 
   private data class FallenSack(
@@ -349,6 +396,7 @@ class CourierService(
     val seal = ActiveItemEnchantment(ItemEnchantmentId.POSTAL_SEAL, PostalSeal.STRENGTH)
     sack.enchant(seal)
 
+    sackDestinations[sack.id] = wanted.first().destinationOffice
     wanted.forEach { parcel ->
       parcel.sackInstanceId = sack.id
       parcel.courierMasterId = courier.masterId

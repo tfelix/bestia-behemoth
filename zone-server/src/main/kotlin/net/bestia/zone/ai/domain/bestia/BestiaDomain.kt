@@ -33,6 +33,7 @@ import net.bestia.zone.ai.domain.bestia.action.CollectPropActionTemplate
 import net.bestia.zone.ai.domain.bestia.action.EatVegetationActionTemplate
 import net.bestia.zone.ai.domain.bestia.action.FellTreeActionTemplate
 import net.bestia.zone.ai.domain.bestia.action.HaulToChestActionTemplate
+import net.bestia.zone.ai.domain.bestia.action.RunMailActionTemplate
 import net.bestia.zone.ai.domain.bestia.action.TendDeviceActionTemplate
 import net.bestia.zone.ai.domain.bestia.action.RetreatHomeActionTemplate
 import net.bestia.zone.ai.domain.bestia.action.ShelterActionTemplate
@@ -227,7 +228,7 @@ object BestiaDomain : AiDomainCatalogue {
 
   /** The job areas a work area place moves: every job's own, under whichever key it uses. */
   val WORK_AREAS: List<StateKey<WorkArea>>
-    get() = listOf(GATHER_AREA, CRAFT_AREA, MINE_AREA, GUARD_AREA, BUILD_AREA, TEND_AREA)
+    get() = listOf(GATHER_AREA, CRAFT_AREA, MINE_AREA, GUARD_AREA, BUILD_AREA, TEND_AREA, COURIER_AREA)
 
   /** An owned bestia's rules, read from the top. See [ruleSays]. */
   val RULES = StateKey<List<OrderRule>>("orderRules", retain = Blackboard.PERMANENT)
@@ -286,6 +287,18 @@ object BestiaDomain : AiDomainCatalogue {
 
   /** Where a bestia under TEND orders looks after its master's devices; absent under any other job. */
   val TEND_AREA = StateKey<WorkArea>("tendArea", retain = Blackboard.PERMANENT)
+
+  /** Where a bestia under COURIER orders takes mail sacks: the post office in it. Absent under any other job. */
+  val COURIER_AREA = StateKey<WorkArea>("courierArea", retain = Blackboard.PERMANENT)
+
+  /** Its mail work, none or one: sacks to hand in at their office, or an office to take sacks at. See `MailSense`. */
+  val MAIL_RUNS = StateKey<List<MailRun>>("mailRuns", observed = true)
+
+  /**
+   * Was at an office a moment ago: [Goals.RUN_MAIL] is met, and wanted again once this lapses. Long enough that a
+   * route board with nothing for it does not keep it running back and forth.
+   */
+  val MAIL_RAN = StateKey<Boolean>("mailRan", retain = 60f)
 
   /** The board of the town it stands in, where it has a commission's work to hand over. See `CommissionSense`. */
   val HANDOVER_BOARD = StateKey<HandoverBoard>("handoverBoard", observed = true)
@@ -479,11 +492,15 @@ object BestiaDomain : AiDomainCatalogue {
       BestiaJob.MINE -> !atShaft(state) && state.get(OPEN_SHAFTS)?.isEmpty() == true
       BestiaJob.BUILD -> state.get(OPEN_SITES)?.isEmpty() == true && state.get(OPEN_REPAIRS).isNullOrEmpty()
       BestiaJob.TEND -> state.get(OPEN_DEVICES)?.isEmpty() == true && state.get(GOODS_TO_HAUL) != true
+      BestiaJob.COURIER -> state.get(MAIL_RUNS)?.isEmpty() == true || (state.get(MAIL_RAN) == true && !carriesMail(state))
       BestiaJob.TRANSPORT -> state.get(LOAD_WAITING) == false && state.get(CARGO_IN_BAG) != true
       BestiaJob.FOLLOW -> state.get(MASTER_AT_PLAY) == false
       else -> false
     }
   }
+
+  /** A courier whose next run hands sacks in. */
+  private fun carriesMail(state: WorldState): Boolean = state.get(MAIL_RUNS)?.any { it.delivers } == true
 
   fun atShaft(state: WorldState): Boolean = state.get(AT_WORK) == true && state.get(AT_SHAFT) == true
 
@@ -840,6 +857,17 @@ object BestiaDomain : AiDomainCatalogue {
     )
 
     /**
+     * A courier running the mail: to its sacks' office to hand them in, or to the office in its area to take sacks.
+     * Over [WANDER], so idling is what it does while the route board has nothing for it.
+     */
+    val RUN_MAIL = Goal(
+      name = "RunMail",
+      priority = priority(base = 60f),
+      availability = Precondition { s -> !s.get(MAIL_RUNS).isNullOrEmpty() && !holdsWork(s) },
+      desiredState = listOf(Preconditions.equalTo(MAIL_RAN, true)),
+    )
+
+    /**
      * Hands over the commission work it carries for the town it stands in, such as a Transport crate, whatever its
      * job: the job can wait, a deadline cannot. Under eating and fleeing, so it does not starve on the way.
      */
@@ -940,7 +968,7 @@ object BestiaDomain : AiDomainCatalogue {
     val ALL = listOf(
       EAT_VEGETATION, SLEEP, RETURN_HOME, KILL_ATTACKER, KILL_ENEMY, WANDER, HEAL_FROM_BAG, EAT_FROM_BAG, RETREAT,
       GATHER, HAUL_TO_CHEST, RESTOCK_FOOD, CRAFT, MINE, RETURN_TO_MIDDLE, REST_AT_HOME, HELP_ALLY, SHELTER, BUILD,
-      DELIVER, STOCK_FROM, LOAD_UP, STAY_NEAR_MASTER, TEND, HAND_OVER_COMMISSION,
+      DELIVER, STOCK_FROM, LOAD_UP, STAY_NEAR_MASTER, TEND, HAND_OVER_COMMISSION, RUN_MAIL,
     )
 
     val BY_NAME = ALL.associateBy { it.name }
@@ -978,6 +1006,8 @@ object BestiaDomain : AiDomainCatalogue {
     val tending: DeviceTending = DeviceTending.NONE,
     /** How a bestia finishes a commission it took on for its master. */
     val handovers: CommissionHandover = CommissionHandover.NONE,
+    /** How a courier takes and hands in mail sacks. */
+    val mail: MailCourier = MailCourier.NONE,
   )
 
   /**
@@ -1026,6 +1056,7 @@ object BestiaDomain : AiDomainCatalogue {
     "claimStation" to { c -> ClaimStationActionTemplate.forStations(c.locomotion, c.stations) },
     "claimShaft" to { c -> ClaimStationActionTemplate.forShafts(c.locomotion, c.stations) },
     "tendDevice" to { c -> TendDeviceActionTemplate(c.locomotion, c.tending, c.handover, c.aoi) },
+    "runMail" to { c -> RunMailActionTemplate(c.locomotion, c.journeys, c.mail) },
     "handOverCommission" to { c -> HandOverCommissionActionTemplate(c.locomotion, c.handovers) },
   )
 
