@@ -1446,12 +1446,13 @@ func send_parcel(
 	_socket.SendMessage(msg)
 
 
-## Answered by a ParcelsSMSG.
-func collect_parcel(postmaster_entity_id: int, parcel_id: int) -> void:
+## Takes the lines [param slot_ids] of a parcel, or all of them, as far as the bag allows. Answered by a ParcelsSMSG.
+func collect_parcel(postmaster_entity_id: int, parcel_id: int, slot_ids: Array[int] = []) -> void:
 	assert(is_ready_to_send())
 	var msg = CollectParcelCMSG.new()
 	msg.PostmasterEntityId = postmaster_entity_id
 	msg.ParcelId = parcel_id
+	msg.SlotIds.assign(slot_ids)
 	_socket.SendMessage(msg)
 
 

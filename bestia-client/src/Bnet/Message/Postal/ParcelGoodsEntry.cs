@@ -8,6 +8,8 @@ namespace BestiaBehemothClient.Bnet.Message.Postal
   [GlobalClass]
   public partial class ParcelGoodsEntry : GodotObject
   {
+    /// <summary>Names this line when only it is collected.</summary>
+    [Export] public ulong SlotId { get; set; }
     [Export] public ulong ItemId { get; set; }
     [Export] public int Amount { get; set; }
     [Export] public int ItemLevel { get; set; }
@@ -27,6 +29,7 @@ namespace BestiaBehemothClient.Bnet.Message.Postal
     {
       return new ParcelGoodsEntry
       {
+        SlotId = proto.SlotId,
         ItemId = proto.ItemId,
         Amount = proto.Amount,
         ItemLevel = proto.ItemLevel,

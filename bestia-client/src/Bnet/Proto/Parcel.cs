@@ -31,20 +31,21 @@ namespace Bnet {
             "aW9uX25hbWUYAyABKAkSJAocbGF0ZXN0X2Fycml2YWxfZXBvY2hfc2Vjb25k",
             "cxgEIAEoAxIPCgdhcnJpdmVkGAUgASgIEhgKEGNvbGxlY3RhYmxlX2hlcmUY",
             "BiABKAgSEQoJcmV0dXJuaW5nGAcgASgIEiAKBWdvb2RzGAggAygLMhEuYm5l",
-            "dC5QYXJjZWxHb29kcxIRCglyZWZ1c2FibGUYCSABKAgijQIKC1BhcmNlbEdv",
+            "dC5QYXJjZWxHb29kcxIRCglyZWZ1c2FibGUYCSABKAgingIKC1BhcmNlbEdv",
             "b2RzEg8KB2l0ZW1faWQYASABKAQSDgoGYW1vdW50GAIgASgFEhIKCml0ZW1f",
             "bGV2ZWwYAyABKAUSFQoNdXBncmFkZV9sZXZlbBgEIAEoBRISCgpkdXJhYmls",
             "aXR5GAUgASgFEhYKDm1heF9kdXJhYmlsaXR5GAYgASgFEg0KBXNsb3RzGAcg",
             "ASgFEikKDHJvbGxlZF9zdGF0cxgIIAMoCzITLmJuZXQuSXRlbVN0YXRWYWx1",
             "ZRIjCghlc3NlbmNlcxgJIAMoCzIRLmJuZXQuSXRlbUVzc2VuY2USJwoMaGVs",
-            "ZF9lc3NlbmNlGAogASgLMhEuYm5ldC5JdGVtRXNzZW5jZSI0CgpQYXJjZWxJ",
-            "dGVtEhYKDnBsYXllcl9pdGVtX2lkGAEgASgEEg4KBmFtb3VudBgCIAEoBUIk",
-            "ChVuZXQuYmVzdGlhLmJuZXQucHJvdG9CC1BhcmNlbFByb3RvYgZwcm90bzM="));
+            "ZF9lc3NlbmNlGAogASgLMhEuYm5ldC5JdGVtRXNzZW5jZRIPCgdzbG90X2lk",
+            "GAsgASgEIjQKClBhcmNlbEl0ZW0SFgoOcGxheWVyX2l0ZW1faWQYASABKAQS",
+            "DgoGYW1vdW50GAIgASgFQiQKFW5ldC5iZXN0aWEuYm5ldC5wcm90b0ILUGFy",
+            "Y2VsUHJvdG9iBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Bnet.ItemStatValueReflection.Descriptor, global::Bnet.ItemEssenceReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
             new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.Parcel), global::Bnet.Parcel.Parser, new[]{ "ParcelId", "SenderName", "DestinationName", "LatestArrivalEpochSeconds", "Arrived", "CollectableHere", "Returning", "Goods", "Refusable" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.ParcelGoods), global::Bnet.ParcelGoods.Parser, new[]{ "ItemId", "Amount", "ItemLevel", "UpgradeLevel", "Durability", "MaxDurability", "Slots", "RolledStats", "Essences", "HeldEssence" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.ParcelGoods), global::Bnet.ParcelGoods.Parser, new[]{ "ItemId", "Amount", "ItemLevel", "UpgradeLevel", "Durability", "MaxDurability", "Slots", "RolledStats", "Essences", "HeldEssence", "SlotId" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.ParcelItem), global::Bnet.ParcelItem.Parser, new[]{ "PlayerItemId", "Amount" }, null, null, null, null)
           }));
     }
@@ -598,6 +599,7 @@ namespace Bnet {
       rolledStats_ = other.rolledStats_.Clone();
       essences_ = other.essences_.Clone();
       heldEssence_ = other.heldEssence_ != null ? other.heldEssence_.Clone() : null;
+      slotId_ = other.slotId_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -728,6 +730,21 @@ namespace Bnet {
       }
     }
 
+    /// <summary>Field number for the "slot_id" field.</summary>
+    public const int SlotIdFieldNumber = 11;
+    private ulong slotId_;
+    /// <summary>
+    /// Names this line when only it is collected.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ulong SlotId {
+      get { return slotId_; }
+      set {
+        slotId_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -753,6 +770,7 @@ namespace Bnet {
       if(!rolledStats_.Equals(other.rolledStats_)) return false;
       if(!essences_.Equals(other.essences_)) return false;
       if (!object.Equals(HeldEssence, other.HeldEssence)) return false;
+      if (SlotId != other.SlotId) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -770,6 +788,7 @@ namespace Bnet {
       hash ^= rolledStats_.GetHashCode();
       hash ^= essences_.GetHashCode();
       if (heldEssence_ != null) hash ^= HeldEssence.GetHashCode();
+      if (SlotId != 0UL) hash ^= SlotId.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -822,6 +841,10 @@ namespace Bnet {
         output.WriteRawTag(82);
         output.WriteMessage(HeldEssence);
       }
+      if (SlotId != 0UL) {
+        output.WriteRawTag(88);
+        output.WriteUInt64(SlotId);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -866,6 +889,10 @@ namespace Bnet {
         output.WriteRawTag(82);
         output.WriteMessage(HeldEssence);
       }
+      if (SlotId != 0UL) {
+        output.WriteRawTag(88);
+        output.WriteUInt64(SlotId);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -901,6 +928,9 @@ namespace Bnet {
       size += essences_.CalculateSize(_repeated_essences_codec);
       if (heldEssence_ != null) {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(HeldEssence);
+      }
+      if (SlotId != 0UL) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt64Size(SlotId);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -942,6 +972,9 @@ namespace Bnet {
           HeldEssence = new global::Bnet.ItemEssence();
         }
         HeldEssence.MergeFrom(other.HeldEssence);
+      }
+      if (other.SlotId != 0UL) {
+        SlotId = other.SlotId;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -1005,6 +1038,10 @@ namespace Bnet {
             input.ReadMessage(HeldEssence);
             break;
           }
+          case 88: {
+            SlotId = input.ReadUInt64();
+            break;
+          }
         }
       }
     #endif
@@ -1065,6 +1102,10 @@ namespace Bnet {
               HeldEssence = new global::Bnet.ItemEssence();
             }
             input.ReadMessage(HeldEssence);
+            break;
+          }
+          case 88: {
+            SlotId = input.ReadUInt64();
             break;
           }
         }

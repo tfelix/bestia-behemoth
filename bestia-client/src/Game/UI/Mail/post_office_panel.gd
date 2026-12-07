@@ -139,7 +139,11 @@ func _parcel_row(parcel: ParcelEntry) -> Control:
 	var row := UiStyle.hbox(8)
 
 	for goods in parcel.Goods:
-		row.add_child(_goods_icon(goods.ItemId, goods.Amount))
+		var icon := _goods_icon(goods.ItemId, goods.Amount)
+		if parcel.CollectableHere:
+			row.add_child(_take_one_button(parcel.ParcelId, goods.SlotId, icon))
+		else:
+			row.add_child(icon)
 
 	var where: String
 	if not parcel.Arrived:
@@ -169,6 +173,21 @@ func _parcel_row(parcel: ParcelEntry) -> Control:
 		row.add_child(collect)
 
 	return row
+
+
+## One line taken on its own, so a full bag can still take the light things.
+func _take_one_button(parcel_id: int, slot_id: int, icon: Control) -> Control:
+	var button := Button.new()
+	button.flat = true
+	button.custom_minimum_size = icon.custom_minimum_size
+	button.tooltip_text = tr("PARCEL_TAKE_ONE") % icon.tooltip_text
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	icon.set_anchors_preset(Control.PRESET_FULL_RECT)
+	button.add_child(icon)
+	button.pressed.connect(func() -> void:
+		var only: Array[int] = [slot_id]
+		ConnectionManager.collect_parcel(_postmaster_id, parcel_id, only))
+	return button
 
 
 func _goods_icon(item_id: int, amount: int) -> Control:

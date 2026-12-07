@@ -25,13 +25,14 @@ namespace Bnet {
       byte[] descriptorData = global::System.Convert.FromBase64String(
           string.Concat(
             "CiltZXNzYWdlcy9wb3N0YWwvY29sbGVjdF9wYXJjZWxfY21zZy5wcm90bxIE",
-            "Ym5ldCJEChFDb2xsZWN0UGFyY2VsQ01TRxIcChRwb3N0bWFzdGVyX2VudGl0",
-            "eV9pZBgBIAEoBBIRCglwYXJjZWxfaWQYAiABKARCLwoVbmV0LmJlc3RpYS5i",
-            "bmV0LnByb3RvQhZDb2xsZWN0UGFyY2VsQ21zZ1Byb3RvYgZwcm90bzM="));
+            "Ym5ldCJWChFDb2xsZWN0UGFyY2VsQ01TRxIcChRwb3N0bWFzdGVyX2VudGl0",
+            "eV9pZBgBIAEoBBIRCglwYXJjZWxfaWQYAiABKAQSEAoIc2xvdF9pZHMYAyAD",
+            "KARCLwoVbmV0LmJlc3RpYS5ibmV0LnByb3RvQhZDb2xsZWN0UGFyY2VsQ21z",
+            "Z1Byb3RvYgZwcm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.CollectParcelCMSG), global::Bnet.CollectParcelCMSG.Parser, new[]{ "PostmasterEntityId", "ParcelId" }, null, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.CollectParcelCMSG), global::Bnet.CollectParcelCMSG.Parser, new[]{ "PostmasterEntityId", "ParcelId", "SlotIds" }, null, null, null, null)
           }));
     }
     #endregion
@@ -39,7 +40,7 @@ namespace Bnet {
   }
   #region Messages
   /// <summary>
-  /// Takes a parcel's goods into the bag. Answered by ParcelsSMSG or an OperationError.
+  /// Takes a parcel's goods into the bag, as many as fit. Answered by ParcelsSMSG or an OperationError.
   /// </summary>
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class CollectParcelCMSG : pb::IMessage<CollectParcelCMSG>
@@ -78,6 +79,7 @@ namespace Bnet {
     public CollectParcelCMSG(CollectParcelCMSG other) : this() {
       postmasterEntityId_ = other.postmasterEntityId_;
       parcelId_ = other.parcelId_;
+      slotIds_ = other.slotIds_.Clone();
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -111,6 +113,20 @@ namespace Bnet {
       }
     }
 
+    /// <summary>Field number for the "slot_ids" field.</summary>
+    public const int SlotIdsFieldNumber = 3;
+    private static readonly pb::FieldCodec<ulong> _repeated_slotIds_codec
+        = pb::FieldCodec.ForUInt64(26);
+    private readonly pbc::RepeatedField<ulong> slotIds_ = new pbc::RepeatedField<ulong>();
+    /// <summary>
+    /// The ParcelGoods.slot_id lines to take. Empty takes all.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public pbc::RepeatedField<ulong> SlotIds {
+      get { return slotIds_; }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -128,6 +144,7 @@ namespace Bnet {
       }
       if (PostmasterEntityId != other.PostmasterEntityId) return false;
       if (ParcelId != other.ParcelId) return false;
+      if(!slotIds_.Equals(other.slotIds_)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -137,6 +154,7 @@ namespace Bnet {
       int hash = 1;
       if (PostmasterEntityId != 0UL) hash ^= PostmasterEntityId.GetHashCode();
       if (ParcelId != 0UL) hash ^= ParcelId.GetHashCode();
+      hash ^= slotIds_.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -163,6 +181,7 @@ namespace Bnet {
         output.WriteRawTag(16);
         output.WriteUInt64(ParcelId);
       }
+      slotIds_.WriteTo(output, _repeated_slotIds_codec);
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -181,6 +200,7 @@ namespace Bnet {
         output.WriteRawTag(16);
         output.WriteUInt64(ParcelId);
       }
+      slotIds_.WriteTo(ref output, _repeated_slotIds_codec);
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -197,6 +217,7 @@ namespace Bnet {
       if (ParcelId != 0UL) {
         size += 1 + pb::CodedOutputStream.ComputeUInt64Size(ParcelId);
       }
+      size += slotIds_.CalculateSize(_repeated_slotIds_codec);
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
       }
@@ -215,6 +236,7 @@ namespace Bnet {
       if (other.ParcelId != 0UL) {
         ParcelId = other.ParcelId;
       }
+      slotIds_.Add(other.slotIds_);
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
 
@@ -242,6 +264,11 @@ namespace Bnet {
             ParcelId = input.ReadUInt64();
             break;
           }
+          case 26:
+          case 24: {
+            slotIds_.AddEntriesFrom(input, _repeated_slotIds_codec);
+            break;
+          }
         }
       }
     #endif
@@ -267,6 +294,11 @@ namespace Bnet {
           }
           case 16: {
             ParcelId = input.ReadUInt64();
+            break;
+          }
+          case 26:
+          case 24: {
+            slotIds_.AddEntriesFrom(ref input, _repeated_slotIds_codec);
             break;
           }
         }

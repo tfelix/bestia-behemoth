@@ -42,6 +42,9 @@ message ParcelGoods {
   // See InventoryItem.essences and held_essence.
   repeated ItemEssence essences = 9;
   ItemEssence held_essence = 10;
+
+  // Names this line when only it is collected.
+  uint64 slot_id = 11;
 }
 
 // One pile or copy from the bag, for a parcel being weighed or sent.
