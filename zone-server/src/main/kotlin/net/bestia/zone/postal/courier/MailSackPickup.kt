@@ -1,6 +1,8 @@
 package net.bestia.zone.postal.courier
 
 import net.bestia.zone.battle.ecs.level.Level
+import net.bestia.zone.identity.ecs.OwnedBestia
+import net.bestia.zone.item.ecs.ItemOwner
 import net.bestia.zone.battle.ecs.effects.StatusEffects
 import net.bestia.zone.battle.status.StatusEffectId
 import net.bestia.zone.ecs.core.ComponentClassSet
@@ -14,8 +16,8 @@ import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component
 
 /**
- * Picking up a fallen mail sack takes over its delivery, under the route board's rules: a master who is not struck
- * off, can carry it and is not far below the road's danger. The sack stays sealed, so this is not stealing.
+ * Picking up a fallen mail sack takes over its delivery, under the route board's rules: a master or an owned bestia
+ * that is not struck off, can carry it and is not far below the road's danger. The sack stays sealed, so this is not stealing.
  */
 @Component
 class MailSackPickup(
@@ -24,12 +26,13 @@ class MailSackPickup(
   private val jobs: AsyncJobExecutor,
 ) : GroundPickupRule {
 
-  override val reads: ComponentClassSet = setOf(GroundItemStack::class, Master::class, StatusEffects::class, Level::class)
+  override val reads: ComponentClassSet =
+    setOf(GroundItemStack::class, Master::class, OwnedBestia::class, StatusEffects::class, Level::class)
   override val writes: ComponentClassSet = emptySet()
 
   override fun mayPickUp(world: World, looter: EntityId, stack: EntityId): Boolean {
     val sackId = sackOf(world, stack) ?: return true
-    if (world.get(looter, Master::class) == null) return false
+    if (ItemOwner.of(world, looter) == null) return false
     val level = world.get(looter, Level::class)?.level ?: 1
     if (!RouteLevel.mayCarry(level, couriers.dangerOfFallenSack(sackId))) return false
 
@@ -38,9 +41,9 @@ class MailSackPickup(
 
   override fun onPickUp(world: World, looter: EntityId, stack: EntityId) {
     val sackId = sackOf(world, stack) ?: return
-    val courierMasterId = world.get(looter, Master::class)?.masterId ?: return
+    val carrier = ItemOwner.of(world, looter) ?: return
 
-    jobs.submit(courierMasterId) { couriers.takeOver(sackId, courierMasterId) }
+    jobs.submit(carrier.masterId) { couriers.takeOver(sackId, carrier.masterId, carrier.playerBestiaId) }
   }
 
   private fun sackOf(world: World, stack: EntityId): Long? {

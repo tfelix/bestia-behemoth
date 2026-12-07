@@ -103,6 +103,10 @@ class Parcel(
   @Column(name = "courier_master_id")
   var courierMasterId: Long? = null
 
+  /** The bestia of [courierMasterId] that carries the sack, or null when the master does. */
+  @Column(name = "courier_bestia_id")
+  var courierBestiaId: Long? = null
+
   /** Weightless mail, a post note: no coach and no courier, in the mailbox at once and handed out anywhere. */
   fun goesByPigeon() {
     collectAnywhere = true
@@ -119,8 +123,14 @@ class Parcel(
   /** A courier brought it before its latest arrival, so it has arrived now. */
   fun deliver(now: Instant) {
     latestArrival = now
+    leaveSack()
+  }
+
+  /** Out of its sack and nobody's to carry, as when the sack is gone. */
+  fun leaveSack() {
     sackInstanceId = null
     courierMasterId = null
+    courierBestiaId = null
   }
 
   /** Waits at its origin's route board for a courier. Whatever nobody takes goes by coach. */
