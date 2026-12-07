@@ -45,7 +45,7 @@ class TalkService(
     if (servedAtCounter(accountId, actor, speaker)) return
     if (counters.any { it.serve(accountId, speaker) }) return
 
-    answer(accountId, speaker, coldShoulder(actor, speaker) ?: conversation.open(speaker))
+    answer(accountId, speaker, coldShoulder(actor, speaker) ?: conversation.open(speaker, Asker(accountId, actor)))
   }
 
   /** Whoever [target] is, if they are a townsperson in talking range; else the player is told why not. */
