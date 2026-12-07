@@ -149,3 +149,39 @@ steps:
     gives: [raised:idol]
     tension: 2
     scope: SHARED
+  hear_oath:
+    kind: TALK
+    binds: OATH_TELLER
+    gives: [knows:oath]
+    tension: 1
+    text: QUESTGEN_STEP_HEAR_OATH
+    brief: hear in {town} of the oath {avenger} swore for {slain}
+  read_slain_grave:
+    kind: EXAMINE
+    binds: SLAIN_GRAVE
+    needs: [knows:oath]
+    gives: [knows:slayer]
+    tension: 2
+    text: QUESTGEN_STEP_READ_SLAIN_GRAVE
+    brief: read the grave of {slain} in the cemetery of {graveyard}, to learn who slew them
+  slay_shade:
+    kind: KILL
+    binds: SLAYER_SHADE
+    gives: [settled:oath]
+    tension: 3
+    text: QUESTGEN_STEP_SLAY_SHADE
+    brief: face the shade of {slayer} on the field near {near}, where it walks at night
+  offer_slain_grave:
+    kind: BRING
+    binds: SLAIN_OFFERING
+    gives: [settled:oath]
+    tension: 1
+    text: QUESTGEN_STEP_OFFER_SLAIN_GRAVE
+    brief: lay an offering on the grave of {slain} in the cemetery of {graveyard}
+  offer_slayer_grave:
+    kind: BRING
+    binds: SLAYER_OFFERING
+    gives: [settled:oath]
+    tension: 2
+    text: QUESTGEN_STEP_OFFER_SLAYER_GRAVE
+    brief: lay an offering on the grave of {slayer} in the cemetery of {slayer_graveyard}

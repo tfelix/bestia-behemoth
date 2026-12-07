@@ -225,6 +225,41 @@ class QuestPlannerTest {
   }
 
   @Test
+  fun `an oath is heard of, the fallen's grave names the slayer, then avenged on the field or let go at both graves`() {
+    addOath()
+
+    val plan = assertNotNull(planner.plan(OATH).plan)
+
+    assertEquals(
+      listOf("hear_oath", "read_slain_grave", "decide", "slay_shade", "offer_slain_grave", "offer_slayer_grave"),
+      plan.steps.map { it.pattern },
+    )
+    assertEquals(listOf(0, 1, 2, 3, 3, 3), plan.steps.map { it.objective.stage }, "both graves at once")
+    assertEquals(listOf("avenge", "forgive", "forgive"), plan.steps.drop(3).map { it.objective.afterChoice })
+    assertEquals(BREAD to 1, plan.steps[4].objective.itemId to plan.steps[4].objective.required)
+    QuestDraft(QuestOrigin.WORLD, plan.title, plan.suggestedLevel, Instant.MAX, plan.steps.map { it.objective }, rewards = emptyList())
+  }
+
+  @Test
+  fun `an oath with no slayer's grave to forgive at is no quest, as the choice is its payoff`() {
+    addOath()
+    world.remove(BindSlot.SLAYER_OFFERING)
+
+    val outcome = planner.plan(OATH)
+
+    assertNull(outcome.plan)
+    assertEquals(setOf(BindSlot.SLAYER_OFFERING), outcome.missing)
+  }
+
+  private fun addOath() {
+    world.add(BindSlot.OATH_TELLER, Binding(WorldTarget.townsfolk(42), Vec2d(0.0, 0.0), mapOf("town" to TextArg.Name("Hale"))))
+    world.add(BindSlot.SLAIN_GRAVE, Binding(WorldTarget.grave(5), Vec2d(300.0, 0.0)))
+    world.add(BindSlot.SLAYER_SHADE, Binding(WorldTarget.townsfolk(99), Vec2d(2_000.0, 0.0), speciesId = WYRM_SPECIES))
+    world.add(BindSlot.SLAIN_OFFERING, Binding(WorldTarget.grave(5), Vec2d(300.0, 0.0), itemId = BREAD))
+    world.add(BindSlot.SLAYER_OFFERING, Binding(WorldTarget.grave(6), Vec2d(900.0, 0.0), itemId = BREAD))
+  }
+
+  @Test
   fun `a quest is as hard as the wildest place it leads to, not as its prize`() {
     val plan = assertNotNull(planner.plan(BLADE).plan)
 
@@ -296,6 +331,10 @@ class QuestPlannerTest {
     const val STONE = 41L
     const val LOCKET = 823L
     const val WYRM_SPECIES = 70L
+    const val BREAD = 46L
+    val OATH = QuestSeed(
+      QuestSeed.Kind.VENGEANCE, Actor(ActorType.FIGURE, 4), listOf(Actor(ActorType.FIGURE, 5)), QuestSeed.Uniqueness.UNIQUE,
+    )
     val BLADE = QuestSeed(QuestSeed.Kind.LOST_RELIC, Actor(ActorType.ARTIFACT, 3), uniqueness = QuestSeed.Uniqueness.UNIQUE)
     val NEAR_TELLER = WorldTarget.townsfolk(1)
     val FAR_TELLER = WorldTarget.townsfolk(2)

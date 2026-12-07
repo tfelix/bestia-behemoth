@@ -39,6 +39,9 @@ data class QuestgenConfig(
   val repairUnitsPerBuilding: Int = 20,
   val repairCoinsEach: Long = 15,
 
+  /** What a master lays on each grave to let an oath of vengeance go. */
+  val graveOffering: String = "bread",
+
   /** News is carried to a town at most this far from one that has heard it, and only while it is this strong. */
   val newsReachMetres: Double = 40_000.0,
   val newsMinStrength: Double = 0.5,
