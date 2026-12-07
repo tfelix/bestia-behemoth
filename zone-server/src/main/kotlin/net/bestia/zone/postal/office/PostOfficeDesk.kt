@@ -79,27 +79,29 @@ class PostOfficeDesk(
     jobs.submit(masterId) { answer(accountId, masterId, counter, office, newHome = office.settlement) }
   }
 
-  fun quote(accountId: AccountId, counter: PostCounter, recipientName: String, lines: List<Line>) {
+  fun quote(accountId: AccountId, counter: PostCounter, recipientName: String, lines: List<Line>, gold: Long) {
     val office = counter.office ?: return closed(accountId)
     val goods = goodsOf(accountId, lines) ?: return refuse(accountId, OpError.REQUEST_REFUSED)
     if (goods.any { itemTemplates.isBound(it.itemId) }) return refuse(accountId, OpError.ITEM_BOUND)
 
     jobs.submit(connections.getMasterId(accountId)) {
-      when (val outcome = parcels.quote(office, recipientName, goods)) {
+      when (val outcome = parcels.quote(office, recipientName, goods, gold)) {
         is ParcelService.Outcome.Quoted -> out.sendToPlayer(accountId, ParcelQuoteSMSG(outcome.quote))
         is ParcelService.Outcome.Refused -> refuse(accountId, outcome.code, outcome.args)
       }
     }
   }
 
-  fun send(accountId: AccountId, counter: PostCounter, recipientName: String, lines: List<Line>, coachOnly: Boolean) {
+  fun send(
+    accountId: AccountId, counter: PostCounter, recipientName: String, lines: List<Line>, coachOnly: Boolean, gold: Long,
+  ) {
     val office = counter.office ?: return closed(accountId)
     val goods = goodsOf(accountId, lines) ?: return refuse(accountId, OpError.REQUEST_REFUSED)
     if (goods.any { itemTemplates.isBound(it.itemId) }) return refuse(accountId, OpError.ITEM_BOUND)
     val customer = customerOf(accountId)
 
     jobs.submit(customer.masterId) {
-      when (val outcome = parcels.send(customer, office, recipientName, goods, coachOnly)) {
+      when (val outcome = parcels.send(customer, office, recipientName, goods, coachOnly, gold)) {
         is ParcelService.Outcome.Quoted -> out.sendToPlayer(accountId, ParcelSentSMSG(outcome.quote))
         is ParcelService.Outcome.Refused -> refuse(accountId, outcome.code, outcome.args)
       }

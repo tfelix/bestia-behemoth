@@ -2,6 +2,7 @@ package net.bestia.zone.postal.parcel
 
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.slot
 import io.mockk.verify
 import net.bestia.bnet.proto.OperationErrorProto.OpError
 import net.bestia.zone.account.persistence.Master
@@ -73,6 +74,7 @@ class ParcelServiceTest {
     every { roads.km(1, 2) } returns 20.0
     every { masters.findById(SENDER) } returns Optional.of(mockk<Master> {
       every { id } returns SENDER
+      every { name } returns "Torvald"
       every { homePostOffice } returns 9
       every { homeSettlementName } returns "Ashfen"
     })
@@ -148,6 +150,45 @@ class ParcelServiceTest {
     val refusal = service.collect(ParcelService.Customer(RECIPIENT, 99L), ashfen, 7, listOf(1L), freeWeight = 500)
 
     assertEquals(OpError.PARCEL_BAG_FULL, refusal?.code)
+  }
+
+  @Test
+  fun `gold alone goes as a post note, at once and for the note fee only`() {
+    val sent = slot<Parcel>()
+    every { inventory.consumeAll(SENDER, listOf(COIN to 1_015)) } returns true
+    every { parcels.save(capture(sent)) } answers { sent.captured }
+
+    val outcome = service.send(ParcelService.Customer(SENDER, 98L), ashfen, "Mira", emptyList(), false, gold = 1_000)
+
+    val quote = assertIs<Outcome.Quoted>(outcome).quote
+    assertEquals(0L, quote.fee)
+    assertEquals(15L, quote.noteFee)
+    assertEquals(now, sent.captured.latestArrival)
+    assertTrue(sent.captured.collectAnywhere)
+    verify { inventory.grantInto(sent.captured.container, COIN, 1_000) }
+    verify { reserve.charge(-15.0, CoinSource.POST_NOTE) }
+  }
+
+  @Test
+  fun `gold with goods rides with the parcel and pays freight and note fee`() {
+    every { inventory.consumeAll(SENDER, listOf(COIN to 200 + 500 + 8)) } returns true
+    every { inventory.moveToEscrow(any(), any(), any(), any(), any(), any()) } returns mockk(relaxed = true)
+    every { parcels.save(any()) } answers { firstArg() }
+
+    val outcome = service.send(ParcelService.Customer(SENDER, 98L), ashfen, "Mira", goods(weight = 100), false, gold = 500)
+
+    assertEquals(200L, assertIs<Outcome.Quoted>(outcome).quote.fee)
+    verify { reserve.charge(-200.0, CoinSource.FREIGHT) }
+    verify { reserve.charge(-8.0, CoinSource.POST_NOTE) }
+  }
+
+  @Test
+  fun `coin as a pile among the goods is refused`() {
+    val coins = listOf(ParcelService.Goods(COIN, 0L, 50, 0, null))
+
+    val outcome = service.send(ParcelService.Customer(SENDER, 98L), ashfen, "Mira", coins, false)
+
+    assertEquals(Outcome.Refused(OpError.REQUEST_REFUSED), outcome)
   }
 
   @Test

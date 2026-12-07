@@ -12,9 +12,14 @@ namespace BestiaBehemothClient.Bnet.Message.Postal
     public Godot.Collections.Array<long> PlayerItemIds { get; set; } = [];
     public Godot.Collections.Array<int> Amounts { get; set; } = [];
 
+    public long Gold { get; set; }
+
     public override Envelope ToEnvelope()
     {
-      var quote = new global::Bnet.QuoteParcelCMSG { PostmasterEntityId = PostmasterEntityId, RecipientName = RecipientName };
+      var quote = new global::Bnet.QuoteParcelCMSG
+      {
+        PostmasterEntityId = PostmasterEntityId, RecipientName = RecipientName, Gold = Gold
+      };
       quote.Items.AddRange(ParcelItems.Of(PlayerItemIds, Amounts));
       return new Envelope { QuoteParcel = quote };
     }

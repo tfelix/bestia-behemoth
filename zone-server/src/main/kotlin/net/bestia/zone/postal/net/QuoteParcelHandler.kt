@@ -19,13 +19,13 @@ class QuoteParcelHandler(
   override val wire = decoder(MessageCase.QUOTE_PARCEL) { accountId, envelope ->
     val quote = envelope.quoteParcel
     val lines = PostOfficeDesk.Line.allOf(quote.itemsList)
-    QuoteParcelCMSG(accountId, quote.postmasterEntityId, quote.recipientName, lines)
+    QuoteParcelCMSG(accountId, quote.postmasterEntityId, quote.recipientName, lines, quote.gold)
   }
 
   override fun handle(world: World, msg: QuoteParcelCMSG): Boolean {
     val actor = connections.getActiveEntityId(msg.playerId)
     val counter = counters.inReach(world, msg.playerId, actor, msg.postmasterEntityId) ?: return true
-    desk.quote(msg.playerId, counter, msg.recipientName, msg.lines)
+    desk.quote(msg.playerId, counter, msg.recipientName, msg.lines, msg.gold)
 
     return true
   }
