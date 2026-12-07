@@ -1,0 +1,36 @@
+id: 129
+identifier: vengeful_shade
+# The shade rises at the level of its field (`VengeanceShades`); the range only sets the reference for scaling.
+level-min: 1
+level-max: 99
+name: Vengeful Shade
+description: >-
+  The shade of a commander who won a battle long ago. It walks the field at night, where an oath against it was
+  never kept, and fights whoever comes to keep it.
+kind: UNDEAD
+element: GHOST_3
+size: MEDIUM
+default-attack: MELEE
+aspd: 90
+ai: aggressive_melee
+jobs: []
+attack-power: 0.24
+weight: 70
+health: 24000
+mana: 400
+experience: 9000
+attributes: { strength: 60, intelligence: 40, vitality: 60, dexterity: 40, willpower: 50, agility: 45 }
+learnset:
+  - { skill: haunt, level: 1, active: true }
+  - { skill: soul_strike, level: 1, active: true }
+  - { skill: shockwave, level: 30, active: true }
+# Rises only for an oath of vengeance; no den or ambient site ever places one.
+event-only: true
+compendium: false
+habitat: []
+spawn-weight: 0
+equip-slots: []
+armor-types: []
+loot:
+  - { item: ectoplasm, chance: 8000 }
+  - { item: shadow_shard, chance: 3000 }

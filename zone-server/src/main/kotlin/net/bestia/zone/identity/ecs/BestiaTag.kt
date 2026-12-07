@@ -11,7 +11,7 @@ import net.bestia.zone.util.EntityId
 /**
  * A player bestia's name tag as everyone in range reads it: the name its owner gave it, or null for its species'
  * name, and its owner's name. Replaced on a rename; a bestia that changes hands is spawned anew and gets its new
- * owner's.
+ * owner's. A wild bestia with a name of its own, such as the shade of a slayer, has no owner's name.
  */
 data class BestiaTag(
   val name: String?,

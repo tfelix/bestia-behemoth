@@ -3,10 +3,14 @@ package net.bestia.zone.questgen.plan
 import net.bestia.worldgen.core.ActorType
 import net.bestia.worldgen.core.Chronicle
 import net.bestia.worldgen.core.RelationKind
+import net.bestia.worldgen.vector.Vec2d
+import net.bestia.zone.bestia.BestiaCatalogue
 import net.bestia.zone.entity.observe.WorldTarget
 import net.bestia.zone.fact.FactRef
 import net.bestia.zone.item.ecs.ItemTemplateRegistry
+import net.bestia.zone.quest.QuestArea
 import net.bestia.zone.questgen.QuestgenConfig
+import net.bestia.zone.questgen.ecs.VengeanceShades
 import net.bestia.zone.questgen.seed.QuestSeed
 import net.bestia.zone.text.TextArg
 import net.bestia.zone.townsfolk.ecs.TownsfolkIdentity
@@ -14,6 +18,7 @@ import net.bestia.zone.townsfolk.knowledge.ChronicleNames
 import net.bestia.zone.townsfolk.knowledge.KnowledgeService
 import net.bestia.zone.world.WorldService
 import org.springframework.stereotype.Component
+import kotlin.math.floor
 
 /** What an oath of vengeance nobody kept points at: who tells of it, and the graves of the fallen and their slayer. */
 @Component
@@ -23,6 +28,7 @@ class VengeanceBindings(
   private val landmarks: QuestLandmarks,
   private val items: ItemTemplateRegistry,
   private val config: QuestgenConfig,
+  private val bestias: BestiaCatalogue,
 ) : SeedBindings {
 
   override val kinds = setOf(QuestSeed.Kind.VENGEANCE)
@@ -36,6 +42,7 @@ class VengeanceBindings(
     val binding = when (slot) {
       BindSlot.OATH_TELLER -> tellerOf(oath)
       BindSlot.SLAIN_GRAVE -> slainGraveOf(oath)
+      BindSlot.SLAYER_SHADE -> shadeOf(oath)
       BindSlot.SLAIN_OFFERING -> offeringAt(oath.slain, ARG_GRAVEYARD)
       BindSlot.SLAYER_OFFERING -> oath.slayer?.let { offeringAt(it, ARG_SLAYER_GRAVEYARD) }
       else -> null
@@ -83,6 +90,35 @@ class VengeanceBindings(
     )
   }
 
+  /** Where the fallen fell. Null when the history kept no record of the death. */
+  private fun fieldOf(slain: Int): Vec2d? {
+    val chronicle = chronicle()
+    val death = chronicle.relations.firstOrNull { it.kind == RelationKind.SLAYER && it.to == slain }?.since ?: return null
+
+    return chronicle.events.firstOrNull { it.id == death }?.where
+  }
+
+  /** The slayer's shade walks the field the fallen died on. Nobody slew a figure the history names no slayer for. */
+  private fun shadeOf(oath: Oath): Binding? {
+    oath.slayer ?: return null
+    val field = fieldOf(oath.slain) ?: return null
+
+    val voxelSize = worldService.config.voxelSize
+    val onTheField = QuestArea.Around(
+      x = floor(field.x / voxelSize).toLong(),
+      y = floor(field.y / voxelSize).toLong(),
+      radius = (config.shadeFieldRadiusMetres / voxelSize).toLong(),
+    )
+
+    return Binding(
+      target = WorldTarget.shade(oath.slain),
+      at = field,
+      args = landmarks.namedPlace(ARG_NEAR, landmarks.nearestStandingTown(field)),
+      speciesId = bestias.byIdentifier(VengeanceShades.SPECIES).id,
+      area = onTheField,
+    )
+  }
+
   private fun offeringAt(figure: Int, graveyardArg: String): Binding? {
     val grave = landmarks.graveOf(figure) ?: return null
     val offering = items.idOf(config.graveOffering) ?: return null
@@ -121,6 +157,7 @@ class VengeanceBindings(
     const val FIRST_HOUSE = 0
 
     const val ARG_TOWN = "town"
+    const val ARG_NEAR = "near"
     const val ARG_GRAVEYARD = "graveyard"
     const val ARG_SLAYER_GRAVEYARD = "slayer_graveyard"
     const val ARG_AVENGER = "avenger"
