@@ -46,4 +46,10 @@ enum class BindSlot {
 
   /** The seed's world boss itself, where it stands. */
   WORLD_BOSS,
+
+  /** The fallen idol of the seed's ruin, and the stone that raising it takes. */
+  IDOL_STONE,
+
+  /** The fallen idol of the seed's ruin, and the good of its god that raising it takes. */
+  IDOL_GOODS,
 }

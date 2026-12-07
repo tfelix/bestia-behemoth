@@ -55,7 +55,8 @@ class TownRequestDeliveries(
     val town = stored.plan.startsAt.key.toInt()
     // Every board shows the request, and only the board of the town that asked takes the goods.
     val townName = (stored.plan.title.args[TOWN_ARG] as? TextArg.Name)?.value
-    if (townName != visit.placeName) {
+    // What raises an idol is laid down at the idol, see IdolDeliveries.
+    if (townName != visit.placeName || stored.plan.seed.kind == QuestSeed.Kind.IDOL_RESTORE) {
       return OpError.BLACKBOARD_HAND_IN_ELSEWHERE
     }
 

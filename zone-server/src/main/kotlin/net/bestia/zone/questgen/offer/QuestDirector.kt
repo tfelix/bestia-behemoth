@@ -178,7 +178,8 @@ class QuestDirector(
 
     return when (start.kind) {
       WorldTarget.Kind.TOWNSFOLK -> TownsfolkIdentity.settlementOf(start.key.toLong())
-      WorldTarget.Kind.SETTLEMENT -> start.key.toInt()
+      // A request on the boards counts against the town that asks, which is not always where it is done.
+      WorldTarget.Kind.SETTLEMENT -> stored.plan.seed.askingTown ?: start.key.toInt()
       else -> null
     }
   }
