@@ -25,6 +25,7 @@ data class RouteBoardSMSG(
               .setWeight(line.weightUnits)
               .setPay(line.pay)
               .setLatestArrivalEpochSeconds(line.latestArrival.epochSecond)
+              .setDangerLevel(line.dangerLevel)
               .build()
           })
           .setDeliveredParcels(delivered?.parcels ?: 0)

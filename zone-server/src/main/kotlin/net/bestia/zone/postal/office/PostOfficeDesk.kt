@@ -5,6 +5,7 @@ import net.bestia.bnet.proto.ParcelProto
 import net.bestia.zone.account.persistence.MasterRepository
 import net.bestia.zone.account.persistence.findByIdOrThrow
 import net.bestia.zone.battle.ecs.effects.StatusEffects
+import net.bestia.zone.battle.ecs.level.Level
 import net.bestia.zone.battle.status.StatusEffectId
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.ecs.core.WorldView
@@ -161,7 +162,8 @@ class PostOfficeDesk(
       return refuse(accountId, OpError.COURIER_STRUCK_OFF)
     }
     val freeWeight = freeWeightOf(world, entityId) ?: return
-    val courier = CourierService.Courier(connections.getMasterId(accountId), entityId, freeWeight)
+    val level = world.get(entityId, Level::class)?.level ?: 1
+    val courier = CourierService.Courier(connections.getMasterId(accountId), entityId, freeWeight, level)
 
     jobs.submit(courier.masterId) {
       couriers.take(courier, office, parcelIds)?.let { refuse(accountId, it.code, it.args) }
