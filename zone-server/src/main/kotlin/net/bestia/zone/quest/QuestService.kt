@@ -32,6 +32,7 @@ class QuestService(
   private val events: ApplicationEventPublisher,
   private val config: QuestConfig,
   private val live: LiveQuests,
+  private val crews: QuestCrews,
   private val clock: Clock = Clock.systemUTC(),
 ) {
 
@@ -156,20 +157,40 @@ class QuestService(
     if (entries.countByMasterId(masterId) >= config.logCapacity) {
       return OpError.QUEST_LOG_FULL
     }
+    if (quest.objectives.any { it.scope == ObjectiveScope.GUILD } && crews.crewOf(masterId) == null) {
+      return OpError.GUILD_NOT_A_MEMBER
+    }
 
     return null
   }
 
   private fun enter(masterId: Long, quest: Quest, worker: QuestWorker?, fromStage: Int = 0) {
+    val doneByCrew = countsOfCrew(masterId, quest)
     val entry = entries.save(
       QuestLogEntry(
-        masterId, quest, clock.instant(), counts = quest.objectives.map { if (it.stage < fromStage) it.required else 0 },
+        masterId, quest, clock.instant(),
+        counts = quest.objectives.mapIndexed { index, it -> if (it.stage < fromStage) it.required else doneByCrew[index] },
         workerBestiaId = worker?.playerBestiaId, workerName = worker?.name,
       ).apply { stage = fromStage }
     )
     events.publishEvent(QuestChangedEvent(quest.id))
-    val tracked = trackedOf(entry)
-    afterCommit { live.track(masterId, tracked) }
+    if (!moveOnIfStageMet(entry)) {
+      val tracked = trackedOf(entry)
+      afterCommit { live.track(masterId, tracked) }
+    }
+  }
+
+  /** What [masterId]'s guild-mates on the quest already did of its guild objectives; 0 for every other one. */
+  private fun countsOfCrew(masterId: Long, quest: Quest): List<Int> {
+    val zero = quest.objectives.map { 0 }
+    val guildObjectives = quest.objectives.indices.filter { quest.objectives[it].scope == ObjectiveScope.GUILD }
+    if (guildObjectives.isEmpty()) {
+      return zero
+    }
+    val crew = crews.crewOf(masterId) ?: return zero
+    val mates = entries.findAllByQuestId(quest.id).filter { crews.crewOf(it.masterId) == crew }
+
+    return zero.mapIndexed { index, _ -> if (index in guildObjectives) mates.maxOfOrNull { it.counts[index] } ?: 0 else 0 }
   }
 
   /**
@@ -327,6 +348,7 @@ class QuestService(
     }
     entry.counts = entry.counts.replaced(objectiveIndex, count)
     moveOnIfStageMet(entry)
+    countForCrew(entry, objectiveIndex)
     events.publishEvent(QuestChangedEvent(questId))
   }
 
@@ -340,7 +362,7 @@ class QuestService(
   fun advancePersonal(masterId: Long, questId: Long, objectiveIndex: Int, amount: Int): Int {
     val entry = entries.findByMasterIdAndQuestId(masterId, questId) ?: return 0
     val objective = entry.quest.objectives[objectiveIndex]
-    require(objective.scope == ObjectiveScope.PERSONAL) { "Objective $objectiveIndex of quest $questId is not personal" }
+    require(objective.scope != ObjectiveScope.SHARED) { "Objective $objectiveIndex of quest $questId is shared" }
 
     val takesWork = entry.takesWork && objective.stage == entry.stage && entry.isFor(objective)
     val counted = minOf(amount, objective.required - entry.counts[objectiveIndex])
@@ -350,6 +372,7 @@ class QuestService(
 
     entry.counts = entry.counts.replaced(objectiveIndex, entry.counts[objectiveIndex] + counted)
     moveOnIfStageMet(entry)
+    countForCrew(entry, objectiveIndex)
     events.publishEvent(QuestChangedEvent(questId))
 
     return counted
@@ -383,20 +406,53 @@ class QuestService(
     return null
   }
 
-  private fun moveOnIfStageMet(entry: QuestLogEntry, choice: String? = null) {
+  /**
+   * Moves on past every stage the master's counts meet. More than one only when guild-mates did a later stage
+   * already.
+   *
+   * @return true when the master moved on.
+   */
+  private fun moveOnIfStageMet(entry: QuestLogEntry, choice: String? = null): Boolean {
     val quest = entry.quest
-    if (entry.stage >= quest.stageCount || !entry.stageMet) {
-      return
+    val startedAt = entry.stage
+    while (entry.stage < quest.stageCount && entry.stageMet) {
+      val done = entry.stage
+      entry.stage = entry.stageAfter(done)
+      events.publishEvent(
+        QuestStageDoneEvent(quest.id, entry.masterId, done, wasLast = entry.stage == quest.stageCount, choice = choice.takeIf { done == startedAt })
+      )
+    }
+    val movedOn = entry.stage != startedAt
+    if (movedOn) {
+      retrack(entry)
     }
 
-    val done = entry.stage
-    entry.stage = entry.stageAfter(done)
-    events.publishEvent(
-      QuestStageDoneEvent(quest.id, entry.masterId, done, wasLast = entry.stage == quest.stageCount, choice = choice)
-    )
+    return movedOn
+  }
+
+  /** A guild objective counted for one master counts for every guild-mate on the quest. */
+  private fun countForCrew(entry: QuestLogEntry, objectiveIndex: Int) {
+    if (entry.quest.objectives[objectiveIndex].scope != ObjectiveScope.GUILD) {
+      return
+    }
+    val crew = crews.crewOf(entry.masterId) ?: return
+    val count = entry.counts[objectiveIndex]
+
+    entries.findAllByQuestId(entry.quest.id)
+      .filter { it.id != entry.id && it.takesWork && it.counts[objectiveIndex] < count && crews.crewOf(it.masterId) == crew }
+      .forEach { mate ->
+        mate.counts = mate.counts.replaced(objectiveIndex, count)
+        // Its live counts would lag behind, and a kill it counts later would be taken as one already counted.
+        if (!moveOnIfStageMet(mate)) {
+          retrack(mate)
+        }
+      }
+  }
+
+  private fun retrack(entry: QuestLogEntry) {
     val tracked = trackedOf(entry)
     afterCommit {
-      live.untrack(listOf(entry.masterId), quest.id)
+      live.untrack(listOf(entry.masterId), entry.quest.id)
       live.track(entry.masterId, tracked)
     }
   }
@@ -500,7 +556,7 @@ class QuestService(
     }
 
     val current = quest.objectives.withIndex()
-      .filter { (_, objective) -> objective.stage == entry.stage && objective.scope == ObjectiveScope.PERSONAL }
+      .filter { (_, objective) -> objective.stage == entry.stage && objective.scope != ObjectiveScope.SHARED }
       .filter { (_, objective) -> entry.isFor(objective) }
     val kills = current.filter { it.value.kind == ObjectiveKind.KILL }.map { (index, objective) ->
       TrackedKill(
