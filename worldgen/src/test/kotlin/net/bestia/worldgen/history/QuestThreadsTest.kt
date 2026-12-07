@@ -4,11 +4,13 @@ import net.bestia.worldgen.core.ActorType
 import net.bestia.worldgen.core.Chronicle
 import net.bestia.worldgen.core.CultFate
 import net.bestia.worldgen.core.EventKind
+import net.bestia.worldgen.core.RelationKind
 import net.bestia.worldgen.core.ThreadKind
 import net.bestia.worldgen.core.ThreadRecord
 import net.bestia.worldgen.core.WorldConfig
 import net.bestia.worldgen.pipeline.TestWorlds
 import kotlin.test.Test
+import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
 class QuestThreadsTest {
@@ -40,6 +42,24 @@ class QuestThreadsTest {
       assertTrue(bosses == chronicle.monsters.count { it.alive }, "seed $seed: $bosses boss threads")
       assertTrue(bosses > 0, "seed $seed has no world boss left alive")
     }
+  }
+
+  @Test
+  fun `an open oath names who slew the fallen, a commander of the other side`() {
+    val slainOfOpenOaths = chronicles.mapValues { (_, chronicle) ->
+      chronicle.threads.filter { it.kind == ThreadKind.VENGEANCE_UNFULFILLED }.map { it.actors[1].index }
+    }
+    var named = 0
+    for ((seed, slain) in slainOfOpenOaths) {
+      val chronicle = chronicles.getValue(seed)
+      for (fallen in slain) {
+        val slayer = chronicle.relations.firstOrNull { it.kind == RelationKind.SLAYER && it.to == fallen } ?: continue
+        named++
+        assertNotEquals(chronicle.figures[fallen].civ, chronicle.figures[slayer.from].civ, "seed $seed: $fallen slain by kin")
+      }
+    }
+
+    assertTrue(named > 0, "no open oath across ${SEEDS.size} worlds names a slayer")
   }
 
   @Test
