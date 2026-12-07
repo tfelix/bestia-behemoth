@@ -21,6 +21,15 @@ import net.bestia.zone.townsfolk.rumour.RumourKind
 import net.bestia.zone.townsfolk.rumour.RumourService
 import net.bestia.zone.world.WorldService
 import net.bestia.zone.worldboss.WorldBossFates
+import net.bestia.zone.worldboss.WorldBossMonsters
+import net.bestia.zone.worldboss.SealRites
+import net.bestia.zone.worldevent.persistence.SealRest
+import net.bestia.zone.worldevent.persistence.SealRestRepository
+import net.bestia.zone.fact.ecs.KnownFacts
+import net.bestia.zone.identity.ecs.Master
+import java.time.Clock
+import java.time.Duration
+import java.time.Instant
 import net.bestia.zone.world.mana.ManaConcentrationService
 import net.bestia.zone.world.mana.ManaTier
 import net.bestia.zone.world.mana.ManaTiers
@@ -69,10 +78,21 @@ class OldSealEventTest {
   private val worldService = mockk<WorldService> { every { config } returns WorldConfig(seed = 1, widthCells = 128, heightCells = 128) }
 
   private val fates = mockk<WorldBossFates>(relaxed = true)
+  private val monsters = mockk<WorldBossMonsters> {
+    every { monsterOf(any()) } returns null
+    every { monsterOf(101) } returns WYRM
+  }
+  private val rested = ArrayList<SealRest>()
+  private val rests = mockk<SealRestRepository> {
+    every { save(any()) } answers { firstArg<SealRest>().also { rested += it } }
+    every { findAllByRestsUntilAfter(any()) } answers { rested.filter { it.restsUntil.isAfter(firstArg()) } }
+  }
+  private var today = Instant.parse("2026-12-01T12:00:00Z")
+  private val wallClock = mockk<Clock> { every { instant() } answers { today } }
   private val sut = OldSealEvent(
     seals, cracking, provinces, tiers, clock, residency, removal, spawner, SealStoneShattering(residency, stones, mana, worldService),
     rumours, worldService, view,
-    mockk(relaxed = true), fates,
+    mockk(relaxed = true), fates, monsters, rests, wallClock,
   )
   private val signals = ProvinceSignals(province, false, null, 0.0, emptyMap(), 0)
 
@@ -128,6 +148,36 @@ class OldSealEventTest {
   }
 
   @Test
+  fun `a seal a ritual held rests a week before it can crack again`() {
+    standing = listOf(crystal)
+    val instance = started()
+    cracking.onRitualCompleted(world, Vec3L(crystal.at.x + 10, crystal.at.y, 5), emptyList())
+    assertTrue(sut.isDefeated(instance))
+
+    today = today.plus(Duration.ofDays(6))
+    assertFalse(sut.fits(signals))
+    today = today.plus(Duration.ofDays(2))
+    assertTrue(sut.fits(signals))
+  }
+
+  @Test
+  fun `a seal held by a master who knows the rite rests a month`() {
+    standing = listOf(crystal)
+    val instance = started()
+    val knower = world.createEntity { id ->
+      add(id, Master(masterId = 9, name = "Ayla"))
+      add(id, KnownFacts(setOf(SealRites.riteOf(WYRM))))
+    }
+    cracking.onRitualCompleted(world, Vec3L(crystal.at.x + 10, crystal.at.y, 5), listOf(knower))
+    assertTrue(sut.isDefeated(instance))
+
+    today = today.plus(Duration.ofDays(29))
+    assertFalse(sut.fits(signals))
+    today = today.plus(Duration.ofDays(2))
+    assertTrue(sut.fits(signals))
+  }
+
+  @Test
   fun `a crystal held by a ritual seals its boss again in the history`() {
     standing = listOf(crystal)
     val instance = started()
@@ -157,5 +207,9 @@ class OldSealEventTest {
       eventId = "old-seal", x = started.at.x, y = started.at.y, z = started.at.z,
       subjectId = started.subjectId, startedAtSecond = now.absoluteSecond,
     )
+  }
+
+  private companion object {
+    const val WYRM = 4
   }
 }

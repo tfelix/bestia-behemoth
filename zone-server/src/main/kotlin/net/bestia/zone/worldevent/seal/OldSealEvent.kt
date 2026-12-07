@@ -15,6 +15,11 @@ import net.bestia.zone.townsfolk.rumour.RumourKind
 import net.bestia.zone.townsfolk.rumour.RumourService
 import net.bestia.zone.world.WorldService
 import net.bestia.zone.worldboss.WorldBossFates
+import net.bestia.zone.worldboss.WorldBossMonsters
+import net.bestia.zone.worldevent.persistence.SealRest
+import net.bestia.zone.worldevent.persistence.SealRestRepository
+import java.time.Clock
+import java.time.Duration
 import net.bestia.zone.world.mana.ManaTier
 import net.bestia.zone.world.mana.ManaTiers
 import net.bestia.zone.world.time.BestiaClock
@@ -47,13 +52,16 @@ class OldSealEvent(
   private val world: WorldView,
   private val tremors: WorldTremors,
   private val fates: WorldBossFates,
+  private val monsters: WorldBossMonsters,
+  private val rests: SealRestRepository,
+  private val wallClock: Clock = Clock.systemUTC(),
 ) : WorldEvent {
 
   override fun fits(signals: ProvinceSignals): Boolean = weakestIn(signals) != null
 
   override fun start(signals: ProvinceSignals): WorldEvent.Started? {
     val seal = weakestIn(signals) ?: return null
-    cracking.watch(seal.subjectId, seal.at)
+    cracking.watch(seal.subjectId, seal.at, monsterOf(seal))
     rumours.post(RumourKind.SEAL_CRACKING, seal.at.x, seal.at.y, RUMOUR_STRENGTH)
     return WorldEvent.Started(seal.at, seal.subjectId)
   }
@@ -61,9 +69,15 @@ class OldSealEvent(
   override fun isDefeated(instance: WorldEventInstance): Boolean {
     val subjectId = instance.subjectId ?: return false
     // After a restart the watch is rebuilt here, before any ritual could count.
-    cracking.watch(subjectId, Vec3L(instance.x, instance.y, instance.z))
-    if (!cracking.isReinforced(subjectId)) return false
+    if (!cracking.isReinforced(subjectId)) {
+      if (!cracking.isWatched(subjectId)) {
+        cracking.watch(subjectId, Vec3L(instance.x, instance.y, instance.z), seals.of(subjectId)?.let(::monsterOf))
+      }
+      return false
+    }
 
+    val restsFor = if (cracking.wasReinforcedByRite(subjectId)) RESTS_AFTER_RITE else RESTS_AFTER_RITUAL
+    rests.save(SealRest(subjectId, wallClock.instant().plus(restsFor)))
     cracking.forget(subjectId)
     (seals.of(subjectId) as? OldSeal.Crystal)?.let { fates.resealed(it.bossId) }
     rumours.post(RumourKind.SEAL_REINFORCED, instance.x, instance.y, RUMOUR_STRENGTH)
@@ -98,7 +112,9 @@ class OldSealEvent(
   /** The seal under the thickest mana, if any is under enough and old enough. */
   private fun weakestIn(signals: ProvinceSignals): OldSeal? {
     val now = clock.now().absoluteSecond
+    val resting = rests.findAllByRestsUntilAfter(wallClock.instant()).mapTo(HashSet()) { it.subjectId }
     return seals.all()
+      .filter { it.subjectId !in resting }
       .filter { provinces.provinceAt(it.at.x.toDouble(), it.at.y.toDouble())?.index == signals.province.index }
       .filter { it !is OldSeal.Stone || now - it.stone.sealedAtSecond >= STONE_AGE_SECONDS }
       .map { it to tiers.tierAt(it.at) }
@@ -106,6 +122,8 @@ class OldSealEvent(
       .maxByOrNull { (_, tier) -> tier }
       ?.first
   }
+
+  private fun monsterOf(seal: OldSeal): Int? = (seal as? OldSeal.Crystal)?.let { monsters.monsterOf(it.bossId) }
 
   private fun breaksAtSecond(instance: WorldEventInstance): Long = instance.startedAtSecond + CRACKS_FOR_SECONDS
 
@@ -142,6 +160,13 @@ class OldSealEvent(
 
     /** A seal stone is new for a month of Bestia days. */
     const val STONE_AGE_SECONDS = 30 * 24 * 3600L
+
+    /**
+     * A seal a ritual held does not crack again at once, and holds far longer when the binders knew the rite it
+     * was first bound with. Real days, so the rest is the same for a player whatever the Bestia clock does.
+     */
+    val RESTS_AFTER_RITUAL: Duration = Duration.ofDays(7)
+    val RESTS_AFTER_RITE: Duration = Duration.ofDays(30)
 
     /** Two Bestia days, about sixteen real hours, from the first crack to the break. */
     const val CRACKS_FOR_SECONDS = 2 * 24 * 3600L
