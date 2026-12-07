@@ -6,7 +6,12 @@ import net.bestia.zone.battle.ecs.status.CombatStats
 import net.bestia.zone.battle.status.CombatValues
 import net.bestia.zone.battle.status.StatusEffectId
 import net.bestia.zone.battle.status.StatusValues
+import net.bestia.zone.battle.Element
+import net.bestia.zone.battle.Size
+import net.bestia.zone.battle.ecs.status.Nature
 import net.bestia.zone.ecs.core.testWorld
+import net.bestia.zone.entity.ecs.EntityVisual
+import net.bestia.zone.entity.ecs.VisualKind
 import net.bestia.zone.identity.ecs.Master
 import net.bestia.zone.identity.ecs.OwnedBestia
 import net.bestia.zone.util.EntityId
@@ -42,6 +47,23 @@ class DamageLandingTest {
     assertEquals(100, DamageLanding.weigh(world, strangerBestia, prey, sword, 100))
   }
 
+  @Test
+  fun `a master who knows a world boss's bane, and its bestias, hit that boss harder`() {
+    val wyrm = world.createEntity { id ->
+      add(id, fighter(markedPreyDamagePercent = 0))
+      add(id, EntityVisual(VisualKind.BESTIA, WYRM_SPECIES))
+      add(id, Nature(Element.NORMAL, Size.BIG, boss = true))
+    }
+    world.add(hunter, KnownBanes(setOf(WYRM_SPECIES)))
+    val hunterBestia = bestiaOf(HUNTER_MASTER_ID, packHuntPercent = 0)
+    val stranger = bestiaOf(OTHER_MASTER_ID, packHuntPercent = 0)
+
+    assertEquals(115, DamageLanding.weigh(world, hunter, wyrm, sword, 100))
+    assertEquals(115, DamageLanding.weigh(world, hunterBestia, wyrm, sword, 100))
+    assertEquals(100, DamageLanding.weigh(world, stranger, wyrm, sword, 100))
+    assertEquals(100, DamageLanding.weigh(world, hunter, bystander, sword, 100))
+  }
+
   private fun markedByHunter(target: EntityId) {
     val mark = ActiveStatusEffect(StatusEffectId.HUNTERS_MARK.id, level = 1, remainingSeconds = 30f, sourceEntityId = hunter)
     world.add(target, StatusEffects(mutableListOf(mark)))
@@ -63,5 +85,6 @@ class DamageLandingTest {
   private companion object {
     const val HUNTER_MASTER_ID = 7L
     const val OTHER_MASTER_ID = 8L
+    const val WYRM_SPECIES = 70L
   }
 }

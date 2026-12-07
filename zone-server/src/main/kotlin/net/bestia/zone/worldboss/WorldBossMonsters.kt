@@ -22,6 +22,9 @@ class WorldBossMonsters(
   /** The index into `Chronicle.monsters` of the boss of [speciesId], or null for a species that is no world boss here. */
   fun monsterOf(speciesId: Long): Int? = index()[speciesId]
 
+  /** Every world boss species of this world, with its index into `Chronicle.monsters`. */
+  fun all(): Map<Long, Int> = index()
+
   @EventListener
   fun handleWorldRecreated(event: WorldRecreatedEvent) {
     bySpecies = null
