@@ -205,10 +205,10 @@ namespace BestiaBehemothClient.Game.World
       public float PlaceholderGlow { get; init; }
 
       /// <summary>
-      /// Draws the batched placeholder as four walls with no roof, so the props standing inside the building show
-      /// until it has art: the temple, whose furnishings the server places on its floor.
+      /// A town building, drawn from its prefab's pieces (see <c>PrefabCatalogue</c>): its placeholder box is left
+      /// undrawn, and only its click target, if its kind has an action, stands where it is.
       /// </summary>
-      public bool OpenTopped { get; init; }
+      public bool BuiltFromPrefab { get; init; }
 
       /// <summary>
       /// How tall a prop of this kind stands, in metres, for the kinds that are also drawn as ordinary
@@ -401,35 +401,24 @@ namespace BestiaBehemothClient.Game.World
       new Kind { VisualScene = PoiDir + "PetrifiedTree.tscn" }, // POI_PETRIFIED_TREE
       new Kind { VisualScene = PoiDir + "SunkenIdol.tscn" }, // POI_SUNKEN_IDOL
 
-      // The nine buildings a town is made of.
-      //
-      // <b><see cref="Kind.PlaceholderWidth"/> is ignored for every one of them</b>, and that is the only place
-      // in this table where a field does not apply. A building's footprint arrives per entry on the wire -
-      // `half_length_dm` and `half_width_dm` - because a temple and a barn are not the same size and no
-      // per-kind number could stand in for the lot each was cut from. The widths below are left at a plausible
-      // value rather than zero so that a regression which drops the wire extents draws something rather than
-      // nothing; <see cref="StaticEntityRenderer"/> is where the choice is made.
-      //
-      // Colours are the materials these used to be built from, back when a building was voxels: the tan of
-      // timber and plaster for the ordinary ones, worked-stone grey for the civic and religious ones that were
-      // masonry more often than not. A player who learned the old palette reads the same town.
-      // Gilded so a newcomer can find it across the square.
+      // The nine buildings a town is made of. Their walls are their prefab's pieces, so none draws its box: the entry
+      // only gives the building its click target, sized by the footprint on the wire, where its kind has an action.
       new Kind
       {
         PlaceholderWidth = 6.0f, PlaceholderColour = new Color(0.80f, 0.64f, 0.26f), StructureHeight = 4f,
-        Action = PropAction.Use
+        Action = PropAction.Use, BuiltFromPrefab = true
       }, // AUCTION_HOUSE
       new Kind
       {
-        PlaceholderWidth = 6.0f, PlaceholderColour = new Color(0.74f, 0.72f, 0.66f), OpenTopped = true
+        PlaceholderWidth = 6.0f, PlaceholderColour = new Color(0.74f, 0.72f, 0.66f), BuiltFromPrefab = true
       }, // BUILDING_TEMPLE
-      new Kind { PlaceholderWidth = 6.0f, PlaceholderColour = new Color(0.66f, 0.65f, 0.62f) }, // BUILDING_CIVIC
-      new Kind { PlaceholderWidth = 4.5f, PlaceholderColour = new Color(0.72f, 0.62f, 0.44f) }, // BUILDING_SHOP
-      new Kind { PlaceholderWidth = 4.5f, PlaceholderColour = new Color(0.58f, 0.46f, 0.32f) }, // BUILDING_CRAFT
-      new Kind { PlaceholderWidth = 5.0f, PlaceholderColour = new Color(0.50f, 0.42f, 0.32f) }, // BUILDING_WAREHOUSE
-      new Kind { PlaceholderWidth = 5.0f, PlaceholderColour = new Color(0.70f, 0.56f, 0.36f) }, // BUILDING_INN
-      new Kind { PlaceholderWidth = 4.5f, PlaceholderColour = new Color(0.78f, 0.74f, 0.64f) }, // BUILDING_RESIDENCE
-      new Kind { PlaceholderWidth = 5.0f, PlaceholderColour = new Color(0.64f, 0.54f, 0.34f) }, // BUILDING_FARM
+      new Kind { PlaceholderWidth = 6.0f, PlaceholderColour = new Color(0.66f, 0.65f, 0.62f), BuiltFromPrefab = true }, // BUILDING_CIVIC
+      new Kind { PlaceholderWidth = 4.5f, PlaceholderColour = new Color(0.72f, 0.62f, 0.44f), BuiltFromPrefab = true }, // BUILDING_SHOP
+      new Kind { PlaceholderWidth = 4.5f, PlaceholderColour = new Color(0.58f, 0.46f, 0.32f), BuiltFromPrefab = true }, // BUILDING_CRAFT
+      new Kind { PlaceholderWidth = 5.0f, PlaceholderColour = new Color(0.50f, 0.42f, 0.32f), BuiltFromPrefab = true }, // BUILDING_WAREHOUSE
+      new Kind { PlaceholderWidth = 5.0f, PlaceholderColour = new Color(0.70f, 0.56f, 0.36f), BuiltFromPrefab = true }, // BUILDING_INN
+      new Kind { PlaceholderWidth = 4.5f, PlaceholderColour = new Color(0.78f, 0.74f, 0.64f), BuiltFromPrefab = true }, // BUILDING_RESIDENCE
+      new Kind { PlaceholderWidth = 5.0f, PlaceholderColour = new Color(0.64f, 0.54f, 0.34f), BuiltFromPrefab = true }, // BUILDING_FARM
 
       // The three crafting stations a player builds, and the first rows here for kinds no generator produces.
       // Boxes for now, and deliberately small ones: a station is a thing you stand next to rather than a

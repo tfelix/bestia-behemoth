@@ -29,20 +29,24 @@ namespace Bnet {
             "ZWNlEhAKCHBpZWNlX2lkGAEgASgGEgwKBGtpbmQYAiABKA0SDwoHbG9jYWxf",
             "eBgDIAEoDRIPCgdsb2NhbF95GAQgASgNEgkKAXoYBSABKBESDQoFdHVybnMY",
             "BiABKA0SFwoPb3duZXJfbWFzdGVyX2lkGAcgASgEEhgKEG1pc3NpbmdfcGVy",
-            "bWlsbGUYCCABKA0iWAoTQ2h1bmtTdHJ1Y3R1cmVzU01TRxIbCgNwb3MYASAB",
-            "KAsyDi5ibmV0LkNodW5rUG9zEiQKBnBpZWNlcxgCIAMoCzIULmJuZXQuU3Ry",
-            "dWN0dXJlUGllY2Ui3gEKElN0cnVjdHVyZURlbHRhU01TRxIbCgNwb3MYASAB",
-            "KAsyDi5ibmV0LkNodW5rUG9zEiMKBWFkZGVkGAIgAygLMhQuYm5ldC5TdHJ1",
-            "Y3R1cmVQaWVjZRIPCgdyZW1vdmVkGAMgAygGEjAKB2RhbWFnZWQYBCADKAsy",
-            "Hy5ibmV0LlN0cnVjdHVyZURlbHRhU01TRy5EYW1hZ2UaQwoGRGFtYWdlEhAK",
-            "CHBpZWNlX2lkGAEgASgGEhgKEG1pc3NpbmdfcGVybWlsbGUYAiABKA0SDQoF",
-            "ZGVhbHQYAyABKA1CMQoVbmV0LmJlc3RpYS5ibmV0LnByb3RvQhhDaHVua1N0",
-            "cnVjdHVyZXNTTVNHUHJvdG9iBnByb3RvMw=="));
+            "bWlsbGUYCCABKA0iZwoOUHJlZmFiSW5zdGFuY2USEQoJcHJlZmFiX2lkGAEg",
+            "ASgNEg0KBXR1cm5zGAIgASgNEhAKCG9yaWdpbl94GAMgASgREhAKCG9yaWdp",
+            "bl95GAQgASgREg8KB2Zsb29yX3oYBSABKBEifwoTQ2h1bmtTdHJ1Y3R1cmVz",
+            "U01TRxIbCgNwb3MYASABKAsyDi5ibmV0LkNodW5rUG9zEiQKBnBpZWNlcxgC",
+            "IAMoCzIULmJuZXQuU3RydWN0dXJlUGllY2USJQoHcHJlZmFicxgDIAMoCzIU",
+            "LmJuZXQuUHJlZmFiSW5zdGFuY2Ui3gEKElN0cnVjdHVyZURlbHRhU01TRxIb",
+            "CgNwb3MYASABKAsyDi5ibmV0LkNodW5rUG9zEiMKBWFkZGVkGAIgAygLMhQu",
+            "Ym5ldC5TdHJ1Y3R1cmVQaWVjZRIPCgdyZW1vdmVkGAMgAygGEjAKB2RhbWFn",
+            "ZWQYBCADKAsyHy5ibmV0LlN0cnVjdHVyZURlbHRhU01TRy5EYW1hZ2UaQwoG",
+            "RGFtYWdlEhAKCHBpZWNlX2lkGAEgASgGEhgKEG1pc3NpbmdfcGVybWlsbGUY",
+            "AiABKA0SDQoFZGVhbHQYAyABKA1CMQoVbmV0LmJlc3RpYS5ibmV0LnByb3Rv",
+            "QhhDaHVua1N0cnVjdHVyZXNTTVNHUHJvdG9iBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Bnet.ChunkReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
             new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.StructurePiece), global::Bnet.StructurePiece.Parser, new[]{ "PieceId", "Kind", "LocalX", "LocalY", "Z", "Turns", "OwnerMasterId", "MissingPermille" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.ChunkStructuresSMSG), global::Bnet.ChunkStructuresSMSG.Parser, new[]{ "Pos", "Pieces" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.PrefabInstance), global::Bnet.PrefabInstance.Parser, new[]{ "PrefabId", "Turns", "OriginX", "OriginY", "FloorZ" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.ChunkStructuresSMSG), global::Bnet.ChunkStructuresSMSG.Parser, new[]{ "Pos", "Pieces", "Prefabs" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.StructureDeltaSMSG), global::Bnet.StructureDeltaSMSG.Parser, new[]{ "Pos", "Added", "Removed", "Damaged" }, null, null, null, new pbr::GeneratedClrTypeInfo[] { new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.StructureDeltaSMSG.Types.Damage), global::Bnet.StructureDeltaSMSG.Types.Damage.Parser, new[]{ "PieceId", "MissingPermille", "Dealt" }, null, null, null, null)})
           }));
     }
@@ -537,8 +541,369 @@ namespace Bnet {
 
   /// <summary>
   ///*
-  /// Every building piece whose origin lies in one chunk column. Follows the chunk payload like
-  /// `ChunkStaticEntitiesSMSG` and replaces the column's pieces outright, so a re-send is harmless.
+  /// A town building the world set down from a prefab. The client expands it from its own copy of the prefabs
+  /// (`prefabs.json`): every piece turned by `turns` about the cell (`origin_x`, `origin_y`), standing at `floor_z`.
+  /// </summary>
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class PrefabInstance : pb::IMessage<PrefabInstance>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<PrefabInstance> _parser = new pb::MessageParser<PrefabInstance>(() => new PrefabInstance());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<PrefabInstance> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Bnet.ChunkStructuresSmsgReflection.Descriptor.MessageTypes[1]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public PrefabInstance() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public PrefabInstance(PrefabInstance other) : this() {
+      prefabId_ = other.prefabId_;
+      turns_ = other.turns_;
+      originX_ = other.originX_;
+      originY_ = other.originY_;
+      floorZ_ = other.floorZ_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public PrefabInstance Clone() {
+      return new PrefabInstance(this);
+    }
+
+    /// <summary>Field number for the "prefab_id" field.</summary>
+    public const int PrefabIdFieldNumber = 1;
+    private uint prefabId_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint PrefabId {
+      get { return prefabId_; }
+      set {
+        prefabId_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "turns" field.</summary>
+    public const int TurnsFieldNumber = 2;
+    private uint turns_;
+    /// <summary>
+    ///* Quarter turns, `0..3`, the pieces' own rule: one turn takes x+ to y-. 
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint Turns {
+      get { return turns_; }
+      set {
+        turns_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "origin_x" field.</summary>
+    public const int OriginXFieldNumber = 3;
+    private int originX_;
+    /// <summary>
+    ///* Global voxel cell the prefab's own cell (0, 0) lands in. 
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int OriginX {
+      get { return originX_; }
+      set {
+        originX_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "origin_y" field.</summary>
+    public const int OriginYFieldNumber = 4;
+    private int originY_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int OriginY {
+      get { return originY_; }
+      set {
+        originY_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "floor_z" field.</summary>
+    public const int FloorZFieldNumber = 5;
+    private int floorZ_;
+    /// <summary>
+    ///* Global voxel z its ground floor stands in. 
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int FloorZ {
+      get { return floorZ_; }
+      set {
+        floorZ_ = value;
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as PrefabInstance);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(PrefabInstance other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (PrefabId != other.PrefabId) return false;
+      if (Turns != other.Turns) return false;
+      if (OriginX != other.OriginX) return false;
+      if (OriginY != other.OriginY) return false;
+      if (FloorZ != other.FloorZ) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (PrefabId != 0) hash ^= PrefabId.GetHashCode();
+      if (Turns != 0) hash ^= Turns.GetHashCode();
+      if (OriginX != 0) hash ^= OriginX.GetHashCode();
+      if (OriginY != 0) hash ^= OriginY.GetHashCode();
+      if (FloorZ != 0) hash ^= FloorZ.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (PrefabId != 0) {
+        output.WriteRawTag(8);
+        output.WriteUInt32(PrefabId);
+      }
+      if (Turns != 0) {
+        output.WriteRawTag(16);
+        output.WriteUInt32(Turns);
+      }
+      if (OriginX != 0) {
+        output.WriteRawTag(24);
+        output.WriteSInt32(OriginX);
+      }
+      if (OriginY != 0) {
+        output.WriteRawTag(32);
+        output.WriteSInt32(OriginY);
+      }
+      if (FloorZ != 0) {
+        output.WriteRawTag(40);
+        output.WriteSInt32(FloorZ);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (PrefabId != 0) {
+        output.WriteRawTag(8);
+        output.WriteUInt32(PrefabId);
+      }
+      if (Turns != 0) {
+        output.WriteRawTag(16);
+        output.WriteUInt32(Turns);
+      }
+      if (OriginX != 0) {
+        output.WriteRawTag(24);
+        output.WriteSInt32(OriginX);
+      }
+      if (OriginY != 0) {
+        output.WriteRawTag(32);
+        output.WriteSInt32(OriginY);
+      }
+      if (FloorZ != 0) {
+        output.WriteRawTag(40);
+        output.WriteSInt32(FloorZ);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (PrefabId != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(PrefabId);
+      }
+      if (Turns != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(Turns);
+      }
+      if (OriginX != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeSInt32Size(OriginX);
+      }
+      if (OriginY != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeSInt32Size(OriginY);
+      }
+      if (FloorZ != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeSInt32Size(FloorZ);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(PrefabInstance other) {
+      if (other == null) {
+        return;
+      }
+      if (other.PrefabId != 0) {
+        PrefabId = other.PrefabId;
+      }
+      if (other.Turns != 0) {
+        Turns = other.Turns;
+      }
+      if (other.OriginX != 0) {
+        OriginX = other.OriginX;
+      }
+      if (other.OriginY != 0) {
+        OriginY = other.OriginY;
+      }
+      if (other.FloorZ != 0) {
+        FloorZ = other.FloorZ;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 8: {
+            PrefabId = input.ReadUInt32();
+            break;
+          }
+          case 16: {
+            Turns = input.ReadUInt32();
+            break;
+          }
+          case 24: {
+            OriginX = input.ReadSInt32();
+            break;
+          }
+          case 32: {
+            OriginY = input.ReadSInt32();
+            break;
+          }
+          case 40: {
+            FloorZ = input.ReadSInt32();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 8: {
+            PrefabId = input.ReadUInt32();
+            break;
+          }
+          case 16: {
+            Turns = input.ReadUInt32();
+            break;
+          }
+          case 24: {
+            OriginX = input.ReadSInt32();
+            break;
+          }
+          case 32: {
+            OriginY = input.ReadSInt32();
+            break;
+          }
+          case 40: {
+            FloorZ = input.ReadSInt32();
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  /// <summary>
+  ///*
+  /// Every building piece whose origin lies in one chunk column, and every standing prefab building whose centre does.
+  /// Follows the chunk payload like `ChunkStaticEntitiesSMSG` and replaces the column's pieces outright, so a re-send
+  /// is harmless.
   /// </summary>
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class ChunkStructuresSMSG : pb::IMessage<ChunkStructuresSMSG>
@@ -555,7 +920,7 @@ namespace Bnet {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Bnet.ChunkStructuresSmsgReflection.Descriptor.MessageTypes[1]; }
+      get { return global::Bnet.ChunkStructuresSmsgReflection.Descriptor.MessageTypes[2]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -577,6 +942,7 @@ namespace Bnet {
     public ChunkStructuresSMSG(ChunkStructuresSMSG other) : this() {
       pos_ = other.pos_ != null ? other.pos_.Clone() : null;
       pieces_ = other.pieces_.Clone();
+      prefabs_ = other.prefabs_.Clone();
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -609,6 +975,17 @@ namespace Bnet {
       get { return pieces_; }
     }
 
+    /// <summary>Field number for the "prefabs" field.</summary>
+    public const int PrefabsFieldNumber = 3;
+    private static readonly pb::FieldCodec<global::Bnet.PrefabInstance> _repeated_prefabs_codec
+        = pb::FieldCodec.ForMessage(26, global::Bnet.PrefabInstance.Parser);
+    private readonly pbc::RepeatedField<global::Bnet.PrefabInstance> prefabs_ = new pbc::RepeatedField<global::Bnet.PrefabInstance>();
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public pbc::RepeatedField<global::Bnet.PrefabInstance> Prefabs {
+      get { return prefabs_; }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -626,6 +1003,7 @@ namespace Bnet {
       }
       if (!object.Equals(Pos, other.Pos)) return false;
       if(!pieces_.Equals(other.pieces_)) return false;
+      if(!prefabs_.Equals(other.prefabs_)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -635,6 +1013,7 @@ namespace Bnet {
       int hash = 1;
       if (pos_ != null) hash ^= Pos.GetHashCode();
       hash ^= pieces_.GetHashCode();
+      hash ^= prefabs_.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -658,6 +1037,7 @@ namespace Bnet {
         output.WriteMessage(Pos);
       }
       pieces_.WriteTo(output, _repeated_pieces_codec);
+      prefabs_.WriteTo(output, _repeated_prefabs_codec);
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -673,6 +1053,7 @@ namespace Bnet {
         output.WriteMessage(Pos);
       }
       pieces_.WriteTo(ref output, _repeated_pieces_codec);
+      prefabs_.WriteTo(ref output, _repeated_prefabs_codec);
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -687,6 +1068,7 @@ namespace Bnet {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(Pos);
       }
       size += pieces_.CalculateSize(_repeated_pieces_codec);
+      size += prefabs_.CalculateSize(_repeated_prefabs_codec);
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
       }
@@ -706,6 +1088,7 @@ namespace Bnet {
         Pos.MergeFrom(other.Pos);
       }
       pieces_.Add(other.pieces_);
+      prefabs_.Add(other.prefabs_);
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
 
@@ -734,6 +1117,10 @@ namespace Bnet {
           }
           case 18: {
             pieces_.AddEntriesFrom(input, _repeated_pieces_codec);
+            break;
+          }
+          case 26: {
+            prefabs_.AddEntriesFrom(input, _repeated_prefabs_codec);
             break;
           }
         }
@@ -766,6 +1153,10 @@ namespace Bnet {
             pieces_.AddEntriesFrom(ref input, _repeated_pieces_codec);
             break;
           }
+          case 26: {
+            prefabs_.AddEntriesFrom(ref input, _repeated_prefabs_codec);
+            break;
+          }
         }
       }
     }
@@ -791,7 +1182,7 @@ namespace Bnet {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Bnet.ChunkStructuresSmsgReflection.Descriptor.MessageTypes[2]; }
+      get { return global::Bnet.ChunkStructuresSmsgReflection.Descriptor.MessageTypes[3]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
