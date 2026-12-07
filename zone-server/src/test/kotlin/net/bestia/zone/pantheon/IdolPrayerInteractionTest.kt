@@ -45,7 +45,12 @@ class IdolPrayerInteractionTest {
     }
   }
 
-  private val prayer = IdolPrayerInteraction(towns, patrons, blessings, masters, out, listOf(deedObserver))
+  private val furnishings = mockk<TempleFurnishings> {
+    every { cultOfSanctuaryAt(any()) } returns null
+    every { cultOfSanctuaryAt(AT_SANCTUARY) } returns CULT
+  }
+
+  private val prayer = IdolPrayerInteraction(towns, patrons, blessings, masters, out, furnishings, listOf(deedObserver))
 
   @Test
   fun `in a town's temple the town's god answers, as its priest would`() {
@@ -65,6 +70,13 @@ class IdolPrayerInteractionTest {
     assertTrue(deeds.isEmpty())
   }
 
+  @Test
+  fun `a prayer at a cult's sanctuary is a step a quest may wait for`() {
+    prayer.interact(world, master, idolAt(AT_SANCTUARY, Domain.HUNT))
+
+    assertEquals(listOf(DeedFact(master, DeedFact.Deed.EXAMINED, WorldTarget.sanctuary(CULT))), deeds)
+  }
+
   private fun idolAt(at: Vec3L, domain: Domain): Long {
     return world.createEntity { id ->
       add(id, PropPose(at, 0f))
@@ -77,5 +89,7 @@ class IdolPrayerInteractionTest {
     const val TOWN = 3
     val IN_TOWN = Vec3L(10, 10, 0)
     val IN_THE_WILD = Vec3L(900, 900, 0)
+    const val CULT = 4
+    val AT_SANCTUARY = Vec3L(500, 500, 0)
   }
 }

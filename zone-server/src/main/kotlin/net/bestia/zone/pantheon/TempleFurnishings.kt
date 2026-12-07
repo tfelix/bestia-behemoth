@@ -144,6 +144,17 @@ class TempleFurnishings(
     return siteOf(kind, standingAt(marker.position), patron.domain.ordinal, yaw)
   }
 
+  /** The cult whose sanctuary idol stands at [at], if one does. */
+  fun cultOfSanctuaryAt(at: Vec3L): Int? {
+    val voxel = worldService.config.voxelSize
+    val around = Aabb(at.x * voxel - REACH_METRES, at.y * voxel - REACH_METRES, at.x * voxel + REACH_METRES, at.y * voxel + REACH_METRES)
+
+    return worldService.generated.world.features.query(around)
+      .filterIsInstance<PointMarker>()
+      .firstOrNull { it.kind == FeatureKind.SANCTUARY && standingAt(it.position).let { stands -> stands.x == at.x && stands.y == at.y } }
+      ?.attribute(SiteChannels.CULT)?.toInt()
+  }
+
   /** A god's cult raises its god's idol, a beast cult the beast in stone; the star cults raise no figure. */
   private fun sanctuaryOf(marker: PointMarker): WorldObjectSite? {
     val chronicle = chronicle()
