@@ -31,8 +31,12 @@ import net.bestia.zone.identity.ecs.OwnedBestia
 import net.bestia.zone.world.time.BestiaClock
 import net.bestia.zone.world.time.BestiaDateTime
 import net.bestia.zone.geometry.Vec3L
+import net.bestia.zone.entity.ecs.EntityVisual
+import net.bestia.zone.entity.ecs.VisualKind
+import net.bestia.zone.weather.WeatherSight
 import org.springframework.stereotype.Component as SpringComponent
 import kotlin.math.abs
+import kotlin.math.roundToInt
 
 /**
  * First stage of the AI pipeline, and the **only** writer of the domain's observation keys: own position
@@ -55,6 +59,7 @@ class PerceptionSystem(
   private val zoneConfig: WorldRulesConfig,
   private val farNoticed: FarNoticed,
   private val orderGuarding: OrderGuarding? = null,
+  private val weatherSight: WeatherSight? = null,
 ) : EcsSystem {
   override val phase = Phase.AI
   override val after = setOf(AiDetailSystem::class)
@@ -69,6 +74,7 @@ class PerceptionSystem(
     StatusEffects::class,
     Taunted::class,
     Level::class,
+    EntityVisual::class,
   ) + Hostility.READS + DamageGate.READS + NoticeRange.READS + orderGuarding?.reads.orEmpty()
 
   /**
@@ -116,7 +122,7 @@ class PerceptionSystem(
       // A guard picks no fight outside its area. Whoever hits it is chased wherever they stand, or an archer could
       // wear it down from beyond the edge; ReturnToMiddle brings it back afterwards.
       val guardArea = memory.get(BestiaDomain.GUARD_AREA)
-      val sightRadius = sightRadiusOf(world, id, profile.perception.sightRadius)
+      val sightRadius = sightRadiusOf(world, id, selfPos, profile.perception.sightRadius)
       val nearestHostile = nearestHostile(world, id, selfPos, sightRadius, guardArea)
       val attacker = recentAttacker(world, id, profile.perception.aggroMemoryMs)
 
@@ -162,10 +168,20 @@ class PerceptionSystem(
     }
   }
 
-  private fun sightRadiusOf(world: World, self: Long, sightRadius: Int): Int {
+  private fun sightRadiusOf(world: World, self: Long, selfPos: Vec3L, sightRadius: Int): Int {
     val blind = world.get(self, StatusEffects::class)?.hasEffect(StatusEffectId.BLIND.id) ?: false
+    if (blind) return minOf(sightRadius, Blind.SIGHT_RADIUS)
 
-    return if (blind) minOf(sightRadius, Blind.SIGHT_RADIUS) else sightRadius
+    return weatheredSightRadius(world, self, selfPos, sightRadius)
+  }
+
+  /** The weather never takes sight below what Blind leaves. */
+  private fun weatheredSightRadius(world: World, self: Long, selfPos: Vec3L, sightRadius: Int): Int {
+    val speciesId = world.get(self, EntityVisual::class)?.takeIf { it.kind == VisualKind.BESTIA }?.id
+    val share = weatherSight?.sightShareAt(selfPos, speciesId) ?: return sightRadius
+    val floor = minOf(sightRadius, Blind.SIGHT_RADIUS)
+
+    return (sightRadius * share).roundToInt().coerceIn(floor, sightRadius)
   }
 
   /** Nearest [Hostility.isHostile] candidate within [sightRadius], or for a guard the nearest intruder in its area. */
