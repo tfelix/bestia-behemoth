@@ -13,7 +13,10 @@ import net.bestia.zone.entity.observe.WorldTarget
 import net.bestia.zone.honor.HonorService
 import net.bestia.zone.identity.MasterEntityResolver
 import net.bestia.zone.identity.ecs.Master
+import net.bestia.zone.heirloom.Heirlooms
+import net.bestia.zone.item.ecs.ObtainItemIntent.CreateItemIntent
 import net.bestia.zone.item.ecs.ObtainItemIntent.CreateItemsIntent
+import net.bestia.zone.questgen.ending.QuestGear
 import net.bestia.zone.questgen.ending.QuestRewards
 import net.bestia.zone.questgen.ending.QuestRewards.Ending
 import net.bestia.zone.session.ConnectionInfoService
@@ -37,8 +40,11 @@ class QuestRewardsTest {
   private val economy = mockk<SettlementEconomyService> { every { payReward(HOME, any(), any()) } returns 340 }
   private val coins = mockk<CommodityItems> { every { coinItemId() } returns COIN }
   private val config = QuestgenConfig()
+  private val gift = CreateItemIntent(SWORD, 1)
+  private val gear = mockk<QuestGear> { every { at(any(), any()) } returns gift }
+  private val heirlooms = mockk<Heirlooms> { every { at(any()) } returns null }
 
-  private val rewards = QuestRewards(view, sessions, honor, economy, coins, config, ExpPayout(masters), masters)
+  private val rewards = QuestRewards(view, sessions, honor, economy, coins, config, ExpPayout(masters), gear, heirlooms, masters)
   private val plan = lostRelicPlan(artifact = 3, WorldTarget.townsfolk(1), home = HOME)
 
   @Test
@@ -69,6 +75,20 @@ class QuestRewardsTest {
   }
 
   @Test
+  fun `a family gives a piece of gear for the quest's level, finer from an old house`() {
+    val heirloom = heirloomPlan(town = HOME, site = 3, order = 1).copy(suggestedLevel = 24)
+    rewards.pay(MASTER, heirloom, Ending.KEEP)
+
+    verify { gear.at(24, finer = false) }
+    verify { honor.changeSettlement(MASTER, "Ayla", HOME, config.heirloomHonor) }
+    assertEquals(gift, world.get(master, CreateItemsIntent::class)!!.grants.single())
+
+    every { heirlooms.at(WorldTarget.remains(3, 1)) } returns mockk { every { house } returns 2 }
+    rewards.pay(MASTER, heirloom, Ending.KEEP)
+    verify { gear.at(24, finer = true) }
+  }
+
+  @Test
   fun `a quest ends as a return only when its last step was the bring step`() {
     assertEquals(Ending.RETURN, Ending.of(plan, lastStage = 3))
     assertEquals(Ending.KEEP, Ending.of(plan, lastStage = 2))
@@ -80,5 +100,6 @@ class QuestRewardsTest {
     const val MASTER = 80L
     const val HOME = 6
     const val COIN = 1L
+    const val SWORD = 40L
   }
 }

@@ -29,6 +29,8 @@ import net.bestia.zone.questgen.offer.QuestTopicProvider
 import net.bestia.zone.session.ConnectionInfoService
 import net.bestia.zone.text.TextArg
 import net.bestia.zone.text.WorldTexts
+import net.bestia.zone.heirloom.HeirloomItems
+import net.bestia.zone.questgen.ending.HeirloomReturns
 import net.bestia.zone.townsfolk.conversation.Asker
 import net.bestia.zone.townsfolk.conversation.OptionKind
 import net.bestia.zone.townsfolk.conversation.Speaker
@@ -42,6 +44,7 @@ class QuestTopicProviderTest {
 
   private val offers = mockk<QuestOffers> {
     every { at(any()) } returns null
+    every { heirloomOf(any()) } returns null
     every { at(GIVER) } returns QuestOffers.Offer(PLAN_ID, lostRelicPlan(artifact = 3, GIVER))
   }
   private val sessions = mockk<ConnectionInfoService> { every { activeMasters() } returns mapOf(ACCOUNT to MASTER) }
@@ -78,7 +81,31 @@ class QuestTopicProviderTest {
 
   private val awaited = mockk<AwaitedRelics> { every { awaitedIn(any()) } returns emptyList() }
 
-  private val provider = QuestTopicProvider(offers, awaited, sessions, jobs, out, returns, relics, view, texts, facts, QuestgenConfig(), masters)
+  private val heirloomReturns = mockk<HeirloomReturns> { every { handOver(any(), any(), any()) } returns null }
+  private val heirloomItems = mockk<HeirloomItems> {
+    every { remainsOf(any()) } returns null
+    every { remainsOf(HEIRLOOM_COPY) } returns (3 to 1)
+  }
+
+  private val provider = QuestTopicProvider(
+    offers, awaited, sessions, jobs, out, returns, heirloomReturns, heirloomItems, relics, view, texts, facts, QuestgenConfig(), masters,
+  )
+
+  @Test
+  fun `the head of a family takes back its heirloom from the master who found it`() {
+    val head = speaker(identity = 5, settlement = HOME)
+    every { offers.heirloomOf(WorldTarget.townsfolk(5)) } returns
+      QuestOffers.Offer(PLAN_ID, heirloomPlan(HOME, site = 3, order = 1, head = WorldTarget.townsfolk(5)))
+    bag.addItem(Inventory.Item(itemId = HEIRLOOM_LOCKET, amount = 1, uniqueId = HEIRLOOM_COPY, stackable = false))
+
+    val option = provider.rootOptions(head).single()
+    assertEquals("QUESTGEN_HEIRLOOM_BRING", option.line.key)
+    val told = assertNotNull(provider.nodeFor(ASKER, head, option.topicId))
+
+    assertEquals("QUESTGEN_HEIRLOOM_HOME", told.speech.key)
+    verify { heirloomReturns.handOver(MASTER, HEIRLOOM_COPY, 5) }
+    assertTrue(bag.getItems().none { it.uniqueId == HEIRLOOM_COPY }, "the live bag follows the database")
+  }
 
   @Test
   fun `in the artifact's home town a head of household takes it back from whoever carries it`() {
@@ -173,6 +200,7 @@ class QuestTopicProviderTest {
     const val HOME = 6
     const val BLADE = 3
     const val RELIC_COPY = 77L
+    const val HEIRLOOM_COPY = 78L
     const val GIVER_IDENTITY = 42L
     const val NEWS_TELLER = 43L
     val GIVER = WorldTarget.townsfolk(GIVER_IDENTITY)
