@@ -2427,3 +2427,7 @@ HEIRLOOM_HELM,Heirloom Helm
 HEIRLOOM_HELM_DESC,"A dented helm with a family's mark scratched inside. A family lost it with one of its own.
 
 Bring it back to them."
+TEMPLE_LETTER,Sealed Temple Letter
+TEMPLE_LETTER_DESC,"A letter sealed with a temple's wax. Its priest asks for help.
+
+Give it to the priest of any other temple."

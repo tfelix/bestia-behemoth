@@ -14349,3 +14349,17 @@ items:
       A dented helm with a family's mark scratched inside. A family lost it with one of its own.
 
       Bring it back to them.
+
+  # A priest's letter for a master to carry to another temple while the priest's temple asks for its good
+  # (`TempleDeeds`). Who sent it is kept with the master, not on the item.
+  - id: 838
+    item-db-name: temple_letter
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    bound: true
+    description: |
+      A letter sealed with a temple's wax. Its priest asks for help.
+
+      Give it to the priest of any other temple.

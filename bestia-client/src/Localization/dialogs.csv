@@ -851,12 +851,17 @@ TALK_BLESSING_GIVEN_FEAST,"On {god}'s own feast the blessing runs deep. Go well,
 TALK_BLESSING_ALREADY,{god} has blessed you once today. Come back tomorrow.
 TALK_BLESSING_IN_FAVOUR,You stand in the favour of {god} already. No blessing of mine is stronger.
 TALK_TEMPLE_DEED_ASK,Can I help the temple some other way?
-TALK_TEMPLE_DEED_HUNT,"{god} takes deeds in place of {item}. Beasts from a den near the town trouble us. Hunt {kills} of one pack close to its den, and {god} counts it as {units} {item}. Or carry {item} to a temple near us: {neighbours}."
-TALK_TEMPLE_DEED_NO_DEED,"The temple needs {item}. Bring it to the board, or to a temple near us: {neighbours}. {god} sees both."
+TALK_TEMPLE_DEED_HUNT,"{god} takes deeds in place of {item}. Beasts from a den near the town trouble us. Hunt {kills} of one pack close to its den, and {god} counts it as {units} {item}. Or carry {item} to a temple near us ({neighbours}), or my letter to any other temple."
+TALK_TEMPLE_DEED_NO_DEED,"The temple needs {item}. Bring it to the board or to a temple near us ({neighbours}), or carry my letter to any other temple. {god} sees it all."
 TALK_TEMPLE_DEED_TELL_HUNT,I hunted a pack near the town.
 TALK_TEMPLE_DEED_HUNT_COUNTED,{god} counts your hunt as {amount} {item}.
 TALK_TEMPLE_DEED_FOR_NEIGHBOUR,"A temple near us is short of its god's good. If you carry some for it, I take it in its name."
 TALK_TEMPLE_DEED_BRING,I bring {item} for the temple of {town}.
+TALK_TEMPLE_DEED_LETTERS,"If you carry a letter from another temple, give it to me. I will answer it."
+TALK_TEMPLE_DEED_TAKE_LETTER,Give me a letter to carry.
+TALK_TEMPLE_DEED_LETTER_GIVEN,"Take this to the priest of any other temple. When it is read there, {god} counts it as {units} {item}."
+TALK_TEMPLE_DEED_DELIVER,I bring a letter from the temple of {town}.
+TALK_TEMPLE_DEED_DELIVERED,"A letter from {town}. I will answer it. Their god counts your road as {amount} {item}."
 TALK_TEMPLE_DEED_BROUGHT,"{amount} {item} for {town}. I will send word, and {god} sees what you did."
 TALK_TEMPLE_DEED_FULL,The temple has all it asked for. {god} thanks you all the same.
 TALK_BLESSING_REFUSED,"Not you. Make your peace with this town first, then ask again."
