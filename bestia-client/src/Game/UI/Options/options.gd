@@ -12,6 +12,8 @@ enum PendingAction { NONE, MASTER_SELECT, DISCONNECT, EXIT }
 const MASTER_SELECT_SCENE := "res://Menu/MasterSelect/MasterSelect.tscn"
 
 @export var bug_report: BugReport
+## Off where there is no master selection to go back to.
+@export var offers_master_select := true
 
 @onready var _menu: Control = $Menu
 @onready var _countdown: Control = $Countdown
@@ -41,6 +43,7 @@ func _ready() -> void:
 	$Menu/CenterContainer/PanelContainer/VBoxContainer/RespawnButton.pressed.connect(_on_respawn_pressed)
 	$Menu/CenterContainer/PanelContainer/VBoxContainer/ReportBugButton.pressed.connect(_on_report_bug_pressed)
 	$Menu/CenterContainer/PanelContainer/VBoxContainer/MasterSelectButton.pressed.connect(_on_master_select_pressed)
+	$Menu/CenterContainer/PanelContainer/VBoxContainer/MasterSelectButton.visible = offers_master_select
 	$Menu/CenterContainer/PanelContainer/VBoxContainer/DisconnectButton.pressed.connect(_on_disconnect_pressed)
 	$Menu/CenterContainer/PanelContainer/VBoxContainer/ExitGameButton.pressed.connect(_on_exit_pressed)
 	$Countdown/CenterContainer/PanelContainer/VBoxContainer/CancelLogoutButton.pressed.connect(_on_cancel_logout_pressed)
