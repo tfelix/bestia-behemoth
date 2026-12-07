@@ -750,6 +750,8 @@ enum OpError {
   TOWN_LEVEL_TOO_LOW = 499;
   // The post office is at its highest level already.
   OFFICE_MAX_LEVEL = 500;
+  // The road's danger is more than 10 levels above the courier's own. The courier takes an easier route.
+  ROUTE_TOO_DANGEROUS = 501;
 }
 
 message OperationError {

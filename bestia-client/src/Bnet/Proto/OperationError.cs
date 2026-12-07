@@ -26,7 +26,7 @@ namespace Bnet {
           string.Concat(
             "CiVtZXNzYWdlcy9zeXN0ZW0vb3BlcmF0aW9uX2Vycm9yLnByb3RvEgRibmV0",
             "IjsKDk9wZXJhdGlvbkVycm9yEhsKBGNvZGUYASABKA4yDS5ibmV0Lk9wRXJy",
-            "b3ISDAoEYXJncxgCIAMoCSrWRwoHT3BFcnJvchIdChlNQVNURVJfTkFNRV9B",
+            "b3ISDAoEYXJncxgCIAMoCSrwRwoHT3BFcnJvchIdChlNQVNURVJfTkFNRV9B",
             "TFJFQURZX1RBS0VOEAASHgoaTUFTVEVSX01BWF9NQVNURVJTX1JFQUNIRUQQ",
             "ARIXChNNQVNURVJfSU5WQUxJRF9OQU1FEAISGAoUTUFTVEVSX0dFTkVSQUxf",
             "RVJST1IQAxIcChhFUVVJUF9TTE9UX05PVF9BVkFJTEFCTEUQBBIYChRFUVVJ",
@@ -229,9 +229,10 @@ namespace Bnet {
             "QVJEX0lOX1JJRlQQ7wMSGgoVRkFDVElPTl9XQVJEX05PVF9GVUxMEPADEhQK",
             "D1BBUkNFTF9CQUdfRlVMTBDxAxIWChFQQVJDRUxfQ0FOTk9UX1BBWRDyAxIX",
             "ChJUT1dOX0xFVkVMX1RPT19MT1cQ8wMSFQoQT0ZGSUNFX01BWF9MRVZFTBD0",
-            "AyIECC4QLiIECDEQMSoSU0hPUF9UUkVBU1VSWV9GVUxMKhdDUkFGVF9XT1JM",
-            "RF9PVVRfT0ZfR09MREIsChVuZXQuYmVzdGlhLmJuZXQucHJvdG9CE09wZXJh",
-            "dGlvbkVycm9yUHJvdG9iBnByb3RvMw=="));
+            "AxIYChNST1VURV9UT09fREFOR0VST1VTEPUDIgQILhAuIgQIMRAxKhJTSE9Q",
+            "X1RSRUFTVVJZX0ZVTEwqF0NSQUZUX1dPUkxEX09VVF9PRl9HT0xEQiwKFW5l",
+            "dC5iZXN0aWEuYm5ldC5wcm90b0ITT3BlcmF0aW9uRXJyb3JQcm90b2IGcHJv",
+            "dG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Bnet.OpError), }, null, new pbr::GeneratedClrTypeInfo[] {
@@ -1509,6 +1510,10 @@ namespace Bnet {
     /// The post office is at its highest level already.
     /// </summary>
     [pbr::OriginalName("OFFICE_MAX_LEVEL")] OfficeMaxLevel = 500,
+    /// <summary>
+    /// The road's danger is more than 10 levels above the courier's own. The courier takes an easier route.
+    /// </summary>
+    [pbr::OriginalName("ROUTE_TOO_DANGEROUS")] RouteTooDangerous = 501,
   }
 
   #endregion

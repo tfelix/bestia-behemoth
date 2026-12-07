@@ -24,4 +24,7 @@ message RouteBoardParcel {
   int32 weight = 3;
   int64 pay = 4;
   int64 latest_arrival_epoch_seconds = 5;
+
+  // The highest level of the wild bestias along the road. A courier more than 10 levels below may not take it.
+  int32 danger_level = 6;
 }

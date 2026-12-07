@@ -28,16 +28,16 @@ namespace Bnet {
             "dCKJAQoOUm91dGVCb2FyZFNNU0cSHAoUcG9zdG1hc3Rlcl9lbnRpdHlfaWQY",
             "ASABKAQSJwoHcGFyY2VscxgCIAMoCzIWLmJuZXQuUm91dGVCb2FyZFBhcmNl",
             "bBIZChFkZWxpdmVyZWRfcGFyY2VscxgDIAEoBRIVCg1kZWxpdmVyZWRfcGF5",
-            "GAQgASgDIoIBChBSb3V0ZUJvYXJkUGFyY2VsEhEKCXBhcmNlbF9pZBgBIAEo",
+            "GAQgASgDIpgBChBSb3V0ZUJvYXJkUGFyY2VsEhEKCXBhcmNlbF9pZBgBIAEo",
             "BBIYChBkZXN0aW5hdGlvbl9uYW1lGAIgASgJEg4KBndlaWdodBgDIAEoBRIL",
             "CgNwYXkYBCABKAMSJAocbGF0ZXN0X2Fycml2YWxfZXBvY2hfc2Vjb25kcxgF",
-            "IAEoA0IsChVuZXQuYmVzdGlhLmJuZXQucHJvdG9CE1JvdXRlQm9hcmRTbXNn",
-            "UHJvdG9iBnByb3RvMw=="));
+            "IAEoAxIUCgxkYW5nZXJfbGV2ZWwYBiABKAVCLAoVbmV0LmJlc3RpYS5ibmV0",
+            "LnByb3RvQhNSb3V0ZUJvYXJkU21zZ1Byb3RvYgZwcm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
             new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.RouteBoardSMSG), global::Bnet.RouteBoardSMSG.Parser, new[]{ "PostmasterEntityId", "Parcels", "DeliveredParcels", "DeliveredPay" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.RouteBoardParcel), global::Bnet.RouteBoardParcel.Parser, new[]{ "ParcelId", "DestinationName", "Weight", "Pay", "LatestArrivalEpochSeconds" }, null, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.RouteBoardParcel), global::Bnet.RouteBoardParcel.Parser, new[]{ "ParcelId", "DestinationName", "Weight", "Pay", "LatestArrivalEpochSeconds", "DangerLevel" }, null, null, null, null)
           }));
     }
     #endregion
@@ -392,6 +392,7 @@ namespace Bnet {
       weight_ = other.weight_;
       pay_ = other.pay_;
       latestArrivalEpochSeconds_ = other.latestArrivalEpochSeconds_;
+      dangerLevel_ = other.dangerLevel_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -464,6 +465,21 @@ namespace Bnet {
       }
     }
 
+    /// <summary>Field number for the "danger_level" field.</summary>
+    public const int DangerLevelFieldNumber = 6;
+    private int dangerLevel_;
+    /// <summary>
+    /// The highest level of the wild bestias along the road. A courier more than 10 levels below may not take it.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int DangerLevel {
+      get { return dangerLevel_; }
+      set {
+        dangerLevel_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -484,6 +500,7 @@ namespace Bnet {
       if (Weight != other.Weight) return false;
       if (Pay != other.Pay) return false;
       if (LatestArrivalEpochSeconds != other.LatestArrivalEpochSeconds) return false;
+      if (DangerLevel != other.DangerLevel) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -496,6 +513,7 @@ namespace Bnet {
       if (Weight != 0) hash ^= Weight.GetHashCode();
       if (Pay != 0L) hash ^= Pay.GetHashCode();
       if (LatestArrivalEpochSeconds != 0L) hash ^= LatestArrivalEpochSeconds.GetHashCode();
+      if (DangerLevel != 0) hash ^= DangerLevel.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -534,6 +552,10 @@ namespace Bnet {
         output.WriteRawTag(40);
         output.WriteInt64(LatestArrivalEpochSeconds);
       }
+      if (DangerLevel != 0) {
+        output.WriteRawTag(48);
+        output.WriteInt32(DangerLevel);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -564,6 +586,10 @@ namespace Bnet {
         output.WriteRawTag(40);
         output.WriteInt64(LatestArrivalEpochSeconds);
       }
+      if (DangerLevel != 0) {
+        output.WriteRawTag(48);
+        output.WriteInt32(DangerLevel);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -588,6 +614,9 @@ namespace Bnet {
       }
       if (LatestArrivalEpochSeconds != 0L) {
         size += 1 + pb::CodedOutputStream.ComputeInt64Size(LatestArrivalEpochSeconds);
+      }
+      if (DangerLevel != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeInt32Size(DangerLevel);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -615,6 +644,9 @@ namespace Bnet {
       }
       if (other.LatestArrivalEpochSeconds != 0L) {
         LatestArrivalEpochSeconds = other.LatestArrivalEpochSeconds;
+      }
+      if (other.DangerLevel != 0) {
+        DangerLevel = other.DangerLevel;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -655,6 +687,10 @@ namespace Bnet {
             LatestArrivalEpochSeconds = input.ReadInt64();
             break;
           }
+          case 48: {
+            DangerLevel = input.ReadInt32();
+            break;
+          }
         }
       }
     #endif
@@ -692,6 +728,10 @@ namespace Bnet {
           }
           case 40: {
             LatestArrivalEpochSeconds = input.ReadInt64();
+            break;
+          }
+          case 48: {
+            DangerLevel = input.ReadInt32();
             break;
           }
         }

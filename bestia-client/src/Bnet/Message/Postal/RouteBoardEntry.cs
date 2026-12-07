@@ -15,6 +15,9 @@ namespace BestiaBehemothClient.Bnet.Message.Postal
     [Export] public long Pay { get; set; }
     [Export] public long LatestArrivalEpochSeconds { get; set; }
 
+    /// <summary>The highest level of the wild bestias along the road.</summary>
+    [Export] public int DangerLevel { get; set; }
+
     public static RouteBoardEntry FromProto(global::Bnet.RouteBoardParcel proto)
     {
       return new RouteBoardEntry
@@ -23,7 +26,8 @@ namespace BestiaBehemothClient.Bnet.Message.Postal
         DestinationName = proto.DestinationName,
         Weight = proto.Weight,
         Pay = proto.Pay,
-        LatestArrivalEpochSeconds = proto.LatestArrivalEpochSeconds
+        LatestArrivalEpochSeconds = proto.LatestArrivalEpochSeconds,
+        DangerLevel = proto.DangerLevel
       };
     }
   }

@@ -397,6 +397,11 @@ func _route_group(destination: String, parcels: Array) -> Control:
 	var title := UiStyle.label(tr("ROUTE_TO") % destination, 14, UiStyle.ACCENT)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)
+	var danger: int = parcels[0].DangerLevel
+	var danger_label := UiStyle.label(tr("ROUTE_DANGER") % danger, 12)
+	danger_label.add_theme_color_override("font_color", QuestStyle.level_colour(danger))
+	danger_label.tooltip_text = tr("ROUTE_DANGER_TIP")
+	header.add_child(danger_label)
 	if parcels.size() > 1:
 		var all_ids: Array[int] = []
 		for parcel in parcels:

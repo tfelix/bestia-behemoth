@@ -25,6 +25,7 @@ import net.bestia.zone.item.persistence.ItemInstanceRepository
 import net.bestia.zone.item.persistence.ItemRepository
 import net.bestia.zone.postal.office.PostOffices
 import net.bestia.zone.postal.parcel.ParcelService
+import net.bestia.zone.postal.parcel.RouteDanger
 import net.bestia.zone.postal.parcel.ParcelService.Outcome
 import net.bestia.zone.postal.persistence.Parcel
 import net.bestia.zone.postal.persistence.ParcelRepository
@@ -73,6 +74,8 @@ class CourierServiceTest {
   private val parcelService = mockk<ParcelService>(relaxed = true)
   private val lootItems = mockk<LootItemEntitySpawner>(relaxed = true)
 
+  private val routes = mockk<RouteDanger> { every { between(any(), any()) } returns null }
+
   private val service = CourierService(
     parcels = parcels,
     masters = masters,
@@ -89,6 +92,7 @@ class CourierServiceTest {
     world = world,
     transactions = transactions,
     honorableCitizen = mockk { every { levelOf(SENDER) } returns SENDER_HONORABLE_CITIZEN },
+    routes = routes,
     clock = Clock.fixed(now, ZoneOffset.UTC),
   )
 
@@ -104,7 +108,7 @@ class CourierServiceTest {
 
     val board = service.routeBoard(ashfen)
 
-    assertEquals(listOf(CourierService.BoardLine(0, "Office $IRONHILL", 200, 60, waiting.latestArrival)), board)
+    assertEquals(listOf(CourierService.BoardLine(0, "Office $IRONHILL", 200, 60, waiting.latestArrival, 0)), board)
   }
 
   @Test
@@ -116,6 +120,16 @@ class CourierServiceTest {
 
     assertEquals(Outcome.Refused(OpError.ROUTE_TOO_HEAVY), refused)
     verify(exactly = 0) { inventory.mintInstanceForMaster(any(), any()) }
+  }
+
+  @Test
+  fun `a road far above the courier's level stays on the board`() {
+    every { parcels.findLockedById(1) } returns parcel(weight = 100)
+    every { routes.between(ASHFEN, IRONHILL) } returns RouteDanger.Route(20.0, dangerLevel = courier.level + 11)
+
+    val refused = service.take(courier, ashfen, listOf(1))
+
+    assertEquals(Outcome.Refused(OpError.ROUTE_TOO_DANGEROUS), refused)
   }
 
   @Test
