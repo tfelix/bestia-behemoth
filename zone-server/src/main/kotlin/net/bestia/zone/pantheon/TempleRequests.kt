@@ -33,6 +33,23 @@ class TempleRequests(
   private val offerings: TempleOfferings,
 ) : TempleWork {
 
+  /** The towns whose temple asks for its good now. */
+  @Transactional(readOnly = true)
+  fun openTowns(): Set<Int> {
+    return plans.findAllByStateIn(OPEN)
+      .filter { it.plan.seed.kind == QuestSeed.Kind.TEMPLE_NEED && it.questId != null }
+      .map { it.plan.seed.subject.index }
+      .toSet()
+  }
+
+  /** How many units the open request of [town] still wants. */
+  @Transactional(readOnly = true)
+  fun stillWanted(town: Int): Int {
+    val questId = openOf(town)?.questId ?: return 0
+
+    return quests.objectivesOf(questId).singleOrNull()?.remaining ?: 0
+  }
+
   /** The request [town]'s temple has on the boards now, or null when it asks for nothing. */
   @Transactional(readOnly = true)
   fun openOf(town: Int): StoredQuestPlan? {
