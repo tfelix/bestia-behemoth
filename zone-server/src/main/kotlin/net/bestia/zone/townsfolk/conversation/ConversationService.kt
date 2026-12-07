@@ -29,9 +29,9 @@ class ConversationService(
   private val pinned = providers.filter { it.pinned }.sortedBy { it.order }
   private val sampled = providers.filterNot { it.pinned }
 
-  /** The root: a greeting and whatever this person has to offer today. */
-  fun open(speaker: Speaker): ConversationNode {
-    return ConversationNode(greeting(speaker), rootOptions(speaker))
+  /** The root: a greeting and whatever this person has to offer today, to [asker] in particular. */
+  fun open(speaker: Speaker, asker: Asker? = null): ConversationNode {
+    return ConversationNode(greeting(speaker), rootOptions(speaker, asker))
   }
 
   /**
@@ -42,7 +42,7 @@ class ConversationService(
    */
   fun nodeFor(asker: Asker, speaker: Speaker, topicId: Int): ConversationNode? {
     if (topicId == Topics.ROOT) {
-      return open(speaker)
+      return open(speaker, asker)
     }
 
     val provider = (pinned + sampled).firstOrNull { it.owns(topicId) }
@@ -69,13 +69,13 @@ class ConversationService(
    * the part a player is meant to be able to rely on - so a speaker with a great many pinned options
    * simply has a long root, which is a catalogue problem rather than a runtime one.
    */
-  private fun rootOptions(speaker: Speaker): List<ConversationOption> {
-    val fixed = pinned.flatMap { it.rootOptions(speaker) }
+  private fun rootOptions(speaker: Speaker, asker: Asker?): List<ConversationOption> {
+    val fixed = pinned.flatMap { it.rootOptions(speaker, asker) }
     val ending = fixed.filter { it.kind == OptionKind.END }
     val leading = fixed - ending.toSet()
 
     val optional = sampled
-      .flatMap { it.rootOptions(speaker) }
+      .flatMap { it.rootOptions(speaker, asker) }
       .sortedBy { GenRng.hashUnit(speaker.seed, today(), it.topicId.toLong(), SAMPLE_SALT) }
       .take((MAX_OPTIONS - fixed.size).coerceAtLeast(0))
 

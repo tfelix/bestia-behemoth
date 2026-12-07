@@ -28,6 +28,11 @@ interface DialogTopicProvider {
    */
   fun rootOptions(speaker: Speaker): List<ConversationOption>
 
+  /** As [rootOptions], for a topic only some askers are offered, such as a secret. Null when nobody in particular asks. */
+  fun rootOptions(speaker: Speaker, asker: Asker?): List<ConversationOption> {
+    return rootOptions(speaker)
+  }
+
   /** The node for a topic [owns] claimed, or null if the speaker cannot in fact talk about it. */
   fun nodeFor(asker: Asker, speaker: Speaker, topicId: Int): ConversationNode?
 

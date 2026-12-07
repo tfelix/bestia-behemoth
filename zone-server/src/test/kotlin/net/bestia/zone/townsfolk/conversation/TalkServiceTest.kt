@@ -53,7 +53,7 @@ class TalkServiceTest {
   init {
     every { speakers.of(merchant) } returns speaker
     every { merchants.counterOf(merchant, any()) } returns counter
-    every { conversation.open(speaker) } returns greeting
+    every { conversation.open(speaker, any()) } returns greeting
     every { conversation.nodeFor(any(), speaker, Topics.ROOT) } returns greeting
   }
 
