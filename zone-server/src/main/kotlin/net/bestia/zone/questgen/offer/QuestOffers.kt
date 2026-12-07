@@ -34,6 +34,7 @@ class QuestOffers(
   private val facts: FactService,
   private val texts: WorldTexts,
   private val config: QuestgenConfig,
+  private val rotation: HeirloomRotation,
   private val clock: Clock = Clock.systemUTC(),
   private val fightingTime: FightingTimeExp = FightingTimeExp(),
 ) {
@@ -52,8 +53,11 @@ class QuestOffers(
   /** Plans a master may join further along, by the grave that lies on their way. Read on the tick. */
   private val byGrave = ConcurrentHashMap<WorldTarget, Offer>()
 
-  /** Who took each plan that has a grave on its way, so a grave does not offer a master their own quest. */
+  /** Who took each plan that has a grave on its way or an heirloom at its end. Read on the tick. */
   private val holdersByPlan = ConcurrentHashMap<Long, Set<Long>>()
+
+  /** The heirloom plans by the fallen soldier, whether or not his family asks this week. Read on the tick. */
+  private val byRemains = ConcurrentHashMap<WorldTarget, Offer>()
 
   fun at(start: WorldTarget): Offer? {
     return byStart[start]
@@ -64,6 +68,11 @@ class QuestOffers(
     return byGrave[grave]
   }
 
+  /** The plan for the heirloom that lies with the fallen soldier at [remains]. */
+  fun heirloomAt(remains: WorldTarget): Offer? {
+    return byRemains[remains]
+  }
+
   fun isHeldBy(planId: Long, masterId: Long): Boolean {
     return holdersByPlan[planId]?.contains(masterId) == true
   }
@@ -72,7 +81,10 @@ class QuestOffers(
   @Transactional(readOnly = true)
   fun refresh() {
     val acceptable = plans.findAllByStateIn(StoredQuestPlan.State.entries.filter { it.canBeAccepted })
-    val open = acceptable.associate { it.plan.startsAt to Offer(it.id, it.plan) }
+    val asking = rotation.askingNow(acceptable)
+    val open = acceptable
+      .filter { !HeirloomRotation.isHeirloom(it) || it.id in asking }
+      .associate { it.plan.startsAt to Offer(it.id, it.plan) }
     byStart.keys.retainAll(open.keys)
     byStart.putAll(open)
 
@@ -82,8 +94,15 @@ class QuestOffers(
     byGrave.keys.retainAll(graves.keys)
     byGrave.putAll(graves)
 
+    val heirlooms = acceptable
+      .filter(HeirloomRotation::isHeirloom)
+      .mapNotNull { stored -> remainsOf(stored.plan)?.let { it to Offer(stored.id, stored.plan) } }
+      .toMap()
+    byRemains.keys.retainAll(heirlooms.keys)
+    byRemains.putAll(heirlooms)
+
     val holders = acceptable
-      .filter { gravesOnTheWay(it.plan).isNotEmpty() }
+      .filter { gravesOnTheWay(it.plan).isNotEmpty() || HeirloomRotation.isHeirloom(it) }
       .associate { stored -> stored.id to stored.questId?.let(quests::holdersOf).orEmpty() }
     holdersByPlan.keys.retainAll(holders.keys)
     holdersByPlan.putAll(holders)
@@ -129,6 +148,9 @@ class QuestOffers(
   private fun join(masterId: Long, planId: Long, joiningOf: (QuestPlan) -> Joining?): OpError? {
     val stored = plans.findLocked(planId)?.takeIf { it.state.canBeAccepted } ?: return OpError.QUEST_CLOSED
     val joining = joiningOf(stored.plan) ?: return OpError.REQUEST_REFUSED
+    if (doneOf(planId) in facts.factsOf(masterId)) {
+      return OpError.REQUEST_REFUSED
+    }
     if (isFull(stored)) {
       return OpError.QUEST_CLOSED
     }
@@ -144,11 +166,11 @@ class QuestOffers(
     return null
   }
 
-  /** A quest each master does alone takes only so many, or a whole server would carry one piece of news. */
+  /** Only so many may carry one piece of news, or a whole server would carry it. */
   private fun isFull(stored: StoredQuestPlan): Boolean {
     val questId = stored.questId ?: return false
 
-    return stored.plan.seed.uniqueness == QuestSeed.Uniqueness.PERSONAL && quests.holdersOf(questId).size >= config.newsMaxCarriers
+    return stored.plan.seed.news != null && quests.holdersOf(questId).size >= config.newsMaxCarriers
   }
 
   /**
@@ -161,6 +183,10 @@ class QuestOffers(
 
     quests.advancePersonal(masterId, questId, objectiveIndex = index, amount = step.objective.required)
     step.teaches.forEach { facts.learn(masterId, it, joining.source) }
+  }
+
+  private fun remainsOf(plan: QuestPlan): WorldTarget? {
+    return plan.steps.firstNotNullOfOrNull { step -> step.objective.target?.takeIf { it.kind == WorldTarget.Kind.REMAINS } }
   }
 
   /** The graves a master reads on the way, before any choice. A trail cannot be picked up behind a decide. */
@@ -188,7 +214,7 @@ class QuestOffers(
       origin = QuestOrigin.WORLD,
       title = plan.title,
       suggestedLevel = plan.suggestedLevel,
-      deadline = clock.instant().plus(config.questRunsFor),
+      deadline = clock.instant().plus(if (plan.seed.kind == QuestSeed.Kind.HEIRLOOM) config.heirloomRunsFor else config.questRunsFor),
       objectives = objectives,
       // Coins and honor depend on how it ends, and the town's treasury then. The experience is known now.
       rewards = listOf(QuestReward(QuestReward.Kind.EXP, expFor(plan).toLong())),
@@ -200,6 +226,11 @@ class QuestOffers(
     /** A master who heard of a quest may later pick up its trail elsewhere, at the grave of a keeper. */
     fun clueOf(planId: Long): FactRef {
       return FactRef(FactRef.Subject.CLUE, planId, FactRef.Aspect.TALE)
+    }
+
+    /** A master who finished a quest that each does alone knows how it ended for them, and does not do it again. */
+    fun doneOf(planId: Long): FactRef {
+      return FactRef(FactRef.Subject.CLUE, planId, FactRef.Aspect.FATE)
     }
   }
 }

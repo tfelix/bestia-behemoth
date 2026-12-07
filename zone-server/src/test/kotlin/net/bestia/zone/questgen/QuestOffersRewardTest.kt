@@ -26,7 +26,7 @@ class QuestOffersRewardTest {
   }
   private val config = QuestgenConfig()
 
-  private val offers = QuestOffers(plans, quests, mockk(relaxed = true), mockk(relaxed = true), config)
+  private val offers = QuestOffers(plans, quests, mockk(relaxed = true), mockk(relaxed = true), config, mockk(relaxed = true))
 
   @Test
   fun `a quest of the world shows the experience its ending pays`() {

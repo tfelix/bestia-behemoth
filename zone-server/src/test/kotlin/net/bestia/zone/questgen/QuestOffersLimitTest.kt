@@ -21,7 +21,7 @@ class QuestOffersLimitTest {
   private val plans = mockk<StoredQuestPlanRepository> { every { findLocked(PLAN) } returns carried }
   private val quests = mockk<QuestService>(relaxed = true) { every { accept(any(), QUEST) } returns null }
 
-  private val offers = QuestOffers(plans, quests, mockk(relaxed = true), mockk(relaxed = true), QuestgenConfig(newsMaxCarriers = 3))
+  private val offers = QuestOffers(plans, quests, mockk(relaxed = true), mockk(relaxed = true), QuestgenConfig(newsMaxCarriers = 3), mockk(relaxed = true))
 
   @Test
   fun `news is carried by as many masters as the limit says, and no more`() {
