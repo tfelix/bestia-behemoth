@@ -15,7 +15,9 @@ import net.bestia.zone.item.ecs.ItemTemplateRegistry
 import net.bestia.zone.message.OperationErrorSMSG
 import net.bestia.zone.message.OutMessageProcessor
 import net.bestia.zone.persistence.AsyncJobExecutor
+import net.bestia.zone.entity.ecs.PlayerStructureIdentity
 import net.bestia.zone.postal.courier.CourierService
+import net.bestia.zone.postal.office.upgrade.OfficeUpgradeService
 import net.bestia.zone.postal.parcel.ParcelService
 import net.bestia.zone.session.ConnectionInfoService
 import net.bestia.zone.townsfolk.conversation.ServiceCounter
@@ -43,6 +45,7 @@ class PostOfficeDesk(
   private val world: WorldView,
   private val itemTemplates: ItemTemplateRegistry,
   private val couriers: CourierService,
+  private val upgrades: OfficeUpgradeService,
   private val deliveries: List<OfficeDeliveries> = emptyList(),
 ) : ServiceCounter {
 
@@ -227,10 +230,13 @@ class PostOfficeDesk(
       offices.homeOf(master.homePostOffice, master.homeSettlementName)
     }
     val homeName = home?.let { offices.officeOf(it)?.name }.orEmpty()
+    val upgrade = world.read {
+      get(counter.entityId, PlayerStructureIdentity::class)?.structureId?.let(upgrades::progressOf)
+    }
 
     out.sendToPlayer(
       accountId,
-      PostOfficeOpenSMSG(counter.entityId, office.name, office.level, homeName, isHome = home == office.settlement)
+      PostOfficeOpenSMSG(counter.entityId, office.name, office.level, homeName, home == office.settlement, upgrade)
     )
     val courier = CourierService.Courier(masterId, connections.getSelectedMasterEntityId(accountId), freeWeight = 0)
     val delivered = couriers.deliver(courier, office)

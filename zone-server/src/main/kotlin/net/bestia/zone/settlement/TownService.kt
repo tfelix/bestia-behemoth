@@ -169,7 +169,7 @@ class TownService(
     val finished = structureRegistry.all().filterNot { it.isUnderConstruction }
 
     for (town in towns.all().filter { it.isStanding }) {
-      val buildings = finished.map { TownGrowth.Building(it.kind, towns.metresBetween(town.sign, it.position)) }
+      val buildings = finished.map { TownGrowth.Building(it.kind, towns.metresBetween(town.sign, it.position), it.upgrades) }
         .filter { it.distanceMetres <= TownGrowth.MAX_RADIUS_METRES }
       val size = TownGrowth.sizeOf(buildings)
       if (size == town.size) continue

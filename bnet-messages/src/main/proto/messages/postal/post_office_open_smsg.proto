@@ -16,4 +16,25 @@ message PostOfficeOpenSMSG {
   // Where the master's parcels go. Empty when the master has none yet.
   string home_office_name = 4;
   bool is_home = 5;
+
+  // The next level of a player town's office. Unset for the others and at the top.
+  OfficeUpgrade upgrade = 6;
+}
+
+message OfficeUpgrade {
+  int32 to_level = 1;
+  repeated UpgradeMaterial materials = 2;
+  float work_done_seconds = 3;
+  float work_seconds = 4;
+
+  // The TownLevel name the town must have reached first.
+  string needs_level = 5;
+  bool town_is_ready = 6;
+}
+
+// Gold is one of them, as the coin item.
+message UpgradeMaterial {
+  uint64 item_id = 1;
+  int32 needed = 2;
+  int32 held = 3;
 }

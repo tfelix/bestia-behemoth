@@ -25,15 +25,23 @@ namespace Bnet {
       byte[] descriptorData = global::System.Convert.FromBase64String(
           string.Concat(
             "CittZXNzYWdlcy9wb3N0YWwvcG9zdF9vZmZpY2Vfb3Blbl9zbXNnLnByb3Rv",
-            "EgRibmV0IoEBChJQb3N0T2ZmaWNlT3BlblNNU0cSHAoUcG9zdG1hc3Rlcl9l",
+            "EgRibmV0IqcBChJQb3N0T2ZmaWNlT3BlblNNU0cSHAoUcG9zdG1hc3Rlcl9l",
             "bnRpdHlfaWQYASABKAQSEwoLb2ZmaWNlX25hbWUYAiABKAkSDQoFbGV2ZWwY",
             "AyABKAUSGAoQaG9tZV9vZmZpY2VfbmFtZRgEIAEoCRIPCgdpc19ob21lGAUg",
-            "ASgIQjAKFW5ldC5iZXN0aWEuYm5ldC5wcm90b0IXUG9zdE9mZmljZU9wZW5T",
-            "bXNnUHJvdG9iBnByb3RvMw=="));
+            "ASgIEiQKB3VwZ3JhZGUYBiABKAsyEy5ibmV0Lk9mZmljZVVwZ3JhZGUiqAEK",
+            "DU9mZmljZVVwZ3JhZGUSEAoIdG9fbGV2ZWwYASABKAUSKAoJbWF0ZXJpYWxz",
+            "GAIgAygLMhUuYm5ldC5VcGdyYWRlTWF0ZXJpYWwSGQoRd29ya19kb25lX3Nl",
+            "Y29uZHMYAyABKAISFAoMd29ya19zZWNvbmRzGAQgASgCEhMKC25lZWRzX2xl",
+            "dmVsGAUgASgJEhUKDXRvd25faXNfcmVhZHkYBiABKAgiQAoPVXBncmFkZU1h",
+            "dGVyaWFsEg8KB2l0ZW1faWQYASABKAQSDgoGbmVlZGVkGAIgASgFEgwKBGhl",
+            "bGQYAyABKAVCMAoVbmV0LmJlc3RpYS5ibmV0LnByb3RvQhdQb3N0T2ZmaWNl",
+            "T3BlblNtc2dQcm90b2IGcHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.PostOfficeOpenSMSG), global::Bnet.PostOfficeOpenSMSG.Parser, new[]{ "PostmasterEntityId", "OfficeName", "Level", "HomeOfficeName", "IsHome" }, null, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.PostOfficeOpenSMSG), global::Bnet.PostOfficeOpenSMSG.Parser, new[]{ "PostmasterEntityId", "OfficeName", "Level", "HomeOfficeName", "IsHome", "Upgrade" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.OfficeUpgrade), global::Bnet.OfficeUpgrade.Parser, new[]{ "ToLevel", "Materials", "WorkDoneSeconds", "WorkSeconds", "NeedsLevel", "TownIsReady" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.UpgradeMaterial), global::Bnet.UpgradeMaterial.Parser, new[]{ "ItemId", "Needed", "Held" }, null, null, null, null)
           }));
     }
     #endregion
@@ -83,6 +91,7 @@ namespace Bnet {
       level_ = other.level_;
       homeOfficeName_ = other.homeOfficeName_;
       isHome_ = other.isHome_;
+      upgrade_ = other.upgrade_ != null ? other.upgrade_.Clone() : null;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -158,6 +167,21 @@ namespace Bnet {
       }
     }
 
+    /// <summary>Field number for the "upgrade" field.</summary>
+    public const int UpgradeFieldNumber = 6;
+    private global::Bnet.OfficeUpgrade upgrade_;
+    /// <summary>
+    /// The next level of a player town's office. Unset for the others and at the top.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Bnet.OfficeUpgrade Upgrade {
+      get { return upgrade_; }
+      set {
+        upgrade_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -178,6 +202,7 @@ namespace Bnet {
       if (Level != other.Level) return false;
       if (HomeOfficeName != other.HomeOfficeName) return false;
       if (IsHome != other.IsHome) return false;
+      if (!object.Equals(Upgrade, other.Upgrade)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -190,6 +215,7 @@ namespace Bnet {
       if (Level != 0) hash ^= Level.GetHashCode();
       if (HomeOfficeName.Length != 0) hash ^= HomeOfficeName.GetHashCode();
       if (IsHome != false) hash ^= IsHome.GetHashCode();
+      if (upgrade_ != null) hash ^= Upgrade.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -228,6 +254,10 @@ namespace Bnet {
         output.WriteRawTag(40);
         output.WriteBool(IsHome);
       }
+      if (upgrade_ != null) {
+        output.WriteRawTag(50);
+        output.WriteMessage(Upgrade);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -258,6 +288,10 @@ namespace Bnet {
         output.WriteRawTag(40);
         output.WriteBool(IsHome);
       }
+      if (upgrade_ != null) {
+        output.WriteRawTag(50);
+        output.WriteMessage(Upgrade);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -282,6 +316,9 @@ namespace Bnet {
       }
       if (IsHome != false) {
         size += 1 + 1;
+      }
+      if (upgrade_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Upgrade);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -309,6 +346,12 @@ namespace Bnet {
       }
       if (other.IsHome != false) {
         IsHome = other.IsHome;
+      }
+      if (other.upgrade_ != null) {
+        if (upgrade_ == null) {
+          Upgrade = new global::Bnet.OfficeUpgrade();
+        }
+        Upgrade.MergeFrom(other.Upgrade);
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -349,6 +392,13 @@ namespace Bnet {
             IsHome = input.ReadBool();
             break;
           }
+          case 50: {
+            if (upgrade_ == null) {
+              Upgrade = new global::Bnet.OfficeUpgrade();
+            }
+            input.ReadMessage(Upgrade);
+            break;
+          }
         }
       }
     #endif
@@ -386,6 +436,663 @@ namespace Bnet {
           }
           case 40: {
             IsHome = input.ReadBool();
+            break;
+          }
+          case 50: {
+            if (upgrade_ == null) {
+              Upgrade = new global::Bnet.OfficeUpgrade();
+            }
+            input.ReadMessage(Upgrade);
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class OfficeUpgrade : pb::IMessage<OfficeUpgrade>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<OfficeUpgrade> _parser = new pb::MessageParser<OfficeUpgrade>(() => new OfficeUpgrade());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<OfficeUpgrade> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Bnet.PostOfficeOpenSmsgReflection.Descriptor.MessageTypes[1]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public OfficeUpgrade() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public OfficeUpgrade(OfficeUpgrade other) : this() {
+      toLevel_ = other.toLevel_;
+      materials_ = other.materials_.Clone();
+      workDoneSeconds_ = other.workDoneSeconds_;
+      workSeconds_ = other.workSeconds_;
+      needsLevel_ = other.needsLevel_;
+      townIsReady_ = other.townIsReady_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public OfficeUpgrade Clone() {
+      return new OfficeUpgrade(this);
+    }
+
+    /// <summary>Field number for the "to_level" field.</summary>
+    public const int ToLevelFieldNumber = 1;
+    private int toLevel_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int ToLevel {
+      get { return toLevel_; }
+      set {
+        toLevel_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "materials" field.</summary>
+    public const int MaterialsFieldNumber = 2;
+    private static readonly pb::FieldCodec<global::Bnet.UpgradeMaterial> _repeated_materials_codec
+        = pb::FieldCodec.ForMessage(18, global::Bnet.UpgradeMaterial.Parser);
+    private readonly pbc::RepeatedField<global::Bnet.UpgradeMaterial> materials_ = new pbc::RepeatedField<global::Bnet.UpgradeMaterial>();
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public pbc::RepeatedField<global::Bnet.UpgradeMaterial> Materials {
+      get { return materials_; }
+    }
+
+    /// <summary>Field number for the "work_done_seconds" field.</summary>
+    public const int WorkDoneSecondsFieldNumber = 3;
+    private float workDoneSeconds_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public float WorkDoneSeconds {
+      get { return workDoneSeconds_; }
+      set {
+        workDoneSeconds_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "work_seconds" field.</summary>
+    public const int WorkSecondsFieldNumber = 4;
+    private float workSeconds_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public float WorkSeconds {
+      get { return workSeconds_; }
+      set {
+        workSeconds_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "needs_level" field.</summary>
+    public const int NeedsLevelFieldNumber = 5;
+    private string needsLevel_ = "";
+    /// <summary>
+    /// The TownLevel name the town must have reached first.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string NeedsLevel {
+      get { return needsLevel_; }
+      set {
+        needsLevel_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "town_is_ready" field.</summary>
+    public const int TownIsReadyFieldNumber = 6;
+    private bool townIsReady_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool TownIsReady {
+      get { return townIsReady_; }
+      set {
+        townIsReady_ = value;
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as OfficeUpgrade);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(OfficeUpgrade other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (ToLevel != other.ToLevel) return false;
+      if(!materials_.Equals(other.materials_)) return false;
+      if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(WorkDoneSeconds, other.WorkDoneSeconds)) return false;
+      if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(WorkSeconds, other.WorkSeconds)) return false;
+      if (NeedsLevel != other.NeedsLevel) return false;
+      if (TownIsReady != other.TownIsReady) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (ToLevel != 0) hash ^= ToLevel.GetHashCode();
+      hash ^= materials_.GetHashCode();
+      if (WorkDoneSeconds != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(WorkDoneSeconds);
+      if (WorkSeconds != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(WorkSeconds);
+      if (NeedsLevel.Length != 0) hash ^= NeedsLevel.GetHashCode();
+      if (TownIsReady != false) hash ^= TownIsReady.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (ToLevel != 0) {
+        output.WriteRawTag(8);
+        output.WriteInt32(ToLevel);
+      }
+      materials_.WriteTo(output, _repeated_materials_codec);
+      if (WorkDoneSeconds != 0F) {
+        output.WriteRawTag(29);
+        output.WriteFloat(WorkDoneSeconds);
+      }
+      if (WorkSeconds != 0F) {
+        output.WriteRawTag(37);
+        output.WriteFloat(WorkSeconds);
+      }
+      if (NeedsLevel.Length != 0) {
+        output.WriteRawTag(42);
+        output.WriteString(NeedsLevel);
+      }
+      if (TownIsReady != false) {
+        output.WriteRawTag(48);
+        output.WriteBool(TownIsReady);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (ToLevel != 0) {
+        output.WriteRawTag(8);
+        output.WriteInt32(ToLevel);
+      }
+      materials_.WriteTo(ref output, _repeated_materials_codec);
+      if (WorkDoneSeconds != 0F) {
+        output.WriteRawTag(29);
+        output.WriteFloat(WorkDoneSeconds);
+      }
+      if (WorkSeconds != 0F) {
+        output.WriteRawTag(37);
+        output.WriteFloat(WorkSeconds);
+      }
+      if (NeedsLevel.Length != 0) {
+        output.WriteRawTag(42);
+        output.WriteString(NeedsLevel);
+      }
+      if (TownIsReady != false) {
+        output.WriteRawTag(48);
+        output.WriteBool(TownIsReady);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (ToLevel != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeInt32Size(ToLevel);
+      }
+      size += materials_.CalculateSize(_repeated_materials_codec);
+      if (WorkDoneSeconds != 0F) {
+        size += 1 + 4;
+      }
+      if (WorkSeconds != 0F) {
+        size += 1 + 4;
+      }
+      if (NeedsLevel.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(NeedsLevel);
+      }
+      if (TownIsReady != false) {
+        size += 1 + 1;
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(OfficeUpgrade other) {
+      if (other == null) {
+        return;
+      }
+      if (other.ToLevel != 0) {
+        ToLevel = other.ToLevel;
+      }
+      materials_.Add(other.materials_);
+      if (other.WorkDoneSeconds != 0F) {
+        WorkDoneSeconds = other.WorkDoneSeconds;
+      }
+      if (other.WorkSeconds != 0F) {
+        WorkSeconds = other.WorkSeconds;
+      }
+      if (other.NeedsLevel.Length != 0) {
+        NeedsLevel = other.NeedsLevel;
+      }
+      if (other.TownIsReady != false) {
+        TownIsReady = other.TownIsReady;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 8: {
+            ToLevel = input.ReadInt32();
+            break;
+          }
+          case 18: {
+            materials_.AddEntriesFrom(input, _repeated_materials_codec);
+            break;
+          }
+          case 29: {
+            WorkDoneSeconds = input.ReadFloat();
+            break;
+          }
+          case 37: {
+            WorkSeconds = input.ReadFloat();
+            break;
+          }
+          case 42: {
+            NeedsLevel = input.ReadString();
+            break;
+          }
+          case 48: {
+            TownIsReady = input.ReadBool();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 8: {
+            ToLevel = input.ReadInt32();
+            break;
+          }
+          case 18: {
+            materials_.AddEntriesFrom(ref input, _repeated_materials_codec);
+            break;
+          }
+          case 29: {
+            WorkDoneSeconds = input.ReadFloat();
+            break;
+          }
+          case 37: {
+            WorkSeconds = input.ReadFloat();
+            break;
+          }
+          case 42: {
+            NeedsLevel = input.ReadString();
+            break;
+          }
+          case 48: {
+            TownIsReady = input.ReadBool();
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  /// <summary>
+  /// Gold is one of them, as the coin item.
+  /// </summary>
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class UpgradeMaterial : pb::IMessage<UpgradeMaterial>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<UpgradeMaterial> _parser = new pb::MessageParser<UpgradeMaterial>(() => new UpgradeMaterial());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<UpgradeMaterial> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Bnet.PostOfficeOpenSmsgReflection.Descriptor.MessageTypes[2]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public UpgradeMaterial() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public UpgradeMaterial(UpgradeMaterial other) : this() {
+      itemId_ = other.itemId_;
+      needed_ = other.needed_;
+      held_ = other.held_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public UpgradeMaterial Clone() {
+      return new UpgradeMaterial(this);
+    }
+
+    /// <summary>Field number for the "item_id" field.</summary>
+    public const int ItemIdFieldNumber = 1;
+    private ulong itemId_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ulong ItemId {
+      get { return itemId_; }
+      set {
+        itemId_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "needed" field.</summary>
+    public const int NeededFieldNumber = 2;
+    private int needed_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int Needed {
+      get { return needed_; }
+      set {
+        needed_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "held" field.</summary>
+    public const int HeldFieldNumber = 3;
+    private int held_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int Held {
+      get { return held_; }
+      set {
+        held_ = value;
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as UpgradeMaterial);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(UpgradeMaterial other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (ItemId != other.ItemId) return false;
+      if (Needed != other.Needed) return false;
+      if (Held != other.Held) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (ItemId != 0UL) hash ^= ItemId.GetHashCode();
+      if (Needed != 0) hash ^= Needed.GetHashCode();
+      if (Held != 0) hash ^= Held.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (ItemId != 0UL) {
+        output.WriteRawTag(8);
+        output.WriteUInt64(ItemId);
+      }
+      if (Needed != 0) {
+        output.WriteRawTag(16);
+        output.WriteInt32(Needed);
+      }
+      if (Held != 0) {
+        output.WriteRawTag(24);
+        output.WriteInt32(Held);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (ItemId != 0UL) {
+        output.WriteRawTag(8);
+        output.WriteUInt64(ItemId);
+      }
+      if (Needed != 0) {
+        output.WriteRawTag(16);
+        output.WriteInt32(Needed);
+      }
+      if (Held != 0) {
+        output.WriteRawTag(24);
+        output.WriteInt32(Held);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (ItemId != 0UL) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt64Size(ItemId);
+      }
+      if (Needed != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeInt32Size(Needed);
+      }
+      if (Held != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeInt32Size(Held);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(UpgradeMaterial other) {
+      if (other == null) {
+        return;
+      }
+      if (other.ItemId != 0UL) {
+        ItemId = other.ItemId;
+      }
+      if (other.Needed != 0) {
+        Needed = other.Needed;
+      }
+      if (other.Held != 0) {
+        Held = other.Held;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 8: {
+            ItemId = input.ReadUInt64();
+            break;
+          }
+          case 16: {
+            Needed = input.ReadInt32();
+            break;
+          }
+          case 24: {
+            Held = input.ReadInt32();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 8: {
+            ItemId = input.ReadUInt64();
+            break;
+          }
+          case 16: {
+            Needed = input.ReadInt32();
+            break;
+          }
+          case 24: {
+            Held = input.ReadInt32();
             break;
           }
         }
