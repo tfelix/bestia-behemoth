@@ -25,4 +25,10 @@ enum class BindSlot {
 
   /** A townsperson in the town of the seed, which has not heard the news. */
   NEWS_LISTENER,
+
+  /** The head of the family that lost the seed's fallen soldier, and the heirloom it wants back. */
+  FAMILY_HEAD,
+
+  /** Where the seed's fallen soldier lies. */
+  FALLEN_REMAINS,
 }

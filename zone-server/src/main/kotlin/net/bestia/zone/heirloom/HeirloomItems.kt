@@ -38,9 +38,15 @@ class HeirloomItems(
     LOG.info { "Restored ${byCopy.size} heirloom copies" }
   }
 
+  /** The item a copy of [heirloom] is, or null when it is missing from the catalogue. */
+  fun itemIdOf(heirloom: Heirloom): Long? = items.idOf(HeirloomLook.of(heirloom).identifier)
+
+  /** What the fallen soldier was called, in the tongue of the town his family lives in. */
+  fun ancestorOf(heirloom: Heirloom): String = ancestorOf(heirloom.settlement, heirloom.ancestorSeed)
+
   /** A new copy of [heirloom] for [masterId], ready to be given, or null when its item is missing. */
   fun copyFor(masterId: Long, heirloom: Heirloom): CreateItemIntent? {
-    val itemId = items.idOf(HeirloomLook.of(heirloom).identifier) ?: return null
+    val itemId = itemIdOf(heirloom) ?: return null
     val copy = HeirloomCopy(
       PlayerItemIds.next(), heirloom.site, heirloom.order, heirloom.settlement, heirloom.ancestorSeed, heirloom.house, masterId,
     )
@@ -71,8 +77,12 @@ class HeirloomItems(
     val house = copy.house?.let { ChronicleNames.houseOf(chronicle, it) }
     if (house != null) return "Signet of House $house"
 
-    val ancestor = Names.townsperson(copy.ancestorSeed, ChronicleNames.cultureOfSettlement(chronicle, copy.settlement))
-    return "$ancestor's ${HeirloomLook.of(copy.house, copy.ancestorSeed).noun}"
+    return "${ancestorOf(copy.settlement, copy.ancestorSeed)}'s ${HeirloomLook.of(copy.house, copy.ancestorSeed).noun}"
+  }
+
+  private fun ancestorOf(settlement: Int, ancestorSeed: Long): String {
+    val chronicle = worldService.generated.world.chronicle
+    return Names.townsperson(ancestorSeed, ChronicleNames.cultureOfSettlement(chronicle, settlement))
   }
 
   private companion object {
