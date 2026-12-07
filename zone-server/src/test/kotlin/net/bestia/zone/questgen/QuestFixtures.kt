@@ -12,6 +12,7 @@ import net.bestia.zone.questgen.plan.QuestPlan
 import net.bestia.zone.questgen.seed.QuestSeed
 import net.bestia.zone.text.TextArg
 import net.bestia.zone.text.TextRef
+import net.bestia.zone.townsfolk.ecs.TownsfolkIdentity
 import net.bestia.zone.townsfolk.rumour.RumourKind
 
 const val RELIC_ITEM_ID = 900L
@@ -282,6 +283,38 @@ fun houseClaimPlan(): QuestPlan {
       step("rub_founder_tomb", ObjectiveKind.EXAMINE, 1, tomb),
       step("bless_rubbing", ObjectiveKind.EXAMINE, 2, WorldTarget.idol(2)),
       step("claim_house", ObjectiveKind.BRING, 3, tomb, itemId = RUBBING_ID),
+    ),
+    score = 1.0,
+  )
+}
+
+val CULT = Actor(ActorType.CULT, 2)
+val HUNTERS = Actor(ActorType.CIV, 1)
+const val FAITHFUL_TOWN = 7
+
+/** The faithful of cult 2, hunted by people 1, hide in town 7: hear of them, find the sign, meet them, decide. */
+fun cultPlan(): QuestPlan {
+  val args = mapOf("cult" to TextArg.Name("the Ashen Choir"))
+  val faithful = WorldTarget.townsfolk(TownsfolkIdentity.of(FAITHFUL_TOWN, 12, 0))
+  fun step(pattern: String, kind: ObjectiveKind, stage: Int, target: WorldTarget, afterChoice: String? = null): QuestPlan.Step {
+    return QuestPlan.Step(
+      pattern,
+      QuestObjective(kind, ObjectiveScope.PERSONAL, 1, stage = stage, target = target, text = TextRef("QUESTGEN_STEP", args), afterChoice = afterChoice),
+    )
+  }
+
+  return QuestPlan(
+    seed = QuestSeed(QuestSeed.Kind.CULT, CULT, listOf(HUNTERS), QuestSeed.Uniqueness.UNIQUE),
+    motif = "cult",
+    title = TextRef("QUESTGEN_CULT_TITLE", args),
+    startsAt = WorldTarget.townsfolk(42),
+    suggestedLevel = 25,
+    steps = listOf(
+      step("hear_cult", ObjectiveKind.TALK, 0, WorldTarget.townsfolk(42)),
+      step("find_cult_sign", ObjectiveKind.EXAMINE, 1, WorldTarget.sanctuary(2)),
+      step("meet_faithful", ObjectiveKind.TALK, 2, faithful),
+      step("shelter_faithful", ObjectiveKind.TALK, 4, faithful, afterChoice = "shelter"),
+      step("expose_cult", ObjectiveKind.TALK, 4, WorldTarget.townsfolk(44), afterChoice = "expose"),
     ),
     score = 1.0,
   )

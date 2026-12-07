@@ -90,3 +90,20 @@ motifs:
     steps: [hear_house, see_house_heirloom, rub_founder_tomb, bless_rubbing, claim_house]
     title: QUESTGEN_HOUSE_CLAIM_TITLE
     offer: the old House {house}, which ended with {last} and has no heir to this day
+  cult:
+    seed: CULT
+    goal: knows:faithful
+    steps: [hear_cult, find_cult_sign, meet_faithful]
+    title: QUESTGEN_CULT_TITLE
+    offer: the faithful of {cult}, whom the {civ} hunted, and who may still hide somewhere
+    decide:
+      required: true
+      text: QUESTGEN_STEP_DECIDE_CULT
+      tension: 2
+      choices:
+        shelter:
+          text: QUESTGEN_CHOICE_SHELTER
+          then: shelter_faithful
+        expose:
+          text: QUESTGEN_CHOICE_EXPOSE
+          then: expose_cult

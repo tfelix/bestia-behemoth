@@ -84,6 +84,16 @@ class LivingChronicleTest {
   }
 
   @Test
+  fun `a hunted cult's story ends with the first master who shelters or exposes its faithful`() {
+    every { worldService.generated.world.chronicle } returns chronicleOf(THREADS + CULT)
+    assertEquals(CULT.actors, living.openThreads().single { it.kind == ThreadKind.CULT_PERSECUTED }.actors)
+
+    happened(EventKind.CULT_WIPED_OUT, CULT.actors, byMasterId = 9, byMasterName = "Ayla")
+
+    assertEquals(null, living.openThreads().singleOrNull { it.kind == ThreadKind.CULT_PERSECUTED })
+  }
+
+  @Test
   fun `a house claimed in play has an heir`() {
     every { worldService.generated.world.chronicle } returns chronicleOf(THREADS + HOUSE)
     assertEquals(HOUSE.actors, living.openThreads().single { it.kind == ThreadKind.HOUSE_WITHOUT_HEIR }.actors)
@@ -194,6 +204,7 @@ class LivingChronicleTest {
 
     val OATH = ThreadRecord(ThreadKind.VENGEANCE_UNFULFILLED, listOf(Actor(ActorType.FIGURE, 1), Actor(ActorType.FIGURE, 2)), since = 40)
     val HOUSE = ThreadRecord(ThreadKind.HOUSE_WITHOUT_HEIR, listOf(Actor(ActorType.FIGURE, 3), Actor(ActorType.CIV, 0)), since = 45)
+    val CULT = ThreadRecord(ThreadKind.CULT_PERSECUTED, listOf(Actor(ActorType.CULT, 2), Actor(ActorType.CIV, 0)), since = 46)
 
     val THREADS = listOf(
       ThreadRecord(ThreadKind.ARTIFACT_LOST, listOf(BLADE_ACTOR, Actor(ActorType.SITE, BATTLEFIELD)), since = 30),
