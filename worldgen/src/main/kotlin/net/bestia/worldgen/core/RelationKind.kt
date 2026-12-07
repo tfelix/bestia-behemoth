@@ -7,5 +7,8 @@ enum class RelationKind {
   BETRAYED,
 
   /** An oath to avenge a slain relative on the people who killed them; `to` is that relative. */
-  AVENGER
+  AVENGER,
+
+  /** The commander of the winners of the battle `to` fell in. `since` is the death. */
+  SLAYER
 }

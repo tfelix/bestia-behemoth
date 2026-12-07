@@ -3697,6 +3697,8 @@ internal class HistorySim(
       person.death = year
       person.slainAt = where
       val death = buryFigure(person, year, EventKind.FIGURE_SLAIN, "falls in battle", cause)
+      // The one who led the winners is who the fallen's kin remember: a ghost a later avenger can face.
+      commanderOf(winner)?.let { relations.add(RelationRecord(RelationKind.SLAYER, it.index, person.index, death)) }
       swearVengeance(person, winner, year, death)
     }
   }
