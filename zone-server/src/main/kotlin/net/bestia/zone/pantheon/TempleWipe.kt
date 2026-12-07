@@ -1,0 +1,16 @@
+package net.bestia.zone.pantheon
+
+import net.bestia.zone.pantheon.persistence.TempleStockRepository
+import net.bestia.zone.world.WorldScopedData
+import org.springframework.stereotype.Component
+
+/** The temples of a world that is being replaced. Holds only repositories: the world service needs it to be built. */
+@Component
+class TempleWipe(
+  private val stocks: TempleStockRepository,
+) : WorldScopedData {
+
+  override fun wipe() {
+    stocks.deleteAllInBatch()
+  }
+}

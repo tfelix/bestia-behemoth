@@ -918,6 +918,13 @@ questgen:
   return-treasury-share: 0.02
   return-coins-cap: 5000
 
+# What a temple keeps of its god's favoured good (`OfferingKind.templeGood`), in units. Its priests use some every
+# Bestia day (8 real hours), so a temple asks the town for more about once a real week.
+temple:
+  stock-full: 80
+  used-per-day: 3
+  asks-below: 20
+
 # The text job: a language model writes quest texts and epitaphs for a new world. See docs: server/dynamic-text.
 # The zone starts the model in a container of its own when a world has texts to write, waits with the rest of its
 # boot until they are written, and removes the container again. Off, every text stays its template.
