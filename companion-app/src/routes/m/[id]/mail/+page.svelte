@@ -161,6 +161,7 @@
 	<div class="head">
 		<h1 class="title">Letters</h1>
 		<a class="btn" href={`/m/${masterId}/board`}>Commissions</a>
+		<a class="btn" href={`/m/${masterId}/auction`}>Auction</a>
 		{#if !writing}<button class="btn" onclick={() => write()}>Write</button>{/if}
 	</div>
 

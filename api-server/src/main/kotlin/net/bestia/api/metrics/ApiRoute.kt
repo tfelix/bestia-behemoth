@@ -21,6 +21,7 @@ enum class ApiRoute {
   ORDERS,
   LETTERS,
   PARCELS,
+  AUCTION,
   SURVEYS,
   PUSH,
   GM,
@@ -69,6 +70,7 @@ enum class ApiRoute {
           rest.endsWith("/orders") -> ORDERS
           rest.contains("/letters") -> LETTERS
           rest.contains("/parcels") -> PARCELS
+          rest.contains("/auction") -> AUCTION
           rest.contains("/theodolites") -> SURVEYS
           else -> MASTERS
         }
