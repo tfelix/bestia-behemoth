@@ -68,6 +68,8 @@ enum class ZoneQueryKind {
   PARCELS,
   COLLECT_PARCEL,
   SEND_PARCEL,
+  AUCTION_HOUSE,
+  AUCTION_ACT,
   THEODOLITES,
   START_SURVEY,
   SURVEY_STOPS,
@@ -135,6 +137,8 @@ enum class ZoneQueryKind {
         is ZoneQuery.Parcels -> PARCELS
         is ZoneQuery.CollectParcel -> COLLECT_PARCEL
         is ZoneQuery.SendParcel -> SEND_PARCEL
+        is ZoneQuery.AuctionHouse -> AUCTION_HOUSE
+        is ZoneQuery.AuctionAct -> AUCTION_ACT
         is ZoneQuery.Theodolites -> THEODOLITES
         is ZoneQuery.StartSurvey -> START_SURVEY
         is ZoneQuery.SurveyStops -> SURVEY_STOPS

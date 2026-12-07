@@ -71,6 +71,8 @@ class BusFrameTest {
       ZoneQuery.AbandonCommission(7, questId = 3),
       ZoneQuery.Parcels(7),
       ZoneQuery.Parcels(7, playerBestiaId = 2),
+      ZoneQuery.AuctionHouse(7, 2, mine = true, page = 1, item = "apple"),
+      ZoneQuery.AuctionAct(7, 2, "LIST", playerItemId = 31, amount = 2, price = 90, days = 3, buyout = 200),
       ZoneQuery.CollectParcel(7, 2, parcelId = 4, slotIds = listOf(11, 12)),
       ZoneQuery.SendParcel(7, 2, "Ayla", listOf(ZoneQuery.SendParcel.ParcelLine(31, 3)), 500, 0, coachOnly = true),
       ZoneQuery.Theodolites(7),
@@ -171,6 +173,14 @@ class BusFrameTest {
       ),
       ZoneAnswer.CommissionDone("QUEST_TAKEN"),
       ZoneAnswer.PostalDone("PARCEL_BAG_FULL"),
+      ZoneAnswer.AuctionDone(null),
+      ZoneAnswer.AuctionHouse(
+        listOf(ZoneAnswer.AuctionHouse.Worker(2, "Blobby", "Ashfen")), "Ashfen", till = 40, page = 0, pageCount = 1,
+        listings = listOf(
+          ZoneAnswer.AuctionHouse.Listing(9, "apple", 3, 1, 90, "Ayla", "Ashfen", 99, ZoneAnswer.AuctionHouse.Bid(0, 90, 200, false))
+        ),
+        bag = listOf(ZoneAnswer.Parcels.BagLine(31, "apple", 5)),
+      ),
       ZoneAnswer.Parcels(
         listOf(ZoneAnswer.Parcels.Parcel(4, "Ayla", "Ashfen", 9, true, false, listOf(ZoneAnswer.Parcels.Goods("apple", 3, 11)), true, 50)),
         listOf(ZoneAnswer.Parcels.Worker(2, "Blobby", "Ashfen")),
