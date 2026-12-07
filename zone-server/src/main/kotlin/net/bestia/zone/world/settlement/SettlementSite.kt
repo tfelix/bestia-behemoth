@@ -44,8 +44,16 @@ class SettlementSite(
     val door: Vec2d,
     val floorElevation: Double,
     /** Index into `BusinessCatalogue.ALL` for the trade working here, or -1 for an unoccupied building. */
-    val businessType: Int
+    val businessType: Int,
+    /** The prefab it is built from, or null for one with none. Where its beds and counters are follows from it. */
+    val prefab: Prefab? = null,
   )
+
+  /**
+   * Which prefab a building is, and how the town set it down: turned [turns] quarter turns about the voxel
+   * ([originX], [originY]) its own cell (0, 0) went to. Worldgen's `PlacedPrefab`.
+   */
+  data class Prefab(val id: Int, val turns: Int, val originX: Long, val originY: Long)
 
   private val byFunction: Map<BuildingFunction, List<Building>> = buildings.groupBy { it.function }
   private val byPropId: Map<Long, Building> = buildings.associateBy { it.propId }

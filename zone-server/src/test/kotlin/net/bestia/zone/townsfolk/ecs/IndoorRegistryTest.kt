@@ -67,7 +67,7 @@ class IndoorRegistryTest {
   fun `leaving hands back where they went in`() {
     sut.enter(villager, DOOR, night, ON_TIME)
 
-    assertEquals(DOOR, sut.leave(villager)?.door)
+    assertEquals(DOOR, sut.leave(villager)?.bed)
     assertFalse(sut.isIndoors(villager))
     assertNull(sut.leave(villager), "leaving twice is not a second person")
   }
