@@ -38,7 +38,7 @@ class Relics(
   private val artifactByCopy = ConcurrentHashMap<Long, Int>()
 
   init {
-    ItemTitles.installed = this
+    ItemTitles.install(this)
   }
 
   fun restoreAll() {
