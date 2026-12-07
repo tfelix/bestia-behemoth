@@ -16,6 +16,7 @@ import net.bestia.zone.townsfolk.ecs.TownsfolkIdentity
 import net.bestia.zone.world.settlement.SettlementSiteIndex
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Service
+import java.time.Clock
 import org.springframework.transaction.annotation.Transactional
 
 /**
@@ -34,6 +35,7 @@ class QuestDirector(
   private val levels: TownQuestLevels,
   private val provinces: TownProvinces,
   private val config: QuestgenConfig,
+  private val clock: Clock = Clock.systemUTC(),
 ) {
 
   @Scheduled(fixedDelay = RUN_EVERY_MS, initialDelay = RUN_EVERY_MS)
@@ -44,6 +46,7 @@ class QuestDirector(
     val expired = planAgainAfterDeadline()
     val withdrawn = withdrawWithoutCause()
     val offered = offerWithinBudget() + offerHeirlooms()
+    forgetFinishedHeirlooms()
     if (expired + withdrawn + offered > 0) {
       LOG.info { "Offered $offered quests, withdrew $withdrawn whose cause is gone, $expired ran out of time" }
     }
@@ -131,6 +134,14 @@ class QuestDirector(
     fitting.forEach { it.state = State.OFFERED }
 
     return fitting.size
+  }
+
+  /** An heirloom quest never ends, so the masters who brought one home a while ago get the room in their log back. */
+  private fun forgetFinishedHeirlooms() {
+    val before = clock.instant().minus(config.heirloomKeptInLog)
+    plans.findAllByState(State.RUNNING).filter(HeirloomRotation::isHeirloom).forEach { plan ->
+      plan.questId?.let { quests.forgetFinishedBefore(it, before) }
+    }
   }
 
   private fun isRace(stored: StoredQuestPlan): Boolean {

@@ -68,6 +68,11 @@ class QuestOffers(
     return byGrave[grave]
   }
 
+  /** The heirloom plan of the family whose head is [head], whether or not it asks this week. */
+  fun heirloomOf(head: WorldTarget): Offer? {
+    return byRemains.values.firstOrNull { it.plan.startsAt == head }
+  }
+
   /** The plan for the heirloom that lies with the fallen soldier at [remains]. */
   fun heirloomAt(remains: WorldTarget): Offer? {
     return byRemains[remains]
