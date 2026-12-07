@@ -437,6 +437,7 @@ Descriptive skill names are translated (Heal -> Heilung); proper nouns stay.
 | quiver / thrown ammo | Köcher / Wurfmunition | durability wear | Abnutzung |
 | trade post / street stall | Handelsposten / Straßenstand | stasis / ritual charge | Stase / Ritualladung |
 | stage (of a rift) | Phase (not Stufe, which is level) | Covenant | Bund |
+| rift seed / ward pillar | Risskeim / Schutzpfeiler | calm / stirring / uneasy / ominous | ruhig / regsam / unruhig / unheilvoll |
 
 Add a row here when a new term needs a fixed German word, so the next skill uses the same one.
 
