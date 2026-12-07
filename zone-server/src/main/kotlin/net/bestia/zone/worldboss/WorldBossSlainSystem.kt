@@ -23,7 +23,7 @@ class WorldBossSlainSystem(
   override val after = setOf(PlayerDeathSystem::class)
   override val before = setOf(DeathSystem::class)
 
-  override val reads: ComponentClassSet = setOf(Dead::class, DenMember::class, TakenDamage::class, Account::class)
+  override val reads: ComponentClassSet = setOf(Dead::class, DenMember::class, TakenDamage::class) + WorldBossFates.READS
 
   // The lair's den is destroyed.
   override val writes: ComponentClassSet = setOf(Spawner::class)
@@ -33,8 +33,9 @@ class WorldBossSlainSystem(
       val lair = get<DenMember>().den.featureId
       if (!lairs.isLair(lair)) return@each
 
-      val slayer = world.get(id, TakenDamage::class)?.topAccount(world) ?: return@each
-      lairs.defeatedByPlayers(world, lair, slayer)
+      val damage = world.get(id, TakenDamage::class) ?: return@each
+      val slayer = damage.topAccount(world) ?: return@each
+      lairs.defeatedByPlayers(world, lair, slayer, by = damage.topSource())
     }
   }
 }

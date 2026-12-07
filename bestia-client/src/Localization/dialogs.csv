@@ -365,6 +365,8 @@ HISTORY_MONSTER_WITHDREW_2,"Around {year} {monster} left us alone. It is still o
 HISTORY_MONSTER_VANISHED_ASK,What became of {monster}?
 HISTORY_MONSTER_VANISHED_1,"Nobody knows. It vanished {era}. Some say it sleeps, some say it is watching."
 HISTORY_MONSTER_VANISHED_2,"One day in {year} {monster} was simply gone. My grandmother never believed it was dead."
+HISTORY_MONSTER_CAUGHT_ASK,What became of {monster}?
+HISTORY_MONSTER_CAUGHT_1,"Caught, in {year}. Caught like a stray dog, and led away. I would not have believed it."
 HISTORY_WAR_DECLARED_ASK,Has there been war?
 HISTORY_WAR_DECLARED_1,"The {civ} declared on the {foe} {era}, near enough {year}. It went on longer than anyone promised."
 HISTORY_WAR_DECLARED_2,"The {civ} and the {foe} stopped pretending {era}. Everyone saw it coming and nobody stopped it."

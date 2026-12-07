@@ -29,6 +29,7 @@ class WorldBossSealSystem(
   private val seals: WorldBossSealService,
   private val bestiaEntitySpawner: BestiaEntitySpawner,
   private val tremors: WorldTremors,
+  private val fates: WorldBossFates,
 ) : System {
 
   override val phase = Phase.DEATH
@@ -47,6 +48,7 @@ class WorldBossSealSystem(
 
       bestiaEntitySpawner.spawnMob(world, boss, at, persistent = true)
       tremors.feel(world, at)
+      fates.freed(boss)
       LOG.info { "Seal crystal $propId broke at $at; world boss $boss is awake" }
     }
   }
