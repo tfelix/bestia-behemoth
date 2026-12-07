@@ -849,6 +849,7 @@ TALK_BLESSING_ASK,Will you bless me?
 TALK_BLESSING_GIVEN,Go with {god}'s blessing.
 TALK_BLESSING_GIVEN_FEAST,"On {god}'s own feast the blessing runs deep. Go well, and come back for the festivities."
 TALK_BLESSING_ALREADY,{god} has blessed you once today. Come back tomorrow.
+TALK_BLESSING_IN_FAVOUR,You stand in the favour of {god} already. No blessing of mine is stronger.
 TALK_BLESSING_REFUSED,"Not you. Make your peace with this town first, then ask again."
 TALK_FEAST_STALL_ASK,What do you sell for the feast?
 TALK_FEAST_STALL_OPENED,"Charms blessed for the feast, and pie still warm. Take your pick."

@@ -82,6 +82,9 @@ data class QuestgenConfig(
   val expFightingSeconds: Double = 900.0,
   val expMaxLevelShare: Double = 0.35,
 
+  /** A master who helps fill a temple earns a point of honor in its town for every so many units they gave. */
+  val templeUnitsPerHonor: Int = 5,
+
   /** What a town thinks more of a master who brings its artifact home, in honor. */
   val returnHonor: Int = 15,
 

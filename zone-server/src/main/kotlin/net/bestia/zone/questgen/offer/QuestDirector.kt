@@ -45,7 +45,7 @@ class QuestDirector(
     planning.planNewSeeds()
     val expired = planAgainAfterDeadline()
     val withdrawn = withdrawWithoutCause()
-    val offered = offerWithinBudget() + offerHeirlooms()
+    val offered = offerWithinBudget() + offerHeirlooms() + offerTempleNeeds()
     forgetFinishedHeirlooms()
     if (expired + withdrawn + offered > 0) {
       LOG.info { "Offered $offered quests, withdrew $withdrawn whose cause is gone, $expired ran out of time" }
@@ -83,7 +83,7 @@ class QuestDirector(
   }
 
   private fun offerWithinBudget(): Int {
-    val live = plans.findAllByStateIn(listOf(State.OFFERED, State.RUNNING)).filterNot(HeirloomRotation::isHeirloom)
+    val live = plans.findAllByStateIn(listOf(State.OFFERED, State.RUNNING)).filterNot(::isOutsideBudget)
     val offeredPerTown = live.mapNotNull { townOf(it) }.groupingBy { it }.eachCount().toMutableMap()
     val provinceOfTown = HashMap<Int, Int?>()
     val racesPerProvince = live.filter(::isRace)
@@ -96,7 +96,7 @@ class QuestDirector(
     val waiting = plans.findAllByState(State.PLANNED).sortedWith(compareByDescending<StoredQuestPlan> { it.plan.score }.thenBy { it.id })
     val hardestPerTown = HashMap<Int, Int>()
     var offered = 0
-    for (plan in waiting.filterNot(HeirloomRotation::isHeirloom)) {
+    for (plan in waiting.filterNot(::isOutsideBudget)) {
       val town = townOf(plan) ?: continue
       if (offeredPerTown.getOrDefault(town, 0) >= budgetOf(town)) {
         continue
@@ -138,12 +138,28 @@ class QuestDirector(
     return fitting.size
   }
 
+  /** A temple asks on its own, outside the town's budget: one request at most, as a town has one temple. */
+  private fun offerTempleNeeds(): Int {
+    val posted = plans.findAllByState(State.PLANNED).filter(::isTempleNeed).filter(boards::post)
+    posted.forEach { it.state = State.OFFERED }
+
+    return posted.size
+  }
+
   /** An heirloom quest never ends, so the masters who brought one home a while ago get the room in their log back. */
   private fun forgetFinishedHeirlooms() {
     val before = clock.instant().minus(config.heirloomKeptInLog)
     plans.findAllByState(State.RUNNING).filter(HeirloomRotation::isHeirloom).forEach { plan ->
       plan.questId?.let { quests.forgetFinishedBefore(it, before) }
     }
+  }
+
+  private fun isOutsideBudget(stored: StoredQuestPlan): Boolean {
+    return HeirloomRotation.isHeirloom(stored) || isTempleNeed(stored)
+  }
+
+  private fun isTempleNeed(stored: StoredQuestPlan): Boolean {
+    return stored.plan.seed.kind == QuestSeed.Kind.TEMPLE_NEED
   }
 
   private fun isRace(stored: StoredQuestPlan): Boolean {
