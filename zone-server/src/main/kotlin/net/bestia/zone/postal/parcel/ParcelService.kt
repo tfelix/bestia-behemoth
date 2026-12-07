@@ -18,6 +18,7 @@ import net.bestia.zone.postal.office.PostOffices
 import net.bestia.zone.postal.persistence.Parcel
 import net.bestia.zone.postal.persistence.ParcelRepository
 import net.bestia.zone.util.EntityId
+import net.bestia.zone.util.PlayerBestiaId
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.scheduling.annotation.Scheduled
@@ -48,8 +49,11 @@ class ParcelService(
   private val clock: Clock = Clock.systemUTC(),
 ) {
 
-  /** A master at a post office, and its entity, so goods and coins leave or reach its live bag too. */
-  data class Customer(val masterId: Long, val liveEntityId: EntityId)
+  /**
+   * Who stands at a post office: a master, or one of its bestias when [playerBestiaId] is set. Only that one's bag
+   * pays and receives, the live one through [liveEntityId] too. Mail is always the master's.
+   */
+  data class Customer(val masterId: Long, val liveEntityId: EntityId, val playerBestiaId: PlayerBestiaId? = null)
 
   /** One pile or copy the customer hands over, as its live bag holds it. */
   data class Goods(
@@ -129,7 +133,7 @@ class ParcelService(
       ?: return Outcome.Refused(OpError.REQUEST_REFUSED)
 
     val escrowed = transactions.execute { status ->
-      escrow(sender.masterId, goods, quote, recipient.id, origin, destination, coachOnly, codPrice, coinId)
+      escrow(sender, goods, quote, recipient.id, origin, destination, coachOnly, codPrice, coinId)
         .also { if (it is Escrow.Refused) status.setRollbackOnly() }
     }
     val moved = (escrowed as? Escrow.Moved)?.goods ?: return (escrowed as? Escrow.Refused)?.refusal
@@ -192,10 +196,10 @@ class ParcelService(
 
       val fitting = linesThatFit(parcel.container, slotIds, freeWeight)
       if (fitting.isEmpty()) return@execute Escrow.Refused(Outcome.Refused(OpError.PARCEL_BAG_FULL))
-      val paid = payOnDelivery(customer.masterId, parcel)
+      val paid = payOnDelivery(customer, parcel)
         ?: return@execute Escrow.Refused(Outcome.Refused(OpError.PARCEL_CANNOT_PAY, listOf(parcel.codDue.toString())))
 
-      val goods = inventoryService.moveSlotsFromEscrow(parcel.container, fitting, customer.masterId)
+      val goods = inventoryService.moveSlotsFromEscrow(parcel.container, fitting, customer.masterId, customer.playerBestiaId)
       if (parcel.container.slots.isEmpty()) parcels.delete(parcel)
       Escrow.Moved(goods, paid)
     }
@@ -230,7 +234,7 @@ class ParcelService(
       val quoted = forwardQuote(parcel, at, now)
       if (quoted !is Outcome.Quoted || !confirm) return@execute quoted
       val quote = quoted.quote
-      if (!inventoryService.consumeAll(customer.masterId, listOf(coinId to quote.fee.toInt()))) {
+      if (!inventoryService.consumeAll(customer.masterId, listOf(coinId to quote.fee.toInt()), customer.playerBestiaId)) {
         status.setRollbackOnly()
         return@execute Outcome.Refused(OpError.PARCEL_CANNOT_AFFORD)
       }
@@ -378,12 +382,13 @@ class ParcelService(
    *
    * @return what was paid, or null when the bag cannot pay it
    */
-  private fun payOnDelivery(recipientId: Long, parcel: Parcel): Long? {
+  private fun payOnDelivery(recipient: Customer, parcel: Parcel): Long? {
+    val recipientId = recipient.masterId
     val price = parcel.codDue
     if (price == 0L) return 0
     val seller = masters.findByIdOrNull(parcel.senderMasterId) ?: return 0
     val coinId = commodityItems.coinItemId() ?: return null
-    if (!inventoryService.consumeAll(recipientId, listOf(coinId to price.toInt()))) return null
+    if (!inventoryService.consumeAll(recipientId, listOf(coinId to price.toInt()), recipient.playerBestiaId)) return null
 
     parcel.codPaid = true
     val payer = masters.findByIdOrThrow(recipientId)
@@ -407,10 +412,11 @@ class ParcelService(
   }
 
   private fun escrow(
-    senderId: Long, goods: List<Goods>, quote: Quote, recipientId: Long, origin: PostOffices.Office, destination: Int,
+    sender: Customer, goods: List<Goods>, quote: Quote, recipientId: Long, origin: PostOffices.Office, destination: Int,
     coachOnly: Boolean, codPrice: Long, coinId: Long,
   ): Escrow {
-    if (!inventoryService.consumeAll(senderId, listOf(coinId to quote.total.toInt()))) {
+    val senderId = sender.masterId
+    if (!inventoryService.consumeAll(senderId, listOf(coinId to quote.total.toInt()), sender.playerBestiaId)) {
       return Escrow.Refused(Outcome.Refused(OpError.PARCEL_CANNOT_AFFORD))
     }
 
@@ -431,7 +437,9 @@ class ParcelService(
     if (quote.gold > 0) inventoryService.grantInto(parcel.container, coinId, quote.gold.toInt())
     // A client only offers what its bag holds, so goods that are not there are a hand-made packet.
     val moved = goods.map {
-      inventoryService.moveToEscrow(senderId, it.itemId, it.uniqueId, it.amount, parcel.container, it.provenance)
+      inventoryService.moveToEscrow(
+        senderId, it.itemId, it.uniqueId, it.amount, parcel.container, it.provenance, sender.playerBestiaId,
+      )
         ?: return Escrow.Refused(Outcome.Refused(OpError.REQUEST_REFUSED))
     }
     parcels.save(parcel)

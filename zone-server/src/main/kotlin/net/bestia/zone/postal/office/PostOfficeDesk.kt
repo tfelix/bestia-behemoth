@@ -12,6 +12,7 @@ import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.item.ecs.CarryCapacity
 import net.bestia.zone.item.ecs.Equipment
 import net.bestia.zone.item.ecs.Inventory
+import net.bestia.zone.item.ecs.ItemOwner
 import net.bestia.zone.item.ecs.ItemTemplateRegistry
 import net.bestia.zone.message.OperationErrorSMSG
 import net.bestia.zone.message.OutMessageProcessor
@@ -157,13 +158,15 @@ class PostOfficeDesk(
   /** On the tick, which knows what the courier's bag can still take. */
   fun takeParcels(world: World, accountId: AccountId, counter: PostCounter, parcelIds: List<Long>) {
     val office = counter.office ?: return closed(accountId)
-    val entityId = connections.getSelectedMasterEntityId(accountId)
-    if (world.get(entityId, StatusEffects::class)?.hasEffect(StatusEffectId.STRUCK_OFF.id) == true) {
+    // A master answers for its bestias: struck off, none of them carries either.
+    val masterEntityId = connections.getSelectedMasterEntityId(accountId)
+    if (world.get(masterEntityId, StatusEffects::class)?.hasEffect(StatusEffectId.STRUCK_OFF.id) == true) {
       return refuse(accountId, OpError.COURIER_STRUCK_OFF)
     }
-    val freeWeight = freeWeightOf(world, entityId) ?: return
-    val level = world.get(entityId, Level::class)?.level ?: 1
-    val courier = CourierService.Courier(connections.getMasterId(accountId), entityId, freeWeight, level)
+    val customer = customerOf(accountId)
+    val freeWeight = freeWeightOf(world, customer.liveEntityId) ?: return
+    val level = world.get(customer.liveEntityId, Level::class)?.level ?: 1
+    val courier = CourierService.Courier(customer.masterId, customer.liveEntityId, freeWeight, level, customer.playerBestiaId)
 
     jobs.submit(courier.masterId) {
       couriers.take(courier, office, parcelIds)?.let { refuse(accountId, it.code, it.args) }
@@ -180,7 +183,7 @@ class PostOfficeDesk(
 
   /** What [lines] name in the live bag, worn gear left out. Null when any of it is not there. */
   private fun goodsOf(accountId: AccountId, lines: List<Line>): List<ParcelService.Goods>? {
-    val entityId = connections.getSelectedMasterEntityId(accountId)
+    val entityId = connections.getActiveEntityId(accountId)
 
     return world.read {
       val bag = get(entityId, Inventory::class) ?: return@read null
@@ -195,7 +198,11 @@ class PostOfficeDesk(
   }
 
   private fun customerOf(accountId: AccountId): ParcelService.Customer {
-    return ParcelService.Customer(connections.getMasterId(accountId), connections.getSelectedMasterEntityId(accountId))
+    // Whoever stands at the counter pays and receives: the master, or the bestia it drives.
+    val actorId = connections.getActiveEntityId(accountId)
+    val owner = world.read { ItemOwner.of(this, actorId) }
+
+    return ParcelService.Customer(owner?.masterId ?: connections.getMasterId(accountId), actorId, owner?.playerBestiaId)
   }
 
   private fun showParcels(accountId: AccountId, masterId: Long, counter: PostCounter, office: PostOffices.Office) {
@@ -240,9 +247,10 @@ class PostOfficeDesk(
       accountId,
       PostOfficeOpenSMSG(counter.entityId, office.name, office.level, homeName, home == office.settlement, upgrade)
     )
-    val courier = CourierService.Courier(masterId, connections.getSelectedMasterEntityId(accountId), freeWeight = 0)
+    val customer = customerOf(accountId)
+    val courier = CourierService.Courier(masterId, customer.liveEntityId, freeWeight = 0, playerBestiaId = customer.playerBestiaId)
     val delivered = couriers.deliver(courier, office)
-    deliveries.forEach { it.deliverAt(masterId, courier.liveEntityId, office.settlement) }
+    deliveries.forEach { it.deliverAt(masterId, connections.getSelectedMasterEntityId(accountId), office.settlement) }
     showParcels(accountId, masterId, counter, office)
     showRouteBoard(accountId, counter, office, delivered)
   }
