@@ -26,24 +26,24 @@ namespace Bnet {
           string.Concat(
             "ChxtZXNzYWdlcy9wb3N0YWwvcGFyY2VsLnByb3RvEgRibmV0GihtZXNzYWdl",
             "cy9jb21wb25lbnQvaXRlbV9zdGF0X3ZhbHVlLnByb3RvGiVtZXNzYWdlcy9j",
-            "b21wb25lbnQvaXRlbV9lc3NlbmNlLnByb3RvItABCgZQYXJjZWwSEQoJcGFy",
+            "b21wb25lbnQvaXRlbV9lc3NlbmNlLnByb3RvIuMBCgZQYXJjZWwSEQoJcGFy",
             "Y2VsX2lkGAEgASgEEhMKC3NlbmRlcl9uYW1lGAIgASgJEhgKEGRlc3RpbmF0",
             "aW9uX25hbWUYAyABKAkSJAocbGF0ZXN0X2Fycml2YWxfZXBvY2hfc2Vjb25k",
             "cxgEIAEoAxIPCgdhcnJpdmVkGAUgASgIEhgKEGNvbGxlY3RhYmxlX2hlcmUY",
             "BiABKAgSEQoJcmV0dXJuaW5nGAcgASgIEiAKBWdvb2RzGAggAygLMhEuYm5l",
-            "dC5QYXJjZWxHb29kcyKNAgoLUGFyY2VsR29vZHMSDwoHaXRlbV9pZBgBIAEo",
-            "BBIOCgZhbW91bnQYAiABKAUSEgoKaXRlbV9sZXZlbBgDIAEoBRIVCg11cGdy",
-            "YWRlX2xldmVsGAQgASgFEhIKCmR1cmFiaWxpdHkYBSABKAUSFgoObWF4X2R1",
-            "cmFiaWxpdHkYBiABKAUSDQoFc2xvdHMYByABKAUSKQoMcm9sbGVkX3N0YXRz",
-            "GAggAygLMhMuYm5ldC5JdGVtU3RhdFZhbHVlEiMKCGVzc2VuY2VzGAkgAygL",
-            "MhEuYm5ldC5JdGVtRXNzZW5jZRInCgxoZWxkX2Vzc2VuY2UYCiABKAsyES5i",
-            "bmV0Lkl0ZW1Fc3NlbmNlIjQKClBhcmNlbEl0ZW0SFgoOcGxheWVyX2l0ZW1f",
-            "aWQYASABKAQSDgoGYW1vdW50GAIgASgFQiQKFW5ldC5iZXN0aWEuYm5ldC5w",
-            "cm90b0ILUGFyY2VsUHJvdG9iBnByb3RvMw=="));
+            "dC5QYXJjZWxHb29kcxIRCglyZWZ1c2FibGUYCSABKAgijQIKC1BhcmNlbEdv",
+            "b2RzEg8KB2l0ZW1faWQYASABKAQSDgoGYW1vdW50GAIgASgFEhIKCml0ZW1f",
+            "bGV2ZWwYAyABKAUSFQoNdXBncmFkZV9sZXZlbBgEIAEoBRISCgpkdXJhYmls",
+            "aXR5GAUgASgFEhYKDm1heF9kdXJhYmlsaXR5GAYgASgFEg0KBXNsb3RzGAcg",
+            "ASgFEikKDHJvbGxlZF9zdGF0cxgIIAMoCzITLmJuZXQuSXRlbVN0YXRWYWx1",
+            "ZRIjCghlc3NlbmNlcxgJIAMoCzIRLmJuZXQuSXRlbUVzc2VuY2USJwoMaGVs",
+            "ZF9lc3NlbmNlGAogASgLMhEuYm5ldC5JdGVtRXNzZW5jZSI0CgpQYXJjZWxJ",
+            "dGVtEhYKDnBsYXllcl9pdGVtX2lkGAEgASgEEg4KBmFtb3VudBgCIAEoBUIk",
+            "ChVuZXQuYmVzdGlhLmJuZXQucHJvdG9CC1BhcmNlbFByb3RvYgZwcm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Bnet.ItemStatValueReflection.Descriptor, global::Bnet.ItemEssenceReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.Parcel), global::Bnet.Parcel.Parser, new[]{ "ParcelId", "SenderName", "DestinationName", "LatestArrivalEpochSeconds", "Arrived", "CollectableHere", "Returning", "Goods" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.Parcel), global::Bnet.Parcel.Parser, new[]{ "ParcelId", "SenderName", "DestinationName", "LatestArrivalEpochSeconds", "Arrived", "CollectableHere", "Returning", "Goods", "Refusable" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.ParcelGoods), global::Bnet.ParcelGoods.Parser, new[]{ "ItemId", "Amount", "ItemLevel", "UpgradeLevel", "Durability", "MaxDurability", "Slots", "RolledStats", "Essences", "HeldEssence" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.ParcelItem), global::Bnet.ParcelItem.Parser, new[]{ "PlayerItemId", "Amount" }, null, null, null, null)
           }));
@@ -98,6 +98,7 @@ namespace Bnet {
       collectableHere_ = other.collectableHere_;
       returning_ = other.returning_;
       goods_ = other.goods_.Clone();
+      refusable_ = other.refusable_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -211,6 +212,21 @@ namespace Bnet {
       get { return goods_; }
     }
 
+    /// <summary>Field number for the "refusable" field.</summary>
+    public const int RefusableFieldNumber = 9;
+    private bool refusable_;
+    /// <summary>
+    /// A master's parcel on its first way. The post's own mail and returning mail cannot be refused.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Refusable {
+      get { return refusable_; }
+      set {
+        refusable_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -234,6 +250,7 @@ namespace Bnet {
       if (CollectableHere != other.CollectableHere) return false;
       if (Returning != other.Returning) return false;
       if(!goods_.Equals(other.goods_)) return false;
+      if (Refusable != other.Refusable) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -249,6 +266,7 @@ namespace Bnet {
       if (CollectableHere != false) hash ^= CollectableHere.GetHashCode();
       if (Returning != false) hash ^= Returning.GetHashCode();
       hash ^= goods_.GetHashCode();
+      if (Refusable != false) hash ^= Refusable.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -296,6 +314,10 @@ namespace Bnet {
         output.WriteBool(Returning);
       }
       goods_.WriteTo(output, _repeated_goods_codec);
+      if (Refusable != false) {
+        output.WriteRawTag(72);
+        output.WriteBool(Refusable);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -335,6 +357,10 @@ namespace Bnet {
         output.WriteBool(Returning);
       }
       goods_.WriteTo(ref output, _repeated_goods_codec);
+      if (Refusable != false) {
+        output.WriteRawTag(72);
+        output.WriteBool(Refusable);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -367,6 +393,9 @@ namespace Bnet {
         size += 1 + 1;
       }
       size += goods_.CalculateSize(_repeated_goods_codec);
+      if (Refusable != false) {
+        size += 1 + 1;
+      }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
       }
@@ -401,6 +430,9 @@ namespace Bnet {
         Returning = other.Returning;
       }
       goods_.Add(other.goods_);
+      if (other.Refusable != false) {
+        Refusable = other.Refusable;
+      }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
 
@@ -452,6 +484,10 @@ namespace Bnet {
             goods_.AddEntriesFrom(input, _repeated_goods_codec);
             break;
           }
+          case 72: {
+            Refusable = input.ReadBool();
+            break;
+          }
         }
       }
     #endif
@@ -501,6 +537,10 @@ namespace Bnet {
           }
           case 66: {
             goods_.AddEntriesFrom(ref input, _repeated_goods_codec);
+            break;
+          }
+          case 72: {
+            Refusable = input.ReadBool();
             break;
           }
         }
