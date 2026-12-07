@@ -4,6 +4,7 @@ import net.bestia.worldgen.pop.Kinship
 import net.bestia.zone.chronicle.LivingChronicle
 import net.bestia.zone.fact.FactService
 import net.bestia.zone.fact.FactSource
+import net.bestia.zone.fact.ecs.KnownFacts
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.identity.MasterEntityResolver
 import net.bestia.zone.identity.ecs.Master
@@ -79,6 +80,9 @@ class QuestTopicProvider(
 
     return when (local) {
       TELL -> {
+        if (hasDone(asker, offer)) {
+          return ConversationNode(lineOf(offer, DONE_SUFFIX), emptyList())
+        }
         facts.learnAsPlayed(asker.accountId, offer.clue, FactSource.TOWNSFOLK)
         ConversationNode(
           offerLineOf(offer),
@@ -130,6 +134,13 @@ class QuestTopicProvider(
     }
 
     return ConversationNode(TextRef(HOME_AGAIN_KEY, mapOf(ARTIFACT_ARG to carried.name)), emptyList())
+  }
+
+  /** A quest each master does alone is offered once: who finished it hears thanks instead. */
+  private fun hasDone(asker: Asker, offer: QuestOffers.Offer): Boolean {
+    val masterEntityId = masters.selectedMasterEntityOf(asker.accountId) ?: return false
+
+    return world.read { get(masterEntityId, KnownFacts::class)?.knows(QuestOffers.doneOf(offer.planId)) } == true
   }
 
   /** A loose copy in the master's bag of an artifact the town awaits. Gear being worn is not handed over. */
@@ -207,5 +218,6 @@ class QuestTopicProvider(
     const val OFFER_SUFFIX = "_OFFER"
     const val ACCEPT_SUFFIX = "_ACCEPT"
     const val ACCEPTED_SUFFIX = "_ACCEPTED"
+    const val DONE_SUFFIX = "_DONE"
   }
 }

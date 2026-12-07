@@ -43,7 +43,7 @@ class QuestDirector(
     planning.planNewSeeds()
     val expired = planAgainAfterDeadline()
     val withdrawn = withdrawWithoutCause()
-    val offered = offerWithinBudget()
+    val offered = offerWithinBudget() + offerHeirlooms()
     if (expired + withdrawn + offered > 0) {
       LOG.info { "Offered $offered quests, withdrew $withdrawn whose cause is gone, $expired ran out of time" }
     }
@@ -78,7 +78,7 @@ class QuestDirector(
   }
 
   private fun offerWithinBudget(): Int {
-    val live = plans.findAllByStateIn(listOf(State.OFFERED, State.RUNNING))
+    val live = plans.findAllByStateIn(listOf(State.OFFERED, State.RUNNING)).filterNot(HeirloomRotation::isHeirloom)
     val offeredPerTown = live.mapNotNull { townOf(it) }.groupingBy { it }.eachCount().toMutableMap()
     val provinceOfTown = HashMap<Int, Int?>()
     val racesPerProvince = live.filter(::isRace)
@@ -91,7 +91,7 @@ class QuestDirector(
     val waiting = plans.findAllByState(State.PLANNED).sortedWith(compareByDescending<StoredQuestPlan> { it.plan.score }.thenBy { it.id })
     val hardestPerTown = HashMap<Int, Int>()
     var offered = 0
-    for (plan in waiting) {
+    for (plan in waiting.filterNot(HeirloomRotation::isHeirloom)) {
       val town = townOf(plan) ?: continue
       if (offeredPerTown.getOrDefault(town, 0) >= budgetOf(town)) {
         continue
@@ -116,6 +116,21 @@ class QuestDirector(
     }
 
     return offered
+  }
+
+  /**
+   * Every family's plan is open outside the town's budget, as long as its field is not too hard for the town.
+   * Which families ask this week is the offers' business, see [HeirloomRotation].
+   */
+  private fun offerHeirlooms(): Int {
+    val hardestPerTown = HashMap<Int, Int>()
+    val fitting = plans.findAllByState(State.PLANNED).filter(HeirloomRotation::isHeirloom).filter { plan ->
+      val town = townOf(plan) ?: return@filter false
+      plan.plan.suggestedLevel <= hardestPerTown.getOrPut(town) { levels.hardestFor(town) }
+    }
+    fitting.forEach { it.state = State.OFFERED }
+
+    return fitting.size
   }
 
   private fun isRace(stored: StoredQuestPlan): Boolean {

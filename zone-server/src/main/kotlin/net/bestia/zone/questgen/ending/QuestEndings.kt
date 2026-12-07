@@ -70,9 +70,12 @@ class QuestEndings(
     val plan = plans.findByQuestId(event.questId) ?: return
 
     if (plan.plan.seed.uniqueness == QuestSeed.Uniqueness.PERSONAL) {
-      // The others may still finish. The director ends the quest and its plan at the deadline.
       quests.completeFor(event.masterId, event.questId)
-      quests.endNoLaterThan(event.questId, config.newsOpenAfterFirst)
+      facts.learn(event.masterId, QuestOffers.doneOf(plan.id), FactSource.REWARD)
+      // News counts as known a while after the first one told it; a family waits for each master in turn.
+      if (plan.plan.seed.news != null) {
+        quests.endNoLaterThan(event.questId, config.newsOpenAfterFirst)
+      }
     } else {
       quests.end(event.questId, QuestStatus.COMPLETED)
       plan.state = State.ENDED

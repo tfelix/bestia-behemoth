@@ -57,6 +57,19 @@ data class QuestgenConfig(
   val newsHonor: Int = 5,
 
   /**
+   * How many families of a town ask for their heirloom in one week, outside the town's budget, and how long a week
+   * is in real days. Each family asks each master once, so the town has new faces for a regular.
+   */
+  val heirloomsPerTown: Int = 3,
+  val heirloomWeekDays: Long = 7,
+
+  /**
+   * An heirloom quest stays open for as long as the family waits, which is as long as the world stands. The quest
+   * core wants a deadline all the same.
+   */
+  val heirloomRunsFor: Duration = Duration.ofDays(3650),
+
+  /**
    * Experience for finishing a quest: this many seconds of fighting at the quest's suggested level, but never more
    * than [expMaxLevelShare] of that level.
    */
