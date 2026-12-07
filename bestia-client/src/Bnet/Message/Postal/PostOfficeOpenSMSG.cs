@@ -16,6 +16,9 @@ namespace BestiaBehemothClient.Bnet.Message.Postal
     [Export] public string HomeOfficeName { get; set; } = "";
     [Export] public bool IsHome { get; set; }
 
+    /// <summary>The next level of a player town's office; null for the others and at the top.</summary>
+    [Export] public OfficeUpgradeEntry Upgrade { get; set; }
+
     public static PostOfficeOpenSMSG FromProto(global::Bnet.PostOfficeOpenSMSG proto)
     {
       return new PostOfficeOpenSMSG
@@ -24,7 +27,8 @@ namespace BestiaBehemothClient.Bnet.Message.Postal
         OfficeName = proto.OfficeName,
         Level = proto.Level,
         HomeOfficeName = proto.HomeOfficeName,
-        IsHome = proto.IsHome
+        IsHome = proto.IsHome,
+        Upgrade = proto.Upgrade == null ? null : OfficeUpgradeEntry.FromProto(proto.Upgrade)
       };
     }
   }

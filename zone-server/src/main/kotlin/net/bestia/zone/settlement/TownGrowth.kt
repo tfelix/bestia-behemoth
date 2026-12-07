@@ -27,7 +27,7 @@ object TownGrowth {
     StaticEntityKind.POST_OFFICE, StaticEntityKind.AUCTION_HOUSE, StaticEntityKind.BESTIA_CENTER, StaticEntityKind.INN,
   )
 
-  /** A finished structure's worth to the town it stands in. */
+  /** A finished structure's worth to the town it stands in, upgrades left out. */
   fun pointsOf(kind: StaticEntityKind): Double {
     return when (kind) {
       in FUNCTIONAL_KINDS -> FUNCTIONAL_BUILDING_POINTS
@@ -56,7 +56,7 @@ object TownGrowth {
   fun sizeOf(buildings: List<Building>): Size {
     var radius = BASE_RADIUS_METRES
     while (true) {
-      val points = buildings.filter { it.distanceMetres <= radius }.sumOf { pointsOf(it.kind) }
+      val points = buildings.filter { it.distanceMetres <= radius }.sumOf { pointsOf(it.kind) + it.upgrades }
       val grown = radiusMetres(points)
       if (grown <= radius) return Size(points, radius)
       radius = grown
@@ -64,7 +64,8 @@ object TownGrowth {
   }
 
   /** A finished structure near a sign. */
-  data class Building(val kind: StaticEntityKind, val distanceMetres: Double)
+  /** [upgrades] are levels the building was raised by; each is worth a point more. */
+  data class Building(val kind: StaticEntityKind, val distanceMetres: Double, val upgrades: Int = 0)
 
   fun signMaxHp(points: Double): Int {
     return min(MAX_SIGN_HP, BASE_SIGN_HP + (SIGN_HP_PER_POINT * points).roundToInt())

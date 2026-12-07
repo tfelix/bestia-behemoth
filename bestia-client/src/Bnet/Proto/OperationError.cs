@@ -26,7 +26,7 @@ namespace Bnet {
           string.Concat(
             "CiVtZXNzYWdlcy9zeXN0ZW0vb3BlcmF0aW9uX2Vycm9yLnByb3RvEgRibmV0",
             "IjsKDk9wZXJhdGlvbkVycm9yEhsKBGNvZGUYASABKA4yDS5ibmV0Lk9wRXJy",
-            "b3ISDAoEYXJncxgCIAMoCSq/RwoHT3BFcnJvchIdChlNQVNURVJfTkFNRV9B",
+            "b3ISDAoEYXJncxgCIAMoCSrWRwoHT3BFcnJvchIdChlNQVNURVJfTkFNRV9B",
             "TFJFQURZX1RBS0VOEAASHgoaTUFTVEVSX01BWF9NQVNURVJTX1JFQUNIRUQQ",
             "ARIXChNNQVNURVJfSU5WQUxJRF9OQU1FEAISGAoUTUFTVEVSX0dFTkVSQUxf",
             "RVJST1IQAxIcChhFUVVJUF9TTE9UX05PVF9BVkFJTEFCTEUQBBIYChRFUVVJ",
@@ -228,9 +228,10 @@ namespace Bnet {
             "EO0DEhsKFkZBQ1RJT05fV0FSRF9UT09fQ0xPU0UQ7gMSGQoURkFDVElPTl9X",
             "QVJEX0lOX1JJRlQQ7wMSGgoVRkFDVElPTl9XQVJEX05PVF9GVUxMEPADEhQK",
             "D1BBUkNFTF9CQUdfRlVMTBDxAxIWChFQQVJDRUxfQ0FOTk9UX1BBWRDyAxIX",
-            "ChJUT1dOX0xFVkVMX1RPT19MT1cQ8wMiBAguEC4iBAgxEDEqElNIT1BfVFJF",
-            "QVNVUllfRlVMTCoXQ1JBRlRfV09STERfT1VUX09GX0dPTERCLAoVbmV0LmJl",
-            "c3RpYS5ibmV0LnByb3RvQhNPcGVyYXRpb25FcnJvclByb3RvYgZwcm90bzM="));
+            "ChJUT1dOX0xFVkVMX1RPT19MT1cQ8wMSFQoQT0ZGSUNFX01BWF9MRVZFTBD0",
+            "AyIECC4QLiIECDEQMSoSU0hPUF9UUkVBU1VSWV9GVUxMKhdDUkFGVF9XT1JM",
+            "RF9PVVRfT0ZfR09MREIsChVuZXQuYmVzdGlhLmJuZXQucHJvdG9CE09wZXJh",
+            "dGlvbkVycm9yUHJvdG9iBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Bnet.OpError), }, null, new pbr::GeneratedClrTypeInfo[] {
@@ -1504,6 +1505,10 @@ namespace Bnet {
     /// The building needs a bigger town: an auction house or a bestia center needs a Town. The town grows first.
     /// </summary>
     [pbr::OriginalName("TOWN_LEVEL_TOO_LOW")] TownLevelTooLow = 499,
+    /// <summary>
+    /// The post office is at its highest level already.
+    /// </summary>
+    [pbr::OriginalName("OFFICE_MAX_LEVEL")] OfficeMaxLevel = 500,
   }
 
   #endregion

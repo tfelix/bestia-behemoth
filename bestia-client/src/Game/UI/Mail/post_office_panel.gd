@@ -39,6 +39,9 @@ var _office: Label
 var _coach: Label
 var _home: Label
 var _make_home: Button
+var _upgrade_box: VBoxContainer
+var _upgrade_text: Label
+var _upgrade: Button
 var _tabs: TabContainer
 var _parcels: VBoxContainer
 var _no_parcels: Label
@@ -99,7 +102,8 @@ func _on_opened(msg: PostOfficeOpenSMSG) -> void:
 	set_process(player != null)
 
 	_office.text = tr("POST_OFFICE_TITLE") % msg.OfficeName
-	_coach.text = tr("POST_OFFICE_COACH") % _COACH_HOURS.get(msg.Level, 3)
+	_coach.text = tr("POST_OFFICE_LEVEL") % [msg.Level, _COACH_HOURS.get(msg.Level, 3)]
+	_show_upgrade(msg.Upgrade)
 	_home.text = tr("POST_OFFICE_HOME") % msg.HomeOfficeName if not msg.HomeOfficeName.is_empty() else tr("POST_OFFICE_NO_HOME")
 	_make_home.disabled = msg.IsHome
 	_make_home.text = tr("POST_OFFICE_IS_HOME") if msg.IsHome else tr("POST_OFFICE_MAKE_HOME")
@@ -113,6 +117,23 @@ func _on_opened(msg: PostOfficeOpenSMSG) -> void:
 func _on_visibility_changed() -> void:
 	if not is_visible_in_tree():
 		close_office()
+
+
+func _show_upgrade(upgrade: OfficeUpgradeEntry) -> void:
+	_upgrade_box.visible = upgrade != null
+	if upgrade == null:
+		return
+
+	var parts: Array[String] = []
+	for i in upgrade.ItemIds.size():
+		var item := ItemDB.get_instance().get_item(upgrade.ItemIds[i])
+		var name := tr(item.name_key) if item != null else "?"
+		parts.append("%s %s/%s" % [name, UiStyle.group_digits(upgrade.Held[i]), UiStyle.group_digits(upgrade.Needed[i])])
+	var minutes := "%d/%d min" % [int(upgrade.WorkDoneSeconds / 60.0), int(upgrade.WorkSeconds / 60.0)]
+	_upgrade_text.text = tr("POST_OFFICE_UPGRADE") % [upgrade.ToLevel, ", ".join(parts), minutes]
+	if not upgrade.TownIsReady:
+		_upgrade_text.text += " " + tr("POST_OFFICE_UPGRADE_NEEDS") % tr("SETTLEMENT_TIER_" + upgrade.NeedsLevel)
+	_upgrade.disabled = not upgrade.TownIsReady
 
 
 func _on_make_home_pressed() -> void:
@@ -426,6 +447,20 @@ func _build() -> void:
 	_make_home.pressed.connect(_on_make_home_pressed)
 	home_row.add_child(_make_home)
 	body.add_child(home_row)
+
+	_upgrade_box = UiStyle.vbox(4)
+	_upgrade_text = UiStyle.label("", 12, UiStyle.MUTED)
+	_upgrade_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_upgrade_box.add_child(_upgrade_text)
+	_upgrade = Button.new()
+	_upgrade.text = tr("POST_OFFICE_UPGRADE_WORK")
+	_upgrade.tooltip_text = tr("POST_OFFICE_UPGRADE_WORK_TIP")
+	_upgrade.pressed.connect(func() -> void:
+		if is_open():
+			ConnectionManager.upgrade_office(_postmaster_id))
+	_upgrade_box.add_child(_upgrade)
+	_upgrade_box.visible = false
+	body.add_child(_upgrade_box)
 
 	_tabs = TabContainer.new()
 	_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL

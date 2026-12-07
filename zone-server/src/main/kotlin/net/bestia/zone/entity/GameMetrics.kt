@@ -59,6 +59,9 @@ class GameMetrics(private val registry: MeterRegistry = SimpleMeterRegistry()) {
     /** The fee for gold sent as a post note. */
     POST_NOTE,
 
+    /** Gold paid into raising a player town's post office. */
+    OFFICE_UPGRADE,
+
     /** The coins in mail nobody collected in time. */
     MAIL_LOST,
 
