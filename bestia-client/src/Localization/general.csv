@@ -146,9 +146,11 @@ READABLE_MILESTONE_ARMS_4,{place1} {distance1} · {place2} {distance2} · {place
 READABLE_NAMED_GRAVE,"Here lies {name}, {role}, {born}-{died}."
 READABLE_GRAVE,"Here lies {name}, {born}-{died}."
 READABLE_GRAVE_WORN,The headstone is too worn to read.
+READABLE_FALLEN_REMAINS,"Bones in rotted mail, half sunk into the ground. Somebody fell here long ago, and nobody carried him home."
 READABLE_NAMED_GRAVE_HEADER,Grave stone
 READABLE_GRAVE_HEADER,Grave stone
 READABLE_GRAVE_WORN_HEADER,Grave stone
+READABLE_FALLEN_REMAINS_HEADER,Fallen soldier
 READABLE_SIGNPOST_HEADER,Signpost
 READABLE_MILESTONE_HEADER,Milestone
 READABLE_ALSO_IN_CHAT,Also kept in the chat log
