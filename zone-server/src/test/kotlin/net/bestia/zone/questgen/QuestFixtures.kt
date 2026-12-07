@@ -257,3 +257,32 @@ fun vengeancePlan(avenger: Int, slain: Int, slayer: Int, level: Int = 30): Quest
 
 const val SHADE_SPECIES = 129L
 const val BREAD_ID = 46L
+const val RUBBING_ID = 839L
+
+/** House Varn, which ended with figure 6 and was founded by figure 9: hear of it, rub, bless and lay the rubbing back. */
+fun houseClaimPlan(): QuestPlan {
+  val args = mapOf("house" to TextArg.Name("Varn"))
+  val teller = WorldTarget.townsfolk(42)
+  val tomb = WorldTarget.grave(9)
+  fun step(pattern: String, kind: ObjectiveKind, stage: Int, target: WorldTarget, itemId: Long? = null): QuestPlan.Step {
+    return QuestPlan.Step(
+      pattern,
+      QuestObjective(kind, ObjectiveScope.GUILD, 1, itemId = itemId, stage = stage, target = target, text = TextRef("QUESTGEN_STEP", args)),
+    )
+  }
+
+  return QuestPlan(
+    seed = QuestSeed(QuestSeed.Kind.HOUSE_CLAIM, Actor(ActorType.FIGURE, 6), listOf(Actor(ActorType.CIV, 1)), QuestSeed.Uniqueness.UNIQUE),
+    motif = "house_claim",
+    title = TextRef("QUESTGEN_HOUSE_CLAIM_TITLE", args),
+    startsAt = teller,
+    suggestedLevel = 20,
+    steps = listOf(
+      step("hear_house", ObjectiveKind.TALK, 0, teller),
+      step("rub_founder_tomb", ObjectiveKind.EXAMINE, 1, tomb),
+      step("bless_rubbing", ObjectiveKind.EXAMINE, 2, WorldTarget.idol(2)),
+      step("claim_house", ObjectiveKind.BRING, 3, tomb, itemId = RUBBING_ID),
+    ),
+    score = 1.0,
+  )
+}
