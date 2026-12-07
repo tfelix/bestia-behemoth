@@ -18,6 +18,9 @@ data class FactRef(val subject: Subject, val index: Long, val aspect: Aspect) {
 
     /** The whole of an event or a clue, which has no parts to learn one by one. */
     TALE,
+
+    /** What a world boss is weak against. A master who knows it hits that boss harder. */
+    BANE,
   }
 
   companion object {
