@@ -48,9 +48,11 @@ class GeneratedQuestWorld(
   private val lairs: WorldBossLairService,
   private val freedBosses: FreedWorldBosses,
   private val landmarks: QuestLandmarks,
+  private val stories: List<SeedBindings>,
 ) : QuestWorld {
 
   override fun bindings(slot: BindSlot, seed: QuestSeed): List<Binding> {
+    storyOf(seed)?.let { return it.bindings(slot, seed) }
     when (slot) {
       BindSlot.TOWN_NEED -> return listOfNotNull(townNeedOf(seed))
       BindSlot.NEWS_TELLER -> return listOfNotNull(newsTellerOf(seed))
@@ -89,6 +91,7 @@ class GeneratedQuestWorld(
   }
 
   override fun argsOf(seed: QuestSeed): Map<String, TextArg> {
+    storyOf(seed)?.let { return it.argsOf(seed) }
     heirloomOf(seed)?.let { return heirloomArgsOf(it) }
     if (seed.subject.type == ActorType.MONSTER) {
       val name = ChronicleNames.monsterOf(chronicle(), seed.subject.index) ?: return emptyMap()
@@ -350,6 +353,10 @@ class GeneratedQuestWorld(
     val relicItem = relics.itemIdOf(artifact) ?: return null
 
     return Binding(WorldTarget.settlement(home), at, landmarks.namedPlace(ARG_HOME, home), itemId = relicItem)
+  }
+
+  private fun storyOf(seed: QuestSeed): SeedBindings? {
+    return stories.firstOrNull { seed.kind in it.kinds }
   }
 
   private fun chronicle(): Chronicle {

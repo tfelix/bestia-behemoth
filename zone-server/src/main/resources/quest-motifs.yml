@@ -5,8 +5,9 @@
 # goal    what the chain must give; a chain that cannot reach it is no quest
 # steps   the step patterns of quest-steps.yml the planner may use
 # offer   what the giver speaks about, for the text job; the job adds the lead to the next step
-# decide  optional. Offered only when the step after every choice can be bound in this world.
-#         A choice without `then` ends the quest.
+# decide  optional. Offered only when the steps after every choice can be bound in this world.
+#         `then` is one step or a list of steps done in any order; a choice without it ends the quest.
+#         `required: true` makes the choice the payoff: a world that cannot hold it gets no quest.
 motifs:
   lost_relic:
     seed: LOST_RELIC
@@ -66,3 +67,20 @@ motifs:
     goal: raised:idol
     steps: [raise_idol_stone, raise_idol_goods]
     title: QUESTGEN_IDOL_RESTORE_TITLE
+  vengeance:
+    seed: VENGEANCE
+    goal: knows:slayer
+    steps: [hear_oath, read_slain_grave]
+    title: QUESTGEN_VENGEANCE_TITLE
+    offer: the oath {avenger} swore to avenge {slain}, which nobody ever kept
+    decide:
+      required: true
+      text: QUESTGEN_STEP_DECIDE_VENGEANCE
+      tension: 2
+      choices:
+        avenge:
+          text: QUESTGEN_CHOICE_AVENGE
+          then: slay_shade
+        forgive:
+          text: QUESTGEN_CHOICE_FORGIVE
+          then: [offer_slain_grave, offer_slayer_grave]

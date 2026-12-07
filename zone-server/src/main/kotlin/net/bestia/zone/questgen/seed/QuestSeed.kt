@@ -85,6 +85,12 @@ data class QuestSeed(
 
     /** The fallen idol of a ruined town. The subject is the ruin; the other is the town that keeps its god. */
     IDOL_RESTORE,
+
+    /**
+     * An oath of vengeance nobody kept. The subject is who swore it, the other the one they swore it for. Whoever
+     * avenges or forgives first settles it for the world.
+     */
+    VENGEANCE(isLive = false, endsWithItsCause = true),
   }
 
   enum class Uniqueness {

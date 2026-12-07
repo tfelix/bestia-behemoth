@@ -52,4 +52,19 @@ enum class BindSlot {
 
   /** The fallen idol of the seed's ruin, and the good of its god that raising it takes. */
   IDOL_GOODS,
+
+  /** A house of the avenger's town that tells of the seed's oath. */
+  OATH_TELLER,
+
+  /** The named grave of the one the seed's oath was sworn for. */
+  SLAIN_GRAVE,
+
+  /** The shade of who slew them, on the field they fell on. */
+  SLAYER_SHADE,
+
+  /** That grave again, and what a master lays on it to let the oath go. */
+  SLAIN_OFFERING,
+
+  /** The named grave of who slew them, and what a master lays on it. */
+  SLAYER_OFFERING,
 }

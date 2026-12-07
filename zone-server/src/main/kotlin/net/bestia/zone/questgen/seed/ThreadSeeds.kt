@@ -4,7 +4,10 @@ import net.bestia.worldgen.core.ThreadKind
 import net.bestia.zone.chronicle.LivingChronicle
 import org.springframework.stereotype.Component
 
-/** The stories the history left open, and the ones play opened since: lost artifacts and world bosses at large. */
+/**
+ * The stories the history left open, and the ones play opened since: lost artifacts, world bosses at large and oaths
+ * of vengeance.
+ */
 @Component
 class ThreadSeeds(private val chronicle: LivingChronicle) : QuestSeedSource {
 
@@ -19,6 +22,7 @@ class ThreadSeeds(private val chronicle: LivingChronicle) : QuestSeedSource {
     val SEED_KINDS = mapOf(
       ThreadKind.ARTIFACT_LOST to QuestSeed.Kind.LOST_RELIC,
       ThreadKind.BOSS_AT_LARGE to QuestSeed.Kind.SLAY_BOSS,
+      ThreadKind.VENGEANCE_UNFULFILLED to QuestSeed.Kind.VENGEANCE,
     )
   }
 }
