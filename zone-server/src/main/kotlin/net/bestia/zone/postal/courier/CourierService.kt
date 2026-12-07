@@ -13,6 +13,7 @@ import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.entity.GameMetrics.CoinSource
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.honor.HonorableCitizen
+import net.bestia.zone.identity.ecs.OwnedBestia
 import net.bestia.zone.item.ItemProvenance
 import net.bestia.zone.item.container.InventoryService
 import net.bestia.zone.item.container.ReservedItem
@@ -35,6 +36,7 @@ import net.bestia.zone.postal.persistence.Parcel
 import net.bestia.zone.postal.persistence.ParcelRepository
 import net.bestia.zone.postal.seal.PostalSeal
 import net.bestia.zone.util.EntityId
+import net.bestia.zone.util.PlayerBestiaId
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Service
@@ -73,7 +75,14 @@ class CourierService(
   private val fallenSackDanger = ConcurrentHashMap<Long, Int>()
 
   /** A master at a route board, with what its bag can still take and its level, which caps the roads it takes. */
-  data class Courier(val masterId: Long, val liveEntityId: EntityId, val freeWeight: Int, val level: Int = 1)
+  data class Courier(
+    val masterId: Long,
+    val liveEntityId: EntityId,
+    val freeWeight: Int,
+    val level: Int = 1,
+    /** Set when a bestia carries: the sack goes into its bag and the pay too. */
+    val playerBestiaId: PlayerBestiaId? = null,
+  )
 
   data class BoardLine(
     val parcelId: Long,
@@ -116,7 +125,7 @@ class CourierService(
         return@execute Outcome.Refused(OpError.ROUTE_TOO_DANGEROUS)
       }
 
-      Sacked(sealSack(courier.masterId, wanted, weight))
+      Sacked(sealSack(courier, wanted, weight))
     }
 
     val sack = (taken as? Sacked)?.sack ?: return taken as? Outcome.Refused ?: HAND_MADE
@@ -135,14 +144,14 @@ class CourierService(
 
     val delivered = transactions.execute {
       val carried = parcels.findByCourierMasterIdAndDestinationOffice(courier.masterId, at.settlement)
-        .filter { it.sackInstanceId != null && !it.hasArrived(now) }
+        .filter { it.sackInstanceId != null && it.courierBestiaId == courier.playerBestiaId && !it.hasArrived(now) }
       if (carried.isEmpty()) return@execute null
 
       val sacks = carried.mapNotNull { it.sackInstanceId }.distinct()
-      sacks.forEach { inventoryService.destroyInstance(courier.masterId, it) }
+      sacks.forEach { inventoryService.destroyInstance(courier.masterId, it, courier.playerBestiaId) }
       val pay = carried.sumOf { Freight.courierPay(it.freightFee) }
       carried.forEach { it.deliver(now) }
-      if (pay > 0) inventoryService.grantToMaster(courier.masterId, coinId, pay.toInt())
+      if (pay > 0) inventoryService.grantToOwner(courier.masterId, courier.playerBestiaId, coinId, pay.toInt())
 
       Handed(Delivery(carried.size, pay), sacks)
     } ?: return null
@@ -165,12 +174,14 @@ class CourierService(
 
     val late = transactions.execute {
       parcels.findByCourierMasterIdIsNotNullAndLatestArrivalLessThanEqual(now)
-        .groupBy { it.courierMasterId!! }
-        .map { (courierMasterId, carried) ->
+        .groupBy { it.courierMasterId!! to it.courierBestiaId }
+        .map { (carrier, carried) ->
+          val (courierMasterId, bestiaId) = carrier
           val sacks = carried.mapNotNull { it.sackInstanceId }.distinct()
-          sacks.forEach { inventoryService.destroyInstance(courierMasterId, it) }
-          carried.forEach { it.sackInstanceId = null; it.courierMasterId = null }
-          LateCourier(masters.findByIdOrThrow(courierMasterId).entityId, sacks)
+          sacks.forEach { inventoryService.destroyInstance(courierMasterId, it, bestiaId) }
+          carried.forEach(Parcel::leaveSack)
+          // A bestia that missed the deadline strikes off its master, who answers for it.
+          LateCourier(masters.findByIdOrThrow(courierMasterId).entityId, sacks, bestiaId)
         }
     }.orEmpty()
 
@@ -181,16 +192,16 @@ class CourierService(
    * The sacks of a killed courier fall where it died, still sealed, and the seal starts its return. Nobody carries
    * their parcels until somebody picks a sack up.
    */
-  fun dropSacks(courierMasterId: Long, sacks: List<Long>, fellAt: Vec3L) {
+  fun dropSacks(courierMasterId: Long, sacks: List<Long>, fellAt: Vec3L, bestiaId: PlayerBestiaId? = null) {
     val now = clock.instant()
 
     val fallen = transactions.execute {
       val sackItemId = itemRepository.findByIdentifierOrThrow(MAIL_SACK).id
       sacks.mapNotNull { sackId ->
-        val removed = inventoryService.removeNamedFromOwner(courierMasterId, null, sackItemId, 1, sackId, null)
+        val removed = inventoryService.removeNamedFromOwner(courierMasterId, bestiaId, sackItemId, 1, sackId, null)
         val sack = removed?.instance ?: return@mapNotNull null
         val sacked = parcels.findBySackInstanceId(sackId)
-        sacked.forEach { it.courierMasterId = null }
+        sacked.forEach { it.courierMasterId = null; it.courierBestiaId = null }
         sacked.firstOrNull()?.let { fallenSackDanger[sackId] = dangerOf(it.originOffice, it.destinationOffice) }
         FallenSack(sackItemId, sackId, sack.enchantments(now), sack.heldWeight)
       }
@@ -208,9 +219,12 @@ class CourierService(
 
   /** Whoever picked up a fallen sack carries it now, with the same deadline and the full pay. */
   @Transactional
-  fun takeOver(sackId: Long, courierMasterId: Long) {
+  fun takeOver(sackId: Long, courierMasterId: Long, bestiaId: PlayerBestiaId? = null) {
     fallenSackDanger.remove(sackId)
-    parcels.findBySackInstanceId(sackId).forEach { it.courierMasterId = courierMasterId }
+    parcels.findBySackInstanceId(sackId).forEach {
+      it.courierMasterId = courierMasterId
+      it.courierBestiaId = bestiaId
+    }
   }
 
   /** The danger of a fallen sack's road, so whoever picks it up obeys the board's rules. Safe on the tick. */
@@ -283,10 +297,7 @@ class CourierService(
   /** A fallen sack nobody picked up: its parcels wait at their origin again, due at the same latest arrival. */
   @Transactional
   fun returnToBoard(sackId: Long) {
-    parcels.findBySackInstanceId(sackId).forEach { parcel ->
-      parcel.sackInstanceId = null
-      parcel.courierMasterId = null
-    }
+    parcels.findBySackInstanceId(sackId).forEach(Parcel::leaveSack)
     itemInstances.deleteById(sackId)
   }
 
@@ -297,10 +308,10 @@ class CourierService(
     val heldWeight: Int?,
   )
 
-  private data class LateCourier(val masterEntityId: EntityId, val sacks: List<Long>)
+  private data class LateCourier(val masterEntityId: EntityId, val sacks: List<Long>, val bestiaId: PlayerBestiaId?)
 
   private fun strikeOff(late: LateCourier) {
-    removeFromLiveBag(late.masterEntityId, late.sacks)
+    removeFromLiveBag(late.bestiaId?.let(::bestiaEntityOf) ?: late.masterEntityId, late.sacks)
     val inWorld = world.modify(late.masterEntityId) { id ->
       if (!has(id, StatusEffects::class)) return@modify false
       statusEffects.applyEffect(this, id, StatusEffectId.STRUCK_OFF, level = 1)
@@ -322,16 +333,26 @@ class CourierService(
     }
   }
 
-  private fun sealSack(courierMasterId: Long, wanted: List<Parcel>, weight: Int): ReservedItem {
+  /** The bestia's entity while it is in the world, to take a sack out of its live bag. */
+  private fun bestiaEntityOf(playerBestiaId: PlayerBestiaId): EntityId? {
+    return world.read {
+      var found: EntityId? = null
+      query(OwnedBestia::class).each { id -> if (get<OwnedBestia>().playerBestiaId == playerBestiaId) found = id }
+      found
+    }
+  }
+
+  private fun sealSack(courier: Courier, wanted: List<Parcel>, weight: Int): ReservedItem {
     val template = itemRepository.findByIdentifierOrThrow(MAIL_SACK)
-    val sack = inventoryService.mintInstanceForMaster(courierMasterId, template)
+    val sack = inventoryService.mintInstanceForOwner(courier.masterId, courier.playerBestiaId, template)
     sack.heldWeight = weight
     val seal = ActiveItemEnchantment(ItemEnchantmentId.POSTAL_SEAL, PostalSeal.STRENGTH)
     sack.enchant(seal)
 
     wanted.forEach { parcel ->
       parcel.sackInstanceId = sack.id
-      parcel.courierMasterId = courierMasterId
+      parcel.courierMasterId = courier.masterId
+      parcel.courierBestiaId = courier.playerBestiaId
     }
 
     return ReservedItem(

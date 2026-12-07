@@ -119,7 +119,7 @@ class CourierServiceTest {
     val refused = service.take(courier, ashfen, listOf(1, 2))
 
     assertEquals(Outcome.Refused(OpError.ROUTE_TOO_HEAVY), refused)
-    verify(exactly = 0) { inventory.mintInstanceForMaster(any(), any()) }
+    verify(exactly = 0) { inventory.mintInstanceForOwner(any(), any(), any()) }
   }
 
   @Test
@@ -139,7 +139,7 @@ class CourierServiceTest {
     every { parcels.findLockedById(1) } returns first
     every { parcels.findLockedById(2) } returns second
     val sack = ItemInstance(item = sackTemplate, id = 555L)
-    every { inventory.mintInstanceForMaster(COURIER, sackTemplate) } returns sack
+    every { inventory.mintInstanceForOwner(COURIER, null, sackTemplate) } returns sack
 
     assertNull(service.take(courier, ashfen, listOf(1, 2)))
 
@@ -151,7 +151,7 @@ class CourierServiceTest {
   @Test
   fun `the courier's bag shows the sack's seal at once`() {
     every { parcels.findLockedById(1) } returns parcel(weight = 200)
-    every { inventory.mintInstanceForMaster(COURIER, sackTemplate) } returns ItemInstance(item = sackTemplate, id = 555L)
+    every { inventory.mintInstanceForOwner(COURIER, null, sackTemplate) } returns ItemInstance(item = sackTemplate, id = 555L)
     val bag = Inventory(mutableListOf())
     val live = mockk<World>(relaxed = true) { every { get(courier.liveEntityId, Inventory::class) } returns bag }
     every { world.modify<Any?>(courier.liveEntityId, any()) } answers {
@@ -181,7 +181,7 @@ class CourierServiceTest {
     assertEquals(CourierService.Delivery(parcels = 1, pay = 60), delivery)
     assertTrue(carried.hasArrived(now))
     verify { inventory.destroyInstance(COURIER, 555L) }
-    verify { inventory.grantToMaster(COURIER, COIN, 60) }
+    verify { inventory.grantToOwner(COURIER, null, COIN, 60) }
     verify { reserve.charge(60.0, CoinSource.COURIER) }
   }
 
