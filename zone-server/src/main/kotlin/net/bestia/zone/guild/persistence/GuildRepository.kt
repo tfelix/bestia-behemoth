@@ -28,4 +28,12 @@ interface GuildRepository : JpaRepository<Guild, Long> {
   @Modifying
   @Query("update GuildRank r set r.taxPercent = :maxPercent where r.taxPercent > :maxPercent")
   fun capRankTaxes(@Param("maxPercent") maxPercent: Int): Int
+
+  @Query("select g.name from Guild g where g.houseDynasty = :dynasty")
+  fun findNameOfHeirTo(@Param("dynasty") dynasty: Int): String?
+
+  /** The houses belong to the history of one world. @return how many guilds lost theirs */
+  @Modifying
+  @Query("update Guild g set g.houseDynasty = null, g.houseName = '' where g.houseDynasty is not null")
+  fun forgetHouses(): Int
 }
