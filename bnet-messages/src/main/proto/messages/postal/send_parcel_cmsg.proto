@@ -18,4 +18,7 @@ message SendParcelCMSG {
 
   // Gold sent along as a post note. Alone, without items, it goes by pigeon at once.
   int64 gold = 5;
+
+  // Cash on delivery: the recipient pays it before the first item, and it comes back as a post note.
+  int64 cod_price = 6;
 }

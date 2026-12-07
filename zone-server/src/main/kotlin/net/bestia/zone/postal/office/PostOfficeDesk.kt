@@ -93,7 +93,13 @@ class PostOfficeDesk(
   }
 
   fun send(
-    accountId: AccountId, counter: PostCounter, recipientName: String, lines: List<Line>, coachOnly: Boolean, gold: Long,
+    accountId: AccountId,
+    counter: PostCounter,
+    recipientName: String,
+    lines: List<Line>,
+    coachOnly: Boolean,
+    gold: Long,
+    codPrice: Long,
   ) {
     val office = counter.office ?: return closed(accountId)
     val goods = goodsOf(accountId, lines) ?: return refuse(accountId, OpError.REQUEST_REFUSED)
@@ -101,7 +107,7 @@ class PostOfficeDesk(
     val customer = customerOf(accountId)
 
     jobs.submit(customer.masterId) {
-      when (val outcome = parcels.send(customer, office, recipientName, goods, coachOnly, gold)) {
+      when (val outcome = parcels.send(customer, office, recipientName, goods, coachOnly, gold, codPrice)) {
         is ParcelService.Outcome.Quoted -> out.sendToPlayer(accountId, ParcelSentSMSG(outcome.quote))
         is ParcelService.Outcome.Refused -> refuse(accountId, outcome.code, outcome.args)
       }
