@@ -4,6 +4,9 @@ import net.bestia.bnet.proto.OperationErrorProto.OpError
 import net.bestia.worldgen.core.Domain
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.entity.StaticEntityKind
+import net.bestia.zone.entity.observe.DeedFact
+import net.bestia.zone.entity.observe.DeedObserver
+import net.bestia.zone.entity.observe.WorldTarget
 import net.bestia.zone.entity.ecs.PropPose
 import net.bestia.zone.entity.ecs.StaticVisual
 import net.bestia.zone.geometry.Vec3L
@@ -30,6 +33,7 @@ class IdolPrayerInteraction(
   private val blessings: PatronBlessings,
   private val masters: MasterEntityResolver,
   private val out: OutMessageProcessor,
+  private val deedObservers: List<DeedObserver>,
 ) : PropInteraction {
 
   override val kind = StaticEntityKind.TEMPLE_IDOL
@@ -49,6 +53,8 @@ class IdolPrayerInteraction(
       Outcome.IN_FAVOUR -> IN_FAVOUR_KEY
       Outcome.NO_GOD -> return null
     }
+    // A prayer in a town's temple is a step of some quests, such as the blessing a house's heir asks for.
+    town?.let { prayed -> deedObservers.forEach { it.onDeed(world, DeedFact(actorId, DeedFact.Deed.EXAMINED, WorldTarget.idol(prayed))) } }
     out.sendToPlayer(account, ReadableSMSG(propId, TextRef(key, mapOf(SLOT_DOMAIN to TextArg.Token(PatronTexts.DOMAIN_PREFIX + domain.name)))))
 
     return null

@@ -67,4 +67,19 @@ enum class BindSlot {
 
   /** The named grave of who slew them, and what a master lays on it. */
   SLAYER_OFFERING,
+
+  /** A family that says it comes down from the seed's old house, near the town the house ruled from. */
+  HOUSE_TELLER,
+
+  /** The remains of a soldier whose heirloom bears the house's mark. */
+  HOUSE_HEIRLOOM,
+
+  /** The named grave of the house's founder, to take a rubbing of. */
+  FOUNDER_TOMB,
+
+  /** The idol in the temple of the town the house ruled from, or of the nearest town that keeps the same god. */
+  SEAT_IDOL,
+
+  /** The founder's grave again, and the rubbing a guild lays on it to claim the house. */
+  FOUNDER_RUBBING,
 }

@@ -2062,6 +2062,12 @@ QUESTGEN_CHOICE_FORGIVE,Let the oath go
 QUESTGEN_STEP_SLAY_SHADE,"Face the shade of {slayer} on the field near {near}, where it walks at night."
 QUESTGEN_STEP_OFFER_SLAIN_GRAVE,Lay an offering on the grave of {slain} in the cemetery of {graveyard}.
 QUESTGEN_STEP_OFFER_SLAYER_GRAVE,Lay an offering on the grave of {slayer} in the cemetery of {slayer_graveyard}.
+QUESTGEN_HOUSE_CLAIM_TITLE,The heir of House {house}
+QUESTGEN_STEP_HEAR_HOUSE,Hear in {town} how House {house} ended with {last}.
+QUESTGEN_STEP_SEE_HOUSE_HEIRLOOM,Find the remains near {near} of a soldier who carried the mark of House {house}.
+QUESTGEN_STEP_RUB_FOUNDER_TOMB,Take a rubbing of the headstone at the tomb of {founder} near {graveyard}.
+QUESTGEN_STEP_BLESS_RUBBING,Pray with the rubbing at the idol in the temple of {temple_town}.
+QUESTGEN_STEP_CLAIM_HOUSE,Lay the blessed rubbing on the tomb of {founder} to claim the house for your guild.
 QUEST_LOG_OBJECTIVE,%s %d / %d
 QUEST_LOG_OBJECTIVE_YOURS,(you: %d · you carry %d)
 QUEST_LOG_REWARD,Reward: %s

@@ -14363,3 +14363,17 @@ items:
       A letter sealed with a temple's wax. Its priest asks for help.
 
       Give it to the priest of any other temple.
+
+  # A rubbing a guild member takes of the tomb of an old house's founder, has blessed at the house's temple and
+  # lays back on the tomb to claim the house (`TombRubbings`).
+  - id: 839
+    item-db-name: tomb_rubbing
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    bound: true
+    description: |
+      Charcoal on paper: the arms and the name carved on the tomb of a ruling house's founder.
+
+      Have it blessed at the temple the house kept, then lay it on the tomb.

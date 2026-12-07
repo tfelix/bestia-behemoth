@@ -91,6 +91,12 @@ data class QuestSeed(
      * avenges or forgives first settles it for the world.
      */
     VENGEANCE(isLive = false, endsWithItsCause = true),
+
+    /**
+     * An old ruling house that died out with no heir. The subject is its last ruler, the other the people it ruled.
+     * Guilds race for it: the first one to claim it at its founder's tomb becomes its heir.
+     */
+    HOUSE_CLAIM(isLive = false, endsWithItsCause = true),
   }
 
   enum class Uniqueness {

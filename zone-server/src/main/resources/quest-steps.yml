@@ -8,7 +8,8 @@
 # tension  how tense the step is, 1 to 3; a good chain rises to one peak and then falls
 # text     the template key of the step's line in the quest log; left out for a delivery, which the client words
 # brief    what the step asks of the player, for the text job: it follows "the writer has to ..."; optional
-# scope    PERSONAL (the default): every master does it for itself. SHARED: all masters fill one counter
+# scope    PERSONAL (the default): every master does it for itself. SHARED: all masters fill one counter.
+#          GUILD: a step one member does counts for every guild-mate in the quest
 steps:
   hear_legend:
     kind: TALK
@@ -185,3 +186,47 @@ steps:
     tension: 2
     text: QUESTGEN_STEP_OFFER_SLAYER_GRAVE
     brief: lay an offering on the grave of {slayer} in the cemetery of {slayer_graveyard}
+  hear_house:
+    kind: TALK
+    binds: HOUSE_TELLER
+    gives: [knows:house, knows:founder]
+    tension: 1
+    text: QUESTGEN_STEP_HEAR_HOUSE
+    brief: hear in {town} from a family that claims the blood of House {house} how it ended with {last}
+    scope: GUILD
+  see_house_heirloom:
+    kind: EXAMINE
+    binds: HOUSE_HEIRLOOM
+    needs: [knows:house]
+    gives: [knows:founder]
+    tension: 2
+    text: QUESTGEN_STEP_SEE_HOUSE_HEIRLOOM
+    brief: find the remains of a soldier near {near} who carried the mark of House {house}
+    scope: GUILD
+  rub_founder_tomb:
+    kind: EXAMINE
+    binds: FOUNDER_TOMB
+    needs: [knows:founder]
+    gives: [holds:rubbing]
+    tension: 3
+    text: QUESTGEN_STEP_RUB_FOUNDER_TOMB
+    brief: take a rubbing of the headstone at the tomb of {founder}, who founded the house, near {graveyard}
+    scope: GUILD
+  bless_rubbing:
+    kind: EXAMINE
+    binds: SEAT_IDOL
+    needs: [holds:rubbing]
+    gives: [blessed:rubbing]
+    tension: 2
+    text: QUESTGEN_STEP_BLESS_RUBBING
+    brief: pray with the rubbing at the idol in the temple of {temple_town}, whose god the house kept
+    scope: GUILD
+  claim_house:
+    kind: BRING
+    binds: FOUNDER_RUBBING
+    needs: [blessed:rubbing]
+    gives: [claimed:house]
+    tension: 1
+    text: QUESTGEN_STEP_CLAIM_HOUSE
+    brief: lay the blessed rubbing on the tomb of {founder} to claim the house for your guild
+    scope: GUILD
