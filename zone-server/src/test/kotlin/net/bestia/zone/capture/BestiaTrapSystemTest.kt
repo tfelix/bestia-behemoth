@@ -66,6 +66,8 @@ class BestiaTrapSystemTest {
     skillIds = mockk(relaxed = true),
     statusEffects = statusEffects,
     lairs = lairs,
+    freedBosses = mockk { every { isFreed(any(), any()) } returns false },
+    fates = mockk(relaxed = true),
     random = random,
   )
   private val world = testWorld(systems = listOf(sut))

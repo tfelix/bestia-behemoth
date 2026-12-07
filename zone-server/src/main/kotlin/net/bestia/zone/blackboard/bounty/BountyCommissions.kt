@@ -38,6 +38,7 @@ import net.bestia.zone.quest.QuestStatus
 import net.bestia.zone.text.TextArg
 import net.bestia.zone.text.TextRef
 import net.bestia.zone.util.EntityId
+import net.bestia.zone.worldboss.FreedWorldBosses
 import net.bestia.zone.worldboss.WorldBossLairService
 import org.springframework.stereotype.Service
 import org.springframework.transaction.support.TransactionTemplate
@@ -58,6 +59,7 @@ class BountyCommissions(
   private val species: BestiaCatalogue,
   private val assigned: AssignedCommissions,
   private val lairs: WorldBossLairService,
+  private val freedBosses: FreedWorldBosses,
   private val world: WorldView,
   private val masterRepository: MasterRepository,
   private val masters: MasterEntityResolver,
@@ -67,15 +69,20 @@ class BountyCommissions(
   private val clock: Clock = Clock.systemUTC(),
 ) {
 
-  /** A world boss the viewer may put a bounty on: one it has seen, still alive in its lair. */
+  /**
+   * A world boss the viewer may put a bounty on: one it has seen, still alive in its lair or walking free since its
+   * seal broke. A freed boss has no lair, so [featureId] is its board id there, see [FreedWorldBosses].
+   */
   data class KnownLair(val featureId: Long, val speciesId: Long, val x: Long, val y: Long)
 
   fun knownLairs(masterId: Long): List<KnownLair> {
-    val standing = world.read { lairs.lairs.filterNot { lairs.isSlain(it.identity.featureId) } }
+    val (inLairs, free) = world.read {
+      lairs.lairs.filterNot { lairs.isSlain(it.identity.featureId) } to freedBosses.standing(this)
+    }
+    val known = inLairs.map { KnownLair(it.identity.featureId, it.bestiaId, it.position.x, it.position.y) } +
+      free.map { KnownLair(it.boardId, it.speciesId, it.at.x, it.at.y) }
 
-    return standing
-      .filter { compendium.hasSeen(masterId, it.bestiaId) }
-      .map { KnownLair(it.identity.featureId, it.bestiaId, it.position.x, it.position.y) }
+    return known.filter { compendium.hasSeen(masterId, it.speciesId) }
   }
 
   fun postLair(visit: BoardVisit, request: BlackboardRequest.PostLairBounty): OpError? {
