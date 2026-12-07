@@ -324,6 +324,8 @@ HISTORY_VENGEANCE_SWORN_2,"Around {year} {figure} took an oath against the {civ}
 HISTORY_VENGEANCE_FULFILLED_ASK,Did anyone ever take revenge on the {civ}?
 HISTORY_VENGEANCE_FULFILLED_1,"{figure} had their revenge on the {civ} {era}, around {year}."
 HISTORY_VENGEANCE_FULFILLED_2,"{figure} swore an oath against the {civ} and kept it. That was in {year}."
+HISTORY_VENGEANCE_FORGIVEN_ASK,Was the oath against the {civ} ever laid down?
+HISTORY_VENGEANCE_FORGIVEN_1,"{figure} never had their revenge on the {civ}. In {year} somebody laid offerings on both graves, and the oath was let go."
 HISTORY_BETRAYAL_ASK,How did {place} fall to the {civ}?
 HISTORY_BETRAYAL_1,"{figure} opened the gates of {place} to the {civ} {era}. The {foe} have not forgiven it."
 HISTORY_BETRAYAL_2,"Betrayal. Around {year} {figure} let the {civ} into {place} without a fight."

@@ -433,7 +433,10 @@ enum class EventKind(
   ARTIFACT_PLUNDERED(60),
 
   /** A people seals a kept artifact into a monument it raises. */
-  ARTIFACT_SEALED(55);
+  ARTIFACT_SEALED(55),
+
+  /** An oath of vengeance given up in play: a master laid offerings at both graves. The history never forgives. */
+  VENGEANCE_FORGIVEN(55);
 
   companion object {
 
