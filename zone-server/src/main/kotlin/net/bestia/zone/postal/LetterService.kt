@@ -140,7 +140,7 @@ class LetterService(
     /** In gold. Enough that nobody fills a mailbox with spam. */
     const val POSTAGE = 1
 
-    val KEPT_FOR: Duration = Duration.ofDays(30)
+    val KEPT_FOR: Duration = Duration.ofDays(10)
 
     /** A pigeon finds a full mailbox and turns back. Keeps one master from being buried in letters. */
     const val MAX_LETTERS = 100

@@ -10,7 +10,10 @@ import net.bestia.zone.ecs.core.World
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.economy.CommodityItems
 import net.bestia.zone.economy.WorldReserve
+import net.bestia.zone.entity.GameMetrics.CoinSource
 import net.bestia.zone.item.container.InventoryService
+import net.bestia.zone.item.persistence.Item
+import net.bestia.zone.item.persistence.ItemContainer
 import net.bestia.zone.postal.office.PostOffices
 import net.bestia.zone.postal.parcel.ParcelService.Outcome
 import net.bestia.zone.postal.persistence.Parcel
@@ -23,10 +26,12 @@ import org.springframework.transaction.support.TransactionTemplate
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
+import java.util.Optional
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertTrue
 
-/** The parcel rules that do not need a world: weight, timing, and where a parcel may be collected. */
+/** The parcel rules that do not need a world: weight, timing, where a parcel may be collected, and expiry. */
 class ParcelServiceTest {
 
   private val now = Instant.parse("2026-11-05T12:00:00Z")
@@ -36,6 +41,7 @@ class ParcelServiceTest {
   private val offices = mockk<PostOffices>()
   private val roads = mockk<RoadDistance>()
   private val inventory = mockk<InventoryService>(relaxed = true)
+  private val reserve = mockk<WorldReserve>(relaxed = true)
   private val world = mockk<WorldView>().also { view ->
     every { view.read<Any?>(any()) } answers { firstArg<World.() -> Any?>().invoke(mockk()) }
   }
@@ -47,7 +53,7 @@ class ParcelServiceTest {
 
   private val service = ParcelService(
     parcels, masters, offices, roads, inventory, mockk<CommodityItems> { every { coinItemId() } returns COIN },
-    world, mockk<WorldReserve>(relaxed = true), mockk<ApplicationEventPublisher>(relaxed = true), transactions,
+    world, reserve, mockk<ApplicationEventPublisher>(relaxed = true), transactions,
     Clock.fixed(now, ZoneOffset.UTC),
   )
 
@@ -63,6 +69,14 @@ class ParcelServiceTest {
     every { offices.homeOf(2, "Ironhill") } returns 2
     every { offices.officeOf(any()) } answers { PostOffices.Office(firstArg(), "Office ${firstArg<Int>()}", 2) }
     every { roads.km(1, 2) } returns 20.0
+    every { masters.findById(SENDER) } returns Optional.of(mockk<Master> {
+      every { id } returns SENDER
+      every { homePostOffice } returns 9
+      every { homeSettlementName } returns "Ashfen"
+    })
+    every { masters.findById(GONE) } returns Optional.empty()
+    every { offices.homeOf(9, "Ashfen") } returns 9
+    every { roads.km(1, 9) } returns 5.0
   }
 
   private fun goods(weight: Int, amount: Int = 1) = listOf(ParcelService.Goods(APPLE, 0L, amount, weight, null))
@@ -112,9 +126,71 @@ class ParcelServiceTest {
     verify(exactly = 0) { inventory.moveFromEscrow(any(), any()) }
   }
 
-  private fun parcel(latestArrival: Instant, destination: Int = 1): Parcel {
+  @Test
+  fun `an uncollected parcel goes back to its sender after ten days`() {
+    val parcel = expiring(sender = SENDER)
+
+    service.expireUncollected()
+
+    assertEquals(SENDER, parcel.recipientMasterId)
+    assertEquals(9, parcel.destinationOffice)
+    assertTrue(parcel.returning)
+    verify(exactly = 0) { parcels.delete(any()) }
+  }
+
+  @Test
+  fun `mail the post sent is lost after ten days and its coins go back to the reserve`() {
+    val parcel = expiring(sender = Parcel.FROM_THE_POST)
+    every { inventory.destroyEscrow(parcel.container) } returns listOf(coins(250))
+
+    service.expireUncollected()
+
+    verify { parcels.delete(parcel) }
+    verify { reserve.charge(-250.0, CoinSource.MAIL_LOST) }
+  }
+
+  @Test
+  fun `a returned parcel left again is lost`() {
+    val parcel = expiring(sender = SENDER).also { it.returning = true }
+
+    service.expireUncollected()
+
+    verify { inventory.destroyEscrow(parcel.container) }
+    verify { parcels.delete(parcel) }
+  }
+
+  @Test
+  fun `a parcel whose sender is gone is lost instead of going back`() {
+    val parcel = expiring(sender = GONE)
+
+    service.expireUncollected()
+
+    verify { parcels.delete(parcel) }
+  }
+
+  @Test
+  fun `mail the post sent cannot be refused`() {
+    every { parcels.findLockedById(7) } returns parcel(latestArrival = now, sender = Parcel.FROM_THE_POST)
+
+    val refusal = service.refuse(ParcelService.Customer(RECIPIENT, 99L), 7)
+
+    assertEquals(OpError.REQUEST_REFUSED, refusal?.code)
+  }
+
+  private fun expiring(sender: Long): Parcel {
+    val parcel = parcel(latestArrival = now.minus(ParcelService.KEPT_FOR).minusSeconds(1), sender = sender)
+    every { parcels.findBySackInstanceIdIsNullAndLatestArrivalLessThan(now.minus(ParcelService.KEPT_FOR)) } returns
+      listOf(parcel)
+    every { parcels.findLockedById(parcel.id) } returns parcel
+
+    return parcel
+  }
+
+  private fun coins(amount: Int) = ItemContainer.DetachedItem(mockk<Item> { every { id } returns COIN }, amount, null)
+
+  private fun parcel(latestArrival: Instant, destination: Int = 1, sender: Long = SENDER): Parcel {
     return Parcel(
-      senderMasterId = 3, senderName = "Torvald", recipientMasterId = RECIPIENT, originOffice = 9,
+      senderMasterId = sender, senderName = "Torvald", recipientMasterId = RECIPIENT, originOffice = 9,
       destinationOffice = destination, weightUnits = 100, freightFee = 10, coachOnly = false, sentAt = now,
       latestArrival = latestArrival,
     )
@@ -124,5 +200,7 @@ class ParcelServiceTest {
     const val COIN = 43L
     const val APPLE = 4L
     const val RECIPIENT = 10L
+    const val SENDER = 3L
+    const val GONE = 4L
   }
 }
