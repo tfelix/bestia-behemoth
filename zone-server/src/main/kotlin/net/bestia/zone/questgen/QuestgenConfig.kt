@@ -42,6 +42,9 @@ data class QuestgenConfig(
   /** What a master lays on each grave to let an oath of vengeance go. */
   val graveOffering: String = "bread",
 
+  /** What a guild member takes from the tomb of an old house's founder, has blessed and lays back to claim it. */
+  val tombRubbing: String = "tomb_rubbing",
+
   /** A slayer's shade counts as slain only this close to where its foe fell, so it cannot be lured to a town. */
   val shadeFieldRadiusMetres: Double = 80.0,
 

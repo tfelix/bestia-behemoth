@@ -6,7 +6,7 @@ package net.bestia.zone.entity.observe
  */
 data class WorldTarget(val kind: Kind, val key: String) {
 
-  enum class Kind { PROP, POI, TOWNSFOLK, GRAVE, CACHE, SETTLEMENT, ENVOY, TEMPLE, LAIR, MASTER, REMAINS, SEAL, SHADE }
+  enum class Kind { PROP, POI, TOWNSFOLK, GRAVE, CACHE, SETTLEMENT, ENVOY, TEMPLE, LAIR, MASTER, REMAINS, SEAL, SHADE, IDOL }
 
   companion object {
 
@@ -46,6 +46,11 @@ data class WorldTarget(val kind: Kind, val key: String) {
     }
 
     /** The shade of who slew a figure, on the field they fell on, by the fallen figure's index. */
+    /** The idol in the temple of a town. */
+    fun idol(settlement: Int): WorldTarget {
+      return WorldTarget(Kind.IDOL, settlement.toString())
+    }
+
     fun shade(slain: Int): WorldTarget {
       return WorldTarget(Kind.SHADE, slain.toString())
     }
