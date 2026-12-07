@@ -57,10 +57,16 @@ class QuestServiceTest {
   @Autowired
   private lateinit var published: ApplicationEvents
 
+  @Autowired
+  private lateinit var crews: QuestCrews
+
   // Far above any master the scenario fixture creates: this slice keeps master ids without a foreign key.
   private val poster = 9_100_001L
   private val alice = 9_100_002L
   private val bob = 9_100_003L
+  private val carol = 9_100_004L
+  private val dave = 9_100_005L
+  private val guildOf = mapOf(alice to 1L, bob to 1L, carol to 2L)
 
   @AfterEach
   fun deleteQuests() {
@@ -159,7 +165,7 @@ class QuestServiceTest {
     val later = Clock.fixed(Instant.now().plus(config.endedKeptFor).plus(Duration.ofMinutes(1)), ZoneOffset.UTC)
     // Built by hand for its clock, so it has no transactional proxy of its own.
     TransactionTemplate(transactionManager).executeWithoutResult {
-      QuestService(quests, entries, events, config, live, later).deleteLongEnded()
+      QuestService(quests, entries, events, config, live, crews, later).deleteLongEnded()
     }
 
     assertFalse(quests.existsById(ended))
@@ -389,6 +395,55 @@ class QuestServiceTest {
         ),
       ),
     )
+  }
+
+  @Test
+  fun `a guild objective counted for one member counts for every guild-mate on the quest, and for nobody else`() {
+    val questId = service.create(guildDraft()).id
+    listOf(alice, bob, carol).forEach { assertNull(withGuilds { accept(it, questId) }) }
+
+    withGuilds { recordPersonal(alice, questId, 0, 1) }
+
+    assertEquals(1, service.viewFor(bob, questId)!!.stage, "bob is alice's guild-mate")
+    assertEquals(listOf(BEAR), service.trackedFor(bob).kills.map { it.speciesId })
+    assertEquals(0, service.viewFor(carol, questId)!!.stage, "carol is in another guild")
+  }
+
+  @Test
+  fun `a member who joins later starts with what its guild did`() {
+    val questId = service.create(guildDraft()).id
+    withGuilds { accept(alice, questId) }
+    withGuilds { recordPersonal(alice, questId, 0, 1) }
+    withGuilds { recordPersonal(alice, questId, 1, 1) }
+
+    withGuilds { accept(bob, questId) }
+
+    val bear = service.trackedFor(bob).kills.single()
+    assertEquals(1 to 1, bear.objectiveIndex to bear.count)
+  }
+
+  @Test
+  fun `only a master in a guild may accept a quest with guild objectives`() {
+    val questId = service.create(guildDraft()).id
+
+    assertEquals(OpError.GUILD_NOT_A_MEMBER, withGuilds { accept(dave, questId) })
+  }
+
+  /** Built by hand, so masters are in guilds without guilds in the database. It has no transactional proxy. */
+  private fun <T> withGuilds(work: QuestService.() -> T): T {
+    val guildQuests = QuestService(quests, entries, events, config, live, QuestCrews { guildOf[it] })
+
+    @Suppress("UNCHECKED_CAST")
+    return TransactionTemplate(transactionManager).execute { guildQuests.work() } as T
+  }
+
+  private fun guildDraft(): QuestDraft {
+    val askTheKeeper = QuestObjective(
+      ObjectiveKind.TALK, ObjectiveScope.GUILD, 1, target = TEMPLE_KEEPER, text = TextRef("QUEST_TALK", emptyMap()),
+    )
+    val slayTheBears = QuestObjective(ObjectiveKind.KILL, ObjectiveScope.GUILD, 2, speciesId = BEAR, stage = 1)
+
+    return killDraft(required = 1).copy(objectives = listOf(askTheKeeper, slayTheBears))
   }
 
   private fun stagedKillDraft(): QuestDraft {
