@@ -86,8 +86,8 @@ class QuestPlanningTest {
   }
 
   @Test
-  fun `every open oath and every house without heir has a race or a reason why not`() {
-    for (kind in listOf(QuestSeed.Kind.VENGEANCE, QuestSeed.Kind.HOUSE_CLAIM)) {
+  fun `every open oath, house without heir and hunted cult has a race or a reason why not`() {
+    for (kind in listOf(QuestSeed.Kind.VENGEANCE, QuestSeed.Kind.HOUSE_CLAIM, QuestSeed.Kind.CULT)) {
       val open = seeds.seeds().filter { it.kind == kind }.toSet()
       val planned = plans.findAll().map { it.plan }.filter { it.seed.kind == kind }
       val unplannable = planning.planNewSeeds().unplannable.filterKeys { it.kind == kind }

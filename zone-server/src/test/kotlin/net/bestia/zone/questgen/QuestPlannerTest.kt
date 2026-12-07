@@ -278,6 +278,28 @@ class QuestPlannerTest {
     assertEquals(listOf("hear_house", "rub_founder_tomb", "bless_rubbing", "claim_house"), plan.steps.map { it.pattern })
   }
 
+  @Test
+  fun `the faithful of a hunted cult are found by its sign, then sheltered or given away`() {
+    addCult()
+
+    val plan = assertNotNull(planner.plan(CULT).plan)
+
+    assertEquals(
+      listOf("hear_cult", "find_cult_sign", "meet_faithful", "decide", "shelter_faithful", "expose_cult"),
+      plan.steps.map { it.pattern },
+    )
+    assertEquals(listOf("shelter", "expose"), plan.steps.drop(4).map { it.objective.afterChoice })
+    assertEquals(WorldTarget.townsfolk(43), plan.steps[4].objective.target, "the sheltered family hears it from the master")
+    QuestDraft(QuestOrigin.WORLD, plan.title, plan.suggestedLevel, Instant.MAX, plan.steps.map { it.objective }, rewards = emptyList())
+  }
+
+  private fun addCult() {
+    world.add(BindSlot.CULT_TELLER, Binding(WorldTarget.townsfolk(42), Vec2d(0.0, 0.0)))
+    world.add(BindSlot.CULT_SANCTUARY, Binding(WorldTarget.sanctuary(2), Vec2d(500.0, 0.0), teaches = listOf(FactRef(FactRef.Subject.CULT, 2, FactRef.Aspect.TALE))))
+    world.add(BindSlot.CULT_FAITHFUL, Binding(WorldTarget.townsfolk(43), Vec2d(700.0, 0.0)))
+    world.add(BindSlot.CULT_ACCUSER, Binding(WorldTarget.townsfolk(44), Vec2d(900.0, 0.0)))
+  }
+
   private fun addHouse() {
     val founderName = FactRef(FactRef.Subject.FIGURE, 9, FactRef.Aspect.NAME)
     world.add(BindSlot.HOUSE_TELLER, Binding(WorldTarget.townsfolk(42), Vec2d(0.0, 0.0), teaches = listOf(FactRef(FactRef.Subject.FIGURE, 6, FactRef.Aspect.FATE))))
@@ -369,6 +391,7 @@ class QuestPlannerTest {
     const val WYRM_SPECIES = 70L
     const val BREAD = 46L
     const val RUBBING = 839L
+    val CULT = QuestSeed(QuestSeed.Kind.CULT, Actor(ActorType.CULT, 2), listOf(Actor(ActorType.CIV, 1)), QuestSeed.Uniqueness.UNIQUE)
     val HOUSE = QuestSeed(
       QuestSeed.Kind.HOUSE_CLAIM, Actor(ActorType.FIGURE, 6), listOf(Actor(ActorType.CIV, 1)), QuestSeed.Uniqueness.UNIQUE,
     )

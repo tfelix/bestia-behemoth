@@ -6,6 +6,7 @@ import net.bestia.worldgen.civ.SettlementChannels
 import net.bestia.worldgen.core.Chronicle
 import net.bestia.worldgen.core.ChunkPos
 import net.bestia.worldgen.core.CultKind
+import net.bestia.worldgen.core.Domain
 import net.bestia.worldgen.core.GenRng
 import net.bestia.worldgen.history.SiteChannels
 import net.bestia.worldgen.vector.Aabb
@@ -155,7 +156,7 @@ class TempleFurnishings(
       ?.attribute(SiteChannels.CULT)?.toInt()
   }
 
-  /** A god's cult raises its god's idol, a beast cult the beast in stone; the star cults raise no figure. */
+  /** A god's cult raises its god's idol, a beast cult the beast in stone, a star cult an idol of the sky. */
   private fun sanctuaryOf(marker: PointMarker): WorldObjectSite? {
     val chronicle = chronicle()
     val cult = chronicle.cults.getOrNull(marker.attribute(SiteChannels.CULT).toInt()) ?: return null
@@ -164,7 +165,7 @@ class TempleFurnishings(
     return when (cult.kind) {
       CultKind.DEITY -> chronicle.deities.getOrNull(cult.deity)?.let { siteOf(StaticEntityKind.TEMPLE_IDOL, at, it.domain.ordinal, 0f) }
       CultKind.BEAST -> cult.beast?.let { siteOf(StaticEntityKind.SACRED_STATUE, at, it.ordinal, 0f) }
-      CultKind.STAR -> null
+      CultKind.STAR -> siteOf(StaticEntityKind.TEMPLE_IDOL, at, Domain.SKY.ordinal, 0f)
     }
   }
 
