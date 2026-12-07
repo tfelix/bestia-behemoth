@@ -463,6 +463,26 @@ class GuildService(
       throw GuildRequestRefused("master ${actor.master.id} may not set the emblem of guild ${guild.id}")
     }
 
+    bearEmblem(guild, emblem)
+    log.record(guild, GuildLogKind.EMBLEM_CHANGED, actor.master.name)
+
+    return guild.id
+  }
+
+  /**
+   * Makes the guild the heir of a ruling house of the history: it carries the house's name, and the house's arms
+   * become its emblem.
+   */
+  @Transactional
+  fun becomeHeirOf(guildId: Long, dynasty: Int, houseName: String, nameSeed: Long) {
+    val guild = guildRepository.findByIdForUpdate(guildId) ?: throw NotInGuildException()
+
+    guild.houseDynasty = dynasty
+    guild.houseName = houseName
+    bearEmblem(guild, HouseSigils.of(nameSeed))
+  }
+
+  private fun bearEmblem(guild: Guild, emblem: EmblemImage.Clean) {
     val stored = emblemRepository.findByIdOrNull(guild.id)
     if (stored == null) {
       emblemRepository.save(GuildEmblem(guild.id, emblem.hash, emblem.png))
@@ -472,9 +492,6 @@ class GuildService(
     }
     guild.emblemHash = emblem.hash
     guild.members.forEach { refreshMembership(it) }
-    log.record(guild, GuildLogKind.EMBLEM_CHANGED, actor.master.name)
-
-    return guild.id
   }
 
   /** The leader spends a skill point on the guild skill [skillId]. @return the guild */
