@@ -28,6 +28,7 @@ acts:
   KEEP_CUSTOM: { global: 0, local: 2 }
   BREAK_CUSTOM: { global: 0, local: -5 }
   WIN_FEAST_CONTEST: { global: 1, local: 15 }
+  TRADE_WITH_CULT: { global: 0, local: -10 }
 
 # Inside a ward stone's field every act counts without a witness.
 protected-zone:
