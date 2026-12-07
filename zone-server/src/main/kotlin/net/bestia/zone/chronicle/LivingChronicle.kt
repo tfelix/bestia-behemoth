@@ -6,6 +6,7 @@ import net.bestia.worldgen.core.ArtifactRecord
 import net.bestia.worldgen.core.Chronicle
 import net.bestia.worldgen.core.EventKind
 import net.bestia.worldgen.core.ThreadKind
+import net.bestia.worldgen.core.ThreadRecord
 import net.bestia.worldgen.vector.Vec2d
 import net.bestia.zone.chronicle.persistence.WorldFact
 import net.bestia.zone.chronicle.persistence.WorldFactRepository
@@ -70,15 +71,27 @@ class LivingChronicle(
 
     val lastFate = facts.findAllBySubjectTypeOrderById(ActorType.MONSTER).associateBy { it.subjectIndex }
 
+    val settlingFacts = chronicle.threads.filter { it.kind in SETTLED_BY }.map { it.actors.first().type }.toSet()
+      .associateWith { facts.findAllBySubjectTypeOrderById(it) }
+
     val untouched = chronicle.threads
       .filterNot { it.kind in ARTIFACT_THREADS && it.actors.first().index in lastMove }
       .filterNot { it.kind in BOSS_THREADS && it.actors.first().index in lastFate }
+      .filterNot { isSettled(it, settlingFacts) }
       .map { LivingThread(it.kind, it.actors, sinceEvent = it.since) }
     val lostAgain = lastMove.values.mapNotNull { move -> lostAgain(move) }
     val reopened = lastMove.values.mapNotNull { move -> awayFromHome(chronicle, move) }
     val bosses = lastFate.values.mapNotNull { fate -> bossAfter(chronicle, fate) }
 
     return untouched + lostAgain + reopened + bosses
+  }
+
+  /** A story play can end once for good, such as an oath, is over when a fact about its subject ends it. */
+  private fun isSettled(thread: ThreadRecord, settlingFacts: Map<ActorType, List<WorldFact>>): Boolean {
+    val endings = SETTLED_BY[thread.kind] ?: return false
+    val subject = thread.actors.first()
+
+    return settlingFacts[subject.type].orEmpty().any { it.kind in endings && it.subjectIndex == subject.index }
   }
 
   /**
@@ -151,6 +164,11 @@ class LivingChronicle(
     val ARTIFACT_THREADS = setOf(ThreadKind.ARTIFACT_LOST, ThreadKind.ARTIFACT_AWAY)
 
     val BOSS_THREADS = setOf(ThreadKind.BOSS_SEALED, ThreadKind.BOSS_AT_LARGE)
+
+    /** The facts that end a story for good, written about the story's first actor. */
+    val SETTLED_BY = mapOf(
+      ThreadKind.VENGEANCE_UNFULFILLED to setOf(EventKind.VENGEANCE_FULFILLED, EventKind.VENGEANCE_FORGIVEN),
+    )
 
     /** Dug up, or carried out of the temple box of a town that kept it. */
     val TAKEN_BY_A_MASTER = setOf(EventKind.ARTIFACT_TAKEN, EventKind.ARTIFACT_PLUNDERED)

@@ -2052,6 +2052,15 @@ QUESTGEN_SLAY_BOSS_OFFER,"{monster} still lives out there. My house has always s
 QUESTGEN_SLAY_BOSS_ACCEPT,I will end it. (Lv. {level})
 QUESTGEN_SLAY_BOSS_ACCEPTED,"Then strike where it is weak. Others will try too, and only one band will come back with the honour."
 QUESTGEN_SLAY_BOSS_DONE,"You were there when {monster} fell. This town will tell of it for a long time."
+QUESTGEN_VENGEANCE_TITLE,The oath for {slain}
+QUESTGEN_STEP_HEAR_OATH,Hear in {town} of the oath {avenger} swore for {slain}.
+QUESTGEN_STEP_READ_SLAIN_GRAVE,"Read the grave of {slain} in the cemetery of {graveyard}, to learn who slew them."
+QUESTGEN_STEP_DECIDE_VENGEANCE,Decide what becomes of the oath for {slain}.
+QUESTGEN_CHOICE_AVENGE,Avenge {slain}
+QUESTGEN_CHOICE_FORGIVE,Let the oath go
+QUESTGEN_STEP_SLAY_SHADE,"Face the shade of {slayer} on the field near {near}, where it walks at night."
+QUESTGEN_STEP_OFFER_SLAIN_GRAVE,Lay an offering on the grave of {slain} in the cemetery of {graveyard}.
+QUESTGEN_STEP_OFFER_SLAYER_GRAVE,Lay an offering on the grave of {slayer} in the cemetery of {slayer_graveyard}.
 QUEST_LOG_OBJECTIVE,%s %d / %d
 QUEST_LOG_OBJECTIVE_YOURS,(you: %d · you carry %d)
 QUEST_LOG_REWARD,Reward: %s

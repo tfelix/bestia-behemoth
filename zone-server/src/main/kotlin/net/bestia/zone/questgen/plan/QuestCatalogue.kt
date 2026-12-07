@@ -1,5 +1,6 @@
 package net.bestia.zone.questgen.plan
 
+import com.fasterxml.jackson.annotation.JsonFormat
 import com.fasterxml.jackson.databind.json.JsonMapper
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory
 import com.fasterxml.jackson.module.kotlin.kotlinModule
@@ -44,10 +45,11 @@ class QuestCatalogue {
     val decide: Decide?,
   )
 
-  data class Decide(val text: String, val tension: Int, val choices: List<Choice>)
+  /** @param required true when the choice is the quest's payoff: a world that cannot hold it gets no quest. */
+  data class Decide(val text: String, val tension: Int, val choices: List<Choice>, val required: Boolean)
 
-  /** [then] is the step that follows the choice; null ends the quest. */
-  data class Choice(val id: String, val text: String, val then: StepPattern?)
+  /** [then] are the steps that follow the choice, all at once; none ends the quest. */
+  data class Choice(val id: String, val text: String, val then: List<StepPattern>)
 
   private var motifBySeed: Map<QuestSeed.Kind, Motif> = emptyMap()
 
@@ -62,7 +64,7 @@ class QuestCatalogue {
   /** A step pattern by its id, among the steps of every motif and of every choice. */
   fun step(id: String): StepPattern? {
     return motifBySeed.values
-      .flatMap { motif -> motif.steps + motif.decide?.choices.orEmpty().mapNotNull { it.then } }
+      .flatMap { motif -> motif.steps + motif.decide?.choices.orEmpty().flatMap { it.then } }
       .firstOrNull { it.id == id }
   }
 
@@ -83,7 +85,8 @@ class QuestCatalogue {
       .map { (id, dto) ->
         val decide = dto.decide?.let { decide ->
           require(decide.choices.size >= 2) { "$MOTIFS: '$id' offers fewer than two choices, so nothing is decided" }
-          Decide(decide.text, decide.tension, decide.choices.map { (choice, c) -> Choice(choice, c.text, c.then?.let { stepOf(id, it) }) })
+          val choices = decide.choices.map { (choice, c) -> Choice(choice, c.text, c.then.map { stepOf(id, it) }) }
+          Decide(decide.text, decide.tension, choices, decide.required)
         }
         val motif = Motif(id, dto.seed, dto.goal, dto.steps.map { stepOf(id, it) }, dto.title, dto.offer, decide)
         require(motif.steps.any { motif.goal in it.gives }) { "$MOTIFS: no step of '$id' gives its goal '${motif.goal}'" }
@@ -116,9 +119,13 @@ class QuestCatalogue {
     val decide: DecideDto? = null,
   )
 
-  private class DecideDto(val text: String, val tension: Int, val choices: Map<String, ChoiceDto>)
+  private class DecideDto(val text: String, val tension: Int, val choices: Map<String, ChoiceDto>, val required: Boolean = false)
 
-  private class ChoiceDto(val text: String, val then: String? = null)
+  /** One step or a list of them may follow a choice. */
+  private class ChoiceDto(
+    val text: String,
+    @JsonFormat(with = [JsonFormat.Feature.ACCEPT_SINGLE_VALUE_AS_ARRAY]) val then: List<String> = emptyList(),
+  )
 
   private companion object {
     const val STEPS = "quest-steps.yml"
