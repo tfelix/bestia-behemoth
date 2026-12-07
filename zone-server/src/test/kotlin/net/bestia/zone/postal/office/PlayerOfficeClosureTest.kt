@@ -11,7 +11,11 @@ import net.bestia.zone.persistence.AsyncJobExecutor
 import net.bestia.zone.postal.LetterService
 import net.bestia.zone.postal.persistence.Parcel
 import net.bestia.zone.postal.persistence.ParcelRepository
+import net.bestia.zone.entity.StaticEntityKind
+import net.bestia.zone.prop.PlayerStructureDestroyedEvent
+import net.bestia.zone.settlement.Town
 import net.bestia.zone.settlement.TownFellEvent
+import net.bestia.zone.settlement.TownRegistry
 import org.junit.jupiter.api.Test
 import org.springframework.transaction.TransactionStatus
 import org.springframework.transaction.support.TransactionCallback
@@ -42,7 +46,8 @@ class PlayerOfficeClosureTest {
     }
   }
 
-  private val closure = PlayerOfficeClosure(offices, masters, parcels, letters, jobs, transactions)
+  private val towns = mockk<TownRegistry>()
+  private val closure = PlayerOfficeClosure(offices, towns, masters, parcels, letters, jobs, transactions)
 
   @Test
   fun `mail waiting at the lost office and on its way to it goes to the nearest other office`() {
@@ -70,6 +75,33 @@ class PlayerOfficeClosureTest {
     verify { resident.homePostOffice = successor }
     verify { letters.postNotice(9L, any(), any(), match { "Ashfen" in it }) }
   }
+
+  @Test
+  fun `an office knocked down in a standing town is lost like one whose town fell`() {
+    val resident = mockk<Master>(relaxed = true) { every { id } returns 9L }
+    every { parcels.findByOriginOfficeOrDestinationOffice(lost, lost) } returns emptyList()
+    every { masters.findAllByHomePostOffice(lost) } returns listOf(resident)
+    every { towns.standingAt(door) } returns mockk<Town> {
+      every { id } returns 4L
+      every { name } returns "Oakhold"
+    }
+
+    closure.onDestroyed(PlayerStructureDestroyedEvent(this, 55L, StaticEntityKind.POST_OFFICE, door))
+
+    verify { resident.homePostOffice = successor }
+    verify { letters.postNotice(9L, any(), any(), match { "destroyed" in it && "Ashfen" in it }) }
+  }
+
+  @Test
+  fun `an office knocked down after its town fell needs nothing more`() {
+    every { towns.standingAt(door) } returns null
+
+    closure.onDestroyed(PlayerStructureDestroyedEvent(this, 55L, StaticEntityKind.POST_OFFICE, door))
+
+    verify(exactly = 0) { jobs.submit(any(), any()) }
+  }
+
+  private val door = Vec3L(120, 80, 0)
 
   private fun parcel(origin: Int, destination: Int): Parcel {
     return Parcel(
