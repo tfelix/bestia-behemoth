@@ -32,9 +32,14 @@ class TownBoardPosts(
 
   /** @return false when the town has no market or no name any more, so nothing was posted */
   fun post(stored: StoredQuestPlan): Boolean {
-    val town = stored.plan.startsAt.key.toInt()
-    val need = stored.plan.seed.need ?: return false
+    val town = stored.plan.seed.askingTown ?: stored.plan.startsAt.key.toInt()
     val name = ChronicleNames.placeOf(worldService.generated.world.chronicle, town) ?: return false
+    // Nobody owns a ruin to pay for its idol; the god's thanks are the reward.
+    if (stored.plan.seed.kind == QuestSeed.Kind.IDOL_RESTORE) {
+      offers.postOnBoard(stored, coinsEach = null, townName = name)
+      return true
+    }
+    val need = stored.plan.seed.need ?: return false
     val coinsEach = when (stored.plan.seed.kind) {
       QuestSeed.Kind.TOWN_DAMAGE -> config.repairCoinsEach
       QuestSeed.Kind.TEMPLE_NEED -> (temples.worthOf(need.itemId) * config.shortagePriceFactor).roundToLong().coerceAtLeast(1)

@@ -123,10 +123,11 @@ class QuestOffers(
    * and not with its first master. The town pays per unit, a little above its market price.
    */
   @Transactional
-  fun postOnBoard(stored: StoredQuestPlan, coinsEach: Long, townName: String) {
-    val draft = draftOf(stored.id, stored.plan).copy(
+  fun postOnBoard(stored: StoredQuestPlan, coinsEach: Long?, townName: String) {
+    val plain = draftOf(stored.id, stored.plan)
+    val draft = plain.copy(
       origin = QuestOrigin.TOWN,
-      rewards = listOf(QuestReward(QuestReward.Kind.COINS_PER_UNIT, coinsEach)),
+      rewards = coinsEach?.let { listOf(QuestReward(QuestReward.Kind.COINS_PER_UNIT, it)) } ?: plain.rewards,
       issuer = townName,
     )
     stored.questId = quests.create(draft).id
