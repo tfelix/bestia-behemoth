@@ -12,11 +12,15 @@ import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.ecs.core.testWorld
 import net.bestia.zone.item.container.InventoryService
 import net.bestia.zone.item.ecs.Inventory
+import net.bestia.zone.item.ecs.ItemTemplateRegistry
+import net.bestia.zone.item.ecs.ObtainItemIntent.CreateItemsIntent
 import net.bestia.zone.pantheon.TempleRequests
 import net.bestia.zone.pantheon.TempleStocks
 import net.bestia.zone.pantheon.TempleTowns
 import net.bestia.zone.pantheon.persistence.TempleDeed
 import net.bestia.zone.pantheon.persistence.TempleDeedRepository
+import net.bestia.zone.pantheon.persistence.TempleLetter
+import net.bestia.zone.pantheon.persistence.TempleLetterRepository
 import net.bestia.zone.questgen.QuestgenConfig
 import net.bestia.zone.questgen.persistence.StoredQuestPlan
 import net.bestia.zone.questgen.templeNeedPlan
@@ -56,8 +60,43 @@ class TempleDeedsTest {
     every { goodOf(BROOK) } returns ARROW
   }
   private val inventory = mockk<InventoryService> { every { consumeAll(MASTER, any()) } returns true }
+  private val letterRows = ArrayList<TempleLetter>()
+  private val letters = mockk<TempleLetterRepository> {
+    every { findAllByMasterId(any()) } answers { letterRows.filter { it.masterId == firstArg() } }
+    every { save(any()) } answers { firstArg<TempleLetter>().also { letterRows += it } }
+    every { deleteAll(any<Iterable<TempleLetter>>()) } answers { letterRows.removeAll(firstArg<Iterable<TempleLetter>>().toSet()) }
+  }
+  private val items = mockk<ItemTemplateRegistry> { every { idOf("temple_letter") } returns LETTER }
 
-  private val deeds = TempleDeeds(repository, requests, temples, stocks, inventory, view, QuestgenConfig(templeHuntUnits = 10))
+  private val deeds = TempleDeeds(
+    repository, letters, items, requests, temples, stocks, inventory, view, QuestgenConfig(templeHuntUnits = 10, templeLetterUnits = 5),
+  )
+
+  @Test
+  fun `a priest gives one letter at a time, and it counts at any other temple`() {
+    assertTrue(deeds.giveLetter(MASTER, masterEntity, HALE))
+    assertEquals(LETTER to 1, ecs.get(masterEntity, CreateItemsIntent::class)!!.grants.single().let { it.itemId to it.amount })
+    bag.addItem(Inventory.Item(itemId = LETTER, amount = 1))
+    assertFalse(deeds.giveLetter(MASTER, masterEntity, HALE), "the master carries its letter already")
+
+    assertEquals(emptyList(), deeds.lettersFor(MASTER, HALE), "a letter is not read where it was written")
+    assertEquals(listOf(HALE), deeds.lettersFor(MASTER, FAR))
+    assertEquals(5, deeds.deliverLetter(MASTER, masterEntity, HALE, FAR))
+
+    verify { inventory.consumeAll(MASTER, listOf(LETTER to 1)) }
+    verify { requests.countDeed(MASTER, masterEntity, HALE, 5) }
+    assertEquals(emptyList(), letterRows)
+    assertEquals(0, bag.getItems().filter { it.itemId == LETTER }.sumOf { it.amount })
+  }
+
+  @Test
+  fun `a lost letter is given again, and a letter nobody carries counts for nothing`() {
+    deeds.giveLetter(MASTER, masterEntity, HALE)
+
+    assertEquals(0, deeds.deliverLetter(MASTER, masterEntity, HALE, FAR), "the letter never reached the bag")
+    assertTrue(deeds.giveLetter(MASTER, masterEntity, HALE))
+    assertEquals(1, letterRows.size)
+  }
 
   @Test
   fun `bread for Hale brought to a neighbour counts for Hale and fills a temple that keeps bread too`() {
@@ -117,5 +156,6 @@ class TempleDeedsTest {
     const val FAR = 5
     const val BREAD = 30L
     const val ARROW = 31L
+    const val LETTER = 838L
   }
 }
