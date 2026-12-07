@@ -34,7 +34,7 @@ import kotlin.math.floor
 /**
  * The marks a god leaves on the world, served per chunk like the trees: each temple furnished from its prefab's
  * anchors, a bell and the sacred beast in stone at its door, a fallen idol in every ruined town, and an idol at each
- * sanctuary. Nothing is stored; all of it follows from the chronicle and the town buildings.
+ * sanctuary. All of it follows from the chronicle and the town buildings, but for the ruins' idols masters raised.
  */
 @Component
 class TempleFurnishings(
@@ -42,6 +42,7 @@ class TempleFurnishings(
   private val prefabs: BuildingPrefabCatalogue,
   private val patrons: TownPatrons,
   private val propKinds: PropKindRegistry,
+  private val raisedIdols: RaisedIdols,
 ) : WorldObjectSource {
 
   override val kinds: Set<StaticEntityKind> = StaticEntityKind.entries.filter { it.isTempleFurnishing }.toSet()
@@ -123,13 +124,24 @@ class TempleFurnishings(
     return listOf(bell, siteOf(StaticEntityKind.SACRED_STATUE, at(STATUE_ALONG_METRES), beast.ordinal, yaw))
   }
 
+  /** The idol of the ruined town [ruin] as it stands now: fallen, or raised again. */
+  fun idolOfRuin(ruin: Int): WorldObjectSite? {
+    val marker = worldService.generated.world.features.all()
+      .filterIsInstance<PointMarker>()
+      .firstOrNull { it.kind == FeatureKind.SETTLEMENT && it.attribute(SettlementChannels.INDEX).toInt() == ruin }
+      ?: return null
+
+    return ruinOf(marker)
+  }
+
   private fun ruinOf(marker: PointMarker): WorldObjectSite? {
     val settlement = marker.attribute(SettlementChannels.INDEX).toInt()
     if (chronicle().settlements.getOrNull(settlement)?.isRuin != true) return null
     val patron = patrons.of(settlement) ?: return null
     val yaw = (GenRng.hashUnit(worldService.record.seed, settlement.toLong(), FALLEN_SALT) * 2 * PI).toFloat()
+    val kind = if (raisedIdols.isRaised(settlement)) StaticEntityKind.TEMPLE_IDOL else StaticEntityKind.FALLEN_IDOL
 
-    return siteOf(StaticEntityKind.FALLEN_IDOL, standingAt(marker.position), patron.domain.ordinal, yaw)
+    return siteOf(kind, standingAt(marker.position), patron.domain.ordinal, yaw)
   }
 
   /** A god's cult raises its god's idol, a beast cult the beast in stone; the star cults raise no figure. */

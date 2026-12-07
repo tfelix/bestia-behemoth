@@ -86,6 +86,17 @@ class PatronBlessingsTest {
   }
 
   @Test
+  fun `an idol in the wild blesses once a day, apart from the town`() {
+    val master = master()
+    blessings.bless(world, master, TOWN)
+
+    assertEquals(Outcome.BLESSED, blessings.blessAtIdol(world, master, IDOL, Domain.SEA))
+    assertEquals(Outcome.ALREADY_TODAY, blessings.blessAtIdol(world, master, IDOL, Domain.SEA))
+    assertEquals(Outcome.BLESSED, blessings.blessAtIdol(world, master, OTHER_IDOL, Domain.SEA))
+    assertEquals(1, levelOf(master, StatusEffectId.WARD_BLESSING))
+  }
+
+  @Test
   fun `a town without a god blesses nobody`() {
     assertEquals(Outcome.NO_GOD, blessings.bless(world, master(), 99))
   }
@@ -103,5 +114,7 @@ class PatronBlessingsTest {
 
   private companion object {
     const val TOWN = 3
+    const val IDOL = 77L
+    const val OTHER_IDOL = 78L
   }
 }

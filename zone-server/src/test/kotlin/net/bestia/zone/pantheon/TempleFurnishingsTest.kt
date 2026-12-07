@@ -14,7 +14,7 @@ import kotlin.math.PI
 class TempleFurnishingsTest {
 
   private val prefabs = BuildingPrefabCatalogue(StructurePieceCatalogue().apply { load() }).apply { load() }
-  private val furnishings = TempleFurnishings(mockk(), prefabs, mockk(), PropKindRegistry().also { it.load() })
+  private val furnishings = TempleFurnishings(mockk(), prefabs, mockk(), PropKindRegistry().also { it.load() }, mockk())
   private val patron = TownPatron(settlement = 3, deity = 0, domain = Domain.SEA, sacredSpecies = null)
   private val origin = Vec3L(100, 200, 30)
 

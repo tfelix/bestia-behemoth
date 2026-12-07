@@ -1,5 +1,6 @@
 package net.bestia.zone.pantheon
 
+import net.bestia.worldgen.core.Domain
 import net.bestia.zone.battle.StatusEffectService
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.identity.ecs.Master
@@ -8,7 +9,10 @@ import net.bestia.zone.util.EntityId
 import net.bestia.zone.world.time.BestiaClock
 import org.springframework.stereotype.Service
 
-/** A town's god blesses each master once a Bestia day, more strongly while the town keeps its feast. */
+/**
+ * A town's god blesses each master once a Bestia day, more strongly while the town keeps its feast. A god's idol
+ * outside any town blesses whoever prays there too, once a day for each idol.
+ */
 @Service
 class PatronBlessings(
   private val patrons: TownPatrons,
@@ -21,27 +25,44 @@ class PatronBlessings(
 
   /** Days are kept one at a time: yesterday's blessings no longer matter. */
   private var day = -1L
-  private val blessedToday = HashSet<Pair<Long, Int>>()
+  private val blessedToday = HashSet<Blessed>()
 
   fun bless(world: World, master: EntityId, settlement: Int): Outcome {
     val patron = patrons.of(settlement) ?: return Outcome.NO_GOD
-    val masterId = world.get(master, Master::class)?.masterId ?: return Outcome.NO_GOD
+    val feast = feasts.isPatronFeast(settlement, today())
 
-    val today = clock.now().absoluteDay.toLong()
+    return blessWith(world, master, patron.domain, feast) { masterId -> Blessed(masterId, settlement.toLong(), atIdol = false) }
+  }
+
+  /** No town keeps a feast at an idol in the wild, so it blesses at the everyday strength. */
+  fun blessAtIdol(world: World, master: EntityId, idol: Long, domain: Domain): Outcome {
+    return blessWith(world, master, domain, feast = false) { masterId -> Blessed(masterId, idol, atIdol = true) }
+  }
+
+  private fun blessWith(world: World, master: EntityId, domain: Domain, feast: Boolean, keyOf: (Long) -> Blessed): Outcome {
+    val masterId = world.get(master, Master::class)?.masterId ?: return Outcome.NO_GOD
+    val today = today()
     if (today != day) {
       day = today
       blessedToday.clear()
     }
-    if (!blessedToday.add(masterId to settlement)) return Outcome.ALREADY_TODAY
+    val key = keyOf(masterId)
+    if (!blessedToday.add(key)) return Outcome.ALREADY_TODAY
 
-    val feast = feasts.isPatronFeast(settlement, today)
     val level = if (feast) PatronBlessing.FEAST_LEVEL else PatronBlessing.EVERYDAY_LEVEL
     // A master in the god's favour holds more than a priest can give, and keeps the day's blessing for later.
-    if (!statusEffects.applyEffect(world, master, DomainCustoms.of(patron.domain).blessing.effect, level)) {
-      blessedToday.remove(masterId to settlement)
+    if (!statusEffects.applyEffect(world, master, DomainCustoms.of(domain).blessing.effect, level)) {
+      blessedToday.remove(key)
       return Outcome.IN_FAVOUR
     }
 
     return if (feast) Outcome.BLESSED_FOR_FEAST else Outcome.BLESSED
   }
+
+  private fun today(): Long {
+    return clock.now().absoluteDay.toLong()
+  }
+
+  /** @param place a town's index, or an idol's packed position */
+  private data class Blessed(val masterId: Long, val place: Long, val atIdol: Boolean)
 }
