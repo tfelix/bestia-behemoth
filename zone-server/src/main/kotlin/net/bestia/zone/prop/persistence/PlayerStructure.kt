@@ -129,6 +129,18 @@ class PlayerStructure(
   @Column(name = "repair_stock_hp", nullable = false)
   var repairStockHp: Int = 0,
 
+  /** Levels a post office was raised by; 0 for every other kind. */
+  @Column(name = "upgrades", nullable = false)
+  var upgrades: Int = 0,
+
+  /** What was paid toward the next upgrade, encoded like [stationHeld]. */
+  @Column(name = "upgrade_held", length = 1000)
+  var upgradeHeld: String? = null,
+
+  /** Seconds already worked on the next upgrade. */
+  @Column(name = "upgrade_work_seconds", nullable = false)
+  var upgradeWorkSeconds: Float = 0f,
+
   /** What a chest holds; null for every other kind. */
   @OneToOne(cascade = [CascadeType.ALL], orphanRemoval = true)
   @JoinColumn(name = "storage_container_id")

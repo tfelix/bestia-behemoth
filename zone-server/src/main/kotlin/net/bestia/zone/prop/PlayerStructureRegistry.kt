@@ -51,6 +51,13 @@ data class StructureEntry(
 
   /** See [PlayerStructure.repairStockHp]. */
   val repairStockHp: Int = 0,
+
+  /** See [PlayerStructure.upgrades]. */
+  val upgrades: Int = 0,
+
+  /** Item id -> amount paid toward the next upgrade. */
+  val upgradeHeld: Map<Long, Int> = emptyMap(),
+  val upgradeWorkSeconds: Float = 0f,
 ) {
 
   val isUnderConstruction: Boolean
@@ -250,6 +257,25 @@ class PlayerStructureRegistry(
     }
   }
 
+  /**
+   * Records an upgrade's progress in memory, and in its row when [store] is set: work goes on every tick, so a worker
+   * stores it only now and then.
+   */
+  fun setUpgrade(structureId: Long, upgrades: Int, held: Map<Long, Int>, workSeconds: Float, store: Boolean = true) {
+    val current = byId[structureId] ?: return
+    reindex(current.copy(upgrades = upgrades, upgradeHeld = held.filterValues { it > 0 }, upgradeWorkSeconds = workSeconds))
+    if (!store) return
+
+    asyncJobExecutor.submit(structureId) {
+      repository.findById(structureId).ifPresent { row ->
+        row.upgrades = upgrades
+        row.upgradeHeld = StationContents.encodeHeld(held)
+        row.upgradeWorkSeconds = workSeconds
+        repository.save(row)
+      }
+    }
+  }
+
   /** Starts, advances or ends ([radiusMetres] null) a theodolite's survey. */
   fun setSurvey(structureId: Long, radiusMetres: Int?, remainingSeconds: Float) {
     val current = byId[structureId] ?: return
@@ -329,7 +355,8 @@ class PlayerStructureRegistry(
         row.totalBuildSeconds, row.remainingBuildSeconds, row.burnsOutAt,
         StationContents.decodeQueue(row.stationQueue), StationContents.decodeHeld(row.stationHeld),
         row.workerBestiaId, row.takesAnyCrafter, row.surveyRadiusMetres, row.surveyRemainingSeconds ?: 0f,
-        row.missingHp, row.repairStockHp
+        row.missingHp, row.repairStockHp, row.upgrades, StationContents.decodeHeld(row.upgradeHeld),
+        row.upgradeWorkSeconds,
       )
       index(row.chunkX, row.chunkY, entry)
     }

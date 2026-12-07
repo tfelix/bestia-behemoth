@@ -256,6 +256,7 @@ var DeleteLetterCMSG = load("res://Bnet/Message/Postal/DeleteLetterCMSG.cs")
 var AbandonQuestCMSG = load("res://Bnet/Message/Quest/AbandonQuestCMSG.cs")
 var DecideQuestCMSG = load("res://Bnet/Message/Quest/DecideQuestCMSG.cs")
 var SetHomePostOfficeCMSG = load("res://Bnet/Message/Postal/SetHomePostOfficeCMSG.cs")
+var UpgradeOfficeCMSG = load("res://Bnet/Message/Postal/UpgradeOfficeCMSG.cs")
 var QuoteParcelCMSG = load("res://Bnet/Message/Postal/QuoteParcelCMSG.cs")
 var SendParcelCMSG = load("res://Bnet/Message/Postal/SendParcelCMSG.cs")
 var CollectParcelCMSG = load("res://Bnet/Message/Postal/CollectParcelCMSG.cs")
@@ -1350,6 +1351,14 @@ func delete_letter(letter_id: int) -> void:
 
 
 ## Answered by a PostOfficeOpenSMSG that names the new home office.
+## Pays in toward the office's next level and works on it, or stops. Answered by a PostOfficeOpenSMSG.
+func upgrade_office(postmaster_entity_id: int) -> void:
+	assert(is_ready_to_send())
+	var msg = UpgradeOfficeCMSG.new()
+	msg.PostmasterEntityId = postmaster_entity_id
+	_socket.SendMessage(msg)
+
+
 func set_home_post_office(postmaster_entity_id: int) -> void:
 	assert(is_ready_to_send())
 	var msg = SetHomePostOfficeCMSG.new()
