@@ -2004,6 +2004,14 @@ QUESTGEN_HEIRLOOM_BRING,I found {ancestor}.
 QUESTGEN_HEIRLOOM_STILL_WAITING,"{ancestor} still lies where he fell. We wait for what he carried."
 QUESTGEN_HEIRLOOM_HOME,"His {item}! After all these years. Take this, it is the least we can give."
 QUESTGEN_HEIRLOOM_DONE,"You brought {ancestor}'s {item} home to us. This family will not forget it."
+QUESTGEN_SEAL_CRACKING_TITLE,The seal of {monster}
+QUESTGEN_STEP_HEAR_SEAL,Ask in {town} how {monster} was bound.
+QUESTGEN_STEP_READ_HERO_GRAVE,"Read the grave of {hero}, who bound {monster}, in the cemetery of {graveyard}."
+QUESTGEN_STEP_BIND_SEAL,Help hold the cracking seal of {monster} near {near} with a ritual.
+QUESTGEN_SEAL_CRACKING_OFFER,"The stone that holds {monster} hums at night, and the humming gets louder. My grandmother knew how it was bound. Will you hear it, and help hold it?"
+QUESTGEN_SEAL_CRACKING_ACCEPT,I will help hold it. (Lv. {level})
+QUESTGEN_SEAL_CRACKING_ACCEPTED,"Then listen. Bind it the way it was bound, and it will hold far longer."
+QUESTGEN_SEAL_CRACKING_DONE,"You helped hold the seal of {monster}. We sleep easier."
 QUEST_LOG_OBJECTIVE,%s %d / %d
 QUEST_LOG_OBJECTIVE_YOURS,(you: %d · you carry %d)
 QUEST_LOG_REWARD,Reward: %s

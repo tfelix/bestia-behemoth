@@ -9,6 +9,7 @@ import net.bestia.zone.worldevent.contract.ContributionLedger
 import org.springframework.stereotype.Component
 import net.bestia.zone.fact.ecs.KnownFacts
 import net.bestia.zone.worldboss.SealRites
+import net.bestia.zone.questgen.seed.CrackingSealWatch
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.hypot
 
@@ -19,7 +20,7 @@ import kotlin.math.hypot
 @Component
 class CrackingSeals(
   private val ledger: ContributionLedger,
-) : RitualObserver {
+) : RitualObserver, CrackingSealWatch {
 
   /** @param monster the world boss a crystal holds, or null for a seal stone */
   private class Watch(val at: Vec3L, val monster: Int?)
@@ -39,6 +40,10 @@ class CrackingSeals(
   }
 
   fun isWatched(subjectId: Long): Boolean = cracking.containsKey(subjectId)
+
+  override fun crackingNow(): Map<Int, Vec3L> {
+    return cracking.values.mapNotNull { watch -> watch.monster?.let { it to watch.at } }.toMap()
+  }
 
   fun isReinforced(subjectId: Long): Boolean = subjectId in reinforced
 

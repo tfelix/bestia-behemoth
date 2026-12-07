@@ -12,6 +12,7 @@ import net.bestia.zone.quest.QuestOrigin
 import net.bestia.zone.questgen.plan.BindSlot
 import net.bestia.zone.questgen.plan.Binding
 import net.bestia.zone.questgen.plan.QuestCatalogue
+import net.bestia.zone.worldboss.SealRites
 import net.bestia.zone.questgen.plan.QuestPlanner
 import net.bestia.zone.questgen.plan.QuestWorld
 import net.bestia.zone.questgen.seed.QuestSeed
@@ -158,6 +159,31 @@ class QuestPlannerTest {
     assertEquals(head to LOCKET, plan.steps[2].objective.target to plan.steps[2].objective.itemId)
     assertEquals(25, plan.suggestedLevel, "as hard as the field he fell on")
     QuestDraft(QuestOrigin.WORLD, plan.title, plan.suggestedLevel, Instant.MAX, plan.steps.map { it.objective }, rewards = emptyList())
+  }
+
+  @Test
+  fun `a cracking seal sends a master to hear how it was bound, to the binder's grave, and to the seal`() {
+    val teller = WorldTarget.townsfolk(42)
+    world.add(BindSlot.SEAL_TELLER, Binding(teller, Vec2d(0.0, 0.0), mapOf("town" to TextArg.Name("Hale"))))
+    world.add(BindSlot.HERO_GRAVE, Binding(WorldTarget.grave(9), Vec2d(500.0, 0.0), teaches = listOf(SealRites.riteOf(2))))
+    world.add(BindSlot.CRACKING_SEAL, Binding(WorldTarget.seal(2), Vec2d(4_000.0, 0.0)))
+    val seal = QuestSeed(QuestSeed.Kind.SEAL_CRACKING, Actor(ActorType.MONSTER, 2), uniqueness = QuestSeed.Uniqueness.PERSONAL)
+
+    val plan = assertNotNull(planner.plan(seal).plan)
+
+    assertEquals(listOf("hear_seal", "read_hero_grave", "bind_seal"), plan.steps.map { it.pattern })
+    assertEquals(teller, plan.startsAt)
+    assertEquals(listOf(SealRites.riteOf(2)), plan.steps[1].teaches)
+    QuestDraft(QuestOrigin.WORLD, plan.title, plan.suggestedLevel, Instant.MAX, plan.steps.map { it.objective }, rewards = emptyList())
+  }
+
+  @Test
+  fun `without the binder's grave the tale alone leads to the seal`() {
+    world.add(BindSlot.SEAL_TELLER, Binding(WorldTarget.townsfolk(42), Vec2d(0.0, 0.0), teaches = listOf(SealRites.riteOf(2))))
+    world.add(BindSlot.CRACKING_SEAL, Binding(WorldTarget.seal(2), Vec2d(4_000.0, 0.0)))
+    val seal = QuestSeed(QuestSeed.Kind.SEAL_CRACKING, Actor(ActorType.MONSTER, 2), uniqueness = QuestSeed.Uniqueness.PERSONAL)
+
+    assertEquals(listOf("hear_seal", "bind_seal"), assertNotNull(planner.plan(seal).plan).steps.map { it.pattern })
   }
 
   @Test

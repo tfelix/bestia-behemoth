@@ -90,3 +90,26 @@ steps:
     tension: 1
     text: QUESTGEN_STEP_RETURN_HEIRLOOM
     brief: bring the {item} home to the family of {ancestor} in {town}
+  hear_seal:
+    kind: TALK
+    binds: SEAL_TELLER
+    gives: [knows:seal, knows:way]
+    tension: 1
+    text: QUESTGEN_STEP_HEAR_SEAL
+    brief: ask in {town} how {monster} was bound
+  read_hero_grave:
+    kind: EXAMINE
+    binds: HERO_GRAVE
+    needs: [knows:seal]
+    gives: [knows:rite, knows:way]
+    tension: 2
+    text: QUESTGEN_STEP_READ_HERO_GRAVE
+    brief: read the grave of {hero} in the cemetery of {graveyard}, who bound {monster}
+  bind_seal:
+    kind: EXAMINE
+    binds: CRACKING_SEAL
+    needs: [knows:way]
+    gives: [bound:seal]
+    tension: 3
+    text: QUESTGEN_STEP_BIND_SEAL
+    brief: help hold the cracking seal of {monster} near {near} with a ritual before it breaks
