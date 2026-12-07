@@ -66,6 +66,7 @@ NAME_UNKNOWN_ARTIFACT,a thing nobody named
 NAME_UNKNOWN_DEITY,a god nobody names any more
 NAME_UNKNOWN_CULT,a cult long forgotten
 NAME_UNKNOWN_MONSTER,a beast nobody dares to name
+NAME_UNKNOWN_SLAYER,somebody whose name nobody kept
 TALK_GREETING_GUARD_1,"{name} watches you come the whole way in."
 TALK_GREETING_GUARD_2,"{name} looks you over and does not move."
 TALK_GREETING_GUARD_3,"{name} shifts a hand off the spear, then puts it back."
@@ -478,6 +479,12 @@ LEGEND_EMPYRITE_GOD_2,"{seed} is holy to {deity}. Walk {direction} of {place} an
 LEGEND_EMPYRITE_CULT_ASK,What is the golden stone people talk about?
 LEGEND_EMPYRITE_CULT_1,"A stone of gold grows {direction} of {place}. They call it {seed}, and {cult} kept watch over it {era}."
 LEGEND_EMPYRITE_CULT_2,"Ask {cult} about {seed}, if any of them are left. They say the golden stone {direction} of {place} is alive."
+LEGEND_BROUGHT_DOWN_ASK,What became of {monster}?
+LEGEND_BROUGHT_DOWN_1,"{monster} lived {direction} of {place}, until {slayer} brought it down. It was {era}, and I still can hardly believe it."
+LEGEND_BROUGHT_DOWN_2,"You can walk {direction} of {place} without fear now. {slayer} saw to {monster}, {era}."
+LEGEND_BROKEN_SEAL_ASK,Is {monster} still bound?
+LEGEND_BROKEN_SEAL_1,"Not any more. The seal {direction} of {place} broke {era}, and {monster} walked out of it."
+LEGEND_BROKEN_SEAL_2,"Go {direction} of {place} and you will find the crystal broken. {monster} is loose since {era}. Nobody knows where it went."
 TALK_SMALL_GUARD_WATCH_ASK,Quiet shift?
 TALK_SMALL_GUARD_WATCH_1,"Quiet is the whole job. A shift you remember is a shift that went wrong."
 TALK_SMALL_GUARD_WATCH_2,So far. I have learned not to say it out loud before sundown.

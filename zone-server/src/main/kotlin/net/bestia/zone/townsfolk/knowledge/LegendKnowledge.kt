@@ -2,7 +2,9 @@ package net.bestia.zone.townsfolk.knowledge
 
 import net.bestia.worldgen.core.Chronicle
 import net.bestia.worldgen.core.GenRng
+import net.bestia.worldgen.core.EventKind
 import net.bestia.worldgen.core.MonsterFate
+import net.bestia.zone.chronicle.BossFatesInPlay
 import net.bestia.worldgen.core.SiteKind
 import net.bestia.worldgen.stronghold.EmpyriteSeed
 import net.bestia.worldgen.vector.Vec2d
@@ -25,6 +27,9 @@ object LegendKnowledge {
 
   const val SLOT_DIRECTION = "direction"
   const val SLOT_SEED = "seed"
+
+  /** The master who brought a world boss down in play. */
+  const val SLOT_SLAYER = "slayer"
 
   enum class Truth { TRUE, DISTORTED, MYTH }
 
@@ -62,12 +67,13 @@ object LegendKnowledge {
     positions: Map<Int, Vec2d>,
     variantsOf: (LegendKind) -> Int = { 1 },
     seeds: List<EmpyriteSeed> = emptyList(),
+    fateInPlay: (Int) -> BossFatesInPlay.Fate? = { null },
   ): List<Told> {
     val here = positions[settlement] ?: return emptyList()
     val standing = positions.filterKeys { chronicle.settlementStood(it, chronicle.presentYear) }
     if (standing.isEmpty()) return emptyList()
 
-    return subjectsOf(chronicle, seeds)
+    return subjectsOf(chronicle, seeds, fateInPlay)
       .filter { hypot(it.position.x - here.x, it.position.y - here.y) <= rangeOf(it.kind) }
       .sortedBy { hypot(it.position.x - here.x, it.position.y - here.y) }
       .take(PER_TOWN)
@@ -75,7 +81,11 @@ object LegendKnowledge {
   }
 
   /** Every hidden place in the world, in a fixed order so a subject's index is its topic. The seeds come last. */
-  fun subjectsOf(chronicle: Chronicle, seeds: List<EmpyriteSeed> = emptyList()): List<Subject> {
+  fun subjectsOf(
+    chronicle: Chronicle,
+    seeds: List<EmpyriteSeed> = emptyList(),
+    fateInPlay: (Int) -> BossFatesInPlay.Fate? = { null },
+  ): List<Subject> {
     val found = ArrayList<Subject>()
 
     fun add(kind: LegendKind, site: Int, year: Int, slots: Map<String, Knowledge.Slot>, artifact: Int = -1) {
@@ -88,14 +98,23 @@ object LegendKnowledge {
     }
 
     for (monster in chronicle.monsters) {
-      val kind = when (monster.fate) {
+      val generated = when (monster.fate) {
         MonsterFate.SLAIN -> LegendKind.SLAYING
         MonsterFate.SEALED -> LegendKind.SEAL
         MonsterFate.WITHDRAWN, MonsterFate.VANISHED -> LegendKind.LAIR
       }
+      val fate = fateInPlay(monster.index)
+      // What play did is told at the old place, so a boss keeps its topic whatever became of it.
+      val kind = when (fate?.kind) {
+        EventKind.MONSTER_SLAIN, EventKind.MONSTER_CAUGHT -> LegendKind.BROUGHT_DOWN
+        EventKind.MONSTER_AWOKE -> LegendKind.BROKEN_SEAL
+        EventKind.MONSTER_SEALED -> LegendKind.SEAL
+        else -> generated
+      }
       val name = named(ChronicleNames.monsterOf(chronicle, monster.index), HistoryKnowledge.UNKNOWN_MONSTER)
-      val slots = mapOf(HistoryKnowledge.SLOT_MONSTER to name)
-      add(kind, monster.site, monster.endedYear, slots)
+      val slots = mapOf(HistoryKnowledge.SLOT_MONSTER to name) +
+        if (kind == LegendKind.BROUGHT_DOWN) mapOf(SLOT_SLAYER to named(fate?.by, UNKNOWN_SLAYER)) else emptyMap()
+      add(kind, monster.site, if (fate == null) monster.endedYear else chronicle.presentYear, slots)
     }
 
     for (relic in chronicle.artifacts) {
@@ -172,7 +191,8 @@ object LegendKnowledge {
   /** A world boss or a golden stone is talked about much further away than a lost purse. */
   private fun rangeOf(kind: LegendKind): Double {
     return when (kind) {
-      LegendKind.LAIR, LegendKind.SEAL, LegendKind.SLAYING -> SettlementLoreService.NEARBY_RANGE * 2
+      LegendKind.LAIR, LegendKind.SEAL, LegendKind.SLAYING, LegendKind.BROUGHT_DOWN, LegendKind.BROKEN_SEAL ->
+        SettlementLoreService.NEARBY_RANGE * 2
       LegendKind.EMPYRITE_GOD, LegendKind.EMPYRITE_CULT -> SettlementLoreService.NEARBY_RANGE * 2
       else -> SettlementLoreService.NEARBY_RANGE
     }
@@ -181,6 +201,8 @@ object LegendKnowledge {
   private fun named(name: String?, unknownKey: String): Knowledge.Slot {
     return if (name == null) Knowledge.Slot.Token(unknownKey) else Knowledge.Slot.Name(name)
   }
+
+  private const val UNKNOWN_SLAYER = "NAME_UNKNOWN_SLAYER"
 
   private const val TRUE_SHARE = 0.6
   private const val DISTORTED_SHARE = 0.3
