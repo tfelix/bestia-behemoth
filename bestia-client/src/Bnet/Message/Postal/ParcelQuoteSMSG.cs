@@ -15,6 +15,9 @@ namespace BestiaBehemothClient.Bnet.Message.Postal
     /// <summary>1.5% of the gold sent along.</summary>
     [Export] public long NoteFee { get; set; }
 
+    /// <summary>Set when this quotes forwarding that parcel, not a new one.</summary>
+    [Export] public ulong ForwardParcelId { get; set; }
+
     public static ParcelQuoteSMSG FromProto(global::Bnet.ParcelQuoteSMSG proto)
     {
       return new ParcelQuoteSMSG
@@ -24,7 +27,8 @@ namespace BestiaBehemothClient.Bnet.Message.Postal
         WeightUnits = proto.WeightUnits,
         Fee = proto.Fee,
         LatestArrivalEpochSeconds = proto.LatestArrivalEpochSeconds,
-        NoteFee = proto.NoteFee
+        NoteFee = proto.NoteFee,
+        ForwardParcelId = proto.ForwardParcelId
       };
     }
   }

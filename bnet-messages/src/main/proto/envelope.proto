@@ -206,6 +206,7 @@ import "messages/postal/refuse_parcel_cmsg.proto";
 import "messages/postal/parcel_arrived_smsg.proto";
 import "messages/postal/route_board_smsg.proto";
 import "messages/postal/take_parcels_cmsg.proto";
+import "messages/postal/forward_parcel_cmsg.proto";
 import "messages/shop/shop_trade_cmsg.proto";
 import "messages/map/weather_smsg.proto";
 import "messages/map/gm_mana_layer_smsg.proto";
@@ -478,6 +479,7 @@ message Envelope {
     ParcelArrivedSMSG parcel_arrived = 876;
     RouteBoardSMSG route_board = 877;
     TakeParcelsCMSG take_parcels = 878;
+    ForwardParcelCMSG forward_parcel = 879;
 
     // NOTEBOOK 900
     NotebookListCMSG notebook_list = 900;
