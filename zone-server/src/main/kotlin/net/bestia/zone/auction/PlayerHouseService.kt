@@ -5,8 +5,8 @@ import net.bestia.bnet.proto.OperationErrorProto.OpError
 import net.bestia.zone.auction.persistence.AuctionListingRepository
 import net.bestia.zone.auction.persistence.PlayerAuctionHouse
 import net.bestia.zone.auction.persistence.PlayerAuctionHouseRepository
-import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.economy.CommodityItems
+import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.entity.StaticEntityKind
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.item.container.InventoryService
@@ -32,6 +32,7 @@ import net.bestia.zone.skill.persistence.findByIdentifier
 import net.bestia.zone.structure.StructureCollision
 import net.bestia.zone.util.AccountId
 import net.bestia.zone.util.EntityId
+import net.bestia.zone.util.PlayerBestiaId
 import net.bestia.zone.world.WorldService
 import org.springframework.context.event.EventListener
 import org.springframework.data.repository.findByIdOrNull
@@ -109,11 +110,19 @@ class PlayerHouseService(
   /** In person: an unattended market does not bank its own profits. */
   fun collectTill(accountId: AccountId, houseEntityId: EntityId) {
     val at = ownedHouseInReach(accountId, houseEntityId) ?: return
-    val coinId = commodityItems.coinItemId() ?: return refuse(accountId, OpError.REQUEST_REFUSED)
-    val masterId = at.house.ownerMasterId
-    // The owner, or one of its bestias that stands at the house, takes the till into its own bag.
     val actorId = connections.getActiveEntityId(accountId)
-    val playerBestiaId = world.read { ItemOwner.of(this, actorId) }?.takeIf { it.masterId == masterId }?.playerBestiaId
+    val owner = world.read { ItemOwner.of(this, actorId) }?.takeIf { it.masterId == at.house.ownerMasterId }
+    emptyTill(at, actorId, owner?.playerBestiaId)?.let { refuse(accountId, it) }
+    sendWindow(accountId, houseEntityId, at)
+  }
+
+  /** How much the till of [at] holds now. */
+  fun tillOf(at: AuctionHouses.At.Player): Long = houseRows.findByIdOrNull(at.house.structureId)?.till ?: 0
+
+  /** The till into the bag of [actorId]: the owner, or one of its bestias when [playerBestiaId] is set. */
+  fun emptyTill(at: AuctionHouses.At.Player, actorId: EntityId, playerBestiaId: PlayerBestiaId?): OpError? {
+    val coinId = commodityItems.coinItemId() ?: return OpError.REQUEST_REFUSED
+    val masterId = at.house.ownerMasterId
 
     val collected = transactions.execute {
       val row = houseRows.findLockedById(at.house.structureId) ?: return@execute 0L
@@ -126,7 +135,8 @@ class PlayerHouseService(
     if (collected > 0) {
       world.grantToLive(actorId, listOf(ReservedItem.stack(coinId, collected.toInt(), 0)))
     }
-    sendWindow(accountId, houseEntityId, at)
+
+    return null
   }
 
   /** Only while no listing is up in it. The till goes home by post, the building comes down. */
