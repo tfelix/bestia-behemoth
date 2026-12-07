@@ -112,6 +112,22 @@ namespace BestiaBehemothClient.Tests.Intro
       Assert.Empty(driver.Replies);
     }
 
+    /// <summary>The escape menu waits for its own master's removal before it leaves the game.</summary>
+    [Fact]
+    public void A_logout_removes_the_master()
+    {
+      var driver = new LocalZoneDriver().EnterWorld().RequestAnnouncedChunks();
+      var before = driver.Replies.Count;
+
+      driver.Send(new Envelope { RequestLogout = new RequestLogoutCMSG() });
+
+      var updates = driver.Replies.Skip(before).Where(r => r.StateBatch != null)
+        .SelectMany(r => r.StateBatch.Updates).ToList();
+      Assert.Contains(updates, u => u.Components.Any(c => c.LogoutIntent is { Removed: false }));
+      Assert.Equal(VanishKind.Gone, updates.Last().Vanish.Kind);
+      Assert.Equal(IntroMaster.EntityId, updates.Last().EntityId);
+    }
+
     /// <summary>
     /// A new client message fails this until someone decides whether the intro has to answer it: add it to
     /// <see cref="LocalZone.Answered"/>, or to the snapshot file if ignoring it is right.
