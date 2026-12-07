@@ -37,6 +37,7 @@ class QuestPlanner(
       .distinct()
       .take(MAX_CANDIDATES)
       .mapNotNull { chain -> bound.all(chain)?.let { Candidate(chain, it, endingOf(motif, bound)) } }
+      .filter { it.ending != null || motif.decide?.required != true }
     val best = candidates.maxByOrNull { scoreOf(it, taken) } ?: return Outcome(null, bound.missing)
 
     return Outcome(planOf(seed, motif, best, scoreOf(best, taken)))
@@ -62,37 +63,46 @@ class QuestPlanner(
     fun all(chain: List<StepPattern>): List<Binding>? {
       val bindings = chain.map { of(it.binds) }
       val lacking = chain.filter { of(it.binds) == null }.mapTo(sortedSetOf()) { it.binds }
-      if (lacking.isNotEmpty() && lacking.size < (fewestLacking?.size ?: Int.MAX_VALUE)) {
-        fewestLacking = lacking
-      }
+      lacks(lacking)
 
       return bindings.filterNotNull().takeIf { lacking.isEmpty() }
+    }
+
+    fun lacks(slots: Set<BindSlot>) {
+      if (slots.isNotEmpty() && slots.size < (fewestLacking?.size ?: Int.MAX_VALUE)) {
+        fewestLacking = slots
+      }
     }
   }
 
   /** The decide point and what follows each choice. Null when the motif has none or this world cannot hold it. */
-  private class Ending(val decide: QuestCatalogue.Decide, val after: Map<String, Pair<StepPattern, Binding>>)
+  private class Ending(val decide: QuestCatalogue.Decide, val after: Map<String, List<Pair<StepPattern, Binding>>>)
 
   private class Candidate(val chain: List<StepPattern>, val bindings: List<Binding>, val ending: Ending?) {
 
     val tensions: List<Int>
       get() = chain.map { it.tension } + listOfNotNull(ending?.decide?.tension) +
-        listOfNotNull(ending?.after?.values?.maxOfOrNull { it.first.tension })
+        listOfNotNull(ending?.after?.values?.flatten()?.maxOfOrNull { it.first.tension })
 
     val allBindings: List<Binding>
-      get() = bindings + ending?.after?.values.orEmpty().map { it.second }
+      get() = bindings + ending?.after?.values.orEmpty().flatten().map { it.second }
   }
 
   private fun endingOf(motif: Motif, bound: Bound): Ending? {
     val decide = motif.decide ?: return null
-    val after = decide.choices.mapNotNull { choice ->
-      val then = choice.then ?: return@mapNotNull null
-      // A choice that leads nowhere in this world would be a false promise, so then nothing is decided at all.
-      val binding = bound.of(then.binds) ?: return null
-      choice.id to (then to binding)
+    // A choice that leads nowhere in this world would be a false promise, so then nothing is decided at all.
+    val unbound = decide.choices.flatMap { it.then }.filter { bound.of(it.binds) == null }.mapTo(sortedSetOf()) { it.binds }
+    if (unbound.isNotEmpty()) {
+      if (decide.required) {
+        bound.lacks(unbound)
+      }
+      return null
+    }
+    val after = decide.choices.filter { it.then.isNotEmpty() }.associate { choice ->
+      choice.id to choice.then.mapNotNull { step -> bound.of(step.binds)?.let { step to it } }
     }
 
-    return Ending(decide, after.toMap())
+    return Ending(decide, after)
   }
 
   /** Every chain of [steps] that ends in a step giving [goal], walked back from that step. */
@@ -179,8 +189,8 @@ class QuestPlanner(
       text = TextRef(ending.decide.text, args),
       choices = ending.decide.choices.map { QuestObjective.Choice(it.id, TextRef(it.text, args)) },
     )
-    val after = ending.after.map { (choice, then) ->
-      stepOf(then.first, then.second, firstStage + 1, args, afterChoice = choice)
+    val after = ending.after.flatMap { (choice, then) ->
+      then.map { (pattern, binding) -> stepOf(pattern, binding, firstStage + 1, args, afterChoice = choice) }
     }
 
     return listOf(QuestPlan.Step(DECIDE_PATTERN, decide)) + after

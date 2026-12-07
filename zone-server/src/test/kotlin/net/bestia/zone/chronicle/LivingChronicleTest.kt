@@ -73,6 +73,23 @@ class LivingChronicleTest {
     assertEquals(null, bossThread())
   }
 
+  @Test
+  fun `an oath avenged or forgiven in play is settled`() {
+    happened(EventKind.VENGEANCE_FULFILLED, OATH.actors, byMasterId = 9, byMasterName = "Ayla")
+    assertEquals(null, living.openThreads().singleOrNull { it.kind == ThreadKind.VENGEANCE_UNFULFILLED })
+
+    happened.clear()
+    happened(EventKind.VENGEANCE_FORGIVEN, OATH.actors, byMasterId = 9, byMasterName = "Ayla")
+    assertEquals(null, living.openThreads().singleOrNull { it.kind == ThreadKind.VENGEANCE_UNFULFILLED })
+  }
+
+  @Test
+  fun `a fact about another figure leaves the oath open`() {
+    happened(EventKind.VENGEANCE_FULFILLED, listOf(Actor(ActorType.FIGURE, 7)), byMasterId = 9, byMasterName = "Ayla")
+
+    assertEquals(OATH.actors, living.openThreads().single { it.kind == ThreadKind.VENGEANCE_UNFULFILLED }.actors)
+  }
+
   private fun bossThread(): LivingThread? {
     return living.openThreads().singleOrNull { it.kind == ThreadKind.BOSS_SEALED || it.kind == ThreadKind.BOSS_AT_LARGE }
   }
