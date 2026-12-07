@@ -1255,7 +1255,11 @@ BESTIA_STORAGE_SWAP_WHERE,%s appears where %s stands. %s rests in your storage f
 BESTIA_STORAGE_SWAP_CONFIRM,Swap
 BESTIA_STORAGE_CANCEL,Cancel
 POST_OFFICE_TITLE,%s post office
-POST_OFFICE_COACH,The coach leaves every %d hours.
+POST_OFFICE_LEVEL,Level %d. The coach leaves every %d hours.
+POST_OFFICE_UPGRADE,"Next level %d: %s. Work %s."
+POST_OFFICE_UPGRADE_NEEDS,The settlement must be a %s first.
+POST_OFFICE_UPGRADE_WORK,Pay in and work
+POST_OFFICE_UPGRADE_WORK_TIP,"Pays in what your bag holds of what is still missing. Once everything is in, you work on the next level. Press again to stop."
 POST_OFFICE_HOME,Your parcels go to: %s
 POST_OFFICE_NO_HOME,You have no home post office yet.
 POST_OFFICE_MAKE_HOME,Make this my home
@@ -1952,6 +1956,7 @@ ERROR_FACTION_RIFT_SEED_HELD,The Circle holds this rift seed more strongly than 
 ERROR_FACTION_WARD_TOO_CLOSE,Another ward pillar stands too near.
 ERROR_FACTION_WARD_IN_RIFT,A rift pulls on this land. No ward may stand here.
 ERROR_FACTION_WARD_NOT_FULL,This ward pillar is not full yet.
+ERROR_OFFICE_MAX_LEVEL,This post office is at its highest level.
 ERROR_TOWN_LEVEL_TOO_LOW,This needs a bigger settlement. Grow it into a Town first.
 ERROR_PARCEL_CANNOT_PAY,You need %s gold to pay for this parcel on delivery.
 ERROR_PARCEL_BAG_FULL,Your bag is too full for that. Make room or take something lighter.
