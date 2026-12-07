@@ -280,7 +280,8 @@ namespace BestiaBehemothClient.Game.World
     }
 
     /// <summary>
-    /// The look for one weather reading.
+    /// The look for one weather reading. Each visibility here is copied in zone-server's <c>WeatherVisibility</c>,
+    /// where it shrinks how far mobs see: change both together.
     /// </summary>
     /// <param name="kind">What the sky is doing.</param>
     /// <param name="intensity">How hard, 0 to 1. Zero for the kinds that are merely a sky.</param>
