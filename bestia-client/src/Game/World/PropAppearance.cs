@@ -307,6 +307,8 @@ namespace BestiaBehemothClient.Game.World
 
     private const string TempleDir = "res://Game/World/Props/Temple/";
 
+    private const string HouseDir = "res://Game/World/Props/House/";
+
     /// <summary>A temple prop's one scene, authored at its <c>prop-kinds.yml</c> height so it is drawn unscaled.</summary>
     private static SceneVariant[] TempleScene(string name, float height) => new[]
     {
@@ -1022,7 +1024,12 @@ namespace BestiaBehemothClient.Game.World
       new Kind
       {
         PlaceholderWidth = 1.2f, PlaceholderColour = new Color(0.84f, 0.81f, 0.72f), Action = PropAction.Use
-      } // FIXTURE_FALLEN_REMAINS
+      }, // FIXTURE_FALLEN_REMAINS
+      new Kind
+      {
+        Scenes = new[] { new SceneVariant { Path = HouseDir + "HeirChest.tscn", NaturalHeight = 1f } },
+        PlaceholderWidth = 1.6f, PlaceholderColour = new Color(0.95f, 0.74f, 0.26f), Action = PropAction.Use
+      }, // HEIR_CHEST
     };
 
     /// <summary>

@@ -27,7 +27,8 @@ import kotlin.math.hypot
 @Component
 class QuestLandmarks(private val worldService: WorldService) {
 
-  class Spot(val id: Long, val at: Vec2d, val settlement: Int = -1)
+  /** @param facing the way a headstone faces, in radians from east, anticlockwise */
+  class Spot(val id: Long, val at: Vec2d, val settlement: Int = -1, val facing: Double = 0.0)
 
   private class Markers(
     val cacheByArtifact: Map<Int, Spot>,
@@ -105,7 +106,12 @@ class QuestLandmarks(private val worldService: WorldService) {
       .filter { it.kind == FeatureKind.FIXTURE && it.optionalAttribute(FixtureChannels.KIND)?.toInt() == FixtureKind.NAMED_GRAVE.ordinal }
       .associate {
         it.attribute(FixtureChannels.FIGURE).toInt() to
-          Spot(it.id.value, it.position, it.optionalAttribute(FixtureChannels.SETTLEMENT)?.toInt() ?: -1)
+          Spot(
+            it.id.value,
+            it.position,
+            it.optionalAttribute(FixtureChannels.SETTLEMENT)?.toInt() ?: -1,
+            it.optionalAttribute(FixtureChannels.YAW) ?: 0.0,
+          )
       }
 
     val temples = generated.world.features.all()

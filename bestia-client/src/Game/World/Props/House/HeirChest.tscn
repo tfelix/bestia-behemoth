@@ -1,0 +1,138 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="wood"]
+albedo_color = Color(0.45, 0.28, 0.15, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="gold"]
+albedo_color = Color(0.95, 0.74, 0.26, 1)
+metallic = 0.4
+roughness = 0.35
+
+[sub_resource type="BoxMesh" id="body"]
+material = SubResource("wood")
+size = Vector3(0.9, 0.6, 1.6)
+
+[sub_resource type="CylinderMesh" id="lid"]
+material = SubResource("wood")
+top_radius = 0.45
+bottom_radius = 0.45
+height = 1.6
+radial_segments = 24
+
+[sub_resource type="BoxMesh" id="band"]
+material = SubResource("gold")
+size = Vector3(0.94, 0.62, 0.08)
+
+[sub_resource type="CylinderMesh" id="lid_band"]
+material = SubResource("gold")
+top_radius = 0.47
+bottom_radius = 0.47
+height = 0.08
+radial_segments = 24
+
+[sub_resource type="BoxMesh" id="lock"]
+material = SubResource("gold")
+size = Vector3(0.05, 0.2, 0.16)
+
+[sub_resource type="SphereMesh" id="heap"]
+material = SubResource("gold")
+radius = 0.3
+height = 0.6
+
+[sub_resource type="CylinderMesh" id="coin"]
+material = SubResource("gold")
+top_radius = 0.06
+bottom_radius = 0.06
+height = 0.015
+radial_segments = 12
+
+[node name="HeirChest" type="Node3D"]
+
+[node name="Body" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+mesh = SubResource("body")
+
+[node name="Lid" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -0.55, 0, 1, 0, 0, 0.6, 0)
+mesh = SubResource("lid")
+
+[node name="BandLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, -0.62)
+mesh = SubResource("band")
+
+[node name="BandMiddle" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+mesh = SubResource("band")
+
+[node name="BandRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0.62)
+mesh = SubResource("band")
+
+[node name="LidBandLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -0.55, 0, 1, 0, 0, 0.6, -0.62)
+mesh = SubResource("lid_band")
+
+[node name="LidBandMiddle" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -0.55, 0, 1, 0, 0, 0.6, 0)
+mesh = SubResource("lid_band")
+
+[node name="LidBandRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -0.55, 0, 1, 0, 0, 0.6, 0.62)
+mesh = SubResource("lid_band")
+
+[node name="Lock" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.46, 0.5, 0)
+mesh = SubResource("lock")
+
+[node name="MoundBig" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.8, 0, 0, 0, 0.35, 0, 0, 0, 0.9, 0, 0.86, -0.2)
+mesh = SubResource("heap")
+
+[node name="MoundSmall" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.6, 0, 0, 0, 0.3, 0, 0, 0, 0.6, 0.05, 0.87, 0.2)
+mesh = SubResource("heap")
+
+[node name="MoundBack" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.5, 0, 0, 0, 0.25, 0, 0, 0, 0.5, -0.1, 0.84, -0.5)
+mesh = SubResource("heap")
+
+[node name="Coin1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.94, -0.342, 0.0, 0.342, 0.94, 0.0, 0.0, 0, 1.0, 0.12, 0.97, -0.1)
+mesh = SubResource("coin")
+
+[node name="Coin2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.837, 0.259, 0.483, -0.224, 0.966, -0.129, -0.5, 0, 0.866, -0.08, 0.98, -0.3)
+mesh = SubResource("coin")
+
+[node name="Coin3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.492, -0.174, 0.853, 0.087, 0.985, 0.15, -0.866, 0, 0.5, 0.15, 0.94, 0.22)
+mesh = SubResource("coin")
+
+[node name="Coin4" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.694, -0.423, -0.583, 0.324, 0.906, -0.272, 0.643, 0, 0.766, -0.05, 0.95, 0.1)
+mesh = SubResource("coin")
+
+[node name="Coin5" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.975, 0.139, 0.172, -0.137, 0.99, -0.024, -0.174, 0, 0.985, 0.0, 1.0, -0.2)
+mesh = SubResource("coin")
+
+[node name="Coin6" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.15, -0.5, 0.853, 0.087, 0.866, 0.492, -0.985, 0, 0.174, 0.2, 0.9, -0.4)
+mesh = SubResource("coin")
+
+[node name="Coin7" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.883, 0.342, 0.321, -0.321, 0.94, -0.117, -0.342, 0, 0.94, -0.15, 0.91, -0.55)
+mesh = SubResource("coin")
+
+[node name="Coin8" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.483, -0.259, -0.837, 0.129, 0.966, -0.224, 0.866, 0, 0.5, 0.1, 0.91, 0.38)
+mesh = SubResource("coin")
+
+[node name="CoinFallenFront" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.52, 0.01, 0.45)
+mesh = SubResource("coin")
+
+[node name="CoinFallenSide" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.62, 0.01, -0.3)
+mesh = SubResource("coin")
