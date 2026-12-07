@@ -10,6 +10,7 @@ import net.bestia.zone.item.ecs.Inventory
 import net.bestia.zone.item.ecs.ItemTemplateRegistry
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.persistence.AsyncJobExecutor
+import net.bestia.zone.postal.courier.BestiaMailSackDropSystem
 import net.bestia.zone.spawn.ecs.BestiaBagDropSystem
 import net.bestia.zone.spawn.ecs.DeathSystem
 import org.springframework.stereotype.Component as SpringComponent
@@ -26,7 +27,8 @@ class BestiaCrateDropSystem(
 ) : System {
 
   override val phase = Phase.DEATH
-  override val after = setOf(DeathSystem::class)
+  // Both take sealed goods out of a dying bestia's bag. Their order does not matter, but the scheduler needs one.
+  override val after = setOf(DeathSystem::class, BestiaMailSackDropSystem::class)
   override val before = setOf(BestiaBagDropSystem::class)
   override val reads: ComponentClassSet = setOf(Dead::class, OwnedBestia::class, Position::class)
   override val writes: ComponentClassSet = setOf(Inventory::class)
