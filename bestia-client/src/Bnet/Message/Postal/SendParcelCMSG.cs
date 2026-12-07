@@ -15,13 +15,17 @@ namespace BestiaBehemothClient.Bnet.Message.Postal
     /// <summary>Never with a player courier, so it cannot be robbed.</summary>
     public bool CoachOnly { get; set; }
 
+    /// <summary>Gold sent along as a post note. Alone it goes by pigeon at once.</summary>
+    public long Gold { get; set; }
+
     public override Envelope ToEnvelope()
     {
       var send = new global::Bnet.SendParcelCMSG
       {
         PostmasterEntityId = PostmasterEntityId,
         RecipientName = RecipientName,
-        CoachOnly = CoachOnly
+        CoachOnly = CoachOnly,
+        Gold = Gold
       };
       send.Items.AddRange(ParcelItems.Of(PlayerItemIds, Amounts));
       return new Envelope { SendParcel = send };

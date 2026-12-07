@@ -25,15 +25,15 @@ namespace Bnet {
       byte[] descriptorData = global::System.Convert.FromBase64String(
           string.Concat(
             "CiZtZXNzYWdlcy9wb3N0YWwvc2VuZF9wYXJjZWxfY21zZy5wcm90bxIEYm5l",
-            "dBocbWVzc2FnZXMvcG9zdGFsL3BhcmNlbC5wcm90byJ7Cg5TZW5kUGFyY2Vs",
-            "Q01TRxIcChRwb3N0bWFzdGVyX2VudGl0eV9pZBgBIAEoBBIWCg5yZWNpcGll",
-            "bnRfbmFtZRgCIAEoCRIfCgVpdGVtcxgDIAMoCzIQLmJuZXQuUGFyY2VsSXRl",
-            "bRISCgpjb2FjaF9vbmx5GAQgASgIQiwKFW5ldC5iZXN0aWEuYm5ldC5wcm90",
-            "b0ITU2VuZFBhcmNlbENtc2dQcm90b2IGcHJvdG8z"));
+            "dBocbWVzc2FnZXMvcG9zdGFsL3BhcmNlbC5wcm90byKJAQoOU2VuZFBhcmNl",
+            "bENNU0cSHAoUcG9zdG1hc3Rlcl9lbnRpdHlfaWQYASABKAQSFgoOcmVjaXBp",
+            "ZW50X25hbWUYAiABKAkSHwoFaXRlbXMYAyADKAsyEC5ibmV0LlBhcmNlbEl0",
+            "ZW0SEgoKY29hY2hfb25seRgEIAEoCBIMCgRnb2xkGAUgASgDQiwKFW5ldC5i",
+            "ZXN0aWEuYm5ldC5wcm90b0ITU2VuZFBhcmNlbENtc2dQcm90b2IGcHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Bnet.ParcelReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.SendParcelCMSG), global::Bnet.SendParcelCMSG.Parser, new[]{ "PostmasterEntityId", "RecipientName", "Items", "CoachOnly" }, null, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.SendParcelCMSG), global::Bnet.SendParcelCMSG.Parser, new[]{ "PostmasterEntityId", "RecipientName", "Items", "CoachOnly", "Gold" }, null, null, null, null)
           }));
     }
     #endregion
@@ -82,6 +82,7 @@ namespace Bnet {
       recipientName_ = other.recipientName_;
       items_ = other.items_.Clone();
       coachOnly_ = other.coachOnly_;
+      gold_ = other.gold_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -141,6 +142,21 @@ namespace Bnet {
       }
     }
 
+    /// <summary>Field number for the "gold" field.</summary>
+    public const int GoldFieldNumber = 5;
+    private long gold_;
+    /// <summary>
+    /// Gold sent along as a post note. Alone, without items, it goes by pigeon at once.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public long Gold {
+      get { return gold_; }
+      set {
+        gold_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -160,6 +176,7 @@ namespace Bnet {
       if (RecipientName != other.RecipientName) return false;
       if(!items_.Equals(other.items_)) return false;
       if (CoachOnly != other.CoachOnly) return false;
+      if (Gold != other.Gold) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -171,6 +188,7 @@ namespace Bnet {
       if (RecipientName.Length != 0) hash ^= RecipientName.GetHashCode();
       hash ^= items_.GetHashCode();
       if (CoachOnly != false) hash ^= CoachOnly.GetHashCode();
+      if (Gold != 0L) hash ^= Gold.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -202,6 +220,10 @@ namespace Bnet {
         output.WriteRawTag(32);
         output.WriteBool(CoachOnly);
       }
+      if (Gold != 0L) {
+        output.WriteRawTag(40);
+        output.WriteInt64(Gold);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -225,6 +247,10 @@ namespace Bnet {
         output.WriteRawTag(32);
         output.WriteBool(CoachOnly);
       }
+      if (Gold != 0L) {
+        output.WriteRawTag(40);
+        output.WriteInt64(Gold);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -244,6 +270,9 @@ namespace Bnet {
       size += items_.CalculateSize(_repeated_items_codec);
       if (CoachOnly != false) {
         size += 1 + 1;
+      }
+      if (Gold != 0L) {
+        size += 1 + pb::CodedOutputStream.ComputeInt64Size(Gold);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -266,6 +295,9 @@ namespace Bnet {
       items_.Add(other.items_);
       if (other.CoachOnly != false) {
         CoachOnly = other.CoachOnly;
+      }
+      if (other.Gold != 0L) {
+        Gold = other.Gold;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -302,6 +334,10 @@ namespace Bnet {
             CoachOnly = input.ReadBool();
             break;
           }
+          case 40: {
+            Gold = input.ReadInt64();
+            break;
+          }
         }
       }
     #endif
@@ -335,6 +371,10 @@ namespace Bnet {
           }
           case 32: {
             CoachOnly = input.ReadBool();
+            break;
+          }
+          case 40: {
+            Gold = input.ReadInt64();
             break;
           }
         }

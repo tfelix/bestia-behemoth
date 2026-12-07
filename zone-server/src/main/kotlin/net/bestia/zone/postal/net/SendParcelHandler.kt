@@ -19,13 +19,13 @@ class SendParcelHandler(
   override val wire = decoder(MessageCase.SEND_PARCEL) { accountId, envelope ->
     val send = envelope.sendParcel
     val lines = PostOfficeDesk.Line.allOf(send.itemsList)
-    SendParcelCMSG(accountId, send.postmasterEntityId, send.recipientName, lines, send.coachOnly)
+    SendParcelCMSG(accountId, send.postmasterEntityId, send.recipientName, lines, send.coachOnly, send.gold)
   }
 
   override fun handle(world: World, msg: SendParcelCMSG): Boolean {
     val actor = connections.getActiveEntityId(msg.playerId)
     val counter = counters.inReach(world, msg.playerId, actor, msg.postmasterEntityId) ?: return true
-    desk.send(msg.playerId, counter, msg.recipientName, msg.lines, msg.coachOnly)
+    desk.send(msg.playerId, counter, msg.recipientName, msg.lines, msg.coachOnly, msg.gold)
 
     return true
   }
