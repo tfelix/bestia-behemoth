@@ -20,6 +20,7 @@ internal fun ParcelService.ParcelView.toProto(): ParcelProto.Parcel {
 
 private fun ReservedItem.toParcelGoods(): ParcelProto.ParcelGoods {
   return ParcelProto.ParcelGoods.newBuilder()
+    .setSlotId(offerSlotId)
     .setItemId(itemId)
     .setAmount(amount)
     .setItemLevel(itemLevel)

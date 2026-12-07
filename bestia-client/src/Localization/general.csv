@@ -1268,7 +1268,8 @@ PARCEL_RETURNED,Returned from %s
 PARCEL_ON_THE_ROAD,"On the road to %s, arrives in %s at the latest"
 PARCEL_HERE,Waits here
 PARCEL_WAITS_AT,Waits at %s
-PARCEL_COLLECT,Collect
+PARCEL_COLLECT,Take all
+PARCEL_TAKE_ONE,Take %s
 PARCEL_REFUSE,Refuse
 PARCEL_TO,To (a master's name)
 PARCEL_DROP_HERE,Drag items from your bag here. At most 10 kg.
@@ -1935,6 +1936,7 @@ ERROR_FACTION_RIFT_SEED_HELD,The Circle holds this rift seed more strongly than 
 ERROR_FACTION_WARD_TOO_CLOSE,Another ward pillar stands too near.
 ERROR_FACTION_WARD_IN_RIFT,A rift pulls on this land. No ward may stand here.
 ERROR_FACTION_WARD_NOT_FULL,This ward pillar is not full yet.
+ERROR_PARCEL_BAG_FULL,Your bag is too full for that. Make room or take something lighter.
 ERROR_TEMPLE_IN_SANCTUARY,No temple may rise in a start province.
 ERROR_IN_PROTECTED_ZONE,A ward stone protects this land. Nothing of an Order or a guild may stand here.
 ERROR_TEMPLE_ONE_PER_PROVINCE,Your Order already raises a temple in this province.
