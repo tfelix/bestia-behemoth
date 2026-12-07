@@ -869,3 +869,7 @@ kinds:
     max-hp: 1
     collider: { half-x: 2, half-y: 1, height: 1 }
     variants: 19
+
+  - kind: HEIR_CHEST
+    max-hp: 1
+    collider: { half-x: 1, half-y: 1, height: 1 }

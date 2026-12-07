@@ -1,6 +1,13 @@
 package net.bestia.zone.questgen
 
+import net.bestia.worldgen.core.ChunkPos
+import net.bestia.zone.ecs.core.testWorld
+import net.bestia.zone.entity.StaticEntityKind
+import net.bestia.zone.identity.ecs.GuildMembership
+import net.bestia.zone.questgen.heir.HeirChests
+import net.bestia.zone.questgen.heir.HouseTombs
 import net.bestia.zone.questgen.persistence.StoredQuestPlanRepository
+import net.bestia.zone.world.WorldService
 import net.bestia.zone.questgen.seed.HeirloomSeeds
 import net.bestia.zone.questgen.seed.QuestSeed
 import net.bestia.zone.questgen.seed.ThreadSeeds
@@ -27,6 +34,15 @@ class QuestPlanningTest {
 
   @Autowired
   private lateinit var heirlooms: HeirloomSeeds
+
+  @Autowired
+  private lateinit var tombs: HouseTombs
+
+  @Autowired
+  private lateinit var chests: HeirChests
+
+  @Autowired
+  private lateinit var worldService: WorldService
 
   @Test
   fun `a seed is planned once, and a second run changes nothing`() {
@@ -78,6 +94,24 @@ class QuestPlanningTest {
 
       assertEquals(open, planned.map { it.seed }.toSet() + unplannable.keys)
       println("$kind planned=${planned.map { it.steps.map { s -> s.pattern } }} unplannable=${unplannable.values}")
+    }
+  }
+
+  @Test
+  fun `every house a guild may claim has its chest by the founder's tomb, where its heirs get up`() {
+    val houses = plans.findAll().map { it.plan.seed }.filter { it.kind == QuestSeed.Kind.HOUSE_CLAIM }.map { it.subject.index }
+    val chunkSize = worldService.config.chunkSize.toLong()
+
+    assertTrue(houses.isNotEmpty())
+    assertTrue(tombs.all().map { it.last }.containsAll(houses))
+    for (tomb in tombs.all()) {
+      val chunk = ChunkPos(Math.floorDiv(tomb.chest.x, chunkSize).toInt(), Math.floorDiv(tomb.chest.y, chunkSize).toInt(), 0)
+      assertTrue(chests.sitesIn(chunk).any { it.kind == StaticEntityKind.HEIR_CHEST && it.position == tomb.chest })
+      assertEquals(tomb, tombs.atChest(tomb.chest))
+
+      val world = testWorld()
+      val heir = world.createEntity { add(it, GuildMembership(guildId = 1, taxPercent = 0, houseDynasty = tomb.dynasty)) }
+      assertEquals(tomb.rest, tombs.respawnPointFor(world, heir))
     }
   }
 }

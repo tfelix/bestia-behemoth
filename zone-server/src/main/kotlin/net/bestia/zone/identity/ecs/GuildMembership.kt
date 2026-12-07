@@ -20,6 +20,8 @@ data class GuildMembership(
   val emblemHash: String = "",
   /** The ruling house the guild is the heir of; empty for most guilds. */
   val houseName: String = "",
+  /** The chronicle's index of that house. */
+  val houseDynasty: Int? = null,
   val isLeader: Boolean = false,
   val mayUseGuildSkills: Boolean = false,
   /** Put items into, and take them out of, the guild storage. */

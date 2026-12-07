@@ -113,4 +113,10 @@ class GuildInfoReader(
   fun guildIdOfMaster(masterId: Long): Long? {
     return memberRepository.findGuildIdOfMaster(masterId)
   }
+
+  /** The name of the guild that is the heir of the house [dynasty], if any. */
+  @Transactional(readOnly = true)
+  fun heirOf(dynasty: Int): String? {
+    return guildRepository.findNameOfHeirTo(dynasty)
+  }
 }
