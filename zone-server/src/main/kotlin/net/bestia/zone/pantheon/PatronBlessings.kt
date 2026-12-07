@@ -17,7 +17,7 @@ class PatronBlessings(
   private val feasts: FeastDays = FeastDays.NONE,
 ) {
 
-  enum class Outcome { BLESSED, BLESSED_FOR_FEAST, ALREADY_TODAY, NO_GOD }
+  enum class Outcome { BLESSED, BLESSED_FOR_FEAST, ALREADY_TODAY, IN_FAVOUR, NO_GOD }
 
   /** Days are kept one at a time: yesterday's blessings no longer matter. */
   private var day = -1L
@@ -36,7 +36,11 @@ class PatronBlessings(
 
     val feast = feasts.isPatronFeast(settlement, today)
     val level = if (feast) PatronBlessing.FEAST_LEVEL else PatronBlessing.EVERYDAY_LEVEL
-    statusEffects.applyEffect(world, master, DomainCustoms.of(patron.domain).blessing.effect, level)
+    // A master in the god's favour holds more than a priest can give, and keeps the day's blessing for later.
+    if (!statusEffects.applyEffect(world, master, DomainCustoms.of(patron.domain).blessing.effect, level)) {
+      blessedToday.remove(masterId to settlement)
+      return Outcome.IN_FAVOUR
+    }
 
     return if (feast) Outcome.BLESSED_FOR_FEAST else Outcome.BLESSED
   }

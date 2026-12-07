@@ -89,6 +89,24 @@ class QuestRewardsTest {
   }
 
   @Test
+  fun `a temple pays each helper by their share, and a point of honor per five units given in all`() {
+    val temple = templeNeedPlan(town = HOME, good = 7, amount = 60, level = 30)
+
+    rewards.payTempleShare(world, master, MASTER, temple, QuestRewards.TempleShare(given = 15, givenBefore = 3, required = 60))
+
+    assertEquals(rewards.expFor(temple) / 4, world.get(master, GainExp::class)!!.value)
+    verify { honor.changeSettlement(MASTER, "Ayla", HOME, 3) }
+  }
+
+  @Test
+  fun `a single unit still earns some experience but no honor yet`() {
+    rewards.payTempleShare(world, master, MASTER, templeNeedPlan(town = HOME, good = 7, amount = 60), QuestRewards.TempleShare(1, 0, 60))
+
+    assertEquals(1, world.get(master, GainExp::class)!!.value)
+    verify(exactly = 0) { honor.changeSettlement(any(), any(), any(), any()) }
+  }
+
+  @Test
   fun `a quest ends as a return only when its last step was the bring step`() {
     assertEquals(Ending.RETURN, Ending.of(plan, lastStage = 3))
     assertEquals(Ending.KEEP, Ending.of(plan, lastStage = 2))

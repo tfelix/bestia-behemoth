@@ -183,3 +183,26 @@ fun slayBossPlan(monster: Int, species: Long, giver: WorldTarget): QuestPlan {
     score = 1.0,
   )
 }
+
+/** The temple of [town] asks for [amount] of [good] on the boards. */
+fun templeNeedPlan(town: Int, good: Long, amount: Int, level: Int = 1): QuestPlan {
+  val args = mapOf("town" to TextArg.Name("Hale"))
+
+  return QuestPlan(
+    seed = QuestSeed(
+      QuestSeed.Kind.TEMPLE_NEED, Actor(ActorType.SETTLEMENT, town), uniqueness = QuestSeed.Uniqueness.SHARED,
+      need = QuestSeed.Need(good, amount),
+    ),
+    motif = "temple_need",
+    title = TextRef("QUESTGEN_TEMPLE_NEED_TITLE", args),
+    startsAt = WorldTarget.settlement(town),
+    suggestedLevel = level,
+    steps = listOf(
+      QuestPlan.Step(
+        "deliver_goods",
+        QuestObjective(ObjectiveKind.DELIVER_ITEM, ObjectiveScope.SHARED, amount, itemId = good, target = WorldTarget.settlement(town)),
+      ),
+    ),
+    score = 1.0,
+  )
+}
