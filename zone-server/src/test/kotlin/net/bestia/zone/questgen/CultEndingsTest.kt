@@ -12,6 +12,7 @@ import net.bestia.zone.chronicle.LivingChronicle
 import net.bestia.zone.quest.QuestService
 import net.bestia.zone.quest.QuestStageDoneEvent
 import net.bestia.zone.questgen.ending.CultEndings
+import net.bestia.zone.questgen.ending.QuestRewards
 import net.bestia.zone.questgen.offer.QuestOffers
 import net.bestia.zone.questgen.persistence.StoredQuestPlan
 import net.bestia.zone.questgen.persistence.StoredQuestPlanRepository
@@ -30,7 +31,9 @@ class CultEndingsTest {
   }
   private val chronicle = mockk<LivingChronicle>(relaxed = true)
 
-  private val endings = CultEndings(plans, quests, offers, masters, chronicle)
+  private val rewards = mockk<QuestRewards>(relaxed = true)
+
+  private val endings = CultEndings(plans, quests, offers, masters, chronicle, rewards)
 
   @Test
   fun `the first master to shelter the faithful lets the cult spread from their town, for everybody`() {
@@ -46,6 +49,24 @@ class CultEndingsTest {
     endings.onStageDone(QuestStageDoneEvent(QUEST, AYLA, stage = 3, wasLast = false, choice = "expose"))
 
     verify { chronicle.record(EventKind.CULT_WIPED_OUT, listOf(CULT, HUNTERS), by = LivingChronicle.Doer(AYLA, "Ayla")) }
+  }
+
+  @Test
+  fun `the hunters' town pays whoever told its guard where the faithful hide`() {
+    every { quests.choicesOf(AYLA, QUEST) } returns listOf("expose")
+
+    endings.onStageDone(QuestStageDoneEvent(QUEST, AYLA, stage = 4, wasLast = true))
+
+    verify { rewards.payReturn(AYLA, ACCUSER_TOWN) }
+  }
+
+  @Test
+  fun `a master who kept the secret gets nothing from the hunters`() {
+    every { quests.choicesOf(AYLA, QUEST) } returns listOf("shelter")
+
+    endings.onStageDone(QuestStageDoneEvent(QUEST, AYLA, stage = 4, wasLast = true))
+
+    verify(exactly = 0) { rewards.payReturn(any(), any()) }
   }
 
   @Test

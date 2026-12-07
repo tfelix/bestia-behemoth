@@ -291,6 +291,7 @@ fun houseClaimPlan(): QuestPlan {
 val CULT = Actor(ActorType.CULT, 2)
 val HUNTERS = Actor(ActorType.CIV, 1)
 const val FAITHFUL_TOWN = 7
+const val ACCUSER_TOWN = 9
 
 /** The faithful of cult 2, hunted by people 1, hide in town 7: hear of them, find the sign, meet them, decide. */
 fun cultPlan(): QuestPlan {
@@ -314,7 +315,7 @@ fun cultPlan(): QuestPlan {
       step("find_cult_sign", ObjectiveKind.EXAMINE, 1, WorldTarget.sanctuary(2)),
       step("meet_faithful", ObjectiveKind.TALK, 2, faithful),
       step("shelter_faithful", ObjectiveKind.TALK, 4, faithful, afterChoice = "shelter"),
-      step("expose_cult", ObjectiveKind.TALK, 4, WorldTarget.townsfolk(44), afterChoice = "expose"),
+      step("expose_cult", ObjectiveKind.TALK, 4, WorldTarget.townsfolk(TownsfolkIdentity.of(ACCUSER_TOWN, 2, 0)), afterChoice = "expose"),
     ),
     score = 1.0,
   )

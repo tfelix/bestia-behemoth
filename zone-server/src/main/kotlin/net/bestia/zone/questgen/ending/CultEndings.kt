@@ -22,7 +22,8 @@ import org.springframework.stereotype.Component
 /**
  * The first master who decides what becomes of a hunted cult's faithful decides it for the world: sheltered, the
  * cult spreads again from their town; exposed, it is wiped out. The fact names the master, and the quest is over for
- * everybody else. The master still does the step their choice leads to. Runs inside the transaction of the choice.
+ * everybody else. The master still does the step their choice leads to; the hunters pay whoever gave the faithful
+ * away. Runs inside the transaction of the step.
  */
 @Component
 class CultEndings(
@@ -31,10 +32,14 @@ class CultEndings(
   private val offers: QuestOffers,
   private val masters: MasterRepository,
   private val chronicle: LivingChronicle,
+  private val rewards: QuestRewards,
 ) {
 
   @EventListener
   fun onStageDone(event: QuestStageDoneEvent) {
+    if (event.wasLast) {
+      payTheHunters(event)
+    }
     val choice = event.choice ?: return
     val stored = plans.findByQuestId(event.questId)?.takeIf { it.plan.seed.kind == QuestSeed.Kind.CULT } ?: return
     val seed = stored.plan.seed
@@ -53,15 +58,30 @@ class CultEndings(
     afterCommit { offers.refresh() }
   }
 
-  private fun faithfulTownOf(plan: QuestPlan): Int? {
-    val faithful = plan.steps.firstOrNull { it.pattern == MEET_FAITHFUL }?.objective?.target?.takeIf { it.kind == WorldTarget.Kind.TOWNSFOLK }
+  /** The town of the hunters pays whoever gave the faithful away, as it would pay for a stolen thing brought back. */
+  private fun payTheHunters(event: QuestStageDoneEvent) {
+    val plan = plans.findByQuestId(event.questId)?.plan?.takeIf { it.seed.kind == QuestSeed.Kind.CULT } ?: return
+    if (EXPOSE !in quests.choicesOf(event.masterId, event.questId)) return
+    val town = townOf(plan, EXPOSE_CULT) ?: return
 
-    return faithful?.key?.toLongOrNull()?.let(TownsfolkIdentity::settlementOf)
+    afterCommit { rewards.payReturn(event.masterId, town) }
+  }
+
+  private fun faithfulTownOf(plan: QuestPlan): Int? {
+    return townOf(plan, MEET_FAITHFUL)
+  }
+
+  private fun townOf(plan: QuestPlan, pattern: String): Int? {
+    val townsperson = plan.steps.firstOrNull { it.pattern == pattern }?.objective?.target?.takeIf { it.kind == WorldTarget.Kind.TOWNSFOLK }
+
+    return townsperson?.key?.toLongOrNull()?.let(TownsfolkIdentity::settlementOf)
   }
 
   private companion object {
-    /** The choice and the step of `quest-motifs.yml` that keep the faithful's secret. */
+    /** The choices and steps of `quest-motifs.yml`. */
     const val SHELTER = "shelter"
+    const val EXPOSE = "expose"
     const val MEET_FAITHFUL = "meet_faithful"
+    const val EXPOSE_CULT = "expose_cult"
   }
 }
