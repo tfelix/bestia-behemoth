@@ -85,6 +85,15 @@ data class QuestgenConfig(
   /** A master who helps fill a temple earns a point of honor in its town for every so many units they gave. */
   val templeUnitsPerHonor: Int = 5,
 
+  /**
+   * While its temple asks, a town's priest counts a hunt as so many units: so many kills of one pack, close to its
+   * den, for a den so near the town.
+   */
+  val templeHuntUnits: Int = 10,
+  val templeHuntKills: Int = 5,
+  val templeHuntKillReachMetres: Double = 40.0,
+  val templeHuntDenReachMetres: Double = 1_500.0,
+
   /** What a town thinks more of a master who brings its artifact home, in honor. */
   val returnHonor: Int = 15,
 
