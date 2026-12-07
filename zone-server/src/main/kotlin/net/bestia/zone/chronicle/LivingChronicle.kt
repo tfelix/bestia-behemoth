@@ -61,6 +61,12 @@ class LivingChronicle(
     return ArtifactWhereabouts.WithMaster(carrier.masterId, carrier.name)
   }
 
+  /** The last of [kinds] play did to each subject of [type] it did one to, by the subject's index. */
+  @Transactional(readOnly = true)
+  fun lastOf(type: ActorType, kinds: Set<EventKind>): Map<Int, EventKind> {
+    return facts.findAllBySubjectTypeOrderById(type).filter { it.kind in kinds }.associate { it.subjectIndex to it.kind }
+  }
+
   /** Every story still open: those the history left, without the ones play ended, and those play opened. */
   @Transactional(readOnly = true)
   fun openThreads(): List<LivingThread> {
