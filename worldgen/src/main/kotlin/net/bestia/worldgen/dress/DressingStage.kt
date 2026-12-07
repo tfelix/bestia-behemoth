@@ -169,7 +169,7 @@ class DressingStage(
 
   override val id = ID
 
-  override val version = 2
+  override val version = 3
 
   override val paramsVersion get() = GenRng.hash(params.digest().value, FixtureKind.catalogueDigest())
 
@@ -207,6 +207,7 @@ class DressingStage(
     camps(ctx, world, out)
     outcrops(ctx, world, out)
     fallenRemains(ctx, world, out)
+    tombStones(ctx, world, out)
 
     return StageResult(features = out.features)
   }
@@ -242,7 +243,8 @@ class DressingStage(
     val knolls: List<PointFeature>,
     val inns: List<PointMarker>,
     val battlefields: List<PointMarker>,
-    val ruins: List<PointMarker>
+    val ruins: List<PointMarker>,
+    val tombs: List<PointMarker>
   ) {
 
     fun biomeAt(at: Vec2d): Biome {
@@ -344,7 +346,8 @@ class DressingStage(
           knolls = sorted(all.filter { it.kind == FeatureKind.KNOLL }.filterIsInstance<PointFeature>()),
           inns = sorted(all.filter { it.kind == FeatureKind.ROADSIDE_INN }.filterIsInstance<PointMarker>()),
           battlefields = sorted(all.filter { it.kind == FeatureKind.BATTLEFIELD }.filterIsInstance<PointMarker>()),
-          ruins = sorted(all.filter { it.kind in RUIN_KINDS }.filterIsInstance<PointMarker>())
+          ruins = sorted(all.filter { it.kind in RUIN_KINDS }.filterIsInstance<PointMarker>()),
+          tombs = sorted(all.filter { it.kind == FeatureKind.TOMB }.filterIsInstance<PointMarker>())
         )
       }
     }
@@ -1016,6 +1019,27 @@ class DressingStage(
     }
   }
 
+  /**
+   * A headstone before each barrow names who lies in it, facing the town that buried them. The cemeteries leave out
+   * whoever has a tomb, so without it a ruler's grave could not be read at all.
+   */
+  private fun tombStones(ctx: GenContext, world: World, out: Out) {
+    for (tomb in world.tombs) {
+      val figure = tomb.attribute(SiteChannels.FIGURE).toInt()
+      if (figure < 0) continue
+      val radius = tomb.attribute(SiteChannels.RADIUS)
+      val settlement = tomb.attribute(SiteChannels.SETTLEMENT).toInt()
+      val home = world.settlements.firstOrNull { it.index == settlement }?.position
+      val toward = home?.minus(tomb.position)?.takeIf { it.length > 0.0 }?.normalized() ?: Vec2d(1.0, 0.0)
+      val h = GenRng.hash(ctx.seed, id.hash, TOMB_STONE_SALT, tomb.attribute(SiteChannels.SITE).toLong())
+      val at = searchAround(world, tomb.position + toward * (radius + TOMB_STONE_GAP), TOMB_STONE_RADIUS, h, TOMB_STONE_SEARCH) {
+        it.distanceTo(tomb.position) > radius
+      } ?: continue
+
+      out.fixture(FixtureKind.NAMED_GRAVE, at, yaw = atan2(toward.y, toward.x), settlement = settlement, figure = figure)
+    }
+  }
+
   // --- Helpers ----------------------------------------------------------------------------------------------
 
   /** The first clear spot on widening rings around [anchor], or null within [maxRing] metres. */
@@ -1113,8 +1137,14 @@ class DressingStage(
     private const val REMAINS_SEPARATION = 6.0
     private const val REMAINS_TRIES = 8
 
+    /** Metres between the foot of the barrow and its headstone. */
+    private const val TOMB_STONE_GAP = 1.5
+    private const val TOMB_STONE_RADIUS = 0.6
+    private const val TOMB_STONE_SEARCH = 12.0
+
     private const val PIER_SALT = 0x50494552L
     private const val FALLEN_SALT = 0x46414C4CL
+    private const val TOMB_STONE_SALT = 0x544F4D42L
     private const val CAMP_SALT = 0x43414D50L
     private const val CAMP_GAP_SALT = 0x43474150L
     private const val BOAT_SALT = 0x424F4154L
