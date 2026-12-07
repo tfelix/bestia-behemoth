@@ -12,4 +12,5 @@ message QuoteParcelCMSG {
   uint64 postmaster_entity_id = 1;
   string recipient_name = 2;
   repeated ParcelItem items = 3;
+  int64 gold = 4;
 }

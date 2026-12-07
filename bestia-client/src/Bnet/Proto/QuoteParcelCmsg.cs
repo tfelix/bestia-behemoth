@@ -25,15 +25,15 @@ namespace Bnet {
       byte[] descriptorData = global::System.Convert.FromBase64String(
           string.Concat(
             "CidtZXNzYWdlcy9wb3N0YWwvcXVvdGVfcGFyY2VsX2Ntc2cucHJvdG8SBGJu",
-            "ZXQaHG1lc3NhZ2VzL3Bvc3RhbC9wYXJjZWwucHJvdG8iaAoPUXVvdGVQYXJj",
+            "ZXQaHG1lc3NhZ2VzL3Bvc3RhbC9wYXJjZWwucHJvdG8idgoPUXVvdGVQYXJj",
             "ZWxDTVNHEhwKFHBvc3RtYXN0ZXJfZW50aXR5X2lkGAEgASgEEhYKDnJlY2lw",
             "aWVudF9uYW1lGAIgASgJEh8KBWl0ZW1zGAMgAygLMhAuYm5ldC5QYXJjZWxJ",
-            "dGVtQi0KFW5ldC5iZXN0aWEuYm5ldC5wcm90b0IUUXVvdGVQYXJjZWxDbXNn",
-            "UHJvdG9iBnByb3RvMw=="));
+            "dGVtEgwKBGdvbGQYBCABKANCLQoVbmV0LmJlc3RpYS5ibmV0LnByb3RvQhRR",
+            "dW90ZVBhcmNlbENtc2dQcm90b2IGcHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Bnet.ParcelReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.QuoteParcelCMSG), global::Bnet.QuoteParcelCMSG.Parser, new[]{ "PostmasterEntityId", "RecipientName", "Items" }, null, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.QuoteParcelCMSG), global::Bnet.QuoteParcelCMSG.Parser, new[]{ "PostmasterEntityId", "RecipientName", "Items", "Gold" }, null, null, null, null)
           }));
     }
     #endregion
@@ -81,6 +81,7 @@ namespace Bnet {
       postmasterEntityId_ = other.postmasterEntityId_;
       recipientName_ = other.recipientName_;
       items_ = other.items_.Clone();
+      gold_ = other.gold_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -125,6 +126,18 @@ namespace Bnet {
       get { return items_; }
     }
 
+    /// <summary>Field number for the "gold" field.</summary>
+    public const int GoldFieldNumber = 4;
+    private long gold_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public long Gold {
+      get { return gold_; }
+      set {
+        gold_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -143,6 +156,7 @@ namespace Bnet {
       if (PostmasterEntityId != other.PostmasterEntityId) return false;
       if (RecipientName != other.RecipientName) return false;
       if(!items_.Equals(other.items_)) return false;
+      if (Gold != other.Gold) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -153,6 +167,7 @@ namespace Bnet {
       if (PostmasterEntityId != 0UL) hash ^= PostmasterEntityId.GetHashCode();
       if (RecipientName.Length != 0) hash ^= RecipientName.GetHashCode();
       hash ^= items_.GetHashCode();
+      if (Gold != 0L) hash ^= Gold.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -180,6 +195,10 @@ namespace Bnet {
         output.WriteString(RecipientName);
       }
       items_.WriteTo(output, _repeated_items_codec);
+      if (Gold != 0L) {
+        output.WriteRawTag(32);
+        output.WriteInt64(Gold);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -199,6 +218,10 @@ namespace Bnet {
         output.WriteString(RecipientName);
       }
       items_.WriteTo(ref output, _repeated_items_codec);
+      if (Gold != 0L) {
+        output.WriteRawTag(32);
+        output.WriteInt64(Gold);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -216,6 +239,9 @@ namespace Bnet {
         size += 1 + pb::CodedOutputStream.ComputeStringSize(RecipientName);
       }
       size += items_.CalculateSize(_repeated_items_codec);
+      if (Gold != 0L) {
+        size += 1 + pb::CodedOutputStream.ComputeInt64Size(Gold);
+      }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
       }
@@ -235,6 +261,9 @@ namespace Bnet {
         RecipientName = other.RecipientName;
       }
       items_.Add(other.items_);
+      if (other.Gold != 0L) {
+        Gold = other.Gold;
+      }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
 
@@ -266,6 +295,10 @@ namespace Bnet {
             items_.AddEntriesFrom(input, _repeated_items_codec);
             break;
           }
+          case 32: {
+            Gold = input.ReadInt64();
+            break;
+          }
         }
       }
     #endif
@@ -295,6 +328,10 @@ namespace Bnet {
           }
           case 26: {
             items_.AddEntriesFrom(ref input, _repeated_items_codec);
+            break;
+          }
+          case 32: {
+            Gold = input.ReadInt64();
             break;
           }
         }
