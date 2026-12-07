@@ -205,7 +205,7 @@ class QuestPlanner(
   ): QuestPlan.Step {
     val objective = QuestObjective(
       pattern.kind, pattern.scope, required = binding.amount, itemId = binding.itemId, speciesId = binding.speciesId, stage = stage,
-      target = binding.target, text = pattern.text?.let { TextRef(it, args) }, afterChoice = afterChoice,
+      target = binding.target, area = binding.area, text = pattern.text?.let { TextRef(it, args) }, afterChoice = afterChoice,
     )
 
     return QuestPlan.Step(pattern.id, objective, binding.teaches)

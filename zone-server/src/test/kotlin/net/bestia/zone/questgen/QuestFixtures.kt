@@ -6,6 +6,7 @@ import net.bestia.zone.entity.observe.WorldTarget
 import net.bestia.zone.fact.FactRef
 import net.bestia.zone.quest.ObjectiveKind
 import net.bestia.zone.quest.ObjectiveScope
+import net.bestia.zone.quest.QuestArea
 import net.bestia.zone.quest.QuestObjective
 import net.bestia.zone.questgen.plan.QuestPlan
 import net.bestia.zone.questgen.seed.QuestSeed
@@ -206,3 +207,53 @@ fun templeNeedPlan(town: Int, good: Long, amount: Int, level: Int = 1): QuestPla
     score = 1.0,
   )
 }
+
+/** An oath [avenger] swore for [slain], whom Varn slew: hear of it, then avenge on the shade or offer at both graves. */
+fun vengeancePlan(avenger: Int, slain: Int, slayer: Int, level: Int = 30): QuestPlan {
+  val args = mapOf("avenger" to TextArg.Name("Ilse"), "slain" to TextArg.Name("Bram"), "slayer" to TextArg.Name("Varn"))
+  val teller = WorldTarget.townsfolk(42)
+  val choices = listOf(
+    QuestObjective.Choice("avenge", TextRef("QUESTGEN_CHOICE_AVENGE", args)),
+    QuestObjective.Choice("forgive", TextRef("QUESTGEN_CHOICE_FORGIVE", args)),
+  )
+
+  return QuestPlan(
+    seed = QuestSeed(
+      QuestSeed.Kind.VENGEANCE, Actor(ActorType.FIGURE, avenger), listOf(Actor(ActorType.FIGURE, slain)), QuestSeed.Uniqueness.UNIQUE,
+    ),
+    motif = "vengeance",
+    title = TextRef("QUESTGEN_VENGEANCE_TITLE", args),
+    startsAt = teller,
+    suggestedLevel = level,
+    steps = listOf(
+      QuestPlan.Step("hear_oath", QuestObjective(ObjectiveKind.TALK, ObjectiveScope.PERSONAL, 1, target = teller)),
+      QuestPlan.Step("decide", QuestObjective(ObjectiveKind.DECIDE, ObjectiveScope.PERSONAL, 1, stage = 1, choices = choices)),
+      QuestPlan.Step(
+        "slay_shade",
+        QuestObjective(
+          ObjectiveKind.KILL, ObjectiveScope.PERSONAL, 1, speciesId = SHADE_SPECIES, stage = 2, target = WorldTarget.shade(slain),
+          area = QuestArea.Around(100, 200, 80),
+          afterChoice = "avenge",
+        ),
+      ),
+      QuestPlan.Step(
+        "offer_slain_grave",
+        QuestObjective(
+          ObjectiveKind.BRING, ObjectiveScope.PERSONAL, 1, itemId = BREAD_ID, stage = 2, target = WorldTarget.grave(slain),
+          afterChoice = "forgive",
+        ),
+      ),
+      QuestPlan.Step(
+        "offer_slayer_grave",
+        QuestObjective(
+          ObjectiveKind.BRING, ObjectiveScope.PERSONAL, 1, itemId = BREAD_ID, stage = 2, target = WorldTarget.grave(slayer),
+          afterChoice = "forgive",
+        ),
+      ),
+    ),
+    score = 1.0,
+  )
+}
+
+const val SHADE_SPECIES = 129L
+const val BREAD_ID = 46L

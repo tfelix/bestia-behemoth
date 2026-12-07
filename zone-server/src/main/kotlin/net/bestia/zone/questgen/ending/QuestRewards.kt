@@ -16,6 +16,7 @@ import net.bestia.zone.questgen.seed.QuestSeed
 import net.bestia.zone.heirloom.Heirlooms
 import net.bestia.zone.entity.observe.WorldTarget
 import net.bestia.zone.session.ConnectionInfoService
+import net.bestia.zone.townsfolk.ecs.TownsfolkIdentity
 import net.bestia.zone.util.EntityId
 import net.bestia.zone.workexp.ExpPayout
 import net.bestia.zone.workexp.FightingTimeExp
@@ -108,6 +109,9 @@ class QuestRewards(
       honor.changeSettlement(masterId, name, plan.seed.subject.index, config.newsHonor)
     }
     plan.seed.fallen?.let { payTheFamily(world, masterEntityId, masterId, name, plan, it) }
+    if (plan.seed.kind == QuestSeed.Kind.VENGEANCE) {
+      honor.changeSettlement(masterId, name, TownsfolkIdentity.settlementOf(plan.startsAt.key.toLong()), config.oathHonor)
+    }
 
     val home = plan.broughtTo ?: return
     when (ending) {

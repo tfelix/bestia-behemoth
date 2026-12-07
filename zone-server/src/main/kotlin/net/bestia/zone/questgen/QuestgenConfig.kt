@@ -42,6 +42,12 @@ data class QuestgenConfig(
   /** What a master lays on each grave to let an oath of vengeance go. */
   val graveOffering: String = "bread",
 
+  /** A slayer's shade counts as slain only this close to where its foe fell, so it cannot be lured to a town. */
+  val shadeFieldRadiusMetres: Double = 80.0,
+
+  /** What the town of the house that told of an oath thinks more of the master who settled it, either way. */
+  val oathHonor: Int = 10,
+
   /** News is carried to a town at most this far from one that has heard it, and only while it is this strong. */
   val newsReachMetres: Double = 40_000.0,
   val newsMinStrength: Double = 0.5,
