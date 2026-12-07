@@ -216,6 +216,9 @@ class AiPipelineFixture(
   /** Whether a storm rages everywhere. Off by default, so an ordinary scenario's bestias never look for a roof. */
   var storm: Boolean = false
 
+  /** The share of its sight every creature keeps in the weather. Full by default. */
+  var weatherSightShare: Double = 1.0
+
   /** Spots under a roof, for a sheltering bestia. None by default. */
   val roofedSpots = mutableSetOf<Vec3L>()
 
@@ -424,7 +427,7 @@ class AiPipelineFixture(
   /** The AI stages in pipeline order, plus movement so a decision to walk actually moves something. */
   val systems: List<System> = listOf(
     AiDetailSystem(throttle, zoneConfig),
-    PerceptionSystem(profiles, aoi, clock, throttle, zoneConfig, FarNoticed()),
+    PerceptionSystem(profiles, aoi, clock, throttle, zoneConfig, FarNoticed(), weatherSight = { _, _ -> weatherSightShare }),
     // Spring collects the Sense beans in the live server; a test names the ones its scenario cares about.
     SenseSystem(
       listOf(
