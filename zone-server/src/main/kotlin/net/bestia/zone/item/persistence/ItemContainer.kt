@@ -255,6 +255,14 @@ class ItemContainer(
     return free.map { it.detached() }
   }
 
+  /** Detaches the free slots among [slotIds] and answers what left. Instance rows stay alive. */
+  fun removeFree(slotIds: Collection<Long>): List<DetachedItem> {
+    val taken = _slots.filter { it.isFree && it.id in slotIds }
+    _slots.removeAll(taken.toSet())
+
+    return taken.map { it.detached() }
+  }
+
   /** How much of [itemId] is actually available to spend - worn and promised copies do not count. */
   fun hasItem(itemId: Long, minAmount: Int = 1): Boolean {
     return freeAmount(itemId) >= minAmount

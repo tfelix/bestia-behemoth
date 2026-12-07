@@ -742,6 +742,8 @@ enum OpError {
   FACTION_WARD_IN_RIFT = 495;
   // Raise a Ward beside a ward pillar empties it, and this one is not full yet.
   FACTION_WARD_NOT_FULL = 496;
+  // Nothing more from the parcel fits in the bag. The player makes room or takes something lighter.
+  PARCEL_BAG_FULL = 497;
 }
 
 message OperationError {

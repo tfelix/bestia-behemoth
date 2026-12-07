@@ -150,8 +150,13 @@ class ParcelService(
     }
   }
 
-  /** @return why not, or null once the goods are in the bag */
-  fun collect(customer: Customer, at: PostOffices.Office, parcelId: Long): Outcome.Refused? {
+  /**
+   * Takes the lines [slotIds] of a parcel, or all of them when empty, as far as [freeWeight] allows. A line that
+   * does not fit is passed over, so a lighter one after it may still come. The parcel is gone once it is empty.
+   *
+   * @return why not, or null once at least one line is in the bag
+   */
+  fun collect(customer: Customer, at: PostOffices.Office, parcelId: Long, slotIds: List<Long>, freeWeight: Int): Outcome.Refused? {
     val now = clock.instant()
 
     val collected = transactions.execute {
@@ -163,8 +168,11 @@ class ParcelService(
         return@execute Escrow.Refused(Outcome.Refused(OpError.PARCEL_NOT_HERE, listOf(waitsAt)))
       }
 
-      val goods = inventoryService.moveFromEscrow(parcel.container, customer.masterId)
-      parcels.delete(parcel)
+      val fitting = linesThatFit(parcel.container, slotIds, freeWeight)
+      if (fitting.isEmpty()) return@execute Escrow.Refused(Outcome.Refused(OpError.PARCEL_BAG_FULL))
+
+      val goods = inventoryService.moveSlotsFromEscrow(parcel.container, fitting, customer.masterId)
+      if (parcel.container.slots.isEmpty()) parcels.delete(parcel)
       Escrow.Moved(goods)
     }
 
@@ -320,6 +328,19 @@ class ParcelService(
     parcel.latestArrival = CoachTimetable.latestArrival(level, km, clock.instant())
     parcel.returning = true
     parcel.announced = false
+  }
+
+  private fun linesThatFit(container: ItemContainer, asked: List<Long>, freeWeight: Int): List<Long> {
+    var room = freeWeight
+
+    return container.slots
+      .filter { it.isFree && (asked.isEmpty() || it.id in asked) }
+      .sortedBy { it.id }
+      .filter { line ->
+        val weight = line.weight * line.amount
+        (weight <= room).also { fits -> if (fits) room -= weight }
+      }
+      .map { it.id }
   }
 
   private fun mayCollectAt(at: PostOffices.Office, parcel: Parcel): Boolean {
