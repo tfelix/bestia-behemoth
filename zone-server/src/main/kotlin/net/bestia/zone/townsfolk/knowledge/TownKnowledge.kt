@@ -8,6 +8,7 @@ import net.bestia.worldgen.pop.Household
 import net.bestia.worldgen.pop.PopulationSummary
 import net.bestia.worldgen.stronghold.EmpyriteSeed
 import net.bestia.worldgen.vector.Vec2d
+import net.bestia.zone.chronicle.BossFatesInPlay
 import net.bestia.zone.world.SettlementLoreService
 import kotlin.math.ceil
 import kotlin.math.min
@@ -157,10 +158,11 @@ class TownKnowledge(
       nearbyRange: Double = SettlementLoreService.NEARBY_RANGE,
       positions: Map<Int, Vec2d> = SettlementLoreService.settlementPositions(generated),
       seeds: List<EmpyriteSeed> = emptyList(),
+      fateInPlay: (Int) -> BossFatesInPlay.Fate? = { null },
     ): TownKnowledge {
       val chronicle = generated.world.chronicle
       val candidates = poolOf(generated, settlement, nearbyRange, positions)
-      val legends = LegendKnowledge.toldAt(chronicle, settlement, worldSeed, positions, legendVariantsOf, seeds)
+      val legends = LegendKnowledge.toldAt(chronicle, settlement, worldSeed, positions, legendVariantsOf, seeds, fateInPlay)
         .map { it.knowledge }
       val claims = LineageClaims.at(chronicle, settlement, worldSeed, positions, legendVariantsOf(LegendKind.LINEAGE))
 
