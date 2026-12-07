@@ -29,6 +29,7 @@ import net.bestia.zone.item.persistence.findByIdentifierOrThrow
 import net.bestia.zone.postal.office.PostOffices
 import net.bestia.zone.postal.parcel.Freight
 import net.bestia.zone.postal.parcel.ParcelService
+import net.bestia.zone.postal.parcel.RouteDanger
 import net.bestia.zone.postal.parcel.ParcelService.Outcome
 import net.bestia.zone.postal.persistence.Parcel
 import net.bestia.zone.postal.persistence.ParcelRepository
@@ -41,6 +42,7 @@ import org.springframework.transaction.annotation.Transactional
 import org.springframework.transaction.support.TransactionTemplate
 import java.time.Clock
 import java.time.Instant
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Player couriers: the route board, the sealed mail sack and its delivery. See "Carrying the Mail" on the postal
@@ -63,11 +65,15 @@ class CourierService(
   private val world: WorldView,
   private val transactions: TransactionTemplate,
   private val honorableCitizen: HonorableCitizen,
+  private val routes: RouteDanger,
   private val clock: Clock = Clock.systemUTC(),
 ) {
 
-  /** A master at a route board, with what its bag can still take. */
-  data class Courier(val masterId: Long, val liveEntityId: EntityId, val freeWeight: Int)
+  /** Fallen sacks by id, with the danger of their road; filled before a sack touches the ground. */
+  private val fallenSackDanger = ConcurrentHashMap<Long, Int>()
+
+  /** A master at a route board, with what its bag can still take and its level, which caps the roads it takes. */
+  data class Courier(val masterId: Long, val liveEntityId: EntityId, val freeWeight: Int, val level: Int = 1)
 
   data class BoardLine(
     val parcelId: Long,
@@ -75,6 +81,8 @@ class CourierService(
     val weightUnits: Int,
     val pay: Long,
     val latestArrival: Instant,
+    /** The highest level of the wild bestias along the road. */
+    val dangerLevel: Int,
   )
 
   /** What a courier was paid for the parcels it brought. */
@@ -86,7 +94,10 @@ class CourierService(
 
     return parcels.findByOriginOfficeAndSackInstanceIdIsNullOrderByLatestArrival(at.settlement)
       .filter { it.isOnBoard(now) }
-      .map { BoardLine(it.id, officeName(it.destinationOffice), it.weightUnits, Freight.courierPay(it.freightFee), it.latestArrival) }
+      .map {
+        val danger = dangerOf(it.originOffice, it.destinationOffice)
+        BoardLine(it.id, officeName(it.destinationOffice), it.weightUnits, Freight.courierPay(it.freightFee), it.latestArrival, danger)
+      }
   }
 
   /** Puts [parcelIds], all bound for one office, into a new sealed sack. @return why not, or null once it is in the bag */
@@ -101,6 +112,9 @@ class CourierService(
 
       val weight = wanted.sumOf { it.weightUnits }
       if (weight > courier.freeWeight) return@execute Outcome.Refused(OpError.ROUTE_TOO_HEAVY)
+      if (!RouteLevel.mayCarry(courier.level, dangerOf(at.settlement, wanted.first().destinationOffice))) {
+        return@execute Outcome.Refused(OpError.ROUTE_TOO_DANGEROUS)
+      }
 
       Sacked(sealSack(courier.masterId, wanted, weight))
     }
@@ -175,7 +189,9 @@ class CourierService(
       sacks.mapNotNull { sackId ->
         val removed = inventoryService.removeNamedFromOwner(courierMasterId, null, sackItemId, 1, sackId, null)
         val sack = removed?.instance ?: return@mapNotNull null
-        parcels.findBySackInstanceId(sackId).forEach { it.courierMasterId = null }
+        val sacked = parcels.findBySackInstanceId(sackId)
+        sacked.forEach { it.courierMasterId = null }
+        sacked.firstOrNull()?.let { fallenSackDanger[sackId] = dangerOf(it.originOffice, it.destinationOffice) }
         FallenSack(sackItemId, sackId, sack.enchantments(now), sack.heldWeight)
       }
     }.orEmpty()
@@ -193,8 +209,14 @@ class CourierService(
   /** Whoever picked up a fallen sack carries it now, with the same deadline and the full pay. */
   @Transactional
   fun takeOver(sackId: Long, courierMasterId: Long) {
+    fallenSackDanger.remove(sackId)
     parcels.findBySackInstanceId(sackId).forEach { it.courierMasterId = courierMasterId }
   }
+
+  /** The danger of a fallen sack's road, so whoever picks it up obeys the board's rules. Safe on the tick. */
+  fun dangerOfFallenSack(sackId: Long): Int = fallenSackDanger[sackId] ?: 0
+
+  private fun dangerOf(fromOffice: Int, toOffice: Int): Int = routes.between(fromOffice, toOffice)?.dangerLevel ?: 0
 
   /**
    * A Dispel broke the seal of a fallen sack. Its goods spill around [at] as plain ground items, and taking them is

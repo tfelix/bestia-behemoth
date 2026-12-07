@@ -1,5 +1,6 @@
 package net.bestia.zone.postal.courier
 
+import net.bestia.zone.battle.ecs.level.Level
 import net.bestia.zone.battle.ecs.effects.StatusEffects
 import net.bestia.zone.battle.status.StatusEffectId
 import net.bestia.zone.ecs.core.ComponentClassSet
@@ -14,7 +15,7 @@ import org.springframework.stereotype.Component
 
 /**
  * Picking up a fallen mail sack takes over its delivery, under the route board's rules: a master who is not struck
- * off and can carry it. The sack stays sealed, so this is not stealing.
+ * off, can carry it and is not far below the road's danger. The sack stays sealed, so this is not stealing.
  */
 @Component
 class MailSackPickup(
@@ -23,12 +24,14 @@ class MailSackPickup(
   private val jobs: AsyncJobExecutor,
 ) : GroundPickupRule {
 
-  override val reads: ComponentClassSet = setOf(GroundItemStack::class, Master::class, StatusEffects::class)
+  override val reads: ComponentClassSet = setOf(GroundItemStack::class, Master::class, StatusEffects::class, Level::class)
   override val writes: ComponentClassSet = emptySet()
 
   override fun mayPickUp(world: World, looter: EntityId, stack: EntityId): Boolean {
-    if (sackOf(world, stack) == null) return true
+    val sackId = sackOf(world, stack) ?: return true
     if (world.get(looter, Master::class) == null) return false
+    val level = world.get(looter, Level::class)?.level ?: 1
+    if (!RouteLevel.mayCarry(level, couriers.dangerOfFallenSack(sackId))) return false
 
     return world.get(looter, StatusEffects::class)?.hasEffect(StatusEffectId.STRUCK_OFF.id) != true
   }
