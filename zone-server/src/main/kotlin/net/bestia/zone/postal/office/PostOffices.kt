@@ -145,8 +145,7 @@ class PostOffices(
 
     private val POST_OFFICE_TYPE = BusinessCatalogue.ALL.indexOfFirst { it.id == POST_OFFICE }
 
-    /** Far above every settlement index the generator hands out. */
-    const val PLAYER_OFFICE_BASE = 1_000_000
+    const val PLAYER_OFFICE_BASE = Town.PLAYER_SETTLEMENT_BASE
 
     private const val PLAYER_LEVEL = 1
     private const val GENERATED_LEVEL = 2

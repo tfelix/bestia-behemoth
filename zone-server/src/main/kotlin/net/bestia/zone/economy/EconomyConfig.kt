@@ -91,13 +91,16 @@ data class EconomyConfig(
     /** Donors named on a work's plaque. */
     val plaqueNames: Int = 5,
     val postOffice: PostOfficeWork = PostOfficeWork(),
+    /** Gold a player village gives to become a Town, and a Town to become a City. */
+    val townLevel: Long = 100_000,
+    val cityLevel: Long = 250_000,
   )
 
   data class PostOfficeWork(
-    val goal: Long = 500_000,
+    val goal: Long = 250_000,
     /** Office levels the work adds, up to the highest level there is. */
     val levelBonus: Int = 1,
     /** Share of the usual freight fee a parcel sent from the office pays. */
-    val freightFactor: Double = 0.75,
+    val freightFactor: Double = 0.85,
   )
 }

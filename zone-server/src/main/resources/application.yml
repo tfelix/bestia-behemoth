@@ -879,10 +879,13 @@ economy:
     # The biggest donors named on a work's plaque.
     plaque-names: 5
     post-office:
-      goal: 500000
+      goal: 250000
       # Office levels added, up to the highest. Freight from the office costs freight-factor of the usual fee.
       level-bonus: 1
-      freight-factor: 0.75
+      freight-factor: 0.85
+    # Gold a player village gives to become a Town, and a Town to become a City. The points come from buildings.
+    town-level: 100000
+    city-level: 250000
   # A town smith mends a worn piece for this factor times the town's price of an iron ingot and a charcoal (the
   # materials of a forge repair), at most the price of a repair kit. Must stay above the shop markup (1.12).
   repair:

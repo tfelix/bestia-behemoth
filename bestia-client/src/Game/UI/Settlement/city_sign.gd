@@ -59,7 +59,7 @@ func _on_opened(msg: SettlementSignSMSG) -> void:
 	_opened_at = player.global_position if player != null else Vector3.ZERO
 	set_process(player != null)
 
-	_name.text = msg.Name
+	_name.text = "%s · %s" % [msg.Name, tr("SETTLEMENT_TIER_" + msg.Level)]
 	_founder.text = tr("SETTLEMENT_FOUNDER") % msg.FounderName
 	_size.text = tr("SETTLEMENT_SIZE") % [msg.RadiusMetres, msg.BuildingPointsTenths / 10.0, msg.SignDefense]
 	_founder_box.visible = msg.IsFounder
@@ -103,6 +103,16 @@ func _tear_down_sign() -> void:
 	close_sign()
 
 
+## The town works window answers, listing the gold toward the next level.
+func _open_works() -> void:
+	if _sign_entity_id == 0:
+		return
+	var args = ConnectionManager.ScriptArgsCls.new()
+	args.SetText(ScriptArgKeys.ACTION, "works")
+	ConnectionManager.interact_entity(_sign_entity_id, args)
+	close_sign()
+
+
 func _player() -> Entity:
 	var manager := EntityManager.get_instance()
 	return manager.get_controlled_entity() if manager != null else null
@@ -119,6 +129,12 @@ func _build() -> void:
 	_size = UiStyle.label("", 13)
 	_size.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.add_child(_size)
+
+	var works := Button.new()
+	works.text = tr("SETTLEMENT_GROW")
+	works.tooltip_text = tr("SETTLEMENT_GROW_TIP")
+	works.pressed.connect(_open_works)
+	body.add_child(works)
 
 	_founder_box = UiStyle.vbox(6)
 	body.add_child(_founder_box)
