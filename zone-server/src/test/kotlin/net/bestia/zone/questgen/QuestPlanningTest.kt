@@ -68,4 +68,16 @@ class QuestPlanningTest {
     assertEquals(bosses, planned + unplannable.keys)
     println("BOSS RACES planned=${planned.map { it.subject }} unplannable=${unplannable.mapKeys { it.key.subject }}")
   }
+
+  @Test
+  fun `every open oath and every house without heir has a race or a reason why not`() {
+    for (kind in listOf(QuestSeed.Kind.VENGEANCE, QuestSeed.Kind.HOUSE_CLAIM)) {
+      val open = seeds.seeds().filter { it.kind == kind }.toSet()
+      val planned = plans.findAll().map { it.plan }.filter { it.seed.kind == kind }
+      val unplannable = planning.planNewSeeds().unplannable.filterKeys { it.kind == kind }
+
+      assertEquals(open, planned.map { it.seed }.toSet() + unplannable.keys)
+      println("$kind planned=${planned.map { it.steps.map { s -> s.pattern } }} unplannable=${unplannable.values}")
+    }
+  }
 }
