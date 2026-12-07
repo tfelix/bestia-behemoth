@@ -17,13 +17,14 @@ class CollectParcelHandler(
 ) : TickMessageHandler<CollectParcelCMSG> {
 
   override val wire = decoder(MessageCase.COLLECT_PARCEL) { accountId, envelope ->
-    CollectParcelCMSG(accountId, envelope.collectParcel.postmasterEntityId, envelope.collectParcel.parcelId)
+    val collect = envelope.collectParcel
+    CollectParcelCMSG(accountId, collect.postmasterEntityId, collect.parcelId, collect.slotIdsList)
   }
 
   override fun handle(world: World, msg: CollectParcelCMSG): Boolean {
     val actor = connections.getActiveEntityId(msg.playerId)
     val counter = counters.inReach(world, msg.playerId, actor, msg.postmasterEntityId) ?: return true
-    desk.collect(msg.playerId, counter, msg.parcelId)
+    desk.collect(world, msg.playerId, counter, msg.parcelId, msg.slotIds)
 
     return true
   }

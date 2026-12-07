@@ -12,6 +12,7 @@ import net.bestia.zone.economy.CommodityItems
 import net.bestia.zone.economy.WorldReserve
 import net.bestia.zone.entity.GameMetrics.CoinSource
 import net.bestia.zone.item.container.InventoryService
+import net.bestia.zone.item.persistence.ContainerSlot
 import net.bestia.zone.item.persistence.Item
 import net.bestia.zone.item.persistence.ItemContainer
 import net.bestia.zone.postal.office.PostOffices
@@ -44,6 +45,7 @@ class ParcelServiceTest {
   private val reserve = mockk<WorldReserve>(relaxed = true)
   private val world = mockk<WorldView>().also { view ->
     every { view.read<Any?>(any()) } answers { firstArg<World.() -> Any?>().invoke(mockk()) }
+    every { view.modify<Any?>(any(), any()) } returns null
   }
   private val transactions = mockk<TransactionTemplate>().also { template ->
     every { template.execute<Any?>(any()) } answers {
@@ -110,7 +112,7 @@ class ParcelServiceTest {
   fun `a parcel on the road cannot be collected`() {
     every { parcels.findLockedById(7) } returns parcel(latestArrival = now.plusSeconds(60))
 
-    val refusal = service.collect(ParcelService.Customer(RECIPIENT, 99L), ashfen, 7)
+    val refusal = service.collect(ParcelService.Customer(RECIPIENT, 99L), ashfen, 7, emptyList(), freeWeight = 1000)
 
     assertEquals(OpError.PARCEL_NOT_ARRIVED, refusal?.code)
   }
@@ -120,10 +122,32 @@ class ParcelServiceTest {
     every { parcels.findLockedById(7) } returns parcel(latestArrival = now, destination = 5)
     every { offices.kmBetween(1, 5) } returns ParcelService.COLLECT_RANGE_KM + 1
 
-    val refusal = service.collect(ParcelService.Customer(RECIPIENT, 99L), ashfen, 7)
+    val refusal = service.collect(ParcelService.Customer(RECIPIENT, 99L), ashfen, 7, emptyList(), freeWeight = 1000)
 
     assertEquals(Outcome.Refused(OpError.PARCEL_NOT_HERE, listOf("Office 5")), refusal)
     verify(exactly = 0) { inventory.moveFromEscrow(any(), any()) }
+  }
+
+  @Test
+  fun `only the lines that still fit are taken, and the parcel stays with the rest`() {
+    val parcel = parcel(latestArrival = now, goods = holding(line(id = 1, weight = 800), line(id = 2, weight = 100)))
+    every { parcels.findLockedById(7) } returns parcel
+
+    val refusal = service.collect(ParcelService.Customer(RECIPIENT, 99L), ashfen, 7, emptyList(), freeWeight = 500)
+
+    assertEquals(null, refusal)
+    verify { inventory.moveSlotsFromEscrow(parcel.container, listOf(2L), RECIPIENT) }
+    verify(exactly = 0) { parcels.delete(any()) }
+  }
+
+  @Test
+  fun `a bag that takes nothing more is told so`() {
+    val parcel = parcel(latestArrival = now, goods = holding(line(id = 1, weight = 800)))
+    every { parcels.findLockedById(7) } returns parcel
+
+    val refusal = service.collect(ParcelService.Customer(RECIPIENT, 99L), ashfen, 7, listOf(1L), freeWeight = 500)
+
+    assertEquals(OpError.PARCEL_BAG_FULL, refusal?.code)
   }
 
   @Test
@@ -186,13 +210,27 @@ class ParcelServiceTest {
     return parcel
   }
 
+  private fun line(id: Long, weight: Int) = mockk<ContainerSlot> {
+    every { this@mockk.id } returns id
+    every { this@mockk.weight } returns weight
+    every { amount } returns 1
+    every { isFree } returns true
+  }
+
   private fun coins(amount: Int) = ItemContainer.DetachedItem(mockk<Item> { every { id } returns COIN }, amount, null)
 
-  private fun parcel(latestArrival: Instant, destination: Int = 1, sender: Long = SENDER): Parcel {
+  private fun holding(vararg lines: ContainerSlot) = mockk<ItemContainer> { every { slots } returns lines.toList() }
+
+  private fun parcel(
+    latestArrival: Instant,
+    destination: Int = 1,
+    sender: Long = SENDER,
+    goods: ItemContainer = ItemContainer(ItemContainer.Type.MAIL),
+  ): Parcel {
     return Parcel(
       senderMasterId = sender, senderName = "Torvald", recipientMasterId = RECIPIENT, originOffice = 9,
       destinationOffice = destination, weightUnits = 100, freightFee = 10, coachOnly = false, sentAt = now,
-      latestArrival = latestArrival,
+      latestArrival = latestArrival, container = goods,
     )
   }
 

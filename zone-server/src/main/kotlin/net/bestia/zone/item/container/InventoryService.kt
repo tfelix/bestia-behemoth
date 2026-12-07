@@ -791,6 +791,19 @@ class InventoryService(
     return moveFromEscrow(escrow, masterId, playerBestiaId = null)
   }
 
+  /** Moves the lines [slotIds] of [escrow] into a master's bag. @return what arrived, for the live inventory */
+  @Transactional
+  fun moveSlotsFromEscrow(escrow: ItemContainer, slotIds: Collection<Long>, masterId: Long): List<ReservedItem> {
+    val owner = owners.lockedMaster(masterId)
+    val arrived = escrow.removeFree(slotIds).map { detached ->
+      add(owner.container, detached)
+      arrivedAs(slotId = 0L, detached)
+    }
+    owners.save(owner)
+
+    return arrived
+  }
+
   /** [moveFromEscrow] into whichever body holds it: the master when [playerBestiaId] is null, else its own bestia. */
   @Transactional
   fun moveFromEscrow(escrow: ItemContainer, masterId: Long, playerBestiaId: PlayerBestiaId?): List<ReservedItem> {

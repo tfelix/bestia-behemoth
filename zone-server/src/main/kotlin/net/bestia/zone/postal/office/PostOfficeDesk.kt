@@ -21,6 +21,7 @@ import net.bestia.zone.session.ConnectionInfoService
 import net.bestia.zone.townsfolk.conversation.ServiceCounter
 import net.bestia.zone.townsfolk.conversation.Speaker
 import net.bestia.zone.util.AccountId
+import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Service
 import org.springframework.transaction.support.TransactionTemplate
 
@@ -105,12 +106,14 @@ class PostOfficeDesk(
     }
   }
 
-  fun collect(accountId: AccountId, counter: PostCounter, parcelId: Long) {
+  /** On the tick, which knows what the bag can still take. */
+  fun collect(world: World, accountId: AccountId, counter: PostCounter, parcelId: Long, slotIds: List<Long>) {
     val office = counter.office ?: return closed(accountId)
     val customer = customerOf(accountId)
+    val freeWeight = freeWeightOf(world, customer.liveEntityId) ?: return
 
     jobs.submit(customer.masterId) {
-      parcels.collect(customer, office, parcelId)?.let { refuse(accountId, it.code, it.args) }
+      parcels.collect(customer, office, parcelId, slotIds, freeWeight)?.let { refuse(accountId, it.code, it.args) }
       showParcels(accountId, customer.masterId, counter, office)
     }
   }
@@ -132,14 +135,20 @@ class PostOfficeDesk(
     if (world.get(entityId, StatusEffects::class)?.hasEffect(StatusEffectId.STRUCK_OFF.id) == true) {
       return refuse(accountId, OpError.COURIER_STRUCK_OFF)
     }
-    val bag = world.get(entityId, Inventory::class) ?: return
-    val capacity = world.get(entityId, CarryCapacity::class) ?: return
-    val courier = CourierService.Courier(connections.getMasterId(accountId), entityId, capacity.max - bag.totalWeight)
+    val freeWeight = freeWeightOf(world, entityId) ?: return
+    val courier = CourierService.Courier(connections.getMasterId(accountId), entityId, freeWeight)
 
     jobs.submit(courier.masterId) {
       couriers.take(courier, office, parcelIds)?.let { refuse(accountId, it.code, it.args) }
       showRouteBoard(accountId, counter, office)
     }
+  }
+
+  private fun freeWeightOf(world: World, entityId: EntityId): Int? {
+    val bag = world.get(entityId, Inventory::class) ?: return null
+    val capacity = world.get(entityId, CarryCapacity::class) ?: return null
+
+    return capacity.max - bag.totalWeight
   }
 
   /** What [lines] name in the live bag, worn gear left out. Null when any of it is not there. */
