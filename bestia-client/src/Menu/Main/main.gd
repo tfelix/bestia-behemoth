@@ -24,6 +24,9 @@ func _ready() -> void:
 
 	if "--intro" in OS.get_cmdline_user_args() and not _intro_argument_used:
 		_intro_argument_used = true
+		if "--smoke" in OS.get_cmdline_user_args():
+			# On the root rather than in a scene, so it lives through every scene change of the run.
+			get_tree().root.add_child.call_deferred(preload("res://Intro/intro_smoke.gd").new())
 		_on_intro_button_pressed.call_deferred()
 
 
