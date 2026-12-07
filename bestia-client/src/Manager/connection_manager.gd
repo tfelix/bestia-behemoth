@@ -157,6 +157,8 @@ signal passkey_login_failed(reason: String)
 signal session_resume_unavailable()
 ## Emitted when the game cannot start because a new world is being born. The stored session is kept.
 signal world_rebirth_underway()
+## Emitted once the zone has accepted this connection.
+signal authenticated()
 
 enum ConnectionState {DISCONNECTED, CONNECTED_NOT_AUTHED, CONNECTED_AUTHED}
 enum ConnectionError {NO_ERROR, ZONE_CONNECTION_LOST, PROTOCOL_MISMATCH}
@@ -315,6 +317,7 @@ var CastLineCMSG = load("res://Bnet/Message/Fishing/CastLineCMSG.cs")
 var StrikeLineCMSG = load("res://Bnet/Message/Fishing/StrikeLineCMSG.cs")
 var Ping = load("res://Bnet/Message/Ping.cs")
 var ChunkStreamManagerScript = load("res://Game/World/ChunkStreamManager.cs")
+var IntroConnectorScript = load("res://Intro/IntroConnector.cs")
 var WeatherStateScript = load("res://Game/World/WeatherState.cs")
 var WorldClockScript = load("res://Game/World/WorldClock.cs")
 
@@ -382,6 +385,12 @@ var selected_master_info: MasterInfo = null
 var last_away_report: AwayReportSMSG = null
 ## From the first SelfSMSG; 0 before it. A loot claim names the accounts that may pick a drop up.
 var account_id: int = 0
+
+const _GAME_SCENE := "res://Game/Game.tscn"
+const _INTRO_SCENE := "res://Game/Game.tscn"
+
+## True while the intro runs against the zone inside the client.
+var _in_intro: bool = false
 
 # Set while we deliberately drop the connection (logout to main menu) so the socket-closed handler
 # routes to the main menu instead of the "connection lost" screen.
@@ -490,6 +499,24 @@ func _accept_login_token(token: String) -> void:
 	_socket.NetLogMode = settings.net_log_mode
 	_socket.NetLogFilter = settings.net_log_filter
 	_socket.ConnectToServer()
+
+
+## Starts the intro offline: the socket talks to a zone inside the client, and the premade master enters its
+## world without a login or master selection.
+func start_intro() -> void:
+	assert(_connection_state == ConnectionState.DISCONNECTED)
+	last_connection_error = ConnectionError.NO_ERROR
+	_login_token = ""
+	_in_intro = true
+
+	var settings := SettingsManager.get_instance()
+	_socket.NetLogMode = settings.net_log_mode
+	_socket.NetLogFilter = settings.net_log_filter
+
+	var intro = IntroConnectorScript.new()
+	intro.Connect(_socket)
+	await authenticated
+	_enter_world(intro.Master(), _INTRO_SCENE)
 
 
 ## Signs in with a passkey. The system browser does the WebAuthn ceremony and hands back a one-time
@@ -1945,6 +1972,10 @@ func delete_master(master_id: int, confirmation_name: String) -> void:
 
 ## Select the bestia master given by the id
 func select_bestia_master(master_info: MasterInfo) -> void:
+	_enter_world(master_info, _GAME_SCENE)
+
+
+func _enter_world(master_info: MasterInfo, scene_path: String) -> void:
 	assert(is_ready_to_send())
 	selected_master_info = master_info
 	var msg = SelectMasterCMSG.new()
@@ -1953,7 +1984,7 @@ func select_bestia_master(master_info: MasterInfo) -> void:
 
 	# The transition first: goto_scene returns at its first await, so the watch is armed well before
 	# the fade reaches black and the loading screen comes up out of it rather than over the menu.
-	SceneManager.goto_scene("res://Game/Game.tscn")
+	SceneManager.goto_scene(scene_path)
 	world_load.begin()
 
 
@@ -1968,7 +1999,9 @@ func _on_bnet_socket_message_received(message: Object) -> void:
 		_ping_timer.start()
 		SceneManager.unblock_transition()
 		SceneManager.hide_loading()
-		Notices.success("Signed in.")
+		if not _in_intro:
+			Notices.success("Signed in.")
+		authenticated.emit()
 	elif message is Pong:
 		_on_pong()
 	elif message is MasterSMSG:
@@ -2189,7 +2222,10 @@ func login_account_key() -> String:
 	return str(claims.get("sub", "")) if claims is Dictionary else ""
 
 
+## The key a master's local files are saved under. The intro has its own, so it never touches a real master's.
 func current_master_key() -> String:
+	if _in_intro:
+		return "intro"
 	if ConnectionManager.selected_master_info == null:
 		return ""
 	return str(ConnectionManager.selected_master_info.MasterId)
@@ -2199,6 +2235,7 @@ func _on_bnet_socket_connection_status_changed(status: int) -> void:
 	if status == 0:
 		# connection was closed, perform cleanup and inform the user.
 		_connection_state = ConnectionState.DISCONNECTED
+		_in_intro = false
 		_ping_timer.stop()
 		rtt_ms = -1
 		# A measurement belongs to the connection it was taken on; the next one starts over.

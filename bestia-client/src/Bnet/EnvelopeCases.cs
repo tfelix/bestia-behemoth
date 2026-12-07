@@ -32,6 +32,13 @@ namespace BestiaBehemothClient.Bnet.Message
         .Select(f => (Envelope.MessageOneofCase)f.FieldNumber);
     }
 
+    public static IEnumerable<Envelope.MessageOneofCase> SentByClient()
+    {
+      return Envelope.Descriptor.Fields.InFieldNumberOrder()
+        .Select(f => (Envelope.MessageOneofCase)f.FieldNumber)
+        .Except(SentByServer());
+    }
+
     /// <summary>
     /// What the server sends that neither <paramref name="routed"/> nor <see cref="NotUsedYet"/> covers.
     /// <c>Disconnected</c> and <c>StateBatch</c> never need a route: <c>BnetSocket</c> acts on them itself.

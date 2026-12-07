@@ -5,6 +5,10 @@ extends Control
 @onready var _status_label = %StatusLabel
 @onready var _cancel_login_button = %CancelLoginButton
 @onready var _sign_out_button = %SignOutButton
+@onready var _intro_button = %IntroButton
+
+## `--intro` starts the intro once per launch, for screenshots and the smoke test. Not again on coming back here.
+static var _intro_argument_used := false
 
 
 func _ready() -> void:
@@ -17,6 +21,10 @@ func _ready() -> void:
 	ConnectionManager.passkey_browser_opened.connect(_on_passkey_browser_opened)
 	ConnectionManager.passkey_login_failed.connect(_on_passkey_login_failed)
 	ConnectionManager.session_resume_unavailable.connect(_on_session_resume_unavailable)
+
+	if "--intro" in OS.get_cmdline_user_args() and not _intro_argument_used:
+		_intro_argument_used = true
+		_on_intro_button_pressed.call_deferred()
 
 
 func _on_quit_button_pressed() -> void:
@@ -45,6 +53,12 @@ func _on_login_button_pressed() -> void:
 	else:
 		_show_status("Opening your browser...")
 		ConnectionManager.login_with_passkey()
+
+
+## A menu entry for testing the intro. It moves before sign-in once the intro is finished.
+func _on_intro_button_pressed() -> void:
+	_set_buttons_disabled(true)
+	ConnectionManager.start_intro()
 
 
 ## Wanted on a shared machine: the stored session is what lets anyone who sits down here start the game
@@ -92,4 +106,5 @@ func _reset_buttons() -> void:
 
 func _set_buttons_disabled(disabled: bool) -> void:
 	_login_button.disabled = disabled
+	_intro_button.disabled = disabled
 	_sign_out_button.disabled = disabled
