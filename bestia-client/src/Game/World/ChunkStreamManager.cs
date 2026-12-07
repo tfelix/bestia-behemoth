@@ -1242,6 +1242,20 @@ namespace BestiaBehemothClient.Game.World
     }
 
     /// <summary>
+    /// Whether someone standing at [position] has a built floor or roof over their head, the server's <c>RoofQuery</c>
+    /// rule, in Godot's axes: see <see cref="StructureCells.HasRoofOver"/>.
+    /// </summary>
+    public bool IsUnderRoof(Vector3 position)
+    {
+      var voxel = WorldLayout.VoxelSizeMetres;
+      var x = (long)Math.Floor(position.X / voxel);
+      var y = (long)Math.Floor(position.Z / voxel);
+      var feet = (long)Math.Floor(position.Y / voxel);
+
+      return _structures.HasRoofOver(x, y, feet);
+    }
+
+    /// <summary>
     /// Where a building piece snaps to under a ray from the camera - see <see cref="StructurePlacement"/>.
     /// </summary>
     /// <remarks>

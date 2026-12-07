@@ -162,8 +162,37 @@ namespace BestiaBehemothClient.Game.World
     /// <summary>How thick a wall is drawn, in voxels. It blocks its whole border either way.</summary>
     private const float WallThickness = 0.15f;
 
-    /// <summary>Every piece shares it and takes its colour from its instance, its kind's placeholder colour.</summary>
-    private static readonly StandardMaterial3D PieceMaterial = new() { VertexColorUseAsAlbedo = true };
+    /// <summary>
+    /// Every piece shares it: its colour comes from its instance, its kind's placeholder colour, and
+    /// <see cref="SetCutaway"/> cuts the storeys above the player out of all of them at once.
+    /// </summary>
+    private static readonly ShaderMaterial PieceMaterial = new()
+    {
+      Shader = GD.Load<Shader>("res://Game/World/Prefabs/structure_piece.gdshader")
+    };
+
+    private static readonly StringName CutActive = "cut_active";
+    private static readonly StringName CutCentre = "cut_centre";
+    private static readonly StringName CutHeight = "cut_height";
+
+    /// <summary>Head height above the feet: what stands higher, over a player under a roof, is not drawn.</summary>
+    private const float CutAboveFeet = 2.8f;
+
+    /// <summary>
+    /// Shows the inside of the building around [position] by not drawing the pieces above head height near it, or
+    /// draws everything again. Called every frame by <c>game.gd</c> with whether the player stands under a roof.
+    /// </summary>
+    public void SetCutaway(bool active, Vector3 position)
+    {
+      PieceMaterial.SetShaderParameter(CutActive, active);
+      if (!active)
+      {
+        return;
+      }
+
+      PieceMaterial.SetShaderParameter(CutCentre, position);
+      PieceMaterial.SetShaderParameter(CutHeight, position.Y + CutAboveFeet);
+    }
 
     /// <summary>
     /// The terrain a prop is standing on, so its base can be put where that terrain is drawn.
@@ -430,9 +459,10 @@ namespace BestiaBehemothClient.Game.World
         multi.SetInstanceColor(i, colour);
       }
 
+      // Not in the weather overlay: an overlay is drawn as a pass of its own, and would put back the roof the
+      // cut-away leaves out.
       var node = new MultiMeshInstance3D { Name = "Pieces", Multimesh = multi };
       container.AddChild(node);
-      WeatherOverlay.Register(node, moving: false);
     }
 
     /// <summary>
