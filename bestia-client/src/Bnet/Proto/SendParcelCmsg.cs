@@ -25,15 +25,16 @@ namespace Bnet {
       byte[] descriptorData = global::System.Convert.FromBase64String(
           string.Concat(
             "CiZtZXNzYWdlcy9wb3N0YWwvc2VuZF9wYXJjZWxfY21zZy5wcm90bxIEYm5l",
-            "dBocbWVzc2FnZXMvcG9zdGFsL3BhcmNlbC5wcm90byKJAQoOU2VuZFBhcmNl",
+            "dBocbWVzc2FnZXMvcG9zdGFsL3BhcmNlbC5wcm90byKcAQoOU2VuZFBhcmNl",
             "bENNU0cSHAoUcG9zdG1hc3Rlcl9lbnRpdHlfaWQYASABKAQSFgoOcmVjaXBp",
             "ZW50X25hbWUYAiABKAkSHwoFaXRlbXMYAyADKAsyEC5ibmV0LlBhcmNlbEl0",
-            "ZW0SEgoKY29hY2hfb25seRgEIAEoCBIMCgRnb2xkGAUgASgDQiwKFW5ldC5i",
-            "ZXN0aWEuYm5ldC5wcm90b0ITU2VuZFBhcmNlbENtc2dQcm90b2IGcHJvdG8z"));
+            "ZW0SEgoKY29hY2hfb25seRgEIAEoCBIMCgRnb2xkGAUgASgDEhEKCWNvZF9w",
+            "cmljZRgGIAEoA0IsChVuZXQuYmVzdGlhLmJuZXQucHJvdG9CE1NlbmRQYXJj",
+            "ZWxDbXNnUHJvdG9iBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Bnet.ParcelReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.SendParcelCMSG), global::Bnet.SendParcelCMSG.Parser, new[]{ "PostmasterEntityId", "RecipientName", "Items", "CoachOnly", "Gold" }, null, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.SendParcelCMSG), global::Bnet.SendParcelCMSG.Parser, new[]{ "PostmasterEntityId", "RecipientName", "Items", "CoachOnly", "Gold", "CodPrice" }, null, null, null, null)
           }));
     }
     #endregion
@@ -83,6 +84,7 @@ namespace Bnet {
       items_ = other.items_.Clone();
       coachOnly_ = other.coachOnly_;
       gold_ = other.gold_;
+      codPrice_ = other.codPrice_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -157,6 +159,21 @@ namespace Bnet {
       }
     }
 
+    /// <summary>Field number for the "cod_price" field.</summary>
+    public const int CodPriceFieldNumber = 6;
+    private long codPrice_;
+    /// <summary>
+    /// Cash on delivery: the recipient pays it before the first item, and it comes back as a post note.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public long CodPrice {
+      get { return codPrice_; }
+      set {
+        codPrice_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -177,6 +194,7 @@ namespace Bnet {
       if(!items_.Equals(other.items_)) return false;
       if (CoachOnly != other.CoachOnly) return false;
       if (Gold != other.Gold) return false;
+      if (CodPrice != other.CodPrice) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -189,6 +207,7 @@ namespace Bnet {
       hash ^= items_.GetHashCode();
       if (CoachOnly != false) hash ^= CoachOnly.GetHashCode();
       if (Gold != 0L) hash ^= Gold.GetHashCode();
+      if (CodPrice != 0L) hash ^= CodPrice.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -224,6 +243,10 @@ namespace Bnet {
         output.WriteRawTag(40);
         output.WriteInt64(Gold);
       }
+      if (CodPrice != 0L) {
+        output.WriteRawTag(48);
+        output.WriteInt64(CodPrice);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -251,6 +274,10 @@ namespace Bnet {
         output.WriteRawTag(40);
         output.WriteInt64(Gold);
       }
+      if (CodPrice != 0L) {
+        output.WriteRawTag(48);
+        output.WriteInt64(CodPrice);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -273,6 +300,9 @@ namespace Bnet {
       }
       if (Gold != 0L) {
         size += 1 + pb::CodedOutputStream.ComputeInt64Size(Gold);
+      }
+      if (CodPrice != 0L) {
+        size += 1 + pb::CodedOutputStream.ComputeInt64Size(CodPrice);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -298,6 +328,9 @@ namespace Bnet {
       }
       if (other.Gold != 0L) {
         Gold = other.Gold;
+      }
+      if (other.CodPrice != 0L) {
+        CodPrice = other.CodPrice;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -338,6 +371,10 @@ namespace Bnet {
             Gold = input.ReadInt64();
             break;
           }
+          case 48: {
+            CodPrice = input.ReadInt64();
+            break;
+          }
         }
       }
     #endif
@@ -375,6 +412,10 @@ namespace Bnet {
           }
           case 40: {
             Gold = input.ReadInt64();
+            break;
+          }
+          case 48: {
+            CodPrice = input.ReadInt64();
             break;
           }
         }

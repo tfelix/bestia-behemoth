@@ -11,4 +11,5 @@ data class SendParcelCMSG(
   val lines: List<PostOfficeDesk.Line>,
   val coachOnly: Boolean,
   val gold: Long,
+  val codPrice: Long,
 ) : CMSG
