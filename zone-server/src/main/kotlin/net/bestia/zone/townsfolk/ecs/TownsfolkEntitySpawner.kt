@@ -43,7 +43,7 @@ class TownsfolkEntitySpawner(
     val placed = placement.of(settlement, household) ?: return emptyList()
 
     return placed.residents.mapNotNull { member ->
-      spawn(world, placed, member, placed.home)
+      spawn(world, placed, member, placed.bedOf(member))
     }
   }
 
@@ -85,8 +85,8 @@ class TownsfolkEntitySpawner(
       placed.workplace?.let { set(TownsfolkDomain.WORK_POSITION, it, Blackboard.PERMANENT) }
     }
 
-    // `homePosition` is the door rather than [at]: somebody stepping out of a shop at noon still lives
-    // where they live, and the home-range goals are about the house.
+    // `homePosition` is their bed rather than [at]: somebody stepping out of a shop at noon still lives where
+    // they live, and going home and going to bed both walk there.
     val id = spawner.spawnMob(
       world,
       bestiaId = bestiaCatalogue.byIdentifier(COMMONER).id,
@@ -96,7 +96,7 @@ class TownsfolkEntitySpawner(
       level = if (occupation.holdsGround) guardLevels.levelIn(placed.settlement) else null,
       persistent = false,
       aiMemory = memory,
-      homePosition = placed.home,
+      homePosition = placed.bedOf(member),
       // In place of the species body every other mob gets: one commoner archetype stands in for the whole
       // town, so without this they would all be drawn and labelled as the same anonymous townsperson.
       visual = TownsfolkVisual(naming.nameOf(identity), bodyOf(person)),
