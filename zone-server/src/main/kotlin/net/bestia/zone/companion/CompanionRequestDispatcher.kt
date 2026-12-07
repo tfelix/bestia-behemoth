@@ -25,7 +25,7 @@ import net.bestia.zone.companion.query.DiaryQueries
 import net.bestia.zone.companion.query.OrdersCommand
 import net.bestia.zone.companion.query.PlaceCommands
 import net.bestia.zone.companion.query.WorkshopCommands
-import net.bestia.zone.companion.query.ParcelQueries
+import net.bestia.zone.companion.query.PostOfficeCommands
 import net.bestia.zone.companion.query.SurveyCommands
 import net.bestia.zone.companion.query.ChartCommands
 import net.bestia.zone.companion.query.TextQueries
@@ -57,7 +57,7 @@ class CompanionRequestDispatcher(
   private val notebook: NotebookCommands,
   private val letters: LetterCommands,
   private val commissions: CommissionCommands,
-  private val parcels: ParcelQueries,
+  private val postOffice: PostOfficeCommands,
   private val surveys: SurveyCommands,
   private val charts: ChartCommands,
   private val texts: TextQueries,
@@ -125,7 +125,9 @@ class CompanionRequestDispatcher(
       is ZoneQuery.SignCommission -> commissions.sign(id, account, query)
       is ZoneQuery.WithdrawCommission -> commissions.withdraw(id, account, query)
       is ZoneQuery.AbandonCommission -> commissions.abandon(id, account, query)
-      is ZoneQuery.Parcels -> parcels.parcels(id, account, query)
+      is ZoneQuery.Parcels -> postOffice.parcels(id, account, query)
+      is ZoneQuery.CollectParcel -> postOffice.collect(id, account, query)
+      is ZoneQuery.SendParcel -> postOffice.send(id, account, query)
       is ZoneQuery.Theodolites -> surveys.list(id, account, query)
       is ZoneQuery.StartSurvey -> surveys.start(id, account, query)
       is ZoneQuery.SurveyStops -> surveys.stops(id, account, query)
