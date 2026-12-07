@@ -1270,6 +1270,9 @@ PARCEL_HERE,Waits here
 PARCEL_WAITS_AT,Waits at %s
 PARCEL_COLLECT,Take all
 PARCEL_TAKE_ONE,Take %s
+PARCEL_COLLECT_PAY,Pay %s gold and take all
+PARCEL_COD,Cash on delivery
+PARCEL_COD_TIP,"The recipient pays this price before taking anything. It comes back to you as a post note, less its fee. If they refuse, the parcel comes back for free."
 PARCEL_REFUSE,Refuse
 PARCEL_TO,To (a master's name)
 PARCEL_DROP_HERE,Drag items from your bag here. At most 10 kg.
@@ -1940,6 +1943,7 @@ ERROR_FACTION_RIFT_SEED_HELD,The Circle holds this rift seed more strongly than 
 ERROR_FACTION_WARD_TOO_CLOSE,Another ward pillar stands too near.
 ERROR_FACTION_WARD_IN_RIFT,A rift pulls on this land. No ward may stand here.
 ERROR_FACTION_WARD_NOT_FULL,This ward pillar is not full yet.
+ERROR_PARCEL_CANNOT_PAY,You need %s gold to pay for this parcel on delivery.
 ERROR_PARCEL_BAG_FULL,Your bag is too full for that. Make room or take something lighter.
 ERROR_TEMPLE_IN_SANCTUARY,No temple may rise in a start province.
 ERROR_IN_PROTECTED_ZONE,A ward stone protects this land. Nothing of an Order or a guild may stand here.

@@ -27,6 +27,9 @@ message Parcel {
 
   // A master's parcel on its first way. The post's own mail and returning mail cannot be refused.
   bool refusable = 9;
+
+  // Cash on delivery still to pay before the first item.
+  int64 cod_due = 10;
 }
 
 // One pile or copy in a parcel, with the copy's own state for its tooltip. Zero for a plain stack.

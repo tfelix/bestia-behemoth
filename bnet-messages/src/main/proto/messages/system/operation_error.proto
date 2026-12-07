@@ -744,6 +744,8 @@ enum OpError {
   FACTION_WARD_NOT_FULL = 496;
   // Nothing more from the parcel fits in the bag. The player makes room or takes something lighter.
   PARCEL_BAG_FULL = 497;
+  // The bag cannot pay a parcel's cash on delivery. Args: the price.
+  PARCEL_CANNOT_PAY = 498;
 }
 
 message OperationError {

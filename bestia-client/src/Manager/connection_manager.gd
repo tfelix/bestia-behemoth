@@ -1443,6 +1443,7 @@ func send_parcel(
 	amounts: Array[int],
 	coach_only: bool,
 	gold: int,
+	cod_price: int,
 ) -> void:
 	assert(is_ready_to_send())
 	var msg = SendParcelCMSG.new()
@@ -1452,6 +1453,7 @@ func send_parcel(
 	msg.Amounts.assign(amounts)
 	msg.CoachOnly = coach_only
 	msg.Gold = gold
+	msg.CodPrice = cod_price
 	_socket.SendMessage(msg)
 
 

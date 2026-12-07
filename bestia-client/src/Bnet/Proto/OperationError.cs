@@ -26,7 +26,7 @@ namespace Bnet {
           string.Concat(
             "CiVtZXNzYWdlcy9zeXN0ZW0vb3BlcmF0aW9uX2Vycm9yLnByb3RvEgRibmV0",
             "IjsKDk9wZXJhdGlvbkVycm9yEhsKBGNvZGUYASABKA4yDS5ibmV0Lk9wRXJy",
-            "b3ISDAoEYXJncxgCIAMoCSqORwoHT3BFcnJvchIdChlNQVNURVJfTkFNRV9B",
+            "b3ISDAoEYXJncxgCIAMoCSqmRwoHT3BFcnJvchIdChlNQVNURVJfTkFNRV9B",
             "TFJFQURZX1RBS0VOEAASHgoaTUFTVEVSX01BWF9NQVNURVJTX1JFQUNIRUQQ",
             "ARIXChNNQVNURVJfSU5WQUxJRF9OQU1FEAISGAoUTUFTVEVSX0dFTkVSQUxf",
             "RVJST1IQAxIcChhFUVVJUF9TTE9UX05PVF9BVkFJTEFCTEUQBBIYChRFUVVJ",
@@ -227,9 +227,10 @@ namespace Bnet {
             "SU9OX05PX1JJRlRfU0VFRBDsAxIbChZGQUNUSU9OX1JJRlRfU0VFRF9IRUxE",
             "EO0DEhsKFkZBQ1RJT05fV0FSRF9UT09fQ0xPU0UQ7gMSGQoURkFDVElPTl9X",
             "QVJEX0lOX1JJRlQQ7wMSGgoVRkFDVElPTl9XQVJEX05PVF9GVUxMEPADEhQK",
-            "D1BBUkNFTF9CQUdfRlVMTBDxAyIECC4QLiIECDEQMSoSU0hPUF9UUkVBU1VS",
-            "WV9GVUxMKhdDUkFGVF9XT1JMRF9PVVRfT0ZfR09MREIsChVuZXQuYmVzdGlh",
-            "LmJuZXQucHJvdG9CE09wZXJhdGlvbkVycm9yUHJvdG9iBnByb3RvMw=="));
+            "D1BBUkNFTF9CQUdfRlVMTBDxAxIWChFQQVJDRUxfQ0FOTk9UX1BBWRDyAyIE",
+            "CC4QLiIECDEQMSoSU0hPUF9UUkVBU1VSWV9GVUxMKhdDUkFGVF9XT1JMRF9P",
+            "VVRfT0ZfR09MREIsChVuZXQuYmVzdGlhLmJuZXQucHJvdG9CE09wZXJhdGlv",
+            "bkVycm9yUHJvdG9iBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Bnet.OpError), }, null, new pbr::GeneratedClrTypeInfo[] {
@@ -1495,6 +1496,10 @@ namespace Bnet {
     /// Nothing more from the parcel fits in the bag. The player makes room or takes something lighter.
     /// </summary>
     [pbr::OriginalName("PARCEL_BAG_FULL")] ParcelBagFull = 497,
+    /// <summary>
+    /// The bag cannot pay a parcel's cash on delivery. Args: the price.
+    /// </summary>
+    [pbr::OriginalName("PARCEL_CANNOT_PAY")] ParcelCannotPay = 498,
   }
 
   #endregion
