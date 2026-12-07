@@ -100,6 +100,7 @@ private fun ObjectiveKind.toProto(): QuestProto.ObjectiveKind {
 private fun ObjectiveScope.toProto(): QuestProto.ObjectiveScope {
   return when (this) {
     ObjectiveScope.SHARED -> QuestProto.ObjectiveScope.OBJECTIVE_SCOPE_SHARED
-    ObjectiveScope.PERSONAL -> QuestProto.ObjectiveScope.OBJECTIVE_SCOPE_PERSONAL
+    // The master's own entry holds the guild's count, so the client shows it like a personal one.
+    ObjectiveScope.PERSONAL, ObjectiveScope.GUILD -> QuestProto.ObjectiveScope.OBJECTIVE_SCOPE_PERSONAL
   }
 }
