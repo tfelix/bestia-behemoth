@@ -14,7 +14,7 @@ essence: { group: TOOL, effect: FELLING_SPEED }
 default-attack: MELEE
 aspd: 80
 ai: aggressive_melee
-jobs: [GUARD, GATHER, CRAFT, TEND, MINE, BUILD, TRANSPORT, FOLLOW, REST]
+jobs: [GUARD, GATHER, CRAFT, TEND, MINE, BUILD, TRANSPORT, COURIER, FOLLOW, REST]
 attack-power: 1.17
 weight: 250
 health: 1685

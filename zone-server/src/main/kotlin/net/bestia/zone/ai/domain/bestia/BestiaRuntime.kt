@@ -64,6 +64,7 @@ class BestiaRuntime(
   private val guildDrops: GuildStorageDrops = GuildStorageDrops.NONE,
   private val tending: DeviceTending = DeviceTending.NONE,
   private val handovers: CommissionHandover = CommissionHandover.NONE,
+  private val mail: MailCourier = MailCourier.NONE,
 ) : AiDomainRuntime {
 
   /** One shared instance: it holds only stateless collaborators, so there is nothing per-agent about it. */
@@ -74,11 +75,11 @@ class BestiaRuntime(
   override val reads: ComponentClassSet =
     GatherWork.READS + FellTreeActionTemplate.READS + ChestExchange.READS + TakeFoodFromChestActionTemplate.READS +
       ClaimStationActionTemplate.READS + BuildSiteActionTemplate.READS + repairs.reads + guildDrops.reads +
-      tending.reads + handovers.reads
+      tending.reads + handovers.reads + mail.reads
 
   override val writes: ComponentClassSet =
     CollectPropActionTemplate.WRITES + FellTreeActionTemplate.WRITES + ClaimStationActionTemplate.WRITES +
-      BuildSiteActionTemplate.WRITES + repairs.writes + guildDrops.writes + tending.writes
+      BuildSiteActionTemplate.WRITES + repairs.writes + guildDrops.writes + tending.writes + mail.writes
 
   override val drives: List<Drive> = BestiaDomain.DRIVES
 
@@ -152,6 +153,7 @@ class BestiaRuntime(
     BestiaJob.GUARD -> BestiaDomain.GUARD_AREA
     BestiaJob.BUILD -> BestiaDomain.BUILD_AREA
     BestiaJob.TEND -> BestiaDomain.TEND_AREA
+    BestiaJob.COURIER -> BestiaDomain.COURIER_AREA
     BestiaJob.REST, BestiaJob.TRANSPORT, BestiaJob.FOLLOW -> null
   }
 
@@ -168,7 +170,7 @@ class BestiaRuntime(
       BestiaDomain.Collaborators(
         locomotion, skills, attackExecution, basicAttacks, care, promotion, aoi, handover, stations, profile.attacks,
         news, { itemId -> items?.identifierOf(itemId) }, labour, stamina.fellLabourSeconds, repairs, journeys,
-        stamina.carryLabourSecondsPerTile, guildDrops, tending, handovers,
+        stamina.carryLabourSecondsPerTile, guildDrops, tending, handovers, mail,
       )
     )
   }

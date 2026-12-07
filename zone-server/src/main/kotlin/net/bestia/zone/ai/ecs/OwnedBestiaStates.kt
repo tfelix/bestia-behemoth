@@ -42,7 +42,7 @@ class OwnedBestiaStates(
   companion object {
     val READS: ComponentClassSet = setOf(Dead::class, AiAgent::class, Journey::class, WorkAssignment::class)
 
-    /** On the way to work: claiming a station or shaft, seeing to a device, or a guard walking back to its post. */
-    private val WORK_GOALS = setOf("Craft", "Mine", "Tend", "ReturnToMiddle")
+    /** On the way to work: claiming a station or shaft, seeing to a device, running the mail, or a guard walking back. */
+    private val WORK_GOALS = setOf("Craft", "Mine", "Tend", "RunMail", "ReturnToMiddle")
   }
 }

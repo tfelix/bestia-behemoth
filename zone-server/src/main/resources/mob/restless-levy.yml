@@ -14,7 +14,7 @@ essence: { group: WEAPON, effect: PRECISION }
 default-attack: MELEE
 aspd: 80
 ai: aggressive_melee
-jobs: [GUARD, GATHER, CRAFT, TEND, MINE, BUILD, TRANSPORT, FOLLOW, REST]
+jobs: [GUARD, GATHER, CRAFT, TEND, MINE, BUILD, TRANSPORT, COURIER, FOLLOW, REST]
 attack-power: 1.03
 weight: 60
 health: 389
