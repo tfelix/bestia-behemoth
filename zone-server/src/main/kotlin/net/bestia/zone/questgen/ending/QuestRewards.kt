@@ -79,7 +79,7 @@ class QuestRewards(
 
   /**
    * A temple pays each master as they hand in, by their share: the whole request is worth one quest's experience,
-   * and so many units given in all are worth a point of honor in the town. On the tick.
+   * and so many units given in all are worth a point of honor in the town that asks. On the tick.
    */
   fun payTempleShare(world: World, masterEntityId: EntityId, masterId: Long, plan: QuestPlan, share: TempleShare) {
     val name = world.get(masterEntityId, Master::class)?.name ?: return
@@ -89,7 +89,7 @@ class QuestRewards(
     val perHonor = config.templeUnitsPerHonor
     val honorEarned = (share.givenBefore + share.given) / perHonor - share.givenBefore / perHonor
     if (honorEarned > 0) {
-      honor.changeSettlement(masterId, name, plan.seed.subject.index, honorEarned)
+      plan.seed.askingTown?.let { honor.changeSettlement(masterId, name, it, honorEarned) }
     }
   }
 
