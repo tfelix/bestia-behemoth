@@ -116,6 +116,7 @@ class HistoryLineCatalogue {
       HistoryKnowledge.SLOT_MONSTER,
       LegendKnowledge.SLOT_DIRECTION,
       LegendKnowledge.SLOT_SEED,
+      LegendKnowledge.SLOT_SLAYER,
       LineageClaims.SLOT_HOUSE,
     )
 

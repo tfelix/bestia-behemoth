@@ -13,6 +13,8 @@ import net.bestia.zone.townsfolk.ecs.TownsfolkIdentity
 import net.bestia.zone.world.time.BestiaClock
 import net.bestia.zone.world.SettlementLoreService
 import net.bestia.zone.world.WorldRecreatedEvent
+import net.bestia.zone.chronicle.BossFateChangedEvent
+import net.bestia.zone.chronicle.BossFatesInPlay
 import net.bestia.zone.world.WorldService
 import net.bestia.zone.world.settlement.SettlementSiteIndex
 import org.springframework.context.event.EventListener
@@ -36,11 +38,15 @@ class KnowledgeService(
   private val rumours: RumourRegistry,
   private val rumourLines: RumourLineCatalogue,
   private val clock: BestiaClock,
+  private val bossFates: BossFatesInPlay,
 ) {
 
   private val bySettlement = HashMap<Int, Cached>()
   private var positions: Map<Int, Vec2d>? = null
   private var seeds: List<EmpyriteSeed>? = null
+
+  @Volatile
+  private var bossFateChanged = false
 
   /** What the person behind a `Townsfolk` component can be told about. */
   fun knownBy(identity: Long): List<Knowledge> {
@@ -59,6 +65,10 @@ class KnowledgeService(
    */
   fun of(settlement: Int): TownKnowledge {
     val today = clock.now().absoluteDay.toLong()
+    if (bossFateChanged) {
+      bossFateChanged = false
+      bySettlement.clear()
+    }
 
     bySettlement[settlement]?.let { cached ->
       if (!cached.decays || cached.builtOnDay == today) {
@@ -107,7 +117,18 @@ class KnowledgeService(
       rumours = recentNewsIn(settlement),
       positions = positionsOf(),
       seeds = seedsOf(),
+      fateInPlay = bossFates::of,
     )
+  }
+
+  /**
+   * A world boss's legend is told in every town that has it in range, which is most of them, so all of them are
+   * built anew. Rare: a boss is brought down or freed a few times per world.
+   */
+  @EventListener
+  fun onBossFateChanged(event: BossFateChangedEvent) {
+    // Heard off the tick, while the towns are read on it: the tick drops them the next time it asks.
+    bossFateChanged = true
   }
 
   /**

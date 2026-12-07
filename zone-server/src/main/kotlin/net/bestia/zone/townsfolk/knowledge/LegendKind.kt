@@ -25,7 +25,13 @@ enum class LegendKind {
   EMPYRITE_GOD,
 
   /** An Empyrite Seed a cult kept. */
-  EMPYRITE_CULT;
+  EMPYRITE_CULT,
+
+  /** A world boss masters slew or caught in play, where it used to live. */
+  BROUGHT_DOWN,
+
+  /** A world boss whose seal broke in play, and which walks free since. */
+  BROKEN_SEAL;
 
   val key: String get() = KEY_PREFIX + name
 
