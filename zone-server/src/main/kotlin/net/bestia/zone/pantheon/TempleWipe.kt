@@ -1,5 +1,6 @@
 package net.bestia.zone.pantheon
 
+import net.bestia.zone.pantheon.persistence.TempleDeedRepository
 import net.bestia.zone.pantheon.persistence.TempleFavourRepository
 import net.bestia.zone.pantheon.persistence.TempleStockRepository
 import net.bestia.zone.world.WorldScopedData
@@ -10,10 +11,12 @@ import org.springframework.stereotype.Component
 class TempleWipe(
   private val stocks: TempleStockRepository,
   private val favours: TempleFavourRepository,
+  private val deeds: TempleDeedRepository,
 ) : WorldScopedData {
 
   override fun wipe() {
     stocks.deleteAllInBatch()
     favours.deleteAllInBatch()
+    deeds.deleteAllInBatch()
   }
 }

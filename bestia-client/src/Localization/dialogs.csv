@@ -850,6 +850,12 @@ TALK_BLESSING_GIVEN,Go with {god}'s blessing.
 TALK_BLESSING_GIVEN_FEAST,"On {god}'s own feast the blessing runs deep. Go well, and come back for the festivities."
 TALK_BLESSING_ALREADY,{god} has blessed you once today. Come back tomorrow.
 TALK_BLESSING_IN_FAVOUR,You stand in the favour of {god} already. No blessing of mine is stronger.
+TALK_TEMPLE_DEED_ASK,Can I help the temple some other way?
+TALK_TEMPLE_DEED_HUNT,"{god} takes deeds in place of {item}. Beasts from a den near the town trouble us. Hunt {kills} of one pack close to its den, and {god} counts it as {units} {item}."
+TALK_TEMPLE_DEED_NO_DEED,"The temple needs {item}. Bring it to the board, and {god} will see it."
+TALK_TEMPLE_DEED_TELL_HUNT,I hunted a pack near the town.
+TALK_TEMPLE_DEED_HUNT_COUNTED,{god} counts your hunt as {amount} {item}.
+TALK_TEMPLE_DEED_FULL,The temple has all it asked for. {god} thanks you all the same.
 TALK_BLESSING_REFUSED,"Not you. Make your peace with this town first, then ask again."
 TALK_FEAST_STALL_ASK,What do you sell for the feast?
 TALK_FEAST_STALL_OPENED,"Charms blessed for the feast, and pie still warm. Take your pick."
