@@ -94,6 +94,9 @@ data class QuestgenConfig(
   val templeHuntKillReachMetres: Double = 40.0,
   val templeHuntDenReachMetres: Double = 1_500.0,
 
+  /** How many of the temples nearest it take a temple's good in its name. Each unit counts as one. */
+  val templeNeighbours: Int = 3,
+
   /** What a town thinks more of a master who brings its artifact home, in honor. */
   val returnHonor: Int = 15,
 
