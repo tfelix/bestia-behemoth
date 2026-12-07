@@ -13,6 +13,7 @@ internal fun ParcelService.ParcelView.toProto(): ParcelProto.Parcel {
     .setArrived(arrived)
     .setCollectableHere(collectableHere)
     .setReturning(returning)
+    .setRefusable(refusable)
     .addAllGoods(goods.map { it.toParcelGoods() })
     .build()
 }

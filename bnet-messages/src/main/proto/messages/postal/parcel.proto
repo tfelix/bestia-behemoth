@@ -24,6 +24,9 @@ message Parcel {
   // On its way back to its sender, who is now the one to collect it.
   bool returning = 7;
   repeated ParcelGoods goods = 8;
+
+  // A master's parcel on its first way. The post's own mail and returning mail cannot be refused.
+  bool refusable = 9;
 }
 
 // One pile or copy in a parcel, with the copy's own state for its tooltip. Zero for a plain stack.

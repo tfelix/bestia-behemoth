@@ -765,6 +765,15 @@ class InventoryService(
     from.removeAllFree().forEach { add(to, it) }
   }
 
+  /** Destroys everything free in [escrow], the rows of its copies too. @return what was destroyed */
+  @Transactional
+  fun destroyEscrow(escrow: ItemContainer): List<ItemContainer.DetachedItem> {
+    val destroyed = escrow.removeAllFree()
+    destroyed.mapNotNull { it.instance }.forEach(itemInstanceRepository::delete)
+
+    return destroyed
+  }
+
   /** Moves the one copy [uniqueId] out of [escrow] into a master's bag. @return what arrived, for the live inventory */
   @Transactional
   fun moveOneFromEscrow(escrow: ItemContainer, masterId: Long, uniqueId: Long): ReservedItem? {
