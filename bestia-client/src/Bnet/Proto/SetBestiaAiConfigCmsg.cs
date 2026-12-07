@@ -25,7 +25,7 @@ namespace Bnet {
       byte[] descriptorData = global::System.Convert.FromBase64String(
           string.Concat(
             "Ci9tZXNzYWdlcy9tYXN0ZXIvc2V0X2Jlc3RpYV9haV9jb25maWdfY21zZy5w",
-            "cm90bxIEYm5ldCKlEQoVU2V0QmVzdGlhQWlDb25maWdDTVNHEhgKEHBsYXll",
+            "cm90bxIEYm5ldCKyEQoVU2V0QmVzdGlhQWlDb25maWdDTVNHEhgKEHBsYXll",
             "cl9iZXN0aWFfaWQYASABKAQSLAoDam9iGAUgASgOMh8uYm5ldC5TZXRCZXN0",
             "aWFBaUNvbmZpZ0NNU0cuSm9iEjQKB2NvdXJhZ2UYBiABKA4yIy5ibmV0LlNl",
             "dEJlc3RpYUFpQ29uZmlnQ01TRy5Db3VyYWdlEjUKDGZhbGxiYWNrX2pvYhgH",
@@ -67,15 +67,16 @@ namespace Bnet {
             "iAEBEh0KEGhhdWxfYXRfbG9hZF9wY3QYBCABKAVIA4gBARIYCgthcmVhX3Jh",
             "ZGl1cxgFIAEoBUgEiAEBQhsKGV9yZXRyZWF0X2JlbG93X2hlYWx0aF9wY3RC",
             "GAoWX2VhdF9iZWxvd19zdGFtaW5hX3BjdEIYChZfaGVhbF9iZWxvd19oZWFs",
-            "dGhfcGN0QhMKEV9oYXVsX2F0X2xvYWRfcGN0Qg4KDF9hcmVhX3JhZGl1cyKA",
+            "dGhfcGN0QhMKEV9oYXVsX2F0X2xvYWRfcGN0Qg4KDF9hcmVhX3JhZGl1cyKN",
             "AQoDSm9iEhMKD0pPQl9VTlNQRUNJRklFRBAAEgkKBUdVQVJEEAESCAoEUkVT",
             "VBACEgoKBkdBVEhFUhADEgkKBUNSQUZUEAQSCAoETUlORRAFEgkKBUJVSUxE",
-            "EAYSDQoJVFJBTlNQT1JUEAcSCgoGRk9MTE9XEAgSCAoEVEVORBAJIlsKB0Nv",
-            "dXJhZ2USFwoTQ09VUkFHRV9VTlNQRUNJRklFRBAAEgkKBVRJTUlEEAESCwoH",
-            "Q0FSRUZVTBACEgoKBlNURUFEWRADEggKBEJPTEQQBBIJCgVCUkFWRRAFQgwK",
-            "Cl9wcmVzZXRfaWRCEAoOX2FyZWFfcGxhY2VfaWRCEQoPX2NoZXN0X3BsYWNl",
-            "X2lkSgQIAhADSgQIAxAESgQIBBAFQjMKFW5ldC5iZXN0aWEuYm5ldC5wcm90",
-            "b0IaU2V0QmVzdGlhQWlDb25maWdDbXNnUHJvdG9iBnByb3RvMw=="));
+            "EAYSDQoJVFJBTlNQT1JUEAcSCgoGRk9MTE9XEAgSCAoEVEVORBAJEgsKB0NP",
+            "VVJJRVIQCiJbCgdDb3VyYWdlEhcKE0NPVVJBR0VfVU5TUEVDSUZJRUQQABIJ",
+            "CgVUSU1JRBABEgsKB0NBUkVGVUwQAhIKCgZTVEVBRFkQAxIICgRCT0xEEAQS",
+            "CQoFQlJBVkUQBUIMCgpfcHJlc2V0X2lkQhAKDl9hcmVhX3BsYWNlX2lkQhEK",
+            "D19jaGVzdF9wbGFjZV9pZEoECAIQA0oECAMQBEoECAQQBUIzChVuZXQuYmVz",
+            "dGlhLmJuZXQucHJvdG9CGlNldEJlc3RpYUFpQ29uZmlnQ21zZ1Byb3RvYgZw",
+            "cm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
@@ -200,7 +201,7 @@ namespace Bnet {
     public const int FallbackJobFieldNumber = 7;
     private global::Bnet.SetBestiaAiConfigCMSG.Types.Job fallbackJob_ = global::Bnet.SetBestiaAiConfigCMSG.Types.Job.Unspecified;
     /// <summary>
-    ///* What it does while `job` has nothing to do. JOB_UNSPECIFIED: no fallback. Only GATHER, CRAFT, MINE, BUILD, TRANSPORT, FOLLOW and TEND take one. 
+    ///* What it does while `job` has nothing to do. JOB_UNSPECIFIED: no fallback. Only GATHER, CRAFT, MINE, BUILD, TRANSPORT, FOLLOW, TEND and COURIER take one. 
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -862,6 +863,7 @@ namespace Bnet {
         [pbr::OriginalName("TRANSPORT")] Transport = 7,
         [pbr::OriginalName("FOLLOW")] Follow = 8,
         [pbr::OriginalName("TEND")] Tend = 9,
+        [pbr::OriginalName("COURIER")] Courier = 10,
       }
 
       public enum Courage {

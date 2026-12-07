@@ -4,7 +4,7 @@ class_name OrderVocabulary
 ## fallback, the limits of each Fine-tune number and which actions each rule condition allows. The server checks
 ## all of it again; this only keeps the window from offering what it would refuse.
 
-enum Job { UNSET, GUARD, REST, GATHER, CRAFT, MINE, BUILD, TRANSPORT, FOLLOW, TEND }
+enum Job { UNSET, GUARD, REST, GATHER, CRAFT, MINE, BUILD, TRANSPORT, FOLLOW, TEND, COURIER }
 enum Condition { UNSET, STAMINA_BELOW, HEALTH_BELOW, BAG_ABOVE, NIGHT, DAY, STRONGER_FOE_IN_SIGHT, STORM }
 enum Action { UNSET, EAT, REST_AT_HOME, HEAL, RETREAT, HAUL_NOW, KEEP_WORKING, HOLD_GROUND, SHELTER }
 enum GatherCategory { UNSET, LOOSE, PLANT, TREE, CRYSTAL }
@@ -13,7 +13,7 @@ enum GatherCategory { UNSET, LOOSE, PLANT, TREE, CRYSTAL }
 const PLACE_AREA := 1
 const PLACE_CHEST := 2
 
-const JOBS: Array[int] = [Job.GUARD, Job.GATHER, Job.CRAFT, Job.TEND, Job.MINE, Job.BUILD, Job.TRANSPORT, Job.FOLLOW, Job.REST]
+const JOBS: Array[int] = [Job.GUARD, Job.GATHER, Job.CRAFT, Job.TEND, Job.MINE, Job.BUILD, Job.TRANSPORT, Job.COURIER, Job.FOLLOW, Job.REST]
 ## TIMID to BRAVE.
 const COURAGE_STEPS: Array[int] = [1, 2, 3, 4, 5]
 
@@ -57,7 +57,7 @@ const _ACTIONS_OF := {
 }
 
 const _TAKES_THRESHOLD: Array[int] = [Condition.STAMINA_BELOW, Condition.HEALTH_BELOW, Condition.BAG_ABOVE]
-const _TAKES_FALLBACK: Array[int] = [Job.GATHER, Job.CRAFT, Job.TEND, Job.MINE, Job.BUILD, Job.TRANSPORT, Job.FOLLOW]
+const _TAKES_FALLBACK: Array[int] = [Job.GATHER, Job.CRAFT, Job.TEND, Job.MINE, Job.BUILD, Job.TRANSPORT, Job.COURIER, Job.FOLLOW]
 
 
 ## What [param job] may fall back to while it has nothing to do: any other working job, never Follow, which needs
@@ -66,7 +66,7 @@ static func fallbacks_for(job: int) -> Array[int]:
 	var fallbacks: Array[int] = []
 	if job not in _TAKES_FALLBACK:
 		return fallbacks
-	for other in [Job.GUARD, Job.GATHER, Job.CRAFT, Job.TEND, Job.MINE, Job.BUILD, Job.TRANSPORT]:
+	for other in [Job.GUARD, Job.GATHER, Job.CRAFT, Job.TEND, Job.MINE, Job.BUILD, Job.TRANSPORT, Job.COURIER]:
 		if other != job:
 			fallbacks.append(other)
 	return fallbacks

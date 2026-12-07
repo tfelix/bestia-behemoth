@@ -191,6 +191,14 @@ enum class BestiaJob(
     workActions = listOf("buildSite", "repairStructure", "takeFoodFromChest"),
     takesFallback = true,
   ),
+  /** Run the mail: take sealed sacks at the post office around home and carry them to their office. */
+  COURIER(
+    setOf("KillAttacker", "Wander", "ReturnHome", "Sleep"),
+    workGoals = listOf("RunMail"),
+    workActions = listOf("runMail"),
+    takesFallback = true,
+  ),
+
   /** Carry goods along its route from one of the master's chests to another, and bring food back. */
   TRANSPORT(
     setOf("KillAttacker", "Wander", "ReturnHome", "Sleep"),

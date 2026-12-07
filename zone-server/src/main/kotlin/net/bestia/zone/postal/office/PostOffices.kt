@@ -52,6 +52,11 @@ class PostOffices(
     return namesBySettlement.keys.mapNotNull(::officeOf)
   }
 
+  /** Every office that is open now, the ones players built in their towns too. */
+  fun openOffices(): List<Office> {
+    return standingOffices() + towns.all().mapNotNull { officeOf(it.settlementIndex) }
+  }
+
   /** The office of [settlement], or null for a hamlet or a settlement that is not standing. */
   fun officeOf(settlement: Int): Office? {
     if (settlement >= PLAYER_OFFICE_BASE) return playerOfficeOf(settlement)
