@@ -10,6 +10,7 @@ import net.bestia.worldgen.voxel.BuildingProps
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.prop.PropRestoration
 import net.bestia.zone.prop.WorldObjectDivergenceRegistry
+import net.bestia.zone.prop.piece.net.StructurePrefabEntry
 import net.bestia.zone.structure.GeneratedStructureCells
 import net.bestia.zone.structure.StructureCell
 import net.bestia.zone.structure.StructurePieceCatalogue
@@ -36,8 +37,13 @@ class PrefabCells(
   private val restoration: PropRestoration,
 ) : GeneratedStructureCells {
 
-  /** One building in one column: the cells of it standing there, and every column it reaches. */
-  private class Standing(val propId: Long, val cells: List<StructureCell>)
+  /**
+   * One building in one column: the cells of it standing there.
+   *
+   * @property owned the building as a client is told about it, set only in the column its centre is in, so each
+   *   building goes to a client once however many columns it reaches
+   */
+  private class Standing(val propId: Long, val cells: List<StructureCell>, val owned: StructurePrefabEntry?)
 
   /** Packed column -> the buildings standing in it. Most recently asked last, and bounded. */
   private val columns = object : LinkedHashMap<Long, List<Standing>>(MAX_COLUMNS, 0.75f, true) {
@@ -63,6 +69,13 @@ class PrefabCells(
 
   override fun onChanged(listener: (Collection<ChunkPos>) -> Unit) {
     listeners += listener
+  }
+
+  /** The standing prefab buildings whose centre is in this column, for the client to build itself. */
+  fun prefabsOwnedBy(chunkX: Int, chunkY: Int): List<StructurePrefabEntry> {
+    return columnOf(chunkX, chunkY).mapNotNull { building ->
+      building.owned?.takeUnless { restoration.isDestroyed(building.propId) }
+    }
   }
 
   override fun cellsIn(chunk: ChunkPos): List<StructureCell> {
@@ -132,7 +145,14 @@ class PrefabCells(
     val height = config.chunkHeight.toLong()
     cells.mapTo(chunksOf.getOrPut(propId) { HashSet() }) { ChunkPos(chunkX, chunkY, Math.floorDiv(it.z, height).toInt()) }
 
-    return Standing(propId, cells)
+    val centredHere = config.chunkOf(footprint.center.x) == chunkX && config.chunkOf(footprint.center.y) == chunkY
+    val owned = if (centredHere) {
+      StructurePrefabEntry(layout.prefab.id, Math.floorMod(turns, 4), originX.toInt(), originY.toInt(), floorZ.toInt())
+    } else {
+      null
+    }
+
+    return Standing(propId, cells, owned)
   }
 
   private companion object {

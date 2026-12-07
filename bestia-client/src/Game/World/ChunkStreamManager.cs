@@ -4,6 +4,7 @@ using BestiaBehemothClient.Bnet.Message;
 using BestiaBehemothClient.Bnet.Message.Entity;
 using BestiaBehemothClient.Bnet.Message.Map;
 using BestiaBehemothClient.Game.World.Mesh;
+using BestiaBehemothClient.Game.World.Prefabs;
 using Godot;
 
 namespace BestiaBehemothClient.Game.World
@@ -682,8 +683,47 @@ namespace BestiaBehemothClient.Game.World
         pieces[piece.EntityId] = piece;
       }
 
+      foreach (var placement in structures.Prefabs)
+      {
+        foreach (var piece in PrefabPiecesOf(placement))
+        {
+          pieces[piece.EntityId] = piece;
+        }
+      }
+
       _pieces[column] = pieces;
       PiecesChanged(column, pieces);
+    }
+
+    /// <summary>
+    /// A town building's pieces, built from the client's copy of its prefab and drawn and walked like a player's.
+    /// </summary>
+    /// <remarks>
+    /// Their ids are made up and negative, which no server id is, from the building's origin and the piece's place in
+    /// the prefab: unique across the world, and nothing ever sends them back to the server.
+    /// </remarks>
+    private static IEnumerable<ChunkStaticEntitiesSMSG.Entry> PrefabPiecesOf(ChunkStructuresSMSG.PrefabPlacement placement)
+    {
+      if (!PrefabCatalogue.Shared.TryGet(placement.PrefabId, out var prefab))
+      {
+        GD.PushWarning($"No prefab {placement.PrefabId} in {PrefabCatalogue.ResourcePath}; is the client older than the server?");
+        yield break;
+      }
+
+      var index = 0L;
+      foreach (var piece in PrefabCatalogue.Place(prefab, placement.OriginX, placement.OriginY, placement.FloorZ, placement.Turns))
+      {
+        var id = -(((placement.OriginX & 0x1FFFFF) << 31) | ((placement.OriginY & 0x1FFFFF) << 10) | index++) - 1;
+        yield return new ChunkStaticEntitiesSMSG.Entry
+        {
+          EntityId = id,
+          Kind = piece.Kind,
+          // Godot's axis order: its y is the server's z.
+          Position = new Vector3I((int)piece.X, (int)piece.Z, (int)piece.Y),
+          Yaw = (float)(piece.Turns * Math.PI / 2),
+          Growth = global::Bnet.GrowthStage.Grown
+        };
+      }
     }
 
     private void OnStructureDelta(StructureDeltaSMSG delta)

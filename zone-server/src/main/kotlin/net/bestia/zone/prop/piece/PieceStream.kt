@@ -31,6 +31,8 @@ class PieceStream(
   private val subscriptions: ChunkSubscriptionService,
   private val fanOut: ChunkFanOut,
   private val worldService: WorldService,
+  /** The town buildings, which go to a client as prefabs it builds itself. Absent in tests about pieces alone. */
+  private val prefabCells: PrefabCells? = null,
 ) {
 
   private class Delta {
@@ -52,6 +54,13 @@ class PieceStream(
   init {
     subscriptions.onChunkSent { accountId, chunk ->
       awaitingColumn.getOrPut(pack(chunk.x, chunk.y)) { HashSet() }.add(accountId)
+    }
+    // A building came down or went back up: whoever holds its columns is sent them again.
+    prefabCells?.onChanged { chunks ->
+      for (chunk in chunks) {
+        val holders = subscriptions.subscribersOfColumn(chunk.x, chunk.y)
+        if (holders.isNotEmpty()) awaitingColumn.getOrPut(pack(chunk.x, chunk.y)) { HashSet() }.addAll(holders)
+      }
     }
   }
 
@@ -87,7 +96,8 @@ class PieceStream(
     for ((column, accounts) in awaitingColumn) {
       val chunkX = unpackX(column)
       val chunkY = unpackY(column)
-      fanOut.fanOut(accounts, ChunkStructuresSMSG(ChunkPos(chunkX, chunkY, 0), piecesIn(chunkX, chunkY)))
+      val prefabs = prefabCells?.prefabsOwnedBy(chunkX, chunkY).orEmpty()
+      fanOut.fanOut(accounts, ChunkStructuresSMSG(ChunkPos(chunkX, chunkY, 0), piecesIn(chunkX, chunkY), prefabs))
     }
     awaitingColumn.clear()
 

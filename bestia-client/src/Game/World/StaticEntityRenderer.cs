@@ -159,6 +159,12 @@ namespace BestiaBehemothClient.Game.World
     /// </remarks>
     private const float VoxelSize = (float)WorldLayout.VoxelSizeMetres;
 
+    /// <summary>How thick a wall is drawn, in voxels. It blocks its whole border either way.</summary>
+    private const float WallThickness = 0.15f;
+
+    /// <summary>Every piece shares it and takes its colour from its instance, its kind's placeholder colour.</summary>
+    private static readonly StandardMaterial3D PieceMaterial = new() { VertexColorUseAsAlbedo = true };
+
     /// <summary>
     /// The terrain a prop is standing on, so its base can be put where that terrain is drawn.
     /// </summary>
@@ -263,6 +269,7 @@ namespace BestiaBehemothClient.Game.World
 
       // Only allocated once this chunk turns out to hold something that is not a tree, which most do.
       Dictionary<int, List<ChunkStaticEntitiesSMSG.Entry>> batched = null;
+      List<ChunkStaticEntitiesSMSG.Entry> pieces = null;
 
       foreach (var batchEntry in batch.Entries)
       {
@@ -272,7 +279,7 @@ namespace BestiaBehemothClient.Game.World
 
         if (Mesh.StructurePieces.IsPiece(entry.Kind))
         {
-          AddStructurePiece(container, batch.Key, entry, appearance);
+          (pieces ??= new List<ChunkStaticEntitiesSMSG.Entry>()).Add(entry);
           continue;
         }
 
@@ -296,6 +303,11 @@ namespace BestiaBehemothClient.Game.World
           batched[entry.Kind] = list;
         }
         list.Add(entry);
+      }
+
+      if (pieces != null)
+      {
+        AddStructurePieces(container, pieces);
       }
 
       if (batched == null)
@@ -354,19 +366,73 @@ namespace BestiaBehemothClient.Game.World
       Record(key, entry.EntityId, new Drawn { Node = node });
     }
 
-    /// <summary>Draws a building piece at its own cells rather than on the terrain: an upper floor is not on the ground.</summary>
-    private void AddStructurePiece(
-      Node3D container, ChunkKey key, ChunkStaticEntitiesSMSG.Entry entry, PropAppearance.Kind appearance)
+    /// <summary>
+    /// Draws a column's building pieces at their own cells, as one multimesh of tinted boxes: a box per filled cell and
+    /// a panel per wall, exactly what the server and <see cref="Mesh.WalkRules"/> walk by.
+    /// </summary>
+    /// <remarks>
+    /// One draw for a whole street of houses, where a node per piece cost about eight per piece and a town is
+    /// thousands of pieces. A wall is written into the cells on both sides of its border, so only the x+ and y+ face
+    /// of a cell is drawn, and every wall comes out once. Nothing here is clicked: a piece is chosen by its cell.
+    /// </remarks>
+    private void AddStructurePieces(Node3D container, List<ChunkStaticEntitiesSMSG.Entry> pieces)
     {
-      var material = new StandardMaterial3D { AlbedoColor = appearance.PlaceholderColour };
-      var node = StructurePieceVisual.Build(entry.Kind, material, VoxelSize);
-      node.Name = $"Piece_{entry.EntityId}";
-      // Entry.Position is in Godot's axis order: its z is the server's y.
-      node.Transform = StructurePieceVisual.TransformOf(
-        entry.Position.X, entry.Position.Z, entry.Position.Y, entry.Yaw, VoxelSize);
+      var boxes = new List<(Vector3 Centre, Vector3 Size, Color Colour)>();
 
+      foreach (var piece in pieces)
+      {
+        var colour = PropAppearance.Of(piece.Kind).PlaceholderColour;
+        // Entry.Position is in Godot's axis order: its z is the server's y.
+        var cells = Mesh.StructurePieces.Rasterize(
+          piece.Kind, piece.Position.X, piece.Position.Z, piece.Position.Y, Mesh.StructurePieces.QuarterTurnsOf(piece.Yaw));
+
+        foreach (var cell in cells)
+        {
+          // A cell spans [x, x + 1) across and stands on its own z, in Godot's axes.
+          var middleX = cell.X + 0.5f;
+          var middleZ = cell.Y + 0.5f;
+
+          if (cell.Fill > 0)
+          {
+            var fill = cell.Fill / 255f;
+            boxes.Add((new Vector3(middleX, cell.Z + fill / 2f, middleZ), new Vector3(1f, fill, 1f), colour));
+          }
+
+          if ((cell.Edges & Mesh.StructurePieces.EdgeXPlus) != 0)
+          {
+            boxes.Add((new Vector3(cell.X + 1f, cell.Z + 0.5f, middleZ), new Vector3(WallThickness, 1f, 1f), colour));
+          }
+
+          if ((cell.Edges & Mesh.StructurePieces.EdgeYPlus) != 0)
+          {
+            boxes.Add((new Vector3(middleX, cell.Z + 0.5f, cell.Y + 1f), new Vector3(1f, 1f, WallThickness), colour));
+          }
+        }
+      }
+
+      if (boxes.Count == 0)
+      {
+        return;
+      }
+
+      var multi = new MultiMesh
+      {
+        TransformFormat = MultiMesh.TransformFormatEnum.Transform3D,
+        UseColors = true,
+        Mesh = new BoxMesh { Size = Vector3.One, Material = PieceMaterial },
+        InstanceCount = boxes.Count
+      };
+
+      for (var i = 0; i < boxes.Count; i++)
+      {
+        var (centre, size, colour) = boxes[i];
+        multi.SetInstanceTransform(i, new Transform3D(Basis.FromScale(size * VoxelSize), centre * VoxelSize));
+        multi.SetInstanceColor(i, colour);
+      }
+
+      var node = new MultiMeshInstance3D { Name = "Pieces", Multimesh = multi };
       container.AddChild(node);
-      Record(key, entry.EntityId, new Drawn { Node = node });
+      WeatherOverlay.Register(node, moving: false);
     }
 
     /// <summary>
@@ -462,6 +528,12 @@ namespace BestiaBehemothClient.Game.World
             ? new Vector2(entry.HalfLength * 2f, entry.HalfWidth * 2f)
             : Vector2.One * appearance.PlaceholderWidth;
           lift = entry.Height * 0.5f;
+        }
+
+        // A building's walls are its prefab's pieces; the box stays in the batch only to keep the slots in step.
+        if (appearance.BuiltFromPrefab)
+        {
+          basis = Basis.FromScale(Vector3.Zero);
         }
 
         multi.SetInstanceTransform(i, new Transform3D(basis, position + new Vector3(0f, lift, 0f)));
@@ -777,43 +849,14 @@ namespace BestiaBehemothClient.Game.World
       var appearance = PropAppearance.Of(kind);
       var material = new StandardMaterial3D { AlbedoColor = appearance.PlaceholderColour };
 
-      Godot.Mesh mesh = appearance.OpenTopped
-        ? OpenToppedBox(appearance.PlaceholderWidth, material)
-        : new BoxMesh
-        {
-          Size = new Vector3(appearance.PlaceholderWidth, 1f, appearance.PlaceholderWidth),
-          Material = material
-        };
+      Godot.Mesh mesh = new BoxMesh
+      {
+        Size = new Vector3(appearance.PlaceholderWidth, 1f, appearance.PlaceholderWidth),
+        Material = material
+      };
 
       _placeholders[kind] = mesh;
       return mesh;
-    }
-
-    /// <summary>
-    /// Four walls round a <paramref name="width"/> square, unit height and centred like a <see cref="BoxMesh"/>.
-    /// Scaled with the footprint like the box, so the walls thicken a little on a bigger lot.
-    /// </summary>
-    private static Godot.Mesh OpenToppedBox(float width, Material material)
-    {
-      const float wallShare = 0.03f;
-      var wall = width * wallShare;
-      var half = (width - wall) * 0.5f;
-      var walls = new[]
-      {
-        (new Vector3(width, 1f, wall), new Vector3(0f, 0f, half)),
-        (new Vector3(width, 1f, wall), new Vector3(0f, 0f, -half)),
-        (new Vector3(wall, 1f, width), new Vector3(half, 0f, 0f)),
-        (new Vector3(wall, 1f, width), new Vector3(-half, 0f, 0f)),
-      };
-
-      var tool = new SurfaceTool();
-      foreach (var (size, offset) in walls)
-      {
-        tool.AppendFrom(new BoxMesh { Size = size }, 0, new Transform3D(Basis.Identity, offset));
-      }
-      tool.SetMaterial(material);
-
-      return tool.Commit();
     }
 
     /// <summary>
