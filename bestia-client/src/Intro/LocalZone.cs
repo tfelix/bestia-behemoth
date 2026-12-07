@@ -1,0 +1,241 @@
+using System;
+using System.Collections.Generic;
+using BestiaBehemothClient.Bnet.Message;
+using BestiaBehemothClient.Game.World;
+using Bnet;
+using Google.Protobuf;
+using AuthenticationSuccess = Bnet.AuthenticationSuccess;
+using Case = Bnet.Envelope.MessageOneofCase;
+using Pong = Bnet.Pong;
+
+namespace BestiaBehemothClient.Intro
+{
+  /// <summary>
+  /// The zone the intro runs against: it answers the few messages the intro needs the way zone-server does, and
+  /// ignores the rest.
+  /// </summary>
+  /// <remarks>
+  /// The order of replies follows the real zone: <c>ClientMessageHandler</c> and <c>WorldInfoSender</c> on
+  /// authentication, <c>SelectMasterHandler</c> on select, <c>GetSelfHandler</c> on get self. The master is
+  /// announced only once both its <c>SelfSMSG</c> and the chunk it stands in have gone out, as the server does.
+  /// </remarks>
+  public sealed class LocalZone : ILocalZone
+  {
+    /// <summary>What the client may send that this zone answers. Everything else it sends is ignored.</summary>
+    public static readonly IReadOnlySet<Case> Answered = new HashSet<Case>
+    {
+      Case.Authentication,
+      Case.Ping,
+      Case.SelectMaster,
+      Case.GetSelf,
+      Case.ChunkRequest,
+    };
+
+    /// <summary>Same as the zone's <c>chunk-stream.deflate-minimum-bytes</c>.</summary>
+    private const int DeflateMinimumBytes = 64;
+
+    /// <summary>08:00 on the first day: the intro starts in the morning.</summary>
+    private const double MorningBestiaSeconds = 8 * 3600;
+
+    /// <summary>Slow enough that the light does not visibly move while the intro plays.</summary>
+    private const double TimeSpeedFactor = 0.01;
+
+    private const double TickSeconds = 0.05;
+
+    private readonly IntroMap _map;
+    private Action<Envelope> _deliver;
+
+    private double _sinceTick;
+    private ulong _tick = 1;
+
+    private bool _selfSent;
+    private bool _spawnChunkSent;
+    private bool _masterAnnounced;
+
+    public LocalZone(IntroMap map)
+    {
+      _map = map;
+    }
+
+    public void Start(Action<Envelope> deliver)
+    {
+      _deliver = deliver;
+    }
+
+    public void Tick(double deltaSeconds)
+    {
+      _sinceTick += deltaSeconds;
+      while (_sinceTick >= TickSeconds)
+      {
+        _sinceTick -= TickSeconds;
+        _tick++;
+      }
+    }
+
+    public void Receive(Envelope envelope)
+    {
+      switch (envelope.MessageCase)
+      {
+        case Case.Authentication:
+          OnAuthentication();
+          break;
+        case Case.Ping:
+          Send(new Envelope { Pong = new Pong() });
+          break;
+        case Case.SelectMaster:
+          OnSelectMaster();
+          break;
+        case Case.GetSelf:
+          OnGetSelf();
+          break;
+        case Case.ChunkRequest:
+          OnChunkRequest(envelope.ChunkRequest);
+          break;
+      }
+    }
+
+    private void OnAuthentication()
+    {
+      // No http ticket: the map, emblem and text fetches then skip their requests instead of failing them.
+      Send(new Envelope { AuthenticationSuccess = new AuthenticationSuccess() });
+      Send(new Envelope { WorldInfo = WorldInfo() });
+    }
+
+    private static WorldInfoSMSG WorldInfo() => new()
+    {
+      Name = "Intro",
+      WidthCells = 1,
+      HeightCells = 1,
+      ChunkEngineVersion = (uint)ChunkEngine.Version,
+      ViewRadiusChunks = IntroMap.ViewRadiusChunks,
+      WorldAgeBestiaSeconds = MorningBestiaSeconds,
+      TimeSpeedFactor = TimeSpeedFactor,
+      HoursPerDay = 24,
+      DaysPerMonth = 30,
+      MonthsPerYear = 4,
+      NightEndHour = 4,
+      DawnEndHour = 6,
+      DuskStartHour = 20,
+      NightStartHour = 22
+    };
+
+    private void OnSelectMaster()
+    {
+      Send(new Envelope
+      {
+        Weather = new WeatherSMSG
+        {
+          Kind = WeatherKind.WeatherClear,
+          CloudCover = 0.2f,
+          WindSpeed = 2.0f,
+          TemperatureCelsius = 16.0f
+        }
+      });
+      Send(new Envelope { OwnedBestias = new OwnedBestiasSMSG() });
+      Send(new Envelope { ChunkManifest = Manifest() });
+    }
+
+    private ChunkManifestSMSG Manifest()
+    {
+      var manifest = new ChunkManifestSMSG { Reset = true };
+      foreach (var key in _map.Keys)
+      {
+        manifest.Added.Add(new ChunkRef { Pos = PosOf(key), Revision = 0 });
+      }
+
+      return manifest;
+    }
+
+    private void OnGetSelf()
+    {
+      Send(new Envelope
+      {
+        Self = new SelfSMSG
+        {
+          MasterId = IntroMaster.MasterId,
+          MasterEntityId = IntroMaster.EntityId,
+          AccountId = IntroMaster.AccountId
+        }
+      });
+
+      _selfSent = true;
+      AnnounceMasterWhenReady();
+    }
+
+    private void OnChunkRequest(ChunkRequestCMSG request)
+    {
+      var spawnKey = ChunkOfTile(IntroMaster.SpawnTile());
+
+      foreach (var pos in request.Chunks)
+      {
+        var key = new ChunkKey(pos.X, pos.Y, pos.Z);
+        var chunk = _map.ChunkAt(key);
+        if (chunk == null)
+        {
+          // The real zone drops a request for anything it did not announce, without an answer.
+          continue;
+        }
+
+        Send(new Envelope { ChunkData = ChunkData(key, chunk) });
+        _spawnChunkSent |= key.Equals(spawnKey);
+      }
+
+      AnnounceMasterWhenReady();
+    }
+
+    private static ChunkDataSMSG ChunkData(ChunkKey key, VoxelChunk chunk)
+    {
+      var encoded = RleCodec.Encode(chunk);
+      var deflate = encoded.Length >= DeflateMinimumBytes;
+
+      return new ChunkDataSMSG
+      {
+        Pos = PosOf(key),
+        Revision = 0,
+        Encoding = ChunkEncoding.RleV2,
+        Compression = deflate ? ChunkCompression.Deflate : ChunkCompression.None,
+        Payload = ByteString.CopyFrom(deflate ? RleCodec.Deflate(encoded) : encoded)
+      };
+    }
+
+    private void AnnounceMasterWhenReady()
+    {
+      if (_masterAnnounced || !_selfSent || !_spawnChunkSent)
+      {
+        return;
+      }
+
+      _masterAnnounced = true;
+      SendBatch(IntroMaster.EntityId,
+        new ComponentDelta { Position = new PositionComponent { Position = IntroMaster.SpawnTile() } },
+        new ComponentDelta { MasterVisual = IntroMaster.Visual() },
+        new ComponentDelta { Speed = new SpeedComponentSMSG { Speed = IntroMaster.Speed } },
+        new ComponentDelta { Level = new LevelComponentSMSG { Level = IntroMaster.Level } },
+        new ComponentDelta
+        {
+          Health = new HealthComponentSMSG { Current = IntroMaster.MaxHealth, Max = IntroMaster.MaxHealth }
+        },
+        new ComponentDelta { Mana = new ManaComponentSMSG { Current = IntroMaster.MaxMana, Max = IntroMaster.MaxMana } });
+    }
+
+    private void SendBatch(ulong entityId, params ComponentDelta[] components)
+    {
+      var update = new EntityUpdate { EntityId = entityId };
+      update.Components.Add(components);
+
+      var batch = new StateBatchSMSG { ServerTick = _tick };
+      batch.Updates.Add(update);
+
+      Send(new Envelope { StateBatch = batch });
+    }
+
+    private void Send(Envelope envelope) => _deliver?.Invoke(envelope);
+
+    private static ChunkKey ChunkOfTile(Vec3 tile) => new(
+      (int)Math.Floor((double)tile.X / WorldLayout.ChunkSize),
+      (int)Math.Floor((double)tile.Y / WorldLayout.ChunkSize),
+      (int)Math.Floor((double)tile.Z / WorldLayout.ChunkHeight));
+
+    private static ChunkPos PosOf(ChunkKey key) => new() { X = key.X, Y = key.Y, Z = key.Z };
+  }
+}

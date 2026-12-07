@@ -46,6 +46,7 @@
     <None Include="..\..\..\zone-server\src\main\resources\item_enchantments.yml" CopyToOutputDirectory="PreserveNewest" Link="item_enchantments.yml" />
     <None Include="..\..\..\zone-server\src\test\resources\structure-cells.golden.json" CopyToOutputDirectory="PreserveNewest" Link="structure-cells.golden.json" />
     <None Include="..\..\..\zone-server\src\test\resources\building-places.golden.json" CopyToOutputDirectory="PreserveNewest" Link="building-places.golden.json" />
+    <None Include="Intro\local-zone-ignored.txt" CopyToOutputDirectory="PreserveNewest" Link="local-zone-ignored.txt" />
   </ItemGroup>
 
 </Project>
