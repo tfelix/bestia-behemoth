@@ -10,6 +10,7 @@ import net.bestia.zone.identity.ecs.OwnedBestia
 import net.bestia.zone.persistence.AsyncJobExecutor
 import net.bestia.zone.quest.QuestSigner
 import net.bestia.zone.util.EntityId
+import net.bestia.zone.worldboss.FreedWorldBosses
 import org.springframework.stereotype.Component
 
 /**
@@ -22,6 +23,7 @@ class BountyKillObserver(
   private val bounties: OpenBounties,
   private val commissions: BountyCommissions,
   private val jobs: AsyncJobExecutor,
+  private val freedBosses: FreedWorldBosses,
 ) : KillObserver, CatchObserver {
 
   override val reads: ComponentClassSet = setOf(Master::class, OwnedBestia::class)
@@ -32,7 +34,9 @@ class BountyKillObserver(
   }
 
   override fun onKill(world: World, kill: KillFact) {
-    val onLair = kill.denFeatureId?.let(bounties::ofLair).orEmpty()
+    // A boss a broken seal let out has no den; its bounty is posted under its board id instead.
+    val lairId = kill.denFeatureId ?: kill.speciesId.takeIf { kill.boss }?.let(freedBosses::boardIdOf)
+    val onLair = lairId?.let(bounties::ofLair).orEmpty()
     val open = bounties.ofSpecies(kill.speciesId)
     if (open.isEmpty() && onLair.isEmpty()) {
       return

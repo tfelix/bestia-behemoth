@@ -11,6 +11,7 @@ import net.bestia.zone.identity.ecs.OwnedBestia
 import net.bestia.zone.persistence.AsyncJobExecutor
 import net.bestia.zone.quest.QuestArea
 import net.bestia.zone.quest.QuestSigner
+import net.bestia.zone.worldboss.FreedWorldBosses
 import org.junit.jupiter.api.Test
 
 class BountyKillObserverTest {
@@ -31,7 +32,22 @@ class BountyKillObserverTest {
   private val commissions = mockk<BountyCommissions>(relaxed = true)
   private val jobs = mockk<AsyncJobExecutor> { every { submit(any(), any()) } answers { secondArg<() -> Unit>().invoke() } }
 
-  private val observer = BountyKillObserver(bounties, commissions, jobs)
+  private val freedBosses = mockk<FreedWorldBosses> {
+    every { boardIdOf(any()) } returns null
+    every { boardIdOf(WYRM) } returns FREED_WYRM
+  }
+
+  private val observer = BountyKillObserver(bounties, commissions, jobs, freedBosses)
+
+  @Test
+  fun `a boss freed from its seal pays the bounty posted under its board id`() {
+    every { bounties.ofLair(FREED_WYRM) } returns listOf(OpenBounties.LairBounty(LAIR_QUEST, setOf(QuestSigner(BOB))))
+    every { bounties.ofSpecies(WYRM) } returns emptyList()
+
+    observer.onKill(world, KillFact(WYRM, Vec3L(0, 0, 0), setOf(bob), level = 80, boss = true, denFeatureId = null, damageShares = mapOf(bob to 1f)))
+
+    verify { commissions.lairKilled(LAIR_QUEST, mapOf(QuestSigner(BOB) to 1f)) }
+  }
 
   @Test
   fun `the signer who dealt the most damage earns the kill, not a stranger who dealt more`() {
@@ -80,6 +96,8 @@ class BountyKillObserverTest {
   }
 
   private companion object {
+    const val WYRM = 70L
+    const val FREED_WYRM = -3L
     const val QUEST = 7L
     const val WOLF = 3L
     const val BEAR = 4L
