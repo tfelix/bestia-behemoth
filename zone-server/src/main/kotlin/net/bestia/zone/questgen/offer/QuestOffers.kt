@@ -73,6 +73,11 @@ class QuestOffers(
     return byRemains.values.firstOrNull { it.plan.startsAt == head }
   }
 
+  /** The heirloom plans [masterId] took, finished or not. */
+  fun heirloomsHeldBy(masterId: Long): List<Offer> {
+    return byRemains.values.filter { isHeldBy(it.planId, masterId) }
+  }
+
   /** The plan for the heirloom that lies with the fallen soldier at [remains]. */
   fun heirloomAt(remains: WorldTarget): Offer? {
     return byRemains[remains]
