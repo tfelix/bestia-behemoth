@@ -57,6 +57,7 @@ class TownService(
   private val events: ApplicationEventPublisher,
   private val skills: SkillRepository,
   private val worldService: WorldService,
+  private val levels: TownLevels,
   private val clock: Clock = Clock.systemUTC(),
 ) : SiteCompletion {
 
@@ -241,14 +242,22 @@ class TownService(
     tell(town.founderAccountId, Notice.SITE_LOST, town.name)
   }
 
-  /** Why a [kind] that only works in a town may not go up at [at]: a town takes one of each. */
+  /** Why a [kind] that only works in a town may not go up at [at]: a town takes one of each, some only at a level. */
   fun buildingRefusal(at: Vec3L, kind: StaticEntityKind): OpError? {
     val town = towns.standingAt(at) ?: return OpError.SETTLEMENT_NEEDS_TOWN
+    if (levels.of(town) < levelFor(kind)) return OpError.TOWN_LEVEL_TOO_LOW
     val taken = structureRegistry.all().any {
       it.kind == kind && towns.metresBetween(town.sign, it.position) <= town.size.radiusMetres
     }
 
     return if (taken) OpError.SETTLEMENT_ALREADY_HAS_ONE else null
+  }
+
+  private fun levelFor(kind: StaticEntityKind): TownLevel {
+    return when (kind) {
+      StaticEntityKind.AUCTION_HOUSE, StaticEntityKind.BESTIA_CENTER -> TownLevel.TOWN
+      else -> TownLevel.VILLAGE
+    }
   }
 
   fun openSign(world: World, actorId: EntityId, signId: EntityId): OpError? {
@@ -268,6 +277,7 @@ class TownService(
         buildingPointsTenths = (town.size.points * 10).roundToInt(),
         signDefense = TownGrowth.signDefense(town.size.points),
         canTearDown = !hasFunctionalBuilding(town),
+        level = levels.of(town),
       )
     )
 

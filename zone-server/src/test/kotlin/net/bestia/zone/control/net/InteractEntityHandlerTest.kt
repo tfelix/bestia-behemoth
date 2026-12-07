@@ -83,7 +83,6 @@ class InteractEntityHandlerTest {
       deadActionGuard = DeadActionGuard(),
       talkService = talk,
       crafting = crafting,
-      towns = mockk(relaxed = true),
       outMessageProcessor = messages,
       scripts = EntityScriptRegistry(listOf(script)),
       propInteractions = listOf(hallInteraction, chestInteraction),

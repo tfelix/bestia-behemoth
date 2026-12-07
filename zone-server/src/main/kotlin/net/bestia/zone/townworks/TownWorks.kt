@@ -119,7 +119,8 @@ class TownWorks(
     progress.clear()
   }
 
-  private fun forget(settlement: Int) {
+  /** Called when [settlement] falls: its works start again from nothing if it ever rises again. */
+  fun forget(settlement: Int) {
     val fallen = progress.keys.filter { it.settlement == settlement }
     if (fallen.isEmpty()) return
 

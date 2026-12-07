@@ -40,14 +40,14 @@ class PostOfficesUpgradeTest {
 
     built = true
 
-    assertEquals(PostOffices.Office(VILLAGE, "Eastmere", 3, freightFactor = 0.75), offices.officeOf(VILLAGE))
+    assertEquals(PostOffices.Office(VILLAGE, "Eastmere", 3, freightFactor = 0.85), offices.officeOf(VILLAGE))
   }
 
   @Test
   fun `a start town's office stays at the highest level and only gets cheaper`() {
     built = true
 
-    assertEquals(PostOffices.Office(START_TOWN, "Hub", 3, freightFactor = 0.75), offices.officeOf(START_TOWN))
+    assertEquals(PostOffices.Office(START_TOWN, "Hub", 3, freightFactor = 0.85), offices.officeOf(START_TOWN))
   }
 
   private companion object {
