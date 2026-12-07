@@ -5,7 +5,7 @@
 import type { Bestia, BestiaOrders, OrderCareItems, OrderGatherFilter, OrderNumbers, OrderRoute, OrderRuleLine, OrderSheet } from '#lib/api/model.ts';
 
 /** The jobs that can run out of work, and so hand over to a fallback. */
-export const TAKES_FALLBACK = ['GATHER', 'CRAFT', 'TEND', 'MINE', 'BUILD', 'TRANSPORT', 'FOLLOW'];
+export const TAKES_FALLBACK = ['GATHER', 'CRAFT', 'TEND', 'MINE', 'BUILD', 'TRANSPORT', 'COURIER', 'FOLLOW'];
 
 /** Whether a species may take a job; a roster that names no jobs leaves the check to the zone. */
 export function mayTake(allowedJobs: string[] | undefined, job: string): boolean {
@@ -15,7 +15,7 @@ export function mayTake(allowedJobs: string[] | undefined, job: string): boolean
 /** What a job may fall back to: any other job but rest and follow, which needs you there. */
 export function fallbacksFor(job: string): string[] {
 	if (!TAKES_FALLBACK.includes(job)) return [];
-	return ['GUARD', 'GATHER', 'CRAFT', 'TEND', 'MINE', 'BUILD', 'TRANSPORT'].filter((other) => other !== job);
+	return ['GUARD', 'GATHER', 'CRAFT', 'TEND', 'MINE', 'BUILD', 'TRANSPORT', 'COURIER'].filter((other) => other !== job);
 }
 
 export type NumberKey = keyof OrderNumbers;

@@ -133,6 +133,22 @@ class CourierServiceTest {
   }
 
   @Test
+  fun `a courier picking for itself takes the best load its level allows`() {
+    val near = parcel(fee = 100)
+    val dangerous = parcel(fee = 500, destination = FAR)
+    every { parcels.findByOriginOfficeAndSackInstanceIdIsNullOrderByLatestArrival(ASHFEN) } returns listOf(near, dangerous)
+    every { routes.between(ASHFEN, FAR) } returns RouteDanger.Route(90.0, dangerLevel = courier.level + 11)
+    every { parcels.findLockedById(0) } returns near
+    every { inventory.mintInstanceForOwner(COURIER, null, sackTemplate) } returns ItemInstance(item = sackTemplate, id = 555L)
+
+    assertNull(service.takeBestFor(courier, ashfen))
+
+    assertEquals(555L, near.sackInstanceId)
+    assertNull(dangerous.sackInstanceId)
+    assertEquals(IRONHILL, service.destinationOfSack(555L))
+  }
+
+  @Test
   fun `taken parcels go into one sealed sack that weighs them`() {
     val first = parcel(weight = 200)
     val second = parcel(weight = 300)
@@ -284,5 +300,6 @@ class CourierServiceTest {
     const val COURIER = 8L
     const val ASHFEN = 1
     const val IRONHILL = 2
+    const val FAR = 3
   }
 }

@@ -406,6 +406,7 @@ ORDERS_JOB_6,Build
 ORDERS_JOB_7,Transport
 ORDERS_JOB_8,Follow
 ORDERS_JOB_9,Tend
+ORDERS_JOB_10,Courier
 ORDERS_JOB_HINT_1,"Stays near home and fights wild monsters and, where that is allowed, other masters."
 ORDERS_JOB_HINT_2,Stays at home and rests.
 ORDERS_JOB_HINT_3,"Collects loot, herbs, wood and crystals in its area and hauls them to a chest."
@@ -414,6 +415,7 @@ ORDERS_JOB_HINT_5,Digs ore at your mining shafts.
 ORDERS_JOB_HINT_6,"Builds your construction sites in its area, then repairs your buildings there where repairs are allowed."
 ORDERS_JOB_HINT_7,"Carries goods along its route from one of your chests to another, and brings food back."
 ORDERS_JOB_HINT_8,"Stays close to you while you play and helps in your fights. When you log out, it goes to its work area."
+ORDERS_JOB_HINT_10,"Runs the mail from the post office in its area: takes sealed sacks it can carry and the road allows, and brings them to their office. The pay goes into its bag."
 ORDERS_JOB_HINT_9,"Looks after your Mana Harvesters in its area: takes the crystals out and carries them to a chest, and loads the harvesters with mana dust from that chest."
 ORDERS_ROUTE_FROM,From
 ORDERS_ROUTE_TO,To
