@@ -11,6 +11,7 @@ import net.bestia.zone.entity.StaticEntityKind
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.item.container.InventoryService
 import net.bestia.zone.item.container.ReservedItem
+import net.bestia.zone.item.ecs.ItemOwner
 import net.bestia.zone.item.ecs.grantToLive
 import net.bestia.zone.item.loot.PropertySpill
 import net.bestia.zone.item.persistence.ItemRepository
@@ -110,17 +111,20 @@ class PlayerHouseService(
     val at = ownedHouseInReach(accountId, houseEntityId) ?: return
     val coinId = commodityItems.coinItemId() ?: return refuse(accountId, OpError.REQUEST_REFUSED)
     val masterId = at.house.ownerMasterId
+    // The owner, or one of its bestias that stands at the house, takes the till into its own bag.
+    val actorId = connections.getActiveEntityId(accountId)
+    val playerBestiaId = world.read { ItemOwner.of(this, actorId) }?.takeIf { it.masterId == masterId }?.playerBestiaId
 
     val collected = transactions.execute {
       val row = houseRows.findLockedById(at.house.structureId) ?: return@execute 0L
       val amount = row.till.coerceAtMost(Int.MAX_VALUE.toLong())
-      if (amount > 0) inventoryService.grantToMaster(masterId, coinId, amount.toInt())
+      if (amount > 0) inventoryService.grantToOwner(masterId, playerBestiaId, coinId, amount.toInt())
       row.till -= amount
       amount
     } ?: 0L
 
     if (collected > 0) {
-      world.grantToLive(connections.getSelectedMasterEntityId(accountId), listOf(ReservedItem.stack(coinId, collected.toInt(), 0)))
+      world.grantToLive(actorId, listOf(ReservedItem.stack(coinId, collected.toInt(), 0)))
     }
     sendWindow(accountId, houseEntityId, at)
   }
