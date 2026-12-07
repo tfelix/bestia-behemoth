@@ -53,6 +53,8 @@ object LegendKnowledge {
     val slots: Map<String, Knowledge.Slot>,
     /** The artifact a [LegendKind.LOST_RELIC] legend is about, or -1. */
     val artifact: Int = -1,
+    /** The world boss a legend is about, or -1. */
+    val monster: Int = -1,
   )
 
   /**
@@ -88,9 +90,9 @@ object LegendKnowledge {
   ): List<Subject> {
     val found = ArrayList<Subject>()
 
-    fun add(kind: LegendKind, site: Int, year: Int, slots: Map<String, Knowledge.Slot>, artifact: Int = -1) {
+    fun add(kind: LegendKind, site: Int, year: Int, slots: Map<String, Knowledge.Slot>, artifact: Int = -1, monster: Int = -1) {
       val position = chronicle.sites.getOrNull(site)?.position ?: return
-      found.add(Subject(found.size, kind, position, year, slots, artifact))
+      found.add(Subject(found.size, kind, position, year, slots, artifact, monster))
     }
 
     for (site in chronicle.sitesOfKind(SiteKind.HOARD)) {
@@ -114,7 +116,7 @@ object LegendKnowledge {
       val name = named(ChronicleNames.monsterOf(chronicle, monster.index), HistoryKnowledge.UNKNOWN_MONSTER)
       val slots = mapOf(HistoryKnowledge.SLOT_MONSTER to name) +
         if (kind == LegendKind.BROUGHT_DOWN) mapOf(SLOT_SLAYER to named(fate?.by, UNKNOWN_SLAYER)) else emptyMap()
-      add(kind, monster.site, if (fate == null) monster.endedYear else chronicle.presentYear, slots)
+      add(kind, monster.site, if (fate == null) monster.endedYear else chronicle.presentYear, slots, monster = monster.index)
     }
 
     for (relic in chronicle.artifacts) {
