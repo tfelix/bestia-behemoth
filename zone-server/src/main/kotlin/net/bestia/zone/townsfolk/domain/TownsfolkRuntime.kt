@@ -1,6 +1,7 @@
 package net.bestia.zone.townsfolk.domain
 
 import net.bestia.zone.battle.attack.AttackExecutionService
+import net.bestia.zone.aoi.ActivePlayerAOIService
 import net.bestia.zone.ai.bt.Locomotion
 import net.bestia.zone.ai.core.action.ActionResolver
 import net.bestia.zone.ai.core.state.Blackboard
@@ -31,6 +32,8 @@ class TownsfolkRuntime(
   private val work: SettlementWork,
   private val production: TownsfolkProduction,
   private val attacks: AttackExecutionService,
+  /** Absent in tests, where nobody is ever watching a townsperson go indoors. */
+  private val players: ActivePlayerAOIService? = null,
   /** Where wandering draws from. Defaulted for the server; a test passes a seed to pin a walk. */
   random: Random = Random.Default,
 ) : AiDomainRuntime {
@@ -58,7 +61,7 @@ class TownsfolkRuntime(
   override fun resolver(profile: AiProfile): ActionResolver {
     return TownsfolkDomain.resolver(
       profile.actionIds,
-      TownsfolkDomain.Collaborators(locomotion, indoors, work, production, attacks),
+      TownsfolkDomain.Collaborators(locomotion, indoors, work, production, attacks, players),
     )
   }
 

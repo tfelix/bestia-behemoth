@@ -163,7 +163,7 @@ class TownsfolkDayScenarioTest {
   }
 
   @Test
-  fun `they went in by their own front door, and will come out of it`() {
+  fun `they went to their own bed, and will come out of it`() {
     val villager = ai.spawnTownsfolk(GUARD, home = home, post = post, homeBuilding = HOUSE)
     val identity = ai.world.getOrThrow(villager, Townsfolk::class).identity
 
@@ -172,7 +172,7 @@ class TownsfolkDayScenarioTest {
       ai.indoors.isIndoors(identity)
     }
 
-    assertEquals(home, ai.indoors.leave(identity)?.door)
+    assertEquals(home, ai.indoors.leave(identity)?.bed)
   }
 
   @Test
