@@ -26,6 +26,7 @@ class GuildMemberships(
       guildName = member.guild.name,
       rankTitle = member.rank.name,
       emblemHash = member.guild.emblemHash,
+      houseName = member.guild.houseName,
       isLeader = member.isLeader,
       mayUseGuildSkills = GuildRankRules.mayUseGuildSkills(member),
       mayDeposit = GuildRankRules.mayDeposit(member),

@@ -60,6 +60,14 @@ class Guild(
   @Column(name = "emblem_hash", nullable = false, length = 64)
   var emblemHash: String = ""
 
+  /** The ruling house of the history this guild is the heir of; null for most guilds. */
+  @Column(name = "house_dynasty", unique = true)
+  var houseDynasty: Int? = null
+
+  /** That house's bare name, as it was when the guild became its heir; empty for most guilds. */
+  @Column(name = "house_name", nullable = false, length = 64)
+  var houseName: String = ""
+
   /** Guild skill levels by `skills.yml` identifier; a skill never invested in has no entry. */
   @ElementCollection
   @CollectionTable(name = "guild_skill_level", joinColumns = [JoinColumn(name = "guild_id")])
