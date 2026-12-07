@@ -44,3 +44,9 @@ motifs:
     steps: [hear_family, find_heirloom, return_heirloom]
     title: QUESTGEN_HEIRLOOM_TITLE
     offer: how {ancestor} fell near {near} and what he carried
+  seal_cracking:
+    seed: SEAL_CRACKING
+    goal: bound:seal
+    steps: [hear_seal, read_hero_grave, bind_seal]
+    title: QUESTGEN_SEAL_CRACKING_TITLE
+    offer: how {monster} was bound, and that its seal cracks now

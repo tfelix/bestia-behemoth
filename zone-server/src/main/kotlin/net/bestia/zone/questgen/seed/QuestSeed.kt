@@ -41,6 +41,8 @@ data class QuestSeed(
   enum class Kind(
     /** True for a cause of the live world, which is looked at anew each round. A story of the history stays as it is. */
     val isLive: Boolean = true,
+    /** True when the quest itself ends with its cause, not only the offer: there is nothing left to do. */
+    val endsWithItsCause: Boolean = false,
   ) {
     /** An artifact nobody holds and nobody laid to rest. */
     LOST_RELIC(isLive = false),
@@ -56,6 +58,9 @@ data class QuestSeed(
 
     /** What a fallen soldier carried, which his family wants back. The subject is the family's town. */
     HEIRLOOM(isLive = false),
+
+    /** A world boss's seal that is cracking now. The subject is the boss. */
+    SEAL_CRACKING(endsWithItsCause = true),
   }
 
   enum class Uniqueness {

@@ -31,4 +31,13 @@ enum class BindSlot {
 
   /** Where the seed's fallen soldier lies. */
   FALLEN_REMAINS,
+
+  /** A townsperson who tells how the seed's world boss was bound. */
+  SEAL_TELLER,
+
+  /** The named grave of whoever sealed or slew the seed's world boss. */
+  HERO_GRAVE,
+
+  /** The cracking seal of the seed's world boss. */
+  CRACKING_SEAL,
 }
