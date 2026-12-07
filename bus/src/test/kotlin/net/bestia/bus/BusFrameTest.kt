@@ -70,6 +70,9 @@ class BusFrameTest {
       ZoneQuery.WithdrawCommission(7, questId = 3),
       ZoneQuery.AbandonCommission(7, questId = 3),
       ZoneQuery.Parcels(7),
+      ZoneQuery.Parcels(7, playerBestiaId = 2),
+      ZoneQuery.CollectParcel(7, 2, parcelId = 4, slotIds = listOf(11, 12)),
+      ZoneQuery.SendParcel(7, 2, "Ayla", listOf(ZoneQuery.SendParcel.ParcelLine(31, 3)), 500, 0, coachOnly = true),
       ZoneQuery.Theodolites(7),
       ZoneQuery.StartSurvey(7, structureId = 3, km = 5),
       ZoneQuery.SurveyStops(7, structureId = 3, stopsMs = listOf(120, 0, 2399)),
@@ -167,6 +170,13 @@ class BusFrameTest {
         destinations = mapOf(12 to "Ashfen"),
       ),
       ZoneAnswer.CommissionDone("QUEST_TAKEN"),
+      ZoneAnswer.PostalDone("PARCEL_BAG_FULL"),
+      ZoneAnswer.Parcels(
+        listOf(ZoneAnswer.Parcels.Parcel(4, "Ayla", "Ashfen", 9, true, false, listOf(ZoneAnswer.Parcels.Goods("apple", 3, 11)), true, 50)),
+        listOf(ZoneAnswer.Parcels.Worker(2, "Blobby", "Ashfen")),
+        officeName = "Ashfen",
+        bag = listOf(ZoneAnswer.Parcels.BagLine(31, "apple", 5)),
+      ),
       ZoneAnswer.Parcels(
         listOf(ZoneAnswer.Parcels.Parcel(4, "Ayla", "Ashfen", 9, arrived = true, returning = false, listOf(ZoneAnswer.Parcels.Goods("apple", 3))))
       ),

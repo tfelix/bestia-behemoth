@@ -66,6 +66,8 @@ enum class ZoneQueryKind {
   WITHDRAW_COMMISSION,
   ABANDON_COMMISSION,
   PARCELS,
+  COLLECT_PARCEL,
+  SEND_PARCEL,
   THEODOLITES,
   START_SURVEY,
   SURVEY_STOPS,
@@ -131,6 +133,8 @@ enum class ZoneQueryKind {
         is ZoneQuery.WithdrawCommission -> WITHDRAW_COMMISSION
         is ZoneQuery.AbandonCommission -> ABANDON_COMMISSION
         is ZoneQuery.Parcels -> PARCELS
+        is ZoneQuery.CollectParcel -> COLLECT_PARCEL
+        is ZoneQuery.SendParcel -> SEND_PARCEL
         is ZoneQuery.Theodolites -> THEODOLITES
         is ZoneQuery.StartSurvey -> START_SURVEY
         is ZoneQuery.SurveyStops -> SURVEY_STOPS
