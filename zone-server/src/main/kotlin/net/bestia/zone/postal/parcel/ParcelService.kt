@@ -1,6 +1,7 @@
 package net.bestia.zone.postal.parcel
 
 import net.bestia.bnet.proto.OperationErrorProto.OpError
+import net.bestia.zone.account.persistence.Master
 import net.bestia.zone.account.persistence.MasterRepository
 import net.bestia.zone.account.persistence.findByIdOrThrow
 import net.bestia.zone.ecs.core.WorldView
@@ -18,6 +19,7 @@ import net.bestia.zone.postal.persistence.Parcel
 import net.bestia.zone.postal.persistence.ParcelRepository
 import net.bestia.zone.util.EntityId
 import org.springframework.context.ApplicationEventPublisher
+import org.springframework.data.repository.findByIdOrNull
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -74,6 +76,7 @@ class ParcelService(
     val arrived: Boolean,
     val collectableHere: Boolean,
     val returning: Boolean,
+    val refusable: Boolean,
     val goods: List<ReservedItem>,
   )
 
@@ -141,6 +144,7 @@ class ParcelService(
         arrived = parcel.hasArrived(now),
         collectableHere = at != null && parcel.hasArrived(now) && mayCollectAt(at, parcel),
         returning = parcel.returning,
+        refusable = parcel.isRefusable,
         goods = parcel.container.slots.map { ReservedItem.of(it, it.itemInstance?.itemLevel ?: 0) },
       )
     }
@@ -176,9 +180,10 @@ class ParcelService(
   fun refuse(customer: Customer, parcelId: Long): Outcome.Refused? {
     return transactions.execute {
       val parcel = parcels.findLockedById(parcelId)
-        ?.takeIf { it.recipientMasterId == customer.masterId && !it.returning }
+        ?.takeIf { it.recipientMasterId == customer.masterId && it.isRefusable }
         ?: return@execute Outcome.Refused(OpError.REQUEST_REFUSED)
-      sendBack(parcel)
+      val sender = masters.findByIdOrNull(parcel.senderMasterId) ?: return@execute Outcome.Refused(OpError.REQUEST_REFUSED)
+      sendBack(parcel, sender)
       null
     }
   }
@@ -193,7 +198,7 @@ class ParcelService(
     val now = clock.instant()
 
     val parcel = Parcel(
-      senderMasterId = 0,
+      senderMasterId = Parcel.FROM_THE_POST,
       senderName = senderName,
       recipientMasterId = recipientMasterId,
       originOffice = home,
@@ -224,12 +229,36 @@ class ParcelService(
     arrived.forEach(events::publishEvent)
   }
 
-  /** A parcel nobody collects for [KEPT_FOR] goes back to its sender. What the sender leaves too is kept for now. */
+  /**
+   * Mail nobody collects for [KEPT_FOR]: a master's parcel goes back to its sender. What the sender leaves again, and
+   * what the post itself sent, is lost. One transaction per parcel, so one bad row cannot hold up the others.
+   */
   @Scheduled(fixedDelay = 60 * 60 * 1000L)
-  fun returnUncollected() {
-    transactions.execute {
-      parcels.findByReturningFalseAndLatestArrivalLessThan(clock.instant().minus(KEPT_FOR)).forEach(::sendBack)
+  fun expireUncollected() {
+    val due = transactions.execute {
+      parcels.findBySackInstanceIdIsNullAndLatestArrivalLessThan(clock.instant().minus(KEPT_FOR)).map { it.id }
+    }.orEmpty()
+
+    for (parcelId in due) {
+      val lostCoins = transactions.execute { expire(parcelId) } ?: 0L
+      if (lostCoins > 0) world.read { reserve.charge(-lostCoins.toDouble(), CoinSource.MAIL_LOST) }
     }
+  }
+
+  /** @return the coins the parcel held when it was lost, which go back to the reserve */
+  private fun expire(parcelId: Long): Long {
+    val parcel = parcels.findLockedById(parcelId) ?: return 0
+    val sender = parcel.takeIf { it.isRefusable }?.let { masters.findByIdOrNull(it.senderMasterId) }
+    if (sender != null) {
+      sendBack(parcel, sender)
+      return 0
+    }
+
+    val coinId = commodityItems.coinItemId()
+    val lost = inventoryService.destroyEscrow(parcel.container)
+    parcels.delete(parcel)
+
+    return lost.filter { it.template.id == coinId }.sumOf { it.amount.toLong() }
   }
 
   private fun quoteTo(origin: PostOffices.Office, recipientName: String, destination: Int, weightUnits: Int): Outcome {
@@ -280,8 +309,7 @@ class ParcelService(
     return Escrow.Moved(moved)
   }
 
-  private fun sendBack(parcel: Parcel) {
-    val sender = masters.findByIdOrThrow(parcel.senderMasterId)
+  private fun sendBack(parcel: Parcel, sender: Master) {
     val home = offices.homeOf(sender.homePostOffice, sender.homeSettlementName) ?: parcel.originOffice
     val km = roads.km(parcel.destinationOffice, home) ?: 0.0
     val level = world.read { offices.officeOf(parcel.destinationOffice)?.level } ?: 2
@@ -310,7 +338,7 @@ class ParcelService(
 
   companion object {
     /** How long a parcel waits at its office before it goes back. */
-    val KEPT_FOR: Duration = Duration.ofDays(30)
+    val KEPT_FOR: Duration = Duration.ofDays(10)
 
     /** A master collects at the home office or at any office this close to it. */
     const val COLLECT_RANGE_KM = 10.0

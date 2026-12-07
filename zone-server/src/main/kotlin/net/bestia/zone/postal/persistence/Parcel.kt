@@ -91,6 +91,10 @@ class Parcel(
   @Column(name = "courier_master_id")
   var courierMasterId: Long? = null
 
+  /** A master's parcel on its first way. The post's own mail and mail on its way back have nowhere to go back to. */
+  val isRefusable: Boolean
+    get() = senderMasterId != FROM_THE_POST && !returning
+
   fun hasArrived(now: Instant): Boolean {
     return !now.isBefore(latestArrival)
   }
@@ -106,5 +110,10 @@ class Parcel(
   fun isOnBoard(now: Instant): Boolean {
     return !coachOnly && !returning && !collectAnywhere && sackInstanceId == null &&
       originOffice != destinationOffice && !hasArrived(now)
+  }
+
+  companion object {
+    /** The sender id of mail the post sends on the server's behalf: auction mail, payouts, refunds. */
+    const val FROM_THE_POST = 0L
   }
 }

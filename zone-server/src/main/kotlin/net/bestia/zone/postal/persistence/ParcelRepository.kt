@@ -17,7 +17,7 @@ interface ParcelRepository : JpaRepository<Parcel, Long> {
 
   fun findByAnnouncedFalseAndLatestArrivalLessThanEqual(now: Instant): List<Parcel>
 
-  fun findByReturningFalseAndLatestArrivalLessThan(before: Instant): List<Parcel>
+  fun findBySackInstanceIdIsNullAndLatestArrivalLessThan(before: Instant): List<Parcel>
 
   fun findByOriginOfficeAndSackInstanceIdIsNullOrderByLatestArrival(originOffice: Int): List<Parcel>
 
