@@ -5,7 +5,8 @@ using System.IO.Compression;
 namespace BestiaBehemothClient.Game.World
 {
   /// <summary>
-  /// Decodes the chunk payload the server sends. The C# half of the server's <c>RleCodec</c>.
+  /// Decodes the chunk payload the server sends, and encodes it for the intro's local zone. The C# half of the
+  /// server's <c>RleCodec</c>.
   /// </summary>
   /// <remarks>
   /// Format, which must not be changed here alone:
@@ -88,6 +89,61 @@ namespace BestiaBehemothClient.Game.World
       chunk.Validate();
 
       return chunk;
+    }
+
+    public static byte[] Encode(VoxelChunk chunk)
+    {
+      using var output = new MemoryStream(1024);
+      output.WriteByte(Version);
+      WriteVarInt(output, chunk.Size);
+      WriteVarInt(output, chunk.Height);
+
+      WriteRuns(output, chunk.Blocks);
+      WriteRuns(output, chunk.Occupancy);
+
+      return output.ToArray();
+    }
+
+    /// <summary>The counterpart of <see cref="Inflate"/>.</summary>
+    public static byte[] Deflate(byte[] raw)
+    {
+      using var output = new MemoryStream(raw.Length / 4 + 16);
+      using (var zlib = new ZLibStream(output, CompressionLevel.Fastest))
+      {
+        zlib.Write(raw);
+      }
+
+      return output.ToArray();
+    }
+
+    private static void WriteRuns(Stream output, byte[] values)
+    {
+      var i = 0;
+      while (i < values.Length)
+      {
+        var value = values[i];
+        var run = 1;
+        while (i + run < values.Length && values[i + run] == value)
+        {
+          run++;
+        }
+
+        WriteVarInt(output, value);
+        WriteVarInt(output, run);
+        i += run;
+      }
+    }
+
+    private static void WriteVarInt(Stream output, int value)
+    {
+      var remaining = (uint)value;
+      while (remaining >= 0x80)
+      {
+        output.WriteByte((byte)(remaining | 0x80));
+        remaining >>= 7;
+      }
+
+      output.WriteByte((byte)remaining);
     }
 
     /// <summary>Raw inflate, matching the JDK <c>Deflater</c> the server uses - zlib framed, not gzip.</summary>
