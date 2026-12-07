@@ -90,6 +90,30 @@ namespace BestiaBehemothClient.Game.World.Mesh
     /// <summary>The walls on a cell's borders, as <c>StructurePieces.Edge*</c> bits.</summary>
     public int EdgesAt(long x, long y, long z) => _merged.TryGetValue(new Position(x, y, z), out var cell) ? cell.Edges : 0;
 
+    /// <summary>
+    /// Whether a built floor or roof is over someone whose feet are in voxel <paramref name="feet"/>: a filled cell from
+    /// head height up to <see cref="RoofReach"/> above the feet. The server's <c>RoofQuery</c> rule, which decides
+    /// shelter from the weather, so what the client cuts away is what the server calls indoors.
+    /// </summary>
+    public bool HasRoofOver(long x, long y, long feet)
+    {
+      for (var above = HeadClearance; above <= RoofReach; above++)
+      {
+        if (FillAt(x, y, feet + above) > 0)
+        {
+          return true;
+        }
+      }
+
+      return false;
+    }
+
+    /// <summary>Voxels a body fills from its feet up: a cell lower than this is the floor stood on, not a roof.</summary>
+    private const int HeadClearance = 2;
+
+    /// <summary>How far up a roof still counts: the server's <c>Roofs.REACH_METRES</c>.</summary>
+    private const int RoofReach = 4;
+
     private void Add(long piece, List<StructurePieces.Cell> cells)
     {
       _cellsByPiece[piece] = cells;

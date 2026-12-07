@@ -103,3 +103,8 @@ func _process(_delta: float) -> void:
 		# from how far this is from the camera — see SetFocusAt.
 		if _grass != null:
 			_grass.SetFocusAt(focus)
+
+		# Under a roof, the storeys above the player are left undrawn so the room they stand in shows.
+		if ConnectionManager.chunk_stream != null:
+			var indoors: bool = ConnectionManager.chunk_stream.IsUnderRoof(player.global_position)
+			_props.SetCutaway(indoors, player.global_position)

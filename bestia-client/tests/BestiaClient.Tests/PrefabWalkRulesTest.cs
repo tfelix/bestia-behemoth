@@ -52,6 +52,9 @@ namespace BestiaBehemothClient.Tests
       var (backX, backY) = At(1, cottage.Depth - 1, turns);
       var (behindX, behindY) = At(1, cottage.Depth, turns);
       Assert.Equal(WalkRules.Step.Refused, Check(cells, behindX, behindY, backX, backY));
+
+      Assert.True(cells.HasRoofOver(insideX, insideY, Floor), "indoors, under the roof");
+      Assert.False(cells.HasRoofOver(stepX, stepY, Floor), "on the doorstep, under the sky");
     }
 
     /// <summary>The prefab's pieces as a column delivers them: Godot's axis order, so the server's y is z.</summary>
