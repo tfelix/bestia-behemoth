@@ -30,6 +30,7 @@ namespace BestiaBehemothClient.Intro
       Case.GetSelf,
       Case.ChunkRequest,
       Case.MoveEntity,
+      Case.RequestLogout,
     };
 
     /// <summary>Same as the zone's <c>chunk-stream.deflate-minimum-bytes</c>.</summary>
@@ -100,6 +101,9 @@ namespace BestiaBehemothClient.Intro
           break;
         case Case.MoveEntity:
           OnMoveEntity(envelope.MoveEntity);
+          break;
+        case Case.RequestLogout:
+          OnRequestLogout();
           break;
       }
     }
@@ -234,6 +238,31 @@ namespace BestiaBehemothClient.Intro
       {
         _master.Move(move);
       }
+    }
+
+    /// <summary>
+    /// Logs out at once: the real zone counts down first, but there is nothing in the intro to protect. The
+    /// master's removal is what tells the client the logout is done.
+    /// </summary>
+    private void OnRequestLogout()
+    {
+      if (_master == null)
+      {
+        return;
+      }
+
+      SendBatch(IntroMaster.EntityId,
+        new ComponentDelta { LogoutIntent = new LogoutIntentSMSG { RemainingSeconds = 0f } });
+
+      var batch = new StateBatchSMSG { ServerTick = _tick };
+      batch.Updates.Add(new EntityUpdate
+      {
+        EntityId = IntroMaster.EntityId,
+        Vanish = new VanishEntitySMSG { Kind = VanishKind.Gone }
+      });
+      Send(new Envelope { StateBatch = batch });
+
+      _master = null;
     }
 
     private void SendBatch(ulong entityId, params ComponentDelta[] components)

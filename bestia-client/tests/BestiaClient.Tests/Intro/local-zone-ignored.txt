@@ -89,7 +89,6 @@ RequestFactionStanding
 RequestGuildInfo
 RequestGuildLog
 RequestLetters
-RequestLogout
 RequestPartyInfo
 RequestPartyInvitation
 RequestPickups
