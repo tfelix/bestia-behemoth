@@ -2148,3 +2148,7 @@ READABLE_FALLEN_IDOL,"The idol of the god of {domain} lies broken in the grass. 
 READABLE_FALLEN_IDOL_GIVEN,"You lay down what you carry for the idol of the god of {domain}. Still missing: {stone} {stone_item} and {goods} {goods_item}."
 READABLE_FALLEN_IDOL_MISSING,"The idol of the god of {domain} waits to be raised. Still missing: {stone} {stone_item} and {goods} {goods_item}."
 READABLE_FALLEN_IDOL_RAISED,"The idol of the god of {domain} stands again. The god will not forget who raised it."
+READABLE_HEIR_CHEST,"A great chest, bound in gold, stands by the tomb of the founder of House {house}. It is shut. It waits for an heir."
+READABLE_HEIR_CHEST_CLAIMED,"The chest of House {house} is shut. Only the heirs of the house open it: the guild {guild}."
+READABLE_HEIR_CHEST_OPENED,"You open the chest of House {house} and take what its founder left for the heirs."
+READABLE_HEIR_CHEST_TAKEN,"You have taken your share from the chest of House {house}. The rest is for the other heirs."

@@ -285,7 +285,10 @@ enum class StaticEntityKind {
   FALLEN_IDOL,
 
   /** One fallen soldier on a battlefield or by a ruin, where a family's heirloom lies, see `heirloom`. */
-  FIXTURE_FALLEN_REMAINS;
+  FIXTURE_FALLEN_REMAINS,
+
+  /** A big chest by the founder's tomb of an old house, which its heirs open, see `questgen`. */
+  HEIR_CHEST;
 
   /** A scar the mana left, which nothing may break. */
   val isOmen: Boolean get() = name.startsWith("OMEN_")
@@ -302,7 +305,7 @@ enum class StaticEntityKind {
   /** Nothing may break it, so nothing promotes it to a combat entity. */
   val isUnbreakable: Boolean
     get() {
-      return isLeftByMana || isTempleFurnishing
+      return isLeftByMana || isTempleFurnishing || this == HEIR_CHEST
     }
 
   /**
