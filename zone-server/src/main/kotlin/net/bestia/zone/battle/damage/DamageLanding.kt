@@ -7,6 +7,8 @@ import net.bestia.zone.battle.ecs.status.Nature
 import net.bestia.zone.battle.mark.HuntersMarks
 import net.bestia.zone.ecs.core.ComponentClassSet
 import net.bestia.zone.ecs.core.World
+import net.bestia.zone.entity.ecs.EntityVisual
+import net.bestia.zone.entity.ecs.VisualKind
 import net.bestia.zone.identity.ecs.Master
 import net.bestia.zone.identity.ecs.OwnedBestia
 import net.bestia.zone.movement.ecs.Position
@@ -21,10 +23,14 @@ object DamageLanding {
 
   /** What [weigh] reads, for the systems that call it. */
   val READS: ComponentClassSet =
-    setOf(CombatStats::class, Nature::class, Master::class, OwnedBestia::class, Position::class) + HuntersMarks.READS
+    setOf(CombatStats::class, Nature::class, Master::class, OwnedBestia::class, Position::class, KnownBanes::class, EntityVisual::class) +
+      HuntersMarks.READS
 
   /** How near its master a bestia has to fight for Pack Bond. */
   private const val PACK_BOND_TILES = 15
+
+  /** What knowing a world boss's bane adds to every blow against it. */
+  const val BANE_PERCENT = 15
 
   fun weigh(world: World, attackerId: EntityId?, targetId: EntityId, kind: HitKind, amount: Int): Int {
     if (kind.form == HitForm.OTHER) {
@@ -32,7 +38,7 @@ object DamageLanding {
     }
     val defender = sideOf(world, targetId) ?: return amount
 
-    val packHunt = attackerId?.let { packHuntPercent(world, it, targetId) + packBondPercent(world, it) } ?: 0
+    val packHunt = attackerId?.let { packHuntPercent(world, it, targetId) + packBondPercent(world, it) + banePercent(world, it, targetId) } ?: 0
 
     return DamageModifiers.weigh(amount, kind, attackerId?.let { sideOf(world, it) }, defender, packHunt)
   }
@@ -44,6 +50,24 @@ object DamageLanding {
 
     val masterId = world.get(attackerId, OwnedBestia::class)?.masterId ?: return 0
     return if (HuntersMarks.isMarkedByMaster(world, targetId, masterId)) percent else 0
+  }
+
+  /** A blow against a world boss whose bane the attacker, or the master of the attacking bestia, knows. */
+  private fun banePercent(world: World, attackerId: EntityId, targetId: EntityId): Int {
+    // Most blows land on no boss at all, and those never look for a master.
+    if (world.get(targetId, Nature::class)?.boss != true) return 0
+    val species = world.get(targetId, EntityVisual::class)?.takeIf { it.kind == VisualKind.BESTIA }?.id ?: return 0
+    val known = world.get(attackerId, KnownBanes::class) ?: masterBanesOf(world, attackerId) ?: return 0
+
+    return if (species in known.species) BANE_PERCENT else 0
+  }
+
+  private fun masterBanesOf(world: World, bestiaId: EntityId): KnownBanes? {
+    val masterId = world.get(bestiaId, OwnedBestia::class)?.masterId ?: return null
+    var banes: KnownBanes? = null
+    world.query(Master::class, KnownBanes::class).each { if (get<Master>().masterId == masterId) banes = get<KnownBanes>() }
+
+    return banes
   }
 
   /**
