@@ -326,6 +326,8 @@ HISTORY_VENGEANCE_FULFILLED_1,"{figure} had their revenge on the {civ} {era}, ar
 HISTORY_VENGEANCE_FULFILLED_2,"{figure} swore an oath against the {civ} and kept it. That was in {year}."
 HISTORY_VENGEANCE_FORGIVEN_ASK,Was the oath against the {civ} ever laid down?
 HISTORY_VENGEANCE_FORGIVEN_1,"{figure} never had their revenge on the {civ}. In {year} somebody laid offerings on both graves, and the oath was let go."
+HISTORY_HOUSE_CLAIMED_ASK,Does the house of {figure} have an heir?
+HISTORY_HOUSE_CLAIMED_1,"{figure} of the {civ} died with no heir, but in {year} a guild laid claim to the house at its founder's tomb."
 HISTORY_BETRAYAL_ASK,How did {place} fall to the {civ}?
 HISTORY_BETRAYAL_1,"{figure} opened the gates of {place} to the {civ} {era}. The {foe} have not forgiven it."
 HISTORY_BETRAYAL_2,"Betrayal. Around {year} {figure} let the {civ} into {place} without a fight."

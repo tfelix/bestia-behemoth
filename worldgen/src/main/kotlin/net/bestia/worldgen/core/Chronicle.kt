@@ -436,7 +436,10 @@ enum class EventKind(
   ARTIFACT_SEALED(55),
 
   /** An oath of vengeance given up in play: a master laid offerings at both graves. The history never forgives. */
-  VENGEANCE_FORGIVEN(55);
+  VENGEANCE_FORGIVEN(55),
+
+  /** An old house without an heir claimed in play: a guild laid a blessed rubbing on its founder's tomb. */
+  HOUSE_CLAIMED(60);
 
   companion object {
 
