@@ -1,5 +1,6 @@
 package net.bestia.zone.questgen.seed
 
+import com.fasterxml.jackson.annotation.JsonIgnore
 import net.bestia.worldgen.core.Actor
 import net.bestia.zone.townsfolk.rumour.RumourKind
 
@@ -18,7 +19,17 @@ data class QuestSeed(
   val need: Need? = null,
   /** What a seed about news carries. */
   val news: News? = null,
+  /** The fallen soldier whose family wants back what he carried, for a seed about an heirloom. */
+  val fallen: Fallen? = null,
 ) {
+
+  /** A seed is known by its kind and its subject, and an heirloom also by its soldier: a town lost many. */
+  @get:JsonIgnore
+  val identity: Triple<Kind, Actor, Fallen?>
+    get() = Triple(kind, subject, fallen)
+
+  /** @param order which of the fallen of [site] he is */
+  data class Fallen(val site: Int, val order: Int)
 
   /** @param rumourId the rumour as the town that tells it holds it */
   data class News(val rumourId: Long, val kind: RumourKind)
@@ -42,6 +53,9 @@ data class QuestSeed(
 
     /** News a town has heard and a town nearby has not. The subject is the town that has not. */
     NEWS,
+
+    /** What a fallen soldier carried, which his family wants back. The subject is the family's town. */
+    HEIRLOOM(isLive = false),
   }
 
   enum class Uniqueness {

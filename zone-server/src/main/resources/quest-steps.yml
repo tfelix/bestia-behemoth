@@ -67,3 +67,26 @@ steps:
     gives: [told:news]
     tension: 2
     text: QUESTGEN_STEP_TELL_NEWS
+  hear_family:
+    kind: TALK
+    binds: FAMILY_HEAD
+    gives: [knows:fallen]
+    tension: 1
+    text: QUESTGEN_STEP_HEAR_FAMILY
+    brief: hear in {town} how {ancestor} fell
+  find_heirloom:
+    kind: EXAMINE
+    binds: FALLEN_REMAINS
+    needs: [knows:fallen]
+    gives: [holds:heirloom]
+    tension: 2
+    text: QUESTGEN_STEP_FIND_HEIRLOOM
+    brief: find where {ancestor} fell near {near} and take up his {item}
+  return_heirloom:
+    kind: BRING
+    binds: FAMILY_HEAD
+    needs: [holds:heirloom]
+    gives: [home:heirloom]
+    tension: 1
+    text: QUESTGEN_STEP_RETURN_HEIRLOOM
+    brief: bring the {item} home to the family of {ancestor} in {town}
