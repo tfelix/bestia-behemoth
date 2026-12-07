@@ -270,6 +270,34 @@ sealed interface ZoneQuery {
    */
   data class Parcels(val masterId: Long, val playerBestiaId: Long? = null) : ZoneQuery
 
+  /**
+   * One page of the auction house the bestia [playerBestiaId] stands at; without it, only which bestias stand at
+   * one. [item] narrows to one item identifier. Answered with [ZoneAnswer.AuctionHouse].
+   */
+  data class AuctionHouse(
+    val masterId: Long,
+    val playerBestiaId: Long? = null,
+    val mine: Boolean = false,
+    val page: Int = 0,
+    val item: String? = null,
+  ) : ZoneQuery
+
+  /**
+   * The bestia acts at the auction house it stands at, from its own bag. [action] is LIST, BUY, BID, CANCEL or TILL;
+   * the other fields are what that action needs. Answered with [ZoneAnswer.AuctionDone]. A write.
+   */
+  data class AuctionAct(
+    val masterId: Long,
+    val playerBestiaId: Long,
+    val action: String,
+    val listingId: Long = 0,
+    val playerItemId: Long = 0,
+    val amount: Int = 0,
+    val price: Long = 0,
+    val days: Int = 0,
+    val buyout: Long? = null,
+  ) : ZoneQuery
+
   /** The bestia collects the lines [slotIds] of a parcel, all when empty. Answered with [ZoneAnswer.PostalDone]. A write. */
   data class CollectParcel(val masterId: Long, val playerBestiaId: Long, val parcelId: Long, val slotIds: List<Long>) : ZoneQuery
 

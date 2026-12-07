@@ -37,6 +37,20 @@ export function parcelRefusal(status: number): string | null {
 	}
 }
 
+/** What a refused auction action tells the player, by the status the api-server answered with. */
+export function auctionRefusal(status: number): string | null {
+	switch (status) {
+		case 402:
+			return 'Your Bestia does not carry enough gold for that.';
+		case 409:
+			return 'That listing is gone.';
+		case 422:
+			return 'The auction house refused it.';
+		default:
+			return null;
+	}
+}
+
 /** How long a letter stays in the mailbox, in words: "29 days", "5 h", "under an hour". */
 export function keptFor(expiresAt: number, now: number = Date.now()): string {
 	const hours = Math.floor((expiresAt - now) / 3_600_000);

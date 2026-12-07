@@ -468,6 +468,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/companion/masters/{masterId}/auction/act": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["act"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/companion/gm/accounts/{accountId}/kick": {
         parameters: {
             query?: never;
@@ -908,6 +924,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["awayReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/companion/masters/{masterId}/auction": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["view"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1357,6 +1389,23 @@ export interface components {
             /** Format: int64 */
             secondUniqueId: number;
         };
+        AuctionOrder: {
+            /** Format: int64 */
+            playerBestiaId: number;
+            action: string;
+            /** Format: int64 */
+            listingId: number;
+            /** Format: int64 */
+            playerItemId: number;
+            /** Format: int32 */
+            amount: number;
+            /** Format: int64 */
+            price: number;
+            /** Format: int32 */
+            days: number;
+            /** Format: int64 */
+            buyout?: number;
+        };
         AccountKick: {
             note: string;
         };
@@ -1799,6 +1848,49 @@ export interface components {
             atEpochMs: number;
             reason?: string;
             place?: string;
+        };
+        AuctionBid: {
+            /** Format: int64 */
+            current: number;
+            /** Format: int64 */
+            nextMin: number;
+            /** Format: int64 */
+            buyout: number;
+            leading: boolean;
+        };
+        AuctionHouseView: {
+            workers: components["schemas"]["AuctionWorker"][];
+            houseName?: string;
+            /** Format: int64 */
+            till?: number;
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageCount: number;
+            listings: components["schemas"]["AuctionListing"][];
+            bag: components["schemas"]["BagLine"][];
+        };
+        AuctionListing: {
+            /** Format: int64 */
+            listingId: number;
+            item: string;
+            /** Format: int32 */
+            amount: number;
+            /** Format: int32 */
+            itemLevel: number;
+            /** Format: int64 */
+            price: number;
+            sellerName: string;
+            townName: string;
+            /** Format: int64 */
+            expiresAtEpochMs: number;
+            bid?: components["schemas"]["AuctionBid"];
+        };
+        AuctionWorker: {
+            /** Format: int64 */
+            playerBestiaId: number;
+            name: string;
+            houseName: string;
         };
         CovenantBar: {
             order: string;
@@ -2867,6 +2959,32 @@ export interface operations {
             };
         };
     };
+    act: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                masterId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AuctionOrder"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     kick: {
         parameters: {
             query?: never;
@@ -3513,6 +3631,33 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["AwayReport"];
+                };
+            };
+        };
+    };
+    view: {
+        parameters: {
+            query?: {
+                bestiaId?: number;
+                mine?: boolean;
+                page?: number;
+                item?: string;
+            };
+            header?: never;
+            path: {
+                masterId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AuctionHouseView"];
                 };
             };
         };
