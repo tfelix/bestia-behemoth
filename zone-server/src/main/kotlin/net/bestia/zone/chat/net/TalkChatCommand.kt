@@ -87,10 +87,10 @@ class TalkChatCommand(
    */
   private fun nodeFor(asker: Asker, speaker: Speaker, choice: Int?): ConversationNode? {
     if (choice == null) {
-      return conversation.open(speaker)
+      return conversation.open(speaker, asker)
     }
 
-    val option = conversation.open(speaker).options.getOrNull(choice - 1) ?: return null
+    val option = conversation.open(speaker, asker).options.getOrNull(choice - 1) ?: return null
 
     return conversation.nodeFor(asker, speaker, option.topicId)
   }
