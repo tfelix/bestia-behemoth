@@ -8,6 +8,7 @@ import net.bestia.zone.battle.ecs.effects.StatusEffects
 import net.bestia.zone.battle.status.StatusEffectId
 import net.bestia.zone.ecs.core.testWorld
 import net.bestia.zone.identity.ecs.Master
+import net.bestia.zone.identity.ecs.OwnedBestia
 import net.bestia.zone.item.ecs.GroundItemStack
 import net.bestia.zone.item.ecs.ItemTemplateRegistry
 import net.bestia.zone.persistence.AsyncJobExecutor
@@ -33,7 +34,7 @@ class MailSackPickupTest {
     assertTrue(rule.mayPickUp(world, finder, sack))
     rule.onPickUp(world, finder, sack)
 
-    verify { couriers.takeOver(555L, MASTER_ID) }
+    verify { couriers.takeOver(555L, MASTER_ID, null) }
   }
 
   @Test
@@ -45,10 +46,23 @@ class MailSackPickupTest {
   }
 
   @Test
-  fun `a bestia carries no mail`() {
+  fun `a wild bestia carries no mail`() {
     val bestia = world.createEntity { id -> add(id, StatusEffects()) }
 
     assertFalse(rule.mayPickUp(world, bestia, sack))
+  }
+
+  @Test
+  fun `an owned bestia takes over the delivery for its master`() {
+    val bestia = world.createEntity { id ->
+      add(id, OwnedBestia(MASTER_ID, playerBestiaId = 31L))
+      add(id, StatusEffects())
+    }
+
+    assertTrue(rule.mayPickUp(world, bestia, sack))
+    rule.onPickUp(world, bestia, sack)
+
+    verify { couriers.takeOver(555L, MASTER_ID, 31L) }
   }
 
   @Test

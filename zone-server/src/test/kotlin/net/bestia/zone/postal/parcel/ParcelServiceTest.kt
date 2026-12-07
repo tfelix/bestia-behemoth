@@ -138,7 +138,7 @@ class ParcelServiceTest {
     val refusal = service.collect(ParcelService.Customer(RECIPIENT, 99L), ashfen, 7, emptyList(), freeWeight = 500)
 
     assertEquals(null, refusal)
-    verify { inventory.moveSlotsFromEscrow(parcel.container, listOf(2L), RECIPIENT) }
+    verify { inventory.moveSlotsFromEscrow(parcel.container, listOf(2L), RECIPIENT, null) }
     verify(exactly = 0) { parcels.delete(any()) }
   }
 
@@ -221,7 +221,7 @@ class ParcelServiceTest {
     val refusal = service.collect(ParcelService.Customer(RECIPIENT, 99L), ashfen, 7, emptyList(), freeWeight = 1000)
 
     assertEquals(Outcome.Refused(OpError.PARCEL_CANNOT_PAY, listOf("1000")), refusal)
-    verify(exactly = 0) { inventory.moveSlotsFromEscrow(any(), any(), any()) }
+    verify(exactly = 0) { inventory.moveSlotsFromEscrow(any(), any(), any(), any()) }
   }
 
   @Test
