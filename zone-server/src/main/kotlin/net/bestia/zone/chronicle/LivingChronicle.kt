@@ -168,6 +168,7 @@ class LivingChronicle(
     /** The facts that end a story for good, written about the story's first actor. */
     val SETTLED_BY = mapOf(
       ThreadKind.VENGEANCE_UNFULFILLED to setOf(EventKind.VENGEANCE_FULFILLED, EventKind.VENGEANCE_FORGIVEN),
+      ThreadKind.HOUSE_WITHOUT_HEIR to setOf(EventKind.HOUSE_CLAIMED),
     )
 
     /** Dug up, or carried out of the temple box of a town that kept it. */

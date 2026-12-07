@@ -84,6 +84,16 @@ class LivingChronicleTest {
   }
 
   @Test
+  fun `a house claimed in play has an heir`() {
+    every { worldService.generated.world.chronicle } returns chronicleOf(THREADS + HOUSE)
+    assertEquals(HOUSE.actors, living.openThreads().single { it.kind == ThreadKind.HOUSE_WITHOUT_HEIR }.actors)
+
+    happened(EventKind.HOUSE_CLAIMED, HOUSE.actors, byMasterId = 9, byMasterName = "Ayla")
+
+    assertEquals(null, living.openThreads().singleOrNull { it.kind == ThreadKind.HOUSE_WITHOUT_HEIR })
+  }
+
+  @Test
   fun `a fact about another figure leaves the oath open`() {
     happened(EventKind.VENGEANCE_FULFILLED, listOf(Actor(ActorType.FIGURE, 7)), byMasterId = 9, byMasterName = "Ayla")
 
@@ -183,8 +193,18 @@ class LivingChronicleTest {
     val SEALED_WYRM = ThreadRecord(ThreadKind.BOSS_SEALED, listOf(WYRM_ACTOR, Actor(ActorType.SITE, SEAL)), since = 50)
 
     val OATH = ThreadRecord(ThreadKind.VENGEANCE_UNFULFILLED, listOf(Actor(ActorType.FIGURE, 1), Actor(ActorType.FIGURE, 2)), since = 40)
+    val HOUSE = ThreadRecord(ThreadKind.HOUSE_WITHOUT_HEIR, listOf(Actor(ActorType.FIGURE, 3), Actor(ActorType.CIV, 0)), since = 45)
 
-    val CHRONICLE = Chronicle(
+    val THREADS = listOf(
+      ThreadRecord(ThreadKind.ARTIFACT_LOST, listOf(BLADE_ACTOR, Actor(ActorType.SITE, BATTLEFIELD)), since = 30),
+      ThreadRecord(ThreadKind.ARTIFACT_AWAY, listOf(BLADE_ACTOR, HOME_ACTOR), since = 30),
+      OATH,
+      SEALED_WYRM,
+    )
+
+    val CHRONICLE = chronicleOf(THREADS)
+
+    fun chronicleOf(threads: List<ThreadRecord>) = Chronicle(
       startYear = 0,
       presentYear = 1000,
       events = emptyList(),
@@ -199,12 +219,7 @@ class LivingChronicleTest {
       sites = emptyList(),
       settlements = listOf(standingTown(HOME), standingTown(OTHER_TOWN)),
       prunedEvents = 0,
-      threads = listOf(
-        ThreadRecord(ThreadKind.ARTIFACT_LOST, listOf(BLADE_ACTOR, Actor(ActorType.SITE, BATTLEFIELD)), since = 30),
-        ThreadRecord(ThreadKind.ARTIFACT_AWAY, listOf(BLADE_ACTOR, HOME_ACTOR), since = 30),
-        OATH,
-        SEALED_WYRM,
-      ),
+      threads = threads,
       monsters = listOf(
         MonsterRecord(
           WYRM, WorldBoss.entries.first(), nameSeed = 3, MonsterOrigin.ANCIENT, originEvent = -1, awokeYear = 10, endedYear = 50,
