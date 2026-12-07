@@ -91,6 +91,11 @@ class Parcel(
   @Column(name = "courier_master_id")
   var courierMasterId: Long? = null
 
+  /** Weightless mail, a post note: no coach and no courier, in the mailbox at once and handed out anywhere. */
+  fun goesByPigeon() {
+    collectAnywhere = true
+  }
+
   /** A master's parcel on its first way. The post's own mail and mail on its way back have nowhere to go back to. */
   val isRefusable: Boolean
     get() = senderMasterId != FROM_THE_POST && !returning

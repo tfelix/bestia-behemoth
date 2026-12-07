@@ -18,6 +18,7 @@ data class ParcelQuoteSMSG(
           .setWeightUnits(quote.weightUnits)
           .setFee(quote.fee)
           .setLatestArrivalEpochSeconds(quote.latestArrival.epochSecond)
+          .setNoteFee(quote.noteFee)
       )
       .build()
   }

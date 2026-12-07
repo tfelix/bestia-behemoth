@@ -25,15 +25,15 @@ namespace Bnet {
       byte[] descriptorData = global::System.Convert.FromBase64String(
           string.Concat(
             "CidtZXNzYWdlcy9wb3N0YWwvcGFyY2VsX3F1b3RlX3Ntc2cucHJvdG8SBGJu",
-            "ZXQijAEKD1BhcmNlbFF1b3RlU01TRxIWCg5yZWNpcGllbnRfbmFtZRgBIAEo",
+            "ZXQingEKD1BhcmNlbFF1b3RlU01TRxIWCg5yZWNpcGllbnRfbmFtZRgBIAEo",
             "CRIYChBkZXN0aW5hdGlvbl9uYW1lGAIgASgJEhQKDHdlaWdodF91bml0cxgD",
             "IAEoBRILCgNmZWUYBCABKAMSJAocbGF0ZXN0X2Fycml2YWxfZXBvY2hfc2Vj",
-            "b25kcxgFIAEoA0ItChVuZXQuYmVzdGlhLmJuZXQucHJvdG9CFFBhcmNlbFF1",
-            "b3RlU21zZ1Byb3RvYgZwcm90bzM="));
+            "b25kcxgFIAEoAxIQCghub3RlX2ZlZRgGIAEoA0ItChVuZXQuYmVzdGlhLmJu",
+            "ZXQucHJvdG9CFFBhcmNlbFF1b3RlU21zZ1Byb3RvYgZwcm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.ParcelQuoteSMSG), global::Bnet.ParcelQuoteSMSG.Parser, new[]{ "RecipientName", "DestinationName", "WeightUnits", "Fee", "LatestArrivalEpochSeconds" }, null, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.ParcelQuoteSMSG), global::Bnet.ParcelQuoteSMSG.Parser, new[]{ "RecipientName", "DestinationName", "WeightUnits", "Fee", "LatestArrivalEpochSeconds", "NoteFee" }, null, null, null, null)
           }));
     }
     #endregion
@@ -83,6 +83,7 @@ namespace Bnet {
       weightUnits_ = other.weightUnits_;
       fee_ = other.fee_;
       latestArrivalEpochSeconds_ = other.latestArrivalEpochSeconds_;
+      noteFee_ = other.noteFee_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -131,6 +132,9 @@ namespace Bnet {
     /// <summary>Field number for the "fee" field.</summary>
     public const int FeeFieldNumber = 4;
     private long fee_;
+    /// <summary>
+    /// The freight. Zero for gold alone, which goes by pigeon.
+    /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public long Fee {
@@ -149,6 +153,21 @@ namespace Bnet {
       get { return latestArrivalEpochSeconds_; }
       set {
         latestArrivalEpochSeconds_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "note_fee" field.</summary>
+    public const int NoteFeeFieldNumber = 6;
+    private long noteFee_;
+    /// <summary>
+    /// 1.5% of the gold sent along.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public long NoteFee {
+      get { return noteFee_; }
+      set {
+        noteFee_ = value;
       }
     }
 
@@ -172,6 +191,7 @@ namespace Bnet {
       if (WeightUnits != other.WeightUnits) return false;
       if (Fee != other.Fee) return false;
       if (LatestArrivalEpochSeconds != other.LatestArrivalEpochSeconds) return false;
+      if (NoteFee != other.NoteFee) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -184,6 +204,7 @@ namespace Bnet {
       if (WeightUnits != 0) hash ^= WeightUnits.GetHashCode();
       if (Fee != 0L) hash ^= Fee.GetHashCode();
       if (LatestArrivalEpochSeconds != 0L) hash ^= LatestArrivalEpochSeconds.GetHashCode();
+      if (NoteFee != 0L) hash ^= NoteFee.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -222,6 +243,10 @@ namespace Bnet {
         output.WriteRawTag(40);
         output.WriteInt64(LatestArrivalEpochSeconds);
       }
+      if (NoteFee != 0L) {
+        output.WriteRawTag(48);
+        output.WriteInt64(NoteFee);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -252,6 +277,10 @@ namespace Bnet {
         output.WriteRawTag(40);
         output.WriteInt64(LatestArrivalEpochSeconds);
       }
+      if (NoteFee != 0L) {
+        output.WriteRawTag(48);
+        output.WriteInt64(NoteFee);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -276,6 +305,9 @@ namespace Bnet {
       }
       if (LatestArrivalEpochSeconds != 0L) {
         size += 1 + pb::CodedOutputStream.ComputeInt64Size(LatestArrivalEpochSeconds);
+      }
+      if (NoteFee != 0L) {
+        size += 1 + pb::CodedOutputStream.ComputeInt64Size(NoteFee);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -303,6 +335,9 @@ namespace Bnet {
       }
       if (other.LatestArrivalEpochSeconds != 0L) {
         LatestArrivalEpochSeconds = other.LatestArrivalEpochSeconds;
+      }
+      if (other.NoteFee != 0L) {
+        NoteFee = other.NoteFee;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -343,6 +378,10 @@ namespace Bnet {
             LatestArrivalEpochSeconds = input.ReadInt64();
             break;
           }
+          case 48: {
+            NoteFee = input.ReadInt64();
+            break;
+          }
         }
       }
     #endif
@@ -380,6 +419,10 @@ namespace Bnet {
           }
           case 40: {
             LatestArrivalEpochSeconds = input.ReadInt64();
+            break;
+          }
+          case 48: {
+            NoteFee = input.ReadInt64();
             break;
           }
         }

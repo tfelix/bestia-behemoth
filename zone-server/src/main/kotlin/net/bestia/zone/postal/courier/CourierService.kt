@@ -199,6 +199,7 @@ class CourierService(
   /**
    * A Dispel broke the seal of a fallen sack. Its goods spill around [at] as plain ground items, and taking them is
    * stealing. The goods are lost to the senders, but each gets the freight fee back, since no courier earned it.
+   * Gold travels as a post note, which a robber cannot cash: it goes back to the sender with the fee.
    */
   fun spill(sackId: Long, at: Vec3L) {
     val coinId = commodityItems.coinItemId() ?: return
@@ -208,12 +209,12 @@ class CourierService(
       val robbed = parcels.findBySackInstanceId(sackId)
       val goods = robbed.flatMap { parcel ->
         val senderLevel = honorableCitizen.levelOf(parcel.senderMasterId)
-        parcel.container.removeAllFree().map { spilledGoods(it, senderLevel) }
-      }
-
-      robbed.forEach { parcel ->
-        parcelService.postInstant(parcel.senderMasterId, POST) { it.addStackable(coin, parcel.freightFee.toInt()) }
+        val (notes, items) = parcel.container.removeAllFree().partition { it.template.id == coinId }
+        val gold = notes.sumOf { it.amount }
+        parcelService.postInstant(parcel.senderMasterId, POST) { it.addStackable(coin, parcel.freightFee.toInt() + gold) }
         parcels.delete(parcel)
+
+        items.map { spilledGoods(it, senderLevel) }
       }
       itemInstances.deleteById(sackId)
 

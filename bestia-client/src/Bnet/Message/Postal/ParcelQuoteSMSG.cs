@@ -12,6 +12,9 @@ namespace BestiaBehemothClient.Bnet.Message.Postal
     [Export] public long Fee { get; set; }
     [Export] public long LatestArrivalEpochSeconds { get; set; }
 
+    /// <summary>1.5% of the gold sent along.</summary>
+    [Export] public long NoteFee { get; set; }
+
     public static ParcelQuoteSMSG FromProto(global::Bnet.ParcelQuoteSMSG proto)
     {
       return new ParcelQuoteSMSG
@@ -20,7 +23,8 @@ namespace BestiaBehemothClient.Bnet.Message.Postal
         DestinationName = proto.DestinationName,
         WeightUnits = proto.WeightUnits,
         Fee = proto.Fee,
-        LatestArrivalEpochSeconds = proto.LatestArrivalEpochSeconds
+        LatestArrivalEpochSeconds = proto.LatestArrivalEpochSeconds,
+        NoteFee = proto.NoteFee
       };
     }
   }
