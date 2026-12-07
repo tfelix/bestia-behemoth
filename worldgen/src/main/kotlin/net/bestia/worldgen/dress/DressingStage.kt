@@ -15,6 +15,7 @@ import net.bestia.worldgen.coast.CoastStage
 import net.bestia.worldgen.coast.ShoreKind
 import net.bestia.worldgen.core.CellRegion
 import net.bestia.worldgen.core.Chronicle
+import net.bestia.worldgen.core.EventKind
 import net.bestia.worldgen.core.FeatureIds
 import net.bestia.worldgen.core.FloatLayer
 import net.bestia.worldgen.core.GenContext
@@ -31,6 +32,7 @@ import net.bestia.worldgen.core.StageResult
 import net.bestia.worldgen.core.StageScale
 import net.bestia.worldgen.geo.KnollStage
 import net.bestia.worldgen.history.HistoryStage
+import net.bestia.worldgen.history.SiteChannels
 import net.bestia.worldgen.hydro.LakeChannels
 import net.bestia.worldgen.hydro.PondStage
 import net.bestia.worldgen.pop.EconomyStage
@@ -91,7 +93,15 @@ data class DressingParams(
   val campSpacing: Double = 4_000.0,
 
   /** Metres a camp keeps from a settlement's edge: nobody camps within sight of a bed. */
-  val campSettlementClearance: Double = 2_500.0
+  val campSettlementClearance: Double = 2_500.0,
+
+  /** The dead of a battlefield for each fallen soldier marked on it, and the fewest and most it marks. */
+  val fallenPerRemains: Double = 60.0,
+  val battlefieldRemainsMin: Int = 2,
+  val battlefieldRemainsMax: Int = 12,
+
+  /** Fallen soldiers at the edge of a town that was razed or buried. */
+  val ruinRemains: Int = 3
 ) : Params {
 
   init {
@@ -103,6 +113,9 @@ data class DressingParams(
     require(cemeteryMaxSide >= cemeteryBaseSide && cemeteryBaseSide > 0.0) { "cemetery sides are inverted" }
     require(windmillMinFields >= 0) { "windmillMinFields must not be negative" }
     require(campSpacing > 0.0 && campSettlementClearance >= 0.0) { "camp spacing must be positive" }
+    require(fallenPerRemains > 0.0) { "fallenPerRemains must be positive" }
+    require(battlefieldRemainsMax >= battlefieldRemainsMin && battlefieldRemainsMin >= 0) { "battlefield remains are inverted" }
+    require(ruinRemains >= 0) { "ruinRemains must not be negative" }
   }
 
   override fun digest() = ParamsDigest()
@@ -119,6 +132,10 @@ data class DressingParams(
     .put("windmillMinFields", windmillMinFields)
     .put("campSpacing", campSpacing)
     .put("campSettlementClearance", campSettlementClearance)
+    .put("fallenPerRemains", fallenPerRemains)
+    .put("battlefieldRemainsMin", battlefieldRemainsMin)
+    .put("battlefieldRemainsMax", battlefieldRemainsMax)
+    .put("ruinRemains", ruinRemains)
 }
 
 /**
@@ -189,6 +206,7 @@ class DressingStage(
     inns(ctx, world, out)
     camps(ctx, world, out)
     outcrops(ctx, world, out)
+    fallenRemains(ctx, world, out)
 
     return StageResult(features = out.features)
   }
@@ -222,7 +240,9 @@ class DressingStage(
     val fields: List<AreaFeature>,
     val buildings: List<FootprintFeature>,
     val knolls: List<PointFeature>,
-    val inns: List<PointMarker>
+    val inns: List<PointMarker>,
+    val battlefields: List<PointMarker>,
+    val ruins: List<PointMarker>
   ) {
 
     fun biomeAt(at: Vec2d): Biome {
@@ -322,7 +342,9 @@ class DressingStage(
           fields = sorted(all.filter { it.kind == FeatureKind.FIELD }.filterIsInstance<AreaFeature>()),
           buildings = sorted(all.filter { it.kind == FeatureKind.BUILDING }.filterIsInstance<FootprintFeature>()),
           knolls = sorted(all.filter { it.kind == FeatureKind.KNOLL }.filterIsInstance<PointFeature>()),
-          inns = sorted(all.filter { it.kind == FeatureKind.ROADSIDE_INN }.filterIsInstance<PointMarker>())
+          inns = sorted(all.filter { it.kind == FeatureKind.ROADSIDE_INN }.filterIsInstance<PointMarker>()),
+          battlefields = sorted(all.filter { it.kind == FeatureKind.BATTLEFIELD }.filterIsInstance<PointMarker>()),
+          ruins = sorted(all.filter { it.kind in RUIN_KINDS }.filterIsInstance<PointMarker>())
         )
       }
     }
@@ -344,6 +366,7 @@ class DressingStage(
       settlement: Int = -1,
       order: Int = 0,
       figure: Int = -1,
+      site: Int = -1,
       destinations: List<Destination> = emptyList()
     ) {
       val builder = StationTable.Builder(stationCount = 1)
@@ -357,6 +380,7 @@ class DressingStage(
         .channel(FixtureChannels.SETTLEMENT) { settlement.toDouble() }
         .channel(FixtureChannels.ORDER) { order.toDouble() }
         .channel(FixtureChannels.FIGURE) { figure.toDouble() }
+        .channel(FixtureChannels.SITE) { site.toDouble() }
       if (kind.readable && destinations.isNotEmpty()) {
         for (arm in 0 until FixtureChannels.MAX_DESTINATIONS) {
           val d = destinations.getOrNull(arm)
@@ -952,6 +976,46 @@ class DressingStage(
     }
   }
 
+  /**
+   * Fallen soldiers, each a marker: over a battlefield by its dead, and round the edge of a town that fell by
+   * force, where its defenders stood. A family in a town nearby lost one of them, and wants back what he carried.
+   */
+  private fun fallenRemains(ctx: GenContext, world: World, out: Out) {
+    for (field in world.battlefields) {
+      val count = (field.attribute(SiteChannels.FALLEN) / params.fallenPerRemains).toInt()
+        .coerceIn(params.battlefieldRemainsMin, params.battlefieldRemainsMax)
+      val radius = field.attribute(SiteChannels.RADIUS)
+      placeFallen(ctx, world, field, count, out) { u -> radius * REMAINS_FIELD_SPREAD * sqrt(u) }
+    }
+    for (ruin in world.ruins) {
+      val town = world.chronicle.settlements.getOrNull(ruin.attribute(SiteChannels.SETTLEMENT).toInt())
+      if (town?.ruinCause !in FELL_BY_FORCE) continue
+      val radius = ruin.attribute(SiteChannels.RADIUS)
+      placeFallen(ctx, world, ruin, params.ruinRemains, out) { u -> radius * (REMAINS_WALL_INNER + REMAINS_WALL_DEPTH * u) }
+    }
+  }
+
+  /** [count] fallen on [site], each at [distanceOf] a unit roll from its heart, on the first clear try. */
+  private fun placeFallen(ctx: GenContext, world: World, site: PointMarker, count: Int, out: Out, distanceOf: (Double) -> Double) {
+    val index = site.attribute(SiteChannels.SITE).toInt()
+    val placed = ArrayList<Vec2d>()
+    for (k in 0 until count) {
+      val h = GenRng.hash(ctx.seed, id.hash, FALLEN_SALT, index.toLong(), k.toLong())
+      val spot = (0 until REMAINS_TRIES).asSequence()
+        .map { attempt ->
+          val angle = 2.0 * PI * GenRng.unit(GenRng.mix64(h + 2 * attempt))
+          site.position + Vec2d(cos(angle), sin(angle)) * distanceOf(GenRng.unit(GenRng.mix64(h + 2 * attempt + 1)))
+        }
+        .firstOrNull { at -> world.isClear(at, REMAINS_RADIUS) && placed.none { it.distanceTo(at) < REMAINS_SEPARATION } }
+        ?: continue
+      placed += spot
+      out.fixture(
+        FixtureKind.FALLEN_REMAINS, spot, yaw = 2.0 * PI * GenRng.unit(GenRng.mix64(h + 99)),
+        halfLength = REMAINS_RADIUS, halfWidth = REMAINS_RADIUS * 0.5, order = k, site = index
+      )
+    }
+  }
+
   // --- Helpers ----------------------------------------------------------------------------------------------
 
   /** The first clear spot on widening rings around [anchor], or null within [maxRing] metres. */
@@ -1037,7 +1101,20 @@ class DressingStage(
     private const val CAMP_SETBACK_MAX = 20.0
     private const val CAMP_RADIUS = 2.5
 
+    private val RUIN_KINDS = setOf(FeatureKind.RUIN, FeatureKind.ASH_RUIN)
+
+    /** Endings that killed people. A town that dwindled or was given up left nobody behind. */
+    private val FELL_BY_FORCE = setOf(EventKind.SETTLEMENT_RAZED, EventKind.SETTLEMENT_BURIED)
+
+    private const val REMAINS_FIELD_SPREAD = 0.8
+    private const val REMAINS_WALL_INNER = 0.9
+    private const val REMAINS_WALL_DEPTH = 0.3
+    private const val REMAINS_RADIUS = 0.9
+    private const val REMAINS_SEPARATION = 6.0
+    private const val REMAINS_TRIES = 8
+
     private const val PIER_SALT = 0x50494552L
+    private const val FALLEN_SALT = 0x46414C4CL
     private const val CAMP_SALT = 0x43414D50L
     private const val CAMP_GAP_SALT = 0x43474150L
     private const val BOAT_SALT = 0x424F4154L

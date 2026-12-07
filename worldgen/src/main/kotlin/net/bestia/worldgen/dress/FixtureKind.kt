@@ -76,7 +76,13 @@ enum class FixtureKind(val heightM: Double, val readable: Boolean = false) {
   BANNER_RAG(1.8),
 
   /** The skeleton of a world boss, where a hero slew it. */
-  GIANT_REMAINS(6.0);
+  GIANT_REMAINS(6.0),
+
+  /**
+   * One fallen soldier on a battlefield or at the edge of a town that fell by force. Unlike the scatter of
+   * [BONES], each one is a marker of its own, so a family's heirloom quest can send a master to exactly it.
+   */
+  FALLEN_REMAINS(0.5, readable = true);
 
   companion object {
     /** Every entry's ordinal and height, for `DressingStage.paramsVersion`: retuning one moves the world. */
@@ -134,6 +140,9 @@ object FixtureChannels {
 
   /** Index into `Chronicle.figures` for a named grave. */
   const val FIGURE = "figure"
+
+  /** Index into `Chronicle.sites` of the battlefield or ruin a fallen soldier lies on, or -1. */
+  const val SITE = "site"
 
   /**
    * A destination a signpost or milestone names, by arm: the settlement index, the distance in metres along

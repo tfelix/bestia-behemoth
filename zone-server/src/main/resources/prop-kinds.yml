@@ -758,6 +758,13 @@ kinds:
     loot:
       - { item-id: 108, amount: 10, drop-chance: 10000 }
 
+  # A family's heirloom quest points at exactly one of these, so one that is broken comes back.
+  - kind: FIXTURE_FALLEN_REMAINS
+    max-hp: 200
+    collider: { half-x: 1, half-y: 1, height: 1 }
+    variants: 1
+    regrow-seconds: 600
+
   # The scars thick mana leaves, one look per kind of ground: rings of standing stones on open land, stones that
   # float in the hills, crystals blooming in wet ground, sand fused to glass in the dry, trees twisted in a
   # wood and rings of glowing fungus under it. Raised by `OmenRaiser` where the mana turns Ominous, they stay
