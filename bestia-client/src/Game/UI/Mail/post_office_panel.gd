@@ -168,6 +168,13 @@ func _parcel_row(parcel: ParcelEntry) -> Control:
 		refuse.pressed.connect(func() -> void: ConnectionManager.refuse_parcel(_postmaster_id, parcel.ParcelId))
 		row.add_child(refuse)
 
+	if parcel.Arrived and not parcel.CollectableHere:
+		var forward := Button.new()
+		forward.text = tr("PARCEL_FORWARD")
+		forward.tooltip_text = tr("PARCEL_FORWARD_TIP")
+		forward.pressed.connect(func() -> void: ConnectionManager.forward_parcel(_postmaster_id, parcel.ParcelId, false))
+		row.add_child(forward)
+
 	if parcel.CollectableHere:
 		var collect := Button.new()
 		collect.text = tr("PARCEL_COLLECT_PAY") % UiStyle.group_digits(parcel.CodDue) if parcel.CodDue > 0 else tr("PARCEL_COLLECT")
@@ -279,6 +286,10 @@ func _ask_quote() -> void:
 
 
 func _on_quote(msg: ParcelQuoteSMSG) -> void:
+	if msg.ForwardParcelId != 0:
+		_confirm_forward(msg)
+		return
+
 	if _packed.is_empty():
 		_quote.text = tr("PARCEL_NOTE_QUOTE") % [UiStyle.group_digits(msg.NoteFee), msg.DestinationName]
 		return
@@ -289,6 +300,21 @@ func _on_quote(msg: ParcelQuoteSMSG) -> void:
 	]
 	if msg.NoteFee > 0:
 		_quote.text += " " + tr("PARCEL_NOTE_FEE") % UiStyle.group_digits(msg.NoteFee)
+
+
+func _confirm_forward(msg: ParcelQuoteSMSG) -> void:
+	var parcel_id := msg.ForwardParcelId
+	var dialog := ConfirmationDialog.new()
+	dialog.dialog_text = tr("PARCEL_FORWARD_CONFIRM") % [
+		UiStyle.group_digits(msg.Fee), AuctionFormat.time_left(msg.LatestArrivalEpochSeconds),
+	]
+	dialog.confirmed.connect(func() -> void: ConnectionManager.forward_parcel(_postmaster_id, parcel_id, true))
+	dialog.visibility_changed.connect(func() -> void:
+		if not dialog.visible:
+			dialog.queue_free()
+	)
+	add_child(dialog)
+	dialog.popup_centered()
 
 
 ## Disabled until the answer, so a double click cannot pay twice. Chat reports a refusal.

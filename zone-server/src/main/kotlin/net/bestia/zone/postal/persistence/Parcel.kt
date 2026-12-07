@@ -46,8 +46,9 @@ class Parcel(
   @Column(name = "weight_units", nullable = false)
   val weightUnits: Int,
 
+  /** What its last way cost; a courier who carries it is paid from this. */
   @Column(name = "freight_fee", nullable = false)
-  val freightFee: Long,
+  var freightFee: Long,
 
   /** Never with a player courier, so it cannot be robbed. */
   @Column(name = "coach_only", nullable = false)

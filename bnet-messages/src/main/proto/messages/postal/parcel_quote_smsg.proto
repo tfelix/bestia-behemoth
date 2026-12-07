@@ -16,4 +16,7 @@ message ParcelQuoteSMSG {
 
   // 1.5% of the gold sent along.
   int64 note_fee = 6;
+
+  // Set when this quotes forwarding that parcel, not a new one.
+  uint64 forward_parcel_id = 7;
 }
