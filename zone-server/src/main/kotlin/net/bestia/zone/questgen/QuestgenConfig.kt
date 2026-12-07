@@ -69,6 +69,12 @@ data class QuestgenConfig(
    */
   val heirloomRunsFor: Duration = Duration.ofDays(3650),
 
+  /** What a town thinks more of a master who brought a family its heirloom, in honor. */
+  val heirloomHonor: Int = 3,
+
+  /** How long a master's finished heirloom quest stays in their log before it makes room. */
+  val heirloomKeptInLog: Duration = Duration.ofDays(3),
+
   /**
    * Experience for finishing a quest: this many seconds of fighting at the quest's suggested level, but never more
    * than [expMaxLevelShare] of that level.

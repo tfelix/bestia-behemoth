@@ -13,6 +13,8 @@ import net.bestia.zone.item.ecs.ObtainItemIntent.CreateItemsIntent
 import net.bestia.zone.questgen.QuestgenConfig
 import net.bestia.zone.questgen.plan.QuestPlan
 import net.bestia.zone.questgen.seed.QuestSeed
+import net.bestia.zone.heirloom.Heirlooms
+import net.bestia.zone.entity.observe.WorldTarget
 import net.bestia.zone.session.ConnectionInfoService
 import net.bestia.zone.util.EntityId
 import net.bestia.zone.workexp.ExpPayout
@@ -32,6 +34,8 @@ class QuestRewards(
   private val commodityItems: CommodityItems,
   private val config: QuestgenConfig,
   private val payout: ExpPayout,
+  private val gear: QuestGear,
+  private val heirlooms: Heirlooms,
   private val masters: MasterEntityResolver = MasterEntityResolver(sessions),
   private val fightingTime: FightingTimeExp = FightingTimeExp(),
 ) {
@@ -84,12 +88,23 @@ class QuestRewards(
     if (plan.seed.kind == QuestSeed.Kind.NEWS) {
       honor.changeSettlement(masterId, name, plan.seed.subject.index, config.newsHonor)
     }
+    plan.seed.fallen?.let { payTheFamily(world, masterEntityId, masterId, name, plan, it) }
 
     val home = plan.broughtTo ?: return
     when (ending) {
       Ending.KEEP -> honor.changeSettlement(masterId, name, home, -config.keepHonorLoss)
       Ending.RETURN -> payTheTown(world, masterEntityId, masterId, home)
     }
+  }
+
+  /** A family gives what it can: a piece of gear for the road the master took, finer from an old house. */
+  private fun payTheFamily(world: World, masterEntityId: EntityId, masterId: Long, name: String, plan: QuestPlan, fallen: QuestSeed.Fallen) {
+    honor.changeSettlement(masterId, name, plan.seed.subject.index, config.heirloomHonor)
+    val oldHouse = heirlooms.at(WorldTarget.remains(fallen.site, fallen.order))?.house != null
+    val gift = gear.at(plan.suggestedLevel, finer = oldHouse) ?: return
+
+    val due = world.get(masterEntityId, CreateItemsIntent::class)?.grants.orEmpty()
+    world.add(masterEntityId, CreateItemsIntent(due + gift))
   }
 
   private fun payTheTown(world: World, masterEntityId: EntityId, masterId: Long, home: Int) {

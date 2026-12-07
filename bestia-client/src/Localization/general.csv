@@ -2000,6 +2000,9 @@ QUESTGEN_STEP_RETURN_HEIRLOOM,Bring the {item} home to the family of {ancestor} 
 QUESTGEN_HEIRLOOM_OFFER,"{ancestor} of our family fell near {near}, long ago, and nobody brought him home. He carried our {item}. We would give much to have it back."
 QUESTGEN_HEIRLOOM_ACCEPT,I will look for it. (Lv. {level})
 QUESTGEN_HEIRLOOM_ACCEPTED,"Thank you. Where he fell, you will find him still. Bring us what he carried."
+QUESTGEN_HEIRLOOM_BRING,I found {ancestor}.
+QUESTGEN_HEIRLOOM_STILL_WAITING,"{ancestor} still lies where he fell. We wait for what he carried."
+QUESTGEN_HEIRLOOM_HOME,"His {item}! After all these years. Take this, it is the least we can give."
 QUESTGEN_HEIRLOOM_DONE,"You brought {ancestor}'s {item} home to us. This family will not forget it."
 QUEST_LOG_OBJECTIVE,%s %d / %d
 QUEST_LOG_OBJECTIVE_YOURS,(you: %d · you carry %d)

@@ -5,6 +5,8 @@ import net.bestia.zone.chronicle.LivingChronicle
 import net.bestia.zone.fact.FactService
 import net.bestia.zone.fact.FactSource
 import net.bestia.zone.fact.ecs.KnownFacts
+import net.bestia.zone.heirloom.HeirloomItems
+import net.bestia.zone.questgen.ending.HeirloomReturns
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.identity.MasterEntityResolver
 import net.bestia.zone.identity.ecs.Master
@@ -45,6 +47,8 @@ class QuestTopicProvider(
   private val jobs: AsyncJobExecutor,
   private val out: OutMessageProcessor,
   private val returns: QuestReturns,
+  private val heirloomReturns: HeirloomReturns,
+  private val heirloomItems: HeirloomItems,
   private val relics: Relics,
   private val world: WorldView,
   private val texts: WorldTexts,
@@ -67,13 +71,20 @@ class QuestTopicProvider(
       ConversationOption(Topics.QUEST + BRING_HOME, TextRef(BRING_HOME_KEY, mapOf(ARTIFACT_ARG to it.name)), OptionKind.ACTION)
     }
 
-    return listOfNotNull(tell, bringHome)
+    val bringHeirloom = heirloomAwaitedBy(speaker)?.let {
+      ConversationOption(Topics.QUEST + BRING_HEIRLOOM, lineOf(it, BRING_SUFFIX), OptionKind.ACTION)
+    }
+
+    return listOfNotNull(tell, bringHome, bringHeirloom)
   }
 
   override fun nodeFor(asker: Asker, speaker: Speaker, topicId: Int): ConversationNode? {
     val local = Topics.localOf(Topics.QUEST, topicId)
     if (local == BRING_HOME) {
       return awaitedBy(speaker).takeIf { it.isNotEmpty() }?.let { takeBack(asker, speaker.settlement, it) }
+    }
+    if (local == BRING_HEIRLOOM) {
+      return heirloomAwaitedBy(speaker)?.let { takeHeirloomBack(asker, speaker.identity, it) }
     }
 
     val offer = offerOf(speaker) ?: return null
@@ -143,6 +154,46 @@ class QuestTopicProvider(
     return world.read { get(masterEntityId, KnownFacts::class)?.knows(QuestOffers.doneOf(offer.planId)) } == true
   }
 
+  /**
+   * The family thanks the master who carries what its soldier carried, and waits on for anybody else. As with an
+   * artifact, the bag is read here and the hand-over is a job.
+   */
+  private fun takeHeirloomBack(asker: Asker, head: Long, offer: QuestOffers.Offer): ConversationNode {
+    val masterEntityId = masters.selectedMasterEntityOf(asker.accountId)
+    val fallen = offer.plan.seed.fallen
+    val carried = masterEntityId?.let { id ->
+      world.read {
+        get(id, Inventory::class)?.getItems()?.firstOrNull { item ->
+          !item.equipped && fallen != null && heirloomItems.remainsOf(item.uniqueId) == (fallen.site to fallen.order)
+        }
+      }
+    }
+    val masterId = sessions.activeMasters()[asker.accountId]
+    if (masterEntityId == null || carried == null || masterId == null) {
+      return ConversationNode(lineOf(offer, STILL_WAITING_SUFFIX), emptyList())
+    }
+
+    jobs.submit(masterId) {
+      val refusal = heirloomReturns.handOver(masterId, carried.uniqueId, head)
+      if (refusal != null) {
+        out.sendToPlayer(asker.accountId, OperationErrorSMSG(refusal))
+      } else {
+        world.post { get(masterEntityId, Inventory::class)?.take(carried.uniqueId, 1) }
+      }
+    }
+
+    return ConversationNode(lineOf(offer, HOME_SUFFIX), emptyList())
+  }
+
+  /** Only the head of a family takes its heirloom back. */
+  private fun heirloomAwaitedBy(speaker: Speaker): QuestOffers.Offer? {
+    if (speaker.member.kinship != Kinship.HEAD) {
+      return null
+    }
+
+    return offers.heirloomOf(WorldTarget.townsfolk(speaker.identity))
+  }
+
   /** A loose copy in the master's bag of an artifact the town awaits. Gear being worn is not handed over. */
   private class Carried(val uniqueId: Long, val name: TextArg)
 
@@ -202,6 +253,7 @@ class QuestTopicProvider(
     const val TELL = 1
     const val ACCEPT = 2
     const val BRING_HOME = 3
+    const val BRING_HEIRLOOM = 4
 
     const val ASK_KEY = "QUESTGEN_TOPIC_ASK"
     const val BRING_HOME_KEY = "QUESTGEN_BRING_HOME"
@@ -219,5 +271,8 @@ class QuestTopicProvider(
     const val ACCEPT_SUFFIX = "_ACCEPT"
     const val ACCEPTED_SUFFIX = "_ACCEPTED"
     const val DONE_SUFFIX = "_DONE"
+    const val BRING_SUFFIX = "_BRING"
+    const val STILL_WAITING_SUFFIX = "_STILL_WAITING"
+    const val HOME_SUFFIX = "_HOME"
   }
 }
