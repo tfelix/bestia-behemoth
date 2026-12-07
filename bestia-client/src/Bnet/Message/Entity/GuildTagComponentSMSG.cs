@@ -20,6 +20,9 @@ namespace BestiaBehemothClient.Bnet.Message.Entity
     /// <summary>Names the guild's emblem at the api-server; empty while it has none.</summary>
     [Export] public string EmblemHash { get; set; } = "";
 
+    /// <summary>The ruling house of the world's history the guild is the heir of; empty for most guilds.</summary>
+    [Export] public string HouseName { get; set; } = "";
+
     public static GuildTagComponentSMSG FromProto(ulong entityId, global::Bnet.GuildTagComponentSMSG proto)
     {
       return new GuildTagComponentSMSG
@@ -29,7 +32,8 @@ namespace BestiaBehemothClient.Bnet.Message.Entity
         GuildName = proto.GuildName,
         RankTitle = proto.RankTitle,
         Removed = proto.Removed,
-        EmblemHash = proto.EmblemHash
+        EmblemHash = proto.EmblemHash,
+        HouseName = proto.HouseName
       };
     }
 

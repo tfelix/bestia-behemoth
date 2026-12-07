@@ -30,6 +30,18 @@ class GuildTagSystemTest {
   }
 
   @Test
+  fun `the heir of a ruling house carries the house's name`() {
+    val master = world.createEntity { id ->
+      add(id, Master(1))
+      add(id, membership.copy(houseName = "Varn"))
+    }
+
+    pulse()
+
+    assertEquals("Varn", world.read { get(master, GuildTag::class) }?.houseName)
+  }
+
+  @Test
   fun `a new rank title follows, and leaving the guild takes the tag away`() {
     val master = world.createEntity { id ->
       add(id, Master(1))

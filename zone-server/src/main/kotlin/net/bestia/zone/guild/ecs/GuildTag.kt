@@ -18,11 +18,12 @@ data class GuildTag(
   val guildName: String,
   val rankTitle: String,
   val emblemHash: String,
+  val houseName: String = "",
 ) : Component, Removable {
   override val dirtyFlag = DirtyFlag()
 
   override fun toEntityMessage(entityId: Long, removed: Boolean): EntitySMSG {
-    return GuildTagComponentSMSG(entityId, guildId, guildName, rankTitle, emblemHash, removed)
+    return GuildTagComponentSMSG(entityId, guildId, guildName, rankTitle, emblemHash, houseName, removed)
   }
 
   override fun syncTargets(world: World, entityId: EntityId): SyncTargets {
@@ -31,7 +32,7 @@ data class GuildTag(
 
   companion object {
     fun of(membership: GuildMembership): GuildTag {
-      return GuildTag(membership.guildId, membership.guildName, membership.rankTitle, membership.emblemHash)
+      return GuildTag(membership.guildId, membership.guildName, membership.rankTitle, membership.emblemHash, membership.houseName)
     }
   }
 }

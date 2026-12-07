@@ -14,4 +14,6 @@ message GuildTagComponentSMSG {
   bool removed = 4;
   // Names the guild's emblem PNG at the api-server; empty while the guild has none.
   string emblem_hash = 5;
+  // The ruling house of the world's history the guild is the heir of, as its bare name; empty for most guilds.
+  string house_name = 6;
 }

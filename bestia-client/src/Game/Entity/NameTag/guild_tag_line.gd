@@ -6,7 +6,10 @@ class_name GuildTagLine
 static func of(tag: GuildTagComponentSMSG) -> String:
 	if tag == null:
 		return ""
-	return "%s [%s]" % [tag.GuildName, tag.RankTitle]
+	var guild := tag.GuildName
+	if not tag.HouseName.is_empty():
+		guild = TranslationServer.translate("GUILD_OF_HOUSE") % [guild, tag.HouseName]
+	return "%s [%s]" % [guild, tag.RankTitle]
 
 
 ## The emblem beside [param label]'s guild line; made on first use. @return what to keep as [param emblem]
