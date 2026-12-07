@@ -263,6 +263,21 @@ class QuestService(
     afterCommit { live.untrack(listOf(masterId), questId) }
   }
 
+  /**
+   * Makes room in the logs of the masters who finished [questId] before [before]. For a quest that never ends,
+   * where a finished entry would otherwise stay for good.
+   */
+  @Transactional
+  fun forgetFinishedBefore(questId: Long, before: Instant) {
+    val finished = entries.findAllByQuestId(questId).filter { entry -> entry.completedAt?.isBefore(before) == true }
+    if (finished.isEmpty()) {
+      return
+    }
+
+    entries.deleteAll(finished)
+    afterCommit { live.untrack(finished.map { it.masterId }, questId) }
+  }
+
   /** Moves the deadline to [within] from now, unless it is closer already. */
   @Transactional
   fun endNoLaterThan(questId: Long, within: Duration) {
