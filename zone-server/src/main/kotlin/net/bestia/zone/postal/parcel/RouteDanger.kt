@@ -1,7 +1,6 @@
-package net.bestia.zone.blackboard
+package net.bestia.zone.postal.parcel
 
 import net.bestia.zone.postal.office.PostOffices
-import net.bestia.zone.postal.parcel.TownRoads
 import net.bestia.zone.spawn.ecs.ambient.AmbientSiteResolver
 import org.springframework.stereotype.Component
 import java.time.Duration

@@ -1,10 +1,9 @@
-package net.bestia.zone.blackboard
+package net.bestia.zone.postal.parcel
 
 import io.mockk.every
 import io.mockk.mockk
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.postal.office.PostOffices
-import net.bestia.zone.postal.parcel.TownRoads
 import net.bestia.zone.spawn.ecs.ambient.AmbientSiteResolver
 import org.junit.jupiter.api.Test
 import java.time.Duration
