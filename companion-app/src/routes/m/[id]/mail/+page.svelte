@@ -2,16 +2,26 @@
 	import { page } from '$app/state';
 	import { age } from '#lib/age.ts';
 	import { ApiError, getJson, sendJson } from '#lib/api/client.ts';
-	import type { Letter, LetterOrder, Parcel } from '#lib/api/model.ts';
+	import type { CollectOrder, Letter, LetterOrder, Mailbox, SendOrder } from '#lib/api/model.ts';
 	import { guarded } from '#lib/guard.ts';
 	import { live } from '#lib/live.svelte.ts';
-	import { keptFor, letterRefusal, MAX_BODY_LENGTH, MAX_SUBJECT_LENGTH, POSTAGE, replySubject } from '#lib/mail.ts';
+	import { keptFor, letterRefusal, MAX_BODY_LENGTH, MAX_SUBJECT_LENGTH, parcelRefusal, POSTAGE, replySubject } from '#lib/mail.ts';
 	import { itemName } from '#lib/names.ts';
 
 	const masterId = $derived(Number(page.params.id));
 
 	let letters = $state<Letter[] | null>(null);
-	let parcels = $state<Parcel[]>([]);
+	let mailbox = $state<Mailbox | null>(null);
+	// The bestia that stands at a post office for the master. Without one the app can only watch parcels come.
+	let actor = $state<number | null>(null);
+	let posting = $state(false);
+	let parcelTo = $state('');
+	let gold = $state(0);
+	let cod = $state(0);
+	let coachOnly = $state(false);
+	let packed = $state<Record<number, number>>({});
+	let parcelKey = crypto.randomUUID();
+	let parcelNote = $state<string | null>(null);
 	let failure = $state<string | null>(null);
 	let openId = $state<number | null>(null);
 	let now = $state(Date.now());
@@ -29,12 +39,13 @@
 
 	async function load(id: number) {
 		try {
-			const [mailbox, waiting] = await guarded(() =>
-				Promise.all([getJson<Letter[]>(`/v1/companion/masters/${id}/letters`), getJson<Parcel[]>(`/v1/companion/masters/${id}/parcels`)])
+			const asBestia = actor === null ? '' : `?bestiaId=${actor}`;
+			const [box, waiting] = await guarded(() =>
+				Promise.all([getJson<Letter[]>(`/v1/companion/masters/${id}/letters`), getJson<Mailbox>(`/v1/companion/masters/${id}/parcels${asBestia}`)])
 			);
 			if (id === masterId) {
-				letters = mailbox;
-				parcels = waiting;
+				letters = box;
+				mailbox = waiting;
 			}
 			failure = null;
 		} catch (e) {
@@ -53,6 +64,46 @@
 		const timer = setInterval(() => (now = Date.now()), 60_000);
 		return () => clearInterval(timer);
 	});
+
+	async function act(action: () => Promise<void>) {
+		parcelNote = null;
+		try {
+			await guarded(action);
+		} catch (e) {
+			parcelNote = (e instanceof ApiError && parcelRefusal(e.status)) || String((e as Error).message);
+		}
+		await load(masterId);
+	}
+
+	function take(parcelId: number, slotIds: number[] = []) {
+		if (actor === null) return;
+		const order: CollectOrder = { playerBestiaId: actor, slotIds };
+		void act(() => sendJson<void>('POST', `/v1/companion/masters/${masterId}/parcels/${parcelId}/collect`, order));
+	}
+
+	function sendParcel(e: SubmitEvent) {
+		e.preventDefault();
+		if (actor === null) return;
+		const order: SendOrder = {
+			playerBestiaId: actor,
+			recipientName: parcelTo.trim(),
+			items: Object.entries(packed)
+				.filter(([, amount]) => amount > 0)
+				.map(([playerItemId, amount]) => ({ playerItemId: Number(playerItemId), amount })),
+			gold,
+			codPrice: cod,
+			coachOnly
+		};
+		void act(async () => {
+			await sendJson<void>('POST', `/v1/companion/masters/${masterId}/parcels/send`, order, { 'Idempotency-Key': parcelKey });
+			parcelKey = crypto.randomUUID();
+			posting = false;
+			packed = {};
+			gold = 0;
+			cod = 0;
+			parcelNote = `Sent to ${order.recipientName}.`;
+		});
+	}
 
 	function open(letter: Letter) {
 		openId = openId === letter.letterId ? null : letter.letterId;
@@ -128,15 +179,61 @@
 	{/if}
 	{#if note}<p class="muted small">{note}</p>{/if}
 
-	{#if parcels.length > 0}
+	{#if (mailbox?.workers.length ?? 0) > 0}
+		<label class="actor">
+			Act as
+			<select bind:value={actor} onchange={() => void load(masterId)} aria-label="Act as">
+				<option value={null}>Nobody, just watch</option>
+				{#each mailbox?.workers ?? [] as worker (worker.playerBestiaId)}
+					<option value={worker.playerBestiaId}>{worker.name}, at the post office of {worker.officeName}</option>
+				{/each}
+			</select>
+		</label>
+		<p class="muted small">Your Bestia takes and sends from its own bag. Your own bag is not there.</p>
+	{/if}
+	{#if actor !== null}
+		{#if !posting}<button class="btn" onclick={() => (posting = true)}>Send a parcel</button>{/if}
+		{#if posting}
+			<form class="panel composer" onsubmit={sendParcel}>
+				<input bind:value={parcelTo} placeholder="To (a master's name)" aria-label="Parcel to" autocomplete="off" />
+				{#each mailbox?.bag ?? [] as line (line.playerItemId)}
+					<label class="small">
+						{itemName(line.item)} (has {line.amount})
+						<input type="number" min="0" max={line.amount} bind:value={packed[line.playerItemId]} aria-label={itemName(line.item)} />
+					</label>
+				{/each}
+				<label class="small">Gold, as a post note (1.5% fee) <input type="number" min="0" bind:value={gold} /></label>
+				<label class="small">Cash on delivery <input type="number" min="0" bind:value={cod} /></label>
+				<label class="small"><input type="checkbox" bind:checked={coachOnly} /> Coach only</label>
+				<div class="actions">
+					<button type="button" class="btn" onclick={() => (posting = false)}>Cancel</button>
+					<button class="btn primary" disabled={!parcelTo.trim()}>Send</button>
+				</div>
+			</form>
+		{/if}
+	{/if}
+	{#if parcelNote}<p class="muted small">{parcelNote}</p>{/if}
+
+	{#if (mailbox?.parcels.length ?? 0) > 0}
 		<section class="panel">
 			<h2 class="label">Parcels</h2>
-			{#each parcels as parcel (parcel.parcelId)}
+			{#each mailbox?.parcels ?? [] as parcel (parcel.parcelId)}
 				<article class="parcel">
 					<strong>{parcel.returning ? `Returned from ${parcel.senderName}` : `From ${parcel.senderName}`}</strong>
 					<span class="muted small">
-						{parcel.goods.map((g) => `${g.amount} × ${itemName(g.item)}`).join(', ')}
+						{#each parcel.goods as g (g.slotId)}
+							{#if parcel.collectable}
+								<button class="btn small" onclick={() => take(parcel.parcelId, [g.slotId])}>{g.amount} × {itemName(g.item)}</button>
+							{:else}
+								<span>{g.amount} × {itemName(g.item)} </span>
+							{/if}
+						{/each}
 					</span>
+					{#if parcel.collectable}
+						<button class="btn" onclick={() => take(parcel.parcelId)}>
+							{parcel.codDue > 0 ? `Pay ${parcel.codDue} gold and take all` : 'Take all'}
+						</button>
+					{/if}
 					<span class="muted small">
 						{parcel.arrived
 							? `Waits at ${parcel.destinationName}`
@@ -185,6 +282,12 @@
 
 	.title {
 		margin: 0;
+	}
+
+	.actor {
+		display: flex;
+		gap: 0.5rem;
+		align-items: center;
 	}
 
 	.composer {

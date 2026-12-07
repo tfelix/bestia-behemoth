@@ -23,6 +23,20 @@ export function letterRefusal(status: number): string | null {
 	}
 }
 
+/** What a refused parcel action tells its sender, by the status the api-server answered with. */
+export function parcelRefusal(status: number): string | null {
+	switch (status) {
+		case 402:
+			return 'Your Bestia does not carry enough gold for that.';
+		case 409:
+			return "Your Bestia's bag is too full. Take fewer things.";
+		case 422:
+			return 'The post office refused it.';
+		default:
+			return null;
+	}
+}
+
 /** How long a letter stays in the mailbox, in words: "29 days", "5 h", "under an hour". */
 export function keptFor(expiresAt: number, now: number = Date.now()): string {
 	const hours = Math.floor((expiresAt - now) / 3_600_000);
