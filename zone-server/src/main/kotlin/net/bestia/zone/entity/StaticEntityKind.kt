@@ -282,7 +282,10 @@ enum class StaticEntityKind {
   TEMPLE_BELL,
 
   /** What is left of a ruined town's idol, at its centre. */
-  FALLEN_IDOL;
+  FALLEN_IDOL,
+
+  /** One fallen soldier on a battlefield or by a ruin, where a family's heirloom lies, see `heirloom`. */
+  FIXTURE_FALLEN_REMAINS;
 
   /** A scar the mana left, which nothing may break. */
   val isOmen: Boolean get() = name.startsWith("OMEN_")
