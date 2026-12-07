@@ -25,15 +25,15 @@ namespace Bnet {
       byte[] descriptorData = global::System.Convert.FromBase64String(
           string.Concat(
             "CjFtZXNzYWdlcy9jb21wb25lbnQvZ3VpbGRfdGFnX2NvbXBvbmVudF9zbXNn",
-            "LnByb3RvEgRibmV0IncKFUd1aWxkVGFnQ29tcG9uZW50U01TRxIQCghndWls",
-            "ZF9pZBgBIAEoBBISCgpndWlsZF9uYW1lGAIgASgJEhIKCnJhbmtfdGl0bGUY",
-            "AyABKAkSDwoHcmVtb3ZlZBgEIAEoCBITCgtlbWJsZW1faGFzaBgFIAEoCUIz",
-            "ChVuZXQuYmVzdGlhLmJuZXQucHJvdG9CGkd1aWxkVGFnQ29tcG9uZW50U01T",
-            "R1Byb3RvYgZwcm90bzM="));
+            "LnByb3RvEgRibmV0IosBChVHdWlsZFRhZ0NvbXBvbmVudFNNU0cSEAoIZ3Vp",
+            "bGRfaWQYASABKAQSEgoKZ3VpbGRfbmFtZRgCIAEoCRISCgpyYW5rX3RpdGxl",
+            "GAMgASgJEg8KB3JlbW92ZWQYBCABKAgSEwoLZW1ibGVtX2hhc2gYBSABKAkS",
+            "EgoKaG91c2VfbmFtZRgGIAEoCUIzChVuZXQuYmVzdGlhLmJuZXQucHJvdG9C",
+            "Gkd1aWxkVGFnQ29tcG9uZW50U01TR1Byb3RvYgZwcm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.GuildTagComponentSMSG), global::Bnet.GuildTagComponentSMSG.Parser, new[]{ "GuildId", "GuildName", "RankTitle", "Removed", "EmblemHash" }, null, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.GuildTagComponentSMSG), global::Bnet.GuildTagComponentSMSG.Parser, new[]{ "GuildId", "GuildName", "RankTitle", "Removed", "EmblemHash", "HouseName" }, null, null, null, null)
           }));
     }
     #endregion
@@ -84,6 +84,7 @@ namespace Bnet {
       rankTitle_ = other.rankTitle_;
       removed_ = other.removed_;
       emblemHash_ = other.emblemHash_;
+      houseName_ = other.houseName_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -156,6 +157,21 @@ namespace Bnet {
       }
     }
 
+    /// <summary>Field number for the "house_name" field.</summary>
+    public const int HouseNameFieldNumber = 6;
+    private string houseName_ = "";
+    /// <summary>
+    /// The ruling house of the world's history the guild is the heir of, as its bare name; empty for most guilds.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string HouseName {
+      get { return houseName_; }
+      set {
+        houseName_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -176,6 +192,7 @@ namespace Bnet {
       if (RankTitle != other.RankTitle) return false;
       if (Removed != other.Removed) return false;
       if (EmblemHash != other.EmblemHash) return false;
+      if (HouseName != other.HouseName) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -188,6 +205,7 @@ namespace Bnet {
       if (RankTitle.Length != 0) hash ^= RankTitle.GetHashCode();
       if (Removed != false) hash ^= Removed.GetHashCode();
       if (EmblemHash.Length != 0) hash ^= EmblemHash.GetHashCode();
+      if (HouseName.Length != 0) hash ^= HouseName.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -226,6 +244,10 @@ namespace Bnet {
         output.WriteRawTag(42);
         output.WriteString(EmblemHash);
       }
+      if (HouseName.Length != 0) {
+        output.WriteRawTag(50);
+        output.WriteString(HouseName);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -256,6 +278,10 @@ namespace Bnet {
         output.WriteRawTag(42);
         output.WriteString(EmblemHash);
       }
+      if (HouseName.Length != 0) {
+        output.WriteRawTag(50);
+        output.WriteString(HouseName);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -280,6 +306,9 @@ namespace Bnet {
       }
       if (EmblemHash.Length != 0) {
         size += 1 + pb::CodedOutputStream.ComputeStringSize(EmblemHash);
+      }
+      if (HouseName.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(HouseName);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -307,6 +336,9 @@ namespace Bnet {
       }
       if (other.EmblemHash.Length != 0) {
         EmblemHash = other.EmblemHash;
+      }
+      if (other.HouseName.Length != 0) {
+        HouseName = other.HouseName;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -347,6 +379,10 @@ namespace Bnet {
             EmblemHash = input.ReadString();
             break;
           }
+          case 50: {
+            HouseName = input.ReadString();
+            break;
+          }
         }
       }
     #endif
@@ -384,6 +420,10 @@ namespace Bnet {
           }
           case 42: {
             EmblemHash = input.ReadString();
+            break;
+          }
+          case 50: {
+            HouseName = input.ReadString();
             break;
           }
         }

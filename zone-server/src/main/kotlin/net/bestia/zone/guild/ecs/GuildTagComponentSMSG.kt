@@ -10,6 +10,7 @@ data class GuildTagComponentSMSG(
   val guildName: String,
   val rankTitle: String,
   val emblemHash: String,
+  val houseName: String,
   val removed: Boolean,
 ) : EntitySMSG {
 
@@ -20,6 +21,7 @@ data class GuildTagComponentSMSG(
       .setRankTitle(rankTitle)
       .setRemoved(removed)
       .setEmblemHash(emblemHash)
+      .setHouseName(houseName)
       .build()
 
     update.addComponents(StateBatchSmsgProto.ComponentDelta.newBuilder().setGuildTag(tag))
