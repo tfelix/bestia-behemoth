@@ -69,7 +69,9 @@ class QuestEndings(
     }
     val plan = plans.findByQuestId(event.questId) ?: return
 
-    if (plan.plan.seed.uniqueness == QuestSeed.Uniqueness.PERSONAL) {
+    // Everybody in on the blow that felled a boss finished, so its quest stays open for the rest of that kill; the
+    // director ends it once the boss's story is closed.
+    if (plan.plan.seed.uniqueness == QuestSeed.Uniqueness.PERSONAL || plan.plan.seed.kind == QuestSeed.Kind.SLAY_BOSS) {
       quests.completeFor(event.masterId, event.questId)
       facts.learn(event.masterId, QuestOffers.doneOf(plan.id), FactSource.REWARD)
       // News counts as known a while after the first one told it; a family waits for each master in turn.

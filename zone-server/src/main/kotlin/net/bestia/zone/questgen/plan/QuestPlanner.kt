@@ -190,7 +190,7 @@ class QuestPlanner(
     afterChoice: String? = null,
   ): QuestPlan.Step {
     val objective = QuestObjective(
-      pattern.kind, pattern.scope, required = binding.amount, itemId = binding.itemId, stage = stage,
+      pattern.kind, pattern.scope, required = binding.amount, itemId = binding.itemId, speciesId = binding.speciesId, stage = stage,
       target = binding.target, text = pattern.text?.let { TextRef(it, args) }, afterChoice = afterChoice,
     )
 

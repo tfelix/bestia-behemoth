@@ -113,3 +113,26 @@ steps:
     tension: 3
     text: QUESTGEN_STEP_BIND_SEAL
     brief: help hold the cracking seal of {monster} near {near} with a ritual before it breaks
+  hear_boss:
+    kind: TALK
+    binds: BOSS_TELLER
+    gives: [knows:boss, knows:lair]
+    tension: 1
+    text: QUESTGEN_STEP_HEAR_BOSS
+    brief: ask in {town} where {monster} is
+  read_bane_grave:
+    kind: EXAMINE
+    binds: HERO_GRAVE
+    needs: [knows:boss]
+    gives: [knows:bane, knows:lair]
+    tension: 2
+    text: QUESTGEN_STEP_READ_BANE_GRAVE
+    brief: read the grave of {hero} in the cemetery of {graveyard}, who fought {monster}, to learn its weakness
+  slay_boss:
+    kind: KILL
+    binds: WORLD_BOSS
+    needs: [knows:lair]
+    gives: [slain:boss]
+    tension: 3
+    text: QUESTGEN_STEP_SLAY_BOSS
+    brief: bring down {monster} near {near}
