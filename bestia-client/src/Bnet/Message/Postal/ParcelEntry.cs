@@ -21,6 +21,9 @@ namespace BestiaBehemothClient.Bnet.Message.Postal
 
     /// <summary>A master's parcel on its first way; the post's own mail cannot be refused.</summary>
     [Export] public bool Refusable { get; set; }
+
+    /// <summary>Cash on delivery still to pay before the first item.</summary>
+    [Export] public long CodDue { get; set; }
     [Export] public Godot.Collections.Array<ParcelGoodsEntry> Goods { get; set; } = [];
 
     public static ParcelEntry FromProto(global::Bnet.Parcel proto)
@@ -41,6 +44,7 @@ namespace BestiaBehemothClient.Bnet.Message.Postal
         CollectableHere = proto.CollectableHere,
         Returning = proto.Returning,
         Refusable = proto.Refusable,
+        CodDue = proto.CodDue,
         Goods = goods
       };
     }

@@ -83,6 +83,8 @@ class ParcelService(
     val collectableHere: Boolean,
     val returning: Boolean,
     val refusable: Boolean,
+    /** Cash on delivery still to pay before the first item. */
+    val codDue: Long,
     val goods: List<ReservedItem>,
   )
 
@@ -107,9 +109,14 @@ class ParcelService(
     goods: List<Goods>,
     coachOnly: Boolean,
     gold: Long = 0,
+    codPrice: Long = 0,
   ): Outcome {
     if (goods.isEmpty() && gold == 0L) return Outcome.Refused(OpError.REQUEST_REFUSED)
     if (goods.any { it.amount <= 0 } || gold < 0) return Outcome.Refused(OpError.REQUEST_REFUSED)
+    // A price is due on goods, and the bag holds coin as Int piles.
+    if (codPrice < 0 || codPrice > Int.MAX_VALUE || (codPrice > 0 && goods.isEmpty())) {
+      return Outcome.Refused(OpError.REQUEST_REFUSED)
+    }
     val coinId = commodityItems.coinItemId() ?: return Outcome.Refused(OpError.REQUEST_REFUSED)
     // Gold goes as a note, never as a pile among the goods.
     if (goods.any { it.itemId == coinId }) return Outcome.Refused(OpError.REQUEST_REFUSED)
@@ -122,7 +129,7 @@ class ParcelService(
       ?: return Outcome.Refused(OpError.REQUEST_REFUSED)
 
     val escrowed = transactions.execute { status ->
-      escrow(sender.masterId, goods, quote, recipient.id, origin, destination, coachOnly, coinId)
+      escrow(sender.masterId, goods, quote, recipient.id, origin, destination, coachOnly, codPrice, coinId)
         .also { if (it is Escrow.Refused) status.setRollbackOnly() }
     }
     val moved = (escrowed as? Escrow.Moved)?.goods ?: return (escrowed as? Escrow.Refused)?.refusal
@@ -157,6 +164,7 @@ class ParcelService(
         collectableHere = at != null && parcel.hasArrived(now) && mayCollectAt(at, parcel),
         returning = parcel.returning,
         refusable = parcel.isRefusable,
+        codDue = parcel.codDue,
         goods = parcel.container.slots.map { ReservedItem.of(it, it.itemInstance?.itemLevel ?: 0) },
       )
     }
@@ -165,6 +173,8 @@ class ParcelService(
   /**
    * Takes the lines [slotIds] of a parcel, or all of them when empty, as far as [freeWeight] allows. A line that
    * does not fit is passed over, so a lighter one after it may still come. The parcel is gone once it is empty.
+   *
+   * Cash on delivery is paid before the first line, and goes on to the sender as a post note.
    *
    * @return why not, or null once at least one line is in the bag
    */
@@ -182,16 +192,22 @@ class ParcelService(
 
       val fitting = linesThatFit(parcel.container, slotIds, freeWeight)
       if (fitting.isEmpty()) return@execute Escrow.Refused(Outcome.Refused(OpError.PARCEL_BAG_FULL))
+      val paid = payOnDelivery(customer.masterId, parcel)
+        ?: return@execute Escrow.Refused(Outcome.Refused(OpError.PARCEL_CANNOT_PAY, listOf(parcel.codDue.toString())))
 
       val goods = inventoryService.moveSlotsFromEscrow(parcel.container, fitting, customer.masterId)
       if (parcel.container.slots.isEmpty()) parcels.delete(parcel)
-      Escrow.Moved(goods)
+      Escrow.Moved(goods, paid)
     }
 
     if (collected !is Escrow.Moved) {
       return (collected as? Escrow.Refused)?.refusal ?: Outcome.Refused(OpError.REQUEST_REFUSED)
     }
     world.grantToLive(customer.liveEntityId, collected.goods)
+    if (collected.paid > 0) {
+      commodityItems.coinItemId()?.let { world.takeFromLive(customer.liveEntityId, ReservedItem.stack(it, collected.paid.toInt(), 0)) }
+      world.read { reserve.charge(-PostNote.fee(collected.paid).toDouble(), CoinSource.POST_NOTE) }
+    }
 
     return null
   }
@@ -305,15 +321,43 @@ class ParcelService(
     )
   }
 
+  /**
+   * The cash on delivery a recipient owes, taken from its bag and sent on to the parcel's sender as a post note, less
+   * the note fee. A sender who is gone is owed nothing.
+   *
+   * @return what was paid, or null when the bag cannot pay it
+   */
+  private fun payOnDelivery(recipientId: Long, parcel: Parcel): Long? {
+    val price = parcel.codDue
+    if (price == 0L) return 0
+    val seller = masters.findByIdOrNull(parcel.senderMasterId) ?: return 0
+    val coinId = commodityItems.coinItemId() ?: return null
+    if (!inventoryService.consumeAll(recipientId, listOf(coinId to price.toInt()))) return null
+
+    parcel.codPaid = true
+    val payer = masters.findByIdOrThrow(recipientId)
+    val home = offices.homeOf(seller.homePostOffice, seller.homeSettlementName) ?: parcel.originOffice
+    val now = clock.instant()
+    val note = Parcel(
+      senderMasterId = payer.id, senderName = payer.name, recipientMasterId = seller.id, originOffice = home,
+      destinationOffice = home, weightUnits = 0, freightFee = 0, coachOnly = true, sentAt = now, latestArrival = now,
+    )
+    note.goesByPigeon()
+    inventoryService.grantInto(note.container, coinId, (price - PostNote.fee(price)).toInt())
+    parcels.save(note)
+
+    return price
+  }
+
   /** Goods moving between a bag and a parcel, in one transaction, or why they did not. */
   private sealed interface Escrow {
-    data class Moved(val goods: List<ReservedItem>) : Escrow
+    data class Moved(val goods: List<ReservedItem>, val paid: Long = 0) : Escrow
     data class Refused(val refusal: Outcome.Refused) : Escrow
   }
 
   private fun escrow(
     senderId: Long, goods: List<Goods>, quote: Quote, recipientId: Long, origin: PostOffices.Office, destination: Int,
-    coachOnly: Boolean, coinId: Long,
+    coachOnly: Boolean, codPrice: Long, coinId: Long,
   ): Escrow {
     if (!inventoryService.consumeAll(senderId, listOf(coinId to quote.total.toInt()))) {
       return Escrow.Refused(Outcome.Refused(OpError.PARCEL_CANNOT_AFFORD))
@@ -331,6 +375,7 @@ class ParcelService(
       sentAt = clock.instant(),
       latestArrival = quote.latestArrival,
     )
+    parcel.codPrice = codPrice
     if (goods.isEmpty()) parcel.goesByPigeon()
     if (quote.gold > 0) inventoryService.grantInto(parcel.container, coinId, quote.gold.toInt())
     // A client only offers what its bag holds, so goods that are not there are a hand-made packet.

@@ -18,6 +18,9 @@ namespace BestiaBehemothClient.Bnet.Message.Postal
     /// <summary>Gold sent along as a post note. Alone it goes by pigeon at once.</summary>
     public long Gold { get; set; }
 
+    /// <summary>Cash on delivery: the recipient pays it before the first item.</summary>
+    public long CodPrice { get; set; }
+
     public override Envelope ToEnvelope()
     {
       var send = new global::Bnet.SendParcelCMSG
@@ -25,7 +28,8 @@ namespace BestiaBehemothClient.Bnet.Message.Postal
         PostmasterEntityId = PostmasterEntityId,
         RecipientName = RecipientName,
         CoachOnly = CoachOnly,
-        Gold = Gold
+        Gold = Gold,
+        CodPrice = CodPrice
       };
       send.Items.AddRange(ParcelItems.Of(PlayerItemIds, Amounts));
       return new Envelope { SendParcel = send };
