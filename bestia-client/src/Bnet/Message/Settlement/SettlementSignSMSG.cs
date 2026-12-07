@@ -21,6 +21,9 @@ namespace BestiaBehemothClient.Bnet.Message.Settlement
     /// <summary>No post office or auction house stands in the sphere.</summary>
     [Export] public bool CanTearDown { get; set; }
 
+    /// <summary>VILLAGE, TOWN or CITY.</summary>
+    [Export] public string Level { get; set; } = "";
+
     public static SettlementSignSMSG FromProto(global::Bnet.SettlementSignSMSG proto)
     {
       return new SettlementSignSMSG
@@ -33,7 +36,8 @@ namespace BestiaBehemothClient.Bnet.Message.Settlement
         RadiusMetres = (int)proto.RadiusMetres,
         BuildingPointsTenths = (int)proto.BuildingPointsTenths,
         SignDefense = (int)proto.SignDefense,
-        CanTearDown = proto.CanTearDown
+        CanTearDown = proto.CanTearDown,
+        Level = proto.Level
       };
     }
   }

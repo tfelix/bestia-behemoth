@@ -31,4 +31,17 @@ data class Town(
     get() {
       return state != PlayerSettlement.State.FALLEN
     }
+
+  /** Names it among the generated settlements, as post offices and town works count them. */
+  val settlementIndex: Int
+    get() = PLAYER_SETTLEMENT_BASE + id.toInt()
+
+  companion object {
+    /** Far above every settlement index the generator hands out. */
+    const val PLAYER_SETTLEMENT_BASE = 1_000_000
+
+    fun idOf(settlementIndex: Int): Long? {
+      return (settlementIndex - PLAYER_SETTLEMENT_BASE).toLong().takeIf { settlementIndex >= PLAYER_SETTLEMENT_BASE }
+    }
+  }
 }

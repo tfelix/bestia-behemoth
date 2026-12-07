@@ -58,6 +58,8 @@ class TownServiceTest {
   private var structures = mutableListOf<StructureEntry>()
   private var byEmpyriteSeed = false
 
+  private val levels = TownLevels()
+
   @BeforeEach
   fun setUp() {
     world = testWorld()
@@ -95,6 +97,7 @@ class TownServiceTest {
       events = events,
       skills = mockk(relaxed = true),
       worldService = worldService,
+      levels = levels,
       clock = object : Clock() {
         override fun getZone() = ZoneOffset.UTC
         override fun withZone(zone: java.time.ZoneId?) = this
@@ -233,6 +236,16 @@ class TownServiceTest {
 
     structures.add(structure(StaticEntityKind.POST_OFFICE, signAt, buildSeconds = 1800f))
     assertEquals(OpError.SETTLEMENT_ALREADY_HAS_ONE, service.buildingRefusal(signAt, StaticEntityKind.POST_OFFICE))
+  }
+
+  @Test
+  fun `an auction house needs a funded town with enough points`() {
+    foundAndFinish()
+
+    assertEquals(OpError.TOWN_LEVEL_TOO_LOW, service.buildingRefusal(signAt, StaticEntityKind.AUCTION_HOUSE))
+
+    levels.onFunding { TownLevel.TOWN }
+    assertEquals(OpError.TOWN_LEVEL_TOO_LOW, service.buildingRefusal(signAt, StaticEntityKind.AUCTION_HOUSE))
   }
 
   @Test

@@ -25,17 +25,17 @@ namespace Bnet {
       byte[] descriptorData = global::System.Convert.FromBase64String(
           string.Concat(
             "Ci5tZXNzYWdlcy9zZXR0bGVtZW50L3NldHRsZW1lbnRfc2lnbl9zbXNnLnBy",
-            "b3RvEgRibmV0It8BChJTZXR0bGVtZW50U2lnblNNU0cSFgoOc2lnbl9lbnRp",
+            "b3RvEgRibmV0Iu4BChJTZXR0bGVtZW50U2lnblNNU0cSFgoOc2lnbl9lbnRp",
             "dHlfaWQYASABKAQSFQoNc2V0dGxlbWVudF9pZBgCIAEoBBIMCgRuYW1lGAMg",
             "ASgJEhQKDGZvdW5kZXJfbmFtZRgEIAEoCRISCgppc19mb3VuZGVyGAUgASgI",
             "EhUKDXJhZGl1c19tZXRyZXMYBiABKA0SHgoWYnVpbGRpbmdfcG9pbnRzX3Rl",
             "bnRocxgHIAEoDRIUCgxzaWduX2RlZmVuc2UYCCABKA0SFQoNY2FuX3RlYXJf",
-            "ZG93bhgJIAEoCEIwChVuZXQuYmVzdGlhLmJuZXQucHJvdG9CF1NldHRsZW1l",
-            "bnRTaWduU21zZ1Byb3RvYgZwcm90bzM="));
+            "ZG93bhgJIAEoCBINCgVsZXZlbBgKIAEoCUIwChVuZXQuYmVzdGlhLmJuZXQu",
+            "cHJvdG9CF1NldHRsZW1lbnRTaWduU21zZ1Byb3RvYgZwcm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.SettlementSignSMSG), global::Bnet.SettlementSignSMSG.Parser, new[]{ "SignEntityId", "SettlementId", "Name", "FounderName", "IsFounder", "RadiusMetres", "BuildingPointsTenths", "SignDefense", "CanTearDown" }, null, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.SettlementSignSMSG), global::Bnet.SettlementSignSMSG.Parser, new[]{ "SignEntityId", "SettlementId", "Name", "FounderName", "IsFounder", "RadiusMetres", "BuildingPointsTenths", "SignDefense", "CanTearDown", "Level" }, null, null, null, null)
           }));
     }
     #endregion
@@ -89,6 +89,7 @@ namespace Bnet {
       buildingPointsTenths_ = other.buildingPointsTenths_;
       signDefense_ = other.signDefense_;
       canTearDown_ = other.canTearDown_;
+      level_ = other.level_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -212,6 +213,21 @@ namespace Bnet {
       }
     }
 
+    /// <summary>Field number for the "level" field.</summary>
+    public const int LevelFieldNumber = 10;
+    private string level_ = "";
+    /// <summary>
+    /// VILLAGE, TOWN or CITY, the TownLevel name.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string Level {
+      get { return level_; }
+      set {
+        level_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -236,6 +252,7 @@ namespace Bnet {
       if (BuildingPointsTenths != other.BuildingPointsTenths) return false;
       if (SignDefense != other.SignDefense) return false;
       if (CanTearDown != other.CanTearDown) return false;
+      if (Level != other.Level) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -252,6 +269,7 @@ namespace Bnet {
       if (BuildingPointsTenths != 0) hash ^= BuildingPointsTenths.GetHashCode();
       if (SignDefense != 0) hash ^= SignDefense.GetHashCode();
       if (CanTearDown != false) hash ^= CanTearDown.GetHashCode();
+      if (Level.Length != 0) hash ^= Level.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -306,6 +324,10 @@ namespace Bnet {
         output.WriteRawTag(72);
         output.WriteBool(CanTearDown);
       }
+      if (Level.Length != 0) {
+        output.WriteRawTag(82);
+        output.WriteString(Level);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -352,6 +374,10 @@ namespace Bnet {
         output.WriteRawTag(72);
         output.WriteBool(CanTearDown);
       }
+      if (Level.Length != 0) {
+        output.WriteRawTag(82);
+        output.WriteString(Level);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -388,6 +414,9 @@ namespace Bnet {
       }
       if (CanTearDown != false) {
         size += 1 + 1;
+      }
+      if (Level.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(Level);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -427,6 +456,9 @@ namespace Bnet {
       }
       if (other.CanTearDown != false) {
         CanTearDown = other.CanTearDown;
+      }
+      if (other.Level.Length != 0) {
+        Level = other.Level;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -483,6 +515,10 @@ namespace Bnet {
             CanTearDown = input.ReadBool();
             break;
           }
+          case 82: {
+            Level = input.ReadString();
+            break;
+          }
         }
       }
     #endif
@@ -536,6 +572,10 @@ namespace Bnet {
           }
           case 72: {
             CanTearDown = input.ReadBool();
+            break;
+          }
+          case 82: {
+            Level = input.ReadString();
             break;
           }
         }
