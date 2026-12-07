@@ -1422,19 +1422,27 @@ func inspect_egg(unique_id: int) -> void:
 
 
 ## Weighs a parcel. Answered by a ParcelQuoteSMSG, or an OperationError when it cannot go.
-func quote_parcel(postmaster_entity_id: int, recipient_name: String, player_item_ids: Array[int], amounts: Array[int]) -> void:
+func quote_parcel(
+	postmaster_entity_id: int, recipient_name: String, player_item_ids: Array[int], amounts: Array[int], gold: int
+) -> void:
 	assert(is_ready_to_send())
 	var msg = QuoteParcelCMSG.new()
 	msg.PostmasterEntityId = postmaster_entity_id
 	msg.RecipientName = recipient_name
 	msg.PlayerItemIds.assign(player_item_ids)
 	msg.Amounts.assign(amounts)
+	msg.Gold = gold
 	_socket.SendMessage(msg)
 
 
 ## Answered by a ParcelSentSMSG, or an OperationError when it cannot go.
 func send_parcel(
-	postmaster_entity_id: int, recipient_name: String, player_item_ids: Array[int], amounts: Array[int], coach_only: bool
+	postmaster_entity_id: int,
+	recipient_name: String,
+	player_item_ids: Array[int],
+	amounts: Array[int],
+	coach_only: bool,
+	gold: int,
 ) -> void:
 	assert(is_ready_to_send())
 	var msg = SendParcelCMSG.new()
@@ -1443,6 +1451,7 @@ func send_parcel(
 	msg.PlayerItemIds.assign(player_item_ids)
 	msg.Amounts.assign(amounts)
 	msg.CoachOnly = coach_only
+	msg.Gold = gold
 	_socket.SendMessage(msg)
 
 

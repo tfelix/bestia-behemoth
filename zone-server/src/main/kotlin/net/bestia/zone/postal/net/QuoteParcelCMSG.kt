@@ -9,4 +9,5 @@ data class QuoteParcelCMSG(
   val postmasterEntityId: EntityId,
   val recipientName: String,
   val lines: List<PostOfficeDesk.Line>,
+  val gold: Long,
 ) : CMSG

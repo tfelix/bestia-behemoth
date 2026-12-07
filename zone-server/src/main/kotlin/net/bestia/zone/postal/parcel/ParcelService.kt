@@ -66,7 +66,13 @@ class ParcelService(
     val weightUnits: Int,
     val fee: Long,
     val latestArrival: Instant,
-  )
+    /** Sent along as a post note. */
+    val gold: Long = 0,
+    val noteFee: Long = 0,
+  ) {
+    /** Everything the sender pays: the freight, the gold itself and the note fee. */
+    val total: Long get() = fee + gold + noteFee
+  }
 
   data class ParcelView(
     val parcelId: Long,
@@ -85,13 +91,13 @@ class ParcelService(
     data class Refused(val code: OpError, val args: List<String> = emptyList()) : Outcome
   }
 
-  fun quote(origin: PostOffices.Office, recipientName: String, goods: List<Goods>): Outcome {
+  fun quote(origin: PostOffices.Office, recipientName: String, goods: List<Goods>, gold: Long = 0): Outcome {
     val recipient = masters.findByName(recipientName.trim())
       ?: return Outcome.Refused(OpError.MAIL_RECIPIENT_UNKNOWN, listOf(recipientName.trim()))
     val destination = offices.homeOf(recipient.homePostOffice, recipient.homeSettlementName)
       ?: return Outcome.Refused(OpError.REQUEST_REFUSED)
 
-    return quoteTo(origin, recipient.name, destination, goods.sumOf { it.weight * it.amount })
+    return quoteTo(origin, recipient.name, destination, goods, gold)
   }
 
   fun send(
@@ -100,12 +106,15 @@ class ParcelService(
     recipientName: String,
     goods: List<Goods>,
     coachOnly: Boolean,
+    gold: Long = 0,
   ): Outcome {
-    if (goods.isEmpty() || goods.any { it.amount <= 0 }) return Outcome.Refused(OpError.REQUEST_REFUSED)
+    if (goods.isEmpty() && gold == 0L) return Outcome.Refused(OpError.REQUEST_REFUSED)
+    if (goods.any { it.amount <= 0 } || gold < 0) return Outcome.Refused(OpError.REQUEST_REFUSED)
     val coinId = commodityItems.coinItemId() ?: return Outcome.Refused(OpError.REQUEST_REFUSED)
+    // Gold goes as a note, never as a pile among the goods.
     if (goods.any { it.itemId == coinId }) return Outcome.Refused(OpError.REQUEST_REFUSED)
 
-    val quoted = quote(origin, recipientName, goods)
+    val quoted = quote(origin, recipientName, goods, gold)
     if (quoted !is Outcome.Quoted) return quoted
     val quote = quoted.quote
     val recipient = masters.findByName(quote.recipientName) ?: return Outcome.Refused(OpError.REQUEST_REFUSED)
@@ -121,8 +130,11 @@ class ParcelService(
 
     // Past the commit. A live bag that disagrees is corrected by the next login; the database decided.
     moved.forEach { world.takeFromLive(sender.liveEntityId, it) }
-    world.takeFromLive(sender.liveEntityId, ReservedItem.stack(coinId, quote.fee.toInt(), weight = 0))
-    world.read { reserve.charge(-quote.fee.toDouble(), CoinSource.FREIGHT) }
+    world.takeFromLive(sender.liveEntityId, ReservedItem.stack(coinId, quote.total.toInt(), weight = 0))
+    world.read {
+      reserve.charge(-quote.fee.toDouble(), CoinSource.FREIGHT)
+      reserve.charge(-quote.noteFee.toDouble(), CoinSource.POST_NOTE)
+    }
 
     return quoted
   }
@@ -269,16 +281,28 @@ class ParcelService(
     return lost.filter { it.template.id == coinId }.sumOf { it.amount.toLong() }
   }
 
-  private fun quoteTo(origin: PostOffices.Office, recipientName: String, destination: Int, weightUnits: Int): Outcome {
+  private fun quoteTo(
+    origin: PostOffices.Office, recipientName: String, destination: Int, goods: List<Goods>, gold: Long,
+  ): Outcome {
+    val weightUnits = goods.sumOf { it.weight * it.amount }
     if (weightUnits > Freight.MAX_WEIGHT_UNITS) return Outcome.Refused(OpError.PARCEL_TOO_HEAVY)
+    // The bag holds coin as Int piles.
+    if (gold + PostNote.fee(gold) > Int.MAX_VALUE) return Outcome.Refused(OpError.REQUEST_REFUSED)
+
+    val now = clock.instant()
+    if (goods.isEmpty()) {
+      // A note alone weighs nothing and goes by pigeon.
+      return Outcome.Quoted(Quote(recipientName, officeName(destination), 0, 0, now, gold, PostNote.fee(gold)))
+    }
 
     val km = roads.km(origin.settlement, destination) ?: return Outcome.Refused(OpError.REQUEST_REFUSED)
-    val now = clock.instant()
     // A parcel to the office it is handed in at needs no coach.
     val latestArrival = if (origin.settlement == destination) now else CoachTimetable.latestArrival(origin.level, km, now)
     val fee = Freight.fee(km, weightUnits, origin.freightFactor)
 
-    return Outcome.Quoted(Quote(recipientName, officeName(destination), weightUnits, fee, latestArrival))
+    return Outcome.Quoted(
+      Quote(recipientName, officeName(destination), weightUnits, fee, latestArrival, gold, PostNote.fee(gold))
+    )
   }
 
   /** Goods moving between a bag and a parcel, in one transaction, or why they did not. */
@@ -291,7 +315,7 @@ class ParcelService(
     senderId: Long, goods: List<Goods>, quote: Quote, recipientId: Long, origin: PostOffices.Office, destination: Int,
     coachOnly: Boolean, coinId: Long,
   ): Escrow {
-    if (!inventoryService.consumeAll(senderId, listOf(coinId to quote.fee.toInt()))) {
+    if (!inventoryService.consumeAll(senderId, listOf(coinId to quote.total.toInt()))) {
       return Escrow.Refused(Outcome.Refused(OpError.PARCEL_CANNOT_AFFORD))
     }
 
@@ -307,6 +331,8 @@ class ParcelService(
       sentAt = clock.instant(),
       latestArrival = quote.latestArrival,
     )
+    if (goods.isEmpty()) parcel.goesByPigeon()
+    if (quote.gold > 0) inventoryService.grantInto(parcel.container, coinId, quote.gold.toInt())
     // A client only offers what its bag holds, so goods that are not there are a hand-made packet.
     val moved = goods.map {
       inventoryService.moveToEscrow(senderId, it.itemId, it.uniqueId, it.amount, parcel.container, it.provenance)
@@ -325,7 +351,7 @@ class ParcelService(
     parcel.recipientMasterId = sender.id
     parcel.originOffice = parcel.destinationOffice
     parcel.destinationOffice = home
-    parcel.latestArrival = CoachTimetable.latestArrival(level, km, clock.instant())
+    parcel.latestArrival = if (parcel.collectAnywhere) clock.instant() else CoachTimetable.latestArrival(level, km, clock.instant())
     parcel.returning = true
     parcel.announced = false
   }

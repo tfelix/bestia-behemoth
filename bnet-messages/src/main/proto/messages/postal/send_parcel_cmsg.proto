@@ -15,4 +15,7 @@ message SendParcelCMSG {
 
   // Never with a player courier, so it cannot be robbed.
   bool coach_only = 4;
+
+  // Gold sent along as a post note. Alone, without items, it goes by pigeon at once.
+  int64 gold = 5;
 }

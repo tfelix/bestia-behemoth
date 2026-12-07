@@ -46,6 +46,7 @@ var _recipient: LineEdit
 var _drop_zone: PanelContainer
 var _lines: VBoxContainer
 var _coach_only: CheckBox
+var _gold: SpinBox
 var _quote: Label
 var _send: Button
 var _quote_timer: Timer
@@ -265,7 +266,7 @@ func _show_packed() -> void:
 
 
 func _ask_quote() -> void:
-	if not is_open() or _packed.is_empty() or _recipient.text.strip_edges().is_empty():
+	if not is_open() or not _has_something_to_send() or _recipient.text.strip_edges().is_empty():
 		return
 
 	var ids: Array[int] = []
@@ -273,14 +274,20 @@ func _ask_quote() -> void:
 	for player_item_id in _packed:
 		ids.append(player_item_id)
 		amounts.append(_packed[player_item_id]["amount"])
-	ConnectionManager.quote_parcel(_postmaster_id, _recipient.text.strip_edges(), ids, amounts)
+	ConnectionManager.quote_parcel(_postmaster_id, _recipient.text.strip_edges(), ids, amounts, int(_gold.value))
 
 
 func _on_quote(msg: ParcelQuoteSMSG) -> void:
+	if _packed.is_empty():
+		_quote.text = tr("PARCEL_NOTE_QUOTE") % [UiStyle.group_digits(msg.NoteFee), msg.DestinationName]
+		return
+
 	_quote.text = tr("PARCEL_QUOTE") % [
 		msg.WeightUnits / _UNITS_PER_KG, UiStyle.group_digits(msg.Fee), msg.DestinationName,
 		AuctionFormat.time_left(msg.LatestArrivalEpochSeconds),
 	]
+	if msg.NoteFee > 0:
+		_quote.text += " " + tr("PARCEL_NOTE_FEE") % UiStyle.group_digits(msg.NoteFee)
 
 
 ## Disabled until the answer, so a double click cannot pay twice. Chat reports a refusal.
@@ -292,18 +299,25 @@ func _on_send_pressed() -> void:
 		amounts.append(_packed[player_item_id]["amount"])
 
 	_send.disabled = true
-	ConnectionManager.send_parcel(_postmaster_id, _recipient.text.strip_edges(), ids, amounts, _coach_only.button_pressed)
+	ConnectionManager.send_parcel(
+		_postmaster_id, _recipient.text.strip_edges(), ids, amounts, _coach_only.button_pressed, int(_gold.value)
+	)
 
 
 func _on_sent(msg: ParcelSentSMSG) -> void:
 	notice.emit(tr("PARCEL_SENT") % [msg.RecipientName, AuctionFormat.time_left(msg.LatestArrivalEpochSeconds)])
 	_packed.clear()
 	_recipient.text = ""
+	_gold.value = 0
 	_show_packed()
 
 
 func _update_send() -> void:
-	_send.disabled = _packed.is_empty() or _recipient.text.strip_edges().is_empty()
+	_send.disabled = not _has_something_to_send() or _recipient.text.strip_edges().is_empty()
+
+
+func _has_something_to_send() -> bool:
+	return not _packed.is_empty() or _gold.value > 0
 
 
 # ----------------------------------------------------------------- route board
@@ -461,6 +475,20 @@ func _build_send() -> Control:
 	zone.add_child(_lines)
 	_drop_zone.add_child(zone)
 	page.add_child(_drop_zone)
+
+	var gold_line := UiStyle.hbox(8)
+	gold_line.add_child(UiStyle.label(tr("PARCEL_GOLD"), 12))
+	_gold = SpinBox.new()
+	_gold.min_value = 0
+	_gold.max_value = 1_000_000_000
+	_gold.rounded = true
+	_gold.tooltip_text = tr("PARCEL_GOLD_TIP")
+	_gold.value_changed.connect(func(_value: float) -> void:
+		_quote.text = ""
+		_update_send()
+		_quote_timer.start())
+	gold_line.add_child(_gold)
+	page.add_child(gold_line)
 
 	_coach_only = CheckBox.new()
 	_coach_only.text = tr("PARCEL_COACH_ONLY")
