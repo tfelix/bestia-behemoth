@@ -51,6 +51,9 @@ data class QuestgenConfig(
   /** What the town of the house that told of an oath thinks more of the master who settled it, either way. */
   val oathHonor: Int = 10,
 
+  /** What the faithful of a sheltered cult sell, by item identifier, in coins: below a town's price, as they must. */
+  val cultShopStock: Map<String, Long> = mapOf("holy_water" to 40, "mana_herb" to 30, "ghost_herb" to 60, "small_mana_potion" to 70),
+
   /** News is carried to a town at most this far from one that has heard it, and only while it is this strong. */
   val newsReachMetres: Double = 40_000.0,
   val newsMinStrength: Double = 0.5,
