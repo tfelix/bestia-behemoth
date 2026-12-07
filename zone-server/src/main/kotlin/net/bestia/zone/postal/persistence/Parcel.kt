@@ -79,6 +79,17 @@ class Parcel(
   @Column(name = "collect_anywhere", nullable = false)
   var collectAnywhere: Boolean = false
 
+  /** Cash on delivery: what the recipient pays before the first item, sent on to the sender as a post note. */
+  @Column(name = "cod_price", nullable = false)
+  var codPrice: Long = 0
+
+  @Column(name = "cod_paid", nullable = false)
+  var codPaid: Boolean = false
+
+  /** Nothing is due on a parcel going back: refusing it is free. */
+  val codDue: Long
+    get() = if (codPaid || returning) 0 else codPrice
+
   /** Whether its recipient was told it arrived. */
   @Column(nullable = false)
   var announced: Boolean = false

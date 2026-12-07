@@ -47,6 +47,7 @@ var _drop_zone: PanelContainer
 var _lines: VBoxContainer
 var _coach_only: CheckBox
 var _gold: SpinBox
+var _cod: SpinBox
 var _quote: Label
 var _send: Button
 var _quote_timer: Timer
@@ -169,7 +170,7 @@ func _parcel_row(parcel: ParcelEntry) -> Control:
 
 	if parcel.CollectableHere:
 		var collect := Button.new()
-		collect.text = tr("PARCEL_COLLECT")
+		collect.text = tr("PARCEL_COLLECT_PAY") % UiStyle.group_digits(parcel.CodDue) if parcel.CodDue > 0 else tr("PARCEL_COLLECT")
 		collect.pressed.connect(func() -> void: ConnectionManager.collect_parcel(_postmaster_id, parcel.ParcelId))
 		row.add_child(collect)
 
@@ -300,7 +301,8 @@ func _on_send_pressed() -> void:
 
 	_send.disabled = true
 	ConnectionManager.send_parcel(
-		_postmaster_id, _recipient.text.strip_edges(), ids, amounts, _coach_only.button_pressed, int(_gold.value)
+		_postmaster_id, _recipient.text.strip_edges(), ids, amounts, _coach_only.button_pressed, int(_gold.value),
+		int(_cod.value)
 	)
 
 
@@ -309,6 +311,7 @@ func _on_sent(msg: ParcelSentSMSG) -> void:
 	_packed.clear()
 	_recipient.text = ""
 	_gold.value = 0
+	_cod.value = 0
 	_show_packed()
 
 
@@ -488,6 +491,13 @@ func _build_send() -> Control:
 		_update_send()
 		_quote_timer.start())
 	gold_line.add_child(_gold)
+	gold_line.add_child(UiStyle.label(tr("PARCEL_COD"), 12))
+	_cod = SpinBox.new()
+	_cod.min_value = 0
+	_cod.max_value = 1_000_000_000
+	_cod.rounded = true
+	_cod.tooltip_text = tr("PARCEL_COD_TIP")
+	gold_line.add_child(_cod)
 	page.add_child(gold_line)
 
 	_coach_only = CheckBox.new()

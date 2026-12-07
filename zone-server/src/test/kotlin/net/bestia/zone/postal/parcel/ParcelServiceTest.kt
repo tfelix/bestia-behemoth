@@ -192,6 +192,39 @@ class ParcelServiceTest {
   }
 
   @Test
+  fun `cash on delivery is paid before the first item and goes on to the sender as a note`() {
+    val parcel = parcel(latestArrival = now, goods = holding(line(id = 1, weight = 100))).also { it.codPrice = 1_000 }
+    every { parcels.findLockedById(7) } returns parcel
+    every { masters.findById(RECIPIENT) } returns Optional.of(mockk<Master> {
+      every { id } returns RECIPIENT
+      every { name } returns "Mira"
+    })
+    every { inventory.consumeAll(RECIPIENT, listOf(COIN to 1_000)) } returns true
+    val note = slot<Parcel>()
+    every { parcels.save(capture(note)) } answers { note.captured }
+
+    val refusal = service.collect(ParcelService.Customer(RECIPIENT, 99L), ashfen, 7, emptyList(), freeWeight = 1000)
+
+    assertEquals(null, refusal)
+    assertTrue(parcel.codPaid)
+    assertEquals(SENDER, note.captured.recipientMasterId)
+    verify { inventory.grantInto(note.captured.container, COIN, 1_000 - 15) }
+    verify { reserve.charge(-15.0, CoinSource.POST_NOTE) }
+  }
+
+  @Test
+  fun `a bag that cannot pay on delivery takes nothing`() {
+    val parcel = parcel(latestArrival = now, goods = holding(line(id = 1, weight = 100))).also { it.codPrice = 1_000 }
+    every { parcels.findLockedById(7) } returns parcel
+    every { inventory.consumeAll(RECIPIENT, any()) } returns false
+
+    val refusal = service.collect(ParcelService.Customer(RECIPIENT, 99L), ashfen, 7, emptyList(), freeWeight = 1000)
+
+    assertEquals(Outcome.Refused(OpError.PARCEL_CANNOT_PAY, listOf("1000")), refusal)
+    verify(exactly = 0) { inventory.moveSlotsFromEscrow(any(), any(), any()) }
+  }
+
+  @Test
   fun `an uncollected parcel goes back to its sender after ten days`() {
     val parcel = expiring(sender = SENDER)
 
