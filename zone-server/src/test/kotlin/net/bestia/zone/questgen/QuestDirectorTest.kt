@@ -3,6 +3,8 @@ package net.bestia.zone.questgen
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import net.bestia.worldgen.core.Actor
+import net.bestia.worldgen.core.ActorType
 import net.bestia.zone.entity.observe.WorldTarget
 import net.bestia.zone.quest.QuestService
 import net.bestia.zone.quest.QuestStatus
@@ -170,6 +172,23 @@ class QuestDirectorTest {
 
     assertEquals(State.ENDED, found.state)
     assertEquals(State.OFFERED, open.state)
+  }
+
+  @Test
+  fun `a quest about a seal ends with the seal, even while masters are on it`() {
+    val sealQuest = sealPlan(monster = GONE).apply { state = State.RUNNING; questId = 71 }
+    val race = planned(artifact = GONE, giverIn(HALE, household = 1), score = 2.0).apply { state = State.RUNNING; questId = 72 }
+
+    director.run()
+
+    assertEquals(State.ENDED, sealQuest.state)
+    verify { quests.end(71, QuestStatus.WITHDRAWN) }
+    assertEquals(State.RUNNING, race.state, "a race runs on to its own ending")
+  }
+
+  private fun sealPlan(monster: Int): StoredQuestPlan {
+    val seed = QuestSeed(QuestSeed.Kind.SEAL_CRACKING, Actor(ActorType.MONSTER, monster), uniqueness = QuestSeed.Uniqueness.PERSONAL)
+    return StoredQuestPlan(lostRelicPlan(3, giverIn(DUNMERE, household = 1)).copy(seed = seed)).also { stored += it }
   }
 
   private fun planned(artifact: Int, giver: WorldTarget, score: Double, level: Int = 80): StoredQuestPlan {

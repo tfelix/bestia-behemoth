@@ -6,7 +6,7 @@ package net.bestia.zone.entity.observe
  */
 data class WorldTarget(val kind: Kind, val key: String) {
 
-  enum class Kind { PROP, POI, TOWNSFOLK, GRAVE, CACHE, SETTLEMENT, ENVOY, TEMPLE, LAIR, MASTER, REMAINS }
+  enum class Kind { PROP, POI, TOWNSFOLK, GRAVE, CACHE, SETTLEMENT, ENVOY, TEMPLE, LAIR, MASTER, REMAINS, SEAL }
 
   companion object {
 
@@ -38,6 +38,11 @@ data class WorldTarget(val kind: Kind, val key: String) {
     /** A fallen soldier on a battlefield or by a ruin, by the site and his number on it. */
     fun remains(site: Int, order: Int): WorldTarget {
       return WorldTarget(Kind.REMAINS, "$site/$order")
+    }
+
+    /** The seal a world boss is bound in, by the boss's index in the chronicle. */
+    fun seal(monster: Int): WorldTarget {
+      return WorldTarget(Kind.SEAL, monster.toString())
     }
 
     /** A treasure cache, by the id the world generator gave it. */

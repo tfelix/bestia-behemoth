@@ -15,7 +15,9 @@ import net.bestia.zone.fact.FactRef
 import net.bestia.zone.heirloom.Heirloom
 import net.bestia.zone.heirloom.HeirloomItems
 import net.bestia.zone.heirloom.Heirlooms
+import net.bestia.zone.questgen.seed.CrackingSealWatch
 import net.bestia.zone.questgen.seed.QuestSeed
+import net.bestia.zone.worldboss.SealRites
 import net.bestia.zone.spawn.ecs.ambient.AmbientSiteResolver
 import net.bestia.zone.text.TextArg
 import net.bestia.zone.townsfolk.ecs.TownsfolkIdentity
@@ -46,6 +48,7 @@ class GeneratedQuestWorld(
   private val world: WorldView,
   private val heirlooms: Heirlooms,
   private val heirloomItems: HeirloomItems,
+  private val crackingSeals: CrackingSealWatch,
 ) : QuestWorld {
 
   private class Spot(val id: Long, val at: Vec2d, val settlement: Int = -1)
@@ -69,6 +72,15 @@ class GeneratedQuestWorld(
       BindSlot.FALLEN_REMAINS -> return listOfNotNull(remainsOf(seed))
       else -> {}
     }
+    if (seed.subject.type == ActorType.MONSTER) {
+      val monster = seed.subject.index
+      return when (slot) {
+        BindSlot.SEAL_TELLER -> sealTellersOf(monster)
+        BindSlot.HERO_GRAVE -> listOfNotNull(heroGraveOf(monster))
+        BindSlot.CRACKING_SEAL -> listOfNotNull(crackingSealOf(monster))
+        else -> emptyList()
+      }
+    }
     if (seed.subject.type != ActorType.ARTIFACT) {
       return emptyList()
     }
@@ -80,12 +92,16 @@ class GeneratedQuestWorld(
       BindSlot.LOSS_WITNESS -> lossWitnessesOf(artifact)
       BindSlot.KEEPER_GRAVE -> listOfNotNull(keeperGraveOf(artifact))
       BindSlot.HOME_TEMPLE -> listOfNotNull(homeTempleOf(artifact))
-      BindSlot.TOWN_NEED, BindSlot.NEWS_TELLER, BindSlot.NEWS_LISTENER, BindSlot.FAMILY_HEAD, BindSlot.FALLEN_REMAINS -> emptyList()
+      else -> emptyList()
     }
   }
 
   override fun argsOf(seed: QuestSeed): Map<String, TextArg> {
     heirloomOf(seed)?.let { return heirloomArgsOf(it) }
+    if (seed.subject.type == ActorType.MONSTER) {
+      val name = ChronicleNames.monsterOf(chronicle(), seed.subject.index) ?: return emptyMap()
+      return mapOf(ARG_MONSTER to TextArg.Name(name))
+    }
     if (seed.subject.type != ActorType.ARTIFACT) {
       return emptyMap()
     }
@@ -135,6 +151,53 @@ class GeneratedQuestWorld(
       itemId = need.itemId,
       amount = need.amount,
     )
+  }
+
+  /**
+   * Households that tell how the boss was bound, in the towns nearest its seal. When nobody knows who sealed it,
+   * the tale itself is the rite.
+   */
+  private fun sealTellersOf(monster: Int): List<Binding> {
+    val chronicle = chronicle()
+    val sealAt = chronicle.sites.getOrNull(chronicle.monsters[monster].site)?.position ?: return emptyList()
+    val positions = landmarks().townPositions
+    val teaches = if (heroGraveOf(monster) == null) listOf(SealRites.riteOf(monster)) else emptyList()
+
+    return standingTowns().entries
+      .filter { (_, at) -> distance(at, sealAt) <= SettlementLoreService.NEARBY_RANGE * 2 }
+      .sortedWith(compareBy({ distance(it.value, sealAt) }, { it.key }))
+      .mapNotNull { (town, at) ->
+        val legend = LegendKnowledge.toldAt(chronicle, town, worldService.record.seed, positions)
+          .firstOrNull { it.subject.monster == monster && it.truth == LegendKnowledge.Truth.TRUE } ?: return@mapNotNull null
+        val household = knowledge.of(town).holdersOf(legend.knowledge.topic).firstOrNull() ?: return@mapNotNull null
+
+        Binding(WorldTarget.townsfolk(TownsfolkIdentity.of(town, household, HEAD_OF_HOUSEHOLD)), at, namedPlace(ARG_TOWN, town), teaches)
+      }
+      .take(MAX_TELLERS)
+  }
+
+  /** The grave of whoever sealed or slew the boss, which names them and so the rite. */
+  private fun heroGraveOf(monster: Int): Binding? {
+    val chronicle = chronicle()
+    val hero = chronicle.monsters[monster].hero.takeIf { it >= 0 } ?: return null
+    val grave = landmarks().graveByFigure[hero] ?: return null
+    val name = ChronicleNames.figureOf(chronicle, hero) ?: return null
+
+    return Binding(
+      target = WorldTarget.grave(hero),
+      at = grave.at,
+      args = mapOf(ARG_HERO to TextArg.Name(name)) + namedPlace(ARG_GRAVEYARD, grave.settlement),
+      teaches = listOf(FactRef(FactRef.Subject.FIGURE, hero.toLong(), FactRef.Aspect.NAME), SealRites.riteOf(monster)),
+    )
+  }
+
+  /** The seal, while it cracks: the place to help bind it again. */
+  private fun crackingSealOf(monster: Int): Binding? {
+    val at = crackingSeals.crackingNow()[monster] ?: return null
+    val spot = Vec2d(at.x.toDouble(), at.y.toDouble())
+    val near = standingTowns().minByOrNull { (_, town) -> distance(town, spot) }?.key
+
+    return Binding(WorldTarget.seal(monster), spot, namedPlace(ARG_NEAR, near))
   }
 
   /** The head of the family that lost the soldier, who asks for what he carried and takes it back. */
@@ -337,6 +400,8 @@ class GeneratedQuestWorld(
     const val ARG_FROM = "from"
     const val ARG_TO = "to"
     const val ARG_ANCESTOR = "ancestor"
+    const val ARG_MONSTER = "monster"
+    const val ARG_HERO = "hero"
     const val ARG_HOUSE = "house"
 
     /** Whoever lives in the first house speaks for a town that has no one house to ask. */
