@@ -43,4 +43,7 @@ enum class HonorAct {
 
   /** One of the three greatest offerings at a town god's feast. */
   WIN_FEAST_CONTEST,
+
+  /** Buying from the hidden faithful of a cult the town's people hunted. */
+  TRADE_WITH_CULT,
 }

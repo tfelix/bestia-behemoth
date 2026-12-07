@@ -28,6 +28,7 @@ class WitnessOutcry(
       HonorAct.DAMAGE_BUILDING, HonorAct.DISPEL_WARD_STONE, HonorAct.DESTROY_WARD_STONE ->
         "Stop that, $offenderName!"
       HonorAct.BREAK_CUSTOM -> "Not on the god's day, $offenderName!"
+      HonorAct.TRADE_WITH_CULT -> "$offenderName deals with the heretics!"
       else -> null
     }
   }
