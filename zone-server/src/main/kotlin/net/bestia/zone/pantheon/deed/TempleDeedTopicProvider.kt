@@ -3,8 +3,10 @@ package net.bestia.zone.pantheon.deed
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.identity.MasterEntityResolver
 import net.bestia.zone.identity.ecs.Master
+import net.bestia.zone.item.ecs.Inventory
 import net.bestia.zone.pantheon.PatronTexts
 import net.bestia.zone.pantheon.TempleRequests
+import net.bestia.zone.pantheon.TempleTowns
 import net.bestia.zone.pantheon.TownPatrons
 import net.bestia.zone.questgen.QuestgenConfig
 import net.bestia.zone.text.TextArg
@@ -16,10 +18,15 @@ import net.bestia.zone.townsfolk.conversation.DialogTopicProvider
 import net.bestia.zone.townsfolk.conversation.OptionKind
 import net.bestia.zone.townsfolk.conversation.Speaker
 import net.bestia.zone.townsfolk.conversation.Topics
+import net.bestia.zone.townsfolk.knowledge.ChronicleNames
 import net.bestia.zone.util.EntityId
+import net.bestia.zone.world.WorldService
 import org.springframework.stereotype.Component
 
-/** While its temple asks for its god's good, a town priest tells which deeds the god takes instead, and counts them. */
+/**
+ * While a temple asks for its god's good, its priest tells which deeds the god takes instead, and counts them. The
+ * priests of the temples near it take the good in its name.
+ */
 @Component
 class TempleDeedTopicProvider(
   private val patrons: TownPatrons,
@@ -27,6 +34,8 @@ class TempleDeedTopicProvider(
   private val requests: TempleRequests,
   private val deeds: TempleDeeds,
   private val dens: TempleDens,
+  private val temples: TempleTowns,
+  private val worldService: WorldService,
   private val world: WorldView,
   private val masters: MasterEntityResolver,
   private val config: QuestgenConfig,
@@ -41,7 +50,9 @@ class TempleDeedTopicProvider(
   }
 
   override fun rootOptions(speaker: Speaker): List<ConversationOption> {
-    if (speaker.occupation.id != PatronTexts.PRIEST || requests.openOf(speaker.settlement) == null) return emptyList()
+    if (speaker.occupation.id != PatronTexts.PRIEST) return emptyList()
+    val town = speaker.settlement
+    if (requests.openOf(town) == null && deeds.askingNeighboursOf(town).isEmpty()) return emptyList()
 
     return listOf(ConversationOption(Topics.TEMPLE_DEED + ASK, TextRef(ASK_KEY)))
   }
@@ -51,34 +62,73 @@ class TempleDeedTopicProvider(
     val patron = patrons.of(speaker.settlement) ?: return null
     val (masterEntityId, masterId) = masterOf(asker) ?: return null
     val town = speaker.settlement
-    val good = requests.openOf(town)?.plan?.seed?.need?.itemId
-    val slots = texts.slotsOf(patron) + listOfNotNull(good?.let { SLOT_ITEM to TextArg.Item(it) })
-    if (good == null) return ConversationNode(TextRef(FULL_KEY, slots), emptyList())
+    val slots = texts.slotsOf(patron)
+    val local = Topics.localOf(Topics.TEMPLE_DEED, topicId)
 
-    return when (Topics.localOf(Topics.TEMPLE_DEED, topicId)) {
-      ASK -> deedsOf(masterId, town, slots)
-      TELL_HUNT -> {
+    return when {
+      local == ASK -> deedsOf(masterId, masterEntityId, town, slots)
+      local == TELL_HUNT -> {
         val units = deeds.tellHunts(masterId, masterEntityId, town)
-        val key = if (units > 0) HUNT_COUNTED_KEY else FULL_KEY
-        ConversationNode(TextRef(key, slots + (SLOT_AMOUNT to TextArg.Number(units.toLong()))), emptyList())
+        counted(units, HUNT_COUNTED_KEY, goodOf(town), slots)
+      }
+      local >= BRING -> {
+        val home = local - BRING
+        val units = deeds.bringGoods(masterId, masterEntityId, home, town)
+        counted(units, BROUGHT_KEY, goodOf(home), slots + townSlot(home))
       }
       else -> null
     }
   }
 
-  private fun deedsOf(masterId: Long, town: Int, slots: Map<String, TextArg>): ConversationNode {
-    if (!dens.isTroubling(town)) return ConversationNode(TextRef(NO_DEED_KEY, slots), emptyList())
+  private fun deedsOf(masterId: Long, masterEntityId: EntityId, town: Int, slots: Map<String, TextArg>): ConversationNode {
+    val bring = deeds.askingNeighboursOf(town).filter { home -> holds(masterEntityId, goodOf(home)) }.map { home ->
+      ConversationOption(Topics.TEMPLE_DEED + BRING + home, TextRef(BRING_KEY, itemSlot(goodOf(home)) + townSlot(home)), OptionKind.ACTION)
+    }
+    val good = goodOf(town) ?: return ConversationNode(TextRef(FOR_NEIGHBOUR_KEY, slots), bring)
 
-    val hunt = slots + mapOf(
+    val asking = slots + itemSlot(good) + (SLOT_NEIGHBOURS to TextArg.Name(neighbourNamesOf(town)))
+    if (!dens.isTroubling(town)) return ConversationNode(TextRef(NO_HUNT_KEY, asking), bring)
+
+    val hunt = asking + mapOf(
       SLOT_KILLS to TextArg.Number(config.templeHuntKills.toLong()),
       SLOT_UNITS to TextArg.Number(config.templeHuntUnits.toLong()),
     )
-    val options = listOfNotNull(
-      ConversationOption(Topics.TEMPLE_DEED + TELL_HUNT, TextRef(TELL_HUNT_KEY), OptionKind.ACTION)
-        .takeIf { deeds.hasHuntsToTell(masterId, town) },
-    )
+    val tell = ConversationOption(Topics.TEMPLE_DEED + TELL_HUNT, TextRef(TELL_HUNT_KEY), OptionKind.ACTION)
+      .takeIf { deeds.hasHuntsToTell(masterId, town) }
 
-    return ConversationNode(TextRef(HUNT_KEY, hunt), options)
+    return ConversationNode(TextRef(HUNT_KEY, hunt), listOfNotNull(tell) + bring)
+  }
+
+  private fun counted(units: Int, key: String, good: Long?, slots: Map<String, TextArg>): ConversationNode {
+    if (units <= 0 || good == null) return ConversationNode(TextRef(FULL_KEY, slots), emptyList())
+
+    return ConversationNode(TextRef(key, slots + itemSlot(good) + (SLOT_AMOUNT to TextArg.Number(units.toLong()))), emptyList())
+  }
+
+  private fun goodOf(town: Int): Long? {
+    return requests.openOf(town)?.plan?.seed?.need?.itemId
+  }
+
+  private fun holds(masterEntityId: EntityId, good: Long?): Boolean {
+    good ?: return false
+
+    return world.read { get(masterEntityId, Inventory::class)?.getItems().orEmpty().any { it.itemId == good && it.isStackable } }
+  }
+
+  private fun neighbourNamesOf(town: Int): String {
+    return temples.neighboursOf(town, config.templeNeighbours).mapNotNull(::nameOf).joinToString(", ")
+  }
+
+  private fun townSlot(town: Int): Pair<String, TextArg> {
+    return SLOT_TOWN to TextArg.Name(nameOf(town).orEmpty())
+  }
+
+  private fun itemSlot(good: Long?): Map<String, TextArg> {
+    return listOfNotNull(good?.let { SLOT_ITEM to TextArg.Item(it) }).toMap()
+  }
+
+  private fun nameOf(town: Int): String? {
+    return ChronicleNames.placeOf(worldService.generated.world.chronicle, town)
   }
 
   private fun masterOf(asker: Asker): Pair<EntityId, Long>? {
@@ -92,16 +142,24 @@ class TempleDeedTopicProvider(
     const val ASK = 1
     const val TELL_HUNT = 2
 
+    /** Followed by the index of the town the goods are for. */
+    const val BRING = 1_000
+
     const val ASK_KEY = "TALK_TEMPLE_DEED_ASK"
     const val HUNT_KEY = "TALK_TEMPLE_DEED_HUNT"
-    const val NO_DEED_KEY = "TALK_TEMPLE_DEED_NO_DEED"
+    const val NO_HUNT_KEY = "TALK_TEMPLE_DEED_NO_DEED"
+    const val FOR_NEIGHBOUR_KEY = "TALK_TEMPLE_DEED_FOR_NEIGHBOUR"
     const val TELL_HUNT_KEY = "TALK_TEMPLE_DEED_TELL_HUNT"
     const val HUNT_COUNTED_KEY = "TALK_TEMPLE_DEED_HUNT_COUNTED"
+    const val BRING_KEY = "TALK_TEMPLE_DEED_BRING"
+    const val BROUGHT_KEY = "TALK_TEMPLE_DEED_BROUGHT"
     const val FULL_KEY = "TALK_TEMPLE_DEED_FULL"
 
     const val SLOT_ITEM = "item"
     const val SLOT_AMOUNT = "amount"
     const val SLOT_KILLS = "kills"
     const val SLOT_UNITS = "units"
+    const val SLOT_TOWN = "town"
+    const val SLOT_NEIGHBOURS = "neighbours"
   }
 }
