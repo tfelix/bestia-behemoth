@@ -1016,7 +1016,13 @@ namespace BestiaBehemothClient.Game.World
       new Kind { Scenes = TempleScene("TempleBanner", 3f), PlaceholderWidth = 1.1f, PlaceholderColour = new Color(0.85f, 0.85f, 0.85f) }, // TEMPLE_BANNER
       new Kind { Scenes = TempleScene("SacredStatue", 3f), PlaceholderWidth = 1.4f, PlaceholderColour = new Color(0.70f, 0.68f, 0.64f) }, // SACRED_STATUE
       new Kind { Scenes = TempleScene("TempleBell", 3f), PlaceholderWidth = 1.5f, PlaceholderColour = new Color(0.62f, 0.44f, 0.22f), Action = PropAction.Use }, // TEMPLE_BELL
-      new Kind { Scenes = TempleScene("FallenIdol", 1f), PlaceholderWidth = 2.0f, PlaceholderColour = new Color(0.50f, 0.54f, 0.46f) } // FALLEN_IDOL
+      new Kind { Scenes = TempleScene("FallenIdol", 1f), PlaceholderWidth = 2.0f, PlaceholderColour = new Color(0.50f, 0.54f, 0.46f) }, // FALLEN_IDOL
+
+      // One fallen soldier whose family wants back what he carried: a pale low mound until it has a model.
+      new Kind
+      {
+        PlaceholderWidth = 1.2f, PlaceholderColour = new Color(0.84f, 0.81f, 0.72f), Action = PropAction.Use
+      } // FIXTURE_FALLEN_REMAINS
     };
 
     /// <summary>

@@ -1,6 +1,7 @@
 package net.bestia.worldgen.dress
 
 import net.bestia.worldgen.core.WorldConfig
+import net.bestia.worldgen.history.SiteChannels
 import net.bestia.worldgen.pipeline.GeneratedWorld
 import net.bestia.worldgen.pipeline.TestWorlds
 import net.bestia.worldgen.vector.AreaFeature
@@ -10,6 +11,7 @@ import net.bestia.worldgen.voxel.PropFlags
 import net.bestia.worldgen.voxel.PropKind
 import org.junit.jupiter.api.TestInstance
 import kotlin.test.Test
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 /**
@@ -64,6 +66,28 @@ class DressingStageTest {
     for ((settlement, lanterns) in bySettlement) {
       val orders = lanterns.map { it.attribute(FixtureChannels.ORDER).toInt() }.sorted()
       assertTrue(orders == orders.indices.toList(), "settlement $settlement's lanterns are not numbered 0..n: $orders")
+    }
+  }
+
+  @Test
+  fun `fallen remains lie on the battlefield or ruin they name`() {
+    val sites = world.world.features.all()
+      .filter { it.kind == FeatureKind.BATTLEFIELD || it.kind == FeatureKind.RUIN || it.kind == FeatureKind.ASH_RUIN }
+      .filterIsInstance<PointMarker>()
+      .associateBy { it.attribute(SiteChannels.SITE).toInt() }
+    val remains = fixtures.filter { kindOf(it) == FixtureKind.FALLEN_REMAINS }
+    val battlefields = sites.values.filter { it.kind == FeatureKind.BATTLEFIELD }
+    println("fallen remains: ${remains.size} on ${remains.map { it.attribute(FixtureChannels.SITE) }.toSet().size} sites")
+
+    for (marker in remains) {
+      val site = sites[marker.attribute(FixtureChannels.SITE).toInt()]
+      assertNotNull(site, "fallen remains name no battlefield or ruin")
+      val reach = site.attribute(SiteChannels.RADIUS) * 1.3
+      assertTrue(marker.position.distanceTo(site.position) <= reach, "fallen remains lie off their site")
+    }
+    for (field in battlefields) {
+      val on = remains.count { it.attribute(FixtureChannels.SITE).toInt() == field.attribute(SiteChannels.SITE).toInt() }
+      assertTrue(on > 0, "battlefield ${field.attribute(SiteChannels.SITE).toInt()} has no fallen remains")
     }
   }
 
