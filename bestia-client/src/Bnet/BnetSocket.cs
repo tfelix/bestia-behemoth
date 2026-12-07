@@ -61,6 +61,7 @@ namespace BestiaBehemothClient.Bnet.Message
     private volatile bool _shouldStop = false;
     private readonly object _connectionLock = new();
     private ConnectionStatus _currentStatus = ConnectionStatus.Disconnected;
+    private ILocalZone _localZone;
 
     /// <summary>What the server named when it last closed this connection, or empty if it named nothing.</summary>
     public string LastDisconnectReason { get; private set; } = "";
@@ -80,6 +81,8 @@ namespace BestiaBehemothClient.Bnet.Message
     public override void _Process(double delta)
     {
       NetLog.Tick();
+
+      _localZone?.Tick(delta);
 
       // Process any complete messages from the queue
       while (_messageQueue.TryDequeue(out Envelope envelope))
@@ -163,10 +166,47 @@ namespace BestiaBehemothClient.Bnet.Message
       }
     }
 
+    /// <summary>Connects to a zone running in this process instead of a server; see <see cref="ILocalZone"/>.</summary>
+    public Error ConnectToLocalZone(ILocalZone zone)
+    {
+      NetLog.SetMode(NetLogMode);
+      NetLog.SetFilter(NetLogFilter);
+
+      lock (_connectionLock)
+      {
+        if (_currentStatus != ConnectionStatus.Disconnected)
+        {
+          GD.Print("Already connected or connecting");
+          return Error.AlreadyInUse;
+        }
+
+        GD.Print("Connecting to a local zone");
+        LastDisconnectReason = "";
+        LastServerTick = 0;
+
+        _localZone = zone;
+        zone.Start(Deliver);
+        SetConnectionStatus(ConnectionStatus.Connected);
+
+        return Error.Ok;
+      }
+    }
+
+    private void Deliver(Envelope envelope)
+    {
+      if (envelope.Disconnected != null)
+      {
+        LastDisconnectReason = envelope.Disconnected.Reason;
+      }
+
+      _messageQueue.Enqueue(envelope);
+    }
+
     public void DisconnectFromServer()
     {
       lock (_connectionLock)
       {
+        _localZone = null;
         _shouldStop = true;
         SetConnectionStatus(ConnectionStatus.Disconnected);
 
@@ -194,7 +234,8 @@ namespace BestiaBehemothClient.Bnet.Message
 
     public bool IsConnected()
     {
-      return _currentStatus == ConnectionStatus.Connected && _tcpClient != null && _tcpClient.Connected;
+      return _currentStatus == ConnectionStatus.Connected &&
+        (_localZone != null || (_tcpClient != null && _tcpClient.Connected));
     }
 
     private void SetConnectionStatus(ConnectionStatus newStatus)
@@ -318,6 +359,13 @@ namespace BestiaBehemothClient.Bnet.Message
 
     private void SendEnvelope(Envelope envelope)
     {
+      if (_localZone != null)
+      {
+        NetLog.TraceTx(envelope);
+        _localZone.Receive(envelope);
+        return;
+      }
+
       if (_currentStatus == ConnectionStatus.Connected && _networkStream != null)
       {
         try
