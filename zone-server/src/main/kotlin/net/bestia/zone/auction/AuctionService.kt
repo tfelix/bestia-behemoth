@@ -23,6 +23,7 @@ import net.bestia.zone.item.persistence.Item
 import net.bestia.zone.item.persistence.ItemContainer
 import net.bestia.zone.item.persistence.ItemRepository
 import net.bestia.zone.message.OperationErrorSMSG
+import net.bestia.zone.message.SMSG
 import net.bestia.zone.message.OutMessageProcessor
 import net.bestia.zone.postal.parcel.ParcelService
 import net.bestia.zone.session.ConnectionInfoService
@@ -67,13 +68,13 @@ class AuctionService(
   private val basicSkill: BasicSkillGate? = null,
 ) {
 
-  fun list(accountId: AccountId, houseEntityId: Long, playerItemId: Long, amount: Int, terms: ListingTerms) {
-    if (basicSkill?.mayUseTradePosts(accountId) == false) return deny(accountId, OpError.BASIC_SKILL_TRADE_POST_LOCKED)
+  fun list(visit: Visit, playerItemId: Long, amount: Int, terms: ListingTerms) {
+    if (basicSkill?.mayUseTradePosts(visit.accountId) == false) return visit.deny(OpError.BASIC_SKILL_TRADE_POST_LOCKED)
     val price = terms.price
-    val actor = actorOf(accountId)
+    val actor = visit.actor
     val masterId = actor.masterId
-    val at = openHouseInReach(accountId, houseEntityId) ?: return
-    val coinId = commodityItems.coinItemId() ?: return deny(accountId, OpError.REQUEST_REFUSED)
+    val at = openHouseInReach(visit) ?: return
+    val coinId = commodityItems.coinItemId() ?: return visit.deny(OpError.REQUEST_REFUSED)
 
     // A client only offers what these allow, so a refusal here is a hand-made packet.
     val held = world.read {
@@ -84,14 +85,14 @@ class AuctionService(
     val isPossible = held != null && held.itemId != coinId && amount in 1..held.amount && price in 1..MAX_PRICE && terms.isValid
     if (held == null || !isPossible) {
       LOG.warn { "Master $masterId sent an impossible listing: item $playerItemId x$amount for $price" }
-      return deny(accountId, OpError.REQUEST_REFUSED)
+      return visit.deny(OpError.REQUEST_REFUSED)
     }
     if (itemTemplates.isBound(held.itemId)) {
-      return deny(accountId, OpError.ITEM_BOUND)
+      return visit.deny(OpError.ITEM_BOUND)
     }
 
     if (listings.countBySellerMasterId(masterId) >= MAX_LISTINGS_PER_MASTER) {
-      return deny(accountId, OpError.AUCTION_LISTING_LIMIT)
+      return visit.deny(OpError.AUCTION_LISTING_LIMIT)
     }
 
     val listingFee = AuctionFees.listingFee(price, terms.days)
@@ -102,7 +103,7 @@ class AuctionService(
     }
 
     if (listed !is Listed) {
-      return deny(accountId, (listed as? Refused)?.code ?: OpError.REQUEST_REFUSED)
+      return visit.deny((listed as? Refused)?.code ?: OpError.REQUEST_REFUSED)
     }
 
     // Past the commit. A live inventory that disagrees is corrected by the next login; the database decided.
@@ -113,35 +114,35 @@ class AuctionService(
     val toReserve = fee - AuctionFees.tillShare(ownerFee)
     world.read { reserve.charge(-toReserve.toDouble(), CoinSource.AUCTION_FEE) }
 
-    search(accountId, AuctionQuery(houseEntityId, null, 0, 0, emptyList(), mine = true, page = 0))
+    search(visit, AuctionQuery(visit.houseEntityId, null, 0, 0, emptyList(), mine = true, page = 0))
   }
 
-  fun buy(accountId: AccountId, houseEntityId: Long, listingId: Long) {
-    if (basicSkill?.mayUseTradePosts(accountId) == false) return deny(accountId, OpError.BASIC_SKILL_TRADE_POST_LOCKED)
-    val buyer = actorOf(accountId)
-    val at = openHouseInReach(accountId, houseEntityId) ?: return
-    val coinId = commodityItems.coinItemId() ?: return deny(accountId, OpError.REQUEST_REFUSED)
+  fun buy(visit: Visit, listingId: Long) {
+    if (basicSkill?.mayUseTradePosts(visit.accountId) == false) return visit.deny(OpError.BASIC_SKILL_TRADE_POST_LOCKED)
+    val buyer = visit.actor
+    val at = openHouseInReach(visit) ?: return
+    val coinId = commodityItems.coinItemId() ?: return visit.deny(OpError.REQUEST_REFUSED)
 
     val bought = transactions.execute { status ->
       purchase(buyer, listingId, coinId, at).also { if (it is Refused) status.setRollbackOnly() }
     }
 
     if (bought !is Bought) {
-      return deny(accountId, (bought as? Refused)?.code ?: OpError.REQUEST_REFUSED)
+      return visit.deny((bought as? Refused)?.code ?: OpError.REQUEST_REFUSED)
     }
 
     world.grantToLive(buyer.entityId, bought.handedOver)
     world.takeFromLive(buyer.entityId, ReservedItem.stack(coinId, bought.price.toInt(), weight = 0))
 
     val goods = bought.goods
-    outMessageProcessor.sendToPlayer(accountId, AuctionPurchasedSMSG(listingId, goods.itemId, goods.amount, bought.waitingAt))
+    visit.send(AuctionPurchasedSMSG(listingId, goods.itemId, goods.amount, bought.waitingAt))
   }
 
   /** The goods come back; the fee does not, as the docs say of any listing that did not sell. */
-  fun takeDown(accountId: AccountId, houseEntityId: Long, listingId: Long) {
-    val seller = actorOf(accountId)
+  fun takeDown(visit: Visit, listingId: Long) {
+    val seller = visit.actor
     val sellerId = seller.masterId
-    val at = houseInReach(accountId, houseEntityId) ?: return deny(accountId, OpError.AUCTION_OUT_OF_RANGE)
+    val at = houseInReach(visit) ?: return visit.deny(OpError.AUCTION_OUT_OF_RANGE)
 
     val outcome = transactions.execute {
       val listing = listings.findLockedById(listingId)?.takeIf { it.sellerMasterId == sellerId && shownAt(at).shows(it) }
@@ -158,18 +159,18 @@ class AuctionService(
       listings.delete(listing)
       Bought(shown, handedBack, price = 0)
     }
-    if (outcome !is Bought) return deny(accountId, (outcome as? Refused)?.code ?: OpError.REQUEST_REFUSED)
+    if (outcome !is Bought) return visit.deny((outcome as? Refused)?.code ?: OpError.REQUEST_REFUSED)
 
     world.grantToLive(seller.entityId, outcome.handedOver)
 
-    search(accountId, AuctionQuery(houseEntityId, null, 0, 0, emptyList(), mine = true, page = 0))
+    search(visit, AuctionQuery(visit.houseEntityId, null, 0, 0, emptyList(), mine = true, page = 0))
   }
 
-  fun search(accountId: AccountId, query: AuctionQuery) {
-    val at = openHouseInReach(accountId, query.houseEntityId) ?: return
+  fun search(visit: Visit, query: AuctionQuery) {
+    val at = openHouseInReach(visit) ?: return
     val shown = shownAt(at)
 
-    val seller = if (query.mine) connectionInfoService.getMasterId(accountId) else null
+    val seller = if (query.mine) visit.actor.masterId else null
     val itemIds = query.itemIds.take(MAX_ITEM_IDS)
     val essence = query.essence
 
@@ -191,11 +192,11 @@ class AuctionService(
         pageable = PageRequest.of(query.page.coerceAtLeast(0), PAGE_SIZE),
       )
 
-      val viewerId = connectionInfoService.getMasterId(accountId)
+      val viewerId = visit.actor.masterId
       AuctionListingsSMSG(found.number, found.totalPages, query.mine, found.content.map { rowOf(it, viewerId) })
     }
 
-    page?.let { outMessageProcessor.sendToPlayer(accountId, it) }
+    page?.let(visit.send)
   }
 
   private fun escrow(
@@ -247,21 +248,21 @@ class AuctionService(
    * Bids on a timed auction. The coin leaves the bidder's bag at once and the house holds it; the bid it beats goes
    * back to its bidder by post. A bid of the buyout ends the auction there and then.
    */
-  fun bid(accountId: AccountId, houseEntityId: Long, listingId: Long, amount: Long) {
-    val bidder = actorOf(accountId)
-    val at = openHouseInReach(accountId, houseEntityId) ?: return
-    val coinId = commodityItems.coinItemId() ?: return deny(accountId, OpError.REQUEST_REFUSED)
+  fun bid(visit: Visit, listingId: Long, amount: Long) {
+    val bidder = visit.actor
+    val at = openHouseInReach(visit) ?: return
+    val coinId = commodityItems.coinItemId() ?: return visit.deny(OpError.REQUEST_REFUSED)
 
     val outcome = transactions.execute { status ->
       placeBid(bidder, listingId, amount, coinId, at).also { if (it is Refused) status.setRollbackOnly() }
     }
     if (outcome !is BidPlaced) {
-      deny(accountId, (outcome as? Refused)?.code ?: OpError.REQUEST_REFUSED)
-      return search(accountId, AuctionQuery(houseEntityId, null, 0, 0, emptyList(), mine = false, page = 0))
+      visit.deny((outcome as? Refused)?.code ?: OpError.REQUEST_REFUSED)
+      return search(visit, AuctionQuery(visit.houseEntityId, null, 0, 0, emptyList(), mine = false, page = 0))
     }
 
     world.takeFromLive(bidder.entityId, ReservedItem.stack(coinId, outcome.paid.toInt(), weight = 0))
-    search(accountId, AuctionQuery(houseEntityId, null, 0, 0, emptyList(), mine = false, page = 0))
+    search(visit, AuctionQuery(visit.houseEntityId, null, 0, 0, emptyList(), mine = false, page = 0))
   }
 
   private fun placeBid(bidder: Actor, listingId: Long, amount: Long, coinId: Long, at: AuctionHouses.At): Outcome {
@@ -385,28 +386,49 @@ class AuctionService(
   /** Who stands at the house: the master, or the bestia it drives. Only that one's bag pays and receives. */
   data class Actor(val masterId: Long, val playerBestiaId: PlayerBestiaId?, val entityId: EntityId)
 
-  private fun actorOf(accountId: AccountId): Actor {
-    val actorId = connectionInfoService.getActiveEntityId(accountId)
-    val owner = world.read { ItemOwner.of(this, actorId) }
-
-    return Actor(owner?.masterId ?: connectionInfoService.getMasterId(accountId), owner?.playerBestiaId, actorId)
+  /**
+   * One request at a house: the account it is for, who stands there, and where the answers go. In the game they go
+   * to the player's client; the companion app collects them instead.
+   */
+  class Visit(val accountId: AccountId, val actor: Actor, val houseEntityId: Long, val send: (SMSG) -> Unit) {
+    fun deny(code: OpError) = send(OperationErrorSMSG(code))
   }
 
-  private fun houseInReach(accountId: AccountId, houseEntityId: Long): AuctionHouses.At? {
+  /** A request from the game client: the entity it drives stands at the house. */
+  fun visitOf(accountId: AccountId, houseEntityId: Long): Visit {
     val actorId = connectionInfoService.getActiveEntityId(accountId)
+    val owner = world.read { ItemOwner.of(this, actorId) }
+    val actor = Actor(owner?.masterId ?: connectionInfoService.getMasterId(accountId), owner?.playerBestiaId, actorId)
 
-    return world.read { houses.houseInReach(this, actorId, houseEntityId) }
+    return Visit(accountId, actor, houseEntityId) { outMessageProcessor.sendToPlayer(accountId, it) }
+  }
+
+  fun list(accountId: AccountId, houseEntityId: Long, playerItemId: Long, amount: Int, terms: ListingTerms) =
+    list(visitOf(accountId, houseEntityId), playerItemId, amount, terms)
+
+  fun buy(accountId: AccountId, houseEntityId: Long, listingId: Long) = buy(visitOf(accountId, houseEntityId), listingId)
+
+  fun takeDown(accountId: AccountId, houseEntityId: Long, listingId: Long) =
+    takeDown(visitOf(accountId, houseEntityId), listingId)
+
+  fun search(accountId: AccountId, query: AuctionQuery) = search(visitOf(accountId, query.houseEntityId), query)
+
+  fun bid(accountId: AccountId, houseEntityId: Long, listingId: Long, amount: Long) =
+    bid(visitOf(accountId, houseEntityId), listingId, amount)
+
+  private fun houseInReach(visit: Visit): AuctionHouses.At? {
+    return world.read { houses.houseInReach(this, visit.actor.entityId, visit.houseEntityId) }
   }
 
   /** The house the request is made at, if it is in reach and open; otherwise the player is told why not. */
-  private fun openHouseInReach(accountId: AccountId, houseEntityId: Long): AuctionHouses.At? {
-    val at = houseInReach(accountId, houseEntityId)
+  private fun openHouseInReach(visit: Visit): AuctionHouses.At? {
+    val at = houseInReach(visit)
     if (at == null) {
-      deny(accountId, OpError.AUCTION_OUT_OF_RANGE)
+      visit.deny(OpError.AUCTION_OUT_OF_RANGE)
       return null
     }
     if (at is AuctionHouses.At.Player && !at.isOpen) {
-      deny(accountId, OpError.AUCTION_HOUSE_CLOSED)
+      visit.deny(OpError.AUCTION_HOUSE_CLOSED)
       return null
     }
 
@@ -427,10 +449,6 @@ class AuctionService(
       is AuctionHouses.At.StartTown -> Shown(startTowns = true, houseIds = emptySet())
       is AuctionHouses.At.Player -> Shown(startTowns = false, houseIds = playerHouses.sharingWith(at.house))
     }
-  }
-
-  private fun deny(accountId: AccountId, code: OpError) {
-    outMessageProcessor.sendToPlayer(accountId, OperationErrorSMSG(code))
   }
 
   private sealed interface Outcome
