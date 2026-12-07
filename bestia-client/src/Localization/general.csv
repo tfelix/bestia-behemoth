@@ -1693,6 +1693,8 @@ ERROR_SETTLEMENT_OUT_OF_RANGE,You are too far away from the city sign.
 SETTLEMENT_NAME_TITLE,Found a Town
 SETTLEMENT_NAME_PLACEHOLDER,Name of the town
 SETTLEMENT_FOUNDER,Founded by %s
+SETTLEMENT_GROW,Grow the town
+SETTLEMENT_GROW_TIP,"Give gold toward the next level. The town rises once the gold is in and its buildings are worth enough points."
 SETTLEMENT_SIZE,"Reach %d m, %.1f building points, sign defense %d"
 SETTLEMENT_HAND_OVER_NAME,Master name
 SETTLEMENT_HAND_OVER,Hand over
@@ -1708,6 +1710,10 @@ TOWN_WORKS_PLAQUE,Plaque
 TOWN_WORKS_HELD,of %s in your bag
 TOWN_WORKS_DONATE,Donate
 TOWN_WORK_POST_OFFICE_UPGRADE,Post office upgrade
+TOWN_WORK_TOWN_LEVEL,Grow into a Town
+TOWN_WORK_TOWN_LEVEL_DESC,"Once this is funded and the buildings here are worth %d points, the village becomes a Town. A Town may build an auction house and a bestia center, and its post office may grow to level 2."
+TOWN_WORK_CITY_LEVEL,Grow into a City
+TOWN_WORK_CITY_LEVEL_DESC,"Once this is funded and the buildings here are worth %d points, the town becomes a City. Its post office may grow to level 3."
 TOWN_WORK_POST_OFFICE_UPGRADE_DESC,"The post office gains %d level, up to 3, so the coach leaves more often. Freight from here costs %d%% less. Stays built until the town falls."
 SETTLEMENT_NOTICE_FOUNDED,The sign of %s stands. Your town is founded.
 SETTLEMENT_NOTICE_FELL,The sign of %s was destroyed. The town has fallen.
@@ -1944,6 +1950,7 @@ ERROR_FACTION_RIFT_SEED_HELD,The Circle holds this rift seed more strongly than 
 ERROR_FACTION_WARD_TOO_CLOSE,Another ward pillar stands too near.
 ERROR_FACTION_WARD_IN_RIFT,A rift pulls on this land. No ward may stand here.
 ERROR_FACTION_WARD_NOT_FULL,This ward pillar is not full yet.
+ERROR_TOWN_LEVEL_TOO_LOW,This needs a bigger settlement. Grow it into a Town first.
 ERROR_PARCEL_CANNOT_PAY,You need %s gold to pay for this parcel on delivery.
 ERROR_PARCEL_BAG_FULL,Your bag is too full for that. Make room or take something lighter.
 ERROR_TEMPLE_IN_SANCTUARY,No temple may rise in a start province.

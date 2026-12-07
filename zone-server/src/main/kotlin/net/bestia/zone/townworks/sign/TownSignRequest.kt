@@ -9,6 +9,9 @@ sealed interface TownSignRequest {
 
   data object Open : TownSignRequest
 
+  /** The works window. A plain click opens it at a generated town's sign, but a city sign opens the town's own. */
+  data object Works : TownSignRequest
+
   data class Donate(val work: TownWork, val coins: Long) : TownSignRequest
 
   companion object {
@@ -16,6 +19,7 @@ sealed interface TownSignRequest {
     fun parse(args: ScriptArgs): TownSignRequest? {
       return when (args.text(ScriptArgKeys.ACTION)) {
         null -> Open
+        "works" -> Works
         "donate" -> donate(args)
         else -> null
       }

@@ -15,6 +15,7 @@ data class SettlementSignSMSG(
   val buildingPointsTenths: Int,
   val signDefense: Int,
   val canTearDown: Boolean,
+  val level: TownLevel,
 ) : SMSG {
 
   override fun toBnetEnvelope(): EnvelopeProto.Envelope {
@@ -28,6 +29,7 @@ data class SettlementSignSMSG(
       .setBuildingPointsTenths(buildingPointsTenths)
       .setSignDefense(signDefense)
       .setCanTearDown(canTearDown)
+      .setLevel(level.name)
       .build()
 
     return EnvelopeProto.Envelope.newBuilder()
