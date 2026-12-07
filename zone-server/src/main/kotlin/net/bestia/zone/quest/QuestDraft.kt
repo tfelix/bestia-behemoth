@@ -29,12 +29,12 @@ data class QuestDraft(
     val stages = objectives.map { it.stage }.toSortedSet()
     require(stages == (0 until stages.size).toSortedSet()) { "Stages must count up from 0 without a gap: $stages" }
     // A master moves on when its own counts are met. One shared counter would have to move every signer at once.
-    require(stages.size == 1 || objectives.all { it.scope == ObjectiveScope.PERSONAL }) {
-      "A quest with stages takes personal objectives only"
+    require(stages.size == 1 || objectives.none { it.scope == ObjectiveScope.SHARED }) {
+      "A quest with stages takes no shared objectives"
     }
     objectives.filter { it.kind == ObjectiveKind.EXAMINE || it.kind == ObjectiveKind.TALK }.forEach {
-      require(it.target != null && it.text != null && it.scope == ObjectiveScope.PERSONAL) {
-        "$it needs a target and a text, and is personal"
+      require(it.target != null && it.text != null && it.scope != ObjectiveScope.SHARED) {
+        "$it needs a target and a text, and is not shared"
       }
     }
     objectives.filter { it.kind == ObjectiveKind.BRING }.forEach {
