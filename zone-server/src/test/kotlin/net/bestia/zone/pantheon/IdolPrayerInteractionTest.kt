@@ -4,7 +4,11 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import net.bestia.worldgen.core.Domain
+import net.bestia.zone.ecs.core.World
 import net.bestia.zone.ecs.core.testWorld
+import net.bestia.zone.entity.observe.DeedFact
+import net.bestia.zone.entity.observe.DeedObserver
+import net.bestia.zone.entity.observe.WorldTarget
 import net.bestia.zone.entity.StaticEntityKind
 import net.bestia.zone.entity.ecs.PropPose
 import net.bestia.zone.entity.ecs.StaticVisual
@@ -16,6 +20,8 @@ import net.bestia.zone.pantheon.PatronBlessings.Outcome
 import net.bestia.zone.text.ReadableSMSG
 import net.bestia.zone.world.settlement.TownCovering
 import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class IdolPrayerInteractionTest {
 
@@ -32,8 +38,14 @@ class IdolPrayerInteractionTest {
   }
   private val masters = mockk<MasterEntityResolver> { every { masterEntityOf(any(), master) } returns master }
   private val out = mockk<OutMessageProcessor>(relaxed = true)
+  private val deeds = mutableListOf<DeedFact>()
+  private val deedObserver = object : DeedObserver {
+    override fun onDeed(world: World, deed: DeedFact) {
+      deeds += deed
+    }
+  }
 
-  private val prayer = IdolPrayerInteraction(towns, patrons, blessings, masters, out)
+  private val prayer = IdolPrayerInteraction(towns, patrons, blessings, masters, out, listOf(deedObserver))
 
   @Test
   fun `in a town's temple the town's god answers, as its priest would`() {
@@ -41,6 +53,7 @@ class IdolPrayerInteractionTest {
 
     verify { blessings.bless(any(), master, TOWN) }
     verify { out.sendToPlayer(ACCOUNT, match<ReadableSMSG> { it.text.key == "READABLE_IDOL_BLESSED" }) }
+    assertEquals(listOf(DeedFact(master, DeedFact.Deed.EXAMINED, WorldTarget.idol(TOWN))), deeds, "a quest may wait for the prayer")
   }
 
   @Test
@@ -49,6 +62,7 @@ class IdolPrayerInteractionTest {
 
     verify { blessings.blessAtIdol(any(), master, any(), Domain.HUNT) }
     verify { out.sendToPlayer(ACCOUNT, match<ReadableSMSG> { it.text.key == "READABLE_IDOL_ALREADY" }) }
+    assertTrue(deeds.isEmpty())
   }
 
   private fun idolAt(at: Vec3L, domain: Domain): Long {

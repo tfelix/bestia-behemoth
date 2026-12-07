@@ -5,7 +5,10 @@ import net.bestia.worldgen.dress.FixtureChannels
 import net.bestia.worldgen.dress.FixtureKind
 import net.bestia.worldgen.render.optionalAttribute
 import net.bestia.worldgen.treasure.TreasureChannels
+import net.bestia.worldgen.civ.BuildingChannels
+import net.bestia.worldgen.civ.BuildingFunction
 import net.bestia.worldgen.vector.FeatureKind
+import net.bestia.worldgen.vector.FootprintFeature
 import net.bestia.worldgen.vector.PointMarker
 import net.bestia.worldgen.vector.Vec2d
 import net.bestia.zone.text.TextArg
@@ -30,6 +33,7 @@ class QuestLandmarks(private val worldService: WorldService) {
     val cacheByArtifact: Map<Int, Spot>,
     val graveByFigure: Map<Int, Spot>,
     val townPositions: Map<Int, Vec2d>,
+    val templeTowns: Set<Int>,
   )
 
   @Volatile
@@ -62,6 +66,11 @@ class QuestLandmarks(private val worldService: WorldService) {
     val chronicle = chronicle()
 
     return markers().townPositions.filterKeys { chronicle.settlementStood(it, chronicle.presentYear) }
+  }
+
+  /** The towns with a temple, where a master can pray at the idol of the town's god. */
+  fun templeTowns(): Set<Int> {
+    return markers().templeTowns
   }
 
   fun nearestStandingTown(at: Vec2d): Int? {
@@ -99,7 +108,19 @@ class QuestLandmarks(private val worldService: WorldService) {
           Spot(it.id.value, it.position, it.optionalAttribute(FixtureChannels.SETTLEMENT)?.toInt() ?: -1)
       }
 
-    return Markers(caches, graves, SettlementLoreService.settlementPositions(generated)).also { markers = it }
+    val temples = generated.world.features.all()
+      .filter { it.kind == FeatureKind.BUILDING }
+      .filterIsInstance<FootprintFeature>()
+      .mapNotNull { building ->
+        // A hand-built footprint in a test may lack channels, as in `TempleFurnishings`.
+        runCatching {
+          building.attribute(BuildingChannels.SETTLEMENT).toInt()
+            .takeIf { BuildingFunction.entries[building.attribute(BuildingChannels.FUNCTION).toInt()] == BuildingFunction.TEMPLE }
+        }.getOrNull()
+      }
+      .toSet()
+
+    return Markers(caches, graves, SettlementLoreService.settlementPositions(generated), temples).also { markers = it }
   }
 
   private fun chronicle(): Chronicle {

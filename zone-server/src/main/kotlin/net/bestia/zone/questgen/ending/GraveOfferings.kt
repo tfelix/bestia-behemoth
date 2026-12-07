@@ -6,13 +6,13 @@ import net.bestia.zone.quest.ObjectiveKind
 import net.bestia.zone.quest.QuestService
 import net.bestia.zone.questgen.persistence.StoredQuestPlan.State
 import net.bestia.zone.questgen.persistence.StoredQuestPlanRepository
-import net.bestia.zone.questgen.seed.QuestSeed
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
 /**
- * A master who lets an oath go lays an offering on each of the two graves. It counts only for a grave their quest
- * leads them to now; a grave read on the way costs nothing. Off the tick.
+ * A master lays something from the bag on a named grave when a quest asks for it: an offering to let an oath go, or
+ * the rubbing that claims an old house. It counts only for a grave their quest leads them to now; a grave read on
+ * the way costs nothing. Off the tick.
  */
 @Service
 class GraveOfferings(
@@ -24,7 +24,7 @@ class GraveOfferings(
   /** @return true when an offering from the bag of [masterId] was laid on [grave] */
   @Transactional
   fun lay(masterId: Long, grave: WorldTarget): Boolean {
-    for (stored in plans.findAllByState(State.RUNNING).filter { it.plan.seed.kind == QuestSeed.Kind.VENGEANCE }) {
+    for (stored in plans.findAllByState(State.RUNNING)) {
       val questId = stored.questId ?: continue
       val step = stored.plan.steps.indexOfFirst { it.objective.kind == ObjectiveKind.BRING && it.objective.target == grave }
       val offering = stored.plan.steps.getOrNull(step)?.objective?.itemId ?: continue

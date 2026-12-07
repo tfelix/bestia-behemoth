@@ -24,6 +24,7 @@ import java.time.Instant
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 /** The planner on a world made by hand: one lost blade, and whatever each test leaves of the things around it. */
 class QuestPlannerTest {
@@ -251,6 +252,41 @@ class QuestPlannerTest {
     assertEquals(setOf(BindSlot.SLAYER_OFFERING), outcome.missing)
   }
 
+  @Test
+  fun `a guild hears of an old house, rubs its founder's tomb, has the rubbing blessed and lays it back`() {
+    addHouse()
+
+    val plan = assertNotNull(planner.plan(HOUSE).plan)
+
+    assertEquals(
+      listOf("hear_house", "see_house_heirloom", "rub_founder_tomb", "bless_rubbing", "claim_house"),
+      plan.steps.map { it.pattern },
+      "the heirloom teaches more of the house, so it is part of the way",
+    )
+    assertTrue(plan.steps.all { it.objective.scope == ObjectiveScope.GUILD })
+    assertEquals(RUBBING to WorldTarget.grave(9), plan.steps.last().objective.itemId to plan.steps.last().objective.target)
+    QuestDraft(QuestOrigin.WORLD, plan.title, plan.suggestedLevel, Instant.MAX, plan.steps.map { it.objective }, rewards = emptyList())
+  }
+
+  @Test
+  fun `a house with no heirloom left is claimed without one`() {
+    addHouse()
+    world.remove(BindSlot.HOUSE_HEIRLOOM)
+
+    val plan = assertNotNull(planner.plan(HOUSE).plan)
+
+    assertEquals(listOf("hear_house", "rub_founder_tomb", "bless_rubbing", "claim_house"), plan.steps.map { it.pattern })
+  }
+
+  private fun addHouse() {
+    val founderName = FactRef(FactRef.Subject.FIGURE, 9, FactRef.Aspect.NAME)
+    world.add(BindSlot.HOUSE_TELLER, Binding(WorldTarget.townsfolk(42), Vec2d(0.0, 0.0), teaches = listOf(FactRef(FactRef.Subject.FIGURE, 6, FactRef.Aspect.FATE))))
+    world.add(BindSlot.HOUSE_HEIRLOOM, Binding(WorldTarget.remains(3, 0), Vec2d(400.0, 0.0), teaches = listOf(founderName)))
+    world.add(BindSlot.FOUNDER_TOMB, Binding(WorldTarget.grave(9), Vec2d(600.0, 0.0), teaches = listOf(founderName)))
+    world.add(BindSlot.SEAT_IDOL, Binding(WorldTarget.idol(2), Vec2d(800.0, 0.0)))
+    world.add(BindSlot.FOUNDER_RUBBING, Binding(WorldTarget.grave(9), Vec2d(600.0, 0.0), itemId = RUBBING))
+  }
+
   private fun addOath() {
     world.add(BindSlot.OATH_TELLER, Binding(WorldTarget.townsfolk(42), Vec2d(0.0, 0.0), mapOf("town" to TextArg.Name("Hale"))))
     world.add(BindSlot.SLAIN_GRAVE, Binding(WorldTarget.grave(5), Vec2d(300.0, 0.0)))
@@ -332,6 +368,10 @@ class QuestPlannerTest {
     const val LOCKET = 823L
     const val WYRM_SPECIES = 70L
     const val BREAD = 46L
+    const val RUBBING = 839L
+    val HOUSE = QuestSeed(
+      QuestSeed.Kind.HOUSE_CLAIM, Actor(ActorType.FIGURE, 6), listOf(Actor(ActorType.CIV, 1)), QuestSeed.Uniqueness.UNIQUE,
+    )
     val OATH = QuestSeed(
       QuestSeed.Kind.VENGEANCE, Actor(ActorType.FIGURE, 4), listOf(Actor(ActorType.FIGURE, 5)), QuestSeed.Uniqueness.UNIQUE,
     )

@@ -84,3 +84,9 @@ motifs:
         forgive:
           text: QUESTGEN_CHOICE_FORGIVE
           then: [offer_slain_grave, offer_slayer_grave]
+  house_claim:
+    seed: HOUSE_CLAIM
+    goal: claimed:house
+    steps: [hear_house, see_house_heirloom, rub_founder_tomb, bless_rubbing, claim_house]
+    title: QUESTGEN_HOUSE_CLAIM_TITLE
+    offer: the old House {house}, which ended with {last} and has no heir to this day
