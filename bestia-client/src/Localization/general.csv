@@ -2124,3 +2124,7 @@ READABLE_TEMPLE_BELL,The bell rings out over the town. Somewhere a dog answers i
 READABLE_TEMPLE_BELL_MOURNING,"You ring the bell for the dead of the year {year}. {god} remembers with you, and so does the town."
 READABLE_TEMPLE_BELL_RUNG,You have already rung the bell for the dead of the year {year}.
 READABLE_OFFERING_BOWL,"A bowl for offerings to {god}. Speak to the priest to make one."
+READABLE_IDOL_BLESSED,"You pray before the god of {domain}, and feel its blessing on you."
+READABLE_IDOL_ALREADY,The god of {domain} has blessed you once today. Come back tomorrow.
+READABLE_IDOL_IN_FAVOUR,"You stand in a god's favour already, and the god of {domain} has nothing stronger to give."
+READABLE_FALLEN_IDOL,"The idol of the god of {domain} lies broken in the grass. Nobody is left here to raise it."

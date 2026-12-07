@@ -446,12 +446,6 @@ class WorldObjectResidencyService(
     val visual = world.get(entityId, StaticVisual::class) ?: return null
     val identity = world.get(entityId, WorldObjectIdentity::class) ?: return null
 
-    val chunkX = Math.floorDiv(pose.position.x, chunkSize.toLong()).toInt()
-    val chunkY = Math.floorDiv(pose.position.y, chunkSize.toLong()).toInt()
-    val column = pack(chunkX, chunkY)
-
-    val layer = layerHolding(column, entityId) ?: return null
-
     val site = WorldObjectSite(
       kind = visual.kind,
       propId = identity.propId,
@@ -462,6 +456,28 @@ class WorldObjectResidencyService(
       halfLengthDm = visual.halfLengthDm,
       halfWidthDm = visual.halfWidthDm
     )
+
+    return respawn(world, entityId, site, growth)
+  }
+
+  /**
+   * Swaps the resident prop [entityId] for what its generated [site] says stands there now, such as a fallen idol
+   * raised again, and re-announces its column.
+   *
+   * @return the new entity's id, or null when [entityId] is not a resident prop
+   */
+  fun swap(world: World, entityId: Long, site: WorldObjectSite): Long? {
+    return respawn(world, entityId, site, GrowthStage.GROWN)
+  }
+
+  private fun respawn(world: World, entityId: Long, site: WorldObjectSite, growth: GrowthStage): Long? {
+    val pose = world.get(entityId, PropPose::class) ?: return null
+    val chunkX = Math.floorDiv(pose.position.x, chunkSize.toLong()).toInt()
+    val chunkY = Math.floorDiv(pose.position.y, chunkSize.toLong()).toInt()
+    val column = pack(chunkX, chunkY)
+
+    val layer = layerHolding(column, entityId) ?: return null
+
     val replacement = spawn(world, site, growth)
     layer.resident[column] = layer.resident.getValue(column).filter { it != entityId }.toLongArray() + replacement
 
