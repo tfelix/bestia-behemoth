@@ -24,6 +24,7 @@ import net.bestia.zone.entity.observe.WorldTarget
 import net.bestia.zone.fact.FactRef
 import net.bestia.zone.fact.FactService
 import net.bestia.zone.fact.FactSource
+import net.bestia.zone.heirloom.HeirloomFinds
 import net.bestia.zone.identity.ecs.Account
 import net.bestia.zone.message.OutMessageProcessor
 import net.bestia.zone.movement.ecs.Position
@@ -59,6 +60,7 @@ class ReadableFixtures(
   private val facts: FactService,
   private val texts: WorldTexts,
   private val graveLeads: GraveLeads,
+  private val heirloomFinds: HeirloomFinds,
   private val deedObservers: List<DeedObserver> = emptyList(),
 ) {
 
@@ -79,13 +81,16 @@ class ReadableFixtures(
       facts.learnAsPlayed(accountId, FactRef(FactRef.Subject.FIGURE, buried.toLong(), FactRef.Aspect.NAME), FactSource.CARRIER)
       facts.learnAsPlayed(accountId, FactRef(FactRef.Subject.FIGURE, buried.toLong(), FactRef.Aspect.FATE), FactSource.CARRIER)
     }
+    val remains = fallenSoldier(pose, kind)
     val targets = listOfNotNull(
       world.get(propId, WorldObjectIdentity::class)?.let { WorldTarget.prop(it.propId) },
       buried?.let { WorldTarget.grave(it) },
+      remains,
     )
     targets.forEach { target ->
       deedObservers.forEach { it.onDeed(world, DeedFact(actorId, DeedFact.Deed.EXAMINED, target)) }
     }
+    remains?.let { heirloomFinds.search(world, actorId, it) }
     return null
   }
 
@@ -132,6 +137,7 @@ class ReadableFixtures(
         )
         texts.attach(plain, TextSubject.grave(figure.index))
       }
+      FixtureKind.FALLEN_REMAINS -> TextRef("READABLE_FALLEN_REMAINS")
       else -> null
     }
   }
@@ -143,6 +149,15 @@ class ReadableFixtures(
     val marker = markerUnder((pose.position.x + 0.5) * voxel, (pose.position.y + 0.5) * voxel, kind) ?: return null
 
     return marker.attribute(FixtureChannels.FIGURE).toInt()
+  }
+
+  /** The fallen soldier who lies at a remains prop, or null for any other fixture. */
+  private fun fallenSoldier(pose: PropPose, kind: FixtureKind): WorldTarget? {
+    if (kind != FixtureKind.FALLEN_REMAINS || !worldService.isLoaded) return null
+    val voxel = worldService.generated.config.voxelSize
+    val marker = markerUnder((pose.position.x + 0.5) * voxel, (pose.position.y + 0.5) * voxel, kind) ?: return null
+
+    return WorldTarget.remains(marker.attribute(FixtureChannels.SITE).toInt(), marker.attribute(FixtureChannels.ORDER).toInt())
   }
 
   /** The dressing stage's marker of [kind] at a prop's spot. */
@@ -252,6 +267,9 @@ class SignpostInteraction(fixtures: ReadableFixtures) : ReadableFixtureInteracti
 
 @Component
 class MilestoneInteraction(fixtures: ReadableFixtures) : ReadableFixtureInteraction(FixtureKind.MILESTONE, fixtures)
+
+@Component
+class FallenRemainsInteraction(fixtures: ReadableFixtures) : ReadableFixtureInteraction(FixtureKind.FALLEN_REMAINS, fixtures)
 
 @Component
 class GravestoneInteraction(fixtures: ReadableFixtures) : ReadableFixtureInteraction(FixtureKind.GRAVESTONE, fixtures)

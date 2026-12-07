@@ -14294,3 +14294,58 @@ items:
       A laurel of bay leaves and white ribbon, given by a temple to the most generous at its god's feast.
 
       Wear it when you choose: the feast blessing of Ward for a Bestia week.
+
+  # --- Heirlooms -------------------------------------------------------------------------------------------
+  # What a fallen soldier carried, picked up from his remains for the family that asked for it. Each master gets
+  # a copy of their own, named after the ancestor, and `bound` keeps it with them until it goes back to the family.
+  - id: 834
+    item-db-name: heirloom_locket
+    base-level: 1
+    weight: 2
+    type: ETC
+    material: METAL
+    stackable: false
+    bound: true
+    description: |
+      A tarnished locket on a broken chain. A family lost it with one of its own.
+
+      Bring it back to them.
+
+  - id: 835
+    item-db-name: heirloom_signet_ring
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: METAL
+    stackable: false
+    bound: true
+    description: |
+      A heavy signet ring, its seal worn almost smooth. A family lost it with one of its own.
+
+      Bring it back to them.
+
+  - id: 836
+    item-db-name: heirloom_blade
+    base-level: 1
+    weight: 30
+    type: ETC
+    material: METAL
+    stackable: false
+    bound: true
+    description: |
+      The rusted blade of a soldier's sword, broken off at the hilt. A family lost it with one of its own.
+
+      Bring it back to them.
+
+  - id: 837
+    item-db-name: heirloom_helm
+    base-level: 1
+    weight: 40
+    type: ETC
+    material: METAL
+    stackable: false
+    bound: true
+    description: |
+      A dented helm with a family's mark scratched inside. A family lost it with one of its own.
+
+      Bring it back to them.
