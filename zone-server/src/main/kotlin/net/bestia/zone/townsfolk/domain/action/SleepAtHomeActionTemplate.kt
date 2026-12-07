@@ -34,11 +34,16 @@ class SleepAtHomeActionTemplate : ActionTemplate {
       ),
       cost = { 3f },
       posture = Posture.SLEEPING,
-      behavior = { Sleep(MIN_SLEEP_SECONDS, ::stillSleeping) },
+      behavior = { sleepUntilMorning() },
     )
   )
 
   companion object {
+    /** Asleep until the night is over and the sleeper rested: what going to bed and going inside both do. */
+    fun sleepUntilMorning(): Sleep {
+      return Sleep(MIN_SLEEP_SECONDS, ::stillSleeping)
+    }
+
     /** A floor, not a duration: both real reasons to stay in bed are conditions rather than clocks. */
     private const val MIN_SLEEP_SECONDS = 3f
 

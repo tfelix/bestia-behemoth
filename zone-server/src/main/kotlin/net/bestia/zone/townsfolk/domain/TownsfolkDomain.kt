@@ -23,6 +23,7 @@ import net.bestia.zone.townsfolk.ecs.IndoorRegistry
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.ai.domain.AiDomainCatalogue
 import net.bestia.zone.battle.attack.AttackExecutionService
+import net.bestia.zone.aoi.ActivePlayerAOIService
 import net.bestia.zone.townsfolk.domain.action.ApproachThiefActionTemplate
 import net.bestia.zone.townsfolk.domain.action.BuyFoodActionTemplate
 import net.bestia.zone.townsfolk.domain.action.CelebrateActionTemplate
@@ -724,6 +725,8 @@ object TownsfolkDomain : AiDomainCatalogue {
     val work: SettlementWork,
     val production: TownsfolkProduction,
     val attacks: AttackExecutionService,
+    /** Who could see a townsperson go indoors; see `EnterHomeActionTemplate`. */
+    val players: ActivePlayerAOIService? = null,
   )
 
   private val TEMPLATE_FACTORIES: Map<String, (Collaborators) -> ActionTemplate> = mapOf(
@@ -742,7 +745,7 @@ object TownsfolkDomain : AiDomainCatalogue {
     "deliverStock" to { _ -> DeliverStockActionTemplate() },
     "loiter" to { c -> LoiterActionTemplate(c.locomotion) },
     "shelterAtDoor" to { _ -> ShelterAtDoorActionTemplate() },
-    "enterHome" to { c -> EnterHomeActionTemplate(c.indoors) },
+    "enterHome" to { c -> EnterHomeActionTemplate(c.indoors, c.players) },
     "sleepAtHome" to { _ -> SleepAtHomeActionTemplate() },
     "workShift" to { c -> WorkShiftActionTemplate(c.work, c.production) },
     "tendLanterns" to { c -> TendLanternsActionTemplate(c.locomotion) },

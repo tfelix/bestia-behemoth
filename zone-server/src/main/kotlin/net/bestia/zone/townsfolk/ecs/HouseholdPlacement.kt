@@ -11,6 +11,8 @@ import net.bestia.worldgen.pop.Sector
 import net.bestia.zone.townsfolk.domain.Occupation
 import net.bestia.zone.townsfolk.domain.OccupationCatalogue
 import net.bestia.zone.geometry.Vec3L
+import net.bestia.zone.structure.prefab.AnchorKind
+import net.bestia.zone.structure.prefab.BuildingAnchors
 import net.bestia.zone.world.settlement.SettlementSite
 import net.bestia.zone.world.settlement.SettlementSiteIndex
 import net.bestia.zone.townsfolk.perception.LanternRoutes
@@ -31,6 +33,8 @@ class HouseholdPlacement(
   private val occupations: OccupationCatalogue,
   private val config: TownsfolkResidencyConfig,
   private val lanterns: LanternRoutes,
+  /** Beds and counters inside the buildings. Without it everybody lives and works on the doorstep. */
+  private val anchors: BuildingAnchors? = null,
 ) {
 
   /** Settlement -> the household whose head lights its lanterns, or -1 for none. Derived once each. */
@@ -49,11 +53,23 @@ class HouseholdPlacement(
     val settlement: Int,
     val household: Household,
     val residents: List<Int>,
+    /** The house's doorstep. */
     val home: Vec3L,
     /** The house's prop id. What tells somebody with a door from somebody standing in a field. */
     val homeBuilding: Long,
+    /** Where the household works: a counter or a workbench inside, or the workplace's doorstep where it has none. */
     val workplace: Vec3L?,
-  )
+    /** The house's beds. Empty for a house with none, whose people sleep on the doorstep. */
+    val beds: List<Vec3L> = emptyList(),
+  ) {
+
+    /** Where [member] sleeps: a bed of their own, shared round when the household outnumbers the beds. */
+    fun bedOf(member: Int): Vec3L {
+      if (beds.isEmpty()) return home
+
+      return beds[residents.indexOf(member).coerceAtLeast(0) % beds.size]
+    }
+  }
 
   /** @return null when the settlement has no people, no houses to put them in, or no house left for this one */
   fun of(settlement: Int, household: Int): Placement? {
@@ -75,8 +91,20 @@ class HouseholdPlacement(
       residents = residentsOf(summary.seed, expanded),
       home = sites.doorstepOf(house),
       homeBuilding = house.propId,
-      workplace = templePostOf(site, household) ?: workplaceOf(site, expanded, household)?.let { sites.doorstepOf(it) },
+      workplace = templePostOf(site, household) ?: workplaceOf(site, expanded, household)?.let { postIn(it, household) },
+      beds = anchors?.anchorsOf(house, AnchorKind.BED).orEmpty(),
     )
+  }
+
+  /**
+   * Where in [building] a household stands to work: its counter, or its workbench, inside. Two households of one
+   * trade in one building take its spots in turn. The doorstep for a building with neither.
+   */
+  private fun postIn(building: SettlementSite.Building, household: Int): Vec3L {
+    val posts = anchors?.firstOf(building, AnchorKind.COUNTER, AnchorKind.WORK).orEmpty()
+    if (posts.isEmpty()) return sites.doorstepOf(building)
+
+    return posts[household % posts.size]
   }
 
   /**
