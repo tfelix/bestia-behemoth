@@ -114,6 +114,7 @@
  - UPKEEP wave 66: GroundLevelDecaySystem [EveryTick]
  - UPKEEP wave 66: GuildStorageSystem [EverySeconds(seconds=1.0)]
  - UPKEEP wave 66: GuildTagSystem [EverySeconds(seconds=1.0)]
+ - UPKEEP wave 66: HeirloomSearchSystem [EverySeconds(seconds=2.0)]
  - UPKEEP wave 66: HonorGossipSystem [EverySeconds(seconds=60.0)]
  - UPKEEP wave 66: LearnedTrickListSystem [EveryTick]
  - UPKEEP wave 66: LightSourceSystem [EverySeconds(seconds=10.0)]
