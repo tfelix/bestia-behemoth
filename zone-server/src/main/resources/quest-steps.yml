@@ -230,3 +230,40 @@ steps:
     text: QUESTGEN_STEP_CLAIM_HOUSE
     brief: lay the blessed rubbing on the tomb of {founder} to claim the house for your guild
     scope: GUILD
+  hear_cult:
+    kind: TALK
+    binds: CULT_TELLER
+    gives: [knows:cult]
+    tension: 1
+    text: QUESTGEN_STEP_HEAR_CULT
+    brief: hear in {town} how the {civ} hunted {cult}
+  find_cult_sign:
+    kind: EXAMINE
+    binds: CULT_SANCTUARY
+    needs: [knows:cult]
+    gives: [knows:sign]
+    tension: 2
+    text: QUESTGEN_STEP_FIND_CULT_SIGN
+    brief: pray at the old sanctuary of {cult} near {near} and find the sign its faithful left there
+  meet_faithful:
+    kind: TALK
+    binds: CULT_FAITHFUL
+    needs: [knows:sign]
+    gives: [knows:faithful]
+    tension: 3
+    text: QUESTGEN_STEP_MEET_FAITHFUL
+    brief: show the sign of {cult} to the family in {faithful_town} that still keeps the faith in secret
+  shelter_faithful:
+    kind: TALK
+    binds: CULT_FAITHFUL
+    gives: [settled:cult]
+    tension: 1
+    text: QUESTGEN_STEP_SHELTER_FAITHFUL
+    brief: tell the faithful of {cult} in {faithful_town} that their secret is safe with you
+  expose_cult:
+    kind: TALK
+    binds: CULT_ACCUSER
+    gives: [settled:cult]
+    tension: 2
+    text: QUESTGEN_STEP_EXPOSE_CULT
+    brief: tell the guard of {accuser_town} where the faithful of {cult} hide
