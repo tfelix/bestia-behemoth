@@ -140,6 +140,27 @@ class QuestPlannerTest {
   }
 
   @Test
+  fun `a family asks for its heirloom, a master finds it with the fallen and brings it back`() {
+    val head = WorldTarget.townsfolk(41)
+    val remains = WorldTarget.remains(5, 2)
+    world.add(BindSlot.FAMILY_HEAD, Binding(head, Vec2d(0.0, 0.0), mapOf("town" to TextArg.Name("Hale")), itemId = LOCKET))
+    world.add(BindSlot.FALLEN_REMAINS, Binding(remains, Vec2d(2_500.0, 0.0), mapOf("near" to TextArg.Name("Hale"))))
+    val heirloom = QuestSeed(
+      QuestSeed.Kind.HEIRLOOM, Actor(ActorType.SETTLEMENT, 6), others = listOf(Actor(ActorType.SITE, 5)),
+      uniqueness = QuestSeed.Uniqueness.PERSONAL, fallen = QuestSeed.Fallen(5, 2),
+    )
+
+    val plan = assertNotNull(planner.plan(heirloom).plan)
+
+    assertEquals(listOf("hear_family", "find_heirloom", "return_heirloom"), plan.steps.map { it.pattern })
+    assertEquals(head, plan.startsAt)
+    assertEquals(remains, plan.steps[1].objective.target)
+    assertEquals(head to LOCKET, plan.steps[2].objective.target to plan.steps[2].objective.itemId)
+    assertEquals(25, plan.suggestedLevel, "as hard as the field he fell on")
+    QuestDraft(QuestOrigin.WORLD, plan.title, plan.suggestedLevel, Instant.MAX, plan.steps.map { it.objective }, rewards = emptyList())
+  }
+
+  @Test
   fun `a quest is as hard as the wildest place it leads to, not as its prize`() {
     val plan = assertNotNull(planner.plan(BLADE).plan)
 
@@ -208,6 +229,7 @@ class QuestPlannerTest {
     const val RELIC_ITEM = 900L
     const val METRES_PER_LEVEL = 100.0
     const val IRON_ORE = 8L
+    const val LOCKET = 823L
     val BLADE = QuestSeed(QuestSeed.Kind.LOST_RELIC, Actor(ActorType.ARTIFACT, 3), uniqueness = QuestSeed.Uniqueness.UNIQUE)
     val NEAR_TELLER = WorldTarget.townsfolk(1)
     val FAR_TELLER = WorldTarget.townsfolk(2)

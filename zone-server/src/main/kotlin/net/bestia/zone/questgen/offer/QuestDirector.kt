@@ -65,9 +65,9 @@ class QuestDirector(
 
   /** A plan nobody took yet ends when its cause is gone. One that runs is ended by its own ending. */
   private fun withdrawWithoutCause(): Int {
-    val real = sources.flatMap { it.seeds() }.map { it.kind to it.subject }.toSet()
+    val real = sources.flatMap { it.seeds() }.map { it.identity }.toSet()
     val stale = plans.findAllByStateIn(listOf(State.PLANNED, State.OFFERED))
-      .filterNot { (it.plan.seed.kind to it.plan.seed.subject) in real }
+      .filterNot { it.plan.seed.identity in real }
     stale.forEach {
       // A request on the boards is a quest already. It is taken down with its cause.
       it.questId?.let { questId -> quests.end(questId, QuestStatus.WITHDRAWN) }

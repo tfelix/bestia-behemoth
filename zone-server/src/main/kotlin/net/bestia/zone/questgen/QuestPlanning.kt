@@ -33,15 +33,15 @@ class QuestPlanning(
   fun planNewSeeds(): Report {
     // A plan that ended does not stand in the way: a town may lack the same good again next season.
     val stored = plans.findAll().filter { it.state != StoredQuestPlan.State.ENDED }
-    val known = stored.map { it.plan.seed.kind to it.plan.seed.subject }.toSet()
+    val known = stored.map { it.plan.seed.identity }.toSet()
     val taken = stored.flatMap { targetsOf(it) }.toMutableSet()
 
     val planned = ArrayList<StoredQuestPlan>()
     val unplannable = LinkedHashMap<QuestSeed, Set<BindSlot>>()
     // In a fixed order, because each plan avoids what the plans before it point at.
     val seeds = sources.flatMap { it.seeds() }
-      .filterNot { (it.kind to it.subject) in known }
-      .sortedWith(compareBy({ it.kind }, { it.subject.type }, { it.subject.index }))
+      .filterNot { it.identity in known }
+      .sortedWith(compareBy({ it.kind }, { it.subject.type }, { it.subject.index }, { it.fallen?.site }, { it.fallen?.order }))
     for (seed in seeds) {
       val outcome = planner.plan(seed, taken)
       val plan = outcome.plan

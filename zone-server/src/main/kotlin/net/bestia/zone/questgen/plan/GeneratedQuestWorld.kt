@@ -12,6 +12,9 @@ import net.bestia.worldgen.vector.Vec2d
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.entity.observe.WorldTarget
 import net.bestia.zone.fact.FactRef
+import net.bestia.zone.heirloom.Heirloom
+import net.bestia.zone.heirloom.HeirloomItems
+import net.bestia.zone.heirloom.Heirlooms
 import net.bestia.zone.questgen.seed.QuestSeed
 import net.bestia.zone.spawn.ecs.ambient.AmbientSiteResolver
 import net.bestia.zone.text.TextArg
@@ -41,6 +44,8 @@ class GeneratedQuestWorld(
   private val sites: AmbientSiteResolver,
   private val rumours: RumourRegistry,
   private val world: WorldView,
+  private val heirlooms: Heirlooms,
+  private val heirloomItems: HeirloomItems,
 ) : QuestWorld {
 
   private class Spot(val id: Long, val at: Vec2d, val settlement: Int = -1)
@@ -60,6 +65,8 @@ class GeneratedQuestWorld(
       BindSlot.TOWN_NEED -> return listOfNotNull(townNeedOf(seed))
       BindSlot.NEWS_TELLER -> return listOfNotNull(newsTellerOf(seed))
       BindSlot.NEWS_LISTENER -> return listOfNotNull(newsListenerOf(seed))
+      BindSlot.FAMILY_HEAD -> return listOfNotNull(familyHeadOf(seed))
+      BindSlot.FALLEN_REMAINS -> return listOfNotNull(remainsOf(seed))
       else -> {}
     }
     if (seed.subject.type != ActorType.ARTIFACT) {
@@ -73,11 +80,12 @@ class GeneratedQuestWorld(
       BindSlot.LOSS_WITNESS -> lossWitnessesOf(artifact)
       BindSlot.KEEPER_GRAVE -> listOfNotNull(keeperGraveOf(artifact))
       BindSlot.HOME_TEMPLE -> listOfNotNull(homeTempleOf(artifact))
-      BindSlot.TOWN_NEED, BindSlot.NEWS_TELLER, BindSlot.NEWS_LISTENER -> emptyList()
+      BindSlot.TOWN_NEED, BindSlot.NEWS_TELLER, BindSlot.NEWS_LISTENER, BindSlot.FAMILY_HEAD, BindSlot.FALLEN_REMAINS -> emptyList()
     }
   }
 
   override fun argsOf(seed: QuestSeed): Map<String, TextArg> {
+    heirloomOf(seed)?.let { return heirloomArgsOf(it) }
     if (seed.subject.type != ActorType.ARTIFACT) {
       return emptyMap()
     }
@@ -127,6 +135,44 @@ class GeneratedQuestWorld(
       itemId = need.itemId,
       amount = need.amount,
     )
+  }
+
+  /** The head of the family that lost the soldier, who asks for what he carried and takes it back. */
+  private fun familyHeadOf(seed: QuestSeed): Binding? {
+    val heirloom = heirloomOf(seed) ?: return null
+    val at = standingTowns()[heirloom.settlement] ?: return null
+
+    return Binding(
+      target = WorldTarget.townsfolk(heirloom.head),
+      at = at,
+      args = namedPlace(ARG_TOWN, heirloom.settlement),
+      teaches = listOfNotNull(heirloom.cause?.let { FactRef.event(it) }),
+      itemId = heirloomItems.itemIdOf(heirloom),
+    )
+  }
+
+  /** Where the soldier fell, named by the standing town nearest to it. */
+  private fun remainsOf(seed: QuestSeed): Binding? {
+    val heirloom = heirloomOf(seed) ?: return null
+    val near = standingTowns().minByOrNull { (_, at) -> distance(at, heirloom.at) }?.key
+
+    return Binding(heirloom.remains, heirloom.at, namedPlace(ARG_NEAR, near))
+  }
+
+  private fun heirloomArgsOf(heirloom: Heirloom): Map<String, TextArg> {
+    val house = heirloom.house?.let { ChronicleNames.houseOf(chronicle(), it) }
+
+    return listOfNotNull(
+      ARG_ANCESTOR to TextArg.Name(heirloomItems.ancestorOf(heirloom)),
+      heirloomItems.itemIdOf(heirloom)?.let { ARG_ITEM to TextArg.Item(it) },
+      house?.let { ARG_HOUSE to TextArg.Name(it) },
+    ).toMap()
+  }
+
+  private fun heirloomOf(seed: QuestSeed): Heirloom? {
+    val fallen = seed.fallen ?: return null
+    // The families are worked out from the settlement sites, which are built on the tick.
+    return world.read { heirlooms.at(WorldTarget.remains(fallen.site, fallen.order)) }
   }
 
   /** The artifact that lies in the cache, or null for a cache without one. */
@@ -290,6 +336,8 @@ class GeneratedQuestWorld(
     const val ARG_AMOUNT = "amount"
     const val ARG_FROM = "from"
     const val ARG_TO = "to"
+    const val ARG_ANCESTOR = "ancestor"
+    const val ARG_HOUSE = "house"
 
     /** Whoever lives in the first house speaks for a town that has no one house to ask. */
     const val FIRST_HOUSE = 0
