@@ -260,6 +260,7 @@ var QuoteParcelCMSG = load("res://Bnet/Message/Postal/QuoteParcelCMSG.cs")
 var SendParcelCMSG = load("res://Bnet/Message/Postal/SendParcelCMSG.cs")
 var CollectParcelCMSG = load("res://Bnet/Message/Postal/CollectParcelCMSG.cs")
 var RefuseParcelCMSG = load("res://Bnet/Message/Postal/RefuseParcelCMSG.cs")
+var ForwardParcelCMSG = load("res://Bnet/Message/Postal/ForwardParcelCMSG.cs")
 var StartBreedingCMSG = load("res://Bnet/Message/Breeding/StartBreedingCMSG.cs")
 var ReleaseBreedingPairCMSG = load("res://Bnet/Message/Breeding/ReleaseBreedingPairCMSG.cs")
 var TakeEggCMSG = load("res://Bnet/Message/Breeding/TakeEggCMSG.cs")
@@ -1482,6 +1483,16 @@ func refuse_parcel(postmaster_entity_id: int, parcel_id: int) -> void:
 	var msg = RefuseParcelCMSG.new()
 	msg.PostmasterEntityId = postmaster_entity_id
 	msg.ParcelId = parcel_id
+	_socket.SendMessage(msg)
+
+
+## Without [param confirm] answered by a ParcelQuoteSMSG naming the parcel; with it by a ParcelsSMSG.
+func forward_parcel(postmaster_entity_id: int, parcel_id: int, confirm: bool) -> void:
+	assert(is_ready_to_send())
+	var msg = ForwardParcelCMSG.new()
+	msg.PostmasterEntityId = postmaster_entity_id
+	msg.ParcelId = parcel_id
+	msg.Confirm = confirm
 	_socket.SendMessage(msg)
 
 

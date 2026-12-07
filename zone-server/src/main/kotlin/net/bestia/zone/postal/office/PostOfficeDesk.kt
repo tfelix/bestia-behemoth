@@ -126,6 +126,20 @@ class PostOfficeDesk(
     }
   }
 
+  fun forward(accountId: AccountId, counter: PostCounter, parcelId: Long, confirm: Boolean) {
+    val office = counter.office ?: return closed(accountId)
+    val customer = customerOf(accountId)
+
+    jobs.submit(customer.masterId) {
+      when (val outcome = parcels.forward(customer, office, parcelId, confirm)) {
+        is ParcelService.Outcome.Quoted ->
+          if (confirm) showParcels(accountId, customer.masterId, counter, office)
+          else out.sendToPlayer(accountId, ParcelQuoteSMSG(outcome.quote, forwardParcelId = parcelId))
+        is ParcelService.Outcome.Refused -> refuse(accountId, outcome.code, outcome.args)
+      }
+    }
+  }
+
   fun refuseParcel(accountId: AccountId, counter: PostCounter, parcelId: Long) {
     val office = counter.office ?: return closed(accountId)
     val customer = customerOf(accountId)

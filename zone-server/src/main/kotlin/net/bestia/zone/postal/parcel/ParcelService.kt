@@ -212,6 +212,57 @@ class ParcelService(
     return null
   }
 
+  /**
+   * "Forward here": a parcel waiting at an office the master has left goes on to [at], like any parcel, with a fee
+   * and a latest arrival time. Without [confirm] it is only quoted.
+   */
+  fun forward(customer: Customer, at: PostOffices.Office, parcelId: Long, confirm: Boolean): Outcome {
+    val now = clock.instant()
+    val coinId = commodityItems.coinItemId() ?: return Outcome.Refused(OpError.REQUEST_REFUSED)
+
+    val forwarded = transactions.execute { status ->
+      val parcel = parcels.findLockedById(parcelId)
+        ?.takeIf { it.recipientMasterId == customer.masterId && !it.collectAnywhere && it.sackInstanceId == null }
+        ?: return@execute Outcome.Refused(OpError.REQUEST_REFUSED)
+      if (!parcel.hasArrived(now)) return@execute Outcome.Refused(OpError.PARCEL_NOT_ARRIVED)
+      if (isNear(at.settlement, parcel.destinationOffice)) return@execute Outcome.Refused(OpError.REQUEST_REFUSED)
+
+      val quoted = forwardQuote(parcel, at, now)
+      if (quoted !is Outcome.Quoted || !confirm) return@execute quoted
+      val quote = quoted.quote
+      if (!inventoryService.consumeAll(customer.masterId, listOf(coinId to quote.fee.toInt()))) {
+        status.setRollbackOnly()
+        return@execute Outcome.Refused(OpError.PARCEL_CANNOT_AFFORD)
+      }
+
+      parcel.originOffice = parcel.destinationOffice
+      parcel.destinationOffice = at.settlement
+      parcel.latestArrival = quote.latestArrival
+      parcel.freightFee = quote.fee
+      parcel.announced = false
+      quoted
+    } ?: Outcome.Refused(OpError.REQUEST_REFUSED)
+
+    if (confirm && forwarded is Outcome.Quoted) {
+      world.takeFromLive(customer.liveEntityId, ReservedItem.stack(coinId, forwarded.quote.fee.toInt(), weight = 0))
+      world.read { reserve.charge(-forwarded.quote.fee.toDouble(), CoinSource.FREIGHT) }
+    }
+
+    return forwarded
+  }
+
+  private fun forwardQuote(parcel: Parcel, to: PostOffices.Office, now: Instant): Outcome {
+    val waitingAt = world.read { offices.officeOf(parcel.destinationOffice) }
+      ?: return Outcome.Refused(OpError.REQUEST_REFUSED)
+    val km = roads.km(waitingAt.settlement, to.settlement) ?: return Outcome.Refused(OpError.REQUEST_REFUSED)
+    // What is left of it: a parcel partly collected weighs less than when it was sent.
+    val weightUnits = parcel.container.slots.sumOf { it.weight * it.amount }
+    val fee = Freight.fee(km, weightUnits, waitingAt.freightFactor)
+    val latestArrival = CoachTimetable.latestArrival(waitingAt.level, km, now)
+
+    return Outcome.Quoted(Quote(parcel.senderName, to.name, weightUnits, fee, latestArrival))
+  }
+
   /** The parcel goes back to its sender at no cost, to the sender's home office. */
   fun refuse(customer: Customer, parcelId: Long): Outcome.Refused? {
     return transactions.execute {

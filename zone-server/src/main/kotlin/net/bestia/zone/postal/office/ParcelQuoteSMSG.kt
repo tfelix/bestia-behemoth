@@ -7,6 +7,8 @@ import net.bestia.zone.postal.parcel.ParcelService
 
 data class ParcelQuoteSMSG(
   val quote: ParcelService.Quote,
+  /** Set when this quotes forwarding that parcel. */
+  val forwardParcelId: Long = 0,
 ) : SMSG {
 
   override fun toBnetEnvelope(): EnvelopeProto.Envelope {
@@ -19,6 +21,7 @@ data class ParcelQuoteSMSG(
           .setFee(quote.fee)
           .setLatestArrivalEpochSeconds(quote.latestArrival.epochSecond)
           .setNoteFee(quote.noteFee)
+          .setForwardParcelId(forwardParcelId)
       )
       .build()
   }

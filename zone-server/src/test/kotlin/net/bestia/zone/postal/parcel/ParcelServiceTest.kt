@@ -225,6 +225,36 @@ class ParcelServiceTest {
   }
 
   @Test
+  fun `a parcel waiting far away is forwarded to this office for a fee`() {
+    val parcel = parcel(latestArrival = now, destination = 5, goods = holding(line(id = 1, weight = 100)))
+    every { parcels.findLockedById(7) } returns parcel
+    every { offices.kmBetween(1, 5) } returns ParcelService.COLLECT_RANGE_KM + 1
+    every { roads.km(5, 1) } returns 20.0
+    every { inventory.consumeAll(RECIPIENT, listOf(COIN to 200)) } returns true
+
+    val outcome = service.forward(ParcelService.Customer(RECIPIENT, 99L), ashfen, 7, confirm = true)
+
+    assertEquals(200L, assertIs<Outcome.Quoted>(outcome).quote.fee)
+    assertEquals(5, parcel.originOffice)
+    assertEquals(1, parcel.destinationOffice)
+    assertEquals(CoachTimetable.latestArrival(2, 20.0, now), parcel.latestArrival)
+    verify { reserve.charge(-200.0, CoinSource.FREIGHT) }
+  }
+
+  @Test
+  fun `a forward is only quoted until it is confirmed`() {
+    val parcel = parcel(latestArrival = now, destination = 5, goods = holding(line(id = 1, weight = 100)))
+    every { parcels.findLockedById(7) } returns parcel
+    every { offices.kmBetween(1, 5) } returns ParcelService.COLLECT_RANGE_KM + 1
+    every { roads.km(5, 1) } returns 20.0
+
+    service.forward(ParcelService.Customer(RECIPIENT, 99L), ashfen, 7, confirm = false)
+
+    assertEquals(5, parcel.destinationOffice)
+    verify(exactly = 0) { inventory.consumeAll(any(), any()) }
+  }
+
+  @Test
   fun `an uncollected parcel goes back to its sender after ten days`() {
     val parcel = expiring(sender = SENDER)
 
