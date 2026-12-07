@@ -8,6 +8,7 @@ import net.bestia.zone.ecs.core.testWorld
 import net.bestia.zone.fact.ecs.KnownFacts
 import net.bestia.zone.identity.MasterEntityResolver
 import net.bestia.zone.questgen.cult.CultFates
+import net.bestia.zone.questgen.cult.CultShop
 import net.bestia.zone.questgen.cult.CultSigns
 import net.bestia.zone.questgen.cult.FaithfulTopicProvider
 import net.bestia.zone.questgen.cult.HiddenFaithful
@@ -34,7 +35,9 @@ class FaithfulTopicProviderTest {
   private val masters = mockk<MasterEntityResolver> { every { masterEntityOf(any(), any()) } answers { secondArg() } }
   private val worldService = mockk<WorldService> { every { generated.world.chronicle.cults } returns emptyList() }
 
-  private val provider = FaithfulTopicProvider(faithful, fates, masters, world, worldService)
+  private val shop = mockk<CultShop> { every { isOpen(CULT) } returns false }
+
+  private val provider = FaithfulTopicProvider(faithful, fates, masters, world, worldService, shop)
 
   private val family = mockk<Speaker> {
     every { settlement } returns TOWN
