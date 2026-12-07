@@ -25,7 +25,7 @@ import org.springframework.stereotype.Component
 
 /**
  * While a temple asks for its god's good, its priest tells which deeds the god takes instead, and counts them. The
- * priests of the temples near it take the good in its name.
+ * priests of the temples near it take the good in its name, and every other priest takes its letter.
  */
 @Component
 class TempleDeedTopicProvider(
@@ -50,9 +50,8 @@ class TempleDeedTopicProvider(
   }
 
   override fun rootOptions(speaker: Speaker): List<ConversationOption> {
-    if (speaker.occupation.id != PatronTexts.PRIEST) return emptyList()
-    val town = speaker.settlement
-    if (requests.openOf(town) == null && deeds.askingNeighboursOf(town).isEmpty()) return emptyList()
+    // A letter may go to any other temple, so every priest listens while any temple asks.
+    if (speaker.occupation.id != PatronTexts.PRIEST || requests.openTowns().isEmpty()) return emptyList()
 
     return listOf(ConversationOption(Topics.TEMPLE_DEED + ASK, TextRef(ASK_KEY)))
   }
@@ -71,6 +70,16 @@ class TempleDeedTopicProvider(
         val units = deeds.tellHunts(masterId, masterEntityId, town)
         counted(units, HUNT_COUNTED_KEY, goodOf(town), slots)
       }
+      local == TAKE_LETTER -> {
+        val key = if (deeds.giveLetter(masterId, masterEntityId, town)) LETTER_GIVEN_KEY else FULL_KEY
+        val units = TextArg.Number(config.templeLetterUnits.toLong())
+        ConversationNode(TextRef(key, slots + itemSlot(goodOf(town)) + (SLOT_UNITS to units)), emptyList())
+      }
+      local >= DELIVER -> {
+        val from = local - DELIVER
+        val units = deeds.deliverLetter(masterId, masterEntityId, from, town)
+        counted(units, DELIVERED_KEY, goodOf(from), slots + townSlot(from))
+      }
       local >= BRING -> {
         val home = local - BRING
         val units = deeds.bringGoods(masterId, masterEntityId, home, town)
@@ -84,10 +93,17 @@ class TempleDeedTopicProvider(
     val bring = deeds.askingNeighboursOf(town).filter { home -> holds(masterEntityId, goodOf(home)) }.map { home ->
       ConversationOption(Topics.TEMPLE_DEED + BRING + home, TextRef(BRING_KEY, itemSlot(goodOf(home)) + townSlot(home)), OptionKind.ACTION)
     }
-    val good = goodOf(town) ?: return ConversationNode(TextRef(FOR_NEIGHBOUR_KEY, slots), bring)
+    val deliver = deeds.lettersFor(masterId, town).map { from ->
+      ConversationOption(Topics.TEMPLE_DEED + DELIVER + from, TextRef(DELIVER_KEY, mapOf(townSlot(from))), OptionKind.ACTION)
+    }
+    val forOthers = bring + deliver
+    val good = goodOf(town)
+      ?: return ConversationNode(TextRef(if (bring.isEmpty()) LETTERS_KEY else FOR_NEIGHBOUR_KEY, slots), forOthers)
+    val takeLetter = ConversationOption(Topics.TEMPLE_DEED + TAKE_LETTER, TextRef(TAKE_LETTER_KEY), OptionKind.ACTION)
+      .takeUnless { deeds.carriesLetterOf(masterId, town) }
 
     val asking = slots + itemSlot(good) + (SLOT_NEIGHBOURS to TextArg.Name(neighbourNamesOf(town)))
-    if (!dens.isTroubling(town)) return ConversationNode(TextRef(NO_HUNT_KEY, asking), bring)
+    if (!dens.isTroubling(town)) return ConversationNode(TextRef(NO_HUNT_KEY, asking), listOfNotNull(takeLetter) + forOthers)
 
     val hunt = asking + mapOf(
       SLOT_KILLS to TextArg.Number(config.templeHuntKills.toLong()),
@@ -96,7 +112,7 @@ class TempleDeedTopicProvider(
     val tell = ConversationOption(Topics.TEMPLE_DEED + TELL_HUNT, TextRef(TELL_HUNT_KEY), OptionKind.ACTION)
       .takeIf { deeds.hasHuntsToTell(masterId, town) }
 
-    return ConversationNode(TextRef(HUNT_KEY, hunt), listOfNotNull(tell) + bring)
+    return ConversationNode(TextRef(HUNT_KEY, hunt), listOfNotNull(tell, takeLetter) + forOthers)
   }
 
   private fun counted(units: Int, key: String, good: Long?, slots: Map<String, TextArg>): ConversationNode {
@@ -141,9 +157,13 @@ class TempleDeedTopicProvider(
   private companion object {
     const val ASK = 1
     const val TELL_HUNT = 2
+    const val TAKE_LETTER = 3
 
     /** Followed by the index of the town the goods are for. */
     const val BRING = 1_000
+
+    /** Followed by the index of the town whose letter it is. */
+    const val DELIVER = 50_000
 
     const val ASK_KEY = "TALK_TEMPLE_DEED_ASK"
     const val HUNT_KEY = "TALK_TEMPLE_DEED_HUNT"
@@ -154,6 +174,11 @@ class TempleDeedTopicProvider(
     const val BRING_KEY = "TALK_TEMPLE_DEED_BRING"
     const val BROUGHT_KEY = "TALK_TEMPLE_DEED_BROUGHT"
     const val FULL_KEY = "TALK_TEMPLE_DEED_FULL"
+    const val LETTERS_KEY = "TALK_TEMPLE_DEED_LETTERS"
+    const val TAKE_LETTER_KEY = "TALK_TEMPLE_DEED_TAKE_LETTER"
+    const val LETTER_GIVEN_KEY = "TALK_TEMPLE_DEED_LETTER_GIVEN"
+    const val DELIVER_KEY = "TALK_TEMPLE_DEED_DELIVER"
+    const val DELIVERED_KEY = "TALK_TEMPLE_DEED_DELIVERED"
 
     const val SLOT_ITEM = "item"
     const val SLOT_AMOUNT = "amount"
