@@ -6,7 +6,7 @@ import org.springframework.stereotype.Component
 
 /**
  * The stories the history left open, and the ones play opened since: lost artifacts, world bosses at large and oaths
- * of vengeance, and old houses without an heir.
+ * of vengeance, old houses without an heir and hunted cults.
  */
 @Component
 class ThreadSeeds(private val chronicle: LivingChronicle) : QuestSeedSource {
@@ -24,6 +24,7 @@ class ThreadSeeds(private val chronicle: LivingChronicle) : QuestSeedSource {
       ThreadKind.BOSS_AT_LARGE to QuestSeed.Kind.SLAY_BOSS,
       ThreadKind.VENGEANCE_UNFULFILLED to QuestSeed.Kind.VENGEANCE,
       ThreadKind.HOUSE_WITHOUT_HEIR to QuestSeed.Kind.HOUSE_CLAIM,
+      ThreadKind.CULT_PERSECUTED to QuestSeed.Kind.CULT,
     )
   }
 }

@@ -97,6 +97,12 @@ data class QuestSeed(
      * Guilds race for it: the first one to claim it at its founder's tomb becomes its heir.
      */
     HOUSE_CLAIM(isLive = false, endsWithItsCause = true),
+
+    /**
+     * A cult a people hunted, whose faithful still hide. The subject is the cult, the other the people. The first
+     * master who decides to shelter or expose them settles it for the world; they finish the quest alone.
+     */
+    CULT(isLive = false),
   }
 
   enum class Uniqueness {
