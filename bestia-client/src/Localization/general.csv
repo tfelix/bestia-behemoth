@@ -2012,6 +2012,14 @@ QUESTGEN_SEAL_CRACKING_OFFER,"The stone that holds {monster} hums at night, and 
 QUESTGEN_SEAL_CRACKING_ACCEPT,I will help hold it. (Lv. {level})
 QUESTGEN_SEAL_CRACKING_ACCEPTED,"Then listen. Bind it the way it was bound, and it will hold far longer."
 QUESTGEN_SEAL_CRACKING_DONE,"You helped hold the seal of {monster}. We sleep easier."
+QUESTGEN_SLAY_BOSS_TITLE,The end of {monster}
+QUESTGEN_STEP_HEAR_BOSS,Ask in {town} where {monster} is.
+QUESTGEN_STEP_READ_BANE_GRAVE,"Read the grave of {hero}, who fought {monster}, in the cemetery of {graveyard}."
+QUESTGEN_STEP_SLAY_BOSS,Bring down {monster} near {near}.
+QUESTGEN_SLAY_BOSS_OFFER,"{monster} still lives out there. My house has always said how it can be hurt. If you mean to end it, hear me out."
+QUESTGEN_SLAY_BOSS_ACCEPT,I will end it. (Lv. {level})
+QUESTGEN_SLAY_BOSS_ACCEPTED,"Then strike where it is weak. Others will try too, and only one band will come back with the honour."
+QUESTGEN_SLAY_BOSS_DONE,"You were there when {monster} fell. This town will tell of it for a long time."
 QUEST_LOG_OBJECTIVE,%s %d / %d
 QUEST_LOG_OBJECTIVE_YOURS,(you: %d · you carry %d)
 QUEST_LOG_REWARD,Reward: %s

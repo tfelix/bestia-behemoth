@@ -12,6 +12,7 @@ import net.bestia.zone.quest.QuestOrigin
 import net.bestia.zone.questgen.plan.BindSlot
 import net.bestia.zone.questgen.plan.Binding
 import net.bestia.zone.questgen.plan.QuestCatalogue
+import net.bestia.zone.worldboss.BossBanes
 import net.bestia.zone.worldboss.SealRites
 import net.bestia.zone.questgen.plan.QuestPlanner
 import net.bestia.zone.questgen.plan.QuestWorld
@@ -187,6 +188,22 @@ class QuestPlannerTest {
   }
 
   @Test
+  fun `a boss at large is a race to hear of it, learn its bane at a grave, and bring it down`() {
+    world.add(BindSlot.BOSS_TELLER, Binding(WorldTarget.townsfolk(42), Vec2d(0.0, 0.0), mapOf("town" to TextArg.Name("Hale"))))
+    world.add(BindSlot.HERO_GRAVE, Binding(WorldTarget.grave(9), Vec2d(500.0, 0.0), teaches = listOf(BossBanes.baneOf(2))))
+    world.add(BindSlot.WORLD_BOSS, Binding(WorldTarget.lair(77), Vec2d(6_000.0, 0.0), speciesId = WYRM_SPECIES))
+    val boss = QuestSeed(QuestSeed.Kind.SLAY_BOSS, Actor(ActorType.MONSTER, 2), uniqueness = QuestSeed.Uniqueness.UNIQUE)
+
+    val plan = assertNotNull(planner.plan(boss).plan)
+
+    assertEquals(listOf("hear_boss", "read_bane_grave", "slay_boss"), plan.steps.map { it.pattern })
+    val kill = plan.steps.last().objective
+    assertEquals(ObjectiveKind.KILL to WYRM_SPECIES, kill.kind to kill.speciesId)
+    assertEquals(60, plan.suggestedLevel, "as hard as the lair")
+    QuestDraft(QuestOrigin.WORLD, plan.title, plan.suggestedLevel, Instant.MAX, plan.steps.map { it.objective }, rewards = emptyList())
+  }
+
+  @Test
   fun `a quest is as hard as the wildest place it leads to, not as its prize`() {
     val plan = assertNotNull(planner.plan(BLADE).plan)
 
@@ -256,6 +273,7 @@ class QuestPlannerTest {
     const val METRES_PER_LEVEL = 100.0
     const val IRON_ORE = 8L
     const val LOCKET = 823L
+    const val WYRM_SPECIES = 70L
     val BLADE = QuestSeed(QuestSeed.Kind.LOST_RELIC, Actor(ActorType.ARTIFACT, 3), uniqueness = QuestSeed.Uniqueness.UNIQUE)
     val NEAR_TELLER = WorldTarget.townsfolk(1)
     val FAR_TELLER = WorldTarget.townsfolk(2)

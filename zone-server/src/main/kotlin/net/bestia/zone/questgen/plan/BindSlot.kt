@@ -40,4 +40,10 @@ enum class BindSlot {
 
   /** The cracking seal of the seed's world boss. */
   CRACKING_SEAL,
+
+  /** A townsperson who tells where the seed's world boss is. */
+  BOSS_TELLER,
+
+  /** The seed's world boss itself, where it stands. */
+  WORLD_BOSS,
 }

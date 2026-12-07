@@ -17,7 +17,11 @@ import net.bestia.zone.heirloom.HeirloomItems
 import net.bestia.zone.heirloom.Heirlooms
 import net.bestia.zone.questgen.seed.CrackingSealWatch
 import net.bestia.zone.questgen.seed.QuestSeed
+import net.bestia.zone.worldboss.FreedWorldBosses
+import net.bestia.zone.worldboss.BossBanes
 import net.bestia.zone.worldboss.SealRites
+import net.bestia.zone.worldboss.WorldBossLairService
+import net.bestia.zone.worldboss.WorldBossMonsters
 import net.bestia.zone.spawn.ecs.ambient.AmbientSiteResolver
 import net.bestia.zone.text.TextArg
 import net.bestia.zone.townsfolk.ecs.TownsfolkIdentity
@@ -49,6 +53,9 @@ class GeneratedQuestWorld(
   private val heirlooms: Heirlooms,
   private val heirloomItems: HeirloomItems,
   private val crackingSeals: CrackingSealWatch,
+  private val bossMonsters: WorldBossMonsters,
+  private val lairs: WorldBossLairService,
+  private val freedBosses: FreedWorldBosses,
 ) : QuestWorld {
 
   private class Spot(val id: Long, val at: Vec2d, val settlement: Int = -1)
@@ -74,10 +81,13 @@ class GeneratedQuestWorld(
     }
     if (seed.subject.type == ActorType.MONSTER) {
       val monster = seed.subject.index
+      // A seal quest teaches how the boss was bound, a slay quest what it is weak against.
+      val lesson = if (seed.kind == QuestSeed.Kind.SLAY_BOSS) BossBanes.baneOf(monster) else SealRites.riteOf(monster)
       return when (slot) {
-        BindSlot.SEAL_TELLER -> sealTellersOf(monster)
-        BindSlot.HERO_GRAVE -> listOfNotNull(heroGraveOf(monster))
+        BindSlot.SEAL_TELLER, BindSlot.BOSS_TELLER -> bossTellersOf(monster, lesson)
+        BindSlot.HERO_GRAVE -> listOfNotNull(heroGraveOf(monster, lesson))
         BindSlot.CRACKING_SEAL -> listOfNotNull(crackingSealOf(monster))
+        BindSlot.WORLD_BOSS -> listOfNotNull(worldBossOf(monster))
         else -> emptyList()
       }
     }
@@ -154,14 +164,14 @@ class GeneratedQuestWorld(
   }
 
   /**
-   * Households that tell how the boss was bound, in the towns nearest its seal. When nobody knows who sealed it,
-   * the tale itself is the rite.
+   * Households that tell the true legend of the boss, in the towns nearest where the history left it. When no grave
+   * names whoever bound or slew it, the tale itself teaches [lesson].
    */
-  private fun sealTellersOf(monster: Int): List<Binding> {
+  private fun bossTellersOf(monster: Int, lesson: FactRef): List<Binding> {
     val chronicle = chronicle()
     val sealAt = chronicle.sites.getOrNull(chronicle.monsters[monster].site)?.position ?: return emptyList()
     val positions = landmarks().townPositions
-    val teaches = if (heroGraveOf(monster) == null) listOf(SealRites.riteOf(monster)) else emptyList()
+    val teaches = if (heroGraveOf(monster, lesson) == null) listOf(lesson) else emptyList()
 
     return standingTowns().entries
       .filter { (_, at) -> distance(at, sealAt) <= SettlementLoreService.NEARBY_RANGE * 2 }
@@ -176,8 +186,8 @@ class GeneratedQuestWorld(
       .take(MAX_TELLERS)
   }
 
-  /** The grave of whoever sealed or slew the boss, which names them and so the rite. */
-  private fun heroGraveOf(monster: Int): Binding? {
+  /** The grave of whoever sealed or slew the boss, which names them and so teaches [lesson]. */
+  private fun heroGraveOf(monster: Int, lesson: FactRef): Binding? {
     val chronicle = chronicle()
     val hero = chronicle.monsters[monster].hero.takeIf { it >= 0 } ?: return null
     val grave = landmarks().graveByFigure[hero] ?: return null
@@ -187,8 +197,22 @@ class GeneratedQuestWorld(
       target = WorldTarget.grave(hero),
       at = grave.at,
       args = mapOf(ARG_HERO to TextArg.Name(name)) + namedPlace(ARG_GRAVEYARD, grave.settlement),
-      teaches = listOf(FactRef(FactRef.Subject.FIGURE, hero.toLong(), FactRef.Aspect.NAME), SealRites.riteOf(monster)),
+      teaches = listOf(FactRef(FactRef.Subject.FIGURE, hero.toLong(), FactRef.Aspect.NAME), lesson),
     )
+  }
+
+  /** The boss where it stands: in its lair, or, freed from its seal, wherever it walks now. */
+  private fun worldBossOf(monster: Int): Binding? {
+    val species = bossMonsters.all().entries.firstOrNull { it.value == monster }?.key ?: return null
+    val (target, at) = world.read {
+      lairs.lairs.firstOrNull { it.monster == monster && !lairs.isSlain(it.identity.featureId) }
+        ?.let { WorldTarget.lair(it.identity.featureId) to it.position }
+        ?: freedBosses.standing(this).firstOrNull { it.speciesId == species }?.let { WorldTarget.lair(it.boardId) to it.at }
+    } ?: return null
+    val spot = Vec2d(at.x.toDouble(), at.y.toDouble())
+    val near = standingTowns().minByOrNull { (_, town) -> distance(town, spot) }?.key
+
+    return Binding(target, spot, namedPlace(ARG_NEAR, near), speciesId = species)
   }
 
   /** The seal, while it cracks: the place to help bind it again. */

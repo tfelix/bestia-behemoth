@@ -156,3 +156,30 @@ fun heirloomPlan(town: Int, site: Int, order: Int, head: WorldTarget = WorldTarg
 }
 
 const val HEIRLOOM_LOCKET = 823L
+
+/** A race to bring down the world boss [monster] of [species]: hear of it from [giver], then kill it. */
+fun slayBossPlan(monster: Int, species: Long, giver: WorldTarget): QuestPlan {
+  val args = mapOf("monster" to TextArg.Name("Gloomfang"), "town" to TextArg.Name("Hale"), "near" to TextArg.Name("Hale"))
+
+  return QuestPlan(
+    seed = QuestSeed(QuestSeed.Kind.SLAY_BOSS, Actor(ActorType.MONSTER, monster), uniqueness = QuestSeed.Uniqueness.UNIQUE),
+    motif = "slay_boss",
+    title = TextRef("QUESTGEN_SLAY_BOSS_TITLE", args),
+    startsAt = giver,
+    suggestedLevel = 60,
+    steps = listOf(
+      QuestPlan.Step(
+        "hear_boss",
+        QuestObjective(ObjectiveKind.TALK, ObjectiveScope.PERSONAL, 1, target = giver, text = TextRef("QUESTGEN_STEP_HEAR_BOSS", args)),
+      ),
+      QuestPlan.Step(
+        "slay_boss",
+        QuestObjective(
+          ObjectiveKind.KILL, ObjectiveScope.PERSONAL, 1, stage = 1, speciesId = species, target = WorldTarget.lair(77),
+          text = TextRef("QUESTGEN_STEP_SLAY_BOSS", args),
+        ),
+      ),
+    ),
+    score = 1.0,
+  )
+}

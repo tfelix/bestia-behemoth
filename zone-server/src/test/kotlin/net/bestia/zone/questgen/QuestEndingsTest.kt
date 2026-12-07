@@ -123,6 +123,22 @@ class QuestEndingsTest {
   }
 
   @Test
+  fun `everybody in on the blow that felled the boss finishes its race`() {
+    planId = plans.save(StoredQuestPlan(slayBossPlan(monster = 1, species = 70, giver = NEWS_GIVER)).apply { state = State.OFFERED }).id
+    offers.refresh()
+    offers.accept(ALICE, planId)
+    offers.accept(BOB, planId)
+    val questId = plan().questId!!
+
+    questService.recordPersonal(ALICE, questId, objectiveIndex = 1, count = 1)
+    questService.recordPersonal(BOB, questId, objectiveIndex = 1, count = 1)
+
+    assertEquals(QuestStatus.COMPLETED, questService.viewFor(ALICE, questId)!!.status)
+    assertEquals(QuestStatus.COMPLETED, questService.viewFor(BOB, questId)!!.status)
+    assertEquals(State.RUNNING, plan().state, "the director ends it once the boss's story is closed")
+  }
+
+  @Test
   fun `news is no race, and the quest closes a day and a half after the first master told it`() {
     planId = plans.save(StoredQuestPlan(carryNewsPlan(from = 4, to = 6, rumourId = 12, giver = NEWS_GIVER)).apply { state = State.OFFERED }).id
     offers.refresh()
