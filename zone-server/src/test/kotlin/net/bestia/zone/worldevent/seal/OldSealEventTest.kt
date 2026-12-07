@@ -20,6 +20,7 @@ import net.bestia.zone.spawn.BestiaEntitySpawner
 import net.bestia.zone.townsfolk.rumour.RumourKind
 import net.bestia.zone.townsfolk.rumour.RumourService
 import net.bestia.zone.world.WorldService
+import net.bestia.zone.worldboss.WorldBossFates
 import net.bestia.zone.world.mana.ManaConcentrationService
 import net.bestia.zone.world.mana.ManaTier
 import net.bestia.zone.world.mana.ManaTiers
@@ -67,10 +68,11 @@ class OldSealEventTest {
   private val rumours = mockk<RumourService>(relaxed = true)
   private val worldService = mockk<WorldService> { every { config } returns WorldConfig(seed = 1, widthCells = 128, heightCells = 128) }
 
+  private val fates = mockk<WorldBossFates>(relaxed = true)
   private val sut = OldSealEvent(
     seals, cracking, provinces, tiers, clock, residency, removal, spawner, SealStoneShattering(residency, stones, mana, worldService),
     rumours, worldService, view,
-    mockk(relaxed = true),
+    mockk(relaxed = true), fates,
   )
   private val signals = ProvinceSignals(province, false, null, 0.0, emptyMap(), 0)
 
@@ -122,6 +124,17 @@ class OldSealEventTest {
 
     verify { removal.removedUnseen(999, StaticEntityKind.FIXTURE_SEAL_CRYSTAL, PropRemoval.Cause.GONE_FOR_GOOD) }
     verify { spawner.spawnMob(world, 101, crystal.at, persistent = true) }
+    verify { fates.freed(101) }
+  }
+
+  @Test
+  fun `a crystal held by a ritual seals its boss again in the history`() {
+    standing = listOf(crystal)
+    val instance = started()
+    cracking.onRitualCompleted(world, Vec3L(crystal.at.x + 10, crystal.at.y, 5), emptyList())
+
+    assertTrue(sut.isDefeated(instance))
+    verify { fates.resealed(101) }
   }
 
   @Test

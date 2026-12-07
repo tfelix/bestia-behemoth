@@ -39,6 +39,7 @@ import net.bestia.zone.skill.ecs.KnownSkills
 import net.bestia.zone.spawn.ecs.DenMember
 import net.bestia.zone.spawn.ecs.Spawner
 import net.bestia.zone.util.EntityId
+import net.bestia.zone.worldboss.WorldBossFates
 import net.bestia.zone.worldboss.WorldBossLairService
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.stereotype.Component as SpringComponent
@@ -72,7 +73,7 @@ class BestiaTrapSystem(
   override val reads: ComponentClassSet = setOf(
     Position::class, EntityVisual::class, Health::class, CombatStats::class, KnownSkills::class, Persistent::class,
     Level::class, DenMember::class, EventCreature::class
-  ) + WildBestia.READS + DamageGate.READS + catchObservers.flatMap { it.reads }
+  ) + WildBestia.READS + DamageGate.READS + WorldBossFates.READS + catchObservers.flatMap { it.reads }
 
   /**
    * [TakenDamage] and [StatusEffects] are written on the creature that broke free, so it turns on the trapper. A
@@ -150,7 +151,7 @@ class BestiaTrapSystem(
 
     val den = world.get(s.targetId, DenMember::class)?.den
     val lair = den?.featureId?.takeIf(lairs::isLair)
-    lair?.let { lairs.defeatedByPlayers(world, it, s.trap.ownerAccountId) }
+    lair?.let { lairs.defeatedByPlayers(world, it, s.trap.ownerAccountId, by = s.trap.trapperEntityId, caught = true) }
     reportCatch(world, s, speciesId, level, den?.featureId)
 
     // A den or ambient spawner notices the gap by itself; only the persisted row has to be told.

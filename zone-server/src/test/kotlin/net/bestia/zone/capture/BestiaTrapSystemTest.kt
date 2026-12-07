@@ -108,7 +108,7 @@ class BestiaTrapSystemTest {
 
     world.tick(TICK)
 
-    verify { lairs.defeatedByPlayers(world, LAIR_FEATURE_ID, ACCOUNT_ID) }
+    verify { lairs.defeatedByPlayers(world, LAIR_FEATURE_ID, ACCOUNT_ID, any(), caught = true) }
     verify { events.publishEvent(BestiaCapturedEvent(ACCOUNT_ID, MASTER_ID, BOSS_ID, 5, TRAP_TILE, false) as Any) }
   }
 
@@ -121,7 +121,7 @@ class BestiaTrapSystemTest {
 
     world.tick(TICK)
 
-    verify(exactly = 0) { lairs.defeatedByPlayers(any(), any(), any()) }
+    verify(exactly = 0) { lairs.defeatedByPlayers(any(), any(), any(), any(), any()) }
     verify { events.publishEvent(BestiaCapturedEvent(ACCOUNT_ID, MASTER_ID, SPECIES_ID, 5, TRAP_TILE, true) as Any) }
   }
 

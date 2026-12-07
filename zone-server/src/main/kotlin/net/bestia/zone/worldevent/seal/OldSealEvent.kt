@@ -14,6 +14,7 @@ import net.bestia.zone.spawn.BestiaEntitySpawner
 import net.bestia.zone.townsfolk.rumour.RumourKind
 import net.bestia.zone.townsfolk.rumour.RumourService
 import net.bestia.zone.world.WorldService
+import net.bestia.zone.worldboss.WorldBossFates
 import net.bestia.zone.world.mana.ManaTier
 import net.bestia.zone.world.mana.ManaTiers
 import net.bestia.zone.world.time.BestiaClock
@@ -45,6 +46,7 @@ class OldSealEvent(
   private val worldService: WorldService,
   private val world: WorldView,
   private val tremors: WorldTremors,
+  private val fates: WorldBossFates,
 ) : WorldEvent {
 
   override fun fits(signals: ProvinceSignals): Boolean = weakestIn(signals) != null
@@ -63,6 +65,7 @@ class OldSealEvent(
     if (!cracking.isReinforced(subjectId)) return false
 
     cracking.forget(subjectId)
+    (seals.of(subjectId) as? OldSeal.Crystal)?.let { fates.resealed(it.bossId) }
     rumours.post(RumourKind.SEAL_REINFORCED, instance.x, instance.y, RUMOUR_STRENGTH)
     return true
   }
@@ -125,6 +128,7 @@ class OldSealEvent(
     removal.removedUnseen(crystal.propId, StaticEntityKind.FIXTURE_SEAL_CRYSTAL, PropRemoval.Cause.GONE_FOR_GOOD)
     spawner.spawnMob(world, crystal.bossId, crystal.at, persistent = true)
     tremors.feel(world, crystal.at)
+    fates.freed(crystal.bossId)
   }
 
   private fun residentIn(world: World, at: Vec3L): List<Long> {

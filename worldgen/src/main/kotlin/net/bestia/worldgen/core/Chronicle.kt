@@ -421,6 +421,9 @@ enum class EventKind(
   MONSTER_WITHDREW(65),
   MONSTER_VANISHED(65),
 
+  /** Caught in a trap in play and kept by a master. The history itself never catches a boss. */
+  MONSTER_CAUGHT(80),
+
   // --- Artifacts kept today --------------------------------------------------------------------------
 
   /** Nobody inherits it, so the capital's temple keeps it. */
