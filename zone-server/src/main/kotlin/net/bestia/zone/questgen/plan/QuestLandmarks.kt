@@ -7,6 +7,7 @@ import net.bestia.worldgen.render.optionalAttribute
 import net.bestia.worldgen.treasure.TreasureChannels
 import net.bestia.worldgen.civ.BuildingChannels
 import net.bestia.worldgen.civ.BuildingFunction
+import net.bestia.worldgen.history.SiteChannels
 import net.bestia.worldgen.vector.FeatureKind
 import net.bestia.worldgen.vector.FootprintFeature
 import net.bestia.worldgen.vector.PointMarker
@@ -33,6 +34,7 @@ class QuestLandmarks(private val worldService: WorldService) {
   private class Markers(
     val cacheByArtifact: Map<Int, Spot>,
     val graveByFigure: Map<Int, Spot>,
+    val sanctuaryByCult: Map<Int, Spot>,
     val townPositions: Map<Int, Vec2d>,
     val templeTowns: Set<Int>,
   )
@@ -52,6 +54,11 @@ class QuestLandmarks(private val worldService: WorldService) {
   /** The named grave of a figure, in the cemetery of [Spot.settlement]. */
   fun graveOf(figure: Int): Spot? {
     return markers().graveByFigure[figure]
+  }
+
+  /** The sanctuary of a cult of the chronicle. */
+  fun sanctuaryOf(cult: Int): Spot? {
+    return markers().sanctuaryByCult[cult]
   }
 
   /** Where a town lies, standing or in ruins. */
@@ -114,6 +121,10 @@ class QuestLandmarks(private val worldService: WorldService) {
           )
       }
 
+    val sanctuaries = points
+      .filter { it.kind == FeatureKind.SANCTUARY }
+      .associate { it.attribute(SiteChannels.CULT).toInt() to Spot(it.id.value, it.position) }
+
     val temples = generated.world.features.all()
       .filter { it.kind == FeatureKind.BUILDING }
       .filterIsInstance<FootprintFeature>()
@@ -126,7 +137,7 @@ class QuestLandmarks(private val worldService: WorldService) {
       }
       .toSet()
 
-    return Markers(caches, graves, SettlementLoreService.settlementPositions(generated), temples).also { markers = it }
+    return Markers(caches, graves, sanctuaries, SettlementLoreService.settlementPositions(generated), temples).also { markers = it }
   }
 
   private fun chronicle(): Chronicle {

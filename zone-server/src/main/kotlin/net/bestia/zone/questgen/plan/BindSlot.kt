@@ -82,4 +82,16 @@ enum class BindSlot {
 
   /** The founder's grave again, and the rubbing a guild lays on it to claim the house. */
   FOUNDER_RUBBING,
+
+  /** A house near a hunted cult's sanctuary that tells how the cult was hunted. */
+  CULT_TELLER,
+
+  /** The idol at the cult's sanctuary, which carries its sign. */
+  CULT_SANCTUARY,
+
+  /** The family nearest the sanctuary that keeps the cult in secret. */
+  CULT_FAITHFUL,
+
+  /** The guard of the hunters' town nearest the sanctuary, who would hear where the faithful hide. */
+  CULT_ACCUSER,
 }

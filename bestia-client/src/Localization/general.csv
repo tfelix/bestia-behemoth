@@ -2068,6 +2068,15 @@ QUESTGEN_STEP_SEE_HOUSE_HEIRLOOM,Find the remains near {near} of a soldier who c
 QUESTGEN_STEP_RUB_FOUNDER_TOMB,Take a rubbing of the headstone at the tomb of {founder} near {graveyard}.
 QUESTGEN_STEP_BLESS_RUBBING,Pray with the rubbing at the idol in the temple of {temple_town}.
 QUESTGEN_STEP_CLAIM_HOUSE,Lay the blessed rubbing on the tomb of {founder} to claim the house for your guild.
+QUESTGEN_CULT_TITLE,The hidden faithful of {cult}
+QUESTGEN_STEP_HEAR_CULT,Hear in {town} how the {civ} hunted {cult}.
+QUESTGEN_STEP_FIND_CULT_SIGN,Pray at the old sanctuary of {cult} near {near} and find the sign its faithful left there.
+QUESTGEN_STEP_MEET_FAITHFUL,Show the sign of {cult} to the family in {faithful_town} that still keeps the faith in secret.
+QUESTGEN_STEP_DECIDE_CULT,"Decide what becomes of the faithful of {cult}. Whoever decides first, decides for everyone."
+QUESTGEN_CHOICE_SHELTER,Keep their secret
+QUESTGEN_CHOICE_EXPOSE,Give them away to the {civ}
+QUESTGEN_STEP_SHELTER_FAITHFUL,Tell the faithful of {cult} in {faithful_town} that their secret is safe with you.
+QUESTGEN_STEP_EXPOSE_CULT,Tell the guard of {accuser_town} where the faithful of {cult} hide.
 QUEST_LOG_OBJECTIVE,%s %d / %d
 QUEST_LOG_OBJECTIVE_YOURS,(you: %d · you carry %d)
 QUEST_LOG_REWARD,Reward: %s
