@@ -4388,7 +4388,7 @@ Order of Chaos, rank 4; needs your Order's citadel standing.
 Breaks the nearest seal stone within 3 tiles of the targeted spot; the mana its rift gathered spills over the land within 300 m. Uses up one Sigil Shard, even when no stone is there.
 Deed: 5 points for you and your Order.","[i]Ein Splitter Siegelglas in die Fuge, ein Wort der Auflösung, und der Stein, der eine Wunde verschloss, birst auseinander.[/i]
 
-Orden des Chaos, Rang 4; nur solange die Zitadelle deines Ordens steht.
+Orden des Chaos, Rang 5; nur solange die Zitadelle deines Ordens steht.
 Zerbricht den nächsten Siegelstein im Umkreis von 3 Feldern um die anvisierte Stelle; das Mana, das sein Riss gesammelt hatte, ergießt sich über das Land im Umkreis von 300 m. Verbraucht einen Siegelsplitter, auch wenn dort kein Stein steht.
 Tat: 5 Punkte für dich und deinen Orden."
 SKILL_1506_NAME,Bulwark,Bollwerk
@@ -4471,6 +4471,56 @@ The World Gauge's reading, anywhere: your Order window shows the world's progres
 
 Orden des Kreises, Rang 4; nur solange die Zitadelle deines Ordens steht.
 Die Ablesung des Weltenmaßes, überall: Dein Ordensfenster zeigt in Prozent den Fortschritt der Welt durch ihre Lebensspanne und den Stand aller drei Orden in der Bundeswoche. Verbraucht eine Seherkerze."
+SKILL_1515_NAME,Raise a Ward,Schutzpfeiler errichten
+SKILL_1515_DESC,"[i]Eternity drives a pillar into the uneasy ground, and the land around it falls quiet as the pillar drinks.[/i]
+
+Order of Eternity, rank 1.
+Raises a ward pillar where you stand. It soaks the mana within 300 m into its charge, but never draws the land below Stirring. Uses up one Rift Salt.
+You keep one ward pillar: raising a new one takes the old one down. None goes up within 300 m of another or inside a rift's pull.
+Cast beside a full ward pillar to empty it: its charge falls out as 20 Mana Crystals. A pillar left full for a Bestia day breaks and spills.
+Deed: 3 points for you and your Order for every full pillar you empty.","[i]Die Ewigkeit treibt einen Pfeiler in den unruhigen Boden, und das Land ringsum wird still, während der Pfeiler trinkt.[/i]
+
+Orden der Ewigkeit, Rang 1.
+Errichtet dort, wo du stehst, einen Schutzpfeiler. Er saugt das Mana im Umkreis von 300 m in seine Ladung, zieht das Land aber nie unter „regsam“ herab. Verbraucht ein Risssalz.
+Du hältst einen Schutzpfeiler: Wer einen neuen errichtet, reißt den alten ein. Keiner steht näher als 300 m an einem anderen oder im Sog eines Risses.
+Wirke es neben einem vollen Schutzpfeiler, um ihn zu leeren: Seine Ladung fällt als 20 Manakristalle heraus. Ein Pfeiler, der einen Bestia-Tag lang voll bleibt, bricht und verschüttet sie.
+Tat: 3 Punkte für dich und deinen Orden für jeden vollen Pfeiler, den du leerst."
+SKILL_1516_NAME,Quicken the Seed,Den Keim beschleunigen
+SKILL_1516_DESC,"[i]Chaos tears at the calm around a rift seed until the gate breaks through, long before the land is ready for it.[/i]
+
+Order of Chaos, rank 5; needs your Order's citadel standing.
+Cast within 60 m of a rift seed: its rift tears open now at stage 1, with the mana the seed gathered so far. Spends a ritual charge and uses up one Sigil Shard.
+A seed the Circle holds gives way only to a rite with more Potency than the hold.
+Deed: 6 points for you and your Order.","[i]Das Chaos zerrt an der Ruhe um einen Risskeim, bis das Tor durchbricht, lange bevor das Land bereit dafür ist.[/i]
+
+Orden des Chaos, Rang 5; nur solange die Zitadelle deines Ordens steht.
+Wirkbar bis 60 m von einem Risskeim: Sein Riss reißt jetzt auf, in Phase 1, mit dem Mana, das der Keim bis dahin gesammelt hat. Verbraucht eine Ritualladung und einen Siegelsplitter.
+Einen Keim, den der Kreis hält, bricht nur ein Ritus mit mehr Potenz als der Halt.
+Tat: 6 Punkte für dich und deinen Orden."
+SKILL_1517_NAME,Seal the Seed,Den Keim versiegeln
+SKILL_1517_DESC,"[i]Before the rift can wake, Eternity closes the seed in stone, and the eerie calm settles into a lasting quiet.[/i]
+
+Order of Eternity, rank 5; needs your Order's citadel standing.
+Cast within 60 m of a rift seed: the seed ends before it opens, and the mana it gathered goes into a seal stone. Spends a ritual charge and uses up one Sigil Shard.
+A seed the Circle holds gives way only to a rite with more Potency than the hold.
+Deed: 10 points for you and your Order, and 5 more for the seal stone.","[i]Bevor der Riss erwachen kann, schließt die Ewigkeit den Keim in Stein, und die unheimliche Ruhe wird zu einer bleibenden Stille.[/i]
+
+Orden der Ewigkeit, Rang 5; nur solange die Zitadelle deines Ordens steht.
+Wirkbar bis 60 m von einem Risskeim: Der Keim endet, bevor er sich öffnet, und das Mana, das er gesammelt hat, geht in einen Siegelstein. Verbraucht eine Ritualladung und einen Siegelsplitter.
+Einen Keim, den der Kreis hält, bricht nur ein Ritus mit mehr Potenz als der Halt.
+Tat: 10 Punkte für dich und deinen Orden, dazu 5 für den Siegelstein."
+SKILL_1518_NAME,Hold the Seed,Den Keim halten
+SKILL_1518_DESC,"[i]The Circle stills the seed's slow heartbeat: it will open at its proper hour, and not one hour before.[/i]
+
+Order of the Circle, rank 5; needs your Order's citadel standing.
+Cast within 60 m of a rift seed: for 8 real hours its clock stops and it gathers no more mana. Casting it again renews the hold. Spends a ritual charge and uses up one Sigil Shard.
+Quicken the Seed and Seal the Seed fail while it holds, unless their Potency beats the hold's.
+Deed: 3 points for you and your Order, then 3 for your Order every further real hour the hold lasts.","[i]Der Kreis beruhigt den langsamen Herzschlag des Keims: Er öffnet sich zu seiner Stunde und nicht eine Stunde früher.[/i]
+
+Orden des Kreises, Rang 5; nur solange die Zitadelle deines Ordens steht.
+Wirkbar bis 60 m von einem Risskeim: 8 Stunden Echtzeit steht seine Uhr still, und er sammelt kein Mana mehr. Erneut gewirkt, verlängert es den Halt. Verbraucht eine Ritualladung und einen Siegelsplitter.
+Keim beschleunigen und Keim versiegeln scheitern, solange er hält, außer ihre Potenz übertrifft die des Halts.
+Tat: 3 Punkte für dich und deinen Orden, dann 3 für deinen Orden für jede weitere Stunde Echtzeit, die der Halt dauert."
 SKILL_2000_NAME,Ember,Glut
 SKILL_2000_DESC,"[i]Sparks leap from the caster's breath and catch in the grass. A moment later the ground itself is burning.[/i]
 
