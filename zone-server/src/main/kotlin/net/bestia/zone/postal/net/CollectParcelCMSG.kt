@@ -7,4 +7,6 @@ data class CollectParcelCMSG(
   override val playerId: Long,
   val postmasterEntityId: EntityId,
   val parcelId: Long,
+  /** Empty takes everything that fits. */
+  val slotIds: List<Long>,
 ) : CMSG
