@@ -2,6 +2,7 @@ package net.bestia.zone.pantheon
 
 import net.bestia.worldgen.civ.BuildingFunction
 import net.bestia.worldgen.civ.SettlementTier
+import net.bestia.worldgen.vector.Vec2d
 import net.bestia.zone.world.WorldRecreatedEvent
 import net.bestia.zone.world.settlement.SettlementSiteIndex
 import org.springframework.context.event.EventListener
@@ -18,20 +19,23 @@ class TempleTowns(
 ) {
 
   @Volatile
-  private var cached: Set<Int>? = null
+  private var cached: Map<Int, Vec2d>? = null
+
+  /** Each temple town's centre, in metres. */
+  val centres: Map<Int, Vec2d>
+    get() = cached ?: synchronized(this) { cached ?: find().also { cached = it } }
 
   val all: Set<Int>
-    get() = cached ?: synchronized(this) { cached ?: find().also { cached = it } }
+    get() = centres.keys
 
   @EventListener
   fun handleWorldRecreated(event: WorldRecreatedEvent) {
     cached = null
   }
 
-  private fun find(): Set<Int> {
+  private fun find(): Map<Int, Vec2d> {
     return sites.sitesOf(SettlementTier.entries.toSet())
       .filter { it.buildingsOf(BuildingFunction.TEMPLE).isNotEmpty() && patrons.of(it.index) != null }
-      .map { it.index }
-      .toSet()
+      .associate { it.index to it.centre }
   }
 }
