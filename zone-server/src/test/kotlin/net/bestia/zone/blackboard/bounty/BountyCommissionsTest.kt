@@ -47,7 +47,7 @@ class BountyCommissionsTest {
   private val bounties = BountyCommissions(
     quests, postings, escrow, commissionExp, mockk(relaxed = true), mockk(relaxed = true), assigned,
     mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true),
-    BlackboardConfig(), transactions,
+    mockk(relaxed = true), BlackboardConfig(), transactions,
   )
 
   @Test
