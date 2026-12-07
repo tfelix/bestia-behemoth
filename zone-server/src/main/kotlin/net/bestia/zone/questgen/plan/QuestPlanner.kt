@@ -144,7 +144,11 @@ class QuestPlanner(
 
   private fun planOf(seed: QuestSeed, motif: Motif, best: Candidate, score: Double): QuestPlan {
     val args = world.argsOf(seed) + best.allBindings.flatMap { it.args.entries }.associate { it.key to it.value }
-    val steps = best.chain.zip(best.bindings).mapIndexed { stage, (pattern, binding) -> stepOf(pattern, binding, stage, args) }
+    // Shared counters all count at once, so a chain of them is one stage; the quest core takes no stages of them.
+    val oneStage = best.chain.all { it.scope == ObjectiveScope.SHARED }
+    val steps = best.chain.zip(best.bindings).mapIndexed { index, (pattern, binding) ->
+      stepOf(pattern, binding, if (oneStage) 0 else index, args)
+    }
 
     return QuestPlan(
       seed = seed,

@@ -123,6 +123,27 @@ class QuestPlannerTest {
   }
 
   @Test
+  fun `a fallen idol asks all comers for stone first and then its god's good, laid down at the ruin`() {
+    val ruin = WorldTarget.settlement(9)
+    world.add(BindSlot.IDOL_STONE, Binding(ruin, Vec2d(0.0, 0.0), mapOf("ruin" to TextArg.Name("Old Hale")), itemId = STONE, amount = 20))
+    world.add(BindSlot.IDOL_GOODS, Binding(ruin, Vec2d(0.0, 0.0), mapOf("ruin" to TextArg.Name("Old Hale")), itemId = IRON_ORE, amount = 20))
+    val idol = QuestSeed(
+      QuestSeed.Kind.IDOL_RESTORE, Actor(ActorType.SETTLEMENT, 9), others = listOf(Actor(ActorType.SETTLEMENT, 6)),
+      uniqueness = QuestSeed.Uniqueness.SHARED,
+      materials = listOf(QuestSeed.Need(STONE, 20), QuestSeed.Need(IRON_ORE, 20)),
+    )
+
+    val plan = assertNotNull(planner.plan(idol).plan)
+
+    assertEquals(listOf(STONE to 20, IRON_ORE to 20), plan.steps.map { it.objective.itemId to it.objective.required })
+    assertEquals(setOf(ObjectiveScope.SHARED), plan.steps.map { it.objective.scope }.toSet())
+    assertEquals(setOf(0), plan.steps.map { it.objective.stage }.toSet(), "shared counters count at once")
+    QuestDraft(QuestOrigin.TOWN, plan.title, plan.suggestedLevel, Instant.MAX, plan.steps.map { it.objective }, rewards = emptyList())
+    assertEquals(ruin, plan.startsAt)
+    assertEquals(6, plan.seed.askingTown)
+  }
+
+  @Test
   fun `news is heard in the town that has it and told in the town that has not`() {
     val teller = WorldTarget.townsfolk(40)
     world.add(BindSlot.NEWS_TELLER, Binding(teller, Vec2d(0.0, 0.0), mapOf("from" to TextArg.Name("Hale"))))
@@ -272,6 +293,7 @@ class QuestPlannerTest {
     const val RELIC_ITEM = 900L
     const val METRES_PER_LEVEL = 100.0
     const val IRON_ORE = 8L
+    const val STONE = 41L
     const val LOCKET = 823L
     const val WYRM_SPECIES = 70L
     val BLADE = QuestSeed(QuestSeed.Kind.LOST_RELIC, Actor(ActorType.ARTIFACT, 3), uniqueness = QuestSeed.Uniqueness.UNIQUE)
