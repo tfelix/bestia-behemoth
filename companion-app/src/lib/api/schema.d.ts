@@ -308,6 +308,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/companion/masters/{masterId}/parcels/{parcelId}/collect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["collect"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/companion/masters/{masterId}/parcels/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["send_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/companion/masters/{masterId}/order-presets": {
         parameters: {
             query?: never;
@@ -349,7 +381,7 @@ export interface paths {
         };
         get: operations["list_2"];
         put?: never;
-        post: operations["send_1"];
+        post: operations["send_2"];
         delete?: never;
         options?: never;
         head?: never;
@@ -381,7 +413,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["send_2"];
+        post: operations["send_3"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1260,6 +1292,28 @@ export interface components {
             /** Format: int64 */
             chestStructureId: number;
         };
+        CollectOrder: {
+            /** Format: int64 */
+            playerBestiaId: number;
+            slotIds: number[];
+        };
+        Line: {
+            /** Format: int64 */
+            playerItemId: number;
+            /** Format: int32 */
+            amount: number;
+        };
+        SendOrder: {
+            /** Format: int64 */
+            playerBestiaId: number;
+            recipientName: string;
+            items: components["schemas"]["Line"][];
+            /** Format: int64 */
+            gold: number;
+            /** Format: int64 */
+            codPrice: number;
+            coachOnly: boolean;
+        };
         LetterOrder: {
             recipientName: string;
             subject: string;
@@ -1423,6 +1477,25 @@ export interface components {
         PartyView: {
             party?: components["schemas"]["Party"];
         };
+        BagLine: {
+            /** Format: int64 */
+            playerItemId: number;
+            item: string;
+            /** Format: int32 */
+            amount: number;
+        };
+        Mailbox: {
+            parcels: components["schemas"]["Parcel"][];
+            workers: components["schemas"]["OfficeWorker"][];
+            officeName?: string;
+            bag: components["schemas"]["BagLine"][];
+        };
+        OfficeWorker: {
+            /** Format: int64 */
+            playerBestiaId: number;
+            name: string;
+            officeName: string;
+        };
         Parcel: {
             /** Format: int64 */
             parcelId: number;
@@ -1433,11 +1506,16 @@ export interface components {
             arrived: boolean;
             returning: boolean;
             goods: components["schemas"]["ParcelGoods"][];
+            collectable: boolean;
+            /** Format: int64 */
+            codDue: number;
         };
         ParcelGoods: {
             item: string;
             /** Format: int32 */
             amount: number;
+            /** Format: int64 */
+            slotId: number;
         };
         Service: {
             /** Format: int64 */
@@ -2439,6 +2517,57 @@ export interface operations {
             };
         };
     };
+    collect: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                masterId: number;
+                parcelId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CollectOrder"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    send_1: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                masterId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendOrder"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     list: {
         parameters: {
             query?: never;
@@ -2563,7 +2692,7 @@ export interface operations {
             };
         };
     };
-    send_1: {
+    send_2: {
         parameters: {
             query?: never;
             header: {
@@ -2637,7 +2766,7 @@ export interface operations {
             };
         };
     };
-    send_2: {
+    send_3: {
         parameters: {
             query?: never;
             header: {
@@ -3027,7 +3156,9 @@ export interface operations {
     };
     list_6: {
         parameters: {
-            query?: never;
+            query?: {
+                bestiaId?: number;
+            };
             header?: never;
             path: {
                 masterId: number;
@@ -3042,7 +3173,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["Parcel"][];
+                    "*/*": components["schemas"]["Mailbox"];
                 };
             };
         };

@@ -516,8 +516,17 @@ sealed interface ZoneAnswer {
   /** [refusal] is the game's own code for why not, such as `BLACKBOARD_CANNOT_AFFORD`; null when it was done. */
   data class CommissionDone(val refusal: String?) : ZoneAnswer
 
-  /** Parcels to a master, soonest first. Collecting needs the master at a post office, so the app only shows them. */
-  data class Parcels(val parcels: List<Parcel>) : ZoneAnswer {
+  /**
+   * Parcels to a master, soonest first. Collecting needs somebody at a post office: in the app, one of [workers].
+   * With a bestia asked for, [officeName] is where it stands, [collectable] says what it may take there and [bag]
+   * is what it can send.
+   */
+  data class Parcels(
+    val parcels: List<Parcel>,
+    val workers: List<Worker> = emptyList(),
+    val officeName: String? = null,
+    val bag: List<BagLine> = emptyList(),
+  ) : ZoneAnswer {
     data class Parcel(
       val parcelId: Long,
       val senderName: String,
@@ -526,11 +535,22 @@ sealed interface ZoneAnswer {
       val arrived: Boolean,
       val returning: Boolean,
       val goods: List<Goods>,
+      val collectable: Boolean = false,
+      /** Cash on delivery still to pay before the first item. */
+      val codDue: Long = 0,
     )
 
-    /** [item] is the item's identifier, as a bag slot names it. */
-    data class Goods(val item: String, val amount: Int)
+    /** [item] is the item's identifier, as a bag slot names it; [slotId] names the line to collect alone. */
+    data class Goods(val item: String, val amount: Int, val slotId: Long = 0)
+
+    /** A bestia of the master that stands at a post office. */
+    data class Worker(val playerBestiaId: Long, val name: String, val officeName: String)
+
+    data class BagLine(val playerItemId: Long, val item: String, val amount: Int)
   }
+
+  /** [refusal] is the game's reason by its OpError name, or null when it was done. */
+  data class PostalDone(val refusal: String?) : ZoneAnswer
 
   /** A master's theodolites. [radiusKm] is set while one surveys or its chart waits to be collected. */
   data class Theodolites(val theodolites: List<Theodolite>) : ZoneAnswer {

@@ -264,8 +264,28 @@ sealed interface ZoneQuery {
   /** Answered with [ZoneAnswer.CommissionDone]. A write. */
   data class AbandonCommission(val masterId: Long, val questId: Long) : ZoneQuery
 
-  /** Every parcel to [masterId], on the road or waiting. Answered with [ZoneAnswer.Parcels]. */
-  data class Parcels(val masterId: Long) : ZoneQuery
+  /**
+   * Every parcel to [masterId], on the road or waiting. With [playerBestiaId], as that bestia sees them at the post
+   * office it stands at, and what its bag holds to send. Answered with [ZoneAnswer.Parcels].
+   */
+  data class Parcels(val masterId: Long, val playerBestiaId: Long? = null) : ZoneQuery
+
+  /** The bestia collects the lines [slotIds] of a parcel, all when empty. Answered with [ZoneAnswer.PostalDone]. A write. */
+  data class CollectParcel(val masterId: Long, val playerBestiaId: Long, val parcelId: Long, val slotIds: List<Long>) : ZoneQuery
+
+  /** The bestia sends goods from its bag, and gold, at the office it stands at. Answered with [ZoneAnswer.PostalDone]. A write. */
+  data class SendParcel(
+    val masterId: Long,
+    val playerBestiaId: Long,
+    val recipientName: String,
+    val items: List<ParcelLine>,
+    val gold: Long,
+    val codPrice: Long,
+    val coachOnly: Boolean,
+  ) : ZoneQuery {
+    /** [playerItemId] names a pile or copy in the bestia's bag, as [ZoneAnswer.Parcels.BagLine] shows it. */
+    data class ParcelLine(val playerItemId: Long, val amount: Int)
+  }
 
   /** [masterId]'s standing theodolites. Answered with [ZoneAnswer.Theodolites]. */
   data class Theodolites(val masterId: Long) : ZoneQuery

@@ -123,7 +123,7 @@ class TalkService(
     }
   }
 
-  private companion object {
+  companion object {
     private val LOG = KotlinLogging.logger { }
 
     /**

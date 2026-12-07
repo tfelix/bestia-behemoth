@@ -181,10 +181,12 @@ class PostOfficeDesk(
     return capacity.max - bag.totalWeight
   }
 
-  /** What [lines] name in the live bag, worn gear left out. Null when any of it is not there. */
   private fun goodsOf(accountId: AccountId, lines: List<Line>): List<ParcelService.Goods>? {
-    val entityId = connections.getActiveEntityId(accountId)
+    return goodsIn(connections.getActiveEntityId(accountId), lines)
+  }
 
+  /** What [lines] name in the live bag of [entityId], worn gear left out. Null when any of it is not there. */
+  fun goodsIn(entityId: EntityId, lines: List<Line>): List<ParcelService.Goods>? {
     return world.read {
       val bag = get(entityId, Inventory::class) ?: return@read null
       val worn = get(entityId, Equipment::class)
