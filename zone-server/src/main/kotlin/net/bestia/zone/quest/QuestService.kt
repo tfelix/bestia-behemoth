@@ -455,6 +455,12 @@ class QuestService(
       ?.let { QuestView.posted(it, taken = it.assigned && entries.findAllByQuestId(it.id).isNotEmpty()) }
   }
 
+  /** What [masterId] picked so far in a quest, in the order they picked it. Empty for a master not in it. */
+  @Transactional(readOnly = true)
+  fun choicesOf(masterId: Long, questId: Long): List<String> {
+    return entries.findByMasterIdAndQuestId(masterId, questId)?.choices.orEmpty()
+  }
+
   /** The masters who counted any work towards a shared objective of [questId]. */
   @Transactional(readOnly = true)
   fun contributorsOf(questId: Long): Set<Long> {
