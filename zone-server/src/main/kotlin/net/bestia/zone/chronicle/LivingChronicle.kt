@@ -68,13 +68,33 @@ class LivingChronicle(
       .filter { whereaboutsAfter(it) != null }
       .associateBy { it.subjectIndex }
 
+    val lastFate = facts.findAllBySubjectTypeOrderById(ActorType.MONSTER).associateBy { it.subjectIndex }
+
     val untouched = chronicle.threads
       .filterNot { it.kind in ARTIFACT_THREADS && it.actors.first().index in lastMove }
+      .filterNot { it.kind in BOSS_THREADS && it.actors.first().index in lastFate }
       .map { LivingThread(it.kind, it.actors, sinceEvent = it.since) }
     val lostAgain = lastMove.values.mapNotNull { move -> lostAgain(move) }
     val reopened = lastMove.values.mapNotNull { move -> awayFromHome(chronicle, move) }
+    val bosses = lastFate.values.mapNotNull { fate -> bossAfter(chronicle, fate) }
 
-    return untouched + lostAgain + reopened
+    return untouched + lostAgain + reopened + bosses
+  }
+
+  /**
+   * The story of a boss after what play did to it: one that was freed walks the world, one sealed again is held by
+   * its old seal. A slain or caught boss has no story left.
+   */
+  private fun bossAfter(chronicle: Chronicle, fate: WorldFact): LivingThread? {
+    val monster = chronicle.monsters[fate.subjectIndex]
+
+    return when (fate.kind) {
+      EventKind.MONSTER_AWOKE -> LivingThread(ThreadKind.BOSS_AT_LARGE, listOf(Actor(ActorType.MONSTER, monster.index)), sinceFact = fate.id)
+      EventKind.MONSTER_SEALED -> LivingThread(
+        ThreadKind.BOSS_SEALED, listOf(Actor(ActorType.MONSTER, monster.index), Actor(ActorType.SITE, monster.site)), sinceFact = fate.id,
+      )
+      else -> null
+    }
   }
 
   /** A relic that was destroyed lies in its site again, and the search for it is open once more. */
@@ -129,6 +149,8 @@ class LivingChronicle(
 
   private companion object {
     val ARTIFACT_THREADS = setOf(ThreadKind.ARTIFACT_LOST, ThreadKind.ARTIFACT_AWAY)
+
+    val BOSS_THREADS = setOf(ThreadKind.BOSS_SEALED, ThreadKind.BOSS_AT_LARGE)
 
     /** Dug up, or carried out of the temple box of a town that kept it. */
     val TAKEN_BY_A_MASTER = setOf(EventKind.ARTIFACT_TAKEN, EventKind.ARTIFACT_PLUNDERED)

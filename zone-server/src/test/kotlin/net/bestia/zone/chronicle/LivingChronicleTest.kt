@@ -8,6 +8,10 @@ import net.bestia.worldgen.core.ArtifactKind
 import net.bestia.worldgen.core.ArtifactRecord
 import net.bestia.worldgen.core.Chronicle
 import net.bestia.worldgen.core.EventKind
+import net.bestia.worldgen.core.MonsterFate
+import net.bestia.worldgen.core.MonsterOrigin
+import net.bestia.worldgen.core.MonsterRecord
+import net.bestia.worldgen.core.WorldBoss
 import net.bestia.worldgen.core.SettlementRecord
 import net.bestia.worldgen.core.ThreadKind
 import net.bestia.worldgen.core.ThreadRecord
@@ -26,7 +30,7 @@ class LivingChronicleTest {
   private val happened = ArrayList<WorldFact>()
 
   private val facts = mockk<WorldFactRepository> {
-    every { findAllBySubjectTypeOrderById(ActorType.ARTIFACT) } answers { happened.toList() }
+    every { findAllBySubjectTypeOrderById(any()) } answers { happened.filter { it.subjectType == firstArg<ActorType>() } }
     every { findAllBySubjectTypeAndSubjectIndexOrderById(ActorType.ARTIFACT, any()) } answers {
       happened.filter { it.subjectIndex == secondArg<Int>() }
     }
@@ -44,9 +48,33 @@ class LivingChronicleTest {
   fun `before anything happens in play the history stands as it was generated`() {
     assertEquals(ArtifactWhereabouts.AtSite(BATTLEFIELD), living.whereaboutsOf(BLADE))
     assertEquals(
-      setOf(ThreadKind.ARTIFACT_LOST, ThreadKind.ARTIFACT_AWAY, ThreadKind.VENGEANCE_UNFULFILLED),
+      setOf(ThreadKind.ARTIFACT_LOST, ThreadKind.ARTIFACT_AWAY, ThreadKind.VENGEANCE_UNFULFILLED, ThreadKind.BOSS_SEALED),
       living.openThreads().map { it.kind }.toSet(),
     )
+  }
+
+  @Test
+  fun `a boss freed from its seal walks the world, and is sealed again by a ritual`() {
+    val freed = happened(EventKind.MONSTER_AWOKE, listOf(WYRM_ACTOR))
+    assertEquals(LivingThread(ThreadKind.BOSS_AT_LARGE, listOf(WYRM_ACTOR), sinceFact = freed.id), bossThread())
+
+    val resealed = happened(EventKind.MONSTER_SEALED, listOf(WYRM_ACTOR))
+    assertEquals(LivingThread(ThreadKind.BOSS_SEALED, listOf(WYRM_ACTOR, Actor(ActorType.SITE, SEAL)), sinceFact = resealed.id), bossThread())
+  }
+
+  @Test
+  fun `a boss slain or caught in play has no story left`() {
+    happened(EventKind.MONSTER_AWOKE, listOf(WYRM_ACTOR))
+    happened(EventKind.MONSTER_SLAIN, listOf(WYRM_ACTOR), byMasterId = 9, byMasterName = "Ayla")
+    assertEquals(null, bossThread())
+
+    happened.clear()
+    happened(EventKind.MONSTER_CAUGHT, listOf(WYRM_ACTOR), byMasterId = 9, byMasterName = "Ayla")
+    assertEquals(null, bossThread())
+  }
+
+  private fun bossThread(): LivingThread? {
+    return living.openThreads().singleOrNull { it.kind == ThreadKind.BOSS_SEALED || it.kind == ThreadKind.BOSS_AT_LARGE }
   }
 
   @Test
@@ -57,6 +85,7 @@ class LivingChronicleTest {
     assertEquals(
       listOf(
         LivingThread(ThreadKind.VENGEANCE_UNFULFILLED, OATH.actors, sinceEvent = OATH.since),
+        LivingThread(SEALED_WYRM.kind, SEALED_WYRM.actors, sinceEvent = SEALED_WYRM.since),
         LivingThread(ThreadKind.ARTIFACT_AWAY, listOf(BLADE_ACTOR, HOME_ACTOR), sinceFact = taken.id),
       ),
       living.openThreads(),
@@ -84,7 +113,7 @@ class LivingChronicleTest {
     happened(EventKind.ARTIFACT_ENSHRINED, listOf(BLADE_ACTOR, HOME_ACTOR), byMasterId = 9, byMasterName = "Ayla")
 
     assertEquals(ArtifactWhereabouts.KeptAt(HOME), living.whereaboutsOf(BLADE))
-    assertEquals(listOf(ThreadKind.VENGEANCE_UNFULFILLED), living.openThreads().map { it.kind })
+    assertEquals(listOf(ThreadKind.VENGEANCE_UNFULFILLED, ThreadKind.BOSS_SEALED), living.openThreads().map { it.kind })
   }
 
   @Test
@@ -105,7 +134,7 @@ class LivingChronicleTest {
     happened(EventKind.ARTIFACT_PLUNDERED, listOf(BLADE_ACTOR, HOME_ACTOR), byMasterId = 12, byMasterName = "Brann")
 
     assertEquals(ArtifactWhereabouts.WithMaster(12, "Brann"), living.whereaboutsOf(BLADE))
-    assertEquals(setOf(ThreadKind.ARTIFACT_AWAY, ThreadKind.VENGEANCE_UNFULFILLED), living.openThreads().map { it.kind }.toSet())
+    assertEquals(setOf(ThreadKind.ARTIFACT_AWAY, ThreadKind.VENGEANCE_UNFULFILLED, ThreadKind.BOSS_SEALED), living.openThreads().map { it.kind }.toSet())
   }
 
   @Test
@@ -114,7 +143,7 @@ class LivingChronicleTest {
 
     assertEquals(ArtifactWhereabouts.KeptAt(OTHER_TOWN), living.whereaboutsOf(BLADE))
     assertEquals(
-      setOf(ThreadKind.ARTIFACT_AWAY, ThreadKind.VENGEANCE_UNFULFILLED),
+      setOf(ThreadKind.ARTIFACT_AWAY, ThreadKind.VENGEANCE_UNFULFILLED, ThreadKind.BOSS_SEALED),
       living.openThreads().map { it.kind }.toSet(),
     )
   }
@@ -130,6 +159,11 @@ class LivingChronicleTest {
     const val OTHER_TOWN = 1
     val BLADE_ACTOR = Actor(ActorType.ARTIFACT, BLADE)
     val HOME_ACTOR = Actor(ActorType.SETTLEMENT, HOME)
+
+    const val WYRM = 0
+    const val SEAL = 5
+    val WYRM_ACTOR = Actor(ActorType.MONSTER, WYRM)
+    val SEALED_WYRM = ThreadRecord(ThreadKind.BOSS_SEALED, listOf(WYRM_ACTOR, Actor(ActorType.SITE, SEAL)), since = 50)
 
     val OATH = ThreadRecord(ThreadKind.VENGEANCE_UNFULFILLED, listOf(Actor(ActorType.FIGURE, 1), Actor(ActorType.FIGURE, 2)), since = 40)
 
@@ -152,6 +186,13 @@ class LivingChronicleTest {
         ThreadRecord(ThreadKind.ARTIFACT_LOST, listOf(BLADE_ACTOR, Actor(ActorType.SITE, BATTLEFIELD)), since = 30),
         ThreadRecord(ThreadKind.ARTIFACT_AWAY, listOf(BLADE_ACTOR, HOME_ACTOR), since = 30),
         OATH,
+        SEALED_WYRM,
+      ),
+      monsters = listOf(
+        MonsterRecord(
+          WYRM, WorldBoss.entries.first(), nameSeed = 3, MonsterOrigin.ANCIENT, originEvent = -1, awokeYear = 10, endedYear = 50,
+          MonsterFate.SEALED, hero = -1, site = SEAL, trophy = -1,
+        )
       ),
     )
 

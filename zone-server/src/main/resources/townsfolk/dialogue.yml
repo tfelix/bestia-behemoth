@@ -61,6 +61,7 @@ events:
   MONSTER_SEALED: { variants: 2, slots: [monster, year, era] }
   MONSTER_WITHDREW: { variants: 2, slots: [monster, year, era] }
   MONSTER_VANISHED: { variants: 2, slots: [monster, year, era] }
+  MONSTER_CAUGHT: { variants: 1, slots: [monster, year, era] }
   WAR_DECLARED: { variants: 2, slots: [civ, year, era, foe] }
   BATTLE: { variants: 3, slots: [civ, year, era, foe] }
   SIEGE: { variants: 2, slots: [civ, place, year, era] }

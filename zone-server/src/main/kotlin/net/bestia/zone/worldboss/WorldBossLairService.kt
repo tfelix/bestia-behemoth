@@ -41,6 +41,7 @@ class WorldBossLairService(
   private val cellIndex: SpawnerCellIndex,
   private val repository: SlainWorldBossRepository,
   private val asyncJobExecutor: AsyncJobExecutor,
+  private val fates: WorldBossFates,
 ) {
 
   data class Lair(
@@ -89,13 +90,18 @@ class WorldBossLairService(
     LOG.info { "World bosses: ${lairs.size} lair(s), ${slain.size} slain by players, ${denByLair.size} den(s) placed" }
   }
 
-  /** Players killed or caught the boss of this lair. Its den goes away, now and on every later boot. */
-  fun defeatedByPlayers(world: World, lairFeatureId: Long, slayer: Long) {
+  /**
+   * Players killed or caught the boss of this lair. Its den goes away, now and on every later boot.
+   *
+   * @param by the master or bestia who did most of it, for the history
+   */
+  fun defeatedByPlayers(world: World, lairFeatureId: Long, slayer: Long, by: EntityId? = null, caught: Boolean = false) {
     val den = denByLair.remove(lairFeatureId) ?: return
     val lair = lairs.first { it.identity.featureId == lairFeatureId }
 
     world.destroy(den)
     slain.add(lairFeatureId)
+    fates.defeated(world, lair.bestiaId, by, caught)
     LOG.info { "World boss ${lair.bestiaId} of lair $lairFeatureId defeated by account $slayer" }
 
     val row = SlainWorldBoss(
