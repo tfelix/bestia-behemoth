@@ -25,15 +25,16 @@ namespace Bnet {
       byte[] descriptorData = global::System.Convert.FromBase64String(
           string.Concat(
             "CidtZXNzYWdlcy9wb3N0YWwvcGFyY2VsX3F1b3RlX3Ntc2cucHJvdG8SBGJu",
-            "ZXQingEKD1BhcmNlbFF1b3RlU01TRxIWCg5yZWNpcGllbnRfbmFtZRgBIAEo",
+            "ZXQiuQEKD1BhcmNlbFF1b3RlU01TRxIWCg5yZWNpcGllbnRfbmFtZRgBIAEo",
             "CRIYChBkZXN0aW5hdGlvbl9uYW1lGAIgASgJEhQKDHdlaWdodF91bml0cxgD",
             "IAEoBRILCgNmZWUYBCABKAMSJAocbGF0ZXN0X2Fycml2YWxfZXBvY2hfc2Vj",
-            "b25kcxgFIAEoAxIQCghub3RlX2ZlZRgGIAEoA0ItChVuZXQuYmVzdGlhLmJu",
-            "ZXQucHJvdG9CFFBhcmNlbFF1b3RlU21zZ1Byb3RvYgZwcm90bzM="));
+            "b25kcxgFIAEoAxIQCghub3RlX2ZlZRgGIAEoAxIZChFmb3J3YXJkX3BhcmNl",
+            "bF9pZBgHIAEoBEItChVuZXQuYmVzdGlhLmJuZXQucHJvdG9CFFBhcmNlbFF1",
+            "b3RlU21zZ1Byb3RvYgZwcm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.ParcelQuoteSMSG), global::Bnet.ParcelQuoteSMSG.Parser, new[]{ "RecipientName", "DestinationName", "WeightUnits", "Fee", "LatestArrivalEpochSeconds", "NoteFee" }, null, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.ParcelQuoteSMSG), global::Bnet.ParcelQuoteSMSG.Parser, new[]{ "RecipientName", "DestinationName", "WeightUnits", "Fee", "LatestArrivalEpochSeconds", "NoteFee", "ForwardParcelId" }, null, null, null, null)
           }));
     }
     #endregion
@@ -84,6 +85,7 @@ namespace Bnet {
       fee_ = other.fee_;
       latestArrivalEpochSeconds_ = other.latestArrivalEpochSeconds_;
       noteFee_ = other.noteFee_;
+      forwardParcelId_ = other.forwardParcelId_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -171,6 +173,21 @@ namespace Bnet {
       }
     }
 
+    /// <summary>Field number for the "forward_parcel_id" field.</summary>
+    public const int ForwardParcelIdFieldNumber = 7;
+    private ulong forwardParcelId_;
+    /// <summary>
+    /// Set when this quotes forwarding that parcel, not a new one.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ulong ForwardParcelId {
+      get { return forwardParcelId_; }
+      set {
+        forwardParcelId_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -192,6 +209,7 @@ namespace Bnet {
       if (Fee != other.Fee) return false;
       if (LatestArrivalEpochSeconds != other.LatestArrivalEpochSeconds) return false;
       if (NoteFee != other.NoteFee) return false;
+      if (ForwardParcelId != other.ForwardParcelId) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -205,6 +223,7 @@ namespace Bnet {
       if (Fee != 0L) hash ^= Fee.GetHashCode();
       if (LatestArrivalEpochSeconds != 0L) hash ^= LatestArrivalEpochSeconds.GetHashCode();
       if (NoteFee != 0L) hash ^= NoteFee.GetHashCode();
+      if (ForwardParcelId != 0UL) hash ^= ForwardParcelId.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -247,6 +266,10 @@ namespace Bnet {
         output.WriteRawTag(48);
         output.WriteInt64(NoteFee);
       }
+      if (ForwardParcelId != 0UL) {
+        output.WriteRawTag(56);
+        output.WriteUInt64(ForwardParcelId);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -281,6 +304,10 @@ namespace Bnet {
         output.WriteRawTag(48);
         output.WriteInt64(NoteFee);
       }
+      if (ForwardParcelId != 0UL) {
+        output.WriteRawTag(56);
+        output.WriteUInt64(ForwardParcelId);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -308,6 +335,9 @@ namespace Bnet {
       }
       if (NoteFee != 0L) {
         size += 1 + pb::CodedOutputStream.ComputeInt64Size(NoteFee);
+      }
+      if (ForwardParcelId != 0UL) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt64Size(ForwardParcelId);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -338,6 +368,9 @@ namespace Bnet {
       }
       if (other.NoteFee != 0L) {
         NoteFee = other.NoteFee;
+      }
+      if (other.ForwardParcelId != 0UL) {
+        ForwardParcelId = other.ForwardParcelId;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -382,6 +415,10 @@ namespace Bnet {
             NoteFee = input.ReadInt64();
             break;
           }
+          case 56: {
+            ForwardParcelId = input.ReadUInt64();
+            break;
+          }
         }
       }
     #endif
@@ -423,6 +460,10 @@ namespace Bnet {
           }
           case 48: {
             NoteFee = input.ReadInt64();
+            break;
+          }
+          case 56: {
+            ForwardParcelId = input.ReadUInt64();
             break;
           }
         }

@@ -1270,6 +1270,9 @@ PARCEL_HERE,Waits here
 PARCEL_WAITS_AT,Waits at %s
 PARCEL_COLLECT,Take all
 PARCEL_TAKE_ONE,Take %s
+PARCEL_FORWARD,Forward here
+PARCEL_FORWARD_TIP,"Have it sent on from where it waits to this office, for a freight fee."
+PARCEL_FORWARD_CONFIRM,"Forward it here for %s gold? It arrives in %s at the latest."
 PARCEL_COLLECT_PAY,Pay %s gold and take all
 PARCEL_COD,Cash on delivery
 PARCEL_COD_TIP,"The recipient pays this price before taking anything. It comes back to you as a post note, less its fee. If they refuse, the parcel comes back for free."
