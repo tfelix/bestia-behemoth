@@ -50,6 +50,7 @@ class BlessingTopicProvider(
         Outcome.BLESSED -> GIVEN_KEY
         Outcome.BLESSED_FOR_FEAST -> GIVEN_FEAST_KEY
         Outcome.ALREADY_TODAY -> ALREADY_KEY
+        Outcome.IN_FAVOUR -> IN_FAVOUR_KEY
         Outcome.NO_GOD -> null
       }
     } ?: return null
@@ -64,6 +65,7 @@ class BlessingTopicProvider(
     const val GIVEN_KEY = "TALK_BLESSING_GIVEN"
     const val GIVEN_FEAST_KEY = "TALK_BLESSING_GIVEN_FEAST"
     const val ALREADY_KEY = "TALK_BLESSING_ALREADY"
+    const val IN_FAVOUR_KEY = "TALK_BLESSING_IN_FAVOUR"
     const val REFUSED_KEY = "TALK_BLESSING_REFUSED"
   }
 }

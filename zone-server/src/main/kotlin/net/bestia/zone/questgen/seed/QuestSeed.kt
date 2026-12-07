@@ -64,6 +64,9 @@ data class QuestSeed(
 
     /** A world boss at large, in its lair or freed from its seal. Whoever brings it down ends the race. */
     SLAY_BOSS(isLive = false, endsWithItsCause = true),
+
+    /** A temple whose stock of its god's favoured good runs low. The subject is the temple's town. */
+    TEMPLE_NEED,
   }
 
   enum class Uniqueness {

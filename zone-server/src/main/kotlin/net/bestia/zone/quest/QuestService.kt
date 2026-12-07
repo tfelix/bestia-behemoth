@@ -455,6 +455,12 @@ class QuestService(
       ?.let { QuestView.posted(it, taken = it.assigned && entries.findAllByQuestId(it.id).isNotEmpty()) }
   }
 
+  /** The masters who counted any work towards a shared objective of [questId]. */
+  @Transactional(readOnly = true)
+  fun contributorsOf(questId: Long): Set<Long> {
+    return entries.findAllByQuestId(questId).filter { entry -> entry.counts.any { it > 0 } }.map { it.masterId }.toSet()
+  }
+
   /** The masters whose logs show the quest: everyone who accepted it, and its poster. */
   @Transactional(readOnly = true)
   fun holdersOf(questId: Long): Set<Long> {

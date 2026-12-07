@@ -77,6 +77,25 @@ class QuestRewards(
     world.post { payTheTown(this, masterEntityId, masterId, home) }
   }
 
+  /**
+   * A temple pays each master as they hand in, by their share: the whole request is worth one quest's experience,
+   * and so many units given in all are worth a point of honor in the town. On the tick.
+   */
+  fun payTempleShare(world: World, masterEntityId: EntityId, masterId: Long, plan: QuestPlan, share: TempleShare) {
+    val name = world.get(masterEntityId, Master::class)?.name ?: return
+    val exp = (expFor(plan).toLong() * share.given / share.required).toInt().coerceAtLeast(1)
+    payout.pay(world, masterEntityId, masterEntityId, exp)
+
+    val perHonor = config.templeUnitsPerHonor
+    val honorEarned = (share.givenBefore + share.given) / perHonor - share.givenBefore / perHonor
+    if (honorEarned > 0) {
+      honor.changeSettlement(masterId, name, plan.seed.subject.index, honorEarned)
+    }
+  }
+
+  /** What one master handed in to a temple request just now, and before, of the [required] units in all. */
+  data class TempleShare(val given: Int, val givenBefore: Int, val required: Int)
+
   fun expFor(plan: QuestPlan): Int {
     return fightingTime.expFor(plan.suggestedLevel, config.expFightingSeconds, config.expMaxLevelShare)
   }

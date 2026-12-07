@@ -111,6 +111,17 @@ class QuestDirectorTest {
   }
 
   @Test
+  fun `a temple asks on the boards outside its town's budget`() {
+    val relic = planned(artifact = 1, giverIn(HALE, household = 1), score = 1.4)
+    val temple = StoredQuestPlan(templeNeedPlan(town = HALE, good = 7, amount = 60)).also { stored += it }
+
+    director.run()
+
+    assertEquals(State.OFFERED, relic.state)
+    assertEquals(State.OFFERED to BOARD_QUEST, temple.state to temple.questId)
+  }
+
+  @Test
   fun `a town offers its best plan and keeps the rest for later`() {
     val good = planned(artifact = 1, giverIn(HALE, household = 1), score = 0.9)
     val better = planned(artifact = 2, giverIn(HALE, household = 2), score = 1.4)

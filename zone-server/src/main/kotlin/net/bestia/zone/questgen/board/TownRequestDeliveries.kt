@@ -20,6 +20,7 @@ import net.bestia.zone.persistence.afterCommit
 import net.bestia.zone.quest.QuestService
 import net.bestia.zone.quest.QuestStatus
 import net.bestia.zone.quest.QuestView
+import net.bestia.zone.questgen.ending.QuestRewards.TempleShare
 import net.bestia.zone.questgen.offer.QuestOffers
 import net.bestia.zone.questgen.persistence.StoredQuestPlan
 import net.bestia.zone.questgen.persistence.StoredQuestPlanRepository
@@ -30,7 +31,8 @@ import org.springframework.transaction.annotation.Transactional
 /**
  * Takes the goods a town asked for, and the town pays from its own purse, so no coin is minted. What the goods
  * do depends on why the town asked: goods it lacked go into its stock, and material to rebuild raises its
- * destroyed buildings again once all of it is there. Off the tick.
+ * destroyed buildings again once all of it is there, and goods for a temple go to its priests, whose god then favours
+ * everyone who helped. Off the tick.
  */
 @Service
 class TownRequestDeliveries(
@@ -44,6 +46,7 @@ class TownRequestDeliveries(
   private val damage: DamageSeeds,
   private val restoration: PropRestoration,
   private val capacity: SettlementDamage,
+  private val templeRequests: TempleWork,
 ) : TownDeliveries {
 
   @Transactional
@@ -75,9 +78,13 @@ class TownRequestDeliveries(
 
     val pay = (quest.rewards.firstOrNull()?.amount ?: 0) * given
     val rebuilds = complete && stored.plan.seed.kind == QuestSeed.Kind.TOWN_DAMAGE
+    val forTemple = stored.plan.seed.kind == QuestSeed.Kind.TEMPLE_NEED
+    if (forTemple) {
+      templeRequests.record(stored, visit.masterId, visit.masterEntityId, TempleShare(given, wanted.yours, wanted.required), complete)
+    }
     afterCommit {
       world.post {
-        settleOnTick(this, visit, town, itemId, given, pay)
+        settleOnTick(this, visit, town, itemId, given, pay, intoMarket = !forTemple)
         if (rebuilds) {
           rebuild(town)
         }
@@ -96,11 +103,14 @@ class TownRequestDeliveries(
     LOG.info { "Settlement $town rebuilt $raised buildings" }
   }
 
-  /** The live bag follows the database, and the town pays what it can. Goods it lacked go into its stock. */
-  private fun settleOnTick(world: World, visit: BoardVisit, town: Int, itemId: Long, units: Int, pay: Long) {
+  /**
+   * The live bag follows the database, and the town pays what it can. Goods it lacked go into its stock; goods for
+   * its temple do not reach its market.
+   */
+  private fun settleOnTick(world: World, visit: BoardVisit, town: Int, itemId: Long, units: Int, pay: Long, intoMarket: Boolean) {
     world.get(visit.masterEntityId, Inventory::class)?.takeAcrossPiles(itemId, units)
 
-    val commodity = commodityItems.commodityOf(itemId)
+    val commodity = commodityItems.commodityOf(itemId)?.takeIf { intoMarket }
     val paid = if (commodity == null) economy.payFor(town, pay) else economy.takeDelivery(town, commodity.id, units, pay)
     val coinId = commodityItems.coinItemId() ?: return
     if (paid > 0) {

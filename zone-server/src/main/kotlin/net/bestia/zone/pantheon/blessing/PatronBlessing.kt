@@ -34,6 +34,13 @@ abstract class PatronBlessing : StatusEffectScript {
     const val EVERYDAY_LEVEL = 1
     const val FEAST_LEVEL = 2
 
+    /**
+     * A god's favour is the feast's blessing for a whole day. Its higher potency keeps a priest's everyday blessing
+     * from replacing or shortening it.
+     */
+    const val FAVOUR_LEVEL = FEAST_LEVEL
+    const val FAVOUR_POTENCY = 1
+
     private const val EVERYDAY_SECONDS = 3_600.0
     private const val FEAST_SECONDS = 3 * 3_600.0
   }

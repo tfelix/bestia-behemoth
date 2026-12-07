@@ -25,7 +25,9 @@ import net.bestia.zone.quest.QuestReward
 import net.bestia.zone.quest.QuestService
 import net.bestia.zone.quest.QuestStatus
 import net.bestia.zone.quest.QuestView
+import net.bestia.zone.questgen.board.TempleWork
 import net.bestia.zone.questgen.board.TownRequestDeliveries
+import net.bestia.zone.questgen.ending.QuestRewards.TempleShare
 import net.bestia.zone.prop.PropRestoration
 import net.bestia.zone.questgen.offer.QuestOffers
 import net.bestia.zone.questgen.seed.DamageSeeds
@@ -76,7 +78,33 @@ class TownRequestDeliveriesTest {
   private val restoration = mockk<PropRestoration> { every { restore(any()) } returns true }
   private val capacity = mockk<SettlementDamage>(relaxed = true)
 
-  private val deliveries = TownRequestDeliveries(plans, quests, inventory, commodityItems, economy, view, offers, damage, restoration, capacity)
+  private val temples = mockk<TempleWork>(relaxed = true)
+
+  private val deliveries = TownRequestDeliveries(
+    plans, quests, inventory, commodityItems, economy, view, offers, damage, restoration, capacity, temples,
+  )
+
+  @Test
+  fun `goods for the temple go to its priests, paid from the purse and not into the market`() {
+    val forTheTemple = StoredQuestPlan(stored.plan.copy(seed = stored.plan.seed.copy(kind = QuestSeed.Kind.TEMPLE_NEED)))
+      .apply { state = StoredQuestPlan.State.RUNNING }
+    every { plans.findByQuestId(QUEST) } returns forTheTemple
+    every { economy.payFor(HALE, any()) } answers { secondArg() }
+
+    every { quests.viewFor(MASTER, QUEST) } returns questView(progress = 40, status = QuestStatus.COMPLETED)
+    assertNull(deliveries.handIn(visit(TOWN_NAME), questView(10, QuestStatus.OPEN, yours = 4), 30))
+
+    verify { economy.payFor(HALE, 360) }
+    verify(exactly = 0) { economy.takeDelivery(any(), any(), any(), any()) }
+    verify { temples.record(forTheTemple, MASTER, master, TempleShare(given = 30, givenBefore = 4, required = 40), complete = true) }
+  }
+
+  @Test
+  fun `a town's own stock is no temple`() {
+    handIn(amount = 10, at = TOWN_NAME)
+
+    verify(exactly = 0) { temples.record(any(), any(), any(), any(), any()) }
+  }
 
   @Test
   fun `material to rebuild is paid from the purse, and the last unit raises the buildings again`() {
@@ -141,8 +169,8 @@ class TownRequestDeliveriesTest {
     return BoardVisit(accountId = 1, masterId = MASTER, masterEntityId = master, masterName = "Ayla", boardEntityId = 99, placeName = at)
   }
 
-  private fun questView(progress: Int, status: QuestStatus, item: Long = IRON): QuestView {
-    val wanted = QuestView.Objective(ObjectiveKind.DELIVER_ITEM, ObjectiveScope.SHARED, item, null, null, required = 40, progress = progress, yours = 0)
+  private fun questView(progress: Int, status: QuestStatus, item: Long = IRON, yours: Int = 0): QuestView {
+    val wanted = QuestView.Objective(ObjectiveKind.DELIVER_ITEM, ObjectiveScope.SHARED, item, null, null, required = 40, progress = progress, yours = yours)
 
     return QuestView(
       QUEST, QuestOrigin.TOWN, status, QuestView.Role.ACCEPTED, TextRef("QUESTGEN_TOWN_SHORTAGE_TITLE"), 10, Instant.MAX, TOWN_NAME,
