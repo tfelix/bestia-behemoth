@@ -1,6 +1,5 @@
 package net.bestia.zone.auction
 
-import net.bestia.zone.skill.BasicSkillGate
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.bnet.proto.OperationErrorProto.OpError
 import net.bestia.zone.account.persistence.MasterRepository
@@ -8,14 +7,15 @@ import net.bestia.zone.account.persistence.findByIdOrThrow
 import net.bestia.zone.auction.persistence.AuctionListing
 import net.bestia.zone.auction.persistence.AuctionListingRepository
 import net.bestia.zone.auction.persistence.PlayerAuctionHouseRepository
-import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.economy.CommodityItems
 import net.bestia.zone.economy.WorldReserve
+import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.entity.GameMetrics.CoinSource
 import net.bestia.zone.item.container.InventoryService
 import net.bestia.zone.item.container.ReservedItem
 import net.bestia.zone.item.ecs.Equipment
 import net.bestia.zone.item.ecs.Inventory
+import net.bestia.zone.item.ecs.ItemOwner
 import net.bestia.zone.item.ecs.ItemTemplateRegistry
 import net.bestia.zone.item.ecs.grantToLive
 import net.bestia.zone.item.ecs.takeFromLive
@@ -26,7 +26,10 @@ import net.bestia.zone.message.OperationErrorSMSG
 import net.bestia.zone.message.OutMessageProcessor
 import net.bestia.zone.postal.parcel.ParcelService
 import net.bestia.zone.session.ConnectionInfoService
+import net.bestia.zone.skill.BasicSkillGate
 import net.bestia.zone.util.AccountId
+import net.bestia.zone.util.EntityId
+import net.bestia.zone.util.PlayerBestiaId
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.scheduling.annotation.Scheduled
@@ -67,15 +70,15 @@ class AuctionService(
   fun list(accountId: AccountId, houseEntityId: Long, playerItemId: Long, amount: Int, terms: ListingTerms) {
     if (basicSkill?.mayUseTradePosts(accountId) == false) return deny(accountId, OpError.BASIC_SKILL_TRADE_POST_LOCKED)
     val price = terms.price
-    val masterId = connectionInfoService.getMasterId(accountId)
-    val masterEntityId = connectionInfoService.getSelectedMasterEntityId(accountId)
+    val actor = actorOf(accountId)
+    val masterId = actor.masterId
     val at = openHouseInReach(accountId, houseEntityId) ?: return
     val coinId = commodityItems.coinItemId() ?: return deny(accountId, OpError.REQUEST_REFUSED)
 
     // A client only offers what these allow, so a refusal here is a hand-made packet.
     val held = world.read {
-      val worn = get(masterEntityId, Equipment::class)
-      get(masterEntityId, Inventory::class)?.byPlayerItemId(playerItemId)
+      val worn = get(actor.entityId, Equipment::class)
+      get(actor.entityId, Inventory::class)?.byPlayerItemId(playerItemId)
         ?.takeUnless { it.equipped || worn?.isWorn(it.uniqueId) == true }
     }
     val isPossible = held != null && held.itemId != coinId && amount in 1..held.amount && price in 1..MAX_PRICE && terms.isValid
@@ -95,7 +98,7 @@ class AuctionService(
     val ownerFee = AuctionFees.ownerFee(price, (at as? AuctionHouses.At.Player)?.house?.feePercent ?: 0)
     val fee = listingFee + ownerFee
     val listed = transactions.execute { status ->
-      escrow(masterId, held, amount, terms, fee, coinId, at).also { if (it is Refused) status.setRollbackOnly() }
+      escrow(actor, held, amount, terms, fee, coinId, at).also { if (it is Refused) status.setRollbackOnly() }
     }
 
     if (listed !is Listed) {
@@ -103,10 +106,10 @@ class AuctionService(
     }
 
     // Past the commit. A live inventory that disagrees is corrected by the next login; the database decided.
-    if (!world.takeFromLive(masterEntityId, listed.goods)) {
+    if (!world.takeFromLive(actor.entityId, listed.goods)) {
       LOG.warn { "Master $masterId listed item ${held.itemId} that its live inventory does not hold" }
     }
-    world.takeFromLive(masterEntityId, ReservedItem.stack(coinId, fee.toInt(), weight = 0))
+    world.takeFromLive(actor.entityId, ReservedItem.stack(coinId, fee.toInt(), weight = 0))
     val toReserve = fee - AuctionFees.tillShare(ownerFee)
     world.read { reserve.charge(-toReserve.toDouble(), CoinSource.AUCTION_FEE) }
 
@@ -115,21 +118,20 @@ class AuctionService(
 
   fun buy(accountId: AccountId, houseEntityId: Long, listingId: Long) {
     if (basicSkill?.mayUseTradePosts(accountId) == false) return deny(accountId, OpError.BASIC_SKILL_TRADE_POST_LOCKED)
-    val buyerId = connectionInfoService.getMasterId(accountId)
+    val buyer = actorOf(accountId)
     val at = openHouseInReach(accountId, houseEntityId) ?: return
     val coinId = commodityItems.coinItemId() ?: return deny(accountId, OpError.REQUEST_REFUSED)
 
     val bought = transactions.execute { status ->
-      purchase(buyerId, listingId, coinId, at).also { if (it is Refused) status.setRollbackOnly() }
+      purchase(buyer, listingId, coinId, at).also { if (it is Refused) status.setRollbackOnly() }
     }
 
     if (bought !is Bought) {
       return deny(accountId, (bought as? Refused)?.code ?: OpError.REQUEST_REFUSED)
     }
 
-    val buyerEntityId = connectionInfoService.getSelectedMasterEntityId(accountId)
-    world.grantToLive(buyerEntityId, bought.handedOver)
-    world.takeFromLive(buyerEntityId, ReservedItem.stack(coinId, bought.price.toInt(), weight = 0))
+    world.grantToLive(buyer.entityId, bought.handedOver)
+    world.takeFromLive(buyer.entityId, ReservedItem.stack(coinId, bought.price.toInt(), weight = 0))
 
     val goods = bought.goods
     outMessageProcessor.sendToPlayer(accountId, AuctionPurchasedSMSG(listingId, goods.itemId, goods.amount, bought.waitingAt))
@@ -137,7 +139,8 @@ class AuctionService(
 
   /** The goods come back; the fee does not, as the docs say of any listing that did not sell. */
   fun takeDown(accountId: AccountId, houseEntityId: Long, listingId: Long) {
-    val sellerId = connectionInfoService.getMasterId(accountId)
+    val seller = actorOf(accountId)
+    val sellerId = seller.masterId
     val at = houseInReach(accountId, houseEntityId) ?: return deny(accountId, OpError.AUCTION_OUT_OF_RANGE)
 
     val outcome = transactions.execute {
@@ -147,7 +150,7 @@ class AuctionService(
       val shown = ReservedItem.of(listing.container.slots.single(), listing.itemLevel)
       // At the house it was put up at, the goods are handed back; anywhere else that shows it, they go home by post.
       val handedBack = if (listing.houseStructureId == (at as? AuctionHouses.At.Player)?.house?.structureId) {
-        inventoryService.moveFromEscrow(listing.container, sellerId)
+        inventoryService.moveFromEscrow(listing.container, sellerId, seller.playerBestiaId)
       } else {
         parcels.postInstant(sellerId, SENDER_NAME) { inventoryService.moveBetweenEscrows(listing.container, it) }
         emptyList()
@@ -157,7 +160,7 @@ class AuctionService(
     }
     if (outcome !is Bought) return deny(accountId, (outcome as? Refused)?.code ?: OpError.REQUEST_REFUSED)
 
-    world.grantToLive(connectionInfoService.getSelectedMasterEntityId(accountId), outcome.handedOver)
+    world.grantToLive(seller.entityId, outcome.handedOver)
 
     search(accountId, AuctionQuery(houseEntityId, null, 0, 0, emptyList(), mine = true, page = 0))
   }
@@ -196,18 +199,21 @@ class AuctionService(
   }
 
   private fun escrow(
-    masterId: Long, held: Inventory.Item, amount: Int, terms: ListingTerms, fee: Long, coinId: Long, at: AuctionHouses.At,
+    seller: Actor, held: Inventory.Item, amount: Int, terms: ListingTerms, fee: Long, coinId: Long, at: AuctionHouses.At,
   ): Outcome {
+    val masterId = seller.masterId
     val price = terms.price
     val itemId = held.itemId
     val item = itemRepository.findByIdOrNull(itemId) ?: return Refused(OpError.REQUEST_REFUSED)
 
-    if (!inventoryService.consumeAll(masterId, listOf(coinId to fee.toInt()))) {
+    if (!inventoryService.consumeAll(masterId, listOf(coinId to fee.toInt()), seller.playerBestiaId)) {
       return Refused(OpError.AUCTION_CANNOT_AFFORD_FEE)
     }
 
     val container = ItemContainer(ItemContainer.Type.STORAGE)
-    val goods = inventoryService.moveToEscrow(masterId, itemId, held.uniqueId, amount, container, held.provenance)
+    val goods = inventoryService.moveToEscrow(
+      masterId, itemId, held.uniqueId, amount, container, held.provenance, seller.playerBestiaId,
+    )
       ?: return Refused(OpError.REQUEST_REFUSED)
 
     listings.save(
@@ -242,23 +248,24 @@ class AuctionService(
    * back to its bidder by post. A bid of the buyout ends the auction there and then.
    */
   fun bid(accountId: AccountId, houseEntityId: Long, listingId: Long, amount: Long) {
-    val bidderId = connectionInfoService.getMasterId(accountId)
+    val bidder = actorOf(accountId)
     val at = openHouseInReach(accountId, houseEntityId) ?: return
     val coinId = commodityItems.coinItemId() ?: return deny(accountId, OpError.REQUEST_REFUSED)
 
     val outcome = transactions.execute { status ->
-      placeBid(bidderId, listingId, amount, coinId, at).also { if (it is Refused) status.setRollbackOnly() }
+      placeBid(bidder, listingId, amount, coinId, at).also { if (it is Refused) status.setRollbackOnly() }
     }
     if (outcome !is BidPlaced) {
       deny(accountId, (outcome as? Refused)?.code ?: OpError.REQUEST_REFUSED)
       return search(accountId, AuctionQuery(houseEntityId, null, 0, 0, emptyList(), mine = false, page = 0))
     }
 
-    world.takeFromLive(connectionInfoService.getSelectedMasterEntityId(accountId), ReservedItem.stack(coinId, outcome.paid.toInt(), weight = 0))
+    world.takeFromLive(bidder.entityId, ReservedItem.stack(coinId, outcome.paid.toInt(), weight = 0))
     search(accountId, AuctionQuery(houseEntityId, null, 0, 0, emptyList(), mine = false, page = 0))
   }
 
-  private fun placeBid(bidderId: Long, listingId: Long, amount: Long, coinId: Long, at: AuctionHouses.At): Outcome {
+  private fun placeBid(bidder: Actor, listingId: Long, amount: Long, coinId: Long, at: AuctionHouses.At): Outcome {
+    val bidderId = bidder.masterId
     val listing = listings.findLockedById(listingId)
       ?.takeIf { it.isAuction && shownAt(at).shows(it) && it.expiresAt.isAfter(clock.instant()) }
       ?: return Refused(OpError.AUCTION_LISTING_GONE)
@@ -267,7 +274,7 @@ class AuctionService(
     val bid = listing.buyout?.let { minOf(amount, it) } ?: amount
     if (bid < listing.nextMinBid || bid > MAX_PRICE) return Refused(OpError.AUCTION_BID_TOO_LOW)
 
-    if (!inventoryService.consumeAll(bidderId, listOf(coinId to bid.toInt()))) {
+    if (!inventoryService.consumeAll(bidderId, listOf(coinId to bid.toInt()), bidder.playerBestiaId)) {
       return Refused(OpError.AUCTION_CANNOT_AFFORD)
     }
 
@@ -328,7 +335,8 @@ class AuctionService(
   }
 
   /** The seller is paid by post: they are rarely standing at a house when somebody buys. */
-  private fun purchase(buyerId: Long, listingId: Long, coinId: Long, at: AuctionHouses.At): Outcome {
+  private fun purchase(buyer: Actor, listingId: Long, coinId: Long, at: AuctionHouses.At): Outcome {
+    val buyerId = buyer.masterId
     val listing = listings.findLockedById(listingId)
       ?.takeIf { shownAt(at).shows(it) }
       ?: return Refused(OpError.AUCTION_LISTING_GONE)
@@ -337,7 +345,7 @@ class AuctionService(
       return Refused(OpError.REQUEST_REFUSED)
     }
 
-    if (!inventoryService.consumeAll(buyerId, listOf(coinId to listing.price.toInt()))) {
+    if (!inventoryService.consumeAll(buyerId, listOf(coinId to listing.price.toInt()), buyer.playerBestiaId)) {
       return Refused(OpError.AUCTION_CANNOT_AFFORD)
     }
 
@@ -348,7 +356,7 @@ class AuctionService(
       pickups.hold(listing.container, buyerId, listing.sellerMasterId, origin!!, listing.townName)
       emptyList()
     } else {
-      inventoryService.moveFromEscrow(listing.container, buyerId)
+      inventoryService.moveFromEscrow(listing.container, buyerId, buyer.playerBestiaId)
     }
 
     val coin = itemRepository.findByIdOrNull(coinId) ?: return Refused(OpError.REQUEST_REFUSED)
@@ -372,6 +380,16 @@ class AuctionService(
         null
       },
     )
+  }
+
+  /** Who stands at the house: the master, or the bestia it drives. Only that one's bag pays and receives. */
+  data class Actor(val masterId: Long, val playerBestiaId: PlayerBestiaId?, val entityId: EntityId)
+
+  private fun actorOf(accountId: AccountId): Actor {
+    val actorId = connectionInfoService.getActiveEntityId(accountId)
+    val owner = world.read { ItemOwner.of(this, actorId) }
+
+    return Actor(owner?.masterId ?: connectionInfoService.getMasterId(accountId), owner?.playerBestiaId, actorId)
   }
 
   private fun houseInReach(accountId: AccountId, houseEntityId: Long): AuctionHouses.At? {
