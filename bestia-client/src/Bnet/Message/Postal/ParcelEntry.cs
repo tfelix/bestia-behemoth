@@ -18,6 +18,9 @@ namespace BestiaBehemothClient.Bnet.Message.Postal
 
     /// <summary>On its way back to its sender.</summary>
     [Export] public bool Returning { get; set; }
+
+    /// <summary>A master's parcel on its first way; the post's own mail cannot be refused.</summary>
+    [Export] public bool Refusable { get; set; }
     [Export] public Godot.Collections.Array<ParcelGoodsEntry> Goods { get; set; } = [];
 
     public static ParcelEntry FromProto(global::Bnet.Parcel proto)
@@ -37,6 +40,7 @@ namespace BestiaBehemothClient.Bnet.Message.Postal
         Arrived = proto.Arrived,
         CollectableHere = proto.CollectableHere,
         Returning = proto.Returning,
+        Refusable = proto.Refusable,
         Goods = goods
       };
     }

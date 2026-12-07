@@ -156,7 +156,7 @@ func _parcel_row(parcel: ParcelEntry) -> Control:
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(text)
 
-	if not parcel.Returning:
+	if parcel.Refusable:
 		var refuse := Button.new()
 		refuse.text = tr("PARCEL_REFUSE")
 		refuse.pressed.connect(func() -> void: ConnectionManager.refuse_parcel(_postmaster_id, parcel.ParcelId))

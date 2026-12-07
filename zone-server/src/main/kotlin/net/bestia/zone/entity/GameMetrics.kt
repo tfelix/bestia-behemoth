@@ -56,6 +56,9 @@ class GameMetrics(private val registry: MeterRegistry = SimpleMeterRegistry()) {
     /** The freight fee of a parcel. */
     FREIGHT,
 
+    /** The coins in mail nobody collected in time. */
+    MAIL_LOST,
+
     /** A courier's share of the freight fees of the parcels it delivered, paid back out of the reserve. */
     COURIER,
 
