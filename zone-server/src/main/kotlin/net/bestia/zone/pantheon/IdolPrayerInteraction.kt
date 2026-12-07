@@ -33,6 +33,7 @@ class IdolPrayerInteraction(
   private val blessings: PatronBlessings,
   private val masters: MasterEntityResolver,
   private val out: OutMessageProcessor,
+  private val furnishings: TempleFurnishings,
   private val deedObservers: List<DeedObserver>,
 ) : PropInteraction {
 
@@ -53,8 +54,9 @@ class IdolPrayerInteraction(
       Outcome.IN_FAVOUR -> IN_FAVOUR_KEY
       Outcome.NO_GOD -> return null
     }
-    // A prayer in a town's temple is a step of some quests, such as the blessing a house's heir asks for.
-    town?.let { prayed -> deedObservers.forEach { it.onDeed(world, DeedFact(actorId, DeedFact.Deed.EXAMINED, WorldTarget.idol(prayed))) } }
+    // A prayer is a step of some quests: the blessing a house's heir asks for, the sign a hidden cult left.
+    val prayedAt = if (town != null) WorldTarget.idol(town) else furnishings.cultOfSanctuaryAt(pose.position)?.let(WorldTarget::sanctuary)
+    prayedAt?.let { target -> deedObservers.forEach { it.onDeed(world, DeedFact(actorId, DeedFact.Deed.EXAMINED, target)) } }
     out.sendToPlayer(account, ReadableSMSG(propId, TextRef(key, mapOf(SLOT_DOMAIN to TextArg.Token(PatronTexts.DOMAIN_PREFIX + domain.name)))))
 
     return null
