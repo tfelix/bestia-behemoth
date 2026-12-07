@@ -20,6 +20,12 @@ namespace BestiaBehemothClient.Bnet.Message.Map
 
     public List<ChunkStaticEntitiesSMSG.Entry> Pieces { get; private init; } = new();
 
+    /// <summary>A town building to build from its prefab. Global voxel positions; see <c>PrefabCatalogue.Place</c>.</summary>
+    public readonly record struct PrefabPlacement(int PrefabId, int Turns, long OriginX, long OriginY, long FloorZ);
+
+    /// <summary>The standing prefab buildings whose centre is in this column.</summary>
+    public List<PrefabPlacement> Prefabs { get; private init; } = new();
+
     public static ChunkStructuresSMSG FromProto(global::Bnet.ChunkStructuresSMSG proto)
     {
       var pieces = new List<ChunkStaticEntitiesSMSG.Entry>(proto.Pieces.Count);
@@ -28,7 +34,16 @@ namespace BestiaBehemothClient.Bnet.Message.Map
         pieces.Add(EntryOf(proto.Pos, piece));
       }
 
-      return new ChunkStructuresSMSG { Key = new ChunkKey(proto.Pos.X, proto.Pos.Y, proto.Pos.Z), Pieces = pieces };
+      var prefabs = new List<PrefabPlacement>(proto.Prefabs.Count);
+      foreach (var prefab in proto.Prefabs)
+      {
+        prefabs.Add(new PrefabPlacement((int)prefab.PrefabId, (int)prefab.Turns, prefab.OriginX, prefab.OriginY, prefab.FloorZ));
+      }
+
+      return new ChunkStructuresSMSG
+      {
+        Key = new ChunkKey(proto.Pos.X, proto.Pos.Y, proto.Pos.Z), Pieces = pieces, Prefabs = prefabs
+      };
     }
 
     /// <summary>One piece as a static entry, its position expanded to world voxels like the static batch does.</summary>
@@ -49,6 +64,6 @@ namespace BestiaBehemothClient.Bnet.Message.Map
       };
     }
 
-    public override string ToString() => $"ChunkStructuresSMSG({Key}, {Pieces.Count} pieces)";
+    public override string ToString() => $"ChunkStructuresSMSG({Key}, {Pieces.Count} pieces, {Prefabs.Count} prefabs)";
   }
 }

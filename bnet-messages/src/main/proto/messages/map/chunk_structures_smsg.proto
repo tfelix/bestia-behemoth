@@ -39,12 +39,32 @@ message StructurePiece {
 }
 
 /**
- * Every building piece whose origin lies in one chunk column. Follows the chunk payload like
- * `ChunkStaticEntitiesSMSG` and replaces the column's pieces outright, so a re-send is harmless.
+ * A town building the world set down from a prefab. The client expands it from its own copy of the prefabs
+ * (`prefabs.json`): every piece turned by `turns` about the cell (`origin_x`, `origin_y`), standing at `floor_z`.
+ */
+message PrefabInstance {
+  uint32 prefab_id = 1;
+
+  /** Quarter turns, `0..3`, the pieces' own rule: one turn takes x+ to y-. */
+  uint32 turns = 2;
+
+  /** Global voxel cell the prefab's own cell (0, 0) lands in. */
+  sint32 origin_x = 3;
+  sint32 origin_y = 4;
+
+  /** Global voxel z its ground floor stands in. */
+  sint32 floor_z = 5;
+}
+
+/**
+ * Every building piece whose origin lies in one chunk column, and every standing prefab building whose centre does.
+ * Follows the chunk payload like `ChunkStaticEntitiesSMSG` and replaces the column's pieces outright, so a re-send
+ * is harmless.
  */
 message ChunkStructuresSMSG {
   ChunkPos pos = 1;
   repeated StructurePiece pieces = 2;
+  repeated PrefabInstance prefabs = 3;
 }
 
 /** What changed in one column's pieces this tick. */
