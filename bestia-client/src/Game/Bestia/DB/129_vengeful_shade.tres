@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="BestiaResource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://Game/Bestia/bestia_resource.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+bestia_id = 129
+name_key = "BESTIA_VENGEFUL_SHADE"
+description_key = "BESTIA_VENGEFUL_SHADE_DESC"
+kind = "UNDEAD"
+equip_slots = 0
+armor_types = 0
+non_combatant = false
+habitat = ""
+in_compendium = false
+temperament = "HOSTILE"
+placeholder_shape = 1
+placeholder_colour = Color(0.4, 0.45, 0.55, 1)
+placeholder_scale = 1.2
+placeholder_glow = 0.7
+level_min = 1
+level_max = 99
+loot_item_ids = PackedInt32Array(107, 110)
+loot_chances = PackedInt32Array(8000, 3000)
+size = "MEDIUM"
+weight_kg = 70
+essence_group = ""
+essence_effect = ""
+essence_target = ""
+essence_drawback = ""
+activity_cycle = "CATHEMERAL"
+jobs = ""
+has_comfort_window = false
+comfort_min = 0
+comfort_max = 0
+weather_likes = ""
+weather_dislikes = ""
