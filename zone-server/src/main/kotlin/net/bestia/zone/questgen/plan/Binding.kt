@@ -18,4 +18,6 @@ data class Binding(
   val itemId: Long? = null,
   /** How many of it the step asks for. */
   val amount: Int = 1,
+  /** The species a kill step asks for. */
+  val speciesId: Long? = null,
 )

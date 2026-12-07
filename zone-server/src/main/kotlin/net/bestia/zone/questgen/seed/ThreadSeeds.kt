@@ -4,13 +4,21 @@ import net.bestia.worldgen.core.ThreadKind
 import net.bestia.zone.chronicle.LivingChronicle
 import org.springframework.stereotype.Component
 
-/** The stories the history left open, and the ones play opened since. Only lost artifacts become quests today. */
+/** The stories the history left open, and the ones play opened since: lost artifacts and world bosses at large. */
 @Component
 class ThreadSeeds(private val chronicle: LivingChronicle) : QuestSeedSource {
 
   override fun seeds(): List<QuestSeed> {
-    return chronicle.openThreads()
-      .filter { it.kind == ThreadKind.ARTIFACT_LOST }
-      .map { QuestSeed(QuestSeed.Kind.LOST_RELIC, it.actors.first(), it.actors.drop(1), QuestSeed.Uniqueness.UNIQUE) }
+    return chronicle.openThreads().mapNotNull { thread ->
+      val kind = SEED_KINDS[thread.kind] ?: return@mapNotNull null
+      QuestSeed(kind, thread.actors.first(), thread.actors.drop(1), QuestSeed.Uniqueness.UNIQUE)
+    }
+  }
+
+  private companion object {
+    val SEED_KINDS = mapOf(
+      ThreadKind.ARTIFACT_LOST to QuestSeed.Kind.LOST_RELIC,
+      ThreadKind.BOSS_AT_LARGE to QuestSeed.Kind.SLAY_BOSS,
+    )
   }
 }

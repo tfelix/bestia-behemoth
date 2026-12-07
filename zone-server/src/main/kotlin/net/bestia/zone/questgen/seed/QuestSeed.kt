@@ -61,6 +61,9 @@ data class QuestSeed(
 
     /** A world boss's seal that is cracking now. The subject is the boss. */
     SEAL_CRACKING(endsWithItsCause = true),
+
+    /** A world boss at large, in its lair or freed from its seal. Whoever brings it down ends the race. */
+    SLAY_BOSS(isLive = false, endsWithItsCause = true),
   }
 
   enum class Uniqueness {
