@@ -70,6 +70,23 @@ class DressingStageTest {
   }
 
   @Test
+  fun `a headstone before each barrow names who lies in it`() {
+    val tombs = world.world.features.all().filter { it.kind == FeatureKind.TOMB }.filterIsInstance<PointMarker>()
+      .filter { it.attribute(SiteChannels.FIGURE) >= 0 }
+    val named = fixtures.filter { kindOf(it) == FixtureKind.NAMED_GRAVE }.associateBy { it.attribute(FixtureChannels.FIGURE).toInt() }
+    assertTrue(tombs.isNotEmpty(), "no tomb in the test world")
+
+    val marked = tombs.filter { tomb ->
+      val stone = named[tomb.attribute(SiteChannels.FIGURE).toInt()] ?: return@filter false
+      val gap = stone.position.distanceTo(tomb.position) - tomb.attribute(SiteChannels.RADIUS)
+      assertTrue(gap > 0.0 && gap < 15.0, "the headstone of tomb ${tomb.id} stands ${gap} m from its foot")
+      true
+    }
+    println("tombs with a headstone: ${marked.size} of ${tombs.size}")
+    assertTrue(marked.size * 10 >= tombs.size * 9, "only ${marked.size} of ${tombs.size} tombs have a headstone")
+  }
+
+  @Test
   fun `fallen remains lie on the battlefield or ruin they name`() {
     val sites = world.world.features.all()
       .filter { it.kind == FeatureKind.BATTLEFIELD || it.kind == FeatureKind.RUIN || it.kind == FeatureKind.ASH_RUIN }
