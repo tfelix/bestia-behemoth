@@ -1,6 +1,8 @@
 package net.bestia.zone.questgen
 
 import net.bestia.zone.questgen.persistence.StoredQuestPlanRepository
+import net.bestia.zone.questgen.seed.HeirloomSeeds
+import net.bestia.zone.questgen.seed.QuestSeed
 import net.bestia.zone.questgen.seed.ThreadSeeds
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -23,6 +25,9 @@ class QuestPlanningTest {
   @Autowired
   private lateinit var seeds: ThreadSeeds
 
+  @Autowired
+  private lateinit var heirlooms: HeirloomSeeds
+
   @Test
   fun `a seed is planned once, and a second run changes nothing`() {
     val before = plans.findAll().map { it.id to it.plan }
@@ -35,12 +40,22 @@ class QuestPlanningTest {
 
   @Test
   fun `every lost artifact has a plan or a reason why not`() {
-    val planned = plans.findAll().map { it.plan.seed }.toSet()
-    val unplannable = planning.planNewSeeds().unplannable
+    val planned = plans.findAll().map { it.plan.seed }.filter { it.kind == QuestSeed.Kind.LOST_RELIC }.toSet()
+    val unplannable = planning.planNewSeeds().unplannable.filterKeys { it.kind == QuestSeed.Kind.LOST_RELIC }
 
     assertEquals(seeds.seeds().toSet(), planned + unplannable.keys)
     assertTrue(unplannable.values.all { it.isNotEmpty() }, "a seed without a plan must say what the world is missing")
     println("QUEST CENSUS planned=${planned.size} unplannable=${unplannable.mapKeys { it.key.subject }}")
     plans.findAll().forEach { println("QUEST PLAN ${it.plan.seed.subject} ${it.plan.steps.map { s -> s.pattern }} score=${it.plan.score}") }
+  }
+
+  @Test
+  fun `each family that lost a soldier has its own plan`() {
+    val families = heirlooms.seeds()
+    val planned = plans.findAll().filter { it.plan.seed.kind == QuestSeed.Kind.HEIRLOOM }
+
+    assertTrue(families.isNotEmpty(), "no family in the test world lost anybody")
+    assertEquals(families.map { it.identity }.toSet(), planned.map { it.plan.seed.identity }.toSet())
+    assertEquals(planned.size, planned.map { it.plan.startsAt }.toSet().size, "two plans share one head of family")
   }
 }

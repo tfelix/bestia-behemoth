@@ -38,3 +38,9 @@ motifs:
     goal: told:news
     steps: [hear_news, tell_news]
     title: QUESTGEN_CARRY_NEWS_TITLE
+  heirloom:
+    seed: HEIRLOOM
+    goal: home:heirloom
+    steps: [hear_family, find_heirloom, return_heirloom]
+    title: QUESTGEN_HEIRLOOM_TITLE
+    offer: how {ancestor} fell near {near} and what he carried
