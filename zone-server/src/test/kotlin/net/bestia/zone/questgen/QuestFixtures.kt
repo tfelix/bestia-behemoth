@@ -119,3 +119,40 @@ fun carryNewsPlan(from: Int, to: Int, rumourId: Long, giver: WorldTarget = World
     score = 1.0,
   )
 }
+
+/** A family in [town] that wants back what its soldier, number [order] of [site], carried. */
+fun heirloomPlan(town: Int, site: Int, order: Int, head: WorldTarget = WorldTarget.townsfolk(town * 100L + order)): QuestPlan {
+  val args = mapOf("ancestor" to TextArg.Name("Bram"), "town" to TextArg.Name("Hale"), "near" to TextArg.Name("Hale"))
+  val remains = WorldTarget.remains(site, order)
+
+  return QuestPlan(
+    seed = QuestSeed(
+      QuestSeed.Kind.HEIRLOOM, Actor(ActorType.SETTLEMENT, town), others = listOf(Actor(ActorType.SITE, site)),
+      uniqueness = QuestSeed.Uniqueness.PERSONAL, fallen = QuestSeed.Fallen(site, order),
+    ),
+    motif = "heirloom",
+    title = TextRef("QUESTGEN_HEIRLOOM_TITLE", args),
+    startsAt = head,
+    suggestedLevel = 1,
+    steps = listOf(
+      QuestPlan.Step(
+        "hear_family",
+        QuestObjective(ObjectiveKind.TALK, ObjectiveScope.PERSONAL, 1, target = head, text = TextRef("QUESTGEN_STEP_HEAR_FAMILY", args)),
+      ),
+      QuestPlan.Step(
+        "find_heirloom",
+        QuestObjective(ObjectiveKind.EXAMINE, ObjectiveScope.PERSONAL, 1, stage = 1, target = remains, text = TextRef("QUESTGEN_STEP_FIND_HEIRLOOM", args)),
+      ),
+      QuestPlan.Step(
+        "return_heirloom",
+        QuestObjective(
+          ObjectiveKind.BRING, ObjectiveScope.PERSONAL, 1, stage = 2, itemId = HEIRLOOM_LOCKET, target = head,
+          text = TextRef("QUESTGEN_STEP_RETURN_HEIRLOOM", args),
+        ),
+      ),
+    ),
+    score = 1.0,
+  )
+}
+
+const val HEIRLOOM_LOCKET = 823L
