@@ -8,7 +8,6 @@ import net.bestia.zone.blackboard.BlackboardConfig
 import net.bestia.zone.blackboard.BlackboardRequest
 import net.bestia.zone.blackboard.BoardVisit
 import net.bestia.zone.blackboard.CommissionKind
-import net.bestia.zone.blackboard.RouteDanger
 import net.bestia.zone.blackboard.persistence.BlackboardPosting
 import net.bestia.zone.blackboard.persistence.BlackboardPostingRepository
 import net.bestia.zone.ecs.core.WorldView
@@ -28,6 +27,7 @@ import net.bestia.zone.item.persistence.ItemRepository
 import net.bestia.zone.item.persistence.findByIdentifierOrThrow
 import net.bestia.zone.postal.office.OfficeDeliveries
 import net.bestia.zone.postal.office.PostOffices
+import net.bestia.zone.postal.parcel.RouteDanger
 import net.bestia.zone.quest.ObjectiveKind
 import net.bestia.zone.quest.ObjectiveScope
 import net.bestia.zone.quest.QuestDraft
