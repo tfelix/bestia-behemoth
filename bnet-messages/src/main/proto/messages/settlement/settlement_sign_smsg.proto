@@ -18,4 +18,7 @@ message SettlementSignSMSG {
   uint32 sign_defense = 8;
   // Whether no post office or auction house stands in the sphere, so the founder may tear the sign down.
   bool can_tear_down = 9;
+
+  // VILLAGE, TOWN or CITY, the TownLevel name.
+  string level = 10;
 }

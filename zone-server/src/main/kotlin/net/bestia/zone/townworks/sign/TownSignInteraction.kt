@@ -41,24 +41,32 @@ class TownSignInteraction(
     if (!isInReach(world, actorId, propId)) {
       return OpError.TALK_OUT_OF_RANGE
     }
-    val request = TownSignRequest.parse(args)
-    if (request == null) {
-      LOG.warn { "Entity $actorId sent a town sign request no client builds: $args" }
-      return OpError.REQUEST_REFUSED
-    }
+    val request = TownSignRequest.parse(args) ?: return refuseForged(actorId, args)
 
+    return serve(world, actorId, propId, settlement, names.nameOf(settlement) ?: "", request)
+  }
+
+  /** Gives first when [request] asks it, then shows the works of [settlement]. Also serves a player town's sign. */
+  fun serve(
+    world: World, actorId: EntityId, signId: EntityId, settlement: Int, townName: String, request: TownSignRequest,
+  ): OpError? {
     if (request is TownSignRequest.Donate && !donations.donate(world, actorId, settlement, request.work, request.coins)) {
       // Somebody else may have finished the work a moment before; the window below shows it.
       LOG.debug { "Entity $actorId could not give ${request.coins} to ${request.work} in town $settlement" }
     }
 
     val accountId = world.get(actorId, Account::class)?.accountId ?: return null
-    out.sendToPlayer(accountId, windowFor(world, actorId, propId, settlement))
+    out.sendToPlayer(accountId, windowFor(world, actorId, signId, settlement, townName))
 
     return null
   }
 
-  private fun windowFor(world: World, actorId: EntityId, signId: EntityId, settlement: Int): TownWorksSMSG {
+  fun refuseForged(actorId: EntityId, args: ScriptArgs): OpError {
+    LOG.warn { "Entity $actorId sent a town sign request no client builds: $args" }
+    return OpError.REQUEST_REFUSED
+  }
+
+  private fun windowFor(world: World, actorId: EntityId, signId: EntityId, settlement: Int, townName: String): TownWorksSMSG {
     val terms = config.townWorks
     val masterId = world.get(actorId, Master::class)?.masterId
     val entries = catalogue.offeredIn(settlement).map { work ->
@@ -75,7 +83,7 @@ class TownSignInteraction(
 
     return TownWorksSMSG(
       signEntityId = signId,
-      townName = names.nameOf(settlement) ?: "",
+      townName = townName,
       works = entries,
       minDonation = terms.minDonation,
       coinsPerHonor = terms.coinsPerHonor,
@@ -83,7 +91,7 @@ class TownSignInteraction(
     )
   }
 
-  private fun isInReach(world: World, actorId: EntityId, signId: EntityId): Boolean {
+  fun isInReach(world: World, actorId: EntityId, signId: EntityId): Boolean {
     val actorAt = world.get(actorId, Position::class)?.toVec3L() ?: return false
     val signAt = world.get(signId, Position::class)?.toVec3L() ?: return false
 

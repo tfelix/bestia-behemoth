@@ -746,6 +746,8 @@ enum OpError {
   PARCEL_BAG_FULL = 497;
   // The bag cannot pay a parcel's cash on delivery. Args: the price.
   PARCEL_CANNOT_PAY = 498;
+  // The building needs a bigger town: an auction house or a bestia center needs a Town. The town grows first.
+  TOWN_LEVEL_TOO_LOW = 499;
 }
 
 message OperationError {
