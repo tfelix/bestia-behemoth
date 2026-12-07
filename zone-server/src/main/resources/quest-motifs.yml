@@ -56,3 +56,8 @@ motifs:
     steps: [hear_boss, read_bane_grave, slay_boss]
     title: QUESTGEN_SLAY_BOSS_TITLE
     offer: where {monster} is and what it is weak against
+  temple_need:
+    seed: TEMPLE_NEED
+    goal: stocked:town
+    steps: [deliver_goods]
+    title: QUESTGEN_TEMPLE_NEED_TITLE

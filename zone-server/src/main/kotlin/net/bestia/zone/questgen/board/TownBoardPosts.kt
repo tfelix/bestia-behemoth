@@ -22,6 +22,7 @@ class TownBoardPosts(
   private val worldService: WorldService,
   private val world: WorldView,
   private val config: QuestgenConfig,
+  private val temples: TempleWork,
 ) {
 
   /** Whether the plan is offered on the boards and not by a townsperson. */
@@ -36,6 +37,7 @@ class TownBoardPosts(
     val name = ChronicleNames.placeOf(worldService.generated.world.chronicle, town) ?: return false
     val coinsEach = when (stored.plan.seed.kind) {
       QuestSeed.Kind.TOWN_DAMAGE -> config.repairCoinsEach
+      QuestSeed.Kind.TEMPLE_NEED -> (temples.worthOf(need.itemId) * config.shortagePriceFactor).roundToLong().coerceAtLeast(1)
       else -> marketPriceOf(town, need.itemId)?.let { (it * config.shortagePriceFactor).roundToLong().coerceAtLeast(1) } ?: return false
     }
 

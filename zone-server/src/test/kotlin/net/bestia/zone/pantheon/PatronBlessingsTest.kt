@@ -14,6 +14,7 @@ import net.bestia.zone.identity.ecs.Master
 import net.bestia.zone.pantheon.PatronBlessings.Outcome
 import net.bestia.zone.pantheon.blessing.FortuneBlessing
 import net.bestia.zone.pantheon.blessing.InsightBlessing
+import net.bestia.zone.pantheon.blessing.PatronBlessing
 import net.bestia.zone.pantheon.blessing.ValorBlessing
 import net.bestia.zone.pantheon.blessing.VigorBlessing
 import net.bestia.zone.pantheon.blessing.WardBlessing
@@ -70,6 +71,17 @@ class PatronBlessingsTest {
     feastToday = true
 
     assertEquals(Outcome.BLESSED_FOR_FEAST, blessings.bless(world, master, TOWN))
+    assertEquals(2, levelOf(master, StatusEffectId.VALOR_BLESSING))
+  }
+
+  @Test
+  fun `a master in the god's favour keeps it, and the day's blessing for later`() {
+    val master = master()
+    statusEffects.applyEffect(
+      world, master, StatusEffectId.VALOR_BLESSING, PatronBlessing.FAVOUR_LEVEL, durationSeconds = 86_400.0, potency = PatronBlessing.FAVOUR_POTENCY,
+    )
+
+    assertEquals(Outcome.IN_FAVOUR, blessings.bless(world, master, TOWN))
     assertEquals(2, levelOf(master, StatusEffectId.VALOR_BLESSING))
   }
 
