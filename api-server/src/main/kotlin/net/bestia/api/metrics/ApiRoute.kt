@@ -68,7 +68,7 @@ enum class ApiRoute {
           rest.endsWith("/chat") || rest.endsWith("/chat/whisper") -> CHAT
           rest.endsWith("/orders") -> ORDERS
           rest.contains("/letters") -> LETTERS
-          rest.endsWith("/parcels") -> PARCELS
+          rest.contains("/parcels") -> PARCELS
           rest.contains("/theodolites") -> SURVEYS
           else -> MASTERS
         }
