@@ -1299,6 +1299,8 @@ POST_OFFICE_TAB_ROUTES,Route board
 ROUTE_BOARD_HINT,"Carry sealed parcels to their office before the deadline, and get 60% of the fee. Nobody may open them."
 ROUTE_BOARD_EMPTY,No parcel waits for a courier here.
 ROUTE_TO,To %s
+ROUTE_DANGER,Danger Lv. %d
+ROUTE_DANGER_TIP,The highest level of the wild bestias along the road. You may carry sacks on roads up to 10 levels above your own.
 ROUTE_PARCEL,"%.1f kg, %s gold, deliver within %s"
 ROUTE_TAKE,Take
 ROUTE_TAKE_ALL,Take all
@@ -1956,6 +1958,7 @@ ERROR_FACTION_RIFT_SEED_HELD,The Circle holds this rift seed more strongly than 
 ERROR_FACTION_WARD_TOO_CLOSE,Another ward pillar stands too near.
 ERROR_FACTION_WARD_IN_RIFT,A rift pulls on this land. No ward may stand here.
 ERROR_FACTION_WARD_NOT_FULL,This ward pillar is not full yet.
+ERROR_ROUTE_TOO_DANGEROUS,That road is too dangerous for you. Take an easier route first.
 ERROR_OFFICE_MAX_LEVEL,This post office is at its highest level.
 ERROR_TOWN_LEVEL_TOO_LOW,This needs a bigger settlement. Grow it into a Town first.
 ERROR_PARCEL_CANNOT_PAY,You need %s gold to pay for this parcel on delivery.
