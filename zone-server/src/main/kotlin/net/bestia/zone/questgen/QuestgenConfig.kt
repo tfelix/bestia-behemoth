@@ -97,6 +97,9 @@ data class QuestgenConfig(
   /** How many of the temples nearest it take a temple's good in its name. Each unit counts as one. */
   val templeNeighbours: Int = 3,
 
+  /** What a priest's letter carried to another temple counts as, in units of the good. */
+  val templeLetterUnits: Int = 5,
+
   /** What a town thinks more of a master who brings its artifact home, in honor. */
   val returnHonor: Int = 15,
 
