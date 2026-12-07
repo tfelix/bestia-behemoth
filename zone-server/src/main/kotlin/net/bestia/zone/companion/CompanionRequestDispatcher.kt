@@ -25,6 +25,7 @@ import net.bestia.zone.companion.query.DiaryQueries
 import net.bestia.zone.companion.query.OrdersCommand
 import net.bestia.zone.companion.query.PlaceCommands
 import net.bestia.zone.companion.query.WorkshopCommands
+import net.bestia.zone.companion.query.AuctionCommands
 import net.bestia.zone.companion.query.PostOfficeCommands
 import net.bestia.zone.companion.query.SurveyCommands
 import net.bestia.zone.companion.query.ChartCommands
@@ -58,6 +59,7 @@ class CompanionRequestDispatcher(
   private val letters: LetterCommands,
   private val commissions: CommissionCommands,
   private val postOffice: PostOfficeCommands,
+  private val auctions: AuctionCommands,
   private val surveys: SurveyCommands,
   private val charts: ChartCommands,
   private val texts: TextQueries,
@@ -128,6 +130,8 @@ class CompanionRequestDispatcher(
       is ZoneQuery.Parcels -> postOffice.parcels(id, account, query)
       is ZoneQuery.CollectParcel -> postOffice.collect(id, account, query)
       is ZoneQuery.SendParcel -> postOffice.send(id, account, query)
+      is ZoneQuery.AuctionHouse -> auctions.house(id, account, query)
+      is ZoneQuery.AuctionAct -> auctions.act(id, account, query)
       is ZoneQuery.Theodolites -> surveys.list(id, account, query)
       is ZoneQuery.StartSurvey -> surveys.start(id, account, query)
       is ZoneQuery.SurveyStops -> surveys.stops(id, account, query)

@@ -552,6 +552,41 @@ sealed interface ZoneAnswer {
   /** [refusal] is the game's reason by its OpError name, or null when it was done. */
   data class PostalDone(val refusal: String?) : ZoneAnswer
 
+  /**
+   * A page of the auction house a bestia stands at. [workers] are the master's bestias that stand at one; the rest
+   * is empty until one of them is asked for. [till] is set when the master owns the house.
+   */
+  data class AuctionHouse(
+    val workers: List<Worker>,
+    val houseName: String? = null,
+    val till: Long? = null,
+    val page: Int = 0,
+    val pageCount: Int = 0,
+    val listings: List<Listing> = emptyList(),
+    val bag: List<Parcels.BagLine> = emptyList(),
+  ) : ZoneAnswer {
+    data class Worker(val playerBestiaId: Long, val name: String, val houseName: String)
+
+    /** [bid] is null for a fixed price. */
+    data class Listing(
+      val listingId: Long,
+      val item: String,
+      val amount: Int,
+      val itemLevel: Int,
+      val price: Long,
+      val sellerName: String,
+      val townName: String,
+      val expiresAtEpochMs: Long,
+      val bid: Bid?,
+    )
+
+    /** Zero is "none" for [current] and [buyout]; [leading] is the master's own bid. */
+    data class Bid(val current: Long, val nextMin: Long, val buyout: Long, val leading: Boolean)
+  }
+
+  /** [refusal] is the game's reason by its OpError name, or null when it was done. */
+  data class AuctionDone(val refusal: String?) : ZoneAnswer
+
   /** A master's theodolites. [radiusKm] is set while one surveys or its chart waits to be collected. */
   data class Theodolites(val theodolites: List<Theodolite>) : ZoneAnswer {
     /** [state] is IDLE, SURVEYING or READY; [remainingSeconds] is the work a SURVEYING one still needs. */
