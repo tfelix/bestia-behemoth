@@ -100,6 +100,11 @@ data class QuestgenConfig(
   /** What a priest's letter carried to another temple counts as, in units of the good. */
   val templeLetterUnits: Int = 5,
 
+  /** What raising a ruin's fallen idol takes: so much of this stone, and so much of its god's good. */
+  val idolStoneItem: String = "cut_stone",
+  val idolStoneUnits: Int = 20,
+  val idolGoodsUnits: Int = 20,
+
   /** What a town thinks more of a master who brings its artifact home, in honor. */
   val returnHonor: Int = 15,
 

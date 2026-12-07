@@ -77,6 +77,8 @@ class GeneratedQuestWorld(
       BindSlot.NEWS_LISTENER -> return listOfNotNull(newsListenerOf(seed))
       BindSlot.FAMILY_HEAD -> return listOfNotNull(familyHeadOf(seed))
       BindSlot.FALLEN_REMAINS -> return listOfNotNull(remainsOf(seed))
+      BindSlot.IDOL_STONE -> return listOfNotNull(idolMaterialOf(seed, STONE))
+      BindSlot.IDOL_GOODS -> return listOfNotNull(idolMaterialOf(seed, GOODS))
       else -> {}
     }
     if (seed.subject.type == ActorType.MONSTER) {
@@ -146,6 +148,21 @@ class GeneratedQuestWorld(
     val at = standingTowns()[to] ?: return null
 
     return Binding(WorldTarget.settlement(to), at, namedPlace(ARG_TO, to))
+  }
+
+  /** The fallen idol of the seed's ruin, where everything raising it takes is laid down. */
+  private fun idolMaterialOf(seed: QuestSeed, index: Int): Binding? {
+    val material = seed.materials.getOrNull(index) ?: return null
+    val ruin = seed.subject.takeIf { seed.kind == QuestSeed.Kind.IDOL_RESTORE }?.index ?: return null
+    val at = landmarks().townPositions[ruin] ?: return null
+
+    return Binding(
+      target = WorldTarget.settlement(ruin),
+      at = at,
+      args = namedPlace(ARG_RUIN, ruin) + namedPlace(ARG_TOWN, seed.askingTown),
+      itemId = material.itemId,
+      amount = material.amount,
+    )
   }
 
   /** The town of a seed about goods, and what it lacks. */
@@ -427,6 +444,11 @@ class GeneratedQuestWorld(
     const val ARG_MONSTER = "monster"
     const val ARG_HERO = "hero"
     const val ARG_HOUSE = "house"
+    const val ARG_RUIN = "ruin"
+
+    /** Where a fallen idol's materials stand in its seed. */
+    const val STONE = 0
+    const val GOODS = 1
 
     /** Whoever lives in the first house speaks for a town that has no one house to ask. */
     const val FIRST_HOUSE = 0

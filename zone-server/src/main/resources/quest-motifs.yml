@@ -61,3 +61,8 @@ motifs:
     goal: stocked:town
     steps: [deliver_goods]
     title: QUESTGEN_TEMPLE_NEED_TITLE
+  idol_restore:
+    seed: IDOL_RESTORE
+    goal: raised:idol
+    steps: [raise_idol_stone, raise_idol_goods]
+    title: QUESTGEN_IDOL_RESTORE_TITLE

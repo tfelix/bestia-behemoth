@@ -2,6 +2,7 @@ package net.bestia.zone.questgen.seed
 
 import com.fasterxml.jackson.annotation.JsonIgnore
 import net.bestia.worldgen.core.Actor
+import net.bestia.worldgen.core.ActorType
 import net.bestia.zone.townsfolk.rumour.RumourKind
 
 /**
@@ -21,7 +22,21 @@ data class QuestSeed(
   val news: News? = null,
   /** The fallen soldier whose family wants back what he carried, for a seed about an heirloom. */
   val fallen: Fallen? = null,
+  /** What raising a thing again takes, each brought on its own: for a fallen idol, stone and its god's good. */
+  val materials: List<Need> = emptyList(),
 ) {
+
+  /**
+   * The town that asks, for a request on the boards: the town it is about, but for an idol the town that keeps the
+   * idol's god. Null for a seed about anything else.
+   */
+  @get:JsonIgnore
+  val askingTown: Int?
+    get() = when {
+      kind == Kind.IDOL_RESTORE -> others.firstOrNull()?.index
+      subject.type == ActorType.SETTLEMENT -> subject.index
+      else -> null
+    }
 
   /** A seed is known by its kind and its subject, and an heirloom also by its soldier: a town lost many. */
   @get:JsonIgnore
@@ -67,6 +82,9 @@ data class QuestSeed(
 
     /** A temple whose stock of its god's favoured good runs low. The subject is the temple's town. */
     TEMPLE_NEED,
+
+    /** The fallen idol of a ruined town. The subject is the ruin; the other is the town that keeps its god. */
+    IDOL_RESTORE,
   }
 
   enum class Uniqueness {

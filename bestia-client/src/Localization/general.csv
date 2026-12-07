@@ -2002,6 +2002,7 @@ QUEST_ORIGIN_ORDER,Order
 QUESTGEN_TOWN_SHORTAGE_TITLE,{town} needs {amount} {item}
 QUESTGEN_TOWN_DAMAGE_TITLE,{town} rebuilds: {amount} {item}
 QUESTGEN_TEMPLE_NEED_TITLE,The temple of {town} needs {amount} {item}
+QUESTGEN_IDOL_RESTORE_TITLE,Raise the fallen idol at {ruin}
 QUESTGEN_TOPIC_ASK,You look troubled. What is it?
 QUESTGEN_LOST_RELIC_OFFER,"It is {artifact}. It was lost long ago and nobody ever found it. I can tell you what my house knows, if you mean to look for it."
 QUESTGEN_LOST_RELIC_ACCEPT,I will look for it. (Lv. {level})
@@ -2128,3 +2129,6 @@ READABLE_IDOL_BLESSED,"You pray before the god of {domain}, and feel its blessin
 READABLE_IDOL_ALREADY,The god of {domain} has blessed you once today. Come back tomorrow.
 READABLE_IDOL_IN_FAVOUR,"You stand in a god's favour already, and the god of {domain} has nothing stronger to give."
 READABLE_FALLEN_IDOL,"The idol of the god of {domain} lies broken in the grass. Nobody is left here to raise it."
+READABLE_FALLEN_IDOL_GIVEN,"You lay down what you carry for the idol of the god of {domain}. Still missing: {stone} {stone_item} and {goods} {goods_item}."
+READABLE_FALLEN_IDOL_MISSING,"The idol of the god of {domain} waits to be raised. Still missing: {stone} {stone_item} and {goods} {goods_item}."
+READABLE_FALLEN_IDOL_RAISED,"The idol of the god of {domain} stands again. The god will not forget who raised it."

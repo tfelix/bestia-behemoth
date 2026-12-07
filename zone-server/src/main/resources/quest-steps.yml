@@ -136,3 +136,16 @@ steps:
     tension: 3
     text: QUESTGEN_STEP_SLAY_BOSS
     brief: bring down {monster} near {near}
+  raise_idol_stone:
+    kind: DELIVER_ITEM
+    binds: IDOL_STONE
+    gives: [stone:idol]
+    tension: 1
+    scope: SHARED
+  raise_idol_goods:
+    kind: DELIVER_ITEM
+    binds: IDOL_GOODS
+    needs: [stone:idol]
+    gives: [raised:idol]
+    tension: 2
+    scope: SHARED
