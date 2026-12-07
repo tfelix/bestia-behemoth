@@ -64,7 +64,6 @@ LeaveParty
 LiftGuildExpulsion
 ListAuctionItem
 LootItem
-MoveEntity
 NotebookDelete
 NotebookList
 NotebookPut

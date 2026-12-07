@@ -29,6 +29,7 @@ namespace BestiaBehemothClient.Intro
       Case.SelectMaster,
       Case.GetSelf,
       Case.ChunkRequest,
+      Case.MoveEntity,
     };
 
     /// <summary>Same as the zone's <c>chunk-stream.deflate-minimum-bytes</c>.</summary>
@@ -50,7 +51,7 @@ namespace BestiaBehemothClient.Intro
 
     private bool _selfSent;
     private bool _spawnChunkSent;
-    private bool _masterAnnounced;
+    private LocalMover _master;
 
     public LocalZone(IntroMap map)
     {
@@ -69,6 +70,12 @@ namespace BestiaBehemothClient.Intro
       {
         _sinceTick -= TickSeconds;
         _tick++;
+
+        var changes = _master?.Tick((float)TickSeconds);
+        if (changes is { Count: > 0 })
+        {
+          SendBatch(IntroMaster.EntityId, changes.ToArray());
+        }
       }
     }
 
@@ -90,6 +97,9 @@ namespace BestiaBehemothClient.Intro
           break;
         case Case.ChunkRequest:
           OnChunkRequest(envelope.ChunkRequest);
+          break;
+        case Case.MoveEntity:
+          OnMoveEntity(envelope.MoveEntity);
           break;
       }
     }
@@ -200,12 +210,12 @@ namespace BestiaBehemothClient.Intro
 
     private void AnnounceMasterWhenReady()
     {
-      if (_masterAnnounced || !_selfSent || !_spawnChunkSent)
+      if (_master != null || !_selfSent || !_spawnChunkSent)
       {
         return;
       }
 
-      _masterAnnounced = true;
+      _master = new LocalMover(_map, IntroMaster.SpawnTile(), IntroMaster.Speed);
       SendBatch(IntroMaster.EntityId,
         new ComponentDelta { Position = new PositionComponent { Position = IntroMaster.SpawnTile() } },
         new ComponentDelta { MasterVisual = IntroMaster.Visual() },
@@ -216,6 +226,14 @@ namespace BestiaBehemothClient.Intro
           Health = new HealthComponentSMSG { Current = IntroMaster.MaxHealth, Max = IntroMaster.MaxHealth }
         },
         new ComponentDelta { Mana = new ManaComponentSMSG { Current = IntroMaster.MaxMana, Max = IntroMaster.MaxMana } });
+    }
+
+    private void OnMoveEntity(MoveEntity move)
+    {
+      if (_master != null && move.EntityId == IntroMaster.EntityId)
+      {
+        _master.Move(move);
+      }
     }
 
     private void SendBatch(ulong entityId, params ComponentDelta[] components)
