@@ -830,6 +830,8 @@ TALK_PATRON_ANSWER,"To {god}, who keeps {domain}. For {god}'s sake this town spa
 TALK_PATRON_ANSWER_NO_BEAST,"To {god}, who keeps {domain}. {god} asks no beast of us, only our prayers, and rest on {weekday}: no forge fire burns in town on it."
 TALK_SACRED_ASK,Is there a beast you never hunt here?
 TALK_SACRED_ANSWER,"The {species}. It belongs to {god}. Nobody here would raise a hand against one, and we do not forgive a stranger who does."
+TALK_CULT_SIGN,(Show them the sign of {cult}.)
+TALK_CULT_SECRET,"They look around before they answer. ""You know the sign. Then you know what they did to {cult}. We still keep the faith here, in secret. Tell nobody."""
 DOMAIN_WAR,war
 DOMAIN_LOVE,love
 DOMAIN_DEATH,the dead
