@@ -3,6 +3,7 @@ package net.bestia.zone.blackboard
 import net.bestia.zone.battle.ecs.level.Level
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.item.ecs.ItemTemplateRegistry
+import net.bestia.zone.postal.parcel.RouteDanger
 import org.springframework.stereotype.Component
 import java.time.Duration
 
