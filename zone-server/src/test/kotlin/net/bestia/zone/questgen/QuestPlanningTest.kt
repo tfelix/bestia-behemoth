@@ -43,7 +43,7 @@ class QuestPlanningTest {
     val planned = plans.findAll().map { it.plan.seed }.filter { it.kind == QuestSeed.Kind.LOST_RELIC }.toSet()
     val unplannable = planning.planNewSeeds().unplannable.filterKeys { it.kind == QuestSeed.Kind.LOST_RELIC }
 
-    assertEquals(seeds.seeds().toSet(), planned + unplannable.keys)
+    assertEquals(seeds.seeds().filter { it.kind == QuestSeed.Kind.LOST_RELIC }.toSet(), planned + unplannable.keys)
     assertTrue(unplannable.values.all { it.isNotEmpty() }, "a seed without a plan must say what the world is missing")
     println("QUEST CENSUS planned=${planned.size} unplannable=${unplannable.mapKeys { it.key.subject }}")
     plans.findAll().forEach { println("QUEST PLAN ${it.plan.seed.subject} ${it.plan.steps.map { s -> s.pattern }} score=${it.plan.score}") }
@@ -57,5 +57,15 @@ class QuestPlanningTest {
     assertTrue(families.isNotEmpty(), "no family in the test world lost anybody")
     assertEquals(families.map { it.identity }.toSet(), planned.map { it.plan.seed.identity }.toSet())
     assertEquals(planned.size, planned.map { it.plan.startsAt }.toSet().size, "two plans share one head of family")
+  }
+
+  @Test
+  fun `every world boss at large has a race or a reason why not`() {
+    val bosses = seeds.seeds().filter { it.kind == QuestSeed.Kind.SLAY_BOSS }.toSet()
+    val planned = plans.findAll().map { it.plan.seed }.filter { it.kind == QuestSeed.Kind.SLAY_BOSS }.toSet()
+    val unplannable = planning.planNewSeeds().unplannable.filterKeys { it.kind == QuestSeed.Kind.SLAY_BOSS }
+
+    assertEquals(bosses, planned + unplannable.keys)
+    println("BOSS RACES planned=${planned.map { it.subject }} unplannable=${unplannable.mapKeys { it.key.subject }}")
   }
 }

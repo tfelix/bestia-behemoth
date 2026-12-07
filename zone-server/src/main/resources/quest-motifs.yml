@@ -50,3 +50,9 @@ motifs:
     steps: [hear_seal, read_hero_grave, bind_seal]
     title: QUESTGEN_SEAL_CRACKING_TITLE
     offer: how {monster} was bound, and that its seal cracks now
+  slay_boss:
+    seed: SLAY_BOSS
+    goal: slain:boss
+    steps: [hear_boss, read_bane_grave, slay_boss]
+    title: QUESTGEN_SLAY_BOSS_TITLE
+    offer: where {monster} is and what it is weak against
