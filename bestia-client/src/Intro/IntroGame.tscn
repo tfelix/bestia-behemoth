@@ -1,0 +1,62 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://b2nfrhehpmm6p" path="res://Game/game.gd" id="1_game"]
+[ext_resource type="PackedScene" path="res://Intro/IntroUI.tscn" id="2_ui"]
+[ext_resource type="PackedScene" uid="uid://ykdxpspi6cly" path="res://Game/Environment/Environment.tscn" id="3_env"]
+[ext_resource type="Script" uid="uid://cnjm7a2eprhpj" path="res://Game/entity_manager.gd" id="4_entities"]
+[ext_resource type="Script" uid="uid://q7faijbdj6o4" path="res://Game/Mouse/mouse_marker.gd" id="5_msmrk"]
+[ext_resource type="Script" uid="uid://ddv6ljagsrg87" path="res://Game/Entity/NameTag/emblem_cache.gd" id="6_emblem"]
+[ext_resource type="Script" path="res://Game/Text/text_source.gd" id="7_texts"]
+[ext_resource type="Script" uid="uid://cxxwsgl6fa6iq" path="res://Game/Mouse/Selection/selection_marker.gd" id="8_selmrk"]
+[ext_resource type="Texture2D" uid="uid://bp0vtb8sk1qwd" path="res://Game/Mouse/Selection/navigation_s.png" id="9_selarw"]
+[ext_resource type="PackedScene" uid="uid://45jpbbdakcsg" path="res://Dev/RenderDebug/RenderDebug.tscn" id="10_rdebug"]
+[ext_resource type="Script" uid="uid://c56jmog2c02jq" path="res://Game/Scry/scry_view.gd" id="11_scry"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mover"]
+transparency = 1
+no_depth_test = true
+shading_mode = 0
+albedo_color = Color(0.103474684, 0.72838503, 0.53577566, 0.7882353)
+disable_receive_shadows = true
+
+[sub_resource type="BoxMesh" id="BoxMesh_mover"]
+material = SubResource("StandardMaterial3D_mover")
+size = Vector3(1, 0.2, 1)
+
+[node name="IntroGame" type="Node3D"]
+script = ExtResource("1_game")
+
+[node name="Environment" parent="." instance=ExtResource("3_env")]
+
+[node name="EmblemCache" type="Node" parent="."]
+script = ExtResource("6_emblem")
+
+[node name="TextSource" type="Node" parent="."]
+script = ExtResource("7_texts")
+
+[node name="IntroUI" parent="." instance=ExtResource("2_ui")]
+
+[node name="EntityManager" type="Node" parent="."]
+script = ExtResource("4_entities")
+
+[node name="ScryView" type="Node3D" parent="."]
+script = ExtResource("11_scry")
+
+[node name="MouseMarker" type="Node3D" parent="."]
+script = ExtResource("5_msmrk")
+
+[node name="MoverMarker" type="MeshInstance3D" parent="MouseMarker"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.118, 0.5)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_mover")
+
+[node name="SelectionMarker" type="Sprite3D" parent="."]
+script = ExtResource("8_selmrk")
+visible = false
+billboard = 1
+no_depth_test = true
+fixed_size = true
+texture_filter = 0
+texture = ExtResource("9_selarw")
+
+[node name="RenderDebug" parent="." instance=ExtResource("10_rdebug")]

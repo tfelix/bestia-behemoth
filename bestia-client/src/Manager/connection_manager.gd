@@ -387,7 +387,7 @@ var last_away_report: AwayReportSMSG = null
 var account_id: int = 0
 
 const _GAME_SCENE := "res://Game/Game.tscn"
-const _INTRO_SCENE := "res://Game/Game.tscn"
+const _INTRO_SCENE := "res://Intro/IntroGame.tscn"
 
 ## True while the intro runs against the zone inside the client.
 var _in_intro: bool = false
