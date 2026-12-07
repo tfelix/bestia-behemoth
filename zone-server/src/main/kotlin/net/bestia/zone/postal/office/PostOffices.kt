@@ -5,7 +5,9 @@ import net.bestia.worldgen.vector.Vec2d
 import net.bestia.zone.economy.EconomyConfig
 import net.bestia.zone.entity.StaticEntityKind
 import net.bestia.zone.geometry.Vec3L
+import net.bestia.zone.postal.office.upgrade.OfficeUpgrades
 import net.bestia.zone.prop.PlayerStructureRegistry
+import net.bestia.zone.prop.StructureEntry
 import net.bestia.zone.settlement.Town
 import net.bestia.zone.settlement.TownRegistry
 import net.bestia.zone.townworks.TownWork
@@ -114,25 +116,27 @@ class PostOffices(
     return Vec2d(sign.x * voxelSize, sign.y * voxelSize)
   }
 
-  /** The post runs a player town's office: it has no postmaster hours and starts at the lowest level. */
+  /** The post runs a player town's office: it has no postmaster hours, and rises a level for every upgrade. */
   private fun playerOfficeOf(settlement: Int): Office? {
     val town = townOf(settlement)?.takeIf { it.isStanding } ?: return null
-    buildingOf(town) ?: return null
+    val building = buildingEntryOf(town) ?: return null
+    val level = PLAYER_LEVEL + building.upgrades
+    val freightFactor = if (level >= HIGHEST_LEVEL) OfficeUpgrades.TOP_LEVEL_FREIGHT_FACTOR else 1.0
 
-    return Office(settlement, town.name, PLAYER_LEVEL)
+    return Office(settlement, town.name, level, freightFactor)
   }
 
   private fun townOf(settlement: Int): Town? {
     return towns.of((settlement - PLAYER_OFFICE_BASE).toLong())
   }
 
-  private fun buildingOf(town: Town): Vec3L? {
-    return structures.all()
-      .firstOrNull {
-        it.kind == StaticEntityKind.POST_OFFICE && !it.isUnderConstruction &&
-          towns.metresBetween(town.sign, it.position) <= town.size.radiusMetres
-      }
-      ?.position
+  private fun buildingOf(town: Town): Vec3L? = buildingEntryOf(town)?.position
+
+  private fun buildingEntryOf(town: Town): StructureEntry? {
+    return structures.all().firstOrNull {
+      it.kind == StaticEntityKind.POST_OFFICE && !it.isUnderConstruction &&
+        towns.metresBetween(town.sign, it.position) <= town.size.radiusMetres
+    }
   }
 
   /** The settlement a master's parcels go to: the one picked, else the one the master started in. */
