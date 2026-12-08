@@ -30,8 +30,9 @@ class WorldWrap(private val config: WorldConfig) {
   val wrapsX: Boolean get() = config.wrapX
   val wrapsY: Boolean get() = config.wrapY
 
-  val chunksAcross: Int get() = Math.ceil(width / config.chunkExtent).toInt()
-  val chunksDown: Int get() = Math.ceil(height / config.chunkExtent).toInt()
+  // Fixed for a world, and read by every chunk lookup of a path search.
+  val chunksAcross: Int = Math.ceil(config.widthMetres / config.chunkExtent).toInt()
+  val chunksDown: Int = Math.ceil(config.heightMetres / config.chunkExtent).toInt()
 
   /** The canonical spelling of a world position: inside the world on any wrapped axis. */
   fun normalise(x: Double, y: Double): Vec2 = Vec2(normaliseX(x), normaliseY(y))
