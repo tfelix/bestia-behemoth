@@ -83,7 +83,7 @@ class BestiaTrapSystemTest {
     assertFalse(world.isAlive(trap), "a sprung trap is gone")
     assertFalse(world.isAlive(mob), "the wild creature leaves the world")
     verify { events.publishEvent(BestiaCapturedEvent(ACCOUNT_ID, MASTER_ID, SPECIES_ID, 5, TRAP_TILE) as Any) }
-    verify { out.sendToAllPlayersInRange(TRAP_TILE, BestiaCaptureSMSG(trap, mob, TRAPPER_ID, true)) }
+    verify { out.sendToObserversOf(world, mob, BestiaCaptureSMSG(trap, mob, TRAPPER_ID, true)) }
   }
 
   @Test
