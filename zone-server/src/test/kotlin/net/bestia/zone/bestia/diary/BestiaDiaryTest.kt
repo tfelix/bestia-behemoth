@@ -93,4 +93,14 @@ class BestiaDiaryTest {
 
     verify { lines.deleteOlderThan(now - Duration.ofDays(7)) }
   }
+
+  @Test
+  fun `a node that does not hold the housekeeping lease leaves old lines to the one that does`() {
+    val config = DiaryConfig(keepDays = 7, maxLinesPerBestia = 3)
+    val onOtherNode = BestiaDiary(lines, jobs, config, Clock.fixed(now, ZoneOffset.UTC), leases = { false })
+
+    onOtherNode.dropOldLines()
+
+    verify(exactly = 0) { lines.deleteOlderThan(any()) }
+  }
 }

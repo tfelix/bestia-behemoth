@@ -2,6 +2,7 @@ package net.bestia.zone.quest
 
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.bnet.proto.OperationErrorProto.OpError
+import net.bestia.zone.cluster.JobLeases
 import net.bestia.zone.persistence.afterCommit
 import net.bestia.zone.entity.observe.DeedFact
 import net.bestia.zone.quest.ecs.TrackedDeed
@@ -34,6 +35,7 @@ class QuestService(
   private val live: LiveQuests,
   private val crews: QuestCrews,
   private val clock: Clock = Clock.systemUTC(),
+  private val leases: JobLeases = JobLeases.ALL_HELD,
 ) {
 
   @Transactional
@@ -541,6 +543,8 @@ class QuestService(
   @Scheduled(fixedDelay = 60 * 60 * 1000L)
   @Transactional
   fun deleteLongEnded() {
+    if (!leases.holds(JobLeases.HOUSEKEEPING)) return
+
     val endedStatuses = QuestStatus.entries.filter { it.isEnded }
     val stale = quests.findAllByStatusInAndEndedAtBefore(endedStatuses, clock.instant().minus(config.endedKeptFor))
     if (stale.isEmpty()) {

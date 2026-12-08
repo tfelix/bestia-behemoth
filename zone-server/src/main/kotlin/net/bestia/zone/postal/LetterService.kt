@@ -3,6 +3,7 @@ package net.bestia.zone.postal
 import net.bestia.bnet.proto.OperationErrorProto.OpError
 import net.bestia.zone.account.persistence.MasterRepository
 import net.bestia.zone.account.persistence.findByIdOrThrow
+import net.bestia.zone.cluster.JobLeases
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.economy.CommodityItems
 import net.bestia.zone.economy.WorldReserve
@@ -36,6 +37,7 @@ class LetterService(
   private val events: ApplicationEventPublisher,
   private val transactions: TransactionTemplate,
   private val clock: Clock = Clock.systemUTC(),
+  private val leases: JobLeases = JobLeases.ALL_HELD,
 ) {
 
   /** Who writes: a master, and its entity when it stands in the world, so the postage leaves its live bag too. */
@@ -104,6 +106,8 @@ class LetterService(
   @Scheduled(fixedDelay = 6 * 60 * 60 * 1000L)
   @Transactional
   fun deleteExpired() {
+    if (!leases.holds(JobLeases.HOUSEKEEPING)) return
+
     letters.deleteExpired(clock.instant())
   }
 
