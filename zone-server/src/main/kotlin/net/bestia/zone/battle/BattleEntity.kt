@@ -1,5 +1,7 @@
 package net.bestia.zone.battle
 
+import net.bestia.zone.battle.status.StatusEffectId
+
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.battle.status.DefenseValues
 import net.bestia.zone.battle.status.DerivedStatusValues
@@ -41,4 +43,10 @@ data class BattleEntity(
 
   /** Body size, which weighs a weapon's attack against it (see [SizeModifier]). A master is [Size.MEDIUM]. */
   val size: Size = Size.MEDIUM,
-)
+) {
+
+  val isWet: Boolean
+    get() {
+      return StatusEffectId.WET.id in activeEffectIds
+    }
+}
