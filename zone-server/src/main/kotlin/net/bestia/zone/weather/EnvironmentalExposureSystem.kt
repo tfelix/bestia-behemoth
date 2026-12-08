@@ -30,6 +30,7 @@ import net.bestia.zone.world.stream.ChunkService
 import net.bestia.zone.battle.StatusEffectService
 import net.bestia.zone.identity.ecs.Master
 import net.bestia.zone.identity.ecs.OwnedBestia
+import net.bestia.zone.navigation.region.RegionGrid
 import net.bestia.zone.structure.Roofs
 import net.bestia.zone.util.EntityId
 import net.bestia.zone.world.mana.ManaTier
@@ -63,6 +64,7 @@ class EnvironmentalExposureSystem(
   private val roofs: Roofs? = null,
   private val speciesComfort: SpeciesComfort? = null,
   private val speciesTaste: SpeciesWeatherTaste? = null,
+  private val water: RegionGrid? = null,
 ) : System {
   override val phase = Phase.UPKEEP
 
@@ -147,6 +149,7 @@ class EnvironmentalExposureSystem(
       // A Base Camp widens both sides; a good one (Lv.2+) keeps the storm out altogether.
       val camp = effects?.activeEffects?.firstOrNull { it.definitionId == StatusEffectId.CAMPED.id }
       if (camp != null && camp.level >= Camped.SHELTER_LEVEL) return@each
+      soak(world, entityId, position, weather.state.kind)
       val camping = if (camp != null) Camped.TOLERANCE_CELSIUS else 0.0
       val speciesId = speciesIdOf(world, entityId)
       val window = baseWindowOf(speciesId).widenedBy(
@@ -243,6 +246,16 @@ class EnvironmentalExposureSystem(
     statusEffects?.applyEffect(world, entityId, mood, level = 1)
   }
 
+  /** Rain soaks a body in the open, deep water any body. */
+  private fun soak(world: World, entityId: EntityId, position: Position, kind: WeatherKind) {
+    val at = position.toVec3L()
+    val inWater = water?.isWaterAt(at) == true
+    val inRain = kind in SOAKING && roofs?.isRoofedAt(at) != true
+    if (!inWater && !inRain) return
+
+    statusEffects?.applyEffect(world, entityId, StatusEffectId.WET, level = 1)
+  }
+
   private fun speciesIdOf(world: World, entityId: EntityId): Long? {
     return world.get(entityId, EntityVisual::class)?.takeIf { it.kind == VisualKind.BESTIA }?.id
   }
@@ -261,6 +274,9 @@ class EnvironmentalExposureSystem(
     /** How corrupted the land must be to wither, and to wither twice as hard. */
     const val WITHERING_FROM = 0.5
     const val WITHERING_HARD_FROM = 0.8
+
+    /** The kinds that soak a body in the open. Snow and fog do not. */
+    val SOAKING = setOf(WeatherKind.RAIN, WeatherKind.HEAVY_RAIN, WeatherKind.THUNDERSTORM, WeatherKind.TORNADO)
 
     /** The docs' `sqrt(VIT / 2 * WIL / 4) / 2` degrees on each side: about 2 at 10 and 10, about 18 at 100 and 100. */
     fun statToleranceOf(vitality: Int, willpower: Int): Double {
