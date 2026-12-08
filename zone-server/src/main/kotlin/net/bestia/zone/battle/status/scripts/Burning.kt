@@ -4,6 +4,7 @@ import net.bestia.zone.battle.Element
 import net.bestia.zone.battle.ElementModifier
 import net.bestia.zone.battle.GroundIgnition
 import net.bestia.zone.battle.attack.ThreadLocalRandomSource
+import net.bestia.zone.battle.ecs.effects.StatusEffects
 import net.bestia.zone.battle.ecs.status.CombatStats
 import net.bestia.zone.battle.ecs.status.Health
 import net.bestia.zone.battle.ecs.status.Nature
@@ -18,7 +19,7 @@ import java.util.Random
 
 /**
  * On fire: fire damage every second, weighed against the bearer's element so a fire creature shrugs it off, and
- * now and then the grass underfoot catches. Ice and water put it out.
+ * now and then the grass underfoot catches. Ice and water put it out, and a wet body does not catch fire.
  */
 @Component
 class Burning(
@@ -34,6 +35,11 @@ class Burning(
   }
 
   override fun onApply(context: StatusEffectHookContext) {
+    if (context.world.get(context.hostId, StatusEffects::class)?.hasEffect(StatusEffectId.WET.id) == true) {
+      context.removeSelf()
+      return
+    }
+
     context.removeEffect(StatusEffectId.FROZEN)
   }
 
