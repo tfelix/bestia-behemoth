@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Menu/Credits/credit_entry.gd" id="1_entry"]
+
+[node name="CreditEntry" type="PanelContainer"]
+size_flags_horizontal = 3
+theme_type_variation = &"MenuCard"
+script = ExtResource("1_entry")
+
+[node name="Rows" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Title" type="Label" parent="Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Asset title"
+autowrap_mode = 3
+
+[node name="Author" type="Label" parent="Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MenuMutedLabel"
+text = "by Author"
+autowrap_mode = 3
+
+[node name="Footer" type="HBoxContainer" parent="Rows"]
+layout_mode = 2
+size_flags_vertical = 10
+theme_override_constants/separation = 12
+
+[node name="License" type="Label" parent="Rows/Footer"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"MenuAccentLabel"
+theme_override_font_sizes/font_size = 13
+text = "License"
+text_overrun_behavior = 3
+
+[node name="Source" type="LinkButton" parent="Rows/Footer"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 13
+text = "Source"
+underline = 1

@@ -556,9 +556,15 @@ func goto_rebirth() -> void:
 	SceneManager.goto_scene(_REBIRTH_SCENE)
 
 
+## Back to the main menu, where a popup says why; it waits for the menu to be revealed.
 func _goto_connection_lost(last_error: ConnectionError) -> void:
 	last_connection_error = last_error
-	SceneManager.goto_scene("res://Menu/ConnectionLost/ConnectionLost.tscn")
+	SceneManager.goto_scene("res://Menu/Main/Main.tscn")
+	if last_error == ConnectionError.PROTOCOL_MISMATCH:
+		Notices.ask(Notices.Kind.ERROR, "Client outdated", "This client is outdated. Please update it to play.")
+	else:
+		Notices.ask(Notices.Kind.ERROR, "Connection lost",
+			"The connection to the server was lost. Sign in again to continue.")
 
 
 func list_bestia_master() -> void:
@@ -1962,6 +1968,7 @@ func _on_bnet_socket_message_received(message: Object) -> void:
 		_ping_timer.start()
 		SceneManager.unblock_transition()
 		SceneManager.hide_loading()
+		Notices.success("Signed in.")
 	elif message is Pong:
 		_on_pong()
 	elif message is MasterSMSG:
