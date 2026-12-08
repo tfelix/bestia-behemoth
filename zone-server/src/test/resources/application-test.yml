@@ -2,6 +2,9 @@ zone:
   jwt-auth-secret-key: "zone-test-secret-that-is-long-enough-for-hmac"
   # A statement on the tick thread, or inside a world lease, stalls the whole world; in tests it is an error.
   sql-on-tick: fail
+  # Several test contexts share one database and one node id.
+  cluster:
+    node-registration: false
 
 # Measuring every road between towns after boot would slow every test context down.
 blackboard:
