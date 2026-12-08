@@ -115,6 +115,7 @@ var _selected_skin_swatch: ColorRect = null
 var _hair_border: Panel = null
 var _skin_border: Panel = null
 var _current_step := Step.LOOK
+var _furthest_visited_step := Step.LOOK
 
 # The spawn point id of the chosen home card, or null before the server has offered any.
 var _selected_spawn_point_id = null
@@ -300,6 +301,7 @@ func _refresh_effort_ui() -> void:
 
 func _go_to_step(step: Step) -> void:
 	_current_step = step
+	_furthest_visited_step = maxi(_furthest_visited_step, step) as Step
 	for i in _pages.size():
 		_pages[i].visible = i == step
 	_refresh_navigation()
@@ -353,11 +355,13 @@ func _is_step_complete(step: Step) -> bool:
 			return true
 
 
-## The first step that is not complete yet. Every step after it stays locked, so going back and
-## un-spending points re-locks the later steps too.
+## The first step that is not complete yet, but never more than one past the furthest step opened. Home
+## arrives pre-selected, so without the second limit it would count as done before the player ever saw it.
+## Every step after it stays locked, so going back and un-spending points re-locks the later steps too.
 func _furthest_reachable_step() -> Step:
+	var next_unseen := mini(_furthest_visited_step + 1, Step.NAME)
 	for step in Step.values():
-		if not _is_step_complete(step):
+		if step >= next_unseen or not _is_step_complete(step):
 			return step as Step
 	return Step.NAME
 
