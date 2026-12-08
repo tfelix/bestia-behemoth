@@ -60,6 +60,15 @@ interface WorldObjectSource {
     }
 
   /**
+   * True when [sitesIn] reads nothing but the generated world. A chunk worker may then ask it, so its cost
+   * stays off the tick; every other source is asked on the tick.
+   */
+  val readsGeneratedWorldOnly: Boolean
+    get() {
+      return false
+    }
+
+  /**
    * The sites whose own position falls inside this chunk column.
    *
    * The [chunk]'s `z` is meaningless here and must be ignored: a static entity stands on the surface, so it
