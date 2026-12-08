@@ -1,5 +1,6 @@
 package net.bestia.loadtest
 
+import java.nio.file.Files
 import java.time.Duration
 
 fun main(args: Array<String>) {
@@ -32,6 +33,12 @@ private fun measure(
   Thread.sleep(options.hold.toMillis())
   val after = ZoneMetrics.scrape(options.metricsUrl)
   val bytesAfter = counters.bytesReceived.get()
+
+  options.metricsDump?.let { directory ->
+    Files.createDirectories(directory)
+    Files.writeString(directory.resolve("players-$players-start.prom"), before.text)
+    Files.writeString(directory.resolve("players-$players-end.prom"), after.text)
+  }
 
   zoneProcess?.collectGarbage()
   val memory = ZoneMetrics.scrape(options.metricsUrl)

@@ -21,7 +21,9 @@ data class LoadTestOptions(
   val jwtSecret: String = System.getenv("LOADTEST_JWT_SECRET") ?: DEV_JWT_SECRET,
   /** With the zone's pid the run forces a GC before reading the heap, and reads the resident set. */
   val zonePid: Long? = null,
-  val csv: Path? = null
+  val csv: Path? = null,
+  /** A directory for the zone's raw metrics at the start and end of each step, to attribute the cost later. */
+  val metricsDump: Path? = null
 ) {
 
   enum class Behaviour { IDLE, WALK }
@@ -53,6 +55,7 @@ data class LoadTestOptions(
           "jwt-secret" -> options.copy(jwtSecret = value)
           "zone-pid" -> options.copy(zonePid = value.toLong())
           "csv" -> options.copy(csv = Path.of(value))
+          "metrics-dump" -> options.copy(metricsDump = Path.of(value))
           else -> throw IllegalArgumentException("Unknown option: $arg")
         }
       }
