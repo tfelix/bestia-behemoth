@@ -3,6 +3,7 @@ package net.bestia.zone.bestia.diary
 import net.bestia.zone.bestia.persistence.DiaryLineRepository
 import net.bestia.zone.bestia.persistence.DiaryLine
 import net.bestia.zone.battle.ecs.damage.OwnedBestiaDiedEvent
+import net.bestia.zone.cluster.JobLeases
 import net.bestia.zone.persistence.AsyncJobExecutor
 import org.springframework.context.event.EventListener
 import org.springframework.scheduling.annotation.Scheduled
@@ -18,6 +19,7 @@ class BestiaDiary(
   private val jobs: AsyncJobExecutor,
   private val config: DiaryConfig,
   private val clock: Clock = Clock.systemUTC(),
+  private val leases: JobLeases = JobLeases.ALL_HELD,
 ) {
 
   @EventListener
@@ -74,6 +76,8 @@ class BestiaDiary(
   @Scheduled(fixedDelay = SWEEP_MILLIS, initialDelay = SWEEP_MILLIS)
   @Transactional
   fun dropOldLines() {
+    if (!leases.holds(JobLeases.HOUSEKEEPING)) return
+
     lines.deleteOlderThan(clock.instant() - Duration.ofDays(config.keepDays))
   }
 

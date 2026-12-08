@@ -6,6 +6,7 @@ import net.bestia.zone.battle.status.RemovalReason
 import net.bestia.zone.battle.status.StatusEffectId
 import net.bestia.zone.blackboard.persistence.CommissionExpRecord
 import net.bestia.zone.blackboard.persistence.CommissionExpRecordRepository
+import net.bestia.zone.cluster.JobLeases
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.identity.MasterEntityResolver
 import net.bestia.zone.persistence.afterCommit
@@ -33,6 +34,7 @@ class CommissionExp(
   private val config: BlackboardConfig,
   private val fightingTime: FightingTimeExp = FightingTimeExp(),
   private val clock: Clock = Clock.systemUTC(),
+  private val leases: JobLeases = JobLeases.ALL_HELD,
 ) {
 
   /** What a commission at danger level [cdl] that takes [effortSeconds] is worth before weariness. */
@@ -90,6 +92,8 @@ class CommissionExp(
   @Scheduled(fixedDelay = 60 * 60 * 1000L)
   @Transactional
   fun forgetWornOff() {
+    if (!leases.holds(JobLeases.HOUSEKEEPING)) return
+
     records.deleteAllByPaidAtBefore(clock.instant().minus(config.wearinessWindow))
   }
 
