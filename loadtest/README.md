@@ -21,7 +21,7 @@ Keep the machine quiet during a run: a second build or test run changes the numb
 | `--steps` | `0,50,100,200,400` | Player counts to hold, in order. Start with 0 for the baseline. |
 | `--settle-seconds` | 30 | Wait after a step is connected, before measuring. |
 | `--hold-seconds` | 60 | Measured time per step. |
-| `--behaviour` | `walk` | `walk` moves every few seconds; `idle` only stays connected. |
+| `--behaviour` | `walk` | `walk` sends a walk of tile steps every few seconds, once the last one ended; `idle` only stays connected. |
 | `--spawn` | `spread` | `spread` uses every start town in turn; `crowd` puts all players into one. |
 | `--zone-pid` | none | Zone JVM on this machine: forces a GC before each heap read and reads the resident set. |
 | `--host`, `--port` | `127.0.0.1`, `8090` | The game socket. |
