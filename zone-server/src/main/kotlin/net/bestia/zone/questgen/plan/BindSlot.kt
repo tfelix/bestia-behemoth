@@ -94,4 +94,13 @@ enum class BindSlot {
 
   /** The guard of the hunters' town nearest the sanctuary, who would hear where the faithful hide. */
   CULT_ACCUSER,
+
+  /** The temple of the town nearest a forgotten god's shrine, and the god's good offered there. */
+  NEAREST_GOD_TEMPLE,
+
+  /** The temple of the second nearest town, and the god's good offered there. */
+  SECOND_GOD_TEMPLE,
+
+  /** The temple of the third nearest town, and the god's good offered there. */
+  THIRD_GOD_TEMPLE,
 }

@@ -98,7 +98,7 @@ class ForgottenShrineTest {
       QuestSeed.Kind.FORGOTTEN_GOD, Actor(ActorType.DEITY, GOD), listOf(sanctuary) + (1..3).map { Actor(ActorType.SETTLEMENT, it) },
       QuestSeed.Uniqueness.SHARED, materials = listOf(QuestSeed.Need(STONE, 20), QuestSeed.Need(GOOD, 20)),
     )
-    val bindings = ForgottenGodBindings(worldService, QuestLandmarks(worldService))
+    val bindings = ForgottenGodBindings(worldService, QuestLandmarks(worldService), QuestgenConfig())
 
     val stone = bindings.bindings(BindSlot.IDOL_STONE, seed).single()
 
