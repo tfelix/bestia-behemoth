@@ -41,10 +41,10 @@ materials/extract_format=0
 materials/extract_path=""
 _subresources={
 "materials": {
-"Leaves_NormalTree": {
+"Tree_Common": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://Game/Terrain/Trees/leaves_common.tres",
-"use_external/path": "res://Game/Terrain/Trees/leaves_common.tres"
+"use_external/fallback_path": "res://Game/Terrain/Trees/tree_common.tres",
+"use_external/path": "res://Game/Terrain/Trees/tree_common.tres"
 }
 }
 }
