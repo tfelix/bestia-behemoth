@@ -176,6 +176,7 @@ class LivingChronicle(
       ThreadKind.VENGEANCE_UNFULFILLED to setOf(EventKind.VENGEANCE_FULFILLED, EventKind.VENGEANCE_FORGIVEN),
       ThreadKind.HOUSE_WITHOUT_HEIR to setOf(EventKind.HOUSE_CLAIMED),
       ThreadKind.CULT_PERSECUTED to setOf(EventKind.CULT_SPREAD, EventKind.CULT_WIPED_OUT),
+      ThreadKind.FORGOTTEN_GOD to setOf(EventKind.GOD_REMEMBERED),
     )
 
     /** Dug up, or carried out of the temple box of a town that kept it. */

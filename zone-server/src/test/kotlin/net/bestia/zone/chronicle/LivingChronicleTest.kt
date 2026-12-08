@@ -94,6 +94,16 @@ class LivingChronicleTest {
   }
 
   @Test
+  fun `a forgotten god is remembered once its helpers are named`() {
+    every { worldService.generated.world.chronicle } returns chronicleOf(THREADS + GOD)
+    assertEquals(GOD.actors, living.openThreads().single { it.kind == ThreadKind.FORGOTTEN_GOD }.actors)
+
+    happened(EventKind.GOD_REMEMBERED, listOf(Actor(ActorType.DEITY, 1), Actor(ActorType.SETTLEMENT, 4)), byMasterId = 9, byMasterName = "Ayla")
+
+    assertEquals(null, living.openThreads().singleOrNull { it.kind == ThreadKind.FORGOTTEN_GOD })
+  }
+
+  @Test
   fun `a house claimed in play has an heir`() {
     every { worldService.generated.world.chronicle } returns chronicleOf(THREADS + HOUSE)
     assertEquals(HOUSE.actors, living.openThreads().single { it.kind == ThreadKind.HOUSE_WITHOUT_HEIR }.actors)
@@ -205,6 +215,7 @@ class LivingChronicleTest {
     val OATH = ThreadRecord(ThreadKind.VENGEANCE_UNFULFILLED, listOf(Actor(ActorType.FIGURE, 1), Actor(ActorType.FIGURE, 2)), since = 40)
     val HOUSE = ThreadRecord(ThreadKind.HOUSE_WITHOUT_HEIR, listOf(Actor(ActorType.FIGURE, 3), Actor(ActorType.CIV, 0)), since = 45)
     val CULT = ThreadRecord(ThreadKind.CULT_PERSECUTED, listOf(Actor(ActorType.CULT, 2), Actor(ActorType.CIV, 0)), since = 46)
+    val GOD = ThreadRecord(ThreadKind.FORGOTTEN_GOD, listOf(Actor(ActorType.DEITY, 1), Actor(ActorType.SITE, 8)), since = 47)
 
     val THREADS = listOf(
       ThreadRecord(ThreadKind.ARTIFACT_LOST, listOf(BLADE_ACTOR, Actor(ActorType.SITE, BATTLEFIELD)), since = 30),

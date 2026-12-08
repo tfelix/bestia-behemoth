@@ -16,8 +16,8 @@ import kotlin.math.hypot
 
 /**
  * The gods nobody worships any more, each with the shrine that fell last, which the temple towns nearest it ask to
- * be raised. Not one of the [net.bestia.zone.questgen.seed.ThreadSeeds]: the shrine needs the god's own good, which
- * questgen cannot know.
+ * be raised; the nearest of them takes the god in at the end. Not one of the
+ * [net.bestia.zone.questgen.seed.ThreadSeeds]: the shrine needs the god's own good, which questgen cannot know.
  */
 @Component
 class ForgottenGodSeeds(
