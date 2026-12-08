@@ -404,8 +404,7 @@ class ZoneEngine(
     val broadcastMsgs = mutableListOf<EntitySMSG>()
     val byAccountMsgs = LinkedHashMap<Long, MutableList<EntitySMSG>>()
     // Health and Mana usually change together; the party is resolved once for both.
-    val ownerAndParty by lazy(LazyThreadSafetyMode.NONE) { entityAudience.ownerAndParty(world, entityId) }
-    val ownerAndGuild by lazy(LazyThreadSafetyMode.NONE) { entityAudience.ownerAndGuild(world, entityId) }
+    val audiences = HashMap<SyncTargets, Collection<AccountId>>()
 
     // Position leads deliberately: the client reconciles an arriving path against where it believes the entity
     // is, so it has to be told where the entity *is* before it is told where it is *going*. The dirty log is in
@@ -414,26 +413,14 @@ class ZoneEngine(
     for (c in comps.sortedBy { if (it is Position) 0 else 1 }) {
       val msg = c.toEntityMessage(entityId)
 
-      when (val target = c.syncTargets(world, entityId)) {
-        is SyncTargets.PublicInRange -> broadcastMsgs.add(msg)
-        is SyncTargets.OwnerOnly -> {
-          val ownerAccountId = world.get(entityId, Account::class)
-            ?.accountId
-            ?: continue
-          byAccountMsgs.getOrPut(ownerAccountId) { mutableListOf() }.add(msg)
-        }
+      val target = c.syncTargets(world, entityId)
+      if (target is SyncTargets.PublicInRange) {
+        broadcastMsgs.add(msg)
+        continue
+      }
 
-        is SyncTargets.OwnerAndParty -> ownerAndParty.forEach { accountId ->
-          byAccountMsgs.getOrPut(accountId) { ArrayList() }.add(msg)
-        }
-
-        is SyncTargets.OwnerAndGuild -> ownerAndGuild.forEach { accountId ->
-          byAccountMsgs.getOrPut(accountId) { ArrayList() }.add(msg)
-        }
-
-        is SyncTargets.Accounts -> target.accountIds.forEach { accountId ->
-          byAccountMsgs.getOrPut(accountId) { ArrayList() }.add(msg)
-        }
+      audiences.getOrPut(target) { entityAudience.of(world, entityId, target) }.forEach { accountId ->
+        byAccountMsgs.getOrPut(accountId) { ArrayList() }.add(msg)
       }
     }
 
@@ -497,22 +484,7 @@ class ZoneEngine(
       val record = removedComponentOutbox.poll() ?: break
       val update = EntityUpdate(record.entityId, listOf(record.msg))
 
-      when (val targets = record.targets) {
-        is SyncTargets.PublicInRange -> publicAudienceOf(record.entityId).forEach { batches.add(it, update) }
-
-        is SyncTargets.OwnerOnly -> {
-          val owner = world.get(record.entityId, Account::class)?.accountId ?: continue
-          batches.add(owner, update)
-        }
-
-        is SyncTargets.OwnerAndParty ->
-          entityAudience.ownerAndParty(world, record.entityId).forEach { batches.add(it, update) }
-
-        is SyncTargets.OwnerAndGuild ->
-          entityAudience.ownerAndGuild(world, record.entityId).forEach { batches.add(it, update) }
-
-        is SyncTargets.Accounts -> targets.accountIds.forEach { batches.add(it, update) }
-      }
+      entityAudience.of(world, record.entityId, record.targets).forEach { batches.add(it, update) }
     }
   }
 
@@ -534,42 +506,23 @@ class ZoneEngine(
     val syncedComponents = syncableComponentTypes.mapNotNull { type -> world.get(entityId, type) as? Dirtyable }
     if (syncedComponents.isEmpty()) return
 
-    val targets = mergeSyncTargets(entityId, syncedComponents.map { it.syncTargets(world, entityId) }) ?: return
+    val accountIds = vanishAudienceOf(entityId, syncedComponents.map { it.syncTargets(world, entityId) })
+    if (accountIds.isEmpty()) return
+
     val kind = if (world.has(entityId, Dead::class)) VanishEntitySMSG.VanishKind.DEATH else VanishEntitySMSG.VanishKind.GONE
     val update = EntityUpdate(entityId, listOf(VanishEntitySMSG(entityId, kind)))
-
-    val accountIds = when (targets) {
-      is SyncTargets.PublicInRange -> publicAudienceOf(entityId).toList()
-      is SyncTargets.Accounts -> targets.accountIds.toList()
-      // Never produced by mergeSyncTargets, kept for exhaustiveness.
-      is SyncTargets.OwnerOnly, is SyncTargets.OwnerAndParty, is SyncTargets.OwnerAndGuild -> emptyList()
-    }
 
     vanishOutbox.add(VanishRecord(update, accountIds))
   }
 
   /**
-   * Collapses several components' [SyncTargets] into one: [SyncTargets.PublicInRange] subsumes
-   * everything else, so it wins outright; otherwise every [SyncTargets.OwnerOnly] (resolved via the
-   * entity's [Account]), [SyncTargets.OwnerAndParty] and [SyncTargets.OwnerAndGuild] (via [EntityAudience]) and
-   * [SyncTargets.Accounts] are unioned into a single [SyncTargets.Accounts]. Returns null if nothing resolves to
-   * an actual target (e.g. `OwnerOnly` with no `Account`).
+   * Everyone who sees the entity when one of its components is public: that audience was told it exists, and
+   * a party or guild member far away keeps its row. Otherwise everyone any of [targets] names.
    */
-  private fun mergeSyncTargets(entityId: EntityId, targets: List<SyncTargets>): SyncTargets? {
-    if (targets.any { it is SyncTargets.PublicInRange }) return SyncTargets.PublicInRange
+  private fun vanishAudienceOf(entityId: EntityId, targets: List<SyncTargets>): List<AccountId> {
+    if (targets.any { it is SyncTargets.PublicInRange }) return publicAudienceOf(entityId).toList()
 
-    val accountIds = mutableSetOf<Long>()
-    for (target in targets) {
-      when (target) {
-        is SyncTargets.OwnerOnly -> world.get(entityId, Account::class)?.accountId?.let { accountIds.add(it) }
-        is SyncTargets.OwnerAndParty -> accountIds.addAll(entityAudience.ownerAndParty(world, entityId))
-        is SyncTargets.OwnerAndGuild -> accountIds.addAll(entityAudience.ownerAndGuild(world, entityId))
-        is SyncTargets.Accounts -> accountIds.addAll(target.accountIds)
-        is SyncTargets.PublicInRange -> Unit
-      }
-    }
-
-    return if (accountIds.isEmpty()) null else SyncTargets.Accounts(accountIds)
+    return targets.flatMapTo(LinkedHashSet()) { entityAudience.of(world, entityId, it) }.toList()
   }
 
   companion object {

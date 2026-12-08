@@ -13,6 +13,7 @@ import net.bestia.zone.session.NoActiveSessionException
 import net.bestia.zone.util.AccountId
 import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component
+import net.bestia.zone.sync.SyncTargets
 
 /**
  * Who is told about an entity: the accounts that see it, plus always the account that plays it.
@@ -35,6 +36,20 @@ class EntityAudience(
     val owner = ownerOf(world, entityId) ?: return observers
 
     return if (owner in observers) observers else observers + owner
+  }
+
+  /**
+   * The accounts [targets] names for [entityId]. Every send asks here, so a node that has to pass a message on
+   * to another node addresses it the same way. Tick thread, or under the world lock.
+   */
+  fun of(world: World, entityId: EntityId, targets: SyncTargets): Collection<AccountId> {
+    return when (targets) {
+      is SyncTargets.PublicInRange -> of(world, entityId)
+      is SyncTargets.OwnerOnly -> listOfNotNull(world.get(entityId, Account::class)?.accountId)
+      is SyncTargets.OwnerAndParty -> ownerAndParty(world, entityId)
+      is SyncTargets.OwnerAndGuild -> ownerAndGuild(world, entityId)
+      is SyncTargets.Accounts -> targets.accountIds
+    }
   }
 
   /**
