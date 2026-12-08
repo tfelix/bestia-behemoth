@@ -1,5 +1,10 @@
-// The leaf cards of every tree under Game/Terrain/Trees. Bound in place of the glTF's own leaf material by each
-// model's import settings, so a tree drawn anywhere gets it without the renderer knowing.
+// Every tree under Game/Terrain/Trees: bark, leaf cards and the solid inner crown under them, in one material so a
+// tree is one draw per pass. Bound in place of the glTF's own material by each model's import settings, so a tree
+// drawn anywhere gets it without the renderer knowing.
+//
+// **The U coordinate says which part a vertex belongs to.** Leaf cards keep theirs (-1 to 2), the bark is moved
+// to 4 and up, and the inner crown sits at -3. Moved by whole numbers, so a repeating sampler reads the same
+// texels.
 //
 // **Why the stock material looked black.** Each card is a flat quad lit by its own face normal, so in a crown of
 // hundreds of them every card turned from the sun drops to ambient, and the crown shadows its own interior on
@@ -23,6 +28,10 @@ render_mode cull_disabled, diffuse_lambert, specular_disabled;
 uniform sampler2D leaf_mask : source_color, filter_linear_mipmap, repeat_disable;
 uniform float alpha_cutoff : hint_range(0.0, 1.0) = 0.35;
 
+// Repeated, so the bark's moved U samples the same as the model's own.
+uniform sampler2D bark_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D bark_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+
 group_uniforms crown;
 
 // Model-space heights, in metres, of the bottom and the top of the crown for this family. Approximate on
@@ -36,6 +45,9 @@ uniform float crown_normal_share : hint_range(0.0, 1.0) = 0.85;
 // The leaves' colour at the foot and the inside of the crown, and at its top.
 uniform vec3 colour_low : source_color = vec3(0.24, 0.42, 0.10);
 uniform vec3 colour_high : source_color = vec3(0.62, 0.80, 0.22);
+
+// The inner crown is darker than the cards, so where it shows between them it reads as depth.
+uniform float inner_crown_shade : hint_range(0.0, 1.0) = 0.65;
 
 // How far one tree's colour strays from its neighbours', in brightness and towards yellow. Keyed to where it
 // stands, so a forest is not one green and a tree keeps its shade across re-streams.
@@ -89,6 +101,13 @@ group_uniforms;
 // Where the weather is going and how fast, in m/s - the same global the grass sways in. See grass.gdshaderinc.
 global uniform vec3 weather_wind;
 
+const float PART_LEAF = 0.0;
+const float PART_INNER_CROWN = 1.0;
+// From here on the parts are solid wood.
+const float PART_BARK = 2.0;
+
+varying flat float part;
+
 // 0 at the foot of the crown and 1 at its top.
 varying float crown_v;
 
@@ -98,6 +117,7 @@ varying flat float tree_seed;
 varying vec3 world_pos;
 
 void vertex() {
+	part = UV.x > 3.0 ? PART_BARK : (UV.x < -2.0 ? PART_INNER_CROWN : PART_LEAF);
 	crown_v = smoothstep(crown_low, crown_high, VERTEX.y);
 
 	vec3 p3 = fract(vec3(mod(MODEL_MATRIX[3].xz, 512.0).xyx) * 0.1031);
@@ -108,11 +128,14 @@ void vertex() {
 	// independent of how the cards happen to face.
 	vec2 out_xz = VERTEX.xz / max(length(VERTEX.xz), 0.001);
 	vec3 crown_normal = normalize(vec3(out_xz * (1.0 - 0.6 * crown_v), mix(0.15, 1.2, crown_v)));
-	NORMAL = normalize(mix(NORMAL, crown_normal, crown_normal_share));
+	if (part < PART_BARK) {
+		NORMAL = normalize(mix(NORMAL, crown_normal, crown_normal_share));
+	}
 
-	// The crown leans downwind and rocks about that lean, more the higher up it is. In model space and along the
-	// wind turned into it, so the sway scales with the tree: the renderer draws these with a yaw and a uniform
-	// scale only, which makes the transpose of the basis, over its squared length, its inverse.
+	// The crown leans downwind and rocks about that lean, more the higher up it is. The bark sways too, so the
+	// branches stay in the leaves. In model space and along the wind turned into it, so the sway scales with the
+	// tree: the renderer draws these with a yaw and a uniform scale only, which makes the transpose of the basis,
+	// over its squared length, its inverse.
 	float speed = length(weather_wind);
 	vec3 wind_dir = vec3(weather_wind.x, 0.0, weather_wind.z) / max(speed, 0.001);
 	vec3 c0 = MODEL_MATRIX[0].xyz;
@@ -127,44 +150,57 @@ void vertex() {
 }
 
 void fragment() {
-	vec4 leaf = texture(leaf_mask, UV);
-	ALPHA = leaf.a;
 	ALPHA_SCISSOR_THRESHOLD = alpha_cutoff;
 
-	// Measured from the camera in world space rather than off VERTEX, so the shadow pass, whose camera is the
-	// sun's and far away, never thins a tree's shadow.
-	float near = smoothstep(near_fade_from, near_fade_to, length(world_pos - CAMERA_POSITION_WORLD));
-	if (fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715)))) >= near) {
-		discard;
-	}
+	if (part == PART_BARK) {
+		// Not times COLOR: the baked shading in the vertex colours is meant for the leaves and blackens the trunk foot.
+		ALBEDO = texture(bark_albedo, UV).rgb;
+		NORMAL_MAP = texture(bark_normal, UV).rgb;
+		ROUGHNESS = 1.0;
+	} else {
+		vec4 leaf = part == PART_INNER_CROWN ? vec4(1.0) : texture(leaf_mask, UV);
+		ALPHA = leaf.a;
 
-	// No back-face flip, unlike grass.gdshader: the normal is the crown's, so both sides of a card are meant to
-	// face the same way.
-	vec3 crown = mix(colour_low, colour_high, crown_v);
-	float jitter = (tree_seed - 0.5) * 2.0 * tree_variation;
-	crown *= 1.0 + jitter;
-	crown = mix(crown, crown * vec3(1.12, 1.05, 0.7), max(jitter, 0.0));
-	ALBEDO = leaf.rgb * COLOR.rgb * crown;
+		// Measured from the camera in world space rather than off VERTEX, so the shadow pass, whose camera is the
+		// sun's and far away, never thins a tree's shadow.
+		float near = smoothstep(near_fade_from, near_fade_to, length(world_pos - CAMERA_POSITION_WORLD));
+		if (fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715)))) >= near) {
+			discard;
+		}
+
+		// No back-face flip, unlike grass.gdshader: the normal is the crown's, so both sides of a card are meant to
+		// face the same way.
+		vec3 crown = mix(colour_low, colour_high, crown_v);
+		float jitter = (tree_seed - 0.5) * 2.0 * tree_variation;
+		crown *= 1.0 + jitter;
+		crown = mix(crown, crown * vec3(1.12, 1.05, 0.7), max(jitter, 0.0));
+		crown *= part == PART_INNER_CROWN ? inner_crown_shade : 1.0;
+		ALBEDO = leaf.rgb * COLOR.rgb * crown;
+
+		// specular_disabled drops only the sun's highlight. The sky's reflection still lands on every card, and on
+		// the shaded side of a crown it outshines the green and turns it slate blue.
+		SPECULAR = 0.0;
+	}
 
 	// The overlay skips these meshes (see WeatherOverlay.HasCutout), so the weather is drawn here.
 	float up = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y;
 	vec2 cover = weather_cover(world_pos, up, 1.0, snow_melt_celsius);
 	ALBEDO = mix(ALBEDO * mix(1.0, wet_darkening, cover.y), snow_colour, cover.x);
-
-	// specular_disabled drops only the sun's highlight. The sky's reflection still lands on every card, and on the
-	// shaded side of a crown it outshines the green and turns it slate blue.
-	SPECULAR = 0.0;
 }
 
 void light() {
-	// Softened for the sun only. An omni light's attenuation is its falloff too, and flooring that would draw
-	// the edge of a torch's range as a hard line.
-	float lit = LIGHT_IS_DIRECTIONAL ? mix(shadow_floor, 1.0, ATTENUATION) : ATTENUATION;
-	float wrapped = clamp((dot(NORMAL, LIGHT) + wrap) / (1.0 + wrap), 0.0, 1.0);
-	float facing = LIGHT_IS_DIRECTIONAL ? mix(dark_side_light, 1.0, wrapped) : wrapped;
-	float through = pow(clamp(dot(VIEW, -LIGHT), 0.0, 1.0), 4.0) * translucency * ATTENUATION;
-	vec3 warm = mix(vec3(1.0), sun_tint, smoothstep(0.55, 1.0, wrapped) * ATTENUATION);
+	if (part >= PART_BARK) {
+		DIFFUSE_LIGHT += LIGHT_COLOR * ATTENUATION * max(dot(NORMAL, LIGHT), 0.0) / PI;
+	} else {
+		// Softened for the sun only. An omni light's attenuation is its falloff too, and flooring that would draw
+		// the edge of a torch's range as a hard line.
+		float lit = LIGHT_IS_DIRECTIONAL ? mix(shadow_floor, 1.0, ATTENUATION) : ATTENUATION;
+		float wrapped = clamp((dot(NORMAL, LIGHT) + wrap) / (1.0 + wrap), 0.0, 1.0);
+		float facing = LIGHT_IS_DIRECTIONAL ? mix(dark_side_light, 1.0, wrapped) : wrapped;
+		float through = pow(clamp(dot(VIEW, -LIGHT), 0.0, 1.0), 4.0) * translucency * ATTENUATION;
+		vec3 warm = mix(vec3(1.0), sun_tint, smoothstep(0.55, 1.0, wrapped) * ATTENUATION);
 
-	// LIGHT_COLOR carries a factor of PI for physically based models, which this takes back out.
-	DIFFUSE_LIGHT += LIGHT_COLOR * warm * (facing * lit + through) / PI;
+		// LIGHT_COLOR carries a factor of PI for physically based models, which this takes back out.
+		DIFFUSE_LIGHT += LIGHT_COLOR * warm * (facing * lit + through) / PI;
+	}
 }

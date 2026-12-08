@@ -1,6 +1,6 @@
 {
 	"asset":{
-		"generator":"Khronos glTF Blender I/O v4.0.44",
+		"generator":"Khronos glTF Blender I/O v5.3.43",
 		"version":"2.0"
 	},
 	"scene":0,
@@ -20,30 +20,17 @@
 	],
 	"materials":[
 		{
-			"alphaCutoff":0.20000000298023224,
-			"alphaMode":"MASK",
 			"doubleSided":true,
-			"name":"Bark_NormalTree",
-			"normalTexture":{
-				"index":0
-			},
+			"name":"Tree_Pine",
 			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":1
-				},
-				"metallicFactor":0
-			}
-		},
-		{
-			"alphaCutoff":0.20000000298023224,
-			"alphaMode":"MASK",
-			"doubleSided":true,
-			"name":"Leaves_Pine",
-			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":2
-				},
-				"metallicFactor":0
+				"baseColorFactor":[
+					0.800000011920929,
+					0.800000011920929,
+					0.800000011920929,
+					1
+				],
+				"metallicFactor":0,
+				"roughnessFactor":0.5
 			}
 		}
 	],
@@ -53,109 +40,22 @@
 			"primitives":[
 				{
 					"attributes":{
-						"COLOR_0":0,
-						"POSITION":1,
-						"NORMAL":2,
-						"TEXCOORD_0":3
+						"POSITION":0,
+						"NORMAL":1,
+						"TEXCOORD_0":2,
+						"COLOR_0":3
 					},
 					"indices":4,
 					"material":0
-				},
-				{
-					"attributes":{
-						"COLOR_0":5,
-						"POSITION":6,
-						"NORMAL":7,
-						"TEXCOORD_0":8
-					},
-					"indices":9,
-					"material":1
 				}
 			]
-		}
-	],
-	"textures":[
-		{
-			"sampler":0,
-			"source":0
-		},
-		{
-			"sampler":0,
-			"source":1
-		},
-		{
-			"sampler":0,
-			"source":2
-		}
-	],
-	"images":[
-		{
-			"mimeType":"image/png",
-			"name":"Bark_NormalTree_Normal",
-			"uri":"Bark_NormalTree_Normal.png"
-		},
-		{
-			"mimeType":"image/png",
-			"name":"Bark_NormalTree",
-			"uri":"Bark_NormalTree.png"
-		},
-		{
-			"mimeType":"image/png",
-			"name":"Leaf_Pine_C",
-			"uri":"Leaf_Pine_C.png"
 		}
 	],
 	"accessors":[
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":542,
-			"type":"VEC4"
-		},
-		{
-			"bufferView":1,
-			"componentType":5126,
-			"count":542,
-			"max":[
-				0.6472557783126831,
-				8.332257270812988,
-				0.4739142060279846
-			],
-			"min":[
-				-0.47391438484191895,
-				-0.23508861660957336,
-				-1.5000479221343994
-			],
-			"type":"VEC3"
-		},
-		{
-			"bufferView":2,
-			"componentType":5126,
-			"count":542,
-			"type":"VEC3"
-		},
-		{
-			"bufferView":3,
-			"componentType":5126,
-			"count":542,
-			"type":"VEC2"
-		},
-		{
-			"bufferView":4,
-			"componentType":5123,
-			"count":1464,
-			"type":"SCALAR"
-		},
-		{
-			"bufferView":5,
-			"componentType":5126,
-			"count":1773,
-			"type":"VEC4"
-		},
-		{
-			"bufferView":6,
-			"componentType":5126,
-			"count":1773,
+			"count":2313,
 			"max":[
 				3.432434320449829,
 				8.48871898651123,
@@ -163,101 +63,72 @@
 			],
 			"min":[
 				-2.987706422805786,
-				1.453586220741272,
+				-0.23508861660957336,
 				-3.7784042358398438
 			],
 			"type":"VEC3"
 		},
 		{
-			"bufferView":7,
+			"bufferView":1,
 			"componentType":5126,
-			"count":1773,
+			"count":2313,
 			"type":"VEC3"
 		},
 		{
-			"bufferView":8,
+			"bufferView":2,
 			"componentType":5126,
-			"count":1773,
+			"count":2313,
 			"type":"VEC2"
 		},
 		{
-			"bufferView":9,
+			"bufferView":3,
 			"componentType":5123,
-			"count":3474,
+			"count":2313,
+			"normalized":true,
+			"type":"VEC4"
+		},
+		{
+			"bufferView":4,
+			"componentType":5123,
+			"count":4938,
 			"type":"SCALAR"
 		}
 	],
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":8672,
+			"byteLength":27756,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":6504,
-			"byteOffset":8672,
+			"byteLength":27756,
+			"byteOffset":27756,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":6504,
-			"byteOffset":15176,
+			"byteLength":18504,
+			"byteOffset":55512,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":4336,
-			"byteOffset":21680,
+			"byteLength":18504,
+			"byteOffset":74016,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":2928,
-			"byteOffset":26016,
+			"byteLength":9876,
+			"byteOffset":92520,
 			"target":34963
-		},
-		{
-			"buffer":0,
-			"byteLength":28368,
-			"byteOffset":28944,
-			"target":34962
-		},
-		{
-			"buffer":0,
-			"byteLength":21276,
-			"byteOffset":57312,
-			"target":34962
-		},
-		{
-			"buffer":0,
-			"byteLength":21276,
-			"byteOffset":78588,
-			"target":34962
-		},
-		{
-			"buffer":0,
-			"byteLength":14184,
-			"byteOffset":99864,
-			"target":34962
-		},
-		{
-			"buffer":0,
-			"byteLength":6948,
-			"byteOffset":114048,
-			"target":34963
-		}
-	],
-	"samplers":[
-		{
-			"magFilter":9729,
-			"minFilter":9987
 		}
 	],
 	"buffers":[
 		{
-			"byteLength":120996,
+			"byteLength":102396,
 			"uri":"Pine_5.bin"
 		}
 	]
