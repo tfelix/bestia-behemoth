@@ -9,6 +9,7 @@ import net.bestia.worldgen.voxel.BlockType
 import net.bestia.worldgen.voxel.VoxelChunk
 import net.bestia.zone.geometry.Vec3L
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -53,5 +54,18 @@ class ChunkWalkQueryCornerTest {
   @Test
   fun `a straight step beside the pillar is taken`() {
     assertTrue(query().canStep(Vec3L(4, 4, 1), Vec3L(4, 5, 1)))
+  }
+
+  @Test
+  fun `asking all neighbours of one column together gives the answers of asking one by one`() {
+    val beside = Vec3L(4, 4, 1)
+    val together = query().stepsFrom(beside)
+
+    for (dy in -1L..1L) {
+      for (dx in -1L..1L) {
+        val neighbour = Vec3L(beside.x + dx, beside.y + dy, beside.z)
+        assertEquals(query().canStep(beside, neighbour), together.canStepTo(neighbour), "step by ($dx, $dy)")
+      }
+    }
   }
 }
