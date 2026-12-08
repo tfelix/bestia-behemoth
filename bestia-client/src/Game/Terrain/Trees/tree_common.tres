@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" path="res://Game/Terrain/Trees/Leaves_NormalTree.png" id="2"]
 [ext_resource type="Texture2D" path="res://Game/Terrain/Trees/Bark_NormalTree.png" id="3"]
 [ext_resource type="Texture2D" path="res://Game/Terrain/Trees/Bark_NormalTree_Normal.png" id="4"]
+[ext_resource type="Texture2D" path="res://Game/Terrain/Trees/Stump_EndGrain.png" id="5"]
 
 [resource]
 resource_name = "Tree_Common"
@@ -12,6 +13,7 @@ shader = ExtResource("1")
 shader_parameter/leaf_mask = ExtResource("2")
 shader_parameter/bark_albedo = ExtResource("3")
 shader_parameter/bark_normal = ExtResource("4")
+shader_parameter/end_grain = ExtResource("5")
 shader_parameter/crown_low = 2.5
 shader_parameter/crown_high = 8.5
 shader_parameter/colour_low = Color(0.24, 0.42, 0.1, 1)
