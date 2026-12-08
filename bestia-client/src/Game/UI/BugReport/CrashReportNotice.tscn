@@ -1,0 +1,121 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://byh3mrwrfe154" path="res://Game/UI/BugReport/crash_report_notice.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://Theme/Icons/shield.svg" id="2_shield"]
+[ext_resource type="Texture2D" path="res://Theme/Icons/info-circle.svg" id="3_info"]
+[ext_resource type="LabelSettings" uid="uid://k7yxyg5xi86r" path="res://Menu/Shared/muted_text_label_settings.tres" id="4_muted"]
+
+[node name="CrashReportNotice" type="CanvasLayer"]
+layer = 100
+script = ExtResource("1_script")
+
+[node name="Root" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Backdrop" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.6)
+
+[node name="Center" type="CenterContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="Root/Center"]
+custom_minimum_size = Vector2(460, 0)
+layout_mode = 2
+theme_type_variation = &"MenuPanel"
+
+[node name="Content" type="VBoxContainer" parent="Root/Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Heading" type="HBoxContainer" parent="Root/Center/Panel/Content"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Icon" type="TextureRect" parent="Root/Center/Panel/Content/Heading"]
+self_modulate = Color(0.365, 0.792, 0.647, 1)
+custom_minimum_size = Vector2(26, 26)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("2_shield")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="Root/Center/Panel/Content/Heading"]
+layout_mode = 2
+theme_type_variation = &"PageTitle"
+text = "Crash reports"
+
+[node name="Intro" type="Label" parent="Root/Center/Panel/Content"]
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+text = "While Bestia is in alpha, it sends a crash report on its own whenever something goes wrong, so we can fix it."
+autowrap_mode = 3
+
+[node name="Contents" type="PanelContainer" parent="Root/Center/Panel/Content"]
+layout_mode = 2
+theme_type_variation = &"InfoAlert"
+
+[node name="Row" type="HBoxContainer" parent="Root/Center/Panel/Content/Contents"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Icon" type="TextureRect" parent="Root/Center/Panel/Content/Contents/Row"]
+custom_minimum_size = Vector2(20, 20)
+layout_mode = 2
+size_flags_vertical = 0
+texture = ExtResource("3_info")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="Root/Center/Panel/Content/Contents/Row"]
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"InfoAlertLabel"
+text = "A report holds the error, the game's log and technical data about your computer. Nothing that names you."
+autowrap_mode = 3
+
+[node name="Footer" type="HBoxContainer" parent="Root/Center/Panel/Content"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Hint" type="Label" parent="Root/Center/Panel/Content/Footer"]
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "You can change this any time in Settings > Privacy."
+label_settings = ExtResource("4_muted")
+autowrap_mode = 3
+
+[node name="TurnOffButton" type="Button" parent="Root/Center/Panel/Content/Footer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 38)
+layout_mode = 2
+size_flags_vertical = 4
+text = "Turn off"
+
+[node name="OkButton" type="Button" parent="Root/Center/Panel/Content/Footer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 38)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"PrimaryButton"
+text = "Got it"
