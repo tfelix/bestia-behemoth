@@ -34,8 +34,8 @@ class TownBoardPosts(
   fun post(stored: StoredQuestPlan): Boolean {
     val town = stored.plan.seed.askingTown ?: stored.plan.startsAt.key.toInt()
     val name = ChronicleNames.placeOf(worldService.generated.world.chronicle, town) ?: return false
-    // Nobody owns a ruin to pay for its idol; the god's thanks are the reward.
-    if (stored.plan.seed.kind == QuestSeed.Kind.IDOL_RESTORE) {
+    // Nobody owns a shrine to pay for its idol; the god's thanks are the reward.
+    if (stored.plan.seed.shrine != null) {
       offers.postOnBoard(stored, coinsEach = null, townName = name)
       return true
     }
