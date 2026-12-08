@@ -4,18 +4,6 @@
 [ext_resource type="Texture2D" uid="uid://cqqbv00yp7hu5" path="res://Menu/Main/bestia_logo.png" id="2_3d38s"]
 [ext_resource type="PackedScene" uid="uid://cw0vrhad75kej" path="res://Menu/Main/Background/Background.tscn" id="2_sevqj"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_k6b14"]
-content_margin_left = 0.0
-content_margin_top = 0.0
-content_margin_right = 0.0
-content_margin_bottom = 0.0
-bg_color = Color(0.101960786, 0.101960786, 0.101960786, 0.77254903)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
-corner_detail = 5
-
 [node name="Main" type="Control" unique_id=152235978]
 layout_mode = 3
 anchors_preset = 15
@@ -38,14 +26,10 @@ grow_vertical = 2
 
 [node name="PanelContainer" type="PanelContainer" parent="CenterContainer" unique_id=1054713258]
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_k6b14")
+theme_type_variation = &"MenuWindow"
 
 [node name="MarginContainer" type="MarginContainer" parent="CenterContainer/PanelContainer" unique_id=1946286998]
 layout_mode = 2
-theme_override_constants/margin_left = 40
-theme_override_constants/margin_top = 40
-theme_override_constants/margin_right = 40
-theme_override_constants/margin_bottom = 40
 
 [node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/PanelContainer/MarginContainer" unique_id=22301815]
 custom_minimum_size = Vector2(300, 0)

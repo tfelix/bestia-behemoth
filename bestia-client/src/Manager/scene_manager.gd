@@ -172,6 +172,11 @@ func is_loading_screen_up() -> bool:
 	return _is_loading_armed or _is_loading_visible()
 
 
+## True from the start of a fade until the new scene is revealed, loading screen included.
+func is_changing_scene() -> bool:
+	return _scene_fade != null or is_loading_screen_up()
+
+
 ## [param fade] false when there is nothing worth revealing, e.g. a connection that just dropped.
 func hide_loading(fade: bool = true) -> void:
 	var was_up := is_loading_screen_up()
