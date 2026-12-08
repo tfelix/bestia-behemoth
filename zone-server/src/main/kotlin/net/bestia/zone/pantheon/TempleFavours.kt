@@ -2,6 +2,7 @@ package net.bestia.zone.pantheon
 
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.battle.StatusEffectService
+import net.bestia.zone.cluster.JobLeases
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.identity.MasterEntityResolver
 import net.bestia.zone.pantheon.blessing.PatronBlessing
@@ -35,6 +36,7 @@ class TempleFavours(
   private val config: TempleConfig,
   private val clock: Clock = Clock.systemUTC(),
   private val masters: MasterEntityResolver = MasterEntityResolver(sessions),
+  private val leases: JobLeases = JobLeases.ALL_HELD,
 ) {
 
   /** The god of [settlement] favours each of [masterIds] for a day from now. */
@@ -64,6 +66,8 @@ class TempleFavours(
   @Scheduled(fixedDelay = FORGET_EVERY_MS, initialDelay = FORGET_EVERY_MS)
   @Transactional
   fun forgetExpired() {
+    if (!leases.holds(JobLeases.HOUSEKEEPING)) return
+
     repository.deleteAllByLastsUntilBefore(clock.instant())
   }
 
