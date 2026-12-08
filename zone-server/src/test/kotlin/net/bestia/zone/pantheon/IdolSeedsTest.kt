@@ -1,5 +1,6 @@
 package net.bestia.zone.pantheon
 
+import net.bestia.worldgen.core.Actor
 import io.mockk.every
 import io.mockk.mockk
 import kotlin.math.hypot
@@ -34,7 +35,7 @@ class IdolSeedsTest {
     every { centres } returns positions.filterKeys { chronicle.settlementStood(it, chronicle.presentYear) }
   }
   private var raisedRuins = emptySet<Int>()
-  private val raised = mockk<RaisedIdols> { every { isRaised(any()) } answers { firstArg<Int>() in raisedRuins } }
+  private val raised = mockk<RaisedIdols> { every { isRaised(any()) } answers { firstArg<Actor>().index in raisedRuins } }
   private val items = mockk<ItemTemplateRegistry> { every { idOf(any()) } returns GOOD }
   private val seeds = IdolSeeds(worldService, patrons, temples, raised, items, QuestgenConfig())
 

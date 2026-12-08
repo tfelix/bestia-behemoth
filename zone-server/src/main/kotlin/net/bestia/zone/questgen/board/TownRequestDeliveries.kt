@@ -56,7 +56,7 @@ class TownRequestDeliveries(
     // Every board shows the request, and only the board of the town that asked takes the goods.
     val townName = (stored.plan.title.args[TOWN_ARG] as? TextArg.Name)?.value
     // What raises an idol is laid down at the idol, see IdolDeliveries.
-    if (townName != visit.placeName || stored.plan.seed.kind == QuestSeed.Kind.IDOL_RESTORE) {
+    if (townName != visit.placeName || stored.plan.seed.shrine != null) {
       return OpError.BLACKBOARD_HAND_IN_ELSEWHERE
     }
 

@@ -59,7 +59,8 @@ class IdolDeliveriesTest {
   }
   private val inventory = mockk<InventoryService> { every { consumeAll(MASTER, any()) } returns true }
   private val furnishings = mockk<TempleFurnishings> {
-    every { idolOfRuin(RUIN) } returns WorldObjectSite(StaticEntityKind.FALLEN_IDOL, 0, IDOL_AT, 4, 10, 0f)
+    every { idolOf(Actor(ActorType.SETTLEMENT, RUIN)) } returns WorldObjectSite(StaticEntityKind.FALLEN_IDOL, 0, IDOL_AT, 4, 10, 0f)
+    every { idolOf(SANCTUARY) } returns WorldObjectSite(StaticEntityKind.FALLEN_IDOL, 0, SHRINE_AT, 4, 10, 0f)
   }
   private val raising = mockk<IdolRaising>(relaxed = true)
   private val favours = mockk<TempleFavours>(relaxed = true)
@@ -91,9 +92,24 @@ class IdolDeliveriesTest {
     val laid = deliveries.layDown(MASTER, master, IDOL_AT)!!
 
     assertEquals(true, laid.raised)
-    verify { raising.raise(RUIN) }
+    verify { raising.raise(Actor(ActorType.SETTLEMENT, RUIN)) }
     verify { favours.grant(setOf(MASTER), RUIN) }
     assertEquals(StoredQuestPlan.State.ENDED, stored.state)
+  }
+
+  @Test
+  fun `a forgotten god's shrine stands again, though no town keeps the god to favour anyone`() {
+    val seed = stored.plan.seed.copy(kind = QuestSeed.Kind.FORGOTTEN_GOD, subject = Actor(ActorType.DEITY, 3), others = listOf(SANCTUARY, Actor(ActorType.SETTLEMENT, HALE)))
+    val shrine = StoredQuestPlan(stored.plan.copy(seed = seed)).apply { questId = QUEST }
+    every { plans.findAllByStateIn(any()) } returns listOf(shrine)
+    every { quests.viewFor(MASTER, QUEST) } returnsMany listOf(view(20, 15, QuestStatus.OPEN), view(20, 20, QuestStatus.COMPLETED))
+
+    assertNull(deliveries.layDown(MASTER, master, IDOL_AT), "the ruin's idol is not the shrine")
+    val laid = deliveries.layDown(MASTER, master, SHRINE_AT)!!
+
+    assertEquals(true, laid.raised)
+    verify { raising.raise(SANCTUARY) }
+    verify(exactly = 0) { favours.grant(any(), any()) }
   }
 
   @Test
@@ -120,5 +136,7 @@ class IdolDeliveriesTest {
     const val STONE = 41L
     const val BREAD = 30L
     val IDOL_AT = Vec3L(100, 200, 5)
+    val SHRINE_AT = Vec3L(300, 200, 5)
+    val SANCTUARY = Actor(ActorType.SITE, 8)
   }
 }

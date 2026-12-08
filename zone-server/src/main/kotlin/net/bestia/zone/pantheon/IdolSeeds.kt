@@ -34,7 +34,7 @@ class IdolSeeds(
   override fun seeds(): List<QuestSeed> {
     val stone = items.idOf(config.idolStoneItem) ?: return emptyList()
 
-    return askersByRuin().filterKeys { !raised.isRaised(it) }.mapNotNull { (ruin, town) -> seedOf(ruin, town, stone) }
+    return askersByRuin().filterKeys { !raised.isRaised(Actor(ActorType.SETTLEMENT, it)) }.mapNotNull { (ruin, town) -> seedOf(ruin, town, stone) }
   }
 
   @EventListener
