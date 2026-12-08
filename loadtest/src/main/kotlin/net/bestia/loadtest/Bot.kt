@@ -14,7 +14,9 @@ import net.bestia.bnet.proto.MasterProto.Master
 import net.bestia.bnet.proto.MoveEntityProto.MoveEntity
 import net.bestia.bnet.proto.OperationSuccessProto.OpSuccess
 import net.bestia.bnet.proto.PingOuterClass.Ping
+import net.bestia.bnet.proto.PathComponentSMSGProto.PathComponentSMSG
 import net.bestia.bnet.proto.SelectMasterProto.SelectMasterCMSG
+import net.bestia.bnet.proto.StateBatchSmsgProto.StateBatchSMSG
 import net.bestia.bnet.proto.Vec3OuterClass.Vec3
 import java.net.InetAddress
 import java.util.concurrent.ThreadLocalRandom
@@ -22,6 +24,9 @@ import java.util.concurrent.ThreadLocalRandom
 /**
  * One simulated player: logs in, makes a master on its first run, selects it and then walks around its
  * start point. It asks for every chunk the zone announces, like the real client with an empty cache.
+ *
+ * A walk is sent as tile steps, as the real client sends its own path. One far waypoint instead would make the
+ * zone search a path for every move, which no player causes.
  */
 class Bot(
   private val index: Int,
@@ -40,6 +45,12 @@ class Bot(
 
   private var masterEntityId = 0L
   private var home: Vec3? = null
+
+  @Volatile
+  private var standsAt: Vec3? = null
+
+  @Volatile
+  private var walkEndsAt: Vec3? = null
   private var countsAsPlaying = false
 
   fun start() {
@@ -82,6 +93,7 @@ class Bot(
         connection.send { getMaster = GetMasterCMSG.getDefaultInstance() }
       }
       MessageCase.SELF -> enterWorld(envelope.self.masterEntityId)
+      MessageCase.STATE_BATCH -> followOwnWalk(envelope.stateBatch)
       MessageCase.CHUNK_MANIFEST -> requestChunks(connection, envelope.chunkManifest)
       MessageCase.OPERATION_ERROR -> if (!countsAsPlaying) {
         throw IllegalStateException("refused during login: ${envelope.operationError.code}")
@@ -98,6 +110,7 @@ class Bot(
       return
     }
     home = existing.position
+    standsAt = existing.position
     connection.send { selectMaster = SelectMasterCMSG.newBuilder().setMasterId(existing.masterId).build() }
     connection.send { getSelf = GetSelfCMSG.getDefaultInstance() }
   }
@@ -164,20 +177,70 @@ class Bot(
     }
   }
 
+  private fun followOwnWalk(batch: StateBatchSMSG) {
+    for (update in batch.updatesList) {
+      if (update.entityId != masterEntityId) {
+        continue
+      }
+      for (delta in update.componentsList) {
+        if (delta.hasPosition()) {
+          standsAt = delta.position.position
+        }
+        if (delta.hasPath()) {
+          followPath(delta.path)
+        }
+      }
+    }
+  }
+
+  private fun followPath(path: PathComponentSMSG) {
+    val isStop = !path.hasPath() || !path.path.hasFirst()
+    if (!isStop) {
+      walkEndsAt = endOf(path)
+      return
+    }
+    // A stop without a position is a walk that ended before its first step, or one walked to its end.
+    standsAt = if (path.hasStopPosition()) path.stopPosition else walkEndsAt ?: standsAt
+    walkEndsAt = null
+  }
+
+  private fun endOf(path: PathComponentSMSG): Vec3 {
+    val deltas = path.path.deltasList
+    var x = path.path.first.x
+    var y = path.path.first.y
+    var z = path.path.first.z
+    for (i in 0 until deltas.size - 2 step 3) {
+      x += deltas[i]
+      y += deltas[i + 1]
+      z += deltas[i + 2]
+    }
+    return Vec3.newBuilder().setX(x).setY(y).setZ(z).build()
+  }
+
+  /** Waits for the walk under way to end: only the zone knows how far along it the master is. */
   private fun walkSomewhere(connection: GameConnection) {
     val start = home ?: return
-    if (masterEntityId == 0L) {
+    val from = standsAt ?: return
+    if (masterEntityId == 0L || walkEndsAt != null) {
       return
     }
     val random = ThreadLocalRandom.current()
     val radius = options.walkRadius
-    val target = Vec3.newBuilder()
-      .setX(start.x + random.nextLong(-radius, radius + 1))
-      .setY(start.y + random.nextLong(-radius, radius + 1))
-      .setZ(start.z)
-    connection.send {
-      moveEntity = MoveEntity.newBuilder().setEntityId(masterEntityId).addWaypoints(target).build()
+    val targetX = start.x + random.nextLong(-radius, radius + 1)
+    val targetY = start.y + random.nextLong(-radius, radius + 1)
+
+    val move = MoveEntity.newBuilder().setEntityId(masterEntityId)
+    var x = from.x
+    var y = from.y
+    while ((x != targetX || y != targetY) && move.waypointsCount < MAX_STEPS) {
+      x += java.lang.Long.signum(targetX - x)
+      y += java.lang.Long.signum(targetY - y)
+      move.addWaypoints(Vec3.newBuilder().setX(x).setY(y).setZ(from.z))
     }
+    if (move.waypointsCount == 0) {
+      return
+    }
+    connection.send { moveEntity = move.build() }
   }
 
   private fun jittered(millis: Long): Long {
@@ -209,6 +272,9 @@ class Bot(
   private companion object {
     const val BOTS_PER_SOURCE_ADDRESS = 8
     const val PING_MILLIS = 10_000L
+
+    /** The zone's `maxMovePathSteps`; it cuts a longer walk. */
+    const val MAX_STEPS = 64
 
     /** 9 in each attribute spends the creation budget of 84 points exactly. */
     val BALANCED_EFFORT_VALUES: EffortValues = EffortValues.newBuilder()
