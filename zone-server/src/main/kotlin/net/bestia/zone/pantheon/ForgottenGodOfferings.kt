@@ -20,7 +20,8 @@ import org.springframework.transaction.annotation.Transactional
 
 /**
  * Once a forgotten god's shrine stands again, the temples nearest it take offerings in the god's name: its own good,
- * handed to the priest. Each master is paid a share as at a temple. Off the tick.
+ * handed to the priest. Each master is paid a share as at a temple, and the last offering ends the request, see
+ * [ForgottenGodEnding]. Off the tick.
  */
 @Service
 class ForgottenGodOfferings(
@@ -28,6 +29,7 @@ class ForgottenGodOfferings(
   private val quests: QuestService,
   private val inventory: InventoryService,
   private val raised: RaisedIdols,
+  private val ending: ForgottenGodEnding,
   private val rewards: QuestRewards,
   private val offers: QuestOffers,
   private val world: WorldView,
@@ -70,6 +72,9 @@ class ForgottenGodOfferings(
     check(quests.advanceShared(questId, index, units, masterId) == units) { "Quest $questId did not take $units units" }
     val remembered = quests.viewFor(masterId, questId)?.status == QuestStatus.COMPLETED
     stored.state = if (remembered) StoredQuestPlan.State.ENDED else StoredQuestPlan.State.RUNNING
+    if (remembered) {
+      ending.remember(stored.plan.seed, questId)
+    }
 
     val share = TempleShare(units, before.yours, before.required)
     afterCommit {

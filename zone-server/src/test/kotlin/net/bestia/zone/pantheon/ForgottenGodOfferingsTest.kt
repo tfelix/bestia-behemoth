@@ -65,8 +65,9 @@ class ForgottenGodOfferingsTest {
   private var shrineStands = true
   private val raised = mockk<RaisedIdols> { every { isRaised(SHRINE) } answers { shrineStands } }
   private val rewards = mockk<QuestRewards>(relaxed = true)
+  private val ending = mockk<ForgottenGodEnding>(relaxed = true)
 
-  private val offerings = ForgottenGodOfferings(plans, quests, inventory, raised, rewards, mockk(relaxed = true), view)
+  private val offerings = ForgottenGodOfferings(plans, quests, inventory, raised, ending, rewards, mockk(relaxed = true), view)
 
   @Test
   fun `no temple takes offerings for the god while its shrine lies fallen`() {
@@ -88,15 +89,17 @@ class ForgottenGodOfferingsTest {
     verify { quests.advanceShared(QUEST, OFFERING, 6, MASTER) }
     verify { rewards.payTempleShare(any(), master, MASTER, stored.plan, TempleShare(6, 0, 10)) }
     assertEquals(StoredQuestPlan.State.RUNNING, stored.state)
+    verify(exactly = 0) { ending.remember(any(), any()) }
     assertEquals(0, bag.getItems().sumOf { it.amount }, "the live bag follows the database")
   }
 
   @Test
-  fun `the last offering anywhere ends the request`() {
+  fun `the last offering anywhere ends the request, and the god is remembered`() {
     every { quests.viewFor(MASTER, QUEST) } returnsMany listOf(view(progress = 4, QuestStatus.OPEN), view(progress = 10, QuestStatus.COMPLETED))
 
     assertEquals(ForgottenGodOfferings.Offered(6, remembered = true), offerings.offer(MASTER, master, HALE))
     assertEquals(StoredQuestPlan.State.ENDED, stored.state)
+    verify { ending.remember(stored.plan.seed, QUEST) }
   }
 
   private fun view(progress: Int, status: QuestStatus): QuestView {

@@ -38,7 +38,7 @@ import kotlin.math.floor
 
 /**
  * The marks a god leaves on the world, served per chunk like the trees: each temple furnished from its prefab's
- * anchors, a bell and the sacred beast in stone at its door, a fallen idol in every ruined town, and an idol at each
+ * anchors, with the idol of a second god where its town took one in, a bell and the sacred beast in stone at its door, a fallen idol in every ruined town, and an idol at each
  * sanctuary. All of it follows from the chronicle and the town buildings, but for the fallen idols masters raised.
  */
 @Component
@@ -48,6 +48,7 @@ class TempleFurnishings(
   private val patrons: TownPatrons,
   private val propKinds: PropKindRegistry,
   private val raisedIdols: RaisedIdols,
+  private val secondPatrons: SecondPatrons,
 ) : WorldObjectSource {
 
   override val kinds: Set<StaticEntityKind> = StaticEntityKind.entries.filter { it.isTempleFurnishing }.toSet()
@@ -77,19 +78,25 @@ class TempleFurnishings(
     }
   }
 
-  /** The furnishings of [layout] set down at [origin], its cell (0, 0, 0), turned [turns] quarter turns. */
-  fun interiorOf(layout: BuildingPrefabLayout, origin: Vec3L, turns: Int, patron: TownPatron): List<WorldObjectSite> {
+  /**
+   * The furnishings of [layout] set down at [origin], its cell (0, 0, 0), turned [turns] quarter turns. The idol of
+   * [second], a god the town took in besides its own, stands beside its own god's idol.
+   */
+  fun interiorOf(layout: BuildingPrefabLayout, origin: Vec3L, turns: Int, patron: TownPatron, second: TownPatron? = null): List<WorldObjectSite> {
     return layout.anchors.mapNotNull { anchor ->
-      val kind = KIND_OF[anchor.kind] ?: return@mapNotNull null
+      val kind = KIND_OF[anchor.kind] ?: StaticEntityKind.TEMPLE_IDOL.takeIf { anchor.kind == AnchorKind.SIDE_IDOL && second != null }
+        ?: return@mapNotNull null
       val at = PrefabPlacement.pointOf(origin, anchor.x, anchor.y, anchor.z, turns)
-      siteOf(kind, at, variantOf(kind, patron), quarterTurnsYaw(anchor.facing + turns))
+      val god = if (anchor.kind == AnchorKind.SIDE_IDOL) second ?: patron else patron
+      siteOf(kind, at, variantOf(kind, god), quarterTurnsYaw(anchor.facing + turns))
     }
   }
 
   private fun templeOf(footprint: FootprintFeature): List<WorldObjectSite> {
     val function = BuildingFunction.entries[footprint.attribute(BuildingChannels.FUNCTION).toInt()]
     if (function != BuildingFunction.TEMPLE) return emptyList()
-    val patron = patrons.of(footprint.attribute(BuildingChannels.SETTLEMENT).toInt()) ?: return emptyList()
+    val town = footprint.attribute(BuildingChannels.SETTLEMENT).toInt()
+    val patron = patrons.of(town) ?: return emptyList()
 
     val config = worldService.config
     val layout = prefabs.of(footprint.attribute(BuildingChannels.PREFAB).toInt())
@@ -102,7 +109,7 @@ class TempleFurnishings(
       floorZ,
     )
 
-    return interiorOf(layout, origin, turns, patron) + doorOf(footprint, patron)
+    return interiorOf(layout, origin, turns, patron, secondPatrons.of(town)) + doorOf(footprint, patron)
   }
 
   /**
