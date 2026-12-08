@@ -12,8 +12,7 @@ const LOG_DIR := "user://logs"
 const MAX_PER_SESSION := 10
 const RETRY_SECONDS := 60.0
 const _CRASH_HOOKS := "res://Game/UI/BugReport/CrashHooks.cs"
-const _NOTICE := "Bestia sends crash reports automatically while it is in alpha: the error, the game's log and " + \
-	"technical data about your computer. Nothing that names you. You can change this any time in Settings > Privacy."
+const _NOTICE := preload("res://Game/UI/BugReport/CrashReportNotice.tscn")
 
 static var _installed := false
 
@@ -181,9 +180,10 @@ func _show_notice_once() -> void:
 	settings.crash_report_notice_shown = true
 	SettingsManager.save()
 
-	var notice := Notices.ask(Notices.Kind.INFO, "Crash reports", _NOTICE, "OK", "Turn off")
-	notice.answered.connect(func(accepted: bool) -> void:
-		if not accepted:
+	var notice: CrashReportNotice = _NOTICE.instantiate()
+	notice.answered.connect(func(keep_sending: bool) -> void:
+		if not keep_sending:
 			settings.send_crash_reports = false
 			SettingsManager.save()
 	)
+	add_child(notice)
