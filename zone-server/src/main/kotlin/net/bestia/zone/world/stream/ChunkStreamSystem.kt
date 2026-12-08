@@ -196,6 +196,7 @@ class ChunkStreamSystem(
 
     for (entityId in ungrounded) {
       val position = world.get(entityId, Position::class) ?: continue
+      moveInsideWorld(position)
       val z = groundHeight.standingZAt(position.toVec3L())
 
       if (z == null) {
@@ -212,6 +213,16 @@ class ChunkStreamSystem(
 
       world.add(entityId, Grounded)
     }
+  }
+
+  /**
+   * Nothing walks over the world seam, it lies in deep ocean. So a position can only come to lie outside the
+   * world where it is set whole: a spawn, a load, a teleport.
+   */
+  private fun moveInsideWorld(position: Position) {
+    val inside = ChunkCoords.insideWorld(chunkService.config, position.toVec3L())
+    position.x = inside.x
+    position.y = inside.y
   }
 
   /**
@@ -252,6 +263,7 @@ class ChunkStreamSystem(
       position.x = teleport.x
       position.y = teleport.y
       position.z = z
+      moveInsideWorld(position)
 
       world.remove(entityId, Path::class)
 
