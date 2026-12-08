@@ -120,6 +120,9 @@ data class QuestgenConfig(
   val idolStoneUnits: Int = 20,
   val idolGoodsUnits: Int = 20,
 
+  /** What each of the temples nearest a forgotten god's raised shrine takes of the god's good. */
+  val godOfferingUnits: Int = 10,
+
   /** What a town thinks more of a master who brings its artifact home, in honor. */
   val returnHonor: Int = 15,
 

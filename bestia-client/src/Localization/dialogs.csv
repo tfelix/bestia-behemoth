@@ -893,3 +893,6 @@ TALK_OFFERING_SCORED_FAVOURED,"Just what {god} loves. It counts double, {points}
 TALK_OFFERING_KEPT,"Food at dusk, as the custom asks. The town will remember it."
 TALK_OFFERING_ACCEPTED,{god} accepts your gift.
 TALK_OFFERING_NOT_HELD,You no longer carry that.
+TALK_OFFERING_REMEMBER,Offer {item} for {forgotten}.
+TALK_OFFERING_REMEMBERED,"We name {forgotten} in this temple again, for the first time in long years. The offering is kept."
+TALK_OFFERING_REMEMBERED_ALL,"That was the last offering we were asked for. {forgotten} is remembered in every temple near the shrine now."
