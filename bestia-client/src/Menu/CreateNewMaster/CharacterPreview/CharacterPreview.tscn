@@ -46,7 +46,7 @@ size = Vector2i(560, 600)
 render_target_update_mode = 4
 
 [node name="Camera" type="Camera3D" parent="ViewportContainer/Viewport"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 3.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 3.8)
 fov = 35.0
 
 [node name="KeyLight" type="DirectionalLight3D" parent="ViewportContainer/Viewport"]
