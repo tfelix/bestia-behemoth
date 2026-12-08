@@ -14,6 +14,7 @@ import java.util.concurrent.TimeUnit
 @Component
 class NodeHeartbeat(
   private val registration: NodeRegistration,
+  private val leases: SingletonLeases,
   private val config: ClusterConfig,
 ) : SmartLifecycle {
 
@@ -36,6 +37,11 @@ class NodeHeartbeat(
     } catch (e: Exception) {
       LOG.warn(e) { "Could not write this node's heartbeat" }
     }
+    try {
+      leases.renewAll()
+    } catch (e: Exception) {
+      LOG.warn(e) { "Could not renew this node's leases" }
+    }
   }
 
   override fun stop() {
@@ -44,6 +50,7 @@ class NodeHeartbeat(
 
     running.shutdownNow()
     running.awaitTermination(STOP_SECONDS, TimeUnit.SECONDS)
+    leases.giveUpAll()
     registration.release()
   }
 
