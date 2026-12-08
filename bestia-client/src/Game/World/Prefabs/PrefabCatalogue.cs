@@ -75,6 +75,32 @@ namespace BestiaBehemothClient.Game.World.Prefabs
       }
     }
 
+    /// <summary>
+    /// The pitched roof over a prefab set down this way, or null for a prefab with a flat one: its walls' outline, at
+    /// the height its roof pieces stand.
+    /// </summary>
+    public static PitchedRoof.Spec? RoofOf(Prefab prefab, long originX, long originY, long floorZ, int turns)
+    {
+      var shape = PitchedRoof.ShapeOf(prefab.Roof);
+      if (shape == PitchedRoof.Shape.Flat)
+      {
+        return null;
+      }
+
+      // The footprint's first and last cell, turned; a cell spans one voxel past its index.
+      var (ax, ay) = Turned(0, 0, turns);
+      var (bx, by) = Turned(prefab.Width - 1, prefab.Depth - 1, turns);
+      var minX = originX + Math.Min(ax, bx);
+      var minY = originY + Math.Min(ay, by);
+      var sizeX = Math.Abs(bx - ax) + 1;
+      var sizeY = Math.Abs(by - ay) + 1;
+
+      return new PitchedRoof.Spec(shape, minX, minY, sizeX, sizeY, floorZ + prefab.Storeys * StoreyHeight);
+    }
+
+    /// <summary>A storey is three voxels: three metres of wall, and the roof stands on the last.</summary>
+    private const int StoreyHeight = 3;
+
     /// <summary>The pieces' rotation: one turn takes x+ to y-.</summary>
     private static (long X, long Y) Turned(long x, long y, int turns) => FloorMod(turns, 4) switch
     {

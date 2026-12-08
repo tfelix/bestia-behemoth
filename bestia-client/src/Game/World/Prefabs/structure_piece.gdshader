@@ -1,4 +1,6 @@
 shader_type spatial;
+// Two-sided: a pitched roof is single triangles, seen from above and, through the cut-away, from below.
+render_mode cull_disabled;
 
 // Building pieces, tinted per instance, with the storeys above the player cut away while they stand under a roof.
 // One material for every piece of every column, so StaticEntityRenderer sets the cut once for all of them.
