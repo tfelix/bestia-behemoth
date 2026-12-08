@@ -1,0 +1,50 @@
+package net.bestia.zone.cluster.persistence
+
+import net.bestia.zone.cluster.ClusterNodeStore
+import net.bestia.zone.cluster.ClusterNodeStore.NodeRow
+import org.springframework.dao.DataIntegrityViolationException
+import org.springframework.stereotype.Component
+import org.springframework.transaction.support.TransactionTemplate
+import java.time.Instant
+
+/** Each call is its own transaction: a claim sleeps between two of them and must hold no lock meanwhile. */
+@Component
+class JpaClusterNodeStore(
+  private val repository: ClusterNodeRepository,
+  private val transaction: TransactionTemplate,
+) : ClusterNodeStore {
+
+  override fun find(nodeId: Int): NodeRow? {
+    return transaction.execute {
+      repository.findById(nodeId).map { NodeRow(it.nodeId, it.incarnation, it.beat, it.stopped) }.orElse(null)
+    }
+  }
+
+  override fun insert(nodeId: Int, publicEndpoint: String): Boolean {
+    return try {
+      transaction.execute {
+        if (repository.existsById(nodeId)) return@execute false
+        repository.saveAndFlush(ClusterNode(nodeId, incarnation = 1, beat = 0, stopped = false, publicEndpoint))
+        true
+      } ?: false
+    } catch (_: DataIntegrityViolationException) {
+      // Two nodes with one id started in the same moment and the other one's row went in first.
+      false
+    }
+  }
+
+  override fun takeOver(seen: NodeRow, publicEndpoint: String): Boolean {
+    val changed = transaction.execute {
+      repository.takeOver(seen.nodeId, seen.incarnation, seen.beat, seen.stopped, publicEndpoint, Instant.now())
+    }
+    return changed == 1
+  }
+
+  override fun beat(nodeId: Int, incarnation: Long): Boolean {
+    return transaction.execute { repository.beat(nodeId, incarnation, Instant.now()) } == 1
+  }
+
+  override fun markStopped(nodeId: Int, incarnation: Long) {
+    transaction.execute { repository.markStopped(nodeId, incarnation) }
+  }
+}
