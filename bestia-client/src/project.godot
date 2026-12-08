@@ -17,7 +17,7 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 config/name="Bestia Behemoth Client"
 run/main_scene="uid://dl02wrbq4cv2l"
 config/features=PackedStringArray("4.7", "C#", "Forward Plus")
-config/icon="uid://dc0oxq2bg1lcb"
+config/icon="uid://c5nohux7vun7"
 
 [audio]
 

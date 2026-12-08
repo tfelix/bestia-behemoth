@@ -65,6 +65,7 @@ text = "Play intro"
 [node name="StatusLabel" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=992695476]
 unique_name_in_owner = true
 visible = false
+custom_maximum_size = Vector2(1, 1)
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 horizontal_alignment = 1
