@@ -14,7 +14,7 @@ namespace BestiaBehemothClient.Game.World
   {
     private const string ShaderPath = "res://Game/World/Shader/weather_overlay.gdshader";
     private const string EntityUberShaderPath = "res://Game/Entity/Fx/Shader/entity_uber.gdshader";
-    private const string TreeLeavesShaderPath = "res://Game/Terrain/Trees/tree_leaves.gdshader";
+    private const string TreeShaderPath = "res://Game/Terrain/Trees/tree.gdshader";
 
     private static readonly StringName Group = "weather_overlay";
     private static readonly StringName MovingMeta = "weather_overlay_moving";
@@ -37,7 +37,7 @@ namespace BestiaBehemothClient.Game.World
     /// <para>
     /// So is a mesh with an alpha-scissored surface, such as a tree's leaf cards. The overlay is a second pass
     /// that cannot see the first one's cutout, so it would paint every leaf card as a whole rectangle. The
-    /// tree leaf shader cuts out in a shader of its own, which no material flag shows, so it is named; it draws
+    /// tree shader cuts out in a shader of its own, which no material flag shows, so it is named; it draws
     /// its own weather instead.
     /// </para>
     /// </remarks>
@@ -97,7 +97,7 @@ namespace BestiaBehemothClient.Game.World
       {
         var material = instance.GetSurfaceOverrideMaterial(surface) ?? mesh.SurfaceGetMaterial(surface);
         if (material is BaseMaterial3D { Transparency: BaseMaterial3D.TransparencyEnum.AlphaScissor }
-            or ShaderMaterial { Shader.ResourcePath: TreeLeavesShaderPath })
+            or ShaderMaterial { Shader.ResourcePath: TreeShaderPath })
         {
           return true;
         }

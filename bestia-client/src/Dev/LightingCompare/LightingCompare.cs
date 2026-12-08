@@ -147,8 +147,8 @@ namespace BestiaBehemothClient.Dev
             GetNode("Environment").Set(property, value);
             break;
           case "leaves":
-            GD.Load<ShaderMaterial>("res://Game/Terrain/Trees/leaves_common.tres").SetShaderParameter(property, value);
-            GD.Load<ShaderMaterial>("res://Game/Terrain/Trees/leaves_pine.tres").SetShaderParameter(property, value);
+            GD.Load<ShaderMaterial>("res://Game/Terrain/Trees/tree_common.tres").SetShaderParameter(property, value);
+            GD.Load<ShaderMaterial>("res://Game/Terrain/Trees/tree_pine.tres").SetShaderParameter(property, value);
             break;
         }
       }
