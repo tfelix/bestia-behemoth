@@ -830,7 +830,7 @@ func _worn_durability() -> Dictionary:
 	var by_unique_id := {}
 	if entity != null:
 		for worn in entity.get_equipment().values():
-			by_unique_id[worn["unique_id"]] = worn["durability"]
+			by_unique_id[worn.UniqueId] = worn.Durability
 	return by_unique_id
 
 

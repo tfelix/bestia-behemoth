@@ -46,8 +46,8 @@ var _effects: Array = []
 # Skill points (masters only).
 var _skill_points: int = 0
 
-# Worn items by EquipmentSlot ordinal: {slot: {"item_id": int, "unique_id": int}}.
-var _equipment: Dictionary = {}
+# Worn items by EquipmentSlot ordinal.
+var _equipment: Dictionary[int, EquippedItem] = {}
 var _quiver: Array[int] = []
 
 # Effective base status values: {"strength": int, ...}.
@@ -1515,27 +1515,11 @@ func get_skill_points() -> int:
 
 
 func update_equipment(msg: EquipmentComponentSMSG) -> void:
-	var by_slot: Dictionary = {}
-	for equipped in msg.Items:
-		by_slot[int(equipped.Slot)] = {
-			"item_id": int(equipped.ItemId),
-			"unique_id": int(equipped.UniqueId),
-			"upgrade_level": int(equipped.UpgradeLevel),
-			"durability": int(equipped.Durability),
-			"max_durability": int(equipped.MaxDurability),
-			"slots": int(equipped.Slots),
-			"item_level": int(equipped.ItemLevel),
-			"rolled_stats": Array(equipped.RolledStats),
-			"essences": Array(equipped.Essences),
-			"enchantments": Array(equipped.Enchantments),
-			"crafted_by": equipped.CraftedBy,
-			"crafted_in": equipped.CraftedIn,
-		}
-	_equipment = by_slot
+	_equipment = EquipmentSlot.by_slot(msg.Items)
 	_quiver.assign(Array(msg.QuiverItemIds))
 
 
-func get_equipment() -> Dictionary:
+func get_equipment() -> Dictionary[int, EquippedItem]:
 	return _equipment
 
 

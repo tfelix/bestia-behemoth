@@ -87,9 +87,9 @@ func _on_entity_selected(entity_id: int) -> void:
 		coach.offer(&"first_enemy")
 
 
-func _on_gear_changed(_taken_off: Array[Dictionary], put_on: Array[Dictionary]) -> void:
+func _on_gear_changed(_taken_off: Array[EquippedItem], put_on: Array[EquippedItem]) -> void:
 	for worn in put_on:
-		var item := ItemDB.get_instance().get_item(worn["item_id"])
+		var item := ItemDB.get_instance().get_item(worn.ItemId)
 		if item != null and item.weapon_type in _QUIVER_WEAPONS:
 			coach.offer(&"bow_quiver")
 
