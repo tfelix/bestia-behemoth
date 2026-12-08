@@ -34,7 +34,7 @@ class DamageStatusEffectsTest {
 
   private val definitions = StatusEffectDefinitionRegistry().also { StatusEffectImporterBootRunner(it).run() }
   private val scripts = StatusEffectScriptRegistry(
-    listOf(Poison(), Bleeding(), Burning(RegionGrid(WaterSource.NONE)), Sick(), Regenerating(), Frozen(CastCancelService()))
+    listOf(Poison(), Bleeding(), Burning(RegionGrid(WaterSource.NONE)), Sick(), Regenerating(), Frozen(CastCancelService()), Wet())
   )
   private val service = StatusEffectService(definitions, scripts)
   private val world = testWorld(systems = listOf(StatusEffectDurationSystem(service, definitions, scripts)))
@@ -146,6 +146,29 @@ class DamageStatusEffectsTest {
 
     service.applyEffect(world, target, StatusEffectId.FROZEN, level = 1)
     assertFalse(hasEffect(target, StatusEffectId.BURNING))
+  }
+
+  @Test
+  fun `getting wet puts out a fire, and a wet body does not catch fire`() {
+    val target = withHealth(current = 1000, max = 1000)
+    service.applyEffect(world, target, StatusEffectId.BURNING, level = 1)
+    service.applyEffect(world, target, StatusEffectId.WET, level = 1)
+
+    assertFalse(hasEffect(target, StatusEffectId.BURNING))
+
+    service.applyEffect(world, target, StatusEffectId.BURNING, level = 1)
+    assertFalse(hasEffect(target, StatusEffectId.BURNING))
+    assertTrue(hasEffect(target, StatusEffectId.WET))
+  }
+
+  @Test
+  fun `a water body never gets wet`() {
+    val undine = withHealth(current = 1000, max = 1000)
+    world.add(undine, Nature(Element.WATER_2, Size.SMALL))
+
+    service.applyEffect(world, undine, StatusEffectId.WET, level = 1)
+
+    assertFalse(hasEffect(undine, StatusEffectId.WET))
   }
 
   private fun withHealth(current: Int, max: Int, values: CombatValues = CombatValues.ofBase(1, BASE)): EntityId {
