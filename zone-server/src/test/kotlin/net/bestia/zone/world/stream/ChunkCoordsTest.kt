@@ -1,6 +1,7 @@
 package net.bestia.zone.world.stream
 
 import net.bestia.worldgen.core.ChunkPos
+import net.bestia.worldgen.core.WorldConfig
 import net.bestia.worldgen.pipeline.StandardWorld
 import net.bestia.worldgen.voxel.VoxelChunk
 import net.bestia.zone.geometry.Vec3L
@@ -146,5 +147,15 @@ class ChunkCoordsTest {
     val chunk = ChunkPos(-123_456, 987_654, -3)
 
     assertEquals(chunk, ChunkCoords.fromProto(ChunkCoords.toProto(chunk)))
+  }
+
+  @Test
+  fun `a position past the seam is moved to its spelling inside the world`() {
+    val config = WorldConfig(seed = 1L, widthCells = 48, heightCells = 48, wrapX = true, wrapY = false)
+    val width = config.widthMetres.toLong()
+
+    assertEquals(Vec3L(5, 7, 3), ChunkCoords.insideWorld(config, Vec3L(width + 5, 7, 3)))
+    assertEquals(Vec3L(width - 5, 7, 3), ChunkCoords.insideWorld(config, Vec3L(-5, 7, 3)))
+    assertEquals(Vec3L(5, -7, 3), ChunkCoords.insideWorld(config, Vec3L(5, -7, 3)), "y does not wrap here")
   }
 }
