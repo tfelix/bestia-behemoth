@@ -33,6 +33,22 @@ object ChunkCoords {
   const val VOXELS_PER_POSITION_UNIT = 1L
 
   /**
+   * The one spelling of [position] that lies inside the world. On a wrapped axis `x` and `x + world width` are
+   * the same place, and whatever is keyed by position - a chunk, a cluster cell - needs them to be one key.
+   */
+  fun insideWorld(config: WorldConfig, position: Vec3L): Vec3L {
+    val x = if (config.wrapX) Math.floorMod(position.x, positionUnitsOf(config, config.widthMetres)) else position.x
+    val y = if (config.wrapY) Math.floorMod(position.y, positionUnitsOf(config, config.heightMetres)) else position.y
+    if (x == position.x && y == position.y) return position
+
+    return Vec3L(x, y, position.z)
+  }
+
+  private fun positionUnitsOf(config: WorldConfig, metres: Double): Long {
+    return Math.round(metres / config.voxelSize) / VOXELS_PER_POSITION_UNIT
+  }
+
+  /**
    * The `z` an entity standing on ground of a given elevation should have.
    *
    * ### Why this rounds rather than taking the voxel above
