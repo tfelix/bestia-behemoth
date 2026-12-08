@@ -92,8 +92,8 @@ func _on_items_gained(gains: Array[Dictionary]) -> void:
 			coach.offer(&"gathering")
 
 
-func _on_gear_changed(_taken_off: Array[Dictionary], put_on: Array[Dictionary]) -> void:
+func _on_gear_changed(_taken_off: Array[EquippedItem], put_on: Array[EquippedItem]) -> void:
 	for worn in put_on:
-		var item := ItemDB.get_instance().get_item(worn["item_id"])
+		var item := ItemDB.get_instance().get_item(worn.ItemId)
 		if item != null and item.tool_kind == "FISHING":
 			coach.offer(&"fishing")

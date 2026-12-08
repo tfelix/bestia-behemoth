@@ -10,10 +10,9 @@ class_name Equipment
 
 signal equipment_updated()
 
-## Gear the driven entity took off and put on since its last snapshot, as
-## [code]{item: ItemResource, upgrade_level: int}[/code] per piece. Whoever moved it: the player, or a skill
+## Gear the driven entity took off and put on since its last snapshot. Whoever moved it: the player, or a skill
 ## that strips it off them.
-signal gear_changed(taken_off: Array[Dictionary], put_on: Array[Dictionary])
+signal gear_changed(taken_off: Array[EquippedItem], put_on: Array[EquippedItem])
 
 ## The server's Equipment.QUIVER_SIZE.
 const QUIVER_SIZE := 5
@@ -41,12 +40,12 @@ var _bestia_id_by_entity: Dictionary = {}
 ## reading through the cache on the live path meant this window always rendered one equip change
 ## behind. The cache is still used, but only to seed _worn on first show / entity switch, mirroring
 ## Skills._seed_skill_points_from_cache / BuffList._on_controlled_entity_changed.
-var _worn: Dictionary = {}
+var _worn: Dictionary[int, EquippedItem] = {}
 
 ## Ammo item ids of the shown entity, in the order they are shot. Seeded and kept like [member _worn].
 var _quiver: Array[int] = []
 
-## What each owned entity wore in its last snapshot, as worn entries by unique id - kept for every entity
+## What each owned entity wore in its last snapshot, as [EquippedItem]s by unique id - kept for every entity
 ## rather than just the shown one, so taking control of a bestia does not make its gear read as new.
 var _last_worn: Dictionary[int, Dictionary] = {}
 
@@ -94,7 +93,7 @@ func _on_controlled_entity_changed(_previous_id: int, entity_id: int) -> void:
 
 func _on_entity_received(msg: EntitySMSG) -> void:
 	if msg is EquipmentComponentSMSG:
-		var worn := _to_worn_by_slot(msg.Items)
+		var worn := EquipmentSlot.by_slot(msg.Items)
 		if msg.EntityId == _selected_entity_id:
 			_worn = worn
 			_quiver.assign(Array(msg.QuiverItemIds))
@@ -113,28 +112,12 @@ func _on_entity_received(msg: EntitySMSG) -> void:
 func _seed_worn_from_cache() -> void:
 	var entity_manager := EntityManager.get_instance()
 	var entity: Entity = entity_manager.get_entity(_selected_entity_id) if entity_manager else null
-	_worn = entity.get_equipment() if entity else {}
-	_quiver = entity.get_quiver().duplicate() if entity else []
-
-
-func _to_worn_by_slot(items: Array) -> Dictionary:
-	var by_slot: Dictionary = {}
-	for equipped in items:
-		by_slot[int(equipped.Slot)] = {
-			"item_id": int(equipped.ItemId),
-			"unique_id": int(equipped.UniqueId),
-			"upgrade_level": int(equipped.UpgradeLevel),
-			"durability": int(equipped.Durability),
-			"max_durability": int(equipped.MaxDurability),
-			"slots": int(equipped.Slots),
-			"item_level": int(equipped.ItemLevel),
-			"rolled_stats": Array(equipped.RolledStats),
-			"essences": Array(equipped.Essences),
-			"enchantments": Array(equipped.Enchantments),
-			"crafted_by": equipped.CraftedBy,
-			"crafted_in": equipped.CraftedIn,
-		}
-	return by_slot
+	if entity == null:
+		_worn = {}
+		_quiver = []
+		return
+	_worn = entity.get_equipment()
+	_quiver = entity.get_quiver().duplicate()
 
 
 ## Reports what [param entity_id] took off and put on between its last snapshot and [param worn].
@@ -143,13 +126,15 @@ func _to_worn_by_slot(items: Array) -> Dictionary:
 ## wear it, so every worn piece has one. That way a resend finds nothing to say: the server answers a refused
 ## equip with the unchanged set, and resyncs it whenever the entity is seen afresh. The first snapshot of an
 ## entity is what it already wore, so it only seeds, the way the inventory's first bag does.
-func _announce_gear_change(entity_id: int, worn: Dictionary) -> void:
-	var now: Dictionary = {}
+func _announce_gear_change(entity_id: int, worn: Dictionary[int, EquippedItem]) -> void:
+	var now: Dictionary[int, EquippedItem] = {}
 	for equipped in worn.values():
-		now[equipped["unique_id"]] = equipped
+		now[equipped.UniqueId] = equipped
 
 	var seeded := _last_worn.has(entity_id)
-	var before: Dictionary = _last_worn.get(entity_id, {})
+	var before: Dictionary[int, EquippedItem] = {}
+	if seeded:
+		before = _last_worn[entity_id]
 	_last_worn[entity_id] = now
 
 	# Only the driven entity's: that is the one the equipment window works on, so its changes are the ones the
@@ -163,18 +148,12 @@ func _announce_gear_change(entity_id: int, worn: Dictionary) -> void:
 		gear_changed.emit(taken_off, put_on)
 
 
-## The pieces in [param worn] that [param other] lacks, as [signal gear_changed] carries them.
-func _gear_missing_from(worn: Dictionary, other: Dictionary) -> Array[Dictionary]:
-	var item_db = ItemDB.get_instance()
-	var missing: Array[Dictionary] = []
+## The pieces in [param worn] that [param other] lacks.
+func _gear_missing_from(worn: Dictionary[int, EquippedItem], other: Dictionary[int, EquippedItem]) -> Array[EquippedItem]:
+	var missing: Array[EquippedItem] = []
 	for unique_id in worn:
-		if other.has(unique_id):
-			continue
-
-		var item_resource = item_db.get_item(worn[unique_id]["item_id"])
-		if item_resource != null:
-			missing.append({"item": item_resource, "upgrade_level": worn[unique_id]["upgrade_level"]})
-
+		if not other.has(unique_id):
+			missing.append(worn[unique_id])
 	return missing
 
 
@@ -218,7 +197,7 @@ func armor_refusal(item: ItemResource, entity_id: int) -> String:
 
 
 ## Worn items of the currently shown entity, by EquipmentSlot ordinal.
-func _worn_by_slot() -> Dictionary:
+func _worn_by_slot() -> Dictionary[int, EquippedItem]:
 	return _worn
 
 
@@ -227,45 +206,45 @@ func _render() -> void:
 
 	var mask := _available_mask()
 	var armor_mask := _armor_mask(_selected_entity_id)
-	var by_slot: Dictionary = _worn_by_slot()
+	var by_slot := _worn_by_slot()
 	var item_db = ItemDB.get_instance()
 
 	for slot_node in _slot_nodes:
 		slot_node.set_available(EquipmentSlot.has_slot(mask, slot_node.slot))
 		slot_node.armor_mask = armor_mask
 
-		var equipped = by_slot.get(slot_node.slot)
+		var equipped: EquippedItem = by_slot.get(slot_node.slot)
 		if equipped == null:
 			slot_node.set_item(null, 0)
 			continue
 
-		var item_resource = item_db.get_item(equipped["item_id"])
+		var item_resource = item_db.get_item(equipped.ItemId)
 		if item_resource == null:
-			printerr("Equipment: Item with ID %s not found in ItemDB" % [equipped["item_id"]])
+			printerr("Equipment: Item with ID %s not found in ItemDB" % [equipped.ItemId])
 			slot_node.set_item(null, 0)
 			continue
 
 		var detail := ItemDetail.as_bbcode(
 			item_resource,
-			equipped.get("upgrade_level", 0),
-			equipped.get("durability", 0),
-			equipped.get("max_durability", 0),
-			equipped.get("slots", 0),
-			equipped.get("item_level", 0),
-			equipped.get("rolled_stats", []),
-			equipped.get("crafted_by", ""),
-			equipped.get("crafted_in", ""),
+			equipped.UpgradeLevel,
+			equipped.Durability,
+			equipped.MaxDurability,
+			equipped.Slots,
+			equipped.ItemLevel,
+			equipped.RolledStats,
+			equipped.CraftedBy,
+			equipped.CraftedIn,
 			"",
-			equipped.get("essences", []),
+			equipped.Essences,
 			null,
-			equipped.get("enchantments", [])
+			equipped.Enchantments
 		)
 		slot_node.set_item(
 			item_resource,
-			equipped["unique_id"],
+			equipped.UniqueId,
 			detail,
-			equipped.get("durability", 0),
-			equipped.get("max_durability", 0)
+			equipped.Durability,
+			equipped.MaxDurability
 		)
 
 
@@ -334,7 +313,7 @@ func _on_unequip_requested(slot: int) -> void:
 
 func wears_light() -> bool:
 	for equipped in _worn_by_slot().values():
-		var item := ItemDB.get_instance().get_item(equipped["item_id"])
+		var item := ItemDB.get_instance().get_item(equipped.ItemId)
 		if item != null and item.gives_light():
 			return true
 	return false
@@ -353,7 +332,7 @@ func is_worn(unique_id: int) -> bool:
 	if unique_id == 0:
 		return false
 	for equipped in _worn_by_slot().values():
-		if equipped["unique_id"] == unique_id:
+		if equipped.UniqueId == unique_id:
 			return true
 	return false
 

@@ -53,6 +53,14 @@ static func has_slot(mask: int, slot: int) -> bool:
 	return (mask & (1 << slot)) != 0
 
 
+## The worn items of an [EquipmentComponentSMSG], by slot ordinal.
+static func by_slot(items: Array[EquippedItem]) -> Dictionary[int, EquippedItem]:
+	var worn: Dictionary[int, EquippedItem] = {}
+	for equipped in items:
+		worn[int(equipped.Slot)] = equipped
+	return worn
+
+
 ## Every armor type (CLOTH, LIGHT, MEDIUM, HEAVY) - what a master's body can carry. A bestia only what its species
 ## declares in [member BestiaResource.armor_types].
 const ALL_ARMOR_TYPES := (1 << 4) - 1
