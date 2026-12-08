@@ -171,6 +171,30 @@ class EnvironmentalExposureSystemTest {
   }
 
   @Test
+  fun `rain soaks any body in the open and deep water any body, a roof and snow do not`() {
+    val roofed = Vec3L(10, 10, 0)
+    val pond = Vec3L(30, 10, 0)
+    for ((kind, soaks) in listOf(WeatherKind.RAIN to true, WeatherKind.SNOW to false)) {
+      val statusEffects = mockk<StatusEffectService>(relaxed = true)
+      val weighing = EnvironmentalExposureSystem(
+        weatherOf(15.0, kind), readyChunks(), ExposureConfig(), mockk(relaxed = true), WorldRulesConfig(tickRate = 20),
+        statusEffects = statusEffects, roofs = { it == roofed },
+        water = mockk { every { isWaterAt(any()) } answers { firstArg<Vec3L>() == pond } },
+      )
+      val weatherWorld = testWorld(systems = listOf(weighing))
+      val underRoof = weatherWorld.exhausted(at = roofed)
+      val outside = weatherWorld.exhausted(at = Vec3L(20, 10, 0))
+      val swimmer = weatherWorld.exhausted(at = pond)
+
+      repeat(weighing.periodTicks.toInt()) { weatherWorld.tick(DELTA) }
+
+      verify(exactly = if (soaks) 1 else 0) { statusEffects.applyEffect(any(), outside, StatusEffectId.WET, 1) }
+      verify(exactly = 0) { statusEffects.applyEffect(any(), underRoof, StatusEffectId.WET, any()) }
+      verify { statusEffects.applyEffect(any(), swimmer, StatusEffectId.WET, 1) }
+    }
+  }
+
+  @Test
   fun `a roof keeps the storm's cold off and the open sky does not`() {
     val weather = coldAt(-15.0)
     every { weather.underRoofAt(any(), any(), any()) } returns WeatherAt(0, mockk(relaxed = true), Temperature(airCelsius = 15.0))
