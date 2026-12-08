@@ -14,7 +14,7 @@ import kotlin.math.PI
 class TempleFurnishingsTest {
 
   private val prefabs = BuildingPrefabCatalogue(StructurePieceCatalogue().apply { load() }).apply { load() }
-  private val furnishings = TempleFurnishings(mockk(), prefabs, mockk(), PropKindRegistry().also { it.load() }, mockk())
+  private val furnishings = TempleFurnishings(mockk(), prefabs, mockk(), PropKindRegistry().also { it.load() }, mockk(), mockk())
   private val patron = TownPatron(settlement = 3, deity = 0, domain = Domain.SEA, sacredSpecies = null)
   private val origin = Vec3L(100, 200, 30)
 
@@ -30,6 +30,16 @@ class TempleFurnishingsTest {
       ),
       counts,
     )
+  }
+
+  @Test
+  fun `a god the town took in stands beside its own god's idol`() {
+    val second = TownPatron(settlement = 3, deity = 5, domain = Domain.SKY, sacredSpecies = null)
+
+    val idols = furnishings.interiorOf(prefabs.of(TEMPLE), origin, 0, patron, second).filter { it.kind == StaticEntityKind.TEMPLE_IDOL }
+
+    assertEquals(setOf(Domain.SEA.ordinal, Domain.SKY.ordinal), idols.map { it.variant }.toSet())
+    assertEquals(idols[0].position.y, idols[1].position.y, "side by side, both facing the door")
   }
 
   @Test

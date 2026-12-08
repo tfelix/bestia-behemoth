@@ -24,6 +24,7 @@ anchors:
   # The nave: the god's altar and idol at the far end, facing the pews and the door.
   - { kind: ALTAR, x: 8, y: 8, facing: 1 }
   - { kind: IDOL, x: 8, y: 10, facing: 1 }
+  - { kind: SIDE_IDOL, x: 11, y: 10, facing: 1 }
   - { kind: BRAZIER, x: 5, y: 9 }
   - { kind: BRAZIER, x: 12, y: 9 }
   - { kind: OFFERING, x: 10, y: 7 }

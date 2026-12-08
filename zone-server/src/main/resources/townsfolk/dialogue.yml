@@ -49,6 +49,7 @@ events:
   VENGEANCE_FULFILLED: { variants: 2, slots: [figure, civ, year, era] }
   VENGEANCE_FORGIVEN: { variants: 1, slots: [figure, civ, year, era] }
   HOUSE_CLAIMED: { variants: 1, slots: [figure, civ, year, era] }
+  GOD_REMEMBERED: { variants: 1, slots: [deity, place, year, era] }
   BETRAYAL: { variants: 2, slots: [figure, place, civ, foe, year, era] }
   DEITY_RISEN: { variants: 2, slots: [deity, year, era] }
   CULT_FOUNDED: { variants: 2, slots: [figure, cult, place, year, era] }
