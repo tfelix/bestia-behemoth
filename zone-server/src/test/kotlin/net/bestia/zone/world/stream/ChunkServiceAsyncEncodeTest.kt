@@ -119,6 +119,33 @@ class ChunkServiceAsyncEncodeTest {
     return chunk to brush
   }
 
+  @Test
+  fun `a column summary is not known until a worker built it, and is asked for once`() {
+    val service = service()
+
+    assertNull(service.summaryIfKnown(CHUNK))
+    assertNull(service.summaryIfKnown(CHUNK))
+    assertEquals(1, jobs.size)
+
+    runWorkers()
+
+    assertNotNull(service.summaryIfKnown(CHUNK))
+    assertEquals(0, service.derived().trackedChunks, "a roof check must not make the tick track a chunk")
+  }
+
+  @Test
+  fun `the column summary of a dug chunk is answered at once and sees the dig`() {
+    val service = service()
+    val (chunk, brush) = carvable()
+    service.summaryIfKnown(chunk)
+
+    service.carve(brush)
+    runWorkers()
+
+    assertNotNull(service.summaryIfKnown(chunk))
+    assertEquals(service.derived().summaryOf(chunk), service.summaryIfKnown(chunk))
+  }
+
   private companion object {
     val CHUNK = ChunkPos(1, 1, 0)
 
