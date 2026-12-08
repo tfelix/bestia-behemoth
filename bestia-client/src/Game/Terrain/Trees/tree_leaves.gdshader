@@ -49,6 +49,10 @@ uniform float wrap : hint_range(0.0, 1.0) = 0.55;
 // How much of the sun a card keeps in full shadow. The crown shadowing itself is what made the inside black.
 uniform float shadow_floor : hint_range(0.0, 1.0) = 0.5;
 
+// How much of the sun the side of the crown facing away from it keeps: light scattered through a crown
+// reaches its far side. A crown whose cards all face outwards would otherwise go nearly black there.
+uniform float dark_side_light : hint_range(0.0, 1.0) = 0.2;
+
 // Sun showing through the leaves when the camera looks towards it.
 uniform float translucency : hint_range(0.0, 2.0) = 0.5;
 
@@ -157,9 +161,10 @@ void light() {
 	// the edge of a torch's range as a hard line.
 	float lit = LIGHT_IS_DIRECTIONAL ? mix(shadow_floor, 1.0, ATTENUATION) : ATTENUATION;
 	float wrapped = clamp((dot(NORMAL, LIGHT) + wrap) / (1.0 + wrap), 0.0, 1.0);
+	float facing = LIGHT_IS_DIRECTIONAL ? mix(dark_side_light, 1.0, wrapped) : wrapped;
 	float through = pow(clamp(dot(VIEW, -LIGHT), 0.0, 1.0), 4.0) * translucency * ATTENUATION;
 	vec3 warm = mix(vec3(1.0), sun_tint, smoothstep(0.55, 1.0, wrapped) * ATTENUATION);
 
 	// LIGHT_COLOR carries a factor of PI for physically based models, which this takes back out.
-	DIFFUSE_LIGHT += LIGHT_COLOR * warm * (wrapped * lit + through) / PI;
+	DIFFUSE_LIGHT += LIGHT_COLOR * warm * (facing * lit + through) / PI;
 }
