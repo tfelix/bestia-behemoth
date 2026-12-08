@@ -21,6 +21,8 @@ dependencies {
     implementation 'org.jetbrains.kotlin:kotlin-reflect'
     implementation 'org.jetbrains.kotlin:kotlin-stdlib-jdk8'
     implementation 'io.jsonwebtoken:jjwt-api:0.12.6'
+    // The OpenAPI document of /api/**, published in the docs. 2.7.x is the line built against Spring Boot 3.4.
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-api:2.7.0'
 
     // Server-side WebAuthn/FIDO2 ceremony handling. 2.9.0 is the first release carrying the
     // YSA-2026-02 fix, so do not float this below that.
