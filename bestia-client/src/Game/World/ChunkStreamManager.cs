@@ -170,6 +170,15 @@ namespace BestiaBehemothClient.Game.World
     /// </summary>
     private readonly Dictionary<ChunkKey, Dictionary<long, ChunkStaticEntitiesSMSG.Entry>> _pieces = new();
 
+    /// <summary>The pitched roofs over the column's prefab buildings, drawn with its pieces.</summary>
+    private readonly Dictionary<ChunkKey, List<PitchedRoof.Spec>> _roofs = new();
+
+    /// <summary>
+    /// The column's flat roof pieces that a pitched roof is drawn over instead. They still decide walking, sight and
+    /// shelter; they are only not drawn.
+    /// </summary>
+    private readonly Dictionary<ChunkKey, HashSet<long>> _undrawn = new();
+
     /// <summary>
     /// How many of a column's prop slabs were decoded when its batch was last handed to the renderer.
     /// </summary>
@@ -660,6 +669,7 @@ namespace BestiaBehemothClient.Game.World
       }
 
       _appliedStatics[column] = ready;
+      StaticEntities.SetRoofs(column, _roofs.TryGetValue(column, out var roofs) ? roofs : null);
       StaticEntities.Apply(drawn);
     }
 
@@ -671,7 +681,21 @@ namespace BestiaBehemothClient.Game.World
         return batch;
       }
 
-      return batch.With(pieces.Values);
+      if (!_undrawn.TryGetValue(batch.Key.Column, out var undrawn) || undrawn.Count == 0)
+      {
+        return batch.With(pieces.Values);
+      }
+
+      var drawn = new List<ChunkStaticEntitiesSMSG.Entry>(pieces.Count);
+      foreach (var piece in pieces.Values)
+      {
+        if (!undrawn.Contains(piece.EntityId))
+        {
+          drawn.Add(piece);
+        }
+      }
+
+      return batch.With(drawn);
     }
 
     private void OnStructures(ChunkStructuresSMSG structures)
@@ -683,15 +707,31 @@ namespace BestiaBehemothClient.Game.World
         pieces[piece.EntityId] = piece;
       }
 
+      var roofs = new List<PitchedRoof.Spec>();
+      var undrawn = new HashSet<long>();
       foreach (var placement in structures.Prefabs)
       {
+        var roof = PrefabCatalogue.Shared.TryGet(placement.PrefabId, out var prefab)
+          ? PrefabCatalogue.RoofOf(prefab, placement.OriginX, placement.OriginY, placement.FloorZ, placement.Turns)
+          : null;
+        if (roof is { } pitched)
+        {
+          roofs.Add(pitched);
+        }
+
         foreach (var piece in PrefabPiecesOf(placement))
         {
           pieces[piece.EntityId] = piece;
+          if (roof != null && piece.Kind == StructurePieces.Roof)
+          {
+            undrawn.Add(piece.EntityId);
+          }
         }
       }
 
       _pieces[column] = pieces;
+      _roofs[column] = roofs;
+      _undrawn[column] = undrawn;
       PiecesChanged(column, pieces);
     }
 
@@ -828,6 +868,8 @@ namespace BestiaBehemothClient.Game.World
       _toDecode.Clear();
       _staticBatches.Clear();
       _pieces.Clear();
+      _roofs.Clear();
+      _undrawn.Clear();
       _structures.Clear();
       _appliedStatics.Clear();
       _fire.Clear();
@@ -873,6 +915,9 @@ namespace BestiaBehemothClient.Game.World
 
         _staticBatches.Remove(column);
         _pieces.Remove(column);
+        _roofs.Remove(column);
+        _undrawn.Remove(column);
+        StaticEntities?.SetRoofs(column, null);
         _structures.DropColumn(column);
         _fire.Drop(column);
         _appliedStatics.Remove(column);

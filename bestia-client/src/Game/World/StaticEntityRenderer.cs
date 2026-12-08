@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using BestiaBehemothClient.Bnet.Message.Map;
+using BestiaBehemothClient.Game.World.Prefabs;
 using Godot;
 
 namespace BestiaBehemothClient.Game.World
@@ -93,6 +94,9 @@ namespace BestiaBehemothClient.Game.World
     /// <c>QueueFree</c> whichever mix of scene instances, multimeshes and pickers it happens to hold.
     /// </remarks>
     private readonly Dictionary<ChunkKey, Node3D> _byChunk = new();
+
+    /// <summary>Column -> the pitched roofs to draw with it; see <see cref="SetRoofs"/>.</summary>
+    private readonly Dictionary<ChunkKey, List<PitchedRoof.Spec>> _roofs = new();
 
     /// <summary>Scene path -> the scene, loaded once. Keyed by path because a scene kind has several.</summary>
     private readonly Dictionary<string, PackedScene> _scenes = new();
@@ -337,6 +341,11 @@ namespace BestiaBehemothClient.Game.World
       if (pieces != null)
       {
         AddStructurePieces(container, pieces);
+      }
+
+      if (_roofs.TryGetValue(batch.Key, out var roofs))
+      {
+        AddRoofs(container, roofs);
       }
 
       if (batched == null)
@@ -767,6 +776,56 @@ namespace BestiaBehemothClient.Game.World
       {
         Remove(key);
       }
+
+      _roofs.Clear();
+    }
+
+    /// <summary>
+    /// The pitched roofs drawn over a column's prefab buildings the next time it is applied, or none. Set by
+    /// <see cref="ChunkStreamManager"/> just before it applies the column, which is when they can change.
+    /// </summary>
+    public void SetRoofs(ChunkKey column, List<PitchedRoof.Spec> roofs)
+    {
+      if (roofs == null || roofs.Count == 0)
+      {
+        _roofs.Remove(column);
+        return;
+      }
+
+      _roofs[column] = roofs;
+    }
+
+    /// <summary>
+    /// Draws a column's pitched roofs as one mesh, in the pieces' material so the cut-away opens them too. Slopes take
+    /// the roof piece's colour, gable ends the wall's.
+    /// </summary>
+    private void AddRoofs(Node3D container, List<PitchedRoof.Spec> roofs)
+    {
+      var roofing = PropAppearance.Of(Mesh.StructurePieces.Roof).PlaceholderColour;
+      var gable = PropAppearance.Of(Mesh.StructurePieces.Wall).PlaceholderColour;
+      var tool = new SurfaceTool();
+      tool.Begin(Godot.Mesh.PrimitiveType.Triangles);
+
+      var any = false;
+      foreach (var roof in roofs)
+      {
+        foreach (var triangle in PitchedRoof.Triangles(roof))
+        {
+          any = true;
+          tool.SetColor(triangle.IsRoofing ? roofing : gable);
+          tool.SetNormal(triangle.Normal);
+          tool.AddVertex(triangle.A * VoxelSize);
+          tool.AddVertex(triangle.B * VoxelSize);
+          tool.AddVertex(triangle.C * VoxelSize);
+        }
+      }
+
+      if (!any)
+      {
+        return;
+      }
+
+      container.AddChild(new MeshInstance3D { Name = "Roofs", Mesh = tool.Commit(), MaterialOverride = PieceMaterial });
     }
 
     /// <summary>One of a kind's visual scenes, loaded once, or null if it could not be loaded.</summary>
