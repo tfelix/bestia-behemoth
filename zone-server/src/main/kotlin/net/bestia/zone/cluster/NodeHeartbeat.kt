@@ -1,0 +1,63 @@
+package net.bestia.zone.cluster
+
+import io.github.oshai.kotlinlogging.KotlinLogging
+import org.springframework.context.SmartLifecycle
+import org.springframework.stereotype.Component
+import java.util.concurrent.Executors
+import java.util.concurrent.ScheduledExecutorService
+import java.util.concurrent.TimeUnit
+
+/**
+ * Claims the node id before anything else starts, and gives it back after everything else stopped: the world
+ * is saved under this node's id, so the id must outlive the save.
+ */
+@Component
+class NodeHeartbeat(
+  private val registration: NodeRegistration,
+  private val config: ClusterConfig,
+) : SmartLifecycle {
+
+  private var timer: ScheduledExecutorService? = null
+
+  override fun start() {
+    if (!config.nodeRegistration) return
+
+    registration.claim()
+
+    val interval = config.heartbeatInterval.toMillis()
+    timer = Executors.newSingleThreadScheduledExecutor { Thread(it, "zone-node-heartbeat").apply { isDaemon = true } }
+      .also { it.scheduleAtFixedRate(::beat, interval, interval, TimeUnit.MILLISECONDS) }
+  }
+
+  /** A database that is away for a moment must not end the timer: an exception would cancel every later beat. */
+  private fun beat() {
+    try {
+      registration.heartbeat()
+    } catch (e: Exception) {
+      LOG.warn(e) { "Could not write this node's heartbeat" }
+    }
+  }
+
+  override fun stop() {
+    val running = timer ?: return
+    timer = null
+
+    running.shutdownNow()
+    running.awaitTermination(STOP_SECONDS, TimeUnit.SECONDS)
+    registration.release()
+  }
+
+  override fun isRunning(): Boolean {
+    return timer != null
+  }
+
+  override fun getPhase(): Int {
+    return Int.MIN_VALUE
+  }
+
+  private companion object {
+    private val LOG = KotlinLogging.logger { }
+
+    const val STOP_SECONDS = 5L
+  }
+}
