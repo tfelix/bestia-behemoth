@@ -406,38 +406,6 @@ text = "Your starting attributes. You can raise every one of them later as you p
 label_settings = ExtResource("5_muted")
 autowrap_mode = 3
 
-[node name="PresetChips" type="HBoxContainer" parent="Margin/Layout/Body/StepPanel/Content/Pages/AttributesPage"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/separation = 6
-
-[node name="PresetHelp" type="PanelContainer" parent="Margin/Layout/Body/StepPanel/Content/Pages/AttributesPage"]
-custom_minimum_size = Vector2(0, 168)
-layout_mode = 2
-theme_type_variation = &"InfoAlert"
-
-[node name="PresetHelpRow" type="HBoxContainer" parent="Margin/Layout/Body/StepPanel/Content/Pages/AttributesPage/PresetHelp"]
-layout_mode = 2
-size_flags_vertical = 0
-theme_override_constants/separation = 10
-
-[node name="PresetHelpIcon" type="TextureRect" parent="Margin/Layout/Body/StepPanel/Content/Pages/AttributesPage/PresetHelp/PresetHelpRow"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(20, 20)
-layout_mode = 2
-size_flags_vertical = 0
-texture = ExtResource("6_info")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="PresetHelpLabel" type="Label" parent="Margin/Layout/Body/StepPanel/Content/Pages/AttributesPage/PresetHelp/PresetHelpRow"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(1, 0)
-layout_mode = 2
-size_flags_horizontal = 3
-theme_type_variation = &"InfoAlertLabel"
-autowrap_mode = 3
-
 [node name="Rows" type="VBoxContainer" parent="Margin/Layout/Body/StepPanel/Content/Pages/AttributesPage"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -478,6 +446,45 @@ autowrap_mode = 3
 unique_name_in_owner = true
 layout_mode = 2
 text = "Points left: 78 / 78"
+
+[node name="PresetSection" type="VBoxContainer" parent="Margin/Layout/Body/StepPanel/Content/Pages/AttributesPage"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="PresetTitle" type="Label" parent="Margin/Layout/Body/StepPanel/Content/Pages/AttributesPage/PresetSection"]
+layout_mode = 2
+text = "Starting builds"
+label_settings = ExtResource("5_muted")
+
+[node name="PresetChips" type="HBoxContainer" parent="Margin/Layout/Body/StepPanel/Content/Pages/AttributesPage/PresetSection"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="PresetHelp" type="PanelContainer" parent="Margin/Layout/Body/StepPanel/Content/Pages/AttributesPage/PresetSection"]
+layout_mode = 2
+theme_type_variation = &"InfoAlert"
+
+[node name="PresetHelpRow" type="HBoxContainer" parent="Margin/Layout/Body/StepPanel/Content/Pages/AttributesPage/PresetSection/PresetHelp"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="PresetHelpIcon" type="TextureRect" parent="Margin/Layout/Body/StepPanel/Content/Pages/AttributesPage/PresetSection/PresetHelp/PresetHelpRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(20, 20)
+layout_mode = 2
+size_flags_vertical = 0
+texture = ExtResource("6_info")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="PresetHelpLabel" type="Label" parent="Margin/Layout/Body/StepPanel/Content/Pages/AttributesPage/PresetSection/PresetHelp/PresetHelpRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"InfoAlertLabel"
+autowrap_mode = 3
 
 [node name="HomePage" type="VBoxContainer" parent="Margin/Layout/Body/StepPanel/Content/Pages"]
 unique_name_in_owner = true
