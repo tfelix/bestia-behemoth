@@ -145,6 +145,28 @@ class QuestPlannerTest {
   }
 
   @Test
+  fun `a forgotten god's shrine is raised by all comers, then each of the three nearest temples takes its good`() {
+    val asking = WorldTarget.settlement(6)
+    world.add(BindSlot.IDOL_STONE, Binding(asking, Vec2d(0.0, 0.0), itemId = STONE, amount = 20))
+    world.add(BindSlot.IDOL_GOODS, Binding(asking, Vec2d(0.0, 0.0), itemId = IRON_ORE, amount = 20))
+    world.add(BindSlot.NEAREST_GOD_TEMPLE, Binding(WorldTarget.idol(6), Vec2d(300.0, 0.0), itemId = IRON_ORE, amount = 10))
+    world.add(BindSlot.SECOND_GOD_TEMPLE, Binding(WorldTarget.idol(7), Vec2d(500.0, 0.0), itemId = IRON_ORE, amount = 10))
+    world.add(BindSlot.THIRD_GOD_TEMPLE, Binding(WorldTarget.idol(8), Vec2d(700.0, 0.0), itemId = IRON_ORE, amount = 10))
+    val god = QuestSeed(
+      QuestSeed.Kind.FORGOTTEN_GOD, Actor(ActorType.DEITY, 2), others = listOf(Actor(ActorType.SITE, 4)) + (6..8).map { Actor(ActorType.SETTLEMENT, it) },
+      uniqueness = QuestSeed.Uniqueness.SHARED,
+      materials = listOf(QuestSeed.Need(STONE, 20), QuestSeed.Need(IRON_ORE, 20)),
+    )
+
+    val plan = assertNotNull(planner.plan(god).plan)
+
+    assertEquals(listOf("raise_idol_stone", "raise_idol_goods", "offer_god_nearest", "offer_god_second", "offer_god_third"), plan.steps.map { it.pattern })
+    assertEquals(setOf(ObjectiveScope.SHARED), plan.steps.map { it.objective.scope }.toSet())
+    QuestDraft(QuestOrigin.TOWN, plan.title, plan.suggestedLevel, Instant.MAX, plan.steps.map { it.objective }, rewards = emptyList())
+    assertEquals(asking, plan.startsAt, "the nearest town posts it on its board")
+  }
+
+  @Test
   fun `news is heard in the town that has it and told in the town that has not`() {
     val teller = WorldTarget.townsfolk(40)
     world.add(BindSlot.NEWS_TELLER, Binding(teller, Vec2d(0.0, 0.0), mapOf("from" to TextArg.Name("Hale"))))

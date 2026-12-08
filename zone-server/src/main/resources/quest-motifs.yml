@@ -69,8 +69,8 @@ motifs:
     title: QUESTGEN_IDOL_RESTORE_TITLE
   forgotten_god:
     seed: FORGOTTEN_GOD
-    goal: raised:idol
-    steps: [raise_idol_stone, raise_idol_goods]
+    goal: remembered:god
+    steps: [raise_idol_stone, raise_idol_goods, offer_god_nearest, offer_god_second, offer_god_third]
     title: QUESTGEN_FORGOTTEN_GOD_TITLE
   vengeance:
     seed: VENGEANCE
