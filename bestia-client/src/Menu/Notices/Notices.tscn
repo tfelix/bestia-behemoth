@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Menu/Notices/notices.gd" id="1_notices"]
+[ext_resource type="PackedScene" path="res://Menu/Notices/NoticeToast.tscn" id="2_toast"]
+[ext_resource type="PackedScene" path="res://Menu/Notices/NoticePopup.tscn" id="3_popup"]
+[ext_resource type="Resource" path="res://Menu/Notices/Kinds/info.tres" id="4_info"]
+[ext_resource type="Resource" path="res://Menu/Notices/Kinds/success.tres" id="5_success"]
+[ext_resource type="Resource" path="res://Menu/Notices/Kinds/error.tres" id="6_error"]
+
+[node name="Notices" type="CanvasLayer"]
+process_mode = 3
+layer = 100
+script = ExtResource("1_notices")
+toast_scene = ExtResource("2_toast")
+popup_scene = ExtResource("3_popup")
+info_kind = ExtResource("4_info")
+success_kind = ExtResource("5_success")
+error_kind = ExtResource("6_error")
+
+[node name="Popups" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Toasts" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -404.0
+offset_top = 24.0
+offset_right = -24.0
+offset_bottom = 24.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_constants/separation = 10

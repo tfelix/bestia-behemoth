@@ -112,16 +112,7 @@ func _build_settings_panel() -> SettingsPanel:
 ## Dresses the panel; the scene only places the nodes.
 func _style_menu() -> void:
 	$Menu/Scrim.color = Color(0.02, 0.02, 0.04, 0.72)
-	var panel: PanelContainer = $Menu/CenterContainer/PanelContainer
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.09, 0.09, 0.1, 0.94)
-	style.border_color = Color(0.85, 0.7, 0.35, 0.55)
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(8)
-	style.shadow_color = Color(0, 0, 0, 0.5)
-	style.shadow_size = 18
-	style.set_content_margin_all(32)
-	panel.add_theme_stylebox_override("panel", style)
+	($Menu/CenterContainer/PanelContainer as PanelContainer).theme_type_variation = &"MenuWindow"
 
 	var column: VBoxContainer = $Menu/CenterContainer/PanelContainer/VBoxContainer
 	column.custom_minimum_size = Vector2(280, 0)

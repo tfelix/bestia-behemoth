@@ -5,6 +5,9 @@ class_name SettingsPanel
 ##
 ## Every change applies the moment it is made (so audio can be judged by ear while playing) and is saved
 ## when the player lets go of a slider or flips a switch. [signal closed] fires for the Back button.
+##
+## The tabs are sized by the largest of them, hidden ones included, so switching tabs never moves the Back
+## button. Its look is the theme's [code]MenuWindow[/code], shared with the main menu and the credits.
 
 signal closed
 
@@ -38,29 +41,24 @@ var _back_button: Button
 
 
 func _ready() -> void:
-	custom_minimum_size = Vector2(520, 0)
-	add_theme_stylebox_override("panel", _panel_style())
-
-	var margin := MarginContainer.new()
-	for side in ["left", "right"]:
-		margin.add_theme_constant_override("margin_" + side, 32)
-	for side in ["top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 28)
-	add_child(margin)
+	custom_minimum_size = Vector2(680, 0)
+	theme_type_variation = &"MenuWindow"
 
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 18)
-	margin.add_child(column)
+	add_child(column)
 
 	var title := Label.new()
 	title.text = "Settings"
-	title.add_theme_font_size_override("font_size", 28)
+	title.theme_type_variation = &"MenuTitle"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(title)
 	column.add_child(HSeparator.new())
 
 	var tabs := TabContainer.new()
-	tabs.custom_minimum_size = Vector2(0, 280)
+	tabs.custom_minimum_size = Vector2(0, 320)
+	tabs.use_hidden_tabs_for_min_size = true
+	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	tabs.add_child(_build_audio_tab())
 	tabs.add_child(_build_video_tab())
 	tabs.add_child(_build_keys_tab())
@@ -222,7 +220,7 @@ func _key_label(text: String) -> Label:
 	var label := Label.new()
 	label.text = text if not text.is_empty() else "-"
 	label.custom_minimum_size = Vector2(80, 0)
-	label.add_theme_color_override("font_color", UiStyle.ACCENT)
+	label.theme_type_variation = &"MenuAccentLabel"
 	return label
 
 
@@ -259,17 +257,6 @@ func _toggle(initial: bool) -> CheckButton:
 
 func _percent(linear: float) -> String:
 	return "%d%%" % roundi(linear * 100.0)
-
-
-func _panel_style() -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.09, 0.09, 0.1, 0.94)
-	style.border_color = Color(0.85, 0.7, 0.35, 0.55)
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(8)
-	style.shadow_color = Color(0, 0, 0, 0.5)
-	style.shadow_size = 18
-	return style
 
 
 func _on_back_pressed() -> void:
