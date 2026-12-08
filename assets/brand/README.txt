@@ -20,9 +20,11 @@ APPLICATION ICON
 FAVICON
 - favicon.ico (16, 32, 48)
 - favicon-16.png, favicon-32.png, favicon-48.png, favicon-64.png, favicon-128.png
-- favicon-dark-32.png, favicon-dark-48.png
+- favicon-dark-16.png, favicon-dark-32.png, favicon-dark-48.png
   Favicon uses a monochrome high-contrast silhouette rather than the textured
-  dragon artwork, to remain legible at 16x16.
+  dragon artwork, to remain legible at 16x16. The silhouette is cropped to fill
+  ~97% of the canvas, and below 128 px strokes thinner than about half a pixel
+  are removed (morphological opening) so the B's counters stay open.
 
 MONOCHROME WORDMARK
 - bestia_wordmark_monochrome.png / .svg
