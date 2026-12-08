@@ -6,7 +6,7 @@ import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 
 /** One scrape of the zone's Prometheus endpoint. */
-class ZoneMetrics private constructor(private val samples: List<Sample>) {
+class ZoneMetrics private constructor(private val samples: List<Sample>, val text: String) {
 
   private class Sample(val name: String, val labels: Map<String, String>, val value: Double)
 
@@ -37,7 +37,10 @@ class ZoneMetrics private constructor(private val samples: List<Sample>) {
 
     /** Reads the Prometheus text format. */
     fun parse(text: String): ZoneMetrics {
-      return ZoneMetrics(text.lineSequence().filterNot { it.startsWith("#") }.mapNotNull(::parseLine).toList())
+      return ZoneMetrics(
+        text.lineSequence().filterNot { it.startsWith("#") }.mapNotNull(::parseLine).toList(),
+        text
+      )
     }
 
     private fun parseLine(line: String): Sample? {

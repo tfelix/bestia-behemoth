@@ -29,6 +29,7 @@ Keep the machine quiet during a run: a second build or test run changes the numb
 | `--jwt-secret` | dev secret | Or the `LOADTEST_JWT_SECRET` environment variable. |
 | `--first-account` | 900000 | Bot `n` plays account `first-account + n`. |
 | `--csv` | none | Also write the table to this file. |
+| `--metrics-dump` | none | Directory for the zone's raw metrics at the start and end of each step. |
 
 Further options: `--connects-per-second`, `--walk-radius`, `--move-interval-seconds`.
 
@@ -38,5 +39,7 @@ Further options: `--connects-per-second`, `--walk-radius`, `--move-interval-seco
 - `heap kB/player` and `rss kB/player` are the difference to the first step, divided by the players added.
 - Run once with `--behaviour=idle` and once with `walk`. The idle run is the cost of a connection and its
   stream; the difference is the cost of simulation.
+- The table says how much a step costs, not where the time goes. For that, pass `--metrics-dump` and compare
+  `zone_system_duration_seconds_sum` per system between the two files of a step.
 - On loopback the bots connect from many `127.x.y.z` addresses, so `socket.max-connections-per-address` can stay
   as it is. Against another host raise that setting for the test.
