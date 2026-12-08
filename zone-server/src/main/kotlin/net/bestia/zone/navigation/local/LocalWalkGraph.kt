@@ -47,13 +47,14 @@ class LocalWalkGraph(
 
   override fun neighbors(node: Vec3L): List<Vec3L> {
     val found = ArrayList<Vec3L>(8)
+    val steps = query.stepsFrom(node)
 
     for (i in DX.indices) {
       // The vertical is the query's to decide, not the caller's: a step onto a stair is a step up, and
       // carrying the current z forward would ask whether a column is walkable at the wrong height.
       val candidate = Vec3L(node.x + DX[i], node.y + DY[i], node.z)
       if (!bounds.contains(candidate)) continue
-      if (!query.canStep(node, candidate)) continue
+      if (!steps.canStepTo(candidate)) continue
 
       val surface = query.surfaceAt(candidate) ?: continue
       found.add(Vec3L(candidate.x, candidate.y, surface))
