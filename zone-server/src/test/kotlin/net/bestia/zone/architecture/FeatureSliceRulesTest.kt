@@ -137,7 +137,7 @@ class FeatureSliceRulesTest {
     /** The slices from the bottom up. `ecs` is the kernel `ecs.core`. */
     val TIERS = listOf(
       "root", "util", "geometry", "ecs", "config", "bus", "message", "session", "sync", "persistence", "notebook",
-      "identity", "aoi", "entity", "logout", "navigation", "movement", "world", "text", "chronicle", "structure", "water", "script", "place", "skill",
+      "identity", "aoi", "entity", "logout", "navigation", "movement", "world", "cluster", "text", "chronicle", "structure", "water", "script", "place", "skill",
       "dialog", "battle", "workexp", "weather", "ground", "item", "fact", "quest", "bestia", "spoor", "prop", "settlement", "casting", "emote", "travel", "ai", "spawn", "worldboss",
       "account", "party", "guild", "compendium", "economy", "crafting", "cartography", "treasure", "townsfolk", "honor", "townworks", "postal", "keepsake", "master", "respawn", "inn", "trade", "auction", "blackboard", "reliquary", "heirloom", "questgen", "prose", "worldevent",
       "doomsday", "stronghold", "capture", "spellscroll", "teleport", "spellbinding", "scry", "breeding", "bestiastorage", "etching", "artificer", "fishing", "faction", "atonement", "chat", "poi", "control", "companion", "socket", "metrics", "pantheon", "engine", "boot",
