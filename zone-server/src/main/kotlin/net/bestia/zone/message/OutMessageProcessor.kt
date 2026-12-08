@@ -22,14 +22,7 @@ class OutMessageProcessor(
     audience.forEach { accountId -> sendToPlayer(accountId, msg) }
   }
 
-  fun sendToAllPlayersInRange(pos: Vec3L, msgs: Collection<SMSG>) {
-    if (msgs.isEmpty()) return
-
-    val accountIdsInRange = recipients.inRangeOf(pos)
-
-    accountIdsInRange.forEach { accountIdInRange -> sendToPlayer(accountIdInRange, msgs) }
-  }
-
+  /** For a message about a place. One about an entity goes through [sendToObserversOf]. */
   fun sendToAllPlayersInRange(pos: Vec3L, msg: SMSG) {
     val accountIdsInRange = recipients.inRangeOf(pos)
 

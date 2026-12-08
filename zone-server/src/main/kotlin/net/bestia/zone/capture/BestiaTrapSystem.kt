@@ -1,5 +1,6 @@
 package net.bestia.zone.capture
 
+import net.bestia.zone.aoi.EntityAudience
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.aoi.AoiLayer
 import net.bestia.zone.aoi.EntityAOIService
@@ -76,7 +77,8 @@ class BestiaTrapSystem(
   override val reads: ComponentClassSet = setOf(
     Position::class, EntityVisual::class, Health::class, CombatStats::class, KnownSkills::class, Persistent::class,
     Level::class, DenMember::class, EventCreature::class
-  ) + WildBestia.READS + DamageGate.READS + WorldBossFates.READS + FreedWorldBosses.READS + catchObservers.flatMap { it.reads }
+  ) + WildBestia.READS + DamageGate.READS + WorldBossFates.READS + FreedWorldBosses.READS + EntityAudience.READS +
+    catchObservers.flatMap { it.reads }
 
   /**
    * [TakenDamage] and [StatusEffects] are written on the creature that broke free, so it turns on the trapper. A
@@ -132,11 +134,13 @@ class BestiaTrapSystem(
 
     LOG.debug { "Trap ${s.trapId} sprung on ${s.targetId} at ${s.at}: chance $chance, caught $caught" }
 
-    world.destroy(s.trapId)
-    outMessageProcessor.sendToAllPlayersInRange(
-      s.at,
+    // To who sees the creature, before the trap goes: the message names both.
+    outMessageProcessor.sendToObserversOf(
+      world,
+      s.targetId,
       BestiaCaptureSMSG(s.trapId, s.targetId, s.trap.trapperEntityId, caught)
     )
+    world.destroy(s.trapId)
 
     if (caught) {
       capture(world, s)
