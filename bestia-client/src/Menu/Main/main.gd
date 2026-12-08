@@ -52,7 +52,7 @@ func _on_login_button_pressed() -> void:
 func _on_sign_out_button_pressed() -> void:
 	ConnectionManager.sign_out()
 	_reset_buttons()
-	_show_status("Signed out on this computer.")
+	Notices.info("Signed out on this computer.")
 
 
 func _on_cancel_login_button_pressed() -> void:
@@ -68,7 +68,7 @@ func _on_passkey_browser_opened() -> void:
 
 func _on_passkey_login_failed(reason: String) -> void:
 	_reset_buttons()
-	_show_status(reason)
+	Notices.error(reason, "Sign-in failed")
 
 
 ## The stored session is gone. The player asked to sign in and still wants to get in, so carry straight

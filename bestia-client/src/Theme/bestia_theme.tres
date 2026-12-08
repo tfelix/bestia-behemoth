@@ -209,6 +209,58 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
+[sub_resource type="StyleBoxFlat" id="StyleBox_menu_window"]
+content_margin_left = 32.0
+content_margin_top = 28.0
+content_margin_right = 32.0
+content_margin_bottom = 28.0
+bg_color = Color(0.09, 0.09, 0.1, 0.94)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.85, 0.7, 0.35, 0.55)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+shadow_color = Color(0, 0, 0, 0.35)
+shadow_size = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_menu_card"]
+content_margin_left = 16.0
+content_margin_top = 12.0
+content_margin_right = 16.0
+content_margin_bottom = 12.0
+bg_color = Color(1, 1, 1, 0.04)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 0.06)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_notice_toast"]
+content_margin_left = 14.0
+content_margin_top = 12.0
+content_margin_right = 16.0
+content_margin_bottom = 12.0
+bg_color = Color(0.09, 0.09, 0.1, 0.96)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 0.08)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+shadow_color = Color(0, 0, 0, 0.3)
+shadow_size = 8
+
 [resource]
 ChipButton/base_type = &"Button"
 ChipButton/colors/font_color = Color(0.827, 0.82, 0.78, 1)
@@ -232,8 +284,21 @@ InfoAlert/base_type = &"PanelContainer"
 InfoAlert/styles/panel = SubResource("StyleBox_alert_info")
 InfoAlertLabel/base_type = &"Label"
 InfoAlertLabel/colors/font_color = Color(0.725, 0.867, 0.949, 1)
+MenuAccentLabel/base_type = &"Label"
+MenuAccentLabel/colors/font_color = Color(1, 0.82, 0.35, 1)
+MenuCard/base_type = &"PanelContainer"
+MenuCard/styles/panel = SubResource("StyleBox_menu_card")
+MenuMutedLabel/base_type = &"Label"
+MenuMutedLabel/colors/font_color = Color(0.68, 0.68, 0.7, 1)
+MenuMutedLabel/font_sizes/font_size = 13
 MenuPanel/base_type = &"PanelContainer"
 MenuPanel/styles/panel = SubResource("StyleBox_menu_panel")
+MenuTitle/base_type = &"Label"
+MenuTitle/font_sizes/font_size = 28
+MenuWindow/base_type = &"PanelContainer"
+MenuWindow/styles/panel = SubResource("StyleBox_menu_window")
+NoticeToast/base_type = &"PanelContainer"
+NoticeToast/styles/panel = SubResource("StyleBox_notice_toast")
 PageTitle/base_type = &"Label"
 PageTitle/font_sizes/font_size = 22
 PrimaryButton/base_type = &"Button"
