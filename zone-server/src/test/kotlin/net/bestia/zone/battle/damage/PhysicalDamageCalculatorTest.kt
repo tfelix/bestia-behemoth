@@ -4,6 +4,7 @@ import net.bestia.zone.battle.BattleContextFixture
 import net.bestia.zone.battle.Element
 import net.bestia.zone.battle.EntityBattleContext
 import net.bestia.zone.battle.FixedRandom
+import net.bestia.zone.battle.status.StatusEffectId
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -159,6 +160,17 @@ class PhysicalDamageCalculatorTest {
   }
 
   @Test
+  fun `a wet target takes a quarter less from fire and a quarter more from wind`() {
+    val fire = melee.calculateDamage(ctx(attackElement = Element.FIRE, defenderDefense = 0, defenderWet = true), false)
+    val wind = melee.calculateDamage(ctx(attackElement = Element.WIND, defenderDefense = 0, defenderWet = true), false)
+    val plain = melee.calculateDamage(ctx(defenderDefense = 0, defenderWet = true), false)
+
+    assertEquals(27, fire, "36 * 0.75")
+    assertEquals(45, wind, "36 * 1.25")
+    assertEquals(36, plain, "wetness leaves a neutral swing alone")
+  }
+
+  @Test
   fun `a resistance takes its share off a hit of that element only`() {
     val resistant = mapOf(Element.FIRE to 25)
     val fire = melee.calculateDamage(
@@ -263,6 +275,7 @@ class PhysicalDamageCalculatorTest {
     attackElement: Element = Element.NORMAL,
     physicalDefenseMod: Float = 1f,
     weaponAtk: Int = 0,
+    defenderWet: Boolean = false,
   ): EntityBattleContext {
     val ctx = BattleContextFixture.entityCtx(
       attack = BattleContextFixture.attack(element = attackElement),
@@ -282,7 +295,10 @@ class PhysicalDamageCalculatorTest {
 
     // Bare-handed unless a case says otherwise, overriding the fixture's 10-ATK weapon: most of these cases
     // are about the attribute-derived term, and a weapon in every one of them would be noise in the sum.
+    val wetIds = if (defenderWet) setOf(StatusEffectId.WET.id) else emptySet()
+
     return ctx.copy(
+      defender = ctx.defender.copy(activeEffectIds = ctx.defender.activeEffectIds + wetIds),
       weapon = ctx.weapon.copy(atk = weaponAtk),
       damageVariables = ctx.damageVariables.copy(physicalDefenseMod = physicalDefenseMod)
     )

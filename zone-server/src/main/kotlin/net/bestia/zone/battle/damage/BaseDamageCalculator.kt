@@ -5,6 +5,7 @@ import net.bestia.zone.battle.ElementModifier
 import net.bestia.zone.battle.EntityBattleContext
 import net.bestia.zone.battle.SizeModifier
 import net.bestia.zone.battle.status.DefenseValues
+import net.bestia.zone.battle.status.scripts.Wet
 import net.bestia.zone.util.clamp
 import java.util.Random
 import kotlin.math.floor
@@ -119,7 +120,9 @@ abstract class BaseDamageCalculator(
     val resistance = (battleCtx.defender.elementResistance[attackElement.base] ?: 0).coerceAtMost(100)
 
     // Its size only: whether the hit heals instead is the strategy's call, see [ElementModifier.heals].
-    return ElementModifier.weightOf(attackElement, battleCtx.defender.assumedElement) *
+    val wet = if (battleCtx.defender.isWet) Wet.elementWeightOf(attackElement) else 1f
+
+    return ElementModifier.weightOf(attackElement, battleCtx.defender.assumedElement) * wet *
         (1f - resistance / 100f)
   }
 

@@ -3,6 +3,7 @@ package net.bestia.zone.battle.damage
 import net.bestia.zone.battle.Element
 import net.bestia.zone.battle.ElementModifier
 import net.bestia.zone.battle.EntityBattleContext
+import net.bestia.zone.battle.status.scripts.Wet
 import net.bestia.zone.util.clamp
 
 /**
@@ -18,6 +19,7 @@ object ElementalSpell {
    *
    * @param targetHardMagicDefense worn MDEF, percentage points
    * @param targetMagicDefense attribute MDEF, subtracted last
+   * @param targetWet whether the target bears [Wet], which weighs fire, earth, water and wind
    */
   fun damage(
     raw: Float,
@@ -26,9 +28,11 @@ object ElementalSpell {
     targetResistance: Map<Element, Int>,
     targetMagicDefense: Int,
     targetHardMagicDefense: Int = 0,
+    targetWet: Boolean = false,
   ): Int {
     val resisted = (targetResistance[element.base] ?: 0).coerceIn(0, 100)
-    val weighed = raw * ElementModifier.weightOf(element, targetElement) * (100 - resisted) / 100f
+    val wet = if (targetWet) Wet.elementWeightOf(element) else 1f
+    val weighed = raw * ElementModifier.weightOf(element, targetElement) * wet * (100 - resisted) / 100f
     val worn = hardFactor(targetHardMagicDefense)
 
     return (weighed * worn - targetMagicDefense).toInt().coerceAtLeast(MIN_DAMAGE)
@@ -53,6 +57,7 @@ object ElementalSpell {
       defender.elementResistance,
       targetMagicDefense = if (ignoreDefense) 0 else defender.defense.magicDefense,
       targetHardMagicDefense = if (ignoreDefense) 0 else defender.defense.hardMagicDefense,
+      targetWet = defender.isWet,
     )
   }
 
