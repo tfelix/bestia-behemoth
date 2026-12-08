@@ -43,9 +43,14 @@ class TownPatrons(
 
   /** The god's name as the people of [settlement] say it. */
   fun godNameOf(patron: TownPatron): String? {
-    val culture = ChronicleNames.cultureOfSettlement(chronicle(), patron.settlement)
+    return godNameOf(patron.deity, patron.settlement)
+  }
 
-    return ChronicleNames.deityOf(chronicle(), patron.deity, culture)
+  /** The name of [deity] as the people of [settlement] say it, whether or not they keep that god. */
+  fun godNameOf(deity: Int, settlement: Int): String? {
+    val culture = ChronicleNames.cultureOfSettlement(chronicle(), settlement)
+
+    return ChronicleNames.deityOf(chronicle(), deity, culture)
   }
 
   private fun resolve(settlement: Int): TownPatron? {
