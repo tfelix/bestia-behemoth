@@ -23,10 +23,13 @@ class RoofQuery(
     return structures.hasPieceOverhead(at, reach) || hasTerrainOverhead(at, reach)
   }
 
-  /** From the column summary, which knows the top gap of each column without reading voxels. */
+  /**
+   * From the column summary, which knows the top gap of each column without reading voxels. A chunk whose
+   * summary is still with a worker counts as open sky until it arrives.
+   */
   private fun hasTerrainOverhead(at: Vec3L, reach: Int): Boolean {
     val local = ChunkCoords.localise(chunkService.config, at.x, at.y, at.z) ?: return false
-    val summary = chunkService.derived().summaryOf(chunkService.normalise(local.chunk))
+    val summary = chunkService.summaryIfKnown(chunkService.normalise(local.chunk)) ?: return false
     // Mid-voxel, so a floor voxel that is only partly filled still counts as under the feet.
     val feet = local.localZ + 0.5
     val ceiling = summary.voidCeilingHeightAt(local.localX, local.localY)
