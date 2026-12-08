@@ -84,6 +84,33 @@ class AmbientSpawnerSystemTest {
     assertTrue(sut.liveCount > 10, "only ${sut.liveCount} creature(s) around the player")
   }
 
+  @Test
+  fun `a crowd in one place asks for each site once per pass`() {
+    repeat(50) { player(Vec3L(it % 5L, it / 5L, 0)) }
+
+    tick(0.25f)
+
+    verify(atMost = 1) { resolver.siteAt(0, 0) }
+  }
+
+  @Test
+  fun `players sharing a lattice cell wake every site one of them reaches`() {
+    val west = Vec3L(0, 0, 0)
+    val east = Vec3L(SPACING - 1, 0, 0)
+    player(west)
+    player(east)
+
+    tick(60f)
+
+    val radius = config.activationRadiusTiles
+    val reached = (-10L..10L).flatMap { cellY -> (-10L..10L).map { cellX -> cellX to cellY } }.count { (cellX, cellY) ->
+      val siteX = lattice.siteX(cellX, cellY)
+      val siteY = lattice.siteY(cellX, cellY)
+      listOf(west, east).any { (siteX - it.x) * (siteX - it.x) + (siteY - it.y) * (siteY - it.y) <= radius * radius }
+    }
+    assertEquals(reached, sut.liveCount)
+  }
+
   /** The budget is what stops a cold arrival creating a hundred and forty entities on one tick. */
   @Test
   fun `no more than the per-pass budget is created in one pass`() {

@@ -72,10 +72,22 @@ class AmbientSiteLattice(
    * of range may still offer a site that is in it.
    */
   inline fun forEachCellNear(x: Long, y: Long, radius: Long, action: (Long, Long) -> Unit) {
-    val firstX = cellXOf(x - radius) - 1
-    val lastX = cellXOf(x + radius) + 1
-    val firstY = cellYOf(y - radius) - 1
-    val lastY = cellYOf(y + radius) + 1
+    forEachCellNearBox(x, y, x, y, radius, action)
+  }
+
+  /** As [forEachCellNear], for every point of the box from ([minX], [minY]) to ([maxX], [maxY]) at once. */
+  inline fun forEachCellNearBox(
+    minX: Long,
+    minY: Long,
+    maxX: Long,
+    maxY: Long,
+    radius: Long,
+    action: (Long, Long) -> Unit
+  ) {
+    val firstX = cellXOf(minX - radius) - 1
+    val lastX = cellXOf(maxX + radius) + 1
+    val firstY = cellYOf(minY - radius) - 1
+    val lastY = cellYOf(maxY + radius) + 1
 
     for (cy in firstY..lastY) {
       for (cx in firstX..lastX) {
