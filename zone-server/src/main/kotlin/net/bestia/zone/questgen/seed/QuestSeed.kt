@@ -28,13 +28,22 @@ data class QuestSeed(
 
   /**
    * The town that asks, for a request on the boards: the town it is about, but for an idol the town that keeps the
-   * idol's god. Null for a seed about anything else.
+   * idol's god, and for a forgotten god the temple town nearest its shrine. Null for a seed about anything else.
    */
   @get:JsonIgnore
   val askingTown: Int?
-    get() = when {
-      kind == Kind.IDOL_RESTORE -> others.firstOrNull()?.index
-      subject.type == ActorType.SETTLEMENT -> subject.index
+    get() = when (kind) {
+      Kind.IDOL_RESTORE -> others.firstOrNull()?.index
+      Kind.FORGOTTEN_GOD -> others.getOrNull(1)?.index
+      else -> subject.index.takeIf { subject.type == ActorType.SETTLEMENT }
+    }
+
+  /** Where the fallen idol lies that a seed raises: a ruined town, or a cult's sanctuary. Null for other seeds. */
+  @get:JsonIgnore
+  val shrine: Actor?
+    get() = when (kind) {
+      Kind.IDOL_RESTORE -> subject
+      Kind.FORGOTTEN_GOD -> others.firstOrNull()
       else -> null
     }
 
@@ -85,6 +94,12 @@ data class QuestSeed(
 
     /** The fallen idol of a ruined town. The subject is the ruin; the other is the town that keeps its god. */
     IDOL_RESTORE,
+
+    /**
+     * A god nobody worships any more, whose last shrine lies fallen. The subject is the god; the others are the
+     * shrine, a ruin or a sanctuary, and the temple towns nearest it, nearest first. Everyone works on it together.
+     */
+    FORGOTTEN_GOD(isLive = false),
 
     /**
      * An oath of vengeance nobody kept. The subject is who swore it, the other the one they swore it for. Whoever

@@ -1,6 +1,7 @@
 package net.bestia.zone.pantheon
 
 import net.bestia.zone.pantheon.persistence.RaisedIdolRepository
+import net.bestia.zone.pantheon.persistence.RaisedSanctuaryRepository
 import net.bestia.zone.pantheon.persistence.TempleDeedRepository
 import net.bestia.zone.pantheon.persistence.TempleFavourRepository
 import net.bestia.zone.pantheon.persistence.TempleLetterRepository
@@ -14,6 +15,7 @@ class TempleWipe(
   private val stocks: TempleStockRepository,
   private val favours: TempleFavourRepository,
   private val raisedIdols: RaisedIdolRepository,
+  private val raisedSanctuaries: RaisedSanctuaryRepository,
   private val deeds: TempleDeedRepository,
   private val letters: TempleLetterRepository,
 ) : WorldScopedData {
@@ -22,6 +24,7 @@ class TempleWipe(
     stocks.deleteAllInBatch()
     favours.deleteAllInBatch()
     raisedIdols.deleteAllInBatch()
+    raisedSanctuaries.deleteAllInBatch()
     deeds.deleteAllInBatch()
     letters.deleteAllInBatch()
   }
