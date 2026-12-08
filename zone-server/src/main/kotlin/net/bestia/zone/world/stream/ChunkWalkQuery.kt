@@ -45,30 +45,67 @@ class ChunkWalkQuery(private val chunkService: ChunkService) : LocalWalkQuery {
     val surface: Double
   )
 
-  /**
-   * A diagonal step also needs both straight steps beside it, or it cuts through the corner of whatever stands
-   * there: two walls meeting, a pillar, a cliff edge.
-   */
   override fun canStep(from: Vec3L, to: Vec3L): Boolean {
-    if (!chunkService.isReady) return false
-
-    val dx = (to.x - from.x).sign
-    val dy = (to.y - from.y).sign
-    val isDiagonal = dx != 0 && dy != 0
-    if (isDiagonal) {
-      if (!straightStep(from, Vec3L(to.x, from.y, from.z), Edges.crossedBy(dx, 0))) return false
-      if (!straightStep(from, Vec3L(from.x, to.y, from.z), Edges.crossedBy(0, dy))) return false
-    }
-
-    return straightStep(from, to, Edges.crossedBy(dx, dy))
+    return stepsFrom(from).canStepTo(to)
   }
 
-  /** One step with no corner to cut: [crossing] are the borders of [from]'s column it leaves through. */
-  private fun straightStep(from: Vec3L, to: Vec3L, crossing: Int): Boolean {
+  override fun stepsFrom(from: Vec3L): LocalWalkQuery.Steps {
+    val origin = if (chunkService.isReady) footingAt(from) else null
+
+    return StepsFromFooting(from, origin)
+  }
+
+  /**
+   * A path search asks for all eight neighbours of a column, and each diagonal asks for the two straight steps
+   * beside it again. The origin's footing and the straight answers are the same every time, so they are kept.
+   */
+  private inner class StepsFromFooting(
+    private val from: Vec3L,
+    private val origin: Footing?
+  ) : LocalWalkQuery.Steps {
+
+    private val straightAnswers = ByteArray(NEIGHBOUR_SLOTS)
+
+    /**
+     * A diagonal step also needs both straight steps beside it, or it cuts through the corner of whatever
+     * stands there: two walls meeting, a pillar, a cliff edge.
+     */
+    override fun canStepTo(to: Vec3L): Boolean {
+      if (origin == null) return false
+
+      val dx = (to.x - from.x).sign
+      val dy = (to.y - from.y).sign
+      val isDiagonal = dx != 0 && dy != 0
+      if (isDiagonal) {
+        if (!straightStepTo(Vec3L(to.x, from.y, from.z), origin)) return false
+        if (!straightStepTo(Vec3L(from.x, to.y, from.z), origin)) return false
+
+        return straightStep(origin, to, Edges.crossedBy(dx, dy))
+      }
+
+      return straightStepTo(to, origin)
+    }
+
+    private fun straightStepTo(to: Vec3L, origin: Footing): Boolean {
+      val stepX = to.x - from.x
+      val stepY = to.y - from.y
+      val crossing = Edges.crossedBy(stepX.sign, stepY.sign)
+      val isAdjacent = stepX in -1L..1L && stepY in -1L..1L
+      if (!isAdjacent) return straightStep(origin, to, crossing)
+
+      val slot = ((stepX + 1) * 3 + (stepY + 1)).toInt()
+      if (straightAnswers[slot] == UNASKED) {
+        straightAnswers[slot] = if (straightStep(origin, to, crossing)) YES else NO
+      }
+
+      return straightAnswers[slot] == YES
+    }
+  }
+
+  /** One step with no corner to cut: [crossing] are the borders of [origin]'s column it leaves through. */
+  private fun straightStep(origin: Footing, to: Vec3L, crossing: Int): Boolean {
     val config = chunkService.config
     val derived = chunkService.derived()
-
-    val origin = footingAt(from) ?: return false
 
     // The target column in the origin's slab, and failing that in the slabs either side of it, with the
     // origin's surface moved into the target's frame: two tiles at different slabs measure from different
@@ -165,6 +202,11 @@ class ChunkWalkQuery(private val chunkService: ChunkService) : LocalWalkQuery {
   private fun voxelZOf(position: Vec3L) = position.z * ChunkCoords.VOXELS_PER_POSITION_UNIT
 
   private companion object {
+    const val NEIGHBOUR_SLOTS = 9
+    const val UNASKED: Byte = 0
+    const val YES: Byte = 1
+    const val NO: Byte = 2
+
     /** The origin's own slab first, since nearly every step stays in it; then the one below and the one above. */
     val SLAB_OFFSETS = intArrayOf(0, -1, 1)
   }

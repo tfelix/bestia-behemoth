@@ -37,6 +37,18 @@ interface LocalWalkQuery {
    */
   fun canStep(from: Vec3L, to: Vec3L): Boolean
 
+  /**
+   * Several steps out of one column. A search asks about all eight neighbours, so an implementation can work
+   * out where [from] stands once instead of once per neighbour.
+   */
+  fun stepsFrom(from: Vec3L): Steps {
+    return Steps { to -> canStep(from, to) }
+  }
+
+  fun interface Steps {
+    fun canStepTo(to: Vec3L): Boolean
+  }
+
   /** The `z` an entity standing at this column would have, or null when the column has no answer. */
   fun surfaceAt(position: Vec3L): Long?
 
