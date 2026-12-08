@@ -3,3 +3,5 @@ rootProject.name = 'bestia-behemoth'
 include 'zone-server', 'bnet-messages', 'login-server', 'shared'
 include 'worldgen'
 include 'bus', 'api-server'
+// Headless game clients that load a running zone; not part of any server.
+include 'loadtest'
