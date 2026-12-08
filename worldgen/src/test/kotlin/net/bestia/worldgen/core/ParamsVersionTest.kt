@@ -189,9 +189,9 @@ class ParamsVersionTest {
       // Moved when every given name got a sex tag (no name changed), then when the phrase of each site kind was
       // folded in and a battlefield became "X Battlefield".
       "Names" to -6_653_103_955_700_458_481L,
-      // Moved when play could forgive an oath of vengeance (VENGEANCE_FORGIVEN), then claim an old house
-      // (HOUSE_CLAIMED).
-      "EventKind" to -3_077_616_427_518_774_149L,
+      // Moved when play could forgive an oath of vengeance (VENGEANCE_FORGIVEN), claim an old house
+      // (HOUSE_CLAIMED) and remember a forgotten god (GOD_REMEMBERED).
+      "EventKind" to 4_777_968_324_046_734_103L,
       "Order" to -2_417_387_423_981_603_910L,
       "Domain" to -2_510_024_340_807_783_382L,
       "WorldBoss" to -606_815_975_619_433_919L,

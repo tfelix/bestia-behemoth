@@ -439,7 +439,10 @@ enum class EventKind(
   VENGEANCE_FORGIVEN(55),
 
   /** An old house without an heir claimed in play: a guild laid a blessed rubbing on its founder's tomb. */
-  HOUSE_CLAIMED(60);
+  HOUSE_CLAIMED(60),
+
+  /** A forgotten god remembered in play: masters raised its shrine, and the nearest temple town took it in. */
+  GOD_REMEMBERED(55);
 
   companion object {
 

@@ -43,7 +43,8 @@ class PatronBlessingsTest {
     StatusEffectDefinitionRegistry().also { StatusEffectImporterBootRunner(it).run() },
     StatusEffectScriptRegistry(listOf(ValorBlessing(), VigorBlessing(), InsightBlessing(), FortuneBlessing(), WardBlessing())),
   )
-  private val blessings = PatronBlessings(patrons, statusEffects, clock, feasts)
+  private val secondPatrons = mockk<SecondPatrons> { every { of(any()) } returns null }
+  private val blessings = PatronBlessings(patrons, statusEffects, clock, secondPatrons, feasts)
   private val world = testWorld()
 
   @Test
@@ -53,6 +54,17 @@ class PatronBlessingsTest {
     assertEquals(Outcome.BLESSED, blessings.bless(world, master, TOWN))
     assertEquals(Outcome.ALREADY_TODAY, blessings.bless(world, master, TOWN))
     assertEquals(1, levelOf(master, StatusEffectId.VALOR_BLESSING))
+  }
+
+  @Test
+  fun `a forgotten god the town took in blesses alongside its own`() {
+    every { secondPatrons.of(TOWN) } returns TownPatron(TOWN, 3, Domain.SEA, null)
+    val master = master()
+
+    assertEquals(Outcome.BLESSED, blessings.bless(world, master, TOWN))
+
+    assertEquals(1, levelOf(master, StatusEffectId.VALOR_BLESSING))
+    assertEquals(1, levelOf(master, StatusEffectId.WARD_BLESSING))
   }
 
   @Test
