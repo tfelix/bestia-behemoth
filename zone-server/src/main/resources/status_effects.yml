@@ -1309,3 +1309,12 @@ statusEffects:
     isSyncedToClient: true
     dispellable: false
     script: WardBlessing
+
+  # Soaked by rain or deep water: fire and earth hurt less, water and wind more. Exposure renews it. See Environment.
+  - id: 338
+    identifier: WET
+    polarity: DEBUFF
+    showIcon: true
+    isSyncedToClient: true
+    dispellable: false
+    script: Wet
