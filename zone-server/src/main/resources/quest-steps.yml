@@ -150,6 +150,33 @@ steps:
     gives: [raised:idol]
     tension: 2
     scope: SHARED
+  offer_god_nearest:
+    kind: BRING
+    binds: NEAREST_GOD_TEMPLE
+    needs: [raised:idol]
+    gives: [offered:nearest]
+    tension: 2
+    text: QUESTGEN_STEP_OFFER_GOD_NEAREST
+    brief: hand the priest of {nearest_temple} the good of {god}, once the shrine stands
+    scope: SHARED
+  offer_god_second:
+    kind: BRING
+    binds: SECOND_GOD_TEMPLE
+    needs: [offered:nearest]
+    gives: [offered:second]
+    tension: 3
+    text: QUESTGEN_STEP_OFFER_GOD_SECOND
+    brief: hand the priest of {second_temple} the good of {god}, once the shrine stands
+    scope: SHARED
+  offer_god_third:
+    kind: BRING
+    binds: THIRD_GOD_TEMPLE
+    needs: [offered:second]
+    gives: [remembered:god]
+    tension: 2
+    text: QUESTGEN_STEP_OFFER_GOD_THIRD
+    brief: hand the priest of {third_temple} the good of {god}, once the shrine stands
+    scope: SHARED
   hear_oath:
     kind: TALK
     binds: OATH_TELLER
