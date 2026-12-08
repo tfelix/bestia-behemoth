@@ -5,6 +5,7 @@ import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.item.container.InventoryService
 import net.bestia.zone.item.ecs.Inventory
 import net.bestia.zone.persistence.afterCommit
+import net.bestia.zone.quest.ObjectiveKind
 import net.bestia.zone.quest.QuestService
 import net.bestia.zone.quest.QuestStatus
 import net.bestia.zone.quest.QuestView
@@ -19,9 +20,9 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
 /**
- * Takes what a ruin's fallen idol needs to stand again, laid down at the idol itself. Each master is paid a share as
- * at a temple; once all of it is there the idol stands for good and its god favours everyone who helped. Off the
- * tick.
+ * Takes what a shrine's fallen idol needs to stand again, laid down at the idol itself. Each master is paid a share
+ * as at a temple; once all of it is there the idol stands for good, and a ruin's god favours everyone who helped. Off
+ * the tick.
  */
 @Service
 class IdolDeliveries(
@@ -47,13 +48,13 @@ class IdolDeliveries(
    */
   @Transactional
   fun layDown(masterId: Long, masterEntityId: EntityId, idolAt: Vec3L): Laid? {
-    val stored = openRequests().firstOrNull { furnishings.idolOfRuin(it.plan.seed.subject.index)?.position == idolAt } ?: return null
+    val stored = openRequests().firstOrNull { request -> request.plan.seed.shrine?.let(furnishings::idolOf)?.position == idolAt } ?: return null
     val questId = stored.questId ?: return null
     if (masterId !in quests.holdersOf(questId) && quests.accept(masterId, questId) != null) return null
     val before = quests.viewFor(masterId, questId) ?: return null
 
     val gives = before.objectives.withIndex().mapNotNull { (index, wanted) ->
-      val itemId = wanted.itemId ?: return@mapNotNull null
+      val itemId = wanted.itemId?.takeIf { wanted.kind == ObjectiveKind.DELIVER_ITEM } ?: return@mapNotNull null
       val units = minOf(heldOf(masterEntityId, itemId), wanted.required - wanted.progress)
       if (units > 0) Triple(index, itemId, units) else null
     }
@@ -66,8 +67,8 @@ class IdolDeliveries(
       check(quests.advanceShared(questId, index, units, masterId) == units) { "Quest $questId did not take $units units" }
     }
     val after = quests.viewFor(masterId, questId) ?: return null
-    val raised = after.status == QuestStatus.COMPLETED
-    settle(stored, questId, raised)
+    val raised = missingOf(after).all { (_, units) -> units == 0 }
+    settle(stored, questId, raised, completed = after.status == QuestStatus.COMPLETED)
 
     val given = gives.sumOf { it.third }
     val share = TempleShare(given, before.objectives.sumOf { it.yours }, before.objectives.sumOf { it.required })
@@ -82,25 +83,26 @@ class IdolDeliveries(
     return Laid(given, raised, missingOf(after))
   }
 
-  private fun settle(stored: StoredQuestPlan, questId: Long, raised: Boolean) {
-    if (!raised) {
-      // The request must not come down while masters work on it.
-      stored.state = StoredQuestPlan.State.RUNNING
-      return
-    }
+  private fun settle(stored: StoredQuestPlan, questId: Long, raised: Boolean, completed: Boolean) {
+    // The request must not come down while masters work on it.
+    stored.state = if (completed) StoredQuestPlan.State.ENDED else StoredQuestPlan.State.RUNNING
+    val shrine = stored.plan.seed.shrine?.takeIf { raised } ?: return
 
-    val ruin = stored.plan.seed.subject.index
-    stored.state = StoredQuestPlan.State.ENDED
-    favours.grant(quests.contributorsOf(questId), ruin)
-    raising.raise(ruin)
+    raising.raise(shrine)
+    // The town that asked keeps the ruin's god. A forgotten god has no town yet to favour anyone from.
+    if (stored.plan.seed.kind == QuestSeed.Kind.IDOL_RESTORE) {
+      favours.grant(quests.contributorsOf(questId), shrine.index)
+    }
   }
 
   private fun openRequests(): List<StoredQuestPlan> {
-    return plans.findAllByStateIn(OPEN).filter { it.plan.seed.kind == QuestSeed.Kind.IDOL_RESTORE && it.questId != null }
+    return plans.findAllByStateIn(OPEN).filter { it.plan.seed.shrine != null && it.questId != null }
   }
 
   private fun missingOf(view: QuestView): List<Pair<Long, Int>> {
-    return view.objectives.mapNotNull { wanted -> wanted.itemId?.let { it to (wanted.required - wanted.progress) } }
+    return view.objectives
+      .filter { it.kind == ObjectiveKind.DELIVER_ITEM }
+      .mapNotNull { wanted -> wanted.itemId?.let { it to (wanted.required - wanted.progress) } }
   }
 
   private fun heldOf(masterEntityId: EntityId, itemId: Long): Int {

@@ -4,6 +4,8 @@ import net.bestia.worldgen.core.ChunkPos
 import net.bestia.zone.ecs.core.testWorld
 import net.bestia.zone.entity.StaticEntityKind
 import net.bestia.zone.identity.ecs.GuildMembership
+import net.bestia.zone.pantheon.ForgottenGodSeeds
+import net.bestia.zone.pantheon.TempleFurnishings
 import net.bestia.zone.questgen.heir.HeirChests
 import net.bestia.zone.questgen.heir.HouseTombs
 import net.bestia.zone.questgen.persistence.StoredQuestPlanRepository
@@ -43,6 +45,12 @@ class QuestPlanningTest {
 
   @Autowired
   private lateinit var worldService: WorldService
+
+  @Autowired
+  private lateinit var forgottenGods: ForgottenGodSeeds
+
+  @Autowired
+  private lateinit var furnishings: TempleFurnishings
 
   @Test
   fun `a seed is planned once, and a second run changes nothing`() {
@@ -95,6 +103,17 @@ class QuestPlanningTest {
       assertEquals(open, planned.map { it.seed }.toSet() + unplannable.keys)
       println("$kind planned=${planned.map { it.steps.map { s -> s.pattern } }} unplannable=${unplannable.values}")
     }
+  }
+
+  @Test
+  fun `every forgotten god's shrine lies fallen and has a shared effort or a reason why not`() {
+    val open = forgottenGods.seeds().toSet()
+    val planned = plans.findAll().map { it.plan }.filter { it.seed.kind == QuestSeed.Kind.FORGOTTEN_GOD }
+    val unplannable = planning.planNewSeeds().unplannable.filterKeys { it.kind == QuestSeed.Kind.FORGOTTEN_GOD }
+
+    assertEquals(open, planned.map { it.seed }.toSet() + unplannable.keys)
+    open.forEach { assertEquals(StaticEntityKind.FALLEN_IDOL, furnishings.idolOf(it.shrine!!)?.kind, "the shrine of ${it.subject}") }
+    println("FORGOTTEN_GOD shrines=${open.map { it.shrine }} planned=${planned.size} unplannable=${unplannable.values}")
   }
 
   @Test

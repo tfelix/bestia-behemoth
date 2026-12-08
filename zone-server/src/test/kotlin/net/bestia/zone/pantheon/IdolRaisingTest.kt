@@ -1,5 +1,7 @@
 package net.bestia.zone.pantheon
 
+import net.bestia.worldgen.core.Actor
+import net.bestia.worldgen.core.ActorType
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -12,6 +14,7 @@ import net.bestia.zone.entity.ecs.StaticVisual
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.pantheon.persistence.RaisedIdol
 import net.bestia.zone.pantheon.persistence.RaisedIdolRepository
+import net.bestia.zone.pantheon.persistence.RaisedSanctuaryRepository
 import net.bestia.zone.prop.WorldObjectResidencyService
 import net.bestia.zone.prop.WorldObjectSite
 import net.bestia.zone.world.WorldService
@@ -33,9 +36,13 @@ class IdolRaisingTest {
     every { findAll() } answers { rows.toList() }
     every { save(any()) } answers { firstArg<RaisedIdol>().also { rows += it } }
   }
-  private val raised = RaisedIdols(repository)
+  private val sanctuaries = mockk<RaisedSanctuaryRepository> {
+    every { findAll() } returns emptyList()
+    every { save(any()) } answers { firstArg() }
+  }
+  private val raised = RaisedIdols(repository, sanctuaries)
   private val standing = WorldObjectSite(StaticEntityKind.TEMPLE_IDOL, 0, AT, 4, 30, 0f)
-  private val furnishings = mockk<TempleFurnishings> { every { idolOfRuin(RUIN) } returns standing }
+  private val furnishings = mockk<TempleFurnishings> { every { idolOf(RUIN) } returns standing }
   private val residency = mockk<WorldObjectResidencyService>(relaxed = true) {
     every { entitiesIn(1, 2) } returns longArrayOf(fallen)
   }
@@ -54,13 +61,21 @@ class IdolRaisingTest {
 
   @Test
   fun `a raised idol is still standing after a restart`() {
-    rows += RaisedIdol(RUIN)
+    rows += RaisedIdol(RUIN.index)
 
-    assertTrue(RaisedIdols(repository).isRaised(RUIN))
+    assertTrue(RaisedIdols(repository, sanctuaries).isRaised(RUIN))
+  }
+
+  @Test
+  fun `a stamped-out cult's sanctuary is a shrine of its own`() {
+    assertTrue(raised.record(Actor(ActorType.SITE, 9)))
+
+    assertFalse(raised.isRaised(RUIN), "the ruin with the same index still lies fallen")
+    verify { sanctuaries.save(any()) }
   }
 
   private companion object {
-    const val RUIN = 9
+    val RUIN = Actor(ActorType.SETTLEMENT, 9)
     val AT = Vec3L(20, 40, 5)
   }
 }

@@ -3,9 +3,13 @@ package net.bestia.zone.pantheon
 import net.bestia.worldgen.civ.BuildingChannels
 import net.bestia.worldgen.civ.BuildingFunction
 import net.bestia.worldgen.civ.SettlementChannels
+import net.bestia.worldgen.core.Actor
+import net.bestia.worldgen.core.ActorType
 import net.bestia.worldgen.core.Chronicle
 import net.bestia.worldgen.core.ChunkPos
+import net.bestia.worldgen.core.CultFate
 import net.bestia.worldgen.core.CultKind
+import net.bestia.worldgen.core.CultRecord
 import net.bestia.worldgen.core.Domain
 import net.bestia.worldgen.core.GenRng
 import net.bestia.worldgen.history.SiteChannels
@@ -35,7 +39,7 @@ import kotlin.math.floor
 /**
  * The marks a god leaves on the world, served per chunk like the trees: each temple furnished from its prefab's
  * anchors, a bell and the sacred beast in stone at its door, a fallen idol in every ruined town, and an idol at each
- * sanctuary. All of it follows from the chronicle and the town buildings, but for the ruins' idols masters raised.
+ * sanctuary. All of it follows from the chronicle and the town buildings, but for the fallen idols masters raised.
  */
 @Component
 class TempleFurnishings(
@@ -125,14 +129,19 @@ class TempleFurnishings(
     return listOf(bell, siteOf(StaticEntityKind.SACRED_STATUE, at(STATUE_ALONG_METRES), beast.ordinal, yaw))
   }
 
-  /** The idol of the ruined town [ruin] as it stands now: fallen, or raised again. */
-  fun idolOfRuin(ruin: Int): WorldObjectSite? {
-    val marker = worldService.generated.world.features.all()
-      .filterIsInstance<PointMarker>()
-      .firstOrNull { it.kind == FeatureKind.SETTLEMENT && it.attribute(SettlementChannels.INDEX).toInt() == ruin }
-      ?: return null
+  /** The idol of [shrine], a ruined town or a stamped-out cult's sanctuary, as it stands now: fallen, or raised again. */
+  fun idolOf(shrine: Actor): WorldObjectSite? {
+    val markers = worldService.generated.world.features.all().filterIsInstance<PointMarker>()
 
-    return ruinOf(marker)
+    return when (shrine.type) {
+      ActorType.SETTLEMENT -> markers
+        .firstOrNull { it.kind == FeatureKind.SETTLEMENT && it.attribute(SettlementChannels.INDEX).toInt() == shrine.index }
+        ?.let(::ruinOf)
+      ActorType.SITE -> markers
+        .firstOrNull { it.kind == FeatureKind.SANCTUARY && cultAt(it)?.sanctuary == shrine.index }
+        ?.let(::sanctuaryOf)
+      else -> null
+    }
   }
 
   private fun ruinOf(marker: PointMarker): WorldObjectSite? {
@@ -140,7 +149,7 @@ class TempleFurnishings(
     if (chronicle().settlements.getOrNull(settlement)?.isRuin != true) return null
     val patron = patrons.of(settlement) ?: return null
     val yaw = (GenRng.hashUnit(worldService.record.seed, settlement.toLong(), FALLEN_SALT) * 2 * PI).toFloat()
-    val kind = if (raisedIdols.isRaised(settlement)) StaticEntityKind.TEMPLE_IDOL else StaticEntityKind.FALLEN_IDOL
+    val kind = if (raisedIdols.isRaised(Actor(ActorType.SETTLEMENT, settlement))) StaticEntityKind.TEMPLE_IDOL else StaticEntityKind.FALLEN_IDOL
 
     return siteOf(kind, standingAt(marker.position), patron.domain.ordinal, yaw)
   }
@@ -156,17 +165,30 @@ class TempleFurnishings(
       ?.attribute(SiteChannels.CULT)?.toInt()
   }
 
-  /** A god's cult raises its god's idol, a beast cult the beast in stone, a star cult an idol of the sky. */
+  /**
+   * A god's cult raises its god's idol, a beast cult the beast in stone, a star cult an idol of the sky. A god's idol
+   * lies fallen where its cult was stamped out, until masters raise it again.
+   */
   private fun sanctuaryOf(marker: PointMarker): WorldObjectSite? {
     val chronicle = chronicle()
-    val cult = chronicle.cults.getOrNull(marker.attribute(SiteChannels.CULT).toInt()) ?: return null
+    val cult = cultAt(marker) ?: return null
     val at = standingAt(marker.position)
 
     return when (cult.kind) {
-      CultKind.DEITY -> chronicle.deities.getOrNull(cult.deity)?.let { siteOf(StaticEntityKind.TEMPLE_IDOL, at, it.domain.ordinal, 0f) }
+      CultKind.DEITY -> chronicle.deities.getOrNull(cult.deity)?.let { siteOf(godsIdolAt(cult), at, it.domain.ordinal, 0f) }
       CultKind.BEAST -> cult.beast?.let { siteOf(StaticEntityKind.SACRED_STATUE, at, it.ordinal, 0f) }
       CultKind.STAR -> siteOf(StaticEntityKind.TEMPLE_IDOL, at, Domain.SKY.ordinal, 0f)
     }
+  }
+
+  private fun godsIdolAt(cult: CultRecord): StaticEntityKind {
+    val fallen = cult.fate == CultFate.WIPED_OUT && !raisedIdols.isRaised(Actor(ActorType.SITE, cult.sanctuary))
+
+    return if (fallen) StaticEntityKind.FALLEN_IDOL else StaticEntityKind.TEMPLE_IDOL
+  }
+
+  private fun cultAt(marker: PointMarker): CultRecord? {
+    return chronicle().cults.getOrNull(marker.attribute(SiteChannels.CULT).toInt())
   }
 
   private fun variantOf(kind: StaticEntityKind, patron: TownPatron): Int {
