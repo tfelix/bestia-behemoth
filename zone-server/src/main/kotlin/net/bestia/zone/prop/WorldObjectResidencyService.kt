@@ -19,7 +19,9 @@ import net.bestia.zone.world.WorldService
 import net.bestia.zone.world.residency.ChunkResidency
 import net.bestia.zone.world.stream.ChunkStaticEntitiesSMSG
 import net.bestia.zone.world.stream.ChunkSubscriptionService
+import net.bestia.zone.world.stream.ChunkWorkers
 import net.bestia.zone.world.stream.StaticEntityRemovedSMSG
+import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.stereotype.Service
 import java.time.Clock
 import net.bestia.zone.util.inClassNameOrder
@@ -69,7 +71,8 @@ class WorldObjectResidencyService(
   private val subscriptions: ChunkSubscriptionService,
   residency: ChunkResidency,
   private val chests: ChestStorages,
-  private val clock: Clock = Clock.systemUTC()
+  private val clock: Clock = Clock.systemUTC(),
+  private val workers: ChunkWorkers = ChunkWorkers(pool = null)
 ) {
 
   private val sources = foundSources.inClassNameOrder()
@@ -121,7 +124,7 @@ class WorldObjectResidencyService(
 
   val residentColumns get() = viewed.resident.size + simulated.resident.keys.count { it !in viewed.resident }
   val residentEntities get() = layers.sumOf { layer -> layer.resident.values.sumOf { it.size } }
-  val pending get() = layers.sumOf { it.pendingLoad.size + it.pendingRelease.size }
+  val pending get() = layers.sumOf { it.pendingLoad.size + it.pendingRelease.size + it.asked.size + it.answered.size }
 
   /**
    * Columns whose holders have the terrain but have not yet been told what stands on it.
@@ -167,13 +170,50 @@ class WorldObjectResidencyService(
 
   private fun drainLoads(world: World, layer: Layer, budget: Int): Int {
     var loaded = 0
-    while (loaded < budget && layer.pendingLoad.isNotEmpty()) {
-      val column = layer.pendingLoad.first()
-      layer.pendingLoad.remove(column)
-      val spawned = materialise(world, layer, column)
+    while (loaded < budget) {
+      val column = layer.answered.keys.firstOrNull()
+      if (column == null) {
+        if (!askWorkerAboutNextColumn(layer, budget)) break
+        continue
+      }
+
+      val generated = layer.answered.remove(column) ?: emptyList()
+      val spawned = materialise(world, layer, column, generated)
       if (spawned > 0 || !layer.emptyColumnIsFree) loaded++
     }
     return loaded
+  }
+
+  /**
+   * The generator's props of a column cost a pass over its heightfield and every feature near it, far more than
+   * a tick can spare when a crowd walks into new ground. That part reads the generated world alone, so a chunk
+   * worker does it and the tick spawns from the answer.
+   *
+   * @return false when nothing is queued or [limit] columns are with the workers already
+   */
+  private fun askWorkerAboutNextColumn(layer: Layer, limit: Int): Boolean {
+    if (layer.asked.size >= limit) return false
+    val column = layer.pendingLoad.firstOrNull() ?: return false
+    layer.pendingLoad.remove(column)
+
+    val chunk = ChunkPos(unpackX(column), unpackY(column), 0)
+    val sources = layer.offTickSources
+    layer.asked.add(column)
+
+    workers.submit(
+      work = { sources.flatMap { it.sitesIn(chunk) } },
+      deliver = { result ->
+        // Released meanwhile: the answer is nobody's, and a new hold asks again.
+        if (layer.asked.remove(column)) {
+          result.onSuccess { layer.answered[column] = it }.onFailure {
+            LOG.warn(it) { "Props of column $chunk could not be worked out; it is queued again" }
+            layer.pendingLoad.add(column)
+          }
+        }
+      }
+    )
+
+    return true
   }
 
   private fun drainReleases(world: World, layer: Layer, budget: Int): Int {
@@ -334,11 +374,11 @@ class WorldObjectResidencyService(
   }
 
   /** @return how many entities it spawned */
-  private fun materialise(world: World, layer: Layer, column: Long): Int {
+  private fun materialise(world: World, layer: Layer, column: Long, generated: List<WorldObjectSite>): Int {
     if (layer.resident.containsKey(column)) return 0
 
     val chunk = ChunkPos(unpackX(column), unpackY(column), 0)
-    val sites = layer.sources.flatMap { it.sitesIn(chunk) }
+    val sites = (generated + layer.tickSources.flatMap { it.sitesIn(chunk) })
       .mapNotNull { site -> stageOf(site.propId)?.let { site to it } }
 
     if (sites.isEmpty()) {
@@ -563,6 +603,13 @@ class WorldObjectResidencyService(
     val pendingLoad = LinkedHashSet<Long>()
     val pendingRelease = LinkedHashSet<Long>()
 
+    val offTickSources = sources.filter { it.readsGeneratedWorldOnly }
+    val tickSources = sources.filter { !it.readsGeneratedWorldOnly }
+
+    /** Columns a chunk worker is working out, and the answers the tick has not spawned from yet. */
+    val asked = HashSet<Long>()
+    val answered = LinkedHashMap<Long, List<WorldObjectSite>>()
+
     fun hold(column: Long) {
       val count = (holders[column] ?: 0) + 1
       holders[column] = count
@@ -581,7 +628,8 @@ class WorldObjectResidencyService(
 
       if (count <= 0) {
         holders.remove(column)
-        if (!pendingLoad.remove(column)) pendingRelease.add(column)
+        val wasOnlyQueued = pendingLoad.remove(column) || asked.remove(column) || answered.remove(column) != null
+        if (!wasOnlyQueued) pendingRelease.add(column)
       } else {
         holders[column] = count
       }
@@ -589,6 +637,8 @@ class WorldObjectResidencyService(
   }
 
   private companion object {
+    private val LOG = KotlinLogging.logger { }
+
     val EMPTY = LongArray(0)
 
     fun pack(x: Int, y: Int): Long = (x.toLong() shl 32) or (y.toLong() and 0xFFFFFFFFL)

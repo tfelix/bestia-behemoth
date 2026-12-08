@@ -63,6 +63,8 @@ class GeneratedPropSource(
     }
   }
 
+  override val readsGeneratedWorldOnly = true
+
   override fun sitesIn(chunk: ChunkPos): List<WorldObjectSite> {
     if (!worldService.isLoaded) return emptyList()
 
