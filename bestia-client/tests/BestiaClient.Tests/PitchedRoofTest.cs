@@ -1,0 +1,97 @@
+using System;
+using System.IO;
+using System.Linq;
+using BestiaBehemothClient.Game.World.Prefabs;
+using Xunit;
+
+namespace BestiaBehemothClient.Tests
+{
+  /// <summary>The roof drawn over a prefab building: where its ridge runs, which way its faces look, what it covers.</summary>
+  public class PitchedRoofTest
+  {
+    private const float Eaves = 13f;
+    private const float Tolerance = 1e-4f;
+
+    private static readonly PrefabCatalogue Catalogue =
+      PrefabCatalogue.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "prefabs.json")));
+
+    [Fact]
+    public void AGableRidgeRunsAlongTheLongSideAtHalfTheSpanTimesThePitch()
+    {
+      // Six across and ten long: the ridge runs along z, three in from the west wall.
+      var roof = new PitchedRoof.Spec(PitchedRoof.Shape.Gable, 100f, 200f, 6f, 10f, Eaves);
+      var triangles = PitchedRoof.Triangles(roof);
+      var ridge = Eaves + 3f * PitchedRoof.Pitch;
+
+      var top = triangles.SelectMany(t => new[] { t.A, t.B, t.C }).Where(v => Math.Abs(v.Y - ridge) < Tolerance).ToList();
+      Assert.NotEmpty(top);
+      Assert.All(top, v => Assert.Equal(103f, v.X, Tolerance));
+      Assert.Equal(200f - PitchedRoof.Overhang, top.Min(v => v.Z), Tolerance);
+      Assert.Equal(210f + PitchedRoof.Overhang, top.Max(v => v.Z), Tolerance);
+    }
+
+    [Fact]
+    public void SlopesFaceTheSkyAndGableEndsFaceAwayFromTheHouse()
+    {
+      var roof = new PitchedRoof.Spec(PitchedRoof.Shape.Gable, 0f, 0f, 10f, 6f, Eaves);
+      var triangles = PitchedRoof.Triangles(roof);
+
+      Assert.Equal(4, triangles.Count(t => t.IsRoofing));
+      Assert.All(triangles.Where(t => t.IsRoofing), t => Assert.True(t.Normal.Y > 0.5f, $"{t.Normal}"));
+
+      var ends = triangles.Where(t => !t.IsRoofing).ToList();
+      Assert.Equal(2, ends.Count);
+      Assert.All(ends, t =>
+      {
+        var x = (t.A.X + t.B.X + t.C.X) / 3f;
+        Assert.True(Math.Sign(t.Normal.X) == Math.Sign(x - 5f), $"a gable end at x={x} faces {t.Normal}");
+      });
+    }
+
+    [Fact]
+    public void AHipRoofSlopesOnAllFourSidesToAShortenedRidge()
+    {
+      var roof = new PitchedRoof.Spec(PitchedRoof.Shape.Hip, 0f, 0f, 18f, 12f, Eaves);
+      var triangles = PitchedRoof.Triangles(roof);
+      var ridge = Eaves + 6f * PitchedRoof.Pitch;
+
+      Assert.Equal(6, triangles.Count);
+      Assert.All(triangles, t => Assert.True(t.IsRoofing && t.Normal.Y > 0.5f, $"{t.Normal}"));
+
+      var top = triangles.SelectMany(t => new[] { t.A, t.B, t.C }).Where(v => Math.Abs(v.Y - ridge) < Tolerance).ToList();
+      Assert.Equal(6f, top.Min(v => v.X), Tolerance);
+      Assert.Equal(12f, top.Max(v => v.X), Tolerance);
+    }
+
+    [Fact]
+    public void AFlatRoofDrawsNothingOfItsOwn()
+    {
+      Assert.Empty(PitchedRoof.Triangles(new PitchedRoof.Spec(PitchedRoof.Shape.Flat, 0f, 0f, 16f, 12f, Eaves)));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    public void TheRoofCoversExactlyTheCellsTheTurnedHouseStandsOn(int turns)
+    {
+      Assert.True(Catalogue.TryGet(1, out var cottage));
+      var roof = PrefabCatalogue.RoofOf(cottage, 15, 15, 40, turns);
+      Assert.True(roof.HasValue);
+
+      // The roof pieces cover the footprint; their 2 x 2 cells, turned, are the house's own.
+      var cells = PrefabCatalogue.Place(cottage, 15, 15, 40, turns)
+        .Where(p => p.Kind == Game.World.Mesh.StructurePieces.Roof)
+        .SelectMany(p => Game.World.Mesh.StructurePieces.Rasterize(p.Kind, p.X, p.Y, p.Z, p.Turns))
+        .ToList();
+      var spec = roof.Value;
+
+      Assert.Equal(cells.Min(c => c.X), spec.MinX, Tolerance);
+      Assert.Equal(cells.Min(c => c.Y), spec.MinZ, Tolerance);
+      Assert.Equal(cells.Max(c => c.X) + 1 - cells.Min(c => c.X), spec.SizeX, Tolerance);
+      Assert.Equal(cells.Max(c => c.Y) + 1 - cells.Min(c => c.Y), spec.SizeZ, Tolerance);
+      Assert.Equal(cells.Min(c => c.Z), spec.Eaves, Tolerance);
+    }
+  }
+}
