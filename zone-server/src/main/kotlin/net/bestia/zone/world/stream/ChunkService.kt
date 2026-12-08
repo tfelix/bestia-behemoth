@@ -10,6 +10,7 @@ import net.bestia.worldgen.core.WorldConfig
 import net.bestia.worldgen.core.WorldWrap
 import net.bestia.worldgen.derived.AgentProfile
 import net.bestia.worldgen.derived.ChunkDelta
+import net.bestia.worldgen.derived.ColumnSummary
 import net.bestia.worldgen.derived.DerivedStore
 import net.bestia.worldgen.derived.StructureCells
 import net.bestia.worldgen.derived.VoxelEdit
@@ -558,6 +559,44 @@ class ChunkService(
   }
 
   fun merged(chunk: ChunkPos): VoxelChunk = loaded.store.merged(chunk)
+
+  private val baseSummaries = Lru<ChunkPos, ColumnSummary>(BASE_SUMMARY_CAPACITY)
+  private val summariesWithWorkers = HashSet<ChunkPos>()
+
+  /**
+   * The column summary of [chunk] when it is known, else null - and then a worker is asked for it, so a later
+   * ask finds it.
+   *
+   * Never built on the tick, unlike `derived().summaryOf`: a weather check runs for every creature in the world,
+   * most of them on ground no player has near, and building there means generating the chunk first. Only a chunk
+   * somebody dug in is answered at once, from the derived store, because its edits belong to the tick.
+   */
+  fun summaryIfKnown(chunk: ChunkPos): ColumnSummary? {
+    if (isEdited(chunk)) return loaded.derived.summaryOf(chunk)
+
+    baseSummaries[chunk]?.let { return it }
+    askWorkerForSummary(chunk)
+
+    // Without workers the answer is there already.
+    return baseSummaries[chunk]
+  }
+
+  private fun askWorkerForSummary(chunk: ChunkPos) {
+    // Few at a time: these workers also encode the terrain players wait for.
+    if (chunk in summariesWithWorkers || summariesWithWorkers.size >= SUMMARIES_WITH_WORKERS) return
+
+    val base = workerBaseOf(chunk)
+    summariesWithWorkers.add(chunk)
+
+    workers.submit(
+      work = { ColumnSummary.of(base.voxels) },
+      deliver = { result ->
+        summariesWithWorkers.remove(chunk)
+        result.onSuccess { if (!isEdited(chunk)) baseSummaries[chunk] = it }
+          .onFailure { LOG.warn(it) { "Column summary of $chunk failed to build; the next ask tries again" } }
+      }
+    )
+  }
 
   /** The chunk as generated, with no edits: what tells generated water from water placed since. */
   fun base(chunk: ChunkPos): VoxelChunk {
@@ -1311,6 +1350,11 @@ class ChunkService(
 
     /** Chunk columns of ground heights kept for movement, weather and fire; about 8 KB each. */
     private const val COLUMN_HEIGHT_CAPACITY = 1024
+
+    /** Column summaries of undug chunks kept for roof checks; about 32 KB each. */
+    private const val BASE_SUMMARY_CAPACITY = 1024
+
+    private const val SUMMARIES_WITH_WORKERS = 4
 
     // Must match TerrainPatch.ApronLow / TerrainPatch.ApronHigh in the client mesher - see the same precedent
     // for CarveBrush.MIN_RADIUS, which is pinned against client rendering assumptions the same way. The match
