@@ -10,14 +10,16 @@ import net.bestia.zone.world.time.BestiaClock
 import org.springframework.stereotype.Service
 
 /**
- * A town's god blesses each master once a Bestia day, more strongly while the town keeps its feast. A god's idol
- * outside any town blesses whoever prays there too, once a day for each idol.
+ * A town's god blesses each master once a Bestia day, more strongly while the town keeps its feast. A forgotten god
+ * the town took in blesses alongside it, at the everyday strength. A god's idol outside any town blesses whoever prays
+ * there too, once a day for each idol.
  */
 @Service
 class PatronBlessings(
   private val patrons: TownPatrons,
   private val statusEffects: StatusEffectService,
   private val clock: BestiaClock,
+  private val secondPatrons: SecondPatrons,
   private val feasts: FeastDays = FeastDays.NONE,
 ) {
 
@@ -30,8 +32,13 @@ class PatronBlessings(
   fun bless(world: World, master: EntityId, settlement: Int): Outcome {
     val patron = patrons.of(settlement) ?: return Outcome.NO_GOD
     val feast = feasts.isPatronFeast(settlement, today())
+    val outcome = blessWith(world, master, patron.domain, feast) { masterId -> Blessed(masterId, settlement.toLong(), atIdol = false) }
+    // The feast is the town's own god's.
+    secondPatrons.of(settlement)?.let { second ->
+      blessWith(world, master, second.domain, feast = false) { masterId -> Blessed(masterId, settlement.toLong(), atIdol = false, second = true) }
+    }
 
-    return blessWith(world, master, patron.domain, feast) { masterId -> Blessed(masterId, settlement.toLong(), atIdol = false) }
+    return outcome
   }
 
   /** No town keeps a feast at an idol in the wild, so it blesses at the everyday strength. */
@@ -63,6 +70,9 @@ class PatronBlessings(
     return clock.now().absoluteDay.toLong()
   }
 
-  /** @param place a town's index, or an idol's packed position */
-  private data class Blessed(val masterId: Long, val place: Long, val atIdol: Boolean)
+  /**
+   * @param place a town's index, or an idol's packed position
+   * @param second true for the blessing of the god a town took in besides its own
+   */
+  private data class Blessed(val masterId: Long, val place: Long, val atIdol: Boolean, val second: Boolean = false)
 }

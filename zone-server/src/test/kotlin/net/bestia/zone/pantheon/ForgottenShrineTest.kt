@@ -84,7 +84,7 @@ class ForgottenShrineTest {
 
   @Test
   fun `a god's idol lies fallen where its cult was stamped out, until it is raised`() {
-    val furnishings = TempleFurnishings(worldService, mockk(), mockk(), PropKindRegistry().also { it.load() }, raised)
+    val furnishings = TempleFurnishings(worldService, mockk(), mockk(), PropKindRegistry().also { it.load() }, raised, mockk())
 
     assertEquals(StaticEntityKind.FALLEN_IDOL, furnishings.idolOf(sanctuary)?.kind)
 

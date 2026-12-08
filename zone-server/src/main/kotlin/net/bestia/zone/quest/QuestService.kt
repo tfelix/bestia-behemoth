@@ -520,7 +520,13 @@ class QuestService(
   /** The masters who counted any work towards a shared objective of [questId]. */
   @Transactional(readOnly = true)
   fun contributorsOf(questId: Long): Set<Long> {
-    return entries.findAllByQuestId(questId).filter { entry -> entry.counts.any { it > 0 } }.map { it.masterId }.toSet()
+    return contributionsOf(questId).keys
+  }
+
+  /** How much each master who counted any work towards a shared objective of [questId] counted, in all. */
+  @Transactional(readOnly = true)
+  fun contributionsOf(questId: Long): Map<Long, Int> {
+    return entries.findAllByQuestId(questId).associate { it.masterId to it.counts.sum() }.filterValues { it > 0 }
   }
 
   /** The masters whose logs show the quest: everyone who accepted it, and its poster. */

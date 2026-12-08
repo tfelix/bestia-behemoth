@@ -14,7 +14,10 @@ enum class AnchorKind {
   BRAZIER,
   PEW,
   OFFERING,
-  BANNER;
+  BANNER,
+
+  /** Where a temple stands the idol of a second god, once its town took one in. Empty until then. */
+  SIDE_IDOL;
 
   /** A temple's furnishing, drawn as a prop of its own. */
   val isFurnishing: Boolean
@@ -23,6 +26,6 @@ enum class AnchorKind {
     }
 
   private companion object {
-    val FURNISHINGS = setOf(ALTAR, IDOL, BRAZIER, PEW, OFFERING, BANNER)
+    val FURNISHINGS = setOf(ALTAR, IDOL, BRAZIER, PEW, OFFERING, BANNER, SIDE_IDOL)
   }
 }

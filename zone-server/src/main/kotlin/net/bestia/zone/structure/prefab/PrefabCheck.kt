@@ -127,7 +127,10 @@ class PrefabCheck(private val catalogue: StructurePieceCatalogue) {
     }
   }
 
-  /** A furnishing stands in the room, clear of the walls, and a temple has the one altar and idol it is built round. */
+  /**
+   * A furnishing stands in the room, clear of the walls, and a temple has the one altar and idol it is built round,
+   * and a place for a second god's idol.
+   */
   private fun misplacedFurnishings(layout: BuildingPrefabLayout): List<String> {
     val prefab = layout.prefab
     val furnishings = layout.anchors.filter { it.kind.isFurnishing }
@@ -137,7 +140,7 @@ class PrefabCheck(private val catalogue: StructurePieceCatalogue) {
       .forEach { problems += "${it.kind} at (${it.x}, ${it.y}) stands against a wall or faces nowhere" }
 
     if (BuildingFunction.TEMPLE in prefab.functions) {
-      for (kind in listOf(AnchorKind.ALTAR, AnchorKind.IDOL)) {
+      for (kind in listOf(AnchorKind.ALTAR, AnchorKind.IDOL, AnchorKind.SIDE_IDOL)) {
         val count = furnishings.count { it.kind == kind }
         if (count != 1) problems += "a temple needs one $kind, not $count"
       }
