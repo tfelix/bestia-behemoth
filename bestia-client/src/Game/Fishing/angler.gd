@@ -12,11 +12,11 @@ const REACH_METRES := 8.0
 
 
 static func holds_rod(entity: Entity) -> bool:
-	var held: Variant = entity.get_equipment().get(EquipmentSlot.Slot.RIGHT_HAND)
+	var held: EquippedItem = entity.get_equipment().get(EquipmentSlot.Slot.RIGHT_HAND)
 	if held == null:
 		return false
 
-	var item := ItemDB.get_instance().get_item(held["item_id"])
+	var item := ItemDB.get_instance().get_item(held.ItemId)
 	return item != null and StringName(item.name_key) in ROD_NAME_KEYS
 
 

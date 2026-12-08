@@ -607,12 +607,17 @@ func _on_items_gained(gains: Array) -> void:
 
 
 ## Taken off before put on, so a swap reads in the order it happened.
-func _on_gear_changed(taken_off: Array[Dictionary], put_on: Array[Dictionary]) -> void:
+func _on_gear_changed(taken_off: Array[EquippedItem], put_on: Array[EquippedItem]) -> void:
+	var item_db := ItemDB.get_instance()
 	for piece in taken_off:
-		_chat.unequipped_line(piece["item"], piece["upgrade_level"])
+		var item := item_db.get_item(piece.ItemId)
+		if item != null:
+			_chat.unequipped_line(item, piece.UpgradeLevel)
 
 	for piece in put_on:
-		_chat.equipped_line(piece["item"], piece["upgrade_level"])
+		var item := item_db.get_item(piece.ItemId)
+		if item != null:
+			_chat.equipped_line(item, piece.UpgradeLevel)
 
 
 func _on_master_profile_inventory_win_toggled() -> void:

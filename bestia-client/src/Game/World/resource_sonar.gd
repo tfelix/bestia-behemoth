@@ -63,10 +63,10 @@ func _miner() -> Entity:
 	var master: Entity = entities.get_master_entity() if entities != null else null
 	if master == null:
 		return null
-	var held: Variant = master.get_equipment().get(EquipmentSlot.Slot.RIGHT_HAND)
+	var held: EquippedItem = master.get_equipment().get(EquipmentSlot.Slot.RIGHT_HAND)
 	if held == null:
 		return null
-	var item := ItemDB.get_instance().get_item(held["item_id"])
+	var item := ItemDB.get_instance().get_item(held.ItemId)
 	if item == null or StringName(item.name_key) != _PICKAXE_NAME_KEY:
 		return null
 
