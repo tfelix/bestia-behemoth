@@ -38,6 +38,12 @@ spring:
     enabled: true
     locations: classpath:db/migration
 
+springdoc:
+  # Only the REST API. The sign-in pages the browser shows are Thymeleaf views, not part of it.
+  paths-to-match: /api/**
+  api-docs:
+    path: /api/v1/openapi.json
+
 jwt:
   # secret: no value on purpose, so a deployment that forgets it does not boot. Supplied through JWT_SECRET and
   # identical to zone-server's `zone.jwt-auth-secret-key`; the dev profile carries a public one. A shared HMAC
