@@ -1,10 +1,10 @@
-// Every tree under Game/Terrain/Trees: bark, leaf cards and the solid inner crown under them, in one material so a
-// tree is one draw per pass. Bound in place of the glTF's own material by each model's import settings, so a tree
-// drawn anywhere gets it without the renderer knowing.
+// Every tree and stump under Game/Terrain/Trees: bark, leaf cards, the solid inner crown under them and a stump's
+// end grain, in one material so a tree is one draw per pass. Bound in place of the glTF's own material by each
+// model's import settings, so a tree drawn anywhere gets it without the renderer knowing.
 //
 // **The U coordinate says which part a vertex belongs to.** Leaf cards keep theirs (-1 to 2), the bark is moved
-// to 4 and up, and the inner crown sits at -3. Moved by whole numbers, so a repeating sampler reads the same
-// texels.
+// to 4 and up, the inner crown sits at -3 and the end grain at -6 to -5. Moved by whole numbers, so a repeating
+// sampler reads the same texels.
 //
 // **Why the stock material looked black.** Each card is a flat quad lit by its own face normal, so in a crown of
 // hundreds of them every card turned from the sun drops to ambient, and the crown shadows its own interior on
@@ -31,6 +31,7 @@ uniform float alpha_cutoff : hint_range(0.0, 1.0) = 0.35;
 // Repeated, so the bark's moved U samples the same as the model's own.
 uniform sampler2D bark_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D bark_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D end_grain : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 
 group_uniforms crown;
 
@@ -105,6 +106,7 @@ const float PART_LEAF = 0.0;
 const float PART_INNER_CROWN = 1.0;
 // From here on the parts are solid wood.
 const float PART_BARK = 2.0;
+const float PART_END_GRAIN = 3.0;
 
 varying flat float part;
 
@@ -117,7 +119,7 @@ varying flat float tree_seed;
 varying vec3 world_pos;
 
 void vertex() {
-	part = UV.x > 3.0 ? PART_BARK : (UV.x < -2.0 ? PART_INNER_CROWN : PART_LEAF);
+	part = UV.x > 3.0 ? PART_BARK : (UV.x < -4.5 ? PART_END_GRAIN : (UV.x < -2.0 ? PART_INNER_CROWN : PART_LEAF));
 	crown_v = smoothstep(crown_low, crown_high, VERTEX.y);
 
 	vec3 p3 = fract(vec3(mod(MODEL_MATRIX[3].xz, 512.0).xyx) * 0.1031);
@@ -152,7 +154,10 @@ void vertex() {
 void fragment() {
 	ALPHA_SCISSOR_THRESHOLD = alpha_cutoff;
 
-	if (part == PART_BARK) {
+	if (part == PART_END_GRAIN) {
+		ALBEDO = texture(end_grain, UV).rgb;
+		ROUGHNESS = 0.85;
+	} else if (part == PART_BARK) {
 		// Not times COLOR: the baked shading in the vertex colours is meant for the leaves and blackens the trunk foot.
 		ALBEDO = texture(bark_albedo, UV).rgb;
 		NORMAL_MAP = texture(bark_normal, UV).rgb;
