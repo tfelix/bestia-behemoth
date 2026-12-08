@@ -19,6 +19,7 @@ import net.bestia.zone.aoi.EntityAOIService
 import net.bestia.zone.battle.ecs.damage.IncomingDamage
 import net.bestia.zone.battle.ecs.status.Nature
 import net.bestia.zone.battle.status.StatusEffectId
+import net.bestia.zone.battle.status.scripts.Wet
 import net.bestia.zone.entity.ecs.Dead
 import net.bestia.zone.battle.ecs.status.CombatStats
 import net.bestia.zone.battle.ecs.status.Health
@@ -191,14 +192,24 @@ class AreaEffectSystem(
       return ElementalSpell.damage(
         effect.damagePerTick.toFloat(), effect.element, element,
         victim?.elementResistance.orEmpty(), victim?.defense?.magicDefense ?: 0,
-        victim?.defense?.hardMagicDefense ?: 0
+        victim?.defense?.hardMagicDefense ?: 0, isWet(world, victimId)
       )
     }
-    val modifier = if (mechanics.weighsElement) ElementModifier.getModifierFloat(effect.element, element) else 1f
+    val modifier = if (mechanics.weighsElement) weightOn(world, effect.element, element, victimId) else 1f
     val unholy = mechanics.unholyBonusPercent > 0 && Unholy.isUnholy(world.get(victimId, Nature::class)?.kind, element)
     val bonus = if (unholy) (100 + mechanics.unholyBonusPercent) / 100f else 1f
 
     return (effect.damagePerTick * modifier * bonus).toInt().coerceAtLeast(0)
+  }
+
+  private fun weightOn(world: World, attackElement: Element, victimElement: Element, victimId: EntityId): Float {
+    val wet = if (isWet(world, victimId)) Wet.elementWeightOf(attackElement) else 1f
+
+    return ElementModifier.getModifierFloat(attackElement, victimElement) * wet
+  }
+
+  private fun isWet(world: World, victimId: EntityId): Boolean {
+    return world.get(victimId, StatusEffects::class)?.hasEffect(StatusEffectId.WET.id) ?: false
   }
 
   private fun elementOf(world: World, victimId: EntityId): Element {
