@@ -17,14 +17,18 @@ class EntityPersistenceServiceTest {
   private val deletionQueue = PersistedEntityDeletionQueue()
   private var queueFull = false
   private val executor = mockk<AsyncJobExecutor>(relaxed = true).also {
-    every { it.trySubmit(any(), any()) } answers { !queueFull }
+    every { it.trySubmit(any(), any()) } answers {
+      if (!queueFull) secondArg<() -> Unit>().invoke()
+      !queueFull
+    }
   }
+  private val rows = mockk<PersistedEntityRepository>(relaxed = true)
 
   private val sut = EntityPersistenceService(
     writeBehind = writeBehind,
     asyncJobExecutor = executor,
     deletionQueue = deletionQueue,
-    persistedEntityRepository = mockk(relaxed = true),
+    persistedEntityRepository = rows,
     statusEffectPersistenceService = mockk(relaxed = true),
   )
 
@@ -66,6 +70,16 @@ class EntityPersistenceServiceTest {
     sut.syncAll(testWorld())
 
     assertEquals(1, deletionQueue.pending, "the id waits for the next sweep, or its rows would stay for good")
+  }
+
+  @Test
+  fun `rows whose delete failed are queued again`() {
+    every { rows.findAllByEntityIdIn(any()) } throws IllegalStateException("database is away")
+    deletionQueue.enqueue(REMOVED)
+
+    sut.syncAll(testWorld())
+
+    assertEquals(1, deletionQueue.pending, "a row left behind comes back as an entity at the next boot")
   }
 
   @Test
