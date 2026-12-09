@@ -18,8 +18,7 @@ import net.bestia.zone.item.container.ReservedItem
 import net.bestia.zone.item.ecs.Inventory
 import net.bestia.zone.item.ecs.ItemTemplateRegistry
 import net.bestia.zone.item.ecs.SpilledProperty
-import net.bestia.zone.item.ecs.grantToLive
-import net.bestia.zone.item.ecs.takeFromLive
+import net.bestia.zone.item.ecs.LiveInventoryMirror
 import net.bestia.zone.item.loot.LootItemEntitySpawner
 import net.bestia.zone.item.persistence.ItemContainer
 import net.bestia.zone.item.persistence.ItemInstanceRepository
@@ -66,6 +65,7 @@ class TransportCommissions(
   private val config: BlackboardConfig,
   private val transactions: TransactionTemplate,
   private val clock: Clock = Clock.systemUTC(),
+  private val liveBags: LiveInventoryMirror = LiveInventoryMirror(world),
 ) : OfficeDeliveries {
 
   fun post(visit: BoardVisit, request: BlackboardRequest.PostTransport): OpError? {
@@ -102,7 +102,7 @@ class TransportCommissions(
     val packed = ArrayList<ReservedItem>()
     val refusal = assigned.post(visit, terms) { posting -> pack(visit, posting, request.itemId, goods, packed) }
     if (refusal == null) {
-      liveBagOf(visit)?.let { bag -> packed.forEach { world.takeFromLive(bag, it) } }
+      liveBagOf(visit)?.let { bag -> packed.forEach { liveBags.take(bag, it) } }
     }
 
     return refusal
@@ -119,7 +119,7 @@ class TransportCommissions(
         OpError.TRANSPORT_PICK_UP_ELSEWHERE
       }
     }
-    crate?.takeIf { refusal == null }?.let { item -> liveBagOf(visit)?.let { world.grantToLive(it, listOf(item)) } }
+    crate?.takeIf { refusal == null }?.let { item -> liveBagOf(visit)?.let { liveBags.grant(it, listOf(item)) } }
 
     return refusal
   }

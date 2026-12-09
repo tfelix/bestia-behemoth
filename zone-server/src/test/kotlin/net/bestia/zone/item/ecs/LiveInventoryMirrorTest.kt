@@ -18,10 +18,12 @@ class LiveInventoryMirrorTest {
 
   private lateinit var world: EcsWorld
   private lateinit var inventory: Inventory
+  private lateinit var mirror: LiveInventoryMirror
 
   @BeforeEach
   fun setUp() {
     world = testWorld()
+    mirror = LiveInventoryMirror(world)
     inventory = Inventory(mutableListOf())
   }
 
@@ -30,7 +32,7 @@ class LiveInventoryMirrorTest {
     val holder = world.createEntity { id -> add(id, inventory) }
     val sword = reserved(uniqueId = 77L, stackable = false, durability = 12, stats = listOf(StatValue(ItemStat.STR, 3)))
 
-    world.grantToLive(holder, listOf(sword))
+    mirror.grant(holder, listOf(sword))
 
     val item = inventory.getItems().single()
     assertEquals(77L, item.uniqueId)
@@ -43,7 +45,7 @@ class LiveInventoryMirrorTest {
     val holder = world.createEntity { id -> add(id, inventory) }
     val seal = ActiveItemEnchantment(ItemEnchantmentId.POSTAL_SEAL, strength = 70)
 
-    world.grantToLive(holder, listOf(reserved(uniqueId = 77L, stackable = false).copy(enchantments = listOf(seal))))
+    mirror.grant(holder, listOf(reserved(uniqueId = 77L, stackable = false).copy(enchantments = listOf(seal))))
 
     assertEquals(listOf(seal), inventory.getItems().single().enchantments)
   }
@@ -53,7 +55,7 @@ class LiveInventoryMirrorTest {
     val holder = world.createEntity { id -> add(id, inventory) }
     inventory.addItem(Inventory.Item(itemId = 5L, amount = 10))
 
-    assertTrue(world.takeFromLive(holder, reserved(itemId = 5L, amount = 4)))
+    assertTrue(mirror.take(holder, reserved(itemId = 5L, amount = 4)))
     assertEquals(6, inventory.getItems().single().amount)
   }
 
@@ -64,7 +66,7 @@ class LiveInventoryMirrorTest {
     inventory.addItem(Inventory.Item(itemId = 5L, amount = 3))
     inventory.addItem(Inventory.Item(itemId = 5L, amount = 3, provenance = alice))
 
-    assertTrue(world.takeFromLive(holder, reserved(itemId = 5L, amount = 3, provenance = alice)))
+    assertTrue(mirror.take(holder, reserved(itemId = 5L, amount = 3, provenance = alice)))
     assertEquals(listOf(null), inventory.getItems().map { it.provenance })
   }
 
@@ -72,15 +74,15 @@ class LiveInventoryMirrorTest {
   fun `taking what the live inventory does not hold says so`() {
     val holder = world.createEntity { id -> add(id, inventory) }
 
-    assertFalse(world.takeFromLive(holder, reserved(uniqueId = 77L, stackable = false)))
+    assertFalse(mirror.take(holder, reserved(uniqueId = 77L, stackable = false)))
   }
 
   @Test
   fun `an offline holder is skipped, not failed`() {
     val offline = world.createEntity { }
 
-    world.grantToLive(offline, listOf(reserved()))
-    assertFalse(world.takeFromLive(offline, reserved()))
+    mirror.grant(offline, listOf(reserved()))
+    assertFalse(mirror.take(offline, reserved()))
   }
 
   private fun reserved(
