@@ -94,3 +94,6 @@ TUTORIAL_INTRO_APPLE_CALLOUT_1,Apple
 TUTORIAL_INTRO_EQUIP_TITLE,Gear Up
 TUTORIAL_INTRO_EQUIP_TEXT_1,"Open your equipment {key:toggle_equipment}. While it is open, double-click the hatchet and the jerkin in your bag to put them on."
 TUTORIAL_INTRO_EQUIP_CALLOUT_1,Equipment {key:toggle_equipment}
+TUTORIAL_INTRO_TALK_TITLE,Dörthe
+TUTORIAL_INTRO_TALK_TEXT_1,"Dörthe works by the field. Click her to talk to her."
+TUTORIAL_INTRO_TALK_CALLOUT_1,Dörthe

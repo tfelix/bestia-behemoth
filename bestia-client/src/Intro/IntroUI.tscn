@@ -17,6 +17,7 @@
 [ext_resource type="Resource" path="res://Intro/Hints/intro_apple.tres" id="15_apple_hint"]
 [ext_resource type="Resource" path="res://Intro/Hints/intro_equip.tres" id="16_equip_hint"]
 [ext_resource type="Script" path="res://Intro/intro_triggers.gd" id="17_triggers"]
+[ext_resource type="Resource" path="res://Intro/Hints/intro_talk.tres" id="18_talk_hint"]
 
 [node name="IntroUI" type="Control"]
 layout_mode = 3
@@ -79,7 +80,7 @@ script = ExtResource("7_stage")
 
 [node name="TutorialCoach" parent="." instance=ExtResource("12_coach")]
 layout_mode = 1
-hints = Array[ExtResource("13_hint")]([ExtResource("14_chest_hint"), ExtResource("15_apple_hint"), ExtResource("16_equip_hint")])
+hints = Array[ExtResource("13_hint")]([ExtResource("14_chest_hint"), ExtResource("15_apple_hint"), ExtResource("16_equip_hint"), ExtResource("18_talk_hint")])
 
 [node name="IntroTriggers" type="Node" parent="TutorialCoach"]
 script = ExtResource("17_triggers")
