@@ -17,7 +17,7 @@ cargo clippy --workspace --all-targets
 ## Play it in the browser
 
 `web/` wraps the engine as a WebAssembly module and has a small page: you against a simple
-opponent. Every move goes through the signed log, and at the end the referee reads the whole log.
+opponent. Every move goes through the signed log and through the referee.
 
 ```bash
 ./web/build.sh
@@ -30,6 +30,9 @@ python3 -m http.server 8377 --bind 127.0.0.1 --directory web/www
 Then open <http://localhost:8377>. The page has no rules of its own: the module tells it which
 cards and Bestias can be clicked. Mana is paid for you: invoking a card exhausts the wellsprings
 it needs.
+
+A referee with a clock gets every entry, as the game server would. Each master has 2 minutes and
+gets 10 seconds per message. If your time runs out, you lose.
 
 ## What is where
 
