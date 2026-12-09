@@ -40,6 +40,7 @@ it needs.
 | `src/card.rs`, `element.rs`, `rules.rs` | The card language and a rule set read from JSON |
 | `src/commit/` | Shuffle, Merkle commitment of a deck order, hash chain |
 | `src/transcript/` | Signed messages of a match, the log both masters keep, the referee and its clock |
+| `src/text.rs` | The rules text of a card, built from its data |
 | `src/bot.rs` | A simple opponent |
 | `web/` | The WebAssembly module with a JSON interface, and the demo page in `web/www/` |
 | `rules/first-hunt.json` | The first card set |
@@ -111,44 +112,14 @@ afterwards, the `Referee` is for a match that is still running.
 The engine reads no clock. The caller hands in the time in milliseconds. `tests/referee.rs` shows
 each case.
 
-## Cards
+## The rules of the game
 
-A card is data. The effects come from a fixed list: `damage`, `gain_health`, `draw`, `pump`,
-`destroy`, `exhaust`, `dispel`.
+Two masters play against each other. Each brings a deck, and the cards in it are Bestias,
+spells and Wellsprings. This is what the engine plays today.
 
-```json
-{"id": 8, "name": "Sulphur Imp", "kind": "bestia", "cost": {"fire": 1}, "attack": 1, "health": 1,
- "played": [{"damage": {"amount": 1, "to": "any"}}]}
-```
+### Terms
 
-A new card takes the next id at the end of the file. The SHA-256 of the file is the rules hash, so
-any change gives a new rules version. After a change, record the match again:
-
-```bash
-BLESS=1 cargo test --test first_hunt
-```
-
-## Kept simple on purpose
-
-- A card has at most one chosen target. The target of a `played` effect is chosen when the Bestia
-  is invoked, and a `died` effect has no chosen target. So nothing but invoked cards is on the chain.
-- Several guards share the attacker's damage in the order the defender named them.
-- There is no window to act between the damage of the clash and the Second Main phase.
-
-## Not built yet
-
-- A referee for masters who play without a server between them: they would hand in their logs
-  afterwards, and the other master needs a time window to answer with a longer one.
-- The check that a master owns the cards of the deck, and that the beacon value is the real one.
-- Other random events, like a coin flip or a random discard. They can use the hash chain in the
-  same way as the reshuffle.
-- A mulligan, relics and lasting spells, activated abilities.
-- Bindings for the JVM and Godot. The browser demo holds both masters in one module: there is no
-  network between them yet.
-
-## Terms
-
-The turn follows the usual shape of a trading card game. The words are our own.
+The game follows the usual shape of a trading card game. The words are our own.
 
 | Term | Meaning | Common card game word |
 |---|---|---|
@@ -167,17 +138,70 @@ The turn follows the usual shape of a trading card game. The words are our own.
 | Dispel | Remove a spell from the chain | Counter |
 | Drowsy | A Bestia cannot attack in the turn it entered the field | Summoning sickness |
 
+### How to win
+
+A master starts with 20 health and loses at 0. A master also loses when a card must be drawn and
+the deck is empty. If both lose at the same moment, the match is a draw. A master can concede at
+any time.
+
+### The deck
+
+- At least 40 cards.
+- At most 4 copies of a card. Wellsprings have no limit.
+- Both masters start with 7 cards in the hand. The master who begins draws no card in the first
+  turn.
+
+### Mana
+
+A Wellspring on the field is exhausted for 1 mana of its element. A cost names mana of an element
+and often "any" mana, which every element pays. Mana that is not spent is lost when the phase
+ends. A master plays one Wellspring per turn, and it costs nothing.
+
 ### The turn
 
 | Phase | What happens |
 |---|---|
-| Dawn | The master's cards become ready, then the master draws a card |
+| Dawn | The master's cards become ready and stop being drowsy, then the master draws a card |
 | First Main | Play one Wellspring per turn, invoke cards |
 | Battle: Attack | The master names the attackers |
 | Battle: Guard | The other master names the guards |
 | Battle: Clash | Attackers and guards deal damage |
 | Second Main | Like First Main |
-| Dusk | Damage heals, the master discards down to 7 cards |
+| Dusk | The master discards down to 7 cards. Then damage heals and "this turn" effects end |
+
+### The four kinds of cards
+
+| Kind | When it is played | What it does |
+|---|---|---|
+| Wellspring | Own main phase, empty chain, once per turn | Stays on the field and gives mana |
+| Bestia | Own main phase, empty chain | Stays on the field, attacks and guards |
+| Ritual | Own main phase, empty chain | Its effects happen, then it goes to the grave |
+| Quick | Whenever the master has the initiative | Like a Ritual, also in the other master's turn |
+
+### Initiative and the chain
+
+The master with the initiative may act or pass. An invoked card does not happen at once: it waits
+on the chain, and the other master gets the initiative to answer with a Quick. When both masters
+pass in a row, the newest card on the chain happens. With an empty chain, two passes end the
+phase.
+
+A spell names its target when it is invoked. If the target is gone when the spell happens, the
+spell does nothing. A Bestia with a `Played` effect may be invoked without a target and then
+skips that effect.
+
+### Battle
+
+1. The active master names the attackers. A Bestia can attack if it is ready and not drowsy.
+   Attacking exhausts it.
+2. The other master names guards. A guard must be ready. One guard stops one attacker, and
+   several guards may stop the same attacker.
+3. Both masters may invoke Quicks after the attackers and after the guards are named.
+4. Clash: an attacker without a guard deals its attack as damage to the other master. An attacker
+   with guards and its guards deal damage to each other. Against several guards the attacker
+   kills them in the order the defender named them, and the rest of the damage is lost on the
+   last guard.
+
+A Bestia dies when its damage reaches its health. Damage stays until Dusk.
 
 ### Keywords
 
@@ -190,3 +214,153 @@ The turn follows the usual shape of a trading card game. The words are our own.
 | Watchful | Attacking does not exhaust it | Vigilance |
 | Eager | Is never drowsy | Haste |
 | Rooted | Cannot attack | Defender |
+
+### Effects
+
+| Effect on a card | What it does |
+|---|---|
+| *N* damage to ... | Damage to a Bestia or a master, as the card says |
+| Gain *N* health | The card's master gains health, also above 20 |
+| Draw | The card's master draws cards |
+| Give ... +A/+H this turn | Changes attack and health of a Bestia until Dusk. A minus can kill it |
+| Destroy | The Bestia goes to the grave, whatever its health |
+| Exhaust | The Bestia becomes exhausted: it cannot attack or guard until its master's next Dawn |
+| Dispel | A spell on the chain goes to the grave and never happens |
+| Shuffle your grave into your deck | See "Shuffling during the match" |
+| Played: ... | Happens when the Bestia enters the field |
+| Died: ... | Happens when the Bestia goes from the field to the grave |
+
+No card has a random result, like a coin flip or a random discard. Such cards cause arguments and
+little else, so the set stays without them. The only randomness is the order of the decks.
+
+## The cards of First Hunt
+
+Written from `rules/first-hunt.json` by `BLESS=1 cargo test --test readme`. "Any" in a cost is
+mana of any element.
+
+<!-- cards:begin -->
+
+### Water
+
+| Id | Card | Kind | Cost | Attack / Health | Text |
+|---|---|---|---|---|---|
+| 2 | Tide Pool | Wellspring |  |  | Exhaust: 1 water mana. |
+| 16 | Puddlehop | Bestia | 1 water | 1 / 2 |  |
+| 17 | Shellsnip | Bestia | 1 water, 1 any | 1 / 4 |  |
+| 18 | Splashfin | Bestia | 1 water, 2 any | 1 / 1 | Played: Draw a card. |
+| 19 | Jellyveil | Bestia | 1 water, 2 any | 2 / 2 | Soaring. |
+| 20 | Tuskseal | Bestia | 1 water, 3 any | 3 / 4 |  |
+| 21 | Frost Wyvern | Bestia | 2 water, 3 any | 4 / 4 | Soaring. |
+| 22 | Leviathan | Bestia | 2 water, 5 any | 6 / 8 | Overrun. |
+| 23 | Still Water | Quick | 2 water |  | Dispel a spell on the chain. |
+| 24 | Tide Reading | Ritual | 1 water, 2 any |  | Draw 2 cards. |
+| 25 | Frost Grip | Quick | 1 water |  | Exhaust a Bestia. |
+
+### Earth
+
+| Id | Card | Kind | Cost | Attack / Health | Text |
+|---|---|---|---|---|---|
+| 3 | Old Grove | Wellspring |  |  | Exhaust: 1 earth mana. |
+| 26 | Sproutling | Bestia | 1 earth | 1 / 1 | Died: Gain 1 health. |
+| 27 | Pebblit | Bestia | 1 earth | 0 / 3 | Rooted. |
+| 28 | Burrow Boar | Bestia | 1 earth, 1 any | 2 / 2 |  |
+| 29 | Conehurler | Bestia | 1 earth, 1 any | 1 / 3 | Skyguard. |
+| 30 | Vine Constrictor | Bestia | 1 earth, 2 any | 2 / 3 | Played: Exhaust an enemy Bestia. |
+| 31 | Mossback Stag | Bestia | 1 earth, 2 any | 3 / 3 |  |
+| 32 | Hill Ogre | Bestia | 1 earth, 3 any | 5 / 3 | Overrun. |
+| 33 | Behemoth | Bestia | 2 earth, 5 any | 7 / 7 | Overrun. |
+| 34 | Rootsurge | Quick | 1 earth |  | Give a Bestia +3/+3 this turn. |
+| 60 | Turning Season | Ritual | 1 earth |  | Shuffle your grave into your deck. Draw a card. |
+
+### Fire
+
+| Id | Card | Kind | Cost | Attack / Health | Text |
+|---|---|---|---|---|---|
+| 1 | Ember Vent | Wellspring |  |  | Exhaust: 1 fire mana. |
+| 7 | Cinderpup | Bestia | 1 fire | 1 / 1 | Eager. |
+| 8 | Sulphur Imp | Bestia | 1 fire | 1 / 1 | Played: 1 damage to any target. |
+| 9 | Salamander | Bestia | 1 fire, 1 any | 2 / 1 | Pounce. |
+| 10 | Flamestripe | Bestia | 1 fire, 2 any | 3 / 2 | Eager. |
+| 11 | Magmaslug | Bestia | 1 fire, 2 any | 2 / 4 | Died: 2 damage to the enemy master. |
+| 12 | Ember Phoenix | Bestia | 2 fire, 3 any | 4 / 3 | Soaring. Eager. |
+| 13 | Magma Titan | Bestia | 2 fire, 4 any | 6 / 6 | Overrun. |
+| 14 | Cinder Bolt | Quick | 1 fire |  | 2 damage to any target. |
+| 15 | Eruption | Ritual | 1 fire, 2 any |  | 5 damage to any target. |
+
+### Wind
+
+| Id | Card | Kind | Cost | Attack / Health | Text |
+|---|---|---|---|---|---|
+| 4 | Gale Ridge | Wellspring |  |  | Exhaust: 1 wind mana. |
+| 35 | Buzzlet | Bestia | 1 wind | 1 / 1 | Soaring. |
+| 36 | Scythid | Bestia | 1 wind, 1 any | 2 / 1 | Pounce. |
+| 37 | Glimmerwing | Bestia | 1 wind, 1 any | 1 / 2 | Soaring. |
+| 38 | Hookbeak | Bestia | 1 wind, 2 any | 2 / 2 | Soaring. |
+| 39 | Harpy | Bestia | 1 wind, 2 any | 2 / 1 | Soaring. Pounce. |
+| 40 | Storm Heron | Bestia | 1 wind, 3 any | 3 / 3 | Soaring. Watchful. |
+| 41 | Stormcaller Roc | Bestia | 2 wind, 4 any | 5 / 5 | Soaring. |
+| 42 | Sudden Gust | Quick | 1 wind |  | Exhaust a Bestia. |
+| 43 | Tailwind | Quick | 1 wind |  | Give a Bestia +2/+0 this turn. Draw a card. |
+
+### Holy
+
+| Id | Card | Kind | Cost | Attack / Health | Text |
+|---|---|---|---|---|---|
+| 5 | Sun Shrine | Wellspring |  |  | Exhaust: 1 holy mana. |
+| 44 | Bloomhare | Bestia | 1 holy | 1 / 1 | Played: Gain 2 health. |
+| 45 | Silver Hart | Bestia | 1 holy, 1 any | 2 / 2 | Watchful. |
+| 46 | Moonmare | Bestia | 1 holy, 2 any | 2 / 3 | Pounce. Watchful. |
+| 47 | Sunmane | Bestia | 1 holy, 3 any | 4 / 4 | Watchful. |
+| 48 | Antlered Ancient | Bestia | 2 holy, 4 any | 5 / 6 | Watchful. Played: Gain 4 health. |
+| 49 | Morning Prayer | Ritual | 1 holy, 1 any |  | Gain 5 health. |
+| 50 | Shielding Light | Quick | 1 holy |  | Give a Bestia +0/+4 this turn. |
+| 51 | Sunlance | Quick | 1 holy, 1 any |  | 3 damage to a Bestia. |
+
+### Shadow
+
+| Id | Card | Kind | Cost | Attack / Health | Text |
+|---|---|---|---|---|---|
+| 6 | Dusk Hollow | Wellspring |  |  | Exhaust: 1 shadow mana. |
+| 52 | Duskstalker | Bestia | 1 shadow | 2 / 1 |  |
+| 53 | Baphor | Bestia | 1 shadow, 2 any | 4 / 3 | Played: 2 damage to you. |
+| 54 | Fallen Seraph | Bestia | 2 shadow, 3 any | 4 / 4 | Soaring. |
+| 55 | Doom Master of Doom | Bestia | 2 shadow, 5 any | 7 / 6 | Played: Destroy an enemy Bestia. |
+| 56 | Snuff Out | Quick | 2 shadow, 1 any |  | Destroy a Bestia. |
+| 57 | Blood Tithe | Ritual | 1 shadow, 1 any |  | 2 damage to the enemy master. Gain 2 health. |
+| 58 | Wither | Quick | 1 shadow |  | Give a Bestia -2/-2 this turn. |
+| 59 | Dark Bargain | Ritual | 1 shadow |  | Draw 2 cards. 2 damage to you. |
+
+<!-- cards:end -->
+
+## The card format
+
+A card is data. The effects come from a fixed list: `damage`, `gain_health`, `draw`, `pump`,
+`destroy`, `exhaust`, `dispel`, `reshuffle_grave`.
+
+```json
+{"id": 8, "name": "Sulphur Imp", "kind": "bestia", "cost": {"fire": 1}, "attack": 1, "health": 1,
+ "played": [{"damage": {"amount": 1, "to": "any"}}]}
+```
+
+A new card takes the next id at the end of the file. The SHA-256 of the file is the rules hash, so
+any change gives a new rules version. After a change, record the match again:
+
+```bash
+BLESS=1 cargo test --test first_hunt --test readme
+```
+
+## Kept simple on purpose
+
+- A card has at most one chosen target. The target of a `played` effect is chosen when the Bestia
+  is invoked, and a `died` effect has no chosen target. So nothing but invoked cards is on the chain.
+- Several guards share the attacker's damage in the order the defender named them.
+- There is no window to act between the damage of the clash and the Second Main phase.
+
+## Not built yet
+
+- A referee for masters who play without a server between them: they would hand in their logs
+  afterwards, and the other master needs a time window to answer with a longer one.
+- The check that a master owns the cards of the deck, and that the beacon value is the real one.
+- A mulligan, relics and lasting spells, activated abilities.
+- Bindings for the JVM and Godot. The browser demo holds both masters in one module: there is no
+  network between them yet.
