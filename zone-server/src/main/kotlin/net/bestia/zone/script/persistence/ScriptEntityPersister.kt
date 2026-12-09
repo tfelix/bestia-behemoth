@@ -1,5 +1,8 @@
 package net.bestia.zone.script.persistence
 
+import net.bestia.zone.cluster.WorldCells
+import net.bestia.zone.geometry.CellSet
+import net.bestia.zone.persistence.findAllByKindWithin
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.fasterxml.jackson.module.kotlin.readValue
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -33,7 +36,7 @@ data class ScriptEntitySnapshot(
  * Persists [ScriptComponent] entities into the generic [PersistedEntity]/[PersistedComponent] blob
  * tables, and rebuilds them on startup through [ScriptEntitySpawner].
  *
- * [loadAll] does double duty: persisted script entities are rehydrated with their original entity ids, exactly
+ * [load] does double duty: persisted script entities are rehydrated with their original entity ids, exactly
  * like [net.bestia.zone.spawn.persistence.MobEntityPersister], and every home offered first that never had a
  * ward stone gets one (see [SPAWN_POINT_SCRIPT_ID]). A new stone is persisted immediately - not waiting for
  * [net.bestia.zone.persistence.EntityPersistenceService]'s periodic sweep - so a restart minutes after a fresh
@@ -45,6 +48,7 @@ class ScriptEntityPersister(
   private val scriptEntitySpawner: ScriptEntitySpawner,
   private val masterSpawnPointService: MasterSpawnPointService,
   private val objectMapper: ObjectMapper,
+  private val cells: WorldCells,
 ) : EntityPersister {
 
   override val kind = ScriptComponent.KIND
@@ -68,6 +72,7 @@ class ScriptEntityPersister(
     val rows = snapshots.map { snap ->
       val row = existing[snap.entityId] ?: PersistedEntity(entityId = snap.entityId, kind = kind)
       row.updatedAt = Instant.now()
+      row.cell = cellOf(snap as ScriptEntitySnapshot)
       row.writeComponent(kind, objectMapper.writeValueAsString(snap))
       row
     }
@@ -75,11 +80,11 @@ class ScriptEntityPersister(
   }
 
   @Transactional
-  override fun loadAll(world: World) {
-    val rehydrated = repository.findAllByKind(kind).mapNotNull { row -> rehydrate(world, row) }
+  override fun load(world: World, cells: CellSet) {
+    val rehydrated = repository.findAllByKindWithin(kind, cells).mapNotNull { row -> rehydrate(world, row) }
     LOG.info { "Rehydrated ${rehydrated.size} persisted script entities" }
 
-    raiseMissingWards(world, standing = rehydrated.mapTo(HashSet()) { Vec3L(it.x, it.y, it.z) })
+    raiseMissingWards(world, cells, standing = rehydrated.mapTo(HashSet()) { Vec3L(it.x, it.y, it.z) })
   }
 
   private fun rehydrate(world: World, row: PersistedEntity): ScriptEntitySnapshot? {
@@ -96,11 +101,12 @@ class ScriptEntityPersister(
   }
 
   /** Each spawn point gets its ward once per world: a stone destroyed later is not raised again. */
-  private fun raiseMissingWards(world: World, standing: Set<Vec3L>) {
+  private fun raiseMissingWards(world: World, within: CellSet, standing: Set<Vec3L>) {
     // The homes offered first. A reserve home gets no ward until something decides it should.
     val neverWarded = masterSpawnPointService.ensureComputed()
       .take(MasterSpawnPointService.HOMES_OFFERED)
       .filterNot { it.wardRaised }
+      .filter { cells.of(it.position) in within }
     if (neverWarded.isEmpty()) {
       return
     }
@@ -122,6 +128,10 @@ class ScriptEntityPersister(
       x = position.x, y = position.y, z = position.z,
       scriptId = SPAWN_POINT_SCRIPT_ID,
     )
+  }
+
+  private fun cellOf(saved: ScriptEntitySnapshot): Int {
+    return cells.of(Vec3L(saved.x, saved.y, saved.z))
   }
 
   companion object {
