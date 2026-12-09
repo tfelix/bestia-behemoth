@@ -9,6 +9,9 @@ client's map and asks the zone over the Valkey bus in `bus` (the zone owns Valke
 The login server kicks players over the same bus. The zone runs no web server: it listens on its game socket and a
 loopback metrics port only.
 
+`bestiarium/` is a Rust crate, the rules engine of a card game idea. It is not in the Gradle build: run
+`cargo test` in that directory. Its README lists the game's own terms.
+
 For message flow, protobuf/envelope routing, the ECS game loop, or the login↔zone
 handoff, read `.claude/skills/architecture/SKILL.md` first instead of re-deriving it.
 
