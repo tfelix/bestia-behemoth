@@ -7,16 +7,29 @@ The crate is pure logic without I/O. It is not part of the Gradle build and need
 ([rustup](https://rustup.rs)).
 
 ```bash
-cargo test
+cargo test --workspace
 ```
 
 ```bash
-cargo clippy --all-targets
+cargo clippy --workspace --all-targets
+```
+
+## Play it in the browser
+
+`web/` wraps the engine as a WebAssembly module and has a small page: you against a simple
+opponent. Every move goes through the signed log, and at the end the referee reads the whole log.
+
+```bash
+./web/build.sh
 ```
 
 ```bash
-cargo build --target wasm32-unknown-unknown
+python3 -m http.server 8377 --bind 127.0.0.1 --directory web/www
 ```
+
+Then open <http://localhost:8377>. The page has no rules of its own: the module tells it which
+cards and Bestias can be clicked. Mana is paid for you: invoking a card exhausts the wellsprings
+it needs.
 
 ## What is where
 
@@ -27,6 +40,8 @@ cargo build --target wasm32-unknown-unknown
 | `src/card.rs`, `element.rs`, `rules.rs` | The card language and a rule set read from JSON |
 | `src/commit/` | Shuffle, Merkle commitment of a deck order, hash chain |
 | `src/transcript/` | Signed messages of a match, the log both masters keep, the referee's `judge` |
+| `src/bot.rs` | A simple opponent |
+| `web/` | The WebAssembly module with a JSON interface, and the demo page in `web/www/` |
 | `rules/first-hunt.json` | The first card set |
 | `vectors/first-match.json` | A recorded match: actions and the state hash after each one |
 
@@ -97,7 +112,8 @@ BLESS=1 cargo test --test first_hunt
 - Shuffling during a match, and random events with the hash chain. The functions exist, the kernel
   has no effect that uses them.
 - A mulligan, relics and lasting spells, activated abilities.
-- Bindings for the JVM, Godot and the browser. The crate only compiles to WebAssembly.
+- Bindings for the JVM and Godot. The browser demo holds both masters in one module: there is no
+  network between them yet.
 
 ## Terms
 
