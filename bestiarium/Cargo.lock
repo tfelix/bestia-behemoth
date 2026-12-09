@@ -19,10 +19,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "bestiarium-abi"
+version = "0.0.0"
+
+[[package]]
 name = "bestiarium-web"
 version = "0.0.0"
 dependencies = [
  "bestiarium",
+ "bestiarium-abi",
  "serde",
  "serde_json",
 ]
