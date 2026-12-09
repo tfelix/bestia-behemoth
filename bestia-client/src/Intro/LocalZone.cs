@@ -40,7 +40,16 @@ namespace BestiaBehemothClient.Intro
       Case.UnequipItem,
       Case.Interact,
       Case.ConversationChoice,
+      Case.AttackEntity,
     };
+
+    /// <summary>Logs from a felled tree, which lie on the ground as items do.</summary>
+    public const ulong FirstLogEntityId = 910_000;
+
+    private const int LogsPerTree = 3;
+
+    /// <summary>A stump is a new prop under a new id, as the zone makes it.</summary>
+    private const ulong StumpIdOffset = 500_000;
 
     /// <summary>A chest's slots, as the zone's <c>ChestInteraction</c> opens it.</summary>
     private const uint ChestSlots = 8;
@@ -72,7 +81,12 @@ namespace BestiaBehemothClient.Intro
 
     private readonly IntroBags _bags = new();
     private uint _health = IntroMaster.WakeUpHealth;
-    private bool _appleOnTheFloor = true;
+
+    /// <summary>Items lying on the ground, by their entity id.</summary>
+    private readonly Dictionary<ulong, IntroItem> _onTheGround = new() { [IntroHouse.AppleEntityId] = IntroBags.Apple };
+
+    private IntroWoodcutter _chopping;
+    private ulong _nextLogEntityId = FirstLogEntityId;
 
     public IntroStory Story { get; }
 
@@ -97,6 +111,7 @@ namespace BestiaBehemothClient.Intro
         _sinceTick -= TickSeconds;
         _tick++;
         Story.Tick(TickSeconds);
+        ChopOnce();
 
         var changes = _master?.Tick((float)TickSeconds);
         if (changes is { Count: > 0 })
@@ -139,6 +154,9 @@ namespace BestiaBehemothClient.Intro
           break;
         case Case.Interact:
           OnInteractEntity(envelope.Interact.EntityId);
+          break;
+        case Case.AttackEntity:
+          OnAttackEntity(envelope.AttackEntity.EntityId);
           break;
         case Case.ConversationChoice:
           Story.OnAnswer(envelope.ConversationChoice.EntityId, envelope.ConversationChoice.TopicId);
@@ -344,15 +362,85 @@ namespace BestiaBehemothClient.Intro
 
     private void OnLootItem(ulong entityId)
     {
-      if (entityId != IntroHouse.AppleEntityId || !_appleOnTheFloor)
+      if (!_onTheGround.Remove(entityId, out var item))
       {
         return;
       }
 
-      _appleOnTheFloor = false;
-      _bags.GiveMaster(IntroBags.Apple);
-      Vanish(IntroHouse.AppleEntityId);
+      _bags.GiveMaster(item);
+      Vanish(entityId);
       SendMasterBags();
+
+      if (item.ItemId == IntroBags.Log.ItemId)
+      {
+        Story.OnLogPickedUp(_bags.MasterCount(IntroBags.Log));
+      }
+    }
+
+    /// <summary>Clicking a tree orders the master to chop it, and the master keeps swinging until it falls.</summary>
+    /// <remarks>
+    /// Unlike the zone, this does not check that the master stands within reach: the client walks there before it
+    /// sends the order, and the intro has no one to cheat.
+    /// </remarks>
+    private void OnAttackEntity(ulong entityId)
+    {
+      if (!_map.TryFindStandingTree(entityId, out var tile) || _chopping?.TreeId == entityId)
+      {
+        return;
+      }
+
+      if (!_bags.MasterWears(IntroBags.StoneHatchet))
+      {
+        Story.OnChopWithoutHatchet();
+        return;
+      }
+
+      // The zone makes a prop an entity the first time something hits it: a position, and health to lose.
+      _chopping = new IntroWoodcutter(entityId);
+      SendBatch(entityId,
+        new ComponentDelta { Position = new PositionComponent { Position = TileAt(((int)tile.X, (int)tile.Y)) } },
+        new ComponentDelta { Health = new HealthComponentSMSG { Current = _chopping.Health, Max = IntroWoodcutter.TreeHealth } });
+    }
+
+    private void ChopOnce()
+    {
+      var damage = _chopping?.Tick(TickSeconds) ?? 0;
+      if (damage == 0)
+      {
+        return;
+      }
+
+      var treeId = _chopping.TreeId;
+      Send(new Envelope
+      {
+        DamageEntity = new DamageEntitySMSG { EntityId = treeId, SourceEntityId = IntroMaster.EntityId, Damage = damage }
+      });
+      SendBatch(treeId,
+        new ComponentDelta { Health = new HealthComponentSMSG { Current = _chopping.Health, Max = IntroWoodcutter.TreeHealth } });
+
+      if (_chopping.IsFelled)
+      {
+        _chopping = null;
+        Fell(treeId);
+      }
+    }
+
+    /// <summary>The tree goes, its stump stays, and its logs fall around the stump.</summary>
+    private void Fell(ulong treeId)
+    {
+      _map.TryFindStandingTree(treeId, out var tile);
+      Vanish(treeId);
+      Send(new Envelope { ChunkStaticEntities = _map.FellTree(treeId, treeId + StumpIdOffset) });
+
+      var around = new[] { (1, 1), (-1, 1), (0, 2) };
+      foreach (var (dx, dy) in around[..LogsPerTree])
+      {
+        var logId = _nextLogEntityId++;
+        _onTheGround[logId] = IntroBags.Log;
+        SendBatch(logId,
+          new ComponentDelta { Position = new PositionComponent { Position = TileAt(((int)tile.X + dx, (int)tile.Y + dy)) } },
+          new ComponentDelta { Visual = new VisualComponent { Kind = VisualKind.Item, Id = IntroBags.Log.ItemId } });
+      }
     }
 
     private void OnUseItem(ulong playerItemId)
@@ -396,6 +484,9 @@ namespace BestiaBehemothClient.Intro
     {
       if (_master != null && move.EntityId == IntroMaster.EntityId)
       {
+        // Walking away is how a swing is called off, as in the zone.
+        _chopping = null;
+
         _master.Move(move);
         if (_master.RefusedAtGate != null)
         {

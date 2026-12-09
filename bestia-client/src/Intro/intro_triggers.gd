@@ -1,10 +1,11 @@
 extends TutorialTriggers
-## The intro's hints: empty the chest, eat the apple, put the gear on, then talk to Dörthe.
+## The intro's hints: empty the chest, eat the apple, put the gear on, talk to Dörthe, then chop firewood.
 
 ## IntroBags: the apple, the stone hatchet and the leather jerkin.
 const _APPLE := 1
 const _HATCHET := 120
 const _JERKIN := 164
+const _LOG := 59
 
 var _apple_picked_up := false
 var _chest_emptied := false
@@ -47,7 +48,15 @@ func _on_master_bag_changed(bag: InventoryComponentSMSG) -> void:
 	if _chest_emptied and _apple_eaten:
 		coach.offer(&"intro_talk")
 
+	if _LOG in held:
+		coach.complete(&"intro_chop")
+
 
 func _on_conversation_received(message) -> void:
-	if message.SpeakerEntityId == ConnectionManager.intro_connector.DoertheEntityId:
-		coach.complete(&"intro_talk")
+	if message.SpeakerEntityId != ConnectionManager.intro_connector.DoertheEntityId:
+		return
+
+	coach.complete(&"intro_talk")
+	# Once she has asked for the wood (IntroDoerthe's lines).
+	if message.Speech.Key.begins_with("INTRO_DOERTHE_WOOD") or message.Speech.Key == "INTRO_DOERTHE_REMINDER":
+		coach.offer(&"intro_chop")
