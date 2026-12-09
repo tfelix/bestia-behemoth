@@ -137,6 +137,20 @@ class WorldEventDirectorTest {
   }
 
   @Test
+  fun `a node that does not direct starts no event`() {
+    every { worldService.isLoaded } returns true
+    val onOtherNode = WorldEventDirector(
+      catalogue, snapshot, provinceService, provinceRows, instances, worldService,
+      WorldEventConfig(startChance = 1.0), clock, ledger, rewards, mockk<ContributionJournal>(relaxed = true),
+      leases = { false },
+    )
+
+    onOtherNode.run()
+
+    verify(exactly = 0) { snapshot.take() }
+  }
+
+  @Test
   fun `the world carries only so many big events at once`() {
     val raid = object : WorldEvent {
       override val script = "TownRaid"

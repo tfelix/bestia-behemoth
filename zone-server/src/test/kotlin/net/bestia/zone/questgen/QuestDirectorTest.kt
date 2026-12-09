@@ -63,6 +63,18 @@ class QuestDirectorTest {
   }
 
   @Test
+  fun `a node that does not direct plans nothing and only reads what is offered`() {
+    val onOtherNode = QuestDirector(
+      plans, listOf(seeds), sites, offers, quests, planning, boards, levels, provinces, QuestgenConfig(), leases = { false },
+    )
+
+    onOtherNode.run()
+
+    verify(exactly = 0) { planning.planNewSeeds() }
+    verify { offers.refresh() }
+  }
+
+  @Test
   fun `what a town asks for goes on the boards as a quest, and comes down when the town has enough again`() {
     val request = planned(artifact = 1, WorldTarget.settlement(HALE), score = 1.0)
 
