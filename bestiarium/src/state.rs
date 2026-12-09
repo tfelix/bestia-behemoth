@@ -1,0 +1,165 @@
+use crate::card::CardId;
+use crate::element::Mana;
+use serde::{Deserialize, Serialize};
+use sha2::{Digest as _, Sha256};
+use std::collections::{BTreeMap, BTreeSet};
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Seat {
+    First,
+    Second,
+}
+
+impl Seat {
+    pub fn other(self) -> Seat {
+        match self {
+            Seat::First => Seat::Second,
+            Seat::Second => Seat::First,
+        }
+    }
+}
+
+/// A card on the field.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(transparent)]
+pub struct FieldId(pub u32);
+
+/// A spell on the chain.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(transparent)]
+pub struct SpellId(pub u32);
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Phase {
+    Dawn,
+    FirstMain,
+    Attack,
+    Guard,
+    SecondMain,
+    Dusk,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Target {
+    Master(Seat),
+    Bestia(FieldId),
+    Spell(SpellId),
+}
+
+/// Whose action the game waits for, and which kind.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Awaiting {
+    Initiative(Seat),
+    Attackers(Seat),
+    Guards(Seat),
+    Discard(Seat),
+}
+
+impl Awaiting {
+    pub fn seat(self) -> Seat {
+        match self {
+            Awaiting::Initiative(seat)
+            | Awaiting::Attackers(seat)
+            | Awaiting::Guards(seat)
+            | Awaiting::Discard(seat) => seat,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Outcome {
+    Won(Seat),
+    Draw,
+}
+
+/// What both masters know about one master. Hand and deck are only counted: a card gets a face
+/// when its owner plays it from a deck position.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct MasterState {
+    pub health: i32,
+    pub mana: Mana,
+    pub deck_size: u32,
+    pub hand_size: u32,
+    /// Cards drawn so far. The hand holds deck positions below this that were not played yet.
+    pub drawn: u32,
+    pub played_positions: BTreeSet<u32>,
+    pub grave: Vec<CardId>,
+    pub wellspring_played: bool,
+    pub drew_from_empty_deck: bool,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct FieldCard {
+    pub card: CardId,
+    pub master: Seat,
+    pub exhausted: bool,
+    pub drowsy: bool,
+    pub damage: i32,
+    pub attack_bonus: i32,
+    pub health_bonus: i32,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Spell {
+    pub id: SpellId,
+    pub master: Seat,
+    pub card: CardId,
+    pub target: Option<Target>,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Battle {
+    pub attackers: Vec<FieldId>,
+    /// Guards per guarded attacker, in the order the defender named them.
+    pub guards: BTreeMap<FieldId, Vec<FieldId>>,
+}
+
+/// The public state of a match. It holds no hidden card and no randomness.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct GameState {
+    pub turn: u32,
+    pub active: Seat,
+    pub phase: Phase,
+    pub awaiting: Awaiting,
+    pub passes_in_a_row: u32,
+    pub first: MasterState,
+    pub second: MasterState,
+    pub field: BTreeMap<FieldId, FieldCard>,
+    /// The last spell happens first.
+    pub chain: Vec<Spell>,
+    pub battle: Battle,
+    pub next_id: u32,
+    pub outcome: Option<Outcome>,
+}
+
+impl GameState {
+    pub fn master(&self, seat: Seat) -> &MasterState {
+        match seat {
+            Seat::First => &self.first,
+            Seat::Second => &self.second,
+        }
+    }
+
+    pub(crate) fn master_mut(&mut self, seat: Seat) -> &mut MasterState {
+        match seat {
+            Seat::First => &mut self.first,
+            Seat::Second => &mut self.second,
+        }
+    }
+
+    /// Names this exact state. Two clients agree on a match as long as their hashes agree.
+    pub fn hash(&self) -> [u8; 32] {
+        let canonical = serde_json::to_vec(self).expect("a game state is always serializable");
+        Sha256::digest(canonical).into()
+    }
+
+    pub(crate) fn fresh_id(&mut self) -> u32 {
+        self.next_id += 1;
+        self.next_id
+    }
+}

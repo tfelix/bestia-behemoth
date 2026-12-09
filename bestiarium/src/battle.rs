@@ -1,0 +1,177 @@
+//! The battle of a turn: the active master attacks, the other one guards, then both sides clash.
+
+use crate::action::{GuardOrder, Illegal};
+use crate::card::Keyword;
+use crate::rules::RuleSet;
+use crate::state::{Awaiting, Battle, FieldId, GameState, Phase, Seat, Target};
+use std::collections::BTreeSet;
+
+impl GameState {
+    pub(crate) fn declare_attackers(
+        &mut self,
+        rules: &RuleSet,
+        seat: Seat,
+        attackers: &[FieldId],
+    ) -> Result<(), Illegal> {
+        if attackers.is_empty() {
+            self.enter(Phase::SecondMain);
+            return Ok(());
+        }
+        let mut seen = BTreeSet::new();
+        for &id in attackers {
+            if !self.can_attack(rules, seat, id) || !seen.insert(id) {
+                return Err(Illegal::BadAttacker(id));
+            }
+        }
+        for &id in attackers {
+            if !self.has_keyword(rules, id, Keyword::Watchful) {
+                self.field
+                    .entry(id)
+                    .and_modify(|bestia| bestia.exhausted = true);
+            }
+        }
+        self.battle.attackers = attackers.to_vec();
+        self.awaiting = Awaiting::Initiative(self.active);
+        Ok(())
+    }
+
+    fn can_attack(&self, rules: &RuleSet, seat: Seat, id: FieldId) -> bool {
+        self.field
+            .get(&id)
+            .is_some_and(|bestia| bestia.master == seat && !bestia.exhausted && !bestia.drowsy)
+            && self.is_bestia(rules, id)
+            && !self.has_keyword(rules, id, Keyword::Rooted)
+    }
+
+    pub(crate) fn declare_guards(
+        &mut self,
+        rules: &RuleSet,
+        seat: Seat,
+        orders: &[GuardOrder],
+    ) -> Result<(), Illegal> {
+        let mut seen = BTreeSet::new();
+        for order in orders {
+            if !self.can_guard(rules, seat, *order) || !seen.insert(order.guard) {
+                return Err(Illegal::BadGuard(order.guard));
+            }
+        }
+        for order in orders {
+            self.battle
+                .guards
+                .entry(order.attacker)
+                .or_default()
+                .push(order.guard);
+        }
+        self.awaiting = Awaiting::Initiative(self.active);
+        Ok(())
+    }
+
+    fn can_guard(&self, rules: &RuleSet, seat: Seat, order: GuardOrder) -> bool {
+        let GuardOrder { guard, attacker } = order;
+        let is_ready_and_own = self
+            .field
+            .get(&guard)
+            .is_some_and(|bestia| bestia.master == seat && !bestia.exhausted);
+        let reaches = !self.has_keyword(rules, attacker, Keyword::Soaring)
+            || self.has_keyword(rules, guard, Keyword::Soaring)
+            || self.has_keyword(rules, guard, Keyword::Skyguard);
+        is_ready_and_own
+            && self.is_bestia(rules, guard)
+            && self.battle.attackers.contains(&attacker)
+            && self.field.contains_key(&attacker)
+            && reaches
+    }
+
+    /// Bestias with Pounce strike first. A Bestia that dies from that does not strike back.
+    pub(crate) fn clash(&mut self, rules: &RuleSet) {
+        let fighters: Vec<FieldId> = self
+            .battle
+            .attackers
+            .iter()
+            .chain(self.battle.guards.values().flatten())
+            .copied()
+            .collect();
+        let pounces = |state: &GameState, id| state.has_keyword(rules, id, Keyword::Pounce);
+        if fighters.iter().any(|&id| pounces(self, id)) {
+            self.strike_round(rules, |state, id| pounces(state, id));
+            self.strike_round(rules, |state, id| !pounces(state, id));
+        } else {
+            self.strike_round(rules, |_, _| true);
+        }
+        self.battle = Battle::default();
+    }
+
+    /// All `strikers` deal their damage at the same moment, then the dead are buried.
+    fn strike_round(&mut self, rules: &RuleSet, strikers: impl Fn(&GameState, FieldId) -> bool) {
+        let mut hits: Vec<(Target, i32)> = Vec::new();
+        for &attacker in &self.battle.attackers {
+            if !self.field.contains_key(&attacker) {
+                continue;
+            }
+            let attacker_strikes = strikers(self, attacker) && self.attack_of(rules, attacker) > 0;
+            match self.battle.guards.get(&attacker) {
+                None if attacker_strikes => hits.push((
+                    Target::Master(self.active.other()),
+                    self.attack_of(rules, attacker),
+                )),
+                None => {}
+                Some(guards) => {
+                    let standing: Vec<FieldId> = guards
+                        .iter()
+                        .copied()
+                        .filter(|g| self.field.contains_key(g))
+                        .collect();
+                    if attacker_strikes {
+                        hits.extend(self.hits_on_guards(rules, attacker, &standing));
+                    }
+                    for &guard in standing.iter().filter(|&&g| strikers(self, g)) {
+                        hits.push((
+                            Target::Bestia(attacker),
+                            self.attack_of(rules, guard).max(0),
+                        ));
+                    }
+                }
+            }
+        }
+        for (target, damage) in hits {
+            match target {
+                Target::Master(seat) => self.master_mut(seat).health -= damage,
+                Target::Bestia(id) => {
+                    self.field
+                        .entry(id)
+                        .and_modify(|bestia| bestia.damage += damage);
+                }
+                Target::Spell(_) => {}
+            }
+        }
+        self.settle(rules);
+    }
+
+    /// A guarded attacker kills its guards in order. Damage left over is wasted on the last
+    /// guard, or goes to the defending master with Overrun.
+    fn hits_on_guards(
+        &self,
+        rules: &RuleSet,
+        attacker: FieldId,
+        standing_guards: &[FieldId],
+    ) -> Vec<(Target, i32)> {
+        let overruns = self.has_keyword(rules, attacker, Keyword::Overrun);
+        let mut damage_left = self.attack_of(rules, attacker);
+        let mut hits = Vec::new();
+        for (index, &guard) in standing_guards.iter().enumerate() {
+            let is_last = index + 1 == standing_guards.len();
+            let lethal = self.health_left(rules, guard).max(0);
+            let dealt = if is_last && !overruns {
+                damage_left
+            } else {
+                damage_left.min(lethal)
+            };
+            hits.push((Target::Bestia(guard), dealt));
+            damage_left -= dealt;
+        }
+        if overruns && damage_left > 0 {
+            hits.push((Target::Master(self.active.other()), damage_left));
+        }
+        hits
+    }
+}
