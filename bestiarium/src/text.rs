@@ -1,7 +1,7 @@
 //! The English rules text of a card, built from its data. Every client shows the same words, and
 //! a card cannot say something else than it does.
 
-use crate::card::{Aim, CardDef, CardKind, Effect};
+use crate::card::{Aim, CardDef, CardKind, Effect, Lasting, Side};
 use crate::element::{Element, Mana};
 
 /// Keywords first, then one sentence per effect.
@@ -33,6 +33,9 @@ pub fn rules_text(card: &CardDef) -> String {
         }
         CardKind::Quick { effects } | CardKind::Ritual { effects } => {
             sentences.extend(effects.iter().map(sentence));
+        }
+        CardKind::Relic { lasting } | CardKind::Sigil { lasting } => {
+            sentences.extend(lasting.iter().map(lasting_sentence));
         }
     }
     sentences.join(" ")
@@ -67,12 +70,27 @@ fn sentence(effect: &Effect) -> String {
     }
 }
 
+fn lasting_sentence(lasting: &Lasting) -> String {
+    let bestias_of = |side| match side {
+        Side::Own => "Your Bestias",
+        Side::Enemy => "Enemy Bestias",
+        Side::All => "All Bestias",
+    };
+    match *lasting {
+        Lasting::Boost { attack, health, to } => {
+            format!("{} get {attack:+}/{health:+}.", bestias_of(to))
+        }
+        Lasting::Grant { keyword, to } => format!("{} have {keyword:?}.", bestias_of(to)),
+    }
+}
+
 fn aimed_at(aim: Aim) -> &'static str {
     match aim {
         Aim::Any => "any target",
         Aim::Bestia => "a Bestia",
         Aim::EnemyBestia => "an enemy Bestia",
         Aim::OwnBestia => "a Bestia of yours",
+        Aim::Fixture => "a Relic or Sigil",
         Aim::Spell => "a spell",
         Aim::EnemyMaster => "the enemy master",
         Aim::OwnMaster => "you",

@@ -97,6 +97,7 @@ fn target_for(rules: &RuleSet, state: &GameState, seat: Seat, card: &CardDef) ->
         .any(|e| matches!(e, Effect::Pump { attack: 0.., .. }));
     let side = match card.chosen_aim()? {
         Aim::Any => return Some(Target::Master(seat.other())),
+        Aim::Fixture => return enemy_fixture(rules, state, seat),
         Aim::Spell | Aim::EnemyMaster | Aim::OwnMaster => return None,
         Aim::OwnBestia => seat,
         Aim::Bestia if helps => seat,
@@ -109,6 +110,17 @@ fn target_for(rules: &RuleSet, state: &GameState, seat: Seat, card: &CardDef) ->
             on_field.master == side && rules.card(on_field.card).unwrap().is_bestia()
         })
         .map(|(&id, _)| Target::Bestia(id))
+}
+
+fn enemy_fixture(rules: &RuleSet, state: &GameState, seat: Seat) -> Option<Target> {
+    let is_enemy_fixture = |on_field: &crate::state::FieldCard| {
+        on_field.master != seat && rules.card(on_field.card).unwrap().is_fixture()
+    };
+    let (&id, _) = state
+        .field
+        .iter()
+        .find(|(_, on_field)| is_enemy_fixture(on_field))?;
+    Some(Target::Fixture(id))
 }
 
 fn guards_that_survive(rules: &RuleSet, state: &GameState, seat: Seat) -> Vec<GuardOrder> {
@@ -143,12 +155,5 @@ fn is_legal(rules: &RuleSet, state: &GameState, seat: Seat, action: &Action) -> 
 }
 
 fn attack_and_health(rules: &RuleSet, state: &GameState, id: FieldId) -> (i32, i32) {
-    let on_field = &state.field[&id];
-    match rules.card(on_field.card).unwrap().kind {
-        CardKind::Bestia { attack, health, .. } => (
-            attack + on_field.attack_bonus,
-            health + on_field.health_bonus - on_field.damage,
-        ),
-        _ => (0, 0),
-    }
+    state.bestia_numbers(rules, id).unwrap_or((0, 0))
 }

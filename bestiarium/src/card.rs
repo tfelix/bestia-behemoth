@@ -38,6 +38,35 @@ pub enum CardKind {
     Quick { effects: Vec<Effect> },
     /// Invoked only in the master's own main phase, on an empty chain.
     Ritual { effects: Vec<Effect> },
+    /// An object that stays on the field. It does not fight: it changes the game while it is
+    /// there. By convention it costs mana of any element.
+    Relic {
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        lasting: Vec<Lasting>,
+    },
+    /// A spell that stays on the field. The engine treats it like a Relic. By convention it
+    /// costs mana of its element.
+    Sigil {
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        lasting: Vec<Lasting>,
+    },
+}
+
+/// What a Relic or Sigil does for as long as it is on the field.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Lasting {
+    Boost { attack: i32, health: i32, to: Side },
+    Grant { keyword: Keyword, to: Side },
+}
+
+/// Whose Bestias a lasting effect reaches, seen from the master of the card.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Side {
+    Own,
+    Enemy,
+    All,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -89,7 +118,7 @@ pub enum Effect {
     ReshuffleGrave,
 }
 
-/// What an effect hits. The first four are chosen by the master who invokes the card.
+/// What an effect hits. All but the two masters are chosen by the master who invokes the card.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Aim {
@@ -98,6 +127,8 @@ pub enum Aim {
     Bestia,
     EnemyBestia,
     OwnBestia,
+    /// A Relic or a Sigil.
+    Fixture,
     Spell,
     EnemyMaster,
     OwnMaster,
@@ -128,9 +159,8 @@ impl Effect {
     pub fn has_sensible_aim(&self) -> bool {
         match *self {
             Effect::Damage { to, .. } => to != Aim::Spell,
-            Effect::Pump { to, .. } | Effect::Destroy { to } | Effect::Exhaust { to } => {
-                to.is_bestia()
-            }
+            Effect::Pump { to, .. } | Effect::Exhaust { to } => to.is_bestia(),
+            Effect::Destroy { to } => to.is_bestia() || to == Aim::Fixture,
             Effect::Dispel
             | Effect::GainHealth { .. }
             | Effect::Draw { .. }
@@ -142,7 +172,7 @@ impl Effect {
 impl CardDef {
     pub fn effects(&self) -> &[Effect] {
         match &self.kind {
-            CardKind::Wellspring { .. } => &[],
+            CardKind::Wellspring { .. } | CardKind::Relic { .. } | CardKind::Sigil { .. } => &[],
             CardKind::Bestia { played, .. } => played,
             CardKind::Quick { effects } | CardKind::Ritual { effects } => effects,
         }
@@ -162,5 +192,17 @@ impl CardDef {
 
     pub fn is_bestia(&self) -> bool {
         matches!(self.kind, CardKind::Bestia { .. })
+    }
+
+    /// A Relic or a Sigil.
+    pub fn is_fixture(&self) -> bool {
+        matches!(self.kind, CardKind::Relic { .. } | CardKind::Sigil { .. })
+    }
+
+    pub fn lasting(&self) -> &[Lasting] {
+        match &self.kind {
+            CardKind::Relic { lasting } | CardKind::Sigil { lasting } => lasting,
+            _ => &[],
+        }
     }
 }
