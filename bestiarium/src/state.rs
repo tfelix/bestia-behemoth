@@ -78,19 +78,53 @@ pub enum Outcome {
 }
 
 /// What both masters know about one master. Hand and deck are only counted: a card gets a face
-/// when its owner plays it from a deck position.
+/// when its owner plays it. A card in the hand is named by its draw number: 0 for the first card
+/// this master drew in the match, 1 for the next.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct MasterState {
     pub health: i32,
     pub mana: Mana,
     pub deck_size: u32,
     pub hand_size: u32,
-    /// Cards drawn so far. The hand holds deck positions below this that were not played yet.
+    /// Cards drawn so far. The hand holds the draw numbers below this that were not played yet.
     pub drawn: u32,
     pub played_positions: BTreeSet<u32>,
+    /// Every time the deck was shuffled again during the match, oldest first.
+    pub reshuffles: Vec<Reshuffle>,
     pub grave: Vec<CardId>,
     pub wellspring_played: bool,
     pub drew_from_empty_deck: bool,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Reshuffle {
+    /// How many cards the master had drawn when the deck was shuffled.
+    pub drawn_before: u32,
+    /// The cards that went from the grave into the deck.
+    pub returned: Vec<CardId>,
+}
+
+/// Where a drawn card was in the deck: the shuffle it was drawn after, 0 for the one before the
+/// match, and its position in that deck order.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct DeckPlace {
+    pub shuffle: u32,
+    pub position: u32,
+}
+
+impl MasterState {
+    pub fn deck_place(&self, draw_number: u32) -> DeckPlace {
+        let earlier = self
+            .reshuffles
+            .iter()
+            .take_while(|r| r.drawn_before <= draw_number);
+        let shuffle = earlier.clone().count() as u32;
+        let first_draw_of_shuffle = earlier.last().map_or(0, |r| r.drawn_before);
+        DeckPlace {
+            shuffle,
+            position: draw_number - first_draw_of_shuffle,
+        }
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]

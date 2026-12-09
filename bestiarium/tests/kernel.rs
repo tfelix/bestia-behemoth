@@ -249,6 +249,28 @@ fn rituals_draw_and_heal() {
 }
 
 #[test]
+fn a_reshuffle_moves_the_grave_into_the_deck_and_starts_a_new_deck_order() {
+    let mut table = Table::new();
+    table.skip_to(Phase::FirstMain);
+    table.invoke(First, BALM, None);
+    table.both_pass();
+    table.invoke(First, RENEWAL, None);
+    table.both_pass();
+
+    let master = table.state.master(First);
+    // Balm and Renewal itself went back, then one card was drawn from the new order.
+    assert!(master.grave.is_empty());
+    assert_eq!(master.reshuffles.len(), 1);
+    assert_eq!(master.reshuffles[0].returned, [BALM, RENEWAL]);
+    assert_eq!(master.deck_size, 33 + 2 - 1);
+
+    let before = master.deck_place(6);
+    let after = master.deck_place(7);
+    assert_eq!((before.shuffle, before.position), (0, 6));
+    assert_eq!((after.shuffle, after.position), (1, 0));
+}
+
+#[test]
 fn a_master_with_more_than_seven_cards_discards_at_dusk() {
     let mut table = Table::new();
     table.next_turn();
