@@ -33,24 +33,25 @@ impl MatchSetup {
     }
 }
 
-/// The messages of a match, in the order of its stages. In every stage but `Move` the first
-/// seat sends before the second.
+/// The messages of a match, in the order of its stages. In the stages before and after the play
+/// the first seat sends before the second.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Message {
-    /// Binds the master to a deck and to both random values, before the beacon is known.
+    /// Binds the master to a deck and to all random values, before the beacon is known.
     Commit {
         deck_list: Bytes<32>,
         secret: Bytes<32>,
         public_value: Bytes<32>,
+        /// The end of the hash chain that feeds the opponent's reshuffles.
+        chain_end: Bytes<32>,
     },
     /// Opens the public value. The other master needs it for the own shuffle seed.
-    RevealPublic {
-        value: Bytes<32>,
-    },
-    DeckRoot {
-        root: Bytes<32>,
-    },
+    RevealPublic { value: Bytes<32> },
+    /// Commits to a deck order: once before the play, and again after each reshuffle.
+    DeckRoot { root: Bytes<32> },
+    /// The next link of the sender's hash chain: fresh randomness for the opponent's reshuffle.
+    ChainLink { value: Bytes<32> },
     /// A card from the hand comes with the proof of its deck position.
     Move {
         action: Action,

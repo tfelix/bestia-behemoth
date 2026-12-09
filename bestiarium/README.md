@@ -65,11 +65,24 @@ with `append`, which checks the link, the signature and the content.
 
 | Stage | Message, first seat then second |
 |---|---|
-| Commit | `Commit`: commitments to the deck list, the secret and the public value |
+| Commit | `Commit`: commitments to the deck list, the secret, the public value and the hash chain |
 | Reveal | `RevealPublic`: the public value, after the beacon round |
 | Root | `DeckRoot`: the Merkle root of the shuffled deck |
 | Play | `Move`: an action, with the card proof if it plays a card from the hand |
-| Close | `Close`: the secret and the deck list, which prove the shuffle |
+| Close | `Close`: the secret and the deck list, which prove every shuffle |
+
+### Shuffling during the match
+
+The `reshuffle_grave` effect puts a master's grave into the deck. The kernel only counts and
+records it. The new deck order needs randomness that neither master knew before, so the play stops
+for two messages:
+
+1. The opponent sends `ChainLink`: the next link of the hash chain committed to in `Commit`.
+2. The owner shuffles with the own secret and this link, and sends `DeckRoot` for the new order.
+
+A card in the hand is named by its draw number in the match. `MasterState::deck_place` turns it
+into the shuffle and the position its proof must show. `PrivateDeck` keeps a master's orders, and
+`Close` lets the referee rebuild all of them.
 
 A referee gets the entries and calls `judge`. There are four answers:
 
@@ -109,8 +122,8 @@ BLESS=1 cargo test --test first_hunt
 - The referee itself: a clock for `Waiting`, and a time window in which the other master can hand
   in a longer log. A master who signs two different entries after the same entry is not caught yet.
 - The check that a master owns the cards of the deck, and that the beacon value is the real one.
-- Shuffling during a match, and random events with the hash chain. The functions exist, the kernel
-  has no effect that uses them.
+- Other random events, like a coin flip or a random discard. They can use the hash chain in the
+  same way as the reshuffle.
 - A mulligan, relics and lasting spells, activated abilities.
 - Bindings for the JVM and Godot. The browser demo holds both masters in one module: there is no
   network between them yet.

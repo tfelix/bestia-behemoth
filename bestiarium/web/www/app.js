@@ -299,6 +299,7 @@ const signed = (number) => (number < 0 ? `${number}` : `+${number}`);
 
 function effectText(effect) {
   if (effect === "dispel") return "Dispel a spell on the chain.";
+  if (effect === "reshuffle_grave") return "Shuffle your grave into your deck.";
   const [[kind, detail]] = Object.entries(effect);
   switch (kind) {
     case "damage":
