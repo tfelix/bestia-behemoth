@@ -1,0 +1,21 @@
+plugins {
+    id 'org.jetbrains.kotlin.jvm'
+}
+
+group = 'net.bestia.bestiarium'
+description = 'bestiarium-jvm'
+
+// Runs the Bestiarium WebAssembly modules on the JVM. Chicory is a pure-JVM interpreter, so the servers need no
+// native library and no Rust toolchain at runtime.
+dependencies {
+    implementation 'com.dylibso.chicory:runtime:1.4.0'
+
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testImplementation 'org.jetbrains.kotlin:kotlin-test-junit5'
+    testImplementation 'com.fasterxml.jackson.module:jackson-module-kotlin:2.18.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}

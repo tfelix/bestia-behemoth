@@ -4,7 +4,7 @@ Rules engine of the Bestiarium card game, a spike. The design is in the docs:
 [Bestiarium](https://docs.bestia-game.net/docs/mechanics/ideas/bestiarium/).
 
 The crate is pure logic without I/O. It is not part of the Gradle build and needs a Rust toolchain
-([rustup](https://rustup.rs)).
+([rustup](https://rustup.rs)). Only `jvm/` is a Gradle module.
 
 ```bash
 cargo test --workspace
@@ -48,6 +48,7 @@ gets 10 seconds per message. If your time runs out, you lose.
 | `web/` | The WebAssembly module with a JSON interface, and the demo page in `web/www/` |
 | `referee/` | The referee as a WebAssembly module for the game server |
 | `abi/` | The three exported functions every module uses for its JSON call |
+| `jvm/` | Gradle module that runs a module on the JVM |
 | `rules/first-hunt.json` | The first card set |
 | `vectors/first-match.json` | A recorded match: actions and the state hash after each one |
 | `vectors/first-signed-match.json` | A recorded signed match: setup, beacon and every entry |
@@ -143,6 +144,19 @@ A request that cannot be answered gives `{"error": "..."}`.
 
 `vectors/first-signed-match.json` is a whole match to test a host with: every entry must be
 taken, and the last one must give the recorded outcome.
+
+### On the JVM
+
+`jvm/` is the Gradle module `:bestiarium-jvm`. `BestiariumModule` loads a module with
+[Chicory](https://github.com/dylibso/chicory), a WebAssembly interpreter in pure Java, so the
+servers need no native library. Its test replays the recorded match:
+
+```bash
+./gradlew :bestiarium-jvm:test
+```
+
+The test is skipped when `referee/bestiarium_referee.wasm` was not built, because the Gradle
+build must not need a Rust toolchain.
 
 ## The rules of the game
 
@@ -394,5 +408,6 @@ BLESS=1 cargo test --test first_hunt --test transcript --test readme
   afterwards, and the other master needs a time window to answer with a longer one.
 - The check that a master owns the cards of the deck, and that the beacon value is the real one.
 - A mulligan, relics and lasting spells, activated abilities.
-- The game server's side: nothing loads the referee module yet.
+- The game server's side: `:bestiarium-jvm` can run the referee, but no server uses it yet. There
+  are no card game messages, and the built module is not shipped with a server.
 - A binding for Godot.

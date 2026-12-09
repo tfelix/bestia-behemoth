@@ -5,3 +5,6 @@ include 'worldgen'
 include 'bus', 'api-server'
 // Headless game clients that load a running zone; not part of any server.
 include 'loadtest'
+// Runs the card game's WebAssembly modules (built by cargo in bestiarium/) on the JVM.
+include 'bestiarium-jvm'
+project(':bestiarium-jvm').projectDir = file('bestiarium/jvm')
