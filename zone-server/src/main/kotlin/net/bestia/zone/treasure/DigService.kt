@@ -104,7 +104,7 @@ class DigService(
   fun finish(world: World, entityId: EntityId, digging: Digging) {
     if (toolIn(world, entityId) == null) return
 
-    inbox.offerCarve(ChunkStreamInbox.Carve(digging.accountId, digging.trench.brushTo(digging.toDepth)))
+    inbox.offerCarve(ChunkStreamInbox.Carve(digging.accountId, digging.trench.brushTo(digging.toDepth), yieldTo = entityId))
     gearWear.wearWeapon(world, entityId, WEAR_PER_METRE)
 
     val cache = digging.cache ?: return refuse(digging.accountId, OpError.DIG_NOTHING_FOUND)

@@ -7,6 +7,7 @@ import net.bestia.zone.world.stream.ChunkStreamConfig
 import net.bestia.zone.world.stream.ChunkStreamInbox
 import org.springframework.stereotype.Component
 import net.bestia.zone.chat.ChatCommand
+import net.bestia.zone.session.ConnectionInfoService
 
 /**
  * `/carve <x> <y> <z> [radius]` - removes a sphere of rock. The development trigger for terrain mining.
@@ -34,7 +35,8 @@ import net.bestia.zone.chat.ChatCommand
 @Component
 class CarveChatCommand(
   private val inbox: ChunkStreamInbox,
-  private val settings: ChunkStreamConfig
+  private val settings: ChunkStreamConfig,
+  private val sessions: ConnectionInfoService,
 ) : ChatCommand() {
 
   override val requiredAuthority: Authority = Authority.TERRAIN
@@ -68,7 +70,9 @@ class CarveChatCommand(
     }
 
     // Centred on the voxel's centre rather than its corner, so a brush aimed at a voxel is symmetric about it.
-    inbox.offerCarve(ChunkStreamInbox.Carve(playerId, CarveBrush.sphere(x + 0.5, y + 0.5, z + 0.5, radius)))
+    val brush = CarveBrush.sphere(x + 0.5, y + 0.5, z + 0.5, radius)
+    val playedEntity = runCatching { sessions.getActiveEntityId(playerId) }.getOrNull()
+    inbox.offerCarve(ChunkStreamInbox.Carve(playerId, brush, yieldTo = playedEntity))
 
     LOG.info { "Queued /carve ($x,$y,$z) r=$radius for player $playerId" }
 

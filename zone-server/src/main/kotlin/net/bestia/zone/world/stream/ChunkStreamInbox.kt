@@ -41,7 +41,7 @@ class ChunkStreamInbox {
    * A shape rather than a block id, because a carve only removes: what a request has to say is *how much* to
    * take, not what to leave behind. The brush itself refuses a bore the client's mesher cannot draw.
    *
-   * What the carve breaks out goes to [yieldTo], or else to the account's active entity. When it [scatters], it
+   * What the carve breaks out goes to [yieldTo]; without one nobody is paid for it. When it [scatters], it
    * falls on the ground where it was instead, for anyone to pick up; [yieldTo] is then only whose skills count.
    */
   data class Carve(
