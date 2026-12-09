@@ -110,6 +110,9 @@ namespace BestiaBehemothClient.Intro
 
     public bool Holds(ulong entityId) => _foes.Any(f => f.Id == entityId);
 
+    /// <summary>The creatures and the Herald still in the arena.</summary>
+    public IEnumerable<ulong> FoeIds => _foes.Select(f => f.Id);
+
     /// <summary>The master swings at a foe until it falls or the master walks away.</summary>
     public void Attack(ulong entityId)
     {
