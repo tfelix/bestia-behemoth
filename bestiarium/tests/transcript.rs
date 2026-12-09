@@ -8,6 +8,11 @@ use bestiarium::transcript::{
 use support::bot::{BEACON, Master, SEASON_DECK, card_from_hand, first_hunt};
 use support::duel::{Duel, OPENING, key};
 
+const VECTOR_PATH: &str = concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/vectors/first-signed-match.json"
+);
+
 #[test]
 fn an_honest_match_is_judged_as_finished_also_after_a_round_trip_through_json() {
     let rules = first_hunt();
@@ -22,7 +27,7 @@ fn an_honest_match_is_judged_as_finished_also_after_a_round_trip_through_json() 
     for seat in [Seat::First, Seat::Second] {
         duel.send(seat, duel.close_message(seat)).unwrap();
     }
-    let won = Outcome::Won(Seat::Second);
+    let won = Outcome::Won(Seat::First);
     assert_eq!(duel.log.outcome(), Some(won));
     assert_eq!(duel.log.awaited(), None);
 
@@ -392,4 +397,38 @@ fn a_card_drawn_after_a_reshuffle_is_not_proven_by_the_old_order() {
         }
         duel.send(seat, message).unwrap();
     }
+}
+
+/// The conformance vector for other hosts of the referee: a whole signed match with reshuffles.
+/// Write the file again with `BLESS=1 cargo test --test transcript`.
+#[test]
+fn a_signed_match_equals_the_recorded_one() {
+    let rules = first_hunt();
+    let mut duel = Duel::with_reshuffles(&rules);
+    duel.open();
+    duel.play_out();
+    duel.close();
+
+    // One entry per line keeps the diff of a new recording readable.
+    let entries: Vec<String> = duel
+        .log
+        .entries()
+        .iter()
+        .map(|entry| serde_json::to_string(entry).unwrap())
+        .collect();
+    let played = format!(
+        "{{\n\"setup\": {},\n\"beacon\": {},\n\"outcome\": {},\n\"entries\": [\n{}\n]\n}}\n",
+        serde_json::to_string(&duel.setup).unwrap(),
+        serde_json::to_string(&Bytes(*BEACON)).unwrap(),
+        serde_json::to_string(&duel.log.outcome()).unwrap(),
+        entries.join(",\n"),
+    );
+    if std::env::var_os("BLESS").is_some() {
+        std::fs::write(VECTOR_PATH, &played).unwrap();
+    }
+    let recorded = std::fs::read_to_string(VECTOR_PATH).unwrap();
+    assert!(
+        played == recorded,
+        "the signed match changed: bless a new one"
+    );
 }

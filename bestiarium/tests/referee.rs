@@ -70,8 +70,8 @@ fn an_honest_match_in_time_ends_with_its_result() {
     let rules = first_hunt();
     let mut table = Table::new(&rules);
     let verdict = table.play_out(2 * SECOND);
-    assert_eq!(verdict, Verdict::Finished(Outcome::Won(Seat::Second)));
-    assert_eq!(verdict.outcome(), Some(Outcome::Won(Seat::Second)));
+    assert_eq!(verdict, Verdict::Finished(Outcome::Won(Seat::First)));
+    assert_eq!(verdict.outcome(), Some(Outcome::Won(Seat::First)));
     assert_eq!(table.referee.entries(), table.duel.log.entries());
 }
 
@@ -160,7 +160,7 @@ fn a_master_who_does_not_open_the_secret_after_the_play_loses_on_time() {
     while table.duel.log.state().outcome.is_none() {
         table.next(SECOND);
     }
-    // The play is won by the second seat, and the first seat must open first.
+    // The first seat must open first, whoever won the play.
     let Verdict::Running {
         awaited,
         deadline_ms,

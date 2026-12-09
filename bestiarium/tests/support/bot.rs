@@ -8,7 +8,8 @@ use bestiarium::state::{GameState, Seat};
 use bestiarium::transcript::PrivateDeck;
 
 pub const RULES_JSON: &[u8] = include_bytes!("../../rules/first-hunt.json");
-pub const BEACON: &[u8] = b"test beacon round 1";
+/// As long as a real beacon value.
+pub const BEACON: &[u8; 32] = b"test beacon round 1 ............";
 /// More reshuffles than a test match has.
 const CHAIN_LENGTH: u32 = 64;
 
