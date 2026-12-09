@@ -21,6 +21,7 @@ pub fn start(rules: &RuleSet, deck_sizes: [u32; 2], first: Seat) -> GameState {
             hand_size: hand,
             drawn: hand,
             played_positions: BTreeSet::new(),
+            reshuffles: Vec::new(),
             grave: Vec::new(),
             wellspring_played: false,
             drew_from_empty_deck: false,

@@ -28,6 +28,7 @@ pub const DOOM: CardId = CardId(33);
 pub const INSIGHT: CardId = CardId(34);
 pub const BALM: CardId = CardId(35);
 pub const DAZE: CardId = CardId(36);
+pub const RENEWAL: CardId = CardId(37);
 
 /// A match where a master holds whatever card the test names: the kernel does not know hands.
 pub struct Table {
