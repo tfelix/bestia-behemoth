@@ -113,6 +113,15 @@ pub struct DeckPlace {
 }
 
 impl MasterState {
+    /// How many cards the master drew from the deck order that reshuffle `number` replaced.
+    /// Reshuffles count from 1.
+    pub fn drawn_before_reshuffle(&self, number: usize) -> u32 {
+        let first_draw_of_that_order = number
+            .checked_sub(2)
+            .map_or(0, |index| self.reshuffles[index].drawn_before);
+        self.reshuffles[number - 1].drawn_before - first_draw_of_that_order
+    }
+
     pub fn deck_place(&self, draw_number: u32) -> DeckPlace {
         let earlier = self
             .reshuffles
