@@ -593,6 +593,18 @@ namespace BestiaBehemothClient.Intro
       _fight.Start();
     }
 
+    public void StrikeTheMasterDead() => SendBatch(IntroMaster.EntityId,
+      new ComponentDelta { Dead = new DeadComponentSMSG { Removed = false } });
+
+    public void ClearTheField()
+    {
+      var rifts = Enumerable.Range(0, IntroHerald.PortalTiles.Length + 1).Select(i => IntroHerald.FirstRiftEntityId + (ulong)i);
+      foreach (var id in (_fight?.FoeIds ?? Enumerable.Empty<ulong>()).Concat(rifts).ToList())
+      {
+        Vanish(id);
+      }
+    }
+
     LocalMover IIntroFightWorld.Master => _master;
 
     uint IIntroFightWorld.MasterHealth
