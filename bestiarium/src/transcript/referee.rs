@@ -21,7 +21,8 @@ pub enum Verdict {
         deadline_ms: u64,
     },
     Finished(Outcome),
-    /// The entry with this index is signed by `seat` and breaks the rules.
+    /// The entry with this index is signed by `seat` and breaks the rules. For
+    /// [`Fault::TwoEntries`] it is the first of the two.
     Cheated {
         seat: Seat,
         fault: Fault,
@@ -126,6 +127,7 @@ impl<'a> Referee<'a> {
             return Err(Refused::MatchIsOver);
         };
         let index = self.log.entries().len();
+        let refused = entry.clone();
         match self.log.append(entry) {
             Ok(()) => {
                 self.stop_clock_of(awaited, now_ms);
@@ -137,9 +139,31 @@ impl<'a> Referee<'a> {
                 entry: index,
             })),
             Err(Rejected::BadSignature) => Err(Refused::BadSignature),
-            Err(Rejected::BrokenLink) => Err(Refused::DoesNotFollow),
+            Err(Rejected::BrokenLink) => match self.second_entry_of_its_master(&refused) {
+                Some(first) => {
+                    let (seat, fault) = (refused.seat, Fault::TwoEntries);
+                    Ok(self.end_early(Verdict::Cheated {
+                        seat,
+                        fault,
+                        entry: first,
+                    }))
+                }
+                None => Err(Refused::DoesNotFollow),
+            },
             Err(Rejected::MatchIsOver) => Err(Refused::MatchIsOver),
         }
+    }
+
+    /// A master who signs two histories could show each one to a different audience. The index
+    /// is the accepted entry that `entry` tries to replace.
+    fn second_entry_of_its_master(&self, entry: &Entry) -> Option<usize> {
+        let replaces = |accepted: &Entry| {
+            accepted.seat == entry.seat
+                && accepted.previous == entry.previous
+                && accepted.hash() != entry.hash()
+        };
+        let first = self.log.entries().iter().position(replaces)?;
+        self.log.is_signed_by_its_seat(entry).then_some(first)
     }
 
     fn stop_clock_of(&mut self, awaited: Seat, now_ms: u64) {

@@ -42,6 +42,9 @@ pub enum Fault {
     IllegalMove(Illegal),
     IllegalDeck,
     DishonestShuffle,
+    /// Two different entries after the same entry. Only who has both can see it, so `judge`
+    /// never reports it: the referee does.
+    TwoEntries,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -151,6 +154,10 @@ impl<'a> MatchLog<'a> {
         key.sign(seat, &self.head, message)
     }
 
+    pub(super) fn is_signed_by_its_seat(&self, entry: &Entry) -> bool {
+        entry.is_signed_by(&self.setup.key_of(entry.seat))
+    }
+
     pub fn append(&mut self, entry: Entry) -> Result<(), Rejected> {
         if self.progress.stage == Stage::Done {
             return Err(Rejected::MatchIsOver);
@@ -158,7 +165,7 @@ impl<'a> MatchLog<'a> {
         if entry.previous.0 != self.head {
             return Err(Rejected::BrokenLink);
         }
-        if !entry.is_signed_by(&self.setup.key_of(entry.seat)) {
+        if !self.is_signed_by_its_seat(&entry) {
             return Err(Rejected::BadSignature);
         }
         let mut progress = self.progress.clone();
