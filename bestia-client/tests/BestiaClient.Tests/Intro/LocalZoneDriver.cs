@@ -107,6 +107,36 @@ namespace BestiaBehemothClient.Tests.Intro
       return this;
     }
 
+    /// <summary>
+    /// Plays the story up to the fight: Dörthe's wood, the firewood, her note, the walk through the arena to the ring,
+    /// and the question for her that the Herald answers with the fight.
+    /// </summary>
+    internal LocalZoneDriver AskTheHeraldForDoerthe()
+    {
+      AgreeToFetchWoodForDoerthe();
+      GatherTheFirewood();
+      Send(new Envelope { LootItem = new LootItemCMSG { EntityId = IntroDoerthe.NoteEntityId } });
+      WalkTo(IntroLayout.NorthPath.CentreX, IntroLayout.Arena.Bottom - 10, seconds: 40);
+      WalkTo(IntroLayout.CircleCentreX, IntroLayout.CircleCentreY, seconds: 12);
+      Run(IntroStory.RiftToHeraldSeconds + IntroStory.HeraldToSpeechSeconds + 0.2);
+
+      foreach (var topic in new[] { IntroHerald.WhoAreYouTopic, IntroHerald.WhereIsDoertheTopic })
+      {
+        Send(new Envelope { ConversationChoice = new ConversationChoiceCMSG { EntityId = IntroHerald.EntityId, TopicId = topic } });
+      }
+
+      return this;
+    }
+
+    /// <summary>Clicks a far tile, as the client does with no steps of its own, and lets the master walk.</summary>
+    internal void WalkTo(long x, long y, double seconds)
+    {
+      var move = new MoveEntity { EntityId = IntroMaster.EntityId };
+      move.Waypoints.Add(new Vec3 { X = x, Y = y, Z = IntroMap.GroundZ });
+      Send(new Envelope { MoveEntity = move });
+      Run(seconds);
+    }
+
     internal void Answer(int topicId) => Send(new Envelope
     {
       ConversationChoice = new ConversationChoiceCMSG { EntityId = IntroDoerthe.EntityId, TopicId = topicId }
