@@ -47,6 +47,9 @@ namespace BestiaBehemothClient.Intro
     void OpenRifts();
 
     void SummonHerald();
+
+    /// <summary>Rift crawlers pour out of the small rifts and the Herald turns on the master, who may move again.</summary>
+    void BeginFight();
   }
 
   /// <summary>
@@ -63,6 +66,7 @@ namespace BestiaBehemothClient.Intro
       public const string Fireball = "fireball";
       public const string RiftOpens = "rift_opens";
       public const string FightBegins = "fight_begins";
+      public const string MasterFalls = "master_falls";
     }
 
     /// <summary>Across the path west, a few tiles out of the home.</summary>
@@ -125,6 +129,8 @@ namespace BestiaBehemothClient.Intro
     public bool WorldIsBreaking { get; private set; }
 
     public bool FightHasBegun { get; private set; }
+
+    public bool MasterHasFallen { get; private set; }
 
     private bool _noteRead;
     private bool _inTheArena;
@@ -393,6 +399,7 @@ namespace BestiaBehemothClient.Intro
       {
         FightHasBegun = true;
         _stage.Cue(Cues.FightBegins);
+        _stage.BeginFight();
       }
 
       var next = IntroHerald.After(topicId);
@@ -400,6 +407,14 @@ namespace BestiaBehemothClient.Intro
       {
         Herald(next);
       }
+    }
+
+    /// <summary>The master cannot win: when they fall, they are held where they lie, and what comes after begins.</summary>
+    public void OnMasterFell()
+    {
+      MasterHasFallen = true;
+      _stage.HoldMaster();
+      _stage.Cue(Cues.MasterFalls);
     }
 
     private void Herald(IntroTalk talk)
