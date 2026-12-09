@@ -6,7 +6,8 @@ extends Node
 ## whole map, `<file>-house.png` with the chest open, `<file>-doerthe.png` as Dörthe greets the player,
 ## `<file>-edge.png` at the foot of the cliff, `<file>-forest.png` by a felled tree, `<file>-doom.png` under the
 ## broken sky, `<file>-note.png` with Dörthe's note, `<file>-arena.png` in the arena's storm, `<file>-herald.png`
-## as the Herald speaks, and `<file>-asked.png` once the player has asked him for Dörthe.
+## as the Herald speaks, `<file>-asked.png` once the player has asked him for Dörthe, `<file>-fight.png` in the fight
+## and `<file>-fallen.png` when the player has fallen.
 
 const _LOAD_TIMEOUT_SEC := 60.0
 const _WALK_SLACK_SEC := 2.0
@@ -56,6 +57,13 @@ const _UNTIL_THE_HERALD_SPEAKS_SEC := 4.0
 ## IntroHerald: who he is, then where Dörthe is.
 const _HERALD_ANSWERS := [11, 12]
 const _HERALD := 900010
+## IntroFight.FirstCrawlerId, and how many crawlers to look among.
+const _FIRST_CRAWLER := 920000
+const _CRAWLERS := 8
+## IntroFight.FinishingBlowSeconds, and a little.
+const _FIGHT_TIMEOUT_SEC := 95.0
+
+var _master_fell := false
 ## In the home, west of the house.
 const _OPEN_TILE := Vector2i(180, 210)
 ## In the cliff north of the home.
@@ -122,6 +130,7 @@ func _run() -> void:
 	await _answer_the_herald()
 	await _settle(0.6)
 	await _save_shot(shot.get_basename() + "-asked.png" if not shot.is_empty() else "")
+	await _fight_until_the_fall(shot)
 	await _leave_through_the_escape_menu()
 	_finish()
 
@@ -201,6 +210,46 @@ func _answer_the_herald() -> void:
 		_dialog()._on_option_pressed(topic)
 		await _settle(0.4)
 	print("[smoke] asked the Herald for Dörthe")
+
+
+## Fights the nearest crawler until the master falls, which always happens: the Herald cannot be harmed.
+func _fight_until_the_fall(shot: String) -> void:
+	ConnectionManager.intro_connector.Cue.connect(func(cue_name: String, _at: Vector3) -> void:
+		if cue_name == "master_falls":
+			_master_fell = true
+	)
+
+	var attacked := false
+	var waited := 0.0
+	while not _master_fell and waited < _FIGHT_TIMEOUT_SEC:
+		await _settle(0.5)
+		waited += 0.5
+		var crawler := _nearest_crawler()
+		if crawler != null and not attacked and crawler.global_position.distance_to(_player().global_position) < 2.0:
+			attacked = true
+			ConnectionManager.send_attack_entity(crawler.entity_id)
+			await _settle(1.5)
+			await _save_shot(shot.get_basename() + "-fight.png" if not shot.is_empty() else "")
+
+	if not _master_fell:
+		_fail("the master still stands after %d s of the fight" % _FIGHT_TIMEOUT_SEC)
+		return
+	print("[smoke] the master fell after %d s of the fight" % waited)
+	await _settle(1.0)
+	await _save_shot(shot.get_basename() + "-fallen.png" if not shot.is_empty() else "")
+
+
+func _nearest_crawler() -> Entity:
+	var entities := EntityManager.get_instance()
+	var nearest: Entity = null
+	for id in range(_FIRST_CRAWLER, _FIRST_CRAWLER + _CRAWLERS):
+		var crawler := entities.get_entity(id)
+		if crawler == null:
+			continue
+		if nearest == null or crawler.global_position.distance_to(_player().global_position) \
+				< nearest.global_position.distance_to(_player().global_position):
+			nearest = crawler
+	return nearest
 
 
 ## Closes the bag and the note, as a player would before looking around.

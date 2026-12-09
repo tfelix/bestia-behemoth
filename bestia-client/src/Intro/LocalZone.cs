@@ -20,7 +20,7 @@ namespace BestiaBehemothClient.Intro
   /// authentication, <c>SelectMasterHandler</c> on select, <c>GetSelfHandler</c> on get self. The master is
   /// announced only once both its <c>SelfSMSG</c> and the chunk it stands in have gone out, as the server does.
   /// </remarks>
-  public sealed class LocalZone : ILocalZone, IIntroStage
+  public sealed class LocalZone : ILocalZone, IIntroStage, IIntroFightWorld
   {
     /// <summary>What the client may send that this zone answers. Everything else it sends is ignored.</summary>
     public static readonly IReadOnlySet<Case> Answered = new HashSet<Case>
@@ -51,6 +51,10 @@ namespace BestiaBehemothClient.Intro
 
     /// <summary>A stump is a new prop under a new id, as the zone makes it.</summary>
     private const ulong StumpIdOffset = 500_000;
+
+    /// <summary>What a swing of the master's deals, with the hatchet in hand and without.</summary>
+    private const uint HatchetDamage = 12;
+    private const uint FistDamage = 5;
 
     /// <summary>A chest's slots, as the zone's <c>ChestInteraction</c> opens it.</summary>
     private const uint ChestSlots = 8;
@@ -87,6 +91,7 @@ namespace BestiaBehemothClient.Intro
     private readonly Dictionary<ulong, IntroItem> _onTheGround = new() { [IntroHouse.AppleEntityId] = IntroBags.Apple };
 
     private IntroWoodcutter _chopping;
+    private IntroFight _fight;
     private ulong _nextLogEntityId = FirstLogEntityId;
 
     /// <summary>The story holds the master where they stand, and orders to walk are not taken.</summary>
@@ -121,6 +126,7 @@ namespace BestiaBehemothClient.Intro
         _tick++;
         Story.Tick(TickSeconds);
         ChopOnce();
+        _fight?.Tick(TickSeconds);
         TellTheStoryWhereTheMasterIs();
 
         var changes = _master?.Tick((float)TickSeconds);
@@ -398,6 +404,12 @@ namespace BestiaBehemothClient.Intro
     /// </remarks>
     private void OnAttackEntity(ulong entityId)
     {
+      if (_fight != null && _fight.Holds(entityId))
+      {
+        _fight.Attack(entityId);
+        return;
+      }
+
       if (!_map.TryFindStandingTree(entityId, out var tile) || _chopping?.TreeId == entityId)
       {
         return;
@@ -574,6 +586,34 @@ namespace BestiaBehemothClient.Intro
       }
     }
 
+    public void BeginFight()
+    {
+      _masterHeld = false;
+      _fight = new IntroFight(this, _map);
+      _fight.Start();
+    }
+
+    LocalMover IIntroFightWorld.Master => _master;
+
+    uint IIntroFightWorld.MasterHealth
+    {
+      get => _health;
+      set => _health = value;
+    }
+
+    uint IIntroFightWorld.MasterDamage => _bags.MasterWears(IntroBags.StoneHatchet) ? HatchetDamage : FistDamage;
+
+    void IIntroFightWorld.SendBatch(ulong entityId, params ComponentDelta[] components) => SendBatch(entityId, components);
+
+    void IIntroFightWorld.SendDamage(ulong targetId, ulong sourceId, uint damage, DamageType type) => Send(new Envelope
+    {
+      DamageEntity = new DamageEntitySMSG { EntityId = targetId, SourceEntityId = sourceId, Damage = damage, Type = type }
+    });
+
+    void IIntroFightWorld.Vanish(ulong entityId, VanishKind kind) => Vanish(entityId, kind);
+
+    void IIntroFightWorld.OnMasterFell() => Story.OnMasterFell();
+
     public void SummonHerald() => SendBatch(IntroHerald.EntityId,
       new ComponentDelta { Position = new PositionComponent { Position = TileAt(IntroHerald.Tile) } },
       new ComponentDelta { Visual = new VisualComponent { Kind = VisualKind.Bestia, Id = IntroHerald.BestiaId } },
@@ -626,6 +666,7 @@ namespace BestiaBehemothClient.Intro
       {
         // Walking away is how a swing is called off, as in the zone.
         _chopping = null;
+        _fight?.StopAttacking();
 
         _master.Move(move);
         if (_master.RefusedAtGate != null)
@@ -654,10 +695,10 @@ namespace BestiaBehemothClient.Intro
     }
 
     /// <summary>Gone for good, not out of sight: what the client takes as an entity's end.</summary>
-    private void Vanish(ulong entityId)
+    private void Vanish(ulong entityId, VanishKind kind = VanishKind.Gone)
     {
       var batch = new StateBatchSMSG { ServerTick = _tick };
-      batch.Updates.Add(new EntityUpdate { EntityId = entityId, Vanish = new VanishEntitySMSG { Kind = VanishKind.Gone } });
+      batch.Updates.Add(new EntityUpdate { EntityId = entityId, Vanish = new VanishEntitySMSG { Kind = kind } });
       Send(new Envelope { StateBatch = batch });
     }
 

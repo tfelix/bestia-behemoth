@@ -60,6 +60,31 @@ namespace BestiaBehemothClient.Intro
       ExtendTowards(move.Waypoints[move.Waypoints.Count - 1]);
     }
 
+    /// <summary>
+    /// Turns the walk towards <paramref name="target"/> from where it is, as a creature chasing someone does: the step
+    /// under way is kept when the new way starts with it, so a chase that only bends does not hitch.
+    /// </summary>
+    public void Head(Vec3 target)
+    {
+      var steps = WayTo(Position, target);
+      if (steps.Count == 0)
+      {
+        return;
+      }
+
+      if (_walking && SameColumn(_path[0], steps[0]))
+      {
+        _path.Clear();
+        _path.AddRange(steps);
+        _pathChanged = true;
+        return;
+      }
+
+      StartWalk(steps);
+    }
+
+    public bool IsWalking => _walking;
+
     /// <summary>Advances the walk by one server tick and returns what the server would sync at its end.</summary>
     public List<ComponentDelta> Tick(float tickSeconds)
     {
@@ -155,6 +180,25 @@ namespace BestiaBehemothClient.Intro
     private void ExtendTowards(Vec3 target)
     {
       var from = _walking ? _path[^1] : Position;
+      var steps = WayTo(from, target);
+      if (steps.Count == 0)
+      {
+        return;
+      }
+
+      if (_walking)
+      {
+        _path.AddRange(steps);
+        _pathChanged = true;
+      }
+      else
+      {
+        StartWalk(steps);
+      }
+    }
+
+    private List<Vec3> WayTo(Vec3 from, Vec3 target)
+    {
       var line = new List<Vec3>();
       var (x, y) = (from.X, from.Y);
 
@@ -176,20 +220,7 @@ namespace BestiaBehemothClient.Intro
         }
       }
 
-      if (steps.Count == 0)
-      {
-        return;
-      }
-
-      if (_walking)
-      {
-        _path.AddRange(steps);
-        _pathChanged = true;
-      }
-      else
-      {
-        StartWalk(steps);
-      }
+      return steps;
     }
 
     private void StartWalk(List<Vec3> steps)
