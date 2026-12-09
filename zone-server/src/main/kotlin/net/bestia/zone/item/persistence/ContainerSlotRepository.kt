@@ -7,18 +7,18 @@ import org.springframework.data.repository.query.Param
 
 interface ContainerSlotRepository : JpaRepository<ContainerSlot, Long> {
 
+  @Query("SELECT DISTINCT s.reservedByTradeId FROM ContainerSlot s WHERE s.reservedByTradeId IS NOT NULL")
+  fun findReservingTradeIds(): List<Long>
+
   /**
-   * Frees every item promised to a trade, whatever trade that was.
-   *
-   * Only ever run at boot - see [net.bestia.zone.boot.TradeReservationCleanupBootRunner]. A bulk update
-   * rather than a load-and-save because there is nothing to cascade: the marker is a column on the slot,
-   * and no child row hangs off it.
+   * A bulk update rather than a load-and-save because there is nothing to cascade: the marker is a column on the
+   * slot, and no child row hangs off it.
    *
    * @return how many slots were freed
    */
   @Modifying
-  @Query("UPDATE ContainerSlot s SET s.reservedByTradeId = null WHERE s.reservedByTradeId IS NOT NULL")
-  fun clearAllTradeReservations(): Int
+  @Query("UPDATE ContainerSlot s SET s.reservedByTradeId = null WHERE s.reservedByTradeId IN :tradeIds")
+  fun clearTradeReservations(@Param("tradeIds") tradeIds: Collection<Long>): Int
 
   /** Every slot but the gear worn in a bag of one of [wearers]. For the carry-over into a new world. */
   @Modifying
