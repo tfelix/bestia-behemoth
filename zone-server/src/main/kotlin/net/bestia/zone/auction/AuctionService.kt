@@ -7,6 +7,7 @@ import net.bestia.zone.account.persistence.findByIdOrThrow
 import net.bestia.zone.auction.persistence.AuctionListing
 import net.bestia.zone.auction.persistence.AuctionListingRepository
 import net.bestia.zone.auction.persistence.PlayerAuctionHouseRepository
+import net.bestia.zone.cluster.JobLeases
 import net.bestia.zone.economy.CommodityItems
 import net.bestia.zone.economy.WorldReserve
 import net.bestia.zone.ecs.core.WorldView
@@ -66,6 +67,7 @@ class AuctionService(
   private val itemTemplates: ItemTemplateRegistry,
   private val clock: Clock = Clock.systemUTC(),
   private val basicSkill: BasicSkillGate? = null,
+  private val leases: JobLeases = JobLeases.ALL_HELD,
 ) {
 
   fun list(visit: Visit, playerItemId: Long, amount: Int, terms: ListingTerms) {
@@ -299,6 +301,8 @@ class AuctionService(
    */
   @Scheduled(fixedDelay = 60 * 1000L)
   fun returnExpired() {
+    if (!leases.holds(JobLeases.DUE_DATES)) return
+
     transactions.execute {
       for (listing in listings.findByExpiresAtBefore(clock.instant())) {
         // Asked only once something is due: the first run comes before the items are imported, and the coin's id

@@ -7,6 +7,7 @@ import net.bestia.zone.battle.StatusEffectService
 import net.bestia.zone.battle.ecs.effects.StatusEffects
 import net.bestia.zone.battle.persistence.StatusEffectPersistenceService
 import net.bestia.zone.battle.status.StatusEffectId
+import net.bestia.zone.cluster.JobLeases
 import net.bestia.zone.economy.CommodityItems
 import net.bestia.zone.economy.WorldReserve
 import net.bestia.zone.ecs.core.WorldView
@@ -71,6 +72,7 @@ class CourierService(
   private val honorableCitizen: HonorableCitizen,
   private val routes: RouteDanger,
   private val clock: Clock = Clock.systemUTC(),
+  private val leases: JobLeases = JobLeases.ALL_HELD,
 ) {
 
   /** Fallen sacks by id, with the danger of their road; filled before a sack touches the ground. */
@@ -176,6 +178,8 @@ class CourierService(
    */
   @Scheduled(fixedDelay = 60_000L)
   fun strikeOffLate() {
+    if (!leases.holds(JobLeases.DUE_DATES)) return
+
     val now = clock.instant()
 
     val late = transactions.execute {
