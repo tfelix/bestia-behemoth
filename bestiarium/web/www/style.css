@@ -76,6 +76,9 @@ main { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; pa
 .master .name { font-weight: 700; }
 .master .health { font-size: 18px; font-weight: 700; color: var(--danger); }
 .master .stat { color: var(--muted); }
+.master .clock { font-variant-numeric: tabular-nums; color: var(--muted); }
+.master .clock.running { color: inherit; font-weight: 700; }
+.master .clock.low { color: var(--danger); }
 .pip {
   display: inline-block;
   min-width: 18px;

@@ -1,5 +1,5 @@
 //! The engine as a WebAssembly module. The page sends one JSON request per call and gets one
-//! JSON answer. No binding generator is needed: three exported functions move the bytes.
+//! JSON answer. Requests carry the page's time in milliseconds: the module has no clock. No binding generator is needed: three exported functions move the bytes.
 
 mod options;
 mod session;
@@ -20,9 +20,15 @@ enum Request {
     NewGame {
         seed: String,
         decks: [bestiarium::element::Element; 2],
+        now: u64,
     },
     Act {
         action: bestiarium::action::Action,
+        now: u64,
+    },
+    /// Asks the referee for the time. The page sends it when a deadline has passed.
+    Tick {
+        now: u64,
     },
 }
 
@@ -33,9 +39,15 @@ fn answer(request: &str) -> Value {
     };
     SESSION.with_borrow_mut(|session| match request {
         Request::Rules => session::rules_json(),
-        Request::NewGame { seed, decks } => session.insert(Session::new(&seed, decks)).view(),
-        Request::Act { action } => match session {
-            Some(session) => session.act(action),
+        Request::NewGame { seed, decks, now } => {
+            session.insert(Session::new(&seed, decks, now)).view()
+        }
+        Request::Act { action, now } => match session {
+            Some(session) => session.act(action, now),
+            None => json!({ "error": "no game was started" }),
+        },
+        Request::Tick { now } => match session {
+            Some(session) => session.tick(now),
             None => json!({ "error": "no game was started" }),
         },
     })
