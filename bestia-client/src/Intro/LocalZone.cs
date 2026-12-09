@@ -31,7 +31,20 @@ namespace BestiaBehemothClient.Intro
       Case.ChunkRequest,
       Case.MoveEntity,
       Case.RequestLogout,
+      Case.GetInventory,
+      Case.InteractEntity,
+      Case.TransferItem,
+      Case.LootItem,
+      Case.UseItem,
+      Case.EquipItem,
+      Case.UnequipItem,
     };
+
+    /// <summary>A chest's slots, as the zone's <c>ChestInteraction</c> opens it.</summary>
+    private const uint ChestSlots = 8;
+
+    /// <summary>items.yml's <c>AppleScript</c>: what eating an apple heals.</summary>
+    private const uint AppleHeals = 25;
 
     /// <summary>Same as the zone's <c>chunk-stream.deflate-minimum-bytes</c>.</summary>
     private const int DeflateMinimumBytes = 64;
@@ -54,6 +67,10 @@ namespace BestiaBehemothClient.Intro
     private bool _selfSent;
     private bool _spawnChunkSent;
     private LocalMover _master;
+
+    private readonly IntroBags _bags = new();
+    private uint _health = IntroMaster.WakeUpHealth;
+    private bool _appleOnTheFloor = true;
 
     public IntroStory Story { get; }
 
@@ -111,6 +128,27 @@ namespace BestiaBehemothClient.Intro
           break;
         case Case.RequestLogout:
           OnRequestLogout();
+          break;
+        case Case.GetInventory:
+          SendMasterBags();
+          break;
+        case Case.InteractEntity:
+          OnInteractEntity(envelope.InteractEntity.EntityId);
+          break;
+        case Case.TransferItem:
+          OnTransferItem(envelope.TransferItem);
+          break;
+        case Case.LootItem:
+          OnLootItem(envelope.LootItem.EntityId);
+          break;
+        case Case.UseItem:
+          OnUseItem(envelope.UseItem.PlayerItemId);
+          break;
+        case Case.EquipItem:
+          OnEquipChange(_bags.Equip(envelope.EquipItem.PlayerItemId, envelope.EquipItem.Slot));
+          break;
+        case Case.UnequipItem:
+          OnEquipChange(_bags.Unequip(envelope.UnequipItem.Slot));
           break;
       }
     }
@@ -206,6 +244,12 @@ namespace BestiaBehemothClient.Intro
           Send(new Envelope { ChunkStaticEntities = props });
         }
 
+        // After the props: the client draws built pieces into its column's prop batch.
+        if (key.Equals(IntroHouse.Column))
+        {
+          Send(new Envelope { ChunkStructures = _map.HouseStructures() });
+        }
+
         _spawnChunkSent |= key.Equals(spawnKey);
       }
 
@@ -240,13 +284,99 @@ namespace BestiaBehemothClient.Intro
         new ComponentDelta { MasterVisual = IntroMaster.Visual() },
         new ComponentDelta { Speed = new SpeedComponentSMSG { Speed = IntroMaster.Speed } },
         new ComponentDelta { Level = new LevelComponentSMSG { Level = IntroMaster.Level } },
-        new ComponentDelta
-        {
-          Health = new HealthComponentSMSG { Current = IntroMaster.MaxHealth, Max = IntroMaster.MaxHealth }
-        },
-        new ComponentDelta { Mana = new ManaComponentSMSG { Current = IntroMaster.MaxMana, Max = IntroMaster.MaxMana } });
+        new ComponentDelta { Health = new HealthComponentSMSG { Current = _health, Max = IntroMaster.MaxHealth } },
+        new ComponentDelta { Mana = new ManaComponentSMSG { Current = IntroMaster.MaxMana, Max = IntroMaster.MaxMana } },
+        new ComponentDelta { Inventory = _bags.MasterInventory() },
+        new ComponentDelta { Equipment = _bags.Equipment() },
+        new ComponentDelta { CarryCapacity = _bags.CarryCapacity() });
+
+      SendBatch(IntroHouse.AppleEntityId,
+        new ComponentDelta { Position = new PositionComponent { Position = TileAt(IntroHouse.AppleTile) } },
+        new ComponentDelta { Visual = new VisualComponent { Kind = VisualKind.Item, Id = IntroBags.Apple.ItemId } });
 
       Story.OnMasterArrived();
+    }
+
+    private void OnInteractEntity(ulong entityId)
+    {
+      if (entityId != IntroHouse.ChestId)
+      {
+        return;
+      }
+
+      Send(new Envelope
+      {
+        StorageOpened = new StorageOpenedSMSG { EntityId = entityId, Slots = ChestSlots, Kind = StorageKind.Chest }
+      });
+      SendBatch(IntroHouse.ChestId, new ComponentDelta { Inventory = _bags.ChestInventory() });
+    }
+
+    private void OnTransferItem(TransferItemCMSG transfer)
+    {
+      var toMaster = transfer.FromEntityId == IntroHouse.ChestId && transfer.ToEntityId == IntroMaster.EntityId;
+      var toChest = transfer.FromEntityId == IntroMaster.EntityId && transfer.ToEntityId == IntroHouse.ChestId;
+      if (!(toMaster || toChest) || !_bags.Transfer(toMaster, transfer.PlayerItemId))
+      {
+        return;
+      }
+
+      SendBatch(IntroHouse.ChestId, new ComponentDelta { Inventory = _bags.ChestInventory() });
+      SendMasterBags();
+
+      if (_bags.ChestIsEmpty)
+      {
+        Story.OnChestEmptied();
+      }
+    }
+
+    private void OnLootItem(ulong entityId)
+    {
+      if (entityId != IntroHouse.AppleEntityId || !_appleOnTheFloor)
+      {
+        return;
+      }
+
+      _appleOnTheFloor = false;
+      _bags.GiveMaster(IntroBags.Apple);
+      Vanish(IntroHouse.AppleEntityId);
+      SendMasterBags();
+    }
+
+    private void OnUseItem(ulong playerItemId)
+    {
+      if (playerItemId != IntroBags.Apple.PlayerItemId || !_bags.TakeFromMaster(playerItemId))
+      {
+        return;
+      }
+
+      _health = Math.Min(IntroMaster.MaxHealth, _health + AppleHeals);
+      SendBatch(IntroMaster.EntityId,
+        new ComponentDelta { Health = new HealthComponentSMSG { Current = _health, Max = IntroMaster.MaxHealth } });
+      SendMasterBags();
+      Story.OnAppleEaten();
+    }
+
+    private void OnEquipChange(bool changed)
+    {
+      if (!changed)
+      {
+        return;
+      }
+
+      SendBatch(IntroMaster.EntityId,
+        new ComponentDelta { Equipment = _bags.Equipment() },
+        new ComponentDelta { WornGear = _bags.WornGear() });
+      SendMasterBags();
+    }
+
+    private void SendMasterBags() => SendBatch(IntroMaster.EntityId,
+      new ComponentDelta { Inventory = _bags.MasterInventory() },
+      new ComponentDelta { CarryCapacity = _bags.CarryCapacity() });
+
+    public void OpenHouseDoor()
+    {
+      _map.OpenHouseDoor();
+      Send(new Envelope { StructureDelta = IntroHouse.DoorOpening(IntroMap.GroundZ) });
     }
 
     private void OnMoveEntity(MoveEntity move)
@@ -275,15 +405,16 @@ namespace BestiaBehemothClient.Intro
       SendBatch(IntroMaster.EntityId,
         new ComponentDelta { LogoutIntent = new LogoutIntentSMSG { RemainingSeconds = 0f } });
 
-      var batch = new StateBatchSMSG { ServerTick = _tick };
-      batch.Updates.Add(new EntityUpdate
-      {
-        EntityId = IntroMaster.EntityId,
-        Vanish = new VanishEntitySMSG { Kind = VanishKind.Gone }
-      });
-      Send(new Envelope { StateBatch = batch });
-
+      Vanish(IntroMaster.EntityId);
       _master = null;
+    }
+
+    /// <summary>Gone for good, not out of sight: what the client takes as an entity's end.</summary>
+    private void Vanish(ulong entityId)
+    {
+      var batch = new StateBatchSMSG { ServerTick = _tick };
+      batch.Updates.Add(new EntityUpdate { EntityId = entityId, Vanish = new VanishEntitySMSG { Kind = VanishKind.Gone } });
+      Send(new Envelope { StateBatch = batch });
     }
 
     public void Think(string textKey) => Send(new Envelope
@@ -315,6 +446,8 @@ namespace BestiaBehemothClient.Intro
       (int)Math.Floor((double)tile.X / WorldLayout.ChunkSize),
       (int)Math.Floor((double)tile.Y / WorldLayout.ChunkSize),
       (int)Math.Floor((double)tile.Z / WorldLayout.ChunkHeight));
+
+    private static Vec3 TileAt((int X, int Y) tile) => new() { X = tile.X, Y = tile.Y, Z = IntroMap.GroundZ };
 
     private static ChunkPos PosOf(ChunkKey key) => new() { X = key.X, Y = key.Y, Z = key.Z };
   }

@@ -65,7 +65,8 @@ namespace BestiaBehemothClient.Tests.Intro
     {
       var driver = new LocalZoneDriver().EnterWorld().RequestAnnouncedChunks();
 
-      var update = driver.Replies.Single(r => r.StateBatch != null).StateBatch.Updates.Single();
+      var update = driver.Replies.Where(r => r.StateBatch != null).SelectMany(r => r.StateBatch.Updates)
+        .First(u => u.EntityId == IntroMaster.EntityId);
       var components = update.Components.Select(c => c.ComponentCase).ToHashSet();
 
       Assert.Equal(IntroMaster.EntityId, update.EntityId);

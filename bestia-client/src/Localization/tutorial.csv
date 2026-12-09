@@ -85,3 +85,12 @@ TUTORIAL_FIRST_BESTIA_TITLE,Your First Bestia
 TUTORIAL_FIRST_BESTIA_TEXT_1,Your bestia fights at your side. Click the flag next to it to give it orders.
 TUTORIAL_AUCTION_TITLE,Auction House
 TUTORIAL_AUCTION_TEXT_1,Browsing the auction house is free. To list or buy here you need Basic Skill Lv 3.
+TUTORIAL_INTRO_CHEST_TITLE,The Chest
+TUTORIAL_INTRO_CHEST_TEXT_1,"Click the chest to open it. Drag the hatchet and the jerkin from it into your bag."
+TUTORIAL_INTRO_CHEST_CALLOUT_1,Chest
+TUTORIAL_INTRO_APPLE_TITLE,Breakfast
+TUTORIAL_INTRO_APPLE_TEXT_1,"An apple lies by the desk. Click it to pick it up, then double-click it in your bag {key:toggle_inventory} to eat it."
+TUTORIAL_INTRO_APPLE_CALLOUT_1,Apple
+TUTORIAL_INTRO_EQUIP_TITLE,Gear Up
+TUTORIAL_INTRO_EQUIP_TEXT_1,"Open your equipment {key:toggle_equipment}. While it is open, double-click the hatchet and the jerkin in your bag to put them on."
+TUTORIAL_INTRO_EQUIP_CALLOUT_1,Equipment {key:toggle_equipment}
