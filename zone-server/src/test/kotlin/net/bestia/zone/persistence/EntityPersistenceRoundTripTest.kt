@@ -1,5 +1,7 @@
 package net.bestia.zone.persistence
 
+import net.bestia.zone.cluster.WorldCells
+import net.bestia.zone.geometry.CellSet
 import com.fasterxml.jackson.databind.ObjectMapper
 import net.bestia.zone.spawn.BestiaEntitySpawner
 import net.bestia.zone.battle.ecs.status.Health
@@ -52,6 +54,9 @@ class EntityPersistenceRoundTripTest {
   @Autowired
   private lateinit var objectMapper: ObjectMapper
 
+  @Autowired
+  private lateinit var worldCells: WorldCells
+
   @BeforeEach
   fun clean() {
     persistedEntityRepository.deleteAll()
@@ -75,13 +80,49 @@ class EntityPersistenceRoundTripTest {
 
     // Fresh world simulating a server restart; rehydrate from storage.
     val reloadWorld = newWorld()
-    mobEntityPersister.loadAll(reloadWorld)
+    mobEntityPersister.load(reloadWorld, CellSet.All)
 
     assertTrue(reloadWorld.isAlive(entityId), "reloaded entity keeps its persisted id")
     reloadWorld.read {
       assertEquals(pos, getOrThrow(entityId, Position::class).toVec3L())
       assertEquals(3, getOrThrow(entityId, Health::class).current)
     }
+  }
+
+  @Test
+  fun `a mob comes back only for the cell it was saved in`() {
+    val spawnWorld = newWorld()
+    val pos = Vec3L(11, 22, 3)
+    val entityId = bestiaEntitySpawner.spawnMob(spawnWorld, bestiaId = BLOB_BESTIA_ID, pos = pos)
+    mobEntityPersister.persist(listOf(assertNotNull(spawnWorld.read { mobEntityPersister.snapshot(this, entityId) })))
+    val cell = worldCells.of(pos)
+
+    val elsewhere = newWorld()
+    mobEntityPersister.load(elsewhere, CellSet.Of(setOf(cell + 1)))
+    val owner = newWorld()
+    mobEntityPersister.load(owner, CellSet.Of(setOf(cell)))
+
+    assertFalse(elsewhere.isAlive(entityId))
+    assertTrue(owner.isAlive(entityId))
+  }
+
+  @Test
+  fun `a row from before cells existed comes back only when every cell is loaded`() {
+    val spawnWorld = newWorld()
+    val entityId = bestiaEntitySpawner.spawnMob(spawnWorld, bestiaId = BLOB_BESTIA_ID, pos = Vec3L(11, 22, 3))
+    mobEntityPersister.persist(listOf(assertNotNull(spawnWorld.read { mobEntityPersister.snapshot(this, entityId) })))
+    val row = persistedEntityRepository.findAllByEntityIdIn(listOf(entityId)).single()
+    val cell = assertNotNull(row.cell)
+    row.cell = null
+    persistedEntityRepository.save(row)
+
+    val oneCell = newWorld()
+    mobEntityPersister.load(oneCell, CellSet.Of(setOf(cell)))
+    val wholeWorld = newWorld()
+    mobEntityPersister.load(wholeWorld, CellSet.All)
+
+    assertFalse(oneCell.isAlive(entityId))
+    assertTrue(wholeWorld.isAlive(entityId))
   }
 
   /** A restart must not give a dropped item its full time on the ground again. */
@@ -96,7 +137,7 @@ class EntityPersistenceRoundTripTest {
     lootItemEntityPersister.persist(listOf(snapshot))
 
     val reloadWorld = newWorld()
-    lootItemEntityPersister.loadAll(reloadWorld)
+    lootItemEntityPersister.load(reloadWorld, CellSet.All)
 
     reloadWorld.read {
       assertEquals(despawnAt, getOrThrow(entityId, GroundItemDecay::class).despawnAt)
@@ -114,7 +155,7 @@ class EntityPersistenceRoundTripTest {
     lootItemEntityPersister.persist(listOf(assertNotNull(snapshot)))
 
     val reloadWorld = newWorld()
-    lootItemEntityPersister.loadAll(reloadWorld)
+    lootItemEntityPersister.load(reloadWorld, CellSet.All)
 
     reloadWorld.read {
       assertEquals(7, getOrThrow(entityId, GroundItemIntegrity::class).lost)
@@ -132,7 +173,7 @@ class EntityPersistenceRoundTripTest {
     // Its own queue, because the running zone drains the shared one every second.
     val deletionQueue = PersistedEntityDeletionQueue()
     val reloadWorld = newWorld()
-    MobEntityPersister(persistedEntityRepository, bestiaEntitySpawner, objectMapper, deletionQueue).loadAll(reloadWorld)
+    MobEntityPersister(persistedEntityRepository, bestiaEntitySpawner, objectMapper, deletionQueue, worldCells).load(reloadWorld, CellSet.All)
 
     assertTrue(reloadWorld.isAlive(entityId))
     assertFalse(reloadWorld.read { has(entityId, Persistent::class) }, "it would be saved again")
