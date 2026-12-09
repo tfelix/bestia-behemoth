@@ -13,16 +13,38 @@ class CellGridTest {
   private val worldWidth = wrapped.widthMetres.toLong()
 
   @Test
-  fun `a 128 km world has 64 by 64 cells`() {
-    assertEquals(64, grid.cellsAcross)
-    assertEquals(64, grid.cellsDown)
-    assertEquals(4096, grid.cellCount)
+  fun `a 128 km world has 63 by 63 cells of 64 chunks, the last ones narrower`() {
+    assertEquals(63, grid.cellsAcross)
+    assertEquals(63, grid.cellsDown)
+    assertEquals(0..63, grid.columnsOf(0).xs)
+    assertEquals(62 * 64..3999, grid.columnsOf(62).xs)
+  }
+
+  @Test
+  fun `every chunk column lies in the cell that lists it`() {
+    for (cell in listOf(0, 1, 62, 63, grid.cellCount - 1)) {
+      val columns = grid.columnsOf(cell)
+
+      for (x in listOf(columns.xs.first, columns.xs.last)) {
+        for (y in listOf(columns.ys.first, columns.ys.last)) {
+          assertEquals(cell, grid.cellOfColumn(x, y), "column $x, $y")
+        }
+      }
+    }
+  }
+
+  @Test
+  fun `a place lies in the cell of its chunk`() {
+    val chunk = wrapped.chunkSize.toLong()
+
+    assertEquals(grid.cellOfColumn(63, 0), grid.cellOf(Vec3L(64 * chunk - 1, 5, 0)))
+    assertEquals(grid.cellOfColumn(64, 0), grid.cellOf(Vec3L(64 * chunk, 5, 0)))
   }
 
   @Test
   fun `two places 2 km apart lie in different cells`() {
-    assertNotEquals(grid.cellOf(Vec3L(100, 100, 0)), grid.cellOf(Vec3L(2_100, 100, 0)))
-    assertNotEquals(grid.cellOf(Vec3L(100, 100, 0)), grid.cellOf(Vec3L(100, 2_100, 0)))
+    assertNotEquals(grid.cellOf(Vec3L(100, 100, 0)), grid.cellOf(Vec3L(2_200, 100, 0)))
+    assertNotEquals(grid.cellOf(Vec3L(100, 100, 0)), grid.cellOf(Vec3L(100, 2_200, 0)))
   }
 
   @Test
