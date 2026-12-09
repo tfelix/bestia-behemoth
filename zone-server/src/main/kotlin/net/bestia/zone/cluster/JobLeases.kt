@@ -11,7 +11,7 @@ fun interface JobLeases {
 
     /**
      * Acting on a date that has passed: an auction that ran out, a parcel that arrived, a posting past its
-     * deadline. Twice at once would pay out or send back twice.
+     * deadline, an etching whose time is up. Twice at once would pay out, send back or roll twice.
      */
     const val DUE_DATES = "due-dates"
 
