@@ -1,9 +1,9 @@
 extends Node
 
-## Plays the intro's first minute without a player and quits with exit code 0 or 1: the part of the intro that the
-## xunit tests cannot reach, because it is GDScript running in the engine. Started by `--intro --smoke`;
+## Plays the intro so far without a player and quits with exit code 0 or 1: the part of the intro that the xunit
+## tests cannot reach, because it is GDScript running in the engine. Started by `--intro --smoke`;
 ## `--shot=<file.png>` also saves what the screen shows once the world has loaded, `<file>-overview.png` from above the
-## whole map, and `<file>-edge.png` at the foot of the cliff.
+## whole map, `<file>-house.png` with the chest open, and `<file>-edge.png` at the foot of the cliff.
 
 const _LOAD_TIMEOUT_SEC := 60.0
 const _WALK_SLACK_SEC := 2.0
@@ -12,13 +12,19 @@ const _TILES_PER_SECOND := 4.0
 ## How far a walk may move away from its goal in one go before it counts as snapped back, in tiles.
 const _SNAP_TILES := 0.6
 
-## In the home, east of where the master starts.
-const _OPEN_TILE := Vector2i(216, 210)
+## IntroBags: the hatchet and the jerkin in the chest, and the apple, by player item id.
+const _CHEST_ITEMS := [102, 103]
+const _APPLE_ITEM := 101
+
+## Just outside the house's door, which is open once the chest is empty and the apple eaten.
+const _OUTSIDE_THE_DOOR := Vector2i(206, 208)
+## In the home, west of the house.
+const _OPEN_TILE := Vector2i(180, 210)
 ## In the cliff north of the home.
-const _CLIFF_TILE := Vector2i(206, 172)
+const _CLIFF_TILE := Vector2i(180, 172)
 ## Where the walk towards the cliff has to stop: the home's northern edge, give or take how far the cliff's foot
 ## strays from it.
-const _CLIFF_FOOT_TILE := Vector2i(206, 192)
+const _CLIFF_FOOT_TILE := Vector2i(180, 192)
 const _CLIFF_FOOT_STRAY := 3
 
 ## IntroMap.TilesAcross: the overview looks down on its middle and takes all of it in.
@@ -45,11 +51,30 @@ func _run() -> void:
 	if not shot.is_empty():
 		await _save_overview(shot.get_basename() + "-overview.png")
 
+	await _play_the_house(shot.get_basename() + "-house.png" if not shot.is_empty() else "")
+	await _walk_to(_OUTSIDE_THE_DOOR, _OUTSIDE_THE_DOOR)
 	await _walk_to(_OPEN_TILE, _OPEN_TILE)
 	await _walk_to(_CLIFF_TILE, _CLIFF_FOOT_TILE, _CLIFF_FOOT_STRAY)
 	await _save_shot(shot.get_basename() + "-edge.png" if not shot.is_empty() else "")
 	await _leave_through_the_escape_menu()
 	_finish()
+
+
+## Empties the chest and eats the apple, as the player would by clicking, which opens the door.
+func _play_the_house(shot: String) -> void:
+	var intro: RefCounted = ConnectionManager.intro_connector
+	var master_id := EntityManager.get_instance().get_owned_master_entity_id()
+
+	ConnectionManager.interact_entity(intro.ChestEntityId)
+	await _settle(0.5)
+	for item: int in _CHEST_ITEMS:
+		ConnectionManager.transfer_item(intro.ChestEntityId, master_id, item, 1)
+	await _save_shot(shot)
+
+	ConnectionManager.loot_item(intro.AppleEntityId)
+	await _settle(0.3)
+	ConnectionManager.use_item(_APPLE_ITEM)
+	await _settle(1.0)
 
 
 func _world_loaded() -> bool:
