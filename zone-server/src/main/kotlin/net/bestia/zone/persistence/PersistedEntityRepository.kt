@@ -1,5 +1,6 @@
 package net.bestia.zone.persistence
 
+import net.bestia.zone.geometry.CellSet
 import org.springframework.data.jpa.repository.EntityGraph
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.stereotype.Repository
@@ -11,9 +12,20 @@ interface PersistedEntityRepository : JpaRepository<PersistedEntity, Long> {
   @EntityGraph(attributePaths = ["components"])
   fun findAllByKind(kind: String): List<PersistedEntity>
 
+  @EntityGraph(attributePaths = ["components"])
+  fun findAllByKindAndCellIn(kind: String, cells: Collection<Int>): List<PersistedEntity>
+
   /** Existing rows for the given live entity ids, used to upsert during a sync cycle. */
   @EntityGraph(attributePaths = ["components"])
   fun findAllByEntityIdIn(entityIds: Collection<Long>): List<PersistedEntity>
+}
+
+/** The rows of a kind that [cells] asks for. */
+fun PersistedEntityRepository.findAllByKindWithin(kind: String, cells: CellSet): List<PersistedEntity> {
+  return when (cells) {
+    CellSet.All -> findAllByKind(kind)
+    is CellSet.Of -> findAllByKindAndCellIn(kind, cells.cells)
+  }
 }
 
 /**

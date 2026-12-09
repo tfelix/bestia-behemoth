@@ -1,5 +1,6 @@
 package net.bestia.zone.script.persistence
 
+import net.bestia.zone.geometry.CellSet
 import net.bestia.zone.ecs.core.SnowflakeEntityIdGenerator
 import net.bestia.zone.ecs.core.EcsWorld
 import net.bestia.zone.ecs.core.World
@@ -50,7 +51,7 @@ class ScriptEntityPersisterTest {
     assertTrue(homes.isNotEmpty(), "no settlement spawn point candidates were computed")
 
     val firstBoot = newWorld()
-    scriptEntityPersister.loadAll(firstBoot)
+    scriptEntityPersister.load(firstBoot, CellSet.All)
 
     val rowsAfterFirstBoot = persistedEntityRepository.findAllByKind(ScriptComponent.KIND)
     assertEquals(homes.size, rowsAfterFirstBoot.size)
@@ -62,7 +63,7 @@ class ScriptEntityPersisterTest {
 
     // Simulate a restart: a fresh world, loadAll called again.
     val secondBoot = newWorld()
-    scriptEntityPersister.loadAll(secondBoot)
+    scriptEntityPersister.load(secondBoot, CellSet.All)
 
     val rowsAfterSecondBoot = persistedEntityRepository.findAllByKind(ScriptComponent.KIND)
     assertEquals(
@@ -77,22 +78,22 @@ class ScriptEntityPersisterTest {
 
   @Test
   fun `a ward stone destroyed for good is not raised again`() {
-    scriptEntityPersister.loadAll(newWorld())
+    scriptEntityPersister.load(newWorld(), CellSet.All)
 
     // What DeathSystem's deletion queue does to the row of a stone that died.
     persistedEntityRepository.deleteAllByKind(ScriptComponent.KIND)
-    scriptEntityPersister.loadAll(newWorld())
+    scriptEntityPersister.load(newWorld(), CellSet.All)
 
     assertTrue(persistedEntityRepository.findAllByKind(ScriptComponent.KIND).isEmpty())
   }
 
   @Test
   fun `stones standing on points that are not flagged yet are not doubled`() {
-    scriptEntityPersister.loadAll(newWorld())
+    scriptEntityPersister.load(newWorld(), CellSet.All)
     val stonesBefore = persistedEntityRepository.findAllByKind(ScriptComponent.KIND).map { it.entityId }.toSet()
 
     masterSpawnPointRepository.saveAll(masterSpawnPointService.ensureComputed().onEach { it.wardRaised = false })
-    scriptEntityPersister.loadAll(newWorld())
+    scriptEntityPersister.load(newWorld(), CellSet.All)
 
     assertEquals(stonesBefore, persistedEntityRepository.findAllByKind(ScriptComponent.KIND).map { it.entityId }.toSet())
     val homes = masterSpawnPointService.ensureComputed()

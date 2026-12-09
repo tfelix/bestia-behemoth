@@ -1,5 +1,6 @@
 package net.bestia.zone.persistence
 
+import net.bestia.zone.geometry.CellSet
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry
 import io.mockk.every
 import io.mockk.mockk
@@ -59,7 +60,7 @@ class EntityWriteBehindTest {
       written.add(snapshots)
     }
 
-    override fun loadAll(world: World) = Unit
+    override fun load(world: World, cells: CellSet) = Unit
   }
 
   private val statusEffects = mockk<EntitySidecar>(relaxed = true).also {

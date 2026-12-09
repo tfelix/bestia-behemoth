@@ -1,5 +1,6 @@
 package net.bestia.zone.spawn.ecs
 
+import net.bestia.zone.geometry.CellSet
 import io.mockk.mockk
 import net.bestia.zone.spawn.BestiaEntitySpawner
 import net.bestia.zone.entity.ecs.EntityVisual
@@ -68,7 +69,7 @@ class DenPackRestoreTest {
 
     val restarted = newWorld()
     val den = placeDen(restarted, identity)
-    mobEntityPersister.loadAll(restarted)
+    mobEntityPersister.load(restarted, CellSet.All)
     val result = service.restore(restarted)
 
     assertTrue(restarted.isAlive(creatureId), "the creature did not survive the restart")
@@ -86,7 +87,7 @@ class DenPackRestoreTest {
 
     val restarted = newWorld()
     val den = placeDen(restarted, identity, pack = 3)
-    mobEntityPersister.loadAll(restarted)
+    mobEntityPersister.load(restarted, CellSet.All)
     service.restore(restarted)
 
     assertEquals(pack.toSet(), den.spawnedEntities)
@@ -96,7 +97,7 @@ class DenPackRestoreTest {
     // as uneventful as the first, or the inflation is merely slower.
     val secondRestart = newWorld()
     val secondDen = placeDen(secondRestart, identity, pack = 3)
-    mobEntityPersister.loadAll(secondRestart)
+    mobEntityPersister.load(secondRestart, CellSet.All)
     service.restore(secondRestart)
 
     assertEquals(3, secondDen.spawnedEntities.size)
@@ -112,7 +113,7 @@ class DenPackRestoreTest {
 
     val restarted = newWorld()
     val den = placeDen(restarted, identity)
-    mobEntityPersister.loadAll(restarted)
+    mobEntityPersister.load(restarted, CellSet.All)
     service.restore(restarted)
     val second = service.restore(restarted)
 
@@ -129,7 +130,7 @@ class DenPackRestoreTest {
 
     val restarted = newWorld()
     placeDen(restarted, identity(featureId = 99L))
-    mobEntityPersister.loadAll(restarted)
+    mobEntityPersister.load(restarted, CellSet.All)
     val result = service.restore(restarted)
 
     assertFalse(restarted.isAlive(creatureId), "an orphan was left alive in the world")
@@ -145,7 +146,7 @@ class DenPackRestoreTest {
 
     val restarted = newWorld()
     val den = placeDen(restarted, DenIdentity(featureId = 7L, worldId = 2L, worldVersion = 100L))
-    mobEntityPersister.loadAll(restarted)
+    mobEntityPersister.load(restarted, CellSet.All)
     val result = service.restore(restarted)
 
     assertFalse(restarted.isAlive(creatureId))
@@ -159,7 +160,7 @@ class DenPackRestoreTest {
 
     val restarted = newWorld()
     placeDen(restarted, DenIdentity(featureId = 7L, worldId = 1L, worldVersion = 200L))
-    mobEntityPersister.loadAll(restarted)
+    mobEntityPersister.load(restarted, CellSet.All)
     val result = service.restore(restarted)
 
     assertFalse(restarted.isAlive(creatureId))
@@ -176,7 +177,7 @@ class DenPackRestoreTest {
 
     val restarted = newWorld()
     val den = placeDen(restarted, identity(featureId = 7L))
-    mobEntityPersister.loadAll(restarted)
+    mobEntityPersister.load(restarted, CellSet.All)
     val result = service.restore(restarted)
 
     assertTrue(restarted.isAlive(creatureId), "a den-less mob was destroyed by the den restore")
@@ -195,7 +196,7 @@ class DenPackRestoreTest {
 
     val restarted = newWorld()
     val den = placeDen(restarted, identity, pack = 2)
-    mobEntityPersister.loadAll(restarted)
+    mobEntityPersister.load(restarted, CellSet.All)
     val result = service.restore(restarted)
 
     assertEquals(2, den.spawnedEntities.size)

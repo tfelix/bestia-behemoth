@@ -2,6 +2,7 @@ package net.bestia.zone.persistence
 
 import net.bestia.zone.ecs.core.ComponentClassSet
 import net.bestia.zone.ecs.core.World
+import net.bestia.zone.geometry.CellSet
 import net.bestia.zone.util.EntityId
 
 /**
@@ -35,7 +36,7 @@ interface EntitySnapshot {
  * - [supports] and [snapshot] are always invoked while the caller holds the world
  *   lock (inside a `world.read {}` block or on the tick thread). They must only read
  *   component state and must not perform any I/O.
- * - [persist] and [loadAll] run off the tick thread and may hit the database.
+ * - [persist] and [load] run off the tick thread and may hit the database.
  *
  * Reconstruction reuses the existing entity spawners and re-derives static stats from
  * templates, so a snapshot only needs to carry mutable state (position, current HP, ...).
@@ -59,6 +60,6 @@ interface EntityPersister {
   /** Persists a batch of snapshots produced by this persister. Runs off the tick thread. */
   fun persist(snapshots: List<EntitySnapshot>)
 
-  /** Rehydrates all persisted entities of this kind into [world]. Runs at startup, before the socket opens. */
-  fun loadAll(world: World)
+  /** Rehydrates the persisted entities of this kind that were saved in [cells] into [world]. */
+  fun load(world: World, cells: CellSet)
 }

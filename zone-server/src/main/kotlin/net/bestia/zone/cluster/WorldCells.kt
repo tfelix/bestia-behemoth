@@ -1,0 +1,18 @@
+package net.bestia.zone.cluster
+
+import net.bestia.zone.geometry.Vec3L
+import net.bestia.zone.world.WorldService
+import org.springframework.stereotype.Component
+
+/** The cell grid of the loaded world. Usable once the world is loaded. */
+@Component
+class WorldCells(
+  private val worldService: WorldService,
+) {
+
+  private val grid by lazy { CellGrid(worldService.config) }
+
+  fun of(position: Vec3L): Int {
+    return grid.cellOf(position)
+  }
+}
