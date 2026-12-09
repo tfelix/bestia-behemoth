@@ -26,6 +26,7 @@ cargo build --target wasm32-unknown-unknown
 | `src/state.rs`, `action.rs` | The public state of a match and the moves of a master |
 | `src/card.rs`, `element.rs`, `rules.rs` | The card language and a rule set read from JSON |
 | `src/commit/` | Shuffle, Merkle commitment of a deck order, hash chain |
+| `src/transcript/` | Signed messages of a match, the log both masters keep, the referee's `judge` |
 | `rules/first-hunt.json` | The first card set |
 | `vectors/first-match.json` | A recorded match: actions and the state hash after each one |
 
@@ -40,6 +41,29 @@ plays it from a deck position. This is why both masters can run the same `step`.
 3. After the match both reveal their secret, and `is_honest_shuffle` checks the committed root.
 
 `tests/first_hunt.rs` plays a whole match this way.
+
+## The signed log
+
+Every message is an `Entry`: signed with Ed25519 and holding the hash of the entry before it. The
+first entry holds the hash of the `MatchSetup`. Both masters add each entry to their own `MatchLog`
+with `append`, which checks the link, the signature and the content.
+
+| Stage | Message, first seat then second |
+|---|---|
+| Commit | `Commit`: commitments to the deck list, the secret and the public value |
+| Reveal | `RevealPublic`: the public value, after the beacon round |
+| Root | `DeckRoot`: the Merkle root of the shuffled deck |
+| Play | `Move`: an action, with the card proof if it plays a card from the hand |
+| Close | `Close`: the secret and the deck list, which prove the shuffle |
+
+A referee gets the entries and calls `judge`. There are four answers:
+
+- `Finished`: the match has a result and both masters closed honestly.
+- `Cheated`: a signed entry breaks the rules. That entry is the proof against its signer.
+- `Waiting`: the entries are fine and stop early. The named master must send, or loses on time.
+- `NotEvidence`: an entry is not signed by its seat or does not link. It proves nothing.
+
+`tests/transcript.rs` shows each case.
 
 ## Cards
 
@@ -67,7 +91,9 @@ BLESS=1 cargo test --test first_hunt
 
 ## Not built yet
 
-- Signed messages, the transcript and the timeout rule.
+- The referee itself: a clock for `Waiting`, and a time window in which the other master can hand
+  in a longer log. A master who signs two different entries after the same entry is not caught yet.
+- The check that a master owns the cards of the deck, and that the beacon value is the real one.
 - Shuffling during a match, and random events with the hash chain. The functions exist, the kernel
   has no effect that uses them.
 - A mulligan, relics and lasting spells, activated abilities.

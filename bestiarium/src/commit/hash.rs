@@ -17,6 +17,11 @@ pub fn commitment(value: &[u8], salt: &Digest) -> Digest {
     tagged("bestiarium/commitment", &[value, salt])
 }
 
+/// A commitment to a value that is random itself and so needs no salt.
+pub fn seal(random_value: &Digest) -> Digest {
+    tagged("bestiarium/seal", &[random_value])
+}
+
 /// The value a master commits to for `length` random events. The master then reveals the links
 /// backwards, one per event, and each is checked with [`is_next_chain_link`].
 pub fn hash_chain_end(start: &Digest, length: u32) -> Digest {

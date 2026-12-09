@@ -6,6 +6,7 @@ mod hash;
 mod merkle;
 mod shuffle;
 
-pub use deck::{CardReveal, ShuffledDeck, is_honest_shuffle};
-pub use hash::{Digest, commitment, hash_chain_end, is_next_chain_link};
+pub use deck::{CardReveal, ShuffledDeck, deck_list_commitment, is_honest_shuffle};
+pub(crate) use hash::tagged;
+pub use hash::{Digest, commitment, hash_chain_end, is_next_chain_link, seal};
 pub use shuffle::{shuffle, shuffle_seed};
