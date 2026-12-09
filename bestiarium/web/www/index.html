@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bestiarium demo</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Bestiarium</h1>
+      <label>You <select id="deck-human"></select></label>
+      <label>Opponent <select id="deck-bot"></select></label>
+      <button id="new-game">New game</button>
+      <label class="check"><input type="checkbox" id="auto-pass" checked /> Pass for me when I can do nothing</label>
+      <span id="rules-hash" title="SHA-256 of the rules file"></span>
+    </header>
+
+    <main>
+      <section id="table">
+        <div class="master" id="master-bot"></div>
+        <div class="row" id="field-bot-wellsprings"></div>
+        <div class="row" id="field-bot-bestias"></div>
+
+        <div id="middle">
+          <ol id="phases"></ol>
+          <div class="row" id="chain"></div>
+        </div>
+
+        <div class="row" id="field-human-bestias"></div>
+        <div class="row" id="field-human-wellsprings"></div>
+        <div class="master" id="master-human"></div>
+
+        <div id="prompt">
+          <span id="prompt-text"></span>
+          <span id="prompt-buttons"></span>
+        </div>
+        <div class="row" id="hand"></div>
+      </section>
+
+      <aside>
+        <h2>Signed log <span id="log-length"></span></h2>
+        <p class="hint">Every line is one message: signed by its master and chained to the line before.</p>
+        <div id="verdict" hidden></div>
+        <ol id="log"></ol>
+      </aside>
+    </main>
+
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
