@@ -17,23 +17,25 @@ class ScheduledJobRulesTest {
 
   /** Jobs nobody has looked at yet for the cluster. The list only shrinks. */
   private val notDecidedYet = setOf(
-    "artificer/altar/BindingJobResolver.kt#resolveDue",
     "companion/PresenceHeartbeat.kt#beat",
     "doomsday/DoomsdayDirector.kt#run",
     "doomsday/WorldEnd.kt#run",
     "doomsday/withering/CorruptionLayerSource.kt#announceChanges",
-    "etching/EtchingJobResolver.kt#resolveDue",
     "faction/advantage/FactionAdvantages.kt#refreshScheduled",
     "faction/covenant/CovenantJob.kt#run",
     "faction/influence/FactionInfluence.kt#refreshScheduled",
     "guild/GuildExpLedger.kt#flush",
     "questgen/ecs/VengeanceShades.kt#walk",
     "questgen/offer/QuestDirector.kt#run",
-    "trade/TradeService.kt#expireUnanswered",
     "worldevent/WorldEventDirector.kt#run",
     "worldevent/alpha/DenHunting.kt#flush",
     "worldevent/gm/GmManaLayer.kt#sendAll",
     "worldevent/rare/RareBestiaHints.kt#hint",
+  )
+
+  /** Jobs every node runs for itself, each with what keeps them apart. */
+  private val perNode = mapOf(
+    "trade/TradeService.kt#expireUnanswered" to "it ends trade requests held in this node's memory",
   )
 
   private val scheduledFunction = Regex("""@Scheduled\([^\n]*\n(?:\s*(?:@|//|/?\*)[^\n]*\n)*\s*fun (\w+)\([^\n]*\n\s*([^\n]*)""")
@@ -42,7 +44,7 @@ class ScheduledJobRulesTest {
   fun `a scheduled job asks a lease before it does anything`() {
     val withoutLease = scheduledJobs().filterNot { it.firstStatement.startsWith("if (!leases.holds(") }.map { it.name }
 
-    assertEquals(notDecidedYet, withoutLease.toSet())
+    assertEquals(notDecidedYet + perNode.keys, withoutLease.toSet())
   }
 
   /** Guards the rule above: a job written in a shape the pattern misses would pass it unseen. */
