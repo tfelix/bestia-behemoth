@@ -1,6 +1,6 @@
 //! What happens when a spell leaves the chain, and what the game cleans up after every action.
 
-use crate::card::{Aim, CardKind, Effect, Keyword, Lasting, Side};
+use crate::card::{Aim, CardKind, Effect, Keyword, Lasting, Side, chosen_aim};
 use crate::rules::RuleSet;
 use crate::state::{FieldId, GameState, Outcome, Reshuffle, Seat, Spell, Target};
 
@@ -22,7 +22,10 @@ impl GameState {
                 self.is_bestia(rules, id) && self.field[&id].master != chooser
             }
             (Aim::Fixture, Target::Fixture(id)) => self.is_fixture(rules, id),
-            (Aim::Spell, Target::Spell(id)) => self.chain.iter().any(|spell| spell.id == id),
+            (Aim::Spell, Target::Spell(id)) => {
+                let is_a_card = |spell: &Spell| spell.id == id && spell.ability.is_none();
+                self.chain.iter().any(is_a_card)
+            }
             _ => false,
         }
     }
@@ -34,14 +37,23 @@ impl GameState {
         let card = rules
             .card(spell.card)
             .expect("only known cards get on the chain");
+        let ability = spell
+            .ability
+            .and_then(|number| card.abilities().get(number as usize));
+        let effects = ability.map_or(card.effects(), |ability| &ability.effects);
+        let aim = chosen_aim(effects);
         // A target can be gone by now: the spell was on the chain while other spells happened.
         let target = spell.target.filter(|&target| {
-            card.chosen_aim()
-                .is_some_and(|aim| self.is_legal_target(rules, spell.master, aim, target))
+            aim.is_some_and(|aim| self.is_legal_target(rules, spell.master, aim, target))
         });
-        let lost_its_target = card.chosen_aim().is_some() && target.is_none();
+        let lost_its_target = aim.is_some() && target.is_none();
 
-        if card.is_bestia() || card.is_fixture() {
+        if ability.is_some() {
+            // The card stays where it is, and the ability happens even if the card is gone.
+            if lost_its_target {
+                return;
+            }
+        } else if card.is_bestia() || card.is_fixture() {
             self.put_on_field(card, spell.master);
         } else {
             self.master_mut(spell.master).grave.push(spell.card);
@@ -50,7 +62,7 @@ impl GameState {
             }
         }
         // An effect that lost its target finds `None` and does nothing.
-        for effect in card.effects() {
+        for effect in effects {
             self.apply(rules, spell.master, effect, target);
         }
     }

@@ -213,7 +213,8 @@ impl Session {
         }
     }
 
-    /// Takes `action` for `seat`. An invoke first channels wellsprings until the card is paid.
+    /// Takes `action` for `seat`. An invoke or an ability first channels wellsprings until it
+    /// is paid.
     fn play(&mut self, seat: Seat, action: Action) -> Result<(), Illegal> {
         while step(rules(), self.state(), seat, &action) == Err(Illegal::CannotPay) {
             let Some(source) = self.wellspring_to_pay(seat, &action) else {
@@ -265,10 +266,16 @@ impl Session {
 
     /// A ready wellspring of `seat`, one of the card's own elements before any other.
     fn wellspring_to_pay(&self, seat: Seat, action: &Action) -> Option<bestiarium::state::FieldId> {
-        let Action::Invoke { card, .. } = action else {
-            return None;
+        let cost = match action {
+            Action::Invoke { card, .. } => &rules().card(*card)?.cost,
+            Action::Activate {
+                source, ability, ..
+            } => {
+                let card = rules().card(self.state().field.get(source)?.card)?;
+                &card.abilities().get(*ability as usize)?.cost
+            }
+            _ => return None,
         };
-        let cost = &rules().card(*card)?.cost;
         let ready = self.state().field.iter().filter_map(|(&id, on_field)| {
             match rules().card(on_field.card)?.kind {
                 CardKind::Wellspring { element }
@@ -343,6 +350,7 @@ impl Session {
                 Action::Channel { source } => format!("channels {}", on_field(*source)),
                 Action::PlayWellspring { card, .. } => format!("plays {}", name(*card)),
                 Action::Discard { card, .. } => format!("discards {}", name(*card)),
+                Action::Activate { source, .. } => format!("uses {}", on_field(*source)),
                 Action::Attack { attackers } => count(attackers.len(), "attack"),
                 Action::Guard { guards } => count(guards.len(), "guard"),
                 Action::Invoke { card, target, .. } => match target {

@@ -1,7 +1,7 @@
 //! The English rules text of a card, built from its data. Every client shows the same words, and
 //! a card cannot say something else than it does.
 
-use crate::card::{Aim, CardDef, CardKind, Effect, Lasting, Side};
+use crate::card::{Ability, Aim, CardDef, CardKind, Effect, Lasting, Side};
 use crate::element::{Element, Mana};
 
 /// Keywords first, then one sentence per effect.
@@ -34,11 +34,25 @@ pub fn rules_text(card: &CardDef) -> String {
         CardKind::Quick { effects } | CardKind::Ritual { effects } => {
             sentences.extend(effects.iter().map(sentence));
         }
-        CardKind::Relic { lasting } | CardKind::Sigil { lasting } => {
+        CardKind::Relic { lasting, .. } | CardKind::Sigil { lasting, .. } => {
             sentences.extend(lasting.iter().map(lasting_sentence));
         }
     }
+    sentences.extend(card.abilities().iter().map(ability_text));
     sentences.join(" ")
+}
+
+/// An ability like "1 fire, Exhaust: 1 damage to any target." What stands before the colon is
+/// paid to use it.
+pub fn ability_text(ability: &Ability) -> String {
+    let cost = Some(cost_text(&ability.cost)).filter(|cost| !cost.is_empty());
+    let exhaust = ability.exhaust.then(|| "Exhaust".to_string());
+    let price: Vec<String> = cost.into_iter().chain(exhaust).collect();
+    let effects: Vec<String> = ability.effects.iter().map(sentence).collect();
+    match price.is_empty() {
+        true => format!("Free: {}", effects.join(" ")),
+        false => format!("{}: {}", price.join(", "), effects.join(" ")),
+    }
 }
 
 /// A cost like "1 fire, 2 any". Normal mana is paid with any element.
