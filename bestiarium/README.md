@@ -161,8 +161,8 @@ the CI workflow builds the module first and fails if it is missing. No built fil
 
 ## The rules of the game
 
-Two masters play against each other. Each brings a deck, and the cards in it are Bestias,
-spells and Wellsprings. This is what the engine plays today.
+Two masters play against each other. Each brings a deck, and the cards in it are Wellsprings,
+Bestias, spells, Relics and Sigils. This is what the engine plays today.
 
 ### Terms
 
@@ -178,12 +178,16 @@ The game follows the usual shape of a trading card game. The words are our own.
 | Bestia | Card that stays on the field, attacks and guards | Creature |
 | Quick | Spell that can be invoked at any time with the initiative | Instant |
 | Ritual | Spell for the own main phase | Sorcery |
+| Relic | Object that stays on the field and does not fight | Artifact |
+| Sigil | Spell that stays on the field | Enchantment |
+| Ability | What a card on the field does when its master pays for it | Activated ability |
 | Invoke | Pay for a card and put it on the chain | Cast |
 | Deck, Hand, Field, Grave | The zones of a card | Library, Hand, Battlefield, Graveyard |
 | Chain | Invoked cards wait here. The last one in happens first | Stack |
 | Initiative | The right to act. Two passes in a row move the game on | Priority |
 | Dispel | Remove a spell from the chain | Counter |
 | Drowsy | A Bestia cannot attack in the turn it entered the field | Summoning sickness |
+| Mulligan | Shuffle the start hand back and draw one card fewer | Mulligan |
 
 ### How to win
 
@@ -197,6 +201,13 @@ any time.
 - At most 4 copies of a card. Wellsprings have no limit.
 - Both masters start with 7 cards in the hand. The master who begins draws no card in the first
   turn.
+
+### The mulligan
+
+Before the first turn each master looks at the start hand, the master who begins first. A master
+keeps the hand, or shuffles it into the deck and draws one card fewer. This can be repeated down
+to a hand of one card. The signed log proves the new order like any other shuffle during the
+match.
 
 ### Mana
 
@@ -216,7 +227,7 @@ ends. A master plays one Wellspring per turn, and it costs nothing.
 | Second Main | Like First Main |
 | Dusk | The master discards down to 7 cards. Then damage heals and "this turn" effects end |
 
-### The four kinds of cards
+### The six kinds of cards
 
 | Kind | When it is played | What it does |
 |---|---|---|
@@ -224,6 +235,35 @@ ends. A master plays one Wellspring per turn, and it costs nothing.
 | Bestia | Own main phase, empty chain | Stays on the field, attacks and guards |
 | Ritual | Own main phase, empty chain | Its effects happen, then it goes to the grave |
 | Quick | Whenever the master has the initiative | Like a Ritual, also in the other master's turn |
+| Relic | Own main phase, empty chain | Stays on the field. Does not attack or guard |
+| Sigil | Own main phase, empty chain | Like a Relic |
+
+A Relic and a Sigil follow the same rules. The difference is in the set: a Relic costs mana of any
+element, so every deck can play it. A Sigil costs mana of its element. Damage and spells that aim
+at a Bestia cannot hit them. Only a card that names "a Relic or Sigil" removes them.
+
+### Lasting effects
+
+A Relic or Sigil can change the Bestias for as long as it is on the field.
+
+| Lasting effect | What it does |
+|---|---|
+| Your / Enemy / All Bestias get +A/+H | Changes attack and health. A Bestia with no health left dies |
+| Your / Enemy / All Bestias have a keyword | The keyword counts as if it stood on the card |
+
+"Your" and "Enemy" are seen from the master of the Relic or Sigil. The effect ends at once when
+the card leaves the field.
+
+### Abilities
+
+A Bestia, Relic or Sigil can have abilities. The card text names the price before a colon, for
+example `1 fire, Exhaust: 1 damage to any target.`
+
+- A master uses an ability whenever a Quick could be invoked, also in the other master's turn.
+- The price is mana, exhausting the card, or both. An ability that exhausts its card works once
+  per turn, and a drowsy Bestia cannot use it. A Relic or Sigil is never drowsy.
+- The ability waits on the chain like a spell, and the other master can answer.
+- A Dispel cannot stop an ability. It also happens if its card leaves the field first.
 
 ### Initiative and the chain
 
@@ -270,7 +310,7 @@ A Bestia dies when its damage reaches its health. Damage stays until Dusk.
 | Gain *N* health | The card's master gains health, also above 20 |
 | Draw | The card's master draws cards |
 | Give ... +A/+H this turn | Changes attack and health of a Bestia until Dusk. A minus can kill it |
-| Destroy | The Bestia goes to the grave, whatever its health |
+| Destroy | The Bestia, Relic or Sigil goes to the grave, whatever its health |
 | Exhaust | The Bestia becomes exhausted: it cannot attack or guard until its master's next Dawn |
 | Dispel | A spell on the chain goes to the grave and never happens |
 | Shuffle your grave into your deck | See "Shuffling during the match" |
@@ -287,6 +327,15 @@ mana of any element.
 
 <!-- cards:begin -->
 
+### No element
+
+| Id | Card | Kind | Cost | Attack / Health | Text |
+|---|---|---|---|---|---|
+| 61 | Hunter's Horn | Relic | 2 any |  | Your Bestias get +1/+0. |
+| 62 | Whetstone | Relic | 1 any |  | 1 any, Exhaust: Give a Bestia +2/+0 this turn. |
+| 63 | Ember Idol | Relic | 3 any |  | 2 any, Exhaust: 1 damage to any target. |
+| 64 | Shatter | Quick | 2 any |  | Destroy a Relic or Sigil. |
+
 ### Water
 
 | Id | Card | Kind | Cost | Attack / Health | Text |
@@ -302,6 +351,8 @@ mana of any element.
 | 23 | Still Water | Quick | 2 water |  | Dispel a spell on the chain. |
 | 24 | Tide Reading | Ritual | 1 water, 2 any |  | Draw 2 cards. |
 | 25 | Frost Grip | Quick | 1 water |  | Exhaust a Bestia. |
+| 65 | Tidewatch | Sigil | 1 water, 2 any |  | 1 water, 1 any, Exhaust: Draw a card. |
+| 72 | Springkeeper | Bestia | 1 water, 1 any | 1 / 3 | 1 water, Exhaust: Exhaust a Bestia. |
 
 ### Earth
 
@@ -318,6 +369,7 @@ mana of any element.
 | 33 | Behemoth | Bestia | 2 earth, 5 any | 7 / 7 | Overrun. |
 | 34 | Rootsurge | Quick | 1 earth |  | Give a Bestia +3/+3 this turn. |
 | 60 | Turning Season | Ritual | 1 earth |  | Shuffle your grave into your deck. Draw a card. |
+| 66 | Deep Roots | Sigil | 1 earth, 1 any |  | Your Bestias get +0/+1. |
 
 ### Fire
 
@@ -333,6 +385,8 @@ mana of any element.
 | 13 | Magma Titan | Bestia | 2 fire, 4 any | 6 / 6 | Overrun. |
 | 14 | Cinder Bolt | Quick | 1 fire |  | 2 damage to any target. |
 | 15 | Eruption | Ritual | 1 fire, 2 any |  | 5 damage to any target. |
+| 67 | Kindled Fury | Sigil | 1 fire, 1 any |  | Your Bestias have Eager. |
+| 71 | Emberspitter | Bestia | 1 fire, 1 any | 1 / 2 | Exhaust: 1 damage to any target. |
 
 ### Wind
 
@@ -348,6 +402,7 @@ mana of any element.
 | 41 | Stormcaller Roc | Bestia | 2 wind, 4 any | 5 / 5 | Soaring. |
 | 42 | Sudden Gust | Quick | 1 wind |  | Exhaust a Bestia. |
 | 43 | Tailwind | Quick | 1 wind |  | Give a Bestia +2/+0 this turn. Draw a card. |
+| 68 | High Winds | Sigil | 2 wind, 2 any |  | Your Bestias have Soaring. |
 
 ### Holy
 
@@ -362,6 +417,8 @@ mana of any element.
 | 49 | Morning Prayer | Ritual | 1 holy, 1 any |  | Gain 5 health. |
 | 50 | Shielding Light | Quick | 1 holy |  | Give a Bestia +0/+4 this turn. |
 | 51 | Sunlance | Quick | 1 holy, 1 any |  | 3 damage to a Bestia. |
+| 69 | Sacred Ground | Sigil | 1 holy, 1 any |  | Your Bestias have Watchful. |
+| 73 | Shrine Tender | Bestia | 1 holy, 1 any | 1 / 2 | Exhaust: Gain 1 health. |
 
 ### Shadow
 
@@ -376,13 +433,15 @@ mana of any element.
 | 57 | Blood Tithe | Ritual | 1 shadow, 1 any |  | 2 damage to the enemy master. Gain 2 health. |
 | 58 | Wither | Quick | 1 shadow |  | Give a Bestia -2/-2 this turn. |
 | 59 | Dark Bargain | Ritual | 1 shadow |  | Draw 2 cards. 2 damage to you. |
+| 70 | Creeping Dread | Sigil | 2 shadow, 2 any |  | Enemy Bestias get -1/-1. |
 
 <!-- cards:end -->
 
 ## The card format
 
 A card is data. The effects come from a fixed list: `damage`, `gain_health`, `draw`, `pump`,
-`destroy`, `exhaust`, `dispel`, `reshuffle_grave`.
+`destroy`, `exhaust`, `dispel`, `reshuffle_grave`. The lasting effects of a Relic or Sigil are
+`boost` and `grant`. An ability has a `cost`, an `exhaust` flag and `effects`.
 
 ```json
 {"id": 8, "name": "Sulphur Imp", "kind": "bestia", "cost": {"fire": 1}, "attack": 1, "health": 1,
@@ -399,7 +458,10 @@ BLESS=1 cargo test --test first_hunt --test transcript --test readme
 ## Kept simple on purpose
 
 - A card has at most one chosen target. The target of a `played` effect is chosen when the Bestia
-  is invoked, and a `died` effect has no chosen target. So nothing but invoked cards is on the chain.
+  is invoked, and a `died` effect has no chosen target. So only invoked cards and abilities are on
+  the chain.
+- A lasting effect only changes Bestias: their numbers or their keywords. It cannot change costs,
+  the rules of a turn or the masters.
 - Several guards share the attacker's damage in the order the defender named them.
 - There is no window to act between the damage of the clash and the Second Main phase.
 
@@ -408,7 +470,6 @@ BLESS=1 cargo test --test first_hunt --test transcript --test readme
 - A referee for masters who play without a server between them: they would hand in their logs
   afterwards, and the other master needs a time window to answer with a longer one.
 - The check that a master owns the cards of the deck, and that the beacon value is the real one.
-- A mulligan, relics and lasting spells, activated abilities.
 - The game server's side: `:bestiarium-jvm` can run the referee, but no server uses it yet. There
   are no card game messages, and the built module is not shipped with a server.
 - A binding for Godot.
