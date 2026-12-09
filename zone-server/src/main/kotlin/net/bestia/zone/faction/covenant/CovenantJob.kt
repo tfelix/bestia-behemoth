@@ -2,6 +2,7 @@ package net.bestia.zone.faction.covenant
 
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.config.BootCompletion
+import net.bestia.zone.cluster.JobLeases
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.faction.FactionConfig
 import net.bestia.zone.faction.deed.CovenantWeeks
@@ -28,13 +29,15 @@ class CovenantJob(
   private val tallies: DeedTallies,
   private val world: WorldView,
   private val config: FactionConfig,
+  private val leases: JobLeases = JobLeases.ALL_HELD,
 ) {
 
   @Scheduled(fixedDelay = RUN_EVERY_MS, initialDelay = FIRST_RUN_MS)
   fun run() {
-    if (boot.isComplete) {
-      scoreDue()
-    }
+    if (!boot.isComplete) return
+
+    // A week is scored once. Every node reads the result, as each keeps the standing in its own memory.
+    if (leases.holds(JobLeases.DUE_DATES)) scoreDue() else standing.refresh(weeks.current())
   }
 
   @Synchronized
