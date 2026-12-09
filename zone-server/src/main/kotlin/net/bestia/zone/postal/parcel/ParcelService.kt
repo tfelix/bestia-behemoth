@@ -4,6 +4,7 @@ import net.bestia.bnet.proto.OperationErrorProto.OpError
 import net.bestia.zone.account.persistence.Master
 import net.bestia.zone.account.persistence.MasterRepository
 import net.bestia.zone.account.persistence.findByIdOrThrow
+import net.bestia.zone.cluster.JobLeases
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.economy.CommodityItems
 import net.bestia.zone.economy.WorldReserve
@@ -47,6 +48,7 @@ class ParcelService(
   private val events: ApplicationEventPublisher,
   private val transactions: TransactionTemplate,
   private val clock: Clock = Clock.systemUTC(),
+  private val leases: JobLeases = JobLeases.ALL_HELD,
 ) {
 
   /**
@@ -308,6 +310,8 @@ class ParcelService(
   /** Tells each recipient once that a parcel waits for them. */
   @Scheduled(fixedDelay = 60_000L)
   fun announceArrivals() {
+    if (!leases.holds(JobLeases.DUE_DATES)) return
+
     val arrived = transactions.execute {
       parcels.findByAnnouncedFalseAndLatestArrivalLessThanEqual(clock.instant()).map { parcel ->
         parcel.announced = true
@@ -326,6 +330,8 @@ class ParcelService(
    */
   @Scheduled(fixedDelay = 60 * 60 * 1000L)
   fun expireUncollected() {
+    if (!leases.holds(JobLeases.DUE_DATES)) return
+
     val due = transactions.execute {
       parcels.findBySackInstanceIdIsNullAndLatestArrivalLessThan(clock.instant().minus(KEPT_FOR)).map { it.id }
     }.orEmpty()
