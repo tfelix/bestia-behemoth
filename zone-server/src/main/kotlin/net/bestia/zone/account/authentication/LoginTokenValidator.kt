@@ -1,9 +1,11 @@
 package net.bestia.zone.account.authentication
 
+import io.github.oshai.kotlinlogging.KotlinLogging
 import io.jsonwebtoken.Jwts
 import io.jsonwebtoken.security.Keys
 import net.bestia.account.Authority
 import net.bestia.account.Role
+import net.bestia.bus.UsedLoginTokens
 import net.bestia.zone.config.ZoneConfig
 import org.springframework.stereotype.Component
 import java.nio.charset.StandardCharsets
@@ -12,7 +14,9 @@ import javax.crypto.SecretKey
 
 @Component
 class LoginTokenValidator(
-  config: ZoneConfig
+  config: ZoneConfig,
+  /** Absent when the zone runs without the bus. */
+  private val usedOnAnyNode: UsedLoginTokens? = null,
 ) {
 
   // HMAC with the secret login-server signs with, for now. It moves to an asymmetric key pair before production,
@@ -22,7 +26,7 @@ class LoginTokenValidator(
   )
 
   /** A token is good for exactly one handshake, so a sniffed token cannot take over the session. */
-  private val usedTokenIds = SingleUseTokenIds()
+  private val usedOnThisNode = SingleUseTokenIds()
 
   data class LoginTokenClaims(
     val accountId: Long,
@@ -60,7 +64,7 @@ class LoginTokenValidator(
       val tokenId = claims.id ?: throw JwtLoginException("Missing token id", reason = AuthMetrics.Refusal.BAD_CLAIMS)
       val expiresAt = claims.expiration ?: throw JwtLoginException("Missing expiry", reason = AuthMetrics.Refusal.BAD_CLAIMS)
       val issuedAt = claims.issuedAt ?: throw JwtLoginException("Missing issue time", reason = AuthMetrics.Refusal.BAD_CLAIMS)
-      if (!usedTokenIds.acceptOnce(tokenId, expiresAt)) {
+      if (!isFirstUse(tokenId, expiresAt)) {
         throw JwtLoginException("Token already used", reason = AuthMetrics.Refusal.TOKEN_REUSED)
       }
 
@@ -75,5 +79,26 @@ class LoginTokenValidator(
     } catch (e: Exception) {
       throw JwtLoginException("Token validation failed: ${e.message}")
     }
+  }
+
+  /**
+   * Asks this node first, then every node. The bus is not needed to play, so while it is away a token is still
+   * good once per node.
+   */
+  private fun isFirstUse(tokenId: String, expiresAt: Date): Boolean {
+    if (!usedOnThisNode.acceptOnce(tokenId, expiresAt)) return false
+    val everyNode = usedOnAnyNode ?: return true
+
+    val secondsLeft = (expiresAt.time - System.currentTimeMillis()) / 1000 + 1
+    return try {
+      everyNode.claim(tokenId, secondsLeft.coerceAtLeast(1))
+    } catch (e: Exception) {
+      LOG.warn { "Could not ask the bus whether a login token was used on another node: ${e.message}" }
+      true
+    }
+  }
+
+  private companion object {
+    val LOG = KotlinLogging.logger { }
   }
 }
