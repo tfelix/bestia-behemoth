@@ -42,7 +42,6 @@ class WorldInfoSenderTest {
     workers = ChunkWorkers(java.util.concurrent.Executor { it.run() }),
     groundHeight = mockk(relaxed = true),
     carveYield = mockk(relaxed = true),
-    connections = mockk(relaxed = true),
   )
 
   @Test
