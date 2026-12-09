@@ -15,14 +15,10 @@ import kotlin.test.assertEquals
  */
 class ScheduledJobRulesTest {
 
-  /** Jobs nobody has looked at yet for the cluster. The list only shrinks. */
-  private val notDecidedYet = setOf(
-    "doomsday/DoomsdayDirector.kt#run",
-    "doomsday/WorldEnd.kt#run",
-    "questgen/ecs/VengeanceShades.kt#walk",
-    "questgen/offer/QuestDirector.kt#run",
-    "worldevent/WorldEventDirector.kt#run",
-    "worldevent/rare/RareBestiaHints.kt#hint",
+  /** Jobs that need more than a lease. Each runs on every node until its slice is built. */
+  private val needsItsOwnSlice = mapOf(
+    "doomsday/WorldEnd.kt#run" to "every node must warn its players and restart, but the end is recorded once",
+    "questgen/ecs/VengeanceShades.kt#walk" to "the node that owns a field's cell raises its shade, and cells have no owner yet",
   )
 
   /** Jobs every node runs for itself, each with what keeps them apart. */
@@ -43,7 +39,7 @@ class ScheduledJobRulesTest {
   fun `a scheduled job asks a lease or is known to be per node`() {
     val withoutLease = scheduledJobs().filterNot { "leases.holds(" in it.body }.map { it.name }
 
-    assertEquals(notDecidedYet + perNode.keys, withoutLease.toSet())
+    assertEquals(needsItsOwnSlice.keys + perNode.keys, withoutLease.toSet())
   }
 
   /** Guards the rule above: a job written in a shape the pattern misses would pass it unseen. */

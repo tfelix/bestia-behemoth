@@ -1,6 +1,7 @@
 package net.bestia.zone.questgen.offer
 
 import io.github.oshai.kotlinlogging.KotlinLogging
+import net.bestia.zone.cluster.JobLeases
 import net.bestia.zone.entity.observe.WorldTarget
 import net.bestia.zone.quest.QuestService
 import net.bestia.zone.quest.QuestStatus
@@ -21,7 +22,7 @@ import org.springframework.transaction.annotation.Transactional
 
 /**
  * Decides which plans are offered now. A town offers a few quests at a time, by its size, and a plan is only
- * offered while its cause is real. Off the tick; on a cluster a single node holds this job.
+ * offered while its cause is real. Off the tick.
  */
 @Service
 class QuestDirector(
@@ -36,11 +37,18 @@ class QuestDirector(
   private val provinces: TownProvinces,
   private val config: QuestgenConfig,
   private val clock: Clock = Clock.systemUTC(),
+  private val leases: JobLeases = JobLeases.ALL_HELD,
 ) {
 
   @Scheduled(fixedDelay = RUN_EVERY_MS, initialDelay = RUN_EVERY_MS)
   @Transactional
   fun run() {
+    if (!leases.holds(JobLeases.DIRECTING)) {
+      // Every node hands quests out from its own memory, so each reads what the directing node decided.
+      offers.refresh()
+      return
+    }
+
     // A shortage or a new open story can come up at any time, so every round plans what is new first.
     planning.planNewSeeds()
     val expired = planAgainAfterDeadline()
