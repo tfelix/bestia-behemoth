@@ -1,5 +1,6 @@
 package net.bestia.zone.session
 
+import net.bestia.bus.contract.HttpTicket
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
@@ -30,6 +31,15 @@ class HttpTicketServiceTest {
     val ticket = service.ticketFor(ACCOUNT)
 
     assertEquals(ACCOUNT, service.accountFor(ticket))
+  }
+
+  @Test
+  fun `a ticket says which account to ask about, and another account in front does not make it valid`() {
+    val ticket = service.ticketFor(ACCOUNT)
+
+    assertEquals(ACCOUNT, HttpTicket.claimedAccount(ticket))
+    val secret = ticket.substringAfter('.')
+    assertNull(service.accountFor(HttpTicket.of(ACCOUNT + 1, secret)))
   }
 
   @Test
