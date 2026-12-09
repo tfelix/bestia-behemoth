@@ -1,17 +1,20 @@
 package net.bestia.zone.spellbinding
 
+import net.bestia.zone.ecs.core.EntityIdGenerator
+import net.bestia.zone.ecs.core.SnowflakeEntityIdGenerator
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component
 import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.atomic.AtomicLong
 
 /**
  * Every master's bindings, in memory, so the limit and the release menu need no database. The `spell_binding` rows
  * stay the truth: [SpellBindingBootRunner][net.bestia.zone.boot.SpellBindingBootRunner] loads this from them.
  */
 @Component
-class SpellBindingBook {
+class SpellBindingBook(
+  private val ids: EntityIdGenerator = SnowflakeEntityIdGenerator(),
+) {
 
   /** Where one binding waits: a glyph on the ground, or an item instance. */
   data class Entry(
@@ -23,14 +26,9 @@ class SpellBindingBook {
 
   private val byMaster = ConcurrentHashMap<Long, List<Entry>>()
   private val byItem = ConcurrentHashMap<Long, Entry>()
-  private val nextId = AtomicLong(1)
-
-  fun startIdsAfter(maxId: Long) {
-    nextId.set(maxId + 1)
-  }
 
   fun newId(): Long {
-    return nextId.getAndIncrement()
+    return ids.nextId()
   }
 
   /** Oldest first. */

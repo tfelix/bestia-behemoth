@@ -1,5 +1,7 @@
 package net.bestia.zone.trade
 
+import net.bestia.zone.ecs.core.EntityIdGenerator
+import net.bestia.zone.ecs.core.SnowflakeEntityIdGenerator
 import net.bestia.zone.entity.GameMetrics
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.bnet.proto.OperationErrorProto.OpError
@@ -31,7 +33,6 @@ import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Service
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
-import java.util.concurrent.atomic.AtomicLong
 import org.springframework.core.annotation.Order
 import net.bestia.zone.master.bestia.OwnedBestiasPublisher
 import net.bestia.zone.util.PlayerBestiaId
@@ -79,6 +80,7 @@ class TradeService(
   private val ownedBestias: OwnedBestiasPublisher,
   private val metrics: GameMetrics = GameMetrics(),
   private val clock: Clock = Clock.systemUTC(),
+  private val ids: EntityIdGenerator = SnowflakeEntityIdGenerator(),
 ) {
 
   private val sessions = ConcurrentHashMap<Long, TradeSession>()
@@ -89,7 +91,6 @@ class TradeService(
    */
   private val tradeByAccount = ConcurrentHashMap<AccountId, Long>()
 
-  private val nextTradeId = AtomicLong(1L)
 
   // ------------------------------------------------------------------ opening
 
@@ -154,7 +155,7 @@ class TradeService(
       return
     }
 
-    val tradeId = nextTradeId.getAndIncrement()
+    val tradeId = ids.nextId()
 
     if (!claim(accountId, targetAccountId, tradeId)) {
       deny(accountId, OpError.TRADE_TARGET_UNAVAILABLE)

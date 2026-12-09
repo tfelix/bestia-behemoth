@@ -5,6 +5,7 @@ import io.mockk.mockk
 import io.mockk.verify
 import net.bestia.zone.account.persistence.Master
 import net.bestia.zone.account.persistence.MasterRepository
+import net.bestia.zone.ecs.core.EntityIdGenerator
 import net.bestia.zone.skill.BasicSkillGate
 import net.bestia.zone.identity.ecs.Account
 import net.bestia.zone.identity.ecs.OwnedBestia
@@ -54,6 +55,11 @@ class TradeServiceTest {
     bestiaTransfer = mockk(relaxed = true),
     tradeSettlement = mockk(relaxed = true),
     ownedBestias = mockk(relaxed = true),
+    ids = object : EntityIdGenerator {
+      override fun nextId(): Long {
+        return TRADE
+      }
+    },
   )
 
   @Test
