@@ -1,0 +1,161 @@
+use crate::element::{Element, Mana};
+use serde::{Deserialize, Serialize};
+use std::collections::BTreeSet;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(transparent)]
+pub struct CardId(pub u32);
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CardDef {
+    pub id: CardId,
+    pub name: String,
+    #[serde(default, skip_serializing_if = "Mana::is_empty")]
+    pub cost: Mana,
+    #[serde(flatten)]
+    pub kind: CardKind,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum CardKind {
+    /// Stays on the field and is exhausted for one mana of its element.
+    Wellspring { element: Element },
+    /// Stays on the field, attacks and guards.
+    Bestia {
+        attack: i32,
+        health: i32,
+        #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+        keywords: BTreeSet<Keyword>,
+        /// Happens when the Bestia enters the field.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        played: Vec<Effect>,
+        /// Happens when the Bestia goes from the field to the grave.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        died: Vec<Effect>,
+    },
+    /// Invoked whenever its master holds the initiative.
+    Quick { effects: Vec<Effect> },
+    /// Invoked only in the master's own main phase, on an empty chain.
+    Ritual { effects: Vec<Effect> },
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Keyword {
+    /// Can only be guarded by a Bestia with Soaring or Skyguard.
+    Soaring,
+    Skyguard,
+    /// Deals its battle damage before Bestias without Pounce.
+    Pounce,
+    /// Battle damage beyond what kills its guards hits the defending master.
+    Overrun,
+    /// Attacking does not exhaust it.
+    Watchful,
+    /// Is not drowsy in the turn it enters the field.
+    Eager,
+    /// Cannot attack.
+    Rooted,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Effect {
+    Damage {
+        amount: i32,
+        to: Aim,
+    },
+    GainHealth {
+        amount: i32,
+    },
+    Draw {
+        count: u32,
+    },
+    /// Changes attack and health until the end of the turn.
+    Pump {
+        attack: i32,
+        health: i32,
+        to: Aim,
+    },
+    Destroy {
+        to: Aim,
+    },
+    Exhaust {
+        to: Aim,
+    },
+    /// Removes a spell from the chain before it happens.
+    Dispel,
+}
+
+/// What an effect hits. The first four are chosen by the master who invokes the card.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Aim {
+    /// A Bestia or a master.
+    Any,
+    Bestia,
+    EnemyBestia,
+    OwnBestia,
+    Spell,
+    EnemyMaster,
+    OwnMaster,
+}
+
+impl Aim {
+    pub fn is_chosen(self) -> bool {
+        !matches!(self, Aim::EnemyMaster | Aim::OwnMaster)
+    }
+
+    fn is_bestia(self) -> bool {
+        matches!(self, Aim::Bestia | Aim::EnemyBestia | Aim::OwnBestia)
+    }
+}
+
+impl Effect {
+    pub fn aim(&self) -> Option<Aim> {
+        match *self {
+            Effect::Damage { to, .. }
+            | Effect::Pump { to, .. }
+            | Effect::Destroy { to }
+            | Effect::Exhaust { to } => Some(to),
+            Effect::Dispel => Some(Aim::Spell),
+            Effect::GainHealth { .. } | Effect::Draw { .. } => None,
+        }
+    }
+
+    pub fn has_sensible_aim(&self) -> bool {
+        match *self {
+            Effect::Damage { to, .. } => to != Aim::Spell,
+            Effect::Pump { to, .. } | Effect::Destroy { to } | Effect::Exhaust { to } => {
+                to.is_bestia()
+            }
+            Effect::Dispel | Effect::GainHealth { .. } | Effect::Draw { .. } => true,
+        }
+    }
+}
+
+impl CardDef {
+    pub fn effects(&self) -> &[Effect] {
+        match &self.kind {
+            CardKind::Wellspring { .. } => &[],
+            CardKind::Bestia { played, .. } => played,
+            CardKind::Quick { effects } | CardKind::Ritual { effects } => effects,
+        }
+    }
+
+    /// The aim the invoking master must choose a target for, if the card has one.
+    pub fn chosen_aim(&self) -> Option<Aim> {
+        self.effects()
+            .iter()
+            .filter_map(Effect::aim)
+            .find(|aim| aim.is_chosen())
+    }
+
+    pub fn has_keyword(&self, keyword: Keyword) -> bool {
+        matches!(&self.kind, CardKind::Bestia { keywords, .. } if keywords.contains(&keyword))
+    }
+
+    pub fn is_bestia(&self) -> bool {
+        matches!(self.kind, CardKind::Bestia { .. })
+    }
+}
