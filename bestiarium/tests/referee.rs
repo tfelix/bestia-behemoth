@@ -96,6 +96,7 @@ fn a_master_who_sends_nothing_loses_at_the_deadline() {
     let verdict = table.referee.verdict(deadline_ms);
     assert_eq!(verdict, Verdict::TimedOut(awaited));
     assert_eq!(verdict.outcome(), Some(Outcome::Won(awaited.other())));
+    assert_eq!(table.referee.time_left_ms(awaited, deadline_ms), 0);
 }
 
 #[test]
