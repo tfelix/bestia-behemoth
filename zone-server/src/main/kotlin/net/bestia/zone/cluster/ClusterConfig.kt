@@ -13,6 +13,7 @@ import java.time.Duration
  *   rest this long before another node takes them.
  * @property leaseTrusted how long the holder itself trusts a renewal. Shorter than [leaseLength], so a holder
  *   that cannot reach the database stops before another node may start.
+ * @property bootLockWait how long a starting node waits for another node to finish its boot.
  */
 @ConfigurationProperties(prefix = "zone.cluster")
 data class ClusterConfig(
@@ -22,6 +23,7 @@ data class ClusterConfig(
   val takeoverObservation: Duration = Duration.ofSeconds(6),
   val leaseLength: Duration = Duration.ofSeconds(20),
   val leaseTrusted: Duration = Duration.ofSeconds(12),
+  val bootLockWait: Duration = Duration.ofMinutes(10),
 ) {
   init {
     require(leaseTrusted < leaseLength) { "leaseTrusted $leaseTrusted must be shorter than leaseLength $leaseLength" }
