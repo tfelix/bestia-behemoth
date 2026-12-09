@@ -20,7 +20,7 @@ import net.bestia.zone.item.container.InventoryService
 import net.bestia.zone.item.container.ReservedItem
 import net.bestia.zone.item.ecs.Inventory
 import net.bestia.zone.item.ecs.SpilledProperty
-import net.bestia.zone.item.ecs.grantToLive
+import net.bestia.zone.item.ecs.LiveInventoryMirror
 import net.bestia.zone.item.enchant.ActiveItemEnchantment
 import net.bestia.zone.item.enchant.ItemEnchantmentId
 import net.bestia.zone.item.loot.LootItemEntitySpawner
@@ -73,6 +73,7 @@ class CourierService(
   private val routes: RouteDanger,
   private val clock: Clock = Clock.systemUTC(),
   private val leases: JobLeases = JobLeases.ALL_HELD,
+  private val liveBags: LiveInventoryMirror = LiveInventoryMirror(world),
 ) {
 
   /** Fallen sacks by id, with the danger of their road; filled before a sack touches the ground. */
@@ -136,7 +137,7 @@ class CourierService(
     }
 
     val sack = (taken as? Sacked)?.sack ?: return taken as? Outcome.Refused ?: HAND_MADE
-    world.grantToLive(courier.liveEntityId, listOf(sack))
+    liveBags.grant(courier.liveEntityId, listOf(sack))
 
     return null
   }
@@ -166,7 +167,7 @@ class CourierService(
 
     // Past the commit, like every move between the database and a live bag.
     removeFromLiveBag(courier.liveEntityId, delivered.sacks)
-    world.grantToLive(courier.liveEntityId, listOf(ReservedItem.stack(coinId, delivered.delivery.pay.toInt(), weight = 0)))
+    liveBags.grant(courier.liveEntityId, listOf(ReservedItem.stack(coinId, delivered.delivery.pay.toInt(), weight = 0)))
     world.read { reserve.charge(delivered.delivery.pay.toDouble(), CoinSource.COURIER) }
 
     return delivered.delivery

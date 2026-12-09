@@ -12,7 +12,7 @@ import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.item.container.InventoryService
 import net.bestia.zone.item.container.ReservedItem
 import net.bestia.zone.item.ecs.ItemOwner
-import net.bestia.zone.item.ecs.grantToLive
+import net.bestia.zone.item.ecs.LiveInventoryMirror
 import net.bestia.zone.item.loot.PropertySpill
 import net.bestia.zone.item.persistence.ItemRepository
 import net.bestia.zone.message.OperationErrorSMSG
@@ -71,6 +71,7 @@ class PlayerHouseService(
   private val jobs: AsyncJobExecutor,
   private val transactions: TransactionTemplate,
   private val clock: Clock = Clock.systemUTC(),
+  private val liveBags: LiveInventoryMirror = LiveInventoryMirror(world),
 ) {
 
   /** Resolved at boot, after the skills are imported. */
@@ -133,7 +134,7 @@ class PlayerHouseService(
     } ?: 0L
 
     if (collected > 0) {
-      world.grantToLive(actorId, listOf(ReservedItem.stack(coinId, collected.toInt(), 0)))
+      liveBags.grant(actorId, listOf(ReservedItem.stack(coinId, collected.toInt(), 0)))
     }
 
     return null
