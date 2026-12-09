@@ -1,0 +1,99 @@
+using System.Linq;
+using BestiaBehemothClient.Intro;
+using Bnet;
+using Xunit;
+using L = BestiaBehemothClient.Intro.IntroLayout;
+
+namespace BestiaBehemothClient.Tests.Intro
+{
+  /// <summary>The way to the stone circle: the storm in the arena, the stop at the ring, the rifts and the Herald.</summary>
+  public class IntroArenaTest
+  {
+    private static readonly Vec3 InTheArena = new() { X = L.NorthPath.CentreX, Y = L.Arena.Bottom - 10, Z = IntroMap.GroundZ };
+    private static readonly Vec3 PastTheRing = new() { X = L.CircleCentreX, Y = L.CircleCentreY, Z = IntroMap.GroundZ };
+
+    private readonly LocalZoneDriver _driver = new LocalZoneDriver().EnterWorld().RequestAnnouncedChunks();
+
+    public IntroArenaTest()
+    {
+      _driver.AgreeToFetchWoodForDoerthe();
+      _driver.GatherTheFirewood();
+      _driver.Send(new Envelope { LootItem = new LootItemCMSG { EntityId = IntroDoerthe.NoteEntityId } });
+      WalkTo(InTheArena, seconds: 40);
+    }
+
+    [Fact]
+    public void The_storm_strikes_around_the_master_in_the_arena_and_the_grass_burns()
+    {
+      Assert.Equal(4, _driver.Replies.Last(r => r.Weather != null).Weather.DoomLevel);
+
+      _driver.Run(6.0);
+
+      var strikes = _driver.CuesOnTiles.Where(c => c.Tile != null).ToList();
+      Assert.Contains(strikes, c => c.Name == IntroStory.Cues.Lightning);
+      Assert.Contains(strikes, c => c.Name == IntroStory.Cues.Fireball);
+      Assert.All(strikes, c => Assert.True(L.Arena.Contains(c.Tile!.Value.X, c.Tile.Value.Y)));
+      Assert.Contains(_driver.Replies, r => r.ChunkGroundOverlay?.Burning.Any(b => b != 0) == true);
+    }
+
+    [Fact]
+    public void At_the_ring_the_master_stops_and_the_rifts_tear_open()
+    {
+      WalkTo(PastTheRing, seconds: 12);
+
+      var at = _driver.ComponentsOf(IntroMaster.EntityId).Last(c => c.Path?.StopPosition != null).Path.StopPosition;
+      Assert.InRange(L.DistanceToCircleCentre(at.X, at.Y), L.SummoningRingRadius - 1, IntroStory.CircleStopRadius);
+      Assert.Contains(IntroStory.Cues.RiftOpens, _driver.Cues);
+
+      var rifts = Enumerable.Range(0, 5).Select(i => IntroHerald.FirstRiftEntityId + (ulong)i)
+        .Select(id => _driver.ComponentsOf(id).Single(c => c.Visual != null).Visual).ToList();
+      Assert.All(rifts, v => Assert.Equal((VisualKind.Structure, IntroHerald.RiftGateKind), (v.Kind, v.Id)));
+    }
+
+    [Fact]
+    public void Once_held_at_the_ring_the_master_takes_no_order_to_walk()
+    {
+      WalkTo(PastTheRing, seconds: 12);
+      var before = _driver.Replies.Count;
+
+      WalkTo(InTheArena, seconds: 3);
+
+      Assert.DoesNotContain(_driver.Replies.Skip(before),
+        r => r.StateBatch?.Updates.Any(u => u.EntityId == IntroMaster.EntityId && u.Components.Any(c => c.Path?.Path != null)) == true);
+    }
+
+    [Fact]
+    public void The_Herald_steps_out_speaks_and_the_question_for_Doerthe_begins_the_fight()
+    {
+      WalkTo(PastTheRing, seconds: 12);
+      _driver.Run(IntroStory.RiftToHeraldSeconds + IntroStory.HeraldToSpeechSeconds + 0.2);
+
+      var herald = _driver.ComponentsOf(IntroHerald.EntityId).ToList();
+      Assert.Equal(IntroHerald.BestiaId, herald.Single(c => c.Visual != null).Visual.Id);
+      var greeting = _driver.Conversations.Last();
+      Assert.Equal((IntroHerald.EntityId, "INTRO_HERALD_GREETING"), (greeting.SpeakerEntityId, greeting.Speech.Key));
+      Assert.Contains("herald_1", _driver.Cues);
+
+      Answer(IntroHerald.WhoAreYouTopic);
+      Assert.Equal("INTRO_HERALD_UNMAKING", _driver.Conversations.Last().Speech.Key);
+      Assert.False(_driver.Zone.Story.FightHasBegun);
+
+      Answer(IntroHerald.WhereIsDoertheTopic);
+      Assert.True(_driver.Zone.Story.FightHasBegun);
+      Assert.Equal(IntroStory.Cues.FightBegins, _driver.Cues.Last());
+    }
+
+    private void WalkTo(Vec3 target, double seconds)
+    {
+      var move = new MoveEntity { EntityId = IntroMaster.EntityId };
+      move.Waypoints.Add(target);
+      _driver.Send(new Envelope { MoveEntity = move });
+      _driver.Run(seconds);
+    }
+
+    private void Answer(int topic) => _driver.Send(new Envelope
+    {
+      ConversationChoice = new ConversationChoiceCMSG { EntityId = IntroHerald.EntityId, TopicId = topic }
+    });
+  }
+}

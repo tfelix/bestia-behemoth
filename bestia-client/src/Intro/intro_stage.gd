@@ -4,6 +4,7 @@ extends Control
 ## [code]ConnectionManager.intro_connector[/code]. See [code]IntroStory.Cues[/code] for their names.
 
 const _BLIND_SHADER := preload("res://Game/UI/BlindVignette/blind_vignette.gdshader")
+const _ENVIRONMENT := preload("res://Game/Environment/environment.gd")
 
 ## The vignette's clear circle, in screen heights: nothing clear, and the whole screen clear.
 const _CLOSED_RADIUS := -0.2
@@ -16,8 +17,16 @@ const _QUAKE_SEC := 2.5
 const _QUAKE_METRES := 0.35
 
 ## Sounds a cue plays, looked up by name, so a placeholder can be dropped in later without touching code. A cue whose
-## file does not exist yet plays silently.
+## file does not exist yet plays silently. The Herald's voice lines are such cues.
 const _SOUND_PATH := "res://Intro/Audio/%s.ogg"
+
+## IntroStory.FireballFallSeconds: the grass catches when the zone says the ball has landed.
+const _FIREBALL_FALL_SEC := 0.9
+## Where a fireball comes from, relative to where it lands: high up and off to the north-west.
+const _FIREBALL_FROM := Vector3(-9.0, 26.0, -7.0)
+const _FIREBALL_COLOUR := Color(1.0, 0.45, 0.1)
+const _LANDING_QUAKE_SEC := 0.5
+const _LANDING_QUAKE_METRES := 0.12
 
 var _vignette: ColorRect
 
@@ -38,16 +47,20 @@ func _ready() -> void:
 		ConnectionManager.intro_connector.Cue.connect(_on_cue)
 
 
-func _on_cue(cue_name: String) -> void:
+func _on_cue(cue_name: String, at: Vector3) -> void:
 	match cue_name:
 		"wake_up":
 			_wake_up()
 		"quake":
-			_quake()
-		"scream":
-			_play_sound("scream")
+			_quake(_QUAKE_SEC, _QUAKE_METRES)
+		"lightning":
+			var environment := _ENVIRONMENT.get_instance()
+			if environment != null:
+				environment.strike_at(at)
+		"fireball":
+			_throw_fireball(at)
 		_:
-			push_warning("IntroStage: no effect for cue '%s'" % cue_name)
+			_play_sound(cue_name)
 
 
 ## Black at first, then the dark recedes from the middle of the screen like a blindness wearing off.
@@ -66,14 +79,14 @@ func _wake_up() -> void:
 
 
 ## The ground shakes: the view jolts and settles, as the camera's offsets tremble and die away.
-func _quake() -> void:
+func _quake(seconds: float, metres: float) -> void:
 	var camera := get_viewport().get_camera_3d()
 	if camera == null:
 		return
 
 	var elapsed := 0.0
-	while elapsed < _QUAKE_SEC:
-		var strength := _QUAKE_METRES * (1.0 - elapsed / _QUAKE_SEC)
+	while elapsed < seconds:
+		var strength := metres * (1.0 - elapsed / seconds)
 		camera.h_offset = randf_range(-strength, strength)
 		camera.v_offset = randf_range(-strength, strength)
 		await get_tree().process_frame
@@ -94,3 +107,34 @@ func _play_sound(sound_name: String) -> void:
 	player.finished.connect(player.queue_free)
 	add_child(player)
 	player.play()
+
+
+## A glowing ball that falls on [param target] and shakes the ground a little where it lands.
+func _throw_fireball(target: Vector3) -> void:
+	var ball := MeshInstance3D.new()
+	var mesh := SphereMesh.new()
+	mesh.radius = 0.45
+	mesh.height = 0.9
+	var glow := StandardMaterial3D.new()
+	glow.albedo_color = _FIREBALL_COLOUR
+	glow.emission_enabled = true
+	glow.emission = _FIREBALL_COLOUR
+	glow.emission_energy_multiplier = 6.0
+	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mesh.material = glow
+	ball.mesh = mesh
+
+	var light := OmniLight3D.new()
+	light.light_color = _FIREBALL_COLOUR
+	light.light_energy = 4.0
+	light.omni_range = 9.0
+	ball.add_child(light)
+
+	get_tree().current_scene.add_child(ball)
+	ball.global_position = target + _FIREBALL_FROM
+
+	var fall := ball.create_tween()
+	fall.tween_property(ball, "global_position", target, _FIREBALL_FALL_SEC).set_ease(Tween.EASE_IN)
+	await fall.finished
+	ball.queue_free()
+	_quake(_LANDING_QUAKE_SEC, _LANDING_QUAKE_METRES)
