@@ -2,7 +2,8 @@
 // It keeps no rules of its own: what is clickable comes from `view.options`.
 
 const engine = await loadEngine();
-const { hash: rulesHash, rules } = engine({ op: "rules" });
+// `texts` holds the rules text of each card by id, worded by the engine.
+const { hash: rulesHash, rules, texts } = engine({ op: "rules" });
 const cards = new Map(rules.cards.map((card) => [card.id, card]));
 
 const HUMAN = "first";
@@ -272,51 +273,7 @@ const elementOf = (def) => def.element ?? Object.keys(def.cost ?? {}).find((e) =
 const kindLabel = (def) => def.kind[0].toUpperCase() + def.kind.slice(1);
 
 function cardText(def) {
-  const text = el("div", "text");
-  if (def.keywords?.length) {
-    const words = def.keywords.map((word) => word[0].toUpperCase() + word.slice(1)).join(", ");
-    text.append(el("div", "keywords", words));
-  }
-  const lines = [
-    ...(def.effects ?? []).map(effectText),
-    ...(def.played ?? []).map((effect) => `Played: ${effectText(effect)}`),
-    ...(def.died ?? []).map((effect) => `Died: ${effectText(effect)}`),
-  ];
-  if (def.kind === "wellspring") lines.push(`Exhaust: one ${def.element} mana.`);
-  text.append(...lines.map((line) => el("div", "", line)));
-  return text;
-}
-
-const AIMS = {
-  any: "any target",
-  bestia: "a Bestia",
-  enemy_bestia: "an enemy Bestia",
-  own_bestia: "one of your Bestias",
-  enemy_master: "the enemy master",
-  own_master: "you",
-};
-const signed = (number) => (number < 0 ? `${number}` : `+${number}`);
-
-function effectText(effect) {
-  if (effect === "dispel") return "Dispel a spell on the chain.";
-  if (effect === "reshuffle_grave") return "Shuffle your grave into your deck.";
-  const [[kind, detail]] = Object.entries(effect);
-  switch (kind) {
-    case "damage":
-      return `${detail.amount} damage to ${AIMS[detail.to]}.`;
-    case "gain_health":
-      return `Gain ${detail.amount} health.`;
-    case "draw":
-      return detail.count === 1 ? "Draw a card." : `Draw ${detail.count} cards.`;
-    case "pump":
-      return `${AIMS[detail.to]} gets ${signed(detail.attack)}/${signed(detail.health)} this turn.`;
-    case "destroy":
-      return `Destroy ${AIMS[detail.to]}.`;
-    case "exhaust":
-      return `Exhaust ${AIMS[detail.to]}.`;
-    default:
-      return kind;
-  }
+  return el("div", "text", texts[def.id]);
 }
 
 function renderPrompt() {
