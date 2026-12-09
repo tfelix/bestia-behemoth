@@ -93,6 +93,28 @@ class ChunkEditJournalTest {
   }
 
   @Test
+  fun `the edits of one area are read without the stale ones`() {
+    val current = row(ChunkPos(4, 9))
+    val otherWorld = row(ChunkPos(5, 9), shape = SHAPE + 1)
+    every { repository.findAllByIdChunkXBetweenAndIdChunkYBetween(4, 5, 8, 9) } returns listOf(current, otherWorld)
+
+    val saved = sut.savedWithin(xs = 4..5, ys = 8..9)
+
+    assertEquals(listOf(ChunkPos(4, 9)), saved.map { it.chunk })
+    verify { repository.deleteAll(listOf(otherWorld)) }
+  }
+
+  @Test
+  fun `adopting counts the chunks that changed and survives one that fails`() {
+    val edits = listOf(ChunkPos(1, 1), ChunkPos(2, 2), ChunkPos(3, 3)).map { row(it).toSavedEdit() }
+    every { chunkService.adopt(edits[0]) } returns true
+    every { chunkService.adopt(edits[1]) } throws IllegalStateException("edited here")
+    every { chunkService.adopt(edits[2]) } returns false
+
+    assertEquals(1, sut.adopt(edits))
+  }
+
+  @Test
   fun `an edited chunk is written with the world's versions`() {
     val saved = ChunkService.SavedEdit(ChunkPos(4, 5, 1), 3, ChunkEdit.Delta(longArrayOf(water(2), water(3))))
     every { chunkService.drainUnsaved() } returns listOf(saved)

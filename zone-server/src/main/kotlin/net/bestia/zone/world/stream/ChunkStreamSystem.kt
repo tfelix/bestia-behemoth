@@ -414,7 +414,7 @@ class ChunkStreamSystem(
 
   // ---------------------------------------------------------------- step 3
 
-  private fun broadcastChanges() {
+  internal fun broadcastChanges() {
     val changes = chunkService.drainChanges()
     if (changes.isEmpty()) return
 
@@ -437,7 +437,7 @@ class ChunkStreamSystem(
 
       // Past the point where the edits cost more than the whole chunk, stop describing the change and just
       // restate the result - the same trade `ChunkDelta.shouldBake` makes about storage, applied to the wire.
-      if (prefersSnapshot(patch.edits.size, snapshotSize)) {
+      if (change.whole || prefersSnapshot(patch.edits.size, snapshotSize)) {
         val message = chunkService.dataMessageFor(change.chunk)
         val sent = fanOut.fanOut(holders.toList(), message)
         metrics.sent(Kind.SNAPSHOT, sent, message.payload.size.toLong() * sent)
