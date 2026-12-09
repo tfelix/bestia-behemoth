@@ -22,14 +22,39 @@ pub fn seal(random_value: &Digest) -> Digest {
     tagged("bestiarium/seal", &[random_value])
 }
 
-/// The value a master commits to for `length` random events. The master then reveals the links
-/// backwards, one per event, and each is checked with [`is_next_chain_link`].
-pub fn hash_chain_end(start: &Digest, length: u32) -> Digest {
-    (0..length).fold(*start, |link, _| chain_step(&link))
+/// A master's supply of random values for events during the match. The master commits to
+/// [`end`](Self::end) before the match and then reveals the links backwards, one per event.
+/// A revealed link is random to the opponent, and the master could not choose it any more.
+pub struct HashChain {
+    start: Digest,
+    links_left: u32,
+}
+
+impl HashChain {
+    pub fn new(start: Digest, length: u32) -> Self {
+        HashChain {
+            start,
+            links_left: length,
+        }
+    }
+
+    pub fn end(&self) -> Digest {
+        link_at(&self.start, self.links_left)
+    }
+
+    /// The next link to reveal, or `None` when the chain is used up.
+    pub fn reveal_next(&mut self) -> Option<Digest> {
+        self.links_left = self.links_left.checked_sub(1)?;
+        Some(link_at(&self.start, self.links_left))
+    }
 }
 
 pub fn is_next_chain_link(revealed: &Digest, last_known: &Digest) -> bool {
     chain_step(revealed) == *last_known
+}
+
+fn link_at(start: &Digest, steps: u32) -> Digest {
+    (0..steps).fold(*start, |link, _| chain_step(&link))
 }
 
 fn chain_step(link: &Digest) -> Digest {
@@ -54,11 +79,15 @@ mod tests {
     }
 
     #[test]
-    fn chain_links_are_revealed_backwards() {
-        let start = [7; 32];
-        let end = hash_chain_end(&start, 3);
-        let second_last = hash_chain_end(&start, 2);
-        assert!(is_next_chain_link(&second_last, &end));
-        assert!(!is_next_chain_link(&start, &end));
+    fn chain_links_are_revealed_backwards_until_the_chain_is_used_up() {
+        let mut chain = HashChain::new([7; 32], 2);
+        let end = chain.end();
+        let first = chain.reveal_next().unwrap();
+        let second = chain.reveal_next().unwrap();
+        assert!(is_next_chain_link(&first, &end));
+        assert!(is_next_chain_link(&second, &first));
+        assert!(!is_next_chain_link(&second, &end));
+        assert_eq!(second, [7; 32]);
+        assert_eq!(chain.reveal_next(), None);
     }
 }

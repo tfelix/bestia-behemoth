@@ -3,10 +3,11 @@ use crate::card::CardId;
 
 /// The seed of one shuffle. The owner cannot pick a good deck order by trying secrets, because the
 /// opponent's value and the beacon are only known after the owner committed to `own_secret`.
-/// `shuffle_number` counts the shuffles of this deck in the match, starting at 0.
+/// `shuffle_number` counts the shuffles of this deck in the match, starting at 0. The opponent's
+/// value is the public value for shuffle 0 and a fresh hash chain link for each later one.
 pub fn shuffle_seed(
     own_secret: &Digest,
-    opponent_public: &Digest,
+    opponent_value: &Digest,
     beacon: &[u8],
     shuffle_number: u32,
 ) -> Digest {
@@ -14,7 +15,7 @@ pub fn shuffle_seed(
         "bestiarium/shuffle-seed",
         &[
             own_secret,
-            opponent_public,
+            opponent_value,
             beacon,
             &shuffle_number.to_be_bytes(),
         ],
