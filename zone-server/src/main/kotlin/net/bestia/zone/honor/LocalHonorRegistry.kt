@@ -1,13 +1,14 @@
 package net.bestia.zone.honor
 
 import io.github.oshai.kotlinlogging.KotlinLogging
+import net.bestia.zone.ecs.core.EntityIdGenerator
+import net.bestia.zone.ecs.core.SnowflakeEntityIdGenerator
 import net.bestia.zone.honor.persistence.LocalHonor
 import net.bestia.zone.honor.persistence.LocalHonor.Scope
 import net.bestia.zone.honor.persistence.LocalHonorRepository
 import net.bestia.zone.persistence.AsyncJobExecutor
 import net.bestia.zone.world.WorldService
 import org.springframework.stereotype.Service
-import java.util.concurrent.atomic.AtomicLong
 
 /**
  * Every settlement's and townsperson's honor towards every Master, kept in memory and written behind.
@@ -20,13 +21,12 @@ class LocalHonorRegistry(
   private val repository: LocalHonorRepository,
   private val asyncJobExecutor: AsyncJobExecutor,
   private val worldService: WorldService,
+  private val ids: EntityIdGenerator = SnowflakeEntityIdGenerator(),
 ) {
 
   private data class Key(val masterId: Long, val scope: Scope, val holder: Long)
 
   private val rows = HashMap<Key, LocalHonor>()
-
-  private val nextId = AtomicLong(1)
 
   val size: Int
     get() {
@@ -46,7 +46,7 @@ class LocalHonorRegistry(
   fun store(masterId: Long, scope: Scope, holder: Long, ledger: HonorLedger, masterName: String, untoldLoss: Int = 0) {
     val row = rows.getOrPut(Key(masterId, scope, holder)) {
       LocalHonor(
-        id = nextId.getAndIncrement(),
+        id = ids.nextId(),
         masterId = masterId,
         scope = scope,
         holder = holder,
@@ -92,7 +92,6 @@ class LocalHonorRegistry(
     }
 
     valid.forEach { rows[Key(it.masterId, it.scope, it.holder)] = it }
-    nextId.set((valid.maxOfOrNull { it.id } ?: 0L) + 1)
 
     if (orphaned.isNotEmpty()) {
       repository.deleteAll(orphaned)

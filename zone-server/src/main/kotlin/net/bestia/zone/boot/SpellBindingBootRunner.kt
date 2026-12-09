@@ -23,8 +23,6 @@ class SpellBindingBootRunner(
 ) : CommandLineRunner {
 
   override fun run(vararg args: String?) {
-    book.startIdsAfter(repository.maxId())
-
     val rows = repository.findAll()
     for (row in rows) {
       val bound = row.toBoundSpell()
