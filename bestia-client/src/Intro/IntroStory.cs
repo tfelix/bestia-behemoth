@@ -20,6 +20,14 @@ namespace BestiaBehemothClient.Intro
     void Cue(string name);
 
     void OpenHouseDoor();
+
+    /// <summary>The sky turns to the doom of a tearing world, under a thunderstorm.</summary>
+    void BreakTheSky();
+
+    /// <summary>Dörthe is gone, and her note lies where she stood.</summary>
+    void TakeDoertheAway();
+
+    void ShowNote();
   }
 
   /// <summary>
@@ -30,6 +38,8 @@ namespace BestiaBehemothClient.Intro
     public static class Cues
     {
       public const string WakeUp = "wake_up";
+      public const string Quake = "quake";
+      public const string Scream = "scream";
     }
 
     /// <summary>Across the path west, a few tiles out of the home.</summary>
@@ -47,6 +57,11 @@ namespace BestiaBehemothClient.Intro
 
     private const double HouseDoorThoughtDelaySeconds = 0.6;
     private const double ForestThoughtDelaySeconds = 0.6;
+
+    /// <summary>The scream comes from far away, a moment after the ground shakes; the player's alarm after it.</summary>
+    private const double ScreamDelaySeconds = 1.2;
+    private const double AlarmThoughtDelaySeconds = 2.0;
+    private const double AfterHerThoughtDelaySeconds = 1.0;
 
     /// <summary>One thought per gate in this time, however often the player clicks into it.</summary>
     private const double GateThoughtPauseSeconds = 6.0;
@@ -68,6 +83,10 @@ namespace BestiaBehemothClient.Intro
     public const uint FirewoodLogs = 2;
 
     public bool FirewoodGathered { get; private set; }
+
+    public bool WorldIsBreaking { get; private set; }
+
+    private bool _noteRead;
 
     public IntroStory(IIntroStage stage)
     {
@@ -114,7 +133,8 @@ namespace BestiaBehemothClient.Intro
       }
 
       _lastThoughtAt[gate] = _now;
-      _stage.Think(gate.ThoughtKey);
+      // With the firewood in the bag, the way north waits for Dörthe's note rather than for the wood.
+      _stage.Think(gate == ArenaPath && WorldIsBreaking ? "INTRO_THOUGHT_FIND_DOERTHE_FIRST" : gate.ThoughtKey);
     }
 
     public void Open(IntroGate gate) => _closed.Remove(gate);
@@ -146,7 +166,7 @@ namespace BestiaBehemothClient.Intro
 
     public void OnTalkTo(ulong entityId)
     {
-      if (entityId == IntroDoerthe.EntityId)
+      if (entityId == IntroDoerthe.EntityId && !WorldIsBreaking)
       {
         Doerthe(_askedForWood ? IntroDoerthe.Reminder : IntroDoerthe.Greeting);
       }
@@ -186,10 +206,41 @@ namespace BestiaBehemothClient.Intro
 
     public void OnLogPickedUp(uint logsCarried)
     {
-      if (logsCarried >= FirewoodLogs)
+      if (logsCarried < FirewoodLogs || FirewoodGathered)
       {
-        FirewoodGathered = true;
+        return;
       }
+
+      FirewoodGathered = true;
+      BreakTheWorld();
+    }
+
+    /// <summary>
+    /// The firewood is gathered and the world tears: the sky turns, the ground quakes, a scream rings from far away,
+    /// and Dörthe is gone.
+    /// </summary>
+    private void BreakTheWorld()
+    {
+      WorldIsBreaking = true;
+      _stage.BreakTheSky();
+      _stage.Cue(Cues.Quake);
+      _stage.TakeDoertheAway();
+      After(ScreamDelaySeconds, () => _stage.Cue(Cues.Scream));
+      After(AlarmThoughtDelaySeconds, () => _stage.Think("INTRO_THOUGHT_WHATS_HAPPENING"));
+    }
+
+    /// <summary>Her note says she went to the market, which lies north: the way north opens the first time it is read.</summary>
+    public void OnNoteRead()
+    {
+      _stage.ShowNote();
+      if (_noteRead)
+      {
+        return;
+      }
+
+      _noteRead = true;
+      Open(ArenaPath);
+      After(AfterHerThoughtDelaySeconds, () => _stage.Think("INTRO_THOUGHT_AFTER_HER"));
     }
 
     private void Doerthe(IntroTalk talk) => _stage.Say(IntroDoerthe.EntityId, IntroDoerthe.Name, talk);

@@ -16,6 +16,9 @@ namespace BestiaBehemothClient.Intro
   public static class IntroDoerthe
   {
     public const ulong EntityId = 900_002;
+
+    /// <summary>The note she leaves where she stood when the world breaks.</summary>
+    public const ulong NoteEntityId = 900_003;
     public const string Name = "Dörthe";
 
     /// <summary>At the field's northern edge, where the player sees her on the way out of the house.</summary>
