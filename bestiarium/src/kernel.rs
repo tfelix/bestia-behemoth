@@ -1,7 +1,7 @@
 //! The turn structure: who may act, what an action costs, and when a phase ends.
 
 use crate::action::{Action, Illegal};
-use crate::card::{CardDef, CardId, CardKind, Keyword};
+use crate::card::{CardDef, CardId, CardKind, Keyword, chosen_aim};
 use crate::element::Mana;
 use crate::rules::RuleSet;
 use crate::state::{
@@ -79,6 +79,14 @@ pub fn step(
                 target,
             },
         ) => next.invoke(rules, seat, *position, *card, *target)?,
+        (
+            Awaiting::Initiative(_),
+            Action::Activate {
+                source,
+                ability,
+                target,
+            },
+        ) => next.activate(rules, seat, *source, *ability, *target)?,
         (Awaiting::Attackers(_), Action::Attack { attackers }) => {
             next.declare_attackers(rules, seat, attackers)?
         }
@@ -272,6 +280,50 @@ impl GameState {
             master: seat,
             card,
             target,
+            ability: None,
+        });
+        self.passes_in_a_row = 0;
+        Ok(())
+    }
+
+    fn activate(
+        &mut self,
+        rules: &RuleSet,
+        seat: Seat,
+        source: FieldId,
+        number: u32,
+        target: Option<Target>,
+    ) -> Result<(), Illegal> {
+        let own_card = self.field.get(&source).filter(|card| card.master == seat);
+        let on_field = own_card.ok_or(Illegal::BadSource)?;
+        let (card, is_exhausted) = (on_field.card, on_field.exhausted);
+        let abilities = rules.card(card).map_or(&[][..], |card| card.abilities());
+        let ability = abilities.get(number as usize).ok_or(Illegal::BadSource)?;
+        if ability.exhaust && (is_exhausted || self.is_drowsy(rules, source)) {
+            return Err(Illegal::BadSource);
+        }
+        let has_its_target = match (chosen_aim(&ability.effects), target) {
+            (Some(aim), Some(target)) => self.is_legal_target(rules, seat, aim, target),
+            (None, None) => true,
+            _ => false,
+        };
+        if !has_its_target {
+            return Err(Illegal::BadTarget);
+        }
+        let mana_left = self.master(seat).mana.after_paying(&ability.cost);
+        self.master_mut(seat).mana = mana_left.ok_or(Illegal::CannotPay)?;
+        if ability.exhaust {
+            self.field
+                .entry(source)
+                .and_modify(|card| card.exhausted = true);
+        }
+        let id = SpellId(self.fresh_id());
+        self.chain.push(Spell {
+            id,
+            master: seat,
+            card,
+            target,
+            ability: Some(number),
         });
         self.passes_in_a_row = 0;
         Ok(())

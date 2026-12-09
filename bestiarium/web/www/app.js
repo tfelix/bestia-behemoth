@@ -44,7 +44,7 @@ async function loadEngine() {
 }
 
 function newChoice() {
-  return { invoke: null, attackers: new Set(), guards: new Map(), pickedGuard: null };
+  return { invoke: null, abilitiesOf: null, attackers: new Set(), guards: new Map(), pickedGuard: null };
 }
 
 // ---- talking to the engine ----
@@ -105,14 +105,25 @@ function clickHandCard({ position, card }) {
   if (option.targets.length === 1 && option.targets[0] === null) {
     return act({ invoke: { position, card, target: null } });
   }
-  choice.invoke = option;
+  choice.invoke = { ...option, send: (target) => ({ invoke: { position, card, target } }) };
   render();
 }
 
 function clickTarget(target) {
-  const { position, card } = choice.invoke;
-  act({ invoke: { position, card, target } });
+  act(choice.invoke.send(target));
 }
+
+/** Uses an ability at once if it has no target, else asks for one like for an invoked card. */
+function useAbility(option) {
+  const { source, ability } = option;
+  const send = (target) => ({ activate: { source, ability, target } });
+  if (option.targets.length === 1 && option.targets[0] === null) return act(send(null));
+  choice.abilitiesOf = null;
+  choice.invoke = { ...option, send };
+  render();
+}
+
+const abilitiesOf = (id) => view.options.activations.filter((option) => option.source === id);
 
 function clickFieldCard(id, onField) {
   if (choice.invoke) {
@@ -125,6 +136,7 @@ function clickFieldCard(id, onField) {
   if (awaiting === "initiative" && own && view.options.channels.includes(id)) {
     return act({ channel: { source: id } });
   }
+  if (awaiting === "initiative" && abilitiesOf(id).length) choice.abilitiesOf = id;
   if (awaiting === "attackers" && view.options.attackers.includes(id)) {
     choice.attackers.has(id) ? choice.attackers.delete(id) : choice.attackers.add(id);
   }
@@ -211,7 +223,9 @@ function fieldElement(id, onField) {
 
   let clickable = false;
   if (choice.invoke) clickable = fieldTarget(id) !== undefined;
-  else if (awaiting === "initiative") clickable = own && view.options.channels.includes(id);
+  else if (awaiting === "initiative") {
+    clickable = own && (view.options.channels.includes(id) || abilitiesOf(id).length > 0);
+  }
   else if (awaiting === "attackers") clickable = view.options.attackers.includes(id);
   else if (awaiting === "guards") {
     clickable = own ? canGuardAnything(id) : choice.pickedGuard !== null && canGuard(choice.pickedGuard, id);
@@ -252,7 +266,8 @@ function handElement(inHand) {
 function spellElement(spell) {
   const element = cardElement(cards.get(spell.card), { small: true });
   const target = { spell: spell.id };
-  element.append(el("div", "kind", spell.master === HUMAN ? "yours" : "opponent's"));
+  const whose = spell.master === HUMAN ? "yours" : "opponent's";
+  element.append(el("div", "kind", spell.ability === undefined ? whose : `ability, ${whose}`));
   element.classList.toggle("can", isTarget(target));
   if (isTarget(target)) element.onclick = () => clickTarget(target);
   return element;
@@ -295,6 +310,10 @@ function renderPrompt() {
     text = `Choose a target for ${cards.get(choice.invoke.card).name}.`;
     if (isTarget(null)) buttons.push(button("Without target", () => clickTarget(null)));
     buttons.push(button("Cancel", () => ((choice.invoke = null), render())));
+  } else if (choice.abilitiesOf !== null) {
+    text = `Use an ability of ${cards.get(view.state.field[choice.abilitiesOf].card).name}?`;
+    buttons.push(...abilitiesOf(choice.abilitiesOf).map((option) => button(option.text, () => useAbility(option), true)));
+    buttons.push(button("Cancel", () => ((choice.abilitiesOf = null), render())));
   } else if (awaiting === "mulligan") {
     text = "This is your start hand. Keep it, or shuffle it back and draw one card fewer.";
     buttons.push(button("Keep", () => act("keep"), true));
