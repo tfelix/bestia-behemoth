@@ -40,6 +40,10 @@ impl Mana {
         self.0.values().all(|&amount| amount == 0)
     }
 
+    pub fn iter(&self) -> impl Iterator<Item = (Element, u32)> {
+        self.0.iter().map(|(&element, &amount)| (element, amount))
+    }
+
     pub fn add(&mut self, element: Element, amount: u32) {
         *self.0.entry(element).or_default() += amount;
     }

@@ -10,10 +10,12 @@ use bestiarium::element::Element;
 use bestiarium::kernel::step;
 use bestiarium::rules::RuleSet;
 use bestiarium::state::{GameState, Seat, Target};
+use bestiarium::text::rules_text;
 use bestiarium::transcript::{
     Bytes, Expected, MasterKey, MatchLog, MatchSetup, Message, PrivateDeck, judge,
 };
 use serde_json::{Value, json};
+use std::collections::BTreeMap;
 use std::sync::OnceLock;
 
 const RULES_JSON: &[u8] = include_bytes!("../../rules/first-hunt.json");
@@ -32,7 +34,11 @@ fn rules() -> &'static RuleSet {
 
 pub fn rules_json() -> Value {
     let cards: Value = serde_json::from_slice(RULES_JSON).expect("the built-in rules are JSON");
-    json!({ "hash": Bytes(rules().hash()), "rules": cards })
+    let texts: BTreeMap<u32, String> = rules()
+        .cards()
+        .map(|card| (card.id.0, rules_text(card)))
+        .collect();
+    json!({ "hash": Bytes(rules().hash()), "rules": cards, "texts": texts })
 }
 
 struct Side {
