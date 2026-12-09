@@ -35,7 +35,11 @@ fn card_list(rules: &RuleSet) -> String {
 
     let mut list = String::new();
     for element in elements {
-        list += &format!("\n### {element:?}\n\n");
+        let heading = match element {
+            Element::Normal => "No element".to_string(),
+            element => format!("{element:?}"),
+        };
+        list += &format!("\n### {heading}\n\n");
         list += "| Id | Card | Kind | Cost | Attack / Health | Text |\n|---|---|---|---|---|---|\n";
         for card in rules.cards().filter(|card| element_of(card) == element) {
             list += &row(card);

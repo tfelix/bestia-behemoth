@@ -41,7 +41,10 @@ pub fn choose(rules: &RuleSet, state: &GameState, seat: Seat, hand: &[(u32, Card
     }
 }
 
-/// One new hand if the first one has no wellspring or nearly nothing else.
+/// With fewer cards a new hand costs more than it helps.
+const SMALLEST_HAND_TO_GIVE_UP: usize = 4;
+
+/// A new hand if this one has no wellspring, or if the first one has nearly nothing else.
 fn start_hand_action(rules: &RuleSet, hand: &[(u32, CardId)]) -> Action {
     let is_wellspring =
         |card| matches!(rules.card(card).unwrap().kind, CardKind::Wellspring { .. });
@@ -50,7 +53,9 @@ fn start_hand_action(rules: &RuleSet, hand: &[(u32, CardId)]) -> Action {
         .filter(|&&(_, card)| is_wellspring(card))
         .count();
     let is_first_hand = hand.len() == rules.params.start_hand as usize;
-    if is_first_hand && (wellsprings == 0 || wellsprings + 1 >= hand.len()) {
+    let has_no_mana = wellsprings == 0 && hand.len() > SMALLEST_HAND_TO_GIVE_UP;
+    let has_only_mana = is_first_hand && wellsprings + 1 >= hand.len();
+    if has_no_mana || has_only_mana {
         Action::Mulligan
     } else {
         Action::Keep
