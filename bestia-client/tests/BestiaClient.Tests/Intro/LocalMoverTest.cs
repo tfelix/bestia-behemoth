@@ -39,7 +39,8 @@ namespace BestiaBehemothClient.Tests.Intro
     [Fact]
     public void A_walk_into_the_mountains_stops_at_their_foot()
     {
-      Move(Line(_spawn, 0, -1, 60));
+      // Into the cliff between the home and the arena, which no way leads into.
+      Move(Line(_spawn, 0, -1, 30));
       var path = DeltaPathConvert.Decode(NextPaths(1).Single().Path);
 
       // Stopped at the cliff's foot, which strays a little either side of the home's edge.
@@ -58,6 +59,25 @@ namespace BestiaBehemothClient.Tests.Intro
 
       Assert.Equal(12, path.Count);
       Assert.Equal(target.X, path[^1].X);
+    }
+
+    /// <summary>A click the straight line cannot reach is walked around the cliffs, as the zone's pathfinder would.</summary>
+    [Fact]
+    public void A_click_around_a_corner_finds_its_way_there()
+    {
+      var target = new Vec3 { X = IntroLayout.NorthPath.CentreX, Y = IntroLayout.NorthPath.Top + 20, Z = _spawn.Z };
+
+      Move(Line(_spawn, -1, -1, 1), target);
+      var path = DeltaPathConvert.Decode(NextPaths(1).Single().Path);
+
+      Assert.Equal((target.X, target.Y), (path[^1].X, path[^1].Y));
+      var from = _spawn;
+      foreach (var step in path)
+      {
+        Assert.True(System.Math.Abs(step.X - from.X) <= 1 && System.Math.Abs(step.Y - from.Y) <= 1, $"{from} to {step} is no step");
+        Assert.True(IntroLayout.IsOpen(step.X, step.Y), $"{step} is in the cliff");
+        from = step;
+      }
     }
 
     /// <summary>Ten tiles at four a second: the stop comes on the tick the tenth step is paid for.</summary>
