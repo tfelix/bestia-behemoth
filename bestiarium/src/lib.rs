@@ -4,5 +4,6 @@
 #![deny(clippy::float_arithmetic, clippy::disallowed_types)]
 
 pub mod card;
+pub mod commit;
 pub mod element;
 pub mod rules;
