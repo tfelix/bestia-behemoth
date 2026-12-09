@@ -61,6 +61,19 @@
     {"id": 57, "name": "Blood Tithe", "kind": "ritual", "cost": {"shadow": 1, "normal": 1}, "effects": [{"damage": {"amount": 2, "to": "enemy_master"}}, {"gain_health": {"amount": 2}}]},
     {"id": 58, "name": "Wither", "kind": "quick", "cost": {"shadow": 1}, "effects": [{"pump": {"attack": -2, "health": -2, "to": "bestia"}}]},
     {"id": 59, "name": "Dark Bargain", "kind": "ritual", "cost": {"shadow": 1}, "effects": [{"draw": {"count": 2}}, {"damage": {"amount": 2, "to": "own_master"}}]},
-    {"id": 60, "name": "Turning Season", "kind": "ritual", "cost": {"earth": 1}, "effects": ["reshuffle_grave", {"draw": {"count": 1}}]}
+    {"id": 60, "name": "Turning Season", "kind": "ritual", "cost": {"earth": 1}, "effects": ["reshuffle_grave", {"draw": {"count": 1}}]},
+    {"id": 61, "name": "Hunter's Horn", "kind": "relic", "cost": {"normal": 2}, "lasting": [{"boost": {"attack": 1, "health": 0, "to": "own"}}]},
+    {"id": 62, "name": "Whetstone", "kind": "relic", "cost": {"normal": 1}, "abilities": [{"cost": {"normal": 1}, "exhaust": true, "effects": [{"pump": {"attack": 2, "health": 0, "to": "bestia"}}]}]},
+    {"id": 63, "name": "Ember Idol", "kind": "relic", "cost": {"normal": 3}, "abilities": [{"cost": {"normal": 2}, "exhaust": true, "effects": [{"damage": {"amount": 1, "to": "any"}}]}]},
+    {"id": 64, "name": "Shatter", "kind": "quick", "cost": {"normal": 2}, "effects": [{"destroy": {"to": "fixture"}}]},
+    {"id": 65, "name": "Tidewatch", "kind": "sigil", "cost": {"water": 1, "normal": 2}, "abilities": [{"cost": {"water": 1, "normal": 1}, "exhaust": true, "effects": [{"draw": {"count": 1}}]}]},
+    {"id": 66, "name": "Deep Roots", "kind": "sigil", "cost": {"earth": 1, "normal": 1}, "lasting": [{"boost": {"attack": 0, "health": 1, "to": "own"}}]},
+    {"id": 67, "name": "Kindled Fury", "kind": "sigil", "cost": {"fire": 1, "normal": 1}, "lasting": [{"grant": {"keyword": "eager", "to": "own"}}]},
+    {"id": 68, "name": "High Winds", "kind": "sigil", "cost": {"wind": 2, "normal": 2}, "lasting": [{"grant": {"keyword": "soaring", "to": "own"}}]},
+    {"id": 69, "name": "Sacred Ground", "kind": "sigil", "cost": {"holy": 1, "normal": 1}, "lasting": [{"grant": {"keyword": "watchful", "to": "own"}}]},
+    {"id": 70, "name": "Creeping Dread", "kind": "sigil", "cost": {"shadow": 2, "normal": 2}, "lasting": [{"boost": {"attack": -1, "health": -1, "to": "enemy"}}]},
+    {"id": 71, "name": "Emberspitter", "kind": "bestia", "cost": {"fire": 1, "normal": 1}, "attack": 1, "health": 2, "abilities": [{"exhaust": true, "effects": [{"damage": {"amount": 1, "to": "any"}}]}]},
+    {"id": 72, "name": "Springkeeper", "kind": "bestia", "cost": {"water": 1, "normal": 1}, "attack": 1, "health": 3, "abilities": [{"cost": {"water": 1}, "exhaust": true, "effects": [{"exhaust": {"to": "bestia"}}]}]},
+    {"id": 73, "name": "Shrine Tender", "kind": "bestia", "cost": {"holy": 1, "normal": 1}, "attack": 1, "health": 2, "abilities": [{"exhaust": true, "effects": [{"gain_health": {"amount": 1}}]}]}
   ]
 }

@@ -4,7 +4,7 @@
 use crate::options::options;
 use bestiarium::action::{Action, Illegal};
 use bestiarium::bot;
-use bestiarium::card::{CardId, CardKind};
+use bestiarium::card::{CardDef, CardId, CardKind};
 use bestiarium::commit::{Digest, HashChain, commitment, deck_list_commitment, seal};
 use bestiarium::element::Element;
 use bestiarium::kernel::step;
@@ -374,7 +374,8 @@ impl Session {
     }
 }
 
-/// Sixteen wellsprings of `element` and four copies each of its six cheapest cards.
+/// Sixteen wellsprings of `element`, four copies each of its six cheapest cards, and two copies
+/// of each card of no element, so every deck meets Relics.
 fn mono_deck(element: Element) -> Vec<CardId> {
     let is_wellspring =
         |kind: &CardKind| matches!(kind, CardKind::Wellspring { element: e } if *e == element);
@@ -391,6 +392,12 @@ fn mono_deck(element: Element) -> Vec<CardId> {
     let mut deck = vec![wellspring.id; WELLSPRINGS_PER_DECK];
     for card in spells.iter().take(DIFFERENT_CARDS_PER_DECK) {
         deck.extend([card.id; 4]);
+    }
+    let of_no_element = |card: &&CardDef| {
+        card.cost.total() > 0 && card.cost.total() == card.cost.amount(Element::Normal)
+    };
+    for card in rules().cards().filter(of_no_element) {
+        deck.extend([card.id; 2]);
     }
     deck
 }

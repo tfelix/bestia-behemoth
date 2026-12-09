@@ -30,7 +30,7 @@ pub const FIRE_DECK: &[&str] = &[
     "Sulphur Imp",
     "Salamander",
     "Flamestripe",
-    "Magmaslug",
+    "Emberspitter",
     "Cinder Bolt",
 ];
 /// A deck that shuffles its grave back in.
@@ -47,7 +47,7 @@ pub const EARTH_DECK: &[&str] = &[
     "Burrow Boar",
     "Conehurler",
     "Mossback Stag",
-    "Hill Ogre",
+    "Deep Roots",
     "Rootsurge",
 ];
 
