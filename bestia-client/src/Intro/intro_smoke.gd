@@ -2,8 +2,8 @@ extends Node
 
 ## Plays the intro's first minute without a player and quits with exit code 0 or 1: the part of the intro that the
 ## xunit tests cannot reach, because it is GDScript running in the engine. Started by `--intro --smoke`;
-## `--shot=<file.png>` also saves what the screen shows once the world has loaded, and `<file>-edge.png` at the foot of
-## the mountains.
+## `--shot=<file.png>` also saves what the screen shows once the world has loaded, `<file>-overview.png` from above the
+## whole map, and `<file>-edge.png` at the foot of the cliff.
 
 const _LOAD_TIMEOUT_SEC := 60.0
 const _WALK_SLACK_SEC := 2.0
@@ -12,10 +12,17 @@ const _TILES_PER_SECOND := 4.0
 ## How far a walk may move away from its goal in one go before it counts as snapped back, in tiles.
 const _SNAP_TILES := 0.6
 
-const _MEADOW_TILE := Vector2i(90, 80)
-const _MOUNTAIN_TILE := Vector2i(90, 5)
-## Where the walk towards the mountain has to stop: the last meadow tile below it.
-const _MEADOW_EDGE_TILE := Vector2i(90, 30)
+## In the home, east of where the master starts.
+const _OPEN_TILE := Vector2i(216, 210)
+## In the cliff north of the home.
+const _CLIFF_TILE := Vector2i(206, 172)
+## Where the walk towards the cliff has to stop: the home's northern edge, give or take how far the cliff's foot
+## strays from it.
+const _CLIFF_FOOT_TILE := Vector2i(206, 192)
+const _CLIFF_FOOT_STRAY := 3
+
+## IntroMap.TilesAcross: the overview looks down on its middle and takes all of it in.
+const _MAP_TILES := 256.0
 
 const _MAIN_MENU := "res://Menu/Main/Main.tscn"
 const _LOGOUT_TIMEOUT_SEC := 10.0
@@ -35,9 +42,11 @@ func _run() -> void:
 
 	var shot := _argument("--shot=")
 	await _save_shot(shot)
+	if not shot.is_empty():
+		await _save_overview(shot.get_basename() + "-overview.png")
 
-	await _walk_to(_MEADOW_TILE, _MEADOW_TILE)
-	await _walk_to(_MOUNTAIN_TILE, _MEADOW_EDGE_TILE)
+	await _walk_to(_OPEN_TILE, _OPEN_TILE)
+	await _walk_to(_CLIFF_TILE, _CLIFF_FOOT_TILE, _CLIFF_FOOT_STRAY)
 	await _save_shot(shot.get_basename() + "-edge.png" if not shot.is_empty() else "")
 	await _leave_through_the_escape_menu()
 	_finish()
@@ -53,8 +62,9 @@ func _world_loaded() -> bool:
 	return false
 
 
-## Clicks [param click] and checks the walk ends on [param expected] without ever turning back.
-func _walk_to(click: Vector2i, expected: Vector2i) -> void:
+## Clicks [param click] and checks the walk ends within [param stray] tiles of [param expected] without ever turning
+## back.
+func _walk_to(click: Vector2i, expected: Vector2i, stray := 0) -> void:
 	var player := _player()
 	var start := _tile_of(player)
 	ConnectionManager.move_to(Vector3(click.x, player.get_logical_position().y, click.y))
@@ -67,13 +77,13 @@ func _walk_to(click: Vector2i, expected: Vector2i) -> void:
 		waited += get_process_delta_time()
 
 		var left := _flat(player.get_logical_position()).distance_to(Vector2(expected))
-		if left > closest + _SNAP_TILES:
+		if left > closest + _SNAP_TILES and left > stray:
 			_fail("walking to %s the player turned back at %s" % [expected, _tile_of(player)])
 			return
 		closest = minf(closest, left)
 
 	var reached := _tile_of(player)
-	if reached != expected:
+	if absi(reached.x - expected.x) > stray or absi(reached.y - expected.y) > stray:
 		_fail("clicked %s, expected to stop on %s, stopped on %s" % [click, expected, reached])
 	else:
 		print("[smoke] clicked %s, stopped on %s" % [click, reached])
@@ -114,6 +124,26 @@ func _save_shot(path: String) -> void:
 	await _settle(1.5)
 	get_viewport().get_texture().get_image().save_png(path)
 	print("[smoke] saved ", path)
+
+
+## Looks straight down on the whole map from a camera of its own, then hands the view back to the player's.
+func _save_overview(path: String) -> void:
+	var player_camera := get_viewport().get_camera_3d()
+	var overview := Camera3D.new()
+	overview.projection = Camera3D.PROJECTION_ORTHOGONAL
+	overview.size = _MAP_TILES
+	overview.far = 1000.0
+	get_tree().current_scene.add_child(overview)
+	# Looking down with north at the top of the picture, as on the map sketch.
+	overview.global_position = Vector3(_MAP_TILES / 2.0, 130.0, _MAP_TILES / 2.0)
+	overview.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
+	overview.make_current()
+
+	await _save_shot(path)
+
+	overview.queue_free()
+	if player_camera != null:
+		player_camera.make_current()
 
 
 func _settle(seconds: float) -> void:

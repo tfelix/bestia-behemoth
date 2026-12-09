@@ -18,8 +18,8 @@ namespace BestiaBehemothClient.Intro
 
     public static Vec3 SpawnTile() => new()
     {
-      X = IntroMap.MiddleTile,
-      Y = IntroMap.MiddleTile,
+      X = IntroLayout.SpawnX,
+      Y = IntroLayout.SpawnY,
       Z = IntroMap.GroundZ
     };
 

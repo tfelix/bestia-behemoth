@@ -1,65 +1,94 @@
 using System;
 using System.Collections.Generic;
 using BestiaBehemothClient.Game.World;
+using BestiaBehemothClient.Game.World.Mesh;
+using Bnet;
+using L = BestiaBehemothClient.Intro.IntroLayout;
 
 namespace BestiaBehemothClient.Intro
 {
   /// <summary>
-  /// The intro's terrain: a flat meadow of 100 × 100 tiles in a bowl of mountains too steep to climb.
+  /// The intro's terrain and props, built from <see cref="IntroLayout"/>: open ground at one height, and cliffs that
+  /// rise with the distance from it, too steep to climb.
   /// </summary>
   /// <remarks>
-  /// 5 × 5 chunks, so the whole map is exactly the view volume of <see cref="ViewRadiusChunks"/> around its middle
-  /// chunk. Tiles are voxel columns of one metre; heights are in voxels above sea level.
+  /// 8 × 8 chunks. Tiles are voxel columns of one metre; heights are in voxels above sea level.
   /// </remarks>
   public sealed class IntroMap
   {
-    public const int ChunksAcross = 5;
+    public const int ChunksAcross = 8;
+
+    /// <summary>The smallest view that takes in the whole map from its middle.</summary>
     public const int ViewRadiusChunks = ChunksAcross / 2;
     public const int TilesAcross = ChunksAcross * WorldLayout.ChunkSize;
 
-    public const int MeadowFirstTile = 30;
-    public const int MeadowLastTile = MeadowFirstTile + 99;
-
-    /// <summary>The meadow's surface. The top grass voxel is the one below it.</summary>
+    /// <summary>The surface of all open ground. The top voxel is the one below it.</summary>
     public const int GroundZ = 20;
 
-    public const int MiddleTile = (MeadowFirstTile + MeadowLastTile + 1) / 2;
+    private static readonly ChunkWrap Wrap = new(32, 32, true, true);
 
-    private const byte Stone = 7;
+    private const byte Water = 1;
     private const byte Granite = 4;
+    private const byte Basalt = 5;
+    private const byte Stone = 7;
     private const byte Dirt = 11;
+    private const byte Mud = 12;
     private const byte Grass = 13;
+    private const byte Cobblestone = 20;
+    private const byte PackedEarth = 63;
 
-    private const int DirtDepth = 3;
+    private const int SoilDepth = 3;
 
     /// <summary>Granite above this, stone below: bands that read as strata on the cliffs.</summary>
     private const double GraniteFromZ = GroundZ + 18;
 
     /// <summary>
-    /// The first ring of mountain stands this far above the meadow. Over twice <c>WalkRules.MaxStep</c>, so no
-    /// step off the meadow is ever allowed, whatever the noise adds.
+    /// The first ring of cliff stands this far above the ground. Over twice <c>WalkRules.MaxStep</c>, so no step
+    /// off open ground is ever allowed, whatever the noise adds.
     /// </summary>
     private const double FootRise = 4.0;
 
     private const double RisePerTile = 1.8;
-    private const double PeakNoise = 9.0;
+    private const double PeakNoise = 13.0;
+
+    private const int DeepWaterBedZ = GroundZ - 4;
+    private const int ShallowWaterBedZ = GroundZ - 1;
+    private const int StreamBedZ = GroundZ - 3;
+
+    /// <summary>Water stands half a voxel below the ground around it.</summary>
+    private const byte WaterTopFill = 128;
+
+    private const double TrailHalfWidth = 1.5;
 
     public ClientChunkStore Terrain { get; } = new();
 
     public IReadOnlyList<ChunkKey> Keys => _keys;
 
     private readonly List<ChunkKey> _keys = new();
+    private readonly Dictionary<ChunkKey, ChunkStaticEntitiesSMSG> _props = new();
 
     public static IntroMap Build()
     {
       var map = new IntroMap();
+      var cliffDistance = CliffDistances();
 
       for (var chunkY = 0; chunkY < ChunksAcross; chunkY++)
       for (var chunkX = 0; chunkX < ChunksAcross; chunkX++)
       {
         var key = new ChunkKey(chunkX, chunkY, 0);
         map._keys.Add(key);
-        map.Terrain.Put(key, BuildChunk(chunkX, chunkY), 0);
+        map.Terrain.Put(key, BuildChunk(chunkX, chunkY, cliffDistance), 0);
+      }
+
+      foreach (var (key, entry) in IntroProps.All(GroundZ))
+      {
+        if (!map._props.TryGetValue(key, out var batch))
+        {
+          batch = new ChunkStaticEntitiesSMSG { Pos = new ChunkPos { X = key.X, Y = key.Y, Z = key.Z } };
+          map._props[key] = batch;
+        }
+
+        batch.Entries.Add(entry);
       }
 
       return map;
@@ -67,84 +96,192 @@ namespace BestiaBehemothClient.Intro
 
     public VoxelChunk ChunkAt(ChunkKey key) => Terrain.Get(key);
 
-    public static bool IsMeadow(long tileX, long tileY) =>
-      tileX is >= MeadowFirstTile and <= MeadowLastTile && tileY is >= MeadowFirstTile and <= MeadowLastTile;
+    /// <summary>The trees and rocks standing in a chunk's column, or null if there are none.</summary>
+    public ChunkStaticEntitiesSMSG PropsIn(ChunkKey key) => _props.GetValueOrDefault(key);
 
-    /// <summary>The surface of a column, in voxels. Continuous on the mountains, so their slopes mesh smooth.</summary>
-    public static double SurfaceAt(int tileX, int tileY)
+    /// <summary>The one rule for walking here: the server's step rule, and nothing standing in the way.</summary>
+    public bool CanStep(long fromX, long fromY, double fromZ, long toX, long toY, out double landing)
     {
-      var outside = TilesOutsideMeadow(tileX, tileY);
-      if (outside == 0)
+      landing = double.NaN;
+      if (L.IsBlocked(toX, toY))
       {
-        return GroundZ;
+        return false;
       }
 
-      // The noise grows with the height, so the foot of the wall stays an even line and the ridge does not.
-      var ridge = PeakNoise * Math.Min(1.0, outside / 12.0) * ValueNoise(tileX / 9.0, tileY / 9.0);
-      return GroundZ + FootRise + outside * RisePerTile + ridge;
+      var step = WalkRules.Check(Terrain, Wrap, WorldLayout.ChunkSize, WorldLayout.ChunkHeight,
+        fromX, fromY, fromZ, toX, toY, out landing);
+      return step == WalkRules.Step.Allowed;
     }
 
-    private static int TilesOutsideMeadow(int tileX, int tileY)
+    /// <summary>How many tiles each tile lies from the nearest open ground; 0 on open ground.</summary>
+    private static int[,] CliffDistances()
     {
-      var beyondX = Math.Max(MeadowFirstTile - tileX, tileX - MeadowLastTile);
-      var beyondY = Math.Max(MeadowFirstTile - tileY, tileY - MeadowLastTile);
-      return Math.Max(0, Math.Max(beyondX, beyondY));
+      var distance = new int[TilesAcross, TilesAcross];
+      var open = new Queue<(int X, int Y)>();
+
+      for (var y = 0; y < TilesAcross; y++)
+      for (var x = 0; x < TilesAcross; x++)
+      {
+        distance[x, y] = L.IsOpen(x, y) ? 0 : int.MaxValue;
+        if (distance[x, y] == 0)
+        {
+          open.Enqueue((x, y));
+        }
+      }
+
+      while (open.Count > 0)
+      {
+        var (x, y) = open.Dequeue();
+        for (var dy = -1; dy <= 1; dy++)
+        for (var dx = -1; dx <= 1; dx++)
+        {
+          var (nx, ny) = (x + dx, y + dy);
+          if (nx < 0 || ny < 0 || nx >= TilesAcross || ny >= TilesAcross || distance[nx, ny] != int.MaxValue)
+          {
+            continue;
+          }
+
+          distance[nx, ny] = distance[x, y] + 1;
+          open.Enqueue((nx, ny));
+        }
+      }
+
+      return distance;
     }
 
-    private static VoxelChunk BuildChunk(int chunkX, int chunkY)
+    private static VoxelChunk BuildChunk(int chunkX, int chunkY, int[,] cliffDistance)
     {
       const int size = WorldLayout.ChunkSize;
       const int height = WorldLayout.ChunkHeight;
 
-      var blocks = new byte[size * size * height];
-      var occupancy = new byte[size * size * height];
-      var chunk = new VoxelChunk(chunkX, chunkY, 0, size, height, blocks, occupancy);
+      var chunk = new VoxelChunk(chunkX, chunkY, 0, size, height, new byte[size * size * height],
+        new byte[size * size * height]);
 
       for (var localY = 0; localY < size; localY++)
       for (var localX = 0; localX < size; localX++)
       {
-        var tileX = chunkX * size + localX;
-        var tileY = chunkY * size + localY;
-        FillColumn(chunk, localX, localY, SurfaceAt(tileX, tileY), IsMeadow(tileX, tileY));
+        var column = new Column(chunk, localX, localY);
+        var (tileX, tileY) = (chunkX * size + localX, chunkY * size + localY);
+
+        if (L.IsInPond(tileX, tileY))
+        {
+          var deep = L.IsInPond(tileX + 1, tileY) && L.IsInPond(tileX - 1, tileY) &&
+                     L.IsInPond(tileX, tileY + 1) && L.IsInPond(tileX, tileY - 1);
+          column.FillWater(deep ? DeepWaterBedZ : ShallowWaterBedZ);
+        }
+        else if (L.IsInStream(tileX, tileY))
+        {
+          column.FillWater(StreamBedZ);
+        }
+        else if (L.IsOpen(tileX, tileY))
+        {
+          var (top, under) = GroundMaterials(tileX, tileY);
+          column.Fill(GroundZ, top, under);
+        }
+        else
+        {
+          var surface = CliffSurface(tileX, tileY, cliffDistance[tileX, tileY]);
+          var rock = surface >= GraniteFromZ ? Granite : Stone;
+          column.Fill(surface, rock, rock);
+        }
       }
 
       return chunk;
     }
 
-    private static void FillColumn(VoxelChunk chunk, int localX, int localY, double surface, bool isMeadow)
+    private static (byte Top, byte Under) GroundMaterials(int tileX, int tileY)
     {
-      var fullVoxels = (int)Math.Floor(surface);
-      var topFill = (byte)Math.Round((surface - fullVoxels) * 255.0);
-
-      for (var z = 0; z < fullVoxels; z++)
+      var fromCircle = L.DistanceToCircleCentre(tileX, tileY);
+      var circleEdge = L.CircleRadius + 2.5 * (2.0 * ValueNoise(tileX / 4.0, tileY / 4.0) - 1.0);
+      if (fromCircle <= circleEdge)
       {
-        chunk.ApplyEdit(chunk.Index(localX, localY, z), MaterialAt(z, fullVoxels, isMeadow), 255);
+        var onRing = Math.Abs(fromCircle - L.SummoningRingRadius) < 0.8;
+        return (onRing ? Basalt : Cobblestone, Stone);
       }
 
-      // A sliver too thin to store stays air rather than becoming a voxel of occupancy zero, which is not allowed.
-      if (topFill > 0)
+      if (L.Field.Contains(tileX, tileY))
       {
-        chunk.ApplyEdit(chunk.Index(localX, localY, fullVoxels), MaterialAt(fullVoxels, fullVoxels, isMeadow), topFill);
+        return (Dirt, Dirt);
       }
+
+      return (IsOnTrail(tileX, tileY) ? PackedEarth : Grass, Dirt);
     }
 
-    private static byte MaterialAt(int z, int fullVoxels, bool isMeadow)
+    /// <summary>A trodden trail along the middle of both paths, from the stone circle to the forest and the home.</summary>
+    private static bool IsOnTrail(int tileX, int tileY)
     {
-      if (!isMeadow)
+      var trailX = L.NorthPath.CentreX + 0.5 + Wobble(tileY / 7.0);
+      var northEnd = L.CircleCentreY + L.CircleRadius;
+      if (tileY >= northEnd && tileY <= L.WestPath.Bottom && Math.Abs(tileX - trailX) <= TrailHalfWidth)
       {
-        return z >= GraniteFromZ ? Granite : Stone;
+        return true;
       }
 
-      if (z == fullVoxels - 1)
+      var trailY = L.WestPath.CentreY + 0.5 + Wobble(tileX / 7.0 + 31.0);
+      return tileX >= L.Forest.CentreX && tileX <= L.SpawnX - 5 && Math.Abs(tileY - trailY) <= TrailHalfWidth;
+    }
+
+    private static double Wobble(double t) => 1.2 * (2.0 * ValueNoise(t, 3.7) - 1.0);
+
+    private static double CliffSurface(int tileX, int tileY, int tilesFromOpen)
+    {
+      // The noise grows with the height, so the foot of the wall stays an even line and the ridge does not. Broad
+      // humps and smaller knolls on them, and a slope that is steeper in some places than in others.
+      var roughness = 0.65 * ValueNoise(tileX / 9.0, tileY / 9.0) + 0.35 * ValueNoise(tileX / 3.5, tileY / 3.5);
+      var ridge = PeakNoise * Math.Min(1.0, tilesFromOpen / 12.0) * roughness;
+      var rise = RisePerTile * (0.75 + 0.5 * ValueNoise(tileX / 23.0 + 7.0, tileY / 23.0));
+      return GroundZ + FootRise + tilesFromOpen * rise + ridge;
+    }
+
+    /// <summary>Writes one voxel column of a chunk from the bottom up.</summary>
+    private readonly struct Column
+    {
+      private readonly VoxelChunk _chunk;
+      private readonly int _x;
+      private readonly int _y;
+
+      internal Column(VoxelChunk chunk, int x, int y)
       {
-        return Grass;
+        _chunk = chunk;
+        _x = x;
+        _y = y;
       }
 
-      return z >= fullVoxels - 1 - DirtDepth ? Dirt : Stone;
+      /// <summary>Solid up to <paramref name="surface"/>: <paramref name="top"/> on top, soil under it, stone below.</summary>
+      internal void Fill(double surface, byte top, byte under)
+      {
+        var fullVoxels = (int)Math.Floor(surface);
+        for (var z = 0; z < fullVoxels; z++)
+        {
+          var material = z == fullVoxels - 1 ? top : z >= fullVoxels - 1 - SoilDepth ? under : Stone;
+          Set(z, material, 255);
+        }
+
+        // A sliver too thin to store stays air rather than becoming a voxel of occupancy zero, which is not allowed.
+        var topFill = (byte)Math.Round((surface - fullVoxels) * 255.0);
+        if (topFill > 0)
+        {
+          Set(fullVoxels, top, topFill);
+        }
+      }
+
+      /// <summary>A mud bed up to <paramref name="bedZ"/>, then water to half a voxel below the ground.</summary>
+      internal void FillWater(int bedZ)
+      {
+        Fill(bedZ, Mud, Mud);
+        for (var z = bedZ; z < GroundZ - 1; z++)
+        {
+          Set(z, Water, 255);
+        }
+
+        Set(GroundZ - 1, Water, WaterTopFill);
+      }
+
+      private void Set(int z, byte block, byte occupancy) => _chunk.ApplyEdit(_chunk.Index(_x, _y, z), block, occupancy);
     }
 
     /// <summary>Smooth noise in 0..1 from a hashed lattice, so the map is the same on every machine and run.</summary>
-    private static double ValueNoise(double x, double y)
+    internal static double ValueNoise(double x, double y)
     {
       var x0 = (int)Math.Floor(x);
       var y0 = (int)Math.Floor(y);
