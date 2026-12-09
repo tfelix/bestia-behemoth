@@ -1,0 +1,409 @@
+// The page only draws the view it gets from the engine and turns clicks into actions.
+// It keeps no rules of its own: what is clickable comes from `view.options`.
+
+const engine = await loadEngine();
+const { hash: rulesHash, rules } = engine({ op: "rules" });
+const cards = new Map(rules.cards.map((card) => [card.id, card]));
+
+const HUMAN = "first";
+const DEMO_ELEMENTS = ["fire", "water", "earth", "wind", "holy", "shadow"];
+const PHASES = [
+  ["dawn", "Dawn"],
+  ["first_main", "First Main"],
+  ["attack", "Attack"],
+  ["guard", "Guard"],
+  ["second_main", "Second Main"],
+  ["dusk", "Dusk"],
+];
+const AUTO_STEP_MS = 450;
+
+let view = null;
+// What the master is in the middle of choosing: a target, attackers, or guards.
+let choice = newChoice();
+
+const $ = (id) => document.getElementById(id);
+
+async function loadEngine() {
+  const { instance } = await WebAssembly.instantiateStreaming(fetch("bestiarium_web.wasm"), {});
+  const { memory, alloc, dealloc, call } = instance.exports;
+  return (request) => {
+    const input = new TextEncoder().encode(JSON.stringify(request));
+    const inputAt = alloc(input.length);
+    new Uint8Array(memory.buffer, inputAt, input.length).set(input);
+    const packed = call(inputAt, input.length);
+    dealloc(inputAt, input.length);
+    const outputAt = Number(packed >> 32n);
+    const outputLength = Number(packed & 0xffffffffn);
+    const output = new TextDecoder().decode(new Uint8Array(memory.buffer, outputAt, outputLength));
+    dealloc(outputAt, outputLength);
+    return JSON.parse(output);
+  };
+}
+
+function newChoice() {
+  return { invoke: null, attackers: new Set(), guards: new Map(), pickedGuard: null };
+}
+
+// ---- talking to the engine ----
+
+function newGame() {
+  const seed = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
+  $("log").replaceChildren();
+  show(engine({ op: "new_game", seed, decks: [$("deck-human").value, $("deck-bot").value] }));
+}
+
+function act(action) {
+  const answer = engine({ op: "act", action });
+  if (answer.error) {
+    $("prompt-text").textContent = `Not allowed: ${answer.error}`;
+    return;
+  }
+  show(answer);
+}
+
+function show(newView) {
+  view = newView;
+  choice = newChoice();
+  appendLog(view.events);
+  render();
+  const idle = idleAction();
+  if (idle && $("auto-pass").checked) {
+    setTimeout(() => view === newView && act(idle), AUTO_STEP_MS);
+  }
+}
+
+/** The action to take without asking, when the master has no real choice. */
+function idleAction() {
+  if (view.state.outcome) return null;
+  const awaiting = awaitingHuman();
+  if (awaiting === "initiative" && view.options.only_pass) return "pass";
+  if (awaiting === "attackers" && view.options.attackers.length === 0) return { attack: { attackers: [] } };
+  if (awaiting === "guards" && view.options.guards.length === 0) return { guard: { guards: [] } };
+  return null;
+}
+
+/** "initiative", "attackers", "guards" or "discard" when the game waits for the human, else null. */
+function awaitingHuman() {
+  const [kind, seat] = Object.entries(view.state.awaiting)[0];
+  return seat === HUMAN ? kind : null;
+}
+
+// ---- clicks ----
+
+function clickHandCard({ position, card }) {
+  const awaiting = awaitingHuman();
+  if (awaiting === "discard") return act({ discard: { position, card } });
+  if (awaiting !== "initiative") return;
+  if (view.options.wellsprings.includes(position)) return act({ play_wellspring: { position, card } });
+  const option = view.options.invokes.find((invoke) => invoke.position === position);
+  if (!option) return;
+  if (option.targets.length === 1 && option.targets[0] === null) {
+    return act({ invoke: { position, card, target: null } });
+  }
+  choice.invoke = option;
+  render();
+}
+
+function clickTarget(target) {
+  const { position, card } = choice.invoke;
+  act({ invoke: { position, card, target } });
+}
+
+function clickFieldCard(id, onField) {
+  if (choice.invoke) {
+    if (isTarget({ bestia: id })) clickTarget({ bestia: id });
+    return;
+  }
+  const awaiting = awaitingHuman();
+  const own = onField.master === HUMAN;
+  if (awaiting === "initiative" && own && view.options.channels.includes(id)) {
+    return act({ channel: { source: id } });
+  }
+  if (awaiting === "attackers" && view.options.attackers.includes(id)) {
+    choice.attackers.has(id) ? choice.attackers.delete(id) : choice.attackers.add(id);
+  }
+  if (awaiting === "guards") {
+    if (own && canGuardAnything(id)) {
+      choice.guards.delete(id);
+      choice.pickedGuard = choice.pickedGuard === id ? null : id;
+    } else if (!own && choice.pickedGuard !== null && canGuard(choice.pickedGuard, id)) {
+      choice.guards.set(choice.pickedGuard, id);
+      choice.pickedGuard = null;
+    }
+  }
+  render();
+}
+
+const sameTarget = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const isTarget = (target) => choice.invoke?.targets.some((legal) => sameTarget(legal, target)) ?? false;
+const canGuard = (guard, attacker) =>
+  view.options.guards.some((order) => order.guard === guard && order.attacker === attacker);
+const canGuardAnything = (guard) => view.options.guards.some((order) => order.guard === guard);
+
+// ---- drawing ----
+
+function render() {
+  const { state } = view;
+  renderMaster($("master-bot"), "second", "Opponent");
+  renderMaster($("master-human"), HUMAN, "You");
+  renderPhases();
+  renderField();
+  $("chain").replaceChildren(...state.chain.map(spellElement));
+  $("hand").replaceChildren(...view.hand.map(handElement));
+  renderPrompt();
+  $("log-length").textContent = `(${view.log_length} entries)`;
+  renderVerdict();
+}
+
+function renderMaster(element, seat, name) {
+  const master = view.state[seat];
+  const target = { master: seat };
+  const mana = Object.entries(master.mana).map(([el, amount]) => pip(el, amount));
+  const backs = seat === HUMAN ? [] : Array.from({ length: master.hand_size }, () => el("span", "back"));
+  element.replaceChildren(
+    el("span", "name", name),
+    el("span", "health", `♥ ${master.health}`),
+    el("span", "stat", `Deck ${master.deck_size}`),
+    el("span", "stat", `Hand ${master.hand_size}`),
+    el("span", "stat", `Grave ${master.grave.length}`),
+    ...mana,
+    ...backs,
+  );
+  element.classList.toggle("can", isTarget(target));
+  element.onclick = isTarget(target) ? () => clickTarget(target) : null;
+}
+
+function renderPhases() {
+  const { state } = view;
+  const whose = state.active === HUMAN ? "your turn" : "opponent's turn";
+  const items = PHASES.map(([key, label]) => el("li", key === state.phase ? "now" : "", label));
+  $("phases").replaceChildren(el("li", "turn", `Turn ${state.turn}, ${whose}`), ...items);
+}
+
+function renderField() {
+  const rows = { first: { bestias: [], wellsprings: [] }, second: { bestias: [], wellsprings: [] } };
+  for (const [key, onField] of Object.entries(view.state.field)) {
+    const kind = cards.get(onField.card).kind === "wellspring" ? "wellsprings" : "bestias";
+    rows[onField.master][kind].push(fieldElement(Number(key), onField));
+  }
+  $("field-bot-wellsprings").replaceChildren(...rows.second.wellsprings);
+  $("field-bot-bestias").replaceChildren(...rows.second.bestias);
+  $("field-human-bestias").replaceChildren(...rows.first.bestias);
+  $("field-human-wellsprings").replaceChildren(...rows.first.wellsprings);
+}
+
+function fieldElement(id, onField) {
+  const def = cards.get(onField.card);
+  const isWellspring = def.kind === "wellspring";
+  const element = cardElement(def, { small: isWellspring, onField });
+  const awaiting = awaitingHuman();
+  const own = onField.master === HUMAN;
+  const { battle } = view.state;
+
+  let clickable = false;
+  if (choice.invoke) clickable = isTarget({ bestia: id });
+  else if (awaiting === "initiative") clickable = own && view.options.channels.includes(id);
+  else if (awaiting === "attackers") clickable = view.options.attackers.includes(id);
+  else if (awaiting === "guards") {
+    clickable = own ? canGuardAnything(id) : choice.pickedGuard !== null && canGuard(choice.pickedGuard, id);
+  }
+  element.classList.toggle("can", clickable);
+  element.classList.toggle("exhausted", onField.exhausted);
+  element.classList.toggle("picked", choice.attackers.has(id) || choice.pickedGuard === id);
+  if (clickable) element.onclick = () => clickFieldCard(id, onField);
+
+  const guarded = choice.guards.get(id) ?? guardedAttackerOf(id);
+  let tag = "";
+  if (battle.attackers.includes(id)) tag = "attacks";
+  else if (guarded !== undefined) tag = `guards ${cards.get(view.state.field[guarded]?.card)?.name ?? ""}`;
+  else if (onField.drowsy && !isWellspring) tag = "drowsy";
+  if (tag) element.append(el("span", "tag", tag));
+  return element;
+}
+
+function guardedAttackerOf(guard) {
+  const pair = Object.entries(view.state.battle.guards).find(([, guards]) => guards.includes(guard));
+  return pair ? Number(pair[0]) : undefined;
+}
+
+function handElement(inHand) {
+  const element = cardElement(cards.get(inHand.card), {});
+  const awaiting = awaitingHuman();
+  const playable =
+    awaiting === "discard" ||
+    (awaiting === "initiative" &&
+      (view.options.wellsprings.includes(inHand.position) ||
+        view.options.invokes.some((invoke) => invoke.position === inHand.position)));
+  element.classList.add(playable ? "can" : "cannot");
+  element.classList.toggle("picked", choice.invoke?.position === inHand.position);
+  if (playable) element.onclick = () => clickHandCard(inHand);
+  return element;
+}
+
+function spellElement(spell) {
+  const element = cardElement(cards.get(spell.card), { small: true });
+  const target = { spell: spell.id };
+  element.append(el("div", "kind", spell.master === HUMAN ? "yours" : "opponent's"));
+  element.classList.toggle("can", isTarget(target));
+  if (isTarget(target)) element.onclick = () => clickTarget(target);
+  return element;
+}
+
+function cardElement(def, { small = false, onField = null }) {
+  const element = el("div", small ? "card small" : "card");
+  element.style.setProperty("--el", `var(--${elementOf(def)})`);
+  const cost = el("span", "cost");
+  cost.append(...Object.entries(def.cost ?? {}).map(([element, amount]) => pip(element, amount)));
+  const title = el("div", "title");
+  title.append(el("span", "", def.name), cost);
+  element.append(title, el("div", "kind", kindLabel(def)));
+  if (!small) element.append(cardText(def));
+  if (def.kind === "bestia") {
+    const attack = def.attack + (onField?.attack_bonus ?? 0);
+    const health = def.health + (onField?.health_bonus ?? 0) - (onField?.damage ?? 0);
+    const numbers = el("span", "numbers", `${attack} / ${health}`);
+    numbers.classList.toggle("hurt", (onField?.damage ?? 0) > 0);
+    element.append(numbers);
+  }
+  return element;
+}
+
+const elementOf = (def) => def.element ?? Object.keys(def.cost ?? {}).find((e) => e !== "normal") ?? "normal";
+const kindLabel = (def) => def.kind[0].toUpperCase() + def.kind.slice(1);
+
+function cardText(def) {
+  const text = el("div", "text");
+  if (def.keywords?.length) {
+    const words = def.keywords.map((word) => word[0].toUpperCase() + word.slice(1)).join(", ");
+    text.append(el("div", "keywords", words));
+  }
+  const lines = [
+    ...(def.effects ?? []).map(effectText),
+    ...(def.played ?? []).map((effect) => `Played: ${effectText(effect)}`),
+    ...(def.died ?? []).map((effect) => `Died: ${effectText(effect)}`),
+  ];
+  if (def.kind === "wellspring") lines.push(`Exhaust: one ${def.element} mana.`);
+  text.append(...lines.map((line) => el("div", "", line)));
+  return text;
+}
+
+const AIMS = {
+  any: "any target",
+  bestia: "a Bestia",
+  enemy_bestia: "an enemy Bestia",
+  own_bestia: "one of your Bestias",
+  enemy_master: "the enemy master",
+  own_master: "you",
+};
+const signed = (number) => (number < 0 ? `${number}` : `+${number}`);
+
+function effectText(effect) {
+  if (effect === "dispel") return "Dispel a spell on the chain.";
+  const [[kind, detail]] = Object.entries(effect);
+  switch (kind) {
+    case "damage":
+      return `${detail.amount} damage to ${AIMS[detail.to]}.`;
+    case "gain_health":
+      return `Gain ${detail.amount} health.`;
+    case "draw":
+      return detail.count === 1 ? "Draw a card." : `Draw ${detail.count} cards.`;
+    case "pump":
+      return `${AIMS[detail.to]} gets ${signed(detail.attack)}/${signed(detail.health)} this turn.`;
+    case "destroy":
+      return `Destroy ${AIMS[detail.to]}.`;
+    case "exhaust":
+      return `Exhaust ${AIMS[detail.to]}.`;
+    default:
+      return kind;
+  }
+}
+
+function renderPrompt() {
+  const buttons = [];
+  let text = "";
+  const awaiting = awaitingHuman();
+  const { outcome, chain } = view.state;
+  if (outcome) {
+    text = outcome === "draw" ? "The match is a draw." : outcome.won === HUMAN ? "You won." : "You lost.";
+  } else if (choice.invoke) {
+    text = `Choose a target for ${cards.get(choice.invoke.card).name}.`;
+    if (isTarget(null)) buttons.push(button("Without target", () => clickTarget(null)));
+    buttons.push(button("Cancel", () => ((choice.invoke = null), render())));
+  } else if (awaiting === "initiative") {
+    text = chain.length ? "A spell is on the chain. Answer with a Quick, or let it happen." : "Play cards, or pass.";
+    buttons.push(button(chain.length ? "Let it happen" : "Pass", () => act("pass"), true));
+  } else if (awaiting === "attackers") {
+    const attackers = [...choice.attackers];
+    text = "Click the Bestias that attack.";
+    buttons.push(
+      button(attackers.length ? `Attack with ${attackers.length}` : "No attack", () => act({ attack: { attackers } }), true),
+    );
+  } else if (awaiting === "guards") {
+    const guards = [...choice.guards].map(([guard, attacker]) => ({ guard, attacker }));
+    text = choice.pickedGuard === null ? "Click a Bestia of yours to guard with." : "Now click the attacker it guards against.";
+    buttons.push(button(guards.length ? `Guard with ${guards.length}` : "No guard", () => act({ guard: { guards } }), true));
+  } else if (awaiting === "discard") {
+    text = "You hold more than 7 cards. Click one to discard.";
+  } else {
+    text = "The opponent is thinking.";
+  }
+  if (!outcome) buttons.push(button("Concede", () => act("concede")));
+  $("prompt-text").textContent = text;
+  $("prompt-buttons").replaceChildren(...buttons);
+}
+
+function appendLog(events) {
+  const items = events.map(({ seat, text, hash }) => {
+    const item = el("li");
+    const who = el("span", seat === HUMAN ? "who" : "who bot", seat === HUMAN ? "You" : "Opp.");
+    item.append(who, el("span", "what", text), el("span", "hash", hash.slice(0, 8)));
+    item.title = `Entry hash ${hash}`;
+    return item;
+  });
+  $("log").append(...items);
+  $("log").lastElementChild?.scrollIntoView({ block: "nearest" });
+}
+
+function renderVerdict() {
+  const box = $("verdict");
+  box.hidden = !view.verdict;
+  if (!view.verdict) return;
+  const fine = view.verdict.startsWith("Ok(Finished");
+  const summary = fine
+    ? `Referee: all ${view.log_length} entries check out. The result stands.`
+    : "Referee: the log does not end in a clean result.";
+  box.replaceChildren(summary, el("small", "", view.verdict));
+}
+
+function pip(element, amount) {
+  const pip = el("span", "pip", String(amount));
+  pip.style.background = `var(--${element})`;
+  pip.title = `${amount} ${element} mana`;
+  return pip;
+}
+
+function button(label, onClick, primary = false) {
+  const element = el("button", primary ? "primary" : "", label);
+  element.onclick = onClick;
+  return element;
+}
+
+function el(tag, className = "", text = "") {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  if (text) element.textContent = text;
+  return element;
+}
+
+// ---- start ----
+
+for (const [select, preset] of [
+  [$("deck-human"), "fire"],
+  [$("deck-bot"), "earth"],
+]) {
+  select.append(...DEMO_ELEMENTS.map((element) => new Option(element[0].toUpperCase() + element.slice(1), element)));
+  select.value = preset;
+}
+$("rules-hash").textContent = `${rules.name} · rules ${rulesHash.slice(0, 12)}`;
+$("new-game").onclick = newGame;
+newGame();

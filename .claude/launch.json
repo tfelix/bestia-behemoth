@@ -12,6 +12,12 @@
       "runtimeExecutable": "hugo",
       "runtimeArgs": ["server", "--source", "../bestia-docs", "--port", "1313", "--baseURL", "http://localhost:1313/"],
       "port": 1313
+    },
+    {
+      "name": "bestiarium-demo",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "http.server", "8377", "--bind", "127.0.0.1", "--directory", "bestiarium/web/www"],
+      "port": 8377
     }
   ]
 }
