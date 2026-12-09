@@ -12,8 +12,7 @@ import net.bestia.zone.entity.GameMetrics.CoinSource
 import net.bestia.zone.item.container.InventoryService
 import net.bestia.zone.item.container.ReservedItem
 import net.bestia.zone.item.ecs.ItemOwner
-import net.bestia.zone.item.ecs.grantToLive
-import net.bestia.zone.item.ecs.takeFromLive
+import net.bestia.zone.item.ecs.LiveInventoryMirror
 import net.bestia.zone.item.persistence.ItemContainer
 import net.bestia.zone.message.OperationErrorSMSG
 import net.bestia.zone.message.OutMessageProcessor
@@ -50,6 +49,7 @@ class PickupService(
   private val out: OutMessageProcessor,
   private val transactions: TransactionTemplate,
   private val clock: Clock = Clock.systemUTC(),
+  private val liveBags: LiveInventoryMirror = LiveInventoryMirror(world),
 ) {
 
   /** Inside the purchase's transaction: the goods leave [escrow] for a pickup at [houseStructureId]. */
@@ -98,7 +98,7 @@ class PickupService(
     when {
       arrived == null -> refuse(accountId, OpError.AUCTION_LISTING_GONE)
       arrived.isEmpty() -> refuse(accountId, OpError.PICKUP_OUT_OF_RANGE)
-      else -> world.grantToLive(actorId, arrived)
+      else -> liveBags.grant(actorId, arrived)
     }
     show(accountId)
   }
@@ -124,7 +124,7 @@ class PickupService(
       fee == null -> refuse(accountId, OpError.AUCTION_LISTING_GONE)
       fee < 0 -> refuse(accountId, OpError.MAIL_CANNOT_AFFORD)
       else -> {
-        world.takeFromLive(connections.getSelectedMasterEntityId(accountId), ReservedItem.stack(coinId, fee.toInt(), weight = 0))
+        liveBags.take(connections.getSelectedMasterEntityId(accountId), ReservedItem.stack(coinId, fee.toInt(), weight = 0))
         world.read { reserve.charge(-fee.toDouble(), CoinSource.POSTAGE) }
       }
     }

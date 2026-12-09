@@ -16,8 +16,7 @@ import net.bestia.zone.item.container.ReservedItem
 import net.bestia.zone.item.ecs.Equipment
 import net.bestia.zone.item.ecs.Inventory
 import net.bestia.zone.item.ecs.ItemTemplateRegistry
-import net.bestia.zone.item.ecs.grantToLive
-import net.bestia.zone.item.ecs.takeFromLive
+import net.bestia.zone.item.ecs.LiveInventoryMirror
 import net.bestia.zone.item.persistence.ItemContainer
 import net.bestia.zone.message.OperationErrorSMSG
 import net.bestia.zone.message.OutMessageProcessor
@@ -55,6 +54,7 @@ class StreetStalls(
   private val asyncJobExecutor: AsyncJobExecutor,
   private val transactions: TransactionTemplate,
   private val out: OutMessageProcessor,
+  private val liveBags: LiveInventoryMirror = LiveInventoryMirror(world),
 ) : StallPitching {
 
   override fun pitch(world: World, casterId: EntityId, maxListings: Int, seconds: Int): OpError? {
@@ -114,7 +114,7 @@ class StreetStalls(
       moved
     } ?: return deny(accountId, OpError.STALL_FULL)
 
-    world.takeFromLive(masterEntityId, goods)
+    liveBags.take(masterEntityId, goods)
     out.sendToPlayer(accountId, windowOf(stallId, stall, mine = true))
   }
 
@@ -130,7 +130,7 @@ class StreetStalls(
       goods
     } ?: return deny(accountId, OpError.STALL_GONE)
 
-    world.grantToLive(connections.getSelectedMasterEntityId(accountId), returned)
+    liveBags.grant(connections.getSelectedMasterEntityId(accountId), returned)
     out.sendToPlayer(accountId, windowOf(stallId, stall, mine = true))
   }
 
@@ -152,9 +152,9 @@ class StreetStalls(
     if (bought !is Bought) return deny(accountId, (bought as? Refused)?.code ?: OpError.REQUEST_REFUSED)
 
     val coins = ReservedItem.stack(coinId, bought.price.toInt(), weight = 0)
-    world.grantToLive(buyerEntityId, bought.goods)
-    world.takeFromLive(buyerEntityId, coins)
-    world.grantToLive(stall.sellerEntityId, listOf(coins))
+    liveBags.grant(buyerEntityId, bought.goods)
+    liveBags.take(buyerEntityId, coins)
+    liveBags.grant(stall.sellerEntityId, listOf(coins))
 
     out.sendToPlayer(accountId, windowOf(stallId, stall, mine = false))
     out.sendToPlayer(stall.sellerAccountId, windowOf(stallId, stall, mine = true))
@@ -168,7 +168,7 @@ class StreetStalls(
     asyncJobExecutor.submit(stallId) {
       val returned = transactions.execute { returnAll(listings.findByStallEntityId(stallId)) }.orEmpty()
       if (connections.isPlaying(stall.sellerAccountId, stall.sellerMasterId)) {
-        world.grantToLive(stall.sellerEntityId, returned)
+        liveBags.grant(stall.sellerEntityId, returned)
       }
       world.post { if (isAlive(stallId)) destroy(stallId) }
       out.sendToPlayer(stall.sellerAccountId, StreetStallSMSG.closed(stallId))

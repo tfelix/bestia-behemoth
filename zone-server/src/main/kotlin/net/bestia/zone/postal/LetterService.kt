@@ -10,7 +10,7 @@ import net.bestia.zone.economy.WorldReserve
 import net.bestia.zone.entity.GameMetrics.CoinSource
 import net.bestia.zone.item.container.InventoryService
 import net.bestia.zone.item.container.ReservedItem
-import net.bestia.zone.item.ecs.takeFromLive
+import net.bestia.zone.item.ecs.LiveInventoryMirror
 import net.bestia.zone.postal.persistence.Letter
 import net.bestia.zone.postal.persistence.LetterRepository
 import net.bestia.zone.util.EntityId
@@ -38,6 +38,7 @@ class LetterService(
   private val transactions: TransactionTemplate,
   private val clock: Clock = Clock.systemUTC(),
   private val leases: JobLeases = JobLeases.ALL_HELD,
+  private val liveBags: LiveInventoryMirror = LiveInventoryMirror(world),
 ) {
 
   /** Who writes: a master, and its entity when it stands in the world, so the postage leaves its live bag too. */
@@ -60,7 +61,7 @@ class LetterService(
 
     if (outcome is Outcome.Sent) {
       // Past the commit. A live bag that disagrees is corrected by the next login; the database decided.
-      sender.liveEntityId?.let { world.takeFromLive(it, ReservedItem.stack(coinId, POSTAGE, weight = 0)) }
+      sender.liveEntityId?.let { liveBags.take(it, ReservedItem.stack(coinId, POSTAGE, weight = 0)) }
       world.read { reserve.charge(-POSTAGE.toDouble(), CoinSource.POSTAGE) }
     }
 
