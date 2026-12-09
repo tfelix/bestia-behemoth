@@ -8,6 +8,7 @@ use crate::commit::{
 use crate::kernel::{start, step};
 use crate::rules::RuleSet;
 use crate::state::{GameState, Outcome, Seat};
+use serde::{Deserialize, Serialize};
 
 /// The entries of one match that were checked so far, and what they add up to.
 pub struct MatchLog<'a> {
@@ -30,7 +31,8 @@ pub enum Rejected {
     Fault(Seat, Fault),
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum Fault {
     OutOfTurn,
     /// The message does not belong to the current stage of the match.
