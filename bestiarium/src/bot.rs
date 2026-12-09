@@ -1,0 +1,137 @@
+//! A simple opponent: it plays what it can pay for, attacks with everything and only guards when
+//! the guard survives. It is a practice partner and the player of recorded test matches.
+
+use crate::action::{Action, GuardOrder};
+use crate::card::{Aim, CardDef, CardId, CardKind, Effect};
+use crate::kernel::step;
+use crate::rules::RuleSet;
+use crate::state::{Awaiting, FieldId, GameState, Phase, Seat, Target};
+
+/// The action a simple opponent takes for `seat`, which holds `hand` as deck positions and cards.
+pub fn choose(rules: &RuleSet, state: &GameState, seat: Seat, hand: &[(u32, CardId)]) -> Action {
+    match state.awaiting {
+        Awaiting::Initiative(_) => {
+            first_main_action(rules, state, seat, hand).unwrap_or(Action::Pass)
+        }
+        Awaiting::Attackers(_) => Action::Attack {
+            attackers: state
+                .field
+                .keys()
+                .copied()
+                .filter(|&id| {
+                    is_legal(
+                        rules,
+                        state,
+                        seat,
+                        &Action::Attack {
+                            attackers: vec![id],
+                        },
+                    )
+                })
+                .collect(),
+        },
+        Awaiting::Guards(_) => Action::Guard {
+            guards: guards_that_survive(rules, state, seat),
+        },
+        Awaiting::Discard(_) => {
+            let &(position, card) = hand.last().expect("a master who must discard holds cards");
+            Action::Discard { position, card }
+        }
+    }
+}
+
+/// A wellspring first, then all mana, then the most expensive card that can be paid.
+fn first_main_action(
+    rules: &RuleSet,
+    state: &GameState,
+    seat: Seat,
+    hand: &[(u32, CardId)],
+) -> Option<Action> {
+    let is_my_first_main =
+        state.active == seat && state.phase == Phase::FirstMain && state.chain.is_empty();
+    if !is_my_first_main {
+        return None;
+    }
+    let mut expensive_first = hand.to_vec();
+    expensive_first
+        .sort_by_key(|&(_, card)| std::cmp::Reverse(rules.card(card).unwrap().cost.total()));
+
+    let wellsprings = hand
+        .iter()
+        .map(|&(position, card)| Action::PlayWellspring { position, card });
+    let channels = state.field.keys().map(|&source| Action::Channel { source });
+    let invokes = expensive_first
+        .iter()
+        .map(|&(position, card)| Action::Invoke {
+            position,
+            card,
+            target: target_for(rules, state, seat, rules.card(card).unwrap()),
+        });
+    wellsprings
+        .chain(channels)
+        .chain(invokes)
+        .find(|action| is_legal(rules, state, seat, action))
+}
+
+fn target_for(rules: &RuleSet, state: &GameState, seat: Seat, card: &CardDef) -> Option<Target> {
+    let helps = card
+        .effects()
+        .iter()
+        .any(|e| matches!(e, Effect::Pump { attack: 0.., .. }));
+    let side = match card.chosen_aim()? {
+        Aim::Any => return Some(Target::Master(seat.other())),
+        Aim::Spell | Aim::EnemyMaster | Aim::OwnMaster => return None,
+        Aim::OwnBestia => seat,
+        Aim::Bestia if helps => seat,
+        Aim::Bestia | Aim::EnemyBestia => seat.other(),
+    };
+    state
+        .field
+        .iter()
+        .find(|(_, on_field)| {
+            on_field.master == side && rules.card(on_field.card).unwrap().is_bestia()
+        })
+        .map(|(&id, _)| Target::Bestia(id))
+}
+
+fn guards_that_survive(rules: &RuleSet, state: &GameState, seat: Seat) -> Vec<GuardOrder> {
+    let mut free: Vec<FieldId> = state.field.keys().copied().collect();
+    let mut orders = Vec::new();
+    for &attacker in &state.battle.attackers {
+        let (attack, _) = attack_and_health(rules, state, attacker);
+        let survivor = free.iter().position(|&guard| {
+            let order = GuardOrder { guard, attacker };
+            attack_and_health(rules, state, guard).1 > attack
+                && is_legal(
+                    rules,
+                    state,
+                    seat,
+                    &Action::Guard {
+                        guards: vec![order],
+                    },
+                )
+        });
+        if let Some(index) = survivor {
+            orders.push(GuardOrder {
+                guard: free.remove(index),
+                attacker,
+            });
+        }
+    }
+    orders
+}
+
+fn is_legal(rules: &RuleSet, state: &GameState, seat: Seat, action: &Action) -> bool {
+    step(rules, state, seat, action).is_ok()
+}
+
+fn attack_and_health(rules: &RuleSet, state: &GameState, id: FieldId) -> (i32, i32) {
+    let on_field = &state.field[&id];
+    match rules.card(on_field.card).unwrap().kind {
+        CardKind::Bestia { attack, health, .. } => (
+            attack + on_field.attack_bonus,
+            health + on_field.health_bonus - on_field.damage,
+        ),
+        _ => (0, 0),
+    }
+}
