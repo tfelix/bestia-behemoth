@@ -1,0 +1,1562 @@
+{
+  "rules_hash": "ff7e70eb99e3a1ba5f428697152978bd423ac04a01c1d85c96f9a567cff8a94b",
+  "deck_sizes": [
+    40,
+    40
+  ],
+  "first": "first",
+  "steps": [
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "88ffd14b937fd2c9f36469b8b77a18f0ee5d4f7491a936284de2c578b210796d"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "97667f59049a73afdfbebb439255c5005f85cda46791ab0e7768f373bd828ac3"
+    },
+    {
+      "seat": "first",
+      "action": {
+        "play_wellspring": {
+          "position": 1,
+          "card": 1
+        }
+      },
+      "state_hash": "3d80ee51bad23e875648b36639f5c7736d3b4550259f55503e22be553b95e056"
+    },
+    {
+      "seat": "first",
+      "action": {
+        "channel": {
+          "source": 1
+        }
+      },
+      "state_hash": "86c5f15a4f88f2453d0fe277c1b5b0c8150c8eec1d216e65bceb97a77fdd08da"
+    },
+    {
+      "seat": "first",
+      "action": {
+        "invoke": {
+          "position": 4,
+          "card": 7,
+          "target": null
+        }
+      },
+      "state_hash": "8c74c7aaac4bbf739d1e81bafa7ea39af3470bf23e7bab73ae7154a3c2b8039a"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "2c64b8839cce7abe56e5b7dbf449a254a574f4224d11459a189707d4dc8118b5"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "f1734a780d50e7ef6ac5bebddc69a74db2cc7bc10318d1595f823a644d4c22be"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "dd1e33f2738a6c971c6db599e10a0deef474f837ba2b4b0f8176ce0552ca04d9"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "aa357a5a4a7d64b27bd41d78d276ebf672928c16b36d08dfdc0fb6e12daa8cf9"
+    },
+    {
+      "seat": "first",
+      "action": {
+        "attack": {
+          "attackers": [
+            3
+          ]
+        }
+      },
+      "state_hash": "303671d450397661dcb819954b7e802922c8755385de1cbd291031d43390074e"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "938abea3df8d044ad044a15f742e82ddb1e44c39fc475eb68f07e0573a7169f2"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "f2e0605492697a55edbcc6166f4946fc998118aa168631d2248426b5a2ee6da2"
+    },
+    {
+      "seat": "second",
+      "action": {
+        "guard": {
+          "guards": []
+        }
+      },
+      "state_hash": "9cd7d6691b3a3a5a9a6f17ab35ff850336b354078d624435ebaa49d30a438339"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "d21cd88bd2bf2febb3647810e3a1f158d460cb5e92dcc06e634b621bc302cd94"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "3458268ae1292142fae3c8fd12ce220ca5202f5299aef048fe3aa8de557bb60c"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "f24d32e2217cce07e73c287aa1e10eefe04312420e7c297d4edefcd494942476"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "d8dc7212581130b0e98a788a093227cb1885723c8a77ee5d33136e2e3a508beb"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "95bef89f44b53f219b4149acf5f96001a3648aa9cfb6bb2ad8cc34d23936e99c"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "8c1535093d82fb85cda0efd09357a474819f2dfb9211e7b505b6b8e37c03c796"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "c333a4e818c6da828e4d73b4d77cb53f63b6a137523a18f2eefa9dbaf54cdd60"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "7ca644a41c5ee444a2ecec4729a25f02a6d844162dd9b374e3fb81fcf648505a"
+    },
+    {
+      "seat": "second",
+      "action": {
+        "play_wellspring": {
+          "position": 0,
+          "card": 3
+        }
+      },
+      "state_hash": "5706ad44b8393ee3ca007fd68e10342f45de6e514210b8de0ae5986361727845"
+    },
+    {
+      "seat": "second",
+      "action": {
+        "channel": {
+          "source": 4
+        }
+      },
+      "state_hash": "f189a5c071c2d163d6fe521051e7eda2cadf8fd11c5f4b3f9a6f24525586df1c"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "6fe55ec703e2d8499dbc85e3755163d01177da20c61805f404d5ebac18b82892"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "3d2c623a258f5fe2940f628b27c6847a38afe7d40522ecdab2d5f4df70574634"
+    },
+    {
+      "seat": "second",
+      "action": {
+        "attack": {
+          "attackers": []
+        }
+      },
+      "state_hash": "91c99d2f5c7b70bb64754b44b1a68bdf68467f567b555a4d8d69ecf0f7d417a5"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "b744396a6f96d69e2a19f149ea27bad9de7c3c779c609b59c1946bf2fc8b974a"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "46444df66151a7b10edc9a50532165ae76f3587d946f43bbe287367959a16d11"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "bd364eb2050e2530b7ec251711be368c78a31d7f91ae6f898f1b25e7f308bb12"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "6092a876870eb669203b3dee43d6b9cd4b85792723e363a933775d201e9cd5b9"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "3aaacd86c1a419851fbe8b3180d9515d0c2410f3877d16efbd233f7691c5bb80"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "9996fbfa3c832e091fe795bca6052ea1fb323268cf7e09f07fad12d81a8c953d"
+    },
+    {
+      "seat": "first",
+      "action": {
+        "play_wellspring": {
+          "position": 7,
+          "card": 1
+        }
+      },
+      "state_hash": "5df2ec0c767aa1fd2ad3f95e6dcc1b9048dc0239e533ba3a128ed196cb920766"
+    },
+    {
+      "seat": "first",
+      "action": {
+        "channel": {
+          "source": 1
+        }
+      },
+      "state_hash": "cd3d476a7a2649a13716b42721688e5a46627bbb058258bf6088ecb35e4333e0"
+    },
+    {
+      "seat": "first",
+      "action": {
+        "channel": {
+          "source": 5
+        }
+      },
+      "state_hash": "e4da964257c91284581f03fc700f7d891d9609c71d40834f62ae07c38cce5a49"
+    },
+    {
+      "seat": "first",
+      "action": {
+        "invoke": {
+          "position": 5,
+          "card": 14,
+          "target": {
+            "master": "second"
+          }
+        }
+      },
+      "state_hash": "f29f0b4d77ffb0c42e290274b8b0b8bf92773bc87f3284bc451b20d3b2fde47d"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "cee04e727c6d563fc25e15c80c7c9ab4853d11d0d32ba403e38e3fd9e23b125a"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "0ed001fbe7de351c28dfd11509d36413c8937772e4a7134afb60aada5e6953a1"
+    },
+    {
+      "seat": "first",
+      "action": {
+        "invoke": {
+          "position": 6,
+          "card": 7,
+          "target": null
+        }
+      },
+      "state_hash": "b8e5a798c9714fc87899eae7bbfb3453ea80e2e271edf45f3447b575c187386d"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "d41dce869f3dcec2f886ab74c0a00a0c5dee0bea10929be7312c6ed5b5ba7fa2"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "f40b40c17da52c6c65692d3d3ca2f092f86bb5d93a29840ba77e600f5983d53b"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "064e731877d9e4b4d57e35dcd99af9e23c6e1b0ba298a4eea0fec36351e5ceeb"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "aea375a6feb2cff9c09349c863d573053690d84e0408bb743fef686697e1f8e3"
+    },
+    {
+      "seat": "first",
+      "action": {
+        "attack": {
+          "attackers": [
+            3,
+            8
+          ]
+        }
+      },
+      "state_hash": "7a089114bf056045e6377d0da1eb7c594f78cb196873064c5b21970acd7456cf"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "90653f24eaac9baeb205e31528412942a2632a62999785b6dd50d57cedbd8a66"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "56255b2f6444ae7d0fc76ccb97e30fa8823f0aa025f0ec38098071e2dea8a68a"
+    },
+    {
+      "seat": "second",
+      "action": {
+        "guard": {
+          "guards": []
+        }
+      },
+      "state_hash": "50fb0b8ea63e917ff9c6a8b2723651787c0a589496973834f407d36f1a956947"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "d44df66de0c96932c9b6e0436584d2b58c212117d5270356d91d0f7875e10b59"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "8103808d278a980b5d55bfd750f85689ccd6a5d33966825082858d38beee6358"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "0731dc91ad3975de797341aaa502877c30b64ff23943dde4c4c9e5e52c0b35a4"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "99b7ed333eb40958b28c01f5219a1ef411b2b0a5e1f3385bd7148909f08dd31d"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "354ee21fc7a02e7f2d490c0d5d26e138ef844ae8b303c8c640ce0f982a6686f8"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "246c3268cce32969786764dd6d90c01060d2bd7afc689c5f932d3c8fa2aa514a"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "0ffc8f0ec63661a2e36ba98b19b8b0bdbc3c1bc760a19d002739ed35c46d575b"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "754f8b332ca9abe4d56cca1e0a85faed94be2fd28a550f3bcab39c06421d9268"
+    },
+    {
+      "seat": "second",
+      "action": {
+        "play_wellspring": {
+          "position": 2,
+          "card": 3
+        }
+      },
+      "state_hash": "3b5317236b8793e6b6ec7bc4f515ccfa17cb7cefbc68e87ff1b57401d6183ee4"
+    },
+    {
+      "seat": "second",
+      "action": {
+        "channel": {
+          "source": 4
+        }
+      },
+      "state_hash": "3438a15e5976ecb76bce2cb0528547a14d1d9f1839ee59450bf52386a818ec0d"
+    },
+    {
+      "seat": "second",
+      "action": {
+        "channel": {
+          "source": 9
+        }
+      },
+      "state_hash": "6771493faf10bb824ff95a537a7a4ab073bd0ace2ff377e16d7370dc71c28475"
+    },
+    {
+      "seat": "second",
+      "action": {
+        "invoke": {
+          "position": 3,
+          "card": 29,
+          "target": null
+        }
+      },
+      "state_hash": "d77584fc69f3cd8ef22aa4c512bf2164d3bd014a0e2fb413881dd1bb99f36c5f"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "858766c87d74997f83b5a8a72fb4b05aa44243624fdd2e4a447dffdce00191e4"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "3f3deeedc3d7050295ac4b25722944e7b1dd9368793bfc00a30d013e6b1fd378"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "68ba77126b329666a59d5cca932529e64a81db97437f68196944e979968a2faf"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "f92c001b2492e21bfec5a03c85609605688e44f8bbe039d4eaf6602cdd43e53d"
+    },
+    {
+      "seat": "second",
+      "action": {
+        "attack": {
+          "attackers": []
+        }
+      },
+      "state_hash": "acc95d005e46c77708bc4fc4f47e81e408d41c4c7e76e91832bf72c908edc1c7"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "bfb7fd92bad5a59ef6cd921f2b88eb150ce3671f7be4a5452607fdc78eae0124"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "a1c6e9fa77a99d038742ee71e78102bb30c859347e07a2e5805d0bcd874487bf"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "4f4bfae142eb37699821d1546d09c8c98475eb9121decf445e50ffa34aa228a9"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "7f340ffcb0cef8db7853d5a92b4e59ec2428180f90335a9a29c5822dd934f7d2"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "b6f2ccfb74fcca2bf85c041d2288435a728dd31ec96c738fa191e40ec69e2033"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "f273b5db15aff5d21e623bd05730cb8b6d34d876b66b6689421a7569fe1baaa7"
+    },
+    {
+      "seat": "first",
+      "action": {
+        "channel": {
+          "source": 1
+        }
+      },
+      "state_hash": "ac7c3dcc08f83cc525e73de7971cc5817f190010ee1b50d78ddee6f5849973d9"
+    },
+    {
+      "seat": "first",
+      "action": {
+        "channel": {
+          "source": 5
+        }
+      },
+      "state_hash": "5987791a8997e8c7328b08c2b0fe66f25db4c01250028f9fb50fcad741db171a"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "686dc735981760bde4f4900ca56cbeddd259a210d161c4d71848e5e87a98e17a"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "0bc7d4d2cabb8e2bf0dca221a0cb8c09be7e94126e23d27a8b4d823e18b88f06"
+    },
+    {
+      "seat": "first",
+      "action": {
+        "attack": {
+          "attackers": [
+            3,
+            8
+          ]
+        }
+      },
+      "state_hash": "0471e3343e174a31a7a0a5016a707b4f2e27cac2320dcfe7514c0cfb18a4b8f5"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "ccd522d12fe9efeafa336eb47f20b132b97634483d5ef6d192f39cc02a1d4f09"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "e683d5cb1c65bbe0f4a59696ba201f18fedc05f47c9aa2cb2741cec5775721af"
+    },
+    {
+      "seat": "second",
+      "action": {
+        "guard": {
+          "guards": [
+            {
+              "guard": 11,
+              "attacker": 3
+            }
+          ]
+        }
+      },
+      "state_hash": "02f899801f27e239c0fae2d7ddb5ac1d99cbd01026dccab35b6db569d726bd04"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "4d6a7f16d80853465a5f764a4ab00dad109c9436d0654bc05194dfbf6d6067b4"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "57206792d74b749ac81818ecb544ad809fda81172c08ef167a5987bb9c7058c0"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "519d5ad4b8dd2fe12475c1b5c7a5e780d2af73311007813aeaeae0e122b60873"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "35805e8f608211571d1f92397c3700ed22ce5cc870a7624c2a14fcfed2b50a52"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "926e8183133c86f14387f9c2be5be5de5d56237bd0aaaa6306119fe5720fe291"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "64a8ea44febba85a6191fed71fd1a002c397bda508db50aeae7e57a777be95d6"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "1b1c09082fce848463970b6ba95a99b6eb03e878949a177621e6da98f2d29167"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "9b5a2576cae20cae2d9097181b7351fdbe8c1e46c09f35a3e36f8df4a4d11104"
+    },
+    {
+      "seat": "second",
+      "action": {
+        "play_wellspring": {
+          "position": 6,
+          "card": 3
+        }
+      },
+      "state_hash": "c2c4ef9136149baae6aa779bcebb64d76a517e55a8d124068e33b04f856eb7ff"
+    },
+    {
+      "seat": "second",
+      "action": {
+        "channel": {
+          "source": 4
+        }
+      },
+      "state_hash": "a2f0936020bf9a2741277a5c565870392768dac54f5ef14ba0936c3f54c848bf"
+    },
+    {
+      "seat": "second",
+      "action": {
+        "channel": {
+          "source": 9
+        }
+      },
+      "state_hash": "7fa7ac0de76aad85dad6113e20e24a2de52c7035de1333e05772f3f18060ada8"
+    },
+    {
+      "seat": "second",
+      "action": {
+        "channel": {
+          "source": 12
+        }
+      },
+      "state_hash": "ccf1d4686fdfab961624c4d85ceda190ddb988cc1a2ee32a460cf8d3b24fa121"
+    },
+    {
+      "seat": "second",
+      "action": {
+        "invoke": {
+          "position": 1,
+          "card": 31,
+          "target": null
+        }
+      },
+      "state_hash": "4beb5c5ea950a64285d69c1d4d6749661a7f93dd783f02bcfabed947849f96f9"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "7ef9f6219467ba38d6c07324ddce1eba5c5c4f183cd35e697088d21c104de23e"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "66bacfb946077479349270162dba6589ab4967b4cd3f5171b42254f6dd6e14df"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "29c661dee259a192b1fec9df931b3c5a0ccf96b74435f1208a2023168514ab7a"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "ca31dd57d9c958b723a0c81fa2924fb92dee8fd4ec56400e1787b2d69c460fb5"
+    },
+    {
+      "seat": "second",
+      "action": {
+        "attack": {
+          "attackers": [
+            11
+          ]
+        }
+      },
+      "state_hash": "d117743cddfe536efad5380fd6c51bc4be87f7b9954840e2812f638ab62e04d2"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "6e725bd2ca07e355c188a8c7f6789d45e3cbae9ef30f0ddd75d4b669e6ee64bc"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "f17db5f596e8966d56e0ca2fce14d20308f00b1a831336e8528cd462972a6c62"
+    },
+    {
+      "seat": "first",
+      "action": {
+        "guard": {
+          "guards": []
+        }
+      },
+      "state_hash": "aa088db93ba64fc28cbe0ea8fa2d541220a1e3edfef8e9586ceec97a5dc0ec99"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "498717b7573aa15a0cf1ebcf787d8d2ac936322593fe30bd5c38574e1a20bb78"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "448fba0c741c8e80caa51e864840b7a0b1ebbcd88f9773c8d9eb5838fe75577c"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "09c9f3db7b67b51bcf30bc240b38d4afa45d6c9d6fb03d1aade497f47941b3a7"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "0e822addf33e6b2ea16aeb5225145a9a246c6d1df6bad5673cf97f894b56cba3"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "4df4e645b083a3f5264824dcd1e744757df78d2e62d7c4b947706c7c2c86f4d1"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "bd86f140505a65f77df440221c3250ec554cd7224645851cef78c4d814f04fb0"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "5ca14efee85e3082fa4f9f2f7e1a16ffea82e73e30cbeb62303fda32378224d3"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "21f7759c070a07f2e3f83db86d2688a36228d0631ec38fcabdb215514ca6d7f5"
+    },
+    {
+      "seat": "first",
+      "action": {
+        "channel": {
+          "source": 1
+        }
+      },
+      "state_hash": "ad468ca7f249967d61805942a279ce493f33340ad70629e49e78a5ce4df0ccae"
+    },
+    {
+      "seat": "first",
+      "action": {
+        "channel": {
+          "source": 5
+        }
+      },
+      "state_hash": "8320ad6baab02ea4547348de2782c9b4cb3629f33cfa08db9a8aedfa3267bec2"
+    },
+    {
+      "seat": "first",
+      "action": {
+        "invoke": {
+          "position": 9,
+          "card": 14,
+          "target": {
+            "master": "second"
+          }
+        }
+      },
+      "state_hash": "9b2c8832500096c55f4b3ad931fc29eea80ca00cfbe372624f06329de9e34026"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "818c6f2aca4459a041964c55568401ebd88e9bf7f7d7218bc52a350864384262"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "ee4335c66291db10b05878bc9b066c3f4e31d8b89825466fbc30baa029fdfdbd"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "979a3d11fc0ed9fd98c82e4d12d93ffc26c2bee18e4917cae9fdfb7f64c55d4e"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "05258cbf8f974a5f6209216363596c00bbbacf5dd015968f2ab8d7339423c488"
+    },
+    {
+      "seat": "first",
+      "action": {
+        "attack": {
+          "attackers": [
+            8
+          ]
+        }
+      },
+      "state_hash": "5ca15d8b54c0e5718d5d844518ada6c39ffd870ac27a4ee2de823883e22e8a1c"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "08574710a4ed28efde64a2829fe20391f362688529849178eec80ca4cdcae107"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "01fdcc4e22c43813488d89e1aa63d3ccd23bc6c26770a9305d102275b42b98a9"
+    },
+    {
+      "seat": "second",
+      "action": {
+        "guard": {
+          "guards": [
+            {
+              "guard": 14,
+              "attacker": 8
+            }
+          ]
+        }
+      },
+      "state_hash": "888204fbe6c06980c4eb714ade65ab82e7df2a589b2bfc1892ec9f8feec0b4d8"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "26d6d4ef5f6c49aa96e815d2bcadd3de738e6a913dd40ddd046a87ced8504318"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "1ba4d1d43c0667c8e59da048dc56ac0f98d848c82b1a87d9311584c842a1fec9"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "4546a49858b9e3e2ac4546de0e7165b1f22c37ad1d28cec56c7f7e21cb32d655"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "8fb463189cfbc5cea6aacdeb808707d0e29fba3603f48ef7e75db622c9089eee"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "163022df04a2519d68cd845bf5807094ef78a1c07240e3a6a68745b1e6c73969"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "0a31fc38eced32adff5a49441ee2ed95d5d30990e30445b1b81ecc6cc2210011"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "a18cdf2b1c284c84a86229978ae31e2a6cc508875b1c6f1d10d3daefc58c2fc5"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "0d9c8b81b32cc829c2cd5d99fa47f68bf73d0cb7c086b0fbcf4fdbc285bf59f7"
+    },
+    {
+      "seat": "second",
+      "action": {
+        "play_wellspring": {
+          "position": 7,
+          "card": 3
+        }
+      },
+      "state_hash": "afd11f804757b388049a514666cf4b783ae779fcc15b86bbf9c6f17501d66da8"
+    },
+    {
+      "seat": "second",
+      "action": {
+        "channel": {
+          "source": 4
+        }
+      },
+      "state_hash": "9c78569ff9002da260bf0d1a2cfbc7cc5a9fdaaed7e26cd2c12f59559a5e6e07"
+    },
+    {
+      "seat": "second",
+      "action": {
+        "channel": {
+          "source": 9
+        }
+      },
+      "state_hash": "e78eeb1e85a56aff9137da69ab76a52b3399f2d4b91c8c2a503a5d2b75a3649d"
+    },
+    {
+      "seat": "second",
+      "action": {
+        "channel": {
+          "source": 12
+        }
+      },
+      "state_hash": "1102510320d3017dcfa2d858e45cb586a8ca2cdfd56332e4f6dffb2f894b6094"
+    },
+    {
+      "seat": "second",
+      "action": {
+        "channel": {
+          "source": 16
+        }
+      },
+      "state_hash": "5f7f9279091211e63937d77f2f3d6e736443c44fe31a3bd6c7b3230915303168"
+    },
+    {
+      "seat": "second",
+      "action": {
+        "invoke": {
+          "position": 5,
+          "card": 29,
+          "target": null
+        }
+      },
+      "state_hash": "7b0623744573d1770216bbc075541a8d0b035a87f1df7bb2f1f0a0a38296f53d"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "07a20142f7208dd728f5021879108950ff073c9532d32d6f445bd48d749107cf"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "45142fc5babb67442f5789dbadf804811043ce8f8b635c8b4a7b1cdb469327ea"
+    },
+    {
+      "seat": "second",
+      "action": {
+        "invoke": {
+          "position": 4,
+          "card": 34,
+          "target": {
+            "bestia": 11
+          }
+        }
+      },
+      "state_hash": "3debd591a75f3c9de84ca3a6429633b6df0d6babb50654523a5097814c518654"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "40488bc55ba769937fdb809a5f62c44bfe454ecec1ba42f084b182c1ce009fc3"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "79e986becd5ed44da5d41ee94c559d39260d8e6b4ffebf627d45680cdf70eebd"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "9c21c11a1aca28e55e90bf3f13f86a1cb90ccf1cfecf5de35628012806a27935"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "9ba6700d42a76a468cdf8b984f71742d0a3ad3a36015f12bde75a7eaf98c24e4"
+    },
+    {
+      "seat": "second",
+      "action": {
+        "attack": {
+          "attackers": [
+            11,
+            14
+          ]
+        }
+      },
+      "state_hash": "38e12442b679e8cef83ce1ae75ba2d995accb7000e72e8b89f6f665fd760064b"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "e05089242ae8990a49d3b3090a3aab4abee4a8246e79f8d1b5845cae9817fa1f"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "acdf46973d552301ae9c6ff434965b37414202a2a97a3a2153bca31f7040af81"
+    },
+    {
+      "seat": "first",
+      "action": {
+        "guard": {
+          "guards": []
+        }
+      },
+      "state_hash": "f45a69c6a34200a9f5c745f44d2e0c474816803edd04a627a8c295970143e0cb"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "6fd4c3dc79866c10b16e095dba6fc6b3a16e00ff3b328af61bed7d39a4eb9b9f"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "bce78ac18e1b52e5700885a98accddb16398a4bbdedfecd83755e717846572c8"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "b329a8ffc7cdedc293f3e45b1d14bafacb375351137473ff3123c09a9c397fbc"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "1b62fa4bd0989e342e4b6f7d9d9b4bbf291ee46d81f3fc6afd8c09e6b1f78305"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "cec7b4477e1c266df331f14eba18227928a8498ae7108b4f4f57d4c21e2c6f04"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "dcea35be0b4323d4119ef280ef42270a138d26f822197a441129394c1fab5df8"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "ae8ebf195fa261f73c179a8b065e69c6539494a12969813f5f1e2e7aada9b77d"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "d9c3421eabc88772c2699a1c0400c0514def8cc5377f37cc164da579f3a05681"
+    },
+    {
+      "seat": "first",
+      "action": {
+        "play_wellspring": {
+          "position": 10,
+          "card": 1
+        }
+      },
+      "state_hash": "c3638fe20912e2874a051759a676794c3d81702ca415972773f35d952117d9b1"
+    },
+    {
+      "seat": "first",
+      "action": {
+        "channel": {
+          "source": 1
+        }
+      },
+      "state_hash": "09439c347a40e8ea98c0878f4918b55c8eaa0a6cf42fe18667efb1461cafeaf7"
+    },
+    {
+      "seat": "first",
+      "action": {
+        "channel": {
+          "source": 5
+        }
+      },
+      "state_hash": "8667b0faadd184ab55848858ff7fb1b9e1ad1c3339a9176a986de2af2cd9ceba"
+    },
+    {
+      "seat": "first",
+      "action": {
+        "channel": {
+          "source": 20
+        }
+      },
+      "state_hash": "7b6e6f3b01e4de097c5fc781888aee6c71f6025d1af74431883bbba12362cda3"
+    },
+    {
+      "seat": "first",
+      "action": {
+        "invoke": {
+          "position": 0,
+          "card": 11,
+          "target": null
+        }
+      },
+      "state_hash": "6011ca4c5b25eae2f4a8cad3ea68dfd1cc0c85883ca7b59b0f09c40189d73209"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "bb9796d03c1cce9b2e5b5e531336e4c8a91fc1cb2e2462eaa6a79c33055c8ce9"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "cc046c3f86286bd6d3f73d2832c44dd4654cc84a1f061fa5adb0f8cce45c16fc"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "a34610348dedc6c51e2b852bd4d16b795bcbb1d6392cbc5a6425aeefb7c98fed"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "a568e90b6eaf2985b059cdf37c945b183278d63d7657cf8703269fc2c8d0247d"
+    },
+    {
+      "seat": "first",
+      "action": {
+        "attack": {
+          "attackers": []
+        }
+      },
+      "state_hash": "37ccf23b04d89a65ed1d854200625c96ab93c58d987dad63873d5a16a26ff370"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "0adb531264e6884a36415f0d66e34417dae6256ce0ed6c8b36f92498a28d1158"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "78e37097fbe920a497e9b167db9bb6e0752b2618bb4a641553f053fb17f3f990"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "eab8923a4db5d045ef0b3f3886a3297c6aef728e74f65069a9666fc3c50e842c"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "a07de186782d297840a5c39ab1e71de803a9298a59a6a908e2aedd6fd10184ba"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "2bbb2b6bbb1f9b69f791d941889fed5b318f4dea0f09fc60cffec4ce3656c85b"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "7de714fc9d8fe53e5b9711e7c324384db85f0faa438d717439fe9cbdea8205d4"
+    },
+    {
+      "seat": "second",
+      "action": {
+        "play_wellspring": {
+          "position": 8,
+          "card": 3
+        }
+      },
+      "state_hash": "ebd0232036f002faf188f12ae99de176eaf017a102c84874aae0b4dfbdea4de3"
+    },
+    {
+      "seat": "second",
+      "action": {
+        "channel": {
+          "source": 4
+        }
+      },
+      "state_hash": "61e43954ddbee307bd8bc4e35d281a55d1d5d34690ca9f32e2834823b4b654fc"
+    },
+    {
+      "seat": "second",
+      "action": {
+        "channel": {
+          "source": 9
+        }
+      },
+      "state_hash": "20ef34df1fe6eb5d2c8cdb9576a9509d98b573fe536c27b4e78daab8fe991c7b"
+    },
+    {
+      "seat": "second",
+      "action": {
+        "channel": {
+          "source": 12
+        }
+      },
+      "state_hash": "37f2784d0767d3a74554520b93f6d6b4bad4fa9e0fd4a8eeab03f9c60478e2a2"
+    },
+    {
+      "seat": "second",
+      "action": {
+        "channel": {
+          "source": 16
+        }
+      },
+      "state_hash": "98430c055d065a39fd89799115f1bb929f58e9745e2811d99361cd39e81e9cad"
+    },
+    {
+      "seat": "second",
+      "action": {
+        "channel": {
+          "source": 23
+        }
+      },
+      "state_hash": "28a4afd9ad0838ccd1afc128a663f812aea7cfbafe7387722df8d6ef96e008ae"
+    },
+    {
+      "seat": "second",
+      "action": {
+        "invoke": {
+          "position": 11,
+          "card": 31,
+          "target": null
+        }
+      },
+      "state_hash": "634c84c90e546cf644ace4fb6c6cf19edb82f24c07ce510ef24855369b81d40e"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "c21ba82729c098230730c04fe8930181514460df781198be93d0023b96883b17"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "489c870e88e7fb299def29f8dfb2770c1387e9c24f0a072dc9bbe86c3a83978d"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "1a0592c6fb88ede0b06a9e67bc3a050b05b0d4badd79f61a7972d84b59e63972"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "ebac3b03087310dc95b36fe183a83e5f8942b468f3195fccb31dc037f507544f"
+    },
+    {
+      "seat": "second",
+      "action": {
+        "attack": {
+          "attackers": [
+            11,
+            14,
+            18
+          ]
+        }
+      },
+      "state_hash": "b53dc77c8dbd4184c12f018d5281ca77c20263cc72331f038a984819b6e4874d"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "ecb33cd506de664db9b3dad4169f11b128b2be73fa2c12f9423a8243e414d588"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "9bcc5178c7e14c7112f2ac3a3744bc3484f5fcea2c954d0c6a5eddba570cf7eb"
+    },
+    {
+      "seat": "first",
+      "action": {
+        "guard": {
+          "guards": [
+            {
+              "guard": 22,
+              "attacker": 11
+            }
+          ]
+        }
+      },
+      "state_hash": "a7c144b456a94380be4a8254909b004fa9ac0b317fa6e2addc0e684105651a70"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "e496f0aceb1f24b72eb684b1e002bf11a628a9a081beb443f38db903e0fe02dc"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "e143c35667a3286e011281941a6ad03231dfa9ea9fd036501e76ed4844d97043"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "a213a6669a67642efa8879ef7d8f5232d1aef68804fdbf73dc7e476b84e23c7a"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "5c687b7cd2b073605ec623786add1081fef27d25b892c3a86688ed7e99861129"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "6f6ebbb1cbb3e3fba19a9a40114f54a472ea464d7de0e152d29c2050d80a4353"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "a18122169746d3ca3998abc797459c385f3b514afe1a20cf41ad2a668e8c31b2"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "4e6569b1c1907670ce8e3c5ab5ab6ddb900435432ad26b3f8fc29131bfff6ee2"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "2d244f8d1ca299d31f534cb31a31853c9c4f8a7ea2f2cf180be56645e1624420"
+    },
+    {
+      "seat": "first",
+      "action": {
+        "play_wellspring": {
+          "position": 11,
+          "card": 1
+        }
+      },
+      "state_hash": "b60af9383b96f82e43d90473bdb1613625a371a031faa3d23def81fbf3224e60"
+    },
+    {
+      "seat": "first",
+      "action": {
+        "channel": {
+          "source": 1
+        }
+      },
+      "state_hash": "6985b1f4ad4c681d74c2483d3c541f5e9aeae75f55e7c3acbc727a4f21747e27"
+    },
+    {
+      "seat": "first",
+      "action": {
+        "channel": {
+          "source": 5
+        }
+      },
+      "state_hash": "a12484d95e32ace7b6c184bdd3a08d3f78fe8346da38106b0da60341a058de62"
+    },
+    {
+      "seat": "first",
+      "action": {
+        "channel": {
+          "source": 20
+        }
+      },
+      "state_hash": "9b20f678e46181d8ef1d4ba41ea459bf107bc9187181130f54b770bfa6935fdc"
+    },
+    {
+      "seat": "first",
+      "action": {
+        "channel": {
+          "source": 26
+        }
+      },
+      "state_hash": "3641abd93b9fe6086a86b68a1f138e80ba09759483294483e3f7b3cc879d6e25"
+    },
+    {
+      "seat": "first",
+      "action": {
+        "invoke": {
+          "position": 2,
+          "card": 10,
+          "target": null
+        }
+      },
+      "state_hash": "2a35cdb390f63524d7d4711a9670c6ada6f21279b5d03f5a397e2e177c21187f"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "3796fbbbd2275d1be7de64f8ea7e846dc627fedfe9911fdde787a4ba30116725"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "f78a4657cc9f68d2ee83cb17e369902f12033caa9c510b826052d897c3313f97"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "f81ff4c138e4df2f085d4bafcc4003cbbb88804feab44bf86e9bbf299e236b85"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "f9cfa6f7786da9c733305d447a033861ca5640719c2c01909a3ff61838f7ce2a"
+    },
+    {
+      "seat": "first",
+      "action": {
+        "attack": {
+          "attackers": [
+            22,
+            28
+          ]
+        }
+      },
+      "state_hash": "3573872dd793a719cbd08b7c355c30c615712ad6d59ce77ae376af0114e3587f"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "12fd185f979cb163e45fc3ddd6db9a240fa57a7d8e15542c6d27596746e8811d"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "1ba4953b6c00bb5545e5ee1d4d2a907c6637dfafc541894362eb6016a649738d"
+    },
+    {
+      "seat": "second",
+      "action": {
+        "guard": {
+          "guards": [
+            {
+              "guard": 25,
+              "attacker": 22
+            }
+          ]
+        }
+      },
+      "state_hash": "a64cd94b28636692b0033cd4344ea3a629e692ec4a1e3ef3cb65b02b98a104d8"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "96cd5b3ea11ef7379f91182b8d9bbab6b9f17e1241ed7bd50ad142ba60f9c645"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "02bcae9fcf9c5a5a055f73c0f6f33d6f830ad034372b14e5ea77ffe3357649b8"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "05aa6fab2100cf337d4dd0a57fad17f3660fbb85c053bcd593b0542a659f21b4"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "e9b3259b97ad4ad109c676fd94afef4c08779e71f108976536f88b3c6884df2b"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "93ae17cc9b0ee6194c688900f680e95042ec3f4aca2bd99e22c8bc1b1ee1fdfa"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "b75a3b4a136d8e61411315558d349e0d26a9974e1de8589a0ed5ec3e84a8cd0e"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "0b05b672df8ea37e9a514caab8ae80e9c73b8e5416d9509fe99a857814faf79b"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "339cb5d14f4c0c05b3074f58331c7e8b16f157c24b03f9ec60dc26cf7585d701"
+    },
+    {
+      "seat": "second",
+      "action": {
+        "play_wellspring": {
+          "position": 9,
+          "card": 3
+        }
+      },
+      "state_hash": "edc1e99143da1657f0dff2d15a1b707232f338be93e75f88452af07eb245d9a0"
+    },
+    {
+      "seat": "second",
+      "action": {
+        "channel": {
+          "source": 4
+        }
+      },
+      "state_hash": "7d959bdc38250b0c88e833f10e87fff2602e4ff30c2fc88269a10e897c88b900"
+    },
+    {
+      "seat": "second",
+      "action": {
+        "channel": {
+          "source": 9
+        }
+      },
+      "state_hash": "bc3666e62265e9c21bf90de18d8b09e111d2ccb5942dfe78fd35871c1d65f769"
+    },
+    {
+      "seat": "second",
+      "action": {
+        "channel": {
+          "source": 12
+        }
+      },
+      "state_hash": "17a0b24ea4ae90e08c7737930b998ab81678268a9f80375b272f910193585b44"
+    },
+    {
+      "seat": "second",
+      "action": {
+        "channel": {
+          "source": 16
+        }
+      },
+      "state_hash": "e17daa69a9321a548ca1333ae62a7e47035d63c3afd34dd30b7b14ec6da546e0"
+    },
+    {
+      "seat": "second",
+      "action": {
+        "channel": {
+          "source": 23
+        }
+      },
+      "state_hash": "80b9f24341ebd237c24cb438296ba91b4f6b8fa1dd2f564c6499023a1dc846e5"
+    },
+    {
+      "seat": "second",
+      "action": {
+        "channel": {
+          "source": 29
+        }
+      },
+      "state_hash": "b01fbca56ba75856aca40992988e8c5c4108f77e9000fd8f8bc97ab1500931ae"
+    },
+    {
+      "seat": "second",
+      "action": {
+        "invoke": {
+          "position": 12,
+          "card": 29,
+          "target": null
+        }
+      },
+      "state_hash": "cd82517d56b820796510dc010754675672aa675e4f4c640f1e16f0c4139b7676"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "6ad188f3c7d3e907262259ff8bd3988aee661bff5016d0c7de2d7d016b0e047c"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "04630cb50114dd0bda9bb7fcbf7a65e3bfd495afa4dddd8fe86881d22737a16c"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "1700851c74bb1c040a68c112d92a850dd68c20be88354d96f682049d596be735"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "da84a90d86149ecbcbee7232499d3445739e244b7cf6c9dd4fb78ed1f6991b8c"
+    },
+    {
+      "seat": "second",
+      "action": {
+        "attack": {
+          "attackers": [
+            11,
+            14,
+            18,
+            25
+          ]
+        }
+      },
+      "state_hash": "1110e993f90e9425ce01c87b5d1ca3d8d98291f6b2bad06e18a848a5866ad4a3"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "b9782ca460d85b9d63efc2f53225072636847183009a3d208d73fe936b1988f8"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "b23e9b7cc241be87be05ae44a6c8cf161eaa15790de07a6d2ae972da58158db5"
+    },
+    {
+      "seat": "first",
+      "action": {
+        "guard": {
+          "guards": []
+        }
+      },
+      "state_hash": "7c3167a932143911088bb5c72901455becd76ede93bc2e44adc870b50a93a675"
+    },
+    {
+      "seat": "second",
+      "action": "pass",
+      "state_hash": "a4a2245be16b1f66449cf7565ede5768acae1f7e106c24898fe1db123492f4f7"
+    },
+    {
+      "seat": "first",
+      "action": "pass",
+      "state_hash": "39cea44b709ae59d565f4b08dc7259757cf464ce1673ac53451ad0fcf14b4a9e"
+    }
+  ],
+  "outcome": {
+    "won": "second"
+  }
+}
