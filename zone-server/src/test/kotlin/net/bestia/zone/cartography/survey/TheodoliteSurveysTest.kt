@@ -67,7 +67,7 @@ class TheodoliteSurveysTest {
   @Test
   fun `a lost game starts nothing and cannot be retried without a new cast`() {
     val game = openedGame()
-    val missed = winningStops(game).mapIndexed { i, stop -> if (i == 0) stop + game.swingPeriodMs / 2 else stop }
+    val missed = winningStops(game).mapIndexed { i, stop -> if (i == 0) farthestStop(game, needle = 0) else stop }
 
     assertEquals(StopsOutcome.MISSED, sut.submitStops(ACCOUNT_ID, theodolite.id, missed))
     assertNull(sut.submitStops(ACCOUNT_ID, theodolite.id, winningStops(game)))
@@ -94,6 +94,13 @@ class TheodoliteSurveysTest {
     return game.arcCentresDegrees.map { centre ->
       (0L until game.swingPeriodMs).minBy { kotlin.math.abs(game.needleAt(it) - centre) }
     }
+  }
+
+  /** Half a swing later would not do: the needle then points at the mirrored angle, a hit for an arc near zero. */
+  private fun farthestStop(game: SurveyMinigame, needle: Int): Long {
+    val centre = game.arcCentresDegrees[needle]
+
+    return (0L until game.swingPeriodMs).maxBy { kotlin.math.abs(game.needleAt(it) - centre) }
   }
 
   private companion object {
