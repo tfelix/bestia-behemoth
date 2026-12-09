@@ -2,7 +2,7 @@ package net.bestia.zone.boot
 
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.ecs.core.World
-import net.bestia.zone.geometry.CellSet
+import net.bestia.zone.cluster.OwnedCells
 import net.bestia.zone.master.bestia.PlayerBestiaEntitySpawner
 import org.springframework.boot.CommandLineRunner
 import org.springframework.core.annotation.Order
@@ -23,11 +23,11 @@ import org.springframework.stereotype.Component
 class PlayerBestiaSpawnBootRunner(
   private val world: World,
   private val spawner: PlayerBestiaEntitySpawner,
+  private val ownedCells: OwnedCells,
 ) : CommandLineRunner {
 
   override fun run(vararg args: String?) {
-    // One node owns the whole world.
-    val bestias = spawner.loadWithin(CellSet.All)
+    val bestias = spawner.loadWithin(ownedCells.current())
     spawner.spawnAtBoot(world, bestias)
 
     LOG.info { "Spawned ${bestias.size} player bestia(s) into the world." }

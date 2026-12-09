@@ -23,8 +23,19 @@ class ChunkEditJournal(
    * cannot take a saved edit any more.
    */
   fun restoreAll() {
+    restore(readable(repository.findAll()))
+    restoreTallies()
+  }
+
+  /** The carve tallies are not kept by area yet: every node reads all of them. */
+  fun restoreTallies() {
+    carveTally?.restoreAll()
+  }
+
+  /** Puts [edits] into chunks nothing has read yet. At boot, like [restoreAll]; later it is [adopt]. */
+  fun restore(edits: List<ChunkService.SavedEdit>) {
     var restored = 0
-    for (saved in readable(repository.findAll())) {
+    for (saved in edits) {
       // Kept, not deleted: a build that can read it again should get it back.
       runCatching { chunkService.restore(saved) }
         .onSuccess { restored++ }
@@ -32,7 +43,6 @@ class ChunkEditJournal(
     }
 
     LOG.info { "Restored $restored edited chunks" }
-    carveTally?.restoreAll()
   }
 
   /**

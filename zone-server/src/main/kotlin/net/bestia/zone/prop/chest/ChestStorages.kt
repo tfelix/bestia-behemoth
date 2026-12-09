@@ -32,8 +32,8 @@ class ChestStorages(
   private val contentsByStructureId = HashMap<Long, Inventory>()
 
   /** Boot-time only, before the tick loop starts, and inside a transaction: a container's slots are lazy. */
-  fun loadAll() {
-    rows.findAllByKind(StaticEntityKind.CHEST).forEach { row ->
+  fun load(chestStructureIds: Collection<Long>) {
+    rows.findAllById(chestStructureIds).forEach { row ->
       row.storage?.let { contentsByStructureId[row.id] = it.toLiveInventory(itemStats) }
     }
 

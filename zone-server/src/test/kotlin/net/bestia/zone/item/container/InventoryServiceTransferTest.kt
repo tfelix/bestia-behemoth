@@ -317,7 +317,7 @@ class InventoryServiceTransferTest {
     val sword = inventoryService.mintInstanceForMaster(master, itemRepository.findByIdentifierOrThrow("iron_sword"))
 
     inventoryService.transferBetweenOwners(master, ItemHolder.Master, chest, sword.item.id, sword.id, 1)
-    tx.executeWithoutResult { chestStorages.loadAll() }
+    tx.executeWithoutResult { chestStorages.load(listOf(chest.structureId)) }
 
     assertEquals(listOf(sword.id), chestStorages.contentsOf(chest.structureId).getItems().map { it.uniqueId })
   }

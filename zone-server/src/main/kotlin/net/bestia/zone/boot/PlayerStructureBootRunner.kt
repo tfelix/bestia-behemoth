@@ -1,6 +1,7 @@
 package net.bestia.zone.boot
 
-import net.bestia.zone.geometry.CellSet
+import net.bestia.zone.entity.StaticEntityKind
+import net.bestia.zone.cluster.OwnedCells
 import net.bestia.zone.account.persistence.MasterRepository
 import net.bestia.zone.prop.PlayerStructureRegistry
 import net.bestia.zone.prop.chest.ChestStorages
@@ -28,14 +29,14 @@ class PlayerStructureBootRunner(
   private val masters: MasterRepository,
   private val collision: StructureCollision,
   private val chests: ChestStorages,
+  private val ownedCells: OwnedCells,
 ) : CommandLineRunner {
 
   @Transactional
   override fun run(vararg args: String?) {
     nameOwnerAccounts()
-    // One node owns the whole world.
-    registry.loadWithin(CellSet.All)
-    chests.loadAll()
+    registry.loadWithin(ownedCells.current())
+    chests.load(registry.all().filter { it.kind == StaticEntityKind.CHEST }.map { it.id })
     standBuildingPieces()
   }
 
