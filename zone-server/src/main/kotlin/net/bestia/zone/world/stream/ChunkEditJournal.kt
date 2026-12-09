@@ -7,7 +7,7 @@ import org.springframework.stereotype.Service
 import net.bestia.zone.world.persistence.PersistedChunkEdit
 import net.bestia.zone.world.persistence.PersistedChunkEditRepository
 
-/** Keeps terrain edits across a restart: writes edited chunks out, and reads them back at boot. */
+/** Keeps terrain edits across a restart: writes edited chunks out, and reads them back, all at boot or one area later. */
 @Service
 class ChunkEditJournal(
   private val chunkService: ChunkService,
@@ -23,9 +23,47 @@ class ChunkEditJournal(
    * cannot take a saved edit any more.
    */
   fun restoreAll() {
+    var restored = 0
+    for (saved in readable(repository.findAll())) {
+      // Kept, not deleted: a build that can read it again should get it back.
+      runCatching { chunkService.restore(saved) }
+        .onSuccess { restored++ }
+        .onFailure { e -> LOG.error(e) { "Terrain edit of ${saved.chunk} cannot be restored and is skipped" } }
+    }
+
+    LOG.info { "Restored $restored edited chunks" }
+    carveTally?.restoreAll()
+  }
+
+  /**
+   * The saved edits of the chunk columns [xs] × [ys], to hand to [adopt]. Reads the database, so not on the tick.
+   * The ranges are chunk coordinates inside the world; an area across the world's seam is two calls.
+   */
+  fun savedWithin(xs: IntRange, ys: IntRange): List<ChunkService.SavedEdit> {
+    return readable(repository.findAllByIdChunkXBetweenAndIdChunkYBetween(xs.first, xs.last, ys.first, ys.last))
+  }
+
+  /**
+   * Takes [edits] in while the world runs. On the tick.
+   *
+   * @return how many chunks changed; the rest were already at that revision
+   */
+  fun adopt(edits: List<ChunkService.SavedEdit>): Int {
+    var adopted = 0
+    for (saved in edits) {
+      runCatching { chunkService.adopt(saved) }
+        .onSuccess { changed -> if (changed) adopted++ }
+        .onFailure { e -> LOG.error(e) { "Terrain edit of ${saved.chunk} cannot be taken in and is skipped" } }
+    }
+
+    return adopted
+  }
+
+  /** Drops the rows no build can use any more and decodes the rest. A row that does not decode is kept and skipped. */
+  private fun readable(rows: List<PersistedChunkEdit>): List<ChunkService.SavedEdit> {
     val shapeVersion = worldService.record.shapeVersion
     val pipelineVersion = worldService.record.pipelineVersion
-    val (current, stale) = repository.findAll().partition {
+    val (current, stale) = rows.partition {
       it.worldShapeVersion == shapeVersion && it.pipelineVersion == pipelineVersion
     }
 
@@ -35,22 +73,17 @@ class ChunkEditJournal(
     }
 
     // Pre-release, so nothing converts them: a carve from before edits named their block is simply lost.
-    val (legacy, readable) = current.partition { it.isLegacyDelta }
+    val (legacy, usable) = current.partition { it.isLegacyDelta }
     if (legacy.isNotEmpty()) {
       repository.deleteAll(legacy)
       LOG.warn { "Dropped ${legacy.size} terrain edits stored in the old removal-only format" }
     }
 
-    var restored = 0
-    for (row in readable) {
-      // Kept, not deleted: a build that can read it again should get it back.
-      runCatching { chunkService.restore(row.toSavedEdit()) }
-        .onSuccess { restored++ }
-        .onFailure { e -> LOG.error(e) { "Terrain edit ${row.id} cannot be restored and is skipped" } }
+    return usable.mapNotNull { row ->
+      runCatching { row.toSavedEdit() }
+        .onFailure { e -> LOG.error(e) { "Terrain edit ${row.id} cannot be read and is skipped" } }
+        .getOrNull()
     }
-
-    LOG.info { "Restored $restored edited chunks" }
-    carveTally?.restoreAll()
   }
 
   /** Writes every chunk edited since the last call. On the tick or inside a lease; the write is a DB job. */

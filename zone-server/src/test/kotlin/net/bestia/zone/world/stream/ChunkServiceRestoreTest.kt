@@ -13,6 +13,7 @@ import net.bestia.zone.world.WorldService
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 import net.bestia.zone.world.persistence.PersistedChunkEdit
 
@@ -77,6 +78,50 @@ class ChunkServiceRestoreTest {
       assertContentEquals(before.surfaceSlabsOf(chunk), after.surfaceSlabsOf(chunk))
     }
     assertEquals(emptyList(), after.drainUnsaved(), "a restored chunk is already saved")
+  }
+
+  @Test
+  fun `a chunk already read takes a saved edit in and is sent whole`() {
+    val before = newService()
+    val carved = carveUnderThePeak(before)
+    val saved = before.drainUnsaved().map(::throughTheTable)
+
+    val running = newService()
+    carved.forEach { running.merged(it) }
+    carved.forEach { running.encodedOf(it) }
+
+    assertTrue(saved.all(running::adopt))
+
+    for (chunk in carved) {
+      assertContentEquals(before.merged(chunk).occupancy, running.merged(chunk).occupancy)
+      assertEquals(before.revisionOf(chunk), running.encodedOf(chunk).revision)
+    }
+    val whole = running.drainChanges().filter { it.whole }
+    assertEquals(carved, whole.map { it.chunk }.toSet())
+    assertTrue(whole.all { it.fromRevision == 0 && it.toRevision == before.revisionOf(it.chunk) })
+    assertEquals(emptyList(), running.drainUnsaved(), "an adopted chunk is already saved")
+  }
+
+  @Test
+  fun `a saved edit that is not newer changes nothing`() {
+    val before = newService()
+    carveUnderThePeak(before)
+    val saved = before.drainUnsaved()
+    val running = newService()
+    saved.forEach(running::adopt)
+    running.drainChanges()
+
+    assertTrue(saved.none(running::adopt))
+    assertEquals(emptyList(), running.drainChanges())
+  }
+
+  @Test
+  fun `a chunk edited here refuses a newer saved edit`() {
+    val service = newService()
+    carveUnderThePeak(service)
+    val own = service.drainUnsaved().first()
+
+    assertFailsWith<IllegalStateException> { service.adopt(own.copy(revision = own.revision + 1)) }
   }
 
   @Test
