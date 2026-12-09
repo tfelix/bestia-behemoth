@@ -33,6 +33,9 @@ namespace BestiaBehemothClient.Intro
     public static readonly IntroItem LeatherJerkin = new(164, 103, 1003, 150, 160, ArmorSlot);
     public static readonly IntroItem Log = new(59, 104, 0, 900);
 
+    /// <summary>Dörthe's note: a parchment, read as it is picked up.</summary>
+    public static readonly IntroItem Note = new(234, 105, 0, 3);
+
     private readonly List<IntroItem> _master = new();
     private readonly List<IntroItem> _chest = new() { StoneHatchet with { }, LeatherJerkin with { } };
 
