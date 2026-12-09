@@ -191,6 +191,14 @@ namespace BestiaBehemothClient.Intro
         }
 
         Send(new Envelope { ChunkData = ChunkData(key, chunk) });
+
+        // After the chunk, as the zone sends them: the client stands each prop on the ground it has decoded.
+        var props = _map.PropsIn(key);
+        if (props != null)
+        {
+          Send(new Envelope { ChunkStaticEntities = props });
+        }
+
         _spawnChunkSent |= key.Equals(spawnKey);
       }
 
