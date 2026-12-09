@@ -8,7 +8,12 @@ namespace BestiaBehemothClient.Intro
   [GlobalClass]
   public partial class IntroConnector : RefCounted
   {
-    public Error Connect(BnetSocket socket) => socket.ConnectToLocalZone(new LocalZone(IntroMap.Build()));
+    /// <summary>A story effect with no server message, for <c>intro_stage.gd</c> to play.</summary>
+    [Signal]
+    public delegate void CueEventHandler(string name);
+
+    public Error Connect(BnetSocket socket) =>
+      socket.ConnectToLocalZone(new LocalZone(IntroMap.Build(), name => EmitSignal(SignalName.Cue, name)));
 
     /// <summary>What master selection would have handed over for the premade master.</summary>
     public MasterInfo Master()

@@ -20,6 +20,7 @@ namespace BestiaBehemothClient.Intro
     public const int PositionResyncSteps = 8;
 
     private readonly IntroMap _map;
+    private readonly Func<long, long, IntroGate> _closedGateAt;
     private readonly float _speed;
 
     private readonly List<Vec3> _path = new();
@@ -34,15 +35,21 @@ namespace BestiaBehemothClient.Intro
 
     public Vec3 Position { get; private set; }
 
-    public LocalMover(IntroMap map, Vec3 start, float speed)
+    /// <summary>The story gate the last move was cut at, or null if none stood in its way.</summary>
+    public IntroGate RefusedAtGate { get; private set; }
+
+    /// <param name="closedGateAt">The story's gate on a tile, which stops a walk like a cliff does.</param>
+    public LocalMover(IntroMap map, Vec3 start, float speed, Func<long, long, IntroGate> closedGateAt = null)
     {
       _map = map;
       _speed = speed;
+      _closedGateAt = closedGateAt ?? ((_, _) => null);
       Position = start;
     }
 
     public void Move(MoveEntity move)
     {
+      RefusedAtGate = null;
       if (move.Waypoints.Count == 0)
       {
         Stop();
@@ -238,6 +245,13 @@ namespace BestiaBehemothClient.Intro
       {
         if (!IsAdjacent(from, tile))
         {
+          break;
+        }
+
+        var gate = _closedGateAt(tile.X, tile.Y);
+        if (gate != null)
+        {
+          RefusedAtGate = gate;
           break;
         }
 
