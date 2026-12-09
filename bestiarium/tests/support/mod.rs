@@ -1,6 +1,7 @@
 #![allow(dead_code)]
 
 pub mod bot;
+pub mod duel;
 
 use bestiarium::action::{Action, GuardOrder, Illegal};
 use bestiarium::card::CardId;
