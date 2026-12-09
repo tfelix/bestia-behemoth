@@ -365,7 +365,7 @@ func vanish(msg: VanishEntitySMSG) -> void:
 	if msg.IsDead():
 		_anim_player.play("death")
 	else:
-		_anim_player.play(_APPEAR_ANIM, -1, 1.0, true)
+		_anim_player.play_backwards(_APPEAR_ANIM)
 
 	await _anim_player.animation_finished
 	get_parent().queue_free()
