@@ -1,7 +1,8 @@
-use super::hash::{Digest, tagged};
+use super::hash::{Digest, commitment, tagged};
 use super::merkle;
 use super::shuffle::{shuffle, shuffle_seed};
 use crate::card::CardId;
+use serde::{Deserialize, Serialize};
 
 /// A master's own shuffled deck. Only its [`root`](Self::root) goes to the opponent.
 pub struct ShuffledDeck {
@@ -10,7 +11,7 @@ pub struct ShuffledDeck {
 }
 
 /// One deck position shown to the opponent, with the proof that it is under the committed root.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CardReveal {
     pub position: u32,
     pub card: CardId,
@@ -96,6 +97,17 @@ pub fn is_honest_shuffle(
         shuffle_number,
     );
     rebuilt.root() == *committed_root
+}
+
+/// Commits to the cards of a deck, whatever their order.
+pub fn deck_list_commitment(deck_list: &[CardId], salt: &Digest) -> Digest {
+    let mut sorted = deck_list.to_vec();
+    sorted.sort();
+    let bytes: Vec<u8> = sorted
+        .iter()
+        .flat_map(|card| card.0.to_be_bytes())
+        .collect();
+    commitment(&bytes, salt)
 }
 
 // The salt keeps a hidden position hidden: a deck has few different cards, so without it the
