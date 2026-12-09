@@ -32,6 +32,7 @@ namespace BestiaBehemothClient.Tests.Intro
     public void The_way_out_of_the_home_stays_closed_until_the_story_opens_it()
     {
       _driver.Run(IntroStory.WakeUpThoughtDelaySeconds + 0.1);
+      LeaveTheHouse();
 
       var walk = WalkWestAlongThePath(L.NorthPath.CentreX);
 
@@ -42,6 +43,7 @@ namespace BestiaBehemothClient.Tests.Intro
     [Fact]
     public void A_gate_thinks_its_line_once_however_often_it_is_clicked()
     {
+      LeaveTheHouse();
       WalkWestAlongThePath(L.NorthPath.CentreX);
       Move(Line(_at, -1, 0, 10));
       Move(Line(_at, -1, 0, 10));
@@ -53,6 +55,7 @@ namespace BestiaBehemothClient.Tests.Intro
     public void Firewood_comes_before_the_way_north()
     {
       _driver.Zone.Story.Open(IntroStory.HomeExit);
+      LeaveTheHouse();
       var west = WalkWestAlongThePath(L.NorthPath.CentreX);
       Assert.Equal(L.NorthPath.CentreX, west[^1].X);
       _driver.Run(west.Count / IntroMaster.Speed + 1.0);
@@ -64,14 +67,23 @@ namespace BestiaBehemothClient.Tests.Intro
       Assert.Equal("INTRO_THOUGHT_FIREWOOD_FIRST", _driver.SpokenKeys.Last());
     }
 
-    /// <summary>A few steps north-west onto the path's middle row, then west to <paramref name="toX"/>.</summary>
-    private List<Vec3> WalkWestAlongThePath(int toX)
+    /// <summary>Opens the door the story's way, then walks from the bed out through it, onto the path's row.</summary>
+    private void LeaveTheHouse()
     {
-      var row = L.WestPath.CentreY;
-      var onto = Line(_at, -1, -1, (int)(_at.Y - row));
-      var west = Line(onto[^1], -1, 0, (int)(onto[^1].X - toX));
-      return DecodedPath(Move(onto.Concat(west).ToList()));
+      _driver.EmptyTheChestAndEatTheApple();
+      _driver.Run(1.0);
+
+      var toDoor = Line(_at, -1, 0, (int)(_at.X - IntroHouse.DoorX));
+      var outside = Line(toDoor[^1], 0, 1, (int)(IntroHouse.Room.Bottom + 2 - _at.Y));
+      var walk = DecodedPath(Move(toDoor.Concat(outside).ToList()));
+      Assert.Equal(outside[^1], walk[^1]);
+
+      _driver.Run(walk.Count / IntroMaster.Speed + 1.0);
+      _at = walk[^1];
     }
+
+    /// <summary>West along the row the master stands on, which runs along the path, to <paramref name="toX"/>.</summary>
+    private List<Vec3> WalkWestAlongThePath(int toX) => DecodedPath(Move(Line(_at, -1, 0, (int)(_at.X - toX))));
 
     private PathComponentSMSG Move(List<Vec3> leg)
     {

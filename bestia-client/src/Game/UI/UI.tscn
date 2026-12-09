@@ -67,6 +67,43 @@
 [ext_resource type="PackedScene" path="res://Game/UI/MiningShaft/MiningShaftPanel.tscn" id="112_shaft"]
 [ext_resource type="PackedScene" path="res://Game/UI/Tutorial/TutorialCoach.tscn" id="110_tutorial"]
 [ext_resource type="PackedScene" path="res://Game/UI/Settlement/TownWorks.tscn" id="111_townworks"]
+[ext_resource type="Script" path="res://Game/UI/Tutorial/tutorial_hint.gd" id="tut_2_hint"]
+[ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/hud.tres" id="tut_3_hud"]
+[ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/move.tres" id="tut_4_move"]
+[ext_resource type="Script" path="res://Game/UI/Tutorial/first_steps_triggers.gd" id="tut_9_first"]
+[ext_resource type="Script" path="res://Game/UI/Tutorial/first_hour_triggers.gd" id="tut_10_hour"]
+[ext_resource type="Script" path="res://Game/UI/Tutorial/growing_triggers.gd" id="tut_11_growing"]
+[ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/first_enemy.tres" id="tut_first_enemy_hint"]
+[ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/bow_quiver.tres" id="tut_bow_quiver_hint"]
+[ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/loot.tres" id="tut_loot_hint"]
+[ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/inventory.tres" id="tut_inventory_hint"]
+[ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/low_hp.tres" id="tut_low_hp_hint"]
+[ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/talk_npc.tres" id="tut_talk_npc_hint"]
+[ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/buff.tres" id="tut_buff_hint"]
+[ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/debuff.tres" id="tut_debuff_hint"]
+[ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/night_torch.tres" id="tut_night_torch_hint"]
+[ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/craft_torch.tres" id="tut_craft_torch_hint"]
+[ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/level_up.tres" id="tut_level_up_hint"]
+[ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/chat_unlocked.tres" id="tut_chat_unlocked_hint"]
+[ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/chat_locked.tres" id="tut_chat_locked_hint"]
+[ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/stamina_low.tres" id="tut_stamina_low_hint"]
+[ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/weight.tres" id="tut_weight_hint"]
+[ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/death.tres" id="tut_death_hint"]
+[ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/exposure.tres" id="tut_exposure_hint"]
+[ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/map.tres" id="tut_map_hint"]
+[ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/trees_open.tres" id="tut_trees_open_hint"]
+[ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/profession.tres" id="tut_profession_hint"]
+[ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/gathering.tres" id="tut_gathering_hint"]
+[ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/crafting.tres" id="tut_crafting_hint"]
+[ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/shop.tres" id="tut_shop_hint"]
+[ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/quests.tres" id="tut_quests_hint"]
+[ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/fishing.tres" id="tut_fishing_hint"]
+[ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/compendium.tres" id="tut_compendium_hint"]
+[ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/letters.tres" id="tut_letters_hint"]
+[ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/invitation.tres" id="tut_invitation_hint"]
+[ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/trapping.tres" id="tut_trapping_hint"]
+[ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/first_bestia.tres" id="tut_first_bestia_hint"]
+[ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/auction.tres" id="tut_auction_hint"]
 
 [node name="UI" type="Control" unique_id=549600065]
 layout_mode = 3
@@ -384,6 +421,16 @@ script = ExtResource("45_sensepopup")
 
 [node name="TutorialCoach" parent="." instance=ExtResource("110_tutorial")]
 layout_mode = 1
+hints = Array[ExtResource("tut_2_hint")]([ExtResource("tut_3_hud"), ExtResource("tut_4_move"), ExtResource("tut_first_enemy_hint"), ExtResource("tut_bow_quiver_hint"), ExtResource("tut_loot_hint"), ExtResource("tut_inventory_hint"), ExtResource("tut_low_hp_hint"), ExtResource("tut_talk_npc_hint"), ExtResource("tut_buff_hint"), ExtResource("tut_debuff_hint"), ExtResource("tut_night_torch_hint"), ExtResource("tut_craft_torch_hint"), ExtResource("tut_level_up_hint"), ExtResource("tut_chat_unlocked_hint"), ExtResource("tut_chat_locked_hint"), ExtResource("tut_stamina_low_hint"), ExtResource("tut_weight_hint"), ExtResource("tut_death_hint"), ExtResource("tut_exposure_hint"), ExtResource("tut_map_hint"), ExtResource("tut_trees_open_hint"), ExtResource("tut_profession_hint"), ExtResource("tut_gathering_hint"), ExtResource("tut_crafting_hint"), ExtResource("tut_shop_hint"), ExtResource("tut_quests_hint"), ExtResource("tut_fishing_hint"), ExtResource("tut_compendium_hint"), ExtResource("tut_letters_hint"), ExtResource("tut_invitation_hint"), ExtResource("tut_trapping_hint"), ExtResource("tut_first_bestia_hint"), ExtResource("tut_auction_hint")])
+
+[node name="FirstStepsTriggers" type="Node" parent="TutorialCoach"]
+script = ExtResource("tut_9_first")
+
+[node name="FirstHourTriggers" type="Node" parent="TutorialCoach"]
+script = ExtResource("tut_10_hour")
+
+[node name="GrowingTriggers" type="Node" parent="TutorialCoach"]
+script = ExtResource("tut_11_growing")
 
 [node name="MessageDialog" parent="." unique_id=1957725178 instance=ExtResource("13_dialog")]
 oversampling_override = 1.0

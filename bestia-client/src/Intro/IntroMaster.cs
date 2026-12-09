@@ -14,13 +14,16 @@ namespace BestiaBehemothClient.Intro
 
     public const float Speed = 4.0f;
     public const uint MaxHealth = 120;
+
+    /// <summary>A little short of full after the night, so the apple shows what eating does.</summary>
+    public const uint WakeUpHealth = 95;
     public const uint MaxMana = 40;
     public const uint Level = 1;
 
     public static Vec3 SpawnTile() => new()
     {
-      X = IntroLayout.SpawnX,
-      Y = IntroLayout.SpawnY,
+      X = IntroHouse.WakeUpTile.X,
+      Y = IntroHouse.WakeUpTile.Y,
       Z = IntroMap.GroundZ
     };
 

@@ -15,6 +15,8 @@ namespace BestiaBehemothClient.Intro
 
     /// <summary>An effect with no server message, played by the intro scene's <c>intro_stage.gd</c>.</summary>
     void Cue(string name);
+
+    void OpenHouseDoor();
   }
 
   /// <summary>
@@ -40,6 +42,8 @@ namespace BestiaBehemothClient.Intro
     /// <summary>Long enough for the loading screen to go and the screen to start clearing.</summary>
     public const double WakeUpThoughtDelaySeconds = 2.5;
 
+    private const double HouseDoorThoughtDelaySeconds = 0.6;
+
     /// <summary>One thought per gate in this time, however often the player clicks into it.</summary>
     private const double GateThoughtPauseSeconds = 6.0;
 
@@ -49,6 +53,10 @@ namespace BestiaBehemothClient.Intro
     private readonly Dictionary<IntroGate, double> _lastThoughtAt = new();
 
     private double _now;
+
+    private bool _chestEmptied;
+    private bool _appleEaten;
+    private bool _houseDoorOpen;
 
     public IntroStory(IIntroStage stage)
     {
@@ -99,6 +107,31 @@ namespace BestiaBehemothClient.Intro
     }
 
     public void Open(IntroGate gate) => _closed.Remove(gate);
+
+    public void OnChestEmptied()
+    {
+      _chestEmptied = true;
+      OpenTheHouseWhenReady();
+    }
+
+    public void OnAppleEaten()
+    {
+      _appleEaten = true;
+      OpenTheHouseWhenReady();
+    }
+
+    /// <summary>With the chest emptied and the apple eaten, the door opens, and the player thinks where to look first.</summary>
+    private void OpenTheHouseWhenReady()
+    {
+      if (_houseDoorOpen || !_chestEmptied || !_appleEaten)
+      {
+        return;
+      }
+
+      _houseDoorOpen = true;
+      _stage.OpenHouseDoor();
+      After(HouseDoorThoughtDelaySeconds, () => _stage.Think("INTRO_THOUGHT_FIND_HER"));
+    }
 
     private void After(double seconds, Action act) => _scheduled.Add((_now + seconds, act));
   }

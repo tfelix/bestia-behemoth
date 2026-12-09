@@ -15,6 +15,12 @@ namespace BestiaBehemothClient.Intro
     public Error Connect(BnetSocket socket) =>
       socket.ConnectToLocalZone(new LocalZone(IntroMap.Build(), name => EmitSignal(SignalName.Cue, name)));
 
+    /// <summary>The chest in the house, so a hint can point at it.</summary>
+    public long ChestEntityId => (long)IntroHouse.ChestId;
+
+    /// <summary>The apple by the desk, so a hint can point at it.</summary>
+    public long AppleEntityId => (long)IntroHouse.AppleEntityId;
+
     /// <summary>What master selection would have handed over for the premade master.</summary>
     public MasterInfo Master()
     {

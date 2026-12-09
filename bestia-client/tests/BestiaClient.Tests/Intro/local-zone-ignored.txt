@@ -42,18 +42,15 @@ DisbandGuild
 DiscoverRecipe
 DropItem
 Emote
-EquipItem
 ForwardParcel
 GetBestiaDiary
 GetBestiaOrders
-GetInventory
 GetMaster
 GetOrderBook
 GetSkills
 InscriptionOptionsRequest
 InspectEgg
 Interact
-InteractEntity
 InvestGuildSkill
 InvestSkillPoint
 InvestStatusPoint
@@ -63,7 +60,6 @@ LeaveGuild
 LeaveParty
 LiftGuildExpulsion
 ListAuctionItem
-LootItem
 NotebookDelete
 NotebookList
 NotebookPut
@@ -133,7 +129,4 @@ TearDownAuctionHouse
 TearDownSettlement
 TendBestias
 TransferGuildLeadership
-TransferItem
-UnequipItem
 UpgradeOffice
-UseItem
