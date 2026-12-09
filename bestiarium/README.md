@@ -155,8 +155,9 @@ servers need no native library. Its test replays the recorded match:
 ./gradlew :bestiarium-jvm:test
 ```
 
-The test is skipped when `referee/bestiarium_referee.wasm` was not built, because the Gradle
-build must not need a Rust toolchain.
+The test reads the module from `target/`. On a developer's machine it is skipped when the module
+was not built, because the Gradle build must not need a Rust toolchain. The `bestiarium` job of
+the CI workflow builds the module first and fails if it is missing. No built file is in git.
 
 ## The rules of the game
 
