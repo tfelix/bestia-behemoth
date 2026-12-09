@@ -92,7 +92,8 @@ namespace BestiaBehemothClient.Intro
       return changes;
     }
 
-    private void Stop()
+    /// <summary>Ends the walk where the master stands, as an empty move does.</summary>
+    public void Stop()
     {
       if (!_walking)
       {
