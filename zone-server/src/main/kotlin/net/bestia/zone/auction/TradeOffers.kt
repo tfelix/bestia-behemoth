@@ -1,16 +1,18 @@
 package net.bestia.zone.auction
 
+import net.bestia.zone.ecs.core.EntityIdGenerator
+import net.bestia.zone.ecs.core.SnowflakeEntityIdGenerator
 import org.springframework.stereotype.Component
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
 import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.atomic.AtomicLong
 
 /** Trade Agreements offered and not answered yet. An offer lapses after a minute. */
 @Component
 class TradeOffers(
   private val clock: Clock = Clock.systemUTC(),
+  private val ids: EntityIdGenerator = SnowflakeEntityIdGenerator(),
 ) {
 
   /** [fromLevel] is the offerer's Trade Agreement level, which caps their partners. */
@@ -23,10 +25,9 @@ class TradeOffers(
   )
 
   private val offers = ConcurrentHashMap<Long, Offer>()
-  private val nextId = AtomicLong()
 
   fun offer(from: TradeLinks.Partner, fromAccountId: Long, toMasterId: Long, fromLevel: Int): Long {
-    val id = nextId.incrementAndGet()
+    val id = ids.nextId()
     offers[id] = Offer(from, fromAccountId, toMasterId, fromLevel, clock.instant().plus(LIFETIME))
 
     return id

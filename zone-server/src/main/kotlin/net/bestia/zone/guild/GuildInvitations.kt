@@ -1,11 +1,12 @@
 package net.bestia.zone.guild
 
 import io.github.oshai.kotlinlogging.KotlinLogging
+import net.bestia.zone.ecs.core.EntityIdGenerator
+import net.bestia.zone.ecs.core.SnowflakeEntityIdGenerator
 import net.bestia.zone.util.AccountId
 import org.springframework.stereotype.Component
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
-import java.util.concurrent.atomic.AtomicLong
 
 /**
  * Guild invitations waiting for an answer. In memory, like a party's: an invitation is a minute long, and one a
@@ -16,6 +17,7 @@ import java.util.concurrent.atomic.AtomicLong
 @Component
 class GuildInvitations(
   private val config: GuildConfig,
+  private val ids: EntityIdGenerator = SnowflakeEntityIdGenerator(),
 ) {
 
   inner class Open(
@@ -42,7 +44,6 @@ class GuildInvitations(
   }
 
   private val pending = ConcurrentHashMap<Long, Open>()
-  private val nextInvitationId = AtomicLong(1L)
 
   /**
    * The open invitation of [guildId] to [invitedMasterId], or a new one when there is none and a seat is free:
@@ -68,7 +69,7 @@ class GuildInvitations(
       }
 
       val invitation = Open(
-        invitationId = nextInvitationId.getAndIncrement(),
+        invitationId = ids.nextId(),
         guildId = guildId,
         guildName = guildName,
         inviterAccountId = inviterAccountId,

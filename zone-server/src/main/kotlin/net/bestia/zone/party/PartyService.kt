@@ -7,6 +7,8 @@ import net.bestia.zone.account.persistence.MasterRepository
 import net.bestia.zone.account.persistence.Party
 import net.bestia.zone.account.persistence.PartyRepository
 import net.bestia.zone.config.PartyRulesConfig
+import net.bestia.zone.ecs.core.EntityIdGenerator
+import net.bestia.zone.ecs.core.SnowflakeEntityIdGenerator
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.identity.ecs.PartyExpShare
@@ -24,7 +26,6 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
-import java.util.concurrent.atomic.AtomicLong
 
 /**
  * Every change to a party locks its row first, then touches its masters. Master rows are written with
@@ -40,6 +41,7 @@ class PartyService(
   private val rules: PartyRulesConfig,
   private val world: WorldView,
   private val sessions: ConnectionInfoService,
+  private val ids: EntityIdGenerator = SnowflakeEntityIdGenerator(),
 ) {
 
   companion object {
@@ -77,8 +79,6 @@ class PartyService(
 
   /** Expired invitations are dropped when they are next touched, so no thread has to watch the clock. */
   private val pendingInvitations = ConcurrentHashMap<Long, OpenPartyInvitation>()
-  private val nextInvitationId = AtomicLong(1L)
-
   @Transactional
   fun createParty(ownerAccountId: AccountId, partyName: String): Party {
     val owner = masterResolver.getSelectedMasterByAccountId(ownerAccountId)
@@ -170,7 +170,7 @@ class PartyService(
       throw PartyFullException()
     }
 
-    val invitationId = nextInvitationId.getAndIncrement()
+    val invitationId = ids.nextId()
 
     val invitation = PartyInvitationSMSG(
       invitedByMaster = inviter.name,
