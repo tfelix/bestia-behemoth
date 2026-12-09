@@ -1,0 +1,162 @@
+#![allow(dead_code)]
+
+use bestiarium::action::{Action, GuardOrder, Illegal};
+use bestiarium::card::CardId;
+use bestiarium::kernel::{start, step};
+use bestiarium::rules::RuleSet;
+use bestiarium::state::{Awaiting, FieldId, GameState, Phase, Seat, Target};
+
+pub const FIRE_SPRING: CardId = CardId(1);
+pub const WATER_SPRING: CardId = CardId(2);
+pub const GRUNT: CardId = CardId(10);
+pub const WALL: CardId = CardId(11);
+pub const HAWK: CardId = CardId(12);
+pub const ARCHER: CardId = CardId(13);
+pub const LANCER: CardId = CardId(14);
+pub const MAMMOTH: CardId = CardId(15);
+pub const SENTINEL: CardId = CardId(16);
+pub const CHARGER: CardId = CardId(17);
+pub const SPARKER: CardId = CardId(18);
+pub const MARTYR: CardId = CardId(19);
+pub const COSTLY: CardId = CardId(20);
+pub const BOLT: CardId = CardId(30);
+pub const HUSH: CardId = CardId(31);
+pub const GROWTH: CardId = CardId(32);
+pub const DOOM: CardId = CardId(33);
+pub const INSIGHT: CardId = CardId(34);
+pub const BALM: CardId = CardId(35);
+pub const DAZE: CardId = CardId(36);
+
+/// A match where a master holds whatever card the test names: the kernel does not know hands.
+pub struct Table {
+    pub rules: RuleSet,
+    pub state: GameState,
+}
+
+impl Table {
+    pub fn new() -> Table {
+        Table::with_decks([40, 40])
+    }
+
+    pub fn with_decks(deck_sizes: [u32; 2]) -> Table {
+        let rules = RuleSet::from_json(include_bytes!("test_rules.json")).unwrap();
+        let state = start(&rules, deck_sizes, Seat::First);
+        Table { rules, state }
+    }
+
+    pub fn act(&mut self, seat: Seat, action: Action) {
+        self.state = self.attempt(seat, action).unwrap();
+    }
+
+    pub fn attempt(&self, seat: Seat, action: Action) -> Result<GameState, Illegal> {
+        step(&self.rules, &self.state, seat, &action)
+    }
+
+    /// Takes the one action that changes nothing: pass, attack or guard with nobody, discard.
+    pub fn idle(&mut self) {
+        let (seat, action) = match self.state.awaiting {
+            Awaiting::Initiative(seat) => (seat, Action::Pass),
+            Awaiting::Attackers(seat) => (seat, Action::Attack { attackers: vec![] }),
+            Awaiting::Guards(seat) => (seat, Action::Guard { guards: vec![] }),
+            Awaiting::Discard(seat) => (
+                seat,
+                Action::Discard {
+                    position: self.hand_position(seat),
+                    card: GRUNT,
+                },
+            ),
+        };
+        self.act(seat, action);
+    }
+
+    pub fn skip_to(&mut self, phase: Phase) {
+        while !(self.state.phase == phase && self.state.passes_in_a_row == 0) {
+            self.idle();
+        }
+    }
+
+    pub fn next_turn(&mut self) {
+        let turn = self.state.turn;
+        while self.state.turn == turn {
+            self.idle();
+        }
+    }
+
+    /// Both masters pass once: the top spell happens, or the phase ends.
+    pub fn both_pass(&mut self) {
+        self.idle();
+        self.idle();
+    }
+
+    pub fn wellspring(&mut self, seat: Seat, card: CardId) -> FieldId {
+        let position = self.hand_position(seat);
+        self.act(seat, Action::PlayWellspring { position, card });
+        self.newest_on_field()
+    }
+
+    pub fn invoke(&mut self, seat: Seat, card: CardId, target: Option<Target>) {
+        self.act(seat, self.invoke_action(seat, card, target));
+    }
+
+    pub fn invoke_action(&self, seat: Seat, card: CardId, target: Option<Target>) -> Action {
+        Action::Invoke {
+            position: self.hand_position(seat),
+            card,
+            target,
+        }
+    }
+
+    /// Invokes a Bestia and lets it enter the field.
+    pub fn summon(&mut self, seat: Seat, card: CardId) -> FieldId {
+        self.invoke(seat, card, None);
+        self.both_pass();
+        self.newest_on_field()
+    }
+
+    pub fn attack(&mut self, attackers: &[FieldId]) {
+        self.skip_to(Phase::Attack);
+        self.act(
+            self.state.active,
+            Action::Attack {
+                attackers: attackers.to_vec(),
+            },
+        );
+    }
+
+    pub fn guard(&mut self, pairs: &[(FieldId, FieldId)]) {
+        self.skip_to(Phase::Guard);
+        let guards = pairs
+            .iter()
+            .map(|&(guard, attacker)| GuardOrder { guard, attacker })
+            .collect();
+        self.act(self.state.active.other(), Action::Guard { guards });
+    }
+
+    pub fn clash(&mut self) {
+        self.skip_to(Phase::SecondMain);
+    }
+
+    pub fn health(&self, seat: Seat) -> i32 {
+        self.state.master(seat).health
+    }
+
+    pub fn is_on_field(&self, id: FieldId) -> bool {
+        self.state.field.contains_key(&id)
+    }
+
+    fn hand_position(&self, seat: Seat) -> u32 {
+        let master = self.state.master(seat);
+        (0..master.drawn)
+            .find(|position| !master.played_positions.contains(position))
+            .expect("the test hand is empty")
+    }
+
+    fn newest_on_field(&self) -> FieldId {
+        *self
+            .state
+            .field
+            .keys()
+            .next_back()
+            .expect("the field is empty")
+    }
+}
