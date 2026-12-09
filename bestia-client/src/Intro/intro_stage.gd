@@ -28,7 +28,26 @@ const _FIREBALL_COLOUR := Color(1.0, 0.45, 0.1)
 const _LANDING_QUAKE_SEC := 0.5
 const _LANDING_QUAKE_METRES := 0.12
 
+## The fall: to black, hold while the zone clears the field (IntroStory.FieldClearsAfterSeconds), then the body alone in
+## a circle of light as it dissolves into mana, the player's last words, black again, the video, and out.
+const _TO_BLACK_SEC := 1.5
+const _BLACK_HOLD_SEC := 1.0
+const _VIEW_RETURNS_SEC := 1.2
+## The clear circle around the body, in screen heights.
+const _BODY_RADIUS := 0.16
+const _CALLED_FX := "WORLD_CALLED"
+## world_called.tres: how long the body takes to dissolve.
+const _DISSOLVE_SEC := 6.0
+const _WORDS_AFTER_SEC := 1.5
+const _WORDS_FADE_SEC := 1.0
+const _LAST_HOLD_SEC := 1.5
+const _WORDS_FONT_SIZE := 34
+## The cutscene that leads into the new world. Skipped while the file does not exist.
+const _VIDEO_PATH := "res://Intro/Video/rebirth.ogv"
+
 var _vignette: ColorRect
+var _blackout: ColorRect
+var _words: Label
 
 
 func _ready() -> void:
@@ -42,6 +61,24 @@ func _ready() -> void:
 	_vignette.material.shader = _BLIND_SHADER
 	_vignette.visible = false
 	add_child(_vignette)
+
+	_blackout = ColorRect.new()
+	_blackout.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_blackout.color = Color.BLACK
+	_blackout.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_blackout.modulate.a = 0.0
+	add_child(_blackout)
+
+	_words = Label.new()
+	_words.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_words.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	_words.offset_bottom = -140.0
+	_words.add_theme_font_size_override("font_size", _WORDS_FONT_SIZE)
+	_words.add_theme_constant_override("outline_size", 8)
+	_words.add_theme_color_override("font_outline_color", Color.BLACK)
+	_words.modulate.a = 0.0
+	add_child(_words)
 
 	if ConnectionManager.intro_connector != null:
 		ConnectionManager.intro_connector.Cue.connect(_on_cue)
@@ -59,6 +96,8 @@ func _on_cue(cue_name: String, at: Vector3) -> void:
 				environment.strike_at(at)
 		"fireball":
 			_throw_fireball(at)
+		"master_falls":
+			_fall_and_dissolve()
 		_:
 			_play_sound(cue_name)
 
@@ -138,3 +177,50 @@ func _throw_fireball(target: Vector3) -> void:
 	await fall.finished
 	ball.queue_free()
 	_quake(_LANDING_QUAKE_SEC, _LANDING_QUAKE_METRES)
+
+
+## The master has fallen: the screen goes black, the body dissolves into mana in a circle of light, the player wonders
+## whether they are dead, and the intro ends.
+func _fall_and_dissolve() -> void:
+	# Nothing is left for the player to do; the black swallows every click from here on.
+	_blackout.mouse_filter = Control.MOUSE_FILTER_STOP
+	await _fade(_blackout, 1.0, _TO_BLACK_SEC)
+	await get_tree().create_timer(_BLACK_HOLD_SEC).timeout
+
+	_vignette.material.set_shader_parameter("clear_radius", _BODY_RADIUS)
+	_vignette.visible = true
+	await _fade(_blackout, 0.0, _VIEW_RETURNS_SEC)
+
+	var master := EntityManager.get_instance().get_controlled_entity()
+	if master != null:
+		master.fx.sustain(_CALLED_FX, EntityFxDB.get_instance().get_fx(_CALLED_FX))
+
+	await get_tree().create_timer(_WORDS_AFTER_SEC).timeout
+	_words.text = tr("INTRO_DEATH_WORDS")
+	await _fade(_words, 1.0, _WORDS_FADE_SEC)
+	await get_tree().create_timer(_DISSOLVE_SEC - _WORDS_AFTER_SEC - _WORDS_FADE_SEC + _LAST_HOLD_SEC).timeout
+
+	_fade(_words, 0.0, _TO_BLACK_SEC)
+	await _fade(_blackout, 1.0, _TO_BLACK_SEC)
+	await _play_video()
+	ConnectionManager.disconnect_to_main_menu()
+
+
+func _fade(control: Control, alpha: float, seconds: float) -> void:
+	var fade := create_tween()
+	fade.tween_property(control, "modulate:a", alpha, seconds)
+	await fade.finished
+
+
+func _play_video() -> void:
+	if not ResourceLoader.exists(_VIDEO_PATH):
+		return
+
+	var video := VideoStreamPlayer.new()
+	video.set_anchors_preset(Control.PRESET_FULL_RECT)
+	video.expand = true
+	video.stream = load(_VIDEO_PATH)
+	add_child(video)
+	video.play()
+	await video.finished
+	video.queue_free()
