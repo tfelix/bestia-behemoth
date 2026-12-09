@@ -23,6 +23,7 @@
     { "id": 33, "name": "Doom", "kind": "ritual", "effects": [{ "destroy": { "to": "bestia" } }] },
     { "id": 34, "name": "Insight", "kind": "ritual", "effects": [{ "draw": { "count": 2 } }] },
     { "id": 35, "name": "Balm", "kind": "ritual", "effects": [{ "gain_health": { "amount": 3 } }] },
-    { "id": 36, "name": "Daze", "kind": "quick", "effects": [{ "exhaust": { "to": "bestia" } }] }
+    { "id": 36, "name": "Daze", "kind": "quick", "effects": [{ "exhaust": { "to": "bestia" } }] },
+    { "id": 37, "name": "Renewal", "kind": "ritual", "effects": ["reshuffle_grave", { "draw": { "count": 1 } }] }
   ]
 }

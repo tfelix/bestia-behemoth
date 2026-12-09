@@ -85,6 +85,8 @@ pub enum Effect {
     },
     /// Removes a spell from the chain before it happens.
     Dispel,
+    /// The master's grave goes into the deck, and the deck is shuffled again.
+    ReshuffleGrave,
 }
 
 /// What an effect hits. The first four are chosen by the master who invokes the card.
@@ -119,7 +121,7 @@ impl Effect {
             | Effect::Destroy { to }
             | Effect::Exhaust { to } => Some(to),
             Effect::Dispel => Some(Aim::Spell),
-            Effect::GainHealth { .. } | Effect::Draw { .. } => None,
+            Effect::GainHealth { .. } | Effect::Draw { .. } | Effect::ReshuffleGrave => None,
         }
     }
 
@@ -129,7 +131,10 @@ impl Effect {
             Effect::Pump { to, .. } | Effect::Destroy { to } | Effect::Exhaust { to } => {
                 to.is_bestia()
             }
-            Effect::Dispel | Effect::GainHealth { .. } | Effect::Draw { .. } => true,
+            Effect::Dispel
+            | Effect::GainHealth { .. }
+            | Effect::Draw { .. }
+            | Effect::ReshuffleGrave => true,
         }
     }
 }
