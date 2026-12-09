@@ -19,6 +19,7 @@
 [ext_resource type="Script" path="res://Intro/intro_triggers.gd" id="17_triggers"]
 [ext_resource type="Resource" path="res://Intro/Hints/intro_talk.tres" id="18_talk_hint"]
 [ext_resource type="Resource" path="res://Intro/Hints/intro_chop.tres" id="19_chop_hint"]
+[ext_resource type="Script" path="res://Game/UI/Readable/readable_sheet.gd" id="20_readable"]
 
 [node name="IntroUI" type="Control"]
 layout_mode = 3
@@ -68,6 +69,11 @@ visible = false
 layout_mode = 1
 content = ExtResource("11_equipment")
 window_title = "Equipment"
+
+[node name="ReadableSheet" type="PanelContainer" parent="."]
+visible = false
+layout_mode = 0
+script = ExtResource("20_readable")
 
 [node name="IntroStage" type="Control" parent="."]
 layout_mode = 1
