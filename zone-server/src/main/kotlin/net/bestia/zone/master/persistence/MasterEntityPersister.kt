@@ -21,6 +21,7 @@ import net.bestia.zone.battle.ecs.status.SkillPoints
 import net.bestia.zone.battle.ecs.status.StatusPoints
 import net.bestia.zone.ecs.core.ComponentClassSet
 import net.bestia.zone.ecs.core.World
+import net.bestia.zone.geometry.CellSet
 import net.bestia.zone.identity.ecs.FactionMembership
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.persistence.EntityPersister
@@ -216,7 +217,7 @@ class MasterEntityPersister(
   }
 
   /** Masters are rehydrated on demand at login, not at startup. */
-  override fun loadAll(world: World) = Unit
+  override fun load(world: World, cells: CellSet) = Unit
 
   companion object {
     private val LOG = KotlinLogging.logger { }

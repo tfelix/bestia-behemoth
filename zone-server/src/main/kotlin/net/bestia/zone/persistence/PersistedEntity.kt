@@ -12,7 +12,10 @@ import java.time.Instant
 @Entity
 @Table(
   name = "entity",
-  indexes = [Index(name = "idx_entity_entity_id", columnList = "entityId", unique = true)]
+  indexes = [
+    Index(name = "idx_entity_entity_id", columnList = "entityId", unique = true),
+    Index(name = "idx_entity_kind_cell", columnList = "kind, cell"),
+  ]
 )
 class PersistedEntity(
   /** The live ECS entity id (Snowflake). Reused via `world.createEntity(id)` on reload so references stay stable. */
@@ -29,6 +32,14 @@ class PersistedEntity(
 
   @Column(nullable = false)
   var updatedAt: Instant = Instant.now()
+
+  /**
+   * The ground cell the entity was saved in, see `CellGrid`. A cluster node loads the rows of its cells.
+   * Null on a row from before cells existed: only a node that loads every cell reads it, and its next save
+   * fills this in.
+   */
+  @Column
+  var cell: Int? = null
 
   @OneToMany(mappedBy = "entity", cascade = [CascadeType.ALL], orphanRemoval = true)
   val components: MutableList<PersistedComponent> = mutableListOf()
