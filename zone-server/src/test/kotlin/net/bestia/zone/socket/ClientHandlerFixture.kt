@@ -1,5 +1,6 @@
 package net.bestia.zone.socket
 
+import net.bestia.zone.session.LocalClientInbound
 import io.netty.channel.embedded.EmbeddedChannel
 import net.bestia.account.Authority
 import net.bestia.bnet.proto.AuthenticationProto
@@ -40,10 +41,10 @@ class ClientHandlerFixture(
 
   private fun context(): ClientMessageHandlerContext {
     return ClientMessageHandlerContext(
-      applicationEventPublisher = ApplicationEventPublisher { event ->
+      inbound = LocalClientInbound(ApplicationEventPublisher { event ->
         events.add(event)
         if (event is MessageEnvelopeReceivedEvent) onMessage(event)
-      },
+      }, InlineAccountTasks),
       authProcessor = object : AuthenticationProcessor {
         override fun authenticate(msg: EnvelopeProto.Envelope) =
           AuthenticationProcessor.AuthenticationSuccess(ACCOUNT_ID, setOf(Authority.MAP_MOVE))
@@ -52,13 +53,6 @@ class ClientHandlerFixture(
       channelRegistry = registry,
       zoneReadinessService = ZoneReadinessService().apply { markReady() },
       httpTicketService = HttpTicketService(),
-      inbox = object : net.bestia.zone.message.AccountTaskExecutor {
-        override fun onTick(accountId: net.bestia.zone.util.AccountId, task: net.bestia.zone.ecs.core.World.() -> Unit) =
-          error("connection events run on IO")
-
-        override fun onIo(accountId: net.bestia.zone.util.AccountId, task: () -> Unit) =
-          java.util.concurrent.CompletableFuture.completedFuture(task())
-      },
       version = "test"
     )
   }

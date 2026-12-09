@@ -8,7 +8,6 @@ import io.netty.handler.timeout.IdleStateEvent
 import net.bestia.zone.session.AccountConnectedEvent
 import net.bestia.zone.session.AccountDisconnectedEvent
 import net.bestia.zone.session.AuthenticationProcessor
-import net.bestia.zone.message.MessageEnvelopeReceivedEvent
 import net.bestia.zone.message.MessageHandlingFailedException
 import net.bestia.zone.message.UnknownBnetMessageException
 import net.bestia.bnet.proto.AuthenticationProto
@@ -89,8 +88,7 @@ class ClientMessageHandler(
         LOG.trace { "RX player $currentAccountId: $msg" }
       }
 
-      val messageRx = MessageEnvelopeReceivedEvent(this, currentAccountId, msg)
-      handlerCtx.applicationEventPublisher.publishEvent(messageRx)
+      handlerCtx.inbound.received(currentAccountId, msg)
     } else {
       // The only message expected before authentication is the authentication itself, and it carries the
       // login token - so this names the type and leaves the payload alone.
@@ -190,22 +188,7 @@ class ClientMessageHandler(
 
     ctx.channel().writeAndFlush(envelope)
 
-    publishInOrder(
-      result.accountId,
-      AccountConnectedEvent(
-        source = this,
-        accountId = result.accountId,
-        authorities = result.authorities,
-      )
-    )
-  }
-
-  /**
-   * Publishes a connection event through the account's inbox, so it is ordered with the account's messages
-   * and its listeners (which reach the database) run on an IO thread rather than this event loop.
-   */
-  private fun publishInOrder(accountId: Long, event: Any) {
-    handlerCtx.inbox.onIo(accountId) { handlerCtx.applicationEventPublisher.publishEvent(event) }
+    handlerCtx.inbound.connected(result.accountId, result.authorities)
   }
 
   /**
@@ -235,7 +218,7 @@ class ClientMessageHandler(
     }
 
     handlerCtx.traffic.tookOver()
-    publishInOrder(accountId, AccountDisconnectedEvent(this, accountId))
+    handlerCtx.inbound.disconnected(accountId)
     sendDisconnectMessageAndClose(displaced, reason = "OTHER_CONNECTION")
   }
 
@@ -250,7 +233,7 @@ class ClientMessageHandler(
     val id = accountId ?: return
 
     if (handlerCtx.channelRegistry.unregisterChannel(id, ctx.channel())) {
-      publishInOrder(id, AccountDisconnectedEvent(this, id))
+      handlerCtx.inbound.disconnected(id)
     }
   }
 
