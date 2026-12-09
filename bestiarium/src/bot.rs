@@ -2,7 +2,7 @@
 //! the guard survives. It is a practice partner and the player of recorded test matches.
 
 use crate::action::{Action, GuardOrder};
-use crate::card::{Aim, CardDef, CardId, CardKind, Effect};
+use crate::card::{Aim, CardId, CardKind, Effect, chosen_aim};
 use crate::kernel::step;
 use crate::rules::RuleSet;
 use crate::state::{Awaiting, FieldId, GameState, Phase, Seat, Target};
@@ -57,7 +57,8 @@ fn start_hand_action(rules: &RuleSet, hand: &[(u32, CardId)]) -> Action {
     }
 }
 
-/// A wellspring first, then all mana, then the most expensive card that can be paid.
+/// A wellspring first, then all mana, then the most expensive card that can be paid, then every
+/// ability that can be used.
 fn first_main_action(
     rules: &RuleSet,
     state: &GameState,
@@ -82,20 +83,36 @@ fn first_main_action(
         .map(|&(position, card)| Action::Invoke {
             position,
             card,
-            target: target_for(rules, state, seat, rules.card(card).unwrap()),
+            target: target_for(rules, state, seat, rules.card(card).unwrap().effects()),
         });
+    let abilities = state.field.iter().flat_map(|(&source, on_field)| {
+        let abilities = rules.card(on_field.card).unwrap().abilities();
+        abilities
+            .iter()
+            .zip(0..)
+            .map(move |(ability, number)| Action::Activate {
+                source,
+                ability: number,
+                target: target_for(rules, state, seat, &ability.effects),
+            })
+    });
     wellsprings
         .chain(channels)
         .chain(invokes)
+        .chain(abilities)
         .find(|action| is_legal(rules, state, seat, action))
 }
 
-fn target_for(rules: &RuleSet, state: &GameState, seat: Seat, card: &CardDef) -> Option<Target> {
-    let helps = card
-        .effects()
+fn target_for(
+    rules: &RuleSet,
+    state: &GameState,
+    seat: Seat,
+    effects: &[Effect],
+) -> Option<Target> {
+    let helps = effects
         .iter()
         .any(|e| matches!(e, Effect::Pump { attack: 0.., .. }));
-    let side = match card.chosen_aim()? {
+    let side = match chosen_aim(effects)? {
         Aim::Any => return Some(Target::Master(seat.other())),
         Aim::Fixture => return enemy_fixture(rules, state, seat),
         Aim::Spell | Aim::EnemyMaster | Aim::OwnMaster => return None,

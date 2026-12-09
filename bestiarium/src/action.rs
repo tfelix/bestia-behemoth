@@ -26,6 +26,12 @@ pub enum Action {
         card: CardId,
         target: Option<Target>,
     },
+    /// Use ability number `ability` of an own card on the field.
+    Activate {
+        source: FieldId,
+        ability: u32,
+        target: Option<Target>,
+    },
     Attack {
         attackers: Vec<FieldId>,
     },

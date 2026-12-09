@@ -166,6 +166,10 @@ pub struct Spell {
     pub master: Seat,
     pub card: CardId,
     pub target: Option<Target>,
+    /// Set when this is not the card itself but an ability of it: the ability's number on the
+    /// card. A dispel cannot stop it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ability: Option<u32>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]

@@ -35,6 +35,9 @@ pub const UPDRAFT: CardId = CardId(41);
 pub const GLOOM: CardId = CardId(42);
 pub const SPUR: CardId = CardId(43);
 pub const SHATTER: CardId = CardId(44);
+pub const PINGER: CardId = CardId(45);
+pub const FORGE: CardId = CardId(46);
+pub const FONT: CardId = CardId(47);
 
 /// A match where a master holds whatever card the test names: the kernel does not know hands.
 pub struct Table {

@@ -33,6 +33,8 @@ pub enum CardKind {
         /// Happens when the Bestia goes from the field to the grave.
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         died: Vec<Effect>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        abilities: Vec<Ability>,
     },
     /// Invoked whenever its master holds the initiative.
     Quick { effects: Vec<Effect> },
@@ -43,13 +45,37 @@ pub enum CardKind {
     Relic {
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         lasting: Vec<Lasting>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        abilities: Vec<Ability>,
     },
     /// A spell that stays on the field. The engine treats it like a Relic. By convention it
     /// costs mana of its element.
     Sigil {
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         lasting: Vec<Lasting>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        abilities: Vec<Ability>,
     },
+}
+
+/// Something a card on the field does when its master pays for it. The master may use it
+/// whenever a Quick could be invoked, and it waits on the chain like a spell.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Ability {
+    #[serde(default, skip_serializing_if = "Mana::is_empty")]
+    pub cost: Mana,
+    /// Using it exhausts the card, so it works once per turn and not on a drowsy Bestia.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub exhaust: bool,
+    pub effects: Vec<Effect>,
+}
+
+/// The aim a master must choose a target for, if these effects have one.
+pub fn chosen_aim(effects: &[Effect]) -> Option<Aim> {
+    effects
+        .iter()
+        .filter_map(Effect::aim)
+        .find(|aim| aim.is_chosen())
 }
 
 /// What a Relic or Sigil does for as long as it is on the field.
@@ -180,10 +206,7 @@ impl CardDef {
 
     /// The aim the invoking master must choose a target for, if the card has one.
     pub fn chosen_aim(&self) -> Option<Aim> {
-        self.effects()
-            .iter()
-            .filter_map(Effect::aim)
-            .find(|aim| aim.is_chosen())
+        chosen_aim(self.effects())
     }
 
     pub fn has_keyword(&self, keyword: Keyword) -> bool {
@@ -199,9 +222,18 @@ impl CardDef {
         matches!(self.kind, CardKind::Relic { .. } | CardKind::Sigil { .. })
     }
 
+    pub fn abilities(&self) -> &[Ability] {
+        match &self.kind {
+            CardKind::Bestia { abilities, .. }
+            | CardKind::Relic { abilities, .. }
+            | CardKind::Sigil { abilities, .. } => abilities,
+            _ => &[],
+        }
+    }
+
     pub fn lasting(&self) -> &[Lasting] {
         match &self.kind {
-            CardKind::Relic { lasting } | CardKind::Sigil { lasting } => lasting,
+            CardKind::Relic { lasting, .. } | CardKind::Sigil { lasting, .. } => lasting,
             _ => &[],
         }
     }
