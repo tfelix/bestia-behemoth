@@ -24,6 +24,8 @@ extends Node
 ## Emitted once per bolt, at the point where it meets the ground, for anything that answers it (thunder).
 signal lightning_struck(ground: Vector3)
 
+const _GROUP := "environment"
+
 ## How high the sun climbs at its peak, in degrees.
 ##
 ## Not 90. A sun directly overhead flattens every slope in the world at midday, which costs exactly the
@@ -249,6 +251,14 @@ var _bolt: LightningBolt = null
 ## real hours is nothing. Weather is not on that scale - a shower arriving would step the whole sky in one
 ## jump at the next pass, ten seconds after it started.
 const _WEATHER_BAND := 0.02
+
+
+static func get_instance() -> Node:
+	return (Engine.get_main_loop() as SceneTree).get_first_node_in_group(_GROUP)
+
+
+func _enter_tree() -> void:
+	add_to_group(_GROUP)
 
 
 func _ready() -> void:
@@ -578,6 +588,20 @@ func _schedule_strike() -> void:
 	_bolt_is_new = true
 
 
+## A bolt that lands on [param ground], for a story that needs the lightning to strike where it says. Flashes at once,
+## whether or not a storm is scheduling bolts of its own.
+func strike_at(ground: Vector3) -> void:
+	var camera := get_viewport().get_camera_3d()
+	if camera == null:
+		return
+
+	_flash = 1.0
+	_show_flash()
+	var eye := camera.global_position
+	ground.y = _ground_y_at(ground, eye.y)
+	_bolt_at(ground, eye, true)
+
+
 ## Picks where the next bolt lands, aims the flash from it, and draws its channel when it is close enough to see.
 func _place_bolt() -> void:
 	var camera := get_viewport().get_camera_3d()
@@ -590,11 +614,14 @@ func _place_bolt() -> void:
 	var distance := randf_range(lightning_min_distance, lightning_max_distance)
 	var ground := eye + Vector3(cos(bearing), 0.0, sin(bearing)) * distance
 	ground.y = _ground_y_at(ground, eye.y)
+	_bolt_at(ground, eye, distance <= lightning_visible_distance)
 
+
+func _bolt_at(ground: Vector3, eye: Vector3, drawn: bool) -> void:
 	var top := ground + Vector3.UP * _bolt.cloud_base_metres
 	_flash_light.global_basis = Basis.looking_at(eye - top)
 
-	if distance <= lightning_visible_distance:
+	if drawn:
 		_bolt.build(ground, eye)
 	else:
 		_bolt.clear()
