@@ -102,7 +102,7 @@ impl<'a> Duel<'a> {
         Message::Move { action, reveal }
     }
 
-    /// The message the awaited master owes: a move, or its part of a reshuffle.
+    /// The honest message the awaited master owes at any stage of the match.
     pub fn next_message(&mut self, seat: Seat) -> Message {
         match self.log.expected().unwrap() {
             Expected::Move => self.bot_move(seat),
@@ -114,23 +114,29 @@ impl<'a> Duel<'a> {
             Expected::DeckRoot => {
                 let own_state = self.log.state().master(seat).clone();
                 let master = &mut self.masters[seat as usize];
-                let link = master.latest_link.take().unwrap();
-                master.deck.reshuffle(&own_state, &link);
+                // No link was given for the deck order from before the play.
+                if let Some(link) = master.latest_link.take() {
+                    master.deck.reshuffle(&own_state, &link);
+                }
                 Message::DeckRoot {
                     root: Bytes(master.deck.root()),
                 }
             }
-            other => panic!("{other:?} is not part of the play"),
+            Expected::Commit => self.commit_message(seat),
+            Expected::RevealPublic => Message::RevealPublic {
+                value: Bytes(self.master(seat).public),
+            },
+            Expected::Close => self.close_message(seat),
         }
     }
 
     pub fn play_out(&mut self) {
         while self.log.state().outcome.is_none() {
-            self.play_one();
+            self.send_next();
         }
     }
 
-    pub fn play_one(&mut self) {
+    pub fn send_next(&mut self) {
         let seat = self.log.awaited().unwrap();
         let message = self.next_message(seat);
         self.send(seat, message).unwrap();
@@ -142,7 +148,7 @@ impl<'a> Duel<'a> {
                 self.log.state().outcome.is_none(),
                 "the match ended before {expected:?}"
             );
-            self.play_one();
+            self.send_next();
         }
     }
 
