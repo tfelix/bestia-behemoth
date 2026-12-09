@@ -10,6 +10,7 @@ use crate::state::{Awaiting, FieldId, GameState, Phase, Seat, Target};
 /// The action a simple opponent takes for `seat`, which holds `hand` as deck positions and cards.
 pub fn choose(rules: &RuleSet, state: &GameState, seat: Seat, hand: &[(u32, CardId)]) -> Action {
     match state.awaiting {
+        Awaiting::Mulligan(_) => start_hand_action(rules, hand),
         Awaiting::Initiative(_) => {
             first_main_action(rules, state, seat, hand).unwrap_or(Action::Pass)
         }
@@ -37,6 +38,22 @@ pub fn choose(rules: &RuleSet, state: &GameState, seat: Seat, hand: &[(u32, Card
             let &(position, card) = hand.last().expect("a master who must discard holds cards");
             Action::Discard { position, card }
         }
+    }
+}
+
+/// One new hand if the first one has no wellspring or nearly nothing else.
+fn start_hand_action(rules: &RuleSet, hand: &[(u32, CardId)]) -> Action {
+    let is_wellspring =
+        |card| matches!(rules.card(card).unwrap().kind, CardKind::Wellspring { .. });
+    let wellsprings = hand
+        .iter()
+        .filter(|&&(_, card)| is_wellspring(card))
+        .count();
+    let is_first_hand = hand.len() == rules.params.start_hand as usize;
+    if is_first_hand && (wellsprings == 0 || wellsprings + 1 >= hand.len()) {
+        Action::Mulligan
+    } else {
+        Action::Keep
     }
 }
 

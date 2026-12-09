@@ -136,15 +136,20 @@ fn a_card_that_is_not_at_its_deck_position_proves_the_cheat() {
     let rules = first_hunt();
     let mut duel = Duel::new(&rules);
     duel.open();
-    while !matches!(
-        duel.bot_move(duel.log.awaited().unwrap()),
-        Message::Move {
-            reveal: Some(_),
-            ..
-        }
-    ) {
-        let seat = duel.log.awaited().unwrap();
-        duel.send(seat, duel.bot_move(seat)).unwrap();
+    let plays_a_card = |duel: &Duel| {
+        let next = duel.bot_move(duel.log.awaited().unwrap());
+        matches!(
+            next,
+            Message::Move {
+                reveal: Some(_),
+                ..
+            }
+        )
+    };
+    duel.play_until(Expected::Move);
+    while !plays_a_card(&duel) {
+        duel.send_next();
+        duel.play_until(Expected::Move);
     }
     let seat = duel.log.awaited().unwrap();
     let Message::Move {

@@ -107,6 +107,7 @@ impl GameState {
         master.reshuffles.push(Reshuffle {
             drawn_before: master.drawn,
             returned,
+            whole_deck: false,
         });
     }
 

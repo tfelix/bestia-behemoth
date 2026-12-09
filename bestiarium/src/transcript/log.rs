@@ -319,7 +319,7 @@ impl Progress {
             return setup.deck_sizes[seat as usize];
         };
         let returned = master.reshuffles[number - 1].returned.len() as u32;
-        order_before.size - master.drawn_before_reshuffle(number) + returned
+        order_before.size - master.missing_after_reshuffle(number) + returned
     }
 
     /// Rebuilds every deck order of `seat` from the opened secret and compares the roots.
