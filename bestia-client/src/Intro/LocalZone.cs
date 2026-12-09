@@ -38,6 +38,8 @@ namespace BestiaBehemothClient.Intro
       Case.UseItem,
       Case.EquipItem,
       Case.UnequipItem,
+      Case.Interact,
+      Case.ConversationChoice,
     };
 
     /// <summary>A chest's slots, as the zone's <c>ChestInteraction</c> opens it.</summary>
@@ -134,6 +136,12 @@ namespace BestiaBehemothClient.Intro
           break;
         case Case.InteractEntity:
           OnInteractEntity(envelope.InteractEntity.EntityId);
+          break;
+        case Case.Interact:
+          OnInteractEntity(envelope.Interact.EntityId);
+          break;
+        case Case.ConversationChoice:
+          Story.OnAnswer(envelope.ConversationChoice.EntityId, envelope.ConversationChoice.TopicId);
           break;
         case Case.TransferItem:
           OnTransferItem(envelope.TransferItem);
@@ -290,6 +298,10 @@ namespace BestiaBehemothClient.Intro
         new ComponentDelta { Equipment = _bags.Equipment() },
         new ComponentDelta { CarryCapacity = _bags.CarryCapacity() });
 
+      SendBatch(IntroDoerthe.EntityId,
+        new ComponentDelta { Position = new PositionComponent { Position = TileAt(IntroDoerthe.Tile) } },
+        new ComponentDelta { MasterVisual = IntroDoerthe.Visual() });
+
       SendBatch(IntroHouse.AppleEntityId,
         new ComponentDelta { Position = new PositionComponent { Position = TileAt(IntroHouse.AppleTile) } },
         new ComponentDelta { Visual = new VisualComponent { Kind = VisualKind.Item, Id = IntroBags.Apple.ItemId } });
@@ -301,6 +313,7 @@ namespace BestiaBehemothClient.Intro
     {
       if (entityId != IntroHouse.ChestId)
       {
+        Story.OnTalkTo(entityId);
         return;
       }
 
@@ -426,6 +439,27 @@ namespace BestiaBehemothClient.Intro
         Speech = new TextRef { Key = textKey }
       }
     });
+
+    public void Say(ulong speakerId, string speakerName, IntroTalk talk)
+    {
+      var conversation = new ConversationSMSG
+      {
+        SpeakerEntityId = speakerId,
+        SpeakerName = speakerName,
+        Speech = new TextRef { Key = talk.SpeechKey }
+      };
+      foreach (var answer in talk.Answers)
+      {
+        conversation.Options.Add(new ConversationOption
+        {
+          TopicId = answer.TopicId,
+          Line = new TextRef { Key = answer.LineKey },
+          Kind = answer.Kind
+        });
+      }
+
+      Send(new Envelope { Conversation = conversation });
+    }
 
     public void Cue(string name) => _cue(name);
 

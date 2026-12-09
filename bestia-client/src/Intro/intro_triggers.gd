@@ -1,5 +1,5 @@
 extends TutorialTriggers
-## The intro's hints for the house: empty the chest, eat the apple, put the gear on.
+## The intro's hints: empty the chest, eat the apple, put the gear on, then talk to Dörthe.
 
 ## IntroBags: the apple, the stone hatchet and the leather jerkin.
 const _APPLE := 1
@@ -7,12 +7,15 @@ const _HATCHET := 120
 const _JERKIN := 164
 
 var _apple_picked_up := false
+var _chest_emptied := false
+var _apple_eaten := false
 
 
 func _on_start() -> void:
 	coach.offer(&"intro_chest")
 	coach.offer(&"intro_apple")
 	ConnectionManager.entity_received.connect(_on_entity_received)
+	ConnectionManager.conversation_received.connect(_on_conversation_received)
 
 
 func _on_entity_received(message: EntitySMSG) -> void:
@@ -29,11 +32,22 @@ func _on_entity_received(message: EntitySMSG) -> void:
 func _on_master_bag_changed(bag: InventoryComponentSMSG) -> void:
 	var held := Array(bag.Items).map(func(item) -> int: return item.ItemId)
 
-	if _HATCHET in held and _JERKIN in held:
+	if _HATCHET in held and _JERKIN in held and not _chest_emptied:
+		_chest_emptied = true
 		coach.complete(&"intro_chest")
 		coach.offer(&"intro_equip")
 
 	if _APPLE in held:
 		_apple_picked_up = true
-	elif _apple_picked_up:
+	elif _apple_picked_up and not _apple_eaten:
+		_apple_eaten = true
 		coach.complete(&"intro_apple")
+
+	# The door opens on these two, and Dörthe waits outside it.
+	if _chest_emptied and _apple_eaten:
+		coach.offer(&"intro_talk")
+
+
+func _on_conversation_received(message) -> void:
+	if message.SpeakerEntityId == ConnectionManager.intro_connector.DoertheEntityId:
+		coach.complete(&"intro_talk")

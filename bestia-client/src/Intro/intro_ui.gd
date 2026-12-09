@@ -1,6 +1,6 @@
 extends Control
 ## The intro's small HUD: the game's own windows and hint coach, wired as [code]ui.gd[/code] wires them in the game,
-## plus markers that let a hint point at the chest and the apple in the world.
+## plus markers that let a hint point at the chest, the apple and Dörthe in the world.
 
 const _MARKER_SIZE := Vector2(56.0, 56.0)
 
@@ -11,6 +11,7 @@ const _MARKER_SIZE := Vector2(56.0, 56.0)
 
 var _chest_marker := Control.new()
 var _apple_marker := Control.new()
+var _doerthe_marker := Control.new()
 
 
 func _ready() -> void:
@@ -26,7 +27,7 @@ func _ready() -> void:
 	_master_profile.inventory_win_toggled.connect(func() -> void: _inventory_win.visible = not _inventory_win.visible)
 	_master_profile.equipment_win_toggled.connect(func() -> void: _equipment_win.visible = not _equipment_win.visible)
 
-	for marker: Control in [_chest_marker, _apple_marker]:
+	for marker: Control in [_chest_marker, _apple_marker, _doerthe_marker]:
 		marker.size = _MARKER_SIZE
 		marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		marker.visible = false
@@ -40,6 +41,7 @@ func _ready() -> void:
 	_coach.register_target(&"equipment", equipment)
 	_coach.register_target(&"intro_chest", _chest_marker)
 	_coach.register_target(&"intro_apple", _apple_marker)
+	_coach.register_target(&"intro_doerthe", _doerthe_marker)
 
 
 func _process(_delta: float) -> void:
@@ -54,6 +56,17 @@ func _process(_delta: float) -> void:
 	var entity_manager := EntityManager.get_instance()
 	var apple: Entity = entity_manager.get_entity(intro.AppleEntityId) if entity_manager != null else null
 	_follow(_apple_marker, apple.global_position if apple != null else null)
+
+	var doerthe: Entity = entity_manager.get_entity(intro.DoertheEntityId) if entity_manager != null else null
+	_follow(_doerthe_marker, doerthe.global_position if doerthe != null else null)
+	_make_talkable(doerthe)
+
+
+## Dörthe has a master's body, and a click on a master only selects it. Hers starts a talk, as a townsperson's does.
+func _make_talkable(entity: Entity) -> void:
+	var visual := entity.get_visual() if entity != null else null
+	if visual != null:
+		visual.default_click_action = Visual.ClickAction.INTERACT
 
 
 ## Keeps a marker over a point of the world, hidden while the point is off screen or gone.

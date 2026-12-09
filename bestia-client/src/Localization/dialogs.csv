@@ -902,3 +902,14 @@ INTRO_THOUGHT_WAKE,"Oh, what a strange dream… wait, where is my girlfriend?"
 INTRO_THOUGHT_DOERTHE_FIRST,"Well, I should talk to Dörthe first…"
 INTRO_THOUGHT_FIREWOOD_FIRST,"Firewood comes first. We can walk to the town later."
 INTRO_THOUGHT_FIND_HER,"There, the door is open. Maybe she is out in the field already."
+INTRO_DOERTHE_GREETING,"There you are, sleepyhead! The field rats went wild again last night. They dug up half of the turnips."
+INTRO_DOERTHE_ANSWER_RATS,"Again? Those little thieves…"
+INTRO_DOERTHE_MARKET,"We will have to buy food at the market in the next town this week. Did you sleep well? You tossed and turned all night."
+INTRO_DOERTHE_ANSWER_DREAM,I had the strangest dream.
+INTRO_DOERTHE_ANSWER_SLEPT_WELL,Like a stone.
+INTRO_DOERTHE_WOOD_AFTER_DREAM,"A dream? You can tell me about it tonight. Could you fetch some firewood from the forest in the west? It has to last us until we hike to the market."
+INTRO_DOERTHE_WOOD_AFTER_SLEEP,"Good, then you have the strength for some work. Could you fetch some firewood from the forest in the west? It has to last us until we hike to the market."
+INTRO_DOERTHE_ANSWER_WOOD,I'll get the wood.
+INTRO_DOERTHE_REMINDER,"The forest is to the west, along the path. And mind the field rats!"
+INTRO_DOERTHE_ANSWER_ON_MY_WAY,I'm on my way.
+INTRO_THOUGHT_FOREST,"The forest lies west, along the path. The hatchet should do for the wood."

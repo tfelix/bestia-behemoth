@@ -13,6 +13,9 @@ namespace BestiaBehemothClient.Intro
     /// <summary>The master thinks a line: a conversation window with no answers.</summary>
     void Think(string textKey);
 
+    /// <summary>Someone speaks to the master in the conversation window, with the answers the master may give.</summary>
+    void Say(ulong speakerId, string speakerName, IntroTalk talk);
+
     /// <summary>An effect with no server message, played by the intro scene's <c>intro_stage.gd</c>.</summary>
     void Cue(string name);
 
@@ -43,6 +46,7 @@ namespace BestiaBehemothClient.Intro
     public const double WakeUpThoughtDelaySeconds = 2.5;
 
     private const double HouseDoorThoughtDelaySeconds = 0.6;
+    private const double ForestThoughtDelaySeconds = 0.6;
 
     /// <summary>One thought per gate in this time, however often the player clicks into it.</summary>
     private const double GateThoughtPauseSeconds = 6.0;
@@ -57,6 +61,7 @@ namespace BestiaBehemothClient.Intro
     private bool _chestEmptied;
     private bool _appleEaten;
     private bool _houseDoorOpen;
+    private bool _askedForWood;
 
     public IntroStory(IIntroStage stage)
     {
@@ -132,6 +137,37 @@ namespace BestiaBehemothClient.Intro
       _stage.OpenHouseDoor();
       After(HouseDoorThoughtDelaySeconds, () => _stage.Think("INTRO_THOUGHT_FIND_HER"));
     }
+
+    public void OnTalkTo(ulong entityId)
+    {
+      if (entityId == IntroDoerthe.EntityId)
+      {
+        Doerthe(_askedForWood ? IntroDoerthe.Reminder : IntroDoerthe.Greeting);
+      }
+    }
+
+    public void OnAnswer(ulong entityId, int topicId)
+    {
+      if (entityId != IntroDoerthe.EntityId)
+      {
+        return;
+      }
+
+      if (topicId == IntroDoerthe.WoodTopic && !_askedForWood)
+      {
+        _askedForWood = true;
+        Open(HomeExit);
+        After(ForestThoughtDelaySeconds, () => _stage.Think("INTRO_THOUGHT_FOREST"));
+      }
+
+      var next = IntroDoerthe.After(topicId);
+      if (next != null)
+      {
+        Doerthe(next);
+      }
+    }
+
+    private void Doerthe(IntroTalk talk) => _stage.Say(IntroDoerthe.EntityId, IntroDoerthe.Name, talk);
 
     private void After(double seconds, Action act) => _scheduled.Add((_now + seconds, act));
   }

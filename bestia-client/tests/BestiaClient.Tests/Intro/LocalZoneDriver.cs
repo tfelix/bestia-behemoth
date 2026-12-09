@@ -71,6 +71,26 @@ namespace BestiaBehemothClient.Tests.Intro
       return this;
     }
 
+    /// <summary>Talks to Dörthe and answers her until she asks for firewood, which opens the way out of the home.</summary>
+    internal LocalZoneDriver AgreeToFetchWoodForDoerthe()
+    {
+      Send(new Envelope { InteractEntity = new InteractEntityCMSG { EntityId = IntroDoerthe.EntityId } });
+      foreach (var topic in new[] { IntroDoerthe.RatsTopic, IntroDoerthe.DreamTopic, IntroDoerthe.WoodTopic })
+      {
+        Answer(topic);
+      }
+
+      return this;
+    }
+
+    internal void Answer(int topicId) => Send(new Envelope
+    {
+      ConversationChoice = new ConversationChoiceCMSG { EntityId = IntroDoerthe.EntityId, TopicId = topicId }
+    });
+
+    /// <summary>The conversations the master was shown, in order.</summary>
+    internal IEnumerable<ConversationSMSG> Conversations => Replies.Where(r => r.Conversation != null).Select(r => r.Conversation);
+
     internal void Send(Envelope envelope) => Zone.Receive(envelope);
 
     /// <summary>Every component the zone sent for <paramref name="entityId"/>, oldest first.</summary>
