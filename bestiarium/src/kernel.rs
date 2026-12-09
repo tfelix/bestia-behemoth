@@ -248,7 +248,10 @@ impl GameState {
         let is_quick = match def.kind {
             CardKind::Wellspring { .. } => return Err(Illegal::WrongCardKind),
             CardKind::Quick { .. } => true,
-            CardKind::Bestia { .. } | CardKind::Ritual { .. } => false,
+            CardKind::Bestia { .. }
+            | CardKind::Ritual { .. }
+            | CardKind::Relic { .. }
+            | CardKind::Sigil { .. } => false,
         };
         if !is_quick && !self.is_own_main_with_empty_chain(seat) {
             return Err(Illegal::WrongTime);
@@ -310,7 +313,7 @@ impl GameState {
             card: card.id,
             master,
             exhausted: false,
-            drowsy: !card.has_keyword(Keyword::Eager),
+            drowsy: card.is_bestia() && !card.has_keyword(Keyword::Eager),
             damage: 0,
             attack_bonus: 0,
             health_bonus: 0,

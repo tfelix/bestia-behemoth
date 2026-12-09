@@ -176,6 +176,7 @@ impl Session {
             "hand": hand.iter().map(|&(position, card)| json!({ "position": position, "card": card })).collect::<Vec<_>>(),
             "options": options(rules(), self.state(), HUMAN, &hand),
             "human": HUMAN,
+            "numbers": self.bestia_numbers(),
             "events": std::mem::take(&mut self.events),
             "log_length": self.log.entries().len(),
             "clock": {
@@ -297,6 +298,14 @@ impl Session {
             .push(json!({ "seat": seat, "text": text, "hash": hash }));
     }
 
+    /// Attack and health left of each Bestia on the field, as the engine counts them.
+    fn bestia_numbers(&self) -> BTreeMap<u32, (i32, i32)> {
+        let numbers_of = |id: &bestiarium::state::FieldId| {
+            Some((id.0, self.state().bestia_numbers(rules(), *id)?))
+        };
+        self.state().field.keys().filter_map(numbers_of).collect()
+    }
+
     fn state(&self) -> &GameState {
         self.log.state()
     }
@@ -340,7 +349,7 @@ impl Session {
                     None => format!("invokes {}", name(*card)),
                     Some(Target::Master(HUMAN)) => format!("invokes {} at you", name(*card)),
                     Some(Target::Master(_)) => format!("invokes {} at the opponent", name(*card)),
-                    Some(Target::Bestia(id)) => {
+                    Some(Target::Bestia(id) | Target::Fixture(id)) => {
                         format!("invokes {} at {}", name(*card), on_field(*id))
                     }
                     Some(Target::Spell(id)) => {

@@ -50,6 +50,8 @@ fn row(card: &CardDef) -> String {
         CardKind::Bestia { attack, health, .. } => ("Bestia", format!("{attack} / {health}")),
         CardKind::Quick { .. } => ("Quick", String::new()),
         CardKind::Ritual { .. } => ("Ritual", String::new()),
+        CardKind::Relic { .. } => ("Relic", String::new()),
+        CardKind::Sigil { .. } => ("Sigil", String::new()),
     };
     let (id, name) = (card.id.0, &card.name);
     let (cost, text) = (cost_text(&card.cost), rules_text(card));
