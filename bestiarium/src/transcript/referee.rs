@@ -90,6 +90,9 @@ impl<'a> Referee<'a> {
     }
 
     pub fn time_left_ms(&self, seat: Seat, now_ms: u64) -> u64 {
+        if self.ended_early == Some(Verdict::TimedOut(seat)) {
+            return 0;
+        }
         let left = self.time_left_ms[seat as usize];
         match self.log.awaited() {
             Some(awaited) if awaited == seat && self.ended_early.is_none() => {
