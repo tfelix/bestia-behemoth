@@ -5,6 +5,7 @@
 
 pub mod action;
 mod battle;
+pub mod bot;
 pub mod card;
 pub mod commit;
 mod effect;
