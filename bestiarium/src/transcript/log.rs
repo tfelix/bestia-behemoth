@@ -1,6 +1,10 @@
 use super::entry::{Entry, MasterKey, MatchSetup, Message};
+use super::private_deck::contents_after_reshuffle;
 use crate::action::{Action, Illegal};
-use crate::commit::{CardReveal, Digest, deck_list_commitment, is_honest_shuffle, seal};
+use crate::card::CardId;
+use crate::commit::{
+    CardReveal, Digest, ShuffledDeck, deck_list_commitment, is_next_chain_link, seal,
+};
 use crate::kernel::{start, step};
 use crate::rules::RuleSet;
 use crate::state::{GameState, Outcome, Seat};
@@ -50,11 +54,31 @@ enum Stage {
     Done,
 }
 
+/// The kind of message the awaited master must send.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Expected {
+    Commit,
+    RevealPublic,
+    DeckRoot,
+    Move,
+    ChainLink,
+    Close,
+}
+
 #[derive(Clone, Copy, Default)]
 struct Commitments {
     deck_list: Digest,
     secret: Digest,
     public_value: Digest,
+}
+
+/// One committed deck order of a master.
+#[derive(Clone, Copy)]
+struct DeckOrder {
+    root: Digest,
+    size: u32,
+    /// The opponent's part of the shuffle seed: the public value, or a hash chain link.
+    opponent_value: Digest,
 }
 
 /// Everything the entries so far have established. A new entry is checked on a copy.
@@ -65,7 +89,12 @@ struct Progress {
     stage_turn: Seat,
     commitments: [Commitments; 2],
     public_values: [Digest; 2],
-    deck_roots: [Digest; 2],
+    /// The deck orders each master committed to, the one from before the play first.
+    deck_orders: [Vec<DeckOrder>; 2],
+    /// The newest known link of each master's hash chain.
+    chain_links: [Digest; 2],
+    /// A link that was revealed for a reshuffle whose root is still missing.
+    fresh_link: Option<Digest>,
     state: GameState,
 }
 
@@ -77,7 +106,9 @@ impl<'a> MatchLog<'a> {
             stage_turn: Seat::First,
             commitments: [Commitments::default(); 2],
             public_values: [[0; 32]; 2],
-            deck_roots: [[0; 32]; 2],
+            deck_orders: [Vec::new(), Vec::new()],
+            chain_links: [[0; 32]; 2],
+            fresh_link: None,
             state: start(rules, setup.deck_sizes, setup.starts),
         };
         MatchLog {
@@ -93,11 +124,11 @@ impl<'a> MatchLog<'a> {
     /// The master whose message the match waits for. A referee with a clock lets this master
     /// lose when the time is up.
     pub fn awaited(&self) -> Option<Seat> {
-        match self.progress.stage {
-            Stage::Done => None,
-            Stage::Play => Some(self.progress.state.awaiting.seat()),
-            _ => Some(self.progress.stage_turn),
-        }
+        self.progress.awaited().map(|(seat, _)| seat)
+    }
+
+    pub fn expected(&self) -> Option<Expected> {
+        self.progress.awaited().map(|(_, expected)| expected)
     }
 
     pub fn state(&self) -> &GameState {
@@ -148,6 +179,29 @@ impl<'a> MatchLog<'a> {
 }
 
 impl Progress {
+    fn awaited(&self) -> Option<(Seat, Expected)> {
+        let in_stage = |expected| Some((self.stage_turn, expected));
+        match self.stage {
+            Stage::Commit => in_stage(Expected::Commit),
+            Stage::RevealPublic => in_stage(Expected::RevealPublic),
+            Stage::DeckRoot => in_stage(Expected::DeckRoot),
+            Stage::Close => in_stage(Expected::Close),
+            Stage::Done => None,
+            Stage::Play => Some(match (self.owes_deck_root(), self.fresh_link) {
+                (None, _) => (self.state.awaiting.seat(), Expected::Move),
+                (Some(owner), None) => (owner.other(), Expected::ChainLink),
+                (Some(owner), Some(_)) => (owner, Expected::DeckRoot),
+            }),
+        }
+    }
+
+    /// The master whose deck was reshuffled by the kernel and has no committed order yet.
+    fn owes_deck_root(&self) -> Option<Seat> {
+        [Seat::First, Seat::Second].into_iter().find(|&seat| {
+            self.state.master(seat).reshuffles.len() >= self.deck_orders[seat as usize].len()
+        })
+    }
+
     fn take(
         &mut self,
         rules: &RuleSet,
@@ -156,20 +210,32 @@ impl Progress {
         seat: Seat,
         message: &Message,
     ) -> Result<(), Fault> {
-        if let (Stage::Play, Message::Move { action, reveal }) = (self.stage, message) {
-            return self.play(rules, setup, seat, action, reveal.as_ref());
-        }
-        if seat != self.stage_turn {
+        let own = seat as usize;
+        let (awaited, expected) = self.awaited().ok_or(Fault::UnexpectedMessage)?;
+        let concedes = matches!(
+            message,
+            Message::Move {
+                action: Action::Concede,
+                ..
+            }
+        );
+        if seat != awaited && !(self.stage == Stage::Play && concedes) {
             return Err(Fault::OutOfTurn);
         }
-        let own = seat as usize;
-        match (self.stage, message) {
+        match (expected, message) {
+            (_, Message::Move { action, reveal }) if self.stage == Stage::Play => {
+                if expected != Expected::Move && !concedes {
+                    return Err(Fault::UnexpectedMessage);
+                }
+                return self.play(rules, seat, action, reveal.as_ref());
+            }
             (
-                Stage::Commit,
+                Expected::Commit,
                 Message::Commit {
                     deck_list,
                     secret,
                     public_value,
+                    chain_end,
                 },
             ) => {
                 self.commitments[own] = Commitments {
@@ -177,16 +243,37 @@ impl Progress {
                     secret: secret.0,
                     public_value: public_value.0,
                 };
+                self.chain_links[own] = chain_end.0;
             }
-            (Stage::RevealPublic, Message::RevealPublic { value }) => {
+            (Expected::RevealPublic, Message::RevealPublic { value }) => {
                 if seal(&value.0) != self.commitments[own].public_value {
                     return Err(Fault::WrongOpening);
                 }
                 self.public_values[own] = value.0;
             }
-            (Stage::DeckRoot, Message::DeckRoot { root }) => self.deck_roots[own] = root.0,
+            (Expected::ChainLink, Message::ChainLink { value }) => {
+                if !is_next_chain_link(&value.0, &self.chain_links[own]) {
+                    return Err(Fault::WrongOpening);
+                }
+                self.chain_links[own] = value.0;
+                self.fresh_link = Some(value.0);
+                return Ok(());
+            }
+            (Expected::DeckRoot, Message::DeckRoot { root }) => {
+                let opponent_value = self.fresh_link.take();
+                let order = DeckOrder {
+                    root: root.0,
+                    size: self.size_of_next_order(setup, seat),
+                    opponent_value: opponent_value
+                        .unwrap_or(self.public_values[seat.other() as usize]),
+                };
+                self.deck_orders[own].push(order);
+                if self.stage == Stage::Play {
+                    return Ok(());
+                }
+            }
             (
-                Stage::Close,
+                Expected::Close,
                 Message::Close {
                     secret,
                     deck_list,
@@ -204,9 +291,7 @@ impl Progress {
                 {
                     return Err(Fault::IllegalDeck);
                 }
-                let opponent_public = &self.public_values[seat.other() as usize];
-                let root = &self.deck_roots[own];
-                if !is_honest_shuffle(root, deck_list, &secret.0, opponent_public, beacon, 0) {
+                if !self.orders_are_honest_shuffles(seat, deck_list, &secret.0, beacon) {
                     return Err(Fault::DishonestShuffle);
                 }
             }
@@ -216,20 +301,61 @@ impl Progress {
         Ok(())
     }
 
+    /// The deck before the play has the size from the setup. A reshuffled deck has what was left
+    /// of the order before it, and the cards that came back from the grave.
+    fn size_of_next_order(&self, setup: &MatchSetup, seat: Seat) -> u32 {
+        let master = self.state.master(seat);
+        let number = self.deck_orders[seat as usize].len();
+        let Some(order_before) = self.deck_orders[seat as usize].last() else {
+            return setup.deck_sizes[seat as usize];
+        };
+        let returned = master.reshuffles[number - 1].returned.len() as u32;
+        order_before.size - master.drawn_before_reshuffle(number) + returned
+    }
+
+    /// Rebuilds every deck order of `seat` from the opened secret and compares the roots.
+    fn orders_are_honest_shuffles(
+        &self,
+        seat: Seat,
+        deck_list: &[CardId],
+        secret: &Digest,
+        beacon: &[u8],
+    ) -> bool {
+        let master = self.state.master(seat);
+        let mut contents = deck_list.to_vec();
+        for (number, committed) in self.deck_orders[seat as usize].iter().enumerate() {
+            if number > 0 {
+                contents = contents_after_reshuffle(master, number, &contents);
+            }
+            let rebuilt = ShuffledDeck::shuffle(
+                &contents,
+                secret,
+                &committed.opponent_value,
+                beacon,
+                number as u32,
+            );
+            if rebuilt.root() != committed.root {
+                return false;
+            }
+            contents = rebuilt.order().to_vec();
+        }
+        true
+    }
+
     fn play(
         &mut self,
         rules: &RuleSet,
-        setup: &MatchSetup,
         seat: Seat,
         action: &Action,
         reveal: Option<&CardReveal>,
     ) -> Result<(), Fault> {
-        let own = seat as usize;
         let proven = match (card_from_hand(action), reveal) {
             (None, None) => true,
-            (Some((position, card)), Some(reveal)) => {
-                (reveal.position, reveal.card) == (position, card)
-                    && reveal.is_under(&self.deck_roots[own], setup.deck_sizes[own])
+            (Some((draw_number, card)), Some(reveal)) => {
+                let place = self.state.master(seat).deck_place(draw_number);
+                let order = self.deck_orders[seat as usize].get(place.shuffle as usize);
+                (reveal.position, reveal.card) == (place.position, card)
+                    && order.is_some_and(|order| reveal.is_under(&order.root, order.size))
             }
             _ => false,
         };
@@ -263,7 +389,7 @@ impl Progress {
     }
 }
 
-fn card_from_hand(action: &Action) -> Option<(u32, crate::card::CardId)> {
+fn card_from_hand(action: &Action) -> Option<(u32, CardId)> {
     match *action {
         Action::PlayWellspring { position, card }
         | Action::Invoke { position, card, .. }

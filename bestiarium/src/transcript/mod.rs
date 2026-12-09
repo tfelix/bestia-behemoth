@@ -4,7 +4,9 @@
 mod bytes;
 mod entry;
 mod log;
+mod private_deck;
 
 pub use bytes::Bytes;
 pub use entry::{Entry, MasterKey, MatchSetup, Message};
-pub use log::{Fault, Judgement, MatchLog, NotEvidence, Rejected, judge};
+pub use log::{Expected, Fault, Judgement, MatchLog, NotEvidence, Rejected, judge};
+pub use private_deck::PrivateDeck;
