@@ -22,15 +22,26 @@ class SessionHalvesRulesTest {
 
   @Test
   fun `the connection side does not read what the account plays`() {
+    val asking = sources().filter { (file, text) -> connectionSide.any(file::startsWith) && playState in text }
+
+    assertEquals(emptyList(), asking.map { (file, _) -> file })
+  }
+
+  /** What a socket takes in goes through `ClientInbound`, which another node's socket can feed too. */
+  @Test
+  fun `the socket publishes no event itself`() {
+    val publishing = sources().filter { (file, text) -> file.startsWith("socket/") && "ApplicationEventPublisher" in text }
+
+    assertEquals(emptyList(), publishing.map { (file, _) -> file })
+  }
+
+  private fun sources(): List<Pair<String, String>> {
     val root = Path.of("src/main/kotlin/net/bestia/zone")
-    val asking = Files.walk(root).use { paths ->
+
+    return Files.walk(root).use { paths ->
       paths.filter { it.extension == "kt" }
         .map { it.relativeTo(root).invariantSeparatorsPathString to it.readText() }
-        .filter { (file, text) -> connectionSide.any(file::startsWith) && playState in text }
-        .map { (file, _) -> file }
         .toList()
     }
-
-    assertEquals(emptyList(), asking)
   }
 }

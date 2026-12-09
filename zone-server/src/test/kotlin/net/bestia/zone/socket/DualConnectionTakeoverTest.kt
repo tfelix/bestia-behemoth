@@ -1,5 +1,6 @@
 package net.bestia.zone.socket
 
+import net.bestia.zone.session.LocalClientInbound
 import io.netty.channel.ChannelHandlerContext
 import io.netty.channel.ChannelOutboundHandlerAdapter
 import io.netty.channel.ChannelPromise
@@ -59,7 +60,7 @@ class DualConnectionTakeoverTest {
     val readiness = ZoneReadinessService().apply { markReady() }
 
     return ClientMessageHandlerContext(
-      applicationEventPublisher = publisher,
+      inbound = LocalClientInbound(publisher, InlineAccountTasks),
       authProcessor = object : AuthenticationProcessor {
         override fun authenticate(msg: EnvelopeProto.Envelope) =
           AuthenticationProcessor.AuthenticationSuccess(accountId, setOf(Authority.MAP_MOVE))
@@ -68,12 +69,6 @@ class DualConnectionTakeoverTest {
       channelRegistry = registry,
       zoneReadinessService = readiness,
       httpTicketService = HttpTicketService(),
-      // Runs connection events inline, so the test sees them in the order the inbox would run them.
-      inbox = object : AccountTaskExecutor {
-        override fun onTick(accountId: AccountId, task: World.() -> Unit) = error("connection events run on IO")
-
-        override fun onIo(accountId: AccountId, task: () -> Unit) = CompletableFuture.completedFuture(task())
-      },
       version = "test"
     )
   }
