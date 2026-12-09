@@ -517,6 +517,10 @@ func start_intro() -> void:
 	_socket.NetLogMode = settings.net_log_mode
 	_socket.NetLogFilter = settings.net_log_filter
 
+	# The intro's hints show on every run, without asking first.
+	TutorialProgress.reset(login_account_key(), current_master_key())
+	TutorialProgress.set_enabled(login_account_key(), current_master_key(), true)
+
 	intro_connector = IntroConnectorScript.new()
 	intro_connector.Connect(_socket)
 	await authenticated
@@ -2217,6 +2221,8 @@ func is_ready_to_send() -> bool:
 ## The signed-in account, from the login token's subject. Unlike [member account_id] it is known in the menus, before
 ## a master enters the world. Empty before a login.
 func login_account_key() -> String:
+	if _in_intro:
+		return "intro"
 	var parts := _login_token.split(".")
 	if parts.size() != 3:
 		return ""

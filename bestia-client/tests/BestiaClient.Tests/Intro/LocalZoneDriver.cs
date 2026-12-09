@@ -16,7 +16,7 @@ namespace BestiaBehemothClient.Tests.Intro
 
     internal LocalZoneDriver()
     {
-      Zone = new LocalZone(Map, Cues.Add);
+      Zone = new LocalZone(Map.Fork(), Cues.Add);
       Zone.Start(Replies.Add);
     }
 
@@ -50,7 +50,35 @@ namespace BestiaBehemothClient.Tests.Intro
       return this;
     }
 
+    /// <summary>Empties the chest into the bag, then picks up the apple and eats it: what opens the house's door.</summary>
+    internal LocalZoneDriver EmptyTheChestAndEatTheApple()
+    {
+      Send(new Envelope { InteractEntity = new InteractEntityCMSG { EntityId = IntroHouse.ChestId } });
+      foreach (var item in new[] { IntroBags.StoneHatchet, IntroBags.LeatherJerkin })
+      {
+        Send(new Envelope
+        {
+          TransferItem = new TransferItemCMSG
+          {
+            FromEntityId = IntroHouse.ChestId, ToEntityId = IntroMaster.EntityId, PlayerItemId = item.PlayerItemId,
+            Amount = 1
+          }
+        });
+      }
+
+      Send(new Envelope { LootItem = new LootItemCMSG { EntityId = IntroHouse.AppleEntityId } });
+      Send(new Envelope { UseItem = new UseItemCMSG { PlayerItemId = IntroBags.Apple.PlayerItemId } });
+      return this;
+    }
+
     internal void Send(Envelope envelope) => Zone.Receive(envelope);
+
+    /// <summary>Every component the zone sent for <paramref name="entityId"/>, oldest first.</summary>
+    internal IEnumerable<ComponentDelta> ComponentsOf(ulong entityId) => Replies
+      .Where(r => r.StateBatch != null)
+      .SelectMany(r => r.StateBatch.Updates)
+      .Where(u => u.EntityId == entityId)
+      .SelectMany(u => u.Components);
 
     internal IEnumerable<Envelope.MessageOneofCase> ReplyCases => Replies.Select(r => r.MessageCase);
 

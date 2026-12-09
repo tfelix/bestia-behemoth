@@ -7,6 +7,16 @@
 [ext_resource type="PackedScene" uid="uid://cdeath0scrn01" path="res://Game/UI/Death/Death.tscn" id="5_death"]
 [ext_resource type="PackedScene" uid="uid://bgk82i8fwg1a2" path="res://Game/UI/Dialog/MessageDialog.tscn" id="6_dialog"]
 [ext_resource type="Script" path="res://Intro/intro_stage.gd" id="7_stage"]
+[ext_resource type="Script" path="res://Intro/intro_ui.gd" id="8_ui"]
+[ext_resource type="PackedScene" uid="uid://b1nffouceksfy" path="res://Game/UI/WidgetWindow/WidgetWindow.tscn" id="9_window"]
+[ext_resource type="PackedScene" uid="uid://cwbs83nwsc1m3" path="res://Game/UI/Inventory/Inventory.tscn" id="10_inventory"]
+[ext_resource type="PackedScene" uid="uid://cq1eqwin0001" path="res://Game/UI/Equipment/Equipment.tscn" id="11_equipment"]
+[ext_resource type="PackedScene" path="res://Game/UI/Tutorial/TutorialCoach.tscn" id="12_coach"]
+[ext_resource type="Script" path="res://Game/UI/Tutorial/tutorial_hint.gd" id="13_hint"]
+[ext_resource type="Resource" path="res://Intro/Hints/intro_chest.tres" id="14_chest_hint"]
+[ext_resource type="Resource" path="res://Intro/Hints/intro_apple.tres" id="15_apple_hint"]
+[ext_resource type="Resource" path="res://Intro/Hints/intro_equip.tres" id="16_equip_hint"]
+[ext_resource type="Script" path="res://Intro/intro_triggers.gd" id="17_triggers"]
 
 [node name="IntroUI" type="Control"]
 layout_mode = 3
@@ -16,6 +26,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 1
+script = ExtResource("8_ui")
 
 [node name="TopLeftColumn" type="VBoxContainer" parent="."]
 layout_mode = 1
@@ -44,6 +55,18 @@ offers_master_select = false
 [node name="Death" parent="." instance=ExtResource("5_death")]
 layout_mode = 1
 
+[node name="InventoryWin" parent="." instance=ExtResource("9_window")]
+visible = false
+layout_mode = 1
+content = ExtResource("10_inventory")
+window_title = "Inventory"
+
+[node name="EquipmentWin" parent="." instance=ExtResource("9_window")]
+visible = false
+layout_mode = 1
+content = ExtResource("11_equipment")
+window_title = "Equipment"
+
 [node name="IntroStage" type="Control" parent="."]
 layout_mode = 1
 anchors_preset = 15
@@ -53,5 +76,12 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("7_stage")
+
+[node name="TutorialCoach" parent="." instance=ExtResource("12_coach")]
+layout_mode = 1
+hints = Array[ExtResource("13_hint")]([ExtResource("14_chest_hint"), ExtResource("15_apple_hint"), ExtResource("16_equip_hint")])
+
+[node name="IntroTriggers" type="Node" parent="TutorialCoach"]
+script = ExtResource("17_triggers")
 
 [node name="MessageDialog" parent="." instance=ExtResource("6_dialog")]
