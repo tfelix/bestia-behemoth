@@ -125,6 +125,11 @@ fn check_card(card: &CardDef) -> Result<(), RulesError> {
                 return bad("only a quick can dispel");
             }
         }
+        CardKind::Relic { lasting } | CardKind::Sigil { lasting } => {
+            if lasting.is_empty() {
+                return bad("a relic or sigil must do something");
+            }
+        }
         CardKind::Quick { .. } => {}
     }
     Ok(())

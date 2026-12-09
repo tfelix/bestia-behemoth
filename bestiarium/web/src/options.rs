@@ -122,7 +122,10 @@ pub fn options(rules: &RuleSet, state: &GameState, seat: Seat, hand: &[(u32, Car
 
 fn target_candidates(state: &GameState) -> Vec<Option<Target>> {
     let masters = [Seat::First, Seat::Second].map(Target::Master);
-    let field = state.field.keys().map(|&id| Target::Bestia(id));
+    let field = state
+        .field
+        .keys()
+        .flat_map(|&id| [Target::Bestia(id), Target::Fixture(id)]);
     let spells = state.chain.iter().map(|spell| Target::Spell(spell.id));
     std::iter::once(None)
         .chain(masters.into_iter().chain(field).chain(spells).map(Some))

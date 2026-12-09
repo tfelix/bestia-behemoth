@@ -116,7 +116,8 @@ function clickTarget(target) {
 
 function clickFieldCard(id, onField) {
   if (choice.invoke) {
-    if (isTarget({ bestia: id })) clickTarget({ bestia: id });
+    const target = fieldTarget(id);
+    if (target) clickTarget(target);
     return;
   }
   const awaiting = awaitingHuman();
@@ -140,6 +141,8 @@ function clickFieldCard(id, onField) {
 }
 
 const sameTarget = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+/** A card on the field is aimed at as a Bestia or as a fixture (Relic or Sigil), by its kind. */
+const fieldTarget = (id) => [{ bestia: id }, { fixture: id }].find(isTarget);
 const isTarget = (target) => choice.invoke?.targets.some((legal) => sameTarget(legal, target)) ?? false;
 const canGuard = (guard, attacker) =>
   view.options.guards.some((order) => order.guard === guard && order.attacker === attacker);
@@ -201,13 +204,13 @@ function renderField() {
 function fieldElement(id, onField) {
   const def = cards.get(onField.card);
   const isWellspring = def.kind === "wellspring";
-  const element = cardElement(def, { small: isWellspring, onField });
+  const element = cardElement(def, { small: isWellspring, onField, fieldId: id });
   const awaiting = awaitingHuman();
   const own = onField.master === HUMAN;
   const { battle } = view.state;
 
   let clickable = false;
-  if (choice.invoke) clickable = isTarget({ bestia: id });
+  if (choice.invoke) clickable = fieldTarget(id) !== undefined;
   else if (awaiting === "initiative") clickable = own && view.options.channels.includes(id);
   else if (awaiting === "attackers") clickable = view.options.attackers.includes(id);
   else if (awaiting === "guards") {
@@ -222,7 +225,7 @@ function fieldElement(id, onField) {
   let tag = "";
   if (battle.attackers.includes(id)) tag = "attacks";
   else if (guarded !== undefined) tag = `guards ${cards.get(view.state.field[guarded]?.card)?.name ?? ""}`;
-  else if (onField.drowsy && !isWellspring) tag = "drowsy";
+  else if (onField.drowsy) tag = "drowsy";
   if (tag) element.append(el("span", "tag", tag));
   return element;
 }
@@ -255,7 +258,7 @@ function spellElement(spell) {
   return element;
 }
 
-function cardElement(def, { small = false, onField = null }) {
+function cardElement(def, { small = false, onField = null, fieldId = null }) {
   const element = el("div", small ? "card small" : "card");
   element.style.setProperty("--el", `var(--${elementOf(def)})`);
   const cost = el("span", "cost");
@@ -265,8 +268,7 @@ function cardElement(def, { small = false, onField = null }) {
   element.append(title, el("div", "kind", kindLabel(def)));
   if (!small) element.append(cardText(def));
   if (def.kind === "bestia") {
-    const attack = def.attack + (onField?.attack_bonus ?? 0);
-    const health = def.health + (onField?.health_bonus ?? 0) - (onField?.damage ?? 0);
+    const [attack, health] = fieldId === null ? [def.attack, def.health] : view.numbers[fieldId];
     const numbers = el("span", "numbers", `${attack} / ${health}`);
     numbers.classList.toggle("hurt", (onField?.damage ?? 0) > 0);
     element.append(numbers);

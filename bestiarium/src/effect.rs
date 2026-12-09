@@ -1,6 +1,6 @@
 //! What happens when a spell leaves the chain, and what the game cleans up after every action.
 
-use crate::card::{Aim, CardKind, Effect, Keyword};
+use crate::card::{Aim, CardKind, Effect, Keyword, Lasting, Side};
 use crate::rules::RuleSet;
 use crate::state::{FieldId, GameState, Outcome, Reshuffle, Seat, Spell, Target};
 
@@ -21,6 +21,7 @@ impl GameState {
             (Aim::EnemyBestia, Target::Bestia(id)) => {
                 self.is_bestia(rules, id) && self.field[&id].master != chooser
             }
+            (Aim::Fixture, Target::Fixture(id)) => self.is_fixture(rules, id),
             (Aim::Spell, Target::Spell(id)) => self.chain.iter().any(|spell| spell.id == id),
             _ => false,
         }
@@ -40,7 +41,7 @@ impl GameState {
         });
         let lost_its_target = card.chosen_aim().is_some() && target.is_none();
 
-        if card.is_bestia() {
+        if card.is_bestia() || card.is_fixture() {
             self.put_on_field(card, spell.master);
         } else {
             self.master_mut(spell.master).grave.push(spell.card);
@@ -86,7 +87,9 @@ impl GameState {
                     bestia.health_bonus += health;
                 });
             }
-            (Effect::Destroy { .. }, Some(Target::Bestia(id))) => self.bury(rules, id),
+            (Effect::Destroy { .. }, Some(Target::Bestia(id) | Target::Fixture(id))) => {
+                self.bury(rules, id)
+            }
             (Effect::Exhaust { .. }, Some(Target::Bestia(id))) => {
                 self.field
                     .entry(id)
@@ -167,11 +170,44 @@ impl GameState {
             .is_some_and(|card| card.is_bestia())
     }
 
-    pub(crate) fn has_keyword(&self, rules: &RuleSet, id: FieldId, keyword: Keyword) -> bool {
+    fn is_fixture(&self, rules: &RuleSet, id: FieldId) -> bool {
         self.field
             .get(&id)
             .and_then(|on_field| rules.card(on_field.card))
-            .is_some_and(|card| card.has_keyword(keyword))
+            .is_some_and(|card| card.is_fixture())
+    }
+
+    /// True if the Bestia's card has the keyword, or a Relic or Sigil grants it.
+    pub(crate) fn has_keyword(&self, rules: &RuleSet, id: FieldId, keyword: Keyword) -> bool {
+        let Some(on_field) = self.field.get(&id) else {
+            return false;
+        };
+        let Some(card) = rules.card(on_field.card).filter(|card| card.is_bestia()) else {
+            return false;
+        };
+        let is_granted = |lasting: &Lasting| matches!(lasting, Lasting::Grant { keyword: k, .. } if *k == keyword);
+        card.has_keyword(keyword) || self.lasting_for(rules, on_field.master).any(is_granted)
+    }
+
+    /// The lasting effects of all Relics and Sigils that reach the Bestias of `seat`.
+    fn lasting_for<'a>(
+        &'a self,
+        rules: &'a RuleSet,
+        seat: Seat,
+    ) -> impl Iterator<Item = &'a Lasting> + 'a {
+        self.field.values().flat_map(move |fixture| {
+            let lasting = rules
+                .card(fixture.card)
+                .map_or(&[][..], |card| card.lasting());
+            lasting.iter().filter(move |lasting| {
+                let (Lasting::Boost { to, .. } | Lasting::Grant { to, .. }) = **lasting;
+                match to {
+                    Side::All => true,
+                    Side::Own => fixture.master == seat,
+                    Side::Enemy => fixture.master != seat,
+                }
+            })
+        })
     }
 
     /// Attack of a Bestia on the field with its bonus, 0 for anything else.
@@ -185,14 +221,28 @@ impl GameState {
             .map_or(0, |(_, health_left)| health_left)
     }
 
-    fn bestia_numbers(&self, rules: &RuleSet, id: FieldId) -> Option<(i32, i32)> {
+    /// Attack and health left of a Bestia on the field, with everything that changes them
+    /// right now. `None` for any other card.
+    pub fn bestia_numbers(&self, rules: &RuleSet, id: FieldId) -> Option<(i32, i32)> {
         let on_field = self.field.get(&id)?;
-        match rules.card(on_field.card)?.kind {
-            CardKind::Bestia { attack, health, .. } => Some((
-                attack + on_field.attack_bonus,
-                health + on_field.health_bonus - on_field.damage,
-            )),
-            _ => None,
+        let CardKind::Bestia { attack, health, .. } = rules.card(on_field.card)?.kind else {
+            return None;
+        };
+        let (mut attack, mut health) = (
+            attack + on_field.attack_bonus,
+            health + on_field.health_bonus,
+        );
+        for lasting in self.lasting_for(rules, on_field.master) {
+            if let Lasting::Boost {
+                attack: more_attack,
+                health: more_health,
+                ..
+            } = *lasting
+            {
+                attack += more_attack;
+                health += more_health;
+            }
         }
+        Some((attack, health - on_field.damage))
     }
 }
