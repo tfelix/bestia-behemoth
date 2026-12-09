@@ -1,5 +1,7 @@
 package net.bestia.zone.prop
 
+import net.bestia.zone.cluster.WorldCells
+import net.bestia.zone.geometry.CellSet
 import java.time.Instant
 import net.bestia.zone.prop.station.QueueEntry
 import net.bestia.zone.prop.station.StationContents
@@ -111,6 +113,7 @@ data class StructureEntry(
 class PlayerStructureRegistry(
   private val repository: PlayerStructureRepository,
   private val asyncJobExecutor: AsyncJobExecutor,
+  private val worldCells: WorldCells,
 ) {
 
   /** Packed `(x, y)` chunk column -> the structures standing in it. */
@@ -347,9 +350,9 @@ class PlayerStructureRegistry(
     asyncJobExecutor.submit(structureId) { repository.deleteById(structureId) }
   }
 
-  /** Boot-time only, before the tick loop starts - see the class note. */
-  fun loadAll() {
-    repository.findAll().forEach { row ->
+  /** The structures that stand in [cells]. Boot-time only, before the tick loop starts - see the class note. */
+  fun loadWithin(cells: CellSet) {
+    rowsWithin(cells).forEach { row ->
       val entry = StructureEntry(
         row.id, row.kind, row.ownerMasterId, row.ownerAccountId, Vec3L(row.x, row.y, row.z), row.yaw,
         row.totalBuildSeconds, row.remainingBuildSeconds, row.burnsOutAt,
@@ -362,6 +365,18 @@ class PlayerStructureRegistry(
     }
 
     LOG.info { "Loaded ${byId.size} player structure(s) across ${byColumn.size} chunk column(s)" }
+  }
+
+  private fun rowsWithin(cells: CellSet): List<PlayerStructure> {
+    return when (cells) {
+      CellSet.All -> repository.findAll()
+      is CellSet.Of -> cells.cells.flatMap { cell ->
+        val columns = worldCells.columnsOf(cell)
+        repository.findAllByChunkXBetweenAndChunkYBetween(
+          columns.xs.first, columns.xs.last, columns.ys.first, columns.ys.last
+        )
+      }
+    }
   }
 
   /** Swaps an entry for an updated copy of itself, in both maps, leaving its column unchanged. */
