@@ -38,9 +38,17 @@ impl GameState {
     fn can_attack(&self, rules: &RuleSet, seat: Seat, id: FieldId) -> bool {
         self.field
             .get(&id)
-            .is_some_and(|bestia| bestia.master == seat && !bestia.exhausted && !bestia.drowsy)
+            .is_some_and(|bestia| bestia.master == seat && !bestia.exhausted)
             && self.is_bestia(rules, id)
+            && !self.is_drowsy(rules, id)
             && !self.has_keyword(rules, id, Keyword::Rooted)
+    }
+
+    /// A Bestia that entered the field this turn, unless it has Eager from its card or from a
+    /// Relic or Sigil.
+    pub(crate) fn is_drowsy(&self, rules: &RuleSet, id: FieldId) -> bool {
+        self.field.get(&id).is_some_and(|bestia| bestia.drowsy)
+            && !self.has_keyword(rules, id, Keyword::Eager)
     }
 
     pub(crate) fn declare_guards(
@@ -141,7 +149,7 @@ impl GameState {
                         .entry(id)
                         .and_modify(|bestia| bestia.damage += damage);
                 }
-                Target::Spell(_) => {}
+                Target::Fixture(_) | Target::Spell(_) => {}
             }
         }
         self.settle(rules);

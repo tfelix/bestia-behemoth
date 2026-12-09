@@ -46,6 +46,8 @@ pub enum Phase {
 pub enum Target {
     Master(Seat),
     Bestia(FieldId),
+    /// A Relic or a Sigil on the field.
+    Fixture(FieldId),
     Spell(SpellId),
 }
 
