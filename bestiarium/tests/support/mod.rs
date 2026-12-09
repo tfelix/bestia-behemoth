@@ -1,5 +1,7 @@
 #![allow(dead_code)]
 
+pub mod bot;
+
 use bestiarium::action::{Action, GuardOrder, Illegal};
 use bestiarium::card::CardId;
 use bestiarium::kernel::{start, step};
