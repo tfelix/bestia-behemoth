@@ -61,6 +61,26 @@ jobs:
       - run: npm run check
       - run: npm test
 
+  # The card game engine is a Rust crate outside the Gradle build. Its referee module is built here and
+  # then loaded on the JVM, so no built file has to be in the repository.
+  bestiarium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - run: rustup toolchain install stable --profile minimal --component clippy --target wasm32-unknown-unknown
+      - run: cargo test --workspace
+        working-directory: bestiarium
+      - run: cargo clippy --workspace --all-targets -- --deny warnings
+        working-directory: bestiarium
+      - run: ./bestiarium/referee/build.sh
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v5
+      - run: ./gradlew :bestiarium-jvm:test
+
   # Release Please builds the changelog from Conventional Commit prefixes; a commit without one is left out.
   commits:
     if: github.event_name == 'pull_request'

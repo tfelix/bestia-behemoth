@@ -10,8 +10,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * Needs the module from `bestiarium/referee/build.sh`. Without it the tests are skipped: the Gradle build must
- * not need a Rust toolchain.
+ * Needs the module from `bestiarium/referee/build.sh`. Without it the tests are skipped on a developer's machine,
+ * because the Gradle build must not need a Rust toolchain. CI builds the module first and must not skip.
  */
 class RefereeModuleTest {
     private val json = jacksonObjectMapper()
@@ -20,8 +20,8 @@ class RefereeModuleTest {
 
     @BeforeEach
     fun loadModule() {
-        val wasm = File(BESTIARIUM_DIR, "referee/bestiarium_referee.wasm")
-        assumeTrue(wasm.exists(), "run bestiarium/referee/build.sh first")
+        val wasm = File(BESTIARIUM_DIR, "target/wasm32-unknown-unknown/release/bestiarium_referee.wasm")
+        assumeTrue(wasm.exists() || RUNS_IN_CI, "run bestiarium/referee/build.sh first")
         referee = BestiariumModule(wasm.readBytes())
     }
 
@@ -76,6 +76,7 @@ class RefereeModuleTest {
     private companion object {
         // Gradle runs the tests in the module directory, `bestiarium/jvm`.
         val BESTIARIUM_DIR = File("..")
+        val RUNS_IN_CI = System.getenv("CI") != null
         const val START = 1_000L
         const val BANK_MS = 60_000L
     }
