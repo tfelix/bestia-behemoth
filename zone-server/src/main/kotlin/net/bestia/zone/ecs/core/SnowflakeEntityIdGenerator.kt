@@ -15,12 +15,6 @@ class SnowflakeEntityIdGenerator(
     require(nodeId in 0..255) { "Node ID must be between 0 and 255" }
   }
 
-  private val sequenceBits = 11
-  private val nodeBits = 8
-  private val maxSequence = (1 shl sequenceBits) - 1 // 2047
-  private val nodeShift = sequenceBits
-  private val timestampShift = sequenceBits + nodeBits
-
   private var lastTimestamp = -1L
   private var sequence = 0
 
@@ -34,7 +28,7 @@ class SnowflakeEntityIdGenerator(
 
     if (currentTimestamp == lastTimestamp) {
       sequence++
-      if (sequence > maxSequence) {
+      if (sequence > MAX_SEQUENCE) {
         currentTimestamp = waitForNextMillis(lastTimestamp)
         sequence = 0
         lastTimestamp = currentTimestamp
@@ -44,9 +38,9 @@ class SnowflakeEntityIdGenerator(
       lastTimestamp = currentTimestamp
     }
 
-    val timestampPart = (currentTimestamp - epochMillis) shl timestampShift
-    val nodePart = (nodeId and 0xFF) shl nodeShift
-    val seqPart = sequence and maxSequence
+    val timestampPart = (currentTimestamp - epochMillis) shl TIMESTAMP_SHIFT
+    val nodePart = (nodeId and NODE_MASK) shl NODE_SHIFT
+    val seqPart = sequence and MAX_SEQUENCE
 
     return timestampPart or nodePart.toLong() or seqPart.toLong()
   }
@@ -73,5 +67,19 @@ class SnowflakeEntityIdGenerator(
     }
 
     return now
+  }
+
+  companion object {
+    private const val SEQUENCE_BITS = 11
+    private const val NODE_BITS = 8
+    private const val MAX_SEQUENCE = (1 shl SEQUENCE_BITS) - 1 // 2047
+    private const val NODE_SHIFT = SEQUENCE_BITS
+    private const val TIMESTAMP_SHIFT = SEQUENCE_BITS + NODE_BITS
+    private const val NODE_MASK = (1 shl NODE_BITS) - 1
+
+    /** The node that minted [id]. */
+    fun nodeOf(id: EntityId): Int {
+      return ((id shr NODE_SHIFT) and NODE_MASK.toLong()).toInt()
+    }
   }
 }
