@@ -320,7 +320,7 @@ fn a_reshuffle_waits_for_the_opponents_chain_link_and_then_for_the_new_root() {
         duel.cheated(Seat::First, Fault::WrongOpening)
     );
 
-    duel.play_one();
+    duel.send_next();
     assert_eq!(duel.log.expected(), Some(Expected::DeckRoot));
     assert_eq!(duel.log.awaited(), Some(Seat::Second));
 }
