@@ -81,8 +81,54 @@ namespace BestiaBehemothClient.Intro
       LayHouse();
     }
 
-    /// <summary>The same valley with its house as built: shares the terrain, which never changes and is slow to make.</summary>
-    public IntroMap Fork() => new(Terrain, _keys, _props);
+    /// <summary>
+    /// The same valley as built: shares the terrain, which never changes and is slow to make, and copies the house and
+    /// the props, which change as the player fells trees and opens the door.
+    /// </summary>
+    public IntroMap Fork() => new(Terrain, _keys, _props.ToDictionary(column => column.Key, column => column.Value.Clone()));
+
+    /// <summary>The tree a hint points at: in the forest, the one nearest the path into it.</summary>
+    public ulong HintTreeId => _props.Values
+      .SelectMany(batch => batch.Entries.Select(entry => (batch.Pos, entry)))
+      .Where(prop => prop.entry.Kind == IntroProps.TreeKind && L.Forest.Contains(TileOf(prop.Pos, prop.entry).X, TileOf(prop.Pos, prop.entry).Y))
+      .OrderBy(prop => DistanceToForestPath(TileOf(prop.Pos, prop.entry)))
+      .First().entry.EntityId;
+
+    /// <summary>A tree that still stands, and the tile it stands on.</summary>
+    public bool TryFindStandingTree(ulong id, out (long X, long Y) tile)
+    {
+      foreach (var batch in _props.Values)
+      foreach (var entry in batch.Entries)
+      {
+        if (entry.EntityId == id && entry.Kind == IntroProps.TreeKind && entry.Growth == GrowthStage.Grown)
+        {
+          tile = TileOf(batch.Pos, entry);
+          return true;
+        }
+      }
+
+      tile = default;
+      return false;
+    }
+
+    /// <summary>Leaves a stump where the tree stood, under a new id as the zone gives it; the column to send again.</summary>
+    public ChunkStaticEntitiesSMSG FellTree(ulong treeId, ulong stumpId)
+    {
+      var batch = _props.Values.First(b => b.Entries.Any(e => e.EntityId == treeId));
+      var tree = batch.Entries.First(e => e.EntityId == treeId);
+      var stump = tree.Clone();
+      stump.EntityId = stumpId;
+      stump.Growth = GrowthStage.Stump;
+
+      batch.Entries[batch.Entries.IndexOf(tree)] = stump;
+      return batch;
+    }
+
+    private static (long X, long Y) TileOf(ChunkPos column, ChunkStaticEntitiesSMSG.Types.Entry entry) =>
+      (column.X * WorldLayout.ChunkSize + entry.LocalX, column.Y * WorldLayout.ChunkSize + entry.LocalY);
+
+    private static double DistanceToForestPath((long X, long Y) tile) =>
+      Math.Abs(tile.X - L.Forest.Right) + Math.Abs(tile.Y - L.WestPath.CentreY);
 
     public static IntroMap Build()
     {

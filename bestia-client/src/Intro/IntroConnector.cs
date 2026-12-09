@@ -12,14 +12,19 @@ namespace BestiaBehemothClient.Intro
     [Signal]
     public delegate void CueEventHandler(string name);
 
+    private readonly IntroMap _map = IntroMap.Build();
+
     public Error Connect(BnetSocket socket) =>
-      socket.ConnectToLocalZone(new LocalZone(IntroMap.Build(), name => EmitSignal(SignalName.Cue, name)));
+      socket.ConnectToLocalZone(new LocalZone(_map, name => EmitSignal(SignalName.Cue, name)));
 
     /// <summary>The chest in the house, so a hint can point at it.</summary>
     public long ChestEntityId => (long)IntroHouse.ChestId;
 
     /// <summary>The apple by the desk, so a hint can point at it.</summary>
     public long AppleEntityId => (long)IntroHouse.AppleEntityId;
+
+    /// <summary>The forest tree the chopping hint points at.</summary>
+    public long HintTreeEntityId => (long)_map.HintTreeId;
 
     /// <summary>Dörthe, so the intro can make a click on her start a talk.</summary>
     public long DoertheEntityId => (long)IntroDoerthe.EntityId;
