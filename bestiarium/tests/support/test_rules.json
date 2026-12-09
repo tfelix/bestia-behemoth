@@ -1,0 +1,28 @@
+{
+  "name": "kernel test cards",
+  "params": { "start_health": 20, "start_hand": 7, "max_hand": 7, "min_deck": 40, "max_copies": 4 },
+  "cards": [
+    { "id": 1, "name": "Fire Spring", "kind": "wellspring", "element": "fire" },
+    { "id": 2, "name": "Water Spring", "kind": "wellspring", "element": "water" },
+    { "id": 10, "name": "Grunt", "kind": "bestia", "attack": 2, "health": 2 },
+    { "id": 11, "name": "Wall", "kind": "bestia", "attack": 0, "health": 4, "keywords": ["rooted"] },
+    { "id": 12, "name": "Hawk", "kind": "bestia", "attack": 1, "health": 1, "keywords": ["soaring"] },
+    { "id": 13, "name": "Archer", "kind": "bestia", "attack": 1, "health": 2, "keywords": ["skyguard"] },
+    { "id": 14, "name": "Lancer", "kind": "bestia", "attack": 2, "health": 1, "keywords": ["pounce"] },
+    { "id": 15, "name": "Mammoth", "kind": "bestia", "attack": 5, "health": 5, "keywords": ["overrun"] },
+    { "id": 16, "name": "Sentinel", "kind": "bestia", "attack": 2, "health": 3, "keywords": ["watchful"] },
+    { "id": 17, "name": "Charger", "kind": "bestia", "attack": 3, "health": 1, "keywords": ["eager"] },
+    { "id": 18, "name": "Sparker", "kind": "bestia", "attack": 1, "health": 1,
+      "played": [{ "damage": { "amount": 1, "to": "any" } }] },
+    { "id": 19, "name": "Martyr", "kind": "bestia", "attack": 1, "health": 1,
+      "died": [{ "damage": { "amount": 2, "to": "enemy_master" } }] },
+    { "id": 20, "name": "Costly", "kind": "bestia", "cost": { "fire": 1, "normal": 1 }, "attack": 3, "health": 3 },
+    { "id": 30, "name": "Bolt", "kind": "quick", "effects": [{ "damage": { "amount": 3, "to": "any" } }] },
+    { "id": 31, "name": "Hush", "kind": "quick", "effects": ["dispel"] },
+    { "id": 32, "name": "Growth", "kind": "quick", "effects": [{ "pump": { "attack": 3, "health": 3, "to": "bestia" } }] },
+    { "id": 33, "name": "Doom", "kind": "ritual", "effects": [{ "destroy": { "to": "bestia" } }] },
+    { "id": 34, "name": "Insight", "kind": "ritual", "effects": [{ "draw": { "count": 2 } }] },
+    { "id": 35, "name": "Balm", "kind": "ritual", "effects": [{ "gain_health": { "amount": 3 } }] },
+    { "id": 36, "name": "Daze", "kind": "quick", "effects": [{ "exhaust": { "to": "bestia" } }] }
+  ]
+}

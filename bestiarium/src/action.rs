@@ -1,0 +1,59 @@
+use crate::card::CardId;
+use crate::state::{FieldId, Target};
+use serde::{Deserialize, Serialize};
+
+/// One move of a master. A card from the hand is named by its deck position and its face.
+/// The kernel takes the face as given: the proof that it is at that position is checked with
+/// [`CardReveal::is_under`](crate::commit::CardReveal::is_under).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Action {
+    Pass,
+    /// Exhaust an own Wellspring for one mana. Unspent mana is lost when the phase ends.
+    Channel {
+        source: FieldId,
+    },
+    PlayWellspring {
+        position: u32,
+        card: CardId,
+    },
+    Invoke {
+        position: u32,
+        card: CardId,
+        target: Option<Target>,
+    },
+    Attack {
+        attackers: Vec<FieldId>,
+    },
+    Guard {
+        guards: Vec<GuardOrder>,
+    },
+    Discard {
+        position: u32,
+        card: CardId,
+    },
+    Concede,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct GuardOrder {
+    pub guard: FieldId,
+    pub attacker: FieldId,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Illegal {
+    GameOver,
+    NotYourMove,
+    /// The game waits for another kind of action.
+    NotAwaited,
+    UnknownCard,
+    NotInHand,
+    WrongCardKind,
+    WrongTime,
+    CannotPay,
+    BadTarget,
+    BadSource,
+    BadAttacker(FieldId),
+    BadGuard(FieldId),
+}
