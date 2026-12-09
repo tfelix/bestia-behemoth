@@ -427,7 +427,10 @@ namespace BestiaBehemothClient.Intro
       var treeId = _chopping.TreeId;
       Send(new Envelope
       {
-        DamageEntity = new DamageEntitySMSG { EntityId = treeId, SourceEntityId = IntroMaster.EntityId, Damage = damage }
+        DamageEntity = new DamageEntitySMSG
+        {
+          EntityId = treeId, SourceEntityId = IntroMaster.EntityId, Damage = damage, Type = DamageType.Normal
+        }
       });
       SendBatch(treeId,
         new ComponentDelta { Health = new HealthComponentSMSG { Current = _chopping.Health, Max = IntroWoodcutter.TreeHealth } });

@@ -32,7 +32,7 @@ namespace BestiaBehemothClient.Tests.Intro
 
       var swings = _driver.Replies.Where(r => r.DamageEntity != null).Select(r => r.DamageEntity).ToList();
       Assert.Equal(4, swings.Count);
-      Assert.All(swings, s => Assert.Equal(_tree, s.EntityId));
+      Assert.All(swings, s => Assert.Equal((_tree, DamageType.Normal), (s.EntityId, s.Type)));
 
       var column = _driver.Replies.Last(r => r.ChunkStaticEntities != null).ChunkStaticEntities;
       Assert.DoesNotContain(column.Entries, e => e.EntityId == _tree);
