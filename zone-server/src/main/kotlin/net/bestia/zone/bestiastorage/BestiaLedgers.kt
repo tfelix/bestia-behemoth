@@ -3,7 +3,7 @@ package net.bestia.zone.bestiastorage
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.item.container.InventoryService
 import net.bestia.zone.item.container.ReservedItem
-import net.bestia.zone.item.ecs.grantToLive
+import net.bestia.zone.item.ecs.LiveInventoryMirror
 import net.bestia.zone.item.persistence.ItemRepository
 import net.bestia.zone.item.persistence.findByIdentifierOrThrow
 import net.bestia.zone.util.EntityId
@@ -16,6 +16,7 @@ class BestiaLedgers(
   private val itemRepository: ItemRepository,
   private val inventoryService: InventoryService,
   private val worldView: WorldView,
+  private val liveBags: LiveInventoryMirror = LiveInventoryMirror(worldView),
 ) {
 
   fun handOutIfMissing(masterId: Long, masterEntityId: EntityId) {
@@ -30,7 +31,7 @@ class BestiaLedgers(
       stackable = false, durability = 0, maxDurability = 0, slots = 0, upgradeLevel = 0,
       itemLevel = template.baseLevel, rolledStats = emptyList(),
     )
-    worldView.grantToLive(masterEntityId, listOf(handedOut))
+    liveBags.grant(masterEntityId, listOf(handedOut))
   }
 
   private companion object {

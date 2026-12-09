@@ -5,8 +5,7 @@ import net.bestia.zone.identity.MasterEntityResolver
 import net.bestia.zone.item.container.InventoryService
 import net.bestia.zone.item.container.ItemHolder
 import net.bestia.zone.item.container.ReservedItem
-import net.bestia.zone.item.ecs.grantToLive
-import net.bestia.zone.item.ecs.takeFromLive
+import net.bestia.zone.item.ecs.LiveInventoryMirror
 import net.bestia.zone.persistence.afterCommit
 import net.bestia.zone.util.EntityId
 import net.bestia.zone.util.PlayerBestiaId
@@ -23,6 +22,7 @@ class SharedPurse(
   private val commodityItems: CommodityItems,
   private val masters: MasterEntityResolver,
   private val world: WorldView,
+  private val liveBags: LiveInventoryMirror = LiveInventoryMirror(world),
 ) {
 
   /** Who spends or earns: a master, or one of its bestias with [bestiaEntityId] the bestia in the world, if any. */
@@ -58,11 +58,11 @@ class SharedPurse(
     inventoryService.grantToOwner(owner.masterId, owner.playerBestiaId, coinId, coins.toInt())
     afterCommit {
       val live = if (owner.playerBestiaId != null) owner.bestiaEntityId else masters.playedMasterEntityOf(owner.masterId)
-      live?.let { world.grantToLive(it, listOf(ReservedItem.stack(coinId, coins.toInt(), weight = 0))) }
+      live?.let { liveBags.grant(it, listOf(ReservedItem.stack(coinId, coins.toInt(), weight = 0))) }
     }
   }
 
   private fun takeFromLive(entityId: EntityId, coinId: Long, coins: Long) {
-    world.takeFromLive(entityId, ReservedItem.stack(coinId, coins.toInt(), weight = 0))
+    liveBags.take(entityId, ReservedItem.stack(coinId, coins.toInt(), weight = 0))
   }
 }

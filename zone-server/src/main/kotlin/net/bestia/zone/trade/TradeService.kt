@@ -18,8 +18,7 @@ import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.session.ConnectionInfoService
 import net.bestia.zone.item.ecs.Equipment
 import net.bestia.zone.item.ecs.Inventory
-import net.bestia.zone.item.ecs.grantToLive
-import net.bestia.zone.item.ecs.takeFromLive
+import net.bestia.zone.item.ecs.LiveInventoryMirror
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.trade.ecs.Trading
 import net.bestia.zone.item.container.InventoryService
@@ -81,6 +80,7 @@ class TradeService(
   private val metrics: GameMetrics = GameMetrics(),
   private val clock: Clock = Clock.systemUTC(),
   private val ids: EntityIdGenerator = SnowflakeEntityIdGenerator(),
+  private val liveBags: LiveInventoryMirror = LiveInventoryMirror(world),
 ) {
 
   private val sessions = ConcurrentHashMap<Long, TradeSession>()
@@ -272,7 +272,7 @@ class TradeService(
       return
     }
 
-    if (!world.takeFromLive(side.entityId, reserved)) {
+    if (!liveBags.take(side.entityId, reserved)) {
       // The durable side gave the item up but the live mirror disagrees about holding it. Put it back rather
       // than let the two drift; the player sees the offer simply not appear.
       inventoryService.releaseTradeReservation(side.masterId, tradeId, reserved.offerSlotId)
@@ -306,7 +306,7 @@ class TradeService(
   /** Null from the release means the cancel got to this line after all, and gave it back itself. */
   private fun giveBack(side: TradeSession.Side, tradeId: Long, reserved: ReservedItem) {
     val released = inventoryService.releaseTradeReservation(side.masterId, tradeId, reserved.offerSlotId) ?: return
-    world.grantToLive(side.entityId, listOf(released))
+    liveBags.grant(side.entityId, listOf(released))
   }
 
   /** Takes one line back out of the caller's own offer. */
@@ -334,7 +334,7 @@ class TradeService(
       return
     }
 
-    world.grantToLive(side.entityId, listOf(released))
+    liveBags.grant(side.entityId, listOf(released))
 
     synchronized(session) {
       side.offer.removeIf { it.offerSlotId == offerSlotId }
@@ -581,8 +581,8 @@ class TradeService(
     // Past the commit. Both offers left their live inventories when they were offered, so each side only has
     // to gain what the other gave. Somebody who went offline in between gets theirs from the database on their
     // next login - it is already durable.
-    world.grantToLive(requester.entityId, result.items.toMasterA)
-    world.grantToLive(target.entityId, result.items.toMasterB)
+    liveBags.grant(requester.entityId, result.items.toMasterA)
+    liveBags.grant(target.entityId, result.items.toMasterB)
 
     if (result.arrivals.isNotEmpty()) {
       bestiaTransfer.arrive(result.arrivals) { masterId -> if (masterId == requester.masterId) requester.entityId else target.entityId }
@@ -615,7 +615,7 @@ class TradeService(
     session.sides().forEach { side ->
       val returned = inventoryService.releaseAllTradeReservations(side.masterId, session.tradeId)
       if (returned.isNotEmpty()) {
-        world.grantToLive(side.entityId, returned)
+        liveBags.grant(side.entityId, returned)
       }
     }
 
