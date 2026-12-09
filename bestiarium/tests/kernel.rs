@@ -321,3 +321,62 @@ fn equal_states_have_equal_hashes() {
     other.skip_to(Phase::FirstMain);
     assert_eq!(one.state.hash(), other.state.hash());
 }
+
+#[test]
+fn the_starting_master_decides_about_the_start_hand_first() {
+    let mut table = Table::before_the_start_hands([40, 40]);
+    assert_eq!(table.state.awaiting, Awaiting::Mulligan(First));
+    assert_eq!(table.attempt(First, Action::Pass), Err(Illegal::NotAwaited));
+    assert_eq!(
+        table.attempt(Second, Action::Keep),
+        Err(Illegal::NotYourMove)
+    );
+
+    table.act(First, Action::Keep);
+    assert_eq!(table.state.awaiting, Awaiting::Mulligan(Second));
+    table.act(Second, Action::Keep);
+    assert_eq!(table.state.awaiting, Awaiting::Initiative(First));
+    assert_eq!(
+        table.attempt(First, Action::Mulligan),
+        Err(Illegal::NotAwaited)
+    );
+}
+
+#[test]
+fn a_mulligan_shuffles_the_hand_back_and_draws_one_card_fewer() {
+    let mut table = Table::before_the_start_hands([40, 40]);
+    table.act(First, Action::Mulligan);
+
+    let master = table.state.master(First);
+    assert_eq!((master.hand_size, master.deck_size), (6, 34));
+    assert_eq!(master.reshuffles.len(), 1);
+    assert!(master.reshuffles[0].whole_deck);
+    assert_eq!(master.missing_after_reshuffle(1), 0);
+    // The new hand is at the top of the new deck order.
+    let place = master.deck_place(7);
+    assert_eq!((place.shuffle, place.position), (1, 0));
+    assert_eq!(table.state.awaiting, Awaiting::Mulligan(First));
+
+    // A card of the first hand is gone.
+    table.act(First, Action::Keep);
+    table.act(Second, Action::Keep);
+    table.skip_to(Phase::FirstMain);
+    let old_card = Action::PlayWellspring {
+        position: 0,
+        card: FIRE_SPRING,
+    };
+    assert_eq!(table.attempt(First, old_card), Err(Illegal::NotInHand));
+}
+
+#[test]
+fn a_master_cannot_mulligan_down_to_an_empty_hand() {
+    let mut table = Table::before_the_start_hands([40, 40]);
+    for _ in 0..6 {
+        table.act(First, Action::Mulligan);
+    }
+    assert_eq!(table.state.master(First).hand_size, 1);
+    assert_eq!(
+        table.attempt(First, Action::Mulligan),
+        Err(Illegal::WrongTime)
+    );
+}

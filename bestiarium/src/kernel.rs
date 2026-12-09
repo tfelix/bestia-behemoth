@@ -5,8 +5,8 @@ use crate::card::{CardDef, CardId, CardKind, Keyword};
 use crate::element::Mana;
 use crate::rules::RuleSet;
 use crate::state::{
-    Awaiting, Battle, FieldCard, FieldId, GameState, MasterState, Phase, Seat, Spell, SpellId,
-    Target,
+    Awaiting, Battle, FieldCard, FieldId, GameState, MasterState, Phase, Reshuffle, Seat, Spell,
+    SpellId, Target,
 };
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -31,7 +31,7 @@ pub fn start(rules: &RuleSet, deck_sizes: [u32; 2], first: Seat) -> GameState {
         turn: 1,
         active: first,
         phase: Phase::Dawn,
-        awaiting: Awaiting::Initiative(first),
+        awaiting: Awaiting::Mulligan(first),
         passes_in_a_row: 0,
         first: master(deck_sizes[0]),
         second: master(deck_sizes[1]),
@@ -62,6 +62,8 @@ pub fn step(
         return Err(Illegal::NotYourMove);
     }
     match (state.awaiting, action) {
+        (Awaiting::Mulligan(_), Action::Keep) => next.keep_hand(seat),
+        (Awaiting::Mulligan(_), Action::Mulligan) => next.mulligan(seat)?,
         (Awaiting::Initiative(_), Action::Pass) => next.pass(rules),
         (Awaiting::Initiative(_), Action::Channel { source }) => {
             next.channel(rules, seat, *source)?
@@ -95,6 +97,33 @@ pub fn step(
 }
 
 impl GameState {
+    /// The master who starts decides first. The match begins when both have kept a hand.
+    fn keep_hand(&mut self, seat: Seat) {
+        self.awaiting = if seat == self.active {
+            Awaiting::Mulligan(seat.other())
+        } else {
+            Awaiting::Initiative(self.active)
+        };
+    }
+
+    /// Only counts and records the shuffle, like every reshuffle. The old draw numbers are used
+    /// up, so the new hand gets new ones.
+    fn mulligan(&mut self, seat: Seat) -> Result<(), Illegal> {
+        let master = self.master_mut(seat);
+        let next_hand = master.hand_size.checked_sub(1).filter(|&size| size > 0);
+        let next_hand = next_hand.ok_or(Illegal::WrongTime)?;
+        master.played_positions.extend(0..master.drawn);
+        master.deck_size += master.hand_size;
+        master.hand_size = 0;
+        master.reshuffles.push(Reshuffle {
+            drawn_before: master.drawn,
+            returned: Vec::new(),
+            whole_deck: true,
+        });
+        (0..next_hand).for_each(|_| self.draw(seat));
+        Ok(())
+    }
+
     fn pass(&mut self, rules: &RuleSet) {
         self.passes_in_a_row += 1;
         if self.passes_in_a_row < 2 {

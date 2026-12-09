@@ -69,13 +69,14 @@ impl PrivateDeck {
 }
 
 /// The cards in the deck right after reshuffle `number` (1 is the first one in the match): what
-/// was left of the order before it, and the cards that came back from the grave.
+/// was left of the order before it, and the cards that came back from the grave. After a
+/// mulligan nothing is missing, so it is the whole order before it.
 pub(super) fn contents_after_reshuffle(
     master: &MasterState,
     number: usize,
     order_before: &[CardId],
 ) -> Vec<CardId> {
-    let drawn_from_it = master.drawn_before_reshuffle(number) as usize;
+    let drawn_from_it = master.missing_after_reshuffle(number) as usize;
     let left = order_before.get(drawn_from_it..).unwrap_or(&[]);
     let returned = &master.reshuffles[number - 1].returned;
     left.iter().chain(returned).copied().collect()
