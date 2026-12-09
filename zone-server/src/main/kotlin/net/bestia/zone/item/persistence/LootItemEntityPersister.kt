@@ -1,5 +1,8 @@
 package net.bestia.zone.item.persistence
 
+import net.bestia.zone.cluster.WorldCells
+import net.bestia.zone.geometry.CellSet
+import net.bestia.zone.persistence.findAllByKindWithin
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.fasterxml.jackson.module.kotlin.readValue
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -30,6 +33,7 @@ class LootItemEntityPersister(
   private val repository: PersistedEntityRepository,
   private val lootItemEntitySpawner: LootItemEntitySpawner,
   private val objectMapper: ObjectMapper,
+  private val cells: WorldCells,
 ) : EntityPersister {
 
   override val kind = KIND
@@ -70,6 +74,7 @@ class LootItemEntityPersister(
     val rows = snapshots.map { snap ->
       val row = existing[snap.entityId] ?: PersistedEntity(entityId = snap.entityId, kind = kind)
       row.updatedAt = Instant.now()
+      row.cell = cellOf(snap as LootSnapshot)
       row.writeComponent(kind, objectMapper.writeValueAsString(snap))
       row
     }
@@ -77,8 +82,8 @@ class LootItemEntityPersister(
   }
 
   @Transactional(readOnly = true)
-  override fun loadAll(world: World) {
-    val rows = repository.findAllByKind(kind)
+  override fun load(world: World, cells: CellSet) {
+    val rows = repository.findAllByKindWithin(kind, cells)
     var loaded = 0
     for (row in rows) {
       val json = row.components.firstOrNull()?.data ?: continue
@@ -102,6 +107,10 @@ class LootItemEntityPersister(
       loaded++
     }
     LOG.info { "Rehydrated $loaded persisted ground item entities" }
+  }
+
+  private fun cellOf(saved: LootSnapshot): Int {
+    return cells.of(Vec3L(saved.x, saved.y, saved.z))
   }
 
   companion object {

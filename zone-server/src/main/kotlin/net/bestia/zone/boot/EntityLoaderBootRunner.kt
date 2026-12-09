@@ -2,6 +2,7 @@ package net.bestia.zone.boot
 
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.ecs.core.EcsWorld
+import net.bestia.zone.geometry.CellSet
 import net.bestia.zone.persistence.EntityPersister
 import org.springframework.boot.CommandLineRunner
 import org.springframework.core.annotation.Order
@@ -29,7 +30,8 @@ class EntityLoaderBootRunner(
     val startupPersisters = persisters.filter { it.loadsAtStartup }
     LOG.info { "Loading persisted entities via ${startupPersisters.size} persister(s)..." }
 
-    startupPersisters.forEach { it.loadAll(world) }
+    // One node owns the whole world.
+    startupPersisters.forEach { it.load(world, CellSet.All) }
 
     LOG.info { "Finished loading persisted entities; world now holds ${world.entityCount} entities." }
   }
