@@ -23,7 +23,6 @@ CollectParcel
 CollectPickup
 CollectProp
 ConfirmTrade
-ConversationChoice
 CraftItem
 CreateGuild
 CreateMaster
@@ -50,7 +49,6 @@ GetOrderBook
 GetSkills
 InscriptionOptionsRequest
 InspectEgg
-Interact
 InvestGuildSkill
 InvestSkillPoint
 InvestStatusPoint
