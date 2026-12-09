@@ -7,6 +7,7 @@ import net.bestia.zone.blackboard.bounty.BountyCommissions
 import net.bestia.zone.blackboard.persistence.BlackboardPosting
 import net.bestia.zone.blackboard.persistence.BlackboardPostingRepository
 import net.bestia.zone.blackboard.transport.TransportCommissions
+import net.bestia.zone.cluster.JobLeases
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.economy.CommodityItems
 import net.bestia.zone.item.container.InventoryService
@@ -69,6 +70,7 @@ class BlackboardService(
   private val townDeliveries: TownDeliveries? = null,
   /** Absent in a zone without world events. */
   private val eventNotices: EventNotices? = null,
+  private val leases: JobLeases = JobLeases.ALL_HELD,
 ) {
 
   /** Acts on [request] and answers with the board as it now stands, and the refusal first if there was one. */
@@ -239,6 +241,8 @@ class BlackboardService(
 
   @Scheduled(fixedDelay = 60 * 1000L)
   fun settleDue() {
+    if (!leases.holds(JobLeases.DUE_DATES)) return
+
     val now = clock.instant()
     transactions.executeWithoutResult {
       postings.findAllBySettledFalseAndClosesAtBefore(now).forEach { settle(it, QuestStatus.WITHDRAWN) }
