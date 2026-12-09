@@ -146,7 +146,11 @@ namespace BestiaBehemothClient.Intro
       StartWalk(steps);
     }
 
-    /// <summary>The server plans a journey past the client's steps; on an open meadow that is a straight line.</summary>
+    /// <summary>
+    /// The server plans a journey past the client's steps: a straight line where that gets there, and otherwise a
+    /// way around the cliffs and walls, as its pathfinder finds one. A target nothing leads to is walked towards as
+    /// far as the straight line goes, which is also how a closed story gate stops a walk.
+    /// </summary>
     private void ExtendTowards(Vec3 target)
     {
       var from = _walking ? _path[^1] : Position;
@@ -161,6 +165,16 @@ namespace BestiaBehemothClient.Intro
       }
 
       var steps = WalkableSteps(from, line);
+      if (line.Count > 0 && steps.Count < line.Count)
+      {
+        var around = IntroPathfinder.Find(from, target, (a, b) => CanStep(a, b, out var landing) ? landing : null);
+        if (around != null)
+        {
+          steps = around;
+          RefusedAtGate = null;
+        }
+      }
+
       if (steps.Count == 0)
       {
         return;
@@ -255,7 +269,7 @@ namespace BestiaBehemothClient.Intro
           break;
         }
 
-        if (!_map.CanStep(from.X, from.Y, from.Z, tile.X, tile.Y, out var landing))
+        if (!CanStep(from, tile, out var landing))
         {
           break;
         }
@@ -266,6 +280,13 @@ namespace BestiaBehemothClient.Intro
       }
 
       return walkable;
+    }
+
+    /// <summary>The map's step rule, and no story gate on the tile stepped onto.</summary>
+    private bool CanStep(Vec3 from, Vec3 to, out double landing)
+    {
+      landing = double.NaN;
+      return _closedGateAt(to.X, to.Y) == null && _map.CanStep(from.X, from.Y, from.Z, to.X, to.Y, out landing);
     }
 
     private static bool IsAdjacent(Vec3 from, Vec3 to)
