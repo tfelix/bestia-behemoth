@@ -375,6 +375,10 @@ namespace BestiaBehemothClient.Intro
       {
         Story.OnLogPickedUp(_bags.MasterCount(IntroBags.Log));
       }
+      else if (item.ItemId == IntroBags.Note.ItemId)
+      {
+        Story.OnNoteRead();
+      }
     }
 
     /// <summary>Clicking a tree orders the master to chop it, and the master keeps swinging until it falls.</summary>
@@ -445,6 +449,12 @@ namespace BestiaBehemothClient.Intro
 
     private void OnUseItem(ulong playerItemId)
     {
+      if (playerItemId == IntroBags.Note.PlayerItemId && _bags.MasterHolds(IntroBags.Note))
+      {
+        Story.OnNoteRead();
+        return;
+      }
+
       if (playerItemId != IntroBags.Apple.PlayerItemId || !_bags.TakeFromMaster(playerItemId))
       {
         return;
@@ -473,6 +483,36 @@ namespace BestiaBehemothClient.Intro
     private void SendMasterBags() => SendBatch(IntroMaster.EntityId,
       new ComponentDelta { Inventory = _bags.MasterInventory() },
       new ComponentDelta { CarryCapacity = _bags.CarryCapacity() });
+
+    public void BreakTheSky() => Send(new Envelope
+    {
+      Weather = new WeatherSMSG
+      {
+        Kind = WeatherKind.WeatherThunderstorm,
+        Intensity = 0.9f,
+        CloudCover = 1.0f,
+        WindSpeed = 14.0f,
+        TemperatureCelsius = 11.0f,
+        GroundWetness = 0.6f,
+        // The violet of a world tearing open, as the rifts that come for it.
+        DoomKind = "VOID_TEAR",
+        DoomLevel = 3
+      }
+    });
+
+    public void TakeDoertheAway()
+    {
+      Vanish(IntroDoerthe.EntityId);
+      _onTheGround[IntroDoerthe.NoteEntityId] = IntroBags.Note;
+      SendBatch(IntroDoerthe.NoteEntityId,
+        new ComponentDelta { Position = new PositionComponent { Position = TileAt(IntroDoerthe.Tile) } },
+        new ComponentDelta { Visual = new VisualComponent { Kind = VisualKind.Item, Id = IntroBags.Note.ItemId } });
+    }
+
+    public void ShowNote() => Send(new Envelope
+    {
+      Readable = new ReadableSMSG { SourceEntityId = IntroMaster.EntityId, Text = new TextRef { Key = "INTRO_NOTE" } }
+    });
 
     public void OpenHouseDoor()
     {

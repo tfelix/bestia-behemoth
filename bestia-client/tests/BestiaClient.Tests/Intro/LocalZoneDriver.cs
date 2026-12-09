@@ -83,6 +83,25 @@ namespace BestiaBehemothClient.Tests.Intro
       return this;
     }
 
+    /// <summary>With the hatchet in hand, fells the hint tree and picks up two of its logs: the firewood.</summary>
+    internal LocalZoneDriver GatherTheFirewood()
+    {
+      EmptyTheChestAndEatTheApple();
+      Send(new Envelope
+      {
+        EquipItem = new EquipItemCMSG { PlayerItemId = IntroBags.StoneHatchet.PlayerItemId, Slot = IntroBags.RightHandSlot }
+      });
+      Send(new Envelope { AttackEntity = new AttackEntityCMSG { EntityId = Map.HintTreeId } });
+      Run(4.0);
+
+      foreach (var log in new[] { LocalZone.FirstLogEntityId, LocalZone.FirstLogEntityId + 1 })
+      {
+        Send(new Envelope { LootItem = new LootItemCMSG { EntityId = log } });
+      }
+
+      return this;
+    }
+
     internal void Answer(int topicId) => Send(new Envelope
     {
       ConversationChoice = new ConversationChoiceCMSG { EntityId = IntroDoerthe.EntityId, TopicId = topicId }

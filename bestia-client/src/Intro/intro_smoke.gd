@@ -4,7 +4,8 @@ extends Node
 ## tests cannot reach, because it is GDScript running in the engine. Started by `--intro --smoke`;
 ## `--shot=<file.png>` also saves what the screen shows once the world has loaded, `<file>-overview.png` from above the
 ## whole map, `<file>-house.png` with the chest open, `<file>-doerthe.png` as Dörthe greets the player,
-## `<file>-edge.png` at the foot of the cliff, and `<file>-forest.png` by a felled tree.
+## `<file>-edge.png` at the foot of the cliff, `<file>-forest.png` by a felled tree, `<file>-doom.png` under the
+## broken sky, and `<file>-note.png` with Dörthe's note.
 
 const _LOAD_TIMEOUT_SEC := 60.0
 const _WALK_SLACK_SEC := 2.0
@@ -31,6 +32,16 @@ const _RIGHT_HAND := 5
 ## LocalZone.FirstLogEntityId: the first two logs a felled tree drops.
 const _FIRST_LOGS := [910000, 910001]
 const _FELLING_SEC := 5.0
+
+## Out of the forest onto the path, under open sky.
+const _ON_THE_PATH := Vector2i(80, 205)
+## IntroDoerthe.NoteEntityId: the note she leaves where she stood.
+const _NOTE := 900003
+## Back east along the path, where it opens into the home.
+const _INTO_THE_HOME := Vector2i(150, 205)
+## The junction of the paths, then north of it, past where the way was closed until the note was read.
+const _AT_THE_JUNCTION := Vector2i(127, 205)
+const _NORTH_OF_THE_JUNCTION := Vector2i(127, 185)
 ## In the home, west of the house.
 const _OPEN_TILE := Vector2i(180, 210)
 ## In the cliff north of the home.
@@ -73,6 +84,19 @@ func _run() -> void:
 	await _save_shot(shot.get_basename() + "-edge.png" if not shot.is_empty() else "")
 	await _walk_to(_PAST_THE_HOME_EXIT, _PAST_THE_HOME_EXIT)
 	await _chop_firewood(shot.get_basename() + "-forest.png" if not shot.is_empty() else "")
+	await _walk_to(_ON_THE_PATH, _ON_THE_PATH)
+	await _settle(3.0)
+	await _close_dialogs()
+	await _save_shot(shot.get_basename() + "-doom.png" if not shot.is_empty() else "")
+	await _walk_to(_INTO_THE_HOME, _INTO_THE_HOME)
+	await _walk_to(_BY_DOERTHE, _BY_DOERTHE)
+	ConnectionManager.loot_item(_NOTE)
+	await _settle(0.8)
+	await _save_shot(shot.get_basename() + "-note.png" if not shot.is_empty() else "")
+	await _close_dialogs()
+	await _walk_to(_INTO_THE_HOME, _INTO_THE_HOME)
+	await _walk_to(_AT_THE_JUNCTION, _AT_THE_JUNCTION)
+	await _walk_to(_NORTH_OF_THE_JUNCTION, _NORTH_OF_THE_JUNCTION)
 	await _leave_through_the_escape_menu()
 	_finish()
 
