@@ -10,7 +10,7 @@ import net.bestia.zone.item.container.InventoryService
 import net.bestia.zone.item.container.ReservedItem
 import net.bestia.zone.item.ecs.Inventory
 import net.bestia.zone.item.ecs.ObtainItemIntent
-import net.bestia.zone.item.ecs.takeFromLive
+import net.bestia.zone.item.ecs.LiveInventoryMirror
 import net.bestia.zone.message.OperationErrorSMSG
 import net.bestia.zone.postal.LetterService
 import net.bestia.zone.postal.net.DeleteLetterCMSG
@@ -106,7 +106,7 @@ class LetterScenarios : BestiaNoSocketScenario() {
     val coin = commodityItems.coinItemId()!!
     val purse = durableCoins()
     inventoryService.consumeAll(connectionInfoService.getMasterId(sender), listOf(coin to purse))
-    world.takeFromLive(connectionInfoService.getSelectedMasterEntityId(sender), ReservedItem.stack(coin, purse, weight = 0))
+    LiveInventoryMirror(world).take(connectionInfoService.getSelectedMasterEntityId(sender), ReservedItem.stack(coin, purse, weight = 0))
 
     clientPlayer1.sendMessage(SendLetterCMSG(sender, "player2", "Hello", "Anyone?"))
 

@@ -14,8 +14,7 @@ import net.bestia.zone.item.container.InventoryService
 import net.bestia.zone.item.container.ReservedItem
 import net.bestia.zone.item.ecs.Inventory
 import net.bestia.zone.item.ecs.ItemTemplateRegistry
-import net.bestia.zone.item.ecs.grantToLive
-import net.bestia.zone.item.ecs.takeFromLive
+import net.bestia.zone.item.ecs.LiveInventoryMirror
 import net.bestia.zone.message.OperationErrorSMSG
 import net.bestia.zone.message.OutMessageProcessor
 import net.bestia.zone.postal.office.PostOffices
@@ -71,6 +70,7 @@ class BlackboardService(
   /** Absent in a zone without world events. */
   private val eventNotices: EventNotices? = null,
   private val leases: JobLeases = JobLeases.ALL_HELD,
+  private val liveBags: LiveInventoryMirror = LiveInventoryMirror(world),
 ) {
 
   /** Acts on [request] and answers with the board as it now stands, and the refusal first if there was one. */
@@ -191,7 +191,7 @@ class BlackboardService(
     } ?: return OpError.QUEST_CLOSED
 
     // Past the commit. A live inventory that disagrees is corrected by the next login; the database decided.
-    handed.goods.forEach { world.takeFromLive(visit.actorEntityId, it) }
+    handed.goods.forEach { liveBags.take(visit.actorEntityId, it) }
     val handedIn = handed.goods.sumOf { it.amount }
     val exp = (quest.expReward() * handedIn / wanted.required).toInt()
     commissionExp.pay(visit.masterId, request.questId, exp, visit.worker?.playerBestiaId)

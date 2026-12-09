@@ -11,8 +11,7 @@ import net.bestia.zone.economy.WorldReserve
 import net.bestia.zone.entity.GameMetrics.CoinSource
 import net.bestia.zone.item.container.InventoryService
 import net.bestia.zone.item.container.ReservedItem
-import net.bestia.zone.item.ecs.grantToLive
-import net.bestia.zone.item.ecs.takeFromLive
+import net.bestia.zone.item.ecs.LiveInventoryMirror
 import net.bestia.zone.item.persistence.ItemContainer
 import net.bestia.zone.item.ItemProvenance
 import net.bestia.zone.postal.office.PostOffices
@@ -49,6 +48,7 @@ class ParcelService(
   private val transactions: TransactionTemplate,
   private val clock: Clock = Clock.systemUTC(),
   private val leases: JobLeases = JobLeases.ALL_HELD,
+  private val liveBags: LiveInventoryMirror = LiveInventoryMirror(world),
 ) {
 
   /**
@@ -142,8 +142,8 @@ class ParcelService(
       ?: Outcome.Refused(OpError.REQUEST_REFUSED)
 
     // Past the commit. A live bag that disagrees is corrected by the next login; the database decided.
-    moved.forEach { world.takeFromLive(sender.liveEntityId, it) }
-    world.takeFromLive(sender.liveEntityId, ReservedItem.stack(coinId, quote.total.toInt(), weight = 0))
+    moved.forEach { liveBags.take(sender.liveEntityId, it) }
+    liveBags.take(sender.liveEntityId, ReservedItem.stack(coinId, quote.total.toInt(), weight = 0))
     world.read {
       reserve.charge(-quote.fee.toDouble(), CoinSource.FREIGHT)
       reserve.charge(-quote.noteFee.toDouble(), CoinSource.POST_NOTE)
@@ -209,9 +209,9 @@ class ParcelService(
     if (collected !is Escrow.Moved) {
       return (collected as? Escrow.Refused)?.refusal ?: Outcome.Refused(OpError.REQUEST_REFUSED)
     }
-    world.grantToLive(customer.liveEntityId, collected.goods)
+    liveBags.grant(customer.liveEntityId, collected.goods)
     if (collected.paid > 0) {
-      commodityItems.coinItemId()?.let { world.takeFromLive(customer.liveEntityId, ReservedItem.stack(it, collected.paid.toInt(), 0)) }
+      commodityItems.coinItemId()?.let { liveBags.take(customer.liveEntityId, ReservedItem.stack(it, collected.paid.toInt(), 0)) }
       world.read { reserve.charge(-PostNote.fee(collected.paid).toDouble(), CoinSource.POST_NOTE) }
     }
 
@@ -250,7 +250,7 @@ class ParcelService(
     } ?: Outcome.Refused(OpError.REQUEST_REFUSED)
 
     if (confirm && forwarded is Outcome.Quoted) {
-      world.takeFromLive(customer.liveEntityId, ReservedItem.stack(coinId, forwarded.quote.fee.toInt(), weight = 0))
+      liveBags.take(customer.liveEntityId, ReservedItem.stack(coinId, forwarded.quote.fee.toInt(), weight = 0))
       world.read { reserve.charge(-forwarded.quote.fee.toDouble(), CoinSource.FREIGHT) }
     }
 

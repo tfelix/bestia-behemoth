@@ -4,7 +4,7 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.item.ecs.Inventory
-import net.bestia.zone.item.ecs.grantToLive
+import net.bestia.zone.item.ecs.LiveInventoryMirror
 import net.bestia.zone.persistence.AsyncJobExecutor
 import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component
@@ -25,6 +25,7 @@ class ItemHandover(
   private val asyncJobExecutor: AsyncJobExecutor,
   private val worldView: WorldView,
   private val witnesses: List<HandoverWitness> = emptyList(),
+  private val liveBags: LiveInventoryMirror = LiveInventoryMirror(worldView),
 ) {
 
   /** @return false when nothing moved: the giver does not hold that much, or the move could not be queued */
@@ -69,7 +70,7 @@ class ItemHandover(
       return
     }
 
-    worldView.grantToLive(to.entityId, listOf(moved))
+    liveBags.grant(to.entityId, listOf(moved))
     witnesses.forEach { it.handedOver(masterId, from.holder, to.holder, taken.itemId, taken.amount) }
   }
 

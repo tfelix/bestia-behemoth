@@ -6,12 +6,8 @@ import net.bestia.zone.item.container.ReservedItem
 import net.bestia.zone.item.persistence.ItemContainer
 import net.bestia.zone.item.stat.ItemStatCatalog
 import net.bestia.zone.util.EntityId
+import org.springframework.stereotype.Component
 import java.time.Instant
-
-// Goods that changed hands in the database are mirrored into the live inventory afterwards. The database
-// moves first, so a crash between the two loses nothing: the next login reads the truth.
-
-private val LOG = KotlinLogging.logger { }
 
 /** The live bag that shows what this container holds. Reads its lazy slots, so call it outside the world scope. */
 fun ItemContainer.toLiveInventory(itemStats: ItemStatCatalog, now: Instant = Instant.now()): Inventory {
@@ -39,32 +35,48 @@ fun ItemContainer.toLiveInventory(itemStats: ItemStatCatalog, now: Instant = Ins
   )
 }
 
-/** An entity without a live inventory is offline or despawning; it gets [items] with its next login. */
-fun WorldView.grantToLive(entityId: EntityId, items: List<ReservedItem>) {
-  modify(entityId) { id ->
-    val inventory = get(id, Inventory::class)
+/**
+ * Shows in a live bag what already changed hands in the database. The database moves first, so a crash between
+ * the two loses nothing: the next login reads the truth.
+ *
+ * One bean, so that a later slice can send a patch to the node that simulates the bag's owner.
+ */
+@Component
+class LiveInventoryMirror(
+  private val world: WorldView,
+) {
 
-    if (inventory == null) {
-      LOG.debug { "Entity $entityId has no live inventory to receive ${items.size} item(s)" }
-      return@modify
-    }
+  /** An entity without a live inventory is offline or despawning; it gets [items] with its next login. */
+  fun grant(entityId: EntityId, items: List<ReservedItem>) {
+    world.modify(entityId) { id ->
+      val inventory = get(id, Inventory::class)
 
-    items.forEach { inventory.addItem(it.toLiveItem()) }
-  }
-}
-
-/** @return false when the live inventory does not hold what the database just gave up */
-fun WorldView.takeFromLive(entityId: EntityId, item: ReservedItem): Boolean {
-  return modify(entityId) { id ->
-    val inventory = get(id, Inventory::class) ?: return@modify false
-
-    val held = when {
-      item.uniqueId != 0L -> inventory.byPlayerItemId(item.uniqueId)
-      else -> inventory.getItems().firstOrNull {
-        it.itemId == item.itemId && it.isStackable && it.provenance == item.provenance
+      if (inventory == null) {
+        LOG.debug { "Entity $entityId has no live inventory to receive ${items.size} item(s)" }
+        return@modify
       }
-    }
 
-    held != null && inventory.take(held.playerItemId, item.amount)
-  } ?: false
+      items.forEach { inventory.addItem(it.toLiveItem()) }
+    }
+  }
+
+  /** @return false when the live inventory does not hold what the database just gave up */
+  fun take(entityId: EntityId, item: ReservedItem): Boolean {
+    return world.modify(entityId) { id ->
+      val inventory = get(id, Inventory::class) ?: return@modify false
+
+      val held = when {
+        item.uniqueId != 0L -> inventory.byPlayerItemId(item.uniqueId)
+        else -> inventory.getItems().firstOrNull {
+          it.itemId == item.itemId && it.isStackable && it.provenance == item.provenance
+        }
+      }
+
+      held != null && inventory.take(held.playerItemId, item.amount)
+    } ?: false
+  }
+
+  private companion object {
+    val LOG = KotlinLogging.logger { }
+  }
 }

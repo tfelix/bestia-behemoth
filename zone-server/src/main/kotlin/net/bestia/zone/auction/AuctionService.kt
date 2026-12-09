@@ -18,8 +18,7 @@ import net.bestia.zone.item.ecs.Equipment
 import net.bestia.zone.item.ecs.Inventory
 import net.bestia.zone.item.ecs.ItemOwner
 import net.bestia.zone.item.ecs.ItemTemplateRegistry
-import net.bestia.zone.item.ecs.grantToLive
-import net.bestia.zone.item.ecs.takeFromLive
+import net.bestia.zone.item.ecs.LiveInventoryMirror
 import net.bestia.zone.item.persistence.Item
 import net.bestia.zone.item.persistence.ItemContainer
 import net.bestia.zone.item.persistence.ItemRepository
@@ -68,6 +67,7 @@ class AuctionService(
   private val clock: Clock = Clock.systemUTC(),
   private val basicSkill: BasicSkillGate? = null,
   private val leases: JobLeases = JobLeases.ALL_HELD,
+  private val liveBags: LiveInventoryMirror = LiveInventoryMirror(world),
 ) {
 
   fun list(visit: Visit, playerItemId: Long, amount: Int, terms: ListingTerms) {
@@ -109,10 +109,10 @@ class AuctionService(
     }
 
     // Past the commit. A live inventory that disagrees is corrected by the next login; the database decided.
-    if (!world.takeFromLive(actor.entityId, listed.goods)) {
+    if (!liveBags.take(actor.entityId, listed.goods)) {
       LOG.warn { "Master $masterId listed item ${held.itemId} that its live inventory does not hold" }
     }
-    world.takeFromLive(actor.entityId, ReservedItem.stack(coinId, fee.toInt(), weight = 0))
+    liveBags.take(actor.entityId, ReservedItem.stack(coinId, fee.toInt(), weight = 0))
     val toReserve = fee - AuctionFees.tillShare(ownerFee)
     world.read { reserve.charge(-toReserve.toDouble(), CoinSource.AUCTION_FEE) }
 
@@ -133,8 +133,8 @@ class AuctionService(
       return visit.deny((bought as? Refused)?.code ?: OpError.REQUEST_REFUSED)
     }
 
-    world.grantToLive(buyer.entityId, bought.handedOver)
-    world.takeFromLive(buyer.entityId, ReservedItem.stack(coinId, bought.price.toInt(), weight = 0))
+    liveBags.grant(buyer.entityId, bought.handedOver)
+    liveBags.take(buyer.entityId, ReservedItem.stack(coinId, bought.price.toInt(), weight = 0))
 
     val goods = bought.goods
     visit.send(AuctionPurchasedSMSG(listingId, goods.itemId, goods.amount, bought.waitingAt))
@@ -163,7 +163,7 @@ class AuctionService(
     }
     if (outcome !is Bought) return visit.deny((outcome as? Refused)?.code ?: OpError.REQUEST_REFUSED)
 
-    world.grantToLive(seller.entityId, outcome.handedOver)
+    liveBags.grant(seller.entityId, outcome.handedOver)
 
     search(visit, AuctionQuery(visit.houseEntityId, null, 0, 0, emptyList(), mine = true, page = 0))
   }
@@ -263,7 +263,7 @@ class AuctionService(
       return search(visit, AuctionQuery(visit.houseEntityId, null, 0, 0, emptyList(), mine = false, page = 0))
     }
 
-    world.takeFromLive(bidder.entityId, ReservedItem.stack(coinId, outcome.paid.toInt(), weight = 0))
+    liveBags.take(bidder.entityId, ReservedItem.stack(coinId, outcome.paid.toInt(), weight = 0))
     search(visit, AuctionQuery(visit.houseEntityId, null, 0, 0, emptyList(), mine = false, page = 0))
   }
 
