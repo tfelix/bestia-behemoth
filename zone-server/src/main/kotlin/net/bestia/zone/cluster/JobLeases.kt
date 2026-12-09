@@ -9,6 +9,12 @@ fun interface JobLeases {
     /** Deleting rows that are past their time. Any node can do it; two at once only waste the work. */
     const val HOUSEKEEPING = "housekeeping"
 
+    /**
+     * Acting on a date that has passed: an auction that ran out, a parcel that arrived, a posting past its
+     * deadline. Twice at once would pay out or send back twice.
+     */
+    const val DUE_DATES = "due-dates"
+
     /** For a job built by hand, outside a cluster. */
     val ALL_HELD = JobLeases { true }
   }
