@@ -45,9 +45,9 @@ fn the_set_has_unique_names_and_six_wellsprings() {
 #[test]
 fn two_bots_play_a_fair_match_that_equals_the_recorded_one() {
     let rules = rules();
-    let masters = fire_against_earth(&rules);
-    // Each master only ever holds the other one's root.
-    let roots = [masters[0].deck.root(), masters[1].deck.root()];
+    let mut masters = fire_against_earth(&rules);
+    // Each master only ever holds the other one's roots: one per deck order.
+    let mut roots = [vec![masters[0].deck.root()], vec![masters[1].deck.root()]];
 
     let mut state = start(&rules, [40, 40], Seat::First);
     let mut steps = Vec::new();
@@ -55,12 +55,21 @@ fn two_bots_play_a_fair_match_that_equals_the_recorded_one() {
         let seat = state.awaiting.seat();
         let master = &masters[seat as usize];
         let action = master.choose(&rules, &state);
-        if let Some((position, card)) = card_from_hand(&action) {
-            let reveal = master.deck.reveal(state.master(seat), position).unwrap();
+        if let Some((draw_number, card)) = card_from_hand(&action) {
+            let own_state = state.master(seat);
+            let reveal = master.deck.reveal(own_state, draw_number).unwrap();
+            let order = own_state.deck_place(draw_number).shuffle as usize;
             assert_eq!(reveal.card, card);
-            assert!(reveal.is_under(&roots[seat as usize], 40));
+            assert!(reveal.is_under(&roots[seat as usize][order], 40));
         }
         state = step(&rules, &state, seat, &action).unwrap();
+        // These decks only reshuffle for a mulligan. The opponent gives the fresh random value.
+        if state.master(seat).reshuffles.len() == roots[seat as usize].len() {
+            let link = masters[seat.other() as usize].chain.reveal_next().unwrap();
+            let owner = &mut masters[seat as usize];
+            owner.deck.reshuffle(state.master(seat), &link);
+            roots[seat as usize].push(owner.deck.root());
+        }
         steps.push(Step {
             seat,
             action,
@@ -68,7 +77,8 @@ fn two_bots_play_a_fair_match_that_equals_the_recorded_one() {
         });
         assert!(steps.len() < 5000, "the bots do not finish the match");
     }
-    for (master, root) in masters.iter().zip(&roots) {
+    let first_roots = roots.iter().map(|of_master| &of_master[0]);
+    for (master, root) in masters.iter().zip(first_roots) {
         let opponent_public = masters[master.seat.other() as usize].public;
         assert!(is_honest_shuffle(
             root,

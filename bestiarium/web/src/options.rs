@@ -14,6 +14,8 @@ pub struct Options {
     pub invokes: Vec<InvokeOption>,
     pub attackers: Vec<FieldId>,
     pub guards: Vec<GuardOrder>,
+    /// The master may still take a new start hand.
+    pub mulligan: bool,
     /// Nothing but a pass is possible, so the page may pass for the master.
     pub only_pass: bool,
 }
@@ -113,6 +115,7 @@ pub fn options(rules: &RuleSet, state: &GameState, seat: Seat, hand: &[(u32, Car
         invokes,
         attackers,
         guards,
+        mulligan: legal(state, Action::Mulligan),
         only_pass,
     }
 }

@@ -327,6 +327,8 @@ impl Session {
             Message::DeckRoot { .. } => "commits to the order of the shuffled deck".into(),
             Message::Close { .. } => "opens the secret and the deck list".into(),
             Message::Move { action, .. } => match action {
+                Action::Keep => "keeps the start hand".into(),
+                Action::Mulligan => "shuffles the start hand back and draws one card fewer".into(),
                 Action::Pass => "passes".into(),
                 Action::Concede => "concedes".into(),
                 Action::Channel { source } => format!("channels {}", on_field(*source)),

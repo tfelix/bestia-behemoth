@@ -86,7 +86,7 @@ function idleAction() {
   return null;
 }
 
-/** "initiative", "attackers", "guards" or "discard" when the game waits for the human, else null. */
+/** "mulligan", "initiative", "attackers", "guards" or "discard" when the game waits for the human, else null. */
 function awaitingHuman() {
   if (view.result) return null;
   const [kind, seat] = Object.entries(view.state.awaiting)[0];
@@ -293,6 +293,10 @@ function renderPrompt() {
     text = `Choose a target for ${cards.get(choice.invoke.card).name}.`;
     if (isTarget(null)) buttons.push(button("Without target", () => clickTarget(null)));
     buttons.push(button("Cancel", () => ((choice.invoke = null), render())));
+  } else if (awaiting === "mulligan") {
+    text = "This is your start hand. Keep it, or shuffle it back and draw one card fewer.";
+    buttons.push(button("Keep", () => act("keep"), true));
+    if (view.options.mulligan) buttons.push(button("Mulligan", () => act("mulligan")));
   } else if (awaiting === "initiative") {
     text = chain.length ? "A spell is on the chain. Answer with a Quick, or let it happen." : "Play cards, or pass.";
     buttons.push(button(chain.length ? "Let it happen" : "Pass", () => act("pass"), true));
