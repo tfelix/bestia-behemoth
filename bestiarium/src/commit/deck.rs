@@ -25,11 +25,11 @@ impl ShuffledDeck {
     pub fn shuffle(
         deck_list: &[CardId],
         secret: &Digest,
-        opponent_public: &Digest,
+        opponent_value: &Digest,
         beacon: &[u8],
         shuffle_number: u32,
     ) -> Self {
-        let seed = shuffle_seed(secret, opponent_public, beacon, shuffle_number);
+        let seed = shuffle_seed(secret, opponent_value, beacon, shuffle_number);
         let order = shuffle(deck_list, &seed);
         let salts = (0..order.len() as u32)
             .map(|position| {
@@ -48,6 +48,10 @@ impl ShuffledDeck {
 
     pub fn root(&self) -> Digest {
         merkle::root(&self.leaves())
+    }
+
+    pub fn order(&self) -> &[CardId] {
+        &self.order
     }
 
     pub fn card_at(&self, position: u32) -> Option<CardId> {
@@ -85,14 +89,14 @@ pub fn is_honest_shuffle(
     committed_root: &Digest,
     deck_list: &[CardId],
     revealed_secret: &Digest,
-    opponent_public: &Digest,
+    opponent_value: &Digest,
     beacon: &[u8],
     shuffle_number: u32,
 ) -> bool {
     let rebuilt = ShuffledDeck::shuffle(
         deck_list,
         revealed_secret,
-        opponent_public,
+        opponent_value,
         beacon,
         shuffle_number,
     );
