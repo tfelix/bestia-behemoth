@@ -1,0 +1,355 @@
+//! One match of the human master against the simple opponent. Both sides live in this module,
+//! and still every message goes through the signed log, as it would between two machines.
+
+use crate::options::options;
+use bestiarium::action::{Action, Illegal};
+use bestiarium::bot;
+use bestiarium::card::{CardId, CardKind};
+use bestiarium::commit::{Digest, ShuffledDeck, commitment, deck_list_commitment, seal};
+use bestiarium::element::Element;
+use bestiarium::kernel::step;
+use bestiarium::rules::RuleSet;
+use bestiarium::state::{GameState, Seat, Target};
+use bestiarium::transcript::{Bytes, MasterKey, MatchLog, MatchSetup, Message, judge};
+use serde_json::{Value, json};
+use std::sync::OnceLock;
+
+const RULES_JSON: &[u8] = include_bytes!("../../rules/first-hunt.json");
+const HUMAN: Seat = Seat::First;
+const BOT: Seat = Seat::Second;
+const SEATS: [Seat; 2] = [Seat::First, Seat::Second];
+const WELLSPRINGS_PER_DECK: usize = 16;
+const DIFFERENT_CARDS_PER_DECK: usize = 6;
+
+fn rules() -> &'static RuleSet {
+    static RULES: OnceLock<RuleSet> = OnceLock::new();
+    RULES.get_or_init(|| RuleSet::from_json(RULES_JSON).expect("the built-in rules are valid"))
+}
+
+pub fn rules_json() -> Value {
+    let cards: Value = serde_json::from_slice(RULES_JSON).expect("the built-in rules are JSON");
+    json!({ "hash": Bytes(rules().hash()), "rules": cards })
+}
+
+struct Side {
+    key: MasterKey,
+    secret: Digest,
+    public: Digest,
+    deck_salt: Digest,
+    deck_list: Vec<CardId>,
+    deck: ShuffledDeck,
+}
+
+pub struct Session {
+    setup: MatchSetup,
+    beacon: Digest,
+    log: MatchLog<'static>,
+    sides: [Side; 2],
+    /// What happened since the page last got a view.
+    events: Vec<Value>,
+    verdict: Option<String>,
+}
+
+impl Session {
+    /// All secrets follow from `seed`, which the page takes from the browser's random source.
+    /// The beacon does too: a real match waits for a public beacon round instead.
+    pub fn new(seed: &str, deck_elements: [Element; 2]) -> Session {
+        let root_secret = commitment(seed.as_bytes(), &[0; 32]);
+        let derive = |label: &str| commitment(label.as_bytes(), &root_secret);
+        let beacon = derive("beacon");
+
+        let publics = [derive("public/first"), derive("public/second")];
+        let sides = SEATS.map(|seat| {
+            let own = seat as usize;
+            let secret = derive(&format!("secret/{own}"));
+            let deck_list = mono_deck(deck_elements[own]);
+            let opponent_public = &publics[seat.other() as usize];
+            Side {
+                key: MasterKey::from_seed(&derive(&format!("key/{own}"))),
+                secret,
+                public: publics[own],
+                deck_salt: derive(&format!("deck-salt/{own}")),
+                deck: ShuffledDeck::shuffle(&deck_list, &secret, opponent_public, &beacon, 0),
+                deck_list,
+            }
+        });
+        let setup = MatchSetup {
+            rules_hash: Bytes(rules().hash()),
+            first_key: sides[0].key.public(),
+            second_key: sides[1].key.public(),
+            deck_sizes: [
+                sides[0].deck_list.len() as u32,
+                sides[1].deck_list.len() as u32,
+            ],
+            starts: if beacon[0] % 2 == 0 {
+                Seat::First
+            } else {
+                Seat::Second
+            },
+            beacon_round: 0,
+        };
+        let log = MatchLog::new(rules(), setup.clone(), &beacon);
+        let mut session = Session {
+            setup,
+            beacon,
+            log,
+            sides,
+            events: Vec::new(),
+            verdict: None,
+        };
+        session.open();
+        session.let_the_bot_play();
+        session
+    }
+
+    fn open(&mut self) {
+        for seat in SEATS {
+            let side = &self.sides[seat as usize];
+            let commit = Message::Commit {
+                deck_list: Bytes(deck_list_commitment(&side.deck_list, &side.deck_salt)),
+                secret: Bytes(seal(&side.secret)),
+                public_value: Bytes(seal(&side.public)),
+            };
+            self.send(seat, commit);
+        }
+        for seat in SEATS {
+            let value = Bytes(self.sides[seat as usize].public);
+            self.send(seat, Message::RevealPublic { value });
+        }
+        for seat in SEATS {
+            let root = Bytes(self.sides[seat as usize].deck.root());
+            self.send(seat, Message::DeckRoot { root });
+        }
+    }
+
+    pub fn act(&mut self, action: Action) -> Value {
+        if self.log.awaited() != Some(HUMAN) || self.state().outcome.is_some() {
+            return json!({ "error": "it is not your move" });
+        }
+        if let Err(illegal) = self.play(HUMAN, action) {
+            return json!({ "error": format!("{illegal:?}") });
+        }
+        self.let_the_bot_play();
+        self.view()
+    }
+
+    pub fn view(&mut self) -> Value {
+        let hand = self.hand(HUMAN);
+        json!({
+            "state": self.state(),
+            "hand": hand.iter().map(|&(position, card)| json!({ "position": position, "card": card })).collect::<Vec<_>>(),
+            "options": options(rules(), self.state(), HUMAN, &hand),
+            "human": HUMAN,
+            "events": std::mem::take(&mut self.events),
+            "log_length": self.log.entries().len(),
+            "verdict": self.verdict,
+        })
+    }
+
+    fn let_the_bot_play(&mut self) {
+        while self.state().outcome.is_none() && self.log.awaited() == Some(BOT) {
+            let action = bot::choose(rules(), self.state(), BOT, &self.hand(BOT));
+            self.play(BOT, action)
+                .expect("the bot only takes legal actions");
+        }
+        if self.state().outcome.is_some() && self.verdict.is_none() {
+            self.close();
+        }
+    }
+
+    /// Both masters open their secrets, then the referee reads the whole log.
+    fn close(&mut self) {
+        for seat in SEATS {
+            let side = &self.sides[seat as usize];
+            let close = Message::Close {
+                secret: Bytes(side.secret),
+                deck_list: side.deck_list.clone(),
+                deck_salt: Bytes(side.deck_salt),
+            };
+            self.send(seat, close);
+        }
+        let judgement = judge(rules(), &self.setup, &self.beacon, self.log.entries());
+        self.verdict = Some(format!("{judgement:?}"));
+    }
+
+    /// Takes `action` for `seat`. An invoke first channels wellsprings until the card is paid.
+    fn play(&mut self, seat: Seat, action: Action) -> Result<(), Illegal> {
+        while step(rules(), self.state(), seat, &action) == Err(Illegal::CannotPay) {
+            let Some(source) = self.wellspring_to_pay(seat, &action) else {
+                break;
+            };
+            self.send(
+                seat,
+                Message::Move {
+                    action: Action::Channel { source },
+                    reveal: None,
+                },
+            );
+        }
+        step(rules(), self.state(), seat, &action)?;
+        let deck = &self.sides[seat as usize].deck;
+        let reveal = match action {
+            Action::PlayWellspring { position, .. }
+            | Action::Invoke { position, .. }
+            | Action::Discard { position, .. } => deck.reveal(position),
+            _ => None,
+        };
+        self.send(seat, Message::Move { action, reveal });
+        Ok(())
+    }
+
+    /// A ready wellspring of `seat`, one of the card's own elements before any other.
+    fn wellspring_to_pay(&self, seat: Seat, action: &Action) -> Option<bestiarium::state::FieldId> {
+        let Action::Invoke { card, .. } = action else {
+            return None;
+        };
+        let cost = &rules().card(*card)?.cost;
+        let ready = self.state().field.iter().filter_map(|(&id, on_field)| {
+            match rules().card(on_field.card)?.kind {
+                CardKind::Wellspring { element }
+                    if on_field.master == seat && !on_field.exhausted =>
+                {
+                    Some((id, element))
+                }
+                _ => None,
+            }
+        });
+        ready
+            .max_by_key(|&(id, element)| (cost.amount(element) > 0, std::cmp::Reverse(id)))
+            .map(|(id, _)| id)
+    }
+
+    fn send(&mut self, seat: Seat, message: Message) {
+        let text = self.describe(&message);
+        let entry = self.log.sign(&self.sides[seat as usize].key, seat, message);
+        let hash = Bytes(entry.hash());
+        self.log
+            .append(entry)
+            .expect("this module only sends messages it has checked");
+        self.events
+            .push(json!({ "seat": seat, "text": text, "hash": hash }));
+    }
+
+    fn state(&self) -> &GameState {
+        self.log.state()
+    }
+
+    fn hand(&self, seat: Seat) -> Vec<(u32, CardId)> {
+        let master = self.state().master(seat);
+        let deck = &self.sides[seat as usize].deck;
+        (0..master.drawn)
+            .filter(|position| !master.played_positions.contains(position))
+            .filter_map(|position| Some((position, deck.card_at(position)?)))
+            .collect()
+    }
+
+    fn describe(&self, message: &Message) -> String {
+        let name = |card: CardId| rules().card(card).map_or("?", |card| card.name.as_str());
+        let on_field = |id| {
+            self.state()
+                .field
+                .get(&id)
+                .map_or("?", |on_field| name(on_field.card))
+        };
+        let count = |n: usize, what: &str| match n {
+            0 => format!("does not {what}"),
+            1 => format!("{what}s with 1 Bestia"),
+            n => format!("{what}s with {n} Bestias"),
+        };
+        match message {
+            Message::Commit { .. } => "commits to a deck and two random values".into(),
+            Message::RevealPublic { .. } => "opens the public random value".into(),
+            Message::DeckRoot { .. } => "commits to the order of the shuffled deck".into(),
+            Message::Close { .. } => "opens the secret and the deck list".into(),
+            Message::Move { action, .. } => match action {
+                Action::Pass => "passes".into(),
+                Action::Concede => "concedes".into(),
+                Action::Channel { source } => format!("channels {}", on_field(*source)),
+                Action::PlayWellspring { card, .. } => format!("plays {}", name(*card)),
+                Action::Discard { card, .. } => format!("discards {}", name(*card)),
+                Action::Attack { attackers } => count(attackers.len(), "attack"),
+                Action::Guard { guards } => count(guards.len(), "guard"),
+                Action::Invoke { card, target, .. } => match target {
+                    None => format!("invokes {}", name(*card)),
+                    Some(Target::Master(HUMAN)) => format!("invokes {} at you", name(*card)),
+                    Some(Target::Master(_)) => format!("invokes {} at the opponent", name(*card)),
+                    Some(Target::Bestia(id)) => {
+                        format!("invokes {} at {}", name(*card), on_field(*id))
+                    }
+                    Some(Target::Spell(id)) => {
+                        let spell = self.state().chain.iter().find(|spell| spell.id == *id);
+                        format!(
+                            "invokes {} at {}",
+                            name(*card),
+                            spell.map_or("?", |s| name(s.card))
+                        )
+                    }
+                },
+            },
+        }
+    }
+}
+
+/// Sixteen wellsprings of `element` and four copies each of its six cheapest cards.
+fn mono_deck(element: Element) -> Vec<CardId> {
+    let is_wellspring =
+        |kind: &CardKind| matches!(kind, CardKind::Wellspring { element: e } if *e == element);
+    let wellspring = rules()
+        .cards()
+        .find(|card| is_wellspring(&card.kind))
+        .expect("each demo element has a wellspring");
+    let mut spells: Vec<_> = rules()
+        .cards()
+        .filter(|card| card.cost.amount(element) > 0)
+        .collect();
+    spells.sort_by_key(|card| (card.cost.total(), card.id));
+
+    let mut deck = vec![wellspring.id; WELLSPRINGS_PER_DECK];
+    for card in spells.iter().take(DIFFERENT_CARDS_PER_DECK) {
+        deck.extend([card.id; 4]);
+    }
+    deck
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_whole_game_ends_with_a_verdict_of_the_referee() {
+        let mut session = Session::new("a test seed", [Element::Fire, Element::Water]);
+        let mut view = session.view();
+        assert_eq!(
+            view["hand"].as_array().unwrap().len() as u32,
+            session.state().master(HUMAN).hand_size
+        );
+        for _ in 0..2000 {
+            if session.verdict.is_some() {
+                break;
+            }
+            let action = bot::choose(rules(), session.state(), HUMAN, &session.hand(HUMAN));
+            view = session.act(action);
+            assert!(view.get("error").is_none(), "{view}");
+        }
+        let verdict = view["verdict"].as_str().expect("the game ends");
+        assert!(verdict.starts_with("Ok(Finished("), "{verdict}");
+    }
+
+    #[test]
+    fn an_illegal_action_is_answered_with_an_error_and_changes_nothing() {
+        let mut session = Session::new("a test seed", [Element::Fire, Element::Water]);
+        session.view();
+        let entries = session.log.entries().len();
+        let answer = session.act(Action::Attack { attackers: vec![] });
+        assert!(answer.get("error").is_some());
+        assert_eq!(session.log.entries().len(), entries);
+    }
+
+    #[test]
+    fn every_demo_element_has_a_legal_deck() {
+        use Element::*;
+        for element in [Fire, Water, Earth, Wind, Holy, Shadow] {
+            assert!(rules().is_legal_deck(&mono_deck(element)), "{element:?}");
+        }
+    }
+}
