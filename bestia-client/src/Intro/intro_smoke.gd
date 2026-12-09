@@ -5,7 +5,8 @@ extends Node
 ## `--shot=<file.png>` also saves what the screen shows once the world has loaded, `<file>-overview.png` from above the
 ## whole map, `<file>-house.png` with the chest open, `<file>-doerthe.png` as Dörthe greets the player,
 ## `<file>-edge.png` at the foot of the cliff, `<file>-forest.png` by a felled tree, `<file>-doom.png` under the
-## broken sky, and `<file>-note.png` with Dörthe's note.
+## broken sky, `<file>-note.png` with Dörthe's note, `<file>-arena.png` in the arena's storm, `<file>-herald.png`
+## as the Herald speaks, and `<file>-asked.png` once the player has asked him for Dörthe.
 
 const _LOAD_TIMEOUT_SEC := 60.0
 const _WALK_SLACK_SEC := 2.0
@@ -26,9 +27,11 @@ const _BY_DOERTHE := Vector2i(168, 224)
 const _DOERTHE_ANSWERS := [1, 2, 4]
 ## West along the path, past where the way out of the home was closed until Dörthe asked for wood.
 const _PAST_THE_HOME_EXIT := Vector2i(130, 205)
-## IntroBags and IntroBags.RightHandSlot: the stone hatchet, and where it is held.
+## IntroBags and its slots: the stone hatchet in the right hand, the leather jerkin as armour.
 const _HATCHET_ITEM := 102
 const _RIGHT_HAND := 5
+const _JERKIN_ITEM := 103
+const _ARMOR := 2
 ## LocalZone.FirstLogEntityId: the first two logs a felled tree drops.
 const _FIRST_LOGS := [910000, 910001]
 const _FELLING_SEC := 5.0
@@ -42,6 +45,17 @@ const _INTO_THE_HOME := Vector2i(150, 205)
 ## The junction of the paths, then north of it, past where the way was closed until the note was read.
 const _AT_THE_JUNCTION := Vector2i(127, 205)
 const _NORTH_OF_THE_JUNCTION := Vector2i(127, 185)
+## In the arena, south of the stone circle, where the storm strikes.
+const _IN_THE_ARENA := Vector2i(127, 150)
+## The circle's middle: the walk stops at the summoning ring, about 13 tiles short of it.
+const _CIRCLE_MIDDLE := Vector2i(127, 103)
+const _AT_THE_RING := Vector2i(127, 116)
+const _AT_THE_RING_STRAY := 2
+## IntroStory.RiftToHeraldSeconds + HeraldToSpeechSeconds, and a little.
+const _UNTIL_THE_HERALD_SPEAKS_SEC := 4.0
+## IntroHerald: who he is, then where Dörthe is.
+const _HERALD_ANSWERS := [11, 12]
+const _HERALD := 900010
 ## In the home, west of the house.
 const _OPEN_TILE := Vector2i(180, 210)
 ## In the cliff north of the home.
@@ -97,6 +111,17 @@ func _run() -> void:
 	await _walk_to(_INTO_THE_HOME, _INTO_THE_HOME)
 	await _walk_to(_AT_THE_JUNCTION, _AT_THE_JUNCTION)
 	await _walk_to(_NORTH_OF_THE_JUNCTION, _NORTH_OF_THE_JUNCTION)
+	await _walk_to(_IN_THE_ARENA, _IN_THE_ARENA)
+	await _settle(4.0)
+	await _close_dialogs()
+	_tidy_the_screen()
+	await _save_shot(shot.get_basename() + "-arena.png" if not shot.is_empty() else "")
+	await _walk_to(_CIRCLE_MIDDLE, _AT_THE_RING, _AT_THE_RING_STRAY)
+	await _settle(_UNTIL_THE_HERALD_SPEAKS_SEC)
+	await _save_shot(shot.get_basename() + "-herald.png" if not shot.is_empty() else "")
+	await _answer_the_herald()
+	await _settle(0.6)
+	await _save_shot(shot.get_basename() + "-asked.png" if not shot.is_empty() else "")
 	await _leave_through_the_escape_menu()
 	_finish()
 
@@ -146,6 +171,7 @@ func _chop_firewood(shot: String) -> void:
 	var beside := Vector2i(floori(tree.x) + 1, floori(tree.z))
 	await _walk_to(beside, beside)
 	ConnectionManager.equip_item(_HATCHET_ITEM, _RIGHT_HAND)
+	ConnectionManager.equip_item(_JERKIN_ITEM, _ARMOR)
 	await _settle(0.3)
 	ConnectionManager.send_attack_entity(tree_id)
 	await _settle(_FELLING_SEC)
@@ -158,6 +184,31 @@ func _chop_firewood(shot: String) -> void:
 		ConnectionManager.loot_item(log_id)
 	await _settle(0.5)
 	print("[smoke] felled the tree and picked up two logs")
+
+
+## Answers the Herald in the dialog window until the player asks for Dörthe, which begins the fight.
+func _answer_the_herald() -> void:
+	var herald := EntityManager.get_instance().get_entity(_HERALD)
+	if herald == null:
+		_fail("the Herald never stepped out of the rift")
+		return
+	print("[smoke] the Herald stands at %s" % herald.global_position)
+
+	for topic: int in _HERALD_ANSWERS:
+		if not DialogManager.is_showing():
+			_fail("the Herald stopped talking before answer %d" % topic)
+			return
+		_dialog()._on_option_pressed(topic)
+		await _settle(0.4)
+	print("[smoke] asked the Herald for Dörthe")
+
+
+## Closes the bag and the note, as a player would before looking around.
+func _tidy_the_screen() -> void:
+	for window_name: String in ["InventoryWin", "ReadableSheet"]:
+		var window: Control = get_tree().current_scene.find_child(window_name, true, false)
+		if window != null:
+			window.visible = false
 
 
 ## Clicks away every thought still on screen or waiting, as the player would.

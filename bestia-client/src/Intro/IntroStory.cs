@@ -7,6 +7,9 @@ namespace BestiaBehemothClient.Intro
   /// <summary>A line of tiles the story keeps the master from crossing until it is ready, and what they think then.</summary>
   public sealed record IntroGate(string Name, TileRect Tiles, string ThoughtKey);
 
+  /// <summary>An effect with no server message, for the intro scene to play; some land on a tile.</summary>
+  public sealed record IntroCue(string Name, (int X, int Y)? Tile = null);
+
   /// <summary>What the story can make happen; the local zone puts it on the wire or hands it to the intro scene.</summary>
   public interface IIntroStage
   {
@@ -28,6 +31,22 @@ namespace BestiaBehemothClient.Intro
     void TakeDoertheAway();
 
     void ShowNote();
+
+    /// <summary>An effect that lands on a tile: a bolt of lightning, or a fireball.</summary>
+    void CueAt(string name, (int X, int Y) tile);
+
+    /// <summary>Sets the ground alight within <paramref name="radius"/> tiles of <paramref name="tile"/>.</summary>
+    void Ignite((int X, int Y) tile, int radius);
+
+    /// <summary>The doom grows: the sky darkens further over the arena.</summary>
+    void DeepenTheDoom();
+
+    /// <summary>The master stops and stays where they stand.</summary>
+    void HoldMaster();
+
+    void OpenRifts();
+
+    void SummonHerald();
   }
 
   /// <summary>
@@ -40,6 +59,10 @@ namespace BestiaBehemothClient.Intro
       public const string WakeUp = "wake_up";
       public const string Quake = "quake";
       public const string Scream = "scream";
+      public const string Lightning = "lightning";
+      public const string Fireball = "fireball";
+      public const string RiftOpens = "rift_opens";
+      public const string FightBegins = "fight_begins";
     }
 
     /// <summary>Across the path west, a few tiles out of the home.</summary>
@@ -62,6 +85,21 @@ namespace BestiaBehemothClient.Intro
     private const double ScreamDelaySeconds = 1.2;
     private const double AlarmThoughtDelaySeconds = 2.0;
     private const double AfterHerThoughtDelaySeconds = 1.0;
+
+    /// <summary>The arena's storm: something strikes this often, near the master but never on them.</summary>
+    private const double MinStrikeGapSeconds = 1.2;
+    private const double MaxStrikeGapSeconds = 2.4;
+    private const int StrikeMinTiles = 5;
+    private const int StrikeMaxTiles = 13;
+
+    /// <summary>How long a fireball falls before it lands and the grass catches.</summary>
+    public const double FireballFallSeconds = 0.9;
+
+    /// <summary>The master stops on reaching the summoning ring.</summary>
+    public const double CircleStopRadius = IntroLayout.SummoningRingRadius + 1.0;
+
+    public const double RiftToHeraldSeconds = 2.0;
+    public const double HeraldToSpeechSeconds = 1.5;
 
     /// <summary>One thought per gate in this time, however often the player clicks into it.</summary>
     private const double GateThoughtPauseSeconds = 6.0;
@@ -86,7 +124,16 @@ namespace BestiaBehemothClient.Intro
 
     public bool WorldIsBreaking { get; private set; }
 
+    public bool FightHasBegun { get; private set; }
+
     private bool _noteRead;
+    private bool _inTheArena;
+    private bool _atTheCircle;
+    private bool _heraldHasCome;
+    private double _untilStrike;
+    private int _strikes;
+    private (long X, long Y) _masterTile;
+    private readonly Random _random = new(13);
 
     public IntroStory(IIntroStage stage)
     {
@@ -96,6 +143,7 @@ namespace BestiaBehemothClient.Intro
     public void Tick(double deltaSeconds)
     {
       _now += deltaSeconds;
+      StrikeWhenDue(deltaSeconds);
 
       var due = _scheduled.FindAll(s => s.Due <= _now);
       _scheduled.RemoveAll(s => s.Due <= _now);
@@ -174,6 +222,12 @@ namespace BestiaBehemothClient.Intro
 
     public void OnAnswer(ulong entityId, int topicId)
     {
+      if (entityId == IntroHerald.EntityId)
+      {
+        OnAnswerToHerald(topicId);
+        return;
+      }
+
       if (entityId != IntroDoerthe.EntityId)
       {
         return;
@@ -241,6 +295,120 @@ namespace BestiaBehemothClient.Intro
       _noteRead = true;
       Open(ArenaPath);
       After(AfterHerThoughtDelaySeconds, () => _stage.Think("INTRO_THOUGHT_AFTER_HER"));
+    }
+
+    /// <summary>Where the master stands now; the arena's storm and the stop at the circle go by it.</summary>
+    public void OnMasterMoved((long X, long Y) tile)
+    {
+      _masterTile = tile;
+      if (!_noteRead)
+      {
+        return;
+      }
+
+      if (!_inTheArena && L.Arena.Contains(tile.X, tile.Y))
+      {
+        _inTheArena = true;
+        _untilStrike = MinStrikeGapSeconds;
+        _stage.DeepenTheDoom();
+      }
+
+      if (_inTheArena && !_atTheCircle && L.DistanceToCircleCentre(tile.X, tile.Y) <= CircleStopRadius)
+      {
+        ReachTheCircle();
+      }
+    }
+
+    /// <summary>Lightning and fireballs fall around the master on the way to the circle, and the grass burns.</summary>
+    private void StrikeWhenDue(double deltaSeconds)
+    {
+      if (!_inTheArena || _heraldHasCome)
+      {
+        return;
+      }
+
+      _untilStrike -= deltaSeconds;
+      if (_untilStrike > 0)
+      {
+        return;
+      }
+
+      _untilStrike = MinStrikeGapSeconds + _random.NextDouble() * (MaxStrikeGapSeconds - MinStrikeGapSeconds);
+      var target = StrikeTarget();
+      if (target == null)
+      {
+        return;
+      }
+
+      var tile = target.Value;
+      if (_strikes++ % 2 == 0)
+      {
+        _stage.CueAt(Cues.Lightning, tile);
+        _stage.Ignite(tile, 0);
+      }
+      else
+      {
+        _stage.CueAt(Cues.Fireball, tile);
+        After(FireballFallSeconds, () => _stage.Ignite(tile, 1));
+      }
+    }
+
+    /// <summary>Open arena ground a few tiles from the master, or null if a few tries find none.</summary>
+    private (int X, int Y)? StrikeTarget()
+    {
+      for (var attempt = 0; attempt < 12; attempt++)
+      {
+        var angle = _random.NextDouble() * 2 * Math.PI;
+        var distance = StrikeMinTiles + _random.NextDouble() * (StrikeMaxTiles - StrikeMinTiles);
+        var x = (int)Math.Round(_masterTile.X + Math.Cos(angle) * distance);
+        var y = (int)Math.Round(_masterTile.Y + Math.Sin(angle) * distance);
+        if (L.Arena.Contains(x, y) && L.IsOpen(x, y))
+        {
+          return (x, y);
+        }
+      }
+
+      return null;
+    }
+
+    /// <summary>At the summoning ring the master stops, the rifts tear open, and the Herald steps out to speak.</summary>
+    private void ReachTheCircle()
+    {
+      _atTheCircle = true;
+      _stage.HoldMaster();
+      _stage.Cue(Cues.Quake);
+      _stage.Cue(Cues.RiftOpens);
+      _stage.OpenRifts();
+      After(RiftToHeraldSeconds, () =>
+      {
+        _heraldHasCome = true;
+        _stage.SummonHerald();
+      });
+      After(RiftToHeraldSeconds + HeraldToSpeechSeconds, () => Herald(IntroHerald.Greeting));
+    }
+
+    private void OnAnswerToHerald(int topicId)
+    {
+      if (topicId == IntroHerald.WhereIsDoertheTopic && !FightHasBegun)
+      {
+        FightHasBegun = true;
+        _stage.Cue(Cues.FightBegins);
+      }
+
+      var next = IntroHerald.After(topicId);
+      if (next != null)
+      {
+        Herald(next);
+      }
+    }
+
+    private void Herald(IntroTalk talk)
+    {
+      _stage.Say(IntroHerald.EntityId, IntroHerald.Name, talk);
+      if (talk.Voice != null)
+      {
+        _stage.Cue(talk.Voice);
+      }
     }
 
     private void Doerthe(IntroTalk talk) => _stage.Say(IntroDoerthe.EntityId, IntroDoerthe.Name, talk);
