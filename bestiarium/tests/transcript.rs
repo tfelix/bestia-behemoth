@@ -1,14 +1,14 @@
 mod support;
 
 use bestiarium::action::{Action, Illegal};
-use bestiarium::commit::{ShuffledDeck, deck_list_commitment, seal};
+use bestiarium::commit::{deck_list_commitment, seal};
 use bestiarium::rules::RuleSet;
 use bestiarium::state::{Outcome, Seat};
 use bestiarium::transcript::{
-    Bytes, Entry, Fault, Judgement, MasterKey, MatchLog, MatchSetup, Message, NotEvidence,
-    Rejected, judge,
+    Bytes, Entry, Expected, Fault, Judgement, MasterKey, MatchLog, MatchSetup, Message,
+    NotEvidence, PrivateDeck, Rejected, judge,
 };
-use support::bot::{BEACON, Master, card_from_hand, fire_against_earth, first_hunt};
+use support::bot::{BEACON, Master, SEASON_DECK, card_from_hand, fire_against_earth, first_hunt};
 
 const DECK_SALT: [u8; 32] = [42; 32];
 /// Entries of the three opening stages, two per stage.
@@ -45,6 +45,13 @@ impl<'a> Duel<'a> {
         }
     }
 
+    /// The second master plays a deck that shuffles its grave back in.
+    fn with_reshuffles(rules: &'a RuleSet) -> Self {
+        let mut duel = Duel::new(rules);
+        duel.masters[1] = Master::new(rules, Seat::Second, "Old Grove", SEASON_DECK);
+        duel
+    }
+
     fn master(&self, seat: Seat) -> &Master {
         &self.masters[seat as usize]
     }
@@ -60,6 +67,7 @@ impl<'a> Duel<'a> {
             deck_list: Bytes(deck_list_commitment(&master.deck_list, &DECK_SALT)),
             secret: Bytes(seal(&master.secret)),
             public_value: Bytes(seal(&master.public)),
+            chain_end: Bytes(master.chain.end()),
         }
     }
 
@@ -89,15 +97,59 @@ impl<'a> Duel<'a> {
     fn bot_move(&self, seat: Seat) -> Message {
         let master = self.master(seat);
         let action = master.choose(self.rules, self.log.state());
-        let reveal =
-            card_from_hand(&action).map(|(position, _)| master.deck.reveal(position).unwrap());
+        let own_state = self.log.state().master(seat);
+        let reveal = card_from_hand(&action)
+            .map(|(draw_number, _)| master.deck.reveal(own_state, draw_number).unwrap());
         Message::Move { action, reveal }
+    }
+
+    /// The message the awaited master owes: a move, or its part of a reshuffle.
+    fn next_message(&mut self, seat: Seat) -> Message {
+        match self.log.expected().unwrap() {
+            Expected::Move => self.bot_move(seat),
+            Expected::ChainLink => {
+                let link = self.masters[seat as usize].chain.reveal_next().unwrap();
+                self.masters[seat.other() as usize].latest_link = Some(link);
+                Message::ChainLink { value: Bytes(link) }
+            }
+            Expected::DeckRoot => {
+                let own_state = self.log.state().master(seat).clone();
+                let master = &mut self.masters[seat as usize];
+                let link = master.latest_link.take().unwrap();
+                master.deck.reshuffle(&own_state, &link);
+                Message::DeckRoot {
+                    root: Bytes(master.deck.root()),
+                }
+            }
+            other => panic!("{other:?} is not part of the play"),
+        }
     }
 
     fn play_out(&mut self) {
         while self.log.state().outcome.is_none() {
-            let seat = self.log.awaited().unwrap();
-            self.send(seat, self.bot_move(seat)).unwrap();
+            self.play_one();
+        }
+    }
+
+    fn play_one(&mut self) {
+        let seat = self.log.awaited().unwrap();
+        let message = self.next_message(seat);
+        self.send(seat, message).unwrap();
+    }
+
+    fn play_until(&mut self, expected: Expected) {
+        while self.log.expected() != Some(expected) {
+            assert!(
+                self.log.state().outcome.is_none(),
+                "the match ended before {expected:?}"
+            );
+            self.play_one();
+        }
+    }
+
+    fn close(&mut self) {
+        for seat in [Seat::First, Seat::Second] {
+            self.send(seat, self.close_message(seat)).unwrap();
         }
     }
 
@@ -318,7 +370,7 @@ fn a_deck_order_that_is_not_the_shuffle_is_found_when_the_secret_is_opened() {
     let mut duel = Duel::new(&rules);
     let cheat = &mut duel.masters[0];
     // The cheat commits to the order of another shuffle. Every card it plays is still proven.
-    cheat.deck = ShuffledDeck::shuffle(&cheat.deck_list, &cheat.secret, &[12; 32], BEACON, 1);
+    cheat.deck = PrivateDeck::new(&cheat.deck_list, &cheat.secret, &[99; 32], BEACON);
     duel.open();
     duel.play_out();
     assert_eq!(
@@ -391,4 +443,118 @@ fn nothing_is_added_after_the_match_is_closed() {
         reveal: None,
     };
     assert_eq!(duel.send(Seat::First, pass), Err(Rejected::MatchIsOver));
+}
+
+#[test]
+fn a_match_with_reshuffles_is_judged_as_finished() {
+    let rules = first_hunt();
+    let mut duel = Duel::with_reshuffles(&rules);
+    duel.open();
+    duel.play_out();
+    duel.close();
+
+    let reshuffles = duel.log.state().master(Seat::Second).reshuffles.len();
+    assert!(reshuffles >= 2, "only {reshuffles} reshuffles");
+    assert!(matches!(
+        duel.judge(duel.log.entries()),
+        Ok(Judgement::Finished(_))
+    ));
+}
+
+#[test]
+fn a_reshuffle_waits_for_the_opponents_chain_link_and_then_for_the_new_root() {
+    let rules = first_hunt();
+    let mut duel = Duel::with_reshuffles(&rules);
+    duel.open();
+    duel.play_until(Expected::ChainLink);
+    assert_eq!(duel.log.awaited(), Some(Seat::First));
+
+    let pass = Message::Move {
+        action: Action::Pass,
+        reveal: None,
+    };
+    assert_eq!(
+        duel.judge_with(Seat::First, pass),
+        duel.cheated(Seat::First, Fault::UnexpectedMessage)
+    );
+    let invented = Message::ChainLink {
+        value: Bytes([99; 32]),
+    };
+    assert_eq!(
+        duel.judge_with(Seat::First, invented),
+        duel.cheated(Seat::First, Fault::WrongOpening)
+    );
+
+    duel.play_one();
+    assert_eq!(duel.log.expected(), Some(Expected::DeckRoot));
+    assert_eq!(duel.log.awaited(), Some(Seat::Second));
+}
+
+#[test]
+fn a_master_can_concede_instead_of_answering_a_reshuffle() {
+    let rules = first_hunt();
+    let mut duel = Duel::with_reshuffles(&rules);
+    duel.open();
+    duel.play_until(Expected::ChainLink);
+    let concede = Message::Move {
+        action: Action::Concede,
+        reveal: None,
+    };
+    duel.send(Seat::Second, concede).unwrap();
+    assert_eq!(duel.log.expected(), Some(Expected::Close));
+}
+
+#[test]
+fn a_reshuffled_order_that_is_not_the_shuffle_is_found_when_the_secret_is_opened() {
+    let rules = first_hunt();
+    let mut duel = Duel::with_reshuffles(&rules);
+    duel.open();
+    duel.play_until(Expected::DeckRoot);
+    // The cheat shuffles with a value of its own choice, not with the opponent's link.
+    duel.masters[1].latest_link = Some([99; 32]);
+    duel.play_out();
+    duel.send(Seat::First, duel.close_message(Seat::First))
+        .unwrap();
+    assert_eq!(
+        duel.judge_with(Seat::Second, duel.close_message(Seat::Second)),
+        duel.cheated(Seat::Second, Fault::DishonestShuffle)
+    );
+}
+
+#[test]
+fn a_card_drawn_after_a_reshuffle_is_not_proven_by_the_old_order() {
+    let rules = first_hunt();
+    let mut duel = Duel::with_reshuffles(&rules);
+    duel.open();
+    duel.play_until(Expected::DeckRoot);
+    let drawn_before = duel.log.state().master(Seat::Second).drawn;
+    let old_deck = Master::new(&rules, Seat::Second, "Old Grove", SEASON_DECK).deck;
+
+    loop {
+        let seat = duel.log.awaited().unwrap();
+        let message = duel.next_message(seat);
+        if let Message::Move {
+            action,
+            reveal: Some(_),
+        } = &message
+            && let Some((draw_number, card)) = card_from_hand(action)
+            && seat == Seat::Second
+            && draw_number >= drawn_before
+        {
+            // Position 0 of the old order, claimed to be the card that was played.
+            let before_reshuffle = duel.log.state().master(Seat::Second).clone();
+            let mut old_proof = old_deck.reveal(&before_reshuffle, 0).unwrap();
+            old_proof.card = card;
+            let forged = Message::Move {
+                action: action.clone(),
+                reveal: Some(old_proof),
+            };
+            assert_eq!(
+                duel.judge_with(seat, forged),
+                duel.cheated(seat, Fault::BadReveal)
+            );
+            return;
+        }
+        duel.send(seat, message).unwrap();
+    }
 }

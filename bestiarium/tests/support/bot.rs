@@ -2,12 +2,15 @@
 
 use bestiarium::action::Action;
 use bestiarium::card::CardId;
-use bestiarium::commit::{Digest, ShuffledDeck};
+use bestiarium::commit::{Digest, HashChain};
 use bestiarium::rules::RuleSet;
 use bestiarium::state::{GameState, Seat};
+use bestiarium::transcript::PrivateDeck;
 
 pub const RULES_JSON: &[u8] = include_bytes!("../../rules/first-hunt.json");
 pub const BEACON: &[u8] = b"test beacon round 1";
+/// More reshuffles than a test match has.
+const CHAIN_LENGTH: u32 = 64;
 
 pub fn first_hunt() -> RuleSet {
     RuleSet::from_json(RULES_JSON).unwrap()
@@ -29,6 +32,15 @@ pub const FIRE_DECK: &[&str] = &[
     "Magmaslug",
     "Cinder Bolt",
 ];
+/// A deck that shuffles its grave back in.
+pub const SEASON_DECK: &[&str] = &[
+    "Sproutling",
+    "Pebblit",
+    "Burrow Boar",
+    "Conehurler",
+    "Rootsurge",
+    "Turning Season",
+];
 pub const EARTH_DECK: &[&str] = &[
     "Sproutling",
     "Burrow Boar",
@@ -38,13 +50,17 @@ pub const EARTH_DECK: &[&str] = &[
     "Rootsurge",
 ];
 
-/// One side of the table: its secrets, its shuffled deck and a simple way to pick an action.
+/// One side of the table: its secrets, its deck and a simple way to pick an action.
 pub struct Master {
     pub seat: Seat,
     pub deck_list: Vec<CardId>,
     pub secret: Digest,
     pub public: Digest,
-    pub deck: ShuffledDeck,
+    pub deck: PrivateDeck,
+    /// Random values for the opponent's reshuffles.
+    pub chain: HashChain,
+    /// The opponent's link for a reshuffle that is not done yet.
+    pub latest_link: Option<Digest>,
 }
 
 impl Master {
@@ -60,22 +76,20 @@ impl Master {
         let own = seat as u8 + 1;
         let (secret, public) = ([own; 32], [own + 10; 32]);
         let opponent_public = [seat.other() as u8 + 11; 32];
-        let deck = ShuffledDeck::shuffle(&deck_list, &secret, &opponent_public, BEACON, 0);
+        let deck = PrivateDeck::new(&deck_list, &secret, &opponent_public, BEACON);
         Master {
             seat,
             deck_list,
             secret,
             public,
             deck,
+            chain: HashChain::new([own + 20; 32], CHAIN_LENGTH),
+            latest_link: None,
         }
     }
 
     fn hand(&self, state: &GameState) -> Vec<(u32, CardId)> {
-        let me = state.master(self.seat);
-        (0..me.drawn)
-            .filter(|position| !me.played_positions.contains(position))
-            .map(|position| (position, self.deck.card_at(position).unwrap()))
-            .collect()
+        self.deck.hand(state.master(self.seat))
     }
 
     pub fn choose(&self, rules: &RuleSet, state: &GameState) -> Action {

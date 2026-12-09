@@ -5,12 +5,14 @@ use crate::options::options;
 use bestiarium::action::{Action, Illegal};
 use bestiarium::bot;
 use bestiarium::card::{CardId, CardKind};
-use bestiarium::commit::{Digest, ShuffledDeck, commitment, deck_list_commitment, seal};
+use bestiarium::commit::{Digest, HashChain, commitment, deck_list_commitment, seal};
 use bestiarium::element::Element;
 use bestiarium::kernel::step;
 use bestiarium::rules::RuleSet;
 use bestiarium::state::{GameState, Seat, Target};
-use bestiarium::transcript::{Bytes, MasterKey, MatchLog, MatchSetup, Message, judge};
+use bestiarium::transcript::{
+    Bytes, Expected, MasterKey, MatchLog, MatchSetup, Message, PrivateDeck, judge,
+};
 use serde_json::{Value, json};
 use std::sync::OnceLock;
 
@@ -20,6 +22,8 @@ const BOT: Seat = Seat::Second;
 const SEATS: [Seat; 2] = [Seat::First, Seat::Second];
 const WELLSPRINGS_PER_DECK: usize = 16;
 const DIFFERENT_CARDS_PER_DECK: usize = 6;
+/// More reshuffles than a demo match has.
+const CHAIN_LENGTH: u32 = 256;
 
 fn rules() -> &'static RuleSet {
     static RULES: OnceLock<RuleSet> = OnceLock::new();
@@ -37,7 +41,9 @@ struct Side {
     public: Digest,
     deck_salt: Digest,
     deck_list: Vec<CardId>,
-    deck: ShuffledDeck,
+    deck: PrivateDeck,
+    /// Random values for the opponent's reshuffles.
+    chain: HashChain,
 }
 
 pub struct Session {
@@ -69,7 +75,8 @@ impl Session {
                 secret,
                 public: publics[own],
                 deck_salt: derive(&format!("deck-salt/{own}")),
-                deck: ShuffledDeck::shuffle(&deck_list, &secret, opponent_public, &beacon, 0),
+                deck: PrivateDeck::new(&deck_list, &secret, opponent_public, &beacon),
+                chain: HashChain::new(derive(&format!("chain/{own}")), CHAIN_LENGTH),
                 deck_list,
             }
         });
@@ -109,6 +116,7 @@ impl Session {
                 deck_list: Bytes(deck_list_commitment(&side.deck_list, &side.deck_salt)),
                 secret: Bytes(seal(&side.secret)),
                 public_value: Bytes(seal(&side.public)),
+                chain_end: Bytes(side.chain.end()),
             };
             self.send(seat, commit);
         }
@@ -191,11 +199,35 @@ impl Session {
         let reveal = match action {
             Action::PlayWellspring { position, .. }
             | Action::Invoke { position, .. }
-            | Action::Discard { position, .. } => deck.reveal(position),
+            | Action::Discard { position, .. } => deck.reveal(self.state().master(seat), position),
             _ => None,
         };
         self.send(seat, Message::Move { action, reveal });
+        self.settle_reshuffles();
         Ok(())
+    }
+
+    /// After a reshuffle the opponent gives a fresh random value, and the owner commits to the
+    /// new deck order. Both sides are in this module, so it happens at once.
+    fn settle_reshuffles(&mut self) {
+        while self.log.expected() == Some(Expected::ChainLink) {
+            let giver = self
+                .log
+                .awaited()
+                .expect("a chain link is awaited from a master");
+            let owner = giver.other();
+            let link = self.sides[giver as usize]
+                .chain
+                .reveal_next()
+                .expect("the chain is longer than a demo match");
+            self.send(giver, Message::ChainLink { value: Bytes(link) });
+
+            let own_state = self.state().master(owner).clone();
+            let deck = &mut self.sides[owner as usize].deck;
+            deck.reshuffle(&own_state, &link);
+            let root = Bytes(deck.root());
+            self.send(owner, Message::DeckRoot { root });
+        }
     }
 
     /// A ready wellspring of `seat`, one of the card's own elements before any other.
@@ -235,12 +267,9 @@ impl Session {
     }
 
     fn hand(&self, seat: Seat) -> Vec<(u32, CardId)> {
-        let master = self.state().master(seat);
-        let deck = &self.sides[seat as usize].deck;
-        (0..master.drawn)
-            .filter(|position| !master.played_positions.contains(position))
-            .filter_map(|position| Some((position, deck.card_at(position)?)))
-            .collect()
+        self.sides[seat as usize]
+            .deck
+            .hand(self.state().master(seat))
     }
 
     fn describe(&self, message: &Message) -> String {
@@ -257,7 +286,8 @@ impl Session {
             n => format!("{what}s with {n} Bestias"),
         };
         match message {
-            Message::Commit { .. } => "commits to a deck and two random values".into(),
+            Message::Commit { .. } => "commits to a deck and its random values".into(),
+            Message::ChainLink { .. } => "gives a fresh random value for the reshuffle".into(),
             Message::RevealPublic { .. } => "opens the public random value".into(),
             Message::DeckRoot { .. } => "commits to the order of the shuffled deck".into(),
             Message::Close { .. } => "opens the secret and the deck list".into(),
@@ -332,6 +362,21 @@ mod tests {
             assert!(view.get("error").is_none(), "{view}");
         }
         let verdict = view["verdict"].as_str().expect("the game ends");
+        assert!(verdict.starts_with("Ok(Finished("), "{verdict}");
+    }
+
+    #[test]
+    fn a_game_with_reshuffles_ends_with_a_clean_verdict() {
+        let mut session = Session::new("a test seed", [Element::Earth, Element::Fire]);
+        for _ in 0..2000 {
+            if session.verdict.is_some() {
+                break;
+            }
+            let action = bot::choose(rules(), session.state(), HUMAN, &session.hand(HUMAN));
+            session.act(action);
+        }
+        assert!(!session.state().master(HUMAN).reshuffles.is_empty());
+        let verdict = session.verdict.expect("the game ends");
         assert!(verdict.starts_with("Ok(Finished("), "{verdict}");
     }
 

@@ -56,7 +56,7 @@ fn two_bots_play_a_fair_match_that_equals_the_recorded_one() {
         let master = &masters[seat as usize];
         let action = master.choose(&rules, &state);
         if let Some((position, card)) = card_from_hand(&action) {
-            let reveal = master.deck.reveal(position).unwrap();
+            let reveal = master.deck.reveal(state.master(seat), position).unwrap();
             assert_eq!(reveal.card, card);
             assert!(reveal.is_under(&roots[seat as usize], 40));
         }
