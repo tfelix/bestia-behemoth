@@ -1,0 +1,2 @@
+# Every client must compute the same state, and these two iterate in a random order.
+disallowed-types = ["std::collections::HashMap", "std::collections::HashSet"]

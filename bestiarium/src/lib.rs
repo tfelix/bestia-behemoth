@@ -1,0 +1,8 @@
+//! Rules engine of the Bestiarium card game. Pure logic, no I/O: every client that runs this code
+//! with the same rules and the same actions reaches the same state.
+#![forbid(unsafe_code)]
+#![deny(clippy::float_arithmetic, clippy::disallowed_types)]
+
+pub mod card;
+pub mod element;
+pub mod rules;
