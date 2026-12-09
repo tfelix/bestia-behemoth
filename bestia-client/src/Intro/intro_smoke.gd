@@ -3,7 +3,8 @@ extends Node
 ## Plays the intro so far without a player and quits with exit code 0 or 1: the part of the intro that the xunit
 ## tests cannot reach, because it is GDScript running in the engine. Started by `--intro --smoke`;
 ## `--shot=<file.png>` also saves what the screen shows once the world has loaded, `<file>-overview.png` from above the
-## whole map, `<file>-house.png` with the chest open, and `<file>-edge.png` at the foot of the cliff.
+## whole map, `<file>-house.png` with the chest open, `<file>-doerthe.png` as Dörthe greets the player, and
+## `<file>-edge.png` at the foot of the cliff.
 
 const _LOAD_TIMEOUT_SEC := 60.0
 const _WALK_SLACK_SEC := 2.0
@@ -18,6 +19,12 @@ const _APPLE_ITEM := 101
 
 ## Just outside the house's door, which is open once the chest is empty and the apple eaten.
 const _OUTSIDE_THE_DOOR := Vector2i(206, 208)
+## Two tiles north of Dörthe at the field, close enough to talk.
+const _BY_DOERTHE := Vector2i(168, 224)
+## IntroDoerthe: the rats, the dream, the wood.
+const _DOERTHE_ANSWERS := [1, 2, 4]
+## West along the path, past where the way out of the home was closed until Dörthe asked for wood.
+const _PAST_THE_HOME_EXIT := Vector2i(130, 205)
 ## In the home, west of the house.
 const _OPEN_TILE := Vector2i(180, 210)
 ## In the cliff north of the home.
@@ -53,9 +60,12 @@ func _run() -> void:
 
 	await _play_the_house(shot.get_basename() + "-house.png" if not shot.is_empty() else "")
 	await _walk_to(_OUTSIDE_THE_DOOR, _OUTSIDE_THE_DOOR)
+	await _walk_to(_BY_DOERTHE, _BY_DOERTHE)
+	await _talk_to_doerthe(shot.get_basename() + "-doerthe.png" if not shot.is_empty() else "")
 	await _walk_to(_OPEN_TILE, _OPEN_TILE)
 	await _walk_to(_CLIFF_TILE, _CLIFF_FOOT_TILE, _CLIFF_FOOT_STRAY)
 	await _save_shot(shot.get_basename() + "-edge.png" if not shot.is_empty() else "")
+	await _walk_to(_PAST_THE_HOME_EXIT, _PAST_THE_HOME_EXIT)
 	await _leave_through_the_escape_menu()
 	_finish()
 
@@ -75,6 +85,34 @@ func _play_the_house(shot: String) -> void:
 	await _settle(0.3)
 	ConnectionManager.use_item(_APPLE_ITEM)
 	await _settle(1.0)
+
+
+## Talks to Dörthe and answers her in the dialog window, as the player would, until she asks for wood: that opens
+## the way out of the home.
+func _talk_to_doerthe(shot: String) -> void:
+	await _close_dialogs()
+	ConnectionManager.interact_entity(ConnectionManager.intro_connector.DoertheEntityId)
+	await _settle(0.5)
+	await _save_shot(shot)
+
+	for topic: int in _DOERTHE_ANSWERS:
+		if not DialogManager.is_showing():
+			_fail("Dörthe stopped talking before answer %d" % topic)
+			return
+		_dialog()._on_option_pressed(topic)
+		await _settle(0.4)
+	await _close_dialogs()
+
+
+## Clicks away every thought still on screen or waiting, as the player would.
+func _close_dialogs() -> void:
+	while DialogManager.is_showing():
+		_dialog().confirmed.emit()
+		await _settle(0.2)
+
+
+func _dialog() -> AcceptDialog:
+	return get_tree().current_scene.find_child("MessageDialog", true, false)
 
 
 func _world_loaded() -> bool:

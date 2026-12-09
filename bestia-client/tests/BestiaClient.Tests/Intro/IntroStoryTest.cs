@@ -29,15 +29,20 @@ namespace BestiaBehemothClient.Tests.Intro
     }
 
     [Fact]
-    public void The_way_out_of_the_home_stays_closed_until_the_story_opens_it()
+    public void The_way_out_of_the_home_stays_closed_until_Doerthe_asks_for_wood()
     {
       _driver.Run(IntroStory.WakeUpThoughtDelaySeconds + 0.1);
       LeaveTheHouse();
 
       var walk = WalkWestAlongThePath(L.NorthPath.CentreX);
-
       Assert.Equal(IntroStory.HomeExit.Tiles.Left + 1, walk[^1].X);
       Assert.Equal("INTRO_THOUGHT_DOERTHE_FIRST", _driver.SpokenKeys.Last());
+
+      _driver.Run(walk.Count / IntroMaster.Speed + 1.0);
+      _at = walk[^1];
+      _driver.AgreeToFetchWoodForDoerthe();
+
+      Assert.Equal(L.NorthPath.CentreX, WalkWestAlongThePath(L.NorthPath.CentreX)[^1].X);
     }
 
     [Fact]
@@ -54,8 +59,8 @@ namespace BestiaBehemothClient.Tests.Intro
     [Fact]
     public void Firewood_comes_before_the_way_north()
     {
-      _driver.Zone.Story.Open(IntroStory.HomeExit);
       LeaveTheHouse();
+      _driver.AgreeToFetchWoodForDoerthe();
       var west = WalkWestAlongThePath(L.NorthPath.CentreX);
       Assert.Equal(L.NorthPath.CentreX, west[^1].X);
       _driver.Run(west.Count / IntroMaster.Speed + 1.0);
