@@ -60,6 +60,7 @@
     {"id": 56, "name": "Snuff Out", "kind": "quick", "cost": {"shadow": 2, "normal": 1}, "effects": [{"destroy": {"to": "bestia"}}]},
     {"id": 57, "name": "Blood Tithe", "kind": "ritual", "cost": {"shadow": 1, "normal": 1}, "effects": [{"damage": {"amount": 2, "to": "enemy_master"}}, {"gain_health": {"amount": 2}}]},
     {"id": 58, "name": "Wither", "kind": "quick", "cost": {"shadow": 1}, "effects": [{"pump": {"attack": -2, "health": -2, "to": "bestia"}}]},
-    {"id": 59, "name": "Dark Bargain", "kind": "ritual", "cost": {"shadow": 1}, "effects": [{"draw": {"count": 2}}, {"damage": {"amount": 2, "to": "own_master"}}]}
+    {"id": 59, "name": "Dark Bargain", "kind": "ritual", "cost": {"shadow": 1}, "effects": [{"draw": {"count": 2}}, {"damage": {"amount": 2, "to": "own_master"}}]},
+    {"id": 60, "name": "Turning Season", "kind": "ritual", "cost": {"earth": 1}, "effects": ["reshuffle_grave", {"draw": {"count": 1}}]}
   ]
 }
