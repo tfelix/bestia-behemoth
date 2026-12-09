@@ -1,23 +1,21 @@
 package net.bestia.zone.socket
 
 import net.bestia.zone.session.AuthenticationProcessor
+import net.bestia.zone.session.ClientInbound
 import net.bestia.zone.session.HttpTicketService
-import net.bestia.zone.message.AccountTaskExecutor
 import org.springframework.beans.factory.annotation.Value
-import org.springframework.context.ApplicationEventPublisher
 import org.springframework.context.annotation.Profile
 import org.springframework.stereotype.Component
 
 @Component
 @Profile("!no-socket")
 class ClientMessageHandlerContext(
-  val applicationEventPublisher: ApplicationEventPublisher,
+  val inbound: ClientInbound,
   val authProcessor: AuthenticationProcessor,
   val socketConfig: SocketServerConfig,
   val channelRegistry: ChannelRegistry,
   val zoneReadinessService: ZoneReadinessService,
   val httpTicketService: HttpTicketService,
-  val inbox: AccountTaskExecutor,
   @Value("\${zone.version}")
   val version: String,
   val traffic: SocketTraffic = SocketTraffic(),
