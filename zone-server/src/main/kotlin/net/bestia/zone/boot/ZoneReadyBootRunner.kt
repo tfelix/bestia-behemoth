@@ -1,5 +1,6 @@
 package net.bestia.zone.boot
 
+import net.bestia.zone.cluster.BootLock
 import net.bestia.zone.socket.ZoneReadinessService
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.bus.WorldRebirth
@@ -20,8 +21,11 @@ import org.springframework.stereotype.Component
 class ZoneReadyBootRunner(
   private val zoneReadinessService: ZoneReadinessService,
   private val rebirth: WorldRebirth,
+  private val bootLock: BootLock,
 ) : ApplicationRunner {
   override fun run(args: ApplicationArguments?) {
+    // Every boot step that writes has run, so the next node may start its own.
+    bootLock.release()
     zoneReadinessService.markReady()
     // A failure leaves logins refused, so the zone says so loudly rather than refusing to start.
     runCatching { rebirth.end() }.onFailure { LOG.error(it) { "Could not tell the login server the world is ready" } }
