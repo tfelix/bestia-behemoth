@@ -23,6 +23,16 @@ name = "bestiarium-abi"
 version = "0.0.0"
 
 [[package]]
+name = "bestiarium-referee"
+version = "0.0.0"
+dependencies = [
+ "bestiarium",
+ "bestiarium-abi",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "bestiarium-web"
 version = "0.0.0"
 dependencies = [
