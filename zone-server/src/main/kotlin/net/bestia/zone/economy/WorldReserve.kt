@@ -11,7 +11,7 @@ import org.springframework.stereotype.Service
 import kotlin.math.max
 import org.springframework.core.annotation.Order
 import net.bestia.zone.economy.persistence.WorldTreasury
-import net.bestia.zone.economy.persistence.WorldTreasuryRepository
+import java.util.concurrent.ConcurrentLinkedQueue
 
 /**
  * The counterparty that makes the coin supply finite.
@@ -20,25 +20,59 @@ import net.bestia.zone.economy.persistence.WorldTreasuryRepository
  * trades with the world beyond the map. Every such coin is drawn from here or paid back here, so a town only
  * gains what the reserve no longer has.
  *
- * Held in memory and flushed on the economy sweep rather than written per change. The reserve moves on
- * every catch-up of every town, and `ShopTradeIntentSystem` already states what a crash may cost: under
- * a minute of trades replayed as though they had not happened.
+ * Every node of a cluster charges the one stored reserve. So a node saves what it changed, not what it holds,
+ * and learns from each save what the others changed. Saved on the economy sweep: a crash costs under a minute of
+ * charges, which `ShopTradeIntentSystem` already accepts.
+ *
+ * Tick thread only, but for the two sums a metrics scrape reads.
  */
 @Service
 class WorldReserve(
   private val money: WorldMoneySupply,
-  private val repository: WorldTreasuryRepository,
+  private val store: ReserveStore,
   private val worldService: WorldService,
   private val asyncJobExecutor: AsyncJobExecutor,
   private val metrics: GameMetrics = GameMetrics(),
 ) : CoinReserve {
 
-  /** Volatile so the metrics scrape can read it off the tick thread. */
+  private data class Change(val reserve: Double, val goldReleased: Double) {
+
+    val isNone: Boolean
+      get() {
+        return reserve == 0.0 && goldReleased == 0.0
+      }
+
+    operator fun plus(other: Change): Change {
+      return Change(reserve + other.reserve, goldReleased + other.goldReleased)
+    }
+  }
+
+  /** How one save ended. [totals] is null when it failed. */
+  private class Outcome(val save: Long, val totals: ReserveStore.Totals?)
+
+  /** What this node counts on: the stored sums plus its own changes not yet stored. */
   @Volatile
   private var balance: Double = 0.0
 
   @Volatile
   private var released: Double = 0.0
+
+  private var stored = ReserveStore.Totals(0.0, 0.0)
+
+  private var unsaved = NO_CHANGE
+
+  /** Changes handed to a save that has not reported back, by save number. */
+  private val beingSaved = HashMap<Long, Change>()
+
+  private val outcomes = ConcurrentLinkedQueue<Outcome>()
+
+  private var saves = 0L
+
+  private var dayUnsaved = false
+
+  /** Set when the reserve starts again: the next save replaces the row, as there is nothing to add to. */
+  @Volatile
+  private var startsAgain = false
 
   /** Coins' worth of gold minting has taken out of the ground; what I23 adds to the NPC side's opening coin. */
   val goldReleased: Double
@@ -50,10 +84,8 @@ class WorldReserve(
   var balancedThroughDay: Double? = null
     set(value) {
       field = value
-      dirty = true
+      dayUnsaved = true
     }
-
-  private var dirty: Boolean = false
 
   /** Never negative: a shortfall is the reserve being empty, not the world owing itself money. */
   override fun available(): Double {
@@ -70,58 +102,120 @@ class WorldReserve(
     if (coins == 0.0) return
 
     balance -= coins
-    dirty = true
+    unsaved += Change(reserve = -coins, goldReleased = 0.0)
     metrics.reserveCharged(coins, source)
   }
 
   override fun mint(goldValue: Double, struck: Double) {
     released += goldValue
+    unsaved += Change(reserve = 0.0, goldReleased = goldValue)
     charge(struck - goldValue, CoinSource.MINT)
-    dirty = true
   }
 
   fun flush() {
-    if (!dirty) return
+    takeOutcomes()
 
-    val saved = balance
-    val savedReleased = released
-    val savedBalancedDay = balancedThroughDay
-    dirty = false
-    asyncJobExecutor.submit(JOB_KEY) {
-      repository.save(
-        WorldTreasury(
-          reserve = saved,
-          goldReleased = savedReleased,
-          balancedThroughDay = savedBalancedDay,
-          worldShapeVersion = worldService.record.shapeVersion,
-          pipelineVersion = worldService.record.pipelineVersion,
-        )
-      )
+    if (startsAgain) {
+      saveOpeningRow()
+      return
+    }
+    if (unsaved.isNone && !dayUnsaved) return
+
+    val change = unsaved
+    val day = balancedThroughDay.takeIf { dayUnsaved }
+    val save = ++saves
+    val taken = asyncJobExecutor.trySubmit(JOB_KEY) { outcomes.add(Outcome(save, addToStored(change, day))) }
+    // A full queue drops the job. The change stays unsaved and goes with the next flush.
+    if (!taken) return
+
+    beingSaved[save] = change
+    unsaved = NO_CHANGE
+    dayUnsaved = false
+  }
+
+  private fun addToStored(change: Change, day: Double?): ReserveStore.Totals? {
+    return try {
+      store.add(change.reserve, change.goldReleased, day)
+    } catch (e: Exception) {
+      LOG.error(e) { "The world reserve could not be saved; its change is kept for the next save" }
+      null
+    }
+  }
+
+  private fun takeOutcomes() {
+    var learned = false
+    while (true) {
+      val outcome = outcomes.poll() ?: break
+      // No entry: the save is from before the reserve started again.
+      val change = beingSaved.remove(outcome.save) ?: continue
+
+      if (outcome.totals == null) {
+        unsaved += change
+        dayUnsaved = true
+      } else {
+        stored = outcome.totals
+      }
+      learned = true
+    }
+    if (!learned) return
+
+    val ownUnstored = beingSaved.values.fold(unsaved) { sum, change -> sum + change }
+    balance = stored.reserve + ownUnstored.reserve
+    released = stored.goldReleased + ownUnstored.goldReleased
+  }
+
+  private fun saveOpeningRow() {
+    val row = WorldTreasury(
+      reserve = balance,
+      goldReleased = released,
+      balancedThroughDay = balancedThroughDay,
+      worldShapeVersion = worldService.record.shapeVersion,
+      pipelineVersion = worldService.record.pipelineVersion,
+    )
+    val taken = asyncJobExecutor.trySubmit(JOB_KEY) { overwriteStored(row) }
+    if (!taken) return
+
+    stored = ReserveStore.Totals(row.reserve, row.goldReleased)
+    unsaved = NO_CHANGE
+    beingSaved.clear()
+    dayUnsaved = false
+    startsAgain = false
+  }
+
+  private fun overwriteStored(row: WorldTreasury) {
+    try {
+      store.overwrite(row)
+    } catch (e: Exception) {
+      LOG.error(e) { "The world reserve's opening row could not be saved; the next save tries again" }
+      startsAgain = true
     }
   }
 
   fun load() {
-    val stored = repository.findById(WorldTreasury.SINGLETON).orElse(null)
-    val belongsHere = stored != null &&
-      stored.worldShapeVersion == worldService.record.shapeVersion &&
-      stored.pipelineVersion == worldService.record.pipelineVersion
-
-    if (belongsHere) {
-      balance = stored.reserve
-      released = stored.goldReleased
-      balancedThroughDay = stored.balancedThroughDay
+    val row = store.find()
+    if (row != null && belongsHere(row)) {
+      stored = ReserveStore.Totals(row.reserve, row.goldReleased)
+      balance = row.reserve
+      released = row.goldReleased
+      balancedThroughDay = row.balancedThroughDay
+      dayUnsaved = false
       LOG.info { "World reserve: ${balance.toLong()} coin(s) not yet handed out" }
       return
     }
 
-    if (stored != null) {
+    if (row != null) {
       // Discarded rather than carried over: a reserve counted against a different world's treasuries is
       // not a smaller number, it is a meaningless one.
-      repository.deleteAll()
+      store.deleteAll()
       LOG.warn { "The world reserve does not belong to this world; started again from its opening balance" }
     }
 
     reset()
+  }
+
+  private fun belongsHere(row: WorldTreasury): Boolean {
+    return row.worldShapeVersion == worldService.record.shapeVersion &&
+      row.pipelineVersion == worldService.record.pipelineVersion
   }
 
   @EventListener
@@ -134,13 +228,15 @@ class WorldReserve(
     balance = money.reserveAtCreation
     released = 0.0
     balancedThroughDay = null
-    dirty = true
+    startsAgain = true
     LOG.info { "World reserve opens at ${balance.toLong()} coin(s)" }
   }
 
   private companion object {
     /** One key, so the flushes of a single row cannot land out of order. */
     const val JOB_KEY = 0L
+
+    val NO_CHANGE = Change(reserve = 0.0, goldReleased = 0.0)
 
     val LOG = KotlinLogging.logger { }
   }
