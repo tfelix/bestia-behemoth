@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using BestiaBehemothClient.Intro;
 using Bnet;
@@ -82,6 +83,37 @@ namespace BestiaBehemothClient.Tests.Intro
       _driver.Run(10.0);
       Assert.Equal(blowsSoFar, _driver.Replies.Count(r => r.DamageEntity != null));
     }
+
+    /// <summary>Behind the black the intro scene fades to, the arena empties, so the body lies alone when the view returns.</summary>
+    [Fact]
+    public void The_fallen_master_is_dead_and_the_field_is_cleared_behind_the_black()
+    {
+      while (!_driver.Zone.Story.MasterHasFallen)
+      {
+        _driver.Run(1.0);
+      }
+
+      Assert.False(_driver.ComponentsOf(IntroMaster.EntityId).Last(c => c.Dead != null).Dead.Removed);
+
+      var foes = Updates().Select(u => u.EntityId)
+        .Where(id => id == IntroHerald.EntityId || id is >= IntroFight.FirstCrawlerId and < IntroFight.FirstCrawlerId + 1000).ToHashSet();
+      _driver.Run(IntroStory.FieldClearsAfterSeconds + 5.0);
+
+      var updates = Updates().ToList();
+      var gone = updates.Where(u => u.Vanish != null).Select(u => u.EntityId).ToHashSet();
+      Assert.Superset(foes, gone);
+      Assert.Contains(IntroHerald.FirstRiftEntityId, gone);
+      Assert.DoesNotContain(IntroMaster.EntityId, gone);
+      // Any word about an entity after its vanish would bring it back on the client.
+      foreach (var foe in foes)
+      {
+        Assert.True(updates.FindLastIndex(u => u.EntityId == foe) == updates.FindIndex(u => u.EntityId == foe && u.Vanish != null),
+          $"entity {foe} is updated after its vanish");
+      }
+    }
+
+    private IEnumerable<EntityUpdate> Updates() =>
+      _driver.Replies.Where(r => r.StateBatch != null).SelectMany(r => r.StateBatch.Updates);
 
     private ulong WaitForABite()
     {
