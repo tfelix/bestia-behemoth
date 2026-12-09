@@ -1,5 +1,6 @@
 package net.bestia.zone.worldevent.rare
 
+import net.bestia.zone.cluster.JobLeases
 import net.bestia.zone.townsfolk.knowledge.Knowledge
 import net.bestia.zone.townsfolk.rumour.RumourKind
 import net.bestia.zone.townsfolk.rumour.RumourService
@@ -20,11 +21,12 @@ class RareBestiaHints(
   private val rumours: RumourService,
   private val worldService: WorldService,
   private val config: WorldEventConfig,
+  private val leases: JobLeases = JobLeases.ALL_HELD,
 ) {
 
   @Scheduled(fixedDelay = HINT_EVERY_MS, initialDelay = FIRST_HINT_MS)
   fun hint() {
-    if (!config.enabled || !worldService.isLoaded) return
+    if (!config.enabled || !worldService.isLoaded || !leases.holds(JobLeases.DIRECTING)) return
 
     val spots = ground.allSpots()
     val voxel = worldService.config.voxelSize

@@ -15,6 +15,12 @@ fun interface JobLeases {
      */
     const val DUE_DATES = "due-dates"
 
+    /**
+     * Deciding what the world does next: which quests are offered, which events start, how the doom clock
+     * moves. Two nodes deciding would start everything twice.
+     */
+    const val DIRECTING = "directing"
+
     /** For a job built by hand, outside a cluster. */
     val ALL_HELD = JobLeases { true }
   }
