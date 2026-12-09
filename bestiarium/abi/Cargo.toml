@@ -1,0 +1,6 @@
+[package]
+name = "bestiarium-abi"
+version = "0.0.0"
+edition = "2024"
+publish = false
+description = "How a host and a Bestiarium WebAssembly module exchange JSON: three exported functions."
