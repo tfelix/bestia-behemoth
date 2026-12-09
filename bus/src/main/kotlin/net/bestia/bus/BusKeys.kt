@@ -52,6 +52,11 @@ object BusKeys {
     return "app:account:$accountId"
   }
 
+  /** Set once a zone node accepted the login token [tokenId]. */
+  fun usedLoginToken(tokenId: String): String {
+    return "login:token:$tokenId"
+  }
+
   fun idempotency(accountId: Long, key: String): String {
     return "bus:idem:$accountId:$key"
   }

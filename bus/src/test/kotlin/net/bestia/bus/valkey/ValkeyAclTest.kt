@@ -24,6 +24,7 @@ import org.testcontainers.utility.MountableFile
 import java.nio.file.Path
 import java.time.Duration
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.ExecutionException
 import java.util.concurrent.TimeUnit
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -180,6 +181,25 @@ class ValkeyAclTest {
     listOf(zoneSide, apiSide).forEach { it.close() }
     api.shutdown()
     zone.shutdown()
+  }
+
+  @Test
+  fun `a login token can be claimed once, and only by a zone`() {
+    val zone = connect("zone", "zone-dev-password")
+    val otherZone = connect("zone", "zone-dev-password")
+    val api = connect("api", "api-dev-password")
+
+    val onOneNode = ValkeyUsedLoginTokens(zone)
+    val onAnotherNode = ValkeyUsedLoginTokens(otherZone)
+    assertTrue(onOneNode.claim("token-1", ttlSeconds = 30))
+    assertFalse(onAnotherNode.claim("token-1", ttlSeconds = 30))
+    assertTrue(onAnotherNode.claim("token-2", ttlSeconds = 30))
+
+    val forged = ValkeyUsedLoginTokens(api)
+    assertThrows<ExecutionException> { forged.claim("token-3", ttlSeconds = 30) }
+
+    listOf(onOneNode, onAnotherNode, forged).forEach { it.close() }
+    listOf(zone, otherZone, api).forEach { it.shutdown() }
   }
 
   private fun connect(user: String, password: String): RedisClient {

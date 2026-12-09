@@ -7,6 +7,8 @@ import io.lettuce.core.RedisURI
 import net.bestia.bus.AppPresence
 import net.bestia.bus.Directory
 import net.bestia.bus.EventPublisher
+import net.bestia.bus.UsedLoginTokens
+import net.bestia.bus.valkey.ValkeyUsedLoginTokens
 import net.bestia.bus.valkey.ValkeyAppPresence
 import net.bestia.bus.valkey.ValkeyDirectory
 import net.bestia.bus.valkey.ValkeyEventPublisher
@@ -41,6 +43,11 @@ class BusConfiguration(private val properties: BusProperties) {
   @Bean(destroyMethod = "close")
   fun busWorldRebirth(busClient: RedisClient): WorldRebirth {
     return ValkeyWorldRebirth(busClient)
+  }
+
+  @Bean(destroyMethod = "close")
+  fun busUsedLoginTokens(busClient: RedisClient): UsedLoginTokens {
+    return ValkeyUsedLoginTokens(busClient)
   }
 
   @Bean(destroyMethod = "close")
