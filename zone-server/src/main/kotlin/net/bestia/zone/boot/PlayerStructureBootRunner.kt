@@ -1,5 +1,6 @@
 package net.bestia.zone.boot
 
+import net.bestia.zone.geometry.CellSet
 import net.bestia.zone.account.persistence.MasterRepository
 import net.bestia.zone.prop.PlayerStructureRegistry
 import net.bestia.zone.prop.chest.ChestStorages
@@ -32,7 +33,8 @@ class PlayerStructureBootRunner(
   @Transactional
   override fun run(vararg args: String?) {
     nameOwnerAccounts()
-    registry.loadAll()
+    // One node owns the whole world.
+    registry.loadWithin(CellSet.All)
     chests.loadAll()
     standBuildingPieces()
   }

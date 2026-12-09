@@ -15,4 +15,8 @@ class WorldCells(
   fun of(position: Vec3L): Int {
     return grid.cellOf(position)
   }
+
+  fun columnsOf(cell: Int): CellGrid.Columns {
+    return grid.columnsOf(cell)
+  }
 }
