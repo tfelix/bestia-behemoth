@@ -13,6 +13,10 @@ const CLOCK: ClockRules = ClockRules {
     increment_ms: 5 * SECOND,
 };
 const START: u64 = 1_000_000;
+const CONCEDE: Message = Message::Move {
+    action: Action::Concede,
+    reveal: None,
+};
 const PASS: Message = Message::Move {
     action: Action::Pass,
     reveal: None,
@@ -216,6 +220,50 @@ fn an_entry_that_somebody_else_signed_changes_nothing() {
     assert_eq!(
         table.referee.receive(forged, table.now),
         Err(Refused::BadSignature)
+    );
+    assert!(matches!(table.next(SECOND), Verdict::Running { .. }));
+}
+
+#[test]
+fn a_master_who_signs_two_entries_after_the_same_entry_is_a_cheat() {
+    let rules = first_hunt();
+    let mut table = Table::new(&rules);
+    for _ in 0..support::duel::OPENING {
+        table.next(SECOND);
+    }
+    let cheat = table.awaited();
+    let fork = table.duel.log.sign(&key(cheat), cheat, CONCEDE);
+    let first_entry = table.referee.entries().len();
+    table.next(SECOND);
+    table.next(SECOND);
+
+    let cheated = Verdict::Cheated {
+        seat: cheat,
+        fault: Fault::TwoEntries,
+        entry: first_entry,
+    };
+    assert_eq!(table.referee.receive(fork, table.now), Ok(cheated));
+}
+
+#[test]
+fn an_accepted_entry_that_arrives_again_or_a_forged_second_entry_is_only_refused() {
+    let rules = first_hunt();
+    let mut table = Table::new(&rules);
+    for _ in 0..support::duel::OPENING {
+        table.next(SECOND);
+    }
+    let seat = table.awaited();
+    let forged_fork = table.duel.log.sign(&key(seat.other()), seat, CONCEDE);
+    table.next(SECOND);
+    let again = table.referee.entries().last().unwrap().clone();
+
+    assert_eq!(
+        table.referee.receive(again, table.now),
+        Err(Refused::DoesNotFollow)
+    );
+    assert_eq!(
+        table.referee.receive(forged_fork, table.now),
+        Err(Refused::DoesNotFollow)
     );
     assert!(matches!(table.next(SECOND), Verdict::Running { .. }));
 }

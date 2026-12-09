@@ -39,7 +39,7 @@ it needs.
 | `src/state.rs`, `action.rs` | The public state of a match and the moves of a master |
 | `src/card.rs`, `element.rs`, `rules.rs` | The card language and a rule set read from JSON |
 | `src/commit/` | Shuffle, Merkle commitment of a deck order, hash chain |
-| `src/transcript/` | Signed messages of a match, the log both masters keep, the referee's `judge` |
+| `src/transcript/` | Signed messages of a match, the log both masters keep, the referee and its clock |
 | `src/bot.rs` | A simple opponent |
 | `web/` | The WebAssembly module with a JSON interface, and the demo page in `web/www/` |
 | `rules/first-hunt.json` | The first card set |
@@ -93,6 +93,24 @@ A referee gets the entries and calls `judge`. There are four answers:
 
 `tests/transcript.rs` shows each case.
 
+## The referee
+
+In Bestia the game server passes the messages between the two masters. It runs a `Referee` per
+match and hands every entry to `receive`, with the time it arrived. `judge` is for reading a log
+afterwards, the `Referee` is for a match that is still running.
+
+- It checks each entry like a master does, and keeps the accepted entries as evidence.
+- It runs a chess clock (`ClockRules`): a master's time runs while the match waits for that
+  master. A message in time adds the increment, up to the starting bank.
+- `verdict(now)` says `Running` with the awaited master and the deadline, or how the match ended:
+  `Finished`, `Cheated` or `TimedOut`. A master who cheats or runs out of time loses.
+- The clock also runs at the end. A master who lost the play and does not open the secret loses
+  on time, so hiding a dishonest shuffle does not help.
+- A master who signs two different entries after the same entry is a cheat (`Fault::TwoEntries`).
+
+The engine reads no clock. The caller hands in the time in milliseconds. `tests/referee.rs` shows
+each case.
+
 ## Cards
 
 A card is data. The effects come from a fixed list: `damage`, `gain_health`, `draw`, `pump`,
@@ -119,8 +137,8 @@ BLESS=1 cargo test --test first_hunt
 
 ## Not built yet
 
-- The referee itself: a clock for `Waiting`, and a time window in which the other master can hand
-  in a longer log. A master who signs two different entries after the same entry is not caught yet.
+- A referee for masters who play without a server between them: they would hand in their logs
+  afterwards, and the other master needs a time window to answer with a longer one.
 - The check that a master owns the cards of the deck, and that the beacon value is the real one.
 - Other random events, like a coin flip or a random discard. They can use the hash chain in the
   same way as the reshuffle.
