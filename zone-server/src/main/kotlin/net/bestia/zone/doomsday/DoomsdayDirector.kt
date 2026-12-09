@@ -1,5 +1,6 @@
 package net.bestia.zone.doomsday
 
+import net.bestia.zone.cluster.JobLeases
 import net.bestia.zone.config.BootCompletion
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.doomsday.persistence.StoredDoomsday
@@ -31,6 +32,7 @@ class DoomsdayDirector(
   private val foreshadow: ForeshadowRunner,
   private val boot: BootCompletion,
   private val clock: Clock = Clock.systemUTC(),
+  private val leases: JobLeases = JobLeases.ALL_HELD,
 ) {
 
   private val threats: List<DoomThreat> by lazy { threatBeans.orderedStream().toList() }
@@ -42,6 +44,12 @@ class DoomsdayDirector(
     if (!config.enabled || !boot.isComplete) {
       return
     }
+    if (!leases.holds(JobLeases.DIRECTING)) {
+      // Every node shows the doomsday from its own memory, so each reads where the directing node moved it.
+      doomsdays.findById(StoredDoomsday.ONLY).ifPresent(signs::remember)
+      return
+    }
+
     runAt(ageDays())
   }
 

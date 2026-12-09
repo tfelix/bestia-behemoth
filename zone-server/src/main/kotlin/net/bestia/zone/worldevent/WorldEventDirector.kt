@@ -2,6 +2,7 @@ package net.bestia.zone.worldevent
 
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.worldgen.core.GenRng
+import net.bestia.zone.cluster.JobLeases
 import net.bestia.zone.place.ecs.ProvinceService
 import net.bestia.zone.world.WorldService
 import net.bestia.zone.world.time.BestiaClock
@@ -29,7 +30,7 @@ import kotlin.random.Random
  * chance to start one it can afford. Rarity is the whole design: a budget that grows slowly, a quiet after each
  * event and a chance per run, so a place cannot be farmed for events.
  *
- * Off the tick; on a cluster a single node holds this job, as with `QuestDirector`.
+ * Off the tick.
  */
 @Service
 class WorldEventDirector(
@@ -46,13 +47,15 @@ class WorldEventDirector(
   private val journal: ContributionJournal,
   private val runningEvents: RunningEvents? = null,
   private val postedEvents: PostedEvents? = null,
+  private val leases: JobLeases = JobLeases.ALL_HELD,
 ) {
 
   @Scheduled(fixedDelay = RUN_EVERY_MS, initialDelay = RUN_EVERY_MS)
   @Transactional
   fun run() {
     if (!config.enabled || !worldService.isLoaded) return
-    runAt(clock.now().absoluteSecond)
+    val now = clock.now().absoluteSecond
+    if (leases.holds(JobLeases.DIRECTING)) runAt(now) else showRunning(now)
   }
 
   /** One run at Bestia second [now]. */
@@ -74,6 +77,11 @@ class WorldEventDirector(
       }
 
     journal.save()
+    showRunning(now)
+  }
+
+  /** Every node shows the events from its own memory, so each reads what the directing node decided. */
+  private fun showRunning(now: Long) {
     val stillRunning = running()
     runningEvents?.replace(stillRunning.mapNotNull { brewingOf(it, now) })
     postedEvents?.replace(stillRunning.mapNotNull(::postedOf))
