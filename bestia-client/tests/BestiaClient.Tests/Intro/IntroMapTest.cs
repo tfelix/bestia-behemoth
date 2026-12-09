@@ -1,48 +1,123 @@
 using System.Collections.Generic;
+using System.Linq;
 using BestiaBehemothClient.Game.World;
-using BestiaBehemothClient.Game.World.Mesh;
 using BestiaBehemothClient.Intro;
 using Xunit;
+using L = BestiaBehemothClient.Intro.IntroLayout;
 
 namespace BestiaBehemothClient.Tests.Intro
 {
   public class IntroMapTest
   {
-    private static readonly ChunkWrap Wrap = new(32, 32, true, true);
+    private static readonly HashSet<(long X, long Y)> Reachable = FloodFillFromSpawn();
 
     [Fact]
-    public void The_meadow_is_flat_at_ground_height()
+    public void Open_ground_is_flat_at_ground_height()
     {
-      var map = LocalZoneDriver.Map;
-
-      for (var tile = IntroMap.MeadowFirstTile; tile <= IntroMap.MeadowLastTile; tile += 11)
+      foreach (var area in new[] { L.Arena, L.Home, L.Forest, L.NorthPath, L.WestPath })
       {
-        Assert.Equal(IntroMap.GroundZ, SurfaceOf(map, tile, tile));
-        Assert.Equal(IntroMap.GroundZ, SurfaceOf(map, IntroMap.MeadowLastTile - tile + IntroMap.MeadowFirstTile, tile));
+        // Two tiles in: the edges themselves stray.
+        Assert.Equal(IntroMap.GroundZ, SurfaceOf(area.Left + 2, area.Top + 2));
+        Assert.Equal(IntroMap.GroundZ, SurfaceOf(area.Right - 2, area.Bottom - 2));
+      }
+    }
+
+    /// <summary>The cliff's foot is not a ruled line: along one edge, the first open tile moves.</summary>
+    [Fact]
+    public void Area_edges_are_uneven()
+    {
+      var firstOpenRows = new System.Collections.Generic.HashSet<int>();
+      for (var x = L.Home.Left + 5; x < L.Home.Right - 5; x++)
+      {
+        var y = L.Home.Top - 5;
+        while (!L.IsOpen(x, y))
+        {
+          y++;
+        }
+
+        firstOpenRows.Add(y);
+      }
+
+      Assert.True(firstOpenRows.Count >= 3, $"the home's north edge sits on only {firstOpenRows.Count} rows");
+    }
+
+    [Fact]
+    public void Every_area_can_be_walked_to_from_the_spawn()
+    {
+      foreach (var area in new[] { L.Arena, L.Home, L.Forest, L.NorthPath, L.WestPath })
+      {
+        Assert.Contains((area.CentreX, area.CentreY + 3), Reachable);
       }
     }
 
     /// <summary>
-    /// The client's own walk rules, from the spawn, reach the whole meadow and nothing else. Unloaded ground
-    /// counts as walkable, so a gap in the mountains would let the player walk off the map.
+    /// Unloaded ground counts as walkable for the client, so a gap in the cliffs would let the player walk off the
+    /// map. Only open ground is reachable, and none of it next to the map's edge.
     /// </summary>
     [Fact]
-    public void The_walk_rules_keep_the_player_on_the_meadow()
+    public void Only_open_ground_can_be_reached()
     {
-      var reached = FloodFillFromSpawn();
-
-      Assert.Equal(100 * 100, reached.Count);
-      foreach (var (x, y) in reached)
+      foreach (var (x, y) in Reachable)
       {
-        Assert.True(IntroMap.IsMeadow(x, y), $"tile {x},{y} is reachable but not on the meadow");
+        Assert.True(L.IsOpen(x, y), $"tile {x},{y} is reachable but not open ground");
+        Assert.InRange(x, 2, IntroMap.TilesAcross - 3);
+        Assert.InRange(y, 2, IntroMap.TilesAcross - 3);
       }
     }
 
     [Fact]
-    public void The_mountains_rise_far_above_the_meadow()
+    public void The_boulders_close_the_canyon_to_the_north()
     {
-      Assert.True(IntroMap.SurfaceAt(0, 0) > IntroMap.GroundZ + 40);
-      Assert.True(IntroMap.SurfaceAt(IntroMap.MiddleTile, 0) > IntroMap.GroundZ + 40);
+      Assert.DoesNotContain(Reachable, tile => L.IsInCanyon(tile.X, tile.Y));
+      Assert.Contains((L.NorthPath.CentreX, L.Arena.Top + 2), Reachable);
+    }
+
+    /// <summary>So its bends hide where it ends: the canyon runs on to the map's edge, far past the boulders.</summary>
+    [Fact]
+    public void The_canyon_winds_to_the_edge_of_the_map()
+    {
+      Assert.True(L.IsInCanyon((long)L.CanyonCentreX(0), 0));
+      Assert.True(L.IsOpen((long)L.CanyonCentreX(0), 0));
+      Assert.True(L.Arena.Top >= 40);
+      Assert.True(System.Math.Abs(L.CanyonCentreX(L.Arena.Top / 2.0) - L.NorthPath.CentreX) > 6);
+    }
+
+    /// <summary>The pond's rim can be waded; its middle and the stream are too deep.</summary>
+    [Fact]
+    public void Deep_water_cannot_be_walked()
+    {
+      Assert.DoesNotContain((L.PondCentreX, L.PondCentreY), Reachable);
+      var x = L.Home.Right - 6;
+      var streamY = (long)System.Math.Floor(L.StreamCentreY(x));
+      Assert.DoesNotContain((x, streamY), Reachable);
+      Assert.Contains((x, streamY - 4), Reachable);
+    }
+
+    [Fact]
+    public void The_cliffs_rise_far_above_the_ground()
+    {
+      Assert.True(SurfaceOf(0, 0) > IntroMap.GroundZ + 30);
+      // Between the arena, the forest and both paths: about 18 tiles from any of them.
+      Assert.True(SurfaceOf(96, 182) > IntroMap.GroundZ + 30);
+    }
+
+    [Fact]
+    public void Trees_stand_in_every_area_and_boulders_in_the_pass()
+    {
+      var props = LocalZoneDriver.Map.Keys
+        .Select(LocalZoneDriver.Map.PropsIn)
+        .Where(batch => batch != null)
+        .SelectMany(batch => batch.Entries.Select(e =>
+          (e.Kind, X: batch.Pos.X * WorldLayout.ChunkSize + (int)e.LocalX, Y: batch.Pos.Y * WorldLayout.ChunkSize + (int)e.LocalY)))
+        .ToList();
+
+      foreach (var area in new[] { L.Arena, L.Home, L.Forest })
+      {
+        Assert.Contains(props, p => p.Kind == IntroProps.TreeKind && area.Contains(p.X, p.Y));
+      }
+
+      Assert.Contains(props, p => p.Kind == IntroProps.BoulderKind && L.IsInCanyon(p.X, p.Y));
+      Assert.All(props, p => Assert.True(L.IsOpen(p.X, p.Y), $"prop at {p.X},{p.Y} stands in a cliff"));
     }
 
     private static HashSet<(long X, long Y)> FloodFillFromSpawn()
@@ -65,11 +140,7 @@ namespace BestiaBehemothClient.Tests.Intro
             continue;
           }
 
-          var step = WalkRules.Check(map.Terrain, Wrap, WorldLayout.ChunkSize, WorldLayout.ChunkHeight,
-            x, y, z, toX, toY, out var landing);
-          Assert.NotEqual(WalkRules.Step.Unknown, step);
-
-          if (step == WalkRules.Step.Allowed)
+          if (map.CanStep(x, y, z, toX, toY, out var landing))
           {
             reached.Add((toX, toY));
             open.Enqueue((toX, toY, landing));
@@ -80,9 +151,9 @@ namespace BestiaBehemothClient.Tests.Intro
       return reached;
     }
 
-    private static double SurfaceOf(IntroMap map, int tileX, int tileY)
+    private static double SurfaceOf(int tileX, int tileY)
     {
-      var chunk = map.ChunkAt(new ChunkKey(tileX / WorldLayout.ChunkSize, tileY / WorldLayout.ChunkSize, 0));
+      var chunk = LocalZoneDriver.Map.ChunkAt(new ChunkKey(tileX / WorldLayout.ChunkSize, tileY / WorldLayout.ChunkSize, 0));
       return chunk.SurfaceHeightAt(tileX % WorldLayout.ChunkSize, tileY % WorldLayout.ChunkSize);
     }
   }

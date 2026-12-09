@@ -35,7 +35,9 @@ namespace BestiaBehemothClient.Tests.Intro
       Move(Line(_spawn, 0, -1, 60));
       var path = DeltaPathConvert.Decode(NextPaths(1).Single().Path);
 
-      Assert.Equal(IntroMap.MeadowFirstTile, path[^1].Y);
+      // Stopped at the cliff's foot, which strays a little either side of the home's edge.
+      Assert.InRange(path[^1].Y, IntroLayout.Home.Top - 3, IntroLayout.Home.Top + 2);
+      Assert.False(IntroLayout.IsOpen(path[^1].X, path[^1].Y - 1));
       Assert.All(path, tile => Assert.Equal(IntroMap.GroundZ, tile.Z));
     }
 

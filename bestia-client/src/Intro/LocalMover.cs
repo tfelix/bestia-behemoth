@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
 using BestiaBehemothClient.Bnet.Message;
-using BestiaBehemothClient.Game.World;
-using BestiaBehemothClient.Game.World.Mesh;
 using Bnet;
 
 namespace BestiaBehemothClient.Intro
@@ -20,8 +18,6 @@ namespace BestiaBehemothClient.Intro
   public sealed class LocalMover
   {
     public const int PositionResyncSteps = 8;
-
-    private static readonly ChunkWrap Wrap = new(32, 32, true, true);
 
     private readonly IntroMap _map;
     private readonly float _speed;
@@ -245,9 +241,7 @@ namespace BestiaBehemothClient.Intro
           break;
         }
 
-        var step = WalkRules.Check(_map.Terrain, Wrap, WorldLayout.ChunkSize, WorldLayout.ChunkHeight,
-          from.X, from.Y, from.Z, tile.X, tile.Y, out var landing);
-        if (step != WalkRules.Step.Allowed)
+        if (!_map.CanStep(from.X, from.Y, from.Z, tile.X, tile.Y, out var landing))
         {
           break;
         }
