@@ -1,5 +1,6 @@
 package net.bestia.zone.socket
 
+import net.bestia.zone.session.LocalClientInbound
 import io.netty.channel.embedded.EmbeddedChannel
 import net.bestia.bnet.proto.EnvelopeProto
 import net.bestia.zone.session.AuthenticationProcessor
@@ -17,7 +18,7 @@ class ConnectionLimitTest {
 
   private val initializer = ZoneChannelInitializer(
     ClientMessageHandlerContext(
-      applicationEventPublisher = ApplicationEventPublisher { },
+      inbound = LocalClientInbound(ApplicationEventPublisher { }, InlineAccountTasks),
       authProcessor = object : AuthenticationProcessor {
         override fun authenticate(msg: EnvelopeProto.Envelope) = AuthenticationProcessor.AuthenticationFailed
       },
@@ -25,13 +26,6 @@ class ConnectionLimitTest {
       channelRegistry = ChannelRegistry(SocketServerConfig("127.0.0.1", 0, 30L, emptyList())),
       zoneReadinessService = ZoneReadinessService().apply { markReady() },
       httpTicketService = HttpTicketService(),
-      inbox = object : net.bestia.zone.message.AccountTaskExecutor {
-        override fun onTick(accountId: net.bestia.zone.util.AccountId, task: net.bestia.zone.ecs.core.World.() -> Unit) =
-          error("connection events run on IO")
-
-        override fun onIo(accountId: net.bestia.zone.util.AccountId, task: () -> Unit) =
-          java.util.concurrent.CompletableFuture.completedFuture(task())
-      },
       version = "test"
     )
   )
