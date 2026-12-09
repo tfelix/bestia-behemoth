@@ -38,6 +38,7 @@ class ObtainItemIntentSystem(
   private val itemTemplates: ItemTemplateRegistry,
   private val lootItemEntitySpawner: LootItemEntitySpawner,
   private val inventoryService: InventoryService,
+  private val pickupSave: PickupSave,
   private val asyncJobExecutor: AsyncJobExecutor,
   private val groundStackRemoval: GroundStackRemoval,
   private val itemStats: ItemStatCatalog,
@@ -101,7 +102,8 @@ class ObtainItemIntentSystem(
     // once we know it can actually be granted (in range, still there, fits the looter's carry
     // capacity), so a rejected loot leaves the stack on the ground instead of losing it.
     var refusal = "the stack is gone"
-    val claimed = world.modify(intent.sourceEntityItemStackId) { itemStackEntityId ->
+    val stackId = intent.sourceEntityItemStackId
+    val claimed = world.modify(stackId) { itemStackEntityId ->
       val stack = get(itemStackEntityId, GroundItemStack::class)
         ?: return@modify null
       if (get(itemStackEntityId, GroundItemIntegrity::class)?.destroyed == true) {
@@ -154,7 +156,10 @@ class ObtainItemIntentSystem(
       return
     }
 
-    grantItem(world, entityId, claimed.item, claimed.amount, claimed.uniqueId, claimed.roll, claimed.provenance, claimed.weight)
+    grantItem(
+      world, entityId, claimed.item, claimed.amount, claimed.uniqueId, claimed.roll, claimed.provenance, claimed.weight,
+      pickedUpFrom = stackId,
+    )
     // Only a loot that worked: a refused one leaves the stack lying there, which says enough.
     world.get(entityId, Animation::class)?.startPickUp()
   }
@@ -211,6 +216,7 @@ class ObtainItemIntentSystem(
     provenance: ItemProvenance? = null,
     weight: Int = item.weight,
     freshId: Long = 0L,
+    pickedUpFrom: EntityId? = null,
   ) {
     val inventory = world.get(entityId, Inventory::class)
     if (inventory == null) {
@@ -250,7 +256,7 @@ class ObtainItemIntentSystem(
     }
 
     metrics.itemsGranted(amount)
-    schedulePersist(world, entityId, item.id, amount, uniqueId, freshInstanceIds, roll, provenance)
+    schedulePersist(world, entityId, item.id, amount, uniqueId, freshInstanceIds, roll, provenance, pickedUpFrom)
   }
 
   /**
@@ -265,7 +271,8 @@ class ObtainItemIntentSystem(
     uniqueId: Long,
     freshInstanceIds: List<Long>,
     roll: ItemRoll?,
-    provenance: ItemProvenance?
+    provenance: ItemProvenance?,
+    pickedUpFrom: EntityId?,
   ) {
     val owner = ItemOwner.of(world, entityId)
     if (owner == null) {
@@ -277,9 +284,16 @@ class ObtainItemIntentSystem(
     asyncJobExecutor.submit(key = owner.masterId) {
       try {
         val reattached = retryingTransientFailures {
-          inventoryService.grantToOwner(
-            owner.masterId, owner.playerBestiaId, itemId, amount, uniqueId, roll, provenance, freshInstanceIds
-          )
+          if (pickedUpFrom == null) {
+            inventoryService.grantToOwner(
+              owner.masterId, owner.playerBestiaId, itemId, amount, uniqueId, roll, provenance, freshInstanceIds
+            )
+          } else {
+            pickupSave.save(
+              pickedUpFrom, owner.masterId, owner.playerBestiaId, itemId, amount, uniqueId, roll, provenance,
+              freshInstanceIds
+            )
+          }
         }
         // Otherwise a half-burnt torch picked back up would look, and fold back into its pile, as a fresh one.
         // The ground only had a copy of the enchantments. A seal's copy ran its return timer, which is no
