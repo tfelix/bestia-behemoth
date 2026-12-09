@@ -6,6 +6,7 @@ import io.mockk.every
 import io.mockk.impl.annotations.MockK
 import io.mockk.junit5.MockKExtension
 import net.bestia.account.Role
+import net.bestia.bus.UsedLoginTokens
 import net.bestia.zone.config.ZoneConfig
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -175,6 +176,29 @@ class LoginTokenValidatorTest {
     sut.validateLoginToken(token)
 
     assertThrows<JwtLoginException> { sut.validateLoginToken(token) }
+  }
+
+  @Test
+  fun `a login token used on one node is refused on another`() {
+    val usedOnAnyNode = HashSet<String>()
+    val shared = UsedLoginTokens { tokenId, _ -> usedOnAnyNode.add(tokenId) }
+    val firstNode = LoginTokenValidator(config, shared)
+    val secondNode = LoginTokenValidator(config, shared)
+    val token = createValidLoginToken(12345L, Role.USER)
+
+    firstNode.validateLoginToken(token)
+
+    assertThrows<JwtLoginException> { secondNode.validateLoginToken(token) }
+  }
+
+  @Test
+  fun `a login token is still accepted once while the bus is away`() {
+    val node = LoginTokenValidator(config, UsedLoginTokens { _, _ -> throw IllegalStateException("no bus") })
+    val token = createValidLoginToken(12345L, Role.USER)
+
+    node.validateLoginToken(token)
+
+    assertThrows<JwtLoginException> { node.validateLoginToken(token) }
   }
 
   @Test
