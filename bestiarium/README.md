@@ -3,7 +3,8 @@
 Rules engine of the Bestiarium card game, a spike. The design is in the docs:
 [Bestiarium](https://docs.bestia-game.net/docs/mechanics/ideas/bestiarium/).
 
-The crate is pure logic without I/O. It is not part of the Gradle build.
+The crate is pure logic without I/O. It is not part of the Gradle build and needs a Rust toolchain
+([rustup](https://rustup.rs)).
 
 ```bash
 cargo test
@@ -16,6 +17,61 @@ cargo clippy --all-targets
 ```bash
 cargo build --target wasm32-unknown-unknown
 ```
+
+## What is where
+
+| Path | Content |
+|---|---|
+| `src/kernel.rs`, `battle.rs`, `effect.rs` | `step(rules, state, seat, action)`: the next state, or why the action is illegal |
+| `src/state.rs`, `action.rs` | The public state of a match and the moves of a master |
+| `src/card.rs`, `element.rs`, `rules.rs` | The card language and a rule set read from JSON |
+| `src/commit/` | Shuffle, Merkle commitment of a deck order, hash chain |
+| `rules/first-hunt.json` | The first card set |
+| `vectors/first-match.json` | A recorded match: actions and the state hash after each one |
+
+## How a match uses the parts
+
+The kernel knows no hidden card. It counts hand and deck, and a card gets a face when its owner
+plays it from a deck position. This is why both masters can run the same `step`.
+
+1. Each master shuffles the own deck with `ShuffledDeck::shuffle` and sends only `root()`.
+2. To play the card at a deck position, the master sends the action and `reveal(position)`.
+   The other master checks `CardReveal::is_under` and then calls `step`.
+3. After the match both reveal their secret, and `is_honest_shuffle` checks the committed root.
+
+`tests/first_hunt.rs` plays a whole match this way.
+
+## Cards
+
+A card is data. The effects come from a fixed list: `damage`, `gain_health`, `draw`, `pump`,
+`destroy`, `exhaust`, `dispel`.
+
+```json
+{"id": 8, "name": "Sulphur Imp", "kind": "bestia", "cost": {"fire": 1}, "attack": 1, "health": 1,
+ "played": [{"damage": {"amount": 1, "to": "any"}}]}
+```
+
+A new card takes the next id at the end of the file. The SHA-256 of the file is the rules hash, so
+any change gives a new rules version. After a change, record the match again:
+
+```bash
+BLESS=1 cargo test --test first_hunt
+```
+
+## Kept simple on purpose
+
+- A card has at most one chosen target. The target of a `played` effect is chosen when the Bestia
+  is invoked, and a `died` effect has no chosen target. So nothing but invoked cards is on the chain.
+- Several guards share the attacker's damage in the order the defender named them.
+- There is no window to act between the damage of the clash and the Second Main phase.
+
+## Not built yet
+
+- Signed messages, the transcript and the timeout rule.
+- Shuffling during a match, and random events with the hash chain. The functions exist, the kernel
+  has no effect that uses them.
+- A mulligan, relics and lasting spells, activated abilities.
+- Bindings for the JVM, Godot and the browser. The crate only compiles to WebAssembly.
 
 ## Terms
 
