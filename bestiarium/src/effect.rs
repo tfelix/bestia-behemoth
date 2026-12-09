@@ -2,7 +2,7 @@
 
 use crate::card::{Aim, CardKind, Effect, Keyword};
 use crate::rules::RuleSet;
-use crate::state::{FieldId, GameState, Outcome, Seat, Spell, Target};
+use crate::state::{FieldId, GameState, Outcome, Reshuffle, Seat, Spell, Target};
 
 impl GameState {
     pub(crate) fn is_legal_target(
@@ -93,8 +93,21 @@ impl GameState {
                     .and_modify(|bestia| bestia.exhausted = true);
             }
             (Effect::Dispel, Some(Target::Spell(id))) => self.dispel(id),
+            (Effect::ReshuffleGrave, _) => self.reshuffle_grave(master),
             _ => {}
         }
+    }
+
+    /// Only counts and records the shuffle. The new deck order is the owner's secret: it is
+    /// committed to outside the kernel.
+    fn reshuffle_grave(&mut self, seat: Seat) {
+        let master = self.master_mut(seat);
+        let returned = std::mem::take(&mut master.grave);
+        master.deck_size += returned.len() as u32;
+        master.reshuffles.push(Reshuffle {
+            drawn_before: master.drawn,
+            returned,
+        });
     }
 
     fn dispel(&mut self, id: crate::state::SpellId) {
