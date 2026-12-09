@@ -8,7 +8,6 @@ AnswerGuildInvite
 AnswerSettlementOffer
 AnswerTradeAgreement
 AnswerTradeRequest
-AttackEntity
 BidAuction
 BuyAuctionListing
 CancelAuctionListing

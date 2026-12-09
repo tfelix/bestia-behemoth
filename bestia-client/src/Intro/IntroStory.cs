@@ -62,6 +62,12 @@ namespace BestiaBehemothClient.Intro
     private bool _appleEaten;
     private bool _houseDoorOpen;
     private bool _askedForWood;
+    private double _lastHatchetThoughtAt = double.NegativeInfinity;
+
+    /// <summary>Logs the master has to carry before the world breaks.</summary>
+    public const uint FirewoodLogs = 2;
+
+    public bool FirewoodGathered { get; private set; }
 
     public IntroStory(IIntroStage stage)
     {
@@ -164,6 +170,25 @@ namespace BestiaBehemothClient.Intro
       if (next != null)
       {
         Doerthe(next);
+      }
+    }
+
+    public void OnChopWithoutHatchet()
+    {
+      if (_now - _lastHatchetThoughtAt < GateThoughtPauseSeconds)
+      {
+        return;
+      }
+
+      _lastHatchetThoughtAt = _now;
+      _stage.Think("INTRO_THOUGHT_HATCHET_FIRST");
+    }
+
+    public void OnLogPickedUp(uint logsCarried)
+    {
+      if (logsCarried >= FirewoodLogs)
+      {
+        FirewoodGathered = true;
       }
     }
 

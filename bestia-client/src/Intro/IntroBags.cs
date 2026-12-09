@@ -9,6 +9,9 @@ namespace BestiaBehemothClient.Intro
     uint? EquipSlot = null)
   {
     public bool Equipped { get; set; }
+
+    /// <summary>More than one for a stack: logs pile up as one item, as they do in the zone.</summary>
+    public uint Amount { get; set; } = 1;
   }
 
   /// <summary>
@@ -21,12 +24,14 @@ namespace BestiaBehemothClient.Intro
     public const uint ArmorSlot = 2;
     public const uint RightHandSlot = 5;
 
-    public const uint CarryLimit = 2000;
+    /// <summary>Room for the gear and a few logs, which weigh nine kilos each.</summary>
+    public const uint CarryLimit = 6000;
 
     /// <summary>items.yml: an apple, a stone hatchet and a leather jerkin. Templates: each bag holds its own copy.</summary>
     public static readonly IntroItem Apple = new(1, 101, 0, 15);
     public static readonly IntroItem StoneHatchet = new(120, 102, 1002, 180, 60, RightHandSlot);
     public static readonly IntroItem LeatherJerkin = new(164, 103, 1003, 150, 160, ArmorSlot);
+    public static readonly IntroItem Log = new(59, 104, 0, 900);
 
     private readonly List<IntroItem> _master = new();
     private readonly List<IntroItem> _chest = new() { StoneHatchet with { }, LeatherJerkin with { } };
@@ -39,11 +44,18 @@ namespace BestiaBehemothClient.Intro
 
     public void GiveMaster(IntroItem item)
     {
-      if (!MasterHolds(item))
+      var held = _master.FirstOrDefault(i => i.PlayerItemId == item.PlayerItemId);
+      if (held != null)
       {
-        _master.Add(item with { });
+        held.Amount += item.Amount;
+        return;
       }
+
+      _master.Add(item with { });
     }
+
+    public uint MasterCount(IntroItem item) =>
+      _master.FirstOrDefault(i => i.PlayerItemId == item.PlayerItemId)?.Amount ?? 0;
 
     public bool TakeFromMaster(ulong playerItemId) => _master.RemoveAll(i => i.PlayerItemId == playerItemId && !i.Equipped) > 0;
 
@@ -115,7 +127,7 @@ namespace BestiaBehemothClient.Intro
 
     public CarryCapacityComponentSMSG CarryCapacity() => new()
     {
-      Current = (uint)_master.Sum(i => i.Weight),
+      Current = (uint)_master.Sum(i => i.Weight * i.Amount),
       Max = CarryLimit
     };
 
@@ -129,7 +141,7 @@ namespace BestiaBehemothClient.Intro
         ItemId = i.ItemId,
         PlayerItemId = i.PlayerItemId,
         UniqueId = i.UniqueId,
-        Amount = 1,
+        Amount = i.Amount,
         Equipped = i.Equipped,
         Durability = i.MaxDurability,
         MaxDurability = i.MaxDurability,
