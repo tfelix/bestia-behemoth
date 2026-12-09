@@ -3,8 +3,8 @@ extends Node
 ## Plays the intro so far without a player and quits with exit code 0 or 1: the part of the intro that the xunit
 ## tests cannot reach, because it is GDScript running in the engine. Started by `--intro --smoke`;
 ## `--shot=<file.png>` also saves what the screen shows once the world has loaded, `<file>-overview.png` from above the
-## whole map, `<file>-house.png` with the chest open, `<file>-doerthe.png` as Dörthe greets the player, and
-## `<file>-edge.png` at the foot of the cliff.
+## whole map, `<file>-house.png` with the chest open, `<file>-doerthe.png` as Dörthe greets the player,
+## `<file>-edge.png` at the foot of the cliff, and `<file>-forest.png` by a felled tree.
 
 const _LOAD_TIMEOUT_SEC := 60.0
 const _WALK_SLACK_SEC := 2.0
@@ -25,6 +25,12 @@ const _BY_DOERTHE := Vector2i(168, 224)
 const _DOERTHE_ANSWERS := [1, 2, 4]
 ## West along the path, past where the way out of the home was closed until Dörthe asked for wood.
 const _PAST_THE_HOME_EXIT := Vector2i(130, 205)
+## IntroBags and IntroBags.RightHandSlot: the stone hatchet, and where it is held.
+const _HATCHET_ITEM := 102
+const _RIGHT_HAND := 5
+## LocalZone.FirstLogEntityId: the first two logs a felled tree drops.
+const _FIRST_LOGS := [910000, 910001]
+const _FELLING_SEC := 5.0
 ## In the home, west of the house.
 const _OPEN_TILE := Vector2i(180, 210)
 ## In the cliff north of the home.
@@ -66,6 +72,7 @@ func _run() -> void:
 	await _walk_to(_CLIFF_TILE, _CLIFF_FOOT_TILE, _CLIFF_FOOT_STRAY)
 	await _save_shot(shot.get_basename() + "-edge.png" if not shot.is_empty() else "")
 	await _walk_to(_PAST_THE_HOME_EXIT, _PAST_THE_HOME_EXIT)
+	await _chop_firewood(shot.get_basename() + "-forest.png" if not shot.is_empty() else "")
 	await _leave_through_the_escape_menu()
 	_finish()
 
@@ -102,6 +109,31 @@ func _talk_to_doerthe(shot: String) -> void:
 		_dialog()._on_option_pressed(topic)
 		await _settle(0.4)
 	await _close_dialogs()
+
+
+## Walks up to the tree the hint points at, takes the hatchet in hand, fells the tree and picks up two logs.
+func _chop_firewood(shot: String) -> void:
+	var tree_id: int = ConnectionManager.intro_connector.HintTreeEntityId
+	var tree = ConnectionManager.chunk_stream.StaticEntities.PositionOf(tree_id)
+	if tree == null:
+		_fail("the tree the hint points at is not drawn")
+		return
+
+	var beside := Vector2i(floori(tree.x) + 1, floori(tree.z))
+	await _walk_to(beside, beside)
+	ConnectionManager.equip_item(_HATCHET_ITEM, _RIGHT_HAND)
+	await _settle(0.3)
+	ConnectionManager.send_attack_entity(tree_id)
+	await _settle(_FELLING_SEC)
+	await _close_dialogs()
+	await _save_shot(shot)
+
+	if ConnectionManager.chunk_stream.StaticEntities.PositionOf(tree_id) != null:
+		_fail("the tree still stands after %d s of chopping" % _FELLING_SEC)
+	for log_id: int in _FIRST_LOGS:
+		ConnectionManager.loot_item(log_id)
+	await _settle(0.5)
+	print("[smoke] felled the tree and picked up two logs")
 
 
 ## Clicks away every thought still on screen or waiting, as the player would.
