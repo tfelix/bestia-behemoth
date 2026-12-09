@@ -13,10 +13,15 @@ namespace BestiaBehemothClient.Tests.Intro
     internal LocalZone Zone { get; }
     internal List<Envelope> Replies { get; } = new();
     internal List<string> Cues { get; } = new();
+    internal List<IntroCue> CuesOnTiles { get; } = new();
 
     internal LocalZoneDriver()
     {
-      Zone = new LocalZone(Map.Fork(), Cues.Add);
+      Zone = new LocalZone(Map.Fork(), cue =>
+      {
+        Cues.Add(cue.Name);
+        CuesOnTiles.Add(cue);
+      });
       Zone.Start(Replies.Add);
     }
 

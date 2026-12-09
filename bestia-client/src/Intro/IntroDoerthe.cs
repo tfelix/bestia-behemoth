@@ -6,8 +6,8 @@ namespace BestiaBehemothClient.Intro
   /// <summary>One answer the player may give: the topic it sends back, the line it reads, and what follows it.</summary>
   public sealed record IntroAnswer(int TopicId, string LineKey, OptionKind Kind = OptionKind.Talk);
 
-  /// <summary>One thing a speaker says, and the answers the player may give to it.</summary>
-  public sealed record IntroTalk(string SpeechKey, IReadOnlyList<IntroAnswer> Answers);
+  /// <summary>One thing a speaker says, the answers the player may give to it, and the voice cue it is spoken with.</summary>
+  public sealed record IntroTalk(string SpeechKey, IReadOnlyList<IntroAnswer> Answers, string Voice = null);
 
   /// <summary>
   /// Dörthe, the player's girlfriend: where she works, how she looks, and what she says. She is drawn as a master,

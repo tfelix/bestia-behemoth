@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using BestiaBehemothClient.Bnet.Message;
 using BestiaBehemothClient.Game.World;
 using Bnet;
@@ -69,7 +70,7 @@ namespace BestiaBehemothClient.Intro
     private const double TickSeconds = 0.05;
 
     private readonly IntroMap _map;
-    private readonly Action<string> _cue;
+    private readonly Action<IntroCue> _cue;
     private Action<Envelope> _deliver;
 
     private double _sinceTick;
@@ -88,10 +89,18 @@ namespace BestiaBehemothClient.Intro
     private IntroWoodcutter _chopping;
     private ulong _nextLogEntityId = FirstLogEntityId;
 
+    /// <summary>The story holds the master where they stand, and orders to walk are not taken.</summary>
+    private bool _masterHeld;
+
+    private (long X, long Y) _masterTileTold;
+
+    /// <summary>The burning cells of each column, as indices <c>localY * size + localX</c>: what the client is told.</summary>
+    private readonly Dictionary<ChunkKey, HashSet<int>> _burning = new();
+
     public IntroStory Story { get; }
 
     /// <param name="cue">Plays a story cue in the intro scene; see <see cref="IIntroStage.Cue"/>.</param>
-    public LocalZone(IntroMap map, Action<string> cue = null)
+    public LocalZone(IntroMap map, Action<IntroCue> cue = null)
     {
       _map = map;
       _cue = cue ?? (_ => { });
@@ -112,6 +121,7 @@ namespace BestiaBehemothClient.Intro
         _tick++;
         Story.Tick(TickSeconds);
         ChopOnce();
+        TellTheStoryWhereTheMasterIs();
 
         var changes = _master?.Tick((float)TickSeconds);
         if (changes is { Count: > 0 })
@@ -484,21 +494,108 @@ namespace BestiaBehemothClient.Intro
       new ComponentDelta { Inventory = _bags.MasterInventory() },
       new ComponentDelta { CarryCapacity = _bags.CarryCapacity() });
 
-    public void BreakTheSky() => Send(new Envelope
+    public void BreakTheSky() => Send(new Envelope { Weather = DoomWeather(doomLevel: 3) });
+
+    public void DeepenTheDoom() => Send(new Envelope { Weather = DoomWeather(doomLevel: 4) });
+
+    private static WeatherSMSG DoomWeather(int doomLevel) => new()
     {
-      Weather = new WeatherSMSG
+      Kind = WeatherKind.WeatherThunderstorm,
+      Intensity = 0.9f,
+      CloudCover = 1.0f,
+      WindSpeed = 14.0f,
+      TemperatureCelsius = 11.0f,
+      GroundWetness = 0.6f,
+      // The violet of a world tearing open, as the rifts that come for it.
+      DoomKind = "VOID_TEAR",
+      DoomLevel = doomLevel
+    };
+
+    public void CueAt(string name, (int X, int Y) tile) => _cue(new IntroCue(name, tile));
+
+    public void Ignite((int X, int Y) tile, int radius)
+    {
+      var touched = new HashSet<ChunkKey>();
+      for (var dy = -radius; dy <= radius; dy++)
+      for (var dx = -radius; dx <= radius; dx++)
       {
-        Kind = WeatherKind.WeatherThunderstorm,
-        Intensity = 0.9f,
-        CloudCover = 1.0f,
-        WindSpeed = 14.0f,
-        TemperatureCelsius = 11.0f,
-        GroundWetness = 0.6f,
-        // The violet of a world tearing open, as the rifts that come for it.
-        DoomKind = "VOID_TEAR",
-        DoomLevel = 3
+        var (x, y) = (tile.X + dx, tile.Y + dy);
+        var column = ChunkOfTile(new Vec3 { X = x, Y = y, Z = IntroMap.GroundZ });
+        if (!_burning.TryGetValue(column, out var cells))
+        {
+          _burning[column] = cells = new HashSet<int>();
+        }
+
+        cells.Add(Mod(y, WorldLayout.ChunkSize) * WorldLayout.ChunkSize + Mod(x, WorldLayout.ChunkSize));
+        touched.Add(column);
       }
-    });
+
+      foreach (var column in touched)
+      {
+        Send(new Envelope { ChunkGroundOverlay = BurningOf(column) });
+      }
+    }
+
+    /// <summary>A column's whole burning mask, one bit per cell, lowest bit first, as the zone encodes it.</summary>
+    private ChunkGroundOverlaySMSG BurningOf(ChunkKey column)
+    {
+      var mask = new byte[WorldLayout.ChunkSize * WorldLayout.ChunkSize / 8];
+      foreach (var index in _burning[column])
+      {
+        mask[index >> 3] |= (byte)(1 << (index & 7));
+      }
+
+      return new ChunkGroundOverlaySMSG
+      {
+        Pos = PosOf(column),
+        Encoding = ChunkGroundOverlayEncoding.BitmaskV1,
+        Burning = ByteString.CopyFrom(mask)
+      };
+    }
+
+    public void HoldMaster()
+    {
+      _masterHeld = true;
+      _chopping = null;
+      _master?.Stop();
+    }
+
+    public void OpenRifts()
+    {
+      var tiles = new[] { IntroHerald.RiftTile }.Concat(IntroHerald.PortalTiles).ToArray();
+      for (var i = 0; i < tiles.Length; i++)
+      {
+        SendBatch(IntroHerald.FirstRiftEntityId + (ulong)i,
+          new ComponentDelta { Position = new PositionComponent { Position = TileAt(tiles[i]) } },
+          new ComponentDelta { Visual = new VisualComponent { Kind = VisualKind.Structure, Id = IntroHerald.RiftGateKind } });
+      }
+    }
+
+    public void SummonHerald() => SendBatch(IntroHerald.EntityId,
+      new ComponentDelta { Position = new PositionComponent { Position = TileAt(IntroHerald.Tile) } },
+      new ComponentDelta { Visual = new VisualComponent { Kind = VisualKind.Bestia, Id = IntroHerald.BestiaId } },
+      new ComponentDelta { Level = new LevelComponentSMSG { Level = IntroHerald.Level } },
+      new ComponentDelta { Health = new HealthComponentSMSG { Current = IntroHerald.Health, Max = IntroHerald.Health } });
+
+    /// <summary>The story goes by where the master stands; told only when that changes.</summary>
+    private void TellTheStoryWhereTheMasterIs()
+    {
+      if (_master == null)
+      {
+        return;
+      }
+
+      var tile = (_master.Position.X, _master.Position.Y);
+      if (tile == _masterTileTold)
+      {
+        return;
+      }
+
+      _masterTileTold = tile;
+      Story.OnMasterMoved(tile);
+    }
+
+    private static int Mod(int value, int by) => ((value % by) + by) % by;
 
     public void TakeDoertheAway()
     {
@@ -522,7 +619,7 @@ namespace BestiaBehemothClient.Intro
 
     private void OnMoveEntity(MoveEntity move)
     {
-      if (_master != null && move.EntityId == IntroMaster.EntityId)
+      if (_master != null && move.EntityId == IntroMaster.EntityId && !_masterHeld)
       {
         // Walking away is how a swing is called off, as in the zone.
         _chopping = null;
@@ -592,7 +689,7 @@ namespace BestiaBehemothClient.Intro
       Send(new Envelope { Conversation = conversation });
     }
 
-    public void Cue(string name) => _cue(name);
+    public void Cue(string name) => _cue(new IntroCue(name));
 
     private void SendBatch(ulong entityId, params ComponentDelta[] components)
     {

@@ -8,14 +8,22 @@ namespace BestiaBehemothClient.Intro
   [GlobalClass]
   public partial class IntroConnector : RefCounted
   {
-    /// <summary>A story effect with no server message, for <c>intro_stage.gd</c> to play.</summary>
+    /// <summary>
+    /// A story effect with no server message, for <c>intro_stage.gd</c> to play: by name, and for one that lands
+    /// somewhere, at a point of the world (in Godot's axes; <see cref="Vector3.Inf"/> when it lands nowhere).
+    /// </summary>
     [Signal]
-    public delegate void CueEventHandler(string name);
+    public delegate void CueEventHandler(string name, Vector3 at);
 
     private readonly IntroMap _map = IntroMap.Build();
 
     public Error Connect(BnetSocket socket) =>
-      socket.ConnectToLocalZone(new LocalZone(_map, name => EmitSignal(SignalName.Cue, name)));
+      socket.ConnectToLocalZone(new LocalZone(_map, cue => EmitSignal(SignalName.Cue, cue.Name, PointOf(cue))));
+
+    /// <summary>The middle of a cue's tile, on the ground, as Godot places it: x east, y up, z south.</summary>
+    private static Vector3 PointOf(IntroCue cue) => cue.Tile is { } tile
+      ? new Vector3(tile.X + 0.5f, IntroMap.GroundZ, tile.Y + 0.5f)
+      : Vector3.Inf;
 
     /// <summary>The chest in the house, so a hint can point at it.</summary>
     public long ChestEntityId => (long)IntroHouse.ChestId;
