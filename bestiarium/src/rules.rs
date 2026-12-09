@@ -88,17 +88,25 @@ impl RuleSet {
 
 fn check_card(card: &CardDef) -> Result<(), RulesError> {
     let bad = |reason| Err(RulesError::BadCard(card.id, reason));
-    if !card.effects().iter().all(Effect::has_sensible_aim) {
-        return bad("an effect aims at something it cannot change");
+    let abilities = card.abilities().iter().map(|ability| &ability.effects[..]);
+    for effects in std::iter::once(card.effects()).chain(abilities) {
+        if !effects.iter().all(Effect::has_sensible_aim) {
+            return bad("an effect aims at something it cannot change");
+        }
+        let chosen_targets = effects
+            .iter()
+            .filter_map(Effect::aim)
+            .filter(|aim| aim.is_chosen());
+        if chosen_targets.count() > 1 {
+            return bad("more than one chosen target");
+        }
     }
-    let chosen_targets = card
-        .effects()
+    if card
+        .abilities()
         .iter()
-        .filter_map(Effect::aim)
-        .filter(|aim| aim.is_chosen())
-        .count();
-    if chosen_targets > 1 {
-        return bad("more than one chosen target");
+        .any(|ability| ability.effects.is_empty())
+    {
+        return bad("an ability must do something");
     }
     match &card.kind {
         CardKind::Wellspring { element } => {
@@ -125,8 +133,8 @@ fn check_card(card: &CardDef) -> Result<(), RulesError> {
                 return bad("only a quick can dispel");
             }
         }
-        CardKind::Relic { lasting } | CardKind::Sigil { lasting } => {
-            if lasting.is_empty() {
+        CardKind::Relic { lasting, abilities } | CardKind::Sigil { lasting, abilities } => {
+            if lasting.is_empty() && abilities.is_empty() {
                 return bad("a relic or sigil must do something");
             }
         }

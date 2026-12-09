@@ -29,6 +29,12 @@
     { "id": 41, "name": "Updraft", "kind": "sigil", "lasting": [{ "grant": { "keyword": "soaring", "to": "own" } }] },
     { "id": 42, "name": "Gloom", "kind": "sigil", "lasting": [{ "boost": { "attack": -1, "health": -1, "to": "enemy" } }] },
     { "id": 43, "name": "Spur", "kind": "relic", "lasting": [{ "grant": { "keyword": "eager", "to": "own" } }] },
-    { "id": 44, "name": "Shatter", "kind": "quick", "effects": [{ "destroy": { "to": "fixture" } }] }
+    { "id": 44, "name": "Shatter", "kind": "quick", "effects": [{ "destroy": { "to": "fixture" } }] },
+    { "id": 45, "name": "Pinger", "kind": "bestia", "attack": 1, "health": 1,
+      "abilities": [{ "exhaust": true, "effects": [{ "damage": { "amount": 1, "to": "any" } }] }] },
+    { "id": 46, "name": "Forge", "kind": "relic",
+      "abilities": [{ "cost": { "fire": 1 }, "effects": [{ "pump": { "attack": 1, "health": 0, "to": "bestia" } }] }] },
+    { "id": 47, "name": "Font", "kind": "sigil",
+      "abilities": [{ "exhaust": true, "effects": [{ "draw": { "count": 1 } }] }] }
   ]
 }
