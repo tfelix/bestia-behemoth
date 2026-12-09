@@ -1,5 +1,7 @@
 package net.bestia.zone.master.bestia
 
+import net.bestia.zone.cluster.WorldCells
+import net.bestia.zone.geometry.CellSet
 import net.bestia.zone.movement.ecs.Facing
 import net.bestia.zone.party.ecs.PartyMemberBeacon
 import net.bestia.zone.crafting.station.StationWorkers
@@ -73,6 +75,7 @@ class PlayerBestiaEntitySpawner(
   private val statusEffectPersistenceService: StatusEffectPersistenceService,
   private val itemStats: ItemStatCatalog,
   private val stationWorkers: StationWorkers,
+  private val worldCells: WorldCells,
 ) {
 
   /**
@@ -134,9 +137,24 @@ class PlayerBestiaEntitySpawner(
     return playerBestiaRepository.findAllByMasterIdAndStoredAtIsNull(masterId).map(::load)
   }
 
+  /**
+   * The bestias that stand in [cells] and are not in storage. The cell follows from the saved position, so no
+   * writer of a position has to keep a second column right.
+   */
   @Transactional(readOnly = true)
-  fun loadAll(): List<LoadedBestia> {
-    return playerBestiaRepository.findAllByStoredAtIsNull().map(::load)
+  fun loadWithin(cells: CellSet): List<LoadedBestia> {
+    val rows = when (cells) {
+      CellSet.All -> playerBestiaRepository.findAllByStoredAtIsNull()
+      is CellSet.Of -> playerBestiaRepository.findAllById(idsWithin(cells))
+    }
+
+    return rows.map(::load)
+  }
+
+  private fun idsWithin(cells: CellSet): List<Long> {
+    return playerBestiaRepository.findPlacesInWorld()
+      .filter { worldCells.of(it.position) in cells }
+      .map { it.playerBestiaId }
   }
 
   /**
