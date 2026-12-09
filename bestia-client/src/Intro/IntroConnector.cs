@@ -21,6 +21,9 @@ namespace BestiaBehemothClient.Intro
     /// <summary>The apple by the desk, so a hint can point at it.</summary>
     public long AppleEntityId => (long)IntroHouse.AppleEntityId;
 
+    /// <summary>Dörthe, so the intro can make a click on her start a talk.</summary>
+    public long DoertheEntityId => (long)IntroDoerthe.EntityId;
+
     /// <summary>What master selection would have handed over for the premade master.</summary>
     public MasterInfo Master()
     {
