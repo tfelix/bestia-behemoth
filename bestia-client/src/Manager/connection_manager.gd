@@ -392,6 +392,10 @@ const _INTRO_SCENE := "res://Intro/IntroGame.tscn"
 ## True while the intro runs against the zone inside the client.
 var _in_intro: bool = false
 
+## The intro's link to its zone while the intro runs; its [code]Cue[/code] signal carries the story's effects to
+## [code]intro_stage.gd[/code].
+var intro_connector: RefCounted = null
+
 # Set while we deliberately drop the connection (logout to main menu) so the socket-closed handler
 # routes to the main menu instead of the "connection lost" screen.
 var _intentional_disconnect: bool = false
@@ -513,10 +517,10 @@ func start_intro() -> void:
 	_socket.NetLogMode = settings.net_log_mode
 	_socket.NetLogFilter = settings.net_log_filter
 
-	var intro = IntroConnectorScript.new()
-	intro.Connect(_socket)
+	intro_connector = IntroConnectorScript.new()
+	intro_connector.Connect(_socket)
 	await authenticated
-	_enter_world(intro.Master(), _INTRO_SCENE)
+	_enter_world(intro_connector.Master(), _INTRO_SCENE)
 
 
 ## Signs in with a passkey. The system browser does the WebAuthn ceremony and hands back a one-time
