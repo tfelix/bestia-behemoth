@@ -78,13 +78,15 @@ class ChunkService(
    * @property edits [VoxelEdit]s, sorted, coalesced - an index appears once, at the state it ended the tick in
    * @property baked the chunk outgrew its delta and was baked; its whole content was rewritten, so a patch
    *   describes it correctly but a subscriber that has fallen behind cannot be caught up from patches alone
+   * @property whole [edits] do not describe the change; a holder needs the chunk itself. See [adopt].
    */
   data class ChunkChange(
     val chunk: ChunkPos,
     val edits: LongArray,
     val fromRevision: Int,
     val toRevision: Int,
-    val baked: Boolean
+    val baked: Boolean,
+    val whole: Boolean = false,
   ) {
     override fun equals(other: Any?): Boolean {
       if (this === other) return true
@@ -94,6 +96,7 @@ class ChunkService(
           fromRevision == other.fromRevision &&
           toRevision == other.toRevision &&
           baked == other.baked &&
+          whole == other.whole &&
           edits.contentEquals(other.edits)
     }
 
@@ -103,6 +106,7 @@ class ChunkService(
       result = 31 * result + fromRevision
       result = 31 * result + toRevision
       result = 31 * result + baked.hashCode()
+      result = 31 * result + whole.hashCode()
       return result
     }
   }
@@ -281,6 +285,7 @@ class ChunkService(
   private val pending = LinkedHashMap<ChunkPos, MutableMap<Int, Long>>()
   private val pendingFrom = HashMap<ChunkPos, Int>()
   private val pendingBaked = HashSet<ChunkPos>()
+  private val pendingWhole = HashSet<ChunkPos>()
 
   val config: WorldConfig get() = loaded.config
 
@@ -642,6 +647,43 @@ class ChunkService(
     loaded.store.restore(saved.chunk, saved.edit)
     revisions[saved.chunk] = saved.revision
     recordEdited(saved.chunk)
+  }
+
+  /**
+   * Takes in a saved edit while the world runs: the chunk may have been read, streamed and walked on already.
+   * Whoever holds it holds the bare base, so they are sent the chunk whole.
+   *
+   * Only for a chunk without edits of its own. A node edits the chunks it owns and takes these in for the rest.
+   *
+   * @return false when the chunk is already at that revision or beyond
+   */
+  fun adopt(saved: SavedEdit): Boolean {
+    val held = revisionOf(saved.chunk)
+    if (saved.revision <= held) return false
+    check(!isEdited(saved.chunk)) {
+      "${saved.chunk} is edited here at revision $held, the saved edit at revision ${saved.revision} cannot replace it"
+    }
+
+    restore(saved)
+    resendWhole(saved.chunk)
+
+    return true
+  }
+
+  private fun resendWhole(chunk: ChunkPos) {
+    pending.getOrPut(chunk) { LinkedHashMap() }
+    pendingFrom.putIfAbsent(chunk, 0)
+    pendingWhole.add(chunk)
+
+    // Which voxels changed is not known here, so every chunk whose mesh may read into this one draws again.
+    for (dz in -1..1) {
+      for (dy in -1..1) {
+        for (dx in -1..1) {
+          if (dx == 0 && dy == 0 && dz == 0) continue
+          touchApronNeighbour(normalise(ChunkPos(chunk.x + dx, chunk.y + dy, chunk.z + dz)))
+        }
+      }
+    }
   }
 
   fun derived(): DerivedStore = loaded.derived
@@ -1227,13 +1269,15 @@ class ChunkService(
         edits = edits.values.sorted().toLongArray(),
         fromRevision = pendingFrom[chunk] ?: 0,
         toRevision = revisionOf(chunk),
-        baked = chunk in pendingBaked
+        baked = chunk in pendingBaked,
+        whole = chunk in pendingWhole,
       )
     }
 
     pending.clear()
     pendingFrom.clear()
     pendingBaked.clear()
+    pendingWhole.clear()
 
     return changes
   }
