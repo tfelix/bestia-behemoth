@@ -17,8 +17,10 @@ const PHASES = [
   ["dusk", "Dusk"],
 ];
 const AUTO_STEP_MS = 450;
+const LOW_TIME_MS = 20_000;
 
 let view = null;
+let viewShownAt = 0;
 // What the master is in the middle of choosing: a target, attackers, or guards.
 let choice = newChoice();
 
@@ -50,11 +52,11 @@ function newChoice() {
 function newGame() {
   const seed = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
   $("log").replaceChildren();
-  show(engine({ op: "new_game", seed, decks: [$("deck-human").value, $("deck-bot").value] }));
+  show(engine({ op: "new_game", seed, decks: [$("deck-human").value, $("deck-bot").value], now: Date.now() }));
 }
 
 function act(action) {
-  const answer = engine({ op: "act", action });
+  const answer = engine({ op: "act", action, now: Date.now() });
   if (answer.error) {
     $("prompt-text").textContent = `Not allowed: ${answer.error}`;
     return;
@@ -64,6 +66,7 @@ function act(action) {
 
 function show(newView) {
   view = newView;
+  viewShownAt = Date.now();
   choice = newChoice();
   appendLog(view.events);
   render();
@@ -75,7 +78,7 @@ function show(newView) {
 
 /** The action to take without asking, when the master has no real choice. */
 function idleAction() {
-  if (view.state.outcome) return null;
+  if (view.result) return null;
   const awaiting = awaitingHuman();
   if (awaiting === "initiative" && view.options.only_pass) return "pass";
   if (awaiting === "attackers" && view.options.attackers.length === 0) return { attack: { attackers: [] } };
@@ -85,6 +88,7 @@ function idleAction() {
 
 /** "initiative", "attackers", "guards" or "discard" when the game waits for the human, else null. */
 function awaitingHuman() {
+  if (view.result) return null;
   const [kind, seat] = Object.entries(view.state.awaiting)[0];
   return seat === HUMAN ? kind : null;
 }
@@ -167,6 +171,7 @@ function renderMaster(element, seat, name) {
     el("span", "stat", `Deck ${master.deck_size}`),
     el("span", "stat", `Hand ${master.hand_size}`),
     el("span", "stat", `Grave ${master.grave.length}`),
+    clockElement(seat),
     ...mana,
     ...backs,
   );
@@ -280,7 +285,8 @@ function renderPrompt() {
   const buttons = [];
   let text = "";
   const awaiting = awaitingHuman();
-  const { outcome, chain } = view.state;
+  const { chain } = view.state;
+  const outcome = view.result;
   if (outcome) {
     text = outcome === "draw" ? "The match is a draw." : outcome.won === HUMAN ? "You won." : "You lost.";
   } else if (choice.invoke) {
@@ -322,15 +328,46 @@ function appendLog(events) {
   $("log").lastElementChild?.scrollIntoView({ block: "nearest" });
 }
 
+function clockElement(seat) {
+  const clock = el("span", view.clock.running === seat ? "clock running" : "clock");
+  clock.dataset.seat = seat;
+  clock.title = "Time left. It runs while the match waits for this master.";
+  drawClock(clock);
+  return clock;
+}
+
+function drawClock(clock) {
+  const left = timeLeftMs(clock.dataset.seat);
+  const seconds = Math.ceil(left / 1000);
+  clock.textContent = `⏱ ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+  clock.classList.toggle("low", left < LOW_TIME_MS);
+}
+
+/** The module only knows the time of the last request, so the page counts down from there. */
+function timeLeftMs(seat) {
+  const sinceView = view.clock.running === seat ? Date.now() - viewShownAt : 0;
+  return Math.max(0, view.clock[seat] - sinceView);
+}
+
+function tickClocks() {
+  if (!view?.clock.running) return;
+  document.querySelectorAll(".clock").forEach(drawClock);
+  // The referee decides when the time is up, not the page.
+  if (timeLeftMs(view.clock.running) === 0) show(engine({ op: "tick", now: Date.now() }));
+}
+
+const VERDICT_SUMMARIES = [
+  ["Finished", (view) => `Referee: all ${view.log_length} entries check out. The result stands.`],
+  ["TimedOut", () => "Referee: the time ran out. The master who did not answer loses."],
+  ["Cheated", () => "Referee: a signed entry breaks the rules. Its master loses."],
+];
+
 function renderVerdict() {
   const box = $("verdict");
   box.hidden = !view.verdict;
   if (!view.verdict) return;
-  const fine = view.verdict.startsWith("Ok(Finished");
-  const summary = fine
-    ? `Referee: all ${view.log_length} entries check out. The result stands.`
-    : "Referee: the log does not end in a clean result.";
-  box.replaceChildren(summary, el("small", "", view.verdict));
+  const [, summary] = VERDICT_SUMMARIES.find(([kind]) => view.verdict.startsWith(kind));
+  box.replaceChildren(summary(view), el("small", "", view.verdict));
 }
 
 function pip(element, amount) {
@@ -364,4 +401,5 @@ for (const [select, preset] of [
 }
 $("rules-hash").textContent = `${rules.name} · rules ${rulesHash.slice(0, 12)}`;
 $("new-game").onclick = newGame;
+setInterval(tickClocks, 250);
 newGame();
