@@ -8,6 +8,10 @@ use serde::{Deserialize, Serialize};
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Action {
+    /// Keep the start hand.
+    Keep,
+    /// Shuffle the start hand into the deck and draw one card fewer.
+    Mulligan,
     Pass,
     /// Exhaust an own Wellspring for one mana. Unspent mana is lost when the phase ends.
     Channel {

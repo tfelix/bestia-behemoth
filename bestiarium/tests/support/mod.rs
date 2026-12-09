@@ -43,6 +43,14 @@ impl Table {
     }
 
     pub fn with_decks(deck_sizes: [u32; 2]) -> Table {
+        let mut table = Table::before_the_start_hands(deck_sizes);
+        table.act(Seat::First, Action::Keep);
+        table.act(Seat::Second, Action::Keep);
+        table
+    }
+
+    /// The match as it waits for the first master to keep the hand or to take a new one.
+    pub fn before_the_start_hands(deck_sizes: [u32; 2]) -> Table {
         let rules = RuleSet::from_json(include_bytes!("test_rules.json")).unwrap();
         let state = start(&rules, deck_sizes, Seat::First);
         Table { rules, state }
@@ -59,6 +67,7 @@ impl Table {
     /// Takes the one action that changes nothing: pass, attack or guard with nobody, discard.
     pub fn idle(&mut self) {
         let (seat, action) = match self.state.awaiting {
+            Awaiting::Mulligan(seat) => (seat, Action::Keep),
             Awaiting::Initiative(seat) => (seat, Action::Pass),
             Awaiting::Attackers(seat) => (seat, Action::Attack { attackers: vec![] }),
             Awaiting::Guards(seat) => (seat, Action::Guard { guards: vec![] }),

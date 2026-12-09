@@ -53,6 +53,8 @@ pub enum Target {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Awaiting {
+    /// Before the first turn: keep the start hand, or take a new one.
+    Mulligan(Seat),
     Initiative(Seat),
     Attackers(Seat),
     Guards(Seat),
@@ -62,7 +64,8 @@ pub enum Awaiting {
 impl Awaiting {
     pub fn seat(self) -> Seat {
         match self {
-            Awaiting::Initiative(seat)
+            Awaiting::Mulligan(seat)
+            | Awaiting::Initiative(seat)
             | Awaiting::Attackers(seat)
             | Awaiting::Guards(seat)
             | Awaiting::Discard(seat) => seat,
@@ -102,6 +105,10 @@ pub struct Reshuffle {
     pub drawn_before: u32,
     /// The cards that went from the grave into the deck.
     pub returned: Vec<CardId>,
+    /// A mulligan: the hand went back too. No card has left hand or deck by then, so the new
+    /// order holds every card of the deck.
+    #[serde(default)]
+    pub whole_deck: bool,
 }
 
 /// Where a drawn card was in the deck: the shuffle it was drawn after, 0 for the one before the
@@ -113,13 +120,17 @@ pub struct DeckPlace {
 }
 
 impl MasterState {
-    /// How many cards the master drew from the deck order that reshuffle `number` replaced.
-    /// Reshuffles count from 1.
-    pub fn drawn_before_reshuffle(&self, number: usize) -> u32 {
+    /// How many cards of the deck order that reshuffle `number` replaced are missing in the new
+    /// order, because the master drew them. Reshuffles count from 1.
+    pub fn missing_after_reshuffle(&self, number: usize) -> u32 {
+        let reshuffle = &self.reshuffles[number - 1];
+        if reshuffle.whole_deck {
+            return 0;
+        }
         let first_draw_of_that_order = number
             .checked_sub(2)
             .map_or(0, |index| self.reshuffles[index].drawn_before);
-        self.reshuffles[number - 1].drawn_before - first_draw_of_that_order
+        reshuffle.drawn_before - first_draw_of_that_order
     }
 
     pub fn deck_place(&self, draw_number: u32) -> DeckPlace {
