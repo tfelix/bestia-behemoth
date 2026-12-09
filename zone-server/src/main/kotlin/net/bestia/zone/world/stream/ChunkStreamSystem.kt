@@ -8,7 +8,6 @@ import net.bestia.zone.ecs.core.ComponentClassSet
 import net.bestia.zone.ecs.core.Phase
 import net.bestia.zone.ecs.core.System
 import net.bestia.zone.ecs.core.World
-import net.bestia.zone.session.ConnectionInfoService
 import net.bestia.zone.movement.ecs.GroundHeight
 import net.bestia.zone.movement.ecs.Grounded
 import net.bestia.zone.movement.ecs.Path
@@ -58,16 +57,17 @@ class ChunkStreamSystem(
   private val settings: ChunkStreamConfig,
   private val groundHeight: GroundHeight,
   private val carveYield: CarveYield,
-  private val connections: ConnectionInfoService,
   private val workers: ChunkWorkers,
   /** Null in a test that keeps no count of what is dug. */
   private val carveTally: CarveTally? = null,
   private val viewpoints: RemoteViewpoints = RemoteViewpoints(),
   private val metrics: ChunkStreamMetrics = ChunkStreamMetrics(),
+  private val anchorSource: StreamAnchors = PlayedEntityAnchors(),
 ) : System {
   override val phase = Phase.WORLD
 
-  override val reads: ComponentClassSet = setOf(Account::class, ActivePlayer::class, PropPose::class) + carveYield.reads
+  override val reads: ComponentClassSet =
+    setOf(Account::class, ActivePlayer::class, PropPose::class) + carveYield.reads + anchorSource.reads
 
   /**
    * [Position] and [Path] are written, not just read, because a teleport moves a player.
@@ -166,9 +166,7 @@ class ChunkStreamSystem(
 
   /** Puts what a carve broke aside for whoever swung the pick, or for the ground it is scattered on. */
   private fun bank(world: World, result: ChunkService.CarveResult, carve: ChunkStreamInbox.Carve) {
-    val entityId = carve.yieldTo
-      ?: runCatching { connections.getActiveEntityId(carve.accountId) }.getOrNull()
-      ?: return
+    val entityId = carve.yieldTo ?: return
 
     carveYield.bank(world, result, entityId, carve.scatters)
   }
@@ -274,13 +272,8 @@ class ChunkStreamSystem(
   // ---------------------------------------------------------------- step 2
 
   private fun updateSubscriptions(world: World) {
-    val anchors = HashMap<Long, ChunkPos>()
-
-    // Queried directly rather than through `WorldView.read`: a system already runs on the tick thread with
-    // the full World, and that narrow view exists for *other* threads, not this one.
-    world.query(Position::class, Account::class, ActivePlayer::class).each {
-      val accountId = get<Account>().accountId
-      anchors[accountId] = ChunkCoords.chunkOf(chunkService.config, get<Position>().toVec3L())
+    val anchors = anchorSource.positions(world).mapValues { (_, position) ->
+      ChunkCoords.chunkOf(chunkService.config, position)
     }
 
     // A connection with no anchor this tick has no active entity - it has not picked a master, or it just
