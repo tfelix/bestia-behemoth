@@ -40,6 +40,8 @@ import net.bestia.zone.item.material.ItemMaterial
 import net.bestia.zone.item.enchant.ActiveItemEnchantment
 import net.bestia.zone.item.enchant.ItemEnchantmentId
 import java.time.Instant
+import net.bestia.zone.persistence.PersistedEntityRepository
+import net.bestia.zone.persistence.PersistedEntity
 
 @ExtendWith(MockKExtension::class)
 class ObtainItemIntentSystemTest {
@@ -59,6 +61,8 @@ class ObtainItemIntentSystemTest {
   private val boulder = Item(id = 2L, identifier = "boulder", weight = 5000, type = Item.ItemType.ETC, material = ItemMaterial.STONE)
   private val lantern = Item(id = 3L, identifier = "lantern", weight = 80, type = Item.ItemType.ETC, stackable = false, material = ItemMaterial.METAL)
 
+  private val groundRows = mockk<PersistedEntityRepository>(relaxed = true)
+
   private lateinit var world: EcsWorld
 
   /** Hands the persist job's write-back to the test world, which only exists once the system is in it. */
@@ -73,6 +77,7 @@ class ObtainItemIntentSystemTest {
     itemTemplates = ItemTemplateRegistry(itemRepository),
     lootItemEntitySpawner = spawner,
     inventoryService = inventoryService,
+    pickupSave = PickupSave(inventoryService, groundRows),
     asyncJobExecutor = asyncJobExecutor,
     groundStackRemoval = GroundStackRemoval(PersistedEntityDeletionQueue()),
     itemStats = ItemStatCatalog(),
@@ -324,6 +329,24 @@ class ObtainItemIntentSystemTest {
     assertEquals(Animation.AnimationKind.PICK_UP, poseOf(looter))
 
     verify(timeout = 1000) { inventoryService.grantToOwner(MASTER_ID, null, sword.id, 2, 0L) }
+  }
+
+  @Test
+  fun `a pickup deletes the stored stack with the save of the item, not on a later sweep`() {
+    setUp()
+    stub(sword)
+    val looter = createCarrier(capacityMax = 2475, pos = Vec3L(0, 0, 0))
+    val groundStack = world.createEntity { id ->
+      add(id, Position.fromVec3(Vec3L(0, 0, 0)))
+      add(id, GroundItemStack(itemId = sword.id, amount = 2))
+    }
+    val storedStack = mockk<PersistedEntity>()
+    every { groundRows.findAllByEntityIdIn(listOf(groundStack)) } returns listOf(storedStack)
+
+    world.modify(looter) { id -> add(id, ObtainItemIntent.LootItemIntent(sourceEntityItemStackId = groundStack)) }
+    world.tick(0.1f)
+
+    verify(timeout = 1000) { groundRows.deleteAll(listOf(storedStack)) }
   }
 
   @Test
