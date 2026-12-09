@@ -62,6 +62,11 @@ namespace BestiaBehemothClient.Intro
         yield return Tree(nextId++, tile, groundZ, random);
       }
 
+      foreach (var entry in IntroHouse.Props(groundZ))
+      {
+        yield return (IntroHouse.Column, entry);
+      }
+
       foreach (var (across, north) in CanyonBoulders)
       {
         var y = L.Arena.Top - north;

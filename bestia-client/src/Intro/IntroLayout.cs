@@ -55,10 +55,6 @@ namespace BestiaBehemothClient.Intro
     /// <summary>How far an area's edge strays from its rectangle: this far in, and twice as far out.</summary>
     private const double EdgeJitter = 2.0;
 
-    /// <summary>Where the master starts, until the house exists.</summary>
-    public const int SpawnX = 206;
-    public const int SpawnY = 210;
-
     private static readonly TileRect[] OpenAreas = { Arena, NorthPath, WestPath, Forest, Home };
 
     /// <summary>Ground at meadow height rather than cliff.</summary>

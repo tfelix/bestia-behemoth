@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using BestiaBehemothClient.Game.World;
 using BestiaBehemothClient.Game.World.Mesh;
 using Bnet;
@@ -60,16 +61,32 @@ namespace BestiaBehemothClient.Intro
 
     private const double TrailHalfWidth = 1.5;
 
-    public ClientChunkStore Terrain { get; } = new();
+    public ClientChunkStore Terrain { get; }
+
+    /// <summary>The house's walls and floor, which the walk rules step against as the client's do.</summary>
+    public StructureCells Structures { get; } = new();
+
+    public bool HouseDoorIsOpen { get; private set; }
 
     public IReadOnlyList<ChunkKey> Keys => _keys;
 
-    private readonly List<ChunkKey> _keys = new();
-    private readonly Dictionary<ChunkKey, ChunkStaticEntitiesSMSG> _props = new();
+    private readonly List<ChunkKey> _keys;
+    private readonly Dictionary<ChunkKey, ChunkStaticEntitiesSMSG> _props;
+
+    private IntroMap(ClientChunkStore terrain, List<ChunkKey> keys, Dictionary<ChunkKey, ChunkStaticEntitiesSMSG> props)
+    {
+      Terrain = terrain;
+      _keys = keys;
+      _props = props;
+      LayHouse();
+    }
+
+    /// <summary>The same valley with its house as built: shares the terrain, which never changes and is slow to make.</summary>
+    public IntroMap Fork() => new(Terrain, _keys, _props);
 
     public static IntroMap Build()
     {
-      var map = new IntroMap();
+      var map = new IntroMap(new ClientChunkStore(), new List<ChunkKey>(), new Dictionary<ChunkKey, ChunkStaticEntitiesSMSG>());
       var cliffDistance = CliffDistances();
 
       for (var chunkY = 0; chunkY < ChunksAcross; chunkY++)
@@ -96,6 +113,22 @@ namespace BestiaBehemothClient.Intro
 
     public VoxelChunk ChunkAt(ChunkKey key) => Terrain.Get(key);
 
+    /// <summary>The house as it stands now, for the column it is in.</summary>
+    public ChunkStructuresSMSG HouseStructures() => IntroHouse.Structures(GroundZ, HouseDoorIsOpen);
+
+    public void OpenHouseDoor()
+    {
+      HouseDoorIsOpen = true;
+      LayHouse();
+    }
+
+    private void LayHouse()
+    {
+      var house = HouseStructures();
+      Structures.ReplaceColumn(IntroHouse.Column,
+        house.Pieces.Select(piece => BestiaBehemothClient.Bnet.Message.Map.ChunkStructuresSMSG.EntryOf(house.Pos, piece)));
+    }
+
     /// <summary>The trees and rocks standing in a chunk's column, or null if there are none.</summary>
     public ChunkStaticEntitiesSMSG PropsIn(ChunkKey key) => _props.GetValueOrDefault(key);
 
@@ -109,7 +142,7 @@ namespace BestiaBehemothClient.Intro
       }
 
       var step = WalkRules.Check(Terrain, Wrap, WorldLayout.ChunkSize, WorldLayout.ChunkHeight,
-        fromX, fromY, fromZ, toX, toY, out landing);
+        fromX, fromY, fromZ, toX, toY, out landing, Structures);
       return step == WalkRules.Step.Allowed;
     }
 
@@ -199,7 +232,8 @@ namespace BestiaBehemothClient.Intro
         return (onRing ? Basalt : Cobblestone, Stone);
       }
 
-      if (L.Field.Contains(tileX, tileY))
+      // Bare earth under the house, or the grass that grows on grass blocks would stand through its floor.
+      if (L.Field.Contains(tileX, tileY) || IntroHouse.Footprint.Contains(tileX, tileY))
       {
         return (Dirt, Dirt);
       }
@@ -218,7 +252,7 @@ namespace BestiaBehemothClient.Intro
       }
 
       var trailY = L.WestPath.CentreY + 0.5 + Wobble(tileX / 7.0 + 31.0);
-      return tileX >= L.Forest.CentreX && tileX <= L.SpawnX - 5 && Math.Abs(tileY - trailY) <= TrailHalfWidth;
+      return tileX >= L.Forest.CentreX && tileX <= IntroHouse.Room.Left - 2 && Math.Abs(tileY - trailY) <= TrailHalfWidth;
     }
 
     private static double Wobble(double t) => 1.2 * (2.0 * ValueNoise(t, 3.7) - 1.0);

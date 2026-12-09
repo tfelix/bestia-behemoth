@@ -1,0 +1,66 @@
+extends Control
+## The intro's small HUD: the game's own windows and hint coach, wired as [code]ui.gd[/code] wires them in the game,
+## plus markers that let a hint point at the chest and the apple in the world.
+
+const _MARKER_SIZE := Vector2(56.0, 56.0)
+
+@onready var _master_profile: MasterProfile = $TopLeftColumn/MasterProfile
+@onready var _inventory_win: WidgetWindow = $InventoryWin
+@onready var _equipment_win: WidgetWindow = $EquipmentWin
+@onready var _coach: TutorialCoach = $TutorialCoach
+
+var _chest_marker := Control.new()
+var _apple_marker := Control.new()
+
+
+func _ready() -> void:
+	var inventory := _inventory_win.get_content() as Inventory
+	var equipment := _equipment_win.get_content() as Equipment
+	inventory.equipment = equipment
+	equipment.inventory = inventory
+	inventory.equipment_window = _equipment_win
+	equipment.equipment_updated.connect(inventory.refresh)
+
+	# Opening the chest shows it beside the bag, so the bag has to be open too.
+	inventory.exchange_opened.connect(func() -> void: _inventory_win.visible = true)
+	_master_profile.inventory_win_toggled.connect(func() -> void: _inventory_win.visible = not _inventory_win.visible)
+	_master_profile.equipment_win_toggled.connect(func() -> void: _equipment_win.visible = not _equipment_win.visible)
+
+	for marker: Control in [_chest_marker, _apple_marker]:
+		marker.size = _MARKER_SIZE
+		marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		marker.visible = false
+		add_child(marker)
+
+	var targets := _master_profile.tutorial_targets()
+	for target_id: StringName in targets:
+		_coach.register_target(target_id, targets[target_id])
+	_coach.register_target(&"inventory", inventory)
+	_coach.register_target(&"inventory_window", _inventory_win)
+	_coach.register_target(&"equipment", equipment)
+	_coach.register_target(&"intro_chest", _chest_marker)
+	_coach.register_target(&"intro_apple", _apple_marker)
+
+
+func _process(_delta: float) -> void:
+	var intro: RefCounted = ConnectionManager.intro_connector
+	if intro == null:
+		return
+
+	var chest = ConnectionManager.chunk_stream.StaticEntities.PositionOf(intro.ChestEntityId) \
+		if ConnectionManager.chunk_stream.StaticEntities != null else null
+	_follow(_chest_marker, chest)
+
+	var entity_manager := EntityManager.get_instance()
+	var apple: Entity = entity_manager.get_entity(intro.AppleEntityId) if entity_manager != null else null
+	_follow(_apple_marker, apple.global_position if apple != null else null)
+
+
+## Keeps a marker over a point of the world, hidden while the point is off screen or gone.
+func _follow(marker: Control, world_position) -> void:
+	var camera := get_viewport().get_camera_3d()
+	if world_position == null or camera == null or camera.is_position_behind(world_position):
+		marker.visible = false
+		return
+	marker.position = camera.unproject_position(world_position) - _MARKER_SIZE / 2.0
+	marker.visible = true

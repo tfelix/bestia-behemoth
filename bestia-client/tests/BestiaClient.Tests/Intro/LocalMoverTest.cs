@@ -11,12 +11,19 @@ namespace BestiaBehemothClient.Tests.Intro
   /// The intro walks its master by zone-server's rules (<c>ClientLeg</c>, <c>MoveSystem</c>, <c>Path</c>). A
   /// difference shows in the client as a walk that snaps back.
   /// </summary>
+  /// <remarks>Walks open ground in the home, south-west of the house, where no tree or wall stands in the way.</remarks>
   public class LocalMoverTest
   {
     private const float Tick = 0.05f;
 
-    private readonly LocalZoneDriver _driver = new LocalZoneDriver().EnterWorld().RequestAnnouncedChunks();
-    private readonly Vec3 _spawn = IntroMaster.SpawnTile();
+    private readonly Vec3 _spawn = new() { X = 175, Y = 215, Z = IntroMap.GroundZ };
+    private readonly LocalMover _mover;
+    private List<ComponentDelta> _lastTick = new();
+
+    public LocalMoverTest()
+    {
+      _mover = new LocalMover(LocalZoneDriver.Map.Fork(), _spawn, IntroMaster.Speed);
+    }
 
     [Fact]
     public void The_clients_own_steps_are_echoed_unchanged()
@@ -62,8 +69,7 @@ namespace BestiaBehemothClient.Tests.Intro
       var stopTick = TickUntil(paths => paths.Any(p => p.StopPosition != null), 200);
 
       Assert.Equal(50, stopTick);
-      Assert.Equal(_spawn.X + 10, _driver.Replies.Last(r => r.StateBatch != null).StateBatch.Updates[0].Components
-        .Single(c => c.Path != null).Path.StopPosition.X);
+      Assert.Equal(_spawn.X + 10, _lastTick.Single(c => c.Path != null).Path.StopPosition.X);
     }
 
     [Fact]
@@ -81,15 +87,8 @@ namespace BestiaBehemothClient.Tests.Intro
     public void A_long_walk_resyncs_the_position_every_eight_steps()
     {
       Move(Line(_spawn, 1, 0, 20));
-      var replies = _driver.Replies.Count;
 
-      for (var i = 0; i < 100; i++)
-      {
-        _driver.Zone.Tick(Tick);
-      }
-
-      var positions = _driver.Replies.Skip(replies)
-        .SelectMany(r => r.StateBatch?.Updates.SelectMany(u => u.Components) ?? Enumerable.Empty<ComponentDelta>())
+      var positions = Enumerable.Range(0, 100).SelectMany(_ => TickOnce())
         .Where(c => c.Position != null)
         .Select(c => c.Position.Position.X)
         .ToList();
@@ -103,10 +102,10 @@ namespace BestiaBehemothClient.Tests.Intro
       Move(Line(_spawn, 1, 0, 10));
       for (var i = 0; i < 12; i++)
       {
-        _driver.Zone.Tick(Tick);
+        TickOnce();
       }
 
-      _driver.Send(new Envelope { MoveEntity = new MoveEntity { EntityId = IntroMaster.EntityId } });
+      _mover.Move(new MoveEntity { EntityId = IntroMaster.EntityId });
       var stop = NextPaths(1).Single();
 
       Assert.Null(stop.Path);
@@ -120,7 +119,7 @@ namespace BestiaBehemothClient.Tests.Intro
       Move(Line(_spawn, 1, 0, 10));
       for (var i = 0; i < 6; i++)
       {
-        _driver.Zone.Tick(Tick);
+        TickOnce();
       }
 
       var joining = new Vec3 { X = _spawn.X + 2, Y = _spawn.Y, Z = _spawn.Z };
@@ -138,19 +137,13 @@ namespace BestiaBehemothClient.Tests.Intro
     {
       var move = new MoveEntity { EntityId = IntroMaster.EntityId, FirstLeg = DeltaPathConvert.Encode(leg) };
       move.Waypoints.Add(target ?? leg[^1]);
-      _driver.Send(new Envelope { MoveEntity = move });
+      _mover.Move(move);
     }
 
-    private List<PathComponentSMSG> NextPaths(int ticks)
-    {
-      var replies = _driver.Replies.Count;
-      for (var i = 0; i < ticks; i++)
-      {
-        _driver.Zone.Tick(Tick);
-      }
+    private List<ComponentDelta> TickOnce() => _lastTick = _mover.Tick(Tick);
 
-      return PathsIn(_driver.Replies.Skip(replies));
-    }
+    private List<PathComponentSMSG> NextPaths(int ticks) =>
+      Enumerable.Range(0, ticks).SelectMany(_ => TickOnce()).Where(c => c.Path != null).Select(c => c.Path).ToList();
 
     private int TickUntil(System.Func<List<PathComponentSMSG>, bool> done, int limit)
     {
@@ -164,13 +157,6 @@ namespace BestiaBehemothClient.Tests.Intro
 
       return -1;
     }
-
-    private static List<PathComponentSMSG> PathsIn(IEnumerable<Envelope> replies) => replies
-      .Where(r => r.StateBatch != null)
-      .SelectMany(r => r.StateBatch.Updates.SelectMany(u => u.Components))
-      .Where(c => c.Path != null)
-      .Select(c => c.Path)
-      .ToList();
 
     private static List<Vec3> Line(Vec3 from, int dx, int dy, int steps) => Enumerable.Range(1, steps)
       .Select(i => new Vec3 { X = from.X + dx * i, Y = from.Y + dy * i, Z = from.Z })

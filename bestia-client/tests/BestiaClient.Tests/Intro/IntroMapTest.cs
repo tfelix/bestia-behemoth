@@ -120,9 +120,24 @@ namespace BestiaBehemothClient.Tests.Intro
       Assert.All(props, p => Assert.True(L.IsOpen(p.X, p.Y), $"prop at {p.X},{p.Y} stands in a cliff"));
     }
 
-    private static HashSet<(long X, long Y)> FloodFillFromSpawn()
+    /// <summary>The master wakes up behind a shut door.</summary>
+    [Fact]
+    public void Only_the_house_can_be_walked_before_its_door_opens()
     {
-      var map = LocalZoneDriver.Map;
+      var inside = FloodFillFromSpawn(doorOpen: false);
+
+      Assert.All(inside, tile => Assert.True(IntroHouse.Room.Contains(tile.X, tile.Y), $"tile {tile} is outside the house"));
+      Assert.True(inside.Count > IntroHouse.Room.Inside(IntroHouse.Room.CentreX, IntroHouse.Room.CentreY) * 10);
+    }
+
+    private static HashSet<(long X, long Y)> FloodFillFromSpawn(bool doorOpen = true)
+    {
+      var map = LocalZoneDriver.Map.Fork();
+      if (doorOpen)
+      {
+        map.OpenHouseDoor();
+      }
+
       var spawn = IntroMaster.SpawnTile();
       var reached = new HashSet<(long, long)> { (spawn.X, spawn.Y) };
       var open = new Queue<(long X, long Y, double Z)>();
