@@ -12,12 +12,25 @@ namespace BestiaBehemothClient.Tests.Intro
 
     internal LocalZone Zone { get; }
     internal List<Envelope> Replies { get; } = new();
+    internal List<string> Cues { get; } = new();
 
     internal LocalZoneDriver()
     {
-      Zone = new LocalZone(Map);
+      Zone = new LocalZone(Map, Cues.Add);
       Zone.Start(Replies.Add);
     }
+
+    /// <summary>Runs the zone for <paramref name="seconds"/> in server ticks.</summary>
+    internal void Run(double seconds)
+    {
+      for (var elapsed = 0.0; elapsed < seconds; elapsed += 0.05)
+      {
+        Zone.Tick(0.05);
+      }
+    }
+
+    /// <summary>The text keys of the thoughts and lines the master was shown, in order.</summary>
+    internal IEnumerable<string> SpokenKeys => Replies.Where(r => r.Conversation != null).Select(r => r.Conversation.Speech.Key);
 
     /// <summary>Authentication, master select and get self, as the client sends them on its way into the world.</summary>
     internal LocalZoneDriver EnterWorld()

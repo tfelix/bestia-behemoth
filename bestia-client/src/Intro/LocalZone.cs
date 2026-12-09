@@ -19,7 +19,7 @@ namespace BestiaBehemothClient.Intro
   /// authentication, <c>SelectMasterHandler</c> on select, <c>GetSelfHandler</c> on get self. The master is
   /// announced only once both its <c>SelfSMSG</c> and the chunk it stands in have gone out, as the server does.
   /// </remarks>
-  public sealed class LocalZone : ILocalZone
+  public sealed class LocalZone : ILocalZone, IIntroStage
   {
     /// <summary>What the client may send that this zone answers. Everything else it sends is ignored.</summary>
     public static readonly IReadOnlySet<Case> Answered = new HashSet<Case>
@@ -45,6 +45,7 @@ namespace BestiaBehemothClient.Intro
     private const double TickSeconds = 0.05;
 
     private readonly IntroMap _map;
+    private readonly Action<string> _cue;
     private Action<Envelope> _deliver;
 
     private double _sinceTick;
@@ -54,9 +55,14 @@ namespace BestiaBehemothClient.Intro
     private bool _spawnChunkSent;
     private LocalMover _master;
 
-    public LocalZone(IntroMap map)
+    public IntroStory Story { get; }
+
+    /// <param name="cue">Plays a story cue in the intro scene; see <see cref="IIntroStage.Cue"/>.</param>
+    public LocalZone(IntroMap map, Action<string> cue = null)
     {
       _map = map;
+      _cue = cue ?? (_ => { });
+      Story = new IntroStory(this);
     }
 
     public void Start(Action<Envelope> deliver)
@@ -71,6 +77,7 @@ namespace BestiaBehemothClient.Intro
       {
         _sinceTick -= TickSeconds;
         _tick++;
+        Story.Tick(TickSeconds);
 
         var changes = _master?.Tick((float)TickSeconds);
         if (changes is { Count: > 0 })
@@ -227,7 +234,7 @@ namespace BestiaBehemothClient.Intro
         return;
       }
 
-      _master = new LocalMover(_map, IntroMaster.SpawnTile(), IntroMaster.Speed);
+      _master = new LocalMover(_map, IntroMaster.SpawnTile(), IntroMaster.Speed, Story.ClosedGateAt);
       SendBatch(IntroMaster.EntityId,
         new ComponentDelta { Position = new PositionComponent { Position = IntroMaster.SpawnTile() } },
         new ComponentDelta { MasterVisual = IntroMaster.Visual() },
@@ -238,6 +245,8 @@ namespace BestiaBehemothClient.Intro
           Health = new HealthComponentSMSG { Current = IntroMaster.MaxHealth, Max = IntroMaster.MaxHealth }
         },
         new ComponentDelta { Mana = new ManaComponentSMSG { Current = IntroMaster.MaxMana, Max = IntroMaster.MaxMana } });
+
+      Story.OnMasterArrived();
     }
 
     private void OnMoveEntity(MoveEntity move)
@@ -245,6 +254,10 @@ namespace BestiaBehemothClient.Intro
       if (_master != null && move.EntityId == IntroMaster.EntityId)
       {
         _master.Move(move);
+        if (_master.RefusedAtGate != null)
+        {
+          Story.OnGateRefused(_master.RefusedAtGate);
+        }
       }
     }
 
@@ -272,6 +285,18 @@ namespace BestiaBehemothClient.Intro
 
       _master = null;
     }
+
+    public void Think(string textKey) => Send(new Envelope
+    {
+      Conversation = new ConversationSMSG
+      {
+        SpeakerEntityId = IntroMaster.EntityId,
+        SpeakerName = IntroMaster.Name,
+        Speech = new TextRef { Key = textKey }
+      }
+    });
+
+    public void Cue(string name) => _cue(name);
 
     private void SendBatch(ulong entityId, params ComponentDelta[] components)
     {

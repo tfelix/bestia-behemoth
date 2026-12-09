@@ -5,6 +5,8 @@
 [ext_resource type="PackedScene" path="res://Game/UI/BugReport/BugReport.tscn" id="3_bugreport"]
 [ext_resource type="PackedScene" uid="uid://df51h0nyi66q4" path="res://Game/UI/Options/Options.tscn" id="4_opts"]
 [ext_resource type="PackedScene" uid="uid://cdeath0scrn01" path="res://Game/UI/Death/Death.tscn" id="5_death"]
+[ext_resource type="PackedScene" uid="uid://bgk82i8fwg1a2" path="res://Game/UI/Dialog/MessageDialog.tscn" id="6_dialog"]
+[ext_resource type="Script" path="res://Intro/intro_stage.gd" id="7_stage"]
 
 [node name="IntroUI" type="Control"]
 layout_mode = 3
@@ -41,3 +43,15 @@ offers_master_select = false
 
 [node name="Death" parent="." instance=ExtResource("5_death")]
 layout_mode = 1
+
+[node name="IntroStage" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("7_stage")
+
+[node name="MessageDialog" parent="." instance=ExtResource("6_dialog")]

@@ -1,0 +1,105 @@
+using System;
+using System.Collections.Generic;
+using L = BestiaBehemothClient.Intro.IntroLayout;
+
+namespace BestiaBehemothClient.Intro
+{
+  /// <summary>A line of tiles the story keeps the master from crossing until it is ready, and what they think then.</summary>
+  public sealed record IntroGate(string Name, TileRect Tiles, string ThoughtKey);
+
+  /// <summary>What the story can make happen; the local zone puts it on the wire or hands it to the intro scene.</summary>
+  public interface IIntroStage
+  {
+    /// <summary>The master thinks a line: a conversation window with no answers.</summary>
+    void Think(string textKey);
+
+    /// <summary>An effect with no server message, played by the intro scene's <c>intro_stage.gd</c>.</summary>
+    void Cue(string name);
+  }
+
+  /// <summary>
+  /// The intro's story: which way is open, and what happens when. Driven by what the local zone sees the player do.
+  /// </summary>
+  public sealed class IntroStory
+  {
+    public static class Cues
+    {
+      public const string WakeUp = "wake_up";
+    }
+
+    /// <summary>Across the path west, a few tiles out of the home.</summary>
+    public static readonly IntroGate HomeExit = new("home_exit",
+      new TileRect(L.Home.Left - 3, L.WestPath.Top - 4, L.Home.Left - 3, L.WestPath.Bottom + 4),
+      "INTRO_THOUGHT_DOERTHE_FIRST");
+
+    /// <summary>Across the path north, a few tiles above the junction.</summary>
+    public static readonly IntroGate ArenaPath = new("arena_path",
+      new TileRect(L.NorthPath.Left - 4, L.WestPath.Top - 5, L.NorthPath.Right + 4, L.WestPath.Top - 5),
+      "INTRO_THOUGHT_FIREWOOD_FIRST");
+
+    /// <summary>Long enough for the loading screen to go and the screen to start clearing.</summary>
+    public const double WakeUpThoughtDelaySeconds = 2.5;
+
+    /// <summary>One thought per gate in this time, however often the player clicks into it.</summary>
+    private const double GateThoughtPauseSeconds = 6.0;
+
+    private readonly IIntroStage _stage;
+    private readonly HashSet<IntroGate> _closed = new() { HomeExit, ArenaPath };
+    private readonly List<(double Due, Action Act)> _scheduled = new();
+    private readonly Dictionary<IntroGate, double> _lastThoughtAt = new();
+
+    private double _now;
+
+    public IntroStory(IIntroStage stage)
+    {
+      _stage = stage;
+    }
+
+    public void Tick(double deltaSeconds)
+    {
+      _now += deltaSeconds;
+
+      var due = _scheduled.FindAll(s => s.Due <= _now);
+      _scheduled.RemoveAll(s => s.Due <= _now);
+      foreach (var (_, act) in due)
+      {
+        act();
+      }
+    }
+
+    public void OnMasterArrived()
+    {
+      _stage.Cue(Cues.WakeUp);
+      After(WakeUpThoughtDelaySeconds, () => _stage.Think("INTRO_THOUGHT_WAKE"));
+    }
+
+    /// <summary>The gate that keeps the master off this tile, or null if the story lets them step there.</summary>
+    public IntroGate ClosedGateAt(long x, long y)
+    {
+      foreach (var gate in _closed)
+      {
+        if (gate.Tiles.Contains(x, y))
+        {
+          return gate;
+        }
+      }
+
+      return null;
+    }
+
+    public void OnGateRefused(IntroGate gate)
+    {
+      if (_lastThoughtAt.TryGetValue(gate, out var last) && _now - last < GateThoughtPauseSeconds)
+      {
+        return;
+      }
+
+      _lastThoughtAt[gate] = _now;
+      _stage.Think(gate.ThoughtKey);
+    }
+
+    public void Open(IntroGate gate) => _closed.Remove(gate);
+
+    private void After(double seconds, Action act) => _scheduled.Add((_now + seconds, act));
+  }
+}
