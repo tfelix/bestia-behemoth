@@ -2,9 +2,10 @@ use super::entry::{Entry, MatchSetup};
 use super::log::{Fault, MatchLog, Rejected};
 use crate::rules::RuleSet;
 use crate::state::{Outcome, Seat};
+use serde::{Deserialize, Serialize};
 
 /// A chess clock. A master's time runs while the match waits for that master's message.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ClockRules {
     /// The time each master starts with, and the most a master can hold.
     pub bank_ms: u64,
@@ -13,7 +14,8 @@ pub struct ClockRules {
 }
 
 /// What the referee says about the match right now.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum Verdict {
     /// `awaited` loses if no message arrives before `deadline_ms`.
     Running {
@@ -45,7 +47,8 @@ impl Verdict {
 }
 
 /// Why the referee did not take an entry. The match goes on as if it never arrived.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum Refused {
     MatchIsOver,
     /// Not signed by its seat, so anybody could have made it.

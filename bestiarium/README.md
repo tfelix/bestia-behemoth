@@ -46,8 +46,11 @@ gets 10 seconds per message. If your time runs out, you lose.
 | `src/text.rs` | The rules text of a card, built from its data |
 | `src/bot.rs` | A simple opponent |
 | `web/` | The WebAssembly module with a JSON interface, and the demo page in `web/www/` |
+| `referee/` | The referee as a WebAssembly module for the game server |
+| `abi/` | The three exported functions every module uses for its JSON call |
 | `rules/first-hunt.json` | The first card set |
 | `vectors/first-match.json` | A recorded match: actions and the state hash after each one |
+| `vectors/first-signed-match.json` | A recorded signed match: setup, beacon and every entry |
 
 ## How a match uses the parts
 
@@ -114,6 +117,32 @@ afterwards, the `Referee` is for a match that is still running.
 
 The engine reads no clock. The caller hands in the time in milliseconds. `tests/referee.rs` shows
 each case.
+
+### The referee module
+
+`referee/` builds the referee as a WebAssembly module, so a server that is not written in Rust
+can run it. One module holds many matches, each under an id the server chooses.
+
+```bash
+./referee/build.sh
+```
+
+The host calls `alloc`, writes a JSON request, calls `call` and reads the JSON answer, as the demo
+page does in `web/www/app.js`.
+
+| Request | Answer |
+|---|---|
+| `{"op": "rules"}` | Name and hash of the rules the module has |
+| `{"op": "open", "id", "setup", "beacon", "clock", "now"}` | The status of the new match |
+| `{"op": "receive", "id", "entry", "now"}` | The status, and `refused` if the entry was not taken |
+| `{"op": "verdict", "id", "now"}` | The status, for example after a deadline has passed |
+| `{"op": "close", "id"}` | Forgets the match |
+
+The status holds `verdict`, `result` (set once the match has ended), `entries` and `time_left_ms`.
+A request that cannot be answered gives `{"error": "..."}`.
+
+`vectors/first-signed-match.json` is a whole match to test a host with: every entry must be
+taken, and the last one must give the recorded outcome.
 
 ## The rules of the game
 
@@ -349,7 +378,7 @@ A new card takes the next id at the end of the file. The SHA-256 of the file is 
 any change gives a new rules version. After a change, record the match again:
 
 ```bash
-BLESS=1 cargo test --test first_hunt --test readme
+BLESS=1 cargo test --test first_hunt --test transcript --test readme
 ```
 
 ## Kept simple on purpose
@@ -365,5 +394,5 @@ BLESS=1 cargo test --test first_hunt --test readme
   afterwards, and the other master needs a time window to answer with a longer one.
 - The check that a master owns the cards of the deck, and that the beacon value is the real one.
 - A mulligan, relics and lasting spells, activated abilities.
-- Bindings for the JVM and Godot. The browser demo holds both masters in one module: there is no
-  network between them yet.
+- The game server's side: nothing loads the referee module yet.
+- A binding for Godot.
