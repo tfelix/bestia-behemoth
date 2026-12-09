@@ -504,6 +504,9 @@ namespace BestiaBehemothClient.Game.World
           // The key is already a column: the server addresses a batch `ChunkPos(x, y, 0)`. See ApplyStatics
           // for why that must not be handed to the slab-keyed store as it stands.
           _staticBatches[statics.Key.Column] = statics;
+          // A batch for a column already drawn replaces it - the zone re-announces a column when a tree falls
+          // to its stump or a prop is swapped - so it is drawn again even though no new ground arrived for it.
+          _appliedStatics.Remove(statics.Key.Column);
           ApplyStatics(statics.Key.Column);
           break;
 
