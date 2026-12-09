@@ -13,4 +13,5 @@ pub mod element;
 pub mod kernel;
 pub mod rules;
 pub mod state;
+pub mod text;
 pub mod transcript;
