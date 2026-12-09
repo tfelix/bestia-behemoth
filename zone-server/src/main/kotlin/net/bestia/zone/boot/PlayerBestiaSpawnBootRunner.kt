@@ -2,6 +2,7 @@ package net.bestia.zone.boot
 
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.ecs.core.World
+import net.bestia.zone.geometry.CellSet
 import net.bestia.zone.master.bestia.PlayerBestiaEntitySpawner
 import org.springframework.boot.CommandLineRunner
 import org.springframework.core.annotation.Order
@@ -25,7 +26,8 @@ class PlayerBestiaSpawnBootRunner(
 ) : CommandLineRunner {
 
   override fun run(vararg args: String?) {
-    val bestias = spawner.loadAll()
+    // One node owns the whole world.
+    val bestias = spawner.loadWithin(CellSet.All)
     spawner.spawnAtBoot(world, bestias)
 
     LOG.info { "Spawned ${bestias.size} player bestia(s) into the world." }

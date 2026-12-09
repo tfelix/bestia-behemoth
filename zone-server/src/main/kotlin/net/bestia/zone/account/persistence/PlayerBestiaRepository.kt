@@ -19,6 +19,13 @@ interface PlayerBestiaRepository : JpaRepository<PlayerBestia, Long> {
 
   fun findAllByStoredAtIsNull(): List<PlayerBestia>
 
+  /** Every bestia that is out in the world, to choose the ones of an area before their rows are loaded. */
+  @Query(
+    "select new net.bestia.zone.account.persistence.PlayerBestiaPlace(b.id, b.position.x, b.position.y, b.position.z) " +
+        "from PlayerBestia b where b.storedAt is null"
+  )
+  fun findPlacesInWorld(): List<PlayerBestiaPlace>
+
   fun findAllByOrderPresetId(orderPresetId: Long): List<PlayerBestia>
 
   fun findAllByDepositedAtStructureId(structureId: Long): List<PlayerBestia>
