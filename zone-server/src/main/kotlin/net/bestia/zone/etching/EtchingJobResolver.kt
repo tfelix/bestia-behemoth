@@ -1,5 +1,6 @@
 package net.bestia.zone.etching
 
+import net.bestia.zone.cluster.JobLeases
 import net.bestia.zone.persistence.AsyncJobExecutor
 import net.bestia.zone.util.PlayerBestiaId
 import org.springframework.scheduling.annotation.Scheduled
@@ -11,6 +12,7 @@ import java.util.concurrent.ConcurrentHashMap
 class EtchingJobResolver(
   private val etchings: EtchingJobs,
   private val asyncJobs: AsyncJobExecutor,
+  private val leases: JobLeases = JobLeases.ALL_HELD,
 ) {
 
   /** Due etchings handed on and not yet rolled, so a slow queue does not get the same one twice. */
@@ -18,6 +20,8 @@ class EtchingJobResolver(
 
   @Scheduled(fixedDelay = 5_000L)
   fun resolveDue() {
+    if (!leases.holds(JobLeases.DUE_DATES)) return
+
     for ((playerBestiaId, ownerMasterId) in etchings.due()) {
       if (!queued.add(playerBestiaId)) continue
 
