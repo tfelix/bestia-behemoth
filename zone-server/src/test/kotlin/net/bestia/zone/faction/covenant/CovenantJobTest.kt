@@ -57,4 +57,15 @@ class CovenantJobTest {
     verify(exactly = 0) { tallies.add(any(), Faction.CHAOS, any(), any(), any()) }
     verify { standing.refresh(3) }
   }
+
+  @Test
+  fun `a node without the lease scores nothing and only reads what the week decided`() {
+    val boot = BootCompletion().also { it.onReady() }
+    val onOtherNode = CovenantJob(weeks, records, scoring, standing, boot, temples, tallies, world, FactionConfig(), leases = { false })
+
+    onOtherNode.run()
+
+    verify(exactly = 0) { scoring.score(any()) }
+    verify { standing.refresh(3) }
+  }
 }
