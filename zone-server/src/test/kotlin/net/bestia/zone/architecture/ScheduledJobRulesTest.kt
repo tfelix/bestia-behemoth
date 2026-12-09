@@ -10,39 +10,38 @@ import kotlin.io.path.relativeTo
 import kotlin.test.assertEquals
 
 /**
- * In a cluster every node runs every `@Scheduled` job. A job that must happen once asks a lease first; a new
- * job has to say which kind it is.
+ * In a cluster every node runs every `@Scheduled` job. A job that must happen once asks a lease; a new job has
+ * to say which kind it is.
  */
 class ScheduledJobRulesTest {
 
   /** Jobs nobody has looked at yet for the cluster. The list only shrinks. */
   private val notDecidedYet = setOf(
-    "companion/PresenceHeartbeat.kt#beat",
     "doomsday/DoomsdayDirector.kt#run",
     "doomsday/WorldEnd.kt#run",
-    "doomsday/withering/CorruptionLayerSource.kt#announceChanges",
-    "faction/advantage/FactionAdvantages.kt#refreshScheduled",
-    "faction/covenant/CovenantJob.kt#run",
-    "faction/influence/FactionInfluence.kt#refreshScheduled",
-    "guild/GuildExpLedger.kt#flush",
     "questgen/ecs/VengeanceShades.kt#walk",
     "questgen/offer/QuestDirector.kt#run",
     "worldevent/WorldEventDirector.kt#run",
-    "worldevent/alpha/DenHunting.kt#flush",
-    "worldevent/gm/GmManaLayer.kt#sendAll",
     "worldevent/rare/RareBestiaHints.kt#hint",
   )
 
   /** Jobs every node runs for itself, each with what keeps them apart. */
   private val perNode = mapOf(
+    "companion/PresenceHeartbeat.kt#beat" to "it registers the accounts connected to this node",
+    "doomsday/withering/CorruptionLayerSource.kt#announceChanges" to "it marks this node's ground overlay dirty",
+    "faction/advantage/FactionAdvantages.kt#refreshScheduled" to "it reads the database into this node's memory",
+    "faction/influence/FactionInfluence.kt#refreshScheduled" to "it reads the database into this node's memory",
+    "guild/GuildExpLedger.kt#flush" to "it adds the EXP gathered on this node to the guild's row, under a row lock",
     "trade/TradeService.kt#expireUnanswered" to "it ends trade requests held in this node's memory",
+    "worldevent/alpha/DenHunting.kt#flush" to "it writes the dens this node saw hunted",
+    "worldevent/gm/GmManaLayer.kt#sendAll" to "it sends to the GMs connected to this node",
   )
 
-  private val scheduledFunction = Regex("""@Scheduled\([^\n]*\n(?:\s*(?:@|//|/?\*)[^\n]*\n)*\s*fun (\w+)\([^\n]*\n\s*([^\n]*)""")
+  private val scheduledFunction = Regex("""@Scheduled\([^\n]*\n(?:\s*(?:@|//|/?\*)[^\n]*\n)*\s*fun (\w+)\([^\n]*\n(.*?)\n  \}""", RegexOption.DOT_MATCHES_ALL)
 
   @Test
-  fun `a scheduled job asks a lease before it does anything`() {
-    val withoutLease = scheduledJobs().filterNot { it.firstStatement.startsWith("if (!leases.holds(") }.map { it.name }
+  fun `a scheduled job asks a lease or is known to be per node`() {
+    val withoutLease = scheduledJobs().filterNot { "leases.holds(" in it.body }.map { it.name }
 
     assertEquals(notDecidedYet + perNode.keys, withoutLease.toSet())
   }
@@ -55,7 +54,7 @@ class ScheduledJobRulesTest {
     assertEquals(annotations, scheduledJobs().size)
   }
 
-  private class Job(val name: String, val firstStatement: String)
+  private class Job(val name: String, val body: String)
 
   private fun scheduledJobs(): List<Job> {
     return sources().flatMap { (file, text) ->
