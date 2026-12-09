@@ -4,7 +4,6 @@
 [ext_resource type="Script" uid="uid://bq7e7aqobe3ro" path="res://Game/UI/Conversation/conversation_presenter.gd" id="2_convpres"]
 [ext_resource type="PackedScene" path="res://Game/UI/BugReport/BugReport.tscn" id="3_bugreport"]
 [ext_resource type="PackedScene" uid="uid://df51h0nyi66q4" path="res://Game/UI/Options/Options.tscn" id="4_opts"]
-[ext_resource type="PackedScene" uid="uid://cdeath0scrn01" path="res://Game/UI/Death/Death.tscn" id="5_death"]
 [ext_resource type="PackedScene" uid="uid://bgk82i8fwg1a2" path="res://Game/UI/Dialog/MessageDialog.tscn" id="6_dialog"]
 [ext_resource type="Script" path="res://Intro/intro_stage.gd" id="7_stage"]
 [ext_resource type="Script" path="res://Intro/intro_ui.gd" id="8_ui"]
@@ -54,9 +53,6 @@ layout_mode = 1
 layout_mode = 1
 bug_report = NodePath("../BugReport")
 offers_master_select = false
-
-[node name="Death" parent="." instance=ExtResource("5_death")]
-layout_mode = 1
 
 [node name="InventoryWin" parent="." instance=ExtResource("9_window")]
 visible = false

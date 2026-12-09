@@ -50,6 +50,12 @@ namespace BestiaBehemothClient.Intro
 
     /// <summary>Rift crawlers pour out of the small rifts and the Herald turns on the master, who may move again.</summary>
     void BeginFight();
+
+    /// <summary>The master's body falls dead, as a body does in the game.</summary>
+    void StrikeTheMasterDead();
+
+    /// <summary>Everything but the master leaves the arena: the creatures, the Herald and the rifts.</summary>
+    void ClearTheField();
   }
 
   /// <summary>
@@ -104,6 +110,12 @@ namespace BestiaBehemothClient.Intro
 
     public const double RiftToHeraldSeconds = 2.0;
     public const double HeraldToSpeechSeconds = 1.5;
+
+    /// <summary>
+    /// The intro scene fades to black over about this long when the master falls (<c>intro_stage.gd</c>); the field is
+    /// cleared behind the black, so the body lies alone when the view returns.
+    /// </summary>
+    public const double FieldClearsAfterSeconds = 1.8;
 
     /// <summary>One thought per gate in this time, however often the player clicks into it.</summary>
     private const double GateThoughtPauseSeconds = 6.0;
@@ -414,7 +426,9 @@ namespace BestiaBehemothClient.Intro
     {
       MasterHasFallen = true;
       _stage.HoldMaster();
+      _stage.StrikeTheMasterDead();
       _stage.Cue(Cues.MasterFalls);
+      After(FieldClearsAfterSeconds, _stage.ClearTheField);
     }
 
     private void Herald(IntroTalk talk)

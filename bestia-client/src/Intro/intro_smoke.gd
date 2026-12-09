@@ -1,13 +1,13 @@
 extends Node
 
-## Plays the intro so far without a player and quits with exit code 0 or 1: the part of the intro that the xunit
+## Plays the whole intro without a player and quits with exit code 0 or 1: the part of the intro that the xunit
 ## tests cannot reach, because it is GDScript running in the engine. Started by `--intro --smoke`;
 ## `--shot=<file.png>` also saves what the screen shows once the world has loaded, `<file>-overview.png` from above the
 ## whole map, `<file>-house.png` with the chest open, `<file>-doerthe.png` as Dörthe greets the player,
 ## `<file>-edge.png` at the foot of the cliff, `<file>-forest.png` by a felled tree, `<file>-doom.png` under the
 ## broken sky, `<file>-note.png` with Dörthe's note, `<file>-arena.png` in the arena's storm, `<file>-herald.png`
 ## as the Herald speaks, `<file>-asked.png` once the player has asked him for Dörthe, `<file>-fight.png` in the fight
-## and `<file>-fallen.png` when the player has fallen.
+## and `<file>-dissolve.png` as the fallen player's body dissolves. The intro then ends in the main menu by itself.
 
 const _LOAD_TIMEOUT_SEC := 60.0
 const _WALK_SLACK_SEC := 2.0
@@ -62,6 +62,10 @@ const _FIRST_CRAWLER := 920000
 const _CRAWLERS := 8
 ## IntroFight.FinishingBlowSeconds, and a little.
 const _FIGHT_TIMEOUT_SEC := 95.0
+## intro_stage.gd: from the fall until the player's last words are on screen, over the dissolving body.
+const _UNTIL_THE_WORDS_SEC := 5.5
+## From the words until the intro has faded out and left for the main menu, with no video to play.
+const _UNTIL_THE_END_SEC := 15.0
 
 var _master_fell := false
 ## In the home, west of the house.
@@ -77,7 +81,6 @@ const _CLIFF_FOOT_STRAY := 3
 const _MAP_TILES := 256.0
 
 const _MAIN_MENU := "res://Menu/Main/Main.tscn"
-const _LOGOUT_TIMEOUT_SEC := 10.0
 
 var _failures: PackedStringArray = []
 
@@ -131,7 +134,7 @@ func _run() -> void:
 	await _settle(0.6)
 	await _save_shot(shot.get_basename() + "-asked.png" if not shot.is_empty() else "")
 	await _fight_until_the_fall(shot)
-	await _leave_through_the_escape_menu()
+	await _wait_for_the_main_menu()
 	_finish()
 
 
@@ -235,8 +238,8 @@ func _fight_until_the_fall(shot: String) -> void:
 		_fail("the master still stands after %d s of the fight" % _FIGHT_TIMEOUT_SEC)
 		return
 	print("[smoke] the master fell after %d s of the fight" % waited)
-	await _settle(1.0)
-	await _save_shot(shot.get_basename() + "-fallen.png" if not shot.is_empty() else "")
+	await _settle(_UNTIL_THE_WORDS_SEC)
+	await _save_shot(shot.get_basename() + "-dissolve.png" if not shot.is_empty() else "")
 
 
 func _nearest_crawler() -> Entity:
@@ -308,19 +311,16 @@ func _walk_to(click: Vector2i, expected: Vector2i, stray := 0) -> void:
 		print("[smoke] clicked %s, stopped on %s" % [click, reached])
 
 
-func _leave_through_the_escape_menu() -> void:
-	var button: Button = get_tree().current_scene.find_child("DisconnectButton", true, false)
-	button.pressed.emit()
-
+func _wait_for_the_main_menu() -> void:
 	var waited := 0.0
-	while waited < _LOGOUT_TIMEOUT_SEC:
+	while waited < _UNTIL_THE_END_SEC:
 		await get_tree().process_frame
 		waited += get_process_delta_time()
 		var scene := get_tree().current_scene
 		if scene != null and scene.scene_file_path == _MAIN_MENU:
-			print("[smoke] logged out to the main menu")
+			print("[smoke] the intro ended in the main menu")
 			return
-	_fail("logging out did not reach the main menu within %d s" % _LOGOUT_TIMEOUT_SEC)
+	_fail("the intro did not end in the main menu within %d s of the player's last words" % _UNTIL_THE_END_SEC)
 
 
 func _player() -> Entity:
