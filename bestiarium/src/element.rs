@@ -32,6 +32,10 @@ impl Mana {
         self.0.get(&element).copied().unwrap_or(0)
     }
 
+    pub fn total(&self) -> u32 {
+        self.0.values().sum()
+    }
+
     pub fn is_empty(&self) -> bool {
         self.0.values().all(|&amount| amount == 0)
     }
