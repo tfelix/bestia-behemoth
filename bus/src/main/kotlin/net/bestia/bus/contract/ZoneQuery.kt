@@ -68,7 +68,8 @@ sealed interface ZoneQuery {
 
   /**
    * Whose game connection holds [ticket], the HTTP ticket the zone hands its client at the socket handshake. The
-   * one query sent before the asker is known, so its request carries account 0 and the zone ignores it.
+   * one query sent before the asker is known: its request carries the account the ticket claims, see [HttpTicket],
+   * only to reach the right node. The zone ignores it.
    */
   data class WhoseTicket(val ticket: String) : ZoneQuery
 

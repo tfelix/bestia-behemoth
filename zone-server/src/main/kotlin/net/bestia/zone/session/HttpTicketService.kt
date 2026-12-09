@@ -1,6 +1,7 @@
 package net.bestia.zone.session
 
 import io.github.oshai.kotlinlogging.KotlinLogging
+import net.bestia.bus.contract.HttpTicket
 import org.springframework.context.event.EventListener
 import org.springframework.stereotype.Service
 import java.util.UUID
@@ -24,6 +25,9 @@ import org.springframework.core.annotation.Order
  * A ticket has no expiry of its own because it does not need one: it is forgotten when the connection that
  * owns it goes away, which is the only lifetime an HTTP caller ever wanted. That it is opaque rather than
  * signed is the same reasoning - there is nothing to verify when the store *is* the authority.
+ *
+ * In a cluster the store is on the node that holds the connection, so a ticket starts with its account: that is
+ * what lets the api-server find this node. See [HttpTicket].
  *
  * The ticket names an *account*, never a master. A request names its master, and the zone checks the master is
  * that account's, so editing a request reaches no character but the player's own.
@@ -49,7 +53,7 @@ class HttpTicketService {
    */
   fun ticketFor(accountId: Long): String {
     return byAccount.computeIfAbsent(accountId) {
-      val newTicket = UUID.randomUUID().toString()
+      val newTicket = HttpTicket.of(accountId, secret = UUID.randomUUID().toString())
       byTicket[newTicket] = accountId
       LOG.debug { "Minted an HTTP ticket for account $accountId" }
 

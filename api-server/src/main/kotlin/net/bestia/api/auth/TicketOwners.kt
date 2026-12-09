@@ -7,6 +7,7 @@ import io.micrometer.core.instrument.binder.cache.CaffeineCacheMetrics
 import net.bestia.api.bus.ZoneClient
 import net.bestia.api.metrics.AuthMetrics
 import net.bestia.bus.contract.BusReply
+import net.bestia.bus.contract.HttpTicket
 import net.bestia.bus.contract.ZoneAnswer
 import net.bestia.bus.contract.ZoneQuery
 import org.springframework.stereotype.Component
@@ -38,7 +39,8 @@ class TicketOwners(
       return it
     }
 
-    val reply = zone.ask(NO_ACCOUNT_YET, ZoneQuery.WhoseTicket(ticket))
+    // The claimed account only picks the node to ask. That node holds the ticket and decides whose it is.
+    val reply = zone.ask(HttpTicket.claimedAccount(ticket) ?: NO_ACCOUNT_CLAIMED, ZoneQuery.WhoseTicket(ticket))
     val owner = (reply.answer as? ZoneAnswer.TicketOwner)?.takeIf { reply.status == BusReply.Status.OK }
     if (owner == null) {
       metrics.ticketLookup(AuthMetrics.TicketLookup.ZONE_MISS)
@@ -58,7 +60,7 @@ class TicketOwners(
     val TIME_TO_LIVE: Duration = Duration.ofSeconds(30)
     const val MAX_TICKETS = 50_000L
 
-    /** The one question asked before anybody is known; the zone ignores the account on it. */
-    const val NO_ACCOUNT_YET = 0L
+    /** No node holds this account, so the question goes to the default node, which will not know the ticket. */
+    const val NO_ACCOUNT_CLAIMED = 0L
   }
 }
