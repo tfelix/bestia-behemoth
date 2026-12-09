@@ -9,7 +9,8 @@ namespace BestiaBehemothClient.Intro
     public const ulong EntityId = 1;
     public const ulong AccountId = 1;
 
-    public const string Name = "Arin";
+    /// <summary>The player has no name yet: they make their character only after the intro.</summary>
+    public const string Name = "…";
 
     public const float Speed = 4.0f;
     public const uint MaxHealth = 120;

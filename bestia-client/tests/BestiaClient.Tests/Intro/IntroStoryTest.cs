@@ -1,0 +1,95 @@
+using System.Collections.Generic;
+using System.Linq;
+using BestiaBehemothClient.Bnet.Message;
+using BestiaBehemothClient.Intro;
+using Bnet;
+using Xunit;
+using L = BestiaBehemothClient.Intro.IntroLayout;
+
+namespace BestiaBehemothClient.Tests.Intro
+{
+  public class IntroStoryTest
+  {
+    private readonly LocalZoneDriver _driver = new LocalZoneDriver().EnterWorld().RequestAnnouncedChunks();
+    private Vec3 _at = IntroMaster.SpawnTile();
+
+    [Fact]
+    public void The_master_wakes_up_and_thinks_of_their_girlfriend()
+    {
+      Assert.Equal(new[] { IntroStory.Cues.WakeUp }, _driver.Cues);
+      Assert.Empty(_driver.SpokenKeys);
+
+      _driver.Run(IntroStory.WakeUpThoughtDelaySeconds + 0.1);
+
+      var thought = _driver.Replies.Single(r => r.Conversation != null).Conversation;
+      Assert.Equal("INTRO_THOUGHT_WAKE", thought.Speech.Key);
+      Assert.Equal(IntroMaster.EntityId, thought.SpeakerEntityId);
+      Assert.Equal(IntroMaster.Name, thought.SpeakerName);
+      Assert.Empty(thought.Options);
+    }
+
+    [Fact]
+    public void The_way_out_of_the_home_stays_closed_until_the_story_opens_it()
+    {
+      _driver.Run(IntroStory.WakeUpThoughtDelaySeconds + 0.1);
+
+      var walk = WalkWestAlongThePath(L.NorthPath.CentreX);
+
+      Assert.Equal(IntroStory.HomeExit.Tiles.Left + 1, walk[^1].X);
+      Assert.Equal("INTRO_THOUGHT_DOERTHE_FIRST", _driver.SpokenKeys.Last());
+    }
+
+    [Fact]
+    public void A_gate_thinks_its_line_once_however_often_it_is_clicked()
+    {
+      WalkWestAlongThePath(L.NorthPath.CentreX);
+      Move(Line(_at, -1, 0, 10));
+      Move(Line(_at, -1, 0, 10));
+
+      Assert.Single(_driver.SpokenKeys, key => key == "INTRO_THOUGHT_DOERTHE_FIRST");
+    }
+
+    [Fact]
+    public void Firewood_comes_before_the_way_north()
+    {
+      _driver.Zone.Story.Open(IntroStory.HomeExit);
+      var west = WalkWestAlongThePath(L.NorthPath.CentreX);
+      Assert.Equal(L.NorthPath.CentreX, west[^1].X);
+      _driver.Run(west.Count / IntroMaster.Speed + 1.0);
+      _at = west[^1];
+
+      var north = DecodedPath(Move(Line(_at, 0, -1, 30)));
+
+      Assert.Equal(IntroStory.ArenaPath.Tiles.Top + 1, north[^1].Y);
+      Assert.Equal("INTRO_THOUGHT_FIREWOOD_FIRST", _driver.SpokenKeys.Last());
+    }
+
+    /// <summary>A few steps north-west onto the path's middle row, then west to <paramref name="toX"/>.</summary>
+    private List<Vec3> WalkWestAlongThePath(int toX)
+    {
+      var row = L.WestPath.CentreY;
+      var onto = Line(_at, -1, -1, (int)(_at.Y - row));
+      var west = Line(onto[^1], -1, 0, (int)(onto[^1].X - toX));
+      return DecodedPath(Move(onto.Concat(west).ToList()));
+    }
+
+    private PathComponentSMSG Move(List<Vec3> leg)
+    {
+      var move = new MoveEntity { EntityId = IntroMaster.EntityId, FirstLeg = DeltaPathConvert.Encode(leg) };
+      move.Waypoints.Add(leg[^1]);
+      var before = _driver.Replies.Count;
+      _driver.Send(new Envelope { MoveEntity = move });
+      _driver.Zone.Tick(0.05);
+
+      return _driver.Replies.Skip(before).Where(r => r.StateBatch != null)
+        .SelectMany(r => r.StateBatch.Updates.SelectMany(u => u.Components))
+        .Select(c => c.Path).LastOrDefault(p => p != null);
+    }
+
+    private static List<Vec3> DecodedPath(PathComponentSMSG path) => DeltaPathConvert.Decode(path.Path);
+
+    private static List<Vec3> Line(Vec3 from, int dx, int dy, int steps) => Enumerable.Range(1, steps)
+      .Select(i => new Vec3 { X = from.X + dx * i, Y = from.Y + dy * i, Z = from.Z })
+      .ToList();
+  }
+}
