@@ -73,7 +73,9 @@ class EntityPersistenceService(
         statusEffectPersistenceService.deleteFor(removed)
         LOG.debug { "Pruned ${removed.size} persisted row(s) for removed entities" }
       } catch (e: Exception) {
-        LOG.error(e) { "Failed to prune ${removed.size} persisted row(s) for removed entities: ${e.message}" }
+        LOG.error(e) { "Failed to prune ${removed.size} persisted row(s) for removed entities, trying again: ${e.message}" }
+        // Rows left behind would come back as entities at the next boot: a dead mob alive, a looted item twice.
+        removed.forEach(deletionQueue::enqueue)
       }
     }
 
