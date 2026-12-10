@@ -18,7 +18,7 @@
   <a href="https://docs.bestia-game.net">Documentation</a> ·
   <a href="#getting-started">Getting started</a> ·
   <a href="#contributing">Contributing</a> ·
-  <a href="https://discord.gg/zZW8M2S">Discord</a> ·
+  <a href="https://discord.gg/CJu9xjWy27">Discord</a> ·
   <a href="THIRD-PARTY.md">Credits</a>
 </p>
 
