@@ -1,5 +1,6 @@
 package net.bestia.zone.cluster
 
+import net.bestia.zone.world.stream.ChunkEditJournal
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.geometry.CellSet
 import net.bestia.zone.geometry.CellStore
@@ -19,6 +20,7 @@ class CellUnload(
   private val writeBehind: EntityWriteBehind,
   private val worldCells: WorldCells,
   private val stores: List<CellStore>,
+  private val terrainEdits: ChunkEditJournal,
 ) {
 
   /**
@@ -38,6 +40,9 @@ class CellUnload(
     writeBehind.forget(saved)
     leaving.forEach(world::evict)
     stores.forEach { it.unload(cells) }
+    // After the stores: held water commits into terrain edits as it is let go. The edits themselves stay in
+    // memory, a node also streams terrain it does not simulate.
+    terrainEdits.flushDirty()
 
     return Result(saved.size, leaving.size, played.size)
   }
