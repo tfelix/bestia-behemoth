@@ -36,6 +36,11 @@ class EmpyriteSeedSprouts(
     sproutOf.remove(rank)?.let(world::destroy)
   }
 
+  /** The sprout left the world with its cell. Forgotten, so it is raised again when the cell comes back. */
+  fun forget(rank: Int) {
+    sproutOf.remove(rank)
+  }
+
   fun sproutOf(rank: Int): EntityId? {
     return sproutOf[rank]
   }

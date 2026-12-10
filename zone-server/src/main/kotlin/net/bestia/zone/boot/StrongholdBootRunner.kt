@@ -1,5 +1,7 @@
 package net.bestia.zone.boot
 
+import net.bestia.zone.cluster.OwnedCells
+import net.bestia.zone.stronghold.StrongholdCells
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.stronghold.EmpyriteSeedDiscoveries
 import net.bestia.zone.stronghold.EmpyriteSeedRegistry
@@ -26,10 +28,9 @@ class StrongholdBootRunner(
   private val discoveries: EmpyriteSeedDiscoveries,
   private val strongholds: StrongholdRegistry,
   private val sites: EmpyriteSites,
-  private val empyrites: Empyrites,
-  private val stewards: Stewards,
+  private val cells: StrongholdCells,
+  private val ownedCells: OwnedCells,
   private val guildStorages: GuildStorages,
-  private val watchers: Watchers,
   private val world: World,
 ) : CommandLineRunner {
 
@@ -39,10 +40,7 @@ class StrongholdBootRunner(
     discoveries.restoreAll()
     strongholds.restoreAll()
     sites.restoreOwners(world)
-    empyrites.raiseAll(world)
-    stewards.raiseAll(world)
-    watchers.raiseAll(world)
+    cells.read(ownedCells.current()).into(world)
     guildStorages.loadAll()
-    waking.raiseSprouts(world)
   }
 }
