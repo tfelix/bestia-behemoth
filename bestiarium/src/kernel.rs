@@ -97,6 +97,9 @@ pub fn step(
         ) => next.activate(rules, seat, *source, *ability, *target)?,
         (Awaiting::Upkeep(_), Action::PayUpkeep) => next.pay_upkeep(rules, seat)?,
         (Awaiting::Upkeep(_), Action::SkipUpkeep) => next.skip_upkeep(rules),
+        (Awaiting::Attackers(_), Action::FormPack { front, behind }) => {
+            next.form_pack(rules, seat, *front, *behind)?
+        }
         (Awaiting::Attackers(_), Action::Attack { attackers }) => {
             next.declare_attackers(rules, seat, attackers)?
         }

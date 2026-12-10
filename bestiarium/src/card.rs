@@ -169,6 +169,8 @@ pub enum Keyword {
     Veiled,
     /// Damage and "destroy" do not kill it.
     Unbreakable,
+    /// May attack as a pack with one other attacker.
+    Pack,
     /// Needs at least this many guards to be guarded at all.
     Daunting(u32),
     /// Cannot be guarded while the defending master has a Wellspring of this element.

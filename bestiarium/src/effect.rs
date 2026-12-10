@@ -251,7 +251,16 @@ impl GameState {
 
     fn leave_battle(&mut self, id: FieldId) {
         self.battle.attackers.retain(|&attacker| attacker != id);
-        self.battle.guards.remove(&id);
+        // The one behind a fallen pack front fights on alone, against the same guards.
+        let behind = self.battle.packs.iter().find(|&(_, &front)| front == id);
+        let behind = behind.map(|(&behind, _)| behind);
+        let guards = self.battle.guards.remove(&id);
+        if let (Some(behind), Some(guards)) = (behind, guards) {
+            self.battle.guards.insert(behind, guards);
+        }
+        self.battle
+            .packs
+            .retain(|&behind, &mut front| behind != id && front != id);
         for guards in self.battle.guards.values_mut() {
             guards.retain(|&guard| guard != id);
         }

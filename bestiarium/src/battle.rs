@@ -5,9 +5,31 @@ use crate::card::{CardKind, Keyword};
 use crate::effect::Source;
 use crate::rules::RuleSet;
 use crate::state::{Awaiting, Battle, FieldId, GameState, Phase, Seat, Target};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 impl GameState {
+    pub(crate) fn form_pack(
+        &mut self,
+        rules: &RuleSet,
+        seat: Seat,
+        front: FieldId,
+        behind: FieldId,
+    ) -> Result<(), Illegal> {
+        for id in [front, behind] {
+            let is_free = !self.battle.packs.contains_key(&id)
+                && !self.battle.packs.values().any(|&in_front| in_front == id);
+            if !self.can_attack(rules, seat, id) || !is_free {
+                return Err(Illegal::BadAttacker(id));
+            }
+        }
+        let has_pack = |id| self.has_keyword(rules, id, Keyword::Pack);
+        if front == behind || !(has_pack(front) || has_pack(behind)) {
+            return Err(Illegal::BadAttacker(behind));
+        }
+        self.battle.packs.insert(behind, front);
+        Ok(())
+    }
+
     pub(crate) fn declare_attackers(
         &mut self,
         rules: &RuleSet,
@@ -15,6 +37,7 @@ impl GameState {
         attackers: &[FieldId],
     ) -> Result<(), Illegal> {
         if attackers.is_empty() {
+            self.battle = Battle::default();
             self.enter(Phase::SecondMain);
             return Ok(());
         }
@@ -23,6 +46,15 @@ impl GameState {
             if !self.can_attack(rules, seat, id) || !seen.insert(id) {
                 return Err(Illegal::BadAttacker(id));
             }
+        }
+        let stays_home = |id: &FieldId| !attackers.contains(id);
+        if let Some((&behind, _)) = self
+            .battle
+            .packs
+            .iter()
+            .find(|(b, f)| stays_home(b) || stays_home(f))
+        {
+            return Err(Illegal::BadAttacker(behind));
         }
         for &id in attackers {
             if !self.has_keyword(rules, id, Keyword::Watchful) {
@@ -36,7 +68,7 @@ impl GameState {
         Ok(())
     }
 
-    fn can_attack(&self, rules: &RuleSet, seat: Seat, id: FieldId) -> bool {
+    pub(crate) fn can_attack(&self, rules: &RuleSet, seat: Seat, id: FieldId) -> bool {
         self.field
             .get(&id)
             .is_some_and(|bestia| bestia.master == seat && !bestia.exhausted)
@@ -64,6 +96,15 @@ impl GameState {
                 return Err(Illegal::BadGuard(order.guard));
             }
         }
+        // A guard against one of a pack guards against the pack.
+        let orders: Vec<GuardOrder> = orders
+            .iter()
+            .map(|order| GuardOrder {
+                attacker: self.front_of(order.attacker),
+                ..*order
+            })
+            .collect();
+        let orders = &orders[..];
         for order in orders {
             let guards_of_it = orders
                 .iter()
@@ -102,6 +143,15 @@ impl GameState {
             && self.battle.attackers.contains(&attacker)
             && self.field.contains_key(&attacker)
             && reaches
+    }
+
+    /// The attacker whose guards `attacker` shares: the front of its pack, or itself.
+    fn front_of(&self, attacker: FieldId) -> FieldId {
+        self.battle
+            .packs
+            .get(&attacker)
+            .copied()
+            .unwrap_or(attacker)
     }
 
     /// How many guards an attacker needs at least: 1, or more with Daunting.
@@ -151,12 +201,16 @@ impl GameState {
     /// All `strikers` deal their damage at the same moment, then the dead are buried.
     fn strike_round(&mut self, rules: &RuleSet, strikers: impl Fn(&GameState, FieldId) -> bool) {
         let mut hits: Vec<(FieldId, Target, i32)> = Vec::new();
+        // Both attackers of a pack strike the same guards: the second one starts where the
+        // first one stopped.
+        let mut already_dealt: BTreeMap<FieldId, i32> = BTreeMap::new();
         for &attacker in &self.battle.attackers {
             if !self.field.contains_key(&attacker) {
                 continue;
             }
             let attacker_strikes = strikers(self, attacker) && self.attack_of(rules, attacker) > 0;
-            match self.battle.guards.get(&attacker) {
+            let front = self.front_of(attacker);
+            match self.battle.guards.get(&front) {
                 None if attacker_strikes => hits.push((
                     attacker,
                     Target::Master(self.active.other()),
@@ -170,14 +224,17 @@ impl GameState {
                         .filter(|g| self.field.contains_key(g))
                         .collect();
                     if attacker_strikes {
-                        let on_guards = self.hits_on_guards(rules, attacker, &standing);
-                        hits.extend(
-                            on_guards
-                                .into_iter()
-                                .map(|(to, damage)| (attacker, to, damage)),
-                        );
+                        for (to, damage) in
+                            self.hits_on_guards(rules, attacker, &standing, &already_dealt)
+                        {
+                            if let Target::Bestia(guard) = to {
+                                *already_dealt.entry(guard).or_default() += damage;
+                            }
+                            hits.push((attacker, to, damage));
+                        }
                     }
-                    for &guard in standing.iter().filter(|&&g| strikers(self, g)) {
+                    let guards_that_strike = standing.iter().filter(|&&g| strikers(self, g));
+                    for &guard in guards_that_strike.filter(|_| attacker == front) {
                         hits.push((
                             guard,
                             Target::Bestia(attacker),
@@ -209,13 +266,15 @@ impl GameState {
         rules: &RuleSet,
         attacker: FieldId,
         standing_guards: &[FieldId],
+        already_dealt: &BTreeMap<FieldId, i32>,
     ) -> Vec<(Target, i32)> {
         let overruns = self.has_keyword(rules, attacker, Keyword::Overrun);
         let mut damage_left = self.attack_of(rules, attacker);
         let mut hits = Vec::new();
         for (index, &guard) in standing_guards.iter().enumerate() {
             let is_last = index + 1 == standing_guards.len();
-            let lethal = self.health_left(rules, guard).max(0);
+            let dealt_before = already_dealt.get(&guard).copied().unwrap_or(0);
+            let lethal = (self.health_left(rules, guard) - dealt_before).max(0);
             let dealt = if is_last && !overruns {
                 damage_left
             } else {
