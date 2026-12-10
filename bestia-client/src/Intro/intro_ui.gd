@@ -14,6 +14,8 @@ var _apple_marker := Control.new()
 var _doerthe_marker := Control.new()
 var _tree_marker := Control.new()
 
+var _inventory_opened_by_storage := false
+
 
 func _ready() -> void:
 	var inventory := _inventory_win.get_content() as Inventory
@@ -23,8 +25,16 @@ func _ready() -> void:
 	inventory.equipment_window = _equipment_win
 	equipment.equipment_updated.connect(inventory.refresh)
 
-	# Opening the chest shows it beside the bag, so the bag has to be open too.
-	inventory.exchange_opened.connect(func() -> void: _inventory_win.visible = true)
+	# Opening the chest shows it beside the bag, so the bag has to be open too - and goes again with the chest.
+	inventory.exchange_opened.connect(_on_exchange_opened)
+	inventory.storage_left.connect(func() -> void:
+		if _inventory_opened_by_storage:
+			_inventory_win.visible = false
+	)
+	_inventory_win.visibility_changed.connect(func() -> void:
+		if not _inventory_win.visible:
+			_inventory_opened_by_storage = false
+	)
 	_master_profile.inventory_win_toggled.connect(func() -> void: _inventory_win.visible = not _inventory_win.visible)
 	_master_profile.equipment_win_toggled.connect(func() -> void: _equipment_win.visible = not _equipment_win.visible)
 
@@ -61,6 +71,12 @@ func _process(_delta: float) -> void:
 	var doerthe: Entity = entity_manager.get_entity(intro.DoertheEntityId) if entity_manager != null else null
 	_follow(_doerthe_marker, doerthe.global_position if doerthe != null else null)
 	_make_talkable(doerthe)
+
+
+func _on_exchange_opened() -> void:
+	if not _inventory_win.visible:
+		_inventory_win.visible = true
+		_inventory_opened_by_storage = true
 
 
 ## Where a prop stands, or null once it is gone, as a felled tree is.

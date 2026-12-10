@@ -1,6 +1,7 @@
-extends AcceptDialog
+extends HBoxContainer
 class_name MessageDialog
-## Shows one queued dialog: a block of localized text and a confirm button.
+## Shows one queued dialog: who speaks, a block of localized text, and a button to read on or the answers to
+## choose from. A parchment box low in the middle of the screen, with the speaker's face in a small box beside it.
 ##
 ## Server-pushed and client-only dialogs are indistinguishable from here, which is the point of
 ## [DialogContent] - both arrive as a pair of translation keys plus any placeholder values.
@@ -11,33 +12,70 @@ class_name MessageDialog
 ## in.
 ##
 ## Both one-shot dialogs and conversations come through here. A conversation is a dialog whose
-## [member DialogContent.options] is non-empty: the options become buttons and the OK button goes away,
-## because a conversation is answered by choosing rather than by dismissing. The queue and the text
-## resolution do not change for that, which is why this grew rather than a second scene being added -
-## [code]DialogManager[/code] holds a single presenter slot, and two presenters would mean two copies of
-## the [signal confirmed]/[signal canceled]/[member _current] dance.
+## [member DialogContent.options] is non-empty: the options become buttons and the continue button goes away,
+## because a conversation is answered by choosing rather than by dismissing.
+##
+## Not a modal window: the rest of the screen stays usable while it is open, the bug report button above all.
+
+## The player read on or closed the dialog.
+signal confirmed()
 
 const _DEFAULT_TITLE_KEY := "DIALOG_DEFAULT_TITLE"
+const _PARCHMENT := Color(0.95, 0.90, 0.78)
+const _INK := Color(0.24, 0.17, 0.10)
+const _EDGE := Color(0.78, 0.58, 0.24)
+const _SPEAKER := Color(0.45, 0.27, 0.10)
+const _CHOICE := Color(0.87, 0.72, 0.48)
 
-## BBCode and sizing live in MessageDialog.tscn, so dialog text can use the same markup as skill
-## descriptions (see skills.csv) without this script re-asserting layout.
+## How far above the bottom edge the box sits. The game's shortcut bar takes the bottom of the screen; the intro
+## has none.
+@export var bottom_margin := 146.0
+
+@onready var _portrait_frame: PanelContainer = %PortraitFrame
+@onready var _portrait: TextureRect = %Portrait
+@onready var _self_portrait = %SelfPortrait
+@onready var _box: PanelContainer = %Box
+@onready var _speaker: Label = %Speaker
+## BBCode, so dialog text can use the same markup as skill descriptions (see skills.csv).
 @onready var _body: RichTextLabel = %Body
-
 ## Buttons for a conversation's options, rebuilt per dialog. Empty for everything else.
 @onready var _choices: VBoxContainer = %Choices
+@onready var _continue: Button = %Continue
 
 var _current = null
 
 
 func _ready() -> void:
-	confirmed.connect(_on_closed)
-	canceled.connect(_on_closed)
+	hide()
+	add_to_group("world_blocking_ui")
+	offset_top = -bottom_margin
+	offset_bottom = -bottom_margin
 
+	_box.add_theme_stylebox_override("panel", UiStyle.flat(_PARCHMENT, 8, 14, _EDGE, 2))
+	_portrait_frame.add_theme_stylebox_override("panel", UiStyle.flat(Color.WHITE, 8, 4, _EDGE, 2))
+	_speaker.add_theme_color_override("font_color", _SPEAKER)
+	_body.add_theme_color_override("default_color", _INK)
+	_style_button(_continue, _EDGE)
+	_continue.text = tr("DIALOG_CONTINUE")
+	_continue.pressed.connect(confirmed.emit)
+	confirmed.connect(_on_confirmed)
+
+	ConnectionManager.entity_received.connect(_on_entity_received)
 	DialogManager.register_presenter(self)
 
 
 func _exit_tree() -> void:
 	DialogManager.unregister_presenter(self)
+
+
+## Enter reads on, Escape closes; neither while a text field has the keyboard, such as the chat's.
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not visible or not event.is_pressed() or event.is_echo():
+		return
+
+	if event.is_action("ui_cancel") or (event.is_action("ui_accept") and _continue.visible):
+		get_viewport().set_input_as_handled()
+		confirmed.emit()
 
 
 ## Called by DialogManager. Never call this directly - going through the manager is what keeps
@@ -54,13 +92,25 @@ func show_dialog(content: DialogContent) -> void:
 		)
 
 	_build_choices(content)
+	var is_self := _is_own_master(content.speaker_entity_id)
+	_show_speaker(content)
+	# Our own face says who thinks this; the name over it would only say it again.
+	_speaker.visible = not is_self
+	_show_portrait(content.speaker_entity_id, is_self)
 
-	title = _title_for(content)
-
-	popup_centered()
+	show()
 
 
-## Replaces the option buttons, and hides the OK button when there are any.
+func _style_button(button: Button, colour: Color) -> void:
+	button.add_theme_stylebox_override("normal", UiStyle.flat(colour, 4, 8))
+	button.add_theme_stylebox_override("hover", UiStyle.flat(colour.lightened(0.15), 4, 8))
+	button.add_theme_stylebox_override("pressed", UiStyle.flat(colour.darkened(0.15), 4, 8))
+	button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	for state in ["font_color", "font_hover_color", "font_pressed_color"]:
+		button.add_theme_color_override(state, _INK)
+
+
+## Replaces the option buttons, and hides the continue button when there are any.
 ##
 ## Freed rather than reused: an option list is short and rebuilt at most once per click, and pooling
 ## buttons would mean remembering which are still bound to a topic nobody is offering any more.
@@ -68,11 +118,14 @@ func _build_choices(content: DialogContent) -> void:
 	for child in _choices.get_children():
 		child.queue_free()
 
-	get_ok_button().visible = content.options.is_empty()
+	_continue.visible = content.options.is_empty()
 
 	for option in content.options:
 		var button := Button.new()
 		button.text = DialogText.resolve_ref(option.Line)
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.focus_mode = Control.FOCUS_NONE
+		_style_button(button, _CHOICE)
 		button.pressed.connect(_on_option_pressed.bind(option.TopicId))
 		_choices.add_child(button)
 
@@ -81,13 +134,49 @@ func _build_choices(content: DialogContent) -> void:
 ##
 ## The name is already text rather than a key - it is invented by the generator and belongs to no
 ## language - so it is never put through [method Object.tr].
-func _title_for(content: DialogContent) -> String:
-	if not content.title_override.is_empty():
-		return content.title_override
+func _show_speaker(content: DialogContent) -> void:
+	var speaker := content.title_override
+	if speaker.is_empty():
+		var dialog_title := DialogText.resolve_title(content)
+		speaker = dialog_title if not dialog_title.is_empty() else tr(_DEFAULT_TITLE_KEY)
 
-	var dialog_title := DialogText.resolve_title(content)
+	_speaker.text = speaker
 
-	return dialog_title if not dialog_title.is_empty() else tr(_DEFAULT_TITLE_KEY)
+
+## The player's own master thinking aloud shows its own face; anyone else shows the portrait their visual was given,
+## and the box goes away for whoever has none.
+func _show_portrait(speaker_entity_id: int, is_self: bool) -> void:
+	var entity_manager := EntityManager.get_instance()
+	var picture: Texture2D = null
+	if not is_self and entity_manager != null and speaker_entity_id != 0:
+		var speaker: Entity = entity_manager.get_entity(speaker_entity_id)
+		var visual: Visual = speaker.get_visual() if speaker != null else null
+		picture = visual.dialog_portrait if visual != null else null
+
+	_self_portrait.visible = is_self
+	if is_self:
+		_self_portrait.show_master()
+	_portrait.texture = picture
+	_portrait.visible = picture != null
+	_portrait_frame.visible = is_self or picture != null
+
+
+func _is_own_master(entity_id: int) -> bool:
+	var entity_manager := EntityManager.get_instance()
+	return entity_manager != null and entity_id != 0 and entity_id == entity_manager.get_owned_master_entity_id()
+
+
+## Keeps the self portrait dressed as the master is, as the profile portrait is kept.
+func _on_entity_received(msg: EntitySMSG) -> void:
+	var entity_manager := EntityManager.get_instance()
+	if msg is MasterVisualComponentSMSG and entity_manager != null \
+			and msg.EntityId == entity_manager.get_owned_master_entity_id():
+		_self_portrait.apply_visual(msg)
+
+
+func _on_confirmed() -> void:
+	hide()
+	_on_closed()
 
 
 ## Answers the conversation and closes, in that order.
@@ -107,9 +196,7 @@ func _on_option_pressed(topic_id: int) -> void:
 	_on_closed()
 
 
-## Both [signal AcceptDialog.confirmed] and [signal Window.canceled] land here, and closing a dialog
-## can raise both, so this stays idempotent - a double call would otherwise pop (and silently skip)
-## the next queued dialog.
+## Stays idempotent: a double call would otherwise pop (and silently skip) the next queued dialog.
 func _on_closed() -> void:
 	if _current == null:
 		return

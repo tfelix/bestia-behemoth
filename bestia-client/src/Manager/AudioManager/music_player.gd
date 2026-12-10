@@ -26,6 +26,7 @@ const WORLD := &"world"
 const CONTEXT_OF_SCENE := {
 	"res://Menu/Main/Main.tscn": MENU,
 	"res://Game/Game.tscn": WORLD,
+	"res://Intro/IntroGame.tscn": WORLD,
 }
 
 const LIBRARY_PATH := "res://Manager/AudioManager/music_library.tres"

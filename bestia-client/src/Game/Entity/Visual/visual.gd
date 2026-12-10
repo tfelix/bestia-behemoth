@@ -13,6 +13,9 @@ const _CHAT_NODE_NAME = "ChatText"
 ## Set by whoever designs the scene, so how a thing reacts under the cursor lives next to how it looks.
 @export var default_click_action: ClickAction = ClickAction.NONE
 
+## The face shown beside this one's lines in the dialog box. None hides the box.
+@export var dialog_portrait: Texture2D
+
 
 func show_damage(_msg: DamageEntitySMSG) -> void:
 	pass

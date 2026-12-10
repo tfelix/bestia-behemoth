@@ -1238,6 +1238,27 @@ namespace BestiaBehemothClient.Game.World
       };
     }
 
+    private readonly ReachProbe _reach = new();
+
+    /// <summary>
+    /// Whether a walker on tile <paramref name="from"/> could walk to <paramref name="to"/>, whose surface is at
+    /// <paramref name="to"/>'s y - see <see cref="ReachProbe"/>. Tiles in Godot's axis order, as for
+    /// <see cref="StepLanding"/>.
+    /// </summary>
+    public bool CanReach(Vector3 from, Vector3 to)
+    {
+      if (WorldInfo == null)
+      {
+        return true;
+      }
+
+      return _reach.CanReach(
+        Store, _wrap, _structures, WorldLayout.ChunkSize, WorldLayout.ChunkHeight,
+        ((long)Math.Round(from.X), (long)Math.Round(from.Z)),
+        ((long)Math.Round(to.X), (long)Math.Round(to.Z)), to.Y / WorldLayout.VoxelSizeMetres,
+        Time.GetTicksMsec());
+    }
+
     /// <summary>
     /// The <c>OpError</c> name that refuses a kit of <paramref name="kind"/> at <paramref name="tile"/>, or "" where
     /// it may go - see <see cref="BuildingPlaces"/>. In Godot's axes like <see cref="SnapStructure"/>.

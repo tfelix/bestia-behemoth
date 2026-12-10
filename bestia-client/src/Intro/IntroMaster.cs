@@ -27,9 +27,10 @@ namespace BestiaBehemothClient.Intro
       Z = IntroMap.GroundZ
     };
 
+    /// <summary>Nameless over the body: the name tag would show only the placeholder.</summary>
     public static MasterVisualComponentSMSG Visual() => new()
     {
-      Name = Name,
+      Name = "",
       Body = BodyType.BodyM1,
       Face = Face._1,
       Hair = Hairstyle.Hair2,

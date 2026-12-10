@@ -10,7 +10,7 @@ class_name MusicLibrary
 ## The world's songs by cue: [code]region_<region>_day[/code] and [code]_night[/code],
 ## [code]settlement_village[/code] / [code]_town[/code] / [code]_city[/code], [code]inn[/code],
 ## [code]own_stronghold[/code], [code]old_place[/code], [code]battle[/code], the looping [code]combat_layer[/code]
-## and the [code]skill_learned[/code] stinger.
+## and the [code]skill_learned[/code] stinger, and the intro's [code]intro_home[/code].
 @export var tracks: Dictionary[StringName, AudioStream] = {}
 
 ## Which region's songs play over each biome, keyed by the worldgen biome name the chunks carry.

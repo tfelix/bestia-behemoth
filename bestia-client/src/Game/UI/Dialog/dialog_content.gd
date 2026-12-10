@@ -31,6 +31,9 @@ var options: Array = []
 ## generator and belongs to no language. Empty for every dialog whose title comes from [member title_key].
 var title_override: String = ""
 
+## Who speaks, for the portrait beside the text, or 0 for a dialog nobody says.
+var speaker_entity_id: int = 0
+
 ## Called with an option's topic id when the player picks one.
 ##
 ## Carried here rather than known by the window, so the window stays a window: it renders options and
@@ -51,11 +54,15 @@ func _init(p_text_key: String, p_title_key: String = "", p_args: Array = []) -> 
 ## The content of a server-pushed dialog. Keys are derived from the catalogue id, exactly as before - see
 ## [DialogText].
 static func of_message(message) -> DialogContent:
-	return DialogContent.new(
+	var content := DialogContent.new(
 		DialogText.text_key(message.DialogId),
 		DialogText.title_key(message.DialogId),
 		message.Args
 	)
+	if message.HasSourceEntity:
+		content.speaker_entity_id = message.SourceEntityId
+
+	return content
 
 
 ## The content of one step of a conversation.
@@ -67,6 +74,7 @@ static func of_conversation(message, choose: Callable) -> DialogContent:
 	content.options = Array(message.Options)
 	content.body_ref = message.Speech
 	content.title_override = message.SpeakerName
+	content.speaker_entity_id = message.SpeakerEntityId
 	content.on_choice = choose
 
 	return content
