@@ -7,8 +7,15 @@ use crate::kernel::step;
 use crate::rules::RuleSet;
 use crate::state::{Awaiting, FieldId, GameState, Phase, Seat, Target};
 
-/// The action a simple opponent takes for `seat`, which holds `hand` as deck positions and cards.
-pub fn choose(rules: &RuleSet, state: &GameState, seat: Seat, hand: &[(u32, CardId)]) -> Action {
+/// The action a simple opponent takes for `seat`, which holds `hand` as draw numbers and cards.
+/// `card_drawn_as` gives the face of any card that left the deck of `seat`.
+pub fn choose(
+    rules: &RuleSet,
+    state: &GameState,
+    seat: Seat,
+    hand: &[(u32, CardId)],
+    card_drawn_as: &dyn Fn(u32) -> CardId,
+) -> Action {
     match state.awaiting {
         Awaiting::Mulligan(_) => start_hand_action(rules, hand),
         Awaiting::Initiative(_) => {
@@ -35,6 +42,16 @@ pub fn choose(rules: &RuleSet, state: &GameState, seat: Seat, hand: &[(u32, Card
             guards: guards_that_survive(rules, state, seat),
         },
         Awaiting::Upkeep(_) => upkeep_action(rules, state, seat),
+        Awaiting::Mill(_) => {
+            let position = state.master(seat).to_mill[0];
+            Action::Mill {
+                position,
+                card: card_drawn_as(position),
+            }
+        }
+        Awaiting::Arrange(_) => Action::Arrange {
+            order: (0..state.master(seat).to_arrange).collect(),
+        },
         Awaiting::Discard(_) => {
             let &(position, card) = hand.last().expect("a master who must discard holds cards");
             Action::Discard { position, card }
@@ -146,6 +163,7 @@ fn target_for(
     let side = match chosen_aim(effects)? {
         Aim::Any => return Some(Target::Master(seat.other())),
         Aim::Fixture => return enemy_fixture(rules, state, seat),
+        Aim::Master => return Some(Target::Master(seat.other())),
         Aim::Spell | Aim::EnemyMaster | Aim::OwnMaster | Aim::Itself => return None,
         Aim::OwnBestia => seat,
         Aim::Bestia if helps => seat,

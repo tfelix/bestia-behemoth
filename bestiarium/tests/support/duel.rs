@@ -1,6 +1,6 @@
 //! Two bot masters with their keys, and the signed log they share.
 
-use super::bot::{BEACON, Master, SEASON_DECK, card_from_hand, fire_against_earth};
+use super::bot::{BEACON, Master, SEASON_DECK, fire_against_earth};
 use bestiarium::commit::{deck_list_commitment, seal};
 use bestiarium::rules::RuleSet;
 use bestiarium::state::Seat;
@@ -97,7 +97,8 @@ impl<'a> Duel<'a> {
         let master = self.master(seat);
         let action = master.choose(self.rules, self.log.state());
         let own_state = self.log.state().master(seat);
-        let reveal = card_from_hand(&action)
+        let reveal = action
+            .shown_card()
             .map(|(draw_number, _)| master.deck.reveal(own_state, draw_number).unwrap());
         Message::Move { action, reveal }
     }

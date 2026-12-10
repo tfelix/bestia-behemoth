@@ -58,6 +58,8 @@ pub const BLAZE: CardId = CardId(64);
 pub const MANA_IDOL: CardId = CardId(65);
 pub const HUNGRY_BEAST: CardId = CardId(66);
 pub const MIRAGE: CardId = CardId(67);
+pub const ERODE: CardId = CardId(68);
+pub const OMEN: CardId = CardId(69);
 
 /// A match where a master holds whatever card the test names: the kernel does not know hands.
 pub struct Table {
@@ -100,6 +102,19 @@ impl Table {
             Awaiting::Attackers(seat) => (seat, Action::Attack { attackers: vec![] }),
             Awaiting::Guards(seat) => (seat, Action::Guard { guards: vec![] }),
             Awaiting::Upkeep(seat) => (seat, Action::SkipUpkeep),
+            Awaiting::Mill(seat) => (
+                seat,
+                Action::Mill {
+                    position: self.state.master(seat).to_mill[0],
+                    card: GRUNT,
+                },
+            ),
+            Awaiting::Arrange(seat) => (
+                seat,
+                Action::Arrange {
+                    order: (0..self.state.master(seat).to_arrange).collect(),
+                },
+            ),
             Awaiting::Discard(seat) => (
                 seat,
                 Action::Discard {
@@ -235,10 +250,8 @@ impl Table {
     }
 
     fn hand_position(&self, seat: Seat) -> u32 {
-        let master = self.state.master(seat);
-        (0..master.drawn)
-            .find(|position| !master.played_positions.contains(position))
-            .expect("the test hand is empty")
+        let mut hand = self.state.master(seat).hand();
+        hand.next().expect("the test hand is empty")
     }
 
     fn newest_on_field(&self) -> FieldId {

@@ -191,7 +191,7 @@ impl Session {
 
     fn let_the_bot_play(&mut self) {
         while self.state().outcome.is_none() && self.log.awaited() == Some(BOT) {
-            let action = bot::choose(rules(), self.state(), BOT, &self.hand(BOT));
+            let action = self.bot_action(BOT);
             self.play(BOT, action)
                 .expect("the bot only takes legal actions");
         }
@@ -230,12 +230,9 @@ impl Session {
         }
         step(rules(), self.state(), seat, &action)?;
         let deck = &self.sides[seat as usize].deck;
-        let reveal = match action {
-            Action::PlayWellspring { position, .. }
-            | Action::Invoke { position, .. }
-            | Action::Discard { position, .. } => deck.reveal(self.state().master(seat), position),
-            _ => None,
-        };
+        let shown = action.shown_card();
+        let reveal =
+            shown.and_then(|(position, _)| deck.reveal(self.state().master(seat), position));
         self.send(seat, Message::Move { action, reveal });
         self.settle_reshuffles();
         Ok(())
@@ -317,6 +314,23 @@ impl Session {
         self.log.state()
     }
 
+    /// What the simple opponent would do in the place of `seat`.
+    fn bot_action(&self, seat: Seat) -> Action {
+        let own_state = self.state().master(seat);
+        let deck = &self.sides[seat as usize].deck;
+        let card_drawn_as = |draw_number| {
+            let reveal = deck.reveal(own_state, draw_number);
+            reveal.expect("a drawn card has a place in the deck").card
+        };
+        bot::choose(
+            rules(),
+            self.state(),
+            seat,
+            &self.hand(seat),
+            &card_drawn_as,
+        )
+    }
+
     fn hand(&self, seat: Seat) -> Vec<(u32, CardId)> {
         self.sides[seat as usize]
             .deck
@@ -351,6 +365,10 @@ impl Session {
                 Action::PlayWellspring { card, .. } => format!("plays {}", name(*card)),
                 Action::Discard { card, .. } => format!("discards {}", name(*card)),
                 Action::Activate { source, .. } => format!("uses {}", on_field(*source)),
+                Action::Mill { card, .. } => {
+                    format!("puts {} from the deck into the grave", name(*card))
+                }
+                Action::Arrange { .. } => "arranges the top of the deck".to_string(),
                 Action::PayUpkeep => "pays an upkeep".to_string(),
                 Action::SkipUpkeep => "does not pay an upkeep".to_string(),
                 Action::Attack { attackers } => count(attackers.len(), "attack"),
@@ -417,7 +435,7 @@ mod tests {
             if !view["verdict"].is_null() {
                 break;
             }
-            let action = bot::choose(rules(), session.state(), HUMAN, &session.hand(HUMAN));
+            let action = session.bot_action(HUMAN);
             view = session.act(action, START);
             assert!(view.get("error").is_none(), "{view}");
         }

@@ -28,7 +28,7 @@ impl GameState {
         let is_open_bestia =
             |id| self.is_bestia(rules, id) && self.can_be_aimed_at(rules, chooser, source, id);
         match (aim, target) {
-            (Aim::Any, Target::Master(_)) => true,
+            (Aim::Any | Aim::Master, Target::Master(_)) => true,
             (Aim::Any | Aim::Bestia, Target::Bestia(id)) => is_open_bestia(id),
             (Aim::OwnBestia, Target::Bestia(id)) => {
                 is_open_bestia(id) && self.field[&id].master == chooser
@@ -172,6 +172,21 @@ impl GameState {
                     .entry(id)
                     .and_modify(|bestia| bestia.exhausted = true);
             }
+            (Effect::Mill { count, to }, target) => {
+                let victim = match (to, target) {
+                    (Aim::EnemyMaster, _) => Some(master.other()),
+                    (Aim::OwnMaster, _) => Some(master),
+                    (_, Some(Target::Master(seat))) => Some(seat),
+                    _ => None,
+                };
+                if let Some(victim) = victim {
+                    self.mill(victim, count.value(source.x));
+                }
+            }
+            (Effect::Foresee { count }, _) => {
+                let master = self.master_mut(master);
+                master.to_arrange = master.to_arrange.max(*count).min(master.deck_size);
+            }
             (Effect::Dispel, Some(Target::Spell(id))) => self.dispel(id),
             (Effect::ReshuffleGrave, _) => self.reshuffle_grave(master),
             _ => {}
@@ -250,11 +265,24 @@ impl GameState {
         }
     }
 
+    /// The cards leave the deck like drawn cards, so each has a draw number. Their owner
+    /// shows the faces afterwards. An empty deck ends the milling and costs nothing.
+    fn mill(&mut self, seat: Seat, count: i32) {
+        let master = self.master_mut(seat);
+        for _ in 0..count.min(master.deck_size as i32) {
+            master.deck_size -= 1;
+            master.to_mill.push(master.drawn);
+            master.drawn += 1;
+        }
+        master.to_arrange = master.to_arrange.min(master.deck_size);
+    }
+
     /// Only counts and records the shuffle. The new deck order is the owner's secret: it is
     /// committed to outside the kernel.
     fn reshuffle_grave(&mut self, seat: Seat) {
         let master = self.master_mut(seat);
         let returned = std::mem::take(&mut master.grave);
+        master.forget_arranged_top();
         master.deck_size += returned.len() as u32;
         master.reshuffles.push(Reshuffle {
             drawn_before: master.drawn,
