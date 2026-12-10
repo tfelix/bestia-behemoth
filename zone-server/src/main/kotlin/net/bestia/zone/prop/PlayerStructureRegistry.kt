@@ -1,5 +1,6 @@
 package net.bestia.zone.prop
 
+import net.bestia.zone.cluster.Presence
 import net.bestia.zone.cluster.WorldCells
 import net.bestia.zone.geometry.CellSet
 import java.time.Instant
@@ -129,6 +130,15 @@ class PlayerStructureRegistry(
   fun `in`(chunkX: Int, chunkY: Int): List<StructureEntry> = byColumn[pack(chunkX, chunkY)] ?: emptyList()
 
   fun of(structureId: Long): StructureEntry? = byId[structureId]
+
+  /** Boot only: it asks the database for a structure that is not loaded. */
+  fun presenceOf(structureId: Long): Presence {
+    return when {
+      structureId in byId -> Presence.HERE
+      repository.existsById(structureId) -> Presence.ELSEWHERE
+      else -> Presence.GONE
+    }
+  }
 
   fun all(): Collection<StructureEntry> {
     return byId.values
