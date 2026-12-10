@@ -1,5 +1,6 @@
 package net.bestia.zone.water
 
+import net.bestia.zone.geometry.CellSet
 import net.bestia.zone.cluster.OwnedCells
 import io.mockk.every
 import io.mockk.mockk
@@ -60,6 +61,23 @@ class WaterJournalTest {
 
     verify { water.resume(setOf(ChunkPos(1, 1))) }
     assertEquals(0, sut.flush())
+  }
+
+  @Test
+  fun `unloading a cell lets go of its water and keeps its rows for the next owner`() {
+    val cells = CellSet.Of(setOf(0))
+    every { ownedCells.ownsColumn(1, 1, cells) } returns true
+    every { ownedCells.ownsColumn(70, 1, cells) } returns false
+    every { repository.findAll() } returns listOf(row(ChunkPos(1, 1)), row(ChunkPos(70, 1)))
+    sut.restoreAll()
+    every { water.heldPositions() } returns setOf(ChunkPos(1, 1), ChunkPos(70, 1))
+
+    sut.unload(cells)
+    every { water.heldPositions() } returns setOf(ChunkPos(70, 1))
+
+    verify { water.release(setOf(ChunkPos(1, 1))) }
+    assertEquals(0, sut.flush())
+    verify(exactly = 0) { repository.deleteAllById(any()) }
   }
 
   @Test
