@@ -1,5 +1,6 @@
 package net.bestia.zone.ground.fire
 
+import net.bestia.zone.cluster.OwnedCells
 import net.bestia.zone.ground.ColumnKey
 import io.mockk.every
 import io.mockk.mockk
@@ -51,7 +52,7 @@ class ScorchRegrowthSystemTest {
       every { submit(any(), any()) } answers { secondArg<() -> Unit>().invoke() }
     }
 
-    return ScorchRegistry(repository, executor, worldService)
+    return ScorchRegistry(repository, executor, worldService, OwnedCells(mockk()))
   }
 
   /** Relaxed: what the overlay does with a dirty column is its own test's business, not this one's. */

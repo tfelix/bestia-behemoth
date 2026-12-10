@@ -16,6 +16,10 @@ class WorldCells(
     return grid.cellOf(position)
   }
 
+  fun ofColumn(chunkX: Int, chunkY: Int): Int {
+    return grid.cellOfColumn(chunkX, chunkY)
+  }
+
   fun columnsOf(cell: Int): CellGrid.Columns {
     return grid.columnsOf(cell)
   }

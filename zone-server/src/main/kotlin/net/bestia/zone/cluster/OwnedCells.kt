@@ -23,6 +23,19 @@ class OwnedCells(
     return owns(position, current())
   }
 
+  /** Whether this node simulates the chunk column, for state that is saved per column or per chunk. */
+  fun ownsColumn(chunkX: Int, chunkY: Int): Boolean {
+    return ownsColumn(chunkX, chunkY, current())
+  }
+
+  internal fun ownsColumn(chunkX: Int, chunkY: Int, cells: CellSet): Boolean {
+    if (cells == CellSet.All) {
+      return true
+    }
+
+    return worldCells.ofColumn(chunkX, chunkY) in cells
+  }
+
   internal fun owns(position: Vec3L, cells: CellSet): Boolean {
     // Asked first: a node that owns everything need not know the grid, which exists only once the world is loaded.
     if (cells == CellSet.All) {

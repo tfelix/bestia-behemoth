@@ -1,5 +1,6 @@
 package net.bestia.zone.water
 
+import net.bestia.zone.cluster.OwnedCells
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -24,7 +25,9 @@ class WaterJournalTest {
   private val worldService = mockk<WorldService> { every { record } returns this@WaterJournalTest.record }
   private val jobs = AsyncJobExecutor(workerCount = 1)
 
-  private val sut = WaterJournal(water, repository, worldService, jobs)
+  private val ownedCells = mockk<OwnedCells> { every { ownsColumn(any(), any()) } returns true }
+
+  private val sut = WaterJournal(water, repository, worldService, jobs, ownedCells)
 
   @AfterEach
   fun shutDown() {
@@ -45,6 +48,18 @@ class WaterJournalTest {
 
     verify { repository.deleteAll(listOf(otherWorld)) }
     verify { water.resume(setOf(ChunkPos(1, 1))) }
+  }
+
+  @Test
+  fun `held chunks of another node's cells are neither resumed nor deleted by a flush`() {
+    every { ownedCells.ownsColumn(70, 1) } returns false
+    every { repository.findAll() } returns listOf(row(ChunkPos(1, 1)), row(ChunkPos(70, 1)))
+
+    sut.restoreAll()
+    every { water.heldPositions() } returns setOf(ChunkPos(1, 1))
+
+    verify { water.resume(setOf(ChunkPos(1, 1))) }
+    assertEquals(0, sut.flush())
   }
 
   @Test
