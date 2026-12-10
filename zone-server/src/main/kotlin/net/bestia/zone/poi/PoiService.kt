@@ -1,5 +1,6 @@
 package net.bestia.zone.poi
 
+import net.bestia.zone.cluster.OwnedCells
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.worldgen.pipeline.GeneratedWorld
 import net.bestia.worldgen.poi.PoiChannels
@@ -47,6 +48,7 @@ class PoiService(
   private val statusEffectService: StatusEffectService,
   private val repository: DestroyedPoiRepository,
   private val asyncJobExecutor: AsyncJobExecutor,
+  private val ownedCells: OwnedCells,
 ) {
 
   internal data class Site(val kind: PoiKind, val instanceId: Int, val position: Vec3L)
@@ -60,7 +62,7 @@ class PoiService(
     val generated = worldService.generated
     val sites = sitesOf(generated)
     val standing = sites.filterNot { keyOf(it.kind, it.instanceId) in destroyed }
-    standing.forEach { raise(world, it) }
+    standing.filter { ownedCells.owns(it.position) }.forEach { raise(world, it) }
 
     logCensus(generated.config.seed, sites)
     LOG.info { "POIs: ${sites.size} placed, ${sites.size - standing.size} destroyed, ${standing.size} raised" }

@@ -1,5 +1,6 @@
 package net.bestia.zone.townworks.sign
 
+import net.bestia.zone.cluster.OwnedCells
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.worldgen.vector.Aabb
 import net.bestia.worldgen.vector.FeatureKind
@@ -33,6 +34,7 @@ class TownSigns(
   private val catalogue: TownWorkCatalogue,
   private val worldService: WorldService,
   private val chunks: ChunkService,
+  private val ownedCells: OwnedCells,
 ) {
 
   /** Boot only. */
@@ -47,6 +49,7 @@ class TownSigns(
         LOG.warn { "Town $settlement has no free spot near its centre for a town sign" }
         continue
       }
+      if (!ownedCells.owns(at)) continue
       raise(world, settlement, at)
       raised++
     }

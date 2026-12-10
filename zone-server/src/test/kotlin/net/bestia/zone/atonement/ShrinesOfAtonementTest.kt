@@ -1,5 +1,6 @@
 package net.bestia.zone.atonement
 
+import net.bestia.zone.cluster.OwnedCells
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -31,7 +32,7 @@ class ShrinesOfAtonementTest {
     every { it.generated } returns generated
   }
 
-  private val shrines = ShrinesOfAtonement(worldService, PropKindRegistry().also { it.load() }, statusEffects)
+  private val shrines = ShrinesOfAtonement(worldService, PropKindRegistry().also { it.load() }, statusEffects, OwnedCells(mockk()))
 
   init {
     every {
