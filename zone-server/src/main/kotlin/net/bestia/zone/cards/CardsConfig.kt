@@ -18,6 +18,8 @@ data class CardsConfig(
       "first_hunt_starter_deck" to 2_500,
       "card_album" to 5_000,
     ),
+    /** How many of a good each dealer sells in one ISO week; goods not named here have no limit. */
+    val weeklyStock: Map<String, Int> = mapOf("first_hunt_booster" to 50),
     /** How long a killed dealer stays away. */
     val returnMinutes: Long = 60,
   )

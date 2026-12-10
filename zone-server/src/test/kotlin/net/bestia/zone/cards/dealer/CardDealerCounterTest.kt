@@ -7,6 +7,7 @@ import net.bestia.bnet.proto.OperationErrorProto.OpError
 import net.bestia.zone.cards.CardsConfig
 import net.bestia.zone.economy.CoinPayments
 import net.bestia.zone.economy.shop.FixedPriceSales
+import net.bestia.zone.economy.shop.FixedPriceStock
 import net.bestia.zone.economy.shop.ShopOfferSMSG
 import net.bestia.zone.economy.shop.ShopTradeLine
 import net.bestia.zone.ecs.core.testWorld
@@ -36,7 +37,19 @@ class CardDealerCounterTest {
   }
   private val coins = mockk<CoinPayments> { every { pay(any(), any(), any(), any(), any()) } returns true }
   private val out = mockk<OutMessageProcessor>(relaxed = true)
-  private val dealer = CardDealerCounter(FixedPriceSales(items, coins, out), CardsConfig())
+  private val boostersLeft = HashMap<Long, Int>()
+  private val stocks = mockk<CardDealerStocks> {
+    every { of(any()) } returns object : FixedPriceStock {
+      override fun left(itemId: Long): Int? {
+        return boostersLeft[itemId]
+      }
+
+      override fun sold(itemId: Long, amount: Int) {
+        boostersLeft.computeIfPresent(itemId) { _, left -> left - amount }
+      }
+    }
+  }
+  private val dealer = CardDealerCounter(FixedPriceSales(items, coins, out), stocks, CardsConfig())
 
   private val counter = world.createEntity { id ->
     add(id, Position.fromVec3(HERE))
@@ -66,6 +79,19 @@ class CardDealerCounterTest {
     verify { coins.pay(world, buyer, MASTER_ID, 2_000L, CoinSource.CARD_DEALER) }
     val granted = world.get(buyer, ObtainItemIntent.CreateItemsIntent::class)!!.grants.single()
     assertEquals(BOOSTER to 2, granted.itemId to granted.amount)
+  }
+
+  @Test
+  fun `the window offers what is left of the week's boosters, and nobody buys more`() {
+    boostersLeft[BOOSTER] = 3
+    val buyer = buyer(HERE + Vec3L(2, 0, 0))
+
+    assertNull(dealer.trade(world, buyer, counter, listOf(ShopTradeLine(BOOSTER, 2, selling = false)), -2_000L))
+    verify { out.sendToPlayer(ACCOUNT, match<ShopOfferSMSG> { offer -> offer.entries.single { it.itemId == BOOSTER }.offered == 1 }) }
+
+    val refusal = dealer.trade(world, buyer, counter, listOf(ShopTradeLine(BOOSTER, 2, selling = false)), -2_000L)
+    assertEquals(OpError.SHOP_OUT_OF_STOCK, refusal)
+    verify(exactly = 1) { coins.pay(any(), any(), any(), any(), any()) }
   }
 
   @Test
