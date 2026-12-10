@@ -933,6 +933,8 @@ cards:
       first_hunt_booster: 1000
       first_hunt_starter_deck: 2500
       card_album: 5000
+    weekly-stock:
+      first_hunt_booster: 50
     return-minutes: 60
 
 temple:

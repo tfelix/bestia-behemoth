@@ -4,6 +4,7 @@ import net.bestia.bnet.proto.OperationErrorProto.OpError
 import net.bestia.zone.cards.CardsConfig
 import net.bestia.zone.economy.shop.FixedPriceCounters
 import net.bestia.zone.economy.shop.FixedPriceSales
+import net.bestia.zone.economy.shop.FixedPriceStock
 import net.bestia.zone.economy.shop.ShopReach
 import net.bestia.zone.economy.shop.ShopTradeLine
 import net.bestia.zone.ecs.core.World
@@ -15,11 +16,12 @@ import org.springframework.stereotype.Component
 
 /**
  * A card dealer sells packs, starter decks and albums to anyone, at fixed prices, through the shop window of the
- * towns. Its coins go to the world reserve, so it is a coin sink. Tick thread only.
+ * towns. Boosters are limited per week. Its coins go to the world reserve, so it is a coin sink. Tick thread only.
  */
 @Component
 class CardDealerCounter(
   private val sales: FixedPriceSales,
+  private val stocks: CardDealerStocks,
   private val config: CardsConfig,
 ) : EntityScript, FixedPriceCounters {
 
@@ -33,7 +35,7 @@ class CardDealerCounter(
 
   override fun open(world: World, viewerId: EntityId, merchantId: EntityId): OpError? {
     refusal(world, viewerId, merchantId)?.let { return it }
-    sales.sendWindow(world, viewerId, merchantId, prices())
+    sales.sendWindow(world, viewerId, merchantId, prices(), stockOf(world, merchantId))
 
     return null
   }
@@ -57,7 +59,9 @@ class CardDealerCounter(
   ): OpError? {
     refusal(world, viewerId, merchantId)?.let { return it }
 
-    return sales.trade(world, viewerId, merchantId, lines, expectedBalance, prices(), CoinSource.CARD_DEALER)
+    return sales.trade(
+      world, viewerId, merchantId, lines, expectedBalance, prices(), CoinSource.CARD_DEALER, stockOf(world, merchantId)
+    )
   }
 
   private fun refusal(world: World, viewerId: EntityId, merchantId: EntityId): OpError? {
@@ -66,6 +70,12 @@ class CardDealerCounter(
     val merchantAt = world.get(merchantId, Position::class)?.toVec3L() ?: return OpError.SHOP_NONE_HERE
 
     return if (ShopReach.withinReach(viewerAt, merchantAt)) null else OpError.SHOP_NONE_HERE
+  }
+
+  private fun stockOf(world: World, merchantId: EntityId): FixedPriceStock? {
+    val dealer = world.get(merchantId, CardDealer::class) ?: return null
+
+    return stocks.of(dealer.settlementIndex)
   }
 
   private fun prices(): Map<Long, Long> {

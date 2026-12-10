@@ -58,6 +58,7 @@ class FixedPriceSales(
     expectedBalance: Long,
     prices: Map<Long, Long>,
     source: CoinSource,
+    stock: FixedPriceStock? = null,
   ): OpError? {
     if (!ShopTradeLine.isWellFormed(lines)) {
       return null
@@ -65,8 +66,11 @@ class FixedPriceSales(
     val lineCoins = lines.map { coinsFor(it, prices) ?: return OpError.SHOP_NOT_STOCKED }
     val total = lineCoins.sum()
     if (-total < expectedBalance) {
-      sendWindow(world, viewerId, merchantId, prices)
+      sendWindow(world, viewerId, merchantId, prices, stock)
       return OpError.SHOP_PRICE_CHANGED
+    }
+    if (stock != null && !inStock(lines, stock)) {
+      return OpError.SHOP_OUT_OF_STOCK
     }
     if (!canCarry(world, viewerId, lines)) {
       return OpError.SHOP_TOO_HEAVY
@@ -79,15 +83,25 @@ class FixedPriceSales(
     val pending = world.get(viewerId, ObtainItemIntent.CreateItemsIntent::class)?.grants.orEmpty()
     val bought = lines.map { ObtainItemIntent.CreateItemIntent(it.itemId, it.amount) }
     world.add(viewerId, ObtainItemIntent.CreateItemsIntent(pending + bought))
-    sendWindow(world, viewerId, merchantId, prices)
+    lines.forEach { stock?.sold(it.itemId, it.amount) }
+    sendWindow(world, viewerId, merchantId, prices, stock)
 
     return null
   }
 
   /** No town and no name: the client names the counter itself. */
-  fun sendWindow(world: World, viewerId: EntityId, merchantId: EntityId, prices: Map<Long, Long>) {
+  fun sendWindow(
+    world: World,
+    viewerId: EntityId,
+    merchantId: EntityId,
+    prices: Map<Long, Long>,
+    stock: FixedPriceStock? = null,
+  ) {
     val accountId = world.get(viewerId, Account::class)?.accountId ?: return
-    val entries = prices.map { (itemId, coins) -> ShopOfferSMSG.Entry(itemId, ShopTradeLine.MAX_UNITS, coins, 0) }
+    val entries = prices.map { (itemId, coins) ->
+      val offered = stock?.left(itemId) ?: ShopTradeLine.MAX_UNITS
+      ShopOfferSMSG.Entry(itemId, offered, coins, 0)
+    }
 
     out.sendToPlayer(accountId, ShopOfferSMSG(NO_SETTLEMENT, merchantId, "", ShopHours.ALWAYS_OPEN, entries))
   }
@@ -99,6 +113,12 @@ class FixedPriceSales(
     }
 
     return prices[line.itemId]?.times(line.amount)
+  }
+
+  private fun inStock(lines: List<ShopTradeLine>, stock: FixedPriceStock): Boolean {
+    val wanted = lines.groupBy { it.itemId }.mapValues { (_, same) -> same.sumOf { it.amount } }
+
+    return wanted.all { (itemId, amount) -> amount <= (stock.left(itemId) ?: Int.MAX_VALUE) }
   }
 
   private fun canCarry(world: World, viewerId: EntityId, lines: List<ShopTradeLine>): Boolean {
