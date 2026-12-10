@@ -17,6 +17,9 @@ class_name InventoryItemResource
 ## This copy's own name, like a relic's. Empty for an item known only by its kind.
 @export var title: String = ""
 
+## Where, when and by whom a card copy was found, as one line. Empty for every other item.
+@export var found_note: String = ""
+
 @export var item: ItemResource
 
 ## What one unit of this copy weighs. An item bundle weighs what it holds, not what its kind does.

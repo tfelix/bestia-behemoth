@@ -29,7 +29,7 @@ namespace Bnet {
             "bHVlLnByb3RvGiVtZXNzYWdlcy9jb21wb25lbnQvaXRlbV9lc3NlbmNlLnBy",
             "b3RvGi5tZXNzYWdlcy9jb21wb25lbnQvaGVsZF9pdGVtX2VuY2hhbnRtZW50",
             "LnByb3RvIkIKFkludmVudG9yeUNvbXBvbmVudFNNU0cSIgoFaXRlbXMYAiAD",
-            "KAsyEy5ibmV0LkludmVudG9yeUl0ZW1KBAgBEAIi2gMKDUludmVudG9yeUl0",
+            "KAsyEy5ibmV0LkludmVudG9yeUl0ZW1KBAgBEAIi/AMKDUludmVudG9yeUl0",
             "ZW0SDwoHaXRlbV9pZBgBIAEoDRIRCgl1bmlxdWVfaWQYAiABKAQSDgoGYW1v",
             "dW50GAMgASgNEhAKCGVxdWlwcGVkGAQgASgIEhIKCmR1cmFiaWxpdHkYBSAB",
             "KA0SFgoObWF4X2R1cmFiaWxpdHkYBiABKA0SDQoFc2xvdHMYByABKA0SFQoN",
@@ -39,14 +39,17 @@ namespace Bnet {
             "ZWRfaW4YDSABKAkSDQoFdGl0bGUYDyABKAkSEwoGd2VpZ2h0GBAgASgNSACI",
             "AQESIwoIZXNzZW5jZXMYESADKAsyES5ibmV0Lkl0ZW1Fc3NlbmNlEicKDGhl",
             "bGRfZXNzZW5jZRgSIAEoCzIRLmJuZXQuSXRlbUVzc2VuY2USLwoMZW5jaGFu",
-            "dG1lbnRzGBMgAygLMhkuYm5ldC5IZWxkSXRlbUVuY2hhbnRtZW50QgkKB193",
-            "ZWlnaHRKBAgOEA9CNAoVbmV0LmJlc3RpYS5ibmV0LnByb3RvQhtJbnZlbnRv",
-            "cnlDb21wb25lbnRTTVNHUHJvdG9iBnByb3RvMw=="));
+            "dG1lbnRzGBMgAygLMhkuYm5ldC5IZWxkSXRlbUVuY2hhbnRtZW50EiAKBm9y",
+            "aWdpbhgUIAEoCzIQLmJuZXQuSXRlbU9yaWdpbkIJCgdfd2VpZ2h0SgQIDhAP",
+            "Ij8KCkl0ZW1PcmlnaW4SDQoFd29ybGQYASABKAkSEAoIZm91bmRfYnkYAiAB",
+            "KAkSEAoIZm91bmRfYXQYAyABKANCNAoVbmV0LmJlc3RpYS5ibmV0LnByb3Rv",
+            "QhtJbnZlbnRvcnlDb21wb25lbnRTTVNHUHJvdG9iBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Bnet.ItemStatValueReflection.Descriptor, global::Bnet.ItemEssenceReflection.Descriptor, global::Bnet.HeldItemEnchantmentReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
             new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.InventoryComponentSMSG), global::Bnet.InventoryComponentSMSG.Parser, new[]{ "Items" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.InventoryItem), global::Bnet.InventoryItem.Parser, new[]{ "ItemId", "UniqueId", "Amount", "Equipped", "Durability", "MaxDurability", "Slots", "UpgradeLevel", "ItemLevel", "RolledStats", "PlayerItemId", "CraftedBy", "CraftedIn", "Title", "Weight", "Essences", "HeldEssence", "Enchantments" }, new[]{ "Weight" }, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.InventoryItem), global::Bnet.InventoryItem.Parser, new[]{ "ItemId", "UniqueId", "Amount", "Equipped", "Durability", "MaxDurability", "Slots", "UpgradeLevel", "ItemLevel", "RolledStats", "PlayerItemId", "CraftedBy", "CraftedIn", "Title", "Weight", "Essences", "HeldEssence", "Enchantments", "Origin" }, new[]{ "Weight" }, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.ItemOrigin), global::Bnet.ItemOrigin.Parser, new[]{ "World", "FoundBy", "FoundAt" }, null, null, null, null)
           }));
     }
     #endregion
@@ -299,6 +302,7 @@ namespace Bnet {
       essences_ = other.essences_.Clone();
       heldEssence_ = other.heldEssence_ != null ? other.heldEssence_.Clone() : null;
       enchantments_ = other.enchantments_.Clone();
+      origin_ = other.origin_ != null ? other.origin_.Clone() : null;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -577,6 +581,21 @@ namespace Bnet {
       get { return enchantments_; }
     }
 
+    /// <summary>Field number for the "origin" field.</summary>
+    public const int OriginFieldNumber = 20;
+    private global::Bnet.ItemOrigin origin_;
+    /// <summary>
+    /// Where and when this copy was found, for a card. Unset on every other item.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Bnet.ItemOrigin Origin {
+      get { return origin_; }
+      set {
+        origin_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -610,6 +629,7 @@ namespace Bnet {
       if(!essences_.Equals(other.essences_)) return false;
       if (!object.Equals(HeldEssence, other.HeldEssence)) return false;
       if(!enchantments_.Equals(other.enchantments_)) return false;
+      if (!object.Equals(Origin, other.Origin)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -635,6 +655,7 @@ namespace Bnet {
       hash ^= essences_.GetHashCode();
       if (heldEssence_ != null) hash ^= HeldEssence.GetHashCode();
       hash ^= enchantments_.GetHashCode();
+      if (origin_ != null) hash ^= Origin.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -716,6 +737,10 @@ namespace Bnet {
         output.WriteMessage(HeldEssence);
       }
       enchantments_.WriteTo(output, _repeated_enchantments_codec);
+      if (origin_ != null) {
+        output.WriteRawTag(162, 1);
+        output.WriteMessage(Origin);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -789,6 +814,10 @@ namespace Bnet {
         output.WriteMessage(HeldEssence);
       }
       enchantments_.WriteTo(ref output, _repeated_enchantments_codec);
+      if (origin_ != null) {
+        output.WriteRawTag(162, 1);
+        output.WriteMessage(Origin);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -847,6 +876,9 @@ namespace Bnet {
         size += 2 + pb::CodedOutputStream.ComputeMessageSize(HeldEssence);
       }
       size += enchantments_.CalculateSize(_repeated_enchantments_codec);
+      if (origin_ != null) {
+        size += 2 + pb::CodedOutputStream.ComputeMessageSize(Origin);
+      }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
       }
@@ -910,6 +942,12 @@ namespace Bnet {
         HeldEssence.MergeFrom(other.HeldEssence);
       }
       enchantments_.Add(other.enchantments_);
+      if (other.origin_ != null) {
+        if (origin_ == null) {
+          Origin = new global::Bnet.ItemOrigin();
+        }
+        Origin.MergeFrom(other.Origin);
+      }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
 
@@ -1004,6 +1042,13 @@ namespace Bnet {
             enchantments_.AddEntriesFrom(input, _repeated_enchantments_codec);
             break;
           }
+          case 162: {
+            if (origin_ == null) {
+              Origin = new global::Bnet.ItemOrigin();
+            }
+            input.ReadMessage(Origin);
+            break;
+          }
         }
       }
     #endif
@@ -1096,6 +1141,291 @@ namespace Bnet {
           }
           case 154: {
             enchantments_.AddEntriesFrom(ref input, _repeated_enchantments_codec);
+            break;
+          }
+          case 162: {
+            if (origin_ == null) {
+              Origin = new global::Bnet.ItemOrigin();
+            }
+            input.ReadMessage(Origin);
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class ItemOrigin : pb::IMessage<ItemOrigin>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<ItemOrigin> _parser = new pb::MessageParser<ItemOrigin>(() => new ItemOrigin());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<ItemOrigin> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Bnet.InventoryComponentSmsgReflection.Descriptor.MessageTypes[2]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ItemOrigin() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ItemOrigin(ItemOrigin other) : this() {
+      world_ = other.world_;
+      foundBy_ = other.foundBy_;
+      foundAt_ = other.foundAt_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ItemOrigin Clone() {
+      return new ItemOrigin(this);
+    }
+
+    /// <summary>Field number for the "world" field.</summary>
+    public const int WorldFieldNumber = 1;
+    private string world_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string World {
+      get { return world_; }
+      set {
+        world_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "found_by" field.</summary>
+    public const int FoundByFieldNumber = 2;
+    private string foundBy_ = "";
+    /// <summary>
+    /// The master who found it.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string FoundBy {
+      get { return foundBy_; }
+      set {
+        foundBy_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "found_at" field.</summary>
+    public const int FoundAtFieldNumber = 3;
+    private long foundAt_;
+    /// <summary>
+    /// Unix seconds.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public long FoundAt {
+      get { return foundAt_; }
+      set {
+        foundAt_ = value;
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as ItemOrigin);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(ItemOrigin other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (World != other.World) return false;
+      if (FoundBy != other.FoundBy) return false;
+      if (FoundAt != other.FoundAt) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (World.Length != 0) hash ^= World.GetHashCode();
+      if (FoundBy.Length != 0) hash ^= FoundBy.GetHashCode();
+      if (FoundAt != 0L) hash ^= FoundAt.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (World.Length != 0) {
+        output.WriteRawTag(10);
+        output.WriteString(World);
+      }
+      if (FoundBy.Length != 0) {
+        output.WriteRawTag(18);
+        output.WriteString(FoundBy);
+      }
+      if (FoundAt != 0L) {
+        output.WriteRawTag(24);
+        output.WriteInt64(FoundAt);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (World.Length != 0) {
+        output.WriteRawTag(10);
+        output.WriteString(World);
+      }
+      if (FoundBy.Length != 0) {
+        output.WriteRawTag(18);
+        output.WriteString(FoundBy);
+      }
+      if (FoundAt != 0L) {
+        output.WriteRawTag(24);
+        output.WriteInt64(FoundAt);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (World.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(World);
+      }
+      if (FoundBy.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(FoundBy);
+      }
+      if (FoundAt != 0L) {
+        size += 1 + pb::CodedOutputStream.ComputeInt64Size(FoundAt);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(ItemOrigin other) {
+      if (other == null) {
+        return;
+      }
+      if (other.World.Length != 0) {
+        World = other.World;
+      }
+      if (other.FoundBy.Length != 0) {
+        FoundBy = other.FoundBy;
+      }
+      if (other.FoundAt != 0L) {
+        FoundAt = other.FoundAt;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 10: {
+            World = input.ReadString();
+            break;
+          }
+          case 18: {
+            FoundBy = input.ReadString();
+            break;
+          }
+          case 24: {
+            FoundAt = input.ReadInt64();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 10: {
+            World = input.ReadString();
+            break;
+          }
+          case 18: {
+            FoundBy = input.ReadString();
+            break;
+          }
+          case 24: {
+            FoundAt = input.ReadInt64();
             break;
           }
         }
