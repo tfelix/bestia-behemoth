@@ -48,3 +48,4 @@ loot:
   - { item: spore_dust, chance: 8000 }
   - { item: venom_sac, chance: 5000 }
   - { item: medicine, chance: 3000 }
+  - { item: rafflesia_queen_card, chance: 1 }

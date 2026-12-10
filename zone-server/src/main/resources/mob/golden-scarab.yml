@@ -55,3 +55,4 @@ loot:
   - { item: golden_carapace, chance: 4000 }
   - { item: rough_gem, chance: 3000 }
   - { item: gold_bar, chance: 1500 }
+  - { item: golden_scarab_card, chance: 1 }

@@ -52,3 +52,4 @@ armor-types: [LIGHT, MEDIUM]
 loot:
   - { item: chitin, chance: 3000 }
   - { item: sharp_fang, chance: 1000 }
+  - { item: scythid_card, chance: 1 }

@@ -50,3 +50,4 @@ loot:
   - { item: frost_crystal, chance: 1500 }
   - { item: coal, chance: 1500 }
   - { item: mana_dust, chance: 1000 }
+  - { item: snowcap_card, chance: 1 }

@@ -52,3 +52,4 @@ armor-types: [CLOTH]
 loot:
   - { item: log, chance: 2500 }
   - { item: wild_herb, chance: 1000 }
+  - { item: conehurler_card, chance: 1 }

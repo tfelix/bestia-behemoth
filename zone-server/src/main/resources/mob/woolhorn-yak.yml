@@ -54,3 +54,4 @@ loot:
   - { item: raw_meat, chance: 2500 }
   - { item: horn, chance: 1000 }
   - { item: yak_butter, chance: 2000 }
+  - { item: woolhorn_yak_card, chance: 1 }

@@ -55,3 +55,4 @@ loot:
   - { item: frost_crystal, chance: 2000 }
   - { item: dragon_scale, chance: 800 }
   - { item: wyvern_tenderloin, chance: 2000 }
+  - { item: frost_wyvern_card, chance: 1 }

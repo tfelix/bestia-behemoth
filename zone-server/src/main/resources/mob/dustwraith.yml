@@ -47,3 +47,4 @@ armor-types: [CLOTH, LIGHT]
 loot:
   - { item: ectoplasm, chance: 2500 }
   - { item: shadow_shard, chance: 400 }
+  - { item: dustwraith_card, chance: 1 }

@@ -54,3 +54,4 @@ loot:
   - { item: venom_sac, chance: 3000 }
   - { item: dragon_scale, chance: 300 }
   - { item: hydra_heart, chance: 1000 }
+  - { item: hydra_card, chance: 1 }

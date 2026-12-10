@@ -44,3 +44,4 @@ armor-types: [CLOTH]
 loot:
   - { item: bramble_berries, chance: 3000 }
   - { item: ember_core, chance: 1000 }
+  - { item: grinlantern_card, chance: 1 }

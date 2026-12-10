@@ -54,3 +54,4 @@ loot:
   - { item: venom_sac, chance: 800 }
   - { item: deathcap, chance: 1200 }
   - { item: snail_meat, chance: 2500 }
+  - { item: bogsnail_card, chance: 1 }

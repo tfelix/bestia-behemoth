@@ -54,3 +54,4 @@ loot:
   - { item: venom_sac, chance: 1500 }
   - { item: chitin, chance: 2000 }
   - { item: scorpion_tail, chance: 2000 }
+  - { item: stingtail_card, chance: 1 }

@@ -54,3 +54,4 @@ loot:
   - { item: raw_hide, chance: 2000 }
   - { item: sharp_fang, chance: 1000 }
   - { item: ember_core, chance: 600 }
+  - { item: cinderpup_card, chance: 1 }

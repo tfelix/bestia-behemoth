@@ -49,3 +49,4 @@ loot:
   - { item: raw_hide, chance: 2500 }
   - { item: reed_stalk, chance: 2000 }
   - { item: sea_pearl, chance: 500 }
+  - { item: kelpie_card, chance: 1 }

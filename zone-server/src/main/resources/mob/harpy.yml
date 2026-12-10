@@ -52,3 +52,4 @@ armor-types: [CLOTH, LIGHT]
 loot:
   - { item: feather, chance: 4000 }
   - { item: sharp_fang, chance: 1000 }
+  - { item: harpy_card, chance: 1 }

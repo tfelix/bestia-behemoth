@@ -50,3 +50,4 @@ loot:
   - { item: ectoplasm, chance: 2000 }
   - { item: mana_dust, chance: 1500 }
   - { item: mana_essence, chance: 1000 }
+  - { item: lanternwisp_card, chance: 1 }

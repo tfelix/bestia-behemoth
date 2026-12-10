@@ -54,3 +54,4 @@ loot:
   - { item: honeycomb, chance: 2000 }
   - { item: raw_hide, chance: 2500 }
   - { item: sharp_fang, chance: 1000 }
+  - { item: honeymaw_card, chance: 1 }

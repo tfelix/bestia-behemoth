@@ -44,3 +44,4 @@ loot:
   - { item: ectoplasm, chance: 3000 }
   - { item: bone_shard, chance: 1000 }
   - { item: blue_mana_crystal, chance: 600 }
+  - { item: grave_wisp_card, chance: 1 }

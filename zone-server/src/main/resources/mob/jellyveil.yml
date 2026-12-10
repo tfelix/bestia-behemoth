@@ -54,3 +54,4 @@ loot:
   - { item: venom_sac, chance: 800 }
   - { item: sea_pearl, chance: 200 }
   - { item: veil_jelly, chance: 2500 }
+  - { item: jellyveil_card, chance: 1 }

@@ -53,3 +53,4 @@ loot:
   - { item: rough_gem, chance: 6000 }
   - { item: iron_ingot, chance: 4000 }
   - { item: iron_helmet, chance: 1000 }
+  - { item: orc_overlord_card, chance: 1 }

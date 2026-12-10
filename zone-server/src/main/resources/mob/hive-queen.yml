@@ -55,3 +55,4 @@ loot:
   - { item: chitin, chance: 6000 }
   - { item: venom_sac, chance: 3000 }
   - { item: queen_honey, chance: 10000 }
+  - { item: hive_queen_card, chance: 1 }
