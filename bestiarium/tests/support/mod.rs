@@ -60,6 +60,7 @@ pub const HUNGRY_BEAST: CardId = CardId(66);
 pub const MIRAGE: CardId = CardId(67);
 pub const ERODE: CardId = CardId(68);
 pub const OMEN: CardId = CardId(69);
+pub const WOLF: CardId = CardId(70);
 
 /// A match where a master holds whatever card the test names: the kernel does not know hands.
 pub struct Table {

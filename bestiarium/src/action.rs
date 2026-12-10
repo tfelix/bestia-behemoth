@@ -35,6 +35,12 @@ pub enum Action {
         ability: u32,
         target: Option<Target>,
     },
+    /// Before the attack: two own Bestias will attack as a pack. One of them needs the Pack
+    /// keyword. A guard stops both, and `front` takes all the damage of the guards.
+    FormPack {
+        front: FieldId,
+        behind: FieldId,
+    },
     Attack {
         attackers: Vec<FieldId>,
     },

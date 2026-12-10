@@ -63,6 +63,7 @@
       "upkeep": { "cost": { "fire": 1 }, "or": [{ "damage": { "amount": 3, "to": "own_master" } }] } },
     { "id": 67, "name": "Mirage", "kind": "bestia", "attack": 3, "health": 3, "upkeep": { "cost": { "normal": 1 } } },
     { "id": 68, "name": "Erode", "kind": "quick", "effects": [{ "mill": { "count": 2, "to": "enemy_master" } }] },
-    { "id": 69, "name": "Omen", "kind": "ritual", "effects": [{ "foresee": { "count": 3 } }] }
+    { "id": 69, "name": "Omen", "kind": "ritual", "effects": [{ "foresee": { "count": 3 } }] },
+    { "id": 70, "name": "Wolf", "kind": "bestia", "attack": 1, "health": 1, "keywords": ["pack"] }
   ]
 }
