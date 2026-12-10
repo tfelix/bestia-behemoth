@@ -369,6 +369,13 @@ impl Session {
                     format!("puts {} from the deck into the grave", name(*card))
                 }
                 Action::Arrange { .. } => "arranges the top of the deck".to_string(),
+                Action::FormPack { front, behind } => {
+                    format!(
+                        "forms a pack: {} in front of {}",
+                        on_field(*front),
+                        on_field(*behind)
+                    )
+                }
                 Action::PayUpkeep => "pays an upkeep".to_string(),
                 Action::SkipUpkeep => "does not pay an upkeep".to_string(),
                 Action::Attack { attackers } => count(attackers.len(), "attack"),

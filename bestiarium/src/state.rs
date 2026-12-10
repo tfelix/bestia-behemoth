@@ -248,6 +248,10 @@ pub struct Battle {
     pub attackers: Vec<FieldId>,
     /// Guards per guarded attacker, in the order the defender named them.
     pub guards: BTreeMap<FieldId, Vec<FieldId>>,
+    /// Attackers that fight as a pack: the one behind, and the one in front of it. The guards
+    /// of a pack are listed under the one in front, and it takes all their damage.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub packs: BTreeMap<FieldId, FieldId>,
 }
 
 /// The public state of a match. It holds no hidden card and no randomness.
