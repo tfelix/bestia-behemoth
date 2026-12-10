@@ -1,5 +1,6 @@
 package net.bestia.zone.water
 
+import net.bestia.zone.cluster.OwnedCells
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.worldgen.core.ChunkPos
 import net.bestia.zone.persistence.AsyncJobExecutor
@@ -15,6 +16,7 @@ class WaterJournal(
   private val repository: HeldWaterChunkRepository,
   private val worldService: WorldService,
   private val asyncJobExecutor: AsyncJobExecutor,
+  private val ownedCells: OwnedCells,
 ) {
 
   /** What the table holds as far as this process knows, so a flush writes only the difference. */
@@ -33,7 +35,7 @@ class WaterJournal(
       LOG.warn { "Dropped ${stale.size} held water chunks of another world or pipeline" }
     }
 
-    written = current.map { it.chunk }.toSet()
+    written = current.map { it.chunk }.filter { ownedCells.ownsColumn(it.x, it.y) }.toSet()
     water.resume(written)
     LOG.info { "Resumed water in ${written.size} chunks" }
   }
