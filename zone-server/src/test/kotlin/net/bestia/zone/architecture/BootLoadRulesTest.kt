@@ -69,7 +69,6 @@ class BootLoadRulesTest {
     "boot/RiftBootRunner.kt",
     "boot/RouteKnowledgeBootRunner.kt",
     "boot/RumourBootRunner.kt",
-    "boot/ScorchBootRunner.kt",
     "boot/SettlementEconomyBootRunner.kt",
     "boot/SettlementFateBootRunner.kt",
     "boot/SettlementSpawnPointBootRunner.kt",
@@ -77,15 +76,14 @@ class BootLoadRulesTest {
     "boot/StatusEffectRestoreBootRunner.kt",
     "boot/TreasureBootRunner.kt",
     "boot/WardStoneBootRunner.kt",
-    "boot/WaterBootRunner.kt",
     "boot/WorldObjectDivergenceBootRunner.kt",
     "prose/TextJobBootRunner.kt",
     "questgen/QuestPlanningBootRunner.kt",
     "text/WorldTextBootRunner.kt",
   )
 
-  /** Runners whose service raises only what stands in the node's cells; the service asks `OwnedCells`. */
-  private val raisesInOwnedCells = mapOf(
+  /** Runners whose service raises or loads only what lies in the node's cells; the service asks `OwnedCells`. */
+  private val byCellInItsService = mapOf(
     "boot/AtonementShrineBootRunner.kt" to "atonement/ShrinesOfAtonement.kt",
     "boot/BattlefieldHauntBootRunner.kt" to "spawn/ecs/BattlefieldHaunts.kt",
     "boot/EnvoyBootRunner.kt" to "faction/envoy/Envoys.kt",
@@ -93,23 +91,25 @@ class BootLoadRulesTest {
     "boot/RelicGuardBootRunner.kt" to "treasure/RelicGuards.kt",
     "boot/StrongholdBootRunner.kt" to "stronghold/SeedSpots.kt",
     "boot/TempleBootRunner.kt" to "faction/temple/TempleSites.kt",
+    "boot/ScorchBootRunner.kt" to "ground/fire/ScorchRegistry.kt",
     "boot/TownSignBootRunner.kt" to "townworks/sign/TownSigns.kt",
+    "boot/WaterBootRunner.kt" to "water/WaterJournal.kt",
     "boot/WorldBossLairBootRunner.kt" to "worldboss/WorldBossLairService.kt",
   )
 
   @Test
   fun `a boot runner loads its node's cells or is known not to`() {
     val notByCell = bootRunners()
-      .filterNot { (file, text) -> "ownedCells." in text || file in raisesInOwnedCells }
+      .filterNot { (file, text) -> "ownedCells." in text || file in byCellInItsService }
       .map { (file, _) -> file }
 
     assertEquals((sameOnEveryNode.keys + wholeWorldForNow).sorted(), notByCell.sorted())
   }
 
   @Test
-  fun `a service that is said to raise in the node's cells asks which they are`() {
+  fun `a service that is said to work by cell asks which cells the node owns`() {
     val root = Path.of("src/main/kotlin/net/bestia/zone")
-    val notAsking = raisesInOwnedCells.values.filterNot { "ownedCells.owns(" in root.resolve(it).readText() }
+    val notAsking = byCellInItsService.values.filterNot { "ownedCells.owns" in root.resolve(it).readText() }
 
     assertEquals(emptyList(), notAsking)
   }

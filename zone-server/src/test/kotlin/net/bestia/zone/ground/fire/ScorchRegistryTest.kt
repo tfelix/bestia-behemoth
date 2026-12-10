@@ -1,5 +1,6 @@
 package net.bestia.zone.ground.fire
 
+import net.bestia.zone.cluster.OwnedCells
 import net.bestia.zone.ground.ColumnKey
 import io.mockk.every
 import io.mockk.mockk
@@ -29,6 +30,7 @@ class ScorchRegistryTest {
   private val thisPipeline = 22L
 
   private lateinit var repository: ScorchRepository
+  private val ownedCells = mockk<OwnedCells> { every { ownsColumn(any(), any()) } returns true }
 
   private fun registry(
     rows: List<ScorchMark> = emptyList(),
@@ -55,7 +57,7 @@ class ScorchRegistryTest {
       every { submit(any(), any()) } answers { secondArg<() -> Unit>().invoke() }
     }
 
-    return ScorchRegistry(repository, executor, worldService)
+    return ScorchRegistry(repository, executor, worldService, ownedCells)
   }
 
   private fun cells(vararg at: Pair<Int, Int>): ColumnMask {
@@ -185,6 +187,20 @@ class ScorchRegistryTest {
 
     val scar = assertNotNull(sut.scarOf(key))
     assertTrue(scar.mask[2, 3])
+    verify(exactly = 0) { repository.deleteAll(any<List<ScorchMark>>()) }
+  }
+
+  @Test
+  fun `a row of another node's column is left in the table and not loaded`() {
+    val here = ColumnKey.of(7, 7)
+    val there = ColumnKey.of(70, 7)
+    every { ownedCells.ownsColumn(70, 7) } returns false
+    val sut = registry(rows = listOf(row(here), row(there)))
+
+    sut.loadAll()
+
+    assertNotNull(sut.scarOf(here))
+    assertNull(sut.scarOf(there))
     verify(exactly = 0) { repository.deleteAll(any<List<ScorchMark>>()) }
   }
 
