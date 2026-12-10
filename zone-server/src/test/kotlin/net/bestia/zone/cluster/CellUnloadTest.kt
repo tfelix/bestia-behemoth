@@ -1,7 +1,8 @@
 package net.bestia.zone.cluster
 
+import io.mockk.verifyOrder
+import net.bestia.zone.world.stream.ChunkEditJournal
 import io.mockk.mockk
-import io.mockk.verify
 import net.bestia.zone.persistence.EntityWriteBehind
 import net.bestia.zone.battle.ecs.status.Health
 import net.bestia.zone.ecs.core.EcsWorld
@@ -109,13 +110,19 @@ class CellUnloadTest {
   }
 
   @Test
-  fun `the stores of state at a place forget the cell with its entities`() {
+  fun `the stores of state at a place forget the cell, then its terrain edits are saved`() {
     val store = mockk<CellStore>(relaxed = true)
     val cell = CellSet.Of(setOf(worldCells.of(HERE)))
 
-    world.read { CellUnload(writeBehind, worldCells, listOf(store)).unload(this, cell) }
+    val terrainEdits = mockk<ChunkEditJournal>(relaxed = true)
 
-    verify { store.unload(cell) }
+    world.read { CellUnload(writeBehind, worldCells, listOf(store), terrainEdits).unload(this, cell) }
+
+    // In this order: a store may still write terrain, as held water does when it is let go.
+    verifyOrder {
+      store.unload(cell)
+      terrainEdits.flushDirty()
+    }
   }
 
   private companion object {
