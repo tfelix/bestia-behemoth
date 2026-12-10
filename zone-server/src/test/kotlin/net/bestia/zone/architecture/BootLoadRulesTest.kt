@@ -50,7 +50,6 @@ class BootLoadRulesTest {
    * state with one owner. The list may only shrink.
    */
   private val wholeWorldForNow = setOf(
-    "blackboard/BlackboardBootRunner.kt",
     "boot/BreedingBootRunner.kt",
     "boot/ConstructionSiteBootRunner.kt",
     "boot/ContributionBootRunner.kt",
@@ -84,8 +83,6 @@ class BootLoadRulesTest {
     "boot/WorldObjectDivergenceBootRunner.kt",
     "prose/TextJobBootRunner.kt",
     "questgen/QuestPlanningBootRunner.kt",
-    "reliquary/ReliquaryBootRunner.kt",
-    "settlement/TownBootRunner.kt",
     "text/WorldTextBootRunner.kt",
   )
 

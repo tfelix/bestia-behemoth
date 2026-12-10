@@ -1,5 +1,6 @@
 package net.bestia.zone.settlement
 
+import net.bestia.zone.cluster.OwnedCells
 import net.bestia.zone.ecs.core.World
 import org.springframework.boot.CommandLineRunner
 import org.springframework.core.annotation.Order
@@ -15,6 +16,7 @@ class TownBootRunner(
   private val registry: TownRegistry,
   private val towns: TownService,
   private val world: World,
+  private val ownedCells: OwnedCells,
 ) : CommandLineRunner {
 
   override fun run(vararg args: String?) {
@@ -22,6 +24,6 @@ class TownBootRunner(
     towns.resolveSkills()
     towns.regrow(world)
 
-    registry.all().filter { it.isStanding }.forEach { towns.raiseSign(world, it) }
+    registry.all().filter { it.isStanding && ownedCells.owns(it.sign) }.forEach { towns.raiseSign(world, it) }
   }
 }
