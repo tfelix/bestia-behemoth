@@ -53,3 +53,4 @@ loot:
   - { item: raw_hide, chance: 2500 }
   - { item: bone_shard, chance: 1500 }
   - { item: sharp_fang, chance: 1000 }
+  - { item: cackler_card, chance: 1 }

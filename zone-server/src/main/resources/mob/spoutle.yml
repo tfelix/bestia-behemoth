@@ -53,3 +53,4 @@ armor-types: [LIGHT, MEDIUM]
 loot:
   - { item: reptile_scale, chance: 2000 }
   - { item: salt, chance: 1500 }
+  - { item: spoutle_card, chance: 1 }

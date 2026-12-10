@@ -44,3 +44,4 @@ loot:
   - { item: ectoplasm, chance: 4000 }
   - { item: shadow_shard, chance: 1500 }
   - { item: star_core, chance: 300 }
+  - { item: war_wraith_card, chance: 1 }

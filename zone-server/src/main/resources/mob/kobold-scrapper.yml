@@ -52,3 +52,4 @@ loot:
   - { item: iron_ore, chance: 2000 }
   - { item: nails, chance: 1500 }
   - { item: coal, chance: 1500 }
+  - { item: kobold_scrapper_card, chance: 1 }

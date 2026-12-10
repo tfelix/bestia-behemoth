@@ -53,3 +53,4 @@ loot:
   - { item: horn, chance: 2000 }
   - { item: soft_fur, chance: 2000 }
   - { item: mana_crystal, chance: 600 }
+  - { item: moonmare_card, chance: 1 }

@@ -55,3 +55,4 @@ loot:
   - { item: bramble_berries, chance: 2000 }
   - { item: grape, chance: 2000 }
   - { item: rough_gem, chance: 500 }
+  - { item: monkling_card, chance: 1 }

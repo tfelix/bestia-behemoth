@@ -50,3 +50,4 @@ loot:
   - { item: coal, chance: 4000 }
   - { item: wyrm_bone, chance: 800 }
   - { item: drake_hide, chance: 1000 }
+  - { item: fumarole_dragon_card, chance: 1 }

@@ -54,3 +54,4 @@ loot:
   - { item: dragon_scale, chance: 1000 }
   - { item: drake_hide, chance: 1200 }
   - { item: wyvern_tenderloin, chance: 2000 }
+  - { item: canyon_wyvern_card, chance: 1 }

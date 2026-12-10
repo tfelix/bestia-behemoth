@@ -54,3 +54,4 @@ loot:
   - { item: soft_fur, chance: 2000 }
   - { item: raw_meat, chance: 3000 }
   - { item: apple, chance: 1000 }
+  - { item: moonhop_card, chance: 1 }

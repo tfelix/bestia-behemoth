@@ -48,3 +48,4 @@ loot:
   - { item: spore_dust, chance: 10000 }
   - { item: venom_sac, chance: 6000 }
   - { item: medicine, chance: 4000 }
+  - { item: mire_mother_card, chance: 1 }

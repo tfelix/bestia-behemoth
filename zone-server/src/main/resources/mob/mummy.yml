@@ -54,3 +54,4 @@ loot:
   - { item: old_bandage, chance: 4000 }
   - { item: cloth, chance: 1500 }
   - { item: rough_gem, chance: 1000 }
+  - { item: mummy_card, chance: 1 }

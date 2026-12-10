@@ -55,3 +55,4 @@ loot:
   - { item: raw_meat, chance: 2500 }
   - { item: sharp_fang, chance: 1000 }
   - { item: croc_tail, chance: 2500 }
+  - { item: mudjaw_card, chance: 1 }

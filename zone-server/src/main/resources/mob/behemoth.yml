@@ -57,3 +57,4 @@ loot:
   - { item: horn, chance: 10000 }
   - { item: aetherite_shard, chance: 3000 }
   - { item: behemoth_rib, chance: 10000 }
+  - { item: behemoth_card, chance: 1 }

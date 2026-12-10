@@ -46,3 +46,4 @@ loot:
   - { item: ectoplasm, chance: 2500 }
   - { item: void_essence, chance: 1200 }
   - { item: aetherite_shard, chance: 500 }
+  - { item: rift_crawler_card, chance: 1 }

@@ -55,3 +55,4 @@ loot:
   - { item: ember_core, chance: 8000 }
   - { item: iron_ore, chance: 6000 }
   - { item: gold_ore, chance: 3000 }
+  - { item: magma_titan_card, chance: 1 }

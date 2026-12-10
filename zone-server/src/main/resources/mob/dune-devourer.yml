@@ -53,3 +53,4 @@ armor-types: [LIGHT, MEDIUM]
 loot:
   - { item: reptile_scale, chance: 3500 }
   - { item: rough_gem, chance: 2200 }
+  - { item: dune_devourer_card, chance: 1 }

@@ -56,3 +56,4 @@ loot:
   - { item: wool, chance: 8000 }
   - { item: horn, chance: 8000 }
   - { item: frost_crystal, chance: 5000 }
+  - { item: rimetusk_ancient_card, chance: 1 }

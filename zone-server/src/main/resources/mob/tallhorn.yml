@@ -53,3 +53,4 @@ loot:
   - { item: raw_hide, chance: 3000 }
   - { item: horn, chance: 1500 }
   - { item: venison, chance: 2500 }
+  - { item: tallhorn_card, chance: 1 }

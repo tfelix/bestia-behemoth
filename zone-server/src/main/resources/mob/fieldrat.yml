@@ -49,3 +49,4 @@ armor-types: [CLOTH, LIGHT, MEDIUM, HEAVY]
 loot:
   - { item: grain, chance: 3000 }
   - { item: raw_hide, chance: 1000 }
+  - { item: fieldrat_card, chance: 1 }

@@ -72,3 +72,5 @@ loot:
     chance: 2500
   - item: apple
     chance: 1000
+  - item: blob_card
+    chance: 1

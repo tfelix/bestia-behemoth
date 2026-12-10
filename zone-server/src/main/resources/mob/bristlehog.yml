@@ -53,3 +53,4 @@ loot:
   - { item: raw_hide, chance: 2000 }
   - { item: sharp_fang, chance: 1000 }
   - { item: bramble_berries, chance: 1500 }
+  - { item: bristlehog_card, chance: 1 }

@@ -53,3 +53,4 @@ loot:
   - { item: iron_ingot, chance: 2500 }
   - { item: bone_shard, chance: 2500 }
   - { item: iron_helmet, chance: 100 }
+  - { item: fallen_knight_card, chance: 1 }
