@@ -53,7 +53,9 @@ function newChoice() {
     attackers: new Set(inPacks),
     guards: new Map(),
     pickedGuard: null,
-    arranged: [],
+    // Cards of a foreseen deck top that already have their place, as numbers below the top.
+    onTop: [],
+    underDeck: [],
   };
 }
 
@@ -130,9 +132,10 @@ function startInvoke(option, x) {
 }
 
 /** One more card of the deck top gets its place. With the last one the order goes to the engine. */
-function arrangeNext(offset) {
-  choice.arranged.push(offset);
-  if (choice.arranged.length === view.arrange.length) return act({ arrange: { order: choice.arranged } });
+function arrangeNext(offset, pile) {
+  pile.push(offset);
+  const { onTop, underDeck } = choice;
+  if (onTop.length + underDeck.length === view.arrange.length) return act({ arrange: { top: onTop, bottom: underDeck } });
   render();
 }
 
@@ -349,10 +352,18 @@ function renderPrompt() {
     if (canPay) buttons.push(button("Pay", () => act("pay_upkeep"), true));
     buttons.push(button("Do not pay", () => act("skip_upkeep"), !canPay));
   } else if (awaiting === "arrange") {
-    text = "Foresee: these are the top cards of your deck. Click them in the order you want to draw them.";
-    const left = view.arrange.map((card, offset) => ({ card, offset })).filter(({ offset }) => !choice.arranged.includes(offset));
-    buttons.push(...left.map(({ card, offset }) => button(cards.get(card).name, () => arrangeNext(offset), true)));
-    if (choice.arranged.length) buttons.push(button("Start over", () => ((choice.arranged = []), render())));
+    text =
+      "Foresee: these are the top cards of your deck. Put each on top or under the deck. " +
+      "You draw the cards on top in the order you click them.";
+    const { onTop, underDeck } = choice;
+    const placed = [...onTop, ...underDeck];
+    const left = view.arrange.map((card, offset) => ({ card, offset })).filter(({ offset }) => !placed.includes(offset));
+    for (const { card, offset } of left) {
+      const name = cards.get(card).name;
+      buttons.push(button(`${name}: on top`, () => arrangeNext(offset, onTop), true));
+      buttons.push(button(`${name}: under the deck`, () => arrangeNext(offset, underDeck)));
+    }
+    if (placed.length) buttons.push(button("Start over", () => ((choice.onTop = []), (choice.underDeck = []), render())));
   } else if (choice.invoke) {
     text = `Choose a target for ${cards.get(choice.invoke.card).name}.`;
     if (isTarget(null)) buttons.push(button("Without target", () => clickTarget(null)));

@@ -50,7 +50,8 @@ pub fn choose(
             }
         }
         Awaiting::Arrange(_) => Action::Arrange {
-            order: (0..state.master(seat).to_arrange).collect(),
+            top: (0..state.master(seat).to_arrange).collect(),
+            bottom: Vec::new(),
         },
         Awaiting::Discard(_) => {
             let &(position, card) = hand.last().expect("a master who must discard holds cards");
