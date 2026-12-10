@@ -8,8 +8,10 @@ import com.yubico.webauthn.data.PublicKeyCredential
 import com.yubico.webauthn.data.UserVerificationRequirement
 import com.yubico.webauthn.exception.AssertionFailedException
 import io.github.oshai.kotlinlogging.KotlinLogging
+import net.bestia.login.account.loginmethod.CredentialRole
 import net.bestia.login.account.loginmethod.WebAuthnCredentialRepository
 import net.bestia.login.metrics.LoginMetrics
+import net.bestia.login.recovery.PendingRecoveryService
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDateTime
@@ -19,6 +21,7 @@ class WebAuthnAssertionService(
   private val relyingParty: RelyingPartyV2<StoredCredential>,
   private val ceremonyStore: CeremonyStore,
   private val credentials: WebAuthnCredentialRepository,
+  private val pendingRecoveries: PendingRecoveryService,
   private val config: WebAuthnConfig,
   private val metrics: LoginMetrics = LoginMetrics()
 ) {
@@ -98,8 +101,17 @@ class WebAuthnAssertionService(
       throw WebAuthnException("Assertion did not succeed")
     }
 
+    val accountId = result.credential.accountId
+    val now = LocalDateTime.now()
+
     val credential = credentials.findById(result.credential.credentialRowId).orElseThrow {
       WebAuthnException("Verified credential is no longer stored")
+    }
+
+    pendingRecoveries.admitSignIn(accountId, credential.id)
+
+    if (credential.isExpired(now)) {
+      throw WebAuthnException("Guest passkey ${credential.id} expired at ${credential.expiresAt}")
     }
 
     // The counter stays at zero forever on synced passkeys, because copies cannot coordinate one.
@@ -108,10 +120,8 @@ class WebAuthnAssertionService(
     // assertion is judged against it.
     credential.signatureCount = result.signatureCount
     credential.backupState = result.isBackedUp
-    credential.lastUsedAt = LocalDateTime.now()
+    credential.lastUsedAt = now
     credentials.save(credential)
-
-    val accountId = result.credential.accountId
 
     LOG.debug {
       "Assertion accepted for account $accountId via credential ${credential.id} " +
@@ -121,6 +131,7 @@ class WebAuthnAssertionService(
     return FinishedAssertion(
       accountId = accountId,
       credentialRowId = credential.id,
+      role = credential.role,
       loginSessionIdHash = taken.ceremony.loginSessionIdHash
     )
   }
@@ -136,6 +147,7 @@ class WebAuthnAssertionService(
   data class FinishedAssertion(
     val accountId: Long,
     val credentialRowId: Long,
+    val role: CredentialRole,
     /** Null for an account-management ceremony, which has no game login waiting on it. */
     val loginSessionIdHash: String?
   )

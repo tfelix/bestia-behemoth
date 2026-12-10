@@ -71,6 +71,11 @@ account:
   # anything above USER hands elevated permissions to whoever signs up next - application-dev.yml
   # raises it for local play and no other profile should.
   sign-up-role: USER
+  # How long a recovery waits before its new passkey works and the account's other passkeys stop. Until then an
+  # owner who still has a passkey can cancel it, so a stolen recovery code is not an instant takeover.
+  recovery-wait: PT72H
+  # How long the security page's log keeps an event.
+  security-event-retention-days: 180
 
 webauthn:
   # rp-id (WEBAUTHN_RP_ID): burned into every credential ever created and cannot be changed without
@@ -92,8 +97,8 @@ game-login:
   # how long a session may live.
   refresh-token-days: 30
   # public-base-url (GAME_LOGIN_PUBLIC_BASE_URL): what the game is told to open. Must be one of `webauthn.origins`.
-  # Recovery codes handed out once when an account is created.
-  recovery-code-count: 10
+  # How long the account security page (intent MANAGE) stays usable after its passkey sign-in.
+  manage-session-seconds: 900
 
 companion-login:
   # redirect-uris (COMPANION_LOGIN_REDIRECT_URIS_0, ...): the companion app's login callback page(s), compared exactly.

@@ -3,7 +3,7 @@
 	import { goto } from '$app/navigation';
 	import { call, getJson, sendJson } from '#lib/api/client.ts';
 	import type { Preferences } from '#lib/api/model.ts';
-	import { logout } from '#lib/auth.ts';
+	import { logout, startLogin } from '#lib/auth.ts';
 	import { guarded } from '#lib/guard.ts';
 	import { live } from '#lib/live.svelte.ts';
 	import { currentSubscription, disablePush, enablePush, isInstalled, pushUnavailableReason } from '#lib/push.ts';
@@ -55,6 +55,18 @@
 	async function test() {
 		await guarded(() => call('/v1/companion/push/test', { method: 'POST' }));
 		note = 'Sent - it should arrive in a moment.';
+	}
+
+	async function manageAccount() {
+		busy = true;
+		note = null;
+		try {
+			live.stop();
+			await startLogin('MANAGE', '/settings');
+		} catch (e) {
+			note = e instanceof Error ? e.message : String(e);
+			busy = false;
+		}
 	}
 
 	async function signOut() {
@@ -119,6 +131,17 @@
 			</p>
 		</section>
 	{/if}
+
+	<section class="panel rise">
+		<h2>Account security</h2>
+		<p class="muted">
+			Your passkeys, your recovery code, and recent sign-ins. Opens the sign-in page, which asks for your passkey
+			first.
+		</p>
+		<div class="row">
+			<button class="btn" disabled={busy} onclick={manageAccount}>Manage passkeys and recovery</button>
+		</div>
+	</section>
 
 	<section class="panel rise">
 		<button class="btn" onclick={signOut}>Sign out on this device</button>

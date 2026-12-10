@@ -5,26 +5,21 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDateTime
 
+/** One recovery code per account: a new one replaces the old. */
 @Service
 class RecoveryCodeService(
   private val recoveryCodes: RecoveryCodeRepository
 ) {
 
-  /**
-   * Replaces the account's whole set and returns the new codes in the clear. This is the only
-   * moment they exist outside the player's own records.
-   */
+  /** Returns the new code in the clear. This is the only moment it exists outside the player's own records. */
   @Transactional
-  fun reissue(accountId: Long, count: Int): List<String> {
+  fun reissue(accountId: Long): String {
     recoveryCodes.deleteAllByAccountId(accountId)
 
-    val codes = List(count) { generate() }
+    val code = generate()
+    recoveryCodes.save(RecoveryCode(accountId = accountId, codeHash = hash(code)))
 
-    recoveryCodes.saveAll(
-      codes.map { RecoveryCode(accountId = accountId, codeHash = hash(it)) }
-    )
-
-    return codes
+    return code
   }
 
   @Transactional
@@ -33,8 +28,8 @@ class RecoveryCodeService(
   }
 
   @Transactional(readOnly = true)
-  fun remainingFor(accountId: Long): Long {
-    return recoveryCodes.countByAccountIdAndUsedAtIsNull(accountId)
+  fun hasUnused(accountId: Long): Boolean {
+    return recoveryCodes.countByAccountIdAndUsedAtIsNull(accountId) > 0
   }
 
   /**

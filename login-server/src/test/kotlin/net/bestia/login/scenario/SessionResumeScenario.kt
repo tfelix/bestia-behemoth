@@ -121,7 +121,7 @@ class SessionResumeScenario : BasePasskeyScenario() {
     val registration = register(VirtualAuthenticator(), displayName)
     val stored = exchangeFully(registration.code, registration.verifier).refreshToken
 
-    recover(VirtualAuthenticator(), displayName, registration.recoveryCodes.first())
+    recover(VirtualAuthenticator(), displayName, registration.recoveryCode!!)
 
     assertEquals(400, rawRefresh(stored).statusCode.value())
   }

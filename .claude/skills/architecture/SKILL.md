@@ -340,8 +340,10 @@ ore leaves the world's finite supply exactly once. `OreHandOut` pays it like any
 login-server is a plain Spring Boot REST service (`spring-boot-starter-web`, no
 sockets) — authentication only, it never touches the game world. Key packages under
 `login-server/src/main/kotlin/net/bestia/login/`: `account/loginmethod`
-(`WebAuthnCredential`), `webauthn` (passkeys), `gamelogin` (browser-mediated login sessions),
-`recovery`, `jwt`, `admin` (GM bans and kicks), `zone` (which zones to call, and the kick call).
+(`WebAuthnCredential`, with an OWNER or GUEST role), `account/security` (the account security page and its event
+log), `webauthn` (passkeys), `gamelogin` (browser-mediated login sessions), `recovery` (one recovery code; a recovery
+waits `account.recovery-wait` in `PendingRecoveryService` before it replaces the other passkeys), `jwt`, `admin` (GM
+bans and kicks), `zone` (which zones to call, and the kick call).
 
 `account.sign-up-role` (`AccountConfig`) is the role every passkey registration is
 created with — `USER` in `application.yml`, raised to `SUPER_GM` by

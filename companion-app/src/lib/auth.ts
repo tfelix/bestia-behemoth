@@ -31,11 +31,14 @@ export async function challengeOf(verifier: string): Promise<string> {
 	return base64Url(new Uint8Array(digest));
 }
 
-/** Leaves the app for the passkey page; it comes back on /auth/callback. */
-export async function startLogin(intent: 'LOGIN' | 'REGISTER' = 'LOGIN'): Promise<never> {
+/**
+ * Leaves the app for the passkey page; it comes back on /auth/callback, and then to [returnTo] if given.
+ * MANAGE opens the login server's account security page, which signs in with a fresh passkey ceremony.
+ */
+export async function startLogin(intent: 'LOGIN' | 'REGISTER' | 'MANAGE' = 'LOGIN', returnTo?: string): Promise<never> {
 	const verifier = randomToken(32);
 	const state = randomToken(16);
-	sessionStorage.setItem(PENDING, JSON.stringify({ verifier, state }));
+	sessionStorage.setItem(PENDING, JSON.stringify({ verifier, state, returnTo }));
 
 	const response = await fetch(`${AUTH}/start`, {
 		method: 'POST',
@@ -55,14 +58,16 @@ export async function startLogin(intent: 'LOGIN' | 'REGISTER' = 'LOGIN'): Promis
 	return new Promise(() => {});
 }
 
-/** Trades the code on the callback URL for a session. */
-export async function finishLogin(callback: { readonly searchParams: { get(name: string): string | null } }): Promise<void> {
+/** Trades the code on the callback URL for a session; answers where the login asked to return to, if anywhere. */
+export async function finishLogin(callback: {
+	readonly searchParams: { get(name: string): string | null };
+}): Promise<string | undefined> {
 	const pending = sessionStorage.getItem(PENDING);
 	sessionStorage.removeItem(PENDING);
 	const code = callback.searchParams.get('code');
 	if (!pending || !code) throw new LoginError('This sign-in was not started here, or has already been used.');
 
-	const { verifier, state } = JSON.parse(pending) as { verifier: string; state: string };
+	const { verifier, state, returnTo } = JSON.parse(pending) as { verifier: string; state: string; returnTo?: string };
 	if (callback.searchParams.get('state') !== state) throw new LoginError('The sign-in came back for another request.');
 
 	const response = await fetch(`${AUTH}/exchange`, {
@@ -72,6 +77,8 @@ export async function finishLogin(callback: { readonly searchParams: { get(name:
 	});
 	if (!response.ok) throw new LoginError(`The sign-in could not be completed (${response.status}).`);
 	session = sessionOf(await response.json());
+	// Only a path of this app: sessionStorage is this origin's, but nothing is lost by checking.
+	return returnTo?.startsWith('/') && !returnTo.startsWith('//') ? returnTo : undefined;
 }
 
 /** A usable access token, refreshing it first when it is about to expire; null when signed out. */

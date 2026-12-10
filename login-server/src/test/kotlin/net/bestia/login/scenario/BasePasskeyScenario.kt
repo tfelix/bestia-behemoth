@@ -6,6 +6,7 @@ import io.jsonwebtoken.Jwts
 import io.jsonwebtoken.security.Keys
 import net.bestia.login.jwt.JwtConfig
 import net.bestia.login.ratelimit.RateLimiter
+import net.bestia.login.recovery.PendingRecoveryService
 import net.bestia.login.util.SecureTokens
 import net.bestia.login.webauthn.VirtualAuthenticator
 import net.bestia.login.webauthn.WebAuthnConfig
@@ -19,9 +20,14 @@ import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpMethod
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
+import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.transaction.PlatformTransactionManager
+import org.springframework.transaction.TransactionDefinition
+import org.springframework.transaction.support.TransactionTemplate
 import org.springframework.web.util.UriComponentsBuilder
 import java.net.URI
 import java.nio.charset.StandardCharsets
+import java.time.LocalDateTime
 import java.util.Base64
 
 /**
@@ -45,6 +51,15 @@ abstract class BasePasskeyScenario : BaseLoginScenario() {
 
   @Autowired
   private lateinit var rateLimiter: RateLimiter
+
+  @Autowired
+  protected lateinit var jdbc: JdbcTemplate
+
+  @Autowired
+  private lateinit var transactionManager: PlatformTransactionManager
+
+  @Autowired
+  private lateinit var pendingRecoveries: PendingRecoveryService
 
   protected val mapper = ObjectMapper()
 
@@ -78,15 +93,19 @@ abstract class BasePasskeyScenario : BaseLoginScenario() {
       code = completeAndTakeCode(session),
       verifier = session.verifier,
       userHandle = userHandle,
-      recoveryCodes = verified.get("recovery_codes").map { it.asText() }
+      recoveryCode = verified.get("recovery_code").asText()
     )
   }
 
+  /**
+   * Spends [recoveryCode] and makes the passkey that replaces all others once the recovery wait is over; see
+   * [elapseRecoveryWait]. Signs nobody in.
+   */
   protected fun recover(
     authenticator: VirtualAuthenticator,
     displayName: String,
     recoveryCode: String
-  ): Completed {
+  ): Recovered {
     val session = start()
 
     val options = post(
@@ -102,11 +121,12 @@ abstract class BasePasskeyScenario : BaseLoginScenario() {
     val userHandle = decodeB64u(options.get("public_key").get("user").get("id").asText())
     val verified = createCredential(authenticator, options, "/api/v1/webauthn/register/verify", session.cookie)
 
-    return Completed(
-      code = completeAndTakeCode(session),
-      verifier = session.verifier,
+    assertEquals(false, verified.get("authenticated").asBoolean())
+
+    return Recovered(
       userHandle = userHandle,
-      recoveryCodes = verified.get("recovery_codes").map { it.asText() }
+      recoveryCode = verified.get("recovery_code").asText(),
+      pendingUntil = verified.get("recovery_pending_until").asText()
     )
   }
 
@@ -118,7 +138,7 @@ abstract class BasePasskeyScenario : BaseLoginScenario() {
       code = completeAndTakeCode(session),
       verifier = session.verifier,
       userHandle = userHandle,
-      recoveryCodes = emptyList()
+      recoveryCode = null
     )
   }
 
@@ -142,6 +162,55 @@ abstract class BasePasskeyScenario : BaseLoginScenario() {
     )
 
     post(
+      "/api/v1/webauthn/assert/verify",
+      mapOf("ceremony_id" to options.get("ceremony_id").asText(), "credential" to mapper.readTree(credential)),
+      session.cookie
+    )
+  }
+
+  /** Ends the recovery wait of [displayName]'s account now, and runs the job that completes due recoveries. */
+  protected fun elapseRecoveryWait(displayName: String) {
+    committed {
+      jdbc.update(
+        "UPDATE account_recovery SET completes_at = ? " +
+          "WHERE account_id = (SELECT id FROM account WHERE display_name = ?)",
+        LocalDateTime.now().minusSeconds(1),
+        displayName
+      )
+    }
+    committed { pendingRecoveries.completeDue() }
+  }
+
+  /** Recovers and waits the recovery out, then signs in with its passkey. */
+  protected fun recoverAndSignIn(authenticator: VirtualAuthenticator, displayName: String, recoveryCode: String): Completed {
+    val recovered = recover(authenticator, displayName, recoveryCode)
+    elapseRecoveryWait(displayName)
+
+    return signIn(authenticator, recovered.userHandle)
+  }
+
+  /** Scenarios run inside a test transaction the server never sees; this commits on its own. */
+  protected fun committed(block: () -> Unit) {
+    val template = TransactionTemplate(transactionManager)
+    template.propagationBehavior = TransactionDefinition.PROPAGATION_REQUIRES_NEW
+    template.executeWithoutResult { block() }
+  }
+
+  /** The assertion as the page gets it, refusals included. */
+  protected fun rawAssertOn(
+    session: StartedSession,
+    authenticator: VirtualAuthenticator,
+    userHandle: ByteArray
+  ): ResponseEntity<String> {
+    val options = post("/api/v1/webauthn/assert/options", mapOf("session_id" to session.sessionId), session.cookie)
+    val credential = authenticator.get(
+      webAuthnConfig.rpId,
+      options.get("public_key").get("challenge").asText(),
+      origin(),
+      userHandle
+    )
+
+    return rawPost(
       "/api/v1/webauthn/assert/verify",
       mapOf("ceremony_id" to options.get("ceremony_id").asText(), "credential" to mapper.readTree(credential)),
       session.cookie
@@ -176,11 +245,12 @@ abstract class BasePasskeyScenario : BaseLoginScenario() {
   protected fun start(
     path: String = "/api/v1/auth/game/start",
     redirectUri: String = "http://127.0.0.1:$LOOPBACK_PORT/callback",
+    intent: String = "LOGIN",
   ): StartedSession {
     val verifier = SecureTokens.randomToken()
     val state = SecureTokens.randomToken()
 
-    val response = post(path, startBody(redirectUri, state, verifier))
+    val response = post(path, startBody(redirectUri, state, verifier, intent))
 
     val loginUrl = response.get("login_url").asText()
     assertTrue(loginUrl.contains("/game-login"))
@@ -214,14 +284,15 @@ abstract class BasePasskeyScenario : BaseLoginScenario() {
   protected fun startBody(
     redirectUri: String,
     state: String,
-    verifier: String = SecureTokens.randomToken()
+    verifier: String = SecureTokens.randomToken(),
+    intent: String = "LOGIN"
   ): Map<String, String> {
     return mapOf(
       "redirect_uri" to redirectUri,
       "code_challenge" to SecureTokens.base64Url(SecureTokens.sha256(verifier)),
       "code_challenge_method" to "S256",
       "state" to state,
-      "intent" to "LOGIN"
+      "intent" to intent
     )
   }
 
@@ -338,7 +409,13 @@ abstract class BasePasskeyScenario : BaseLoginScenario() {
     val code: String,
     val verifier: String,
     val userHandle: ByteArray,
-    val recoveryCodes: List<String>
+    val recoveryCode: String?
+  )
+
+  protected data class Recovered(
+    val userHandle: ByteArray,
+    val recoveryCode: String,
+    val pendingUntil: String
   )
 
   /** What the game comes away with: one handoff ticket for the zone, one standing session. */
@@ -350,7 +427,6 @@ abstract class BasePasskeyScenario : BaseLoginScenario() {
   companion object {
     /** Never bound in the test: the server only records the redirect target, it never calls it. */
     const val LOOPBACK_PORT = 49721
-    const val RECOVERY_CODE_COUNT = 10
     const val BINDING_COOKIE = "bestia_login_binding"
   }
 }

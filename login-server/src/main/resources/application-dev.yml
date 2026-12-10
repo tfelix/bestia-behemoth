@@ -3,6 +3,8 @@
 # trusted with everything and no separate admin account is needed.
 account:
   sign-up-role: SUPER_GM
+  # Long enough to try cancelling a recovery from the security page, short enough to see it complete.
+  recovery-wait: PT2M
 
 # Scraped by the dev Prometheus of zone-server/compose.yaml. A separate port, so /actuator is never on the public one
 # and exists only under this profile; 0.0.0.0 because the scraper is a container reaching the host.
