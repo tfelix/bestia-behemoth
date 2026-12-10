@@ -4,7 +4,7 @@
 use bestiarium::card::{CardDef, CardKind};
 use bestiarium::element::Element;
 use bestiarium::rules::RuleSet;
-use bestiarium::text::{cost_text, rules_text};
+use bestiarium::text::{card_cost_text, rules_text};
 
 const README_PATH: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/README.md");
 const BEGIN: &str = "<!-- cards:begin -->\n";
@@ -58,7 +58,7 @@ fn row(card: &CardDef) -> String {
         CardKind::Sigil { .. } => ("Sigil", String::new()),
     };
     let (id, name) = (card.id.0, &card.name);
-    let (cost, text) = (cost_text(&card.cost), rules_text(card));
+    let (cost, text) = (card_cost_text(card), rules_text(card));
     format!("| {id} | {name} | {kind} | {cost} | {numbers} | {text} |\n")
 }
 

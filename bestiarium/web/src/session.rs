@@ -23,8 +23,8 @@ const RULES_JSON: &[u8] = include_bytes!("../../rules/first-hunt.json");
 const HUMAN: Seat = Seat::First;
 const BOT: Seat = Seat::Second;
 const SEATS: [Seat; 2] = [Seat::First, Seat::Second];
-const WELLSPRINGS_PER_DECK: usize = 16;
-const DIFFERENT_CARDS_PER_DECK: usize = 6;
+const DEAREST_CARD_OF_ELEMENT: u32 = 4;
+const DEAREST_CARD_OF_NO_ELEMENT: u32 = 1;
 /// More reshuffles than a demo match has.
 const CHAIN_LENGTH: u32 = 256;
 const CLOCK: ClockRules = ClockRules {
@@ -425,8 +425,8 @@ impl Session {
     }
 }
 
-/// Sixteen wellsprings of `element`, four copies each of its six cheapest cards, and two copies
-/// of each card of no element, so every deck meets Relics.
+/// One copy of each cheap card of `element` and of each very cheap card of no element, so a
+/// match shows many cards. Two wellsprings come with every three of them.
 fn mono_deck(element: Element) -> Vec<CardId> {
     let is_wellspring =
         |kind: &CardKind| matches!(kind, CardKind::Wellspring { element: e } if *e == element);
@@ -434,22 +434,19 @@ fn mono_deck(element: Element) -> Vec<CardId> {
         .cards()
         .find(|card| is_wellspring(&card.kind))
         .expect("each demo element has a wellspring");
-    let mut spells: Vec<_> = rules()
-        .cards()
-        .filter(|card| card.cost.amount(element) > 0)
-        .collect();
-    spells.sort_by_key(|card| (card.cost.total(), card.id));
-
-    let mut deck = vec![wellspring.id; WELLSPRINGS_PER_DECK];
-    for card in spells.iter().take(DIFFERENT_CARDS_PER_DECK) {
-        deck.extend([card.id; 4]);
-    }
-    let of_no_element = |card: &&CardDef| {
-        card.cost.total() > 0 && card.cost.total() == card.cost.amount(Element::Normal)
+    let is_in_deck = |card: &&CardDef| {
+        let (cost, of_element) = (card.cost.total(), card.cost.amount(element));
+        let has_no_element = cost == card.cost.amount(Element::Normal);
+        (of_element > 0 && cost <= DEAREST_CARD_OF_ELEMENT)
+            || (has_no_element && (1..=DEAREST_CARD_OF_NO_ELEMENT).contains(&cost))
     };
-    for card in rules().cards().filter(of_no_element) {
-        deck.extend([card.id; 2]);
-    }
+    let mut deck: Vec<CardId> = rules()
+        .cards()
+        .filter(is_in_deck)
+        .map(|card| card.id)
+        .collect();
+    let wellsprings = deck.len() * 2 / 3;
+    deck.extend(vec![wellspring.id; wellsprings]);
     deck
 }
 
@@ -489,7 +486,9 @@ mod tests {
 
     #[test]
     fn a_game_with_reshuffles_ends_with_a_clean_verdict() {
-        let mut session = Session::new("a test seed", [Element::Earth, Element::Fire], START);
+        // With this seed the human draws and plays the one Turning Season of the earth deck.
+        let seed = "a test seed 10";
+        let mut session = Session::new(seed, [Element::Earth, Element::Fire], START);
         let view = play_out(&mut session);
         assert!(!session.state().master(HUMAN).reshuffles.is_empty());
         let verdict = view["verdict"].as_str().expect("the game ends");
