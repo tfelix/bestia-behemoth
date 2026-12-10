@@ -392,7 +392,11 @@ impl Session {
                 Action::Mill { card, .. } => {
                     format!("puts {} from the deck into the grave", name(*card))
                 }
-                Action::Arrange { .. } => "arranges the top of the deck".to_string(),
+                Action::Arrange { top, bottom } => format!(
+                    "looks at the top of the deck: {} on top, {} under the deck",
+                    top.len(),
+                    bottom.len()
+                ),
                 Action::FormPack { front, behind } => {
                     format!(
                         "forms a pack: {} in front of {}",

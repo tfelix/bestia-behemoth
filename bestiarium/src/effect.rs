@@ -279,9 +279,8 @@ impl GameState {
     fn mill(&mut self, seat: Seat, count: i32) {
         let master = self.master_mut(seat);
         for _ in 0..count.min(master.deck_size as i32) {
-            master.deck_size -= 1;
-            master.to_mill.push(master.drawn);
-            master.drawn += 1;
+            let draw_number = master.take_top_card();
+            master.to_mill.push(draw_number);
         }
         master.to_arrange = master.to_arrange.min(master.deck_size);
     }
@@ -291,7 +290,7 @@ impl GameState {
     fn reshuffle_grave(&mut self, seat: Seat) {
         let master = self.master_mut(seat);
         let returned = std::mem::take(&mut master.grave);
-        master.forget_arranged_top();
+        master.forget_arranged_deck();
         master.deck_size += returned.len() as u32;
         master.reshuffles.push(Reshuffle {
             drawn_before: master.drawn,

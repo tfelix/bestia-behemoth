@@ -30,6 +30,7 @@ pub fn start(rules: &RuleSet, deck_sizes: [u32; 2], first: Seat) -> GameState {
             to_mill: Vec::new(),
             to_arrange: 0,
             arranged: BTreeMap::new(),
+            arranged_deck: Vec::new(),
         }
     };
     GameState {
@@ -114,7 +115,9 @@ pub fn step(
         (Awaiting::Mill(_), Action::Mill { position, card }) => {
             next.show_milled_card(seat, *position, *card)?
         }
-        (Awaiting::Arrange(_), Action::Arrange { order }) => next.arrange(seat, order)?,
+        (Awaiting::Arrange(_), Action::Arrange { top, bottom }) => {
+            next.arrange(seat, top, bottom)?
+        }
         _ => return Err(Illegal::NotAwaited),
     }
     next.settle(rules);
@@ -139,7 +142,7 @@ impl GameState {
         let next_hand = master.hand_size.checked_sub(1).filter(|&size| size > 0);
         let next_hand = next_hand.ok_or(Illegal::WrongTime)?;
         master.played_positions.extend(0..master.drawn);
-        master.forget_arranged_top();
+        master.forget_arranged_deck();
         master.deck_size += master.hand_size;
         master.hand_size = 0;
         master.reshuffles.push(Reshuffle {
@@ -279,9 +282,8 @@ impl GameState {
             master.drew_from_empty_deck = true;
             return;
         }
-        master.deck_size -= 1;
+        master.take_top_card();
         master.hand_size += 1;
-        master.drawn += 1;
     }
 
     /// An effect can leave a master with cards to show or to arrange. The game takes that
@@ -321,14 +323,14 @@ impl GameState {
         Ok(())
     }
 
-    fn arrange(&mut self, seat: Seat, order: &[u32]) -> Result<(), Illegal> {
+    fn arrange(&mut self, seat: Seat, top: &[u32], bottom: &[u32]) -> Result<(), Illegal> {
         let master = self.master_mut(seat);
-        let mut sorted = order.to_vec();
+        let mut sorted = [top, bottom].concat();
         sorted.sort_unstable();
         if !sorted.into_iter().eq(0..master.to_arrange) {
             return Err(Illegal::BadOrder);
         }
-        master.arrange_top(order);
+        master.arrange_deck(top, bottom);
         master.to_arrange = 0;
         Ok(())
     }

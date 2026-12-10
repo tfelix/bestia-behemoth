@@ -56,10 +56,12 @@ pub enum Action {
         position: u32,
         card: CardId,
     },
-    /// Put the top cards of the own deck in this order: the next draw takes the card that was
-    /// `order[0]` places below the top.
+    /// Put the cards the master may look at back: `top` on the deck, so the next draw takes
+    /// `top[0]`, and `bottom` under the deck. A number is how far below the top the card was.
     Arrange {
-        order: Vec<u32>,
+        top: Vec<u32>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        bottom: Vec<u32>,
     },
     /// Pay the upkeep of the card that asks for it.
     PayUpkeep,

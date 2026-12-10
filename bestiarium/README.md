@@ -193,7 +193,7 @@ The game follows the usual shape of a trading card game. The words are our own.
 | Regrow | The next death of the Bestia this turn does not happen | Regenerate |
 | Sacrifice | An ability buries its own card as part of the price | Sacrifice |
 | Mill | Cards go from the top of a deck to the grave | Mill |
-| Foresee | Put the top cards of the own deck in any order | Scry, without the bottom |
+| Foresee | Look at the top cards of the own deck and put each on top or under the deck | Scry |
 | Upkeep | A price a card asks for at each Dawn of its master | Upkeep |
 | X | A part of a cost that the master chooses | X |
 | Pack | Two attackers that fight as one | Band |
@@ -365,7 +365,7 @@ mana has no element, so nothing is immune to it.
 | Regrow | The next time the Bestia would die this turn, it stays: without damage, exhausted and out of the battle |
 | Add *N* mana | The card's master gets mana, until the phase ends |
 | The top *N* cards of a deck go to the grave | Mill. An empty deck ends it, and nobody loses by it |
-| Foresee *N* | The master looks at the top *N* cards of the own deck and puts them back in any order |
+| Foresee *N* | The master looks at the top *N* cards of the own deck and puts each back on top or under the deck, in any order |
 | Exhaust | The Bestia becomes exhausted: it cannot attack or guard until its master's next Dawn |
 | Dispel | A spell on the chain goes to the grave and never happens |
 | Shuffle your grave into your deck | See "Shuffling during the match" |
@@ -374,7 +374,8 @@ mana has no element, so nothing is immune to it.
 
 Milled cards and a foreseen deck top are cards nobody has seen. The game stops for them: the
 owner of a milled card shows its face with the same proof as for a played card, and a master who
-foresees sends the new order as numbers. Everyone sees the order, only the master sees the cards.
+foresees sends the new places as numbers. Everyone sees which card went where, only the master
+sees the cards.
 
 No card has a random result, like a coin flip or a random discard. Such cards cause arguments and
 little else, so the set stays without them. The only randomness is the order of the decks.
