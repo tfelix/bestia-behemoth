@@ -10,13 +10,14 @@ import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component
 
 /**
- * Takes the entities of cells out of this node's world, for cells the node gives up. The counterpart of the boot
+ * Takes the entities of cells out of this node's world and empties the [CellStore]s, for cells the node gives up. The counterpart of the boot
  * loaders: what is saved comes back when a node loads the cell, what is derived from the world is raised again.
  */
 @Component
 class CellUnload(
   private val writeBehind: EntityWriteBehind,
   private val worldCells: WorldCells,
+  private val stores: List<CellStore>,
 ) {
 
   /**
@@ -35,6 +36,7 @@ class CellUnload(
     // Not remembered as written: an entity that comes back to this node is a new one to the write-behind.
     writeBehind.forget(saved)
     leaving.forEach(world::evict)
+    stores.forEach { it.unload(cells) }
 
     return Result(saved.size, leaving.size, played.size)
   }

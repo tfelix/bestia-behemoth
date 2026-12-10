@@ -1,5 +1,6 @@
 package net.bestia.zone.prop.omen
 
+import net.bestia.zone.geometry.CellSet
 import kotlin.test.assertFalse
 import net.bestia.zone.cluster.OwnedCells
 import net.bestia.zone.geometry.Vec3L
@@ -122,6 +123,23 @@ class OmenRaiserTest {
 
     assertTrue(scars.hasScar(1L))
     assertFalse(scars.hasScar(2L))
+  }
+
+  @Test
+  fun `unloading a cell forgets its scars, in the columns too`() {
+    val leaving = OmenScar(1L, StaticEntityKind.OMEN_STONE_RING, 10, 10, 0, 0f, 0, 0L, 0L)
+    val staying = OmenScar(2L, StaticEntityKind.OMEN_STONE_RING, 5_000, 10, 0, 0f, 0, 0L, 0L)
+    every { repository.findAll() } returns listOf(leaving, staying)
+    scars.loadAll()
+    val cells = CellSet.Of(setOf(0))
+    every { ownedCells.owns(Vec3L(10, 10, 0), cells) } returns true
+    every { ownedCells.owns(Vec3L(5_000, 10, 0), cells) } returns false
+
+    scars.unload(cells)
+
+    assertFalse(scars.hasScar(1L))
+    assertTrue(scars.hasScar(2L))
+    assertTrue(scars.inColumn(0, 0).isEmpty())
   }
 
   @Test
