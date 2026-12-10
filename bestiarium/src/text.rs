@@ -136,7 +136,7 @@ fn sentence(effect: &Effect) -> String {
     }
 }
 
-/// A keyword as it stands on a card, like "Soaring", "Daunting 2" or "Immune to fire".
+/// A keyword as it stands on a card, like "Flying", "Daunting 2" or "Immune to fire".
 pub fn keyword_text(keyword: Keyword) -> String {
     let lower = |element: Element| format!("{element:?}").to_lowercase();
     match keyword {
