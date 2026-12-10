@@ -9,10 +9,6 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.ResponseEntity
-import org.springframework.jdbc.core.JdbcTemplate
-import org.springframework.transaction.PlatformTransactionManager
-import org.springframework.transaction.TransactionDefinition
-import org.springframework.transaction.support.TransactionTemplate
 import java.time.LocalDateTime
 
 /**
@@ -27,12 +23,6 @@ class CredentialCeremonyScenario : BasePasskeyScenario() {
   @Autowired
   private lateinit var loginSessionService: LoginSessionService
 
-  @Autowired
-  private lateinit var jdbc: JdbcTemplate
-
-  @Autowired
-  private lateinit var transactionManager: PlatformTransactionManager
-
   @Test
   fun `a recovery ceremony cannot be finished as an extra passkey`() {
     val displayName = uniqueDisplayName()
@@ -40,7 +30,7 @@ class CredentialCeremonyScenario : BasePasskeyScenario() {
     val session = start()
     val options = post(
       "/api/v1/webauthn/recover/options",
-      mapOf("session_id" to session.sessionId, "display_name" to displayName, "recovery_code" to registration.recoveryCodes[0]),
+      mapOf("session_id" to session.sessionId, "display_name" to displayName, "recovery_code" to registration.recoveryCode!!),
       session.cookie
     )
 
@@ -109,13 +99,6 @@ class CredentialCeremonyScenario : BasePasskeyScenario() {
       mapOf("ceremony_id" to options.get("ceremony_id").asText(), "credential" to mapper.readTree(credential)),
       session.cookie
     )
-  }
-
-  /** The scenario runs in a test transaction the server cannot see into, so writes it must see are committed. */
-  private fun committed(block: () -> Unit) {
-    val template = TransactionTemplate(transactionManager)
-    template.propagationBehavior = TransactionDefinition.PROPAGATION_REQUIRES_NEW
-    template.executeWithoutResult { block() }
   }
 
   private companion object {

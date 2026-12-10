@@ -72,6 +72,12 @@ class LoginMetrics(private val registry: MeterRegistry = SimpleMeterRegistry()) 
 
     /** The right code for an account that may not log in. */
     BANNED,
+
+    /** An owner who still had a passkey stopped a recovery during its wait. */
+    CANCELLED,
+
+    /** The wait ran out: the recovery's passkey replaced all others. */
+    COMPLETED,
   }
 
   enum class GmAction { KICK, BAN }

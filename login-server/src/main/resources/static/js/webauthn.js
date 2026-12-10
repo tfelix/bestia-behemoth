@@ -7,19 +7,29 @@
 (function () {
   const app = document.getElementById('app');
   const sessionId = app.dataset.session;
-  const startInRegisterMode = app.dataset.register === 'true';
+  const intent = app.dataset.intent;
+  const fromCompanion = app.dataset.client === 'companion';
 
   const panels = {
     actions: document.getElementById('actions'),
     register: document.getElementById('register-form'),
     recover: document.getElementById('recover-form'),
-    recovery: document.getElementById('recovery'),
+    kit: document.getElementById('recovery-kit'),
+    pending: document.getElementById('recovery-pending'),
+    security: document.getElementById('security'),
     done: document.getElementById('done')
   };
 
-  const recoveryList = document.getElementById('recovery-codes');
+  const lead = document.getElementById('lead');
   const statusLine = document.getElementById('status');
   const errorLine = document.getElementById('error');
+  const continueButton = document.getElementById('continue-button');
+  const kitSaved = document.getElementById('kit-saved');
+
+  /** The account the page is about, once known: typed in, or read from the security overview. */
+  let accountName = null;
+  let kit = null;
+  let overview = null;
 
   function show(element) {
     element.classList.remove('hidden');
@@ -29,7 +39,6 @@
     element.classList.add('hidden');
   }
 
-  /** Only ever one panel at a time; the recovery-code list is additive on top of "done". */
   function showOnly() {
     const wanted = new Set(arguments);
 
@@ -60,6 +69,19 @@
     for (const button of document.querySelectorAll('button')) {
       button.disabled = busy;
     }
+
+    if (!busy) {
+      gateContinue();
+    }
+  }
+
+  /** A recovery code on screen keeps the player here until they say it is saved. */
+  function gateContinue() {
+    continueButton.disabled = kit !== null && !kitSaved.checked;
+  }
+
+  function formatTime(iso) {
+    return new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
   }
 
   async function post(path, body) {
@@ -195,12 +217,17 @@
 
       setStatus('Signing you in...');
 
-      await post('/api/v1/webauthn/assert/verify', {
+      const result = await post('/api/v1/webauthn/assert/verify', {
         ceremony_id: options.ceremony_id,
         credential: serializeAssertion(assertion)
       });
 
-      signedIn('You are signed in', []);
+      if (intent === 'manage') {
+        await openSecurity();
+      } else {
+        signedIn('You are signed in', null);
+        showOwnerRecoveryNotice(result.recovery_pending_until);
+      }
     } catch (e) {
       handleCeremonyError(e, 'Sign-in failed. Please try again.');
     } finally {
@@ -208,7 +235,7 @@
     }
   }
 
-  async function createCredential(optionsPath, optionsBody, verifyPath, heading) {
+  async function createCredential(optionsPath, optionsBody, verifyPath) {
     const options = await post(optionsPath, optionsBody);
 
     const credential = await navigator.credentials.create({
@@ -217,12 +244,10 @@
 
     setStatus('Finishing up...');
 
-    const result = await post(verifyPath, {
+    return post(verifyPath, {
       ceremony_id: options.ceremony_id,
       credential: serializeRegistration(credential)
     });
-
-    signedIn(heading, result.recovery_codes || []);
   }
 
   async function register(displayName) {
@@ -231,12 +256,13 @@
     setStatus('Creating your passkey...');
 
     try {
-      await createCredential(
+      const result = await createCredential(
         '/api/v1/webauthn/register/options',
         { session_id: sessionId, display_name: displayName },
-        '/api/v1/webauthn/register/verify',
-        'Your account is ready'
+        '/api/v1/webauthn/register/verify'
       );
+      accountName = displayName;
+      signedIn('Your account is ready', result.recovery_code);
     } catch (e) {
       handleCeremonyError(e, 'That name may already be taken, or the passkey was not created.');
     } finally {
@@ -250,12 +276,18 @@
     setStatus('Checking your recovery code...');
 
     try {
-      await createCredential(
+      const result = await createCredential(
         '/api/v1/webauthn/recover/options',
         { session_id: sessionId, display_name: displayName, recovery_code: recoveryCode },
-        '/api/v1/webauthn/register/verify',
-        'Your account has been recovered'
+        '/api/v1/webauthn/register/verify'
       );
+      accountName = displayName;
+
+      if (result.authenticated) {
+        signedIn('Your account has been recovered', result.recovery_code);
+      } else {
+        recoveryStarted(result.recovery_code, result.recovery_pending_until);
+      }
     } catch (e) {
       handleCeremonyError(e, 'That name and recovery code did not match an account.');
     } finally {
@@ -272,9 +304,12 @@
       await createCredential(
         '/api/v1/webauthn/credentials/options',
         { session_id: sessionId },
-        '/api/v1/webauthn/credentials/verify',
-        'Passkey added'
+        '/api/v1/webauthn/credentials/verify'
       );
+
+      if (overview) {
+        await loadSecurity();
+      }
       setStatus('The new passkey is saved to your account.');
     } catch (e) {
       handleCeremonyError(e, 'The passkey could not be added.');
@@ -285,43 +320,293 @@
 
   /**
    * Authenticated, but not yet returned to the game. The authorization code is only minted when the
-   * player presses continue, because it lives a minute and reading a page of recovery codes takes
-   * longer than that.
+   * player presses continue, because it lives a minute and saving a recovery code takes longer than that.
    */
-  function signedIn(heading, recoveryCodes) {
+  function signedIn(heading, recoveryCode) {
     document.getElementById('done-heading').textContent = heading;
     setStatus('');
+    showOnly('done');
 
-    if (recoveryCodes.length > 0) {
-      recoveryList.replaceChildren();
-
-      for (const code of recoveryCodes) {
-        const item = document.createElement('li');
-        item.textContent = code;
-        recoveryList.appendChild(item);
-      }
-
-      showOnly('recovery', 'done');
-    } else {
-      showOnly('done');
+    if (recoveryCode) {
+      showKit(recoveryCode);
     }
   }
 
-  async function returnToGame() {
+  /** Whoever recovers has nothing to continue to yet: their passkey works once the wait is over. */
+  function recoveryStarted(recoveryCode, pendingUntil) {
+    document.getElementById('pending-heading').textContent = 'Your recovery has started';
+    document.getElementById('pending-text').textContent =
+      'Your new passkey works from ' + formatTime(pendingUntil) + '. Until then the account\'s current ' +
+      'passkeys keep working, and their owner can cancel the recovery. Sign in again after that time.';
+    hide(document.getElementById('pending-cancel'));
+
+    lead.textContent = 'You can close this page once your new recovery code is saved.';
+    setStatus('');
+    showOnly('pending');
+    showKit(recoveryCode);
+  }
+
+  /** Someone spent the recovery code; the owner still holding a passkey may stop them. */
+  function showOwnerRecoveryNotice(pendingUntil) {
+    if (!pendingUntil) {
+      hide(panels.pending);
+      return;
+    }
+
+    document.getElementById('pending-heading').textContent = 'Someone is recovering this account';
+    document.getElementById('pending-text').textContent =
+      'Your recovery code was used. On ' + formatTime(pendingUntil) + ' the passkey made with it replaces all ' +
+      'of yours, and you lose access. If this was not you, cancel it now.';
+    show(document.getElementById('pending-cancel'));
+    show(panels.pending);
+  }
+
+  async function cancelRecovery() {
     clearError();
     setBusy(true);
-    setStatus('Returning to the game...');
+
+    try {
+      const result = await post('/api/v1/account/security/recovery/cancel', { session_id: sessionId });
+      accountName = result.display_name;
+      hide(panels.pending);
+      showKit(result.recovery_code);
+      setStatus('The recovery is cancelled. The code it used no longer works; here is your new one.');
+
+      if (overview) {
+        await loadSecurity();
+      }
+    } catch (e) {
+      setError('The recovery could not be cancelled. Start again from the game or the app.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // --- recovery code -------------------------------------------------------------------------
+
+  function showKit(code) {
+    kit = { name: accountName || '', code: code, issued: new Date() };
+    document.getElementById('kit-name').textContent = kit.name || '(your account name)';
+    document.getElementById('kit-code').textContent = code;
+    kitSaved.checked = false;
+    show(panels.kit);
+    gateContinue();
+  }
+
+  function kitText() {
+    return [
+      'Bestia recovery code',
+      '',
+      'Account name:  ' + kit.name,
+      'Recovery code: ' + kit.code,
+      'Made:          ' + kit.issued.toLocaleString(),
+      '',
+      'If you lose every passkey, open the sign-in page, choose "I have lost all my passkeys" and enter',
+      'both lines above. The code works once. Keep it where nobody else can read it.',
+      ''
+    ].join('\n');
+  }
+
+  function downloadKit() {
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([kitText()], { type: 'text/plain' }));
+    link.download = 'bestia-recovery-code.txt';
+    link.click();
+    URL.revokeObjectURL(link.href);
+  }
+
+  async function copyKit() {
+    try {
+      await navigator.clipboard.writeText(kitText());
+      setStatus('Copied.');
+    } catch (e) {
+      setStatus('Copying is blocked here. Select the code and copy it by hand.');
+    }
+  }
+
+  // --- account security ------------------------------------------------------------------------
+
+  const EVENT_TEXT = {
+    ACCOUNT_CREATED: 'Account created',
+    SIGNED_IN: 'Signed in',
+    PASSKEY_ADDED: 'Passkey added',
+    PASSKEY_RENAMED: 'Passkey renamed',
+    PASSKEY_REMOVED: 'Passkey removed',
+    RECOVERY_CODE_ISSUED: 'New recovery code made',
+    RECOVERY_CODE_USED: 'Recovery code used, all sessions ended',
+    RECOVERY_PENDING: 'Recovery passkey created, waiting',
+    RECOVERY_CANCELLED: 'Recovery cancelled',
+    RECOVERY_COMPLETED: 'Recovery completed, older passkeys removed'
+  };
+
+  async function openSecurity() {
+    await loadSecurity();
+    document.getElementById('done-heading').textContent = '';
+    hide(document.getElementById('add-credential-button'));
+    hide(document.getElementById('show-security'));
+    hide(document.getElementById('done-hint'));
+    lead.textContent = 'Your passkeys, your recovery code, and what happened on this account lately.';
+    setStatus('');
+    showOnly('security', 'done');
+    showOwnerRecoveryNotice(overview.recovery_pending_until);
+  }
+
+  async function loadSecurity() {
+    overview = await post('/api/v1/account/security/overview', { session_id: sessionId });
+    accountName = overview.display_name;
+    renderSecurity();
+  }
+
+  function passkeyName(passkey) {
+    if (passkey.label) {
+      return passkey.label;
+    }
+
+    return (passkey.synced ? 'Synced passkey' : 'Passkey on one device or security key') +
+      ', added ' + formatTime(passkey.created_at);
+  }
+
+  function renderSecurity() {
+    document.getElementById('security-name').textContent = 'Account: ' + (overview.display_name || '');
+
+    const list = document.getElementById('passkeys');
+    list.replaceChildren();
+
+    for (const passkey of overview.passkeys) {
+      const item = document.createElement('li');
+      const title = document.createElement('div');
+      title.textContent = passkeyName(passkey);
+
+      const meta = document.createElement('div');
+      meta.className = 'meta';
+      const facts = [];
+      if (passkey.current) facts.push('used for this sign-in');
+      if (passkey.recovery) facts.push('made with the recovery code, works from ' + formatTime(overview.recovery_pending_until));
+      if (passkey.role === 'GUEST') facts.push('guest until ' + formatTime(passkey.expires_at));
+      facts.push(passkey.last_used_at ? 'last used ' + formatTime(passkey.last_used_at) : 'never used');
+      meta.textContent = facts.join(' · ');
+
+      const actions = document.createElement('div');
+      actions.className = 'actions';
+      actions.appendChild(actionLink('Rename', function () {
+        renamePasskey(passkey);
+      }));
+      if (!passkey.current && !passkey.recovery) {
+        actions.appendChild(actionLink('Remove', function () {
+          removePasskey(passkey);
+        }));
+      }
+
+      item.append(title, meta, actions);
+      list.appendChild(item);
+    }
+
+    const codeState = document.getElementById('security-code-state');
+    codeState.className = overview.has_recovery_code ? 'hint-block' : 'warning';
+    codeState.textContent = overview.has_recovery_code
+      ? 'You have a recovery code. Making a new one makes the old one stop working.'
+      : 'You have no unused recovery code. Without one, losing your passkeys loses the account.';
+
+    const events = document.getElementById('events');
+    events.replaceChildren();
+    for (const event of overview.events) {
+      const item = document.createElement('li');
+      const passkey = overview.passkeys.find(function (p) {
+        return p.id === event.passkey_id;
+      });
+      let text = formatTime(event.at) + ' - ' + (EVENT_TEXT[event.type] || event.type);
+      if (event.client) text += event.client === 'COMPANION' ? ', companion app' : ', game';
+      if (passkey && event.type !== 'RECOVERY_CODE_ISSUED') {
+        text += ' (' + passkeyName(passkey) + ')';
+      }
+      item.textContent = text;
+      events.appendChild(item);
+    }
+  }
+
+  function actionLink(text, onClick) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'link';
+    button.textContent = text;
+    button.addEventListener('click', onClick);
+    return button;
+  }
+
+  async function securityCall(path, body, failure) {
+    clearError();
+    setBusy(true);
+
+    try {
+      return await post(path, Object.assign({ session_id: sessionId }, body));
+    } catch (e) {
+      setError(failure);
+      return null;
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function renamePasskey(passkey) {
+    const label = window.prompt('Name this passkey, for example "Phone" or "YubiKey".', passkey.label || '');
+    if (label === null) return;
+
+    const result = await securityCall(
+      '/api/v1/account/security/passkeys/rename',
+      { passkey_id: passkey.id, label: label },
+      'The name was not saved. Use at most 64 characters.'
+    );
+    if (result) {
+      overview = result;
+      renderSecurity();
+    }
+  }
+
+  async function removePasskey(passkey) {
+    if (!window.confirm('Remove "' + passkeyName(passkey) + '"? It will no longer sign in to this account.')) return;
+
+    const result = await securityCall(
+      '/api/v1/account/security/passkeys/remove',
+      { passkey_id: passkey.id },
+      'The passkey could not be removed. This session may have expired.'
+    );
+    if (result) {
+      overview = result;
+      renderSecurity();
+    }
+  }
+
+  async function newRecoveryCode() {
+    if (overview.has_recovery_code && !window.confirm('Your current recovery code will stop working. Continue?')) return;
+
+    const result = await securityCall(
+      '/api/v1/account/security/recovery-code',
+      {},
+      'No new code was made. This session may have expired.'
+    );
+    if (result) {
+      showKit(result.recovery_code);
+      await loadSecurity();
+    }
+  }
+
+  // --- leaving ---------------------------------------------------------------------------------
+
+  async function returnToClient() {
+    clearError();
+    setBusy(true);
+    setStatus(fromCompanion ? 'Returning to the app...' : 'Returning to the game...');
 
     try {
       const result = await post('/api/v1/auth/session/complete', { session_id: sessionId });
 
-      // A plain http navigation to a loopback address. No browser gates this the way they gate a
-      // custom scheme, so no extra click is needed.
+      // A plain http navigation to a loopback address or the app. No browser gates this the way
+      // they gate a custom scheme, so no extra click is needed.
       window.location.href = result.redirect_to;
     } catch (e) {
       setBusy(false);
       setStatus('');
-      setError('This sign-in has expired. Start again from the game.');
+      setError('This sign-in has expired. Start again from the ' + (fromCompanion ? 'app.' : 'game.'));
     }
   }
 
@@ -345,6 +630,11 @@
       return;
     }
 
+    if (e && e.message === 'recovery_pending') {
+      setError('This passkey was made during a recovery. It works once the waiting period you were shown is over.');
+      return;
+    }
+
     setError(fallback);
   }
 
@@ -357,6 +647,8 @@
     );
     return;
   }
+
+  continueButton.textContent = fromCompanion ? 'Return to the app' : 'Continue to the game';
 
   document.getElementById('login-button').addEventListener('click', login);
 
@@ -397,19 +689,40 @@
     const code = document.getElementById('recover-code').value.trim();
 
     if (name.length < 3 || code.length < 8) {
-      setError('Enter both your account name and a full recovery code.');
+      setError('Enter both your account name and your full recovery code.');
       return;
     }
 
     recover(name, code);
   });
 
-  document.getElementById('continue-button').addEventListener('click', returnToGame);
+  continueButton.addEventListener('click', returnToClient);
+  kitSaved.addEventListener('change', gateContinue);
+  document.getElementById('kit-download').addEventListener('click', downloadKit);
+  document.getElementById('kit-copy').addEventListener('click', copyKit);
+  document.getElementById('pending-cancel').addEventListener('click', cancelRecovery);
   document.getElementById('add-credential-button').addEventListener('click', addCredential);
+  document.getElementById('security-add').addEventListener('click', addCredential);
+  document.getElementById('security-new-code').addEventListener('click', newRecoveryCode);
+  document.getElementById('show-security').addEventListener('click', async function () {
+    clearError();
+    setBusy(true);
+    try {
+      await openSecurity();
+    } catch (e) {
+      setError('The security page could not be opened. This sign-in may have expired.');
+    } finally {
+      setBusy(false);
+    }
+  });
 
-  if (startInRegisterMode) {
+  if (intent === 'register') {
     showOnly('register');
     document.getElementById('display-name').focus();
+  } else if (intent === 'manage') {
+    lead.textContent = 'Confirm with your passkey to manage your account.';
+    hide(document.getElementById('show-register'));
+    showOnly('actions');
   } else {
     showOnly('actions');
   }

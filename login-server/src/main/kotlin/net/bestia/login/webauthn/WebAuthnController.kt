@@ -9,9 +9,15 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import jakarta.servlet.http.HttpServletRequest
 import net.bestia.login.account.AccountLoginGuard
 import net.bestia.login.account.AccountRepository
+import net.bestia.login.account.loginmethod.CredentialRole
+import net.bestia.login.account.loginmethod.WebAuthnCredentialRepository
+import net.bestia.login.account.security.AccountSecurityLog
+import net.bestia.login.account.security.SecurityEventType
 import net.bestia.login.gamelogin.BrowserLoginService
 import net.bestia.login.gamelogin.GameLoginException
+import net.bestia.login.gamelogin.LoginIntent
 import net.bestia.login.gamelogin.LoginSession
+import net.bestia.login.recovery.PendingRecoveryService
 import net.bestia.login.metrics.LoginMetrics
 import net.bestia.login.metrics.LoginMetrics.CeremonyResult
 import net.bestia.login.metrics.LoginMetrics.CeremonyStep
@@ -24,7 +30,9 @@ import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 import java.time.Duration
+import java.time.Instant
 import java.time.LocalDateTime
+import java.time.ZoneId
 
 /**
  * The browser half of the flow. Called by the login page's JavaScript, never by the game.
@@ -41,6 +49,9 @@ class WebAuthnController(
   private val browserLogin: BrowserLoginService,
   private val recoveryService: AccountRecoveryService,
   private val accounts: AccountRepository,
+  private val credentials: WebAuthnCredentialRepository,
+  private val pendingRecoveries: PendingRecoveryService,
+  private val securityLog: AccountSecurityLog,
   private val accountLoginGuard: AccountLoginGuard,
   private val rateLimiter: RateLimiter,
   private val objectMapper: ObjectMapper,
@@ -96,8 +107,11 @@ class WebAuthnController(
    */
   @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy::class)
   data class VerifyResponse(
+    /** False after a recovery that waits: its passkey signs nobody in yet. */
     val authenticated: Boolean,
-    val recoveryCodes: List<String> = emptyList()
+    val recoveryCode: String? = null,
+    /** When the account's waiting recovery completes. Told to whoever recovers, and to an owner signing in. */
+    val recoveryPendingUntil: Instant? = null
   )
 
   data class WebAuthnFailure(
@@ -141,9 +155,14 @@ class WebAuthnController(
         objectMapper.writeValueAsString(request.credential)
       )
 
-      bindLoginSession(finished.loginSessionIdHash, finished.accountId, browserBinding)
+      val session = bindLoginSession(finished.loginSessionIdHash, finished.accountId, finished.credentialRowId, browserBinding)
+      securityLog.record(finished.accountId, SecurityEventType.SIGNED_IN, finished.credentialRowId, session?.client)
 
-      VerifyResponse(authenticated = true)
+      // A recovery started by someone else shows here, where the owner can still cancel it.
+      val pendingRecovery = pendingRecoveries.pendingFor(finished.accountId)
+        ?.takeIf { finished.role == CredentialRole.OWNER }
+
+      VerifyResponse(authenticated = true, recoveryPendingUntil = pendingRecovery?.completesAt?.let(::instantOf))
     }
   }
 
@@ -185,9 +204,16 @@ class WebAuthnController(
         accepted = setOf(CeremonyType.REGISTRATION, CeremonyType.RECOVERY)
       )
 
-      bindLoginSession(finished.loginSessionIdHash, finished.accountId, browserBinding)
+      val usableFrom = finished.usableFrom
+      if (usableFrom == null) {
+        bindLoginSession(finished.loginSessionIdHash, finished.accountId, finished.credentialRowId, browserBinding)
+      }
 
-      VerifyResponse(authenticated = true, recoveryCodes = finished.recoveryCodes)
+      VerifyResponse(
+        authenticated = usableFrom == null,
+        recoveryCode = finished.recoveryCode,
+        recoveryPendingUntil = usableFrom?.let(::instantOf)
+      )
     }
   }
 
@@ -211,6 +237,7 @@ class WebAuthnController(
     return handle(CeremonyStep.CREDENTIAL_OPTIONS) {
       val session = browserLogin.requireAuthenticated(request.sessionId, browserBinding)
       requireEnrolmentWindow(session)
+      requireOwnerPasskey(session)
 
       val started = registrationService.startCredentialRegistration(
         accountId = requireAccount(session.accountId),
@@ -279,10 +306,13 @@ class WebAuthnController(
   }
 
   /** An account-management ceremony has no login session waiting on it. */
-  private fun bindLoginSession(loginSessionIdHash: String?, accountId: Long, browserBinding: String?) {
-    if (loginSessionIdHash != null) {
-      browserLogin.authenticate(loginSessionIdHash, accountId, browserBinding)
-    }
+  private fun bindLoginSession(
+    loginSessionIdHash: String?,
+    accountId: Long,
+    credentialId: Long,
+    browserBinding: String?
+  ): LoginSession? {
+    return loginSessionIdHash?.let { browserLogin.authenticate(it, accountId, credentialId, browserBinding) }
   }
 
   /** Everything the options call checked, again: the session may have moved on or the account been banned since. */
@@ -292,6 +322,7 @@ class WebAuthnController(
 
     val session = browserLogin.requireAuthenticatedByHash(sessionIdHash, browserBinding)
     requireEnrolmentWindow(session)
+    requireOwnerPasskey(session)
 
     if (session.accountId != ceremony.accountId) {
       throw WebAuthnException("Credential ceremony and login session name different accounts")
@@ -307,8 +338,23 @@ class WebAuthnController(
     }
   }
 
-  /** Only shortly after the sign-in: a credential survives every later revocation, so it needs a fresh proof. */
+  private fun requireOwnerPasskey(session: LoginSession) {
+    val credential = session.credentialId?.let { credentials.findById(it).orElse(null) }
+
+    if (credential?.role != CredentialRole.OWNER) {
+      throw WebAuthnException("Only an owner passkey may add a passkey")
+    }
+  }
+
+  /**
+   * Only shortly after the sign-in: a credential survives every later revocation, so it needs a fresh proof. The
+   * security page is opened for this, so its whole session counts as fresh.
+   */
   private fun requireEnrolmentWindow(session: LoginSession) {
+    if (session.intent == LoginIntent.MANAGE) {
+      return
+    }
+
     val authenticatedAt = session.authenticatedAt
     val fresh = authenticatedAt != null &&
       authenticatedAt.plusSeconds(webAuthnConfig.credentialEnrolmentSeconds).isAfter(LocalDateTime.now())
@@ -316,6 +362,10 @@ class WebAuthnController(
     if (!fresh) {
       throw WebAuthnException("Login session may not enrol a passkey now")
     }
+  }
+
+  private fun instantOf(time: LocalDateTime): Instant {
+    return time.atZone(ZoneId.systemDefault()).toInstant()
   }
 
   private fun requireAccount(accountId: Long?): Long {
@@ -352,6 +402,10 @@ class WebAuthnController(
   private fun <T : Any> handle(step: CeremonyStep, block: () -> T): ResponseEntity<*> {
     return try {
       ResponseEntity.ok(block()).also { metrics.ceremony(step, CeremonyResult.OK) }
+    } catch (e: RecoveryPendingException) {
+      LOG.info { "WebAuthn ceremony rejected: ${e.message}" }
+      metrics.ceremony(step, CeremonyResult.REJECTED)
+      ResponseEntity.status(HttpStatus.BAD_REQUEST).body(WebAuthnFailure(RECOVERY_PENDING_ERROR))
     } catch (e: UnknownCredentialException) {
       LOG.warn(e) { "WebAuthn ceremony rejected" }
       metrics.ceremony(step, CeremonyResult.UNKNOWN_CREDENTIAL)
@@ -379,6 +433,7 @@ class WebAuthnController(
     // Stable across releases: the client string-matches on it to show a specific message. The rest
     // of the failure space stays folded into GENERIC_ERROR - see UnknownCredentialException.
     private const val UNKNOWN_CREDENTIAL_ERROR = "unknown_credential"
+    private const val RECOVERY_PENDING_ERROR = "recovery_pending"
     private const val REQUESTS_PER_WINDOW = 30
     private val WINDOW: Duration = Duration.ofMinutes(1)
 

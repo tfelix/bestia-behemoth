@@ -2,6 +2,8 @@ package net.bestia.login.account.loginmethod
 
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
+import jakarta.persistence.EnumType
+import jakarta.persistence.Enumerated
 import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
@@ -10,6 +12,8 @@ import jakarta.persistence.JoinColumn
 import jakarta.persistence.ManyToOne
 import jakarta.persistence.Table
 import net.bestia.login.account.Account
+import org.hibernate.annotations.JdbcTypeCode
+import org.hibernate.type.SqlTypes
 import java.time.LocalDateTime
 
 /**
@@ -89,4 +93,18 @@ class WebAuthnCredential(
 
   @Column
   override var lastUsedAt: LocalDateTime? = null
+
+  // VARCHAR, not the native ENUM the MariaDB dialect would otherwise pick.
+  @JdbcTypeCode(SqlTypes.VARCHAR)
+  @Enumerated(EnumType.STRING)
+  @Column(nullable = false, length = 16)
+  var role: CredentialRole = CredentialRole.OWNER
+
+  /** Only a guest's passkey expires. */
+  @Column(name = "expires_at", nullable = true)
+  var expiresAt: LocalDateTime? = null
+
+  fun isExpired(now: LocalDateTime): Boolean {
+    return expiresAt?.isAfter(now) == false
+  }
 }

@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.RequestParam
 @Controller
 class GameLoginPageController(
   private val browserLogin: BrowserLoginService,
+  private val loginSessions: LoginSessionService,
   private val webAuthnConfig: WebAuthnConfig,
   private val gameLoginConfig: GameLoginConfig
 ) {
@@ -28,7 +29,6 @@ class GameLoginPageController(
   @GetMapping("/game-login")
   fun page(
     @RequestParam("session") sessionId: String,
-    @RequestParam("intent", required = false) intent: String?,
     @CookieValue(name = BrowserLoginService.BINDING_COOKIE, required = false) presentedBinding: String?,
     response: HttpServletResponse,
     model: Model
@@ -49,9 +49,12 @@ class GameLoginPageController(
 
     response.addHeader(HttpHeaders.SET_COOKIE, bindingCookie(binding).toString())
 
+    val session = loginSessions.requireUsable(sessionId)
+
     model.addAttribute("sessionId", sessionId)
     model.addAttribute("rpName", webAuthnConfig.rpName)
-    model.addAttribute("register", intent.equals(LoginIntent.REGISTER.name, ignoreCase = true))
+    model.addAttribute("intent", session.intent.name.lowercase())
+    model.addAttribute("client", session.client.name.lowercase())
 
     return "game-login"
   }

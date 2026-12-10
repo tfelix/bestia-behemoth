@@ -192,7 +192,7 @@ class LoginMetricsScenario : BasePasskeyScenario() {
       mapOf("session_id" to session.sessionId, "display_name" to displayName, "recovery_code" to "not-a-code"),
       session.cookie
     )
-    recover(VirtualAuthenticator(), displayName, owner.recoveryCodes.first())
+    recover(VirtualAuthenticator(), displayName, owner.recoveryCode!!)
 
     assertEquals(400, wrong.statusCode.value())
     assertEquals(1.0, rejected.moved())

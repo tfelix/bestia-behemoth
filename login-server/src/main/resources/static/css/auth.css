@@ -152,3 +152,79 @@ input[type="text"] {
   color: var(--muted);
   font-size: 0.85rem;
 }
+
+h3 {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 0.95rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.row {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.check {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  margin: 0.25rem 0 1rem;
+  color: var(--ink);
+}
+
+.kit {
+  margin: 0 0 1rem;
+  padding: 1rem;
+  border: 1px solid var(--edge);
+  border-radius: 0.5rem;
+  background: var(--bg);
+}
+
+.kit dt {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.kit dd {
+  margin: 0 0 0.5rem;
+}
+
+.code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: 0.05em;
+  user-select: all;
+  overflow-wrap: anywhere;
+}
+
+.items {
+  margin: 0 0 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.items li {
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--edge);
+}
+
+.items .meta,
+.hint-block {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.items .actions {
+  display: flex;
+  gap: 1rem;
+}
+
+.items .actions .link {
+  width: auto;
+  margin: 0;
+}
+
+.events li {
+  font-size: 0.85rem;
+}

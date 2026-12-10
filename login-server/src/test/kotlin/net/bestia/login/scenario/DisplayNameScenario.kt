@@ -31,7 +31,7 @@ class DisplayNameScenario : BasePasskeyScenario() {
       mapOf(
         "session_id" to session.sessionId,
         "display_name" to " " + name.replace(" ", "   "),
-        "recovery_code" to owner.recoveryCodes.first()
+        "recovery_code" to owner.recoveryCode!!
       ),
       session.cookie
     )

@@ -56,11 +56,10 @@ class PasskeyLoginScenario : BasePasskeyScenario() {
   }
 
   @Test
-  fun `registration hands out a full set of distinct recovery codes`() {
+  fun `registration hands out one recovery code`() {
     val registration = register(VirtualAuthenticator())
 
-    assertEquals(RECOVERY_CODE_COUNT, registration.recoveryCodes.size)
-    assertEquals(RECOVERY_CODE_COUNT, registration.recoveryCodes.toSet().size)
+    assertEquals(29, registration.recoveryCode!!.length)
   }
 
   /**
@@ -76,30 +75,16 @@ class PasskeyLoginScenario : BasePasskeyScenario() {
     val registration = register(lost, displayName)
     val accountId = accountIdOf(exchange(registration.code, registration.verifier))
 
-    val recovered = recover(replacement, displayName, registration.recoveryCodes.first())
+    val recovered = recoverAndSignIn(replacement, displayName, registration.recoveryCode!!)
 
     assertEquals(accountId, accountIdOf(exchange(recovered.code, recovered.verifier)))
-
-    // Recovery replaces the whole set, so nothing from the old one is still usable.
-    val session = start()
-    val response = rawPost(
-      "/api/v1/webauthn/recover/options",
-      mapOf(
-        "session_id" to session.sessionId,
-        "display_name" to displayName,
-        "recovery_code" to registration.recoveryCodes[1]
-      ),
-      session.cookie
-    )
-
-    assertEquals(400, response.statusCode.value())
   }
 
   @Test
   fun `a recovery code cannot be redeemed twice`() {
     val displayName = uniqueDisplayName()
     val registration = register(VirtualAuthenticator(), displayName)
-    val code = registration.recoveryCodes.first()
+    val code = registration.recoveryCode!!
 
     recover(VirtualAuthenticator(), displayName, code)
 
