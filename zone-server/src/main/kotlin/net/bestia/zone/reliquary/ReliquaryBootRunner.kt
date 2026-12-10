@@ -1,5 +1,6 @@
 package net.bestia.zone.reliquary
 
+import net.bestia.zone.cluster.OwnedCells
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.worldgen.civ.BuildingFunction
 import net.bestia.worldgen.civ.SettlementTier
@@ -26,6 +27,7 @@ class ReliquaryBootRunner(
   private val sites: SettlementSiteIndex,
   private val reliquaries: Reliquaries,
   private val world: World,
+  private val ownedCells: OwnedCells,
 ) : CommandLineRunner {
 
   override fun run(vararg args: String?) {
@@ -33,10 +35,12 @@ class ReliquaryBootRunner(
       .mapNotNull { site -> site.buildingsOf(BuildingFunction.TEMPLE).firstOrNull()?.let { site.index to sites.doorstepOf(it) } }
       .toMap()
 
-    temples.forEach { (town, door) -> raise(town, Vec3L(door.x - BESIDE_THE_ENVOYS, door.y, door.z)) }
+    val boxes = temples.mapValues { (_, door) -> Vec3L(door.x - BESIDE_THE_ENVOYS, door.y, door.z) }.filterValues { ownedCells.owns(it) }
+    boxes.forEach { (town, at) -> raise(town, at) }
+    // By every town of the world, not only this node's: what a town's box holds is saved under the town.
     reliquaries.keepWhatTheHistoryKept(temples.keys)
 
-    LOG.info { "Raised ${temples.size} temple treasury boxes" }
+    LOG.info { "Raised ${boxes.size} temple treasury boxes" }
   }
 
   private fun raise(town: Int, at: Vec3L) {

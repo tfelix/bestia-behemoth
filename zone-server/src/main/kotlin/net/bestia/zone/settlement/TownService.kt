@@ -1,5 +1,6 @@
 package net.bestia.zone.settlement
 
+import net.bestia.zone.cluster.OwnedCells
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.bnet.proto.OperationErrorProto.OpError
 import net.bestia.zone.aoi.AoiLayer
@@ -58,6 +59,7 @@ class TownService(
   private val skills: SkillRepository,
   private val worldService: WorldService,
   private val levels: TownLevels,
+  private val ownedCells: OwnedCells,
   private val clock: Clock = Clock.systemUTC(),
 ) : SiteCompletion {
 
@@ -164,11 +166,14 @@ class TownService(
     signEntityOf[town.id] = signId
   }
 
-  /** Recounts every standing town's buildings and hardens or weakens its sign to match. */
+  /**
+   * Recounts the buildings of every standing town this node owns and hardens or weakens its sign to match.
+   * Another node's town is left alone: its buildings are not loaded here, so it would count as empty.
+   */
   fun regrow(world: World) {
     val finished = structureRegistry.all().filterNot { it.isUnderConstruction }
 
-    for (town in towns.all().filter { it.isStanding }) {
+    for (town in towns.all().filter { it.isStanding && ownedCells.owns(it.sign) }) {
       val buildings = finished.map { TownGrowth.Building(it.kind, towns.metresBetween(town.sign, it.position), it.upgrades) }
         .filter { it.distanceMetres <= TownGrowth.MAX_RADIUS_METRES }
       val size = TownGrowth.sizeOf(buildings)
