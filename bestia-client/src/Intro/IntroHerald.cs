@@ -23,6 +23,14 @@ namespace BestiaBehemothClient.Intro
     /// <summary>The great rift in the circle, and the four smaller ones around it the creatures pour out of.</summary>
     public const ulong FirstRiftEntityId = 900_020;
 
+    /// <summary>The blood-red sigil on the circle's stones, the rift's anchor.</summary>
+    public const ulong SigilEntityId = 900_030;
+
+    /// <summary>The client's EffectDB id of the summoning sigil decal.</summary>
+    public const ulong SigilEffectId = 19;
+
+    public static readonly (int X, int Y) SigilTile = (IntroLayout.CircleCentreX, IntroLayout.CircleCentreY);
+
     /// <summary>A little north of the circle's middle, so the Herald stands clear of it: both are dark violet.</summary>
     public static readonly (int X, int Y) RiftTile = (IntroLayout.CircleCentreX, IntroLayout.CircleCentreY - 3);
 
