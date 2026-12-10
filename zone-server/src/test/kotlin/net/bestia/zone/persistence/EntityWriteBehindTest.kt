@@ -44,6 +44,10 @@ class EntityWriteBehindTest {
     override val kind = "test"
     override val loadsAtStartup = false
     override val reads: ComponentClassSet = emptySet()
+    override fun read(cells: CellSet): Rehydration {
+      return Rehydration.NOTHING
+    }
+
     override fun supports(world: World, id: EntityId): Boolean {
       return true
     }

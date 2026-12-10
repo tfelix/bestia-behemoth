@@ -1,5 +1,6 @@
 package net.bestia.zone.master.persistence
 
+import net.bestia.zone.persistence.Rehydration
 import net.bestia.zone.casting.portal.WarpMarks
 import net.bestia.zone.item.profession.Professions
 import net.bestia.zone.item.profession.Profession
@@ -218,6 +219,10 @@ class MasterEntityPersister(
 
   /** Masters are rehydrated on demand at login, not at startup. */
   override fun load(world: World, cells: CellSet) = Unit
+
+  override fun read(cells: CellSet): Rehydration {
+    return Rehydration.NOTHING
+  }
 
   companion object {
     private val LOG = KotlinLogging.logger { }

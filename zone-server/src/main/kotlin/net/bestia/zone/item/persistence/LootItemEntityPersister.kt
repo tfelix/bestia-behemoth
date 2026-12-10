@@ -13,6 +13,7 @@ import net.bestia.zone.item.ecs.GroundItemStack
 import net.bestia.zone.item.ecs.ItemEnchantments
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.persistence.EntityPersister
+import net.bestia.zone.persistence.Rehydration
 import net.bestia.zone.persistence.EntitySnapshot
 import net.bestia.zone.persistence.PersistedEntity
 import net.bestia.zone.persistence.PersistedEntityRepository
@@ -83,30 +84,37 @@ class LootItemEntityPersister(
 
   @Transactional(readOnly = true)
   override fun load(world: World, cells: CellSet) {
-    val rows = repository.findAllByKindWithin(kind, cells)
-    var loaded = 0
-    for (row in rows) {
-      val json = row.components.firstOrNull()?.data ?: continue
-      val snap = objectMapper.readValue<LootSnapshot>(json)
+    read(cells).into(world)
+  }
 
-      lootItemEntitySpawner.spawnLootItem(
-        world = world,
-        itemId = snap.itemId,
-        amount = snap.amount,
-        pos = Vec3L(snap.x, snap.y, snap.z),
-        uniqueId = snap.uniqueId,
-        entityId = snap.entityId,
-        despawnAt = snap.despawnAt,
-        integrityLost = snap.integrityLost,
-        provenance = snap.provenance,
-        roll = snap.roll,
-        enchantments = snap.enchantments,
-        enchantedSince = snap.enchantedSince,
-        heldWeight = snap.heldWeight,
-      )
-      loaded++
+  @Transactional(readOnly = true)
+  override fun read(cells: CellSet): Rehydration {
+    val saved = repository.findAllByKindWithin(kind, cells).mapNotNull { row ->
+      row.components.firstOrNull()?.data?.let { objectMapper.readValue<LootSnapshot>(it) }
     }
-    LOG.info { "Rehydrated $loaded persisted ground item entities" }
+
+    return Rehydration { world ->
+      saved.forEach { rehydrate(world, it) }
+      LOG.info { "Rehydrated ${saved.size} persisted ground item entities" }
+    }
+  }
+
+  private fun rehydrate(world: World, snap: LootSnapshot) {
+    lootItemEntitySpawner.spawnLootItem(
+      world = world,
+      itemId = snap.itemId,
+      amount = snap.amount,
+      pos = Vec3L(snap.x, snap.y, snap.z),
+      uniqueId = snap.uniqueId,
+      entityId = snap.entityId,
+      despawnAt = snap.despawnAt,
+      integrityLost = snap.integrityLost,
+      provenance = snap.provenance,
+      roll = snap.roll,
+      enchantments = snap.enchantments,
+      enchantedSince = snap.enchantedSince,
+      heldWeight = snap.heldWeight,
+    )
   }
 
   private fun cellOf(saved: LootSnapshot): Int {
