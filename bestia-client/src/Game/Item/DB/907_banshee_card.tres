@@ -9,3 +9,4 @@ name_key = "BANSHEE_CARD"
 description_key = "BANSHEE_CARD_DESC"
 weight = 1
 type = 2
+card_species = "banshee"

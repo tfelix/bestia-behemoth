@@ -9,3 +9,4 @@ name_key = "HILL_OGRE_CARD"
 description_key = "HILL_OGRE_CARD_DESC"
 weight = 1
 type = 2
+card_species = "hill_ogre"

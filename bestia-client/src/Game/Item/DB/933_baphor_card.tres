@@ -9,3 +9,4 @@ name_key = "BAPHOR_CARD"
 description_key = "BAPHOR_CARD_DESC"
 weight = 1
 type = 2
+card_species = "baphor"

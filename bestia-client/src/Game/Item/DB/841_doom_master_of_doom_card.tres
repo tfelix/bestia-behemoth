@@ -9,3 +9,4 @@ name_key = "DOOM_MASTER_OF_DOOM_CARD"
 description_key = "DOOM_MASTER_OF_DOOM_CARD_DESC"
 weight = 1
 type = 2
+card_species = "doom_master_of_doom"

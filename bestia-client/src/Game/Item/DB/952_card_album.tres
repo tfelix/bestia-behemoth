@@ -1,6 +1,7 @@
-[gd_resource type="Resource" script_class="ItemResource" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="ItemResource" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://Game/Item/item_resource.gd" id="1_script"]
+[ext_resource type="Script" path="res://Game/Item/UseScripts/card_album_use.gd" id="2_album_use"]
 
 [resource]
 script = ExtResource("1_script")
@@ -8,3 +9,4 @@ item_id = 952
 name_key = "CARD_ALBUM"
 description_key = "CARD_ALBUM_DESC"
 weight = 200
+item_script = ExtResource("2_album_use")

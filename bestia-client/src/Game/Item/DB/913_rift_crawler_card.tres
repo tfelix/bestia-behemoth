@@ -9,3 +9,4 @@ name_key = "RIFT_CRAWLER_CARD"
 description_key = "RIFT_CRAWLER_CARD_DESC"
 weight = 1
 type = 2
+card_species = "rift_crawler"

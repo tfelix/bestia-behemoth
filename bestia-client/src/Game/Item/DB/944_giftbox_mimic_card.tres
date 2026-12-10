@@ -9,3 +9,4 @@ name_key = "GIFTBOX_MIMIC_CARD"
 description_key = "GIFTBOX_MIMIC_CARD_DESC"
 weight = 1
 type = 2
+card_species = "giftbox_mimic"

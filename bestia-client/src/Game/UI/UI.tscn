@@ -58,6 +58,7 @@
 [ext_resource type="PackedScene" path="res://Game/UI/Announcement/AnnouncementBanner.tscn" id="98_announce"]
 [ext_resource type="PackedScene" path="res://Game/UI/WorldEnd/WorldEnd.tscn" id="99_world_end"]
 [ext_resource type="PackedScene" path="res://Game/UI/BestiaStorage/BestiaStoragePanel.tscn" id="99_bestiastorage"]
+[ext_resource type="PackedScene" path="res://Game/UI/CardAlbum/CardAlbumPanel.tscn" id="cardalbum_panel"]
 [ext_resource type="PackedScene" path="res://Game/UI/Inn/InnPanel.tscn" id="100_inn"]
 [ext_resource type="PackedScene" path="res://Game/UI/BugReport/BugReport.tscn" id="101_bugreport"]
 [ext_resource type="PackedScene" path="res://Game/UI/Order/OrderPanel.tscn" id="102_order"]
@@ -269,6 +270,12 @@ visible = false
 layout_mode = 1
 content = ExtResource("99_bestiastorage")
 window_title = "Bestia Storage"
+
+[node name="CardAlbumWin" parent="." instance=ExtResource("8_wdgtw")]
+visible = false
+layout_mode = 1
+content = ExtResource("cardalbum_panel")
+window_title = "Card Album"
 
 [node name="OrderWin" parent="." instance=ExtResource("8_wdgtw")]
 visible = false

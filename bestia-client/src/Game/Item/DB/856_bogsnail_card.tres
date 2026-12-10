@@ -9,3 +9,4 @@ name_key = "BOGSNAIL_CARD"
 description_key = "BOGSNAIL_CARD_DESC"
 weight = 1
 type = 2
+card_species = "bogsnail"

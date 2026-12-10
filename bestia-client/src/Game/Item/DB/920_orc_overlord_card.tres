@@ -9,3 +9,4 @@ name_key = "ORC_OVERLORD_CARD"
 description_key = "ORC_OVERLORD_CARD_DESC"
 weight = 1
 type = 2
+card_species = "orc_overlord"
