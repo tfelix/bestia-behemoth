@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component
 @Order(115)
 class BlackboardBootRunner(
   private val boards: Blackboards,
-  private val startTownBoards: StartTownBoards,
+  private val startTownBoards: StartTownBoardLoader,
   private val offers: BlackboardOffers,
   private val world: World,
   private val ownedCells: OwnedCells,
@@ -22,11 +22,10 @@ class BlackboardBootRunner(
     val built = boards.built()
     built.forEach { boards.raise(world, it.position, it.id) }
 
-    val startTownSpots = startTownBoards.spots().filter { ownedCells.owns(it) }
-    startTownSpots.forEach { boards.raise(world, it, structureId = null) }
+    startTownBoards.read(ownedCells.current()).into(world)
     offers.refresh()
 
-    LOG.info { "Raised ${built.size} built blackboards and ${startTownSpots.size} in the start towns" }
+    LOG.info { "Raised ${built.size} built blackboards and the ones in the start towns" }
   }
 
   private companion object {
