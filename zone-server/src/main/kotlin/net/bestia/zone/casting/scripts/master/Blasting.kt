@@ -57,8 +57,8 @@ class Blasting : SkillStrategy {
     /** As long as `Blasts` burns a fuse, so the foes are hit as the rock breaks. */
     private const val FUSE_SECONDS = 3f
 
-    /** `30_blasting_charge.tres` in the client's `EffectVisual/DB`. */
-    const val VISUAL_ID = 30L
+    /** `20_blasting_charge.tres` in the client's `EffectVisual/DB`. */
+    const val VISUAL_ID = 20L
 
     /** `2 m` at Lv.1: the client cannot draw a narrower hole. */
     fun radiusOf(level: Int): Int = FIRST_LEVEL_RADIUS + level.coerceIn(1, MAX_LEVEL) - 1
