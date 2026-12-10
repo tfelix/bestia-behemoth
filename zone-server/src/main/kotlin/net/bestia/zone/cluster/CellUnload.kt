@@ -21,6 +21,7 @@ class CellUnload(
   private val worldCells: WorldCells,
   private val stores: List<CellStore>,
   private val terrainEdits: ChunkEditJournal,
+  private val residents: List<CellResidents>,
 ) {
 
   /**
@@ -38,13 +39,14 @@ class CellUnload(
     writeBehind.persist(world, saved)
     // Not remembered as written: an entity that comes back to this node is a new one to the write-behind.
     writeBehind.forget(saved)
-    leaving.forEach(world::evict)
+    val unplaced = residents.flatMap { it.takeOut(world) { at -> worldCells.of(at) in cells } }
+    (leaving + unplaced).forEach(world::evict)
     stores.forEach { it.unload(cells) }
     // After the stores: held water commits into terrain edits as it is let go. The edits themselves stay in
     // memory, a node also streams terrain it does not simulate.
     terrainEdits.flushDirty()
 
-    return Result(saved.size, leaving.size, played.size)
+    return Result(saved.size, leaving.size + unplaced.size, played.size)
   }
 
   private fun entitiesIn(world: World, cells: CellSet): List<EntityId> {
