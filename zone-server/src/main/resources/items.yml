@@ -15847,3 +15847,53 @@ items:
       A leather album with sleeves for a thousand Bestiarium cards.
 
       Double-click it to sort your cards in and out.
+
+  # --- Multipurpose eggs -----------------------------------------------------------------------------------
+  # The plain egg most birds drop, for everyday cooking. The species eggs (speckled, thunder, phoenix) stay apart.
+  - id: 953
+    item-db-name: multipurpose_egg
+    base-level: 3
+    weight: 10
+    type: ETC
+    material: FOOD
+    craft-axes: { STATE: -0.2, INTEGRITY: -0.6, HEFT: -0.2, VITALITY: 0.6, COMPLEXITY: 0.2 }
+    description: |
+      A plain white egg. It goes into nearly any pan.
+
+      Dropped by most birds.
+
+  - id: 954
+    item-db-name: mushroom_omelette
+    base-level: 6
+    weight: 36
+    type: USABLE
+    material: FOOD
+    script: MealScript
+    description: |
+      Two eggs folded over fried mushrooms and onion. Quick to make and quick to eat.
+
+      Satisfied for 15 min: +10% stamina regeneration, +3 DEX.
+
+  - id: 955
+    item-db-name: egg_fried_rice
+    base-level: 12
+    weight: 42
+    type: USABLE
+    material: FOOD
+    script: MealScript
+    description: |
+      Marsh rice tossed in a hot pan with an egg and spring onion. Light enough to eat on the move.
+
+      Satisfied for 15 min: +10% stamina regeneration, +3 FLEE.
+
+  - id: 956
+    item-db-name: butter_egg_quiche
+    base-level: 30
+    weight: 60
+    type: USABLE
+    material: FOOD
+    script: MealScript
+    description: |
+      A deep tart of eggs and yak butter in a grain crust. One slice keeps a hunter going until dusk.
+
+      Satisfied for 20 min: +20% stamina regeneration, +4 VIT, +5% healing received.
