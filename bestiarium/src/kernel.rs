@@ -23,6 +23,7 @@ pub fn start(rules: &RuleSet, deck_sizes: [u32; 2], first: Seat) -> GameState {
             played_positions: BTreeSet::new(),
             reshuffles: Vec::new(),
             grave: Vec::new(),
+            banished: Vec::new(),
             wellspring_played: false,
             drew_from_empty_deck: false,
         }
@@ -181,6 +182,7 @@ impl GameState {
         for card in self.field.values_mut() {
             card.damage = 0;
             card.venomed = false;
+            card.regrows = 0;
             card.attack_bonus = 0;
             card.health_bonus = 0;
         }
@@ -280,6 +282,7 @@ impl GameState {
             card,
             target,
             ability: None,
+            source: None,
         });
         self.passes_in_a_row = 0;
         Ok(())
@@ -319,6 +322,9 @@ impl GameState {
                 .entry(source)
                 .and_modify(|card| card.exhausted = true);
         }
+        if ability.sacrifice {
+            self.bury(rules, source);
+        }
         let id = SpellId(self.fresh_id());
         self.chain.push(Spell {
             id,
@@ -326,6 +332,7 @@ impl GameState {
             card,
             target,
             ability: Some(number),
+            source: Some(source),
         });
         self.passes_in_a_row = 0;
         Ok(())
@@ -372,6 +379,7 @@ impl GameState {
             attack_bonus: 0,
             health_bonus: 0,
             venomed: false,
+            regrows: 0,
         };
         self.field.insert(id, entered);
         id

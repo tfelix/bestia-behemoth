@@ -101,6 +101,11 @@ fn check_card(card: &CardDef) -> Result<(), RulesError> {
             return bad("more than one chosen target");
         }
     }
+    let stays_on_field = card.is_bestia() || card.is_fixture();
+    let aims_at_itself = |effect: &Effect| effect.aim() == Some(crate::card::Aim::Itself);
+    if !stays_on_field && card.effects().iter().any(aims_at_itself) {
+        return bad("only a card on the field can aim at itself");
+    }
     if card
         .abilities()
         .iter()

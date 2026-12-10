@@ -67,6 +67,9 @@ pub struct Ability {
     /// Using it exhausts the card, so it works once per turn and not on a drowsy Bestia.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub exhaust: bool,
+    /// Using it puts the card into the grave.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub sacrifice: bool,
     pub effects: Vec<Effect>,
 }
 
@@ -153,6 +156,19 @@ pub enum Effect {
     Destroy {
         to: Aim,
     },
+    /// Like destroy, but nothing saves the card: not Unbreakable and not Regrow.
+    Bury {
+        to: Aim,
+    },
+    /// The card leaves the match. Nothing saves it, and its died effects do not happen.
+    Banish {
+        to: Aim,
+    },
+    /// The next time this turn the Bestia would die from damage or be destroyed, it stays:
+    /// it loses its damage, becomes exhausted and leaves the battle.
+    Regrow {
+        to: Aim,
+    },
     Exhaust {
         to: Aim,
     },
@@ -173,6 +189,8 @@ pub enum Aim {
     OwnBestia,
     /// A Relic or a Sigil.
     Fixture,
+    /// The card on the field that has the effect or the ability. Not chosen.
+    Itself,
     Spell,
     EnemyMaster,
     OwnMaster,
@@ -180,11 +198,14 @@ pub enum Aim {
 
 impl Aim {
     pub fn is_chosen(self) -> bool {
-        !matches!(self, Aim::EnemyMaster | Aim::OwnMaster)
+        !matches!(self, Aim::EnemyMaster | Aim::OwnMaster | Aim::Itself)
     }
 
     fn is_bestia(self) -> bool {
-        matches!(self, Aim::Bestia | Aim::EnemyBestia | Aim::OwnBestia)
+        matches!(
+            self,
+            Aim::Bestia | Aim::EnemyBestia | Aim::OwnBestia | Aim::Itself
+        )
     }
 }
 
@@ -194,6 +215,9 @@ impl Effect {
             Effect::Damage { to, .. }
             | Effect::Pump { to, .. }
             | Effect::Destroy { to }
+            | Effect::Bury { to }
+            | Effect::Banish { to }
+            | Effect::Regrow { to }
             | Effect::Exhaust { to } => Some(to),
             Effect::Dispel => Some(Aim::Spell),
             Effect::GainHealth { .. } | Effect::Draw { .. } | Effect::ReshuffleGrave => None,
@@ -203,8 +227,12 @@ impl Effect {
     pub fn has_sensible_aim(&self) -> bool {
         match *self {
             Effect::Damage { to, .. } => to != Aim::Spell,
-            Effect::Pump { to, .. } | Effect::Exhaust { to } => to.is_bestia(),
-            Effect::Destroy { to } => to.is_bestia() || to == Aim::Fixture,
+            Effect::Pump { to, .. } | Effect::Exhaust { to } | Effect::Regrow { to } => {
+                to.is_bestia()
+            }
+            Effect::Destroy { to } | Effect::Bury { to } | Effect::Banish { to } => {
+                to.is_bestia() || to == Aim::Fixture
+            }
             Effect::Dispel
             | Effect::GainHealth { .. }
             | Effect::Draw { .. }

@@ -49,6 +49,11 @@ pub const MARSH_STRIDER: CardId = CardId(55);
 pub const ASH_WALKER: CardId = CardId(56);
 pub const FLARE: CardId = CardId(57);
 pub const EMBER: CardId = CardId(58);
+pub const TROLL: CardId = CardId(59);
+pub const EXILE: CardId = CardId(60);
+pub const TERROR: CardId = CardId(61);
+pub const BOMB: CardId = CardId(62);
+pub const FIREBREATHER: CardId = CardId(63);
 
 /// A match where a master holds whatever card the test names: the kernel does not know hands.
 pub struct Table {
@@ -178,6 +183,18 @@ impl Table {
         self.invoke(seat, card, None);
         self.both_pass();
         self.newest_on_field()
+    }
+
+    /// Uses the first ability of `source` and lets it happen.
+    pub fn use_ability(&mut self, source: FieldId, target: Option<Target>) {
+        let seat = self.state.field[&source].master;
+        let ability = Action::Activate {
+            source,
+            ability: 0,
+            target,
+        };
+        self.act(seat, ability);
+        self.both_pass();
     }
 
     pub fn attack(&mut self, attackers: &[FieldId]) {
