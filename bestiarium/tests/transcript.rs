@@ -27,7 +27,7 @@ fn an_honest_match_is_judged_as_finished_also_after_a_round_trip_through_json() 
     for seat in [Seat::First, Seat::Second] {
         duel.send(seat, duel.close_message(seat)).unwrap();
     }
-    let won = Outcome::Won(Seat::Second);
+    let won = Outcome::Won(Seat::First);
     assert_eq!(duel.log.outcome(), Some(won));
     assert_eq!(duel.log.awaited(), None);
 

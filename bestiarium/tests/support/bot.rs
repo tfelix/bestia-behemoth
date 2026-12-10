@@ -28,8 +28,8 @@ pub fn fire_against_earth(rules: &RuleSet) -> [Master; 2] {
 pub const FIRE_DECK: &[&str] = &[
     "Cinderpup",
     "Sulphur Imp",
-    "Salamander",
-    "Flamestripe",
+    "Wildfire Spirit",
+    "Rain of Cinders",
     "Emberspitter",
     "Cinder Bolt",
 ];
@@ -43,9 +43,9 @@ pub const SEASON_DECK: &[&str] = &[
     "Turning Season",
 ];
 pub const EARTH_DECK: &[&str] = &[
-    "Sproutling",
+    "Thornling",
     "Burrow Boar",
-    "Conehurler",
+    "Grove Troll",
     "Mossback Stag",
     "Deep Roots",
     "Rootsurge",
