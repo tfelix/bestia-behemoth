@@ -40,6 +40,11 @@ class ChestStorages(
     LOG.info { "Loaded the contents of ${contentsByStructureId.size} chest(s)" }
   }
 
+  /** Forgets the contents of a chest that stands on in another node's world. They are saved with its container. */
+  fun forget(structureId: Long) {
+    contentsByStructureId.remove(structureId)
+  }
+
   /** Gives the prop [entityId] of the chest [structureId] its owner and its contents. */
   fun furnish(world: World, entityId: EntityId, structureId: Long) {
     val entry = structures.of(structureId) ?: return
