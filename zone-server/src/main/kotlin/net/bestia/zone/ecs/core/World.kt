@@ -33,6 +33,12 @@ interface World {
   /** Deferred while systems iterate, like [add] and [remove]. */
   fun destroy(id: EntityId)
 
+  /**
+   * Takes the entity out of this world although it lives on, in another node's world. Unlike [destroy] it is
+   * no death and no vanish. Deferred while systems iterate.
+   */
+  fun evict(id: EntityId)
+
   fun <T : Component> get(id: EntityId, type: KClass<T>): T?
 
   fun <T : Component> getOrThrow(id: EntityId, type: KClass<T>): T

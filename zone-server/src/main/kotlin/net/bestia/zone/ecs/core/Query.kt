@@ -26,6 +26,8 @@ import kotlin.reflect.KClass
 class Query internal constructor(
   private val stores: Map<KClass<out Component>, ComponentStore<out Component>>,
   private val isolateFailures: Boolean = false,
+  private val storeOf: (KClass<out Component>) -> ComponentStore<out Component> = { error("This query cannot be narrowed") },
+  private val excluded: List<ComponentStore<out Component>> = emptyList(),
 ) {
   init {
     require(stores.isNotEmpty()) { "World.query() requires at least one component type" }
@@ -39,7 +41,13 @@ class Query internal constructor(
 
   private fun matchesAll(driver: ComponentStore<out Component>, id: EntityId): Boolean {
     for (s in storeList) if (s !== driver && !s.has(id)) return false
+    for (s in excluded) if (s.has(id)) return false
     return true
+  }
+
+  /** The same join, minus every entity that has one of [types]. Their values cannot be read from the [Row]. */
+  fun without(vararg types: KClass<out Component>): Query {
+    return Query(stores, isolateFailures, storeOf, excluded + types.map(storeOf))
   }
 
   fun each(action: Row.(EntityId) -> Unit) {

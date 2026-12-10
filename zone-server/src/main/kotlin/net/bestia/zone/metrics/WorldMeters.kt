@@ -50,6 +50,9 @@ class WorldMeters(private val world: EcsWorld) : MeterBinder {
     FunctionCounter.builder("zone.world.entities.lifecycle", world) { it.destroyed.toDouble() }
       .tag("event", "destroyed")
       .register(registry)
+    FunctionCounter.builder("zone.world.entities.lifecycle", world) { it.evicted.toDouble() }
+      .tag("event", "evicted")
+      .register(registry)
   }
 
   private fun gauge(registry: MeterRegistry, kind: String, count: () -> Int) {

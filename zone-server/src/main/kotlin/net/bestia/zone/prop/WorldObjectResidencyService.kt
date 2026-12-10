@@ -139,7 +139,7 @@ class WorldObjectResidencyService(
    * Materialises up to [budget] queued columns and releases up to [budget] more.
    *
    * Budgeted for the reason `ChunkStreamConfig.chunksPerTickPerPlayer` is: a login queues a whole view volume
-   * at once, and `World.destroyNow` walks *every* component store per entity - about fifty of them - so an
+   * at once, and `EcsWorld.departNow` walks *every* component store per entity - about fifty of them - so an
    * unbudgeted mass release is measured in whole ticks.
    *
    * @return how many columns were materialised and released
