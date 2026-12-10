@@ -13,7 +13,6 @@ size: MEDIUM
 default-attack: MELEE
 aspd: 90
 ai: aggressive_melee
-jobs: []
 attack-power: 0.24
 weight: 70
 health: 24000
