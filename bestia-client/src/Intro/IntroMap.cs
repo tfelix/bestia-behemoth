@@ -285,7 +285,10 @@ namespace BestiaBehemothClient.Intro
       return (IsOnTrail(tileX, tileY) ? PackedEarth : Grass, Dirt);
     }
 
-    /// <summary>A trodden trail along the middle of both paths, from the stone circle to the forest and the home.</summary>
+    /// <summary>
+    /// A trodden trail along the middle of both paths: from the stone circle to the forest, and from the forest through
+    /// the home, round to the south of the house and up to its door.
+    /// </summary>
     private static bool IsOnTrail(int tileX, int tileY)
     {
       var trailX = L.NorthPath.CentreX + 0.5 + Wobble(tileY / 7.0);
@@ -295,8 +298,31 @@ namespace BestiaBehemothClient.Intro
         return true;
       }
 
-      var trailY = L.WestPath.CentreY + 0.5 + Wobble(tileX / 7.0 + 31.0);
-      return tileX >= L.Forest.CentreX && tileX <= IntroHouse.Room.Left - 2 && Math.Abs(tileY - trailY) <= TrailHalfWidth;
+      if (tileX < L.Forest.CentreX || tileX > IntroHouse.DoorX + 1)
+      {
+        return false;
+      }
+
+      var trailY = WestTrailY(tileX);
+      if (Math.Abs(tileY - trailY) <= TrailHalfWidth)
+      {
+        return true;
+      }
+
+      return Math.Abs(tileX - IntroHouse.DoorX) <= 1 && tileY > IntroHouse.Room.Bottom && tileY < trailY;
+    }
+
+    /// <summary>
+    /// The west trail's middle row: wandering along the path, then bending south through the home to run below the
+    /// house, a few rows from its door.
+    /// </summary>
+    private static double WestTrailY(int tileX)
+    {
+      var wandering = L.WestPath.CentreY + 0.5 + Wobble(tileX / 7.0 + 31.0);
+      var bendFromX = L.WestPath.Right;
+      var bendToX = IntroHouse.Room.Left - 4;
+      var bent = SmoothStep(Math.Clamp((tileX - bendFromX) / (double)(bendToX - bendFromX), 0.0, 1.0));
+      return Lerp(wandering, IntroHouse.Room.Bottom + 4, bent);
     }
 
     private static double Wobble(double t) => 1.2 * (2.0 * ValueNoise(t, 3.7) - 1.0);

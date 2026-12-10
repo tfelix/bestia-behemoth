@@ -130,6 +130,22 @@ namespace BestiaBehemothClient.Tests.Intro
       Assert.True(inside.Count > IntroHouse.Room.Inside(IntroHouse.Room.CentreX, IntroHouse.Room.CentreY) * 10);
     }
 
+    /// <summary>The trail through the home bends round to the house's door instead of ending beside the house.</summary>
+    [Fact]
+    public void The_trail_leads_to_the_house_door()
+    {
+      Assert.Equal(PackedEarth, TopBlockOf(IntroHouse.DoorX, IntroHouse.Room.Bottom + 2));
+      Assert.NotEqual(PackedEarth, TopBlockOf(IntroHouse.Room.Left - 2, L.WestPath.CentreY));
+    }
+
+    private const int PackedEarth = 63;
+
+    private static int TopBlockOf(int tileX, int tileY)
+    {
+      var chunk = LocalZoneDriver.Map.ChunkAt(new ChunkKey(tileX / WorldLayout.ChunkSize, tileY / WorldLayout.ChunkSize, 0));
+      return chunk.BlockAt(tileX % WorldLayout.ChunkSize, tileY % WorldLayout.ChunkSize, IntroMap.GroundZ - 1);
+    }
+
     private static HashSet<(long X, long Y)> FloodFillFromSpawn(bool doorOpen = true)
     {
       var map = LocalZoneDriver.Map.Fork();
