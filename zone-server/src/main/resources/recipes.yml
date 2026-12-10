@@ -3423,3 +3423,44 @@ recipes:
     station: WORKBENCH
     craftSeconds: 8.0
     baseSuccessChance: 1
+
+  # --- Egg meals, from the multipurpose egg most birds drop --------------------------------------------------
+
+  - id: 698
+    identifier: MUSHROOM_OMELETTE
+    effect: PRODUCE
+    output: { item: mushroom_omelette, amount: 1 }
+    inputs:
+      - { item: multipurpose_egg, amount: 2 }
+      - { item: field_mushroom, amount: 1 }
+      - { item: wild_onion, amount: 1 }
+    skill: { skill: M_COOKING, level: 1 }
+    station: CAMPFIRE
+    craftSeconds: 4.9
+    baseSuccessChance: 0.85
+
+  - id: 699
+    identifier: EGG_FRIED_RICE
+    effect: PRODUCE
+    output: { item: egg_fried_rice, amount: 1 }
+    inputs:
+      - { item: multipurpose_egg, amount: 1 }
+      - { item: marsh_rice, amount: 2 }
+      - { item: wild_onion, amount: 1 }
+    skill: { skill: M_COOKING, level: 1 }
+    station: CAMPFIRE
+    craftSeconds: 5.8
+    baseSuccessChance: 0.8
+
+  - id: 700
+    identifier: BUTTER_EGG_QUICHE
+    effect: PRODUCE
+    output: { item: butter_egg_quiche, amount: 1 }
+    inputs:
+      - { item: multipurpose_egg, amount: 3 }
+      - { item: yak_butter, amount: 1 }
+      - { item: grain, amount: 1 }
+    skill: { skill: M_COOKING, level: 1 }
+    station: CAMPFIRE
+    craftSeconds: 8.5
+    baseSuccessChance: 0.66

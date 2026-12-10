@@ -295,6 +295,26 @@ meals:
     restore: { health: 780, stamina: 269 }
     bonus: { stamina-regen-percent: 40, agility: 8, aspd-percent: 5 }
 
+  # The egg meals, from the multipurpose egg most birds drop (recipes 698-700).
+
+  # 45. Mushroom Omelette (Lv 6)
+  - meal: mushroom_omelette
+    duration-seconds: 900
+    restore: { health: 100, stamina: 59 }
+    bonus: { stamina-regen-percent: 10, dexterity: 3 }
+
+  # 46. Egg-Fried Rice (Lv 12)
+  - meal: egg_fried_rice
+    duration-seconds: 900
+    restore: { health: 160, stamina: 77 }
+    bonus: { stamina-regen-percent: 10, flee: 3 }
+
+  # 47. Butter Egg Quiche (Lv 30)
+  - meal: butter_egg_quiche
+    duration-seconds: 1200
+    restore: { health: 340, stamina: 133 }
+    bonus: { stamina-regen-percent: 20, vitality: 4, heal-received-percent: 5 }
+
   # Feast Pie, sold at a town's feast
   - meal: feast_pie
     duration-seconds: 1800

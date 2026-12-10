@@ -34,8 +34,8 @@ class MealContentTest {
     .filter { meals.isMeal(it.output!!.itemId) }
 
   @Test
-  fun `forty-four meals, each cooked at a campfire by exactly one recipe`() {
-    assertEquals(44, cooked.size)
+  fun `forty-seven meals, each cooked at a campfire by exactly one recipe`() {
+    assertEquals(47, cooked.size)
     assertEquals(cooked.map { it.itemId }.toSet(), cooking.map { it.output!!.itemId }.toSet())
     assertEquals(cooking.size, cooking.map { it.output!!.itemId }.toSet().size)
     assertTrue(cooking.all { it.station == StaticEntityKind.CAMPFIRE })
