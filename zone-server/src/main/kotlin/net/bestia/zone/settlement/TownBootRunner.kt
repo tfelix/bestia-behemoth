@@ -15,6 +15,7 @@ import org.springframework.stereotype.Component
 class TownBootRunner(
   private val registry: TownRegistry,
   private val towns: TownService,
+  private val signs: CitySigns,
   private val world: World,
   private val ownedCells: OwnedCells,
 ) : CommandLineRunner {
@@ -24,6 +25,6 @@ class TownBootRunner(
     towns.resolveSkills()
     towns.regrow(world)
 
-    registry.all().filter { it.isStanding && ownedCells.owns(it.sign) }.forEach { towns.raiseSign(world, it) }
+    signs.read(ownedCells.current()).into(world)
   }
 }
