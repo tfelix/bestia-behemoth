@@ -1,7 +1,7 @@
 //! The English rules text of a card, built from its data. Every client shows the same words, and
 //! a card cannot say something else than it does.
 
-use crate::card::{Ability, Aim, CardDef, CardKind, Effect, Keyword, Lasting, Side};
+use crate::card::{Ability, Aim, Amount, CardDef, CardKind, Effect, Keyword, Lasting, Side};
 use crate::element::{Element, Mana};
 
 /// Keywords first, then one sentence per effect.
@@ -43,6 +43,14 @@ pub fn rules_text(card: &CardDef) -> String {
         }
     }
     sentences.extend(card.abilities().iter().map(ability_text));
+    if let Some(upkeep) = &card.upkeep {
+        let or: Vec<String> = upkeep.or.iter().map(sentence).collect();
+        let or = match or.is_empty() {
+            true => "Bury this card.".to_string(),
+            false => or.join(" "),
+        };
+        sentences.push(format!("Dawn: Pay {}, or: {or}", cost_text(&upkeep.cost)));
+    }
     sentences.join(" ")
 }
 
@@ -60,6 +68,14 @@ pub fn ability_text(ability: &Ability) -> String {
     }
 }
 
+/// The cost of a card, like "X, 1 fire" for a card with X.
+pub fn card_cost_text(card: &CardDef) -> String {
+    let x = card.x.then(|| "X".to_string());
+    let mana = Some(cost_text(&card.cost)).filter(|mana| !mana.is_empty());
+    let parts: Vec<String> = x.into_iter().chain(mana).collect();
+    parts.join(", ")
+}
+
 /// A cost like "1 fire, 2 any". Normal mana is paid with any element.
 pub fn cost_text(cost: &Mana) -> String {
     let of_an_element = cost
@@ -75,10 +91,22 @@ pub fn cost_text(cost: &Mana) -> String {
 
 fn sentence(effect: &Effect) -> String {
     match *effect {
-        Effect::Damage { amount, to } => format!("{amount} damage to {}.", aimed_at(to)),
-        Effect::GainHealth { amount } => format!("Gain {amount} health."),
-        Effect::Draw { count: 1 } => "Draw a card.".into(),
-        Effect::Draw { count } => format!("Draw {count} cards."),
+        Effect::Damage { amount, to } => format!("{} damage to {}.", number(amount), aimed_at(to)),
+        Effect::GainHealth { amount } => format!("Gain {} health.", number(amount)),
+        Effect::Draw {
+            count: Amount::Fixed(1),
+        } => "Draw a card.".into(),
+        Effect::Draw { count } => format!("Draw {} cards.", number(count)),
+        Effect::Mana {
+            element: Element::Normal,
+            amount,
+        } => format!("Add {amount} plain mana."),
+        Effect::Mana { element, amount } => {
+            format!(
+                "Add {amount} {} mana.",
+                format!("{element:?}").to_lowercase()
+            )
+        }
         Effect::Pump { attack, health, to } => {
             format!("Give {} {attack:+}/{health:+} this turn.", aimed_at(to))
         }
@@ -100,6 +128,13 @@ pub fn keyword_text(keyword: Keyword) -> String {
         Keyword::Stride(element) => format!("Stride ({})", lower(element)),
         Keyword::Immune(element) => format!("Immune to {}", lower(element)),
         plain => format!("{plain:?}"),
+    }
+}
+
+fn number(amount: Amount) -> String {
+    match amount {
+        Amount::Fixed(number) => number.to_string(),
+        Amount::X(_) => "X".to_string(),
     }
 }
 

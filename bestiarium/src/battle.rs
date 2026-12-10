@@ -195,6 +195,7 @@ impl GameState {
                 card: on_field.card,
                 master: on_field.master,
                 on_field: Some(striker),
+                x: 0,
             };
             self.deal_damage(rules, source, target, damage);
         }

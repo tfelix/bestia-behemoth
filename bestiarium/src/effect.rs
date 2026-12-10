@@ -11,6 +11,8 @@ pub(crate) struct Source {
     pub card: CardId,
     pub master: Seat,
     pub on_field: Option<FieldId>,
+    /// The X of an invoked card, 0 for anything else.
+    pub x: i32,
 }
 
 impl GameState {
@@ -100,6 +102,7 @@ impl GameState {
             card: spell.card,
             master: spell.master,
             on_field: itself,
+            x: spell.x as i32,
         };
         // An effect that lost its target finds `None` and does nothing.
         for effect in effects {
@@ -107,7 +110,13 @@ impl GameState {
         }
     }
 
-    fn apply(&mut self, rules: &RuleSet, source: Source, effect: &Effect, target: Option<Target>) {
+    pub(crate) fn apply(
+        &mut self,
+        rules: &RuleSet,
+        source: Source,
+        effect: &Effect,
+        target: Option<Target>,
+    ) {
         let master = source.master;
         let target = match effect.aim() {
             Some(Aim::Itself) => source.on_field.and_then(|id| self.as_target(rules, id)),
@@ -121,11 +130,18 @@ impl GameState {
                     _ => target,
                 };
                 if let Some(hit) = hit {
-                    self.deal_damage(rules, source, hit, *amount);
+                    self.deal_damage(rules, source, hit, amount.value(source.x));
                 }
             }
-            (Effect::GainHealth { amount }, _) => self.master_mut(master).health += amount,
-            (Effect::Draw { count }, _) => (0..*count).for_each(|_| self.draw(master)),
+            (Effect::GainHealth { amount }, _) => {
+                self.master_mut(master).health += amount.value(source.x)
+            }
+            (Effect::Draw { count }, _) => {
+                (0..count.value(source.x)).for_each(|_| self.draw(master))
+            }
+            (Effect::Mana { element, amount }, _) => {
+                self.master_mut(master).mana.add(*element, *amount)
+            }
             (Effect::Pump { attack, health, .. }, Some(Target::Bestia(id))) => {
                 self.field.entry(id).and_modify(|bestia| {
                     bestia.attack_bonus += attack;
@@ -267,6 +283,7 @@ impl GameState {
                 card: buried.card,
                 master: buried.master,
                 on_field: None,
+                x: 0,
             };
             for effect in died {
                 self.apply(rules, source, effect, None);

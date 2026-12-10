@@ -1,8 +1,9 @@
 //! The turn structure: who may act, what an action costs, and when a phase ends.
 
 use crate::action::{Action, Illegal};
-use crate::card::{CardDef, CardId, CardKind, Keyword, chosen_aim};
-use crate::element::Mana;
+use crate::card::{CardDef, CardId, CardKind, Effect, Keyword, Upkeep, chosen_aim};
+use crate::effect::Source;
+use crate::element::{Element, Mana};
 use crate::rules::RuleSet;
 use crate::state::{
     Awaiting, Battle, FieldCard, FieldId, GameState, MasterState, Phase, Reshuffle, Seat, Spell,
@@ -39,6 +40,7 @@ pub fn start(rules: &RuleSet, deck_sizes: [u32; 2], first: Seat) -> GameState {
         field: BTreeMap::new(),
         chain: Vec::new(),
         battle: Battle::default(),
+        upkeep_due: Vec::new(),
         next_id: 0,
         outcome: None,
     }
@@ -66,7 +68,7 @@ pub fn step(
         (Awaiting::Mulligan(_), Action::Keep) => next.keep_hand(seat),
         (Awaiting::Mulligan(_), Action::Mulligan) => next.mulligan(seat)?,
         (Awaiting::Initiative(_), Action::Pass) => next.pass(rules),
-        (Awaiting::Initiative(_), Action::Channel { source }) => {
+        (Awaiting::Initiative(_) | Awaiting::Upkeep(_), Action::Channel { source }) => {
             next.channel(rules, seat, *source)?
         }
         (Awaiting::Initiative(_), Action::PlayWellspring { position, card }) => {
@@ -78,8 +80,9 @@ pub fn step(
                 position,
                 card,
                 target,
+                x,
             },
-        ) => next.invoke(rules, seat, *position, *card, *target)?,
+        ) => next.invoke(rules, seat, *position, *card, *target, *x)?,
         (
             Awaiting::Initiative(_),
             Action::Activate {
@@ -88,6 +91,8 @@ pub fn step(
                 target,
             },
         ) => next.activate(rules, seat, *source, *ability, *target)?,
+        (Awaiting::Upkeep(_), Action::PayUpkeep) => next.pay_upkeep(rules, seat)?,
+        (Awaiting::Upkeep(_), Action::SkipUpkeep) => next.skip_upkeep(rules),
         (Awaiting::Attackers(_), Action::Attack { attackers }) => {
             next.declare_attackers(rules, seat, attackers)?
         }
@@ -188,10 +193,10 @@ impl GameState {
         }
         self.turn += 1;
         self.active = self.active.other();
-        self.begin_turn();
+        self.begin_turn(rules);
     }
 
-    fn begin_turn(&mut self) {
+    fn begin_turn(&mut self, rules: &RuleSet) {
         let active = self.active;
         for card in self.field.values_mut().filter(|card| card.master == active) {
             card.exhausted = false;
@@ -200,6 +205,59 @@ impl GameState {
         self.master_mut(active).wellspring_played = false;
         self.draw(active);
         self.enter(Phase::Dawn);
+        let asks_for_upkeep = |card: &FieldCard| {
+            card.master == active
+                && rules
+                    .card(card.card)
+                    .is_some_and(|def| def.upkeep.is_some())
+        };
+        let due = self.field.iter().filter(|(_, card)| asks_for_upkeep(card));
+        self.upkeep_due = due.map(|(&id, _)| id).collect();
+        self.await_next_upkeep();
+    }
+
+    fn await_next_upkeep(&mut self) {
+        self.awaiting = match self.upkeep_due.first() {
+            Some(_) => Awaiting::Upkeep(self.active),
+            None => Awaiting::Initiative(self.active),
+        };
+    }
+
+    fn pay_upkeep(&mut self, rules: &RuleSet, seat: Seat) -> Result<(), Illegal> {
+        let upkeep = self
+            .upkeep_due
+            .first()
+            .and_then(|id| self.upkeep_of(rules, *id));
+        if let Some(upkeep) = upkeep {
+            let mana_left = self.master(seat).mana.after_paying(&upkeep.cost);
+            self.master_mut(seat).mana = mana_left.ok_or(Illegal::CannotPay)?;
+        }
+        self.upkeep_due.remove(0);
+        self.await_next_upkeep();
+        Ok(())
+    }
+
+    fn skip_upkeep(&mut self, rules: &RuleSet) {
+        let id = self.upkeep_due.remove(0);
+        if let (Some(upkeep), Some(on_field)) = (self.upkeep_of(rules, id), self.field.get(&id)) {
+            let source = Source {
+                card: on_field.card,
+                master: on_field.master,
+                on_field: Some(id),
+                x: 0,
+            };
+            if upkeep.or.is_empty() {
+                self.bury(rules, id);
+            }
+            for effect in &upkeep.or {
+                self.apply(rules, source, effect, None);
+            }
+        }
+        self.await_next_upkeep();
+    }
+
+    fn upkeep_of<'a>(&self, rules: &'a RuleSet, id: FieldId) -> Option<&'a Upkeep> {
+        rules.card(self.field.get(&id)?.card)?.upkeep.as_ref()
     }
 
     pub(crate) fn draw(&mut self, seat: Seat) {
@@ -254,8 +312,12 @@ impl GameState {
         position: u32,
         card: CardId,
         target: Option<Target>,
+        x: u32,
     ) -> Result<(), Illegal> {
         let def = rules.card(card).ok_or(Illegal::UnknownCard)?;
+        if x > 0 && !def.x {
+            return Err(Illegal::BadX);
+        }
         let is_quick = match def.kind {
             CardKind::Wellspring { .. } => return Err(Illegal::WrongCardKind),
             CardKind::Quick { .. } => true,
@@ -268,10 +330,12 @@ impl GameState {
         if !self.is_acceptable_target(rules, seat, def, target) {
             return Err(Illegal::BadTarget);
         }
+        let mut cost = def.cost.clone();
+        cost.add(Element::Normal, x);
         let mana_left = self
             .master(seat)
             .mana
-            .after_paying(&def.cost)
+            .after_paying(&cost)
             .ok_or(Illegal::CannotPay)?;
         self.take_from_hand(seat, position)?;
         self.master_mut(seat).mana = mana_left;
@@ -283,6 +347,7 @@ impl GameState {
             target,
             ability: None,
             source: None,
+            x,
         });
         self.passes_in_a_row = 0;
         Ok(())
@@ -325,6 +390,19 @@ impl GameState {
         if ability.sacrifice {
             self.bury(rules, source);
         }
+        if ability.effects.iter().all(Effect::is_mana) {
+            // Mana is there at once, like the mana of a Wellspring: nobody can answer it.
+            let source = Source {
+                card,
+                master: seat,
+                on_field: Some(source),
+                x: 0,
+            };
+            for effect in &ability.effects {
+                self.apply(rules, source, effect, None);
+            }
+            return Ok(());
+        }
         let id = SpellId(self.fresh_id());
         self.chain.push(Spell {
             id,
@@ -333,6 +411,7 @@ impl GameState {
             target,
             ability: Some(number),
             source: Some(source),
+            x: 0,
         });
         self.passes_in_a_row = 0;
         Ok(())

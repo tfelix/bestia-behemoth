@@ -2,7 +2,7 @@
 //! the guard survives. It is a practice partner and the player of recorded test matches.
 
 use crate::action::{Action, GuardOrder};
-use crate::card::{Aim, CardId, CardKind, Effect, chosen_aim};
+use crate::card::{Aim, CardDef, CardId, CardKind, Effect, chosen_aim};
 use crate::kernel::step;
 use crate::rules::RuleSet;
 use crate::state::{Awaiting, FieldId, GameState, Phase, Seat, Target};
@@ -34,6 +34,7 @@ pub fn choose(rules: &RuleSet, state: &GameState, seat: Seat, hand: &[(u32, Card
         Awaiting::Guards(_) => Action::Guard {
             guards: guards_that_survive(rules, state, seat),
         },
+        Awaiting::Upkeep(_) => upkeep_action(rules, state, seat),
         Awaiting::Discard(_) => {
             let &(position, card) = hand.last().expect("a master who must discard holds cards");
             Action::Discard { position, card }
@@ -85,11 +86,17 @@ fn first_main_action(
     let channels = state.field.keys().map(|&source| Action::Channel { source });
     let invokes = expensive_first
         .iter()
-        .map(|&(position, card)| Action::Invoke {
-            position,
-            card,
-            target: target_for(rules, state, seat, rules.card(card).unwrap().effects()),
-        });
+        .map(|&(position, card)| {
+            let def = rules.card(card).unwrap();
+            Action::Invoke {
+                position,
+                card,
+                target: target_for(rules, state, seat, def.effects()),
+                x: x_for(state, seat, def),
+            }
+        })
+        // An X of 0 does nothing.
+        .filter(|action| !matches!(action, Action::Invoke { card, x: 0, .. } if rules.card(*card).unwrap().x));
     let abilities = state.field.iter().flat_map(|(&source, on_field)| {
         let abilities = rules.card(on_field.card).unwrap().abilities();
         abilities
@@ -106,6 +113,25 @@ fn first_main_action(
         .chain(invokes)
         .chain(abilities)
         .find(|action| is_legal(rules, state, seat, action))
+}
+
+/// All the mana that is left after the fixed cost.
+fn x_for(state: &GameState, seat: Seat, card: &CardDef) -> u32 {
+    let pool = state.master(seat).mana.total();
+    if card.x {
+        pool.saturating_sub(card.cost.total())
+    } else {
+        0
+    }
+}
+
+/// Pays if it can, with all the mana it has.
+fn upkeep_action(rules: &RuleSet, state: &GameState, seat: Seat) -> Action {
+    let channels = state.field.keys().map(|&source| Action::Channel { source });
+    let mut wanted = [Action::PayUpkeep].into_iter().chain(channels);
+    wanted
+        .find(|action| is_legal(rules, state, seat, action))
+        .unwrap_or(Action::SkipUpkeep)
 }
 
 fn target_for(
