@@ -26,6 +26,16 @@ class OwnedCellsTest {
   }
 
   @Test
+  fun `a node owns a chunk column when it owns the cell of the column`() {
+    every { worldCells.ofColumn(3, 3) } returns 7
+    every { worldCells.ofColumn(70, 3) } returns 8
+    val cells = CellSet.Of(setOf(7))
+
+    assertTrue(sut.ownsColumn(3, 3, cells))
+    assertFalse(sut.ownsColumn(70, 3, cells))
+  }
+
+  @Test
   fun `a node that owns everything does not need the grid`() {
     assertTrue(sut.owns(HERE))
 

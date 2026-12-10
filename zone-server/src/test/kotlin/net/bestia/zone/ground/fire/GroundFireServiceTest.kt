@@ -1,5 +1,6 @@
 package net.bestia.zone.ground.fire
 
+import net.bestia.zone.cluster.OwnedCells
 import net.bestia.zone.ground.ColumnKey
 import io.mockk.every
 import io.mockk.mockk
@@ -79,7 +80,8 @@ class GroundFireServiceTest {
         every { save(any<ScorchMark>()) } answers { firstArg() }
       },
       executor,
-      worldService
+      worldService,
+      OwnedCells(mockk()),
     )
 
     val weather = mockk<net.bestia.zone.weather.WeatherService> {

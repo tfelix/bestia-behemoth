@@ -1,5 +1,7 @@
 package net.bestia.zone.ground.fire
 
+import net.bestia.zone.cluster.OwnedCells
+import net.bestia.zone.ground.ColumnKey
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.persistence.AsyncJobExecutor
 import net.bestia.zone.world.WorldService
@@ -81,6 +83,7 @@ class ScorchRegistry(
   private val repository: ScorchRepository,
   private val asyncJobExecutor: AsyncJobExecutor,
   private val worldService: WorldService,
+  private val ownedCells: OwnedCells,
 ) {
 
   private val byColumn = HashMap<Long, Scar>()
@@ -164,7 +167,7 @@ class ScorchRegistry(
     }
 
     var skipped = 0
-    valid.forEach { row ->
+    valid.filter { isOwned(it.columnKey) }.forEach { row ->
       // A mask whose length does not match this world's chunk size is a row from a differently shaped world
       // that the version stamps somehow let through. Skip it loudly rather than throw the boot away.
       runCatching { ColumnMask.fromBytes(chunkSize, row.mask) }
@@ -182,6 +185,10 @@ class ScorchRegistry(
     }
 
     LOG.info { "Loaded ${byColumn.size} ground-scorch row(s), ${byColumn.values.sumOf { it.mask.count }} cells" }
+  }
+
+  private fun isOwned(columnKey: Long): Boolean {
+    return ownedCells.ownsColumn(ColumnKey.chunkXOf(columnKey), ColumnKey.chunkYOf(columnKey))
   }
 
   companion object {
