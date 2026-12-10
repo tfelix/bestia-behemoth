@@ -1,5 +1,6 @@
 package net.bestia.zone.blackboard
 
+import net.bestia.zone.cluster.OwnedCells
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.ecs.core.World
 import org.springframework.boot.CommandLineRunner
@@ -14,13 +15,14 @@ class BlackboardBootRunner(
   private val startTownBoards: StartTownBoards,
   private val offers: BlackboardOffers,
   private val world: World,
+  private val ownedCells: OwnedCells,
 ) : CommandLineRunner {
 
   override fun run(vararg args: String?) {
     val built = boards.built()
     built.forEach { boards.raise(world, it.position, it.id) }
 
-    val startTownSpots = startTownBoards.spots()
+    val startTownSpots = startTownBoards.spots().filter { ownedCells.owns(it) }
     startTownSpots.forEach { boards.raise(world, it, structureId = null) }
     offers.refresh()
 
