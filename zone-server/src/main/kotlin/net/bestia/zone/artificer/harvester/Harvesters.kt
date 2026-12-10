@@ -1,5 +1,6 @@
 package net.bestia.zone.artificer.harvester
 
+import net.bestia.zone.cluster.Presence
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.artificer.persistence.HarvesterRow
 import net.bestia.zone.artificer.persistence.HarvesterRowRepository
@@ -32,16 +33,20 @@ class Harvesters(
   }
 
   /** Boot-time only, before the tick starts. Rows of harvesters no longer standing are dropped. */
-  fun loadAll(isStanding: (Long) -> Boolean) {
+  fun loadAll(structureOf: (Long) -> Presence) {
     for (row in rows.findAll()) {
-      if (!isStanding(row.structureId)) {
-        rows.delete(row)
-        continue
+      when (structureOf(row.structureId)) {
+        Presence.GONE -> rows.delete(row)
+        Presence.ELSEWHERE -> Unit
+        Presence.HERE -> load(row)
       }
-      byStructure[row.structureId] = row.toHarvester()
     }
 
     LOG.info { "Loaded ${byStructure.size} mana harvester(s)" }
+  }
+
+  private fun load(row: HarvesterRow) {
+    byStructure[row.structureId] = row.toHarvester()
   }
 
   private companion object {

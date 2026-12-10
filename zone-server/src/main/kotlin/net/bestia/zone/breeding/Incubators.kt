@@ -1,5 +1,6 @@
 package net.bestia.zone.breeding
 
+import net.bestia.zone.cluster.Presence
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.breeding.persistence.BestiaEggRepository
 import net.bestia.zone.breeding.persistence.IncubatorRow
@@ -39,18 +40,21 @@ class Incubators(
   }
 
   /** Boot-time only, before the tick starts. Rows of incubators that are no longer standing are dropped. */
-  fun loadAll(isStanding: (Long) -> Boolean) {
+  fun loadAll(structureOf: (Long) -> Presence) {
     for (row in rows.findAll()) {
-      if (!isStanding(row.structureId)) {
-        rows.delete(row)
-        continue
+      when (structureOf(row.structureId)) {
+        Presence.GONE -> rows.delete(row)
+        Presence.ELSEWHERE -> Unit
+        Presence.HERE -> load(row)
       }
-
-      val egg = row.eggInstanceId?.let { eggs.findByIdOrNull(it) }
-      byStructure[row.structureId] = row.toIncubator(egg)
     }
 
     LOG.info { "Loaded ${byStructure.size} incubator(s)" }
+  }
+
+  private fun load(row: IncubatorRow) {
+    val egg = row.eggInstanceId?.let { eggs.findByIdOrNull(it) }
+    byStructure[row.structureId] = row.toIncubator(egg)
   }
 
   private companion object {
