@@ -96,6 +96,9 @@ class GameMetrics(private val registry: MeterRegistry = SimpleMeterRegistry()) {
 
     /** What a master pays the hidden faithful of a cult it sheltered. */
     CULT,
+
+    /** What a master pays a card dealer for packs and albums. */
+    CARD_DEALER,
   }
 
   private val hits = Counter.builder("zone.combat.hits")

@@ -496,7 +496,7 @@ class MobImporterBootRunner(
     /** Guards, townsfolk and the rift's own creatures: nobody tames them, so they need no jobs. */
     private val SPECIES_WITHOUT_JOBS = setOf(
       "archer_guardian", "melee_guardian", "guild_steward", "townsfolk_commoner", "brigand", "corruption_crystal",
-      "rift_crystal", "rift_warden", "void_sovereign",
+      "rift_crystal", "rift_warden", "void_sovereign", "card_dealer",
     )
   }
 }

@@ -736,6 +736,11 @@ func get_display_name() -> String:
 	return _display_name
 
 
+## The species of a bestia, or null for anything else.
+func get_bestia() -> BestiaResource:
+	return BestiaDB.get_instance().get_bestia(_bestia_id) if _bestia_id != 0 else null
+
+
 ## Frees the attached visual, giving up its name first.
 ##
 ## queue_free is deferred to the end of the frame, so a replacement added in the same frame would find the
