@@ -6,11 +6,9 @@ extends Control
 @onready var _cancel_login_button = %CancelLoginButton
 @onready var _sign_out_button = %SignOutButton
 @onready var _intro_button = %IntroButton
-@onready var _discord_button = %DiscordButton
 
 const GITHUB_URL := "https://github.com/tfelix/bestia-behemoth"
-## Empty until the server exists. Fill it in and the button turns on by itself.
-const DISCORD_URL := ""
+const DISCORD_URL := "https://discord.gg/CJu9xjWy27"
 
 ## `--intro` starts the intro once per launch, for screenshots and the smoke test. Not again on coming back here.
 static var _intro_argument_used := false
@@ -22,8 +20,6 @@ func _ready() -> void:
 	ConnectionManager.disconnect_from_server()
 	_version_label.text = SettingsManager.VERSION
 	_reset_buttons()
-	_discord_button.disabled = DISCORD_URL.is_empty()
-	_discord_button.tooltip_text = "Bestia on Discord" if not DISCORD_URL.is_empty() else "Discord server coming soon"
 
 	ConnectionManager.passkey_browser_opened.connect(_on_passkey_browser_opened)
 	ConnectionManager.passkey_login_failed.connect(_on_passkey_login_failed)
