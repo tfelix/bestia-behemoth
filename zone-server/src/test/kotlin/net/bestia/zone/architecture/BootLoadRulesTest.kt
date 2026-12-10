@@ -19,6 +19,7 @@ class BootLoadRulesTest {
   private val sameOnEveryNode = mapOf(
     "boot/AmbientSpawnerBootRunner.kt" to "it checks this node's configuration",
     "boot/BlueprintPointsBootRunner.kt" to "it derives a table from the recipes",
+    "boot/CardBootRunner.kt" to "a card's origin goes with the card, to whichever node holds it",
     "boot/CatalogueWarmUpBootRunner.kt" to "it fills this node's content caches",
     "boot/ContentValidationBootRunner.kt" to "it checks the content this node imported",
     "boot/DialogImporterBootRunner.kt" to "content import",

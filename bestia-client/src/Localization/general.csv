@@ -508,6 +508,7 @@ ORDERS_DELETE_PRESET_CONFIRM,Click again to delete
 ORDERS_AREA_HERE,Name a work area around where %s stands
 ORDERS_AREA_NAME,Name of the area
 ITEM_CRAFTED_BY,Crafted by {crafter} in {world}
+ITEM_FOUND_BY,Found by {finder} in {world} on {date}
 ITEM_MATERIAL_AXES,Material: {axes}
 ITEM_ATTACK_RANGE,Range: {tiles} tiles
 ITEM_MIN_LEVEL,Requires level {level}

@@ -111,6 +111,12 @@ namespace BestiaBehemothClient.Bnet.Message.Entity
     [Export] public bool HasWeight { get; set; }
     [Export] public uint Weight { get; set; }
 
+    /// <summary>Where, when and by whom a card copy was found. Only meaningful when <see cref="HasOrigin"/>.</summary>
+    [Export] public bool HasOrigin { get; set; }
+    [Export] public string FoundBy { get; set; } = "";
+    [Export] public string FoundIn { get; set; } = "";
+    [Export] public long FoundAtUnix { get; set; }
+
     /// <summary>
     /// Creates an InventoryItem from protobuf data
     /// </summary>
@@ -136,7 +142,11 @@ namespace BestiaBehemothClient.Bnet.Message.Entity
         CraftedIn = protoItem.CraftedIn,
         Title = protoItem.Title,
         HasWeight = protoItem.HasWeight,
-        Weight = protoItem.Weight
+        Weight = protoItem.Weight,
+        HasOrigin = protoItem.Origin != null,
+        FoundBy = protoItem.Origin?.FoundBy ?? "",
+        FoundIn = protoItem.Origin?.World ?? "",
+        FoundAtUnix = protoItem.Origin?.FoundAt ?? 0
       };
     }
   }

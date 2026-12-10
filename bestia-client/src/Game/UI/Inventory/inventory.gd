@@ -192,6 +192,12 @@ func _on_entity_received(msg: EntitySMSG) -> void:
 			inv_item.crafted_by = itemMsg.CraftedBy
 			inv_item.crafted_in = itemMsg.CraftedIn
 			inv_item.title = itemMsg.Title
+			if itemMsg.HasOrigin:
+				inv_item.found_note = tr("ITEM_FOUND_BY").format({
+					"finder": itemMsg.FoundBy,
+					"world": itemMsg.FoundIn,
+					"date": Time.get_date_string_from_unix_time(itemMsg.FoundAtUnix),
+				})
 			inv_item.weight = itemMsg.Weight if itemMsg.HasWeight else item_resource.weight
 			inv_item.equipped = itemMsg.Equipped
 			inv_item.durability = itemMsg.Durability
@@ -281,6 +287,7 @@ func _render_items() -> void:
 		inv_item.player_item_id = item.player_item_id
 		inv_item.crafted_by = item.crafted_by
 		inv_item.title = item.title
+		inv_item.found_note = item.found_note
 		inv_item.weight = item.weight
 		inv_item.crafted_in = item.crafted_in
 		inv_item.durability = item.durability

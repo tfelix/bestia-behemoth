@@ -398,6 +398,7 @@ data class Inventory(
           provenance = item.provenance,
           title = if (item.uniqueId == 0L) null else ItemTitles.titleOf(item.uniqueId),
           weight = if (item.uniqueId == 0L) null else item.weight,
+          origin = if (item.uniqueId == 0L) null else ItemOrigins.originOf(item.uniqueId),
         )
       }
     )
