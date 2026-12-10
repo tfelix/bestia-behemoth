@@ -5,7 +5,7 @@ package bnet;
 option java_package = "net.bestia.bnet.proto";
 option java_outer_classname = "NotebookProto";
 
-// What a player keeps - routes, map marks, preferences - one store for every kind, shared with the companion app.
+// What a player keeps - routes, map marks, preferences - one store for every kind, shared with the web client.
 // A collection names the kind; an entry's json is what that kind holds, as the server's NotebookCollection reads it.
 
 message NotebookEntry {
@@ -41,7 +41,7 @@ message NotebookDeleteCMSG {
   optional uint64 base_revision = 3;
 }
 
-// One entry was written or deleted, here or in the companion app, and the collection is now at revision. Also the
+// One entry was written or deleted, here or in the web client, and the collection is now at revision. Also the
 // answer to this client's own put or delete. A revision more than one past the last one seen means one was missed:
 // list the collection again.
 message NotebookChangedSMSG {

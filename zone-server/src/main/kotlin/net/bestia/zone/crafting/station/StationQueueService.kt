@@ -221,7 +221,7 @@ class StationQueueService(
   }
 
   /**
-   * [cancel] from afar, by the companion app. The owner's bag is not to be touched while they are away, so the unused
+   * [cancel] from afar, by the web client. The owner's bag is not to be touched while they are away, so the unused
    * ingredients go into the chest next to the station as far as it has room; the rest stays in the station.
    */
   fun cancelFromAfar(world: World, masterId: Long, structureId: Long, index: Int): OpError? {

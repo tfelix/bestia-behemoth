@@ -9,7 +9,7 @@ plugins {
 group = 'net.bestia.api'
 description = 'api-server'
 
-// The companion app's REST API and WebSocket. It never reads the zone's database: every question about the world
+// The web client's REST API and WebSocket. It never reads the zone's database: every question about the world
 // goes to the zone over the bus (see bus/), and the answers are cached here.
 dependencies {
     implementation project(':shared')
@@ -25,7 +25,7 @@ dependencies {
     implementation 'com.fasterxml.jackson.module:jackson-module-kotlin'
     implementation 'com.github.ben-manes.caffeine:caffeine'
     implementation 'io.jsonwebtoken:jjwt-api:0.12.6'
-    // The OpenAPI document of /v1/companion/**, which companion-app generates its TypeScript types from.
+    // The OpenAPI document of /v1/web-client/**, which web-client generates its TypeScript types from.
     // 2.7.x is the line built against Spring Boot 3.4.
     implementation 'org.springdoc:springdoc-openapi-starter-webmvc-api:2.7.0'
 

@@ -1,6 +1,6 @@
 package net.bestia.api.rest
 
-import net.bestia.api.auth.CompanionAuthFilter.Companion.ACCOUNT_ID
+import net.bestia.api.auth.WebClientAuthFilter.Companion.ACCOUNT_ID
 import net.bestia.api.bus.ZoneClient
 import net.bestia.bus.contract.ZoneAnswer
 import net.bestia.bus.contract.ZoneQuery
@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RestController
 
 /** The Covenant Watch: how the three Orders do in this Covenant week, public like the bars in the game. */
 @RestController
-@RequestMapping("/v1/companion/covenant")
+@RequestMapping("/v1/web-client/covenant")
 class CovenantController(private val zone: ZoneClient) {
 
   /** [order] is CHAOS, ETERNITY or CIRCLE; [lastWeek] FOOTHOLD, MISSED, MET or EXCEEDED, null before the first. */

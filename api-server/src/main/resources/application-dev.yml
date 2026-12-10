@@ -5,10 +5,10 @@ spring:
     # same file and it cannot be committed.
     import: "optional:file:${user.home}/.bestia/api-server.yml"
 
-companion:
-  # Must equal login-server's dev `jwt.companion-secret`.
-  jwt-secret: "dev-companion-secret-shared-with-api-server"
-  # The Vite dev server of companion-app/, whose proxy forwards the socket here.
+web-client:
+  # Must equal login-server's dev `jwt.web-client-secret`.
+  jwt-secret: "dev-web-client-secret-shared-with-api-server"
+  # The Vite dev server of web-client/, whose proxy forwards the socket here.
   allowed-origins:
     - "http://localhost:5173"
 

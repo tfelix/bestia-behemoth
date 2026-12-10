@@ -392,7 +392,7 @@ class AuctionService(
 
   /**
    * One request at a house: the account it is for, who stands there, and where the answers go. In the game they go
-   * to the player's client; the companion app collects them instead.
+   * to the player's client; the web client collects them instead.
    */
   class Visit(val accountId: AccountId, val actor: Actor, val houseEntityId: Long, val send: (SMSG) -> Unit) {
     fun deny(code: OpError) = send(OperationErrorSMSG(code))

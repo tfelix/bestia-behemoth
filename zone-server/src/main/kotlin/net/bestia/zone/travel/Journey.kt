@@ -12,7 +12,7 @@ import net.bestia.zone.util.EntityId
 /**
  * An order to travel through [waypoints] in turn; the last one is the destination.
  *
- * Whoever gave it - a player, the companion app or a creature's own AI - [TravelSystem] carries it out the same
+ * Whoever gave it - a player, the web client or a creature's own AI - [TravelSystem] carries it out the same
  * way: it plans a course with what the traveller knows, walks it leg by leg, and ends it as arrived or failed.
  * The owner sees it on its map wherever the entity is.
  */

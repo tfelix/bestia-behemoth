@@ -29,7 +29,7 @@ import net.bestia.zone.cartography.persistence.MapChartRepository
  *
  * Surveying needs `CARTOGRAPHY`, and copying needs `COPY_CHART`, which comes with Cartography 2. Merging needs
  * nothing: anyone can buy two charts and join them, which is what makes charts worth trading. The skill checks
- * and the paper and ink are the caller's: the cast pays its reagents, and the companion app pays them itself.
+ * and the paper and ink are the caller's: the cast pays its reagents, and the web client pays them itself.
  *
  * ### A chart's ground never changes
  *

@@ -263,7 +263,7 @@ class BugReportScenarioTest : ApiScenarioTestBase() {
   }
 
   private companion object {
-    const val PATH = "/v1/companion/bug-reports"
+    const val PATH = "/v1/web-client/bug-reports"
     val JPEG = byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte(), 0xE0.toByte())
   }
 }

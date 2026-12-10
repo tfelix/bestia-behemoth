@@ -4,7 +4,7 @@ import io.micrometer.core.instrument.simple.SimpleMeterRegistry
 import io.mockk.every
 import io.mockk.mockk
 import net.bestia.bus.valkey.RequestServerStats
-import net.bestia.zone.companion.BusRequestServer
+import net.bestia.zone.webclient.BusRequestServer
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.ObjectProvider
 import java.util.concurrent.TimeUnit

@@ -17,7 +17,7 @@ import org.springframework.stereotype.Component
 
 /**
  * `/reveal` charts the whole world, `/reveal <metres>` a disc around the caller - as a chart put in the master's
- * bag, so both the game map and the companion's lift their fog the way a survey would. Dropping the chart puts
+ * bag, so both the game map and the web client's lift their fog the way a survey would. Dropping the chart puts
  * the fog back.
  */
 @Component

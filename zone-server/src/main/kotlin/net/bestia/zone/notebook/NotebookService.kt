@@ -17,7 +17,7 @@ import java.security.SecureRandom
 import java.time.Instant
 
 /**
- * What players keep - routes, marks, preferences - for the game and the companion alike, in one store rather than
+ * What players keep - routes, marks, preferences - for the game and the web client alike, in one store rather than
  * a table, a message set and an endpoint per feature. Off the tick: every call reads or writes the database.
  *
  * Every write to one owner's collection takes the next [NotebookHead.revision] and publishes a

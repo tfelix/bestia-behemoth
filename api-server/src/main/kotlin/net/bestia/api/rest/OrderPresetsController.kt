@@ -1,6 +1,6 @@
 package net.bestia.api.rest
 
-import net.bestia.api.auth.CompanionAuthFilter.Companion.ACCOUNT_ID
+import net.bestia.api.auth.WebClientAuthFilter.Companion.ACCOUNT_ID
 import net.bestia.api.bus.ZoneClient
 import net.bestia.api.cache.AnswerCache
 import net.bestia.bus.contract.OrderSheet
@@ -25,7 +25,7 @@ import org.springframework.web.bind.annotation.RestController
  * followed.
  */
 @RestController
-@RequestMapping("/v1/companion/masters/{masterId}/order-presets")
+@RequestMapping("/v1/web-client/masters/{masterId}/order-presets")
 class OrderPresetsController(
   private val zone: ZoneClient,
   private val cache: AnswerCache,

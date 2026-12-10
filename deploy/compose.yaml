@@ -66,13 +66,13 @@ services:
       SPRING_DATASOURCE_URL: jdbc:mariadb://login-db:3306/bestia_login
       SPRING_DATASOURCE_PASSWORD: ${LOGIN_DB_PASSWORD:?}
       JWT_SECRET: ${GAME_JWT_SECRET:?}
-      JWT_COMPANION_SECRET: ${COMPANION_JWT_SECRET:?}
+      JWT_WEB_CLIENT_SECRET: ${WEB_CLIENT_JWT_SECRET:?}
       BUS_USERNAME: login
       BUS_PASSWORD: ${BUS_LOGIN_PASSWORD:?}
       WEBAUTHN_RP_ID: ${BESTIA_HOST:?}
       WEBAUTHN_ORIGINS_0: https://${BESTIA_HOST}
       GAME_LOGIN_PUBLIC_BASE_URL: https://${BESTIA_HOST}
-      COMPANION_LOGIN_REDIRECT_URIS_0: https://${BESTIA_HOST}/auth/callback
+      WEB_CLIENT_LOGIN_REDIRECT_URIS_0: https://${BESTIA_HOST}/auth/callback
     healthcheck:
       test: ['CMD', 'curl', '-fs', 'http://127.0.0.1:8080/actuator/health']
       start_period: 2m
@@ -87,8 +87,8 @@ services:
       <<: *server-env
       SPRING_DATASOURCE_URL: jdbc:mariadb://api-db:3306/bestia_api
       SPRING_DATASOURCE_PASSWORD: ${API_DB_PASSWORD:?}
-      COMPANION_JWT_SECRET: ${COMPANION_JWT_SECRET:?}
-      COMPANION_ALLOWED_ORIGINS_0: https://${BESTIA_HOST}
+      WEB_CLIENT_JWT_SECRET: ${WEB_CLIENT_JWT_SECRET:?}
+      WEB_CLIENT_ALLOWED_ORIGINS_0: https://${BESTIA_HOST}
       PUSH_VAPID_PUBLIC_KEY: ${PUSH_VAPID_PUBLIC_KEY:?}
       PUSH_VAPID_PRIVATE_KEY: ${PUSH_VAPID_PRIVATE_KEY:?}
       BUS_USERNAME: api
@@ -100,7 +100,7 @@ services:
       api-db: { condition: service_healthy }
       valkey: { condition: service_healthy }
 
-  # TLS and one origin for the companion app, the login server and the api-server: the app calls both with
+  # TLS and one origin for the web client, the login server and the api-server: the app calls both with
   # relative paths, and its refresh cookie must stay first-party.
   caddy:
     image: caddy:2
@@ -113,7 +113,7 @@ services:
       - '443:443/udp'
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - ./companion:/srv/companion:ro
+      - ./web-client:/srv/web-client:ro
       - caddy-data:/data
     depends_on: [login, api]
 

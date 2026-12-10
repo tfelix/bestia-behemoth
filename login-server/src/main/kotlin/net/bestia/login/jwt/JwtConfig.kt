@@ -10,9 +10,9 @@ data class JwtConfig(
     val secret: String,
     val loginTokenMinutes: Long,
     /**
-     * Signs the companion app's tokens, and is shared with the api-server only. A key of its own, so the service
+     * Signs the web client's tokens, and is shared with the api-server only. A key of its own, so the service
      * that checks them cannot mint a zone token: that one is signed with [secret].
      */
-    val companionSecret: String = "",
-    val companionTokenMinutes: Long = 15
+    val webClientSecret: String = "",
+    val webClientTokenMinutes: Long = 15
 )

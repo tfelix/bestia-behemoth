@@ -138,6 +138,6 @@ class ItemTemplateRegistry(
    */
   fun idOf(identifier: String): Long? = idByIdentifier[identifier]
 
-  /** The `items.yml` identifier of [itemId], the name the companion app shows an item by. */
+  /** The `items.yml` identifier of [itemId], the name the web client shows an item by. */
   fun identifierOf(itemId: Long): String? = identifierById[itemId]
 }

@@ -23,7 +23,7 @@ import org.springframework.transaction.annotation.Transactional
 /**
  * Gives a bestia new orders: stores them, and rebuilds the live agent so it takes effect without a respawn.
  * Callers check ownership first, each against its own source - the socket handler against the session, the
- * companion app against the database.
+ * web client against the database.
  *
  * The live entity is found by the id on the row, which survives restarts, so this works with nobody logged in.
  * A bestia the zone has not respawned since a restart only gets the row; its spawner reads the order from there.

@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
 /**
- * How the three Orders do in the running Covenant week, for the Order window and the companion's Covenant Watch.
+ * How the three Orders do in the running Covenant week, for the Order window and the web client's Covenant Watch.
  * Off the tick: it reads the tables.
  */
 @Service

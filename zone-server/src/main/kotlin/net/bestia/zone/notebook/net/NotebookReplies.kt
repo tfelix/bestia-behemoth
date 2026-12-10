@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component
 
 /**
  * What the notebook handlers share: whose notebook a game connection writes to, and how an answer is sent. A
- * write that lands is not answered here - the client hears of its own write the way it hears of the companion's,
+ * write that lands is not answered here - the client hears of its own write the way it hears of the web client's,
  * through [NotebookPushListener].
  */
 @Component

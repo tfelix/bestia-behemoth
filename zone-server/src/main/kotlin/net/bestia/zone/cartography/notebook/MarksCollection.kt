@@ -12,7 +12,7 @@ class MarksCollection : NotebookCollection<MarksCollection.Mark>(
   shape = Shape.KEYED,
   maxEntries = MAX_MARKS,
   maxBodyBytes = MAX_BODY_BYTES,
-  access = mapOf(Client.GAME to Access.WRITE, Client.COMPANION to Access.WRITE),
+  access = mapOf(Client.GAME to Access.WRITE, Client.WEB_CLIENT to Access.WRITE),
 ) {
 
   data class Mark(

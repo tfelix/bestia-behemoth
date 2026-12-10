@@ -24,7 +24,7 @@ class DeleteOrderPresetHandler(
   override fun handle(msg: DeleteOrderPresetCMSG): Boolean {
     val masterId = sessions.activeMasterIdOf(msg.playerId) ?: return false
 
-    // Gone already, say deleted in the companion app: the fresh book shows that.
+    // Gone already, say deleted in the web client: the fresh book shows that.
     presets.delete(masterId, msg.presetId)
     out.sendToPlayer(msg.playerId, book.of(masterId))
     return true

@@ -5,7 +5,7 @@ import io.micrometer.core.instrument.MeterRegistry
 import net.bestia.bus.contract.ZoneEvent
 import org.springframework.stereotype.Component
 
-/** The companion socket and the event fan-out behind it. The live-socket gauges are `LiveSessions`'s own. */
+/** The web client socket and the event fan-out behind it. The live-socket gauges are `LiveSessions`'s own. */
 @Component
 class LiveMetrics(private val registry: MeterRegistry) {
 

@@ -5,6 +5,6 @@ enum class LoginClient {
   /** The Godot client, redirected to its own loopback listener. */
   GAME,
 
-  /** The companion web app, redirected to one of `companion-login.redirect-uris`. */
-  COMPANION,
+  /** The web client, redirected to one of `web-client-login.redirect-uris`. */
+  WEB_CLIENT,
 }

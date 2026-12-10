@@ -144,7 +144,7 @@ sealed interface ZoneAnswer {
   }
 
   data class GuildInfo(val guild: Guild?) : ZoneAnswer {
-    /** [emblemHash] names the PNG at `/v1/companion/emblems/{hash}.png`; empty while the guild has none. */
+    /** [emblemHash] names the PNG at `/v1/web-client/emblems/{hash}.png`; empty while the guild has none. */
     data class Guild(
       val name: String,
       val level: Int,

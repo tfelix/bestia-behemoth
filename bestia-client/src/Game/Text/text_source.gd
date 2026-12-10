@@ -85,7 +85,7 @@ func _pump() -> void:
 		var text_id: String = _queued.pop_front()
 		var request: HTTPRequest = _idle.pop_back()
 		request.set_meta("text_id", text_id)
-		var url := "%s/v1/companion/texts/%s/%s" % [SettingsManager.get_instance().api_server_url, text_id, _locale()]
+		var url := "%s/v1/web-client/texts/%s/%s" % [SettingsManager.get_instance().api_server_url, text_id, _locale()]
 		var headers := PackedStringArray(["Authorization: Ticket " + ConnectionManager.http_ticket()])
 		if request.request(url, headers) != OK:
 			_idle.append(request)

@@ -1,6 +1,6 @@
 package net.bestia.api.rest
 
-import net.bestia.api.auth.CompanionAuthFilter.Companion.ACCOUNT_ID
+import net.bestia.api.auth.WebClientAuthFilter.Companion.ACCOUNT_ID
 import net.bestia.api.bus.ZoneClient
 import net.bestia.api.cache.AnswerCache
 import net.bestia.bus.contract.ZoneAnswer
@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.RestController
  * answers with all of them. A 400 says why: INVALID_NAME, NAME_TAKEN, TOO_MANY or NOT_A_CHEST.
  */
 @RestController
-@RequestMapping("/v1/companion/masters/{masterId}/places")
+@RequestMapping("/v1/web-client/masters/{masterId}/places")
 class PlacesController(
   private val zone: ZoneClient,
   private val cache: AnswerCache,

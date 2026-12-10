@@ -95,16 +95,16 @@ class ApiServerScenarioTest : ApiScenarioTestBase() {
   }
 
   @Test
-  fun `a call without a companion token is refused`() {
-    assertEquals(401, rest.getForEntity("/v1/companion/masters", String::class.java).statusCode.value())
-    assertEquals(401, get("/v1/companion/masters", token = "not-a-token").statusCode.value())
+  fun `a call without a web client token is refused`() {
+    assertEquals(401, rest.getForEntity("/v1/web-client/masters", String::class.java).statusCode.value())
+    assertEquals(401, get("/v1/web-client/masters", token = "not-a-token").statusCode.value())
   }
 
   @Test
   fun `the account's masters come from the zone, asked on its behalf`() {
     answer = { BusReply.ok(it.correlationId, ZoneAnswer.Masters(listOf(ZoneAnswer.Masters.Master(5, 1, "Ayla", 12, "Ashfen", false)))) }
 
-    val body = json(get("/v1/companion/masters", accountId = 41))
+    val body = json(get("/v1/web-client/masters", accountId = 41))
 
     assertEquals("Ayla", body[0]["name"].asText())
     assertEquals(41L, asked.single().accountId)
@@ -115,7 +115,7 @@ class ApiServerScenarioTest : ApiScenarioTestBase() {
     val rebirth = ValkeyWorldRebirth(zoneClient)
     rebirth.begin(LastWorld("Genesis", "VOID_TEAR", "LOST", 300, 100, 2, 1_800_000_000_000))
     try {
-      val reborn = json(get("/v1/companion/world", accountId = 43))
+      val reborn = json(get("/v1/web-client/world", accountId = 43))
 
       assertTrue(reborn["rebirth"].asBoolean())
       assertTrue(reborn["current"].isNull)
@@ -127,7 +127,7 @@ class ApiServerScenarioTest : ApiScenarioTestBase() {
     }
 
     answer = { BusReply.ok(it.correlationId, ZoneAnswer.WorldData("Arvel", 12, null, null)) }
-    val living = json(get("/v1/companion/world", accountId = 43))
+    val living = json(get("/v1/web-client/world", accountId = 43))
 
     assertFalse(living["rebirth"].asBoolean())
     assertEquals("Arvel", living["current"]["name"].asText())
@@ -141,7 +141,7 @@ class ApiServerScenarioTest : ApiScenarioTestBase() {
       BusReply.ok(it.correlationId, ZoneAnswer.CovenantData(5, false, bars, "ETERNITY", listOf("ETERNITY")))
     }
 
-    val watch = json(get("/v1/companion/covenant", accountId = 43))
+    val watch = json(get("/v1/web-client/covenant", accountId = 43))
 
     assertEquals(5, watch["week"].asInt())
     assertEquals("ETERNITY", watch["circleOpposes"].asText())
@@ -152,10 +152,10 @@ class ApiServerScenarioTest : ApiScenarioTestBase() {
   @Test
   fun `the zone's refusals become HTTP statuses`() {
     answer = { BusReply.of(it.correlationId, BusReply.Status.NOT_FOUND) }
-    assertEquals(404, get("/v1/companion/masters/9", accountId = 42).statusCode.value())
+    assertEquals(404, get("/v1/web-client/masters/9", accountId = 42).statusCode.value())
 
     answer = { BusReply.of(it.correlationId, BusReply.Status.BUSY) }
-    val busy = get("/v1/companion/masters/9/bestias", accountId = 42)
+    val busy = get("/v1/web-client/masters/9/bestias", accountId = 42)
     assertEquals(503, busy.statusCode.value())
     assertEquals("2", busy.headers.getFirst(HttpHeaders.RETRY_AFTER))
 
@@ -163,7 +163,7 @@ class ApiServerScenarioTest : ApiScenarioTestBase() {
       Thread.sleep(3_000)
       BusReply.of(it.correlationId, BusReply.Status.NOT_FOUND)
     }
-    assertEquals(504, get("/v1/companion/masters/9/inventory", accountId = 42).statusCode.value())
+    assertEquals(504, get("/v1/web-client/masters/9/inventory", accountId = 42).statusCode.value())
   }
 
   @Test
@@ -176,8 +176,8 @@ class ApiServerScenarioTest : ApiScenarioTestBase() {
     }
     val key = UUID.randomUUID().toString()
 
-    val first = put("/v1/companion/masters/5/bestias/7/orders", mapOf("job" to "guard", "courage" to "bold"), 43, key)
-    val second = put("/v1/companion/masters/5/bestias/7/orders", mapOf("job" to "guard", "courage" to "bold"), 43, key)
+    val first = put("/v1/web-client/masters/5/bestias/7/orders", mapOf("job" to "guard", "courage" to "bold"), 43, key)
+    val second = put("/v1/web-client/masters/5/bestias/7/orders", mapOf("job" to "guard", "courage" to "bold"), 43, key)
 
     assertEquals(200, first.statusCode.value())
     assertEquals(json(first), json(second))
@@ -199,8 +199,8 @@ class ApiServerScenarioTest : ApiScenarioTestBase() {
     }
     val route = mapOf("routeKey" to "k3", "reverse" to true)
 
-    val sent = put("/v1/companion/masters/5/bestias/7/journey", route, 47, UUID.randomUUID().toString())
-    val resting = put("/v1/companion/masters/5/bestias/8/journey", route, 47, UUID.randomUUID().toString())
+    val sent = put("/v1/web-client/masters/5/bestias/7/journey", route, 47, UUID.randomUUID().toString())
+    val resting = put("/v1/web-client/masters/5/bestias/8/journey", route, 47, UUID.randomUUID().toString())
 
     assertEquals(204, sent.statusCode.value())
     assertEquals(ZoneQuery.SendOnJourney(5, 7, emptyList(), routeKey = "k3", reverse = true), orders.first())
@@ -221,8 +221,8 @@ class ApiServerScenarioTest : ApiScenarioTestBase() {
     }
     val mark = mapOf("value" to mapOf("name" to "Ore", "east" to 1.5, "north" to 2.0))
 
-    val added = post("/v1/companion/masters/5/notebook/marks", mark, 47, UUID.randomUUID().toString())
-    val stale = put("/v1/companion/masters/5/notebook/marks/k9", mark + ("baseRevision" to 1), 47, UUID.randomUUID().toString())
+    val added = post("/v1/web-client/masters/5/notebook/marks", mark, 47, UUID.randomUUID().toString())
+    val stale = put("/v1/web-client/masters/5/notebook/marks/k9", mark + ("baseRevision" to 1), 47, UUID.randomUUID().toString())
 
     assertEquals(201, added.statusCode.value())
     assertEquals("k9", json(added)["key"].asText())
@@ -244,13 +244,13 @@ class ApiServerScenarioTest : ApiScenarioTestBase() {
       }
     }
 
-    val first = rest.exchange("/v1/companion/masters/5/map/t/3/1/2.png", HttpMethod.GET, entity(44), ByteArray::class.java)
+    val first = rest.exchange("/v1/web-client/masters/5/map/t/3/1/2.png", HttpMethod.GET, entity(44), ByteArray::class.java)
     assertEquals(200, first.statusCode.value())
     assertContentEquals(png, first.body)
     assertEquals("\"e1\"", first.headers.eTag)
 
     val conditional = rest.exchange(
-      "/v1/companion/masters/5/map/t/3/1/2.png",
+      "/v1/web-client/masters/5/map/t/3/1/2.png",
       HttpMethod.GET,
       entity(44, mapOf(HttpHeaders.IF_NONE_MATCH to "\"e1\"")),
       ByteArray::class.java,
@@ -258,7 +258,7 @@ class ApiServerScenarioTest : ApiScenarioTestBase() {
     assertEquals(304, conditional.statusCode.value())
 
     // A browser without the copy is answered from this service's cache, after a 304 from the zone.
-    val fromCache = rest.exchange("/v1/companion/masters/5/map/t/3/1/2.png", HttpMethod.GET, entity(44), ByteArray::class.java)
+    val fromCache = rest.exchange("/v1/web-client/masters/5/map/t/3/1/2.png", HttpMethod.GET, entity(44), ByteArray::class.java)
     assertContentEquals(png, fromCache.body)
     assertEquals("\"e1\"", (asked.last().query as ZoneQuery.MapTile).ifNoneMatch)
   }
@@ -275,14 +275,14 @@ class ApiServerScenarioTest : ApiScenarioTestBase() {
       }
     }
 
-    val meta = rest.exchange("/v1/companion/masters/5/map/meta", HttpMethod.GET, ticketed("live-ticket"), String::class.java)
+    val meta = rest.exchange("/v1/web-client/masters/5/map/meta", HttpMethod.GET, ticketed("live-ticket"), String::class.java)
     assertEquals(200, meta.statusCode.value())
     assertEquals(1.0, json(meta)["metresPerVoxel"].asDouble())
     assertEquals(47L, asked.last().accountId, "the map was asked for as the ticket's account")
 
-    assertEquals(401, rest.exchange("/v1/companion/masters/5/map/meta", HttpMethod.GET, ticketed("dead-ticket"), String::class.java).statusCode.value())
-    // A ticket is no companion token: everything off the map routes refuses it, however the path is spelled.
-    for (path in listOf("/v1/companion/masters", "/v1/companion/masters/5/bestias", "/v1/companion/masters/5/map/../bestias")) {
+    assertEquals(401, rest.exchange("/v1/web-client/masters/5/map/meta", HttpMethod.GET, ticketed("dead-ticket"), String::class.java).statusCode.value())
+    // A ticket is no web client token: everything off the map routes refuses it, however the path is spelled.
+    for (path in listOf("/v1/web-client/masters", "/v1/web-client/masters/5/bestias", "/v1/web-client/masters/5/map/../bestias")) {
       assertEquals(401, rest.exchange(path, HttpMethod.GET, ticketed("live-ticket"), String::class.java).statusCode.value(), path)
     }
   }
@@ -298,12 +298,12 @@ class ApiServerScenarioTest : ApiScenarioTestBase() {
       }
     }
 
-    val first = rest.exchange("/v1/companion/masters/5/map/s/2/1/1", HttpMethod.GET, entity(48), String::class.java)
+    val first = rest.exchange("/v1/web-client/masters/5/map/s/2/1/1", HttpMethod.GET, entity(48), String::class.java)
     assertEquals(200, first.statusCode.value())
     assertEquals("INN", json(first)["services"][0]["kind"].asText())
     assertTrue(first.headers.cacheControl!!.contains("no-cache") && first.headers.cacheControl!!.contains("private"))
 
-    val again = rest.exchange("/v1/companion/masters/5/map/s/2/1/1", HttpMethod.GET, entity(48, mapOf(HttpHeaders.IF_NONE_MATCH to "\"s1\"")), String::class.java)
+    val again = rest.exchange("/v1/web-client/masters/5/map/s/2/1/1", HttpMethod.GET, entity(48, mapOf(HttpHeaders.IF_NONE_MATCH to "\"s1\"")), String::class.java)
     assertEquals(304, again.statusCode.value())
   }
 
@@ -314,7 +314,7 @@ class ApiServerScenarioTest : ApiScenarioTestBase() {
       BusReply.ok(it.correlationId, ZoneAnswer.GuildInfo(ZoneAnswer.GuildInfo.Guild("Moonlit Order", 4, "Raid", "", "", listOf(member))))
     }
 
-    val guild = json(get("/v1/companion/masters/5/guild", accountId = 51))["guild"]
+    val guild = json(get("/v1/web-client/masters/5/guild", accountId = 51))["guild"]
 
     assertEquals("Moonlit Order", guild["name"].asText())
     assertEquals("Glimmerwood", guild["members"][0]["lastAreaName"].asText())
@@ -333,17 +333,17 @@ class ApiServerScenarioTest : ApiScenarioTestBase() {
       }
     }
 
-    val first = rest.exchange("/v1/companion/emblems/$hash.png", HttpMethod.GET, ticketed("live-ticket"), ByteArray::class.java)
+    val first = rest.exchange("/v1/web-client/emblems/$hash.png", HttpMethod.GET, ticketed("live-ticket"), ByteArray::class.java)
     assertEquals(200, first.statusCode.value())
     assertContentEquals(png, first.body)
     assertTrue(first.headers.cacheControl!!.contains("immutable"))
     assertEquals("nosniff", first.headers.getFirst("X-Content-Type-Options"))
 
-    val again = rest.exchange("/v1/companion/emblems/$hash.png", HttpMethod.GET, entity(50), ByteArray::class.java)
+    val again = rest.exchange("/v1/web-client/emblems/$hash.png", HttpMethod.GET, entity(50), ByteArray::class.java)
     assertContentEquals(png, again.body)
     assertEquals(1, asked.count { it.query is ZoneQuery.GuildEmblem })
 
-    assertEquals(400, rest.exchange("/v1/companion/emblems/not-a-hash.png", HttpMethod.GET, entity(50), String::class.java).statusCode.value())
+    assertEquals(400, rest.exchange("/v1/web-client/emblems/not-a-hash.png", HttpMethod.GET, entity(50), String::class.java).statusCode.value())
   }
 
   @Test
@@ -357,29 +357,29 @@ class ApiServerScenarioTest : ApiScenarioTestBase() {
       }
     }
 
-    val first = rest.exchange("/v1/companion/texts/$textId/en", HttpMethod.GET, ticketed("live-ticket"), String::class.java)
+    val first = rest.exchange("/v1/web-client/texts/$textId/en", HttpMethod.GET, ticketed("live-ticket"), String::class.java)
     assertEquals(200, first.statusCode.value())
     assertEquals("Here lies {name}, käse.", first.body)
     assertEquals("en", first.headers.getFirst(HttpHeaders.CONTENT_LANGUAGE))
     assertTrue(first.headers.cacheControl!!.contains("immutable"))
 
-    rest.exchange("/v1/companion/texts/$textId/en", HttpMethod.GET, entity(50), String::class.java)
+    rest.exchange("/v1/web-client/texts/$textId/en", HttpMethod.GET, entity(50), String::class.java)
     assertEquals(1, asked.count { it.query == ZoneQuery.Text(textId, "en") })
 
-    val fallback = rest.exchange("/v1/companion/texts/$textId/de", HttpMethod.GET, entity(50), String::class.java)
+    val fallback = rest.exchange("/v1/web-client/texts/$textId/de", HttpMethod.GET, entity(50), String::class.java)
     assertEquals("en", fallback.headers.getFirst(HttpHeaders.CONTENT_LANGUAGE))
     assertFalse(fallback.headers.cacheControl!!.contains("immutable"))
-    rest.exchange("/v1/companion/texts/$textId/de", HttpMethod.GET, entity(50), String::class.java)
+    rest.exchange("/v1/web-client/texts/$textId/de", HttpMethod.GET, entity(50), String::class.java)
     assertEquals(2, asked.count { it.query == ZoneQuery.Text(textId, "de") })
 
-    assertEquals(400, rest.exchange("/v1/companion/texts/not-an-id/en", HttpMethod.GET, entity(50), String::class.java).statusCode.value())
+    assertEquals(400, rest.exchange("/v1/web-client/texts/not-an-id/en", HttpMethod.GET, entity(50), String::class.java).statusCode.value())
   }
 
   @Test
   fun `a fully charted tile is public and immutable`() {
     answer = { BusReply.ok(it.correlationId, ZoneAnswer.Tile("\"shared\"", shared = true), byteArrayOf(1, 2, 3)) }
 
-    val tile = rest.exchange("/v1/companion/masters/5/map/t/9/0/0.png", HttpMethod.GET, entity(49), ByteArray::class.java)
+    val tile = rest.exchange("/v1/web-client/masters/5/map/t/9/0/0.png", HttpMethod.GET, entity(49), ByteArray::class.java)
 
     val cacheControl = tile.headers.cacheControl!!
     assertTrue(cacheControl.contains("public") && cacheControl.contains("immutable"), cacheControl)
@@ -396,7 +396,7 @@ class ApiServerScenarioTest : ApiScenarioTestBase() {
       }
     }
 
-    val tile = rest.exchange("/v1/companion/masters/5/map/h/1/2/3/-4.png", HttpMethod.GET, ticketed("t"), ByteArray::class.java)
+    val tile = rest.exchange("/v1/web-client/masters/5/map/h/1/2/3/-4.png", HttpMethod.GET, ticketed("t"), ByteArray::class.java)
 
     assertEquals(200, tile.statusCode.value())
     assertEquals(ZoneQuery.HabitatTile(5, 1, 2, 3, -4, null), asked.last().query)
@@ -434,9 +434,9 @@ class ApiServerScenarioTest : ApiScenarioTestBase() {
       "endpoint" to "https://fcm.googleapis.com/fcm/send/${UUID.randomUUID()}",
       "keys" to mapOf("p256dh" to "BPC8EVmzvqSQvPRBDi7FjAQqyAJGZsxH9jKT16aTDbUK79Vg4h1rwiPXhadB5_X6i1fOj0--Na1QGZJdQgNlfko", "auth" to "AAAAAAAAAAAAAAAAAAAAAA"),
     )
-    assertEquals(201, post("/v1/companion/push/subscriptions", subscription, accountId = 46).statusCode.value())
+    assertEquals(201, post("/v1/web-client/push/subscriptions", subscription, accountId = 46).statusCode.value())
     val internal = mapOf("endpoint" to "https://10.0.0.1/steal", "keys" to subscription["keys"])
-    assertEquals(400, post("/v1/companion/push/subscriptions", internal, accountId = 46).statusCode.value())
+    assertEquals(400, post("/v1/web-client/push/subscriptions", internal, accountId = 46).statusCode.value())
 
     events.publish(ZoneEvent.HomeFell(accountId = 46, masterId = 5, masterName = "Ayla", fallen = "Ashfen", newHome = "Brook"))
     events.publish(ZoneEvent.OrdersChanged(accountId = 46, masterId = 5, playerBestiaId = 7, job = "GUARD", courage = "BOLD"))
@@ -457,15 +457,15 @@ class ApiServerScenarioTest : ApiScenarioTestBase() {
     answer = { BusReply.ok(it.correlationId, ZoneAnswer.ChatSent(refusal)) }
     val line = mapOf("channel" to "PARTY", "text" to "on my way")
 
-    assertEquals(204, post("/v1/companion/masters/5/chat", line, accountId = 50, idempotencyKey = UUID.randomUUID().toString()).statusCode.value())
+    assertEquals(204, post("/v1/web-client/masters/5/chat", line, accountId = 50, idempotencyKey = UUID.randomUUID().toString()).statusCode.value())
     assertEquals(ZoneQuery.SendChat(5, "PARTY", "on my way"), asked.single().query)
     assertEquals(50L, asked.single().accountId)
 
     refusal = ZoneAnswer.ChatSent.NOT_IN_PARTY
-    assertEquals(409, post("/v1/companion/masters/5/chat", line, accountId = 50, idempotencyKey = UUID.randomUUID().toString()).statusCode.value())
+    assertEquals(409, post("/v1/web-client/masters/5/chat", line, accountId = 50, idempotencyKey = UUID.randomUUID().toString()).statusCode.value())
 
     refusal = ZoneAnswer.ChatSent.CHAT_LOCKED
-    assertEquals(403, post("/v1/companion/masters/5/chat", line, accountId = 50, idempotencyKey = UUID.randomUUID().toString()).statusCode.value())
+    assertEquals(403, post("/v1/web-client/masters/5/chat", line, accountId = 50, idempotencyKey = UUID.randomUUID().toString()).statusCode.value())
   }
 
   @Test
@@ -473,7 +473,7 @@ class ApiServerScenarioTest : ApiScenarioTestBase() {
     var refusal: String? = null
     answer = { BusReply.ok(it.correlationId, ZoneAnswer.ChatSent(refusal)) }
     val whisper = mapOf("targetName" to "Åsa Lind", "text" to "psst")
-    fun send() = post("/v1/companion/masters/5/chat/whisper", whisper, accountId = 56, idempotencyKey = UUID.randomUUID().toString())
+    fun send() = post("/v1/web-client/masters/5/chat/whisper", whisper, accountId = 56, idempotencyKey = UUID.randomUUID().toString())
 
     assertEquals(204, send().statusCode.value())
     assertEquals(ZoneQuery.SendWhisper(5, "Åsa Lind", "psst"), asked.single().query)
@@ -506,7 +506,7 @@ class ApiServerScenarioTest : ApiScenarioTestBase() {
     var refusal: String? = null
     answer = { BusReply.ok(it.correlationId, ZoneAnswer.LetterSent(refusal)) }
     val letter = mapOf("recipientName" to "Mira", "subject" to "Bridge", "body" to "It is down.")
-    fun send() = post("/v1/companion/masters/5/letters", letter, accountId = 53, idempotencyKey = UUID.randomUUID().toString())
+    fun send() = post("/v1/web-client/masters/5/letters", letter, accountId = 53, idempotencyKey = UUID.randomUUID().toString())
 
     assertEquals(204, send().statusCode.value())
     assertEquals(ZoneQuery.SendLetter(5, "Mira", "Bridge", "It is down."), asked.single().query)
@@ -533,14 +533,14 @@ class ApiServerScenarioTest : ApiScenarioTestBase() {
         else -> BusReply.ok(request.correlationId, ZoneAnswer.SurveyOutcome("WON"))
       }
     }
-    fun start() = post("/v1/companion/masters/5/theodolites/3/survey", mapOf("km" to 3), accountId = 55, idempotencyKey = UUID.randomUUID().toString())
+    fun start() = post("/v1/web-client/masters/5/theodolites/3/survey", mapOf("km" to 3), accountId = 55, idempotencyKey = UUID.randomUUID().toString())
 
     val game = start()
     assertEquals(200, game.statusCode.value())
     assertEquals(1800, json(game)["swingPeriodMs"].asInt())
     assertEquals(ZoneQuery.StartSurvey(5, structureId = 3, km = 3), asked.single().query)
 
-    val stops = post("/v1/companion/masters/5/theodolites/3/survey/stops", mapOf("stopsMs" to listOf(10, 20, 30)), 55, UUID.randomUUID().toString())
+    val stops = post("/v1/web-client/masters/5/theodolites/3/survey/stops", mapOf("stopsMs" to listOf(10, 20, 30)), 55, UUID.randomUUID().toString())
     assertEquals("WON", json(stops)["outcome"].asText())
     assertEquals(ZoneQuery.SurveyStops(5, structureId = 3, stopsMs = listOf(10, 20, 30)), asked.last().query)
 
@@ -557,7 +557,7 @@ class ApiServerScenarioTest : ApiScenarioTestBase() {
       "endpoint" to "https://fcm.googleapis.com/fcm/send/${UUID.randomUUID()}",
       "keys" to mapOf("p256dh" to "BPC8EVmzvqSQvPRBDi7FjAQqyAJGZsxH9jKT16aTDbUK79Vg4h1rwiPXhadB5_X6i1fOj0--Na1QGZJdQgNlfko", "auth" to "AAAAAAAAAAAAAAAAAAAAAA"),
     )
-    assertEquals(201, post("/v1/companion/push/subscriptions", subscription, accountId = 54).statusCode.value())
+    assertEquals(201, post("/v1/web-client/push/subscriptions", subscription, accountId = 54).statusCode.value())
 
     events.publish(ZoneEvent.LetterArrived(accountId = 54, masterId = 5, letterId = 3, senderName = "Mira", subject = "Bridge"))
 
@@ -596,7 +596,7 @@ class ApiServerScenarioTest : ApiScenarioTestBase() {
       "endpoint" to "https://fcm.googleapis.com/fcm/send/${UUID.randomUUID()}",
       "keys" to mapOf("p256dh" to "BPC8EVmzvqSQvPRBDi7FjAQqyAJGZsxH9jKT16aTDbUK79Vg4h1rwiPXhadB5_X6i1fOj0--Na1QGZJdQgNlfko", "auth" to "AAAAAAAAAAAAAAAAAAAAAA"),
     )
-    assertEquals(201, post("/v1/companion/push/subscriptions", subscription, accountId = 51).statusCode.value())
+    assertEquals(201, post("/v1/web-client/push/subscriptions", subscription, accountId = 51).statusCode.value())
     val frames = CopyOnWriteArrayList<JsonNode>()
     connect(51, lastEventId = null, frames).use {
       await().atMost(Duration.ofSeconds(5)).until { frames.any { it["type"].asText() == "ready" } }
@@ -619,7 +619,7 @@ class ApiServerScenarioTest : ApiScenarioTestBase() {
         frames.add(mapper.readTree(message.payload))
       }
     }
-    val socket = StandardWebSocketClient().execute(handler, "ws://localhost:$port/v1/companion/ws").get(5, TimeUnit.SECONDS)
+    val socket = StandardWebSocketClient().execute(handler, "ws://localhost:$port/v1/web-client/ws").get(5, TimeUnit.SECONDS)
     socket.sendMessage(TextMessage(mapper.writeValueAsString(mapOf("type" to "auth", "token" to token(accountId), "lastEventId" to lastEventId))))
     return socket
   }
@@ -659,11 +659,11 @@ class ApiServerScenarioTest : ApiScenarioTestBase() {
 
   /** Minted as login-server mints it. */
   private fun token(accountId: Long): String {
-    val key = Keys.hmacShaKeyFor("api-test-companion-secret-long-enough-for-hmac".toByteArray(StandardCharsets.UTF_8))
+    val key = Keys.hmacShaKeyFor("api-test-web-client-secret-long-enough-for-hmac".toByteArray(StandardCharsets.UTF_8))
     return Jwts.builder()
       .subject(accountId.toString())
       .issuer("login")
-      .audience().add("companion").and()
+      .audience().add("web-client").and()
       .issuedAt(Date())
       .expiration(Date(System.currentTimeMillis() + 600_000))
       .signWith(key)

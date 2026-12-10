@@ -104,59 +104,59 @@ tasks.register('clientBenchmark', Exec) {
 			'-l', 'console;verbosity=detailed'
 }
 
-// --- Companion app ------------------------------------------------------------------------------------------
+// --- Web client ------------------------------------------------------------------------------------------
 //
-// companion-app is a SvelteKit PWA built by npm, not a Gradle subproject: `subprojects {}` above would give it
+// web-client is a SvelteKit PWA built by npm, not a Gradle subproject: `subprojects {}` above would give it
 // the Kotlin and JPA plugins. These tasks make it reachable from here, as the client is. They need Node 22+.
 
 def npmExecutable = org.gradle.internal.os.OperatingSystem.current().windows ? 'npm.cmd' : 'npm'
-def companionDir = layout.projectDirectory.dir('companion-app')
+def webClientDir = layout.projectDirectory.dir('web-client')
 
-tasks.register('companionInstall', Exec) {
+tasks.register('webClientInstall', Exec) {
 	group = 'build'
-	description = 'Installs the companion app dependencies, exactly as package-lock.json pins them.'
-	workingDir companionDir
+	description = 'Installs the web client dependencies, exactly as package-lock.json pins them.'
+	workingDir webClientDir
 	commandLine npmExecutable, 'ci', '--no-audit', '--no-fund'
-	inputs.file(companionDir.file('package-lock.json'))
-	outputs.dir(companionDir.dir('node_modules'))
+	inputs.file(webClientDir.file('package-lock.json'))
+	outputs.dir(webClientDir.dir('node_modules'))
 }
 
-tasks.register('companionTypeCheck', Exec) {
+tasks.register('webClientTypeCheck', Exec) {
 	group = 'verification'
-	description = 'Type-checks the companion app (svelte-check).'
-	dependsOn 'companionInstall'
-	workingDir companionDir
+	description = 'Type-checks the web client (svelte-check).'
+	dependsOn 'webClientInstall'
+	workingDir webClientDir
 	commandLine npmExecutable, 'run', 'check'
 }
 
-tasks.register('companionTest', Exec) {
+tasks.register('webClientTest', Exec) {
 	group = 'verification'
-	description = 'Runs the companion app unit tests (vitest).'
-	dependsOn 'companionInstall'
-	workingDir companionDir
+	description = 'Runs the web client unit tests (vitest).'
+	dependsOn 'webClientInstall'
+	workingDir webClientDir
 	commandLine npmExecutable, 'test'
 }
 
-tasks.register('companionCheck') {
+tasks.register('webClientCheck') {
 	group = 'verification'
-	description = 'Type-checks the companion app and runs its unit tests.'
-	dependsOn 'companionTypeCheck', 'companionTest'
+	description = 'Type-checks the web client and runs its unit tests.'
+	dependsOn 'webClientTypeCheck', 'webClientTest'
 }
 
-tasks.register('companionBuild', Exec) {
+tasks.register('webClientBuild', Exec) {
 	group = 'build'
-	description = 'Builds the companion app into companion-app/build, a static site for the app origin.'
-	dependsOn 'companionInstall'
-	workingDir companionDir
+	description = 'Builds the web client into web-client/build, a static site for the app origin.'
+	dependsOn 'webClientInstall'
+	workingDir webClientDir
 	commandLine npmExecutable, 'run', 'build'
 }
 
 // So `./gradlew check` covers the client too once a CI job exists to run it.
 tasks.register('check') {
 	group = 'verification'
-	description = 'Runs all checks, including the Godot client tests and the companion app.'
+	description = 'Runs all checks, including the Godot client tests and the web client.'
 
 	dependsOn subprojects.collect { ":${it.name}:check" }
 	dependsOn 'clientTest'
-	dependsOn 'companionCheck'
+	dependsOn 'webClientCheck'
 }

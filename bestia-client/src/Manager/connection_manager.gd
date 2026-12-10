@@ -25,7 +25,7 @@ signal active_entity_received(message: ActiveEntitySMSG)
 signal journey_ended(message: JourneyEndedSMSG)
 ## A whole notebook collection, as asked for with [method notebook_list].
 signal notebook_received(message: NotebookSMSG)
-## One notebook entry written or deleted, here or in the companion app.
+## One notebook entry written or deleted, here or in the web client.
 signal notebook_changed(message: NotebookChangedSMSG)
 ## Treasure Sense found caches. See TreasureShimmerLayer.
 signal treasure_shimmer_received(message: TreasureShimmerSMSG)
