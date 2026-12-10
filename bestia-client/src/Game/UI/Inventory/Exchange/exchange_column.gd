@@ -62,6 +62,7 @@ func show_bag(title: String, items: Array, capacity: String) -> void:
 		row.player_item_id = item.player_item_id
 		row.crafted_by = item.crafted_by
 		row.crafted_in = item.crafted_in
+		row.found_note = item.found_note
 		row.durability = item.durability
 		row.max_durability = item.max_durability
 		row.slots = item.slots
