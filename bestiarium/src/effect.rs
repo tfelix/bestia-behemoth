@@ -82,25 +82,26 @@ impl GameState {
         });
         let lost_its_target = aim.is_some() && target.is_none();
 
+        let mut itself = spell.source;
         if ability.is_some() {
             // The card stays where it is, and the ability happens even if the card is gone.
             if lost_its_target {
                 return;
             }
         } else if card.is_bestia() || card.is_fixture() {
-            self.put_on_field(card, spell.master);
+            itself = Some(self.put_on_field(card, spell.master));
         } else {
             self.master_mut(spell.master).grave.push(spell.card);
             if lost_its_target {
                 return;
             }
         }
-        // An effect that lost its target finds `None` and does nothing.
         let source = Source {
             card: spell.card,
             master: spell.master,
-            on_field: None,
+            on_field: itself,
         };
+        // An effect that lost its target finds `None` and does nothing.
         for effect in effects {
             self.apply(rules, source, effect, target);
         }
@@ -108,6 +109,10 @@ impl GameState {
 
     fn apply(&mut self, rules: &RuleSet, source: Source, effect: &Effect, target: Option<Target>) {
         let master = source.master;
+        let target = match effect.aim() {
+            Some(Aim::Itself) => source.on_field.and_then(|id| self.as_target(rules, id)),
+            _ => target,
+        };
         match (effect, target) {
             (Effect::Damage { amount, to }, target) => {
                 let hit = match to {
@@ -129,6 +134,22 @@ impl GameState {
             }
             (Effect::Destroy { .. }, Some(Target::Bestia(id) | Target::Fixture(id))) => {
                 self.destroy(rules, id)
+            }
+            (Effect::Bury { .. }, Some(Target::Bestia(id) | Target::Fixture(id))) => {
+                self.bury(rules, id)
+            }
+            (Effect::Banish { .. }, Some(Target::Bestia(id) | Target::Fixture(id))) => {
+                if let Some(banished) = self.field.remove(&id) {
+                    self.leave_battle(id);
+                    self.master_mut(banished.master)
+                        .banished
+                        .push(banished.card);
+                }
+            }
+            (Effect::Regrow { .. }, Some(Target::Bestia(id))) => {
+                self.field
+                    .entry(id)
+                    .and_modify(|bestia| bestia.regrows += 1);
             }
             (Effect::Exhaust { .. }, Some(Target::Bestia(id))) => {
                 self.field
@@ -181,7 +202,35 @@ impl GameState {
     /// What "destroy" does to a card on the field.
     fn destroy(&mut self, rules: &RuleSet, id: FieldId) {
         if !self.has_keyword(rules, id, Keyword::Unbreakable) {
-            self.bury(rules, id);
+            self.die(rules, id);
+        }
+    }
+
+    /// The card is buried, unless a Regrow saves it.
+    fn die(&mut self, rules: &RuleSet, id: FieldId) {
+        let Some(bestia) = self.field.get_mut(&id).filter(|bestia| bestia.regrows > 0) else {
+            return self.bury(rules, id);
+        };
+        bestia.regrows -= 1;
+        bestia.damage = 0;
+        bestia.venomed = false;
+        bestia.exhausted = true;
+        self.leave_battle(id);
+    }
+
+    fn leave_battle(&mut self, id: FieldId) {
+        self.battle.attackers.retain(|&attacker| attacker != id);
+        self.battle.guards.remove(&id);
+        for guards in self.battle.guards.values_mut() {
+            guards.retain(|&guard| guard != id);
+        }
+    }
+
+    fn as_target(&self, rules: &RuleSet, id: FieldId) -> Option<Target> {
+        if self.is_bestia(rules, id) {
+            Some(Target::Bestia(id))
+        } else {
+            self.is_fixture(rules, id).then_some(Target::Fixture(id))
         }
     }
 
@@ -210,6 +259,7 @@ impl GameState {
         let Some(buried) = self.field.remove(&id) else {
             return;
         };
+        self.leave_battle(id);
         self.master_mut(buried.master).grave.push(buried.card);
         if let Some(CardKind::Bestia { died, .. }) = rules.card(buried.card).map(|card| &card.kind)
         {
@@ -237,7 +287,11 @@ impl GameState {
                 break;
             }
             for id in dead {
-                self.bury(rules, id);
+                if self.has_health(rules, id) {
+                    self.die(rules, id);
+                } else {
+                    self.bury(rules, id);
+                }
             }
         }
         let has_lost = |seat| {
@@ -260,6 +314,11 @@ impl GameState {
         let bestia = &self.field[&id];
         let has_deadly_damage = bestia.damage >= health || bestia.venomed;
         health <= 0 || (has_deadly_damage && !self.has_keyword(rules, id, Keyword::Unbreakable))
+    }
+
+    fn has_health(&self, rules: &RuleSet, id: FieldId) -> bool {
+        self.bestia_stats(rules, id)
+            .is_some_and(|(_, health)| health > 0)
     }
 
     pub(crate) fn is_bestia(&self, rules: &RuleSet, id: FieldId) -> bool {

@@ -97,6 +97,9 @@ pub struct MasterState {
     /// Every time the deck was shuffled again during the match, oldest first.
     pub reshuffles: Vec<Reshuffle>,
     pub grave: Vec<CardId>,
+    /// Cards that left the match.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub banished: Vec<CardId>,
     pub wellspring_played: bool,
     pub drew_from_empty_deck: bool,
 }
@@ -161,6 +164,13 @@ pub struct FieldCard {
     /// Damaged by a Bestia with Venom: it dies even if the damage is small.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub venomed: bool,
+    /// How often Regrow still saves it this turn.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub regrows: u32,
+}
+
+fn is_zero(number: &u32) -> bool {
+    *number == 0
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -173,6 +183,9 @@ pub struct Spell {
     /// card. A dispel cannot stop it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ability: Option<u32>,
+    /// The card on the field whose ability this is.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source: Option<FieldId>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
