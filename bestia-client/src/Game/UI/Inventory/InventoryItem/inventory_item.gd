@@ -14,6 +14,9 @@ const _BESTIA_EGG_ITEM_ID := 129
 
 @export var item: ItemResource
 @export var amount: int
+## How many copies this row stands for. Cards are one copy each, so the bag shows a species as one row; every
+## action still takes [member amount], one copy.
+@export var grouped_copies: int = 1
 
 ## Which list this row belongs to, and therefore what dragging it means. "inventory_item" is a held item on
 ## its way somewhere; "trade_offer" is a line already inside a trade window, where dragging out retracts it
@@ -101,7 +104,7 @@ var _unselected_style: StyleBox
 
 func _ready() -> void:
 	_unselected_style = get_theme_stylebox("panel")
-	_count.text = str(amount)
+	_count.text = str(maxi(amount, grouped_copies))
 	_icon.texture = item.get_icon()
 	_wear.show_wear(durability, max_durability)
 	tooltip_text = ItemDetail.as_bbcode(

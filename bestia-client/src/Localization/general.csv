@@ -515,6 +515,7 @@ CARD_ALBUM_EMPTY,The album is empty. Drag cards from your bag onto this window.
 CARD_ALBUM_TAKE,Take
 CARD_ALBUM_TAKE_TOOLTIP,Take one copy back into your bag
 CARD_ALBUM_ORIGIN_UNKNOWN,Nobody knows where this copy was found
+CARD_MORE_COPIES,and {count} more copies
 ITEM_MATERIAL_AXES,Material: {axes}
 ITEM_ATTACK_RANGE,Range: {tiles} tiles
 ITEM_MIN_LEVEL,Requires level {level}
