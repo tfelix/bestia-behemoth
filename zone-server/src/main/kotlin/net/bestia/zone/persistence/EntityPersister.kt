@@ -62,4 +62,10 @@ interface EntityPersister {
 
   /** Rehydrates the persisted entities of this kind that were saved in [cells] into [world]. */
   fun load(world: World, cells: CellSet)
+
+  /**
+   * The saved entities of [cells], for a world that already runs. Off the tick: this asks the database.
+   * [load] may do more, such as writes that belong to a boot.
+   */
+  fun read(cells: CellSet): Rehydration
 }

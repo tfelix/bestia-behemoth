@@ -1,5 +1,6 @@
 package net.bestia.zone.master.persistence
 
+import net.bestia.zone.persistence.Rehydration
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.account.persistence.PlayerBestiaRepository
 import net.bestia.zone.identity.ecs.OwnedBestia
@@ -97,6 +98,10 @@ class PlayerBestiaEntityPersister(
 
   /** Player bestias are spawned by `PlayerBestiaSpawnBootRunner`, which needs the spawner's AI and stats. */
   override fun load(world: World, cells: CellSet) = Unit
+
+  override fun read(cells: CellSet): Rehydration {
+    return Rehydration.NOTHING
+  }
 
   companion object {
     private val LOG = KotlinLogging.logger { }

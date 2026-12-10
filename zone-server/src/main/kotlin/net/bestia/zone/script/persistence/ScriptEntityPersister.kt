@@ -1,5 +1,6 @@
 package net.bestia.zone.script.persistence
 
+import net.bestia.zone.persistence.Rehydration
 import net.bestia.zone.cluster.WorldCells
 import net.bestia.zone.geometry.CellSet
 import net.bestia.zone.persistence.findAllByKindWithin
@@ -81,23 +82,36 @@ class ScriptEntityPersister(
 
   @Transactional
   override fun load(world: World, cells: CellSet) {
-    val rehydrated = repository.findAllByKindWithin(kind, cells).mapNotNull { row -> rehydrate(world, row) }
-    LOG.info { "Rehydrated ${rehydrated.size} persisted script entities" }
+    val saved = savedWithin(cells)
+    rehydration(saved).into(world)
 
-    raiseMissingWards(world, cells, standing = rehydrated.mapTo(HashSet()) { Vec3L(it.x, it.y, it.z) })
+    raiseMissingWards(world, cells, standing = saved.mapTo(HashSet()) { Vec3L(it.x, it.y, it.z) })
   }
 
-  private fun rehydrate(world: World, row: PersistedEntity): ScriptEntitySnapshot? {
-    val json = row.components.firstOrNull()?.data ?: return null
-    val snap = objectMapper.readValue<ScriptEntitySnapshot>(json)
-    scriptEntitySpawner.spawnScript(
-      world = world,
-      position = Vec3L(snap.x, snap.y, snap.z),
-      scriptId = snap.scriptId,
-      entityId = snap.entityId,
-    )
+  /** Without the wards of [load]: raising one is a write, and it happens once per world at a boot. */
+  @Transactional(readOnly = true)
+  override fun read(cells: CellSet): Rehydration {
+    return rehydration(savedWithin(cells))
+  }
 
-    return snap
+  private fun savedWithin(cells: CellSet): List<ScriptEntitySnapshot> {
+    return repository.findAllByKindWithin(kind, cells).mapNotNull { row ->
+      row.components.firstOrNull()?.data?.let { objectMapper.readValue<ScriptEntitySnapshot>(it) }
+    }
+  }
+
+  private fun rehydration(saved: List<ScriptEntitySnapshot>): Rehydration {
+    return Rehydration { world ->
+      saved.forEach { snap ->
+        scriptEntitySpawner.spawnScript(
+          world = world,
+          position = Vec3L(snap.x, snap.y, snap.z),
+          scriptId = snap.scriptId,
+          entityId = snap.entityId,
+        )
+      }
+      LOG.info { "Rehydrated ${saved.size} persisted script entities" }
+    }
   }
 
   /** Each spawn point gets its ward once per world: a stone destroyed later is not raised again. */
