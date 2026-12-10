@@ -108,7 +108,11 @@ class ItemImporterBootRunner(
 
     /** Where this item sits in the crafting feature space when it is used as a material. */
     @JsonProperty("craft-axes")
-    val craftAxes: Map<CraftAxis, Double> = emptyMap()
+    val craftAxes: Map<CraftAxis, Double> = emptyMap(),
+
+    /** The mob identifier a Bestiarium card shows. */
+    @JsonProperty("card-species")
+    val cardSpecies: String? = null
   ) {
 
     /**
@@ -231,6 +235,7 @@ class ItemImporterBootRunner(
       || entity.element != dto.element
       || entity.description != dto.description
       || entity.stackable != stackableOf(dto, type)
+      || entity.cardSpecies != dto.cardSpecies
 
     if (!needsUpdate) {
       return false
@@ -257,6 +262,7 @@ class ItemImporterBootRunner(
     // Follows the type unless the yml overrides it - an item changed from EQUIP to ETC that kept
     // `stackable = false` would silently stop merging in the inventory.
     entity.stackable = stackableOf(dto, type)
+    entity.cardSpecies = dto.cardSpecies
     entity.validate()
 
     return true
@@ -296,7 +302,8 @@ class ItemImporterBootRunner(
       ammoType = dto.ammoType,
       element = dto.element,
       description = dto.description,
-      stackable = stackableOf(dto, getType(dto))
+      stackable = stackableOf(dto, getType(dto)),
+      cardSpecies = dto.cardSpecies
     )
   }
 
