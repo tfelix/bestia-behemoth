@@ -40,6 +40,11 @@ class Incubators(
   }
 
   /** Boot-time only, before the tick starts. Rows of incubators that are no longer standing are dropped. */
+  /** Forgets the record of a structure that stands on in another node's world. Its row stays, unlike after [remove]. */
+  fun forget(structureId: Long) {
+    byStructure.remove(structureId)
+  }
+
   fun loadAll(structureOf: (Long) -> Presence) {
     for (row in rows.findAll()) {
       when (structureOf(row.structureId)) {

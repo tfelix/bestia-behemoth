@@ -360,6 +360,16 @@ class PlayerStructureRegistry(
     asyncJobExecutor.submit(structureId) { repository.deleteById(structureId) }
   }
 
+  /** Forgets structures that stand on in another node's world. Their rows stay, unlike after [remove]. */
+  fun forget(structureIds: Collection<Long>) {
+    for (structureId in structureIds) {
+      byId.remove(structureId)
+      val column = columnOf.remove(structureId) ?: continue
+      byColumn[column]?.removeIf { it.id == structureId }
+      if (byColumn[column]?.isEmpty() == true) byColumn.remove(column)
+    }
+  }
+
   /** The structures that stand in [cells]. Boot-time only, before the tick loop starts - see the class note. */
   fun loadWithin(cells: CellSet) {
     rowsWithin(cells).forEach { row ->
