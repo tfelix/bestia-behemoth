@@ -1,5 +1,6 @@
 package net.bestia.zone.settlement
 
+import net.bestia.zone.cluster.OwnedCells
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -59,6 +60,9 @@ class TownServiceTest {
   private var byEmpyriteSeed = false
 
   private val levels = TownLevels()
+  private val ownedCells = mockk<OwnedCells> {
+    every { owns(any<Vec3L>()) } returns true
+  }
 
   @BeforeEach
   fun setUp() {
@@ -98,6 +102,7 @@ class TownServiceTest {
       skills = mockk(relaxed = true),
       worldService = worldService,
       levels = levels,
+      ownedCells = ownedCells,
       clock = object : Clock() {
         override fun getZone() = ZoneOffset.UTC
         override fun withZone(zone: java.time.ZoneId?) = this
@@ -192,6 +197,19 @@ class TownServiceTest {
     assertEquals(175.0, town.size.radiusMetres)
     assertEquals(2_500, world.get(sign, Health::class)?.max)
     assertEquals(2_000, world.get(sign, Health::class)?.current)
+  }
+
+  @Test
+  fun `a town on another node keeps its size, its buildings are not loaded here`() {
+    foundAndFinish()
+    structures.add(structure(StaticEntityKind.WORKBENCH, Vec3L(signAt.x + 100, signAt.y, signAt.z)))
+    service.regrow(world)
+    structures.clear()
+    every { ownedCells.owns(any<Vec3L>()) } returns false
+
+    service.regrow(world)
+
+    assertEquals(175.0, registry.heldBy(masterId)!!.size.radiusMetres)
   }
 
   @Test
