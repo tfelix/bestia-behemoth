@@ -22,8 +22,7 @@ class BreedingBootRunner(
 
   @Transactional
   override fun run(vararg args: String?) {
-    val isStanding = { structureId: Long -> structures.of(structureId) != null }
-    farms.loadAll(isStanding)
-    incubators.loadAll(isStanding)
+    farms.loadAll(structures::presenceOf)
+    incubators.loadAll(structures::presenceOf)
   }
 }
