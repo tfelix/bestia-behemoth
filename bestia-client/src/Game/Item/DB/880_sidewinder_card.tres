@@ -9,3 +9,4 @@ name_key = "SIDEWINDER_CARD"
 description_key = "SIDEWINDER_CARD_DESC"
 weight = 1
 type = 2
+card_species = "sidewinder"

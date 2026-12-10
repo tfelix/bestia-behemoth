@@ -9,3 +9,4 @@ name_key = "BASKER_CARD"
 description_key = "BASKER_CARD_DESC"
 weight = 1
 type = 2
+card_species = "basker"

@@ -509,6 +509,12 @@ ORDERS_AREA_HERE,Name a work area around where %s stands
 ORDERS_AREA_NAME,Name of the area
 ITEM_CRAFTED_BY,Crafted by {crafter} in {world}
 ITEM_FOUND_BY,Found by {finder} in {world} on {date}
+CARD_ALBUM_COUNT,{count} / {capacity} cards
+CARD_ALBUM_SEARCH,Search cards
+CARD_ALBUM_EMPTY,The album is empty. Drag cards from your bag onto this window.
+CARD_ALBUM_TAKE,Take
+CARD_ALBUM_TAKE_TOOLTIP,Take one copy back into your bag
+CARD_ALBUM_ORIGIN_UNKNOWN,Nobody knows where this copy was found
 ITEM_MATERIAL_AXES,Material: {axes}
 ITEM_ATTACK_RANGE,Range: {tiles} tiles
 ITEM_MIN_LEVEL,Requires level {level}
