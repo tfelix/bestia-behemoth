@@ -2887,3 +2887,19 @@ CARD_ALBUM,Card Album
 CARD_ALBUM_DESC,"A leather album with sleeves for a thousand Bestiarium cards.
 
 Double-click it to sort your cards in and out."
+MULTIPURPOSE_EGG,Multipurpose Egg
+MULTIPURPOSE_EGG_DESC,"A plain white egg. It goes into nearly any pan.
+
+Dropped by most birds."
+MUSHROOM_OMELETTE,Mushroom Omelette
+MUSHROOM_OMELETTE_DESC,"Two eggs folded over fried mushrooms and onion. Quick to make and quick to eat.
+
+Satisfied for 15 min: +10% stamina regeneration, +3 DEX."
+EGG_FRIED_RICE,Egg-Fried Rice
+EGG_FRIED_RICE_DESC,"Marsh rice tossed in a hot pan with an egg and spring onion. Light enough to eat on the move.
+
+Satisfied for 15 min: +10% stamina regeneration, +3 FLEE."
+BUTTER_EGG_QUICHE,Butter Egg Quiche
+BUTTER_EGG_QUICHE_DESC,"A deep tart of eggs and yak butter in a grain crust. One slice keeps a hunter going until dusk.
+
+Satisfied for 20 min: +20% stamina regeneration, +4 VIT, +5% healing received."

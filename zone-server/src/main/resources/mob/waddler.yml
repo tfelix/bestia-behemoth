@@ -54,4 +54,5 @@ armor-types: [CLOTH, LIGHT]
 loot:
   - { item: feather, chance: 2500 }
   - { item: raw_fish, chance: 2500 }
+  - { item: multipurpose_egg, chance: 1500 }
   - { item: waddler_card, chance: 1 }
