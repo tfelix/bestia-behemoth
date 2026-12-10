@@ -1,5 +1,6 @@
 package net.bestia.zone.prop.omen
 
+import net.bestia.zone.cluster.OwnedCells
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.entity.StaticEntityKind
 import net.bestia.zone.geometry.Vec3L
@@ -20,6 +21,7 @@ class OmenScars(
   private val repository: OmenScarRepository,
   private val worldService: WorldService,
   private val asyncJobExecutor: AsyncJobExecutor,
+  private val ownedCells: OwnedCells,
 ) {
 
   class Scar(val cellKey: Long, val kind: StaticEntityKind, val position: Vec3L, val yaw: Float, val variant: Int)
@@ -59,7 +61,7 @@ class OmenScars(
       LOG.warn { "Dropped ${stale.size} omen scar(s) of another world or pipeline" }
     }
 
-    current.forEach { row ->
+    current.filter { ownedCells.owns(Vec3L(it.x, it.y, it.z)) }.forEach { row ->
       if (cells.add(row.cellKey)) index(Scar(row.cellKey, row.kind, Vec3L(row.x, row.y, row.z), row.yaw, row.variant))
     }
     LOG.info { "Loaded ${cells.size} omen scar(s)" }

@@ -1,5 +1,8 @@
 package net.bestia.zone.prop.omen
 
+import kotlin.test.assertFalse
+import net.bestia.zone.cluster.OwnedCells
+import net.bestia.zone.geometry.Vec3L
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -11,6 +14,7 @@ import net.bestia.zone.entity.StaticEntityKind
 import net.bestia.zone.persistence.AsyncJobExecutor
 import net.bestia.zone.prop.PropKindRegistry
 import net.bestia.zone.prop.WorldObjectResidencyService
+import net.bestia.zone.prop.persistence.OmenScar
 import net.bestia.zone.prop.persistence.OmenScarRepository
 import net.bestia.zone.world.WorldService
 import net.bestia.zone.world.mana.ManaField
@@ -37,7 +41,8 @@ class OmenRaiserTest {
   private val repository = mockk<OmenScarRepository>(relaxed = true) {
     every { save(any()) } answers { firstArg() }
   }
-  private val scars = OmenScars(repository, worldService, async)
+  private val ownedCells = mockk<OwnedCells> { every { owns(any<Vec3L>()) } returns true }
+  private val scars = OmenScars(repository, worldService, async, ownedCells)
   private val source = OmenScarSource(scars, PropKindRegistry().apply { load() })
   private val residency = mockk<WorldObjectResidencyService>(relaxed = true)
   private val chunks = mockk<ChunkService> { every { surfaceElevationAt(any(), any()) } answers { ground } }
@@ -104,6 +109,19 @@ class OmenRaiserTest {
 
     assertEquals(scars.count, sites.size)
     assertTrue(sites.all { it.kind == StaticEntityKind.OMEN_GLASS_SAND && it.propId == 0L })
+  }
+
+  @Test
+  fun `a saved scar on another node's ground is not loaded`() {
+    val here = OmenScar(1L, StaticEntityKind.OMEN_STONE_RING, 10, 10, 0, 0f, 0, 0L, 0L)
+    val there = OmenScar(2L, StaticEntityKind.OMEN_STONE_RING, 5_000, 10, 0, 0f, 0, 0L, 0L)
+    every { repository.findAll() } returns listOf(here, there)
+    every { ownedCells.owns(Vec3L(5_000, 10, 0)) } returns false
+
+    scars.loadAll()
+
+    assertTrue(scars.hasScar(1L))
+    assertFalse(scars.hasScar(2L))
   }
 
   @Test
