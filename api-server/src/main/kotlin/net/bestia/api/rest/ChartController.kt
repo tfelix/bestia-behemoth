@@ -1,6 +1,6 @@
 package net.bestia.api.rest
 
-import net.bestia.api.auth.CompanionAuthFilter.Companion.ACCOUNT_ID
+import net.bestia.api.auth.WebClientAuthFilter.Companion.ACCOUNT_ID
 import net.bestia.api.bus.ZoneClient
 import net.bestia.api.cache.AnswerCache
 import net.bestia.bus.contract.BusReply
@@ -22,7 +22,7 @@ import org.springframework.web.server.ResponseStatusException
  * no cast: the master may not be in the world.
  */
 @RestController
-@RequestMapping("/v1/companion/masters/{masterId}/charts")
+@RequestMapping("/v1/web-client/masters/{masterId}/charts")
 class ChartController(
   private val zone: ZoneClient,
   private val cache: AnswerCache,

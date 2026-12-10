@@ -82,16 +82,16 @@ class LoginMetricsTest {
   @Test
   fun `tokens are counted by type`() {
     val jwt = JwtService(
-      JwtConfig(secret = SECRET, loginTokenMinutes = 2, companionSecret = SECRET + "-companion"),
+      JwtConfig(secret = SECRET, loginTokenMinutes = 2, webClientSecret = SECRET + "-web-client"),
       metrics
     )
 
     jwt.createLoginToken(1, net.bestia.account.Role.USER)
-    jwt.createCompanionToken(1)
-    jwt.createCompanionToken(1)
+    jwt.createWebClientToken(1)
+    jwt.createWebClientToken(1)
 
     assertEquals(1.0, issued(registry, "zone"))
-    assertEquals(2.0, issued(registry, "companion"))
+    assertEquals(2.0, issued(registry, "web_client"))
   }
 
   @Test

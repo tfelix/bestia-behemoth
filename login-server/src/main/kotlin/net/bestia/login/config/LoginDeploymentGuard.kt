@@ -2,7 +2,7 @@ package net.bestia.login.config
 
 import net.bestia.account.Role
 import net.bestia.login.account.AccountConfig
-import net.bestia.login.gamelogin.CompanionLoginConfig
+import net.bestia.login.gamelogin.WebClientLoginConfig
 import net.bestia.login.jwt.JwtConfig
 import net.bestia.login.webauthn.WebAuthnConfig
 import net.bestia.login.zone.BusConfig
@@ -20,7 +20,7 @@ class LoginDeploymentGuard(
   accountConfig: AccountConfig,
   jwtConfig: JwtConfig,
   webAuthnConfig: WebAuthnConfig,
-  companionLoginConfig: CompanionLoginConfig,
+  webClientLoginConfig: WebClientLoginConfig,
   busConfig: BusConfig,
   environment: Environment
 ) {
@@ -36,15 +36,15 @@ class LoginDeploymentGuard(
       }
       check(!webAuthnConfig.allowOriginPort) { "webauthn.allow-origin-port is only correct for local development" }
       check(busConfig.password != DEV_BUS_PASSWORD) { "bus.password is the committed development password" }
-      if (companionLoginConfig.redirectUris.isNotEmpty()) {
-        check(jwtConfig.companionSecret != DEV_COMPANION_SECRET) {
-          "jwt.companion-secret is the committed development secret; set JWT_COMPANION_SECRET"
+      if (webClientLoginConfig.redirectUris.isNotEmpty()) {
+        check(jwtConfig.webClientSecret != DEV_WEB_CLIENT_SECRET) {
+          "jwt.web-client-secret is the committed development secret; set JWT_WEB_CLIENT_SECRET"
         }
-        check(jwtConfig.companionSecret.toByteArray(StandardCharsets.UTF_8).size >= MIN_SECRET_BYTES) {
-          "jwt.companion-secret must be at least $MIN_SECRET_BYTES bytes"
+        check(jwtConfig.webClientSecret.toByteArray(StandardCharsets.UTF_8).size >= MIN_SECRET_BYTES) {
+          "jwt.web-client-secret must be at least $MIN_SECRET_BYTES bytes"
         }
-        check(jwtConfig.companionSecret != jwtConfig.secret) {
-          "jwt.companion-secret must differ from jwt.secret, or the api-server could mint zone tokens"
+        check(jwtConfig.webClientSecret != jwtConfig.secret) {
+          "jwt.web-client-secret must differ from jwt.secret, or the api-server could mint zone tokens"
         }
       }
     }
@@ -52,7 +52,7 @@ class LoginDeploymentGuard(
 
   companion object {
     const val DEV_SECRET = "your-secret-key-here-change-in-production"
-    const val DEV_COMPANION_SECRET = "dev-companion-secret-shared-with-api-server"
+    const val DEV_WEB_CLIENT_SECRET = "dev-web-client-secret-shared-with-api-server"
     const val DEV_BUS_PASSWORD = "login-dev-password"
 
     /** HMAC-SHA256 needs a key at least as long as its output. */

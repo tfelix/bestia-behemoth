@@ -24,7 +24,7 @@ import java.util.Date
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.test.assertEquals
 
-/** The companion app's GM actions, against a stand-in login server on the real bus as the `login` user. */
+/** The web client's GM actions, against a stand-in login server on the real bus as the `login` user. */
 class GmScenarioTest : ApiScenarioTestBase() {
 
   @Autowired
@@ -60,7 +60,7 @@ class GmScenarioTest : ApiScenarioTestBase() {
 
   @Test
   fun `a ban names the calling account as the GM`() {
-    val response = post("/v1/companion/gm/accounts/9/ban", mapOf("note" to "botting", "durationHours" to 24), actor = 3)
+    val response = post("/v1/web-client/gm/accounts/9/ban", mapOf("note" to "botting", "durationHours" to 24), actor = 3)
 
     assertEquals(204, response.statusCode.value())
     assertEquals(listOf<Pair<Long, LoginCommand>>(3L to LoginCommand.Ban(9, "botting", 24)), received.toList())
@@ -68,7 +68,7 @@ class GmScenarioTest : ApiScenarioTestBase() {
 
   @Test
   fun `a kick without a duration reaches the login server`() {
-    assertEquals(204, post("/v1/companion/gm/accounts/9/kick", mapOf("note" to "stuck"), actor = 3).statusCode.value())
+    assertEquals(204, post("/v1/web-client/gm/accounts/9/kick", mapOf("note" to "stuck"), actor = 3).statusCode.value())
 
     assertEquals(listOf<Pair<Long, LoginCommand>>(3L to LoginCommand.Kick(9, "stuck")), received.toList())
   }
@@ -84,14 +84,14 @@ class GmScenarioTest : ApiScenarioTestBase() {
 
     for ((refusal, status) in statuses) {
       outcome = refusal
-      assertEquals(status, post("/v1/companion/gm/accounts/9/kick", mapOf("note" to "x"), actor = 3).statusCode.value())
+      assertEquals(status, post("/v1/web-client/gm/accounts/9/kick", mapOf("note" to "x"), actor = 3).statusCode.value())
     }
   }
 
   @Test
-  fun `a call without a companion token never reaches the login server`() {
+  fun `a call without a web client token never reaches the login server`() {
     val headers = HttpHeaders().apply { contentType = MediaType.APPLICATION_JSON }
-    val response = rest.postForEntity("/v1/companion/gm/accounts/9/ban", HttpEntity(mapOf("note" to "x"), headers), String::class.java)
+    val response = rest.postForEntity("/v1/web-client/gm/accounts/9/ban", HttpEntity(mapOf("note" to "x"), headers), String::class.java)
 
     assertEquals(401, response.statusCode.value())
     assertEquals(emptyList(), received.toList())
@@ -101,7 +101,7 @@ class GmScenarioTest : ApiScenarioTestBase() {
   fun `with no login server listening the action is a 503`() {
     login?.close()
     try {
-      assertEquals(503, post("/v1/companion/gm/accounts/9/kick", mapOf("note" to "x"), actor = 3).statusCode.value())
+      assertEquals(503, post("/v1/web-client/gm/accounts/9/kick", mapOf("note" to "x"), actor = 3).statusCode.value())
     } finally {
       startLogin()
     }
@@ -126,11 +126,11 @@ class GmScenarioTest : ApiScenarioTestBase() {
 
   /** Minted as login-server mints it. */
   private fun token(accountId: Long): String {
-    val key = Keys.hmacShaKeyFor("api-test-companion-secret-long-enough-for-hmac".toByteArray(StandardCharsets.UTF_8))
+    val key = Keys.hmacShaKeyFor("api-test-web-client-secret-long-enough-for-hmac".toByteArray(StandardCharsets.UTF_8))
     return Jwts.builder()
       .subject(accountId.toString())
       .issuer("login")
-      .audience().add("companion").and()
+      .audience().add("web-client").and()
       .issuedAt(Date())
       .expiration(Date(System.currentTimeMillis() + 600_000))
       .signWith(key)

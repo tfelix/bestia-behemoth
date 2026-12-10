@@ -5,7 +5,7 @@ import net.bestia.bus.contract.OrderCareItems
 import net.bestia.bus.contract.OrderGatherFilter
 import net.bestia.bus.contract.OrderRoute
 import net.bestia.bus.contract.OrderNumbers
-import net.bestia.api.auth.CompanionAuthFilter.Companion.ACCOUNT_ID
+import net.bestia.api.auth.WebClientAuthFilter.Companion.ACCOUNT_ID
 import net.bestia.api.bus.ZoneClient
 import net.bestia.api.cache.AnswerCache
 import net.bestia.bus.contract.ZoneAnswer
@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.RestController
  * did not answer in time and the order may or may not have arrived: send it again with the same Idempotency-Key.
  */
 @RestController
-@RequestMapping("/v1/companion/masters/{masterId}/bestias/{bestiaId}/orders")
+@RequestMapping("/v1/web-client/masters/{masterId}/bestias/{bestiaId}/orders")
 class OrdersController(
   private val zone: ZoneClient,
   private val cache: AnswerCache,

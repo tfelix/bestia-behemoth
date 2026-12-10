@@ -10,8 +10,8 @@ import net.bestia.zone.guild.GuildSkillCooldownSMSG
 import net.bestia.bus.contract.BusReply
 import net.bestia.bus.contract.ZoneQuery
 import net.bestia.zone.aoi.EntityAudience
-import net.bestia.zone.companion.query.GuildEmblemQueries
-import net.bestia.zone.companion.query.GuildQueries
+import net.bestia.zone.webclient.query.GuildEmblemQueries
+import net.bestia.zone.webclient.query.GuildQueries
 import net.bestia.zone.battle.ecs.status.Health
 import net.bestia.zone.chat.ChatSMSG
 import net.bestia.zone.chat.ChatType

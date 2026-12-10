@@ -1,6 +1,6 @@
 package net.bestia.api.rest
 
-import net.bestia.api.auth.CompanionAuthFilter.Companion.ACCOUNT_ID
+import net.bestia.api.auth.WebClientAuthFilter.Companion.ACCOUNT_ID
 import net.bestia.api.bus.ZoneClient
 import net.bestia.bus.contract.ZoneAnswer
 import net.bestia.bus.contract.ZoneQuery
@@ -21,7 +21,7 @@ import java.time.Instant
  * tables the game client uses. Fixed until the zone's next boot, so cached here and revalidated by version.
  */
 @RestController
-@RequestMapping("/v1/companion/catalog")
+@RequestMapping("/v1/web-client/catalog")
 class CatalogController(private val zone: ZoneClient) {
 
   data class Item(

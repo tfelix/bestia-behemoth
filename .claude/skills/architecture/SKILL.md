@@ -24,8 +24,8 @@ architecture questions, this file and the source are more authoritative than the
 | `shared` | small Kotlin types shared by both servers: `Role`/`Authority` (`shared/src/main/kotlin/net/bestia/account/`). **Not** shared DB entities — each server defines its own JPA `Account` |
 | `zone-server` | Spring Boot game server: Netty TCP socket, message dispatch, ECS game loop, AI |
 | `bus` | the Valkey bus between zone and api-server: contract (`net.bestia.bus.contract`), framing, Lettuce transport. Not a Spring app |
-| `api-server` | Spring Boot REST (JSON) + WebSocket for the companion app; asks the zone over the bus, never reads its DB |
-| `companion-app` | SvelteKit PWA (npm, root Gradle tasks `companionCheck`/`companionBuild`), not a Gradle subproject |
+| `api-server` | Spring Boot REST (JSON) + WebSocket for the web client; asks the zone over the bus, never reads its DB |
+| `web-client` | SvelteKit PWA (npm, root Gradle tasks `webClientCheck`/`webClientBuild`), not a Gradle subproject |
 
 Gradle multi-module build (`settings.gradle`); each server is its own Spring Boot app
 with its own `application.yml`.
@@ -373,17 +373,17 @@ startup guard refuses the placeholder. The shared HMAC secret is meant to move t
 production.
 There is no DB call between the two servers; trust is entirely in the JWT signature.
 
-Three tokens, each with an audience matched exactly so none stands in for another; all but the companion token are signed with that one secret:
+Three tokens, each with an audience matched exactly so none stands in for another; all but the web client token are signed with that one secret:
 
 | Token | Audience | Lifetime | Used for |
 |---|---|---|---|
 | zone login token | `zone` | `jwt.login-token-minutes` (2) | the socket handshake, once (`jti`) |
 | refresh token | - (opaque, stored as a digest) | `game-login.refresh-token-days` | `/refresh`, rotated on every use |
-| companion token | `companion` | `jwt.companion-token-minutes` (15) | the companion app's calls to api-server; signed with `jwt.companion-secret`, not the zone secret |
+| web client token | `web-client` | `jwt.web-client-token-minutes` (15) | the web client's calls to api-server; signed with `jwt.web-client-secret`, not the zone secret |
 
-Login sessions and refresh tokens carry a `client` (`GAME`/`COMPANION`); `LoginGrants` refuses a grant for the other
-client, so nothing from a companion login opens a zone. The companion refresh token is an httpOnly cookie on
-`/api/v1/auth/companion` (`CompanionLoginController`), and its redirect must be one of `companion-login.redirect-uris`.
+Login sessions and refresh tokens carry a `client` (`GAME`/`WEB_CLIENT`); `LoginGrants` refuses a grant for the other
+client, so nothing from a web client login opens a zone. The web client refresh token is an httpOnly cookie on
+`/api/v1/auth/web-client` (`WebClientLoginController`), and its redirect must be one of `web-client-login.redirect-uris`.
 
 Kicks go login → zone, over the zone's Valkey. `AccountSessionTerminator` ends
 every way into an account (refresh tokens, signed-in login sessions, open codes, passkey enrolments) on a recovery,
@@ -394,10 +394,10 @@ so each sees every kick and catches up after a restart: `account/authentication/
 `KickedAccounts.remember` (refuses login tokens issued before the kick time, which is the login server's clock like
 the token's) and, for a kick newer than the node's start, `ConnectionTerminator.disconnect`.
 The api-server follows the same stream (`auth/KickOrderListener`, a tail that replays
-`companion.kick-memory-minutes` on start): `KickedAccounts` makes `CompanionTokenVerifier` refuse companion tokens
+`web-client.kick-memory-minutes` on start): `KickedAccounts` makes `WebClientTokenVerifier` refuse web client tokens
 issued before the kick, and `LiveSessions.closeOpenedBefore` closes the account's open sockets.
 
-A GM action comes from the companion app: `POST /v1/companion/gm/accounts/{id}/ban|kick` on the api-server
+A GM action comes from the web client: `POST /v1/web-client/gm/accounts/{id}/ban|kick` on the api-server
 (`GmController`), which sends it to the login server as a `LoginCommand` (see "GM actions" below). `GmCommandHandler`
 hands it to `GmActionService`, which re-reads the actor on every call, needs the action's `Authority`, needs the actor
 to outrank the target (`Role.outranks`), and writes a `gm_action` row. A new GM action is a new `Authority`, a new
@@ -438,7 +438,7 @@ world; their `OwnedBestia` component (`identity/ecs/`) is the source of truth fo
 master respawns the missing ones from their `player_bestia` rows
 (`PlayerBestiaEntitySpawner.respawnMissing`), which `PlayerBestiaEntityPersister` keeps current.
 
-## The companion app: api-server ↔ bus ↔ zone
+## The web client: api-server ↔ bus ↔ zone
 
 Design and reasons: bestia-docs `server/api-server.md`. Where things are:
 
@@ -449,31 +449,31 @@ Design and reasons: bestia-docs `server/api-server.md`. Where things are:
   The zone's bus beans are in `zone/bus/` (`BusConfiguration`, or `NoBusConfiguration` under `bus.enabled: false`).
 - **Request/reply.** api-server `ZoneClient` → `ValkeyNodeBus.ask` (directory lookup, `zone:{node}:requests`,
   reply on `api:{instance}:replies`, 5 s timeout) → zone `BusRequestServer` (starts on `ApplicationReadyEvent`) →
-  `ValkeyRequestServer` (virtual threads, 64 in flight, idempotency keys) → `CompanionRequestDispatcher` →
-  `companion/query/*`. Every query checks ownership through `OwnedMasters`. Bus answers map to HTTP in
+  `ValkeyRequestServer` (virtual threads, 64 in flight, idempotency keys) → `WebClientRequestDispatcher` →
+  `webclient/query/*`. Every query checks ownership through `OwnedMasters`. Bus answers map to HTTP in
   `api-server/.../rest/ZoneReplies.kt`.
 - **GM actions.** api-server `ValkeyLoginBus.send` → `login:commands` → login `ValkeyLoginCommandServer` (subscribes
   in the background, one login server claims each command) → reply on `login:replies:{instance}`. The login server
   owns accounts, so it checks the GM and carries out kicks and bans.
 - **Events.** Slices publish Spring events (`OwnedBestiaDiedEvent` from `PlayerDeathSystem` on the tick,
   `StructureCompletedEvent`, `HomeFellEvent`, `BestiaAiConfigChangedEvent`, `ChartsChangedEvent`);
-  `companion/ZoneEventRelay` turns them into `ZoneEvent`s on the `ValkeyEventPublisher` outbox (never blocks; DB
+  `webclient/ZoneEventRelay` turns them into `ZoneEvent`s on the `ValkeyEventPublisher` outbox (never blocks; DB
   lookups go to a DB job first). `PresenceHeartbeat` writes the directory every 10 s and emits `Presence`.
   api-server reads the stream in `EventFanOut` (WebSocket + cache eviction) and `PushNotifier` (consumer group).
-- **The game client's map** comes from the api-server too, on the same `/v1/companion/masters/{id}/map/...`
-  routes: the client sends `Authorization: Ticket <http_ticket>` from its socket handshake, `CompanionAuthFilter`
+- **The game client's map** comes from the api-server too, on the same `/v1/web-client/masters/{id}/map/...`
+  routes: the client sends `Authorization: Ticket <http_ticket>` from its socket handshake, `WebClientAuthFilter`
   accepts a ticket on map routes only, and `TicketOwners` asks the zone whose it is (`ZoneQuery.WhoseTicket`,
   cached 30 s, dropped on `Presence(inWorld=false)`). The zone serves no HTTP.
 - **Orders.** `master/bestia/BestiaAiConfigService` is the one place a bestia's orders are applied, for the socket
   handler and the bus alike; it finds the live entity by `player_bestia.entity_id`, not by session.
 - **Party and guild chat.** `chat/GroupChat.deliver` is the one place a group line goes out, for `ChatHandler` (game)
-  and `companion/query/ChatCommand` (`ZoneQuery.SendChat`, app) alike: a `ChatSMSG` to every member being played,
+  and `webclient/query/ChatCommand` (`ZoneQuery.SendChat`, app) alike: a `ChatSMSG` to every member being played,
   and a `ZoneEvent.ChatLine` per member account (offline ones and the sender included) for the app's socket.
   `PartyAudience`/`GuildAudience` return all members (`identity.GroupMember`, kept below both for the tier rule);
   `ofMaster` reads the DB for a master nobody plays, and `ChatCommand` reads that master's stored Basic Skill rank
   (`skill` sits below `account`, so `BasicSkillGate` cannot). Chat is never pushed and never evicts the answer cache.
 - **Tests without Docker.** zone tests run with `bus.enabled: false` (`NoBusConfiguration`: no-op directory and
-  publisher, no request server); `CompanionRequestDispatcherTest` drives the dispatcher directly.
+  publisher, no request server); `WebClientRequestDispatcherTest` drives the dispatcher directly.
 - **Jackson trap on the bus.** A Kotlin property like `xMetres` serializes as `xmetres` and silently read back as
   0.0; `BusJson` now fails on missing primitives, and `BusFrameTest` round-trips every answer type.
 

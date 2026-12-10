@@ -1,6 +1,6 @@
 package net.bestia.api.rest
 
-import net.bestia.api.auth.CompanionAuthFilter.Companion.ACCOUNT_ID
+import net.bestia.api.auth.WebClientAuthFilter.Companion.ACCOUNT_ID
 import net.bestia.api.bus.ZoneClient
 import net.bestia.bus.contract.ZoneAnswer
 import net.bestia.bus.contract.ZoneQuery
@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.RestController
  * CRAFT_MISSING_MATERIALS.
  */
 @RestController
-@RequestMapping("/v1/companion/masters/{masterId}/workshop")
+@RequestMapping("/v1/web-client/masters/{masterId}/workshop")
 class WorkshopController(
   private val zone: ZoneClient,
 ) {

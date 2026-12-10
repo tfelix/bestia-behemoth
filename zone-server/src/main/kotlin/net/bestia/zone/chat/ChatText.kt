@@ -2,7 +2,7 @@ package net.bestia.zone.chat
 
 import net.bestia.zone.util.PlainText
 
-/** What any chat line may hold, however it reached the zone: typed in the game client or in the companion app. */
+/** What any chat line may hold, however it reached the zone: typed in the game client or in the web client. */
 object ChatText {
 
   /** Must match `max_length` of the ChatInput in the client's Chat.tscn, and the app's chat input. */

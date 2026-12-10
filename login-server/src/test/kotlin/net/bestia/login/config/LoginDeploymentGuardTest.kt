@@ -2,7 +2,7 @@ package net.bestia.login.config
 
 import net.bestia.account.Role
 import net.bestia.login.account.AccountConfig
-import net.bestia.login.gamelogin.CompanionLoginConfig
+import net.bestia.login.gamelogin.WebClientLoginConfig
 import net.bestia.login.jwt.JwtConfig
 import net.bestia.login.webauthn.WebAuthnConfig
 import net.bestia.login.zone.BusConfig
@@ -53,15 +53,15 @@ class LoginDeploymentGuardTest {
   @Test
   fun `a deployment configuration is accepted`() {
     assertDoesNotThrow { guard() }
-    assertDoesNotThrow { guard(companionSecret = "another-secret-only-the-api-server-holds") }
+    assertDoesNotThrow { guard(webClientSecret = "another-secret-only-the-api-server-holds") }
   }
 
-  /** The api-server holds the companion key; if it were the zone's, it could mint zone tokens. */
+  /** The api-server holds the web client key; if it were the zone's, it could mint zone tokens. */
   @Test
-  fun `with companion login on, its key must be its own and not the development one`() {
-    assertThrows<IllegalStateException> { guard(companionSecret = LoginDeploymentGuard.DEV_COMPANION_SECRET) }
-    assertThrows<IllegalStateException> { guard(companionSecret = "too-short") }
-    assertThrows<IllegalStateException> { guard(companionSecret = "a-deployment-secret-nobody-has-seen-before") }
+  fun `with web client login on, its key must be its own and not the development one`() {
+    assertThrows<IllegalStateException> { guard(webClientSecret = LoginDeploymentGuard.DEV_WEB_CLIENT_SECRET) }
+    assertThrows<IllegalStateException> { guard(webClientSecret = "too-short") }
+    assertThrows<IllegalStateException> { guard(webClientSecret = "a-deployment-secret-nobody-has-seen-before") }
   }
 
   private fun guard(
@@ -69,21 +69,21 @@ class LoginDeploymentGuardTest {
     secret: String = "a-deployment-secret-nobody-has-seen-before",
     allowOriginPort: Boolean = false,
     profile: String? = null,
-    companionSecret: String? = null,
+    webClientSecret: String? = null,
     busPassword: String = "a-deployment-password",
   ): LoginDeploymentGuard {
-    val companion = companionSecret?.let { CompanionLoginConfig(redirectUris = listOf("https://app.bestia.game/auth/callback")) }
+    val webClient = webClientSecret?.let { WebClientLoginConfig(redirectUris = listOf("https://app.bestia.game/auth/callback")) }
 
     return LoginDeploymentGuard(
       AccountConfig(signUpRole),
-      JwtConfig(secret = secret, loginTokenMinutes = 2, companionSecret = companionSecret.orEmpty()),
+      JwtConfig(secret = secret, loginTokenMinutes = 2, webClientSecret = webClientSecret.orEmpty()),
       WebAuthnConfig(
         rpId = "bestia.game",
         rpName = "Bestia",
         origins = listOf("https://auth.bestia.game"),
         allowOriginPort = allowOriginPort
       ),
-      companion ?: CompanionLoginConfig(),
+      webClient ?: WebClientLoginConfig(),
       BusConfig(host = "valkey", username = "login", password = busPassword),
       MockEnvironment().apply { profile?.let { setActiveProfiles(it) } }
     )

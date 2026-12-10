@@ -52,10 +52,10 @@ jwt:
   # the socket judges it once at the handshake and the map endpoint uses its own ticket
   # (zone-server HttpTicketService), so it only has to survive the walk from login to connect.
   login-token-minutes: 2
-  # companion-secret (JWT_COMPANION_SECRET): signs the companion app's tokens and is shared with the api-server only.
+  # web-client-secret (JWT_WEB_CLIENT_SECRET): signs the web client's tokens and is shared with the api-server only.
   # Must differ from secret, so the api-server cannot mint zone tokens; LoginDeploymentGuard checks both.
-  # Validity (minutes) of a companion access token. The app renews it from its refresh cookie.
-  companion-token-minutes: 15
+  # Validity (minutes) of a web client access token. The app renews it from its refresh cookie.
+  web-client-token-minutes: 15
 
 bus:
   # The zones' Valkey, where a ban, a GM kick or a recovery is appended to the `kicks` stream that every zone node
@@ -100,7 +100,7 @@ game-login:
   # How long the account security page (intent MANAGE) stays usable after its passkey sign-in.
   manage-session-seconds: 900
 
-companion-login:
-  # redirect-uris (COMPANION_LOGIN_REDIRECT_URIS_0, ...): the companion app's login callback page(s), compared exactly.
-  # Empty turns companion login off. Production: https://app.bestia.game/auth/callback
+web-client-login:
+  # redirect-uris (WEB_CLIENT_LOGIN_REDIRECT_URIS_0, ...): the web client's login callback page(s), compared exactly.
+  # Empty turns web client login off. Production: https://app.bestia.game/auth/callback
   redirect-uris: []

@@ -3,7 +3,7 @@ extends PanelContainer
 
 ## The orders of one owned bestia: what it does while nobody drives it. Beginners pick a preset or a job and a
 ## courage step; experts open Fine-tune for the numbers and the "when ... then ..." rules. Same model as the
-## companion app. Built in code, like [BreedingFarmPanel].
+## web client. Built in code, like [BreedingFarmPanel].
 ##
 ## A bestia that follows a preset takes everything from it but the numbers it keeps as its own, so the pickers
 ## show the preset's choices greyed out until the player edits the preset itself, which changes it for every
@@ -104,7 +104,7 @@ func _on_orders(msg: BestiaAiConfigSMSG) -> void:
 	if msg.PlayerBestiaId != _player_bestia_id:
 		return
 
-	# Also the answer to our own change, and a change from the companion app while the window is open: what the
+	# Also the answer to our own change, and a change from the web client while the window is open: what the
 	# server holds wins over a draft.
 	_sent = msg
 	_editing_preset = false
@@ -279,7 +279,7 @@ func _grey_out_foreign_jobs(picker: OptionButton) -> void:
 		picker.set_item_tooltip(index, "" if allowed else tr("ORDERS_JOB_NOT_FOR_SPECIES"))
 
 
-## A place deleted in the companion app may still be named by orders the window holds; it shows as the default.
+## A place deleted in the web client may still be named by orders the window holds; it shows as the default.
 func _fill_place_picker(picker: OptionButton, kind: int, default_name: String, selected_id: int) -> void:
 	picker.clear()
 	picker.add_item(default_name, 0)

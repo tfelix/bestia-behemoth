@@ -1,7 +1,7 @@
 {
   "uid": "bestia-api",
-  "title": "API Server & Companion",
-  "description": "The companion app's REST API and WebSocket: asks to the zone over the bus, auth, map caches, live sockets, web push.",
+  "title": "API Server & Web Client",
+  "description": "The web client's REST API and WebSocket: asks to the zone over the bus, auth, map caches, live sockets, web push.",
   "tags": [
     "bestia",
     "api-server"
@@ -262,7 +262,7 @@
       "id": 5,
       "type": "stat",
       "title": "Open sockets",
-      "description": "Companion WebSockets on this instance.",
+      "description": "Web client WebSockets on this instance.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -1397,7 +1397,7 @@
     {
       "id": 22,
       "type": "row",
-      "title": "Companion auth",
+      "title": "Web client auth",
       "collapsed": false,
       "gridPos": {
         "h": 1,
@@ -1411,7 +1411,7 @@
       "id": 23,
       "type": "timeseries",
       "title": "Token failures by reason",
-      "description": "Companion tokens that did not verify, on REST and on the socket's first frame.",
+      "description": "Web client tokens that did not verify, on REST and on the socket's first frame.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -2299,7 +2299,7 @@
     {
       "id": 36,
       "type": "row",
-      "title": "Companion WebSocket",
+      "title": "Web client WebSocket",
       "collapsed": false,
       "gridPos": {
         "h": 1,
@@ -2395,7 +2395,7 @@
       "id": 38,
       "type": "timeseries",
       "title": "Socket opens by auth result",
-      "description": "Unauthorized: the first frame carried no valid companion token.",
+      "description": "Unauthorized: the first frame carried no valid web client token.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"

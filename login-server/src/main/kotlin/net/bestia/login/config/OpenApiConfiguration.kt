@@ -16,7 +16,7 @@ class OpenApiConfiguration {
     return OpenAPI().info(
       Info()
         .title("Bestia login-server")
-        .description("Passkey sign-in, the game client's and the companion app's tokens, and their sessions.")
+        .description("Passkey sign-in, the game client's and the web client's tokens, and their sessions.")
         .version("v1"),
     )
   }

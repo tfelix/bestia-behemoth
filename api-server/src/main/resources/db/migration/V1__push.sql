@@ -1,4 +1,4 @@
--- Where the companion app's notifications go: one row per browser or installed app that allowed them.
+-- Where the web client's notifications go: one row per browser or installed app that allowed them.
 CREATE TABLE push_subscription
 (
     id            BIGINT        NOT NULL AUTO_INCREMENT,

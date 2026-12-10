@@ -12,7 +12,7 @@ import java.util.concurrent.atomic.AtomicInteger
  * bounds what they cost it.
  */
 @Component
-class AccountRateLimiter(private val properties: CompanionProperties, private val metrics: AuthMetrics) {
+class AccountRateLimiter(private val properties: WebClientProperties, private val metrics: AuthMetrics) {
 
   private data class Bucket(val accountId: Long, val map: Boolean)
 

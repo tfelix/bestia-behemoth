@@ -5,7 +5,7 @@ import net.bestia.bus.contract.OrderCareItems
 import net.bestia.bus.contract.OrderGatherFilter
 import net.bestia.bus.contract.OrderRoute
 import net.bestia.bus.contract.OrderNumbers
-import net.bestia.api.auth.CompanionAuthFilter.Companion.ACCOUNT_ID
+import net.bestia.api.auth.WebClientAuthFilter.Companion.ACCOUNT_ID
 import net.bestia.api.bus.ZoneClient
 import net.bestia.api.cache.AnswerCache
 import net.bestia.bus.contract.ZoneAnswer
@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.RestController
  * `asOf`, when it was last true, in epoch milliseconds.
  */
 @RestController
-@RequestMapping("/v1/companion/masters")
+@RequestMapping("/v1/web-client/masters")
 class MastersController(
   private val zone: ZoneClient,
   private val cache: AnswerCache,
@@ -130,7 +130,7 @@ class MastersController(
     val lastSeen: Long,
   )
 
-  /** [emblemHash] names the picture at `/v1/companion/emblems/{emblemHash}.png`; empty while it has none. */
+  /** [emblemHash] names the picture at `/v1/web-client/emblems/{emblemHash}.png`; empty while it has none. */
   data class Guild(
     val name: String,
     val level: Int,

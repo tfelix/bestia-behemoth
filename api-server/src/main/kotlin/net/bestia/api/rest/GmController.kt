@@ -1,6 +1,6 @@
 package net.bestia.api.rest
 
-import net.bestia.api.auth.CompanionAuthFilter.Companion.ACCOUNT_ID
+import net.bestia.api.auth.WebClientAuthFilter.Companion.ACCOUNT_ID
 import net.bestia.api.bus.LoginClient
 import net.bestia.bus.contract.LoginCommand
 import net.bestia.bus.contract.LoginReply.Outcome
@@ -14,14 +14,14 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 
 /**
- * The GM actions of the companion app. Any signed-in account may call them: the login server owns the roles and
+ * The GM actions of the web client. Any signed-in account may call them: the login server owns the roles and
  * checks the caller's authority on every action, so a GM who was demoted or banned a minute ago is refused (403).
  *
  * A 504 means the login server did not answer in time and the action may or may not have happened. Kicks and bans
  * may be sent again.
  */
 @RestController
-@RequestMapping("/v1/companion/gm/accounts/{accountId}")
+@RequestMapping("/v1/web-client/gm/accounts/{accountId}")
 class GmController(
   private val login: LoginClient,
 ) {

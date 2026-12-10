@@ -110,7 +110,7 @@ abstract class BestiaDbSyncTask : DefaultTask() {
   ) {
     /**
      * The weight a player is shown: the YML's own, or else the documented default from the size (15 kg SMALL,
-     * 60 kg MEDIUM, 250 kg BIG), doubled for a boss. The companion app shows the same, see `Bestia.bodyWeightKg`.
+     * 60 kg MEDIUM, 250 kg BIG), doubled for a boss. The web client shows the same, see `Bestia.bodyWeightKg`.
      */
     val bodyWeightKg: Int
       get() = if (weight > 0) weight else {

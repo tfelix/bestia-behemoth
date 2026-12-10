@@ -2,7 +2,7 @@ class_name Notebook
 extends Node
 
 ## The notebook of the master now played, as this client last heard it: routes, map marks, map preferences - one
-## store, kept on the server and shared with the companion app. A node in [code]UI.tscn[/code], handed to the map
+## store, kept on the server and shared with the web client. A node in [code]UI.tscn[/code], handed to the map
 ## views that use it, so it starts empty with every world. Each collection is a set of entries by key, each entry a
 ## [code]{key, revision, value}[/code] where [code]value[/code] is the parsed JSON its collection shows.
 ##

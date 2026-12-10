@@ -327,7 +327,7 @@ func _ready() -> void:
 	_map_overlay.service_selected.connect(_on_service_selected)
 
 	# The legend and the grid are the master's, kept in their notebook beside their marks: the overlay reports a
-	# change, the notebook keeps it, and whatever it holds - set here or in the companion app - is what is drawn.
+	# change, the notebook keeps it, and whatever it holds - set here or in the web client - is what is drawn.
 	_map_overlay.hidden_services_changed.connect(_map_marks.set_hidden_services)
 	_map_marks.hidden_services_changed.connect(_on_hidden_services_changed)
 	_map_overlay.grid_overlay_changed.connect(_map_marks.set_grid_overlay)

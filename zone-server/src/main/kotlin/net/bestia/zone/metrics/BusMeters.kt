@@ -7,7 +7,7 @@ import io.micrometer.core.instrument.MeterRegistry
 import io.micrometer.core.instrument.binder.MeterBinder
 import net.bestia.bus.contract.ZoneQuery
 import net.bestia.bus.valkey.RequestServerStats
-import net.bestia.zone.companion.BusRequestServer
+import net.bestia.zone.webclient.BusRequestServer
 import org.springframework.beans.factory.ObjectProvider
 import org.springframework.stereotype.Component
 import java.util.concurrent.TimeUnit

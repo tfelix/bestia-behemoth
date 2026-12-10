@@ -26,7 +26,7 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 /**
- * Surveys at a theodolite: the needle game a cast of Cartography (or the companion app) opens, the ten minutes of
+ * Surveys at a theodolite: the needle game a cast of Cartography (or the web client) opens, the ten minutes of
  * work a won game starts, and collecting the chart once it is drawn. One survey per theodolite at a time.
  */
 @Service

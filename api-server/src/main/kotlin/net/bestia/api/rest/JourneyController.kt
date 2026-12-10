@@ -1,6 +1,6 @@
 package net.bestia.api.rest
 
-import net.bestia.api.auth.CompanionAuthFilter.Companion.ACCOUNT_ID
+import net.bestia.api.auth.WebClientAuthFilter.Companion.ACCOUNT_ID
 import net.bestia.api.bus.ZoneClient
 import net.bestia.api.cache.AnswerCache
 import net.bestia.bus.contract.MapPoint
@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.RestController
  * far while nobody plays. A 404 is a bestia that is not the master's, or not in the world.
  */
 @RestController
-@RequestMapping("/v1/companion/masters/{masterId}/bestias/{bestiaId}/journey")
+@RequestMapping("/v1/web-client/masters/{masterId}/bestias/{bestiaId}/journey")
 class JourneyController(
   private val zone: ZoneClient,
   private val cache: AnswerCache,

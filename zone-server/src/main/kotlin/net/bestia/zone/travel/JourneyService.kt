@@ -14,7 +14,7 @@ import net.bestia.zone.world.anchor.SimulationAnchor
 import net.bestia.zone.world.vicinity.Vicinity
 import org.springframework.stereotype.Service
 
-/** Starts and cancels journeys, for every one who may order one: the game, the companion app and the AI. */
+/** Starts and cancels journeys, for every one who may order one: the game, the web client and the AI. */
 @Service
 class JourneyService(
   private val config: TravelConfig,
