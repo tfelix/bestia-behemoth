@@ -1,6 +1,9 @@
 package net.bestia.zone.poi
 
 import net.bestia.zone.cluster.OwnedCells
+import net.bestia.zone.geometry.Vec3L
+import net.bestia.zone.geometry.CellSet
+import net.bestia.zone.cluster.WorldCells
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
@@ -40,6 +43,8 @@ class PoiServiceTest {
   private val repository = mockk<DestroyedPoiRepository>(relaxed = true)
   private val world = testWorld()
 
+  private val worldCells = mockk<WorldCells>()
+
   private val worldService = mockk<WorldService>().also {
     every { it.generated } returns generated
     every { it.record.id } returns WORLD_ID
@@ -55,7 +60,7 @@ class PoiServiceTest {
     asyncJobExecutor = mockk<AsyncJobExecutor>().also {
       every { it.submit(any(), any()) } answers { secondArg<() -> Unit>().invoke() }
     },
-    ownedCells = OwnedCells(mockk()),
+    ownedCells = OwnedCells(worldCells),
   )
 
   init {
@@ -81,6 +86,16 @@ class PoiServiceTest {
     assertEquals(kinds.of(StaticEntityKind.POI_BROKEN_OBELISK).maxHp, world.get(obelisk, Health::class)?.max)
     assertNotNull(world.get(obelisk, CombatStats::class))
     assertEquals(ScriptComponent("ExaminePoiScript"), world.get(obelisk, ScriptComponent::class))
+  }
+
+  @Test
+  fun `a cell loaded while the world runs gets the POIs that stand in it`() {
+    val obelisk = PoiService.sitesOf(generated).first { it.kind == PoiKind.BROKEN_OBELISK }
+    every { worldCells.of(any()) } answers { if (firstArg<Vec3L>() == obelisk.position) 7 else 8 }
+
+    service.read(CellSet.Of(setOf(7))).into(world)
+
+    assertEquals(setOf(PoiKind.BROKEN_OBELISK to 0), poisIn(world).keys)
   }
 
   @Test

@@ -1,5 +1,8 @@
 package net.bestia.zone.poi
 
+import net.bestia.zone.cluster.CellLoader
+import net.bestia.zone.geometry.CellSet
+import net.bestia.zone.persistence.Rehydration
 import net.bestia.zone.cluster.OwnedCells
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.worldgen.pipeline.GeneratedWorld
@@ -49,7 +52,7 @@ class PoiService(
   private val repository: DestroyedPoiRepository,
   private val asyncJobExecutor: AsyncJobExecutor,
   private val ownedCells: OwnedCells,
-) {
+) : CellLoader {
 
   internal data class Site(val kind: PoiKind, val instanceId: Int, val position: Vec3L)
 
@@ -61,11 +64,19 @@ class PoiService(
 
     val generated = worldService.generated
     val sites = sitesOf(generated)
-    val standing = sites.filterNot { keyOf(it.kind, it.instanceId) in destroyed }
-    standing.filter { ownedCells.owns(it.position) }.forEach { raise(world, it) }
+    read(ownedCells.current()).into(world)
 
     logCensus(generated.config.seed, sites)
-    LOG.info { "POIs: ${sites.size} placed, ${sites.size - standing.size} destroyed, ${standing.size} raised" }
+    LOG.info { "POIs: ${sites.size} placed, ${destroyed.size} destroyed" }
+  }
+
+  /** Which POIs are destroyed is known from the boot on, see [destroyed]. */
+  override fun read(cells: CellSet): Rehydration {
+    val here = sitesOf(worldService.generated).filter { ownedCells.owns(it.position, cells) }
+
+    return Rehydration { world ->
+      here.filterNot { keyOf(it.kind, it.instanceId) in destroyed }.forEach { raise(world, it) }
+    }
   }
 
   /** The POI's HP reached zero. It is never raised again on this world. */
