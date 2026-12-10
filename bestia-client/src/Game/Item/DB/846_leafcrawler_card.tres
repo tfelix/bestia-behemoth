@@ -9,3 +9,4 @@ name_key = "LEAFCRAWLER_CARD"
 description_key = "LEAFCRAWLER_CARD_DESC"
 weight = 1
 type = 2
+card_species = "leafcrawler"

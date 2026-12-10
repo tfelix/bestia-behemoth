@@ -9,3 +9,4 @@ name_key = "GRINLANTERN_CARD"
 description_key = "GRINLANTERN_CARD_DESC"
 weight = 1
 type = 2
+card_species = "grinlantern"

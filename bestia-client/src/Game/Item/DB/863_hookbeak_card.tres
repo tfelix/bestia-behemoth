@@ -9,3 +9,4 @@ name_key = "HOOKBEAK_CARD"
 description_key = "HOOKBEAK_CARD_DESC"
 weight = 1
 type = 2
+card_species = "hookbeak"

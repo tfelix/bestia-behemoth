@@ -9,3 +9,4 @@ name_key = "NOT_A_BLOB_CARD"
 description_key = "NOT_A_BLOB_CARD_DESC"
 weight = 1
 type = 2
+card_species = "not_a_blob"

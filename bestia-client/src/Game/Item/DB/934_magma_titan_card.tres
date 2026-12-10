@@ -9,3 +9,4 @@ name_key = "MAGMA_TITAN_CARD"
 description_key = "MAGMA_TITAN_CARD_DESC"
 weight = 1
 type = 2
+card_species = "magma_titan"

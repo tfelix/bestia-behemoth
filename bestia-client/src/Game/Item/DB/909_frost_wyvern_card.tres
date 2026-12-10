@@ -9,3 +9,4 @@ name_key = "FROST_WYVERN_CARD"
 description_key = "FROST_WYVERN_CARD_DESC"
 weight = 1
 type = 2
+card_species = "frost_wyvern"

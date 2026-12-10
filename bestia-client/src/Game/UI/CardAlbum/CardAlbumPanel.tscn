@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/UI/CardAlbum/card_album_panel.gd" id="1_album"]
+
+[node name="CardAlbumPanel" type="PanelContainer"]
+custom_minimum_size = Vector2(420, 460)
+offset_right = 420.0
+offset_bottom = 460.0
+script = ExtResource("1_album")

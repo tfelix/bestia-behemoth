@@ -9,3 +9,4 @@ name_key = "WOOLHORN_YAK_CARD"
 description_key = "WOOLHORN_YAK_CARD_DESC"
 weight = 1
 type = 2
+card_species = "woolhorn_yak"

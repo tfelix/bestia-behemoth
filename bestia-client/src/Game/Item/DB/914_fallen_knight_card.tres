@@ -9,3 +9,4 @@ name_key = "FALLEN_KNIGHT_CARD"
 description_key = "FALLEN_KNIGHT_CARD_DESC"
 weight = 1
 type = 2
+card_species = "fallen_knight"

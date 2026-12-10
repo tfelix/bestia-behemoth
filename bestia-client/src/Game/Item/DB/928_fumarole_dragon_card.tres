@@ -9,3 +9,4 @@ name_key = "FUMAROLE_DRAGON_CARD"
 description_key = "FUMAROLE_DRAGON_CARD_DESC"
 weight = 1
 type = 2
+card_species = "fumarole_dragon"

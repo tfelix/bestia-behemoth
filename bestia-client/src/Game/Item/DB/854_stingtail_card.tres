@@ -9,3 +9,4 @@ name_key = "STINGTAIL_CARD"
 description_key = "STINGTAIL_CARD_DESC"
 weight = 1
 type = 2
+card_species = "stingtail"

@@ -9,3 +9,4 @@ name_key = "SUNMANE_CARD"
 description_key = "SUNMANE_CARD_DESC"
 weight = 1
 type = 2
+card_species = "sunmane"
