@@ -46,6 +46,14 @@
     { "id": 55, "name": "Marsh Strider", "kind": "bestia", "attack": 2, "health": 2, "keywords": [{ "stride": "water" }] },
     { "id": 56, "name": "Ash Walker", "kind": "bestia", "attack": 2, "health": 2, "keywords": [{ "immune": "fire" }] },
     { "id": 57, "name": "Flare", "kind": "quick", "cost": { "fire": 1 }, "effects": [{ "damage": { "amount": 3, "to": "any" } }] },
-    { "id": 58, "name": "Ember", "kind": "bestia", "cost": { "fire": 1 }, "attack": 2, "health": 2 }
+    { "id": 58, "name": "Ember", "kind": "bestia", "cost": { "fire": 1 }, "attack": 2, "health": 2 },
+    { "id": 59, "name": "Troll", "kind": "bestia", "attack": 2, "health": 2,
+      "abilities": [{ "effects": [{ "regrow": { "to": "itself" } }] }] },
+    { "id": 60, "name": "Exile", "kind": "quick", "effects": [{ "banish": { "to": "bestia" } }] },
+    { "id": 61, "name": "Terror", "kind": "quick", "effects": [{ "bury": { "to": "bestia" } }] },
+    { "id": 62, "name": "Bomb", "kind": "relic",
+      "abilities": [{ "sacrifice": true, "effects": [{ "damage": { "amount": 2, "to": "any" } }] }] },
+    { "id": 63, "name": "Firebreather", "kind": "bestia", "attack": 1, "health": 1,
+      "abilities": [{ "effects": [{ "pump": { "attack": 1, "health": 0, "to": "itself" } }] }] }
   ]
 }
