@@ -1,7 +1,8 @@
 extends VBoxContainer
 class_name ItemDetailColumn
-## The inventory window's right-hand column: the clicked item's painting, then what the item is laid out to be
-## read at leisure - name and kind, a table of its facts, a wear bar, its bonuses, and its description last.
+## The inventory window's right-hand column: the clicked item's picture small beside its name and kind, so the rest
+## of the column is left for reading - a table of its facts, a wear bar, its bonuses, its description, and where it
+## came from last.
 ##
 ## It reads the row it is handed rather than a second copy of the item, including what the row learned after
 ## it was drawn (a scroll's spell, an egg's contents). The inventory keeps it current: it hands over the new row
@@ -76,8 +77,8 @@ func show_row(row) -> void:
 	_add_rich(ItemDetail.effect_of(item), ItemDetail.EFFECT_COLOR)
 	_add_rich(ItemDetail.drawback_of(item), ItemDetail.DRAWBACK_COLOR)
 	_add_rich(row.extra_detail, UiStyle.TEXT)
-	_add_origin(item, row.crafted_by, row.crafted_in, row.found_note)
 	_add_description(item)
+	_add_origin(item, row.crafted_by, row.crafted_in, row.found_note)
 
 	if switched:
 		_scroll.scroll_vertical = 0

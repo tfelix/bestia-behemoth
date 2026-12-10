@@ -13,10 +13,15 @@ var _apple_eaten := false
 
 
 func _on_start() -> void:
-	coach.offer(&"intro_chest")
-	coach.offer(&"intro_apple")
+	# Not before the player has read the thought they wake up with: the chest would light up behind it.
+	DialogManager.all_dialogs_closed.connect(_offer_first_hints, CONNECT_ONE_SHOT)
 	ConnectionManager.entity_received.connect(_on_entity_received)
 	ConnectionManager.conversation_received.connect(_on_conversation_received)
+
+
+func _offer_first_hints() -> void:
+	coach.offer(&"intro_chest")
+	coach.offer(&"intro_apple")
 
 
 func _on_entity_received(message: EntitySMSG) -> void:

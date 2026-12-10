@@ -87,6 +87,8 @@ const _COMPASS_MARK_COLOUR := Color(0.62, 0.85, 1.0)
 ## The charts the player was last seen holding, as a sorted signature. Compared rather than counted, so
 ## swapping one chart for another - which changes what is visible without changing how many are held -
 ## still drops the cache.
+## Whether opening a storage brought the inventory up, so walking away from the storage puts it away again.
+var _inventory_opened_by_storage := false
 var _chart_signature: String = ""
 var _holds_treasure_map := false
 ## `items.yml` id of an undug treasure map.
@@ -277,6 +279,11 @@ func _ready() -> void:
 	inventory.gold_changed.connect(_master_profile.show_gold)
 	# Swapping goods with an own bestia from the world's right-click menu needs the bags in view.
 	inventory.exchange_opened.connect(_on_exchange_opened)
+	inventory.storage_left.connect(_on_storage_left)
+	_inventory_win.visibility_changed.connect(func() -> void:
+		if not _inventory_win.visible:
+			_inventory_opened_by_storage = false
+	)
 	# And from the party panel, whose rows offer it for whoever stands close enough - which the inventory works out.
 	inventory.partners_in_reach_changed.connect(_bestia_party.show_exchange_partners)
 	_bestia_party.exchange_requested.connect(inventory.open_exchange_with)
@@ -631,8 +638,15 @@ func _on_master_profile_inventory_win_toggled() -> void:
 
 
 func _on_exchange_opened() -> void:
-	_inventory_win.visible = true
+	if not _inventory_win.visible:
+		_inventory_win.visible = true
+		_inventory_opened_by_storage = true
 	_skills.visible = false
+
+
+func _on_storage_left() -> void:
+	if _inventory_opened_by_storage:
+		_inventory_win.visible = false
 
 
 func _on_master_profile_skills_win_toggled() -> void:

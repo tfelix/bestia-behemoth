@@ -1,5 +1,6 @@
 keys,en
 DIALOG_DEFAULT_TITLE,Message
+DIALOG_CONTINUE,Continue
 DIALOG_1_TITLE,A New Journey
 DIALOG_1_TEXT,"Welcome in {worldName}, {masterName}.
 

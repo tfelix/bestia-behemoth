@@ -34,6 +34,14 @@ namespace BestiaBehemothClient.Intro
     /// <summary>The forest tree the chopping hint points at.</summary>
     public long HintTreeEntityId => (long)_map.HintTreeId;
 
+    /// <summary>The floor inside the home's walls, in Godot's x and z, for the intro scene to lay boards on.</summary>
+    public Rect2 HouseFloor => new(
+      IntroHouse.Room.Left, IntroHouse.Room.Top,
+      IntroHouse.Room.Right - IntroHouse.Room.Left + 1, IntroHouse.Room.Bottom - IntroHouse.Room.Top + 1);
+
+    /// <summary>The height of all open ground, the home's earth floor among it.</summary>
+    public float GroundY => IntroMap.GroundZ;
+
     /// <summary>Dörthe, so the intro can make a click on her start a talk.</summary>
     public long DoertheEntityId => (long)IntroDoerthe.EntityId;
 
