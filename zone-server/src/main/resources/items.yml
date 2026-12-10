@@ -14377,3 +14377,1458 @@ items:
       Charcoal on paper: the arms and the name carved on the tomb of a ruling house's founder.
 
       Have it blessed at the temple the house kept, then lay it on the tomb.
+
+  # Bestiarium cards, one per compendium species (`card-species`). Only a wild mob of that species drops its card;
+  # no recipe makes one. Every copy is its own instance, so it can keep where and when it was found.
+  - id: 840
+    item-db-name: blob_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: blob
+    description: |
+      A Bestiarium card that shows the Blob.
+
+      A wild Blob drops it, very rarely.
+
+  - id: 841
+    item-db-name: doom_master_of_doom_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: doom_master_of_doom
+    description: |
+      A Bestiarium card that shows the Doommaster of Doom.
+
+      A wild Doommaster of Doom drops it, very rarely.
+
+  - id: 842
+    item-db-name: fieldrat_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: fieldrat
+    description: |
+      A Bestiarium card that shows the Fieldrat.
+
+      A wild Fieldrat drops it, very rarely.
+
+  - id: 843
+    item-db-name: burrow_boar_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: burrow_boar
+    description: |
+      A Bestiarium card that shows the Burrow Boar.
+
+      A wild Burrow Boar drops it, very rarely.
+
+  - id: 844
+    item-db-name: moonhop_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: moonhop
+    description: |
+      A Bestiarium card that shows the Moonhop.
+
+      A wild Moonhop drops it, very rarely.
+
+  - id: 845
+    item-db-name: sproutling_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: sproutling
+    description: |
+      A Bestiarium card that shows the Sproutling.
+
+      A wild Sproutling drops it, very rarely.
+
+  - id: 846
+    item-db-name: leafcrawler_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: leafcrawler
+    description: |
+      A Bestiarium card that shows the Leafcrawler.
+
+      A wild Leafcrawler drops it, very rarely.
+
+  - id: 847
+    item-db-name: buzzlet_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: buzzlet
+    description: |
+      A Bestiarium card that shows the Buzzlet.
+
+      A wild Buzzlet drops it, very rarely.
+
+  - id: 848
+    item-db-name: pecklet_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: pecklet
+    description: |
+      A Bestiarium card that shows the Pecklet.
+
+      A wild Pecklet drops it, very rarely.
+
+  - id: 849
+    item-db-name: shellsnip_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: shellsnip
+    description: |
+      A Bestiarium card that shows the Shellsnip.
+
+      A wild Shellsnip drops it, very rarely.
+
+  - id: 850
+    item-db-name: puddlehop_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: puddlehop
+    description: |
+      A Bestiarium card that shows the Puddlehop.
+
+      A wild Puddlehop drops it, very rarely.
+
+  - id: 851
+    item-db-name: splashfin_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: splashfin
+    description: |
+      A Bestiarium card that shows the Splashfin.
+
+      A wild Splashfin drops it, very rarely.
+
+  - id: 852
+    item-db-name: snowpup_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: snowpup
+    description: |
+      A Bestiarium card that shows the Snowpup.
+
+      A wild Snowpup drops it, very rarely.
+
+  - id: 853
+    item-db-name: waddler_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: waddler
+    description: |
+      A Bestiarium card that shows the Waddler.
+
+      A wild Waddler drops it, very rarely.
+
+  - id: 854
+    item-db-name: stingtail_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: stingtail
+    description: |
+      A Bestiarium card that shows the Stingtail.
+
+      A wild Stingtail drops it, very rarely.
+
+  - id: 855
+    item-db-name: monkling_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: monkling
+    description: |
+      A Bestiarium card that shows the Monkling.
+
+      A wild Monkling drops it, very rarely.
+
+  - id: 856
+    item-db-name: bogsnail_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: bogsnail
+    description: |
+      A Bestiarium card that shows the Bogsnail.
+
+      A wild Bogsnail drops it, very rarely.
+
+  - id: 857
+    item-db-name: glimmerwing_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: glimmerwing
+    description: |
+      A Bestiarium card that shows the Glimmerwing.
+
+      A wild Glimmerwing drops it, very rarely.
+
+  - id: 858
+    item-db-name: puffcap_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: puffcap
+    description: |
+      A Bestiarium card that shows the Puffcap.
+
+      A wild Puffcap drops it, very rarely.
+
+  - id: 859
+    item-db-name: pebblit_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: pebblit
+    description: |
+      A Bestiarium card that shows the Pebblit.
+
+      A wild Pebblit drops it, very rarely.
+
+  - id: 860
+    item-db-name: lanternwisp_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: lanternwisp
+    description: |
+      A Bestiarium card that shows the Lanternwisp.
+
+      A wild Lanternwisp drops it, very rarely.
+
+  - id: 861
+    item-db-name: bristlehog_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: bristlehog
+    description: |
+      A Bestiarium card that shows the Bristlehog.
+
+      A wild Bristlehog drops it, very rarely.
+
+  - id: 862
+    item-db-name: smokit_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: smokit
+    description: |
+      A Bestiarium card that shows the Smokit.
+
+      A wild Smokit drops it, very rarely.
+
+  - id: 863
+    item-db-name: hookbeak_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: hookbeak
+    description: |
+      A Bestiarium card that shows the Hookbeak.
+
+      A wild Hookbeak drops it, very rarely.
+
+  - id: 864
+    item-db-name: tallhorn_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: tallhorn
+    description: |
+      A Bestiarium card that shows the Tallhorn.
+
+      A wild Tallhorn drops it, very rarely.
+
+  - id: 865
+    item-db-name: ashpelt_wolf_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: ashpelt_wolf
+    description: |
+      A Bestiarium card that shows the Ashpelt Wolf.
+
+      A wild Ashpelt Wolf drops it, very rarely.
+
+  - id: 866
+    item-db-name: conehurler_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: conehurler
+    description: |
+      A Bestiarium card that shows the Conehurler.
+
+      A wild Conehurler drops it, very rarely.
+
+  - id: 867
+    item-db-name: honeymaw_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: honeymaw
+    description: |
+      A Bestiarium card that shows the Honeymaw.
+
+      A wild Honeymaw drops it, very rarely.
+
+  - id: 868
+    item-db-name: crag_ram_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: crag_ram
+    description: |
+      A Bestiarium card that shows the Crag Ram.
+
+      A wild Crag Ram drops it, very rarely.
+
+  - id: 869
+    item-db-name: harpy_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: harpy
+    description: |
+      A Bestiarium card that shows the Harpy.
+
+      A wild Harpy drops it, very rarely.
+
+  - id: 870
+    item-db-name: woolhorn_yak_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: woolhorn_yak
+    description: |
+      A Bestiarium card that shows the Woolhorn Yak.
+
+      A wild Woolhorn Yak drops it, very rarely.
+
+  - id: 871
+    item-db-name: snowcap_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: snowcap
+    description: |
+      A Bestiarium card that shows the Snowcap.
+
+      A wild Snowcap drops it, very rarely.
+
+  - id: 872
+    item-db-name: tuskseal_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: tuskseal
+    description: |
+      A Bestiarium card that shows the Tuskseal.
+
+      A wild Tuskseal drops it, very rarely.
+
+  - id: 873
+    item-db-name: jellyveil_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: jellyveil
+    description: |
+      A Bestiarium card that shows the Jellyveil.
+
+      A wild Jellyveil drops it, very rarely.
+
+  - id: 874
+    item-db-name: war_wraith_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: war_wraith
+    description: |
+      A Bestiarium card that shows the War Wraith.
+
+      A wild War Wraith drops it, very rarely.
+
+  - id: 875
+    item-db-name: mudjaw_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: mudjaw
+    description: |
+      A Bestiarium card that shows the Mudjaw.
+
+      A wild Mudjaw drops it, very rarely.
+
+  - id: 876
+    item-db-name: bloatfrog_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: bloatfrog
+    description: |
+      A Bestiarium card that shows the Bloatfrog.
+
+      A wild Bloatfrog drops it, very rarely.
+
+  - id: 877
+    item-db-name: drowned_one_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: drowned_one
+    description: |
+      A Bestiarium card that shows the Drowned One.
+
+      A wild Drowned One drops it, very rarely.
+
+  - id: 878
+    item-db-name: dune_scarab_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: dune_scarab
+    description: |
+      A Bestiarium card that shows the Dune Scarab.
+
+      A wild Dune Scarab drops it, very rarely.
+
+  - id: 879
+    item-db-name: mummy_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: mummy
+    description: |
+      A Bestiarium card that shows the Mummy.
+
+      A wild Mummy drops it, very rarely.
+
+  - id: 880
+    item-db-name: sidewinder_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: sidewinder
+    description: |
+      A Bestiarium card that shows the Sidewinder.
+
+      A wild Sidewinder drops it, very rarely.
+
+  - id: 881
+    item-db-name: cackler_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: cackler
+    description: |
+      A Bestiarium card that shows the Cackler.
+
+      A wild Cackler drops it, very rarely.
+
+  - id: 882
+    item-db-name: basker_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: basker
+    description: |
+      A Bestiarium card that shows the Basker.
+
+      A wild Basker drops it, very rarely.
+
+  - id: 883
+    item-db-name: boulderkin_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: boulderkin
+    description: |
+      A Bestiarium card that shows the Boulderkin.
+
+      A wild Boulderkin drops it, very rarely.
+
+  - id: 884
+    item-db-name: cinderpup_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: cinderpup
+    description: |
+      A Bestiarium card that shows the Cinderpup.
+
+      A wild Cinderpup drops it, very rarely.
+
+  - id: 885
+    item-db-name: magmaslug_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: magmaslug
+    description: |
+      A Bestiarium card that shows the Magmaslug.
+
+      A wild Magmaslug drops it, very rarely.
+
+  - id: 886
+    item-db-name: spoutle_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: spoutle
+    description: |
+      A Bestiarium card that shows the Spoutle.
+
+      A wild Spoutle drops it, very rarely.
+
+  - id: 887
+    item-db-name: sulphur_imp_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: sulphur_imp
+    description: |
+      A Bestiarium card that shows the Sulphur Imp.
+
+      A wild Sulphur Imp drops it, very rarely.
+
+  - id: 888
+    item-db-name: sunmane_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: sunmane
+    description: |
+      A Bestiarium card that shows the Sunmane.
+
+      A wild Sunmane drops it, very rarely.
+
+  - id: 889
+    item-db-name: scythid_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: scythid
+    description: |
+      A Bestiarium card that shows the Scythid.
+
+      A wild Scythid drops it, very rarely.
+
+  - id: 890
+    item-db-name: snapvine_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: snapvine
+    description: |
+      A Bestiarium card that shows the Snapvine.
+
+      A wild Snapvine drops it, very rarely.
+
+  - id: 891
+    item-db-name: mossback_stag_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: mossback_stag
+    description: |
+      A Bestiarium card that shows the Mossback Stag.
+
+      A wild Mossback Stag drops it, very rarely.
+
+  - id: 892
+    item-db-name: kobold_scrapper_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: kobold_scrapper
+    description: |
+      A Bestiarium card that shows the Kobold Scrapper.
+
+      A wild Kobold Scrapper drops it, very rarely.
+
+  - id: 893
+    item-db-name: stormstrider_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: stormstrider
+    description: |
+      A Bestiarium card that shows the Stormstrider.
+
+      A wild Stormstrider drops it, very rarely.
+
+  - id: 894
+    item-db-name: weeping_willow_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: weeping_willow
+    description: |
+      A Bestiarium card that shows the Weeping Willow.
+
+      A wild Weeping Willow drops it, very rarely.
+
+  - id: 895
+    item-db-name: needlewalker_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: needlewalker
+    description: |
+      A Bestiarium card that shows the Needlewalker.
+
+      A wild Needlewalker drops it, very rarely.
+
+  - id: 896
+    item-db-name: duskstalker_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: duskstalker
+    description: |
+      A Bestiarium card that shows the Duskstalker.
+
+      A wild Duskstalker drops it, very rarely.
+
+  - id: 897
+    item-db-name: vine_constrictor_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: vine_constrictor
+    description: |
+      A Bestiarium card that shows the Vine Constrictor.
+
+      A wild Vine Constrictor drops it, very rarely.
+
+  - id: 898
+    item-db-name: rimehulk_yeti_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: rimehulk_yeti
+    description: |
+      A Bestiarium card that shows the Rimehulk Yeti.
+
+      A wild Rimehulk Yeti drops it, very rarely.
+
+  - id: 899
+    item-db-name: geyser_drake_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: geyser_drake
+    description: |
+      A Bestiarium card that shows the Geyser Drake.
+
+      A wild Geyser Drake drops it, very rarely.
+
+  - id: 900
+    item-db-name: merrow_raider_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: merrow_raider
+    description: |
+      A Bestiarium card that shows the Merrow Raider.
+
+      A wild Merrow Raider drops it, very rarely.
+
+  - id: 901
+    item-db-name: dustwraith_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: dustwraith
+    description: |
+      A Bestiarium card that shows the Dustwraith.
+
+      A wild Dustwraith drops it, very rarely.
+
+  - id: 902
+    item-db-name: hill_ogre_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: hill_ogre
+    description: |
+      A Bestiarium card that shows the Hill Ogre.
+
+      A wild Hill Ogre drops it, very rarely.
+
+  - id: 903
+    item-db-name: kelpie_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: kelpie
+    description: |
+      A Bestiarium card that shows the Kelpie.
+
+      A wild Kelpie drops it, very rarely.
+
+  - id: 904
+    item-db-name: moonmare_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: moonmare
+    description: |
+      A Bestiarium card that shows the Moonmare.
+
+      A wild Moonmare drops it, very rarely.
+
+  - id: 905
+    item-db-name: stormback_ape_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: stormback_ape
+    description: |
+      A Bestiarium card that shows the Stormback Ape.
+
+      A wild Stormback Ape drops it, very rarely.
+
+  - id: 906
+    item-db-name: brineserpent_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: brineserpent
+    description: |
+      A Bestiarium card that shows the Brineserpent.
+
+      A wild Brineserpent drops it, very rarely.
+
+  - id: 907
+    item-db-name: banshee_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: banshee
+    description: |
+      A Bestiarium card that shows the Banshee.
+
+      A wild Banshee drops it, very rarely.
+
+  - id: 908
+    item-db-name: hydra_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: hydra
+    description: |
+      A Bestiarium card that shows the Hydra.
+
+      A wild Hydra drops it, very rarely.
+
+  - id: 909
+    item-db-name: frost_wyvern_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: frost_wyvern
+    description: |
+      A Bestiarium card that shows the Frost Wyvern.
+
+      A wild Frost Wyvern drops it, very rarely.
+
+  - id: 910
+    item-db-name: salamander_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: salamander
+    description: |
+      A Bestiarium card that shows the Salamander.
+
+      A wild Salamander drops it, very rarely.
+
+  - id: 911
+    item-db-name: dune_devourer_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: dune_devourer
+    description: |
+      A Bestiarium card that shows the Dune Devourer.
+
+      A wild Dune Devourer drops it, very rarely.
+
+  - id: 912
+    item-db-name: canyon_wyvern_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: canyon_wyvern
+    description: |
+      A Bestiarium card that shows the Canyon Wyvern.
+
+      A wild Canyon Wyvern drops it, very rarely.
+
+  - id: 913
+    item-db-name: rift_crawler_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: rift_crawler
+    description: |
+      A Bestiarium card that shows the Rift Crawler.
+
+      A wild Rift Crawler drops it, very rarely.
+
+  - id: 914
+    item-db-name: fallen_knight_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: fallen_knight
+    description: |
+      A Bestiarium card that shows the Fallen Knight.
+
+      A wild Fallen Knight drops it, very rarely.
+
+  - id: 915
+    item-db-name: fallen_seraph_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: fallen_seraph
+    description: |
+      A Bestiarium card that shows the Fallen Seraph.
+
+      A wild Fallen Seraph drops it, very rarely.
+
+  - id: 916
+    item-db-name: blob_queen_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: blob_queen
+    description: |
+      A Bestiarium card that shows the Blob Queen.
+
+      A wild Blob Queen drops it, very rarely.
+
+  - id: 917
+    item-db-name: golden_scarab_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: golden_scarab
+    description: |
+      A Bestiarium card that shows the Golden Scarab.
+
+      A wild Golden Scarab drops it, very rarely.
+
+  - id: 918
+    item-db-name: flamestripe_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: flamestripe
+    description: |
+      A Bestiarium card that shows the Flamestripe.
+
+      A wild Flamestripe drops it, very rarely.
+
+  - id: 919
+    item-db-name: hive_queen_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: hive_queen
+    description: |
+      A Bestiarium card that shows the Hive Queen.
+
+      A wild Hive Queen drops it, very rarely.
+
+  - id: 920
+    item-db-name: orc_overlord_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: orc_overlord
+    description: |
+      A Bestiarium card that shows the Orc Overlord.
+
+      A wild Orc Overlord drops it, very rarely.
+
+  - id: 921
+    item-db-name: lakesong_undine_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: lakesong_undine
+    description: |
+      A Bestiarium card that shows the Lakesong Undine.
+
+      A wild Lakesong Undine drops it, very rarely.
+
+  - id: 922
+    item-db-name: drowned_captain_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: drowned_captain
+    description: |
+      A Bestiarium card that shows the Drowned Captain.
+
+      A wild Drowned Captain drops it, very rarely.
+
+  - id: 923
+    item-db-name: ninefold_vixen_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: ninefold_vixen
+    description: |
+      A Bestiarium card that shows the Ninefold Vixen.
+
+      A wild Ninefold Vixen drops it, very rarely.
+
+  - id: 924
+    item-db-name: ancient_rootfather_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: ancient_rootfather
+    description: |
+      A Bestiarium card that shows the Ancient Rootfather.
+
+      A wild Ancient Rootfather drops it, very rarely.
+
+  - id: 925
+    item-db-name: lantern_mother_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: lantern_mother
+    description: |
+      A Bestiarium card that shows the Lantern Mother.
+
+      A wild Lantern Mother drops it, very rarely.
+
+  - id: 926
+    item-db-name: sand_pharaoh_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: sand_pharaoh
+    description: |
+      A Bestiarium card that shows the Sand Pharaoh.
+
+      A wild Sand Pharaoh drops it, very rarely.
+
+  - id: 927
+    item-db-name: rafflesia_queen_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: rafflesia_queen
+    description: |
+      A Bestiarium card that shows the Rafflesia Queen.
+
+      A wild Rafflesia Queen drops it, very rarely.
+
+  - id: 928
+    item-db-name: fumarole_dragon_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: fumarole_dragon
+    description: |
+      A Bestiarium card that shows the Fumarole Dragon.
+
+      A wild Fumarole Dragon drops it, very rarely.
+
+  - id: 929
+    item-db-name: antlered_ancient_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: antlered_ancient
+    description: |
+      A Bestiarium card that shows the Antlered Ancient.
+
+      A wild Antlered Ancient drops it, very rarely.
+
+  - id: 930
+    item-db-name: garm_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: garm
+    description: |
+      A Bestiarium card that shows the Garm.
+
+      A wild Garm drops it, very rarely.
+
+  - id: 931
+    item-db-name: stormcaller_roc_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: stormcaller_roc
+    description: |
+      A Bestiarium card that shows the Stormcaller Roc.
+
+      A wild Stormcaller Roc drops it, very rarely.
+
+  - id: 932
+    item-db-name: rimetusk_ancient_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: rimetusk_ancient
+    description: |
+      A Bestiarium card that shows the Rimetusk Ancient.
+
+      A wild Rimetusk Ancient drops it, very rarely.
+
+  - id: 933
+    item-db-name: baphor_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: baphor
+    description: |
+      A Bestiarium card that shows the Baphor, the Horned Abbot.
+
+      A wild Baphor, the Horned Abbot drops it, very rarely.
+
+  - id: 934
+    item-db-name: magma_titan_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: magma_titan
+    description: |
+      A Bestiarium card that shows the Magma Titan.
+
+      A wild Magma Titan drops it, very rarely.
+
+  - id: 935
+    item-db-name: jade_sky_serpent_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: jade_sky_serpent
+    description: |
+      A Bestiarium card that shows the Jade Sky Serpent.
+
+      A wild Jade Sky Serpent drops it, very rarely.
+
+  - id: 936
+    item-db-name: hollow_king_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: hollow_king
+    description: |
+      A Bestiarium card that shows the The Hollow King.
+
+      A wild The Hollow King drops it, very rarely.
+
+  - id: 937
+    item-db-name: ember_phoenix_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: ember_phoenix
+    description: |
+      A Bestiarium card that shows the Ember Phoenix.
+
+      A wild Ember Phoenix drops it, very rarely.
+
+  - id: 938
+    item-db-name: ossuary_wyrm_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: ossuary_wyrm
+    description: |
+      A Bestiarium card that shows the Ossuary Wyrm.
+
+      A wild Ossuary Wyrm drops it, very rarely.
+
+  - id: 939
+    item-db-name: leviathan_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: leviathan
+    description: |
+      A Bestiarium card that shows the Leviathan.
+
+      A wild Leviathan drops it, very rarely.
+
+  - id: 940
+    item-db-name: behemoth_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: behemoth
+    description: |
+      A Bestiarium card that shows the Behemoth.
+
+      A wild Behemoth drops it, very rarely.
+
+  - id: 941
+    item-db-name: ember_sovereign_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: ember_sovereign
+    description: |
+      A Bestiarium card that shows the Ember Sovereign.
+
+      A wild Ember Sovereign drops it, very rarely.
+
+  - id: 942
+    item-db-name: mire_mother_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: mire_mother
+    description: |
+      A Bestiarium card that shows the Mire Mother.
+
+      A wild Mire Mother drops it, very rarely.
+
+  - id: 943
+    item-db-name: grinlantern_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: grinlantern
+    description: |
+      A Bestiarium card that shows the Grinlantern.
+
+      A wild Grinlantern drops it, very rarely.
+
+  - id: 944
+    item-db-name: giftbox_mimic_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: giftbox_mimic
+    description: |
+      A Bestiarium card that shows the Giftbox Mimic.
+
+      A wild Giftbox Mimic drops it, very rarely.
+
+  - id: 945
+    item-db-name: bloomhare_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: bloomhare
+    description: |
+      A Bestiarium card that shows the Bloomhare.
+
+      A wild Bloomhare drops it, very rarely.
+
+  - id: 946
+    item-db-name: not_a_blob_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: not_a_blob
+    description: |
+      A Bestiarium card that shows the Not-a-Blob.
+
+      A wild Not-a-Blob drops it, very rarely.
+
+  - id: 947
+    item-db-name: restless_levy_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: restless_levy
+    description: |
+      A Bestiarium card that shows the Restless Levy.
+
+      A wild Restless Levy drops it, very rarely.
+
+  - id: 948
+    item-db-name: grave_wisp_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: grave_wisp
+    description: |
+      A Bestiarium card that shows the Grave Wisp.
+
+      A wild Grave Wisp drops it, very rarely.
+
+  - id: 949
+    item-db-name: oathbound_revenant_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-species: oathbound_revenant
+    description: |
+      A Bestiarium card that shows the Oathbound Revenant.
+
+      A wild Oathbound Revenant drops it, very rarely.
+
+  # The sealed products of the card dealer. They cannot be opened until card rarity is decided.
+  - id: 950
+    item-db-name: first_hunt_booster
+    base-level: 1
+    weight: 5
+    type: ETC
+    material: PAPER
+    description: |
+      A sealed booster pack of the "First Hunt" Bestiarium set, with random cards.
+
+      It cannot be opened yet.
+
+  - id: 951
+    item-db-name: first_hunt_starter_deck
+    base-level: 1
+    weight: 20
+    type: ETC
+    material: PAPER
+    description: |
+      A sealed starter deck of the "First Hunt" Bestiarium set. It holds a fixed deck, ready to play.
+
+      It cannot be opened yet.
