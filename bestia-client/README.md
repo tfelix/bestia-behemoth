@@ -12,7 +12,7 @@ but I can only do so much. If you want to help in coding feel free to fork this 
 
 Documentation and Game Design goals can be found here in the [Bestia Developers Documentation](https://docs.bestia-game.net/).
 
-You can also get in touch via [Discord](https://discord.gg/zZW8M2S).
+You can also get in touch via [Discord](https://discord.gg/CJu9xjWy27).
 
 ## Development
 
@@ -59,7 +59,7 @@ server and are not reachable from the game.
 * Before submitting a Pull Request please make sure you follow the [Godot best practices](https://docs.godotengine.org/en/3.1/getting_started/workflow/best_practices/)
 * If you want to extend the client please read the [Bestia Developers Documentation](https://docs.bestia-game.net/) first
 
-Have an idea which would benefit the game and want to chat about it? Cool, tell us via our [Discord Server](https://discord.gg/zZW8M2S)!
+Have an idea which would benefit the game and want to chat about it? Cool, tell us via our [Discord Server](https://discord.gg/CJu9xjWy27)!
 
 ## Art Assets
 
