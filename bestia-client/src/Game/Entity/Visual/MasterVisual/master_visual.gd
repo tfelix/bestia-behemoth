@@ -142,7 +142,7 @@ func get_master_name() -> String:
 
 func set_selected(selected: bool) -> void:
 	_selected = selected
-	_name_tag.visible = _selected or _hovered
+	_name_tag.visible = _shows_name_tag()
 
 
 func _on_area_3d_input_event(_camera: Node, event: InputEvent, event_position: Vector3, _normal: Vector3, _shape_idx: int) -> void:
@@ -154,13 +154,13 @@ func _on_area_3d_input_event(_camera: Node, event: InputEvent, event_position: V
 
 func _on_area_3d_mouse_entered() -> void:
 	_hovered = true
-	_name_tag.visible = true
+	_name_tag.visible = _shows_name_tag()
 	MouseManager.get_instance().on_object_hover(self, true)
 
 
 func _on_area_3d_mouse_exited() -> void:
 	_hovered = false
-	_name_tag.visible = _selected
+	_name_tag.visible = _shows_name_tag()
 	MouseManager.get_instance().on_object_hover(self, false)
 
 
@@ -251,3 +251,8 @@ func _map_animation_name(server_anim_kind: String) -> String:
 	else:
 		printerr("MasterVisual: Unknown server animation: %s" % [server_anim_kind])
 		return "Idle"
+
+
+## A body with no name - the intro's, before the player has named theirs - has no tag to show.
+func _shows_name_tag() -> bool:
+	return (_selected or _hovered) and not _master_name.is_empty()

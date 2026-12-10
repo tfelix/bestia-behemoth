@@ -4,6 +4,7 @@ extends Control
 ## [code]ConnectionManager.intro_connector[/code]. See [code]IntroStory.Cues[/code] for their names.
 
 const _BLIND_SHADER := preload("res://Game/UI/BlindVignette/blind_vignette.gdshader")
+const _FLOORBOARDS_SHADER := preload("res://Intro/floorboards.gdshader")
 const _ENVIRONMENT := preload("res://Game/Environment/environment.gd")
 
 ## The vignette's clear circle, in screen heights: nothing clear, and the whole screen clear.
@@ -45,6 +46,13 @@ const _WORDS_FONT_SIZE := 34
 ## The cutscene that leads into the new world. Skipped while the file does not exist.
 const _VIDEO_PATH := "res://Intro/Video/rebirth.ogv"
 
+## The music under the story: a quiet meadow song at home, silence once the world breaks, the fight's song at the
+## circle. Cues of [code]music_library.tres[/code].
+const _HOME_MUSIC := &"intro_home"
+const _FIGHT_MUSIC := &"battle"
+const _MUSIC_IN_SEC := 4.0
+const _MUSIC_OUT_SEC := 2.0
+
 var _vignette: ColorRect
 var _blackout: ColorRect
 var _words: Label
@@ -82,14 +90,20 @@ func _ready() -> void:
 
 	if ConnectionManager.intro_connector != null:
 		ConnectionManager.intro_connector.Cue.connect(_on_cue)
+		_lay_floorboards.call_deferred()
 
 
 func _on_cue(cue_name: String, at: Vector3) -> void:
 	match cue_name:
 		"wake_up":
+			AudioManager.music.play_cue(_HOME_MUSIC, _MUSIC_IN_SEC, MusicPlayer.Repeat.LOOP)
 			_wake_up()
 		"quake":
+			AudioManager.music.play_cue(&"", _MUSIC_OUT_SEC)
 			_quake(_QUAKE_SEC, _QUAKE_METRES)
+		"fight_begins":
+			AudioManager.music.play_cue(_FIGHT_MUSIC, _MUSIC_OUT_SEC, MusicPlayer.Repeat.LOOP)
+			_play_sound(cue_name)
 		"lightning":
 			var environment := _ENVIRONMENT.get_instance()
 			if environment != null:
@@ -97,9 +111,29 @@ func _on_cue(cue_name: String, at: Vector3) -> void:
 		"fireball":
 			_throw_fireball(at)
 		"master_falls":
+			AudioManager.music.play_cue(&"", _TO_BLACK_SEC)
 			_fall_and_dissolve()
 		_:
 			_play_sound(cue_name)
+
+
+## Boards over the home's earth floor. Only drawn, a hair above the ground: the apple on the floor lies on the
+## ground and stays in sight, and clicks still land on the earth below.
+func _lay_floorboards() -> void:
+	var floor_rect: Rect2 = ConnectionManager.intro_connector.HouseFloor
+	var mesh := PlaneMesh.new()
+	mesh.size = floor_rect.size
+	var material := ShaderMaterial.new()
+	material.shader = _FLOORBOARDS_SHADER
+	mesh.material = material
+
+	var boards := MeshInstance3D.new()
+	boards.name = "Floorboards"
+	boards.mesh = mesh
+	boards.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	get_tree().current_scene.add_child(boards)
+	var centre := floor_rect.get_center()
+	boards.global_position = Vector3(centre.x, ConnectionManager.intro_connector.GroundY + 0.02, centre.y)
 
 
 ## Black at first, then the dark recedes from the middle of the screen like a blindness wearing off.

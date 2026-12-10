@@ -1,24 +1,83 @@
 [gd_scene format=3 uid="uid://bgk82i8fwg1a2"]
 
 [ext_resource type="Script" uid="uid://bkh1611ybvvf0" path="res://Game/UI/Dialog/message_dialog.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://yplf5hm7dgv3" path="res://Game/UI/MasterProfile/ProfilePortrait/ProfilePortrait.tscn" id="2_portrait"]
+[ext_resource type="FontFile" uid="uid://cinn3mxcv22um" path="res://Theme/LilitaOne-Regular.ttf" id="3_font"]
 
-[node name="MessageDialog" type="AcceptDialog" unique_id=193110682]
-title = "Message"
-size = Vector2i(460, 200)
+[node name="MessageDialog" type="HBoxContainer" unique_id=193110682]
+visible = false
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -380.0
+offset_top = -146.0
+offset_right = 380.0
+offset_bottom = -146.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 10
 script = ExtResource("1")
 
-[node name="Content" type="VBoxContainer" parent="."]
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="Body" type="RichTextLabel" parent="Content" unique_id=1545968782]
+[node name="PortraitFrame" type="PanelContainer" parent="."]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(420, 0)
+custom_minimum_size = Vector2(132, 132)
+layout_mode = 2
+size_flags_vertical = 8
+
+[node name="Portrait" type="TextureRect" parent="PortraitFrame"]
+unique_name_in_owner = true
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="SelfPortrait" parent="PortraitFrame" instance=ExtResource("2_portrait")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Box" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 132)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 8
+
+[node name="Layout" type="VBoxContainer" parent="Box"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Speaker" type="Label" parent="Box/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 20
+
+[node name="Body" type="RichTextLabel" parent="Box/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/normal_font_size = 17
 bbcode_enabled = true
 fit_content = true
+scroll_active = false
 
-[node name="Choices" type="VBoxContainer" parent="Content"]
+[node name="Choices" type="VBoxContainer" parent="Box/Layout"]
 unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Footer" type="HBoxContainer" parent="Box/Layout"]
+layout_mode = 2
+alignment = 2
+
+[node name="Continue" type="Button" parent="Box/Layout/Footer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+focus_mode = 0
+text = "DIALOG_CONTINUE"

@@ -13,6 +13,7 @@ namespace BestiaBehemothClient.Intro
   /// Built from the pieces a player builds with, so the client draws them and walks against their walls by its own
   /// rules. Piece positions are their origin tile; a wall turned once runs east along the north side of its row. No
   /// floor pieces: items on the ground lie on the terrain, and a built floor half a voxel above it would hide them.
+  /// The boards are drawn flat on the earth instead, by <c>intro_stage.gd</c>.
   /// </remarks>
   public static class IntroHouse
   {

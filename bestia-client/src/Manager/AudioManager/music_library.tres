@@ -56,6 +56,7 @@ tracks = Dictionary[StringName, AudioStream]({
 &"battle": ExtResource("24_blood_on_the_grass"),
 &"combat_layer": ExtResource("25_teeth_and_claws"),
 &"skill_learned": ExtResource("26_new_craft"),
+&"intro_home": ExtResource("2_meadowsong"),
 })
 region_of_biome = Dictionary[StringName, StringName]({
 &"GRASSLAND": &"heartland",

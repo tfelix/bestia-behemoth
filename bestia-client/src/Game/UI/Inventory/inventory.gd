@@ -19,6 +19,9 @@ signal sell_requested(item_id: int, amount: int)
 ## right-click menu - so the window has to come up.
 signal exchange_opened()
 
+## The storage the player opened, such as a chest, closed because they walked away from it.
+signal storage_left()
+
 ## Which of the player's other own entities stand close enough to the driven one to swap goods with, each time
 ## that set changes. The party panel offers an exchange on exactly these rows.
 signal partners_in_reach_changed(entity_ids: Array[int])
@@ -64,6 +67,7 @@ var equipment_window: WidgetWindow = null
 @onready var _usable_grid: GridContainer = %UsableGrid
 @onready var _equip_grid: GridContainer = %EquipGrid
 @onready var _etc_grid: GridContainer = %EtcGrid
+@onready var _tabs: TabContainer = %ItemTabs
 @onready var _partner_strip: HBoxContainer = %PartnerStrip
 @onready var _exchange: ExchangeColumn = %ExchangeColumn
 @onready var _detail: ItemDetailColumn = %ItemDetailColumn
@@ -255,7 +259,22 @@ func _announce_gains(before: Dictionary[int, int], after: Dictionary[int, int]) 
 			gains.append({"item": item_db.get_item(item_id), "amount": gained})
 
 	if not gains.is_empty():
+		_show_tab_of(gains.back().item)
 		items_gained.emit(gains)
+
+
+## Turns to the tab [param item] is sorted into, so what just came into the bag is in view.
+func _show_tab_of(item: ItemResource) -> void:
+	_tabs.current_tab = _tabs.get_tab_idx_from_control(_grid_of(item).get_parent())
+
+
+func _grid_of(item: ItemResource) -> GridContainer:
+	match item.type:
+		ItemResource.ItemType.USABLE:
+			return _usable_grid
+		ItemResource.ItemType.EQUIP, ItemResource.ItemType.AMMO:
+			return _equip_grid
+	return _etc_grid
 
 
 ## Re-renders from the last known server state. Also connected to Equipment.equipment_updated, since
@@ -315,13 +334,7 @@ func _render_items() -> void:
 		inv_item.inventory = self
 		inv_item.drop_target = self
 		inv_item.move_requested.connect(_on_own_row_requested.bind(inv_item))
-		match item.item.type:
-			ItemResource.ItemType.USABLE:
-				_usable_grid.add_child(inv_item)
-			ItemResource.ItemType.EQUIP, ItemResource.ItemType.AMMO:
-				_equip_grid.add_child(inv_item)
-			ItemResource.ItemType.ETC:
-				_etc_grid.add_child(inv_item)
+		_grid_of(item.item).add_child(inv_item)
 
 	_follow_shown_item()
 
@@ -573,6 +586,7 @@ func _update_reach() -> void:
 			reach[_storage_id] = true
 		else:
 			_close_storage()
+			storage_left.emit()
 
 	if reach == _in_reach:
 		return
