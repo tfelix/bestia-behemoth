@@ -1,5 +1,7 @@
 package net.bestia.zone.prop.omen
 
+import net.bestia.zone.cluster.CellStore
+import net.bestia.zone.geometry.CellSet
 import net.bestia.zone.cluster.OwnedCells
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.entity.StaticEntityKind
@@ -22,7 +24,7 @@ class OmenScars(
   private val worldService: WorldService,
   private val asyncJobExecutor: AsyncJobExecutor,
   private val ownedCells: OwnedCells,
-) {
+) : CellStore {
 
   class Scar(val cellKey: Long, val kind: StaticEntityKind, val position: Vec3L, val yaw: Float, val variant: Int)
 
@@ -65,6 +67,15 @@ class OmenScars(
       if (cells.add(row.cellKey)) index(Scar(row.cellKey, row.kind, Vec3L(row.x, row.y, row.z), row.yaw, row.variant))
     }
     LOG.info { "Loaded ${cells.size} omen scar(s)" }
+  }
+
+  override fun unload(cells: CellSet) {
+    for (scars in byColumn.values) {
+      val leaving = scars.filter { ownedCells.owns(it.position, cells) }
+      leaving.forEach { this.cells.remove(it.cellKey) }
+      scars.removeAll(leaving)
+    }
+    byColumn.values.removeIf { it.isEmpty() }
   }
 
   private fun index(scar: Scar) {

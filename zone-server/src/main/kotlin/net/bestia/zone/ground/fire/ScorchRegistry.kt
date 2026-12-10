@@ -1,5 +1,7 @@
 package net.bestia.zone.ground.fire
 
+import net.bestia.zone.cluster.CellStore
+import net.bestia.zone.geometry.CellSet
 import net.bestia.zone.cluster.OwnedCells
 import net.bestia.zone.ground.ColumnKey
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -84,7 +86,7 @@ class ScorchRegistry(
   private val asyncJobExecutor: AsyncJobExecutor,
   private val worldService: WorldService,
   private val ownedCells: OwnedCells,
-) {
+) : CellStore {
 
   private val byColumn = HashMap<Long, Scar>()
 
@@ -185,6 +187,10 @@ class ScorchRegistry(
     }
 
     LOG.info { "Loaded ${byColumn.size} ground-scorch row(s), ${byColumn.values.sumOf { it.mask.count }} cells" }
+  }
+
+  override fun unload(cells: CellSet) {
+    byColumn.keys.removeIf { ownedCells.ownsColumn(ColumnKey.chunkXOf(it), ColumnKey.chunkYOf(it), cells) }
   }
 
   private fun isOwned(columnKey: Long): Boolean {
