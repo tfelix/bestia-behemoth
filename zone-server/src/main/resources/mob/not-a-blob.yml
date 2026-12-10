@@ -50,3 +50,4 @@ armor-types: [CLOTH, LIGHT]
 loot:
   - { item: jelly, chance: 5000 }
   - { item: ectoplasm, chance: 2000 }
+  - { item: not_a_blob_card, chance: 1 }

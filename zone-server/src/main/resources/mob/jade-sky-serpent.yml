@@ -49,3 +49,4 @@ loot:
   - { item: dragon_scale, chance: 8000 }
   - { item: mana_crystal, chance: 4000 }
   - { item: aetherite_shard, chance: 2000 }
+  - { item: jade_sky_serpent_card, chance: 1 }

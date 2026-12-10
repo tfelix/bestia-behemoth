@@ -55,3 +55,4 @@ loot:
   - { item: wild_herb, chance: 2000 }
   - { item: medicine, chance: 800 }
   - { item: flax, chance: 1000 }
+  - { item: needlewalker_card, chance: 1 }

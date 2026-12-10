@@ -52,3 +52,4 @@ loot:
   - { item: raw_fish, chance: 3000 }
   - { item: rough_gem, chance: 1500 }
   - { item: sea_pearl, chance: 600 }
+  - { item: merrow_raider_card, chance: 1 }

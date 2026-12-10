@@ -53,3 +53,4 @@ armor-types: [LIGHT, MEDIUM]
 loot:
   - { item: chitin, chance: 3000 }
   - { item: rough_gem, chance: 1500 }
+  - { item: dune_scarab_card, chance: 1 }

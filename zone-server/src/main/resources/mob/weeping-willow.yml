@@ -51,3 +51,4 @@ loot:
   - { item: spore_dust, chance: 1000 }
   - { item: yew_billet, chance: 1500 }
   - { item: ironwood, chance: 400 }
+  - { item: weeping_willow_card, chance: 1 }

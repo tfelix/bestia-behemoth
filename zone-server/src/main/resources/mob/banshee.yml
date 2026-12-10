@@ -46,3 +46,4 @@ loot:
   - { item: ectoplasm, chance: 3000 }
   - { item: cloth, chance: 1500 }
   - { item: shadow_shard, chance: 500 }
+  - { item: banshee_card, chance: 1 }

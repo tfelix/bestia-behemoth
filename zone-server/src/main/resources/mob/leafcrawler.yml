@@ -54,3 +54,4 @@ loot:
   - { item: silk_thread, chance: 1500 }
   - { item: chitin, chance: 1000 }
   - { item: apple, chance: 1000 }
+  - { item: leafcrawler_card, chance: 1 }

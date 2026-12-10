@@ -69,6 +69,17 @@ class MobCatalogueTest {
   }
 
   @Test
+  fun `every compendium species drops its own card at the rarest chance`() {
+    val cardOf = readItems().filter { it.cardSpecies != null }.associate { it.cardSpecies!! to it.identifier }
+
+    val missing = species.filter { it.compendium }
+      .filter { mob -> mob.loot.none { it.itemIdentifier == cardOf[mob.identifier] && it.chance == 1 } }
+      .map { it.identifier }
+
+    assertEquals(emptyList(), missing)
+  }
+
+  @Test
   fun `a species a den may place lives in a biome or on corrupted land`() {
     val homeless = species.filter { !it.eventOnly && !it.battlefield && !it.corruptedOnly && it.habitat.isEmpty() }
       .map { it.identifier }

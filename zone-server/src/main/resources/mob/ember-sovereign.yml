@@ -55,3 +55,4 @@ loot:
   - { item: ember_core, chance: 10000 }
   - { item: gold_ore, chance: 5000 }
   - { item: iron_ore, chance: 5000 }
+  - { item: ember_sovereign_card, chance: 1 }

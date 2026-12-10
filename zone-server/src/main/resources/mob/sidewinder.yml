@@ -54,3 +54,4 @@ armor-types: [LIGHT, MEDIUM]
 loot:
   - { item: reptile_scale, chance: 2500 }
   - { item: venom_sac, chance: 2000 }
+  - { item: sidewinder_card, chance: 1 }

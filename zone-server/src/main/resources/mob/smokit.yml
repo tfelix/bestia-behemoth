@@ -54,3 +54,4 @@ loot:
   - { item: soft_fur, chance: 1500 }
   - { item: wild_herb, chance: 1500 }
   - { item: rough_gem, chance: 800 }
+  - { item: smokit_card, chance: 1 }

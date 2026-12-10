@@ -54,3 +54,4 @@ loot:
   - { item: horn, chance: 5000 }
   - { item: shadow_shard, chance: 6000 }
   - { item: void_essence, chance: 2000 }
+  - { item: baphor_card, chance: 1 }

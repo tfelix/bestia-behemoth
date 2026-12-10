@@ -54,3 +54,4 @@ loot:
   - { item: iron_ore, chance: 2000 }
   - { item: earth_crystal, chance: 800 }
   - { item: rough_gem, chance: 500 }
+  - { item: boulderkin_card, chance: 1 }

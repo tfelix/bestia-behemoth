@@ -56,3 +56,4 @@ loot:
   - { item: sharp_fang, chance: 2000 }
   - { item: mana_crystal, chance: 300 }
   - { item: sunmane_flank, chance: 2500 }
+  - { item: sunmane_card, chance: 1 }

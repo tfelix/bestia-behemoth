@@ -52,3 +52,4 @@ loot:
   - { item: horn, chance: 8000 }
   - { item: mana_crystal, chance: 4000 }
   - { item: aetherite_shard, chance: 1500 }
+  - { item: antlered_ancient_card, chance: 1 }

@@ -55,3 +55,4 @@ loot:
   - { item: raw_meat, chance: 2500 }
   - { item: frost_crystal, chance: 1200 }
   - { item: frost_marrow, chance: 2000 }
+  - { item: rimehulk_yeti_card, chance: 1 }

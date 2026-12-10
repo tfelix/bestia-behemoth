@@ -55,3 +55,4 @@ loot:
   - { item: chitin, chance: 1500 }
   - { item: salt, chance: 1000 }
   - { item: crab_claw, chance: 2500 }
+  - { item: shellsnip_card, chance: 1 }

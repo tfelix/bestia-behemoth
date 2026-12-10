@@ -54,3 +54,4 @@ loot:
   - { item: bone_shard, chance: 2500 }
   - { item: old_bandage, chance: 1000 }
   - { item: ectoplasm, chance: 800 }
+  - { item: drowned_one_card, chance: 1 }

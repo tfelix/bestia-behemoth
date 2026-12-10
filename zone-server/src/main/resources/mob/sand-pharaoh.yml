@@ -46,3 +46,4 @@ loot:
   - { item: old_bandage, chance: 6000 }
   - { item: gold_bar, chance: 4000 }
   - { item: gold_ring, chance: 2500 }
+  - { item: sand_pharaoh_card, chance: 1 }
