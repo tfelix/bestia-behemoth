@@ -1,6 +1,4 @@
-package net.bestia.zone.cluster
-
-import net.bestia.zone.geometry.CellSet
+package net.bestia.zone.geometry
 
 /** State saved per place that a node holds in memory only for the cells it owns. */
 interface CellStore {

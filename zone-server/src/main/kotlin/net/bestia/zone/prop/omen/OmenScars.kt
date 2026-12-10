@@ -1,6 +1,6 @@
 package net.bestia.zone.prop.omen
 
-import net.bestia.zone.cluster.CellStore
+import net.bestia.zone.geometry.CellStore
 import net.bestia.zone.geometry.CellSet
 import net.bestia.zone.cluster.OwnedCells
 import io.github.oshai.kotlinlogging.KotlinLogging
