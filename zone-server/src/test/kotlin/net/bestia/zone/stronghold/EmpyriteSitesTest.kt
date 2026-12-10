@@ -42,10 +42,12 @@ class EmpyriteSitesTest {
     every { remove(any(), any(), any()) } answers { entries.remove(firstArg()) }
   }
 
+  private val spots = mockk<SeedSpots> { every { isOwned(any()) } returns true }
   private val sites = EmpyriteSites(
     strongholds = strongholds,
     seeds = mockk { every { awake() } returns listOf(seed) },
     sprouts = sprouts,
+    spots = spots,
     structures = structures,
     worldService = mockk<WorldService> { every { config } returns WorldConfig(seed = 1L, chunkSize = 32) },
     news = news,
@@ -85,6 +87,17 @@ class EmpyriteSitesTest {
 
     assertTrue(held.isEmpty())
     verify { sprouts.raise(world, seed) }
+  }
+
+  @Test
+  fun `another node's site is not judged, its structure is not loaded here`() {
+    siteWorkedAt(now, active = false)
+    entries.clear()
+    every { spots.isOwned(seed) } returns false
+
+    sites.expire(world)
+
+    assertEquals(seed.rank, held.single().rank)
   }
 
   @Test
