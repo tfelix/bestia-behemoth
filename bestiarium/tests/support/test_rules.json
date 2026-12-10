@@ -35,6 +35,17 @@
     { "id": 46, "name": "Forge", "kind": "relic",
       "abilities": [{ "cost": { "fire": 1 }, "effects": [{ "pump": { "attack": 1, "health": 0, "to": "bestia" } }] }] },
     { "id": 47, "name": "Font", "kind": "sigil",
-      "abilities": [{ "exhaust": true, "effects": [{ "draw": { "count": 1 } }] }] }
+      "abilities": [{ "exhaust": true, "effects": [{ "draw": { "count": 1 } }] }] },
+    { "id": 48, "name": "Viper", "kind": "bestia", "attack": 1, "health": 1, "keywords": ["venom"] },
+    { "id": 49, "name": "Leecher", "kind": "bestia", "attack": 2, "health": 2, "keywords": ["leech"] },
+    { "id": 50, "name": "Lurker", "kind": "bestia", "attack": 2, "health": 2, "keywords": ["ambush"] },
+    { "id": 51, "name": "Charmed Elk", "kind": "bestia", "attack": 2, "health": 2, "keywords": ["warded"] },
+    { "id": 52, "name": "Wraith", "kind": "bestia", "attack": 2, "health": 2, "keywords": ["veiled"] },
+    { "id": 53, "name": "Golem", "kind": "bestia", "attack": 2, "health": 2, "keywords": ["unbreakable"] },
+    { "id": 54, "name": "Brute", "kind": "bestia", "attack": 3, "health": 3, "keywords": [{ "daunting": 2 }] },
+    { "id": 55, "name": "Marsh Strider", "kind": "bestia", "attack": 2, "health": 2, "keywords": [{ "stride": "water" }] },
+    { "id": 56, "name": "Ash Walker", "kind": "bestia", "attack": 2, "health": 2, "keywords": [{ "immune": "fire" }] },
+    { "id": 57, "name": "Flare", "kind": "quick", "cost": { "fire": 1 }, "effects": [{ "damage": { "amount": 3, "to": "any" } }] },
+    { "id": 58, "name": "Ember", "kind": "bestia", "cost": { "fire": 1 }, "attack": 2, "health": 2 }
   ]
 }
