@@ -55,3 +55,4 @@ loot:
   - { item: soft_fur, chance: 8000 }
   - { item: sharp_fang, chance: 6000 }
   - { item: frost_crystal, chance: 6000 }
+  - { item: garm_card, chance: 1 }

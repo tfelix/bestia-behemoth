@@ -56,3 +56,4 @@ loot:
   - { item: aetherite_shard, chance: 1000 }
   - { item: heartwood, chance: 400 }
   - { item: ironwood, chance: 1500 }
+  - { item: ancient_rootfather_card, chance: 1 }

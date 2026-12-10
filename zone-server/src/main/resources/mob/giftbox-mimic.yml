@@ -50,3 +50,4 @@ loot:
   - { item: rough_diamond, chance: 6000 }
   - { item: apple, chance: 3000 }
   - { item: gold_ring, chance: 500 }
+  - { item: giftbox_mimic_card, chance: 1 }

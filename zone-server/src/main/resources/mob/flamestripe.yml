@@ -53,3 +53,4 @@ loot:
   - { item: raw_hide, chance: 6000 }
   - { item: sharp_fang, chance: 4000 }
   - { item: ember_core, chance: 4000 }
+  - { item: flamestripe_card, chance: 1 }

@@ -46,3 +46,4 @@ armor-types: [LIGHT, MEDIUM]
 loot:
   - { item: venom_sac, chance: 2000 }
   - { item: raw_meat, chance: 1500 }
+  - { item: bloatfrog_card, chance: 1 }

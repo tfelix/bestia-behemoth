@@ -55,3 +55,4 @@ loot:
   - { item: soft_fur, chance: 2500 }
   - { item: raw_meat, chance: 1500 }
   - { item: frost_crystal, chance: 300 }
+  - { item: snowpup_card, chance: 1 }

@@ -50,3 +50,4 @@ loot:
   - { item: glowcap, chance: 1500 }
   - { item: deathcap, chance: 1000 }
   - { item: puffcap_cap, chance: 2500 }
+  - { item: puffcap_card, chance: 1 }

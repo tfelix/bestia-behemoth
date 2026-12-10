@@ -53,3 +53,4 @@ loot:
   - { item: chitin, chance: 1500 }
   - { item: apple, chance: 1500 }
   - { item: nectar_drop, chance: 2000 }
+  - { item: buzzlet_card, chance: 1 }

@@ -47,3 +47,4 @@ armor-types: [CLOTH]
 loot:
   - { item: wild_herb, chance: 4000 }
   - { item: flax, chance: 1000 }
+  - { item: sproutling_card, chance: 1 }

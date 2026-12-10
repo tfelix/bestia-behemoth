@@ -47,3 +47,4 @@ loot:
   - { item: bone_shard, chance: 8000 }
   - { item: gold_bar, chance: 6000 }
   - { item: void_essence, chance: 4000 }
+  - { item: hollow_king_card, chance: 1 }

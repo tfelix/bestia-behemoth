@@ -54,3 +54,4 @@ loot:
   - { item: salt, chance: 2500 }
   - { item: sea_pearl, chance: 500 }
   - { item: serpent_fillet, chance: 2500 }
+  - { item: brineserpent_card, chance: 1 }

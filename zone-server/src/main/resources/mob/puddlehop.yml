@@ -49,3 +49,4 @@ armor-types: [LIGHT, MEDIUM]
 loot:
   - { item: reed_stalk, chance: 3000 }
   - { item: raw_meat, chance: 1000 }
+  - { item: puddlehop_card, chance: 1 }

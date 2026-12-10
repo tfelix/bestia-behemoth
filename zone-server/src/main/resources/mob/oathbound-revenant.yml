@@ -52,3 +52,4 @@ loot:
   - { item: bone_shard, chance: 2500 }
   - { item: iron_ingot, chance: 1500 }
   - { item: iron_kite_shield, chance: 100 }
+  - { item: oathbound_revenant_card, chance: 1 }

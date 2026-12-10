@@ -48,3 +48,4 @@ loot:
   - { item: coal, chance: 2000 }
   - { item: ember_core, chance: 500 }
   - { item: shadow_shard, chance: 400 }
+  - { item: sulphur_imp_card, chance: 1 }

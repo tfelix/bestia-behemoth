@@ -58,3 +58,4 @@ loot:
   - { item: mana_crystal, chance: 1500 }
   - { item: gold_ring, chance: 1000 }
   - { item: royal_jelly, chance: 10000 }
+  - { item: blob_queen_card, chance: 1 }

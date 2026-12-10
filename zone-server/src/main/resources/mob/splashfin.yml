@@ -49,3 +49,4 @@ armor-types: [LIGHT, MEDIUM]
 loot:
   - { item: raw_fish, chance: 4000 }
   - { item: sea_pearl, chance: 100 }
+  - { item: splashfin_card, chance: 1 }

@@ -50,3 +50,4 @@ loot:
   - { item: gold_bar, chance: 3000 }
   - { item: sea_pearl, chance: 3000 }
   - { item: gold_ring, chance: 1500 }
+  - { item: drowned_captain_card, chance: 1 }

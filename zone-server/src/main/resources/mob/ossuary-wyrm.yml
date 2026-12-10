@@ -57,3 +57,4 @@ loot:
   - { item: dragon_scale, chance: 5000 }
   - { item: void_essence, chance: 2000 }
   - { item: wyrm_bone, chance: 1500 }
+  - { item: ossuary_wyrm_card, chance: 1 }

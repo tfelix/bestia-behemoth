@@ -51,3 +51,4 @@ loot:
   - { item: bone_shard, chance: 2500 }
   - { item: rusted_scrap, chance: 2000 }
   - { item: old_bandage, chance: 1000 }
+  - { item: restless_levy_card, chance: 1 }

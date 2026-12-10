@@ -55,3 +55,4 @@ loot:
   - { item: sea_pearl, chance: 4000 }
   - { item: mana_crystal, chance: 4000 }
   - { item: aetherite_shard, chance: 1000 }
+  - { item: lakesong_undine_card, chance: 1 }

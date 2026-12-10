@@ -49,3 +49,4 @@ loot:
   - { item: soft_fur, chance: 8000 }
   - { item: ember_core, chance: 4000 }
   - { item: mana_crystal, chance: 2000 }
+  - { item: ninefold_vixen_card, chance: 1 }
