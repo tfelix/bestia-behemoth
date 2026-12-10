@@ -53,7 +53,9 @@ class CardOrigins(
     }
   }
 
-  override fun of(uniqueId: Long): CopyOrigin? = byCopy[uniqueId]
+  override fun of(uniqueId: Long): CopyOrigin? {
+    return byCopy[uniqueId]
+  }
 
   fun forget(instanceIds: Collection<Long>) {
     instanceIds.forEach { byCopy.remove(it) }

@@ -3411,3 +3411,15 @@ recipes:
     skill: { skill: M_BASIC_SKILL, level: 1 }
     craftSeconds: 1.0
     baseSuccessChance: 0
+
+  - id: 697
+    identifier: CARD_ALBUM
+    effect: PRODUCE
+    output: { item: card_album, amount: 1 }
+    inputs:
+      - { item: leather, amount: 2 }
+      - { item: parchment, amount: 10 }
+    skill: { skill: M_BASIC_SKILL, level: 1 }
+    station: WORKBENCH
+    craftSeconds: 8.0
+    baseSuccessChance: 1

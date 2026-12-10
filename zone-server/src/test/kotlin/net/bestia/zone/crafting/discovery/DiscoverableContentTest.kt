@@ -69,6 +69,8 @@ class DiscoverableContentTest {
       "BLUE_TRAP_CORE", "RED_TRAP_CORE", "BLACKSTAR_TRAP_CORE", "BLUE_ALTAR_FOCUS", "YELLOW_ALTAR_FOCUS",
       "RED_ALTAR_FOCUS", "BLACKSTAR_ALTAR_FOCUS", "ETERNITY_ALTAR_FOCUS", "RIFTBORN_ALTAR_FOCUS", "TELEPORT_RUNE",
       "PORTAL_RUNE", "SUPER_TRAP", "MEGA_TRAP", "MASTER_TRAP",
+      // The card album: leather and parchment both have craft-axes.
+      "CARD_ALBUM",
     )
 
     assertTrue(gear.size >= 340, "expected the whole equipment catalogue, found ${gear.size}")

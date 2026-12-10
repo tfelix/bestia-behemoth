@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package bnet;
+
+import "messages/component/inventory_component_smsg.proto";
+
+option java_package = "net.bestia.bnet.proto";
+option java_outer_classname = "CardAlbumSmsgProto";
+
+// What a card album holds. Sent when it is opened and after every change.
+message CardAlbumSMSG {
+  uint64 album_player_item_id = 1;
+  uint32 capacity = 2;
+  repeated AlbumCard cards = 3;
+
+  message AlbumCard {
+    uint64 unique_id = 1;
+    uint32 item_id = 2;
+    ItemOrigin origin = 3;
+  }
+}
