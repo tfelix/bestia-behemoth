@@ -1,10 +1,20 @@
 package net.bestia.zone.item.ecs
 
+import net.bestia.bnet.proto.InventoryComponentSMSGProto
 import java.time.Instant
 import java.util.concurrent.CopyOnWriteArrayList
 
 /** Where and when an item copy was found, and by whom. */
-data class CopyOrigin(val worldName: String, val foundBy: String, val foundAt: Instant)
+data class CopyOrigin(val worldName: String, val foundBy: String, val foundAt: Instant) {
+
+  fun toProto(): InventoryComponentSMSGProto.ItemOrigin {
+    return InventoryComponentSMSGProto.ItemOrigin.newBuilder()
+      .setWorld(worldName)
+      .setFoundBy(foundBy)
+      .setFoundAt(foundAt.epochSecond)
+      .build()
+  }
+}
 
 /**
  * Where [Inventory] finds the origin of an item copy, like a card's. Installed at startup like [ItemTitles], so
@@ -23,6 +33,8 @@ fun interface ItemOrigins {
     }
 
     /** Read on every inventory sync. */
-    fun originOf(uniqueId: Long): CopyOrigin? = sources.firstNotNullOfOrNull { it.of(uniqueId) }
+    fun originOf(uniqueId: Long): CopyOrigin? {
+      return sources.firstNotNullOfOrNull { it.of(uniqueId) }
+    }
   }
 }

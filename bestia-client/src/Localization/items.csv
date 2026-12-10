@@ -2807,7 +2807,7 @@ RIMETUSK_ANCIENT_CARD,Rimetusk Ancient Card
 RIMETUSK_ANCIENT_CARD_DESC,"A Bestiarium card that shows the Rimetusk Ancient.
 
 A wild Rimetusk Ancient drops it, very rarely."
-BAPHOR_CARD,Baphor, the Horned Abbot Card
+BAPHOR_CARD,Baphor
 BAPHOR_CARD_DESC,"A Bestiarium card that shows the Baphor, the Horned Abbot.
 
 A wild Baphor, the Horned Abbot drops it, very rarely."
@@ -2883,3 +2883,7 @@ FIRST_HUNT_STARTER_DECK,First Hunt Starter Deck
 FIRST_HUNT_STARTER_DECK_DESC,"A sealed starter deck of the ""First Hunt"" Bestiarium set. It holds a fixed deck, ready to play.
 
 It cannot be opened yet."
+CARD_ALBUM,Card Album
+CARD_ALBUM_DESC,"A leather album with sleeves for a thousand Bestiarium cards.
+
+Double-click it to sort your cards in and out."
