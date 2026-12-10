@@ -1,0 +1,17 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://Game/Entity/Visual/EffectVisual/Effects/summoning_sigil.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://Game/Entity/Visual/EffectVisual/Effects/summoning_sigil.png" id="2_sigil"]
+[ext_resource type="Texture2D" path="res://Game/Entity/Visual/EffectVisual/Effects/summoning_sigil_glow.png" id="3_glow"]
+
+[node name="SummoningSigil" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="Decal" type="Decal" parent="."]
+size = Vector3(32.5, 1.2, 32.5)
+texture_albedo = ExtResource("2_sigil")
+texture_emission = ExtResource("3_glow")
+emission_energy = 1.6
+upper_fade = 0.5
+lower_fade = 0.2
+normal_fade = 0.5

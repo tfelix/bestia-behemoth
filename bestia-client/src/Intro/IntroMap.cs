@@ -30,7 +30,6 @@ namespace BestiaBehemothClient.Intro
 
     private const byte Water = 1;
     private const byte Granite = 4;
-    private const byte Basalt = 5;
     private const byte Stone = 7;
     private const byte Dirt = 11;
     private const byte Mud = 12;
@@ -274,8 +273,7 @@ namespace BestiaBehemothClient.Intro
       var circleEdge = L.CircleRadius + 2.5 * (2.0 * ValueNoise(tileX / 4.0, tileY / 4.0) - 1.0);
       if (fromCircle <= circleEdge)
       {
-        var onRing = Math.Abs(fromCircle - L.SummoningRingRadius) < 0.8;
-        return (onRing ? Basalt : Cobblestone, Stone);
+        return (Cobblestone, Stone);
       }
 
       // Bare earth under the house, or the grass that grows on grass blocks would stand through its floor.
