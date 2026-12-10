@@ -1,7 +1,8 @@
 //! The battle of a turn: the active master attacks, the other one guards, then both sides clash.
 
 use crate::action::{GuardOrder, Illegal};
-use crate::card::Keyword;
+use crate::card::{CardKind, Keyword};
+use crate::effect::Source;
 use crate::rules::RuleSet;
 use crate::state::{Awaiting, Battle, FieldId, GameState, Phase, Seat, Target};
 use std::collections::BTreeSet;
@@ -64,6 +65,15 @@ impl GameState {
             }
         }
         for order in orders {
+            let guards_of_it = orders
+                .iter()
+                .filter(|o| o.attacker == order.attacker)
+                .count();
+            if guards_of_it < self.guards_needed(rules, order.attacker) {
+                return Err(Illegal::BadGuard(order.guard));
+            }
+        }
+        for order in orders {
             self.battle
                 .guards
                 .entry(order.attacker)
@@ -83,11 +93,40 @@ impl GameState {
         let reaches = !self.has_keyword(rules, attacker, Keyword::Soaring)
             || self.has_keyword(rules, guard, Keyword::Soaring)
             || self.has_keyword(rules, guard, Keyword::Skyguard);
+        let guard_card = self.field.get(&guard).and_then(|g| rules.card(g.card));
+        let is_kept_off = guard_card.is_some_and(|card| self.is_immune_to(rules, attacker, card))
+            || self.strides_past(rules, attacker, seat);
         is_ready_and_own
+            && !is_kept_off
             && self.is_bestia(rules, guard)
             && self.battle.attackers.contains(&attacker)
             && self.field.contains_key(&attacker)
             && reaches
+    }
+
+    /// How many guards an attacker needs at least: 1, or more with Daunting.
+    fn guards_needed(&self, rules: &RuleSet, attacker: FieldId) -> usize {
+        let daunting = self
+            .keywords_of(rules, attacker)
+            .filter_map(|keyword| match keyword {
+                Keyword::Daunting(guards) => Some(guards as usize),
+                _ => None,
+            });
+        daunting.max().unwrap_or(1)
+    }
+
+    /// True if the attacker has Stride for an element the defender has a Wellspring of.
+    fn strides_past(&self, rules: &RuleSet, attacker: FieldId, defender: Seat) -> bool {
+        let has_wellspring_of = |element| {
+            self.field.values().any(|card| {
+                let kind = rules.card(card.card).map(|def| &def.kind);
+                card.master == defender
+                    && matches!(kind, Some(CardKind::Wellspring { element: e }) if *e == element)
+            })
+        };
+        self.keywords_of(rules, attacker).any(
+            |keyword| matches!(keyword, Keyword::Stride(element) if has_wellspring_of(element)),
+        )
     }
 
     /// Bestias with Pounce strike first. A Bestia that dies from that does not strike back.
@@ -111,7 +150,7 @@ impl GameState {
 
     /// All `strikers` deal their damage at the same moment, then the dead are buried.
     fn strike_round(&mut self, rules: &RuleSet, strikers: impl Fn(&GameState, FieldId) -> bool) {
-        let mut hits: Vec<(Target, i32)> = Vec::new();
+        let mut hits: Vec<(FieldId, Target, i32)> = Vec::new();
         for &attacker in &self.battle.attackers {
             if !self.field.contains_key(&attacker) {
                 continue;
@@ -119,6 +158,7 @@ impl GameState {
             let attacker_strikes = strikers(self, attacker) && self.attack_of(rules, attacker) > 0;
             match self.battle.guards.get(&attacker) {
                 None if attacker_strikes => hits.push((
+                    attacker,
                     Target::Master(self.active.other()),
                     self.attack_of(rules, attacker),
                 )),
@@ -130,10 +170,16 @@ impl GameState {
                         .filter(|g| self.field.contains_key(g))
                         .collect();
                     if attacker_strikes {
-                        hits.extend(self.hits_on_guards(rules, attacker, &standing));
+                        let on_guards = self.hits_on_guards(rules, attacker, &standing);
+                        hits.extend(
+                            on_guards
+                                .into_iter()
+                                .map(|(to, damage)| (attacker, to, damage)),
+                        );
                     }
                     for &guard in standing.iter().filter(|&&g| strikers(self, g)) {
                         hits.push((
+                            guard,
                             Target::Bestia(attacker),
                             self.attack_of(rules, guard).max(0),
                         ));
@@ -141,16 +187,16 @@ impl GameState {
                 }
             }
         }
-        for (target, damage) in hits {
-            match target {
-                Target::Master(seat) => self.master_mut(seat).health -= damage,
-                Target::Bestia(id) => {
-                    self.field
-                        .entry(id)
-                        .and_modify(|bestia| bestia.damage += damage);
-                }
-                Target::Fixture(_) | Target::Spell(_) => {}
-            }
+        for (striker, target, damage) in hits {
+            let Some(on_field) = self.field.get(&striker) else {
+                continue;
+            };
+            let source = Source {
+                card: on_field.card,
+                master: on_field.master,
+                on_field: Some(striker),
+            };
+            self.deal_damage(rules, source, target, damage);
         }
         self.settle(rules);
     }

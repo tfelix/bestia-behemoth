@@ -111,6 +111,24 @@ pub enum Keyword {
     Eager,
     /// Cannot attack.
     Rooted,
+    /// May be invoked whenever a Quick could be.
+    Ambush,
+    /// A Bestia it damages is destroyed.
+    Venom,
+    /// Its master gains health equal to the damage it deals.
+    Leech,
+    /// Enemy spells and abilities cannot target it.
+    Warded,
+    /// No spell or ability can target it.
+    Veiled,
+    /// Damage and "destroy" do not kill it.
+    Unbreakable,
+    /// Needs at least this many guards to be guarded at all.
+    Daunting(u32),
+    /// Cannot be guarded while the defending master has a Wellspring of this element.
+    Stride(Element),
+    /// Cards of this element cannot damage, target or guard it.
+    Immune(Element),
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -210,7 +228,25 @@ impl CardDef {
     }
 
     pub fn has_keyword(&self, keyword: Keyword) -> bool {
-        matches!(&self.kind, CardKind::Bestia { keywords, .. } if keywords.contains(&keyword))
+        self.keywords().any(|own| own == keyword)
+    }
+
+    pub fn keywords(&self) -> impl Iterator<Item = Keyword> + '_ {
+        let keywords = match &self.kind {
+            CardKind::Bestia { keywords, .. } => Some(keywords),
+            _ => None,
+        };
+        keywords.into_iter().flatten().copied()
+    }
+
+    /// The element a card belongs to: the one of its Wellspring, or the one it costs. A card
+    /// that costs only mana of any element has none.
+    pub fn element(&self) -> Option<Element> {
+        if let CardKind::Wellspring { element } = self.kind {
+            return Some(element);
+        }
+        let mut paid_elements = self.cost.iter().map(|(element, _)| element);
+        paid_elements.find(|&element| element != Element::Normal)
     }
 
     pub fn is_bestia(&self) -> bool {
