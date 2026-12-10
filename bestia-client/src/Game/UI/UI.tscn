@@ -440,7 +440,7 @@ script = ExtResource("tut_10_hour")
 script = ExtResource("tut_11_growing")
 
 [node name="MessageDialog" parent="." unique_id=1957725178 instance=ExtResource("13_dialog")]
-oversampling_override = 1.0
+layout_mode = 1
 
 [node name="PlantEmpyriteDialog" type="ConfirmationDialog" parent="."]
 script = ExtResource("96_plantemp")

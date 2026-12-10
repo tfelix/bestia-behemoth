@@ -270,7 +270,7 @@ func _close_dialogs() -> void:
 		await _settle(0.2)
 
 
-func _dialog() -> AcceptDialog:
+func _dialog() -> MessageDialog:
 	return get_tree().current_scene.find_child("MessageDialog", true, false)
 
 

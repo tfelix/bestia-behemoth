@@ -25,8 +25,9 @@ func handle_object_clicked(mgr: MouseManager, object: Node3D, event: InputEvent,
 
 	object = _click_target(mgr, object)
 
-	# Clicking a creature is how you look at it, whether or not the click also does something.
-	if object is BestiaVisual or object is MasterVisual:
+	# Clicking a creature is how you look at it, whether or not the click also does something. Not the body we
+	# drive: the selection is what a swing goes at, and there is nothing to look up about ourselves.
+	if _is_creature(object) and not _is_driven(object):
 		mgr.select_entity(object)
 
 	match _action_for(object):
@@ -97,10 +98,7 @@ func handle_right_click(mgr: MouseManager, screen_position: Vector2) -> void:
 
 	# The body we drive is under the cursor as often as anyone else's, and there is nothing to do to it. Our
 	# other bodies offer to swap goods with it.
-	var entity_manager := EntityManager.get_instance()
-	var is_driven: bool = entity_manager != null and target.has_method("get_bestia_entity_id") \
-			and target.get_bestia_entity_id() == entity_manager.get_controlled_entity_id()
-	if is_driven:
+	if _is_driven(target):
 		return
 
 	mgr.open_context_menu_for(target, screen_position)
@@ -117,6 +115,12 @@ func _click_target(mgr: MouseManager, object: Node3D) -> Node3D:
 	if loot != null:
 		return loot
 	return object
+
+
+func _is_driven(object: Node3D) -> bool:
+	var entity_manager := EntityManager.get_instance()
+	return entity_manager != null and is_instance_valid(object) and object.has_method("get_bestia_entity_id") \
+			and object.get_bestia_entity_id() == entity_manager.get_controlled_entity_id()
 
 
 ## Null-safe, for nothing hovered. A freed [member MouseManager.hovered_object] never gets this far: the

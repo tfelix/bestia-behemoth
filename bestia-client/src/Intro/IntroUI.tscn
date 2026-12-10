@@ -89,3 +89,5 @@ hints = Array[ExtResource("13_hint")]([ExtResource("14_chest_hint"), ExtResource
 script = ExtResource("17_triggers")
 
 [node name="MessageDialog" parent="." instance=ExtResource("6_dialog")]
+layout_mode = 1
+bottom_margin = 24.0

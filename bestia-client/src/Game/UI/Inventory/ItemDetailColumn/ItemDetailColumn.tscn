@@ -27,10 +27,24 @@ script = ExtResource("1_detail")
 
 [node name="Header" type="HBoxContainer" parent="."]
 layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Frame" type="PanelContainer" parent="Header"]
+layout_mode = 2
+size_flags_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_frame")
+
+[node name="Picture" type="TextureRect" parent="Header/Frame"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Titles" type="VBoxContainer" parent="Header"]
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 4
 theme_override_constants/separation = 0
 
 [node name="Title" type="RichTextLabel" parent="Header/Titles"]
@@ -41,7 +55,7 @@ theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.6)
 theme_override_constants/shadow_offset_x = 1
 theme_override_constants/shadow_offset_y = 2
 theme_override_fonts/normal_font = ExtResource("2_font")
-theme_override_font_sizes/normal_font_size = 22
+theme_override_font_sizes/normal_font_size = 20
 bbcode_enabled = true
 fit_content = true
 scroll_active = false
@@ -60,17 +74,6 @@ size_flags_vertical = 0
 focus_mode = 0
 text = "X"
 flat = true
-
-[node name="Frame" type="PanelContainer" parent="."]
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_frame")
-
-[node name="Picture" type="TextureRect" parent="Frame"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(240, 240)
-layout_mode = 2
-expand_mode = 1
-stretch_mode = 5
 
 [node name="Scroll" type="ScrollContainer" parent="."]
 unique_name_in_owner = true
