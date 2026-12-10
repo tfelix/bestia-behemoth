@@ -73,6 +73,7 @@ class BootLoadRulesTest {
     "boot/SettlementEconomyBootRunner.kt",
     "boot/SettlementFateBootRunner.kt",
     "boot/SettlementSpawnPointBootRunner.kt",
+    "boot/TreasureBootRunner.kt",
     "text/WorldTextBootRunner.kt",
   )
 
@@ -89,16 +90,14 @@ class BootLoadRulesTest {
   )
 
   /**
-   * State at a place that is still loaded for the whole world. Mana and corruption tiles span four cells. May
-   * only shrink.
+   * State at a place that is still loaded for the whole world, each for its own reason: mana and corruption
+   * tiles span four cells, rifts are run by one director for all nodes, and a gateway streams prop divergence
+   * for chunks it does not simulate. May only shrink.
    */
   private val wholeWorldForNow = setOf(
     "boot/CorruptionBootRunner.kt",
     "boot/ManaBootRunner.kt",
-    "boot/OmenScarBootRunner.kt",
     "boot/RiftBootRunner.kt",
-    "boot/SpellBindingBootRunner.kt",
-    "boot/TreasureBootRunner.kt",
     "boot/WorldObjectDivergenceBootRunner.kt",
   )
 
@@ -107,6 +106,7 @@ class BootLoadRulesTest {
     "boot/AtonementShrineBootRunner.kt" to "atonement/ShrinesOfAtonement.kt",
     "boot/BattlefieldHauntBootRunner.kt" to "spawn/ecs/BattlefieldHaunts.kt",
     "boot/EnvoyBootRunner.kt" to "faction/envoy/Envoys.kt",
+    "boot/OmenScarBootRunner.kt" to "prop/omen/OmenScars.kt",
     "boot/PoiBootRunner.kt" to "poi/PoiService.kt",
     "boot/RelicGuardBootRunner.kt" to "treasure/RelicGuards.kt",
     "boot/StrongholdBootRunner.kt" to "stronghold/SeedSpots.kt",

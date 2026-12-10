@@ -1,5 +1,6 @@
 package net.bestia.zone.boot
 
+import net.bestia.zone.cluster.OwnedCells
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.spellbinding.SpellBindingBook
@@ -20,6 +21,7 @@ class SpellBindingBootRunner(
   private val repository: SpellBindingRepository,
   private val book: SpellBindingBook,
   private val glyphs: SpellBindingGlyphs,
+  private val ownedCells: OwnedCells,
 ) : CommandLineRunner {
 
   override fun run(vararg args: String?) {
@@ -30,7 +32,8 @@ class SpellBindingBootRunner(
       val itemId = row.itemInstanceId
       when {
         itemId != null -> book.add(SpellBindingBook.Entry(bound, itemUniqueId = itemId))
-        position != null -> book.add(SpellBindingBook.Entry(bound, glyphs.spawn(world, bound, position), position))
+        // A binding laid on the ground belongs to the node that owns that ground.
+        position != null && ownedCells.owns(position) -> book.add(SpellBindingBook.Entry(bound, glyphs.spawn(world, bound, position), position))
       }
     }
 
