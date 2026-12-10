@@ -94,15 +94,8 @@ impl Master {
     }
 
     pub fn choose(&self, rules: &RuleSet, state: &GameState) -> Action {
-        bestiarium::bot::choose(rules, state, self.seat, &self.hand(state))
-    }
-}
-
-pub fn card_from_hand(action: &Action) -> Option<(u32, CardId)> {
-    match *action {
-        Action::PlayWellspring { position, card }
-        | Action::Invoke { position, card, .. }
-        | Action::Discard { position, card } => Some((position, card)),
-        _ => None,
+        let own_state = state.master(self.seat);
+        let card_drawn_as = |draw_number| self.deck.reveal(own_state, draw_number).unwrap().card;
+        bestiarium::bot::choose(rules, state, self.seat, &self.hand(state), &card_drawn_as)
     }
 }

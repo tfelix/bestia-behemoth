@@ -117,6 +117,22 @@ fn sentence(effect: &Effect) -> String {
         Effect::Exhaust { to } => format!("Exhaust {}.", aimed_at(to)),
         Effect::Dispel => "Dispel a spell on the chain.".into(),
         Effect::ReshuffleGrave => "Shuffle your grave into your deck.".into(),
+        Effect::Mill { count, to } => {
+            let cards = match count {
+                Amount::Fixed(1) => "card",
+                _ => "cards",
+            };
+            let whose = match to {
+                Aim::OwnMaster => "your deck",
+                Aim::EnemyMaster => "the enemy deck",
+                _ => "a master's deck",
+            };
+            format!(
+                "The top {} {cards} of {whose} go to the grave.",
+                number(count)
+            )
+        }
+        Effect::Foresee { count } => format!("Foresee {count}."),
     }
 }
 
@@ -161,6 +177,7 @@ fn aimed_at(aim: Aim) -> &'static str {
         Aim::EnemyBestia => "an enemy Bestia",
         Aim::OwnBestia => "a Bestia of yours",
         Aim::Fixture => "a Relic or Sigil",
+        Aim::Master => "a master",
         Aim::Itself => "this card",
         Aim::Spell => "a spell",
         Aim::EnemyMaster => "the enemy master",
