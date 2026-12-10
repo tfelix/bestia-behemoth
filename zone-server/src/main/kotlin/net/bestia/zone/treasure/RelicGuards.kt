@@ -1,5 +1,8 @@
 package net.bestia.zone.treasure
 
+import net.bestia.zone.cluster.CellLoader
+import net.bestia.zone.geometry.CellSet
+import net.bestia.zone.persistence.Rehydration
 import net.bestia.zone.cluster.OwnedCells
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.worldgen.history.SiteChannels
@@ -31,7 +34,7 @@ class RelicGuards(
   private val bestiaCatalogue: BestiaCatalogue,
   private val cellIndex: SpawnerCellIndex,
   private val ownedCells: OwnedCells,
-) {
+) : CellLoader {
 
   data class Guard(
     val identity: DenIdentity,
@@ -44,11 +47,19 @@ class RelicGuards(
 
   /** Boot only. */
   fun placeDens(world: World) {
+    read(ownedCells.current()).into(world)
+  }
+
+  override fun read(cells: CellSet): Rehydration {
     val generated = worldService.generated
     val undead = bestiaCatalogue.all()
       .filter { it.kind == BestiaKind.UNDEAD && !it.eventOnly && !it.worldBoss && !it.battlefield }
-    val guards = guardsOf(generated, worldService.record.id, undead).filter { ownedCells.owns(it.position) }
+    val guards = guardsOf(generated, worldService.record.id, undead).filter { ownedCells.owns(it.position, cells) }
 
+    return Rehydration { world -> place(world, guards) }
+  }
+
+  private fun place(world: World, guards: List<Guard>) {
     for (guard in guards) {
       val den = world.createEntity { id ->
         add(

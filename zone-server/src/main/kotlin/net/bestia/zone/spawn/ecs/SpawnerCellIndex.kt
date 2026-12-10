@@ -13,8 +13,8 @@ import org.springframework.stereotype.Service
  * Two properties make this problem much smaller than the general one, and this index leans on both:
  *
  *  - **Dens never move.** `WildSpawnerService.dens` is a pure function of the world seed, resolved once and
- *    never mutated, and nothing destroys a den after boot. So the structure is built once at boot and only
- *    read afterwards - no re-homing, no rebalancing, no lock, no removal path.
+ *    never mutated. A den comes and goes only with its whole cell, so there is no re-homing, no
+ *    rebalancing and no lock.
  *  - **Activation is horizontal.** [SpawnerSystem.withinActivation] ignores z on purpose: a den and a player
  *    on the same hillside can be a hundred metres apart vertically and in plain sight of one another. So the
  *    key has no z axis, and a query is a column rather than a cube - which is exactly the shape the question
@@ -46,10 +46,8 @@ class SpawnerCellIndex {
   val size: Int get() = buckets.values.sumOf { it.size }
 
   /**
-   * Records a den at [position]. Called once per den at boot and never again; there is no counterpart
-   * removal because nothing destroys a den (see `WildSpawnerBootRunner`). Should that ever change, the
-   * consequence here is a stale id that [SpawnerSystem]'s narrow phase drops when the component fetch comes
-   * back null - a skipped candidate, not a crash.
+   * Records a den at [position]. A den destroyed without [remove] leaves a stale id, which
+   * [SpawnerSystem]'s narrow phase drops when the component fetch comes back null.
    */
   fun add(id: EntityId, position: Vec3L) {
     buckets.getOrPut(keyOf(position.x, position.y)) { mutableListOf() }.add(id)

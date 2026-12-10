@@ -10,6 +10,7 @@ import net.bestia.zone.item.ecs.GroundItemIntegrity
 import net.bestia.zone.item.loot.LootItemEntitySpawner
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.persistence.AsyncJobExecutor
+import net.bestia.zone.persistence.EntityPersister
 import net.bestia.zone.persistence.EntitySnapshot
 import net.bestia.zone.persistence.EntityWriteBehind
 import net.bestia.zone.persistence.PersistedEntityRepository
@@ -29,7 +30,10 @@ import kotlin.test.assertTrue
 class CellLoadTest {
 
   @Autowired
-  private lateinit var sut: CellLoad
+  private lateinit var persisters: List<EntityPersister>
+
+  /** Without the loaders of places: they index into the running zone, which other tests share. */
+  private val sut by lazy { CellLoad(persisters, emptyList()) }
 
   @Autowired
   private lateinit var writeBehind: EntityWriteBehind
