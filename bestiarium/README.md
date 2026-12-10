@@ -335,6 +335,30 @@ mana of any element.
 | 62 | Whetstone | Relic | 1 any |  | 1 any, Exhaust: Give a Bestia +2/+0 this turn. |
 | 63 | Ember Idol | Relic | 3 any |  | 2 any, Exhaust: 1 damage to any target. |
 | 64 | Shatter | Quick | 2 any |  | Destroy a Relic or Sigil. |
+| 281 | Clockwork Scout | Bestia | 1 any | 1 / 1 |  |
+| 282 | Straw Dummy | Bestia | 1 any | 0 / 4 | Rooted. |
+| 283 | Tin Soldier | Bestia | 1 any | 1 / 1 | Pack. |
+| 284 | Scrap Crawler | Bestia | 2 any | 2 / 1 | 2 any: Regrow this card. |
+| 285 | Stone Sentry | Bestia | 3 any | 2 / 5 | Rooted. |
+| 286 | Wandering Trader | Bestia | 3 any | 2 / 2 | Played: Draw a card. |
+| 287 | Sky Skiff | Bestia | 3 any | 2 / 2 | Soaring. |
+| 288 | Iron Golem | Bestia | 4 any | 4 / 4 |  |
+| 289 | Mirror Golem | Bestia | 4 any | 3 / 4 | Veiled. |
+| 290 | War Machine | Bestia | 5 any | 5 / 5 | Overrun. |
+| 291 | Siege Tower | Bestia | 6 any | 4 / 9 | Skyguard. Rooted. |
+| 292 | Ancient Colossus | Bestia | 7 any | 8 / 8 | Dawn: Pay 2 any, or: Bury this card. |
+| 293 | Mana Prism | Relic | 2 any |  | Exhaust: Add 1 plain mana. |
+| 294 | Wayfinder's Compass | Relic | 1 any |  | 1 any, Exhaust: Foresee 1. |
+| 295 | Millwheel | Relic | 2 any |  | 2 any, Exhaust: The top 2 cards of a master's deck go to the grave. |
+| 296 | Healing Font | Relic | 2 any |  | 1 any, Exhaust: Gain 1 health. |
+| 297 | Bulwark Standard | Relic | 2 any |  | Your Bestias get +0/+1. |
+| 298 | Blasting Charge | Relic | 1 any |  | 1 any, Sacrifice: 2 damage to any target. |
+| 299 | Scroll Case | Relic | 2 any |  | 2 any, Sacrifice: Draw 2 cards. |
+| 300 | Hungry Engine | Relic | 3 any |  | Exhaust: Draw a card. Dawn: Pay 1 any, or: 2 damage to you. |
+| 301 | Old Map | Ritual | 1 any |  | Draw a card. Foresee 2. |
+| 302 | Crossbow Volley | Ritual | 3 any |  | 3 damage to any target. |
+| 303 | Patch Up | Quick | 2 any |  | Regrow a Bestia. Draw a card. |
+| 304 | Rockfall | Ritual | X, 1 any |  | X damage to a Bestia. |
 
 ### Water
 
@@ -353,6 +377,39 @@ mana of any element.
 | 25 | Frost Grip | Quick | 1 water |  | Exhaust a Bestia. |
 | 65 | Tidewatch | Sigil | 1 water, 2 any |  | 1 water, 1 any, Exhaust: Draw a card. |
 | 72 | Springkeeper | Bestia | 1 water, 1 any | 1 / 3 | 1 water, Exhaust: Exhaust a Bestia. |
+| 108 | Minnow Swarm | Bestia | 1 water | 1 / 1 | Pack. |
+| 109 | Mud Skipper | Bestia | 1 water | 1 / 1 | Stride (water). |
+| 110 | Tide Crab | Bestia | 1 water, 1 any | 2 / 3 |  |
+| 111 | Mist Sprite | Bestia | 1 water, 1 any | 1 / 1 | Soaring. Veiled. |
+| 112 | Pearl Diver | Bestia | 1 water, 1 any | 1 / 2 | Played: Foresee 2. |
+| 113 | River Otter | Bestia | 1 water, 1 any | 2 / 2 | Ambush. |
+| 114 | Reef Eel | Bestia | 1 water, 2 any | 3 / 2 | Stride (water). |
+| 115 | Coral Sentinel | Bestia | 1 water, 2 any | 1 / 6 | Skyguard. Rooted. |
+| 116 | Brine Serpent | Bestia | 1 water, 3 any | 4 / 4 | Stride (water). |
+| 117 | Glacier Tortoise | Bestia | 1 water, 3 any | 2 / 7 |  |
+| 118 | Fog Stalker | Bestia | 1 water, 2 any | 3 / 2 | Ambush. Veiled. |
+| 119 | Kelp Lurker | Bestia | 1 water, 2 any | 2 / 4 | Immune to fire. |
+| 120 | Drowned Sailor | Bestia | 1 water, 1 any | 2 / 1 | Died: The top 2 cards of the enemy deck go to the grave. |
+| 121 | Archive Octopus | Bestia | 1 water, 3 any | 2 / 4 | Played: Draw a card. |
+| 122 | Whirlpool Spirit | Bestia | 1 water, 2 any | 2 / 3 | Exhaust: The top 1 card of a master's deck go to the grave. |
+| 123 | Tidecaller | Bestia | 1 water, 2 any | 1 / 3 | 1 any, Exhaust: Foresee 1. |
+| 124 | Spring Nymph | Bestia | 1 water, 1 any | 1 / 2 | Exhaust: Add 1 water mana. |
+| 125 | Thawing Giant | Bestia | 1 water, 2 any | 5 / 5 | Dawn: Pay 1 water, or: Bury this card. |
+| 126 | Abyssal Kraken | Bestia | 2 water, 5 any | 7 / 8 | Daunting 2. |
+| 127 | Storm Whale | Bestia | 2 water, 4 any | 6 / 7 |  |
+| 128 | Mirror Carp | Bestia | 1 water, 2 any | 2 / 2 | Warded. Played: Exhaust an enemy Bestia. |
+| 129 | Silt Elemental | Bestia | 1 water, 3 any | 3 / 5 | 1 water, 1 any: Regrow this card. |
+| 130 | Counterwave | Quick | 1 water, 2 any |  | Dispel a spell on the chain. Draw a card. |
+| 131 | Deep Insight | Ritual | X, 1 water |  | Draw X cards. |
+| 132 | Omen of Tides | Ritual | 1 water |  | Foresee 3. |
+| 133 | Ponder the Deep | Quick | 1 water, 1 any |  | Draw a card. Foresee 2. |
+| 134 | Wearing Tide | Ritual | 1 water, 1 any |  | The top 4 cards of a master's deck go to the grave. |
+| 135 | Undertow | Quick | 1 water, 1 any |  | Exhaust a Bestia. Draw a card. |
+| 136 | Pulled Under | Ritual | 2 water, 2 any |  | Bury a Bestia. |
+| 137 | Numbing Cold | Quick | 1 water |  | Give a Bestia -3/+0 this turn. |
+| 138 | Rising Tide | Sigil | 1 water, 2 any |  | Your Bestias have Stride (water). |
+| 139 | Mind Fog | Sigil | 1 water, 1 any |  | 1 any, Exhaust: The top 1 card of the enemy deck go to the grave. |
+| 140 | Winter's Hold | Sigil | 2 water, 2 any |  | Enemy Bestias get -1/+0. Dawn: Pay 1 water, or: Bury this card. |
 
 ### Earth
 
@@ -370,6 +427,40 @@ mana of any element.
 | 34 | Rootsurge | Quick | 1 earth |  | Give a Bestia +3/+3 this turn. |
 | 60 | Turning Season | Ritual | 1 earth |  | Shuffle your grave into your deck. Draw a card. |
 | 66 | Deep Roots | Sigil | 1 earth, 1 any |  | Your Bestias get +0/+1. |
+| 141 | Acorn Scout | Bestia | 1 earth | 1 / 2 |  |
+| 142 | Thornling | Bestia | 1 earth | 1 / 1 | Venom. |
+| 143 | Moss Toad | Bestia | 1 earth, 1 any | 1 / 3 | Exhaust: Add 1 earth mana. |
+| 144 | Root Weaver | Bestia | 1 earth, 1 any | 2 / 2 | Skyguard. |
+| 145 | Web Spinner | Bestia | 1 earth, 2 any | 1 / 4 | Skyguard. Venom. |
+| 146 | Bramble Boar | Bestia | 1 earth, 2 any | 3 / 3 | Overrun. |
+| 147 | Timber Wolf | Bestia | 1 earth, 1 any | 2 / 2 | Pack. |
+| 148 | Alpha Wolf | Bestia | 1 earth, 3 any | 4 / 4 | Pack. |
+| 149 | Stonehide Rhino | Bestia | 1 earth, 3 any | 4 / 4 | Overrun. |
+| 150 | Elder Treant | Bestia | 1 earth, 4 any | 4 / 7 | Skyguard. |
+| 151 | Grove Troll | Bestia | 1 earth, 2 any | 3 / 2 | 1 earth: Regrow this card. |
+| 152 | Cave Bear | Bestia | 1 earth, 3 any | 5 / 4 |  |
+| 153 | Burrowing Mole | Bestia | 1 earth, 1 any | 2 / 1 | Stride (earth). |
+| 154 | Canopy Prowler | Bestia | 1 earth, 2 any | 3 / 2 | Ambush. |
+| 155 | Ironbark Guardian | Bestia | 1 earth, 2 any | 1 / 6 | Rooted. |
+| 156 | Lichen Elk | Bestia | 1 earth, 2 any | 2 / 3 | Warded. |
+| 157 | Seedbearer | Bestia | 1 earth, 1 any | 1 / 2 | Died: Draw a card. |
+| 158 | Quake Mammoth | Bestia | 2 earth, 4 any | 7 / 6 | Overrun. |
+| 159 | World Serpent | Bestia | 2 earth, 6 any | 8 / 9 | Daunting 2. |
+| 160 | Sporeback | Bestia | 1 earth, 3 any | 3 / 4 | Died: Gain 3 health. |
+| 161 | Hungering Hydra | Bestia | 1 earth, 2 any | 4 / 5 | Overrun. Dawn: Pay 1 earth, or: 2 damage to you. |
+| 162 | Granite Golem | Bestia | 1 earth, 4 any | 3 / 6 | Unbreakable. |
+| 163 | Herd Leader | Bestia | 1 earth, 3 any | 3 / 3 | Played: Give a Bestia of yours +2/+2 this turn. |
+| 164 | Sapling Shepherd | Bestia | 1 earth, 1 any | 1 / 3 | 1 earth, Exhaust: Give a Bestia +1/+1 this turn. |
+| 165 | Second Skin | Quick | 1 earth |  | Regrow a Bestia. |
+| 166 | Overgrowth Surge | Quick | 1 earth, 1 any |  | Give a Bestia +4/+4 this turn. |
+| 167 | Wild Harvest | Ritual | 1 earth, 1 any |  | Add 3 earth mana. |
+| 168 | Avalanche | Ritual | X, 1 earth, 1 any |  | X damage to an enemy Bestia. |
+| 169 | Snare Roots | Quick | 1 earth |  | Exhaust an enemy Bestia. |
+| 170 | Mauling | Ritual | 1 earth, 2 any |  | 4 damage to an enemy Bestia. |
+| 171 | Thick Hides | Sigil | 2 earth, 2 any |  | Your Bestias get +1/+1. |
+| 172 | Tangled Canopy | Sigil | 1 earth, 1 any |  | Your Bestias have Skyguard. |
+| 173 | Pack Instinct | Sigil | 1 earth, 1 any |  | Your Bestias have Pack. |
+| 174 | Fertile Soil | Sigil | 1 earth, 1 any |  | Exhaust: Add 1 earth mana. |
 
 ### Fire
 
@@ -387,6 +478,40 @@ mana of any element.
 | 15 | Eruption | Ritual | 1 fire, 2 any |  | 5 damage to any target. |
 | 67 | Kindled Fury | Sigil | 1 fire, 1 any |  | Your Bestias have Eager. |
 | 71 | Emberspitter | Bestia | 1 fire, 1 any | 1 / 2 | Exhaust: 1 damage to any target. |
+| 74 | Ashling | Bestia | 1 fire | 2 / 1 |  |
+| 75 | Coalback Beetle | Bestia | 1 fire, 1 any | 2 / 3 |  |
+| 76 | Blaze Hound | Bestia | 1 fire, 1 any | 3 / 1 | Eager. |
+| 77 | Lava Hopper | Bestia | 1 fire, 1 any | 2 / 2 | Stride (earth). |
+| 78 | Scorch Lizard | Bestia | 1 fire, 2 any | 3 / 3 | Immune to fire. |
+| 79 | Emberwing Bat | Bestia | 1 fire, 2 any | 2 / 2 | Soaring. Eager. |
+| 80 | Furnace Golem | Bestia | 1 fire, 3 any | 4 / 5 |  |
+| 81 | Kiln Guardian | Bestia | 1 fire, 1 any | 1 / 5 | Rooted. |
+| 82 | Flarecat | Bestia | 1 fire, 2 any | 3 / 2 | Pounce. Ambush. |
+| 83 | Pyre Jackal | Bestia | 1 fire, 1 any | 2 / 1 | Pack. |
+| 84 | Cinder Wolf | Bestia | 1 fire, 2 any | 3 / 2 | Eager. Pack. |
+| 85 | Slag Brute | Bestia | 1 fire, 3 any | 5 / 3 | Daunting 2. |
+| 86 | Molten Ram | Bestia | 1 fire, 3 any | 4 / 3 | Overrun. Eager. |
+| 87 | Smoke Djinn | Bestia | 1 fire, 3 any | 3 / 3 | Soaring. Veiled. |
+| 88 | Volcano Drake | Bestia | 2 fire, 3 any | 5 / 4 | Soaring. |
+| 89 | Inferno Wurm | Bestia | 2 fire, 5 any | 8 / 6 | Overrun. |
+| 90 | Wildfire Spirit | Bestia | 1 fire, 2 any | 5 / 2 | Eager. Dawn: Pay 1 fire, or: 2 damage to you. |
+| 91 | Bonfire Dancer | Bestia | 1 fire, 1 any | 1 / 2 | 1 fire: Give this card +1/+0 this turn. |
+| 92 | Powder Imp | Bestia | 1 fire | 1 / 1 | Sacrifice: 2 damage to any target. |
+| 93 | Fuse Beetle | Bestia | 1 fire, 1 any | 2 / 1 | Died: 2 damage to the enemy master. |
+| 94 | Flamecaller | Bestia | 1 fire, 2 any | 2 / 2 | Played: 2 damage to any target. |
+| 95 | Hearth Sprite | Bestia | 1 fire, 1 any | 1 / 2 | Exhaust: Add 1 fire mana. |
+| 96 | Phoenix Chick | Bestia | 1 fire, 1 any | 1 / 1 | Soaring. 1 fire: Regrow this card. |
+| 97 | Obsidian Colossus | Bestia | 2 fire, 4 any | 5 / 6 | Unbreakable. |
+| 98 | Stray Spark | Quick | 1 fire |  | 1 damage to any target. Draw a card. |
+| 99 | Flame Lash | Quick | 1 fire, 1 any |  | 3 damage to any target. |
+| 100 | Rain of Cinders | Ritual | X, 1 fire |  | X damage to any target. |
+| 101 | Meteor Shower | Ritual | 2 fire, 3 any |  | 4 damage to an enemy Bestia. 4 damage to the enemy master. |
+| 102 | Battle Fury | Quick | 1 fire |  | Give a Bestia +3/+0 this turn. |
+| 103 | Melt Down | Ritual | 1 fire, 2 any |  | Destroy a Relic or Sigil. 2 damage to the enemy master. |
+| 104 | Stoke | Ritual | 1 fire |  | Add 3 fire mana. |
+| 105 | Searing Brand | Ritual | 1 fire, 2 any |  | 4 damage to a Bestia. 1 damage to you. |
+| 106 | Stampede Fire | Sigil | 1 fire, 2 any |  | Your Bestias have Overrun. |
+| 107 | Burning Ground | Sigil | 2 fire, 1 any |  | 1 fire, Exhaust: 1 damage to the enemy master. Dawn: Pay 1 any, or: Bury this card. |
 
 ### Wind
 
@@ -403,6 +528,41 @@ mana of any element.
 | 42 | Sudden Gust | Quick | 1 wind |  | Exhaust a Bestia. |
 | 43 | Tailwind | Quick | 1 wind |  | Give a Bestia +2/+0 this turn. Draw a card. |
 | 68 | High Winds | Sigil | 2 wind, 2 any |  | Your Bestias have Soaring. |
+| 175 | Dust Mote | Bestia | 1 wind | 1 / 1 | Ambush. |
+| 176 | Kite Lizard | Bestia | 1 wind, 1 any | 2 / 1 | Soaring. |
+| 177 | Sparrow Flock | Bestia | 1 wind, 1 any | 1 / 2 | Soaring. Pack. |
+| 178 | Cliff Goat | Bestia | 1 wind, 1 any | 2 / 3 |  |
+| 179 | Gale Fox | Bestia | 1 wind, 1 any | 2 / 2 | Eager. |
+| 180 | Cloud Ray | Bestia | 1 wind, 3 any | 3 / 4 | Soaring. |
+| 181 | Zephyr Hawk | Bestia | 1 wind, 2 any | 3 / 1 | Soaring. Pounce. |
+| 182 | Thunder Ram | Bestia | 1 wind, 2 any | 3 / 3 | Pounce. |
+| 183 | Sky Whale | Bestia | 2 wind, 4 any | 5 / 7 | Soaring. |
+| 184 | Tempest Dragon | Bestia | 2 wind, 5 any | 7 / 6 | Soaring. Overrun. |
+| 185 | Wind Dancer | Bestia | 1 wind, 2 any | 2 / 2 | Soaring. Veiled. |
+| 186 | Squall Owl | Bestia | 1 wind, 2 any | 2 / 2 | Soaring. Ambush. |
+| 187 | Echo Bat | Bestia | 1 wind, 1 any | 1 / 1 | Soaring. Played: Foresee 1. |
+| 188 | Weather Seer | Bestia | 1 wind, 1 any | 1 / 2 | Exhaust: Foresee 1. |
+| 189 | Stormcrow | Bestia | 1 wind, 2 any | 2 / 1 | Soaring. Died: Draw a card. |
+| 190 | Spark Mantis | Bestia | 1 wind, 2 any | 2 / 3 | Pounce. Ambush. |
+| 191 | Peak Griffin | Bestia | 1 wind, 3 any | 4 / 3 | Soaring. Watchful. |
+| 192 | Nimbus Guardian | Bestia | 1 wind, 2 any | 1 / 5 | Soaring. Rooted. |
+| 193 | Windrider Nomad | Bestia | 1 wind, 2 any | 2 / 3 | Skyguard. Watchful. |
+| 194 | Jetstream Swift | Bestia | 1 wind, 2 any | 3 / 1 | Soaring. Eager. |
+| 195 | Dune Runner | Bestia | 1 wind, 1 any | 2 / 1 | Stride (wind). |
+| 196 | Hurricane Elemental | Bestia | 1 wind, 3 any | 5 / 5 | Soaring. Dawn: Pay 1 wind, or: Bury this card. |
+| 197 | Aether Moth | Bestia | 1 wind, 1 any | 0 / 2 | Soaring. Exhaust: Add 1 wind mana. |
+| 198 | Thunderbird | Bestia | 2 wind, 3 any | 5 / 4 | Soaring. Eager. |
+| 199 | Mistral Stag | Bestia | 1 wind, 3 any | 4 / 4 | Warded. |
+| 200 | Sandstorm Djinn | Bestia | 1 wind, 4 any | 4 / 5 | Soaring. Immune to earth. |
+| 201 | Thunderclap | Quick | 1 wind, 1 any |  | 2 damage to any target. Foresee 1. |
+| 202 | Scattering Gale | Ritual | X, 1 wind |  | The top X cards of a master's deck go to the grave. |
+| 203 | Read the Winds | Ritual | 1 wind |  | Foresee 4. |
+| 204 | Whirlwind | Ritual | 1 wind, 2 any |  | Destroy a Relic or Sigil. Draw a card. |
+| 205 | Swept Away | Quick | 1 wind, 2 any |  | Dispel a spell on the chain. |
+| 206 | Storm Front | Ritual | 1 wind, 3 any |  | 2 damage to the enemy master. Draw 2 cards. |
+| 207 | Cyclone | Ritual | 2 wind, 2 any |  | Banish a Bestia. |
+| 208 | Eye of the Storm | Sigil | 1 wind, 2 any |  | Your Bestias have Warded. |
+| 209 | Sky Lanterns | Sigil | 1 wind, 1 any |  | 1 any, Exhaust: Foresee 2. |
 
 ### Holy
 
@@ -419,6 +579,41 @@ mana of any element.
 | 51 | Sunlance | Quick | 1 holy, 1 any |  | 3 damage to a Bestia. |
 | 69 | Sacred Ground | Sigil | 1 holy, 1 any |  | Your Bestias have Watchful. |
 | 73 | Shrine Tender | Bestia | 1 holy, 1 any | 1 / 2 | Exhaust: Gain 1 health. |
+| 210 | Candle Mouse | Bestia | 1 holy | 1 / 1 | Warded. |
+| 211 | Dawn Lark | Bestia | 1 holy, 1 any | 1 / 1 | Soaring. Leech. |
+| 212 | Chapel Hound | Bestia | 1 holy, 1 any | 2 / 2 | Pack. |
+| 213 | Lantern Bearer | Bestia | 1 holy, 1 any | 1 / 3 | Immune to shadow. |
+| 214 | Oathbound Squire | Bestia | 1 holy, 1 any | 2 / 2 | Pounce. |
+| 215 | White Stag | Bestia | 1 holy, 2 any | 3 / 3 | Warded. |
+| 216 | Temple Lion | Bestia | 1 holy, 2 any | 3 / 3 | Watchful. |
+| 217 | Radiant Pegasus | Bestia | 1 holy, 2 any | 2 / 3 | Soaring. Watchful. |
+| 218 | Shield Maiden | Bestia | 1 holy, 2 any | 2 / 4 | Watchful. |
+| 219 | Sun Priest | Bestia | 1 holy, 2 any | 1 / 3 | Exhaust: Gain 2 health. |
+| 220 | Mercy Angel | Bestia | 1 holy, 3 any | 3 / 4 | Soaring. Leech. |
+| 221 | Stone Saint | Bestia | 1 holy, 2 any | 0 / 6 | Rooted. Unbreakable. |
+| 222 | Blessed Unicorn | Bestia | 1 holy, 3 any | 3 / 4 | Immune to shadow. Played: Gain 3 health. |
+| 223 | Dawnblade Knight | Bestia | 1 holy, 3 any | 4 / 3 | Pounce. Watchful. |
+| 224 | Reliquary Guard | Bestia | 1 holy, 1 any | 1 / 4 | Rooted. |
+| 225 | Pilgrim | Bestia | 1 holy | 1 / 1 | Played: Gain 2 health. |
+| 226 | Halo Wisp | Bestia | 1 holy, 1 any | 1 / 1 | Exhaust: Add 1 holy mana. |
+| 227 | Archon of Dawn | Bestia | 2 holy, 4 any | 5 / 5 | Soaring. Watchful. |
+| 228 | Seraph of Judgment | Bestia | 2 holy, 6 any | 4 / 5 | Soaring. Played: Banish an enemy Bestia. |
+| 229 | Eternal Sentinel | Bestia | 1 holy, 4 any | 4 / 5 | Unbreakable. |
+| 230 | Martyr | Bestia | 1 holy, 1 any | 2 / 1 | Sacrifice: Gain 4 health. |
+| 231 | Guardian Spirit | Bestia | 1 holy, 2 any | 2 / 2 | Ambush. Played: Regrow a Bestia of yours. |
+| 232 | Sunscale Wyrm | Bestia | 2 holy, 3 any | 5 / 5 | Leech. |
+| 233 | Choir of Three | Bestia | 1 holy, 3 any | 3 / 3 | Watchful. Pack. |
+| 234 | Final Rest | Ritual | 2 holy, 2 any |  | Banish a Bestia. |
+| 235 | Guardian's Vow | Quick | 1 holy, 1 any |  | Give a Bestia +1/+3 this turn. Gain 2 health. |
+| 236 | Rite of Renewal | Ritual | X, 1 holy |  | Gain X health. Draw a card. |
+| 237 | Cleansing Light | Ritual | 1 holy, 1 any |  | Destroy a Relic or Sigil. Gain 3 health. |
+| 238 | Judgment Ray | Ritual | 1 holy, 2 any |  | 5 damage to a Bestia. |
+| 239 | Stand Firm | Quick | 1 holy |  | Give a Bestia of yours +0/+2 this turn. Draw a card. |
+| 240 | Dawn Chorus | Ritual | 1 holy, 2 any |  | Gain 3 health. Draw 2 cards. |
+| 241 | Blinding Light | Quick | 1 holy |  | Exhaust an enemy Bestia. |
+| 242 | Aura of Mercy | Sigil | 1 holy, 1 any |  | Your Bestias have Leech. |
+| 243 | Light Eternal | Sigil | 2 holy, 2 any |  | Your Bestias have Immune to shadow. |
+| 244 | Tithe | Sigil | 1 holy, 1 any |  | 1 holy, 1 any, Exhaust: Draw a card. Dawn: Pay 1 any, or: Bury this card. |
 
 ### Shadow
 
@@ -434,6 +629,42 @@ mana of any element.
 | 58 | Wither | Quick | 1 shadow |  | Give a Bestia -2/-2 this turn. |
 | 59 | Dark Bargain | Ritual | 1 shadow |  | Draw 2 cards. 2 damage to you. |
 | 70 | Creeping Dread | Sigil | 2 shadow, 2 any |  | Enemy Bestias get -1/-1. |
+| 245 | Grave Rat | Bestia | 1 shadow | 1 / 1 | Died: The top 1 card of the enemy deck go to the grave. |
+| 246 | Bog Viper | Bestia | 1 shadow | 1 / 1 | Venom. |
+| 247 | Bloodfly | Bestia | 1 shadow | 1 / 1 | Leech. |
+| 248 | Crypt Spider | Bestia | 1 shadow, 1 any | 1 / 3 | Skyguard. Venom. |
+| 249 | Ghoul | Bestia | 1 shadow, 1 any | 2 / 2 | 1 shadow: Regrow this card. |
+| 250 | Night Bat | Bestia | 1 shadow, 1 any | 2 / 1 | Soaring. |
+| 251 | Vampire Thrall | Bestia | 1 shadow, 2 any | 3 / 2 | Leech. |
+| 252 | Shade | Bestia | 1 shadow, 2 any | 2 / 2 | Veiled. Daunting 2. |
+| 253 | Marsh Lurker | Bestia | 1 shadow, 2 any | 3 / 2 | Stride (shadow). |
+| 254 | Bone Hound | Bestia | 1 shadow, 1 any | 2 / 2 | Pack. |
+| 255 | Plague Bearer | Bestia | 1 shadow, 2 any | 2 / 3 | Venom. |
+| 256 | Carrion Crow | Bestia | 1 shadow, 2 any | 2 / 2 | Soaring. Died: 1 damage to the enemy master. |
+| 257 | Cultist | Bestia | 1 shadow | 1 / 1 | 1 shadow, Sacrifice: Draw a card. |
+| 258 | Soul Collector | Bestia | 1 shadow, 4 any | 3 / 4 | Played: Bury an enemy Bestia. |
+| 259 | Pit Demon | Bestia | 2 shadow, 3 any | 6 / 6 | Soaring. Dawn: Pay 1 shadow, or: 3 damage to you. |
+| 260 | Lord of Dusk | Bestia | 2 shadow, 4 any | 5 / 5 | Soaring. Leech. |
+| 261 | Nightmare | Bestia | 1 shadow, 3 any | 4 / 3 | Eager. Daunting 2. |
+| 262 | Wight | Bestia | 1 shadow, 3 any | 4 / 4 | Immune to holy. |
+| 263 | Abyss Horror | Bestia | 2 shadow, 5 any | 8 / 7 | Daunting 3. |
+| 264 | Skeleton Guard | Bestia | 1 shadow, 1 any | 1 / 2 | 1 any: Regrow this card. |
+| 265 | Mind Leech | Bestia | 1 shadow, 2 any | 2 / 2 | Played: The top 3 cards of the enemy deck go to the grave. |
+| 266 | Assassin Moth | Bestia | 1 shadow, 2 any | 1 / 1 | Soaring. Ambush. Venom. |
+| 267 | Tomb Sentinel | Bestia | 1 shadow, 2 any | 2 / 5 | Rooted. |
+| 268 | Bloodbound Brute | Bestia | 1 shadow, 1 any | 4 / 3 | Dawn: Pay 1 shadow, or: 1 damage to you. |
+| 269 | Dark Acolyte | Bestia | 1 shadow, 1 any | 1 / 2 | Exhaust: Add 1 shadow mana. |
+| 270 | Deathless Knight | Bestia | 2 shadow, 2 any | 4 / 3 | Unbreakable. |
+| 271 | Whisper Wraith | Bestia | 1 shadow, 3 any | 3 / 4 | Leech. Veiled. |
+| 272 | Siphon | Ritual | X, 1 shadow |  | X damage to the enemy master. Gain X health. |
+| 273 | Unmake | Ritual | 1 shadow, 2 any |  | Bury a Bestia. |
+| 274 | Mind Rot | Ritual | 1 shadow, 2 any |  | The top 3 cards of the enemy deck go to the grave. 2 damage to the enemy master. |
+| 275 | Sapping Curse | Quick | 1 shadow, 1 any |  | Give a Bestia -4/+0 this turn. Draw a card. |
+| 276 | Play Dead | Quick | 1 shadow |  | Regrow a Bestia of yours. |
+| 277 | Dark Offering | Ritual | 1 shadow |  | Add 3 shadow mana. |
+| 278 | Tainted Fangs | Sigil | 2 shadow, 2 any |  | Your Bestias have Venom. |
+| 279 | Fearful Night | Sigil | 1 shadow, 2 any |  | Your Bestias have Daunting 2. |
+| 280 | Open Graves | Sigil | 1 shadow, 1 any |  | 1 shadow, Exhaust: Regrow a Bestia of yours. |
 
 <!-- cards:end -->
 
