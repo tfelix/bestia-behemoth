@@ -1,6 +1,6 @@
 package net.bestia.zone.ground.fire
 
-import net.bestia.zone.cluster.CellStore
+import net.bestia.zone.geometry.CellStore
 import net.bestia.zone.geometry.CellSet
 import net.bestia.zone.cluster.OwnedCells
 import net.bestia.zone.ground.ColumnKey

@@ -1,6 +1,6 @@
 package net.bestia.zone.spellbinding
 
-import net.bestia.zone.cluster.CellStore
+import net.bestia.zone.geometry.CellStore
 import net.bestia.zone.cluster.OwnedCells
 import net.bestia.zone.geometry.CellSet
 import org.springframework.stereotype.Component
