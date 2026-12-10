@@ -19,7 +19,7 @@ attack-power: 1
 weight: 15
 health: 834
 mana: 239
-experience: 178
+experience: 177
 attributes: { strength: 4, intelligence: 61, vitality: 16, dexterity: 12, willpower: 41, agility: 16 }
 learnset:
   - { skill: growl, level: 6 }

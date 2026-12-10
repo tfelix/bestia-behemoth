@@ -18,7 +18,7 @@ attack-power: 0.76
 weight: 250
 health: 1886
 mana: 202
-experience: 363
+experience: 356
 attributes: { strength: 50, intelligence: 12, vitality: 58, dexterity: 20, willpower: 19, agility: 39 }
 learnset:
   - { skill: tackle, level: 1 }
