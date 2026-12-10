@@ -194,6 +194,22 @@ class ZoneEngineTest {
   }
 
   @Test
+  fun `evicting a watched entity sends no vanish, it lives on in another node's world`() {
+    val entity = world.createEntity { id ->
+      add(id, Position.fromVec3(Vec3L(1, 2, 0)))
+      add(id, EntityVisual(VisualKind.ITEM, 1L))
+    }
+    watched(entity)
+    zoneEngine.tickOnce(0.05f)
+    clearMocks(outMessageProcessor, answers = false)
+
+    world.evict(entity)
+    zoneEngine.tickOnce(0.05f)
+
+    verify(exactly = 0) { outMessageProcessor.sendToPlayer(any<Long>(), any<SMSG>()) }
+  }
+
+  @Test
   fun `destroying an entity with no synced component sends no vanish`() {
     // Position is itself Dirtyable (always PublicInRange), so giving the entity one would defeat the
     // point of this test - it must have no Dirtyable component at all.

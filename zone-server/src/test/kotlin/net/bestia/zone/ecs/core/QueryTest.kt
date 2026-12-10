@@ -39,6 +39,24 @@ class QueryTest {
   }
 
   @Test
+  fun `without leaves out every entity that has one of the excluded components`() {
+    val world = testWorld()
+    val plain = world.createEntity { id -> add(id, QPosition()) }
+    world.createEntity { id ->
+      add(id, QPosition())
+      add(id, QFlag())
+    }
+    world.createEntity { id ->
+      add(id, QPosition())
+      add(id, QHealth())
+    }
+
+    val visited = world.query(QPosition::class).without(QFlag::class, QHealth::class).map { id -> id }
+
+    assertEquals(listOf(plain), visited)
+  }
+
+  @Test
   fun `Row get for a type outside the query throws`() {
     val world = testWorld()
     val e = world.createEntity { }

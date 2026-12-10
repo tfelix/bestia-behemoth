@@ -41,7 +41,7 @@ class MapPoiBootRunner(
       wardFields.onStoneRaised(id, position.x * metres, position.y * metres)
     }
 
-    world.onDestroy(index::onWardStoneDestroyed)
-    world.onDestroy(wardFields::onEntityDestroyed)
+    world.onDeparture { id, _ -> index.onWardStoneDestroyed(id) }
+    world.onDeparture { id, _ -> wardFields.onEntityDestroyed(id) }
   }
 }
