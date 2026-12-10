@@ -53,4 +53,5 @@ armor-types: [CLOTH, LIGHT]
 loot:
   - { item: feather, chance: 3500 }
   - { item: raw_meat, chance: 1500 }
+  - { item: multipurpose_egg, chance: 1200 }
   - { item: hookbeak_card, chance: 1 }

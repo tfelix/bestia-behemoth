@@ -31,3 +31,4 @@ loot:
   - { item: feather, chance: 10000 }
   - { item: storm_feather, chance: 5000 }
   - { item: mana_crystal, chance: 3000 }
+  - { item: multipurpose_egg, chance: 1000 }

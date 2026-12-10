@@ -63,6 +63,8 @@ class DiscoverableContentTest {
       "BASIC_POISON_FROM_PUFFER_TOXIN", "SQUID_INK", "MINNOW_BAIT", "CHUM_BALL", "GLOWGRUB_LURE", "SALVAGE_OLD_BOOT",
       "SALVAGE_DRIFTWOOD", "SALVAGE_TANGLED_NET", "GLIMMERFIN_FRITTERS", "INKHORN_CALAMARI", "SWORDFISH_STEAK",
       "STORMGRILLED_RAY_WING",
+      // The egg meals.
+      "MUSHROOM_OMELETTE", "EGG_FRIED_RICE", "BUTTER_EGG_QUICHE",
       // Mana crystals and what the Scribe writes on.
       "BLACKSTAR_CRYSTAL", "BLANK_SPELL_SCROLL",
       // Manaflow Expert's parts and runes, and the traps built around its cores.
