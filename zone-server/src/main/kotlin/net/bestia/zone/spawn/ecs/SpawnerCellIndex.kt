@@ -55,6 +55,14 @@ class SpawnerCellIndex {
     buckets.getOrPut(keyOf(position.x, position.y)) { mutableListOf() }.add(id)
   }
 
+  /** For a den that left this world. A den that was never added is no error. */
+  fun remove(id: EntityId, position: Vec3L) {
+    val key = keyOf(position.x, position.y)
+    val bucket = buckets[key] ?: return
+    bucket.remove(id)
+    if (bucket.isEmpty()) buckets.remove(key)
+  }
+
   /**
    * Appends every den in the 3x3 cells around [center] into [into].
    *
