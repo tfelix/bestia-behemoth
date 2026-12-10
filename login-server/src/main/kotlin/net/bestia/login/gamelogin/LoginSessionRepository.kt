@@ -27,14 +27,17 @@ interface LoginSessionRepository : JpaRepository<LoginSession, String> {
   @Modifying
   @Query(
     "UPDATE LoginSession s SET s.status = net.bestia.login.gamelogin.LoginSessionStatus.AUTHENTICATED, " +
-      "s.accountId = :accountId, s.authenticatedAt = :now " +
+      "s.accountId = :accountId, s.credentialId = :credentialId, s.authenticatedAt = :now, " +
+      "s.expiresAt = :expiresAt " +
       "WHERE s.idHash = :idHash AND s.status = net.bestia.login.gamelogin.LoginSessionStatus.PENDING " +
       "AND s.expiresAt > :now"
   )
   fun authenticate(
     @Param("idHash") idHash: String,
     @Param("accountId") accountId: Long,
-    @Param("now") now: LocalDateTime
+    @Param("credentialId") credentialId: Long,
+    @Param("now") now: LocalDateTime,
+    @Param("expiresAt") expiresAt: LocalDateTime
   ): Int
 
   /** Moves a session one step forward, and only from [from]; answers how many rows moved. */

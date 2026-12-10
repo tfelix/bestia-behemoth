@@ -58,6 +58,7 @@ class LoginSessionService(
         clientState = clientState,
         expiresAt = LocalDateTime.now().plusSeconds(config.sessionTtlSeconds),
         client = client,
+        intent = intent,
       )
     )
 
@@ -97,8 +98,15 @@ class LoginSessionService(
    * consumed session nor rebind an authenticated one to another account.
    */
   @Transactional
-  fun markAuthenticated(session: LoginSession, accountId: Long) {
-    if (sessions.authenticate(session.idHash, accountId, LocalDateTime.now()) != 1) {
+  fun markAuthenticated(session: LoginSession, accountId: Long, credentialId: Long) {
+    val now = LocalDateTime.now()
+    // The security page is read and used after the sign-in, so it gets its own lifetime from that moment.
+    val expiresAt = when (session.intent) {
+      LoginIntent.MANAGE -> now.plusSeconds(config.manageSessionSeconds)
+      LoginIntent.LOGIN, LoginIntent.REGISTER -> session.expiresAt
+    }
+
+    if (sessions.authenticate(session.idHash, accountId, credentialId, now, expiresAt) != 1) {
       throw GameLoginException(GameLoginReason.SESSION_STATE, "login session is ${session.status}, not PENDING")
     }
   }

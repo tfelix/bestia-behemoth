@@ -18,8 +18,10 @@ import net.bestia.login.account.AccountRepository
 import net.bestia.login.account.DisplayNames
 import net.bestia.login.account.loginmethod.WebAuthnCredential
 import net.bestia.login.account.loginmethod.WebAuthnCredentialRepository
-import net.bestia.login.gamelogin.GameLoginConfig
+import net.bestia.login.account.security.AccountSecurityLog
+import net.bestia.login.account.security.SecurityEventType
 import net.bestia.login.metrics.LoginMetrics
+import net.bestia.login.recovery.PendingRecoveryService
 import net.bestia.login.recovery.RecoveryCodeService
 import net.bestia.login.util.SecureTokens
 import org.springframework.stereotype.Service
@@ -35,8 +37,9 @@ class WebAuthnRegistrationService(
   private val users: WebAuthnUserRepository,
   private val credentials: WebAuthnCredentialRepository,
   private val recoveryCodeService: RecoveryCodeService,
+  private val pendingRecoveries: PendingRecoveryService,
+  private val securityLog: AccountSecurityLog,
   private val webAuthnConfig: WebAuthnConfig,
-  private val gameLoginConfig: GameLoginConfig,
   private val accountConfig: AccountConfig,
   private val metrics: LoginMetrics = LoginMetrics()
 ) {
@@ -72,16 +75,14 @@ class WebAuthnRegistrationService(
   }
 
   /**
-   * Begins adding another passkey or security key to an account that already exists.
-   *
-   * [reissueRecoveryCodes] is set by the recovery path, where the whole point is that the old set
-   * is spent and has to be replaced once the replacement credential verifies.
+   * Begins adding another passkey or security key to an account that already exists, or, with [recovery], the
+   * passkey that replaces all others once the recovery wait is over.
    */
   @Transactional
   fun startCredentialRegistration(
     accountId: Long,
     loginSessionIdHash: String? = null,
-    reissueRecoveryCodes: Boolean = false
+    recovery: Boolean = false
   ): StartedCeremony {
     val account = accounts.findById(accountId).orElseThrow {
       WebAuthnException("No such account")
@@ -94,7 +95,7 @@ class WebAuthnRegistrationService(
     val request = buildRequest(account.displayName ?: FALLBACK_DISPLAY_NAME, user.userHandle)
 
     val ceremonyId = ceremonyStore.startRegistration(
-      type = if (reissueRecoveryCodes) CeremonyType.RECOVERY else CeremonyType.ADD_CREDENTIAL,
+      type = if (recovery) CeremonyType.RECOVERY else CeremonyType.ADD_CREDENTIAL,
       request = request,
       loginSessionIdHash = loginSessionIdHash,
       pendingName = null,
@@ -145,7 +146,6 @@ class WebAuthnRegistrationService(
 
     val account: Account
     val userHandle: ByteArray
-    val recoveryCodes: List<String>
 
     if (pendingName != null) {
       val pendingHandle = ceremony.pendingHandle
@@ -164,7 +164,6 @@ class WebAuthnRegistrationService(
 
       users.save(WebAuthnUser(accountId = account.id, userHandle = pendingHandle))
       userHandle = pendingHandle
-      recoveryCodes = recoveryCodeService.reissue(account.id, gameLoginConfig.recoveryCodeCount)
     } else {
       val accountId = ceremony.accountId
         ?: throw WebAuthnException("Registration ceremony targets neither a new nor an existing account")
@@ -175,11 +174,6 @@ class WebAuthnRegistrationService(
       userHandle = users.findById(accountId).orElseThrow {
         WebAuthnException("Account has no WebAuthn identity")
       }.userHandle
-      recoveryCodes = if (ceremony.reissueRecoveryCodes) {
-        recoveryCodeService.reissue(accountId, gameLoginConfig.recoveryCodeCount)
-      } else {
-        emptyList()
-      }
     }
 
     val stored = credentials.save(
@@ -206,27 +200,47 @@ class WebAuthnRegistrationService(
         "(backupEligible=${stored.backupEligible}, discoverable=${stored.discoverable})"
     }
 
-    metrics.registration(
-      when {
-        pendingName != null -> LoginMetrics.RegistrationKind.ACCOUNT
-        ceremony.ceremonyType == CeremonyType.RECOVERY -> LoginMetrics.RegistrationKind.RECOVERY
-        else -> LoginMetrics.RegistrationKind.ADD_CREDENTIAL
-      }
-    )
+    val kind = when {
+      pendingName != null -> LoginMetrics.RegistrationKind.ACCOUNT
+      ceremony.ceremonyType == CeremonyType.RECOVERY -> LoginMetrics.RegistrationKind.RECOVERY
+      else -> LoginMetrics.RegistrationKind.ADD_CREDENTIAL
+    }
+    metrics.registration(kind)
 
-    // A recovery means the owner lost the old passkeys, and whoever has them now must not keep a way in.
-    if (ceremony.ceremonyType == CeremonyType.RECOVERY) {
-      val removed = credentials.deleteAllByAccountIdAndIdNot(account.id, stored.id)
-      LOG.warn { "Recovery of account ${account.id} removed its $removed other credential(s)" }
+    var usableFrom: LocalDateTime? = null
+    val recoveryCode = when (kind) {
+      LoginMetrics.RegistrationKind.ACCOUNT -> {
+        securityLog.record(account.id, SecurityEventType.ACCOUNT_CREATED, stored.id)
+        issueRecoveryCode(account.id)
+      }
+
+      // The code just spent is gone; whoever recovers needs the next one before they leave the page.
+      LoginMetrics.RegistrationKind.RECOVERY -> {
+        usableFrom = pendingRecoveries.open(account.id, stored.id)
+        issueRecoveryCode(account.id)
+      }
+
+      LoginMetrics.RegistrationKind.ADD_CREDENTIAL -> {
+        securityLog.record(account.id, SecurityEventType.PASSKEY_ADDED, stored.id)
+        null
+      }
     }
 
     return FinishedRegistration(
       accountId = account.id,
       credentialRowId = stored.id,
       userHandle = userHandle,
-      recoveryCodes = recoveryCodes,
+      recoveryCode = recoveryCode,
+      usableFrom = usableFrom,
       loginSessionIdHash = ceremony.loginSessionIdHash
     )
+  }
+
+  private fun issueRecoveryCode(accountId: Long): String {
+    val code = recoveryCodeService.reissue(accountId)
+    securityLog.record(accountId, SecurityEventType.RECOVERY_CODE_ISSUED)
+
+    return code
   }
 
   private fun buildRequest(
@@ -271,8 +285,10 @@ class WebAuthnRegistrationService(
     val accountId: Long,
     val credentialRowId: Long,
     val userHandle: ByteArray,
-    /** Non-empty when this ceremony created the account, or replaced a spent recovery set. */
-    val recoveryCodes: List<String>,
+    /** Set when this ceremony created the account, or replaced a spent recovery code. */
+    val recoveryCode: String?,
+    /** Set for a recovery that waits: the new passkey signs in from then on, and not before. */
+    val usableFrom: LocalDateTime?,
     /** Null for an account-management ceremony, which has no game login waiting on it. */
     val loginSessionIdHash: String?
   )
