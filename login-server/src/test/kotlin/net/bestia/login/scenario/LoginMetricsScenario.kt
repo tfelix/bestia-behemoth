@@ -21,7 +21,7 @@ class LoginMetricsScenario : BasePasskeyScenario() {
     val codeConsumed = watch("login.authcode", "event", "consumed")
     val zone = watch("login.token.issued", "type", "zone")
     val refresh = watch("login.token.issued", "type", "refresh")
-    val companion = watch("login.token.issued", "type", "companion")
+    val webClient = watch("login.token.issued", "type", "web_client")
 
     val authenticator = VirtualAuthenticator()
     val registration = register(authenticator)
@@ -37,7 +37,7 @@ class LoginMetricsScenario : BasePasskeyScenario() {
     assertEquals(2.0, codeConsumed.moved())
     assertEquals(2.0, zone.moved())
     assertEquals(2.0, refresh.moved())
-    assertEquals(0.0, companion.moved(), "a game login must not mint a companion token")
+    assertEquals(0.0, webClient.moved(), "a game login must not mint a web client token")
   }
 
   @Test
@@ -70,11 +70,11 @@ class LoginMetricsScenario : BasePasskeyScenario() {
   }
 
   @Test
-  fun `a companion login is counted as the companion's, and mints no zone token`() {
-    val startOk = watch("login.grant", "client", "companion", "flow", "start", "result", "ok")
+  fun `a web client login is counted as the web client's, and mints no zone token`() {
+    val startOk = watch("login.grant", "client", "web_client", "flow", "start", "result", "ok")
     val gameStart = watch("login.grant", "client", "game", "flow", "start", "result", "ok")
 
-    start(path = "/api/v1/auth/companion/start", redirectUri = COMPANION_REDIRECT)
+    start(path = "/api/v1/auth/web-client/start", redirectUri = WEB_CLIENT_REDIRECT)
 
     assertEquals(1.0, startOk.moved())
     assertEquals(0.0, gameStart.moved())
@@ -203,6 +203,6 @@ class LoginMetricsScenario : BasePasskeyScenario() {
 
   private companion object {
     const val REQUESTS_PER_WINDOW = 20
-    const val COMPANION_REDIRECT = "http://localhost:5173/auth/callback"
+    const val WEB_CLIENT_REDIRECT = "http://localhost:5173/auth/callback"
   }
 }

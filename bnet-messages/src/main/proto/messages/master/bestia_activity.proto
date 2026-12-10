@@ -5,7 +5,7 @@ package bnet;
 option java_package = "net.bestia.bnet.proto";
 option java_outer_classname = "BestiaActivityProto";
 
-// What an owned bestia is doing, for its status line. The same facts the companion app shows.
+// What an owned bestia is doing, for its status line. The same facts the web client shows.
 message BestiaActivity {
   // CRAFTING, MINING, GATHERING, HAULING, BUILDING, FETCHING_FOOD, EATING, HEALING, FIGHTING, RETREATING, SHELTERING,
   // RESTING_AT_HOME, SLEEPING, GUARDING or IDLE.

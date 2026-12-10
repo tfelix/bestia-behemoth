@@ -106,7 +106,7 @@ enum PlaceholderShape { SPHERE, CAPSULE, BOX, CYLINDER, PRISM, TORUS }
 @export var weather_dislikes: String = ""
 
 ## The hand-drawn picture in the Bestia Compendium. Read it through [method get_portrait]. Kept as
-## DB/<bestia_id>_<identifier>.png, the name the companion app finds it by.
+## DB/<bestia_id>_<identifier>.png, the name the web client finds it by.
 @export var portrait: Texture2D
 
 @export_group("Placeholder")

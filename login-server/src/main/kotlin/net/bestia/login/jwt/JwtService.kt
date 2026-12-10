@@ -3,7 +3,7 @@ package net.bestia.login.jwt
 import io.jsonwebtoken.Jwts
 import io.jsonwebtoken.security.Keys
 import net.bestia.account.Role
-import net.bestia.internal.CompanionTokens
+import net.bestia.internal.WebClientTokens
 import net.bestia.login.metrics.LoginMetrics
 import org.springframework.stereotype.Service
 import java.nio.charset.StandardCharsets
@@ -46,33 +46,33 @@ class JwtService(
     return jwt
   }
 
-  /** Lets the companion app call the api-server as [accountId]. Signed with the companion key, not [secretKey]. */
-  fun createCompanionToken(accountId: Long): String {
+  /** Lets the web client call the api-server as [accountId]. Signed with the web client key, not [secretKey]. */
+  fun createWebClientToken(accountId: Long): String {
     val now = Date()
-    metrics.tokenIssued(LoginMetrics.TokenType.COMPANION)
+    metrics.tokenIssued(LoginMetrics.TokenType.WEB_CLIENT)
 
     return Jwts.builder()
       .id(UUID.randomUUID().toString())
       .subject(accountId.toString())
-      .issuer(CompanionTokens.ISSUER)
-      .audience().add(CompanionTokens.AUDIENCE).and()
+      .issuer(WebClientTokens.ISSUER)
+      .audience().add(WebClientTokens.AUDIENCE).and()
       .issuedAt(now)
-      .expiration(Date(now.time + companionTokenMillis))
-      .signWith(companionKey)
+      .expiration(Date(now.time + webClientTokenMillis))
+      .signWith(webClientKey)
       .compact()
   }
 
-  val companionTokenMillis: Long
+  val webClientTokenMillis: Long
     get() {
-      return jwtConfig.companionTokenMinutes * SECONDS_PER_MINUTE * MILLIS_PER_SECOND
+      return jwtConfig.webClientTokenMinutes * SECONDS_PER_MINUTE * MILLIS_PER_SECOND
     }
 
   private val secretKey: SecretKey by lazy {
     Keys.hmacShaKeyFor(jwtConfig.secret.toByteArray(StandardCharsets.UTF_8))
   }
 
-  private val companionKey: SecretKey by lazy {
-    Keys.hmacShaKeyFor(jwtConfig.companionSecret.toByteArray(StandardCharsets.UTF_8))
+  private val webClientKey: SecretKey by lazy {
+    Keys.hmacShaKeyFor(jwtConfig.webClientSecret.toByteArray(StandardCharsets.UTF_8))
   }
 
   private companion object {

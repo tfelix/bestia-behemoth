@@ -15,7 +15,7 @@ import net.bestia.zone.master.bestia.BestiaAiConfigService
  *
  * Ownership is checked against the *session*, not against a client-supplied account id, following the same rule
  * as every other handler that acts on behalf of a player's creature. The new orders reach the client through
- * [OrdersToGame], as a change from the companion app does.
+ * [OrdersToGame], as a change from the web client does.
  */
 @Component
 class SetBestiaAiConfigHandler(

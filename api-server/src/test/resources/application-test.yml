@@ -1,5 +1,5 @@
-companion:
-  jwt-secret: "api-test-companion-secret-long-enough-for-hmac"
+web-client:
+  jwt-secret: "api-test-web-client-secret-long-enough-for-hmac"
   requests-per-minute: 1000
 
 # host and port come from the Valkey container (ApiTestContainers); these are the users of zone-server/valkey/users.acl.

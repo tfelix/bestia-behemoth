@@ -27,7 +27,7 @@ class NotebookServiceTest {
   /** Two notes at most, and only the game may write them - as key bindings would be. */
   private class Notes : NotebookCollection<Note>(
     id = "notes", type = Note::class.java, scope = Scope.ACCOUNT, shape = Shape.KEYED, maxEntries = 2,
-    maxBodyBytes = 64, access = mapOf(Client.GAME to Access.WRITE, Client.COMPANION to Access.READ),
+    maxBodyBytes = 64, access = mapOf(Client.GAME to Access.WRITE, Client.WEB_CLIENT to Access.READ),
   ) {
     override fun validate(value: Note): String? {
       return if (value.text.isBlank()) "blank" else null
@@ -40,7 +40,7 @@ class NotebookServiceTest {
 
   private class Prefs : NotebookCollection<Note>(
     id = "prefs", type = Note::class.java, scope = Scope.MASTER, shape = Shape.SINGLE, maxEntries = 1,
-    maxBodyBytes = 64, access = mapOf(Client.GAME to Access.WRITE, Client.COMPANION to Access.WRITE),
+    maxBodyBytes = 64, access = mapOf(Client.GAME to Access.WRITE, Client.WEB_CLIENT to Access.WRITE),
   )
 
   private val rows = ArrayList<NotebookEntry>()
@@ -91,7 +91,7 @@ class NotebookServiceTest {
     assertEquals(listOf(1L, 2L), published.map { it.revision })
     assertEquals(null, published.first().masterId, "an account collection is no one master's")
 
-    val listed = assertIs<Result.Listed>(service.list(player, Client.COMPANION, "notes"))
+    val listed = assertIs<Result.Listed>(service.list(player, Client.WEB_CLIENT, "notes"))
     assertEquals(2, listed.revision)
     assertEquals(listOf(first.entry.key), listed.entries.map { it.key })
   }
@@ -110,7 +110,7 @@ class NotebookServiceTest {
 
   @Test
   fun `an app writes only what its collection lets it`() {
-    assertEquals(Result.Refused(Refusal.FORBIDDEN), service.put(player, Client.COMPANION, "notes", null, """{"text":"x"}""", null))
+    assertEquals(Result.Refused(Refusal.FORBIDDEN), service.put(player, Client.WEB_CLIENT, "notes", null, """{"text":"x"}""", null))
     assertEquals(Result.Refused(Refusal.UNKNOWN_COLLECTION), service.list(player, Client.GAME, "spells"))
     assertEquals(
       Result.Refused(Refusal.FORBIDDEN),
@@ -138,7 +138,7 @@ class NotebookServiceTest {
 
   @Test
   fun `a single document has one key, and fields it does not hold are dropped`() {
-    val written = assertIs<Result.Written>(service.put(player, Client.COMPANION, "prefs", "anything", """{"text":"x","extra":1}""", null))
+    val written = assertIs<Result.Written>(service.put(player, Client.WEB_CLIENT, "prefs", "anything", """{"text":"x","extra":1}""", null))
 
     assertEquals(NotebookCollection.SINGLE_KEY, written.entry.key)
     assertEquals("""{"text":"x"}""", rows.single().body)

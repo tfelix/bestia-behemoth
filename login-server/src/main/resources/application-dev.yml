@@ -26,8 +26,8 @@ jwt:
   # Public and committed; LoginDeploymentGuard refuses it outside the dev and test profiles. Must equal
   # zone-server's dev `zone.jwt-auth-secret-key`.
   secret: "your-secret-key-here-change-in-production"
-  # Public and committed too, and refused outside dev and test. Must equal api-server's dev companion.jwt-secret.
-  companion-secret: "dev-companion-secret-shared-with-api-server"
+  # Public and committed too, and refused outside dev and test. Must equal api-server's dev web-client.jwt-secret.
+  web-client-secret: "dev-web-client-secret-shared-with-api-server"
 
 # The Valkey of zone-server/compose.yaml. Public and committed; LoginDeploymentGuard refuses it outside dev and test.
 bus:
@@ -43,7 +43,7 @@ webauthn:
   # The page is on http://localhost:8080 rather than the implicit https://<rp-id>:443.
   allow-origin-port: true
 
-companion-login:
-  # The Vite dev server of companion-app/.
+web-client-login:
+  # The Vite dev server of web-client/.
   redirect-uris:
     - "http://localhost:5173/auth/callback"

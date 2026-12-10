@@ -6,14 +6,14 @@ import java.time.Instant
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * Accounts the login server kicked a short while ago: banned, kicked by a GM, or recovered. Their companion tokens
+ * Accounts the login server kicked a short while ago: banned, kicked by a GM, or recovered. Their web client tokens
  * issued before the kick are refused, though still signed and unexpired. A kick is kept a little longer than a
- * companion token lives, so every token it has to refuse expires before it is forgotten.
+ * web client token lives, so every token it has to refuse expires before it is forgotten.
  *
  * The kick time is the login server's clock, as the token's issue time is, so the two compare on one clock.
  */
 @Component
-class KickedAccounts(properties: CompanionProperties) {
+class KickedAccounts(properties: WebClientProperties) {
 
   val memory: Duration = Duration.ofMinutes(properties.kickMemoryMinutes)
 

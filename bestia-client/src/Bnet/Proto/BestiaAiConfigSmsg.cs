@@ -57,7 +57,7 @@ namespace Bnet {
   /// <summary>
   ///*
   /// The orders now in force for one of the player's bestias: the answer to GetBestiaOrdersCMSG, and sent whenever
-  /// they change, from the game, from the companion app or by a change to the preset it follows.
+  /// they change, from the game, from the web client or by a change to the preset it follows.
   /// </summary>
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class BestiaAiConfigSMSG : pb::IMessage<BestiaAiConfigSMSG>

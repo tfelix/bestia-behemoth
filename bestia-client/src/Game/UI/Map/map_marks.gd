@@ -2,16 +2,16 @@ class_name MapMarks
 extends Node
 
 ## The marks a master has put on their own map, and how they like the map drawn - the hidden service kinds and the
-## grid. Kept in the player's [code]Notebook[/code] on the server, so the companion app shows and edits the same
+## grid. Kept in the player's [code]Notebook[/code] on the server, so the web client shows and edits the same
 ## ones, and a change made there arrives here as it happens.
 ##
 ## Writes are sent, not applied: a mark appears when the server says it was kept, the same way one added in the
-## companion app does.
+## web client does.
 
-## The set changed: added, renamed, removed - here or in the companion app - or loaded for another master.
+## The set changed: added, renamed, removed - here or in the web client - or loaded for another master.
 signal marks_changed()
 
-## The hidden service kinds changed, here, in the companion app, or loaded for another master.
+## The hidden service kinds changed, here, in the web client, or loaded for another master.
 signal hidden_services_changed(kinds: Array[String])
 
 ## Whether the grid is drawn changed.
@@ -140,7 +140,7 @@ func _on_collection_changed(collection: String) -> void:
 		_read_prefs()
 
 
-## Rebuilt field by field: an entry the companion app wrote reaches the drawing code through here, and a malformed
+## Rebuilt field by field: an entry the web client wrote reaches the drawing code through here, and a malformed
 ## one must cost one mark rather than a crash per frame.
 func _read_marks() -> void:
 	_marks = []

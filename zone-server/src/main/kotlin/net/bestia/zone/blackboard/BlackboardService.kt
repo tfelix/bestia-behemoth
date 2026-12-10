@@ -81,7 +81,7 @@ class BlackboardService(
     out.sendToPlayer(visit.accountId, boardFor(visit, quote))
   }
 
-  /** Acts on [request] without answering, for a caller with its own answer, like the companion app. @return the refusal */
+  /** Acts on [request] without answering, for a caller with its own answer, like the web client. @return the refusal */
   fun act(visit: BoardVisit, request: BlackboardRequest): OpError? {
     return when (request) {
       BlackboardRequest.Open -> null

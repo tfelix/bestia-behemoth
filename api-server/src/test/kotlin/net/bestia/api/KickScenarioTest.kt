@@ -32,7 +32,7 @@ import java.util.concurrent.TimeUnit
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 
-/** A kick from the login server, appended as the `login` user, locks the account out of the companion app. */
+/** A kick from the login server, appended as the `login` user, locks the account out of the web client. */
 class KickScenarioTest : ApiScenarioTestBase() {
 
   @Autowired
@@ -85,7 +85,7 @@ class KickScenarioTest : ApiScenarioTestBase() {
         closed.complete(status)
       }
     }
-    val socket = StandardWebSocketClient().execute(handler, "ws://localhost:$port/v1/companion/ws").get(5, TimeUnit.SECONDS)
+    val socket = StandardWebSocketClient().execute(handler, "ws://localhost:$port/v1/web-client/ws").get(5, TimeUnit.SECONDS)
     val hello = mapOf("type" to "auth", "token" to token(82, issuedAt = Instant.now().minusSeconds(10)))
     socket.sendMessage(TextMessage(mapper.writeValueAsString(hello)))
     ready.get(5, TimeUnit.SECONDS)
@@ -101,16 +101,16 @@ class KickScenarioTest : ApiScenarioTestBase() {
 
   private fun status(token: String): Int {
     val headers = HttpHeaders().apply { setBearerAuth(token) }
-    return rest.exchange("/v1/companion/masters", HttpMethod.GET, HttpEntity<Void>(headers), String::class.java).statusCode.value()
+    return rest.exchange("/v1/web-client/masters", HttpMethod.GET, HttpEntity<Void>(headers), String::class.java).statusCode.value()
   }
 
   /** Minted as login-server mints it. */
   private fun token(accountId: Long, issuedAt: Instant): String {
-    val key = Keys.hmacShaKeyFor("api-test-companion-secret-long-enough-for-hmac".toByteArray(StandardCharsets.UTF_8))
+    val key = Keys.hmacShaKeyFor("api-test-web-client-secret-long-enough-for-hmac".toByteArray(StandardCharsets.UTF_8))
     return Jwts.builder()
       .subject(accountId.toString())
       .issuer("login")
-      .audience().add("companion").and()
+      .audience().add("web-client").and()
       .issuedAt(Date.from(issuedAt))
       .expiration(Date(System.currentTimeMillis() + 600_000))
       .signWith(key)

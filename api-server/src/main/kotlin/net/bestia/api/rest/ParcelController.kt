@@ -1,6 +1,6 @@
 package net.bestia.api.rest
 
-import net.bestia.api.auth.CompanionAuthFilter.Companion.ACCOUNT_ID
+import net.bestia.api.auth.WebClientAuthFilter.Companion.ACCOUNT_ID
 import net.bestia.api.bus.ZoneClient
 import net.bestia.bus.contract.ZoneAnswer
 import net.bestia.bus.contract.ZoneQuery
@@ -22,7 +22,7 @@ import org.springframework.web.server.ResponseStatusException
  * bestia, from its own bag. Not cached: a parcel arrives by the clock, and no event clears a cache when it does.
  */
 @RestController
-@RequestMapping("/v1/companion/masters/{masterId}/parcels")
+@RequestMapping("/v1/web-client/masters/{masterId}/parcels")
 class ParcelController(private val zone: ZoneClient) {
 
   /** [item] is the item's identifier, as a bag slot names it; [slotId] names the line to collect alone. */

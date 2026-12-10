@@ -2,7 +2,7 @@ package net.bestia.bus.contract
 
 import com.fasterxml.jackson.annotation.JsonTypeInfo
 
-/** Something that happened in a zone that an account's companion app should hear about. */
+/** Something that happened in a zone that an account's web client should hear about. */
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "type")
 sealed interface ZoneEvent {
   val accountId: Long

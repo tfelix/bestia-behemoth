@@ -20,10 +20,10 @@ Release Please builds the changelog from these prefixes, and CI rejects a pull r
 |---|---|
 | `worldgen/`, a world generation stage or its configuration | `./gradlew :worldgen:test` (about 5 minutes, uses most of the machine; run it on its own) |
 | `bus/` or `api-server/` | `./gradlew :bus:test` / `:api-server:test` (need Docker) |
-| `companion-app/` | `./gradlew companionCheck` (needs Node 22+) |
+| `web-client/` | `./gradlew webClientCheck` (needs Node 22+) |
 
 After changing a REST DTO, regenerate the app's types: run
-`./gradlew :api-server:test --tests net.bestia.api.OpenApiDocumentTest`, then `npm run gen:api` in `companion-app/`.
+`./gradlew :api-server:test --tests net.bestia.api.OpenApiDocumentTest`, then `npm run gen:api` in `web-client/`.
 
 Before handing work over, run the whole suite once; `./gradlew test` includes the full worldgen suite.
 

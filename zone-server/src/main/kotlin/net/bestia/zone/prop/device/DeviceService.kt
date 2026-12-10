@@ -36,7 +36,7 @@ class DeviceService(
     return null
   }
 
-  /** Every finished device [masterId] owns, wherever it stands, as its window would show it. For the companion app. */
+  /** Every finished device [masterId] owns, wherever it stands, as its window would show it. For the web client. */
   fun viewsOf(world: World, masterId: Long): List<Pair<StructureEntry, DeviceView>> =
     structures.all()
       .filter { it.ownerMasterId == masterId && !it.isUnderConstruction }

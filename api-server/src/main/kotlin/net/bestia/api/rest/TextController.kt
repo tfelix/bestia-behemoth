@@ -1,6 +1,6 @@
 package net.bestia.api.rest
 
-import net.bestia.api.auth.CompanionAuthFilter.Companion.ACCOUNT_ID
+import net.bestia.api.auth.WebClientAuthFilter.Companion.ACCOUNT_ID
 import net.bestia.api.bus.ZoneClient
 import net.bestia.api.cache.TextCache
 import net.bestia.api.metrics.ApiRoute
@@ -21,7 +21,7 @@ import java.nio.charset.StandardCharsets
 import java.time.Duration
 
 /**
- * Texts written for the world, for the companion app and the game client. The zone sends only the id of a text;
+ * Texts written for the world, for the web client and the game client. The zone sends only the id of a text;
  * the body comes from here, in the reader's language.
  */
 @RestController
@@ -32,7 +32,7 @@ class TextController(
 ) {
 
   /** `Content-Language` names the language of the body: English while [locale] is not written yet. */
-  @GetMapping("/v1/companion/texts/{textId}/{locale}", produces = [PLAIN_UTF8])
+  @GetMapping("/v1/web-client/texts/{textId}/{locale}", produces = [PLAIN_UTF8])
   fun text(
     @RequestAttribute(ACCOUNT_ID) accountId: Long,
     @PathVariable textId: String,

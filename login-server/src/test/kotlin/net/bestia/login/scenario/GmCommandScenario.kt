@@ -20,7 +20,7 @@ import org.testcontainers.containers.GenericContainer
 import java.time.Duration
 import java.util.concurrent.TimeUnit
 
-/** GMs ban and kick players from the companion app: the api-server sends the command, the login server acts. */
+/** GMs ban and kick players from the web client: the api-server sends the command, the login server acts. */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class GmCommandScenario : BasePasskeyScenario() {
 

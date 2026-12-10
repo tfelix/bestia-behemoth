@@ -1,6 +1,6 @@
 package net.bestia.api.rest
 
-import net.bestia.api.auth.CompanionAuthFilter.Companion.ACCOUNT_ID
+import net.bestia.api.auth.WebClientAuthFilter.Companion.ACCOUNT_ID
 import net.bestia.api.bus.ZoneClient
 import net.bestia.bus.contract.ZoneAnswer
 import net.bestia.bus.contract.ZoneQuery
@@ -15,7 +15,7 @@ class AwayReportController(
   private val zone: ZoneClient,
 ) {
 
-  @GetMapping("/v1/companion/masters/{masterId}/away-report")
+  @GetMapping("/v1/web-client/masters/{masterId}/away-report")
   fun awayReport(@RequestAttribute(ACCOUNT_ID) accountId: Long, @PathVariable masterId: Long): ZoneAnswer.AwayReport {
     return zone.ask(accountId, ZoneQuery.AwayReport(masterId)).answerOrThrow<ZoneAnswer.AwayReport>()
   }

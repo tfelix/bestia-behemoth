@@ -18,7 +18,7 @@ import kotlin.math.hypot
 
 /**
  * A bestia left at an Observation Outpost keeps watch: when a world event begins to stir in range, it sends word to
- * its master, in the diary and through the companion app. It watches as far as Observation Lv3 would, whatever its
+ * its master, in the diary and through the web client. It watches as far as Observation Lv3 would, whatever its
  * master knows, since its master may not be there to ask. Each event is told once per watcher.
  */
 @Component

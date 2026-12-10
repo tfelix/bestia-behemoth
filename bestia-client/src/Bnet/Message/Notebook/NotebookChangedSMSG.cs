@@ -3,7 +3,7 @@ using Godot;
 namespace BestiaBehemothClient.Bnet.Message.Notebook
 {
   /// <summary>
-  /// One notebook entry written or deleted, in this client or in the companion app, and the revision its collection
+  /// One notebook entry written or deleted, in this client or in the web client, and the revision its collection
   /// is now at. <see cref="Json"/> is empty for a deletion.
   /// </summary>
   [GlobalClass]

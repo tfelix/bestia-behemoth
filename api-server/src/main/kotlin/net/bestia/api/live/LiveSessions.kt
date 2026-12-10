@@ -30,10 +30,10 @@ class LiveSessions(private val metrics: LiveMetrics, registry: MeterRegistry) {
 
   init {
     Gauge.builder("api.ws.sessions", byAccount) { accounts -> accounts.values.sumOf { it.size }.toDouble() }
-      .description("Companion sockets open on this instance")
+      .description("Web client sockets open on this instance")
       .register(registry)
     Gauge.builder("api.ws.accounts", byAccount) { it.size.toDouble() }
-      .description("Accounts with at least one companion socket open on this instance")
+      .description("Accounts with at least one web client socket open on this instance")
       .register(registry)
   }
 

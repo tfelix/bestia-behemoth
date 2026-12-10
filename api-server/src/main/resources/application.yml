@@ -38,11 +38,11 @@ spring:
     enabled: true
     locations: classpath:db/migration
 
-companion:
-  # jwt-secret (COMPANION_JWT_SECRET): login-server's `jwt.companion-secret`. No value here on purpose.
+web-client:
+  # jwt-secret (WEB_CLIENT_JWT_SECRET): login-server's `jwt.web-client-secret`. No value here on purpose.
   # How many REST calls one account may make per minute.
   requests-per-minute: 600
-  # How long a kick from the login server refuses the account's older tokens; longer than a companion token lives.
+  # How long a kick from the login server refuses the account's older tokens; longer than a web client token lives.
   kick-memory-minutes: 20
 
 bus:
@@ -76,9 +76,9 @@ bug-reports:
     publish-interval: PT10S
 
 springdoc:
-  paths-to-match: /v1/companion/**
+  paths-to-match: /v1/web-client/**
   api-docs:
-    path: /v1/companion/openapi.json
+    path: /v1/web-client/openapi.json
 
 management:
   endpoints:

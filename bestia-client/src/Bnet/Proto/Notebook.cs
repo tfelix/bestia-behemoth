@@ -1410,7 +1410,7 @@ namespace Bnet {
   }
 
   /// <summary>
-  /// One entry was written or deleted, here or in the companion app, and the collection is now at revision. Also the
+  /// One entry was written or deleted, here or in the web client, and the collection is now at revision. Also the
   /// answer to this client's own put or delete. A revision more than one past the last one seen means one was missed:
   /// list the collection again.
   /// </summary>

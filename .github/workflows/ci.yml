@@ -44,19 +44,19 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
       - run: ./gradlew clientTest
 
-  companion:
+  web-client:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
       run:
-        working-directory: companion-app
+        working-directory: web-client
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
-          node-version-file: companion-app/.nvmrc
+          node-version-file: web-client/.nvmrc
           cache: npm
-          cache-dependency-path: companion-app/package-lock.json
+          cache-dependency-path: web-client/package-lock.json
       - run: npm ci
       - run: npm run check
       - run: npm test

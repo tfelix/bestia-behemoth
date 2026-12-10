@@ -8,7 +8,7 @@ import net.bestia.zone.session.ConnectionInfoService
 import org.springframework.stereotype.Component
 
 /**
- * Where a party or guild line goes, wherever it was said: the game client's chat and the companion app's are the
+ * Where a party or guild line goes, wherever it was said: the game client's chat and the web client's are the
  * same conversation, so both say a line through here.
  */
 @Component
