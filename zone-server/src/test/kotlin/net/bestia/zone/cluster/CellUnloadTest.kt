@@ -1,5 +1,6 @@
 package net.bestia.zone.cluster
 
+import io.mockk.every
 import io.mockk.verifyOrder
 import net.bestia.zone.world.stream.ChunkEditJournal
 import io.mockk.mockk
@@ -116,13 +117,25 @@ class CellUnloadTest {
 
     val terrainEdits = mockk<ChunkEditJournal>(relaxed = true)
 
-    world.read { CellUnload(writeBehind, worldCells, listOf(store), terrainEdits).unload(this, cell) }
+    world.read { CellUnload(writeBehind, worldCells, listOf(store), terrainEdits, emptyList()).unload(this, cell) }
 
     // In this order: a store may still write terrain, as held water does when it is let go.
     verifyOrder {
       store.unload(cell)
       terrainEdits.flushDirty()
     }
+  }
+
+  @Test
+  fun `a resident without a position leaves the world with the cell`() {
+    val den = world.createEntity { }
+    val residents = mockk<CellResidents> { every { takeOut(any(), any()) } returns listOf(den) }
+    val sut = CellUnload(writeBehind, worldCells, emptyList(), mockk(relaxed = true), listOf(residents))
+
+    val result = world.read { sut.unload(this, CellSet.Of(setOf(worldCells.of(HERE)))) }
+
+    assertEquals(1, result.evicted)
+    assertFalse(world.isAlive(den))
   }
 
   private companion object {
