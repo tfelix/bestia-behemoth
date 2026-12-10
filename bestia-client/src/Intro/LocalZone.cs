@@ -340,6 +340,10 @@ namespace BestiaBehemothClient.Intro
         new ComponentDelta { Position = new PositionComponent { Position = TileAt(IntroHouse.AppleTile) } },
         new ComponentDelta { Visual = new VisualComponent { Kind = VisualKind.Item, Id = IntroBags.Apple.ItemId } });
 
+      SendBatch(IntroHerald.SigilEntityId,
+        new ComponentDelta { Position = new PositionComponent { Position = TileAt(IntroHerald.SigilTile) } },
+        new ComponentDelta { Visual = new VisualComponent { Kind = VisualKind.Effect, Id = IntroHerald.SigilEffectId } });
+
       Story.OnMasterArrived();
     }
 
