@@ -9,3 +9,4 @@ name_key = "DROWNED_CAPTAIN_CARD"
 description_key = "DROWNED_CAPTAIN_CARD_DESC"
 weight = 1
 type = 2
+card_species = "drowned_captain"

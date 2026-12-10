@@ -9,3 +9,4 @@ name_key = "ASHPELT_WOLF_CARD"
 description_key = "ASHPELT_WOLF_CARD_DESC"
 weight = 1
 type = 2
+card_species = "ashpelt_wolf"

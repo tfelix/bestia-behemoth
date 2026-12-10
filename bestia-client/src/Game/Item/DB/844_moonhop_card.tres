@@ -9,3 +9,4 @@ name_key = "MOONHOP_CARD"
 description_key = "MOONHOP_CARD_DESC"
 weight = 1
 type = 2
+card_species = "moonhop"

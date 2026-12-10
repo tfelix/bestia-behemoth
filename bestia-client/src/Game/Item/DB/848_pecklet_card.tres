@@ -9,3 +9,4 @@ name_key = "PECKLET_CARD"
 description_key = "PECKLET_CARD_DESC"
 weight = 1
 type = 2
+card_species = "pecklet"

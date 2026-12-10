@@ -75,6 +75,8 @@ abstract class ItemDbSyncTask : DefaultTask() {
     @JsonProperty("weapon-type")
     val weaponType: String? = null,
     val tool: String? = null,
+    @JsonProperty("card-species")
+    val cardSpecies: String? = null,
     @JsonProperty("attack-range")
     val attackRange: Int = 0,
     val description: String? = null,
@@ -94,6 +96,7 @@ abstract class ItemDbSyncTask : DefaultTask() {
     val armorType: Int,
     val weaponType: String?,
     val toolKind: String?,
+    val cardSpecies: String?,
     val attackRange: Int,
     val description: String?,
     val effect: String?,
@@ -118,6 +121,7 @@ abstract class ItemDbSyncTask : DefaultTask() {
         armorType = armorTypeValueOf(item),
         weaponType = item.weaponType,
         toolKind = item.tool,
+        cardSpecies = item.cardSpecies,
         attackRange = item.attackRange,
         description = item.description?.trim()?.takeIf { it.isNotEmpty() },
         effect = item.effect?.trim()?.takeIf { it.isNotEmpty() },
@@ -139,6 +143,7 @@ abstract class ItemDbSyncTask : DefaultTask() {
     val armorTypePattern = Regex("""^armor_type\s*=\s*(\d+)""", RegexOption.MULTILINE)
     val weaponTypePattern = Regex("""^weapon_type\s*=\s*"([^"]*)"""", RegexOption.MULTILINE)
     val toolKindPattern = Regex("""^tool_kind\s*=\s*"([^"]*)"""", RegexOption.MULTILINE)
+    val cardSpeciesPattern = Regex("""^card_species\s*=\s*"([^"]*)"""", RegexOption.MULTILINE)
     val attackRangePattern = Regex("""^attack_range\s*=\s*(\d+)""", RegexOption.MULTILINE)
     val nameKeyPattern = Regex("""^name_key\s*=\s*"([^"]*)"""", RegexOption.MULTILINE)
     val descriptionKeyPattern = Regex("""^description_key\s*=\s*"([^"]*)"""", RegexOption.MULTILINE)
@@ -199,6 +204,9 @@ abstract class ItemDbSyncTask : DefaultTask() {
       }
       if (expected.toolKind != null) {
         patchStringField(file, "tool_kind", toolKindPattern, expected.toolKind, id, shouldFix, problems)
+      }
+      if (expected.cardSpecies != null) {
+        patchStringField(file, "card_species", cardSpeciesPattern, expected.cardSpecies, id, shouldFix, problems)
       }
       if (expected.attackRange != DEFAULT_ATTACK_RANGE) {
         patchNumericField(
@@ -357,6 +365,7 @@ abstract class ItemDbSyncTask : DefaultTask() {
       if (expected.armorType != DEFAULT_ARMOR_TYPE) "\narmor_type = ${expected.armorType}" else ""
     val weaponTypeLine = if (expected.weaponType != null) "\nweapon_type = \"${expected.weaponType}\"" else ""
     val toolKindLine = if (expected.toolKind != null) "\ntool_kind = \"${expected.toolKind}\"" else ""
+    val cardSpeciesLine = if (expected.cardSpecies != null) "\ncard_species = \"${expected.cardSpecies}\"" else ""
     val attackRangeLine =
       if (expected.attackRange != DEFAULT_ATTACK_RANGE) "\nattack_range = ${expected.attackRange}" else ""
     return """
@@ -369,7 +378,8 @@ abstract class ItemDbSyncTask : DefaultTask() {
     item_id = $id
     name_key = "$nameKey"
     description_key = "$descriptionKey"
-    """.trimIndent() + weightLine + levelLine + minLevelLine + typeLine + equipSlotLine + armorTypeLine + weaponTypeLine + toolKindLine + attackRangeLine + "\n"
+    """.trimIndent() + weightLine + levelLine + minLevelLine + typeLine + equipSlotLine + armorTypeLine + weaponTypeLine + toolKindLine + cardSpeciesLine +
+      attackRangeLine + "\n"
   }
 
   companion object {

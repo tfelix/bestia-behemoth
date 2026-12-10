@@ -9,3 +9,4 @@ name_key = "HONEYMAW_CARD"
 description_key = "HONEYMAW_CARD_DESC"
 weight = 1
 type = 2
+card_species = "honeymaw"

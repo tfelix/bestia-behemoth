@@ -9,3 +9,4 @@ name_key = "SPLASHFIN_CARD"
 description_key = "SPLASHFIN_CARD_DESC"
 weight = 1
 type = 2
+card_species = "splashfin"

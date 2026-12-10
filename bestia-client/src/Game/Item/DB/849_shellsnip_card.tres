@@ -9,3 +9,4 @@ name_key = "SHELLSNIP_CARD"
 description_key = "SHELLSNIP_CARD_DESC"
 weight = 1
 type = 2
+card_species = "shellsnip"

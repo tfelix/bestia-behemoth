@@ -9,3 +9,4 @@ name_key = "OATHBOUND_REVENANT_CARD"
 description_key = "OATHBOUND_REVENANT_CARD_DESC"
 weight = 1
 type = 2
+card_species = "oathbound_revenant"

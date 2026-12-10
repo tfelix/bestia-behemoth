@@ -9,3 +9,4 @@ name_key = "RIMEHULK_YETI_CARD"
 description_key = "RIMEHULK_YETI_CARD_DESC"
 weight = 1
 type = 2
+card_species = "rimehulk_yeti"

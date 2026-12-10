@@ -18,6 +18,7 @@ signal inn_window_toggled(is_open: bool)
 @onready var _letters_win: WidgetWindow = $LettersWin
 @onready var _post_office_win: WidgetWindow = $PostOfficeWin
 @onready var _bestia_storage_win: WidgetWindow = $BestiaStorageWin
+@onready var _card_album_win: WidgetWindow = $CardAlbumWin
 @onready var _inn_win: WidgetWindow = $InnWin
 @onready var _blackboard_win: WidgetWindow = $BlackboardWin
 @onready var _quest_log_win: WidgetWindow = $QuestLogWin
@@ -219,6 +220,10 @@ func _ready() -> void:
 	# The ledger asks for the storage and a keeper sends it unasked; either way its arrival opens the window.
 	var bestia_storage := _bestia_storage_win.get_content() as BestiaStoragePanel
 	bestia_storage.storage_opened.connect(func() -> void: _bestia_storage_win.visible = true)
+
+	# Double-clicking an album asks what it holds; the answer opens the window.
+	var card_album := _card_album_win.get_content() as CardAlbumPanel
+	card_album.album_opened.connect(func() -> void: _card_album_win.visible = true)
 
 	# An innkeeper at work or a player-built inn sends its offer; that opens the window.
 	(_inn_win.get_content() as InnPanel).inn_opened.connect(func() -> void: _inn_win.visible = true)
