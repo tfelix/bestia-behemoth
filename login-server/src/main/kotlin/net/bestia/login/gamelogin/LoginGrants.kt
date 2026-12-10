@@ -11,7 +11,7 @@ import java.time.LocalDateTime
 /**
  * The two ways a client proves it may have tokens - an authorization code from the browser, or a refresh token -
  * checked once for every kind of client. Each grant is bound to the [LoginClient] it was issued for and is refused
- * for any other, so the companion app's grants never yield a zone token.
+ * for any other, so the web client's grants never yield a zone token.
  */
 @Service
 class LoginGrants(

@@ -1,6 +1,6 @@
 # One origin for everything a player's browser talks to. Caddy gets the TLS certificate for BESTIA_HOST itself.
 # Not routed on purpose: the api-server's operator API (/v1/admin/) and the actuator endpoints. The GM actions are
-# companion routes (/v1/companion/gm/), checked by the login server on every call.
+# web client routes (/v1/web-client/gm/), checked by the login server on every call.
 {$BESTIA_HOST} {
 	encode zstd gzip
 
@@ -9,13 +9,13 @@
 		reverse_proxy login:8080
 	}
 
-	handle /v1/companion/* {
+	handle /v1/web-client/* {
 		reverse_proxy api:8095
 	}
 
-	# The companion app is a single-page app: every other path renders in the browser.
+	# The web client is a single-page app: every other path renders in the browser.
 	handle {
-		root * /srv/companion
+		root * /srv/web-client
 		try_files {path} /index.html
 		file_server
 	}

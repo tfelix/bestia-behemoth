@@ -140,7 +140,7 @@ func _wire_travel(entities: EntityManager) -> void:
 
 
 ## A route starts where the entity it was planned for stands, so it can be walked back the other way too. Kept in
-## map metres, as the companion app keeps them; an empty name lets the server make one.
+## map metres, as the web client keeps them; an empty name lets the server make one.
 func _save_draft_as_route() -> void:
 	var from: Variant = _view.order_entity_metres()
 	if from == null or _view.draft.is_empty():

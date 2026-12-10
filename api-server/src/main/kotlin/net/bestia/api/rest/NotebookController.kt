@@ -2,7 +2,7 @@ package net.bestia.api.rest
 
 import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
-import net.bestia.api.auth.CompanionAuthFilter.Companion.ACCOUNT_ID
+import net.bestia.api.auth.WebClientAuthFilter.Companion.ACCOUNT_ID
 import net.bestia.api.bus.ZoneClient
 import net.bestia.bus.contract.BusReply
 import net.bestia.bus.contract.ZoneAnswer
@@ -23,7 +23,7 @@ import org.springframework.web.server.ResponseStatusException
 
 /**
  * The player's notebook - routes, map marks, map preferences - the same store the game reads and writes. A master's
- * collections live under the master, the account's own under `/v1/companion/notebook`. Every write is told to the
+ * collections live under the master, the account's own under `/v1/web-client/notebook`. Every write is told to the
  * game and to the app's live socket as a `NotebookChanged` event, this app's own included.
  *
  * A 409 is a write against an entry that changed since [Write.baseRevision]: list it again. A 400 carries the
@@ -45,7 +45,7 @@ class NotebookController(
   /** [value] is null for a deletion. */
   data class Written(val revision: Long, val key: String, val value: JsonNode?)
 
-  @GetMapping("/v1/companion/masters/{masterId}/notebook/{collection}")
+  @GetMapping("/v1/web-client/masters/{masterId}/notebook/{collection}")
   fun list(
     @RequestAttribute(ACCOUNT_ID) accountId: Long,
     @PathVariable masterId: Long,
@@ -54,7 +54,7 @@ class NotebookController(
     return pageOf(zone.ask(accountId, ZoneQuery.NotebookList(masterId, collection)).answerOrThrow())
   }
 
-  @PostMapping("/v1/companion/masters/{masterId}/notebook/{collection}")
+  @PostMapping("/v1/web-client/masters/{masterId}/notebook/{collection}")
   @ResponseStatus(HttpStatus.CREATED)
   fun add(
     @RequestAttribute(ACCOUNT_ID) accountId: Long,
@@ -66,7 +66,7 @@ class NotebookController(
     return put(accountId, masterId, collection, null, write, idempotencyKey)
   }
 
-  @PutMapping("/v1/companion/masters/{masterId}/notebook/{collection}/{key}")
+  @PutMapping("/v1/web-client/masters/{masterId}/notebook/{collection}/{key}")
   fun put(
     @RequestAttribute(ACCOUNT_ID) accountId: Long,
     @PathVariable masterId: Long,
@@ -78,7 +78,7 @@ class NotebookController(
     return put(accountId, masterId, collection, key, write, idempotencyKey)
   }
 
-  @DeleteMapping("/v1/companion/masters/{masterId}/notebook/{collection}/{key}")
+  @DeleteMapping("/v1/web-client/masters/{masterId}/notebook/{collection}/{key}")
   fun delete(
     @RequestAttribute(ACCOUNT_ID) accountId: Long,
     @PathVariable masterId: Long,
@@ -90,12 +90,12 @@ class NotebookController(
     return writtenOf(zone.ask(accountId, ZoneQuery.NotebookDelete(masterId, collection, key, baseRevision), keyOf(idempotencyKey)))
   }
 
-  @GetMapping("/v1/companion/notebook/{collection}")
+  @GetMapping("/v1/web-client/notebook/{collection}")
   fun listOwn(@RequestAttribute(ACCOUNT_ID) accountId: Long, @PathVariable collection: String): Page {
     return pageOf(zone.ask(accountId, ZoneQuery.NotebookList(null, collection)).answerOrThrow())
   }
 
-  @PutMapping("/v1/companion/notebook/{collection}/{key}")
+  @PutMapping("/v1/web-client/notebook/{collection}/{key}")
   fun putOwn(
     @RequestAttribute(ACCOUNT_ID) accountId: Long,
     @PathVariable collection: String,
@@ -106,7 +106,7 @@ class NotebookController(
     return put(accountId, null, collection, key, write, idempotencyKey)
   }
 
-  @DeleteMapping("/v1/companion/notebook/{collection}/{key}")
+  @DeleteMapping("/v1/web-client/notebook/{collection}/{key}")
   fun deleteOwn(
     @RequestAttribute(ACCOUNT_ID) accountId: Long,
     @PathVariable collection: String,

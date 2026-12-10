@@ -10,7 +10,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * Writes the OpenAPI document to `build/openapi/companion.json`, which companion-app generates its TypeScript
+ * Writes the OpenAPI document to `build/openapi/web-client.json`, which web-client generates its TypeScript
  * types from (`npm run gen:api`), and checks that every resource the app names is in it.
  *
  * On the shared context like the scenario tests: a context of its own joined the push consumer group too, and took
@@ -22,8 +22,8 @@ class OpenApiDocumentTest : ApiScenarioTestBase() {
   private lateinit var rest: TestRestTemplate
 
   @Test
-  fun `the document covers the companion API and is written for the app`() {
-    val response = rest.getForEntity("/v1/companion/openapi.json", String::class.java)
+  fun `the document covers the web client API and is written for the app`() {
+    val response = rest.getForEntity("/v1/web-client/openapi.json", String::class.java)
     assertEquals(200, response.statusCode.value())
 
     val document = jacksonObjectMapper().readTree(response.body)
@@ -32,13 +32,13 @@ class OpenApiDocumentTest : ApiScenarioTestBase() {
       assertTrue(name in schemas, "$name is missing from the OpenAPI schemas: $schemas")
     }
 
-    val out = Path.of("build/openapi/companion.json")
+    val out = Path.of("build/openapi/web-client.json")
     Files.createDirectories(out.parent)
     Files.writeString(out, jacksonObjectMapper().writerWithDefaultPrettyPrinter().writeValueAsString(document))
   }
 
   companion object {
-    /** The names companion-app/src/lib/api/model.ts refers to. */
+    /** The names web-client/src/lib/api/model.ts refers to. */
     val APP_SCHEMAS = listOf(
       "MasterSummary", "MasterSheet", "Bestia", "Holder", "Slot", "PartyView", "Catalog", "MapMeta", "Place",
       "BestiaOrders", "ChatOrder", "WhisperOrder", "Preferences", "CompendiumEntry", "Letter", "LetterOrder", "Parcel",

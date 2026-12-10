@@ -1,7 +1,7 @@
 package net.bestia.bus.contract
 
 /**
- * One shape on the world map, the same for the game and the companion app. A marker with a [masterId] is that
+ * One shape on the world map, the same for the game and the web client. A marker with a [masterId] is that
  * master's alone; a [fogged] one shows only where its viewer has charted.
  *
  * [id] starts with its layer and a colon (`war-zone:3`), so a producer can replace its whole layer at once.

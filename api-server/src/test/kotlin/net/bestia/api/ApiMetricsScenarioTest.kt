@@ -97,11 +97,11 @@ class ApiMetricsScenarioTest : ApiScenarioTestBase() {
     val asks = value("api.bus.asks")
 
     answer = { BusReply.ok(it.correlationId, ZoneAnswer.Masters(emptyList())) }
-    assertEquals(200, get("/v1/companion/masters", accountId = 70).statusCode.value())
+    assertEquals(200, get("/v1/web-client/masters", accountId = 70).statusCode.value())
     answer = { BusReply.of(it.correlationId, BusReply.Status.NOT_FOUND) }
-    assertEquals(404, get("/v1/companion/masters/9", accountId = 70).statusCode.value())
+    assertEquals(404, get("/v1/web-client/masters/9", accountId = 70).statusCode.value())
     answer = { BusReply.of(it.correlationId, BusReply.Status.BUSY) }
-    assertEquals(503, get("/v1/companion/masters/9/bestias", accountId = 70).statusCode.value())
+    assertEquals(503, get("/v1/web-client/masters/9/bestias", accountId = 70).statusCode.value())
 
     assertEquals(ok + 1, ask("list_masters", "ok"))
     assertEquals(notFound + 1, ask("master_sheet", "not_found"))
@@ -119,7 +119,7 @@ class ApiMetricsScenarioTest : ApiScenarioTestBase() {
       BusReply.of(it.correlationId, BusReply.Status.NOT_FOUND)
     }
 
-    assertEquals(504, get("/v1/companion/masters/9/inventory", accountId = 71).statusCode.value())
+    assertEquals(504, get("/v1/web-client/masters/9/inventory", accountId = 71).statusCode.value())
 
     assertEquals(timedOut + 1, ask("inventory", "timeout"))
     assertEquals(timeouts + 1, value("api.bus.ask.timeouts"))
@@ -136,10 +136,10 @@ class ApiMetricsScenarioTest : ApiScenarioTestBase() {
     val expired = value("api.auth.token.failures", "reason", "expired")
     val audience = value("api.auth.token.failures", "reason", "wrong_audience")
 
-    assertEquals(401, rest.getForEntity("/v1/companion/masters", String::class.java).statusCode.value())
-    assertEquals(401, get("/v1/companion/masters", token = "not-a-token").statusCode.value())
-    assertEquals(401, get("/v1/companion/masters", token = token(72, ttlMillis = -60_000)).statusCode.value())
-    assertEquals(401, get("/v1/companion/masters", token = token(72, audience = "zone")).statusCode.value())
+    assertEquals(401, rest.getForEntity("/v1/web-client/masters", String::class.java).statusCode.value())
+    assertEquals(401, get("/v1/web-client/masters", token = "not-a-token").statusCode.value())
+    assertEquals(401, get("/v1/web-client/masters", token = token(72, ttlMillis = -60_000)).statusCode.value())
+    assertEquals(401, get("/v1/web-client/masters", token = token(72, audience = "zone")).statusCode.value())
 
     assertEquals(none + 1, rejected("none", "401", "masters"))
     assertEquals(badJwt + 1, value("api.auth.token.failures", "reason", "bad_jwt"))
@@ -163,7 +163,7 @@ class ApiMetricsScenarioTest : ApiScenarioTestBase() {
       }
     }
 
-    val meta = "/v1/companion/masters/5/map/meta"
+    val meta = "/v1/web-client/masters/5/map/meta"
     assertEquals(401, rest.exchange(meta, HttpMethod.GET, ticketed("metrics-dead-ticket"), String::class.java).statusCode.value())
     assertEquals(200, rest.exchange(meta, HttpMethod.GET, ticketed("metrics-live-ticket"), String::class.java).statusCode.value())
     assertEquals(200, rest.exchange(meta, HttpMethod.GET, ticketed("metrics-live-ticket"), String::class.java).statusCode.value())
@@ -180,8 +180,8 @@ class ApiMetricsScenarioTest : ApiScenarioTestBase() {
     val listed = ask("list_masters", "ok")
     answer = { BusReply.ok(it.correlationId, ZoneAnswer.Masters(emptyList())) }
 
-    get("/v1/companion/masters", accountId = 74)
-    get("/v1/companion/masters", accountId = 74)
+    get("/v1/web-client/masters", accountId = 74)
+    get("/v1/web-client/masters", accountId = 74)
 
     assertEquals(listed + 1, ask("list_masters", "ok"))
     assertEquals(hits + 1, value("cache.gets", "cache", "answers", "result", "hit"))
@@ -202,7 +202,7 @@ class ApiMetricsScenarioTest : ApiScenarioTestBase() {
         BusReply.ok(request.correlationId, ZoneAnswer.Tile("\"m1\"", shared = false), png)
       }
     }
-    val tile = "/v1/companion/masters/5/map/t/4/7/7.png"
+    val tile = "/v1/web-client/masters/5/map/t/4/7/7.png"
 
     assertEquals(200, rest.exchange(tile, HttpMethod.GET, entity(75), ByteArray::class.java).statusCode.value())
     assertEquals(304, rest.exchange(tile, HttpMethod.GET, entity(75, mapOf(HttpHeaders.IF_NONE_MATCH to "\"m1\"")), ByteArray::class.java).statusCode.value())
@@ -234,10 +234,10 @@ class ApiMetricsScenarioTest : ApiScenarioTestBase() {
       }
     }
 
-    assertEquals(200, rest.exchange("/v1/companion/masters/5/map/s/2/9/9", HttpMethod.GET, entity(76), String::class.java).statusCode.value())
-    assertEquals(304, rest.exchange("/v1/companion/masters/5/map/s/2/9/9", HttpMethod.GET, entity(76, mapOf(HttpHeaders.IF_NONE_MATCH to "\"s2\"")), String::class.java).statusCode.value())
-    assertEquals(200, rest.exchange("/v1/companion/emblems/$hash.png", HttpMethod.GET, entity(76), ByteArray::class.java).statusCode.value())
-    assertEquals(200, rest.exchange("/v1/companion/emblems/$hash.png", HttpMethod.GET, entity(76), ByteArray::class.java).statusCode.value())
+    assertEquals(200, rest.exchange("/v1/web-client/masters/5/map/s/2/9/9", HttpMethod.GET, entity(76), String::class.java).statusCode.value())
+    assertEquals(304, rest.exchange("/v1/web-client/masters/5/map/s/2/9/9", HttpMethod.GET, entity(76, mapOf(HttpHeaders.IF_NONE_MATCH to "\"s2\"")), String::class.java).statusCode.value())
+    assertEquals(200, rest.exchange("/v1/web-client/emblems/$hash.png", HttpMethod.GET, entity(76), ByteArray::class.java).statusCode.value())
+    assertEquals(200, rest.exchange("/v1/web-client/emblems/$hash.png", HttpMethod.GET, entity(76), ByteArray::class.java).statusCode.value())
 
     assertEquals(services + 1, outcome("map_services", "served_from_zone"))
     assertEquals(servicesClient + 1, outcome("map_services", "client_304"))
@@ -321,7 +321,7 @@ class ApiMetricsScenarioTest : ApiScenarioTestBase() {
     val unwanted = value("api.push.dropped", "reason", "unwanted")
     subscribe(81)
     val preferences = mapOf("homeFell" to false, "bestiaDied" to true, "constructionDone" to true, "timeZone" to "UTC")
-    assertEquals(200, put("/v1/companion/push/preferences", preferences, 81).statusCode.value())
+    assertEquals(200, put("/v1/web-client/push/preferences", preferences, 81).statusCode.value())
     events.publish(homeFell(81))
     await().atMost(Duration.ofSeconds(10)).untilAsserted { assertEquals(unwanted + 1, value("api.push.dropped", "reason", "unwanted")) }
 
@@ -337,9 +337,9 @@ class ApiMetricsScenarioTest : ApiScenarioTestBase() {
 
   @Test
   fun `requests are timed by route template, and the actuator is not on the app port`() {
-    get("/v1/companion/masters", accountId = 83)
+    get("/v1/web-client/masters", accountId = 83)
 
-    assertTrue(registry.find("http.server.requests").tag("uri", "/v1/companion/masters").timer() != null)
+    assertTrue(registry.find("http.server.requests").tag("uri", "/v1/web-client/masters").timer() != null)
     assertEquals(404, rest.getForEntity("/actuator/prometheus", String::class.java).statusCode.value())
     assertEquals(404, rest.getForEntity("/actuator/health", String::class.java).statusCode.value())
   }
@@ -371,7 +371,7 @@ class ApiMetricsScenarioTest : ApiScenarioTestBase() {
       "keys" to mapOf("p256dh" to "BPC8EVmzvqSQvPRBDi7FjAQqyAJGZsxH9jKT16aTDbUK79Vg4h1rwiPXhadB5_X6i1fOj0--Na1QGZJdQgNlfko", "auth" to "AAAAAAAAAAAAAAAAAAAAAA"),
     )
     val response = rest.exchange(
-      "/v1/companion/push/subscriptions",
+      "/v1/web-client/push/subscriptions",
       HttpMethod.POST,
       HttpEntity(subscription, headers(token(accountId))),
       String::class.java,
@@ -385,7 +385,7 @@ class ApiMetricsScenarioTest : ApiScenarioTestBase() {
         frames.add(mapper.readTree(message.payload))
       }
     }
-    val socket = StandardWebSocketClient().execute(handler, "ws://localhost:$port/v1/companion/ws").get(5, TimeUnit.SECONDS)
+    val socket = StandardWebSocketClient().execute(handler, "ws://localhost:$port/v1/web-client/ws").get(5, TimeUnit.SECONDS)
     socket.sendMessage(TextMessage(mapper.writeValueAsString(mapOf("type" to "auth", "token" to token, "lastEventId" to lastEventId))))
     return socket
   }
@@ -414,8 +414,8 @@ class ApiMetricsScenarioTest : ApiScenarioTestBase() {
   }
 
   /** Minted as login-server mints it; [audience] and [ttlMillis] bend it into a token that must be refused. */
-  private fun token(accountId: Long, audience: String = "companion", ttlMillis: Long = 600_000): String {
-    val key = Keys.hmacShaKeyFor("api-test-companion-secret-long-enough-for-hmac".toByteArray(StandardCharsets.UTF_8))
+  private fun token(accountId: Long, audience: String = "web-client", ttlMillis: Long = 600_000): String {
+    val key = Keys.hmacShaKeyFor("api-test-web-client-secret-long-enough-for-hmac".toByteArray(StandardCharsets.UTF_8))
     return Jwts.builder()
       .subject(accountId.toString())
       .issuer("login")

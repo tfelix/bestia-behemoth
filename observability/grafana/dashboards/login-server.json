@@ -722,7 +722,7 @@
     {
       "id": 13,
       "type": "row",
-      "title": "Token grants (game and companion)",
+      "title": "Token grants (game and web client)",
       "collapsed": false,
       "gridPos": {
         "h": 1,

@@ -63,19 +63,19 @@ A monorepo with everything the game needs, from server to client to world genera
 |---|---|
 | [`zone-server`](zone-server) | The game world: Netty socket, ECS game loop, owns the Valkey bus |
 | [`login-server`](login-server) | Accounts, authentication and the handoff to a zone |
-| [`api-server`](api-server) | JSON API for the companion app; serves the map to the client |
+| [`api-server`](api-server) | JSON API for the web client; serves the map to the client |
 | [`bus`](bus), [`shared`](shared) | Inter-server communication and code shared by the servers |
 | [`bnet-messages`](bnet-messages) | The protobuf wire protocol between client and servers |
 | [`worldgen`](worldgen) | Procedural world generator |
 | [`bestia-client`](bestia-client) | The game client, built with Godot (.NET) |
-| [`companion-app`](companion-app) | Installable web app (SvelteKit) to look in on your characters |
+| [`web-client`](web-client) | Installable web app (SvelteKit) to look in on your characters |
 
 **Built with:** Kotlin, Spring Boot, Netty, Protocol Buffers, Valkey, MariaDB, Godot (C#), SvelteKit.
 
 ## 🚀 Getting started
 
 The [Quickstart guide](https://docs.bestia-game.net/docs/quickstart/) walks through the whole local setup step by
-step: prerequisites, signing in the first time, the companion app, ports, resetting the world and the usual
+step: prerequisites, signing in the first time, the web client, ports, resetting the world and the usual
 problems. The short version follows.
 
 You need JDK 21, Docker, and for the client the [Godot 4.7 .NET build](https://godotengine.org/download) with the
@@ -106,7 +106,7 @@ dotnet build "bestia-client/src/Bestia Behemoth Client.csproj"
 
 Open `bestia-client/src/project.godot` in the editor. Setup details are in the
 [client README](bestia-client/README.md), the web app is described in the
-[companion app README](companion-app/README.md), and tests are covered in [CONTRIBUTING.md](CONTRIBUTING.md).
+[web client README](web-client/README.md), and tests are covered in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## 📚 Documentation
 

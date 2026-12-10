@@ -7,7 +7,7 @@ import kotlin.test.assertTrue
 
 class KickedAccountsTest {
 
-  private val kicked = KickedAccounts(CompanionProperties(jwtSecret = "unused", kickMemoryMinutes = 20))
+  private val kicked = KickedAccounts(WebClientProperties(jwtSecret = "unused", kickMemoryMinutes = 20))
   private val now = Instant.now()
 
   @Test

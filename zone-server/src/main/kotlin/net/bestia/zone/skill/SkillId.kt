@@ -132,11 +132,11 @@ enum class SkillId {
   M_TRAPPING,
   M_BEASTFRIEND,
 
-  // The companion app starts a survey without a cast, so it reads the level and the reagents itself.
+  // The web client starts a survey without a cast, so it reads the level and the reagents itself.
   M_CARTOGRAPHY,
   // Every master knows it, see net.bestia.zone.cartography.chart.EveryMasterSkills.
   M_MERGE_CHARTS,
-  // The companion app copies without a cast, so it checks the skill and pays the reagents itself.
+  // The web client copies without a cast, so it checks the skill and pays the reagents itself.
   M_COPY_CHART,
 
   // Breeding: net.bestia.zone.master.skill.BloodlineStudy reads its level for timers, dominant IVs and IV reading.

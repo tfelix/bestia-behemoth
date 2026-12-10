@@ -11,7 +11,7 @@ class AccountRateLimiterTest {
 
   private val registry = SimpleMeterRegistry()
   private val limiter = AccountRateLimiter(
-    CompanionProperties(jwtSecret = "unused", requestsPerMinute = 2, mapRequestsPerMinute = 1),
+    WebClientProperties(jwtSecret = "unused", requestsPerMinute = 2, mapRequestsPerMinute = 1),
     AuthMetrics(registry),
   )
 

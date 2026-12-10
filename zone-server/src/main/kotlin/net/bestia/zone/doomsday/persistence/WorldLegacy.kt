@@ -16,7 +16,7 @@ import java.time.Instant
 
 /**
  * How an ended world lived and ended. Never wiped with the world, so the worlds that came before stay known: the
- * companion app shows the last one while the next is born, and a later world can remember them.
+ * web client shows the last one while the next is born, and a later world can remember them.
  */
 @Entity
 @Table(name = "world_legacy")

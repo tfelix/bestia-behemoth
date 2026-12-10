@@ -9,7 +9,7 @@ import kotlin.math.pow
  * The world is cut into [SQUARE_METRES] squares named like a chessboard: a column letter counted from the west
  * (A..Z, then AA..) and a row number counted from the south, so A1 is the south-west corner. Inside a square the
  * digits work like an Ordnance Survey reference - equal halves east then north, and more digits mean a finer cell.
- * The companion (`gridRef.ts`) and the client (`grid_ref.gd`) carry copies, held to the same cases in
+ * The web client (`gridRef.ts`) and the game client (`grid_ref.gd`) carry copies, held to the same cases in
  * `gridref-cases.tsv`.
  */
 class GridRef(

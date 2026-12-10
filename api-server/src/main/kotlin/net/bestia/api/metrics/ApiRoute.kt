@@ -35,8 +35,8 @@ enum class ApiRoute {
   companion object {
     private val CACHED = setOf(MAP_TILE, MAP_HABITAT, MAP_PLACES, MAP_SERVICES, MAP_MARKERS, MAP_META, EMBLEM, TEXT)
 
-    private const val PREFIX = "/v1/companion/"
-    private val MAP = Regex("""^/v1/companion/masters/[^/]+/map/([a-z]+)(/.*)?$""")
+    private const val PREFIX = "/v1/web-client/"
+    private val MAP = Regex("""^/v1/web-client/masters/[^/]+/map/([a-z]+)(/.*)?$""")
 
     fun of(path: String): ApiRoute {
       if (!path.startsWith(PREFIX)) {

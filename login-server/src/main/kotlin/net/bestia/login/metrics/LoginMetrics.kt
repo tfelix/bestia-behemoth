@@ -44,7 +44,7 @@ class LoginMetrics(private val registry: MeterRegistry = SimpleMeterRegistry()) 
 
   enum class GrantFlow { START, EXCHANGE, REFRESH }
 
-  enum class TokenType { ZONE, COMPANION, REFRESH }
+  enum class TokenType { ZONE, WEB_CLIENT, REFRESH }
 
   enum class RefreshRefusal { UNKNOWN, WRONG_CLIENT, REVOKED_OR_EXPIRED }
 
@@ -280,7 +280,7 @@ class LoginMetrics(private val registry: MeterRegistry = SimpleMeterRegistry()) 
     /** The prefixes of every key the rate limiter is called with, which is what keeps the `bucket` tag bounded. */
     val RATE_LIMIT_BUCKETS = listOf(
       "start", "exchange", "refresh", "revoke",
-      "companion-start", "companion-exchange", "companion-refresh",
+      "web-client-start", "web-client-exchange", "web-client-refresh",
       "assert-options", "assert-verify", "register-options", "register-verify",
       "credential-options", "credential-verify", "recover", "session-complete",
     )

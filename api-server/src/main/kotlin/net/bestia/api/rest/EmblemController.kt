@@ -1,6 +1,6 @@
 package net.bestia.api.rest
 
-import net.bestia.api.auth.CompanionAuthFilter.Companion.ACCOUNT_ID
+import net.bestia.api.auth.WebClientAuthFilter.Companion.ACCOUNT_ID
 import net.bestia.api.bus.ZoneClient
 import net.bestia.api.cache.EmblemCache
 import net.bestia.api.metrics.ApiRoute
@@ -19,7 +19,7 @@ import org.springframework.web.server.ResponseStatusException
 import java.time.Duration
 
 /**
- * Guild emblems, for the companion app and the game client. Named by the hash of the PNG, so a new emblem is a new
+ * Guild emblems, for the web client and the game client. Named by the hash of the PNG, so a new emblem is a new
  * URL and every copy - here, in a browser, on the game client's disk - is kept for good.
  */
 @RestController
@@ -29,7 +29,7 @@ class EmblemController(
   private val metrics: EndpointMetrics,
 ) {
 
-  @GetMapping("/v1/companion/emblems/{hash}.png")
+  @GetMapping("/v1/web-client/emblems/{hash}.png")
   fun emblem(
     @RequestAttribute(ACCOUNT_ID) accountId: Long,
     @PathVariable hash: String,

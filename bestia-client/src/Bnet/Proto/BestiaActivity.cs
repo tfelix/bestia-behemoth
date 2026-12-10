@@ -40,7 +40,7 @@ namespace Bnet {
   }
   #region Messages
   /// <summary>
-  /// What an owned bestia is doing, for its status line. The same facts the companion app shows.
+  /// What an owned bestia is doing, for its status line. The same facts the web client shows.
   /// </summary>
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class BestiaActivity : pb::IMessage<BestiaActivity>

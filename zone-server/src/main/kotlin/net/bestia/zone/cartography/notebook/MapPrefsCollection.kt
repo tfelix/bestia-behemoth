@@ -12,7 +12,7 @@ class MapPrefsCollection : NotebookCollection<MapPrefsCollection.MapPrefs>(
   shape = Shape.SINGLE,
   maxEntries = 1,
   maxBodyBytes = MAX_BODY_BYTES,
-  access = mapOf(Client.GAME to Access.WRITE, Client.COMPANION to Access.WRITE),
+  access = mapOf(Client.GAME to Access.WRITE, Client.WEB_CLIENT to Access.WRITE),
 ) {
 
   data class MapPrefs(val hiddenServiceKinds: List<String> = emptyList(), val gridOverlay: Boolean = false)

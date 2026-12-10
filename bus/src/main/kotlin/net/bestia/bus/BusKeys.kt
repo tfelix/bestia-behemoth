@@ -47,7 +47,6 @@ object BusKeys {
     return "dir:account:$accountId"
   }
 
-  /** Set while an api-server holds an open companion socket of [accountId]. */
   /** The ids of every node that ever posted a notice; a node's notice itself lapses. */
   const val NODES = "dir:nodes"
 
@@ -59,6 +58,7 @@ object BusKeys {
     return "dir:home:$accountId"
   }
 
+  /** Set while an api-server holds an open web client socket of [accountId]. */
   fun appOpen(accountId: Long): String {
     return "app:account:$accountId"
   }

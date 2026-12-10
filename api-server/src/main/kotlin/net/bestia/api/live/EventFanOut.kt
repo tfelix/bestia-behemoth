@@ -58,13 +58,14 @@ class EventFanOut(
       metrics.invalidated(LiveMetrics.Invalidation.TICKETS)
     }
 
-    sessions.send(event.accountId, CompanionSocketHandler.EventFrame(event = LiveEvent.of(streamed)))
+    sessions.send(event.accountId, WebClientSocketHandler.EventFrame(event = LiveEvent.of(streamed)))
   }
 
   /** Only the revision goes to the apps: a public event reaches every socket, and a marker may be one master's. */
   private fun tellMarkersChanged(streamId: String, event: ZoneEvent.MapMarkersChanged) {
     val name = ZoneEvent.MapMarkersChanged::class.simpleName.orEmpty()
-    val frame = CompanionSocketHandler.EventFrame(event = LiveEvent(streamId, name, mapOf("revision" to event.revision)))
+    val frame =
+      WebClientSocketHandler.EventFrame(event = LiveEvent(streamId, name, mapOf("revision" to event.revision)))
     val accounts = if (event.accountId == ZoneEvent.EVERYBODY) sessions.accountIds() else listOf(event.accountId)
     accounts.forEach { sessions.send(it, frame) }
   }

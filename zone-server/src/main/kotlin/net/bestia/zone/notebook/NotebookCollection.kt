@@ -2,7 +2,7 @@ package net.bestia.zone.notebook
 
 /**
  * One kind of thing a player keeps in their notebook: saved routes, map marks, map preferences - and later
- * settings to share between the game and the companion, such as shortcut bars or key bindings. A Spring bean;
+ * settings to share between the game and the web client, such as shortcut bars or key bindings. A Spring bean;
  * [NotebookService] finds every one by its [id].
  *
  * The notebook stores each entry as JSON and knows nothing of what is in it. This class is what does: [type] is
@@ -25,8 +25,8 @@ abstract class NotebookCollection<T : Any>(
   /** [KEYED] holds many entries, each under its own key; [SINGLE] one document under [SINGLE_KEY]. */
   enum class Shape { KEYED, SINGLE }
 
-  /** Which app is asking. The socket is the game, the bus is the companion. */
-  enum class Client { GAME, COMPANION }
+  /** Which app is asking. The socket is the game, the bus is the web client. */
+  enum class Client { GAME, WEB_CLIENT }
 
   enum class Access { NONE, READ, WRITE }
 

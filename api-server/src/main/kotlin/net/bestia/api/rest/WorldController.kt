@@ -1,6 +1,6 @@
 package net.bestia.api.rest
 
-import net.bestia.api.auth.CompanionAuthFilter.Companion.ACCOUNT_ID
+import net.bestia.api.auth.WebClientAuthFilter.Companion.ACCOUNT_ID
 import net.bestia.api.bus.ZoneClient
 import net.bestia.bus.WorldRebirth
 import net.bestia.bus.contract.LastWorld
@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RestController
  * underway, and how the last world ended.
  */
 @RestController
-@RequestMapping("/v1/companion/world")
+@RequestMapping("/v1/web-client/world")
 class WorldController(
   private val zone: ZoneClient,
   private val rebirth: WorldRebirth,

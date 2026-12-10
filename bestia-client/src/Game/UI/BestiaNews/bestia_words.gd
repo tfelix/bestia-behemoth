@@ -1,7 +1,7 @@
 class_name BestiaWords
 
 ## What the zone says about an owned bestia, in words: its status line, a line of news, and the report of what it
-## did while the master was away. The companion app words the same facts in lib/activity.ts, lib/diary.ts and
+## did while the master was away. The web client words the same facts in lib/activity.ts, lib/diary.ts and
 ## lib/report.ts; keep the two close.
 
 ## News that asks the master to act, so it also shows as a notice at the top of the screen.

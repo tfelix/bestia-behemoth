@@ -1,6 +1,6 @@
 package net.bestia.api.rest
 
-import net.bestia.api.auth.CompanionAuthFilter.Companion.ACCOUNT_ID
+import net.bestia.api.auth.WebClientAuthFilter.Companion.ACCOUNT_ID
 import net.bestia.api.bus.ZoneClient
 import net.bestia.bus.contract.ZoneAnswer
 import net.bestia.bus.contract.ZoneQuery
@@ -22,7 +22,7 @@ import org.springframework.web.server.ResponseStatusException
  * own bag, under the house's own rules. Not cached: listings change with every sale.
  */
 @RestController
-@RequestMapping("/v1/companion/masters/{masterId}/auction")
+@RequestMapping("/v1/web-client/masters/{masterId}/auction")
 class AuctionController(private val zone: ZoneClient) {
 
   data class AuctionWorker(val playerBestiaId: Long, val name: String, val houseName: String)

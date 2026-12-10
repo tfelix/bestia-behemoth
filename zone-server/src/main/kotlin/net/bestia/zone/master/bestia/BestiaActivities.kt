@@ -18,7 +18,7 @@ import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component
 
 /**
- * What a bestia in the world is doing now, for its status line in the game and the companion app. Read on the tick
+ * What a bestia in the world is doing now, for its status line in the game and the web client. Read on the tick
  * or inside a world lease: the structure registry and station progress belong to the tick thread.
  */
 @Component

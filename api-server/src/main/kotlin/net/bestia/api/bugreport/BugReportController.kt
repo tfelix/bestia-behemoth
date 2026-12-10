@@ -1,6 +1,6 @@
 package net.bestia.api.bugreport
 
-import net.bestia.api.auth.CompanionAuthFilter.Companion.ACCOUNT_ID
+import net.bestia.api.auth.WebClientAuthFilter.Companion.ACCOUNT_ID
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
@@ -16,7 +16,7 @@ import org.springframework.web.server.ResponseStatusException
 @RestController
 class BugReportController(private val intake: BugReportIntake) {
 
-  @PostMapping("/v1/companion/bug-reports", consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
+  @PostMapping("/v1/web-client/bug-reports", consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
   fun report(
     @RequestAttribute(ACCOUNT_ID) accountId: Long,
     @RequestParam text: String,

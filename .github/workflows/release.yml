@@ -157,11 +157,11 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
-          node-version-file: companion-app/.nvmrc
+          node-version-file: web-client/.nvmrc
           cache: npm
-          cache-dependency-path: companion-app/package-lock.json
-      - name: Check and build the companion app
-        working-directory: companion-app
+          cache-dependency-path: web-client/package-lock.json
+      - name: Check and build the web client
+        working-directory: web-client
         run: |
           npm ci
           npm run check
@@ -171,7 +171,7 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/$ARCHIVE"
           cp deploy/compose.yaml deploy/compose.cluster.yaml deploy/compose.node.yaml deploy/Caddyfile deploy/.env.example "$RUNNER_TEMP/$ARCHIVE/"
-          cp -r companion-app/build "$RUNNER_TEMP/$ARCHIVE/companion"
+          cp -r web-client/build "$RUNNER_TEMP/$ARCHIVE/web-client"
           cd "$RUNNER_TEMP" && zip -qr "$ARCHIVE.zip" "$ARCHIVE"
       - uses: actions/attest-build-provenance@v3
         with:

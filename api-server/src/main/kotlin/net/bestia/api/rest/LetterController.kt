@@ -1,6 +1,6 @@
 package net.bestia.api.rest
 
-import net.bestia.api.auth.CompanionAuthFilter.Companion.ACCOUNT_ID
+import net.bestia.api.auth.WebClientAuthFilter.Companion.ACCOUNT_ID
 import net.bestia.api.bus.ZoneClient
 import net.bestia.bus.contract.ZoneAnswer
 import net.bestia.bus.contract.ZoneAnswer.LetterSent
@@ -24,7 +24,7 @@ import org.springframework.web.server.ResponseStatusException
  * clear a cached mailbox.
  */
 @RestController
-@RequestMapping("/v1/companion/masters/{masterId}/letters")
+@RequestMapping("/v1/web-client/masters/{masterId}/letters")
 class LetterController(private val zone: ZoneClient) {
 
   data class Letter(

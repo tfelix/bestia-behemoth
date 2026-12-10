@@ -46,7 +46,7 @@ class ChartedStops(
     return far.all { heldCharts.isCharted(world, masterEntityId, masterId, it.x * voxel, it.y * voxel) }
   }
 
-  /** From the companion app, where nothing is steered by hand: every stop has to be on [coverage]. */
+  /** From the web client, where nothing is steered by hand: every stop has to be on [coverage]. */
   fun areCharted(coverage: Coverage, stops: List<Vec3L>): Boolean {
     val voxel = worldService.config.voxelSize
     return stops.all { coverage.contains(it.x * voxel, it.y * voxel) }

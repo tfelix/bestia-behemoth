@@ -1,6 +1,6 @@
 package net.bestia.api.rest
 
-import net.bestia.api.auth.CompanionAuthFilter.Companion.ACCOUNT_ID
+import net.bestia.api.auth.WebClientAuthFilter.Companion.ACCOUNT_ID
 import net.bestia.api.bus.ZoneClient
 import net.bestia.bus.contract.ZoneAnswer
 import net.bestia.bus.contract.ZoneQuery
@@ -22,7 +22,7 @@ import org.springframework.web.server.ResponseStatusException
  * send it again with the same Idempotency-Key.
  */
 @RestController
-@RequestMapping("/v1/companion/masters/{masterId}/chat")
+@RequestMapping("/v1/web-client/masters/{masterId}/chat")
 class ChatController(private val zone: ZoneClient) {
 
   /** [channel] is PARTY or GUILD; [text] at most 200 characters. */

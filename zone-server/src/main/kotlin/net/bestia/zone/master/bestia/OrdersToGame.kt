@@ -8,7 +8,7 @@ import org.springframework.transaction.event.TransactionalEventListener
 
 /**
  * Sends new orders to the game client of a master who is playing, wherever the change came from: an open orders
- * window must not show what the companion app or a preset edit has just replaced.
+ * window must not show what the web client or a preset edit has just replaced.
  */
 @Component
 class OrdersToGame(

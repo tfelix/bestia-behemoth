@@ -200,7 +200,7 @@ class ChartServiceTest {
     assertFalse(copy.uniqueId == original.uniqueId, "a copy has to be its own item")
     assertEquals(original.cells, copy.cells)
     assertNotNull(mapChartRepository.findByItemInstanceId(original.uniqueId), "copying consumed the original")
-    // The cast or the companion command pays the paper and ink.
+    // The cast or the web client command pays the paper and ink.
     assertEquals(1, blanksHeld(master.id))
   }
 

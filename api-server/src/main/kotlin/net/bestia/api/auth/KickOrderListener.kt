@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component
 import java.time.Instant
 
 /**
- * Reads the login server's kicks, so a ban or a GM kick also locks the account out of the companion app at once.
+ * Reads the login server's kicks, so a ban or a GM kick also locks the account out of the web client at once.
  * Every instance follows the whole stream, and on start replays the kicks it still has to remember.
  */
 @Component

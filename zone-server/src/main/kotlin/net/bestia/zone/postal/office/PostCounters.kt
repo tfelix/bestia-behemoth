@@ -39,7 +39,7 @@ class PostCounters(
   }
 
   /**
-   * The open counter [actor] stands at, without being told which: a bestia sent from the companion app. Reads only
+   * The open counter [actor] stands at, without being told which: a bestia sent from the web client. Reads only
    * [world], so a caller off the tick wraps it in one read.
    */
   fun openCounterNear(world: World, actor: EntityId): PostCounter? {

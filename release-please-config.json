@@ -12,9 +12,9 @@
       "extra-files": [
         "deploy/compose.yaml",
         "bestia-client/src/Settings/settings_manager.gd",
-        { "type": "json", "path": "companion-app/package.json", "jsonpath": "$.version" },
-        { "type": "json", "path": "companion-app/package-lock.json", "jsonpath": "$.version" },
-        { "type": "json", "path": "companion-app/package-lock.json", "jsonpath": "$.packages[''].version" }
+        { "type": "json", "path": "web-client/package.json", "jsonpath": "$.version" },
+        { "type": "json", "path": "web-client/package-lock.json", "jsonpath": "$.version" },
+        { "type": "json", "path": "web-client/package-lock.json", "jsonpath": "$.packages[''].version" }
       ]
     }
   }

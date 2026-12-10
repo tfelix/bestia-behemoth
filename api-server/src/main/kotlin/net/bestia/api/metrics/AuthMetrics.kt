@@ -5,13 +5,13 @@ import io.micrometer.core.instrument.MeterRegistry
 import org.springframework.stereotype.Component
 
 /**
- * What the companion auth turns away, and why. Tags are closed sets; the account, the token and the ticket never
+ * What the web client auth turns away, and why. Tags are closed sets; the account, the token and the ticket never
  * appear in one. Every combination is registered at start, so one that has not happened yet reads zero.
  */
 @Component
 class AuthMetrics(registry: MeterRegistry) {
 
-  /** Why a companion token did not verify. */
+  /** Why a web client token did not verify. */
   enum class TokenFailure { BAD_JWT, EXPIRED, WRONG_AUDIENCE, MISSING_SUBJECT, MISSING_EXPIRY, MISSING_ISSUED_AT, KICKED }
 
   /** What the `Authorization` header offered. */
@@ -45,7 +45,7 @@ class AuthMetrics(registry: MeterRegistry) {
 
   private val tokenFailures = TokenFailure.entries.associateWith {
     Counter.builder("api.auth.token.failures")
-      .description("Companion tokens that did not verify")
+      .description("Web client tokens that did not verify")
       .tag("reason", it.name.lowercase())
       .register(registry)
   }
@@ -57,7 +57,7 @@ class AuthMetrics(registry: MeterRegistry) {
           put(
             Triple(scheme, rejection, route),
             Counter.builder("api.auth.rejected")
-              .description("Requests the companion auth filter answered itself, by what the caller presented")
+              .description("Requests the web client auth filter answered itself, by what the caller presented")
               .tag("scheme", scheme.name.lowercase())
               .tag("status", rejection.tag)
               .tag("route", route.name.lowercase())

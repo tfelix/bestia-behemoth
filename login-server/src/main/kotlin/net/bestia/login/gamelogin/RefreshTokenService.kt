@@ -56,7 +56,7 @@ class RefreshTokenService(
     val now = LocalDateTime.now()
     val tokenHash = hash(rawToken)
 
-    // Checked before anything is spent: a companion token sent to the game's endpoint is refused and stays usable.
+    // Checked before anything is spent: a web client token sent to the game's endpoint is refused and stays usable.
     val presented = tokens.findById(tokenHash).orElse(null)
     if (presented != null && presented.client != client) {
       LOG.debug { "Refused a ${presented.client} refresh token presented as $client" }

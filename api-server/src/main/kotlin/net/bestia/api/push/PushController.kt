@@ -1,6 +1,6 @@
 package net.bestia.api.push
 
-import net.bestia.api.auth.CompanionAuthFilter.Companion.ACCOUNT_ID
+import net.bestia.api.auth.WebClientAuthFilter.Companion.ACCOUNT_ID
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.transaction.annotation.Transactional
@@ -21,7 +21,7 @@ import java.time.ZoneId
 
 /** Where an account's notifications go, and which ones it wants. */
 @RestController
-@RequestMapping("/v1/companion/push")
+@RequestMapping("/v1/web-client/push")
 class PushController(
   private val properties: PushProperties,
   private val subscriptions: PushSubscriptionRepository,

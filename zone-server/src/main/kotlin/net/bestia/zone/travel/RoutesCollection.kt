@@ -23,7 +23,7 @@ class RoutesCollection(
   shape = Shape.KEYED,
   maxEntries = config.maxSavedRoutes,
   maxBodyBytes = MAX_BODY_BYTES,
-  access = mapOf(Client.GAME to Access.WRITE, Client.COMPANION to Access.WRITE),
+  access = mapOf(Client.GAME to Access.WRITE, Client.WEB_CLIENT to Access.WRITE),
 ) {
 
   /** A null or blank [name] is made from where the route starts and ends whenever it is shown. */

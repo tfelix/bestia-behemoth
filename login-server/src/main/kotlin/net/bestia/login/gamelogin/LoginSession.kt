@@ -32,7 +32,7 @@ class LoginSession(
   @Column(name = "id_hash", length = 64)
   val idHash: String,
 
-  /** A loopback literal for the game ([RedirectUriValidator]), an allowlisted page for the companion app. */
+  /** A loopback literal for the game ([RedirectUriValidator]), an allowlisted page for the web client. */
   @Column(nullable = false, length = 255)
   val redirectUri: String,
 

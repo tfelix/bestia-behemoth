@@ -1,6 +1,6 @@
 package net.bestia.api.rest
 
-import net.bestia.api.auth.CompanionAuthFilter.Companion.ACCOUNT_ID
+import net.bestia.api.auth.WebClientAuthFilter.Companion.ACCOUNT_ID
 import net.bestia.api.bus.ZoneClient
 import net.bestia.api.cache.TileCache
 import net.bestia.api.map.MarkerTiles
@@ -24,7 +24,7 @@ import org.springframework.web.bind.annotation.RestController
 import java.time.Duration
 
 /**
- * A master's map, for the companion app and the game client: asked of the zone, which renders it from the live
+ * A master's map, for the web client and the game client: asked of the zone, which renders it from the live
  * world and the master's charts. A 404 means nothing of this tile is charted; a fully charted tile is the same
  * bytes for everyone and immutable; a partly charted one revalidates against its ETag.
  *
@@ -32,7 +32,7 @@ import java.time.Duration
  * have no extension, because they are live answers kept in memory and revalidated.
  */
 @RestController
-@RequestMapping("/v1/companion/masters/{masterId}/map")
+@RequestMapping("/v1/web-client/masters/{masterId}/map")
 class MapController(
   private val zone: ZoneClient,
   private val tiles: TileCache,

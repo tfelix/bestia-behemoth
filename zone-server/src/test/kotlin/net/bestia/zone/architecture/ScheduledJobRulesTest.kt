@@ -25,7 +25,7 @@ class ScheduledJobRulesTest {
   private val perNode = mapOf(
     "cluster/relay/HeldClients.kt#endHolds" to "it ends the holds of clients connected to this node",
     "cluster/relay/RelayingClientInbound.kt#tellOwedDisconnects" to "it tells other nodes about connections that ended on this node",
-    "companion/PresenceHeartbeat.kt#beat" to "it registers the accounts connected to this node",
+    "webclient/PresenceHeartbeat.kt#beat" to "it registers the accounts connected to this node",
     "doomsday/withering/CorruptionLayerSource.kt#announceChanges" to "it marks this node's ground overlay dirty",
     "faction/advantage/FactionAdvantages.kt#refreshScheduled" to "it reads the database into this node's memory",
     "faction/influence/FactionInfluence.kt#refreshScheduled" to "it reads the database into this node's memory",

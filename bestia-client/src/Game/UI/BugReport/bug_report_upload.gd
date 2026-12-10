@@ -3,7 +3,7 @@ class_name BugReportUpload extends Node
 
 signal finished(accepted: bool, status: int)
 
-const PATH := "/v1/companion/bug-reports"
+const PATH := "/v1/web-client/bug-reports"
 
 var _request: HTTPRequest
 
