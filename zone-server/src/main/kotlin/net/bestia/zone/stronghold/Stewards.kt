@@ -68,7 +68,7 @@ class Stewards(
   }
 
   private fun raise(world: World, stronghold: Stronghold) {
-    val seed = seeds.awake().firstOrNull { it.rank == stronghold.rank } ?: return
+    val seed = seeds.awake().firstOrNull { it.rank == stronghold.rank }?.takeIf(spots::isOwned) ?: return
     val at = spots.standingAt(seed, STEWARD_OFFSET_METRES, 0.0)
 
     val id = spawner.spawnMob(world, bestias.byIdentifier(SPECIES).id, at, persistent = false)

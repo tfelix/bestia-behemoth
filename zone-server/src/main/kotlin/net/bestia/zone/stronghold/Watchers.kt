@@ -149,7 +149,7 @@ class Watchers(
   }
 
   private fun raise(world: World, stronghold: Stronghold, post: Post, index: Int, at: Vec3L? = null) {
-    val seed = seeds.awake().firstOrNull { it.rank == stronghold.rank } ?: return
+    val seed = seeds.awake().firstOrNull { it.rank == stronghold.rank }?.takeIf(spots::isOwned) ?: return
     val home = spots.standingAt(seed)
     val roamTiles = (config.watcherRoamMetres / worldService.config.voxelSize).toLong()
 

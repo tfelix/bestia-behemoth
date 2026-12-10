@@ -22,7 +22,7 @@ class EmpyriteSeedSprouts(
   private val sproutOf = HashMap<Int, EntityId>()
 
   fun raise(world: World, seed: EmpyriteSeed) {
-    if (seed.rank in sproutOf) return
+    if (seed.rank in sproutOf || !spots.isOwned(seed)) return
 
     sproutOf[seed.rank] = world.createEntity { id ->
       add(id, Position.fromVec3(spots.standingAt(seed)))

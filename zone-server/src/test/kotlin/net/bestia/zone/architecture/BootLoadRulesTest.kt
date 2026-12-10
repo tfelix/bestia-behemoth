@@ -75,8 +75,6 @@ class BootLoadRulesTest {
     "boot/SettlementSpawnPointBootRunner.kt",
     "boot/SpellBindingBootRunner.kt",
     "boot/StatusEffectRestoreBootRunner.kt",
-    "boot/StrongholdBootRunner.kt",
-    "boot/TempleBootRunner.kt",
     "boot/TreasureBootRunner.kt",
     "boot/WardStoneBootRunner.kt",
     "boot/WaterBootRunner.kt",
@@ -93,6 +91,8 @@ class BootLoadRulesTest {
     "boot/EnvoyBootRunner.kt" to "faction/envoy/Envoys.kt",
     "boot/PoiBootRunner.kt" to "poi/PoiService.kt",
     "boot/RelicGuardBootRunner.kt" to "treasure/RelicGuards.kt",
+    "boot/StrongholdBootRunner.kt" to "stronghold/SeedSpots.kt",
+    "boot/TempleBootRunner.kt" to "faction/temple/TempleSites.kt",
     "boot/TownSignBootRunner.kt" to "townworks/sign/TownSigns.kt",
     "boot/WorldBossLairBootRunner.kt" to "worldboss/WorldBossLairService.kt",
   )

@@ -32,6 +32,7 @@ class StewardsTest {
     },
     seeds = mockk { every { awake() } returns listOf(west, east) },
     spots = mockk {
+      every { isOwned(any()) } returns true
       every { standingAt(any(), any(), any()) } answers {
         val seed = firstArg<EmpyriteSeed>()
         Vec3L((seed.x + secondArg<Double>()).toLong(), (seed.y + thirdArg<Double>()).toLong(), 40)
