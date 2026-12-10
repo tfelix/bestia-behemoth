@@ -1,5 +1,6 @@
 package net.bestia.zone.spawn.ecs
 
+import net.bestia.zone.cluster.OwnedCells
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.worldgen.history.SiteChannels
 import net.bestia.worldgen.pipeline.GeneratedWorld
@@ -26,6 +27,7 @@ class BattlefieldHaunts(
   private val worldService: WorldService,
   private val bestiaCatalogue: BestiaCatalogue,
   private val cellIndex: SpawnerCellIndex,
+  private val ownedCells: OwnedCells,
 ) {
 
   data class Haunt(
@@ -39,6 +41,7 @@ class BattlefieldHaunts(
   /** Boot only. */
   fun placeDens(world: World) {
     val haunts = hauntsOf(worldService.generated, worldService.record.id, bestiaCatalogue.all())
+      .filter { ownedCells.owns(it.position) }
 
     for (haunt in haunts) {
       val den = world.createEntity { id ->
