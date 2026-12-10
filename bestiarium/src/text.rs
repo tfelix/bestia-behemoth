@@ -51,7 +51,8 @@ pub fn rules_text(card: &CardDef) -> String {
 pub fn ability_text(ability: &Ability) -> String {
     let cost = Some(cost_text(&ability.cost)).filter(|cost| !cost.is_empty());
     let exhaust = ability.exhaust.then(|| "Exhaust".to_string());
-    let price: Vec<String> = cost.into_iter().chain(exhaust).collect();
+    let sacrifice = ability.sacrifice.then(|| "Sacrifice".to_string());
+    let price: Vec<String> = cost.into_iter().chain(exhaust).chain(sacrifice).collect();
     let effects: Vec<String> = ability.effects.iter().map(sentence).collect();
     match price.is_empty() {
         true => format!("Free: {}", effects.join(" ")),
@@ -82,6 +83,9 @@ fn sentence(effect: &Effect) -> String {
             format!("Give {} {attack:+}/{health:+} this turn.", aimed_at(to))
         }
         Effect::Destroy { to } => format!("Destroy {}.", aimed_at(to)),
+        Effect::Bury { to } => format!("Bury {}.", aimed_at(to)),
+        Effect::Banish { to } => format!("Banish {}.", aimed_at(to)),
+        Effect::Regrow { to } => format!("Regrow {}.", aimed_at(to)),
         Effect::Exhaust { to } => format!("Exhaust {}.", aimed_at(to)),
         Effect::Dispel => "Dispel a spell on the chain.".into(),
         Effect::ReshuffleGrave => "Shuffle your grave into your deck.".into(),
@@ -122,6 +126,7 @@ fn aimed_at(aim: Aim) -> &'static str {
         Aim::EnemyBestia => "an enemy Bestia",
         Aim::OwnBestia => "a Bestia of yours",
         Aim::Fixture => "a Relic or Sigil",
+        Aim::Itself => "this card",
         Aim::Spell => "a spell",
         Aim::EnemyMaster => "the enemy master",
         Aim::OwnMaster => "you",

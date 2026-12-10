@@ -120,7 +120,7 @@ fn target_for(
     let side = match chosen_aim(effects)? {
         Aim::Any => return Some(Target::Master(seat.other())),
         Aim::Fixture => return enemy_fixture(rules, state, seat),
-        Aim::Spell | Aim::EnemyMaster | Aim::OwnMaster => return None,
+        Aim::Spell | Aim::EnemyMaster | Aim::OwnMaster | Aim::Itself => return None,
         Aim::OwnBestia => seat,
         Aim::Bestia if helps => seat,
         Aim::Bestia | Aim::EnemyBestia => seat.other(),
