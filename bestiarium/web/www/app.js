@@ -44,7 +44,17 @@ async function loadEngine() {
 }
 
 function newChoice() {
-  return { invoke: null, abilitiesOf: null, attackers: new Set(), guards: new Map(), pickedGuard: null };
+  const inPacks = Object.entries(view?.state.battle.packs ?? {}).flat().map(Number);
+  return {
+    invoke: null,
+    xFor: null,
+    abilitiesOf: null,
+    // A pack is formed before the attack, so its two members are attackers already.
+    attackers: new Set(inPacks),
+    guards: new Map(),
+    pickedGuard: null,
+    arranged: [],
+  };
 }
 
 // ---- talking to the engine ----
@@ -86,7 +96,7 @@ function idleAction() {
   return null;
 }
 
-/** "mulligan", "initiative", "attackers", "guards" or "discard" when the game waits for the human, else null. */
+/** What the game waits for from the human, like "initiative", "guards" or "upkeep", else null. */
 function awaitingHuman() {
   if (view.result) return null;
   const [kind, seat] = Object.entries(view.state.awaiting)[0];
@@ -102,10 +112,27 @@ function clickHandCard({ position, card }) {
   if (view.options.wellsprings.includes(position)) return act({ play_wellspring: { position, card } });
   const option = view.options.invokes.find((invoke) => invoke.position === position);
   if (!option) return;
-  if (option.targets.length === 1 && option.targets[0] === null) {
-    return act({ invoke: { position, card, target: null } });
+  if (cards.get(card).x) {
+    choice.xFor = option;
+    return render();
   }
-  choice.invoke = { ...option, send: (target) => ({ invoke: { position, card, target } }) };
+  startInvoke(option, 0);
+}
+
+/** Invokes at once if the card has no target, else asks for one. */
+function startInvoke(option, x) {
+  const { position, card } = option;
+  const send = (target) => ({ invoke: { position, card, target, x } });
+  choice.xFor = null;
+  if (option.targets.length === 1 && option.targets[0] === null) return act(send(null));
+  choice.invoke = { ...option, send };
+  render();
+}
+
+/** One more card of the deck top gets its place. With the last one the order goes to the engine. */
+function arrangeNext(offset) {
+  choice.arranged.push(offset);
+  if (choice.arranged.length === view.arrange.length) return act({ arrange: { order: choice.arranged } });
   render();
 }
 
@@ -237,7 +264,10 @@ function fieldElement(id, onField) {
 
   const guarded = choice.guards.get(id) ?? guardedAttackerOf(id);
   let tag = "";
-  if (battle.attackers.includes(id)) tag = "attacks";
+  const packs = Object.entries(battle.packs ?? {});
+  if (packs.some(([behind]) => Number(behind) === id)) tag = "pack, behind";
+  else if (packs.some(([, front]) => front === id)) tag = "pack, in front";
+  else if (battle.attackers.includes(id)) tag = "attacks";
   else if (guarded !== undefined) tag = `guards ${cards.get(view.state.field[guarded]?.card)?.name ?? ""}`;
   else if (onField.drowsy) tag = "drowsy";
   if (tag) element.append(el("span", "tag", tag));
@@ -277,6 +307,7 @@ function cardElement(def, { small = false, onField = null, fieldId = null }) {
   const element = el("div", small ? "card small" : "card");
   element.style.setProperty("--el", `var(--${elementOf(def)})`);
   const cost = el("span", "cost");
+  if (def.x) cost.append(pip("normal", "X"));
   cost.append(...Object.entries(def.cost ?? {}).map(([element, amount]) => pip(element, amount)));
   const title = el("div", "title");
   title.append(el("span", "", def.name), cost);
@@ -306,6 +337,22 @@ function renderPrompt() {
   const outcome = view.result;
   if (outcome) {
     text = outcome === "draw" ? "The match is a draw." : outcome.won === HUMAN ? "You won." : "You lost.";
+  } else if (choice.xFor) {
+    const { max_x: maxX, card } = choice.xFor;
+    text = `Choose X for ${cards.get(card).name}. You pay it with mana of any element.`;
+    const values = Array.from({ length: Math.min(maxX, 12) }, (_, index) => index + 1);
+    buttons.push(...values.map((x) => button(String(x), () => startInvoke(choice.xFor, x))));
+    buttons.push(button("Cancel", () => ((choice.xFor = null), render())));
+  } else if (awaiting === "upkeep") {
+    const { card, cost, can_pay: canPay } = view.options.upkeep;
+    text = `${cards.get(card).name} asks for its upkeep: ${cost}. If you do not pay: see the card.`;
+    if (canPay) buttons.push(button("Pay", () => act("pay_upkeep"), true));
+    buttons.push(button("Do not pay", () => act("skip_upkeep"), !canPay));
+  } else if (awaiting === "arrange") {
+    text = "Foresee: these are the top cards of your deck. Click them in the order you want to draw them.";
+    const left = view.arrange.map((card, offset) => ({ card, offset })).filter(({ offset }) => !choice.arranged.includes(offset));
+    buttons.push(...left.map(({ card, offset }) => button(cards.get(card).name, () => arrangeNext(offset), true)));
+    if (choice.arranged.length) buttons.push(button("Start over", () => ((choice.arranged = []), render())));
   } else if (choice.invoke) {
     text = `Choose a target for ${cards.get(choice.invoke.card).name}.`;
     if (isTarget(null)) buttons.push(button("Without target", () => clickTarget(null)));
@@ -323,13 +370,22 @@ function renderPrompt() {
     buttons.push(button(chain.length ? "Let it happen" : "Pass", () => act("pass"), true));
   } else if (awaiting === "attackers") {
     const attackers = [...choice.attackers];
-    text = "Click the Bestias that attack.";
+    text = "Click the Bestias that attack. Two of them can form a pack if one has Pack.";
     buttons.push(
       button(attackers.length ? `Attack with ${attackers.length}` : "No attack", () => act({ attack: { attackers } }), true),
+    );
+    const nameOf = (id) => cards.get(view.state.field[id].card).name;
+    const packs = view.options.packs.filter((pair) => pair.every((id) => choice.attackers.has(id)));
+    buttons.push(
+      ...packs.map(([front, behind]) =>
+        button(`Pack: ${nameOf(front)} in front of ${nameOf(behind)}`, () => act({ form_pack: { front, behind } })),
+      ),
     );
   } else if (awaiting === "guards") {
     const guards = [...choice.guards].map(([guard, attacker]) => ({ guard, attacker }));
     text = choice.pickedGuard === null ? "Click a Bestia of yours to guard with." : "Now click the attacker it guards against.";
+    const needy = Object.entries(view.options.guards_needed);
+    text += needy.map(([id, needed]) => ` ${cards.get(view.state.field[id].card).name} needs ${needed} guards.`).join("");
     buttons.push(button(guards.length ? `Guard with ${guards.length}` : "No guard", () => act({ guard: { guards } }), true));
   } else if (awaiting === "discard") {
     text = "You hold more than 7 cards. Click one to discard.";

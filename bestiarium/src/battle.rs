@@ -125,7 +125,9 @@ impl GameState {
         Ok(())
     }
 
-    fn can_guard(&self, rules: &RuleSet, seat: Seat, order: GuardOrder) -> bool {
+    /// True if this guard may stand against this attacker. An attacker with Daunting also
+    /// needs [`guards_needed`](Self::guards_needed) guards in all.
+    pub fn can_guard(&self, rules: &RuleSet, seat: Seat, order: GuardOrder) -> bool {
         let GuardOrder { guard, attacker } = order;
         let is_ready_and_own = self
             .field
@@ -155,7 +157,7 @@ impl GameState {
     }
 
     /// How many guards an attacker needs at least: 1, or more with Daunting.
-    fn guards_needed(&self, rules: &RuleSet, attacker: FieldId) -> usize {
+    pub fn guards_needed(&self, rules: &RuleSet, attacker: FieldId) -> usize {
         let daunting = self
             .keywords_of(rules, attacker)
             .filter_map(|keyword| match keyword {
