@@ -340,6 +340,7 @@ namespace BestiaBehemothClient.Game.World.Mesh
       }
 
       MarkLateralMaterialFaces(blocks, occupancy, rawMaterial, appearance, width, depth, words);
+      MarkEdgeFaces(occupancy, raw, size, width, depth, words);
 
       var active = Dilate(raw, width, words);
       var (activeTerrain, activeFluid) = SplitMaterial(active, rawMaterial, width, words);
@@ -566,6 +567,42 @@ namespace BestiaBehemothClient.Game.World.Mesh
 
       var there = stripBase + pz;
       return occupancy[there] != 0 && appearance.SurfaceOf(blocks[there]) != mine;
+    }
+
+    /// <summary>
+    /// Marks the cells where two columns on either side of one of this chunk's edges disagree.
+    /// </summary>
+    /// <remarks>
+    /// <see cref="ChunkBands"/> compares only columns inside one chunk, so a cliff face lying exactly on a chunk edge
+    /// - rock in the last row of one chunk, open ground in the first row of the next - is marked by neither. Only
+    /// where a step beside it happened to dilate over it was it meshed; everywhere else it was a hole through the
+    /// cliff into the void. The patch holds both sides in its apron, so here the face is simply visible.
+    /// </remarks>
+    private static void MarkEdgeFaces(byte[] occupancy, ulong[] raw, int size, int width, int depth, int words)
+    {
+      for (var edge = 0; edge < 2; edge++)
+      {
+        // The last column before the edge; the first one past it is the next.
+        var near = edge == 0 ? ApronLow - 1 : ApronLow + size - 1;
+
+        for (var along = 0; along < width; along++)
+        {
+          MarkWhereColumnsDiffer(occupancy, raw, along * width + near, along * width + near + 1, depth, words);
+          MarkWhereColumnsDiffer(occupancy, raw, near * width + along, (near + 1) * width + along, depth, words);
+        }
+      }
+    }
+
+    private static void MarkWhereColumnsDiffer(byte[] occupancy, ulong[] raw, int a, int b, int depth, int words)
+    {
+      for (var pz = 0; pz < depth; pz++)
+      {
+        if (occupancy[a * depth + pz] != occupancy[b * depth + pz])
+        {
+          MarkAround(raw, a * words, depth, pz);
+          MarkAround(raw, b * words, depth, pz);
+        }
+      }
     }
 
     /// <summary>Sets a column's bit and the one either side of it, mirroring <c>ChunkBands.Reach</c>.</summary>

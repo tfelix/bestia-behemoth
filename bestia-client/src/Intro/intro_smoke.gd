@@ -28,6 +28,8 @@ const _BY_DOERTHE := Vector2i(168, 224)
 const _DOERTHE_ANSWERS := [1, 2, 4]
 ## West along the path, past where the way out of the home was closed until Dörthe asked for wood.
 const _PAST_THE_HOME_EXIT := Vector2i(130, 205)
+## Where a walk west stops while the way out is still closed: one tile short of IntroStory.HomeExit.
+const _AT_THE_HOME_EXIT := Vector2i(140, 205)
 ## IntroBags and its slots: the stone hatchet in the right hand, the leather jerkin as armour.
 const _HATCHET_ITEM := 102
 const _RIGHT_HAND := 5
@@ -102,6 +104,9 @@ func _run() -> void:
 
 	await _play_the_house(shot.get_basename() + "-house.png" if not shot.is_empty() else "")
 	await _walk_to(_OUTSIDE_THE_DOOR, _OUTSIDE_THE_DOOR)
+	await _walk_to(_BY_DOERTHE, _BY_DOERTHE)
+	# Before Dörthe asks for wood the walk stops at the way out, without stepping past it and back.
+	await _walk_to(_PAST_THE_HOME_EXIT, _AT_THE_HOME_EXIT)
 	await _walk_to(_BY_DOERTHE, _BY_DOERTHE)
 	await _talk_to_doerthe(shot.get_basename() + "-doerthe.png" if not shot.is_empty() else "")
 	await _walk_to(_OPEN_TILE, _OPEN_TILE)

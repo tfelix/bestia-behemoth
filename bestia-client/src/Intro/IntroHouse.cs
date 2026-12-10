@@ -6,8 +6,8 @@ using Entry = Bnet.ChunkStaticEntitiesSMSG.Types.Entry;
 namespace BestiaBehemothClient.Intro
 {
   /// <summary>
-  /// The home the player wakes up in: a 12 × 8 room of wooden walls on an earth floor, with a chest, a desk and a door
-  /// to the south that stays shut until the player is ready to go out.
+  /// The home the player wakes up in: a 12 × 8 room of wooden walls under a flat roof on an earth floor, with a chest,
+  /// a desk and a door to the south that stays shut until the player is ready to go out.
   /// </summary>
   /// <remarks>
   /// Built from the pieces a player builds with, so the client draws them and walks against their walls by its own
@@ -19,6 +19,10 @@ namespace BestiaBehemothClient.Intro
     /// <summary>zone-server's <c>StaticEntityKind</c> ordinals.</summary>
     private const uint WallKind = 52;
     private const uint DoorwayKind = 114;
+    private const uint RoofKind = 115;
+
+    /// <summary>A wall's height in voxels: the roof lies on top of the walls.</summary>
+    private const int WallHeight = 3;
     private const uint ChestKind = 58;
 
     /// <summary>A plain brown box with no click action: the nearest thing to a desk the client draws.</summary>
@@ -95,6 +99,14 @@ namespace BestiaBehemothClient.Intro
         {
           yield return Piece(id++, WallKind, x, Room.Bottom + 1, groundZ, turns: 1);
         }
+      }
+
+      // Over the room only: the client cuts the roof away while the player stands under it, and draws it again from
+      // the step out of the door.
+      for (var y = Room.Top; y <= Room.Bottom; y += 2)
+      for (var x = Room.Left; x <= Room.Right; x += 2)
+      {
+        yield return Piece(id++, RoofKind, x, y, groundZ + WallHeight, turns: 0);
       }
     }
 
