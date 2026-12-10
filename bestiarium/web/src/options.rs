@@ -73,6 +73,7 @@ pub fn options(rules: &RuleSet, state: &GameState, seat: Seat, hand: &[(u32, Car
                             position,
                             card,
                             target,
+                            x: 0,
                         },
                     )
                 })

@@ -25,6 +25,9 @@ pub enum Action {
         position: u32,
         card: CardId,
         target: Option<Target>,
+        /// For a card with X in its cost: the X the master pays.
+        #[serde(default, skip_serializing_if = "crate::state::is_zero")]
+        x: u32,
     },
     /// Use ability number `ability` of an own card on the field.
     Activate {
@@ -42,6 +45,10 @@ pub enum Action {
         position: u32,
         card: CardId,
     },
+    /// Pay the upkeep of the card that asks for it.
+    PayUpkeep,
+    /// Do not pay: the card's "or" happens.
+    SkipUpkeep,
     Concede,
 }
 
@@ -64,6 +71,8 @@ pub enum Illegal {
     WrongTime,
     CannotPay,
     BadTarget,
+    /// An X for a card without X in its cost.
+    BadX,
     BadSource,
     BadAttacker(FieldId),
     BadGuard(FieldId),

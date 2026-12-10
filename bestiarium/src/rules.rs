@@ -102,6 +102,21 @@ fn check_card(card: &CardDef) -> Result<(), RulesError> {
         }
     }
     let stays_on_field = card.is_bestia() || card.is_fixture();
+    if card.upkeep.is_some() && !stays_on_field {
+        return bad("only a card on the field has an upkeep");
+    }
+    let uses_x = |effects: &[Effect]| effects.iter().any(Effect::uses_x);
+    let died: &[Effect] = match &card.kind {
+        CardKind::Bestia { died, .. } => died,
+        _ => &[],
+    };
+    let after_the_invoke = card.abilities().iter().map(|ability| &ability.effects[..]);
+    let after_the_invoke = after_the_invoke
+        .chain([died])
+        .chain(card.upkeep.iter().map(|upkeep| &upkeep.or[..]));
+    if (uses_x(card.effects()) && !card.x) || after_the_invoke.into_iter().any(uses_x) {
+        return bad("an effect uses an X that nobody paid");
+    }
     let aims_at_itself = |effect: &Effect| effect.aim() == Some(crate::card::Aim::Itself);
     if !stays_on_field && card.effects().iter().any(aims_at_itself) {
         return bad("only a card on the field can aim at itself");

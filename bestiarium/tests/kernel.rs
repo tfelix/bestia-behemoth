@@ -108,6 +108,7 @@ fn a_hand_position_is_played_only_once_and_must_be_drawn() {
             position: 3,
             card: GRUNT,
             target: None,
+            x: 0,
         },
     );
     table.both_pass();
@@ -115,12 +116,14 @@ fn a_hand_position_is_played_only_once_and_must_be_drawn() {
         position: 3,
         card: GRUNT,
         target: None,
+        x: 0,
     };
     assert_eq!(table.attempt(First, again).unwrap_err(), Illegal::NotInHand);
     let not_drawn = Action::Invoke {
         position: 7,
         card: GRUNT,
         target: None,
+        x: 0,
     };
     assert_eq!(
         table.attempt(First, not_drawn).unwrap_err(),
