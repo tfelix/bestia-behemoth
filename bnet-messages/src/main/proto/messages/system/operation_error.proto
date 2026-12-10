@@ -752,6 +752,8 @@ enum OpError {
   OFFICE_MAX_LEVEL = 500;
   // The road's danger is more than 10 levels above the courier's own. The courier takes an easier route.
   ROUTE_TOO_DANGEROUS = 501;
+  // A card album holds as many cards as it has sleeves.
+  CARD_ALBUM_FULL = 502;
 }
 
 message OperationError {

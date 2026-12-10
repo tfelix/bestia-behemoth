@@ -308,7 +308,10 @@ class Item(
     }
   }
 
-  val isCard: Boolean get() = cardSpecies != null
+  val isCard: Boolean
+    get() {
+      return cardSpecies != null
+    }
 
   private val isThrown: Boolean
     get() {

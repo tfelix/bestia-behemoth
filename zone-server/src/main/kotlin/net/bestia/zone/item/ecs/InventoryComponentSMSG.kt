@@ -45,13 +45,6 @@ data class InventoryComponentSMSG(
     update.addComponents(StateBatchSmsgProto.ComponentDelta.newBuilder().setInventory(inventoryComponent))
   }
 
-  private fun CopyOrigin.toProto(): InventoryComponentSMSGProto.ItemOrigin =
-    InventoryComponentSMSGProto.ItemOrigin.newBuilder()
-      .setWorld(worldName)
-      .setFoundBy(foundBy)
-      .setFoundAt(foundAt.epochSecond)
-      .build()
-
   data class InventoryItem(
     val itemId: Int,
     val uniqueId: Long,

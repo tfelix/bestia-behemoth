@@ -63,10 +63,12 @@ NotebookPut
 OfferSettlement
 OfferTradeItem
 OpenBestiaStorage
+OpenCardAlbum
 OpenCrafting
 OpenShop
 PlanSettlement
 PostPickup
+PutCardsInAlbum
 QueueCraft
 QuoteParcel
 ReadLetter
@@ -120,6 +122,7 @@ StrongholdTabRequest
 SummonStoredBestia
 SurveyStops
 SwapStoredBestia
+TakeCardsFromAlbum
 TakeEgg
 TakeParcels
 TearDownAuctionHouse

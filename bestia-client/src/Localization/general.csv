@@ -1964,6 +1964,7 @@ ERROR_FACTION_WARD_TOO_CLOSE,Another ward pillar stands too near.
 ERROR_FACTION_WARD_IN_RIFT,A rift pulls on this land. No ward may stand here.
 ERROR_FACTION_WARD_NOT_FULL,This ward pillar is not full yet.
 ERROR_ROUTE_TOO_DANGEROUS,That road is too dangerous for you. Take an easier route first.
+ERROR_CARD_ALBUM_FULL,The album has no free sleeve left.
 ERROR_OFFICE_MAX_LEVEL,This post office is at its highest level.
 ERROR_TOWN_LEVEL_TOO_LOW,This needs a bigger settlement. Grow it into a Town first.
 ERROR_PARCEL_CANNOT_PAY,You need %s gold to pay for this parcel on delivery.
