@@ -144,8 +144,8 @@ pub enum Side {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Keyword {
-    /// Can only be guarded by a Bestia with Soaring or Skyguard.
-    Soaring,
+    /// Can only be guarded by a Bestia with Flying or Skyguard.
+    Flying,
     Skyguard,
     /// Deals its battle damage before Bestias without Pounce.
     Pounce,

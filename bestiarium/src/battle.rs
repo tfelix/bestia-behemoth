@@ -133,8 +133,8 @@ impl GameState {
             .field
             .get(&guard)
             .is_some_and(|bestia| bestia.master == seat && !bestia.exhausted);
-        let reaches = !self.has_keyword(rules, attacker, Keyword::Soaring)
-            || self.has_keyword(rules, guard, Keyword::Soaring)
+        let reaches = !self.has_keyword(rules, attacker, Keyword::Flying)
+            || self.has_keyword(rules, guard, Keyword::Flying)
             || self.has_keyword(rules, guard, Keyword::Skyguard);
         let guard_card = self.field.get(&guard).and_then(|g| rules.card(g.card));
         let is_kept_off = guard_card.is_some_and(|card| self.is_immune_to(rules, attacker, card))
