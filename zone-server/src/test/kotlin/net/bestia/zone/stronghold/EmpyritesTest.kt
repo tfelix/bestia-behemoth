@@ -47,7 +47,10 @@ class EmpyritesTest {
     strongholds = strongholds,
     seeds = mockk { every { awake() } returns listOf(seed) },
     sprouts = sprouts,
-    spots = mockk { every { standingAt(seed) } returns Vec3L(1_000, 1_000, 40) },
+    spots = mockk {
+      every { isOwned(seed) } returns true
+      every { standingAt(seed) } returns Vec3L(1_000, 1_000, 40)
+    },
     statusEffects = statusEffects,
     stewards = stewards,
     watchers = watchers,
