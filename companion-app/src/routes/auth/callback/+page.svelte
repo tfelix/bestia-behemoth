@@ -9,8 +9,8 @@
 
 	onMount(async () => {
 		try {
-			await finishLogin(page.url);
-			await goto(await landingPath(), { replaceState: true });
+			const returnTo = await finishLogin(page.url);
+			await goto(returnTo ?? (await landingPath()), { replaceState: true });
 		} catch (e) {
 			failure = e instanceof Error ? e.message : String(e);
 		}

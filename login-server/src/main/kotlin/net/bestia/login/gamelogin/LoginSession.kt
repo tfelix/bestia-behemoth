@@ -55,7 +55,12 @@ class LoginSession(
   @JdbcTypeCode(SqlTypes.VARCHAR)
   @Enumerated(EnumType.STRING)
   @Column(nullable = false, length = 16)
-  val client: LoginClient = LoginClient.GAME
+  val client: LoginClient = LoginClient.GAME,
+
+  @JdbcTypeCode(SqlTypes.VARCHAR)
+  @Enumerated(EnumType.STRING)
+  @Column(nullable = false, length = 16)
+  val intent: LoginIntent = LoginIntent.LOGIN
 ) {
 
   // VARCHAR, not the native ENUM the MariaDB dialect would otherwise pick: an ENUM column
@@ -70,6 +75,10 @@ class LoginSession(
 
   @Column(name = "authenticated_at", nullable = true)
   var authenticatedAt: LocalDateTime? = null
+
+  /** The passkey that signed the session in; its role decides what the session may change. */
+  @Column(name = "credential_id", nullable = true)
+  var credentialId: Long? = null
 
   /** Digest of the cookie set on the first page load; see [BrowserLoginService.claim]. */
   @Column(name = "browser_binding_hash", nullable = true, length = 64)

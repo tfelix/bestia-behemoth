@@ -16,10 +16,6 @@ import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
 import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.jdbc.core.JdbcTemplate
-import org.springframework.transaction.PlatformTransactionManager
-import org.springframework.transaction.TransactionDefinition
-import org.springframework.transaction.support.TransactionTemplate
 import org.testcontainers.containers.GenericContainer
 import java.time.Duration
 import java.util.concurrent.TimeUnit
@@ -30,12 +26,6 @@ class GmCommandScenario : BasePasskeyScenario() {
 
   @Autowired
   private lateinit var kicks: KickStream
-
-  @Autowired
-  private lateinit var jdbc: JdbcTemplate
-
-  @Autowired
-  private lateinit var transactionManager: PlatformTransactionManager
 
   @Autowired
   private lateinit var valkeyContainer: GenericContainer<*>
@@ -172,12 +162,5 @@ class GmCommandScenario : BasePasskeyScenario() {
     committed { jdbc.update("UPDATE account SET role = ? WHERE id = ?", role.name, accountId) }
 
     return SignedIn(accountId, body.get("refresh_token").asText())
-  }
-
-  /** The scenario runs in a test transaction the server cannot see into, so writes it must see are committed. */
-  private fun committed(block: () -> Unit) {
-    val template = TransactionTemplate(transactionManager)
-    template.propagationBehavior = TransactionDefinition.PROPAGATION_REQUIRES_NEW
-    template.executeWithoutResult { block() }
   }
 }

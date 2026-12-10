@@ -6,6 +6,8 @@ import net.bestia.login.account.AccountLoginGuard
 import net.bestia.login.account.AccountRepository
 import net.bestia.login.account.AccountSessionTerminator
 import net.bestia.login.account.DisplayNames
+import net.bestia.login.account.security.AccountSecurityLog
+import net.bestia.login.account.security.SecurityEventType
 import net.bestia.login.metrics.LoginMetrics
 import net.bestia.login.webauthn.WebAuthnException
 import net.bestia.login.webauthn.WebAuthnRegistrationService
@@ -15,10 +17,8 @@ import org.springframework.transaction.annotation.Transactional
 /**
  * The way back in for a player who has lost every passkey.
  *
- * Redeeming a code does not by itself sign anyone in: it opens a registration ceremony, and the
- * account is only reachable again once a new credential has actually been created and verified.
- * That keeps a leaked code from being usable without also completing a WebAuthn ceremony on a real
- * authenticator.
+ * Redeeming a code does not by itself sign anyone in: it opens a registration ceremony, and the passkey made
+ * there only works once [PendingRecoveryService] has waited out `account.recovery-wait`.
  */
 @Service
 class AccountRecoveryService(
@@ -27,6 +27,7 @@ class AccountRecoveryService(
   private val registrationService: WebAuthnRegistrationService,
   private val accountLoginGuard: AccountLoginGuard,
   private val accountSessionTerminator: AccountSessionTerminator,
+  private val securityLog: AccountSecurityLog,
   private val metrics: LoginMetrics = LoginMetrics()
 ) {
 
@@ -59,14 +60,15 @@ class AccountRecoveryService(
     // without one is as likely to be whoever took them as the owner. Done on the spent code rather
     // than on the finished ceremony: the code is the part that proves this came from the owner's own
     // records, and waiting would leave the thief's session alive through a recovery that failed.
+    // It also sends the owner, if the owner is not the one recovering, back through the passkey page, which
+    // shows the recovery and offers to cancel it.
     accountSessionTerminator.terminate(account.id, KickReason.RECOVERED)
+    securityLog.record(account.id, SecurityEventType.RECOVERY_CODE_USED)
 
     return registrationService.startCredentialRegistration(
       accountId = account.id,
       loginSessionIdHash = loginSessionIdHash,
-      // The code just spent is gone, and the rest of the set goes with it: a set that has been
-      // used once has been out of the player's exclusive control at least that long.
-      reissueRecoveryCodes = true
+      recovery = true
     )
   }
 

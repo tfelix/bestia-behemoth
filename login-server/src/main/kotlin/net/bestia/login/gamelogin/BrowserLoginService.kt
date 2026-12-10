@@ -75,7 +75,7 @@ class BrowserLoginService(
    * server-side state, never from the request, so a proof from one login cannot be attached to another.
    */
   @Transactional
-  fun authenticate(sessionIdHash: String, accountId: Long, browserBinding: String?) {
+  fun authenticate(sessionIdHash: String, accountId: Long, credentialId: Long, browserBinding: String?): LoginSession {
     val session = loginSessions.findByHash(sessionIdHash)
       ?: throw GameLoginException(GameLoginReason.NO_SESSION, "login session no longer exists")
 
@@ -89,7 +89,9 @@ class BrowserLoginService(
       throw GameLoginException(GameLoginReason.BANNED, reason)
     }
 
-    loginSessions.markAuthenticated(session, accountId)
+    loginSessions.markAuthenticated(session, accountId, credentialId)
+
+    return session
   }
 
   private fun requireBoundTo(session: LoginSession, browserBinding: String?) {

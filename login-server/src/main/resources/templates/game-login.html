@@ -9,7 +9,7 @@
 <body>
 <main class="card"
       id="app"
-      th:attr="data-session=${sessionId}, data-register=${register}">
+      th:attr="data-session=${sessionId}, data-intent=${intent}, data-client=${client}">
 
   <h1 class="wordmark" th:text="${rpName}">BESTIA</h1>
 
@@ -35,8 +35,8 @@
 
   <form id="recover-form" class="hidden" autocomplete="off">
     <p class="lead">
-      Enter your account name and one of the recovery codes you saved when the account was created.
-      You will be asked to create a fresh passkey straight away.
+      Enter your account name and your recovery code. You will create a new passkey, which works once the
+      recovery waiting period is over.
     </p>
     <label for="recover-name">Your account name</label>
     <input type="text" id="recover-name" maxlength="32" autocomplete="off" spellcheck="false">
@@ -47,20 +47,56 @@
     <button type="button" class="secondary" data-back>Back</button>
   </form>
 
-  <section id="recovery" class="hidden">
-    <h2>Save your recovery codes</h2>
+  <section id="recovery-pending" class="hidden">
+    <h2 id="pending-heading">A recovery is waiting</h2>
+    <p class="warning" id="pending-text"></p>
+    <button type="button" id="pending-cancel" class="primary hidden">Cancel the recovery</button>
+  </section>
+
+  <section id="recovery-kit" class="hidden">
+    <h2>Save your recovery code</h2>
     <p class="warning">
-      These are shown once and never again. Bestia holds no email address for you, so if you lose
-      every passkey <em>and</em> these codes, nobody can restore the account.
+      It is shown once and never again. Bestia holds no email address for you, so if you lose every passkey
+      <em>and</em> this code, nobody can restore the account.
     </p>
-    <ul id="recovery-codes" class="codes"></ul>
+    <dl class="kit">
+      <dt>Account name</dt>
+      <dd id="kit-name"></dd>
+      <dt>Recovery code</dt>
+      <dd id="kit-code" class="code"></dd>
+    </dl>
+    <div class="row">
+      <button type="button" id="kit-download" class="secondary">Download</button>
+      <button type="button" id="kit-copy" class="secondary">Copy</button>
+    </div>
+    <label class="check">
+      <input type="checkbox" id="kit-saved">
+      I have saved my recovery code somewhere safe.
+    </label>
+  </section>
+
+  <section id="security" class="hidden">
+    <h2>Account security</h2>
+    <p class="lead" id="security-name"></p>
+
+    <h3>Passkeys</h3>
+    <ul id="passkeys" class="items"></ul>
+    <button type="button" id="security-add" class="secondary">Add a passkey</button>
+
+    <h3>Recovery code</h3>
+    <p class="hint-block" id="security-code-state"></p>
+    <button type="button" id="security-new-code" class="secondary">Make a new recovery code</button>
+
+    <h3>Recent activity</h3>
+    <ul id="events" class="items events"></ul>
   </section>
 
   <section id="done" class="hidden">
     <h2 id="done-heading">You are signed in</h2>
     <button type="button" id="continue-button" class="primary">Continue to the game</button>
     <button type="button" id="add-credential-button" class="secondary">Add another passkey</button>
-    <p class="lead">
+    <button type="button" id="show-security" class="link">Account security</button>
+    <p class="lead" id="done-hint">
       Adding a second passkey - a security key, or a passkey on your phone - means losing one device
       does not lock you out.
     </p>
