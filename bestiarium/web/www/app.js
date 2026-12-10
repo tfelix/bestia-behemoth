@@ -377,7 +377,8 @@ function renderPrompt() {
     buttons.push(button("Keep", () => act("keep"), true));
     if (view.options.mulligan) buttons.push(button("Mulligan", () => act("mulligan")));
   } else if (awaiting === "initiative") {
-    text = chain.length ? "A spell is on the chain. Answer with a Quick, or let it happen." : "Play cards, or pass.";
+    const beforeClash = view.state.phase === "guard" ? "The guards are named. Use a Quick or an ability now, or pass and the damage is dealt." : null;
+    text = chain.length ? "A spell is on the chain. Answer with a Quick, or let it happen." : (beforeClash ?? "Play cards, or pass.");
     buttons.push(button(chain.length ? "Let it happen" : "Pass", () => act("pass"), true));
   } else if (awaiting === "attackers") {
     const attackers = [...choice.attackers];
