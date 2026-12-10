@@ -113,7 +113,8 @@ impl Table {
             Awaiting::Arrange(seat) => (
                 seat,
                 Action::Arrange {
-                    order: (0..self.state.master(seat).to_arrange).collect(),
+                    top: (0..self.state.master(seat).to_arrange).collect(),
+                    bottom: Vec::new(),
                 },
             ),
             Awaiting::Discard(seat) => (

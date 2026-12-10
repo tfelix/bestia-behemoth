@@ -114,13 +114,17 @@ pub struct MasterState {
     /// Draw numbers of cards that left the deck for the grave and still need a face.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub to_mill: Vec<u32>,
-    /// How many cards on top of the deck the master may still put in an order.
+    /// How many cards on top of the deck the master may still look at and put back.
     #[serde(default, skip_serializing_if = "is_zero")]
     pub to_arrange: u32,
-    /// Draw numbers that take another card than the next one of the deck order, because the
-    /// master arranged the top of the deck: each takes the place of the draw number it maps to.
+    /// Draws that took another card than the next one of the deck order, because the master
+    /// arranged the deck: each took the place of the draw number it maps to.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub arranged: BTreeMap<u32, u32>,
+    /// The places the next draws take, once the master arranged the deck. Empty while the
+    /// deck is still in its shuffled order.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub arranged_deck: Vec<u32>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -164,30 +168,55 @@ impl MasterState {
         })
     }
 
-    /// Lets the next draws take the top cards of the deck in `order`: the first draw takes the
-    /// card that was `order[0]` places below the top.
-    pub(crate) fn arrange_top(&mut self, order: &[u32]) {
-        let places: Vec<u32> = order
-            .iter()
-            .map(|offset| self.place_taken_by(self.drawn + offset))
+    /// The top card leaves the deck and gets the next draw number.
+    pub(crate) fn take_top_card(&mut self) -> u32 {
+        let draw_number = self.drawn;
+        if !self.arranged_deck.is_empty() {
+            let place = self.arranged_deck.remove(0);
+            if place != draw_number {
+                self.arranged.insert(draw_number, place);
+            }
+        }
+        self.deck_size -= 1;
+        self.drawn += 1;
+        draw_number
+    }
+
+    /// Takes the cards the master looked at out of the deck and puts them back: `top` in this
+    /// order on the deck, `bottom` in this order under it. A number is how far below the top
+    /// the card was.
+    pub(crate) fn arrange_deck(&mut self, top: &[u32], bottom: &[u32]) {
+        let shuffled_order = self.drawn..self.drawn + self.deck_size;
+        let deck: Vec<u32> = match self.arranged_deck.is_empty() {
+            true => shuffled_order.clone().collect(),
+            false => std::mem::take(&mut self.arranged_deck),
+        };
+        let looked_at = top.len() + bottom.len();
+        let place_of = |offset: &u32| deck[*offset as usize];
+        let on_top = top.iter().map(place_of);
+        let below = bottom.iter().map(place_of);
+        let arranged: Vec<u32> = on_top
+            .chain(deck[looked_at..].iter().copied())
+            .chain(below)
             .collect();
-        for (draw_number, place) in (self.drawn..).zip(places) {
-            self.arranged.insert(draw_number, place);
+        if !arranged.iter().copied().eq(shuffled_order) {
+            self.arranged_deck = arranged;
         }
     }
 
-    /// The deck is shuffled again: what the master arranged for future draws is gone.
-    pub(crate) fn forget_arranged_top(&mut self) {
-        let drawn = self.drawn;
-        self.arranged.retain(|&draw_number, _| draw_number < drawn);
+    /// The deck is shuffled again: what the master arranged is gone.
+    pub(crate) fn forget_arranged_deck(&mut self) {
+        self.arranged_deck.clear();
         self.to_arrange = 0;
     }
 
     fn place_taken_by(&self, draw_number: u32) -> u32 {
-        self.arranged
-            .get(&draw_number)
-            .copied()
-            .unwrap_or(draw_number)
+        let still_in_deck = draw_number.checked_sub(self.drawn);
+        let place = match still_in_deck {
+            Some(below_top) => self.arranged_deck.get(below_top as usize),
+            None => self.arranged.get(&draw_number),
+        };
+        place.copied().unwrap_or(draw_number)
     }
 
     pub fn deck_place(&self, draw_number: u32) -> DeckPlace {
