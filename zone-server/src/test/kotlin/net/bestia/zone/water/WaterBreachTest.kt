@@ -1,5 +1,6 @@
 package net.bestia.zone.water
 
+import net.bestia.zone.cluster.OwnedCells
 import io.mockk.every
 import io.mockk.mockk
 import net.bestia.worldgen.core.ChunkPos
@@ -77,7 +78,7 @@ class WaterBreachTest {
   @Test
   fun `a hole dug beside the sea fills with sea water`() {
     val chunkService = chunkService(allowWaterBreach = true)
-    val water = WaterService(chunkService, WaterConfig())
+    val water = WaterService(chunkService, WaterConfig(), OwnedCells(mockk()))
     val shore = findShore(chunkService)
 
     val carved = chunkService.carve(CarveBrush.sphere(shore.x + 0.5, shore.y + 0.5, shore.z + 0.5, RADIUS))

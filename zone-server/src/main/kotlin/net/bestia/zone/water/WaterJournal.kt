@@ -1,5 +1,7 @@
 package net.bestia.zone.water
 
+import net.bestia.zone.geometry.CellStore
+import net.bestia.zone.geometry.CellSet
 import net.bestia.zone.cluster.OwnedCells
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.worldgen.core.ChunkPos
@@ -17,7 +19,7 @@ class WaterJournal(
   private val worldService: WorldService,
   private val asyncJobExecutor: AsyncJobExecutor,
   private val ownedCells: OwnedCells,
-) {
+) : CellStore {
 
   /** What the table holds as far as this process knows, so a flush writes only the difference. */
   private var written: Set<ChunkPos> = emptySet()
@@ -59,6 +61,18 @@ class WaterJournal(
 
     written = held
     return added.size + released.size
+  }
+
+  /**
+   * The rows of the cells stay: they tell the next owner where water may still be moving. Flushed first, so a
+   * chunk held only since the last flush has its row too.
+   */
+  override fun unload(cells: CellSet) {
+    flush()
+
+    val leaving = written.filter { ownedCells.ownsColumn(it.x, it.y, cells) }.toSet()
+    water.release(leaving)
+    written = written - leaving
   }
 
   private companion object {
