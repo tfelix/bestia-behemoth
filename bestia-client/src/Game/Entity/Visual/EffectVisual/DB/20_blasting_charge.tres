@@ -5,5 +5,5 @@
 
 [resource]
 script = ExtResource("1_script")
-effect_id = 30
+effect_id = 20
 effect_visual = ExtResource("2_scene")
