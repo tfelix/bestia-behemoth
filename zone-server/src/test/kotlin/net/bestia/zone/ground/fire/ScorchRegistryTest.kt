@@ -1,5 +1,6 @@
 package net.bestia.zone.ground.fire
 
+import net.bestia.zone.geometry.CellSet
 import net.bestia.zone.cluster.OwnedCells
 import net.bestia.zone.ground.ColumnKey
 import io.mockk.every
@@ -202,6 +203,23 @@ class ScorchRegistryTest {
     assertNotNull(sut.scarOf(here))
     assertNull(sut.scarOf(there))
     verify(exactly = 0) { repository.deleteAll(any<List<ScorchMark>>()) }
+  }
+
+  @Test
+  fun `unloading a cell forgets its scars and deletes no row`() {
+    val leaving = ColumnKey.of(7, 7)
+    val staying = ColumnKey.of(70, 7)
+    val cells = CellSet.Of(setOf(0))
+    every { ownedCells.ownsColumn(7, 7, cells) } returns true
+    every { ownedCells.ownsColumn(70, 7, cells) } returns false
+    val sut = registry(rows = listOf(row(leaving), row(staying)))
+    sut.loadAll()
+
+    sut.unload(cells)
+
+    assertNull(sut.scarOf(leaving))
+    assertNotNull(sut.scarOf(staying))
+    verify(exactly = 0) { repository.deleteById(any()) }
   }
 
   @Test
