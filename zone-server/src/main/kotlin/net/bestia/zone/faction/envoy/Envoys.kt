@@ -1,5 +1,8 @@
 package net.bestia.zone.faction.envoy
 
+import net.bestia.zone.cluster.CellLoader
+import net.bestia.zone.geometry.CellSet
+import net.bestia.zone.persistence.Rehydration
 import net.bestia.zone.cluster.OwnedCells
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.worldgen.civ.BuildingFunction
@@ -26,14 +29,22 @@ class Envoys(
   private val bestias: BestiaCatalogue,
   private val spawner: BestiaEntitySpawner,
   private val ownedCells: OwnedCells,
-) {
+) : CellLoader {
 
   /** Every stand, in a fixed order. Read off the tick by the Novitiate, so built once and never changed. */
   val stands: List<EnvoyStand> by lazy { findStands() }
 
   /** Boot only. */
   fun raiseAll(world: World) {
-    val here = stands.filter { ownedCells.owns(it.position) }
+    read(ownedCells.current()).into(world)
+  }
+
+  override fun read(cells: CellSet): Rehydration {
+    return Rehydration { world -> raise(world, cells) }
+  }
+
+  private fun raise(world: World, cells: CellSet) {
+    val here = stands.filter { ownedCells.owns(it.position, cells) }
     for (stand in here) {
       val id = spawner.spawnMob(world, bestias.byIdentifier(speciesOf(stand.faction)).id, stand.position, persistent = false)
       world.add(id, FactionEnvoy(stand.faction, stand.settlementIndex))

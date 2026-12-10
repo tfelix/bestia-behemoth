@@ -1,5 +1,8 @@
 package net.bestia.zone.atonement
 
+import net.bestia.zone.cluster.CellLoader
+import net.bestia.zone.geometry.CellSet
+import net.bestia.zone.persistence.Rehydration
 import net.bestia.zone.cluster.OwnedCells
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.worldgen.atonement.AtonementShrines
@@ -30,10 +33,18 @@ class ShrinesOfAtonement(
   private val kinds: PropKindRegistry,
   private val statusEffects: StatusEffectService,
   private val ownedCells: OwnedCells,
-) {
+) : CellLoader {
 
   /** Boot only. */
   fun raiseAll(world: World) {
+    read(ownedCells.current()).into(world)
+  }
+
+  override fun read(cells: CellSet): Rehydration {
+    return Rehydration { world -> raise(world, cells) }
+  }
+
+  private fun raise(world: World, cells: CellSet) {
     val generated = worldService.generated
     val config = generated.config
     val shrines = AtonementShrines.of(generated)
@@ -46,10 +57,9 @@ class ShrinesOfAtonement(
         y = (shrine.y / config.voxelSize).toLong(),
         z = ChunkCoords.standingZ(config, ground)
       )
-      if (ownedCells.owns(at)) raise(world, shrine.index, at)
+      if (ownedCells.owns(at, cells)) raise(world, shrine.index, at)
     }
 
-    LOG.info { "Raised ${shrines.size} Shrines of Atonement" }
   }
 
   private fun raise(world: World, index: Int, at: Vec3L) {
