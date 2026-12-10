@@ -1,7 +1,7 @@
 //! The English rules text of a card, built from its data. Every client shows the same words, and
 //! a card cannot say something else than it does.
 
-use crate::card::{Ability, Aim, CardDef, CardKind, Effect, Lasting, Side};
+use crate::card::{Ability, Aim, CardDef, CardKind, Effect, Keyword, Lasting, Side};
 use crate::element::{Element, Mana};
 
 /// Keywords first, then one sentence per effect.
@@ -20,7 +20,11 @@ pub fn rules_text(card: &CardDef) -> String {
             died,
             ..
         } => {
-            sentences.extend(keywords.iter().map(|keyword| format!("{keyword:?}.")));
+            sentences.extend(
+                keywords
+                    .iter()
+                    .map(|&keyword| format!("{}.", keyword_text(keyword))),
+            );
             sentences.extend(
                 played
                     .iter()
@@ -84,6 +88,17 @@ fn sentence(effect: &Effect) -> String {
     }
 }
 
+/// A keyword as it stands on a card, like "Soaring", "Daunting 2" or "Immune to fire".
+pub fn keyword_text(keyword: Keyword) -> String {
+    let lower = |element: Element| format!("{element:?}").to_lowercase();
+    match keyword {
+        Keyword::Daunting(guards) => format!("Daunting {guards}"),
+        Keyword::Stride(element) => format!("Stride ({})", lower(element)),
+        Keyword::Immune(element) => format!("Immune to {}", lower(element)),
+        plain => format!("{plain:?}"),
+    }
+}
+
 fn lasting_sentence(lasting: &Lasting) -> String {
     let bestias_of = |side| match side {
         Side::Own => "Your Bestias",
@@ -94,7 +109,9 @@ fn lasting_sentence(lasting: &Lasting) -> String {
         Lasting::Boost { attack, health, to } => {
             format!("{} get {attack:+}/{health:+}.", bestias_of(to))
         }
-        Lasting::Grant { keyword, to } => format!("{} have {keyword:?}.", bestias_of(to)),
+        Lasting::Grant { keyword, to } => {
+            format!("{} have {}.", bestias_of(to), keyword_text(keyword))
+        }
     }
 }
 

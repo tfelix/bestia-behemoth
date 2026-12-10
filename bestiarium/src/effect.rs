@@ -1,25 +1,38 @@
 //! What happens when a spell leaves the chain, and what the game cleans up after every action.
 
-use crate::card::{Aim, CardKind, Effect, Keyword, Lasting, Side, chosen_aim};
+use crate::card::{Aim, CardDef, CardId, CardKind, Effect, Keyword, Lasting, Side, chosen_aim};
 use crate::rules::RuleSet;
 use crate::state::{FieldId, GameState, Outcome, Reshuffle, Seat, Spell, Target};
 
+/// Who deals damage. A Bestia on the field counts with the keywords it has there, any other
+/// source with the keywords on its card.
+#[derive(Clone, Copy)]
+pub(crate) struct Source {
+    pub card: CardId,
+    pub master: Seat,
+    pub on_field: Option<FieldId>,
+}
+
 impl GameState {
+    /// `source` is the card whose spell or ability does the aiming.
     pub(crate) fn is_legal_target(
         &self,
         rules: &RuleSet,
         chooser: Seat,
+        source: &CardDef,
         aim: Aim,
         target: Target,
     ) -> bool {
+        let is_open_bestia =
+            |id| self.is_bestia(rules, id) && self.can_be_aimed_at(rules, chooser, source, id);
         match (aim, target) {
             (Aim::Any, Target::Master(_)) => true,
-            (Aim::Any | Aim::Bestia, Target::Bestia(id)) => self.is_bestia(rules, id),
+            (Aim::Any | Aim::Bestia, Target::Bestia(id)) => is_open_bestia(id),
             (Aim::OwnBestia, Target::Bestia(id)) => {
-                self.is_bestia(rules, id) && self.field[&id].master == chooser
+                is_open_bestia(id) && self.field[&id].master == chooser
             }
             (Aim::EnemyBestia, Target::Bestia(id)) => {
-                self.is_bestia(rules, id) && self.field[&id].master != chooser
+                is_open_bestia(id) && self.field[&id].master != chooser
             }
             (Aim::Fixture, Target::Fixture(id)) => self.is_fixture(rules, id),
             (Aim::Spell, Target::Spell(id)) => {
@@ -28,6 +41,27 @@ impl GameState {
             }
             _ => false,
         }
+    }
+
+    fn can_be_aimed_at(
+        &self,
+        rules: &RuleSet,
+        chooser: Seat,
+        source: &CardDef,
+        id: FieldId,
+    ) -> bool {
+        let is_enemy = self
+            .field
+            .get(&id)
+            .is_some_and(|bestia| bestia.master != chooser);
+        !self.has_keyword(rules, id, Keyword::Veiled)
+            && !(is_enemy && self.has_keyword(rules, id, Keyword::Warded))
+            && !self.is_immune_to(rules, id, source)
+    }
+
+    pub(crate) fn is_immune_to(&self, rules: &RuleSet, id: FieldId, card: &CardDef) -> bool {
+        card.element()
+            .is_some_and(|element| self.has_keyword(rules, id, Keyword::Immune(element)))
     }
 
     pub(crate) fn resolve_top_spell(&mut self, rules: &RuleSet) {
@@ -44,7 +78,7 @@ impl GameState {
         let aim = chosen_aim(effects);
         // A target can be gone by now: the spell was on the chain while other spells happened.
         let target = spell.target.filter(|&target| {
-            aim.is_some_and(|aim| self.is_legal_target(rules, spell.master, aim, target))
+            aim.is_some_and(|aim| self.is_legal_target(rules, spell.master, card, aim, target))
         });
         let lost_its_target = aim.is_some() && target.is_none();
 
@@ -62,34 +96,28 @@ impl GameState {
             }
         }
         // An effect that lost its target finds `None` and does nothing.
+        let source = Source {
+            card: spell.card,
+            master: spell.master,
+            on_field: None,
+        };
         for effect in effects {
-            self.apply(rules, spell.master, effect, target);
+            self.apply(rules, source, effect, target);
         }
     }
 
-    fn apply(&mut self, rules: &RuleSet, master: Seat, effect: &Effect, target: Option<Target>) {
+    fn apply(&mut self, rules: &RuleSet, source: Source, effect: &Effect, target: Option<Target>) {
+        let master = source.master;
         match (effect, target) {
-            (
-                Effect::Damage {
-                    amount,
-                    to: Aim::EnemyMaster,
-                },
-                _,
-            ) => self.master_mut(master.other()).health -= amount,
-            (
-                Effect::Damage {
-                    amount,
-                    to: Aim::OwnMaster,
-                },
-                _,
-            ) => self.master_mut(master).health -= amount,
-            (Effect::Damage { amount, .. }, Some(Target::Master(seat))) => {
-                self.master_mut(seat).health -= amount
-            }
-            (Effect::Damage { amount, .. }, Some(Target::Bestia(id))) => {
-                self.field
-                    .entry(id)
-                    .and_modify(|bestia| bestia.damage += amount);
+            (Effect::Damage { amount, to }, target) => {
+                let hit = match to {
+                    Aim::EnemyMaster => Some(Target::Master(master.other())),
+                    Aim::OwnMaster => Some(Target::Master(master)),
+                    _ => target,
+                };
+                if let Some(hit) = hit {
+                    self.deal_damage(rules, source, hit, *amount);
+                }
             }
             (Effect::GainHealth { amount }, _) => self.master_mut(master).health += amount,
             (Effect::Draw { count }, _) => (0..*count).for_each(|_| self.draw(master)),
@@ -100,7 +128,7 @@ impl GameState {
                 });
             }
             (Effect::Destroy { .. }, Some(Target::Bestia(id) | Target::Fixture(id))) => {
-                self.bury(rules, id)
+                self.destroy(rules, id)
             }
             (Effect::Exhaust { .. }, Some(Target::Bestia(id))) => {
                 self.field
@@ -110,6 +138,50 @@ impl GameState {
             (Effect::Dispel, Some(Target::Spell(id))) => self.dispel(id),
             (Effect::ReshuffleGrave, _) => self.reshuffle_grave(master),
             _ => {}
+        }
+    }
+
+    /// Damage from `source` to a Bestia or a master. The keywords of the source decide what
+    /// else happens.
+    pub(crate) fn deal_damage(
+        &mut self,
+        rules: &RuleSet,
+        source: Source,
+        target: Target,
+        amount: i32,
+    ) {
+        let Some(card) = rules.card(source.card) else {
+            return;
+        };
+        if amount <= 0 {
+            return;
+        }
+        let source_has = |state: &GameState, keyword| match source.on_field {
+            Some(id) if state.field.contains_key(&id) => state.has_keyword(rules, id, keyword),
+            _ => card.has_keyword(keyword),
+        };
+        match target {
+            Target::Master(seat) => self.master_mut(seat).health -= amount,
+            Target::Bestia(id) if self.is_immune_to(rules, id, card) => return,
+            Target::Bestia(id) => {
+                let venomed = source_has(self, Keyword::Venom);
+                let Some(bestia) = self.field.get_mut(&id) else {
+                    return;
+                };
+                bestia.damage += amount;
+                bestia.venomed |= venomed;
+            }
+            Target::Fixture(_) | Target::Spell(_) => return,
+        }
+        if source_has(self, Keyword::Leech) {
+            self.master_mut(source.master).health += amount;
+        }
+    }
+
+    /// What "destroy" does to a card on the field.
+    fn destroy(&mut self, rules: &RuleSet, id: FieldId) {
+        if !self.has_keyword(rules, id, Keyword::Unbreakable) {
+            self.bury(rules, id);
         }
     }
 
@@ -141,8 +213,13 @@ impl GameState {
         self.master_mut(buried.master).grave.push(buried.card);
         if let Some(CardKind::Bestia { died, .. }) = rules.card(buried.card).map(|card| &card.kind)
         {
+            let source = Source {
+                card: buried.card,
+                master: buried.master,
+                on_field: None,
+            };
             for effect in died {
-                self.apply(rules, buried.master, effect, None);
+                self.apply(rules, source, effect, None);
             }
         }
     }
@@ -154,7 +231,7 @@ impl GameState {
                 .field
                 .keys()
                 .copied()
-                .filter(|&id| self.is_bestia(rules, id) && self.health_left(rules, id) <= 0)
+                .filter(|&id| self.is_dead(rules, id))
                 .collect();
             if dead.is_empty() {
                 break;
@@ -175,6 +252,16 @@ impl GameState {
         };
     }
 
+    /// A Bestia dies without health, or with deadly damage unless it is Unbreakable.
+    fn is_dead(&self, rules: &RuleSet, id: FieldId) -> bool {
+        let Some((_, health)) = self.bestia_stats(rules, id) else {
+            return false;
+        };
+        let bestia = &self.field[&id];
+        let has_deadly_damage = bestia.damage >= health || bestia.venomed;
+        health <= 0 || (has_deadly_damage && !self.has_keyword(rules, id, Keyword::Unbreakable))
+    }
+
     pub(crate) fn is_bestia(&self, rules: &RuleSet, id: FieldId) -> bool {
         self.field
             .get(&id)
@@ -191,14 +278,28 @@ impl GameState {
 
     /// True if the Bestia's card has the keyword, or a Relic or Sigil grants it.
     pub(crate) fn has_keyword(&self, rules: &RuleSet, id: FieldId, keyword: Keyword) -> bool {
-        let Some(on_field) = self.field.get(&id) else {
-            return false;
-        };
-        let Some(card) = rules.card(on_field.card).filter(|card| card.is_bestia()) else {
-            return false;
-        };
-        let is_granted = |lasting: &Lasting| matches!(lasting, Lasting::Grant { keyword: k, .. } if *k == keyword);
-        card.has_keyword(keyword) || self.lasting_for(rules, on_field.master).any(is_granted)
+        self.keywords_of(rules, id).any(|own| own == keyword)
+    }
+
+    /// The keywords of a Bestia on the field: those on its card and those granted to it.
+    pub(crate) fn keywords_of<'a>(
+        &'a self,
+        rules: &'a RuleSet,
+        id: FieldId,
+    ) -> impl Iterator<Item = Keyword> + 'a {
+        let bestia = self.field.get(&id).and_then(|on_field| {
+            let card = rules.card(on_field.card).filter(|card| card.is_bestia())?;
+            Some((card, on_field.master))
+        });
+        bestia.into_iter().flat_map(move |(card, master)| {
+            let granted = self
+                .lasting_for(rules, master)
+                .filter_map(|lasting| match lasting {
+                    Lasting::Grant { keyword, .. } => Some(*keyword),
+                    Lasting::Boost { .. } => None,
+                });
+            card.keywords().chain(granted)
+        })
     }
 
     /// The lasting effects of all Relics and Sigils that reach the Bestias of `seat`.
@@ -236,6 +337,12 @@ impl GameState {
     /// Attack and health left of a Bestia on the field, with everything that changes them
     /// right now. `None` for any other card.
     pub fn bestia_numbers(&self, rules: &RuleSet, id: FieldId) -> Option<(i32, i32)> {
+        let (attack, health) = self.bestia_stats(rules, id)?;
+        Some((attack, health - self.field[&id].damage))
+    }
+
+    /// Attack and health of a Bestia on the field before damage.
+    fn bestia_stats(&self, rules: &RuleSet, id: FieldId) -> Option<(i32, i32)> {
         let on_field = self.field.get(&id)?;
         let CardKind::Bestia { attack, health, .. } = rules.card(on_field.card)?.kind else {
             return None;
@@ -255,6 +362,6 @@ impl GameState {
                 health += more_health;
             }
         }
-        Some((attack, health - on_field.damage))
+        Some((attack, health))
     }
 }
