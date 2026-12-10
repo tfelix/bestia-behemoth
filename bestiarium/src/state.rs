@@ -61,6 +61,8 @@ pub enum Awaiting {
     Attackers(Seat),
     Guards(Seat),
     Discard(Seat),
+    /// At Dawn: pay for the first card in `upkeep_due`, or refuse.
+    Upkeep(Seat),
 }
 
 impl Awaiting {
@@ -70,7 +72,8 @@ impl Awaiting {
             | Awaiting::Initiative(seat)
             | Awaiting::Attackers(seat)
             | Awaiting::Guards(seat)
-            | Awaiting::Discard(seat) => seat,
+            | Awaiting::Discard(seat)
+            | Awaiting::Upkeep(seat) => seat,
         }
     }
 }
@@ -169,7 +172,7 @@ pub struct FieldCard {
     pub regrows: u32,
 }
 
-fn is_zero(number: &u32) -> bool {
+pub(crate) fn is_zero(number: &u32) -> bool {
     *number == 0
 }
 
@@ -186,6 +189,9 @@ pub struct Spell {
     /// The card on the field whose ability this is.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub source: Option<FieldId>,
+    /// The X the card was invoked with.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub x: u32,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -209,6 +215,9 @@ pub struct GameState {
     /// The last spell happens first.
     pub chain: Vec<Spell>,
     pub battle: Battle,
+    /// Cards of the active master that still ask for their upkeep this Dawn.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub upkeep_due: Vec<FieldId>,
     pub next_id: u32,
     pub outcome: Option<Outcome>,
 }

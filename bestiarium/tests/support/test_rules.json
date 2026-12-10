@@ -54,6 +54,13 @@
     { "id": 62, "name": "Bomb", "kind": "relic",
       "abilities": [{ "sacrifice": true, "effects": [{ "damage": { "amount": 2, "to": "any" } }] }] },
     { "id": 63, "name": "Firebreather", "kind": "bestia", "attack": 1, "health": 1,
-      "abilities": [{ "effects": [{ "pump": { "attack": 1, "health": 0, "to": "itself" } }] }] }
+      "abilities": [{ "effects": [{ "pump": { "attack": 1, "health": 0, "to": "itself" } }] }] },
+    { "id": 64, "name": "Blaze", "kind": "ritual", "x": true, "cost": { "fire": 1 },
+      "effects": [{ "damage": { "amount": "x", "to": "any" } }] },
+    { "id": 65, "name": "Mana Idol", "kind": "relic",
+      "abilities": [{ "exhaust": true, "effects": [{ "mana": { "element": "fire", "amount": 2 } }] }] },
+    { "id": 66, "name": "Hungry Beast", "kind": "bestia", "attack": 4, "health": 4,
+      "upkeep": { "cost": { "fire": 1 }, "or": [{ "damage": { "amount": 3, "to": "own_master" } }] } },
+    { "id": 67, "name": "Mirage", "kind": "bestia", "attack": 3, "health": 3, "upkeep": { "cost": { "normal": 1 } } }
   ]
 }

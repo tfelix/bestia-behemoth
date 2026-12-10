@@ -12,8 +12,51 @@ pub struct CardDef {
     pub name: String,
     #[serde(default, skip_serializing_if = "Mana::is_empty")]
     pub cost: Mana,
+    /// The master also pays X mana of any element and chooses X when invoking the card.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub x: bool,
+    /// What a card on the field asks of its master at every Dawn.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub upkeep: Option<Upkeep>,
     #[serde(flatten)]
     pub kind: CardKind,
+}
+
+/// At the Dawn of its master the card costs mana. A master who does not pay gets the `or`
+/// effects. Without such effects the card is buried.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Upkeep {
+    pub cost: Mana,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub or: Vec<Effect>,
+}
+
+/// A number on a card: fixed, or the X its master paid when invoking it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum Amount {
+    Fixed(i32),
+    X(XWord),
+}
+
+/// Written as `"x"` in the card file.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum XWord {
+    X,
+}
+
+impl Amount {
+    pub fn value(self, x: i32) -> i32 {
+        match self {
+            Amount::Fixed(number) => number,
+            Amount::X(_) => x,
+        }
+    }
+
+    pub fn is_x(self) -> bool {
+        matches!(self, Amount::X(_))
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -138,14 +181,20 @@ pub enum Keyword {
 #[serde(rename_all = "snake_case")]
 pub enum Effect {
     Damage {
-        amount: i32,
+        amount: Amount,
         to: Aim,
     },
     GainHealth {
-        amount: i32,
+        amount: Amount,
     },
     Draw {
-        count: u32,
+        count: Amount,
+    },
+    /// Mana for the master, to spend in this phase. Normal mana only pays the "any" part of
+    /// a cost.
+    Mana {
+        element: Element,
+        amount: u32,
     },
     /// Changes attack and health until the end of the turn.
     Pump {
@@ -210,6 +259,19 @@ impl Aim {
 }
 
 impl Effect {
+    /// True if the effect uses the X its card was invoked with.
+    pub fn uses_x(&self) -> bool {
+        match *self {
+            Effect::Damage { amount, .. } | Effect::GainHealth { amount } => amount.is_x(),
+            Effect::Draw { count } => count.is_x(),
+            _ => false,
+        }
+    }
+
+    pub fn is_mana(&self) -> bool {
+        matches!(self, Effect::Mana { .. })
+    }
+
     pub fn aim(&self) -> Option<Aim> {
         match *self {
             Effect::Damage { to, .. }
@@ -220,7 +282,10 @@ impl Effect {
             | Effect::Regrow { to }
             | Effect::Exhaust { to } => Some(to),
             Effect::Dispel => Some(Aim::Spell),
-            Effect::GainHealth { .. } | Effect::Draw { .. } | Effect::ReshuffleGrave => None,
+            Effect::GainHealth { .. }
+            | Effect::Draw { .. }
+            | Effect::Mana { .. }
+            | Effect::ReshuffleGrave => None,
         }
     }
 
@@ -236,6 +301,7 @@ impl Effect {
             Effect::Dispel
             | Effect::GainHealth { .. }
             | Effect::Draw { .. }
+            | Effect::Mana { .. }
             | Effect::ReshuffleGrave => true,
         }
     }
