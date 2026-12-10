@@ -33,6 +33,8 @@ const _EXCHANGE_REACH_METRES := 5.0
 const _EXCHANGE_LEAVE_METRES := 6.0
 const _EXCHANGE_REACH_HEIGHT := 3.0
 const _REACH_POLL_SECONDS := 0.25
+## A grouped card row lists where its first copies were found, not all of a hundred.
+const _FOUND_NOTES_SHOWN := 5
 
 const _EXCHANGE_ICON := preload("res://Theme/Icons/arrows-exchange.svg")
 const _PARTNER_ICON_WIDTH := 16
@@ -273,21 +275,30 @@ func _render_items() -> void:
 		return
 
 	var still_held_back := _held_back.duplicate()
+	var rows: Array[Dictionary] = []
 	for item in _shown_items():
 		var held_back: int = mini(item.amount, still_held_back.get(item.item.item_id, 0))
 		still_held_back[item.item.item_id] = still_held_back.get(item.item.item_id, 0) - held_back
-		if held_back == item.amount:
+		if held_back < item.amount:
+			rows.append({"item": item, "amount": item.amount - held_back})
+
+	var card_copies := _card_copies_by_item(rows)
+	for row in rows:
+		var item = row.item
+		var copies: Array = card_copies.get(item.item.item_id, [])
+		if not copies.is_empty() and copies[0] != item:
 			continue
 
 		var inv_item = InventoryItem.instantiate()
-		inv_item.amount = item.amount - held_back
+		inv_item.amount = row.amount
+		inv_item.grouped_copies = maxi(copies.size(), 1)
 		inv_item.trade_price = _sell_prices.get(item.item.item_id, -1) if _trading else -1
 		inv_item.item = item.item
 		inv_item.unique_id = item.unique_id
 		inv_item.player_item_id = item.player_item_id
 		inv_item.crafted_by = item.crafted_by
 		inv_item.title = item.title
-		inv_item.found_note = item.found_note
+		inv_item.found_note = item.found_note if copies.size() <= 1 else _found_notes(copies)
 		inv_item.weight = item.weight
 		inv_item.crafted_in = item.crafted_in
 		inv_item.durability = item.durability
@@ -313,6 +324,34 @@ func _render_items() -> void:
 				_etc_grid.add_child(inv_item)
 
 	_follow_shown_item()
+
+
+## The copies of each card species among [param rows], oldest first. Each copy is its own item, so without this a
+## hunter's bag would fill with rows of the same card.
+func _card_copies_by_item(rows: Array[Dictionary]) -> Dictionary:
+	var by_item := {}
+	for row in rows:
+		var item = row.item
+		if item.item.card_species.is_empty():
+			continue
+		if not by_item.has(item.item.item_id):
+			by_item[item.item.item_id] = []
+		by_item[item.item.item_id].append(item)
+	# Ids are handed out in order, so the lowest is the copy found first.
+	for copies in by_item.values():
+		copies.sort_custom(func(a, b) -> bool: return a.unique_id < b.unique_id)
+
+	return by_item
+
+
+func _found_notes(copies: Array) -> String:
+	var notes: Array[String] = []
+	for copy in copies.slice(0, _FOUND_NOTES_SHOWN):
+		notes.append(copy.found_note if not copy.found_note.is_empty() else tr("CARD_ALBUM_ORIGIN_UNKNOWN"))
+	if copies.size() > _FOUND_NOTES_SHOWN:
+		notes.append(tr("CARD_MORE_COPIES").format({"count": copies.size() - _FOUND_NOTES_SHOWN}))
+
+	return "\n".join(notes)
 
 
 ## The held items the grids show: matching the search, in the chosen order.
