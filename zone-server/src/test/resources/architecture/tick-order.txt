@@ -151,6 +151,7 @@
  - UPKEEP wave 68: EnvironmentalExposureSystem [EveryTick]
  - UPKEEP wave 69: BodyguardWatchSystem [EverySeconds(seconds=1.0)]
  - UPKEEP wave 69: BreedingFarmSystem [EverySeconds(seconds=1.0)]
+ - UPKEEP wave 69: CardDealerSystem [EverySeconds(seconds=60.0)]
  - UPKEEP wave 69: CompendiumSightingSystem [EverySeconds(seconds=1.0)]
  - UPKEEP wave 69: GuildMemberBeaconSystem [EverySeconds(seconds=1.0)]
  - UPKEEP wave 69: HonorStandingSystem [EverySeconds(seconds=10.0)]

@@ -6,4 +6,19 @@ import org.springframework.boot.context.properties.ConfigurationProperties
 @ConfigurationProperties(prefix = "cards")
 data class CardsConfig(
   val albumCapacity: Int = 1000,
-)
+  val dealer: Dealer = Dealer(),
+) {
+
+  data class Dealer(
+    /** How many of the most populous settlements have a dealer. */
+    val towns: Int = 3,
+    /** Coins per unit, by item identifier. */
+    val prices: Map<String, Long> = mapOf(
+      "first_hunt_booster" to 1_000,
+      "first_hunt_starter_deck" to 2_500,
+      "card_album" to 5_000,
+    ),
+    /** How long a killed dealer stays away. */
+    val returnMinutes: Long = 60,
+  )
+}
