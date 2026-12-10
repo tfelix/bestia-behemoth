@@ -1,5 +1,8 @@
 package net.bestia.zone.spawn.ecs
 
+import net.bestia.zone.cluster.CellLoader
+import net.bestia.zone.geometry.CellSet
+import net.bestia.zone.persistence.Rehydration
 import net.bestia.zone.cluster.OwnedCells
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.worldgen.history.SiteChannels
@@ -28,7 +31,7 @@ class BattlefieldHaunts(
   private val bestiaCatalogue: BestiaCatalogue,
   private val cellIndex: SpawnerCellIndex,
   private val ownedCells: OwnedCells,
-) {
+) : CellLoader {
 
   data class Haunt(
     val identity: DenIdentity,
@@ -40,9 +43,17 @@ class BattlefieldHaunts(
 
   /** Boot only. */
   fun placeDens(world: World) {
-    val haunts = hauntsOf(worldService.generated, worldService.record.id, bestiaCatalogue.all())
-      .filter { ownedCells.owns(it.position) }
+    read(ownedCells.current()).into(world)
+  }
 
+  override fun read(cells: CellSet): Rehydration {
+    val haunts = hauntsOf(worldService.generated, worldService.record.id, bestiaCatalogue.all())
+      .filter { ownedCells.owns(it.position, cells) }
+
+    return Rehydration { world -> place(world, haunts) }
+  }
+
+  private fun place(world: World, haunts: List<Haunt>) {
     for (haunt in haunts) {
       val den = world.createEntity { id ->
         add(

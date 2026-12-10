@@ -1,5 +1,8 @@
 package net.bestia.zone.worldboss
 
+import net.bestia.zone.cluster.CellLoader
+import net.bestia.zone.geometry.CellSet
+import net.bestia.zone.persistence.Rehydration
 import net.bestia.zone.cluster.OwnedCells
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.worldgen.coast.CoastChannels
@@ -44,7 +47,7 @@ class WorldBossLairService(
   private val asyncJobExecutor: AsyncJobExecutor,
   private val fates: WorldBossFates,
   private val ownedCells: OwnedCells,
-) {
+) : CellLoader {
 
   data class Lair(
     val identity: DenIdentity,
@@ -68,10 +71,21 @@ class WorldBossLairService(
   /** Boot only. Places a dormant den at every lair whose boss players have not killed. */
   fun placeDens(world: World) {
     loadSlain()
+    read(ownedCells.current()).into(world)
 
-    for (lair in lairs) {
+    LOG.info { "World bosses: ${lairs.size} lair(s), ${slain.size} slain by players, ${denByLair.size} den(s) placed" }
+  }
+
+  /** Which bosses are slain is known from the boot on, see [defeatedByPlayers]. */
+  override fun read(cells: CellSet): Rehydration {
+    val here = lairs.filter { ownedCells.owns(it.position, cells) }
+
+    return Rehydration { world -> place(world, here) }
+  }
+
+  private fun place(world: World, here: List<Lair>) {
+    for (lair in here) {
       if (lair.identity.featureId in slain) continue
-      if (!ownedCells.owns(lair.position)) continue
 
       val den = world.createEntity { id ->
         add(
@@ -89,8 +103,6 @@ class WorldBossLairService(
       cellIndex.add(den, lair.position)
       denByLair[lair.identity.featureId] = den
     }
-
-    LOG.info { "World bosses: ${lairs.size} lair(s), ${slain.size} slain by players, ${denByLair.size} den(s) placed" }
   }
 
   /**
