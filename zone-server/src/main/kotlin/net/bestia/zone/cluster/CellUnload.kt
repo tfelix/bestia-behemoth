@@ -2,6 +2,7 @@ package net.bestia.zone.cluster
 
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.geometry.CellSet
+import net.bestia.zone.geometry.CellStore
 import net.bestia.zone.identity.ecs.Account
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.persistence.EntityWriteBehind

@@ -9,6 +9,7 @@ import net.bestia.zone.ecs.core.SnowflakeEntityIdGenerator
 import net.bestia.zone.ecs.core.getOrThrow
 import net.bestia.zone.ecs.core.modify
 import net.bestia.zone.geometry.CellSet
+import net.bestia.zone.geometry.CellStore
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.identity.ecs.Account
 import net.bestia.zone.movement.ecs.Position
