@@ -188,6 +188,15 @@ The game follows the usual shape of a trading card game. The words are our own.
 | Dispel | Remove a spell from the chain | Counter |
 | Drowsy | A Bestia cannot attack in the turn it entered the field | Summoning sickness |
 | Mulligan | Shuffle the start hand back and draw one card fewer | Mulligan |
+| Bury | Put a card into the grave. Nothing saves it | Destroy, "cannot be regenerated" |
+| Banish | Remove a card from the match | Exile |
+| Regrow | The next death of the Bestia this turn does not happen | Regenerate |
+| Sacrifice | An ability buries its own card as part of the price | Sacrifice |
+| Mill | Cards go from the top of a deck to the grave | Mill |
+| Foresee | Put the top cards of the own deck in any order | Scry, without the bottom |
+| Upkeep | A price a card asks for at each Dawn of its master | Upkeep |
+| X | A part of a cost that the master chooses | X |
+| Pack | Two attackers that fight as one | Band |
 
 ### How to win
 
@@ -214,6 +223,18 @@ match.
 A Wellspring on the field is exhausted for 1 mana of its element. A cost names mana of an element
 and often "any" mana, which every element pays. Mana that is not spent is lost when the phase
 ends. A master plays one Wellspring per turn, and it costs nothing.
+
+Some cards have **X** in the cost. The master chooses X when invoking the card and pays it with
+mana of any element. The card text then uses X as a number. X can be 0.
+
+An effect can also add mana. An ability that only adds mana happens at once: it does not wait on
+the chain, and the master can use it while paying for something else.
+
+### Upkeep
+
+A card with an upkeep asks for it at each Dawn of its master, after the draw. The master pays the
+mana or does not pay. Without payment the card's "or" effect happens, for example damage to the
+own master. A card without an "or" effect is buried when its upkeep is not paid.
 
 ### The turn
 
@@ -290,6 +311,21 @@ skips that effect.
 
 A Bestia dies when its damage reaches its health. Damage stays until Dusk.
 
+### Packs
+
+Before naming the attackers, a master can form packs. A pack is two own Bestias, and at least one
+of them has the Pack keyword. Both must attack.
+
+- A guard against one of them guards against both. The keywords of the front decide who may
+  guard, for example Soaring or Daunting.
+- Both deal their damage to the guards.
+- The attacking master names one of the two as the front. It takes all damage of the guards. If
+  it dies before the other one strikes, the other one fights on against the same guards.
+- A pack without a guard hits the other master with both.
+
+This is simpler than the banding of other card games: a pack has two members, and the choice of
+who takes the damage is made before the guards are named.
+
 ### Keywords
 
 | Keyword | Meaning | Common card game word |
@@ -301,6 +337,19 @@ A Bestia dies when its damage reaches its health. Damage stays until Dusk.
 | Watchful | Attacking does not exhaust it | Vigilance |
 | Eager | Is never drowsy | Haste |
 | Rooted | Cannot attack | Defender |
+| Ambush | The Bestia can be invoked whenever a Quick could be | Flash |
+| Venom | Any damage it deals to a Bestia kills that Bestia | Deathtouch |
+| Leech | Damage it deals also heals its master by the same amount | Lifelink |
+| Warded | The other master's spells and abilities cannot aim at it | Hexproof |
+| Veiled | No spell or ability can aim at it | Shroud |
+| Unbreakable | Damage and Destroy do not kill it. Bury, Banish and no health left still do | Indestructible |
+| Daunting *N* | Can only be guarded by *N* or more guards | Menace (N = 2) |
+| Stride (element) | Cannot be guarded if the defender has a Wellspring of that element | Landwalk |
+| Immune to (element) | Cards of that element cannot aim at it, damage it or guard against it | Protection |
+| Pack | May form a pack with one other attacker, see "Packs" | Banding |
+
+A card has the element of its Wellspring or of the mana in its cost. A card that costs only "any"
+mana has no element, so nothing is immune to it.
 
 ### Effects
 
@@ -311,11 +360,21 @@ A Bestia dies when its damage reaches its health. Damage stays until Dusk.
 | Draw | The card's master draws cards |
 | Give ... +A/+H this turn | Changes attack and health of a Bestia until Dusk. A minus can kill it |
 | Destroy | The Bestia, Relic or Sigil goes to the grave, whatever its health |
+| Bury | Like Destroy, but Regrow and Unbreakable do not help |
+| Banish | The card leaves the match. It is in no grave, and a `Died` effect does not happen |
+| Regrow | The next time the Bestia would die this turn, it stays: without damage, exhausted and out of the battle |
+| Add *N* mana | The card's master gets mana, until the phase ends |
+| The top *N* cards of a deck go to the grave | Mill. An empty deck ends it, and nobody loses by it |
+| Foresee *N* | The master looks at the top *N* cards of the own deck and puts them back in any order |
 | Exhaust | The Bestia becomes exhausted: it cannot attack or guard until its master's next Dawn |
 | Dispel | A spell on the chain goes to the grave and never happens |
 | Shuffle your grave into your deck | See "Shuffling during the match" |
 | Played: ... | Happens when the Bestia enters the field |
 | Died: ... | Happens when the Bestia goes from the field to the grave |
+
+Milled cards and a foreseen deck top are cards nobody has seen. The game stops for them: the
+owner of a milled card shows its face with the same proof as for a played card, and a master who
+foresees sends the new order as numbers. Everyone sees the order, only the master sees the cards.
 
 No card has a random result, like a coin flip or a random discard. Such cards cause arguments and
 little else, so the set stays without them. The only randomness is the order of the decks.
@@ -671,8 +730,10 @@ mana of any element.
 ## The card format
 
 A card is data. The effects come from a fixed list: `damage`, `gain_health`, `draw`, `pump`,
-`destroy`, `exhaust`, `dispel`, `reshuffle_grave`. The lasting effects of a Relic or Sigil are
-`boost` and `grant`. An ability has a `cost`, an `exhaust` flag and `effects`.
+`destroy`, `bury`, `banish`, `regrow`, `exhaust`, `dispel`, `mana`, `mill`, `foresee`,
+`reshuffle_grave`. The lasting effects of a Relic or Sigil are `boost` and `grant`. An ability
+has a `cost`, an `exhaust` flag, a `sacrifice` flag and `effects`. A card with `"x": true` may
+use `"x"` as an amount. An `upkeep` has a `cost` and the effects of `or`.
 
 ```json
 {"id": 8, "name": "Sulphur Imp", "kind": "bestia", "cost": {"fire": 1}, "attack": 1, "health": 1,
@@ -686,7 +747,33 @@ any change gives a new rules version. After a change, record the match again:
 BLESS=1 cargo test --test first_hunt --test transcript --test readme
 ```
 
+### Balance
+
+The set follows one rule of thumb. A Bestia has about two points per mana of its cost, plus one.
+A point is one attack or one health. A keyword costs points: Soaring and Venom 2, Unbreakable 3,
+Leech 1.5, most others 1. Rooted and an upkeep give points back. A `Played` effect costs what a
+spell with that effect would cost. So two cards of the same cost are close in strength, and a
+strong keyword sits on a small body.
+
+Each element has about 45 cards and its own themes:
+
+| Element | Themes |
+|---|---|
+| Fire | Damage, Eager, X damage, Bestias that burn out |
+| Water | Draw, Foresee, Mill, Dispel, Stride |
+| Earth | Large Bestias, Overrun, Regrow, mana, Packs |
+| Wind | Soaring, Ambush, Foresee |
+| Holy | Health, Watchful, Leech, Unbreakable, Banish |
+| Shadow | Venom, Leech, Bury, Daunting, Sacrifice, strong Bestias with an upkeep |
+
+The numbers are a first draft. Nobody has played the set between people yet.
+
 ## Kept simple on purpose
+
+- The simple opponent of the demo and the tests never forms a pack and keeps a foreseen deck top
+  as it is.
+- No effect makes the other master choose, for example which Bestia to sacrifice. An upkeep is
+  the same each turn and does not grow.
 
 - A card has at most one chosen target. The target of a `played` effect is chosen when the Bestia
   is invoked, and a `died` effect has no chosen target. So only invoked cards and abilities are on
