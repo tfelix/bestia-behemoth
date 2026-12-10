@@ -46,40 +46,60 @@ class BootLoadRulesTest {
   )
 
   /**
-   * Runners that still load or raise for the whole world. Each must come to ask `OwnedCells`, or be named global
-   * state with one owner. The list may only shrink.
+   * Runners that only touch what an earlier runner loaded for the node's cells: structures, mobs, ward stones.
    */
-  private val wholeWorldForNow = setOf(
+  private val followsWhatIsLoaded = setOf(
     "boot/BreedingBootRunner.kt",
     "boot/ConstructionSiteBootRunner.kt",
-    "boot/ContributionBootRunner.kt",
-    "boot/CorruptionBootRunner.kt",
     "boot/DenPackRestoreBootRunner.kt",
-    "boot/GuildTaxCapBootRunner.kt",
     "boot/HarvesterBootRunner.kt",
+    "boot/MapPoiBootRunner.kt",
+    "boot/StatusEffectRestoreBootRunner.kt",
+    "boot/WardStoneBootRunner.kt",
+  )
+
+  /**
+   * Registries every node reads whole. A change on one node does not reach the others until they send change
+   * events. May only shrink.
+   */
+  private val registryCopiedToEveryNode = setOf(
+    "boot/ContributionBootRunner.kt",
     "boot/HeirloomBootRunner.kt",
     "boot/HonorBootRunner.kt",
-    "boot/ManaBootRunner.kt",
-    "boot/MapPoiBootRunner.kt",
     "boot/NamedPlacesBootRunner.kt",
-    "boot/OmenScarBootRunner.kt",
     "boot/PlayerAuctionHouseBootRunner.kt",
-    "boot/PlayerBestiaEntityIdBootRunner.kt",
-    "boot/PlayerBestiaGeneticsBootRunner.kt",
-    "boot/RiftBootRunner.kt",
     "boot/RouteKnowledgeBootRunner.kt",
     "boot/RumourBootRunner.kt",
     "boot/SettlementEconomyBootRunner.kt",
     "boot/SettlementFateBootRunner.kt",
     "boot/SettlementSpawnPointBootRunner.kt",
-    "boot/SpellBindingBootRunner.kt",
-    "boot/StatusEffectRestoreBootRunner.kt",
-    "boot/TreasureBootRunner.kt",
-    "boot/WardStoneBootRunner.kt",
-    "boot/WorldObjectDivergenceBootRunner.kt",
+    "text/WorldTextBootRunner.kt",
+  )
+
+  /**
+   * One-time repairs and jobs that write at boot. Two nodes booting together would both do them; they belong
+   * under a lease. May only shrink.
+   */
+  private val writesAtBoot = setOf(
+    "boot/GuildTaxCapBootRunner.kt",
+    "boot/PlayerBestiaEntityIdBootRunner.kt",
+    "boot/PlayerBestiaGeneticsBootRunner.kt",
     "prose/TextJobBootRunner.kt",
     "questgen/QuestPlanningBootRunner.kt",
-    "text/WorldTextBootRunner.kt",
+  )
+
+  /**
+   * State at a place that is still loaded for the whole world. Mana and corruption tiles span four cells. May
+   * only shrink.
+   */
+  private val wholeWorldForNow = setOf(
+    "boot/CorruptionBootRunner.kt",
+    "boot/ManaBootRunner.kt",
+    "boot/OmenScarBootRunner.kt",
+    "boot/RiftBootRunner.kt",
+    "boot/SpellBindingBootRunner.kt",
+    "boot/TreasureBootRunner.kt",
+    "boot/WorldObjectDivergenceBootRunner.kt",
   )
 
   /** Runners whose service raises or loads only what lies in the node's cells; the service asks `OwnedCells`. */
@@ -103,7 +123,9 @@ class BootLoadRulesTest {
       .filterNot { (file, text) -> "ownedCells." in text || file in byCellInItsService }
       .map { (file, _) -> file }
 
-    assertEquals((sameOnEveryNode.keys + wholeWorldForNow).sorted(), notByCell.sorted())
+    val knownNotTo = sameOnEveryNode.keys + followsWhatIsLoaded + registryCopiedToEveryNode + writesAtBoot + wholeWorldForNow
+
+    assertEquals(knownNotTo.sorted(), notByCell.sorted())
   }
 
   @Test
