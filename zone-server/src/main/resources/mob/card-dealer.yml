@@ -1,0 +1,23 @@
+id: 130
+identifier: card_dealer
+# Stands beside the market hall of the largest settlements (`CardDealers`), whatever this range says.
+level-min: 40
+level-max: 40
+name: Card Dealer
+description: >-
+  Sells sealed Bestiarium packs, starter decks and card albums beside the market hall of a great town.
+kind: HUMANOID
+health: 8000
+mana: 0
+experience: 0
+attributes: { strength: 20, intelligence: 40, vitality: 60, dexterity: 30, willpower: 40, agility: 30 }
+# Stands at a market hall only; no den or ambient site ever places one.
+event-only: true
+compendium: false
+# A shopkeeper of the town: a click talks to it, and nobody may harm it.
+non-combatant: true
+habitat: []
+spawn-weight: 0
+equip-slots: []
+armor-types: []
+loot: []
