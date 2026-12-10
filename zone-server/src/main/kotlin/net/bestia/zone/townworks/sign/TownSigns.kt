@@ -1,5 +1,8 @@
 package net.bestia.zone.townworks.sign
 
+import net.bestia.zone.cluster.CellLoader
+import net.bestia.zone.geometry.CellSet
+import net.bestia.zone.persistence.Rehydration
 import net.bestia.zone.cluster.OwnedCells
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.worldgen.vector.Aabb
@@ -35,10 +38,19 @@ class TownSigns(
   private val worldService: WorldService,
   private val chunks: ChunkService,
   private val ownedCells: OwnedCells,
-) {
+) : CellLoader {
 
   /** Boot only. */
   fun raiseAll(world: World) {
+    read(ownedCells.current()).into(world)
+  }
+
+  /** Nothing is read ahead: where these stand is asked of the terrain, which only the tick may do. */
+  override fun read(cells: CellSet): Rehydration {
+    return Rehydration { world -> raise(world, cells) }
+  }
+
+  private fun raise(world: World, cells: CellSet) {
     val towns = sites.entries().map { it.index }.filter { catalogue.offeredIn(it).isNotEmpty() }
     var raised = 0
 
@@ -49,7 +61,7 @@ class TownSigns(
         LOG.warn { "Town $settlement has no free spot near its centre for a town sign" }
         continue
       }
-      if (!ownedCells.owns(at)) continue
+      if (!ownedCells.owns(at, cells)) continue
       raise(world, settlement, at)
       raised++
     }
