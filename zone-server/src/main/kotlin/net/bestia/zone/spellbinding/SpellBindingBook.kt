@@ -53,6 +53,15 @@ class SpellBindingBook(
     byMaster.merge(entry.bound.owner.masterId, listOf(entry)) { old, new -> (old + new).sortedBy { it.bound.boundAt } }
   }
 
+  /** Forgets the bindings that wait on the ground at the places [isLeaving] names. Their saved rows stay. */
+  fun forgetOnGround(isLeaving: (Vec3L) -> Boolean) {
+    for (masterId in byMaster.keys) {
+      byMaster.computeIfPresent(masterId) { _, entries ->
+        entries.filterNot { it.position?.let(isLeaving) == true }.ifEmpty { null }
+      }
+    }
+  }
+
   fun remove(masterId: Long, bindingId: Long): Entry? {
     var removed: Entry? = null
     byMaster.computeIfPresent(masterId) { _, entries ->

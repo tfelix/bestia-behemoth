@@ -1,5 +1,8 @@
 package net.bestia.zone.cluster
 
+import io.mockk.mockk
+import io.mockk.verify
+import net.bestia.zone.persistence.EntityWriteBehind
 import net.bestia.zone.battle.ecs.status.Health
 import net.bestia.zone.ecs.core.EcsWorld
 import net.bestia.zone.ecs.core.SnowflakeEntityIdGenerator
@@ -50,6 +53,9 @@ class CellUnloadTest {
   @Autowired
   private lateinit var worldCells: WorldCells
 
+  @Autowired
+  private lateinit var writeBehind: EntityWriteBehind
+
   private val world = EcsWorld(idGenerator = SnowflakeEntityIdGenerator(), systems = emptyList())
 
   @BeforeEach
@@ -99,6 +105,16 @@ class CellUnloadTest {
 
     assertEquals(CellUnload.Result(saved = 0, evicted = 0, played = 1), result)
     assertTrue(world.isAlive(played))
+  }
+
+  @Test
+  fun `the stores of state at a place forget the cell with its entities`() {
+    val store = mockk<CellStore>(relaxed = true)
+    val cell = CellSet.Of(setOf(worldCells.of(HERE)))
+
+    world.read { CellUnload(writeBehind, worldCells, listOf(store)).unload(this, cell) }
+
+    verify { store.unload(cell) }
   }
 
   private companion object {
