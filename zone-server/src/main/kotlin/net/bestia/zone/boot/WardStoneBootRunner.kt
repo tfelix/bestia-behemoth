@@ -40,7 +40,7 @@ class WardStoneBootRunner(
       }
       world.get(stone, Position::class)?.let { protectedZones.onStoneRaised(stone, it.toVec3L()) }
     }
-    world.onDestroy(protectedZones::onEntityDestroyed)
+    world.onDeparture { id, _ -> protectedZones.onEntityDestroyed(id) }
 
     LOG.info { "Raised ${stones.size} ward stone(s)" }
   }
