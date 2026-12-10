@@ -924,6 +924,10 @@ questgen:
 # What a temple keeps of its god's favoured good (`OfferingKind.templeGood`), in units. Its priests use some every
 # Bestia day (8 real hours), so a temple asks the town for more about once a real week. Who helped fill it stands
 # in the god's favour: the god's blessing at the feast's strength, for a real day.
+# Bestiarium cards in the world. See the docs page "Bestiarium", section "Getting Cards".
+cards:
+  album-capacity: 1000
+
 temple:
   stock-full: 80
   used-per-day: 3

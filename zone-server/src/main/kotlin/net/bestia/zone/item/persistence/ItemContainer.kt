@@ -394,5 +394,5 @@ class ItemContainer(
     val provenance: ItemProvenance? = null,
   )
 
-  enum class Type { MASTER, BESTIA, NPC, STORAGE, MAIL, BUNDLE }
+  enum class Type { MASTER, BESTIA, NPC, STORAGE, MAIL, BUNDLE, ALBUM }
 }

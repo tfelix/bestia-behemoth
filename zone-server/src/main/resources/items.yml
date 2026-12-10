@@ -15832,3 +15832,18 @@ items:
       A sealed starter deck of the "First Hunt" Bestiarium set. It holds a fixed deck, ready to play.
 
       It cannot be opened yet.
+
+  # Holds Bestiarium cards and nothing else. It weighs the same full or empty: the cards sit in its own container
+  # (`CardAlbum`), not in the bag. Double-clicking it opens the album window, so using it never consumes it.
+  - id: 952
+    item-db-name: card_album
+    base-level: 1
+    weight: 200
+    type: USABLE
+    material: LEATHER
+    stackable: false
+    script: CardAlbumScript
+    description: |
+      A leather album with sleeves for a thousand Bestiarium cards.
+
+      Double-click it to sort your cards in and out.
