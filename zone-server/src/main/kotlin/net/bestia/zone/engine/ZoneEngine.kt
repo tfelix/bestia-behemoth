@@ -1,5 +1,6 @@
 package net.bestia.zone.engine
 
+import net.bestia.zone.ecs.core.Departure
 import io.github.oshai.kotlinlogging.KotlinLogging
 import jakarta.annotation.PreDestroy
 import net.bestia.zone.movement.ecs.Position
@@ -112,7 +113,7 @@ class ZoneEngine(
 
     // Clean the area-of-interest services when an entity leaves the world, and broadcast a vanish
     // to whoever the entity was ever synced to (see notifyVanishOnDestroy).
-    world.onDestroy { entityId ->
+    world.onDeparture { entityId, departure ->
       entityAOIService.removeEntityPosition(entityId)
 
       // Keyed by account rather than by entity - and EntityId is a typealias for Long, so nothing
@@ -123,7 +124,8 @@ class ZoneEngine(
       }
       // Before forgetting it: notifyVanishOnDestroy asks who was watching, and that answer lives in the
       // index this drops.
-      notifyVanishOnDestroy(entityId)
+      // An evicted entity lives on in another node's world, so its watchers are not told it is gone.
+      if (departure == Departure.DESTROYED) notifyVanishOnDestroy(entityId)
       entityVisibility.forgot(entityId)
     }
 
@@ -499,8 +501,8 @@ class ZoneEngine(
    * An entity that was never synced to any client (no [Dirtyable] component) never told a client it
    * existed either, so it needs no vanish. One that was gets a [VanishEntitySMSG] in the next sync's batches,
    * addressed to the superset of every synced component's [SyncTargets] - resolved here, from
-   * [EcsWorld.onDestroy], while the entity's components are still readable (see the ordering note on
-   * [EcsWorld.destroyNow]).
+   * [EcsWorld.onDeparture], while the entity's components are still readable (see the ordering note on
+   * [EcsWorld.departNow]).
    */
   private fun notifyVanishOnDestroy(entityId: EntityId) {
     val syncedComponents = syncableComponentTypes.mapNotNull { type -> world.get(entityId, type) as? Dirtyable }

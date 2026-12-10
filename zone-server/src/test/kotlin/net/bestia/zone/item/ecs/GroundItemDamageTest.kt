@@ -132,7 +132,7 @@ class GroundItemDamageTest {
     val world = testWorld()
     val stack = world.stackOf(blueprint)
     var deadWhenDestroyed = false
-    world.onDestroy { id -> if (id == stack) deadWhenDestroyed = world.has(id, Dead::class) }
+    world.onDeparture { id, _ -> if (id == stack) deadWhenDestroyed = world.has(id, Dead::class) }
 
     sut.damage(world, stack, 10, Element.FIRE)
 

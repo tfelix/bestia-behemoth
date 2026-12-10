@@ -50,7 +50,7 @@ class EcsWorld(
   }
 
   private val owner = WorldOwnership()
-  private val destroyListeners = CopyOnWriteArrayList<(EntityId) -> Unit>()
+  private val departureListeners = CopyOnWriteArrayList<(EntityId, Departure) -> Unit>()
   private val componentRemovedListeners = CopyOnWriteArrayList<(EntityId, Component) -> Unit>()
 
   @Volatile
@@ -80,9 +80,12 @@ class EcsWorld(
     owner.runQueuedUntil(deadlineNanos)
   }
 
-  /** Registers a hook fired (on the tick thread) whenever an entity is destroyed. */
-  fun onDestroy(handler: (EntityId) -> Unit) {
-    destroyListeners.add(handler)
+  /**
+   * Registers a hook fired (on the tick thread) whenever an entity leaves this world, destroyed or evicted. For
+   * whatever indexes entities of this world: both ways the entry must go.
+   */
+  fun onDeparture(handler: (EntityId, Departure) -> Unit) {
+    departureListeners.add(handler)
   }
 
   /**
@@ -124,13 +127,17 @@ class EcsWorld(
   fun lastTickBreakdown(limit: Int = 5): String = scheduler.lastTickBreakdown(limit)
 
   // ---------------------------------------------------------------- entities
-  /** Entities created and destroyed since start. Written on the tick thread, read by the metrics export. */
+  /** Entities created, destroyed and evicted since start. Written on the tick thread, read by the metrics export. */
   @Volatile
   var created = 0L
     private set
 
   @Volatile
   var destroyed = 0L
+    private set
+
+  @Volatile
+  var evicted = 0L
     private set
 
   /**
@@ -175,17 +182,26 @@ class EcsWorld(
 
   override fun destroy(id: EntityId) {
     owner.requireOwned {
-      if (iterating) deferred.add { destroyNow(id) } else destroyNow(id)
+      if (iterating) deferred.add { departNow(id, Departure.DESTROYED) } else departNow(id, Departure.DESTROYED)
     }
   }
 
-  private fun destroyNow(id: EntityId) {
+  override fun evict(id: EntityId) {
+    owner.requireOwned {
+      if (iterating) deferred.add { departNow(id, Departure.EVICTED) } else departNow(id, Departure.EVICTED)
+    }
+  }
+
+  private fun departNow(id: EntityId, departure: Departure) {
     if (!entities.destroy(id)) return
-    destroyed++
+    when (departure) {
+      Departure.DESTROYED -> destroyed++
+      Departure.EVICTED -> evicted++
+    }
     // Notify before wiping: listeners (e.g. the vanish-broadcast hook) need to inspect which
     // components the entity still carries and read its last known state.
-    for (listener in destroyListeners) {
-      listener(id)
+    for (listener in departureListeners) {
+      listener(id, departure)
     }
     for (store in stores.values) {
       // Most of the hundred-odd stores are empty or tiny; skipping the empty ones is a size read.
@@ -261,7 +277,7 @@ class EcsWorld(
     types.forEach { checkDeclared(it) }
     val byType = LinkedHashMap<KClass<out Component>, ComponentStore<out Component>>(types.size)
     for (type in types) byType[type] = storeErased(type)
-    Query(byType, isolateFailures = iterating)
+    Query(byType, isolateFailures = iterating, storeOf = { checkDeclared(it); storeErased(it) })
   }
 
   override fun <T : Component> each(type: KClass<T>, action: (EntityId, T) -> Unit) = owner.requireOwned {

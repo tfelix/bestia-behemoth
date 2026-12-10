@@ -34,6 +34,22 @@ class WorldTest {
   }
 
   @Test
+  fun `an evicted entity is gone from the world and counts as evicted, not destroyed`() {
+    val world = testWorld()
+    val departures = ArrayList<Pair<EntityId, Departure>>()
+    world.onDeparture { id, departure -> departures += id to departure }
+    val e = world.createEntity { id -> add(id, Position(1f, 2f)) }
+
+    world.evict(e)
+
+    assertFalse(world.isAlive(e))
+    assertNull(world.get(e, Position::class))
+    assertEquals(listOf(e to Departure.EVICTED), departures)
+    assertEquals(1L, world.evicted)
+    assertEquals(0L, world.destroyed)
+  }
+
+  @Test
   fun `query joins on the smaller store`() {
     val world = testWorld()
     // 100 entities with Position, only 3 also have Velocity
