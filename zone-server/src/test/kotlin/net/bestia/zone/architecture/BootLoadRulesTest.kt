@@ -51,14 +51,11 @@ class BootLoadRulesTest {
    */
   private val wholeWorldForNow = setOf(
     "blackboard/BlackboardBootRunner.kt",
-    "boot/AtonementShrineBootRunner.kt",
-    "boot/BattlefieldHauntBootRunner.kt",
     "boot/BreedingBootRunner.kt",
     "boot/ConstructionSiteBootRunner.kt",
     "boot/ContributionBootRunner.kt",
     "boot/CorruptionBootRunner.kt",
     "boot/DenPackRestoreBootRunner.kt",
-    "boot/EnvoyBootRunner.kt",
     "boot/GuildTaxCapBootRunner.kt",
     "boot/HarvesterBootRunner.kt",
     "boot/HeirloomBootRunner.kt",
@@ -70,8 +67,6 @@ class BootLoadRulesTest {
     "boot/PlayerAuctionHouseBootRunner.kt",
     "boot/PlayerBestiaEntityIdBootRunner.kt",
     "boot/PlayerBestiaGeneticsBootRunner.kt",
-    "boot/PoiBootRunner.kt",
-    "boot/RelicGuardBootRunner.kt",
     "boot/RiftBootRunner.kt",
     "boot/RouteKnowledgeBootRunner.kt",
     "boot/RumourBootRunner.kt",
@@ -83,12 +78,9 @@ class BootLoadRulesTest {
     "boot/StatusEffectRestoreBootRunner.kt",
     "boot/StrongholdBootRunner.kt",
     "boot/TempleBootRunner.kt",
-    "boot/TownSignBootRunner.kt",
     "boot/TreasureBootRunner.kt",
     "boot/WardStoneBootRunner.kt",
     "boot/WaterBootRunner.kt",
-    "boot/WildSpawnerBootRunner.kt",
-    "boot/WorldBossLairBootRunner.kt",
     "boot/WorldObjectDivergenceBootRunner.kt",
     "prose/TextJobBootRunner.kt",
     "questgen/QuestPlanningBootRunner.kt",
@@ -97,11 +89,32 @@ class BootLoadRulesTest {
     "text/WorldTextBootRunner.kt",
   )
 
+  /** Runners whose service raises only what stands in the node's cells; the service asks `OwnedCells`. */
+  private val raisesInOwnedCells = mapOf(
+    "boot/AtonementShrineBootRunner.kt" to "atonement/ShrinesOfAtonement.kt",
+    "boot/BattlefieldHauntBootRunner.kt" to "spawn/ecs/BattlefieldHaunts.kt",
+    "boot/EnvoyBootRunner.kt" to "faction/envoy/Envoys.kt",
+    "boot/PoiBootRunner.kt" to "poi/PoiService.kt",
+    "boot/RelicGuardBootRunner.kt" to "treasure/RelicGuards.kt",
+    "boot/TownSignBootRunner.kt" to "townworks/sign/TownSigns.kt",
+    "boot/WorldBossLairBootRunner.kt" to "worldboss/WorldBossLairService.kt",
+  )
+
   @Test
   fun `a boot runner loads its node's cells or is known not to`() {
-    val notByCell = bootRunners().filterNot { (_, text) -> "ownedCells.current()" in text }.map { (file, _) -> file }
+    val notByCell = bootRunners()
+      .filterNot { (file, text) -> "ownedCells." in text || file in raisesInOwnedCells }
+      .map { (file, _) -> file }
 
     assertEquals((sameOnEveryNode.keys + wholeWorldForNow).sorted(), notByCell.sorted())
+  }
+
+  @Test
+  fun `a service that is said to raise in the node's cells asks which they are`() {
+    val root = Path.of("src/main/kotlin/net/bestia/zone")
+    val notAsking = raisesInOwnedCells.values.filterNot { "ownedCells.owns(" in root.resolve(it).readText() }
+
+    assertEquals(emptyList(), notAsking)
   }
 
   private fun bootRunners(): List<Pair<String, String>> {

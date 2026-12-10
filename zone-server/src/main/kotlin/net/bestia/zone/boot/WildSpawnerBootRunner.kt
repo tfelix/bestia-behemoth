@@ -1,5 +1,6 @@
 package net.bestia.zone.boot
 
+import net.bestia.zone.cluster.OwnedCells
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.spawn.ecs.Spawner
@@ -33,10 +34,11 @@ class WildSpawnerBootRunner(
   private val wildSpawnerService: WildSpawnerService,
   private val cellIndex: SpawnerCellIndex,
   private val world: World,
+  private val ownedCells: OwnedCells,
 ) : CommandLineRunner {
 
   override fun run(vararg args: String?) {
-    val dens = wildSpawnerService.dens
+    val dens = wildSpawnerService.dens.filter { ownedCells.owns(it.position) }
     if (dens.isEmpty()) {
       LOG.warn { "No wild dens placed - the wilderness will be empty" }
       return

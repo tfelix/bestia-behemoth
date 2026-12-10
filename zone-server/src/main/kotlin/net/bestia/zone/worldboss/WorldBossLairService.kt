@@ -1,5 +1,6 @@
 package net.bestia.zone.worldboss
 
+import net.bestia.zone.cluster.OwnedCells
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.worldgen.coast.CoastChannels
 import net.bestia.worldgen.coast.ShoreKind
@@ -42,6 +43,7 @@ class WorldBossLairService(
   private val repository: SlainWorldBossRepository,
   private val asyncJobExecutor: AsyncJobExecutor,
   private val fates: WorldBossFates,
+  private val ownedCells: OwnedCells,
 ) {
 
   data class Lair(
@@ -69,6 +71,7 @@ class WorldBossLairService(
 
     for (lair in lairs) {
       if (lair.identity.featureId in slain) continue
+      if (!ownedCells.owns(lair.position)) continue
 
       val den = world.createEntity { id ->
         add(

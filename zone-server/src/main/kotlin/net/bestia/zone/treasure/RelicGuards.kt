@@ -1,5 +1,6 @@
 package net.bestia.zone.treasure
 
+import net.bestia.zone.cluster.OwnedCells
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.worldgen.history.SiteChannels
 import net.bestia.worldgen.pipeline.GeneratedWorld
@@ -29,6 +30,7 @@ class RelicGuards(
   private val worldService: WorldService,
   private val bestiaCatalogue: BestiaCatalogue,
   private val cellIndex: SpawnerCellIndex,
+  private val ownedCells: OwnedCells,
 ) {
 
   data class Guard(
@@ -45,7 +47,7 @@ class RelicGuards(
     val generated = worldService.generated
     val undead = bestiaCatalogue.all()
       .filter { it.kind == BestiaKind.UNDEAD && !it.eventOnly && !it.worldBoss && !it.battlefield }
-    val guards = guardsOf(generated, worldService.record.id, undead)
+    val guards = guardsOf(generated, worldService.record.id, undead).filter { ownedCells.owns(it.position) }
 
     for (guard in guards) {
       val den = world.createEntity { id ->
