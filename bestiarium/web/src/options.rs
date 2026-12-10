@@ -5,8 +5,9 @@ use bestiarium::card::CardId;
 use bestiarium::kernel::step;
 use bestiarium::rules::RuleSet;
 use bestiarium::state::{Awaiting, FieldId, GameState, Seat, Target};
-use bestiarium::text::ability_text;
+use bestiarium::text::{ability_text, cost_text};
 use serde::Serialize;
+use std::collections::BTreeMap;
 
 #[derive(Serialize)]
 pub struct Options {
@@ -16,6 +17,12 @@ pub struct Options {
     pub activations: Vec<ActivateOption>,
     pub attackers: Vec<FieldId>,
     pub guards: Vec<GuardOrder>,
+    /// Attackers that need more than one guard, with the number.
+    pub guards_needed: BTreeMap<FieldId, usize>,
+    /// Pairs that may attack as a pack: the one in front, the one behind.
+    pub packs: Vec<(FieldId, FieldId)>,
+    /// The card that asks for its upkeep now.
+    pub upkeep: Option<UpkeepOption>,
     /// The master may still take a new start hand.
     pub mulligan: bool,
     /// Nothing but a pass is possible, so the page may pass for the master.
@@ -28,6 +35,16 @@ pub struct InvokeOption {
     pub card: CardId,
     /// `None` stands for an invoke without a target.
     pub targets: Vec<Option<Target>>,
+    /// For a card with X in its cost: the largest X the master can pay.
+    pub max_x: u32,
+}
+
+#[derive(Serialize)]
+pub struct UpkeepOption {
+    pub source: FieldId,
+    pub card: CardId,
+    pub cost: String,
+    pub can_pay: bool,
 }
 
 #[derive(Serialize)]
@@ -63,6 +80,7 @@ pub fn options(rules: &RuleSet, state: &GameState, seat: Seat, hand: &[(u32, Car
         .map(|&(position, card)| InvokeOption {
             position,
             card,
+            max_x: max_x(rules, &with_all_mana, card),
             targets: candidates
                 .iter()
                 .copied()
@@ -141,14 +159,29 @@ pub fn options(rules: &RuleSet, state: &GameState, seat: Seat, hand: &[(u32, Car
                 .map(move |&attacker| GuardOrder { guard, attacker })
         })
         .filter(|&order| {
-            legal(
-                state,
-                Action::Guard {
-                    guards: vec![order],
-                },
-            )
+            state.awaiting == Awaiting::Guards(seat) && state.can_guard(rules, seat, order)
         })
         .collect();
+    let guards_needed = state.battle.attackers.iter();
+    let guards_needed = guards_needed
+        .map(|&attacker| (attacker, state.guards_needed(rules, attacker)))
+        .filter(|&(_, needed)| needed > 1)
+        .collect();
+    let pairs = own
+        .iter()
+        .flat_map(|&front| own.iter().map(move |&behind| (front, behind)));
+    let packs = pairs
+        .filter(|&(front, behind)| legal(state, Action::FormPack { front, behind }))
+        .collect();
+    let upkeep = state.upkeep_due.first().and_then(|&source| {
+        let card = rules.card(state.field.get(&source)?.card)?;
+        Some(UpkeepOption {
+            source,
+            card: card.id,
+            cost: cost_text(&card.upkeep.as_ref()?.cost),
+            can_pay: legal(&with_all_mana, Action::PayUpkeep),
+        })
+    });
 
     let only_pass = state.awaiting == Awaiting::Initiative(seat)
         && invokes.is_empty()
@@ -161,9 +194,24 @@ pub fn options(rules: &RuleSet, state: &GameState, seat: Seat, hand: &[(u32, Car
         activations,
         attackers,
         guards,
+        guards_needed,
+        packs,
+        upkeep,
         mulligan: legal(state, Action::Mulligan),
         only_pass,
     }
+}
+
+/// The mana left after the fixed cost of a card with X, 0 for any other card.
+fn max_x(rules: &RuleSet, with_all_mana: &GameState, card: CardId) -> u32 {
+    let Some(card) = rules.card(card).filter(|card| card.x) else {
+        return 0;
+    };
+    let pool = with_all_mana
+        .master(with_all_mana.awaiting.seat())
+        .mana
+        .total();
+    pool.saturating_sub(card.cost.total())
 }
 
 fn target_candidates(state: &GameState) -> Vec<Option<Target>> {

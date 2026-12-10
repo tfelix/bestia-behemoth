@@ -9,7 +9,7 @@ use bestiarium::commit::{Digest, HashChain, commitment, deck_list_commitment, se
 use bestiarium::element::Element;
 use bestiarium::kernel::step;
 use bestiarium::rules::RuleSet;
-use bestiarium::state::{GameState, Seat, Target};
+use bestiarium::state::{Awaiting, GameState, Seat, Target};
 use bestiarium::text::rules_text;
 use bestiarium::transcript::{
     Bytes, ClockRules, Expected, MasterKey, MatchLog, MatchSetup, Message, PrivateDeck, Referee,
@@ -177,6 +177,7 @@ impl Session {
             "options": options(rules(), self.state(), HUMAN, &hand),
             "human": HUMAN,
             "numbers": self.bestia_numbers(),
+            "arrange": self.cards_to_arrange(),
             "events": std::mem::take(&mut self.events),
             "log_length": self.log.entries().len(),
             "clock": {
@@ -190,9 +191,15 @@ impl Session {
     }
 
     fn let_the_bot_play(&mut self) {
-        while self.state().outcome.is_none() && self.log.awaited() == Some(BOT) {
-            let action = self.bot_action(BOT);
-            self.play(BOT, action)
+        while self.state().outcome.is_none() {
+            // A master who must show a milled card has no choice, so the page does it.
+            let seat = match (self.log.awaited(), self.state().awaiting) {
+                (Some(BOT), _) => BOT,
+                (Some(HUMAN), Awaiting::Mill(_)) => HUMAN,
+                _ => break,
+            };
+            let action = self.bot_action(seat);
+            self.play(seat, action)
                 .expect("the bot only takes legal actions");
         }
         if self.log.expected() == Some(Expected::Close) {
@@ -264,12 +271,20 @@ impl Session {
     /// A ready wellspring of `seat`, one of the card's own elements before any other.
     fn wellspring_to_pay(&self, seat: Seat, action: &Action) -> Option<bestiarium::state::FieldId> {
         let cost = match action {
-            Action::Invoke { card, .. } => &rules().card(*card)?.cost,
+            Action::Invoke { card, x, .. } => {
+                let mut cost = rules().card(*card)?.cost.clone();
+                cost.add(Element::Normal, *x);
+                cost
+            }
             Action::Activate {
                 source, ability, ..
             } => {
                 let card = rules().card(self.state().field.get(source)?.card)?;
-                &card.abilities().get(*ability as usize)?.cost
+                card.abilities().get(*ability as usize)?.cost.clone()
+            }
+            Action::PayUpkeep => {
+                let asking = self.state().field.get(self.state().upkeep_due.first()?)?;
+                rules().card(asking.card)?.upkeep.as_ref()?.cost.clone()
             }
             _ => return None,
         };
@@ -312,6 +327,15 @@ impl Session {
 
     fn state(&self) -> &GameState {
         self.log.state()
+    }
+
+    /// The top cards of the human's deck while the human may put them in an order.
+    fn cards_to_arrange(&self) -> Vec<CardId> {
+        let master = self.state().master(HUMAN);
+        let deck = &self.sides[HUMAN as usize].deck;
+        let top = master.drawn..master.drawn + master.to_arrange;
+        top.filter_map(|draw_number| Some(deck.reveal(master, draw_number)?.card))
+            .collect()
     }
 
     /// What the simple opponent would do in the place of `seat`.
