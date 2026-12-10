@@ -1,5 +1,6 @@
 package net.bestia.zone.prop
 
+import net.bestia.zone.cluster.Presence
 import net.bestia.zone.cluster.WorldCells
 import net.bestia.zone.geometry.CellSet
 import net.bestia.zone.persistence.AsyncJobExecutor
@@ -39,6 +40,26 @@ class PlayerStructureCellLoadTest {
     } finally {
       jobs.shutdown()
       // The context's database is shared with other tests of this JVM.
+      repository.deleteAll(listOf(inside, outside))
+    }
+  }
+
+  @Test
+  fun `a structure of another cell is elsewhere, a deleted one is gone`() {
+    val columns = worldCells.columnsOf(CELL)
+    val inside = repository.save(structureIn(columns.xs.first, columns.ys.first))
+    val outside = repository.save(structureIn(columns.xs.last + 1, columns.ys.first))
+    val jobs = AsyncJobExecutor(workerCount = 1)
+
+    try {
+      val registry = PlayerStructureRegistry(repository, jobs, worldCells)
+      registry.loadWithin(CellSet.Of(setOf(CELL)))
+
+      assertEquals(Presence.HERE, registry.presenceOf(inside.id))
+      assertEquals(Presence.ELSEWHERE, registry.presenceOf(outside.id))
+      assertEquals(Presence.GONE, registry.presenceOf(Long.MAX_VALUE))
+    } finally {
+      jobs.shutdown()
       repository.deleteAll(listOf(inside, outside))
     }
   }

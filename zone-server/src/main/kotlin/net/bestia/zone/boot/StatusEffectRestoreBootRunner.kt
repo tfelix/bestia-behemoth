@@ -1,5 +1,6 @@
 package net.bestia.zone.boot
 
+import net.bestia.zone.persistence.PersistedEntityRepository
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.account.persistence.MasterRepository
 import net.bestia.zone.account.persistence.PlayerBestiaRepository
@@ -31,6 +32,7 @@ class StatusEffectRestoreBootRunner(
   private val statusEffectPersistenceService: StatusEffectPersistenceService,
   private val masterRepository: MasterRepository,
   private val playerBestiaRepository: PlayerBestiaRepository,
+  private val entityRepository: PersistedEntityRepository,
 ) : CommandLineRunner {
 
   override fun run(vararg args: String?) {
@@ -56,7 +58,10 @@ class StatusEffectRestoreBootRunner(
     LOG.info { "Restored status effects onto $restored of ${stored.size} entity/entities holding stored effects." }
   }
 
-  /** Rows whose owner neither came back above nor waits for a login would never be read again. */
+  /**
+   * Rows whose owner neither came back above, nor waits for a login, nor is saved for another node would never
+   * be read again.
+   */
   private fun dropOrphanedEffects() {
     val absent = statusEffectPersistenceService.storedOwners().filterNot { world.isAlive(it) }
     if (absent.isEmpty()) {
@@ -64,7 +69,8 @@ class StatusEffectRestoreBootRunner(
     }
 
     val waitingForLogin = masterRepository.findEntityIdsIn(absent) + playerBestiaRepository.findEntityIdsIn(absent)
-    val orphans: List<EntityId> = absent - waitingForLogin.toSet()
+    val savedElsewhere = entityRepository.findAllByEntityIdIn(absent).map { it.entityId }
+    val orphans: List<EntityId> = absent - waitingForLogin.toSet() - savedElsewhere.toSet()
     statusEffectPersistenceService.deleteFor(orphans)
 
     if (orphans.isNotEmpty()) {

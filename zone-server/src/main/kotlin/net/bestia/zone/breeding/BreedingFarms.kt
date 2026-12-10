@@ -1,5 +1,6 @@
 package net.bestia.zone.breeding
 
+import net.bestia.zone.cluster.Presence
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.trade.PairedBestias
 import net.bestia.zone.breeding.persistence.BestiaEggRepository
@@ -53,18 +54,21 @@ class BreedingFarms(
   }
 
   /** Boot-time only, before the tick starts. Rows of farms that are no longer standing are dropped. */
-  fun loadAll(isStanding: (Long) -> Boolean) {
+  fun loadAll(structureOf: (Long) -> Presence) {
     for (row in rows.findAll()) {
-      if (!isStanding(row.structureId)) {
-        rows.delete(row)
-        continue
+      when (structureOf(row.structureId)) {
+        Presence.GONE -> rows.delete(row)
+        Presence.ELSEWHERE -> Unit
+        Presence.HERE -> load(row)
       }
-
-      val egg = row.eggInstanceId?.let { eggs.findByIdOrNull(it) }
-      byStructure[row.structureId] = row.toFarm(egg)
     }
 
     LOG.info { "Loaded ${byStructure.size} breeding farm(s)" }
+  }
+
+  private fun load(row: BreedingFarmRow) {
+    val egg = row.eggInstanceId?.let { eggs.findByIdOrNull(it) }
+    byStructure[row.structureId] = row.toFarm(egg)
   }
 
   private companion object {

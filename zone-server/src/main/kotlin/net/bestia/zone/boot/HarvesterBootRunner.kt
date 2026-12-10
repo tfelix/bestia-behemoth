@@ -17,6 +17,6 @@ class HarvesterBootRunner(
 
   @Transactional
   override fun run(vararg args: String?) {
-    harvesters.loadAll { structureId -> structures.of(structureId) != null }
+    harvesters.loadAll(structures::presenceOf)
   }
 }
