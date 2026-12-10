@@ -30,9 +30,9 @@ class Stewards(
   private val spawner: BestiaEntitySpawner,
 ) : GuildRespawnPoints {
 
-  /** Boot only, after the Strongholds are restored. */
-  fun raiseAll(world: World) {
-    strongholds.all().filter { it.state == State.STANDING && it.hasSteward }.forEach { raise(world, it) }
+  /** After the Strongholds are restored. [isHere] narrows it to the cells that are being loaded. */
+  fun raiseAll(world: World, isHere: (Stronghold) -> Boolean = { true }) {
+    strongholds.all().filter { it.state == State.STANDING && it.hasSteward && isHere(it) }.forEach { raise(world, it) }
   }
 
   fun hire(world: World, stronghold: Stronghold) {

@@ -92,6 +92,11 @@ class TempleGuards(
     }
   }
 
+  /** The temple is simulated by another node now. Its guards are not fallen: [watch] must not count them. */
+  fun forget(siteStructureId: Long) {
+    standingBySite.remove(siteStructureId)
+  }
+
   /** The temple was razed: its guards leave with it. */
   fun dismiss(world: World, siteStructureId: Long) {
     standingBySite.remove(siteStructureId).orEmpty().forEach { if (world.isAlive(it)) world.destroy(it) }

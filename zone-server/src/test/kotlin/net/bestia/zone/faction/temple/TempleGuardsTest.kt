@@ -63,6 +63,19 @@ class TempleGuardsTest {
   }
 
   @Test
+  fun `guards that left the world with their cell are not counted as fallen`() {
+    val hired = temple.copy(guards = 2)
+    temples.put(hired)
+    guards.raise(world, hired)
+
+    guardsStanding().forEach(world::evict)
+    guards.forget(40L)
+    guards.watch(world)
+
+    assertEquals(2, temples.of(40L)!!.guards)
+  }
+
+  @Test
   fun `a member pays the world reserve for a guard of its Order, who stands at once`() {
     val member = member(Faction.ETERNITY)
 

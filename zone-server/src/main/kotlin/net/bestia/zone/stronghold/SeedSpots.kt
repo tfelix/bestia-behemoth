@@ -1,5 +1,6 @@
 package net.bestia.zone.stronghold
 
+import net.bestia.zone.geometry.CellSet
 import net.bestia.zone.cluster.OwnedCells
 import net.bestia.worldgen.stronghold.EmpyriteSeed
 import net.bestia.zone.geometry.Vec3L
@@ -17,6 +18,11 @@ class SeedSpots(
   /** Whether this node simulates the seed's ground, and with it the Stronghold that stands on the seed. */
   fun isOwned(seed: EmpyriteSeed): Boolean {
     return ownedCells.owns(standingAt(seed))
+  }
+
+  /** Whether the seed stands in [cells], for loading and unloading them while the world runs. */
+  fun standsIn(seed: EmpyriteSeed, cells: CellSet): Boolean {
+    return ownedCells.owns(standingAt(seed), cells)
   }
 
   /**

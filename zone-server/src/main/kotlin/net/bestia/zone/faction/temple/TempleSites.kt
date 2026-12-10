@@ -1,5 +1,9 @@
 package net.bestia.zone.faction.temple
 
+import net.bestia.zone.cluster.CellLoader
+import net.bestia.zone.geometry.CellSet
+import net.bestia.zone.geometry.CellStore
+import net.bestia.zone.persistence.Rehydration
 import net.bestia.zone.cluster.OwnedCells
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.battle.ecs.status.CombatStats
@@ -65,7 +69,7 @@ class TempleSites(
   private val config: FactionConfig,
   private val ownedCells: OwnedCells,
   private val clock: Clock = Clock.systemUTC(),
-) {
+) : CellLoader, CellStore {
 
   /** A Cornerstone just went down at [siteId]: the site is its builder's Order's from now on. */
   fun found(world: World, builder: EntityId, siteId: EntityId, citadel: Boolean = false) {
@@ -146,7 +150,22 @@ class TempleSites(
 
   /** Boot only: a temple entity is not stored, it is raised again from its record. */
   fun raiseAll(world: World) {
-    temples.all().filter { it.standing && ownedCells.owns(it.at) }.forEach { raise(world, it) }
+    read(ownedCells.current()).into(world)
+  }
+
+  /** The temples are asked on the tick: the registry is changed there. */
+  override fun read(cells: CellSet): Rehydration {
+    return Rehydration { world ->
+      temples.all().filter { it.standing && ownedCells.owns(it.at, cells) }.forEach { raise(world, it) }
+    }
+  }
+
+  /** The people and guards left with the cell. They have not fallen, so nothing may count them as lost. */
+  override fun unload(cells: CellSet) {
+    for (temple in temples.all().filter { ownedCells.owns(it.at, cells) }) {
+      npcs.forget(temple.siteStructureId)
+      guards.forget(temple.siteStructureId)
+    }
   }
 
   /** Boot only, after the construction sites are back: a site's Order and cap are not part of the structure row. */
