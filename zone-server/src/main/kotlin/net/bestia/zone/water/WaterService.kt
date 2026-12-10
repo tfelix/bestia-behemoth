@@ -1,5 +1,6 @@
 package net.bestia.zone.water
 
+import net.bestia.zone.cluster.OwnedCells
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.worldgen.core.ChunkPos
 import net.bestia.worldgen.derived.VoxelEdit
@@ -31,6 +32,7 @@ import java.util.concurrent.ConcurrentLinkedQueue
 class WaterService(
   private val chunkService: ChunkService,
   private val config: WaterConfig,
+  private val ownedCells: OwnedCells,
 ) {
 
   private class Pour(val x: Long, val y: Long, val z: Long, val radius: Int)
@@ -109,6 +111,23 @@ class WaterService(
     for (pos in positions) {
       pendingLoads.getOrPut(pos) { HashSet() }
     }
+  }
+
+  /**
+   * Lets go of [positions] although their water may still move: it is committed as it stands, and whoever
+   * [resume]s the chunks carries on from there.
+   */
+  fun release(positions: Collection<ChunkPos>) {
+    for (pos in positions) {
+      volume[pos]?.let(::commit)
+      volume.remove(pos)
+      lastCommitAt.remove(pos)
+      levelled.remove(pos)
+      pendingLoads.remove(pos)
+      stale.remove(pos)
+      opened.remove(pos)
+    }
+    awakeBefore = awakeBefore - positions.toSet()
   }
 
   /** Commits every held chunk's water at once. For shutdown, where nothing may be left behind. */
@@ -244,6 +263,9 @@ class WaterService(
         wakes.forEach(held::wake)
         continue
       }
+
+      // Another node simulates that ground. Until water can cross to it, it stops at the border as at a wall.
+      if (!ownedCells.ownsColumn(pos.x, pos.y)) continue
 
       if (volume.size >= config.maxChunks) {
         reportCap(pos)

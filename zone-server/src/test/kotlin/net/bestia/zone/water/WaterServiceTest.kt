@@ -1,5 +1,6 @@
 package net.bestia.zone.water
 
+import net.bestia.zone.cluster.OwnedCells
 import io.mockk.every
 import io.mockk.mockk
 import net.bestia.worldgen.core.ChunkPos
@@ -29,7 +30,7 @@ class WaterServiceTest {
     ChunkStreamConfig()
   )
 
-  private val service = WaterService(chunkService, WaterConfig())
+  private val service = WaterService(chunkService, WaterConfig(), OwnedCells(mockk()))
 
   private val land = DryLand.find(world, chunkService)
 
@@ -103,6 +104,28 @@ class WaterServiceTest {
     service.commitAll()
 
     assertEquals(poured, placedWater())
+  }
+
+  @Test
+  fun `water let go of while it falls loses nothing and carries on when it is resumed`() {
+    service.requestPour(land.voxelX, land.voxelY, land.surfaceZ + 6L, radius = 2)
+    val poured = service.drainPours().toLong() * Occupancy.FULL
+    repeat(3) { service.step(STEP_SECONDS) }
+    val falling = service.heldPositions()
+    assertTrue(falling.isNotEmpty(), "the water settled before the test could catch it moving")
+
+    service.release(falling)
+
+    assertEquals(0, service.heldChunks)
+    assertEquals(poured, placedWater())
+
+    service.resume(falling)
+    settle()
+
+    assertEquals(poured, placedWater())
+    val top = ChunkCoords.localise(config, land.voxelX, land.voxelY, land.surfaceZ + 6L)!!
+    val atPourHeight = chunkService.merged(top.chunk).blocks[ChunkCoords.voxelIndex(config, top.localX, top.localY, top.localZ)]
+    assertEquals(BlockType.AIR.id.toByte(), atPourHeight, "the resumed water is still hanging in the air")
   }
 
   @Test
