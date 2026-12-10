@@ -277,8 +277,7 @@ func _on_chat_pressed() -> void:
 # ------------------------------------------------------------------ drawing
 
 func _render_header(msg: ShopOfferSMSG) -> void:
-	# An Order's Quartermaster is nobody by name: the server leaves it to the client to call it something.
-	_title.text = msg.MerchantName if not msg.MerchantName.is_empty() else tr("SHOP_QUARTERMASTER")
+	_title.text = msg.MerchantName if not msg.MerchantName.is_empty() else _counter_name()
 	_hours.visible = msg.KeepsHours
 	if msg.KeepsHours:
 		_hours.text = tr("SHOP_HOURS") % [_clock(msg.OpensAtMinute), _clock(msg.ClosesAtMinute)]
@@ -531,6 +530,16 @@ func _drop_data(_at_position: Vector2, data: Variant) -> void:
 
 static func _clock(minute_of_day: int) -> String:
 	return "%d:%02d" % [floori(minute_of_day / 60.0), minute_of_day % 60]
+
+
+## A counter at fixed prices, like an Order's Quartermaster or a card dealer, is nobody by name: the server leaves it
+## to the client to call it after its species.
+func _counter_name() -> String:
+	var manager := EntityManager.get_instance()
+	var counter: Entity = manager.get_entity(_merchant_entity_id) if manager != null else null
+	var species := counter.get_bestia() if counter != null else null
+
+	return tr(species.name_key) if species != null else tr("SHOP_QUARTERMASTER")
 
 
 func _player() -> Entity:

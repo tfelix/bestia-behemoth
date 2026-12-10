@@ -1,0 +1,93 @@
+package net.bestia.zone.cards.dealer
+
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.verify
+import net.bestia.bnet.proto.OperationErrorProto.OpError
+import net.bestia.zone.cards.CardsConfig
+import net.bestia.zone.economy.CoinPayments
+import net.bestia.zone.economy.shop.FixedPriceSales
+import net.bestia.zone.economy.shop.ShopOfferSMSG
+import net.bestia.zone.economy.shop.ShopTradeLine
+import net.bestia.zone.ecs.core.testWorld
+import net.bestia.zone.entity.GameMetrics.CoinSource
+import net.bestia.zone.geometry.Vec3L
+import net.bestia.zone.identity.ecs.Account
+import net.bestia.zone.identity.ecs.Master
+import net.bestia.zone.item.ecs.Inventory
+import net.bestia.zone.item.ecs.ItemTemplateRegistry
+import net.bestia.zone.item.ecs.ObtainItemIntent
+import net.bestia.zone.message.OutMessageProcessor
+import net.bestia.zone.movement.ecs.Position
+import net.bestia.zone.util.EntityId
+import org.junit.jupiter.api.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class CardDealerCounterTest {
+
+  private val world = testWorld()
+  private val items = mockk<ItemTemplateRegistry> {
+    every { idOf("first_hunt_booster") } returns BOOSTER
+    every { idOf("first_hunt_starter_deck") } returns STARTER_DECK
+    every { idOf("card_album") } returns ALBUM
+    every { templateOf(any()) } returns null
+  }
+  private val coins = mockk<CoinPayments> { every { pay(any(), any(), any(), any(), any()) } returns true }
+  private val out = mockk<OutMessageProcessor>(relaxed = true)
+  private val dealer = CardDealerCounter(FixedPriceSales(items, coins, out), CardsConfig())
+
+  private val counter = world.createEntity { id ->
+    add(id, Position.fromVec3(HERE))
+    add(id, CardDealer(settlementIndex = 3))
+  }
+
+  @Test
+  fun `anyone may open the dealer's window, which lists the three goods`() {
+    val buyer = buyer(HERE + Vec3L(2, 0, 0))
+
+    assertTrue(dealer.keeps(world, counter))
+    assertNull(dealer.onInteract(world, buyer, counter))
+
+    verify {
+      out.sendToPlayer(ACCOUNT, match<ShopOfferSMSG> { offer ->
+        offer.entries.associate { it.itemId to it.buyPrice } == mapOf(BOOSTER to 1_000L, STARTER_DECK to 2_500L, ALBUM to 5_000L)
+      })
+    }
+  }
+
+  @Test
+  fun `a buyer pays the world reserve and gets the packs`() {
+    val buyer = buyer(HERE + Vec3L(2, 0, 0))
+
+    assertNull(dealer.trade(world, buyer, counter, listOf(ShopTradeLine(BOOSTER, 2, selling = false)), -2_000L))
+
+    verify { coins.pay(world, buyer, MASTER_ID, 2_000L, CoinSource.CARD_DEALER) }
+    val granted = world.get(buyer, ObtainItemIntent.CreateItemsIntent::class)!!.grants.single()
+    assertEquals(BOOSTER to 2, granted.itemId to granted.amount)
+  }
+
+  @Test
+  fun `the dealer serves only who stands at the counter`() {
+    assertEquals(OpError.SHOP_NONE_HERE, dealer.open(world, buyer(HERE + Vec3L(80, 0, 0)), counter))
+  }
+
+  private fun buyer(at: Vec3L): EntityId {
+    return world.createEntity { id ->
+      add(id, Position.fromVec3(at))
+      add(id, Account(ACCOUNT))
+      add(id, Master(masterId = MASTER_ID, name = "Ash"))
+      add(id, Inventory(mutableListOf()))
+    }
+  }
+
+  private companion object {
+    val HERE = Vec3L(100, 200, 30)
+    const val ACCOUNT = 7L
+    const val MASTER_ID = 9L
+    const val BOOSTER = 950L
+    const val STARTER_DECK = 951L
+    const val ALBUM = 952L
+  }
+}

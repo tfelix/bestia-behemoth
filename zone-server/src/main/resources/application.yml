@@ -927,6 +927,13 @@ questgen:
 # Bestiarium cards in the world. See the docs page "Bestiarium", section "Getting Cards".
 cards:
   album-capacity: 1000
+  dealer:
+    towns: 3
+    prices:
+      first_hunt_booster: 1000
+      first_hunt_starter_deck: 2500
+      card_album: 5000
+    return-minutes: 60
 
 temple:
   stock-full: 80
