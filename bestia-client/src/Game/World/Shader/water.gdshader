@@ -68,7 +68,7 @@ uniform float streak_strength : hint_range(0.0, 1.0) = 0.85;
 
 // Streaks per foam width, and how many foam widths out from the shore they reach.
 uniform float streak_density : hint_range(0.5, 6.0) = 2.0;
-uniform float streak_reach : hint_range(1.0, 8.0) = 2.4;
+uniform float streak_reach : hint_range(1.0, 8.0) = 1.5;
 
 // Width of one streak as a fraction of the gap between two. Wider reads softer.
 uniform float streak_width : hint_range(0.02, 0.5) = 0.2;
@@ -95,7 +95,7 @@ uniform float wave_speed : hint_range(0.0, 1.0) = 0.045;
 
 // How far the normal tilts in calm air and at `storm_wind_speed`. Normals only: the server's water height
 // decides wading and swimming, so the sheet must stay where the mesher put it.
-uniform float wave_strength : hint_range(0.0, 2.0) = 0.1;
+uniform float wave_strength : hint_range(0.0, 2.0) = 0.04;
 uniform float storm_wave_strength : hint_range(0.0, 2.0) = 1.1;
 
 // Wind speeds in m/s, read from `weather_wind`, between which the waves grow from calm to storm. High, because
@@ -118,7 +118,7 @@ group_uniforms Reflection;
 uniform float reflection_strength : hint_range(0.0, 1.0) = 0.3;
 
 // How far the waves bend the reflected ray. Zero is a mirror.
-uniform float reflection_distortion : hint_range(0.0, 1.0) = 0.35;
+uniform float reflection_distortion : hint_range(0.0, 1.0) = 0.12;
 
 // Metres the ray may travel before it gives up. Longer finds far banks at the price of coarser steps.
 uniform float reflection_distance : hint_range(1.0, 100.0) = 25.0;
@@ -183,6 +183,34 @@ vec3 scene_position(vec2 uv, mat4 inv_projection) {
 	float raw_depth = texture(depth_texture, uv).x;
 	vec4 position = inv_projection * vec4(uv * 2.0 - 1.0, raw_depth, 1.0);
 	return position.xyz / position.w;
+}
+
+// The view-space position of what lies behind the water at a screen UV. Multisampling draws the water into the edge
+// pixels of whatever stands in front of it - a grass blade, the player - while the depth there is that thing's: read
+// as the bed, it stands above the surface, the column comes out empty and the pixel turns to foam. A nearby pixel
+// that does see past the surface stands in for such a pixel. `found` is false where none within reach does.
+vec3 behind_surface(vec2 uv, float surface_z, vec2 pixel, mat4 inv_projection, out bool found) {
+	// View space looks down -z: behind the surface is further from the camera, so smaller. The margin keeps the
+	// bank at the waterline, which meets the surface, counting as behind it.
+	float margin = 0.1;
+	vec3 behind = scene_position(uv, inv_projection);
+	found = behind.z < surface_z + margin;
+	if (found) {
+		return behind;
+	}
+
+	for (int ring = 1; ring <= 2; ring++) {
+		for (int d = 0; d < 4; d++) {
+			vec2 heading = d < 2 ? vec2(float(d * 2 - 1), 0.0) : vec2(0.0, float(d * 2 - 5));
+			vec3 neighbour = scene_position(uv + heading * pixel * float(ring * 2), inv_projection);
+			if (neighbour.z < surface_z + margin) {
+				found = true;
+				return neighbour;
+			}
+		}
+	}
+
+	return behind;
 }
 
 vec2 to_screen(vec3 view_position, mat4 projection) {
@@ -304,16 +332,20 @@ float shore_metres(vec3 surface_point, float spin, mat4 view, mat4 projection, m
 void fragment() {
 	// Water column measured straight down from the surface to whatever is behind it, not along the view ray:
 	// the slant distance saturates on faces seen edge on and changes the shoreline with the viewing angle.
-	vec3 behind_view = scene_position(SCREEN_UV, INV_PROJECTION_MATRIX);
+	bool seen_past;
+	vec3 behind_view = behind_surface(SCREEN_UV, VERTEX.z, 1.0 / VIEWPORT_SIZE, INV_PROJECTION_MATRIX, seen_past);
 	vec3 behind_world = (INV_VIEW_MATRIX * vec4(behind_view, 1.0)).xyz;
-	float water_depth = clamp(v_world_pos.y - behind_world.y, 0.0, max_depth);
+	// Where nothing nearby sees past the surface, a column deeper than any foam reaches.
+	float water_depth = seen_past
+		? clamp(v_world_pos.y - behind_world.y, 0.0, max_depth)
+		: foam_distance * (streak_reach + 1.0);
 
 	// Where the bed steps up to the shore, the water reads as though it rose at `foam_distance` per `foam_width`
 	// to the waterline, and the foam, streaks and glow are drawn from that. Not the colour: a search this coarse
 	// draws its own shape, and a whole pale octagon round every rock shows it. Only searched over shallow water:
 	// the open sea is never within reach of land.
 	float foam_depth = water_depth;
-	if (shore_search_metres > 0.0 && water_depth < shore_search_depth && FRONT_FACING) {
+	if (shore_search_metres > 0.0 && water_depth < shore_search_depth && FRONT_FACING && seen_past) {
 		// The taps turned by slow noise, so the straight sides a fixed star of directions draws into the foam's
 		// edge wander instead.
 		float spin = texture(wave_noise, v_world_pos.xz / (wave_scale * 0.2)).r * 6.28318;
@@ -385,7 +417,7 @@ void fragment() {
 	// noise bends the contours and thins them out in patches; nothing is cut hard, so no dash ends show.
 	float bend = texture(wave_noise, wave_uv(v_world_pos.xz, wave_scale * 0.3, vec2(0.0, 1.0), TIME)).r;
 	float patches = texture(wave_noise, wave_uv(v_world_pos.xz, wave_scale * 0.45, vec2(-0.5, 0.0), TIME)).r;
-	float foam_widths = foam_depth / foam_distance + (bend - 0.5) * 1.2;
+	float foam_widths = foam_depth / foam_distance + (bend - 0.5) * 0.5;
 	float phase = fract(foam_widths * streak_density + TIME * streak_speed);
 	float streak_core = smoothstep(streak_width, streak_width * 0.25, abs(phase - 0.5));
 	float streak_fade = smoothstep(0.7, 1.0, foam_widths) * (1.0 - smoothstep(1.0, streak_reach, foam_widths));

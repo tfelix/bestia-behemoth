@@ -24,6 +24,20 @@ namespace BestiaBehemothClient.Tests.Intro
       Assert.True(props >= 0 && props < _driver.IndexOf(r => r.ChunkStructures != null));
     }
 
+    /// <summary>By the client's cut-away rule: the roof is cut away inside the room and drawn from the doorstep on.</summary>
+    [Fact]
+    public void A_roof_covers_the_room_and_nothing_outside_it()
+    {
+      var house = LocalZoneDriver.Map.Structures;
+      var around = IntroHouse.Footprint;
+
+      for (var y = around.Top - 1; y <= around.Bottom + 1; y++)
+      for (var x = around.Left - 1; x <= around.Right + 1; x++)
+      {
+        Assert.Equal(IntroHouse.Room.Contains(x, y), house.HasRoofOver(x, y, IntroMap.GroundZ));
+      }
+    }
+
     [Fact]
     public void The_master_wakes_up_inside_and_the_shut_door_keeps_them_there()
     {
