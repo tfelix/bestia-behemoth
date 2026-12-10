@@ -88,6 +88,16 @@ MariaDB through Docker Compose, and the zone's also brings up Valkey, which the 
 ./gradlew :api-server:bootRun
 ```
 
+Your own settings and secrets for the `api-server` go into `~/.bestia/api-server.yml`, which only the dev profile
+reads. For example, to turn bug reports into issues of a private repo:
+
+```yaml
+bug-reports:
+  github:
+    repo: owner/name
+    token: github_pat_...
+```
+
 Then build the client once and open it in Godot:
 
 ```bash
