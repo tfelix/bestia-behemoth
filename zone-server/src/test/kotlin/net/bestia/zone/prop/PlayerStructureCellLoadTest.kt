@@ -64,6 +64,26 @@ class PlayerStructureCellLoadTest {
     }
   }
 
+  @Test
+  fun `a forgotten structure is elsewhere, its row stays`() {
+    val columns = worldCells.columnsOf(CELL)
+    val saved = repository.save(structureIn(columns.xs.first, columns.ys.first))
+    val jobs = AsyncJobExecutor(workerCount = 1)
+
+    try {
+      val registry = PlayerStructureRegistry(repository, jobs, worldCells)
+      registry.loadWithin(CellSet.Of(setOf(CELL)))
+
+      registry.forget(listOf(saved.id))
+
+      assertEquals(Presence.ELSEWHERE, registry.presenceOf(saved.id))
+      assertEquals(emptyList(), registry.`in`(columns.xs.first, columns.ys.first).filter { it.id == saved.id })
+    } finally {
+      jobs.shutdown()
+      repository.deleteAll(listOf(saved))
+    }
+  }
+
   private fun structureIn(chunkX: Int, chunkY: Int): PlayerStructure {
     return PlayerStructure(
       kind = StaticEntityKind.CAMPFIRE,
