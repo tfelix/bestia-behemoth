@@ -1,5 +1,6 @@
 package net.bestia.zone.poi
 
+import net.bestia.zone.cluster.OwnedCells
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
@@ -54,6 +55,7 @@ class PoiServiceTest {
     asyncJobExecutor = mockk<AsyncJobExecutor>().also {
       every { it.submit(any(), any()) } answers { secondArg<() -> Unit>().invoke() }
     },
+    ownedCells = OwnedCells(mockk()),
   )
 
   init {

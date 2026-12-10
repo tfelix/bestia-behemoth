@@ -1,5 +1,6 @@
 package net.bestia.zone.faction.envoy
 
+import net.bestia.zone.cluster.OwnedCells
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.worldgen.civ.BuildingFunction
 import net.bestia.worldgen.civ.SettlementTier
@@ -24,6 +25,7 @@ class Envoys(
   private val placeNames: PlaceNameService,
   private val bestias: BestiaCatalogue,
   private val spawner: BestiaEntitySpawner,
+  private val ownedCells: OwnedCells,
 ) {
 
   /** Every stand, in a fixed order. Read off the tick by the Novitiate, so built once and never changed. */
@@ -31,13 +33,14 @@ class Envoys(
 
   /** Boot only. */
   fun raiseAll(world: World) {
-    for (stand in stands) {
+    val here = stands.filter { ownedCells.owns(it.position) }
+    for (stand in here) {
       val id = spawner.spawnMob(world, bestias.byIdentifier(speciesOf(stand.faction)).id, stand.position, persistent = false)
       world.add(id, FactionEnvoy(stand.faction, stand.settlementIndex))
       world.add(id, ScriptComponent(checkNotNull(EnvoyScript::class.simpleName)))
     }
 
-    LOG.info { "Raised ${stands.size} Envoys in ${stands.size / Faction.entries.size} towns" }
+    LOG.info { "Raised ${here.size} Envoys in ${here.size / Faction.entries.size} towns" }
   }
 
   fun standOf(faction: Faction, settlementIndex: Int): EnvoyStand? {

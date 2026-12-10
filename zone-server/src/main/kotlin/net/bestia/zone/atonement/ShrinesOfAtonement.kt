@@ -1,5 +1,6 @@
 package net.bestia.zone.atonement
 
+import net.bestia.zone.cluster.OwnedCells
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.worldgen.atonement.AtonementShrines
 import net.bestia.zone.battle.StatusEffectService
@@ -28,6 +29,7 @@ class ShrinesOfAtonement(
   private val worldService: WorldService,
   private val kinds: PropKindRegistry,
   private val statusEffects: StatusEffectService,
+  private val ownedCells: OwnedCells,
 ) {
 
   /** Boot only. */
@@ -44,7 +46,7 @@ class ShrinesOfAtonement(
         y = (shrine.y / config.voxelSize).toLong(),
         z = ChunkCoords.standingZ(config, ground)
       )
-      raise(world, shrine.index, at)
+      if (ownedCells.owns(at)) raise(world, shrine.index, at)
     }
 
     LOG.info { "Raised ${shrines.size} Shrines of Atonement" }
