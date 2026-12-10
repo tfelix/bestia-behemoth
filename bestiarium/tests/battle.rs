@@ -63,7 +63,7 @@ fn attacker_and_guard_hurt_each_other_and_the_master_is_safe() {
 }
 
 #[test]
-fn only_soaring_or_skyguard_guards_against_soaring() {
+fn only_flying_or_skyguard_guards_against_flying() {
     let (mut table, hawk, guards) = armies(&[HAWK], &[GRUNT, ARCHER]);
     let (grunt, archer) = (guards[0], guards[1]);
     table.attack(&hawk);
