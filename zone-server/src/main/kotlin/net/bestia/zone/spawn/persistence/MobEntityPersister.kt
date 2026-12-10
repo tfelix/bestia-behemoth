@@ -15,6 +15,7 @@ import net.bestia.zone.entity.ecs.VisualKind
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.persistence.EntityPersister
+import net.bestia.zone.persistence.Rehydration
 import net.bestia.zone.persistence.EntitySnapshot
 import net.bestia.zone.persistence.PersistedEntityDeletionQueue
 import net.bestia.zone.spawn.ecs.DenIdentity
@@ -111,35 +112,42 @@ class MobEntityPersister(
 
   @Transactional(readOnly = true)
   override fun load(world: World, cells: CellSet) {
-    val rows = repository.findAllByKindWithin(kind, cells)
-    var loaded = 0
-    for (row in rows) {
-      val json = row.components.firstOrNull()?.data ?: continue
-      val snap = objectMapper.readValue<MobSnapshot>(json)
+    read(cells).into(world)
+  }
 
-      // Den packs are no longer saved. One saved before that comes back this once, and its row goes.
-      val fromDen = snap.den != null
-      if (fromDen) deletionQueue.enqueue(snap.entityId)
+  @Transactional(readOnly = true)
+  override fun read(cells: CellSet): Rehydration {
+    val saved = repository.findAllByKindWithin(kind, cells).mapNotNull { row ->
+      row.components.firstOrNull()?.data?.let { objectMapper.readValue<MobSnapshot>(it) }
+    }
 
-      bestiaEntitySpawner.spawnMob(
-        world = world,
-        bestiaId = snap.bestiaId,
-        pos = Vec3L(snap.x, snap.y, snap.z),
-        entityId = snap.entityId,
-        den = snap.den?.let(::DenMember),
-        persistent = !fromDen,
-        level = snap.level,
-      )
-      if (snap.currentHp != NO_HP) {
-        world.modify(snap.entityId) { id ->
-          get(id, Health::class)?.let {
-            it.current = snap.currentHp // the setter marks Health dirty itself
-          }
+    return Rehydration { world ->
+      saved.forEach { rehydrate(world, it) }
+      LOG.info { "Rehydrated ${saved.size} persisted mob entities" }
+    }
+  }
+
+  private fun rehydrate(world: World, snap: MobSnapshot) {
+    // Den packs are no longer saved. One saved before that comes back this once, and its row goes.
+    val fromDen = snap.den != null
+    if (fromDen) deletionQueue.enqueue(snap.entityId)
+
+    bestiaEntitySpawner.spawnMob(
+      world = world,
+      bestiaId = snap.bestiaId,
+      pos = Vec3L(snap.x, snap.y, snap.z),
+      entityId = snap.entityId,
+      den = snap.den?.let(::DenMember),
+      persistent = !fromDen,
+      level = snap.level,
+    )
+    if (snap.currentHp != NO_HP) {
+      world.modify(snap.entityId) { id ->
+        get(id, Health::class)?.let {
+          it.current = snap.currentHp // the setter marks Health dirty itself
         }
       }
-      loaded++
     }
-    LOG.info { "Rehydrated $loaded persisted mob entities" }
   }
 
   private fun cellOf(saved: MobSnapshot): Int {
