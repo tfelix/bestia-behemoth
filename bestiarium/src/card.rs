@@ -225,6 +225,15 @@ pub enum Effect {
     Dispel,
     /// The master's grave goes into the deck, and the deck is shuffled again.
     ReshuffleGrave,
+    /// The top cards of a master's deck go to the grave.
+    Mill {
+        count: Amount,
+        to: Aim,
+    },
+    /// The master puts the top cards of the own deck back in any order.
+    Foresee {
+        count: u32,
+    },
 }
 
 /// What an effect hits. All but the two masters are chosen by the master who invokes the card.
@@ -238,6 +247,8 @@ pub enum Aim {
     OwnBestia,
     /// A Relic or a Sigil.
     Fixture,
+    /// One of the two masters.
+    Master,
     /// The card on the field that has the effect or the ability. Not chosen.
     Itself,
     Spell,
@@ -248,6 +259,10 @@ pub enum Aim {
 impl Aim {
     pub fn is_chosen(self) -> bool {
         !matches!(self, Aim::EnemyMaster | Aim::OwnMaster | Aim::Itself)
+    }
+
+    fn is_master(self) -> bool {
+        matches!(self, Aim::Master | Aim::EnemyMaster | Aim::OwnMaster)
     }
 
     fn is_bestia(self) -> bool {
@@ -263,7 +278,7 @@ impl Effect {
     pub fn uses_x(&self) -> bool {
         match *self {
             Effect::Damage { amount, .. } | Effect::GainHealth { amount } => amount.is_x(),
-            Effect::Draw { count } => count.is_x(),
+            Effect::Draw { count } | Effect::Mill { count, .. } => count.is_x(),
             _ => false,
         }
     }
@@ -280,25 +295,29 @@ impl Effect {
             | Effect::Bury { to }
             | Effect::Banish { to }
             | Effect::Regrow { to }
+            | Effect::Mill { to, .. }
             | Effect::Exhaust { to } => Some(to),
             Effect::Dispel => Some(Aim::Spell),
             Effect::GainHealth { .. }
             | Effect::Draw { .. }
             | Effect::Mana { .. }
+            | Effect::Foresee { .. }
             | Effect::ReshuffleGrave => None,
         }
     }
 
     pub fn has_sensible_aim(&self) -> bool {
         match *self {
-            Effect::Damage { to, .. } => to != Aim::Spell,
+            Effect::Damage { to, .. } => !matches!(to, Aim::Spell | Aim::Fixture | Aim::Itself),
             Effect::Pump { to, .. } | Effect::Exhaust { to } | Effect::Regrow { to } => {
                 to.is_bestia()
             }
             Effect::Destroy { to } | Effect::Bury { to } | Effect::Banish { to } => {
                 to.is_bestia() || to == Aim::Fixture
             }
+            Effect::Mill { to, .. } => to.is_master(),
             Effect::Dispel
+            | Effect::Foresee { .. }
             | Effect::GainHealth { .. }
             | Effect::Draw { .. }
             | Effect::Mana { .. }
