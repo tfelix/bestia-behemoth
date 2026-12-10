@@ -158,6 +158,9 @@ pub struct FieldCard {
     pub damage: i32,
     pub attack_bonus: i32,
     pub health_bonus: i32,
+    /// Damaged by a Bestia with Venom: it dies even if the damage is small.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub venomed: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]

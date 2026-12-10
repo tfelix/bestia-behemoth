@@ -38,6 +38,17 @@ pub const SHATTER: CardId = CardId(44);
 pub const PINGER: CardId = CardId(45);
 pub const FORGE: CardId = CardId(46);
 pub const FONT: CardId = CardId(47);
+pub const VIPER: CardId = CardId(48);
+pub const LEECHER: CardId = CardId(49);
+pub const LURKER: CardId = CardId(50);
+pub const CHARMED_ELK: CardId = CardId(51);
+pub const WRAITH: CardId = CardId(52);
+pub const GOLEM: CardId = CardId(53);
+pub const BRUTE: CardId = CardId(54);
+pub const MARSH_STRIDER: CardId = CardId(55);
+pub const ASH_WALKER: CardId = CardId(56);
+pub const FLARE: CardId = CardId(57);
+pub const EMBER: CardId = CardId(58);
 
 /// A match where a master holds whatever card the test names: the kernel does not know hands.
 pub struct Table {
@@ -107,6 +118,41 @@ impl Table {
     pub fn both_pass(&mut self) {
         self.idle();
         self.idle();
+    }
+
+    /// First summons `attackers` in turn 1 and Second summons `guards` in turn 2.
+    /// The table is then in turn 3, where the attackers are no longer drowsy.
+    pub fn with_armies(
+        attackers: &[CardId],
+        guards: &[CardId],
+    ) -> (Table, Vec<FieldId>, Vec<FieldId>) {
+        let mut table = Table::new();
+        table.skip_to(Phase::FirstMain);
+        let attackers = attackers
+            .iter()
+            .map(|&card| table.summon(Seat::First, card))
+            .collect();
+        table.next_turn();
+        table.skip_to(Phase::FirstMain);
+        let guards = guards
+            .iter()
+            .map(|&card| table.summon(Seat::Second, card))
+            .collect();
+        table.next_turn();
+        (table, attackers, guards)
+    }
+
+    /// Plays a Wellspring, exhausts it for mana and invokes `card` with it.
+    pub fn pay_and_invoke(
+        &mut self,
+        seat: Seat,
+        spring: CardId,
+        card: CardId,
+        target: Option<Target>,
+    ) {
+        let source = self.wellspring(seat, spring);
+        self.act(seat, Action::Channel { source });
+        self.invoke(seat, card, target);
     }
 
     pub fn wellspring(&mut self, seat: Seat, card: CardId) -> FieldId {

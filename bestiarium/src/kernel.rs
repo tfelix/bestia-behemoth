@@ -180,6 +180,7 @@ impl GameState {
         }
         for card in self.field.values_mut() {
             card.damage = 0;
+            card.venomed = false;
             card.attack_bonus = 0;
             card.health_bonus = 0;
         }
@@ -256,10 +257,8 @@ impl GameState {
         let is_quick = match def.kind {
             CardKind::Wellspring { .. } => return Err(Illegal::WrongCardKind),
             CardKind::Quick { .. } => true,
-            CardKind::Bestia { .. }
-            | CardKind::Ritual { .. }
-            | CardKind::Relic { .. }
-            | CardKind::Sigil { .. } => false,
+            CardKind::Bestia { .. } => def.has_keyword(Keyword::Ambush),
+            CardKind::Ritual { .. } | CardKind::Relic { .. } | CardKind::Sigil { .. } => false,
         };
         if !is_quick && !self.is_own_main_with_empty_chain(seat) {
             return Err(Illegal::WrongTime);
@@ -303,7 +302,10 @@ impl GameState {
             return Err(Illegal::BadSource);
         }
         let has_its_target = match (chosen_aim(&ability.effects), target) {
-            (Some(aim), Some(target)) => self.is_legal_target(rules, seat, aim, target),
+            (Some(aim), Some(target)) => {
+                let source = rules.card(card).ok_or(Illegal::UnknownCard)?;
+                self.is_legal_target(rules, seat, source, aim, target)
+            }
             (None, None) => true,
             _ => false,
         };
@@ -338,7 +340,7 @@ impl GameState {
         target: Option<Target>,
     ) -> bool {
         match (card.chosen_aim(), target) {
-            (Some(aim), Some(target)) => self.is_legal_target(rules, seat, aim, target),
+            (Some(aim), Some(target)) => self.is_legal_target(rules, seat, card, aim, target),
             (Some(_), None) => card.is_bestia(),
             (None, target) => target.is_none(),
         }
@@ -369,6 +371,7 @@ impl GameState {
             damage: 0,
             attack_bonus: 0,
             health_bonus: 0,
+            venomed: false,
         };
         self.field.insert(id, entered);
         id

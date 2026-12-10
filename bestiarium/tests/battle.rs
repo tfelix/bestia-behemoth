@@ -4,26 +4,11 @@ use bestiarium::action::{Action, GuardOrder, Illegal};
 use bestiarium::state::{FieldId, Phase, Seat::*, Target};
 use support::*;
 
-/// First summons `attackers` in turn 1 and Second summons `guards` in turn 2.
-/// The table is then in turn 3, where the attackers are no longer drowsy.
 fn armies(
     attackers: &[bestiarium::card::CardId],
     guards: &[bestiarium::card::CardId],
 ) -> (Table, Vec<FieldId>, Vec<FieldId>) {
-    let mut table = Table::new();
-    table.skip_to(Phase::FirstMain);
-    let attackers = attackers
-        .iter()
-        .map(|&card| table.summon(First, card))
-        .collect();
-    table.next_turn();
-    table.skip_to(Phase::FirstMain);
-    let guards = guards
-        .iter()
-        .map(|&card| table.summon(Second, card))
-        .collect();
-    table.next_turn();
-    (table, attackers, guards)
+    Table::with_armies(attackers, guards)
 }
 
 #[test]

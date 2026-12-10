@@ -62,13 +62,6 @@ fn row(card: &CardDef) -> String {
     format!("| {id} | {name} | {kind} | {cost} | {numbers} | {text} |\n")
 }
 
-/// The element a card belongs to: the one of its wellspring, or the one it costs.
 fn element_of(card: &CardDef) -> Element {
-    if let CardKind::Wellspring { element } = card.kind {
-        return element;
-    }
-    let mut paid_elements = card.cost.iter().map(|(element, _)| element);
-    paid_elements
-        .find(|&element| element != Element::Normal)
-        .unwrap_or(Element::Normal)
+    card.element().unwrap_or(Element::Normal)
 }
