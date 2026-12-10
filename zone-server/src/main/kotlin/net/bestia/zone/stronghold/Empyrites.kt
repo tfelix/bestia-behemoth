@@ -35,9 +35,9 @@ class Empyrites(
   private val config: StrongholdConfig,
 ) {
 
-  /** Boot only, after the Strongholds are restored. */
-  fun raiseAll(world: World) {
-    strongholds.all().filter { it.state == State.STANDING }.forEach { raise(world, it) }
+  /** After the Strongholds are restored. [isHere] narrows it to the cells that are being loaded. */
+  fun raiseAll(world: World, isHere: (Stronghold) -> Boolean = { true }) {
+    strongholds.all().filter { it.state == State.STANDING && isHere(it) }.forEach { raise(world, it) }
   }
 
   /** The guild's site is done: the Empyrite stands, whole. */

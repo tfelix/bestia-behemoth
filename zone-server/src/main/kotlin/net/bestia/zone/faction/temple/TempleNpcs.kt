@@ -59,6 +59,11 @@ class TempleNpcs(
     }
   }
 
+  /** The temple is simulated by another node now: [watch] must not call its people back here. */
+  fun forget(siteStructureId: Long) {
+    posts.keys.removeIf { it.siteStructureId == siteStructureId }
+  }
+
   /** The temple was razed: its people leave with it. */
   fun dismiss(world: World, siteStructureId: Long) {
     val leaving = posts.keys.filter { it.siteStructureId == siteStructureId }

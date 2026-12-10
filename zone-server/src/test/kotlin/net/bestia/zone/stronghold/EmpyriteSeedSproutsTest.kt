@@ -18,6 +18,7 @@ import net.bestia.zone.world.WorldService
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
 
 class EmpyriteSeedSproutsTest {
 
@@ -43,6 +44,18 @@ class EmpyriteSeedSproutsTest {
     var sproutCount = 0
     world.query(EmpyriteSeedSprout::class).each { sproutCount++ }
     assertEquals(1, sproutCount)
+  }
+
+  @Test
+  fun `a sprout that left with its cell is raised again when the cell comes back`() {
+    val seed = EmpyriteSeeds.of(generated).first()
+    sprouts.raise(world, seed)
+    world.evict(assertNotNull(sprouts.sproutOf(seed.rank)))
+
+    sprouts.forget(seed.rank)
+    sprouts.raise(world, seed)
+
+    assertTrue(world.isAlive(assertNotNull(sprouts.sproutOf(seed.rank))))
   }
 
   @Test
