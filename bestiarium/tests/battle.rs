@@ -166,6 +166,22 @@ fn a_pump_in_the_guard_phase_decides_the_clash() {
 }
 
 #[test]
+fn without_guards_both_masters_still_act_before_the_clash() {
+    let (mut table, attackers, _) = armies(&[GRUNT], &[]);
+    table.attack(&attackers);
+    table.guard(&[]);
+    assert_eq!(table.state.phase, Phase::Guard);
+
+    table.act(First, Action::Pass);
+    table.invoke(Second, BOLT, Some(Target::Bestia(attackers[0])));
+    table.both_pass();
+    table.clash();
+
+    assert!(!table.is_on_field(attackers[0]));
+    assert_eq!(table.health(Second), 20);
+}
+
+#[test]
 fn damage_and_pumps_end_with_the_turn() {
     let (mut table, mammoth, grunt) = armies(&[MAMMOTH], &[GRUNT]);
     table.attack(&mammoth);
