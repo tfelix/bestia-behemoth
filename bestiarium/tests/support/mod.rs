@@ -54,6 +54,10 @@ pub const EXILE: CardId = CardId(60);
 pub const TERROR: CardId = CardId(61);
 pub const BOMB: CardId = CardId(62);
 pub const FIREBREATHER: CardId = CardId(63);
+pub const BLAZE: CardId = CardId(64);
+pub const MANA_IDOL: CardId = CardId(65);
+pub const HUNGRY_BEAST: CardId = CardId(66);
+pub const MIRAGE: CardId = CardId(67);
 
 /// A match where a master holds whatever card the test names: the kernel does not know hands.
 pub struct Table {
@@ -95,6 +99,7 @@ impl Table {
             Awaiting::Initiative(seat) => (seat, Action::Pass),
             Awaiting::Attackers(seat) => (seat, Action::Attack { attackers: vec![] }),
             Awaiting::Guards(seat) => (seat, Action::Guard { guards: vec![] }),
+            Awaiting::Upkeep(seat) => (seat, Action::SkipUpkeep),
             Awaiting::Discard(seat) => (
                 seat,
                 Action::Discard {
@@ -175,6 +180,7 @@ impl Table {
             position: self.hand_position(seat),
             card,
             target,
+            x: 0,
         }
     }
 

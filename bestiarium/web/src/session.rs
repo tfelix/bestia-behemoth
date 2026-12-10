@@ -351,6 +351,8 @@ impl Session {
                 Action::PlayWellspring { card, .. } => format!("plays {}", name(*card)),
                 Action::Discard { card, .. } => format!("discards {}", name(*card)),
                 Action::Activate { source, .. } => format!("uses {}", on_field(*source)),
+                Action::PayUpkeep => "pays an upkeep".to_string(),
+                Action::SkipUpkeep => "does not pay an upkeep".to_string(),
                 Action::Attack { attackers } => count(attackers.len(), "attack"),
                 Action::Guard { guards } => count(guards.len(), "guard"),
                 Action::Invoke { card, target, .. } => match target {
