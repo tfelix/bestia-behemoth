@@ -137,6 +137,9 @@ namespace BestiaBehemothClient.Intro
       }
     }
 
+    /// <summary>A closed story gate, which stops the master like a cliff would.</summary>
+    public bool RefusesStepOnto(long x, long y) => Story.ClosedGateAt(x, y) != null;
+
     public void Receive(Envelope envelope)
     {
       switch (envelope.MessageCase)

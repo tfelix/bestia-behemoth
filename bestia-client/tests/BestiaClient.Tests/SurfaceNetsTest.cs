@@ -832,5 +832,59 @@ namespace BestiaBehemothClient.Tests
 
       Assert.Empty(Mesh(surrounded).MissingNeighbours);
     }
+
+    /// <summary>
+    /// A cliff whose face lies exactly on the edge between two chunks, which neither chunk's bands see.
+    /// </summary>
+    /// <remarks>
+    /// The intro's home has one, at the foot of its northern cliff: a hole through the rock into the void beside a
+    /// tree. Looked at straight on, from the low side, every ray across the face must meet it.
+    /// </remarks>
+    [Fact]
+    public void ACliffFaceOnAChunkEdgeHasNoHoles()
+    {
+      var source = Surrounded(
+        (x, y) => TerrainFixtures.Shore(x, y, (_, worldY) => worldY < Size ? 30.0 : 20.0, waterline: -10.0));
+
+      var triangles = new List<(Vector3 A, Vector3 B, Vector3 C)>();
+      foreach (var chunkY in new[] { 0, 1 })
+      {
+        var surface = Mesh(source, chunkY: chunkY).Terrain;
+        for (var i = 0; i < surface.Indices.Length; i += 3)
+        {
+          triangles.Add((surface.Vertices[surface.Indices[i]], surface.Vertices[surface.Indices[i + 1]],
+            surface.Vertices[surface.Indices[i + 2]]));
+        }
+      }
+
+      var looking = new Vector3(0, 0, -1);
+      for (var height = 20.5f; height < 30f; height += 0.5f)
+      {
+        for (var x = 0.25f; x < Size - 1; x += 0.5f)
+        {
+          var from = new Vector3(x, height, Size + 4f);
+          Assert.True(triangles.Any(t => RayMeets(from, looking, t.A, t.B, t.C)), $"a hole at x {x}, height {height}");
+        }
+      }
+    }
+
+    /// <summary>Möller-Trumbore, either side of the triangle.</summary>
+    private static bool RayMeets(Vector3 from, Vector3 direction, Vector3 a, Vector3 b, Vector3 c)
+    {
+      var ab = b - a;
+      var ac = c - a;
+      var p = direction.Cross(ac);
+      var determinant = ab.Dot(p);
+      if (Mathf.Abs(determinant) < 1e-7f)
+      {
+        return false;
+      }
+
+      var toFrom = from - a;
+      var u = toFrom.Dot(p) / determinant;
+      var q = toFrom.Cross(ab);
+      var v = direction.Dot(q) / determinant;
+      return u >= 0f && v >= 0f && u + v <= 1f && ac.Dot(q) / determinant > 0f;
+    }
   }
 }
