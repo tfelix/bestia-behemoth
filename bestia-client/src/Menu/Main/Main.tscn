@@ -3,6 +3,8 @@
 [ext_resource type="Script" uid="uid://mmrfu0moui5f" path="res://Menu/Main/main.gd" id="1_rv483"]
 [ext_resource type="Texture2D" uid="uid://cqqbv00yp7hu5" path="res://Menu/Main/bestia_logo.png" id="2_3d38s"]
 [ext_resource type="PackedScene" uid="uid://cw0vrhad75kej" path="res://Menu/Main/Background/Background.tscn" id="2_sevqj"]
+[ext_resource type="Texture2D" path="res://Theme/Icons/github.svg" id="3_github"]
+[ext_resource type="Texture2D" path="res://Theme/Icons/discord.svg" id="4_discord"]
 
 [node name="Main" type="Control" unique_id=152235978]
 layout_mode = 3
@@ -93,6 +95,48 @@ layout_mode = 2
 text = "Quit
 "
 
+[node name="CommunityLinks" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -64.0
+offset_right = 112.0
+grow_vertical = 0
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_bottom = 24
+
+[node name="HBoxContainer" type="HBoxContainer" parent="CommunityLinks"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="GitHubButton" type="Button" parent="CommunityLinks/HBoxContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+tooltip_text = "Bestia on GitHub"
+theme_override_colors/icon_normal_color = Color(1, 1, 1, 0.7)
+theme_override_colors/icon_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/icon_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/icon_disabled_color = Color(1, 1, 1, 0.3)
+icon = ExtResource("3_github")
+flat = true
+icon_alignment = 1
+expand_icon = true
+
+[node name="DiscordButton" type="Button" parent="CommunityLinks/HBoxContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+theme_override_colors/icon_normal_color = Color(1, 1, 1, 0.7)
+theme_override_colors/icon_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/icon_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/icon_disabled_color = Color(1, 1, 1, 0.3)
+icon = ExtResource("4_discord")
+flat = true
+icon_alignment = 1
+expand_icon = true
+
 [connection signal="pressed" from="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/LoginButton" to="." method="_on_login_button_pressed"]
 [connection signal="pressed" from="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/IntroButton" to="." method="_on_intro_button_pressed"]
 [connection signal="pressed" from="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/CancelLoginButton" to="." method="_on_cancel_login_button_pressed"]
@@ -100,3 +144,5 @@ text = "Quit
 [connection signal="pressed" from="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/SettingsButton" to="." method="_on_settings_button_pressed"]
 [connection signal="pressed" from="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/CreditsButton" to="." method="_on_credits_button_pressed"]
 [connection signal="pressed" from="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/QuitButton" to="." method="_on_quit_button_pressed"]
+[connection signal="pressed" from="CommunityLinks/HBoxContainer/GitHubButton" to="." method="_on_github_button_pressed"]
+[connection signal="pressed" from="CommunityLinks/HBoxContainer/DiscordButton" to="." method="_on_discord_button_pressed"]

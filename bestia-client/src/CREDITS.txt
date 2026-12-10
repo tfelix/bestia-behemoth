@@ -37,3 +37,13 @@ Title: Open Sans SemiBold (UI font)
 Author: Steve Matteson, The Open Sans Project Authors
 Source: https://github.com/google/fonts/tree/main/ofl/opensans
 License: SIL Open Font License 1.1 (Theme/OpenSans-OFL.txt)
+
+Title: GitHub mark (Theme/Icons/github.svg, recoloured white)
+Author: GitHub, Octicons
+Source: https://github.com/primer/octicons
+License: MIT
+
+Title: Discord logo (Theme/Icons/discord.svg, recoloured white)
+Author: Discord Inc.
+Source: https://discord.com/branding
+License: Trademark, used to link to the Bestia community server
