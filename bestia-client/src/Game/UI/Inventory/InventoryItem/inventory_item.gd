@@ -37,6 +37,8 @@ const _BESTIA_EGG_ITEM_ID := 129
 ## This copy's own name, like a relic's; empty for an item known only by its kind.
 @export var title: String = ""
 @export var crafted_in: String = ""
+## Where a card copy was found, for the tooltip; empty for every other item.
+@export var found_note: String = ""
 
 ## What one unit of this copy weighs - see [member InventoryItemResource.weight].
 @export var weight: int = 0

@@ -73,6 +73,7 @@ class ObtainItemIntentSystemTest {
   private fun newSystem(
     spawner: LootItemEntitySpawner = lootItemEntitySpawner,
     pickupRules: List<GroundPickupRule> = emptyList(),
+    freshCopyObservers: List<FreshCopyObserver> = emptyList(),
   ) = ObtainItemIntentSystem(
     itemTemplates = ItemTemplateRegistry(itemRepository),
     lootItemEntitySpawner = spawner,
@@ -83,13 +84,15 @@ class ObtainItemIntentSystemTest {
     itemStats = ItemStatCatalog(),
     worldView = worldView,
     pickupRules = pickupRules,
+    freshCopyObservers = freshCopyObservers,
   )
 
   private fun setUp(
     spawner: LootItemEntitySpawner = lootItemEntitySpawner,
     pickupRules: List<GroundPickupRule> = emptyList(),
+    freshCopyObservers: List<FreshCopyObserver> = emptyList(),
   ) {
-    world = testWorld(systems = listOf(newSystem(spawner, pickupRules)))
+    world = testWorld(systems = listOf(newSystem(spawner, pickupRules, freshCopyObservers)))
     every { itemRepository.findAll() } answers { catalogue.toList() }
   }
 
@@ -159,6 +162,28 @@ class ObtainItemIntentSystemTest {
   }
 
   /** The live inventory already holds the item, so a grant that lost a lock race has to be written after all. */
+  @Test
+  fun `observers learn the ids of fresh copies, but not of piles`() {
+    val minted = mutableListOf<Pair<Long, List<Long>>>()
+    setUp(freshCopyObservers = listOf(FreshCopyObserver { _, _, itemId, ids -> minted += itemId to ids }))
+    stub(lantern)
+    stub(sword)
+    val entity = createCarrier(capacityMax = 2475)
+
+    world.modify(entity) { id ->
+      add(
+        id,
+        ObtainItemIntent.CreateItemsIntent(
+          listOf(ObtainItemIntent.CreateItemIntent(lantern.id, 2), ObtainItemIntent.CreateItemIntent(sword.id, 1))
+        )
+      )
+    }
+    world.tick(0.1f)
+
+    val heldIds = world.get(entity, Inventory::class)!!.getItems().filter { it.itemId == lantern.id }.map { it.uniqueId }
+    assertEquals(listOf(lantern.id to heldIds), minted)
+  }
+
   @Test
   fun `a grant that lost a lock race is written on the next try`() {
     setUp()

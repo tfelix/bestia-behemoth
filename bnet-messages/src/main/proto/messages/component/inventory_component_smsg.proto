@@ -65,5 +65,16 @@ message InventoryItem {
 
   // The spells bound to this copy, like a mail sack's seal. Ended ones are left out.
   repeated HeldItemEnchantment enchantments = 19;
+
+  // Where and when this copy was found, for a card. Unset on every other item.
+  ItemOrigin origin = 20;
+}
+
+message ItemOrigin {
+  string world = 1;
+  // The master who found it.
+  string found_by = 2;
+  // Unix seconds.
+  int64 found_at = 3;
 }
 

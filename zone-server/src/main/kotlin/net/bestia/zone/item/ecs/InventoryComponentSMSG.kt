@@ -31,6 +31,7 @@ data class InventoryComponentSMSG(
         .setCraftedIn(item.provenance?.worldName.orEmpty())
         .setTitle(item.title.orEmpty())
         .apply { item.weight?.let { setWeight(it) } }
+        .apply { item.origin?.let { setOrigin(it.toProto()) } }
         .addAllEssences(item.essences.map { it.toProto() })
         .apply { item.heldEssence?.let { setHeldEssence(it.toProto()) } }
         .addAllEnchantments(item.enchantments.map { it.toProto() })
@@ -43,6 +44,13 @@ data class InventoryComponentSMSG(
 
     update.addComponents(StateBatchSmsgProto.ComponentDelta.newBuilder().setInventory(inventoryComponent))
   }
+
+  private fun CopyOrigin.toProto(): InventoryComponentSMSGProto.ItemOrigin =
+    InventoryComponentSMSGProto.ItemOrigin.newBuilder()
+      .setWorld(worldName)
+      .setFoundBy(foundBy)
+      .setFoundAt(foundAt.epochSecond)
+      .build()
 
   data class InventoryItem(
     val itemId: Int,
@@ -59,6 +67,7 @@ data class InventoryComponentSMSG(
     val provenance: ItemProvenance? = null,
     val title: String? = null,
     val weight: Int? = null,
+    val origin: CopyOrigin? = null,
     val essences: List<Essence> = emptyList(),
     val heldEssence: Essence? = null,
     val enchantments: List<HeldItemEnchantment> = emptyList()

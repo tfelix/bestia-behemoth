@@ -44,6 +44,7 @@ class ObtainItemIntentSystem(
   private val itemStats: ItemStatCatalog,
   private val worldView: WorldView,
   private val pickupRules: List<GroundPickupRule> = emptyList(),
+  private val freshCopyObservers: List<FreshCopyObserver> = emptyList(),
   private val metrics: GameMetrics = GameMetrics(),
 ) : System {
   override val phase = Phase.ITEMS
@@ -255,6 +256,9 @@ class ObtainItemIntentSystem(
       )
     }
 
+    if (freshInstanceIds.isNotEmpty()) {
+      freshCopyObservers.forEach { it.minted(world, entityId, item.id, freshInstanceIds) }
+    }
     metrics.itemsGranted(amount)
     schedulePersist(world, entityId, item.id, amount, uniqueId, freshInstanceIds, roll, provenance, pickedUpFrom)
   }

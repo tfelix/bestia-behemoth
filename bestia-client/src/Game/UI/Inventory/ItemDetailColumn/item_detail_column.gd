@@ -76,7 +76,7 @@ func show_row(row) -> void:
 	_add_rich(ItemDetail.effect_of(item), ItemDetail.EFFECT_COLOR)
 	_add_rich(ItemDetail.drawback_of(item), ItemDetail.DRAWBACK_COLOR)
 	_add_rich(row.extra_detail, UiStyle.TEXT)
-	_add_origin(item, row.crafted_by, row.crafted_in)
+	_add_origin(item, row.crafted_by, row.crafted_in, row.found_note)
 	_add_description(item)
 
 	if switched:
@@ -243,13 +243,15 @@ func _add_bonuses(rolled_stats: Array) -> void:
 
 
 ## Material axes and the crafter, small and quiet: true of this copy, but rarely what the player came to read.
-func _add_origin(item: ItemResource, crafted_by: String, crafted_in: String) -> void:
+func _add_origin(item: ItemResource, crafted_by: String, crafted_in: String, found_note: String = "") -> void:
 	var lines: Array[String] = []
 	var material_axes := CraftAxes.describe(item.item_id)
 	if not material_axes.is_empty():
 		lines.append(tr("ITEM_MATERIAL_AXES").format({"axes": material_axes}))
 	if not crafted_by.is_empty():
 		lines.append(tr("ITEM_CRAFTED_BY").format({"crafter": crafted_by, "world": crafted_in}))
+	if not found_note.is_empty():
+		lines.append(found_note)
 	if lines.is_empty():
 		return
 
