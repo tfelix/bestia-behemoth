@@ -1,5 +1,6 @@
 package net.bestia.zone.faction.temple
 
+import net.bestia.zone.cluster.OwnedCells
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.battle.ecs.status.CombatStats
 import net.bestia.zone.casting.plagiarism.SkillListPush
@@ -62,6 +63,7 @@ class TempleSites(
   private val jobs: AsyncJobExecutor,
   private val view: WorldView,
   private val config: FactionConfig,
+  private val ownedCells: OwnedCells,
   private val clock: Clock = Clock.systemUTC(),
 ) {
 
@@ -144,7 +146,7 @@ class TempleSites(
 
   /** Boot only: a temple entity is not stored, it is raised again from its record. */
   fun raiseAll(world: World) {
-    temples.all().filter { it.standing }.forEach { raise(world, it) }
+    temples.all().filter { it.standing && ownedCells.owns(it.at) }.forEach { raise(world, it) }
   }
 
   /** Boot only, after the construction sites are back: a site's Order and cap are not part of the structure row. */
@@ -161,7 +163,8 @@ class TempleSites(
     val now = clock.instant()
     val idleLimit = Duration.ofHours(config.temples.siteIdleHours)
 
-    for (temple in temples.all().filterNot { it.standing }) {
+    // Another node's site is not judged: its structure is not loaded here, so it would look destroyed.
+    for (temple in temples.all().filter { !it.standing && ownedCells.owns(it.at) }) {
       val structure = structures.of(temple.siteStructureId)
       val siteId = structure?.let { siteEntityOf(world, it.id) }
       val isWorked = siteId?.let { world.get(it, ConstructionSite::class)?.active } == true

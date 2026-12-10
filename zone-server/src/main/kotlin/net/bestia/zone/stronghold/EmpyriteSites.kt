@@ -22,6 +22,7 @@ class EmpyriteSites(
   private val strongholds: StrongholdRegistry,
   private val seeds: EmpyriteSeedRegistry,
   private val sprouts: EmpyriteSeedSprouts,
+  private val spots: SeedSpots,
   private val structures: PlayerStructureRegistry,
   private val worldService: WorldService,
   private val news: StrongholdNews,
@@ -37,12 +38,16 @@ class EmpyriteSites(
     }
   }
 
-  /** A site that was destroyed, or that nobody worked on for too long, is gone, and its seed is free again. */
+  /**
+   * A site that was destroyed, or that nobody worked on for too long, is gone, and its seed is free again.
+   * Only this node's sites are judged: the structure of another node's site is not loaded here, so it would
+   * look destroyed.
+   */
   fun expire(world: World) {
     val now = clock.instant()
     val idleLimit = Duration.ofHours(config.siteIdleHours)
 
-    for (stronghold in strongholds.all().filter { it.state == State.SITE }.toList()) {
+    for (stronghold in strongholds.all().filter { it.state == State.SITE && isOwned(it) }.toList()) {
       val structure = stronghold.siteStructureId?.let(structures::of)
       val siteId = structure?.let { siteEntityOf(world, it.id) }
       val isWorked = siteId?.let { world.get(it, ConstructionSite::class)?.active } == true
@@ -85,6 +90,10 @@ class EmpyriteSites(
     world.each(ConstructionSite::class) { id, site -> if (site.structureId == structureId) found = id }
 
     return found
+  }
+
+  private fun isOwned(stronghold: Stronghold): Boolean {
+    return seeds.awake().firstOrNull { it.rank == stronghold.rank }?.let(spots::isOwned) == true
   }
 
   private companion object {

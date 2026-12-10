@@ -1,5 +1,6 @@
 package net.bestia.zone.stronghold
 
+import net.bestia.zone.cluster.OwnedCells
 import net.bestia.worldgen.stronghold.EmpyriteSeed
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.world.WorldService
@@ -10,7 +11,13 @@ import org.springframework.stereotype.Component
 @Component
 class SeedSpots(
   private val worldService: WorldService,
+  private val ownedCells: OwnedCells,
 ) {
+
+  /** Whether this node simulates the seed's ground, and with it the Stronghold that stands on the seed. */
+  fun isOwned(seed: EmpyriteSeed): Boolean {
+    return ownedCells.owns(standingAt(seed))
+  }
 
   /**
    * A first guess from the heightfield; `ChunkStreamSystem.groundNewcomers` stands it on the real column. The

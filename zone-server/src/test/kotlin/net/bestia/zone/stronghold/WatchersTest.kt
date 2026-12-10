@@ -43,6 +43,7 @@ class WatchersTest {
     },
     seeds = mockk { every { awake() } returns listOf(seed) },
     spots = mockk {
+      every { isOwned(any()) } returns true
       every { standingAt(any(), any(), any()) } answers {
         Vec3L((1_000 + secondArg<Double>()).toLong(), (1_000 + thirdArg<Double>()).toLong(), 40)
       }

@@ -117,7 +117,7 @@ class Empyrites(
   }
 
   private fun raise(world: World, stronghold: Stronghold): EntityId? {
-    val seed = seeds.awake().firstOrNull { it.rank == stronghold.rank } ?: return null
+    val seed = seeds.awake().firstOrNull { it.rank == stronghold.rank }?.takeIf(spots::isOwned) ?: return null
     val maxHp = maxHpOf(stronghold)
     val hp = if (stronghold.empyriteHp > 0) stronghold.empyriteHp.coerceAtMost(maxHp) else maxHp
 

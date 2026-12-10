@@ -1,5 +1,8 @@
 package net.bestia.zone.stronghold
 
+import net.bestia.zone.cluster.OwnedCells
+import net.bestia.zone.geometry.Vec3L
+import kotlin.test.assertNull
 import io.mockk.every
 import io.mockk.mockk
 import net.bestia.worldgen.core.WorldConfig
@@ -20,7 +23,8 @@ class EmpyriteSeedSproutsTest {
 
   private val generated = TestWorlds.get(WorldConfig(seed = 9001L, widthCells = 48, heightCells = 48))
   private val worldService = mockk<WorldService>().also { every { it.generated } returns generated }
-  private val sprouts = EmpyriteSeedSprouts(SeedSpots(worldService))
+  private val ownedCells = mockk<OwnedCells> { every { owns(any<Vec3L>()) } returns true }
+  private val sprouts = EmpyriteSeedSprouts(SeedSpots(worldService, ownedCells))
   private val world = testWorld()
 
   @Test
@@ -39,5 +43,15 @@ class EmpyriteSeedSproutsTest {
     var sproutCount = 0
     world.query(EmpyriteSeedSprout::class).each { sproutCount++ }
     assertEquals(1, sproutCount)
+  }
+
+  @Test
+  fun `a seed on another node's ground gets no sprout here`() {
+    every { ownedCells.owns(any<Vec3L>()) } returns false
+    val seed = EmpyriteSeeds.of(generated).first()
+
+    sprouts.raise(world, seed)
+
+    assertNull(sprouts.sproutOf(seed.rank))
   }
 }

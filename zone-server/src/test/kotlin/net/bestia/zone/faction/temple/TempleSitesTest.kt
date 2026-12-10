@@ -1,5 +1,6 @@
 package net.bestia.zone.faction.temple
 
+import net.bestia.zone.cluster.OwnedCells
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -65,11 +66,13 @@ class TempleSitesTest {
   private val quests = mockk<QuestService>(relaxed = true)
   private val jobs = mockk<AsyncJobExecutor> { every { submit(any<Any>(), any()) } answers { secondArg<() -> Unit>().invoke() } }
   private val view = mockk<WorldView> { every { post(any()) } answers { firstArg<World.() -> Unit>().invoke(world) } }
+  private val ownedCells = mockk<OwnedCells> { every { owns(any<Vec3L>()) } returns true }
   private val sites = TempleSites(
     temples, npcs, mockk(relaxed = true), placement, phases, deliveries, quests, factions, mockk(relaxed = true), deeds, rumours, structures,
     mockk<WorldService> { every { config } returns WorldConfig(seed = 1L, chunkSize = 32) },
     jobs, view,
     FactionConfig(temples = FactionConfig.Temples(siteIdleHours = 72, rankPointsPerUnit = 1)),
+    ownedCells,
     Clock.fixed(now, ZoneOffset.UTC),
   )
 
@@ -157,6 +160,17 @@ class TempleSitesTest {
     assertFalse(world.isAlive(worked))
     assertTrue(temples.all().isEmpty())
     assertTrue(entries.isEmpty())
+  }
+
+  @Test
+  fun `another node's site is not judged, its structure is not loaded here`() {
+    site(active = false)
+    entries.clear()
+    every { ownedCells.owns(any<Vec3L>()) } returns false
+
+    sites.expire(world)
+
+    assertEquals(1, temples.all().size)
   }
 
   @Test
