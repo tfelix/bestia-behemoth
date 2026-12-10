@@ -24,11 +24,6 @@ class EmpyriteSeedWaking(
     seeds.wakeUpTo(target(approvedGuilds()))
   }
 
-  /** Boot only, once the seeds are awake: their sprouts are not stored. A planted seed shows its site instead. */
-  fun raiseSprouts(world: World) {
-    seeds.awake().filter { strongholds.on(it.rank) == null }.forEach { sprouts.raise(world, it) }
-  }
-
   /** Counted here, off the tick; woken on it, where the registry lives. */
   @EventListener
   fun onApproved(event: GuildApprovedEvent) {

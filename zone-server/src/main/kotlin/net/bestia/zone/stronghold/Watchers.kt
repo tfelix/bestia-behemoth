@@ -50,9 +50,9 @@ class Watchers(
 
   private val postsByRank = HashMap<Int, MutableList<Post>>()
 
-  /** Boot only, after the Strongholds and their Empyrites. */
-  fun raiseAll(world: World) {
-    strongholds.all().filter { it.state == State.STANDING }.forEach { call(world, it) }
+  /** After the Strongholds and their Empyrites. [isHere] narrows it to the cells that are being loaded. */
+  fun raiseAll(world: World, isHere: (Stronghold) -> Boolean = { true }) {
+    strongholds.all().filter { it.state == State.STANDING && isHere(it) }.forEach { call(world, it) }
   }
 
   fun postsOf(stronghold: Stronghold): Int {
@@ -141,6 +141,14 @@ class Watchers(
     postsByRank[stronghold.rank].orEmpty().forEach { post ->
       post.entityId?.takeIf { world.isAlive(it) }?.let { applyStrength(world, it, level) }
     }
+  }
+
+  /**
+   * The Stronghold is simulated by another node now. Its posts go without a word: a watcher that left the
+   * world with its cell has not fallen, and [watch] must not call it back here.
+   */
+  fun forget(rank: Int) {
+    postsByRank.remove(rank)
   }
 
   /** The Stronghold fell or changed hands: its watchers leave with the old guild. */
