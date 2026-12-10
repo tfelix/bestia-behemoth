@@ -5,7 +5,7 @@ use bestiarium::state::{Outcome, Seat};
 use bestiarium::transcript::{
     Bytes, Entry, Expected, Fault, Judgement, MatchLog, Message, NotEvidence, PrivateDeck, Rejected,
 };
-use support::bot::{BEACON, Master, SEASON_DECK, card_from_hand, first_hunt};
+use support::bot::{BEACON, Master, SEASON_DECK, first_hunt};
 use support::duel::{Duel, OPENING, key};
 
 const VECTOR_PATH: &str = concat!(
@@ -382,7 +382,7 @@ fn a_card_drawn_after_a_reshuffle_is_not_proven_by_the_old_order() {
             action,
             reveal: Some(_),
         } = &message
-            && let Some((draw_number, card)) = card_from_hand(action)
+            && let Some((draw_number, card)) = action.shown_card()
             && seat == Seat::Second
             && draw_number >= drawn_before
         {

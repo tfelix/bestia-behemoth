@@ -27,6 +27,9 @@ pub fn start(rules: &RuleSet, deck_sizes: [u32; 2], first: Seat) -> GameState {
             banished: Vec::new(),
             wellspring_played: false,
             drew_from_empty_deck: false,
+            to_mill: Vec::new(),
+            to_arrange: 0,
+            arranged: BTreeMap::new(),
         }
     };
     GameState {
@@ -41,6 +44,7 @@ pub fn start(rules: &RuleSet, deck_sizes: [u32; 2], first: Seat) -> GameState {
         chain: Vec::new(),
         battle: Battle::default(),
         upkeep_due: Vec::new(),
+        interrupted: None,
         next_id: 0,
         outcome: None,
     }
@@ -104,9 +108,14 @@ pub fn step(
             next.master_mut(seat).grave.push(*card);
             next.end_dusk(rules);
         }
+        (Awaiting::Mill(_), Action::Mill { position, card }) => {
+            next.show_milled_card(seat, *position, *card)?
+        }
+        (Awaiting::Arrange(_), Action::Arrange { order }) => next.arrange(seat, order)?,
         _ => return Err(Illegal::NotAwaited),
     }
     next.settle(rules);
+    next.await_hidden_cards();
     Ok(next)
 }
 
@@ -127,6 +136,7 @@ impl GameState {
         let next_hand = master.hand_size.checked_sub(1).filter(|&size| size > 0);
         let next_hand = next_hand.ok_or(Illegal::WrongTime)?;
         master.played_positions.extend(0..master.drawn);
+        master.forget_arranged_top();
         master.deck_size += master.hand_size;
         master.hand_size = 0;
         master.reshuffles.push(Reshuffle {
@@ -269,6 +279,55 @@ impl GameState {
         master.deck_size -= 1;
         master.hand_size += 1;
         master.drawn += 1;
+    }
+
+    /// An effect can leave a master with cards to show or to arrange. The game takes that
+    /// first and then waits again for what it waited for.
+    fn await_hidden_cards(&mut self) {
+        let owed_by = |seat: Seat| {
+            let master = self.master(seat);
+            if !master.to_mill.is_empty() {
+                Some(Awaiting::Mill(seat))
+            } else {
+                (master.to_arrange > 0).then_some(Awaiting::Arrange(seat))
+            }
+        };
+        match owed_by(self.active).or(owed_by(self.active.other())) {
+            Some(owed) => {
+                if !matches!(self.awaiting, Awaiting::Mill(_) | Awaiting::Arrange(_)) {
+                    self.interrupted = Some(self.awaiting);
+                }
+                self.awaiting = owed;
+            }
+            None => {
+                if let Some(before) = self.interrupted.take() {
+                    self.awaiting = before;
+                }
+            }
+        }
+    }
+
+    fn show_milled_card(&mut self, seat: Seat, position: u32, card: CardId) -> Result<(), Illegal> {
+        let master = self.master_mut(seat);
+        if master.to_mill.first() != Some(&position) {
+            return Err(Illegal::NotInHand);
+        }
+        master.to_mill.remove(0);
+        master.played_positions.insert(position);
+        master.grave.push(card);
+        Ok(())
+    }
+
+    fn arrange(&mut self, seat: Seat, order: &[u32]) -> Result<(), Illegal> {
+        let master = self.master_mut(seat);
+        let mut sorted = order.to_vec();
+        sorted.sort_unstable();
+        if !sorted.into_iter().eq(0..master.to_arrange) {
+            return Err(Illegal::BadOrder);
+        }
+        master.arrange_top(order);
+        master.to_arrange = 0;
+        Ok(())
     }
 
     fn channel(&mut self, rules: &RuleSet, seat: Seat, source: FieldId) -> Result<(), Illegal> {

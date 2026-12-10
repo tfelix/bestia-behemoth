@@ -63,6 +63,10 @@ pub enum Awaiting {
     Discard(Seat),
     /// At Dawn: pay for the first card in `upkeep_due`, or refuse.
     Upkeep(Seat),
+    /// Show the next card that an effect moved from the deck to the grave.
+    Mill(Seat),
+    /// Put the top cards of the own deck in an order.
+    Arrange(Seat),
 }
 
 impl Awaiting {
@@ -73,7 +77,9 @@ impl Awaiting {
             | Awaiting::Attackers(seat)
             | Awaiting::Guards(seat)
             | Awaiting::Discard(seat)
-            | Awaiting::Upkeep(seat) => seat,
+            | Awaiting::Upkeep(seat)
+            | Awaiting::Mill(seat)
+            | Awaiting::Arrange(seat) => seat,
         }
     }
 }
@@ -105,6 +111,16 @@ pub struct MasterState {
     pub banished: Vec<CardId>,
     pub wellspring_played: bool,
     pub drew_from_empty_deck: bool,
+    /// Draw numbers of cards that left the deck for the grave and still need a face.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub to_mill: Vec<u32>,
+    /// How many cards on top of the deck the master may still put in an order.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub to_arrange: u32,
+    /// Draw numbers that take another card than the next one of the deck order, because the
+    /// master arranged the top of the deck: each takes the place of the draw number it maps to.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub arranged: BTreeMap<u32, u32>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -141,6 +157,39 @@ impl MasterState {
         reshuffle.drawn_before - first_draw_of_that_order
     }
 
+    /// The draw numbers of the cards in the hand.
+    pub fn hand(&self) -> impl Iterator<Item = u32> + '_ {
+        (0..self.drawn).filter(|draw_number| {
+            !self.played_positions.contains(draw_number) && !self.to_mill.contains(draw_number)
+        })
+    }
+
+    /// Lets the next draws take the top cards of the deck in `order`: the first draw takes the
+    /// card that was `order[0]` places below the top.
+    pub(crate) fn arrange_top(&mut self, order: &[u32]) {
+        let places: Vec<u32> = order
+            .iter()
+            .map(|offset| self.place_taken_by(self.drawn + offset))
+            .collect();
+        for (draw_number, place) in (self.drawn..).zip(places) {
+            self.arranged.insert(draw_number, place);
+        }
+    }
+
+    /// The deck is shuffled again: what the master arranged for future draws is gone.
+    pub(crate) fn forget_arranged_top(&mut self) {
+        let drawn = self.drawn;
+        self.arranged.retain(|&draw_number, _| draw_number < drawn);
+        self.to_arrange = 0;
+    }
+
+    fn place_taken_by(&self, draw_number: u32) -> u32 {
+        self.arranged
+            .get(&draw_number)
+            .copied()
+            .unwrap_or(draw_number)
+    }
+
     pub fn deck_place(&self, draw_number: u32) -> DeckPlace {
         let earlier = self
             .reshuffles
@@ -150,7 +199,7 @@ impl MasterState {
         let first_draw_of_shuffle = earlier.last().map_or(0, |r| r.drawn_before);
         DeckPlace {
             shuffle,
-            position: draw_number - first_draw_of_shuffle,
+            position: self.place_taken_by(draw_number) - first_draw_of_shuffle,
         }
     }
 }
@@ -218,6 +267,9 @@ pub struct GameState {
     /// Cards of the active master that still ask for their upkeep this Dawn.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub upkeep_due: Vec<FieldId>,
+    /// What the game waited for before a master had to mill or arrange cards.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub interrupted: Option<Awaiting>,
     pub next_id: u32,
     pub outcome: Option<Outcome>,
 }

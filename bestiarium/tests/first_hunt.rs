@@ -12,7 +12,7 @@ use bestiarium::state::{Outcome, Seat};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 
-use support::bot::{BEACON, card_from_hand, fire_against_earth, first_hunt as rules};
+use support::bot::{BEACON, fire_against_earth, first_hunt as rules};
 const VECTOR_PATH: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/vectors/first-match.json");
 
 #[derive(Debug, PartialEq, Serialize, Deserialize)]
@@ -55,7 +55,7 @@ fn two_bots_play_a_fair_match_that_equals_the_recorded_one() {
         let seat = state.awaiting.seat();
         let master = &masters[seat as usize];
         let action = master.choose(&rules, &state);
-        if let Some((draw_number, card)) = card_from_hand(&action) {
+        if let Some((draw_number, card)) = action.shown_card() {
             let own_state = state.master(seat);
             let reveal = master.deck.reveal(own_state, draw_number).unwrap();
             let order = own_state.deck_place(draw_number).shuffle as usize;

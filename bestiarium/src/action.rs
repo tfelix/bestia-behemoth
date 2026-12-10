@@ -45,11 +45,35 @@ pub enum Action {
         position: u32,
         card: CardId,
     },
+    /// Show the face of the next card an effect moved from the deck to the grave.
+    Mill {
+        position: u32,
+        card: CardId,
+    },
+    /// Put the top cards of the own deck in this order: the next draw takes the card that was
+    /// `order[0]` places below the top.
+    Arrange {
+        order: Vec<u32>,
+    },
     /// Pay the upkeep of the card that asks for it.
     PayUpkeep,
     /// Do not pay: the card's "or" happens.
     SkipUpkeep,
     Concede,
+}
+
+impl Action {
+    /// The card this action shows, with its draw number. The owner proves it with a
+    /// [`CardReveal`](crate::commit::CardReveal).
+    pub fn shown_card(&self) -> Option<(u32, CardId)> {
+        match *self {
+            Action::PlayWellspring { position, card }
+            | Action::Invoke { position, card, .. }
+            | Action::Discard { position, card }
+            | Action::Mill { position, card } => Some((position, card)),
+            _ => None,
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -73,6 +97,8 @@ pub enum Illegal {
     BadTarget,
     /// An X for a card without X in its cost.
     BadX,
+    /// Not an order of the cards the master may arrange.
+    BadOrder,
     BadSource,
     BadAttacker(FieldId),
     BadGuard(FieldId),

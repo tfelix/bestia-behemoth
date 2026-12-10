@@ -358,7 +358,7 @@ impl Progress {
         action: &Action,
         reveal: Option<&CardReveal>,
     ) -> Result<(), Fault> {
-        let proven = match (card_from_hand(action), reveal) {
+        let proven = match (action.shown_card(), reveal) {
             (None, None) => true,
             (Some((draw_number, card)), Some(reveal)) => {
                 let place = self.state.master(seat).deck_place(draw_number);
@@ -395,15 +395,6 @@ impl Progress {
             Stage::Play => Stage::Play,
             Stage::Close | Stage::Done => Stage::Done,
         };
-    }
-}
-
-fn card_from_hand(action: &Action) -> Option<(u32, CardId)> {
-    match *action {
-        Action::PlayWellspring { position, card }
-        | Action::Invoke { position, card, .. }
-        | Action::Discard { position, card } => Some((position, card)),
-        _ => None,
     }
 }
 

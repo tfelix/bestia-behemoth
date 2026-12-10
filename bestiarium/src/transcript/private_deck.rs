@@ -1,6 +1,7 @@
 use crate::card::CardId;
 use crate::commit::{CardReveal, Digest, ShuffledDeck};
 use crate::state::MasterState;
+use std::collections::BTreeSet;
 
 /// A master's own deck through all shuffles of a match. The opponent only gets the roots.
 pub struct PrivateDeck {
@@ -47,8 +48,8 @@ impl PrivateDeck {
 
     /// The cards `master` holds, each with its draw number.
     pub fn hand(&self, master: &MasterState) -> Vec<(u32, CardId)> {
-        (0..master.drawn)
-            .filter(|draw_number| !master.played_positions.contains(draw_number))
+        master
+            .hand()
             .filter_map(|draw_number| Some((draw_number, self.reveal(master, draw_number)?.card)))
             .collect()
     }
@@ -76,8 +77,19 @@ pub(super) fn contents_after_reshuffle(
     number: usize,
     order_before: &[CardId],
 ) -> Vec<CardId> {
-    let drawn_from_it = master.missing_after_reshuffle(number) as usize;
-    let left = order_before.get(drawn_from_it..).unwrap_or(&[]);
-    let returned = &master.reshuffles[number - 1].returned;
-    left.iter().chain(returned).copied().collect()
+    let reshuffle = &master.reshuffles[number - 1];
+    let first_draw = match number.checked_sub(2) {
+        Some(index) => master.reshuffles[index].drawn_before,
+        None => 0,
+    };
+    // An arranged deck top lets a draw take another card than the next one of the order.
+    let drawn_places: BTreeSet<u32> = (first_draw..reshuffle.drawn_before)
+        .filter(|_| !reshuffle.whole_deck)
+        .map(|draw_number| master.deck_place(draw_number).position)
+        .collect();
+    let left = (0..)
+        .zip(order_before)
+        .filter(|(place, _)| !drawn_places.contains(place));
+    let left = left.map(|(_, card)| card);
+    left.chain(&reshuffle.returned).copied().collect()
 }
