@@ -2435,3 +2435,451 @@ TOMB_RUBBING,Tomb Rubbing
 TOMB_RUBBING_DESC,"Charcoal on paper: the arms and the name carved on the tomb of a ruling house's founder.
 
 Have it blessed at the temple the house kept, then lay it on the tomb."
+BLOB_CARD,Blob Card
+BLOB_CARD_DESC,"A Bestiarium card that shows the Blob.
+
+A wild Blob drops it, very rarely."
+DOOM_MASTER_OF_DOOM_CARD,Doommaster of Doom Card
+DOOM_MASTER_OF_DOOM_CARD_DESC,"A Bestiarium card that shows the Doommaster of Doom.
+
+A wild Doommaster of Doom drops it, very rarely."
+FIELDRAT_CARD,Fieldrat Card
+FIELDRAT_CARD_DESC,"A Bestiarium card that shows the Fieldrat.
+
+A wild Fieldrat drops it, very rarely."
+BURROW_BOAR_CARD,Burrow Boar Card
+BURROW_BOAR_CARD_DESC,"A Bestiarium card that shows the Burrow Boar.
+
+A wild Burrow Boar drops it, very rarely."
+MOONHOP_CARD,Moonhop Card
+MOONHOP_CARD_DESC,"A Bestiarium card that shows the Moonhop.
+
+A wild Moonhop drops it, very rarely."
+SPROUTLING_CARD,Sproutling Card
+SPROUTLING_CARD_DESC,"A Bestiarium card that shows the Sproutling.
+
+A wild Sproutling drops it, very rarely."
+LEAFCRAWLER_CARD,Leafcrawler Card
+LEAFCRAWLER_CARD_DESC,"A Bestiarium card that shows the Leafcrawler.
+
+A wild Leafcrawler drops it, very rarely."
+BUZZLET_CARD,Buzzlet Card
+BUZZLET_CARD_DESC,"A Bestiarium card that shows the Buzzlet.
+
+A wild Buzzlet drops it, very rarely."
+PECKLET_CARD,Pecklet Card
+PECKLET_CARD_DESC,"A Bestiarium card that shows the Pecklet.
+
+A wild Pecklet drops it, very rarely."
+SHELLSNIP_CARD,Shellsnip Card
+SHELLSNIP_CARD_DESC,"A Bestiarium card that shows the Shellsnip.
+
+A wild Shellsnip drops it, very rarely."
+PUDDLEHOP_CARD,Puddlehop Card
+PUDDLEHOP_CARD_DESC,"A Bestiarium card that shows the Puddlehop.
+
+A wild Puddlehop drops it, very rarely."
+SPLASHFIN_CARD,Splashfin Card
+SPLASHFIN_CARD_DESC,"A Bestiarium card that shows the Splashfin.
+
+A wild Splashfin drops it, very rarely."
+SNOWPUP_CARD,Snowpup Card
+SNOWPUP_CARD_DESC,"A Bestiarium card that shows the Snowpup.
+
+A wild Snowpup drops it, very rarely."
+WADDLER_CARD,Waddler Card
+WADDLER_CARD_DESC,"A Bestiarium card that shows the Waddler.
+
+A wild Waddler drops it, very rarely."
+STINGTAIL_CARD,Stingtail Card
+STINGTAIL_CARD_DESC,"A Bestiarium card that shows the Stingtail.
+
+A wild Stingtail drops it, very rarely."
+MONKLING_CARD,Monkling Card
+MONKLING_CARD_DESC,"A Bestiarium card that shows the Monkling.
+
+A wild Monkling drops it, very rarely."
+BOGSNAIL_CARD,Bogsnail Card
+BOGSNAIL_CARD_DESC,"A Bestiarium card that shows the Bogsnail.
+
+A wild Bogsnail drops it, very rarely."
+GLIMMERWING_CARD,Glimmerwing Card
+GLIMMERWING_CARD_DESC,"A Bestiarium card that shows the Glimmerwing.
+
+A wild Glimmerwing drops it, very rarely."
+PUFFCAP_CARD,Puffcap Card
+PUFFCAP_CARD_DESC,"A Bestiarium card that shows the Puffcap.
+
+A wild Puffcap drops it, very rarely."
+PEBBLIT_CARD,Pebblit Card
+PEBBLIT_CARD_DESC,"A Bestiarium card that shows the Pebblit.
+
+A wild Pebblit drops it, very rarely."
+LANTERNWISP_CARD,Lanternwisp Card
+LANTERNWISP_CARD_DESC,"A Bestiarium card that shows the Lanternwisp.
+
+A wild Lanternwisp drops it, very rarely."
+BRISTLEHOG_CARD,Bristlehog Card
+BRISTLEHOG_CARD_DESC,"A Bestiarium card that shows the Bristlehog.
+
+A wild Bristlehog drops it, very rarely."
+SMOKIT_CARD,Smokit Card
+SMOKIT_CARD_DESC,"A Bestiarium card that shows the Smokit.
+
+A wild Smokit drops it, very rarely."
+HOOKBEAK_CARD,Hookbeak Card
+HOOKBEAK_CARD_DESC,"A Bestiarium card that shows the Hookbeak.
+
+A wild Hookbeak drops it, very rarely."
+TALLHORN_CARD,Tallhorn Card
+TALLHORN_CARD_DESC,"A Bestiarium card that shows the Tallhorn.
+
+A wild Tallhorn drops it, very rarely."
+ASHPELT_WOLF_CARD,Ashpelt Wolf Card
+ASHPELT_WOLF_CARD_DESC,"A Bestiarium card that shows the Ashpelt Wolf.
+
+A wild Ashpelt Wolf drops it, very rarely."
+CONEHURLER_CARD,Conehurler Card
+CONEHURLER_CARD_DESC,"A Bestiarium card that shows the Conehurler.
+
+A wild Conehurler drops it, very rarely."
+HONEYMAW_CARD,Honeymaw Card
+HONEYMAW_CARD_DESC,"A Bestiarium card that shows the Honeymaw.
+
+A wild Honeymaw drops it, very rarely."
+CRAG_RAM_CARD,Crag Ram Card
+CRAG_RAM_CARD_DESC,"A Bestiarium card that shows the Crag Ram.
+
+A wild Crag Ram drops it, very rarely."
+HARPY_CARD,Harpy Card
+HARPY_CARD_DESC,"A Bestiarium card that shows the Harpy.
+
+A wild Harpy drops it, very rarely."
+WOOLHORN_YAK_CARD,Woolhorn Yak Card
+WOOLHORN_YAK_CARD_DESC,"A Bestiarium card that shows the Woolhorn Yak.
+
+A wild Woolhorn Yak drops it, very rarely."
+SNOWCAP_CARD,Snowcap Card
+SNOWCAP_CARD_DESC,"A Bestiarium card that shows the Snowcap.
+
+A wild Snowcap drops it, very rarely."
+TUSKSEAL_CARD,Tuskseal Card
+TUSKSEAL_CARD_DESC,"A Bestiarium card that shows the Tuskseal.
+
+A wild Tuskseal drops it, very rarely."
+JELLYVEIL_CARD,Jellyveil Card
+JELLYVEIL_CARD_DESC,"A Bestiarium card that shows the Jellyveil.
+
+A wild Jellyveil drops it, very rarely."
+WAR_WRAITH_CARD,War Wraith Card
+WAR_WRAITH_CARD_DESC,"A Bestiarium card that shows the War Wraith.
+
+A wild War Wraith drops it, very rarely."
+MUDJAW_CARD,Mudjaw Card
+MUDJAW_CARD_DESC,"A Bestiarium card that shows the Mudjaw.
+
+A wild Mudjaw drops it, very rarely."
+BLOATFROG_CARD,Bloatfrog Card
+BLOATFROG_CARD_DESC,"A Bestiarium card that shows the Bloatfrog.
+
+A wild Bloatfrog drops it, very rarely."
+DROWNED_ONE_CARD,Drowned One Card
+DROWNED_ONE_CARD_DESC,"A Bestiarium card that shows the Drowned One.
+
+A wild Drowned One drops it, very rarely."
+DUNE_SCARAB_CARD,Dune Scarab Card
+DUNE_SCARAB_CARD_DESC,"A Bestiarium card that shows the Dune Scarab.
+
+A wild Dune Scarab drops it, very rarely."
+MUMMY_CARD,Mummy Card
+MUMMY_CARD_DESC,"A Bestiarium card that shows the Mummy.
+
+A wild Mummy drops it, very rarely."
+SIDEWINDER_CARD,Sidewinder Card
+SIDEWINDER_CARD_DESC,"A Bestiarium card that shows the Sidewinder.
+
+A wild Sidewinder drops it, very rarely."
+CACKLER_CARD,Cackler Card
+CACKLER_CARD_DESC,"A Bestiarium card that shows the Cackler.
+
+A wild Cackler drops it, very rarely."
+BASKER_CARD,Basker Card
+BASKER_CARD_DESC,"A Bestiarium card that shows the Basker.
+
+A wild Basker drops it, very rarely."
+BOULDERKIN_CARD,Boulderkin Card
+BOULDERKIN_CARD_DESC,"A Bestiarium card that shows the Boulderkin.
+
+A wild Boulderkin drops it, very rarely."
+CINDERPUP_CARD,Cinderpup Card
+CINDERPUP_CARD_DESC,"A Bestiarium card that shows the Cinderpup.
+
+A wild Cinderpup drops it, very rarely."
+MAGMASLUG_CARD,Magmaslug Card
+MAGMASLUG_CARD_DESC,"A Bestiarium card that shows the Magmaslug.
+
+A wild Magmaslug drops it, very rarely."
+SPOUTLE_CARD,Spoutle Card
+SPOUTLE_CARD_DESC,"A Bestiarium card that shows the Spoutle.
+
+A wild Spoutle drops it, very rarely."
+SULPHUR_IMP_CARD,Sulphur Imp Card
+SULPHUR_IMP_CARD_DESC,"A Bestiarium card that shows the Sulphur Imp.
+
+A wild Sulphur Imp drops it, very rarely."
+SUNMANE_CARD,Sunmane Card
+SUNMANE_CARD_DESC,"A Bestiarium card that shows the Sunmane.
+
+A wild Sunmane drops it, very rarely."
+SCYTHID_CARD,Scythid Card
+SCYTHID_CARD_DESC,"A Bestiarium card that shows the Scythid.
+
+A wild Scythid drops it, very rarely."
+SNAPVINE_CARD,Snapvine Card
+SNAPVINE_CARD_DESC,"A Bestiarium card that shows the Snapvine.
+
+A wild Snapvine drops it, very rarely."
+MOSSBACK_STAG_CARD,Mossback Stag Card
+MOSSBACK_STAG_CARD_DESC,"A Bestiarium card that shows the Mossback Stag.
+
+A wild Mossback Stag drops it, very rarely."
+KOBOLD_SCRAPPER_CARD,Kobold Scrapper Card
+KOBOLD_SCRAPPER_CARD_DESC,"A Bestiarium card that shows the Kobold Scrapper.
+
+A wild Kobold Scrapper drops it, very rarely."
+STORMSTRIDER_CARD,Stormstrider Card
+STORMSTRIDER_CARD_DESC,"A Bestiarium card that shows the Stormstrider.
+
+A wild Stormstrider drops it, very rarely."
+WEEPING_WILLOW_CARD,Weeping Willow Card
+WEEPING_WILLOW_CARD_DESC,"A Bestiarium card that shows the Weeping Willow.
+
+A wild Weeping Willow drops it, very rarely."
+NEEDLEWALKER_CARD,Needlewalker Card
+NEEDLEWALKER_CARD_DESC,"A Bestiarium card that shows the Needlewalker.
+
+A wild Needlewalker drops it, very rarely."
+DUSKSTALKER_CARD,Duskstalker Card
+DUSKSTALKER_CARD_DESC,"A Bestiarium card that shows the Duskstalker.
+
+A wild Duskstalker drops it, very rarely."
+VINE_CONSTRICTOR_CARD,Vine Constrictor Card
+VINE_CONSTRICTOR_CARD_DESC,"A Bestiarium card that shows the Vine Constrictor.
+
+A wild Vine Constrictor drops it, very rarely."
+RIMEHULK_YETI_CARD,Rimehulk Yeti Card
+RIMEHULK_YETI_CARD_DESC,"A Bestiarium card that shows the Rimehulk Yeti.
+
+A wild Rimehulk Yeti drops it, very rarely."
+GEYSER_DRAKE_CARD,Geyser Drake Card
+GEYSER_DRAKE_CARD_DESC,"A Bestiarium card that shows the Geyser Drake.
+
+A wild Geyser Drake drops it, very rarely."
+MERROW_RAIDER_CARD,Merrow Raider Card
+MERROW_RAIDER_CARD_DESC,"A Bestiarium card that shows the Merrow Raider.
+
+A wild Merrow Raider drops it, very rarely."
+DUSTWRAITH_CARD,Dustwraith Card
+DUSTWRAITH_CARD_DESC,"A Bestiarium card that shows the Dustwraith.
+
+A wild Dustwraith drops it, very rarely."
+HILL_OGRE_CARD,Hill Ogre Card
+HILL_OGRE_CARD_DESC,"A Bestiarium card that shows the Hill Ogre.
+
+A wild Hill Ogre drops it, very rarely."
+KELPIE_CARD,Kelpie Card
+KELPIE_CARD_DESC,"A Bestiarium card that shows the Kelpie.
+
+A wild Kelpie drops it, very rarely."
+MOONMARE_CARD,Moonmare Card
+MOONMARE_CARD_DESC,"A Bestiarium card that shows the Moonmare.
+
+A wild Moonmare drops it, very rarely."
+STORMBACK_APE_CARD,Stormback Ape Card
+STORMBACK_APE_CARD_DESC,"A Bestiarium card that shows the Stormback Ape.
+
+A wild Stormback Ape drops it, very rarely."
+BRINESERPENT_CARD,Brineserpent Card
+BRINESERPENT_CARD_DESC,"A Bestiarium card that shows the Brineserpent.
+
+A wild Brineserpent drops it, very rarely."
+BANSHEE_CARD,Banshee Card
+BANSHEE_CARD_DESC,"A Bestiarium card that shows the Banshee.
+
+A wild Banshee drops it, very rarely."
+HYDRA_CARD,Hydra Card
+HYDRA_CARD_DESC,"A Bestiarium card that shows the Hydra.
+
+A wild Hydra drops it, very rarely."
+FROST_WYVERN_CARD,Frost Wyvern Card
+FROST_WYVERN_CARD_DESC,"A Bestiarium card that shows the Frost Wyvern.
+
+A wild Frost Wyvern drops it, very rarely."
+SALAMANDER_CARD,Salamander Card
+SALAMANDER_CARD_DESC,"A Bestiarium card that shows the Salamander.
+
+A wild Salamander drops it, very rarely."
+DUNE_DEVOURER_CARD,Dune Devourer Card
+DUNE_DEVOURER_CARD_DESC,"A Bestiarium card that shows the Dune Devourer.
+
+A wild Dune Devourer drops it, very rarely."
+CANYON_WYVERN_CARD,Canyon Wyvern Card
+CANYON_WYVERN_CARD_DESC,"A Bestiarium card that shows the Canyon Wyvern.
+
+A wild Canyon Wyvern drops it, very rarely."
+RIFT_CRAWLER_CARD,Rift Crawler Card
+RIFT_CRAWLER_CARD_DESC,"A Bestiarium card that shows the Rift Crawler.
+
+A wild Rift Crawler drops it, very rarely."
+FALLEN_KNIGHT_CARD,Fallen Knight Card
+FALLEN_KNIGHT_CARD_DESC,"A Bestiarium card that shows the Fallen Knight.
+
+A wild Fallen Knight drops it, very rarely."
+FALLEN_SERAPH_CARD,Fallen Seraph Card
+FALLEN_SERAPH_CARD_DESC,"A Bestiarium card that shows the Fallen Seraph.
+
+A wild Fallen Seraph drops it, very rarely."
+BLOB_QUEEN_CARD,Blob Queen Card
+BLOB_QUEEN_CARD_DESC,"A Bestiarium card that shows the Blob Queen.
+
+A wild Blob Queen drops it, very rarely."
+GOLDEN_SCARAB_CARD,Golden Scarab Card
+GOLDEN_SCARAB_CARD_DESC,"A Bestiarium card that shows the Golden Scarab.
+
+A wild Golden Scarab drops it, very rarely."
+FLAMESTRIPE_CARD,Flamestripe Card
+FLAMESTRIPE_CARD_DESC,"A Bestiarium card that shows the Flamestripe.
+
+A wild Flamestripe drops it, very rarely."
+HIVE_QUEEN_CARD,Hive Queen Card
+HIVE_QUEEN_CARD_DESC,"A Bestiarium card that shows the Hive Queen.
+
+A wild Hive Queen drops it, very rarely."
+ORC_OVERLORD_CARD,Orc Overlord Card
+ORC_OVERLORD_CARD_DESC,"A Bestiarium card that shows the Orc Overlord.
+
+A wild Orc Overlord drops it, very rarely."
+LAKESONG_UNDINE_CARD,Lakesong Undine Card
+LAKESONG_UNDINE_CARD_DESC,"A Bestiarium card that shows the Lakesong Undine.
+
+A wild Lakesong Undine drops it, very rarely."
+DROWNED_CAPTAIN_CARD,Drowned Captain Card
+DROWNED_CAPTAIN_CARD_DESC,"A Bestiarium card that shows the Drowned Captain.
+
+A wild Drowned Captain drops it, very rarely."
+NINEFOLD_VIXEN_CARD,Ninefold Vixen Card
+NINEFOLD_VIXEN_CARD_DESC,"A Bestiarium card that shows the Ninefold Vixen.
+
+A wild Ninefold Vixen drops it, very rarely."
+ANCIENT_ROOTFATHER_CARD,Ancient Rootfather Card
+ANCIENT_ROOTFATHER_CARD_DESC,"A Bestiarium card that shows the Ancient Rootfather.
+
+A wild Ancient Rootfather drops it, very rarely."
+LANTERN_MOTHER_CARD,Lantern Mother Card
+LANTERN_MOTHER_CARD_DESC,"A Bestiarium card that shows the Lantern Mother.
+
+A wild Lantern Mother drops it, very rarely."
+SAND_PHARAOH_CARD,Sand Pharaoh Card
+SAND_PHARAOH_CARD_DESC,"A Bestiarium card that shows the Sand Pharaoh.
+
+A wild Sand Pharaoh drops it, very rarely."
+RAFFLESIA_QUEEN_CARD,Rafflesia Queen Card
+RAFFLESIA_QUEEN_CARD_DESC,"A Bestiarium card that shows the Rafflesia Queen.
+
+A wild Rafflesia Queen drops it, very rarely."
+FUMAROLE_DRAGON_CARD,Fumarole Dragon Card
+FUMAROLE_DRAGON_CARD_DESC,"A Bestiarium card that shows the Fumarole Dragon.
+
+A wild Fumarole Dragon drops it, very rarely."
+ANTLERED_ANCIENT_CARD,Antlered Ancient Card
+ANTLERED_ANCIENT_CARD_DESC,"A Bestiarium card that shows the Antlered Ancient.
+
+A wild Antlered Ancient drops it, very rarely."
+GARM_CARD,Garm Card
+GARM_CARD_DESC,"A Bestiarium card that shows the Garm.
+
+A wild Garm drops it, very rarely."
+STORMCALLER_ROC_CARD,Stormcaller Roc Card
+STORMCALLER_ROC_CARD_DESC,"A Bestiarium card that shows the Stormcaller Roc.
+
+A wild Stormcaller Roc drops it, very rarely."
+RIMETUSK_ANCIENT_CARD,Rimetusk Ancient Card
+RIMETUSK_ANCIENT_CARD_DESC,"A Bestiarium card that shows the Rimetusk Ancient.
+
+A wild Rimetusk Ancient drops it, very rarely."
+BAPHOR_CARD,Baphor, the Horned Abbot Card
+BAPHOR_CARD_DESC,"A Bestiarium card that shows the Baphor, the Horned Abbot.
+
+A wild Baphor, the Horned Abbot drops it, very rarely."
+MAGMA_TITAN_CARD,Magma Titan Card
+MAGMA_TITAN_CARD_DESC,"A Bestiarium card that shows the Magma Titan.
+
+A wild Magma Titan drops it, very rarely."
+JADE_SKY_SERPENT_CARD,Jade Sky Serpent Card
+JADE_SKY_SERPENT_CARD_DESC,"A Bestiarium card that shows the Jade Sky Serpent.
+
+A wild Jade Sky Serpent drops it, very rarely."
+HOLLOW_KING_CARD,The Hollow King Card
+HOLLOW_KING_CARD_DESC,"A Bestiarium card that shows the The Hollow King.
+
+A wild The Hollow King drops it, very rarely."
+EMBER_PHOENIX_CARD,Ember Phoenix Card
+EMBER_PHOENIX_CARD_DESC,"A Bestiarium card that shows the Ember Phoenix.
+
+A wild Ember Phoenix drops it, very rarely."
+OSSUARY_WYRM_CARD,Ossuary Wyrm Card
+OSSUARY_WYRM_CARD_DESC,"A Bestiarium card that shows the Ossuary Wyrm.
+
+A wild Ossuary Wyrm drops it, very rarely."
+LEVIATHAN_CARD,Leviathan Card
+LEVIATHAN_CARD_DESC,"A Bestiarium card that shows the Leviathan.
+
+A wild Leviathan drops it, very rarely."
+BEHEMOTH_CARD,Behemoth Card
+BEHEMOTH_CARD_DESC,"A Bestiarium card that shows the Behemoth.
+
+A wild Behemoth drops it, very rarely."
+EMBER_SOVEREIGN_CARD,Ember Sovereign Card
+EMBER_SOVEREIGN_CARD_DESC,"A Bestiarium card that shows the Ember Sovereign.
+
+A wild Ember Sovereign drops it, very rarely."
+MIRE_MOTHER_CARD,Mire Mother Card
+MIRE_MOTHER_CARD_DESC,"A Bestiarium card that shows the Mire Mother.
+
+A wild Mire Mother drops it, very rarely."
+GRINLANTERN_CARD,Grinlantern Card
+GRINLANTERN_CARD_DESC,"A Bestiarium card that shows the Grinlantern.
+
+A wild Grinlantern drops it, very rarely."
+GIFTBOX_MIMIC_CARD,Giftbox Mimic Card
+GIFTBOX_MIMIC_CARD_DESC,"A Bestiarium card that shows the Giftbox Mimic.
+
+A wild Giftbox Mimic drops it, very rarely."
+BLOOMHARE_CARD,Bloomhare Card
+BLOOMHARE_CARD_DESC,"A Bestiarium card that shows the Bloomhare.
+
+A wild Bloomhare drops it, very rarely."
+NOT_A_BLOB_CARD,Not-a-Blob Card
+NOT_A_BLOB_CARD_DESC,"A Bestiarium card that shows the Not-a-Blob.
+
+A wild Not-a-Blob drops it, very rarely."
+RESTLESS_LEVY_CARD,Restless Levy Card
+RESTLESS_LEVY_CARD_DESC,"A Bestiarium card that shows the Restless Levy.
+
+A wild Restless Levy drops it, very rarely."
+GRAVE_WISP_CARD,Grave Wisp Card
+GRAVE_WISP_CARD_DESC,"A Bestiarium card that shows the Grave Wisp.
+
+A wild Grave Wisp drops it, very rarely."
+OATHBOUND_REVENANT_CARD,Oathbound Revenant Card
+OATHBOUND_REVENANT_CARD_DESC,"A Bestiarium card that shows the Oathbound Revenant.
+
+A wild Oathbound Revenant drops it, very rarely."
+FIRST_HUNT_BOOSTER,First Hunt Booster
+FIRST_HUNT_BOOSTER_DESC,"A sealed booster pack of the ""First Hunt"" Bestiarium set, with random cards.
+
+It cannot be opened yet."
+FIRST_HUNT_STARTER_DECK,First Hunt Starter Deck
+FIRST_HUNT_STARTER_DECK_DESC,"A sealed starter deck of the ""First Hunt"" Bestiarium set. It holds a fixed deck, ready to play.
+
+It cannot be opened yet."

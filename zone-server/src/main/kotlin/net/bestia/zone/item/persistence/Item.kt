@@ -169,7 +169,14 @@ class Item(
    * Long-form flavor text, English only.
    */
   @Column(columnDefinition = "TEXT", nullable = true)
-  var description: String? = null
+  var description: String? = null,
+
+  /**
+   * The mob species a Bestiarium card shows; null for anything that is not a card. Only cards go into a card
+   * album.
+   */
+  @Column(name = "card_species", nullable = true, length = 64)
+  var cardSpecies: String? = null
 ) {
 
   init {
@@ -295,7 +302,13 @@ class Item(
     require(element == null || ElementModifier.isLegalAttackElement(element!!)) {
       "Item $identifier declares element $element, but only a level 1 element can be shot"
     }
+    // Each card copy keeps where it was found, so copies must never merge into a pile.
+    require(!isCard || (type == ItemType.ETC && !stackable)) {
+      "Card $identifier must be a non-stackable ETC item"
+    }
   }
+
+  val isCard: Boolean get() = cardSpecies != null
 
   private val isThrown: Boolean
     get() {

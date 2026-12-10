@@ -60,6 +60,15 @@ class MobCatalogueTest {
   }
 
   @Test
+  fun `every compendium species has exactly one card, and every card shows one`() {
+    val cardsBySpecies = readItems().filter { it.cardSpecies != null }.groupBy { it.cardSpecies!! }
+    val compendium = species.filter { it.compendium }.map { it.identifier }.toSet()
+
+    assertEquals(emptyList(), compendium.filter { cardsBySpecies[it]?.size != 1 }, "species without exactly one card")
+    assertEquals(emptyList(), cardsBySpecies.keys.filter { it !in compendium }, "cards of no compendium species")
+  }
+
+  @Test
   fun `a species a den may place lives in a biome or on corrupted land`() {
     val homeless = species.filter { !it.eventOnly && !it.battlefield && !it.corruptedOnly && it.habitat.isEmpty() }
       .map { it.identifier }
