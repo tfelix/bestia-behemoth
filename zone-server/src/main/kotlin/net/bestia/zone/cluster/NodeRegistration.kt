@@ -43,18 +43,23 @@ class NodeRegistration(
       return zone.shardId
     }
 
+  private val endpoints: NodeEndpoints
+    get() {
+      return NodeEndpoints(config.publicEndpoint, config.link.endpoint.ifBlank { null })
+    }
+
   /** @throws NodeIdInUseException when a live node holds this id */
   fun claim() {
     val seen = store.find(nodeId)
     if (seen == null) {
-      if (!store.insert(nodeId, config.publicEndpoint)) throw NodeIdInUseException(nodeId)
+      if (!store.insert(nodeId, endpoints)) throw NodeIdInUseException(nodeId)
       claimedIncarnation = FIRST_INCARNATION
       LOG.info { "Zone node $nodeId registered" }
       return
     }
 
     if (!seen.stopped) watchForLife(seen)
-    if (!store.takeOver(seen, config.publicEndpoint)) throw NodeIdInUseException(nodeId)
+    if (!store.takeOver(seen, endpoints)) throw NodeIdInUseException(nodeId)
 
     claimedIncarnation = seen.incarnation + 1
     LOG.info { "Zone node $nodeId registered, start number $incarnation" }

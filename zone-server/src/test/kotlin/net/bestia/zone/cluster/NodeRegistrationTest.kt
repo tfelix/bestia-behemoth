@@ -1,6 +1,8 @@
 package net.bestia.zone.cluster
 
 import net.bestia.zone.cluster.ClusterNodeStore.NodeRow
+import net.bestia.zone.cluster.ClusterNodeStore.RunningNode
+import net.bestia.zone.cluster.link.LinkConfig
 import net.bestia.zone.config.ZoneConfig
 import java.time.Duration
 import kotlin.test.Test
@@ -14,25 +16,32 @@ class NodeRegistrationTest {
   private val store = RowsInMemory()
   private var duringTheWatch: () -> Unit = {}
 
-  private fun node(): NodeRegistration {
+  private fun node(config: ClusterConfig = ClusterConfig()): NodeRegistration {
     val zone = ZoneConfig(bestiaBaseSlotCount = 1, bestiaMaxSlotCount = 1, jwtAuthSecretKey = "secret", shardId = NODE)
 
-    return NodeRegistration(store, zone, ClusterConfig(), pause = { duringTheWatch() })
+    return NodeRegistration(store, zone, config, pause = { duringTheWatch() })
   }
 
   private class RowsInMemory : ClusterNodeStore {
     val rows = HashMap<Int, NodeRow>()
+    val linkEndpoints = HashMap<Int, String?>()
+
+    override fun running(): List<RunningNode> {
+      return rows.values.filter { !it.stopped }.map { RunningNode(it.nodeId, it.incarnation, linkEndpoints[it.nodeId]) }
+    }
 
     override fun find(nodeId: Int): NodeRow? {
       return rows[nodeId]
     }
 
-    override fun insert(nodeId: Int, publicEndpoint: String): Boolean {
+    override fun insert(nodeId: Int, endpoints: NodeEndpoints): Boolean {
+      linkEndpoints[nodeId] = endpoints.link
       return rows.putIfAbsent(nodeId, NodeRow(nodeId, incarnation = 1, beat = 0, stopped = false)) == null
     }
 
-    override fun takeOver(seen: NodeRow, publicEndpoint: String): Boolean {
+    override fun takeOver(seen: NodeRow, endpoints: NodeEndpoints): Boolean {
       if (rows[seen.nodeId] != seen) return false
+      linkEndpoints[seen.nodeId] = endpoints.link
       rows[seen.nodeId] = NodeRow(seen.nodeId, seen.incarnation + 1, beat = 0, stopped = false)
       return true
     }
@@ -55,6 +64,16 @@ class NodeRegistrationTest {
     first.claim()
 
     assertEquals(1, first.incarnation)
+  }
+
+  @Test
+  fun `a node writes its link address with every start`() {
+    node(ClusterConfig(link = LinkConfig(endpoint = "host:9"))).also { it.claim() }.release()
+    assertEquals("host:9", store.linkEndpoints[NODE])
+
+    node().claim()
+
+    assertEquals(null, store.linkEndpoints[NODE], "this start runs alone")
   }
 
   @Test
