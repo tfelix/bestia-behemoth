@@ -1,5 +1,7 @@
 package net.bestia.zone.boot
 
+import net.bestia.zone.geometry.CellSet
+import net.bestia.zone.spellbinding.GroundBindingCells
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -19,11 +21,13 @@ class SpellBindingBootRunnerTest {
   private val book = mockk<SpellBindingBook>(relaxed = true)
   private val glyphs = mockk<SpellBindingGlyphs> { every { spawn(any(), any(), any()) } returns 1L }
   private val ownedCells = mockk<OwnedCells> {
-    every { owns(HERE) } returns true
-    every { owns(THERE) } returns false
+    every { current() } returns CellSet.All
+    every { owns(HERE, CellSet.All) } returns true
+    every { owns(THERE, CellSet.All) } returns false
   }
+  private val groundBindings = GroundBindingCells(book, ownedCells, repository, glyphs)
 
-  private val runner = SpellBindingBootRunner(world, repository, book, glyphs, ownedCells)
+  private val runner = SpellBindingBootRunner(world, repository, book, groundBindings, ownedCells)
 
   @Test
   fun `a binding on the ground is restored only by the node that owns the ground`() {
