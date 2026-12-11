@@ -5,7 +5,9 @@ import io.lettuce.core.RedisClient
 import io.lettuce.core.RedisURI
 import io.lettuce.core.SocketOptions
 import net.bestia.bus.BusKeys
+import net.bestia.bus.NodeBoard
 import net.bestia.bus.WorldRebirth
+import net.bestia.bus.valkey.ValkeyNodeBoard
 import net.bestia.bus.contract.KickOrder
 import net.bestia.bus.valkey.ValkeyLoginCommandServer
 import net.bestia.bus.valkey.ValkeyStreamAppender
@@ -33,6 +35,11 @@ class ZoneBusConfiguration(private val config: BusConfig) {
     return RedisClient.create(uri).apply {
       options = ClientOptions.builder().socketOptions(SocketOptions.builder().connectTimeout(timeout).build()).build()
     }
+  }
+
+  @Bean(destroyMethod = "close")
+  fun nodeBoard(busClient: RedisClient): NodeBoard {
+    return ValkeyNodeBoard(busClient)
   }
 
   @Bean(destroyMethod = "close")

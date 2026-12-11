@@ -12,4 +12,6 @@ data class BusProperties(
   val nodeId: String,
   val maxInFlight: Int = 64,
   val directoryTtlSeconds: Long = 30,
+  /** How long the login server sends an account back to the node it last played on. */
+  val homeTtlSeconds: Long = 30L * 24 * 60 * 60,
 )

@@ -4,6 +4,8 @@ import net.bestia.bus.WorldRebirth
 import net.bestia.bus.contract.LastWorld
 import net.bestia.bus.AppPresence
 import net.bestia.bus.Directory
+import net.bestia.bus.NodeBoard
+import net.bestia.bus.NodeNotice
 import net.bestia.bus.EventPublisher
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.context.annotation.Bean
@@ -22,6 +24,23 @@ class NoBusConfiguration {
       override fun remove(accountId: Long) {}
 
       override fun nodeOf(accountId: Long): String? {
+        return null
+      }
+    }
+  }
+
+  @Bean
+  fun busNodeBoard(): NodeBoard {
+    return object : NodeBoard {
+      override fun post(notice: NodeNotice, ttlSeconds: Long) {}
+
+      override fun rememberHome(accountIds: Collection<Long>, nodeId: String, ttlSeconds: Long) {}
+
+      override fun notices(): List<NodeNotice> {
+        return emptyList()
+      }
+
+      override fun homeOf(accountId: Long): String? {
         return null
       }
     }
