@@ -1,6 +1,7 @@
 package net.bestia.zone.cluster
 
 import io.github.oshai.kotlinlogging.KotlinLogging
+import net.bestia.zone.cluster.link.LinkPeerWatch
 import org.springframework.context.SmartLifecycle
 import org.springframework.stereotype.Component
 import java.util.concurrent.Executors
@@ -15,6 +16,7 @@ import java.util.concurrent.TimeUnit
 class NodeHeartbeat(
   private val registration: NodeRegistration,
   private val leases: SingletonLeases,
+  private val peers: LinkPeerWatch,
   private val config: ClusterConfig,
 ) : SmartLifecycle {
 
@@ -41,6 +43,11 @@ class NodeHeartbeat(
       leases.renewAll()
     } catch (e: Exception) {
       LOG.warn(e) { "Could not renew this node's leases" }
+    }
+    try {
+      peers.look()
+    } catch (e: Exception) {
+      LOG.warn(e) { "Could not look for the other nodes" }
     }
   }
 
