@@ -16,11 +16,5 @@ namespace BestiaBehemothClient.Bnet.Message
 
     /// <summary>Called once per frame, before the socket hands this frame's replies to the game.</summary>
     void Tick(double deltaSeconds);
-
-    /// <summary>
-    /// Whether the zone keeps the player off a tile the walk rules would let them onto, as the intro's story gates do.
-    /// The client's walk prediction stops there too, so it never walks steps the zone then takes back.
-    /// </summary>
-    bool RefusesStepOnto(long x, long y);
   }
 }

@@ -137,9 +137,6 @@ namespace BestiaBehemothClient.Intro
       }
     }
 
-    /// <summary>A closed story gate, which stops the master like a cliff would.</summary>
-    public bool RefusesStepOnto(long x, long y) => Story.ClosedGateAt(x, y) != null;
-
     public void Receive(Envelope envelope)
     {
       switch (envelope.MessageCase)
@@ -290,9 +287,10 @@ namespace BestiaBehemothClient.Intro
         }
 
         // After the props: the client draws built pieces into its column's prop batch.
-        if (key.Equals(IntroHouse.Column))
+        var structures = _map.StructuresIn(key);
+        if (structures != null)
         {
-          Send(new Envelope { ChunkStructures = _map.HouseStructures() });
+          Send(new Envelope { ChunkStructures = structures });
         }
 
         _spawnChunkSent |= key.Equals(spawnKey);
@@ -677,6 +675,14 @@ namespace BestiaBehemothClient.Intro
     {
       _map.OpenHouseDoor();
       Send(new Envelope { StructureDelta = IntroHouse.DoorOpening(IntroMap.GroundZ) });
+    }
+
+    public void OpenGate(IntroGate gate)
+    {
+      foreach (var delta in _map.OpenGate(gate))
+      {
+        Send(new Envelope { StructureDelta = delta });
+      }
     }
 
     private void OnMoveEntity(MoveEntity move)
