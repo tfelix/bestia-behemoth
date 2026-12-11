@@ -1,7 +1,7 @@
 package net.bestia.zone.townsfolk.conversation
 
 import net.bestia.zone.entity.observe.DeedFact
-import net.bestia.zone.entity.observe.DeedObserver
+import net.bestia.zone.entity.observe.Deeds
 import net.bestia.zone.entity.observe.WorldTarget
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.bnet.proto.OperationErrorProto
@@ -32,7 +32,7 @@ class TalkService(
   private val out: OutMessageProcessor,
   private val reception: HonorReception,
   private val counters: List<ServiceCounter>,
-  private val deedObservers: List<DeedObserver> = emptyList(),
+  private val deeds: Deeds = Deeds.NONE,
 ) {
 
   /**
@@ -62,13 +62,13 @@ class TalkService(
 
   /** Posted to the tick, where the observers may change what they count. */
   private fun tellObservers(actor: EntityId, speaker: Speaker) {
-    if (deedObservers.isEmpty()) {
+    if (!deeds.areHeard) {
       return
     }
     // To the person, and to the town: some words are for anybody who lives there.
     val talkedTo = listOf(WorldTarget.townsfolk(speaker.identity), WorldTarget.settlement(speaker.settlement))
       .map { DeedFact(actor, DeedFact.Deed.TALKED_TO, it) }
-    world.post { talkedTo.forEach { deed -> deedObservers.forEach { it.onDeed(this, deed) } } }
+    world.post { talkedTo.forEach { deed -> deeds.report(this, deed) } }
   }
 
   private fun coldShoulder(actor: EntityId, speaker: Speaker): ConversationNode? {

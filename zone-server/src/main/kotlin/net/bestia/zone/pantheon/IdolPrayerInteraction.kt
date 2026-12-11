@@ -5,7 +5,7 @@ import net.bestia.worldgen.core.Domain
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.entity.StaticEntityKind
 import net.bestia.zone.entity.observe.DeedFact
-import net.bestia.zone.entity.observe.DeedObserver
+import net.bestia.zone.entity.observe.Deeds
 import net.bestia.zone.entity.observe.WorldTarget
 import net.bestia.zone.entity.ecs.PropPose
 import net.bestia.zone.entity.ecs.StaticVisual
@@ -34,7 +34,7 @@ class IdolPrayerInteraction(
   private val masters: MasterEntityResolver,
   private val out: OutMessageProcessor,
   private val furnishings: TempleFurnishings,
-  private val deedObservers: List<DeedObserver>,
+  private val deeds: Deeds,
 ) : PropInteraction {
 
   override val kind = StaticEntityKind.TEMPLE_IDOL
@@ -56,7 +56,7 @@ class IdolPrayerInteraction(
     }
     // A prayer is a step of some quests: the blessing a house's heir asks for, the sign a hidden cult left.
     val prayedAt = if (town != null) WorldTarget.idol(town) else furnishings.cultOfSanctuaryAt(pose.position)?.let(WorldTarget::sanctuary)
-    prayedAt?.let { target -> deedObservers.forEach { it.onDeed(world, DeedFact(actorId, DeedFact.Deed.EXAMINED, target)) } }
+    prayedAt?.let { target -> deeds.report(world, DeedFact(actorId, DeedFact.Deed.EXAMINED, target)) }
     out.sendToPlayer(account, ReadableSMSG(propId, TextRef(key, mapOf(SLOT_DOMAIN to TextArg.Token(PatronTexts.DOMAIN_PREFIX + domain.name)))))
 
     return null
