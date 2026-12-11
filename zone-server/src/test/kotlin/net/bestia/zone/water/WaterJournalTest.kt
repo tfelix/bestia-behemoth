@@ -81,6 +81,23 @@ class WaterJournalTest {
   }
 
   @Test
+  fun `a cell that is unloaded and loaded again carries on its water`() {
+    val cells = CellSet.Of(setOf(0))
+    every { ownedCells.ownsColumn(1, 1, cells) } returns true
+    every { ownedCells.ownsColumn(70, 1, cells) } returns false
+    every { repository.findAll() } returns listOf(row(ChunkPos(1, 1)), row(ChunkPos(70, 1)))
+    sut.restoreAll()
+    every { water.heldPositions() } returns setOf(ChunkPos(1, 1), ChunkPos(70, 1))
+    sut.unload(cells)
+
+    sut.read(cells).into(mockk())
+
+    verify { water.resume(setOf(ChunkPos(1, 1))) }
+    // Known as written again: the next flush neither writes nor deletes the row.
+    assertEquals(0, sut.flush())
+  }
+
+  @Test
   fun `a flush writes only what changed since the last one`() {
     every { repository.findAll() } returns listOf(row(ChunkPos(1, 1)))
     sut.restoreAll()

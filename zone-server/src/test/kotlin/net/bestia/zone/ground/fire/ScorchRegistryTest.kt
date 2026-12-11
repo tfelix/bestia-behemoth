@@ -223,6 +223,23 @@ class ScorchRegistryTest {
   }
 
   @Test
+  fun `a cell that is unloaded and loaded again has its scars back`() {
+    val leaving = ColumnKey.of(7, 7)
+    val staying = ColumnKey.of(70, 7)
+    val cells = CellSet.Of(setOf(0))
+    every { ownedCells.ownsColumn(7, 7, cells) } returns true
+    every { ownedCells.ownsColumn(70, 7, cells) } returns false
+    val sut = registry(rows = listOf(row(leaving), row(staying)))
+    sut.loadAll()
+    sut.unload(cells)
+
+    sut.read(cells).into(mockk())
+
+    assertNotNull(sut.scarOf(leaving))
+    assertNotNull(sut.scarOf(staying))
+  }
+
+  @Test
   fun `a row from a reseeded world is discarded`() {
     val key = ColumnKey.of(7, 7)
     val sut = registry(rows = listOf(row(key, shape = thisShape - 1)))

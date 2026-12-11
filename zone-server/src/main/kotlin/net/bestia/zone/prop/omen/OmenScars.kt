@@ -1,5 +1,7 @@
 package net.bestia.zone.prop.omen
 
+import net.bestia.zone.cluster.CellLoader
+import net.bestia.zone.persistence.Rehydration
 import net.bestia.zone.geometry.CellStore
 import net.bestia.zone.geometry.CellSet
 import net.bestia.zone.cluster.OwnedCells
@@ -24,7 +26,7 @@ class OmenScars(
   private val worldService: WorldService,
   private val asyncJobExecutor: AsyncJobExecutor,
   private val ownedCells: OwnedCells,
-) : CellStore {
+) : CellStore, CellLoader {
 
   class Scar(val cellKey: Long, val kind: StaticEntityKind, val position: Vec3L, val yaw: Float, val variant: Int)
 
@@ -63,10 +65,25 @@ class OmenScars(
       LOG.warn { "Dropped ${stale.size} omen scar(s) of another world or pipeline" }
     }
 
-    current.filter { ownedCells.owns(Vec3L(it.x, it.y, it.z)) }.forEach { row ->
+    restore(current.filter { ownedCells.owns(Vec3L(it.x, it.y, it.z)) })
+    LOG.info { "Loaded ${cells.size} omen scar(s)" }
+  }
+
+  /** Reads the whole table: the rows carry no cell. A cell is loaded rarely enough for that. */
+  override fun read(cells: CellSet): Rehydration {
+    val shapeVersion = worldService.record.shapeVersion
+    val pipelineVersion = worldService.record.pipelineVersion
+    val rows = repository.findAll()
+      .filter { it.worldShapeVersion == shapeVersion && it.pipelineVersion == pipelineVersion }
+      .filter { ownedCells.owns(Vec3L(it.x, it.y, it.z), cells) }
+
+    return Rehydration { restore(rows) }
+  }
+
+  private fun restore(rows: List<OmenScar>) {
+    rows.forEach { row ->
       if (cells.add(row.cellKey)) index(Scar(row.cellKey, row.kind, Vec3L(row.x, row.y, row.z), row.yaw, row.variant))
     }
-    LOG.info { "Loaded ${cells.size} omen scar(s)" }
   }
 
   override fun unload(cells: CellSet) {

@@ -1,5 +1,7 @@
 package net.bestia.zone.water
 
+import net.bestia.zone.cluster.CellLoader
+import net.bestia.zone.persistence.Rehydration
 import net.bestia.zone.geometry.CellStore
 import net.bestia.zone.geometry.CellSet
 import net.bestia.zone.cluster.OwnedCells
@@ -19,7 +21,7 @@ class WaterJournal(
   private val worldService: WorldService,
   private val asyncJobExecutor: AsyncJobExecutor,
   private val ownedCells: OwnedCells,
-) : CellStore {
+) : CellStore, CellLoader {
 
   /** What the table holds as far as this process knows, so a flush writes only the difference. */
   private var written: Set<ChunkPos> = emptySet()
@@ -40,6 +42,22 @@ class WaterJournal(
     written = current.map { it.chunk }.filter { ownedCells.ownsColumn(it.x, it.y) }.toSet()
     water.resume(written)
     LOG.info { "Resumed water in ${written.size} chunks" }
+  }
+
+  /** The next owner of cells carries on their water. After their terrain edits are known, as at a boot. */
+  override fun read(cells: CellSet): Rehydration {
+    val shapeVersion = worldService.record.shapeVersion
+    val pipelineVersion = worldService.record.pipelineVersion
+    val saved = repository.findAll()
+      .filter { it.worldShapeVersion == shapeVersion && it.pipelineVersion == pipelineVersion }
+      .map { it.chunk }
+      .filter { ownedCells.ownsColumn(it.x, it.y, cells) }
+      .toSet()
+
+    return Rehydration {
+      written = written + saved
+      water.resume(saved)
+    }
   }
 
   /** Writes the held chunks where they changed since the last call. On the tick or inside a lease. */
