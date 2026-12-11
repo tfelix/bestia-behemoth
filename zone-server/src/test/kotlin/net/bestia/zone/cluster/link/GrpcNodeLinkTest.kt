@@ -23,7 +23,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
 /** Two links of one process, talking over real sockets on this machine. */
-class NettyNodeLinkTest {
+class GrpcNodeLinkTest {
 
   private val started = ArrayList<Node>()
 
@@ -47,7 +47,7 @@ class NettyNodeLinkTest {
       }
     }
 
-    val link: NettyNodeLink
+    val link: GrpcNodeLink
 
     init {
       val zone = ZoneConfig(bestiaBaseSlotCount = 1, bestiaMaxSlotCount = 1, jwtAuthSecretKey = "secret", shardId = nodeId)
@@ -64,7 +64,7 @@ class NettyNodeLinkTest {
       )
       val traffic = LinkTraffic(meters)
 
-      link = NettyNodeLink(LinkSelf(zone, registration), LinkDispatch(listOf(receiver), listOf(responder), cluster, traffic), traffic, cluster)
+      link = GrpcNodeLink(LinkSelf(zone, registration), LinkDispatch(listOf(receiver), listOf(responder), cluster, traffic), traffic, cluster)
       link.start()
       started += this
     }

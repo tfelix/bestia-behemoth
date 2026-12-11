@@ -136,7 +136,8 @@ class InMemoryNodeLinkTest {
 
     val tags = arrayOf("peer", "$TWO", "stream", "calls", "direction", "out")
     assertEquals(1.0, meters.counter("zone.link.messages", *tags).count())
-    assertEquals(15.0, meters.counter("zone.link.bytes", *tags).count())
+    val frame = LinkWire.encode(LinkFrame.Message(LinkTopic.ECHO, ByteArray(10)))
+    assertEquals(frame.size.toDouble(), meters.counter("zone.link.bytes", *tags).count())
   }
 
   private companion object {

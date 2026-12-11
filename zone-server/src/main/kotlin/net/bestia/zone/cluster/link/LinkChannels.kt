@@ -1,7 +1,5 @@
 package net.bestia.zone.cluster.link
 
-import io.netty.channel.Channel
-import io.netty.util.AttributeKey
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicReferenceArray
 
@@ -12,38 +10,37 @@ import java.util.concurrent.atomic.AtomicReferenceArray
 class LinkChannels {
 
   private val newestStart = ConcurrentHashMap<Int, Long>()
-  private val outbound = ConcurrentHashMap<Int, AtomicReferenceArray<Channel?>>()
-  private val all = ConcurrentHashMap.newKeySet<Channel>()
+  private val outbound = ConcurrentHashMap<Int, AtomicReferenceArray<LinkConnection?>>()
+  private val all = ConcurrentHashMap.newKeySet<LinkConnection>()
 
   /** @return false when [peer] is an older start than one already seen */
   fun know(peer: LinkPeer): Boolean {
     val newest = newestStart.merge(peer.nodeId, peer.incarnation, ::maxOf)!!
     if (newest > peer.incarnation) return false
 
-    all.filter { val other = it.attr(PEER).get(); other.nodeId == peer.nodeId && other.incarnation < newest }
-      .forEach { it.close() }
+    all.filter { it.peer.nodeId == peer.nodeId && it.peer.incarnation < newest }
+      .forEach { it.close("node ${peer.nodeId} started again") }
     return true
   }
 
-  fun addInbound(peer: LinkPeer, channel: Channel) {
-    track(peer, channel)
+  fun addInbound(connection: LinkConnection) {
+    track(connection)
   }
 
-  fun addOutbound(peer: LinkPeer, stream: LinkStream, channel: Channel) {
-    val lanes = outbound.computeIfAbsent(peer.nodeId) { AtomicReferenceArray(LinkStream.entries.size) }
-
-    lanes.getAndSet(stream.ordinal, channel)?.close()
-    channel.closeFuture().addListener { lanes.compareAndSet(stream.ordinal, channel, null) }
-    track(peer, channel)
+  fun addOutbound(connection: LinkConnection) {
+    val lanes = outbound.computeIfAbsent(connection.peer.nodeId) { AtomicReferenceArray(LinkStream.entries.size) }
+    val lane = connection.stream.ordinal
+    lanes.getAndSet(lane, connection)?.close("replaced by a newer connection")
+    connection.whenClosed { lanes.compareAndSet(lane, connection, null) }
+    track(connection)
   }
 
-  private fun track(peer: LinkPeer, channel: Channel) {
-    channel.attr(PEER).set(peer)
-    all += channel
-    channel.closeFuture().addListener { all -= channel }
+  private fun track(connection: LinkConnection) {
+    all += connection
+    connection.whenClosed { all -= connection }
   }
 
-  fun outbound(nodeId: Int, stream: LinkStream): Channel? {
+  fun outbound(nodeId: Int, stream: LinkStream): LinkConnection? {
     return outbound[nodeId]?.get(stream.ordinal)
   }
 
@@ -52,25 +49,21 @@ class LinkChannels {
     val peers = HashSet<LinkPeer>()
     for (lanes in outbound.values) {
       for (stream in LinkStream.entries) {
-        lanes.get(stream.ordinal)?.let { peers += it.attr(PEER).get() }
+        lanes.get(stream.ordinal)?.let { peers += it.peer }
       }
     }
+
     return peers
   }
 
-  fun closeOutbound(nodeId: Int) {
+  fun closeOutbound(nodeId: Int, reason: String) {
     val lanes = outbound[nodeId] ?: return
-
     for (stream in LinkStream.entries) {
-      lanes.get(stream.ordinal)?.close()
+      lanes.get(stream.ordinal)?.close(reason)
     }
   }
 
-  fun closeAll() {
-    all.forEach { it.close() }
-  }
-
-  private companion object {
-    val PEER: AttributeKey<LinkPeer> = AttributeKey.valueOf("linkPeer")
+  fun closeAll(reason: String) {
+    all.forEach { it.close(reason) }
   }
 }
