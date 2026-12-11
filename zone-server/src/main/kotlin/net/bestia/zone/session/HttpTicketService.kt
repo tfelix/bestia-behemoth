@@ -62,6 +62,16 @@ class HttpTicketService {
   }
 
   /** The account holding [ticket], or null if no live session presented it. */
+  /** Takes the ticket another node gave [accountId]'s client, so the web API finds the account on this node. */
+  fun adopt(accountId: Long, ticket: String) {
+    byAccount.put(accountId, ticket)?.let { byTicket.remove(it) }
+    byTicket[ticket] = accountId
+  }
+
+  fun forget(accountId: Long) {
+    byAccount.remove(accountId)?.let { byTicket.remove(it) }
+  }
+
   fun accountFor(ticket: String): Long? {
     return byTicket[ticket]
   }
@@ -75,7 +85,7 @@ class HttpTicketService {
   @EventListener
   @Order(AccountDisconnectedEvent.ListenerOrder.HTTP_TICKETS)
   fun handleAccountDisconnected(event: AccountDisconnectedEvent) {
-    byAccount.remove(event.accountId)?.let { byTicket.remove(it) }
+    forget(event.accountId)
   }
 
   /**
