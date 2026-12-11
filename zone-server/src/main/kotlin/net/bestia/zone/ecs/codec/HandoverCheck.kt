@@ -44,9 +44,8 @@ object HandoverCheck {
       return
     }
 
-    // The reader builds a collection through its empty constructor; without one the field cannot take it.
-    if (!raw.isInterface && CodecTypes.emptyCollectionOf(raw.name) == null) {
-      problems.add("$path: ${raw.simpleName} cannot be built empty")
+    if (!CodecTypes.isAccepted(raw.name)) {
+      problems.add("$path: ${raw.name} is not carried between nodes")
     }
     type.actualTypeArguments.forEach { check(it, "$path<>", seen, problems) }
   }

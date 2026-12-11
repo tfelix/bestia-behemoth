@@ -9,8 +9,33 @@ import java.time.Instant
 import java.util.Optional
 import java.util.concurrent.ConcurrentHashMap
 
-/** What [ValueWriter] and [ValueReader] agree on: which classes are carried, and how a class is taken apart. */
+/** Which classes are carried to another node, and how [HandoverCheck] takes a class apart. */
 internal object CodecTypes {
+
+  /**
+   * Whether [ValueCodec] may write or build an instance of the class named [className]: a scalar, an array of
+   * accepted values, a plain collection or one of [isStruct]. Asked by name, before the class is used, on both
+   * nodes, so bytes from another node never make this one load a class it would refuse.
+   */
+  fun isAccepted(className: String): Boolean {
+    return accepted.computeIfAbsent(className) { name ->
+      val type = runCatching { Class.forName(name, false, CodecTypes::class.java.classLoader) }.getOrNull()
+      type != null && isAccepted(type)
+    }
+  }
+
+  private fun isAccepted(type: Class<*>): Boolean {
+    return when {
+      type.isPrimitive || type.isEnum || type in scalars -> true
+      type.isArray -> isAccepted(type.componentType)
+      isCollection(type) -> COLLECTION_PACKAGES.any { type.name.startsWith(it) }
+      else -> isStruct(type)
+    }
+  }
+
+  fun isCollection(type: Class<*>): Boolean {
+    return Collection::class.java.isAssignableFrom(type) || Map::class.java.isAssignableFrom(type)
+  }
 
   /** Carried as one value, with no fields of their own to look at. */
   val scalars: Set<Class<*>> = setOf(
@@ -38,10 +63,6 @@ internal object CodecTypes {
     return fields.computeIfAbsent(type) { instanceFieldsOf(it).filter { field -> field.type != DirtyFlag::class.java } }
   }
 
-  fun dirtyFlagsOf(type: Class<*>): List<Field> {
-    return dirtyFlags.computeIfAbsent(type) { instanceFieldsOf(it).filter { field -> field.type == DirtyFlag::class.java } }
-  }
-
   /** A Kotlin `object`: there is one of it, so it is named and never copied. */
   fun singletonOf(type: Class<*>): Any? {
     return singletons.computeIfAbsent(type) {
@@ -66,32 +87,9 @@ internal object CodecTypes {
 
   // Reflection per written value would cost more than the writing.
   private val fields = ConcurrentHashMap<Class<*>, List<Field>>()
-  private val dirtyFlags = ConcurrentHashMap<Class<*>, List<Field>>()
   private val singletons = ConcurrentHashMap<Class<*>, Optional<Any>>()
   private val marksToStay = ConcurrentHashMap<Class<*>, Optional<NotHandedOver>>()
-
-  /**
-   * The class a collection is rebuilt as, or empty for the plain default. Only a class the reader can build
-   * empty is named: `emptySet()` or `listOf(x)` have no constructor and come back as the default.
-   */
-  fun collectionNameOf(collection: Any): String {
-    return collectionNames.computeIfAbsent(collection.javaClass) { type ->
-      if (type in DEFAULT_COLLECTIONS || emptyCollectionOf(type.name) == null) "" else type.name
-    }
-  }
-
-  fun emptyCollectionOf(className: String): Any? {
-    if (COLLECTION_PACKAGES.none { className.startsWith(it) }) return null
-
-    val type = runCatching { Class.forName(className) }.getOrNull() ?: return null
-    val constructor = runCatching { type.getConstructor() }.getOrNull() ?: return null
-
-    return runCatching { constructor.newInstance() }.getOrNull()
-  }
-
-  private val collectionNames = ConcurrentHashMap<Class<*>, String>()
-
-  private val DEFAULT_COLLECTIONS = setOf(ArrayList::class.java, LinkedHashSet::class.java, LinkedHashMap::class.java)
+  private val accepted = ConcurrentHashMap<String, Boolean>()
 
   private val COLLECTION_PACKAGES = listOf("java.util.", "kotlin.collections.")
 
