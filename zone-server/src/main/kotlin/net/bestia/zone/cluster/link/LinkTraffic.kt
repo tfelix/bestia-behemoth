@@ -1,10 +1,13 @@
 package net.bestia.zone.cluster.link
 
 import io.micrometer.core.instrument.Counter
+import io.micrometer.core.instrument.Gauge
 import io.micrometer.core.instrument.MeterRegistry
+import io.micrometer.core.instrument.Timer
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry
 import org.springframework.stereotype.Component
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.TimeUnit
 
 /**
  * What this node sends to and takes from each peer. Tagged by peer: there are at most a few hundred nodes.
@@ -14,6 +17,7 @@ import java.util.concurrent.ConcurrentHashMap
 class LinkTraffic(private val registry: MeterRegistry = SimpleMeterRegistry()) {
 
   private val lanes = ConcurrentHashMap<Int, Lane>()
+  private val roundTrips = ConcurrentHashMap<Int, Timer>()
 
   private val refusals = Refusal.entries.associateWith { reason ->
     Counter.builder("zone.link.refused")
@@ -44,6 +48,24 @@ class LinkTraffic(private val registry: MeterRegistry = SimpleMeterRegistry()) {
 
   fun callFailed() {
     failedCalls.increment()
+  }
+
+  /** An echo went to [peer] and came back. */
+  fun roundTrip(peer: Int, nanos: Long) {
+    val timer = roundTrips.computeIfAbsent(peer) {
+      Timer.builder("zone.link.round.trip")
+        .tag("peer", peer.toString())
+        .description("Time of an echo call to a peer and back")
+        .publishPercentileHistogram()
+        .register(registry)
+    }
+    timer.record(nanos, TimeUnit.NANOSECONDS)
+  }
+
+  fun watchPeers(count: () -> Int) {
+    Gauge.builder("zone.link.peers") { count().toDouble() }
+      .description("Nodes this node can send to")
+      .register(registry)
   }
 
   private fun laneOf(peer: Int, stream: LinkStream): Lane {
