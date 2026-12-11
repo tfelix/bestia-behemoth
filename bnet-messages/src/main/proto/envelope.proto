@@ -243,6 +243,7 @@ import "messages/stronghold/stronghold_tab_cmsg.proto";
 import "messages/stronghold/stronghold_tab_smsg.proto";
 import "messages/system/announcement_smsg.proto";
 import "messages/system/world_end_smsg.proto";
+import "messages/system/world_hold_smsg.proto";
 import "messages/inn/inn_smsg.proto";
 import "messages/inn/set_inn_save_point_cmsg.proto";
 import "messages/inn/tend_bestias_cmsg.proto";
@@ -298,6 +299,7 @@ message Envelope {
     InteractCMSG interact = 128;
     ConversationSMSG conversation = 129;
     ReadableSMSG readable = 130;
+    WorldHoldSMSG world_hold = 131;
 
     // MAP 200
     WorldInfoSMSG world_info = 200;

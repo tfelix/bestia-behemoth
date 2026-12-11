@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+package bnet;
+
+option java_package = "net.bestia.bnet.proto";
+option java_outer_classname = "WorldHoldSmsgProto";
+
+/**
+ * The part of the world the player is in stands still, because its server is away. The connection stays open.
+ * While held, the server takes no input. The hold ends with held = false, or with the connection.
+ */
+message WorldHoldSMSG {
+  bool held = 1;
+}
