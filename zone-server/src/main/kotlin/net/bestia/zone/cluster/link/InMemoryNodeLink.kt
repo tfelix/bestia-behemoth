@@ -21,6 +21,11 @@ class InMemoryNodeLink(
     hub.leave(self.nodeId, this)
   }
 
+  /** Another node left the hub, which is this link's lost connection. */
+  fun lost(nodeId: Int) {
+    LinkStream.entries.forEach { stream -> dispatch.peerLost(nodeId, stream) }
+  }
+
   override fun send(to: Int, topic: LinkTopic, payload: ByteArray): Boolean {
     return deliver(to, topic.stream, LinkFrame.Message(topic, payload))
   }

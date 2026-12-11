@@ -13,7 +13,9 @@ class InMemoryLinkHub {
   }
 
   fun leave(nodeId: Int, link: InMemoryNodeLink) {
-    nodes.remove(nodeId, link)
+    if (!nodes.remove(nodeId, link)) return
+
+    nodes.values.forEach { it.lost(nodeId) }
   }
 
   fun find(nodeId: Int): InMemoryNodeLink? {

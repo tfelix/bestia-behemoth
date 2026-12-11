@@ -50,11 +50,11 @@ class SingletonLeasesTest {
       return null
     }
 
-    override fun insert(nodeId: Int, endpoints: NodeEndpoints): Boolean {
+    override fun insert(nodeId: Int, endpoints: NodeCard): Boolean {
       return true
     }
 
-    override fun takeOver(seen: ClusterNodeStore.NodeRow, endpoints: NodeEndpoints): Boolean {
+    override fun takeOver(seen: ClusterNodeStore.NodeRow, endpoints: NodeCard): Boolean {
       return true
     }
 
