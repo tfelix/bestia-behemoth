@@ -1,5 +1,7 @@
 package net.bestia.zone.script.persistence
 
+import net.bestia.zone.persistence.SnapshotEpochs
+import net.bestia.zone.persistence.rowsToWrite
 import net.bestia.zone.persistence.Rehydration
 import net.bestia.zone.cluster.WorldCells
 import net.bestia.zone.geometry.CellSet
@@ -66,12 +68,10 @@ class ScriptEntityPersister(
   }
 
   @Transactional
-  override fun persist(snapshots: List<EntitySnapshot>) {
+  override fun persist(snapshots: List<EntitySnapshot>, epochs: SnapshotEpochs) {
     if (snapshots.isEmpty()) return
-    val existing = repository.findAllByEntityIdIn(snapshots.map { it.entityId }).associateBy { it.entityId }
 
-    val rows = snapshots.map { snap ->
-      val row = existing[snap.entityId] ?: PersistedEntity(entityId = snap.entityId, kind = kind)
+    val rows = repository.rowsToWrite(kind, snapshots, epochs).map { (snap, row) ->
       row.updatedAt = Instant.now()
       row.cell = cellOf(snap as ScriptEntitySnapshot)
       row.writeComponent(kind, objectMapper.writeValueAsString(snap))
