@@ -1,5 +1,6 @@
 package net.bestia.zone.poi.script
 
+import net.bestia.zone.entity.observe.Deeds
 import io.mockk.mockk
 import io.mockk.verify
 import net.bestia.worldgen.poi.PoiKind
@@ -20,7 +21,7 @@ class ExaminePoiScriptTest {
 
   private val messages = mockk<OutMessageProcessor>(relaxed = true)
   private val deeds = mockk<DeedObserver>(relaxed = true)
-  private val script = ExaminePoiScript(messages, listOf(deeds))
+  private val script = ExaminePoiScript(messages, Deeds(listOf(deeds)))
   private val world = testWorld()
 
   private val obelisk = world.createEntity { id ->

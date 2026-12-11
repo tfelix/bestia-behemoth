@@ -4,7 +4,7 @@ import net.bestia.bnet.proto.OperationErrorProto.OpError
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.entity.ecs.Poi
 import net.bestia.zone.entity.observe.DeedFact
-import net.bestia.zone.entity.observe.DeedObserver
+import net.bestia.zone.entity.observe.Deeds
 import net.bestia.zone.entity.observe.WorldTarget
 import net.bestia.zone.identity.ecs.Account
 import net.bestia.zone.message.OutMessageProcessor
@@ -20,7 +20,7 @@ import org.springframework.stereotype.Component
 @Component
 class ExaminePoiScript(
   private val outMessageProcessor: OutMessageProcessor,
-  private val deedObservers: List<DeedObserver> = emptyList(),
+  private val deeds: Deeds = Deeds.NONE,
 ) : EntityScript {
 
   override fun onInteract(world: World, actorId: EntityId, entityId: EntityId): OpError? {
@@ -35,7 +35,7 @@ class ExaminePoiScript(
     val text = TextRef(EXAMINE_KEY, mapOf("poi" to TextArg.Token("POI_${poi.kind.name}")))
     outMessageProcessor.sendToPlayer(accountId, ReadableSMSG(entityId, text))
     val examined = DeedFact(actorId, DeedFact.Deed.EXAMINED, WorldTarget.poi(poi.kind.name, poi.instanceId))
-    deedObservers.forEach { it.onDeed(world, examined) }
+    deeds.report(world, examined)
     return null
   }
 
