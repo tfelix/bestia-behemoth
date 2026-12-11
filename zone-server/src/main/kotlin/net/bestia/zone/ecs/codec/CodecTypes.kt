@@ -6,6 +6,7 @@ import java.lang.reflect.Field
 import java.lang.reflect.Modifier
 import java.time.Duration
 import java.time.Instant
+import java.util.Optional
 import java.util.concurrent.ConcurrentHashMap
 
 /** What [ValueWriter] and [ValueReader] agree on: which classes are carried, and how a class is taken apart. */
@@ -23,35 +24,51 @@ internal object CodecTypes {
 
   /**
    * Whether a class is taken apart field by field. Only the game's own classes and a few plain Kotlin holders:
-   * anything else may hold a thread, a connection or a service, which mean nothing on another node.
+   * anything else may hold a thread, a connection or a service, which mean nothing on another node. A lambda
+   * or an anonymous object is behaviour, and the other node could not even find its class.
    */
   fun isStruct(type: Class<*>): Boolean {
+    if (type.isSynthetic || type.isHidden || type.isAnonymousClass) return false
+
     return type.name.startsWith(OWN_PACKAGE) || type.name in PLAIN_HOLDERS
   }
 
   /** The state of an instance. A [DirtyFlag] is none: it belongs to the store the component sits in. */
   fun fieldsOf(type: Class<*>): List<Field> {
-    return generateSequence(type) { it.superclass }
-      .flatMap { it.declaredFields.asSequence() }
-      .filter { !Modifier.isStatic(it.modifiers) && it.type != DirtyFlag::class.java }
-      .onEach { it.isAccessible = true }
-      .toList()
+    return fields.computeIfAbsent(type) { instanceFieldsOf(it).filter { field -> field.type != DirtyFlag::class.java } }
   }
 
   fun dirtyFlagsOf(type: Class<*>): List<Field> {
-    return generateSequence(type) { it.superclass }
-      .flatMap { it.declaredFields.asSequence() }
-      .filter { !Modifier.isStatic(it.modifiers) && it.type == DirtyFlag::class.java }
-      .onEach { it.isAccessible = true }
-      .toList()
+    return dirtyFlags.computeIfAbsent(type) { instanceFieldsOf(it).filter { field -> field.type == DirtyFlag::class.java } }
   }
 
   /** A Kotlin `object`: there is one of it, so it is named and never copied. */
   fun singletonOf(type: Class<*>): Any? {
-    val instance = type.declaredFields.firstOrNull { it.name == "INSTANCE" && Modifier.isStatic(it.modifiers) }
+    return singletons.computeIfAbsent(type) {
+      val instance = it.declaredFields.firstOrNull { field -> field.name == "INSTANCE" && Modifier.isStatic(field.modifiers) }
 
-    return instance?.also { it.isAccessible = true }?.get(null)
+      Optional.ofNullable(instance?.also { field -> field.isAccessible = true }?.get(null))
+    }.orElse(null)
   }
+
+  /** The [NotHandedOver] mark of a class, if it has one. */
+  fun markToStayOf(type: Class<*>): NotHandedOver? {
+    return marksToStay.computeIfAbsent(type) { Optional.ofNullable(it.getAnnotation(NotHandedOver::class.java)) }.orElse(null)
+  }
+
+  private fun instanceFieldsOf(type: Class<*>): List<Field> {
+    return generateSequence(type) { it.superclass }
+      .flatMap { it.declaredFields.asSequence() }
+      .filter { !Modifier.isStatic(it.modifiers) }
+      .onEach { it.isAccessible = true }
+      .toList()
+  }
+
+  // Reflection per written value would cost more than the writing.
+  private val fields = ConcurrentHashMap<Class<*>, List<Field>>()
+  private val dirtyFlags = ConcurrentHashMap<Class<*>, List<Field>>()
+  private val singletons = ConcurrentHashMap<Class<*>, Optional<Any>>()
+  private val marksToStay = ConcurrentHashMap<Class<*>, Optional<NotHandedOver>>()
 
   /**
    * The class a collection is rebuilt as, or empty for the plain default. Only a class the reader can build
