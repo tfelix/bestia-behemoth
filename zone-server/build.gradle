@@ -37,6 +37,9 @@ dependencies {
 	implementation 'org.reflections:reflections:0.10.2'
 	// What an entity carries to another zone node (ecs/codec). Java format, no schema: both nodes run one build.
 	implementation 'org.apache.fory:fory-core:1.7.8'
+	// The node link (cluster/link). The shaded transport brings its own Netty, apart from the one of the game socket.
+	implementation 'io.grpc:grpc-netty-shaded:1.86.0'
+	implementation 'io.grpc:grpc-stub:1.86.0'
 	implementation 'com.fasterxml.jackson.module:jackson-module-kotlin:2.17.0'
 	implementation 'com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:2.17.0'
 	implementation 'io.jsonwebtoken:jjwt-api:0.12.6'
