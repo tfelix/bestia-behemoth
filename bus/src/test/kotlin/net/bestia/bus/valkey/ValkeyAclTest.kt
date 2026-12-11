@@ -5,6 +5,7 @@ import io.lettuce.core.RedisClient
 import io.lettuce.core.RedisCommandExecutionException
 import io.lettuce.core.RedisURI
 import net.bestia.bus.BusKeys
+import net.bestia.bus.NodeNotice
 import net.bestia.bus.StreamEntry
 import net.bestia.bus.contract.BusReply
 import net.bestia.bus.contract.KickOrder
@@ -59,6 +60,34 @@ class ValkeyAclTest {
     listOf(reader, bus, publisher, server, directory).forEach { it.close() }
     zone.shutdown()
     api.shutdown()
+  }
+
+  @Test
+  fun `the zone posts its notice and the homes, and the login server only reads them`() {
+    val zone = connect("zone", "zone-dev-password")
+    val login = connect("login", "login-dev-password")
+
+    val posting = ValkeyNodeBoard(zone)
+    posting.post(NodeNotice("acl-node", "host:8090", simulatesWorld = true, players = 4), ttlSeconds = 30)
+    posting.post(NodeNotice("acl-gateway", "other:8090", simulatesWorld = false, players = 0), ttlSeconds = 30)
+    posting.rememberHome(listOf(7L), "acl-node", ttlSeconds = 30)
+
+    val reading = ValkeyNodeBoard(login)
+    assertEquals(
+      setOf(
+        NodeNotice("acl-node", "host:8090", simulatesWorld = true, players = 4),
+        NodeNotice("acl-gateway", "other:8090", simulatesWorld = false, players = 0),
+      ),
+      reading.notices().toSet(),
+    )
+    assertEquals("acl-node", reading.homeOf(7L))
+    assertEquals(null, reading.homeOf(8L))
+    assertThrows<RedisCommandExecutionException> { reading.rememberHome(listOf(8L), "acl-node", ttlSeconds = 30) }
+
+    posting.close()
+    reading.close()
+    zone.shutdown()
+    login.shutdown()
   }
 
   /** Only the app marks are the api-server's to write; the directory and the stream stay the zone's. */
