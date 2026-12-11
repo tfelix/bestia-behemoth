@@ -26,7 +26,7 @@ class ClusterNode(
   @Column(name = "public_endpoint", nullable = false, length = ENDPOINT_LENGTH)
   var publicEndpoint: String,
 
-  /** Where other nodes reach this one. Null until nodes talk to each other. */
+  /** Where other nodes reach this one. Null for a node that runs alone. */
   @Column(name = "link_endpoint", length = ENDPOINT_LENGTH)
   var linkEndpoint: String? = null,
 

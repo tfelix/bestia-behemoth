@@ -8,10 +8,12 @@ import java.time.Instant
 
 interface ClusterNodeRepository : JpaRepository<ClusterNode, Int> {
 
+  fun findByStoppedFalse(): List<ClusterNode>
+
   @Modifying
   @Query(
     "update ClusterNode n set n.incarnation = n.incarnation + 1, n.beat = 0, n.stopped = false, " +
-      "n.publicEndpoint = :endpoint, n.heartbeatAt = :now " +
+      "n.publicEndpoint = :endpoint, n.linkEndpoint = :linkEndpoint, n.heartbeatAt = :now " +
       "where n.nodeId = :nodeId and n.incarnation = :incarnation and n.beat = :beat and n.stopped = :stopped"
   )
   fun takeOver(
@@ -20,6 +22,7 @@ interface ClusterNodeRepository : JpaRepository<ClusterNode, Int> {
     @Param("beat") beat: Long,
     @Param("stopped") stopped: Boolean,
     @Param("endpoint") endpoint: String,
+    @Param("linkEndpoint") linkEndpoint: String?,
     @Param("now") now: Instant,
   ): Int
 
