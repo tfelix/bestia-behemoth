@@ -36,6 +36,14 @@ class OwnedCellsTest {
   }
 
   @Test
+  fun `a node that simulates nothing owns no place`() {
+    val gateway = OwnedCells(worldCells, ClusterConfig(simulatesWorld = false))
+
+    assertFalse(gateway.owns(HERE))
+    assertFalse(gateway.owns(THERE))
+  }
+
+  @Test
   fun `a node that owns everything does not need the grid`() {
     assertTrue(sut.owns(HERE))
 
