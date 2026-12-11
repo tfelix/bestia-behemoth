@@ -1,5 +1,10 @@
 package net.bestia.zone.persistence
 
+import io.github.oshai.kotlinlogging.KotlinLogging
+import jakarta.persistence.LockModeType
+import org.springframework.data.jpa.repository.Lock
+import org.springframework.data.jpa.repository.Query
+import org.springframework.data.repository.query.Param
 import net.bestia.zone.geometry.CellSet
 import org.springframework.data.jpa.repository.EntityGraph
 import org.springframework.data.jpa.repository.JpaRepository
@@ -15,10 +20,40 @@ interface PersistedEntityRepository : JpaRepository<PersistedEntity, Long> {
   @EntityGraph(attributePaths = ["components"])
   fun findAllByKindAndCellIn(kind: String, cells: Collection<Int>): List<PersistedEntity>
 
+  /** [findAllByEntityIdIn], holding the rows until the transaction ends: for a write that first compares epochs. */
+  @Lock(LockModeType.PESSIMISTIC_WRITE)
+  @Query("select e from PersistedEntity e where e.entityId in :entityIds")
+  fun lockAllByEntityIdIn(@Param("entityIds") entityIds: Collection<Long>): List<PersistedEntity>
+
   /** Existing rows for the given live entity ids, used to upsert during a sync cycle. */
   @EntityGraph(attributePaths = ["components"])
   fun findAllByEntityIdIn(entityIds: Collection<Long>): List<PersistedEntity>
 }
+
+/**
+ * The row each snapshot is written to, new where none is stored yet, with the snapshot's epoch on it. A
+ * snapshot below its row's epoch gets no row: another node has saved the entity since.
+ */
+fun PersistedEntityRepository.rowsToWrite(
+  kind: String,
+  snapshots: List<EntitySnapshot>,
+  epochs: SnapshotEpochs,
+): List<Pair<EntitySnapshot, PersistedEntity>> {
+  val stored = lockAllByEntityIdIn(snapshots.map { it.entityId }).associateBy { it.entityId }
+
+  return snapshots.mapNotNull { snapshot ->
+    val row = stored[snapshot.entityId] ?: PersistedEntity(entityId = snapshot.entityId, kind = kind)
+    val epoch = epochs.of(snapshot.entityId)
+    if (row.epoch > epoch) {
+      STALE_LOG.warn { "Not saving $kind ${snapshot.entityId} at epoch $epoch: another node saved it at ${row.epoch}" }
+      return@mapNotNull null
+    }
+    row.epoch = epoch
+    snapshot to row
+  }
+}
+
+private val STALE_LOG = KotlinLogging.logger { }
 
 /** The rows of a kind that [cells] asks for. */
 fun PersistedEntityRepository.findAllByKindWithin(kind: String, cells: CellSet): List<PersistedEntity> {
