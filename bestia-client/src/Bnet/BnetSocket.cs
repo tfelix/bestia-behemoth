@@ -192,9 +192,6 @@ namespace BestiaBehemothClient.Bnet.Message
       }
     }
 
-    /// <summary>See <see cref="ILocalZone.RefusesStepOnto"/>; false while connected to a server.</summary>
-    public bool LocalZoneRefusesStepOnto(long x, long y) => _localZone?.RefusesStepOnto(x, y) ?? false;
-
     private void Deliver(Envelope envelope)
     {
       if (envelope.Disconnected != null)

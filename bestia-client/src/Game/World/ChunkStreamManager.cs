@@ -1225,16 +1225,10 @@ namespace BestiaBehemothClient.Game.World
         return float.PositiveInfinity;
       }
 
-      var (toTileX, toTileY) = ((long)Math.Round(toX), (long)Math.Round(toZ));
-      if (_socket != null && _socket.LocalZoneRefusesStepOnto(toTileX, toTileY))
-      {
-        return float.NaN;
-      }
-
       var step = WalkRules.Check(
         Store, _wrap, WorldLayout.ChunkSize, WorldLayout.ChunkHeight,
         (long)Math.Round(fromX), (long)Math.Round(fromZ), fromY / WorldLayout.VoxelSizeMetres,
-        toTileX, toTileY, out var landing, _structures);
+        (long)Math.Round(toX), (long)Math.Round(toZ), out var landing, _structures);
 
       return step switch
       {

@@ -14,14 +14,15 @@ namespace BestiaBehemothClient.Tests.Intro
     [Fact]
     public void The_house_is_sent_with_its_column_and_its_door_shut()
     {
-      var house = _driver.Replies.Single(r => r.ChunkStructures != null).ChunkStructures;
+      var house = _driver.Replies.Single(r => r.ChunkStructures?.Pos.X == IntroHouse.Column.X &&
+                                              r.ChunkStructures.Pos.Y == IntroHouse.Column.Y).ChunkStructures;
       var props = _driver.IndexOf(r => r.ChunkStaticEntities?.Pos.X == IntroHouse.Column.X &&
                                        r.ChunkStaticEntities.Pos.Y == IntroHouse.Column.Y);
 
       Assert.Equal(IntroHouse.Column.X, house.Pos.X);
       Assert.Contains(house.Pieces, p => p.PieceId == IntroHouse.ClosedDoorId);
       // The client draws pieces into the column's prop batch, so the props have to be there first.
-      Assert.True(props >= 0 && props < _driver.IndexOf(r => r.ChunkStructures != null));
+      Assert.True(props >= 0 && props < _driver.IndexOf(r => r.ChunkStructures == house));
     }
 
     /// <summary>By the client's cut-away rule: the roof is cut away inside the room and drawn from the doorstep on.</summary>
