@@ -370,9 +370,19 @@ class PlayerStructureRegistry(
     }
   }
 
+  /** A structure as it was read from its row, before this registry knows it. */
+  class Saved(val chunkX: Int, val chunkY: Int, val entry: StructureEntry)
+
   /** The structures that stand in [cells]. Boot-time only, before the tick loop starts - see the class note. */
   fun loadWithin(cells: CellSet) {
-    rowsWithin(cells).forEach { row ->
+    take(readWithin(cells))
+
+    LOG.info { "Loaded ${byId.size} player structure(s) across ${byColumn.size} chunk column(s)" }
+  }
+
+  /** Off the tick: this asks the database. [take] the result on the tick. */
+  fun readWithin(cells: CellSet): List<Saved> {
+    return rowsWithin(cells).map { row ->
       val entry = StructureEntry(
         row.id, row.kind, row.ownerMasterId, row.ownerAccountId, Vec3L(row.x, row.y, row.z), row.yaw,
         row.totalBuildSeconds, row.remainingBuildSeconds, row.burnsOutAt,
@@ -381,10 +391,12 @@ class PlayerStructureRegistry(
         row.missingHp, row.repairStockHp, row.upgrades, StationContents.decodeHeld(row.upgradeHeld),
         row.upgradeWorkSeconds,
       )
-      index(row.chunkX, row.chunkY, entry)
+      Saved(row.chunkX, row.chunkY, entry)
     }
+  }
 
-    LOG.info { "Loaded ${byId.size} player structure(s) across ${byColumn.size} chunk column(s)" }
+  fun take(saved: List<Saved>) {
+    saved.forEach { index(it.chunkX, it.chunkY, it.entry) }
   }
 
   private fun rowsWithin(cells: CellSet): List<PlayerStructure> {

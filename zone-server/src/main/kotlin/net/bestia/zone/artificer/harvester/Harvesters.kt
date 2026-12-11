@@ -1,5 +1,6 @@
 package net.bestia.zone.artificer.harvester
 
+import net.bestia.zone.persistence.Rehydration
 import net.bestia.zone.cluster.Presence
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.artificer.persistence.HarvesterRow
@@ -48,6 +49,13 @@ class Harvesters(
     }
 
     LOG.info { "Loaded ${byStructure.size} mana harvester(s)" }
+  }
+
+  /** The harvesters of structures that were just loaded. Off the tick; the result runs on it. */
+  fun read(structureIds: Collection<Long>): Rehydration {
+    val harvesters = rows.findAllById(structureIds).map { it.toHarvester() }
+
+    return Rehydration { harvesters.forEach { byStructure[it.structureId] = it } }
   }
 
   private fun load(row: HarvesterRow) {
