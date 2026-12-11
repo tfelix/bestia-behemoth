@@ -51,6 +51,8 @@ class LinkDispatchTest {
   fun `two beans for one topic are refused`() {
     val twice = List(2) { LinkEcho() }
 
-    assertFailsWith<IllegalArgumentException> { LinkDispatch(emptyList(), twice, cluster, LinkTraffic()) }
+    assertFailsWith<IllegalArgumentException> {
+      LinkDispatch(emptyList(), twice, cluster, LinkTraffic()).afterSingletonsInstantiated()
+    }
   }
 }

@@ -26,6 +26,8 @@ class NodeHeartbeat(
     if (!config.nodeRegistration) return
 
     registration.claim()
+    // At once, so a node knows its peers before it takes its first connection.
+    lookForPeers()
 
     val interval = config.heartbeatInterval.toMillis()
     timer = Executors.newSingleThreadScheduledExecutor { Thread(it, "zone-node-heartbeat").apply { isDaemon = true } }
@@ -44,6 +46,10 @@ class NodeHeartbeat(
     } catch (e: Exception) {
       LOG.warn(e) { "Could not renew this node's leases" }
     }
+    lookForPeers()
+  }
+
+  private fun lookForPeers() {
     try {
       peers.look()
     } catch (e: Exception) {

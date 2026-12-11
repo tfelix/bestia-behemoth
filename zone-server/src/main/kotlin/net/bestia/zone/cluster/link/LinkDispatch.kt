@@ -2,6 +2,9 @@ package net.bestia.zone.cluster.link
 
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.cluster.ClusterConfig
+import org.springframework.beans.factory.ObjectProvider
+import org.springframework.beans.factory.SmartInitializingSingleton
+import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Component
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ConcurrentHashMap
@@ -13,15 +16,47 @@ import java.util.concurrent.atomic.AtomicLong
  * wait for them. The same for every kind of link.
  */
 @Component
-class LinkDispatch(
-  receivers: List<LinkReceiver>,
-  responders: List<LinkResponder>,
+class LinkDispatch private constructor(
+  receivers: Lazy<List<LinkReceiver>>,
+  responders: Lazy<List<LinkResponder>>,
+  watchers: Lazy<List<LinkWatcher>>,
   private val cluster: ClusterConfig,
   private val traffic: LinkTraffic,
-) {
+) : SmartInitializingSingleton {
 
-  private val receiverOf = onePerTopic(receivers) { it.topic }
-  private val responderOf = onePerTopic(responders) { it.topic }
+  constructor(
+    receivers: List<LinkReceiver>,
+    responders: List<LinkResponder>,
+    cluster: ClusterConfig,
+    traffic: LinkTraffic,
+    watchers: List<LinkWatcher> = emptyList(),
+  ) : this(lazyOf(receivers), lazyOf(responders), lazyOf(watchers), cluster, traffic)
+
+  /** Asked for late: a receiver often sends on the link, and the link needs this bean first. */
+  @Autowired
+  constructor(
+    receivers: ObjectProvider<LinkReceiver>,
+    responders: ObjectProvider<LinkResponder>,
+    watchers: ObjectProvider<LinkWatcher>,
+    cluster: ClusterConfig,
+    traffic: LinkTraffic,
+  ) : this(
+    lazy { receivers.orderedStream().toList() },
+    lazy { responders.orderedStream().toList() },
+    lazy { watchers.orderedStream().toList() },
+    cluster,
+    traffic,
+  )
+
+  private val receiverOf by lazy { onePerTopic(receivers.value) { it.topic } }
+  private val responderOf by lazy { onePerTopic(responders.value) { it.topic } }
+  private val watchers by watchers
+
+  /** So two beans for one topic stop the boot and not the first message. */
+  override fun afterSingletonsInstantiated() {
+    receiverOf
+    responderOf
+  }
 
   private val waiting = ConcurrentHashMap<Long, WaitingCall>()
 
@@ -50,6 +85,14 @@ class LinkDispatch(
       if (call.to != nodeId || call.stream != stream) continue
 
       call.answer.completeExceptionally(LinkCallFailedException("The connection to node $nodeId was lost"))
+    }
+
+    for (watcher in watchers) {
+      try {
+        watcher.peerLost(nodeId, stream)
+      } catch (e: Exception) {
+        LOG.error(e) { "Could not tell ${watcher.javaClass.simpleName} that node $nodeId is gone" }
+      }
     }
   }
 

@@ -43,9 +43,9 @@ class NodeRegistration(
       return zone.shardId
     }
 
-  private val endpoints: NodeEndpoints
+  private val endpoints: NodeCard
     get() {
-      return NodeEndpoints(config.publicEndpoint, config.link.endpoint.ifBlank { null })
+      return NodeCard(config.publicEndpoint, config.link.endpoint.ifBlank { null }, config.simulatesWorld)
     }
 
   /** @throws NodeIdInUseException when a live node holds this id */
