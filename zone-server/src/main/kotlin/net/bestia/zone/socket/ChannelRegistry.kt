@@ -10,7 +10,8 @@ import net.bestia.zone.message.StateBatchSMSG
 import org.springframework.context.annotation.Profile
 import org.springframework.stereotype.Component
 import java.util.concurrent.ConcurrentHashMap
-import net.bestia.zone.message.ConnectionTerminator
+import io.netty.buffer.Unpooled
+import net.bestia.zone.message.ClientSockets
 import net.bestia.zone.message.OutMessageHandler
 
 @Component
@@ -18,7 +19,7 @@ import net.bestia.zone.message.OutMessageHandler
 class ChannelRegistry(
   config: SocketServerConfig,
   private val traffic: SocketTraffic = SocketTraffic(),
-) : OutMessageHandler, ConnectionTerminator {
+) : ClientSockets {
 
   private val logFilter = EnvelopeLogFilter(config.filterLogMessages)
 
@@ -165,6 +166,15 @@ class ChannelRegistry(
     }
 
     return written
+  }
+
+  /** Framed here: the frame is this node's wire format, the envelope bytes are the same on every node. */
+  override fun writeEncoded(accountIds: Collection<Long>, envelope: ByteArray, skipBusy: Boolean): Int {
+    val framed = Unpooled.buffer(EnvelopeFraming.LENGTH_FIELD_BYTES + envelope.size)
+    framed.writeInt(envelope.size)
+    framed.writeBytes(envelope)
+
+    return writeFramed(accountIds, framed, skipBusy)
   }
 
   private fun write(playerId: Long, channel: Channel, outMessage: SMSG) {
