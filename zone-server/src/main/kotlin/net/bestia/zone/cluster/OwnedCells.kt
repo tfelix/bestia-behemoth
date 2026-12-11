@@ -11,11 +11,12 @@ import org.springframework.stereotype.Component
 @Component
 class OwnedCells(
   private val worldCells: WorldCells,
+  private val config: ClusterConfig = ClusterConfig(),
 ) {
 
-  /** One node owns the whole world until cells are handed out between nodes. */
+  /** A node owns the whole world or nothing until cells are handed out between nodes. */
   fun current(): CellSet {
-    return CellSet.All
+    return if (config.simulatesWorld) CellSet.All else NO_CELLS
   }
 
   /** Whether this node simulates the ground at [position]. */
@@ -43,5 +44,9 @@ class OwnedCells(
     }
 
     return worldCells.of(position) in cells
+  }
+
+  private companion object {
+    val NO_CELLS = CellSet.Of(emptySet())
   }
 }
