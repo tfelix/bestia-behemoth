@@ -1,7 +1,7 @@
 package net.bestia.zone.cluster.persistence
 
 import net.bestia.zone.cluster.ClusterNodeStore.RunningNode
-import net.bestia.zone.cluster.NodeEndpoints
+import net.bestia.zone.cluster.NodeCard
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
@@ -23,8 +23,8 @@ class JpaClusterNodeStoreTest {
   fun `a node row is inserted once`() {
     assertNull(store.find(INSERTED))
 
-    assertTrue(store.insert(INSERTED, NodeEndpoints("host:1", link = null)))
-    assertFalse(store.insert(INSERTED, NodeEndpoints("host:2", link = null)))
+    assertTrue(store.insert(INSERTED, NodeCard("host:1", link = null)))
+    assertFalse(store.insert(INSERTED, NodeCard("host:2", link = null)))
 
     val row = assertNotNull(store.find(INSERTED))
     assertEquals(1, row.incarnation)
@@ -33,7 +33,7 @@ class JpaClusterNodeStoreTest {
 
   @Test
   fun `a heartbeat counts up for the owning start only`() {
-    store.insert(BEATING, NodeEndpoints("host:1", link = null))
+    store.insert(BEATING, NodeCard("host:1", link = null))
 
     assertTrue(store.beat(BEATING, incarnation = 1))
     assertFalse(store.beat(BEATING, incarnation = 2))
@@ -43,21 +43,21 @@ class JpaClusterNodeStoreTest {
 
   @Test
   fun `a row is taken over only as it was last read`() {
-    store.insert(TAKEN, NodeEndpoints("host:1", link = null))
+    store.insert(TAKEN, NodeCard("host:1", link = null))
     val seen = assertNotNull(store.find(TAKEN))
     store.beat(TAKEN, incarnation = 1)
 
-    assertFalse(store.takeOver(seen, NodeEndpoints("host:2", link = null)), "the row beat after it was read")
+    assertFalse(store.takeOver(seen, NodeCard("host:2", link = null)), "the row beat after it was read")
 
     val still = assertNotNull(store.find(TAKEN))
-    assertTrue(store.takeOver(still, NodeEndpoints("host:2", link = null)))
+    assertTrue(store.takeOver(still, NodeCard("host:2", link = null)))
     assertEquals(2, store.find(TAKEN)?.incarnation)
     assertEquals(0, store.find(TAKEN)?.beat)
   }
 
   @Test
   fun `only the owning start marks a node stopped`() {
-    store.insert(STOPPING, NodeEndpoints("host:1", link = null))
+    store.insert(STOPPING, NodeCard("host:1", link = null))
 
     store.markStopped(STOPPING, incarnation = 2)
     assertFalse(assertNotNull(store.find(STOPPING)).stopped)
@@ -68,11 +68,11 @@ class JpaClusterNodeStoreTest {
 
   @Test
   fun `a running node is listed with its link address until it stops`() {
-    store.insert(LINKED, NodeEndpoints("host:1", link = "host:9"))
+    store.insert(LINKED, NodeCard("host:1", link = "host:9"))
     val seen = assertNotNull(store.find(LINKED))
-    store.takeOver(seen, NodeEndpoints("host:1", link = "host:10"))
+    store.takeOver(seen, NodeCard("host:1", link = "host:10"))
 
-    assertEquals(RunningNode(LINKED, incarnation = 2, "host:10"), store.running().single { it.nodeId == LINKED })
+    assertEquals(RunningNode(LINKED, incarnation = 2, "host:10", publicEndpoint = "host:1"), store.running().single { it.nodeId == LINKED })
 
     store.markStopped(LINKED, incarnation = 2)
     assertTrue(store.running().none { it.nodeId == LINKED })

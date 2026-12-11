@@ -13,7 +13,8 @@ interface ClusterNodeRepository : JpaRepository<ClusterNode, Int> {
   @Modifying
   @Query(
     "update ClusterNode n set n.incarnation = n.incarnation + 1, n.beat = 0, n.stopped = false, " +
-      "n.publicEndpoint = :endpoint, n.linkEndpoint = :linkEndpoint, n.heartbeatAt = :now " +
+      "n.publicEndpoint = :endpoint, n.linkEndpoint = :linkEndpoint, n.simulatesWorld = :simulatesWorld, " +
+      "n.heartbeatAt = :now " +
       "where n.nodeId = :nodeId and n.incarnation = :incarnation and n.beat = :beat and n.stopped = :stopped"
   )
   fun takeOver(
@@ -23,6 +24,7 @@ interface ClusterNodeRepository : JpaRepository<ClusterNode, Int> {
     @Param("stopped") stopped: Boolean,
     @Param("endpoint") endpoint: String,
     @Param("linkEndpoint") linkEndpoint: String?,
+    @Param("simulatesWorld") simulatesWorld: Boolean,
     @Param("now") now: Instant,
   ): Int
 

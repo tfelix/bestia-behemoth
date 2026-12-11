@@ -1,19 +1,22 @@
 package net.bestia.zone.cluster.link
 
 import net.bestia.zone.cluster.ClusterNodeStore
+import net.bestia.zone.cluster.RunningNodes
 import org.springframework.beans.factory.ObjectProvider
 import org.springframework.stereotype.Component
 
-/** Tells the link which nodes run. Called with the heartbeat, so off the tick: it reads the database. */
+/** Tells this node which nodes run, and the link whom to connect to. Called with the heartbeat, so off the tick: it reads the database. */
 @Component
 class LinkPeerWatch(
   private val store: ClusterNodeStore,
   private val link: ObjectProvider<NettyNodeLink>,
+  private val nodes: RunningNodes,
 ) {
 
   fun look() {
-    val netty = link.ifAvailable ?: return
+    val running = store.running()
 
-    netty.meet(store.running())
+    nodes.update(running)
+    link.ifAvailable?.meet(running)
   }
 }
