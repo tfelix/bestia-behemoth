@@ -408,6 +408,8 @@ var _intentional_disconnect: bool = false
 # may send this account to another node now.
 const _MAX_RECONNECT_ATTEMPTS := 5
 const _RECONNECT_WAIT_SEC := 2.0
+# The zone's own request to come in anew, after a hold.
+const _RECONNECT_REASON := "RECONNECT"
 var _reconnecting: bool = false
 var _reconnect_attempts: int = 0
 
@@ -621,10 +623,10 @@ func goto_rebirth() -> void:
 	SceneManager.goto_scene(_REBIRTH_SCENE)
 
 
-## True for a socket that dropped in the world without the zone naming a reason. A named reason (a kick, a
-## second login, an old client) is the zone's decision and is not argued with.
+## True for a socket that dropped in the world without the zone naming a reason, or with its request to
+## reconnect. Any other reason (a kick, a second login, an old client) is the zone's decision.
 func _should_reconnect(was_in_world: bool) -> bool:
-	if _socket.LastDisconnectReason != "" or selected_master_info == null:
+	if _socket.LastDisconnectReason not in ["", _RECONNECT_REASON] or selected_master_info == null:
 		return false
 	return (was_in_world or _reconnecting) and has_stored_session()
 
@@ -2100,6 +2102,13 @@ func _on_bnet_socket_message_received(message: Object) -> void:
 		authenticated.emit()
 	elif message is Pong:
 		_on_pong()
+	elif message is WorldHoldSMSG:
+		# The zone node that plays this master is away. The socket stays; the hold ends with a message or with a
+		# disconnect that says to reconnect.
+		if message.Held:
+			SceneManager.show_loading("The world stands still. Waiting for the server...")
+		else:
+			SceneManager.hide_loading()
 	elif message is MasterSMSG:
 		master_info_received.emit(message)
 	elif message is LogoutIntentComponentSMSG:
