@@ -1,5 +1,7 @@
 package net.bestia.zone.ground.fire
 
+import net.bestia.zone.cluster.CellLoader
+import net.bestia.zone.persistence.Rehydration
 import net.bestia.zone.geometry.CellStore
 import net.bestia.zone.geometry.CellSet
 import net.bestia.zone.cluster.OwnedCells
@@ -86,7 +88,7 @@ class ScorchRegistry(
   private val asyncJobExecutor: AsyncJobExecutor,
   private val worldService: WorldService,
   private val ownedCells: OwnedCells,
-) : CellStore {
+) : CellStore, CellLoader {
 
   private val byColumn = HashMap<Long, Scar>()
 
@@ -168,8 +170,30 @@ class ScorchRegistry(
       it.worldShapeVersion == shapeVersion && it.pipelineVersion == pipelineVersion
     }
 
+    restore(valid.filter { isOwned(it.columnKey) })
+
+    if (orphaned.isNotEmpty()) {
+      repository.deleteAll(orphaned)
+      LOG.warn { "${orphaned.size} ground-scorch row(s) do not belong to this world; discarded" }
+    }
+
+    LOG.info { "Loaded ${byColumn.size} ground-scorch row(s), ${byColumn.values.sumOf { it.mask.count }} cells" }
+  }
+
+  /** Reads the whole table: the rows carry no cell. A cell is loaded rarely enough for that. */
+  override fun read(cells: CellSet): Rehydration {
+    val shapeVersion = worldService.record.shapeVersion
+    val pipelineVersion = worldService.record.pipelineVersion
+    val rows = repository.findAll()
+      .filter { it.worldShapeVersion == shapeVersion && it.pipelineVersion == pipelineVersion }
+      .filter { ownedCells.ownsColumn(ColumnKey.chunkXOf(it.columnKey), ColumnKey.chunkYOf(it.columnKey), cells) }
+
+    return Rehydration { restore(rows) }
+  }
+
+  private fun restore(rows: List<ScorchMark>) {
     var skipped = 0
-    valid.filter { isOwned(it.columnKey) }.forEach { row ->
+    rows.forEach { row ->
       // A mask whose length does not match this world's chunk size is a row from a differently shaped world
       // that the version stamps somehow let through. Skip it loudly rather than throw the boot away.
       runCatching { ColumnMask.fromBytes(chunkSize, row.mask) }
@@ -177,16 +201,9 @@ class ScorchRegistry(
         .onFailure { skipped++ }
     }
 
-    if (orphaned.isNotEmpty()) {
-      repository.deleteAll(orphaned)
-      LOG.warn { "${orphaned.size} ground-scorch row(s) do not belong to this world; discarded" }
-    }
-
     if (skipped > 0) {
       LOG.error { "$skipped ground-scorch row(s) are not $chunkSize-wide masks; ignored" }
     }
-
-    LOG.info { "Loaded ${byColumn.size} ground-scorch row(s), ${byColumn.values.sumOf { it.mask.count }} cells" }
   }
 
   override fun unload(cells: CellSet) {

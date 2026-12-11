@@ -4,7 +4,7 @@ import net.bestia.zone.cluster.OwnedCells
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.spellbinding.SpellBindingBook
-import net.bestia.zone.spellbinding.SpellBindingGlyphs
+import net.bestia.zone.spellbinding.GroundBindingCells
 import net.bestia.zone.spellbinding.persistence.SpellBindingRepository
 import org.springframework.boot.CommandLineRunner
 import org.springframework.core.annotation.Order
@@ -20,22 +20,17 @@ class SpellBindingBootRunner(
   private val world: World,
   private val repository: SpellBindingRepository,
   private val book: SpellBindingBook,
-  private val glyphs: SpellBindingGlyphs,
+  private val groundBindings: GroundBindingCells,
   private val ownedCells: OwnedCells,
 ) : CommandLineRunner {
 
   override fun run(vararg args: String?) {
     val rows = repository.findAll()
     for (row in rows) {
-      val bound = row.toBoundSpell()
-      val position = row.position
-      val itemId = row.itemInstanceId
-      when {
-        itemId != null -> book.add(SpellBindingBook.Entry(bound, itemUniqueId = itemId))
-        // A binding laid on the ground belongs to the node that owns that ground.
-        position != null && ownedCells.owns(position) -> book.add(SpellBindingBook.Entry(bound, glyphs.spawn(world, bound, position), position))
-      }
+      row.itemInstanceId?.let { book.add(SpellBindingBook.Entry(row.toBoundSpell(), itemUniqueId = it)) }
     }
+    // A binding laid on the ground belongs to the node that owns that ground.
+    groundBindings.read(ownedCells.current()).into(world)
 
     LOG.info { "Restored ${rows.size} spell binding(s)" }
   }
