@@ -3,6 +3,8 @@ package net.bestia.zone.ecs.codec
 import net.bestia.zone.ecs.core.Component
 import net.bestia.zone.ecs.core.DirtyFlag
 import net.bestia.zone.geometry.Vec3L
+import org.apache.fory.Fory
+import java.awt.Point
 import java.time.Instant
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -39,6 +41,8 @@ class ComponentCodecTest {
   }
 
   class HoldsAThread(val worker: Thread) : Component
+
+  class HoldsAPoint(val at: Point) : Component
 
   @Test
   fun `a component comes back with all of its state, private fields included`() {
@@ -85,5 +89,14 @@ class ComponentCodecTest {
 
     assertEquals(listOf("HoldsAThread.worker: java.lang.Thread is not carried between nodes"), HandoverCheck.problemsOf(HoldsAThread::class.java))
     assertEquals(emptyList(), HandoverCheck.problemsOf(Everything::class.java))
+  }
+
+  @Test
+  fun `bytes from another node that name a refused class are refused here too`() {
+    val unchecked = Fory.builder().withXlang(false).withRefTracking(true).requireClassRegistration(false).build()
+    val bytes = unchecked.serialize(HoldsAPoint(Point(1, 2)))
+
+    val refused = assertFailsWith<IllegalArgumentException> { ComponentCodec.decode(bytes) }
+    assertTrue("java.awt.Point" in refused.message.orEmpty(), "refused for its class: ${refused.message}")
   }
 }
