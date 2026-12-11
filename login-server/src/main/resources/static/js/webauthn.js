@@ -8,7 +8,7 @@
   const app = document.getElementById('app');
   const sessionId = app.dataset.session;
   const intent = app.dataset.intent;
-  const fromCompanion = app.dataset.client === 'companion';
+  const fromWebClient = app.dataset.client === 'web_client';
 
   const panels = {
     actions: document.getElementById('actions'),
@@ -515,7 +515,7 @@
         return p.id === event.passkey_id;
       });
       let text = formatTime(event.at) + ' - ' + (EVENT_TEXT[event.type] || event.type);
-      if (event.client) text += event.client === 'COMPANION' ? ', companion app' : ', game';
+      if (event.client) text += event.client === 'WEB_CLIENT' ? ', web client' : ', game';
       if (passkey && event.type !== 'RECOVERY_CODE_ISSUED') {
         text += ' (' + passkeyName(passkey) + ')';
       }
@@ -595,7 +595,7 @@
   async function returnToClient() {
     clearError();
     setBusy(true);
-    setStatus(fromCompanion ? 'Returning to the app...' : 'Returning to the game...');
+    setStatus(fromWebClient ? 'Returning to the app...' : 'Returning to the game...');
 
     try {
       const result = await post('/api/v1/auth/session/complete', { session_id: sessionId });
@@ -606,7 +606,7 @@
     } catch (e) {
       setBusy(false);
       setStatus('');
-      setError('This sign-in has expired. Start again from the ' + (fromCompanion ? 'app.' : 'game.'));
+      setError('This sign-in has expired. Start again from the ' + (fromWebClient ? 'app.' : 'game.'));
     }
   }
 
@@ -648,7 +648,7 @@
     return;
   }
 
-  continueButton.textContent = fromCompanion ? 'Return to the app' : 'Continue to the game';
+  continueButton.textContent = fromWebClient ? 'Return to the app' : 'Continue to the game';
 
   document.getElementById('login-button').addEventListener('click', login);
 
