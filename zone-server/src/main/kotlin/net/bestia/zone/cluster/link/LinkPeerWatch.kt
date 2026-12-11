@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component
 @Component
 class LinkPeerWatch(
   private val store: ClusterNodeStore,
-  private val link: ObjectProvider<NettyNodeLink>,
+  private val link: ObjectProvider<GrpcNodeLink>,
   private val nodes: RunningNodes,
 ) {
 
