@@ -34,12 +34,12 @@ class NodeRegistrationTest {
       return rows[nodeId]
     }
 
-    override fun insert(nodeId: Int, endpoints: NodeEndpoints): Boolean {
+    override fun insert(nodeId: Int, endpoints: NodeCard): Boolean {
       linkEndpoints[nodeId] = endpoints.link
       return rows.putIfAbsent(nodeId, NodeRow(nodeId, incarnation = 1, beat = 0, stopped = false)) == null
     }
 
-    override fun takeOver(seen: NodeRow, endpoints: NodeEndpoints): Boolean {
+    override fun takeOver(seen: NodeRow, endpoints: NodeCard): Boolean {
       if (rows[seen.nodeId] != seen) return false
       linkEndpoints[seen.nodeId] = endpoints.link
       rows[seen.nodeId] = NodeRow(seen.nodeId, seen.incarnation + 1, beat = 0, stopped = false)
