@@ -484,6 +484,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/web-client/gm/bug-reports/{reportId}/ban-sender": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["banSender"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/web-client/gm/accounts/{accountId}/kick": {
         parameters: {
             query?: never;
@@ -940,6 +956,54 @@ export interface paths {
             cookie?: never;
         };
         get: operations["view"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/web-client/gm/bug-reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_7"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/web-client/gm/bug-reports/{reportId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["detail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/web-client/gm/access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["access"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1405,6 +1469,23 @@ export interface components {
             days: number;
             /** Format: int64 */
             buyout?: number;
+        };
+        BugReportDetail: {
+            /** Format: int64 */
+            id: number;
+            kind: string;
+            status: string;
+            /** Format: int64 */
+            accountId: number;
+            /** Format: int64 */
+            masterId?: number;
+            clientVersion?: string;
+            signature?: string;
+            text: string;
+            issueUrl?: string;
+            senderBanned: boolean;
+            /** Format: int64 */
+            createdAtEpochMs: number;
         };
         AccountKick: {
             note: string;
@@ -1891,6 +1972,29 @@ export interface components {
             playerBestiaId: number;
             name: string;
             houseName: string;
+        };
+        BugReportPage: {
+            reports: components["schemas"]["BugReportSummary"][];
+            hasMore: boolean;
+        };
+        BugReportSummary: {
+            /** Format: int64 */
+            id: number;
+            kind: string;
+            status: string;
+            /** Format: int64 */
+            accountId: number;
+            /** Format: int64 */
+            masterId?: number;
+            clientVersion?: string;
+            preview: string;
+            /** Format: int64 */
+            createdAtEpochMs: number;
+        };
+        GmAccess: {
+            kick: boolean;
+            ban: boolean;
+            bugReports: boolean;
         };
         CovenantBar: {
             order: string;
@@ -2985,6 +3089,28 @@ export interface operations {
             };
         };
     };
+    banSender: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reportId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BugReportDetail"];
+                };
+            };
+        };
+    };
     kick: {
         parameters: {
             query?: never;
@@ -3658,6 +3784,70 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["AuctionHouseView"];
+                };
+            };
+        };
+    };
+    list_7: {
+        parameters: {
+            query?: {
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BugReportPage"];
+                };
+            };
+        };
+    };
+    detail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reportId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BugReportDetail"];
+                };
+            };
+        };
+    };
+    access: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["GmAccess"];
                 };
             };
         };

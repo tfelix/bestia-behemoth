@@ -4,6 +4,7 @@
 	import { call, getJson, sendJson } from '#lib/api/client.ts';
 	import type { Preferences } from '#lib/api/model.ts';
 	import { logout, startLogin } from '#lib/auth.ts';
+	import { gmAccess } from '#lib/gm.ts';
 	import { guarded } from '#lib/guard.ts';
 	import { live } from '#lib/live.svelte.ts';
 	import { currentSubscription, disablePush, enablePush, isInstalled, pushUnavailableReason } from '#lib/push.ts';
@@ -13,8 +14,13 @@
 	let unavailable = $state<string | null>(null);
 	let busy = $state(false);
 	let note = $state<string | null>(null);
+	let isGm = $state(false);
 
 	onMount(async () => {
+		// Not being a GM, or the login server being away, only leaves the link out.
+		void gmAccess()
+			.then((access) => (isGm = access.kick || access.ban || access.bugReports))
+			.catch(() => {});
 		unavailable = pushUnavailableReason();
 		if (!unavailable) pushOn = (await currentSubscription()) !== null;
 		prefs = await guarded(() => getJson<Preferences>('/v1/web-client/push/preferences'));
@@ -142,6 +148,14 @@
 			<button class="btn" disabled={busy} onclick={manageAccount}>Manage passkeys and recovery</button>
 		</div>
 	</section>
+
+	{#if isGm}
+		<section class="panel rise">
+			<h2>Game master</h2>
+			<p class="muted">Bug reports from players, and kicking or banning an account.</p>
+			<div class="row"><a class="btn" href="/gm">Open the GM tools</a></div>
+		</section>
+	{/if}
 
 	<section class="panel rise">
 		<button class="btn" onclick={signOut}>Sign out on this device</button>

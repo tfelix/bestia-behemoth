@@ -24,7 +24,8 @@ enum class Role(val authorities: Set<Authority>) {
       Authority.HONOR,
       Authority.ANNOUNCE,
       Authority.WORLD_EVENTS,
-      Authority.FACTIONS
+      Authority.FACTIONS,
+      Authority.BUG_REPORTS
     )
   ),
   SUPER_GM(Authority.entries.toSet());

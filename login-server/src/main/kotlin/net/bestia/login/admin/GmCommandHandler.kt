@@ -20,6 +20,8 @@ class GmCommandHandler(
         is LoginCommand.Ban -> {
           gmActionService.ban(actorAccountId, command.targetAccountId, command.note, command.durationHours)
         }
+
+        is LoginCommand.Holds -> gmActionService.requireAuthority(actorAccountId, command.authority)
       }
       return Outcome.DONE
     } catch (e: GmActionRefusedException) {

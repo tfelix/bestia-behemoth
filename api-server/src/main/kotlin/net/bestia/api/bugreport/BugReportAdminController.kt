@@ -22,7 +22,7 @@ import java.time.LocalDateTime
 class BugReportAdminController(
   private val bans: BugReportBanRepository,
   private val reports: BugReportRepository,
-  private val files: BugReportFileRepository,
+  private val banning: BugReportBanService,
 ) {
 
   data class Ban(val accountId: Long, val reason: String?, val createdAt: LocalDateTime)
@@ -37,7 +37,7 @@ class BugReportAdminController(
   @PutMapping("/bans/{accountId}")
   @Transactional
   fun ban(@PathVariable accountId: Long, @RequestBody(required = false) body: BanRequest?): Ban {
-    return banAccount(accountId, body?.reason)
+    return banned(banning.ban(accountId, body?.reason))
   }
 
   @PutMapping("/{reportId}/ban-sender")
@@ -45,7 +45,7 @@ class BugReportAdminController(
   fun banSender(@PathVariable reportId: Long, @RequestBody(required = false) body: BanRequest?): Ban {
     val report = reports.findById(reportId).orElseThrow { ResponseStatusException(HttpStatus.NOT_FOUND, "No report $reportId") }
 
-    return banAccount(report.accountId, body?.reason ?: "report $reportId")
+    return banned(banning.ban(report.accountId, body?.reason ?: "report $reportId"))
   }
 
   @DeleteMapping("/bans/{accountId}")
@@ -55,21 +55,7 @@ class BugReportAdminController(
     return ResponseEntity.noContent().build()
   }
 
-  private fun banAccount(accountId: Long, reason: String?): Ban {
-    val ban = bans.findById(accountId).orElse(null) ?: bans.save(BugReportBan(accountId, reason?.take(MAX_REASON_LENGTH)))
-    dropWaitingReports(accountId)
-
+  private fun banned(ban: BugReportBan): Ban {
     return Ban(ban.accountId, ban.reason, ban.createdAt)
-  }
-
-  private fun dropWaitingReports(accountId: Long) {
-    reports.findAllByAccountIdAndStatus(accountId, BugReport.Status.PENDING).forEach {
-      it.status = BugReport.Status.SHADOWED
-      files.deleteAllOfReport(it.id)
-    }
-  }
-
-  private companion object {
-    const val MAX_REASON_LENGTH = 255
   }
 }

@@ -1,6 +1,7 @@
 package net.bestia.api.bus
 
 import io.github.oshai.kotlinlogging.KotlinLogging
+import net.bestia.account.Authority
 import net.bestia.bus.LoginBus
 import net.bestia.bus.LoginUnavailableException
 import net.bestia.bus.contract.LoginCommand
@@ -42,6 +43,22 @@ class LoginClient(
           throw ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "The bus is not reachable")
         }
       }
+    }
+  }
+
+  /** Whether the login server says the account holds [authority] right now. */
+  fun holds(accountId: Long, authority: Authority): Boolean {
+    return when (send(accountId, LoginCommand.Holds(authority.name))) {
+      LoginReply.Outcome.DONE -> true
+      LoginReply.Outcome.NOT_ALLOWED -> false
+      else -> throw ResponseStatusException(HttpStatus.BAD_GATEWAY, "The login server could not tell")
+    }
+  }
+
+  /** Refuses with 403 unless the account holds [authority]. */
+  fun require(accountId: Long, authority: Authority) {
+    if (!holds(accountId, authority)) {
+      throw ResponseStatusException(HttpStatus.FORBIDDEN, "Not for this account")
     }
   }
 

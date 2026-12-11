@@ -65,5 +65,8 @@ enum class Authority {
   WORLD_EVENTS,
 
   /** Swearing the caller's master to an Order or freeing it, without the quest or the rite. */
-  FACTIONS
+  FACTIONS,
+
+  /** Reading the bug reports players sent, and shadow-banning a sender whose reports are abuse. */
+  BUG_REPORTS
 }
