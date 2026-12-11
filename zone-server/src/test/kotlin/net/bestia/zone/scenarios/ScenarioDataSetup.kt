@@ -25,6 +25,7 @@ import net.bestia.zone.skill.persistence.findByIdentifier
 import net.bestia.zone.world.MasterSpawnPointService
 import org.springframework.boot.ApplicationArguments
 import org.springframework.boot.ApplicationRunner
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.context.ApplicationContext
 import org.springframework.context.annotation.Profile
 import org.springframework.context.support.GenericApplicationContext
@@ -102,6 +103,7 @@ class ScenarioDataSetup(
    */
   @Component
   @Profile("test")
+  @ConditionalOnProperty("test.scenario-data", havingValue = "true", matchIfMissing = true)
   @Order(Ordered.LOWEST_PRECEDENCE)
   class TestDataInitializer(
     private val scenarioDataSetup: ScenarioDataSetup
