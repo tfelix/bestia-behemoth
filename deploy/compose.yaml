@@ -24,6 +24,8 @@ services:
       BUS_USERNAME: zone
       BUS_PASSWORD: ${BUS_ZONE_PASSWORD:?}
       SOCKET_IP_ADDRESS: 0.0.0.0
+      # Where game clients reach this node. The login server hands it out.
+      ZONE_CLUSTER_PUBLIC_ENDPOINT: ${BESTIA_HOST:?}:8090
       CARTOGRAPHY_CACHE_DIR: /data/map-cache
       # PROSE_ENABLED=true in .env lets a language model write the texts of a new world. The zone then starts the
       # model's container itself, through docker-proxy, waits with its boot until the texts are written, and removes

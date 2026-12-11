@@ -1,0 +1,43 @@
+# One more zone node, on a host of its own. The first host runs compose.yaml with compose.cluster.yaml and holds
+# the database and Valkey; this node reaches them at CLUSTER_FIRST_HOST over the private network.
+#   docker compose -f compose.node.yaml up -d
+# The .env here needs: NODE_NUMBER, NODE_PUBLIC_HOST, CLUSTER_BIND_ADDRESS, CLUSTER_FIRST_HOST, and the first
+# host's values of ZONE_DB_PASSWORD, GAME_JWT_SECRET, BUS_ZONE_PASSWORD and CLUSTER_LINK_SECRET.
+name: bestia-node
+
+services:
+  zone:
+    image: ghcr.io/tfelix/bestia-zone-server:0.0.1 # x-release-please-version
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      # 2 to 255, different on every host.
+      ZONE_SHARD_ID: ${NODE_NUMBER:?}
+      BUS_NODE_ID: zone-${NODE_NUMBER:?}
+      SPRING_DATASOURCE_URL: jdbc:mariadb://${CLUSTER_FIRST_HOST:?}:3306/bestia_zone
+      SPRING_DATASOURCE_PASSWORD: ${ZONE_DB_PASSWORD:?}
+      ZONE_JWT_AUTH_SECRET_KEY: ${GAME_JWT_SECRET:?}
+      BUS_HOST: ${CLUSTER_FIRST_HOST:?}
+      BUS_PORT: 6379
+      BUS_USERNAME: zone
+      BUS_PASSWORD: ${BUS_ZONE_PASSWORD:?}
+      SOCKET_IP_ADDRESS: 0.0.0.0
+      CARTOGRAPHY_CACHE_DIR: /data/map-cache
+      # Where game clients reach this node. The login server hands it out.
+      ZONE_CLUSTER_PUBLIC_ENDPOINT: ${NODE_PUBLIC_HOST:?}:8090
+      ZONE_CLUSTER_LINK_ENABLED: 'true'
+      ZONE_CLUSTER_LINK_ENDPOINT: ${CLUSTER_BIND_ADDRESS:?}:8190
+      ZONE_CLUSTER_LINK_SECRET: ${CLUSTER_LINK_SECRET:?}
+      # For now only the first node simulates the world; this one takes connections and passes them on.
+      ZONE_CLUSTER_SIMULATES_WORLD: 'false'
+    ports:
+      - '8090:8090'
+      - '${CLUSTER_BIND_ADDRESS:?}:8190:8190'
+    volumes:
+      - zone-data:/data
+    healthcheck:
+      test: ['CMD', 'curl', '-fs', 'http://127.0.0.1:8092/-/healthy']
+      start_period: 5m
+
+volumes:
+  zone-data:
