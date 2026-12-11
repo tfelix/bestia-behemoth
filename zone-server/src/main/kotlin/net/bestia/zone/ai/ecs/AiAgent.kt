@@ -1,5 +1,6 @@
 package net.bestia.zone.ai.ecs
 
+import net.bestia.zone.ecs.codec.PackedForHandover
 import net.bestia.zone.ai.core.action.Action
 import net.bestia.zone.ai.core.action.ActionResolver
 import net.bestia.zone.ai.core.agent.Agent
@@ -30,6 +31,7 @@ import net.bestia.zone.ecs.core.Component
  * package, is the boundary.) Client-visible effects still reach players for free through the dirtyable
  * `Path`/`Position`/`Health` components the behaviour trees mutate.
  */
+@PackedForHandover(AiAgentLuggage::class)
 class AiAgent(
   /** Which archetype this agent was built from, for logging and for re-attaching after persistence. */
   val profileId: String,
@@ -44,6 +46,8 @@ class AiAgent(
   val restingWindow: RestingWindow = RestingWindow.NEVER,
   /** The least processing this agent gets, however unseen; from its profile. */
   val minDetail: AiDetail = AiDetail.BACKGROUND,
+  /** Null only for an agent a test put together by hand: such an agent cannot change nodes. */
+  val origin: AiAgentOrigin? = null,
 ) : Component, Agent {
 
   /** How much processing it gets right now; set by [AiDetailSystem], read by every AI stage. */

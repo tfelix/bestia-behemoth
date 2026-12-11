@@ -1,5 +1,6 @@
 package net.bestia.zone.ground.fire
 
+import net.bestia.zone.ecs.codec.NotHandedOver
 import net.bestia.zone.battle.ecs.effects.AreaFootprint
 import net.bestia.zone.util.EntityId
 
@@ -20,6 +21,7 @@ import net.bestia.zone.util.EntityId
  * make the common path the awkward one. `(voxelX, voxelY)` packed into a `Long` is the same trick
  * `ScorchRegistry` uses for columns, one lattice down.
  */
+@NotHandedOver("A fire is state of the node it burns on. Its effect entity dies with it and is not sent.")
 class GroundFire(
   val id: Long,
   val casterId: EntityId,

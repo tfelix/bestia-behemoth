@@ -13,7 +13,7 @@ import net.bestia.zone.util.EntityId
  * the server would carry a third of a million entities nobody is looking at. [activationRange] is what keeps
  * that from happening - see [SpawnerSystem].
  */
-@NotHandedOver("A den belongs to its place. The node that loads the cell raises it from the world.")
+@NotHandedOver("A den belongs to its place. The node that loads the cell raises it from the world.", keepsEntity = true)
 class Spawner(
   /**
    * This den's durable name, so a creature it made can find its way back after a restart.

@@ -49,6 +49,15 @@ class Blackboard {
     }
   }
 
+  fun facts(): List<RememberedFact> {
+    return entries.map { (key, entry) -> RememberedFact(key.name, entry.value, entry.remainingTime) }
+  }
+
+  /** Puts back a fact that [facts] gave. A key the board holds already stays, with its scope and lifetime. */
+  fun restore(fact: RememberedFact) {
+    entries[StateKey<Any?>(fact.name)] = Entry(fact.value, fact.remainingTime)
+  }
+
   /** Freeze the current contents into an immutable [WorldState] for planning. */
   fun snapshot(): WorldState =
     WorldState.Companion.from(entries.mapValues { it.value.value })
