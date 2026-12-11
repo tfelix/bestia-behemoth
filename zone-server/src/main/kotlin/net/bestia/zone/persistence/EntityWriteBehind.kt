@@ -23,7 +23,7 @@ class EntityWriteBehind(
   private val persisters = foundPersisters.inClassNameOrder()
 
   /** What [persist] reads: every persister's `supports` check and snapshot, and the status effects. */
-  val reads: ComponentClassSet = persisters.flatMap { it.reads }.toSet() + statusEffects.reads
+  val reads: ComponentClassSet = persisters.flatMap { it.reads }.toSet() + statusEffects.reads + EntityEpoch::class
 
   /**
    * What was last queued for each entity. A periodic save compares against it and skips what has not
@@ -52,7 +52,8 @@ class EntityWriteBehind(
       }
       val effects = if (withStatusEffects) statusEffects.snapshot(world, id) else null
 
-      val queued = Queued(snapshot, effects)
+      val epoch = EntityEpoch.of(world, id)
+      val queued = Queued(snapshot, effects, epoch)
       if (onlyChanged && lastQueued[id] == queued) {
         metrics.unchanged()
         continue
@@ -62,6 +63,7 @@ class EntityWriteBehind(
 
       val job = jobs.getOrPut(snapshot?.writeKey ?: EntitySnapshot.SHARED_WRITE_KEY) { WriteJob() }
       job.ids.add(id)
+      if (epoch != 0L) job.epochs[id] = epoch
       if (persister != null && snapshot != null) {
         job.add(persister, snapshot)
       }
@@ -101,19 +103,20 @@ class EntityWriteBehind(
   }
 
   /** Status effects are compared too: a buff that ran out is a change even when nothing else moved. */
-  private data class Queued(val snapshot: EntitySnapshot?, val effects: EntitySnapshot?)
+  private data class Queued(val snapshot: EntitySnapshot?, val effects: EntitySnapshot?, val epoch: Long)
 
   private class WriteJob {
     val ids = mutableListOf<EntityId>()
     private val snapshots = LinkedHashMap<EntityPersister, MutableList<EntitySnapshot>>()
     val effects = mutableListOf<EntitySnapshot>()
+    val epochs = HashMap<EntityId, Long>()
 
     fun add(persister: EntityPersister, snapshot: EntitySnapshot) {
       snapshots.getOrPut(persister) { mutableListOf() }.add(snapshot)
     }
 
     fun write(statusEffects: EntitySidecar) {
-      snapshots.forEach { (persister, batch) -> persister.persist(batch) }
+      snapshots.forEach { (persister, batch) -> persister.persist(batch, SnapshotEpochs(epochs)) }
       if (effects.isNotEmpty()) {
         statusEffects.persist(effects)
       }

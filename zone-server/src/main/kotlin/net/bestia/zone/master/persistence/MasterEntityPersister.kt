@@ -1,5 +1,6 @@
 package net.bestia.zone.master.persistence
 
+import net.bestia.zone.persistence.SnapshotEpochs
 import net.bestia.zone.persistence.Rehydration
 import net.bestia.zone.casting.portal.WarpMarks
 import net.bestia.zone.item.profession.Professions
@@ -145,7 +146,7 @@ class MasterEntityPersister(
   }
 
   @Transactional
-  override fun persist(snapshots: List<EntitySnapshot>) {
+  override fun persist(snapshots: List<EntitySnapshot>, epochs: SnapshotEpochs) {
     // Updated in id order: the rows stay locked until commit, and trade settlement locks masters in id order too.
     for (snap in snapshots.map { it as MasterSnapshot }.sortedBy { it.masterId }) {
       // Locked: inventory and party writes outside the write-behind still touch the same row.
@@ -154,6 +155,12 @@ class MasterEntityPersister(
         LOG.warn { "Master ${snap.masterId} was not found, cannot persist it" }
         continue
       }
+      val epoch = epochs.of(snap.entityId)
+      if (master.handoverEpoch > epoch) {
+        LOG.warn { "Not saving master ${snap.masterId} at epoch $epoch: another node saved it at ${master.handoverEpoch}" }
+        continue
+      }
+      master.handoverEpoch = epoch
       if (snap.died) {
         // Dying and then leaving resolves the respawn on the way out, so the player does not
         // re-materialise on top of whatever killed them - and cannot sit out the death by quitting.
