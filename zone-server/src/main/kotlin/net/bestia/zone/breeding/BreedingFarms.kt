@@ -1,5 +1,6 @@
 package net.bestia.zone.breeding
 
+import net.bestia.zone.persistence.Rehydration
 import net.bestia.zone.cluster.Presence
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.trade.PairedBestias
@@ -69,6 +70,13 @@ class BreedingFarms(
     }
 
     LOG.info { "Loaded ${byStructure.size} breeding farm(s)" }
+  }
+
+  /** The farms of structures that were just loaded. Off the tick; the result runs on it. */
+  fun read(structureIds: Collection<Long>): Rehydration {
+    val farms = rows.findAllById(structureIds).map { row -> row.toFarm(row.eggInstanceId?.let { eggs.findByIdOrNull(it) }) }
+
+    return Rehydration { farms.forEach { byStructure[it.structureId] = it } }
   }
 
   private fun load(row: BreedingFarmRow) {

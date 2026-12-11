@@ -33,11 +33,20 @@ class ChestStorages(
 
   /** Boot-time only, before the tick loop starts, and inside a transaction: a container's slots are lazy. */
   fun load(chestStructureIds: Collection<Long>) {
-    rows.findAllById(chestStructureIds).forEach { row ->
-      row.storage?.let { contentsByStructureId[row.id] = it.toLiveInventory(itemStats) }
-    }
+    take(read(chestStructureIds))
 
     LOG.info { "Loaded the contents of ${contentsByStructureId.size} chest(s)" }
+  }
+
+  /** Off the tick and inside a transaction, as [load]. [take] the result on the tick. */
+  fun read(chestStructureIds: Collection<Long>): Map<Long, Inventory> {
+    return rows.findAllById(chestStructureIds)
+      .mapNotNull { row -> row.storage?.let { row.id to it.toLiveInventory(itemStats) } }
+      .toMap()
+  }
+
+  fun take(contents: Map<Long, Inventory>) {
+    contentsByStructureId.putAll(contents)
   }
 
   /** Forgets the contents of a chest that stands on in another node's world. They are saved with its container. */
