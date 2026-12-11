@@ -14,7 +14,7 @@ object HandoverCheck {
   /** Empty when every field of [type], and all they hold, can be carried. Otherwise one line per obstacle. */
   fun problemsOf(type: Class<*>): List<String> {
     val problems = ArrayList<String>()
-    checkStruct(type, type.simpleName, HashSet(), problems)
+    checkFields(type, type.simpleName, hashSetOf(type), problems)
 
     return problems
   }
@@ -54,17 +54,30 @@ object HandoverCheck {
   private fun checkStruct(type: Class<*>, path: String, seen: MutableSet<Class<*>>, problems: MutableList<String>) {
     // Seen before: either checked already, or being checked further up, where its problems are reported.
     if (!seen.add(type) || CodecTypes.singletonOf(type) != null) return
+    // Decided: a value of this class keeps its entity at home, which is no obstacle for the others.
+    if (CodecTypes.markToStayOf(type) != null) return
 
     if (type.isInterface || Modifier.isAbstract(type.modifiers)) {
-      if (!type.isSealed) {
+      val travelling = travellingImplementationsOf(type)
+      if (travelling == null) {
         problems.add("$path: ${type.name} is open, so what it holds cannot be known")
         return
       }
-      type.permittedSubclasses.forEach { checkStruct(it, "$path as ${it.simpleName}", seen, problems) }
+      travelling.forEach { checkStruct(it, "$path as ${it.simpleName}", seen, problems) }
       return
     }
 
+    checkFields(type, path, seen, problems)
+  }
+
+  private fun checkFields(type: Class<*>, path: String, seen: MutableSet<Class<*>>, problems: MutableList<String>) {
     CodecTypes.fieldsOf(type).forEach { check(it.genericType, "$path.${it.name}", seen, problems) }
+  }
+
+  private fun travellingImplementationsOf(type: Class<*>): List<Class<*>>? {
+    if (type.isSealed) return type.permittedSubclasses.toList()
+
+    return type.getAnnotation(HandedOverAs::class.java)?.implementations?.map { it.java }
   }
 
   private fun isCollection(type: Class<*>): Boolean {
