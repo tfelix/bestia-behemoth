@@ -50,11 +50,11 @@ class SingletonLeasesTest {
       return null
     }
 
-    override fun insert(nodeId: Int, publicEndpoint: String): Boolean {
+    override fun insert(nodeId: Int, endpoints: NodeEndpoints): Boolean {
       return true
     }
 
-    override fun takeOver(seen: ClusterNodeStore.NodeRow, publicEndpoint: String): Boolean {
+    override fun takeOver(seen: ClusterNodeStore.NodeRow, endpoints: NodeEndpoints): Boolean {
       return true
     }
 
@@ -63,6 +63,10 @@ class SingletonLeasesTest {
     }
 
     override fun markStopped(nodeId: Int, incarnation: Long) = Unit
+
+    override fun running(): List<ClusterNodeStore.RunningNode> {
+      return emptyList()
+    }
   }
 
   @Test

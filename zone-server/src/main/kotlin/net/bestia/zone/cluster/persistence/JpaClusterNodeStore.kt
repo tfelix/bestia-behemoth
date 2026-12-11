@@ -2,6 +2,8 @@ package net.bestia.zone.cluster.persistence
 
 import net.bestia.zone.cluster.ClusterNodeStore
 import net.bestia.zone.cluster.ClusterNodeStore.NodeRow
+import net.bestia.zone.cluster.ClusterNodeStore.RunningNode
+import net.bestia.zone.cluster.NodeEndpoints
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.stereotype.Component
 import org.springframework.transaction.support.TransactionTemplate
@@ -20,11 +22,13 @@ class JpaClusterNodeStore(
     }
   }
 
-  override fun insert(nodeId: Int, publicEndpoint: String): Boolean {
+  override fun insert(nodeId: Int, endpoints: NodeEndpoints): Boolean {
     return try {
       transaction.execute {
         if (repository.existsById(nodeId)) return@execute false
-        repository.saveAndFlush(ClusterNode(nodeId, incarnation = 1, beat = 0, stopped = false, publicEndpoint))
+        repository.saveAndFlush(
+          ClusterNode(nodeId, incarnation = 1, beat = 0, stopped = false, endpoints.public, endpoints.link)
+        )
         true
       } ?: false
     } catch (_: DataIntegrityViolationException) {
@@ -33,9 +37,11 @@ class JpaClusterNodeStore(
     }
   }
 
-  override fun takeOver(seen: NodeRow, publicEndpoint: String): Boolean {
+  override fun takeOver(seen: NodeRow, endpoints: NodeEndpoints): Boolean {
     val changed = transaction.execute {
-      repository.takeOver(seen.nodeId, seen.incarnation, seen.beat, seen.stopped, publicEndpoint, Instant.now())
+      repository.takeOver(
+        seen.nodeId, seen.incarnation, seen.beat, seen.stopped, endpoints.public, endpoints.link, Instant.now()
+      )
     }
     return changed == 1
   }
@@ -46,5 +52,11 @@ class JpaClusterNodeStore(
 
   override fun markStopped(nodeId: Int, incarnation: Long) {
     transaction.execute { repository.markStopped(nodeId, incarnation) }
+  }
+
+  override fun running(): List<RunningNode> {
+    return transaction.execute {
+      repository.findByStoppedFalse().map { RunningNode(it.nodeId, it.incarnation, it.linkEndpoint) }
+    } ?: emptyList()
   }
 }
