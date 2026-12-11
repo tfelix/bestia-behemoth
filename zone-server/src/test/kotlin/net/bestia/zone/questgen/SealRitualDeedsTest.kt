@@ -1,5 +1,6 @@
 package net.bestia.zone.questgen
 
+import net.bestia.zone.entity.observe.Deeds
 import io.mockk.mockk
 import io.mockk.verify
 import net.bestia.zone.ecs.core.testWorld
@@ -15,7 +16,7 @@ class SealRitualDeedsTest {
 
   private val observer = mockk<DeedObserver>(relaxed = true)
   private val seals = CrackingSealWatch { mapOf(WYRM to Vec3L(1_000, 1_000, 5)) }
-  private val deeds = SealRitualDeeds(seals, listOf(observer))
+  private val deeds = SealRitualDeeds(seals, Deeds(listOf(observer)))
   private val world = testWorld()
 
   @Test

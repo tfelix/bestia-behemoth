@@ -1,5 +1,6 @@
 package net.bestia.zone.faction.temple
 
+import net.bestia.zone.entity.observe.Deeds
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -49,7 +50,7 @@ class PriestScriptTest {
     every { capOf(any()) } returns 2
     every { hire(any(), any(), any()) } returns null
   }
-  private val script = PriestScript(temples, sites, siege, bindings, guards, statusEffects, coins, config, listOf(deeds), out)
+  private val script = PriestScript(temples, sites, siege, bindings, guards, statusEffects, coins, config, Deeds(listOf(deeds)), out)
 
   private val priest = world.createEntity { id ->
     add(id, Position.fromVec3(HERE))

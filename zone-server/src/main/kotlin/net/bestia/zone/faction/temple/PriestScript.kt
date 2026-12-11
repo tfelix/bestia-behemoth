@@ -8,7 +8,7 @@ import net.bestia.zone.economy.CoinPayments
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.entity.GameMetrics.CoinSource
 import net.bestia.zone.entity.observe.DeedFact
-import net.bestia.zone.entity.observe.DeedObserver
+import net.bestia.zone.entity.observe.Deeds
 import net.bestia.zone.entity.observe.WorldTarget
 import net.bestia.zone.faction.FactionConfig
 import net.bestia.zone.identity.ecs.Account
@@ -37,7 +37,7 @@ class PriestScript(
   private val statusEffects: StatusEffectService,
   private val coins: CoinPayments,
   private val config: FactionConfig,
-  private val deedObservers: List<DeedObserver>,
+  private val deeds: Deeds,
   private val out: OutMessageProcessor,
 ) : EntityScript {
 
@@ -50,7 +50,7 @@ class PriestScript(
     if (!isInTalkingRange(world, actorId, entityId)) {
       return OpError.TALK_OUT_OF_RANGE
     }
-    deedObservers.forEach { it.onDeed(world, DeedFact(actorId, DeedFact.Deed.TALKED_TO, WorldTarget.temple(priest.siteStructureId))) }
+    deeds.report(world, DeedFact(actorId, DeedFact.Deed.TALKED_TO, WorldTarget.temple(priest.siteStructureId)))
 
     val temple = temples.of(priest.siteStructureId) ?: return null
     if (world.get(actorId, FactionMembership::class)?.faction != temple.faction) {

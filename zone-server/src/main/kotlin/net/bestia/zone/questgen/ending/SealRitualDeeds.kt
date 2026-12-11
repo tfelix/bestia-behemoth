@@ -3,7 +3,7 @@ package net.bestia.zone.questgen.ending
 import net.bestia.zone.casting.ritual.RitualObserver
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.entity.observe.DeedFact
-import net.bestia.zone.entity.observe.DeedObserver
+import net.bestia.zone.entity.observe.Deeds
 import net.bestia.zone.entity.observe.WorldTarget
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.questgen.seed.CrackingSealWatch
@@ -18,14 +18,14 @@ import kotlin.math.hypot
 @Component
 class SealRitualDeeds(
   private val seals: CrackingSealWatch,
-  private val deedObservers: List<DeedObserver> = emptyList(),
+  private val deeds: Deeds = Deeds.NONE,
 ) : RitualObserver {
 
   override fun onRitualCompleted(world: World, at: Vec3L, participants: List<EntityId>) {
     val bound = seals.crackingNow().filterValues { hypot((it.x - at.x).toDouble(), (it.y - at.y).toDouble()) <= REACH_METRES }.keys
     for (monster in bound) {
       participants.forEach { id ->
-        deedObservers.forEach { it.onDeed(world, DeedFact(id, DeedFact.Deed.EXAMINED, WorldTarget.seal(monster))) }
+        deeds.report(world, DeedFact(id, DeedFact.Deed.EXAMINED, WorldTarget.seal(monster)))
       }
     }
   }

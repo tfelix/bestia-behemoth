@@ -19,7 +19,7 @@ import net.bestia.zone.entity.StaticEntityKind
 import net.bestia.zone.entity.ecs.PropPose
 import net.bestia.zone.entity.ecs.WorldObjectIdentity
 import net.bestia.zone.entity.observe.DeedFact
-import net.bestia.zone.entity.observe.DeedObserver
+import net.bestia.zone.entity.observe.Deeds
 import net.bestia.zone.entity.observe.WorldTarget
 import net.bestia.zone.fact.FactRef
 import net.bestia.zone.fact.FactService
@@ -61,7 +61,7 @@ class ReadableFixtures(
   private val texts: WorldTexts,
   private val graveLeads: GraveLeads,
   private val heirloomFinds: HeirloomFinds,
-  private val deedObservers: List<DeedObserver> = emptyList(),
+  private val deeds: Deeds = Deeds.NONE,
 ) {
 
   fun read(world: World, actorId: EntityId, propId: EntityId, kind: FixtureKind): OpError? {
@@ -88,7 +88,7 @@ class ReadableFixtures(
       remains,
     )
     targets.forEach { target ->
-      deedObservers.forEach { it.onDeed(world, DeedFact(actorId, DeedFact.Deed.EXAMINED, target)) }
+      deeds.report(world, DeedFact(actorId, DeedFact.Deed.EXAMINED, target))
     }
     remains?.let { heirloomFinds.search(world, actorId, it) }
     return null

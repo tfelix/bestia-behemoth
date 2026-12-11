@@ -1,5 +1,6 @@
 package net.bestia.zone.pantheon
 
+import net.bestia.zone.entity.observe.Deeds
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -50,7 +51,7 @@ class IdolPrayerInteractionTest {
     every { cultOfSanctuaryAt(AT_SANCTUARY) } returns CULT
   }
 
-  private val prayer = IdolPrayerInteraction(towns, patrons, blessings, masters, out, furnishings, listOf(deedObserver))
+  private val prayer = IdolPrayerInteraction(towns, patrons, blessings, masters, out, furnishings, Deeds(listOf(deedObserver)))
 
   @Test
   fun `in a town's temple the town's god answers, as its priest would`() {
