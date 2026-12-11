@@ -15,7 +15,7 @@ import java.util.concurrent.atomic.AtomicInteger
  * simulates the whole world. [gateway] joins the database as it is and owns no ground. Both register as nodes,
  * so each has its own id, start number and leases.
  */
-class TwoNodes : AutoCloseable {
+class TwoNodes(gatewayProperties: List<String> = emptyList()) : AutoCloseable {
 
   private val hub = InMemoryLinkHub()
 
@@ -29,6 +29,7 @@ class TwoNodes : AutoCloseable {
     "spring.jpa.hibernate.ddl-auto=none",
     "zone.cluster.simulates-world=false",
     "test.scenario-data=false",
+    *gatewayProperties.toTypedArray(),
   )
 
   private fun start(nodeId: Int, vararg properties: String): ZoneNode {
