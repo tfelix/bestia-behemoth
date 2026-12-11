@@ -3,7 +3,8 @@ extends Node
 ## Plays the whole intro without a player and quits with exit code 0 or 1: the part of the intro that the xunit
 ## tests cannot reach, because it is GDScript running in the engine. Started by `--intro --smoke`;
 ## `--shot=<file.png>` also saves what the screen shows once the world has loaded, `<file>-overview.png` from above the
-## whole map, `<file>-house.png` with the chest open, `<file>-doerthe.png` as Dörthe greets the player,
+## whole map, `<file>-house.png` with the chest open, `<file>-gate.png` at the wall across the way out of the home,
+## `<file>-doerthe.png` as Dörthe greets the player, `<file>-gate-open.png` on the same spot once the wall is gone,
 ## `<file>-edge.png` at the foot of the cliff, `<file>-forest.png` by a felled tree, `<file>-doom.png` under the
 ## broken sky, `<file>-note.png` with Dörthe's note, `<file>-arena.png` in the arena's storm, `<file>-herald.png`
 ## as the Herald speaks, `<file>-asked.png` once the player has asked him for Dörthe, `<file>-fight.png` in the fight
@@ -107,11 +108,14 @@ func _run() -> void:
 	await _walk_to(_BY_DOERTHE, _BY_DOERTHE)
 	# Before Dörthe asks for wood the walk stops at the way out, without stepping past it and back.
 	await _walk_to(_PAST_THE_HOME_EXIT, _AT_THE_HOME_EXIT)
+	await _save_shot(shot.get_basename() + "-gate.png" if not shot.is_empty() else "")
 	await _walk_to(_BY_DOERTHE, _BY_DOERTHE)
 	await _talk_to_doerthe(shot.get_basename() + "-doerthe.png" if not shot.is_empty() else "")
 	await _walk_to(_OPEN_TILE, _OPEN_TILE)
 	await _walk_to(_CLIFF_TILE, _CLIFF_FOOT_TILE, _CLIFF_FOOT_STRAY)
 	await _save_shot(shot.get_basename() + "-edge.png" if not shot.is_empty() else "")
+	await _walk_to(_AT_THE_HOME_EXIT, _AT_THE_HOME_EXIT)
+	await _save_shot(shot.get_basename() + "-gate-open.png" if not shot.is_empty() else "")
 	await _walk_to(_PAST_THE_HOME_EXIT, _PAST_THE_HOME_EXIT)
 	await _chop_firewood(shot.get_basename() + "-forest.png" if not shot.is_empty() else "")
 	await _walk_to(_ON_THE_PATH, _ON_THE_PATH)
