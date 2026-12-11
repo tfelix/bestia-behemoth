@@ -6,6 +6,8 @@ import java.time.Duration
 
 /**
  * @property nodeRegistration off only where several zones of one node id share a database on purpose: the tests.
+ * @property simulatesWorld false for a node that owns no ground: it serves connections and simulates nothing.
+ *   Stands in until cells are handed out between nodes.
  * @property publicEndpoint `host:port` a game client reaches this node's socket at.
  * @property heartbeatInterval how often the node says it is alive.
  * @property takeoverObservation how long a starting node watches a row a crash left behind, before it takes
@@ -19,6 +21,7 @@ import java.time.Duration
 @ConfigurationProperties(prefix = "zone.cluster")
 data class ClusterConfig(
   val nodeRegistration: Boolean = true,
+  val simulatesWorld: Boolean = true,
   val publicEndpoint: String = "localhost:8090",
   val heartbeatInterval: Duration = Duration.ofSeconds(2),
   val takeoverObservation: Duration = Duration.ofSeconds(6),
