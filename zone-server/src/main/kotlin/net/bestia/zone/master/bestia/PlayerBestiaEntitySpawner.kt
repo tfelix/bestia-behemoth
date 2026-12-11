@@ -1,5 +1,6 @@
 package net.bestia.zone.master.bestia
 
+import net.bestia.zone.cluster.OwnedCells
 import net.bestia.zone.cluster.WorldCells
 import net.bestia.zone.geometry.CellSet
 import net.bestia.zone.movement.ecs.Facing
@@ -76,6 +77,7 @@ class PlayerBestiaEntitySpawner(
   private val itemStats: ItemStatCatalog,
   private val stationWorkers: StationWorkers,
   private val worldCells: WorldCells,
+  private val ownedCells: OwnedCells,
 ) {
 
   /**
@@ -161,12 +163,15 @@ class PlayerBestiaEntitySpawner(
    * Spawns each of [bestias] that is not in [world]. A bestia stays in the world when its owner leaves, and the
    * boot brings every one back after a restart; this catches one the boot could not. Checked in the same world
    * scope that spawns, so a bestia still in the world is never doubled.
+   *
+   * Only a bestia that stands in a cell of this node: "not in this world" says nothing about one that stands
+   * elsewhere. It lives on the node of its cell, and spawning it here would make it twice.
    */
   fun respawnMissing(world: World, masterId: Long, bestias: List<LoadedBestia>) {
     val inWorld = OwnedBestia.ownedBy(world, masterId).mapTo(HashSet()) { it.playerBestiaId }
 
     for (bestia in bestias) {
-      if (bestia.row.id in inWorld) {
+      if (bestia.row.id in inWorld || !ownedCells.owns(bestia.row.position)) {
         continue
       }
 
