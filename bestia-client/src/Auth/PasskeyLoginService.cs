@@ -30,6 +30,12 @@ namespace BestiaBehemothClient.Auth
     [Signal]
     public delegate void LoginSucceededEventHandler(string token);
 
+    /// <summary>
+    /// Where the login server sent this account with the last token: <c>host:port</c>, or empty for the
+    /// configured zone address.
+    /// </summary>
+    public string ZoneEndpoint { get; private set; } = "";
+
     [Signal]
     public delegate void LoginFailedEventHandler(string reason);
 
@@ -294,6 +300,7 @@ namespace BestiaBehemothClient.Auth
     private void Accept(AuthApiClient.Tokens tokens)
     {
       RefreshTokenStore.Save(tokens.RefreshToken);
+      ZoneEndpoint = tokens.ZoneEndpoint;
 
       Emit(SignalName.LoginSucceeded, tokens.Token);
     }

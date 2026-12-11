@@ -404,6 +404,13 @@ var intro_connector: RefCounted = null
 # routes to the main menu instead of the "connection lost" screen.
 var _intentional_disconnect: bool = false
 
+# A socket that drops in the world is reopened without asking: the node may have restarted, or the login server
+# may send this account to another node now.
+const _MAX_RECONNECT_ATTEMPTS := 5
+const _RECONNECT_WAIT_SEC := 2.0
+var _reconnecting: bool = false
+var _reconnect_attempts: int = 0
+
 const _REBIRTH_SCENE := "res://Menu/Rebirth/Rebirth.tscn"
 
 # Set once the final sequence started, so the world end's disconnect leaves the player on it instead of the
@@ -491,6 +498,11 @@ func disconnect_to_main_menu() -> void:
 ## Shared tail of every login method. The zone only ever sees a signed JWT, so how it was obtained -
 ## passkey, later a wallet signature - stops mattering here.
 func _accept_login_token(token: String) -> void:
+	if _reconnecting:
+		_login_token = token
+		_connect_to_zone()
+		return
+
 	_login_token = token
 
 	# We have a valid JWT now. Go to master select (blocked until the zone confirms auth) and connect.
@@ -499,11 +511,16 @@ func _accept_login_token(token: String) -> void:
 	# no figure. Taken down again in the AuthenticationSuccess branch that unblocks the transition.
 	SceneManager.show_loading("Signing in...")
 
+	_connect_to_zone()
+
+
+func _connect_to_zone() -> void:
 	# Applied here rather than left to BnetSocket's own exported defaults, so the socket and the two
 	# HTTP endpoints are all named by one settings file instead of one of the three needing a rebuild.
 	var settings := SettingsManager.get_instance()
-	_socket.ServerName = settings.game_server_host
-	_socket.Port = settings.game_server_port
+	var endpoint := ZoneEndpoint.parse(_passkey_login.ZoneEndpoint, settings.game_server_host, settings.game_server_port)
+	_socket.ServerName = endpoint.host
+	_socket.Port = endpoint.port
 	_socket.NetLogMode = settings.net_log_mode
 	_socket.NetLogFilter = settings.net_log_filter
 	_socket.ConnectToServer()
@@ -576,14 +593,23 @@ func _on_passkey_login_succeeded(token: String) -> void:
 
 func _on_passkey_login_failed(reason: String) -> void:
 	printerr("ConnectionManager: passkey login failed: ", reason)
+	if _reconnecting:
+		# The login server may be restarting too.
+		_reconnect_or_give_up()
+		return
 	passkey_login_failed.emit(reason)
 
 
 func _on_passkey_resume_unavailable() -> void:
+	if _reconnecting:
+		_give_up_reconnect()
+		return
 	session_resume_unavailable.emit()
 
 
 func _on_passkey_world_rebirth() -> void:
+	_reconnecting = false
+	_reconnect_attempts = 0
 	world_rebirth_underway.emit()
 	goto_rebirth()
 
@@ -593,6 +619,36 @@ func goto_rebirth() -> void:
 	if get_tree().current_scene != null and get_tree().current_scene.scene_file_path == _REBIRTH_SCENE:
 		return
 	SceneManager.goto_scene(_REBIRTH_SCENE)
+
+
+## True for a socket that dropped in the world without the zone naming a reason. A named reason (a kick, a
+## second login, an old client) is the zone's decision and is not argued with.
+func _should_reconnect(was_in_world: bool) -> bool:
+	if _socket.LastDisconnectReason != "" or selected_master_info == null:
+		return false
+	return (was_in_world or _reconnecting) and has_stored_session()
+
+
+func _reconnect_or_give_up() -> void:
+	if _reconnect_attempts >= _MAX_RECONNECT_ATTEMPTS:
+		_give_up_reconnect()
+		return
+
+	_reconnecting = true
+	_reconnect_attempts += 1
+	SceneManager.show_loading("Connection lost. Reconnecting (%d/%d)..." % [_reconnect_attempts, _MAX_RECONNECT_ATTEMPTS])
+	await get_tree().create_timer(_RECONNECT_WAIT_SEC * _reconnect_attempts).timeout
+
+	# A new token: the old one is spent, and the login server names the node to go to now.
+	if _reconnecting:
+		_passkey_login.TryResume(SettingsManager.get_instance().login_server_url)
+
+
+func _give_up_reconnect() -> void:
+	_reconnecting = false
+	_reconnect_attempts = 0
+	SceneManager.hide_loading(false)
+	_goto_connection_lost(ConnectionError.ZONE_CONNECTION_LOST)
 
 
 ## Back to the main menu, where a popup says why; it waits for the menu to be revealed.
@@ -2032,6 +2088,11 @@ func _on_bnet_socket_message_received(message: Object) -> void:
 		_http_ticket = message.HttpTicket
 		# The zone closes a connection that is silent for 30 s, so an idle player must still ping.
 		_ping_timer.start()
+		if _reconnecting:
+			# Back into the world as the same master; the scene is loaded anew, as after a master select.
+			_reconnecting = false
+			_enter_world(selected_master_info, _GAME_SCENE)
+			return
 		SceneManager.unblock_transition()
 		SceneManager.hide_loading()
 		if not _in_intro:
@@ -2053,6 +2114,8 @@ func _on_bnet_socket_message_received(message: Object) -> void:
 		entity_received.emit(message)
 	elif message is SelfSMSG:
 		account_id = message.AccountId
+		# In the world again: the next drop gets its full number of attempts.
+		_reconnect_attempts = 0
 		self_received.emit(message)
 	elif message is OwnedBestiasSMSG:
 		owned_bestias_received.emit(message)
@@ -2273,6 +2336,7 @@ func current_master_key() -> String:
 func _on_bnet_socket_connection_status_changed(status: int) -> void:
 	if status == 0:
 		# connection was closed, perform cleanup and inform the user.
+		var was_in_world := _connection_state == ConnectionState.CONNECTED_AUTHED and not _in_intro
 		_connection_state = ConnectionState.DISCONNECTED
 		_in_intro = false
 		_ping_timer.stop()
@@ -2290,7 +2354,11 @@ func _on_bnet_socket_connection_status_changed(status: int) -> void:
 		if _intentional_disconnect:
 			# Player-initiated logout: go home quietly instead of showing "connection lost".
 			_intentional_disconnect = false
+			_reconnecting = false
+			_reconnect_attempts = 0
 			SceneManager.goto_scene("res://Menu/Main/Main.tscn")
+		elif _should_reconnect(was_in_world):
+			_reconnect_or_give_up()
 		elif _socket.LastDisconnectReason == "PROTOCOL_MISMATCH":
 			_goto_connection_lost(ConnectionError.PROTOCOL_MISMATCH)
 		elif _socket.LastDisconnectReason == "WORLD_ENDED" and _world_end_seen:
@@ -2300,6 +2368,8 @@ func _on_bnet_socket_connection_status_changed(status: int) -> void:
 			# The zone is restarting into a new world, or still loading one.
 			goto_rebirth()
 		else:
+			_reconnecting = false
+			_reconnect_attempts = 0
 			_goto_connection_lost(ConnectionError.ZONE_CONNECTION_LOST)
 	elif status == 1:
 		if _connection_state == ConnectionState.DISCONNECTED:
