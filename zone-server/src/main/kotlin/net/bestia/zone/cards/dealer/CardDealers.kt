@@ -3,10 +3,13 @@ package net.bestia.zone.cards.dealer
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.bestia.BestiaCatalogue
 import net.bestia.zone.cards.CardsConfig
+import net.bestia.zone.cluster.CellLoader
 import net.bestia.zone.cluster.WorldCells
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.entity.ecs.Dead
 import net.bestia.zone.geometry.CellSet
+import net.bestia.zone.geometry.CellStore
+import net.bestia.zone.persistence.Rehydration
 import net.bestia.zone.script.ecs.ScriptComponent
 import net.bestia.zone.spawn.BestiaEntitySpawner
 import net.bestia.zone.util.EntityId
@@ -29,18 +32,33 @@ class CardDealers(
   private val config: CardsConfig,
   private val cells: WorldCells,
   private val clock: Clock = Clock.systemUTC(),
-) {
+) : CellLoader, CellStore {
 
   /** Who stands at one stand now, or when a fallen one comes back. */
   private class Post(val stand: CardDealerTowns.Stand, var entityId: EntityId?, var backAt: Instant? = null)
 
   private val posts = ArrayList<Post>()
 
-  /** Raises the dealers who stand [within] the cells this node owns. */
+  /** Boot only: raises the dealers who stand [within] the cells this node owns. */
   fun raiseAll(world: World, within: CellSet) {
     posts.clear()
-    towns.stands().filter { cells.of(it.at) in within }.forEach { posts.add(Post(it, spawn(world, it))) }
-    LOG.info { "Raised card dealers in settlements ${posts.map { it.stand.settlementIndex }}" }
+    read(within).into(world)
+  }
+
+  /** The stands come from the world, not the database: nothing is read ahead. */
+  override fun read(cells: CellSet): Rehydration {
+    return Rehydration { world -> raise(world, cells) }
+  }
+
+  /** The dealers left with the cell. They have not fallen, so [watch] must not call them back. */
+  override fun unload(cells: CellSet) {
+    posts.removeIf { this.cells.of(it.stand.at) in cells }
+  }
+
+  private fun raise(world: World, within: CellSet) {
+    val raised = towns.stands().filter { cells.of(it.at) in within }.map { Post(it, spawn(world, it)) }
+    posts.addAll(raised)
+    LOG.info { "Raised card dealers in settlements ${raised.map { it.stand.settlementIndex }}" }
   }
 
   /** Marks who fell, and calls back those whose time is up. */
