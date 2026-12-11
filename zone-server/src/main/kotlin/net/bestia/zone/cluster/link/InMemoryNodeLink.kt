@@ -14,6 +14,7 @@ class InMemoryNodeLink(
 ) : NodeLink {
 
   init {
+    LinkWire.warmUp()
     hub.join(self.nodeId, this)
   }
 
@@ -50,7 +51,7 @@ class InMemoryNodeLink(
       return false
     }
 
-    val bytes = LinkFrameCodec.encode(frame)
+    val bytes = LinkWire.encode(frame)
     traffic.sent(to, stream, bytes.size)
     target.accept(self.peer(), stream, bytes)
     return true
@@ -58,6 +59,6 @@ class InMemoryNodeLink(
 
   private fun accept(from: LinkPeer, stream: LinkStream, bytes: ByteArray) {
     traffic.received(from.nodeId, stream, bytes.size)
-    dispatch.received(from, LinkFrameCodec.decode(bytes)) { answer -> deliver(from.nodeId, stream, answer) }
+    dispatch.received(from, LinkWire.frameOf(bytes)) { answer -> deliver(from.nodeId, stream, answer) }
   }
 }
