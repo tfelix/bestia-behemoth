@@ -7,7 +7,8 @@ import net.bestia.zone.message.SMSG
 import net.bestia.zone.message.AccountTaskExecutor
 import net.bestia.zone.message.StateBatchSMSG
 import net.bestia.zone.message.InMessageProcessor
-import net.bestia.zone.message.ConnectionTerminator
+import net.bestia.zone.message.ClientSockets
+import net.bestia.bnet.proto.EnvelopeProto.Envelope
 import net.bestia.zone.message.OutMessageHandler
 import net.bestia.zone.util.AccountId
 import org.springframework.context.ApplicationEventPublisher
@@ -34,7 +35,7 @@ class GameClientMockFactory(
    */
   @Component
   @Profile("no-socket")
-  class MockConnectionAdapter : OutMessageHandler, ConnectionTerminator {
+  class MockConnectionAdapter : ClientSockets {
 
     /**
      * Concurrent throughout, because the real send path is: `ZoneEngine` hands each tick's component updates
@@ -58,6 +59,16 @@ class GameClientMockFactory(
       disconnectReasons[accountId] = reason
 
       return accountId in createdClientBuffer
+    }
+
+    /** What another node sent for an account connected here, as the envelopes a real client would read. */
+    val relayed: MutableMap<AccountId, MutableList<Envelope>> = ConcurrentHashMap()
+
+    override fun writeEncoded(accountIds: Collection<Long>, envelope: ByteArray, skipBusy: Boolean): Int {
+      val parsed = Envelope.parseFrom(envelope)
+      accountIds.forEach { relayed.computeIfAbsent(it) { CopyOnWriteArrayList() } += parsed }
+
+      return accountIds.size
     }
 
     override fun sendMessage(playerId: Long, outMessage: SMSG) {
