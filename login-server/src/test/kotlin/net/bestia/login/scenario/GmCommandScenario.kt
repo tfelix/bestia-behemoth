@@ -102,6 +102,16 @@ class GmCommandScenario : BasePasskeyScenario() {
   }
 
   @Test
+  fun `a GM holds the bug report authority and a player does not`() {
+    val gm = signedIn(Role.GM)
+    val player = signedIn(Role.USER)
+
+    assertEquals(Outcome.DONE, send(gm, LoginCommand.Holds("BUG_REPORTS")))
+    assertEquals(Outcome.NOT_ALLOWED, send(player, LoginCommand.Holds("BUG_REPORTS")))
+    assertEquals(Outcome.INVALID, send(gm, LoginCommand.Holds("NO_SUCH_AUTHORITY")))
+  }
+
+  @Test
   fun `a GM is told when the account does not exist`() {
     val gm = signedIn(Role.GM)
 
