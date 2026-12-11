@@ -23,6 +23,7 @@ class ScheduledJobRulesTest {
 
   /** Jobs every node runs for itself, each with what keeps them apart. */
   private val perNode = mapOf(
+    "cluster/relay/HeldClients.kt#endHolds" to "it ends the holds of clients connected to this node",
     "cluster/relay/RelayingClientInbound.kt#tellOwedDisconnects" to "it tells other nodes about connections that ended on this node",
     "companion/PresenceHeartbeat.kt#beat" to "it registers the accounts connected to this node",
     "doomsday/withering/CorruptionLayerSource.kt#announceChanges" to "it marks this node's ground overlay dirty",

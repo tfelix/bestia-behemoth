@@ -9,6 +9,7 @@ import java.time.Duration
  * @property simulatesWorld false for a node that owns no ground: it serves connections and simulates nothing.
  *   Stands in until cells are handed out between nodes.
  * @property publicEndpoint `host:port` a game client reaches this node's socket at.
+ * @property holdTime how long a client whose sim node is away is kept waiting before its connection is closed.
  * @property heartbeatInterval how often the node says it is alive.
  * @property takeoverObservation how long a starting node watches a row a crash left behind, before it takes
  *   the node id. Several heartbeats long, so a live node is sure to be seen.
@@ -23,6 +24,7 @@ data class ClusterConfig(
   val nodeRegistration: Boolean = true,
   val simulatesWorld: Boolean = true,
   val publicEndpoint: String = "localhost:8090",
+  val holdTime: Duration = Duration.ofMinutes(3),
   val heartbeatInterval: Duration = Duration.ofSeconds(2),
   val takeoverObservation: Duration = Duration.ofSeconds(6),
   val leaseLength: Duration = Duration.ofSeconds(20),

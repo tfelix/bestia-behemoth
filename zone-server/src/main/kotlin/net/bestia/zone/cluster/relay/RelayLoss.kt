@@ -3,20 +3,19 @@ package net.bestia.zone.cluster.relay
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.cluster.link.LinkStream
 import net.bestia.zone.cluster.link.LinkWatcher
-import net.bestia.zone.message.ClientSockets
 import net.bestia.zone.session.LocalClientInbound
 import org.springframework.stereotype.Component
 
 /**
- * Ends what a lost peer leaves behind. A gateway that is gone can bring no goodbye for its players, and a sim
- * node that is gone can serve none of the clients connected here.
+ * Deals with what a lost peer leaves behind. A gateway that is gone can bring no goodbye for its players, so
+ * their sessions end. The clients of a sim node that is gone are held until it is back.
  */
 @Component
 class RelayLoss(
   private val remote: RemoteSessions,
   private val routes: GatewayRoutes,
   private val local: LocalClientInbound,
-  private val sockets: ClientSockets,
+  private val held: HeldClients,
 ) : LinkWatcher {
 
   override fun peerLost(nodeId: Int, stream: LinkStream) {
@@ -30,12 +29,11 @@ class RelayLoss(
 
     val clients = routes.accountsOn(nodeId)
     for (accountId in clients) {
-      routes.drop(accountId)
-      sockets.disconnect(accountId, RelayingClientInbound.UNREACHABLE)
+      held.hold(accountId, nodeId)
     }
 
     if (players.isNotEmpty() || clients.isNotEmpty()) {
-      LOG.warn { "Node $nodeId is gone: ended ${players.size} sessions it was the gateway of and ${clients.size} connections it played for" }
+      LOG.warn { "Node $nodeId is gone: ended ${players.size} sessions it was the gateway of, holding ${clients.size} connections it played for" }
     }
   }
 

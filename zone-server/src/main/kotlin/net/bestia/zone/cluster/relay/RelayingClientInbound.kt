@@ -31,6 +31,7 @@ class RelayingClientInbound(
   private val link: NodeLink,
   private val sockets: ClientSockets,
   private val tickets: HttpTicketService,
+  private val held: HeldClients,
 ) : ClientInbound {
 
   /** Disconnects a sim node was not told yet, as `simNodeId to accountId`. It would keep the player in its world. */
@@ -39,6 +40,7 @@ class RelayingClientInbound(
   override fun connected(accountId: AccountId, authorities: Set<Authority>) {
     // Left over when this node closed a connection that was gone already.
     routes.wasDropped(accountId)
+    held.forget(accountId)
 
     val simNode = simNodes.forNewSession()
 
@@ -71,6 +73,11 @@ class RelayingClientInbound(
   }
 
   override fun received(accountId: AccountId, envelope: Envelope) {
+    // Nothing takes input while the world stands still for this client.
+    if (held.isHeld(accountId)) {
+      return
+    }
+
     val simNode = routes.simNodeOf(accountId)
     if (simNode == null) {
       local.received(accountId, envelope)
@@ -79,17 +86,17 @@ class RelayingClientInbound(
 
     val message = RelayMessage.FromClient(accountId, envelope.toByteArray())
     if (!link.send(simNode, LinkTopic.CLIENT_IN, RelayCodec.encode(message))) {
-      // A message lost in the middle leaves the client out of step, so the connection ends, as on any error.
-      LOG.warn { "Node $simNode did not take a message of account $accountId; closing its connection" }
+      // A message lost in the middle leaves the client out of step, so its session there must end.
+      LOG.warn { "Node $simNode did not take a message of account $accountId; holding its connection" }
       owed += simNode to accountId
-      refuse(accountId)
+      held.hold(accountId, simNode)
     }
   }
 
   override fun disconnected(accountId: AccountId) {
     if (routes.wasDropped(accountId)) return
 
-    val simNode = routes.forget(accountId)
+    val simNode = routes.forget(accountId) ?: held.forget(accountId)
     if (simNode == null) {
       // A socket this node closed because the account now plays through another node must not end that session.
       if (remote.gatewayOf(accountId) == null) local.disconnected(accountId)
