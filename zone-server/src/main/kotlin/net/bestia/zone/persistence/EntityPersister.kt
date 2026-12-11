@@ -57,8 +57,11 @@ interface EntityPersister {
   /** Snapshots the entity into a serializable record. Called with the world to itself; return null to skip. */
   fun snapshot(world: World, id: EntityId): EntitySnapshot?
 
-  /** Persists a batch of snapshots produced by this persister. Runs off the tick thread. */
-  fun persist(snapshots: List<EntitySnapshot>)
+  /**
+   * Persists a batch of snapshots produced by this persister. Runs off the tick thread. A snapshot whose
+   * epoch in [epochs] is below the one stored is left out: another node owns that entity now.
+   */
+  fun persist(snapshots: List<EntitySnapshot>, epochs: SnapshotEpochs = SnapshotEpochs.NONE)
 
   /** Rehydrates the persisted entities of this kind that were saved in [cells] into [world]. */
   fun load(world: World, cells: CellSet)

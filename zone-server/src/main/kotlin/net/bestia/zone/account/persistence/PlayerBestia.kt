@@ -135,6 +135,11 @@ class PlayerBestia(
   @ColumnDefault("0")
   var persistedAtEpochMs: Long = 0
 
+  /** The `EntityEpoch` of the save that wrote this row last, see `net.bestia.zone.persistence.EntityEpoch`. */
+  @Column(name = "handover_epoch", nullable = false)
+  @ColumnDefault("0")
+  var handoverEpoch: Long = 0
+
   /**
    * The ECS [net.bestia.zone.util.EntityId] this bestia occupies whenever it is in the world, the same across
    * every spawn like [Master.entityId], which is what lets its stored status effects find it again. Taken at

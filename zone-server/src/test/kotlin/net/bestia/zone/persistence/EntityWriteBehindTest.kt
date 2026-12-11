@@ -35,6 +35,7 @@ class EntityWriteBehindTest {
   }
 
   private val written = mutableListOf<List<EntitySnapshot>>()
+  private val writtenEpochs = mutableListOf<SnapshotEpochs>()
 
   /** What each entity's state is at, so a test can change it; and how many writes should still fail. */
   private val versions = mutableMapOf<EntityId, Int>()
@@ -56,12 +57,13 @@ class EntityWriteBehindTest {
       return Snapshot(id, ownerKey = if (id % 2 == 0L) "owner-$id" else null, version = versions[id] ?: 0)
     }
 
-    override fun persist(snapshots: List<EntitySnapshot>) {
+    override fun persist(snapshots: List<EntitySnapshot>, epochs: SnapshotEpochs) {
       if (failingWrites > 0) {
         failingWrites--
         error("database unavailable")
       }
       written.add(snapshots)
+      writtenEpochs.add(epochs)
     }
 
     override fun load(world: World, cells: CellSet) = Unit
@@ -83,6 +85,31 @@ class EntityWriteBehindTest {
     assertEquals(3, keys.size, "one job per key")
     assertEquals(setOf(EntitySnapshot.SHARED_WRITE_KEY, "owner-2", "owner-4"), keys.toSet())
     assertEquals(listOf(1L, 3L), written.first { batch -> batch.size == 2 }.map { it.entityId })
+  }
+
+  @Test
+  fun `a write carries the epoch each entity had when its snapshot was taken`() {
+    val world = testWorld()
+    val neverMoved = world.createEntity { }
+    val moved = world.createEntity { id -> add(id, EntityEpoch(3)) }
+
+    sut.persist(world, listOf(neverMoved, moved))
+
+    val epochs = writtenEpochs.single { it != SnapshotEpochs.NONE }
+    assertEquals(3, epochs.of(moved))
+    assertEquals(0, epochs.of(neverMoved))
+  }
+
+  @Test
+  fun `an entity that changed nodes is saved again even when nothing else changed`() {
+    val world = testWorld()
+    val id = world.createEntity { }
+    sut.persist(world, listOf(id), onlyChanged = true)
+
+    EntityEpoch.raise(world, id)
+    sut.persist(world, listOf(id), onlyChanged = true)
+
+    assertEquals(2, written.size)
   }
 
   @Test

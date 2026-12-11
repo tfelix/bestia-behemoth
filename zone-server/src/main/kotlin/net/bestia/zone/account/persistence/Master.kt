@@ -283,6 +283,11 @@ class Master(
   @ColumnDefault("0")
   var persistedAtEpochMs: Long = 0
 
+  /** The `EntityEpoch` of the save that wrote this row last, see `net.bestia.zone.persistence.EntityEpoch`. */
+  @Column(name = "handover_epoch", nullable = false)
+  @ColumnDefault("0")
+  var handoverEpoch: Long = 0
+
   /** When this master last left the world, in epoch milliseconds; null until it first has. */
   @Column(name = "logged_out_at")
   var loggedOutAtEpochMs: Long? = null

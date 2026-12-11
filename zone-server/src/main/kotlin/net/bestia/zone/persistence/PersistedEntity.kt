@@ -1,5 +1,6 @@
 package net.bestia.zone.persistence
 
+import org.hibernate.annotations.ColumnDefault
 import jakarta.persistence.*
 import java.time.Instant
 
@@ -40,6 +41,11 @@ class PersistedEntity(
    */
   @Column
   var cell: Int? = null
+
+  /** The [EntityEpoch] of the save that wrote this row last. */
+  @Column(nullable = false)
+  @ColumnDefault("0")
+  var epoch: Long = 0
 
   @OneToMany(mappedBy = "entity", cascade = [CascadeType.ALL], orphanRemoval = true)
   val components: MutableList<PersistedComponent> = mutableListOf()

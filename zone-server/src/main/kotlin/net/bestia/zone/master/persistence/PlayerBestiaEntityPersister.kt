@@ -1,5 +1,6 @@
 package net.bestia.zone.master.persistence
 
+import net.bestia.zone.persistence.SnapshotEpochs
 import net.bestia.zone.persistence.Rehydration
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.account.persistence.PlayerBestiaRepository
@@ -74,7 +75,7 @@ class PlayerBestiaEntityPersister(
   }
 
   @Transactional
-  override fun persist(snapshots: List<EntitySnapshot>) {
+  override fun persist(snapshots: List<EntitySnapshot>, epochs: SnapshotEpochs) {
     for (snapshot in snapshots) {
       val snap = snapshot as Snapshot
       val playerBestia = playerBestiaRepository.findByIdForUpdate(snap.playerBestiaId)
@@ -82,6 +83,12 @@ class PlayerBestiaEntityPersister(
         LOG.debug { "Player bestia ${snap.playerBestiaId} was deleted, not persisting it" }
         continue
       }
+      val epoch = epochs.of(snap.entityId)
+      if (playerBestia.handoverEpoch > epoch) {
+        LOG.warn { "Not saving player bestia ${snap.playerBestiaId} at epoch $epoch: another node saved it at ${playerBestia.handoverEpoch}" }
+        continue
+      }
+      playerBestia.handoverEpoch = epoch
 
       // A respawn brings it back alive, so it must not come back where it was killed.
       playerBestia.position = if (snap.died) {

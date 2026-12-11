@@ -140,6 +140,26 @@ class AsyncJobExecutor(
     }
   }
 
+  /**
+   * Blocks until every job queued so far has run, on every key. Unlike [awaitPending] it says when it could
+   * not wait, for a caller that must not go on then.
+   */
+  fun awaitAllPending(timeoutSeconds: Long): Boolean {
+    check(ON_WORKER.get() != true) { "A worker waiting for all workers would wait for itself" }
+
+    val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(timeoutSeconds)
+    try {
+      val markers = workers.map { it.submit {} }
+      markers.forEach { it.get(deadline - System.nanoTime(), TimeUnit.NANOSECONDS) }
+    } catch (_: TimeoutException) {
+      return false
+    } catch (_: RejectedExecutionException) {
+      return false
+    }
+
+    return true
+  }
+
   private fun workerFor(hash: Int): ThreadPoolExecutor {
     return workers[(hash and Int.MAX_VALUE) % workers.size]
   }
