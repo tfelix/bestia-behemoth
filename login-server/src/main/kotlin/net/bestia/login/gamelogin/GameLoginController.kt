@@ -8,6 +8,7 @@ import net.bestia.login.jwt.JwtService
 import net.bestia.login.metrics.LoginMetrics
 import net.bestia.login.metrics.LoginMetrics.GrantFlow
 import net.bestia.login.ratelimit.RateLimiter
+import net.bestia.login.zone.ZoneEndpoints
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.PostMapping
@@ -34,6 +35,7 @@ class GameLoginController(
   private val rateLimiter: RateLimiter,
   private val metrics: LoginMetrics,
   private val worldGate: WorldRebirthGate,
+  private val zoneEndpoints: ZoneEndpoints,
 ) {
 
   @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy::class)
@@ -75,10 +77,12 @@ class GameLoginController(
    * [refreshToken] is always a fresh one. The client must replace what it stored: the token it sent
    * is spent, and presenting it again is what the server reads as a stolen copy.
    */
+  /** @property zoneEndpoint `host:port` of the zone node to connect to; null means the client's own default */
   @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy::class)
   data class ExchangeResponse(
     val token: String,
-    val refreshToken: String
+    val refreshToken: String,
+    val zoneEndpoint: String? = null,
   )
 
   data class GameLoginFailure(
@@ -137,7 +141,8 @@ class GameLoginController(
       ResponseEntity.ok(
         ExchangeResponse(
           token = jwtService.createLoginToken(account.id, account.role),
-          refreshToken = refreshTokenService.issueForNewSession(account.id, LoginClient.GAME)
+          refreshToken = refreshTokenService.issueForNewSession(account.id, LoginClient.GAME),
+          zoneEndpoint = zoneEndpoints.forAccount(account.id),
         )
       )
     } catch (e: GameLoginException) {
@@ -169,7 +174,8 @@ class GameLoginController(
       ResponseEntity.ok(
         ExchangeResponse(
           token = jwtService.createLoginToken(account.id, account.role),
-          refreshToken = refreshToken
+          refreshToken = refreshToken,
+          zoneEndpoint = zoneEndpoints.forAccount(account.id),
         )
       )
     } catch (e: GameLoginException) {

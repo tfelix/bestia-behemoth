@@ -10,7 +10,9 @@ import net.bestia.bus.EventPublisher
 import net.bestia.bus.UsedLoginTokens
 import net.bestia.bus.valkey.ValkeyUsedLoginTokens
 import net.bestia.bus.valkey.ValkeyAppPresence
+import net.bestia.bus.NodeBoard
 import net.bestia.bus.valkey.ValkeyDirectory
+import net.bestia.bus.valkey.ValkeyNodeBoard
 import net.bestia.bus.valkey.ValkeyEventPublisher
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.context.annotation.Bean
@@ -33,6 +35,11 @@ class BusConfiguration(private val properties: BusProperties) {
   @Bean(destroyMethod = "close")
   fun busDirectory(busClient: RedisClient): Directory {
     return ValkeyDirectory(busClient)
+  }
+
+  @Bean(destroyMethod = "close")
+  fun busNodeBoard(busClient: RedisClient): NodeBoard {
+    return ValkeyNodeBoard(busClient)
   }
 
   @Bean(destroyMethod = "close")
