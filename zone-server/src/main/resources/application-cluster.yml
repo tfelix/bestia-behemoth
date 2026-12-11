@@ -1,0 +1,10 @@
+# Two zone nodes on one machine, for trying the cluster by hand. Add to `dev`:
+#   first node:  --spring.profiles.active=dev,cluster
+#   second node: --spring.profiles.active=dev,cluster,node2
+zone:
+  cluster:
+    link:
+      enabled: true
+      endpoint: 127.0.0.1:${zone.cluster.link.port}
+      # Public and committed, like the other dev secrets.
+      secret: dev-link-secret-change-in-production

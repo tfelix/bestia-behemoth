@@ -1,0 +1,24 @@
+# Makes the zone of compose.yaml the first node of a cluster. Use on the first host together with compose.yaml:
+#   docker compose -f compose.yaml -f compose.cluster.yaml up -d
+# Every further host runs compose.node.yaml.
+#
+# The database, Valkey and the node link are opened on CLUSTER_BIND_ADDRESS only. The link carries no encryption
+# and the other two carry passwords, so this must be an address of a private network between the hosts.
+services:
+  zone:
+    environment:
+      ZONE_SHARD_ID: 1
+      BUS_NODE_ID: zone-1
+      ZONE_CLUSTER_LINK_ENABLED: 'true'
+      ZONE_CLUSTER_LINK_ENDPOINT: ${CLUSTER_BIND_ADDRESS:?}:8190
+      ZONE_CLUSTER_LINK_SECRET: ${CLUSTER_LINK_SECRET:?}
+    ports:
+      - '${CLUSTER_BIND_ADDRESS:?}:8190:8190'
+
+  zone-db:
+    ports:
+      - '${CLUSTER_BIND_ADDRESS:?}:3306:3306'
+
+  valkey:
+    ports:
+      - '${CLUSTER_BIND_ADDRESS:?}:6379:6379'
