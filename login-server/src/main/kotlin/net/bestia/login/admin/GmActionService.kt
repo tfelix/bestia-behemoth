@@ -62,6 +62,14 @@ class GmActionService(
     LOG.warn { "GM ${actor.id} banned account ${target.id} until ${until ?: "forever"}: $note" }
   }
 
+  /** Refuses unless the acting account is in good standing and its role carries the authority named [authority]. */
+  @Transactional(readOnly = true)
+  fun requireAuthority(actorId: Long, authority: String) {
+    val required = Authority.entries.firstOrNull { it.name == authority }
+      ?: throw GmActionRefusedException(Refusal.INVALID, "no authority named $authority")
+    checkActor(actorId, required)
+  }
+
   private fun validNote(rawNote: String): String {
     val note = rawNote.trim()
     if (note.isEmpty() || note.length > GmAction.MAX_NOTE_LENGTH) {
@@ -86,7 +94,7 @@ class GmActionService(
     }
   }
 
-  private fun checkParties(actorId: Long, targetId: Long, authority: Authority): AuthorizedParties {
+  private fun checkActor(actorId: Long, authority: Authority): Account {
     val actor = accounts.findById(actorId).orElse(null)
       ?: throw GmActionRefusedException(Refusal.NOT_ALLOWED, "acting account $actorId does not exist")
 
@@ -97,6 +105,12 @@ class GmActionService(
     if (authority !in actor.role.authorities) {
       throw GmActionRefusedException(Refusal.NOT_ALLOWED, "account $actorId (${actor.role}) lacks $authority")
     }
+
+    return actor
+  }
+
+  private fun checkParties(actorId: Long, targetId: Long, authority: Authority): AuthorizedParties {
+    val actor = checkActor(actorId, authority)
 
     val target = accounts.findById(targetId).orElse(null)
       ?: throw GmActionRefusedException(Refusal.NO_SUCH_ACCOUNT, "account $targetId does not exist")

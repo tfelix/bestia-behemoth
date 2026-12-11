@@ -77,3 +77,7 @@ export type Job = (typeof JOBS)[number];
 /** From careful to brave, in the order the slider shows them. */
 export const COURAGE = ['TIMID', 'CAREFUL', 'STEADY', 'BOLD', 'BRAVE'] as const;
 export type Courage = (typeof COURAGE)[number];
+export type GmAccess = Schemas['GmAccess'];
+export type BugReportPage = Schemas['BugReportPage'];
+export type BugReportSummary = Schemas['BugReportSummary'];
+export type BugReportDetail = Schemas['BugReportDetail'];

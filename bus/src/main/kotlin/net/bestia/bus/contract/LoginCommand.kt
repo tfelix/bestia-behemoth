@@ -9,10 +9,14 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "type")
 sealed interface LoginCommand {
 
-  val targetAccountId: Long
-
-  data class Kick(override val targetAccountId: Long, val note: String) : LoginCommand
+  data class Kick(val targetAccountId: Long, val note: String) : LoginCommand
 
   /** A null [durationHours] bans for good. */
-  data class Ban(override val targetAccountId: Long, val note: String, val durationHours: Long?) : LoginCommand
+  data class Ban(val targetAccountId: Long, val note: String, val durationHours: Long?) : LoginCommand
+
+  /**
+   * Asks whether the acting account holds [authority], by its `net.bestia.account.Authority` name. Answered with
+   * DONE when it does and NOT_ALLOWED when it does not, so the web client can show a GM only what they may use.
+   */
+  data class Holds(val authority: String) : LoginCommand
 }
