@@ -1,6 +1,10 @@
 package net.bestia.zone.ecs.codec
 
+import net.bestia.zone.ai.core.state.StateKey
+import net.bestia.zone.ai.ecs.AiAgent
 import net.bestia.zone.battle.ecs.status.Health
+import net.bestia.zone.ecs.core.Component
+import kotlin.test.assertNotSame
 import net.bestia.zone.ecs.core.EcsWorld
 import net.bestia.zone.ecs.core.SnowflakeEntityIdGenerator
 import net.bestia.zone.geometry.Vec3L
@@ -31,6 +35,9 @@ class EntityHandoffToSelfTest {
   @Autowired
   private lateinit var lootItemEntitySpawner: LootItemEntitySpawner
 
+  @Autowired
+  private lateinit var entityCodec: EntityCodec
+
   private val world = EcsWorld(idGenerator = SnowflakeEntityIdGenerator(), systems = emptyList())
 
   @Test
@@ -40,9 +47,24 @@ class EntityHandoffToSelfTest {
 
     val image = handOffToSelf(mob)
 
-    // The AI agent is the one component of a mob that is not carried yet.
-    assertEquals(listOf("net.bestia.zone.ai.ecs.AiAgent"), image.leftBehind)
+    assertEquals(emptyList(), image.leftBehind)
     assertEquals(3, world.read { getOrThrow(mob, Health::class).current })
+  }
+
+  @Test
+  fun `the agent of a mob is built again and remembers what it knew`() {
+    val mob = bestiaEntitySpawner.spawnMob(world, bestiaId = BLOB_BESTIA_ID, pos = Vec3L(11, 22, 3))
+    val before = world.read { getOrThrow(mob, AiAgent::class) }
+    before.memory.set(SEEN_SPOT, Vec3L(1, 2, 3))
+
+    handOffToSelf(mob)
+
+    val after = world.read { getOrThrow(mob, AiAgent::class) }
+    assertNotSame(before, after)
+    assertEquals(before.profileId, after.profileId)
+    assertEquals(before.goals.map { it.name }, after.goals.map { it.name })
+    assertEquals(Vec3L(1, 2, 3), after.memory.get(SEEN_SPOT))
+    assertFalse(after.hasActivePlan())
   }
 
   @Test
@@ -57,11 +79,11 @@ class EntityHandoffToSelfTest {
 
   private fun handOffToSelf(id: EntityId): EntityImage {
     val before = carriedBytesOf(id)
-    val image = world.read { EntityCodec.encode(this, id) }
+    val image = world.read { entityCodec.encode(this, id) }
 
     world.read { evict(id) }
     assertFalse(world.isAlive(id))
-    world.read { EntityCodec.decode(this, image) }
+    world.read { entityCodec.decode(this, image) }
 
     assertTrue(world.isAlive(id))
     val after = carriedBytesOf(id)
@@ -73,11 +95,17 @@ class EntityHandoffToSelfTest {
 
   private fun carriedBytesOf(id: EntityId): Map<String, ByteArray> {
     return world.read {
-      componentsOf(id).filter { EntityCodec.isCarried(it.javaClass) }.associate { it.javaClass.name to ComponentCodec.encode(it) }
+      componentsOf(id).filter { it.isCarriedAsItIs() }.associate { it.javaClass.name to ComponentCodec.encode(it) }
     }
   }
 
+  private fun Component.isCarriedAsItIs(): Boolean {
+    return entityCodec.isCarried(javaClass) && !javaClass.isAnnotationPresent(PackedForHandover::class.java)
+  }
+
   private companion object {
+    val SEEN_SPOT = StateKey<Vec3L>("handoff-test-spot")
+
     // Seeded from mob/blob.yml by the mob importer in the test profile.
     const val BLOB_BESTIA_ID = 1L
   }

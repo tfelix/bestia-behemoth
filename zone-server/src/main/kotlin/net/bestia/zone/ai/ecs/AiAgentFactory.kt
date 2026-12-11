@@ -73,6 +73,7 @@ class AiAgentFactory(
       drives = runtime.drives,
       restingWindow = runtime.restingWindow(profile, memory),
       minDetail = profile.minDetail,
+      origin = AiAgentOrigin(archetype.identifier, defaultAttack, aspd, homePosition, config),
     )
   }
 }

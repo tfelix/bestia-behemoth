@@ -2,9 +2,12 @@ package net.bestia.zone.architecture
 
 import net.bestia.zone.ecs.codec.ComponentCodec
 import net.bestia.zone.ecs.codec.HandoverCheck
+import net.bestia.zone.ecs.codec.HandedOverAs
 import net.bestia.zone.ecs.codec.NotHandedOver
+import net.bestia.zone.ecs.codec.PackedForHandover
 import net.bestia.zone.ecs.core.Component
 import org.reflections.Reflections
+import org.reflections.scanners.Scanners
 import org.springframework.objenesis.ObjenesisStd
 import java.lang.reflect.Modifier
 import kotlin.test.Test
@@ -16,40 +19,47 @@ import kotlin.test.assertEquals
  */
 class HandoverRulesTest {
 
-  /**
-   * Components the codec cannot carry yet and nobody has decided about. Each needs a field it can carry, or
-   * [NotHandedOver] with a reason. May only shrink.
-   */
-  private val undecided = setOf(
-    // Its plan, goals and behaviour tree hold functions. The memory is the part worth carrying, by key name.
-    "ai.ecs.AiAgent",
-    // Its footprint is an open interface with implementations in two slices.
-    "battle.ecs.effects.AreaEffect",
-  )
-
   @Test
-  fun `a component can be carried to another node or says why not`() {
-    val notCarried = components().filter { HandoverCheck.problemsOf(it).isNotEmpty() }
-    val unexplained = notCarried.filterNot { it.isAnnotationPresent(NotHandedOver::class.java) }.map { it.nameInZone() }
+  fun `a component is carried as it is, is packed by a porter, or says why it stays`() {
+    val undecided = components()
+      .filter { HandoverCheck.problemsOf(it).isNotEmpty() }
+      .filterNot { it.isAnnotationPresent(NotHandedOver::class.java) || it.isAnnotationPresent(PackedForHandover::class.java) }
+      .map { it.nameInZone() + ": " + HandoverCheck.problemsOf(it) }
 
-    assertEquals(undecided.sorted(), unexplained.sorted())
+    assertEquals(emptyList(), undecided)
   }
 
   @Test
-  fun `a component that is said to stay behind really cannot be carried`() {
-    val needless = components()
-      .filter { it.isAnnotationPresent(NotHandedOver::class.java) && HandoverCheck.problemsOf(it).isEmpty() }
-      .map { it.nameInZone() }
+  fun `what a porter packs can be carried`() {
+    val problems = components()
+      .mapNotNull { it.getAnnotation(PackedForHandover::class.java) }
+      .flatMap { HandoverCheck.problemsOf(it.luggage.java) }
 
-    // Not wrong by itself: a component may stay behind for another reason. Listed here so that it is a choice.
-    assertEquals(emptyList(), needless)
+    assertEquals(emptyList(), problems)
+  }
+
+  @Test
+  fun `an open interface names every implementation as travelling or staying`() {
+    val scan = Reflections("net.bestia.zone", Scanners.TypesAnnotated, Scanners.SubTypes)
+    val unnamed = scan.getTypesAnnotatedWith(HandedOverAs::class.java, true)
+      .filter { it.isInterface }
+      .flatMap { open ->
+        val travelling = open.getAnnotation(HandedOverAs::class.java).implementations.map { it.java }
+        scan.getSubTypesOf(open)
+          .filter { it.isMainCode() && !it.isInterface && !it.isSynthetic && !it.isAnonymousClass }
+          .filterNot { it in travelling || it.isAnnotationPresent(NotHandedOver::class.java) }
+      }
+      .map { it.name }
+
+    assertEquals(emptyList(), unnamed)
   }
 
   /** With empty fields: this is about the mechanics of every class, such as a field that cannot be set. */
   @Test
   fun `every component that can be carried survives the trip`() {
     val objenesis = ObjenesisStd()
-    val carried = components().filter { HandoverCheck.problemsOf(it).isEmpty() }
+    val carried = components()
+      .filter { HandoverCheck.problemsOf(it).isEmpty() && !it.isAnnotationPresent(NotHandedOver::class.java) }
 
     for (type in carried) {
       val blank = type.kotlin.objectInstance ?: objenesis.newInstance(type)

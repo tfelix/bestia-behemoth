@@ -67,6 +67,7 @@ internal class ValueWriter(private val out: DataOutputStream) {
   private fun writeStruct(value: Any, depth: Int) {
     val type = value.javaClass
     require(CodecTypes.isStruct(type)) { "${type.name} cannot be handed to another node" }
+    CodecTypes.markToStayOf(type)?.let { throw EntityStaysException(type, it.reason) }
 
     if (CodecTypes.singletonOf(type) != null) {
       out.writeByte(Tag.SINGLETON)
