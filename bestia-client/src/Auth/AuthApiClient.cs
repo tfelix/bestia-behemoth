@@ -33,6 +33,9 @@ namespace BestiaBehemothClient.Auth
 
       /// <summary>The standing session, to be stored in place of whatever it replaced.</summary>
       public string RefreshToken { get; init; }
+
+      /// <summary><c>host:port</c> of the zone node to connect to, or empty for the configured one.</summary>
+      public string ZoneEndpoint { get; init; }
     }
 
     /// <summary>
@@ -155,7 +158,8 @@ namespace BestiaBehemothClient.Auth
       return new Tokens
       {
         Token = body.Token,
-        RefreshToken = body.RefreshToken
+        RefreshToken = body.RefreshToken,
+        ZoneEndpoint = body.ZoneEndpoint ?? ""
       };
     }
 
@@ -239,6 +243,9 @@ namespace BestiaBehemothClient.Auth
 
       [JsonPropertyName("refresh_token")]
       public string RefreshToken { get; set; }
+
+      [JsonPropertyName("zone_endpoint")]
+      public string ZoneEndpoint { get; set; }
     }
   }
 }
