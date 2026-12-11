@@ -170,7 +170,7 @@ jobs:
       - name: Pack
         run: |
           mkdir -p "$RUNNER_TEMP/$ARCHIVE"
-          cp deploy/compose.yaml deploy/Caddyfile deploy/.env.example "$RUNNER_TEMP/$ARCHIVE/"
+          cp deploy/compose.yaml deploy/compose.cluster.yaml deploy/compose.node.yaml deploy/Caddyfile deploy/.env.example "$RUNNER_TEMP/$ARCHIVE/"
           cp -r companion-app/build "$RUNNER_TEMP/$ARCHIVE/companion"
           cd "$RUNNER_TEMP" && zip -qr "$ARCHIVE.zip" "$ARCHIVE"
       - uses: actions/attest-build-provenance@v3

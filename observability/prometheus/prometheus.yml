@@ -9,7 +9,9 @@ scrape_configs:
   - job_name: zone
     metrics_path: /metrics
     static_configs:
-      - targets: ['host.docker.internal:8092']
+      # One target per node; every series carries the `node` label. 8192 is a second node on this machine
+      # (profile `node2`) and simply shows as down when none runs.
+      - targets: ['host.docker.internal:8092', 'host.docker.internal:8192']
 
   - job_name: login-server
     metrics_path: /actuator/prometheus
