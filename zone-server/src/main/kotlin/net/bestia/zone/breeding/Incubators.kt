@@ -1,5 +1,6 @@
 package net.bestia.zone.breeding
 
+import net.bestia.zone.persistence.Rehydration
 import net.bestia.zone.cluster.Presence
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.breeding.persistence.BestiaEggRepository
@@ -55,6 +56,13 @@ class Incubators(
     }
 
     LOG.info { "Loaded ${byStructure.size} incubator(s)" }
+  }
+
+  /** The incubators of structures that were just loaded. Off the tick; the result runs on it. */
+  fun read(structureIds: Collection<Long>): Rehydration {
+    val incubators = rows.findAllById(structureIds).map { row -> row.toIncubator(row.eggInstanceId?.let { eggs.findByIdOrNull(it) }) }
+
+    return Rehydration { incubators.forEach { byStructure[it.structureId] = it } }
   }
 
   private fun load(row: IncubatorRow) {
