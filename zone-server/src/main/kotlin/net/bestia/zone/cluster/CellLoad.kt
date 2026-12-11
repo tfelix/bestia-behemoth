@@ -20,9 +20,13 @@ class CellLoad(
 
   /** Off the tick. Wait for the writes of the node that gave the cells up before calling this. */
   fun read(cells: CellSet): Rehydration {
-    // In the order of a boot: what a place is made of first, then the entities saved there.
-    val read = loaders.map { it.read(cells) } + persisters.map { it.read(cells) }
+    val read = stage(CellLoadStage.TERRAIN, cells) + stage(CellLoadStage.PLACES, cells) +
+        persisters.map { it.read(cells) } + stage(CellLoadStage.AFTER_ENTITIES, cells)
 
     return Rehydration { world -> read.forEach { it.into(world) } }
+  }
+
+  private fun stage(stage: CellLoadStage, cells: CellSet): List<Rehydration> {
+    return loaders.filter { it.stage == stage }.map { it.read(cells) }
   }
 }

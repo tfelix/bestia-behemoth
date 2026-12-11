@@ -136,6 +136,55 @@ class BootLoadRulesTest {
     assertEquals(emptyList(), notAsking)
   }
 
+  /**
+   * What loads a by-cell runner's state when a cell comes in while the world runs. Without one, a cell that
+   * moves to this node would arrive without that state.
+   */
+  private val loadsItsCellsAtRuntime = mapOf(
+    "blackboard/BlackboardBootRunner.kt" to "blackboard/StartTownBoardLoader.kt",
+    "boot/AtonementShrineBootRunner.kt" to "atonement/ShrinesOfAtonement.kt",
+    "boot/BattlefieldHauntBootRunner.kt" to "spawn/ecs/BattlefieldHaunts.kt",
+    "boot/CardDealerBootRunner.kt" to "cards/dealer/CardDealers.kt",
+    "boot/ChunkEditBootRunner.kt" to "boot/TerrainEditCellLoad.kt",
+    "boot/EnvoyBootRunner.kt" to "faction/envoy/Envoys.kt",
+    "boot/OmenScarBootRunner.kt" to "prop/omen/OmenScars.kt",
+    "boot/PlayerStructureBootRunner.kt" to "boot/StructureCellLoad.kt",
+    "boot/PoiBootRunner.kt" to "poi/PoiService.kt",
+    "boot/RelicGuardBootRunner.kt" to "treasure/RelicGuards.kt",
+    "boot/ScorchBootRunner.kt" to "ground/fire/ScorchRegistry.kt",
+    "boot/SpellBindingBootRunner.kt" to "spellbinding/GroundBindingCells.kt",
+    "boot/StrongholdBootRunner.kt" to "stronghold/StrongholdCells.kt",
+    "boot/TempleBootRunner.kt" to "faction/temple/TempleSites.kt",
+    "boot/TownSignBootRunner.kt" to "townworks/sign/TownSigns.kt",
+    "boot/WaterBootRunner.kt" to "water/WaterJournal.kt",
+    "boot/WildSpawnerBootRunner.kt" to "spawn/ecs/WildDens.kt",
+    "boot/WorldBossLairBootRunner.kt" to "worldboss/WorldBossLairService.kt",
+    "reliquary/ReliquaryBootRunner.kt" to "reliquary/ReliquaryBoxes.kt",
+    "settlement/TownBootRunner.kt" to "settlement/CitySigns.kt",
+  )
+
+  /**
+   * By-cell runners with no loader of their own: saved entities come in through `CellLoad` itself, and a
+   * player's bestia changes nodes by handoff, never through the database while the world runs.
+   */
+  private val loadedAnotherWay = setOf(
+    "boot/EntityLoaderBootRunner.kt",
+    "boot/PlayerBestiaSpawnBootRunner.kt",
+  )
+
+  @Test
+  fun `what a boot loads by cell can also be loaded while the world runs`() {
+    val root = Path.of("src/main/kotlin/net/bestia/zone")
+    val byCell = bootRunners()
+      .filter { (file, text) -> "ownedCells." in text || file in byCellInItsService }
+      .map { (file, _) -> file }
+
+    assertEquals((loadsItsCellsAtRuntime.keys + loadedAnotherWay).sorted(), byCell.sorted())
+
+    val notALoader = loadsItsCellsAtRuntime.values.filterNot { "CellLoader" in root.resolve(it).readText() }
+    assertEquals(emptyList(), notALoader)
+  }
+
   private fun bootRunners(): List<Pair<String, String>> {
     val root = Path.of("src/main/kotlin/net/bestia/zone")
 
