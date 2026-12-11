@@ -2,7 +2,7 @@ package net.bestia.zone.treasure
 
 import net.bestia.worldgen.voxel.CarveBrush
 import net.bestia.zone.entity.observe.DeedFact
-import net.bestia.zone.entity.observe.DeedObserver
+import net.bestia.zone.entity.observe.Deeds
 import net.bestia.zone.entity.observe.WorldTarget
 import net.bestia.bnet.proto.OperationErrorProto.OpError
 import net.bestia.worldgen.treasure.TreasureCache
@@ -58,7 +58,7 @@ class DigService(
   private val skillIds: SkillIds,
   private val outMessageProcessor: OutMessageProcessor,
   private val pickaxeMining: PickaxeMining,
-  private val deedObservers: List<DeedObserver> = emptyList(),
+  private val deeds: Deeds = Deeds.NONE,
   private val claims: List<GroundClaims> = emptyList(),
 ) {
 
@@ -142,7 +142,7 @@ class DigService(
     registry.open(cache.id)
     maps.crumble(world, cache.id)
     val dugUp = DeedFact(entityId, DeedFact.Deed.EXAMINED, WorldTarget.cache(cache.id))
-    deedObservers.forEach { it.onDeed(world, dugUp) }
+    deeds.report(world, dugUp)
 
     val relic = if (cache.artifact >= 0) relics.unearth(cache.artifact) else null
     val rolled = if (registry.wasEmptied(cache.id)) emptyList() else {

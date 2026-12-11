@@ -4,7 +4,7 @@ import net.bestia.bnet.proto.OperationErrorProto.OpError
 import net.bestia.worldgen.core.Faction
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.entity.observe.DeedFact
-import net.bestia.zone.entity.observe.DeedObserver
+import net.bestia.zone.entity.observe.Deeds
 import net.bestia.zone.faction.FactionConfig
 import net.bestia.zone.faction.FactionService
 import net.bestia.zone.faction.novitiate.Novitiates
@@ -35,7 +35,7 @@ import org.springframework.stereotype.Component
 class EnvoyScript(
   private val factions: FactionService,
   private val novitiates: Novitiates,
-  private val deedObservers: List<DeedObserver>,
+  private val deeds: Deeds,
   private val jobs: AsyncJobExecutor,
   private val temples: TempleRegistry,
   private val quests: QuestService,
@@ -52,7 +52,7 @@ class EnvoyScript(
       return OpError.TALK_OUT_OF_RANGE
     }
 
-    deedObservers.forEach { it.onDeed(world, DeedFact(actorId, DeedFact.Deed.TALKED_TO, envoy.target)) }
+    deeds.report(world, DeedFact(actorId, DeedFact.Deed.TALKED_TO, envoy.target))
 
     val membership = world.get(actorId, FactionMembership::class) ?: FactionMembership()
     if (membership.faction == envoy.faction) {
