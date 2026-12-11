@@ -26,7 +26,7 @@ namespace BestiaBehemothClient.Intro
     /// <summary>The surface of all open ground. The top voxel is the one below it.</summary>
     public const int GroundZ = 20;
 
-    private static readonly ChunkWrap Wrap = new(32, 32, true, true);
+    public static readonly ChunkWrap Wrap = new(32, 32, true, true);
 
     private const byte Water = 1;
     private const byte Granite = 4;
@@ -66,6 +66,13 @@ namespace BestiaBehemothClient.Intro
     public StructureCells Structures { get; } = new();
 
     public bool HouseDoorIsOpen { get; private set; }
+
+    /// <summary>
+    /// The gates whose walls still stand. The walls are only sent to the client, for its walk prediction: the zone stops
+    /// the master by the story's own rule (<see cref="IntroStory.ClosedGateAt"/>), which also notices the try, so the
+    /// master can think why the way is closed.
+    /// </summary>
+    private readonly HashSet<IntroGate> _closedGates = new(IntroStory.Gates);
 
     public IReadOnlyList<ChunkKey> Keys => _keys;
 
@@ -158,8 +165,16 @@ namespace BestiaBehemothClient.Intro
 
     public VoxelChunk ChunkAt(ChunkKey key) => Terrain.Get(key);
 
-    /// <summary>The house as it stands now, for the column it is in.</summary>
-    public ChunkStructuresSMSG HouseStructures() => IntroHouse.Structures(GroundZ, HouseDoorIsOpen);
+    /// <summary>What is built in a column as it stands now, or null if nothing is.</summary>
+    public ChunkStructuresSMSG StructuresIn(ChunkKey column)
+    {
+      var batch = column.Equals(IntroHouse.Column)
+        ? IntroHouse.Structures(GroundZ, HouseDoorIsOpen)
+        : new ChunkStructuresSMSG { Pos = PosOf(column) };
+      batch.Pieces.Add(ClosedGateWalls().Where(wall => wall.Column.Equals(column)).Select(wall => wall.Piece));
+
+      return batch.Pieces.Count > 0 ? batch : null;
+    }
 
     public void OpenHouseDoor()
     {
@@ -169,10 +184,34 @@ namespace BestiaBehemothClient.Intro
 
     private void LayHouse()
     {
-      var house = HouseStructures();
+      var house = IntroHouse.Structures(GroundZ, HouseDoorIsOpen);
       Structures.ReplaceColumn(IntroHouse.Column,
         house.Pieces.Select(piece => BestiaBehemothClient.Bnet.Message.Map.ChunkStructuresSMSG.EntryOf(house.Pos, piece)));
     }
+
+    /// <summary>Takes down the wall across a gate: one change for each column it stood in.</summary>
+    public List<StructureDeltaSMSG> OpenGate(IntroGate gate)
+    {
+      if (!_closedGates.Remove(gate))
+      {
+        return new List<StructureDeltaSMSG>();
+      }
+
+      return IntroGateWalls.Of(gate, GroundZ)
+        .GroupBy(wall => wall.Column)
+        .Select(column =>
+        {
+          var delta = new StructureDeltaSMSG { Pos = PosOf(column.Key) };
+          delta.Removed.Add(column.Select(wall => wall.Piece.PieceId));
+          return delta;
+        })
+        .ToList();
+    }
+
+    private IEnumerable<IntroGateWalls.Placed> ClosedGateWalls() =>
+      _closedGates.SelectMany(gate => IntroGateWalls.Of(gate, GroundZ));
+
+    private static ChunkPos PosOf(ChunkKey key) => new() { X = key.X, Y = key.Y, Z = key.Z };
 
     /// <summary>The trees and rocks standing in a chunk's column, or null if there are none.</summary>
     public ChunkStaticEntitiesSMSG PropsIn(ChunkKey key) => _props.GetValueOrDefault(key);

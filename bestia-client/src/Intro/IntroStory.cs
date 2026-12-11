@@ -24,6 +24,9 @@ namespace BestiaBehemothClient.Intro
 
     void OpenHouseDoor();
 
+    /// <summary>The wall across a story gate comes down.</summary>
+    void OpenGate(IntroGate gate);
+
     /// <summary>The sky turns to the doom of a tearing world, under a thunderstorm.</summary>
     void BreakTheSky();
 
@@ -85,6 +88,9 @@ namespace BestiaBehemothClient.Intro
       new TileRect(L.NorthPath.Left - 4, L.WestPath.Top - 5, L.NorthPath.Right + 4, L.WestPath.Top - 5),
       "INTRO_THOUGHT_FIREWOOD_FIRST");
 
+    /// <summary>Every gate, closed until the story opens it.</summary>
+    public static readonly IntroGate[] Gates = { HomeExit, ArenaPath };
+
     /// <summary>Long enough for the loading screen to go and the screen to start clearing.</summary>
     public const double WakeUpThoughtDelaySeconds = 2.5;
 
@@ -121,7 +127,7 @@ namespace BestiaBehemothClient.Intro
     private const double GateThoughtPauseSeconds = 6.0;
 
     private readonly IIntroStage _stage;
-    private readonly HashSet<IntroGate> _closed = new() { HomeExit, ArenaPath };
+    private readonly HashSet<IntroGate> _closed = new(Gates);
     private readonly List<(double Due, Action Act)> _scheduled = new();
     private readonly Dictionary<IntroGate, double> _lastThoughtAt = new();
 
@@ -203,7 +209,11 @@ namespace BestiaBehemothClient.Intro
       _stage.Think(gate == ArenaPath && WorldIsBreaking ? "INTRO_THOUGHT_FIND_DOERTHE_FIRST" : gate.ThoughtKey);
     }
 
-    public void Open(IntroGate gate) => _closed.Remove(gate);
+    public void Open(IntroGate gate)
+    {
+      _closed.Remove(gate);
+      _stage.OpenGate(gate);
+    }
 
     public void OnChestEmptied()
     {

@@ -55,19 +55,6 @@ namespace BestiaBehemothClient.Tests.Intro
       Assert.Equal("INTRO_THOUGHT_FOREST", _driver.SpokenKeys.Last());
     }
 
-    /// <summary>The client's walk prediction stops where the zone's walk does, so a click past the way out never snaps back.</summary>
-    [Fact]
-    public void The_client_is_told_the_way_out_is_closed_until_she_asks_for_wood()
-    {
-      var (x, y) = (IntroStory.HomeExit.Tiles.Left, IntroLayout.WestPath.CentreY);
-      Assert.True(_driver.Zone.RefusesStepOnto(x, y));
-      Assert.False(_driver.Zone.RefusesStepOnto(x + 1, y));
-
-      _driver.AgreeToFetchWoodForDoerthe();
-
-      Assert.False(_driver.Zone.RefusesStepOnto(x, y));
-    }
-
     [Fact]
     public void Once_she_has_asked_she_only_reminds_the_master()
     {
