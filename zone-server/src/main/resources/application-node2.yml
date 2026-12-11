@@ -1,0 +1,16 @@
+# The second node of the `cluster` profile: its own ids and ports, and no ground of its own yet.
+zone:
+  shard-id: 2
+  cluster:
+    simulates-world: false
+    link:
+      port: 8191
+
+socket:
+  port: 8091
+
+metrics:
+  port: 8192
+
+bus:
+  node-id: zone-2
