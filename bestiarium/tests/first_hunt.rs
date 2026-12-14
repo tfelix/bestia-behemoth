@@ -140,3 +140,21 @@ fn recorded_match() -> MatchVector {
 fn hex(bytes: &[u8]) -> String {
     bytes.iter().map(|byte| format!("{byte:02x}")).collect()
 }
+
+#[test]
+fn a_first_hunt_deck_needs_sixty_cards_and_at_most_four_copies() {
+    let rules = rules();
+    let id_of = |name: &str| rules.cards().find(|card| card.name == name).unwrap().id;
+    let (spring, pup) = (id_of("Ember Vent"), id_of("Cinderpup"));
+    let mut deck = vec![spring; 55];
+    deck.extend([pup; 4]);
+    assert!(!rules.is_legal_deck(&deck), "59 cards");
+    deck.push(spring);
+    assert!(rules.is_legal_deck(&deck), "60 cards");
+    deck.push(pup);
+    assert!(!rules.is_legal_deck(&deck), "a fifth copy");
+    assert!(
+        rules.is_legal_deck(&[spring; 60]),
+        "Wellsprings have no limit"
+    );
+}

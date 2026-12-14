@@ -31,6 +31,25 @@ pub enum RulesError {
     BadCard(CardId, &'static str),
 }
 
+/// One reason why a deck cannot be played.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum DeckProblem {
+    TooFewCards {
+        cards: u32,
+        min: u32,
+    },
+    /// Wellsprings are never too many.
+    TooManyCopies {
+        card: CardId,
+        copies: u32,
+        max: u32,
+    },
+    UnknownCard {
+        card: CardId,
+    },
+}
+
 #[derive(Deserialize)]
 struct RulesFile {
     name: String,
@@ -72,17 +91,37 @@ impl RuleSet {
     }
 
     pub fn is_legal_deck(&self, deck: &[CardId]) -> bool {
+        self.deck_problems(deck).is_empty()
+    }
+
+    /// Everything that keeps `deck` from being played, so a deck builder can name it.
+    pub fn deck_problems(&self, deck: &[CardId]) -> Vec<DeckProblem> {
         let mut copies: BTreeMap<CardId, u32> = BTreeMap::new();
         for &id in deck {
             *copies.entry(id).or_default() += 1;
         }
-        let within_copy_limit = copies.iter().all(|(&id, &count)| match self.card(id) {
-            Some(card) => {
-                matches!(card.kind, CardKind::Wellspring { .. }) || count <= self.params.max_copies
+        let mut problems = Vec::new();
+        if (deck.len() as u64) < u64::from(self.params.min_deck) {
+            problems.push(DeckProblem::TooFewCards {
+                cards: deck.len() as u32,
+                min: self.params.min_deck,
+            });
+        }
+        for (&card, &count) in &copies {
+            match self.card(card).map(|def| &def.kind) {
+                None => problems.push(DeckProblem::UnknownCard { card }),
+                Some(CardKind::Wellspring { .. }) => {}
+                Some(_) if count > self.params.max_copies => {
+                    problems.push(DeckProblem::TooManyCopies {
+                        card,
+                        copies: count,
+                        max: self.params.max_copies,
+                    });
+                }
+                Some(_) => {}
             }
-            None => false,
-        });
-        deck.len() as u64 >= u64::from(self.params.min_deck) && within_copy_limit
+        }
+        problems
     }
 }
 
@@ -224,5 +263,27 @@ mod tests {
         assert!(!rules.is_legal_deck(&[spring, pup, pup, pup]));
         assert!(!rules.is_legal_deck(&[spring, pup]));
         assert!(!rules.is_legal_deck(&[spring, spring, spring, CardId(99)]));
+    }
+
+    #[test]
+    fn a_deck_names_each_of_its_problems() {
+        let rules = rules_with(&format!("{SPRING}, {PUP}")).unwrap();
+        let (spring, pup, unknown) = (CardId(1), CardId(2), CardId(99));
+        assert_eq!(rules.deck_problems(&[spring; 30]), vec![]);
+        assert_eq!(
+            rules.deck_problems(&[pup, pup, pup, unknown]),
+            vec![
+                DeckProblem::TooManyCopies {
+                    card: pup,
+                    copies: 3,
+                    max: 2
+                },
+                DeckProblem::UnknownCard { card: unknown },
+            ]
+        );
+        assert_eq!(
+            rules.deck_problems(&[spring; 3]),
+            vec![DeckProblem::TooFewCards { cards: 3, min: 4 }]
+        );
     }
 }
