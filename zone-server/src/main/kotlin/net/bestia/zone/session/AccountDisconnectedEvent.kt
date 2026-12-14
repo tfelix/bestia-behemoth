@@ -10,6 +10,7 @@ class AccountDisconnectedEvent(source: Any, val accountId: Long) : BestiaEvent(s
     const val HTTP_TICKETS = 20
     const val MOVE_RATE_LIMIT = 30
     const val TRADE = 40
+    const val CARD_MATCH = 45
     const val WORLD_INFO = 50
   }
 }

@@ -7,6 +7,7 @@ import net.bestia.zone.account.AccountFactory
 import net.bestia.zone.account.BodyType
 import net.bestia.zone.account.Face
 import net.bestia.zone.account.Hairstyle
+import net.bestia.zone.battle.ecs.status.InCombat
 import net.bestia.zone.cards.CardDecksSMSG
 import net.bestia.zone.cards.match.CardAutopilot
 import net.bestia.zone.cards.match.CardMatchChallengeSMSG
@@ -191,6 +192,54 @@ class CardMatchScenarios : BestiaNoSocketScenario(autoClientConnect = false) {
     val ends = awaitEnds()
     assertEquals(CardMatchEndSMSG.Reason.TIMEOUT, ends.getValue(awaited).reason)
     assertEquals(CardMatchEndSMSG.Result.LOST, ends.getValue(awaited).result)
+  }
+
+  @Test
+  fun `a master who walks away from the table loses`() {
+    startMatch()
+    val home = world.read { get(entityOf(bert), Position::class)!!.toVec3L() }
+
+    world.modify(entityOf(bert)) { id -> get(id, Position::class)!!.x = home.x + 50 }
+    try {
+      val ends = awaitEnds()
+      assertEquals(CardMatchEndSMSG.Reason.WALKED_AWAY, ends.getValue(bert).reason)
+      assertEquals(CardMatchEndSMSG.Result.LOST, ends.getValue(bert).result)
+    } finally {
+      world.modify(entityOf(bert)) { id -> get(id, Position::class)!!.x = home.x }
+    }
+  }
+
+  @Test
+  fun `an attack on a master at the table ends the match without a result`() {
+    startMatch()
+    val before = ratings.standing(anna.masterId)
+
+    world.modify(entityOf(anna)) { id -> add(id, InCombat()) }
+    try {
+      val ends = awaitEnds()
+      assertEquals(CardMatchEndSMSG.Reason.ATTACKED, ends.getValue(bert).reason)
+      assertEquals(CardMatchEndSMSG.Result.ABORTED, ends.getValue(anna).result)
+      assertEquals(before, ratings.standing(anna.masterId))
+    } finally {
+      world.modify(entityOf(anna)) { id -> remove(id, InCombat::class) }
+    }
+  }
+
+  @Test
+  fun `a master who disconnects loses`() {
+    startMatch()
+
+    bert.client.disconnect()
+    try {
+      await {
+        val end = assertNotNull(endOf(anna))
+        assertEquals(CardMatchEndSMSG.Reason.DISCONNECTED, end.reason)
+        assertEquals(CardMatchEndSMSG.Result.WON, end.result)
+      }
+    } finally {
+      bert.client.connect(bert.masterId)
+      await { standBesideAnna(bert) }
+    }
   }
 
   private fun createPlayer(accountId: Long, name: String, starterItemId: Long): Player {
