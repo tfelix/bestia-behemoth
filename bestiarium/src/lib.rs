@@ -14,5 +14,6 @@ pub mod kernel;
 pub mod options;
 pub mod rules;
 pub mod state;
+pub mod table;
 pub mod text;
 pub mod transcript;
