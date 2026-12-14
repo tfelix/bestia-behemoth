@@ -31,7 +31,7 @@ class CardDealerCounterTest {
   private val world = testWorld()
   private val items = mockk<ItemTemplateRegistry> {
     every { idOf("first_hunt_booster") } returns BOOSTER
-    every { idOf("first_hunt_starter_deck") } returns STARTER_DECK
+    STARTERS.forEach { (identifier, id) -> every { idOf(identifier) } returns id }
     every { idOf("card_album") } returns ALBUM
     every { templateOf(any()) } returns null
   }
@@ -57,7 +57,7 @@ class CardDealerCounterTest {
   }
 
   @Test
-  fun `anyone may open the dealer's window, which lists the three goods`() {
+  fun `anyone may open the dealer's window, which lists the booster, the six starters and the album`() {
     val buyer = buyer(HERE + Vec3L(2, 0, 0))
 
     assertTrue(dealer.keeps(world, counter))
@@ -65,7 +65,8 @@ class CardDealerCounterTest {
 
     verify {
       out.sendToPlayer(ACCOUNT, match<ShopOfferSMSG> { offer ->
-        offer.entries.associate { it.itemId to it.buyPrice } == mapOf(BOOSTER to 1_000L, STARTER_DECK to 2_500L, ALBUM to 5_000L)
+        val starters = STARTERS.values.associateWith { 2_500L }
+        offer.entries.associate { it.itemId to it.buyPrice } == mapOf(BOOSTER to 1_000L, ALBUM to 5_000L) + starters
       })
     }
   }
@@ -113,7 +114,9 @@ class CardDealerCounterTest {
     const val ACCOUNT = 7L
     const val MASTER_ID = 9L
     const val BOOSTER = 950L
-    const val STARTER_DECK = 951L
+    val STARTERS = listOf("fire", "water", "earth", "wind", "holy", "shadow")
+      .zip(listOf(951L, 957L, 958L, 959L, 960L, 961L))
+      .associate { (element, id) -> "first_hunt_${element}_starter" to id }
     const val ALBUM = 952L
   }
 }

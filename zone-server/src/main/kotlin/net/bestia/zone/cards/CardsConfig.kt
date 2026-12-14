@@ -17,7 +17,12 @@ data class CardsConfig(
     /** Coins per unit, by item identifier. */
     val prices: Map<String, Long> = mapOf(
       "first_hunt_booster" to 1_000,
-      "first_hunt_starter_deck" to 2_500,
+      "first_hunt_fire_starter" to 2_500,
+      "first_hunt_water_starter" to 2_500,
+      "first_hunt_earth_starter" to 2_500,
+      "first_hunt_wind_starter" to 2_500,
+      "first_hunt_holy_starter" to 2_500,
+      "first_hunt_shadow_starter" to 2_500,
       "card_album" to 5_000,
     ),
     /** How many of a good each dealer sells in one ISO week; goods not named here have no limit. */

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemResource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://Game/Item/item_resource.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+item_id = 1123
+name_key = "MISTRAL_STAG_CARD"
+description_key = "MISTRAL_STAG_CARD_DESC"
+weight = 1
+type = 2
+card_rules_id = 199
+card_rarity = "UNCOMMON"
