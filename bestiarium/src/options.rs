@@ -1,11 +1,11 @@
-//! What the human master may do right now, found by trying each candidate on the kernel.
+//! What a master may do right now, found by trying each candidate on the kernel.
 
-use bestiarium::action::{Action, GuardOrder};
-use bestiarium::card::CardId;
-use bestiarium::kernel::step;
-use bestiarium::rules::RuleSet;
-use bestiarium::state::{Awaiting, FieldId, GameState, Seat, Target};
-use bestiarium::text::{ability_text, cost_text};
+use crate::action::{Action, GuardOrder};
+use crate::card::CardId;
+use crate::kernel::step;
+use crate::rules::RuleSet;
+use crate::state::{Awaiting, FieldId, GameState, Seat, Target};
+use crate::text::{ability_text, cost_text};
 use serde::Serialize;
 use std::collections::BTreeMap;
 
