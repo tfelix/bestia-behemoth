@@ -212,4 +212,21 @@ mod tests {
             "Shuffle your grave into your deck. Draw a card."
         );
     }
+
+    #[test]
+    fn a_species_card_reads_like_any_other_card() {
+        assert_eq!(
+            text_of("Lakesong Undine"),
+            "1 water, Exhaust: Dispel a spell on the chain."
+        );
+        assert_eq!(
+            text_of("Mire Mother"),
+            "Venom. Dawn: Pay 1 shadow, or: 2 damage to you."
+        );
+        assert_eq!(text_of("Restless Levy"), "1 shadow: Regrow this card.");
+        assert_eq!(
+            text_of("Drowned Captain"),
+            "Pack. Played: The top 3 cards of the enemy deck go to the grave."
+        );
+    }
 }
