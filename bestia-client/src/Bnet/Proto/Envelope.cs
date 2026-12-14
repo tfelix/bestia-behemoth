@@ -266,312 +266,326 @@ namespace Bnet {
             "GihtZXNzYWdlcy9jYXJkcy9nZXRfY2FyZF9kZWNrc19jbXNnLnByb3RvGiht",
             "ZXNzYWdlcy9jYXJkcy9zYXZlX2NhcmRfZGVja19jbXNnLnByb3RvGiptZXNz",
             "YWdlcy9jYXJkcy9kZWxldGVfY2FyZF9kZWNrX2Ntc2cucHJvdG8aJG1lc3Nh",
-            "Z2VzL2NhcmRzL2NhcmRfZGVja3Nfc21zZy5wcm90byKYaQoIRW52ZWxvcGUS",
-            "MwoRb3BlcmF0aW9uX3N1Y2Nlc3MYASABKAsyFi5ibmV0Lk9wZXJhdGlvblN1",
-            "Y2Nlc3NIABIvCg9vcGVyYXRpb25fZXJyb3IYAiABKAsyFC5ibmV0Lk9wZXJh",
-            "dGlvbkVycm9ySAASKwoLc3RhdGVfYmF0Y2gYAyABKAsyFC5ibmV0LlN0YXRl",
-            "QmF0Y2hTTVNHSAASLwoNZGFtYWdlX2VudGl0eRgEIAEoCzIWLmJuZXQuRGFt",
-            "YWdlRW50aXR5U01TR0gAEi4KDmF1dGhlbnRpY2F0aW9uGGQgASgLMhQuYm5l",
-            "dC5BdXRoZW50aWNhdGlvbkgAEioKDGRpc2Nvbm5lY3RlZBhlIAEoCzISLmJu",
-            "ZXQuRGlzY29ubmVjdGVkSAASPQoWYXV0aGVudGljYXRpb25fc3VjY2Vzcxhm",
-            "IAEoCzIbLmJuZXQuQXV0aGVudGljYXRpb25TdWNjZXNzSAASGgoEcGluZxh4",
-            "IAEoCzIKLmJuZXQuUGluZ0gAEhoKBHBvbmcYeSABKAsyCi5ibmV0LlBvbmdI",
-            "ABIjCgljaGF0X2Ntc2cYeiABKAsyDi5ibmV0LkNoYXRDTVNHSAASIwoJY2hh",
-            "dF9zbXNnGHsgASgLMg4uYm5ldC5DaGF0U01TR0gAEjEKDnJlcXVlc3RfbG9n",
-            "b3V0GHwgASgLMhcuYm5ldC5SZXF1ZXN0TG9nb3V0Q01TR0gAEiIKBmRpYWxv",
-            "Zxh9IAEoCzIQLmJuZXQuRGlhbG9nU01TR0gAEjsKE2NvbnZlcnNhdGlvbl9j",
-            "aG9pY2UYfiABKAsyHC5ibmV0LkNvbnZlcnNhdGlvbkNob2ljZUNNU0dIABIk",
-            "CgdyZXNwYXduGH8gASgLMhEuYm5ldC5SZXNwYXduQ01TR0gAEicKCGludGVy",
-            "YWN0GIABIAEoCzISLmJuZXQuSW50ZXJhY3RDTVNHSAASLwoMY29udmVyc2F0",
-            "aW9uGIEBIAEoCzIWLmJuZXQuQ29udmVyc2F0aW9uU01TR0gAEicKCHJlYWRh",
-            "YmxlGIIBIAEoCzISLmJuZXQuUmVhZGFibGVTTVNHSAASKgoKd29ybGRfaG9s",
-            "ZBiDASABKAsyEy5ibmV0LldvcmxkSG9sZFNNU0dIABIqCgp3b3JsZF9pbmZv",
-            "GMgBIAEoCzITLmJuZXQuV29ybGRJbmZvU01TR0gAEjIKDmNodW5rX21hbmlm",
-            "ZXN0GMkBIAEoCzIXLmJuZXQuQ2h1bmtNYW5pZmVzdFNNU0dIABIwCg1jaHVu",
-            "a19yZXF1ZXN0GMoBIAEoCzIWLmJuZXQuQ2h1bmtSZXF1ZXN0Q01TR0gAEioK",
-            "CmNodW5rX2RhdGEYywEgASgLMhMuYm5ldC5DaHVua0RhdGFTTVNHSAASLAoL",
-            "Y2h1bmtfcGF0Y2gYzAEgASgLMhQuYm5ldC5DaHVua1BhdGNoU01TR0gAEiUK",
-            "B3dlYXRoZXIYzQEgASgLMhEuYm5ldC5XZWF0aGVyU01TR0gAEj8KFWNodW5r",
-            "X3N0YXRpY19lbnRpdGllcxjOASABKAsyHS5ibmV0LkNodW5rU3RhdGljRW50",
-            "aXRpZXNTTVNHSAASPwoVc3RhdGljX2VudGl0eV9yZW1vdmVkGM8BIAEoCzId",
-            "LmJuZXQuU3RhdGljRW50aXR5UmVtb3ZlZFNNU0dIABIuCgxjb2xsZWN0X3By",
-            "b3AY0AEgASgLMhUuYm5ldC5Db2xsZWN0UHJvcENNU0dIABIqCgp3b3JsZF90",
-            "aW1lGNEBIAEoCzITLmJuZXQuV29ybGRUaW1lU01TR0gAEj0KFGNodW5rX2dy",
-            "b3VuZF9vdmVybGF5GNIBIAEoCzIcLmJuZXQuQ2h1bmtHcm91bmRPdmVybGF5",
-            "U01TR0gAEjQKD2ludGVyYWN0X2VudGl0eRjTASABKAsyGC5ibmV0LkludGVy",
-            "YWN0RW50aXR5Q01TR0gAEjsKE2NodW5rX2dyb3VuZF9sYXllcnMY1AEgASgL",
-            "MhsuYm5ldC5DaHVua0dyb3VuZExheWVyc1NNU0dIABI7ChNjaHVua19ncm91",
-            "bmRfc3RhbXBzGNUBIAEoCzIbLmJuZXQuQ2h1bmtHcm91bmRTdGFtcHNTTVNH",
-            "SAASNwoRZ3JvdW5kX21hcmtfcnVsZXMY1gEgASgLMhkuYm5ldC5Hcm91bmRN",
-            "YXJrUnVsZXNTTVNHSAASHQoDZGlnGNcBIAEoCzINLmJuZXQuRGlnQ01TR0gA",
-            "EjYKEHRyZWFzdXJlX3NoaW1tZXIY2AEgASgLMhkuYm5ldC5UcmVhc3VyZVNo",
-            "aW1tZXJTTVNHSAASOwoTbWFwX21hcmtlcnNfY2hhbmdlZBjZASABKAsyGy5i",
-            "bmV0Lk1hcE1hcmtlcnNDaGFuZ2VkU01TR0gAEjAKDWdldF9pbnZlbnRvcnkY",
-            "rQIgASgLMhYuYm5ldC5HZXRJbnZlbnRvcnlDTVNHSAASJgoIdXNlX2l0ZW0Y",
-            "rgIgASgLMhEuYm5ldC5Vc2VJdGVtQ01TR0gAEigKCWRyb3BfaXRlbRivAiAB",
-            "KAsyEi5ibmV0LkRyb3BJdGVtQ01TR0gAEigKCWxvb3RfaXRlbRiwAiABKAsy",
-            "Ei5ibmV0Lkxvb3RJdGVtQ01TR0gAEioKCmVxdWlwX2l0ZW0YsQIgASgLMhMu",
-            "Ym5ldC5FcXVpcEl0ZW1DTVNHSAASLgoMdW5lcXVpcF9pdGVtGLICIAEoCzIV",
-            "LmJuZXQuVW5lcXVpcEl0ZW1DTVNHSAASMAoNdHJhbnNmZXJfaXRlbRizAiAB",
-            "KAsyFi5ibmV0LlRyYW5zZmVySXRlbUNNU0dIABIqCgpzZXRfcXVpdmVyGLQC",
-            "IAEoCzITLmJuZXQuU2V0UXVpdmVyQ01TR0gAEjIKDnN0b3JhZ2Vfb3BlbmVk",
-            "GLUCIAEoCzIXLmJuZXQuU3RvcmFnZU9wZW5lZFNNU0dIABIqCgpnZXRfbWFz",
-            "dGVyGJEDIAEoCzITLmJuZXQuR2V0TWFzdGVyQ01TR0gAEh8KBm1hc3RlchiS",
-            "AyABKAsyDC5ibmV0Lk1hc3RlckgAEjAKDXNlbGVjdF9tYXN0ZXIYkwMgASgL",
-            "MhYuYm5ldC5TZWxlY3RNYXN0ZXJDTVNHSAASJgoIZ2V0X3NlbGYYlAMgASgL",
-            "MhEuYm5ldC5HZXRTZWxmQ01TR0gAEh8KBHNlbGYYlQMgASgLMg4uYm5ldC5T",
-            "ZWxmU01TR0gAEjkKEmludmVzdF9za2lsbF9wb2ludBiWAyABKAsyGi5ibmV0",
-            "LkludmVzdFNraWxsUG9pbnRDTVNHSAASKgoKZ2V0X3NraWxscxiXAyABKAsy",
-            "Ey5ibmV0LkdldFNraWxsc0NNU0dIABIyCg5hY3RpdmF0ZV9za2lsbBiYAyAB",
-            "KAsyFy5ibmV0LkFjdGl2YXRlU2tpbGxDTVNHSAASMAoNY3JlYXRlX21hc3Rl",
-            "chiZAyABKAsyFi5ibmV0LkNyZWF0ZU1hc3RlckNNU0dIABI7ChNpbnZlc3Rf",
-            "c3RhdHVzX3BvaW50GJoDIAEoCzIbLmJuZXQuSW52ZXN0U3RhdHVzUG9pbnRD",
-            "TVNHSAASPAoUc2V0X2Jlc3RpYV9haV9jb25maWcYmwMgASgLMhsuYm5ldC5T",
-            "ZXRCZXN0aWFBaUNvbmZpZ0NNU0dIABI1ChBiZXN0aWFfYWlfY29uZmlnGJwD",
-            "IAEoCzIYLmJuZXQuQmVzdGlhQWlDb25maWdTTVNHSAASMAoNZGVsZXRlX21h",
-            "c3RlchidAyABKAsyFi5ibmV0LkRlbGV0ZU1hc3RlckNNU0dIABIyCg5iZXN0",
-            "aWFfY2FwdHVyZRieAyABKAsyFy5ibmV0LkJlc3RpYUNhcHR1cmVTTVNHSAAS",
-            "MAoNb3duZWRfYmVzdGlhcxifAyABKAsyFi5ibmV0Lk93bmVkQmVzdGlhc1NN",
-            "U0dIABIwCg1hY3RpdmVfZW50aXR5GKADIAEoCzIWLmJuZXQuQWN0aXZlRW50",
-            "aXR5U01TR0gAEjoKEnJlcXVlc3RfY29tcGVuZGl1bRihAyABKAsyGy5ibmV0",
-            "LlJlcXVlc3RDb21wZW5kaXVtQ01TR0gAEisKCmNvbXBlbmRpdW0YogMgASgL",
-            "MhQuYm5ldC5Db21wZW5kaXVtU01TR0gAEjIKDnNraWxsX2Nvb2xkb3duGKMD",
-            "IAEoCzIXLmJuZXQuU2tpbGxDb29sZG93blNNU0dIABI9ChRjYW5jZWxfc3Rh",
-            "dHVzX2VmZmVjdBikAyABKAsyHC5ibmV0LkNhbmNlbFN0YXR1c0VmZmVjdENN",
-            "U0dIABI7ChNvcGVuX2Jlc3RpYV9zdG9yYWdlGKUDIAEoCzIbLmJuZXQuT3Bl",
-            "bkJlc3RpYVN0b3JhZ2VDTVNHSAASMgoOYmVzdGlhX3N0b3JhZ2UYpgMgASgL",
-            "MhcuYm5ldC5CZXN0aWFTdG9yYWdlU01TR0gAEj0KFHN1bW1vbl9zdG9yZWRf",
-            "YmVzdGlhGKcDIAEoCzIcLmJuZXQuU3VtbW9uU3RvcmVkQmVzdGlhQ01TR0gA",
-            "EjkKEnN3YXBfc3RvcmVkX2Jlc3RpYRioAyABKAsyGi5ibmV0LlN3YXBTdG9y",
-            "ZWRCZXN0aWFDTVNHSAASPwoVcmVsZWFzZV9zdG9yZWRfYmVzdGlhGKkDIAEo",
-            "CzIdLmJuZXQuUmVsZWFzZVN0b3JlZEJlc3RpYUNNU0dIABIwCg1yZW5hbWVf",
-            "YmVzdGlhGKoDIAEoCzIWLmJuZXQuUmVuYW1lQmVzdGlhQ01TR0gAEjQKD2Jl",
-            "c3RpYV9hY3Rpdml0eRirAyABKAsyGC5ibmV0LkJlc3RpYUFjdGl2aXR5U01T",
-            "R0gAEiwKC2Jlc3RpYV9uZXdzGKwDIAEoCzIULmJuZXQuQmVzdGlhTmV3c1NN",
-            "U0dIABIsCgthd2F5X3JlcG9ydBitAyABKAsyFC5ibmV0LkF3YXlSZXBvcnRT",
-            "TVNHSAASNQoQZ2V0X2Jlc3RpYV9kaWFyeRiuAyABKAsyGC5ibmV0LkdldEJl",
-            "c3RpYURpYXJ5Q01TR0gAEi4KDGJlc3RpYV9kaWFyeRivAyABKAsyFS5ibmV0",
-            "LkJlc3RpYURpYXJ5U01TR0gAEjkKFHNlbGVjdF9hY3RpdmVfZW50aXR5GPQD",
-            "IAEoCzIYLmJuZXQuU2VsZWN0QWN0aXZlRW50aXR5SAASKAoLbW92ZV9lbnRp",
-            "dHkY+gMgASgLMhAuYm5ldC5Nb3ZlRW50aXR5SAASMAoNam91cm5leV9lbmRl",
-            "ZBj7AyABKAsyFi5ibmV0LkpvdXJuZXlFbmRlZFNNU0dIABIwCg1hdHRhY2tf",
-            "ZW50aXR5GPcDIAEoCzIWLmJuZXQuQXR0YWNrRW50aXR5Q01TR0gAEiEKBWVt",
-            "b3RlGPwDIAEoCzIPLmJuZXQuRW1vdGVDTVNHSAASOwoTYWNjZXB0X3BhcnR5",
-            "X2ludml0ZRjYBCABKAsyGy5ibmV0LkFjY2VwdFBhcnR5SW52aXRlQ01TR0gA",
-            "Ej0KFGRlY2xpbmVfcGFydHlfaW52aXRlGNkEIAEoCzIcLmJuZXQuRGVjbGlu",
-            "ZVBhcnR5SW52aXRlQ01TR0gAEjYKEHBhcnR5X2ludml0YXRpb24Y2gQgASgL",
-            "MhkuYm5ldC5QYXJ0eUludml0YXRpb25TTVNHSAASKgoKcGFydHlfaW5mbxjd",
-            "BCABKAsyEy5ibmV0LlBhcnR5SW5mb1NNU0dIABIwCg1kaXNiYW5kX3BhcnR5",
-            "GN8EIAEoCzIWLmJuZXQuRGlzYmFuZFBhcnR5U01TR0gAEi4KDGNyZWF0ZV9w",
-            "YXJ0eRjgBCABKAsyFS5ibmV0LkNyZWF0ZVBhcnR5Q01TR0gAEiwKC2xlYXZl",
-            "X3BhcnR5GOEEIAEoCzIULmJuZXQuTGVhdmVQYXJ0eUNNU0dIABI7ChNyZW1v",
-            "dmVfcGFydHlfbWVtYmVyGOIEIAEoCzIbLmJuZXQuUmVtb3ZlUGFydHlNZW1i",
-            "ZXJDTVNHSAASPwoVcmVxdWVzdF9kaXNiYW5kX3BhcnR5GOMEIAEoCzIdLmJu",
-            "ZXQuUmVxdWVzdERpc2JhbmRQYXJ0eUNNU0dIABJFChhyZXF1ZXN0X3BhcnR5",
-            "X2ludml0YXRpb24Y5AQgASgLMiAuYm5ldC5SZXF1ZXN0UGFydHlJbnZpdGF0",
-            "aW9uQ01TR0gAEjkKEnJlcXVlc3RfcGFydHlfaW5mbxjlBCABKAsyGi5ibmV0",
-            "LlJlcXVlc3RQYXJ0eUluZm9DTVNHSAASOgoTc2V0X3BhcnR5X2V4cF9zaGFy",
-            "ZRjmBCABKAsyGi5ibmV0LlNldFBhcnR5RXhwU2hhcmVDTVNHSAASPAoUc2V0",
-            "X3BhcnR5X2xvb3Rfc2hhcmUY5wQgASgLMhsuYm5ldC5TZXRQYXJ0eUxvb3RT",
-            "aGFyZUNNU0dIABIuCgxjcmVhdGVfZ3VpbGQY7AQgASgLMhUuYm5ldC5DcmVh",
-            "dGVHdWlsZENNU0dIABI5ChJyZXF1ZXN0X2d1aWxkX2luZm8Y7QQgASgLMhou",
-            "Ym5ldC5SZXF1ZXN0R3VpbGRJbmZvQ01TR0gAEjMKD2ludml0ZV90b19ndWls",
-            "ZBjuBCABKAsyFy5ibmV0Lkludml0ZVRvR3VpbGRDTVNHSAASOwoTYW5zd2Vy",
-            "X2d1aWxkX2ludml0ZRjvBCABKAsyGy5ibmV0LkFuc3dlckd1aWxkSW52aXRl",
-            "Q01TR0gAEiwKC2xlYXZlX2d1aWxkGPAEIAEoCzIULmJuZXQuTGVhdmVHdWls",
-            "ZENNU0dIABI3ChFraWNrX2d1aWxkX21lbWJlchjxBCABKAsyGS5ibmV0Lktp",
-            "Y2tHdWlsZE1lbWJlckNNU0dIABI+ChVzZXRfZ3VpbGRfbWVtYmVyX3JhbmsY",
-            "8gQgASgLMhwuYm5ldC5TZXRHdWlsZE1lbWJlclJhbmtDTVNHSAASMwoPc2F2",
-            "ZV9ndWlsZF9yYW5rGPMEIAEoCzIXLmJuZXQuU2F2ZUd1aWxkUmFua0NNU0dI",
-            "ABI3ChFkZWxldGVfZ3VpbGRfcmFuaxj0BCABKAsyGS5ibmV0LkRlbGV0ZUd1",
-            "aWxkUmFua0NNU0dIABI5ChJpbnZlc3RfZ3VpbGRfc2tpbGwY9QQgASgLMhou",
-            "Ym5ldC5JbnZlc3RHdWlsZFNraWxsQ01TR0gAEjAKDWRpc2JhbmRfZ3VpbGQY",
-            "9gQgASgLMhYuYm5ldC5EaXNiYW5kR3VpbGRDTVNHSAASKgoKZ3VpbGRfaW5m",
-            "bxj3BCABKAsyEy5ibmV0Lkd1aWxkSW5mb1NNU0dIABI2ChBndWlsZF9pbnZp",
-            "dGF0aW9uGPgEIAEoCzIZLmJuZXQuR3VpbGRJbnZpdGF0aW9uU01TR0gAEioK",
-            "Cmd1aWxkX2xlZnQY+QQgASgLMhMuYm5ldC5HdWlsZExlZnRTTVNHSAASPQoU",
-            "Z3VpbGRfc2tpbGxfY29vbGRvd24Y+gQgASgLMhwuYm5ldC5HdWlsZFNraWxs",
-            "Q29vbGRvd25TTVNHSAASLgoMZ3VpbGRfbm90aWNlGPsEIAEoCzIVLmJuZXQu",
-            "R3VpbGROb3RpY2VTTVNHSAASNwoRcmVxdWVzdF9ndWlsZF9sb2cY/AQgASgL",
-            "MhkuYm5ldC5SZXF1ZXN0R3VpbGRMb2dDTVNHSAASKAoJZ3VpbGRfbG9nGP0E",
-            "IAEoCzISLmJuZXQuR3VpbGRMb2dTTVNHSAASMQoOc2V0X2d1aWxkX21vdGQY",
-            "/gQgASgLMhYuYm5ldC5TZXRHdWlsZE1vdGRDTVNHSAASNQoQc2V0X2d1aWxk",
-            "X2VtYmxlbRj/BCABKAsyGC5ibmV0LlNldEd1aWxkRW1ibGVtQ01TR0gAEkcK",
-            "GXRyYW5zZmVyX2d1aWxkX2xlYWRlcnNoaXAYgAUgASgLMiEuYm5ldC5UcmFu",
-            "c2Zlckd1aWxkTGVhZGVyc2hpcENNU0dIABI9ChRsaWZ0X2d1aWxkX2V4cHVs",
-            "c2lvbhiBBSABKAsyHC5ibmV0LkxpZnRHdWlsZEV4cHVsc2lvbkNNU0dIABJF",
-            "ChhyZXF1ZXN0X2ZhY3Rpb25fc3RhbmRpbmcYgwUgASgLMiAuYm5ldC5SZXF1",
-            "ZXN0RmFjdGlvblN0YW5kaW5nQ01TR0gAEjYKEGZhY3Rpb25fc3RhbmRpbmcY",
-            "hAUgASgLMhkuYm5ldC5GYWN0aW9uU3RhbmRpbmdTTVNHSAASMAoNdGVtcGxl",
-            "X3ByaWVzdBiGBSABKAsyFi5ibmV0LlRlbXBsZVByaWVzdFNNU0dIABI0Cg9h",
-            "dG9uZW1lbnRfb2ZmZXIYigUgASgLMhguYm5ldC5BdG9uZW1lbnRPZmZlclNN",
-            "U0dIABI4ChFjcmFmdGFibGVfcmVjaXBlcxi8BSABKAsyGi5ibmV0LkNyYWZ0",
-            "YWJsZVJlY2lwZXNTTVNHSAASKgoKY3JhZnRfaXRlbRi9BSABKAsyEy5ibmV0",
-            "LkNyYWZ0SXRlbUNNU0dIABIuCgxjYW5jZWxfY3JhZnQYvgUgASgLMhUuYm5l",
-            "dC5DYW5jZWxDcmFmdENNU0dIABI0Cg9kaXNjb3Zlcl9yZWNpcGUYvwUgASgL",
-            "MhguYm5ldC5EaXNjb3ZlclJlY2lwZUNNU0dIABI2ChBkaXNjb3ZlcnlfcmVz",
-            "dWx0GMAFIAEoCzIZLmJuZXQuRGlzY292ZXJ5UmVzdWx0U01TR0gAEjAKDW1h",
-            "dGVyaWFsX2F4ZXMYwQUgASgLMhYuYm5ldC5NYXRlcmlhbEF4ZXNTTVNHSAAS",
-            "MAoNb3Blbl9jcmFmdGluZxjCBSABKAsyFi5ibmV0Lk9wZW5DcmFmdGluZ0NN",
-            "U0dIABImCghhZGRfd29vZBjDBSABKAsyES5ibmV0LkFkZFdvb2RDTVNHSAAS",
-            "LAoLcXVldWVfY3JhZnQYxAUgASgLMhQuYm5ldC5RdWV1ZUNyYWZ0Q01TR0gA",
-            "EjkKEmNhbmNlbF9xdWV1ZV9lbnRyeRjFBSABKAsyGi5ibmV0LkNhbmNlbFF1",
-            "ZXVlRW50cnlDTVNHSAASMAoNc3RhdGlvbl9zdGF0ZRjGBSABKAsyFi5ibmV0",
-            "LlN0YXRpb25TdGF0ZVNNU0dIABI5ChJzZXRfc3RhdGlvbl93b3JrZXIYxwUg",
-            "ASgLMhouYm5ldC5TZXRTdGF0aW9uV29ya2VyQ01TR0gAEi4KDGRldmljZV9z",
-            "dGF0ZRjIBSABKAsyFS5ibmV0LkRldmljZVN0YXRlU01TR0gAEiwKC2Rldmlj",
-            "ZV9sb2FkGMkFIAEoCzIULmJuZXQuRGV2aWNlTG9hZENNU0dIABIsCgtkZXZp",
-            "Y2VfdGFrZRjKBSABKAsyFC5ibmV0LkRldmljZVRha2VDTVNHSAASLgoMbWlu",
-            "aW5nX3NoYWZ0GMsFIAEoCzIVLmJuZXQuTWluaW5nU2hhZnRTTVNHSAASMAoN",
-            "cmVxdWVzdF90cmFkZRigBiABKAsyFi5ibmV0LlJlcXVlc3RUcmFkZUNNU0dI",
-            "ABI9ChRhbnN3ZXJfdHJhZGVfcmVxdWVzdBihBiABKAsyHC5ibmV0LkFuc3dl",
-            "clRyYWRlUmVxdWVzdENNU0dIABI1ChBvZmZlcl90cmFkZV9pdGVtGKIGIAEo",
-            "CzIYLmJuZXQuT2ZmZXJUcmFkZUl0ZW1DTVNHSAASOQoScmV0cmFjdF90cmFk",
-            "ZV9pdGVtGKMGIAEoCzIaLmJuZXQuUmV0cmFjdFRyYWRlSXRlbUNNU0dIABIx",
-            "Cg5zZXRfdHJhZGVfbG9jaxikBiABKAsyFi5ibmV0LlNldFRyYWRlTG9ja0NN",
-            "U0dIABIwCg1jb25maXJtX3RyYWRlGKUGIAEoCzIWLmJuZXQuQ29uZmlybVRy",
-            "YWRlQ01TR0gAEi4KDGNhbmNlbF90cmFkZRimBiABKAsyFS5ibmV0LkNhbmNl",
-            "bFRyYWRlQ01TR0gAEjAKDXRyYWRlX3JlcXVlc3QYqgYgASgLMhYuYm5ldC5U",
-            "cmFkZVJlcXVlc3RTTVNHSAASLAoLdHJhZGVfc3RhdGUYqwYgASgLMhQuYm5l",
-            "dC5UcmFkZVN0YXRlU01TR0gAEigKCW9wZW5fc2hvcBi0BiABKAsyEi5ibmV0",
-            "Lk9wZW5TaG9wQ01TR0gAEioKCnNob3BfdHJhZGUYtQYgASgLMhMuYm5ldC5T",
-            "aG9wVHJhZGVDTVNHSAASKgoKc2hvcF9vZmZlchi2BiABKAsyEy5ibmV0LlNo",
-            "b3BPZmZlclNNU0dIABIqCgpzaG9wX3F1b3RlGLcGIAEoCzITLmJuZXQuU2hv",
-            "cFF1b3RlQ01TR0gAEjEKEXNob3BfcXVvdGVfcmVzdWx0GLgGIAEoCzITLmJu",
-            "ZXQuU2hvcFF1b3RlU01TR0gAEjkKEmF1Y3Rpb25faG91c2Vfb3BlbhjIBiAB",
-            "KAsyGi5ibmV0LkF1Y3Rpb25Ib3VzZU9wZW5TTVNHSAASNwoRbGlzdF9hdWN0",
-            "aW9uX2l0ZW0YyQYgASgLMhkuYm5ldC5MaXN0QXVjdGlvbkl0ZW1DTVNHSAAS",
-            "NAoPc2VhcmNoX2F1Y3Rpb25zGMoGIAEoCzIYLmJuZXQuU2VhcmNoQXVjdGlv",
-            "bnNDTVNHSAASNgoQYXVjdGlvbl9saXN0aW5ncxjLBiABKAsyGS5ibmV0LkF1",
-            "Y3Rpb25MaXN0aW5nc1NNU0dIABI7ChNidXlfYXVjdGlvbl9saXN0aW5nGMwG",
-            "IAEoCzIbLmJuZXQuQnV5QXVjdGlvbkxpc3RpbmdDTVNHSAASQQoWY2FuY2Vs",
-            "X2F1Y3Rpb25fbGlzdGluZxjNBiABKAsyHi5ibmV0LkNhbmNlbEF1Y3Rpb25M",
-            "aXN0aW5nQ01TR0gAEjgKEWF1Y3Rpb25fcHVyY2hhc2VkGNEGIAEoCzIaLmJu",
-            "ZXQuQXVjdGlvblB1cmNoYXNlZFNNU0dIABIsCgtzZW5kX2xldHRlchjcBiAB",
-            "KAsyFC5ibmV0LlNlbmRMZXR0ZXJDTVNHSAASLAoLbGV0dGVyX3NlbnQY3QYg",
-            "ASgLMhQuYm5ldC5MZXR0ZXJTZW50U01TR0gAEjQKD3JlcXVlc3RfbGV0dGVy",
-            "cxjeBiABKAsyGC5ibmV0LlJlcXVlc3RMZXR0ZXJzQ01TR0gAEiUKB2xldHRl",
-            "cnMY3wYgASgLMhEuYm5ldC5MZXR0ZXJzU01TR0gAEiwKC3JlYWRfbGV0dGVy",
-            "GOAGIAEoCzIULmJuZXQuUmVhZExldHRlckNNU0dIABIwCg1kZWxldGVfbGV0",
-            "dGVyGOEGIAEoCzIWLmJuZXQuRGVsZXRlTGV0dGVyQ01TR0gAEjIKDmxldHRl",
-            "cl9hcnJpdmVkGOIGIAEoCzIXLmJuZXQuTGV0dGVyQXJyaXZlZFNNU0dIABI1",
-            "ChBwb3N0X29mZmljZV9vcGVuGOMGIAEoCzIYLmJuZXQuUG9zdE9mZmljZU9w",
-            "ZW5TTVNHSAASPAoUc2V0X2hvbWVfcG9zdF9vZmZpY2UY5AYgASgLMhsuYm5l",
-            "dC5TZXRIb21lUG9zdE9mZmljZUNNU0dIABIsCgtzZW5kX3BhcmNlbBjlBiAB",
-            "KAsyFC5ibmV0LlNlbmRQYXJjZWxDTVNHSAASLgoMcXVvdGVfcGFyY2VsGOYG",
-            "IAEoCzIVLmJuZXQuUXVvdGVQYXJjZWxDTVNHSAASLgoMcGFyY2VsX3F1b3Rl",
-            "GOcGIAEoCzIVLmJuZXQuUGFyY2VsUXVvdGVTTVNHSAASLAoLcGFyY2VsX3Nl",
-            "bnQY6AYgASgLMhQuYm5ldC5QYXJjZWxTZW50U01TR0gAEiUKB3BhcmNlbHMY",
-            "6QYgASgLMhEuYm5ldC5QYXJjZWxzU01TR0gAEjIKDmNvbGxlY3RfcGFyY2Vs",
-            "GOoGIAEoCzIXLmJuZXQuQ29sbGVjdFBhcmNlbENNU0dIABIwCg1yZWZ1c2Vf",
-            "cGFyY2VsGOsGIAEoCzIWLmJuZXQuUmVmdXNlUGFyY2VsQ01TR0gAEjIKDnBh",
-            "cmNlbF9hcnJpdmVkGOwGIAEoCzIXLmJuZXQuUGFyY2VsQXJyaXZlZFNNU0dI",
-            "ABIsCgtyb3V0ZV9ib2FyZBjtBiABKAsyFC5ibmV0LlJvdXRlQm9hcmRTTVNH",
-            "SAASLgoMdGFrZV9wYXJjZWxzGO4GIAEoCzIVLmJuZXQuVGFrZVBhcmNlbHND",
-            "TVNHSAASMgoOZm9yd2FyZF9wYXJjZWwY7wYgASgLMhcuYm5ldC5Gb3J3YXJk",
-            "UGFyY2VsQ01TR0gAEjIKDnVwZ3JhZGVfb2ZmaWNlGPAGIAEoCzIXLmJuZXQu",
-            "VXBncmFkZU9mZmljZUNNU0dIABIwCg1ub3RlYm9va19saXN0GIQHIAEoCzIW",
-            "LmJuZXQuTm90ZWJvb2tMaXN0Q01TR0gAEicKCG5vdGVib29rGIUHIAEoCzIS",
-            "LmJuZXQuTm90ZWJvb2tTTVNHSAASLgoMbm90ZWJvb2tfcHV0GIYHIAEoCzIV",
-            "LmJuZXQuTm90ZWJvb2tQdXRDTVNHSAASNAoPbm90ZWJvb2tfZGVsZXRlGIcH",
-            "IAEoCzIYLmJuZXQuTm90ZWJvb2tEZWxldGVDTVNHSAASNgoQbm90ZWJvb2tf",
-            "Y2hhbmdlZBiIByABKAsyGS5ibmV0Lk5vdGVib29rQ2hhbmdlZFNNU0dIABI0",
-            "Cg9zdXJ2ZXlfbWluaWdhbWUYjgcgASgLMhguYm5ldC5TdXJ2ZXlNaW5pZ2Ft",
-            "ZVNNU0dIABIuCgxzdXJ2ZXlfc3RvcHMYjwcgASgLMhUuYm5ldC5TdXJ2ZXlT",
-            "dG9wc0NNU0dIABIsCgtzZW5zZV9tYXJrcxiQByABKAsyFC5ibmV0LlNlbnNl",
-            "TWFya3NTTVNHSAASLgoMc3RyZWV0X3N0YWxsGJEHIAEoCzIVLmJuZXQuU3Ry",
-            "ZWV0U3RhbGxTTVNHSAASKgoKc3RhbGxfbGlzdBiSByABKAsyEy5ibmV0LlN0",
-            "YWxsTGlzdENNU0dIABIuCgxzdGFsbF91bmxpc3QYkwcgASgLMhUuYm5ldC5T",
-            "dGFsbFVubGlzdENNU0dIABIoCglzdGFsbF9idXkYlAcgASgLMhIuYm5ldC5T",
-            "dGFsbEJ1eUNNU0dIABIwCg1tb25zdGVyX3NlbnNlGJUHIAEoCzIWLmJuZXQu",
-            "TW9uc3RlclNlbnNlU01TR0gAEjgKFXNwZWxsX3Njcm9sbHNfcmVxdWVzdBiW",
-            "ByABKAsyFi5ibmV0LlNwZWxsU2Nyb2xsc0NNU0dIABIwCg1zcGVsbF9zY3Jv",
-            "bGxzGJcHIAEoCzIWLmJuZXQuU3BlbGxTY3JvbGxzU01TR0gAEkQKG2luc2Ny",
-            "aXB0aW9uX29wdGlvbnNfcmVxdWVzdBiaByABKAsyHC5ibmV0Lkluc2NyaXB0",
-            "aW9uT3B0aW9uc0NNU0dIABI8ChNpbnNjcmlwdGlvbl9vcHRpb25zGJsHIAEo",
-            "CzIcLmJuZXQuSW5zY3JpcHRpb25PcHRpb25zU01TR0gAEjoKFnNwZWxsX2Jp",
-            "bmRpbmdzX3JlcXVlc3QYnAcgASgLMhcuYm5ldC5TcGVsbEJpbmRpbmdzQ01T",
-            "R0gAEjIKDnNwZWxsX2JpbmRpbmdzGJ0HIAEoCzIXLmJuZXQuU3BlbGxCaW5k",
-            "aW5nc1NNU0dIABIqCgpzY3J5X3NpZ2h0GJ4HIAEoCzITLmJuZXQuU2NyeVNp",
-            "Z2h0U01TR0gAEjQKD3BsYW5fc2V0dGxlbWVudBi2ByABKAsyGC5ibmV0LlBs",
-            "YW5TZXR0bGVtZW50Q01TR0gAEjoKEnNldHRsZW1lbnRfcGxhbm5lZBi3ByAB",
-            "KAsyGy5ibmV0LlNldHRsZW1lbnRQbGFubmVkU01TR0gAEjQKD3NldHRsZW1l",
-            "bnRfc2lnbhi4ByABKAsyGC5ibmV0LlNldHRsZW1lbnRTaWduU01TR0gAEj0K",
-            "FHRlYXJfZG93bl9zZXR0bGVtZW50GLkHIAEoCzIcLmJuZXQuVGVhckRvd25T",
-            "ZXR0bGVtZW50Q01TR0gAEjYKEG9mZmVyX3NldHRsZW1lbnQYugcgASgLMhku",
-            "Ym5ldC5PZmZlclNldHRsZW1lbnRDTVNHSAASNgoQc2V0dGxlbWVudF9vZmZl",
-            "chi7ByABKAsyGS5ibmV0LlNldHRsZW1lbnRPZmZlclNNU0dIABJDChdhbnN3",
-            "ZXJfc2V0dGxlbWVudF9vZmZlchi8ByABKAsyHy5ibmV0LkFuc3dlclNldHRs",
-            "ZW1lbnRPZmZlckNNU0dIABI4ChFzZXR0bGVtZW50X25vdGljZRi9ByABKAsy",
-            "Gi5ibmV0LlNldHRsZW1lbnROb3RpY2VTTVNHSAASNgoQcmVwYWlyX3N0cnVj",
-            "dHVyZRi+ByABKAsyGS5ibmV0LlJlcGFpclN0cnVjdHVyZUNNU0dIABIzCg9z",
-            "ZXRfYXVjdGlvbl9mZWUYwAcgASgLMhcuYm5ldC5TZXRBdWN0aW9uRmVlQ01T",
-            "R0gAEj0KFGNvbGxlY3RfYXVjdGlvbl90aWxsGMEHIAEoCzIcLmJuZXQuQ29s",
-            "bGVjdEF1Y3Rpb25UaWxsQ01TR0gAEkIKF3RlYXJfZG93bl9hdWN0aW9uX2hv",
-            "dXNlGMIHIAEoCzIeLmJuZXQuVGVhckRvd25BdWN0aW9uSG91c2VDTVNHSAAS",
-            "LAoLYmlkX2F1Y3Rpb24YwwcgASgLMhQuYm5ldC5CaWRBdWN0aW9uQ01TR0gA",
-            "Ej8KFXRyYWRlX2FncmVlbWVudF9vZmZlchjEByABKAsyHS5ibmV0LlRyYWRl",
-            "QWdyZWVtZW50T2ZmZXJTTVNHSAASQQoWYW5zd2VyX3RyYWRlX2FncmVlbWVu",
-            "dBjFByABKAsyHi5ibmV0LkFuc3dlclRyYWRlQWdyZWVtZW50Q01TR0gAEjEK",
-            "DmN1dF90cmFkZV9saW5rGMYHIAEoCzIWLmJuZXQuQ3V0VHJhZGVMaW5rQ01T",
-            "R0gAEjcKEXRyYWRlX2xpbmtfbm90aWNlGMcHIAEoCzIZLmJuZXQuVHJhZGVM",
-            "aW5rTm90aWNlU01TR0gAEjQKD3JlcXVlc3RfcGlja3VwcxjIByABKAsyGC5i",
-            "bmV0LlJlcXVlc3RQaWNrdXBzQ01TR0gAEiUKB3BpY2t1cHMYyQcgASgLMhEu",
-            "Ym5ldC5QaWNrdXBzU01TR0gAEjIKDmNvbGxlY3RfcGlja3VwGMoHIAEoCzIX",
-            "LmJuZXQuQ29sbGVjdFBpY2t1cENNU0dIABIsCgtwb3N0X3BpY2t1cBjLByAB",
-            "KAsyFC5ibmV0LlBvc3RQaWNrdXBDTVNHSAASKAoJY2FzdF9saW5lGJgHIAEo",
-            "CzISLmJuZXQuQ2FzdExpbmVDTVNHSAASLAoLc3RyaWtlX2xpbmUYmQcgASgL",
-            "MhQuYm5ldC5TdHJpa2VMaW5lQ01TR0gAEjIKDnN0YXJ0X2JyZWVkaW5nGKIH",
-            "IAEoCzIXLmJuZXQuU3RhcnRCcmVlZGluZ0NNU0dIABI/ChVyZWxlYXNlX2Jy",
-            "ZWVkaW5nX3BhaXIYowcgASgLMh0uYm5ldC5SZWxlYXNlQnJlZWRpbmdQYWly",
-            "Q01TR0gAEiYKCHRha2VfZWdnGKQHIAEoCzIRLmJuZXQuVGFrZUVnZ0NNU0dI",
-            "ABIsCgtpbnNwZWN0X2VnZxilByABKAsyFC5ibmV0Lkluc3BlY3RFZ2dDTVNH",
-            "SAASMAoNYnJlZWRpbmdfZmFybRimByABKAsyFi5ibmV0LkJyZWVkaW5nRmFy",
-            "bVNNU0dIABIqCgpiZXN0aWFfZWdnGKcHIAEoCzITLmJuZXQuQmVzdGlhRWdn",
-            "U01TR0gAEjcKEWdldF9iZXN0aWFfb3JkZXJzGKwHIAEoCzIZLmJuZXQuR2V0",
-            "QmVzdGlhT3JkZXJzQ01TR0gAEjEKDmdldF9vcmRlcl9ib29rGK0HIAEoCzIW",
-            "LmJuZXQuR2V0T3JkZXJCb29rQ01TR0gAEioKCm9yZGVyX2Jvb2sYrgcgASgL",
-            "MhMuYm5ldC5PcmRlckJvb2tTTVNHSAASNwoRc2F2ZV9vcmRlcl9wcmVzZXQY",
-            "rwcgASgLMhkuYm5ldC5TYXZlT3JkZXJQcmVzZXRDTVNHSAASOwoTZGVsZXRl",
-            "X29yZGVyX3ByZXNldBiwByABKAsyGy5ibmV0LkRlbGV0ZU9yZGVyUHJlc2V0",
-            "Q01TR0gAEjEKDnNhdmVfd29ya19hcmVhGLEHIAEoCzIWLmJuZXQuU2F2ZVdv",
-            "cmtBcmVhQ01TR0gAEigKCXF1ZXN0X2xvZxjUByABKAsyEi5ibmV0LlF1ZXN0",
-            "TG9nU01TR0gAEjAKDXF1ZXN0X3VwZGF0ZWQY1QcgASgLMhYuYm5ldC5RdWVz",
-            "dFVwZGF0ZWRTTVNHSAASMAoNYWJhbmRvbl9xdWVzdBjWByABKAsyFi5ibmV0",
-            "LkFiYW5kb25RdWVzdENNU0dIABIrCgpibGFja2JvYXJkGNcHIAEoCzIULmJu",
-            "ZXQuQmxhY2tib2FyZFNNU0dIABIuCgxkZWNpZGVfcXVlc3QY2AcgASgLMhUu",
-            "Ym5ldC5EZWNpZGVRdWVzdENNU0dIABI9ChRlbXB5cml0ZV9wbGFudF9vZmZl",
-            "chjZByABKAsyHC5ibmV0LkVtcHlyaXRlUGxhbnRPZmZlclNNU0dIABIrCgpz",
-            "dHJvbmdob2xkGNoHIAEoCzIULmJuZXQuU3Ryb25naG9sZFNNU0dIABI6ChZz",
-            "dHJvbmdob2xkX3RhYl9yZXF1ZXN0GNsHIAEoCzIXLmJuZXQuU3Ryb25naG9s",
-            "ZFRhYkNNU0dIABIyCg5zdHJvbmdob2xkX3RhYhjcByABKAsyFy5ibmV0LlN0",
-            "cm9uZ2hvbGRUYWJTTVNHSAASLwoMYW5ub3VuY2VtZW50GN0HIAEoCzIWLmJu",
-            "ZXQuQW5ub3VuY2VtZW50U01TR0gAEh0KA2lubhjeByABKAsyDS5ibmV0Lklu",
-            "blNNU0dIABI4ChJzZXRfaW5uX3NhdmVfcG9pbnQY3wcgASgLMhkuYm5ldC5T",
-            "ZXRJbm5TYXZlUG9pbnRDTVNHSAASLgoMdGVuZF9iZXN0aWFzGOAHIAEoCzIV",
-            "LmJuZXQuVGVuZEJlc3RpYXNDTVNHSAASLwoNZ21fbWFuYV9sYXllchjhByAB",
-            "KAsyFS5ibmV0LkdtTWFuYUxheWVyU01TR0gAEigKCXdvcmxkX2VuZBjiByAB",
-            "KAsyEi5ibmV0LldvcmxkRW5kU01TR0gAEioKCnRvd25fd29ya3MY4wcgASgL",
-            "MhMuYm5ldC5Ub3duV29ya3NTTVNHSAASNgoQY2h1bmtfc3RydWN0dXJlcxjk",
-            "ByABKAsyGS5ibmV0LkNodW5rU3RydWN0dXJlc1NNU0dIABI0Cg9zdHJ1Y3R1",
-            "cmVfZGVsdGEY5QcgASgLMhguYm5ldC5TdHJ1Y3R1cmVEZWx0YVNNU0dIABIz",
-            "Cg9vcGVuX2NhcmRfYWxidW0Y5gcgASgLMhcuYm5ldC5PcGVuQ2FyZEFsYnVt",
-            "Q01TR0gAEjgKEnB1dF9jYXJkc19pbl9hbGJ1bRjnByABKAsyGS5ibmV0LlB1",
-            "dENhcmRzSW5BbGJ1bUNNU0dIABI+ChV0YWtlX2NhcmRzX2Zyb21fYWxidW0Y",
-            "6AcgASgLMhwuYm5ldC5UYWtlQ2FyZHNGcm9tQWxidW1DTVNHSAASKgoKY2Fy",
-            "ZF9hbGJ1bRjpByABKAsyEy5ibmV0LkNhcmRBbGJ1bVNNU0dIABIxCg5nZXRf",
-            "Y2FyZF9kZWNrcxjqByABKAsyFi5ibmV0LkdldENhcmREZWNrc0NNU0dIABIx",
-            "Cg5zYXZlX2NhcmRfZGVjaxjrByABKAsyFi5ibmV0LlNhdmVDYXJkRGVja0NN",
-            "U0dIABI1ChBkZWxldGVfY2FyZF9kZWNrGOwHIAEoCzIYLmJuZXQuRGVsZXRl",
-            "Q2FyZERlY2tDTVNHSAASKgoKY2FyZF9kZWNrcxjtByABKAsyEy5ibmV0LkNh",
-            "cmREZWNrc1NNU0dIAEIJCgdtZXNzYWdlSgYI9gMQ9wNKBgj4AxD5A0oGCPkD",
-            "EPoDSgYI/gMQngRKBgj1AxD2A0oGCM4GENEGSgYIggUQgwVKBgiFBRCGBUIm",
-            "ChVuZXQuYmVzdGlhLmJuZXQucHJvdG9CDUVudmVsb3BlUHJvdG9iBnByb3Rv",
-            "Mw=="));
+            "Z2VzL2NhcmRzL2NhcmRfZGVja3Nfc21zZy5wcm90bxo0bWVzc2FnZXMvY2Fy",
+            "ZHMvbWF0Y2gvY2hhbGxlbmdlX2NhcmRfbWF0Y2hfY21zZy5wcm90bxo0bWVz",
+            "c2FnZXMvY2FyZHMvbWF0Y2gvY2FyZF9tYXRjaF9jaGFsbGVuZ2Vfc21zZy5w",
+            "cm90bxoxbWVzc2FnZXMvY2FyZHMvbWF0Y2gvYW5zd2VyX2NhcmRfbWF0Y2hf",
+            "Y21zZy5wcm90bxoxbWVzc2FnZXMvY2FyZHMvbWF0Y2gvY2FyZF9tYXRjaF9h",
+            "Y3Rpb25fY21zZy5wcm90bxovbWVzc2FnZXMvY2FyZHMvbWF0Y2gvY2FyZF9t",
+            "YXRjaF92aWV3X3Ntc2cucHJvdG8aLm1lc3NhZ2VzL2NhcmRzL21hdGNoL2Nh",
+            "cmRfbWF0Y2hfZW5kX3Ntc2cucHJvdG8i8GsKCEVudmVsb3BlEjMKEW9wZXJh",
+            "dGlvbl9zdWNjZXNzGAEgASgLMhYuYm5ldC5PcGVyYXRpb25TdWNjZXNzSAAS",
+            "LwoPb3BlcmF0aW9uX2Vycm9yGAIgASgLMhQuYm5ldC5PcGVyYXRpb25FcnJv",
+            "ckgAEisKC3N0YXRlX2JhdGNoGAMgASgLMhQuYm5ldC5TdGF0ZUJhdGNoU01T",
+            "R0gAEi8KDWRhbWFnZV9lbnRpdHkYBCABKAsyFi5ibmV0LkRhbWFnZUVudGl0",
+            "eVNNU0dIABIuCg5hdXRoZW50aWNhdGlvbhhkIAEoCzIULmJuZXQuQXV0aGVu",
+            "dGljYXRpb25IABIqCgxkaXNjb25uZWN0ZWQYZSABKAsyEi5ibmV0LkRpc2Nv",
+            "bm5lY3RlZEgAEj0KFmF1dGhlbnRpY2F0aW9uX3N1Y2Nlc3MYZiABKAsyGy5i",
+            "bmV0LkF1dGhlbnRpY2F0aW9uU3VjY2Vzc0gAEhoKBHBpbmcYeCABKAsyCi5i",
+            "bmV0LlBpbmdIABIaCgRwb25nGHkgASgLMgouYm5ldC5Qb25nSAASIwoJY2hh",
+            "dF9jbXNnGHogASgLMg4uYm5ldC5DaGF0Q01TR0gAEiMKCWNoYXRfc21zZxh7",
+            "IAEoCzIOLmJuZXQuQ2hhdFNNU0dIABIxCg5yZXF1ZXN0X2xvZ291dBh8IAEo",
+            "CzIXLmJuZXQuUmVxdWVzdExvZ291dENNU0dIABIiCgZkaWFsb2cYfSABKAsy",
+            "EC5ibmV0LkRpYWxvZ1NNU0dIABI7ChNjb252ZXJzYXRpb25fY2hvaWNlGH4g",
+            "ASgLMhwuYm5ldC5Db252ZXJzYXRpb25DaG9pY2VDTVNHSAASJAoHcmVzcGF3",
+            "bhh/IAEoCzIRLmJuZXQuUmVzcGF3bkNNU0dIABInCghpbnRlcmFjdBiAASAB",
+            "KAsyEi5ibmV0LkludGVyYWN0Q01TR0gAEi8KDGNvbnZlcnNhdGlvbhiBASAB",
+            "KAsyFi5ibmV0LkNvbnZlcnNhdGlvblNNU0dIABInCghyZWFkYWJsZRiCASAB",
+            "KAsyEi5ibmV0LlJlYWRhYmxlU01TR0gAEioKCndvcmxkX2hvbGQYgwEgASgL",
+            "MhMuYm5ldC5Xb3JsZEhvbGRTTVNHSAASKgoKd29ybGRfaW5mbxjIASABKAsy",
+            "Ey5ibmV0LldvcmxkSW5mb1NNU0dIABIyCg5jaHVua19tYW5pZmVzdBjJASAB",
+            "KAsyFy5ibmV0LkNodW5rTWFuaWZlc3RTTVNHSAASMAoNY2h1bmtfcmVxdWVz",
+            "dBjKASABKAsyFi5ibmV0LkNodW5rUmVxdWVzdENNU0dIABIqCgpjaHVua19k",
+            "YXRhGMsBIAEoCzITLmJuZXQuQ2h1bmtEYXRhU01TR0gAEiwKC2NodW5rX3Bh",
+            "dGNoGMwBIAEoCzIULmJuZXQuQ2h1bmtQYXRjaFNNU0dIABIlCgd3ZWF0aGVy",
+            "GM0BIAEoCzIRLmJuZXQuV2VhdGhlclNNU0dIABI/ChVjaHVua19zdGF0aWNf",
+            "ZW50aXRpZXMYzgEgASgLMh0uYm5ldC5DaHVua1N0YXRpY0VudGl0aWVzU01T",
+            "R0gAEj8KFXN0YXRpY19lbnRpdHlfcmVtb3ZlZBjPASABKAsyHS5ibmV0LlN0",
+            "YXRpY0VudGl0eVJlbW92ZWRTTVNHSAASLgoMY29sbGVjdF9wcm9wGNABIAEo",
+            "CzIVLmJuZXQuQ29sbGVjdFByb3BDTVNHSAASKgoKd29ybGRfdGltZRjRASAB",
+            "KAsyEy5ibmV0LldvcmxkVGltZVNNU0dIABI9ChRjaHVua19ncm91bmRfb3Zl",
+            "cmxheRjSASABKAsyHC5ibmV0LkNodW5rR3JvdW5kT3ZlcmxheVNNU0dIABI0",
+            "Cg9pbnRlcmFjdF9lbnRpdHkY0wEgASgLMhguYm5ldC5JbnRlcmFjdEVudGl0",
+            "eUNNU0dIABI7ChNjaHVua19ncm91bmRfbGF5ZXJzGNQBIAEoCzIbLmJuZXQu",
+            "Q2h1bmtHcm91bmRMYXllcnNTTVNHSAASOwoTY2h1bmtfZ3JvdW5kX3N0YW1w",
+            "cxjVASABKAsyGy5ibmV0LkNodW5rR3JvdW5kU3RhbXBzU01TR0gAEjcKEWdy",
+            "b3VuZF9tYXJrX3J1bGVzGNYBIAEoCzIZLmJuZXQuR3JvdW5kTWFya1J1bGVz",
+            "U01TR0gAEh0KA2RpZxjXASABKAsyDS5ibmV0LkRpZ0NNU0dIABI2ChB0cmVh",
+            "c3VyZV9zaGltbWVyGNgBIAEoCzIZLmJuZXQuVHJlYXN1cmVTaGltbWVyU01T",
+            "R0gAEjsKE21hcF9tYXJrZXJzX2NoYW5nZWQY2QEgASgLMhsuYm5ldC5NYXBN",
+            "YXJrZXJzQ2hhbmdlZFNNU0dIABIwCg1nZXRfaW52ZW50b3J5GK0CIAEoCzIW",
+            "LmJuZXQuR2V0SW52ZW50b3J5Q01TR0gAEiYKCHVzZV9pdGVtGK4CIAEoCzIR",
+            "LmJuZXQuVXNlSXRlbUNNU0dIABIoCglkcm9wX2l0ZW0YrwIgASgLMhIuYm5l",
+            "dC5Ecm9wSXRlbUNNU0dIABIoCglsb290X2l0ZW0YsAIgASgLMhIuYm5ldC5M",
+            "b290SXRlbUNNU0dIABIqCgplcXVpcF9pdGVtGLECIAEoCzITLmJuZXQuRXF1",
+            "aXBJdGVtQ01TR0gAEi4KDHVuZXF1aXBfaXRlbRiyAiABKAsyFS5ibmV0LlVu",
+            "ZXF1aXBJdGVtQ01TR0gAEjAKDXRyYW5zZmVyX2l0ZW0YswIgASgLMhYuYm5l",
+            "dC5UcmFuc2Zlckl0ZW1DTVNHSAASKgoKc2V0X3F1aXZlchi0AiABKAsyEy5i",
+            "bmV0LlNldFF1aXZlckNNU0dIABIyCg5zdG9yYWdlX29wZW5lZBi1AiABKAsy",
+            "Fy5ibmV0LlN0b3JhZ2VPcGVuZWRTTVNHSAASKgoKZ2V0X21hc3RlchiRAyAB",
+            "KAsyEy5ibmV0LkdldE1hc3RlckNNU0dIABIfCgZtYXN0ZXIYkgMgASgLMgwu",
+            "Ym5ldC5NYXN0ZXJIABIwCg1zZWxlY3RfbWFzdGVyGJMDIAEoCzIWLmJuZXQu",
+            "U2VsZWN0TWFzdGVyQ01TR0gAEiYKCGdldF9zZWxmGJQDIAEoCzIRLmJuZXQu",
+            "R2V0U2VsZkNNU0dIABIfCgRzZWxmGJUDIAEoCzIOLmJuZXQuU2VsZlNNU0dI",
+            "ABI5ChJpbnZlc3Rfc2tpbGxfcG9pbnQYlgMgASgLMhouYm5ldC5JbnZlc3RT",
+            "a2lsbFBvaW50Q01TR0gAEioKCmdldF9za2lsbHMYlwMgASgLMhMuYm5ldC5H",
+            "ZXRTa2lsbHNDTVNHSAASMgoOYWN0aXZhdGVfc2tpbGwYmAMgASgLMhcuYm5l",
+            "dC5BY3RpdmF0ZVNraWxsQ01TR0gAEjAKDWNyZWF0ZV9tYXN0ZXIYmQMgASgL",
+            "MhYuYm5ldC5DcmVhdGVNYXN0ZXJDTVNHSAASOwoTaW52ZXN0X3N0YXR1c19w",
+            "b2ludBiaAyABKAsyGy5ibmV0LkludmVzdFN0YXR1c1BvaW50Q01TR0gAEjwK",
+            "FHNldF9iZXN0aWFfYWlfY29uZmlnGJsDIAEoCzIbLmJuZXQuU2V0QmVzdGlh",
+            "QWlDb25maWdDTVNHSAASNQoQYmVzdGlhX2FpX2NvbmZpZxicAyABKAsyGC5i",
+            "bmV0LkJlc3RpYUFpQ29uZmlnU01TR0gAEjAKDWRlbGV0ZV9tYXN0ZXIYnQMg",
+            "ASgLMhYuYm5ldC5EZWxldGVNYXN0ZXJDTVNHSAASMgoOYmVzdGlhX2NhcHR1",
+            "cmUYngMgASgLMhcuYm5ldC5CZXN0aWFDYXB0dXJlU01TR0gAEjAKDW93bmVk",
+            "X2Jlc3RpYXMYnwMgASgLMhYuYm5ldC5Pd25lZEJlc3RpYXNTTVNHSAASMAoN",
+            "YWN0aXZlX2VudGl0eRigAyABKAsyFi5ibmV0LkFjdGl2ZUVudGl0eVNNU0dI",
+            "ABI6ChJyZXF1ZXN0X2NvbXBlbmRpdW0YoQMgASgLMhsuYm5ldC5SZXF1ZXN0",
+            "Q29tcGVuZGl1bUNNU0dIABIrCgpjb21wZW5kaXVtGKIDIAEoCzIULmJuZXQu",
+            "Q29tcGVuZGl1bVNNU0dIABIyCg5za2lsbF9jb29sZG93bhijAyABKAsyFy5i",
+            "bmV0LlNraWxsQ29vbGRvd25TTVNHSAASPQoUY2FuY2VsX3N0YXR1c19lZmZl",
+            "Y3QYpAMgASgLMhwuYm5ldC5DYW5jZWxTdGF0dXNFZmZlY3RDTVNHSAASOwoT",
+            "b3Blbl9iZXN0aWFfc3RvcmFnZRilAyABKAsyGy5ibmV0Lk9wZW5CZXN0aWFT",
+            "dG9yYWdlQ01TR0gAEjIKDmJlc3RpYV9zdG9yYWdlGKYDIAEoCzIXLmJuZXQu",
+            "QmVzdGlhU3RvcmFnZVNNU0dIABI9ChRzdW1tb25fc3RvcmVkX2Jlc3RpYRin",
+            "AyABKAsyHC5ibmV0LlN1bW1vblN0b3JlZEJlc3RpYUNNU0dIABI5ChJzd2Fw",
+            "X3N0b3JlZF9iZXN0aWEYqAMgASgLMhouYm5ldC5Td2FwU3RvcmVkQmVzdGlh",
+            "Q01TR0gAEj8KFXJlbGVhc2Vfc3RvcmVkX2Jlc3RpYRipAyABKAsyHS5ibmV0",
+            "LlJlbGVhc2VTdG9yZWRCZXN0aWFDTVNHSAASMAoNcmVuYW1lX2Jlc3RpYRiq",
+            "AyABKAsyFi5ibmV0LlJlbmFtZUJlc3RpYUNNU0dIABI0Cg9iZXN0aWFfYWN0",
+            "aXZpdHkYqwMgASgLMhguYm5ldC5CZXN0aWFBY3Rpdml0eVNNU0dIABIsCgti",
+            "ZXN0aWFfbmV3cxisAyABKAsyFC5ibmV0LkJlc3RpYU5ld3NTTVNHSAASLAoL",
+            "YXdheV9yZXBvcnQYrQMgASgLMhQuYm5ldC5Bd2F5UmVwb3J0U01TR0gAEjUK",
+            "EGdldF9iZXN0aWFfZGlhcnkYrgMgASgLMhguYm5ldC5HZXRCZXN0aWFEaWFy",
+            "eUNNU0dIABIuCgxiZXN0aWFfZGlhcnkYrwMgASgLMhUuYm5ldC5CZXN0aWFE",
+            "aWFyeVNNU0dIABI5ChRzZWxlY3RfYWN0aXZlX2VudGl0eRj0AyABKAsyGC5i",
+            "bmV0LlNlbGVjdEFjdGl2ZUVudGl0eUgAEigKC21vdmVfZW50aXR5GPoDIAEo",
+            "CzIQLmJuZXQuTW92ZUVudGl0eUgAEjAKDWpvdXJuZXlfZW5kZWQY+wMgASgL",
+            "MhYuYm5ldC5Kb3VybmV5RW5kZWRTTVNHSAASMAoNYXR0YWNrX2VudGl0eRj3",
+            "AyABKAsyFi5ibmV0LkF0dGFja0VudGl0eUNNU0dIABIhCgVlbW90ZRj8AyAB",
+            "KAsyDy5ibmV0LkVtb3RlQ01TR0gAEjsKE2FjY2VwdF9wYXJ0eV9pbnZpdGUY",
+            "2AQgASgLMhsuYm5ldC5BY2NlcHRQYXJ0eUludml0ZUNNU0dIABI9ChRkZWNs",
+            "aW5lX3BhcnR5X2ludml0ZRjZBCABKAsyHC5ibmV0LkRlY2xpbmVQYXJ0eUlu",
+            "dml0ZUNNU0dIABI2ChBwYXJ0eV9pbnZpdGF0aW9uGNoEIAEoCzIZLmJuZXQu",
+            "UGFydHlJbnZpdGF0aW9uU01TR0gAEioKCnBhcnR5X2luZm8Y3QQgASgLMhMu",
+            "Ym5ldC5QYXJ0eUluZm9TTVNHSAASMAoNZGlzYmFuZF9wYXJ0eRjfBCABKAsy",
+            "Fi5ibmV0LkRpc2JhbmRQYXJ0eVNNU0dIABIuCgxjcmVhdGVfcGFydHkY4AQg",
+            "ASgLMhUuYm5ldC5DcmVhdGVQYXJ0eUNNU0dIABIsCgtsZWF2ZV9wYXJ0eRjh",
+            "BCABKAsyFC5ibmV0LkxlYXZlUGFydHlDTVNHSAASOwoTcmVtb3ZlX3BhcnR5",
+            "X21lbWJlchjiBCABKAsyGy5ibmV0LlJlbW92ZVBhcnR5TWVtYmVyQ01TR0gA",
+            "Ej8KFXJlcXVlc3RfZGlzYmFuZF9wYXJ0eRjjBCABKAsyHS5ibmV0LlJlcXVl",
+            "c3REaXNiYW5kUGFydHlDTVNHSAASRQoYcmVxdWVzdF9wYXJ0eV9pbnZpdGF0",
+            "aW9uGOQEIAEoCzIgLmJuZXQuUmVxdWVzdFBhcnR5SW52aXRhdGlvbkNNU0dI",
+            "ABI5ChJyZXF1ZXN0X3BhcnR5X2luZm8Y5QQgASgLMhouYm5ldC5SZXF1ZXN0",
+            "UGFydHlJbmZvQ01TR0gAEjoKE3NldF9wYXJ0eV9leHBfc2hhcmUY5gQgASgL",
+            "MhouYm5ldC5TZXRQYXJ0eUV4cFNoYXJlQ01TR0gAEjwKFHNldF9wYXJ0eV9s",
+            "b290X3NoYXJlGOcEIAEoCzIbLmJuZXQuU2V0UGFydHlMb290U2hhcmVDTVNH",
+            "SAASLgoMY3JlYXRlX2d1aWxkGOwEIAEoCzIVLmJuZXQuQ3JlYXRlR3VpbGRD",
+            "TVNHSAASOQoScmVxdWVzdF9ndWlsZF9pbmZvGO0EIAEoCzIaLmJuZXQuUmVx",
+            "dWVzdEd1aWxkSW5mb0NNU0dIABIzCg9pbnZpdGVfdG9fZ3VpbGQY7gQgASgL",
+            "MhcuYm5ldC5JbnZpdGVUb0d1aWxkQ01TR0gAEjsKE2Fuc3dlcl9ndWlsZF9p",
+            "bnZpdGUY7wQgASgLMhsuYm5ldC5BbnN3ZXJHdWlsZEludml0ZUNNU0dIABIs",
+            "CgtsZWF2ZV9ndWlsZBjwBCABKAsyFC5ibmV0LkxlYXZlR3VpbGRDTVNHSAAS",
+            "NwoRa2lja19ndWlsZF9tZW1iZXIY8QQgASgLMhkuYm5ldC5LaWNrR3VpbGRN",
+            "ZW1iZXJDTVNHSAASPgoVc2V0X2d1aWxkX21lbWJlcl9yYW5rGPIEIAEoCzIc",
+            "LmJuZXQuU2V0R3VpbGRNZW1iZXJSYW5rQ01TR0gAEjMKD3NhdmVfZ3VpbGRf",
+            "cmFuaxjzBCABKAsyFy5ibmV0LlNhdmVHdWlsZFJhbmtDTVNHSAASNwoRZGVs",
+            "ZXRlX2d1aWxkX3JhbmsY9AQgASgLMhkuYm5ldC5EZWxldGVHdWlsZFJhbmtD",
+            "TVNHSAASOQoSaW52ZXN0X2d1aWxkX3NraWxsGPUEIAEoCzIaLmJuZXQuSW52",
+            "ZXN0R3VpbGRTa2lsbENNU0dIABIwCg1kaXNiYW5kX2d1aWxkGPYEIAEoCzIW",
+            "LmJuZXQuRGlzYmFuZEd1aWxkQ01TR0gAEioKCmd1aWxkX2luZm8Y9wQgASgL",
+            "MhMuYm5ldC5HdWlsZEluZm9TTVNHSAASNgoQZ3VpbGRfaW52aXRhdGlvbhj4",
+            "BCABKAsyGS5ibmV0Lkd1aWxkSW52aXRhdGlvblNNU0dIABIqCgpndWlsZF9s",
+            "ZWZ0GPkEIAEoCzITLmJuZXQuR3VpbGRMZWZ0U01TR0gAEj0KFGd1aWxkX3Nr",
+            "aWxsX2Nvb2xkb3duGPoEIAEoCzIcLmJuZXQuR3VpbGRTa2lsbENvb2xkb3du",
+            "U01TR0gAEi4KDGd1aWxkX25vdGljZRj7BCABKAsyFS5ibmV0Lkd1aWxkTm90",
+            "aWNlU01TR0gAEjcKEXJlcXVlc3RfZ3VpbGRfbG9nGPwEIAEoCzIZLmJuZXQu",
+            "UmVxdWVzdEd1aWxkTG9nQ01TR0gAEigKCWd1aWxkX2xvZxj9BCABKAsyEi5i",
+            "bmV0Lkd1aWxkTG9nU01TR0gAEjEKDnNldF9ndWlsZF9tb3RkGP4EIAEoCzIW",
+            "LmJuZXQuU2V0R3VpbGRNb3RkQ01TR0gAEjUKEHNldF9ndWlsZF9lbWJsZW0Y",
+            "/wQgASgLMhguYm5ldC5TZXRHdWlsZEVtYmxlbUNNU0dIABJHChl0cmFuc2Zl",
+            "cl9ndWlsZF9sZWFkZXJzaGlwGIAFIAEoCzIhLmJuZXQuVHJhbnNmZXJHdWls",
+            "ZExlYWRlcnNoaXBDTVNHSAASPQoUbGlmdF9ndWlsZF9leHB1bHNpb24YgQUg",
+            "ASgLMhwuYm5ldC5MaWZ0R3VpbGRFeHB1bHNpb25DTVNHSAASRQoYcmVxdWVz",
+            "dF9mYWN0aW9uX3N0YW5kaW5nGIMFIAEoCzIgLmJuZXQuUmVxdWVzdEZhY3Rp",
+            "b25TdGFuZGluZ0NNU0dIABI2ChBmYWN0aW9uX3N0YW5kaW5nGIQFIAEoCzIZ",
+            "LmJuZXQuRmFjdGlvblN0YW5kaW5nU01TR0gAEjAKDXRlbXBsZV9wcmllc3QY",
+            "hgUgASgLMhYuYm5ldC5UZW1wbGVQcmllc3RTTVNHSAASNAoPYXRvbmVtZW50",
+            "X29mZmVyGIoFIAEoCzIYLmJuZXQuQXRvbmVtZW50T2ZmZXJTTVNHSAASOAoR",
+            "Y3JhZnRhYmxlX3JlY2lwZXMYvAUgASgLMhouYm5ldC5DcmFmdGFibGVSZWNp",
+            "cGVzU01TR0gAEioKCmNyYWZ0X2l0ZW0YvQUgASgLMhMuYm5ldC5DcmFmdEl0",
+            "ZW1DTVNHSAASLgoMY2FuY2VsX2NyYWZ0GL4FIAEoCzIVLmJuZXQuQ2FuY2Vs",
+            "Q3JhZnRDTVNHSAASNAoPZGlzY292ZXJfcmVjaXBlGL8FIAEoCzIYLmJuZXQu",
+            "RGlzY292ZXJSZWNpcGVDTVNHSAASNgoQZGlzY292ZXJ5X3Jlc3VsdBjABSAB",
+            "KAsyGS5ibmV0LkRpc2NvdmVyeVJlc3VsdFNNU0dIABIwCg1tYXRlcmlhbF9h",
+            "eGVzGMEFIAEoCzIWLmJuZXQuTWF0ZXJpYWxBeGVzU01TR0gAEjAKDW9wZW5f",
+            "Y3JhZnRpbmcYwgUgASgLMhYuYm5ldC5PcGVuQ3JhZnRpbmdDTVNHSAASJgoI",
+            "YWRkX3dvb2QYwwUgASgLMhEuYm5ldC5BZGRXb29kQ01TR0gAEiwKC3F1ZXVl",
+            "X2NyYWZ0GMQFIAEoCzIULmJuZXQuUXVldWVDcmFmdENNU0dIABI5ChJjYW5j",
+            "ZWxfcXVldWVfZW50cnkYxQUgASgLMhouYm5ldC5DYW5jZWxRdWV1ZUVudHJ5",
+            "Q01TR0gAEjAKDXN0YXRpb25fc3RhdGUYxgUgASgLMhYuYm5ldC5TdGF0aW9u",
+            "U3RhdGVTTVNHSAASOQoSc2V0X3N0YXRpb25fd29ya2VyGMcFIAEoCzIaLmJu",
+            "ZXQuU2V0U3RhdGlvbldvcmtlckNNU0dIABIuCgxkZXZpY2Vfc3RhdGUYyAUg",
+            "ASgLMhUuYm5ldC5EZXZpY2VTdGF0ZVNNU0dIABIsCgtkZXZpY2VfbG9hZBjJ",
+            "BSABKAsyFC5ibmV0LkRldmljZUxvYWRDTVNHSAASLAoLZGV2aWNlX3Rha2UY",
+            "ygUgASgLMhQuYm5ldC5EZXZpY2VUYWtlQ01TR0gAEi4KDG1pbmluZ19zaGFm",
+            "dBjLBSABKAsyFS5ibmV0Lk1pbmluZ1NoYWZ0U01TR0gAEjAKDXJlcXVlc3Rf",
+            "dHJhZGUYoAYgASgLMhYuYm5ldC5SZXF1ZXN0VHJhZGVDTVNHSAASPQoUYW5z",
+            "d2VyX3RyYWRlX3JlcXVlc3QYoQYgASgLMhwuYm5ldC5BbnN3ZXJUcmFkZVJl",
+            "cXVlc3RDTVNHSAASNQoQb2ZmZXJfdHJhZGVfaXRlbRiiBiABKAsyGC5ibmV0",
+            "Lk9mZmVyVHJhZGVJdGVtQ01TR0gAEjkKEnJldHJhY3RfdHJhZGVfaXRlbRij",
+            "BiABKAsyGi5ibmV0LlJldHJhY3RUcmFkZUl0ZW1DTVNHSAASMQoOc2V0X3Ry",
+            "YWRlX2xvY2sYpAYgASgLMhYuYm5ldC5TZXRUcmFkZUxvY2tDTVNHSAASMAoN",
+            "Y29uZmlybV90cmFkZRilBiABKAsyFi5ibmV0LkNvbmZpcm1UcmFkZUNNU0dI",
+            "ABIuCgxjYW5jZWxfdHJhZGUYpgYgASgLMhUuYm5ldC5DYW5jZWxUcmFkZUNN",
+            "U0dIABIwCg10cmFkZV9yZXF1ZXN0GKoGIAEoCzIWLmJuZXQuVHJhZGVSZXF1",
+            "ZXN0U01TR0gAEiwKC3RyYWRlX3N0YXRlGKsGIAEoCzIULmJuZXQuVHJhZGVT",
+            "dGF0ZVNNU0dIABIoCglvcGVuX3Nob3AYtAYgASgLMhIuYm5ldC5PcGVuU2hv",
+            "cENNU0dIABIqCgpzaG9wX3RyYWRlGLUGIAEoCzITLmJuZXQuU2hvcFRyYWRl",
+            "Q01TR0gAEioKCnNob3Bfb2ZmZXIYtgYgASgLMhMuYm5ldC5TaG9wT2ZmZXJT",
+            "TVNHSAASKgoKc2hvcF9xdW90ZRi3BiABKAsyEy5ibmV0LlNob3BRdW90ZUNN",
+            "U0dIABIxChFzaG9wX3F1b3RlX3Jlc3VsdBi4BiABKAsyEy5ibmV0LlNob3BR",
+            "dW90ZVNNU0dIABI5ChJhdWN0aW9uX2hvdXNlX29wZW4YyAYgASgLMhouYm5l",
+            "dC5BdWN0aW9uSG91c2VPcGVuU01TR0gAEjcKEWxpc3RfYXVjdGlvbl9pdGVt",
+            "GMkGIAEoCzIZLmJuZXQuTGlzdEF1Y3Rpb25JdGVtQ01TR0gAEjQKD3NlYXJj",
+            "aF9hdWN0aW9ucxjKBiABKAsyGC5ibmV0LlNlYXJjaEF1Y3Rpb25zQ01TR0gA",
+            "EjYKEGF1Y3Rpb25fbGlzdGluZ3MYywYgASgLMhkuYm5ldC5BdWN0aW9uTGlz",
+            "dGluZ3NTTVNHSAASOwoTYnV5X2F1Y3Rpb25fbGlzdGluZxjMBiABKAsyGy5i",
+            "bmV0LkJ1eUF1Y3Rpb25MaXN0aW5nQ01TR0gAEkEKFmNhbmNlbF9hdWN0aW9u",
+            "X2xpc3RpbmcYzQYgASgLMh4uYm5ldC5DYW5jZWxBdWN0aW9uTGlzdGluZ0NN",
+            "U0dIABI4ChFhdWN0aW9uX3B1cmNoYXNlZBjRBiABKAsyGi5ibmV0LkF1Y3Rp",
+            "b25QdXJjaGFzZWRTTVNHSAASLAoLc2VuZF9sZXR0ZXIY3AYgASgLMhQuYm5l",
+            "dC5TZW5kTGV0dGVyQ01TR0gAEiwKC2xldHRlcl9zZW50GN0GIAEoCzIULmJu",
+            "ZXQuTGV0dGVyU2VudFNNU0dIABI0Cg9yZXF1ZXN0X2xldHRlcnMY3gYgASgL",
+            "MhguYm5ldC5SZXF1ZXN0TGV0dGVyc0NNU0dIABIlCgdsZXR0ZXJzGN8GIAEo",
+            "CzIRLmJuZXQuTGV0dGVyc1NNU0dIABIsCgtyZWFkX2xldHRlchjgBiABKAsy",
+            "FC5ibmV0LlJlYWRMZXR0ZXJDTVNHSAASMAoNZGVsZXRlX2xldHRlchjhBiAB",
+            "KAsyFi5ibmV0LkRlbGV0ZUxldHRlckNNU0dIABIyCg5sZXR0ZXJfYXJyaXZl",
+            "ZBjiBiABKAsyFy5ibmV0LkxldHRlckFycml2ZWRTTVNHSAASNQoQcG9zdF9v",
+            "ZmZpY2Vfb3BlbhjjBiABKAsyGC5ibmV0LlBvc3RPZmZpY2VPcGVuU01TR0gA",
+            "EjwKFHNldF9ob21lX3Bvc3Rfb2ZmaWNlGOQGIAEoCzIbLmJuZXQuU2V0SG9t",
+            "ZVBvc3RPZmZpY2VDTVNHSAASLAoLc2VuZF9wYXJjZWwY5QYgASgLMhQuYm5l",
+            "dC5TZW5kUGFyY2VsQ01TR0gAEi4KDHF1b3RlX3BhcmNlbBjmBiABKAsyFS5i",
+            "bmV0LlF1b3RlUGFyY2VsQ01TR0gAEi4KDHBhcmNlbF9xdW90ZRjnBiABKAsy",
+            "FS5ibmV0LlBhcmNlbFF1b3RlU01TR0gAEiwKC3BhcmNlbF9zZW50GOgGIAEo",
+            "CzIULmJuZXQuUGFyY2VsU2VudFNNU0dIABIlCgdwYXJjZWxzGOkGIAEoCzIR",
+            "LmJuZXQuUGFyY2Vsc1NNU0dIABIyCg5jb2xsZWN0X3BhcmNlbBjqBiABKAsy",
+            "Fy5ibmV0LkNvbGxlY3RQYXJjZWxDTVNHSAASMAoNcmVmdXNlX3BhcmNlbBjr",
+            "BiABKAsyFi5ibmV0LlJlZnVzZVBhcmNlbENNU0dIABIyCg5wYXJjZWxfYXJy",
+            "aXZlZBjsBiABKAsyFy5ibmV0LlBhcmNlbEFycml2ZWRTTVNHSAASLAoLcm91",
+            "dGVfYm9hcmQY7QYgASgLMhQuYm5ldC5Sb3V0ZUJvYXJkU01TR0gAEi4KDHRh",
+            "a2VfcGFyY2VscxjuBiABKAsyFS5ibmV0LlRha2VQYXJjZWxzQ01TR0gAEjIK",
+            "DmZvcndhcmRfcGFyY2VsGO8GIAEoCzIXLmJuZXQuRm9yd2FyZFBhcmNlbENN",
+            "U0dIABIyCg51cGdyYWRlX29mZmljZRjwBiABKAsyFy5ibmV0LlVwZ3JhZGVP",
+            "ZmZpY2VDTVNHSAASMAoNbm90ZWJvb2tfbGlzdBiEByABKAsyFi5ibmV0Lk5v",
+            "dGVib29rTGlzdENNU0dIABInCghub3RlYm9vaxiFByABKAsyEi5ibmV0Lk5v",
+            "dGVib29rU01TR0gAEi4KDG5vdGVib29rX3B1dBiGByABKAsyFS5ibmV0Lk5v",
+            "dGVib29rUHV0Q01TR0gAEjQKD25vdGVib29rX2RlbGV0ZRiHByABKAsyGC5i",
+            "bmV0Lk5vdGVib29rRGVsZXRlQ01TR0gAEjYKEG5vdGVib29rX2NoYW5nZWQY",
+            "iAcgASgLMhkuYm5ldC5Ob3RlYm9va0NoYW5nZWRTTVNHSAASNAoPc3VydmV5",
+            "X21pbmlnYW1lGI4HIAEoCzIYLmJuZXQuU3VydmV5TWluaWdhbWVTTVNHSAAS",
+            "LgoMc3VydmV5X3N0b3BzGI8HIAEoCzIVLmJuZXQuU3VydmV5U3RvcHNDTVNH",
+            "SAASLAoLc2Vuc2VfbWFya3MYkAcgASgLMhQuYm5ldC5TZW5zZU1hcmtzU01T",
+            "R0gAEi4KDHN0cmVldF9zdGFsbBiRByABKAsyFS5ibmV0LlN0cmVldFN0YWxs",
+            "U01TR0gAEioKCnN0YWxsX2xpc3QYkgcgASgLMhMuYm5ldC5TdGFsbExpc3RD",
+            "TVNHSAASLgoMc3RhbGxfdW5saXN0GJMHIAEoCzIVLmJuZXQuU3RhbGxVbmxp",
+            "c3RDTVNHSAASKAoJc3RhbGxfYnV5GJQHIAEoCzISLmJuZXQuU3RhbGxCdXlD",
+            "TVNHSAASMAoNbW9uc3Rlcl9zZW5zZRiVByABKAsyFi5ibmV0Lk1vbnN0ZXJT",
+            "ZW5zZVNNU0dIABI4ChVzcGVsbF9zY3JvbGxzX3JlcXVlc3QYlgcgASgLMhYu",
+            "Ym5ldC5TcGVsbFNjcm9sbHNDTVNHSAASMAoNc3BlbGxfc2Nyb2xscxiXByAB",
+            "KAsyFi5ibmV0LlNwZWxsU2Nyb2xsc1NNU0dIABJEChtpbnNjcmlwdGlvbl9v",
+            "cHRpb25zX3JlcXVlc3QYmgcgASgLMhwuYm5ldC5JbnNjcmlwdGlvbk9wdGlv",
+            "bnNDTVNHSAASPAoTaW5zY3JpcHRpb25fb3B0aW9ucxibByABKAsyHC5ibmV0",
+            "Lkluc2NyaXB0aW9uT3B0aW9uc1NNU0dIABI6ChZzcGVsbF9iaW5kaW5nc19y",
+            "ZXF1ZXN0GJwHIAEoCzIXLmJuZXQuU3BlbGxCaW5kaW5nc0NNU0dIABIyCg5z",
+            "cGVsbF9iaW5kaW5ncxidByABKAsyFy5ibmV0LlNwZWxsQmluZGluZ3NTTVNH",
+            "SAASKgoKc2NyeV9zaWdodBieByABKAsyEy5ibmV0LlNjcnlTaWdodFNNU0dI",
+            "ABI0Cg9wbGFuX3NldHRsZW1lbnQYtgcgASgLMhguYm5ldC5QbGFuU2V0dGxl",
+            "bWVudENNU0dIABI6ChJzZXR0bGVtZW50X3BsYW5uZWQYtwcgASgLMhsuYm5l",
+            "dC5TZXR0bGVtZW50UGxhbm5lZFNNU0dIABI0Cg9zZXR0bGVtZW50X3NpZ24Y",
+            "uAcgASgLMhguYm5ldC5TZXR0bGVtZW50U2lnblNNU0dIABI9ChR0ZWFyX2Rv",
+            "d25fc2V0dGxlbWVudBi5ByABKAsyHC5ibmV0LlRlYXJEb3duU2V0dGxlbWVu",
+            "dENNU0dIABI2ChBvZmZlcl9zZXR0bGVtZW50GLoHIAEoCzIZLmJuZXQuT2Zm",
+            "ZXJTZXR0bGVtZW50Q01TR0gAEjYKEHNldHRsZW1lbnRfb2ZmZXIYuwcgASgL",
+            "MhkuYm5ldC5TZXR0bGVtZW50T2ZmZXJTTVNHSAASQwoXYW5zd2VyX3NldHRs",
+            "ZW1lbnRfb2ZmZXIYvAcgASgLMh8uYm5ldC5BbnN3ZXJTZXR0bGVtZW50T2Zm",
+            "ZXJDTVNHSAASOAoRc2V0dGxlbWVudF9ub3RpY2UYvQcgASgLMhouYm5ldC5T",
+            "ZXR0bGVtZW50Tm90aWNlU01TR0gAEjYKEHJlcGFpcl9zdHJ1Y3R1cmUYvgcg",
+            "ASgLMhkuYm5ldC5SZXBhaXJTdHJ1Y3R1cmVDTVNHSAASMwoPc2V0X2F1Y3Rp",
+            "b25fZmVlGMAHIAEoCzIXLmJuZXQuU2V0QXVjdGlvbkZlZUNNU0dIABI9ChRj",
+            "b2xsZWN0X2F1Y3Rpb25fdGlsbBjBByABKAsyHC5ibmV0LkNvbGxlY3RBdWN0",
+            "aW9uVGlsbENNU0dIABJCChd0ZWFyX2Rvd25fYXVjdGlvbl9ob3VzZRjCByAB",
+            "KAsyHi5ibmV0LlRlYXJEb3duQXVjdGlvbkhvdXNlQ01TR0gAEiwKC2JpZF9h",
+            "dWN0aW9uGMMHIAEoCzIULmJuZXQuQmlkQXVjdGlvbkNNU0dIABI/ChV0cmFk",
+            "ZV9hZ3JlZW1lbnRfb2ZmZXIYxAcgASgLMh0uYm5ldC5UcmFkZUFncmVlbWVu",
+            "dE9mZmVyU01TR0gAEkEKFmFuc3dlcl90cmFkZV9hZ3JlZW1lbnQYxQcgASgL",
+            "Mh4uYm5ldC5BbnN3ZXJUcmFkZUFncmVlbWVudENNU0dIABIxCg5jdXRfdHJh",
+            "ZGVfbGluaxjGByABKAsyFi5ibmV0LkN1dFRyYWRlTGlua0NNU0dIABI3ChF0",
+            "cmFkZV9saW5rX25vdGljZRjHByABKAsyGS5ibmV0LlRyYWRlTGlua05vdGlj",
+            "ZVNNU0dIABI0Cg9yZXF1ZXN0X3BpY2t1cHMYyAcgASgLMhguYm5ldC5SZXF1",
+            "ZXN0UGlja3Vwc0NNU0dIABIlCgdwaWNrdXBzGMkHIAEoCzIRLmJuZXQuUGlj",
+            "a3Vwc1NNU0dIABIyCg5jb2xsZWN0X3BpY2t1cBjKByABKAsyFy5ibmV0LkNv",
+            "bGxlY3RQaWNrdXBDTVNHSAASLAoLcG9zdF9waWNrdXAYywcgASgLMhQuYm5l",
+            "dC5Qb3N0UGlja3VwQ01TR0gAEigKCWNhc3RfbGluZRiYByABKAsyEi5ibmV0",
+            "LkNhc3RMaW5lQ01TR0gAEiwKC3N0cmlrZV9saW5lGJkHIAEoCzIULmJuZXQu",
+            "U3RyaWtlTGluZUNNU0dIABIyCg5zdGFydF9icmVlZGluZxiiByABKAsyFy5i",
+            "bmV0LlN0YXJ0QnJlZWRpbmdDTVNHSAASPwoVcmVsZWFzZV9icmVlZGluZ19w",
+            "YWlyGKMHIAEoCzIdLmJuZXQuUmVsZWFzZUJyZWVkaW5nUGFpckNNU0dIABIm",
+            "Cgh0YWtlX2VnZxikByABKAsyES5ibmV0LlRha2VFZ2dDTVNHSAASLAoLaW5z",
+            "cGVjdF9lZ2cYpQcgASgLMhQuYm5ldC5JbnNwZWN0RWdnQ01TR0gAEjAKDWJy",
+            "ZWVkaW5nX2Zhcm0YpgcgASgLMhYuYm5ldC5CcmVlZGluZ0Zhcm1TTVNHSAAS",
+            "KgoKYmVzdGlhX2VnZxinByABKAsyEy5ibmV0LkJlc3RpYUVnZ1NNU0dIABI3",
+            "ChFnZXRfYmVzdGlhX29yZGVycxisByABKAsyGS5ibmV0LkdldEJlc3RpYU9y",
+            "ZGVyc0NNU0dIABIxCg5nZXRfb3JkZXJfYm9vaxitByABKAsyFi5ibmV0Lkdl",
+            "dE9yZGVyQm9va0NNU0dIABIqCgpvcmRlcl9ib29rGK4HIAEoCzITLmJuZXQu",
+            "T3JkZXJCb29rU01TR0gAEjcKEXNhdmVfb3JkZXJfcHJlc2V0GK8HIAEoCzIZ",
+            "LmJuZXQuU2F2ZU9yZGVyUHJlc2V0Q01TR0gAEjsKE2RlbGV0ZV9vcmRlcl9w",
+            "cmVzZXQYsAcgASgLMhsuYm5ldC5EZWxldGVPcmRlclByZXNldENNU0dIABIx",
+            "Cg5zYXZlX3dvcmtfYXJlYRixByABKAsyFi5ibmV0LlNhdmVXb3JrQXJlYUNN",
+            "U0dIABIoCglxdWVzdF9sb2cY1AcgASgLMhIuYm5ldC5RdWVzdExvZ1NNU0dI",
+            "ABIwCg1xdWVzdF91cGRhdGVkGNUHIAEoCzIWLmJuZXQuUXVlc3RVcGRhdGVk",
+            "U01TR0gAEjAKDWFiYW5kb25fcXVlc3QY1gcgASgLMhYuYm5ldC5BYmFuZG9u",
+            "UXVlc3RDTVNHSAASKwoKYmxhY2tib2FyZBjXByABKAsyFC5ibmV0LkJsYWNr",
+            "Ym9hcmRTTVNHSAASLgoMZGVjaWRlX3F1ZXN0GNgHIAEoCzIVLmJuZXQuRGVj",
+            "aWRlUXVlc3RDTVNHSAASPQoUZW1weXJpdGVfcGxhbnRfb2ZmZXIY2QcgASgL",
+            "MhwuYm5ldC5FbXB5cml0ZVBsYW50T2ZmZXJTTVNHSAASKwoKc3Ryb25naG9s",
+            "ZBjaByABKAsyFC5ibmV0LlN0cm9uZ2hvbGRTTVNHSAASOgoWc3Ryb25naG9s",
+            "ZF90YWJfcmVxdWVzdBjbByABKAsyFy5ibmV0LlN0cm9uZ2hvbGRUYWJDTVNH",
+            "SAASMgoOc3Ryb25naG9sZF90YWIY3AcgASgLMhcuYm5ldC5TdHJvbmdob2xk",
+            "VGFiU01TR0gAEi8KDGFubm91bmNlbWVudBjdByABKAsyFi5ibmV0LkFubm91",
+            "bmNlbWVudFNNU0dIABIdCgNpbm4Y3gcgASgLMg0uYm5ldC5Jbm5TTVNHSAAS",
+            "OAoSc2V0X2lubl9zYXZlX3BvaW50GN8HIAEoCzIZLmJuZXQuU2V0SW5uU2F2",
+            "ZVBvaW50Q01TR0gAEi4KDHRlbmRfYmVzdGlhcxjgByABKAsyFS5ibmV0LlRl",
+            "bmRCZXN0aWFzQ01TR0gAEi8KDWdtX21hbmFfbGF5ZXIY4QcgASgLMhUuYm5l",
+            "dC5HbU1hbmFMYXllclNNU0dIABIoCgl3b3JsZF9lbmQY4gcgASgLMhIuYm5l",
+            "dC5Xb3JsZEVuZFNNU0dIABIqCgp0b3duX3dvcmtzGOMHIAEoCzITLmJuZXQu",
+            "VG93bldvcmtzU01TR0gAEjYKEGNodW5rX3N0cnVjdHVyZXMY5AcgASgLMhku",
+            "Ym5ldC5DaHVua1N0cnVjdHVyZXNTTVNHSAASNAoPc3RydWN0dXJlX2RlbHRh",
+            "GOUHIAEoCzIYLmJuZXQuU3RydWN0dXJlRGVsdGFTTVNHSAASMwoPb3Blbl9j",
+            "YXJkX2FsYnVtGOYHIAEoCzIXLmJuZXQuT3BlbkNhcmRBbGJ1bUNNU0dIABI4",
+            "ChJwdXRfY2FyZHNfaW5fYWxidW0Y5wcgASgLMhkuYm5ldC5QdXRDYXJkc0lu",
+            "QWxidW1DTVNHSAASPgoVdGFrZV9jYXJkc19mcm9tX2FsYnVtGOgHIAEoCzIc",
+            "LmJuZXQuVGFrZUNhcmRzRnJvbUFsYnVtQ01TR0gAEioKCmNhcmRfYWxidW0Y",
+            "6QcgASgLMhMuYm5ldC5DYXJkQWxidW1TTVNHSAASMQoOZ2V0X2NhcmRfZGVj",
+            "a3MY6gcgASgLMhYuYm5ldC5HZXRDYXJkRGVja3NDTVNHSAASMQoOc2F2ZV9j",
+            "YXJkX2RlY2sY6wcgASgLMhYuYm5ldC5TYXZlQ2FyZERlY2tDTVNHSAASNQoQ",
+            "ZGVsZXRlX2NhcmRfZGVjaxjsByABKAsyGC5ibmV0LkRlbGV0ZUNhcmREZWNr",
+            "Q01TR0gAEioKCmNhcmRfZGVja3MY7QcgASgLMhMuYm5ldC5DYXJkRGVja3NT",
+            "TVNHSAASPQoUY2hhbGxlbmdlX2NhcmRfbWF0Y2gY7gcgASgLMhwuYm5ldC5D",
+            "aGFsbGVuZ2VDYXJkTWF0Y2hDTVNHSAASPQoUY2FyZF9tYXRjaF9jaGFsbGVu",
+            "Z2UY7wcgASgLMhwuYm5ldC5DYXJkTWF0Y2hDaGFsbGVuZ2VTTVNHSAASNwoR",
+            "YW5zd2VyX2NhcmRfbWF0Y2gY8AcgASgLMhkuYm5ldC5BbnN3ZXJDYXJkTWF0",
+            "Y2hDTVNHSAASNwoRY2FyZF9tYXRjaF9hY3Rpb24Y8QcgASgLMhkuYm5ldC5D",
+            "YXJkTWF0Y2hBY3Rpb25DTVNHSAASMwoPY2FyZF9tYXRjaF92aWV3GPIHIAEo",
+            "CzIXLmJuZXQuQ2FyZE1hdGNoVmlld1NNU0dIABIxCg5jYXJkX21hdGNoX2Vu",
+            "ZBjzByABKAsyFi5ibmV0LkNhcmRNYXRjaEVuZFNNU0dIAEIJCgdtZXNzYWdl",
+            "SgYI9gMQ9wNKBgj4AxD5A0oGCPkDEPoDSgYI/gMQngRKBgj1AxD2A0oGCM4G",
+            "ENEGSgYIggUQgwVKBgiFBRCGBUImChVuZXQuYmVzdGlhLmJuZXQucHJvdG9C",
+            "DUVudmVsb3BlUHJvdG9iBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
-          new pbr::FileDescriptor[] { global::Bnet.PingReflection.Descriptor, global::Bnet.ChatCmsgReflection.Descriptor, global::Bnet.ChatSmsgReflection.Descriptor, global::Bnet.ReadableSmsgReflection.Descriptor, global::Bnet.AuthenticationReflection.Descriptor, global::Bnet.OperationErrorReflection.Descriptor, global::Bnet.OperationSuccessReflection.Descriptor, global::Bnet.CraftItemCmsgReflection.Descriptor, global::Bnet.CancelCraftCmsgReflection.Descriptor, global::Bnet.CraftableRecipesSmsgReflection.Descriptor, global::Bnet.DiscoverRecipeCmsgReflection.Descriptor, global::Bnet.DiscoveryResultSmsgReflection.Descriptor, global::Bnet.MaterialAxesSmsgReflection.Descriptor, global::Bnet.OpenCraftingCmsgReflection.Descriptor, global::Bnet.AddWoodCmsgReflection.Descriptor, global::Bnet.QueueCraftCmsgReflection.Descriptor, global::Bnet.CancelQueueEntryCmsgReflection.Descriptor, global::Bnet.MiningShaftSmsgReflection.Descriptor, global::Bnet.StationStateSmsgReflection.Descriptor, global::Bnet.SetStationWorkerCmsgReflection.Descriptor, global::Bnet.DeviceStateSmsgReflection.Descriptor, global::Bnet.DeviceLoadCmsgReflection.Descriptor, global::Bnet.DeviceTakeCmsgReflection.Descriptor, global::Bnet.MoveEntityReflection.Descriptor, global::Bnet.JourneyEndedSmsgReflection.Descriptor, global::Bnet.NotebookReflection.Descriptor, global::Bnet.SelectActiveEntityReflection.Descriptor, global::Bnet.AuthenticationSuccessReflection.Descriptor, global::Bnet.DisconnectedReflection.Descriptor, global::Bnet.GetMasterCmsgReflection.Descriptor, global::Bnet.GetSelfCmsgReflection.Descriptor, global::Bnet.SelfSmsgReflection.Descriptor, global::Bnet.MasterReflection.Descriptor, global::Bnet.SelectMasterCmsgReflection.Descriptor, global::Bnet.CreateMasterCmsgReflection.Descriptor, global::Bnet.DeleteMasterCmsgReflection.Descriptor, global::Bnet.InvestSkillPointCmsgReflection.Descriptor, global::Bnet.InvestStatusPointCmsgReflection.Descriptor, global::Bnet.SetBestiaAiConfigCmsgReflection.Descriptor, global::Bnet.BestiaAiConfigSmsgReflection.Descriptor, global::Bnet.GetBestiaOrdersCmsgReflection.Descriptor, global::Bnet.RenameBestiaCmsgReflection.Descriptor, global::Bnet.GetOrderBookCmsgReflection.Descriptor, global::Bnet.OrderBookSmsgReflection.Descriptor, global::Bnet.SaveOrderPresetCmsgReflection.Descriptor, global::Bnet.DeleteOrderPresetCmsgReflection.Descriptor, global::Bnet.SaveWorkAreaCmsgReflection.Descriptor, global::Bnet.GetSkillsCmsgReflection.Descriptor, global::Bnet.ActivateSkillCmsgReflection.Descriptor, global::Bnet.SkillCooldownSmsgReflection.Descriptor, global::Bnet.CancelStatusEffectCmsgReflection.Descriptor, global::Bnet.OpenBestiaStorageCmsgReflection.Descriptor, global::Bnet.BestiaStorageSmsgReflection.Descriptor, global::Bnet.SummonStoredBestiaCmsgReflection.Descriptor, global::Bnet.SwapStoredBestiaCmsgReflection.Descriptor, global::Bnet.ReleaseStoredBestiaCmsgReflection.Descriptor, global::Bnet.SurveyMinigameSmsgReflection.Descriptor, global::Bnet.SurveyStopsCmsgReflection.Descriptor, global::Bnet.SenseMarksSmsgReflection.Descriptor, global::Bnet.ScrySightSmsgReflection.Descriptor, global::Bnet.StreetStallSmsgReflection.Descriptor, global::Bnet.StallListCmsgReflection.Descriptor, global::Bnet.StallUnlistCmsgReflection.Descriptor, global::Bnet.StallBuyCmsgReflection.Descriptor, global::Bnet.SpellScrollsCmsgReflection.Descriptor, global::Bnet.SpellScrollsSmsgReflection.Descriptor, global::Bnet.SpellBindingsCmsgReflection.Descriptor, global::Bnet.SpellBindingsSmsgReflection.Descriptor, global::Bnet.InscriptionOptionsCmsgReflection.Descriptor, global::Bnet.InscriptionOptionsSmsgReflection.Descriptor, global::Bnet.MonsterSenseSmsgReflection.Descriptor, global::Bnet.BestiaCaptureSmsgReflection.Descriptor, global::Bnet.OwnedBestiasSmsgReflection.Descriptor, global::Bnet.BestiaActivitySmsgReflection.Descriptor, global::Bnet.BestiaNewsSmsgReflection.Descriptor, global::Bnet.AwayReportSmsgReflection.Descriptor, global::Bnet.GetBestiaDiaryCmsgReflection.Descriptor, global::Bnet.BestiaDiarySmsgReflection.Descriptor, global::Bnet.RequestCompendiumCmsgReflection.Descriptor, global::Bnet.CompendiumSmsgReflection.Descriptor, global::Bnet.ActiveEntitySmsgReflection.Descriptor, global::Bnet.AttackEntityCmsgReflection.Descriptor, global::Bnet.EmoteCmsgReflection.Descriptor, global::Bnet.StateBatchSmsgReflection.Descriptor, global::Bnet.DamageEntitySmsgReflection.Descriptor, global::Bnet.GetInventoryCmsgReflection.Descriptor, global::Bnet.UseItemCmsgReflection.Descriptor, global::Bnet.DropItemCmsgReflection.Descriptor, global::Bnet.LootItemCmsgReflection.Descriptor, global::Bnet.EquipItemCmsgReflection.Descriptor, global::Bnet.UnequipItemCmsgReflection.Descriptor, global::Bnet.TransferItemCmsgReflection.Descriptor, global::Bnet.SetQuiverCmsgReflection.Descriptor, global::Bnet.StorageOpenedSmsgReflection.Descriptor, global::Bnet.RequestLogoutCmsgReflection.Descriptor, global::Bnet.RespawnCmsgReflection.Descriptor, global::Bnet.DialogSmsgReflection.Descriptor, global::Bnet.AcceptPartyInviteCmsgReflection.Descriptor, global::Bnet.DeclinePartyInviteCmsgReflection.Descriptor, global::Bnet.PartyInvitationSmsgReflection.Descriptor, global::Bnet.PartyInfoSmsgReflection.Descriptor, global::Bnet.DisbandPartySmsgReflection.Descriptor, global::Bnet.CreatePartyCmsgReflection.Descriptor, global::Bnet.LeavePartyCmsgReflection.Descriptor, global::Bnet.RemovePartyMemberCmsgReflection.Descriptor, global::Bnet.RequestDisbandPartyCmsgReflection.Descriptor, global::Bnet.RequestPartyInvitationCmsgReflection.Descriptor, global::Bnet.RequestPartyInfoCmsgReflection.Descriptor, global::Bnet.SetPartyExpShareCmsgReflection.Descriptor, global::Bnet.SetPartyLootShareCmsgReflection.Descriptor, global::Bnet.CreateGuildCmsgReflection.Descriptor, global::Bnet.RequestGuildInfoCmsgReflection.Descriptor, global::Bnet.InviteToGuildCmsgReflection.Descriptor, global::Bnet.AnswerGuildInviteCmsgReflection.Descriptor, global::Bnet.LeaveGuildCmsgReflection.Descriptor, global::Bnet.KickGuildMemberCmsgReflection.Descriptor, global::Bnet.SetGuildMemberRankCmsgReflection.Descriptor, global::Bnet.SaveGuildRankCmsgReflection.Descriptor, global::Bnet.DeleteGuildRankCmsgReflection.Descriptor, global::Bnet.InvestGuildSkillCmsgReflection.Descriptor, global::Bnet.DisbandGuildCmsgReflection.Descriptor, global::Bnet.GuildInfoSmsgReflection.Descriptor, global::Bnet.GuildInvitationSmsgReflection.Descriptor, global::Bnet.GuildLeftSmsgReflection.Descriptor, global::Bnet.GuildSkillCooldownSmsgReflection.Descriptor, global::Bnet.GuildNoticeSmsgReflection.Descriptor, global::Bnet.RequestGuildLogCmsgReflection.Descriptor, global::Bnet.GuildLogSmsgReflection.Descriptor, global::Bnet.SetGuildMotdCmsgReflection.Descriptor, global::Bnet.SetGuildEmblemCmsgReflection.Descriptor, global::Bnet.TransferGuildLeadershipCmsgReflection.Descriptor, global::Bnet.LiftGuildExpulsionCmsgReflection.Descriptor, global::Bnet.WorldInfoSmsgReflection.Descriptor, global::Bnet.MapMarkersChangedSmsgReflection.Descriptor, global::Bnet.ChunkManifestSmsgReflection.Descriptor, global::Bnet.ChunkRequestCmsgReflection.Descriptor, global::Bnet.ChunkDataSmsgReflection.Descriptor, global::Bnet.ChunkPatchSmsgReflection.Descriptor, global::Bnet.ChunkStaticEntitiesSmsgReflection.Descriptor, global::Bnet.ChunkStructuresSmsgReflection.Descriptor, global::Bnet.ChunkGroundOverlaySmsgReflection.Descriptor, global::Bnet.ChunkGroundLayersSmsgReflection.Descriptor, global::Bnet.ChunkGroundStampsSmsgReflection.Descriptor, global::Bnet.GroundMarkRulesSmsgReflection.Descriptor, global::Bnet.StaticEntityRemovedSmsgReflection.Descriptor, global::Bnet.CollectPropCmsgReflection.Descriptor, global::Bnet.DigCmsgReflection.Descriptor, global::Bnet.TreasureShimmerSmsgReflection.Descriptor, global::Bnet.RequestFactionStandingCmsgReflection.Descriptor, global::Bnet.FactionStandingSmsgReflection.Descriptor, global::Bnet.TemplePriestSmsgReflection.Descriptor, global::Bnet.AtonementOfferSmsgReflection.Descriptor, global::Bnet.InteractEntityCmsgReflection.Descriptor, global::Bnet.OpenShopCmsgReflection.Descriptor, global::Bnet.ShopOfferSmsgReflection.Descriptor, global::Bnet.ShopQuoteCmsgReflection.Descriptor, global::Bnet.ShopQuoteSmsgReflection.Descriptor, global::Bnet.AuctionHouseOpenSmsgReflection.Descriptor, global::Bnet.ListAuctionItemCmsgReflection.Descriptor, global::Bnet.SearchAuctionsCmsgReflection.Descriptor, global::Bnet.AuctionListingsSmsgReflection.Descriptor, global::Bnet.BuyAuctionListingCmsgReflection.Descriptor, global::Bnet.CancelAuctionListingCmsgReflection.Descriptor, global::Bnet.AuctionPurchasedSmsgReflection.Descriptor, global::Bnet.SetAuctionFeeCmsgReflection.Descriptor, global::Bnet.CollectAuctionTillCmsgReflection.Descriptor, global::Bnet.TearDownAuctionHouseCmsgReflection.Descriptor, global::Bnet.BidAuctionCmsgReflection.Descriptor, global::Bnet.TradeAgreementOfferSmsgReflection.Descriptor, global::Bnet.AnswerTradeAgreementCmsgReflection.Descriptor, global::Bnet.CutTradeLinkCmsgReflection.Descriptor, global::Bnet.TradeLinkNoticeSmsgReflection.Descriptor, global::Bnet.RequestPickupsCmsgReflection.Descriptor, global::Bnet.PickupsSmsgReflection.Descriptor, global::Bnet.CollectPickupCmsgReflection.Descriptor, global::Bnet.PostPickupCmsgReflection.Descriptor, global::Bnet.PlanSettlementCmsgReflection.Descriptor, global::Bnet.SettlementPlannedSmsgReflection.Descriptor, global::Bnet.SettlementSignSmsgReflection.Descriptor, global::Bnet.TearDownSettlementCmsgReflection.Descriptor, global::Bnet.OfferSettlementCmsgReflection.Descriptor, global::Bnet.SettlementOfferSmsgReflection.Descriptor, global::Bnet.AnswerSettlementOfferCmsgReflection.Descriptor, global::Bnet.SettlementNoticeSmsgReflection.Descriptor, global::Bnet.RepairStructureCmsgReflection.Descriptor, global::Bnet.SendLetterCmsgReflection.Descriptor, global::Bnet.LetterSentSmsgReflection.Descriptor, global::Bnet.RequestLettersCmsgReflection.Descriptor, global::Bnet.LettersSmsgReflection.Descriptor, global::Bnet.ReadLetterCmsgReflection.Descriptor, global::Bnet.DeleteLetterCmsgReflection.Descriptor, global::Bnet.LetterArrivedSmsgReflection.Descriptor, global::Bnet.PostOfficeOpenSmsgReflection.Descriptor, global::Bnet.SetHomePostOfficeCmsgReflection.Descriptor, global::Bnet.ParcelsSmsgReflection.Descriptor, global::Bnet.QuoteParcelCmsgReflection.Descriptor, global::Bnet.ParcelQuoteSmsgReflection.Descriptor, global::Bnet.SendParcelCmsgReflection.Descriptor, global::Bnet.ParcelSentSmsgReflection.Descriptor, global::Bnet.CollectParcelCmsgReflection.Descriptor, global::Bnet.RefuseParcelCmsgReflection.Descriptor, global::Bnet.ParcelArrivedSmsgReflection.Descriptor, global::Bnet.RouteBoardSmsgReflection.Descriptor, global::Bnet.TakeParcelsCmsgReflection.Descriptor, global::Bnet.ForwardParcelCmsgReflection.Descriptor, global::Bnet.UpgradeOfficeCmsgReflection.Descriptor, global::Bnet.ShopTradeCmsgReflection.Descriptor, global::Bnet.WeatherSmsgReflection.Descriptor, global::Bnet.GmManaLayerSmsgReflection.Descriptor, global::Bnet.WorldTimeSmsgReflection.Descriptor, global::Bnet.RequestTradeCmsgReflection.Descriptor, global::Bnet.AnswerTradeRequestCmsgReflection.Descriptor, global::Bnet.OfferTradeItemCmsgReflection.Descriptor, global::Bnet.RetractTradeItemCmsgReflection.Descriptor, global::Bnet.SetTradeLockCmsgReflection.Descriptor, global::Bnet.ConfirmTradeCmsgReflection.Descriptor, global::Bnet.CancelTradeCmsgReflection.Descriptor, global::Bnet.TradeRequestSmsgReflection.Descriptor, global::Bnet.TradeStateSmsgReflection.Descriptor, global::Bnet.InteractCmsgReflection.Descriptor, global::Bnet.ConversationSmsgReflection.Descriptor, global::Bnet.ConversationChoiceCmsgReflection.Descriptor, global::Bnet.CastLineCmsgReflection.Descriptor, global::Bnet.StrikeLineCmsgReflection.Descriptor, global::Bnet.StartBreedingCmsgReflection.Descriptor, global::Bnet.ReleaseBreedingPairCmsgReflection.Descriptor, global::Bnet.TakeEggCmsgReflection.Descriptor, global::Bnet.InspectEggCmsgReflection.Descriptor, global::Bnet.BreedingFarmSmsgReflection.Descriptor, global::Bnet.BestiaEggSmsgReflection.Descriptor, global::Bnet.QuestLogSmsgReflection.Descriptor, global::Bnet.QuestUpdatedSmsgReflection.Descriptor, global::Bnet.AbandonQuestCmsgReflection.Descriptor, global::Bnet.DecideQuestCmsgReflection.Descriptor, global::Bnet.BlackboardSmsgReflection.Descriptor, global::Bnet.EmpyritePlantOfferSmsgReflection.Descriptor, global::Bnet.StrongholdSmsgReflection.Descriptor, global::Bnet.StrongholdTabCmsgReflection.Descriptor, global::Bnet.StrongholdTabSmsgReflection.Descriptor, global::Bnet.AnnouncementSmsgReflection.Descriptor, global::Bnet.WorldEndSmsgReflection.Descriptor, global::Bnet.WorldHoldSmsgReflection.Descriptor, global::Bnet.InnSmsgReflection.Descriptor, global::Bnet.SetInnSavePointCmsgReflection.Descriptor, global::Bnet.TendBestiasCmsgReflection.Descriptor, global::Bnet.TownWorksSmsgReflection.Descriptor, global::Bnet.OpenCardAlbumCmsgReflection.Descriptor, global::Bnet.PutCardsInAlbumCmsgReflection.Descriptor, global::Bnet.TakeCardsFromAlbumCmsgReflection.Descriptor, global::Bnet.CardAlbumSmsgReflection.Descriptor, global::Bnet.GetCardDecksCmsgReflection.Descriptor, global::Bnet.SaveCardDeckCmsgReflection.Descriptor, global::Bnet.DeleteCardDeckCmsgReflection.Descriptor, global::Bnet.CardDecksSmsgReflection.Descriptor, },
+          new pbr::FileDescriptor[] { global::Bnet.PingReflection.Descriptor, global::Bnet.ChatCmsgReflection.Descriptor, global::Bnet.ChatSmsgReflection.Descriptor, global::Bnet.ReadableSmsgReflection.Descriptor, global::Bnet.AuthenticationReflection.Descriptor, global::Bnet.OperationErrorReflection.Descriptor, global::Bnet.OperationSuccessReflection.Descriptor, global::Bnet.CraftItemCmsgReflection.Descriptor, global::Bnet.CancelCraftCmsgReflection.Descriptor, global::Bnet.CraftableRecipesSmsgReflection.Descriptor, global::Bnet.DiscoverRecipeCmsgReflection.Descriptor, global::Bnet.DiscoveryResultSmsgReflection.Descriptor, global::Bnet.MaterialAxesSmsgReflection.Descriptor, global::Bnet.OpenCraftingCmsgReflection.Descriptor, global::Bnet.AddWoodCmsgReflection.Descriptor, global::Bnet.QueueCraftCmsgReflection.Descriptor, global::Bnet.CancelQueueEntryCmsgReflection.Descriptor, global::Bnet.MiningShaftSmsgReflection.Descriptor, global::Bnet.StationStateSmsgReflection.Descriptor, global::Bnet.SetStationWorkerCmsgReflection.Descriptor, global::Bnet.DeviceStateSmsgReflection.Descriptor, global::Bnet.DeviceLoadCmsgReflection.Descriptor, global::Bnet.DeviceTakeCmsgReflection.Descriptor, global::Bnet.MoveEntityReflection.Descriptor, global::Bnet.JourneyEndedSmsgReflection.Descriptor, global::Bnet.NotebookReflection.Descriptor, global::Bnet.SelectActiveEntityReflection.Descriptor, global::Bnet.AuthenticationSuccessReflection.Descriptor, global::Bnet.DisconnectedReflection.Descriptor, global::Bnet.GetMasterCmsgReflection.Descriptor, global::Bnet.GetSelfCmsgReflection.Descriptor, global::Bnet.SelfSmsgReflection.Descriptor, global::Bnet.MasterReflection.Descriptor, global::Bnet.SelectMasterCmsgReflection.Descriptor, global::Bnet.CreateMasterCmsgReflection.Descriptor, global::Bnet.DeleteMasterCmsgReflection.Descriptor, global::Bnet.InvestSkillPointCmsgReflection.Descriptor, global::Bnet.InvestStatusPointCmsgReflection.Descriptor, global::Bnet.SetBestiaAiConfigCmsgReflection.Descriptor, global::Bnet.BestiaAiConfigSmsgReflection.Descriptor, global::Bnet.GetBestiaOrdersCmsgReflection.Descriptor, global::Bnet.RenameBestiaCmsgReflection.Descriptor, global::Bnet.GetOrderBookCmsgReflection.Descriptor, global::Bnet.OrderBookSmsgReflection.Descriptor, global::Bnet.SaveOrderPresetCmsgReflection.Descriptor, global::Bnet.DeleteOrderPresetCmsgReflection.Descriptor, global::Bnet.SaveWorkAreaCmsgReflection.Descriptor, global::Bnet.GetSkillsCmsgReflection.Descriptor, global::Bnet.ActivateSkillCmsgReflection.Descriptor, global::Bnet.SkillCooldownSmsgReflection.Descriptor, global::Bnet.CancelStatusEffectCmsgReflection.Descriptor, global::Bnet.OpenBestiaStorageCmsgReflection.Descriptor, global::Bnet.BestiaStorageSmsgReflection.Descriptor, global::Bnet.SummonStoredBestiaCmsgReflection.Descriptor, global::Bnet.SwapStoredBestiaCmsgReflection.Descriptor, global::Bnet.ReleaseStoredBestiaCmsgReflection.Descriptor, global::Bnet.SurveyMinigameSmsgReflection.Descriptor, global::Bnet.SurveyStopsCmsgReflection.Descriptor, global::Bnet.SenseMarksSmsgReflection.Descriptor, global::Bnet.ScrySightSmsgReflection.Descriptor, global::Bnet.StreetStallSmsgReflection.Descriptor, global::Bnet.StallListCmsgReflection.Descriptor, global::Bnet.StallUnlistCmsgReflection.Descriptor, global::Bnet.StallBuyCmsgReflection.Descriptor, global::Bnet.SpellScrollsCmsgReflection.Descriptor, global::Bnet.SpellScrollsSmsgReflection.Descriptor, global::Bnet.SpellBindingsCmsgReflection.Descriptor, global::Bnet.SpellBindingsSmsgReflection.Descriptor, global::Bnet.InscriptionOptionsCmsgReflection.Descriptor, global::Bnet.InscriptionOptionsSmsgReflection.Descriptor, global::Bnet.MonsterSenseSmsgReflection.Descriptor, global::Bnet.BestiaCaptureSmsgReflection.Descriptor, global::Bnet.OwnedBestiasSmsgReflection.Descriptor, global::Bnet.BestiaActivitySmsgReflection.Descriptor, global::Bnet.BestiaNewsSmsgReflection.Descriptor, global::Bnet.AwayReportSmsgReflection.Descriptor, global::Bnet.GetBestiaDiaryCmsgReflection.Descriptor, global::Bnet.BestiaDiarySmsgReflection.Descriptor, global::Bnet.RequestCompendiumCmsgReflection.Descriptor, global::Bnet.CompendiumSmsgReflection.Descriptor, global::Bnet.ActiveEntitySmsgReflection.Descriptor, global::Bnet.AttackEntityCmsgReflection.Descriptor, global::Bnet.EmoteCmsgReflection.Descriptor, global::Bnet.StateBatchSmsgReflection.Descriptor, global::Bnet.DamageEntitySmsgReflection.Descriptor, global::Bnet.GetInventoryCmsgReflection.Descriptor, global::Bnet.UseItemCmsgReflection.Descriptor, global::Bnet.DropItemCmsgReflection.Descriptor, global::Bnet.LootItemCmsgReflection.Descriptor, global::Bnet.EquipItemCmsgReflection.Descriptor, global::Bnet.UnequipItemCmsgReflection.Descriptor, global::Bnet.TransferItemCmsgReflection.Descriptor, global::Bnet.SetQuiverCmsgReflection.Descriptor, global::Bnet.StorageOpenedSmsgReflection.Descriptor, global::Bnet.RequestLogoutCmsgReflection.Descriptor, global::Bnet.RespawnCmsgReflection.Descriptor, global::Bnet.DialogSmsgReflection.Descriptor, global::Bnet.AcceptPartyInviteCmsgReflection.Descriptor, global::Bnet.DeclinePartyInviteCmsgReflection.Descriptor, global::Bnet.PartyInvitationSmsgReflection.Descriptor, global::Bnet.PartyInfoSmsgReflection.Descriptor, global::Bnet.DisbandPartySmsgReflection.Descriptor, global::Bnet.CreatePartyCmsgReflection.Descriptor, global::Bnet.LeavePartyCmsgReflection.Descriptor, global::Bnet.RemovePartyMemberCmsgReflection.Descriptor, global::Bnet.RequestDisbandPartyCmsgReflection.Descriptor, global::Bnet.RequestPartyInvitationCmsgReflection.Descriptor, global::Bnet.RequestPartyInfoCmsgReflection.Descriptor, global::Bnet.SetPartyExpShareCmsgReflection.Descriptor, global::Bnet.SetPartyLootShareCmsgReflection.Descriptor, global::Bnet.CreateGuildCmsgReflection.Descriptor, global::Bnet.RequestGuildInfoCmsgReflection.Descriptor, global::Bnet.InviteToGuildCmsgReflection.Descriptor, global::Bnet.AnswerGuildInviteCmsgReflection.Descriptor, global::Bnet.LeaveGuildCmsgReflection.Descriptor, global::Bnet.KickGuildMemberCmsgReflection.Descriptor, global::Bnet.SetGuildMemberRankCmsgReflection.Descriptor, global::Bnet.SaveGuildRankCmsgReflection.Descriptor, global::Bnet.DeleteGuildRankCmsgReflection.Descriptor, global::Bnet.InvestGuildSkillCmsgReflection.Descriptor, global::Bnet.DisbandGuildCmsgReflection.Descriptor, global::Bnet.GuildInfoSmsgReflection.Descriptor, global::Bnet.GuildInvitationSmsgReflection.Descriptor, global::Bnet.GuildLeftSmsgReflection.Descriptor, global::Bnet.GuildSkillCooldownSmsgReflection.Descriptor, global::Bnet.GuildNoticeSmsgReflection.Descriptor, global::Bnet.RequestGuildLogCmsgReflection.Descriptor, global::Bnet.GuildLogSmsgReflection.Descriptor, global::Bnet.SetGuildMotdCmsgReflection.Descriptor, global::Bnet.SetGuildEmblemCmsgReflection.Descriptor, global::Bnet.TransferGuildLeadershipCmsgReflection.Descriptor, global::Bnet.LiftGuildExpulsionCmsgReflection.Descriptor, global::Bnet.WorldInfoSmsgReflection.Descriptor, global::Bnet.MapMarkersChangedSmsgReflection.Descriptor, global::Bnet.ChunkManifestSmsgReflection.Descriptor, global::Bnet.ChunkRequestCmsgReflection.Descriptor, global::Bnet.ChunkDataSmsgReflection.Descriptor, global::Bnet.ChunkPatchSmsgReflection.Descriptor, global::Bnet.ChunkStaticEntitiesSmsgReflection.Descriptor, global::Bnet.ChunkStructuresSmsgReflection.Descriptor, global::Bnet.ChunkGroundOverlaySmsgReflection.Descriptor, global::Bnet.ChunkGroundLayersSmsgReflection.Descriptor, global::Bnet.ChunkGroundStampsSmsgReflection.Descriptor, global::Bnet.GroundMarkRulesSmsgReflection.Descriptor, global::Bnet.StaticEntityRemovedSmsgReflection.Descriptor, global::Bnet.CollectPropCmsgReflection.Descriptor, global::Bnet.DigCmsgReflection.Descriptor, global::Bnet.TreasureShimmerSmsgReflection.Descriptor, global::Bnet.RequestFactionStandingCmsgReflection.Descriptor, global::Bnet.FactionStandingSmsgReflection.Descriptor, global::Bnet.TemplePriestSmsgReflection.Descriptor, global::Bnet.AtonementOfferSmsgReflection.Descriptor, global::Bnet.InteractEntityCmsgReflection.Descriptor, global::Bnet.OpenShopCmsgReflection.Descriptor, global::Bnet.ShopOfferSmsgReflection.Descriptor, global::Bnet.ShopQuoteCmsgReflection.Descriptor, global::Bnet.ShopQuoteSmsgReflection.Descriptor, global::Bnet.AuctionHouseOpenSmsgReflection.Descriptor, global::Bnet.ListAuctionItemCmsgReflection.Descriptor, global::Bnet.SearchAuctionsCmsgReflection.Descriptor, global::Bnet.AuctionListingsSmsgReflection.Descriptor, global::Bnet.BuyAuctionListingCmsgReflection.Descriptor, global::Bnet.CancelAuctionListingCmsgReflection.Descriptor, global::Bnet.AuctionPurchasedSmsgReflection.Descriptor, global::Bnet.SetAuctionFeeCmsgReflection.Descriptor, global::Bnet.CollectAuctionTillCmsgReflection.Descriptor, global::Bnet.TearDownAuctionHouseCmsgReflection.Descriptor, global::Bnet.BidAuctionCmsgReflection.Descriptor, global::Bnet.TradeAgreementOfferSmsgReflection.Descriptor, global::Bnet.AnswerTradeAgreementCmsgReflection.Descriptor, global::Bnet.CutTradeLinkCmsgReflection.Descriptor, global::Bnet.TradeLinkNoticeSmsgReflection.Descriptor, global::Bnet.RequestPickupsCmsgReflection.Descriptor, global::Bnet.PickupsSmsgReflection.Descriptor, global::Bnet.CollectPickupCmsgReflection.Descriptor, global::Bnet.PostPickupCmsgReflection.Descriptor, global::Bnet.PlanSettlementCmsgReflection.Descriptor, global::Bnet.SettlementPlannedSmsgReflection.Descriptor, global::Bnet.SettlementSignSmsgReflection.Descriptor, global::Bnet.TearDownSettlementCmsgReflection.Descriptor, global::Bnet.OfferSettlementCmsgReflection.Descriptor, global::Bnet.SettlementOfferSmsgReflection.Descriptor, global::Bnet.AnswerSettlementOfferCmsgReflection.Descriptor, global::Bnet.SettlementNoticeSmsgReflection.Descriptor, global::Bnet.RepairStructureCmsgReflection.Descriptor, global::Bnet.SendLetterCmsgReflection.Descriptor, global::Bnet.LetterSentSmsgReflection.Descriptor, global::Bnet.RequestLettersCmsgReflection.Descriptor, global::Bnet.LettersSmsgReflection.Descriptor, global::Bnet.ReadLetterCmsgReflection.Descriptor, global::Bnet.DeleteLetterCmsgReflection.Descriptor, global::Bnet.LetterArrivedSmsgReflection.Descriptor, global::Bnet.PostOfficeOpenSmsgReflection.Descriptor, global::Bnet.SetHomePostOfficeCmsgReflection.Descriptor, global::Bnet.ParcelsSmsgReflection.Descriptor, global::Bnet.QuoteParcelCmsgReflection.Descriptor, global::Bnet.ParcelQuoteSmsgReflection.Descriptor, global::Bnet.SendParcelCmsgReflection.Descriptor, global::Bnet.ParcelSentSmsgReflection.Descriptor, global::Bnet.CollectParcelCmsgReflection.Descriptor, global::Bnet.RefuseParcelCmsgReflection.Descriptor, global::Bnet.ParcelArrivedSmsgReflection.Descriptor, global::Bnet.RouteBoardSmsgReflection.Descriptor, global::Bnet.TakeParcelsCmsgReflection.Descriptor, global::Bnet.ForwardParcelCmsgReflection.Descriptor, global::Bnet.UpgradeOfficeCmsgReflection.Descriptor, global::Bnet.ShopTradeCmsgReflection.Descriptor, global::Bnet.WeatherSmsgReflection.Descriptor, global::Bnet.GmManaLayerSmsgReflection.Descriptor, global::Bnet.WorldTimeSmsgReflection.Descriptor, global::Bnet.RequestTradeCmsgReflection.Descriptor, global::Bnet.AnswerTradeRequestCmsgReflection.Descriptor, global::Bnet.OfferTradeItemCmsgReflection.Descriptor, global::Bnet.RetractTradeItemCmsgReflection.Descriptor, global::Bnet.SetTradeLockCmsgReflection.Descriptor, global::Bnet.ConfirmTradeCmsgReflection.Descriptor, global::Bnet.CancelTradeCmsgReflection.Descriptor, global::Bnet.TradeRequestSmsgReflection.Descriptor, global::Bnet.TradeStateSmsgReflection.Descriptor, global::Bnet.InteractCmsgReflection.Descriptor, global::Bnet.ConversationSmsgReflection.Descriptor, global::Bnet.ConversationChoiceCmsgReflection.Descriptor, global::Bnet.CastLineCmsgReflection.Descriptor, global::Bnet.StrikeLineCmsgReflection.Descriptor, global::Bnet.StartBreedingCmsgReflection.Descriptor, global::Bnet.ReleaseBreedingPairCmsgReflection.Descriptor, global::Bnet.TakeEggCmsgReflection.Descriptor, global::Bnet.InspectEggCmsgReflection.Descriptor, global::Bnet.BreedingFarmSmsgReflection.Descriptor, global::Bnet.BestiaEggSmsgReflection.Descriptor, global::Bnet.QuestLogSmsgReflection.Descriptor, global::Bnet.QuestUpdatedSmsgReflection.Descriptor, global::Bnet.AbandonQuestCmsgReflection.Descriptor, global::Bnet.DecideQuestCmsgReflection.Descriptor, global::Bnet.BlackboardSmsgReflection.Descriptor, global::Bnet.EmpyritePlantOfferSmsgReflection.Descriptor, global::Bnet.StrongholdSmsgReflection.Descriptor, global::Bnet.StrongholdTabCmsgReflection.Descriptor, global::Bnet.StrongholdTabSmsgReflection.Descriptor, global::Bnet.AnnouncementSmsgReflection.Descriptor, global::Bnet.WorldEndSmsgReflection.Descriptor, global::Bnet.WorldHoldSmsgReflection.Descriptor, global::Bnet.InnSmsgReflection.Descriptor, global::Bnet.SetInnSavePointCmsgReflection.Descriptor, global::Bnet.TendBestiasCmsgReflection.Descriptor, global::Bnet.TownWorksSmsgReflection.Descriptor, global::Bnet.OpenCardAlbumCmsgReflection.Descriptor, global::Bnet.PutCardsInAlbumCmsgReflection.Descriptor, global::Bnet.TakeCardsFromAlbumCmsgReflection.Descriptor, global::Bnet.CardAlbumSmsgReflection.Descriptor, global::Bnet.GetCardDecksCmsgReflection.Descriptor, global::Bnet.SaveCardDeckCmsgReflection.Descriptor, global::Bnet.DeleteCardDeckCmsgReflection.Descriptor, global::Bnet.CardDecksSmsgReflection.Descriptor, global::Bnet.ChallengeCardMatchCmsgReflection.Descriptor, global::Bnet.CardMatchChallengeSmsgReflection.Descriptor, global::Bnet.AnswerCardMatchCmsgReflection.Descriptor, global::Bnet.CardMatchActionCmsgReflection.Descriptor, global::Bnet.CardMatchViewSmsgReflection.Descriptor, global::Bnet.CardMatchEndSmsgReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.Envelope), global::Bnet.Envelope.Parser, new[]{ "OperationSuccess", "OperationError", "StateBatch", "DamageEntity", "Authentication", "Disconnected", "AuthenticationSuccess", "Ping", "Pong", "ChatCmsg", "ChatSmsg", "RequestLogout", "Dialog", "ConversationChoice", "Respawn", "Interact", "Conversation", "Readable", "WorldHold", "WorldInfo", "ChunkManifest", "ChunkRequest", "ChunkData", "ChunkPatch", "Weather", "ChunkStaticEntities", "StaticEntityRemoved", "CollectProp", "WorldTime", "ChunkGroundOverlay", "InteractEntity", "ChunkGroundLayers", "ChunkGroundStamps", "GroundMarkRules", "Dig", "TreasureShimmer", "MapMarkersChanged", "GetInventory", "UseItem", "DropItem", "LootItem", "EquipItem", "UnequipItem", "TransferItem", "SetQuiver", "StorageOpened", "GetMaster", "Master", "SelectMaster", "GetSelf", "Self", "InvestSkillPoint", "GetSkills", "ActivateSkill", "CreateMaster", "InvestStatusPoint", "SetBestiaAiConfig", "BestiaAiConfig", "DeleteMaster", "BestiaCapture", "OwnedBestias", "ActiveEntity", "RequestCompendium", "Compendium", "SkillCooldown", "CancelStatusEffect", "OpenBestiaStorage", "BestiaStorage", "SummonStoredBestia", "SwapStoredBestia", "ReleaseStoredBestia", "RenameBestia", "BestiaActivity", "BestiaNews", "AwayReport", "GetBestiaDiary", "BestiaDiary", "SelectActiveEntity", "MoveEntity", "JourneyEnded", "AttackEntity", "Emote", "AcceptPartyInvite", "DeclinePartyInvite", "PartyInvitation", "PartyInfo", "DisbandParty", "CreateParty", "LeaveParty", "RemovePartyMember", "RequestDisbandParty", "RequestPartyInvitation", "RequestPartyInfo", "SetPartyExpShare", "SetPartyLootShare", "CreateGuild", "RequestGuildInfo", "InviteToGuild", "AnswerGuildInvite", "LeaveGuild", "KickGuildMember", "SetGuildMemberRank", "SaveGuildRank", "DeleteGuildRank", "InvestGuildSkill", "DisbandGuild", "GuildInfo", "GuildInvitation", "GuildLeft", "GuildSkillCooldown", "GuildNotice", "RequestGuildLog", "GuildLog", "SetGuildMotd", "SetGuildEmblem", "TransferGuildLeadership", "LiftGuildExpulsion", "RequestFactionStanding", "FactionStanding", "TemplePriest", "AtonementOffer", "CraftableRecipes", "CraftItem", "CancelCraft", "DiscoverRecipe", "DiscoveryResult", "MaterialAxes", "OpenCrafting", "AddWood", "QueueCraft", "CancelQueueEntry", "StationState", "SetStationWorker", "DeviceState", "DeviceLoad", "DeviceTake", "MiningShaft", "RequestTrade", "AnswerTradeRequest", "OfferTradeItem", "RetractTradeItem", "SetTradeLock", "ConfirmTrade", "CancelTrade", "TradeRequest", "TradeState", "OpenShop", "ShopTrade", "ShopOffer", "ShopQuote", "ShopQuoteResult", "AuctionHouseOpen", "ListAuctionItem", "SearchAuctions", "AuctionListings", "BuyAuctionListing", "CancelAuctionListing", "AuctionPurchased", "SendLetter", "LetterSent", "RequestLetters", "Letters", "ReadLetter", "DeleteLetter", "LetterArrived", "PostOfficeOpen", "SetHomePostOffice", "SendParcel", "QuoteParcel", "ParcelQuote", "ParcelSent", "Parcels", "CollectParcel", "RefuseParcel", "ParcelArrived", "RouteBoard", "TakeParcels", "ForwardParcel", "UpgradeOffice", "NotebookList", "Notebook", "NotebookPut", "NotebookDelete", "NotebookChanged", "SurveyMinigame", "SurveyStops", "SenseMarks", "StreetStall", "StallList", "StallUnlist", "StallBuy", "MonsterSense", "SpellScrollsRequest", "SpellScrolls", "InscriptionOptionsRequest", "InscriptionOptions", "SpellBindingsRequest", "SpellBindings", "ScrySight", "PlanSettlement", "SettlementPlanned", "SettlementSign", "TearDownSettlement", "OfferSettlement", "SettlementOffer", "AnswerSettlementOffer", "SettlementNotice", "RepairStructure", "SetAuctionFee", "CollectAuctionTill", "TearDownAuctionHouse", "BidAuction", "TradeAgreementOffer", "AnswerTradeAgreement", "CutTradeLink", "TradeLinkNotice", "RequestPickups", "Pickups", "CollectPickup", "PostPickup", "CastLine", "StrikeLine", "StartBreeding", "ReleaseBreedingPair", "TakeEgg", "InspectEgg", "BreedingFarm", "BestiaEgg", "GetBestiaOrders", "GetOrderBook", "OrderBook", "SaveOrderPreset", "DeleteOrderPreset", "SaveWorkArea", "QuestLog", "QuestUpdated", "AbandonQuest", "Blackboard", "DecideQuest", "EmpyritePlantOffer", "Stronghold", "StrongholdTabRequest", "StrongholdTab", "Announcement", "Inn", "SetInnSavePoint", "TendBestias", "GmManaLayer", "WorldEnd", "TownWorks", "ChunkStructures", "StructureDelta", "OpenCardAlbum", "PutCardsInAlbum", "TakeCardsFromAlbum", "CardAlbum", "GetCardDecks", "SaveCardDeck", "DeleteCardDeck", "CardDecks" }, new[]{ "Message" }, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.Envelope), global::Bnet.Envelope.Parser, new[]{ "OperationSuccess", "OperationError", "StateBatch", "DamageEntity", "Authentication", "Disconnected", "AuthenticationSuccess", "Ping", "Pong", "ChatCmsg", "ChatSmsg", "RequestLogout", "Dialog", "ConversationChoice", "Respawn", "Interact", "Conversation", "Readable", "WorldHold", "WorldInfo", "ChunkManifest", "ChunkRequest", "ChunkData", "ChunkPatch", "Weather", "ChunkStaticEntities", "StaticEntityRemoved", "CollectProp", "WorldTime", "ChunkGroundOverlay", "InteractEntity", "ChunkGroundLayers", "ChunkGroundStamps", "GroundMarkRules", "Dig", "TreasureShimmer", "MapMarkersChanged", "GetInventory", "UseItem", "DropItem", "LootItem", "EquipItem", "UnequipItem", "TransferItem", "SetQuiver", "StorageOpened", "GetMaster", "Master", "SelectMaster", "GetSelf", "Self", "InvestSkillPoint", "GetSkills", "ActivateSkill", "CreateMaster", "InvestStatusPoint", "SetBestiaAiConfig", "BestiaAiConfig", "DeleteMaster", "BestiaCapture", "OwnedBestias", "ActiveEntity", "RequestCompendium", "Compendium", "SkillCooldown", "CancelStatusEffect", "OpenBestiaStorage", "BestiaStorage", "SummonStoredBestia", "SwapStoredBestia", "ReleaseStoredBestia", "RenameBestia", "BestiaActivity", "BestiaNews", "AwayReport", "GetBestiaDiary", "BestiaDiary", "SelectActiveEntity", "MoveEntity", "JourneyEnded", "AttackEntity", "Emote", "AcceptPartyInvite", "DeclinePartyInvite", "PartyInvitation", "PartyInfo", "DisbandParty", "CreateParty", "LeaveParty", "RemovePartyMember", "RequestDisbandParty", "RequestPartyInvitation", "RequestPartyInfo", "SetPartyExpShare", "SetPartyLootShare", "CreateGuild", "RequestGuildInfo", "InviteToGuild", "AnswerGuildInvite", "LeaveGuild", "KickGuildMember", "SetGuildMemberRank", "SaveGuildRank", "DeleteGuildRank", "InvestGuildSkill", "DisbandGuild", "GuildInfo", "GuildInvitation", "GuildLeft", "GuildSkillCooldown", "GuildNotice", "RequestGuildLog", "GuildLog", "SetGuildMotd", "SetGuildEmblem", "TransferGuildLeadership", "LiftGuildExpulsion", "RequestFactionStanding", "FactionStanding", "TemplePriest", "AtonementOffer", "CraftableRecipes", "CraftItem", "CancelCraft", "DiscoverRecipe", "DiscoveryResult", "MaterialAxes", "OpenCrafting", "AddWood", "QueueCraft", "CancelQueueEntry", "StationState", "SetStationWorker", "DeviceState", "DeviceLoad", "DeviceTake", "MiningShaft", "RequestTrade", "AnswerTradeRequest", "OfferTradeItem", "RetractTradeItem", "SetTradeLock", "ConfirmTrade", "CancelTrade", "TradeRequest", "TradeState", "OpenShop", "ShopTrade", "ShopOffer", "ShopQuote", "ShopQuoteResult", "AuctionHouseOpen", "ListAuctionItem", "SearchAuctions", "AuctionListings", "BuyAuctionListing", "CancelAuctionListing", "AuctionPurchased", "SendLetter", "LetterSent", "RequestLetters", "Letters", "ReadLetter", "DeleteLetter", "LetterArrived", "PostOfficeOpen", "SetHomePostOffice", "SendParcel", "QuoteParcel", "ParcelQuote", "ParcelSent", "Parcels", "CollectParcel", "RefuseParcel", "ParcelArrived", "RouteBoard", "TakeParcels", "ForwardParcel", "UpgradeOffice", "NotebookList", "Notebook", "NotebookPut", "NotebookDelete", "NotebookChanged", "SurveyMinigame", "SurveyStops", "SenseMarks", "StreetStall", "StallList", "StallUnlist", "StallBuy", "MonsterSense", "SpellScrollsRequest", "SpellScrolls", "InscriptionOptionsRequest", "InscriptionOptions", "SpellBindingsRequest", "SpellBindings", "ScrySight", "PlanSettlement", "SettlementPlanned", "SettlementSign", "TearDownSettlement", "OfferSettlement", "SettlementOffer", "AnswerSettlementOffer", "SettlementNotice", "RepairStructure", "SetAuctionFee", "CollectAuctionTill", "TearDownAuctionHouse", "BidAuction", "TradeAgreementOffer", "AnswerTradeAgreement", "CutTradeLink", "TradeLinkNotice", "RequestPickups", "Pickups", "CollectPickup", "PostPickup", "CastLine", "StrikeLine", "StartBreeding", "ReleaseBreedingPair", "TakeEgg", "InspectEgg", "BreedingFarm", "BestiaEgg", "GetBestiaOrders", "GetOrderBook", "OrderBook", "SaveOrderPreset", "DeleteOrderPreset", "SaveWorkArea", "QuestLog", "QuestUpdated", "AbandonQuest", "Blackboard", "DecideQuest", "EmpyritePlantOffer", "Stronghold", "StrongholdTabRequest", "StrongholdTab", "Announcement", "Inn", "SetInnSavePoint", "TendBestias", "GmManaLayer", "WorldEnd", "TownWorks", "ChunkStructures", "StructureDelta", "OpenCardAlbum", "PutCardsInAlbum", "TakeCardsFromAlbum", "CardAlbum", "GetCardDecks", "SaveCardDeck", "DeleteCardDeck", "CardDecks", "ChallengeCardMatch", "CardMatchChallenge", "AnswerCardMatch", "CardMatchAction", "CardMatchView", "CardMatchEnd" }, new[]{ "Message" }, null, null, null)
           }));
     }
     #endregion
@@ -1393,6 +1407,24 @@ namespace Bnet {
           break;
         case MessageOneofCase.CardDecks:
           CardDecks = other.CardDecks.Clone();
+          break;
+        case MessageOneofCase.ChallengeCardMatch:
+          ChallengeCardMatch = other.ChallengeCardMatch.Clone();
+          break;
+        case MessageOneofCase.CardMatchChallenge:
+          CardMatchChallenge = other.CardMatchChallenge.Clone();
+          break;
+        case MessageOneofCase.AnswerCardMatch:
+          AnswerCardMatch = other.AnswerCardMatch.Clone();
+          break;
+        case MessageOneofCase.CardMatchAction:
+          CardMatchAction = other.CardMatchAction.Clone();
+          break;
+        case MessageOneofCase.CardMatchView:
+          CardMatchView = other.CardMatchView.Clone();
+          break;
+        case MessageOneofCase.CardMatchEnd:
+          CardMatchEnd = other.CardMatchEnd.Clone();
           break;
       }
 
@@ -4528,7 +4560,7 @@ namespace Bnet {
     /// <summary>Field number for the "open_card_album" field.</summary>
     public const int OpenCardAlbumFieldNumber = 998;
     /// <summary>
-    /// BESTIARIUM CARDS 998-1005
+    /// BESTIARIUM CARDS 998-1011
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -4621,6 +4653,78 @@ namespace Bnet {
       set {
         message_ = value;
         messageCase_ = value == null ? MessageOneofCase.None : MessageOneofCase.CardDecks;
+      }
+    }
+
+    /// <summary>Field number for the "challenge_card_match" field.</summary>
+    public const int ChallengeCardMatchFieldNumber = 1006;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Bnet.ChallengeCardMatchCMSG ChallengeCardMatch {
+      get { return messageCase_ == MessageOneofCase.ChallengeCardMatch ? (global::Bnet.ChallengeCardMatchCMSG) message_ : null; }
+      set {
+        message_ = value;
+        messageCase_ = value == null ? MessageOneofCase.None : MessageOneofCase.ChallengeCardMatch;
+      }
+    }
+
+    /// <summary>Field number for the "card_match_challenge" field.</summary>
+    public const int CardMatchChallengeFieldNumber = 1007;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Bnet.CardMatchChallengeSMSG CardMatchChallenge {
+      get { return messageCase_ == MessageOneofCase.CardMatchChallenge ? (global::Bnet.CardMatchChallengeSMSG) message_ : null; }
+      set {
+        message_ = value;
+        messageCase_ = value == null ? MessageOneofCase.None : MessageOneofCase.CardMatchChallenge;
+      }
+    }
+
+    /// <summary>Field number for the "answer_card_match" field.</summary>
+    public const int AnswerCardMatchFieldNumber = 1008;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Bnet.AnswerCardMatchCMSG AnswerCardMatch {
+      get { return messageCase_ == MessageOneofCase.AnswerCardMatch ? (global::Bnet.AnswerCardMatchCMSG) message_ : null; }
+      set {
+        message_ = value;
+        messageCase_ = value == null ? MessageOneofCase.None : MessageOneofCase.AnswerCardMatch;
+      }
+    }
+
+    /// <summary>Field number for the "card_match_action" field.</summary>
+    public const int CardMatchActionFieldNumber = 1009;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Bnet.CardMatchActionCMSG CardMatchAction {
+      get { return messageCase_ == MessageOneofCase.CardMatchAction ? (global::Bnet.CardMatchActionCMSG) message_ : null; }
+      set {
+        message_ = value;
+        messageCase_ = value == null ? MessageOneofCase.None : MessageOneofCase.CardMatchAction;
+      }
+    }
+
+    /// <summary>Field number for the "card_match_view" field.</summary>
+    public const int CardMatchViewFieldNumber = 1010;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Bnet.CardMatchViewSMSG CardMatchView {
+      get { return messageCase_ == MessageOneofCase.CardMatchView ? (global::Bnet.CardMatchViewSMSG) message_ : null; }
+      set {
+        message_ = value;
+        messageCase_ = value == null ? MessageOneofCase.None : MessageOneofCase.CardMatchView;
+      }
+    }
+
+    /// <summary>Field number for the "card_match_end" field.</summary>
+    public const int CardMatchEndFieldNumber = 1011;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Bnet.CardMatchEndSMSG CardMatchEnd {
+      get { return messageCase_ == MessageOneofCase.CardMatchEnd ? (global::Bnet.CardMatchEndSMSG) message_ : null; }
+      set {
+        message_ = value;
+        messageCase_ = value == null ? MessageOneofCase.None : MessageOneofCase.CardMatchEnd;
       }
     }
 
@@ -4888,6 +4992,12 @@ namespace Bnet {
       SaveCardDeck = 1003,
       DeleteCardDeck = 1004,
       CardDecks = 1005,
+      ChallengeCardMatch = 1006,
+      CardMatchChallenge = 1007,
+      AnswerCardMatch = 1008,
+      CardMatchAction = 1009,
+      CardMatchView = 1010,
+      CardMatchEnd = 1011,
     }
     private MessageOneofCase messageCase_ = MessageOneofCase.None;
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -5178,6 +5288,12 @@ namespace Bnet {
       if (!object.Equals(SaveCardDeck, other.SaveCardDeck)) return false;
       if (!object.Equals(DeleteCardDeck, other.DeleteCardDeck)) return false;
       if (!object.Equals(CardDecks, other.CardDecks)) return false;
+      if (!object.Equals(ChallengeCardMatch, other.ChallengeCardMatch)) return false;
+      if (!object.Equals(CardMatchChallenge, other.CardMatchChallenge)) return false;
+      if (!object.Equals(AnswerCardMatch, other.AnswerCardMatch)) return false;
+      if (!object.Equals(CardMatchAction, other.CardMatchAction)) return false;
+      if (!object.Equals(CardMatchView, other.CardMatchView)) return false;
+      if (!object.Equals(CardMatchEnd, other.CardMatchEnd)) return false;
       if (MessageCase != other.MessageCase) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
@@ -5446,6 +5562,12 @@ namespace Bnet {
       if (messageCase_ == MessageOneofCase.SaveCardDeck) hash ^= SaveCardDeck.GetHashCode();
       if (messageCase_ == MessageOneofCase.DeleteCardDeck) hash ^= DeleteCardDeck.GetHashCode();
       if (messageCase_ == MessageOneofCase.CardDecks) hash ^= CardDecks.GetHashCode();
+      if (messageCase_ == MessageOneofCase.ChallengeCardMatch) hash ^= ChallengeCardMatch.GetHashCode();
+      if (messageCase_ == MessageOneofCase.CardMatchChallenge) hash ^= CardMatchChallenge.GetHashCode();
+      if (messageCase_ == MessageOneofCase.AnswerCardMatch) hash ^= AnswerCardMatch.GetHashCode();
+      if (messageCase_ == MessageOneofCase.CardMatchAction) hash ^= CardMatchAction.GetHashCode();
+      if (messageCase_ == MessageOneofCase.CardMatchView) hash ^= CardMatchView.GetHashCode();
+      if (messageCase_ == MessageOneofCase.CardMatchEnd) hash ^= CardMatchEnd.GetHashCode();
       hash ^= (int) messageCase_;
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
@@ -6505,6 +6627,30 @@ namespace Bnet {
         output.WriteRawTag(234, 62);
         output.WriteMessage(CardDecks);
       }
+      if (messageCase_ == MessageOneofCase.ChallengeCardMatch) {
+        output.WriteRawTag(242, 62);
+        output.WriteMessage(ChallengeCardMatch);
+      }
+      if (messageCase_ == MessageOneofCase.CardMatchChallenge) {
+        output.WriteRawTag(250, 62);
+        output.WriteMessage(CardMatchChallenge);
+      }
+      if (messageCase_ == MessageOneofCase.AnswerCardMatch) {
+        output.WriteRawTag(130, 63);
+        output.WriteMessage(AnswerCardMatch);
+      }
+      if (messageCase_ == MessageOneofCase.CardMatchAction) {
+        output.WriteRawTag(138, 63);
+        output.WriteMessage(CardMatchAction);
+      }
+      if (messageCase_ == MessageOneofCase.CardMatchView) {
+        output.WriteRawTag(146, 63);
+        output.WriteMessage(CardMatchView);
+      }
+      if (messageCase_ == MessageOneofCase.CardMatchEnd) {
+        output.WriteRawTag(154, 63);
+        output.WriteMessage(CardMatchEnd);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -7555,6 +7701,30 @@ namespace Bnet {
         output.WriteRawTag(234, 62);
         output.WriteMessage(CardDecks);
       }
+      if (messageCase_ == MessageOneofCase.ChallengeCardMatch) {
+        output.WriteRawTag(242, 62);
+        output.WriteMessage(ChallengeCardMatch);
+      }
+      if (messageCase_ == MessageOneofCase.CardMatchChallenge) {
+        output.WriteRawTag(250, 62);
+        output.WriteMessage(CardMatchChallenge);
+      }
+      if (messageCase_ == MessageOneofCase.AnswerCardMatch) {
+        output.WriteRawTag(130, 63);
+        output.WriteMessage(AnswerCardMatch);
+      }
+      if (messageCase_ == MessageOneofCase.CardMatchAction) {
+        output.WriteRawTag(138, 63);
+        output.WriteMessage(CardMatchAction);
+      }
+      if (messageCase_ == MessageOneofCase.CardMatchView) {
+        output.WriteRawTag(146, 63);
+        output.WriteMessage(CardMatchView);
+      }
+      if (messageCase_ == MessageOneofCase.CardMatchEnd) {
+        output.WriteRawTag(154, 63);
+        output.WriteMessage(CardMatchEnd);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -8344,6 +8514,24 @@ namespace Bnet {
       }
       if (messageCase_ == MessageOneofCase.CardDecks) {
         size += 2 + pb::CodedOutputStream.ComputeMessageSize(CardDecks);
+      }
+      if (messageCase_ == MessageOneofCase.ChallengeCardMatch) {
+        size += 2 + pb::CodedOutputStream.ComputeMessageSize(ChallengeCardMatch);
+      }
+      if (messageCase_ == MessageOneofCase.CardMatchChallenge) {
+        size += 2 + pb::CodedOutputStream.ComputeMessageSize(CardMatchChallenge);
+      }
+      if (messageCase_ == MessageOneofCase.AnswerCardMatch) {
+        size += 2 + pb::CodedOutputStream.ComputeMessageSize(AnswerCardMatch);
+      }
+      if (messageCase_ == MessageOneofCase.CardMatchAction) {
+        size += 2 + pb::CodedOutputStream.ComputeMessageSize(CardMatchAction);
+      }
+      if (messageCase_ == MessageOneofCase.CardMatchView) {
+        size += 2 + pb::CodedOutputStream.ComputeMessageSize(CardMatchView);
+      }
+      if (messageCase_ == MessageOneofCase.CardMatchEnd) {
+        size += 2 + pb::CodedOutputStream.ComputeMessageSize(CardMatchEnd);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -9917,6 +10105,42 @@ namespace Bnet {
             CardDecks = new global::Bnet.CardDecksSMSG();
           }
           CardDecks.MergeFrom(other.CardDecks);
+          break;
+        case MessageOneofCase.ChallengeCardMatch:
+          if (ChallengeCardMatch == null) {
+            ChallengeCardMatch = new global::Bnet.ChallengeCardMatchCMSG();
+          }
+          ChallengeCardMatch.MergeFrom(other.ChallengeCardMatch);
+          break;
+        case MessageOneofCase.CardMatchChallenge:
+          if (CardMatchChallenge == null) {
+            CardMatchChallenge = new global::Bnet.CardMatchChallengeSMSG();
+          }
+          CardMatchChallenge.MergeFrom(other.CardMatchChallenge);
+          break;
+        case MessageOneofCase.AnswerCardMatch:
+          if (AnswerCardMatch == null) {
+            AnswerCardMatch = new global::Bnet.AnswerCardMatchCMSG();
+          }
+          AnswerCardMatch.MergeFrom(other.AnswerCardMatch);
+          break;
+        case MessageOneofCase.CardMatchAction:
+          if (CardMatchAction == null) {
+            CardMatchAction = new global::Bnet.CardMatchActionCMSG();
+          }
+          CardMatchAction.MergeFrom(other.CardMatchAction);
+          break;
+        case MessageOneofCase.CardMatchView:
+          if (CardMatchView == null) {
+            CardMatchView = new global::Bnet.CardMatchViewSMSG();
+          }
+          CardMatchView.MergeFrom(other.CardMatchView);
+          break;
+        case MessageOneofCase.CardMatchEnd:
+          if (CardMatchEnd == null) {
+            CardMatchEnd = new global::Bnet.CardMatchEndSMSG();
+          }
+          CardMatchEnd.MergeFrom(other.CardMatchEnd);
           break;
       }
 
@@ -12279,6 +12503,60 @@ namespace Bnet {
             CardDecks = subBuilder;
             break;
           }
+          case 8050: {
+            global::Bnet.ChallengeCardMatchCMSG subBuilder = new global::Bnet.ChallengeCardMatchCMSG();
+            if (messageCase_ == MessageOneofCase.ChallengeCardMatch) {
+              subBuilder.MergeFrom(ChallengeCardMatch);
+            }
+            input.ReadMessage(subBuilder);
+            ChallengeCardMatch = subBuilder;
+            break;
+          }
+          case 8058: {
+            global::Bnet.CardMatchChallengeSMSG subBuilder = new global::Bnet.CardMatchChallengeSMSG();
+            if (messageCase_ == MessageOneofCase.CardMatchChallenge) {
+              subBuilder.MergeFrom(CardMatchChallenge);
+            }
+            input.ReadMessage(subBuilder);
+            CardMatchChallenge = subBuilder;
+            break;
+          }
+          case 8066: {
+            global::Bnet.AnswerCardMatchCMSG subBuilder = new global::Bnet.AnswerCardMatchCMSG();
+            if (messageCase_ == MessageOneofCase.AnswerCardMatch) {
+              subBuilder.MergeFrom(AnswerCardMatch);
+            }
+            input.ReadMessage(subBuilder);
+            AnswerCardMatch = subBuilder;
+            break;
+          }
+          case 8074: {
+            global::Bnet.CardMatchActionCMSG subBuilder = new global::Bnet.CardMatchActionCMSG();
+            if (messageCase_ == MessageOneofCase.CardMatchAction) {
+              subBuilder.MergeFrom(CardMatchAction);
+            }
+            input.ReadMessage(subBuilder);
+            CardMatchAction = subBuilder;
+            break;
+          }
+          case 8082: {
+            global::Bnet.CardMatchViewSMSG subBuilder = new global::Bnet.CardMatchViewSMSG();
+            if (messageCase_ == MessageOneofCase.CardMatchView) {
+              subBuilder.MergeFrom(CardMatchView);
+            }
+            input.ReadMessage(subBuilder);
+            CardMatchView = subBuilder;
+            break;
+          }
+          case 8090: {
+            global::Bnet.CardMatchEndSMSG subBuilder = new global::Bnet.CardMatchEndSMSG();
+            if (messageCase_ == MessageOneofCase.CardMatchEnd) {
+              subBuilder.MergeFrom(CardMatchEnd);
+            }
+            input.ReadMessage(subBuilder);
+            CardMatchEnd = subBuilder;
+            break;
+          }
         }
       }
     #endif
@@ -14636,6 +14914,60 @@ namespace Bnet {
             }
             input.ReadMessage(subBuilder);
             CardDecks = subBuilder;
+            break;
+          }
+          case 8050: {
+            global::Bnet.ChallengeCardMatchCMSG subBuilder = new global::Bnet.ChallengeCardMatchCMSG();
+            if (messageCase_ == MessageOneofCase.ChallengeCardMatch) {
+              subBuilder.MergeFrom(ChallengeCardMatch);
+            }
+            input.ReadMessage(subBuilder);
+            ChallengeCardMatch = subBuilder;
+            break;
+          }
+          case 8058: {
+            global::Bnet.CardMatchChallengeSMSG subBuilder = new global::Bnet.CardMatchChallengeSMSG();
+            if (messageCase_ == MessageOneofCase.CardMatchChallenge) {
+              subBuilder.MergeFrom(CardMatchChallenge);
+            }
+            input.ReadMessage(subBuilder);
+            CardMatchChallenge = subBuilder;
+            break;
+          }
+          case 8066: {
+            global::Bnet.AnswerCardMatchCMSG subBuilder = new global::Bnet.AnswerCardMatchCMSG();
+            if (messageCase_ == MessageOneofCase.AnswerCardMatch) {
+              subBuilder.MergeFrom(AnswerCardMatch);
+            }
+            input.ReadMessage(subBuilder);
+            AnswerCardMatch = subBuilder;
+            break;
+          }
+          case 8074: {
+            global::Bnet.CardMatchActionCMSG subBuilder = new global::Bnet.CardMatchActionCMSG();
+            if (messageCase_ == MessageOneofCase.CardMatchAction) {
+              subBuilder.MergeFrom(CardMatchAction);
+            }
+            input.ReadMessage(subBuilder);
+            CardMatchAction = subBuilder;
+            break;
+          }
+          case 8082: {
+            global::Bnet.CardMatchViewSMSG subBuilder = new global::Bnet.CardMatchViewSMSG();
+            if (messageCase_ == MessageOneofCase.CardMatchView) {
+              subBuilder.MergeFrom(CardMatchView);
+            }
+            input.ReadMessage(subBuilder);
+            CardMatchView = subBuilder;
+            break;
+          }
+          case 8090: {
+            global::Bnet.CardMatchEndSMSG subBuilder = new global::Bnet.CardMatchEndSMSG();
+            if (messageCase_ == MessageOneofCase.CardMatchEnd) {
+              subBuilder.MergeFrom(CardMatchEnd);
+            }
+            input.ReadMessage(subBuilder);
+            CardMatchEnd = subBuilder;
             break;
           }
         }

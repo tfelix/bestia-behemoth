@@ -8,7 +8,8 @@ import net.bestia.bestiarium.BestiariumModule
  * The card game's dealer, run from the table module that cargo builds in `bestiarium/table`. The zone holds no
  * rules of its own: the module deals both decks and tells each master only what that master may see.
  *
- * One module holds every open match, each under an id the zone chooses.
+ * One module holds every open match, each under an id the zone chooses. A module runs one call at a time, so every
+ * call takes the table's lock.
  */
 class CardTable(wasm: ByteArray) {
 
@@ -73,6 +74,7 @@ class CardTable(wasm: ByteArray) {
     ask(mapOf("op" to "close", "id" to matchId))
   }
 
+  @Synchronized
   private fun ask(request: Map<String, Any>): JsonNode {
     val answer = json.readTree(module.call(json.writeValueAsString(request)))
     answer["error"]?.let { throw Failure("${it.asText()}: $answer") }
