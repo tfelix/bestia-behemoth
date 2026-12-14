@@ -8,6 +8,7 @@ use crate::card::{CardId, CardKind};
 use crate::commit::{Digest, HashChain, commitment, deck_list_commitment, seal};
 use crate::element::Element;
 use crate::kernel::step;
+use crate::options::{Options, options};
 use crate::rules::RuleSet;
 use crate::state::{Awaiting, FieldId, GameState, Seat, SpellId};
 use crate::transcript::{
@@ -43,6 +44,47 @@ pub struct Table<'r> {
     /// still be read after the card is gone.
     field_cards: BTreeMap<FieldId, CardId>,
     spell_cards: BTreeMap<SpellId, CardId>,
+    /// How many entries of the log each master has already seen in a view.
+    seen: [usize; 2],
+}
+
+/// What one master may see of the match: the public state, the own hand and the own deck top
+/// while arranging it. It holds no card of the opponent that was not shown.
+#[derive(Debug, Serialize)]
+pub struct SeatView {
+    pub seat: Seat,
+    pub state: GameState,
+    pub hand: Vec<HandCard>,
+    /// The top cards of the own deck while the master may put them in an order.
+    pub arrange: Vec<CardId>,
+    /// What the master may do now, found by trying each candidate on the kernel.
+    pub options: Options,
+    /// Attack and health left of each Bestia on the field.
+    pub numbers: BTreeMap<u32, (i32, i32)>,
+    /// The moves of both masters since the last view of this master, oldest first.
+    pub moves: Vec<SeenMove>,
+    pub clock: Clock,
+    pub verdict: Verdict,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct HandCard {
+    pub position: u32,
+    pub card: CardId,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct SeenMove {
+    pub seat: Seat,
+    pub action: Action,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct Clock {
+    pub first_ms: u64,
+    pub second_ms: u64,
+    /// The master whose time runs, while the match runs.
+    pub running: Option<Seat>,
 }
 
 /// Why the table did not take an action.
@@ -111,6 +153,7 @@ impl<'r> Table<'r> {
             sides,
             field_cards: BTreeMap::new(),
             spell_cards: BTreeMap::new(),
+            seen: [0; 2],
         };
         table.open_log();
         table.play_forced_moves();
@@ -153,6 +196,46 @@ impl<'r> Table<'r> {
         self.play(seat, action).map_err(Refusal::Illegal)?;
         self.play_forced_moves();
         Ok(())
+    }
+
+    /// What `seat` may see now. The moves are those since the last view of `seat`.
+    pub fn view(&mut self, seat: Seat) -> SeatView {
+        let verdict = self.verdict();
+        let running = match verdict {
+            Verdict::Running { awaited, .. } => Some(awaited),
+            _ => None,
+        };
+        let hand = self.hand(seat);
+        let new_entries = &self.log.entries()[self.seen[seat as usize]..];
+        let moves = new_entries
+            .iter()
+            .filter_map(|entry| match &entry.message {
+                Message::Move { action, .. } => Some(SeenMove {
+                    seat: entry.seat,
+                    action: action.clone(),
+                }),
+                _ => None,
+            })
+            .collect();
+        self.seen[seat as usize] = self.log.entries().len();
+        SeatView {
+            seat,
+            state: self.state().clone(),
+            options: options(self.rules, self.state(), seat, &hand),
+            hand: hand
+                .into_iter()
+                .map(|(position, card)| HandCard { position, card })
+                .collect(),
+            arrange: self.cards_to_arrange(seat),
+            numbers: self.bestia_numbers(),
+            moves,
+            clock: Clock {
+                first_ms: self.time_left_ms(Seat::First),
+                second_ms: self.time_left_ms(Seat::Second),
+                running,
+            },
+            verdict,
+        }
     }
 
     /// The referee's word on the match at the time of the last request.
