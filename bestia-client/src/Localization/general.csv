@@ -1974,6 +1974,7 @@ ERROR_FACTION_WARD_NOT_FULL,This ward pillar is not full yet.
 ERROR_ROUTE_TOO_DANGEROUS,That road is too dangerous for you. Take an easier route first.
 ERROR_CARD_ALBUM_FULL,The album has no free sleeve left.
 ERROR_CARD_DECK_LIMIT,You can keep at most %s card decks. Delete one first.
+ERROR_CARD_PACK_TOO_HEAVY,The cards in this pack do not fit in your bag.
 ERROR_OFFICE_MAX_LEVEL,This post office is at its highest level.
 ERROR_TOWN_LEVEL_TOO_LOW,This needs a bigger settlement. Grow it into a Town first.
 ERROR_PARCEL_CANNOT_PAY,You need %s gold to pay for this parcel on delivery.

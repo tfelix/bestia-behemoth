@@ -16034,28 +16034,32 @@ items:
 
       A wild Oathbound Revenant drops it, very rarely.
 
-  # The sealed products of the card dealer. They cannot be opened until card rarity is decided.
+  # The sealed products of the card dealer. What they hold is in `card_packs.yml`.
   - id: 950
     item-db-name: first_hunt_booster
     base-level: 1
     weight: 5
-    type: ETC
+    type: USABLE
     material: PAPER
+    script: CardBoosterScript
     description: |
-      A sealed booster pack of the "First Hunt" Bestiarium set, with random cards.
+      A sealed booster pack of the "First Hunt" Bestiarium set with 15 random cards: one Wellspring, ten Common, three Uncommon and one Rare card. In one booster of eight, the Rare card is Ultra Rare instead.
 
-      It cannot be opened yet.
+      The chance to find one given card: Wellspring 17 %, Common 8 %, Uncommon 3.5 %, Rare 2 %, Ultra Rare 0.96 %.
+
+      Double-click it to open it.
 
   - id: 951
     item-db-name: first_hunt_fire_starter
     base-level: 1
     weight: 20
-    type: ETC
+    type: USABLE
     material: PAPER
+    script: StarterDeckScript
     description: |
       A sealed Fire starter deck of the "First Hunt" Bestiarium set, ready to play: 24 Ember Vent and two copies each of 18 Fire cards.
 
-      It cannot be opened yet.
+      Double-click it to open it. Its cards are also saved as a deck.
 
   # Holds Bestiarium cards and nothing else. It weighs the same full or empty: the cards sit in its own container
   # (`CardAlbum`), not in the bag. Double-clicking it opens the album window, so using it never consumes it.
@@ -16128,56 +16132,61 @@ items:
     item-db-name: first_hunt_water_starter
     base-level: 1
     weight: 20
-    type: ETC
+    type: USABLE
     material: PAPER
+    script: StarterDeckScript
     description: |
       A sealed Water starter deck of the "First Hunt" Bestiarium set, ready to play: 24 Tide Pool and two copies each of 18 Water cards.
 
-      It cannot be opened yet.
+      Double-click it to open it. Its cards are also saved as a deck.
 
   - id: 958
     item-db-name: first_hunt_earth_starter
     base-level: 1
     weight: 20
-    type: ETC
+    type: USABLE
     material: PAPER
+    script: StarterDeckScript
     description: |
       A sealed Earth starter deck of the "First Hunt" Bestiarium set, ready to play: 24 Old Grove and two copies each of 18 Earth cards.
 
-      It cannot be opened yet.
+      Double-click it to open it. Its cards are also saved as a deck.
 
   - id: 959
     item-db-name: first_hunt_wind_starter
     base-level: 1
     weight: 20
-    type: ETC
+    type: USABLE
     material: PAPER
+    script: StarterDeckScript
     description: |
       A sealed Wind starter deck of the "First Hunt" Bestiarium set, ready to play: 24 Gale Ridge and two copies each of 18 Wind cards.
 
-      It cannot be opened yet.
+      Double-click it to open it. Its cards are also saved as a deck.
 
   - id: 960
     item-db-name: first_hunt_holy_starter
     base-level: 1
     weight: 20
-    type: ETC
+    type: USABLE
     material: PAPER
+    script: StarterDeckScript
     description: |
       A sealed Holy starter deck of the "First Hunt" Bestiarium set, ready to play: 24 Sun Shrine and two copies each of 18 Holy cards.
 
-      It cannot be opened yet.
+      Double-click it to open it. Its cards are also saved as a deck.
 
   - id: 961
     item-db-name: first_hunt_shadow_starter
     base-level: 1
     weight: 20
-    type: ETC
+    type: USABLE
     material: PAPER
+    script: StarterDeckScript
     description: |
       A sealed Shadow starter deck of the "First Hunt" Bestiarium set, ready to play: 24 Dusk Hollow and two copies each of 18 Shadow cards.
 
-      It cannot be opened yet.
+      Double-click it to open it. Its cards are also saved as a deck.
 
   # --- First Hunt booster cards ----------------------------------------------------------------------------
   # Every First Hunt card that is not a species card, by its rules id. Only boosters and starter decks hold them.
