@@ -1,0 +1,108 @@
+syntax = "proto3";
+
+package bnet;
+
+option java_package = "net.bestia.bnet.proto";
+option java_outer_classname = "CardActionProto";
+
+// The two places at a card table. The master who challenged sits first.
+enum CardSeat {
+  CARD_SEAT_UNSPECIFIED = 0;
+  CARD_SEAT_FIRST = 1;
+  CARD_SEAT_SECOND = 2;
+}
+
+// What a card or an ability aims at. A target without a case means "no target".
+message CardTarget {
+  oneof target {
+    CardSeat master = 1;
+    // Field ids.
+    uint32 bestia = 2;
+    // A Relic or a Sigil.
+    uint32 fixture = 3;
+    // A spell on the chain.
+    uint32 spell = 4;
+  }
+}
+
+message CardGuardOrder {
+  uint32 guard = 1;
+  uint32 attacker = 2;
+}
+
+// One move of a master. A card in the hand is named by its draw number, its position. A master leaves
+// card_rules_id at 0: the server fills in the card it dealt. In the moves of a view, card_rules_id is the face.
+message CardAction {
+  oneof action {
+    Keep keep = 1;
+    Mulligan mulligan = 2;
+    Pass pass = 3;
+    Channel channel = 4;
+    PlayWellspring play_wellspring = 5;
+    Invoke invoke = 6;
+    Activate activate = 7;
+    FormPack form_pack = 8;
+    Attack attack = 9;
+    Guard guard = 10;
+    Discard discard = 11;
+    Mill mill = 12;
+    Arrange arrange = 13;
+    PayUpkeep pay_upkeep = 14;
+    SkipUpkeep skip_upkeep = 15;
+    Concede concede = 16;
+  }
+
+  // Keep the start hand.
+  message Keep {}
+  // Shuffle the start hand into the deck and draw one card fewer.
+  message Mulligan {}
+  message Pass {}
+  // Exhaust an own Wellspring for one mana.
+  message Channel {
+    uint32 source = 1;
+  }
+  message PlayWellspring {
+    uint32 position = 1;
+    uint32 card_rules_id = 2;
+  }
+  message Invoke {
+    uint32 position = 1;
+    uint32 card_rules_id = 2;
+    CardTarget target = 3;
+    // For a card with X in its cost.
+    uint32 x = 4;
+  }
+  message Activate {
+    uint32 source = 1;
+    uint32 ability = 2;
+    CardTarget target = 3;
+  }
+  // Two own Bestias attack as a pack; one of them needs the Pack keyword.
+  message FormPack {
+    uint32 front = 1;
+    uint32 behind = 2;
+  }
+  message Attack {
+    repeated uint32 attackers = 1;
+  }
+  message Guard {
+    repeated CardGuardOrder guards = 1;
+  }
+  message Discard {
+    uint32 position = 1;
+    uint32 card_rules_id = 2;
+  }
+  // Show the next card that an effect moved from the deck to the grave.
+  message Mill {
+    uint32 position = 1;
+    uint32 card_rules_id = 2;
+  }
+  // Puts the cards the master may look at back. A number is how far below the top the card was.
+  message Arrange {
+    repeated uint32 top = 1;
+    repeated uint32 bottom = 2;
+  }
+  message PayUpkeep {}
+  message SkipUpkeep {}
+  message Concede {}
+}
