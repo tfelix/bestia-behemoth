@@ -19,6 +19,7 @@ signal inn_window_toggled(is_open: bool)
 @onready var _post_office_win: WidgetWindow = $PostOfficeWin
 @onready var _bestia_storage_win: WidgetWindow = $BestiaStorageWin
 @onready var _card_album_win: WidgetWindow = $CardAlbumWin
+@onready var _deck_builder_win: WidgetWindow = $DeckBuilderWin
 @onready var _inn_win: WidgetWindow = $InnWin
 @onready var _blackboard_win: WidgetWindow = $BlackboardWin
 @onready var _quest_log_win: WidgetWindow = $QuestLogWin
@@ -226,6 +227,7 @@ func _ready() -> void:
 	# Double-clicking an album asks what it holds; the answer opens the window.
 	var card_album := _card_album_win.get_content() as CardAlbumPanel
 	card_album.album_opened.connect(func() -> void: _card_album_win.visible = true)
+	card_album.decks_requested.connect(func() -> void: _deck_builder_win.visible = true)
 
 	# An innkeeper at work or a player-built inn sends its offer; that opens the window.
 	(_inn_win.get_content() as InnPanel).inn_opened.connect(func() -> void: _inn_win.visible = true)
@@ -773,6 +775,10 @@ func _on_faction_standing(message: FactionStandingSMSG) -> void:
 
 func _on_master_profile_letters_win_toggled() -> void:
 	_letters_win.visible = !_letters_win.visible
+
+
+func _on_master_profile_deck_builder_win_toggled() -> void:
+	_deck_builder_win.visible = !_deck_builder_win.visible
 
 
 ## Opening asks the server what can be made here; the window comes up when the answer does.
