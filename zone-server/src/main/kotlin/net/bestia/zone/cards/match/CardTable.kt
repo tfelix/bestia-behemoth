@@ -15,7 +15,7 @@ class CardTable(wasm: ByteArray) {
   private val module = BestiariumModule(wasm)
   private val json = jacksonObjectMapper()
 
-  data class Rules(val name: String, val hash: String)
+  data class Rules(val name: String, val hash: String, val cardIds: List<Int>)
 
   data class Clock(val bankMs: Long, val incrementMs: Long)
 
@@ -27,7 +27,7 @@ class CardTable(wasm: ByteArray) {
 
   fun rules(): Rules {
     val answer = ask(mapOf("op" to "rules"))
-    return Rules(answer["name"].asText(), answer["hash"].asText())
+    return Rules(answer["name"].asText(), answer["hash"].asText(), answer["cards"].map { it.asInt() })
   }
 
   fun deckProblems(deck: List<Int>): List<DeckProblem> {
