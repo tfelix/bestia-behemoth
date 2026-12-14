@@ -31,6 +31,7 @@ namespace BestiaBehemothClient.Intro
     private const byte Water = 1;
     private const byte Granite = 4;
     private const byte Stone = 7;
+    private const byte Gravel = 9;
     private const byte Dirt = 11;
     private const byte Mud = 12;
     private const byte Grass = 13;
@@ -59,6 +60,9 @@ namespace BestiaBehemothClient.Intro
     private const byte WaterTopFill = 128;
 
     private const double TrailHalfWidth = 1.5;
+
+    /// <summary>Rows of patchy grass between the mud or scree rim and the full meadow.</summary>
+    private const int EdgeRows = 2;
 
     public ClientChunkStore Terrain { get; }
 
@@ -139,14 +143,17 @@ namespace BestiaBehemothClient.Intro
     public static IntroMap Build()
     {
       var map = new IntroMap(new ClientChunkStore(), new List<ChunkKey>(), new Dictionary<ChunkKey, ChunkStaticEntitiesSMSG>());
-      var cliffDistance = CliffDistances();
+      var distances = new Distances(
+        FromOpen: TilesFrom(L.IsOpen),
+        FromCliff: TilesFrom((x, y) => !L.IsOpen(x, y) && !IsWater(x, y)),
+        FromWater: TilesFrom(IsWater));
 
       for (var chunkY = 0; chunkY < ChunksAcross; chunkY++)
       for (var chunkX = 0; chunkX < ChunksAcross; chunkX++)
       {
         var key = new ChunkKey(chunkX, chunkY, 0);
         map._keys.Add(key);
-        map.Terrain.Put(key, BuildChunk(chunkX, chunkY, cliffDistance), 0);
+        map.Terrain.Put(key, BuildChunk(chunkX, chunkY, distances), 0);
       }
 
       foreach (var (key, entry) in IntroProps.All(GroundZ))
@@ -230,8 +237,13 @@ namespace BestiaBehemothClient.Intro
       return step == WalkRules.Step.Allowed;
     }
 
-    /// <summary>How many tiles each tile lies from the nearest open ground; 0 on open ground.</summary>
-    private static int[,] CliffDistances()
+    /// <summary>How many tiles each tile lies from the nearest open ground, cliff and water; 0 on that ground itself.</summary>
+    private readonly record struct Distances(int[,] FromOpen, int[,] FromCliff, int[,] FromWater);
+
+    private static bool IsWater(long x, long y) => L.IsInPond(x, y) || L.IsInStream(x, y);
+
+    /// <summary>How many tiles, diagonals counted as one, each tile lies from the nearest one that is <paramref name="source"/>.</summary>
+    private static int[,] TilesFrom(Func<long, long, bool> source)
     {
       var distance = new int[TilesAcross, TilesAcross];
       var open = new Queue<(int X, int Y)>();
@@ -239,7 +251,7 @@ namespace BestiaBehemothClient.Intro
       for (var y = 0; y < TilesAcross; y++)
       for (var x = 0; x < TilesAcross; x++)
       {
-        distance[x, y] = L.IsOpen(x, y) ? 0 : int.MaxValue;
+        distance[x, y] = source(x, y) ? 0 : int.MaxValue;
         if (distance[x, y] == 0)
         {
           open.Enqueue((x, y));
@@ -266,7 +278,7 @@ namespace BestiaBehemothClient.Intro
       return distance;
     }
 
-    private static VoxelChunk BuildChunk(int chunkX, int chunkY, int[,] cliffDistance)
+    private static VoxelChunk BuildChunk(int chunkX, int chunkY, Distances distances)
     {
       const int size = WorldLayout.ChunkSize;
       const int height = WorldLayout.ChunkHeight;
@@ -292,12 +304,12 @@ namespace BestiaBehemothClient.Intro
         }
         else if (L.IsOpen(tileX, tileY))
         {
-          var (top, under) = GroundMaterials(tileX, tileY);
+          var (top, under) = GroundMaterials(tileX, tileY, distances.FromCliff[tileX, tileY], distances.FromWater[tileX, tileY]);
           column.Fill(GroundZ, top, under);
         }
         else
         {
-          var surface = CliffSurface(tileX, tileY, cliffDistance[tileX, tileY]);
+          var surface = CliffSurface(tileX, tileY, distances.FromOpen[tileX, tileY]);
           var rock = surface >= GraniteFromZ ? Granite : Stone;
           column.Fill(surface, rock, rock);
         }
@@ -306,7 +318,7 @@ namespace BestiaBehemothClient.Intro
       return chunk;
     }
 
-    private static (byte Top, byte Under) GroundMaterials(int tileX, int tileY)
+    private static (byte Top, byte Under) GroundMaterials(int tileX, int tileY, int fromCliff, int fromWater)
     {
       var fromCircle = L.DistanceToCircleCentre(tileX, tileY);
       var circleEdge = L.CircleRadius + 2.5 * (2.0 * ValueNoise(tileX / 4.0, tileY / 4.0) - 1.0);
@@ -321,7 +333,32 @@ namespace BestiaBehemothClient.Intro
         return (Dirt, Dirt);
       }
 
-      return (IsOnTrail(tileX, tileY) ? PackedEarth : Grass, Dirt);
+      if (IsOnTrail(tileX, tileY))
+      {
+        return (PackedEarth, Dirt);
+      }
+
+      // A rim of mud along the water and of scree at the cliff's foot, so no grass stands at the waterline or grows
+      // out of the rock. Then a few rows of patchy grass: grass at the edge of bare ground grows short and sparse
+      // (TerrainGrass), so the meadow rises to full height over them rather than at one line.
+      if (fromWater <= 1)
+      {
+        return (Mud, Dirt);
+      }
+
+      if (fromCliff <= 1)
+      {
+        return (Gravel, Dirt);
+      }
+
+      var fromEdge = Math.Min(fromWater, fromCliff);
+      if (fromEdge <= EdgeRows + 1)
+      {
+        var grassShare = (fromEdge - 1.0) / (EdgeRows + 1.0);
+        return (ValueNoise(tileX / 1.6 + 41.0, tileY / 1.6) < grassShare ? Grass : Dirt, Dirt);
+      }
+
+      return (Grass, Dirt);
     }
 
     /// <summary>
@@ -331,8 +368,9 @@ namespace BestiaBehemothClient.Intro
     private static bool IsOnTrail(int tileX, int tileY)
     {
       var trailX = L.NorthPath.CentreX + 0.5 + Wobble(tileY / 7.0);
+      // It ends where it meets the west trail, so no stub runs on past the junction into the cliff.
       var northEnd = L.CircleCentreY + L.CircleRadius;
-      if (tileY >= northEnd && tileY <= L.WestPath.Bottom && Math.Abs(tileX - trailX) <= TrailHalfWidth)
+      if (tileY >= northEnd && tileY <= WestTrailY(tileX) && Math.Abs(tileX - trailX) <= TrailHalfWidth)
       {
         return true;
       }

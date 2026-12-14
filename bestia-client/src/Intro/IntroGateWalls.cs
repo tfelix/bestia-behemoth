@@ -8,8 +8,9 @@ using L = BestiaBehemothClient.Intro.IntroLayout;
 namespace BestiaBehemothClient.Intro
 {
   /// <summary>
-  /// A wooden wall across each closed story gate, built from the pieces a player builds with. The client walks against
-  /// it by its own rules, so its walk prediction stops where the zone stops the master.
+  /// An unseen wall across each closed story gate, built from the pieces a player builds with. The client walks against
+  /// it by its own rules, so its walk prediction stops where the zone stops the master, but draws nothing there: the
+  /// master's own thought says why the way is closed.
   /// </summary>
   /// <remarks>
   /// The master comes to both gates from the home, which lies east of the one and south of the other. So each wall
@@ -73,7 +74,8 @@ namespace BestiaBehemothClient.Intro
         LocalX = (uint)(x - column.X * WorldLayout.ChunkSize),
         LocalY = (uint)(y - column.Y * WorldLayout.ChunkSize),
         Z = groundZ,
-        Turns = turns
+        Turns = turns,
+        Unseen = true
       });
     }
   }

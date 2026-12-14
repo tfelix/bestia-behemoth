@@ -43,7 +43,11 @@ namespace BestiaBehemothClient.Intro
     public const double PondRadiusX = 9.0;
     public const double PondRadiusY = 5.0;
 
-    private const double StreamHalfWidth = 1.5;
+    /// <summary>
+    /// Five tiles across. Its bends step it a row sideways every few tiles, and each step puts a corner of the bank into
+    /// the water; a narrower stream had the foam round those corners reach across it in bands.
+    /// </summary>
+    private const double StreamHalfWidth = 2.5;
     private const double StreamSwing = 3.0;
 
     private const double CanyonHalfWidth = 4.5;
