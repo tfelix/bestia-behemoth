@@ -28,7 +28,10 @@ class CardTableTest {
 
   @Test
   fun `the module deals the First Hunt rules`() {
-    assertEquals("First Hunt", table.rules().name)
+    val rules = table.rules()
+
+    assertEquals("First Hunt", rules.name)
+    assertEquals(377, rules.cardIds.size)
   }
 
   @Test
