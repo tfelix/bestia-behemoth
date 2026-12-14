@@ -933,6 +933,7 @@ questgen:
 # Bestiarium cards in the world. See the docs page "Bestiarium", section "Getting Cards".
 cards:
   album-capacity: 1000
+  matches-enabled: true
   dealer:
     towns: 3
     prices:

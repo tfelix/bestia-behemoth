@@ -6,6 +6,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties
 @ConfigurationProperties(prefix = "cards")
 data class CardsConfig(
   val albumCapacity: Int = 1000,
+  /** Off without the card table module, whatever this says. */
+  val matchesEnabled: Boolean = true,
   val dealer: Dealer = Dealer(),
 ) {
 
