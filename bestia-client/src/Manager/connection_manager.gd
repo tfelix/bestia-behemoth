@@ -143,6 +143,8 @@ signal compendium_received(message: CompendiumSMSG)
 ## The selected master's bestia storage: on request, at a keeper's counter, and after every summon, swap or release.
 signal bestia_storage_received(message: BestiaStorageSMSG)
 signal card_album_received(message: CardAlbumSMSG)
+## The master's card decks and owned cards: on request and after every save or delete.
+signal card_decks_received(message: CardDecksSMSG)
 signal inn_received(message: InnSMSG)
 ## Emitted whenever the server re-syncs the pending logout countdown (seconds until despawn).
 signal logout_countdown_received(remaining_seconds: float)
@@ -298,6 +300,9 @@ var ReleaseStoredBestiaCMSG = load("res://Bnet/Message/BestiaStorage/ReleaseStor
 var OpenCardAlbumCMSG = load("res://Bnet/Message/Cards/OpenCardAlbumCMSG.cs")
 var PutCardsInAlbumCMSG = load("res://Bnet/Message/Cards/PutCardsInAlbumCMSG.cs")
 var TakeCardsFromAlbumCMSG = load("res://Bnet/Message/Cards/TakeCardsFromAlbumCMSG.cs")
+var GetCardDecksCMSG = load("res://Bnet/Message/Cards/GetCardDecksCMSG.cs")
+var SaveCardDeckCMSG = load("res://Bnet/Message/Cards/SaveCardDeckCMSG.cs")
+var DeleteCardDeckCMSG = load("res://Bnet/Message/Cards/DeleteCardDeckCMSG.cs")
 var SetInnSavePointCMSG = load("res://Bnet/Message/Inn/SetInnSavePointCMSG.cs")
 var TendBestiasCMSG = load("res://Bnet/Message/Inn/TendBestiasCMSG.cs")
 var CreateGuildCMSG = load("res://Bnet/Message/Guild/CreateGuildCMSG.cs")
@@ -1734,6 +1739,29 @@ func take_cards_from_album(album_player_item_id: int, card_unique_ids: Array[int
 	_socket.SendMessage(msg)
 
 
+## Answered with a CardDecksSMSG.
+func get_card_decks() -> void:
+	assert(is_ready_to_send())
+	_socket.SendMessage(GetCardDecksCMSG.new())
+
+
+## Saves a deck by its copies per rules card id; [param deck_id] 0 makes a new one. Answered with a CardDecksSMSG.
+func save_card_deck(deck_id: int, deck_name: String, cards: Dictionary[int, int]) -> void:
+	assert(is_ready_to_send())
+	var msg = SaveCardDeckCMSG.new()
+	msg.DeckId = deck_id
+	msg.Name = deck_name
+	msg.Cards = cards
+	_socket.SendMessage(msg)
+
+
+func delete_card_deck(deck_id: int) -> void:
+	assert(is_ready_to_send())
+	var msg = DeleteCardDeckCMSG.new()
+	msg.DeckId = deck_id
+	_socket.SendMessage(msg)
+
+
 ## Brings a stored bestia into a free active slot, next to the master.
 func summon_stored_bestia(player_bestia_id: int) -> void:
 	assert(is_ready_to_send())
@@ -2282,6 +2310,8 @@ func _on_bnet_socket_message_received(message: Object) -> void:
 		bestia_storage_received.emit(message)
 	elif message is CardAlbumSMSG:
 		card_album_received.emit(message)
+	elif message is CardDecksSMSG:
+		card_decks_received.emit(message)
 	elif message is InnSMSG:
 		inn_received.emit(message)
 	elif message is MapSMSG:
