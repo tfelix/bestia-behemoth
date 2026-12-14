@@ -29,6 +29,7 @@ CreateParty
 CutTradeLink
 DecideQuest
 DeclinePartyInvite
+DeleteCardDeck
 DeleteGuildRank
 DeleteLetter
 DeleteMaster
@@ -43,6 +44,7 @@ Emote
 ForwardParcel
 GetBestiaDiary
 GetBestiaOrders
+GetCardDecks
 GetMaster
 GetOrderBook
 GetSkills
@@ -90,6 +92,7 @@ RequestPickups
 RequestTrade
 Respawn
 RetractTradeItem
+SaveCardDeck
 SaveGuildRank
 SaveOrderPreset
 SaveWorkArea
