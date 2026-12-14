@@ -24,6 +24,8 @@ import net.bestia.zone.casting.SkillCooldownService
 import net.bestia.zone.casting.net.ActivateSkillCMSG
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.geometry.Vec3L
+import net.bestia.zone.identity.ecs.Account
+import net.bestia.zone.identity.ecs.Master
 import net.bestia.zone.identity.ecs.OwnedBestia
 import net.bestia.zone.item.container.InventoryService
 import net.bestia.zone.item.ecs.Equipment
@@ -157,7 +159,7 @@ class HunterTrackerScenarios : BestiaNoSocketScenario(autoClientConnect = false)
     watcher = wild
     world.modify(wild) { id -> statusEffects.applyEffect(this, id, StatusEffectId.IMMOBILIZED, 1, durationSeconds = HOLD_SECONDS) }
 
-    await { assertEquals(hunter(), targetOf(wild)) }
+    await { assertEquals(hunter(), targetOf(wild), describe(targetOf(wild))) }
   }
 
   @Test
@@ -321,6 +323,18 @@ class HunterTrackerScenarios : BestiaNoSocketScenario(autoClientConnect = false)
 
   private fun targetOf(creature: EntityId): EntityId? {
     return world.read { get(creature, AiAgent::class)?.memory?.get(CommonKeys.TARGET_ID) }
+  }
+
+  /** Who a wild bestia picked instead of the Hunter: scenario classes share one world, see [leaveNothingBehind]. */
+  private fun describe(entityId: EntityId?): String {
+    if (entityId == null) return "no target"
+    val hunter = hunter()
+    val hunterAt = positionOf(hunter)
+    return world.read {
+      val components = componentsOf(entityId)
+      val identity = components.filter { it is Master || it is OwnedBestia || it is Account || it is Position }
+      "target $entityId (Hunter $hunter at $hunterAt): $identity, components ${components.mapNotNull { it::class.simpleName }.sorted()}"
+    }
   }
 
   private fun markerOf(entityId: EntityId): EntityId? {
