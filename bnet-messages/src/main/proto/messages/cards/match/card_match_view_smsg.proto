@@ -1,0 +1,191 @@
+syntax = "proto3";
+
+package bnet;
+
+import "messages/cards/match/card_action.proto";
+
+option java_package = "net.bestia.bnet.proto";
+option java_outer_classname = "CardMatchViewSmsgProto";
+
+enum CardPhase {
+  CARD_PHASE_UNSPECIFIED = 0;
+  CARD_PHASE_DAWN = 1;
+  CARD_PHASE_FIRST_MAIN = 2;
+  CARD_PHASE_ATTACK = 3;
+  CARD_PHASE_GUARD = 4;
+  CARD_PHASE_SECOND_MAIN = 5;
+  CARD_PHASE_DUSK = 6;
+}
+
+enum CardElement {
+  CARD_ELEMENT_UNSPECIFIED = 0;
+  CARD_ELEMENT_NORMAL = 1;
+  CARD_ELEMENT_WATER = 2;
+  CARD_ELEMENT_EARTH = 3;
+  CARD_ELEMENT_FIRE = 4;
+  CARD_ELEMENT_WIND = 5;
+  CARD_ELEMENT_POISON = 6;
+  CARD_ELEMENT_HOLY = 7;
+  CARD_ELEMENT_SHADOW = 8;
+  CARD_ELEMENT_GHOST = 9;
+  CARD_ELEMENT_UNDEAD = 10;
+}
+
+// What one master may see of a card match: the public state, the own hand and what the master may do now.
+// Sent after every move. It holds no card of the opponent that was not shown.
+message CardMatchViewSMSG {
+  uint64 match_id = 1;
+  // The seat of the master this view is for.
+  CardSeat seat = 2;
+  uint32 turn = 3;
+  CardSeat active = 4;
+  CardPhase phase = 5;
+  Awaiting awaiting = 6;
+  Master first = 7;
+  Master second = 8;
+  repeated FieldCard field = 9;
+  // Oldest first: the last spell resolves first.
+  repeated Spell chain = 10;
+  Battle battle = 11;
+  repeated HandCard hand = 12;
+  // Rules ids of the own top cards while the master may put them in an order, the top first.
+  repeated uint32 arrange = 13;
+  Options options = 14;
+  // The moves of both masters since this master's last view, oldest first.
+  repeated Move moves = 15;
+  Clock clock = 16;
+  // Why the last action of this master was not taken, in the rules engine's words. Empty if it was taken.
+  string refusal = 17;
+
+  // Whose action the match waits for, and which kind.
+  message Awaiting {
+    Kind kind = 1;
+    CardSeat seat = 2;
+
+    enum Kind {
+      KIND_UNSPECIFIED = 0;
+      KIND_MULLIGAN = 1;
+      KIND_INITIATIVE = 2;
+      KIND_ATTACKERS = 3;
+      KIND_GUARDS = 4;
+      KIND_DISCARD = 5;
+      KIND_UPKEEP = 6;
+      KIND_MILL = 7;
+      KIND_ARRANGE = 8;
+    }
+  }
+
+  message Master {
+    string name = 1;
+    int32 health = 2;
+    repeated Mana mana = 3;
+    uint32 deck_size = 4;
+    uint32 hand_size = 5;
+    // Rules ids, the oldest first.
+    repeated uint32 grave = 6;
+    repeated uint32 banished = 7;
+    bool wellspring_played = 8;
+  }
+
+  message Mana {
+    CardElement element = 1;
+    uint32 amount = 2;
+  }
+
+  message FieldCard {
+    uint32 id = 1;
+    uint32 card_rules_id = 2;
+    CardSeat master = 3;
+    bool exhausted = 4;
+    // Came this turn: may not attack yet.
+    bool drowsy = 5;
+    // Attack and health left. Zero for a card that is not a Bestia.
+    int32 attack = 6;
+    int32 health = 7;
+    bool venomed = 8;
+    uint32 regrows = 9;
+  }
+
+  message Spell {
+    uint32 id = 1;
+    CardSeat master = 2;
+    uint32 card_rules_id = 3;
+    CardTarget target = 4;
+    // Set for an ability of a card on the field.
+    optional uint32 ability = 5;
+    optional uint32 source = 6;
+    uint32 x = 7;
+  }
+
+  message Battle {
+    repeated uint32 attackers = 1;
+    repeated CardGuardOrder guards = 2;
+    repeated Pack packs = 3;
+  }
+
+  message Pack {
+    uint32 front = 1;
+    uint32 behind = 2;
+  }
+
+  message HandCard {
+    uint32 position = 1;
+    uint32 card_rules_id = 2;
+  }
+
+  // What the master may do now, found by trying each move on the rules.
+  message Options {
+    // Hand positions.
+    repeated uint32 wellsprings = 1;
+    repeated uint32 channels = 2;
+    repeated InvokeOption invokes = 3;
+    repeated ActivateOption activations = 4;
+    repeated uint32 attackers = 5;
+    repeated CardGuardOrder guards = 6;
+    // Attackers that need more than one guard, with the number.
+    map<uint32, uint32> guards_needed = 7;
+    repeated Pack packs = 8;
+    // The card that asks for its upkeep now.
+    UpkeepOption upkeep = 9;
+    // The master may still take a new start hand.
+    bool mulligan = 10;
+    // Nothing but a pass is possible.
+    bool only_pass = 11;
+  }
+
+  message InvokeOption {
+    uint32 position = 1;
+    uint32 card_rules_id = 2;
+    // A target without a case stands for an invoke without a target.
+    repeated CardTarget targets = 3;
+    // For a card with X in its cost: the largest X the master can pay.
+    uint32 max_x = 4;
+  }
+
+  message ActivateOption {
+    uint32 source = 1;
+    uint32 ability = 2;
+    uint32 card_rules_id = 3;
+    string text = 4;
+    repeated CardTarget targets = 5;
+  }
+
+  message UpkeepOption {
+    uint32 source = 1;
+    uint32 card_rules_id = 2;
+    string cost = 3;
+    bool can_pay = 4;
+  }
+
+  message Move {
+    CardSeat seat = 1;
+    CardAction action = 2;
+  }
+
+  // Time left of each master. The time of `running` runs down from the moment this view was sent.
+  message Clock {
+    uint64 first_ms = 1;
+    uint64 second_ms = 2;
+    CardSeat running = 3;
+  }
+}
