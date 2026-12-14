@@ -33,6 +33,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "bestiarium-table"
+version = "0.0.0"
+dependencies = [
+ "bestiarium",
+ "bestiarium-abi",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "bestiarium-web"
 version = "0.0.0"
 dependencies = [

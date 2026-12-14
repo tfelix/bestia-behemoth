@@ -45,8 +45,10 @@ gets 10 seconds per message. If your time runs out, you lose.
 | `src/transcript/` | Signed messages of a match, the log both masters keep, the referee and its clock |
 | `src/text.rs` | The rules text of a card, built from its data |
 | `src/bot.rs` | A simple opponent |
+| `src/table.rs` | A dealer for a host both masters trust, and the view each master may see |
 | `web/` | The WebAssembly module with a JSON interface, and the demo page in `web/www/` |
 | `referee/` | The referee as a WebAssembly module for the game server |
+| `table/` | The dealer as a WebAssembly module for the game server |
 | `abi/` | The three exported functions every module uses for its JSON call |
 | `jvm/` | Gradle module that runs a module on the JVM |
 | `rules/first-hunt.json` | The first card set |
@@ -144,6 +146,26 @@ A request that cannot be answered gives `{"error": "..."}`.
 
 `vectors/first-signed-match.json` is a whole match to test a host with: every entry must be
 taken, and the last one must give the recorded outcome.
+
+### The table module
+
+`table/` builds the dealer as a WebAssembly module. The game server deals the match: it holds
+both decks and secrets, and each master sees only the own hand. A master names a hand card by
+its draw number only, and the table puts in the face it dealt.
+
+```bash
+./table/build.sh
+```
+
+| Request | Answer |
+|---|---|
+| `{"op": "rules"}` | Name and hash of the rules the module has |
+| `{"op": "check_deck", "deck"}` | `problems`: why the deck cannot be played, empty if it can |
+| `{"op": "open", "id", "decks", "seed", "clock", "now"}` | The verdict of the new match, or the `problems` of each deck |
+| `{"op": "act", "id", "seat", "action", "now"}` | The verdict, and `refused` if the action was not taken |
+| `{"op": "view", "id", "seat", "now"}` | What the master may see, with the moves since the last view |
+| `{"op": "verdict", "id", "now"}` | The verdict, for example after a deadline has passed |
+| `{"op": "close", "id"}` | Forgets the match |
 
 ### On the JVM
 

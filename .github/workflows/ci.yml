@@ -61,7 +61,7 @@ jobs:
       - run: npm run check
       - run: npm test
 
-  # The card game engine is a Rust crate outside the Gradle build. Its referee module is built here and
+  # The card game engine is a Rust crate outside the Gradle build. Its referee and table modules are built here and
   # then loaded on the JVM, so no built file has to be in the repository.
   bestiarium:
     runs-on: ubuntu-latest
@@ -74,6 +74,7 @@ jobs:
       - run: cargo clippy --workspace --all-targets -- --deny warnings
         working-directory: bestiarium
       - run: ./bestiarium/referee/build.sh
+      - run: ./bestiarium/table/build.sh
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
