@@ -1,0 +1,39 @@
+# What the sealed First Hunt products of the card dealer hold. Read at boot into `CardPacks`. The card review page
+# in the docs (Bestiarium cards) holds the same lists and odds.
+#
+# Cards are named by their rules id (`card-rules-id` in items.yml). Opening a pack puts its cards in the bag, so a
+# pack whose cards do not fit stays sealed.
+#
+# `booster`: each slot draws `cards` cards from its `pool`, each card equally likely, the same card possibly twice.
+# WELLSPRING draws from `wellsprings`, COMMON from every other Common card, UNCOMMON and RARE by rarity. Species
+# cards come only from mobs, never from a booster. In `ultra-rare-chance` of the boosters, RARE draws Ultra Rare.
+#
+# `starters`: a fixed deck by rules id and copies. Opening one also saves it as a deck named `deck-name`.
+booster:
+  item: first_hunt_booster
+  wellsprings: [1, 2, 3, 4, 5, 6]
+  slots:
+    - { pool: WELLSPRING, cards: 1 }
+    - { pool: COMMON, cards: 10 }
+    - { pool: UNCOMMON, cards: 3 }
+    - { pool: RARE, cards: 1 }
+  ultra-rare-chance: 0.125
+starters:
+  - item: first_hunt_fire_starter
+    deck-name: Fire Starter
+    cards: { 1: 24, 14: 2, 74: 2, 92: 2, 98: 2, 102: 2, 104: 2, 67: 2, 71: 2, 75: 2, 76: 2, 77: 2, 81: 2, 83: 2, 99: 2, 78: 2, 79: 2, 82: 2, 80: 2 }
+  - item: first_hunt_water_starter
+    deck-name: Water Starter
+    cards: { 2: 24, 25: 2, 108: 2, 109: 2, 132: 2, 137: 2, 72: 2, 110: 2, 111: 2, 112: 2, 113: 2, 133: 2, 134: 2, 24: 2, 114: 2, 119: 2, 125: 2, 117: 2, 121: 2 }
+  - item: first_hunt_earth_starter
+    deck-name: Earth Starter
+    cards: { 3: 24, 34: 2, 60: 2, 141: 2, 142: 2, 165: 2, 169: 2, 66: 2, 143: 2, 144: 2, 147: 2, 153: 2, 157: 2, 166: 2, 145: 2, 146: 2, 151: 2, 148: 2, 149: 2 }
+  - item: first_hunt_wind_starter
+    deck-name: Wind Starter
+    cards: { 4: 24, 42: 2, 43: 2, 175: 2, 203: 2, 176: 2, 177: 2, 178: 2, 179: 2, 187: 2, 188: 2, 201: 2, 209: 2, 181: 2, 182: 2, 185: 2, 208: 2, 40: 2, 180: 2 }
+  - item: first_hunt_holy_starter
+    deck-name: Holy Starter
+    cards: { 5: 24, 50: 2, 210: 2, 225: 2, 239: 2, 241: 2, 45: 2, 49: 2, 51: 2, 69: 2, 73: 2, 211: 2, 212: 2, 213: 2, 214: 2, 215: 2, 216: 2, 218: 2, 220: 2 }
+  - item: first_hunt_shadow_starter
+    deck-name: Shadow Starter
+    cards: { 6: 24, 58: 2, 59: 2, 245: 2, 246: 2, 247: 2, 257: 2, 276: 2, 277: 2, 57: 2, 248: 2, 249: 2, 250: 2, 254: 2, 275: 2, 251: 2, 253: 2, 255: 2, 262: 2 }
