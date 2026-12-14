@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemResource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://Game/Item/item_resource.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+item_id = 968
+name_key = "CINDER_BOLT_CARD"
+description_key = "CINDER_BOLT_CARD_DESC"
+weight = 1
+type = 2
+card_rules_id = 14
+card_rarity = "COMMON"

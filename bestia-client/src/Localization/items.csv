@@ -2879,8 +2879,8 @@ FIRST_HUNT_BOOSTER,First Hunt Booster
 FIRST_HUNT_BOOSTER_DESC,"A sealed booster pack of the ""First Hunt"" Bestiarium set, with random cards.
 
 It cannot be opened yet."
-FIRST_HUNT_STARTER_DECK,First Hunt Starter Deck
-FIRST_HUNT_STARTER_DECK_DESC,"A sealed starter deck of the ""First Hunt"" Bestiarium set. It holds a fixed deck, ready to play.
+FIRST_HUNT_FIRE_STARTER,First Hunt Fire Starter Deck
+FIRST_HUNT_FIRE_STARTER_DESC,"A sealed Fire starter deck of the ""First Hunt"" Bestiarium set, ready to play: 24 Ember Vent and two copies each of 18 Fire cards.
 
 It cannot be opened yet."
 CARD_ALBUM,Card Album
@@ -2903,3 +2903,1091 @@ BUTTER_EGG_QUICHE,Butter Egg Quiche
 BUTTER_EGG_QUICHE_DESC,"A deep tart of eggs and yak butter in a grain crust. One slice keeps a hunter going until dusk.
 
 Satisfied for 20 min: +20% stamina regeneration, +4 VIT, +5% healing received."
+FIRST_HUNT_WATER_STARTER,First Hunt Water Starter Deck
+FIRST_HUNT_WATER_STARTER_DESC,"A sealed Water starter deck of the ""First Hunt"" Bestiarium set, ready to play: 24 Tide Pool and two copies each of 18 Water cards.
+
+It cannot be opened yet."
+FIRST_HUNT_EARTH_STARTER,First Hunt Earth Starter Deck
+FIRST_HUNT_EARTH_STARTER_DESC,"A sealed Earth starter deck of the ""First Hunt"" Bestiarium set, ready to play: 24 Old Grove and two copies each of 18 Earth cards.
+
+It cannot be opened yet."
+FIRST_HUNT_WIND_STARTER,First Hunt Wind Starter Deck
+FIRST_HUNT_WIND_STARTER_DESC,"A sealed Wind starter deck of the ""First Hunt"" Bestiarium set, ready to play: 24 Gale Ridge and two copies each of 18 Wind cards.
+
+It cannot be opened yet."
+FIRST_HUNT_HOLY_STARTER,First Hunt Holy Starter Deck
+FIRST_HUNT_HOLY_STARTER_DESC,"A sealed Holy starter deck of the ""First Hunt"" Bestiarium set, ready to play: 24 Sun Shrine and two copies each of 18 Holy cards.
+
+It cannot be opened yet."
+FIRST_HUNT_SHADOW_STARTER,First Hunt Shadow Starter Deck
+FIRST_HUNT_SHADOW_STARTER_DESC,"A sealed Shadow starter deck of the ""First Hunt"" Bestiarium set, ready to play: 24 Dusk Hollow and two copies each of 18 Shadow cards.
+
+It cannot be opened yet."
+EMBER_VENT_CARD,Ember Vent Card
+EMBER_VENT_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Ember Vent.
+
+It comes from First Hunt boosters and the Fire starter deck."
+TIDE_POOL_CARD,Tide Pool Card
+TIDE_POOL_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Tide Pool.
+
+It comes from First Hunt boosters and the Water starter deck."
+OLD_GROVE_CARD,Old Grove Card
+OLD_GROVE_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Old Grove.
+
+It comes from First Hunt boosters and the Earth starter deck."
+GALE_RIDGE_CARD,Gale Ridge Card
+GALE_RIDGE_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Gale Ridge.
+
+It comes from First Hunt boosters and the Wind starter deck."
+SUN_SHRINE_CARD,Sun Shrine Card
+SUN_SHRINE_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Sun Shrine.
+
+It comes from First Hunt boosters and the Holy starter deck."
+DUSK_HOLLOW_CARD,Dusk Hollow Card
+DUSK_HOLLOW_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Dusk Hollow.
+
+It comes from First Hunt boosters and the Shadow starter deck."
+CINDER_BOLT_CARD,Cinder Bolt Card
+CINDER_BOLT_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Cinder Bolt.
+
+It comes from First Hunt boosters and the Fire starter deck."
+ERUPTION_CARD,Eruption Card
+ERUPTION_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Eruption.
+
+It comes from First Hunt boosters."
+STILL_WATER_CARD,Still Water Card
+STILL_WATER_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Still Water.
+
+It comes from First Hunt boosters."
+TIDE_READING_CARD,Tide Reading Card
+TIDE_READING_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Tide Reading.
+
+It comes from First Hunt boosters and the Water starter deck."
+FROST_GRIP_CARD,Frost Grip Card
+FROST_GRIP_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Frost Grip.
+
+It comes from First Hunt boosters and the Water starter deck."
+ROOTSURGE_CARD,Rootsurge Card
+ROOTSURGE_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Rootsurge.
+
+It comes from First Hunt boosters and the Earth starter deck."
+STORM_HERON_CARD,Storm Heron Card
+STORM_HERON_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Storm Heron.
+
+It comes from First Hunt boosters and the Wind starter deck."
+SUDDEN_GUST_CARD,Sudden Gust Card
+SUDDEN_GUST_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Sudden Gust.
+
+It comes from First Hunt boosters and the Wind starter deck."
+TAILWIND_CARD,Tailwind Card
+TAILWIND_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Tailwind.
+
+It comes from First Hunt boosters and the Wind starter deck."
+SILVER_HART_CARD,Silver Hart Card
+SILVER_HART_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Silver Hart.
+
+It comes from First Hunt boosters and the Holy starter deck."
+MORNING_PRAYER_CARD,Morning Prayer Card
+MORNING_PRAYER_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Morning Prayer.
+
+It comes from First Hunt boosters and the Holy starter deck."
+SHIELDING_LIGHT_CARD,Shielding Light Card
+SHIELDING_LIGHT_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Shielding Light.
+
+It comes from First Hunt boosters and the Holy starter deck."
+SUNLANCE_CARD,Sunlance Card
+SUNLANCE_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Sunlance.
+
+It comes from First Hunt boosters and the Holy starter deck."
+SNUFF_OUT_CARD,Snuff Out Card
+SNUFF_OUT_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Snuff Out.
+
+It comes from First Hunt boosters."
+BLOOD_TITHE_CARD,Blood Tithe Card
+BLOOD_TITHE_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Blood Tithe.
+
+It comes from First Hunt boosters and the Shadow starter deck."
+WITHER_CARD,Wither Card
+WITHER_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Wither.
+
+It comes from First Hunt boosters and the Shadow starter deck."
+DARK_BARGAIN_CARD,Dark Bargain Card
+DARK_BARGAIN_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Dark Bargain.
+
+It comes from First Hunt boosters and the Shadow starter deck."
+TURNING_SEASON_CARD,Turning Season Card
+TURNING_SEASON_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Turning Season.
+
+It comes from First Hunt boosters and the Earth starter deck."
+HUNTERS_HORN_CARD,Hunter's Horn Card
+HUNTERS_HORN_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Hunter's Horn.
+
+It comes from First Hunt boosters."
+WHETSTONE_CARD,Whetstone Card
+WHETSTONE_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Whetstone.
+
+It comes from First Hunt boosters."
+EMBER_IDOL_CARD,Ember Idol Card
+EMBER_IDOL_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Ember Idol.
+
+It comes from First Hunt boosters."
+SHATTER_CARD,Shatter Card
+SHATTER_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Shatter.
+
+It comes from First Hunt boosters."
+TIDEWATCH_CARD,Tidewatch Card
+TIDEWATCH_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Tidewatch.
+
+It comes from First Hunt boosters."
+DEEP_ROOTS_CARD,Deep Roots Card
+DEEP_ROOTS_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Deep Roots.
+
+It comes from First Hunt boosters and the Earth starter deck."
+KINDLED_FURY_CARD,Kindled Fury Card
+KINDLED_FURY_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Kindled Fury.
+
+It comes from First Hunt boosters and the Fire starter deck."
+HIGH_WINDS_CARD,High Winds Card
+HIGH_WINDS_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: High Winds.
+
+It comes from First Hunt boosters."
+SACRED_GROUND_CARD,Sacred Ground Card
+SACRED_GROUND_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Sacred Ground.
+
+It comes from First Hunt boosters and the Holy starter deck."
+CREEPING_DREAD_CARD,Creeping Dread Card
+CREEPING_DREAD_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Creeping Dread.
+
+It comes from First Hunt boosters."
+EMBERSPITTER_CARD,Emberspitter Card
+EMBERSPITTER_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Emberspitter.
+
+It comes from First Hunt boosters and the Fire starter deck."
+SPRINGKEEPER_CARD,Springkeeper Card
+SPRINGKEEPER_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Springkeeper.
+
+It comes from First Hunt boosters and the Water starter deck."
+SHRINE_TENDER_CARD,Shrine Tender Card
+SHRINE_TENDER_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Shrine Tender.
+
+It comes from First Hunt boosters and the Holy starter deck."
+ASHLING_CARD,Ashling Card
+ASHLING_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Ashling.
+
+It comes from First Hunt boosters and the Fire starter deck."
+COALBACK_BEETLE_CARD,Coalback Beetle Card
+COALBACK_BEETLE_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Coalback Beetle.
+
+It comes from First Hunt boosters and the Fire starter deck."
+BLAZE_HOUND_CARD,Blaze Hound Card
+BLAZE_HOUND_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Blaze Hound.
+
+It comes from First Hunt boosters and the Fire starter deck."
+LAVA_HOPPER_CARD,Lava Hopper Card
+LAVA_HOPPER_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Lava Hopper.
+
+It comes from First Hunt boosters and the Fire starter deck."
+SCORCH_LIZARD_CARD,Scorch Lizard Card
+SCORCH_LIZARD_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Scorch Lizard.
+
+It comes from First Hunt boosters and the Fire starter deck."
+EMBERWING_BAT_CARD,Emberwing Bat Card
+EMBERWING_BAT_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Emberwing Bat.
+
+It comes from First Hunt boosters and the Fire starter deck."
+FURNACE_GOLEM_CARD,Furnace Golem Card
+FURNACE_GOLEM_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Furnace Golem.
+
+It comes from First Hunt boosters and the Fire starter deck."
+KILN_GUARDIAN_CARD,Kiln Guardian Card
+KILN_GUARDIAN_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Kiln Guardian.
+
+It comes from First Hunt boosters and the Fire starter deck."
+FLARECAT_CARD,Flarecat Card
+FLARECAT_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Flarecat.
+
+It comes from First Hunt boosters and the Fire starter deck."
+PYRE_JACKAL_CARD,Pyre Jackal Card
+PYRE_JACKAL_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Pyre Jackal.
+
+It comes from First Hunt boosters and the Fire starter deck."
+CINDER_WOLF_CARD,Cinder Wolf Card
+CINDER_WOLF_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Cinder Wolf.
+
+It comes from First Hunt boosters."
+SLAG_BRUTE_CARD,Slag Brute Card
+SLAG_BRUTE_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Slag Brute.
+
+It comes from First Hunt boosters."
+MOLTEN_RAM_CARD,Molten Ram Card
+MOLTEN_RAM_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Molten Ram.
+
+It comes from First Hunt boosters."
+SMOKE_DJINN_CARD,Smoke Djinn Card
+SMOKE_DJINN_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Smoke Djinn.
+
+It comes from First Hunt boosters."
+VOLCANO_DRAKE_CARD,Volcano Drake Card
+VOLCANO_DRAKE_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Volcano Drake.
+
+It comes from First Hunt boosters."
+INFERNO_WURM_CARD,Inferno Wurm Card
+INFERNO_WURM_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Inferno Wurm.
+
+It comes from First Hunt boosters."
+WILDFIRE_SPIRIT_CARD,Wildfire Spirit Card
+WILDFIRE_SPIRIT_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Wildfire Spirit.
+
+It comes from First Hunt boosters."
+BONFIRE_DANCER_CARD,Bonfire Dancer Card
+BONFIRE_DANCER_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Bonfire Dancer.
+
+It comes from First Hunt boosters."
+POWDER_IMP_CARD,Powder Imp Card
+POWDER_IMP_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Powder Imp.
+
+It comes from First Hunt boosters and the Fire starter deck."
+FUSE_BEETLE_CARD,Fuse Beetle Card
+FUSE_BEETLE_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Fuse Beetle.
+
+It comes from First Hunt boosters."
+FLAMECALLER_CARD,Flamecaller Card
+FLAMECALLER_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Flamecaller.
+
+It comes from First Hunt boosters."
+HEARTH_SPRITE_CARD,Hearth Sprite Card
+HEARTH_SPRITE_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Hearth Sprite.
+
+It comes from First Hunt boosters."
+PHOENIX_CHICK_CARD,Phoenix Chick Card
+PHOENIX_CHICK_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Phoenix Chick.
+
+It comes from First Hunt boosters."
+OBSIDIAN_COLOSSUS_CARD,Obsidian Colossus Card
+OBSIDIAN_COLOSSUS_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Obsidian Colossus.
+
+It comes from First Hunt boosters."
+STRAY_SPARK_CARD,Stray Spark Card
+STRAY_SPARK_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Stray Spark.
+
+It comes from First Hunt boosters and the Fire starter deck."
+FLAME_LASH_CARD,Flame Lash Card
+FLAME_LASH_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Flame Lash.
+
+It comes from First Hunt boosters and the Fire starter deck."
+RAIN_OF_CINDERS_CARD,Rain of Cinders Card
+RAIN_OF_CINDERS_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Rain of Cinders.
+
+It comes from First Hunt boosters."
+METEOR_SHOWER_CARD,Meteor Shower Card
+METEOR_SHOWER_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Meteor Shower.
+
+It comes from First Hunt boosters."
+BATTLE_FURY_CARD,Battle Fury Card
+BATTLE_FURY_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Battle Fury.
+
+It comes from First Hunt boosters and the Fire starter deck."
+MELT_DOWN_CARD,Melt Down Card
+MELT_DOWN_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Melt Down.
+
+It comes from First Hunt boosters."
+STOKE_CARD,Stoke Card
+STOKE_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Stoke.
+
+It comes from First Hunt boosters and the Fire starter deck."
+SEARING_BRAND_CARD,Searing Brand Card
+SEARING_BRAND_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Searing Brand.
+
+It comes from First Hunt boosters."
+STAMPEDE_FIRE_CARD,Stampede Fire Card
+STAMPEDE_FIRE_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Stampede Fire.
+
+It comes from First Hunt boosters."
+BURNING_GROUND_CARD,Burning Ground Card
+BURNING_GROUND_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Burning Ground.
+
+It comes from First Hunt boosters."
+MINNOW_SWARM_CARD,Minnow Swarm Card
+MINNOW_SWARM_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Minnow Swarm.
+
+It comes from First Hunt boosters and the Water starter deck."
+MUD_SKIPPER_CARD,Mud Skipper Card
+MUD_SKIPPER_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Mud Skipper.
+
+It comes from First Hunt boosters and the Water starter deck."
+TIDE_CRAB_CARD,Tide Crab Card
+TIDE_CRAB_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Tide Crab.
+
+It comes from First Hunt boosters and the Water starter deck."
+MIST_SPRITE_CARD,Mist Sprite Card
+MIST_SPRITE_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Mist Sprite.
+
+It comes from First Hunt boosters and the Water starter deck."
+PEARL_DIVER_CARD,Pearl Diver Card
+PEARL_DIVER_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Pearl Diver.
+
+It comes from First Hunt boosters and the Water starter deck."
+RIVER_OTTER_CARD,River Otter Card
+RIVER_OTTER_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: River Otter.
+
+It comes from First Hunt boosters and the Water starter deck."
+REEF_EEL_CARD,Reef Eel Card
+REEF_EEL_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Reef Eel.
+
+It comes from First Hunt boosters and the Water starter deck."
+CORAL_SENTINEL_CARD,Coral Sentinel Card
+CORAL_SENTINEL_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Coral Sentinel.
+
+It comes from First Hunt boosters."
+GLACIER_TORTOISE_CARD,Glacier Tortoise Card
+GLACIER_TORTOISE_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Glacier Tortoise.
+
+It comes from First Hunt boosters and the Water starter deck."
+FOG_STALKER_CARD,Fog Stalker Card
+FOG_STALKER_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Fog Stalker.
+
+It comes from First Hunt boosters."
+KELP_LURKER_CARD,Kelp Lurker Card
+KELP_LURKER_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Kelp Lurker.
+
+It comes from First Hunt boosters and the Water starter deck."
+DROWNED_SAILOR_CARD,Drowned Sailor Card
+DROWNED_SAILOR_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Drowned Sailor.
+
+It comes from First Hunt boosters."
+ARCHIVE_OCTOPUS_CARD,Archive Octopus Card
+ARCHIVE_OCTOPUS_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Archive Octopus.
+
+It comes from First Hunt boosters and the Water starter deck."
+WHIRLPOOL_SPIRIT_CARD,Whirlpool Spirit Card
+WHIRLPOOL_SPIRIT_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Whirlpool Spirit.
+
+It comes from First Hunt boosters."
+TIDECALLER_CARD,Tidecaller Card
+TIDECALLER_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Tidecaller.
+
+It comes from First Hunt boosters."
+SPRING_NYMPH_CARD,Spring Nymph Card
+SPRING_NYMPH_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Spring Nymph.
+
+It comes from First Hunt boosters."
+THAWING_GIANT_CARD,Thawing Giant Card
+THAWING_GIANT_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Thawing Giant.
+
+It comes from First Hunt boosters and the Water starter deck."
+ABYSSAL_KRAKEN_CARD,Abyssal Kraken Card
+ABYSSAL_KRAKEN_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Abyssal Kraken.
+
+It comes from First Hunt boosters."
+STORM_WHALE_CARD,Storm Whale Card
+STORM_WHALE_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Storm Whale.
+
+It comes from First Hunt boosters."
+MIRROR_CARP_CARD,Mirror Carp Card
+MIRROR_CARP_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Mirror Carp.
+
+It comes from First Hunt boosters."
+SILT_ELEMENTAL_CARD,Silt Elemental Card
+SILT_ELEMENTAL_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Silt Elemental.
+
+It comes from First Hunt boosters."
+COUNTERWAVE_CARD,Counterwave Card
+COUNTERWAVE_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Counterwave.
+
+It comes from First Hunt boosters."
+DEEP_INSIGHT_CARD,Deep Insight Card
+DEEP_INSIGHT_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Deep Insight.
+
+It comes from First Hunt boosters."
+OMEN_OF_TIDES_CARD,Omen of Tides Card
+OMEN_OF_TIDES_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Omen of Tides.
+
+It comes from First Hunt boosters and the Water starter deck."
+PONDER_THE_DEEP_CARD,Ponder the Deep Card
+PONDER_THE_DEEP_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Ponder the Deep.
+
+It comes from First Hunt boosters and the Water starter deck."
+WEARING_TIDE_CARD,Wearing Tide Card
+WEARING_TIDE_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Wearing Tide.
+
+It comes from First Hunt boosters and the Water starter deck."
+UNDERTOW_CARD,Undertow Card
+UNDERTOW_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Undertow.
+
+It comes from First Hunt boosters."
+PULLED_UNDER_CARD,Pulled Under Card
+PULLED_UNDER_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Pulled Under.
+
+It comes from First Hunt boosters."
+NUMBING_COLD_CARD,Numbing Cold Card
+NUMBING_COLD_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Numbing Cold.
+
+It comes from First Hunt boosters and the Water starter deck."
+RISING_TIDE_CARD,Rising Tide Card
+RISING_TIDE_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Rising Tide.
+
+It comes from First Hunt boosters."
+MIND_FOG_CARD,Mind Fog Card
+MIND_FOG_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Mind Fog.
+
+It comes from First Hunt boosters."
+WINTERS_HOLD_CARD,Winter's Hold Card
+WINTERS_HOLD_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Winter's Hold.
+
+It comes from First Hunt boosters."
+ACORN_SCOUT_CARD,Acorn Scout Card
+ACORN_SCOUT_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Acorn Scout.
+
+It comes from First Hunt boosters and the Earth starter deck."
+THORNLING_CARD,Thornling Card
+THORNLING_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Thornling.
+
+It comes from First Hunt boosters and the Earth starter deck."
+MOSS_TOAD_CARD,Moss Toad Card
+MOSS_TOAD_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Moss Toad.
+
+It comes from First Hunt boosters and the Earth starter deck."
+ROOT_WEAVER_CARD,Root Weaver Card
+ROOT_WEAVER_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Root Weaver.
+
+It comes from First Hunt boosters and the Earth starter deck."
+WEB_SPINNER_CARD,Web Spinner Card
+WEB_SPINNER_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Web Spinner.
+
+It comes from First Hunt boosters and the Earth starter deck."
+BRAMBLE_BOAR_CARD,Bramble Boar Card
+BRAMBLE_BOAR_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Bramble Boar.
+
+It comes from First Hunt boosters and the Earth starter deck."
+TIMBER_WOLF_CARD,Timber Wolf Card
+TIMBER_WOLF_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Timber Wolf.
+
+It comes from First Hunt boosters and the Earth starter deck."
+ALPHA_WOLF_CARD,Alpha Wolf Card
+ALPHA_WOLF_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Alpha Wolf.
+
+It comes from First Hunt boosters and the Earth starter deck."
+STONEHIDE_RHINO_CARD,Stonehide Rhino Card
+STONEHIDE_RHINO_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Stonehide Rhino.
+
+It comes from First Hunt boosters and the Earth starter deck."
+ELDER_TREANT_CARD,Elder Treant Card
+ELDER_TREANT_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Elder Treant.
+
+It comes from First Hunt boosters."
+GROVE_TROLL_CARD,Grove Troll Card
+GROVE_TROLL_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Grove Troll.
+
+It comes from First Hunt boosters and the Earth starter deck."
+CAVE_BEAR_CARD,Cave Bear Card
+CAVE_BEAR_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Cave Bear.
+
+It comes from First Hunt boosters."
+BURROWING_MOLE_CARD,Burrowing Mole Card
+BURROWING_MOLE_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Burrowing Mole.
+
+It comes from First Hunt boosters and the Earth starter deck."
+CANOPY_PROWLER_CARD,Canopy Prowler Card
+CANOPY_PROWLER_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Canopy Prowler.
+
+It comes from First Hunt boosters."
+IRONBARK_GUARDIAN_CARD,Ironbark Guardian Card
+IRONBARK_GUARDIAN_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Ironbark Guardian.
+
+It comes from First Hunt boosters."
+LICHEN_ELK_CARD,Lichen Elk Card
+LICHEN_ELK_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Lichen Elk.
+
+It comes from First Hunt boosters."
+SEEDBEARER_CARD,Seedbearer Card
+SEEDBEARER_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Seedbearer.
+
+It comes from First Hunt boosters and the Earth starter deck."
+QUAKE_MAMMOTH_CARD,Quake Mammoth Card
+QUAKE_MAMMOTH_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Quake Mammoth.
+
+It comes from First Hunt boosters."
+WORLD_SERPENT_CARD,World Serpent Card
+WORLD_SERPENT_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: World Serpent.
+
+It comes from First Hunt boosters."
+SPOREBACK_CARD,Sporeback Card
+SPOREBACK_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Sporeback.
+
+It comes from First Hunt boosters."
+HUNGERING_HYDRA_CARD,Hungering Hydra Card
+HUNGERING_HYDRA_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Hungering Hydra.
+
+It comes from First Hunt boosters."
+GRANITE_GOLEM_CARD,Granite Golem Card
+GRANITE_GOLEM_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Granite Golem.
+
+It comes from First Hunt boosters."
+HERD_LEADER_CARD,Herd Leader Card
+HERD_LEADER_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Herd Leader.
+
+It comes from First Hunt boosters."
+SAPLING_SHEPHERD_CARD,Sapling Shepherd Card
+SAPLING_SHEPHERD_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Sapling Shepherd.
+
+It comes from First Hunt boosters."
+SECOND_SKIN_CARD,Second Skin Card
+SECOND_SKIN_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Second Skin.
+
+It comes from First Hunt boosters and the Earth starter deck."
+OVERGROWTH_SURGE_CARD,Overgrowth Surge Card
+OVERGROWTH_SURGE_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Overgrowth Surge.
+
+It comes from First Hunt boosters and the Earth starter deck."
+WILD_HARVEST_CARD,Wild Harvest Card
+WILD_HARVEST_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Wild Harvest.
+
+It comes from First Hunt boosters."
+AVALANCHE_CARD,Avalanche Card
+AVALANCHE_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Avalanche.
+
+It comes from First Hunt boosters."
+SNARE_ROOTS_CARD,Snare Roots Card
+SNARE_ROOTS_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Snare Roots.
+
+It comes from First Hunt boosters and the Earth starter deck."
+MAULING_CARD,Mauling Card
+MAULING_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Mauling.
+
+It comes from First Hunt boosters."
+THICK_HIDES_CARD,Thick Hides Card
+THICK_HIDES_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Thick Hides.
+
+It comes from First Hunt boosters."
+TANGLED_CANOPY_CARD,Tangled Canopy Card
+TANGLED_CANOPY_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Tangled Canopy.
+
+It comes from First Hunt boosters."
+PACK_INSTINCT_CARD,Pack Instinct Card
+PACK_INSTINCT_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Pack Instinct.
+
+It comes from First Hunt boosters."
+FERTILE_SOIL_CARD,Fertile Soil Card
+FERTILE_SOIL_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Fertile Soil.
+
+It comes from First Hunt boosters."
+DUST_MOTE_CARD,Dust Mote Card
+DUST_MOTE_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Dust Mote.
+
+It comes from First Hunt boosters and the Wind starter deck."
+KITE_LIZARD_CARD,Kite Lizard Card
+KITE_LIZARD_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Kite Lizard.
+
+It comes from First Hunt boosters and the Wind starter deck."
+SPARROW_FLOCK_CARD,Sparrow Flock Card
+SPARROW_FLOCK_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Sparrow Flock.
+
+It comes from First Hunt boosters and the Wind starter deck."
+CLIFF_GOAT_CARD,Cliff Goat Card
+CLIFF_GOAT_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Cliff Goat.
+
+It comes from First Hunt boosters and the Wind starter deck."
+GALE_FOX_CARD,Gale Fox Card
+GALE_FOX_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Gale Fox.
+
+It comes from First Hunt boosters and the Wind starter deck."
+CLOUD_RAY_CARD,Cloud Ray Card
+CLOUD_RAY_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Cloud Ray.
+
+It comes from First Hunt boosters and the Wind starter deck."
+ZEPHYR_HAWK_CARD,Zephyr Hawk Card
+ZEPHYR_HAWK_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Zephyr Hawk.
+
+It comes from First Hunt boosters and the Wind starter deck."
+THUNDER_RAM_CARD,Thunder Ram Card
+THUNDER_RAM_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Thunder Ram.
+
+It comes from First Hunt boosters and the Wind starter deck."
+SKY_WHALE_CARD,Sky Whale Card
+SKY_WHALE_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Sky Whale.
+
+It comes from First Hunt boosters."
+TEMPEST_DRAGON_CARD,Tempest Dragon Card
+TEMPEST_DRAGON_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Tempest Dragon.
+
+It comes from First Hunt boosters."
+WIND_DANCER_CARD,Wind Dancer Card
+WIND_DANCER_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Wind Dancer.
+
+It comes from First Hunt boosters and the Wind starter deck."
+SQUALL_OWL_CARD,Squall Owl Card
+SQUALL_OWL_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Squall Owl.
+
+It comes from First Hunt boosters."
+ECHO_BAT_CARD,Echo Bat Card
+ECHO_BAT_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Echo Bat.
+
+It comes from First Hunt boosters and the Wind starter deck."
+WEATHER_SEER_CARD,Weather Seer Card
+WEATHER_SEER_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Weather Seer.
+
+It comes from First Hunt boosters and the Wind starter deck."
+STORMCROW_CARD,Stormcrow Card
+STORMCROW_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Stormcrow.
+
+It comes from First Hunt boosters."
+SPARK_MANTIS_CARD,Spark Mantis Card
+SPARK_MANTIS_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Spark Mantis.
+
+It comes from First Hunt boosters."
+PEAK_GRIFFIN_CARD,Peak Griffin Card
+PEAK_GRIFFIN_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Peak Griffin.
+
+It comes from First Hunt boosters."
+NIMBUS_GUARDIAN_CARD,Nimbus Guardian Card
+NIMBUS_GUARDIAN_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Nimbus Guardian.
+
+It comes from First Hunt boosters."
+WINDRIDER_NOMAD_CARD,Windrider Nomad Card
+WINDRIDER_NOMAD_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Windrider Nomad.
+
+It comes from First Hunt boosters."
+JETSTREAM_SWIFT_CARD,Jetstream Swift Card
+JETSTREAM_SWIFT_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Jetstream Swift.
+
+It comes from First Hunt boosters."
+DUNE_RUNNER_CARD,Dune Runner Card
+DUNE_RUNNER_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Dune Runner.
+
+It comes from First Hunt boosters."
+HURRICANE_ELEMENTAL_CARD,Hurricane Elemental Card
+HURRICANE_ELEMENTAL_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Hurricane Elemental.
+
+It comes from First Hunt boosters."
+AETHER_MOTH_CARD,Aether Moth Card
+AETHER_MOTH_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Aether Moth.
+
+It comes from First Hunt boosters."
+THUNDERBIRD_CARD,Thunderbird Card
+THUNDERBIRD_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Thunderbird.
+
+It comes from First Hunt boosters."
+MISTRAL_STAG_CARD,Mistral Stag Card
+MISTRAL_STAG_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Mistral Stag.
+
+It comes from First Hunt boosters."
+SANDSTORM_DJINN_CARD,Sandstorm Djinn Card
+SANDSTORM_DJINN_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Sandstorm Djinn.
+
+It comes from First Hunt boosters."
+THUNDERCLAP_CARD,Thunderclap Card
+THUNDERCLAP_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Thunderclap.
+
+It comes from First Hunt boosters and the Wind starter deck."
+SCATTERING_GALE_CARD,Scattering Gale Card
+SCATTERING_GALE_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Scattering Gale.
+
+It comes from First Hunt boosters."
+READ_THE_WINDS_CARD,Read the Winds Card
+READ_THE_WINDS_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Read the Winds.
+
+It comes from First Hunt boosters and the Wind starter deck."
+WHIRLWIND_CARD,Whirlwind Card
+WHIRLWIND_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Whirlwind.
+
+It comes from First Hunt boosters."
+SWEPT_AWAY_CARD,Swept Away Card
+SWEPT_AWAY_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Swept Away.
+
+It comes from First Hunt boosters."
+STORM_FRONT_CARD,Storm Front Card
+STORM_FRONT_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Storm Front.
+
+It comes from First Hunt boosters."
+CYCLONE_CARD,Cyclone Card
+CYCLONE_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Cyclone.
+
+It comes from First Hunt boosters."
+EYE_OF_THE_STORM_CARD,Eye of the Storm Card
+EYE_OF_THE_STORM_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Eye of the Storm.
+
+It comes from First Hunt boosters and the Wind starter deck."
+SKY_LANTERNS_CARD,Sky Lanterns Card
+SKY_LANTERNS_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Sky Lanterns.
+
+It comes from First Hunt boosters and the Wind starter deck."
+CANDLE_MOUSE_CARD,Candle Mouse Card
+CANDLE_MOUSE_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Candle Mouse.
+
+It comes from First Hunt boosters and the Holy starter deck."
+DAWN_LARK_CARD,Dawn Lark Card
+DAWN_LARK_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Dawn Lark.
+
+It comes from First Hunt boosters and the Holy starter deck."
+CHAPEL_HOUND_CARD,Chapel Hound Card
+CHAPEL_HOUND_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Chapel Hound.
+
+It comes from First Hunt boosters and the Holy starter deck."
+LANTERN_BEARER_CARD,Lantern Bearer Card
+LANTERN_BEARER_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Lantern Bearer.
+
+It comes from First Hunt boosters and the Holy starter deck."
+OATHBOUND_SQUIRE_CARD,Oathbound Squire Card
+OATHBOUND_SQUIRE_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Oathbound Squire.
+
+It comes from First Hunt boosters and the Holy starter deck."
+WHITE_STAG_CARD,White Stag Card
+WHITE_STAG_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: White Stag.
+
+It comes from First Hunt boosters and the Holy starter deck."
+TEMPLE_LION_CARD,Temple Lion Card
+TEMPLE_LION_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Temple Lion.
+
+It comes from First Hunt boosters and the Holy starter deck."
+RADIANT_PEGASUS_CARD,Radiant Pegasus Card
+RADIANT_PEGASUS_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Radiant Pegasus.
+
+It comes from First Hunt boosters."
+SHIELD_MAIDEN_CARD,Shield Maiden Card
+SHIELD_MAIDEN_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Shield Maiden.
+
+It comes from First Hunt boosters and the Holy starter deck."
+SUN_PRIEST_CARD,Sun Priest Card
+SUN_PRIEST_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Sun Priest.
+
+It comes from First Hunt boosters."
+MERCY_ANGEL_CARD,Mercy Angel Card
+MERCY_ANGEL_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Mercy Angel.
+
+It comes from First Hunt boosters and the Holy starter deck."
+STONE_SAINT_CARD,Stone Saint Card
+STONE_SAINT_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Stone Saint.
+
+It comes from First Hunt boosters."
+BLESSED_UNICORN_CARD,Blessed Unicorn Card
+BLESSED_UNICORN_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Blessed Unicorn.
+
+It comes from First Hunt boosters."
+DAWNBLADE_KNIGHT_CARD,Dawnblade Knight Card
+DAWNBLADE_KNIGHT_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Dawnblade Knight.
+
+It comes from First Hunt boosters."
+RELIQUARY_GUARD_CARD,Reliquary Guard Card
+RELIQUARY_GUARD_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Reliquary Guard.
+
+It comes from First Hunt boosters."
+PILGRIM_CARD,Pilgrim Card
+PILGRIM_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Pilgrim.
+
+It comes from First Hunt boosters and the Holy starter deck."
+HALO_WISP_CARD,Halo Wisp Card
+HALO_WISP_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Halo Wisp.
+
+It comes from First Hunt boosters."
+ARCHON_OF_DAWN_CARD,Archon of Dawn Card
+ARCHON_OF_DAWN_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Archon of Dawn.
+
+It comes from First Hunt boosters."
+SERAPH_OF_JUDGMENT_CARD,Seraph of Judgment Card
+SERAPH_OF_JUDGMENT_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Seraph of Judgment.
+
+It comes from First Hunt boosters."
+ETERNAL_SENTINEL_CARD,Eternal Sentinel Card
+ETERNAL_SENTINEL_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Eternal Sentinel.
+
+It comes from First Hunt boosters."
+MARTYR_CARD,Martyr Card
+MARTYR_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Martyr.
+
+It comes from First Hunt boosters."
+GUARDIAN_SPIRIT_CARD,Guardian Spirit Card
+GUARDIAN_SPIRIT_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Guardian Spirit.
+
+It comes from First Hunt boosters."
+SUNSCALE_WYRM_CARD,Sunscale Wyrm Card
+SUNSCALE_WYRM_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Sunscale Wyrm.
+
+It comes from First Hunt boosters."
+CHOIR_OF_THREE_CARD,Choir of Three Card
+CHOIR_OF_THREE_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Choir of Three.
+
+It comes from First Hunt boosters."
+FINAL_REST_CARD,Final Rest Card
+FINAL_REST_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Final Rest.
+
+It comes from First Hunt boosters."
+GUARDIANS_VOW_CARD,Guardian's Vow Card
+GUARDIANS_VOW_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Guardian's Vow.
+
+It comes from First Hunt boosters."
+RITE_OF_RENEWAL_CARD,Rite of Renewal Card
+RITE_OF_RENEWAL_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Rite of Renewal.
+
+It comes from First Hunt boosters."
+CLEANSING_LIGHT_CARD,Cleansing Light Card
+CLEANSING_LIGHT_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Cleansing Light.
+
+It comes from First Hunt boosters."
+JUDGMENT_RAY_CARD,Judgment Ray Card
+JUDGMENT_RAY_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Judgment Ray.
+
+It comes from First Hunt boosters."
+STAND_FIRM_CARD,Stand Firm Card
+STAND_FIRM_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Stand Firm.
+
+It comes from First Hunt boosters and the Holy starter deck."
+DAWN_CHORUS_CARD,Dawn Chorus Card
+DAWN_CHORUS_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Dawn Chorus.
+
+It comes from First Hunt boosters."
+BLINDING_LIGHT_CARD,Blinding Light Card
+BLINDING_LIGHT_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Blinding Light.
+
+It comes from First Hunt boosters and the Holy starter deck."
+AURA_OF_MERCY_CARD,Aura of Mercy Card
+AURA_OF_MERCY_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Aura of Mercy.
+
+It comes from First Hunt boosters."
+LIGHT_ETERNAL_CARD,Light Eternal Card
+LIGHT_ETERNAL_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Light Eternal.
+
+It comes from First Hunt boosters."
+TITHE_CARD,Tithe Card
+TITHE_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Tithe.
+
+It comes from First Hunt boosters."
+GRAVE_RAT_CARD,Grave Rat Card
+GRAVE_RAT_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Grave Rat.
+
+It comes from First Hunt boosters and the Shadow starter deck."
+BOG_VIPER_CARD,Bog Viper Card
+BOG_VIPER_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Bog Viper.
+
+It comes from First Hunt boosters and the Shadow starter deck."
+BLOODFLY_CARD,Bloodfly Card
+BLOODFLY_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Bloodfly.
+
+It comes from First Hunt boosters and the Shadow starter deck."
+CRYPT_SPIDER_CARD,Crypt Spider Card
+CRYPT_SPIDER_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Crypt Spider.
+
+It comes from First Hunt boosters and the Shadow starter deck."
+GHOUL_CARD,Ghoul Card
+GHOUL_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Ghoul.
+
+It comes from First Hunt boosters and the Shadow starter deck."
+NIGHT_BAT_CARD,Night Bat Card
+NIGHT_BAT_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Night Bat.
+
+It comes from First Hunt boosters and the Shadow starter deck."
+VAMPIRE_THRALL_CARD,Vampire Thrall Card
+VAMPIRE_THRALL_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Vampire Thrall.
+
+It comes from First Hunt boosters and the Shadow starter deck."
+SHADE_CARD,Shade Card
+SHADE_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Shade.
+
+It comes from First Hunt boosters."
+MARSH_LURKER_CARD,Marsh Lurker Card
+MARSH_LURKER_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Marsh Lurker.
+
+It comes from First Hunt boosters and the Shadow starter deck."
+BONE_HOUND_CARD,Bone Hound Card
+BONE_HOUND_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Bone Hound.
+
+It comes from First Hunt boosters and the Shadow starter deck."
+PLAGUE_BEARER_CARD,Plague Bearer Card
+PLAGUE_BEARER_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Plague Bearer.
+
+It comes from First Hunt boosters and the Shadow starter deck."
+CARRION_CROW_CARD,Carrion Crow Card
+CARRION_CROW_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Carrion Crow.
+
+It comes from First Hunt boosters."
+CULTIST_CARD,Cultist Card
+CULTIST_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Cultist.
+
+It comes from First Hunt boosters and the Shadow starter deck."
+SOUL_COLLECTOR_CARD,Soul Collector Card
+SOUL_COLLECTOR_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Soul Collector.
+
+It comes from First Hunt boosters."
+PIT_DEMON_CARD,Pit Demon Card
+PIT_DEMON_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Pit Demon.
+
+It comes from First Hunt boosters."
+LORD_OF_DUSK_CARD,Lord of Dusk Card
+LORD_OF_DUSK_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Lord of Dusk.
+
+It comes from First Hunt boosters."
+NIGHTMARE_CARD,Nightmare Card
+NIGHTMARE_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Nightmare.
+
+It comes from First Hunt boosters."
+WIGHT_CARD,Wight Card
+WIGHT_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Wight.
+
+It comes from First Hunt boosters and the Shadow starter deck."
+ABYSS_HORROR_CARD,Abyss Horror Card
+ABYSS_HORROR_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Abyss Horror.
+
+It comes from First Hunt boosters."
+SKELETON_GUARD_CARD,Skeleton Guard Card
+SKELETON_GUARD_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Skeleton Guard.
+
+It comes from First Hunt boosters."
+MIND_LEECH_CARD,Mind Leech Card
+MIND_LEECH_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Mind Leech.
+
+It comes from First Hunt boosters."
+ASSASSIN_MOTH_CARD,Assassin Moth Card
+ASSASSIN_MOTH_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Assassin Moth.
+
+It comes from First Hunt boosters."
+TOMB_SENTINEL_CARD,Tomb Sentinel Card
+TOMB_SENTINEL_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Tomb Sentinel.
+
+It comes from First Hunt boosters."
+BLOODBOUND_BRUTE_CARD,Bloodbound Brute Card
+BLOODBOUND_BRUTE_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Bloodbound Brute.
+
+It comes from First Hunt boosters."
+DARK_ACOLYTE_CARD,Dark Acolyte Card
+DARK_ACOLYTE_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Dark Acolyte.
+
+It comes from First Hunt boosters."
+DEATHLESS_KNIGHT_CARD,Deathless Knight Card
+DEATHLESS_KNIGHT_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Deathless Knight.
+
+It comes from First Hunt boosters."
+WHISPER_WRAITH_CARD,Whisper Wraith Card
+WHISPER_WRAITH_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Whisper Wraith.
+
+It comes from First Hunt boosters."
+SIPHON_CARD,Siphon Card
+SIPHON_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Siphon.
+
+It comes from First Hunt boosters."
+UNMAKE_CARD,Unmake Card
+UNMAKE_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Unmake.
+
+It comes from First Hunt boosters."
+MIND_ROT_CARD,Mind Rot Card
+MIND_ROT_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Mind Rot.
+
+It comes from First Hunt boosters."
+SAPPING_CURSE_CARD,Sapping Curse Card
+SAPPING_CURSE_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Sapping Curse.
+
+It comes from First Hunt boosters and the Shadow starter deck."
+PLAY_DEAD_CARD,Play Dead Card
+PLAY_DEAD_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Play Dead.
+
+It comes from First Hunt boosters and the Shadow starter deck."
+DARK_OFFERING_CARD,Dark Offering Card
+DARK_OFFERING_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Dark Offering.
+
+It comes from First Hunt boosters and the Shadow starter deck."
+TAINTED_FANGS_CARD,Tainted Fangs Card
+TAINTED_FANGS_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Tainted Fangs.
+
+It comes from First Hunt boosters."
+FEARFUL_NIGHT_CARD,Fearful Night Card
+FEARFUL_NIGHT_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Fearful Night.
+
+It comes from First Hunt boosters."
+OPEN_GRAVES_CARD,Open Graves Card
+OPEN_GRAVES_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Open Graves.
+
+It comes from First Hunt boosters."
+CLOCKWORK_SCOUT_CARD,Clockwork Scout Card
+CLOCKWORK_SCOUT_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Clockwork Scout.
+
+It comes from First Hunt boosters."
+STRAW_DUMMY_CARD,Straw Dummy Card
+STRAW_DUMMY_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Straw Dummy.
+
+It comes from First Hunt boosters."
+TIN_SOLDIER_CARD,Tin Soldier Card
+TIN_SOLDIER_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Tin Soldier.
+
+It comes from First Hunt boosters."
+SCRAP_CRAWLER_CARD,Scrap Crawler Card
+SCRAP_CRAWLER_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Scrap Crawler.
+
+It comes from First Hunt boosters."
+STONE_SENTRY_CARD,Stone Sentry Card
+STONE_SENTRY_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Stone Sentry.
+
+It comes from First Hunt boosters."
+WANDERING_TRADER_CARD,Wandering Trader Card
+WANDERING_TRADER_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Wandering Trader.
+
+It comes from First Hunt boosters."
+SKY_SKIFF_CARD,Sky Skiff Card
+SKY_SKIFF_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Sky Skiff.
+
+It comes from First Hunt boosters."
+IRON_GOLEM_CARD,Iron Golem Card
+IRON_GOLEM_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Iron Golem.
+
+It comes from First Hunt boosters."
+MIRROR_GOLEM_CARD,Mirror Golem Card
+MIRROR_GOLEM_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Mirror Golem.
+
+It comes from First Hunt boosters."
+WAR_MACHINE_CARD,War Machine Card
+WAR_MACHINE_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: War Machine.
+
+It comes from First Hunt boosters."
+SIEGE_TOWER_CARD,Siege Tower Card
+SIEGE_TOWER_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Siege Tower.
+
+It comes from First Hunt boosters."
+ANCIENT_COLOSSUS_CARD,Ancient Colossus Card
+ANCIENT_COLOSSUS_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Ancient Colossus.
+
+It comes from First Hunt boosters."
+MANA_PRISM_CARD,Mana Prism Card
+MANA_PRISM_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Mana Prism.
+
+It comes from First Hunt boosters."
+WAYFINDERS_COMPASS_CARD,Wayfinder's Compass Card
+WAYFINDERS_COMPASS_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Wayfinder's Compass.
+
+It comes from First Hunt boosters."
+MILLWHEEL_CARD,Millwheel Card
+MILLWHEEL_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Millwheel.
+
+It comes from First Hunt boosters."
+HEALING_FONT_CARD,Healing Font Card
+HEALING_FONT_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Healing Font.
+
+It comes from First Hunt boosters."
+BULWARK_STANDARD_CARD,Bulwark Standard Card
+BULWARK_STANDARD_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Bulwark Standard.
+
+It comes from First Hunt boosters."
+BLASTING_CHARGE_CARD,Blasting Charge Card
+BLASTING_CHARGE_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Blasting Charge.
+
+It comes from First Hunt boosters."
+SCROLL_CASE_CARD,Scroll Case Card
+SCROLL_CASE_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Scroll Case.
+
+It comes from First Hunt boosters."
+HUNGRY_ENGINE_CARD,Hungry Engine Card
+HUNGRY_ENGINE_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Hungry Engine.
+
+It comes from First Hunt boosters."
+OLD_MAP_CARD,Old Map Card
+OLD_MAP_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Old Map.
+
+It comes from First Hunt boosters."
+CROSSBOW_VOLLEY_CARD,Crossbow Volley Card
+CROSSBOW_VOLLEY_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Crossbow Volley.
+
+It comes from First Hunt boosters."
+PATCH_UP_CARD,Patch Up Card
+PATCH_UP_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Patch Up.
+
+It comes from First Hunt boosters."
+ROCKFALL_CARD,Rockfall Card
+ROCKFALL_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Rockfall.
+
+It comes from First Hunt boosters."

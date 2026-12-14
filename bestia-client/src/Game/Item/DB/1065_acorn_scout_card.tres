@@ -4,8 +4,10 @@
 
 [resource]
 script = ExtResource("1_script")
-item_id = 951
-name_key = "FIRST_HUNT_STARTER_DECK"
-description_key = "FIRST_HUNT_STARTER_DECK_DESC"
-weight = 20
+item_id = 1065
+name_key = "ACORN_SCOUT_CARD"
+description_key = "ACORN_SCOUT_CARD_DESC"
+weight = 1
 type = 2
+card_rules_id = 141
+card_rarity = "COMMON"

@@ -16047,13 +16047,13 @@ items:
       It cannot be opened yet.
 
   - id: 951
-    item-db-name: first_hunt_starter_deck
+    item-db-name: first_hunt_fire_starter
     base-level: 1
     weight: 20
     type: ETC
     material: PAPER
     description: |
-      A sealed starter deck of the "First Hunt" Bestiarium set. It holds a fixed deck, ready to play.
+      A sealed Fire starter deck of the "First Hunt" Bestiarium set, ready to play: 24 Ember Vent and two copies each of 18 Fire cards.
 
       It cannot be opened yet.
 
@@ -16121,3 +16121,3800 @@ items:
       A deep tart of eggs and yak butter in a grain crust. One slice keeps a hunter going until dusk.
 
       Satisfied for 20 min: +20% stamina regeneration, +4 VIT, +5% healing received.
+
+  # --- First Hunt starter decks ---------------------------------------------------------------------------
+  # One per element; 951 is the Fire starter.
+  - id: 957
+    item-db-name: first_hunt_water_starter
+    base-level: 1
+    weight: 20
+    type: ETC
+    material: PAPER
+    description: |
+      A sealed Water starter deck of the "First Hunt" Bestiarium set, ready to play: 24 Tide Pool and two copies each of 18 Water cards.
+
+      It cannot be opened yet.
+
+  - id: 958
+    item-db-name: first_hunt_earth_starter
+    base-level: 1
+    weight: 20
+    type: ETC
+    material: PAPER
+    description: |
+      A sealed Earth starter deck of the "First Hunt" Bestiarium set, ready to play: 24 Old Grove and two copies each of 18 Earth cards.
+
+      It cannot be opened yet.
+
+  - id: 959
+    item-db-name: first_hunt_wind_starter
+    base-level: 1
+    weight: 20
+    type: ETC
+    material: PAPER
+    description: |
+      A sealed Wind starter deck of the "First Hunt" Bestiarium set, ready to play: 24 Gale Ridge and two copies each of 18 Wind cards.
+
+      It cannot be opened yet.
+
+  - id: 960
+    item-db-name: first_hunt_holy_starter
+    base-level: 1
+    weight: 20
+    type: ETC
+    material: PAPER
+    description: |
+      A sealed Holy starter deck of the "First Hunt" Bestiarium set, ready to play: 24 Sun Shrine and two copies each of 18 Holy cards.
+
+      It cannot be opened yet.
+
+  - id: 961
+    item-db-name: first_hunt_shadow_starter
+    base-level: 1
+    weight: 20
+    type: ETC
+    material: PAPER
+    description: |
+      A sealed Shadow starter deck of the "First Hunt" Bestiarium set, ready to play: 24 Dusk Hollow and two copies each of 18 Shadow cards.
+
+      It cannot be opened yet.
+
+  # --- First Hunt booster cards ----------------------------------------------------------------------------
+  # Every First Hunt card that is not a species card, by its rules id. Only boosters and starter decks hold them.
+  - id: 962
+    item-db-name: ember_vent_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 1
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Ember Vent.
+
+      It comes from First Hunt boosters and the Fire starter deck.
+
+  - id: 963
+    item-db-name: tide_pool_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 2
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Tide Pool.
+
+      It comes from First Hunt boosters and the Water starter deck.
+
+  - id: 964
+    item-db-name: old_grove_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 3
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Old Grove.
+
+      It comes from First Hunt boosters and the Earth starter deck.
+
+  - id: 965
+    item-db-name: gale_ridge_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 4
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Gale Ridge.
+
+      It comes from First Hunt boosters and the Wind starter deck.
+
+  - id: 966
+    item-db-name: sun_shrine_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 5
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Sun Shrine.
+
+      It comes from First Hunt boosters and the Holy starter deck.
+
+  - id: 967
+    item-db-name: dusk_hollow_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 6
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Dusk Hollow.
+
+      It comes from First Hunt boosters and the Shadow starter deck.
+
+  - id: 968
+    item-db-name: cinder_bolt_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 14
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Cinder Bolt.
+
+      It comes from First Hunt boosters and the Fire starter deck.
+
+  - id: 969
+    item-db-name: eruption_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 15
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Eruption.
+
+      It comes from First Hunt boosters.
+
+  - id: 970
+    item-db-name: still_water_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 23
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Still Water.
+
+      It comes from First Hunt boosters.
+
+  - id: 971
+    item-db-name: tide_reading_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 24
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Tide Reading.
+
+      It comes from First Hunt boosters and the Water starter deck.
+
+  - id: 972
+    item-db-name: frost_grip_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 25
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Frost Grip.
+
+      It comes from First Hunt boosters and the Water starter deck.
+
+  - id: 973
+    item-db-name: rootsurge_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 34
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Rootsurge.
+
+      It comes from First Hunt boosters and the Earth starter deck.
+
+  - id: 974
+    item-db-name: storm_heron_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 40
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Storm Heron.
+
+      It comes from First Hunt boosters and the Wind starter deck.
+
+  - id: 975
+    item-db-name: sudden_gust_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 42
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Sudden Gust.
+
+      It comes from First Hunt boosters and the Wind starter deck.
+
+  - id: 976
+    item-db-name: tailwind_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 43
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Tailwind.
+
+      It comes from First Hunt boosters and the Wind starter deck.
+
+  - id: 977
+    item-db-name: silver_hart_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 45
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Silver Hart.
+
+      It comes from First Hunt boosters and the Holy starter deck.
+
+  - id: 978
+    item-db-name: morning_prayer_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 49
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Morning Prayer.
+
+      It comes from First Hunt boosters and the Holy starter deck.
+
+  - id: 979
+    item-db-name: shielding_light_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 50
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Shielding Light.
+
+      It comes from First Hunt boosters and the Holy starter deck.
+
+  - id: 980
+    item-db-name: sunlance_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 51
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Sunlance.
+
+      It comes from First Hunt boosters and the Holy starter deck.
+
+  - id: 981
+    item-db-name: snuff_out_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 56
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Snuff Out.
+
+      It comes from First Hunt boosters.
+
+  - id: 982
+    item-db-name: blood_tithe_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 57
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Blood Tithe.
+
+      It comes from First Hunt boosters and the Shadow starter deck.
+
+  - id: 983
+    item-db-name: wither_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 58
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Wither.
+
+      It comes from First Hunt boosters and the Shadow starter deck.
+
+  - id: 984
+    item-db-name: dark_bargain_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 59
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Dark Bargain.
+
+      It comes from First Hunt boosters and the Shadow starter deck.
+
+  - id: 985
+    item-db-name: turning_season_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 60
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Turning Season.
+
+      It comes from First Hunt boosters and the Earth starter deck.
+
+  - id: 986
+    item-db-name: hunters_horn_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 61
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Hunter's Horn.
+
+      It comes from First Hunt boosters.
+
+  - id: 987
+    item-db-name: whetstone_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 62
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Whetstone.
+
+      It comes from First Hunt boosters.
+
+  - id: 988
+    item-db-name: ember_idol_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 63
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Ember Idol.
+
+      It comes from First Hunt boosters.
+
+  - id: 989
+    item-db-name: shatter_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 64
+    card-rarity: RARE
+    description: |
+      A Bestiarium card of the "First Hunt" set: Shatter.
+
+      It comes from First Hunt boosters.
+
+  - id: 990
+    item-db-name: tidewatch_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 65
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Tidewatch.
+
+      It comes from First Hunt boosters.
+
+  - id: 991
+    item-db-name: deep_roots_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 66
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Deep Roots.
+
+      It comes from First Hunt boosters and the Earth starter deck.
+
+  - id: 992
+    item-db-name: kindled_fury_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 67
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Kindled Fury.
+
+      It comes from First Hunt boosters and the Fire starter deck.
+
+  - id: 993
+    item-db-name: high_winds_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 68
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: High Winds.
+
+      It comes from First Hunt boosters.
+
+  - id: 994
+    item-db-name: sacred_ground_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 69
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Sacred Ground.
+
+      It comes from First Hunt boosters and the Holy starter deck.
+
+  - id: 995
+    item-db-name: creeping_dread_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 70
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Creeping Dread.
+
+      It comes from First Hunt boosters.
+
+  - id: 996
+    item-db-name: emberspitter_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 71
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Emberspitter.
+
+      It comes from First Hunt boosters and the Fire starter deck.
+
+  - id: 997
+    item-db-name: springkeeper_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 72
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Springkeeper.
+
+      It comes from First Hunt boosters and the Water starter deck.
+
+  - id: 998
+    item-db-name: shrine_tender_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 73
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Shrine Tender.
+
+      It comes from First Hunt boosters and the Holy starter deck.
+
+  - id: 999
+    item-db-name: ashling_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 74
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Ashling.
+
+      It comes from First Hunt boosters and the Fire starter deck.
+
+  - id: 1000
+    item-db-name: coalback_beetle_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 75
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Coalback Beetle.
+
+      It comes from First Hunt boosters and the Fire starter deck.
+
+  - id: 1001
+    item-db-name: blaze_hound_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 76
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Blaze Hound.
+
+      It comes from First Hunt boosters and the Fire starter deck.
+
+  - id: 1002
+    item-db-name: lava_hopper_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 77
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Lava Hopper.
+
+      It comes from First Hunt boosters and the Fire starter deck.
+
+  - id: 1003
+    item-db-name: scorch_lizard_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 78
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Scorch Lizard.
+
+      It comes from First Hunt boosters and the Fire starter deck.
+
+  - id: 1004
+    item-db-name: emberwing_bat_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 79
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Emberwing Bat.
+
+      It comes from First Hunt boosters and the Fire starter deck.
+
+  - id: 1005
+    item-db-name: furnace_golem_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 80
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Furnace Golem.
+
+      It comes from First Hunt boosters and the Fire starter deck.
+
+  - id: 1006
+    item-db-name: kiln_guardian_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 81
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Kiln Guardian.
+
+      It comes from First Hunt boosters and the Fire starter deck.
+
+  - id: 1007
+    item-db-name: flarecat_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 82
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Flarecat.
+
+      It comes from First Hunt boosters and the Fire starter deck.
+
+  - id: 1008
+    item-db-name: pyre_jackal_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 83
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Pyre Jackal.
+
+      It comes from First Hunt boosters and the Fire starter deck.
+
+  - id: 1009
+    item-db-name: cinder_wolf_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 84
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Cinder Wolf.
+
+      It comes from First Hunt boosters.
+
+  - id: 1010
+    item-db-name: slag_brute_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 85
+    card-rarity: RARE
+    description: |
+      A Bestiarium card of the "First Hunt" set: Slag Brute.
+
+      It comes from First Hunt boosters.
+
+  - id: 1011
+    item-db-name: molten_ram_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 86
+    card-rarity: RARE
+    description: |
+      A Bestiarium card of the "First Hunt" set: Molten Ram.
+
+      It comes from First Hunt boosters.
+
+  - id: 1012
+    item-db-name: smoke_djinn_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 87
+    card-rarity: RARE
+    description: |
+      A Bestiarium card of the "First Hunt" set: Smoke Djinn.
+
+      It comes from First Hunt boosters.
+
+  - id: 1013
+    item-db-name: volcano_drake_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 88
+    card-rarity: RARE
+    description: |
+      A Bestiarium card of the "First Hunt" set: Volcano Drake.
+
+      It comes from First Hunt boosters.
+
+  - id: 1014
+    item-db-name: inferno_wurm_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 89
+    card-rarity: ULTRA_RARE
+    description: |
+      A Bestiarium card of the "First Hunt" set: Inferno Wurm.
+
+      It comes from First Hunt boosters.
+
+  - id: 1015
+    item-db-name: wildfire_spirit_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 90
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Wildfire Spirit.
+
+      It comes from First Hunt boosters.
+
+  - id: 1016
+    item-db-name: bonfire_dancer_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 91
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Bonfire Dancer.
+
+      It comes from First Hunt boosters.
+
+  - id: 1017
+    item-db-name: powder_imp_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 92
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Powder Imp.
+
+      It comes from First Hunt boosters and the Fire starter deck.
+
+  - id: 1018
+    item-db-name: fuse_beetle_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 93
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Fuse Beetle.
+
+      It comes from First Hunt boosters.
+
+  - id: 1019
+    item-db-name: flamecaller_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 94
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Flamecaller.
+
+      It comes from First Hunt boosters.
+
+  - id: 1020
+    item-db-name: hearth_sprite_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 95
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Hearth Sprite.
+
+      It comes from First Hunt boosters.
+
+  - id: 1021
+    item-db-name: phoenix_chick_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 96
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Phoenix Chick.
+
+      It comes from First Hunt boosters.
+
+  - id: 1022
+    item-db-name: obsidian_colossus_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 97
+    card-rarity: ULTRA_RARE
+    description: |
+      A Bestiarium card of the "First Hunt" set: Obsidian Colossus.
+
+      It comes from First Hunt boosters.
+
+  - id: 1023
+    item-db-name: stray_spark_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 98
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Stray Spark.
+
+      It comes from First Hunt boosters and the Fire starter deck.
+
+  - id: 1024
+    item-db-name: flame_lash_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 99
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Flame Lash.
+
+      It comes from First Hunt boosters and the Fire starter deck.
+
+  - id: 1025
+    item-db-name: rain_of_cinders_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 100
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Rain of Cinders.
+
+      It comes from First Hunt boosters.
+
+  - id: 1026
+    item-db-name: meteor_shower_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 101
+    card-rarity: RARE
+    description: |
+      A Bestiarium card of the "First Hunt" set: Meteor Shower.
+
+      It comes from First Hunt boosters.
+
+  - id: 1027
+    item-db-name: battle_fury_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 102
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Battle Fury.
+
+      It comes from First Hunt boosters and the Fire starter deck.
+
+  - id: 1028
+    item-db-name: melt_down_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 103
+    card-rarity: RARE
+    description: |
+      A Bestiarium card of the "First Hunt" set: Melt Down.
+
+      It comes from First Hunt boosters.
+
+  - id: 1029
+    item-db-name: stoke_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 104
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Stoke.
+
+      It comes from First Hunt boosters and the Fire starter deck.
+
+  - id: 1030
+    item-db-name: searing_brand_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 105
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Searing Brand.
+
+      It comes from First Hunt boosters.
+
+  - id: 1031
+    item-db-name: stampede_fire_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 106
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Stampede Fire.
+
+      It comes from First Hunt boosters.
+
+  - id: 1032
+    item-db-name: burning_ground_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 107
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Burning Ground.
+
+      It comes from First Hunt boosters.
+
+  - id: 1033
+    item-db-name: minnow_swarm_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 108
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Minnow Swarm.
+
+      It comes from First Hunt boosters and the Water starter deck.
+
+  - id: 1034
+    item-db-name: mud_skipper_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 109
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Mud Skipper.
+
+      It comes from First Hunt boosters and the Water starter deck.
+
+  - id: 1035
+    item-db-name: tide_crab_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 110
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Tide Crab.
+
+      It comes from First Hunt boosters and the Water starter deck.
+
+  - id: 1036
+    item-db-name: mist_sprite_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 111
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Mist Sprite.
+
+      It comes from First Hunt boosters and the Water starter deck.
+
+  - id: 1037
+    item-db-name: pearl_diver_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 112
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Pearl Diver.
+
+      It comes from First Hunt boosters and the Water starter deck.
+
+  - id: 1038
+    item-db-name: river_otter_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 113
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: River Otter.
+
+      It comes from First Hunt boosters and the Water starter deck.
+
+  - id: 1039
+    item-db-name: reef_eel_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 114
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Reef Eel.
+
+      It comes from First Hunt boosters and the Water starter deck.
+
+  - id: 1040
+    item-db-name: coral_sentinel_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 115
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Coral Sentinel.
+
+      It comes from First Hunt boosters.
+
+  - id: 1041
+    item-db-name: glacier_tortoise_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 117
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Glacier Tortoise.
+
+      It comes from First Hunt boosters and the Water starter deck.
+
+  - id: 1042
+    item-db-name: fog_stalker_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 118
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Fog Stalker.
+
+      It comes from First Hunt boosters.
+
+  - id: 1043
+    item-db-name: kelp_lurker_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 119
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Kelp Lurker.
+
+      It comes from First Hunt boosters and the Water starter deck.
+
+  - id: 1044
+    item-db-name: drowned_sailor_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 120
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Drowned Sailor.
+
+      It comes from First Hunt boosters.
+
+  - id: 1045
+    item-db-name: archive_octopus_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 121
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Archive Octopus.
+
+      It comes from First Hunt boosters and the Water starter deck.
+
+  - id: 1046
+    item-db-name: whirlpool_spirit_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 122
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Whirlpool Spirit.
+
+      It comes from First Hunt boosters.
+
+  - id: 1047
+    item-db-name: tidecaller_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 123
+    card-rarity: RARE
+    description: |
+      A Bestiarium card of the "First Hunt" set: Tidecaller.
+
+      It comes from First Hunt boosters.
+
+  - id: 1048
+    item-db-name: spring_nymph_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 124
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Spring Nymph.
+
+      It comes from First Hunt boosters.
+
+  - id: 1049
+    item-db-name: thawing_giant_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 125
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Thawing Giant.
+
+      It comes from First Hunt boosters and the Water starter deck.
+
+  - id: 1050
+    item-db-name: abyssal_kraken_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 126
+    card-rarity: ULTRA_RARE
+    description: |
+      A Bestiarium card of the "First Hunt" set: Abyssal Kraken.
+
+      It comes from First Hunt boosters.
+
+  - id: 1051
+    item-db-name: storm_whale_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 127
+    card-rarity: RARE
+    description: |
+      A Bestiarium card of the "First Hunt" set: Storm Whale.
+
+      It comes from First Hunt boosters.
+
+  - id: 1052
+    item-db-name: mirror_carp_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 128
+    card-rarity: RARE
+    description: |
+      A Bestiarium card of the "First Hunt" set: Mirror Carp.
+
+      It comes from First Hunt boosters.
+
+  - id: 1053
+    item-db-name: silt_elemental_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 129
+    card-rarity: RARE
+    description: |
+      A Bestiarium card of the "First Hunt" set: Silt Elemental.
+
+      It comes from First Hunt boosters.
+
+  - id: 1054
+    item-db-name: counterwave_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 130
+    card-rarity: RARE
+    description: |
+      A Bestiarium card of the "First Hunt" set: Counterwave.
+
+      It comes from First Hunt boosters.
+
+  - id: 1055
+    item-db-name: deep_insight_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 131
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Deep Insight.
+
+      It comes from First Hunt boosters.
+
+  - id: 1056
+    item-db-name: omen_of_tides_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 132
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Omen of Tides.
+
+      It comes from First Hunt boosters and the Water starter deck.
+
+  - id: 1057
+    item-db-name: ponder_the_deep_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 133
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Ponder the Deep.
+
+      It comes from First Hunt boosters and the Water starter deck.
+
+  - id: 1058
+    item-db-name: wearing_tide_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 134
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Wearing Tide.
+
+      It comes from First Hunt boosters and the Water starter deck.
+
+  - id: 1059
+    item-db-name: undertow_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 135
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Undertow.
+
+      It comes from First Hunt boosters.
+
+  - id: 1060
+    item-db-name: pulled_under_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 136
+    card-rarity: ULTRA_RARE
+    description: |
+      A Bestiarium card of the "First Hunt" set: Pulled Under.
+
+      It comes from First Hunt boosters.
+
+  - id: 1061
+    item-db-name: numbing_cold_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 137
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Numbing Cold.
+
+      It comes from First Hunt boosters and the Water starter deck.
+
+  - id: 1062
+    item-db-name: rising_tide_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 138
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Rising Tide.
+
+      It comes from First Hunt boosters.
+
+  - id: 1063
+    item-db-name: mind_fog_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 139
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Mind Fog.
+
+      It comes from First Hunt boosters.
+
+  - id: 1064
+    item-db-name: winters_hold_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 140
+    card-rarity: RARE
+    description: |
+      A Bestiarium card of the "First Hunt" set: Winter's Hold.
+
+      It comes from First Hunt boosters.
+
+  - id: 1065
+    item-db-name: acorn_scout_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 141
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Acorn Scout.
+
+      It comes from First Hunt boosters and the Earth starter deck.
+
+  - id: 1066
+    item-db-name: thornling_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 142
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Thornling.
+
+      It comes from First Hunt boosters and the Earth starter deck.
+
+  - id: 1067
+    item-db-name: moss_toad_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 143
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Moss Toad.
+
+      It comes from First Hunt boosters and the Earth starter deck.
+
+  - id: 1068
+    item-db-name: root_weaver_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 144
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Root Weaver.
+
+      It comes from First Hunt boosters and the Earth starter deck.
+
+  - id: 1069
+    item-db-name: web_spinner_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 145
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Web Spinner.
+
+      It comes from First Hunt boosters and the Earth starter deck.
+
+  - id: 1070
+    item-db-name: bramble_boar_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 146
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Bramble Boar.
+
+      It comes from First Hunt boosters and the Earth starter deck.
+
+  - id: 1071
+    item-db-name: timber_wolf_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 147
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Timber Wolf.
+
+      It comes from First Hunt boosters and the Earth starter deck.
+
+  - id: 1072
+    item-db-name: alpha_wolf_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 148
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Alpha Wolf.
+
+      It comes from First Hunt boosters and the Earth starter deck.
+
+  - id: 1073
+    item-db-name: stonehide_rhino_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 149
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Stonehide Rhino.
+
+      It comes from First Hunt boosters and the Earth starter deck.
+
+  - id: 1074
+    item-db-name: elder_treant_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 150
+    card-rarity: RARE
+    description: |
+      A Bestiarium card of the "First Hunt" set: Elder Treant.
+
+      It comes from First Hunt boosters.
+
+  - id: 1075
+    item-db-name: grove_troll_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 151
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Grove Troll.
+
+      It comes from First Hunt boosters and the Earth starter deck.
+
+  - id: 1076
+    item-db-name: cave_bear_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 152
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Cave Bear.
+
+      It comes from First Hunt boosters.
+
+  - id: 1077
+    item-db-name: burrowing_mole_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 153
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Burrowing Mole.
+
+      It comes from First Hunt boosters and the Earth starter deck.
+
+  - id: 1078
+    item-db-name: canopy_prowler_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 154
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Canopy Prowler.
+
+      It comes from First Hunt boosters.
+
+  - id: 1079
+    item-db-name: ironbark_guardian_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 155
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Ironbark Guardian.
+
+      It comes from First Hunt boosters.
+
+  - id: 1080
+    item-db-name: lichen_elk_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 156
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Lichen Elk.
+
+      It comes from First Hunt boosters.
+
+  - id: 1081
+    item-db-name: seedbearer_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 157
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Seedbearer.
+
+      It comes from First Hunt boosters and the Earth starter deck.
+
+  - id: 1082
+    item-db-name: quake_mammoth_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 158
+    card-rarity: RARE
+    description: |
+      A Bestiarium card of the "First Hunt" set: Quake Mammoth.
+
+      It comes from First Hunt boosters.
+
+  - id: 1083
+    item-db-name: world_serpent_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 159
+    card-rarity: ULTRA_RARE
+    description: |
+      A Bestiarium card of the "First Hunt" set: World Serpent.
+
+      It comes from First Hunt boosters.
+
+  - id: 1084
+    item-db-name: sporeback_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 160
+    card-rarity: RARE
+    description: |
+      A Bestiarium card of the "First Hunt" set: Sporeback.
+
+      It comes from First Hunt boosters.
+
+  - id: 1085
+    item-db-name: hungering_hydra_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 161
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Hungering Hydra.
+
+      It comes from First Hunt boosters.
+
+  - id: 1086
+    item-db-name: granite_golem_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 162
+    card-rarity: ULTRA_RARE
+    description: |
+      A Bestiarium card of the "First Hunt" set: Granite Golem.
+
+      It comes from First Hunt boosters.
+
+  - id: 1087
+    item-db-name: herd_leader_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 163
+    card-rarity: RARE
+    description: |
+      A Bestiarium card of the "First Hunt" set: Herd Leader.
+
+      It comes from First Hunt boosters.
+
+  - id: 1088
+    item-db-name: sapling_shepherd_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 164
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Sapling Shepherd.
+
+      It comes from First Hunt boosters.
+
+  - id: 1089
+    item-db-name: second_skin_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 165
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Second Skin.
+
+      It comes from First Hunt boosters and the Earth starter deck.
+
+  - id: 1090
+    item-db-name: overgrowth_surge_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 166
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Overgrowth Surge.
+
+      It comes from First Hunt boosters and the Earth starter deck.
+
+  - id: 1091
+    item-db-name: wild_harvest_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 167
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Wild Harvest.
+
+      It comes from First Hunt boosters.
+
+  - id: 1092
+    item-db-name: avalanche_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 168
+    card-rarity: RARE
+    description: |
+      A Bestiarium card of the "First Hunt" set: Avalanche.
+
+      It comes from First Hunt boosters.
+
+  - id: 1093
+    item-db-name: snare_roots_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 169
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Snare Roots.
+
+      It comes from First Hunt boosters and the Earth starter deck.
+
+  - id: 1094
+    item-db-name: mauling_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 170
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Mauling.
+
+      It comes from First Hunt boosters.
+
+  - id: 1095
+    item-db-name: thick_hides_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 171
+    card-rarity: RARE
+    description: |
+      A Bestiarium card of the "First Hunt" set: Thick Hides.
+
+      It comes from First Hunt boosters.
+
+  - id: 1096
+    item-db-name: tangled_canopy_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 172
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Tangled Canopy.
+
+      It comes from First Hunt boosters.
+
+  - id: 1097
+    item-db-name: pack_instinct_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 173
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Pack Instinct.
+
+      It comes from First Hunt boosters.
+
+  - id: 1098
+    item-db-name: fertile_soil_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 174
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Fertile Soil.
+
+      It comes from First Hunt boosters.
+
+  - id: 1099
+    item-db-name: dust_mote_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 175
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Dust Mote.
+
+      It comes from First Hunt boosters and the Wind starter deck.
+
+  - id: 1100
+    item-db-name: kite_lizard_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 176
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Kite Lizard.
+
+      It comes from First Hunt boosters and the Wind starter deck.
+
+  - id: 1101
+    item-db-name: sparrow_flock_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 177
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Sparrow Flock.
+
+      It comes from First Hunt boosters and the Wind starter deck.
+
+  - id: 1102
+    item-db-name: cliff_goat_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 178
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Cliff Goat.
+
+      It comes from First Hunt boosters and the Wind starter deck.
+
+  - id: 1103
+    item-db-name: gale_fox_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 179
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Gale Fox.
+
+      It comes from First Hunt boosters and the Wind starter deck.
+
+  - id: 1104
+    item-db-name: cloud_ray_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 180
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Cloud Ray.
+
+      It comes from First Hunt boosters and the Wind starter deck.
+
+  - id: 1105
+    item-db-name: zephyr_hawk_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 181
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Zephyr Hawk.
+
+      It comes from First Hunt boosters and the Wind starter deck.
+
+  - id: 1106
+    item-db-name: thunder_ram_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 182
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Thunder Ram.
+
+      It comes from First Hunt boosters and the Wind starter deck.
+
+  - id: 1107
+    item-db-name: sky_whale_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 183
+    card-rarity: RARE
+    description: |
+      A Bestiarium card of the "First Hunt" set: Sky Whale.
+
+      It comes from First Hunt boosters.
+
+  - id: 1108
+    item-db-name: tempest_dragon_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 184
+    card-rarity: ULTRA_RARE
+    description: |
+      A Bestiarium card of the "First Hunt" set: Tempest Dragon.
+
+      It comes from First Hunt boosters.
+
+  - id: 1109
+    item-db-name: wind_dancer_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 185
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Wind Dancer.
+
+      It comes from First Hunt boosters and the Wind starter deck.
+
+  - id: 1110
+    item-db-name: squall_owl_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 186
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Squall Owl.
+
+      It comes from First Hunt boosters.
+
+  - id: 1111
+    item-db-name: echo_bat_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 187
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Echo Bat.
+
+      It comes from First Hunt boosters and the Wind starter deck.
+
+  - id: 1112
+    item-db-name: weather_seer_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 188
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Weather Seer.
+
+      It comes from First Hunt boosters and the Wind starter deck.
+
+  - id: 1113
+    item-db-name: stormcrow_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 189
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Stormcrow.
+
+      It comes from First Hunt boosters.
+
+  - id: 1114
+    item-db-name: spark_mantis_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 190
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Spark Mantis.
+
+      It comes from First Hunt boosters.
+
+  - id: 1115
+    item-db-name: peak_griffin_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 191
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Peak Griffin.
+
+      It comes from First Hunt boosters.
+
+  - id: 1116
+    item-db-name: nimbus_guardian_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 192
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Nimbus Guardian.
+
+      It comes from First Hunt boosters.
+
+  - id: 1117
+    item-db-name: windrider_nomad_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 193
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Windrider Nomad.
+
+      It comes from First Hunt boosters.
+
+  - id: 1118
+    item-db-name: jetstream_swift_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 194
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Jetstream Swift.
+
+      It comes from First Hunt boosters.
+
+  - id: 1119
+    item-db-name: dune_runner_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 195
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Dune Runner.
+
+      It comes from First Hunt boosters.
+
+  - id: 1120
+    item-db-name: hurricane_elemental_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 196
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Hurricane Elemental.
+
+      It comes from First Hunt boosters.
+
+  - id: 1121
+    item-db-name: aether_moth_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 197
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Aether Moth.
+
+      It comes from First Hunt boosters.
+
+  - id: 1122
+    item-db-name: thunderbird_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 198
+    card-rarity: RARE
+    description: |
+      A Bestiarium card of the "First Hunt" set: Thunderbird.
+
+      It comes from First Hunt boosters.
+
+  - id: 1123
+    item-db-name: mistral_stag_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 199
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Mistral Stag.
+
+      It comes from First Hunt boosters.
+
+  - id: 1124
+    item-db-name: sandstorm_djinn_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 200
+    card-rarity: RARE
+    description: |
+      A Bestiarium card of the "First Hunt" set: Sandstorm Djinn.
+
+      It comes from First Hunt boosters.
+
+  - id: 1125
+    item-db-name: thunderclap_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 201
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Thunderclap.
+
+      It comes from First Hunt boosters and the Wind starter deck.
+
+  - id: 1126
+    item-db-name: scattering_gale_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 202
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Scattering Gale.
+
+      It comes from First Hunt boosters.
+
+  - id: 1127
+    item-db-name: read_the_winds_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 203
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Read the Winds.
+
+      It comes from First Hunt boosters and the Wind starter deck.
+
+  - id: 1128
+    item-db-name: whirlwind_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 204
+    card-rarity: RARE
+    description: |
+      A Bestiarium card of the "First Hunt" set: Whirlwind.
+
+      It comes from First Hunt boosters.
+
+  - id: 1129
+    item-db-name: swept_away_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 205
+    card-rarity: RARE
+    description: |
+      A Bestiarium card of the "First Hunt" set: Swept Away.
+
+      It comes from First Hunt boosters.
+
+  - id: 1130
+    item-db-name: storm_front_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 206
+    card-rarity: RARE
+    description: |
+      A Bestiarium card of the "First Hunt" set: Storm Front.
+
+      It comes from First Hunt boosters.
+
+  - id: 1131
+    item-db-name: cyclone_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 207
+    card-rarity: ULTRA_RARE
+    description: |
+      A Bestiarium card of the "First Hunt" set: Cyclone.
+
+      It comes from First Hunt boosters.
+
+  - id: 1132
+    item-db-name: eye_of_the_storm_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 208
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Eye of the Storm.
+
+      It comes from First Hunt boosters and the Wind starter deck.
+
+  - id: 1133
+    item-db-name: sky_lanterns_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 209
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Sky Lanterns.
+
+      It comes from First Hunt boosters and the Wind starter deck.
+
+  - id: 1134
+    item-db-name: candle_mouse_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 210
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Candle Mouse.
+
+      It comes from First Hunt boosters and the Holy starter deck.
+
+  - id: 1135
+    item-db-name: dawn_lark_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 211
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Dawn Lark.
+
+      It comes from First Hunt boosters and the Holy starter deck.
+
+  - id: 1136
+    item-db-name: chapel_hound_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 212
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Chapel Hound.
+
+      It comes from First Hunt boosters and the Holy starter deck.
+
+  - id: 1137
+    item-db-name: lantern_bearer_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 213
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Lantern Bearer.
+
+      It comes from First Hunt boosters and the Holy starter deck.
+
+  - id: 1138
+    item-db-name: oathbound_squire_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 214
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Oathbound Squire.
+
+      It comes from First Hunt boosters and the Holy starter deck.
+
+  - id: 1139
+    item-db-name: white_stag_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 215
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: White Stag.
+
+      It comes from First Hunt boosters and the Holy starter deck.
+
+  - id: 1140
+    item-db-name: temple_lion_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 216
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Temple Lion.
+
+      It comes from First Hunt boosters and the Holy starter deck.
+
+  - id: 1141
+    item-db-name: radiant_pegasus_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 217
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Radiant Pegasus.
+
+      It comes from First Hunt boosters.
+
+  - id: 1142
+    item-db-name: shield_maiden_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 218
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Shield Maiden.
+
+      It comes from First Hunt boosters and the Holy starter deck.
+
+  - id: 1143
+    item-db-name: sun_priest_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 219
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Sun Priest.
+
+      It comes from First Hunt boosters.
+
+  - id: 1144
+    item-db-name: mercy_angel_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 220
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Mercy Angel.
+
+      It comes from First Hunt boosters and the Holy starter deck.
+
+  - id: 1145
+    item-db-name: stone_saint_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 221
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Stone Saint.
+
+      It comes from First Hunt boosters.
+
+  - id: 1146
+    item-db-name: blessed_unicorn_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 222
+    card-rarity: RARE
+    description: |
+      A Bestiarium card of the "First Hunt" set: Blessed Unicorn.
+
+      It comes from First Hunt boosters.
+
+  - id: 1147
+    item-db-name: dawnblade_knight_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 223
+    card-rarity: RARE
+    description: |
+      A Bestiarium card of the "First Hunt" set: Dawnblade Knight.
+
+      It comes from First Hunt boosters.
+
+  - id: 1148
+    item-db-name: reliquary_guard_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 224
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Reliquary Guard.
+
+      It comes from First Hunt boosters.
+
+  - id: 1149
+    item-db-name: pilgrim_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 225
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Pilgrim.
+
+      It comes from First Hunt boosters and the Holy starter deck.
+
+  - id: 1150
+    item-db-name: halo_wisp_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 226
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Halo Wisp.
+
+      It comes from First Hunt boosters.
+
+  - id: 1151
+    item-db-name: archon_of_dawn_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 227
+    card-rarity: ULTRA_RARE
+    description: |
+      A Bestiarium card of the "First Hunt" set: Archon of Dawn.
+
+      It comes from First Hunt boosters.
+
+  - id: 1152
+    item-db-name: seraph_of_judgment_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 228
+    card-rarity: ULTRA_RARE
+    description: |
+      A Bestiarium card of the "First Hunt" set: Seraph of Judgment.
+
+      It comes from First Hunt boosters.
+
+  - id: 1153
+    item-db-name: eternal_sentinel_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 229
+    card-rarity: RARE
+    description: |
+      A Bestiarium card of the "First Hunt" set: Eternal Sentinel.
+
+      It comes from First Hunt boosters.
+
+  - id: 1154
+    item-db-name: martyr_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 230
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Martyr.
+
+      It comes from First Hunt boosters.
+
+  - id: 1155
+    item-db-name: guardian_spirit_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 231
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Guardian Spirit.
+
+      It comes from First Hunt boosters.
+
+  - id: 1156
+    item-db-name: sunscale_wyrm_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 232
+    card-rarity: RARE
+    description: |
+      A Bestiarium card of the "First Hunt" set: Sunscale Wyrm.
+
+      It comes from First Hunt boosters.
+
+  - id: 1157
+    item-db-name: choir_of_three_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 233
+    card-rarity: RARE
+    description: |
+      A Bestiarium card of the "First Hunt" set: Choir of Three.
+
+      It comes from First Hunt boosters.
+
+  - id: 1158
+    item-db-name: final_rest_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 234
+    card-rarity: RARE
+    description: |
+      A Bestiarium card of the "First Hunt" set: Final Rest.
+
+      It comes from First Hunt boosters.
+
+  - id: 1159
+    item-db-name: guardians_vow_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 235
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Guardian's Vow.
+
+      It comes from First Hunt boosters.
+
+  - id: 1160
+    item-db-name: rite_of_renewal_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 236
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Rite of Renewal.
+
+      It comes from First Hunt boosters.
+
+  - id: 1161
+    item-db-name: cleansing_light_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 237
+    card-rarity: RARE
+    description: |
+      A Bestiarium card of the "First Hunt" set: Cleansing Light.
+
+      It comes from First Hunt boosters.
+
+  - id: 1162
+    item-db-name: judgment_ray_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 238
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Judgment Ray.
+
+      It comes from First Hunt boosters.
+
+  - id: 1163
+    item-db-name: stand_firm_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 239
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Stand Firm.
+
+      It comes from First Hunt boosters and the Holy starter deck.
+
+  - id: 1164
+    item-db-name: dawn_chorus_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 240
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Dawn Chorus.
+
+      It comes from First Hunt boosters.
+
+  - id: 1165
+    item-db-name: blinding_light_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 241
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Blinding Light.
+
+      It comes from First Hunt boosters and the Holy starter deck.
+
+  - id: 1166
+    item-db-name: aura_of_mercy_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 242
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Aura of Mercy.
+
+      It comes from First Hunt boosters.
+
+  - id: 1167
+    item-db-name: light_eternal_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 243
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Light Eternal.
+
+      It comes from First Hunt boosters.
+
+  - id: 1168
+    item-db-name: tithe_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 244
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Tithe.
+
+      It comes from First Hunt boosters.
+
+  - id: 1169
+    item-db-name: grave_rat_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 245
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Grave Rat.
+
+      It comes from First Hunt boosters and the Shadow starter deck.
+
+  - id: 1170
+    item-db-name: bog_viper_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 246
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Bog Viper.
+
+      It comes from First Hunt boosters and the Shadow starter deck.
+
+  - id: 1171
+    item-db-name: bloodfly_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 247
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Bloodfly.
+
+      It comes from First Hunt boosters and the Shadow starter deck.
+
+  - id: 1172
+    item-db-name: crypt_spider_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 248
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Crypt Spider.
+
+      It comes from First Hunt boosters and the Shadow starter deck.
+
+  - id: 1173
+    item-db-name: ghoul_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 249
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Ghoul.
+
+      It comes from First Hunt boosters and the Shadow starter deck.
+
+  - id: 1174
+    item-db-name: night_bat_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 250
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Night Bat.
+
+      It comes from First Hunt boosters and the Shadow starter deck.
+
+  - id: 1175
+    item-db-name: vampire_thrall_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 251
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Vampire Thrall.
+
+      It comes from First Hunt boosters and the Shadow starter deck.
+
+  - id: 1176
+    item-db-name: shade_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 252
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Shade.
+
+      It comes from First Hunt boosters.
+
+  - id: 1177
+    item-db-name: marsh_lurker_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 253
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Marsh Lurker.
+
+      It comes from First Hunt boosters and the Shadow starter deck.
+
+  - id: 1178
+    item-db-name: bone_hound_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 254
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Bone Hound.
+
+      It comes from First Hunt boosters and the Shadow starter deck.
+
+  - id: 1179
+    item-db-name: plague_bearer_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 255
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Plague Bearer.
+
+      It comes from First Hunt boosters and the Shadow starter deck.
+
+  - id: 1180
+    item-db-name: carrion_crow_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 256
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Carrion Crow.
+
+      It comes from First Hunt boosters.
+
+  - id: 1181
+    item-db-name: cultist_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 257
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Cultist.
+
+      It comes from First Hunt boosters and the Shadow starter deck.
+
+  - id: 1182
+    item-db-name: soul_collector_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 258
+    card-rarity: RARE
+    description: |
+      A Bestiarium card of the "First Hunt" set: Soul Collector.
+
+      It comes from First Hunt boosters.
+
+  - id: 1183
+    item-db-name: pit_demon_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 259
+    card-rarity: RARE
+    description: |
+      A Bestiarium card of the "First Hunt" set: Pit Demon.
+
+      It comes from First Hunt boosters.
+
+  - id: 1184
+    item-db-name: lord_of_dusk_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 260
+    card-rarity: ULTRA_RARE
+    description: |
+      A Bestiarium card of the "First Hunt" set: Lord of Dusk.
+
+      It comes from First Hunt boosters.
+
+  - id: 1185
+    item-db-name: nightmare_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 261
+    card-rarity: RARE
+    description: |
+      A Bestiarium card of the "First Hunt" set: Nightmare.
+
+      It comes from First Hunt boosters.
+
+  - id: 1186
+    item-db-name: wight_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 262
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Wight.
+
+      It comes from First Hunt boosters and the Shadow starter deck.
+
+  - id: 1187
+    item-db-name: abyss_horror_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 263
+    card-rarity: ULTRA_RARE
+    description: |
+      A Bestiarium card of the "First Hunt" set: Abyss Horror.
+
+      It comes from First Hunt boosters.
+
+  - id: 1188
+    item-db-name: skeleton_guard_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 264
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Skeleton Guard.
+
+      It comes from First Hunt boosters.
+
+  - id: 1189
+    item-db-name: mind_leech_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 265
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Mind Leech.
+
+      It comes from First Hunt boosters.
+
+  - id: 1190
+    item-db-name: assassin_moth_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 266
+    card-rarity: RARE
+    description: |
+      A Bestiarium card of the "First Hunt" set: Assassin Moth.
+
+      It comes from First Hunt boosters.
+
+  - id: 1191
+    item-db-name: tomb_sentinel_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 267
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Tomb Sentinel.
+
+      It comes from First Hunt boosters.
+
+  - id: 1192
+    item-db-name: bloodbound_brute_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 268
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Bloodbound Brute.
+
+      It comes from First Hunt boosters.
+
+  - id: 1193
+    item-db-name: dark_acolyte_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 269
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Dark Acolyte.
+
+      It comes from First Hunt boosters.
+
+  - id: 1194
+    item-db-name: deathless_knight_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 270
+    card-rarity: RARE
+    description: |
+      A Bestiarium card of the "First Hunt" set: Deathless Knight.
+
+      It comes from First Hunt boosters.
+
+  - id: 1195
+    item-db-name: whisper_wraith_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 271
+    card-rarity: RARE
+    description: |
+      A Bestiarium card of the "First Hunt" set: Whisper Wraith.
+
+      It comes from First Hunt boosters.
+
+  - id: 1196
+    item-db-name: siphon_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 272
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Siphon.
+
+      It comes from First Hunt boosters.
+
+  - id: 1197
+    item-db-name: unmake_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 273
+    card-rarity: RARE
+    description: |
+      A Bestiarium card of the "First Hunt" set: Unmake.
+
+      It comes from First Hunt boosters.
+
+  - id: 1198
+    item-db-name: mind_rot_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 274
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Mind Rot.
+
+      It comes from First Hunt boosters.
+
+  - id: 1199
+    item-db-name: sapping_curse_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 275
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Sapping Curse.
+
+      It comes from First Hunt boosters and the Shadow starter deck.
+
+  - id: 1200
+    item-db-name: play_dead_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 276
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Play Dead.
+
+      It comes from First Hunt boosters and the Shadow starter deck.
+
+  - id: 1201
+    item-db-name: dark_offering_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 277
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Dark Offering.
+
+      It comes from First Hunt boosters and the Shadow starter deck.
+
+  - id: 1202
+    item-db-name: tainted_fangs_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 278
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Tainted Fangs.
+
+      It comes from First Hunt boosters.
+
+  - id: 1203
+    item-db-name: fearful_night_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 279
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Fearful Night.
+
+      It comes from First Hunt boosters.
+
+  - id: 1204
+    item-db-name: open_graves_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 280
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Open Graves.
+
+      It comes from First Hunt boosters.
+
+  - id: 1205
+    item-db-name: clockwork_scout_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 281
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Clockwork Scout.
+
+      It comes from First Hunt boosters.
+
+  - id: 1206
+    item-db-name: straw_dummy_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 282
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Straw Dummy.
+
+      It comes from First Hunt boosters.
+
+  - id: 1207
+    item-db-name: tin_soldier_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 283
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Tin Soldier.
+
+      It comes from First Hunt boosters.
+
+  - id: 1208
+    item-db-name: scrap_crawler_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 284
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Scrap Crawler.
+
+      It comes from First Hunt boosters.
+
+  - id: 1209
+    item-db-name: stone_sentry_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 285
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Stone Sentry.
+
+      It comes from First Hunt boosters.
+
+  - id: 1210
+    item-db-name: wandering_trader_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 286
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Wandering Trader.
+
+      It comes from First Hunt boosters.
+
+  - id: 1211
+    item-db-name: sky_skiff_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 287
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Sky Skiff.
+
+      It comes from First Hunt boosters.
+
+  - id: 1212
+    item-db-name: iron_golem_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 288
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Iron Golem.
+
+      It comes from First Hunt boosters.
+
+  - id: 1213
+    item-db-name: mirror_golem_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 289
+    card-rarity: RARE
+    description: |
+      A Bestiarium card of the "First Hunt" set: Mirror Golem.
+
+      It comes from First Hunt boosters.
+
+  - id: 1214
+    item-db-name: war_machine_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 290
+    card-rarity: RARE
+    description: |
+      A Bestiarium card of the "First Hunt" set: War Machine.
+
+      It comes from First Hunt boosters.
+
+  - id: 1215
+    item-db-name: siege_tower_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 291
+    card-rarity: ULTRA_RARE
+    description: |
+      A Bestiarium card of the "First Hunt" set: Siege Tower.
+
+      It comes from First Hunt boosters.
+
+  - id: 1216
+    item-db-name: ancient_colossus_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 292
+    card-rarity: RARE
+    description: |
+      A Bestiarium card of the "First Hunt" set: Ancient Colossus.
+
+      It comes from First Hunt boosters.
+
+  - id: 1217
+    item-db-name: mana_prism_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 293
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Mana Prism.
+
+      It comes from First Hunt boosters.
+
+  - id: 1218
+    item-db-name: wayfinders_compass_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 294
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Wayfinder's Compass.
+
+      It comes from First Hunt boosters.
+
+  - id: 1219
+    item-db-name: millwheel_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 295
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Millwheel.
+
+      It comes from First Hunt boosters.
+
+  - id: 1220
+    item-db-name: healing_font_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 296
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Healing Font.
+
+      It comes from First Hunt boosters.
+
+  - id: 1221
+    item-db-name: bulwark_standard_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 297
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Bulwark Standard.
+
+      It comes from First Hunt boosters.
+
+  - id: 1222
+    item-db-name: blasting_charge_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 298
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Blasting Charge.
+
+      It comes from First Hunt boosters.
+
+  - id: 1223
+    item-db-name: scroll_case_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 299
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Scroll Case.
+
+      It comes from First Hunt boosters.
+
+  - id: 1224
+    item-db-name: hungry_engine_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 300
+    card-rarity: RARE
+    description: |
+      A Bestiarium card of the "First Hunt" set: Hungry Engine.
+
+      It comes from First Hunt boosters.
+
+  - id: 1225
+    item-db-name: old_map_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 301
+    card-rarity: COMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Old Map.
+
+      It comes from First Hunt boosters.
+
+  - id: 1226
+    item-db-name: crossbow_volley_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 302
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Crossbow Volley.
+
+      It comes from First Hunt boosters.
+
+  - id: 1227
+    item-db-name: patch_up_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 303
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Patch Up.
+
+      It comes from First Hunt boosters.
+
+  - id: 1228
+    item-db-name: rockfall_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 304
+    card-rarity: UNCOMMON
+    description: |
+      A Bestiarium card of the "First Hunt" set: Rockfall.
+
+      It comes from First Hunt boosters.
