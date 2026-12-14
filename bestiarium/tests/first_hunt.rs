@@ -49,7 +49,10 @@ fn two_bots_play_a_fair_match_that_equals_the_recorded_one() {
     // Each master only ever holds the other one's roots: one per deck order.
     let mut roots = [vec![masters[0].deck.root()], vec![masters[1].deck.root()]];
 
-    let mut state = start(&rules, [40, 40], Seat::First);
+    let deck_sizes = masters
+        .each_ref()
+        .map(|master| master.deck_list.len() as u32);
+    let mut state = start(&rules, deck_sizes, Seat::First);
     let mut steps = Vec::new();
     while state.outcome.is_none() {
         let seat = state.awaiting.seat();
@@ -60,7 +63,7 @@ fn two_bots_play_a_fair_match_that_equals_the_recorded_one() {
             let reveal = master.deck.reveal(own_state, draw_number).unwrap();
             let order = own_state.deck_place(draw_number).shuffle as usize;
             assert_eq!(reveal.card, card);
-            assert!(reveal.is_under(&roots[seat as usize][order], 40));
+            assert!(reveal.is_under(&roots[seat as usize][order], deck_sizes[seat as usize]));
         }
         state = step(&rules, &state, seat, &action).unwrap();
         // These decks only reshuffle for a mulligan. The opponent gives the fresh random value.
@@ -92,7 +95,7 @@ fn two_bots_play_a_fair_match_that_equals_the_recorded_one() {
 
     let played = MatchVector {
         rules_hash: hex(&rules.hash()),
-        deck_sizes: [40, 40],
+        deck_sizes,
         first: Seat::First,
         steps,
         outcome: state.outcome.unwrap(),

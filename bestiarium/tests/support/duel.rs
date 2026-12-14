@@ -27,11 +27,14 @@ pub fn key(seat: Seat) -> MasterKey {
 
 impl<'a> Duel<'a> {
     pub fn new(rules: &'a RuleSet) -> Self {
+        let masters = fire_against_earth(rules);
         let setup = MatchSetup {
             rules_hash: Bytes(rules.hash()),
             first_key: key(Seat::First).public(),
             second_key: key(Seat::Second).public(),
-            deck_sizes: [40, 40],
+            deck_sizes: masters
+                .each_ref()
+                .map(|master| master.deck_list.len() as u32),
             starts: Seat::First,
             beacon_round: 1,
         };
@@ -39,7 +42,7 @@ impl<'a> Duel<'a> {
         Duel {
             rules,
             setup,
-            masters: fire_against_earth(rules),
+            masters,
             log,
         }
     }

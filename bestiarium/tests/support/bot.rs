@@ -32,6 +32,9 @@ pub const FIRE_DECK: &[&str] = &[
     "Rain of Cinders",
     "Emberspitter",
     "Cinder Bolt",
+    "Ashling",
+    "Blaze Hound",
+    "Scorch Lizard",
 ];
 /// A deck that shuffles its grave back in.
 pub const SEASON_DECK: &[&str] = &[
@@ -41,6 +44,9 @@ pub const SEASON_DECK: &[&str] = &[
     "Conehurler",
     "Rootsurge",
     "Turning Season",
+    "Hill Ogre",
+    "Pack Instinct",
+    "Old Map",
 ];
 pub const EARTH_DECK: &[&str] = &[
     "Thornling",
@@ -49,6 +55,9 @@ pub const EARTH_DECK: &[&str] = &[
     "Mossback Stag",
     "Deep Roots",
     "Rootsurge",
+    "Timber Wolf",
+    "Bramble Boar",
+    "Acorn Scout",
 ];
 
 /// One side of the table: its secrets, its deck and a simple way to pick an action.
@@ -65,10 +74,10 @@ pub struct Master {
 }
 
 impl Master {
-    /// A deck of 16 wellsprings and 4 copies of each named card.
+    /// A deck of 24 wellsprings and 4 copies of each named card.
     pub fn new(rules: &RuleSet, seat: Seat, wellspring: &str, cards: &[&str]) -> Master {
         let id_of = |name: &str| rules.cards().find(|card| card.name == name).unwrap().id;
-        let mut deck_list = vec![id_of(wellspring); 16];
+        let mut deck_list = vec![id_of(wellspring); 24];
         for name in cards {
             deck_list.extend([id_of(name); 4]);
         }
