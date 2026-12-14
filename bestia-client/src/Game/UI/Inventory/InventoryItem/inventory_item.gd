@@ -260,12 +260,16 @@ func _gui_input(event: InputEvent) -> void:
 				move_requested.emit(amount)
 			accept_event()
 		elif event.button_index == MOUSE_BUTTON_LEFT and event.double_click:
+			# With the equipment window open, double clicking a piece of gear puts it on, even beside an open chest.
+			if drag_source == "inventory_item" and inventory != null and inventory.try_quick_equip(item, player_item_id):
+				return
+			# With a chest or a partner's bag open beside it, a double-click carries the whole pile across.
+			if _can_move():
+				move_requested.emit(amount)
+				accept_event()
+				return
 			# An item sitting in a trade window is not held any more - there is nothing here to wear or eat.
 			if drag_source != "inventory_item":
-				return
-			# With the equipment window open, double clicking a piece of gear puts it on; anything
-			# else (or a closed window) falls through to the normal "use this item".
-			if inventory != null and inventory.try_quick_equip(item, player_item_id):
 				return
 			item.use_item(player_item_id)
 		elif event.button_index == MOUSE_BUTTON_LEFT and event.pressed:

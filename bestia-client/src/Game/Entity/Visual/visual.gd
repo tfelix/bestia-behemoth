@@ -69,6 +69,12 @@ func set_selected(_selected: bool) -> void:
 	pass
 
 
+## Whether the mouse can point at this body. Off for the one the player drives: a click on it is meant for the
+## ground behind it.
+func set_pickable(_pickable: bool) -> void:
+	pass
+
+
 ## Holds the body still while an [EntityFx] effect plays, so it dissolves in one pose.
 func set_frozen(frozen: bool) -> void:
 	for player: AnimationPlayer in find_children("*", "AnimationPlayer", true, false):

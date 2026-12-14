@@ -25,26 +25,27 @@ namespace Bnet {
       byte[] descriptorData = global::System.Convert.FromBase64String(
           string.Concat(
             "CihtZXNzYWdlcy9tYXAvY2h1bmtfc3RydWN0dXJlc19zbXNnLnByb3RvEgRi",
-            "bmV0GhhtZXNzYWdlcy9tYXAvY2h1bmsucHJvdG8inwEKDlN0cnVjdHVyZVBp",
+            "bmV0GhhtZXNzYWdlcy9tYXAvY2h1bmsucHJvdG8irwEKDlN0cnVjdHVyZVBp",
             "ZWNlEhAKCHBpZWNlX2lkGAEgASgGEgwKBGtpbmQYAiABKA0SDwoHbG9jYWxf",
             "eBgDIAEoDRIPCgdsb2NhbF95GAQgASgNEgkKAXoYBSABKBESDQoFdHVybnMY",
             "BiABKA0SFwoPb3duZXJfbWFzdGVyX2lkGAcgASgEEhgKEG1pc3NpbmdfcGVy",
-            "bWlsbGUYCCABKA0iZwoOUHJlZmFiSW5zdGFuY2USEQoJcHJlZmFiX2lkGAEg",
-            "ASgNEg0KBXR1cm5zGAIgASgNEhAKCG9yaWdpbl94GAMgASgREhAKCG9yaWdp",
-            "bl95GAQgASgREg8KB2Zsb29yX3oYBSABKBEifwoTQ2h1bmtTdHJ1Y3R1cmVz",
-            "U01TRxIbCgNwb3MYASABKAsyDi5ibmV0LkNodW5rUG9zEiQKBnBpZWNlcxgC",
-            "IAMoCzIULmJuZXQuU3RydWN0dXJlUGllY2USJQoHcHJlZmFicxgDIAMoCzIU",
-            "LmJuZXQuUHJlZmFiSW5zdGFuY2Ui3gEKElN0cnVjdHVyZURlbHRhU01TRxIb",
-            "CgNwb3MYASABKAsyDi5ibmV0LkNodW5rUG9zEiMKBWFkZGVkGAIgAygLMhQu",
-            "Ym5ldC5TdHJ1Y3R1cmVQaWVjZRIPCgdyZW1vdmVkGAMgAygGEjAKB2RhbWFn",
-            "ZWQYBCADKAsyHy5ibmV0LlN0cnVjdHVyZURlbHRhU01TRy5EYW1hZ2UaQwoG",
-            "RGFtYWdlEhAKCHBpZWNlX2lkGAEgASgGEhgKEG1pc3NpbmdfcGVybWlsbGUY",
-            "AiABKA0SDQoFZGVhbHQYAyABKA1CMQoVbmV0LmJlc3RpYS5ibmV0LnByb3Rv",
-            "QhhDaHVua1N0cnVjdHVyZXNTTVNHUHJvdG9iBnByb3RvMw=="));
+            "bWlsbGUYCCABKA0SDgoGdW5zZWVuGAkgASgIImcKDlByZWZhYkluc3RhbmNl",
+            "EhEKCXByZWZhYl9pZBgBIAEoDRINCgV0dXJucxgCIAEoDRIQCghvcmlnaW5f",
+            "eBgDIAEoERIQCghvcmlnaW5feRgEIAEoERIPCgdmbG9vcl96GAUgASgRIn8K",
+            "E0NodW5rU3RydWN0dXJlc1NNU0cSGwoDcG9zGAEgASgLMg4uYm5ldC5DaHVu",
+            "a1BvcxIkCgZwaWVjZXMYAiADKAsyFC5ibmV0LlN0cnVjdHVyZVBpZWNlEiUK",
+            "B3ByZWZhYnMYAyADKAsyFC5ibmV0LlByZWZhYkluc3RhbmNlIt4BChJTdHJ1",
+            "Y3R1cmVEZWx0YVNNU0cSGwoDcG9zGAEgASgLMg4uYm5ldC5DaHVua1BvcxIj",
+            "CgVhZGRlZBgCIAMoCzIULmJuZXQuU3RydWN0dXJlUGllY2USDwoHcmVtb3Zl",
+            "ZBgDIAMoBhIwCgdkYW1hZ2VkGAQgAygLMh8uYm5ldC5TdHJ1Y3R1cmVEZWx0",
+            "YVNNU0cuRGFtYWdlGkMKBkRhbWFnZRIQCghwaWVjZV9pZBgBIAEoBhIYChBt",
+            "aXNzaW5nX3Blcm1pbGxlGAIgASgNEg0KBWRlYWx0GAMgASgNQjEKFW5ldC5i",
+            "ZXN0aWEuYm5ldC5wcm90b0IYQ2h1bmtTdHJ1Y3R1cmVzU01TR1Byb3RvYgZw",
+            "cm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Bnet.ChunkReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.StructurePiece), global::Bnet.StructurePiece.Parser, new[]{ "PieceId", "Kind", "LocalX", "LocalY", "Z", "Turns", "OwnerMasterId", "MissingPermille" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.StructurePiece), global::Bnet.StructurePiece.Parser, new[]{ "PieceId", "Kind", "LocalX", "LocalY", "Z", "Turns", "OwnerMasterId", "MissingPermille", "Unseen" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.PrefabInstance), global::Bnet.PrefabInstance.Parser, new[]{ "PrefabId", "Turns", "OriginX", "OriginY", "FloorZ" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.ChunkStructuresSMSG), global::Bnet.ChunkStructuresSMSG.Parser, new[]{ "Pos", "Pieces", "Prefabs" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.StructureDeltaSMSG), global::Bnet.StructureDeltaSMSG.Parser, new[]{ "Pos", "Added", "Removed", "Damaged" }, null, null, null, new pbr::GeneratedClrTypeInfo[] { new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.StructureDeltaSMSG.Types.Damage), global::Bnet.StructureDeltaSMSG.Types.Damage.Parser, new[]{ "PieceId", "MissingPermille", "Dealt" }, null, null, null, null)})
@@ -102,6 +103,7 @@ namespace Bnet {
       turns_ = other.turns_;
       ownerMasterId_ = other.ownerMasterId_;
       missingPermille_ = other.missingPermille_;
+      unseen_ = other.unseen_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -230,6 +232,23 @@ namespace Bnet {
       }
     }
 
+    /// <summary>Field number for the "unseen" field.</summary>
+    public const int UnseenFieldNumber = 9;
+    private bool unseen_;
+    /// <summary>
+    ///*
+    /// Walked against but not drawn. Only the client's offline intro sets it, for the walls that keep its story's
+    /// paths closed: the player is stopped there without a wall in sight. The zone never does.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Unseen {
+      get { return unseen_; }
+      set {
+        unseen_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -253,6 +272,7 @@ namespace Bnet {
       if (Turns != other.Turns) return false;
       if (OwnerMasterId != other.OwnerMasterId) return false;
       if (MissingPermille != other.MissingPermille) return false;
+      if (Unseen != other.Unseen) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -268,6 +288,7 @@ namespace Bnet {
       if (Turns != 0) hash ^= Turns.GetHashCode();
       if (OwnerMasterId != 0UL) hash ^= OwnerMasterId.GetHashCode();
       if (MissingPermille != 0) hash ^= MissingPermille.GetHashCode();
+      if (Unseen != false) hash ^= Unseen.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -318,6 +339,10 @@ namespace Bnet {
         output.WriteRawTag(64);
         output.WriteUInt32(MissingPermille);
       }
+      if (Unseen != false) {
+        output.WriteRawTag(72);
+        output.WriteBool(Unseen);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -360,6 +385,10 @@ namespace Bnet {
         output.WriteRawTag(64);
         output.WriteUInt32(MissingPermille);
       }
+      if (Unseen != false) {
+        output.WriteRawTag(72);
+        output.WriteBool(Unseen);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -393,6 +422,9 @@ namespace Bnet {
       }
       if (MissingPermille != 0) {
         size += 1 + pb::CodedOutputStream.ComputeUInt32Size(MissingPermille);
+      }
+      if (Unseen != false) {
+        size += 1 + 1;
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -429,6 +461,9 @@ namespace Bnet {
       }
       if (other.MissingPermille != 0) {
         MissingPermille = other.MissingPermille;
+      }
+      if (other.Unseen != false) {
+        Unseen = other.Unseen;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -481,6 +516,10 @@ namespace Bnet {
             MissingPermille = input.ReadUInt32();
             break;
           }
+          case 72: {
+            Unseen = input.ReadBool();
+            break;
+          }
         }
       }
     #endif
@@ -530,6 +569,10 @@ namespace Bnet {
           }
           case 64: {
             MissingPermille = input.ReadUInt32();
+            break;
+          }
+          case 72: {
+            Unseen = input.ReadBool();
             break;
           }
         }

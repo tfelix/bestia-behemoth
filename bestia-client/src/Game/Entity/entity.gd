@@ -107,6 +107,8 @@ var _construction: ConstructionComponentSMSG = null
 var _casting: bool = false
 
 var _camera: Node3D = null
+## Whether the player drives this entity; its body then lets clicks through to the ground behind it.
+var _driven := false
 var _speed: float = 2.5
 
 
@@ -758,6 +760,8 @@ func _release_visual() -> void:
 
 ## Pushes state that arrived before this visual existed into it.
 func _seed_visual(visual: Node) -> void:
+	if _driven and visual is Visual:
+		visual.set_pickable(false)
 	# A body that comes into view sitting, or asleep, has to show it; the posture is not sent again.
 	if _posture != _POSTURE_NONE and not _is_dead and _last_animation_msg != null and visual.has_method("update_animation"):
 		visual.update_animation(_last_animation_msg)
@@ -1656,6 +1660,7 @@ func get_status_points() -> int:
 
 ## Safe to repeat: EntityManager re-asks whenever an entity arrives.
 func select_for_active() -> void:
+	_set_driven(true)
 	if _camera != null:
 		return
 	_camera = Camera.instantiate()
@@ -1691,9 +1696,17 @@ func get_camera_rig() -> Node3D:
 
 
 func remove_as_active() -> void:
+	_set_driven(false)
 	if _camera != null:
 		_camera.queue_free()
 		_camera = null
+
+
+func _set_driven(driven: bool) -> void:
+	_driven = driven
+	var visual := get_visual()
+	if visual != null:
+		visual.set_pickable(not driven)
 
 
 func _ease_out_cubic(t: float) -> float:

@@ -36,6 +36,12 @@ message StructurePiece {
 
   /** Missing health in thousandths of the piece's maximum. 0, the common case, costs nothing on the wire. */
   uint32 missing_permille = 8;
+
+  /**
+   * Walked against but not drawn. Only the client's offline intro sets it, for the walls that keep its story's
+   * paths closed: the player is stopped there without a wall in sight. The zone never does.
+   */
+  bool unseen = 9;
 }
 
 /**
