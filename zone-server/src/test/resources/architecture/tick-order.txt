@@ -110,6 +110,7 @@
  - SPAWN wave 64: SpawnerSystem [EverySeconds(seconds=0.25)]
  - SPAWN wave 65: TownsfolkResidencySystem [EverySeconds(seconds=0.25)]
  - SPAWN wave 66: IndoorEmergenceSystem [EverySeconds(seconds=20.0)]
+ - UPKEEP wave 67: CardMatchGuardSystem [EverySeconds(seconds=0.5)]
  - UPKEEP wave 67: CoinCensusSystem [EverySeconds(seconds=600.0)]
  - UPKEEP wave 67: FactionBadgeSystem [EverySeconds(seconds=1.0)]
  - UPKEEP wave 67: FeastHeraldSystem [EverySeconds(seconds=5.0)]

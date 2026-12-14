@@ -7,18 +7,24 @@ import net.bestia.zone.account.persistence.MasterRepository
 import net.bestia.zone.account.persistence.findByIdOrThrow
 import net.bestia.zone.cards.CardDecks
 import net.bestia.zone.cards.CardsConfig
+import net.bestia.zone.cards.match.ecs.CardPlaying
 import net.bestia.zone.ecs.core.EntityIdGenerator
 import net.bestia.zone.ecs.core.SnowflakeEntityIdGenerator
 import net.bestia.zone.ecs.core.WorldView
+import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.entity.ecs.DeadActionGuard
 import net.bestia.zone.identity.ecs.Account
 import net.bestia.zone.identity.ecs.Master
 import net.bestia.zone.message.OperationErrorSMSG
 import net.bestia.zone.message.OutMessageProcessor
 import net.bestia.zone.movement.ecs.Position
+import net.bestia.zone.persistence.AsyncJobExecutor
+import net.bestia.zone.session.AccountDisconnectedEvent
 import net.bestia.zone.session.ConnectionInfoService
 import net.bestia.zone.util.AccountId
 import net.bestia.zone.util.EntityId
+import org.springframework.context.event.EventListener
+import org.springframework.core.annotation.Order
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Service
 import java.security.SecureRandom
@@ -47,6 +53,7 @@ class CardMatchService(
   private val deadActionGuard: DeadActionGuard,
   private val out: OutMessageProcessor,
   private val config: CardsConfig,
+  private val asyncJobs: AsyncJobExecutor,
   private val clock: Clock = Clock.systemUTC(),
   private val ids: EntityIdGenerator = SnowflakeEntityIdGenerator(),
 ) {
@@ -125,6 +132,12 @@ class CardMatchService(
       return
     }
 
+    val tableSpot = tableSpotOf(match)
+    if (tableSpot == null) {
+      withdraw(match) { match.sides.forEach { deny(it.accountId, OpError.CARD_MATCH_TARGET_UNAVAILABLE) } }
+      return
+    }
+
     synchronized(match) {
       if (match.status != CardMatch.Status.PENDING) {
         return
@@ -133,6 +146,7 @@ class CardMatchService(
       match.status = CardMatch.Status.RUNNING
       sendViews(match)
     }
+    match.sides.forEach { side -> world.modify(side.entityId) { id -> add(id, CardPlaying(match.id, tableSpot)) } }
     LOG.debug { "Card match $matchId: ${match.target.name} accepts" }
   }
 
@@ -180,6 +194,39 @@ class CardMatchService(
     }
   }
 
+  /** From the tick thread: the master behind [entityId] left the table, so the other one wins. */
+  fun forfeitAsync(matchId: Long, entityId: EntityId, reason: CardMatchEndSMSG.Reason) {
+    asyncJobs.submit(matchId) {
+      val match = runningMatchOf(matchId, entityId) ?: return@submit
+      val leaver = match.sides.firstOrNull { it.entityId == entityId } ?: return@submit
+      finish(match, forfeit(match, leaver, reason))
+    }
+  }
+
+  /** From the tick thread: the match ends without a result. */
+  fun abortAsync(matchId: Long, entityId: EntityId, reason: CardMatchEndSMSG.Reason) {
+    asyncJobs.submit(matchId) {
+      val match = runningMatchOf(matchId, entityId) ?: return@submit
+      finish(match, Ending(winner = null, rated = false, reason))
+    }
+  }
+
+  @EventListener
+  @Order(AccountDisconnectedEvent.ListenerOrder.CARD_MATCH)
+  fun handleAccountDisconnected(event: AccountDisconnectedEvent) {
+    val match = matchByAccount[event.accountId]?.let { matches[it] } ?: return
+    val leaver = match.sideOf(event.accountId) ?: return
+    if (synchronized(match) { match.status == CardMatch.Status.PENDING }) {
+      withdraw(match) {
+        if (leaver == match.target) {
+          deny(match.challenger.accountId, OpError.CARD_MATCH_TARGET_UNAVAILABLE)
+        }
+      }
+      return
+    }
+    finish(match, forfeit(match, leaver, CardMatchEndSMSG.Reason.DISCONNECTED))
+  }
+
   /** The winner is null for a draw; an unrated ending changes no rating. */
   data class Ending(val winner: CardSeat?, val rated: Boolean, val reason: CardMatchEndSMSG.Reason)
 
@@ -193,6 +240,7 @@ class CardMatchService(
       table().close(match.id)
     }
     release(match)
+    match.sides.forEach { side -> world.modify(side.entityId) { id -> remove(id, CardPlaying::class) } }
 
     val winnerId = ending.winner?.let { match.sideAt(it).masterId }
     val standings = if (ending.rated) {
@@ -205,6 +253,36 @@ class CardMatchService(
       out.sendToPlayer(side.accountId, CardMatchEndSMSG(match.id, resultOf(side, ending), ending.reason, standing))
     }
     LOG.debug { "Card match ${match.id} ended: $ending" }
+  }
+
+  private fun forfeit(match: CardMatch, leaver: CardMatch.Side, reason: CardMatchEndSMSG.Reason): Ending {
+    val stayer = match.sides.single { it != leaver }
+    return Ending(stayer.seat, rated = true, reason)
+  }
+
+  /**
+   * The match a guard found, or null if it is over. A marker outlives its match when the match ends while the marker
+   * is being set. The guard would find that marker forever, so this removes it.
+   */
+  private fun runningMatchOf(matchId: Long, entityId: EntityId): CardMatch? {
+    val match = matches[matchId]
+    if (match == null) {
+      world.modify(entityId) { id ->
+        if (get(id, CardPlaying::class)?.matchId == matchId) {
+          remove(id, CardPlaying::class)
+        }
+      }
+    }
+    return match
+  }
+
+  /** Halfway between the two masters: each must stay near it. */
+  private fun tableSpotOf(match: CardMatch): Vec3L? {
+    return world.read {
+      val challenger = get(match.challenger.entityId, Position::class)?.toVec3L() ?: return@read null
+      val target = get(match.target.entityId, Position::class)?.toVec3L() ?: return@read null
+      (challenger + target) * 0.5f
+    }
   }
 
   private fun tryAct(match: CardMatch, seat: CardSeat, action: JsonNode): CardTable.ActResult? {
