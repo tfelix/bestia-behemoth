@@ -283,7 +283,8 @@ class WebClientRequestDispatcherTest {
     assertEquals("JOURNEY_UNCHARTED", refused.detail)
 
     try {
-      assertEquals(ZoneAnswer.Done, ask(1L, order).answer)
+      val sent = ask(1L, order)
+      assertEquals(ZoneAnswer.Done, sent.answer, "${sent.status}: ${sent.detail}")
     } finally {
       assertEquals(ZoneAnswer.Done, ask(1L, ZoneQuery.StopJourney(master.id, bestia.id)).answer)
     }
