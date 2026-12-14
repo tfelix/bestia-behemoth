@@ -938,7 +938,12 @@ cards:
     towns: 3
     prices:
       first_hunt_booster: 1000
-      first_hunt_starter_deck: 2500
+      first_hunt_fire_starter: 2500
+      first_hunt_water_starter: 2500
+      first_hunt_earth_starter: 2500
+      first_hunt_wind_starter: 2500
+      first_hunt_holy_starter: 2500
+      first_hunt_shadow_starter: 2500
       card_album: 5000
     weekly-stock:
       first_hunt_booster: 50
