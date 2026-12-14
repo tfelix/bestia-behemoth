@@ -781,6 +781,51 @@ namespace BestiaBehemothClient.Game.World.Mesh
         }
       }
 
+      return bestScore > 0 ? best : AccumulateBlurReach(patch, px, py, pz, includeMask, appearance, weights);
+    }
+
+    /// <summary>
+    /// The material of a vertex whose seven cells hold none of this surface, read off the 3x3x3 cells the field is
+    /// blurred over - the cells that put the vertex there.
+    /// </summary>
+    /// <remarks>
+    /// Reachable where the surface meets another one at a corner: at a stepped shore the vertex over the water
+    /// beside a bank's corner has water below it, air around it, and the bank only diagonally. Its seven cells
+    /// score nothing and it was drawn the grey of an unknown material, a wedge on the bank at every step of the
+    /// shore. The blur's reach lies inside the patch wherever the vertex does, so both chunks meshing a seam read
+    /// the same cells in the same order, and the arithmetic stays integer.
+    /// </remarks>
+    private static byte AccumulateBlurReach(
+      TerrainPatch patch, int px, int py, int pz, byte[] includeMask, BlockAppearance appearance, int[] weights)
+    {
+      var best = (byte)VoxelChunk.AirBlockId;
+      var bestScore = 0;
+
+      for (var dz = -1; dz <= 1; dz++)
+      for (var dy = -1; dy <= 1; dy++)
+      for (var dx = -1; dx <= 1; dx++)
+      {
+        var cell = IndexOf(patch, px + dx, py + dy, pz + dz);
+        if (cell < 0)
+        {
+          continue;
+        }
+
+        var block = patch.BlockAt(cell);
+        var score = patch.RawOccupancyAt(cell) & includeMask[block];
+        if (score == 0)
+        {
+          continue;
+        }
+
+        weights[(int)appearance.SlotOf(block)] += score;
+        if (score > bestScore)
+        {
+          bestScore = score;
+          best = block;
+        }
+      }
+
       return best;
     }
 
@@ -815,9 +860,9 @@ namespace BestiaBehemothClient.Game.World.Mesh
     ///
     /// <para>
     /// A vertex whose neighbourhood is entirely air or entirely some other surface's material gets no weight at
-    /// all. That is not supposed to happen - a vertex exists because the field straddles the isolevel nearby -
-    /// but the field is a 3x3x3 average and this scan is seven of those twenty-seven cells, so it is reachable.
-    /// Grey is the answer, because grey is what an unknown material looks like everywhere else here.
+    /// all. That is not supposed to happen - a vertex exists because the field straddles the isolevel nearby, and
+    /// <see cref="AccumulateBlurReach"/> reads every cell the field averages once the seven come up empty. Should
+    /// it happen anyway, grey is the answer, because grey is what an unknown material looks like everywhere else here.
     /// </para>
     /// </remarks>
     private static void PackWeights(

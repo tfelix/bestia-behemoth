@@ -101,6 +101,9 @@ namespace BestiaBehemothClient.Game.World
     /// <summary>Scene path -> the scene, loaded once. Keyed by path because a scene kind has several.</summary>
     private readonly Dictionary<string, PackedScene> _scenes = new();
 
+    /// <summary>Scene path -> how wide its meshes stand; see <see cref="FootprintOf"/>.</summary>
+    private readonly Dictionary<string, float> _sceneFootprints = new();
+
     /// <summary>Kind -> its batched art mesh, loaded once. Only holds kinds that have one.</summary>
     private readonly Dictionary<int, Godot.Mesh> _art = new();
 
@@ -401,6 +404,15 @@ namespace BestiaBehemothClient.Game.World
       container.AddChild(node);
       WeatherOverlay.Register(node, moving: false);
 
+      // A child of the model, so it goes when the model does. The tree's scale is uniform, so the box is sized in
+      // the model's own units: most of the crown across, which is what a player looking down clicks on.
+      if (!stump && (appearance.Collectible || appearance.Action != PropAppearance.PropAction.None))
+      {
+        var across = FootprintOf(variant.Path, node) * ScenePickShare;
+        var picker = NewPicker(entry, new Vector2(across, across), variant.NaturalHeight, appearance);
+        node.AddChild(picker);
+      }
+
       Record(key, entry.EntityId, new Drawn { Node = node });
     }
 
@@ -637,12 +649,23 @@ namespace BestiaBehemothClient.Game.World
       Node3D container, ChunkStaticEntitiesSMSG.Entry entry, Vector3 position, Vector2 size,
       PropAppearance.Kind appearance)
     {
+      var area = NewPicker(entry, size, entry.Height, appearance);
+      area.Transform = new Transform3D(new Basis(Vector3.Up, entry.Yaw), position);
+      container.AddChild(area);
+
+      return area;
+    }
+
+    /// <summary>A prop's click target, standing at its own origin and not yet in the tree.</summary>
+    /// <param name="height">How tall the box is, in the units of whatever it is added to.</param>
+    private Area3D NewPicker(
+      ChunkStaticEntitiesSMSG.Entry entry, Vector2 size, float height, PropAppearance.Kind appearance)
+    {
       // Picked by the mouse ray only, which reads the layer. Monitoring would have the physics step test every
       // picker against the terrain under it for overlaps nothing listens to - the entity visuals switch it off too.
       var area = new Area3D
       {
         Name = $"prop {entry.EntityId}",
-        Transform = new Transform3D(new Basis(Vector3.Up, entry.Yaw), position),
         Monitoring = false,
         CollisionMask = 0
       };
@@ -655,10 +678,10 @@ namespace BestiaBehemothClient.Game.World
       {
         Shape = new BoxShape3D
         {
-          Size = new Vector3(Mathf.Max(size.X, MinPickWidth), entry.Height, Mathf.Max(size.Y, MinPickWidth))
+          Size = new Vector3(Mathf.Max(size.X, MinPickWidth), height, Mathf.Max(size.Y, MinPickWidth))
         },
         // The prop grows upward from its own origin, so the box's centre sits at half its height.
-        Position = new Vector3(0f, entry.Height * 0.5f, 0f)
+        Position = new Vector3(0f, height * 0.5f, 0f)
       });
 
       area.Set("entity_id", entry.EntityId);
@@ -674,9 +697,34 @@ namespace BestiaBehemothClient.Game.World
       area.Connect(CollisionObject3D.SignalName.MouseEntered, new Callable(area, "_on_mouse_entered"));
       area.Connect(CollisionObject3D.SignalName.MouseExited, new Callable(area, "_on_mouse_exited"));
 
-      container.AddChild(area);
-
       return area;
+    }
+
+    /// <summary>
+    /// How wide a scene's meshes stand, in its own units, measured once per model off its first instance.
+    /// </summary>
+    private float FootprintOf(string path, Node3D instance)
+    {
+      if (_sceneFootprints.TryGetValue(path, out var known))
+      {
+        return known;
+      }
+
+      var bounds = new Aabb();
+      var found = false;
+      foreach (var mesh in instance.FindChildren("*", nameof(MeshInstance3D), true, false))
+      {
+        var drawn = (MeshInstance3D)mesh;
+        // In the scene root's frame, without the prop's own yaw and scale.
+        var toRoot = instance.GlobalTransform.AffineInverse() * drawn.GlobalTransform;
+        var box = toRoot * drawn.GetAabb();
+        bounds = found ? bounds.Merge(box) : box;
+        found = true;
+      }
+
+      var footprint = found ? Mathf.Max(bounds.Size.X, bounds.Size.Z) : MinPickWidth;
+      _sceneFootprints[path] = footprint;
+      return footprint;
     }
 
     /// <summary>Notes what was drawn for one prop, so <see cref="RemoveEntity"/> can find it again.</summary>
@@ -957,6 +1005,12 @@ namespace BestiaBehemothClient.Game.World
     /// being generous: overlapping pick boxes still resolve to the nearest, and the server checks range anyway.
     /// </remarks>
     private const float MinPickWidth = 0.6f;
+
+    /// <summary>
+    /// How much of a model's width its pick box takes. Not all of it: a crown's rim is thin leaves over the ground,
+    /// and a click there is more often meant for the ground or the tree beside it.
+    /// </summary>
+    private const float ScenePickShare = 0.6f;
 
     /// <summary>
     /// How far, in metres, the wind can carry a blade outside the bounds Godot culls its batch against.
