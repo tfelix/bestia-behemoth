@@ -10,3 +10,5 @@ description_key = "DUNE_SCARAB_CARD_DESC"
 weight = 1
 type = 2
 card_species = "dune_scarab"
+card_rules_id = 329
+card_rarity = "RARE"

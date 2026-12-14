@@ -31,6 +31,10 @@
 # `craft-axes` places a material in the crafting feature space, each axis from -1 to 1 (STATE fluid..solid,
 # INTEGRITY brittle..resilient, HEFT light..massive, EDGE blunt..keen, VITALITY necrotic..restorative, ARCANE
 # warding..charged, COMPLEXITY crude..intricate). A recipe can only be discovered when all its inputs have them.
+#
+# `card-rules-id` makes an item a Bestiarium card: the id of its card in `bestiarium/rules/first-hunt.json`. Each
+# rules card has exactly one item. A card names its `card-rarity` (COMMON, UNCOMMON, RARE or ULTRA_RARE). A species
+# card also names its `card-species`, the mob that drops it; no booster holds it.
 items:
   - id: 1
     item-db-name: apple
@@ -14387,6 +14391,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 305
+    card-rarity: RARE
     card-species: blob
     description: |
       A Bestiarium card that shows the Blob.
@@ -14400,6 +14406,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 55
+    card-rarity: ULTRA_RARE
     card-species: doom_master_of_doom
     description: |
       A Bestiarium card that shows the Doommaster of Doom.
@@ -14413,6 +14421,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 306
+    card-rarity: RARE
     card-species: fieldrat
     description: |
       A Bestiarium card that shows the Fieldrat.
@@ -14426,6 +14436,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 28
+    card-rarity: RARE
     card-species: burrow_boar
     description: |
       A Bestiarium card that shows the Burrow Boar.
@@ -14439,6 +14451,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 307
+    card-rarity: RARE
     card-species: moonhop
     description: |
       A Bestiarium card that shows the Moonhop.
@@ -14452,6 +14466,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 26
+    card-rarity: RARE
     card-species: sproutling
     description: |
       A Bestiarium card that shows the Sproutling.
@@ -14465,6 +14481,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 308
+    card-rarity: RARE
     card-species: leafcrawler
     description: |
       A Bestiarium card that shows the Leafcrawler.
@@ -14478,6 +14496,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 35
+    card-rarity: RARE
     card-species: buzzlet
     description: |
       A Bestiarium card that shows the Buzzlet.
@@ -14491,6 +14511,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 309
+    card-rarity: RARE
     card-species: pecklet
     description: |
       A Bestiarium card that shows the Pecklet.
@@ -14504,6 +14526,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 17
+    card-rarity: RARE
     card-species: shellsnip
     description: |
       A Bestiarium card that shows the Shellsnip.
@@ -14517,6 +14541,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 16
+    card-rarity: RARE
     card-species: puddlehop
     description: |
       A Bestiarium card that shows the Puddlehop.
@@ -14530,6 +14556,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 18
+    card-rarity: RARE
     card-species: splashfin
     description: |
       A Bestiarium card that shows the Splashfin.
@@ -14543,6 +14571,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 310
+    card-rarity: RARE
     card-species: snowpup
     description: |
       A Bestiarium card that shows the Snowpup.
@@ -14556,6 +14586,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 311
+    card-rarity: RARE
     card-species: waddler
     description: |
       A Bestiarium card that shows the Waddler.
@@ -14569,6 +14601,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 312
+    card-rarity: RARE
     card-species: stingtail
     description: |
       A Bestiarium card that shows the Stingtail.
@@ -14582,6 +14616,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 313
+    card-rarity: RARE
     card-species: monkling
     description: |
       A Bestiarium card that shows the Monkling.
@@ -14595,6 +14631,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 314
+    card-rarity: RARE
     card-species: bogsnail
     description: |
       A Bestiarium card that shows the Bogsnail.
@@ -14608,6 +14646,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 37
+    card-rarity: RARE
     card-species: glimmerwing
     description: |
       A Bestiarium card that shows the Glimmerwing.
@@ -14621,6 +14661,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 315
+    card-rarity: RARE
     card-species: puffcap
     description: |
       A Bestiarium card that shows the Puffcap.
@@ -14634,6 +14676,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 27
+    card-rarity: RARE
     card-species: pebblit
     description: |
       A Bestiarium card that shows the Pebblit.
@@ -14647,6 +14691,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 316
+    card-rarity: RARE
     card-species: lanternwisp
     description: |
       A Bestiarium card that shows the Lanternwisp.
@@ -14660,6 +14706,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 317
+    card-rarity: RARE
     card-species: bristlehog
     description: |
       A Bestiarium card that shows the Bristlehog.
@@ -14673,6 +14721,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 318
+    card-rarity: RARE
     card-species: smokit
     description: |
       A Bestiarium card that shows the Smokit.
@@ -14686,6 +14736,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 38
+    card-rarity: RARE
     card-species: hookbeak
     description: |
       A Bestiarium card that shows the Hookbeak.
@@ -14699,6 +14751,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 319
+    card-rarity: RARE
     card-species: tallhorn
     description: |
       A Bestiarium card that shows the Tallhorn.
@@ -14712,6 +14766,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 320
+    card-rarity: RARE
     card-species: ashpelt_wolf
     description: |
       A Bestiarium card that shows the Ashpelt Wolf.
@@ -14725,6 +14781,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 29
+    card-rarity: RARE
     card-species: conehurler
     description: |
       A Bestiarium card that shows the Conehurler.
@@ -14738,6 +14796,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 321
+    card-rarity: RARE
     card-species: honeymaw
     description: |
       A Bestiarium card that shows the Honeymaw.
@@ -14751,6 +14811,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 322
+    card-rarity: RARE
     card-species: crag_ram
     description: |
       A Bestiarium card that shows the Crag Ram.
@@ -14764,6 +14826,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 39
+    card-rarity: RARE
     card-species: harpy
     description: |
       A Bestiarium card that shows the Harpy.
@@ -14777,6 +14841,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 323
+    card-rarity: RARE
     card-species: woolhorn_yak
     description: |
       A Bestiarium card that shows the Woolhorn Yak.
@@ -14790,6 +14856,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 324
+    card-rarity: RARE
     card-species: snowcap
     description: |
       A Bestiarium card that shows the Snowcap.
@@ -14803,6 +14871,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 20
+    card-rarity: RARE
     card-species: tuskseal
     description: |
       A Bestiarium card that shows the Tuskseal.
@@ -14816,6 +14886,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 19
+    card-rarity: RARE
     card-species: jellyveil
     description: |
       A Bestiarium card that shows the Jellyveil.
@@ -14829,6 +14901,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 325
+    card-rarity: RARE
     card-species: war_wraith
     description: |
       A Bestiarium card that shows the War Wraith.
@@ -14842,6 +14916,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 326
+    card-rarity: RARE
     card-species: mudjaw
     description: |
       A Bestiarium card that shows the Mudjaw.
@@ -14855,6 +14931,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 327
+    card-rarity: RARE
     card-species: bloatfrog
     description: |
       A Bestiarium card that shows the Bloatfrog.
@@ -14868,6 +14946,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 328
+    card-rarity: RARE
     card-species: drowned_one
     description: |
       A Bestiarium card that shows the Drowned One.
@@ -14881,6 +14961,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 329
+    card-rarity: RARE
     card-species: dune_scarab
     description: |
       A Bestiarium card that shows the Dune Scarab.
@@ -14894,6 +14976,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 330
+    card-rarity: RARE
     card-species: mummy
     description: |
       A Bestiarium card that shows the Mummy.
@@ -14907,6 +14991,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 331
+    card-rarity: RARE
     card-species: sidewinder
     description: |
       A Bestiarium card that shows the Sidewinder.
@@ -14920,6 +15006,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 332
+    card-rarity: RARE
     card-species: cackler
     description: |
       A Bestiarium card that shows the Cackler.
@@ -14933,6 +15021,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 333
+    card-rarity: RARE
     card-species: basker
     description: |
       A Bestiarium card that shows the Basker.
@@ -14946,6 +15036,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 334
+    card-rarity: RARE
     card-species: boulderkin
     description: |
       A Bestiarium card that shows the Boulderkin.
@@ -14959,6 +15051,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 7
+    card-rarity: RARE
     card-species: cinderpup
     description: |
       A Bestiarium card that shows the Cinderpup.
@@ -14972,6 +15066,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 11
+    card-rarity: RARE
     card-species: magmaslug
     description: |
       A Bestiarium card that shows the Magmaslug.
@@ -14985,6 +15081,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 335
+    card-rarity: RARE
     card-species: spoutle
     description: |
       A Bestiarium card that shows the Spoutle.
@@ -14998,6 +15096,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 8
+    card-rarity: RARE
     card-species: sulphur_imp
     description: |
       A Bestiarium card that shows the Sulphur Imp.
@@ -15011,6 +15111,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 47
+    card-rarity: RARE
     card-species: sunmane
     description: |
       A Bestiarium card that shows the Sunmane.
@@ -15024,6 +15126,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 36
+    card-rarity: RARE
     card-species: scythid
     description: |
       A Bestiarium card that shows the Scythid.
@@ -15037,6 +15141,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 336
+    card-rarity: RARE
     card-species: snapvine
     description: |
       A Bestiarium card that shows the Snapvine.
@@ -15050,6 +15156,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 31
+    card-rarity: RARE
     card-species: mossback_stag
     description: |
       A Bestiarium card that shows the Mossback Stag.
@@ -15063,6 +15171,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 337
+    card-rarity: RARE
     card-species: kobold_scrapper
     description: |
       A Bestiarium card that shows the Kobold Scrapper.
@@ -15076,6 +15186,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 338
+    card-rarity: RARE
     card-species: stormstrider
     description: |
       A Bestiarium card that shows the Stormstrider.
@@ -15089,6 +15201,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 339
+    card-rarity: RARE
     card-species: weeping_willow
     description: |
       A Bestiarium card that shows the Weeping Willow.
@@ -15102,6 +15216,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 340
+    card-rarity: RARE
     card-species: needlewalker
     description: |
       A Bestiarium card that shows the Needlewalker.
@@ -15115,6 +15231,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 52
+    card-rarity: RARE
     card-species: duskstalker
     description: |
       A Bestiarium card that shows the Duskstalker.
@@ -15128,6 +15246,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 30
+    card-rarity: RARE
     card-species: vine_constrictor
     description: |
       A Bestiarium card that shows the Vine Constrictor.
@@ -15141,6 +15261,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 341
+    card-rarity: RARE
     card-species: rimehulk_yeti
     description: |
       A Bestiarium card that shows the Rimehulk Yeti.
@@ -15154,6 +15276,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 342
+    card-rarity: RARE
     card-species: geyser_drake
     description: |
       A Bestiarium card that shows the Geyser Drake.
@@ -15167,6 +15291,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 343
+    card-rarity: RARE
     card-species: merrow_raider
     description: |
       A Bestiarium card that shows the Merrow Raider.
@@ -15180,6 +15306,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 344
+    card-rarity: RARE
     card-species: dustwraith
     description: |
       A Bestiarium card that shows the Dustwraith.
@@ -15193,6 +15321,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 32
+    card-rarity: RARE
     card-species: hill_ogre
     description: |
       A Bestiarium card that shows the Hill Ogre.
@@ -15206,6 +15336,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 345
+    card-rarity: RARE
     card-species: kelpie
     description: |
       A Bestiarium card that shows the Kelpie.
@@ -15219,6 +15351,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 46
+    card-rarity: RARE
     card-species: moonmare
     description: |
       A Bestiarium card that shows the Moonmare.
@@ -15232,6 +15366,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 346
+    card-rarity: RARE
     card-species: stormback_ape
     description: |
       A Bestiarium card that shows the Stormback Ape.
@@ -15245,6 +15381,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 116
+    card-rarity: RARE
     card-species: brineserpent
     description: |
       A Bestiarium card that shows the Brineserpent.
@@ -15258,6 +15396,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 347
+    card-rarity: RARE
     card-species: banshee
     description: |
       A Bestiarium card that shows the Banshee.
@@ -15271,6 +15411,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 348
+    card-rarity: RARE
     card-species: hydra
     description: |
       A Bestiarium card that shows the Hydra.
@@ -15284,6 +15426,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 21
+    card-rarity: RARE
     card-species: frost_wyvern
     description: |
       A Bestiarium card that shows the Frost Wyvern.
@@ -15297,6 +15441,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 9
+    card-rarity: RARE
     card-species: salamander
     description: |
       A Bestiarium card that shows the Salamander.
@@ -15310,6 +15456,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 349
+    card-rarity: RARE
     card-species: dune_devourer
     description: |
       A Bestiarium card that shows the Dune Devourer.
@@ -15323,6 +15471,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 350
+    card-rarity: RARE
     card-species: canyon_wyvern
     description: |
       A Bestiarium card that shows the Canyon Wyvern.
@@ -15336,6 +15486,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 351
+    card-rarity: RARE
     card-species: rift_crawler
     description: |
       A Bestiarium card that shows the Rift Crawler.
@@ -15349,6 +15501,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 352
+    card-rarity: RARE
     card-species: fallen_knight
     description: |
       A Bestiarium card that shows the Fallen Knight.
@@ -15362,6 +15516,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 54
+    card-rarity: RARE
     card-species: fallen_seraph
     description: |
       A Bestiarium card that shows the Fallen Seraph.
@@ -15375,6 +15531,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 353
+    card-rarity: ULTRA_RARE
     card-species: blob_queen
     description: |
       A Bestiarium card that shows the Blob Queen.
@@ -15388,6 +15546,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 354
+    card-rarity: ULTRA_RARE
     card-species: golden_scarab
     description: |
       A Bestiarium card that shows the Golden Scarab.
@@ -15401,6 +15561,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 10
+    card-rarity: ULTRA_RARE
     card-species: flamestripe
     description: |
       A Bestiarium card that shows the Flamestripe.
@@ -15414,6 +15576,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 355
+    card-rarity: ULTRA_RARE
     card-species: hive_queen
     description: |
       A Bestiarium card that shows the Hive Queen.
@@ -15427,6 +15591,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 356
+    card-rarity: ULTRA_RARE
     card-species: orc_overlord
     description: |
       A Bestiarium card that shows the Orc Overlord.
@@ -15440,6 +15606,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 357
+    card-rarity: ULTRA_RARE
     card-species: lakesong_undine
     description: |
       A Bestiarium card that shows the Lakesong Undine.
@@ -15453,6 +15621,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 358
+    card-rarity: ULTRA_RARE
     card-species: drowned_captain
     description: |
       A Bestiarium card that shows the Drowned Captain.
@@ -15466,6 +15636,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 359
+    card-rarity: ULTRA_RARE
     card-species: ninefold_vixen
     description: |
       A Bestiarium card that shows the Ninefold Vixen.
@@ -15479,6 +15651,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 360
+    card-rarity: ULTRA_RARE
     card-species: ancient_rootfather
     description: |
       A Bestiarium card that shows the Ancient Rootfather.
@@ -15492,6 +15666,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 361
+    card-rarity: ULTRA_RARE
     card-species: lantern_mother
     description: |
       A Bestiarium card that shows the Lantern Mother.
@@ -15505,6 +15681,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 362
+    card-rarity: ULTRA_RARE
     card-species: sand_pharaoh
     description: |
       A Bestiarium card that shows the Sand Pharaoh.
@@ -15518,6 +15696,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 363
+    card-rarity: ULTRA_RARE
     card-species: rafflesia_queen
     description: |
       A Bestiarium card that shows the Rafflesia Queen.
@@ -15531,6 +15711,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 364
+    card-rarity: ULTRA_RARE
     card-species: fumarole_dragon
     description: |
       A Bestiarium card that shows the Fumarole Dragon.
@@ -15544,6 +15726,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 48
+    card-rarity: ULTRA_RARE
     card-species: antlered_ancient
     description: |
       A Bestiarium card that shows the Antlered Ancient.
@@ -15557,6 +15741,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 365
+    card-rarity: ULTRA_RARE
     card-species: garm
     description: |
       A Bestiarium card that shows the Garm.
@@ -15570,6 +15756,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 41
+    card-rarity: ULTRA_RARE
     card-species: stormcaller_roc
     description: |
       A Bestiarium card that shows the Stormcaller Roc.
@@ -15583,6 +15771,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 366
+    card-rarity: ULTRA_RARE
     card-species: rimetusk_ancient
     description: |
       A Bestiarium card that shows the Rimetusk Ancient.
@@ -15596,6 +15786,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 53
+    card-rarity: ULTRA_RARE
     card-species: baphor
     description: |
       A Bestiarium card that shows the Baphor, the Horned Abbot.
@@ -15609,6 +15801,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 13
+    card-rarity: ULTRA_RARE
     card-species: magma_titan
     description: |
       A Bestiarium card that shows the Magma Titan.
@@ -15622,6 +15816,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 367
+    card-rarity: ULTRA_RARE
     card-species: jade_sky_serpent
     description: |
       A Bestiarium card that shows the Jade Sky Serpent.
@@ -15635,6 +15831,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 368
+    card-rarity: ULTRA_RARE
     card-species: hollow_king
     description: |
       A Bestiarium card that shows the The Hollow King.
@@ -15648,6 +15846,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 12
+    card-rarity: ULTRA_RARE
     card-species: ember_phoenix
     description: |
       A Bestiarium card that shows the Ember Phoenix.
@@ -15661,6 +15861,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 369
+    card-rarity: ULTRA_RARE
     card-species: ossuary_wyrm
     description: |
       A Bestiarium card that shows the Ossuary Wyrm.
@@ -15674,6 +15876,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 22
+    card-rarity: ULTRA_RARE
     card-species: leviathan
     description: |
       A Bestiarium card that shows the Leviathan.
@@ -15687,6 +15891,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 33
+    card-rarity: ULTRA_RARE
     card-species: behemoth
     description: |
       A Bestiarium card that shows the Behemoth.
@@ -15700,6 +15906,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 370
+    card-rarity: ULTRA_RARE
     card-species: ember_sovereign
     description: |
       A Bestiarium card that shows the Ember Sovereign.
@@ -15713,6 +15921,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 371
+    card-rarity: ULTRA_RARE
     card-species: mire_mother
     description: |
       A Bestiarium card that shows the Mire Mother.
@@ -15726,6 +15936,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 372
+    card-rarity: RARE
     card-species: grinlantern
     description: |
       A Bestiarium card that shows the Grinlantern.
@@ -15739,6 +15951,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 373
+    card-rarity: RARE
     card-species: giftbox_mimic
     description: |
       A Bestiarium card that shows the Giftbox Mimic.
@@ -15752,6 +15966,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 44
+    card-rarity: RARE
     card-species: bloomhare
     description: |
       A Bestiarium card that shows the Bloomhare.
@@ -15765,6 +15981,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 374
+    card-rarity: RARE
     card-species: not_a_blob
     description: |
       A Bestiarium card that shows the Not-a-Blob.
@@ -15778,6 +15996,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 375
+    card-rarity: RARE
     card-species: restless_levy
     description: |
       A Bestiarium card that shows the Restless Levy.
@@ -15791,6 +16011,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 376
+    card-rarity: RARE
     card-species: grave_wisp
     description: |
       A Bestiarium card that shows the Grave Wisp.
@@ -15804,6 +16026,8 @@ items:
     type: ETC
     material: PAPER
     stackable: false
+    card-rules-id: 377
+    card-rarity: RARE
     card-species: oathbound_revenant
     description: |
       A Bestiarium card that shows the Oathbound Revenant.

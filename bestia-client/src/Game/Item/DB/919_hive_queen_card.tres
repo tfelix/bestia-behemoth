@@ -10,3 +10,5 @@ description_key = "HIVE_QUEEN_CARD_DESC"
 weight = 1
 type = 2
 card_species = "hive_queen"
+card_rules_id = 355
+card_rarity = "ULTRA_RARE"

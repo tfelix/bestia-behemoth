@@ -10,3 +10,5 @@ description_key = "BOULDERKIN_CARD_DESC"
 weight = 1
 type = 2
 card_species = "boulderkin"
+card_rules_id = 334
+card_rarity = "RARE"

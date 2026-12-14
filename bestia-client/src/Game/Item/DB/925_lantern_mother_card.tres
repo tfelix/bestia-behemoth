@@ -10,3 +10,5 @@ description_key = "LANTERN_MOTHER_CARD_DESC"
 weight = 1
 type = 2
 card_species = "lantern_mother"
+card_rules_id = 361
+card_rarity = "ULTRA_RARE"

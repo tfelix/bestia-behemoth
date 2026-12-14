@@ -10,3 +10,5 @@ description_key = "FALLEN_SERAPH_CARD_DESC"
 weight = 1
 type = 2
 card_species = "fallen_seraph"
+card_rules_id = 54
+card_rarity = "RARE"

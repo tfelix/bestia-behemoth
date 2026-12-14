@@ -10,3 +10,5 @@ description_key = "BLOB_CARD_DESC"
 weight = 1
 type = 2
 card_species = "blob"
+card_rules_id = 305
+card_rarity = "RARE"

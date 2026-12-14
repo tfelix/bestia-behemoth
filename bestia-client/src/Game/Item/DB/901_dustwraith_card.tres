@@ -10,3 +10,5 @@ description_key = "DUSTWRAITH_CARD_DESC"
 weight = 1
 type = 2
 card_species = "dustwraith"
+card_rules_id = 344
+card_rarity = "RARE"

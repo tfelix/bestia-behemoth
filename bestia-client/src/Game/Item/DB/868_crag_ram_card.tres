@@ -10,3 +10,5 @@ description_key = "CRAG_RAM_CARD_DESC"
 weight = 1
 type = 2
 card_species = "crag_ram"
+card_rules_id = 322
+card_rarity = "RARE"

@@ -349,13 +349,13 @@ func _render_items() -> void:
 	_follow_shown_item()
 
 
-## The copies of each card species among [param rows], oldest first. Each copy is its own item, so without this a
+## The copies of each card among [param rows], oldest first. Each copy is its own item, so without this a
 ## hunter's bag would fill with rows of the same card.
 func _card_copies_by_item(rows: Array[Dictionary]) -> Dictionary:
 	var by_item := {}
 	for row in rows:
 		var item = row.item
-		if item.item.card_species.is_empty():
+		if item.item.card_rules_id == 0:
 			continue
 		if not by_item.has(item.item.item_id):
 			by_item[item.item.item_id] = []

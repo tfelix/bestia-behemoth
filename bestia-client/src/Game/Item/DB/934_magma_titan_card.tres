@@ -10,3 +10,5 @@ description_key = "MAGMA_TITAN_CARD_DESC"
 weight = 1
 type = 2
 card_species = "magma_titan"
+card_rules_id = 13
+card_rarity = "ULTRA_RARE"

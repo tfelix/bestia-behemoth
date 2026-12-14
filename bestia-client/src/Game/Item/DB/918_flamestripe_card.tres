@@ -10,3 +10,5 @@ description_key = "FLAMESTRIPE_CARD_DESC"
 weight = 1
 type = 2
 card_species = "flamestripe"
+card_rules_id = 10
+card_rarity = "ULTRA_RARE"

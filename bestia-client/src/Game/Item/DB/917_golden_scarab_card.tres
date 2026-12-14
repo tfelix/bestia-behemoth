@@ -10,3 +10,5 @@ description_key = "GOLDEN_SCARAB_CARD_DESC"
 weight = 1
 type = 2
 card_species = "golden_scarab"
+card_rules_id = 354
+card_rarity = "ULTRA_RARE"

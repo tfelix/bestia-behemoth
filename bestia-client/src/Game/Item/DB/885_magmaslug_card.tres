@@ -10,3 +10,5 @@ description_key = "MAGMASLUG_CARD_DESC"
 weight = 1
 type = 2
 card_species = "magmaslug"
+card_rules_id = 11
+card_rarity = "RARE"

@@ -10,3 +10,5 @@ description_key = "SNAPVINE_CARD_DESC"
 weight = 1
 type = 2
 card_species = "snapvine"
+card_rules_id = 336
+card_rarity = "RARE"

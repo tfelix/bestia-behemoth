@@ -10,3 +10,5 @@ description_key = "SAND_PHARAOH_CARD_DESC"
 weight = 1
 type = 2
 card_species = "sand_pharaoh"
+card_rules_id = 362
+card_rarity = "ULTRA_RARE"

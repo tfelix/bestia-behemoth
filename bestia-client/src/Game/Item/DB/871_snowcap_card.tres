@@ -10,3 +10,5 @@ description_key = "SNOWCAP_CARD_DESC"
 weight = 1
 type = 2
 card_species = "snowcap"
+card_rules_id = 324
+card_rarity = "RARE"

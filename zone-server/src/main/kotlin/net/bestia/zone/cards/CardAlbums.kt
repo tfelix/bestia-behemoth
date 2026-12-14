@@ -105,7 +105,7 @@ class CardAlbums(
   }
 
   private fun isCard(held: Inventory.Item): Boolean {
-    return !held.equipped && itemTemplates.templateOf(held.itemId)?.cardSpecies != null
+    return !held.equipped && itemTemplates.templateOf(held.itemId)?.isCard == true
   }
 
   /** The album's row, made the first time it is used. */

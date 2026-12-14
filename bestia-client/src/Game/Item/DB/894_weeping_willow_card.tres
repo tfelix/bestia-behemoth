@@ -10,3 +10,5 @@ description_key = "WEEPING_WILLOW_CARD_DESC"
 weight = 1
 type = 2
 card_species = "weeping_willow"
+card_rules_id = 339
+card_rarity = "RARE"

@@ -10,3 +10,5 @@ description_key = "GLIMMERWING_CARD_DESC"
 weight = 1
 type = 2
 card_species = "glimmerwing"
+card_rules_id = 37
+card_rarity = "RARE"

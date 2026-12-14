@@ -10,3 +10,5 @@ description_key = "DROWNED_ONE_CARD_DESC"
 weight = 1
 type = 2
 card_species = "drowned_one"
+card_rules_id = 328
+card_rarity = "RARE"

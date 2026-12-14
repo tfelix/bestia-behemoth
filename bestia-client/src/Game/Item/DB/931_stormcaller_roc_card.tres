@@ -10,3 +10,5 @@ description_key = "STORMCALLER_ROC_CARD_DESC"
 weight = 1
 type = 2
 card_species = "stormcaller_roc"
+card_rules_id = 41
+card_rarity = "ULTRA_RARE"

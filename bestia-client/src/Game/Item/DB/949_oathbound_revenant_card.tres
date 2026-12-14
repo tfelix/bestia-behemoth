@@ -10,3 +10,5 @@ description_key = "OATHBOUND_REVENANT_CARD_DESC"
 weight = 1
 type = 2
 card_species = "oathbound_revenant"
+card_rules_id = 377
+card_rarity = "RARE"

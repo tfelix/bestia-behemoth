@@ -10,3 +10,5 @@ description_key = "BRISTLEHOG_CARD_DESC"
 weight = 1
 type = 2
 card_species = "bristlehog"
+card_rules_id = 317
+card_rarity = "RARE"
