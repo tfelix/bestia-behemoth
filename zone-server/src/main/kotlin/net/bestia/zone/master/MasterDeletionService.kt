@@ -49,6 +49,7 @@ import net.bestia.zone.account.persistence.OrderPresetRepository
  * - **Learned facts** ([FactService.deleteAllOf]) - keyed by the master's id, without a foreign key.
  * - **Order presets** ([OrderPresetRepository]), **named places** ([OrderPlaceRepository]) and **diary lines**
  *   ([DiaryLineRepository]) - keyed by the master's id, without a foreign key.
+ * - **Rows a higher slice keeps per master** ([MasterDependents]), such as card decks.
  * - **Rows keyed by an item instance** ([ItemInstanceDependents]) - a map chart or a spell scroll's attack is
  *   keyed by a real foreign key to the item instance that carries it, so it has to go before the instance does.
  */
@@ -66,6 +67,7 @@ class MasterDeletionService(
   private val diaryLines: DiaryLineRepository,
   private val orderPlaces: OrderPlaceRepository,
   private val namedPlaces: NamedPlaces,
+  private val masterDependents: List<MasterDependents>,
   private val statusEffectPersistenceService: StatusEffectPersistenceService,
   private val world: WorldView,
 ) {
@@ -144,6 +146,7 @@ class MasterDeletionService(
     diaryLines.deleteAllByMasterId(masterId)
     orderPlaces.deleteAllByMasterId(masterId)
     namedPlaces.of(masterId).forEach { namedPlaces.remove(it.id) }
+    masterDependents.forEach { it.deleteFor(masterId) }
 
     // Removed from the account's collection as well as deleted: `Account.master` cascades ALL but has no
     // orphanRemoval, so a still-listed master would be cascade-persisted again on flush - after we deleted it.
