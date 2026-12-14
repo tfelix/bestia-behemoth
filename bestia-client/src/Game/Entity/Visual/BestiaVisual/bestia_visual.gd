@@ -380,6 +380,11 @@ func set_selected(selected: bool) -> void:
 	_name_tag.visible = _selected or _hovered
 
 
+func set_pickable(pickable: bool) -> void:
+	if pick_area != null:
+		pick_area.input_ray_pickable = pickable
+
+
 func _on_area_3d_input_event(_camera: Node, event: InputEvent, event_position: Vector3, _normal: Vector3, _shape_idx: int) -> void:
 	if not MouseManager.is_click_event(event):
 		return

@@ -15,6 +15,9 @@ var _emblem: NameTagEmblem = null
 var _hovered: bool = false
 var _selected: bool = false
 
+## Takes the clicks and hovers.
+@export var pick_area: Area3D
+
 @onready var _anim_player: AnimationPlayer = $Mage/AnimationPlayer
 @onready var _cast_bar: CastBar = $CastBar
 @onready var _name_tag = $NameTag
@@ -143,6 +146,10 @@ func get_master_name() -> String:
 func set_selected(selected: bool) -> void:
 	_selected = selected
 	_name_tag.visible = _shows_name_tag()
+
+
+func set_pickable(pickable: bool) -> void:
+	pick_area.input_ray_pickable = pickable
 
 
 func _on_area_3d_input_event(_camera: Node, event: InputEvent, event_position: Vector3, _normal: Vector3, _shape_idx: int) -> void:

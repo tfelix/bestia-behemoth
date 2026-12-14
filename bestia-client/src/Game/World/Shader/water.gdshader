@@ -454,8 +454,11 @@ void fragment() {
 	ALBEDO = albedo * alpha * (1.0 - reflection) * inverse_covered;
 	EMISSION = reflected * reflection * inverse_covered;
 	ALPHA = covered;
-	NORMAL = view_normal;
-	ROUGHNESS = water_roughness;
+	// Foam is lit as a matte, level sheet: the waves' normals under it lit the white in glints and dark streaks that
+	// read as reflections in it.
+	vec3 level_normal = normalize((VIEW_MATRIX * vec4(FRONT_FACING ? mesh_normal : -mesh_normal, 0.0)).xyz);
+	NORMAL = normalize(mix(view_normal, level_normal, foam));
+	ROUGHNESS = mix(water_roughness, 1.0, foam);
 	SPECULAR = sheen_strength * (1.0 - foam);
 	METALLIC = 0.0;
 }

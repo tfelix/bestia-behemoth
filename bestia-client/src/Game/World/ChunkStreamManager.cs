@@ -174,8 +174,8 @@ namespace BestiaBehemothClient.Game.World
     private readonly Dictionary<ChunkKey, List<PitchedRoof.Spec>> _roofs = new();
 
     /// <summary>
-    /// The column's flat roof pieces that a pitched roof is drawn over instead. They still decide walking, sight and
-    /// shelter; they are only not drawn.
+    /// The column's flat roof pieces that a pitched roof is drawn over instead, and the pieces sent as unseen. They
+    /// still decide walking, sight and shelter; they are only not drawn.
     /// </summary>
     private readonly Dictionary<ChunkKey, HashSet<long>> _undrawn = new();
 
@@ -711,7 +711,7 @@ namespace BestiaBehemothClient.Game.World
       }
 
       var roofs = new List<PitchedRoof.Spec>();
-      var undrawn = new HashSet<long>();
+      var undrawn = new HashSet<long>(structures.Unseen);
       foreach (var placement in structures.Prefabs)
       {
         var roof = PrefabCatalogue.Shared.TryGet(placement.PrefabId, out var prefab)
