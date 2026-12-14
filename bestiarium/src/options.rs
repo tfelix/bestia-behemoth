@@ -9,7 +9,7 @@ use crate::text::{ability_text, cost_text};
 use serde::Serialize;
 use std::collections::BTreeMap;
 
-#[derive(Serialize)]
+#[derive(Debug, Serialize)]
 pub struct Options {
     pub wellsprings: Vec<u32>,
     pub channels: Vec<FieldId>,
@@ -29,7 +29,7 @@ pub struct Options {
     pub only_pass: bool,
 }
 
-#[derive(Serialize)]
+#[derive(Debug, Serialize)]
 pub struct InvokeOption {
     pub position: u32,
     pub card: CardId,
@@ -39,7 +39,7 @@ pub struct InvokeOption {
     pub max_x: u32,
 }
 
-#[derive(Serialize)]
+#[derive(Debug, Serialize)]
 pub struct UpkeepOption {
     pub source: FieldId,
     pub card: CardId,
@@ -47,7 +47,7 @@ pub struct UpkeepOption {
     pub can_pay: bool,
 }
 
-#[derive(Serialize)]
+#[derive(Debug, Serialize)]
 pub struct ActivateOption {
     pub source: FieldId,
     pub ability: u32,
