@@ -1,6 +1,6 @@
 {
   "name": "First Hunt",
-  "params": { "start_health": 20, "start_hand": 7, "max_hand": 7, "min_deck": 40, "max_copies": 4 },
+  "params": { "start_health": 20, "start_hand": 7, "max_hand": 7, "min_deck": 60, "max_copies": 4 },
   "cards": [
     {"id": 1, "name": "Ember Vent", "kind": "wellspring", "element": "fire"},
     {"id": 2, "name": "Tide Pool", "kind": "wellspring", "element": "water"},
