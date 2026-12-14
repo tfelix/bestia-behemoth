@@ -8,4 +8,4 @@ item_id = 960
 name_key = "FIRST_HUNT_HOLY_STARTER"
 description_key = "FIRST_HUNT_HOLY_STARTER_DESC"
 weight = 20
-type = 2
+type = 0
