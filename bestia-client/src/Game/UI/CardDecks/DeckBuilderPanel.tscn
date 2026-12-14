@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/UI/CardDecks/deck_builder_panel.gd" id="1_decks"]
+
+[node name="DeckBuilderPanel" type="PanelContainer"]
+custom_minimum_size = Vector2(860, 560)
+offset_right = 860.0
+offset_bottom = 560.0
+script = ExtResource("1_decks")

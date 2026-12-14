@@ -59,6 +59,7 @@
 [ext_resource type="PackedScene" path="res://Game/UI/WorldEnd/WorldEnd.tscn" id="99_world_end"]
 [ext_resource type="PackedScene" path="res://Game/UI/BestiaStorage/BestiaStoragePanel.tscn" id="99_bestiastorage"]
 [ext_resource type="PackedScene" path="res://Game/UI/CardAlbum/CardAlbumPanel.tscn" id="cardalbum_panel"]
+[ext_resource type="PackedScene" path="res://Game/UI/CardDecks/DeckBuilderPanel.tscn" id="deckbuilder_panel"]
 [ext_resource type="PackedScene" path="res://Game/UI/Inn/InnPanel.tscn" id="100_inn"]
 [ext_resource type="PackedScene" path="res://Game/UI/BugReport/BugReport.tscn" id="101_bugreport"]
 [ext_resource type="PackedScene" path="res://Game/UI/Order/OrderPanel.tscn" id="102_order"]
@@ -277,6 +278,12 @@ layout_mode = 1
 content = ExtResource("cardalbum_panel")
 window_title = "Card Album"
 
+[node name="DeckBuilderWin" parent="." instance=ExtResource("8_wdgtw")]
+visible = false
+layout_mode = 1
+content = ExtResource("deckbuilder_panel")
+window_title = "Card Decks"
+
 [node name="OrderWin" parent="." instance=ExtResource("8_wdgtw")]
 visible = false
 layout_mode = 1
@@ -463,5 +470,6 @@ layout_mode = 1
 [connection signal="order_win_toggled" from="TopLeftColumn/MasterProfile" to="." method="_on_master_profile_order_win_toggled"]
 [connection signal="quest_log_win_toggled" from="TopLeftColumn/MasterProfile" to="." method="_on_master_profile_quest_log_win_toggled"]
 [connection signal="letters_win_toggled" from="TopLeftColumn/MasterProfile" to="." method="_on_master_profile_letters_win_toggled"]
+[connection signal="deck_builder_win_toggled" from="TopLeftColumn/MasterProfile" to="." method="_on_master_profile_deck_builder_win_toggled"]
 [connection signal="crafting_win_toggled" from="TopLeftColumn/MasterProfile" to="." method="_on_master_profile_crafting_win_toggled"]
 [connection signal="emotes_win_toggled" from="TopLeftColumn/MasterProfile" to="." method="_on_master_profile_emotes_win_toggled"]
