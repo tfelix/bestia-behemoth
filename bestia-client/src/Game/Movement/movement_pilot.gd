@@ -29,6 +29,10 @@ const _MAX_STALLS := 2
 ## until `PathComponentSMSG` comes back, and without a wait every one of those frames would send another.
 const _WALK_COOLDOWN := 0.4
 
+## How far inside the goal's reach a walk is aimed, in tiles. Rounding the aim to a whole tile moves it by up
+## to half a diagonal, and this keeps it in reach after that.
+const _AIM_INSIDE_REACH := 0.75
+
 var _goal: PilotGoal = null
 var _stalls := 0
 var _cooldown := 0.0
@@ -188,9 +192,29 @@ func _arrive() -> void:
 ## puts each step on the ground anyway.
 func _send_walk(entity: Entity) -> void:
 	_cooldown = _WALK_COOLDOWN
-	var goal := _goal.destination()
 	var at: Vector3 = entity.get_logical_position()
-	ConnectionManager.move_to(TileSpace.tile_centre(Vector3(goal.x, at.y, goal.y)))
+	var aim := _walk_aim(_horizontal(at))
+	ConnectionManager.move_to(TileSpace.tile_centre(Vector3(aim.x, at.y, aim.y)))
+
+
+## The tile a walk is sent to: on our side of the goal and just inside its reach, so the body stops where the
+## action reaches from rather than walking on into the person it came to talk to. The goal's own tile once a walk
+## has stalled, in case the tile in front of it is one the server will not walk onto.
+func _walk_aim(here: Vector2) -> Vector2:
+	var goal := _goal.destination()
+	var away := here - goal
+	if _stalls > 0 or away.is_zero_approx():
+		return goal
+
+	var reach := _goal.arrival_tiles()
+	var short_by := reach - _AIM_INSIDE_REACH
+	while short_by > 0.0:
+		var aim := (goal + away.normalized() * short_by).round()
+		if aim.distance_to(goal) <= reach:
+			return aim
+		short_by -= 0.5
+
+	return goal
 
 
 ## The x and z of a logical position, as the plane everything here reasons in. Godot is Y-up, so the

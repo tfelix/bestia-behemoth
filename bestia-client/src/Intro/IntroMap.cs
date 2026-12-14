@@ -50,6 +50,15 @@ namespace BestiaBehemothClient.Intro
     private const double FootRise = 4.0;
 
     private const double RisePerTile = 1.8;
+
+    /// <summary>Rows of scree along the cliff's foot.</summary>
+    private const int ScreeRows = 2;
+
+    /// <summary>How far the scree's outer row stands above the ground, at its lowest.</summary>
+    private const double ScreeRise = 1.8;
+
+    /// <summary>How much higher each row of scree stands than the one in front of it.</summary>
+    private const double ScreeRisePerRow = 0.8;
     private const double PeakNoise = 13.0;
 
     private const int DeepWaterBedZ = GroundZ - 4;
@@ -302,6 +311,10 @@ namespace BestiaBehemothClient.Intro
         {
           column.FillWater(StreamBedZ);
         }
+        else if (L.IsOpen(tileX, tileY) && distances.FromCliff[tileX, tileY] <= ScreeRows && !L.IsInCanyon(tileX, tileY))
+        {
+          column.Fill(ScreeSurface(tileX, tileY, distances.FromCliff[tileX, tileY]), Gravel, Gravel);
+        }
         else if (L.IsOpen(tileX, tileY))
         {
           var (top, under) = GroundMaterials(tileX, tileY, distances.FromCliff[tileX, tileY], distances.FromWater[tileX, tileY]);
@@ -338,17 +351,12 @@ namespace BestiaBehemothClient.Intro
         return (PackedEarth, Dirt);
       }
 
-      // A rim of mud along the water and of scree at the cliff's foot, so no grass stands at the waterline or grows
-      // out of the rock. Then a few rows of patchy grass: grass at the edge of bare ground grows short and sparse
+      // A rim of mud along the water, so no grass stands at the waterline. Then a few rows of patchy grass, from the
+      // water and from the scree at the cliff's foot: grass at the edge of bare ground grows short and sparse
       // (TerrainGrass), so the meadow rises to full height over them rather than at one line.
       if (fromWater <= 1)
       {
         return (Mud, Dirt);
-      }
-
-      if (fromCliff <= 1)
-      {
-        return (Gravel, Dirt);
       }
 
       var fromEdge = Math.Min(fromWater, fromCliff);
@@ -403,6 +411,14 @@ namespace BestiaBehemothClient.Intro
     }
 
     private static double Wobble(double t) => 1.2 * (2.0 * ValueNoise(t, 3.7) - 1.0);
+
+    /// <summary>
+    /// The scree heaped along the cliff's foot, rising towards the rock: higher than <c>WalkRules.MaxStep</c>, so nobody
+    /// stands against the rock. The mesher starts a rise half a tile out in front of it, at the middle of the tile
+    /// before, so a body by one row of scree still stood in the cliff's face; by two it stands at the scree's foot.
+    /// </summary>
+    private static double ScreeSurface(int tileX, int tileY, int fromCliff) =>
+      GroundZ + ScreeRise + ScreeRisePerRow * (ScreeRows - fromCliff) + 0.4 * ValueNoise(tileX / 2.5 + 17.0, tileY / 2.5);
 
     private static double CliffSurface(int tileX, int tileY, int tilesFromOpen)
     {
