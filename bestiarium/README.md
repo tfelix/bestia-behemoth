@@ -159,7 +159,7 @@ its draw number only, and the table puts in the face it dealt.
 
 | Request | Answer |
 |---|---|
-| `{"op": "rules"}` | Name and hash of the rules the module has |
+| `{"op": "rules"}` | Name and hash of the rules the module has, and the id of every card |
 | `{"op": "check_deck", "deck"}` | `problems`: why the deck cannot be played, empty if it can |
 | `{"op": "open", "id", "decks", "seed", "clock", "now"}` | The verdict of the new match, or the `problems` of each deck |
 | `{"op": "act", "id", "seat", "action", "now"}` | The verdict, and `refused` if the action was not taken |

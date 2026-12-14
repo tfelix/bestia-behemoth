@@ -30,7 +30,7 @@ fn rules() -> &'static RuleSet {
 #[derive(Deserialize)]
 #[serde(tag = "op", rename_all = "snake_case")]
 enum Request {
-    /// Which rules this module deals.
+    /// Which rules this module deals, with the id of every card.
     Rules,
     /// Why a deck cannot be played. No problems means it can.
     CheckDeck { deck: Vec<CardId> },
@@ -69,7 +69,10 @@ bestiarium_abi::export_json_call!(answer);
 fn handle(tables: &mut BTreeMap<u64, Table<'static>>, request: Request) -> Value {
     let unknown = || json!({ "error": "no match with this id is open" });
     match request {
-        Request::Rules => json!({ "name": rules().name, "hash": Bytes(rules().hash()) }),
+        Request::Rules => {
+            let cards: Vec<CardId> = rules().cards().map(|card| card.id).collect();
+            json!({ "name": rules().name, "hash": Bytes(rules().hash()), "cards": cards })
+        }
         Request::CheckDeck { deck } => json!({ "problems": rules().deck_problems(&deck) }),
         Request::Open {
             id,
@@ -227,5 +230,10 @@ mod tests {
         let answer = ask(json!({ "op": "rules" }));
         assert_eq!(answer["name"], "First Hunt");
         assert_eq!(answer["hash"], json!(Bytes(rules().hash())));
+        assert_eq!(answer["cards"][0], 1);
+        assert_eq!(
+            answer["cards"].as_array().unwrap().len(),
+            rules().cards().count()
+        );
     }
 }
