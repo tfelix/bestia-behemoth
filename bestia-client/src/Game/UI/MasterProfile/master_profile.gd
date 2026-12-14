@@ -62,6 +62,7 @@ signal quest_log_win_toggled
 signal emotes_win_toggled
 signal letters_win_toggled
 signal crafting_win_toggled
+signal deck_builder_win_toggled
 
 func _ready() -> void:
 	add_to_group("world_blocking_ui")
@@ -395,3 +396,7 @@ func _on_quests_pressed() -> void:
 
 func _on_letters_pressed() -> void:
 	letters_win_toggled.emit()
+
+
+func _on_decks_pressed() -> void:
+	deck_builder_win_toggled.emit()
