@@ -754,6 +754,8 @@ enum OpError {
   ROUTE_TOO_DANGEROUS = 501;
   // A card album holds as many cards as it has sleeves.
   CARD_ALBUM_FULL = 502;
+  // A master keeps at most this many card decks. The master deletes one first. Args: the most there may be.
+  CARD_DECK_LIMIT = 503;
 }
 
 message OperationError {
