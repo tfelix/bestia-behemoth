@@ -26,6 +26,9 @@ jobs:
           distribution: temurin
           java-version: 25
       - uses: gradle/actions/setup-gradle@v5
+      # The zone deals card matches with this module, and its tests must not skip them.
+      - run: rustup toolchain install stable --profile minimal --target wasm32-unknown-unknown
+      - run: ./bestiarium/table/build.sh
       # bus, login and api tests start Valkey and MariaDB with Testcontainers on the runner's Docker.
       - run: ./gradlew :zone-server:test :login-server:test :api-server:test :bus:test
 
