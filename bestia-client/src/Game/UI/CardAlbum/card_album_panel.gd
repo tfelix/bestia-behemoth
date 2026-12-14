@@ -8,6 +8,8 @@ extends PanelContainer
 ## Built in code, like [BestiaStoragePanel].
 
 signal album_opened()
+## The player wants to build decks from the cards.
+signal decks_requested()
 
 ## The last album the server sent; null until one arrives.
 var _album: CardAlbumSMSG
@@ -48,6 +50,11 @@ func _build() -> void:
 	header.add_child(_search)
 	_count = UiStyle.label("", 13, UiStyle.MUTED)
 	header.add_child(_count)
+	var decks := Button.new()
+	decks.text = tr("CARD_ALBUM_DECKS")
+	decks.tooltip_text = tr("CARD_DECKS_TOOLTIP")
+	decks.pressed.connect(decks_requested.emit)
+	header.add_child(decks)
 	root.add_child(header)
 
 	var scroll := ScrollContainer.new()

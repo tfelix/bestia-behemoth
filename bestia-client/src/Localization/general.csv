@@ -513,6 +513,7 @@ CARD_ALBUM_COUNT,{count} / {capacity} cards
 CARD_ALBUM_SEARCH,Search cards
 CARD_ALBUM_EMPTY,The album is empty. Drag cards from your bag onto this window.
 CARD_ALBUM_TAKE,Take
+CARD_ALBUM_DECKS,Decks
 CARD_ALBUM_TAKE_TOOLTIP,Take one copy back into your bag
 CARD_ALBUM_ORIGIN_UNKNOWN,Nobody knows where this copy was found
 CARD_MORE_COPIES,and {count} more copies
@@ -527,6 +528,27 @@ CARD_RARITY_COMMON,Common
 CARD_RARITY_UNCOMMON,Uncommon
 CARD_RARITY_RARE,Rare
 CARD_RARITY_ULTRA_RARE,Ultra Rare
+CARD_DECKS_NEW,New deck
+CARD_DECKS_NAME,Deck name
+CARD_DECKS_SAVE,Save
+CARD_DECKS_DELETE,Delete
+CARD_DECKS_DELETE_SURE,Really delete?
+CARD_DECKS_ALL_ELEMENTS,All elements
+CARD_DECKS_ALL_KINDS,All kinds
+CARD_DECKS_ALL_RARITIES,All rarities
+CARD_DECKS_OWNED_ONLY,Owned only
+CARD_DECKS_CELL_COUNTS,{deck} in deck · {owned} owned
+CARD_DECKS_COUNT,{count} / {min} cards
+CARD_DECKS_LESS,One copy less
+CARD_DECKS_MORE,One copy more
+CARD_DECKS_TOO_FEW,The deck needs {missing} more cards.
+CARD_DECKS_TOO_MANY_COPIES,At most {max} copies of {card}.
+CARD_DECKS_NOT_OWNED,You own only {owned} of {card}.
+CARD_DECKS_UNSAVED,Not saved
+CARD_DECKS_PLAYABLE,Playable
+CARD_DECKS_DRAFT,Draft
+CARD_DECKS_FULL,You have {max} decks. Delete one first.
+CARD_DECKS_TOOLTIP,Build card decks
 ITEM_MATERIAL_AXES,Material: {axes}
 ITEM_ATTACK_RANGE,Range: {tiles} tiles
 ITEM_MIN_LEVEL,Requires level {level}
