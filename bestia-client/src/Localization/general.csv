@@ -516,6 +516,17 @@ CARD_ALBUM_TAKE,Take
 CARD_ALBUM_TAKE_TOOLTIP,Take one copy back into your bag
 CARD_ALBUM_ORIGIN_UNKNOWN,Nobody knows where this copy was found
 CARD_MORE_COPIES,and {count} more copies
+CARD_KIND_BESTIA,Bestia
+CARD_KIND_QUICK,Quick
+CARD_KIND_RITUAL,Ritual
+CARD_KIND_RELIC,Relic
+CARD_KIND_SIGIL,Sigil
+CARD_KIND_WELLSPRING,Wellspring
+CARD_COLORLESS,Colorless
+CARD_RARITY_COMMON,Common
+CARD_RARITY_UNCOMMON,Uncommon
+CARD_RARITY_RARE,Rare
+CARD_RARITY_ULTRA_RARE,Ultra Rare
 ITEM_MATERIAL_AXES,Material: {axes}
 ITEM_ATTACK_RANGE,Range: {tiles} tiles
 ITEM_MIN_LEVEL,Requires level {level}
