@@ -8,4 +8,4 @@ item_id = 959
 name_key = "FIRST_HUNT_WIND_STARTER"
 description_key = "FIRST_HUNT_WIND_STARTER_DESC"
 weight = 20
-type = 2
+type = 0

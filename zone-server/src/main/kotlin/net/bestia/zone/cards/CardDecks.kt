@@ -50,25 +50,37 @@ class CardDecks(
       return deny(accountId, OpError.REQUEST_REFUSED)
     }
 
-    val outcome = transactions.execute {
+    when (store(masterId, deckId, deckName, cards)) {
+      SaveOutcome.SAVED -> send(accountId)
+      SaveOutcome.LIMIT -> out.sendToPlayer(accountId, OperationErrorSMSG(OpError.CARD_DECK_LIMIT, listOf("$MAX_DECKS")))
+      SaveOutcome.NOT_FOUND -> deny(accountId, OpError.REQUEST_REFUSED)
+    }
+  }
+
+  /**
+   * The deck of an opened starter. The cards arrive even when the master has no room for another deck. No list is
+   * sent: this runs before the new cards are written, so it would call the deck not owned.
+   */
+  fun saveStarter(accountId: AccountId, masterId: Long, name: String, cards: Map<Int, Int>) {
+    if (store(masterId, null, name, cards) == SaveOutcome.LIMIT) {
+      out.sendToPlayer(accountId, OperationErrorSMSG(OpError.CARD_DECK_LIMIT, listOf("$MAX_DECKS")))
+    }
+  }
+
+  private fun store(masterId: Long, deckId: Long?, name: String, cards: Map<Int, Int>): SaveOutcome {
+    return transactions.execute {
       val deck = if (deckId == null) {
         if (decks.countByMasterId(masterId) >= MAX_DECKS) return@execute SaveOutcome.LIMIT
-        CardDeck(masterId, deckName)
+        CardDeck(masterId, name)
       } else {
         decks.findByIdAndMasterId(deckId, masterId) ?: return@execute SaveOutcome.NOT_FOUND
       }
-      deck.name = deckName
+      deck.name = name
       deck.cards.clear()
       deck.cards.putAll(cards)
       decks.save(deck)
       SaveOutcome.SAVED
-    }
-
-    when (outcome) {
-      SaveOutcome.SAVED -> send(accountId)
-      SaveOutcome.LIMIT -> out.sendToPlayer(accountId, OperationErrorSMSG(OpError.CARD_DECK_LIMIT, listOf("$MAX_DECKS")))
-      SaveOutcome.NOT_FOUND, null -> deny(accountId, OpError.REQUEST_REFUSED)
-    }
+    } ?: SaveOutcome.NOT_FOUND
   }
 
   fun delete(accountId: AccountId, deckId: Long) {

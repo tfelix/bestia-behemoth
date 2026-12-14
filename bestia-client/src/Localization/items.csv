@@ -2876,13 +2876,15 @@ OATHBOUND_REVENANT_CARD_DESC,"A Bestiarium card that shows the Oathbound Revenan
 
 A wild Oathbound Revenant drops it, very rarely."
 FIRST_HUNT_BOOSTER,First Hunt Booster
-FIRST_HUNT_BOOSTER_DESC,"A sealed booster pack of the ""First Hunt"" Bestiarium set, with random cards.
+FIRST_HUNT_BOOSTER_DESC,"A sealed booster pack of the ""First Hunt"" Bestiarium set with 15 random cards: one Wellspring, ten Common, three Uncommon and one Rare card. In one booster of eight, the Rare card is Ultra Rare instead.
 
-It cannot be opened yet."
+The chance to find one given card: Wellspring 17 %, Common 8 %, Uncommon 3.5 %, Rare 2 %, Ultra Rare 0.96 %.
+
+Double-click it to open it."
 FIRST_HUNT_FIRE_STARTER,First Hunt Fire Starter Deck
 FIRST_HUNT_FIRE_STARTER_DESC,"A sealed Fire starter deck of the ""First Hunt"" Bestiarium set, ready to play: 24 Ember Vent and two copies each of 18 Fire cards.
 
-It cannot be opened yet."
+Double-click it to open it. Its cards are also saved as a deck."
 CARD_ALBUM,Card Album
 CARD_ALBUM_DESC,"A leather album with sleeves for a thousand Bestiarium cards.
 
@@ -2906,23 +2908,23 @@ Satisfied for 20 min: +20% stamina regeneration, +4 VIT, +5% healing received."
 FIRST_HUNT_WATER_STARTER,First Hunt Water Starter Deck
 FIRST_HUNT_WATER_STARTER_DESC,"A sealed Water starter deck of the ""First Hunt"" Bestiarium set, ready to play: 24 Tide Pool and two copies each of 18 Water cards.
 
-It cannot be opened yet."
+Double-click it to open it. Its cards are also saved as a deck."
 FIRST_HUNT_EARTH_STARTER,First Hunt Earth Starter Deck
 FIRST_HUNT_EARTH_STARTER_DESC,"A sealed Earth starter deck of the ""First Hunt"" Bestiarium set, ready to play: 24 Old Grove and two copies each of 18 Earth cards.
 
-It cannot be opened yet."
+Double-click it to open it. Its cards are also saved as a deck."
 FIRST_HUNT_WIND_STARTER,First Hunt Wind Starter Deck
 FIRST_HUNT_WIND_STARTER_DESC,"A sealed Wind starter deck of the ""First Hunt"" Bestiarium set, ready to play: 24 Gale Ridge and two copies each of 18 Wind cards.
 
-It cannot be opened yet."
+Double-click it to open it. Its cards are also saved as a deck."
 FIRST_HUNT_HOLY_STARTER,First Hunt Holy Starter Deck
 FIRST_HUNT_HOLY_STARTER_DESC,"A sealed Holy starter deck of the ""First Hunt"" Bestiarium set, ready to play: 24 Sun Shrine and two copies each of 18 Holy cards.
 
-It cannot be opened yet."
+Double-click it to open it. Its cards are also saved as a deck."
 FIRST_HUNT_SHADOW_STARTER,First Hunt Shadow Starter Deck
 FIRST_HUNT_SHADOW_STARTER_DESC,"A sealed Shadow starter deck of the ""First Hunt"" Bestiarium set, ready to play: 24 Dusk Hollow and two copies each of 18 Shadow cards.
 
-It cannot be opened yet."
+Double-click it to open it. Its cards are also saved as a deck."
 EMBER_VENT_CARD,Ember Vent Card
 EMBER_VENT_CARD_DESC,"A Bestiarium card of the ""First Hunt"" set: Ember Vent.
 
