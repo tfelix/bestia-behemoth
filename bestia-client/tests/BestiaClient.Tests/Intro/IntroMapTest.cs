@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using BestiaBehemothClient.Game.World;
+using BestiaBehemothClient.Game.World.Mesh;
 using BestiaBehemothClient.Intro;
 using Xunit;
 using L = BestiaBehemothClient.Intro.IntroLayout;
@@ -62,6 +63,42 @@ namespace BestiaBehemothClient.Tests.Intro
         Assert.True(L.IsOpen(x, y), $"tile {x},{y} is reachable but not open ground");
         Assert.InRange(x, 2, IntroMap.TilesAcross - 3);
         Assert.InRange(y, 2, IntroMap.TilesAcross - 3);
+      }
+    }
+
+    /// <summary>
+    /// The mesher starts a cliff's rise half a tile out from it, so a body on the tile beside the cliff, or one tile further
+    /// out, stood in the rock.
+    /// </summary>
+    [Fact]
+    public void No_reachable_tile_lies_within_two_of_the_cliff()
+    {
+      foreach (var (x, y) in Reachable)
+      {
+        for (var dy = -2; dy <= 2; dy++)
+        for (var dx = -2; dx <= 2; dx++)
+        {
+          var (nx, ny) = (x + dx, y + dy);
+          var cliff = !L.IsOpen(nx, ny) && !L.IsInPond(nx, ny) && !L.IsInStream(nx, ny);
+          Assert.False(cliff, $"tile {x},{y} is reachable and next to the cliff at {nx},{ny}");
+        }
+      }
+    }
+
+    /// <summary>
+    /// The pond's stepped shore left a vertex over the water beside each corner of the bank with only air and water
+    /// in reach, and it was drawn as grey wedges on the mud.
+    /// </summary>
+    [Fact]
+    public void No_ground_is_drawn_in_the_grey_of_an_unknown_material()
+    {
+      foreach (var key in LocalZoneDriver.Map.Keys)
+      {
+        var terrain = SurfaceNets.Build(LocalZoneDriver.Map.Terrain, key, BlockAppearance.Current, 1.0f, IntroMap.Wrap).Terrain;
+        for (var i = 0; terrain != null && i < terrain.Vertices.Length; i++)
+        {
+          Assert.True(terrain.SlotWeights0[i * 4] < 255, $"chunk {key} draws its vertex at {terrain.Vertices[i]} grey");
+        }
       }
     }
 
@@ -139,6 +176,14 @@ namespace BestiaBehemothClient.Tests.Intro
     }
 
     private const int PackedEarth = 63;
+
+    /// <summary>Ground standing above the meadow: the scree at the cliff's foot, and the cliff itself.</summary>
+    internal static bool IsRaised(long tileX, long tileY)
+    {
+      var chunk = LocalZoneDriver.Map.ChunkAt(new ChunkKey((int)(tileX / WorldLayout.ChunkSize), (int)(tileY / WorldLayout.ChunkSize), 0));
+      return chunk.BlockAt((int)(tileX % WorldLayout.ChunkSize), (int)(tileY % WorldLayout.ChunkSize), IntroMap.GroundZ)
+             != VoxelChunk.AirBlockId;
+    }
 
     private static int TopBlockOf(int tileX, int tileY)
     {

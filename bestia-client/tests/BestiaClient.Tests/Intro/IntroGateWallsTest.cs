@@ -58,7 +58,7 @@ namespace BestiaBehemothClient.Tests.Intro
       open();
       var opened = ClientStructures();
 
-      // Only steps along the path: most of a gate's tiles are cliff.
+      // Only steps along the path: most of a gate's tiles are cliff, and the scree at its foot.
       var onOpenGround = steps.Where(step => IsOpen(step.OntoGate) && IsOpen(step.BeforeIt)).ToList();
       Assert.NotEmpty(onOpenGround);
       Assert.All(onOpenGround, step => Assert.True(IsAllowed(step.OntoGate, opened)));
@@ -71,7 +71,7 @@ namespace BestiaBehemothClient.Tests.Intro
     }
 
     private static bool IsOpen(Step step) =>
-      IntroLayout.IsOpen(step.FromX, step.FromY) && IntroLayout.IsOpen(step.ToX, step.ToY);
+      !IntroMapTest.IsRaised(step.FromX, step.FromY) && !IntroMapTest.IsRaised(step.ToX, step.ToY);
 
     private readonly record struct Step(long FromX, long FromY, long ToX, long ToY);
 

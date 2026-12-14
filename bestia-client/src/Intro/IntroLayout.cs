@@ -59,6 +59,12 @@ namespace BestiaBehemothClient.Intro
     /// <summary>How far an area's edge strays from its rectangle: this far in, and twice as far out.</summary>
     private const double EdgeJitter = 2.0;
 
+    /// <summary>
+    /// How far open ground reaches past an area's rectangle, for the scree heaped at the cliff's foot: the rectangle is
+    /// the ground to walk on, and the scree lies around it.
+    /// </summary>
+    private const int ScreeAllowance = 1;
+
     private static readonly TileRect[] OpenAreas = { Arena, NorthPath, WestPath, Forest, Home };
 
     /// <summary>Ground at meadow height rather than cliff.</summary>
@@ -73,7 +79,7 @@ namespace BestiaBehemothClient.Intro
       var jitter = EdgeJitter * (3.0 * IntroMap.ValueNoise(x / 8.0, y / 8.0) - 1.0);
       foreach (var area in OpenAreas)
       {
-        if (area.Inside(x, y) + jitter >= 0)
+        if (area.Inside(x, y) + jitter + ScreeAllowance >= 0)
         {
           return true;
         }
