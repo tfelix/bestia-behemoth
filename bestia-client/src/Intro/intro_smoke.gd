@@ -39,6 +39,8 @@ const _ARMOR := 2
 ## LocalZone.FirstLogEntityId: the first two logs a felled tree drops.
 const _FIRST_LOGS := [910000, 910001]
 const _FELLING_SEC := 5.0
+## How high up a tree a click on it is aimed: into its crown, which is what a player sees from above.
+const _CROWN_METRES := 3.0
 
 ## Out of the forest onto the path, under open sky.
 const _ON_THE_PATH := Vector2i(80, 205)
@@ -195,13 +197,22 @@ func _chop_firewood(shot: String) -> void:
 		_fail("the tree the hint points at is not drawn")
 		return
 
-	var beside := Vector2i(floori(tree.x) + 1, floori(tree.z))
+	var beside := Vector2i(floori(tree.x) + 3, floori(tree.z))
 	await _walk_to(beside, beside)
 	ConnectionManager.equip_item(_HATCHET_ITEM, _RIGHT_HAND)
 	ConnectionManager.equip_item(_JERKIN_ITEM, _ARMOR)
 	await _settle(0.3)
-	ConnectionManager.send_attack_entity(tree_id)
-	await _settle(_FELLING_SEC)
+
+	# As a player chops it: a click on its crown, which walks into reach and swings from there.
+	var picker := _picker_under_ray_to(tree + Vector3(0.0, _CROWN_METRES, 0.0))
+	if picker == null or picker.entity_id != tree_id:
+		_fail("a click on the tree's crown does not land on the tree")
+		return
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	MouseManager.get_instance().object_clicked(picker, click, tree)
+	await _settle(_FELLING_SEC + 1.0)
 	await _close_dialogs()
 	await _save_shot(shot)
 
@@ -211,6 +222,16 @@ func _chop_firewood(shot: String) -> void:
 		ConnectionManager.loot_item(log_id)
 	await _settle(0.5)
 	print("[smoke] felled the tree and picked up two logs")
+
+
+## The click target a ray from the camera through [param point] meets first, or null if it meets none.
+func _picker_under_ray_to(point: Vector3) -> PropPicker:
+	var camera := get_viewport().get_camera_3d()
+	var query := PhysicsRayQueryParameters3D.create(camera.global_position, point + (point - camera.global_position) * 0.2)
+	query.collide_with_areas = true
+	query.collide_with_bodies = false
+	var hit := camera.get_world_3d().direct_space_state.intersect_ray(query)
+	return hit.get("collider") as PropPicker if not hit.is_empty() else null
 
 
 ## Answers the Herald in the dialog window until the player asks for Dörthe, which begins the fight.
