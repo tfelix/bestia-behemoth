@@ -10,3 +10,5 @@ description_key = "SUNMANE_CARD_DESC"
 weight = 1
 type = 2
 card_species = "sunmane"
+card_rules_id = 47
+card_rarity = "RARE"

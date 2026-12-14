@@ -10,3 +10,5 @@ description_key = "SPOUTLE_CARD_DESC"
 weight = 1
 type = 2
 card_species = "spoutle"
+card_rules_id = 335
+card_rarity = "RARE"

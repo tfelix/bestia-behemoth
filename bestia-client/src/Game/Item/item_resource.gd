@@ -56,8 +56,16 @@ const MISSING_VISUAL: PackedScene = preload("res://Game/Entity/Visual/ItemVisual
 ## sync with items.yml by './gradlew syncItemDb'.
 @export var tool_kind: String = ""
 
-## The mob species a Bestiarium card shows, or empty for anything that is not a card. Only cards go into a card
-## album. Kept in sync with items.yml by './gradlew syncItemDb'.
+## The First Hunt card this item is, by its id in the rules file, or 0 for anything that is not a card. Only cards go
+## into a card album. Kept in sync with items.yml by './gradlew syncItemDb'.
+@export var card_rules_id: int = 0
+
+## The server's CardRarity name (COMMON, UNCOMMON, RARE, ULTRA_RARE), or empty for anything that is not a card. Kept
+## in sync with items.yml by './gradlew syncItemDb'.
+@export var card_rarity: String = ""
+
+## The mob species a species card shows, or empty for any other item. Kept in sync with items.yml by
+## './gradlew syncItemDb'.
 @export var card_species: String = ""
 
 ## How many tiles a ranged weapon shoots; 0 for anything swung. Kept in sync with items.yml by

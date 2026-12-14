@@ -10,3 +10,5 @@ description_key = "DROWNED_CAPTAIN_CARD_DESC"
 weight = 1
 type = 2
 card_species = "drowned_captain"
+card_rules_id = 358
+card_rarity = "ULTRA_RARE"

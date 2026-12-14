@@ -10,3 +10,5 @@ description_key = "EMBER_SOVEREIGN_CARD_DESC"
 weight = 1
 type = 2
 card_species = "ember_sovereign"
+card_rules_id = 370
+card_rarity = "ULTRA_RARE"

@@ -10,3 +10,5 @@ description_key = "MOONMARE_CARD_DESC"
 weight = 1
 type = 2
 card_species = "moonmare"
+card_rules_id = 46
+card_rarity = "RARE"

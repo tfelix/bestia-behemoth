@@ -10,3 +10,5 @@ description_key = "RAFFLESIA_QUEEN_CARD_DESC"
 weight = 1
 type = 2
 card_species = "rafflesia_queen"
+card_rules_id = 363
+card_rarity = "ULTRA_RARE"

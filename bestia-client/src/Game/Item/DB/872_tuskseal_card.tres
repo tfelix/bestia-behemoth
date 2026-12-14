@@ -10,3 +10,5 @@ description_key = "TUSKSEAL_CARD_DESC"
 weight = 1
 type = 2
 card_species = "tuskseal"
+card_rules_id = 20
+card_rarity = "RARE"

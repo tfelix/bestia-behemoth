@@ -10,3 +10,5 @@ description_key = "GARM_CARD_DESC"
 weight = 1
 type = 2
 card_species = "garm"
+card_rules_id = 365
+card_rarity = "ULTRA_RARE"

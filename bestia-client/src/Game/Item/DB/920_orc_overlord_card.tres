@@ -10,3 +10,5 @@ description_key = "ORC_OVERLORD_CARD_DESC"
 weight = 1
 type = 2
 card_species = "orc_overlord"
+card_rules_id = 356
+card_rarity = "ULTRA_RARE"

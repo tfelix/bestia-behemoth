@@ -10,3 +10,5 @@ description_key = "NEEDLEWALKER_CARD_DESC"
 weight = 1
 type = 2
 card_species = "needlewalker"
+card_rules_id = 340
+card_rarity = "RARE"

@@ -10,3 +10,5 @@ description_key = "EMBER_PHOENIX_CARD_DESC"
 weight = 1
 type = 2
 card_species = "ember_phoenix"
+card_rules_id = 12
+card_rarity = "ULTRA_RARE"

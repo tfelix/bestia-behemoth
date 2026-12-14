@@ -10,3 +10,5 @@ description_key = "FIELDRAT_CARD_DESC"
 weight = 1
 type = 2
 card_species = "fieldrat"
+card_rules_id = 306
+card_rarity = "RARE"

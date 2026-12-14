@@ -10,3 +10,5 @@ description_key = "ANCIENT_ROOTFATHER_CARD_DESC"
 weight = 1
 type = 2
 card_species = "ancient_rootfather"
+card_rules_id = 360
+card_rarity = "ULTRA_RARE"

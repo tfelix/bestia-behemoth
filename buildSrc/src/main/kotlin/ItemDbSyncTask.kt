@@ -75,6 +75,10 @@ abstract class ItemDbSyncTask : DefaultTask() {
     @JsonProperty("weapon-type")
     val weaponType: String? = null,
     val tool: String? = null,
+    @JsonProperty("card-rules-id")
+    val cardRulesId: Int? = null,
+    @JsonProperty("card-rarity")
+    val cardRarity: String? = null,
     @JsonProperty("card-species")
     val cardSpecies: String? = null,
     @JsonProperty("attack-range")
@@ -96,6 +100,8 @@ abstract class ItemDbSyncTask : DefaultTask() {
     val armorType: Int,
     val weaponType: String?,
     val toolKind: String?,
+    val cardRulesId: Int?,
+    val cardRarity: String?,
     val cardSpecies: String?,
     val attackRange: Int,
     val description: String?,
@@ -121,6 +127,8 @@ abstract class ItemDbSyncTask : DefaultTask() {
         armorType = armorTypeValueOf(item),
         weaponType = item.weaponType,
         toolKind = item.tool,
+        cardRulesId = item.cardRulesId,
+        cardRarity = item.cardRarity,
         cardSpecies = item.cardSpecies,
         attackRange = item.attackRange,
         description = item.description?.trim()?.takeIf { it.isNotEmpty() },
@@ -143,6 +151,8 @@ abstract class ItemDbSyncTask : DefaultTask() {
     val armorTypePattern = Regex("""^armor_type\s*=\s*(\d+)""", RegexOption.MULTILINE)
     val weaponTypePattern = Regex("""^weapon_type\s*=\s*"([^"]*)"""", RegexOption.MULTILINE)
     val toolKindPattern = Regex("""^tool_kind\s*=\s*"([^"]*)"""", RegexOption.MULTILINE)
+    val cardRulesIdPattern = Regex("""^card_rules_id\s*=\s*(\d+)""", RegexOption.MULTILINE)
+    val cardRarityPattern = Regex("""^card_rarity\s*=\s*"([^"]*)"""", RegexOption.MULTILINE)
     val cardSpeciesPattern = Regex("""^card_species\s*=\s*"([^"]*)"""", RegexOption.MULTILINE)
     val attackRangePattern = Regex("""^attack_range\s*=\s*(\d+)""", RegexOption.MULTILINE)
     val nameKeyPattern = Regex("""^name_key\s*=\s*"([^"]*)"""", RegexOption.MULTILINE)
@@ -204,6 +214,14 @@ abstract class ItemDbSyncTask : DefaultTask() {
       }
       if (expected.toolKind != null) {
         patchStringField(file, "tool_kind", toolKindPattern, expected.toolKind, id, shouldFix, problems)
+      }
+      if (expected.cardRulesId != null) {
+        patchNumericField(
+          file, "card_rules_id", cardRulesIdPattern, expected.cardRulesId, DEFAULT_CARD_RULES_ID, id, shouldFix, problems
+        )
+      }
+      if (expected.cardRarity != null) {
+        patchStringField(file, "card_rarity", cardRarityPattern, expected.cardRarity, id, shouldFix, problems)
       }
       if (expected.cardSpecies != null) {
         patchStringField(file, "card_species", cardSpeciesPattern, expected.cardSpecies, id, shouldFix, problems)
@@ -365,6 +383,8 @@ abstract class ItemDbSyncTask : DefaultTask() {
       if (expected.armorType != DEFAULT_ARMOR_TYPE) "\narmor_type = ${expected.armorType}" else ""
     val weaponTypeLine = if (expected.weaponType != null) "\nweapon_type = \"${expected.weaponType}\"" else ""
     val toolKindLine = if (expected.toolKind != null) "\ntool_kind = \"${expected.toolKind}\"" else ""
+    val cardRulesIdLine = if (expected.cardRulesId != null) "\ncard_rules_id = ${expected.cardRulesId}" else ""
+    val cardRarityLine = if (expected.cardRarity != null) "\ncard_rarity = \"${expected.cardRarity}\"" else ""
     val cardSpeciesLine = if (expected.cardSpecies != null) "\ncard_species = \"${expected.cardSpecies}\"" else ""
     val attackRangeLine =
       if (expected.attackRange != DEFAULT_ATTACK_RANGE) "\nattack_range = ${expected.attackRange}" else ""
@@ -378,7 +398,7 @@ abstract class ItemDbSyncTask : DefaultTask() {
     item_id = $id
     name_key = "$nameKey"
     description_key = "$descriptionKey"
-    """.trimIndent() + weightLine + levelLine + minLevelLine + typeLine + equipSlotLine + armorTypeLine + weaponTypeLine + toolKindLine + cardSpeciesLine +
+    """.trimIndent() + weightLine + levelLine + minLevelLine + typeLine + equipSlotLine + armorTypeLine + weaponTypeLine + toolKindLine + cardRulesIdLine + cardRarityLine + cardSpeciesLine +
       attackRangeLine + "\n"
   }
 
@@ -390,6 +410,7 @@ abstract class ItemDbSyncTask : DefaultTask() {
     private const val DEFAULT_EQUIP_SLOT = 0
     private const val DEFAULT_ARMOR_TYPE = 0
     private const val DEFAULT_ATTACK_RANGE = 0
+    private const val DEFAULT_CARD_RULES_ID = 0
 
     /** Must mirror `net.bestia.zone.item.Item.ItemType` and `ItemResource.ItemType`. */
     private val TYPE_ORDER = listOf("USABLE", "EQUIP", "ETC", "AMMO")

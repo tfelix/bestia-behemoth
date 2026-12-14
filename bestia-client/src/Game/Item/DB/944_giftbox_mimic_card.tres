@@ -10,3 +10,5 @@ description_key = "GIFTBOX_MIMIC_CARD_DESC"
 weight = 1
 type = 2
 card_species = "giftbox_mimic"
+card_rules_id = 373
+card_rarity = "RARE"

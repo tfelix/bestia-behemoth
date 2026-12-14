@@ -10,3 +10,5 @@ description_key = "DUNE_DEVOURER_CARD_DESC"
 weight = 1
 type = 2
 card_species = "dune_devourer"
+card_rules_id = 349
+card_rarity = "RARE"

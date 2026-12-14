@@ -47,9 +47,16 @@ class ItemTemplateRegistry(
     val toolKind: ToolKind? = null,
     val equipSlot: EquipmentSlot? = null,
     val noviceOnly: Boolean = false,
+    /** The First Hunt card this item is; null for anything that is not a card. */
+    val cardRulesId: Int? = null,
     /** The species a Bestiarium card shows; null for anything else. */
     val cardSpecies: String? = null,
   ) {
+    val isCard: Boolean
+      get() {
+        return cardRulesId != null
+      }
+
     val isAmmo: Boolean
       get() {
         return type == Item.ItemType.AMMO
@@ -87,7 +94,7 @@ class ItemTemplateRegistry(
       it.id to Template(
         it.id, it.baseLevel, it.weight, it.stackable, it.maxDurability, it.material, it.type, it.ammoType, it.element,
         it.attackRange, it.twoHanded, it.script, it.bound, it.weaponType, it.armorType, it.toolKind, it.equipSlot,
-        it.noviceOnly, it.cardSpecies,
+        it.noviceOnly, it.cardRulesId, it.cardSpecies,
       )
     }
   }

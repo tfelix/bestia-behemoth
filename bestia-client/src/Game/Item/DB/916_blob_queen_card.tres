@@ -10,3 +10,5 @@ description_key = "BLOB_QUEEN_CARD_DESC"
 weight = 1
 type = 2
 card_species = "blob_queen"
+card_rules_id = 353
+card_rarity = "ULTRA_RARE"

@@ -169,7 +169,7 @@ func _can_drop_data(_at_position: Vector2, data: Variant) -> bool:
 		return false
 	var item := ItemDB.get_instance().get_item(data.get("id", 0))
 
-	return item != null and not item.card_species.is_empty()
+	return item != null and item.card_rules_id > 0
 
 
 func _drop_data(_at_position: Vector2, data: Variant) -> void:

@@ -171,10 +171,16 @@ class Item(
   @Column(columnDefinition = "TEXT", nullable = true)
   var description: String? = null,
 
-  /**
-   * The mob species a Bestiarium card shows; null for anything that is not a card. Only cards go into a card
-   * album.
-   */
+  /** The First Hunt card this item is; null for anything that is not a card. Only cards go into a card album. */
+  @Column(name = "card_rules_id", nullable = true)
+  var cardRulesId: Int? = null,
+
+  @Enumerated(EnumType.STRING)
+  @JdbcTypeCode(SqlTypes.VARCHAR)
+  @Column(name = "card_rarity", nullable = true, length = 16)
+  var cardRarity: CardRarity? = null,
+
+  /** The mob species a Bestiarium card shows, for a species card that drops from its mob only. */
   @Column(name = "card_species", nullable = true, length = 64)
   var cardSpecies: String? = null
 ) {
@@ -306,11 +312,19 @@ class Item(
     require(!isCard || (type == ItemType.ETC && !stackable)) {
       "Card $identifier must be a non-stackable ETC item"
     }
+
+    require(isCard == (cardRarity != null)) {
+      "Item $identifier must have both a card-rules-id and a card-rarity, or neither"
+    }
+
+    require(cardSpecies == null || isCard) {
+      "Item $identifier shows a card species but has no card-rules-id"
+    }
   }
 
   val isCard: Boolean
     get() {
-      return cardSpecies != null
+      return cardRulesId != null
     }
 
   private val isThrown: Boolean

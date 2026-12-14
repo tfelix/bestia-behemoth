@@ -10,3 +10,5 @@ description_key = "BANSHEE_CARD_DESC"
 weight = 1
 type = 2
 card_species = "banshee"
+card_rules_id = 347
+card_rarity = "RARE"
