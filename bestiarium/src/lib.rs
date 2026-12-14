@@ -11,6 +11,7 @@ pub mod commit;
 mod effect;
 pub mod element;
 pub mod kernel;
+pub mod options;
 pub mod rules;
 pub mod state;
 pub mod text;

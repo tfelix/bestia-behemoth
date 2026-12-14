@@ -1,13 +1,13 @@
 //! One match of the human master against the simple opponent. Both sides live in this module,
 //! and still every message goes through the signed log, as it would between two machines.
 
-use crate::options::options;
 use bestiarium::action::{Action, Illegal};
 use bestiarium::bot;
 use bestiarium::card::{CardDef, CardId, CardKind};
 use bestiarium::commit::{Digest, HashChain, commitment, deck_list_commitment, seal};
 use bestiarium::element::Element;
 use bestiarium::kernel::step;
+use bestiarium::options::options;
 use bestiarium::rules::RuleSet;
 use bestiarium::state::{Awaiting, GameState, Seat, Target};
 use bestiarium::text::rules_text;

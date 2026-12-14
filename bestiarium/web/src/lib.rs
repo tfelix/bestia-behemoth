@@ -1,7 +1,6 @@
 //! The engine as a WebAssembly module. The page sends one JSON request per call and gets one
 //! JSON answer. Requests carry the page's time in milliseconds: the module has no clock.
 
-mod options;
 mod session;
 
 use serde::Deserialize;
