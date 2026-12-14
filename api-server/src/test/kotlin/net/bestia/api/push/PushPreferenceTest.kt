@@ -9,7 +9,7 @@ class PushPreferenceTest {
 
   @Test
   fun `quiet hours that wrap past midnight cover the night in the player's own zone`() {
-    val preference = PushPreference(1L, quietFrom = 22 * 60, quietTo = 7 * 60, timeZone = "Europe/Berlin")
+    val preference = PushPreference(1L, quietFrom = (22 * 60).toShort(), quietTo = (7 * 60).toShort(), timeZone = "Europe/Berlin")
 
     assertTrue(preference.isQuietAt(ZonedDateTime.parse("2026-10-21T21:30:00Z")))
     assertTrue(preference.isQuietAt(ZonedDateTime.parse("2026-10-22T04:59:00Z")))
