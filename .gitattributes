@@ -2,3 +2,5 @@
 *.sh text eol=lf
 *.bat text eol=crlf
 *.jar binary
+# The engine hashes the rules file byte for byte and its tests compare text files, so no CRLF on any machine.
+/bestiarium/** text=auto eol=lf
