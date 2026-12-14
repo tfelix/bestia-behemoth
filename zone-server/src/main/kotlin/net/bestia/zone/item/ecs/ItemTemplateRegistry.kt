@@ -8,6 +8,7 @@ import net.bestia.zone.battle.Element
 import net.bestia.zone.battle.RangedWeapon
 import net.bestia.zone.battle.ammo.AmmoType
 import net.bestia.zone.item.material.ItemMaterial
+import net.bestia.zone.item.persistence.CardRarity
 import net.bestia.zone.item.persistence.Item
 import net.bestia.zone.item.persistence.ItemRepository
 import org.springframework.stereotype.Component
@@ -49,6 +50,7 @@ class ItemTemplateRegistry(
     val noviceOnly: Boolean = false,
     /** The First Hunt card this item is; null for anything that is not a card. */
     val cardRulesId: Int? = null,
+    val cardRarity: CardRarity? = null,
     /** The species a Bestiarium card shows; null for anything else. */
     val cardSpecies: String? = null,
   ) {
@@ -94,7 +96,7 @@ class ItemTemplateRegistry(
       it.id to Template(
         it.id, it.baseLevel, it.weight, it.stackable, it.maxDurability, it.material, it.type, it.ammoType, it.element,
         it.attackRange, it.twoHanded, it.script, it.bound, it.weaponType, it.armorType, it.toolKind, it.equipSlot,
-        it.noviceOnly, it.cardRulesId, it.cardSpecies,
+        it.noviceOnly, it.cardRulesId, it.cardRarity, it.cardSpecies,
       )
     }
   }
