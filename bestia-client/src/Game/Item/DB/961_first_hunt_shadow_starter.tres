@@ -8,4 +8,4 @@ item_id = 961
 name_key = "FIRST_HUNT_SHADOW_STARTER"
 description_key = "FIRST_HUNT_SHADOW_STARTER_DESC"
 weight = 20
-type = 2
+type = 0
