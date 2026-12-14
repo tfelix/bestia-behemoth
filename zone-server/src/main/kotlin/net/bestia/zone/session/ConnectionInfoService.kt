@@ -9,8 +9,6 @@ import net.bestia.zone.util.PlayerBestiaId
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.stereotype.Service
 import java.util.concurrent.ConcurrentHashMap
-import kotlin.contracts.ExperimentalContracts
-import kotlin.contracts.contract
 
 /**
  * This service keeps track of the current master and its entity id and selected entity
@@ -243,17 +241,13 @@ class ConnectionInfoService(
   }
 
   fun getSelectedMasterEntityId(accountId: AccountId): MasterEntityId {
-    val session = sessions[accountId]
-
-    requireActiveSession(session, accountId)
+    val session = requireActiveSession(accountId)
 
     return session.master.entityId
   }
 
   fun getMasterId(accountId: AccountId): Long {
-    val session = sessions[accountId]
-
-    requireActiveSession(session, accountId)
+    val session = requireActiveSession(accountId)
 
     return session.master.masterId
   }
@@ -280,9 +274,7 @@ class ConnectionInfoService(
   ) {
     LOG.info { "Activate entity: $selectedEntityId for account: $accountId" }
 
-    val session = sessions[accountId]
-
-    requireActiveSession(session, accountId)
+    val session = requireActiveSession(accountId)
 
     val activeMasterId = session.master.masterId
     val ownedEntities = session.playerEntitiesByMaster[activeMasterId] ?: emptySet()
@@ -296,9 +288,7 @@ class ConnectionInfoService(
   }
 
   fun getActiveEntityId(accountId: AccountId): EntityId {
-    val session = sessions[accountId]
-
-    requireActiveSession(session, accountId)
+    val session = requireActiveSession(accountId)
 
     return session.currentActiveEntity
   }
@@ -309,9 +299,7 @@ class ConnectionInfoService(
    * [net.bestia.zone.account.persistence.Master]) without the caller re-deriving it from the entity id.
    */
   fun getActivePlayerBestiaId(accountId: AccountId): PlayerBestiaId? {
-    val session = sessions[accountId]
-
-    requireActiveSession(session, accountId)
+    val session = requireActiveSession(accountId)
 
     val activeEntityId = session.currentActiveEntity
     if (activeEntityId == session.master.entityId) {
@@ -343,15 +331,8 @@ class ConnectionInfoService(
     }
   }
 
-  @OptIn(ExperimentalContracts::class)
-  private final fun requireActiveSession(session: Session?, accountId: AccountId) {
-    contract {
-      returns() implies (session is ActiveConnection)
-    }
-
-    if (session !is ActiveConnection) {
-      throw NoActiveSessionException(accountId)
-    }
+  private fun requireActiveSession(accountId: AccountId): ActiveConnection {
+    return sessions[accountId] as? ActiveConnection ?: throw NoActiveSessionException(accountId)
   }
 
   companion object {
