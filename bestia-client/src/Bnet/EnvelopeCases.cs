@@ -23,7 +23,13 @@ namespace BestiaBehemothClient.Bnet.Message
 
     /// <summary>Sent by the server, and deliberately not acted on by this client yet.</summary>
     public static readonly IReadOnlyCollection<Envelope.MessageOneofCase> NotUsedYet =
-      new HashSet<Envelope.MessageOneofCase>();
+      new HashSet<Envelope.MessageOneofCase>
+      {
+        // The card board and the challenge flow read them.
+        Envelope.MessageOneofCase.CardMatchChallenge,
+        Envelope.MessageOneofCase.CardMatchView,
+        Envelope.MessageOneofCase.CardMatchEnd,
+      };
 
     public static IEnumerable<Envelope.MessageOneofCase> SentByServer()
     {

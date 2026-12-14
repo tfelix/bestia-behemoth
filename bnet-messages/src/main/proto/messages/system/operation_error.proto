@@ -758,6 +758,17 @@ enum OpError {
   CARD_DECK_LIMIT = 503;
   // The cards of a booster or a starter deck do not fit in the bag. The player makes room first.
   CARD_PACK_TOO_HEAVY = 504;
+  // Card matches are off on this zone.
+  CARD_MATCHES_OFF = 505;
+  // The master cannot be challenged now: gone, not a master, or at another table.
+  CARD_MATCH_TARGET_UNAVAILABLE = 506;
+  CARD_MATCH_OUT_OF_RANGE = 507;
+  // The chosen deck breaks the rules, or names cards the master does not own.
+  CARD_MATCH_DECK_NOT_PLAYABLE = 508;
+  // args: the name of the master who declined.
+  CARD_MATCH_DECLINED = 509;
+  // args: the name of the challenged master.
+  CARD_MATCH_EXPIRED = 510;
 }
 
 message OperationError {

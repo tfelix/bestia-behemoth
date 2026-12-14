@@ -26,7 +26,7 @@ namespace Bnet {
           string.Concat(
             "CiVtZXNzYWdlcy9zeXN0ZW0vb3BlcmF0aW9uX2Vycm9yLnByb3RvEgRibmV0",
             "IjsKDk9wZXJhdGlvbkVycm9yEhsKBGNvZGUYASABKA4yDS5ibmV0Lk9wRXJy",
-            "b3ISDAoEYXJncxgCIAMoCSq2SAoHT3BFcnJvchIdChlNQVNURVJfTkFNRV9B",
+            "b3ISDAoEYXJncxgCIAMoCSrlSQoHT3BFcnJvchIdChlNQVNURVJfTkFNRV9B",
             "TFJFQURZX1RBS0VOEAASHgoaTUFTVEVSX01BWF9NQVNURVJTX1JFQUNIRUQQ",
             "ARIXChNNQVNURVJfSU5WQUxJRF9OQU1FEAISGAoUTUFTVEVSX0dFTkVSQUxf",
             "RVJST1IQAxIcChhFUVVJUF9TTE9UX05PVF9BVkFJTEFCTEUQBBIYChRFUVVJ",
@@ -231,9 +231,13 @@ namespace Bnet {
             "ChJUT1dOX0xFVkVMX1RPT19MT1cQ8wMSFQoQT0ZGSUNFX01BWF9MRVZFTBD0",
             "AxIYChNST1VURV9UT09fREFOR0VST1VTEPUDEhQKD0NBUkRfQUxCVU1fRlVM",
             "TBD2AxIUCg9DQVJEX0RFQ0tfTElNSVQQ9wMSGAoTQ0FSRF9QQUNLX1RPT19I",
-            "RUFWWRD4AyIECC4QLiIECDEQMSoSU0hPUF9UUkVBU1VSWV9GVUxMKhdDUkFG",
-            "VF9XT1JMRF9PVVRfT0ZfR09MREIsChVuZXQuYmVzdGlhLmJuZXQucHJvdG9C",
-            "E09wZXJhdGlvbkVycm9yUHJvdG9iBnByb3RvMw=="));
+            "RUFWWRD4AxIVChBDQVJEX01BVENIRVNfT0ZGEPkDEiIKHUNBUkRfTUFUQ0hf",
+            "VEFSR0VUX1VOQVZBSUxBQkxFEPoDEhwKF0NBUkRfTUFUQ0hfT1VUX09GX1JB",
+            "TkdFEPsDEiEKHENBUkRfTUFUQ0hfREVDS19OT1RfUExBWUFCTEUQ/AMSGAoT",
+            "Q0FSRF9NQVRDSF9ERUNMSU5FRBD9AxIXChJDQVJEX01BVENIX0VYUElSRUQQ",
+            "/gMiBAguEC4iBAgxEDEqElNIT1BfVFJFQVNVUllfRlVMTCoXQ1JBRlRfV09S",
+            "TERfT1VUX09GX0dPTERCLAoVbmV0LmJlc3RpYS5ibmV0LnByb3RvQhNPcGVy",
+            "YXRpb25FcnJvclByb3RvYgZwcm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Bnet.OpError), }, null, new pbr::GeneratedClrTypeInfo[] {
@@ -1527,6 +1531,27 @@ namespace Bnet {
     /// The cards of a booster or a starter deck do not fit in the bag. The player makes room first.
     /// </summary>
     [pbr::OriginalName("CARD_PACK_TOO_HEAVY")] CardPackTooHeavy = 504,
+    /// <summary>
+    /// Card matches are off on this zone.
+    /// </summary>
+    [pbr::OriginalName("CARD_MATCHES_OFF")] CardMatchesOff = 505,
+    /// <summary>
+    /// The master cannot be challenged now: gone, not a master, or at another table.
+    /// </summary>
+    [pbr::OriginalName("CARD_MATCH_TARGET_UNAVAILABLE")] CardMatchTargetUnavailable = 506,
+    [pbr::OriginalName("CARD_MATCH_OUT_OF_RANGE")] CardMatchOutOfRange = 507,
+    /// <summary>
+    /// The chosen deck breaks the rules, or names cards the master does not own.
+    /// </summary>
+    [pbr::OriginalName("CARD_MATCH_DECK_NOT_PLAYABLE")] CardMatchDeckNotPlayable = 508,
+    /// <summary>
+    /// args: the name of the master who declined.
+    /// </summary>
+    [pbr::OriginalName("CARD_MATCH_DECLINED")] CardMatchDeclined = 509,
+    /// <summary>
+    /// args: the name of the challenged master.
+    /// </summary>
+    [pbr::OriginalName("CARD_MATCH_EXPIRED")] CardMatchExpired = 510,
   }
 
   #endregion

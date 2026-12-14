@@ -934,6 +934,9 @@ questgen:
 cards:
   album-capacity: 1000
   matches-enabled: true
+  match:
+    bank-minutes: 10
+    increment-seconds: 15
   dealer:
     towns: 3
     prices:
