@@ -10,3 +10,5 @@ description_key = "JADE_SKY_SERPENT_CARD_DESC"
 weight = 1
 type = 2
 card_species = "jade_sky_serpent"
+card_rules_id = 367
+card_rarity = "ULTRA_RARE"

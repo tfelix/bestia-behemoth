@@ -10,3 +10,5 @@ description_key = "CACKLER_CARD_DESC"
 weight = 1
 type = 2
 card_species = "cackler"
+card_rules_id = 332
+card_rarity = "RARE"

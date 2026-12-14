@@ -10,3 +10,5 @@ description_key = "SIDEWINDER_CARD_DESC"
 weight = 1
 type = 2
 card_species = "sidewinder"
+card_rules_id = 331
+card_rarity = "RARE"

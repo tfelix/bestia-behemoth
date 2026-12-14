@@ -10,3 +10,5 @@ description_key = "MERROW_RAIDER_CARD_DESC"
 weight = 1
 type = 2
 card_species = "merrow_raider"
+card_rules_id = 343
+card_rarity = "RARE"

@@ -10,3 +10,5 @@ description_key = "TALLHORN_CARD_DESC"
 weight = 1
 type = 2
 card_species = "tallhorn"
+card_rules_id = 319
+card_rarity = "RARE"

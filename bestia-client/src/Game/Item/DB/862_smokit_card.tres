@@ -10,3 +10,5 @@ description_key = "SMOKIT_CARD_DESC"
 weight = 1
 type = 2
 card_species = "smokit"
+card_rules_id = 318
+card_rarity = "RARE"

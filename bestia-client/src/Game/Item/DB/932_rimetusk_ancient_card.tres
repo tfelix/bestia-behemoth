@@ -10,3 +10,5 @@ description_key = "RIMETUSK_ANCIENT_CARD_DESC"
 weight = 1
 type = 2
 card_species = "rimetusk_ancient"
+card_rules_id = 366
+card_rarity = "ULTRA_RARE"

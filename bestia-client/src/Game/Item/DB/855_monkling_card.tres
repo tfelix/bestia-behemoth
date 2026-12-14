@@ -10,3 +10,5 @@ description_key = "MONKLING_CARD_DESC"
 weight = 1
 type = 2
 card_species = "monkling"
+card_rules_id = 313
+card_rarity = "RARE"

@@ -10,3 +10,5 @@ description_key = "SNOWPUP_CARD_DESC"
 weight = 1
 type = 2
 card_species = "snowpup"
+card_rules_id = 310
+card_rarity = "RARE"

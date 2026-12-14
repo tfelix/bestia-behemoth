@@ -10,3 +10,5 @@ description_key = "GRINLANTERN_CARD_DESC"
 weight = 1
 type = 2
 card_species = "grinlantern"
+card_rules_id = 372
+card_rarity = "RARE"

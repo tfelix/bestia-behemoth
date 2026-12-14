@@ -31,7 +31,7 @@ class CardOriginsTest {
     every { saveAll(any<Iterable<CardOrigin>>()) } answers { saved += firstArg<Iterable<CardOrigin>>(); saved }
   }
   private val items = mockk<ItemTemplateRegistry> {
-    every { templateOf(CARD) } returns template(CARD, cardSpecies = "wolf")
+    every { templateOf(CARD) } returns template(CARD, cardRulesId = 1)
     every { templateOf(APPLE) } returns template(APPLE)
   }
   private val worldService = mockk<WorldService> { every { record.name } returns "Genesis" }
@@ -72,14 +72,14 @@ class CardOriginsTest {
     assertNull(origins.of(301L))
   }
 
-  private fun template(id: Long, cardSpecies: String? = null) =
+  private fun template(id: Long, cardRulesId: Int? = null) =
     ItemTemplateRegistry.Template(
       id = id, baseLevel = 1, weight = 1, stackable = false, maxDurability = 0, material = ItemMaterial.PAPER,
-      cardSpecies = cardSpecies,
+      cardRulesId = cardRulesId,
     )
 
   private companion object {
-    const val CARD = 840L
+    const val CARD = 962L
     const val APPLE = 1L
   }
 }

@@ -10,3 +10,5 @@ description_key = "LEVIATHAN_CARD_DESC"
 weight = 1
 type = 2
 card_species = "leviathan"
+card_rules_id = 22
+card_rarity = "ULTRA_RARE"

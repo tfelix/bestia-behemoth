@@ -10,3 +10,5 @@ description_key = "CANYON_WYVERN_CARD_DESC"
 weight = 1
 type = 2
 card_species = "canyon_wyvern"
+card_rules_id = 350
+card_rarity = "RARE"

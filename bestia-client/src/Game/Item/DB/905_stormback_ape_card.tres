@@ -10,3 +10,5 @@ description_key = "STORMBACK_APE_CARD_DESC"
 weight = 1
 type = 2
 card_species = "stormback_ape"
+card_rules_id = 346
+card_rarity = "RARE"

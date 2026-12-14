@@ -10,3 +10,5 @@ description_key = "SCYTHID_CARD_DESC"
 weight = 1
 type = 2
 card_species = "scythid"
+card_rules_id = 36
+card_rarity = "RARE"

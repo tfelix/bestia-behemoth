@@ -10,3 +10,5 @@ description_key = "RESTLESS_LEVY_CARD_DESC"
 weight = 1
 type = 2
 card_species = "restless_levy"
+card_rules_id = 375
+card_rarity = "RARE"

@@ -10,3 +10,5 @@ description_key = "HONEYMAW_CARD_DESC"
 weight = 1
 type = 2
 card_species = "honeymaw"
+card_rules_id = 321
+card_rarity = "RARE"

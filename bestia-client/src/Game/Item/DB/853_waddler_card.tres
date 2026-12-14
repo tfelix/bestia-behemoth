@@ -10,3 +10,5 @@ description_key = "WADDLER_CARD_DESC"
 weight = 1
 type = 2
 card_species = "waddler"
+card_rules_id = 311
+card_rarity = "RARE"

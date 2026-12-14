@@ -10,3 +10,5 @@ description_key = "GEYSER_DRAKE_CARD_DESC"
 weight = 1
 type = 2
 card_species = "geyser_drake"
+card_rules_id = 342
+card_rarity = "RARE"

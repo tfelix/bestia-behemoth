@@ -10,3 +10,5 @@ description_key = "DUSKSTALKER_CARD_DESC"
 weight = 1
 type = 2
 card_species = "duskstalker"
+card_rules_id = 52
+card_rarity = "RARE"
