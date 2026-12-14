@@ -100,6 +100,9 @@ class MasterCreateScenario : BestiaNoSocketScenario(autoClientConnect = false) {
     clientPlayerNoMaster = gameClientFactory.getGameClient(
       accountId = accountNoMaster.id,
     )
+    // Without it the disconnect below does nothing, and the master selected here stays in the world that every
+    // later scenario class shares, next to their masters at the first spawn point.
+    clientPlayerNoMaster.connect()
   }
 
   @AfterAll
