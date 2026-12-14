@@ -206,7 +206,7 @@ any time.
 
 ### The deck
 
-- At least 40 cards.
+- At least 60 cards.
 - At most 4 copies of a card. Wellsprings have no limit.
 - Both masters start with 7 cards in the hand. The master who begins draws no card in the first
   turn.
