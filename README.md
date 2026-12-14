@@ -78,7 +78,7 @@ The [Quickstart guide](https://docs.bestia-game.net/docs/quickstart/) walks thro
 step: prerequisites, signing in the first time, the web client, ports, resetting the world and the usual
 problems. The short version follows.
 
-You need JDK 21, Docker, and for the client the [Godot 4.7 .NET build](https://godotengine.org/download) with the
+You need JDK 25, Docker, and for the client the [Godot 4.7 .NET build](https://godotengine.org/download) with the
 matching .NET SDK. Start the servers in this order, each in its own terminal (every `bootRun` brings up its own
 MariaDB through Docker Compose, and the zone's also brings up Valkey, which the other two need):
 
