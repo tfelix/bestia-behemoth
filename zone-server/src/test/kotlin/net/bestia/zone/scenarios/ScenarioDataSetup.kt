@@ -90,10 +90,11 @@ class ScenarioDataSetup(
    *
    * Public for the reason [grantFullBasicSkill] is: a scenario creating its own master needs it too.
    */
-  fun standOnWardStone(masterId: Long) {
+  fun standOnWardStone(masterId: Long): Vec3L {
     val master = masterRepository.findByIdOrThrow(masterId)
     master.currentPosition = master.spawnPosition
     masterRepository.save(master)
+    return master.spawnPosition
   }
 
   /**
@@ -182,16 +183,18 @@ class ScenarioDataSetup(
     val master1 = masterFactory.create(account1.id, createMasterData1)
 
     grantFullBasicSkill(master1.id)
-    standOnWardStone(master1.id)
+    val wardStone1 = standOnWardStone(master1.id)
 
     LOG.info { "Account 1 (ID: ${account1.id}) created" }
 
+    // The bestias stand with their masters. The origin is cold ocean: a fixture bestia there froze to death within
+    // four minutes, and it lives as long as the shared test context.
     // add 1. bestia to first master.
     playerBestiaCreateOperation.createAndSpawn(
       master1.id,
       PlayerBestiaCreateData(
         bestiaIdentifier = "blob",
-        spawnPosition = Vec3L.ZERO
+        spawnPosition = wardStone1
       )
     )
 
@@ -200,7 +203,7 @@ class ScenarioDataSetup(
       master1.id,
       PlayerBestiaCreateData(
         bestiaIdentifier = "blob",
-        spawnPosition = Vec3L.ZERO
+        spawnPosition = wardStone1
       )
     )
 
@@ -218,7 +221,8 @@ class ScenarioDataSetup(
     grantFullBasicSkill(master2.id)
     standOnWardStone(master2.id)
 
-    // add bestia to second master.
+    // add bestia to second master. Far from the ward stone, so OwnedEntitySyncScenario can tell that player 1 is not
+    // sent it.
     playerBestiaCreateOperation.createAndSpawn(
       master2.id,
       PlayerBestiaCreateData(
