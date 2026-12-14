@@ -15,6 +15,8 @@ dependencies {
 	implementation project(':worldgen')
 	// The Valkey bus the api-server asks this zone through, and the event stream it reads.
 	implementation project(':bus')
+	// Runs the card game's table module, which processResources copies in.
+	implementation project(':bestiarium-jvm')
 
 	implementation 'io.netty:netty-all:4.1.118.Final'
 	implementation 'io.github.oshai:kotlin-logging-jvm:7.0.3'
@@ -105,6 +107,11 @@ tasks.named('test') {
 processResources {
 	filesMatching("**/application.yml") {
 		expand(version: project.version)
+	}
+	// Cargo builds the card table module, not Gradle: bestiarium/table/build.sh. The build must not need a Rust
+	// toolchain, so a missing module is left out and the zone boots with card matches off.
+	from(rootProject.file('bestiarium/target/wasm32-unknown-unknown/release/bestiarium_table.wasm')) {
+		into 'bestiarium'
 	}
 }
 
