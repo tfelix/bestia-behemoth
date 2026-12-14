@@ -10,3 +10,5 @@ description_key = "GRAVE_WISP_CARD_DESC"
 weight = 1
 type = 2
 card_species = "grave_wisp"
+card_rules_id = 376
+card_rarity = "RARE"

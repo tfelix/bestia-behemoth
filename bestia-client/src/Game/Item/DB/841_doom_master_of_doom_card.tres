@@ -10,3 +10,5 @@ description_key = "DOOM_MASTER_OF_DOOM_CARD_DESC"
 weight = 1
 type = 2
 card_species = "doom_master_of_doom"
+card_rules_id = 55
+card_rarity = "ULTRA_RARE"

@@ -10,3 +10,5 @@ description_key = "LAKESONG_UNDINE_CARD_DESC"
 weight = 1
 type = 2
 card_species = "lakesong_undine"
+card_rules_id = 357
+card_rarity = "ULTRA_RARE"

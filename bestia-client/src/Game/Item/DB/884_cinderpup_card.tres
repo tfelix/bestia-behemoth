@@ -10,3 +10,5 @@ description_key = "CINDERPUP_CARD_DESC"
 weight = 1
 type = 2
 card_species = "cinderpup"
+card_rules_id = 7
+card_rarity = "RARE"

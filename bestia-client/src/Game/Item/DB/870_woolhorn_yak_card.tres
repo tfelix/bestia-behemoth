@@ -10,3 +10,5 @@ description_key = "WOOLHORN_YAK_CARD_DESC"
 weight = 1
 type = 2
 card_species = "woolhorn_yak"
+card_rules_id = 323
+card_rarity = "RARE"

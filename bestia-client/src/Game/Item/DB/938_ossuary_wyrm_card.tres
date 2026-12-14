@@ -10,3 +10,5 @@ description_key = "OSSUARY_WYRM_CARD_DESC"
 weight = 1
 type = 2
 card_species = "ossuary_wyrm"
+card_rules_id = 369
+card_rarity = "ULTRA_RARE"

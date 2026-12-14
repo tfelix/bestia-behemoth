@@ -9,6 +9,7 @@ import net.bestia.zone.item.persistence.ItemRepository
 import net.bestia.zone.battle.Element
 import net.bestia.zone.battle.ammo.AmmoType
 import net.bestia.zone.battle.gear.ArmorType
+import net.bestia.zone.item.persistence.CardRarity
 import net.bestia.zone.item.equip.EquipmentSlot
 import net.bestia.zone.item.material.ItemMaterial
 import net.bestia.zone.item.stat.ItemStat
@@ -109,6 +110,13 @@ class ItemImporterBootRunner(
     /** Where this item sits in the crafting feature space when it is used as a material. */
     @JsonProperty("craft-axes")
     val craftAxes: Map<CraftAxis, Double> = emptyMap(),
+
+    /** The First Hunt card this item is: the id of the card in the rules file the card table deals. */
+    @JsonProperty("card-rules-id")
+    val cardRulesId: Int? = null,
+
+    @JsonProperty("card-rarity")
+    val cardRarity: CardRarity? = null,
 
     /** The mob identifier a Bestiarium card shows. */
     @JsonProperty("card-species")
@@ -235,6 +243,8 @@ class ItemImporterBootRunner(
       || entity.element != dto.element
       || entity.description != dto.description
       || entity.stackable != stackableOf(dto, type)
+      || entity.cardRulesId != dto.cardRulesId
+      || entity.cardRarity != dto.cardRarity
       || entity.cardSpecies != dto.cardSpecies
 
     if (!needsUpdate) {
@@ -262,6 +272,8 @@ class ItemImporterBootRunner(
     // Follows the type unless the yml overrides it - an item changed from EQUIP to ETC that kept
     // `stackable = false` would silently stop merging in the inventory.
     entity.stackable = stackableOf(dto, type)
+    entity.cardRulesId = dto.cardRulesId
+    entity.cardRarity = dto.cardRarity
     entity.cardSpecies = dto.cardSpecies
     entity.validate()
 
@@ -303,6 +315,8 @@ class ItemImporterBootRunner(
       element = dto.element,
       description = dto.description,
       stackable = stackableOf(dto, getType(dto)),
+      cardRulesId = dto.cardRulesId,
+      cardRarity = dto.cardRarity,
       cardSpecies = dto.cardSpecies
     )
   }

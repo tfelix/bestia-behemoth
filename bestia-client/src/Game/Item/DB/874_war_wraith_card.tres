@@ -10,3 +10,5 @@ description_key = "WAR_WRAITH_CARD_DESC"
 weight = 1
 type = 2
 card_species = "war_wraith"
+card_rules_id = 325
+card_rarity = "RARE"

@@ -10,3 +10,5 @@ description_key = "HARPY_CARD_DESC"
 weight = 1
 type = 2
 card_species = "harpy"
+card_rules_id = 39
+card_rarity = "RARE"

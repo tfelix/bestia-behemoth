@@ -10,3 +10,5 @@ description_key = "MIRE_MOTHER_CARD_DESC"
 weight = 1
 type = 2
 card_species = "mire_mother"
+card_rules_id = 371
+card_rarity = "ULTRA_RARE"

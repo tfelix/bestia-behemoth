@@ -10,3 +10,5 @@ description_key = "BEHEMOTH_CARD_DESC"
 weight = 1
 type = 2
 card_species = "behemoth"
+card_rules_id = 33
+card_rarity = "ULTRA_RARE"

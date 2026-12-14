@@ -10,3 +10,5 @@ description_key = "BURROW_BOAR_CARD_DESC"
 weight = 1
 type = 2
 card_species = "burrow_boar"
+card_rules_id = 28
+card_rarity = "RARE"

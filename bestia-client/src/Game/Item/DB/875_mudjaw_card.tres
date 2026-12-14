@@ -10,3 +10,5 @@ description_key = "MUDJAW_CARD_DESC"
 weight = 1
 type = 2
 card_species = "mudjaw"
+card_rules_id = 326
+card_rarity = "RARE"

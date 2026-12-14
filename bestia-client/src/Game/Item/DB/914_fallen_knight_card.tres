@@ -10,3 +10,5 @@ description_key = "FALLEN_KNIGHT_CARD_DESC"
 weight = 1
 type = 2
 card_species = "fallen_knight"
+card_rules_id = 352
+card_rarity = "RARE"

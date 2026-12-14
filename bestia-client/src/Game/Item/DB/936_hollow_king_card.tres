@@ -10,3 +10,5 @@ description_key = "HOLLOW_KING_CARD_DESC"
 weight = 1
 type = 2
 card_species = "hollow_king"
+card_rules_id = 368
+card_rarity = "ULTRA_RARE"

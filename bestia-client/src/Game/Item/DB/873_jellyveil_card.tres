@@ -10,3 +10,5 @@ description_key = "JELLYVEIL_CARD_DESC"
 weight = 1
 type = 2
 card_species = "jellyveil"
+card_rules_id = 19
+card_rarity = "RARE"

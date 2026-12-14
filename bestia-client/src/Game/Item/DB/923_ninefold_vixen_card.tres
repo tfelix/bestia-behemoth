@@ -10,3 +10,5 @@ description_key = "NINEFOLD_VIXEN_CARD_DESC"
 weight = 1
 type = 2
 card_species = "ninefold_vixen"
+card_rules_id = 359
+card_rarity = "ULTRA_RARE"

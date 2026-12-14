@@ -10,3 +10,5 @@ description_key = "MOSSBACK_STAG_CARD_DESC"
 weight = 1
 type = 2
 card_species = "mossback_stag"
+card_rules_id = 31
+card_rarity = "RARE"

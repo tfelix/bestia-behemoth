@@ -10,3 +10,5 @@ description_key = "SPLASHFIN_CARD_DESC"
 weight = 1
 type = 2
 card_species = "splashfin"
+card_rules_id = 18
+card_rarity = "RARE"

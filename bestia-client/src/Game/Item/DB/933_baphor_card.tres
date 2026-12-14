@@ -10,3 +10,5 @@ description_key = "BAPHOR_CARD_DESC"
 weight = 1
 type = 2
 card_species = "baphor"
+card_rules_id = 53
+card_rarity = "ULTRA_RARE"

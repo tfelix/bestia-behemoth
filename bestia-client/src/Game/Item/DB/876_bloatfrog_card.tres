@@ -10,3 +10,5 @@ description_key = "BLOATFROG_CARD_DESC"
 weight = 1
 type = 2
 card_species = "bloatfrog"
+card_rules_id = 327
+card_rarity = "RARE"

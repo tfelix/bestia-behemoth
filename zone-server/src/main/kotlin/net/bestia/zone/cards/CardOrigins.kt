@@ -44,7 +44,7 @@ class CardOrigins(
   }
 
   override fun minted(world: World, holder: EntityId, itemId: Long, instanceIds: List<Long>) {
-    if (items.templateOf(itemId)?.cardSpecies == null) return
+    if (items.templateOf(itemId)?.isCard != true) return
 
     val origin = CopyOrigin(worldService.record.name, finderName(world, holder), clock.instant())
     instanceIds.forEach { byCopy[it] = origin }

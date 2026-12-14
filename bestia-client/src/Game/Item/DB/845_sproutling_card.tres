@@ -10,3 +10,5 @@ description_key = "SPROUTLING_CARD_DESC"
 weight = 1
 type = 2
 card_species = "sproutling"
+card_rules_id = 26
+card_rarity = "RARE"
