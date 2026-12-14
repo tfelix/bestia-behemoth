@@ -95,6 +95,15 @@ class CardDecks(
     send(accountId)
   }
 
+  /** The deck as the table deals it, or null if the master has no such deck or cannot play it now. */
+  fun playable(masterId: Long, deckId: Long): List<Int>? {
+    val deck = decksOf(masterId).decks.firstOrNull { it.id == deckId } ?: return null
+    if (!deck.legal || !deck.owned) {
+      return null
+    }
+    return deck.cards.flatMap { (card, copies) -> List(copies) { card } }
+  }
+
   private fun isSavable(name: String, cards: Map<Int, Int>): Boolean {
     val cardIds = itemTemplates.all().mapNotNullTo(HashSet()) { it.cardRulesId }
     return name.isNotEmpty() && name.length <= CardDeck.NAME_LENGTH && name.none { it.isISOControl() } &&

@@ -256,6 +256,12 @@ import "messages/cards/get_card_decks_cmsg.proto";
 import "messages/cards/save_card_deck_cmsg.proto";
 import "messages/cards/delete_card_deck_cmsg.proto";
 import "messages/cards/card_decks_smsg.proto";
+import "messages/cards/match/challenge_card_match_cmsg.proto";
+import "messages/cards/match/card_match_challenge_smsg.proto";
+import "messages/cards/match/answer_card_match_cmsg.proto";
+import "messages/cards/match/card_match_action_cmsg.proto";
+import "messages/cards/match/card_match_view_smsg.proto";
+import "messages/cards/match/card_match_end_smsg.proto";
 
 option java_package = "net.bestia.bnet.proto";
 option java_outer_classname = "EnvelopeProto";
@@ -594,7 +600,7 @@ message Envelope {
     ChunkStructuresSMSG chunk_structures = 996;
     StructureDeltaSMSG structure_delta = 997;
 
-    // BESTIARIUM CARDS 998-1005
+    // BESTIARIUM CARDS 998-1011
     OpenCardAlbumCMSG open_card_album = 998;
     PutCardsInAlbumCMSG put_cards_in_album = 999;
     TakeCardsFromAlbumCMSG take_cards_from_album = 1000;
@@ -603,6 +609,12 @@ message Envelope {
     SaveCardDeckCMSG save_card_deck = 1003;
     DeleteCardDeckCMSG delete_card_deck = 1004;
     CardDecksSMSG card_decks = 1005;
+    ChallengeCardMatchCMSG challenge_card_match = 1006;
+    CardMatchChallengeSMSG card_match_challenge = 1007;
+    AnswerCardMatchCMSG answer_card_match = 1008;
+    CardMatchActionCMSG card_match_action = 1009;
+    CardMatchViewSMSG card_match_view = 1010;
+    CardMatchEndSMSG card_match_end = 1011;
 
     // MISC
   }
