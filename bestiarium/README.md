@@ -419,6 +419,16 @@ mana of any element.
 | 302 | Crossbow Volley | Ritual | 3 any |  | 3 damage to any target. |
 | 303 | Patch Up | Quick | 2 any |  | Regrow a Bestia. Draw a card. |
 | 304 | Rockfall | Ritual | X, 1 any |  | X damage to a Bestia. |
+| 305 | Blob | Bestia | 1 any | 1 / 2 |  |
+| 306 | Fieldrat | Bestia | 1 any | 2 / 1 |  |
+| 307 | Moonhop | Bestia | 1 any | 1 / 1 | Skyguard. |
+| 313 | Monkling | Bestia | 2 any | 2 / 2 | Ambush. |
+| 318 | Smokit | Bestia | 2 any | 1 / 1 | Played: Draw a card. |
+| 319 | Tallhorn | Bestia | 3 any | 3 / 3 | Pack. |
+| 320 | Ashpelt Wolf | Bestia | 3 any | 3 / 2 | Pounce. Pack. |
+| 332 | Cackler | Bestia | 2 any | 2 / 2 | Pounce. |
+| 337 | Kobold Scrapper | Bestia | 2 any | 2 / 2 | Pack. |
+| 353 | Blob Queen | Bestia | 5 any | 4 / 6 | 2 any: Regrow this card. |
 
 ### Water
 
@@ -470,6 +480,20 @@ mana of any element.
 | 138 | Rising Tide | Sigil | 1 water, 2 any |  | Your Bestias have Stride (water). |
 | 139 | Mind Fog | Sigil | 1 water, 1 any |  | 1 any, Exhaust: The top 1 card of the enemy deck go to the grave. |
 | 140 | Winter's Hold | Sigil | 2 water, 2 any |  | Enemy Bestias get -1/+0. Dawn: Pay 1 water, or: Bury this card. |
+| 310 | Snowpup | Bestia | 1 water, 1 any | 2 / 2 | Skyguard. |
+| 311 | Waddler | Bestia | 1 water, 2 any | 2 / 4 | Watchful. |
+| 323 | Woolhorn Yak | Bestia | 1 water, 3 any | 3 / 5 | Pack. |
+| 324 | Snowcap | Bestia | 1 water, 2 any | 2 / 4 | Skyguard. |
+| 326 | Mudjaw | Bestia | 1 water, 3 any | 4 / 4 | Ambush. |
+| 335 | Spoutle | Bestia | 1 water, 2 any | 1 / 4 | Played: 1 damage to any target. |
+| 341 | Rimehulk Yeti | Bestia | 2 water, 3 any | 5 / 5 | Skyguard. |
+| 342 | Geyser Drake | Bestia | 1 water, 3 any | 3 / 4 | Flying. |
+| 343 | Merrow Raider | Bestia | 1 water, 2 any | 3 / 3 | Stride (water). |
+| 345 | Kelpie | Bestia | 1 water, 3 any | 3 / 4 | Played: Exhaust an enemy Bestia. |
+| 357 | Lakesong Undine | Bestia | 2 water, 3 any | 3 / 4 | 1 water, Exhaust: Dispel a spell on the chain. |
+| 365 | Garm | Bestia | 2 water, 4 any | 6 / 5 | Pounce. Pack. |
+| 366 | Rimetusk Ancient | Bestia | 2 water, 5 any | 7 / 7 | Overrun. |
+| 373 | Giftbox Mimic | Bestia | 1 water, 1 any | 2 / 2 | Ambush. |
 
 ### Earth
 
@@ -521,6 +545,18 @@ mana of any element.
 | 172 | Tangled Canopy | Sigil | 1 earth, 1 any |  | Your Bestias have Skyguard. |
 | 173 | Pack Instinct | Sigil | 1 earth, 1 any |  | Your Bestias have Pack. |
 | 174 | Fertile Soil | Sigil | 1 earth, 1 any |  | Exhaust: Add 1 earth mana. |
+| 308 | Leafcrawler | Bestia | 1 earth | 1 / 1 | Played: Exhaust an enemy Bestia. |
+| 317 | Bristlehog | Bestia | 1 earth, 1 any | 2 / 3 |  |
+| 321 | Honeymaw | Bestia | 1 earth, 3 any | 4 / 4 | Eager. |
+| 322 | Crag Ram | Bestia | 1 earth, 2 any | 3 / 3 | Stride (earth). |
+| 329 | Dune Scarab | Bestia | 1 earth, 1 any | 1 / 1 | Died: Draw a card. |
+| 334 | Boulderkin | Bestia | 2 earth, 3 any | 4 / 6 | Daunting 2. |
+| 336 | Snapvine | Bestia | 1 earth, 1 any | 3 / 3 | Rooted. |
+| 339 | Weeping Willow | Bestia | 1 earth, 3 any | 4 / 6 | Rooted. |
+| 340 | Needlewalker | Bestia | 1 earth, 2 any | 1 / 4 | Skyguard. Played: Gain 2 health. |
+| 349 | Dune Devourer | Bestia | 2 earth, 3 any | 5 / 5 | Ambush. |
+| 356 | Orc Overlord | Bestia | 2 earth, 3 any | 4 / 4 | Pack. Played: Give a Bestia of yours +2/+2 this turn. |
+| 360 | Ancient Rootfather | Bestia | 3 earth, 4 any | 6 / 8 | Rooted. Played: Gain 3 health. |
 
 ### Fire
 
@@ -572,6 +608,12 @@ mana of any element.
 | 105 | Searing Brand | Ritual | 1 fire, 2 any |  | 4 damage to a Bestia. 1 damage to you. |
 | 106 | Stampede Fire | Sigil | 1 fire, 2 any |  | Your Bestias have Overrun. |
 | 107 | Burning Ground | Sigil | 2 fire, 1 any |  | 1 fire, Exhaust: 1 damage to the enemy master. Dawn: Pay 1 any, or: Bury this card. |
+| 309 | Pecklet | Bestia | 1 fire | 1 / 1 | Skyguard. |
+| 333 | Basker | Bestia | 1 fire, 1 any | 2 / 2 | 1 fire: Give this card +1/+0 this turn. |
+| 354 | Golden Scarab | Bestia | 2 fire, 2 any | 3 / 4 | Veiled. Died: Draw 2 cards. |
+| 359 | Ninefold Vixen | Bestia | 2 fire, 3 any | 3 / 3 | Eager. Played: 3 damage to any target. |
+| 370 | Ember Sovereign | Bestia | 3 fire, 4 any | 7 / 6 | Immune to fire. Died: 3 damage to the enemy master. |
+| 372 | Grinlantern | Bestia | 1 fire, 1 any | 1 / 2 | Died: 2 damage to the enemy master. |
 
 ### Wind
 
@@ -623,6 +665,11 @@ mana of any element.
 | 207 | Cyclone | Ritual | 2 wind, 2 any |  | Banish a Bestia. |
 | 208 | Eye of the Storm | Sigil | 1 wind, 2 any |  | Your Bestias have Warded. |
 | 209 | Sky Lanterns | Sigil | 1 wind, 1 any |  | 1 any, Exhaust: Foresee 2. |
+| 338 | Stormstrider | Bestia | 1 wind, 3 any | 4 / 3 | Pounce. Eager. |
+| 346 | Stormback Ape | Bestia | 1 wind, 3 any | 4 / 4 | Pack. |
+| 350 | Canyon Wyvern | Bestia | 2 wind, 3 any | 4 / 4 | Flying. Skyguard. |
+| 355 | Hive Queen | Bestia | 2 wind, 3 any | 2 / 5 | Flying. 1 wind, Exhaust: 1 damage to any target. |
+| 367 | Jade Sky Serpent | Bestia | 3 wind, 4 any | 6 / 6 | Flying. Played: Foresee 3. |
 
 ### Holy
 
@@ -725,6 +772,32 @@ mana of any element.
 | 278 | Tainted Fangs | Sigil | 2 shadow, 2 any |  | Your Bestias have Venom. |
 | 279 | Fearful Night | Sigil | 1 shadow, 2 any |  | Your Bestias have Daunting 2. |
 | 280 | Open Graves | Sigil | 1 shadow, 1 any |  | 1 shadow, Exhaust: Regrow a Bestia of yours. |
+| 312 | Stingtail | Bestia | 1 shadow, 1 any | 1 / 1 | Skyguard. Venom. |
+| 314 | Bogsnail | Bestia | 1 shadow, 1 any | 1 / 2 | Venom. |
+| 315 | Puffcap | Bestia | 1 shadow | 1 / 2 | Died: 1 damage to the enemy master. |
+| 316 | Lanternwisp | Bestia | 1 shadow, 1 any | 1 / 2 | Flying. |
+| 325 | War Wraith | Bestia | 2 shadow, 3 any | 4 / 4 | Leech. Daunting 2. |
+| 327 | Bloatfrog | Bestia | 1 shadow, 2 any | 2 / 3 | Venom. |
+| 328 | Drowned One | Bestia | 1 shadow, 2 any | 3 / 3 | Ambush. |
+| 330 | Mummy | Bestia | 1 shadow, 3 any | 3 / 5 | Watchful. |
+| 331 | Sidewinder | Bestia | 1 shadow, 2 any | 2 / 2 | Skyguard. Venom. |
+| 344 | Dustwraith | Bestia | 1 shadow, 3 any | 3 / 4 | Veiled. Daunting 2. |
+| 347 | Banshee | Bestia | 1 shadow, 3 any | 2 / 2 | Flying. Played: 2 damage to any target. |
+| 348 | Hydra | Bestia | 2 shadow, 3 any | 5 / 5 | 1 shadow: Regrow this card. |
+| 351 | Rift Crawler | Bestia | 2 shadow, 3 any | 5 / 5 | Veiled. |
+| 352 | Fallen Knight | Bestia | 2 shadow, 3 any | 3 / 4 | Watchful. Unbreakable. |
+| 358 | Drowned Captain | Bestia | 2 shadow, 3 any | 4 / 4 | Pack. Played: The top 3 cards of the enemy deck go to the grave. |
+| 361 | Lantern Mother | Bestia | 2 shadow, 2 any | 2 / 4 | Flying. 1 shadow, Exhaust: 1 damage to any target. |
+| 362 | Sand Pharaoh | Bestia | 2 shadow, 4 any | 5 / 6 | Died: 4 damage to the enemy master. |
+| 363 | Rafflesia Queen | Bestia | 2 shadow, 3 any | 2 / 6 | Skyguard. Rooted. Venom. 1 shadow, Exhaust: 1 damage to any target. |
+| 364 | Fumarole Dragon | Bestia | 2 shadow, 4 any | 4 / 5 | Flying. Venom. |
+| 368 | The Hollow King | Bestia | 3 shadow, 4 any | 6 / 6 | Leech. Daunting 2. |
+| 369 | Ossuary Wyrm | Bestia | 2 shadow, 5 any | 6 / 6 | Flying. Immune to shadow. |
+| 371 | Mire Mother | Bestia | 2 shadow, 5 any | 6 / 8 | Venom. Dawn: Pay 1 shadow, or: 2 damage to you. |
+| 374 | Not-a-Blob | Bestia | 1 shadow, 1 any | 2 / 2 | Veiled. |
+| 375 | Restless Levy | Bestia | 1 shadow, 1 any | 2 / 2 | 1 shadow: Regrow this card. |
+| 376 | Grave Wisp | Bestia | 1 shadow, 1 any | 1 / 1 | Flying. Leech. |
+| 377 | Oathbound Revenant | Bestia | 1 shadow, 3 any | 3 / 4 | Skyguard. Watchful. |
 
 <!-- cards:end -->
 
@@ -756,7 +829,8 @@ Leech 1.5, most others 1. Rooted and an upkeep give points back. A `Played` effe
 spell with that effect would cost. So two cards of the same cost are close in strength, and a
 strong keyword sits on a small body.
 
-Each element has about 45 cards and its own themes:
+Each element has 46 to 72 cards and its own themes. Shadow is the largest because the poison,
+ghost and undead species of the world all play as Shadow:
 
 | Element | Themes |
 |---|---|
