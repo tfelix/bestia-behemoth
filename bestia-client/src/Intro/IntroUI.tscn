@@ -2,7 +2,6 @@
 
 [ext_resource type="PackedScene" uid="uid://bxvkt1edgyru7" path="res://Game/UI/MasterProfile/MasterProfile.tscn" id="1_profile"]
 [ext_resource type="Script" uid="uid://bq7e7aqobe3ro" path="res://Game/UI/Conversation/conversation_presenter.gd" id="2_convpres"]
-[ext_resource type="PackedScene" path="res://Game/UI/BugReport/BugReport.tscn" id="3_bugreport"]
 [ext_resource type="PackedScene" uid="uid://df51h0nyi66q4" path="res://Game/UI/Options/Options.tscn" id="4_opts"]
 [ext_resource type="PackedScene" uid="uid://bgk82i8fwg1a2" path="res://Game/UI/Dialog/MessageDialog.tscn" id="6_dialog"]
 [ext_resource type="Script" path="res://Intro/intro_stage.gd" id="7_stage"]
@@ -46,12 +45,8 @@ size_flags_horizontal = 0
 [node name="ConversationPresenter" type="Node" parent="."]
 script = ExtResource("2_convpres")
 
-[node name="BugReport" parent="." instance=ExtResource("3_bugreport")]
+[node name="Options" parent="." instance=ExtResource("4_opts")]
 layout_mode = 1
-
-[node name="Options" parent="." node_paths=PackedStringArray("bug_report") instance=ExtResource("4_opts")]
-layout_mode = 1
-bug_report = NodePath("../BugReport")
 offers_master_select = false
 
 [node name="InventoryWin" parent="." instance=ExtResource("9_window")]

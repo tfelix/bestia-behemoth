@@ -29,7 +29,7 @@ func _process(_delta: float) -> void:
 		visible = false
 		return
 
-	var hit = mouse.get_floor_hit_at_mouse()
+	var hit = mouse.get_standing_floor_hit_at_mouse()
 	if hit == null:
 		visible = false
 		return

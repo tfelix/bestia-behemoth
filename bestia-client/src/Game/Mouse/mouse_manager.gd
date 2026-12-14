@@ -12,6 +12,8 @@ class_name MouseManager
 ## Callers find it with [method get_instance], the same way they find [EntityManager].
 
 const _FLOOR_GROUP: String = "floor"
+## The steepest floor the ground-tile marker still offers a walk onto, in degrees from level.
+const _STEEPEST_STANDING_DEGREES := 65.0
 const _GROUP: String = "mouse_manager"
 const _UI_PANEL_GROUP: String = "world_blocking_ui"
 const _ContextMenuScene := preload("res://Game/UI/ContextMenu/ContextMenu.tscn")
@@ -362,32 +364,48 @@ func _set_os_cursor(texture: Texture2D, hotspot: Vector2) -> void:
 ## clicks don't need this - they get their world position for free from the
 ## physics-picking input_event signal on the clicked object.
 func get_floor_hit_at_mouse() -> Variant:
+	var hit := _floor_hit_at_mouse()
+	return hit["position"] if not hit.is_empty() else null
+
+
+## [method get_floor_hit_at_mouse], but null on floor too steep to stand on, such as a cliff's face. The walk
+## rules allow 60 degrees between tiles (WalkRules.MaxStep); a little more here for the smoothed mesh.
+func get_standing_floor_hit_at_mouse() -> Variant:
+	var hit := _floor_hit_at_mouse()
+	if hit.is_empty() or (hit["normal"] as Vector3).y < cos(deg_to_rad(_STEEPEST_STANDING_DEGREES)):
+		return null
+	return hit["position"]
+
+
+## The ray's hit on the floor under the cursor, as [method PhysicsDirectSpaceState3D.intersect_ray] gives it, or
+## empty.
+func _floor_hit_at_mouse() -> Dictionary:
 	# While the camera has captured the mouse (RMB drag to rotate), the OS
 	# cursor is hidden and its reported position no longer follows the real
 	# mouse - it sticks near screen center, which would raycast right next
 	# to the character. Every floor-tracking indicator shares this function,
 	# so suppressing it here hides them all instead of patching each caller.
 	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		return null
+		return {}
 
 	# A panel under the cursor is what is being pointed at, not the ground behind it. Same argument as
 	# above: every floor-tracking indicator comes through here, so one return hides them all.
 	if is_pointer_over_ui():
-		return null
+		return {}
 
 	var query := _mouse_ray_query()
 	if query == null:
-		return null
+		return {}
 
 	var result := get_viewport().get_camera_3d().get_world_3d().direct_space_state.intersect_ray(query)
 
 	if result.is_empty():
-		return null
+		return {}
 
 	var collider = result["collider"]
 	if collider is Node and collider.is_in_group(_FLOOR_GROUP):
-		return result["position"]
-	return null
+		return result
+	return {}
 
 
 ## The ray under the cursor as [code][from, direction][/code], or null when the pointer is not on the world -

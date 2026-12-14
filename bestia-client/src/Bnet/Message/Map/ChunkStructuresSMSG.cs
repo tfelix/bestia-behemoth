@@ -20,6 +20,9 @@ namespace BestiaBehemothClient.Bnet.Message.Map
 
     public List<ChunkStaticEntitiesSMSG.Entry> Pieces { get; private init; } = new();
 
+    /// <summary>The ids of the <see cref="Pieces"/> that are walked against but not drawn.</summary>
+    public HashSet<long> Unseen { get; private init; } = new();
+
     /// <summary>A town building to build from its prefab. Global voxel positions; see <c>PrefabCatalogue.Place</c>.</summary>
     public readonly record struct PrefabPlacement(int PrefabId, int Turns, long OriginX, long OriginY, long FloorZ);
 
@@ -29,9 +32,14 @@ namespace BestiaBehemothClient.Bnet.Message.Map
     public static ChunkStructuresSMSG FromProto(global::Bnet.ChunkStructuresSMSG proto)
     {
       var pieces = new List<ChunkStaticEntitiesSMSG.Entry>(proto.Pieces.Count);
+      var unseen = new HashSet<long>();
       foreach (var piece in proto.Pieces)
       {
         pieces.Add(EntryOf(proto.Pos, piece));
+        if (piece.Unseen)
+        {
+          unseen.Add((long)piece.PieceId);
+        }
       }
 
       var prefabs = new List<PrefabPlacement>(proto.Prefabs.Count);
@@ -42,7 +50,7 @@ namespace BestiaBehemothClient.Bnet.Message.Map
 
       return new ChunkStructuresSMSG
       {
-        Key = new ChunkKey(proto.Pos.X, proto.Pos.Y, proto.Pos.Z), Pieces = pieces, Prefabs = prefabs
+        Key = new ChunkKey(proto.Pos.X, proto.Pos.Y, proto.Pos.Z), Pieces = pieces, Unseen = unseen, Prefabs = prefabs
       };
     }
 

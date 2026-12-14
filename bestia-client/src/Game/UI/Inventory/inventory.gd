@@ -35,6 +35,12 @@ const GOLD_COIN_ITEM_ID := 27
 const _EXCHANGE_REACH_METRES := 5.0
 const _EXCHANGE_LEAVE_METRES := 6.0
 const _EXCHANGE_REACH_HEIGHT := 3.0
+## An open storage, such as a chest, closes once the driven entity is more than two tiles from it. The server opens
+## one from further off, so it starts out counting from where it was opened and the limit closes in on two tiles as
+## the player comes nearer: see [member _storage_leave_metres].
+const _STORAGE_LEAVE_METRES := 2.5
+## How far past its nearest approach the player may step before an open storage closes, in metres.
+const _STORAGE_LEAVE_SLACK := 0.5
 const _REACH_POLL_SECONDS := 0.25
 ## A grouped card row lists where its first copies were found, not all of a hundred.
 const _FOUND_NOTES_SHOWN := 5
@@ -98,6 +104,9 @@ var _partner_id := 0
 var _storage_id := 0
 var _storage_slots := 0
 var _storage_kind := 0
+## How far from the open storage the driven entity may go before it closes: the nearest it has come since opening
+## it, plus [constant _STORAGE_LEAVE_SLACK], but never under [constant _STORAGE_LEAVE_METRES].
+var _storage_leave_metres := INF
 
 ## Which own entities, and the open storage, stand within reach of the driven one, with the hysteresis the
 ## constants describe.
@@ -114,6 +123,7 @@ func _ready() -> void:
 	inventory_updated.connect(_report_gold_change)
 	_exchange.item_dropped.connect(_on_dropped_on_partner)
 	_exchange.item_requested.connect(_on_partner_row_requested)
+	_exchange.close_requested.connect(_on_exchange_close_requested)
 	_detail.closed.connect(_mark_shown_row)
 	_search.text_changed.connect(func(_text: String) -> void: _render_items())
 	_sort.item_selected.connect(func(_index: int) -> void: _render_items())
@@ -617,12 +627,15 @@ func _within_reach(a: Vector3, b: Vector3, was_near: bool) -> bool:
 	return Vector2(a.x - b.x, a.z - b.z).length() <= limit and absf(a.y - b.y) <= _EXCHANGE_REACH_HEIGHT
 
 
-## The server only opens a storage within reach, so it counts as near from the start. A storage whose chunk was
-## dropped has no position and counts as out of reach.
+## A storage whose chunk was dropped has no position and counts as out of reach.
 func _storage_in_reach(driven_at: Vector3) -> bool:
 	var storage_at = _storage_position()
+	if storage_at == null:
+		return false
 
-	return storage_at != null and _within_reach(driven_at, storage_at, true)
+	var distance := Vector2(driven_at.x - storage_at.x, driven_at.z - storage_at.z).length()
+	_storage_leave_metres = maxf(_STORAGE_LEAVE_METRES, minf(_storage_leave_metres, distance + _STORAGE_LEAVE_SLACK))
+	return distance <= _storage_leave_metres and absf(driven_at.y - storage_at.y) <= _EXCHANGE_REACH_HEIGHT
 
 
 ## A chest is a prop; other storages are kept by an entity.
@@ -641,7 +654,17 @@ func _on_storage_opened(msg: StorageOpenedSMSG) -> void:
 	_storage_id = msg.EntityId
 	_storage_slots = msg.Slots
 	_storage_kind = msg.Kind
+	_storage_leave_metres = INF
 	open_exchange_with(_storage_id)
+
+
+## A storage is put away; an own entity's bag is only hidden, and its icon in the strip brings it back.
+func _on_exchange_close_requested() -> void:
+	if _partner_id == _storage_id:
+		_close_storage()
+	_partner_id = 0
+	_rebuild_partner_strip()
+	_render_partner()
 
 
 func _close_storage() -> void:

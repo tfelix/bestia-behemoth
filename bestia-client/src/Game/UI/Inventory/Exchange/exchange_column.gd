@@ -10,6 +10,9 @@ signal item_dropped(data: Dictionary)
 ## A row of this bag was shift-clicked or picked from its right-click menu. [param amount] 0 asks for one.
 signal item_requested(row: Control, amount: int)
 
+## The player closed this bag with its close button.
+signal close_requested()
+
 const _COLUMNS := 5
 
 var InventoryItem = preload("res://Game/UI/Inventory/InventoryItem/InventoryItem.tscn")
@@ -24,8 +27,16 @@ func _ready() -> void:
 	add_theme_constant_override("separation", 6)
 	custom_minimum_size = Vector2(_COLUMNS * 74, 0)
 
+	var header := UiStyle.hbox()
+	add_child(header)
+
 	_title = UiStyle.label("", 15, UiStyle.ACCENT)
-	add_child(_title)
+	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(_title)
+
+	var close := UiStyle.glyph_button("✕", tr("EXCHANGE_CLOSE"))
+	close.pressed.connect(close_requested.emit)
+	header.add_child(close)
 
 	_capacity = UiStyle.label("", 12, UiStyle.MUTED)
 	add_child(_capacity)

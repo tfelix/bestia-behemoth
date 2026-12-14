@@ -1163,12 +1163,13 @@ ERROR_TELEPORT_NO_LANDING,The wing found nowhere to set you down and crumbles to
 CONTEXT_EXCHANGE_ITEMS,Exchange items
 CONTEXT_ATTACK,Attack
 EXCHANGE_WITH,Exchange with %s
-EXCHANGE_HINT,"Show their bag beside yours. Drag between the two, Shift-click to move a whole stack, hold Ctrl on the drop to choose how many."
+EXCHANGE_HINT,"Show their bag beside yours. Drag between the two, double- or Shift-click to move a whole stack, hold Ctrl on the drop to choose how many."
 EXCHANGE_WEIGHT,Weight %.1f / %.1f kg
 EXCHANGE_MOVE_ALL,Move all
 EXCHANGE_MOVE_ONE,Move one
 EXCHANGE_MOVE_AMOUNT,Move amount...
 EXCHANGE_MOVE_HOW_MANY,Move how many %s?
+EXCHANGE_CLOSE,Close
 CHEST,Chest
 GUILD_STORAGE,Guild Storage
 GUILD_OF_HOUSE,%s of House %s

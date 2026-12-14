@@ -13,9 +13,10 @@ viewport_path = NodePath("SubViewport")
 radius = 0.8486328
 height = 2.0898926
 
-[node name="MasterVisual" type="Node3D" unique_id=922268045]
+[node name="MasterVisual" type="Node3D" unique_id=922268045 node_paths=PackedStringArray("pick_area")]
 script = ExtResource("1_biohp")
 default_click_action = 1
+pick_area = NodePath("Area3D")
 
 [node name="Mage" parent="." unique_id=1300394641 instance=ExtResource("2_1txkv")]
 transform = Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.7, 0, 0, 0)
