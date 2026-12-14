@@ -9,7 +9,15 @@ data class CardsConfig(
   /** Off without the card table module, whatever this says. */
   val matchesEnabled: Boolean = true,
   val dealer: Dealer = Dealer(),
+  val match: Match = Match(),
 ) {
+
+  /** A chess clock: each master's time runs while the match waits for that master. */
+  data class Match(
+    val bankMinutes: Long = 10,
+    /** Added for every move made in time. */
+    val incrementSeconds: Long = 15,
+  )
 
   data class Dealer(
     /** How many of the most populous settlements have a dealer. */

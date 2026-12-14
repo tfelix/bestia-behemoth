@@ -4,6 +4,7 @@ AbandonQuest
 AcceptPartyInvite
 ActivateSkill
 AddWood
+AnswerCardMatch
 AnswerGuildInvite
 AnswerSettlementOffer
 AnswerTradeAgreement
@@ -15,7 +16,9 @@ CancelCraft
 CancelQueueEntry
 CancelStatusEffect
 CancelTrade
+CardMatchAction
 CastLine
+ChallengeCardMatch
 ChatCmsg
 CollectAuctionTill
 CollectParcel

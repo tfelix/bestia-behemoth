@@ -23,6 +23,7 @@ class ScheduledJobRulesTest {
 
   /** Jobs every node runs for itself, each with what keeps them apart. */
   private val perNode = mapOf(
+    "cards/match/CardMatchService.kt#tick" to "it runs the clocks of the card matches held in this node's memory",
     "cluster/relay/HeldClients.kt#endHolds" to "it ends the holds of clients connected to this node",
     "cluster/relay/RelayingClientInbound.kt#tellOwedDisconnects" to "it tells other nodes about connections that ended on this node",
     "webclient/PresenceHeartbeat.kt#beat" to "it registers the accounts connected to this node",
