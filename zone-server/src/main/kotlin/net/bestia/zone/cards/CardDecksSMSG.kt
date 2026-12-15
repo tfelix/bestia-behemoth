@@ -3,6 +3,7 @@ package net.bestia.zone.cards
 import net.bestia.bnet.proto.CardCopiesProto.CardCopies
 import net.bestia.bnet.proto.CardDecksSmsgProto
 import net.bestia.bnet.proto.EnvelopeProto
+import net.bestia.zone.cards.match.CardRatings
 import net.bestia.zone.cards.match.DeckProblem
 import net.bestia.zone.message.SMSG
 
@@ -11,6 +12,7 @@ data class CardDecksSMSG(
   /** Free copies by rules card id. */
   val owned: Map<Int, Int>,
   val maxDecks: Int,
+  val standing: CardRatings.Change,
 ) : SMSG {
 
   data class Deck(
@@ -26,6 +28,13 @@ data class CardDecksSMSG(
     val message = CardDecksSmsgProto.CardDecksSMSG.newBuilder()
       .setMaxDecks(maxDecks)
       .addAllOwned(copies(owned))
+      .setStanding(
+        CardDecksSmsgProto.CardDecksSMSG.Standing.newBuilder()
+          .setRating(standing.after)
+          .setWins(standing.wins)
+          .setLosses(standing.losses)
+          .setDraws(standing.draws)
+      )
     decks.forEach { deck ->
       message.addDecks(
         CardDecksSmsgProto.CardDecksSMSG.Deck.newBuilder()
