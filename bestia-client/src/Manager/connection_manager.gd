@@ -779,6 +779,10 @@ func move_to(destination: Vector3) -> void:
 	if owned_entity.is_casting():
 		return
 
+	# Rooted: the server refuses the walk, so a predicted one would only snap back.
+	if owned_entity.speed() <= 0.0:
+		return
+
 	# Mid-walk the route starts on the tile being stepped onto, and goes out with that tile in front so the
 	# server joins it onto the walk there - see Entity.joining_tile. Otherwise from the logical position, not
 	# the rendered one: the path is rounded to whole tiles on the way out (Vec3Convert), and the rendered
