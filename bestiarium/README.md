@@ -109,11 +109,10 @@ pick that waits until the step ends would land in the new deck order.
 ### Shuffling during the match
 
 The `reshuffle_grave` effect puts a master's grave into the deck. The kernel only counts and
-records it. The new deck order needs randomness that neither master knew before, so the play stops
-for two messages:
-
-1. The opponent sends `ChainLink`: the next link of the hash chain committed to in `Commit`.
-2. The owner shuffles with the own secret and this link, and sends `DeckRoot` for the new order.
+records it. A reshuffle also empties the deck top and bottom, so the whole deck is the middle
+again. The play stops until the owner shuffles with the own secret and the opponent's public value
+and sends `DeckRoot` for the new order. The new order needs no fresh randomness: the owner knows
+it, but every card is picked from the middle.
 
 A card in the hand is named by its draw number in the match. `MasterState::deck_place` turns it
 into the shuffle and the position its proof must show. `PrivateDeck` keeps a master's orders, and
