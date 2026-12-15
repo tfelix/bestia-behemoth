@@ -25,25 +25,28 @@ namespace Bnet {
       byte[] descriptorData = global::System.Convert.FromBase64String(
           string.Concat(
             "CiRtZXNzYWdlcy9jYXJkcy9jYXJkX2RlY2tzX3Ntc2cucHJvdG8SBGJuZXQa",
-            "IG1lc3NhZ2VzL2NhcmRzL2NhcmRfY29waWVzLnByb3RvIqoECg1DYXJkRGVj",
+            "IG1lc3NhZ2VzL2NhcmRzL2NhcmRfY29waWVzLnByb3RvIqMFCg1DYXJkRGVj",
             "a3NTTVNHEicKBWRlY2tzGAEgAygLMhguYm5ldC5DYXJkRGVja3NTTVNHLkRl",
             "Y2sSHwoFb3duZWQYAiADKAsyEC5ibmV0LkNhcmRDb3BpZXMSEQoJbWF4X2Rl",
-            "Y2tzGAMgASgNGpcBCgREZWNrEg8KB2RlY2tfaWQYASABKAQSDAoEbmFtZRgC",
-            "IAEoCRIfCgVjYXJkcxgDIAMoCzIQLmJuZXQuQ2FyZENvcGllcxINCgVsZWdh",
-            "bBgEIAEoCBINCgVvd25lZBgFIAEoCBIxCghwcm9ibGVtcxgGIAMoCzIfLmJu",
-            "ZXQuQ2FyZERlY2tzU01TRy5EZWNrUHJvYmxlbRqxAQoLRGVja1Byb2JsZW0S",
-            "OAoNdG9vX2Zld19jYXJkcxgBIAEoCzIfLmJuZXQuQ2FyZERlY2tzU01TRy5U",
-            "b29GZXdDYXJkc0gAEjwKD3Rvb19tYW55X2NvcGllcxgCIAEoCzIhLmJuZXQu",
-            "Q2FyZERlY2tzU01TRy5Ub29NYW55Q29waWVzSAASHwoVdW5rbm93bl9jYXJk",
-            "X3J1bGVzX2lkGAMgASgNSABCCQoHcHJvYmxlbRopCgtUb29GZXdDYXJkcxIN",
-            "CgVjYXJkcxgBIAEoDRILCgNtaW4YAiABKA0aQwoNVG9vTWFueUNvcGllcxIV",
-            "Cg1jYXJkX3J1bGVzX2lkGAEgASgNEg4KBmNvcGllcxgCIAEoDRILCgNtYXgY",
-            "AyABKA1CKwoVbmV0LmJlc3RpYS5ibmV0LnByb3RvQhJDYXJkRGVja3NTbXNn",
-            "UHJvdG9iBnByb3RvMw=="));
+            "Y2tzGAMgASgNEi4KCHN0YW5kaW5nGAQgASgLMhwuYm5ldC5DYXJkRGVja3NT",
+            "TVNHLlN0YW5kaW5nGkcKCFN0YW5kaW5nEg4KBnJhdGluZxgBIAEoDRIMCgR3",
+            "aW5zGAIgASgNEg4KBmxvc3NlcxgDIAEoDRINCgVkcmF3cxgEIAEoDRqXAQoE",
+            "RGVjaxIPCgdkZWNrX2lkGAEgASgEEgwKBG5hbWUYAiABKAkSHwoFY2FyZHMY",
+            "AyADKAsyEC5ibmV0LkNhcmRDb3BpZXMSDQoFbGVnYWwYBCABKAgSDQoFb3du",
+            "ZWQYBSABKAgSMQoIcHJvYmxlbXMYBiADKAsyHy5ibmV0LkNhcmREZWNrc1NN",
+            "U0cuRGVja1Byb2JsZW0asQEKC0RlY2tQcm9ibGVtEjgKDXRvb19mZXdfY2Fy",
+            "ZHMYASABKAsyHy5ibmV0LkNhcmREZWNrc1NNU0cuVG9vRmV3Q2FyZHNIABI8",
+            "Cg90b29fbWFueV9jb3BpZXMYAiABKAsyIS5ibmV0LkNhcmREZWNrc1NNU0cu",
+            "VG9vTWFueUNvcGllc0gAEh8KFXVua25vd25fY2FyZF9ydWxlc19pZBgDIAEo",
+            "DUgAQgkKB3Byb2JsZW0aKQoLVG9vRmV3Q2FyZHMSDQoFY2FyZHMYASABKA0S",
+            "CwoDbWluGAIgASgNGkMKDVRvb01hbnlDb3BpZXMSFQoNY2FyZF9ydWxlc19p",
+            "ZBgBIAEoDRIOCgZjb3BpZXMYAiABKA0SCwoDbWF4GAMgASgNQisKFW5ldC5i",
+            "ZXN0aWEuYm5ldC5wcm90b0ISQ2FyZERlY2tzU21zZ1Byb3RvYgZwcm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Bnet.CardCopiesReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.CardDecksSMSG), global::Bnet.CardDecksSMSG.Parser, new[]{ "Decks", "Owned", "MaxDecks" }, null, null, null, new pbr::GeneratedClrTypeInfo[] { new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.CardDecksSMSG.Types.Deck), global::Bnet.CardDecksSMSG.Types.Deck.Parser, new[]{ "DeckId", "Name", "Cards", "Legal", "Owned", "Problems" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.CardDecksSMSG), global::Bnet.CardDecksSMSG.Parser, new[]{ "Decks", "Owned", "MaxDecks", "Standing" }, null, null, null, new pbr::GeneratedClrTypeInfo[] { new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.CardDecksSMSG.Types.Standing), global::Bnet.CardDecksSMSG.Types.Standing.Parser, new[]{ "Rating", "Wins", "Losses", "Draws" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.CardDecksSMSG.Types.Deck), global::Bnet.CardDecksSMSG.Types.Deck.Parser, new[]{ "DeckId", "Name", "Cards", "Legal", "Owned", "Problems" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.CardDecksSMSG.Types.DeckProblem), global::Bnet.CardDecksSMSG.Types.DeckProblem.Parser, new[]{ "TooFewCards", "TooManyCopies", "UnknownCardRulesId" }, new[]{ "Problem" }, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.CardDecksSMSG.Types.TooFewCards), global::Bnet.CardDecksSMSG.Types.TooFewCards.Parser, new[]{ "Cards", "Min" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Bnet.CardDecksSMSG.Types.TooManyCopies), global::Bnet.CardDecksSMSG.Types.TooManyCopies.Parser, new[]{ "CardRulesId", "Copies", "Max" }, null, null, null, null)})
@@ -94,6 +97,7 @@ namespace Bnet {
       decks_ = other.decks_.Clone();
       owned_ = other.owned_.Clone();
       maxDecks_ = other.maxDecks_;
+      standing_ = other.standing_ != null ? other.standing_.Clone() : null;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -140,6 +144,21 @@ namespace Bnet {
       }
     }
 
+    /// <summary>Field number for the "standing" field.</summary>
+    public const int StandingFieldNumber = 4;
+    private global::Bnet.CardDecksSMSG.Types.Standing standing_;
+    /// <summary>
+    /// The master's card match rating and record, for the deck window's header.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Bnet.CardDecksSMSG.Types.Standing Standing {
+      get { return standing_; }
+      set {
+        standing_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -158,6 +177,7 @@ namespace Bnet {
       if(!decks_.Equals(other.decks_)) return false;
       if(!owned_.Equals(other.owned_)) return false;
       if (MaxDecks != other.MaxDecks) return false;
+      if (!object.Equals(Standing, other.Standing)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -168,6 +188,7 @@ namespace Bnet {
       hash ^= decks_.GetHashCode();
       hash ^= owned_.GetHashCode();
       if (MaxDecks != 0) hash ^= MaxDecks.GetHashCode();
+      if (standing_ != null) hash ^= Standing.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -192,6 +213,10 @@ namespace Bnet {
         output.WriteRawTag(24);
         output.WriteUInt32(MaxDecks);
       }
+      if (standing_ != null) {
+        output.WriteRawTag(34);
+        output.WriteMessage(Standing);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -208,6 +233,10 @@ namespace Bnet {
         output.WriteRawTag(24);
         output.WriteUInt32(MaxDecks);
       }
+      if (standing_ != null) {
+        output.WriteRawTag(34);
+        output.WriteMessage(Standing);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -222,6 +251,9 @@ namespace Bnet {
       size += owned_.CalculateSize(_repeated_owned_codec);
       if (MaxDecks != 0) {
         size += 1 + pb::CodedOutputStream.ComputeUInt32Size(MaxDecks);
+      }
+      if (standing_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Standing);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -239,6 +271,12 @@ namespace Bnet {
       owned_.Add(other.owned_);
       if (other.MaxDecks != 0) {
         MaxDecks = other.MaxDecks;
+      }
+      if (other.standing_ != null) {
+        if (standing_ == null) {
+          Standing = new global::Bnet.CardDecksSMSG.Types.Standing();
+        }
+        Standing.MergeFrom(other.Standing);
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -269,6 +307,13 @@ namespace Bnet {
           }
           case 24: {
             MaxDecks = input.ReadUInt32();
+            break;
+          }
+          case 34: {
+            if (standing_ == null) {
+              Standing = new global::Bnet.CardDecksSMSG.Types.Standing();
+            }
+            input.ReadMessage(Standing);
             break;
           }
         }
@@ -302,6 +347,13 @@ namespace Bnet {
             MaxDecks = input.ReadUInt32();
             break;
           }
+          case 34: {
+            if (standing_ == null) {
+              Standing = new global::Bnet.CardDecksSMSG.Types.Standing();
+            }
+            input.ReadMessage(Standing);
+            break;
+          }
         }
       }
     }
@@ -312,6 +364,315 @@ namespace Bnet {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static partial class Types {
+      [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+      public sealed partial class Standing : pb::IMessage<Standing>
+      #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+          , pb::IBufferMessage
+      #endif
+      {
+        private static readonly pb::MessageParser<Standing> _parser = new pb::MessageParser<Standing>(() => new Standing());
+        private pb::UnknownFieldSet _unknownFields;
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public static pb::MessageParser<Standing> Parser { get { return _parser; } }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public static pbr::MessageDescriptor Descriptor {
+          get { return global::Bnet.CardDecksSMSG.Descriptor.NestedTypes[0]; }
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        pbr::MessageDescriptor pb::IMessage.Descriptor {
+          get { return Descriptor; }
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public Standing() {
+          OnConstruction();
+        }
+
+        partial void OnConstruction();
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public Standing(Standing other) : this() {
+          rating_ = other.rating_;
+          wins_ = other.wins_;
+          losses_ = other.losses_;
+          draws_ = other.draws_;
+          _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public Standing Clone() {
+          return new Standing(this);
+        }
+
+        /// <summary>Field number for the "rating" field.</summary>
+        public const int RatingFieldNumber = 1;
+        private uint rating_;
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public uint Rating {
+          get { return rating_; }
+          set {
+            rating_ = value;
+          }
+        }
+
+        /// <summary>Field number for the "wins" field.</summary>
+        public const int WinsFieldNumber = 2;
+        private uint wins_;
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public uint Wins {
+          get { return wins_; }
+          set {
+            wins_ = value;
+          }
+        }
+
+        /// <summary>Field number for the "losses" field.</summary>
+        public const int LossesFieldNumber = 3;
+        private uint losses_;
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public uint Losses {
+          get { return losses_; }
+          set {
+            losses_ = value;
+          }
+        }
+
+        /// <summary>Field number for the "draws" field.</summary>
+        public const int DrawsFieldNumber = 4;
+        private uint draws_;
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public uint Draws {
+          get { return draws_; }
+          set {
+            draws_ = value;
+          }
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public override bool Equals(object other) {
+          return Equals(other as Standing);
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public bool Equals(Standing other) {
+          if (ReferenceEquals(other, null)) {
+            return false;
+          }
+          if (ReferenceEquals(other, this)) {
+            return true;
+          }
+          if (Rating != other.Rating) return false;
+          if (Wins != other.Wins) return false;
+          if (Losses != other.Losses) return false;
+          if (Draws != other.Draws) return false;
+          return Equals(_unknownFields, other._unknownFields);
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public override int GetHashCode() {
+          int hash = 1;
+          if (Rating != 0) hash ^= Rating.GetHashCode();
+          if (Wins != 0) hash ^= Wins.GetHashCode();
+          if (Losses != 0) hash ^= Losses.GetHashCode();
+          if (Draws != 0) hash ^= Draws.GetHashCode();
+          if (_unknownFields != null) {
+            hash ^= _unknownFields.GetHashCode();
+          }
+          return hash;
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public override string ToString() {
+          return pb::JsonFormatter.ToDiagnosticString(this);
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public void WriteTo(pb::CodedOutputStream output) {
+        #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+          output.WriteRawMessage(this);
+        #else
+          if (Rating != 0) {
+            output.WriteRawTag(8);
+            output.WriteUInt32(Rating);
+          }
+          if (Wins != 0) {
+            output.WriteRawTag(16);
+            output.WriteUInt32(Wins);
+          }
+          if (Losses != 0) {
+            output.WriteRawTag(24);
+            output.WriteUInt32(Losses);
+          }
+          if (Draws != 0) {
+            output.WriteRawTag(32);
+            output.WriteUInt32(Draws);
+          }
+          if (_unknownFields != null) {
+            _unknownFields.WriteTo(output);
+          }
+        #endif
+        }
+
+        #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+          if (Rating != 0) {
+            output.WriteRawTag(8);
+            output.WriteUInt32(Rating);
+          }
+          if (Wins != 0) {
+            output.WriteRawTag(16);
+            output.WriteUInt32(Wins);
+          }
+          if (Losses != 0) {
+            output.WriteRawTag(24);
+            output.WriteUInt32(Losses);
+          }
+          if (Draws != 0) {
+            output.WriteRawTag(32);
+            output.WriteUInt32(Draws);
+          }
+          if (_unknownFields != null) {
+            _unknownFields.WriteTo(ref output);
+          }
+        }
+        #endif
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public int CalculateSize() {
+          int size = 0;
+          if (Rating != 0) {
+            size += 1 + pb::CodedOutputStream.ComputeUInt32Size(Rating);
+          }
+          if (Wins != 0) {
+            size += 1 + pb::CodedOutputStream.ComputeUInt32Size(Wins);
+          }
+          if (Losses != 0) {
+            size += 1 + pb::CodedOutputStream.ComputeUInt32Size(Losses);
+          }
+          if (Draws != 0) {
+            size += 1 + pb::CodedOutputStream.ComputeUInt32Size(Draws);
+          }
+          if (_unknownFields != null) {
+            size += _unknownFields.CalculateSize();
+          }
+          return size;
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public void MergeFrom(Standing other) {
+          if (other == null) {
+            return;
+          }
+          if (other.Rating != 0) {
+            Rating = other.Rating;
+          }
+          if (other.Wins != 0) {
+            Wins = other.Wins;
+          }
+          if (other.Losses != 0) {
+            Losses = other.Losses;
+          }
+          if (other.Draws != 0) {
+            Draws = other.Draws;
+          }
+          _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public void MergeFrom(pb::CodedInputStream input) {
+        #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+          input.ReadRawMessage(this);
+        #else
+          uint tag;
+          while ((tag = input.ReadTag()) != 0) {
+          if ((tag & 7) == 4) {
+            // Abort on any end group tag.
+            return;
+          }
+          switch(tag) {
+              default:
+                _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+                break;
+              case 8: {
+                Rating = input.ReadUInt32();
+                break;
+              }
+              case 16: {
+                Wins = input.ReadUInt32();
+                break;
+              }
+              case 24: {
+                Losses = input.ReadUInt32();
+                break;
+              }
+              case 32: {
+                Draws = input.ReadUInt32();
+                break;
+              }
+            }
+          }
+        #endif
+        }
+
+        #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+          uint tag;
+          while ((tag = input.ReadTag()) != 0) {
+          if ((tag & 7) == 4) {
+            // Abort on any end group tag.
+            return;
+          }
+          switch(tag) {
+              default:
+                _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+                break;
+              case 8: {
+                Rating = input.ReadUInt32();
+                break;
+              }
+              case 16: {
+                Wins = input.ReadUInt32();
+                break;
+              }
+              case 24: {
+                Losses = input.ReadUInt32();
+                break;
+              }
+              case 32: {
+                Draws = input.ReadUInt32();
+                break;
+              }
+            }
+          }
+        }
+        #endif
+
+      }
+
       [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
       public sealed partial class Deck : pb::IMessage<Deck>
       #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -327,7 +688,7 @@ namespace Bnet {
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
         [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
         public static pbr::MessageDescriptor Descriptor {
-          get { return global::Bnet.CardDecksSMSG.Descriptor.NestedTypes[0]; }
+          get { return global::Bnet.CardDecksSMSG.Descriptor.NestedTypes[1]; }
         }
 
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -697,7 +1058,7 @@ namespace Bnet {
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
         [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
         public static pbr::MessageDescriptor Descriptor {
-          get { return global::Bnet.CardDecksSMSG.Descriptor.NestedTypes[1]; }
+          get { return global::Bnet.CardDecksSMSG.Descriptor.NestedTypes[2]; }
         }
 
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -1045,7 +1406,7 @@ namespace Bnet {
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
         [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
         public static pbr::MessageDescriptor Descriptor {
-          get { return global::Bnet.CardDecksSMSG.Descriptor.NestedTypes[2]; }
+          get { return global::Bnet.CardDecksSMSG.Descriptor.NestedTypes[3]; }
         }
 
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -1280,7 +1641,7 @@ namespace Bnet {
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
         [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
         public static pbr::MessageDescriptor Descriptor {
-          get { return global::Bnet.CardDecksSMSG.Descriptor.NestedTypes[3]; }
+          get { return global::Bnet.CardDecksSMSG.Descriptor.NestedTypes[4]; }
         }
 
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute]

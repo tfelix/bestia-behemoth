@@ -13,6 +13,15 @@ message CardDecksSMSG {
   // Copies the master may build with: in the bag or in an album in the bag, neither worn nor promised in a trade.
   repeated CardCopies owned = 2;
   uint32 max_decks = 3;
+  // The master's card match rating and record, for the deck window's header.
+  Standing standing = 4;
+
+  message Standing {
+    uint32 rating = 1;
+    uint32 wins = 2;
+    uint32 losses = 3;
+    uint32 draws = 4;
+  }
 
   message Deck {
     uint64 deck_id = 1;
