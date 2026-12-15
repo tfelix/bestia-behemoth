@@ -18,6 +18,11 @@ fun interface ItemTitles {
       sources.addIfAbsent(source)
     }
 
+    /** A source that stays installed keeps its whole server alive in a JVM that starts several, as the tests do. */
+    fun uninstall(source: ItemTitles) {
+      sources.remove(source)
+    }
+
     /** Read on every inventory sync. */
     fun titleOf(uniqueId: Long): String? = sources.firstNotNullOfOrNull { it.of(uniqueId) }
   }

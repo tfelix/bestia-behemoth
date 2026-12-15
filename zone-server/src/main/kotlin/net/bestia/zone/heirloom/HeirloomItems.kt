@@ -1,5 +1,6 @@
 package net.bestia.zone.heirloom
 
+import jakarta.annotation.PreDestroy
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.worldgen.history.Names
 import net.bestia.zone.heirloom.persistence.HeirloomCopy
@@ -30,6 +31,11 @@ class HeirloomItems(
 
   init {
     ItemTitles.install(this)
+  }
+
+  @PreDestroy
+  fun uninstall() {
+    ItemTitles.uninstall(this)
   }
 
   fun restoreAll() {
