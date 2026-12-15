@@ -106,6 +106,7 @@
 [ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/trapping.tres" id="tut_trapping_hint"]
 [ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/first_bestia.tres" id="tut_first_bestia_hint"]
 [ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/auction.tres" id="tut_auction_hint"]
+[ext_resource type="Script" uid="uid://c54bissjn0fct" path="res://Game/Cards/Board/card_board.gd" id="card_board"]
 
 [node name="UI" type="Control" unique_id=549600065]
 layout_mode = 3
@@ -170,6 +171,16 @@ size_flags_horizontal = 0
 [node name="BestiaParty" parent="TopLeftColumn" instance=ExtResource("28_party")]
 layout_mode = 2
 size_flags_horizontal = 0
+
+[node name="CardBoard" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("card_board")
 
 [node name="Chat" parent="." unique_id=2020462949 instance=ExtResource("3_owqpw")]
 layout_mode = 1

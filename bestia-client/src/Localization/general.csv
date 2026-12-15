@@ -549,6 +549,74 @@ CARD_DECKS_PLAYABLE,Playable
 CARD_DECKS_DRAFT,Draft
 CARD_DECKS_FULL,You have {max} decks. Delete one first.
 CARD_DECKS_TOOLTIP,Build card decks
+CARD_BOARD_PASS,Pass
+CARD_BOARD_TURN,"Turn {turn}, {name}"
+CARD_BOARD_HEALTH,Health
+CARD_BOARD_PILES,Deck {deck} · Hand {hand} · Grave {grave} · Banished {banished}
+CARD_BOARD_EXHAUSTED,Exhausted until its master's next Dawn
+CARD_BOARD_DROWSY,Came this turn and cannot attack yet
+CARD_BOARD_VENOMED,Hit by Venom: it dies
+CARD_BOARD_OPPONENT_THINKS,{name} is thinking.
+CARD_BOARD_TO_BOTTOM,Goes to the bottom of the deck
+CARD_BOARD_CONCEDE,Concede
+CARD_BOARD_CONCEDE_SURE,Concede this match? It counts as a loss.
+CARD_BOARD_REFUSED,That move is not allowed now.
+CARD_BOARD_ATTACK_WITH,Attack with {count}
+CARD_BOARD_NO_ATTACK,No attack
+CARD_BOARD_GUARD_WITH,Guard with {count}
+CARD_BOARD_NO_GUARDS,No guards
+CARD_BOARD_KEEP,Keep
+CARD_BOARD_MULLIGAN,New hand
+CARD_BOARD_UPKEEP_PAY,Pay
+CARD_BOARD_UPKEEP_SKIP,Skip
+CARD_BOARD_ARRANGE_DONE,Done
+CARD_BOARD_CHOOSE_X,How much X for {card}?
+CARD_BOARD_INVOKE,Invoke
+CARD_AWAIT_UPKEEP_OF,Pay the upkeep of {card}: {cost}?
+CARD_RESULT_WON,Victory
+CARD_RESULT_LOST,Defeat
+CARD_RESULT_DRAW,Draw
+CARD_RESULT_ABORTED,Match aborted
+CARD_REASON_PLAYED_OUT,The match was played to the end.
+CARD_REASON_CONCEDED,A master conceded.
+CARD_REASON_TIMEOUT,A master ran out of time.
+CARD_REASON_DISCONNECTED,A master left the game.
+CARD_REASON_WALKED_AWAY,A master walked away from the table.
+CARD_REASON_ATTACKED,A master was attacked. The match does not count.
+CARD_RESULT_RATING,Rating {before} → {after} ({change})
+CARD_RESULT_RECORD,{wins} won · {losses} lost · {draws} drawn
+CARD_RESULT_CLOSE,Close
+CARD_PHASE_DAWN,Dawn
+CARD_PHASE_FIRST_MAIN,First Main
+CARD_PHASE_ATTACK,Attack
+CARD_PHASE_GUARD,Guard
+CARD_PHASE_SECOND_MAIN,Second Main
+CARD_PHASE_DUSK,Dusk
+CARD_AWAIT_MULLIGAN,Keep this hand or draw a new one?
+CARD_AWAIT_INITIATIVE,Your move. Play a card or pass.
+CARD_AWAIT_ATTACKERS,Pick your attackers.
+CARD_AWAIT_GUARDS,"Pick your guards: hold a Bestia, drag it onto an attacker, let go."
+CARD_AWAIT_DISCARD,Your hand is too big. Discard a card.
+CARD_AWAIT_UPKEEP,Pay the upkeep?
+CARD_AWAIT_MILL,Mill a card.
+CARD_AWAIT_ARRANGE,"Order the top cards of your deck. Click a card to put it on top, right-click to send it to the bottom."
+CARD_MOVE_NONE,{name} waited.
+CARD_MOVE_KEEP,{name} keeps the hand.
+CARD_MOVE_MULLIGAN,{name} draws a new hand.
+CARD_MOVE_PASS,{name} passes.
+CARD_MOVE_CHANNEL,{name} channels mana.
+CARD_MOVE_PLAY_WELLSPRING,{name} plays {card}.
+CARD_MOVE_INVOKE,{name} invokes {card}.
+CARD_MOVE_ACTIVATE,{name} uses an ability.
+CARD_MOVE_FORM_PACK,{name} forms a pack.
+CARD_MOVE_ATTACK,{name} attacks.
+CARD_MOVE_GUARD,{name} guards.
+CARD_MOVE_DISCARD,{name} discards {card}.
+CARD_MOVE_MILL,{name} mills {card}.
+CARD_MOVE_ARRANGE,{name} orders the deck.
+CARD_MOVE_PAY_UPKEEP,{name} pays the upkeep.
+CARD_MOVE_SKIP_UPKEEP,{name} skips the upkeep.
+CARD_MOVE_CONCEDE,{name} concedes.
 ITEM_MATERIAL_AXES,Material: {axes}
 ITEM_ATTACK_RANGE,Range: {tiles} tiles
 ITEM_MIN_LEVEL,Requires level {level}
