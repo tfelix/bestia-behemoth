@@ -39,7 +39,9 @@ class ConnectionLimitHandler(
     }
 
     if (!admitted) {
-      LOG.warn { "Refusing connection from $address: it already holds $maxPerAddress" }
+      // The address only at debug: production logs at info, where players' addresses must not be kept.
+      LOG.warn { "Refusing a connection: its address already holds $maxPerAddress" }
+      LOG.debug { "Refused connection came from $address" }
       traffic.refusedPerAddress()
       ctx.close()
       return
