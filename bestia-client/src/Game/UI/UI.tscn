@@ -107,6 +107,7 @@
 [ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/first_bestia.tres" id="tut_first_bestia_hint"]
 [ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/auction.tres" id="tut_auction_hint"]
 [ext_resource type="Script" uid="uid://c54bissjn0fct" path="res://Game/Cards/Board/card_board.gd" id="card_board"]
+[ext_resource type="Script" uid="uid://canw6tiwm551b" path="res://Game/Cards/Challenge/card_challenges.gd" id="card_challenges"]
 
 [node name="UI" type="Control" unique_id=549600065]
 layout_mode = 3
@@ -368,6 +369,21 @@ window_title = "Orders"
 
 [node name="Invitations" parent="." instance=ExtResource("31_invites")]
 layout_mode = 1
+
+[node name="CardChallenges" type="PanelContainer" parent="."]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -170.0
+offset_top = -140.0
+offset_right = 170.0
+offset_bottom = 140.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("card_challenges")
 
 [node name="ObtainedItems" parent="." unique_id=1390602606 instance=ExtResource("26_obtained")]
 layout_mode = 1

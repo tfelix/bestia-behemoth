@@ -2,11 +2,13 @@ class_name InvitationPrompt
 extends PanelContainer
 
 ## One invitation waiting for a Yes or a No: who asks, what to, and a bar running down to when the server stops
-## waiting. Answered once - a click, or letting it run out, which sends nothing because the server has already
-## forgotten the invitation by then.
+## waiting. Answered once - a click, or letting it run out. Running out sends nothing by itself, because the server
+## has usually forgotten the invitation by then; a prompt that runs out earlier tells its caller through [signal expired].
 
 ## [param accepted] is the answer; never emitted on expiry.
 signal answered(accepted: bool)
+## The prompt ran out unanswered.
+signal expired
 
 var _countdown: ProgressBar
 var _timer: Timer
@@ -53,7 +55,9 @@ func setup(text: String, lifetime_seconds: float) -> void:
 	_timer.one_shot = true
 	_timer.wait_time = lifetime_seconds
 	_timer.autostart = true
-	_timer.timeout.connect(queue_free)
+	_timer.timeout.connect(func() -> void:
+		expired.emit()
+		queue_free())
 	add_child(_timer)
 
 

@@ -549,6 +549,24 @@ CARD_DECKS_PLAYABLE,Playable
 CARD_DECKS_DRAFT,Draft
 CARD_DECKS_FULL,You have {max} decks. Delete one first.
 CARD_DECKS_TOOLTIP,Build card decks
+CARD_DECKS_STANDING,Rating {rating} · {wins}–{losses}–{draws}
+CARD_DECKS_STANDING_TOOLTIP,"Your card match rating, and the matches you won, lost and drew"
+CONTEXT_CARD_CHALLENGE,Challenge {name} to a card match
+CARD_CHALLENGE_INVITE,{name} (rating {rating}) challenges you to a card match.
+CARD_CHALLENGE_TITLE,Challenge {name}
+CARD_CHALLENGE_ACCEPT_TITLE,Play against {name}
+CARD_CHALLENGE_PICK_DECK,Play with which deck?
+CARD_CHALLENGE_SEND,Challenge
+CARD_CHALLENGE_PLAY,Play
+CARD_CHALLENGE_CANCEL,Cancel
+CARD_CHALLENGE_NO_DECK,You have no playable deck. A deck needs at least 60 cards that you own.
+CARD_CHALLENGE_MISSING_CARDS,You do not own every card of this deck.
+CARD_CHALLENGE_NOT_OWNED,cards missing
+CARD_CHALLENGE_DRAFT_TOOLTIP,The rules do not allow this deck yet. Open the deck builder to see why.
+CARD_CHALLENGE_OPEN_DECKS,Build a deck
+CARD_CHALLENGE_LOADING,Loading your decks…
+CARD_CHALLENGE_MAKE_DEFAULT,Always play this deck when challenged
+CARD_CHALLENGE_MAKE_DEFAULT_TOOLTIP,"A challenge is then accepted with this deck at once. Kept on this computer only."
 CARD_BOARD_PASS,Pass
 CARD_BOARD_TURN,"Turn {turn}, {name}"
 CARD_BOARD_HEALTH,Health

@@ -14,9 +14,24 @@ namespace BestiaBehemothClient.Bnet.Message.Cards
 
     [Export] public int MaxDecks { get; set; }
 
+    /// <summary>The master's card match rating and record.</summary>
+    [Export] public int Rating { get; set; }
+
+    [Export] public int Wins { get; set; }
+    [Export] public int Losses { get; set; }
+    [Export] public int Draws { get; set; }
+
     public static CardDecksSMSG FromProto(global::Bnet.CardDecksSMSG proto)
     {
-      var msg = new CardDecksSMSG { Owned = CopiesOf(proto.Owned), MaxDecks = (int)proto.MaxDecks };
+      var msg = new CardDecksSMSG
+      {
+        Owned = CopiesOf(proto.Owned),
+        MaxDecks = (int)proto.MaxDecks,
+        Rating = (int)(proto.Standing?.Rating ?? 0),
+        Wins = (int)(proto.Standing?.Wins ?? 0),
+        Losses = (int)(proto.Standing?.Losses ?? 0),
+        Draws = (int)(proto.Standing?.Draws ?? 0),
+      };
       foreach (var deck in proto.Decks)
       {
         msg.Decks.Add(CardDeck.FromProto(deck));

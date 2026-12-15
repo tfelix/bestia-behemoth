@@ -26,6 +26,9 @@ func _ready() -> void:
 
 	var answer := CardDecksSMSG.new()
 	answer.MaxDecks = 10
+	answer.Rating = 1016
+	answer.Wins = 4
+	answer.Losses = 1
 	var owned: Dictionary[int, int] = {}
 	for card in _FIRE_STARTER:
 		owned[card] = _FIRE_STARTER[card]
