@@ -20,6 +20,8 @@ signal inn_window_toggled(is_open: bool)
 @onready var _bestia_storage_win: WidgetWindow = $BestiaStorageWin
 @onready var _card_album_win: WidgetWindow = $CardAlbumWin
 @onready var _deck_builder_win: WidgetWindow = $DeckBuilderWin
+## Before the chat in the scene, so the chat draws over it and stays usable during a match.
+@onready var _card_board: CardBoard = $CardBoard
 @onready var _inn_win: WidgetWindow = $InnWin
 @onready var _blackboard_win: WidgetWindow = $BlackboardWin
 @onready var _quest_log_win: WidgetWindow = $QuestLogWin
@@ -228,6 +230,7 @@ func _ready() -> void:
 	var card_album := _card_album_win.get_content() as CardAlbumPanel
 	card_album.album_opened.connect(func() -> void: _card_album_win.visible = true)
 	card_album.decks_requested.connect(func() -> void: _deck_builder_win.visible = true)
+	_wire_card_board()
 
 	# An innkeeper at work or a player-built inn sends its offer; that opens the window.
 	(_inn_win.get_content() as InnPanel).inn_opened.connect(func() -> void: _inn_win.visible = true)
@@ -853,3 +856,19 @@ func _on_bestia_news(message: BestiaNewsSMSG) -> void:
 	)
 	var who: String = OwnedSlots.name_of(bestia[0]) if not bestia.is_empty() else ""
 	_obtained_items.show_notice(_BESTIA_PROBLEM_ICON, "%s: %s" % [who, BestiaWords.news_line(message)])
+
+
+## A view of a running match opens the board; the master closes it from the result screen.
+func _wire_card_board() -> void:
+	ConnectionManager.card_match_view_received.connect(func(view: CardMatchViewSMSG) -> void:
+		_card_board.visible = true
+		_card_board.show_view(view))
+	ConnectionManager.card_match_ended.connect(func(end: CardMatchEndSMSG) -> void:
+		_card_board.visible = true
+		_card_board.show_end(end))
+	_card_board.closed.connect(func() -> void: _card_board.visible = false)
+	_card_board.move_chosen.connect(func(kind: String, fields: Dictionary) -> void:
+		var action = ConnectionManager.card_action(_card_board.match_id(), kind)
+		for field in fields:
+			action.set(field, fields[field])
+		ConnectionManager.send_card_action(action))
