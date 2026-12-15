@@ -345,32 +345,23 @@ fn a_draw_waits_for_the_opponents_chain_link_before_anyone_moves() {
 }
 
 #[test]
-fn a_reshuffle_waits_for_the_opponents_chain_link_and_then_for_the_new_root() {
+fn a_reshuffle_waits_for_the_new_root_of_its_owner() {
     let rules = first_hunt();
     let mut duel = Duel::with_reshuffles(&rules);
     duel.open();
     duel.play_until_reshuffle();
-    assert_eq!(duel.log.awaited(), Some(Seat::First));
-
-    let pass = Message::Move {
-        action: Action::Pass,
-        reveal: None,
-    };
-    assert_eq!(
-        duel.judge_with(Seat::First, pass),
-        duel.cheated(Seat::First, Fault::UnexpectedMessage)
-    );
-    let invented = Message::ChainLink {
-        value: Bytes([99; 32]),
-    };
-    assert_eq!(
-        duel.judge_with(Seat::First, invented),
-        duel.cheated(Seat::First, Fault::WrongOpening)
-    );
-
-    duel.send_next();
     assert_eq!(duel.log.expected(), Some(Expected::DeckRoot));
     assert_eq!(duel.log.awaited(), Some(Seat::Second));
+
+    let link = Message::ChainLink {
+        value: Bytes(duel.masters[0].chain.reveal_next().unwrap()),
+    };
+    assert_eq!(
+        duel.judge_with(Seat::First, link),
+        duel.cheated(Seat::First, Fault::OutOfTurn)
+    );
+    duel.send_next();
+    assert_eq!(duel.log.owes_deck_root(), None);
 }
 
 #[test]
@@ -392,9 +383,9 @@ fn a_reshuffled_order_that_is_not_the_shuffle_is_found_when_the_secret_is_opened
     let rules = first_hunt();
     let mut duel = Duel::with_reshuffles(&rules);
     duel.open();
-    duel.play_until(Expected::DeckRoot);
-    // The cheat shuffles with a value of its own choice, not with the opponent's link.
-    duel.masters[1].latest_link = Some([99; 32]);
+    duel.play_until_reshuffle();
+    // The cheat shuffles with a value of its own choice, not with the opponent's public value.
+    duel.masters[1].opponent_public = [99; 32];
     duel.play_out();
     duel.send(Seat::First, duel.close_message(Seat::First))
         .unwrap();
@@ -409,7 +400,7 @@ fn a_card_drawn_after_a_reshuffle_is_not_proven_by_the_old_order() {
     let rules = first_hunt();
     let mut duel = Duel::with_reshuffles(&rules);
     duel.open();
-    duel.play_until(Expected::DeckRoot);
+    duel.play_until_reshuffle();
     let drawn_before = duel.log.state().master(Seat::Second).drawn;
     let old_deck = Master::new(&rules, Seat::Second, "Old Grove", SEASON_DECK).deck;
 
