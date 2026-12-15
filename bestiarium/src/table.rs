@@ -409,6 +409,7 @@ impl<'r> Table<'r> {
                 Message::Move {
                     action: Action::Channel { source },
                     reveal: None,
+                    link: None,
                 },
             );
         }
@@ -417,7 +418,18 @@ impl<'r> Table<'r> {
         let shown = action.shown_card();
         let reveal =
             shown.and_then(|(position, _)| deck.reveal(self.state().master(seat), position));
-        self.send(seat, Message::Move { action, reveal });
+        let link = self
+            .log
+            .link_follows(seat, &action)
+            .then(|| self.next_link(seat));
+        self.send(
+            seat,
+            Message::Move {
+                action,
+                reveal,
+                link,
+            },
+        );
         self.give_random_values();
         Ok(())
     }
@@ -437,11 +449,8 @@ impl<'r> Table<'r> {
                     self.send(seat, Message::DeckRoot { root });
                 }
                 Some(Expected::ChainLink) => {
-                    let link = self.sides[seat as usize]
-                        .chain
-                        .reveal_next()
-                        .expect("the chain is longer than a match");
-                    self.send(seat, Message::ChainLink { value: Bytes(link) });
+                    let value = self.next_link(seat);
+                    self.send(seat, Message::ChainLink { value });
                 }
                 _ => break,
             }
@@ -482,6 +491,11 @@ impl<'r> Table<'r> {
         ready
             .max_by_key(|&(id, element)| (cost.amount(element) > 0, std::cmp::Reverse(id)))
             .map(|(id, _)| id)
+    }
+
+    fn next_link(&mut self, seat: Seat) -> Bytes<32> {
+        let link = self.sides[seat as usize].chain.reveal_next();
+        Bytes(link.expect("the chain is longer than a match"))
     }
 
     fn send(&mut self, seat: Seat, message: Message) {
