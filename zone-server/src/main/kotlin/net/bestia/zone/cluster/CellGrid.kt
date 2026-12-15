@@ -1,6 +1,7 @@
 package net.bestia.zone.cluster
 
 import net.bestia.worldgen.core.WorldConfig
+import net.bestia.zone.geometry.UndividedGround
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.world.stream.ChunkCoords
 
@@ -50,6 +51,30 @@ class CellGrid(private val config: WorldConfig, private val cellChunks: Int = CE
       xs = cellX * cellChunks..minOf((cellX + 1) * cellChunks, chunksAcross) - 1,
       ys = cellY * cellChunks..minOf((cellY + 1) * cellChunks, chunksDown) - 1,
     )
+  }
+
+  /** Every cell the square round [ground] reaches into. The square is a little more than the circle, never less. */
+  fun cellsTouching(ground: UndividedGround.Ground): Set<Int> {
+    val cells = LinkedHashSet<Int>()
+    for (x in cellStepsAcross(ground.x, ground.radius)) {
+      for (y in cellStepsAcross(ground.y, ground.radius)) {
+        cells.add(cellOfColumn(chunkAt(x), chunkAt(y)))
+      }
+    }
+
+    return cells
+  }
+
+  /** Points from one end of the span to the other, no two further apart than a cell is wide. */
+  private fun cellStepsAcross(centre: Double, radius: Double): List<Double> {
+    val cellMetres = cellChunks * config.chunkExtent
+    val steps = Math.ceil(2 * radius / cellMetres).toInt().coerceAtLeast(1)
+
+    return (0..steps).map { centre - radius + 2 * radius * it / steps }
+  }
+
+  private fun chunkAt(metres: Double): Int {
+    return Math.floor(metres / config.chunkExtent).toInt()
   }
 
   /** Clamped on an axis that does not wrap, so a place past its edge still has an owner. */

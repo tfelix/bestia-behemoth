@@ -30,6 +30,7 @@ class BootLoadRulesTest {
     "boot/ItemImporterBootRunner.kt" to "content import",
     "boot/MasterSkillTreeImporterBootRunner.kt" to "content import",
     "boot/MobImporterBootRunner.kt" to "content import",
+    "boot/MoveGroupBootRunner.kt" to "it groups the cells from ground every node knows, under the boot lock",
     "boot/PassiveSkillScriptBinderBootRunner.kt" to "it binds scripts to this node's skill catalogue",
     "boot/PlaceIndexBootRunner.kt" to "it indexes the generated world, which every node holds whole",
     "boot/ProvinceBorderBootRunner.kt" to "it traces the generated world, which every node holds whole",
