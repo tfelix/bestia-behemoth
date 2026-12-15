@@ -96,6 +96,7 @@ impl<'a> Duel<'a> {
         }
     }
 
+    /// The bot's next move, without the chain link it may carry.
     pub fn bot_move(&self, seat: Seat) -> Message {
         let master = self.master(seat);
         let action = master.choose(self.rules, self.log.state());
@@ -103,13 +104,27 @@ impl<'a> Duel<'a> {
         let reveal = action
             .shown_card()
             .map(|(draw_number, _)| master.deck.reveal(own_state, draw_number).unwrap());
-        Message::Move { action, reveal }
+        Message::Move {
+            action,
+            reveal,
+            link: None,
+        }
     }
 
     /// The honest message the awaited master owes at any stage of the match.
     pub fn next_message(&mut self, seat: Seat) -> Message {
         match self.log.expected().unwrap() {
-            Expected::Move => self.bot_move(seat),
+            Expected::Move => {
+                let mut message = self.bot_move(seat);
+                if let Message::Move { action, link, .. } = &mut message
+                    && self.log.link_follows(seat, action)
+                {
+                    *link = Some(Bytes(
+                        self.masters[seat as usize].chain.reveal_next().unwrap(),
+                    ));
+                }
+                message
+            }
             Expected::ChainLink => {
                 let link = self.masters[seat as usize].chain.reveal_next().unwrap();
                 Message::ChainLink { value: Bytes(link) }

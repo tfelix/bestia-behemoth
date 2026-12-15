@@ -56,6 +56,10 @@ pub enum Message {
     Move {
         action: Action,
         reveal: Option<CardReveal>,
+        /// The sender's next chain link, when the move makes the opponent take a card from the
+        /// middle of the deck. It saves the `ChainLink` message that would follow.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        link: Option<Bytes<32>>,
     },
     /// Opens the secret and the deck after the match, which proves the shuffle.
     Close {

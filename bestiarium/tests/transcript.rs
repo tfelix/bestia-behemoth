@@ -63,6 +63,7 @@ fn a_changed_entry_is_no_evidence() {
     entries[forged].message = Message::Move {
         action: Action::Concede,
         reveal: None,
+        link: None,
     };
     assert_eq!(duel.judge(&entries), Err(NotEvidence { entry: forged }));
 }
@@ -109,6 +110,7 @@ fn a_signed_illegal_move_proves_the_cheat() {
     let attack = Message::Move {
         action: Action::Attack { attackers: vec![] },
         reveal: None,
+        link: None,
     };
     assert_eq!(
         duel.judge_with(Seat::First, attack),
@@ -124,6 +126,7 @@ fn a_move_out_of_turn_proves_the_cheat() {
     let pass = Message::Move {
         action: Action::Pass,
         reveal: None,
+        link: None,
     };
     assert_eq!(
         duel.judge_with(Seat::Second, pass),
@@ -155,6 +158,7 @@ fn a_card_that_is_not_at_its_deck_position_proves_the_cheat() {
     let Message::Move {
         action,
         reveal: Some(honest),
+        ..
     } = duel.bot_move(seat)
     else {
         unreachable!()
@@ -163,6 +167,7 @@ fn a_card_that_is_not_at_its_deck_position_proves_the_cheat() {
     let without_proof = Message::Move {
         action: action.clone(),
         reveal: None,
+        link: None,
     };
     assert_eq!(
         duel.judge_with(seat, without_proof),
@@ -186,6 +191,7 @@ fn a_card_that_is_not_at_its_deck_position_proves_the_cheat() {
             card: wished,
             ..honest
         }),
+        link: None,
     };
     assert_eq!(
         duel.judge_with(seat, wished_card),
@@ -276,6 +282,7 @@ fn nothing_is_added_after_the_match_is_closed() {
         Message::Move {
             action: Action::Concede,
             reveal: None,
+            link: None,
         },
     )
     .unwrap();
@@ -286,6 +293,7 @@ fn nothing_is_added_after_the_match_is_closed() {
     let pass = Message::Move {
         action: Action::Pass,
         reveal: None,
+        link: None,
     };
     assert_eq!(duel.send(Seat::First, pass), Err(Rejected::MatchIsOver));
 }
@@ -322,6 +330,7 @@ fn a_draw_waits_for_the_opponents_chain_link_before_anyone_moves() {
     let pass = || Message::Move {
         action: Action::Pass,
         reveal: None,
+        link: None,
     };
     assert_eq!(
         duel.judge_with(giver, pass()),
@@ -342,6 +351,62 @@ fn a_draw_waits_for_the_opponents_chain_link_before_anyone_moves() {
     duel.send_next();
     assert!(duel.log.state().master(taker).to_pick.is_empty());
     assert_eq!(duel.log.expected(), Some(Expected::Move));
+}
+
+#[test]
+fn the_move_that_makes_the_opponent_draw_carries_the_chain_link() {
+    let rules = first_hunt();
+    let mut duel = Duel::with_reshuffles(&rules);
+    duel.open();
+    let mut message = loop {
+        let seat = duel.log.awaited().unwrap();
+        let message = duel.next_message(seat);
+        if matches!(message, Message::Move { link: Some(_), .. }) {
+            break message;
+        }
+        duel.send(seat, message).unwrap();
+    };
+    let mover = duel.log.awaited().unwrap();
+    let Message::Move { link, .. } = &mut message else {
+        unreachable!()
+    };
+    let honest_link = link.replace(Bytes([99; 32]));
+    assert_eq!(
+        duel.judge_with(mover, message.clone()),
+        duel.cheated(mover, Fault::WrongOpening)
+    );
+
+    let Message::Move { link, .. } = &mut message else {
+        unreachable!()
+    };
+    *link = honest_link;
+    duel.send(mover, message).unwrap();
+    assert_eq!(duel.log.expected(), Some(Expected::Move));
+    assert!(duel.log.state().master(mover.other()).to_pick.is_empty());
+}
+
+#[test]
+fn a_move_that_needs_no_chain_link_must_not_carry_one() {
+    let rules = first_hunt();
+    let mut duel = Duel::new(&rules);
+    duel.open();
+    duel.play_until(Expected::Move);
+    let seat = duel.log.awaited().unwrap();
+    let Message::Move { action, reveal, .. } = duel.next_message(seat) else {
+        unreachable!()
+    };
+    assert!(!duel.log.link_follows(seat, &action));
+    let with_link = Message::Move {
+        action,
+        reveal,
+        link: Some(Bytes(
+            duel.masters[seat as usize].chain.reveal_next().unwrap(),
+        )),
+    };
+    assert_eq!(
+        duel.judge_with(seat, with_link),
+        duel.cheated(seat, Fault::UnexpectedMessage)
+    );
 }
 
 #[test]
@@ -373,6 +438,7 @@ fn a_master_can_concede_instead_of_answering_a_reshuffle() {
     let concede = Message::Move {
         action: Action::Concede,
         reveal: None,
+        link: None,
     };
     duel.send(Seat::Second, concede).unwrap();
     assert_eq!(duel.log.expected(), Some(Expected::Close));
@@ -410,6 +476,7 @@ fn a_card_drawn_after_a_reshuffle_is_not_proven_by_the_old_order() {
         if let Message::Move {
             action,
             reveal: Some(_),
+            link: None,
         } = &message
             && let Some((draw_number, card)) = action.shown_card()
             && seat == Seat::Second
@@ -422,6 +489,7 @@ fn a_card_drawn_after_a_reshuffle_is_not_proven_by_the_old_order() {
             let forged = Message::Move {
                 action: action.clone(),
                 reveal: Some(old_proof),
+                link: None,
             };
             assert_eq!(
                 duel.judge_with(seat, forged),
