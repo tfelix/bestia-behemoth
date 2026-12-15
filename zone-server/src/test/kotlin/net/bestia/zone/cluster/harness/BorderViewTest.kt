@@ -1,31 +1,15 @@
 package net.bestia.zone.cluster.harness
 
-import net.bestia.account.Authority
 import net.bestia.bnet.proto.ChunkDataSMSGProto
 import net.bestia.bnet.proto.ChunkProto
-import net.bestia.bnet.proto.ChunkRequestCMSGProto.ChunkRequestCMSG
 import net.bestia.bnet.proto.EnvelopeProto.Envelope
-import net.bestia.bnet.proto.SelectMasterProto.SelectMasterCMSG
 import net.bestia.worldgen.core.ChunkPos
 import net.bestia.worldgen.voxel.CarveBrush
-import net.bestia.zone.bestia.BestiaCatalogue
-import net.bestia.zone.cluster.WorldCells
 import net.bestia.zone.cluster.watch.RemoteWatchers
-import net.bestia.zone.geometry.Vec3L
-import net.bestia.zone.mocks.GameClientMockFactory.MockConnectionAdapter
-import net.bestia.zone.movement.ecs.Grounded
 import net.bestia.zone.movement.ecs.Position
-import net.bestia.zone.scenarios.ScenarioDataSetup
-import net.bestia.zone.session.ClientInbound
-import net.bestia.zone.session.ConnectionInfoService
-import net.bestia.zone.spawn.BestiaEntitySpawner
 import net.bestia.zone.util.EntityId
-import net.bestia.zone.world.WorldService
 import net.bestia.zone.world.stream.ChunkCoords
-import net.bestia.zone.world.stream.ChunkEntityVisibility
 import net.bestia.zone.world.stream.ChunkService
-import net.bestia.zone.world.stream.ChunkStreamInbox
-import net.bestia.zone.world.stream.ChunkSubscriptionService
 import org.awaitility.Awaitility.await
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.BeforeAll
@@ -44,40 +28,19 @@ import kotlin.test.assertTrue
 class BorderViewTest {
 
   private lateinit var world: SplitWorld
-  private var accountId = 0L
-  private lateinit var home: Vec3L
-  private lateinit var westOfBorder: Vec3L
-  private lateinit var eastOfBorder: Vec3L
+  private lateinit var player: PlayerAtTheBorder
   private var blob: EntityId = 0L
   private lateinit var dugChunk: ChunkPos
 
   private val shownToPlayer: List<Envelope>
     get() {
-      return world.west.bean<MockConnectionAdapter>().relayed[accountId].orEmpty()
+      return player.shown
     }
 
   @BeforeAll
   fun start() {
     world = SplitWorld()
-    val player = world.west.bean<ScenarioDataSetup.TestFixture>().account1
-    accountId = player.account.id
-
-    val socket = world.west.bean<ClientInbound>()
-    socket.connected(accountId, Authority.entries.toSet())
-    socket.received(accountId, Envelope.newBuilder().setSelectMaster(SelectMasterCMSG.newBuilder().setMasterId(player.masterIds.first())).build())
-    val sessions = world.west.bean<ConnectionInfoService>()
-    await().atMost(WAIT).until { sessions.hasActiveSession(accountId) }
-    home = world.onTick(world.west) { get(sessions.getActiveEntityId(accountId), Position::class)!!.toVec3L() }
-
-    val cells = world.west.bean<WorldCells>()
-    val eastCell = cells.of(home) + 1
-    val firstEastColumn = cells.columnsOf(eastCell).xs.first
-    check(firstEastColumn > 0) { "The master stands in the last cell of its row; the test needs a cell east of it" }
-    world.eastTakes(setOf(eastCell))
-
-    val border = firstEastColumn.toLong() * world.west.bean<WorldService>().config.chunkSize
-    westOfBorder = Vec3L(border - STEPS_FROM_BORDER, home.y, home.z)
-    eastOfBorder = Vec3L(border + STEPS_FROM_BORDER, home.y, home.z)
+    player = PlayerAtTheBorder(world)
   }
 
   @AfterAll
@@ -88,20 +51,15 @@ class BorderViewTest {
   @Test
   @Order(1)
   fun `the owner of a chunk learns that a player of another node holds it`() {
-    standAt(westOfBorder)
-    val blobStandsIn = spawnBlobInTheEast()
+    player.standAtTheBorder()
+    val (spawned, blobStandsIn) = player.spawnBlobAcrossTheBorder()
+    blob = spawned
     dugChunk = digInTheEast(SMALL_HOLE)
 
-    // What a client does with a manifest: it asks for the chunks it does not hold.
-    val offered = world.west.bean<ChunkSubscriptionService>()
-    val asked = setOf(blobStandsIn, dugChunk)
-    await().atMost(WAIT).until { world.onTick(world.west) { asked.all { offered.isAnnouncedTo(accountId, it) } } }
-    val request = ChunkRequestCMSG.newBuilder()
-      .addAllChunks(asked.map { ChunkCoords.toProto(it) })
-    world.west.bean<ClientInbound>().received(accountId, Envelope.newBuilder().setChunkRequest(request).build())
+    player.askFor(setOf(blobStandsIn, dugChunk))
 
-    await().atMost(WAIT).until { watchedInTheEast() > 0 }
-    assertEquals(SplitWorld.WEST_NODE_ID, world.east.bean<RemoteWatchers>().nodeOf(accountId))
+    await().atMost(WAIT).until { player.watchedInTheEast() > 0 }
+    assertEquals(SplitWorld.WEST_NODE_ID, world.east.bean<RemoteWatchers>().nodeOf(player.accountId))
   }
 
   @Test
@@ -157,17 +115,6 @@ class BorderViewTest {
     return shownToPlayer.filter { it.hasChunkData() && it.chunkData.pos == dugPos() }.map { it.chunkData }
   }
 
-  private fun spawnBlobInTheEast(): ChunkPos {
-    world.east.bean<BestiaCatalogue>().learnset(BLOB)
-    val spawner = world.east.bean<BestiaEntitySpawner>()
-    blob = world.onTick(world.east) { spawner.spawnMob(this, BLOB, eastOfBorder, persistent = false) }
-
-    val standing = world.east.bean<ChunkEntityVisibility>()
-    await().atMost(WAIT).until { world.onTick(world.east) { has(blob, Grounded::class) && standing.chunkHolding(blob) != null } }
-
-    return world.onTick(world.east) { standing.chunkHolding(blob)!! }
-  }
-
   @Test
   @Order(5)
   fun `a bestia that dies there vanishes for the player`() {
@@ -180,24 +127,14 @@ class BorderViewTest {
   @Test
   @Order(6)
   fun `a player that walks away is no subscriber on the other node any more`() {
-    standAt(home)
+    player.goHome()
 
-    await().atMost(WAIT).until { watchedInTheEast() == 0 }
-  }
-
-  private fun standAt(place: Vec3L) {
-    world.west.bean<ChunkStreamInbox>().offerTeleport(ChunkStreamInbox.Teleport(accountId, place.x, place.y))
-  }
-
-  private fun watchedInTheEast(): Int {
-    return world.onTick(world.east) { world.east.bean<ChunkSubscriptionService>().sentTo(accountId).size }
+    await().atMost(WAIT).until { player.watchedInTheEast() == 0 }
   }
 
   private companion object {
-    val WAIT: Duration = Duration.ofSeconds(20)
+    val WAIT: Duration = PlayerAtTheBorder.WAIT
 
-    const val BLOB = 1L
-    const val STEPS_FROM_BORDER = 8L
     val SMALL_HOLE = CarveBrush.MIN_RADIUS + 0.5
     val BIG_HOLE = CarveBrush.MIN_RADIUS + 2.5
   }
