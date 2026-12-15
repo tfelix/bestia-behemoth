@@ -22,6 +22,7 @@ signal inn_window_toggled(is_open: bool)
 @onready var _deck_builder_win: WidgetWindow = $DeckBuilderWin
 ## Before the chat in the scene, so the chat draws over it and stays usable during a match.
 @onready var _card_board: CardBoard = $CardBoard
+@onready var _card_challenges: CardChallenges = $CardChallenges
 @onready var _inn_win: WidgetWindow = $InnWin
 @onready var _blackboard_win: WidgetWindow = $BlackboardWin
 @onready var _quest_log_win: WidgetWindow = $QuestLogWin
@@ -860,6 +861,8 @@ func _on_bestia_news(message: BestiaNewsSMSG) -> void:
 
 ## A view of a running match opens the board; the master closes it from the result screen.
 func _wire_card_board() -> void:
+	_card_challenges.invitations = _invitations
+	_card_challenges.deck_builder_requested.connect(func() -> void: _deck_builder_win.visible = true)
 	ConnectionManager.card_match_view_received.connect(func(view: CardMatchViewSMSG) -> void:
 		_card_board.visible = true
 		_card_board.show_view(view))

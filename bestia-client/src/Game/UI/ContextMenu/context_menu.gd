@@ -13,8 +13,10 @@ const _ACTION_TALK: int = 2
 const _ACTION_EXCHANGE: int = 3
 const _ACTION_ATTACK: int = 4
 const _ACTION_REPAIR: int = 5
+const _ACTION_CARD_CHALLENGE: int = 6
 
 var _target_entity_id: int = 0
+var _target_name := ""
 var _target: Node3D = null
 
 
@@ -39,7 +41,9 @@ func open_for(target: Node3D, screen_position: Vector2) -> bool:
 
 	elif target is MasterVisual:
 		_target_entity_id = target.get_bestia_entity_id()
-		add_item("Trade with %s" % target.get_master_name(), _ACTION_TRADE)
+		_target_name = target.get_master_name()
+		add_item("Trade with %s" % _target_name, _ACTION_TRADE)
+		add_item(tr("CONTEXT_CARD_CHALLENGE").format({"name": _target_name}), _ACTION_CARD_CHALLENGE)
 
 	# Offered on any creature visual, not just a townsperson: the server answers nothing for a target
 	# that cannot talk, so the cost of asking a wolf is a wasted message rather than a wrong menu.
@@ -112,6 +116,10 @@ func _on_id_pressed(id: int) -> void:
 		_ACTION_REPAIR:
 			if _target_entity_id != 0:
 				ConnectionManager.repair_structure(_target_entity_id)
+		_ACTION_CARD_CHALLENGE:
+			var challenges := get_tree().get_first_node_in_group(CardChallenges.GROUP) as CardChallenges
+			if challenges != null and _target_entity_id != 0:
+				challenges.challenge(_target_entity_id, _target_name)
 		_ACTION_EXCHANGE:
 			var inventory = get_tree().get_first_node_in_group("inventory")
 			if inventory != null and _target_entity_id != 0:
