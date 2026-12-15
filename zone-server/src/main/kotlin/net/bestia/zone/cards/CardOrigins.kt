@@ -1,5 +1,6 @@
 package net.bestia.zone.cards
 
+import jakarta.annotation.PreDestroy
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.cards.persistence.CardOrigin
 import net.bestia.zone.cards.persistence.CardOriginRepository
@@ -35,6 +36,11 @@ class CardOrigins(
 
   init {
     ItemOrigins.install(this)
+  }
+
+  @PreDestroy
+  fun uninstall() {
+    ItemOrigins.uninstall(this)
   }
 
   fun restoreAll() {
