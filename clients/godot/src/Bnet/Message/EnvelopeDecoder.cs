@@ -57,7 +57,7 @@ namespace BestiaBehemothClient.Bnet.Message
       [Envelope.MessageOneofCase.ChunkData] = e => Map.ChunkDataSMSG.FromProto(e.ChunkData),
       [Envelope.MessageOneofCase.ChunkPatch] = e => Map.ChunkPatchSMSG.FromProto(e.ChunkPatch),
       [Envelope.MessageOneofCase.Weather] = e => Map.WeatherSMSG.FromProto(e.Weather),
-      // A MapSMSG, so ConnectionManager's GDScript handler passes it over and EntityManager never sees it.
+      // A MapSMSG rather than an EntitySMSG, so EntityManager never sees it.
       // See ChunkStaticEntitiesSMSG: routing these through the entity path would instantiate a full
       // Entity.tscn per tree.
       [Envelope.MessageOneofCase.ChunkStaticEntities] =

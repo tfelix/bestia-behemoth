@@ -23,7 +23,7 @@ func _ready() -> void:
 	custom_minimum_size = Vector2(380, 0)
 	_build()
 
-	ConnectionManager.faction_standing_received.connect(_show)
+	ConnectionManager.on(FactionStandingSMSG).connect(_show)
 	visibility_changed.connect(_on_visibility_changed)
 
 
@@ -55,7 +55,7 @@ func _build() -> void:
 
 func _on_visibility_changed() -> void:
 	if is_visible_in_tree() and ConnectionManager.is_ready_to_send():
-		ConnectionManager.request_faction_standing()
+		PlayerRequests.request_faction_standing()
 
 
 func _show(message: FactionStandingSMSG) -> void:

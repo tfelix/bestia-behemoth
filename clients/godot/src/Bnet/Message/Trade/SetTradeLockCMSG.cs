@@ -5,6 +5,7 @@ namespace BestiaBehemothClient.Bnet.Message.Trade
   /// <summary>
   /// Locks or unlocks our side. Any change to either offer clears both locks again.
   /// </summary>
+  [Godot.GlobalClass]
   public partial class SetTradeLockCMSG : ICMSG
   {
     public ulong TradeId { get; set; }

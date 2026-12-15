@@ -24,13 +24,13 @@ func _drop_data(_at_position: Vector2, data: Variant) -> void:
 		return
 
 	if owned_amount == 1:
-		ConnectionManager.drop_item(player_item_id, 1)
+		ItemRequests.drop_item(player_item_id, 1)
 		return
 
 	var item_resource = ItemDB.get_instance().get_item(item_id)
 	var dialog = DropAmountDialogScn.instantiate() as DropAmountDialog
 	add_child(dialog)
-	dialog.amount_confirmed.connect(func(_id: int, amount: int) -> void: ConnectionManager.drop_item(player_item_id, amount))
+	dialog.amount_confirmed.connect(func(_id: int, amount: int) -> void: ItemRequests.drop_item(player_item_id, amount))
 	dialog.confirmed.connect(dialog.queue_free)
 	dialog.canceled.connect(dialog.queue_free)
 	dialog.open_for(item_resource, owned_amount)

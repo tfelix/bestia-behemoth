@@ -55,4 +55,4 @@ func _on_mouse_exited() -> void:
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 		print("Selected master: ", _master_info.MasterId)
-		ConnectionManager.select_bestia_master(_master_info)
+		ConnectionManager.session.select_bestia_master(_master_info)

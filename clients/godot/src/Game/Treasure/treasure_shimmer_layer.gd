@@ -17,7 +17,7 @@ var _material: StandardMaterial3D = null
 
 
 func _ready() -> void:
-	ConnectionManager.treasure_shimmer_received.connect(_on_treasure_shimmer_received)
+	ConnectionManager.on(TreasureShimmerSMSG).connect(_on_treasure_shimmer_received)
 
 
 func _on_treasure_shimmer_received(message: TreasureShimmerSMSG) -> void:

@@ -45,7 +45,7 @@ func _make_tile(emote: EmoteResource) -> Button:
 
 
 func _play(emote: EmoteResource) -> void:
-	ConnectionManager.send_emote(emote.kind)
+	PlayerRequests.send_emote(emote.kind)
 
 
 func _drag_data(_at_position: Vector2, emote: EmoteResource) -> Variant:

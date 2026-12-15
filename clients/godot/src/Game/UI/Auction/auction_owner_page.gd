@@ -50,7 +50,7 @@ func show_house(msg: AuctionHouseOpenSMSG) -> void:
 		var cut := Button.new()
 		cut.text = tr("AUCTION_OWNER_CUT")
 		var partner_id: int = partner.MasterId
-		cut.pressed.connect(func() -> void: ConnectionManager.cut_trade_link(house_entity_id, partner_id))
+		cut.pressed.connect(func() -> void: MarketRequests.cut_trade_link(house_entity_id, partner_id))
 		row.add_child(cut)
 		_partners.add_child(row)
 
@@ -64,7 +64,7 @@ func _build() -> void:
 	fee_row.add_child(_fee)
 	_set_fee = Button.new()
 	_set_fee.text = tr("AUCTION_OWNER_SET_FEE")
-	_set_fee.pressed.connect(func() -> void: ConnectionManager.set_auction_fee(house_entity_id, int(_fee.value)))
+	_set_fee.pressed.connect(func() -> void: MarketRequests.set_auction_fee(house_entity_id, int(_fee.value)))
 	fee_row.add_child(_set_fee)
 	_fee_note = UiStyle.label("", 11, UiStyle.MUTED)
 	add_child(_fee_note)
@@ -75,7 +75,7 @@ func _build() -> void:
 	till_row.add_child(_till)
 	_collect = Button.new()
 	_collect.text = tr("AUCTION_OWNER_COLLECT")
-	_collect.pressed.connect(func() -> void: ConnectionManager.collect_auction_till(house_entity_id))
+	_collect.pressed.connect(func() -> void: MarketRequests.collect_auction_till(house_entity_id))
 	till_row.add_child(_collect)
 
 	add_child(UiStyle.label(tr("AUCTION_OWNER_PARTNERS"), 13, UiStyle.ACCENT))
@@ -85,5 +85,5 @@ func _build() -> void:
 	add_child(UiStyle.spacer())
 	_tear_down = Button.new()
 	_tear_down.text = tr("AUCTION_OWNER_TEAR_DOWN")
-	_tear_down.pressed.connect(func() -> void: ConnectionManager.tear_down_auction_house(house_entity_id))
+	_tear_down.pressed.connect(func() -> void: MarketRequests.tear_down_auction_house(house_entity_id))
 	add_child(_tear_down)

@@ -27,12 +27,12 @@ func _ready() -> void:
 	if entity_manager != null:
 		entity_manager.owned_bestias_changed.connect(_on_owned_bestias_changed)
 		_on_owned_bestias_changed(entity_manager.get_owned_bestias())
-	ConnectionManager.bestia_news_received.connect(_on_bestia_news)
-	ConnectionManager.bestia_diary_received.connect(_on_bestia_diary)
-	ConnectionManager.away_report_received.connect(_on_away_report)
+	ConnectionManager.on(BestiaNewsSMSG).connect(_on_bestia_news)
+	ConnectionManager.on(BestiaDiarySMSG).connect(_on_bestia_diary)
+	ConnectionManager.on(AwayReportSMSG).connect(_on_away_report)
 	visibility_changed.connect(_on_visibility_changed)
-	if ConnectionManager.last_away_report != null:
-		_on_away_report(ConnectionManager.last_away_report)
+	if ConnectionManager.session.last_away_report != null:
+		_on_away_report(ConnectionManager.session.last_away_report)
 
 
 func _build() -> void:
@@ -81,7 +81,7 @@ func _on_owned_bestias_changed(bestias: Array[BestiaInfo]) -> void:
 func _on_away_report(report: AwayReportSMSG) -> void:
 	_show_summary(report)
 	if ConnectionManager.is_ready_to_send():
-		ConnectionManager.get_bestia_diary()
+		BestiaRequests.get_bestia_diary()
 
 
 ## The past lines, newest first. Live news that came in before them is in the diary too.

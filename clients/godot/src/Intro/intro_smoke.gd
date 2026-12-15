@@ -132,7 +132,7 @@ func _run() -> void:
 	await _save_shot(shot.get_basename() + "-doom.png" if not shot.is_empty() else "")
 	await _walk_to(_INTO_THE_HOME, _INTO_THE_HOME)
 	await _walk_to(_BY_DOERTHE, _BY_DOERTHE)
-	ConnectionManager.loot_item(_NOTE)
+	ItemRequests.loot_item(_NOTE)
 	await _settle(0.8)
 	await _save_shot(shot.get_basename() + "-note.png" if not shot.is_empty() else "")
 	await _close_dialogs()
@@ -157,18 +157,18 @@ func _run() -> void:
 
 ## Empties the chest and eats the apple, as the player would by clicking, which opens the door.
 func _play_the_house(shot: String) -> void:
-	var intro: RefCounted = ConnectionManager.intro_connector
+	var intro: RefCounted = ConnectionManager.session.intro_connector
 	var master_id := EntityManager.get_instance().get_owned_master_entity_id()
 
-	ConnectionManager.interact_entity(intro.ChestEntityId)
+	WorldRequests.interact_entity(intro.ChestEntityId)
 	await _settle(0.5)
 	for item: int in _CHEST_ITEMS:
-		ConnectionManager.transfer_item(intro.ChestEntityId, master_id, item, 1)
+		ItemRequests.transfer_item(intro.ChestEntityId, master_id, item, 1)
 	await _save_shot(shot)
 
-	ConnectionManager.loot_item(intro.AppleEntityId)
+	ItemRequests.loot_item(intro.AppleEntityId)
 	await _settle(0.3)
-	ConnectionManager.use_item(_APPLE_ITEM)
+	ItemRequests.use_item(_APPLE_ITEM)
 	await _settle(1.0)
 
 
@@ -176,7 +176,7 @@ func _play_the_house(shot: String) -> void:
 ## the way out of the home.
 func _talk_to_doerthe(shot: String) -> void:
 	await _close_dialogs()
-	ConnectionManager.interact_entity(ConnectionManager.intro_connector.DoertheEntityId)
+	WorldRequests.interact_entity(ConnectionManager.session.intro_connector.DoertheEntityId)
 	await _settle(0.5)
 	await _save_shot(shot)
 
@@ -191,7 +191,7 @@ func _talk_to_doerthe(shot: String) -> void:
 
 ## Walks up to the tree the hint points at, takes the hatchet in hand, fells the tree and picks up two logs.
 func _chop_firewood(shot: String) -> void:
-	var tree_id: int = ConnectionManager.intro_connector.HintTreeEntityId
+	var tree_id: int = ConnectionManager.session.intro_connector.HintTreeEntityId
 	var tree = ConnectionManager.chunk_stream.StaticEntities.PositionOf(tree_id)
 	if tree == null:
 		_fail("the tree the hint points at is not drawn")
@@ -199,8 +199,8 @@ func _chop_firewood(shot: String) -> void:
 
 	var beside := Vector2i(floori(tree.x) + 3, floori(tree.z))
 	await _walk_to(beside, beside)
-	ConnectionManager.equip_item(_HATCHET_ITEM, _RIGHT_HAND)
-	ConnectionManager.equip_item(_JERKIN_ITEM, _ARMOR)
+	ItemRequests.equip_item(_HATCHET_ITEM, _RIGHT_HAND)
+	ItemRequests.equip_item(_JERKIN_ITEM, _ARMOR)
 	await _settle(0.3)
 
 	# As a player chops it: a click on its crown, which walks into reach and swings from there.
@@ -219,7 +219,7 @@ func _chop_firewood(shot: String) -> void:
 	if ConnectionManager.chunk_stream.StaticEntities.PositionOf(tree_id) != null:
 		_fail("the tree still stands after %d s of chopping" % _FELLING_SEC)
 	for log_id: int in _FIRST_LOGS:
-		ConnectionManager.loot_item(log_id)
+		ItemRequests.loot_item(log_id)
 	await _settle(0.5)
 	print("[smoke] felled the tree and picked up two logs")
 
@@ -253,7 +253,7 @@ func _answer_the_herald() -> void:
 
 ## Fights the nearest crawler until the master falls, which always happens: the Herald cannot be harmed.
 func _fight_until_the_fall(shot: String) -> void:
-	ConnectionManager.intro_connector.Cue.connect(func(cue_name: String, _at: Vector3) -> void:
+	ConnectionManager.session.intro_connector.Cue.connect(func(cue_name: String, _at: Vector3) -> void:
 		if cue_name == "master_falls":
 			_master_fell = true
 	)
@@ -266,7 +266,7 @@ func _fight_until_the_fall(shot: String) -> void:
 		var crawler := _nearest_crawler()
 		if crawler != null and not attacked and crawler.global_position.distance_to(_player().global_position) < 2.0:
 			attacked = true
-			ConnectionManager.send_attack_entity(crawler.entity_id)
+			PlayerRequests.send_attack_entity(crawler.entity_id)
 			await _settle(1.5)
 			await _save_shot(shot.get_basename() + "-fight.png" if not shot.is_empty() else "")
 
@@ -325,7 +325,7 @@ func _world_loaded() -> bool:
 func _walk_to(click: Vector2i, expected: Vector2i, stray := 0) -> void:
 	var player := _player()
 	var start := _tile_of(player)
-	ConnectionManager.move_to(Vector3(click.x, player.get_logical_position().y, click.y))
+	MovementPilot.get_instance().walk_to(Vector3(click.x, player.get_logical_position().y, click.y))
 
 	var budget := Vector2(expected - start).length() / _TILES_PER_SECOND + _WALK_SLACK_SEC
 	var closest := INF

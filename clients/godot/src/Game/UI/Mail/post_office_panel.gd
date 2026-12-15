@@ -63,12 +63,12 @@ func _ready() -> void:
 	custom_minimum_size = Vector2(560, 420)
 	_build()
 
-	ConnectionManager.post_office_opened.connect(_on_opened)
-	ConnectionManager.parcels_received.connect(_on_parcels)
-	ConnectionManager.parcel_quote_received.connect(_on_quote)
-	ConnectionManager.parcel_sent.connect(_on_sent)
-	ConnectionManager.route_board_received.connect(_on_route_board)
-	ConnectionManager.operation_error.connect(func(_msg: OperationError) -> void: _update_send())
+	ConnectionManager.on(PostOfficeOpenSMSG).connect(_on_opened)
+	ConnectionManager.on(ParcelsSMSG).connect(_on_parcels)
+	ConnectionManager.on(ParcelQuoteSMSG).connect(_on_quote)
+	ConnectionManager.on(ParcelSentSMSG).connect(_on_sent)
+	ConnectionManager.on(RouteBoardSMSG).connect(_on_route_board)
+	ConnectionManager.on(OperationError).connect(func(_msg: OperationError) -> void: _update_send())
 	visibility_changed.connect(_on_visibility_changed)
 	set_process(false)
 
@@ -139,7 +139,7 @@ func _show_upgrade(upgrade: OfficeUpgradeEntry) -> void:
 func _on_make_home_pressed() -> void:
 	if is_open():
 		_make_home.disabled = true
-		ConnectionManager.set_home_post_office(_postmaster_id)
+		PostRequests.set_home_post_office(_postmaster_id)
 
 
 func _player() -> Entity:
@@ -186,20 +186,20 @@ func _parcel_row(parcel: ParcelEntry) -> Control:
 	if parcel.Refusable:
 		var refuse := Button.new()
 		refuse.text = tr("PARCEL_REFUSE")
-		refuse.pressed.connect(func() -> void: ConnectionManager.refuse_parcel(_postmaster_id, parcel.ParcelId))
+		refuse.pressed.connect(func() -> void: PostRequests.refuse_parcel(_postmaster_id, parcel.ParcelId))
 		row.add_child(refuse)
 
 	if parcel.Arrived and not parcel.CollectableHere:
 		var forward := Button.new()
 		forward.text = tr("PARCEL_FORWARD")
 		forward.tooltip_text = tr("PARCEL_FORWARD_TIP")
-		forward.pressed.connect(func() -> void: ConnectionManager.forward_parcel(_postmaster_id, parcel.ParcelId, false))
+		forward.pressed.connect(func() -> void: PostRequests.forward_parcel(_postmaster_id, parcel.ParcelId, false))
 		row.add_child(forward)
 
 	if parcel.CollectableHere:
 		var collect := Button.new()
 		collect.text = tr("PARCEL_COLLECT_PAY") % UiStyle.group_digits(parcel.CodDue) if parcel.CodDue > 0 else tr("PARCEL_COLLECT")
-		collect.pressed.connect(func() -> void: ConnectionManager.collect_parcel(_postmaster_id, parcel.ParcelId))
+		collect.pressed.connect(func() -> void: PostRequests.collect_parcel(_postmaster_id, parcel.ParcelId))
 		row.add_child(collect)
 
 	return row
@@ -216,7 +216,7 @@ func _take_one_button(parcel_id: int, slot_id: int, icon: Control) -> Control:
 	button.add_child(icon)
 	button.pressed.connect(func() -> void:
 		var only: Array[int] = [slot_id]
-		ConnectionManager.collect_parcel(_postmaster_id, parcel_id, only))
+		PostRequests.collect_parcel(_postmaster_id, parcel_id, only))
 	return button
 
 
@@ -303,7 +303,7 @@ func _ask_quote() -> void:
 	for player_item_id in _packed:
 		ids.append(player_item_id)
 		amounts.append(_packed[player_item_id]["amount"])
-	ConnectionManager.quote_parcel(_postmaster_id, _recipient.text.strip_edges(), ids, amounts, int(_gold.value))
+	PostRequests.quote_parcel(_postmaster_id, _recipient.text.strip_edges(), ids, amounts, int(_gold.value))
 
 
 func _on_quote(msg: ParcelQuoteSMSG) -> void:
@@ -329,7 +329,7 @@ func _confirm_forward(msg: ParcelQuoteSMSG) -> void:
 	dialog.dialog_text = tr("PARCEL_FORWARD_CONFIRM") % [
 		UiStyle.group_digits(msg.Fee), AuctionFormat.time_left(msg.LatestArrivalEpochSeconds),
 	]
-	dialog.confirmed.connect(func() -> void: ConnectionManager.forward_parcel(_postmaster_id, parcel_id, true))
+	dialog.confirmed.connect(func() -> void: PostRequests.forward_parcel(_postmaster_id, parcel_id, true))
 	dialog.visibility_changed.connect(func() -> void:
 		if not dialog.visible:
 			dialog.queue_free()
@@ -347,7 +347,7 @@ func _on_send_pressed() -> void:
 		amounts.append(_packed[player_item_id]["amount"])
 
 	_send.disabled = true
-	ConnectionManager.send_parcel(
+	PostRequests.send_parcel(
 		_postmaster_id, _recipient.text.strip_edges(), ids, amounts, _coach_only.button_pressed, int(_gold.value),
 		int(_cod.value)
 	)
@@ -429,7 +429,7 @@ func _take_button(text: String, parcel_ids: Array[int]) -> Button:
 	take.text = text
 	take.pressed.connect(func() -> void:
 		take.disabled = true
-		ConnectionManager.take_parcels(_postmaster_id, parcel_ids))
+		PostRequests.take_parcels(_postmaster_id, parcel_ids))
 	return take
 
 
@@ -462,7 +462,7 @@ func _build() -> void:
 	_upgrade.tooltip_text = tr("POST_OFFICE_UPGRADE_WORK_TIP")
 	_upgrade.pressed.connect(func() -> void:
 		if is_open():
-			ConnectionManager.upgrade_office(_postmaster_id))
+			PostRequests.upgrade_office(_postmaster_id))
 	_upgrade_box.add_child(_upgrade)
 	_upgrade_box.visible = false
 	body.add_child(_upgrade_box)

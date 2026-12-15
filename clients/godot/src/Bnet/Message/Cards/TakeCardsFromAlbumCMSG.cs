@@ -3,6 +3,7 @@ using Protocol;
 namespace BestiaBehemothClient.Bnet.Message.Cards
 {
   /// <summary>Moves cards out of a card album into the bag.</summary>
+  [Godot.GlobalClass]
   public partial class TakeCardsFromAlbumCMSG : ICMSG
   {
     public long AlbumPlayerItemId { get; set; }

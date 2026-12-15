@@ -45,8 +45,8 @@ var _pending_bid: AuctionListingEntry
 func _ready() -> void:
 	add_theme_constant_override("separation", 6)
 	_build()
-	ConnectionManager.auction_listings_received.connect(_on_listings)
-	ConnectionManager.auction_purchased.connect(_on_purchased)
+	ConnectionManager.on(AuctionListingsSMSG).connect(_on_listings)
+	ConnectionManager.on(AuctionPurchasedSMSG).connect(_on_purchased)
 
 
 ## Searches again from the first page, as the Search button does.
@@ -72,7 +72,7 @@ func _request(page: int) -> void:
 		return
 
 	var essence_tier: String = "" if _essence_tier.selected <= 0 else _GEM_TIERS[_essence_tier.selected - 1]
-	ConnectionManager.search_auctions(
+	MarketRequests.search_auctions(
 		house_entity_id, _category.selected, int(_min_level.value), int(_max_level.value), item_ids, false, page,
 		not essence_text.is_empty() or not essence_tier.is_empty(), essence_species, essence_tier
 	)
@@ -142,13 +142,13 @@ func _ask_to_bid(listing: AuctionListingEntry) -> void:
 
 func _on_bid_confirmed() -> void:
 	if _pending_bid != null:
-		ConnectionManager.bid_auction(house_entity_id, _pending_bid.ListingId, int(_bid_amount.value))
+		MarketRequests.bid_auction(house_entity_id, _pending_bid.ListingId, int(_bid_amount.value))
 		_pending_bid = null
 
 
 func _on_buy_confirmed() -> void:
 	if _pending_buy != null:
-		ConnectionManager.buy_auction_listing(house_entity_id, _pending_buy.ListingId)
+		MarketRequests.buy_auction_listing(house_entity_id, _pending_buy.ListingId)
 		_pending_buy = null
 
 

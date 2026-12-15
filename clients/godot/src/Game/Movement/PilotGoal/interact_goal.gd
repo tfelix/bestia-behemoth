@@ -53,4 +53,4 @@ func is_alive() -> bool:
 
 
 func on_arrival() -> void:
-	ConnectionManager.interact_entity(_entity_id)
+	WorldRequests.interact_entity(_entity_id)

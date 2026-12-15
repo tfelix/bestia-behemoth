@@ -19,7 +19,7 @@ var _speaker_entity_id: int = 0
 
 
 func _ready() -> void:
-	ConnectionManager.conversation_received.connect(_on_conversation_received)
+	ConnectionManager.on(ConversationSMSG).connect(_on_conversation_received)
 
 
 func _on_conversation_received(message) -> void:
@@ -34,4 +34,4 @@ func _answer(topic_id: int) -> void:
 	if _speaker_entity_id == 0:
 		return
 
-	ConnectionManager.answer_conversation(_speaker_entity_id, topic_id)
+	WorldRequests.answer_conversation(_speaker_entity_id, topic_id)

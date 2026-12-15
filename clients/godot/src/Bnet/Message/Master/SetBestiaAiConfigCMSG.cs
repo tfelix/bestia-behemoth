@@ -7,6 +7,7 @@ namespace BestiaBehemothClient.Bnet.Message.Master
   /// Gives one of the player's bestias new orders. With a <see cref="PresetId"/> it follows that preset, and only
   /// <see cref="OwnOverrides"/> of the orders are its own.
   /// </summary>
+  [Godot.GlobalClass]
   public partial class SetBestiaAiConfigCMSG : ICMSG
   {
     public ulong PlayerBestiaId { get; set; }

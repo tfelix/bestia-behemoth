@@ -60,7 +60,7 @@ func _ready() -> void:
 	_continue.pressed.connect(confirmed.emit)
 	confirmed.connect(_on_confirmed)
 
-	ConnectionManager.entity_received.connect(_on_entity_received)
+	ConnectionManager.on(EntitySMSG).connect(_on_entity_received)
 	DialogManager.register_presenter(self)
 
 

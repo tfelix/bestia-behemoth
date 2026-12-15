@@ -3,6 +3,7 @@ using Protocol;
 namespace BestiaBehemothClient.Bnet.Message.Postal
 {
   /// <summary>Sends a parcel back to its sender, at no cost.</summary>
+  [Godot.GlobalClass]
   public partial class RefuseParcelCMSG : ICMSG
   {
     public ulong PostmasterEntityId { get; set; }

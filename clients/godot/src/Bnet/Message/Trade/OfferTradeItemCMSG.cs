@@ -7,6 +7,7 @@ namespace BestiaBehemothClient.Bnet.Message.Trade
   /// of the inventory at once, so nothing else can spend it while it is offered; a bestia stays ours until the
   /// trade goes through.
   /// </summary>
+  [Godot.GlobalClass]
   public partial class OfferTradeItemCMSG : ICMSG
   {
     public ulong TradeId { get; set; }

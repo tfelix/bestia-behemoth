@@ -41,7 +41,7 @@ func _ready() -> void:
 	custom_minimum_size = Vector2(780, 500)
 	_build()
 
-	ConnectionManager.auction_house_opened.connect(_on_opened)
+	ConnectionManager.on(AuctionHouseOpenSMSG).connect(_on_opened)
 	visibility_changed.connect(_on_visibility_changed)
 	set_process(false)
 

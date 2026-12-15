@@ -5,6 +5,7 @@ namespace BestiaBehemothClient.Bnet.Message.Trade
   /// <summary>
   /// Answers the prompt a TradeRequestSMSG raised.
   /// </summary>
+  [Godot.GlobalClass]
   public partial class AnswerTradeRequestCMSG : ICMSG
   {
     public ulong TradeId { get; set; }

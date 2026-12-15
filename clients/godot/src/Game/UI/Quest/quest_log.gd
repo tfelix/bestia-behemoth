@@ -54,8 +54,8 @@ func _ready() -> void:
 	_load_tracking()
 	_build()
 
-	ConnectionManager.quest_log_received.connect(_on_log)
-	ConnectionManager.quest_updated.connect(_on_updated)
+	ConnectionManager.on(QuestLogSMSG).connect(_on_log)
+	ConnectionManager.on(QuestUpdatedSMSG).connect(_on_updated)
 
 
 ## The decide step [param quest] waits at, or null.

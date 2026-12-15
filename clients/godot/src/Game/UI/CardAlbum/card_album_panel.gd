@@ -25,7 +25,7 @@ var _empty: Label
 func _ready() -> void:
 	add_theme_stylebox_override("panel", UiStyle.flat(UiStyle.PANEL_BG, 0, 0))
 	_build()
-	ConnectionManager.card_album_received.connect(_on_album)
+	ConnectionManager.on(CardAlbumSMSG).connect(_on_album)
 
 
 func _on_album(msg: CardAlbumSMSG) -> void:
@@ -162,7 +162,7 @@ func _take(unique_id: int) -> void:
 	if not ConnectionManager.is_ready_to_send():
 		return
 	var ids: Array[int] = [unique_id]
-	ConnectionManager.take_cards_from_album(_album.AlbumPlayerItemId, ids)
+	CardRequests.take_cards_from_album(_album.AlbumPlayerItemId, ids)
 
 
 func _name_of(item_id: int) -> String:
@@ -183,4 +183,4 @@ func _drop_data(_at_position: Vector2, data: Variant) -> void:
 	if not ConnectionManager.is_ready_to_send():
 		return
 	var ids: Array[int] = [data["player_item_id"]]
-	ConnectionManager.put_cards_in_album(_album.AlbumPlayerItemId, ids)
+	CardRequests.put_cards_in_album(_album.AlbumPlayerItemId, ids)

@@ -163,19 +163,19 @@ func _ready() -> void:
 	_refresh_effort_ui()
 	_go_to_step(Step.LOOK)
 
-	ConnectionManager.operation_success.connect(_on_operation_success)
-	ConnectionManager.operation_error.connect(_on_operation_error)
-	ConnectionManager.master_info_received.connect(_on_master_info_received)
-	ConnectionManager.list_bestia_master()
+	ConnectionManager.on(OperationSuccess).connect(_on_operation_success)
+	ConnectionManager.on(OperationError).connect(_on_operation_error)
+	ConnectionManager.on(MasterSMSG).connect(_on_master_info_received)
+	MasterRequests.list_bestia_master()
 
 
 func _exit_tree() -> void:
-	if ConnectionManager.operation_success.is_connected(_on_operation_success):
-		ConnectionManager.operation_success.disconnect(_on_operation_success)
-	if ConnectionManager.operation_error.is_connected(_on_operation_error):
-		ConnectionManager.operation_error.disconnect(_on_operation_error)
-	if ConnectionManager.master_info_received.is_connected(_on_master_info_received):
-		ConnectionManager.master_info_received.disconnect(_on_master_info_received)
+	if ConnectionManager.on(OperationSuccess).is_connected(_on_operation_success):
+		ConnectionManager.on(OperationSuccess).disconnect(_on_operation_success)
+	if ConnectionManager.on(OperationError).is_connected(_on_operation_error):
+		ConnectionManager.on(OperationError).disconnect(_on_operation_error)
+	if ConnectionManager.on(MasterSMSG).is_connected(_on_master_info_received):
+		ConnectionManager.on(MasterSMSG).disconnect(_on_master_info_received)
 
 
 ## Shows a card per home on offer and pre-selects one at random, marked as suggested, so a player who
@@ -499,8 +499,8 @@ func _on_create_button_pressed() -> void:
 	_create_in_flight = true
 	_refresh_navigation()
 	_show_status("Creating character...", false)
-	TutorialProgress.choose_for_slot(ConnectionManager.login_account_key(), slot_to_fill, _tutorial_toggle.button_pressed)
-	ConnectionManager.create_master(
+	TutorialProgress.choose_for_slot(ConnectionManager.session.login_account_key(), slot_to_fill, _tutorial_toggle.button_pressed)
+	MasterRequests.create_master(
 		character_name, body, face, hair, hair_color, skin_color, spawn_point_id, slot_to_fill, _collect_effort_values()
 	)
 
@@ -508,7 +508,7 @@ func _on_create_button_pressed() -> void:
 ## A player who has seen the hints on another master is asked whether they want them again, and the answer
 ## defaults to no.
 func _offer_tutorial() -> void:
-	if TutorialProgress.played_before(ConnectionManager.login_account_key()):
+	if TutorialProgress.played_before(ConnectionManager.session.login_account_key()):
 		_tutorial_toggle.text = "Show the tutorial hints again"
 		_tutorial_toggle.button_pressed = false
 

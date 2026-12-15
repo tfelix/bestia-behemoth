@@ -57,7 +57,7 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	var intro: RefCounted = ConnectionManager.intro_connector
+	var intro: RefCounted = ConnectionManager.session.intro_connector
 	if intro == null:
 		return
 

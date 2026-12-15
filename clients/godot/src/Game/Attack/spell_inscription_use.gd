@@ -7,9 +7,9 @@ extends PickerCastUse
 
 func _open_picker(attack: AttackResource, level: int) -> void:
 	var on_options := _show_options.bind(attack, level)
-	if not ConnectionManager.inscription_options_received.is_connected(on_options):
-		ConnectionManager.inscription_options_received.connect(on_options, CONNECT_ONE_SHOT)
-	ConnectionManager.request_inscription_options()
+	if not ConnectionManager.on(InscriptionOptionsSMSG).is_connected(on_options):
+		ConnectionManager.on(InscriptionOptionsSMSG).connect(on_options, CONNECT_ONE_SHOT)
+	SkillRequests.request_inscription_options()
 
 
 func _show_options(message: InscriptionOptionsSMSG, attack: AttackResource, level: int) -> void:
@@ -33,7 +33,7 @@ func _show_options(message: InscriptionOptionsSMSG, attack: AttackResource, leve
 
 
 func _inscribe(attack: AttackResource, level: int, option: InscriptionOptionEntry) -> void:
-	ConnectionManager.activate_skill(
+	SkillRequests.activate_skill(
 		attack.skill_id, level, Vector3.ZERO, int(option.BestiaEntityId), PackedInt64Array([int(option.SkillId)])
 	)
 

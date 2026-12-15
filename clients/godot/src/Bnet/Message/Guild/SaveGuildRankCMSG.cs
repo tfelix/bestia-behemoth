@@ -3,6 +3,7 @@ using Protocol;
 namespace BestiaBehemothClient.Bnet.Message.Guild
 {
   /// <summary>Edits a rank, or adds one at the bottom with <see cref="RankId"/> 0.</summary>
+  [Godot.GlobalClass]
   public partial class SaveGuildRankCMSG : ICMSG
   {
     public ulong RankId { get; set; }

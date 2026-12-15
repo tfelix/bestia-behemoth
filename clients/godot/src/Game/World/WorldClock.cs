@@ -73,8 +73,8 @@ namespace BestiaBehemothClient.Game.World
     /// Starts listening for the world info.
     /// </summary>
     /// <remarks>
-    /// Never unsubscribed, and that is correct rather than overlooked: ConnectionManager builds this once and
-    /// keeps it for the process, and the socket it subscribes to outlives every scene.
+    /// Never unsubscribed, and that is correct rather than overlooked: this node is part of the ConnectionManager
+    /// autoload's scene and lives as long as the process, and the socket it subscribes to outlives every scene.
     /// </remarks>
     public void Attach(BnetSocket socket)
     {

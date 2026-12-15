@@ -16,6 +16,7 @@ namespace BestiaBehemothClient.Bnet.Message
   /// <c>TileSpace.world_to_tile</c> first.
   /// </para>
   /// </remarks>
+  [Godot.GlobalClass]
   public partial class ScriptArgs : GodotObject
   {
     private readonly global::Protocol.ScriptArgs _args = new();

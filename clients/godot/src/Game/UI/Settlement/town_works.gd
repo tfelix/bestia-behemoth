@@ -40,7 +40,7 @@ func _ready() -> void:
 	custom_minimum_size = Vector2(560, 320)
 	_build()
 
-	ConnectionManager.town_works_opened.connect(_on_opened)
+	ConnectionManager.on(TownWorksSMSG).connect(_on_opened)
 	visibility_changed.connect(func() -> void: if not visible: close_works())
 	set_process(false)
 
@@ -158,11 +158,11 @@ func _on_donate_pressed() -> void:
 	if _sign_id == 0 or _selected_work.is_empty():
 		return
 
-	var args = ConnectionManager.ScriptArgsCls.new()
+	var args = ScriptArgs.new()
 	args.SetText(ScriptArgKeys.ACTION, "donate")
 	args.SetText(ScriptArgKeys.WORK, _selected_work)
 	args.SetInt(ScriptArgKeys.AMOUNT, int(_amount.value))
-	ConnectionManager.interact_entity(_sign_id, args)
+	WorldRequests.interact_entity(_sign_id, args)
 
 
 func _player() -> Entity:

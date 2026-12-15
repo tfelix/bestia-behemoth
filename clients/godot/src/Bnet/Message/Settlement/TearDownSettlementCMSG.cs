@@ -2,6 +2,7 @@ using Protocol;
 
 namespace BestiaBehemothClient.Bnet.Message.Settlement
 {
+  [Godot.GlobalClass]
   public partial class TearDownSettlementCMSG : ICMSG
   {
     public ulong SignEntityId { get; set; }

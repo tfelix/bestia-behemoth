@@ -15,7 +15,7 @@ func _ready() -> void:
 	ok_button_text = tr("STRONGHOLD_PLANT")
 	dialog_autowrap = true
 	confirmed.connect(_on_confirmed)
-	ConnectionManager.empyrite_plant_offered.connect(_on_offered)
+	ConnectionManager.on(EmpyritePlantOfferSMSG).connect(_on_offered)
 
 
 func _on_offered(message: EmpyritePlantOfferSMSG) -> void:
@@ -25,6 +25,6 @@ func _on_offered(message: EmpyritePlantOfferSMSG) -> void:
 
 
 func _on_confirmed() -> void:
-	var args = ConnectionManager.ScriptArgsCls.new()
+	var args = ScriptArgs.new()
 	args.SetText(ScriptArgKeys.ACTION, _PLANT)
-	ConnectionManager.interact_entity(_sprout_entity_id, args)
+	WorldRequests.interact_entity(_sprout_entity_id, args)

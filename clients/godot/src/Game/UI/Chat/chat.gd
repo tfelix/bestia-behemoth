@@ -59,13 +59,13 @@ var _last_whisperer := ""
 func _ready() -> void:
 	add_to_group("world_blocking_ui")
 	chat_mode_option.item_selected.connect(_show_name_field_for)
-	ConnectionManager.connect("chat_received", _on_chat_received)
-	ConnectionManager.readable_received.connect(_on_readable_received)
-	ConnectionManager.announcement_received.connect(_on_announcement_received)
-	ConnectionManager.operation_error.connect(_on_operation_error)
-	ConnectionManager.operation_success.connect(_on_operation_success)
-	ConnectionManager.bestia_capture_received.connect(_on_bestia_capture)
-	ConnectionManager.journey_ended.connect(_on_journey_ended)
+	ConnectionManager.on(ChatSMSG).connect(_on_chat_received)
+	ConnectionManager.on(ReadableSMSG).connect(_on_readable_received)
+	ConnectionManager.on(AnnouncementSMSG).connect(_on_announcement_received)
+	ConnectionManager.on(OperationError).connect(_on_operation_error)
+	ConnectionManager.on(OperationSuccess).connect(_on_operation_success)
+	ConnectionManager.on(BestiaCaptureSMSG).connect(_on_bestia_capture)
+	ConnectionManager.on(JourneyEndedSMSG).connect(_on_journey_ended)
 	_tabs.tab_changed.connect(_show_tab)
 	_bestia_log.unread_changed.connect(_show_unread)
 
@@ -163,7 +163,7 @@ func _handle_chat_send() -> void:
 	elif chat_text.begins_with("/"):
 		# Mode 7 is the command type as this is a command for the server. The text with any mode prefix taken
 		# off, so "/p /help" asks for help rather than for a command called "/p".
-		ConnectionManager.send_chat(chat_text, 7)
+		_send_chat(chat_text, 7)
 	else:
 		# Regular send to the server
 		_say(chat_text)
@@ -180,7 +180,16 @@ func _say(text: String) -> void:
 			error_line(tr("CHAT_WHISPER_NO_TARGET"))
 			return
 
-	ConnectionManager.send_chat(text, BNET_MODE_MAP[chat_mode_option.selected], whisper_target)
+	_send_chat(text, BNET_MODE_MAP[chat_mode_option.selected], whisper_target)
+
+
+func _send_chat(text: String, mode: int, target_player: String = "") -> void:
+	var msg := ChatCMSG.new()
+	msg.Text = text
+	msg.ChatMode = mode
+	if target_player != "":
+		msg.TargetPlayerName = target_player
+	ConnectionManager.send(msg)
 
 
 ## An emote the body the player controls has no clips for - a bestia asked to cheer - is answered here rather than

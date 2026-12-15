@@ -35,14 +35,14 @@ var _empty: Label
 func _ready() -> void:
 	add_theme_constant_override("separation", 6)
 	_build()
-	ConnectionManager.auction_listings_received.connect(_on_listings)
+	ConnectionManager.on(AuctionListingsSMSG).connect(_on_listings)
 
 
 ## Refills the pile list from the bag and asks for this player's listings here.
 func refresh() -> void:
 	_fill_piles()
 	if house_entity_id != 0 and ConnectionManager.is_ready_to_send():
-		ConnectionManager.search_auctions(house_entity_id, 0, 0, 0, [] as Array[int], true, 0)
+		MarketRequests.search_auctions(house_entity_id, 0, 0, 0, [] as Array[int], true, 0)
 
 
 func _fill_piles() -> void:
@@ -76,7 +76,7 @@ func _on_list_pressed() -> void:
 		return
 	var days: int = _DURATIONS[maxi(0, _duration.selected)]
 	var buyout := int(_buyout.value) if days != 0 else 0
-	ConnectionManager.list_auction_item(
+	MarketRequests.list_auction_item(
 		house_entity_id, _piles[index].player_item_id, int(_amount.value), int(_price.value), days, buyout
 	)
 
@@ -94,7 +94,7 @@ func _on_listings(msg: AuctionListingsSMSG) -> void:
 			continue
 		var row := AuctionListingRow.new(listing, item, "AUCTION_TAKE_DOWN")
 		row.action_pressed.connect(func(taken: AuctionListingEntry) -> void:
-			ConnectionManager.cancel_auction_listing(house_entity_id, taken.ListingId)
+			MarketRequests.cancel_auction_listing(house_entity_id, taken.ListingId)
 		)
 		_rows.add_child(row)
 	_empty.visible = msg.Listings.is_empty()

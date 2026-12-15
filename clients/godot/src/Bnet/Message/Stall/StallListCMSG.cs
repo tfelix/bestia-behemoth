@@ -3,6 +3,7 @@ using Protocol;
 namespace BestiaBehemothClient.Bnet.Message.Stall
 {
   /// <summary>The seller puts goods from their bag on their own stall.</summary>
+  [Godot.GlobalClass]
   public partial class StallListCMSG : ICMSG
   {
     public ulong StallEntityId { get; set; }

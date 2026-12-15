@@ -41,9 +41,9 @@ var _pending_bestia_entity_id: int = 0
 
 
 func _ready() -> void:
-	ConnectionManager.trade_request_received.connect(_on_trade_request)
-	ConnectionManager.trade_state_received.connect(_on_trade_state)
-	ConnectionManager.operation_error.connect(_on_operation_error)
+	ConnectionManager.on(TradeRequestSMSG).connect(_on_trade_request)
+	ConnectionManager.on(TradeStateSMSG).connect(_on_trade_state)
+	ConnectionManager.on(OperationError).connect(_on_operation_error)
 
 
 ## True while a trade is running. The window survives closing, so the id is what says whether the buttons
@@ -64,7 +64,7 @@ func _on_trade_request(msg: TradeRequestSMSG) -> void:
 
 
 func _on_request_answered(trade_id: int, accept: bool) -> void:
-	ConnectionManager.answer_trade_request(trade_id, accept)
+	TradeRequests.answer_trade_request(trade_id, accept)
 
 
 # ---------------------------------------------------------------------- state
@@ -205,14 +205,14 @@ func _on_offer_dragged_out(offer_slot_id: int) -> void:
 	if _trade_id == 0:
 		return
 
-	ConnectionManager.retract_trade_item(_trade_id, offer_slot_id)
+	TradeRequests.retract_trade_item(_trade_id, offer_slot_id)
 
 
 func _on_bestia_taken_back(player_bestia_id: int) -> void:
 	if _trade_id == 0:
 		return
 
-	ConnectionManager.retract_trade_bestia(_trade_id, player_bestia_id)
+	TradeRequests.retract_trade_bestia(_trade_id, player_bestia_id)
 
 
 ## The server refused the bestia because its items would go with it: ask, and offer it again if the player agrees.
@@ -230,7 +230,7 @@ func _on_operation_error(msg: OperationError) -> void:
 	dialog.dialog_text = tr("TRADE_BESTIA_CARRIES_CONFIRM") % count
 	dialog.confirmed.connect(func() -> void:
 		if _trade_id == trade_id:
-			ConnectionManager.offer_trade_bestia(trade_id, entity_id, true))
+			TradeRequests.offer_trade_bestia(trade_id, entity_id, true))
 	dialog.visibility_changed.connect(func() -> void:
 		if not dialog.visible:
 			dialog.queue_free())
@@ -242,21 +242,21 @@ func _on_lock_pressed() -> void:
 	if _trade_id == 0:
 		return
 
-	ConnectionManager.set_trade_lock(_trade_id, not _own_locked)
+	TradeRequests.set_trade_lock(_trade_id, not _own_locked)
 
 
 func _on_confirm_pressed() -> void:
 	if _trade_id == 0:
 		return
 
-	ConnectionManager.confirm_trade(_trade_id)
+	TradeRequests.confirm_trade(_trade_id)
 
 
 func _on_cancel_pressed() -> void:
 	if _trade_id == 0:
 		return
 
-	ConnectionManager.cancel_trade(_trade_id)
+	TradeRequests.cancel_trade(_trade_id)
 
 
 # ----------------------------------------------------------------- drag & drop
@@ -277,7 +277,7 @@ func _drop_data(_at_position: Vector2, data: Variant) -> void:
 	# A party bestia, dragged from its row: offered as it is, the server asks back if it carries items.
 	if data.get("source") == "party_bestia":
 		_pending_bestia_entity_id = data.get("entity_id", 0)
-		ConnectionManager.offer_trade_bestia(_trade_id, _pending_bestia_entity_id, false)
+		TradeRequests.offer_trade_bestia(_trade_id, _pending_bestia_entity_id, false)
 		return
 
 	var item_id: int = data.get("id")
@@ -288,14 +288,14 @@ func _drop_data(_at_position: Vector2, data: Variant) -> void:
 
 	# A unique item is one thing by definition, so there is no amount to ask about.
 	if held == 1:
-		ConnectionManager.offer_trade_item(_trade_id, player_item_id, 1)
+		TradeRequests.offer_trade_item(_trade_id, player_item_id, 1)
 		return
 
 	var item_resource = ItemDB.get_instance().get_item(item_id)
 	var dialog = DropAmountDialogScn.instantiate() as DropAmountDialog
 	add_child(dialog)
 	dialog.amount_confirmed.connect(
-		func(_id: int, amount: int) -> void: ConnectionManager.offer_trade_item(_trade_id, player_item_id, amount)
+		func(_id: int, amount: int) -> void: TradeRequests.offer_trade_item(_trade_id, player_item_id, amount)
 	)
 	dialog.confirmed.connect(dialog.queue_free)
 	dialog.canceled.connect(dialog.queue_free)

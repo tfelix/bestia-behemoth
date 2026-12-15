@@ -14,11 +14,11 @@ const _RETRY_SECONDS := 20.0
 func _ready() -> void:
 	%BackButton.pressed.connect(_on_back_pressed)
 	_retry.timeout.connect(_on_retry_timeout)
-	ConnectionManager.world_rebirth_underway.connect(_wait_again)
-	ConnectionManager.passkey_login_failed.connect(_on_login_failed)
-	ConnectionManager.session_resume_unavailable.connect(_on_session_gone)
+	ConnectionManager.session.world_rebirth_underway.connect(_wait_again)
+	ConnectionManager.session.passkey_login_failed.connect(_on_login_failed)
+	ConnectionManager.session.session_resume_unavailable.connect(_on_session_gone)
 
-	if ConnectionManager.has_stored_session():
+	if ConnectionManager.session.has_stored_session():
 		_wait_again()
 	else:
 		_on_session_gone()
@@ -26,7 +26,7 @@ func _ready() -> void:
 
 func _on_retry_timeout() -> void:
 	_status.text = tr("REBIRTH_TRYING")
-	ConnectionManager.resume_session()
+	ConnectionManager.session.resume_session()
 
 
 func _wait_again() -> void:

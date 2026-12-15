@@ -61,12 +61,12 @@ func _ready() -> void:
 	_build()
 	_show_no_party()
 
-	ConnectionManager.party_message_received.connect(_on_party_message)
-	ConnectionManager.entity_received.connect(_on_entity_received)
-	ConnectionManager.operation_success.connect(_on_operation_success)
+	ConnectionManager.on(PartySMSG).connect(_on_party_message)
+	ConnectionManager.on(EntitySMSG).connect(_on_entity_received)
+	ConnectionManager.on(OperationSuccess).connect(_on_operation_success)
 	# Asked once loaded: a roster pushed while the game scene was still coming up reached nobody.
 	if ConnectionManager.is_ready_to_send():
-		ConnectionManager.request_party_info()
+		PartyRequests.request_party_info()
 
 
 func is_in_party() -> bool:
@@ -160,7 +160,7 @@ func _build() -> void:
 	var footer := UiStyle.hbox(6)
 	footer.add_child(UiStyle.spacer())
 	_leave = Button.new()
-	_leave.pressed.connect(ConnectionManager.leave_party)
+	_leave.pressed.connect(PartyRequests.leave_party)
 	_leave.add_theme_font_size_override("font_size", _FIELD_FONT_SIZE)
 	footer.add_child(_leave)
 	in_party.add_child(footer)
@@ -183,7 +183,7 @@ func _create_party() -> void:
 	var party_name := _create_name.text.strip_edges()
 	if party_name.is_empty() or _create.disabled:
 		return
-	ConnectionManager.create_party(party_name)
+	PartyRequests.create_party(party_name)
 
 
 func _update_create_lock() -> void:
@@ -199,15 +199,15 @@ func _invite() -> void:
 		return
 	_last_invited = master_name
 	_invite_name.text = ""
-	ConnectionManager.invite_to_party(master_name)
+	PartyRequests.invite_to_party(master_name)
 
 
 func _on_exp_share_selected(index: int) -> void:
-	ConnectionManager.set_party_exp_share(_exp_share.get_item_id(index) == _EXP_EVEN_SHARE)
+	PartyRequests.set_party_exp_share(_exp_share.get_item_id(index) == _EXP_EVEN_SHARE)
 
 
 func _on_loot_share_selected(index: int) -> void:
-	ConnectionManager.set_party_loot_share(_loot_share.get_item_id(index) == _LOOT_TAKE_TURNS)
+	PartyRequests.set_party_loot_share(_loot_share.get_item_id(index) == _LOOT_TAKE_TURNS)
 
 
 func _on_party_message(message: PartySMSG) -> void:
@@ -231,7 +231,7 @@ func _offer_invitation(message: PartyInvitationSMSG) -> void:
 		&"party",
 		tr("PARTY_INVITE_PROMPT") % [message.InvitedByMaster, message.PartyName],
 		float(message.ExpiresInSeconds),
-		func(accepted: bool) -> void: ConnectionManager.answer_party_invite(invitation_id, accepted)
+		func(accepted: bool) -> void: PartyRequests.answer_party_invite(invitation_id, accepted)
 	)
 
 
@@ -297,7 +297,7 @@ func _update_rows(roster: PartyInfoSMSG, own_master_id: int) -> void:
 		var row: PartyMemberRow = _rows.get(member.MasterId)
 		if row == null:
 			row = PartyMemberRow.new()
-			row.kick_requested.connect(ConnectionManager.kick_party_member)
+			row.kick_requested.connect(PartyRequests.kick_party_member)
 			_members.add_child(row)
 			_rows[member.MasterId] = row
 		_members.move_child(row, i)
@@ -334,7 +334,7 @@ func _leave_party_view(announce: bool) -> void:
 func _show_no_party() -> void:
 	_no_party.visible = true
 	_in_party.visible = false
-	var master_info = ConnectionManager.selected_master_info
+	var master_info = ConnectionManager.session.selected_master_info
 	if master_info != null and _create_name.text.is_empty():
 		_create_name.text = tr("PARTY_DEFAULT_NAME") % master_info.Name
 
@@ -364,5 +364,5 @@ func _on_skill_list(msg: SkillListSMSG) -> void:
 
 
 func _own_master_id() -> int:
-	var master_info = ConnectionManager.selected_master_info
+	var master_info = ConnectionManager.session.selected_master_info
 	return int(master_info.MasterId) if master_info != null else 0

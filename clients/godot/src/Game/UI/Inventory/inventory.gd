@@ -116,9 +116,9 @@ var _reach_poll := 0.0
 func _ready() -> void:
 	# How the world's right-click menu, built long after this window, finds it.
 	add_to_group("inventory")
-	ConnectionManager.connect("entity_received", _on_entity_received)
-	ConnectionManager.storage_opened.connect(_on_storage_opened)
-	ConnectionManager.operation_error.connect(_on_operation_error)
+	ConnectionManager.on(EntitySMSG).connect(_on_entity_received)
+	ConnectionManager.on(StorageOpenedSMSG).connect(_on_storage_opened)
+	ConnectionManager.on(OperationError).connect(_on_operation_error)
 	# Every change to a bag, and every switch of the controlled entity, already goes out as this signal.
 	inventory_updated.connect(_report_gold_change)
 	_exchange.item_dropped.connect(_on_dropped_on_partner)
@@ -140,7 +140,7 @@ func _ready() -> void:
 	# fully load but the server already send it out. So we request it again to be
 	# sure.
 	if ConnectionManager.is_ready_to_send():
-		ConnectionManager.get_inventory()
+		ItemRequests.get_inventory()
 
 	_render_items()
 
@@ -736,7 +736,7 @@ func _name_of(entity_id: int) -> String:
 		return "?"
 
 	if entity_id == entity_manager.get_owned_master_entity_id():
-		return ConnectionManager.selected_master_info.Name if ConnectionManager.selected_master_info != null else tr("BESTIA_PARTY_MASTER")
+		return ConnectionManager.session.selected_master_info.Name if ConnectionManager.session.selected_master_info != null else tr("BESTIA_PARTY_MASTER")
 
 	for bestia in entity_manager.get_owned_bestias():
 		if bestia.EntityId == entity_id:
@@ -808,13 +808,13 @@ func _move(from_id: int, to_id: int, player_item_id: int, item_id: int, held: in
 		return
 
 	if amount > 0 or fits == 1:
-		ConnectionManager.transfer_item(from_id, to_id, player_item_id, mini(maxi(amount, 1), fits))
+		ItemRequests.transfer_item(from_id, to_id, player_item_id, mini(maxi(amount, 1), fits))
 		return
 
 	var dialog = DropAmountDialogScn.instantiate() as DropAmountDialog
 	add_child(dialog)
 	dialog.amount_confirmed.connect(
-		func(_id: int, picked: int) -> void: ConnectionManager.transfer_item(from_id, to_id, player_item_id, picked)
+		func(_id: int, picked: int) -> void: ItemRequests.transfer_item(from_id, to_id, player_item_id, picked)
 	)
 	dialog.confirmed.connect(dialog.queue_free)
 	dialog.canceled.connect(dialog.queue_free)
@@ -901,7 +901,7 @@ func ask_to_merge_chart(chart_player_item_id: int) -> void:
 func _merge_charts(first_unique_id: int, second_unique_id: int) -> void:
 	if not ConnectionManager.is_ready_to_send():
 		return
-	ConnectionManager.activate_skill(
+	SkillRequests.activate_skill(
 		MERGE_CHARTS_SKILL_ID, 1, Vector3.ZERO, 0, PackedInt64Array([first_unique_id, second_unique_id])
 	)
 
@@ -921,9 +921,9 @@ func _use_on(target_player_item_id: int, used_player_item_id: int) -> void:
 	if not ConnectionManager.is_ready_to_send():
 		return
 
-	var args = ConnectionManager.ScriptArgsCls.new()
+	var args = ScriptArgs.new()
 	args.SetInt(ScriptArgKeys.TARGET_ITEM, target_player_item_id)
-	ConnectionManager.use_item(used_player_item_id, args)
+	ItemRequests.use_item(used_player_item_id, args)
 
 
 func gold() -> int:

@@ -215,7 +215,7 @@ func _ready() -> void:
 
 	(_letters_win.get_content() as LetterPanel).notice.connect(_chat.system_line)
 	(_letters_win.get_content() as LetterPanel).won_bought_requested.connect(_toggle_won_bought)
-	ConnectionManager.letter_arrived.connect(_on_letter_arrived)
+	ConnectionManager.on(LetterArrivedSMSG).connect(_on_letter_arrived)
 
 	# Talking to a postmaster at work is what opens it, as a merchant opens the shop.
 	var post_office := _post_office_win.get_content() as PostOfficePanel
@@ -251,15 +251,15 @@ func _ready() -> void:
 	)
 	_quest_tracker.inventory = quest_log.inventory
 	_quest_tracker.quest_log = quest_log
-	ConnectionManager.parcel_arrived.connect(_on_parcel_arrived)
-	ConnectionManager.bestia_news_received.connect(_on_bestia_news)
-	ConnectionManager.sense_marks_received.connect(_on_sense_marks)
-	ConnectionManager.gm_mana_layer_received.connect(_minimap.set_gm_mana_layer)
-	ConnectionManager.gm_mana_layer_received.connect(_map_overlay.set_gm_mana_layer)
-	ConnectionManager.map_markers_changed.connect(func(message: MapMarkersChangedSMSG) -> void:
+	ConnectionManager.on(ParcelArrivedSMSG).connect(_on_parcel_arrived)
+	ConnectionManager.on(BestiaNewsSMSG).connect(_on_bestia_news)
+	ConnectionManager.on(SenseMarksSMSG).connect(_on_sense_marks)
+	ConnectionManager.on(GmManaLayerSMSG).connect(_minimap.set_gm_mana_layer)
+	ConnectionManager.on(GmManaLayerSMSG).connect(_map_overlay.set_gm_mana_layer)
+	ConnectionManager.on(MapMarkersChangedSMSG).connect(func(message: MapMarkersChangedSMSG) -> void:
 		_map_source.set_marker_revision(message.Revision)
 	)
-	ConnectionManager.faction_standing_received.connect(_on_faction_standing)
+	ConnectionManager.on(FactionStandingSMSG).connect(_on_faction_standing)
 
 	# Clicking an own Breeding Farm is what opens it. An Incubator opens the shared device window below.
 	(_breeding_farm_win.get_content() as BreedingFarmPanel).farm_opened.connect(
@@ -279,7 +279,7 @@ func _ready() -> void:
 			_mining_shaft_win.window_title = tr("MINING_SHAFT_TITLE")
 			_mining_shaft_win.visible = true
 	)
-	ConnectionManager.operation_success.connect(_on_breeding_success)
+	ConnectionManager.on(OperationSuccess).connect(_on_breeding_success)
 
 	# Gold is coins in the bag, so the inventory is what knows how much the profile should show.
 	inventory.gold_changed.connect(_master_profile.show_gold)
@@ -790,7 +790,7 @@ func _on_master_profile_crafting_win_toggled() -> void:
 	if _crafting_win.visible:
 		_crafting_win.visible = false
 	elif ConnectionManager.is_ready_to_send():
-		ConnectionManager.open_crafting()
+		CraftingRequests.open_crafting()
 
 
 ## An egg laid or hatched happens while the owner may be anywhere, so the chat says it.
@@ -863,15 +863,15 @@ func _on_bestia_news(message: BestiaNewsSMSG) -> void:
 func _wire_card_board() -> void:
 	_card_challenges.invitations = _invitations
 	_card_challenges.deck_builder_requested.connect(func() -> void: _deck_builder_win.visible = true)
-	ConnectionManager.card_match_view_received.connect(func(view: CardMatchViewSMSG) -> void:
+	ConnectionManager.on(CardMatchViewSMSG).connect(func(view: CardMatchViewSMSG) -> void:
 		_card_board.visible = true
 		_card_board.show_view(view))
-	ConnectionManager.card_match_ended.connect(func(end: CardMatchEndSMSG) -> void:
+	ConnectionManager.on(CardMatchEndSMSG).connect(func(end: CardMatchEndSMSG) -> void:
 		_card_board.visible = true
 		_card_board.show_end(end))
 	_card_board.closed.connect(func() -> void: _card_board.visible = false)
 	_card_board.move_chosen.connect(func(kind: String, fields: Dictionary) -> void:
-		var action = ConnectionManager.card_action(_card_board.match_id(), kind)
+		var action = CardRequests.card_action(_card_board.match_id(), kind)
 		for field in fields:
 			action.set(field, fields[field])
-		ConnectionManager.send_card_action(action))
+		CardRequests.send_card_action(action))

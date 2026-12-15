@@ -26,14 +26,14 @@ var _entries: Dictionary[String, Dictionary] = {}
 
 
 func _ready() -> void:
-	ConnectionManager.notebook_received.connect(_on_listed)
-	ConnectionManager.notebook_changed.connect(_on_changed)
+	ConnectionManager.on(NotebookSMSG).connect(_on_listed)
+	ConnectionManager.on(NotebookChangedSMSG).connect(_on_changed)
 
 
 ## Asks for [param collection]; it is kept current from the answer on.
 func watch(collection: String) -> void:
 	if ConnectionManager.is_ready_to_send():
-		ConnectionManager.notebook_list(collection)
+		_request_list(collection)
 
 
 func is_loaded(collection: String) -> bool:
@@ -64,12 +64,27 @@ func document(collection: String) -> Dictionary:
 ## the server tells this client it landed.
 func put(collection: String, key: String, value: Variant, base_revision: int = -1) -> void:
 	if ConnectionManager.is_ready_to_send():
-		ConnectionManager.notebook_put(collection, key, JSON.stringify(value), base_revision)
+		var msg := NotebookPutCMSG.new()
+		msg.Collection = collection
+		msg.Key = key
+		msg.Json = JSON.stringify(value)
+		msg.BaseRevision = base_revision
+		ConnectionManager.send(msg)
 
 
 func delete(collection: String, key: String, base_revision: int = -1) -> void:
 	if ConnectionManager.is_ready_to_send():
-		ConnectionManager.notebook_delete(collection, key, base_revision)
+		var msg := NotebookDeleteCMSG.new()
+		msg.Collection = collection
+		msg.Key = key
+		msg.BaseRevision = base_revision
+		ConnectionManager.send(msg)
+
+
+func _request_list(collection: String) -> void:
+	var msg := NotebookListCMSG.new()
+	msg.Collection = collection
+	ConnectionManager.send(msg)
 
 
 func _on_listed(message: NotebookSMSG) -> void:
@@ -93,7 +108,7 @@ func _on_changed(message: NotebookChangedSMSG) -> void:
 	if message.Revision <= known:
 		return
 	if message.Revision > known + 1:
-		ConnectionManager.notebook_list(collection)
+		_request_list(collection)
 		return
 
 	var held: Dictionary = _entries.get(collection, {})

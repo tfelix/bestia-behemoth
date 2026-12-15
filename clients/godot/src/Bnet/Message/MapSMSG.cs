@@ -9,10 +9,9 @@ namespace BestiaBehemothClient.Bnet.Message
   /// <remarks>
   /// A marker with no members, and it exists for exactly one reason: <c>BnetSocket.MessageReceived</c> is a
   /// signal, so every subscriber sees every message. <c>ChunkStreamManager</c> subscribes to it in code while
-  /// <c>ConnectionManager.tscn</c> wires the same signal to a GDScript handler whose final <c>else</c> reports
-  /// anything it does not recognise. Without a common base, that handler needs one branch per terrain message
-  /// and grows a new one every time the map protocol does - and until it does, the log fills with
-  /// "message was not identified" for traffic that was in fact handled perfectly.
+  /// <c>ConnectionManager</c> routes the same messages to its own subscribers and, with the detailed net log on,
+  /// reports those that have none. One common base lets it skip the whole terrain family instead of reporting
+  /// traffic that was in fact handled perfectly.
   ///
   /// <para>
   /// <c>[GlobalClass]</c> so GDScript can name the type in an <c>is</c> test.

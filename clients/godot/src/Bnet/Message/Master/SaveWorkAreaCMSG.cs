@@ -3,6 +3,7 @@ using Protocol;
 namespace BestiaBehemothClient.Bnet.Message.Master
 {
   /// <summary>Names a new work area around where one of the player's bestias stands.</summary>
+  [Godot.GlobalClass]
   public partial class SaveWorkAreaCMSG : ICMSG
   {
     public ulong PlayerBestiaId { get; set; }

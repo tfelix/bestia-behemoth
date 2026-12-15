@@ -54,4 +54,4 @@ func is_alive() -> bool:
 
 
 func on_arrival() -> void:
-	ConnectionManager.loot_item(_entity_id)
+	ItemRequests.loot_item(_entity_id)

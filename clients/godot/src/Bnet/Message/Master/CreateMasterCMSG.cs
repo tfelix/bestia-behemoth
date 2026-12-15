@@ -7,6 +7,7 @@ namespace BestiaBehemothClient.Bnet.Message.Master
   /// Message for creating a new master (character) on the server.
   /// The result is reported back via OperationSuccess / OperationError.
   /// </summary>
+  [Godot.GlobalClass]
   public partial class CreateMasterCMSG : ICMSG
   {
     [Export]

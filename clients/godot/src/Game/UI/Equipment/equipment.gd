@@ -51,8 +51,8 @@ var _last_worn: Dictionary[int, Dictionary] = {}
 
 
 func _ready() -> void:
-	ConnectionManager.connect("self_received", _on_self_received)
-	ConnectionManager.connect("entity_received", _on_entity_received)
+	ConnectionManager.on(SelfSMSG).connect(_on_self_received)
+	ConnectionManager.on(EntitySMSG).connect(_on_entity_received)
 
 	var entity_manager := EntityManager.get_instance()
 	if entity_manager != null:
@@ -298,17 +298,17 @@ func add_to_quiver(item_id: int) -> bool:
 
 func _send_quiver(item_ids: Array[int]) -> void:
 	if ConnectionManager.is_ready_to_send():
-		ConnectionManager.set_quiver(item_ids)
+		ItemRequests.set_quiver(item_ids)
 
 
 func _on_equip_requested(player_item_id: int, slot: int) -> void:
 	if ConnectionManager.is_ready_to_send():
-		ConnectionManager.equip_item(player_item_id, slot)
+		ItemRequests.equip_item(player_item_id, slot)
 
 
 func _on_unequip_requested(slot: int) -> void:
 	if ConnectionManager.is_ready_to_send():
-		ConnectionManager.unequip_item(slot)
+		ItemRequests.unequip_item(slot)
 
 
 func wears_light() -> bool:

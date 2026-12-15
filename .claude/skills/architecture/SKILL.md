@@ -164,10 +164,11 @@ Use those files as a template instead of re-deriving the shape from scratch.
    `EnvelopeDecoderTest` fails for a server case with no entry; one the client deliberately
    ignores goes into `EnvelopeCases.NotUsedYet`. A component wrapper instead takes
    `FromProto(entityId, proto)` and gets a `case` in `Message/Entity/StateBatchMessages.cs`.
-   GDScript side: add a thin wrapper method to `connection_manager.gd` that
-   instantiates and sends the CMSG (see `send_attack_entity`/`get_skills`); incoming
-   `EntitySMSG` subclasses are already caught generically by the `entity_received`
-   signal in `_on_bnet_socket_message_received` — no per-message branch needed there.
+   Give a new CMSG `[Godot.GlobalClass]` so GDScript can name it, and a static sender in the
+   requests class of its area (`Game/UI/Guild/guild_requests.gd`, `Game/Item/item_requests.gd`, ...)
+   that builds it and calls `ConnectionManager.send(msg)`. A window receives a message with
+   `ConnectionManager.on(XyzSMSG).connect(...)`; subscribing to a base class (`EntitySMSG`,
+   `PartySMSG`) receives every subclass, so a new message needs no change in the ConnectionManager.
 6. **Regenerate + build**: run `./gradlew :protocol:genCSharp` to regenerate the C# proto classes and
    commit them with the `.proto` change. The Kotlin side
    regenerates automatically on the next Gradle build, no manual step.

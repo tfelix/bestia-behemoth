@@ -29,7 +29,7 @@ func on_targeting_click(_item: ItemResource, click_info: Dictionary) -> bool:
 
 	var inventory = Engine.get_main_loop().get_first_node_in_group("inventory")
 	if inventory != null and not inventory.is_worn(player_item_id):
-		ConnectionManager.equip_item(player_item_id, EquipmentSlot.Slot.RIGHT_HAND)
-	ConnectionManager.dig(click_info["tile"])
+		ItemRequests.equip_item(player_item_id, EquipmentSlot.Slot.RIGHT_HAND)
+	WorldRequests.dig(click_info["tile"])
 
 	return true

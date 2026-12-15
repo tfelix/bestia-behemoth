@@ -20,16 +20,16 @@ func _ready() -> void:
 	custom_minimum_size = Vector2(460, 300)
 	_build()
 
-	ConnectionManager.pickups_received.connect(_show)
-	ConnectionManager.auction_purchased.connect(_on_purchased)
-	ConnectionManager.trade_agreement_offered.connect(_on_offered)
-	ConnectionManager.trade_link_notice.connect(_on_link_notice)
+	ConnectionManager.on(PickupsSMSG).connect(_show)
+	ConnectionManager.on(AuctionPurchasedSMSG).connect(_on_purchased)
+	ConnectionManager.on(TradeAgreementOfferSMSG).connect(_on_offered)
+	ConnectionManager.on(TradeLinkNoticeSMSG).connect(_on_link_notice)
 	visibility_changed.connect(func() -> void: if visible: refresh())
 
 
 func refresh() -> void:
 	if ConnectionManager.is_ready_to_send():
-		ConnectionManager.request_pickups()
+		MarketRequests.request_pickups()
 
 
 func _show(msg: PickupsSMSG) -> void:
@@ -65,12 +65,12 @@ func _row(pickup: PickupEntry, item: ItemResource) -> Control:
 	var collect := Button.new()
 	collect.text = tr("WON_BOUGHT_COLLECT")
 	collect.tooltip_text = tr("WON_BOUGHT_COLLECT_HINT")
-	collect.pressed.connect(func() -> void: ConnectionManager.collect_pickup(pickup.PickupId))
+	collect.pressed.connect(func() -> void: MarketRequests.collect_pickup(pickup.PickupId))
 	row.add_child(collect)
 
 	var post := Button.new()
 	post.text = tr("WON_BOUGHT_POST") % AuctionFormat.coins(pickup.PostFee)
-	post.pressed.connect(func() -> void: ConnectionManager.post_pickup(pickup.PickupId))
+	post.pressed.connect(func() -> void: MarketRequests.post_pickup(pickup.PickupId))
 	row.add_child(post)
 
 	return row
@@ -94,7 +94,7 @@ func _on_offered(msg: TradeAgreementOfferSMSG) -> void:
 		&"trade_agreement",
 		tr("TRADE_AGREEMENT_OFFER_PROMPT") % msg.FromName,
 		_OFFER_SECONDS,
-		func(accepted: bool) -> void: ConnectionManager.answer_trade_agreement(offer_id, accepted)
+		func(accepted: bool) -> void: MarketRequests.answer_trade_agreement(offer_id, accepted)
 	)
 
 

@@ -24,8 +24,8 @@ func on_targeting_click(item: ItemResource, click_info: Dictionary) -> bool:
 	if not ConnectionManager.is_ready_to_send():
 		return true
 
-	var args = ConnectionManager.ScriptArgsCls.new()
+	var args = ScriptArgs.new()
 	args.SetPosition(ScriptArgKeys.POSITION, click_info["tile"])
-	ConnectionManager.use_item(player_item_id, args)
+	ItemRequests.use_item(player_item_id, args)
 
 	return true

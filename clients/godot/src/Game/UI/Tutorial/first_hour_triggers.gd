@@ -25,8 +25,8 @@ var _check_countdown := 0.0
 
 
 func _on_start() -> void:
-	ConnectionManager.entity_received.connect(_on_entity_received)
-	ConnectionManager.operation_error.connect(_on_operation_error)
+	ConnectionManager.on(EntitySMSG).connect(_on_entity_received)
+	ConnectionManager.on(OperationError).connect(_on_operation_error)
 
 
 func _on_target_registered(target_id: StringName, control: Control) -> void:

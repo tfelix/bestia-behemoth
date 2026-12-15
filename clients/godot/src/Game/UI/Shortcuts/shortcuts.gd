@@ -81,7 +81,7 @@ func trigger_emote_slot(number: int) -> void:
 		return
 	var emote := EmoteDB.get_instance().get_emote(slot.emote_kind)
 	if emote != null and EmoteDB.controlled_can_play(emote):
-		ConnectionManager.send_emote(emote.kind)
+		PlayerRequests.send_emote(emote.kind)
 
 
 func select_layer(layer: int) -> void:
@@ -164,8 +164,8 @@ func _connect_signals() -> void:
 	var entity_manager := EntityManager.get_instance()
 	if entity_manager != null:
 		entity_manager.controlled_entity_changed.connect(_on_controlled_entity_changed)
-	ConnectionManager.entity_received.connect(_on_entity_received)
-	ConnectionManager.guild_message_received.connect(_on_guild_message)
+	ConnectionManager.on(EntitySMSG).connect(_on_entity_received)
+	ConnectionManager.on(GuildSMSG).connect(_on_guild_message)
 
 
 func _on_controlled_entity_changed(_previous_id: int, entity_id: int) -> void:
@@ -176,7 +176,7 @@ func _on_controlled_entity_changed(_previous_id: int, entity_id: int) -> void:
 	emote_bar_changed.emit()
 	# The server answers for the controlled entity, so this fetches the skills of the one just switched to.
 	if ConnectionManager.is_ready_to_send():
-		ConnectionManager.get_skills()
+		SkillRequests.get_skills()
 
 
 func _on_entity_received(msg: EntitySMSG) -> void:
@@ -305,7 +305,7 @@ func _find_container(row: int, number: int) -> ShortcutContainer:
 
 
 func save_shortcuts() -> void:
-	var master_key = ConnectionManager.current_master_key()
+	var master_key = ConnectionManager.session.current_master_key()
 	if master_key.is_empty():
 		push_warning("Shortcuts: no master selected, not persisting the bar")
 		return
@@ -324,7 +324,7 @@ func save_shortcuts() -> void:
 
 func load_shortcuts() -> void:
 	_read_store_from_disk()
-	_layout = ShortcutLayout.from_dict(_all_shortcuts.get(ConnectionManager.current_master_key()))
+	_layout = ShortcutLayout.from_dict(_all_shortcuts.get(ConnectionManager.session.current_master_key()))
 	_show_active_layer()
 	emote_bar_changed.emit()
 

@@ -3,6 +3,7 @@ using Protocol;
 namespace BestiaBehemothClient.Bnet.Message.Postal
 {
   /// <summary>Sends the items as one parcel.</summary>
+  [Godot.GlobalClass]
   public partial class SendParcelCMSG : ICMSG
   {
     public ulong PostmasterEntityId { get; set; }

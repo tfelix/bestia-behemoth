@@ -3,6 +3,7 @@ using Protocol;
 namespace BestiaBehemothClient.Bnet.Message.Guild
 {
   /// <summary>Hands the guild to another member; only the leader may.</summary>
+  [Godot.GlobalClass]
   public partial class TransferGuildLeadershipCMSG : ICMSG
   {
     public ulong MasterId { get; set; }

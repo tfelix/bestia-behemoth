@@ -64,7 +64,7 @@ func _on_button_input(event: InputEvent) -> void:
 		return
 	accept_event()
 	if ConnectionManager.is_ready_to_send():
-		ConnectionManager.cancel_status_effect(_effect_id)
+		SkillRequests.cancel_status_effect(_effect_id)
 
 
 ## Empty for an effect with no description yet, so the icon shows no tooltip rather than a raw key.

@@ -51,9 +51,8 @@ func _ready() -> void:
 	$Countdown/CenterContainer/PanelContainer/VBoxContainer/CancelLogoutButton.pressed.connect(_on_cancel_logout_pressed)
 	_confirm_exit.confirmed.connect(_on_exit_confirmed)
 
-	ConnectionManager.logout_countdown_received.connect(_on_logout_countdown)
-	ConnectionManager.logout_cancelled.connect(_on_logout_cancelled)
-	ConnectionManager.entity_received.connect(_on_entity_received)
+	ConnectionManager.on(LogoutIntentComponentSMSG).connect(_on_logout_intent)
+	ConnectionManager.on(EntitySMSG).connect(_on_entity_received)
 
 	# The death window owns the dead state; this button is only the way back to it after the player
 	# dismissed it, so it is hidden whenever there is nothing to respawn from.
@@ -169,15 +168,27 @@ func _begin_logout(action: PendingAction) -> void:
 	_countdown.visible = true
 	_remaining_seconds = -1.0
 	_countdown_label.text = "Logging out..."
-	ConnectionManager.request_logout()
+	PlayerRequests.request_logout()
 
 
 func _on_cancel_logout_pressed() -> void:
-	# Server confirms the cancel via logout_cancelled (which resets the UI); reused empty-path move.
-	ConnectionManager.cancel_logout()
+	# The server takes any move as player activity, so stopping where we stand cancels the logout; it confirms
+	# with a removed LogoutIntent, which resets the UI.
+	var entity_manager := EntityManager.get_instance()
+	if entity_manager != null:
+		MoveRequests.stop(entity_manager.get_controlled_entity_id())
 
 
 # --- Server-driven logout state ---
+
+## The server re-syncs the countdown with this message, and aborts the logout (the player moved, used a skill or
+## took damage) by sending it once more as removed.
+func _on_logout_intent(message: LogoutIntentComponentSMSG) -> void:
+	if message.Removed:
+		_on_logout_cancelled()
+	else:
+		_on_logout_countdown(message.RemainingSeconds)
+
 
 func _on_logout_countdown(remaining_seconds: float) -> void:
 	# A countdown arriving means a logout is active; adopt the authoritative remaining time.
@@ -220,6 +231,6 @@ func _execute_pending_action() -> void:
 		PendingAction.MASTER_SELECT:
 			SceneManager.goto_scene(MASTER_SELECT_SCENE)
 		PendingAction.DISCONNECT:
-			ConnectionManager.disconnect_to_main_menu()
+			ConnectionManager.session.disconnect_to_main_menu()
 		PendingAction.EXIT:
 			get_tree().quit()

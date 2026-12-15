@@ -3,6 +3,7 @@ using Protocol;
 namespace BestiaBehemothClient.Bnet.Message.Postal
 {
   /// <summary>Makes the office of this postmaster the master's home post office.</summary>
+  [Godot.GlobalClass]
   public partial class SetHomePostOfficeCMSG : ICMSG
   {
     public ulong PostmasterEntityId { get; set; }

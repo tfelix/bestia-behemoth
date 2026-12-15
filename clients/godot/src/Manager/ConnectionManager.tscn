@@ -3,10 +3,21 @@
 [ext_resource type="Script" uid="uid://d0nk10l8vv8au" path="res://Manager/connection_manager.gd" id="1_so4ce"]
 [ext_resource type="Script" uid="uid://b6fewlw5bpykm" path="res://Bnet/BnetSocket.cs" id="2_ofxgg"]
 [ext_resource type="Script" uid="uid://kjzde8gxd6ncf" path="res://Auth/PasskeyLoginService.cs" id="3_pkyln"]
-[ext_resource type="Script" path="res://Game/World/world_load_watcher.gd" id="4_wload"]
+[ext_resource type="Script" uid="uid://dgtgxj2bnrea0" path="res://Game/World/world_load_watcher.gd" id="4_wload"]
+[ext_resource type="Script" uid="uid://d3odoj1mk8swc" path="res://Manager/session_flow.gd" id="5_sflow"]
+[ext_resource type="Script" uid="uid://bawdefj0gtlir" path="res://Game/World/ChunkStreamManager.cs" id="6_chunk"]
+[ext_resource type="Script" uid="uid://bcwbghrddlcmk" path="res://Game/World/WeatherState.cs" id="7_weather"]
+[ext_resource type="Script" uid="uid://b5tkfttq3std6" path="res://Game/World/WorldClock.cs" id="8_clock"]
 
-[node name="ConnectionManager" type="Node" unique_id=124796652]
+[node name="ConnectionManager" type="Node" unique_id=124796652 node_paths=PackedStringArray("session", "world_load", "chunk_stream", "weather", "world_clock", "_socket", "_ping_timer")]
 script = ExtResource("1_so4ce")
+session = NodePath("SessionFlow")
+world_load = NodePath("WorldLoadWatcher")
+chunk_stream = NodePath("ChunkStreamManager")
+weather = NodePath("WeatherState")
+world_clock = NodePath("WorldClock")
+_socket = NodePath("BnetSocket")
+_ping_timer = NodePath("PingTimer")
 
 [node name="BnetSocket" type="Node" parent="." unique_id=1026462761]
 script = ExtResource("2_ofxgg")
@@ -15,18 +26,31 @@ metadata/_custom_type_script = "uid://b6fewlw5bpykm"
 [node name="PingTimer" type="Timer" parent="." unique_id=1223624401]
 wait_time = 5.0
 
-[node name="PasskeyLogin" type="Node" parent="." unique_id=1360672931]
+[node name="SessionFlow" type="Node" parent="." node_paths=PackedStringArray("_passkey_login")]
+script = ExtResource("5_sflow")
+_passkey_login = NodePath("PasskeyLogin")
+
+[node name="PasskeyLogin" type="Node" parent="SessionFlow" unique_id=1360672931]
 script = ExtResource("3_pkyln")
 metadata/_custom_type_script = "uid://kjzde8gxd6ncf"
 
 [node name="WorldLoadWatcher" type="Node" parent="."]
 script = ExtResource("4_wload")
 
+[node name="ChunkStreamManager" type="Node" parent="."]
+script = ExtResource("6_chunk")
+
+[node name="WeatherState" type="Node" parent="."]
+script = ExtResource("7_weather")
+
+[node name="WorldClock" type="Node" parent="."]
+script = ExtResource("8_clock")
+
 [connection signal="ConnectionStatusChanged" from="BnetSocket" to="." method="_on_bnet_socket_connection_status_changed"]
 [connection signal="MessageReceived" from="BnetSocket" to="." method="_on_bnet_socket_message_received"]
 [connection signal="timeout" from="PingTimer" to="." method="_on_ping_timer_timeout"]
-[connection signal="LoginSucceeded" from="PasskeyLogin" to="." method="_on_passkey_login_succeeded"]
-[connection signal="LoginFailed" from="PasskeyLogin" to="." method="_on_passkey_login_failed"]
-[connection signal="AwaitingBrowser" from="PasskeyLogin" to="." method="_on_passkey_awaiting_browser"]
-[connection signal="ResumeUnavailable" from="PasskeyLogin" to="." method="_on_passkey_resume_unavailable"]
-[connection signal="WorldRebirth" from="PasskeyLogin" to="." method="_on_passkey_world_rebirth"]
+[connection signal="LoginSucceeded" from="SessionFlow/PasskeyLogin" to="SessionFlow" method="_on_passkey_login_succeeded"]
+[connection signal="LoginFailed" from="SessionFlow/PasskeyLogin" to="SessionFlow" method="_on_passkey_login_failed"]
+[connection signal="AwaitingBrowser" from="SessionFlow/PasskeyLogin" to="SessionFlow" method="_on_passkey_awaiting_browser"]
+[connection signal="ResumeUnavailable" from="SessionFlow/PasskeyLogin" to="SessionFlow" method="_on_passkey_resume_unavailable"]
+[connection signal="WorldRebirth" from="SessionFlow/PasskeyLogin" to="SessionFlow" method="_on_passkey_world_rebirth"]

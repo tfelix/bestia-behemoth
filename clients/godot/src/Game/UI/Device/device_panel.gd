@@ -35,8 +35,8 @@ func _ready() -> void:
 	custom_minimum_size = Vector2(380, 320)
 	_build()
 
-	ConnectionManager.device_state_received.connect(_on_device_state)
-	ConnectionManager.bestia_egg_received.connect(_on_egg_read)
+	ConnectionManager.on(DeviceStateSMSG).connect(_on_device_state)
+	ConnectionManager.on(BestiaEggSMSG).connect(_on_egg_read)
 	set_process(false)
 
 
@@ -134,7 +134,7 @@ func _list_loadable(index: int, input: DeviceInputInfo) -> void:
 		# A Bestia egg is named by what it holds once the server has read it.
 		if pile.unique_id != 0 and pile.item.name_key == _BESTIA_EGG_KEY and ConnectionManager.is_ready_to_send():
 			button.set_meta("unique_id", pile.unique_id)
-			ConnectionManager.inspect_egg(pile.unique_id)
+			ItemRequests.inspect_egg(pile.unique_id)
 
 
 ## Names the load button of the egg the server has just read.
@@ -194,22 +194,22 @@ func _show_output() -> void:
 
 func _on_load(input: int, item_id: int, amount: int, unique_id: int) -> void:
 	if _state != null and ConnectionManager.is_ready_to_send():
-		ConnectionManager.device_load(_state.StructureId, input, item_id, amount, unique_id)
+		DeviceRequests.device_load(_state.StructureId, input, item_id, amount, unique_id)
 
 
 func _on_take_input(input: int) -> void:
 	if _state != null and ConnectionManager.is_ready_to_send():
-		ConnectionManager.device_take_input(_state.StructureId, input)
+		DeviceRequests.device_take_input(_state.StructureId, input)
 
 
 func _on_take_output(stack: int) -> void:
 	if _state != null and ConnectionManager.is_ready_to_send():
-		ConnectionManager.device_take_output(_state.StructureId, stack)
+		DeviceRequests.device_take_output(_state.StructureId, stack)
 
 
 func _on_take_all() -> void:
 	if _state != null and ConnectionManager.is_ready_to_send():
-		ConnectionManager.device_take_output(_state.StructureId)
+		DeviceRequests.device_take_output(_state.StructureId)
 
 
 ## The played master, whose bag loads the device; 0 before the world is up.

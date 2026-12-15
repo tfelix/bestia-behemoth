@@ -6,6 +6,7 @@ namespace BestiaBehemothClient.Bnet.Message.System
   /// The option the player picked. Carries the entity as well as the topic because there is no
   /// conversation to have an id - the server re-resolves both ends and re-checks range every step.
   /// </summary>
+  [Godot.GlobalClass]
   public partial class ConversationChoiceCMSG : ICMSG
   {
     public ulong EntityId { get; set; }
