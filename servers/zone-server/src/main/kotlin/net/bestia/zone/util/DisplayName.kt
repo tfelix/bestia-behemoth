@@ -1,11 +1,12 @@
 package net.bestia.zone.util
 
+import net.bestia.text.WordFilter
 import java.text.Normalizer
 
 /**
  * The rule for a name other players read, such as a master's or a party's. Printable ASCII with single spaces: a
  * name must not hide control or direction characters, pass for another with a look-alike letter, or differ from
- * another only in its spacing.
+ * another only in its spacing, and must not use a word of [WordFilter].
  */
 object DisplayName {
 
@@ -32,7 +33,7 @@ object DisplayName {
   private fun normalize(raw: String, maxLength: Int, isAllowed: (Char) -> Boolean): String? {
     val name = raw.trim().replace(SPACES, " ")
 
-    if (name.isEmpty() || name.length > maxLength || !name.all(isAllowed)) {
+    if (name.isEmpty() || name.length > maxLength || !name.all(isAllowed) || !WordFilter.standard.allowsName(name)) {
       return null
     }
 

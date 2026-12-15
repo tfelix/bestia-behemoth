@@ -1,0 +1,16 @@
+# Words a name must not use, so that nobody passes for the game's staff. Only names are checked against these, chat
+# is not. Matched like words.txt: "GM Bob" and "Admin" are refused, "Badminton" is not.
+
+admin
+administrator
+dev
+developer
+gamemaster
+gm
+mod
+moderator
+official
+server
+staff
+support
+system

@@ -2,6 +2,7 @@ package net.bestia.zone.cards
 
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.protocol.OperationErrorProto.OpError
+import net.bestia.text.WordFilter
 import net.bestia.zone.account.persistence.MasterRepository
 import net.bestia.zone.cards.match.CardRatings
 import net.bestia.zone.cards.match.CardTableLoader
@@ -114,6 +115,7 @@ class CardDecks(
   private fun isSavable(name: String, cards: Map<Int, Int>): Boolean {
     val cardIds = itemTemplates.all().mapNotNullTo(HashSet()) { it.cardRulesId }
     return name.isNotEmpty() && name.length <= CardDeck.NAME_LENGTH && name.none { it.isISOControl() } &&
+      WordFilter.standard.allowsName(name) &&
       cards.all { (card, copies) -> card in cardIds && copies > 0 } &&
       cards.values.sum() <= MAX_DECK_CARDS
   }

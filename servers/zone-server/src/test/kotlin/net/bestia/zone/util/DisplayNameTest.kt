@@ -97,6 +97,13 @@ class DisplayNameTest {
     assertEquals("Bob's Crew!", DisplayName.normalizeOrNull("Bob's Crew!", MAX))
   }
 
+  @Test
+  fun `a name with a bad or reserved word is refused`() {
+    assertNull(DisplayName.normalizeOrNull("Big Fuck", MAX))
+    assertNull(DisplayName.normalizeWordsOrNull("GM Bob", MAX))
+    assertEquals("Assassin", DisplayName.normalizeWordsOrNull("Assassin", MAX))
+  }
+
   private companion object {
     const val MAX = 24
   }

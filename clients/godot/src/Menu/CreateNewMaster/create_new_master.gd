@@ -544,7 +544,7 @@ func _on_operation_error(message) -> void:
 		OP_ERROR_MAX_MASTERS_REACHED:
 			_show_status("You have reached the maximum number of characters.", true)
 		OP_ERROR_INVALID_NAME:
-			_show_status("That name is not valid.", true)
+			_show_status("That name is not valid: one or two words of letters and digits, and no word that is not allowed.", true)
 		OP_ERROR_INVALID_SPAWN_POINT:
 			_go_to_step(Step.HOME)
 			_show_status("That home settlement is no longer available. Please pick another.", true)

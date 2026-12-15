@@ -1,5 +1,6 @@
 package net.bestia.zone.cartography.notebook
 
+import net.bestia.text.WordFilter
 import net.bestia.zone.notebook.NotebookCollection
 import org.springframework.stereotype.Component
 
@@ -26,6 +27,7 @@ class MarksCollection : NotebookCollection<MarksCollection.Mark>(
   override fun validate(value: Mark): String? {
     return when {
       value.name.isBlank() || value.name.length > MAX_NAME_LENGTH -> "a name of 1 to $MAX_NAME_LENGTH characters"
+      !WordFilter.standard.allowsName(value.name) -> "a name with a word that is not allowed"
       !value.east.isFinite() || !value.north.isFinite() -> "not a place"
       value.icon !in ICONS -> "no icon '${value.icon}'"
       (value.note?.length ?: 0) > MAX_NOTE_LENGTH -> "a note longer than $MAX_NOTE_LENGTH"

@@ -47,6 +47,7 @@
     <None Include="..\..\..\..\servers\zone-server\src\test\resources\structure-cells.golden.json" CopyToOutputDirectory="PreserveNewest" Link="structure-cells.golden.json" />
     <None Include="..\..\..\..\servers\zone-server\src\test\resources\building-places.golden.json" CopyToOutputDirectory="PreserveNewest" Link="building-places.golden.json" />
     <None Include="Intro\local-zone-ignored.txt" CopyToOutputDirectory="PreserveNewest" Link="local-zone-ignored.txt" />
+    <None Include="..\..\..\..\libs\shared\src\test\resources\wordfilter-vectors.json" CopyToOutputDirectory="PreserveNewest" Link="wordfilter-vectors.json" />
   </ItemGroup>
 
 </Project>

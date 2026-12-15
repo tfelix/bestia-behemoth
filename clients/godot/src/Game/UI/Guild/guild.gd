@@ -428,7 +428,7 @@ func _announce_motd() -> void:
 	var parts := PackedStringArray()
 	for part: String in [_info.MotdTitle, _info.MotdBody]:
 		if not part.is_empty():
-			parts.append(part)
+			parts.append(ChatFilter.shown(part))
 	if parts.is_empty():
 		return
 	notice.emit(tr("GUILD_MOTD_CHAT") % "\n".join(parts))
@@ -677,9 +677,9 @@ func _show_overview(info: GuildInfoSMSG, may_edit_motd: bool) -> void:
 	_points_value.text = str(info.SkillPoints)
 
 	var has_motd := not (info.MotdTitle.is_empty() and info.MotdBody.is_empty())
-	_motd_title.text = info.MotdTitle if has_motd else tr("GUILD_MOTD_NONE")
+	_motd_title.text = ChatFilter.shown(info.MotdTitle) if has_motd else tr("GUILD_MOTD_NONE")
 	_motd_title.modulate = Color.WHITE if has_motd else Color(1, 1, 1, 0.6)
-	_motd_body.text = info.MotdBody
+	_motd_body.text = ChatFilter.shown(info.MotdBody)
 	_motd_body.visible = not info.MotdBody.is_empty()
 	_edit_motd.visible = may_edit_motd
 

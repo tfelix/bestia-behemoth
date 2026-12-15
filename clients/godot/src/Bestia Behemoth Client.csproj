@@ -9,4 +9,9 @@
   <ItemGroup>
     <PackageReference Include="Google.Protobuf" Version="3.36.1" />
   </ItemGroup>
+
+  <!-- The server's word lists, built into the assembly so that a client always masks with the lists it shipped with. -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\..\libs\shared\src\main\resources\wordfilter\*.txt" LogicalName="wordfilter.%(Filename)%(Extension)" />
+  </ItemGroup>
 </Project>

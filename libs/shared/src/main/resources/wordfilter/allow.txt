@@ -1,0 +1,10 @@
+# Innocent words that contain an entry of contains.txt. Where one of these covers a hit, the hit does not count:
+# "Scunthorpe" keeps its "cunt", "Shiitake" its "shit". Folded and matched like contains.txt.
+
+# English
+ignazio
+penistone
+scunthorpe
+shiitake
+therapist
+

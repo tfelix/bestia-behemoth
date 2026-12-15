@@ -1,8 +1,10 @@
 package net.bestia.login.account
 
+import net.bestia.text.WordFilter
+
 /**
  * The rules of a display name. Recovery looks an account up by it and a passkey picker shows it, so two names that
- * look the same must be the same name.
+ * look the same must be the same name. A name with a word of [WordFilter] is refused like a malformed one.
  */
 object DisplayNames {
 
@@ -18,7 +20,7 @@ object DisplayNames {
   fun normalizeOrNull(raw: String): String? {
     val name = raw.trim().replace(SPACES, " ")
 
-    if (name.length !in MIN_LENGTH..MAX_LENGTH || !name.all(::isAllowed)) {
+    if (name.length !in MIN_LENGTH..MAX_LENGTH || !name.all(::isAllowed) || !WordFilter.standard.allowsName(name)) {
       return null
     }
 
