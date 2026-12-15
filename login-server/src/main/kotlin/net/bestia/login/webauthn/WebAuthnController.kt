@@ -21,6 +21,8 @@ import net.bestia.login.recovery.PendingRecoveryService
 import net.bestia.login.metrics.LoginMetrics
 import net.bestia.login.metrics.LoginMetrics.CeremonyResult
 import net.bestia.login.metrics.LoginMetrics.CeremonyStep
+import net.bestia.login.pow.ProofOfWorkResult
+import net.bestia.login.pow.ProofOfWorkService
 import net.bestia.login.recovery.AccountRecoveryService
 import net.bestia.login.ratelimit.RateLimiter
 import org.springframework.http.HttpStatus
@@ -54,6 +56,7 @@ class WebAuthnController(
   private val securityLog: AccountSecurityLog,
   private val accountLoginGuard: AccountLoginGuard,
   private val rateLimiter: RateLimiter,
+  private val proofOfWork: ProofOfWorkService,
   private val objectMapper: ObjectMapper,
   private val webAuthnConfig: WebAuthnConfig,
   private val metrics: LoginMetrics
@@ -61,13 +64,15 @@ class WebAuthnController(
 
   @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy::class)
   data class AssertOptionsRequest(
-    val sessionId: String
+    val sessionId: String,
+    val altcha: String? = null
   )
 
   @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy::class)
   data class RegisterOptionsRequest(
     val sessionId: String,
-    val displayName: String
+    val displayName: String,
+    val altcha: String? = null
   )
 
   @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy::class)
@@ -79,7 +84,8 @@ class WebAuthnController(
   data class RecoverOptionsRequest(
     val sessionId: String,
     val displayName: String,
-    val recoveryCode: String
+    val recoveryCode: String,
+    val altcha: String? = null
   )
 
   @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy::class)
@@ -126,6 +132,9 @@ class WebAuthnController(
   ): ResponseEntity<*> {
     if (!allow(servletRequest, "assert-options")) {
       return tooManyRequests()
+    }
+    if (!solved(request.altcha)) {
+      return unsolved()
     }
 
     return handle(CeremonyStep.ASSERT_OPTIONS) {
@@ -174,6 +183,9 @@ class WebAuthnController(
   ): ResponseEntity<*> {
     if (!allow(servletRequest, "register-options")) {
       return tooManyRequests()
+    }
+    if (!solved(request.altcha)) {
+      return unsolved()
     }
 
     return handle(CeremonyStep.REGISTER_OPTIONS) {
@@ -288,6 +300,9 @@ class WebAuthnController(
     if (!allow(servletRequest, "recover", RECOVERY_ATTEMPTS_PER_WINDOW, RECOVERY_WINDOW)) {
       return tooManyRequests()
     }
+    if (!solved(request.altcha)) {
+      return unsolved()
+    }
 
     return handle(CeremonyStep.RECOVER_OPTIONS) {
       val session = browserLogin.requireUsable(request.sessionId, browserBinding)
@@ -391,6 +406,19 @@ class WebAuthnController(
     return rateLimiter.tryAcquire("$bucket:${request.remoteAddr}", limit, window)
   }
 
+  /**
+   * Only the calls that start a ceremony need a solution. They are the ones open to anyone and the ones that write
+   * a row; every later call needs the ceremony id they hand out.
+   */
+  private fun solved(altcha: String?): Boolean {
+    return proofOfWork.verify(altcha) == ProofOfWorkResult.OK
+  }
+
+  /** Tells the page apart from other failures, so it can solve a fresh challenge and try once more. */
+  private fun unsolved(): ResponseEntity<WebAuthnFailure> {
+    return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(WebAuthnFailure(PROOF_OF_WORK_ERROR))
+  }
+
   private fun tooManyRequests(): ResponseEntity<WebAuthnFailure> {
     return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(WebAuthnFailure("Too many requests"))
   }
@@ -434,6 +462,7 @@ class WebAuthnController(
     // of the failure space stays folded into GENERIC_ERROR - see UnknownCredentialException.
     private const val UNKNOWN_CREDENTIAL_ERROR = "unknown_credential"
     private const val RECOVERY_PENDING_ERROR = "recovery_pending"
+    private const val PROOF_OF_WORK_ERROR = "proof_of_work"
     private const val REQUESTS_PER_WINDOW = 30
     private val WINDOW: Duration = Duration.ofMinutes(1)
 

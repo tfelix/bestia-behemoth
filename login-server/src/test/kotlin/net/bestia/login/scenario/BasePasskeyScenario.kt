@@ -10,6 +10,7 @@ import net.bestia.login.recovery.PendingRecoveryService
 import net.bestia.login.util.SecureTokens
 import net.bestia.login.webauthn.VirtualAuthenticator
 import net.bestia.login.webauthn.WebAuthnConfig
+import org.altcha.altcha.v1.Altcha
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
@@ -377,11 +378,40 @@ abstract class BasePasskeyScenario : BaseLoginScenario() {
     return mapper.readTree(response.body)
   }
 
+  /** Solves the bot check the way the login page does, for the calls that need one, unless [body] brings its own. */
   protected fun rawPost(path: String, body: Any, cookie: String? = null): ResponseEntity<String> {
     val headers = HttpHeaders().apply { contentType = MediaType.APPLICATION_JSON }
     cookie?.let { headers.add(HttpHeaders.COOKIE, it) }
 
-    return restTemplate.postForEntity(path, HttpEntity(body, headers), String::class.java)
+    val solvedBody = if (path in PROOF_OF_WORK_PATHS && body is Map<*, *> && "altcha" !in body) {
+      body + ("altcha" to solveProofOfWork())
+    } else {
+      body
+    }
+
+    return restTemplate.postForEntity(path, HttpEntity(solvedBody, headers), String::class.java)
+  }
+
+  protected fun solveProofOfWork(): String {
+    val challenge = mapper.readTree(restTemplate.getForObject("/api/v1/webauthn/challenge", String::class.java))
+    val salt = challenge.get("salt").asText()
+    val solution = Altcha.solveChallenge(
+      challenge.get("challenge").asText(),
+      salt,
+      Altcha.Algorithm.SHA256,
+      challenge.get("maxnumber").asLong(),
+      0
+    )
+
+    val payload = mapOf(
+      "algorithm" to challenge.get("algorithm").asText(),
+      "challenge" to challenge.get("challenge").asText(),
+      "number" to solution.number(),
+      "salt" to salt,
+      "signature" to challenge.get("signature").asText()
+    )
+
+    return Base64.getEncoder().encodeToString(mapper.writeValueAsBytes(payload))
   }
 
   protected fun origin(): String {
@@ -428,5 +458,11 @@ abstract class BasePasskeyScenario : BaseLoginScenario() {
     /** Never bound in the test: the server only records the redirect target, it never calls it. */
     const val LOOPBACK_PORT = 49721
     const val BINDING_COOKIE = "bestia_login_binding"
+
+    private val PROOF_OF_WORK_PATHS = setOf(
+      "/api/v1/webauthn/assert/options",
+      "/api/v1/webauthn/register/options",
+      "/api/v1/webauthn/recover/options"
+    )
   }
 }
