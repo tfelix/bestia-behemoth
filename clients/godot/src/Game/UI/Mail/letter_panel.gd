@@ -104,7 +104,7 @@ func _show_reader(letter: LetterEntry) -> void:
 	_read_subject.text = _subject_of(letter)
 	_read_from.text = tr("LETTERS_FROM") % [letter.SenderName, _date(letter.SentAtEpochSeconds)]
 	_read_kept.text = tr("LETTERS_KEPT") % AuctionFormat.time_left(letter.ExpiresAtEpochSeconds)
-	_read_body.text = letter.Body
+	_read_body.text = ChatFilter.shown(letter.Body)
 
 
 func _show_writer() -> void:
@@ -157,7 +157,7 @@ func _letter(letter_id: int) -> LetterEntry:
 
 
 func _subject_of(letter: LetterEntry) -> String:
-	return letter.Subject if not letter.Subject.is_empty() else tr("LETTERS_NO_SUBJECT")
+	return ChatFilter.shown(letter.Subject) if not letter.Subject.is_empty() else tr("LETTERS_NO_SUBJECT")
 
 
 ## Local time, day first: "05.11. 14:32".

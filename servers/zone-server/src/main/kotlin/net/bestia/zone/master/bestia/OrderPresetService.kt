@@ -1,5 +1,6 @@
 package net.bestia.zone.master.bestia
 
+import net.bestia.text.WordFilter
 import net.bestia.zone.account.persistence.OrderPreset
 import net.bestia.zone.account.persistence.OrderPresetRepository
 import net.bestia.zone.account.persistence.PlayerBestiaRepository
@@ -31,7 +32,7 @@ class OrderPresetService(
   @Transactional
   fun save(masterId: Long, presetId: Long?, name: String, orders: AiConfig): Saved {
     val trimmed = name.trim()
-    if (trimmed.isEmpty() || trimmed.length > OrderPreset.NAME_LENGTH) return refused(Refusal.INVALID_NAME)
+    if (trimmed.isEmpty() || trimmed.length > OrderPreset.NAME_LENGTH || !WordFilter.standard.allowsName(trimmed)) return refused(Refusal.INVALID_NAME)
     if (!orders.isValid || !places.fitFor(masterId, orders)) return refused(Refusal.INVALID_ORDERS)
 
     val preset = if (presetId == null) {

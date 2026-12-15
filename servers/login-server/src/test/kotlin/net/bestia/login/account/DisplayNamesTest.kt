@@ -35,4 +35,10 @@ class DisplayNamesTest {
     assertNull(DisplayNames.normalizeOrNull("ab"))
     assertNull(DisplayNames.normalizeOrNull("a".repeat(33)))
   }
+
+  @Test
+  fun `a name with a bad or reserved word is refused`() {
+    assertNull(DisplayNames.normalizeOrNull("Admin"))
+    assertNull(DisplayNames.normalizeOrNull("Scheisse"))
+  }
 }

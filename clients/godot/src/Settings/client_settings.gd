@@ -81,6 +81,11 @@ const FORMAT_VERSION := 1
 
 @export var vsync: bool = true
 
+@export_group("Chat")
+
+## Masks bad words in chat, letters and the guild message, see [ChatFilter].
+@export var chat_filter_enabled: bool = true
+
 @export_group("Privacy")
 
 ## Sends errors, the log and technical data on their own; see [CrashReports].

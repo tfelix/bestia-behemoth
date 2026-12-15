@@ -7,9 +7,9 @@ var chat_msg: ChatSMSG
 func _ready() -> void:
 	var text = ""
 	if chat_msg.SenderName != null:
-		text = "%s: %s" % [chat_msg.SenderName, chat_msg.Text]
+		text = "%s: %s" % [chat_msg.SenderName, ChatFilter.shown(chat_msg.Text)]
 	else:
-		text = chat_msg.Text
+		text = ChatFilter.shown(chat_msg.Text)
 	label.text = text
 
 

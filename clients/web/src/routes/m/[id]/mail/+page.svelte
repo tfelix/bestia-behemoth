@@ -3,6 +3,7 @@
 	import { age } from '#lib/age.ts';
 	import { ApiError, getJson, sendJson } from '#lib/api/client.ts';
 	import type { CollectOrder, Letter, LetterOrder, Mailbox, SendOrder } from '#lib/api/model.ts';
+	import { shown } from '#lib/chatFilter.svelte.ts';
 	import { guarded } from '#lib/guard.ts';
 	import { live } from '#lib/live.svelte.ts';
 	import { keptFor, letterRefusal, MAX_BODY_LENGTH, MAX_SUBJECT_LENGTH, parcelRefusal, POSTAGE, replySubject } from '#lib/mail.ts';
@@ -256,11 +257,11 @@
 			{#each letters as letter (letter.letterId)}
 				<article class="letter" class:unread={!letter.read}>
 					<button class="summary" onclick={() => open(letter)} aria-expanded={openId === letter.letterId}>
-						<strong>{letter.subject || '(no subject)'}</strong>
+						<strong>{shown(letter.subject) || '(no subject)'}</strong>
 						<span class="muted small">{letter.senderName} · {age(letter.sentAtEpochMs, now)}</span>
 					</button>
 					{#if openId === letter.letterId}
-						<p class="body">{letter.body}</p>
+						<p class="body">{shown(letter.body)}</p>
 						<div class="actions">
 							<span class="muted small">Kept for {keptFor(letter.expiresAtEpochMs, now)}</span>
 							<button class="btn" onclick={() => throwAway(letter)}>Throw away</button>

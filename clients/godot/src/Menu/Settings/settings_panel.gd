@@ -61,6 +61,7 @@ func _ready() -> void:
 	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	tabs.add_child(_build_audio_tab())
 	tabs.add_child(_build_video_tab())
+	tabs.add_child(_build_chat_tab())
 	tabs.add_child(_build_keys_tab())
 	tabs.add_child(_build_privacy_tab())
 	# Hints belong to a master, so the tab only exists in the game.
@@ -148,6 +149,24 @@ func _build_video_tab() -> Control:
 		SettingsManager.save()
 	)
 	grid.add_child(vsync)
+	return tab
+
+
+func _build_chat_tab() -> Control:
+	var tab := _tab("Chat")
+	var grid := _grid()
+	tab.add_child(grid)
+
+	var settings := SettingsManager.get_instance()
+
+	grid.add_child(_name_label("Filter bad words"))
+	var filter := _toggle(settings.chat_filter_enabled)
+	filter.tooltip_text = "Masks bad words in chat, letters and the guild message. Lines already shown stay as they are."
+	filter.toggled.connect(func(on: bool):
+		settings.chat_filter_enabled = on
+		SettingsManager.save()
+	)
+	grid.add_child(filter)
 	return tab
 
 

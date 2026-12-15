@@ -459,21 +459,21 @@ func _on_announcement_received(message: AnnouncementSMSG) -> void:
 func _on_chat_received(message: ChatSMSG) -> void:
 	# Tagged as well as coloured, so the mode reads without telling the colours apart.
 	if message.IsParty():
-		_add_chat_line(tr("CHAT_LINE_PARTY") % [message.SenderName, message.Text], _PARTY_COLOR)
+		_add_chat_line(tr("CHAT_LINE_PARTY") % [message.SenderName, ChatFilter.shown(message.Text)], _PARTY_COLOR)
 	elif message.IsGuild():
-		_add_chat_line(tr("CHAT_LINE_GUILD") % [message.SenderName, message.Text], _GUILD_COLOR)
+		_add_chat_line(tr("CHAT_LINE_GUILD") % [message.SenderName, ChatFilter.shown(message.Text)], _GUILD_COLOR)
 	elif message.IsWhisper():
 		_add_whisper_line(message)
 	elif message.SenderName != "":
-		_add_chat_line("%s: %s" % [message.SenderName, message.Text])
+		_add_chat_line("%s: %s" % [message.SenderName, ChatFilter.shown(message.Text)])
 	else:
-		_add_chat_line(message.Text)
+		_add_chat_line(ChatFilter.shown(message.Text))
 
 
 ## The player's own copy of a whisper names who it went to; a whisper from somebody else names nobody.
 func _add_whisper_line(message: ChatSMSG) -> void:
 	if message.TargetName != "":
-		_add_chat_line(tr("CHAT_LINE_WHISPER_TO") % [message.TargetName, message.Text], _WHISPER_COLOR)
+		_add_chat_line(tr("CHAT_LINE_WHISPER_TO") % [message.TargetName, ChatFilter.shown(message.Text)], _WHISPER_COLOR)
 	else:
 		_last_whisperer = message.SenderName
-		_add_chat_line(tr("CHAT_LINE_WHISPER_FROM") % [message.SenderName, message.Text], _WHISPER_COLOR)
+		_add_chat_line(tr("CHAT_LINE_WHISPER_FROM") % [message.SenderName, ChatFilter.shown(message.Text)], _WHISPER_COLOR)
