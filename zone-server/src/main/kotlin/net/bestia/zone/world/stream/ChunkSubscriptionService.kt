@@ -146,6 +146,11 @@ class ChunkSubscriptionService(
     return foreignChunks?.isForeign(chunk) == true
   }
 
+  /** What each account holds of the chunks another node speaks for. Never a copy - do not mutate. */
+  fun watchedElsewhere(): Map<Long, Set<ChunkPos>> {
+    return watchedElsewhere
+  }
+
   val trackedAccounts get() = announced.size
 
   /** A copy, because callers iterate it while forgetting accounts out of it. */
@@ -292,6 +297,7 @@ class ChunkSubscriptionService(
     announced.remove(accountId)
     sent.remove(accountId)
     watchedElsewhere.remove(accountId)
+    foreignChunks?.forgot(accountId)
     anchors.remove(accountId)
 
     LOG.debug { "Forgot chunk subscriptions for account $accountId" }

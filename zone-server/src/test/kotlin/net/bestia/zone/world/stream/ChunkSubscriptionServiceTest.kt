@@ -240,7 +240,7 @@ class ChunkSubscriptionServiceTest {
     subscriptions.unsend(1L, a)
     subscriptions.forget(1L)
 
-    assertEquals(listOf("unwatch 1 $a", "unwatch 1 $b"), elsewhere.told)
+    assertEquals(listOf("unwatch 1 $a", "unwatch 1 $b", "forgot 1"), elsewhere.told)
   }
 
   private class RecordingForeignChunks(private val foreign: Set<ChunkPos>) : ForeignChunks {
@@ -256,6 +256,10 @@ class ChunkSubscriptionServiceTest {
 
     override fun unwatch(accountId: Long, chunk: ChunkPos) {
       told += "unwatch $accountId $chunk"
+    }
+
+    override fun forgot(accountId: Long) {
+      told += "forgot $accountId"
     }
   }
 }
