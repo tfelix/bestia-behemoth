@@ -1,5 +1,6 @@
 package net.bestia.zone.honor
 
+import net.bestia.zone.battle.ecs.damage.GhostHitRelaySystem
 import net.bestia.zone.battle.StatusEffectService
 import net.bestia.zone.battle.damage.DamageGate
 import net.bestia.zone.battle.ecs.attack.AttackSystem
@@ -31,7 +32,8 @@ class AggressorSystem(
   private val statusEffects: StatusEffectService,
 ) : System {
   override val phase = Phase.COMBAT
-  override val after = setOf(AttackSystem::class)
+  // The relay only touches ghosts and this only entities of this node; the order is named because both declare the component.
+  override val after = setOf(AttackSystem::class, GhostHitRelaySystem::class)
   override val before = setOf(ReceivedDamageSystem::class)
 
   override val reads: ComponentClassSet =

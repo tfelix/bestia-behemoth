@@ -1,9 +1,11 @@
 package net.bestia.zone.battle.ecs.damage
 
+import net.bestia.zone.ecs.codec.NotMirrored
 import net.bestia.zone.battle.damage.HitKind
 import net.bestia.zone.ecs.core.Component
 import net.bestia.zone.util.EntityId
 
+@NotMirrored("Each node stages its own hits on a ghost and sends them to the owner")
 class IncomingDamage() : Component {
 
   val amounts: MutableList<DamageAmount> = mutableListOf()
