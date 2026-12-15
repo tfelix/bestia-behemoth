@@ -1,0 +1,104 @@
+package net.bestia.zone.cluster.ghost
+
+import io.github.oshai.kotlinlogging.KotlinLogging
+import net.bestia.zone.cluster.link.LinkTopic
+import net.bestia.zone.cluster.link.NodeLink
+import net.bestia.zone.ecs.codec.ComponentCodec
+import net.bestia.zone.ecs.codec.EntityCodec
+import net.bestia.zone.ecs.codec.NotMirrored
+import net.bestia.zone.ecs.core.World
+import net.bestia.zone.util.EntityId
+import net.bestia.zone.world.stream.ChunkEntityVisibility
+import org.springframework.stereotype.Component
+import java.nio.ByteBuffer
+
+/**
+ * The owner's side: sends each neighbour node the entities that stand at its border, as they are now.
+ *
+ * An image goes out when it changed, and again every [REPEAT_NANOS] when it did not. The neighbour drops a
+ * ghost it hears nothing of, so a lost message or a neighbour that restarted needs no repair of its own.
+ */
+@Component
+class GhostFeed(
+  private val band: GhostBand,
+  private val residents: List<BorderResidents>,
+  private val codec: EntityCodec,
+  private val standing: ChunkEntityVisibility,
+  private val link: NodeLink,
+  private val now: () -> Long = System::nanoTime,
+) {
+
+  private class Sent(val image: ByteBuffer, val atNanos: Long)
+
+  /** Per neighbour, what it was last told of each entity. */
+  private val sentTo = HashMap<Int, HashMap<EntityId, Sent>>()
+
+  /** On the tick, outside the systems: it reads every component of an entity. */
+  fun send(world: World) {
+    if (residents.isEmpty() || !band.hasNeighbours()) {
+      sentTo.clear()
+      return
+    }
+
+    val atBorder = HashMap<Int, HashSet<EntityId>>()
+    for (source in residents) {
+      source.each(world) { id, at ->
+        val chunk = standing.chunkAt(at)
+        val neighbours = band.neighboursAt(chunk.x, chunk.y)
+        if (neighbours.isNotEmpty()) show(world, id, neighbours, atBorder)
+      }
+    }
+
+    tellWhoLeft(atBorder)
+  }
+
+  private fun show(world: World, id: EntityId, neighbours: Set<Int>, atBorder: HashMap<Int, HashSet<EntityId>>) {
+    val payload = imageOf(world, id)?.encode() ?: return
+    val image = ByteBuffer.wrap(payload)
+
+    for (nodeId in neighbours) {
+      atBorder.getOrPut(nodeId) { HashSet() }.add(id)
+
+      val sent = sentTo.getOrPut(nodeId) { HashMap() }
+      val last = sent[id]
+      val isNews = last == null || last.image != image || now() - last.atNanos >= REPEAT_NANOS
+      // Not recorded when it did not leave: the next round sends it again.
+      if (isNews && link.send(nodeId, LinkTopic.GHOST_IMAGE, payload)) sent[id] = Sent(image, now())
+    }
+  }
+
+  private fun imageOf(world: World, id: EntityId): GhostImage? {
+    val components = world.componentsOf(id)
+      .filter { codec.isCarriedAsItIs(it.javaClass) && !it.javaClass.isAnnotationPresent(NotMirrored::class.java) }
+      // The world lists them in no fixed order, and the bytes are compared with the last ones sent.
+      .sortedBy { it.javaClass.name }
+
+    return try {
+      GhostImage(id, components.map(ComponentCodec::encode))
+    } catch (e: RuntimeException) {
+      if (unreadable.add(id)) LOG.warn(e) { "Entity $id cannot be copied to a neighbour node; nothing there will see it" }
+      null
+    }
+  }
+
+  private val unreadable = HashSet<EntityId>()
+
+  private fun tellWhoLeft(atBorder: Map<Int, Set<EntityId>>) {
+    for ((nodeId, sent) in sentTo) {
+      val still = atBorder[nodeId].orEmpty()
+      val left = sent.keys.filterNot { it in still }
+      for (id in left) {
+        // A neighbour that misses this drops the ghost when no image follows.
+        link.send(nodeId, LinkTopic.GHOST_GONE, ByteBuffer.allocate(Long.SIZE_BYTES).putLong(id).array())
+        sent.remove(id)
+      }
+    }
+  }
+
+  companion object {
+    private val LOG = KotlinLogging.logger { }
+
+    /** How often an unchanged entity is sent again. [GhostMirror] keeps a ghost three times as long. */
+    const val REPEAT_NANOS = 1_000_000_000L
+  }
+}
