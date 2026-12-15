@@ -38,6 +38,9 @@ class ClientConnectedReceiver(
         local.disconnected(accountId)
       }
 
+      // The gateway reports the connection anew, after a hold: what the account had here is out of step.
+      before == from -> local.disconnected(accountId)
+
       before == null && sockets.isConnected(accountId) -> {
         // Its own goodbye finds the account remote by now and stays silent, so the session is ended here.
         sockets.disconnect(accountId, RelayingClientInbound.OTHER_CONNECTION)
