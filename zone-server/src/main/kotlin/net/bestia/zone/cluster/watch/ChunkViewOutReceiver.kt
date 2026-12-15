@@ -14,11 +14,15 @@ import org.springframework.stereotype.Component
 @Component
 class ChunkViewOutReceiver(
   private val routing: RoutingOutMessageHandler,
+  private val shown: ShownEntities,
 ) : LinkReceiver {
 
   override val topic = LinkTopic.CHUNK_VIEW_OUT
 
   override fun receive(from: LinkPeer, payload: ByteArray) {
-    routing.passOn(RelayCodec.toClients(payload))
+    val frames = RelayCodec.toClients(payload)
+
+    shown.record(from.nodeId, frames)
+    routing.passOn(frames)
   }
 }

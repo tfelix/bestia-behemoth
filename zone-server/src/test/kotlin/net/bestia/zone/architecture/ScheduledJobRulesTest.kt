@@ -26,6 +26,7 @@ class ScheduledJobRulesTest {
     "cards/match/CardMatchService.kt#tick" to "it runs the clocks of the card matches held in this node's memory",
     "cluster/relay/HeldClients.kt#endHolds" to "it ends the holds of clients connected to this node",
     "cluster/relay/RelayingClientInbound.kt#tellOwedDisconnects" to "it tells other nodes about connections that ended on this node",
+    "cluster/watch/LostOwners.kt#tellAgain" to "it tells other nodes what this node's players hold",
     "webclient/PresenceHeartbeat.kt#beat" to "it registers the accounts connected to this node",
     "doomsday/withering/CorruptionLayerSource.kt#announceChanges" to "it marks this node's ground overlay dirty",
     "faction/advantage/FactionAdvantages.kt#refreshScheduled" to "it reads the database into this node's memory",
