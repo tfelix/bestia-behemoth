@@ -2,6 +2,7 @@ package net.bestia.zone.cluster.harness
 
 import net.bestia.worldgen.core.ChunkPos
 import net.bestia.zone.aoi.EntityAOIService
+import net.bestia.zone.battle.ecs.damage.IncomingDamage
 import net.bestia.zone.battle.ecs.status.Health
 import net.bestia.zone.cluster.harness.PlayerAtTheBorder.Companion.WAIT
 import net.bestia.zone.ecs.core.Ghost
@@ -88,6 +89,21 @@ class BorderGhostTest {
 
   @Test
   @Order(5)
+  fun `a hit on the ghost hurts the bestia on the node that simulates it`() {
+    world.onTick(world.east) { get(blob, Health::class)!!.let { it.current = it.max } }
+    val healthy = world.onTick(world.east) { get(blob, Health::class)!!.current }
+
+    inTheWest {
+      val staged = get(blob, IncomingDamage::class) ?: add(blob, IncomingDamage())
+      staged.add(HIT, sourceEntity = ATTACKER)
+    }
+
+    await().atMost(WAIT).until { world.onTick(world.east) { get(blob, Health::class)!!.current } < healthy }
+    await().atMost(WAIT).until { inTheWest { get(blob, Health::class)!!.current } < healthy }
+  }
+
+  @Test
+  @Order(6)
   fun `the ghost goes when the bestia dies`() {
     world.onTick(world.east) { destroy(blob) }
 
@@ -95,7 +111,7 @@ class BorderGhostTest {
   }
 
   @Test
-  @Order(6)
+  @Order(7)
   fun `the ghosts of a node that is gone go with it`() {
     val another = player.spawnBlobAcrossTheBorder().first
     await().atMost(WAIT).until { inTheWest { isGhost(another) } }
@@ -103,6 +119,11 @@ class BorderGhostTest {
     world.stopEast()
 
     await().atMost(WAIT).until { inTheWest { !isAlive(another) } }
+  }
+
+  private companion object {
+    const val HIT = 1
+    const val ATTACKER = 424242L
   }
 
   private fun <T> inTheWest(read: net.bestia.zone.ecs.core.World.() -> T): T {

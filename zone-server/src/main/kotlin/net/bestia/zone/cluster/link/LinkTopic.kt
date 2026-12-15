@@ -22,7 +22,10 @@ enum class LinkTopic(val wireId: Int, val stream: LinkStream) {
 
   /** A node to its neighbour: an entity near their border as it is now, and that it left the border. See `cluster.ghost`. */
   GHOST_IMAGE(10, LinkStream.REPLICATION),
-  GHOST_GONE(11, LinkStream.REPLICATION);
+  GHOST_GONE(11, LinkStream.REPLICATION),
+
+  /** A node to the owner of an entity: the hits its own entities landed on the copy it holds. See `battle.ecs.damage`. */
+  GHOST_HITS(12, LinkStream.CALLS);
 
   companion object {
     private val byWireId = entries.associateBy { it.wireId }
