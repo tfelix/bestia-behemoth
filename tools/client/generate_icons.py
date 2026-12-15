@@ -36,7 +36,7 @@ except ImportError as error:
     sys.exit(f"{error}. Install the dependencies with: pip install requests pillow")
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-CLIENT_SRC = REPO_ROOT / "bestia-client" / "src"
+CLIENT_SRC = REPO_ROOT / "clients" / "godot" / "src"
 ITEM_DB = CLIENT_SRC / "Game" / "Item" / "DB"
 SKILL_DB = CLIENT_SRC / "Game" / "Attack" / "DB"
 ITEM_CSV = CLIENT_SRC / "Localization" / "items.csv"
@@ -621,7 +621,7 @@ def print_summary(installed: list[Path], skipped: int, spent_usd: float) -> None
         print(f"  1. Open the Godot editor once so it creates the .import files ({len(unimported)} are missing).")
     print("  2. Select the new PNGs and set the import options from .claude/skills/skill-system/SKILL.md (Icons).")
     print("  3. Commit the PNGs, .import files and .tres files; run ./gradlew checkItemDb checkSkillDb.")
-    print("  4. Decide whether bestia-client/ASSETS.md needs a credit line for the generated art.")
+    print("  4. Decide whether clients/godot/ASSETS.md needs a credit line for the generated art.")
 
 
 def parse_args(argv: list[str] | None) -> argparse.Namespace:

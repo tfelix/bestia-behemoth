@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+package protocol;
+
+option java_package = "net.bestia.protocol";
+
+// sint64 so a negative coordinate, such as a level below sea level, stays small on the wire.
+message Vec3 {
+  sint64 x = 1;
+  sint64 y = 2;
+  sint64 z = 3;
+}

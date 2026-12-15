@@ -13,7 +13,7 @@ import org.gradle.api.tasks.TaskAction
 
 /**
  * Cross-checks (and optionally stubs) the server's dialog catalog (`dialogs.yml`) against the Godot
- * client's dialog translation source (`bestia-client/src/Localization/dialogs.csv`).
+ * client's dialog translation source (`clients/godot/src/Localization/dialogs.csv`).
  *
  * A dialog is the one kind of content where the server holds *no* text at all - it sends an id and
  * the client resolves `DIALOG_<id>_TEXT` itself. That makes the two files impossible to validate

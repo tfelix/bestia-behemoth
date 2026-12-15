@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+package protocol;
+
+option java_package = "net.bestia.protocol";
+option java_outer_classname = "ExpComponentSMSGProto";
+
+message ExpComponentSMSG {
+  reserved 1; // entity_id, now on EntityUpdate
+  fixed32 exp = 2;
+  fixed32 required_exp_next_level = 3;
+}

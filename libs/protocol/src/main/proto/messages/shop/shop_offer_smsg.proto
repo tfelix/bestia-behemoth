@@ -1,0 +1,44 @@
+syntax = "proto3";
+
+package protocol;
+
+option java_package = "net.bestia.protocol";
+option java_outer_classname = "ShopOfferSmsgProto";
+
+// What one settlement will trade right now, and at what price.
+//
+// A snapshot for drawing a window, never a contract: every trade is settled unit by unit against the live
+// price at the moment it is resolved, so a client acting on a stale window pays the current price rather
+// than the one it was shown. Re-sent after every trade, which is how the window stays honest.
+message ShopOfferSMSG {
+  // Dense settlement index, so a client can tell one town's window from another's.
+  int32 settlement = 1;
+  repeated ShopEntry entries = 2;
+
+  // Whose counter this is. Carried rather than remembered by the client, because the window is not always
+  // something the client asked for - asking a merchant for their wares in conversation pushes one.
+  uint64 merchant_entity_id = 3;
+
+  string merchant_name = 4;
+
+  // Absent for a merchant who keeps no hours.
+  optional ShopHours hours = 5;
+}
+
+// The merchant's own minutes of the day, already moved by how early or late they keep their shift.
+message ShopHours {
+  int32 opens_at_minute = 1;
+  int32 closes_at_minute = 2;
+}
+
+message ShopEntry {
+  uint64 item_id = 1;
+
+  // Units the town will part with: what is on the shelves less what the locals keep back for themselves.
+  int32 offered = 2;
+
+  // Coins for one unit, buying and selling. The gap between them is the spread, and it is what makes
+  // round-tripping in one town a loss rather than an income.
+  int64 buy_price = 3;
+  int64 sell_price = 4;
+}

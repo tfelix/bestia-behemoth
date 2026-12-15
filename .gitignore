@@ -46,6 +46,8 @@ bin/
 # The Godot client project keeps its intermediates under .godot/mono, but a plain SDK project - the client
 # test project - puts them in obj/ beside the csproj.
 obj/
+# dotnet test results.
+TestResults/
 
 ### C++/SCons Build Artifacts ###
 # SCons build artifacts
@@ -80,7 +82,7 @@ Godot_*.exe
 
 # Generated protobuf C# files get their .uid regenerated on every gen-protobuf
 # run (the output dir is wiped and recreated), and nothing references them by uid://.
-bestia-client/src/Bnet/Proto/*.cs.uid
+clients/godot/src/Protocol/*.cs.uid
 
 ### Python (tools/) ###
 __pycache__/

@@ -9,11 +9,11 @@ on:
   push:
     branches: [main]
     paths:
-      - zone-server/src/main/resources/recipes.yml
-      - zone-server/src/main/resources/gear_recipes.yml
-      - zone-server/src/main/resources/items.yml
-      - zone-server/src/main/resources/starter_kit.yml
-      - bestia-client/src/Localization/items.csv
+      - servers/zone-server/src/main/resources/recipes.yml
+      - servers/zone-server/src/main/resources/gear_recipes.yml
+      - servers/zone-server/src/main/resources/items.yml
+      - servers/zone-server/src/main/resources/starter_kit.yml
+      - clients/godot/src/Localization/items.csv
       - buildSrc/src/main/kotlin/CraftGraphTask.kt
   workflow_dispatch:
 

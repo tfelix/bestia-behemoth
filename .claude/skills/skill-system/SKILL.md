@@ -1,6 +1,6 @@
 ---
 name: skill-system
-description: Explains how zone-server's skill catalog (skills.yml), the master skill tree (master_skill_tree.yml), and the Godot client's Attack DB (bestia-client/src/Game/Attack/DB/*.tres) relate to and must stay in sync with each other, including the description -> skills.csv translation pipeline. Read this BEFORE adding/renumbering a skill, changing a master's learnable skill tree, adding/editing a skill description, or investigating why a skill shows up wrong (or not at all) in the client Skills window. Triggers on: skills.yml, master_skill_tree.yml, AttackResource, AttackDB, skill_id, description_key, skills.csv, MasterSkillTreeRegistry, MasterSkillTreeNode, GetSkillsHandler, SkillListSMSG, skill tree, learnable skill, max_level.
+description: Explains how zone-server's skill catalog (skills.yml), the master skill tree (master_skill_tree.yml), and the Godot client's Attack DB (clients/godot/src/Game/Attack/DB/*.tres) relate to and must stay in sync with each other, including the description -> skills.csv translation pipeline. Read this BEFORE adding/renumbering a skill, changing a master's learnable skill tree, adding/editing a skill description, or investigating why a skill shows up wrong (or not at all) in the client Skills window. Triggers on: skills.yml, master_skill_tree.yml, AttackResource, AttackDB, skill_id, description_key, skills.csv, MasterSkillTreeRegistry, MasterSkillTreeNode, GetSkillsHandler, SkillListSMSG, skill tree, learnable skill, max_level.
 ---
 
 # Bestia skill system: catalog, master skill tree, and the client DB
@@ -10,11 +10,11 @@ each is parsed independently at boot (server) or at editor/runtime load (client)
 nothing fails loudly if they drift. Keeping them aligned is a manual discipline, not an
 enforced invariant.
 
-## 1. `zone-server/src/main/resources/skills.yml` — the skill catalog
+## 1. `servers/zone-server/src/main/resources/skills.yml` — the skill catalog
 
 The single source of truth for skill _identity_. Every skill that exists anywhere in the
 game (master-castable, bestia-species, item-taught) gets one entry here, loaded by
-`zone-server/.../boot/SkillImporterBootRunner.kt` into the `skill` table (`Skill.kt`):
+`servers/zone-server/.../boot/SkillImporterBootRunner.kt` into the `skill` table (`Skill.kt`):
 
 - `id` (Long) — the numeric id used **everywhere downstream**, including the wire
   protocol (`SkillListSMSG.SkillListEntry.skillId`) and the client. Ids are
@@ -30,7 +30,7 @@ game (master-castable, bestia-species, item-taught) gets one entry here, loaded 
   unlocks are a third, separate mechanism.
 - `description` (optional) — flavor plus technical section in BBCode, English only (§5 has the shape). When present,
   it's the authoritative source for the skill's English description and gets synced by
-  `syncSkillDb` into `bestia-client/src/Localization/skills.csv` (see the translation
+  `syncSkillDb` into `clients/godot/src/Localization/skills.csv` (see the translation
   pipeline below). Skills without a `description` here are still hand-authored directly
   in `skills.csv` until someone backfills one.
 
@@ -72,7 +72,7 @@ master's Skills window never lists; the guild window's Skills tab draws them.
   `UI/Guild/`. Each names its skill in a comment; grep the old number when ids move.
 
 Everywhere else, code resolves a skill by `identifier` through `SkillRepository`, and the
-identifier itself comes from the **`SkillId` enum** (`zone-server/.../skill/SkillId.kt`) —
+identifier itself comes from the **`SkillId` enum** (`servers/zone-server/.../skill/SkillId.kt`) —
 `skills.findByIdentifier(SkillId.M_CARPENTRY)`, via the typed overload in `SkillRepository.kt`.
 Prefer that; never a string literal. And note that renumbering an **existing** id needs a
 database wipe: `YmlImporterBootRunner` matches rows by identifier and
@@ -192,7 +192,7 @@ survey), and the seconds in between are long enough to drop, trade or use up wha
 at the start and taking at the end is exactly what `CraftingService.start`/`resolve` does — and it is
 what makes an interrupted, cancelled or walked-out-of cast cost nothing.
 
-## 2. `zone-server/src/main/resources/master_skill_tree.yml` — the learnable subset
+## 2. `servers/zone-server/src/main/resources/master_skill_tree.yml` — the learnable subset
 
 A **master** (the player, not a bestia) spends skill points to invest levels into a
 subset of `skills.yml` entries. This file lists exactly that subset, referencing skills
@@ -237,10 +237,10 @@ by `identifier`.
 
 **Every** `master_skill_tree.yml` node must have a corresponding `skills.yml` entry, but not vice versa.
 
-## 3. `bestia-client/src/Game/Attack/DB/*.tres` — the client mirror
+## 3. `clients/godot/src/Game/Attack/DB/*.tres` — the client mirror
 
-One `AttackResource` (`bestia-client/src/Game/Attack/attack_resource.gd`) per file,
-auto-loaded by `AttackDB` (`bestia-client/src/Game/Attack/attack_db.gd`) from every
+One `AttackResource` (`clients/godot/src/Game/Attack/attack_resource.gd`) per file,
+auto-loaded by `AttackDB` (`clients/godot/src/Game/Attack/attack_db.gd`) from every
 `.tres` in that folder, keyed by `skill_id` — named to match `skills.yml`'s `id` and
 `SkillListSMSG.SkillListEntry.skillId` on the wire, instead of the older, inconsistent
 `attack_id`. `skills.gd` (the Skills window) looks up an incoming `SkillListSMSG` entry's
@@ -284,7 +284,7 @@ omits those same lines for the same reason. Don't put them back by hand.
 
 `icon` is a plain `Texture2D` export, so authoring one is drag-and-drop in the inspector, the
 same as `ItemResource.icon`. The PNG lives in the DB folder beside its `.tres` and is named
-after it (`40_mining.tres` ← `40_mining.png`); attribution goes in `bestia-client/ASSETS.md`.
+after it (`40_mining.tres` ← `40_mining.png`); attribution goes in `clients/godot/ASSETS.md`.
 
 Never read `icon` directly — `AttackResource.get_icon()` falls back to a shared placeholder so
 a skill with no art yet draws a box instead of an empty hole (`ItemResource.get_icon()` does the
@@ -306,7 +306,7 @@ An atlas is deliberately not used. `ResourceImporterTextureAtlas` supports only 
 compression — so it would force hand-scaling every source, and `AttackDB` loads every `.tres`
 (and therefore every icon) on the first Skills-window open regardless, so it would save nothing.
 
-## 4. `bestia-client/src/Localization/skills.csv` — the English description, and its translations
+## 4. `clients/godot/src/Localization/skills.csv` — the English description, and its translations
 
 `description_key` on an `AttackResource` (e.g. `SKILL_1_DESC`, always `SKILL_<id>_DESC`)
 is a lookup key into this Godot CSV translation source, resolved at display time via
@@ -494,7 +494,7 @@ skills are not tree nodes and stay.
 2. If it's master-investable, add a node to `master_skill_tree.yml` referencing it by
    `identifier`, with `maxLevel` and any `prerequisites`. Skip this step for
    bestia-species/item-taught skills.
-3. Add `bestia-client/src/Game/Attack/DB/<id>_<identifier>.tres`: `skill_id` = the new
+3. Add `clients/godot/src/Game/Attack/DB/<id>_<identifier>.tres`: `skill_id` = the new
    id, `max_level` = the `master_skill_tree.yml` value (or `1` if step 2 was skipped),
    `description_key` = `SKILL_<id>_DESC`, plus hand-authored `name`/`mana_cost`/`cooldown`.
    `syncSkillDb` will create the file as a stub for you if you'd rather start from that.
@@ -508,12 +508,12 @@ skills are not tree nodes and stay.
 
 ## Cross-checking consistency: `checkSkillDb` / `syncSkillDb`
 
-Two Gradle tasks, registered on the `zone-server` subproject (`zone-server/build.gradle`)
+Two Gradle tasks, registered on the `zone-server` subproject (`servers/zone-server/build.gradle`)
 and backed by `buildSrc/src/main/kotlin/SkillDbSyncTask.kt`, automate exactly the checks
 described above. They live on `zone-server` (not the root build) since this is
 conceptually a zone-server concern, but `clientDbDir`/`skillsCsv` still point at
-`bestia-client/` via `rootProject.layout.projectDirectory` — a sibling module, not
-under `zone-server/`. `./gradlew checkSkillDb`/`syncSkillDb` from the repo root still
+`clients/godot/` via `rootProject.layout.projectDirectory` — a sibling module, not
+under `servers/zone-server/`. `./gradlew checkSkillDb`/`syncSkillDb` from the repo root still
 work unqualified (Gradle resolves task names project-wide); the task itself just runs
 as `:zone-server:checkSkillDb`/`:zone-server:syncSkillDb`.
 

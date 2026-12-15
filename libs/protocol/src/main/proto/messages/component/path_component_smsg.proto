@@ -1,0 +1,40 @@
+syntax = "proto3";
+
+package protocol;
+
+import "messages/delta_path.proto";
+import "messages/vec3.proto";
+
+option java_package = "net.bestia.protocol";
+option java_outer_classname = "PathComponentSMSGProto";
+
+/**
+ * The waypoints an entity is walking, sent once when the path is *set* and not again while it is
+ * walked - the client integrates it with the same arithmetic the server's MoveSystem uses, so
+ * re-sending the shrinking remainder every tile step only told it what it already knew (and cost
+ * O(n^2) bytes for an n-tile walk).
+ *
+ * An empty `path` is the stop notification, sent when the Path component comes off the entity - a
+ * walk finishing, but also one cut short by combat, sleep, death or a stop command. It carries
+ * `stop_position` because the client cannot work that out: its own prediction is where the entity
+ * *would* have been, not where the server halted it. This is eAthena's ZC_STOPMOVE.
+ */
+message PathComponentSMSG {
+  reserved 1; // entity_id, now on EntityUpdate
+  reserved 2; // the path as absolute waypoints, now `path` below
+  DeltaPath path = 5;
+  /**
+   * Where the entity actually stands, set only on a stop (empty `path`) and only once it has taken
+   * at least one step - a path removed before the first step leaves the entity where the client
+   * already has it, so there is nothing to correct.
+   */
+  Vec3 stop_position = 3;
+  /**
+   * How far the entity already is along the first segment, 0..1.
+   *
+   * The waypoints say where the walk goes and the entity's position says which tile it last reached, but
+   * neither says how far past that tile it currently stands - so a client told about a walk already in
+   * progress would start it a whole tile behind and then have to correct.
+   */
+  float start_offset = 4;
+}

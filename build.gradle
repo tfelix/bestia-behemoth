@@ -49,7 +49,7 @@ tasks.register('testTiming', TestTimingReportTask) {
 
 	resultsRoot = layout.projectDirectory
 	// `findProperty` rather than `hasProperty`, and a name no Gradle getter can shadow - see the
-	// note on `cli()` in worldgen/build.gradle for the bug that rule exists to prevent.
+	// note on `cli()` in libs/worldgen/build.gradle for the bug that rule exists to prevent.
 	timingRows = (project.findProperty('timingRows') ?: '25') as Integer
 	csv = layout.buildDirectory.file('reports/test-timing.csv')
 }
@@ -63,14 +63,14 @@ tasks.register('genRoadTextures', RoadTextureTask) {
 	group = 'build'
 	description = 'Regenerates the road surface terrain textures in the Godot client.'
 
-	slotDirectory = layout.projectDirectory.dir('bestia-client/src/Game/World/Shader/Slots')
+	slotDirectory = layout.projectDirectory.dir('clients/godot/src/Game/World/Shader/Slots')
 }
 
 // --- Godot client -----------------------------------------------------------------------------------------
 //
-// bestia-client is not a Gradle subproject: it is a Godot .NET project, built by the dotnet SDK. These tasks
+// clients/godot is not a Gradle subproject: it is a Godot .NET project, built by the dotnet SDK. These tasks
 // exist so it is reachable from the same place as everything else - `./gradlew clientTest` rather than
-// remembering a path under bestia-client/tests.
+// remembering a path under clients/godot/tests.
 //
 // The tests need the dotnet SDK and nothing else. No Godot binary, no headless export, no display: the mesher
 // only touches Vector3, Color and Mathf, which are plain managed value types. That is a property the code keeps
@@ -78,7 +78,7 @@ tasks.register('genRoadTextures', RoadTextureTask) {
 // whole meshing path stays runnable outside the engine. Anything that does need the engine cannot be tested
 // this way and should not try.
 
-def clientTestProject = 'bestia-client/tests/BestiaClient.Tests/BestiaClient.Tests.csproj'
+def clientTestProject = 'clients/godot/tests/BestiaClient.Tests/BestiaClient.Tests.csproj'
 
 def dotnetExecutable = org.gradle.internal.os.OperatingSystem.current().windows ? 'dotnet.exe' : 'dotnet'
 
@@ -110,7 +110,7 @@ tasks.register('clientBenchmark', Exec) {
 // the Kotlin and JPA plugins. These tasks make it reachable from here, as the client is. They need Node 22+.
 
 def npmExecutable = org.gradle.internal.os.OperatingSystem.current().windows ? 'npm.cmd' : 'npm'
-def webClientDir = layout.projectDirectory.dir('web-client')
+def webClientDir = layout.projectDirectory.dir('clients/web')
 
 tasks.register('webClientInstall', Exec) {
 	group = 'build'
@@ -145,7 +145,7 @@ tasks.register('webClientCheck') {
 
 tasks.register('webClientBuild', Exec) {
 	group = 'build'
-	description = 'Builds the web client into web-client/build, a static site for the app origin.'
+	description = 'Builds the web client into clients/web/build, a static site for the app origin.'
 	dependsOn 'webClientInstall'
 	workingDir webClientDir
 	commandLine npmExecutable, 'run', 'build'

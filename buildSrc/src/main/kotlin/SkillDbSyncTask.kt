@@ -16,7 +16,7 @@ import java.io.File
 /**
  * Cross-checks (and optionally fixes) skill ids/max levels/descriptions/target types between the
  * server's skill config (`skills.yml` + `master_skill_tree.yml` + `guild_skill_tree.yml`) and the Godot client's Attack DB
- * (`*.tres` files under `bestia-client/src/Game/Attack/DB/`). See
+ * (`*.tres` files under `clients/godot/src/Game/Attack/DB/`). See
  * `.claude/skills/skill-system/SKILL.md` for the full relationship between these files.
  *
  * Only `skill_id`/`max_level`/`description_key`/`target_type`/`aoe_radius`/`cast_time`/`mana_cost`/`cooldown`/
@@ -31,7 +31,7 @@ import java.io.File
  * and every property still equal to its script default is dropped. A missing line therefore reads as
  * the resource default rather than as drift, or assigning an icon in the editor would fail the build.
  *
- * `description_key` points into `bestia-client/src/Localization/skills.csv`, a Godot CSV
+ * `description_key` points into `clients/godot/src/Localization/skills.csv`, a Godot CSV
  * translation source (same mechanism as `items.csv`). Whenever `skills.yml` declares a
  * `description` for a skill, this task also syncs that text into the CSV's `en` column, and the resource's `name` into
  * `SKILL_<id>_NAME` - `en` is the *only* column it ever writes. Every other language column is hand-translated, and a
@@ -236,7 +236,7 @@ abstract class SkillDbSyncTask : DefaultTask() {
           }
           logger.lifecycle("SkillDbSync: created stub ${newFile.name} - fill in icon/name/mana_cost/cooldown, translate $descriptionKey in skills.csv")
         } else {
-          problems += "skill id=$id (${expected.identifier}) has no matching bestia-client/.../DB/*.tres file"
+          problems += "skill id=$id (${expected.identifier}) has no matching clients/godot/.../DB/*.tres file"
         }
         continue
       }
