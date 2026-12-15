@@ -50,7 +50,7 @@ func _ready() -> void:
 	_hire_guard = _action_button("", _HIRE_GUARD)
 	_rows.add_child(_hire_guard)
 
-	ConnectionManager.temple_priest_offered.connect(_on_offered)
+	ConnectionManager.on(TemplePriestSMSG).connect(_on_offered)
 
 
 func _on_offered(message: TemplePriestSMSG) -> void:
@@ -95,6 +95,6 @@ func _action_button(text: String, action: String) -> Button:
 
 
 func _choose(action: String) -> void:
-	var args = ConnectionManager.ScriptArgsCls.new()
+	var args = ScriptArgs.new()
 	args.SetText(ScriptArgKeys.ACTION, action)
-	ConnectionManager.interact_entity(_priest_entity_id, args)
+	WorldRequests.interact_entity(_priest_entity_id, args)

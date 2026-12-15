@@ -7,4 +7,4 @@ class_name BestiaLedgerUse
 
 func on_item_used(_item: ItemResource) -> void:
 	if ConnectionManager.is_ready_to_send():
-		ConnectionManager.open_bestia_storage()
+		BestiaRequests.open_bestia_storage()

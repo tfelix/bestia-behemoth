@@ -35,5 +35,5 @@ static func try_cast(click_position: Vector3) -> bool:
 	if from.distance_to(Vector2(click_position.x, click_position.z)) > REACH_METRES:
 		return false
 
-	ConnectionManager.cast_line(Vector3(floorf(click_position.x), water_top, floorf(click_position.z)))
+	WorldRequests.cast_line(Vector3(floorf(click_position.x), water_top, floorf(click_position.z)))
 	return true

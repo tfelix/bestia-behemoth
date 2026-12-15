@@ -1,7 +1,7 @@
 extends Control
 
 ## Plays the intro story's effects that have no server message, as the story cues them through
-## [code]ConnectionManager.intro_connector[/code]. See [code]IntroStory.Cues[/code] for their names.
+## [code]ConnectionManager.session.intro_connector[/code]. See [code]IntroStory.Cues[/code] for their names.
 
 const _BLIND_SHADER := preload("res://Game/UI/BlindVignette/blind_vignette.gdshader")
 const _FLOORBOARDS_SHADER := preload("res://Intro/floorboards.gdshader")
@@ -88,8 +88,8 @@ func _ready() -> void:
 	_words.modulate.a = 0.0
 	add_child(_words)
 
-	if ConnectionManager.intro_connector != null:
-		ConnectionManager.intro_connector.Cue.connect(_on_cue)
+	if ConnectionManager.session.intro_connector != null:
+		ConnectionManager.session.intro_connector.Cue.connect(_on_cue)
 		_lay_floorboards.call_deferred()
 
 
@@ -120,7 +120,7 @@ func _on_cue(cue_name: String, at: Vector3) -> void:
 ## Boards over the home's earth floor. Only drawn, a hair above the ground: the apple on the floor lies on the
 ## ground and stays in sight, and clicks still land on the earth below.
 func _lay_floorboards() -> void:
-	var floor_rect: Rect2 = ConnectionManager.intro_connector.HouseFloor
+	var floor_rect: Rect2 = ConnectionManager.session.intro_connector.HouseFloor
 	var mesh := PlaneMesh.new()
 	mesh.size = floor_rect.size
 	var material := ShaderMaterial.new()
@@ -133,7 +133,7 @@ func _lay_floorboards() -> void:
 	boards.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	get_tree().current_scene.add_child(boards)
 	var centre := floor_rect.get_center()
-	boards.global_position = Vector3(centre.x, ConnectionManager.intro_connector.GroundY + 0.02, centre.y)
+	boards.global_position = Vector3(centre.x, ConnectionManager.session.intro_connector.GroundY + 0.02, centre.y)
 
 
 ## Black at first, then the dark recedes from the middle of the screen like a blindness wearing off.
@@ -237,7 +237,7 @@ func _fall_and_dissolve() -> void:
 	_fade(_words, 0.0, _TO_BLACK_SEC)
 	await _fade(_blackout, 1.0, _TO_BLACK_SEC)
 	await _play_video()
-	ConnectionManager.disconnect_to_main_menu()
+	ConnectionManager.session.disconnect_to_main_menu()
 
 
 func _fade(control: Control, alpha: float, seconds: float) -> void:

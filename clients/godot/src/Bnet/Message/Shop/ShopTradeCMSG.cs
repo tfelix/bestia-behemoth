@@ -9,6 +9,7 @@ namespace BestiaBehemothClient.Bnet.Message.Shop
   /// No prices on the wire. The server quotes against the live market and refuses the trade if it comes
   /// out worse than <see cref="ExpectedBalance"/>, the balance we were last quoted.
   /// </remarks>
+  [Godot.GlobalClass]
   public partial class ShopTradeCMSG : ICMSG
   {
     public ulong MerchantEntityId { get; set; }

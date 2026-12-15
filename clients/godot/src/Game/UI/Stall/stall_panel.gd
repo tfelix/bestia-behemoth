@@ -51,7 +51,7 @@ func _ready() -> void:
 	custom_minimum_size = Vector2(600, 440)
 	_build()
 
-	ConnectionManager.street_stall_received.connect(_on_stall)
+	ConnectionManager.on(StreetStallSMSG).connect(_on_stall)
 	visibility_changed.connect(_on_visibility_changed)
 	set_process(false)
 
@@ -149,7 +149,7 @@ func _show_listings(listings: Array) -> void:
 
 func _take_back(listing: StallListingEntry) -> void:
 	if ConnectionManager.is_ready_to_send():
-		ConnectionManager.unlist_from_stall(_stall_entity_id, listing.ListingId)
+		MarketRequests.unlist_from_stall(_stall_entity_id, listing.ListingId)
 
 
 func _ask_to_buy(listing: StallListingEntry) -> void:
@@ -161,7 +161,7 @@ func _ask_to_buy(listing: StallListingEntry) -> void:
 
 func _on_buy_confirmed() -> void:
 	if _pending_buy != null and is_open() and ConnectionManager.is_ready_to_send():
-		ConnectionManager.buy_from_stall(_stall_entity_id, _pending_buy.ListingId)
+		MarketRequests.buy_from_stall(_stall_entity_id, _pending_buy.ListingId)
 	_pending_buy = null
 
 
@@ -210,7 +210,7 @@ func _on_list_pressed() -> void:
 	if player_item_id == 0 or not is_open() or not ConnectionManager.is_ready_to_send():
 		return
 
-	ConnectionManager.list_on_stall(_stall_entity_id, player_item_id, int(_amount.value), int(_price.value))
+	MarketRequests.list_on_stall(_stall_entity_id, player_item_id, int(_amount.value), int(_price.value))
 
 
 func _show_gold(_amount_now: int = 0) -> void:

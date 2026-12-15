@@ -84,12 +84,12 @@ static func job_time(quest) -> String:
 ## Drops [param quest] from the log. Giving up a running assigned quest costs its stake, so that asks first.
 static func drop(owner: Node, quest) -> void:
 	if not (quest.Assigned and quest.RoleName == "accepted" and not has_ended(quest)):
-		ConnectionManager.abandon_quest(quest.QuestId)
+		QuestRequests.abandon_quest(quest.QuestId)
 		return
 
 	var dialog := ConfirmationDialog.new()
 	dialog.dialog_text = TranslationServer.translate("QUEST_DROP_ASSIGNED_CONFIRM") % quest.Stake
-	dialog.confirmed.connect(func() -> void: ConnectionManager.abandon_quest(quest.QuestId))
+	dialog.confirmed.connect(func() -> void: QuestRequests.abandon_quest(quest.QuestId))
 	dialog.visibility_changed.connect(func() -> void:
 		if not dialog.visible:
 			dialog.queue_free()

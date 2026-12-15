@@ -470,7 +470,7 @@ func setup(map_source: MapSource, entities: Node) -> void:
 	source.services_ready.connect(_on_services_ready)
 	source.meta_ready.connect(_on_meta_ready)
 	entities.journey_changed.connect(_on_journey_changed)
-	ConnectionManager.journey_ended.connect(_on_journey_ended)
+	ConnectionManager.on(JourneyEndedSMSG).connect(_on_journey_ended)
 	entities.detection_changed.connect(_on_detection_changed)
 	entities.marked_prey_changed.connect(_on_marked_prey_changed)
 
@@ -1110,7 +1110,7 @@ func _send(stops: Array[Vector2]) -> void:
 	if entity == null:
 		return
 
-	ConnectionManager.send_on_journey(entity.entity_id, _waypoints_of(stops, entity))
+	MoveRequests.send_on_journey(entity.entity_id, _waypoints_of(stops, entity))
 
 
 ## [param stops] in world metres as the server takes waypoints, for the entity orders go to.

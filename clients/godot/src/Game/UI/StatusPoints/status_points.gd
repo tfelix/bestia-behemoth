@@ -54,8 +54,8 @@ func _ready() -> void:
 	_confirm_button.visible = false
 	_cancel_button.visible = false
 	_style_window()
-	ConnectionManager.connect("self_received", _on_self_received)
-	ConnectionManager.connect("entity_received", _on_entity_received)
+	ConnectionManager.on(SelfSMSG).connect(_on_self_received)
+	ConnectionManager.on(EntitySMSG).connect(_on_entity_received)
 
 	for row in _rows:
 		row.investment_changed.connect(_on_row_investment_changed)
@@ -279,7 +279,7 @@ func _on_confirm_button_pressed() -> void:
 	if investments.is_empty():
 		return
 
-	ConnectionManager.invest_status_points(investments)
+	SkillRequests.invest_status_points(investments)
 
 
 ## Discards every row's buffered, not-yet-confirmed investment without contacting the server.

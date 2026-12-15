@@ -10,7 +10,7 @@ var _shown_entity_id: int = 0
 func _ready() -> void:
 	visible = false
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ConnectionManager.connect("entity_received", _on_entity_received)
+	ConnectionManager.on(EntitySMSG).connect(_on_entity_received)
 
 	var entity_manager := EntityManager.get_instance()
 	if entity_manager != null:

@@ -83,8 +83,8 @@ func _ready() -> void:
 	custom_minimum_size = Vector2(600, 400)
 	_build()
 
-	ConnectionManager.blackboard_opened.connect(_on_opened)
-	ConnectionManager.quest_updated.connect(_on_quest_updated)
+	ConnectionManager.on(BlackboardSMSG).connect(_on_opened)
+	ConnectionManager.on(QuestUpdatedSMSG).connect(_on_quest_updated)
 	visibility_changed.connect(_on_visibility_changed)
 	set_process(false)
 
@@ -507,27 +507,27 @@ func _on_hand_in_pressed() -> void:
 	if not is_open() or quest == null:
 		return
 
-	var args = ConnectionManager.ScriptArgsCls.new()
+	var args = ScriptArgs.new()
 	args.SetText(ScriptArgKeys.ACTION, "handIn")
 	args.SetInt(ScriptArgKeys.QUEST_ID, _selected_id)
 	args.SetInt(ScriptArgKeys.AMOUNT, _hand_in_amount(quest))
-	ConnectionManager.interact_entity(_board_id, args)
+	WorldRequests.interact_entity(_board_id, args)
 
 
 func _send_for_selected(action: String) -> void:
 	if not is_open() or _selected_id == 0:
 		return
 
-	var args = ConnectionManager.ScriptArgsCls.new()
+	var args = ScriptArgs.new()
 	args.SetText(ScriptArgKeys.ACTION, action)
 	args.SetInt(ScriptArgKeys.QUEST_ID, _selected_id)
-	ConnectionManager.interact_entity(_board_id, args)
+	WorldRequests.interact_entity(_board_id, args)
 
 
 ## A quest on the board changed - another signer's hand-in, a drop, a deadline - so the board asks again.
 func _on_quest_updated(_msg: QuestUpdatedSMSG) -> void:
 	if is_open():
-		ConnectionManager.interact_entity(_board_id)
+		WorldRequests.interact_entity(_board_id)
 
 
 # ----------------------------------------------------------------- posting
@@ -581,7 +581,7 @@ func _request_quote() -> void:
 	var travels: bool = _post_kind in ["transport", "bodyguard"]
 	if not is_open() or not _form.visible or not travels or _post_destination.selected < 0:
 		return
-	var args = ConnectionManager.ScriptArgsCls.new()
+	var args = ScriptArgs.new()
 	args.SetText(ScriptArgKeys.ACTION, "quote")
 	args.SetText(ScriptArgKeys.KIND, _post_kind)
 	args.SetInt(ScriptArgKeys.DESTINATION, _post_destination.get_selected_id())
@@ -589,7 +589,7 @@ func _request_quote() -> void:
 	if _post_kind == "transport" and _post_subject_id != 0:
 		args.SetInt(ScriptArgKeys.ITEM_ID, _post_subject_id)
 		args.SetInt(ScriptArgKeys.AMOUNT, int(_post_amount.value))
-	ConnectionManager.interact_entity(_board_id, args)
+	WorldRequests.interact_entity(_board_id, args)
 
 
 ## The job time may not be shorter than the walk; until the player sets it, it follows the board's suggestion.
@@ -720,7 +720,7 @@ func _on_post_pressed() -> void:
 	if not is_open():
 		return
 
-	var args = ConnectionManager.ScriptArgsCls.new()
+	var args = ScriptArgs.new()
 	args.SetInt(ScriptArgKeys.ITEM_ID, _post_subject_id)
 	args.SetInt(ScriptArgKeys.AMOUNT, int(_post_amount.value))
 	args.SetInt(ScriptArgKeys.DAYS, _post_days)
@@ -751,7 +751,7 @@ func _on_post_pressed() -> void:
 	else:
 		args.SetText(ScriptArgKeys.ACTION, "post")
 		args.SetInt(ScriptArgKeys.COINS_EACH, int(_post_coins.value))
-	ConnectionManager.interact_entity(_board_id, args)
+	WorldRequests.interact_entity(_board_id, args)
 	_hide_form()
 
 

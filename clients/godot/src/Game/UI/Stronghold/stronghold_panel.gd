@@ -53,7 +53,7 @@ func _ready() -> void:
 	custom_minimum_size = Vector2(380, 0)
 	_build()
 
-	ConnectionManager.stronghold_opened.connect(_on_opened)
+	ConnectionManager.on(StrongholdSMSG).connect(_on_opened)
 	visibility_changed.connect(func() -> void: if not visible: close_stronghold())
 	set_process(false)
 
@@ -106,18 +106,18 @@ func _on_opened(msg: StrongholdSMSG) -> void:
 func _invest(track: int) -> void:
 	if _empyrite_entity_id == 0:
 		return
-	var args = ConnectionManager.ScriptArgsCls.new()
+	var args = ScriptArgs.new()
 	args.SetText(ScriptArgKeys.ACTION, _INVEST)
 	args.SetText(ScriptArgKeys.TRACK, _TRACK_NAMES[track])
-	ConnectionManager.interact_entity(_empyrite_entity_id, args)
+	WorldRequests.interact_entity(_empyrite_entity_id, args)
 
 
 func _hire_steward() -> void:
 	if _empyrite_entity_id == 0:
 		return
-	var args = ConnectionManager.ScriptArgsCls.new()
+	var args = ScriptArgs.new()
 	args.SetText(ScriptArgKeys.ACTION, _HIRE_STEWARD)
-	ConnectionManager.interact_entity(_empyrite_entity_id, args)
+	WorldRequests.interact_entity(_empyrite_entity_id, args)
 
 
 func _show_steward(msg: StrongholdSMSG) -> void:
@@ -136,11 +136,11 @@ func _show_steward(msg: StrongholdSMSG) -> void:
 func _order_watcher(action: String, kind: int) -> void:
 	if _empyrite_entity_id == 0:
 		return
-	var args = ConnectionManager.ScriptArgsCls.new()
+	var args = ScriptArgs.new()
 	args.SetText(ScriptArgKeys.ACTION, action)
 	if kind >= 0:
 		args.SetText(ScriptArgKeys.WATCHER, _WATCHER_KINDS[kind])
-	ConnectionManager.interact_entity(_empyrite_entity_id, args)
+	WorldRequests.interact_entity(_empyrite_entity_id, args)
 
 
 func _show_watchers(msg: StrongholdSMSG) -> void:

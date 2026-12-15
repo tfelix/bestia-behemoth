@@ -12,8 +12,8 @@ var _level: int = 0
 func on_skill_activated(attack: AttackResource, level: int, _max_level: int = 0) -> void:
 	if SkillCooldowns.remaining_seconds(attack.skill_id) > 0.0:
 		return
-	if not ConnectionManager.settlement_planned.is_connected(_on_planned):
-		ConnectionManager.settlement_planned.connect(_on_planned)
+	if not ConnectionManager.on(SettlementPlannedSMSG).is_connected(_on_planned):
+		ConnectionManager.on(SettlementPlannedSMSG).connect(_on_planned)
 
 	var dialog := ConfirmationDialog.new()
 	dialog.title = TranslationServer.translate("SETTLEMENT_NAME_TITLE")
@@ -36,7 +36,7 @@ func _plan(attack: AttackResource, level: int, town_name: String) -> void:
 		return
 	_attack = attack
 	_level = level
-	ConnectionManager.plan_settlement(town_name)
+	SettlementRequests.plan_settlement(town_name)
 
 
 func _on_planned(_msg: SettlementPlannedSMSG) -> void:
@@ -45,5 +45,5 @@ func _on_planned(_msg: SettlementPlannedSMSG) -> void:
 	var manager := EntityManager.get_instance()
 	var player: Entity = manager.get_controlled_entity() if manager != null else null
 	if player != null:
-		ConnectionManager.activate_skill(_attack.skill_id, _level, player.get_logical_position())
+		SkillRequests.activate_skill(_attack.skill_id, _level, player.get_logical_position())
 	_attack = null

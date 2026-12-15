@@ -50,8 +50,8 @@ func _ready() -> void:
 	add_theme_stylebox_override("panel", UiStyle.flat(UiStyle.PANEL_BG, 0, 0))
 	_build()
 
-	ConnectionManager.bestia_storage_received.connect(_on_storage)
-	ConnectionManager.entity_received.connect(_on_entity)
+	ConnectionManager.on(BestiaStorageSMSG).connect(_on_storage)
+	ConnectionManager.on(EntitySMSG).connect(_on_entity)
 	var entity_manager := EntityManager.get_instance()
 	if entity_manager != null:
 		entity_manager.owned_bestias_changed.connect(func(_bestias: Array[BestiaInfo]) -> void: _render_swap())
@@ -318,7 +318,7 @@ func _pick_swap_out(entity_id: int) -> void:
 
 func _on_summon_pressed() -> void:
 	if _picked_id != 0 and ConnectionManager.is_ready_to_send():
-		ConnectionManager.summon_stored_bestia(_picked_id)
+		BestiaRequests.summon_stored_bestia(_picked_id)
 
 
 func _on_swap_pressed() -> void:
@@ -335,7 +335,7 @@ func _close_swap() -> void:
 func _on_swap_confirmed() -> void:
 	if _picked_id == 0 or _swap_out_entity_id == 0 or not ConnectionManager.is_ready_to_send():
 		return
-	ConnectionManager.swap_stored_bestia(_picked_id, _swap_out_entity_id)
+	BestiaRequests.swap_stored_bestia(_picked_id, _swap_out_entity_id)
 	_close_swap()
 
 
@@ -348,7 +348,7 @@ func _on_release_pressed() -> void:
 		return
 	_release.text = tr("BESTIA_STORAGE_RELEASE")
 	if _picked_id != 0 and ConnectionManager.is_ready_to_send():
-		ConnectionManager.release_stored_bestia(_picked_id)
+		BestiaRequests.release_stored_bestia(_picked_id)
 
 
 ## The server sends the rest left once; the window counts it down itself.

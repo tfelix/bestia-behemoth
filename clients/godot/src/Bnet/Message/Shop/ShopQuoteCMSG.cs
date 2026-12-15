@@ -3,6 +3,7 @@ using Protocol;
 namespace BestiaBehemothClient.Bnet.Message.Shop
 {
   /// <summary>Asks what a basket would come to, without trading. Answered by a <see cref="ShopQuoteSMSG"/>.</summary>
+  [Godot.GlobalClass]
   public partial class ShopQuoteCMSG : ICMSG
   {
     public ulong MerchantEntityId { get; set; }

@@ -4,6 +4,7 @@ using Godot;
 namespace BestiaBehemothClient.Bnet.Message.Notebook
 {
   /// <summary>Deletes one notebook entry. A negative <see cref="BaseRevision"/> deletes whatever it is now.</summary>
+  [Godot.GlobalClass]
   public partial class NotebookDeleteCMSG : ICMSG
   {
     [Export] public string Collection { get; set; } = "";

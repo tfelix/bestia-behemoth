@@ -6,6 +6,7 @@ namespace BestiaBehemothClient.Bnet.Message.Crafting
   /// Put a log on a campfire. A success answers with a fresh <see cref="CraftableRecipesSMSG"/> showing the new
   /// burn time; a refusal with an <c>OperationError</c>.
   /// </summary>
+  [Godot.GlobalClass]
   public partial class AddWoodCMSG : ICMSG
   {
     public ulong StructureId { get; set; }

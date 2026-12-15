@@ -3,6 +3,7 @@ using Protocol;
 namespace BestiaBehemothClient.Bnet.Message.Postal
 {
   /// <summary>Weighs a parcel and asks its fee and latest arrival time.</summary>
+  [Godot.GlobalClass]
   public partial class QuoteParcelCMSG : ICMSG
   {
     public ulong PostmasterEntityId { get; set; }

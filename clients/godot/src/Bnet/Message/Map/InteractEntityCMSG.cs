@@ -10,6 +10,7 @@ namespace BestiaBehemothClient.Bnet.Message.Map
   /// the specific ones. Ids here are live ECS ids and only valid while the client holds the thing - sending a
   /// stale one is harmless, since the server cannot resolve it and refuses.
   /// </remarks>
+  [Godot.GlobalClass]
   public partial class InteractEntityCMSG : ICMSG
   {
     public long EntityId { get; set; }

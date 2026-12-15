@@ -29,7 +29,7 @@ func _open_picker(attack: AttackResource, level: int) -> void:
 
 func _chosen(attack: AttackResource, level: int, choice: int) -> void:
 	if choice == _MARK:
-		ConnectionManager.activate_skill(attack.skill_id, level, Vector3.ZERO, 0, PackedInt64Array([_MARK]))
+		SkillRequests.activate_skill(attack.skill_id, level, Vector3.ZERO, 0, PackedInt64Array([_MARK]))
 		return
 	_picked(attack, level, PackedInt64Array([choice]))
 

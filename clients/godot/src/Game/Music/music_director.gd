@@ -73,7 +73,7 @@ var _props = PropVisualBuilderScript.new()
 
 
 func _ready() -> void:
-	ConnectionManager.entity_received.connect(_on_entity_received)
+	ConnectionManager.on(EntitySMSG).connect(_on_entity_received)
 	AudioManager.music.cue_ended.connect(_on_cue_ended)
 	if surroundings != null:
 		surroundings.surroundings_changed.connect(_decide)

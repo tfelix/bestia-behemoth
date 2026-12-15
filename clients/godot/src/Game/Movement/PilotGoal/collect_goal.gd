@@ -56,4 +56,4 @@ func is_alive() -> bool:
 
 
 func on_arrival() -> void:
-	ConnectionManager.collect_prop(_picker.entity_id)
+	WorldRequests.collect_prop(_picker.entity_id)

@@ -127,14 +127,14 @@ func _ready() -> void:
 func _inspect_egg() -> void:
 	if not ConnectionManager.is_ready_to_send():
 		return
-	ConnectionManager.bestia_egg_received.connect(_on_egg_read)
-	ConnectionManager.inspect_egg(unique_id)
+	ConnectionManager.on(BestiaEggSMSG).connect(_on_egg_read)
+	ItemRequests.inspect_egg(unique_id)
 
 
 func _on_egg_read(message: BestiaEggSMSG) -> void:
 	if message.Egg == null or message.Egg.UniqueId != unique_id:
 		return
-	ConnectionManager.bestia_egg_received.disconnect(_on_egg_read)
+	ConnectionManager.on(BestiaEggSMSG).disconnect(_on_egg_read)
 	var egg := BreedingText.egg_detail(message.Egg)
 	tooltip_text += "\n\n" + egg
 	_add_extra_detail(egg)

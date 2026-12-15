@@ -13,9 +13,9 @@ const _COMPENDIUM_AFTER_SPECIES := 5
 
 
 func _on_start() -> void:
-	ConnectionManager.entity_received.connect(_on_entity_received)
-	ConnectionManager.letter_arrived.connect(func(_message) -> void: coach.offer(&"letters"))
-	ConnectionManager.compendium_received.connect(func(message) -> void:
+	ConnectionManager.on(EntitySMSG).connect(_on_entity_received)
+	ConnectionManager.on(LetterArrivedSMSG).connect(func(_message) -> void: coach.offer(&"letters"))
+	ConnectionManager.on(CompendiumSMSG).connect(func(message) -> void:
 		if message.Entries.size() >= _COMPENDIUM_AFTER_SPECIES:
 			coach.offer(&"compendium")
 	)

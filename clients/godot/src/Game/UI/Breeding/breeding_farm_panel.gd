@@ -34,7 +34,7 @@ func _ready() -> void:
 	custom_minimum_size = Vector2(360, 300)
 	_build()
 
-	ConnectionManager.breeding_farm_received.connect(_on_farm)
+	ConnectionManager.on(BreedingFarmSMSG).connect(_on_farm)
 	set_process(false)
 
 
@@ -113,19 +113,19 @@ func _update_start() -> void:
 func _on_start_pressed() -> void:
 	if not ConnectionManager.is_ready_to_send() or _start.disabled:
 		return
-	ConnectionManager.start_breeding(
+	DeviceRequests.start_breeding(
 		_structure_id, _mother.get_item_metadata(_mother.selected), _father.get_item_metadata(_father.selected)
 	)
 
 
 func _on_release_pressed() -> void:
 	if ConnectionManager.is_ready_to_send():
-		ConnectionManager.release_breeding_pair(_structure_id)
+		DeviceRequests.release_breeding_pair(_structure_id)
 
 
 func _on_take_egg_pressed() -> void:
 	if ConnectionManager.is_ready_to_send():
-		ConnectionManager.take_egg(_structure_id)
+		DeviceRequests.take_egg(_structure_id)
 
 
 func _build() -> void:

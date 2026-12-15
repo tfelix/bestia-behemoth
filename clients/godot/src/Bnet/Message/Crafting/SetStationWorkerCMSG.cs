@@ -5,6 +5,7 @@ namespace BestiaBehemothClient.Bnet.Message.Crafting
   /// <summary>
   /// Pick who works a station's queue: an owned bestia's entity id, 0 for the master, or any free crafter.
   /// </summary>
+  [Godot.GlobalClass]
   public partial class SetStationWorkerCMSG : ICMSG
   {
     public ulong StructureId { get; set; }

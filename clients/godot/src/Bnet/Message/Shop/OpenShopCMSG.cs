@@ -10,6 +10,7 @@ namespace BestiaBehemothClient.Bnet.Message.Shop
   /// The merchant chooses whose counter, never whose prices - those come from where we are standing, and
   /// the server re-checks that the merchant is close enough to speak to.
   /// </remarks>
+  [Godot.GlobalClass]
   public partial class OpenShopCMSG : ICMSG
   {
     public ulong MerchantEntityId { get; set; }

@@ -60,7 +60,7 @@ func _ready() -> void:
 	_card.read_confirmed.connect(_on_card_read)
 	_card.dismissed.connect(_on_card_dismissed)
 	_card.answered.connect(_on_asked)
-	ConnectionManager.entity_received.connect(_on_entity_received)
+	ConnectionManager.on(EntitySMSG).connect(_on_entity_received)
 	set_process(false)
 
 	for child in get_children():
@@ -201,7 +201,7 @@ func _next_calm_hint() -> TutorialHint:
 
 ## The choice made on the creation screen, for the slot this master was created in.
 func _adopt_creation_choice() -> bool:
-	var choice = TutorialProgress.take_slot_choice(_account_key(), ConnectionManager.selected_master_info.Slot)
+	var choice = TutorialProgress.take_slot_choice(_account_key(), ConnectionManager.session.selected_master_info.Slot)
 	if choice == null:
 		return false
 	TutorialProgress.set_enabled(_account_key(), _master_key(), choice)
@@ -263,11 +263,11 @@ func _knows_player() -> bool:
 
 
 func _account_key() -> String:
-	return ConnectionManager.login_account_key()
+	return ConnectionManager.session.login_account_key()
 
 
 func _master_key() -> String:
-	return ConnectionManager.current_master_key()
+	return ConnectionManager.session.current_master_key()
 
 
 func _icon_of(hint: TutorialHint) -> Texture2D:

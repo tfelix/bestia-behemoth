@@ -6,6 +6,7 @@ namespace BestiaBehemothClient.Bnet.Message.Crafting
   /// Try a mix of held piles against the blueprints of one crafting skill. The materials are always spent; the
   /// answer is a <see cref="DiscoveryResultSMSG"/>.
   /// </summary>
+  [Godot.GlobalClass]
   public partial class DiscoverRecipeCMSG : ICMSG
   {
     public ulong SkillId { get; set; }

@@ -3,6 +3,7 @@ using Protocol;
 namespace BestiaBehemothClient.Bnet.Message.Postal
 {
   /// <summary>Takes parcels for one office from the route board into a sealed mail sack.</summary>
+  [Godot.GlobalClass]
   public partial class TakeParcelsCMSG : ICMSG
   {
     public ulong PostmasterEntityId { get; set; }

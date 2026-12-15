@@ -2,15 +2,11 @@ using Protocol;
 
 namespace BestiaBehemothClient.Bnet.Message
 {
-  public partial class Authentication(
-      string token,
-      string clientVersion
-      ) : ICMSG
+  [Godot.GlobalClass]
+  public partial class Authentication : ICMSG
   {
-
-    // Remaining implementation of Person class.
-    public string Token { get; } = token;
-    public string ClientVersion { get; } = clientVersion;
+    public string Token { get; set; } = "";
+    public string ClientVersion { get; set; } = "";
 
     public override Envelope ToEnvelope()
     {

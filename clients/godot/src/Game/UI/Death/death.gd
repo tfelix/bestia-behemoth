@@ -33,7 +33,7 @@ func _ready() -> void:
 	_respawn_button.pressed.connect(_on_respawn_pressed)
 	$Panel/CenterContainer/PanelContainer/VBoxContainer/DismissButton.pressed.connect(_on_dismiss_pressed)
 
-	ConnectionManager.entity_received.connect(_on_entity_received)
+	ConnectionManager.on(EntitySMSG).connect(_on_entity_received)
 
 
 ## Dresses the card like the ESC menu and the settings panel; the scene only places the nodes.
@@ -105,7 +105,7 @@ func _on_entity_received(message) -> void:
 func _on_respawn_pressed() -> void:
 	# The window stays up until the server confirms by removing the component, so a lost or refused
 	# request cannot leave the player looking alive while their body is still on the ground.
-	ConnectionManager.request_respawn()
+	PlayerRequests.request_respawn()
 
 
 func _on_dismiss_pressed() -> void:

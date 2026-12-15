@@ -3,6 +3,7 @@ using Protocol;
 namespace BestiaBehemothClient.Bnet.Message.Party
 {
   /// <summary>The party owner removes a member from their own party.</summary>
+  [Godot.GlobalClass]
   public partial class RemovePartyMemberCMSG : ICMSG
   {
     public ulong MemberMasterId { get; set; }

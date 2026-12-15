@@ -2,6 +2,7 @@ using Protocol;
 
 namespace BestiaBehemothClient.Bnet.Message.Inventory
 {
+  [Godot.GlobalClass]
   public partial class LootItemCMSG : ICMSG
   {
     public ulong EntityId { get; set; }

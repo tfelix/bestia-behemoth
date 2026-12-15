@@ -89,8 +89,8 @@ var _apply: Button
 
 func _ready() -> void:
 	_build()
-	ConnectionManager.connect("self_received", _on_self_received)
-	ConnectionManager.connect("entity_received", _on_entity_received)
+	ConnectionManager.on(SelfSMSG).connect(_on_self_received)
+	ConnectionManager.on(EntitySMSG).connect(_on_entity_received)
 	_refresh()
 
 
@@ -99,7 +99,7 @@ func _ready() -> void:
 ## the way regular Control nesting would.
 func request_refresh() -> void:
 	if ConnectionManager.is_ready_to_send():
-		ConnectionManager.get_skills()
+		SkillRequests.get_skills()
 
 
 func _on_self_received(msg: SelfSMSG) -> void:
@@ -787,4 +787,4 @@ func _on_apply_pressed() -> void:
 			investments[-1]["amount"] += 1
 		else:
 			investments.append({"attack_id": id, "amount": 1})
-	ConnectionManager.invest_skill_points(investments)
+	SkillRequests.invest_skill_points(investments)

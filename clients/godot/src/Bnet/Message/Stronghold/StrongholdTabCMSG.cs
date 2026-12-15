@@ -3,6 +3,7 @@ using Protocol;
 namespace BestiaBehemothClient.Bnet.Message.Stronghold
 {
   /// <summary>The guild window's Stronghold tab; answered with a <see cref="StrongholdTabSMSG"/>.</summary>
+  [Godot.GlobalClass]
   public partial class StrongholdTabCMSG : ICMSG
   {
     /// <summary>The proto's StrongholdTabAction.</summary>

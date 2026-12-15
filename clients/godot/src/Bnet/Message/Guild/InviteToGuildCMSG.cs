@@ -3,6 +3,7 @@ using Protocol;
 namespace BestiaBehemothClient.Bnet.Message.Guild
 {
   /// <summary>Invites another player into the guild by master name.</summary>
+  [Godot.GlobalClass]
   public partial class InviteToGuildCMSG : ICMSG
   {
     public string MasterName { get; set; } = string.Empty;

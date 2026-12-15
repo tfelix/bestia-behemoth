@@ -6,6 +6,7 @@ namespace BestiaBehemothClient.Bnet.Message.Master
   /// <summary>
   /// Message for selecting a master to play with on the server
   /// </summary>
+  [Godot.GlobalClass]
   public partial class SelectMasterCMSG : ICMSG
   {
     [Export]

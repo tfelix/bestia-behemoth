@@ -94,8 +94,8 @@ func _ready() -> void:
 	_build_motd_popup()
 	_build_emblem_dialog()
 
-	ConnectionManager.guild_message_received.connect(_on_guild_message)
-	ConnectionManager.operation_success.connect(_on_operation_success)
+	ConnectionManager.on(GuildSMSG).connect(_on_guild_message)
+	ConnectionManager.on(OperationSuccess).connect(_on_operation_success)
 	visibility_changed.connect(_refresh_log)
 	SceneManager.loading_finished.connect(_on_loading_finished)
 	_emblems = EmblemCache.get_instance()
@@ -109,7 +109,7 @@ func _ready() -> void:
 		entities.guild_beacon_changed.connect(_on_guild_beacon_changed)
 	# Asked once loaded: a guild pushed while the game scene was still coming up reached nobody.
 	if ConnectionManager.is_ready_to_send():
-		ConnectionManager.request_guild_info()
+		GuildRequests.request_guild_info()
 
 
 func is_in_guild() -> bool:
@@ -187,7 +187,7 @@ func _build() -> void:
 	footer.add_child(UiStyle.spacer())
 	_leave = Button.new()
 	_leave.text = tr("GUILD_LEAVE")
-	_leave.pressed.connect(ConnectionManager.leave_guild)
+	_leave.pressed.connect(GuildRequests.leave_guild)
 	footer.add_child(_leave)
 	_disband = Button.new()
 	_disband.text = tr("GUILD_DISBAND")
@@ -388,7 +388,7 @@ func _upload_emblem(path: String) -> void:
 		refused.emit(tr("GUILD_EMBLEM_UNREADABLE"))
 		return
 	_emblem_preview.texture = EmblemPicture.texture_of(png)
-	ConnectionManager.set_guild_emblem(png)
+	GuildRequests.set_guild_emblem(png)
 
 
 func _ask_for_motd() -> void:
@@ -411,7 +411,7 @@ func _limit_motd_body() -> void:
 
 func _save_motd() -> void:
 	_motd_popup.hide()
-	ConnectionManager.set_guild_motd(_motd_title_edit.text.strip_edges(), _motd_body_edit.text.strip_edges())
+	GuildRequests.set_guild_motd(_motd_title_edit.text.strip_edges(), _motd_body_edit.text.strip_edges())
 
 
 ## The guild may not have been pushed yet when the login's loading screen ends; then it is shown on arrival.
@@ -438,7 +438,7 @@ func _found() -> void:
 	var guild_name := _found_name.text.strip_edges()
 	_found_popup.hide()
 	if not guild_name.is_empty():
-		ConnectionManager.create_guild(guild_name)
+		GuildRequests.create_guild(guild_name)
 
 
 ## A typed name, as for deleting a master: a disbanded guild cannot be brought back.
@@ -479,7 +479,7 @@ func _matches_guild_name(typed: String) -> bool:
 func _on_disband_confirmed() -> void:
 	var typed := _disband_name.text.strip_edges()
 	if _matches_guild_name(typed):
-		ConnectionManager.disband_guild(typed)
+		GuildRequests.disband_guild(typed)
 
 
 func _build_kick_popup() -> void:
@@ -526,14 +526,14 @@ func _ask_to_kick(master_id: int) -> void:
 
 func _kick() -> void:
 	_kick_popup.hide()
-	ConnectionManager.kick_guild_member(_kick_target, _kick_reason.text.strip_edges())
+	GuildRequests.kick_guild_member(_kick_target, _kick_reason.text.strip_edges())
 
 
 func _build_hand_over_dialog() -> void:
 	_hand_over_dialog = ConfirmationDialog.new()
 	_hand_over_dialog.title = tr("GUILD_HAND_OVER")
 	_hand_over_dialog.ok_button_text = tr("GUILD_HAND_OVER_CONFIRM")
-	_hand_over_dialog.confirmed.connect(func() -> void: ConnectionManager.transfer_guild_leadership(_hand_over_to))
+	_hand_over_dialog.confirmed.connect(func() -> void: GuildRequests.transfer_guild_leadership(_hand_over_to))
 	add_child(_hand_over_dialog)
 
 
@@ -554,20 +554,20 @@ func _invite() -> void:
 		return
 	_last_invited = master_name
 	_invite_name.text = ""
-	ConnectionManager.invite_to_guild(master_name)
+	GuildRequests.invite_to_guild(master_name)
 
 
 func _add_new_rank() -> void:
 	if _info == null:
 		return
 	# A new rank may deposit but not take, as the server's own default.
-	ConnectionManager.save_guild_rank(0, tr("GUILD_RANK_DEFAULT_NAME"), int(_info.MinTaxPercent), false, false, false, false, false, true, false)
+	GuildRequests.save_guild_rank(0, tr("GUILD_RANK_DEFAULT_NAME"), int(_info.MinTaxPercent), false, false, false, false, false, true, false)
 
 
 ## Every change to the guild may have added an entry, so an open Log tab asks again whenever the guild is pushed.
 func _refresh_log() -> void:
 	if _info != null and _is_log_shown() and ConnectionManager.is_ready_to_send():
-		ConnectionManager.request_guild_log()
+		GuildRequests.request_guild_log()
 
 
 ## The tabs the server does not push ask for their content when shown.
@@ -575,7 +575,7 @@ func _refresh_shown_tab() -> void:
 	_refresh_log()
 	if _info != null and is_visible_in_tree() and ConnectionManager.is_ready_to_send() \
 			and _tabs.get_current_tab_control() == _strongholds.get_parent():
-		ConnectionManager.stronghold_tab(0)
+		GuildRequests.stronghold_tab(0)
 
 
 func _is_log_shown() -> bool:
@@ -617,7 +617,7 @@ func _offer_invitation(message: GuildInvitationSMSG) -> void:
 		&"guild",
 		tr("GUILD_INVITE_PROMPT") % [message.InvitedByMaster, message.GuildName],
 		float(message.ExpiresInSeconds),
-		func(accepted: bool) -> void: ConnectionManager.answer_guild_invite(invitation_id, accepted)
+		func(accepted: bool) -> void: GuildRequests.answer_guild_invite(invitation_id, accepted)
 	)
 
 
@@ -711,7 +711,7 @@ func _show_members(info: GuildInfoSMSG, is_leader: bool, may_kick: bool, may_man
 		var row: GuildMemberRow = _member_rows.get(member.MasterId)
 		if row == null:
 			row = GuildMemberRow.new()
-			row.rank_chosen.connect(ConnectionManager.set_guild_member_rank)
+			row.rank_chosen.connect(GuildRequests.set_guild_member_rank)
 			row.kick_requested.connect(_ask_to_kick)
 			row.hand_over_requested.connect(_ask_to_hand_over)
 			_members.add_child(row)
@@ -762,7 +762,7 @@ func _show_expelled(info: GuildInfoSMSG, may_lift: bool) -> void:
 		if may_lift:
 			var master_id: int = expulsion.MasterId
 			var lift := UiStyle.glyph_button("↺", tr("GUILD_EXPULSION_LIFT"))
-			lift.pressed.connect(func() -> void: ConnectionManager.lift_guild_expulsion(master_id))
+			lift.pressed.connect(func() -> void: GuildRequests.lift_guild_expulsion(master_id))
 			line.add_child(lift)
 		_expelled.add_child(line)
 
@@ -781,8 +781,8 @@ func _show_ranks(info: GuildInfoSMSG, is_leader: bool, may_manage: bool, my_posi
 		var row: GuildRankRow = _rank_rows.get(rank.RankId)
 		if row == null:
 			row = GuildRankRow.new()
-			row.save_requested.connect(ConnectionManager.save_guild_rank)
-			row.delete_requested.connect(ConnectionManager.delete_guild_rank)
+			row.save_requested.connect(GuildRequests.save_guild_rank)
+			row.delete_requested.connect(GuildRequests.delete_guild_rank)
 			_ranks.add_child(row)
 			_rank_rows[rank.RankId] = row
 		_ranks.move_child(row, i)

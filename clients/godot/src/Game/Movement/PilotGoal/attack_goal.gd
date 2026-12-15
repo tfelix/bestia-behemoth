@@ -50,4 +50,4 @@ func is_alive() -> bool:
 
 
 func on_arrival() -> void:
-	ConnectionManager.send_attack_entity(_entity_id)
+	PlayerRequests.send_attack_entity(_entity_id)

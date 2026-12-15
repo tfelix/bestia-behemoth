@@ -3,6 +3,7 @@ using Protocol;
 namespace BestiaBehemothClient.Bnet.Message.Cards
 {
   /// <summary>Accepts a challenge with one of the own decks, or declines it.</summary>
+  [Godot.GlobalClass]
   public partial class AnswerCardMatchCMSG : ICMSG
   {
     public long MatchId { get; set; }

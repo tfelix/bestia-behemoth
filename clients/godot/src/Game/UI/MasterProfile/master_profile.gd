@@ -69,8 +69,8 @@ func _ready() -> void:
 	_name_hotkeys_in_tooltips()
 	# Hovering a bestia's name shows its individual values.
 	_master_name.mouse_filter = Control.MOUSE_FILTER_PASS
-	ConnectionManager.connect("entity_received", _on_entity_received)
-	_master_info = ConnectionManager.selected_master_info
+	ConnectionManager.on(EntitySMSG).connect(_on_entity_received)
+	_master_info = ConnectionManager.session.selected_master_info
 
 	# Also fires for the master on the first SelfSMSG.
 	var entity_manager := EntityManager.get_instance()

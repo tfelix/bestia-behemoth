@@ -45,10 +45,10 @@ func _ready() -> void:
 	_build()
 	_show_reader(null)
 
-	ConnectionManager.letters_received.connect(_on_letters)
-	ConnectionManager.letter_arrived.connect(_on_arrived)
-	ConnectionManager.letter_sent.connect(_on_sent)
-	ConnectionManager.operation_error.connect(_on_refused)
+	ConnectionManager.on(LettersSMSG).connect(_on_letters)
+	ConnectionManager.on(LetterArrivedSMSG).connect(_on_arrived)
+	ConnectionManager.on(LetterSentSMSG).connect(_on_sent)
+	ConnectionManager.on(OperationError).connect(_on_refused)
 	visibility_changed.connect(_on_visibility_changed)
 
 
@@ -63,7 +63,7 @@ func write_to(recipient: String, subject: String = "") -> void:
 
 func _on_visibility_changed() -> void:
 	if is_visible_in_tree() and ConnectionManager.is_ready_to_send():
-		ConnectionManager.request_letters()
+		PostRequests.request_letters()
 
 
 func _on_letters(msg: LettersSMSG) -> void:
@@ -90,7 +90,7 @@ func _open(letter: LetterEntry) -> void:
 
 	if not letter.Read:
 		letter.Read = true
-		ConnectionManager.read_letter(letter.LetterId)
+		PostRequests.read_letter(letter.LetterId)
 		_rebuild_list()
 
 
@@ -116,7 +116,7 @@ func _show_writer() -> void:
 ## Disabled until the answer, so a double click pays twice for nothing. Chat reports a refusal.
 func _on_send_pressed() -> void:
 	_send.disabled = true
-	ConnectionManager.send_letter(_to.text.strip_edges(), _subject.text.strip_edges(), _body.text.strip_edges())
+	PostRequests.send_letter(_to.text.strip_edges(), _subject.text.strip_edges(), _body.text.strip_edges())
 
 
 func _on_refused(_msg: OperationError) -> void:
@@ -132,7 +132,7 @@ func _on_reply_pressed() -> void:
 
 func _on_delete_pressed() -> void:
 	if _open_letter_id != 0:
-		ConnectionManager.delete_letter(_open_letter_id)
+		PostRequests.delete_letter(_open_letter_id)
 
 
 ## TextEdit has no length limit of its own.

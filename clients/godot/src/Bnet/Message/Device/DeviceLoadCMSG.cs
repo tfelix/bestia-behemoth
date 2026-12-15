@@ -3,6 +3,7 @@ using Protocol;
 namespace BestiaBehemothClient.Bnet.Message.Device
 {
   /// <summary>Puts items from the master's bag into one input of their device.</summary>
+  [Godot.GlobalClass]
   public partial class DeviceLoadCMSG : ICMSG
   {
     public ulong StructureId { get; set; }

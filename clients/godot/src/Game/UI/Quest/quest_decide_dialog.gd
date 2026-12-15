@@ -95,7 +95,7 @@ func _choice_button(choice) -> Button:
 	button.add_child(_arrow_on(button))
 	var choice_id: String = choice.Id
 	button.pressed.connect(func() -> void:
-		ConnectionManager.decide_quest(_quest_id, choice_id)
+		QuestRequests.decide_quest(_quest_id, choice_id)
 		visible = false
 	)
 	return button

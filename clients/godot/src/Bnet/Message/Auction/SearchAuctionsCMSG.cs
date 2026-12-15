@@ -3,6 +3,7 @@ using Protocol;
 namespace BestiaBehemothClient.Bnet.Message.Auction
 {
   /// <summary>Asks one page of the shared market. Names live on the client, so a name arrives as item ids.</summary>
+  [Godot.GlobalClass]
   public partial class SearchAuctionsCMSG : ICMSG
   {
     public ulong HouseEntityId { get; set; }

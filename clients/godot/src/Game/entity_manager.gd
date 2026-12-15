@@ -88,14 +88,14 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
-	ConnectionManager.connect("entity_received", _on_entity_message_received)
-	ConnectionManager.connect("chat_received", _on_chat_message_received)
-	ConnectionManager.connect("self_received", _on_self_message_received)
-	ConnectionManager.connect("owned_bestias_received", _on_owned_bestias_received)
-	ConnectionManager.connect("active_entity_received", _on_active_entity_received)
-	ConnectionManager.party_message_received.connect(_on_party_message)
+	ConnectionManager.on(EntitySMSG).connect(_on_entity_message_received)
+	ConnectionManager.on(ChatSMSG).connect(_on_chat_message_received)
+	ConnectionManager.on(SelfSMSG).connect(_on_self_message_received)
+	ConnectionManager.on(OwnedBestiasSMSG).connect(_on_owned_bestias_received)
+	ConnectionManager.on(ActiveEntitySMSG).connect(_on_active_entity_received)
+	ConnectionManager.on(PartySMSG).connect(_on_party_message)
 	# Information about ourself; the entities around us arrive with the ground they stand on.
-	ConnectionManager.get_self()
+	PlayerRequests.get_self()
 
 
 ## The Entity node the player currently controls - their master or one of their bestia - or null before the
@@ -336,6 +336,10 @@ func _set_controlled_entity(entity_id: int) -> void:
 
 
 func _on_entity_message_received(msg: EntitySMSG) -> void:
+	# The logout countdown is the Options window's, which subscribes to it; no entity draws it.
+	if msg is LogoutIntentComponentSMSG:
+		return
+
 	if msg is GuildMemberBeaconComponentSMSG:
 		_guild_beacons[msg.EntityId] = msg
 		guild_beacon_changed.emit(msg.EntityId)
@@ -419,7 +423,7 @@ func _on_entity_message_received(msg: EntitySMSG) -> void:
 		entity.update_health(msg)
 	elif msg is ManaComponentSMSG:
 		# Cached on the entity rather than only handled by MasterProfile (which listens to
-		# ConnectionManager.entity_received itself): the HUD may not exist yet when this arrives,
+		# EntitySMSG itself): the HUD may not exist yet when this arrives,
 		# and it seeds itself from the cache once it learns its master entity id.
 		entity.update_mana(msg)
 	elif msg is StaminaComponentSMSG:

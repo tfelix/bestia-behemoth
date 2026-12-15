@@ -26,7 +26,7 @@ func _ready() -> void:
 	custom_minimum_size = Vector2(320, 260)
 	_build()
 
-	ConnectionManager.survey_minigame_opened.connect(_on_opened)
+	ConnectionManager.on(SurveyMinigameSMSG).connect(_on_opened)
 	visibility_changed.connect(_on_visibility_changed)
 	set_process(false)
 
@@ -99,7 +99,7 @@ func _on_stop() -> void:
 		return
 
 	if ConnectionManager.is_ready_to_send():
-		ConnectionManager.send_survey_stops(_structure_id, _stops)
+		SkillRequests.send_survey_stops(_structure_id, _stops)
 	_close()
 
 

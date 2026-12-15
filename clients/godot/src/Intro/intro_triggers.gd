@@ -15,8 +15,8 @@ var _apple_eaten := false
 func _on_start() -> void:
 	# Not before the player has read the thought they wake up with: the chest would light up behind it.
 	DialogManager.all_dialogs_closed.connect(_offer_first_hints, CONNECT_ONE_SHOT)
-	ConnectionManager.entity_received.connect(_on_entity_received)
-	ConnectionManager.conversation_received.connect(_on_conversation_received)
+	ConnectionManager.on(EntitySMSG).connect(_on_entity_received)
+	ConnectionManager.on(ConversationSMSG).connect(_on_conversation_received)
 
 
 func _offer_first_hints() -> void:
@@ -58,7 +58,7 @@ func _on_master_bag_changed(bag: InventoryComponentSMSG) -> void:
 
 
 func _on_conversation_received(message) -> void:
-	if message.SpeakerEntityId != ConnectionManager.intro_connector.DoertheEntityId:
+	if message.SpeakerEntityId != ConnectionManager.session.intro_connector.DoertheEntityId:
 		return
 
 	coach.complete(&"intro_talk")

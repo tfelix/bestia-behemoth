@@ -3,6 +3,7 @@ using Protocol;
 namespace BestiaBehemothClient.Bnet.Message.Auction
 {
   /// <summary>Puts goods up at a fixed price. Answered by the seller's own listings.</summary>
+  [Godot.GlobalClass]
   public partial class ListAuctionItemCMSG : ICMSG
   {
     public ulong HouseEntityId { get; set; }

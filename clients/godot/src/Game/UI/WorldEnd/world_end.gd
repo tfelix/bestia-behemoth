@@ -42,8 +42,8 @@ func _ready() -> void:
 	add_to_group("world_blocking_ui")
 	_title.add_theme_font_size_override("font_size", 56)
 	_leave.pressed.connect(_on_leave_pressed)
-	ConnectionManager.world_end_received.connect(_on_world_end_received)
-	ConnectionManager.world_ended.connect(_on_world_ended)
+	ConnectionManager.on(WorldEndSMSG).connect(_on_world_end_received)
+	ConnectionManager.session.world_ended.connect(_on_world_ended)
 
 
 ## Plays the final sequence of [param message]. In a saved world, [param bodies] dissolve into the light.
@@ -160,7 +160,7 @@ func _offer_leave() -> void:
 
 func _on_leave_pressed() -> void:
 	if _connection_closed:
-		ConnectionManager.goto_rebirth()
+		ConnectionManager.session.goto_rebirth()
 		return
 	_stop()
 	visible = false

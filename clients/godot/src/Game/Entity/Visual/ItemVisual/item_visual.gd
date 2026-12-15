@@ -52,7 +52,7 @@ func set_item_enchantments(msg: ItemEnchantmentsComponentSMSG) -> void:
 
 ## Null when anybody may pick the item up. A holder sees it glitter; everyone else sees it faded.
 func set_loot_claim(msg: LootClaimComponentSMSG) -> void:
-	var held_for_me := msg != null and msg.HolderAccountIds.has(ConnectionManager.account_id)
+	var held_for_me := msg != null and msg.HolderAccountIds.has(ConnectionManager.session.account_id)
 	_show_claim_glitter(held_for_me)
 	_fade(msg != null and not held_for_me)
 

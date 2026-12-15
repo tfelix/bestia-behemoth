@@ -55,8 +55,8 @@ func _ready() -> void:
 
 	entity_manager.owned_bestias_changed.connect(_on_owned_bestias_changed)
 	entity_manager.controlled_entity_changed.connect(_on_controlled_entity_changed)
-	ConnectionManager.bestia_activity_received.connect(_on_bestia_activity)
-	ConnectionManager.bestia_news_received.connect(_on_bestia_news)
+	ConnectionManager.on(BestiaActivitySMSG).connect(_on_bestia_activity)
+	ConnectionManager.on(BestiaNewsSMSG).connect(_on_bestia_news)
 	_rebuild()
 
 
@@ -149,8 +149,8 @@ func _rebuild() -> void:
 	var bestias := entity_manager.get_owned_bestias()
 
 	var master_name: String = tr("BESTIA_PARTY_MASTER")
-	if ConnectionManager.selected_master_info != null:
-		master_name = ConnectionManager.selected_master_info.Name
+	if ConnectionManager.session.selected_master_info != null:
+		master_name = ConnectionManager.session.selected_master_info.Name
 	_add_owned_row(entity_manager.get_owned_master_entity_id(), master_name, master_name, OwnedSlots.color_of(0))
 
 	for i in bestias.size():
@@ -297,7 +297,7 @@ func _open_rename(bestia: BestiaInfo) -> void:
 	field.select_all_on_focus = true
 	dialog.add_child(field)
 	dialog.register_text_enter(field)
-	dialog.confirmed.connect(func() -> void: ConnectionManager.rename_bestia(bestia.EntityId, field.text))
+	dialog.confirmed.connect(func() -> void: BestiaRequests.rename_bestia(bestia.EntityId, field.text))
 	dialog.visibility_changed.connect(func() -> void:
 		if not dialog.visible:
 			dialog.queue_free())
@@ -311,4 +311,4 @@ func _on_row_pressed(entity_id: int) -> void:
 	if entity_manager == null or entity_id == entity_manager.get_controlled_entity_id():
 		return
 
-	ConnectionManager.select_active_entity(entity_id)
+	PlayerRequests.select_active_entity(entity_id)

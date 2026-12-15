@@ -34,7 +34,7 @@ func _ready() -> void:
 	add_theme_stylebox_override("panel", _sheet())
 	_build()
 	minimum_size_changed.connect(_place)
-	ConnectionManager.readable_received.connect(_on_readable_received)
+	ConnectionManager.on(ReadableSMSG).connect(_on_readable_received)
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -112,10 +112,10 @@ func _build() -> void:
 
 
 func _on_follow_pressed() -> void:
-	var args = ConnectionManager.ScriptArgsCls.new()
+	var args = ScriptArgs.new()
 	args.SetText(ScriptArgKeys.ACTION, "follow")
 	args.SetInt(ScriptArgKeys.PLAN_ID, _lead_plan_id)
-	ConnectionManager.interact_entity(_source_id, args)
+	WorldRequests.interact_entity(_source_id, args)
 	hide()
 
 

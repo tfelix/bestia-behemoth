@@ -3,6 +3,7 @@ using Protocol;
 namespace BestiaBehemothClient.Bnet.Message.Postal
 {
   /// <summary>Throws a letter away.</summary>
+  [Godot.GlobalClass]
   public partial class DeleteLetterCMSG : ICMSG
   {
     public ulong LetterId { get; set; }

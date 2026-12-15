@@ -1455,7 +1455,7 @@ func update_construction(msg: ConstructionComponentSMSG) -> void:
 		visual.update_construction(msg)
 
 
-## Movement clicks are suppressed while this is true - see ConnectionManager.move_to.
+## Movement clicks are suppressed while this is true - see MovementPilot.walk_to.
 func is_casting() -> bool:
 	return _casting
 

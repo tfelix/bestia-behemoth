@@ -7,6 +7,7 @@ namespace BestiaBehemothClient.Bnet.Message.Notebook
   /// Keeps <see cref="Json"/> under <see cref="Key"/>, or under a new key when it is empty. A negative
   /// <see cref="BaseRevision"/> lets the last write win; otherwise the write lands only while the entry is still at it.
   /// </summary>
+  [Godot.GlobalClass]
   public partial class NotebookPutCMSG : ICMSG
   {
     [Export] public string Collection { get; set; } = "";

@@ -20,7 +20,7 @@ func _ready() -> void:
 	ok_button_text = tr("ATONEMENT_CONFIRM")
 	confirmed.connect(_on_confirmed)
 	bestia_list.item_selected.connect(func(_index: int) -> void: get_ok_button().disabled = false)
-	ConnectionManager.atonement_offered.connect(_on_offered)
+	ConnectionManager.on(AtonementOfferSMSG).connect(_on_offered)
 
 
 func _on_offered(message: AtonementOfferSMSG) -> void:
@@ -50,7 +50,7 @@ func _on_confirmed() -> void:
 	var selected := bestia_list.get_selected_items()
 	if selected.is_empty():
 		return
-	var args = ConnectionManager.ScriptArgsCls.new()
+	var args = ScriptArgs.new()
 	args.SetText(ScriptArgKeys.ACTION, _ATONE)
 	args.SetInt(ScriptArgKeys.PLAYER_BESTIA_ID, _bestia_ids[selected[0]])
-	ConnectionManager.interact_entity(_shrine_entity_id, args)
+	WorldRequests.interact_entity(_shrine_entity_id, args)

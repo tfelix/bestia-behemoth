@@ -20,7 +20,7 @@ static func collect(viewport: Viewport) -> Dictionary:
 
 ## The selected master's id, or 0 before one is selected.
 static func master_id() -> int:
-	var info = ConnectionManager.selected_master_info
+	var info = ConnectionManager.session.selected_master_info
 	return int(info.MasterId) if info != null else 0
 
 
@@ -96,7 +96,7 @@ static func _connection() -> Dictionary:
 		"jitterMs": ConnectionManager.latency_jitter_msec,
 		"rttMs": ConnectionManager.rtt_ms,
 		"serverTick": ConnectionManager.server_tick(),
-		"lastError": ConnectionManager.last_connection_error,
+		"lastError": ConnectionManager.session.last_connection_error,
 	}
 
 

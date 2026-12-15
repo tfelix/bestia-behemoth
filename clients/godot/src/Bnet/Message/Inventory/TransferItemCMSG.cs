@@ -2,6 +2,7 @@ using Protocol;
 
 namespace BestiaBehemothClient.Bnet.Message.Inventory
 {
+  [Godot.GlobalClass]
   public partial class TransferItemCMSG : ICMSG
   {
     /// <summary>The master or own bestia handing the item over.</summary>

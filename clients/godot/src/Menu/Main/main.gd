@@ -21,9 +21,9 @@ func _ready() -> void:
 	_version_label.text = SettingsManager.VERSION
 	_reset_buttons()
 
-	ConnectionManager.passkey_browser_opened.connect(_on_passkey_browser_opened)
-	ConnectionManager.passkey_login_failed.connect(_on_passkey_login_failed)
-	ConnectionManager.session_resume_unavailable.connect(_on_session_resume_unavailable)
+	ConnectionManager.session.passkey_browser_opened.connect(_on_passkey_browser_opened)
+	ConnectionManager.session.passkey_login_failed.connect(_on_passkey_login_failed)
+	ConnectionManager.session.session_resume_unavailable.connect(_on_session_resume_unavailable)
 
 	if "--intro" in OS.get_cmdline_user_args() and not _intro_argument_used:
 		_intro_argument_used = true
@@ -61,30 +61,30 @@ func _on_discord_button_pressed() -> void:
 func _on_login_button_pressed() -> void:
 	_set_buttons_disabled(true)
 
-	if ConnectionManager.has_stored_session():
+	if ConnectionManager.session.has_stored_session():
 		_show_status("Signing you in...")
-		ConnectionManager.resume_session()
+		ConnectionManager.session.resume_session()
 	else:
 		_show_status("Opening your browser...")
-		ConnectionManager.login_with_passkey()
+		ConnectionManager.session.login_with_passkey()
 
 
 ## A menu entry for testing the intro. It moves before sign-in once the intro is finished.
 func _on_intro_button_pressed() -> void:
 	_set_buttons_disabled(true)
-	ConnectionManager.start_intro()
+	ConnectionManager.session.start_intro()
 
 
 ## Wanted on a shared machine: the stored session is what lets anyone who sits down here start the game
 ## as this account, so there has to be a way to take it away.
 func _on_sign_out_button_pressed() -> void:
-	ConnectionManager.sign_out()
+	ConnectionManager.session.sign_out()
 	_reset_buttons()
 	Notices.info("Signed out on this computer.")
 
 
 func _on_cancel_login_button_pressed() -> void:
-	ConnectionManager.cancel_passkey_login()
+	ConnectionManager.session.cancel_passkey_login()
 
 
 ## The browser is a separate window that may well be behind the game, so say where the player has to
@@ -103,7 +103,7 @@ func _on_passkey_login_failed(reason: String) -> void:
 ## on into the browser rather than making them press the same button twice.
 func _on_session_resume_unavailable() -> void:
 	_show_status("Opening your browser...")
-	ConnectionManager.login_with_passkey()
+	ConnectionManager.session.login_with_passkey()
 
 
 func _show_status(text: String) -> void:
@@ -114,7 +114,7 @@ func _show_status(text: String) -> void:
 func _reset_buttons() -> void:
 	_set_buttons_disabled(false)
 	_cancel_login_button.visible = false
-	_sign_out_button.visible = ConnectionManager.has_stored_session()
+	_sign_out_button.visible = ConnectionManager.session.has_stored_session()
 	_status_label.visible = false
 
 

@@ -2,6 +2,7 @@ using Protocol;
 
 namespace BestiaBehemothClient.Bnet.Message.Master
 {
+  [Godot.GlobalClass]
   public partial class GetMasterCMSG : ICMSG
   {
 

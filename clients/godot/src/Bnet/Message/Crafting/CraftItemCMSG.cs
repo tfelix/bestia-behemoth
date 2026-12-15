@@ -9,6 +9,7 @@ namespace BestiaBehemothClient.Bnet.Message.Crafting
   /// The server may refuse (unknown recipe, skill too low, no station in range, materials short,
   /// already crafting) with an <c>OperationError</c>. Nothing is applied locally either way.
   /// </summary>
+  [Godot.GlobalClass]
   public partial class CraftItemCMSG : ICMSG
   {
     public ulong RecipeId { get; set; }
