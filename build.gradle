@@ -151,12 +151,36 @@ tasks.register('webClientBuild', Exec) {
 	commandLine npmExecutable, 'run', 'build'
 }
 
+// --- Website ---------------------------------------------------------------------------------------------
+//
+// website is the static bestia-game.net site, built by npm like the web client.
+
+def websiteDir = layout.projectDirectory.dir('website')
+
+tasks.register('websiteInstall', Exec) {
+	group = 'build'
+	description = 'Installs the website dependencies, exactly as package-lock.json pins them.'
+	workingDir websiteDir
+	commandLine npmExecutable, 'ci', '--no-audit', '--no-fund'
+	inputs.file(websiteDir.file('package-lock.json'))
+	outputs.dir(websiteDir.dir('node_modules'))
+}
+
+tasks.register('websiteCheck', Exec) {
+	group = 'verification'
+	description = 'Type-checks, tests and builds the website into website/build.'
+	dependsOn 'websiteInstall'
+	workingDir websiteDir
+	commandLine npmExecutable, 'run', 'verify'
+}
+
 // So `./gradlew check` covers the client too once a CI job exists to run it.
 tasks.register('check') {
 	group = 'verification'
-	description = 'Runs all checks, including the Godot client tests and the web client.'
+	description = 'Runs all checks, including the Godot client tests, the web client and the website.'
 
 	dependsOn subprojects.collect { ":${it.name}:check" }
 	dependsOn 'clientTest'
 	dependsOn 'webClientCheck'
+	dependsOn 'websiteCheck'
 }
