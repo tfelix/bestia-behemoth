@@ -25,19 +25,20 @@ namespace Bnet {
       byte[] descriptorData = global::System.Convert.FromBase64String(
           string.Concat(
             "Ci5tZXNzYWdlcy9jYXJkcy9tYXRjaC9jYXJkX21hdGNoX2VuZF9zbXNnLnBy",
-            "b3RvEgRibmV0Iu0DChBDYXJkTWF0Y2hFbmRTTVNHEhAKCG1hdGNoX2lkGAEg",
+            "b3RvEgRibmV0IokEChBDYXJkTWF0Y2hFbmRTTVNHEhAKCG1hdGNoX2lkGAEg",
             "ASgEEi0KBnJlc3VsdBgCIAEoDjIdLmJuZXQuQ2FyZE1hdGNoRW5kU01TRy5S",
             "ZXN1bHQSLQoGcmVhc29uGAMgASgOMh0uYm5ldC5DYXJkTWF0Y2hFbmRTTVNH",
             "LlJlYXNvbhIVCg1yYXRpbmdfYmVmb3JlGAQgASgNEhQKDHJhdGluZ19hZnRl",
             "chgFIAEoDRIMCgR3aW5zGAYgASgNEg4KBmxvc3NlcxgHIAEoDRINCgVkcmF3",
             "cxgIIAEoDSJmCgZSZXN1bHQSFgoSUkVTVUxUX1VOU1BFQ0lGSUVEEAASDgoK",
             "UkVTVUxUX1dPThABEg8KC1JFU1VMVF9MT1NUEAISDwoLUkVTVUxUX0RSQVcQ",
-            "AxISCg5SRVNVTFRfQUJPUlRFRBAEIqYBCgZSZWFzb24SFgoSUkVBU09OX1VO",
+            "AxISCg5SRVNVTFRfQUJPUlRFRBAEIsIBCgZSZWFzb24SFgoSUkVBU09OX1VO",
             "U1BFQ0lGSUVEEAASFQoRUkVBU09OX1BMQVlFRF9PVVQQARITCg9SRUFTT05f",
             "Q09OQ0VERUQQAhISCg5SRUFTT05fVElNRU9VVBADEhcKE1JFQVNPTl9ESVND",
             "T05ORUNURUQQBBIWChJSRUFTT05fV0FMS0VEX0FXQVkQBRITCg9SRUFTT05f",
-            "QVRUQUNLRUQQBkIuChVuZXQuYmVzdGlhLmJuZXQucHJvdG9CFUNhcmRNYXRj",
-            "aEVuZFNtc2dQcm90b2IGcHJvdG8z"));
+            "QVRUQUNLRUQQBhIaChZSRUFTT05fQ0FSRFNfTk9UX09XTkVEEAdCLgoVbmV0",
+            "LmJlc3RpYS5ibmV0LnByb3RvQhVDYXJkTWF0Y2hFbmRTbXNnUHJvdG9iBnBy",
+            "b3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
@@ -539,6 +540,10 @@ namespace Bnet {
         /// A master at the table was attacked.
         /// </summary>
         [pbr::OriginalName("REASON_ATTACKED")] Attacked = 6,
+        /// <summary>
+        /// A master no longer owned every card of the dealt deck when the match ended.
+        /// </summary>
+        [pbr::OriginalName("REASON_CARDS_NOT_OWNED")] CardsNotOwned = 7,
       }
 
     }
