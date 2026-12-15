@@ -27,14 +27,14 @@ class TwoNodes(gatewayProperties: List<String> = emptyList()) : AutoCloseable {
 
   /** Stops the node that simulates and starts it again on the database it left, as a restarted process would. */
   fun restartSim() {
-    sim.context.close()
+    sim.close()
     sim = start(SIM_NODE_ID, "spring.jpa.hibernate.ddl-auto=none", "test.scenario-data=false")
   }
 
   /** The gateway first: the node that simulates saves the world on its way out. */
   override fun close() {
-    gateway.context.close()
-    sim.context.close()
+    gateway.close()
+    sim.close()
   }
 
   companion object {

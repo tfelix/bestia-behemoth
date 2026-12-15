@@ -74,7 +74,7 @@ class HeldOnLostSimTest {
   @Test
   @Order(1)
   fun `the client keeps its connection and is told to wait`() {
-    nodes.sim.context.close()
+    nodes.sim.close()
 
     await().atMost(WAIT).until { held.isHeld(accountId) }
     assertTrue(WorldHoldSMSG(held = true) in clientSide.createdClientBuffer.getValue(accountId))
