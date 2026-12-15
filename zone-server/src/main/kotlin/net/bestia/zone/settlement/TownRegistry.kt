@@ -1,6 +1,7 @@
 package net.bestia.zone.settlement
 
 import io.github.oshai.kotlinlogging.KotlinLogging
+import net.bestia.zone.geometry.UndividedGround
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.persistence.AsyncJobExecutor
 import net.bestia.zone.place.ecs.AreaNameRegistry
@@ -23,9 +24,15 @@ class TownRegistry(
   private val asyncJobExecutor: AsyncJobExecutor,
   private val worldService: WorldService,
   private val areaNames: AreaNameRegistry,
-) {
+) : UndividedGround {
 
   private val byId = HashMap<Long, Town>()
+
+  override fun grounds(): List<UndividedGround.Ground> {
+    val metres = worldService.config.voxelSize
+
+    return byId.values.map { UndividedGround.Ground(it.sign.x * metres, it.sign.y * metres, it.size.radiusMetres) }
+  }
 
   fun all(): Collection<Town> {
     return byId.values

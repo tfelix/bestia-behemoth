@@ -1,6 +1,7 @@
 package net.bestia.zone.worldboss
 
 import net.bestia.zone.cluster.CellLoader
+import net.bestia.zone.geometry.UndividedGround
 import net.bestia.zone.geometry.CellSet
 import net.bestia.zone.persistence.Rehydration
 import net.bestia.zone.cluster.OwnedCells
@@ -47,7 +48,7 @@ class WorldBossLairService(
   private val asyncJobExecutor: AsyncJobExecutor,
   private val fates: WorldBossFates,
   private val ownedCells: OwnedCells,
-) : CellLoader {
+) : CellLoader, UndividedGround {
 
   data class Lair(
     val identity: DenIdentity,
@@ -58,6 +59,13 @@ class WorldBossLairService(
   )
 
   val lairs: List<Lair> by lazy { resolve() }
+
+  /** A fight with a boss must not cross to another node. */
+  override fun grounds(): List<UndividedGround.Ground> {
+    val metres = worldService.config.voxelSize
+
+    return lairs.map { UndividedGround.Ground(it.position.x * metres, it.position.y * metres, FIGHT_RADIUS_METRES) }
+  }
 
   private val denByLair = HashMap<Long, EntityId>()
 
@@ -160,6 +168,9 @@ class WorldBossLairService(
     private val LOG = KotlinLogging.logger { }
 
     val RESPAWN_SECONDS = 3600f..7200f
+
+    /** Room for the fight round a lair. A chosen number: no rule keeps a boss this close to its den. */
+    const val FIGHT_RADIUS_METRES = 150.0
 
     internal fun lairsOf(generated: GeneratedWorld, worldId: Long, bestiaIdOf: (String) -> Long?): List<Lair> {
       val config = generated.config
