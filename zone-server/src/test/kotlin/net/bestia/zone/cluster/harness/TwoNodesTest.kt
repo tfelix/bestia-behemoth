@@ -1,9 +1,11 @@
 package net.bestia.zone.cluster.harness
 
+import net.bestia.zone.cluster.CellOwnerStore
 import net.bestia.zone.cluster.CellTable
 import net.bestia.zone.cluster.ClusterNodeStore
 import net.bestia.zone.cluster.JobLeases
 import net.bestia.zone.cluster.OwnedCells
+import net.bestia.zone.geometry.UndividedGround
 import net.bestia.zone.cluster.WorldCells
 import net.bestia.zone.cluster.link.LinkPeer
 import net.bestia.zone.cluster.link.LinkTopic
@@ -59,6 +61,18 @@ class TwoNodesTest {
     assertEquals(nodes.sim.bean<WorldService>().config, nodes.gateway.bean<WorldService>().config)
     assertEquals(CellSet.All, nodes.sim.bean<OwnedCells>().current())
     assertEquals(CellSet.Of(emptySet()), nodes.gateway.bean<OwnedCells>().current())
+  }
+
+  @Test
+  fun `the cells under a town, a lair or a Stronghold's grounds move together`() {
+    val groupOf = nodes.sim.bean<CellOwnerStore>().all().associate { it.cell to it.moveGroup }
+    val grounds = nodes.sim.context.getBeansOfType(UndividedGround::class.java).values.flatMap { it.grounds() }
+
+    assertTrue(grounds.isNotEmpty())
+    for (ground in grounds) {
+      val groups = nodes.sim.bean<WorldCells>().touching(ground).map { groupOf.getValue(it) }.toSet()
+      assertEquals(1, groups.size, "$ground lies in the groups $groups")
+    }
   }
 
   @Test
