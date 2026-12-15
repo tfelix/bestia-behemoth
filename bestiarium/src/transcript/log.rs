@@ -82,8 +82,6 @@ struct Commitments {
 struct DeckOrder {
     root: Digest,
     size: u32,
-    /// The opponent's part of the shuffle seed: the public value, or a hash chain link.
-    opponent_value: Digest,
 }
 
 /// Everything the entries so far have established. A new entry is checked on a copy.
@@ -98,8 +96,6 @@ struct Progress {
     deck_orders: [Vec<DeckOrder>; 2],
     /// The newest known link of each master's hash chain.
     chain_links: [Digest; 2],
-    /// A link that was revealed for a reshuffle whose root is still missing.
-    fresh_link: Option<Digest>,
     state: GameState,
 }
 
@@ -113,7 +109,6 @@ impl<'a> MatchLog<'a> {
             public_values: [[0; 32]; 2],
             deck_orders: [Vec::new(), Vec::new()],
             chain_links: [[0; 32]; 2],
-            fresh_link: None,
             state: start(rules, setup.deck_sizes, setup.starts),
         };
         MatchLog {
@@ -204,13 +199,11 @@ impl Progress {
             Stage::DeckRoot => in_stage(Expected::DeckRoot),
             Stage::Close => in_stage(Expected::Close),
             Stage::Done => None,
-            Stage::Play => Some(match (self.owes_deck_root(), self.fresh_link) {
-                (None, _) => match self.state.awaiting {
-                    Awaiting::Pick(giver) => (giver, Expected::ChainLink),
-                    awaiting => (awaiting.seat(), Expected::Move),
-                },
-                (Some(owner), None) => (owner.other(), Expected::ChainLink),
-                (Some(owner), Some(_)) => (owner, Expected::DeckRoot),
+            // A pick waits for the new deck order, so the order is fixed before its link.
+            Stage::Play => Some(match (self.owes_deck_root(), self.state.awaiting) {
+                (Some(owner), _) => (owner, Expected::DeckRoot),
+                (None, Awaiting::Pick(giver)) => (giver, Expected::ChainLink),
+                (None, awaiting) => (awaiting.seat(), Expected::Move),
             }),
         }
     }
@@ -276,20 +269,13 @@ impl Progress {
                     return Err(Fault::WrongOpening);
                 }
                 self.chain_links[own] = value.0;
-                if self.owes_deck_root().is_some() {
-                    self.fresh_link = Some(value.0);
-                    return Ok(());
-                }
                 let pick = Action::Pick { value: *value };
                 return self.play(rules, seat, &pick, None);
             }
             (Expected::DeckRoot, Message::DeckRoot { root }) => {
-                let opponent_value = self.fresh_link.take();
                 let order = DeckOrder {
                     root: root.0,
                     size: self.size_of_next_order(setup, seat),
-                    opponent_value: opponent_value
-                        .unwrap_or(self.public_values[seat.other() as usize]),
                 };
                 self.deck_orders[own].push(order);
                 if self.stage == Stage::Play {
@@ -346,18 +332,14 @@ impl Progress {
         beacon: &[u8],
     ) -> bool {
         let master = self.state.master(seat);
+        let opponent_public = &self.public_values[seat.other() as usize];
         let mut contents = deck_list.to_vec();
         for (number, committed) in self.deck_orders[seat as usize].iter().enumerate() {
             if number > 0 {
                 contents = contents_after_reshuffle(master, number, &contents);
             }
-            let rebuilt = ShuffledDeck::shuffle(
-                &contents,
-                secret,
-                &committed.opponent_value,
-                beacon,
-                number as u32,
-            );
+            let rebuilt =
+                ShuffledDeck::shuffle(&contents, secret, opponent_public, beacon, number as u32);
             if rebuilt.root() != committed.root {
                 return false;
             }

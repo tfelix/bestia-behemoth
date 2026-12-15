@@ -112,17 +112,14 @@ impl<'a> Duel<'a> {
             Expected::Move => self.bot_move(seat),
             Expected::ChainLink => {
                 let link = self.masters[seat as usize].chain.reveal_next().unwrap();
-                if self.log.owes_deck_root().is_some() {
-                    self.masters[seat.other() as usize].latest_link = Some(link);
-                }
                 Message::ChainLink { value: Bytes(link) }
             }
             Expected::DeckRoot => {
                 let own_state = self.log.state().master(seat).clone();
+                let reshuffled = self.log.owes_deck_root().is_some();
                 let master = &mut self.masters[seat as usize];
-                // No link was given for the deck order from before the play.
-                if let Some(link) = master.latest_link.take() {
-                    master.deck.reshuffle(&own_state, &link);
+                if reshuffled {
+                    master.deck.reshuffle(&own_state, &master.opponent_public);
                 }
                 Message::DeckRoot {
                     root: Bytes(master.deck.root()),
@@ -158,11 +155,9 @@ impl<'a> Duel<'a> {
         }
     }
 
-    /// Plays until the opponent of a reshuffled deck owes the chain link for its new order.
+    /// Plays until the owner of a reshuffled deck owes the root of its new order.
     pub fn play_until_reshuffle(&mut self) {
-        while !(self.log.expected() == Some(Expected::ChainLink)
-            && self.log.owes_deck_root().is_some())
-        {
+        while self.log.owes_deck_root().is_none() {
             assert!(
                 self.log.state().outcome.is_none(),
                 "the match ended before a reshuffle"

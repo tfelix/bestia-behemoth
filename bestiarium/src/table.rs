@@ -19,7 +19,7 @@ use serde::Serialize;
 use std::collections::BTreeMap;
 
 const SEATS: [Seat; 2] = [Seat::First, Seat::Second];
-/// More random values than a match needs: one for each pick and each reshuffle.
+/// More random values than a match needs: one for each pick.
 const CHAIN_LENGTH: u32 = 1024;
 
 struct Side {
@@ -29,7 +29,7 @@ struct Side {
     deck_salt: Digest,
     deck_list: Vec<CardId>,
     deck: PrivateDeck,
-    /// Random values for the opponent's picks and reshuffles.
+    /// Random values for the opponent's picks.
     chain: HashChain,
 }
 
@@ -422,29 +422,29 @@ impl<'r> Table<'r> {
         Ok(())
     }
 
-    /// After a move that takes cards from the middle of a deck or reshuffles it, the opponent
-    /// gives a fresh random value. After a reshuffle the owner also commits to the new deck
-    /// order. The table holds both sides, so it happens at once.
+    /// After a reshuffle the owner commits to the new deck order. After a move that takes
+    /// cards from the middle of a deck, the opponent gives a fresh random value. The table
+    /// holds both sides, so it happens at once.
     fn give_random_values(&mut self) {
-        while self.log.expected() == Some(Expected::ChainLink) {
-            let giver = self
-                .log
-                .awaited()
-                .expect("a chain link is awaited from a master");
-            let link = self.sides[giver as usize]
-                .chain
-                .reveal_next()
-                .expect("the chain is longer than a match");
-            self.send(giver, Message::ChainLink { value: Bytes(link) });
-            if self.log.expected() != Some(Expected::DeckRoot) {
-                continue;
+        while let Some(seat) = self.log.awaited() {
+            match self.log.expected() {
+                Some(Expected::DeckRoot) => {
+                    let own_state = self.state().master(seat).clone();
+                    let opponent_public = self.sides[seat.other() as usize].public;
+                    let deck = &mut self.sides[seat as usize].deck;
+                    deck.reshuffle(&own_state, &opponent_public);
+                    let root = Bytes(deck.root());
+                    self.send(seat, Message::DeckRoot { root });
+                }
+                Some(Expected::ChainLink) => {
+                    let link = self.sides[seat as usize]
+                        .chain
+                        .reveal_next()
+                        .expect("the chain is longer than a match");
+                    self.send(seat, Message::ChainLink { value: Bytes(link) });
+                }
+                _ => break,
             }
-            let owner = giver.other();
-            let own_state = self.state().master(owner).clone();
-            let deck = &mut self.sides[owner as usize].deck;
-            deck.reshuffle(&own_state, &link);
-            let root = Bytes(deck.root());
-            self.send(owner, Message::DeckRoot { root });
         }
     }
 

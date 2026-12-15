@@ -67,10 +67,10 @@ pub struct Master {
     pub secret: Digest,
     pub public: Digest,
     pub deck: PrivateDeck,
-    /// Random values for the opponent's reshuffles.
+    /// Random values for the opponent's picks.
     pub chain: HashChain,
-    /// The opponent's link for a reshuffle that is not done yet.
-    pub latest_link: Option<Digest>,
+    /// The opponent's part of every shuffle seed. A test may change it to cheat.
+    pub opponent_public: Digest,
 }
 
 impl Master {
@@ -94,7 +94,7 @@ impl Master {
             public,
             deck,
             chain: HashChain::new([own + 20; 32], CHAIN_LENGTH),
-            latest_link: None,
+            opponent_public,
         }
     }
 

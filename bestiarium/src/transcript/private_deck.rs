@@ -31,15 +31,16 @@ impl PrivateDeck {
         self.newest().root()
     }
 
-    /// Shuffles again after the kernel recorded a reshuffle for `master`. `opponent_link` is the
-    /// hash chain link the opponent revealed for it.
-    pub fn reshuffle(&mut self, master: &MasterState, opponent_link: &Digest) {
+    /// Shuffles again after the kernel recorded a reshuffle for `master`. `opponent_public` is
+    /// the opponent's public value, as for the first order. The new order needs no fresh
+    /// randomness: every card after a reshuffle is picked from the middle of the deck.
+    pub fn reshuffle(&mut self, master: &MasterState, opponent_public: &Digest) {
         let number = self.orders.len();
         let contents = contents_after_reshuffle(master, number, self.newest().order());
         let order = ShuffledDeck::shuffle(
             &contents,
             &self.secret,
-            opponent_link,
+            opponent_public,
             &self.beacon,
             number as u32,
         );

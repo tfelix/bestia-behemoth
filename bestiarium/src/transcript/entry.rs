@@ -43,14 +43,14 @@ pub enum Message {
         deck_list: Bytes<32>,
         secret: Bytes<32>,
         public_value: Bytes<32>,
-        /// The end of the hash chain that feeds the opponent's reshuffles.
+        /// The end of the hash chain that feeds the opponent's picks.
         chain_end: Bytes<32>,
     },
     /// Opens the public value. The other master needs it for the own shuffle seed.
     RevealPublic { value: Bytes<32> },
     /// Commits to a deck order: once before the play, and again after each reshuffle.
     DeckRoot { root: Bytes<32> },
-    /// The next link of the sender's hash chain: fresh randomness for the opponent's reshuffle.
+    /// The next link of the sender's hash chain: fresh randomness for the opponent's picks.
     ChainLink { value: Bytes<32> },
     /// A card from the hand comes with the proof of its deck position.
     Move {
