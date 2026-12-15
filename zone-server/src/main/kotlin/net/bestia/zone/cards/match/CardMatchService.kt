@@ -143,6 +143,7 @@ class CardMatchService(
         return
       }
       table().open(match.id, listOf(challengerDeck, targetDeck), seed(), tableClock(), clock.millis())
+      match.dealtDecks = mapOf(CardSeat.FIRST to challengerDeck, CardSeat.SECOND to targetDeck)
       match.status = CardMatch.Status.RUNNING
       sendViews(match)
     }
@@ -231,7 +232,7 @@ class CardMatchService(
   data class Ending(val winner: CardSeat?, val rated: Boolean, val reason: CardMatchEndSMSG.Reason)
 
   /** Ends a running match. The first ending wins; later ones find the match over. */
-  fun finish(match: CardMatch, ending: Ending) {
+  fun finish(match: CardMatch, played: Ending) {
     synchronized(match) {
       if (match.status != CardMatch.Status.RUNNING) {
         return
@@ -240,6 +241,7 @@ class CardMatchService(
       table().close(match.id)
     }
     release(match)
+    val ending = withOwnershipChecked(match, played)
     match.sides.forEach { side -> world.modify(side.entityId) { id -> remove(id, CardPlaying::class) } }
 
     val winnerId = ending.winner?.let { match.sideAt(it).masterId }
@@ -253,6 +255,22 @@ class CardMatchService(
       out.sendToPlayer(side.accountId, CardMatchEndSMSG(match.id, resultOf(side, ending), ending.reason, standing))
     }
     LOG.debug { "Card match ${match.id} ended: $ending" }
+  }
+
+  /**
+   * A master who sold or gave away a card of the dealt deck during the match loses it. The cards are not locked while
+   * the match runs, so this is the only check after the start. An aborted match has no result to lose.
+   */
+  private fun withOwnershipChecked(match: CardMatch, played: Ending): Ending {
+    if (!played.rated) {
+      return played
+    }
+    val notOwning = match.sides.filterNot { decks.ownsAll(it.masterId, match.dealtDecks.getValue(it.seat)) }
+    return when (notOwning.size) {
+      0 -> played
+      1 -> forfeit(match, notOwning.single(), CardMatchEndSMSG.Reason.CARDS_NOT_OWNED)
+      else -> Ending(winner = null, rated = false, CardMatchEndSMSG.Reason.CARDS_NOT_OWNED)
+    }
   }
 
   private fun forfeit(match: CardMatch, leaver: CardMatch.Side, reason: CardMatchEndSMSG.Reason): Ending {

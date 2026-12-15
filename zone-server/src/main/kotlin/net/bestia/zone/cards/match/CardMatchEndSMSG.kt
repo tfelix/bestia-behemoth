@@ -14,7 +14,7 @@ data class CardMatchEndSMSG(
 
   enum class Result { WON, LOST, DRAW, ABORTED }
 
-  enum class Reason { PLAYED_OUT, CONCEDED, TIMEOUT, DISCONNECTED, WALKED_AWAY, ATTACKED }
+  enum class Reason { PLAYED_OUT, CONCEDED, TIMEOUT, DISCONNECTED, WALKED_AWAY, ATTACKED, CARDS_NOT_OWNED }
 
   override fun toBnetEnvelope(): EnvelopeProto.Envelope {
     val end = CardMatchEndSmsgProto.CardMatchEndSMSG.newBuilder()
