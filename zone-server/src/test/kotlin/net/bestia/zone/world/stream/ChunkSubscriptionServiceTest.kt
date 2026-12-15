@@ -190,4 +190,50 @@ class ChunkSubscriptionServiceTest {
     assertEquals(setOf(2L), subscriptions.subscribersOfColumn(4, 6))
     assertTrue(subscriptions.subscribersOfColumn(9, 9).isEmpty())
   }
+
+  @Test
+  fun `a chunk another node simulates is reported there and is no subscription here`() {
+    val elsewhere = RecordingForeignChunks(foreign = setOf(b))
+    subscriptions.leaveForeignChunksTo(elsewhere)
+    val sentHere = mutableListOf<ChunkPos>()
+    subscriptions.onChunkSent { _, chunk -> sentHere += chunk }
+
+    subscriptions.markSent(1L, a)
+    subscriptions.markSent(1L, b)
+
+    assertEquals(listOf(a), sentHere)
+    assertEquals(setOf(a, b), subscriptions.sentTo(1L))
+    assertEquals(emptySet(), subscriptions.subscribersOf(b))
+    assertEquals(listOf("watch 1 $b"), elsewhere.told)
+  }
+
+  @Test
+  fun `the other node hears when the chunk is let go, and when the account is gone`() {
+    val elsewhere = RecordingForeignChunks(foreign = setOf(a, b))
+    subscriptions.leaveForeignChunksTo(elsewhere)
+    subscriptions.markSent(1L, a)
+    subscriptions.markSent(1L, b)
+    elsewhere.told.clear()
+
+    subscriptions.unsend(1L, a)
+    subscriptions.forget(1L)
+
+    assertEquals(listOf("unwatch 1 $a", "unwatch 1 $b"), elsewhere.told)
+  }
+
+  private class RecordingForeignChunks(private val foreign: Set<ChunkPos>) : ForeignChunks {
+    val told = mutableListOf<String>()
+
+    override fun isForeign(chunk: ChunkPos): Boolean {
+      return chunk in foreign
+    }
+
+    override fun watch(accountId: Long, chunk: ChunkPos) {
+      told += "watch $accountId $chunk"
+    }
+
+    override fun unwatch(accountId: Long, chunk: ChunkPos) {
+      told += "unwatch $accountId $chunk"
+    }
+  }
 }

@@ -65,6 +65,11 @@ class ChunkSubscriptionService(
   /** Last chunk each player's anchor entity occupied, so a tick can tell whether anything moved. */
   private val anchors = HashMap<Long, ChunkPos>()
 
+  private var foreignChunks: ForeignChunks? = null
+
+  /** What each account holds of [foreignChunks]: in [sent], and in no index here. */
+  private val watchedElsewhere = HashMap<Long, MutableSet<ChunkPos>>()
+
   private val firstSubscriber = ArrayList<(ChunkPos) -> Unit>()
   private val lastSubscriber = ArrayList<(ChunkPos) -> Unit>()
   private val chunkSent = ArrayList<(Long, ChunkPos) -> Unit>()
@@ -126,6 +131,14 @@ class ChunkSubscriptionService(
    */
   fun onChunkUnsent(listener: (accountId: Long, chunk: ChunkPos) -> Unit) {
     chunkUnsent.add(listener)
+  }
+
+  /**
+   * From now on a chunk of [foreign] is no subscription here: no listener hears of it and nobody is its
+   * subscriber. [foreign] is told instead.
+   */
+  fun leaveForeignChunksTo(foreign: ForeignChunks) {
+    foreignChunks = foreign
   }
 
   val trackedAccounts get() = announced.size
@@ -199,6 +212,12 @@ class ChunkSubscriptionService(
   fun markSent(accountId: Long, chunk: ChunkPos) {
     sent.getOrPut(accountId) { HashSet() }.add(chunk)
 
+    val foreign = foreignChunks
+    if (foreign != null && foreign.isForeign(chunk)) {
+      if (watchedElsewhere.getOrPut(accountId) { HashSet() }.add(chunk)) foreign.watch(accountId, chunk)
+      return
+    }
+
     val holders = subscribers.getOrPut(chunk) { HashSet() }
     val wasUnheld = holders.isEmpty()
     holders.add(accountId)
@@ -223,6 +242,11 @@ class ChunkSubscriptionService(
 
   private fun unsend(accountId: Long, chunk: ChunkPos, notify: Boolean) {
     val wasSent = sent[accountId]?.remove(chunk) == true
+
+    if (watchedElsewhere[accountId]?.remove(chunk) == true) {
+      foreignChunks?.unwatch(accountId, chunk)
+      return
+    }
 
     // Guarded on `wasSent` rather than mirroring the `subscribers` bookkeeping below, because unsending a
     // chunk an account never held must not decrement a count it never incremented - `forget` and a `reset`
@@ -258,6 +282,7 @@ class ChunkSubscriptionService(
 
     announced.remove(accountId)
     sent.remove(accountId)
+    watchedElsewhere.remove(accountId)
     anchors.remove(accountId)
 
     LOG.debug { "Forgot chunk subscriptions for account $accountId" }
