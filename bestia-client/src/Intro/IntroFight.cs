@@ -21,8 +21,8 @@ namespace BestiaBehemothClient.Intro
   }
 
   /// <summary>
-  /// The fight at the stone circle, which the player always loses: rift crawlers pour out of the four small rifts and
-  /// nibble, the Herald cannot be harmed and strikes harder with every blow, and if the master still stands after
+  /// The fight at the stone circle, which the player always loses: rift crawlers pour out of the four small rifts, the
+  /// Herald cannot be harmed, every blow of theirs lands hard, and if the master still stands after
   /// <see cref="FinishingBlowSeconds"/>, his last blow fells them.
   /// </summary>
   public sealed class IntroFight
@@ -34,22 +34,21 @@ namespace BestiaBehemothClient.Intro
 
     public const uint CrawlerLevel = 4;
     public const uint CrawlerHealth = 30;
-    public const uint CrawlerDamage = 1;
-    public const double CrawlerSwingSeconds = 2.5;
+    public const double CrawlerSwingSeconds = 4.0;
+
+    /// <summary>A blow of a crawler's or the Herald's lands anywhere in this range, about 15.</summary>
+    public const uint LeastBlow = 10;
+    public const uint HardestBlow = 20;
     public const float CrawlerSpeed = 3.0f;
 
-    /// <summary>Two come out at once; another follows this often, up to <see cref="MostCrawlers"/>.</summary>
-    public const int FirstCrawlers = 2;
-    public const double CrawlerWaveSeconds = 10.0;
+    /// <summary>One comes out at once; another follows this often, up to <see cref="MostCrawlers"/>.</summary>
+    public const int FirstCrawlers = 1;
+    public const double CrawlerWaveSeconds = 12.0;
     public const int MostCrawlers = 6;
 
     public const float HeraldSpeed = 2.0f;
-    public const double HeraldJoinsAfterSeconds = 25.0;
-    public const double HeraldSwingSeconds = 4.0;
-    public const uint HeraldFirstBlow = 3;
-
-    /// <summary>Each of his blows strikes this much harder than the one before.</summary>
-    private const double HeraldBlowGrowth = 1.0;
+    public const double HeraldJoinsAfterSeconds = 12.0;
+    public const double HeraldSwingSeconds = 5.0;
 
     public const double FinishingBlowSeconds = 85.0;
 
@@ -67,11 +66,11 @@ namespace BestiaBehemothClient.Intro
       public double UntilSwing;
       public double UntilChase;
       public bool Immune;
-      public int Blows;
     }
 
     private readonly IIntroFightWorld _world;
     private readonly IntroMap _map;
+    private readonly Random _random;
     private readonly List<Fighter> _foes = new();
     private readonly Fighter _herald;
 
@@ -85,10 +84,12 @@ namespace BestiaBehemothClient.Intro
 
     public bool IsOver { get; private set; }
 
-    public IntroFight(IIntroFightWorld world, IntroMap map)
+    /// <param name="random">Picks how hard each blow lands; tests pass a seeded one.</param>
+    public IntroFight(IIntroFightWorld world, IntroMap map, Random random = null)
     {
       _world = world;
       _map = map;
+      _random = random ?? new Random();
       _herald = new Fighter
       {
         Id = IntroHerald.EntityId,
@@ -220,9 +221,7 @@ namespace BestiaBehemothClient.Intro
       }
 
       foe.UntilSwing = foe.SwingSeconds;
-      var damage = foe.Immune ? HeraldFirstBlow + (uint)(foe.Blows * HeraldBlowGrowth) : CrawlerDamage;
-      foe.Blows++;
-      Hurt(foe, damage);
+      Hurt(foe, (uint)_random.Next((int)LeastBlow, (int)HardestBlow + 1));
     }
 
     private void Hurt(Fighter foe, uint damage)
