@@ -145,6 +145,9 @@ signal bestia_storage_received(message: BestiaStorageSMSG)
 signal card_album_received(message: CardAlbumSMSG)
 ## The master's card decks and owned cards: on request and after every save or delete.
 signal card_decks_received(message: CardDecksSMSG)
+## The own view of a running card match, after every move of either master.
+signal card_match_view_received(message: CardMatchViewSMSG)
+signal card_match_ended(message: CardMatchEndSMSG)
 signal inn_received(message: InnSMSG)
 ## Emitted whenever the server re-syncs the pending logout countdown (seconds until despawn).
 signal logout_countdown_received(remaining_seconds: float)
@@ -303,6 +306,7 @@ var TakeCardsFromAlbumCMSG = load("res://Bnet/Message/Cards/TakeCardsFromAlbumCM
 var GetCardDecksCMSG = load("res://Bnet/Message/Cards/GetCardDecksCMSG.cs")
 var SaveCardDeckCMSG = load("res://Bnet/Message/Cards/SaveCardDeckCMSG.cs")
 var DeleteCardDeckCMSG = load("res://Bnet/Message/Cards/DeleteCardDeckCMSG.cs")
+var CardMatchActionCMSG = load("res://Bnet/Message/Cards/Match/CardMatchActionCMSG.cs")
 var SetInnSavePointCMSG = load("res://Bnet/Message/Inn/SetInnSavePointCMSG.cs")
 var TendBestiasCMSG = load("res://Bnet/Message/Inn/TendBestiasCMSG.cs")
 var CreateGuildCMSG = load("res://Bnet/Message/Guild/CreateGuildCMSG.cs")
@@ -1762,6 +1766,20 @@ func delete_card_deck(deck_id: int) -> void:
 	_socket.SendMessage(msg)
 
 
+## A blank move of [param kind] in a card match, for the caller to fill in and pass to [method send_card_action].
+func card_action(match_id: int, kind: String) -> Object:
+	var action = CardMatchActionCMSG.new()
+	action.MatchId = match_id
+	action.Kind = kind
+	return action
+
+
+## Answered with a CardMatchViewSMSG.
+func send_card_action(action: Object) -> void:
+	assert(is_ready_to_send())
+	_socket.SendMessage(action)
+
+
 ## Brings a stored bestia into a free active slot, next to the master.
 func summon_stored_bestia(player_bestia_id: int) -> void:
 	assert(is_ready_to_send())
@@ -2312,6 +2330,10 @@ func _on_bnet_socket_message_received(message: Object) -> void:
 		card_album_received.emit(message)
 	elif message is CardDecksSMSG:
 		card_decks_received.emit(message)
+	elif message is CardMatchViewSMSG:
+		card_match_view_received.emit(message)
+	elif message is CardMatchEndSMSG:
+		card_match_ended.emit(message)
 	elif message is InnSMSG:
 		inn_received.emit(message)
 	elif message is MapSMSG:
