@@ -63,6 +63,25 @@ namespace BestiaBehemothClient.Tests.Intro
     }
 
     [Fact]
+    public void The_master_is_rooted_while_the_Herald_speaks_and_freed_when_the_fight_begins()
+    {
+      WalkTo(PastTheRing, seconds: 12);
+
+      var rooted = _driver.ComponentsOf(IntroMaster.EntityId).ToList();
+      var debuff = rooted.Last(c => c.Effects != null).Effects.Effects.Single();
+      Assert.Equal((LocalZone.ImmobilizedEffectId, true), (debuff.EffectId, debuff.Debuff));
+      Assert.Equal(0f, rooted.Last(c => c.Speed != null).Speed.Speed);
+
+      _driver.Run(IntroStory.RiftToHeraldSeconds + IntroStory.HeraldToSpeechSeconds + 0.2);
+      Answer(IntroHerald.WhoAreYouTopic);
+      Answer(IntroHerald.WhereIsDoertheTopic);
+
+      var freed = _driver.ComponentsOf(IntroMaster.EntityId).ToList();
+      Assert.Empty(freed.Last(c => c.Effects != null).Effects.Effects);
+      Assert.Equal(IntroMaster.Speed, freed.Last(c => c.Speed != null).Speed.Speed);
+    }
+
+    [Fact]
     public void The_Herald_steps_out_speaks_and_the_question_for_Doerthe_begins_the_fight()
     {
       WalkTo(PastTheRing, seconds: 12);

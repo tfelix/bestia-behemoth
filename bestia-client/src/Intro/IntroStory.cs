@@ -47,6 +47,9 @@ namespace BestiaBehemothClient.Intro
     /// <summary>The master stops and stays where they stand.</summary>
     void HoldMaster();
 
+    /// <summary>The master is held where they stand under the immobilized debuff, until the fight begins.</summary>
+    void RootMaster();
+
     void OpenRifts();
 
     void SummonHerald();
@@ -403,7 +406,7 @@ namespace BestiaBehemothClient.Intro
     private void ReachTheCircle()
     {
       _atTheCircle = true;
-      _stage.HoldMaster();
+      _stage.RootMaster();
       _stage.Cue(Cues.Quake);
       _stage.Cue(Cues.RiftOpens);
       _stage.OpenRifts();
