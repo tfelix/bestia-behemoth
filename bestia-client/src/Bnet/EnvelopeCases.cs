@@ -25,10 +25,8 @@ namespace BestiaBehemothClient.Bnet.Message
     public static readonly IReadOnlyCollection<Envelope.MessageOneofCase> NotUsedYet =
       new HashSet<Envelope.MessageOneofCase>
       {
-        // The card board and the challenge flow read them.
+        // The challenge flow reads it.
         Envelope.MessageOneofCase.CardMatchChallenge,
-        Envelope.MessageOneofCase.CardMatchView,
-        Envelope.MessageOneofCase.CardMatchEnd,
       };
 
     public static IEnumerable<Envelope.MessageOneofCase> SentByServer()
