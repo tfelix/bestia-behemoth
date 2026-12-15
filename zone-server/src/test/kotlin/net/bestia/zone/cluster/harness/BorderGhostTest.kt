@@ -1,10 +1,13 @@
 package net.bestia.zone.cluster.harness
 
+import net.bestia.worldgen.core.ChunkPos
+import net.bestia.zone.aoi.EntityAOIService
 import net.bestia.zone.battle.ecs.status.Health
 import net.bestia.zone.cluster.harness.PlayerAtTheBorder.Companion.WAIT
 import net.bestia.zone.ecs.core.Ghost
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.util.EntityId
+import net.bestia.zone.world.stream.ChunkEntityVisibility
 import org.awaitility.Awaitility.await
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.BeforeAll
@@ -15,6 +18,7 @@ import org.junit.jupiter.api.TestMethodOrder
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 /** A bestia of one node stands at the border: the other node holds a copy of it and does not simulate that copy. */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -24,12 +28,15 @@ class BorderGhostTest {
   private lateinit var world: SplitWorld
   private lateinit var player: PlayerAtTheBorder
   private var blob: EntityId = 0L
+  private lateinit var blobChunk: ChunkPos
 
   @BeforeAll
   fun start() {
     world = SplitWorld()
     player = PlayerAtTheBorder(world)
-    blob = player.spawnBlobAcrossTheBorder().first
+    val (spawned, chunk) = player.spawnBlobAcrossTheBorder()
+    blob = spawned
+    blobChunk = chunk
   }
 
   @AfterAll
@@ -58,6 +65,21 @@ class BorderGhostTest {
 
   @Test
   @Order(3)
+  fun `the ghost can be found near its place, and only its owner shows it to a player who watches the chunk`() {
+    player.standAtTheBorder()
+    player.askFor(setOf(blobChunk))
+    await().atMost(WAIT).until { player.isShown(blob) }
+
+    val at = inTheWest { get(blob, Position::class)!!.toVec3L() }
+    val near = inTheWest { world.west.bean<EntityAOIService>().queryEntitiesInCube(at, size = 4) }
+    val shownByTheWest = inTheWest { world.west.bean<ChunkEntityVisibility>().residentsOf(blobChunk) }
+
+    assertTrue(blob in near)
+    assertFalse(blob in shownByTheWest, "the west node must not hold the ghost among what it shows to clients")
+  }
+
+  @Test
+  @Order(4)
   fun `what happens to the bestia shows on its ghost`() {
     world.onTick(world.east) { get(blob, Health::class)!!.current = 1 }
 
@@ -65,7 +87,7 @@ class BorderGhostTest {
   }
 
   @Test
-  @Order(4)
+  @Order(5)
   fun `the ghost goes when the bestia dies`() {
     world.onTick(world.east) { destroy(blob) }
 
@@ -73,7 +95,7 @@ class BorderGhostTest {
   }
 
   @Test
-  @Order(5)
+  @Order(6)
   fun `the ghosts of a node that is gone go with it`() {
     val another = player.spawnBlobAcrossTheBorder().first
     await().atMost(WAIT).until { inTheWest { isGhost(another) } }
