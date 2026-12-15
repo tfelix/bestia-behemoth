@@ -21,6 +21,7 @@ class BootLoadRulesTest {
     "boot/BlueprintPointsBootRunner.kt" to "it derives a table from the recipes",
     "boot/CardBootRunner.kt" to "a card's origin goes with the card, to whichever node holds it",
     "boot/CatalogueWarmUpBootRunner.kt" to "it fills this node's content caches",
+    "boot/CellClaimBootRunner.kt" to "it settles which cells are this node's",
     "boot/ContentValidationBootRunner.kt" to "it checks the content this node imported",
     "boot/DialogImporterBootRunner.kt" to "content import",
     "boot/EquipmentScriptBinderBootRunner.kt" to "it binds scripts to this node's item catalogue",

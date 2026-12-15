@@ -19,6 +19,7 @@ class NodeHeartbeat(
   private val peers: LinkPeerWatch,
   private val config: ClusterConfig,
   private val fence: NodeFence,
+  private val cells: CellTable,
 ) : SmartLifecycle {
 
   private var timer: ScheduledExecutorService? = null
@@ -50,6 +51,11 @@ class NodeHeartbeat(
       LOG.warn(e) { "Could not renew this node's leases" }
     }
     lookForPeers()
+    try {
+      cells.refresh()
+    } catch (e: Exception) {
+      LOG.warn(e) { "Could not read which node owns which cell" }
+    }
   }
 
   private fun lookForPeers() {
