@@ -1,0 +1,15 @@
+syntax = "proto3";
+
+package protocol;
+
+option java_package = "net.bestia.protocol";
+option java_outer_classname = "CollectParcelCmsgProto";
+
+// Takes a parcel's goods into the bag, as many as fit. Answered by ParcelsSMSG or an OperationError.
+message CollectParcelCMSG {
+  uint64 postmaster_entity_id = 1;
+  uint64 parcel_id = 2;
+
+  // The ParcelGoods.slot_id lines to take. Empty takes all.
+  repeated uint64 slot_ids = 3;
+}

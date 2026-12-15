@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package protocol;
+
+option java_package = "net.bestia.protocol";
+option java_outer_classname = "EntityProto";
+
+
+message RemoveEntity {
+  fixed64 entity_id = 1;
+}

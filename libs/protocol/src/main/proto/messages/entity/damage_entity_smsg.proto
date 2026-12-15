@@ -1,0 +1,36 @@
+syntax = "proto3";
+
+package protocol;
+
+option java_package = "net.bestia.protocol";
+option java_outer_classname = "DamageEntitySMSGProto";
+
+enum DamageType {
+  MISS = 0;
+  NORMAL = 1;
+  CRIT = 2;
+  DODGE = 3;
+  HEAL = 4;
+  // A shield caught the blow; nothing landed.
+  BLOCK = 5;
+}
+
+/**
+ * Sends the active selected entity to the server.
+ */
+message DamageEntitySMSG {
+  uint64 entity_id = 1;
+  uint64 source_entity_id = 2;
+  int32  attack_id = 3;
+  uint32 damage = 4;
+  /**
+   * Divisions of the damage if a skill triggered multiple hits.
+   */
+  uint32 div = 5;
+  uint32 skill_level = 6;
+  DamageType type = 7;
+  /**
+   * The ammo item a shot spent, so the client can draw it flying from the source; 0 for anything not shot.
+   */
+  uint32 projectile_item_id = 8;
+}

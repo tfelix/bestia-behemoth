@@ -1,6 +1,6 @@
 ---
 name: architecture
-description: Explains the bestia-behemoth server architecture — protobuf message contracts (bnet-messages), the Envelope wire format, Netty socket handling, message dispatch/handlers, the ECS (entity/component/system) game loop with parallel "wave" scheduling, the login-server↔zone-server JWT handoff, and the AI module. Read this BEFORE investigating "how does message X travel from client to server", "where does system Y live", "how do I add a new message type", or any other cross-cutting networking/ECS question — it gives file:line pointers so the answer doesn't have to be re-derived from scratch. Triggers on: protobuf, .proto, Envelope, CMSG, SMSG, Netty, socket server, zone-server, login-server, ECS, ecs/core, entity component system, message handler, JWT auth, bnet-messages, ChannelRegistry, World tick, gen-protobuf.
+description: Explains the bestia-behemoth server architecture — protobuf message contracts (libs/protocol), the Envelope wire format, Netty socket handling, message dispatch/handlers, the ECS (entity/component/system) game loop with parallel "wave" scheduling, the login-server↔zone-server JWT handoff, and the AI module. Read this BEFORE investigating "how does message X travel from client to server", "where does system Y live", "how do I add a new message type", or any other cross-cutting networking/ECS question — it gives file:line pointers so the answer doesn't have to be re-derived from scratch. Triggers on: protobuf, .proto, Envelope, CMSG, SMSG, Netty, socket server, zone-server, login-server, ECS, ecs/core, entity component system, message handler, JWT auth, libs/protocol, ChannelRegistry, World tick, gen-protobuf.
 ---
 
 # bestia-behemoth server architecture
@@ -18,21 +18,22 @@ architecture questions, this file and the source are more authoritative than the
 
 | Module | Role |
 |---|---|
-| `bestia-client` | Godot game client (C#) |
-| `bnet-messages` | protobuf message contracts — the wire format shared by client & server |
-| `login-server` | Spring Boot REST auth service, issues JWTs |
-| `shared` | small Kotlin types shared by both servers: `Role`/`Authority` (`shared/src/main/kotlin/net/bestia/account/`). **Not** shared DB entities — each server defines its own JPA `Account` |
-| `zone-server` | Spring Boot game server: Netty TCP socket, message dispatch, ECS game loop, AI |
-| `bus` | the Valkey bus between zone and api-server: contract (`net.bestia.bus.contract`), framing, Lettuce transport. Not a Spring app |
-| `api-server` | Spring Boot REST (JSON) + WebSocket for the web client; asks the zone over the bus, never reads its DB |
-| `web-client` | SvelteKit PWA (npm, root Gradle tasks `webClientCheck`/`webClientBuild`), not a Gradle subproject |
+| `clients/godot` | Godot game client (C#) |
+| `libs/protocol` (`:protocol`) | protobuf message contracts — the wire format shared by client & server |
+| `servers/login-server` | Spring Boot REST auth service, issues JWTs |
+| `libs/shared` | small Kotlin types shared by both servers: `Role`/`Authority` (`libs/shared/src/main/kotlin/net/bestia/account/`). **Not** shared DB entities — each server defines its own JPA `Account` |
+| `servers/zone-server` | Spring Boot game server: Netty TCP socket, message dispatch, ECS game loop, AI |
+| `libs/bus` | the Valkey bus between zone and api-server: contract (`net.bestia.bus.contract`), framing, Lettuce transport. Not a Spring app |
+| `servers/api-server` | Spring Boot REST (JSON) + WebSocket for the web client; asks the zone over the bus, never reads its DB |
+| `clients/web` | SvelteKit PWA (npm, root Gradle tasks `webClientCheck`/`webClientBuild`), not a Gradle subproject |
 
 Gradle multi-module build (`settings.gradle`); each server is its own Spring Boot app
-with its own `application.yml`.
+with its own `application.yml`. Folders are grouped (`servers/`, `libs/`, `clients/`), project names stay flat
+(`:zone-server`, `:protocol`), mapped in `settings.gradle`.
 
-## Message contracts: bnet-messages
+## Message contracts: libs/protocol
 
-`bnet-messages/src/main/proto/` is the single source of truth for the wire protocol:
+`libs/protocol/src/main/proto/` is the single source of truth for the wire protocol:
 
 - `envelope.proto` defines one `Envelope` message with a big `oneof`, importing every
   leaf message. Field numbers are grouped into manually-maintained ranges per domain
@@ -51,11 +52,11 @@ with its own `application.yml`.
   `Ping`/`Pong`).
 
 **Codegen is two separate pipelines that both must run after editing a `.proto`:**
-- Kotlin (zone-server, login-server): automatic via the Gradle `com.google.protobuf`
-  plugin — regenerated on build into `bnet-messages/build/generated/source/proto/...`.
-- C# (bestia-client): **manual** — see the [gen-protobuf](../gen-protobuf/SKILL.md) skill.
-  Run `bnet-messages/gen-protobuf.sh` on Linux/macOS, `bnet-messages/gen-protobuf.bat` on
-  Windows; both clear `bestia-client/src/Bnet/Proto/` and compile every `.proto` with the
+- Kotlin (package `net.bestia.protocol`): automatic via the Gradle `com.google.protobuf`
+  plugin — regenerated on build into `libs/protocol/build/generated/source/proto/...`.
+- C# (clients/godot, namespace `Protocol`): **manual** — see the [gen-protobuf](../gen-protobuf/SKILL.md) skill.
+  Run `libs/protocol/gen-protobuf.sh` on Linux/macOS, `libs/protocol/gen-protobuf.bat` on
+  Windows; both clear `clients/godot/src/Protocol/` and compile every `.proto` with the
   `protoc` vendored next to them. The generated C# is committed to the repo — always
   regenerate and commit it together with the `.proto` change.
 
@@ -63,9 +64,9 @@ with its own `application.yml`.
 
 zone-server owns a raw TCP socket (not WebSocket) via Netty, listening on
 `socket.ip-address`/`socket.port` (`127.0.0.1:8090` in dev,
-`zone-server/src/main/resources/application.yml`).
+`servers/zone-server/src/main/resources/application.yml`).
 
-Pipeline, built in `zone-server/src/main/kotlin/net/bestia/zone/socket/SocketServer.kt`
+Pipeline, built in `servers/zone-server/src/main/kotlin/net/bestia/zone/socket/SocketServer.kt`
 (one `ClientMessageHandler` instance per connection):
 
 ```
@@ -122,11 +123,11 @@ two session maps — there is no single unified `Session` object.
 ## Adding a new message type end-to-end
 
 Every step below, worked through once already for a real feature: `ActivateSkillCMSG`
-/ `ActivateSkillHandler` (`zone-server/.../casting/net/`), added for
+/ `ActivateSkillHandler` (`servers/zone-server/.../casting/net/`), added for
 player-triggered skill activation, plus an SMSG example such as `DamageEntitySMSG`.
 Use those files as a template instead of re-deriving the shape from scratch.
 
-1. **Proto**: new file under `bnet-messages/src/main/proto/messages/<domain>/`
+1. **Proto**: new file under `libs/protocol/src/main/proto/messages/<domain>/`
    (`*_cmsg.proto` / `*_smsg.proto`), then wire it into `envelope.proto`: an `import`
    line plus a field in the `oneof` inside the correct numbered range (see above).
    Field numbers per range are hand-assigned sequentially — take the highest existing
@@ -157,7 +158,7 @@ Use those files as a template instead of re-deriving the shape from scratch.
    entity state, not one-off events). A state message is an `EntitySMSG` that implements
    `writeTo(update)` and gets a field in `ComponentDelta`, not in `Envelope`.
 5. **C# client wrappers**: outgoing message is an `ICMSG` subclass under
-   `bestia-client/src/Bnet/Message/<Domain>/XyzCMSG.cs` (template:
+   `clients/godot/src/Bnet/Message/<Domain>/XyzCMSG.cs` (template:
    `Message/Entity/AttackEntityCMSG.cs`) implementing `ToEnvelope()`. Incoming message
    is an `EntitySMSG`/`ISMSG` subclass (template: `Message/Entity/DamageEntitySMSG.cs`)
    with a static `FromProto(...)`, plus one entry in `Bnet/Message/EnvelopeDecoder.cs`.
@@ -168,8 +169,8 @@ Use those files as a template instead of re-deriving the shape from scratch.
    instantiates and sends the CMSG (see `send_attack_entity`/`get_skills`); incoming
    `EntitySMSG` subclasses are already caught generically by the `entity_received`
    signal in `_on_bnet_socket_message_received` — no per-message branch needed there.
-6. **Regenerate + build**: run `bnet-messages/gen-protobuf.sh` (Linux/macOS) or
-   `bnet-messages/gen-protobuf.bat` (Windows) to regenerate the C# proto classes and commit
+6. **Regenerate + build**: run `libs/protocol/gen-protobuf.sh` (Linux/macOS) or
+   `libs/protocol/gen-protobuf.bat` (Windows) to regenerate the C# proto classes and commit
    them with the `.proto` change. Either works from any working directory — every path,
    including the compiler itself, is anchored to the script's own location. The Kotlin side
    regenerates automatically on the next Gradle build, no manual step.
@@ -186,7 +187,7 @@ order and the reasons are in bestia-docs, `server/architecture.md`, section "Cod
 
 ## zone-server ECS (game loop)
 
-The hand-rolled ECS (no external ECS library) is the kernel in `zone-server/.../ecs/core/`; components
+The hand-rolled ECS (no external ECS library) is the kernel in `servers/zone-server/.../ecs/core/`; components
 and systems live in each slice's `ecs` package:
 
 - **`ecs/core/`** — the engine itself. Gameplay code sees the `World` interface (`ecs/core/World.kt`:
@@ -244,7 +245,7 @@ is the Prometheus client's own JDK HTTP server over the actuator-built `Promethe
 `AsyncJobExecutor`, `AccountInbox`); `zone/metrics/` binds them to Micrometer when scraped, so
 `ecs/core` never imports Micrometer and the tick never pays for a meter. Tags stay bounded: never an
 account or entity id. A dev Prometheus + Grafana (compose profile `observability`, dashboards in
-`observability/`) draws these together with login-server's and api-service's; `.claude/skills/observability/SKILL.md`
+`deploy/observability/`) draws these together with login-server's and api-service's; `.claude/skills/observability/SKILL.md`
 says how to start it and query it.
 
 ## AI module
@@ -339,7 +340,7 @@ ore leaves the world's finite supply exactly once. `OreHandOut` pays it like any
 
 login-server is a plain Spring Boot REST service (`spring-boot-starter-web`, no
 sockets) — authentication only, it never touches the game world. Key packages under
-`login-server/src/main/kotlin/net/bestia/login/`: `account/loginmethod`
+`servers/login-server/src/main/kotlin/net/bestia/login/`: `account/loginmethod`
 (`WebAuthnCredential`, with an OWNER or GUEST role), `account/security` (the account security page and its event
 log), `webauthn` (passkeys), `gamelogin` (browser-mediated login sessions), `recovery` (one recovery code; a recovery
 waits `account.recovery-wait` in `PendingRecoveryService` before it replaces the other passkeys), `jwt`, `admin` (GM
@@ -350,7 +351,7 @@ created with — `USER` in `application.yml`, raised to `SUPER_GM` by
 `application-dev.yml`, which is how a dev host gets a GM account. `LoginDeploymentGuard` refuses that, the dev
 secret and relaxed WebAuthn origins outside the `dev` and `test` profiles.
 
-Storage is MariaDB (`login-server/compose.yaml`, port 3307) with Flyway owning the
+Storage is MariaDB (`servers/login-server/compose.yaml`, port 3307) with Flyway owning the
 schema (`src/main/resources/db/migration/`) and `ddl-auto: validate` checking it. This
 is the only module with migrations.
 The socket's `Authentication` message also carries `protocol_version`. `ClientMessageHandler`
@@ -363,7 +364,7 @@ an older client would read wrongly.**
 `audience("zone")`, `claim("role", role.name)`. The client sends that token as the
 socket's `Authentication` message payload; zone-server independently re-validates it
 in `LoginTokenValidator.validateLoginToken`
-(`zone-server/src/main/kotlin/net/bestia/zone/account/authentication/LoginTokenValidator.kt`), checking
+(`servers/zone-server/src/main/kotlin/net/bestia/zone/account/authentication/LoginTokenValidator.kt`), checking
 issuer/audience against a **shared secret string** configured separately in each
 server (`jwt.secret` in login-server, `zone.jwt-auth-secret-key` in zone-server). The shipped
 `application.yml`s carry no value; the public placeholder `"your-secret-key-here-change-in-production"` lives in
@@ -402,12 +403,12 @@ A GM action comes from the web client: `POST /v1/web-client/gm/accounts/{id}/ban
 hands it to `GmActionService`, which re-reads the actor on every call, needs the action's `Authority`, needs the actor
 to outrank the target (`Role.outranks`), and writes a `gm_action` row. A new GM action is a new `Authority`, a new
 `LoginCommand` and a new endpoint in `GmController`; if it acts inside the game, also a contract in
-`bus/.../contract/` that the zone reads, as `KickOrder` is.
+`libs/bus/.../contract/` that the zone reads, as `KickOrder` is.
 
 Passkeys / WebAuthn are the only login method, and they never touch the game client. The client calls
 `POST /api/v1/auth/game/start` with a loopback `redirect_uri` and a PKCE challenge,
 opens the returned URL with `OS.ShellOpen`, and waits on a `TcpListener` bound to
-`127.0.0.1:0` (`bestia-client/src/Auth/`). The system browser runs the ceremony
+`127.0.0.1:0` (`clients/godot/src/Auth/`). The system browser runs the ceremony
 against `/api/v1/webauthn/**`, `POST /api/v1/auth/session/complete` mints a 60-second
 single-use code, and the game trades it at `POST /api/v1/auth/game/exchange` for the
 zone JWT. WebAuthn itself is entirely the browser's problem — there is no native
@@ -442,16 +443,16 @@ master respawns the missing ones from their `player_bestia` rows
 
 Design and reasons: bestia-docs `server/api-server.md`. Where things are:
 
-- **Valkey is the zone's.** `zone-server/compose.yaml` runs it with `zone-server/valkey/users.acl` (users `zone`,
+- **Valkey is the zone's.** `servers/zone-server/compose.yaml` runs it with `servers/zone-server/valkey/users.acl` (users `zone`,
   `api`, `login`); `ValkeyAclTest` proves each user can do its part. Keys and channels are all in
-  `bus/.../BusKeys.kt`. Streams are written by `ValkeyStreamAppender` and read by `ValkeyStreamReader` (tail,
+  `libs/bus/.../BusKeys.kt`. Streams are written by `ValkeyStreamAppender` and read by `ValkeyStreamReader` (tail,
   replay, consumer group); `ValkeyEventPublisher` puts a non-blocking outbox in front of the appender for the tick.
   The zone's bus beans are in `zone/bus/` (`BusConfiguration`, or `NoBusConfiguration` under `bus.enabled: false`).
 - **Request/reply.** api-server `ZoneClient` → `ValkeyNodeBus.ask` (directory lookup, `zone:{node}:requests`,
   reply on `api:{instance}:replies`, 5 s timeout) → zone `BusRequestServer` (starts on `ApplicationReadyEvent`) →
   `ValkeyRequestServer` (virtual threads, 64 in flight, idempotency keys) → `WebClientRequestDispatcher` →
   `webclient/query/*`. Every query checks ownership through `OwnedMasters`. Bus answers map to HTTP in
-  `api-server/.../rest/ZoneReplies.kt`.
+  `servers/api-server/.../rest/ZoneReplies.kt`.
 - **GM actions.** api-server `ValkeyLoginBus.send` → `login:commands` → login `ValkeyLoginCommandServer` (subscribes
   in the background, one login server claims each command) → reply on `login:replies:{instance}`. The login server
   owns accounts, so it checks the GM and carries out kicks and bans.
@@ -482,7 +483,7 @@ Design and reasons: bestia-docs `server/api-server.md`. Where things are:
 The two servers no longer agree here, and the difference matters:
 
 - **zone-server: MariaDB, `ddl-auto: update`** (`jdbc:mariadb://localhost:3306/bestia_zone`).
-  `./gradlew :zone-server:bootRun` starts the container from `zone-server/compose.yaml` via
+  `./gradlew :zone-server:bootRun` starts the container from `servers/zone-server/compose.yaml` via
   spring-boot-docker-compose. Because the schema is *updated* rather than recreated, **game data
   survives a restart**: adding a column to a JPA entity is applied automatically, but existing rows
   keep their old values, so a new field needs a default that reads sensibly for rows written before
@@ -491,6 +492,6 @@ The two servers no longer agree here, and the difference matters:
   as described above.
 
 The zone has no Flyway yet. ORM is Spring Data JPA/Hibernate. Each server defines its own
-`Account` JPA entity independently (`login-server/.../account/Account.kt` vs
-`zone-server/.../account/persistence/Account.kt`), linked only by convention (`loginAccountId: Long`), not a
+`Account` JPA entity independently (`servers/login-server/.../account/Account.kt` vs
+`servers/zone-server/.../account/persistence/Account.kt`), linked only by convention (`loginAccountId: Long`), not a
 shared entity class.

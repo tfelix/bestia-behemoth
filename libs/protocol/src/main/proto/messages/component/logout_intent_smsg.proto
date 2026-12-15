@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package protocol;
+
+option java_package = "net.bestia.protocol";
+option java_outer_classname = "LogoutIntentSmsgProto";
+
+// Owner-only sync of a pending logout countdown living on the master entity. Re-sent periodically
+// (every few seconds) so the client countdown stays corrected against clock drift; the client
+// interpolates locally between updates. Removal of the underlying component re-sends this same
+// message with removed = true (= logout cancelled).
+message LogoutIntentSMSG {
+  reserved 1; // entity_id, now on EntityUpdate
+  float remaining_seconds = 2;
+  bool removed = 3;
+}

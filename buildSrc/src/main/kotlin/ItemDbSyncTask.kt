@@ -15,8 +15,8 @@ import org.gradle.api.tasks.TaskAction
 import java.io.File
 
 /**
- * Cross-checks (and optionally fixes) the server item catalog (`zone-server/src/main/resources/items.yml`)
- * against the Godot client's Item DB (the `.tres` files under `bestia-client/src/Game/Item/DB/`),
+ * Cross-checks (and optionally fixes) the server item catalog (`servers/zone-server/src/main/resources/items.yml`)
+ * against the Godot client's Item DB (the `.tres` files under `clients/godot/src/Game/Item/DB/`),
  * the exact check/sync split [SkillDbSyncTask] uses for skills.
  *
  * `item_id`, `type`, `weight`, `level`, `min_level`, `equip_slot`, `armor_type`, `attack_range`, `name_key` and
@@ -34,7 +34,7 @@ import java.io.File
  * `description_key = "JELLY_DESC"`. This keeps the localization keys stable across id
  * renumbering and readable in `items.csv`.
  *
- * `description_key` points into `bestia-client/src/Localization/items.csv`, a Godot CSV translation
+ * `description_key` points into `clients/godot/src/Localization/items.csv`, a Godot CSV translation
  * source. Whenever `items.yml` declares a `description`, that text is synced into the CSV's `en`
  * column - the *only* column this task ever writes. Name rows (`<IDENTIFIER>`) get a placeholder
  * when missing and are then hand-authored, since the server has no display name for an item.
@@ -188,7 +188,7 @@ abstract class ItemDbSyncTask : DefaultTask() {
           }
           logger.lifecycle("ItemDbSync: created stub ${newFile.name} - fill in icon/item_visual, translate $nameKey/$descriptionKey in items.csv")
         } else {
-          problems += "item id=$id (${expected.identifier}) has no matching bestia-client/.../Item/DB/*.tres file"
+          problems += "item id=$id (${expected.identifier}) has no matching clients/godot/.../Item/DB/*.tres file"
         }
         continue
       }

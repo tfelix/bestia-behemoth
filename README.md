@@ -61,14 +61,18 @@ A monorepo with everything the game needs, from server to client to world genera
 
 | Part | What it is |
 |---|---|
-| [`zone-server`](zone-server) | The game world: Netty socket, ECS game loop, owns the Valkey bus |
-| [`login-server`](login-server) | Accounts, authentication and the handoff to a zone |
-| [`api-server`](api-server) | JSON API for the web client; serves the map to the client |
-| [`bus`](bus), [`shared`](shared) | Inter-server communication and code shared by the servers |
-| [`bnet-messages`](bnet-messages) | The protobuf wire protocol between client and servers |
-| [`worldgen`](worldgen) | Procedural world generator |
-| [`bestia-client`](bestia-client) | The game client, built with Godot (.NET) |
-| [`web-client`](web-client) | Installable web app (SvelteKit) to look in on your characters |
+| [`servers/zone-server`](servers/zone-server) | The game world: Netty socket, ECS game loop, owns the Valkey bus |
+| [`servers/login-server`](servers/login-server) | Accounts, authentication and the handoff to a zone |
+| [`servers/api-server`](servers/api-server) | JSON API for the web client; serves the map to the client |
+| [`libs/protocol`](libs/protocol) | The protobuf wire protocol between client and servers |
+| [`libs/bus`](libs/bus), [`libs/shared`](libs/shared) | Inter-server communication and code shared by the servers |
+| [`libs/worldgen`](libs/worldgen) | Procedural world generator |
+| [`clients/godot`](clients/godot) | The game client, built with Godot (.NET) |
+| [`clients/web`](clients/web) | Installable web app (SvelteKit) to look in on your characters |
+| [`website`](website) | The public website and blog |
+| [`bestiarium`](bestiarium) | Rules engine of the Bestiarium card game (Rust) |
+| [`deploy`](deploy) | Dockerfile, Compose files and the Prometheus/Grafana setup |
+| [`tools`](tools) | Load test and asset scripts |
 
 **Built with:** Kotlin, Spring Boot, Netty, Protocol Buffers, Valkey, MariaDB, Godot (C#), SvelteKit.
 
@@ -101,12 +105,12 @@ bug-reports:
 Then build the client once and open it in Godot:
 
 ```bash
-dotnet build "bestia-client/src/Bestia Behemoth Client.csproj"
+dotnet build "clients/godot/src/Bestia Behemoth Client.csproj"
 ```
 
-Open `bestia-client/src/project.godot` in the editor. Setup details are in the
-[client README](bestia-client/README.md), the web app is described in the
-[web client README](web-client/README.md), and tests are covered in [CONTRIBUTING.md](CONTRIBUTING.md).
+Open `clients/godot/src/project.godot` in the editor. Setup details are in the
+[client README](clients/godot/README.md), the web app is described in the
+[web client README](clients/web/README.md), and tests are covered in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## 📚 Documentation
 

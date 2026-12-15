@@ -10,7 +10,7 @@ import numpy as np
 from PIL import Image
 
 SIZE = 512
-OUT = "bestia-client/src/Game/World/Shader/Slots/12_corrupted_{}.png"
+OUT = "clients/godot/src/Game/World/Shader/Slots/12_corrupted_{}.png"
 
 
 def periodic_noise(rng, falloff):

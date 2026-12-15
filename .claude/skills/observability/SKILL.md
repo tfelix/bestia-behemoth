@@ -11,10 +11,10 @@ Nothing here is for a deployment yet: Grafana lets anyone on the machine in as a
 ## Start it
 
 ```bash
-docker compose -f zone-server/compose.yaml --profile observability up -d prometheus grafana
+docker compose -f servers/zone-server/compose.yaml --profile observability up -d prometheus grafana
 ```
 
-They sit in a compose *profile* so that `bootRun`'s start-and-stop of `zone-server/compose.yaml` leaves them alone and
+They sit in a compose *profile* so that `bootRun`'s start-and-stop of `servers/zone-server/compose.yaml` leaves them alone and
 they survive a zone restart. `docker compose ... down` without `--profile observability` does not stop them either.
 The compose project is named after the folder (`zone-server`), so a worktree and the main checkout share containers and
 volumes: starting the stack from one re-mounts the config of that checkout.
@@ -66,7 +66,7 @@ Every series also carries `application` and `shard` (zone) from `management.metr
 
 ## Where the zone's meters come from
 
-`zone-server/.../metrics/`: `ZoneMeters` (queues and counts, read when scraped), `TickMetrics` (the tick's own timers),
+`servers/zone-server/.../metrics/`: `ZoneMeters` (queues and counts, read when scraped), `TickMetrics` (the tick's own timers),
 `SystemMeters` (per-system cost, bound on `ApplicationStartedEvent`), plus `socket/SocketTraffic`. The convention: the
 owning class keeps a plain counter or `@Volatile` field, a `MeterBinder` reads it at scrape time, and the tick pays for no
 meter. Anything the tick thread owns (the ECS, `HashMap`s in systems) is never read from the scrape thread: publish a
@@ -74,7 +74,7 @@ volatile snapshot from the tick instead. Tags are bounded enums only, never acco
 
 ## Dashboards
 
-`observability/grafana/dashboards/*.json`, provisioned into the folder "Bestia" (`allowUiUpdates: false`: the files
+`deploy/observability/grafana/dashboards/*.json`, provisioned into the folder "Bestia" (`allowUiUpdates: false`: the files
 are the source of truth, Grafana re-reads them within ~10 s, a UI edit cannot be saved back). Overview and JVM & Process
 cover every service; the rest are per service. `DashboardMetricsTest` (zone-server) fails when a dashboard queries a
 `zone_*` series the booted zone does not export; the other modules check their own prefix.

@@ -4,3 +4,5 @@
 *.jar binary
 # The engine hashes the rules file byte for byte and its tests compare text files, so no CRLF on any machine.
 /bestiarium/** text=auto eol=lf
+# The engine's catalog test writes this file and compares it byte for byte.
+/clients/godot/src/Game/Cards/first_hunt_cards.json text eol=lf

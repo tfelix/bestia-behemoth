@@ -7,12 +7,12 @@ description: How a generated world is versioned, how zone-server decides at boot
 
 Two halves that are easy to confuse:
 
-- **The version numbers** are computed in `worldgen/` and are pure functions of code + tunables.
+- **The version numbers** are computed in `libs/worldgen/` and are pure functions of code + tunables.
   They answer "would this build generate the same world?"
-- **The policy** — what to do when the answer is no — lives entirely in `zone-server/`, in
+- **The policy** — what to do when the answer is no — lives entirely in `servers/zone-server/`, in
   `WorldService` and `WorldGenConfig.onMismatch`. `worldgen` has no opinion about it.
 
-**In development you mostly do not need any of this**: `zone-server/src/main/resources/application.yml`
+**In development you mostly do not need any of this**: `servers/zone-server/src/main/resources/application.yml`
 ships `worldgen.on-mismatch: REGENERATE`, so any version move already blows the world away and rebuilds
 it on the next boot, with no action from you. The rest of this file is for when that is *not* enough,
 or when it fires and you did not expect it to.
@@ -121,12 +121,12 @@ one (`worldgen.seed` in `application.yml`), and it is compared only when explici
 
 ### 3. Wipe the database
 
-The datasource is MariaDB in a compose volume (`zone-server/compose.yaml`), started automatically by
+The datasource is MariaDB in a compose volume (`servers/zone-server/compose.yaml`), started automatically by
 `spring-boot-docker-compose`, so it **persists across restarts** — this is no longer the free action it
 was under in-memory H2.
 
 ```sh
-docker compose -f zone-server/compose.yaml down -v   # -v drops the zone-mariadb-data volume
+docker compose -f servers/zone-server/compose.yaml down -v   # -v drops the zone-mariadb-data volume
 ```
 
 This also destroys accounts, masters, items and parties, not just the world. For world-only, delete the
@@ -177,7 +177,7 @@ old answer until the table is cleared. If you change a constant that decides per
 either bump the version of the stage that reads it or clear the table by hand.
 
 **Client-side there is one number, not three.** `ChunkEngine.VERSION` (`voxel/ChunkEngine.kt:50`, mirrored
-in `bestia-client/src/Game/World/ChunkEngine.cs`) is the wire/decode contract. It is a *different*
+in `clients/godot/src/Game/World/ChunkEngine.cs`) is the wire/decode contract. It is a *different*
 question from `ChunkMaterializer.VERSION`, which is terrain-generation compatibility; both are currently
 1 and they will diverge the moment either moves without the other.
 

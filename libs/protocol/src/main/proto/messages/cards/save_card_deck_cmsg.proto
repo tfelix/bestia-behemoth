@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package protocol;
+
+import "messages/cards/card_copies.proto";
+
+option java_package = "net.bestia.protocol";
+option java_outer_classname = "SaveCardDeckCmsgProto";
+
+// Saves a deck of the master, answered with a CardDecksSMSG. A deck may be a draft that cannot be played yet.
+message SaveCardDeckCMSG {
+  // 0 makes a new deck.
+  uint64 deck_id = 1;
+  string name = 2;
+  repeated CardCopies cards = 3;
+}

@@ -2,7 +2,7 @@
 
     blender -b --factory-startup --python tools/client/build_tree_stumps.py
 
-Writes Stump_<Tree>.gltf and .bin next to each tree in bestia-client/src/Game/Terrain/Trees/, plus
+Writes Stump_<Tree>.gltf and .bin next to each tree in clients/godot/src/Game/Terrain/Trees/, plus
 Stump_EndGrain.png, the cut face all stumps share. A stump keeps its tree's model space, so the client scales
 it with the tree's natural height and it matches the trunk that stood there.
 """
@@ -17,7 +17,7 @@ import numpy as np
 from mathutils import Vector
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-TREES = REPO_ROOT / "bestia-client" / "src" / "Game" / "Terrain" / "Trees"
+TREES = REPO_ROOT / "clients" / "godot" / "src" / "Game" / "Terrain" / "Trees"
 END_GRAIN = "Stump_EndGrain.png"
 
 # Model-space cut height per tree, in metres. Low enough to stay under the lowest branch, high enough to keep

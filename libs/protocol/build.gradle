@@ -1,0 +1,16 @@
+plugins {
+    id 'com.google.protobuf' version '0.9.4'
+    id 'org.jetbrains.kotlin.jvm'
+}
+
+description = 'bestia-protocol'
+
+dependencies {
+  api 'com.google.protobuf:protobuf-java:4.36.1'
+}
+
+protobuf {
+	protoc {
+		artifact = "com.google.protobuf:protoc:4.36.1"
+	}
+}

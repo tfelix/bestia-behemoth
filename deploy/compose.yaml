@@ -118,7 +118,7 @@ services:
       - caddy-data:/data
     depends_on: [login, api]
 
-  # The users and what each may touch match zone-server/valkey/users.acl; only the passwords come from .env.
+  # The users and what each may touch match servers/zone-server/valkey/users.acl; only the passwords come from .env.
   # Written at start from the environment, so the passwords never show up in the process arguments.
   valkey:
     image: valkey/valkey:8.1

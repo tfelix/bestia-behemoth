@@ -11,10 +11,10 @@
       "package-name": "bestia-behemoth",
       "extra-files": [
         "deploy/compose.yaml",
-        "bestia-client/src/Settings/settings_manager.gd",
-        { "type": "json", "path": "web-client/package.json", "jsonpath": "$.version" },
-        { "type": "json", "path": "web-client/package-lock.json", "jsonpath": "$.version" },
-        { "type": "json", "path": "web-client/package-lock.json", "jsonpath": "$.packages[''].version" }
+        "clients/godot/src/Settings/settings_manager.gd",
+        { "type": "json", "path": "clients/web/package.json", "jsonpath": "$.version" },
+        { "type": "json", "path": "clients/web/package-lock.json", "jsonpath": "$.version" },
+        { "type": "json", "path": "clients/web/package-lock.json", "jsonpath": "$.packages[''].version" }
       ]
     }
   }

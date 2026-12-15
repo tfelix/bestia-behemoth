@@ -44,7 +44,7 @@ implemented. A comment nobody can verify is worse than no comment - it is truste
 If you cannot write a short, checkable comment, the code is the problem. Reach for the code when:
 
 - **The comment warns about the name.** `is_moving()` in
-  [entity.gd](../../../bestia-client/src/Game/Entity/entity.gd) needs a doc block saying it is
+  [entity.gd](../../../clients/godot/src/Game/Entity/entity.gd) needs a doc block saying it is
   prediction state and not a way to detect arrival - because the name promises truth. A name like
   `is_walking_predicted_path()` needs no warning.
 - **The comment defines a term the code never names.** If "tile step", "logical position" or
@@ -67,6 +67,6 @@ Verify mechanically, because it is easy to delete a line of code along with the 
    note in memory).
 4. Report the before/after comment line and word counts, so the size of the cut is visible.
 
-A worked example is `bestia-client/src/Game/Entity/entity.gd`: 244 comment lines / 3036 words down
+A worked example is `clients/godot/src/Game/Entity/entity.gd`: 244 comment lines / 3036 words down
 to 86 / 1133, with the wire-protocol facts, the logical-vs-drawn position rule and the ground-offset
 reasoning kept, and the protocol history, the rejected alternatives and the per-field repetition cut.

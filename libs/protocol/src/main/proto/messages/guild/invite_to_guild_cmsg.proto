@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+package protocol;
+
+option java_package = "net.bestia.protocol";
+option java_outer_classname = "InviteToGuildCmsgProto";
+
+// A member whose rank may invite asks another player, by master name, to join. The invited player is asked
+// with a GuildInvitationSMSG, the inviter is told with OperationSuccess GUILD_INVITATION_SENT.
+message InviteToGuildCMSG {
+  string master_name = 1;
+}

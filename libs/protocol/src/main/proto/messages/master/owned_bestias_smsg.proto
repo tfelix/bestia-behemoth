@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package protocol;
+
+import "messages/master/bestia_info.proto";
+
+option java_package = "net.bestia.protocol";
+option java_outer_classname = "OwnedBestiasSmsgProto";
+
+/**
+ * Every bestia the selected master owns that is in the world, sent whenever that set changes. The whole list
+ * rather than a delta, so a client that missed one is correct again on the next.
+ */
+message OwnedBestiasSMSG {
+  // Ordered by when the master took each bestia in, so a client can key a slot's look on its index.
+  repeated BestiaInfo bestias = 1;
+  // How many bestia this master may own, filled or not.
+  uint32 bestia_slot_count = 2;
+}

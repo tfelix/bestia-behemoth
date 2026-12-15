@@ -1,0 +1,65 @@
+syntax = "proto3";
+package protocol;
+
+option java_package = "net.bestia.protocol";
+option java_outer_classname = "SenseMarksSmsgProto";
+
+// What a sensing skill found: Resource Sense points at ore, herbs, timber and game, Echo Sounding at hollows, Magic
+// Sense at mana at work. The client shows the marks for visible_seconds and then forgets them; nothing is kept on
+// the map.
+message SenseMarksSMSG {
+  repeated SenseMark marks = 1;
+  uint32 visible_seconds = 2;
+}
+
+message SenseMark {
+  SenseKind kind = 1;
+  // Where the skill says the thing is, in map metres (east, north). Resource Sense's spot is only as exact as its
+  // accuracy; Echo Sounding's is exact.
+  double east_metres = 2;
+  double north_metres = 3;
+  // An English name for what was found: "iron", "frost herbs", "taiga". Empty for game, which names its species
+  // by ref_id, the bestia id.
+  string label = 4;
+  int64 ref_id = 5;
+  // A hollow's depth below the surface and its size, in metres. Zero unless Echo Sounding is high enough to tell.
+  float depth_metres = 6;
+  float size_metres = 7;
+  // True when the sense only tells that something is near, not where: Magic Sense Lv1. The position is then not shown.
+  bool vague = 8;
+}
+
+enum SenseKind {
+  SENSE_ORE = 0;
+  SENSE_HERBS = 1;
+  SENSE_TIMBER = 2;
+  SENSE_GAME = 3;
+  SENSE_HOLLOW = 4;
+  SENSE_MANA = 5;
+  // A Spell Binding of the receiver that just fired. The label names it and who set it off.
+  SENSE_BINDING_FIRED = 6;
+  // The receiver just walked onto an Empyrite Seed and discovered it. The label is its name; the spot is exact.
+  SENSE_EMPYRITE_SEED_FOUND = 7;
+  // An awake Empyrite Seed, sensed by Official Guild Approval. The label is its name once the receiver discovered
+  // it, else empty; ref_id is its rank.
+  SENSE_EMPYRITE_SEED = 8;
+  // An Augury reading of a place region: the label is its name, ref_id how restless it is (0 calm, 1 uneasy,
+  // 2 ominous) or 3 for "a neighbouring region is worse", which has no name. The caster's own region is vague.
+  SENSE_OMEN = 9;
+  // A world event Observation feels from an outpost. size_metres says how far it may be shown: 0 the direction only,
+  // 1 near, 2 far, 3 the distance (the spot is then 500 m exact). label is its kind (mana, beasts, earth, sky,
+  // people) or, at the highest level, the world_events.yml id. ref_id is how far along it is (1 stirring,
+  // 2 gathering, 3 breaking; 0 not told) and depth_metres the hours until it moves on (0 not told).
+  SENSE_EVENT = 10;
+  // A seal stone, shown by the Chaos rank skill Scent the Wound. The spot is exact.
+  SENSE_SEAL_STONE = 11;
+  // A rift knot that has not opened yet, shown by Scent the Wound. The spot is exact.
+  SENSE_RIFT_KNOT = 12;
+  // The Circle's Measure: the mana where the caster stands. ref_id is its density in percent, label its tier
+  // (mana_tier name, like UNEASY).
+  SENSE_MANA_MEASURE = 13;
+  // A member of the receiver's Order calls a rally to this spot. The label is the member's name.
+  SENSE_RALLY = 14;
+  // An open rift, shown by Eternity's Vigil. ref_id is how often Chaos kindled it.
+  SENSE_OPEN_RIFT = 15;
+}
