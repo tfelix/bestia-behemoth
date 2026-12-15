@@ -417,9 +417,9 @@ var _intentional_disconnect: bool = false
 # may send this account to another node now.
 const _MAX_RECONNECT_ATTEMPTS := 5
 const _RECONNECT_WAIT_SEC := 2.0
-# The zone's own request to come in anew, after a hold.
-const _RECONNECT_REASON := "RECONNECT"
 var _reconnecting: bool = false
+# True from the master select until the socket closes; [member selected_master_info] outlives both.
+var _master_entered_world: bool = false
 var _reconnect_attempts: int = 0
 
 const _REBIRTH_SCENE := "res://Menu/Rebirth/Rebirth.tscn"
@@ -632,10 +632,10 @@ func goto_rebirth() -> void:
 	SceneManager.goto_scene(_REBIRTH_SCENE)
 
 
-## True for a socket that dropped in the world without the zone naming a reason, or with its request to
-## reconnect. Any other reason (a kick, a second login, an old client) is the zone's decision.
+## True for a socket that dropped in the world without the zone naming a reason. A named reason (a kick, a
+## second login, an old client) is the zone's decision and is not argued with.
 func _should_reconnect(was_in_world: bool) -> bool:
-	if _socket.LastDisconnectReason not in ["", _RECONNECT_REASON] or selected_master_info == null:
+	if _socket.LastDisconnectReason != "" or selected_master_info == null:
 		return false
 	return (was_in_world or _reconnecting) and has_stored_session()
 
@@ -2117,6 +2117,7 @@ func select_bestia_master(master_info: MasterInfo) -> void:
 func _enter_world(master_info: MasterInfo, scene_path: String) -> void:
 	assert(is_ready_to_send())
 	selected_master_info = master_info
+	_master_entered_world = true
 	var msg = SelectMasterCMSG.new()
 	msg.MasterId = master_info.MasterId
 	_socket.SendMessage(msg)
@@ -2149,10 +2150,12 @@ func _on_bnet_socket_message_received(message: Object) -> void:
 	elif message is Pong:
 		_on_pong()
 	elif message is WorldHoldSMSG:
-		# The zone node that plays this master is away. The socket stays; the hold ends with a message or with a
-		# disconnect that says to reconnect.
+		# The zone node that plays this master is away. The socket stays.
 		if message.Held:
 			SceneManager.show_loading("The world stands still. Waiting for the server...")
+		elif _master_entered_world and not _in_intro:
+			# The node is back and kept no session: the same master enters its world anew, on this socket.
+			_enter_world(selected_master_info, _GAME_SCENE)
 		else:
 			SceneManager.hide_loading()
 	elif message is MasterSMSG:
@@ -2398,6 +2401,7 @@ func _on_bnet_socket_connection_status_changed(status: int) -> void:
 	if status == 0:
 		# connection was closed, perform cleanup and inform the user.
 		var was_in_world := _connection_state == ConnectionState.CONNECTED_AUTHED and not _in_intro
+		_master_entered_world = false
 		_connection_state = ConnectionState.DISCONNECTED
 		_in_intro = false
 		_ping_timer.stop()
