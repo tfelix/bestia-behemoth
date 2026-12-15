@@ -227,6 +227,7 @@
       } else {
         signedIn('You are signed in', null);
         showOwnerRecoveryNotice(result.recovery_pending_until);
+        await offerPasskeyOnThisDevice(assertion);
       }
     } catch (e) {
       handleCeremonyError(e, 'Sign-in failed. Please try again.');
@@ -329,6 +330,30 @@
 
     if (recoveryCode) {
       showKit(recoveryCode);
+    }
+  }
+
+  /**
+   * A sign-in with a phone or a security key leaves this device without a passkey, so every later
+   * sign-in here needs that other device again. That makes a passkey on this device the better
+   * offer than the generic "second passkey" one. Skipped where this device cannot hold a passkey,
+   * such as Firefox on Linux: there the offer would only lead back to the phone.
+   */
+  async function offerPasskeyOnThisDevice(assertion) {
+    if (assertion.authenticatorAttachment !== 'cross-platform') {
+      return;
+    }
+
+    const deviceCanHoldPasskey = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()
+      .catch(function () {
+        return false;
+      });
+
+    if (deviceCanHoldPasskey) {
+      document.getElementById('add-credential-button').textContent = 'Add a passkey on this device';
+      document.getElementById('done-hint').textContent =
+        'You signed in with your phone or a security key. With a passkey on this device, ' +
+        'you will not need the other device next time.';
     }
   }
 
