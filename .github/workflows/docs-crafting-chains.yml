@@ -43,7 +43,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: tfelix/bestia-docs
-          ref: master
+          ref: main
           path: docs
           token: ${{ secrets.DOCS_REPO_TOKEN }}
 
@@ -70,7 +70,7 @@ jobs:
 
           # A push updates an open PR by itself. Open one only when none is open.
           if [ -z "$(gh pr list --head "$DOCS_BRANCH" --state open --json number --jq '.[].number')" ]; then
-            gh pr create --draft --base master --head "$DOCS_BRANCH" \
+            gh pr create --draft --base main --head "$DOCS_BRANCH" \
               --title "docs: Regenerate the crafting chains page from current recipes" \
               --body "Unedited output of \`./gradlew craftGraph\`, opened by the Docs crafting chains workflow in bestia-behemoth. The recipe data changed on main."
           fi
