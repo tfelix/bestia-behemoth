@@ -1,0 +1,31 @@
+syntax = "proto3";
+
+package protocol;
+
+option java_package = "net.bestia.protocol";
+option java_outer_classname = "VisualComponentProto";
+
+/**
+ * Which catalogue the client resolves `id` in. One message for every kind of visual, so a new one -
+ * a spell effect, a placed structure - costs a catalogue entry on the client and no wire change.
+ */
+enum VisualKind {
+  BESTIA = 0;
+  ITEM = 1;
+  EFFECT = 2;
+
+  // `id` is a `StaticEntityKind` ordinal - the same value a client already dispatches a prop mesh on.
+  STRUCTURE = 3;
+}
+
+/**
+ * What an entity looks like: a kind plus an id into the matching client catalogue, and nothing else.
+ *
+ * MasterVisualComponentSMSG stays a message of its own because a master's appearance is a set of
+ * parameters (hair colour and the like) rather than a single catalogue id.
+ */
+message VisualComponent {
+  reserved 1; // entity_id, now on EntityUpdate
+  VisualKind kind = 2;
+  uint64 id = 3;
+}

@@ -1,7 +1,7 @@
 # Bestia Website
 
 The public site at bestia-game.net: the landing page and the blog. It is a SvelteKit app with the same tools as
-`web-client/`. Every page is rendered at build time and ships without JavaScript. The site loads nothing from
+`clients/web/`. Every page is rendered at build time and ships without JavaScript. The site loads nothing from
 other servers and sets no cookies, so keep fonts and images in the repository (fonts come from `@fontsource`).
 
 It needs Node 22+.

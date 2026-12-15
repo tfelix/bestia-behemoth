@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package protocol;
+
+option java_package = "net.bestia.protocol";
+option java_outer_classname = "EquipItemCMSGProto";
+
+/**
+ * Asks the server to wear a held item in a slot. The server decides whether that is allowed and,
+ * when it is not, re-sends the authoritative EquipmentComponentSMSG plus an OperationError.
+ */
+message EquipItemCMSG {
+  reserved 1, 2; // item_id and unique_id, replaced by player_item_id
+
+  // The held item to wear, as InventoryItem.player_item_id names it.
+  uint64 player_item_id = 4;
+  // EquipmentSlot ordinal.
+  uint32 slot = 3;
+}

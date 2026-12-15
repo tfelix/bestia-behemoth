@@ -1,0 +1,42 @@
+syntax = "proto3";
+
+package protocol;
+
+option java_package = "net.bestia.protocol";
+option java_outer_classname = "CardMatchEndSmsgProto";
+
+// A card match is over. Sent to both masters.
+message CardMatchEndSMSG {
+  uint64 match_id = 1;
+  Result result = 2;
+  Reason reason = 3;
+  // The master's rating and record after the match. An aborted match changes neither.
+  uint32 rating_before = 4;
+  uint32 rating_after = 5;
+  uint32 wins = 6;
+  uint32 losses = 7;
+  uint32 draws = 8;
+
+  enum Result {
+    RESULT_UNSPECIFIED = 0;
+    RESULT_WON = 1;
+    RESULT_LOST = 2;
+    RESULT_DRAW = 3;
+    // Ended without a result: no rating changes.
+    RESULT_ABORTED = 4;
+  }
+
+  enum Reason {
+    REASON_UNSPECIFIED = 0;
+    // The rules ended the match.
+    REASON_PLAYED_OUT = 1;
+    REASON_CONCEDED = 2;
+    REASON_TIMEOUT = 3;
+    REASON_DISCONNECTED = 4;
+    REASON_WALKED_AWAY = 5;
+    // A master at the table was attacked.
+    REASON_ATTACKED = 6;
+    // A master no longer owned every card of the dealt deck when the match ended.
+    REASON_CARDS_NOT_OWNED = 7;
+  }
+}

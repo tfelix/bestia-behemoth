@@ -42,7 +42,7 @@ Every candidate and raw API reply is kept in `assets-raw/pixellab/` (not committ
 1. Open the Godot editor once. It creates the `.png.import` files.
 2. Set the import options for the new PNGs (see "Icons" in `.claude/skills/skill-system/SKILL.md`).
 3. Commit the PNGs, `.import` files and `.tres` files. Run `./gradlew checkItemDb checkSkillDb`.
-4. Decide if `bestia-client/ASSETS.md` needs a credit line for generated art.
+4. Decide if `clients/godot/ASSETS.md` needs a credit line for generated art.
 
 ### Settings
 
@@ -66,13 +66,13 @@ female base body in underwear) from the free
 blender -b --factory-startup --python tools/client/build_master_parts.py -- ~/Downloads/KayKit_Adventurers_2.0_FREE
 ```
 
-It writes `bestia-client/src/Game/Master/Parts/master_parts.glb`. Open the Godot editor once (or run
+It writes `clients/godot/src/Game/Master/Parts/master_parts.glb`. Open the Godot editor once (or run
 `godot --headless --import`) so it re-imports the file. New faces and hairstyles go at the end of
 `FACE_SOURCES` and `HAIR_SOURCES`, so stored masters keep theirs.
 
 ## client/build_tree_stumps.py
 
-Cuts each tree model in `bestia-client/src/Game/Terrain/Trees/` down to the stump a removed tree leaves
+Cuts each tree model in `clients/godot/src/Game/Terrain/Trees/` down to the stump a removed tree leaves
 behind. Runs inside Blender and needs no download:
 
 ```bash

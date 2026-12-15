@@ -28,7 +28,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
       # The zone deals card matches with this module, and its tests must not skip them.
       - run: rustup toolchain install stable --profile minimal --target wasm32-unknown-unknown
-      - run: ./bestiarium/table/build.sh
+      - run: ./bestiarium/crates/table/build.sh
       # bus, login and api tests start Valkey and MariaDB with Testcontainers on the runner's Docker.
       - run: ./gradlew :zone-server:test :login-server:test :api-server:test :bus:test
 
@@ -52,14 +52,14 @@ jobs:
     timeout-minutes: 15
     defaults:
       run:
-        working-directory: web-client
+        working-directory: clients/web
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
-          node-version-file: web-client/.nvmrc
+          node-version-file: clients/web/.nvmrc
           cache: npm
-          cache-dependency-path: web-client/package-lock.json
+          cache-dependency-path: clients/web/package-lock.json
       - run: npm ci
       - run: npm run check
       - run: npm test
@@ -76,8 +76,8 @@ jobs:
         working-directory: bestiarium
       - run: cargo clippy --workspace --all-targets -- --deny warnings
         working-directory: bestiarium
-      - run: ./bestiarium/referee/build.sh
-      - run: ./bestiarium/table/build.sh
+      - run: ./bestiarium/crates/referee/build.sh
+      - run: ./bestiarium/crates/table/build.sh
       - uses: actions/setup-java@v5
         with:
           distribution: temurin

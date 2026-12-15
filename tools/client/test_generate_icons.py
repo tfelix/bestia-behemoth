@@ -108,7 +108,7 @@ class ClientTreeCase(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
-        src = self.root / "bestia-client" / "src"
+        src = self.root / "clients" / "godot" / "src"
         self.item_db = src / "Game" / "Item" / "DB"
         self.skill_db = src / "Game" / "Attack" / "DB"
         for folder in (self.item_db, self.skill_db, src / "Localization"):

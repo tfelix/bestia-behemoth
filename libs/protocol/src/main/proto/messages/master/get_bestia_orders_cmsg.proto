@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package protocol;
+
+option java_package = "net.bestia.protocol";
+option java_outer_classname = "GetBestiaOrdersCmsgProto";
+
+/** Asks for the orders of one of the player's own bestias, answered with BestiaAiConfigSMSG. */
+message GetBestiaOrdersCMSG {
+  uint64 player_bestia_id = 1;
+}

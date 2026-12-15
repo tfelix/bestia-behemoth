@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+package protocol;
+
+option java_package = "net.bestia.protocol";
+option java_outer_classname = "SendParcelCmsgProto";
+
+import "messages/postal/parcel.proto";
+
+// Sends the items as one parcel. Answered by ParcelSentSMSG or an OperationError.
+message SendParcelCMSG {
+  uint64 postmaster_entity_id = 1;
+  string recipient_name = 2;
+  repeated ParcelItem items = 3;
+
+  // Never with a player courier, so it cannot be robbed.
+  bool coach_only = 4;
+
+  // Gold sent along as a post note. Alone, without items, it goes by pigeon at once.
+  int64 gold = 5;
+
+  // Cash on delivery: the recipient pays it before the first item, and it comes back as a post note.
+  int64 cod_price = 6;
+}

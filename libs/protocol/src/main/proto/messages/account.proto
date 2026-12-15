@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+package protocol;
+
+option java_package = "net.bestia.protocol";
+option java_outer_classname = "AccountProto";
+
+message Account {
+    int64 id = 1;
+    string name = 2;
+    int64 active_entity = 3;
+}

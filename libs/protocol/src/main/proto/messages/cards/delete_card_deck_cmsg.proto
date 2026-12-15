@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package protocol;
+
+option java_package = "net.bestia.protocol";
+option java_outer_classname = "DeleteCardDeckCmsgProto";
+
+// Deletes a deck of the master, answered with a CardDecksSMSG.
+message DeleteCardDeckCMSG {
+  uint64 deck_id = 1;
+}

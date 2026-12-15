@@ -16,15 +16,15 @@ cargo clippy --workspace --all-targets
 
 ## Play it in the browser
 
-`web/` wraps the engine as a WebAssembly module and has a small page: you against a simple
+`crates/web/` wraps the engine as a WebAssembly module and has a small page: you against a simple
 opponent. Every move goes through the signed log and through the referee.
 
 ```bash
-./web/build.sh
+./crates/web/build.sh
 ```
 
 ```bash
-python3 -m http.server 8377 --bind 127.0.0.1 --directory web/www
+python3 -m http.server 8377 --bind 127.0.0.1 --directory crates/web/www
 ```
 
 Then open <http://localhost:8377>. The page has no rules of its own: the module tells it which
@@ -38,18 +38,18 @@ gets 10 seconds per message. If your time runs out, you lose.
 
 | Path | Content |
 |---|---|
-| `src/kernel.rs`, `battle.rs`, `effect.rs` | `step(rules, state, seat, action)`: the next state, or why the action is illegal |
-| `src/state.rs`, `action.rs` | The public state of a match and the moves of a master |
-| `src/card.rs`, `element.rs`, `rules.rs` | The card language and a rule set read from JSON |
-| `src/commit/` | Shuffle, Merkle commitment of a deck order, hash chain |
-| `src/transcript/` | Signed messages of a match, the log both masters keep, the referee and its clock |
-| `src/text.rs` | The rules text of a card, built from its data |
-| `src/bot.rs` | A simple opponent |
-| `src/table.rs` | A dealer for a host both masters trust, and the view each master may see |
-| `web/` | The WebAssembly module with a JSON interface, and the demo page in `web/www/` |
-| `referee/` | The referee as a WebAssembly module for the game server |
-| `table/` | The dealer as a WebAssembly module for the game server |
-| `abi/` | The three exported functions every module uses for its JSON call |
+| `crates/engine/src/kernel.rs`, `battle.rs`, `effect.rs` | `step(rules, state, seat, action)`: the next state, or why the action is illegal |
+| `crates/engine/src/state.rs`, `action.rs` | The public state of a match and the moves of a master |
+| `crates/engine/src/card.rs`, `element.rs`, `rules.rs` | The card language and a rule set read from JSON |
+| `crates/engine/src/commit/` | Shuffle, Merkle commitment of a deck order, hash chain |
+| `crates/engine/src/transcript/` | Signed messages of a match, the log both masters keep, the referee and its clock |
+| `crates/engine/src/text.rs` | The rules text of a card, built from its data |
+| `crates/engine/src/bot.rs` | A simple opponent |
+| `crates/engine/src/table.rs` | A dealer for a host both masters trust, and the view each master may see |
+| `crates/web/` | The WebAssembly module with a JSON interface, and the demo page in `crates/web/www/` |
+| `crates/referee/` | The referee as a WebAssembly module for the game server |
+| `crates/table/` | The dealer as a WebAssembly module for the game server |
+| `crates/abi/` | The three exported functions every module uses for its JSON call |
 | `jvm/` | Gradle module that runs a module on the JVM |
 | `rules/first-hunt.json` | The first card set |
 | `vectors/first-match.json` | A recorded match: actions and the state hash after each one |
@@ -67,7 +67,7 @@ plays it from a deck position. This is why both masters can run the same `step`.
    The other master checks `CardReveal::is_under` and then calls `step`.
 4. After the match both reveal their secret, and `is_honest_shuffle` checks the committed root.
 
-`tests/first_hunt.rs` plays a whole match this way.
+`crates/engine/tests/first_hunt.rs` plays a whole match this way.
 
 ## The signed log
 
@@ -128,7 +128,7 @@ A referee gets the entries and calls `judge`. There are four answers:
 - `Waiting`: the entries are fine and stop early. The named master must send, or loses on time.
 - `NotEvidence`: an entry is not signed by its seat or does not link. It proves nothing.
 
-`tests/transcript.rs` shows each case.
+`crates/engine/tests/transcript.rs` shows each case.
 
 ## The referee
 
@@ -145,20 +145,20 @@ afterwards, the `Referee` is for a match that is still running.
   on time, so hiding a dishonest shuffle does not help.
 - A master who signs two different entries after the same entry is a cheat (`Fault::TwoEntries`).
 
-The engine reads no clock. The caller hands in the time in milliseconds. `tests/referee.rs` shows
+The engine reads no clock. The caller hands in the time in milliseconds. `crates/engine/tests/referee.rs` shows
 each case.
 
 ### The referee module
 
-`referee/` builds the referee as a WebAssembly module, so a server that is not written in Rust
+`crates/referee/` builds the referee as a WebAssembly module, so a server that is not written in Rust
 can run it. One module holds many matches, each under an id the server chooses.
 
 ```bash
-./referee/build.sh
+./crates/referee/build.sh
 ```
 
 The host calls `alloc`, writes a JSON request, calls `call` and reads the JSON answer, as the demo
-page does in `web/www/app.js`.
+page does in `crates/web/www/app.js`.
 
 | Request | Answer |
 |---|---|
@@ -176,12 +176,12 @@ taken, and the last one must give the recorded outcome.
 
 ### The table module
 
-`table/` builds the dealer as a WebAssembly module. The game server deals the match: it holds
+`crates/table/` builds the dealer as a WebAssembly module. The game server deals the match: it holds
 both decks and secrets, and each master sees only the own hand. A master names a hand card by
 its draw number only, and the table puts in the face it dealt.
 
 ```bash
-./table/build.sh
+./crates/table/build.sh
 ```
 
 | Request | Answer |

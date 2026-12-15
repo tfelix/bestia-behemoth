@@ -1,0 +1,33 @@
+syntax = "proto3";
+
+package protocol;
+
+import "messages/system/text.proto";
+
+option java_package = "net.bestia.protocol";
+option java_outer_classname = "DialogSmsgProto";
+
+enum DialogType {
+  // A plain "read the text and confirm" popup. CHOICE (query the player for an answer) is
+  // planned but out of scope; adding it here plus an interaction id and a repeated choice
+  // list on DialogSMSG is meant to be the whole wire change it needs.
+  CONFIRM = 0;
+}
+
+/**
+ * Tells the client to show a dialog. Deliberately carries no text: `dialog_id` is resolved
+ * against the client's `dialogs.csv` translation keys (`DIALOG_<id>_TEXT`, optional
+ * `DIALOG_<id>_TITLE`), the same numeric-id-to-text scheme skill descriptions use.
+ *
+ * This is an account-scoped message, NOT an entity message - it must not be routed through
+ * the client's entity handling. `source_entity_id` is purely informative metadata (who is
+ * speaking, for a portrait or name) and may reference an entity the client does not know.
+ */
+message DialogSMSG {
+  uint32 dialog_id = 1;
+  DialogType type = 2;
+  // Keyed by the placeholder name declared in the server's dialogs.yml, e.g. "masterName"
+  // fills {masterName} in the translated text.
+  map<string, TextArg> args = 3;
+  optional uint64 source_entity_id = 4;
+}

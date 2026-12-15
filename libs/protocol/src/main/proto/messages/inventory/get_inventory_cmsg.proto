@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package protocol;
+
+option java_package = "net.bestia.protocol";
+option java_outer_classname = "GetInventoryCMSGProto";
+
+/**
+ * Requests inventory of the currenlty selected entity.
+ */
+message GetInventoryCMSG {
+
+}

@@ -14,7 +14,7 @@ data that was *copied into* or *derived from* another project, which is the case
 - **Author:** watabou
 - **Source:** <https://github.com/watabou/TownGeneratorOS>
 - **Licence:** GNU General Public License v3.0
-- **Used by:** `worldgen/src/main/kotlin/net/bestia/worldgen/civ/` — the settlement layout stage
+- **Used by:** `libs/worldgen/src/main/kotlin/net/bestia/worldgen/civ/` — the settlement layout stage
 
 The town layout in `worldgen` follows this project's approach: a partition of the built-up area into patches, a quarter type assigned per patch with its own grain, recursive subdivision of a patch into building plots, and a wall circuit traced from the patch boundary rather than drawn as a circle.
 
