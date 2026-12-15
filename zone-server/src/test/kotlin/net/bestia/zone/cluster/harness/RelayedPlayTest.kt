@@ -139,7 +139,7 @@ class RelayedPlayTest {
     connectAndSelect()
     await().atMost(WAIT).until { simSessions.activeMasterIdOf(accountId) == masterId }
 
-    nodes.gateway.context.close()
+    nodes.gateway.close()
 
     await().atMost(WAIT).until { !simSessions.hasActiveSession(accountId) }
     assertNotNull(nodes.sim.bean<OutMessageHandler>())
