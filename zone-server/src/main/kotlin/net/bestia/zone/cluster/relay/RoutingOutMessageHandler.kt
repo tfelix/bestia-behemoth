@@ -2,6 +2,7 @@ package net.bestia.zone.cluster.relay
 
 import net.bestia.zone.cluster.link.LinkTopic
 import net.bestia.zone.cluster.link.NodeLink
+import net.bestia.zone.cluster.watch.RemoteWatchers
 import net.bestia.zone.message.ClientSockets
 import net.bestia.zone.message.ConnectionTerminator
 import net.bestia.zone.message.OutMessageHandler
@@ -10,8 +11,9 @@ import org.springframework.context.annotation.Primary
 import org.springframework.stereotype.Component
 
 /**
- * Sends to an account wherever its connection is: to this node's own sockets, or over the link to the gateway
- * node that holds it. Senders address an account and never learn which.
+ * Sends to an account wherever its connection is: to this node's own sockets, over the link to the gateway
+ * node that holds it, or to the node it plays on when it only looks into this node's chunks. Senders address
+ * an account and never learn which.
  */
 @Component
 @Primary
@@ -19,31 +21,32 @@ class RoutingOutMessageHandler(
   private val local: ClientSockets,
   private val remote: RemoteSessions,
   private val link: NodeLink,
+  private val watchers: RemoteWatchers,
 ) : OutMessageHandler, ConnectionTerminator {
 
   override fun sendMessage(playerId: Long, outMessage: SMSG) {
-    val gateway = gatewayOf(playerId)
-    if (gateway == null) {
+    val way = wayTo(playerId)
+    if (way == null) {
       local.sendMessage(playerId, outMessage)
       return
     }
 
-    relay(gateway, longArrayOf(playerId), listOf(encoded(outMessage)), skipBusy = false)
+    relay(way, longArrayOf(playerId), listOf(encoded(outMessage)), skipBusy = false)
   }
 
   override fun sendMessages(playerId: Long, outMessages: Collection<SMSG>) {
-    val gateway = gatewayOf(playerId)
-    if (gateway == null) {
+    val way = wayTo(playerId)
+    if (way == null) {
       local.sendMessages(playerId, outMessages)
       return
     }
     if (outMessages.isEmpty()) return
 
-    relay(gateway, longArrayOf(playerId), outMessages.map(::encoded), skipBusy = false)
+    relay(way, longArrayOf(playerId), outMessages.map(::encoded), skipBusy = false)
   }
 
   override fun broadcast(playerIds: Collection<Long>, outMessage: SMSG) {
-    if (remote.isEmpty) {
+    if (allAreHere) {
       local.broadcast(playerIds, outMessage)
       return
     }
@@ -52,32 +55,51 @@ class RoutingOutMessageHandler(
   }
 
   /**
-   * Encodes [outMessage] once for all remote accounts and sends it once per gateway node.
+   * Encodes [outMessage] once for all remote accounts and sends it once per node and way.
    *
    * @param toLocal takes the accounts that are not remote
    * @return how many remote accounts it was sent for
    */
   fun relayEncoded(playerIds: Collection<Long>, outMessage: SMSG, skipBusy: Boolean, toLocal: (List<Long>) -> Unit): Int {
     val here = ArrayList<Long>()
-    val byGateway = HashMap<Int, MutableList<Long>>()
+    val byWay = HashMap<Way, MutableList<Long>>()
     for (playerId in playerIds) {
-      val gateway = remote.gatewayOf(playerId)
-      if (gateway == null) here += playerId else byGateway.getOrPut(gateway.nodeId) { ArrayList() } += playerId
+      val way = wayTo(playerId)
+      if (way == null) here += playerId else byWay.getOrPut(way) { ArrayList() } += playerId
     }
 
     if (here.isNotEmpty()) toLocal(here)
-    if (byGateway.isEmpty()) return 0
+    if (byWay.isEmpty()) return 0
 
     val envelope = listOf(encoded(outMessage))
     var relayed = 0
-    for ((gateway, accountIds) in byGateway) {
-      if (relay(gateway, accountIds.toLongArray(), envelope, skipBusy)) relayed += accountIds.size
+    for ((way, accountIds) in byWay) {
+      if (relay(way, accountIds.toLongArray(), envelope, skipBusy)) relayed += accountIds.size
     }
     return relayed
   }
 
+  /**
+   * Passes on what another node encoded for accounts that play here: to their sockets, or to their gateways.
+   * An account that does not play here any more gets nothing.
+   */
+  fun passOn(message: RelayMessage.ToClients) {
+    val here = ArrayList<Long>()
+    val byGateway = HashMap<Int, MutableList<Long>>()
+    for (accountId in message.accountIds) {
+      val gateway = remote.gatewayOf(accountId)
+      if (gateway == null) here += accountId else byGateway.getOrPut(gateway.nodeId) { ArrayList() } += accountId
+    }
+
+    if (here.isNotEmpty()) message.envelopes.forEach { local.writeEncoded(here, it, message.skipBusy) }
+    for ((gateway, accountIds) in byGateway) {
+      relay(Way(gateway, LinkTopic.CLIENT_OUT), accountIds.toLongArray(), message.envelopes, message.skipBusy)
+    }
+  }
+
+  /** Whether a message for [playerId] leaves over the link. */
   fun isRemote(playerId: Long): Boolean {
-    return gatewayOf(playerId) != null
+    return wayTo(playerId) != null
   }
 
   override val connectedAccountIds: Set<Long>
@@ -96,15 +118,34 @@ class RoutingOutMessageHandler(
   }
 
   private fun gatewayOf(playerId: Long): Int? {
-    // A node without remote players, which is every single node, pays one field read per send.
     if (remote.isEmpty) return null
 
     return remote.gatewayOf(playerId)?.nodeId
   }
 
-  private fun relay(gateway: Int, accountIds: LongArray, envelopes: List<ByteArray>, skipBusy: Boolean): Boolean {
-    return link.send(gateway, LinkTopic.CLIENT_OUT, RelayCodec.encode(RelayMessage.ToClients(accountIds, envelopes, skipBusy)))
+  /** A node without remote players or watchers, which is every single node, pays two field reads per send. */
+  private val allAreHere: Boolean
+    get() {
+      return remote.isEmpty && watchers.isEmpty
+    }
+
+  /** @return null for an account on this node's own sockets, and for one nobody knows */
+  private fun wayTo(playerId: Long): Way? {
+    if (allAreHere) return null
+
+    remote.gatewayOf(playerId)?.let { return Way(it.nodeId, LinkTopic.CLIENT_OUT) }
+    val playsOn = watchers.nodeOf(playerId) ?: return null
+
+    // An account that came to play here still has its way back for a moment. Its socket wins.
+    return if (local.isConnected(playerId)) null else Way(playsOn, LinkTopic.CHUNK_VIEW_OUT)
   }
+
+  private fun relay(way: Way, accountIds: LongArray, envelopes: List<ByteArray>, skipBusy: Boolean): Boolean {
+    return link.send(way.nodeId, way.topic, RelayCodec.encode(RelayMessage.ToClients(accountIds, envelopes, skipBusy)))
+  }
+
+  /** Where a message leaves this node to: a gateway as [LinkTopic.CLIENT_OUT], a viewer's node as [LinkTopic.CHUNK_VIEW_OUT]. */
+  private data class Way(val nodeId: Int, val topic: LinkTopic)
 
   private fun encoded(message: SMSG): ByteArray {
     return message.toBnetEnvelope().toByteArray()

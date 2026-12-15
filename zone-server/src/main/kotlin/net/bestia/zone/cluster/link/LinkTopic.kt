@@ -11,7 +11,11 @@ enum class LinkTopic(val wireId: Int, val stream: LinkStream) {
 
   /** Sim node to gateway: what goes to client connections. */
   CLIENT_OUT(5, LinkStream.RELAY),
-  CLIENT_CLOSE(6, LinkStream.RELAY);
+  CLIENT_CLOSE(6, LinkStream.RELAY),
+
+  /** A player's sim node to the node that owns a chunk the player sees, and what that node shows back. See `cluster.watch`. */
+  CHUNK_WATCH(7, LinkStream.REPLICATION),
+  CHUNK_VIEW_OUT(8, LinkStream.REPLICATION);
 
   companion object {
     private val byWireId = entries.associateBy { it.wireId }
