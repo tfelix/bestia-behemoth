@@ -56,6 +56,9 @@ namespace BestiaBehemothClient.Intro
     private const uint HatchetDamage = 12;
     private const uint FistDamage = 5;
 
+    /// <summary>status_effects.yml's <c>IMMOBILIZED</c>.</summary>
+    public const uint ImmobilizedEffectId = 28;
+
     /// <summary>A chest's slots, as the zone's <c>ChestInteraction</c> opens it.</summary>
     private const uint ChestSlots = 8;
 
@@ -580,6 +583,30 @@ namespace BestiaBehemothClient.Intro
       _master?.Stop();
     }
 
+    /// <summary>
+    /// A speed of zero is what keeps the client from walking ahead of the refused order, as it does under the
+    /// zone's own root.
+    /// </summary>
+    public void RootMaster()
+    {
+      HoldMaster();
+      var rooted = new StatusEffectListSMSG();
+      rooted.Effects.Add(new StatusEffectEntry
+      {
+        EffectId = ImmobilizedEffectId,
+        Level = 1,
+        RemainingSeconds = float.PositiveInfinity,
+        Debuff = true
+      });
+      SendBatch(IntroMaster.EntityId,
+        new ComponentDelta { Effects = rooted },
+        new ComponentDelta { Speed = new SpeedComponentSMSG { Speed = 0f } });
+    }
+
+    private void Unroot() => SendBatch(IntroMaster.EntityId,
+      new ComponentDelta { Effects = new StatusEffectListSMSG() },
+      new ComponentDelta { Speed = new SpeedComponentSMSG { Speed = IntroMaster.Speed } });
+
     public void OpenRifts()
     {
       var tiles = new[] { IntroHerald.RiftTile }.Concat(IntroHerald.PortalTiles).ToArray();
@@ -594,6 +621,7 @@ namespace BestiaBehemothClient.Intro
     public void BeginFight()
     {
       _masterHeld = false;
+      Unroot();
       _fight = new IntroFight(this, _map);
       _fight.Start();
     }

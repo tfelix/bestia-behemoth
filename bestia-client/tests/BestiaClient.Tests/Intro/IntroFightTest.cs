@@ -15,7 +15,7 @@ namespace BestiaBehemothClient.Tests.Intro
     public void Rift_crawlers_come_out_of_the_four_small_rifts()
     {
       _driver.Run(IntroFight.CrawlerWaveSeconds * 2 + 0.1);
-      var crawlers = Enumerable.Range(0, IntroHerald.PortalTiles.Length).Select(i => IntroFight.FirstCrawlerId + (ulong)i).ToList();
+      var crawlers = Enumerable.Range(0, IntroFight.FirstCrawlers + 2).Select(i => IntroFight.FirstCrawlerId + (ulong)i).ToList();
 
       foreach (var (crawler, portal) in crawlers.Zip(IntroHerald.PortalTiles))
       {
@@ -63,7 +63,7 @@ namespace BestiaBehemothClient.Tests.Intro
       Assert.All(blows, b => Assert.Equal((0u, DamageType.Block), (b.Damage, b.Type)));
     }
 
-    /// <summary>Standing still, the master falls in a minute or so, and the fall ends the fight.</summary>
+    /// <summary>Standing still, the master falls in half a minute or so, and the fall ends the fight.</summary>
     [Fact]
     public void The_master_always_falls_and_then_nothing_more_strikes()
     {
@@ -74,8 +74,9 @@ namespace BestiaBehemothClient.Tests.Intro
         seconds++;
       }
 
-      // A player who only stands there lasts about a minute; one who fights lasts longer, up to the last blow.
-      Assert.InRange(seconds, 50, (int)IntroFight.FinishingBlowSeconds + 1);
+      // A player who only stands there lasts about half a minute, long enough for the Herald to join in; one who
+      // fights lasts longer, up to the last blow.
+      Assert.InRange(seconds, (int)IntroFight.HeraldJoinsAfterSeconds + 10, (int)IntroFight.FinishingBlowSeconds + 1);
       Assert.Equal(0u, MasterHealth());
       Assert.Contains(IntroStory.Cues.MasterFalls, _driver.Cues);
 
