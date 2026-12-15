@@ -67,6 +67,10 @@ pub enum Awaiting {
     Mill(Seat),
     /// Put the top cards of the own deck in an order.
     Arrange(Seat),
+    /// Give a fresh random value for the cards the other master takes from the middle of the
+    /// deck. The value comes after the other master's last move, so that master cannot know
+    /// the card before it is taken.
+    Pick(Seat),
 }
 
 impl Awaiting {
@@ -79,7 +83,8 @@ impl Awaiting {
             | Awaiting::Discard(seat)
             | Awaiting::Upkeep(seat)
             | Awaiting::Mill(seat)
-            | Awaiting::Arrange(seat) => seat,
+            | Awaiting::Arrange(seat)
+            | Awaiting::Pick(seat) => seat,
         }
     }
 }
@@ -117,14 +122,30 @@ pub struct MasterState {
     /// How many cards on top of the deck the master may still look at and put back.
     #[serde(default, skip_serializing_if = "is_zero")]
     pub to_arrange: u32,
-    /// Draws that took another card than the next one of the deck order, because the master
-    /// arranged the deck: each took the place of the draw number it maps to.
+    /// The place in the deck order each draw took, where it is not the draw number itself.
+    /// Only the start hand takes the first places of the order: every later card comes from
+    /// the top or the bottom of the deck, or is picked at random from its middle.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
-    pub arranged: BTreeMap<u32, u32>,
-    /// The places the next draws take, once the master arranged the deck. Empty while the
-    /// deck is still in its shuffled order.
+    pub places: BTreeMap<u32, u32>,
+    /// Places the master put on top of the deck, the next one first. The master knows them.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub arranged_deck: Vec<u32>,
+    pub deck_top: Vec<u32>,
+    /// Places the master put under the deck, the highest first.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub deck_bottom: Vec<u32>,
+    /// Cards taken from the middle of the deck whose place still waits for a random value.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub to_pick: Vec<Pick>,
+}
+
+/// A card that leaves the middle of the deck at a random place.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Pick {
+    /// The card with this draw number.
+    Draw(u32),
+    /// A card the master may look at, which goes to the end of the deck top.
+    Top,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -168,67 +189,141 @@ impl MasterState {
         })
     }
 
-    /// The top card leaves the deck and gets the next draw number.
+    /// The top card leaves the deck and gets the next draw number. The deck top goes first,
+    /// then a random card of the middle, then the bottom.
     pub(crate) fn take_top_card(&mut self) -> u32 {
         let draw_number = self.drawn;
-        if !self.arranged_deck.is_empty() {
-            let place = self.arranged_deck.remove(0);
-            if place != draw_number {
-                self.arranged.insert(draw_number, place);
-            }
+        if !self.deck_top.is_empty() {
+            let place = self.deck_top.remove(0);
+            self.take_place(draw_number, place);
+        } else if self.middle_left() > 0 {
+            self.to_pick.push(Pick::Draw(draw_number));
+        } else {
+            let place = self.deck_bottom.remove(0);
+            self.take_place(draw_number, place);
         }
         self.deck_size -= 1;
         self.drawn += 1;
         draw_number
     }
 
+    fn take_place(&mut self, draw_number: u32, place: u32) {
+        if place != draw_number {
+            self.places.insert(draw_number, place);
+        }
+    }
+
+    /// The cards the master may look at come from the middle once the deck top is used up.
+    pub(crate) fn pick_cards_to_arrange(&mut self) {
+        let wanted = (self.to_arrange as usize).saturating_sub(self.deck_top.len());
+        let pending_tops = self
+            .to_pick
+            .iter()
+            .filter(|pick| **pick == Pick::Top)
+            .count();
+        let missing = wanted.saturating_sub(pending_tops);
+        let from_middle = missing.min(self.middle_left() as usize);
+        self.to_pick
+            .extend(std::iter::repeat_n(Pick::Top, from_middle));
+    }
+
+    /// Gives each card in `to_pick` its place, in order. `next_index` turns a count of places
+    /// into the index of the one to take.
+    pub(crate) fn pick(&mut self, mut next_index: impl FnMut(u32) -> u32) {
+        while let Some(&pick) = self.to_pick.first() {
+            let middle = self.middle();
+            let place = middle[next_index(middle.len() as u32) as usize];
+            match pick {
+                Pick::Draw(draw_number) => self.take_place(draw_number, place),
+                Pick::Top => self.deck_top.push(place),
+            }
+            self.to_pick.remove(0);
+        }
+    }
+
+    /// The places of the current deck order that are in the middle of the deck: not drawn,
+    /// not on top and not under the deck.
+    fn middle(&self) -> Vec<u32> {
+        let first = self.first_draw_of_order();
+        let drawn = (first..self.drawn).filter_map(|draw_number| self.place_taken_by(draw_number));
+        let taken: BTreeSet<u32> = drawn
+            .chain(self.deck_top.iter().copied())
+            .chain(self.deck_bottom.iter().copied())
+            .collect();
+        (first..self.drawn + self.deck_size)
+            .filter(|place| !taken.contains(place))
+            .collect()
+    }
+
+    /// How many cards of the middle are not promised to a pick yet.
+    fn middle_left(&self) -> u32 {
+        self.middle().len() as u32 - self.to_pick.len() as u32
+    }
+
+    /// The cards the master may look at and put back, as places of the current order.
+    pub fn cards_to_arrange(&self) -> Vec<u32> {
+        let top = self.deck_top.iter();
+        let bottom = self.middle_left() == 0 && self.to_pick.is_empty();
+        let bottom = self.deck_bottom.iter().filter(|_| bottom);
+        top.chain(bottom)
+            .take(self.to_arrange as usize)
+            .copied()
+            .collect()
+    }
+
     /// Takes the cards the master looked at out of the deck and puts them back: `top` in this
     /// order on the deck, `bottom` in this order under it. A number is how far below the top
     /// the card was.
     pub(crate) fn arrange_deck(&mut self, top: &[u32], bottom: &[u32]) {
-        let shuffled_order = self.drawn..self.drawn + self.deck_size;
-        let deck: Vec<u32> = match self.arranged_deck.is_empty() {
-            true => shuffled_order.clone().collect(),
-            false => std::mem::take(&mut self.arranged_deck),
-        };
-        let looked_at = top.len() + bottom.len();
-        let place_of = |offset: &u32| deck[*offset as usize];
-        let on_top = top.iter().map(place_of);
-        let below = bottom.iter().map(place_of);
-        let arranged: Vec<u32> = on_top
-            .chain(deck[looked_at..].iter().copied())
-            .chain(below)
-            .collect();
-        if !arranged.iter().copied().eq(shuffled_order) {
-            self.arranged_deck = arranged;
-        }
+        let looked_at = self.cards_to_arrange();
+        let place_of = |offset: &u32| looked_at[*offset as usize];
+        let on_top: Vec<u32> = top.iter().map(place_of).collect();
+        let below: Vec<u32> = bottom.iter().map(place_of).collect();
+        let untouched = |place: &u32| !looked_at.contains(place);
+        let rest_of_top = self.deck_top.iter().copied().filter(untouched);
+        self.deck_top = on_top.into_iter().chain(rest_of_top).collect();
+        self.deck_bottom.retain(untouched);
+        self.deck_bottom.extend(below);
     }
 
-    /// The deck is shuffled again: what the master arranged is gone.
+    /// The deck is shuffled again: its top and bottom are gone.
     pub(crate) fn forget_arranged_deck(&mut self) {
-        self.arranged_deck.clear();
+        self.deck_top.clear();
+        self.deck_bottom.clear();
         self.to_arrange = 0;
     }
 
-    fn place_taken_by(&self, draw_number: u32) -> u32 {
-        let still_in_deck = draw_number.checked_sub(self.drawn);
-        let place = match still_in_deck {
-            Some(below_top) => self.arranged_deck.get(below_top as usize),
-            None => self.arranged.get(&draw_number),
-        };
-        place.copied().unwrap_or(draw_number)
+    fn first_draw_of_order(&self) -> u32 {
+        self.reshuffles.last().map_or(0, |r| r.drawn_before)
     }
 
-    pub fn deck_place(&self, draw_number: u32) -> DeckPlace {
+    /// The place the card with `draw_number` took, or none while it waits for its pick.
+    fn place_taken_by(&self, draw_number: u32) -> Option<u32> {
+        if self.to_pick.contains(&Pick::Draw(draw_number)) {
+            return None;
+        }
+        Some(*self.places.get(&draw_number).unwrap_or(&draw_number))
+    }
+
+    /// Where the card with `draw_number` was in the deck, or none while it waits for its pick.
+    pub fn deck_place(&self, draw_number: u32) -> Option<DeckPlace> {
         let earlier = self
             .reshuffles
             .iter()
             .take_while(|r| r.drawn_before <= draw_number);
         let shuffle = earlier.clone().count() as u32;
         let first_draw_of_shuffle = earlier.last().map_or(0, |r| r.drawn_before);
-        DeckPlace {
+        Some(DeckPlace {
             shuffle,
-            position: self.place_taken_by(draw_number) - first_draw_of_shuffle,
+            position: self.place_taken_by(draw_number)? - first_draw_of_shuffle,
+        })
+    }
+
+    /// Where `place` of the current deck order is.
+    pub fn place_in_current_order(&self, place: u32) -> DeckPlace {
+        DeckPlace {
+            shuffle: self.reshuffles.len() as u32,
+            position: place - self.first_draw_of_order(),
         }
     }
 }

@@ -3,6 +3,7 @@ mod support;
 use bestiarium::action::{Action, Illegal};
 use bestiarium::element::{Element, Mana};
 use bestiarium::state::{Awaiting, Outcome, Phase, Seat::*, Target};
+use std::collections::BTreeSet;
 use support::*;
 
 #[test]
@@ -267,10 +268,13 @@ fn a_reshuffle_moves_the_grave_into_the_deck_and_starts_a_new_deck_order() {
     assert_eq!(master.reshuffles[0].returned, [BALM, RENEWAL]);
     assert_eq!(master.deck_size, 33 + 2 - 1);
 
-    let before = master.deck_place(6);
-    let after = master.deck_place(7);
+    let before = master.deck_place(6).unwrap();
+    let after = master.deck_place(7).unwrap();
     assert_eq!((before.shuffle, before.position), (0, 6));
-    assert_eq!((after.shuffle, after.position), (1, 0));
+    assert_eq!(
+        after.shuffle, 1,
+        "the card comes from a random place of the new order"
+    );
 }
 
 #[test]
@@ -355,9 +359,13 @@ fn a_mulligan_shuffles_the_hand_back_and_draws_one_card_fewer() {
     assert_eq!(master.reshuffles.len(), 1);
     assert!(master.reshuffles[0].whole_deck);
     assert_eq!(master.missing_after_reshuffle(1), 0);
-    // The new hand is at the top of the new deck order.
-    let place = master.deck_place(7);
-    assert_eq!((place.shuffle, place.position), (1, 0));
+    // The new hand comes from random places of the new deck order.
+    let places: BTreeSet<u32> = (7..13)
+        .map(|draw| master.deck_place(draw).unwrap())
+        .inspect(|place| assert_eq!(place.shuffle, 1))
+        .map(|place| place.position)
+        .collect();
+    assert_eq!(places.len(), 6);
     assert_eq!(table.state.awaiting, Awaiting::Mulligan(First));
 
     // A card of the first hand is gone.
