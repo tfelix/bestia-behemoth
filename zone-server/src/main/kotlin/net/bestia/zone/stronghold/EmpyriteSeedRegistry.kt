@@ -3,6 +3,7 @@ package net.bestia.zone.stronghold
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.worldgen.stronghold.EmpyriteSeed
 import net.bestia.worldgen.stronghold.EmpyriteSeeds
+import net.bestia.zone.geometry.UndividedGround
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.persistence.AsyncJobExecutor
 import net.bestia.zone.prop.PlayerStructureRegistry
@@ -30,7 +31,7 @@ class EmpyriteSeedRegistry(
   private val asyncJobExecutor: AsyncJobExecutor,
   private val structures: PlayerStructureRegistry,
   private val clock: Clock = Clock.systemUTC(),
-) {
+) : UndividedGround {
 
   private val pool: List<EmpyriteSeed> by lazy { EmpyriteSeeds.of(worldService.generated) }
 
@@ -51,6 +52,13 @@ class EmpyriteSeedRegistry(
     decided.clear()
     current.associateByTo(decided) { it.rank }
     LOG.info { "Restored ${awake().size} awake Empyrite Seeds of a pool of ${pool.size}" }
+  }
+
+  /** The grounds of every Stronghold there is or can be. A sleeping seed counts where the world put it. */
+  override fun grounds(): List<UndividedGround.Ground> {
+    val awake = awake().associateBy { it.rank }
+
+    return pool.map { awake[it.rank] ?: it }.map { UndividedGround.Ground(it.x, it.y, config.groundsRadiusMetres) }
   }
 
   /** Awake seeds, best first, where they woke. */

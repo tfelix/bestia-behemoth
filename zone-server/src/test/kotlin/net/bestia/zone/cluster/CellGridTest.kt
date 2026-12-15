@@ -1,6 +1,7 @@
 package net.bestia.zone.cluster
 
 import net.bestia.worldgen.core.WorldConfig
+import net.bestia.zone.geometry.UndividedGround.Ground
 import net.bestia.zone.geometry.Vec3L
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -61,5 +62,29 @@ class CellGridTest {
 
     assertEquals(walled.cellOf(Vec3L(worldWidth - 1, 100, 0)), walled.cellOf(Vec3L(worldWidth + 500, 100, 0)))
     assertEquals(walled.cellOf(Vec3L(0, 100, 0)), walled.cellOf(Vec3L(-500, 100, 0)))
+  }
+
+  @Test
+  fun `ground inside one cell touches that cell only`() {
+    assertEquals(setOf(0), grid.cellsTouching(Ground(1_000.0, 1_000.0, radius = 100.0)))
+  }
+
+  @Test
+  fun `ground on a corner touches the four cells that meet there`() {
+    val corner = 64 * wrapped.chunkExtent
+
+    assertEquals(setOf(0, 1, 63, 64), grid.cellsTouching(Ground(corner, corner, radius = 100.0)))
+  }
+
+  @Test
+  fun `ground on the world seam touches the cells of both sides`() {
+    assertEquals(setOf(62, 0), grid.cellsTouching(Ground(0.0, 1_000.0, radius = 100.0)))
+  }
+
+  @Test
+  fun `ground wider than a cell misses no cell in its middle`() {
+    val touched = grid.cellsTouching(Ground(3_072.0, 3_072.0, radius = 3_000.0))
+
+    assertEquals(setOf(0, 1, 2, 63, 64, 65, 126, 127, 128), touched)
   }
 }
