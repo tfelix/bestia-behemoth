@@ -56,7 +56,8 @@ class EntityCodec(porters: List<ComponentPorter<*>>) {
     return type.name in porters || isCarriedAsItIs(type)
   }
 
-  private fun isCarriedAsItIs(type: Class<out Component>): Boolean {
+  /** Whether the component travels as its own bytes, with no porter in between. */
+  fun isCarriedAsItIs(type: Class<out Component>): Boolean {
     return carriedAsItIs.computeIfAbsent(type) {
       CodecTypes.markToStayOf(type) == null && HandoverCheck.problemsOf(type).isEmpty()
     }
