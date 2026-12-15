@@ -950,6 +950,13 @@ namespace BestiaBehemothClient.Game.World
 
     private void Decode(ChunkDataSMSG data)
     {
+      // Withdrawn while the payload was on its way or waited here. No later manifest names a chunk that is not
+      // announced, so nothing would ever drop it again.
+      if (!Store.IsAnnounced(data.Key))
+      {
+        return;
+      }
+
       try
       {
         var chunk = data.Decode();
