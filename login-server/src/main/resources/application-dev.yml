@@ -36,6 +36,10 @@ bus:
   username: login
   password: login-dev-password
 
+# Public and committed; LoginDeploymentGuard refuses it outside the dev and test profiles.
+proof-of-work:
+  hmac-key: "dev-proof-of-work-key-public-and-committed"
+
 webauthn:
   rp-id: "localhost"
   origins:

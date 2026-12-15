@@ -4,6 +4,7 @@ import net.bestia.account.Role
 import net.bestia.login.account.AccountConfig
 import net.bestia.login.gamelogin.WebClientLoginConfig
 import net.bestia.login.jwt.JwtConfig
+import net.bestia.login.pow.ProofOfWorkConfig
 import net.bestia.login.webauthn.WebAuthnConfig
 import net.bestia.login.zone.BusConfig
 import org.junit.jupiter.api.Test
@@ -38,6 +39,12 @@ class LoginDeploymentGuardTest {
   }
 
   @Test
+  fun `the development proof-of-work key and a short key are refused outside development`() {
+    assertThrows<IllegalStateException> { guard(proofOfWorkKey = LoginDeploymentGuard.DEV_PROOF_OF_WORK_KEY) }
+    assertThrows<IllegalStateException> { guard(proofOfWorkKey = "too-short") }
+  }
+
+  @Test
   fun `development settings are accepted under the dev profile`() {
     assertDoesNotThrow {
       guard(
@@ -45,6 +52,7 @@ class LoginDeploymentGuardTest {
         secret = DEV_SECRET,
         allowOriginPort = true,
         busPassword = LoginDeploymentGuard.DEV_BUS_PASSWORD,
+        proofOfWorkKey = LoginDeploymentGuard.DEV_PROOF_OF_WORK_KEY,
         profile = "dev",
       )
     }
@@ -71,6 +79,7 @@ class LoginDeploymentGuardTest {
     profile: String? = null,
     webClientSecret: String? = null,
     busPassword: String = "a-deployment-password",
+    proofOfWorkKey: String = "a-proof-of-work-key-nobody-has-seen-before",
   ): LoginDeploymentGuard {
     val webClient = webClientSecret?.let { WebClientLoginConfig(redirectUris = listOf("https://app.bestia.game/auth/callback")) }
 
@@ -85,6 +94,7 @@ class LoginDeploymentGuardTest {
       ),
       webClient ?: WebClientLoginConfig(),
       BusConfig(host = "valkey", username = "login", password = busPassword),
+      ProofOfWorkConfig(hmacKey = proofOfWorkKey),
       MockEnvironment().apply { profile?.let { setActiveProfiles(it) } }
     )
   }

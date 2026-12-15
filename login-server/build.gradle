@@ -28,6 +28,9 @@ dependencies {
     // YSA-2026-02 fix, so do not float this below that.
     implementation 'com.yubico:webauthn-server-core:2.9.0'
 
+    // Self-hosted proof of work against bots. No third party is called, so no player data leaves the server.
+    implementation 'org.altcha:altcha:2.1.1'
+
     implementation 'org.flywaydb:flyway-core'
     implementation 'org.flywaydb:flyway-mysql'
 

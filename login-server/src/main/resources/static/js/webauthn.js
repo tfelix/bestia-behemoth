@@ -103,6 +103,130 @@
     return payload;
   }
 
+  // --- bot check -------------------------------------------------------------------------
+  // A self-hosted ALTCHA proof of work: the device searches a number the server can check at once. No third party
+  // sees the player, and nobody has to click on pictures. The server makes the search longer while it is under load.
+
+  const SOLVERS = Math.min(navigator.hardwareConcurrency || 2, 4);
+  let nextProof = null;
+  let nextProofReady = false;
+
+  async function solveProof() {
+    const response = await fetch('/api/v1/webauthn/challenge', { credentials: 'same-origin' });
+    if (!response.ok) {
+      throw new Error('proof_of_work');
+    }
+
+    const challenge = await response.json();
+    const startedAt = performance.now();
+    const number = await searchNumber(challenge);
+
+    const payload = {
+      algorithm: challenge.algorithm,
+      challenge: challenge.challenge,
+      number: number,
+      salt: challenge.salt,
+      signature: challenge.signature,
+      took: Math.round(performance.now() - startedAt)
+    };
+
+    return { payload: btoa(JSON.stringify(payload)), expiresAt: expiresOf(challenge.salt) };
+  }
+
+  function searchNumber(challenge) {
+    return new Promise(function (resolve, reject) {
+      const workers = [];
+      let searching = SOLVERS;
+
+      function stopAll() {
+        for (const worker of workers) {
+          worker.terminate();
+        }
+      }
+
+      for (let i = 0; i < SOLVERS; i++) {
+        const worker = new Worker('/js/pow-worker.js');
+
+        worker.onmessage = function (event) {
+          if (event.data.number !== null) {
+            stopAll();
+            resolve(event.data.number);
+          } else if (--searching === 0) {
+            stopAll();
+            reject(new Error('proof_of_work'));
+          }
+        };
+        worker.onerror = function () {
+          stopAll();
+          reject(new Error('proof_of_work'));
+        };
+
+        workers.push(worker);
+        worker.postMessage({
+          challenge: challenge.challenge,
+          salt: challenge.salt,
+          maxnumber: challenge.maxnumber,
+          start: i,
+          step: SOLVERS
+        });
+      }
+    });
+  }
+
+  /** The challenge carries its expiry, in epoch seconds, as a parameter of its salt. */
+  function expiresOf(salt) {
+    const expires = new URLSearchParams(salt.split('?')[1] || '').get('expires');
+    return expires ? Number(expires) * 1000 : 0;
+  }
+
+  /** Solved ahead, while the player reads the page, so pressing a button rarely waits. */
+  function prepareProof() {
+    nextProofReady = false;
+    nextProof = solveProof();
+    nextProof.then(
+      function () {
+        nextProofReady = true;
+      },
+      function () {}
+    );
+  }
+
+  async function takeProof(fresh) {
+    const shownStatus = statusLine.textContent;
+    if (fresh || !nextProofReady) {
+      setStatus('Checking that you are not a bot. This can take a few seconds...');
+    }
+
+    try {
+      let proof = fresh || !nextProof ? null : await nextProof.catch(function () {
+        return null;
+      });
+
+      // A few seconds of margin for the way to the server.
+      if (!proof || proof.expiresAt < Date.now() + 5000) {
+        proof = await solveProof();
+      }
+
+      return proof.payload;
+    } finally {
+      setStatus(shownStatus);
+      prepareProof();
+    }
+  }
+
+  /** Starts a ceremony. A refused check gets one fresh try: the server may have raised the difficulty meanwhile. */
+  async function postWithProof(path, body) {
+    try {
+      return await post(path, Object.assign({ altcha: await takeProof(false) }, body));
+    } catch (e) {
+      if (e.message !== 'proof_of_work') {
+        throw e;
+      }
+
+      return post(path, Object.assign({ altcha: await takeProof(true) }, body));
+    }
+  }
+
   // --- base64url plumbing -----------------------------------------------------------------
   // parseCreationOptionsFromJSON / parseRequestOptionsFromJSON / toJSON reached Baseline in March
   // 2025 and do all of this natively. The manual paths below are the fallback for a browser that
@@ -207,7 +331,7 @@
     setStatus('Waiting for your passkey...');
 
     try {
-      const options = await post('/api/v1/webauthn/assert/options', { session_id: sessionId });
+      const options = await postWithProof('/api/v1/webauthn/assert/options', { session_id: sessionId });
 
       // allowCredentials arrives empty. That is what makes the browser offer its own account
       // picker, and what puts "use a phone or tablet" on the list when no local passkey matches.
@@ -236,8 +360,8 @@
     }
   }
 
-  async function createCredential(optionsPath, optionsBody, verifyPath) {
-    const options = await post(optionsPath, optionsBody);
+  async function createCredential(optionsPath, optionsBody, verifyPath, needsProof) {
+    const options = needsProof ? await postWithProof(optionsPath, optionsBody) : await post(optionsPath, optionsBody);
 
     const credential = await navigator.credentials.create({
       publicKey: parseCreationOptions(options.public_key)
@@ -260,7 +384,8 @@
       const result = await createCredential(
         '/api/v1/webauthn/register/options',
         { session_id: sessionId, display_name: displayName },
-        '/api/v1/webauthn/register/verify'
+        '/api/v1/webauthn/register/verify',
+        true
       );
       accountName = displayName;
       signedIn('Your account is ready', result.recovery_code);
@@ -280,7 +405,8 @@
       const result = await createCredential(
         '/api/v1/webauthn/recover/options',
         { session_id: sessionId, display_name: displayName, recovery_code: recoveryCode },
-        '/api/v1/webauthn/register/verify'
+        '/api/v1/webauthn/register/verify',
+        true
       );
       accountName = displayName;
 
@@ -305,7 +431,8 @@
       await createCredential(
         '/api/v1/webauthn/credentials/options',
         { session_id: sessionId },
-        '/api/v1/webauthn/credentials/verify'
+        '/api/v1/webauthn/credentials/verify',
+        false
       );
 
       if (overview) {
@@ -655,6 +782,11 @@
       return;
     }
 
+    if (e && e.message === 'proof_of_work') {
+      setError('The bot check did not pass. Please try again.');
+      return;
+    }
+
     if (e && e.message === 'recovery_pending') {
       setError('This passkey was made during a recovery. It works once the waiting period you were shown is over.');
       return;
@@ -740,6 +872,8 @@
       setBusy(false);
     }
   });
+
+  prepareProof();
 
   if (intent === 'register') {
     showOnly('register');

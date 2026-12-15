@@ -5,6 +5,12 @@ jwt:
   secret: "login-test-secret-that-is-long-enough-for-hmac"
   web-client-secret: "login-test-web-client-secret-long-enough-for-hmac"
 
+# Easy enough that the scenarios solve every challenge in a few milliseconds.
+proof-of-work:
+  hmac-key: "login-test-proof-of-work-key-long-enough"
+  base-difficulty: 1000
+  max-difficulty: 20000
+
 webauthn:
   rp-id: "localhost"
   origins:

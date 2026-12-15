@@ -87,6 +87,16 @@ webauthn:
   # How long a started registration/assertion ceremony may sit unfinished.
   ceremony-ttl-seconds: 300
 
+proof-of-work:
+  # hmac-key (PROOF_OF_WORK_HMAC_KEY): signs the ALTCHA challenges the login page solves before a sign-in, a sign-up
+  # or a recovery. At least 32 bytes; the dev profile has a public one, which LoginDeploymentGuard refuses.
+  # Difficulty = the largest number the browser may have to try; it tries half of it on average.
+  base-difficulty: 50000
+  # The ceiling the difficulty climbs to when the started ceremonies of all addresses together exceed the calm rate.
+  max-difficulty: 1000000
+  calm-ceremonies-per-minute: 120
+  challenge-ttl-seconds: 120
+
 game-login:
   # How long the player has to complete the browser half of the flow.
   session-ttl-seconds: 300
