@@ -32,6 +32,11 @@ fun interface ItemOrigins {
       sources.addIfAbsent(source)
     }
 
+    /** See [ItemTitles.uninstall]. */
+    fun uninstall(source: ItemOrigins) {
+      sources.remove(source)
+    }
+
     /** Read on every inventory sync. */
     fun originOf(uniqueId: Long): CopyOrigin? {
       return sources.firstNotNullOfOrNull { it.of(uniqueId) }

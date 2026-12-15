@@ -1,5 +1,6 @@
 package net.bestia.zone.treasure
 
+import jakarta.annotation.PreDestroy
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.worldgen.core.ArtifactKind
 import net.bestia.worldgen.core.ArtifactRecord
@@ -39,6 +40,11 @@ class Relics(
 
   init {
     ItemTitles.install(this)
+  }
+
+  @PreDestroy
+  fun uninstall() {
+    ItemTitles.uninstall(this)
   }
 
   fun restoreAll() {
