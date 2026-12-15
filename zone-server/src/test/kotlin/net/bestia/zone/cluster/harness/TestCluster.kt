@@ -23,6 +23,9 @@ class TestCluster(name: String) {
       "zone.shard-id=$nodeId",
       "zone.cluster.node-registration=true",
       "spring.datasource.url=jdbc:h2:mem:$database",
+      // Micrometer's Logback binder leaves a listener on the JVM's one logger context, which would hold a
+      // closed node and its whole world until the suite ends.
+      "spring.autoconfigure.exclude=$LOGBACK_METRICS",
     ) + properties
     val context = SpringApplicationBuilder(ZoneServerApplication::class.java)
       .web(WebApplicationType.NONE)
@@ -37,5 +40,7 @@ class TestCluster(name: String) {
 
   private companion object {
     val DATABASES = AtomicInteger()
+
+    const val LOGBACK_METRICS = "org.springframework.boot.actuate.autoconfigure.metrics.LogbackMetricsAutoConfiguration"
   }
 }
