@@ -121,7 +121,7 @@ class ZoneEngine(
       // Keyed by account rather than by entity - and EntityId is a typealias for Long, so nothing
       // catches the difference but the index. Only the anchor clears it: an account owns several entities,
       // and losing one it is not looking through must not blind it.
-      if (world.has(entityId, ActivePlayer::class)) {
+      if (world.has(entityId, ActivePlayer::class) && !world.isGhost(entityId)) {
         world.get(entityId, Account::class)?.accountId?.let { playerAOIService.removeEntityPosition(it) }
       }
       // Before forgetting it: notifyVanishOnDestroy asks who was watching, and that answer lives in the
@@ -397,6 +397,10 @@ class ZoneEngine(
 
       // StaticSync rather than the layer above: the layer buckets the spatial index, this asks the one
       // question visibility cares about - whether the entity already reaches clients on the static batch.
+      // A ghost is in the index above, so this node's entities find it. Its owner shows it to the clients and
+      // counts its player; this node does neither.
+      if (world.isGhost(id)) return@drainMoved
+
       if (!world.has(id, StaticSync::class)) entityVisibility.moved(id, pos)
 
       if (world.has(id, ActivePlayer::class)) {
