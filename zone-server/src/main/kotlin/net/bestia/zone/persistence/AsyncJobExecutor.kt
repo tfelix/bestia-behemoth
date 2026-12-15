@@ -47,6 +47,7 @@ class AsyncJobExecutor(
   private val rejected = AtomicLong()
   private val finished = LongAdder()
   private val failed = LongAdder()
+  private val fencedOff = LongAdder()
   private val waitNanos = LongAdder()
   private val runNanos = LongAdder()
   private val rejectionLog = RateLimitedLog()
@@ -91,6 +92,25 @@ class AsyncJobExecutor(
     get() {
       return workers.size
     }
+
+  @Volatile
+  private var fence: WriteFence = WriteFence.OPEN
+
+  /** Set once at boot. Not a constructor parameter: the executor exists before anything that can judge. */
+  fun guardWith(fence: WriteFence) {
+    this.fence = fence
+  }
+
+  /** Waits out a pause, so a job never writes while this node cannot prove its id. @return false: do not write */
+  private fun mayWrite(): Boolean {
+    while (true) {
+      when (fence.state()) {
+        WriteFence.State.OPEN -> return true
+        WriteFence.State.LOST -> return false
+        WriteFence.State.PAUSED -> Thread.sleep(FENCE_POLL_MILLIS)
+      }
+    }
+  }
 
   fun pendingJobsOf(worker: Int): Int {
     return workers[worker].queue.size
@@ -169,7 +189,11 @@ class AsyncJobExecutor(
     waitNanos.add(started - queuedAt)
 
     try {
-      job()
+      if (mayWrite()) job() else fencedOff.increment()
+    } catch (e: InterruptedException) {
+      // Shutdown during a pause: the job must not write.
+      fencedOff.increment()
+      Thread.currentThread().interrupt()
     } catch (e: Throwable) {
       if (e.isFatal()) throw e
       failed.increment()
@@ -199,6 +223,7 @@ class AsyncJobExecutor(
 
   companion object {
     private val LOG = KotlinLogging.logger { }
+    private const val FENCE_POLL_MILLIS = 100L
     private val ON_WORKER = ThreadLocal.withInitial { false }
   }
 }

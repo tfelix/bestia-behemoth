@@ -2,8 +2,10 @@ package net.bestia.zone.engine
 
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 import io.mockk.verifyOrder
 import net.bestia.zone.persistence.AsyncJobExecutor
+import net.bestia.zone.persistence.WriteFence
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.ecs.core.testWorld
@@ -42,6 +44,21 @@ class PersistOnShutdownTest {
       engine, worldView, persistence, economy, treasuries, reserve, water, waterJournal, chunkEdits, manaJournal,
       listOf(wear, blood), executor
     )
+
+  @Test
+  fun `a node that lost its id stops the tick and saves nothing`() {
+    val lost = PersistOnShutdown(
+      engine, worldView, persistence, economy, treasuries, reserve, water, waterJournal, chunkEdits, manaJournal,
+      listOf(wear, blood), executor, WriteFence { WriteFence.State.LOST }
+    )
+    lost.start()
+
+    lost.stop()
+
+    verify { engine.stop() }
+    verify(exactly = 0) { persistence.syncAll(any()) }
+    verify(exactly = 0) { chunkEdits.flushDirty() }
+  }
 
   @Test
   fun `the tick stops, then everything is saved, then the writes are given time to land`() {
