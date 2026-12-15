@@ -39,14 +39,14 @@ class ClientMessageHandler(
     authTimeoutTask = ctx.executor().schedule({
       if (accountId == null) {
         LOG.warn {
-          "Client $connectionUuid - ${
-            ctx.channel().remoteAddress()
-          } authentication timeout after ${handlerCtx.socketConfig.authenticationTimeoutSeconds} seconds"
+          "Client $connectionUuid authentication timeout after ${handlerCtx.socketConfig.authenticationTimeoutSeconds} seconds"
         }
         sendDisconnectMessageAndClose(ctx.channel())
       }
     }, handlerCtx.socketConfig.authenticationTimeoutSeconds, TimeUnit.SECONDS)
 
+    // Addresses appear only at debug and below: production logs at info, where players' addresses must not be kept.
+    // Lines above debug name the connection instead, and this one maps it to its address.
     LOG.debug { "Client $connectionUuid - ${ctx.channel().remoteAddress()} connected" }
   }
 
@@ -99,7 +99,7 @@ class ClientMessageHandler(
 
   override fun userEventTriggered(ctx: ChannelHandlerContext, evt: Any) {
     if (evt is IdleStateEvent && evt.state() == IdleState.READER_IDLE) {
-      LOG.info { "Client $connectionUuid - ${ctx.channel().remoteAddress()} (player: $accountId) went silent, closing" }
+      LOG.info { "Client $connectionUuid (player: $accountId) went silent, closing" }
       sendDisconnectMessageAndClose(ctx.channel(), reason = "IDLE_TIMEOUT")
       return
     }
@@ -139,7 +139,7 @@ class ClientMessageHandler(
   ) {
     if (msg.hasAuthentication() && msg.authentication.protocolVersion != CURRENT_PROTOCOL_VERSION) {
       LOG.info {
-        "Client $connectionUuid - ${ctx.channel().remoteAddress()} speaks protocol " +
+        "Client $connectionUuid speaks protocol " +
           "${msg.authentication.protocolVersion}, this zone speaks $CURRENT_PROTOCOL_VERSION"
       }
       sendDisconnectMessageAndClose(ctx.channel(), reason = "PROTOCOL_MISMATCH")
@@ -212,10 +212,7 @@ class ClientMessageHandler(
       return
     }
 
-    LOG.info {
-      "Account $accountId logged in from ${ctx.channel().remoteAddress()} while already connected from " +
-              "${displaced.remoteAddress()} - terminating the older connection"
-    }
+    LOG.info { "Account $accountId logged in on $connectionUuid while already connected - terminating the older connection" }
 
     handlerCtx.traffic.tookOver()
     handlerCtx.inbound.disconnected(accountId)
@@ -238,7 +235,7 @@ class ClientMessageHandler(
   }
 
   private fun handleAuthenticationFailed(ctx: ChannelHandlerContext) {
-    LOG.warn { "Client $connectionUuid - ${ctx.channel().remoteAddress()} auth handshake failed" }
+    LOG.warn { "Client $connectionUuid auth handshake failed" }
     sendDisconnectMessageAndClose(ctx.channel())
   }
 
