@@ -274,15 +274,38 @@ class EcsWorld(
 
   // ------------------------------------------------------------------ queries
   override fun query(vararg types: KClass<out Component>): Query = owner.requireOwned {
+    queryOf(types, excluded = if (Ghost::class in types) emptyList() else listOf(ghosts))
+  }
+
+  override fun queryWithGhosts(vararg types: KClass<out Component>): Query = owner.requireOwned {
+    queryOf(types, excluded = emptyList())
+  }
+
+  private fun queryOf(types: Array<out KClass<out Component>>, excluded: List<ComponentStore<out Component>>): Query {
     types.forEach { checkDeclared(it) }
     val byType = LinkedHashMap<KClass<out Component>, ComponentStore<out Component>>(types.size)
     for (type in types) byType[type] = storeErased(type)
-    Query(byType, isolateFailures = iterating, storeOf = { checkDeclared(it); storeErased(it) })
+
+    return Query(byType, isolateFailures = iterating, storeOf = { checkDeclared(it); storeErased(it) }, excluded = excluded)
+  }
+
+  /**
+   * Read by every query without a declaration. That is safe while systems run in parallel, because a ghost
+   * comes and goes between ticks only.
+   */
+  private val ghosts: ComponentStore<Ghost> by lazy { store(Ghost::class) }
+
+  override fun isGhost(id: EntityId): Boolean = owner.requireOwned {
+    ghosts.size > 0 && ghosts.has(id)
   }
 
   override fun <T : Component> each(type: KClass<T>, action: (EntityId, T) -> Unit) = owner.requireOwned {
     checkDeclared(type)
-    store(type).each(action)
+    if (ghosts.size == 0 || type == Ghost::class) {
+      store(type).each(action)
+    } else {
+      store(type).each { id, component -> if (!ghosts.has(id)) action(id, component) }
+    }
   }
 
   /**
