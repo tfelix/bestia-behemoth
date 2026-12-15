@@ -17,8 +17,12 @@ class ChunkWatchSender(
   private val worldCells: WorldCells,
   private val self: LinkSelf,
   private val link: NodeLink,
-  subscriptions: ChunkSubscriptionService,
+  private val subscriptions: ChunkSubscriptionService,
+  private val shown: ShownEntities,
 ) : ForeignChunks {
+
+  /** Owners that missed a message or were away. What they know of this node's watches may be wrong. */
+  private val behind = HashSet<Int>()
 
   init {
     subscriptions.leaveForeignChunksTo(this)
@@ -39,13 +43,45 @@ class ChunkWatchSender(
     tellOwner(ChunkWatch(accountId, chunk, holds = false))
   }
 
+  override fun forgot(accountId: Long) {
+    shown.forget(accountId)
+  }
+
   private fun tellOwner(watch: ChunkWatch) {
     val owner = ownerOf(watch.chunk) ?: return
 
-    link.send(owner, LinkTopic.CHUNK_WATCH, watch.encode())
+    if (!link.send(owner, LinkTopic.CHUNK_WATCH, watch.encode())) behind += owner
+  }
+
+  fun ownerIsBehind(nodeId: Int) {
+    behind += nodeId
+  }
+
+  /** Tells every owner that is behind all watches anew. One that cannot be reached stays behind. On the tick. */
+  fun tellAgain() {
+    if (behind.isEmpty()) return
+
+    behind.removeIf { owner -> startOverWith(owner) }
+  }
+
+  private fun startOverWith(owner: Int): Boolean {
+    if (!link.send(owner, LinkTopic.CHUNK_WATCH_START_OVER, EMPTY)) return false
+
+    for ((accountId, chunks) in subscriptions.watchedElsewhere()) {
+      for (chunk in chunks) {
+        if (ownerOf(chunk) != owner) continue
+        if (!link.send(owner, LinkTopic.CHUNK_WATCH, ChunkWatch(accountId, chunk, holds = true).encode())) return false
+      }
+    }
+
+    return true
   }
 
   private fun ownerOf(chunk: ChunkPos): Int? {
     return cells.ownerOf(worldCells.ofColumn(chunk.x, chunk.y))
+  }
+
+  private companion object {
+    val EMPTY = ByteArray(0)
   }
 }

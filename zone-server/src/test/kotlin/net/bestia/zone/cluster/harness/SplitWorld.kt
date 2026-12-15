@@ -38,8 +38,17 @@ class SplitWorld : AutoCloseable {
       .update("update cluster_cell set node_id = ?, epoch = epoch + 1 where cell in (${cells.joinToString()})", EAST_NODE_ID)
     table.refresh()
 
+    startEast()
+  }
+
+  /** What a crash and Docker's restart of the node come to: it is gone with all it held in memory, then boots anew. */
+  fun stopEast() {
+    east.close()
+  }
+
+  fun startEast() {
     east = cluster.start(EAST_NODE_ID, "spring.jpa.hibernate.ddl-auto=none", "test.scenario-data=false")
-    // West reads the table on its heartbeat; the test should not wait for one.
+    // Nodes read the table on their heartbeat; the test should not wait for one.
     east.bean<CellTable>().refresh()
   }
 
