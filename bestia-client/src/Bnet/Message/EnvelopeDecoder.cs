@@ -135,6 +135,8 @@ namespace BestiaBehemothClient.Bnet.Message
       [Envelope.MessageOneofCase.BestiaStorage] = e => BestiaStorage.BestiaStorageSMSG.FromProto(e.BestiaStorage),
       [Envelope.MessageOneofCase.CardAlbum] = e => Cards.CardAlbumSMSG.FromProto(e.CardAlbum),
       [Envelope.MessageOneofCase.CardDecks] = e => Cards.CardDecksSMSG.FromProto(e.CardDecks),
+      [Envelope.MessageOneofCase.CardMatchView] = e => Cards.CardMatchViewSMSG.FromProto(e.CardMatchView),
+      [Envelope.MessageOneofCase.CardMatchEnd] = e => Cards.CardMatchEndSMSG.FromProto(e.CardMatchEnd),
       [Envelope.MessageOneofCase.Inn] = e => Inn.InnSMSG.FromProto(e.Inn),
       [Envelope.MessageOneofCase.GuildSkillCooldown] = e => Guild.GuildSkillCooldownSMSG.FromProto(e.GuildSkillCooldown),
       [Envelope.MessageOneofCase.GuildNotice] = e => Guild.GuildNoticeSMSG.FromProto(e.GuildNotice),
