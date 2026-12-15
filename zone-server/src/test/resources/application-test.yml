@@ -5,6 +5,7 @@ zone:
   # Several test contexts share one database and one node id.
   cluster:
     node-registration: false
+    exit-when-lost: false
 
 # Measuring every road between towns after boot would slow every test context down.
 blackboard:

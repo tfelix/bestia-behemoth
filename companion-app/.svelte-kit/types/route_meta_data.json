@@ -1,0 +1,55 @@
+{
+	"/": [
+		"src/routes/+layout.ts",
+		"src/routes/+layout.ts"
+	],
+	"/auth/callback": [
+		"src/routes/+layout.ts"
+	],
+	"/interregnum": [
+		"src/routes/+layout.ts"
+	],
+	"/login": [
+		"src/routes/+layout.ts"
+	],
+	"/masters": [
+		"src/routes/+layout.ts"
+	],
+	"/m/[id]": [
+		"src/routes/+layout.ts",
+		"src/routes/+layout.ts"
+	],
+	"/m/[id]/bag": [
+		"src/routes/+layout.ts"
+	],
+	"/m/[id]/bestia": [
+		"src/routes/+layout.ts"
+	],
+	"/m/[id]/board": [
+		"src/routes/+layout.ts"
+	],
+	"/m/[id]/chat": [
+		"src/routes/+layout.ts"
+	],
+	"/m/[id]/compendium": [
+		"src/routes/+layout.ts"
+	],
+	"/m/[id]/diary": [
+		"src/routes/+layout.ts"
+	],
+	"/m/[id]/mail": [
+		"src/routes/+layout.ts"
+	],
+	"/m/[id]/map": [
+		"src/routes/+layout.ts"
+	],
+	"/m/[id]/survey": [
+		"src/routes/+layout.ts"
+	],
+	"/m/[id]/workshop": [
+		"src/routes/+layout.ts"
+	],
+	"/settings": [
+		"src/routes/+layout.ts"
+	]
+}

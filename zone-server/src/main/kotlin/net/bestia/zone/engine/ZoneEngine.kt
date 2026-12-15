@@ -1,5 +1,6 @@
 package net.bestia.zone.engine
 
+import net.bestia.zone.persistence.WriteFence
 import net.bestia.zone.ecs.core.Departure
 import io.github.oshai.kotlinlogging.KotlinLogging
 import jakarta.annotation.PreDestroy
@@ -59,6 +60,7 @@ class ZoneEngine(
   private val entityAudience: EntityAudience,
   private val snapshotBuilder: EntitySnapshotBuilder,
   private val tickMetrics: TickMetrics,
+  private val fence: WriteFence = WriteFence.OPEN,
 ) {
 
   private data class RemovedComponentRecord(
@@ -172,6 +174,8 @@ class ZoneEngine(
     world.bindTickThread()
     try {
       while (running) {
+        if (standsStill()) continue
+
         val droppedBefore = clock.droppedSteps
         val due = clock.dueSteps(System.nanoTime())
         val dropped = clock.droppedSteps - droppedBefore
@@ -183,6 +187,15 @@ class ZoneEngine(
     } finally {
       world.unbindTickThread()
     }
+  }
+
+  /** A node that cannot prove its id simulates nothing; the time it stood still is not caught up. */
+  private fun standsStill(): Boolean {
+    if (fence.state() == WriteFence.State.OPEN) return false
+
+    Thread.sleep(FENCED_POLL_MILLIS)
+    clock = FixedStepClock(stepNanos, MAX_CATCH_UP_STEPS, System.nanoTime())
+    return true
   }
 
   private fun tickSafely(skippedTime: Float) {
@@ -529,6 +542,7 @@ class ZoneEngine(
 
   companion object {
     private val LOG = KotlinLogging.logger { }
+    private const val FENCED_POLL_MILLIS = 50L
 
     const val TICK_THREAD_NAME = "zone-tick"
 

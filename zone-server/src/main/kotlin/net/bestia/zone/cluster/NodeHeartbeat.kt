@@ -18,6 +18,7 @@ class NodeHeartbeat(
   private val leases: SingletonLeases,
   private val peers: LinkPeerWatch,
   private val config: ClusterConfig,
+  private val fence: NodeFence,
 ) : SmartLifecycle {
 
   private var timer: ScheduledExecutorService? = null
@@ -26,6 +27,7 @@ class NodeHeartbeat(
     if (!config.nodeRegistration) return
 
     registration.claim()
+    fence.proofRenewed()
     // At once, so a node knows its peers before it takes its first connection.
     lookForPeers()
 
@@ -38,6 +40,7 @@ class NodeHeartbeat(
   private fun beat() {
     try {
       registration.heartbeat()
+      if (registration.isSuperseded) fence.lose() else fence.proofRenewed()
     } catch (e: Exception) {
       LOG.warn(e) { "Could not write this node's heartbeat" }
     }
