@@ -109,6 +109,25 @@ class RemoteWatchersTest {
     assertNull(sut.nodeOf(ACCOUNT))
   }
 
+  @Test
+  fun `a node that starts over holds nothing here, and its players are told what vanishes`() {
+    val unsent = mutableListOf<ChunkPos>()
+    subscriptions.onChunkUnsent { _, chunk -> unsent += chunk }
+    sut.apply(VIEWER_NODE, ChunkWatch(ACCOUNT, MINE, holds = true))
+    sendTheOwed()
+    sut.apply(OTHER_NODE, ChunkWatch(OTHER_ACCOUNT, MINE, holds = true))
+    sendTheOwed()
+    sut.apply(VIEWER_NODE, ChunkWatch(ACCOUNT, OTHER_OF_MINE, holds = true))
+
+    sut.startOver(VIEWER_NODE)
+    sendTheOwed()
+
+    assertEquals(listOf(MINE), unsent)
+    assertEquals(setOf(OTHER_ACCOUNT), subscriptions.subscribersOf(MINE))
+    assertEquals(emptySet(), subscriptions.subscribersOf(OTHER_OF_MINE))
+    assertEquals(VIEWER_NODE, sut.nodeOf(ACCOUNT))
+  }
+
   private fun sendTheOwed() {
     owed.serve(perAccount = 10) { accountId, chunk ->
       subscriptions.markSent(accountId, chunk)

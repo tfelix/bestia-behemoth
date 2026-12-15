@@ -57,6 +57,19 @@ class RemoteWatchers(
     if (holdsNothing) idleSince[watch.accountId] = now()
   }
 
+  /**
+   * The players of [nodeId] let go of every chunk, and are told what vanishes with it: their node tells next
+   * what they hold. For a node whose picture of this one may be wrong, because a message between them was lost.
+   */
+  fun startOver(nodeId: Int) {
+    val accounts = nodeByAccount.filterValues { it == nodeId }.keys
+    for (accountId in accounts) {
+      owed.forget(accountId)
+      subscriptions.sentTo(accountId).toList().forEach { subscriptions.unsend(accountId, it) }
+      idleSince[accountId] = now()
+    }
+  }
+
   /** The players of a node that is gone see nothing any more. */
   fun forgetNode(nodeId: Int) {
     val gone = nodeByAccount.filterValues { it == nodeId }.keys
