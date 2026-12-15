@@ -1,0 +1,128 @@
+/*
+ * The night sky over the Rift: deep blue, a cyan primary and a violet accent. The tokens are the ones of the
+ * first Lovable draft, so the site keeps its look.
+ */
+:root {
+	color-scheme: dark;
+	--background: oklch(0.16 0.03 265);
+	--foreground: oklch(0.95 0.01 250);
+	--card: oklch(0.21 0.035 265);
+	--primary: oklch(0.82 0.13 190);
+	--primary-foreground: oklch(0.16 0.03 265);
+	--muted: oklch(0.28 0.04 265);
+	--muted-foreground: oklch(0.72 0.03 255);
+	--accent: oklch(0.72 0.17 300);
+	--border: oklch(1 0 0 / 12%);
+	--radius: 0.25rem;
+	--shadow-glow: 0 0 40px -10px color-mix(in oklab, var(--primary) 60%, transparent);
+
+	--font-display: 'Cinzel', serif;
+	--font-sans: 'Lato', sans-serif;
+	--content-width: 72rem;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0;
+	border: 0 solid var(--border);
+}
+
+html {
+	scroll-behavior: smooth;
+	-webkit-text-size-adjust: 100%;
+}
+
+body {
+	min-height: 100vh;
+	background-color: var(--background);
+	color: var(--foreground);
+	font-family: var(--font-sans);
+	line-height: 1.5;
+	-webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+	font-family: var(--font-display);
+	font-weight: 500;
+	font-size: inherit;
+}
+
+a {
+	color: inherit;
+	text-decoration: none;
+}
+
+img {
+	display: block;
+	max-width: 100%;
+	height: auto;
+}
+
+ul,
+ol {
+	list-style: none;
+}
+
+/* Content column with the page gutter, used by every section. */
+.wrap {
+	width: 100%;
+	max-width: var(--content-width);
+	margin-inline: auto;
+	padding-inline: 1.5rem;
+}
+
+.eyebrow {
+	font-size: 0.875rem;
+	line-height: 1.25rem;
+	text-transform: uppercase;
+	letter-spacing: 0.4em;
+	color: var(--primary);
+}
+
+.button {
+	display: inline-block;
+	padding: 1rem 2rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.1em;
+	transition:
+		background-color 150ms,
+		border-color 150ms,
+		color 150ms;
+}
+
+.button.primary {
+	background: var(--primary);
+	color: var(--primary-foreground);
+}
+
+.button.primary:hover {
+	background: color-mix(in oklab, var(--primary) 90%, transparent);
+}
+
+.button.outline {
+	border: 1px solid color-mix(in oklab, var(--foreground) 30%, transparent);
+}
+
+.button.outline:hover {
+	border-color: var(--primary);
+	color: var(--primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
+
+	*,
+	*::before,
+	*::after {
+		transition: none !important;
+	}
+}
