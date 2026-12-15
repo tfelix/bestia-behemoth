@@ -54,9 +54,16 @@ interface World {
   /** Returns null while systems iterate, because the removal is deferred. */
   fun <T : Component> remove(id: EntityId, type: KClass<T>): T?
 
+  /** Never yields a [Ghost]: what another node simulates is not this node's to change. */
   fun query(vararg types: KClass<out Component>): Query
 
-  /** Visits every `(entity, component)` pair currently stored for [type]. */
+  /** Whether [id] is a [Ghost]. A system may ask without declaring the component. */
+  fun isGhost(id: EntityId): Boolean
+
+  /** As [query], with the copies of other nodes' entities among the rows. Read them, do not write to them. */
+  fun queryWithGhosts(vararg types: KClass<out Component>): Query
+
+  /** Visits every `(entity, component)` pair currently stored for [type], no [Ghost] among them. */
   fun <T : Component> each(type: KClass<T>, action: (EntityId, T) -> Unit)
 
   /** Runs [block] now, or at the next safe sync point if systems are iterating. */
