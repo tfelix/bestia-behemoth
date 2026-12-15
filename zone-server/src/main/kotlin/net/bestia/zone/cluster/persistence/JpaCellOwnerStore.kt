@@ -32,6 +32,13 @@ class JpaCellOwnerStore(
     } ?: 0
   }
 
+  override fun regroup(groupByCell: IntArray): Int {
+    return transaction.execute {
+      val misgrouped = repository.findAll().filter { it.cell < groupByCell.size && it.moveGroup != groupByCell[it.cell] }
+      misgrouped.sumOf { repository.setMoveGroup(it.cell, groupByCell[it.cell]) }
+    } ?: 0
+  }
+
   private companion object {
     const val FIRST_EPOCH = 1L
   }

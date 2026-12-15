@@ -51,4 +51,14 @@ class JpaCellOwnerStoreTest {
     repository.saveAndFlush(moved)
     assertTrue(store.changeStamp() > afterGrowth)
   }
+
+  @Test
+  fun `only the cells whose group changed are written`() {
+    store.claimUnowned(cellCount = 3, nodeId = 5)
+
+    assertEquals(1, store.regroup(intArrayOf(0, 0, 2)))
+    assertEquals(0, store.regroup(intArrayOf(0, 0, 2)))
+
+    assertEquals(listOf(0, 0, 2), store.all().sortedBy { it.cell }.map { it.moveGroup })
+  }
 }

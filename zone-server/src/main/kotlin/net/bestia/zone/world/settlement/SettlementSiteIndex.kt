@@ -12,6 +12,7 @@ import net.bestia.worldgen.vector.FootprintFeature
 import net.bestia.worldgen.vector.PointMarker
 import net.bestia.worldgen.vector.Vec2d
 import net.bestia.worldgen.voxel.BuildingProps
+import net.bestia.zone.geometry.UndividedGround
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.world.WorldService
 import net.bestia.zone.world.stream.ChunkCoords
@@ -30,7 +31,7 @@ import org.springframework.stereotype.Service
 @Service
 class SettlementSiteIndex(
   private val worldService: WorldService
-) {
+) : UndividedGround {
 
   /**
    * Its own copy of the settlement list, which the ambient layer also builds.
@@ -43,6 +44,11 @@ class SettlementSiteIndex(
   }
 
   private val sites = HashMap<Int, SettlementSite>()
+
+  /** The ground each settlement graded: its buildings, its people and their trades stand on it. */
+  override fun grounds(): List<UndividedGround.Ground> {
+    return entries().map { UndividedGround.Ground(it.x, it.y, it.footprintRadius) }
+  }
 
   /** Every standing settlement of [tiers]. Builds each site, so it is for boot rather than the tick. */
   fun sitesOf(tiers: Set<SettlementTier>): List<SettlementSite> {

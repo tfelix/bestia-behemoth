@@ -1,5 +1,6 @@
 package net.bestia.zone.cluster
 
+import net.bestia.zone.geometry.UndividedGround
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.world.WorldService
 import org.springframework.stereotype.Component
@@ -23,6 +24,10 @@ class WorldCells(
 
   fun ofColumn(chunkX: Int, chunkY: Int): Int {
     return grid.cellOfColumn(chunkX, chunkY)
+  }
+
+  fun touching(ground: UndividedGround.Ground): Set<Int> {
+    return grid.cellsTouching(ground)
   }
 
   fun columnsOf(cell: Int): CellGrid.Columns {

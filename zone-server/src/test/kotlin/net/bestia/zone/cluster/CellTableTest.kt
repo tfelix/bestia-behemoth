@@ -115,6 +115,10 @@ class CellTableTest {
 
       return free.size
     }
+
+    override fun regroup(groupByCell: IntArray): Int {
+      return 0
+    }
   }
 
   private companion object {

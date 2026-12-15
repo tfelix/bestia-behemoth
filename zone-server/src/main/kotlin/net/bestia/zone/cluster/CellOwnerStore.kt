@@ -16,6 +16,14 @@ interface CellOwnerStore {
   fun claimUnowned(cellCount: Int, nodeId: Int): Int
 
   /**
+   * Writes the move group of every cell that has a row.
+   *
+   * @param groupByCell the group of each cell, at the cell's number
+   * @return how many rows changed
+   */
+  fun regroup(groupByCell: IntArray): Int
+
+  /**
    * @property epoch counts the owners the cell had. A write that names an older epoch comes from a node that
    *   gave the cell away.
    * @property moveGroup the lowest cell of the cells that change their owner only together with this one
