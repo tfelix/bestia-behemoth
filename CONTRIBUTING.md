@@ -29,8 +29,8 @@ Before handing work over, run the whole suite once; `./gradlew test` includes th
 
 ## Protobuf messages
 
-After editing a `.proto` file, regenerate the client's C# classes by running `gen-protobuf.bat` in
-`libs/protocol/`, and commit the generated files together with the change.
+After editing a `.proto` file, regenerate the client's C# classes with `./gradlew :protocol:genCSharp`,
+and commit the generated files together with the change.
 
 ## Third-party assets
 

@@ -59,7 +59,7 @@ dependencies {
      * BOM. `junit-platform.properties` needs the orderer to start the longest classes first: with classes running
      * concurrently, the one that starts last is the one the whole run waits for.
      */
-    testImplementation platform('org.junit:junit-bom:5.11.4')
+    testImplementation platform(libs.junit.bom)
     testImplementation 'org.jetbrains.kotlin:kotlin-test-junit5'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
