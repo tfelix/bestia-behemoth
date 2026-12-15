@@ -3,6 +3,7 @@ package net.bestia.zone.cards
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.bnet.proto.OperationErrorProto.OpError
 import net.bestia.zone.account.persistence.MasterRepository
+import net.bestia.zone.cards.match.CardRatings
 import net.bestia.zone.cards.match.CardTableLoader
 import net.bestia.zone.cards.persistence.CardAlbumRepository
 import net.bestia.zone.cards.persistence.CardDeck
@@ -32,6 +33,7 @@ class CardDecks(
   private val albums: CardAlbumRepository,
   private val itemTemplates: ItemTemplateRegistry,
   private val tables: CardTableLoader,
+  private val ratings: CardRatings,
   private val connections: ConnectionInfoService,
   private val transactions: TransactionTemplate,
   private val out: OutMessageProcessor,
@@ -130,7 +132,7 @@ class CardDecks(
       )
     }
 
-    return CardDecksSMSG(views, owned, MAX_DECKS)
+    return CardDecksSMSG(views, owned, MAX_DECKS, ratings.standing(masterId))
   }
 
   /** Free copies by rules card id, in the bag and in the albums in the bag. */
