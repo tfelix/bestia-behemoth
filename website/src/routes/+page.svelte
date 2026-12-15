@@ -5,6 +5,7 @@
 	import explore from '#lib/assets/explore.jpg';
 	import PageMeta from '#lib/components/PageMeta.svelte';
 	import PostCard from '#lib/components/PostCard.svelte';
+	import PrivacySection from '#lib/components/PrivacySection.svelte';
 	import { DOCS_URL, GITHUB_URL, SITE_ORIGIN } from '#lib/site.ts';
 
 	let { data } = $props();
@@ -110,6 +111,8 @@
 		{/each}
 	</div>
 </section>
+
+<PrivacySection />
 
 <section class="wrap news">
 	<div class="news-head">

@@ -1,6 +1,10 @@
 <footer>
 	<p class="logo">BESTIA</p>
 	<p>Open-source fantasy MMORPG · Kotlin &amp; Godot · Artwork is placeholder concept art.</p>
+	<p>
+		Developed in the EU · No tracking, no ads · This site sets no cookies ·
+		<a href="/#privacy">Privacy</a>
+	</p>
 </footer>
 
 <style>
@@ -21,5 +25,13 @@
 		font-family: var(--font-display);
 		letter-spacing: 0.3em;
 		color: var(--foreground);
+	}
+
+	a {
+		color: var(--primary);
+	}
+
+	a:hover {
+		text-decoration: underline;
 	}
 </style>
