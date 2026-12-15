@@ -21,6 +21,7 @@ import net.bestia.zone.cards.match.CardTableLoader
 import net.bestia.zone.cards.net.AnswerCardMatchCMSG
 import net.bestia.zone.cards.net.CardMatchActionCMSG
 import net.bestia.zone.cards.net.ChallengeCardMatchCMSG
+import net.bestia.zone.cards.net.GetCardDecksCMSG
 import net.bestia.zone.cards.net.SaveCardDeckCMSG
 import net.bestia.zone.cards.pack.CardPacks
 import net.bestia.zone.ecs.core.WorldView
@@ -168,6 +169,10 @@ class CardMatchScenarios : BestiaNoSocketScenario(autoClientConnect = false) {
     assertEquals(before.getValue(winner).wins + 1, ratings.standing(winner.masterId).wins)
     assertEquals(before.getValue(loser).losses + 1, ratings.standing(loser.masterId).losses)
     assertTrue(ends.getValue(winner).standing.after > before.getValue(winner).after)
+
+    // The deck window shows the record from the decks answer.
+    winner.client.sendMessage(GetCardDecksCMSG(winner.accountId))
+    assertEquals(ratings.standing(winner.masterId), winner.client.getLastReceived(CardDecksSMSG::class).standing)
   }
 
   @Test
