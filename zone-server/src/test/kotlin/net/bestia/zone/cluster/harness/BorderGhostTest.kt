@@ -1,0 +1,89 @@
+package net.bestia.zone.cluster.harness
+
+import net.bestia.zone.battle.ecs.status.Health
+import net.bestia.zone.cluster.harness.PlayerAtTheBorder.Companion.WAIT
+import net.bestia.zone.ecs.core.Ghost
+import net.bestia.zone.movement.ecs.Position
+import net.bestia.zone.util.EntityId
+import org.awaitility.Awaitility.await
+import org.junit.jupiter.api.AfterAll
+import org.junit.jupiter.api.BeforeAll
+import org.junit.jupiter.api.MethodOrderer
+import org.junit.jupiter.api.Order
+import org.junit.jupiter.api.TestInstance
+import org.junit.jupiter.api.TestMethodOrder
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+
+/** A bestia of one node stands at the border: the other node holds a copy of it and does not simulate that copy. */
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
+@TestMethodOrder(MethodOrderer.OrderAnnotation::class)
+class BorderGhostTest {
+
+  private lateinit var world: SplitWorld
+  private lateinit var player: PlayerAtTheBorder
+  private var blob: EntityId = 0L
+
+  @BeforeAll
+  fun start() {
+    world = SplitWorld()
+    player = PlayerAtTheBorder(world)
+    blob = player.spawnBlobAcrossTheBorder().first
+  }
+
+  @AfterAll
+  fun stop() {
+    world.close()
+  }
+
+  @Test
+  @Order(1)
+  fun `a bestia at the border stands on the neighbour node as a ghost, where it is and as hurt as it is`() {
+    await().atMost(WAIT).until { inTheWest { isGhost(blob) } }
+
+    val original = world.onTick(world.east) { get(blob, Position::class)!!.toVec3L() to get(blob, Health::class)!!.max }
+    val ghost = inTheWest { get(blob, Position::class)!!.toVec3L() to get(blob, Health::class)!!.max }
+    assertEquals(original, ghost)
+    assertEquals(SplitWorld.EAST_NODE_ID, inTheWest { get(blob, Ghost::class)!!.ownerNodeId })
+  }
+
+  @Test
+  @Order(2)
+  fun `the neighbour node does not simulate the ghost`() {
+    val simulated = inTheWest { query(Position::class, Health::class).map { it } }
+
+    assertFalse(blob in simulated)
+  }
+
+  @Test
+  @Order(3)
+  fun `what happens to the bestia shows on its ghost`() {
+    world.onTick(world.east) { get(blob, Health::class)!!.current = 1 }
+
+    await().atMost(WAIT).until { inTheWest { get(blob, Health::class)?.current == 1 } }
+  }
+
+  @Test
+  @Order(4)
+  fun `the ghost goes when the bestia dies`() {
+    world.onTick(world.east) { destroy(blob) }
+
+    await().atMost(WAIT).until { inTheWest { !isAlive(blob) } }
+  }
+
+  @Test
+  @Order(5)
+  fun `the ghosts of a node that is gone go with it`() {
+    val another = player.spawnBlobAcrossTheBorder().first
+    await().atMost(WAIT).until { inTheWest { isGhost(another) } }
+
+    world.stopEast()
+
+    await().atMost(WAIT).until { inTheWest { !isAlive(another) } }
+  }
+
+  private fun <T> inTheWest(read: net.bestia.zone.ecs.core.World.() -> T): T {
+    return world.onTick(world.west, read)
+  }
+}
