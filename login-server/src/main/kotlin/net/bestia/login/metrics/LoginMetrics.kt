@@ -1,12 +1,14 @@
 package net.bestia.login.metrics
 
 import io.micrometer.core.instrument.Counter
+import io.micrometer.core.instrument.Gauge
 import io.micrometer.core.instrument.MeterRegistry
 import io.micrometer.core.instrument.Timer
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry
 import net.bestia.account.KickReason
 import net.bestia.login.gamelogin.GameLoginReason
 import net.bestia.login.gamelogin.LoginClient
+import net.bestia.login.pow.ProofOfWorkResult
 import org.springframework.stereotype.Component
 import java.time.Duration
 import java.util.EnumMap
@@ -82,7 +84,7 @@ class LoginMetrics(private val registry: MeterRegistry = SimpleMeterRegistry()) 
 
   enum class GmAction { KICK, BAN }
 
-  enum class SweepJob { AUTHORIZATION_CODE, LOGIN_SESSION, REFRESH_TOKEN, WEBAUTHN_CEREMONY, RATE_LIMIT }
+  enum class SweepJob { AUTHORIZATION_CODE, LOGIN_SESSION, REFRESH_TOKEN, WEBAUTHN_CEREMONY, RATE_LIMIT, PROOF_OF_WORK }
 
   private val assertions = enumCounters<AssertionResult>("login.assertion") { "result" to it.tag() }
 
@@ -142,6 +144,8 @@ class LoginMetrics(private val registry: MeterRegistry = SimpleMeterRegistry()) 
   private val rateLimitDenials = (RATE_LIMIT_BUCKETS + OTHER_BUCKET).associateWith {
     counter("login.ratelimit.denied", "bucket" to it)
   }
+
+  private val proofsOfWork = enumCounters<ProofOfWorkResult>("login.pow.verified") { "result" to it.tag() }
 
   private val kicksPublished = KickReason.entries.associateWith { reason ->
     mapOf(
@@ -234,6 +238,15 @@ class LoginMetrics(private val registry: MeterRegistry = SimpleMeterRegistry()) 
     rateLimitDenials.getValue(if (bucket in RATE_LIMIT_BUCKETS) bucket else OTHER_BUCKET).increment()
   }
 
+  fun proofOfWork(result: ProofOfWorkResult) {
+    proofsOfWork.getValue(result).increment()
+  }
+
+  /** The difficulty a challenge issued now would carry; it rises with the load of all addresses together. */
+  fun proofOfWorkDifficulty(current: () -> Long) {
+    Gauge.builder("login.pow.difficulty") { current() }.register(registry)
+  }
+
   fun kickPublished(reason: KickReason, succeeded: Boolean, elapsedNanos: Long) {
     kicksPublished.getValue(reason).getValue(succeeded).increment()
     kickPublishTimers.getValue(succeeded).record(Duration.ofNanos(elapsedNanos))
@@ -282,7 +295,7 @@ class LoginMetrics(private val registry: MeterRegistry = SimpleMeterRegistry()) 
       "start", "exchange", "refresh", "revoke",
       "web-client-start", "web-client-exchange", "web-client-refresh",
       "assert-options", "assert-verify", "register-options", "register-verify",
-      "credential-options", "credential-verify", "recover", "session-complete",
+      "credential-options", "credential-verify", "recover", "session-complete", "pow-challenge",
     )
 
     private const val OTHER_BUCKET = "other"
