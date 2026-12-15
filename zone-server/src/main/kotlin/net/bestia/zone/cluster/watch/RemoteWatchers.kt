@@ -2,12 +2,13 @@ package net.bestia.zone.cluster.watch
 
 import net.bestia.zone.cluster.OwnedCells
 import net.bestia.zone.world.stream.ChunkSubscriptionService
+import net.bestia.zone.world.stream.OwedChunks
 import org.springframework.stereotype.Component
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * The owner's side: accounts that play on another node and hold chunks of this one. Each is a subscriber of
- * those chunks like a player of this node, so it is sent the entities, props and edits in them.
+ * The owner's side: accounts that play on another node and hold chunks of this one. Each is sent the chunk and
+ * is then a subscriber of it like a player of this node, so it is sent the entities, props and edits in it.
  *
  * Changed on the tick only. [nodeOf] is read by whoever sends.
  */
@@ -15,6 +16,7 @@ import java.util.concurrent.ConcurrentHashMap
 class RemoteWatchers(
   private val subscriptions: ChunkSubscriptionService,
   private val owned: OwnedCells,
+  private val owed: OwedChunks,
   private val now: () -> Long = System::nanoTime,
 ) {
 
@@ -41,24 +43,25 @@ class RemoteWatchers(
   private fun hold(fromNode: Int, watch: ChunkWatch) {
     // Sent before the chunk's cell left this node: its new owner hears of the account by itself.
     if (!owned.ownsColumn(watch.chunk.x, watch.chunk.y)) return
-    if (watch.chunk in subscriptions.sentTo(watch.accountId)) return
-
     nodeByAccount[watch.accountId] = fromNode
     idleSince.remove(watch.accountId)
-    subscriptions.markSent(watch.accountId, watch.chunk)
+    owed.owe(watch.accountId, watch.chunk)
   }
 
   private fun letGo(watch: ChunkWatch) {
     if (!nodeByAccount.containsKey(watch.accountId)) return
 
+    owed.cancel(watch.accountId, watch.chunk)
     subscriptions.unsend(watch.accountId, watch.chunk)
-    if (subscriptions.sentTo(watch.accountId).isEmpty()) idleSince[watch.accountId] = now()
+    val holdsNothing = subscriptions.sentTo(watch.accountId).isEmpty() && !owed.isOwedTo(watch.accountId)
+    if (holdsNothing) idleSince[watch.accountId] = now()
   }
 
   /** The players of a node that is gone see nothing any more. */
   fun forgetNode(nodeId: Int) {
     val gone = nodeByAccount.filterValues { it == nodeId }.keys
     for (accountId in gone) {
+      owed.forget(accountId)
       subscriptions.forget(accountId)
       nodeByAccount.remove(accountId)
       idleSince.remove(accountId)

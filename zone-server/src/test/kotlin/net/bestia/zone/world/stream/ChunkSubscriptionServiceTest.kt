@@ -208,6 +208,28 @@ class ChunkSubscriptionServiceTest {
   }
 
   @Test
+  fun `a chunk of another node that is sent again is reported there again`() {
+    val elsewhere = RecordingForeignChunks(foreign = setOf(b))
+    subscriptions.leaveForeignChunksTo(elsewhere)
+
+    subscriptions.markSent(1L, b)
+    subscriptions.markSent(1L, b)
+    subscriptions.unsend(1L, b)
+
+    assertEquals(listOf("watch 1 $b", "watch 1 $b", "unwatch 1 $b"), elsewhere.told)
+  }
+
+  @Test
+  fun `a chunk that is sent twice is taken off its column once`() {
+    subscriptions.markSent(1L, a)
+    subscriptions.markSent(1L, a)
+
+    subscriptions.unsend(1L, a)
+
+    assertTrue(subscriptions.subscribersOfColumn(a.x, a.y).isEmpty())
+  }
+
+  @Test
   fun `the other node hears when the chunk is let go, and when the account is gone`() {
     val elsewhere = RecordingForeignChunks(foreign = setOf(a, b))
     subscriptions.leaveForeignChunksTo(elsewhere)
