@@ -1,6 +1,7 @@
 package net.bestia.zone.cluster.relay
 
 import org.springframework.stereotype.Component
+import net.bestia.account.Authority
 import java.util.concurrent.ConcurrentHashMap
 
 /** The accounts connected to this node that play on another one, each with that sim node. */
@@ -8,10 +9,17 @@ import java.util.concurrent.ConcurrentHashMap
 class GatewayRoutes {
 
   private val simNodeOf = ConcurrentHashMap<Long, Int>()
+  private val authoritiesOf = ConcurrentHashMap<Long, Set<Authority>>()
   private val dropped = ConcurrentHashMap.newKeySet<Long>()
 
-  fun route(accountId: Long, simNodeId: Int) {
+  /** @param authorities kept so the connection can be reported again to a sim node that restarted */
+  fun route(accountId: Long, simNodeId: Int, authorities: Set<Authority> = emptySet()) {
+    authoritiesOf[accountId] = authorities
     simNodeOf[accountId] = simNodeId
+  }
+
+  fun authoritiesOf(accountId: Long): Set<Authority> {
+    return authoritiesOf[accountId].orEmpty()
   }
 
   fun simNodeOf(accountId: Long): Int? {
@@ -19,6 +27,7 @@ class GatewayRoutes {
   }
 
   fun forget(accountId: Long): Int? {
+    authoritiesOf.remove(accountId)
     return simNodeOf.remove(accountId)
   }
 
@@ -28,6 +37,7 @@ class GatewayRoutes {
    */
   fun drop(accountId: Long): Int? {
     dropped += accountId
+    authoritiesOf.remove(accountId)
     return simNodeOf.remove(accountId)
   }
 

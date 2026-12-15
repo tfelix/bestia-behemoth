@@ -22,7 +22,8 @@ class TwoNodes(gatewayProperties: List<String> = emptyList()) : AutoCloseable {
   /** Its own database: creating the schema anew would pull the rows from under the test contexts kept for later. */
   private val database = "two-nodes-${DATABASES.incrementAndGet()}"
 
-  val sim: ZoneNode = start(SIM_NODE_ID, "spring.jpa.hibernate.ddl-auto=create")
+  var sim: ZoneNode = start(SIM_NODE_ID, "spring.jpa.hibernate.ddl-auto=create")
+    private set
 
   val gateway: ZoneNode = start(
     GATEWAY_NODE_ID,
@@ -48,6 +49,12 @@ class TwoNodes(gatewayProperties: List<String> = emptyList()) : AutoCloseable {
       .run(*overrides.map { "--$it" }.toTypedArray())
 
     return ZoneNode(nodeId, context)
+  }
+
+  /** Stops the node that simulates and starts it again on the database it left, as a restarted process would. */
+  fun restartSim() {
+    sim.context.close()
+    sim = start(SIM_NODE_ID, "spring.jpa.hibernate.ddl-auto=none", "test.scenario-data=false")
   }
 
   /** The gateway first: the node that simulates saves the world on its way out. */
