@@ -1,5 +1,6 @@
 package net.bestia.zone.ecs.core
 
+import kotlin.test.assertFalse
 import net.bestia.zone.util.EntityId
 
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -36,6 +37,26 @@ class QueryTest {
 
     assertEquals(fullEntities, visited.toSet())
     assertEquals(fullEntities.size, visited.size)
+  }
+
+  @Test
+  fun `a ghost is in no query and no each, unless it is asked for`() {
+    val world = testWorld()
+    val own = world.createEntity { id -> add(id, QPosition()) }
+    val ghost = world.createEntity { id ->
+      add(id, QPosition())
+      add(id, Ghost(ownerNodeId = 2))
+    }
+
+    val visited = mutableListOf<EntityId>()
+    world.each(QPosition::class) { id, _ -> visited += id }
+
+    assertEquals(listOf(own), world.query(QPosition::class).map { it })
+    assertEquals(listOf(own), visited)
+    assertEquals(setOf(own, ghost), world.queryWithGhosts(QPosition::class).map { it }.toSet())
+    assertEquals(listOf(ghost), world.query(Ghost::class).map { it })
+    assertTrue(world.isGhost(ghost))
+    assertFalse(world.isGhost(own))
   }
 
   @Test

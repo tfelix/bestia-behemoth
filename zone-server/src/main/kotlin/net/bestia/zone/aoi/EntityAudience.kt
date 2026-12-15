@@ -32,6 +32,8 @@ class EntityAudience(
    * world lock.
    */
   fun of(world: World, entityId: EntityId): Set<AccountId> {
+    if (world.isGhost(entityId)) return emptySet()
+
     val observers = entityVisibility.observersOf(entityId)
     val owner = ownerOf(world, entityId) ?: return observers
 
@@ -43,6 +45,9 @@ class EntityAudience(
    * to another node addresses it the same way. Tick thread, or under the world lock.
    */
   fun of(world: World, entityId: EntityId, targets: SyncTargets): Collection<AccountId> {
+    // The node that owns the entity tells the clients about it.
+    if (world.isGhost(entityId)) return emptyList()
+
     return when (targets) {
       is SyncTargets.PublicInRange -> of(world, entityId)
       is SyncTargets.OwnerOnly -> listOfNotNull(world.get(entityId, Account::class)?.accountId)

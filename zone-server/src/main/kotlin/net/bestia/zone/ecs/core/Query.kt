@@ -41,7 +41,7 @@ class Query internal constructor(
 
   private fun matchesAll(driver: ComponentStore<out Component>, id: EntityId): Boolean {
     for (s in storeList) if (s !== driver && !s.has(id)) return false
-    for (s in excluded) if (s.has(id)) return false
+    for (s in excluded) if (s.size > 0 && s.has(id)) return false
     return true
   }
 
