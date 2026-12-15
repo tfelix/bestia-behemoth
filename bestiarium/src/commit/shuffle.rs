@@ -35,6 +35,21 @@ pub fn shuffle(cards: &[CardId], seed: &Digest) -> Vec<CardId> {
     order
 }
 
+/// The places of the cards a master takes from the middle of the own deck. `value` comes from
+/// the opponent after the master's last move, so the master cannot know the places before.
+pub(crate) struct Picks(RandomStream);
+
+impl Picks {
+    pub(crate) fn new(value: &Digest) -> Self {
+        Picks(RandomStream::new(&tagged("bestiarium/pick", &[value])))
+    }
+
+    /// Which of `count` places the next card takes.
+    pub(crate) fn next_index(&mut self, count: u32) -> u32 {
+        self.0.below(count)
+    }
+}
+
 /// Random numbers from a seed: block `n` is the hash of seed and `n`, read as eight `u32`.
 struct RandomStream {
     seed: Digest,

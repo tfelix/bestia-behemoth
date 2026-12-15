@@ -44,7 +44,7 @@ pub const SEASON_DECK: &[&str] = &[
     "Conehurler",
     "Rootsurge",
     "Turning Season",
-    "Hill Ogre",
+    "Seedbearer",
     "Pack Instinct",
     "Old Map",
 ];

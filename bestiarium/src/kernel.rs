@@ -2,6 +2,7 @@
 
 use crate::action::{Action, Illegal};
 use crate::card::{CardDef, CardId, CardKind, Effect, Keyword, Upkeep, chosen_aim};
+use crate::commit::Picks;
 use crate::effect::Source;
 use crate::element::{Element, Mana};
 use crate::rules::RuleSet;
@@ -29,8 +30,10 @@ pub fn start(rules: &RuleSet, deck_sizes: [u32; 2], first: Seat) -> GameState {
             drew_from_empty_deck: false,
             to_mill: Vec::new(),
             to_arrange: 0,
-            arranged: BTreeMap::new(),
-            arranged_deck: Vec::new(),
+            places: BTreeMap::new(),
+            deck_top: Vec::new(),
+            deck_bottom: Vec::new(),
+            to_pick: Vec::new(),
         }
     };
     GameState {
@@ -117,6 +120,11 @@ pub fn step(
         }
         (Awaiting::Arrange(_), Action::Arrange { top, bottom }) => {
             next.arrange(seat, top, bottom)?
+        }
+        (Awaiting::Pick(_), Action::Pick { value }) => {
+            let mut picks = Picks::new(&value.0);
+            let taker = next.master_mut(seat.other());
+            taker.pick(|count| picks.next_index(count));
         }
         _ => return Err(Illegal::NotAwaited),
     }
@@ -286,12 +294,16 @@ impl GameState {
         master.hand_size += 1;
     }
 
-    /// An effect can leave a master with cards to show or to arrange. The game takes that
+    /// An effect can leave a master with cards to pick, show or arrange. The game takes that
     /// first and then waits again for what it waited for.
     fn await_hidden_cards(&mut self) {
+        self.first.pick_cards_to_arrange();
+        self.second.pick_cards_to_arrange();
         let owed_by = |seat: Seat| {
             let master = self.master(seat);
-            if !master.to_mill.is_empty() {
+            if !master.to_pick.is_empty() {
+                Some(Awaiting::Pick(seat.other()))
+            } else if !master.to_mill.is_empty() {
                 Some(Awaiting::Mill(seat))
             } else {
                 (master.to_arrange > 0).then_some(Awaiting::Arrange(seat))
@@ -299,7 +311,11 @@ impl GameState {
         };
         match owed_by(self.active).or(owed_by(self.active.other())) {
             Some(owed) => {
-                if !matches!(self.awaiting, Awaiting::Mill(_) | Awaiting::Arrange(_)) {
+                let hidden = matches!(
+                    self.awaiting,
+                    Awaiting::Mill(_) | Awaiting::Arrange(_) | Awaiting::Pick(_)
+                );
+                if !hidden {
                     self.interrupted = Some(self.awaiting);
                 }
                 self.awaiting = owed;

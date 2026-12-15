@@ -7,7 +7,7 @@ use crate::commit::{
 };
 use crate::kernel::{start, step};
 use crate::rules::RuleSet;
-use crate::state::{GameState, Outcome, Seat};
+use crate::state::{Awaiting, GameState, Outcome, Seat};
 use serde::{Deserialize, Serialize};
 
 /// The entries of one match that were checked so far, and what they add up to.
@@ -144,6 +144,14 @@ impl<'a> MatchLog<'a> {
         &self.entries
     }
 
+    /// The master who still has to commit to the deck order after a reshuffle. A chain link
+    /// awaited while one is owed is for that reshuffle, not for a pick.
+    pub fn owes_deck_root(&self) -> Option<Seat> {
+        (self.progress.stage == Stage::Play)
+            .then(|| self.progress.owes_deck_root())
+            .flatten()
+    }
+
     /// The result, once both masters have opened their secrets and decks.
     pub fn outcome(&self) -> Option<Outcome> {
         (self.progress.stage == Stage::Done)
@@ -197,7 +205,10 @@ impl Progress {
             Stage::Close => in_stage(Expected::Close),
             Stage::Done => None,
             Stage::Play => Some(match (self.owes_deck_root(), self.fresh_link) {
-                (None, _) => (self.state.awaiting.seat(), Expected::Move),
+                (None, _) => match self.state.awaiting {
+                    Awaiting::Pick(giver) => (giver, Expected::ChainLink),
+                    awaiting => (awaiting.seat(), Expected::Move),
+                },
                 (Some(owner), None) => (owner.other(), Expected::ChainLink),
                 (Some(owner), Some(_)) => (owner, Expected::DeckRoot),
             }),
@@ -265,8 +276,12 @@ impl Progress {
                     return Err(Fault::WrongOpening);
                 }
                 self.chain_links[own] = value.0;
-                self.fresh_link = Some(value.0);
-                return Ok(());
+                if self.owes_deck_root().is_some() {
+                    self.fresh_link = Some(value.0);
+                    return Ok(());
+                }
+                let pick = Action::Pick { value: *value };
+                return self.play(rules, seat, &pick, None);
             }
             (Expected::DeckRoot, Message::DeckRoot { root }) => {
                 let opponent_value = self.fresh_link.take();
@@ -362,9 +377,14 @@ impl Progress {
             (None, None) => true,
             (Some((draw_number, card)), Some(reveal)) => {
                 let place = self.state.master(seat).deck_place(draw_number);
-                let order = self.deck_orders[seat as usize].get(place.shuffle as usize);
-                (reveal.position, reveal.card) == (place.position, card)
-                    && order.is_some_and(|order| reveal.is_under(&order.root, order.size))
+                let order = place.and_then(|place| {
+                    let order = self.deck_orders[seat as usize].get(place.shuffle as usize)?;
+                    Some((place, order))
+                });
+                order.is_some_and(|(place, order)| {
+                    (reveal.position, reveal.card) == (place.position, card)
+                        && reveal.is_under(&order.root, order.size)
+                })
             }
             _ => false,
         };
