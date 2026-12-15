@@ -1,8 +1,10 @@
 package net.bestia.zone.cluster.harness
 
+import net.bestia.zone.cluster.CellTable
 import net.bestia.zone.cluster.ClusterNodeStore
 import net.bestia.zone.cluster.JobLeases
 import net.bestia.zone.cluster.OwnedCells
+import net.bestia.zone.cluster.WorldCells
 import net.bestia.zone.cluster.link.LinkPeer
 import net.bestia.zone.cluster.link.LinkTopic
 import net.bestia.zone.ecs.core.EcsWorld
@@ -57,6 +59,17 @@ class TwoNodesTest {
     assertEquals(nodes.sim.bean<WorldService>().config, nodes.gateway.bean<WorldService>().config)
     assertEquals(CellSet.All, nodes.sim.bean<OwnedCells>().current())
     assertEquals(CellSet.Of(emptySet()), nodes.gateway.bean<OwnedCells>().current())
+  }
+
+  @Test
+  fun `both nodes know the node that simulates as the owner of the cells`() {
+    val cells = nodes.sim.bean<WorldCells>().count
+
+    for (node in listOf(nodes.sim, nodes.gateway)) {
+      val table = node.bean<CellTable>()
+      assertEquals(setOf(TwoNodes.SIM_NODE_ID), table.owners())
+      assertEquals(cells, table.cellsOf(TwoNodes.SIM_NODE_ID).size)
+    }
   }
 
   @Test

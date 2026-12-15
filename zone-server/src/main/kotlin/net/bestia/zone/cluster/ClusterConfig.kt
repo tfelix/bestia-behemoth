@@ -6,8 +6,7 @@ import java.time.Duration
 
 /**
  * @property nodeRegistration off only where several zones of one node id share a database on purpose: the tests.
- * @property simulatesWorld false for a node that owns no ground: it serves connections and simulates nothing.
- *   Stands in until cells are handed out between nodes.
+ * @property simulatesWorld false for a node that claims no cells at its boot: it serves connections only.
  * @property publicEndpoint `host:port` a game client reaches this node's socket at.
  * @property holdTime how long a client whose sim node is away is kept waiting before its connection is closed.
  * @property heartbeatInterval how often the node says it is alive.

@@ -14,9 +14,18 @@ class OwnedCells(
   private val config: ClusterConfig = ClusterConfig(),
 ) {
 
-  /** A node owns the whole world or nothing until cells are handed out between nodes. */
+  /** What the node believes until [take]: a node that shares its database with no other never hears more. */
+  @Volatile
+  private var cells: CellSet = if (config.simulatesWorld) CellSet.All else NO_CELLS
+
   fun current(): CellSet {
-    return if (config.simulatesWorld) CellSet.All else NO_CELLS
+    return cells
+  }
+
+  /** At boot, with the cells the cell table gives this node. */
+  fun take(mine: Set<Int>, cellCount: Int) {
+    // All of them as one word: the loaders then ask the database for everything instead of cell by cell.
+    cells = if (mine.size == cellCount) CellSet.All else CellSet.Of(mine)
   }
 
   /** Whether this node simulates the ground at [position]. */
