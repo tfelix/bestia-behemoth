@@ -43,6 +43,7 @@ var _count: Label
 var _status: Label
 var _deck_rows: VBoxContainer
 var _warnings: Label
+var _standing: Label
 
 
 func _ready() -> void:
@@ -61,6 +62,7 @@ func _on_visibility_changed() -> void:
 func show_decks(msg: CardDecksSMSG) -> void:
 	var known_ids := _decks.Decks.map(func(deck: CardDeck) -> int: return deck.DeckId) if _decks != null else []
 	_decks = msg
+	_standing.text = tr("CARD_DECKS_STANDING").format({"rating": msg.Rating, "wins": msg.Wins, "losses": msg.Losses, "draws": msg.Draws})
 	if _deck_id == 0 and not _dirty and _cards.size() > 0:
 		# A new deck was just saved: it is the one the last list did not have.
 		for deck in msg.Decks:
@@ -111,6 +113,11 @@ func _deck_bar() -> Control:
 	_delete.text = tr("CARD_DECKS_DELETE")
 	_delete.pressed.connect(_on_delete)
 	bar.add_child(_delete)
+
+	_standing = UiStyle.label("", 13, UiStyle.MUTED)
+	_standing.tooltip_text = tr("CARD_DECKS_STANDING_TOOLTIP")
+	_standing.mouse_filter = Control.MOUSE_FILTER_PASS
+	bar.add_child(UiStyle.margin(_standing, 12, 0, 0, 0))
 	return bar
 
 

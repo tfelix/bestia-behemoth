@@ -145,6 +145,8 @@ signal bestia_storage_received(message: BestiaStorageSMSG)
 signal card_album_received(message: CardAlbumSMSG)
 ## The master's card decks and owned cards: on request and after every save or delete.
 signal card_decks_received(message: CardDecksSMSG)
+## Another master challenges this one to a card match.
+signal card_match_challenge_received(message: CardMatchChallengeSMSG)
 ## The own view of a running card match, after every move of either master.
 signal card_match_view_received(message: CardMatchViewSMSG)
 signal card_match_ended(message: CardMatchEndSMSG)
@@ -307,6 +309,8 @@ var GetCardDecksCMSG = load("res://Bnet/Message/Cards/GetCardDecksCMSG.cs")
 var SaveCardDeckCMSG = load("res://Bnet/Message/Cards/SaveCardDeckCMSG.cs")
 var DeleteCardDeckCMSG = load("res://Bnet/Message/Cards/DeleteCardDeckCMSG.cs")
 var CardMatchActionCMSG = load("res://Bnet/Message/Cards/Match/CardMatchActionCMSG.cs")
+var ChallengeCardMatchCMSG = load("res://Bnet/Message/Cards/Match/ChallengeCardMatchCMSG.cs")
+var AnswerCardMatchCMSG = load("res://Bnet/Message/Cards/Match/AnswerCardMatchCMSG.cs")
 var SetInnSavePointCMSG = load("res://Bnet/Message/Inn/SetInnSavePointCMSG.cs")
 var TendBestiasCMSG = load("res://Bnet/Message/Inn/TendBestiasCMSG.cs")
 var CreateGuildCMSG = load("res://Bnet/Message/Guild/CreateGuildCMSG.cs")
@@ -1766,6 +1770,25 @@ func delete_card_deck(deck_id: int) -> void:
 	_socket.SendMessage(msg)
 
 
+## Answered with a CardMatchChallengeSMSG to the target, or an operation error.
+func challenge_card_match(target_entity_id: int, deck_id: int) -> void:
+	assert(is_ready_to_send())
+	var msg = ChallengeCardMatchCMSG.new()
+	msg.TargetEntityId = target_entity_id
+	msg.DeckId = deck_id
+	_socket.SendMessage(msg)
+
+
+## An accept is answered with the first CardMatchViewSMSG; a decline with nothing.
+func answer_card_match(match_id: int, accept: bool, deck_id: int) -> void:
+	assert(is_ready_to_send())
+	var msg = AnswerCardMatchCMSG.new()
+	msg.MatchId = match_id
+	msg.Accept = accept
+	msg.DeckId = deck_id
+	_socket.SendMessage(msg)
+
+
 ## A blank move of [param kind] in a card match, for the caller to fill in and pass to [method send_card_action].
 func card_action(match_id: int, kind: String) -> Object:
 	var action = CardMatchActionCMSG.new()
@@ -2333,6 +2356,8 @@ func _on_bnet_socket_message_received(message: Object) -> void:
 		card_album_received.emit(message)
 	elif message is CardDecksSMSG:
 		card_decks_received.emit(message)
+	elif message is CardMatchChallengeSMSG:
+		card_match_challenge_received.emit(message)
 	elif message is CardMatchViewSMSG:
 		card_match_view_received.emit(message)
 	elif message is CardMatchEndSMSG:
