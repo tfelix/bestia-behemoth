@@ -19,8 +19,8 @@ func _ready() -> void:
 	add_theme_constant_override("separation", 8)
 
 
-## Asks [param text]; [param on_answer] is called once with the answer, or never if it runs out.
-func offer(kind: StringName, text: String, lifetime_seconds: float, on_answer: Callable) -> void:
+## Asks [param text]; [param on_answer] is called once with the answer, or else [param on_expire] once it runs out.
+func offer(kind: StringName, text: String, lifetime_seconds: float, on_answer: Callable, on_expire := Callable()) -> void:
 	var previous: InvitationPrompt = _prompts.get(kind)
 	if is_instance_valid(previous):
 		previous.queue_free()
@@ -28,6 +28,8 @@ func offer(kind: StringName, text: String, lifetime_seconds: float, on_answer: C
 	var prompt := InvitationPrompt.new()
 	prompt.setup(text, lifetime_seconds if lifetime_seconds > 0.0 else _DEFAULT_LIFETIME_SECONDS)
 	prompt.answered.connect(on_answer)
+	if on_expire.is_valid():
+		prompt.expired.connect(on_expire)
 	add_child(prompt)
 	_prompts[kind] = prompt
 
