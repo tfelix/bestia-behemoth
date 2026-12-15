@@ -11,7 +11,7 @@ namespace BestiaBehemothClient.Bnet.Message.Cards
     /// <summary>"won", "lost", "draw" or "aborted".</summary>
     [Export] public string Result { get; set; } = "";
 
-    /// <summary>"played_out", "conceded", "timeout", "disconnected", "walked_away" or "attacked".</summary>
+    /// <summary>"played_out", "conceded", "timeout", "disconnected", "walked_away", "attacked" or "cards_not_owned".</summary>
     [Export] public string Reason { get; set; } = "";
 
     [Export] public int RatingBefore { get; set; }

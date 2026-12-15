@@ -601,6 +601,7 @@ CARD_REASON_TIMEOUT,A master ran out of time.
 CARD_REASON_DISCONNECTED,A master left the game.
 CARD_REASON_WALKED_AWAY,A master walked away from the table.
 CARD_REASON_ATTACKED,A master was attacked. The match does not count.
+CARD_REASON_CARDS_NOT_OWNED,A master no longer owned every card of the deck.
 CARD_RESULT_RATING,Rating {before} → {after} ({change})
 CARD_RESULT_RECORD,{wins} won · {losses} lost · {draws} drawn
 CARD_RESULT_CLOSE,Close

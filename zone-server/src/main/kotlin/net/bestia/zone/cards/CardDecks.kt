@@ -24,7 +24,7 @@ import org.springframework.transaction.support.TransactionTemplate
  * and the master owns every copy they name.
  *
  * A master owns the copies in the bag and in the card albums in the bag, unless they are worn or promised in a
- * trade. Ownership is only a hint here: a match checks it again when it starts.
+ * trade. Ownership is only a hint here: a match checks it again when it starts and when it ends.
  */
 @Service
 class CardDecks(
@@ -104,6 +104,11 @@ class CardDecks(
       return null
     }
     return deck.cards.flatMap { (card, copies) -> List(copies) { card } }
+  }
+
+  fun ownsAll(masterId: Long, cards: List<Int>): Boolean {
+    val owned = transactions.execute { ownedCopies(masterId) }!!
+    return cards.groupingBy { it }.eachCount().all { (card, copies) -> (owned[card] ?: 0) >= copies }
   }
 
   private fun isSavable(name: String, cards: Map<Int, Int>): Boolean {

@@ -19,6 +19,9 @@ class CardMatch(
 
   var status: Status = Status.PENDING
 
+  /** The decks as the table dealt them. The masters must still own them when the match ends. */
+  var dealtDecks: Map<CardSeat, List<Int>> = emptyMap()
+
   val sides: List<Side>
     get() {
       return listOf(challenger, target)
