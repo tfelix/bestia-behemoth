@@ -18,7 +18,11 @@ enum class LinkTopic(val wireId: Int, val stream: LinkStream) {
   CHUNK_VIEW_OUT(8, LinkStream.REPLICATION),
 
   /** The player's node tells its watches anew: the owner lets go of all it held for that node first. */
-  CHUNK_WATCH_START_OVER(9, LinkStream.REPLICATION);
+  CHUNK_WATCH_START_OVER(9, LinkStream.REPLICATION),
+
+  /** A node to its neighbour: an entity near their border as it is now, and that it left the border. See `cluster.ghost`. */
+  GHOST_IMAGE(10, LinkStream.REPLICATION),
+  GHOST_GONE(11, LinkStream.REPLICATION);
 
   companion object {
     private val byWireId = entries.associateBy { it.wireId }
