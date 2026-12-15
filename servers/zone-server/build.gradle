@@ -18,8 +18,8 @@ dependencies {
 	// Runs the card game's table module, which processResources copies in.
 	implementation project(':bestiarium-jvm')
 
-	implementation 'io.netty:netty-all:4.1.118.Final'
-	implementation 'io.github.oshai:kotlin-logging-jvm:7.0.3'
+	implementation libs.netty.all
+	implementation libs.kotlin.logging
 	implementation 'org.springframework.boot:spring-boot-starter'
 	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
 	// No web server: the zone serves its Netty socket, answers the bus and exports metrics (below), and the
@@ -31,23 +31,23 @@ dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-actuator'
 	// The zone starts and stops the language model's container itself, over the Docker socket (prose/docker).
 	// The zerodep transport brings its own HTTP client, so nothing else comes along.
-	implementation 'com.github.docker-java:docker-java-core:3.4.0'
-	implementation 'com.github.docker-java:docker-java-transport-zerodep:3.4.0'
+	implementation libs.docker.java.core
+	implementation libs.docker.java.transport.zerodep
 	implementation 'io.micrometer:micrometer-registry-prometheus'
 	implementation 'io.prometheus:prometheus-metrics-exporter-httpserver'
 	implementation 'org.jetbrains.kotlin:kotlin-reflect'
-	implementation 'org.reflections:reflections:0.10.2'
+	implementation libs.reflections
 	// What an entity carries to another zone node (ecs/codec). Java format, no schema: both nodes run one build.
-	implementation 'org.apache.fory:fory-core:1.7.8'
+	implementation libs.fory.core
 	// The node link (cluster/link). The shaded transport brings its own Netty, apart from the one of the game socket.
-	implementation 'io.grpc:grpc-netty-shaded:1.86.0'
-	implementation 'io.grpc:grpc-stub:1.86.0'
-	implementation 'com.fasterxml.jackson.module:jackson-module-kotlin:2.17.0'
-	implementation 'com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:2.17.0'
-	implementation 'io.jsonwebtoken:jjwt-api:0.12.6'
+	implementation libs.grpc.netty.shaded
+	implementation libs.grpc.stub
+	implementation libs.jackson.module.kotlin
+	implementation libs.jackson.dataformat.yaml
+	implementation libs.jjwt.api
 
-    runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.12.6'
-	runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.12.6'
+    runtimeOnly libs.jjwt.impl
+	runtimeOnly libs.jjwt.jackson
 	// Real datastore - see compose.yaml. H2 stays runtimeOnly below because the "test" profile
 	// (application-test.yml) still runs against an in-memory DB, so the suite never needs Docker.
 	runtimeOnly 'org.mariadb.jdbc:mariadb-java-client'
@@ -59,10 +59,10 @@ dependencies {
 	testImplementation 'org.springframework.boot:spring-boot-starter-test'
 	testImplementation 'org.jetbrains.kotlin:kotlin-test-junit5'
 	testImplementation testFixtures(project(':worldgen'))
-	testImplementation 'org.awaitility:awaitility:4.2.2'
-    testImplementation 'io.mockk:mockk:1.14.5'
+	testImplementation libs.awaitility
+    testImplementation libs.mockk
 	// Plain JUnit tests over imported classes (see the architecture package); not in Boot's BOM.
-	testImplementation 'com.tngtech.archunit:archunit:1.5.1'
+	testImplementation libs.archunit
 
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }

@@ -20,20 +20,20 @@ dependencies {
     // Metrics: the dev profile serves the Prometheus scrape on a management port of its own (application-dev.yml).
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
     implementation 'io.micrometer:micrometer-registry-prometheus'
-    implementation 'io.github.oshai:kotlin-logging-jvm:7.0.3'
+    implementation libs.kotlin.logging
     implementation 'org.jetbrains.kotlin:kotlin-reflect'
     implementation 'com.fasterxml.jackson.module:jackson-module-kotlin'
     implementation 'com.github.ben-manes.caffeine:caffeine'
-    implementation 'io.jsonwebtoken:jjwt-api:0.12.6'
+    implementation libs.jjwt.api
     // The OpenAPI document of /v1/web-client/**, which web-client generates its TypeScript types from.
     // 2.7.x is the line built against Spring Boot 3.4.
-    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-api:2.7.0'
+    implementation libs.springdoc.webmvc.api
 
     implementation 'org.flywaydb:flyway-core'
     implementation 'org.flywaydb:flyway-mysql'
 
-    runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.12.6'
-    runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.12.6'
+    runtimeOnly libs.jjwt.impl
+    runtimeOnly libs.jjwt.jackson
     runtimeOnly 'org.mariadb.jdbc:mariadb-java-client'
 
     developmentOnly 'org.springframework.boot:spring-boot-docker-compose'
@@ -42,9 +42,9 @@ dependencies {
     testImplementation 'org.springframework.boot:spring-boot-testcontainers'
     testImplementation 'org.testcontainers:junit-jupiter'
     testImplementation 'org.testcontainers:mariadb'
-    testImplementation 'io.mockk:mockk:1.14.5'
+    testImplementation libs.mockk
     testImplementation 'org.jetbrains.kotlin:kotlin-test-junit5'
-    testImplementation 'org.awaitility:awaitility:4.2.2'
+    testImplementation libs.awaitility
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 

@@ -80,8 +80,7 @@ TestResults/
 raw_assets
 Godot_*.exe
 
-# Generated protobuf C# files get their .uid regenerated on every gen-protobuf
-# run (the output dir is wiped and recreated), and nothing references them by uid://.
+# Godot writes a .uid beside every generated protobuf C# file; nothing references them by uid://.
 clients/godot/src/Protocol/*.cs.uid
 
 ### Python (tools/) ###

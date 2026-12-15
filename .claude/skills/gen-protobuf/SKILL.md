@@ -1,43 +1,35 @@
 ---
 name: gen-protobuf
-description: Regenerate the C# protobuf client files after editing any .proto file in libs/protocol/src/main/proto/. Use this whenever a .proto message definition changed, before committing — otherwise the Godot client (clients/godot) keeps stale generated code that no longer matches the schema. Triggers on: .proto, protobuf, protoc, Envelope, CMSG, SMSG, libs/protocol, regenerate proto, gen-protobuf.
+description: Regenerate the C# protobuf client files after editing any .proto file in libs/protocol/src/main/proto/. Use this whenever a .proto message definition changed, before committing — otherwise the Godot client (clients/godot) keeps stale generated code that no longer matches the schema. Triggers on: .proto, protobuf, protoc, Envelope, CMSG, SMSG, libs/protocol, regenerate proto, gen-protobuf, genCSharp.
 ---
 
 # Regenerate Protobuf Messages
 
-Run this skill after modifying any `.proto` file in `libs/protocol/src/main/proto/` to regenerate the C# files used by the Godot client.
+Run this after modifying any `.proto` file in `libs/protocol/src/main/proto/` to regenerate the C# files used by
+the Godot client.
 
 ## How to run
 
-Pick the script for the platform you are on — both do the same thing, and both run
-from anywhere, they do not need `libs/protocol/` to be the current directory:
+```
+./gradlew :protocol:genCSharp
+```
 
-| Platform | Script | Compiler it uses |
-| --- | --- | --- |
-| Linux, macOS | `libs/protocol/gen-protobuf.sh` | `libs/protocol/protoc` |
-| Windows | `libs/protocol/gen-protobuf.bat` | `libs/protocol/protoc.exe` |
-
-Both compilers are vendored in `libs/protocol/` at the same version, so either script
-produces the same output. Each script resolves its compiler and every proto/output path
-from its own location, so neither relies on a `protoc` on `PATH` or on the caller's
-working directory. The `.sh` falls back to a `protoc` on `PATH` where the vendored Linux
-binary cannot run (macOS) — that one has to match the vendored version.
+The same command works on every platform. Gradle fetches `protoc` at the version pinned in
+`gradle/libs.versions.toml` (`protobuf`), the same compiler that generates the servers' Java classes, so both sides
+always come from one compiler. Nothing is vendored and nothing has to be on `PATH`.
 
 ## What it does
 
-- Clears `clients/godot/src/Protocol/`
-- Walks `libs/protocol/src/main/proto/` and compiles every `.proto` it finds
-- Writes the regenerated C# classes back to `clients/godot/src/Protocol/`
+- `generateProto` compiles every `.proto` under `libs/protocol/src/main/proto/` to Java and C#.
+- `genCSharp` syncs the C# into `clients/godot/src/Protocol/`: changed files are rewritten, and the C# of a deleted
+  `.proto` is removed. The untracked `.cs.uid` files Godot writes beside them are kept.
 
 ## Important notes
 
-- **A brand-new `.proto` needs no change to either script.** They walk the proto tree, so
-  a new file is picked up automatically. This used to be a hand-maintained list of explicit
-  `protoc` lines with exactly the silent failure you would fear — a new proto imported by
-  `envelope.proto` but missing from the list produced an `Envelope.cs` referencing a C# type
-  that had never been generated — and the scripts' own headers record why that was replaced.
-- **Change one script, change the other.** They are twins; drift between them means the
-  output depends on who regenerated it.
-- The Kotlin/JVM classes (used by the zone-server) are generated at build time by Gradle via the `com.google.protobuf` plugin — no manual step needed there.
-- The C# output files are committed to the repo; always regenerate and commit them together with any `.proto` change.
+- **A brand-new `.proto` needs no build change.** The plugin compiles the whole source set.
+- **Comment-only `.proto` edits still need a run.** protoc copies a field's leading comment into the generated
+  `/// <summary>`.
+- The C# output files are committed to the repo. Always regenerate and commit them together with the `.proto`
+  change. CI's client job runs `genCSharp` and fails if `clients/godot/src/Protocol/` differs from what is committed.
+- The Kotlin/JVM classes (package `net.bestia.protocol`) are generated at build time, so they need no manual step.
 - After regenerating, verify the expected types exist in the output (e.g. `grep COMMAND clients/godot/src/Protocol/ChatCmsg.cs`).

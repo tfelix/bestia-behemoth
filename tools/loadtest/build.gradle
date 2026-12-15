@@ -9,11 +9,11 @@ description = 'loadtest'
 // See tools/loadtest/README.md for how to run it.
 dependencies {
     implementation project(':protocol')
-    implementation 'io.jsonwebtoken:jjwt-api:0.12.6'
-    runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.12.6'
-    runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.12.6'
+    implementation libs.jjwt.api
+    runtimeOnly libs.jjwt.impl
+    runtimeOnly libs.jjwt.jackson
 
-    testImplementation platform('org.junit:junit-bom:5.11.4')
+    testImplementation platform(libs.junit.bom)
     testImplementation 'org.jetbrains.kotlin:kotlin-test-junit5'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }

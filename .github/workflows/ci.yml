@@ -45,6 +45,8 @@ jobs:
         with:
           dotnet-version: 8.0.x
       - uses: gradle/actions/setup-gradle@v5
+      # The client compiles committed C#; fail when it no longer matches the .proto files.
+      - run: ./gradlew :protocol:genCSharp && git diff --exit-code -- clients/godot/src/Protocol
       - run: ./gradlew clientTest
 
   web-client:
