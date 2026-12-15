@@ -1,6 +1,6 @@
 ---
 name: godot-scene-wiring
-description: How Godot client (bestia-client) nodes find each other without globals - the ladder from an editor-wired node in a .tscn, through a scene-wide service found by group, to static helpers, with an autoload only as the last resort. Read this BEFORE adding an autoload, a "Manager", a singleton, a get_instance(), or any node other code has to reach, and before putting a script into `Manager/`. Triggers on: autoload, singleton, global, Manager, get_instance, service locator, @export node, node_paths, unique name, share a node, scene-wide, where does this node live, add_child in code.
+description: How Godot client (clients/godot) nodes find each other without globals - the ladder from an editor-wired node in a .tscn, through a scene-wide service found by group, to static helpers, with an autoload only as the last resort. Read this BEFORE adding an autoload, a "Manager", a singleton, a get_instance(), or any node other code has to reach, and before putting a script into `Manager/`. Triggers on: autoload, singleton, global, Manager, get_instance, service locator, @export node, node_paths, unique name, share a node, scene-wide, where does this node live, add_child in code.
 ---
 
 # Wiring nodes in the Godot client

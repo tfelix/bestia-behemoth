@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package protocol;
+
+option java_package = "net.bestia.protocol";
+option java_outer_classname = "QuestLogSmsgProto";
+
+import "messages/quest/quest.proto";
+
+// The played master's whole quest log: what it accepted and what it posted.
+message QuestLogSMSG {
+  repeated Quest quests = 1;
+}

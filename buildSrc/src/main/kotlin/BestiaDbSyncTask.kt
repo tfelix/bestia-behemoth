@@ -16,8 +16,8 @@ import java.io.File
 
 /**
  * Exports the **per-species facts the client decides things with** from the server's mob config (the
- * YML files under `zone-server/src/main/resources/mob/`) into the Godot client's static bestia DB (the
- * `.tres` files under `bestia-client/src/Game/Bestia/DB/`), the same check/sync split as
+ * YML files under `servers/zone-server/src/main/resources/mob/`) into the Godot client's static bestia DB (the
+ * `.tres` files under `clients/godot/src/Game/Bestia/DB/`), the same check/sync split as
  * [SkillDbSyncTask].
  *
  * These are static content, not per-player state, so they are never streamed over the wire - the client
@@ -32,7 +32,7 @@ import java.io.File
  *
  * It also exports a species' **temperament** and **activity cycle**, which the compendium shows and the hover name
  * warns with. The mob YML does not say either itself: it names an AI profile (`ai:`) under
- * `zone-server/src/main/resources/ai/`. A profile that lists `KillEnemy` attacks on sight (HOSTILE), one that
+ * `servers/zone-server/src/main/resources/ai/`. A profile that lists `KillEnemy` attacks on sight (HOSTILE), one that
  * lists only `KillAttacker` fights back (DEFENSIVE), and one with neither, or no profile, never fights
  * (PASSIVE) - the same goals the server's AI acts on. The cycle is the profile's `activity_cycle`.
  *
@@ -43,7 +43,7 @@ import java.io.File
  * never reads the text.
  *
  * The mask bit order is `EquipmentSlot`'s declaration order in
- * `zone-server/src/main/kotlin/net/bestia/zone/item/equip/EquipmentSlot.kt`; [SLOT_ORDER] below
+ * `servers/zone-server/src/main/kotlin/net/bestia/zone/item/equip/EquipmentSlot.kt`; [SLOT_ORDER] below
  * must stay identical to it, and both must stay identical to `Game/Item/equipment_slot.gd` on the
  * client.
  *
@@ -305,7 +305,7 @@ abstract class BestiaDbSyncTask : DefaultTask() {
           newFile.writeText(stubTres(id, expected))
           logger.lifecycle("BestiaDbSync: created ${newFile.name}")
         } else {
-          problems += "bestia id=$id (${mob.identifier}) has no matching bestia-client/.../Bestia/DB/*.tres file"
+          problems += "bestia id=$id (${mob.identifier}) has no matching clients/godot/.../Bestia/DB/*.tres file"
         }
         continue
       }

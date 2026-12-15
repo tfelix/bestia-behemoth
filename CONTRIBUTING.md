@@ -18,24 +18,24 @@ Release Please builds the changelog from these prefixes, and CI rejects a pull r
 
 | Change touches | Run |
 |---|---|
-| `worldgen/`, a world generation stage or its configuration | `./gradlew :worldgen:test` (about 5 minutes, uses most of the machine; run it on its own) |
-| `bus/` or `api-server/` | `./gradlew :bus:test` / `:api-server:test` (need Docker) |
-| `web-client/` | `./gradlew webClientCheck` (needs Node 22+) |
+| `libs/worldgen/`, a world generation stage or its configuration | `./gradlew :worldgen:test` (about 5 minutes, uses most of the machine; run it on its own) |
+| `libs/bus/` or `servers/api-server/` | `./gradlew :bus:test` / `:api-server:test` (need Docker) |
+| `clients/web/` | `./gradlew webClientCheck` (needs Node 22+) |
 
 After changing a REST DTO, regenerate the app's types: run
-`./gradlew :api-server:test --tests net.bestia.api.OpenApiDocumentTest`, then `npm run gen:api` in `web-client/`.
+`./gradlew :api-server:test --tests net.bestia.api.OpenApiDocumentTest`, then `npm run gen:api` in `clients/web/`.
 
 Before handing work over, run the whole suite once; `./gradlew test` includes the full worldgen suite.
 
 ## Protobuf messages
 
 After editing a `.proto` file, regenerate the client's C# classes by running `gen-protobuf.bat` in
-`bnet-messages/`, and commit the generated files together with the change.
+`libs/protocol/`, and commit the generated files together with the change.
 
 ## Third-party assets
 
 Anything you add that you did not make yourself (models, textures, fonts, sounds, shaders) needs its source and
-licence recorded in `bestia-client/src/CREDITS.txt` and, where it applies, in [THIRD-PARTY.md](THIRD-PARTY.md).
+licence recorded in `clients/godot/src/CREDITS.txt` and, where it applies, in [THIRD-PARTY.md](THIRD-PARTY.md).
 
 ## License
 

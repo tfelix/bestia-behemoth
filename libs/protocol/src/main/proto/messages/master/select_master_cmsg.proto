@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package protocol;
+
+option java_package = "net.bestia.protocol";
+option java_outer_classname = "SelectMasterProto";
+
+/**
+ * Selects a new master for playing on the server backend.
+ */
+message SelectMasterCMSG {
+  uint64 master_id = 1;
+}

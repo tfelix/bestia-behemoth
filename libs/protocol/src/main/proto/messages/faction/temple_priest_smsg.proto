@@ -1,0 +1,28 @@
+syntax = "proto3";
+
+package protocol;
+
+option java_package = "net.bestia.protocol";
+option java_outer_classname = "TemplePriestSmsgProto";
+
+// What the priest of a member's own temple offers. Each choice is a click on the priest with an action, after which
+// the priest sends this again.
+message TemplePriestSMSG {
+  uint64 priest_entity_id = 1;
+  // The level of the temple's fortification and the steps toward the next one, out of 5.
+  uint32 level = 2;
+  uint32 steps = 3;
+  // What the next step of fortification costs; 0 when the temple is fortified to the top.
+  int64 fortify_coins = 4;
+  // The member gets up before this priest when it falls.
+  bool bound_here = 5;
+  // What lifting every harmful effect costs.
+  int64 cleanse_coins = 6;
+  // The guards the temple keeps, how many it may keep, and what one more costs.
+  uint32 guards = 7;
+  uint32 guard_cap = 8;
+  int64 guard_coins = 9;
+  // What the blessings the priest sells cost.
+  int64 insight_coins = 10;
+  int64 last_rites_coins = 11;
+}

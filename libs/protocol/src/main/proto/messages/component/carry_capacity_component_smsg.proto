@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package protocol;
+
+option java_package = "net.bestia.protocol";
+option java_outer_classname = "CarryCapacityComponentSMSGProto";
+
+
+message CarryCapacityComponentSMSG {
+  reserved 1; // entity_id, now on EntityUpdate
+  uint32 current = 2;
+  uint32 max = 3;
+}

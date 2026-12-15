@@ -7,9 +7,9 @@
 #     branches: [main]
 #     paths: [...]
 # The paths:
-#   - 'worldgen/**'
+#   - 'libs/worldgen/**'
 #   - 'buildSrc/**'                                        # WorldGenSettings, the generator's flags
-#   - 'zone-server/src/main/resources/application.yml'     # the `worldgen:` block of the world the zone boots
+#   - 'servers/zone-server/src/main/resources/application.yml'     # the `worldgen:` block of the world the zone boots
 #   - 'build.gradle'
 #   - 'settings.gradle'
 #   - 'gradle/**'

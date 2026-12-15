@@ -1,11 +1,11 @@
 ---
 name: worldgen
-description: Explains the bestia-behemoth world generator (`worldgen/` Gradle module) — the 29-stage world-tier pipeline (tectonics/climate/hydrology/biomes/history/towns/...), the vector feature system (Ring/AreaFeature/PolylineFeature, blend modes, StationTable), the chunk/voxel tier (ChunkMaterializer, BlockType palette, RleCodec), the store/ caching+versioning tiers, and how it plugs into zone-server (PersistedWorld, boot-time version gate, chunk streaming) and the Godot client. Read this BEFORE touching any file under worldgen/, before adding/reordering a Stage, before changing a params class or a block type, or when investigating "why does this world look like X" / "how does a chunk get from the generator to the client". Triggers on: worldgen, Stage, GenContext, WorldGenPipeline, WorldParams, LayerId, FeatureKind, VectorFeature, Ring, AreaFeature, StationTable, ChunkMaterializer, VoxelChunk, BlockType, RleCodec, ChunkCache, ChunkStore, DerivedStore, PersistedWorld, WorldService, ChunkService, ChunkStreamSystem, pipelineVersion, paramsVersion.
+description: Explains the bestia-behemoth world generator (`libs/worldgen/` Gradle module) — the 29-stage world-tier pipeline (tectonics/climate/hydrology/biomes/history/towns/...), the vector feature system (Ring/AreaFeature/PolylineFeature, blend modes, StationTable), the chunk/voxel tier (ChunkMaterializer, BlockType palette, RleCodec), the store/ caching+versioning tiers, and how it plugs into zone-server (PersistedWorld, boot-time version gate, chunk streaming) and the Godot client. Read this BEFORE touching any file under libs/worldgen/, before adding/reordering a Stage, before changing a params class or a block type, or when investigating "why does this world look like X" / "how does a chunk get from the generator to the client". Triggers on: worldgen, Stage, GenContext, WorldGenPipeline, WorldParams, LayerId, FeatureKind, VectorFeature, Ring, AreaFeature, StationTable, ChunkMaterializer, VoxelChunk, BlockType, RleCodec, ChunkCache, ChunkStore, DerivedStore, PersistedWorld, WorldService, ChunkService, ChunkStreamSystem, pipelineVersion, paramsVersion.
 ---
 
 # worldgen: the world generator
 
-`worldgen/` is a standalone Gradle module: pure Kotlin stdlib + JDK, **no Spring, no JPA, no I/O**
+`libs/worldgen/` is a standalone Gradle module: pure Kotlin stdlib + JDK, **no Spring, no JPA, no I/O**
 outside `viewer/` (enforced at build time by the `:worldgen:checkBoundaries` task — compile classpath
 must be kotlin-stdlib only, no `java.io`/`java.nio`/`java.awt`/`javax` import outside `viewer/`). It is
 a pure function: `(seed, WorldConfig, WorldParams) → GeneratedWorld`. `zone-server` depends on it and
@@ -397,7 +397,7 @@ so the suite is shaped around not doing that twice, and a new test should follow
 - **Classes run four at a time, longest first** (`junit-platform.properties`: parallel classes, and a `ClassOrderer`
   that reads `@Order`). Discovery is alphabetical, so without the order the two longest classes started last and the
   run waited for them. Give a class that takes more than ~30 s an `@Order`; `WorldSizeSanityTest` is `@Order(1)` and
-  also runs its methods concurrently. JUnit is pinned to 5.11.4 by a BOM in `worldgen/build.gradle` for the orderer.
+  also runs its methods concurrently. JUnit is pinned to 5.11.4 by a BOM in `libs/worldgen/build.gradle` for the orderer.
 - **`testTiming` cannot see class-initialisation time.** Gradle starts a class's clock at its first test, so a world
   built by an eager companion initialiser is charged to nothing - `PoiStageTest` hid 77 s that way. Look at the gaps
   between consecutive `<testsuite timestamp>` values in a *serial* run.
@@ -629,18 +629,18 @@ edits) is stored over that regenerated base: one `chunk_edit` row per edited chu
 (`world/persistence/PersistedChunkEdit.kt`), written by `ChunkEditJournal` every
 `chunk-stream.edit-flush-seconds` and at shutdown, restored by `ChunkEditBootRunner` (`@Order(8)`).
 
-- **`PersistedWorld`** (real JPA entity, `zone-server/.../world/persistence/PersistedWorld.kt`) — name, seed,
+- **`PersistedWorld`** (real JPA entity, `servers/zone-server/.../world/persistence/PersistedWorld.kt`) — name, seed,
   dimensions, `wrapX`/`wrapY`, and the three version columns from `VersionGate` above, plus a
   `shapeVersion` hash over every `WorldConfig` field that decides terrain shape.
 - **`WorldGenerationBootRunner`** — `@Order(1) CommandLineRunner`, runs before entity loading, the ECS
   loop, or the socket server, so nothing can observe a world that doesn't exist yet.
-- **On-mismatch policy** (`zone-server/.../world/WorldService.kt`, `WorldGenConfig.OnMismatch`) — three
+- **On-mismatch policy** (`servers/zone-server/.../world/WorldService.kt`, `WorldGenConfig.OnMismatch`) — three
   distinct failure modes, not one check: the row can't rebuild its own config (**always fatal** — a
   `WorldConfig` field with no column means the row describes a *different* world silently), the pipeline
   moved (`REFUSE` default / `REGENERATE` / `IGNORE`), or the requested settings changed (warned always,
   acted on only by `REGENERATE`, since a running world quietly keeping its own dimensions is correct
   behaviour, not a bug).
-- **Chunk streaming is fully wired** — `zone-server/.../world/stream/` (`ChunkService`,
+- **Chunk streaming is fully wired** — `servers/zone-server/.../world/stream/` (`ChunkService`,
   `ChunkStreamSystem`) runs `ChunkCache → ChunkStore → DerivedStore` on the tick thread, except that an
   unedited chunk's materialise + RLE + deflate runs on `ChunkWorkers` threads (`chunk-stream.encode-workers`,
   0 = inline, which tests use) under a global `encodes-per-tick` budget. Protocol is
@@ -666,7 +666,7 @@ edits) is stored over that regenerated base: one `chunk_edit` row per edited chu
   **caches the rows in the DB once per world** — changing the count does not re-offer on an existing
   world until `WorldProvisioning.recreate` clears the table.
 
-The client (`bestia-client/src/Game/World/ChunkEngine.cs`) mirrors the server's decode/palette/patch
+The client (`clients/godot/src/Game/World/ChunkEngine.cs`) mirrors the server's decode/palette/patch
 version as `ChunkEngine.Version` — **3** on the client against `ChunkMaterializer.VERSION`'s **6** on the
 server. They were both reset to 1 together and have since diverged, exactly as this paragraph used to
 predict they would: one is wire/decode compatibility and the other terrain-generation compatibility, so a

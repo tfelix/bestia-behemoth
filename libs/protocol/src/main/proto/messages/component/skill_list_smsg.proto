@@ -1,0 +1,45 @@
+syntax = "proto3";
+
+package protocol;
+
+option java_package = "net.bestia.protocol";
+option java_outer_classname = "SkillListSMSGProto";
+
+/**
+ * The full merged skill list of an entity: its regular/fixed skill catalog (a bestia species'
+ * level-gated table, or a bestia master's full skill tree) merged with its individually learned
+ * skills (item-taught custom skills, or invested skill-tree points). Entries that are part of the
+ * catalog but not yet learned are still included so the client can render them
+ * disabled/greyed-out rather than hiding them.
+ */
+message SkillListSMSG {
+  reserved 1; // entity_id, now on EntityUpdate
+  repeated SkillListEntry skills = 2;
+}
+
+message SkillListEntry {
+  uint64 skill_id = 1;
+  uint32 level = 2;
+  // How strong a cast of this skill is now, as a Potency band: 0 for not learned, then FAINT = 1 to
+  // OVERWHELMING = 5. The number itself stays on the server; players read bands.
+  uint32 potency_band = 3;
+  // A skill held for a single cast, like a spell copied with Plagiarism, rather than learned. The same id may also
+  // be listed as a tree node.
+  bool temporary = 4;
+  // Granted by a worn Learned Trick essence for as long as it is worn, rather than learned.
+  bool from_essence = 5;
+  // Held by the master's Order, like Kindle, for as long as it stays sworn, rather than learned.
+  bool from_order = 6;
+  // What a cast costs at each level, Lv. 1 first, for a skill whose script prices its levels differently from
+  // skills.yml. Empty for every other skill: the client's Attack DB already holds its single values.
+  repeated SkillLevelCost level_costs = 7;
+}
+
+// What one level of a skill costs to cast and how far it reaches, before the caster's gear and stats change it.
+message SkillLevelCost {
+  uint32 mana_cost = 1;
+  uint32 stamina_cost = 2;
+  float cooldown_seconds = 3;
+  float cast_time_seconds = 4;
+  uint32 range_tiles = 5;
+}

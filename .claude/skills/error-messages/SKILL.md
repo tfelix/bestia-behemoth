@@ -11,9 +11,9 @@ patterns in use - **default to the first one**.
 
 ## Default: reuse `OperationErrorSMSG` + the shared `OpError` enum
 
-[`OperationErrorSMSG`](../../../zone-server/src/main/kotlin/net/bestia/zone/message/OperationErrorSMSG.kt)
+[`OperationErrorSMSG`](../../../servers/zone-server/src/main/kotlin/net/bestia/zone/message/OperationErrorSMSG.kt)
 wraps the generic `OperationError` proto message
-([`operation_error.proto`](../../../bnet-messages/src/main/proto/messages/system/operation_error.proto)),
+([`operation_error.proto`](../../../libs/protocol/src/main/proto/messages/system/operation_error.proto)),
 which is one `OpError` enum value plus an optional `repeated string args`. It already carries entries for
 multiple features (`EQUIP_*`, `MASTER_*`, `TRADE_*`), namespaced by prefix within the single enum.
 
@@ -25,7 +25,7 @@ multiple features (`EQUIP_*`, `MASTER_*`, `TRADE_*`), namespaced by prefix withi
    matching `OperationErrorProto.OpError` value with a local `when`, and send
    `OperationErrorSMSG(code)`.
 3. Add the wording to the client, as one `ERROR_<YOUR_CODE>` row in
-   `bestia-client/src/Localization/general.csv` - see below. No client code changes.
+   `clients/godot/src/Localization/general.csv` - see below. No client code changes.
 4. Do **not** create a new `data class FooErrorSMSG(...)` that just re-wraps `OperationError` with
    its own parallel Kotlin enum - it's pure duplication of `OperationErrorSMSG`, since the proto
    `OpError` enum already carries a distinct, namespaced value per reason.
@@ -44,9 +44,9 @@ ERROR_CHART_NEEDS_BLANK,You have no blank vellum to draw on.
 
 Codes with no row are ignored on purpose - most belong to a window that words them itself, and
 `chat.gd` returns silently rather than showing a raw key. That silence once hid a real bug for the
-whole table, so `EnumNameTest` in `bestia-client/tests/BestiaClient.Tests` cross-checks every
+whole table, so `EnumNameTest` in `clients/godot/tests/BestiaClient.Tests` cross-checks every
 `ERROR_*` row against the `OpError` values and fails the build on a typo or a rename. Run
-`dotnet test bestia-client/tests/BestiaClient.Tests` after adding a code.
+`dotnet test clients/godot/tests/BestiaClient.Tests` after adding a code.
 
 ### A message that has to name something: `args`
 
@@ -60,7 +60,7 @@ belong to the client. The client side is the `ERROR_*` row above, which may carr
 `"%s declined the trade."` lives on the client. This is what a denial that has to name somebody uses -
 **not** a dedicated `*ErrorSMSG`, and not an English string smuggled through `ChatSMSG`.
 
-This is what [`EquipItemHandler.sendDenial`](../../../zone-server/src/main/kotlin/net/bestia/zone/item/equip/EquipItemHandler.kt)
+This is what [`EquipItemHandler.sendDenial`](../../../servers/zone-server/src/main/kotlin/net/bestia/zone/item/equip/EquipItemHandler.kt)
 does: `EquipmentService.Denial` maps to `OpError.EQUIP_*` inline, no dedicated SMSG class.
 
 `MasterErrorSMSG` still wraps its own `MasterErrorCode` enum around `OperationError` the old,
@@ -86,10 +86,10 @@ mapping `when` and the client's error-code branch all have to be maintained fore
 
 Worked examples, both of which deliberately report `MASTER_GENERAL_ERROR`:
 
-- [`MasterFactory.validateEffortValues`](../../../zone-server/src/main/kotlin/net/bestia/zone/master/MasterFactory.kt)
+- [`MasterFactory.validateEffortValues`](../../../servers/zone-server/src/main/kotlin/net/bestia/zone/master/MasterFactory.kt)
   checks that a new master's effort value distribution spends the creation budget exactly with every
   value in range - but `CreateNewMaster` keeps its Create button disabled until it does.
-- [`InvestStatusPointHandler`](../../../zone-server/src/main/kotlin/net/bestia/zone/master/status/InvestStatusPointHandler.kt)
+- [`InvestStatusPointHandler`](../../../servers/zone-server/src/main/kotlin/net/bestia/zone/master/status/InvestStatusPointHandler.kt)
   catches `NoStatusPointsAvailableException` - but the status window prices every `+` before enabling
   it.
 

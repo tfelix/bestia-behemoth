@@ -1,0 +1,25 @@
+syntax = "proto3";
+
+package protocol;
+
+import "messages/master/set_bestia_ai_config_cmsg.proto";
+
+option java_package = "net.bestia.protocol";
+option java_outer_classname = "OrderSheetProto";
+
+/**
+ * A whole set of orders without a bestia: what a preset holds. The fields mean what they mean in SetBestiaAiConfigCMSG.
+ * Staying out of fights is the bestia's own, so a preset has no say in it.
+ */
+message OrderSheet {
+  SetBestiaAiConfigCMSG.Job job = 1;
+  SetBestiaAiConfigCMSG.Courage courage = 2;
+  SetBestiaAiConfigCMSG.Job fallback_job = 3;
+  SetBestiaAiConfigCMSG.Overrides overrides = 4;
+  repeated SetBestiaAiConfigCMSG.Rule rules = 5;
+  optional uint64 area_place_id = 6;
+  optional uint64 chest_place_id = 7;
+  SetBestiaAiConfigCMSG.CareItems care_items = 8;
+  SetBestiaAiConfigCMSG.GatherFilter gather_filter = 9;
+  SetBestiaAiConfigCMSG.Route route = 10;
+}

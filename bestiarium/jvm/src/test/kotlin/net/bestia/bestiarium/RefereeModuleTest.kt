@@ -10,7 +10,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * Needs the module from `bestiarium/referee/build.sh`. Without it the tests are skipped on a developer's machine,
+ * Needs the module from `bestiarium/crates/referee/build.sh`. Without it the tests are skipped on a developer's machine,
  * because the Gradle build must not need a Rust toolchain. CI builds the module first and must not skip.
  */
 class RefereeModuleTest {
@@ -21,7 +21,7 @@ class RefereeModuleTest {
     @BeforeEach
     fun loadModule() {
         val wasm = File(BESTIARIUM_DIR, "target/wasm32-unknown-unknown/release/bestiarium_referee.wasm")
-        assumeTrue(wasm.exists() || RUNS_IN_CI, "run bestiarium/referee/build.sh first")
+        assumeTrue(wasm.exists() || RUNS_IN_CI, "run bestiarium/crates/referee/build.sh first")
         referee = BestiariumModule(wasm.readBytes())
     }
 

@@ -1,0 +1,39 @@
+# Loaded under the `dev` profile, the default. Every value here is public and committed.
+spring:
+  config:
+    # A developer's own secrets, such as bug-reports.github.token. Outside the checkout, so every worktree reads the
+    # same file and it cannot be committed.
+    import: "optional:file:${user.home}/.bestia/api-server.yml"
+
+web-client:
+  # Must equal login-server's dev `jwt.web-client-secret`.
+  jwt-secret: "dev-web-client-secret-shared-with-api-server"
+  # The Vite dev server of clients/web/, whose proxy forwards the socket here.
+  allowed-origins:
+    - "http://localhost:5173"
+
+bus:
+  host: 127.0.0.1
+  port: 6379
+  username: api
+  password: api-dev-password
+
+push:
+  vapid-public-key: "BPC8EVmzvqSQvPRBDi7FjAQqyAJGZsxH9jKT16aTDbUK79Vg4h1rwiPXhadB5_X6i1fOj0--Na1QGZJdQgNlfko"
+  vapid-private-key: "9LkI9jzU2xuenKlS-a1-YjSER1TZ8cJ77fLoehGzHZw"
+
+# Scraped by the dev Prometheus (servers/zone-server/compose.yaml), which reaches the host as host.docker.internal, hence 0.0.0.0.
+# A port of its own keeps /actuator off the app port; nothing outside this profile opens either endpoint.
+management:
+  server:
+    port: 8094
+    address: 0.0.0.0
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  endpoint:
+    health:
+      access: read-only
+    prometheus:
+      access: read-only

@@ -1,0 +1,132 @@
+syntax = "proto3";
+
+package protocol;
+
+option java_package = "net.bestia.protocol";
+option java_outer_classname = "CraftableRecipesSmsgProto";
+
+import "messages/component/held_item_enchantment.proto";
+
+/**
+ * What the player can make here, right now: every known skill's recipes for the station in range, or
+ * the ones that need no station (Handiwork) when none is.
+ *
+ * Sent when a crafting skill is activated, a station is clicked, or the window is opened with
+ * OpenCraftingCMSG. The success chance and the duration both depend on invested skill levels, so only
+ * the server can fill them in.
+ *
+ * Carries no recipe *names*. A producing recipe is named by its output item, which the client already
+ * has in its own item DB; the three item-changing effects are named by the effect. That is what keeps
+ * a recipe catalogue from needing a second localized copy on the client.
+ */
+message CraftableRecipesSMSG {
+  // The skill the window shows first: the one activated, or 0 when none was.
+  uint64 skill_id = 1;
+
+  // The station the server actually found in range, as a StaticEntityKind ordinal + 1; 0 means none was
+  // needed or none was there. Presentation only - the window titles itself with it.
+  uint32 station_kind = 2;
+
+  repeated CraftableRecipe recipes = 3;
+
+  // The player structure the recipes are worked at, or 0 for Handiwork.
+  uint64 structure_id = 4;
+
+  // Seconds a campfire has left to burn, 0 once it is out or for a station that burns nothing.
+  uint32 fuel_seconds = 5;
+
+  // Were the offered and the stored Bestias of the old etching picker; see deposited.
+  reserved 6, 7;
+
+  // At a Carving Table: the Bestias locked into it for Runic Etching, everyone's.
+  repeated DepositedBestia deposited = 8;
+
+  // At a Carving Table: the viewer's own Bestias that could be locked into it, called out or in storage.
+  repeated DepositableBestia depositable = 9;
+
+  // The station's entity, which the window's buttons click with an action, such as locking a Bestia into a
+  // Carving Table. 0 when the window was not opened by clicking it.
+  uint64 station_entity_id = 10;
+}
+
+message DepositedBestia {
+  uint64 player_bestia_id = 1;
+  uint32 mob_id = 2;
+  uint32 level = 3;
+  string name = 4;
+  string owner_name = 5;
+
+  // The viewer owns it, so they may take it back.
+  bool mine = 6;
+
+  // How long the viewer would take to etch it, in seconds.
+  uint32 etch_seconds = 7;
+
+  // Seconds left of the etching under way on it; 0 when none is.
+  uint32 etch_seconds_left = 8;
+
+  // Who is etching it, while an etching is under way.
+  string etcher_name = 9;
+
+  // The viewer is the one etching it, so they may call it off.
+  bool etching_mine = 10;
+}
+
+message DepositableBestia {
+  uint64 player_bestia_id = 1;
+  uint32 mob_id = 2;
+  uint32 level = 3;
+  string name = 4;
+
+  // In storage rather than called out; locking it in needs the storage to be open.
+  bool in_storage = 5;
+}
+
+message CraftableRecipe {
+  uint64 recipe_id = 1;
+
+  // net.bestia.zone.crafting.RecipeEffect ordinal, whose declaration order is the contract for this
+  // value. Anything but PRODUCE (0) needs the player to pick a target: ETCH_ESSENCE (4) a Bestia, the
+  // others an item.
+  uint32 effect = 2;
+
+  // What a PRODUCE recipe makes; both 0 for the effects that change an item instead.
+  uint32 output_item_id = 3;
+  uint32 output_amount = 4;
+
+  repeated RecipeInput inputs = 5;
+
+  // Success chance in per mille, so the wire carries no float for a number the UI shows as a percentage.
+  uint32 success_permille = 6;
+
+  // After the crafter's construction-time reduction, so the window shows the time they will actually wait.
+  uint32 craft_millis = 7;
+
+  // Whether the crafter is holding every input right now. The recipe is still listed when they are not -
+  // a recipe you cannot afford yet is what tells you what to go and gather.
+  bool inputs_held = 8;
+
+  // Where this blueprint sits in the feature space, in the order of MaterialAxes.axes, for the outline the
+  // discovery chart draws. Empty when it has no point. Only a known blueprint is ever listed, so this never
+  // gives away one the player has yet to find.
+  repeated float point = 9;
+
+  // The skill this recipe belongs to, which is how the window groups the list.
+  uint64 skill_id = 10;
+
+  // For ETCH_ESSENCE, the highest Bestia level it binds at success_permille; each level above costs 5%.
+  // 2147483647 when no level is too high, 0 for every other recipe.
+  uint32 reliable_bestia_level = 11;
+
+  // For BIND_ENCHANTMENT, what it binds and at which tier, named the way the bound item's detail names it. Unset for
+  // every other recipe.
+  HeldItemEnchantment binds = 12;
+}
+
+message RecipeInput {
+  uint32 item_id = 1;
+  uint32 amount = 2;
+
+  // How many the crafter is holding, so the window can show "2/3" without a second lookup.
+  uint32 held = 3;
+}

@@ -37,7 +37,7 @@ import kotlin.math.sqrt
  */
 abstract class RoadTextureTask : DefaultTask() {
 
-  /** `bestia-client/src/Game/World/Shader/Slots`. */
+  /** `clients/godot/src/Game/World/Shader/Slots`. */
   @get:OutputDirectory
   abstract val slotDirectory: DirectoryProperty
 

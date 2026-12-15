@@ -1,0 +1,29 @@
+syntax = "proto3";
+
+package protocol;
+
+import "messages/vec3.proto";
+import "messages/master/bestia_genetics.proto";
+import "messages/master/bestia_origin.proto";
+import "messages/master/bestia_activity.proto";
+
+option java_package = "net.bestia.protocol";
+option java_outer_classname = "BestiaInfoProto";
+
+
+message BestiaInfo {
+  fixed64 entity_id = 1;
+  uint32 mob_id = 2;
+  string name = 3;
+  uint32 level = 4;
+  Vec3 position = 5;
+  BestiaSex sex = 6;
+  IvReading ivs = 7;
+  /** Names the bestia in its orders, which outlive the entity. */
+  uint64 player_bestia_id = 8;
+  BestiaOrigin origin = 9;
+  /** Who caught it, bred it or was given it. */
+  string origin_master_name = 10;
+  /** What it does now, for its status line; absent where the receiver is not its owner or it is not in the world. */
+  BestiaActivity activity = 11;
+}

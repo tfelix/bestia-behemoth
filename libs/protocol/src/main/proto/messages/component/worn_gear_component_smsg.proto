@@ -1,0 +1,27 @@
+syntax = "proto3";
+
+package protocol;
+
+option java_package = "net.bestia.protocol";
+option java_outer_classname = "WornGearComponentSMSGProto";
+
+/**
+ * What an entity visibly wears, for everyone who sees it. The owner gets the full details from the
+ * owner-only EquipmentComponentSMSG; this is only what a client needs to draw the gear.
+ */
+message WornGearComponentSMSG {
+  repeated WornItem items = 1;
+
+  // The item in the light-source slot burns and gives light. The server decides, because it is also what
+  // burns the item down; the client only draws it.
+  bool light_lit = 2;
+
+  // A Luminance enchantment's light, in metres; 0 for none. It glows night and day, torch or not.
+  uint32 glow_metres = 3;
+}
+
+message WornItem {
+  // EquipmentSlot ordinal, as in EquippedItem.slot.
+  uint32 slot = 1;
+  uint32 item_id = 2;
+}

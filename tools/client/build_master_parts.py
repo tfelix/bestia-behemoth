@@ -2,7 +2,7 @@
 
     blender -b --factory-startup --python tools/client/build_master_parts.py -- <path to KayKit_Adventurers_2.0_FREE>
 
-Writes bestia-client/src/Game/Master/Parts/master_parts.glb: the pack's rig, which matches the client's Mage rig
+Writes clients/godot/src/Game/Master/Parts/master_parts.glb: the pack's rig, which matches the client's Mage rig
 bone for bone, with one skinned mesh per part:
 - Head (the bald base), Face_1..Face_10 (6 to 10 are feminine) with FacialHair_<n> where a face has a beard,
   and Hair_1..Hair_4 (bald has no Hair part)
@@ -22,7 +22,7 @@ from mathutils import Matrix, Quaternion, Vector
 from mathutils.bvhtree import BVHTree
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-OUTPUT = REPO_ROOT / "bestia-client" / "src" / "Game" / "Master" / "Parts" / "master_parts.glb"
+OUTPUT = REPO_ROOT / "clients" / "godot" / "src" / "Game" / "Master" / "Parts" / "master_parts.glb"
 # Holds the rig and the Mannequin, the plain body every KayKit outfit is modelled over.
 RIG_SOURCE = Path("Animations") / "gltf" / "Rig_Medium" / "Rig_Medium_General.glb"
 

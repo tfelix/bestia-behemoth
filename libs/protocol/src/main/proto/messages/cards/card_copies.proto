@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+package protocol;
+
+option java_package = "net.bestia.protocol";
+option java_outer_classname = "CardCopiesProto";
+
+// How many copies of one First Hunt card, named by its rules id.
+message CardCopies {
+  uint32 card_rules_id = 1;
+  uint32 copies = 2;
+}
