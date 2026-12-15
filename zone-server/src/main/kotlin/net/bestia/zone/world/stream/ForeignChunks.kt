@@ -10,9 +10,15 @@ interface ForeignChunks {
 
   fun isForeign(chunk: ChunkPos): Boolean
 
-  /** [accountId] was sent the terrain of [chunk] and now needs what stands in it. On the tick. */
+  /**
+   * [accountId] is to hold [chunk]: its owner sends the terrain and then what stands in it. Called again when
+   * the client asks for the chunk again. On the tick.
+   */
   fun watch(accountId: Long, chunk: ChunkPos)
 
   /** The counterpart of [watch], also when the account is gone. On the tick. */
   fun unwatch(accountId: Long, chunk: ChunkPos)
+
+  /** [accountId] holds nothing any more; its chunks were each told to [unwatch]. On the tick. */
+  fun forgot(accountId: Long)
 }
