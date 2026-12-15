@@ -3,3 +3,9 @@ declare module 'virtual:bestia-names' {
 	const names: Record<string, string>;
 	export default names;
 }
+
+declare module 'virtual:bestia-word-lists' {
+	/** The server's word lists from libs/shared, each file's text as it is. */
+	const lists: import('#lib/wordFilter.ts').WordLists;
+	export default lists;
+}

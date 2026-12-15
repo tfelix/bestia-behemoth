@@ -1,0 +1,28 @@
+# Words that are bad only on their own, because they are also part of innocent words: "ass" in "Assassin", "arsch"
+# in "Marsch", "anal" in "Analyse". Folded and matched like contains.txt, but a whole word of the text must be the
+# entry and nothing more.
+
+# English
+anal
+arse
+ass
+chink
+cock
+coon
+cum
+dyke
+fag
+kike
+kys
+wank
+rape
+spic
+tit
+tits
+
+# Deutsch
+arsch
+kacke
+moese
+muschi
+siegheil

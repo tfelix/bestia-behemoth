@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { call, getJson, sendJson } from '#lib/api/client.ts';
+	import { chatFilter, setChatFilter } from '#lib/chatFilter.svelte.ts';
 	import type { Preferences } from '#lib/api/model.ts';
 	import { logout, startLogin } from '#lib/auth.ts';
 	import { gmAccess } from '#lib/gm.ts';
@@ -126,6 +127,17 @@
 			</fieldset>
 		{/if}
 		{#if note}<p class="muted">{note}</p>{/if}
+	</section>
+
+	<section class="panel rise">
+		<h2>Chat</h2>
+		<p class="muted">On this device only. The game has its own switch, under Settings, Chat.</p>
+		<fieldset>
+			<label
+				><input type="checkbox" checked={chatFilter.on} onchange={(e) => setChatFilter(e.currentTarget.checked)} /> mask bad words in chat,
+				letters and the guild message</label
+			>
+		</fieldset>
 	</section>
 
 	{#if !isInstalled()}

@@ -69,7 +69,7 @@ ERROR_BESTIA_STORAGE_BESTIA_FIGHTING,A fighting bestia cannot go into your stora
 ERROR_BESTIA_STORAGE_BESTIA_CONTROLLED,You cannot put away the bestia you control right now.
 ERROR_BESTIA_STORAGE_BESTIA_BREEDING,This bestia is paired in a Breeding Farm. Release the pair first.
 ERROR_BESTIA_STORAGE_CENTER_CLOSED,This storage center stands in no town and is closed.
-ERROR_BESTIA_NAME_INVALID,"A bestia's name is one or two words of letters and digits, at most 24 characters."
+ERROR_BESTIA_NAME_INVALID,"A bestia's name is one or two words of letters and digits, at most 24 characters, and no word that is not allowed."
 ERROR_BESTIA_UNRULY,Your bestia will not listen to you. It is too far above your level.
 ERROR_TRADE_BESTIA_CARRIES_ITEMS,This bestia carries %s items. They would go with it.
 ERROR_TRADE_BESTIA_UNAVAILABLE,"This bestia cannot be traded now: it is dead, fighting, breeding or away on a journey."
@@ -907,12 +907,12 @@ ERROR_PARTY_NO_PERMISSION,Only the party owner can do that.
 ERROR_PARTY_ALREADY_IN_PARTY,You are already in a party.
 ERROR_PARTY_TARGET_IN_PARTY,%s is already in a party.
 ERROR_PARTY_NAME_IN_USE,That party name is taken.
-ERROR_PARTY_INVALID_NAME,"A party name is up to 20 plain letters, digits and single spaces."
+ERROR_PARTY_INVALID_NAME,"A party name is up to 20 plain letters, digits and single spaces, with no word that is not allowed."
 ERROR_PARTY_FULL,The party is full.
 ERROR_PARTY_NOT_A_MEMBER,%s is not in your party.
 ERROR_PARTY_INVITE_DECLINED,%s declined the party invitation.
 ERROR_GUILD_NAME_TAKEN,That guild name is taken. Your Founder's Seal is kept.
-ERROR_GUILD_INVALID_NAME,"That name cannot be used: plain letters, digits and single spaces only."
+ERROR_GUILD_INVALID_NAME,"That name cannot be used: plain letters, digits and single spaces only, and no word that is not allowed."
 ERROR_GUILD_NOT_A_MEMBER,You are not in a guild.
 ERROR_GUILD_TARGET_UNAVAILABLE,No player named %s is online.
 ERROR_GUILD_TARGET_IN_GUILD,%s is already in a guild.
@@ -1822,7 +1822,7 @@ SKILLS_NOTHING_QUEUED,"Add points, then Apply to learn them."
 SKILLS_QUEUED,Points queued: %d
 STATION_WORKER_ANY_FREE_CRAFTER,Any free crafter
 STATION_PAUSE_NO_FREE_CRAFTER,Paused: waiting for a free crafter.
-ERROR_SETTLEMENT_NAME_INVALID,"A town name has 3 to 24 letters, digits, spaces or simple punctuation."
+ERROR_SETTLEMENT_NAME_INVALID,"A town name has 3 to 24 letters, digits, spaces or simple punctuation, and no word that is not allowed."
 ERROR_SETTLEMENT_NAME_TAKEN,Another town already has that name.
 ERROR_SETTLEMENT_ALREADY_HELD,You already hold a town. Tear it down or hand it over first.
 ERROR_SETTLEMENT_TOO_CLOSE,Another settlement is less than 5 km away.

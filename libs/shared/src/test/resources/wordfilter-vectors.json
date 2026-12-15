@@ -1,0 +1,63 @@
+{
+  "names": {
+    "allowed": [
+      "Bob",
+      "René",
+      "Assassin",
+      "Badminton",
+      "Marsch",
+      "Analyse",
+      "Cocktail",
+      "Dickens",
+      "Moses",
+      "Ignaz",
+      "Ignazio",
+      "Scunthorpe",
+      "Shiitake Farmer",
+      "The Therapist",
+      "Sussex",
+      "Schwanken",
+      "Bob 455"
+    ],
+    "refused": [
+      "Fuck",
+      "Big Fuck",
+      "Bigfuck",
+      "F u c k",
+      "Fuuuck",
+      "FUCK",
+      "Ass",
+      "Ass Kicker",
+      "As S",
+      "Schl4mpe",
+      "F0tze",
+      "Scheiße",
+      "Scheisse",
+      "Arschloch",
+      "Möse",
+      "Hurensohn",
+      "N4zi Bob",
+      "Shit",
+      "GM Bob",
+      "Admin",
+      "Game Master"
+    ]
+  },
+  "chat": [
+    { "text": "what the fuck", "shown": "what the ****" },
+    { "text": "you are an ass", "shown": "you are an ***" },
+    { "text": "Assassins are cool", "shown": "Assassins are cool" },
+    { "text": "scheiße!", "shown": "*******!" },
+    { "text": "Arschloch und Marsch", "shown": "********* und Marsch" },
+    { "text": "I have 455 gold", "shown": "I have 455 gold" },
+    { "text": "a55", "shown": "***" },
+    { "text": "Scunthorpe is a town", "shown": "Scunthorpe is a town" },
+    { "text": "shit, shiitake", "shown": "****, shiitake" },
+    { "text": "fuuuuuck", "shown": "********" },
+    { "text": "motherfucker", "shown": "************" },
+    { "text": "GM Bob says hi", "shown": "GM Bob says hi" },
+    { "text": "Hallo 👋 fuck", "shown": "Hallo 👋 ****" },
+    { "text": "fúck off", "shown": "***** off" },
+    { "text": "", "shown": "" }
+  ]
+}

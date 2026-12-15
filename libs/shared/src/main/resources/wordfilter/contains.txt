@@ -1,0 +1,62 @@
+# Words that are bad wherever they appear, also inside a longer word ("Bigfuck", "Motherfucker").
+#
+# One entry per line, compared after the same folding as the text: lower case, ä ö ü ß written as ae oe ue ss, other
+# accents dropped, and digits and a few symbols read as letters (0=o 1=i 3=e 4=a 5=s 7=t @=a $=s). A letter repeated
+# in the text still matches ("fuuuck"); a letter doubled here must be doubled there too. An innocent word that
+# contains one of these goes into allow.txt. A short word that is often part of an innocent one ("ass" in "Assassin")
+# goes into words.txt instead. The Godot and the web client embed these files at build time, and
+# libs/shared/src/test/resources/wordfilter-vectors.json pins what they do.
+
+# English
+asshole
+bastard
+bitch
+blowjob
+bollock
+bullshit
+cocksucker
+cunt
+dickhead
+dildo
+faggot
+fuck
+handjob
+jackass
+masturbat
+nigga
+nigger
+paedophil
+pedophil
+penis
+porn
+pussy
+rapist
+retard
+shit
+slut
+tranny
+twat
+vagina
+wanker
+whore
+
+# Deutsch
+arschloch
+fick
+fotze
+hitler
+hure
+kanacke
+kanake
+missgeburt
+nazi
+neger
+nutte
+pimmel
+schlampe
+scheis
+schwuchtel
+spast
+titte
+vergewaltig
+wichser

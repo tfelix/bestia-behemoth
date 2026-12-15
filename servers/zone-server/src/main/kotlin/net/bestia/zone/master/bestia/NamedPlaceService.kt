@@ -1,5 +1,6 @@
 package net.bestia.zone.master.bestia
 
+import net.bestia.text.WordFilter
 import net.bestia.zone.account.persistence.OrderPlace
 import net.bestia.zone.account.persistence.OrderPlaceRepository
 import net.bestia.zone.account.persistence.OrderPresetRepository
@@ -76,7 +77,7 @@ class NamedPlaceService(
     build: (OrderPlace?) -> OrderPlace,
   ): Saved {
     val trimmed = name.trim()
-    if (trimmed.isEmpty() || trimmed.length > OrderPlace.NAME_LENGTH) return refused(Refusal.INVALID_NAME)
+    if (trimmed.isEmpty() || trimmed.length > OrderPlace.NAME_LENGTH || !WordFilter.standard.allowsName(trimmed)) return refused(Refusal.INVALID_NAME)
 
     val existing = placeId?.let { rows.findByIdAndMasterId(it, masterId)?.takeIf { row -> row.kind == kind } ?: return refused(Refusal.NOT_FOUND) }
     if (existing == null && rows.countByMasterId(masterId) >= OrderPlace.MAX_PER_MASTER) return refused(Refusal.TOO_MANY)

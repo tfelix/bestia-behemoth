@@ -4,6 +4,7 @@
 	import { ApiError, getJson, sendJson } from '#lib/api/client.ts';
 	import type { ChatOrder, GuildView, PartyView, WhisperOrder } from '#lib/api/model.ts';
 	import { chat } from '#lib/chat.svelte.ts';
+	import { shown } from '#lib/chatFilter.svelte.ts';
 	import {
 		closedReason,
 		MAX_TEXT_LENGTH,
@@ -163,7 +164,7 @@
 						<span class="tag">{tagOf(line)}</span>
 						<strong>{line.senderName}:</strong>
 					{/if}
-					{line.text}
+					{shown(line.text)}
 					<span class="when" title={new Date(line.sentAt).toLocaleString()}>{age(line.sentAt, now)}</span>
 				</p>
 			{/each}

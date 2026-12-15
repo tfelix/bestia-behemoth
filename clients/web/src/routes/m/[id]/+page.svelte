@@ -2,6 +2,7 @@
 	import { page } from '$app/state';
 	import { getJson } from '#lib/api/client.ts';
 	import type { GuildView, MasterSheet, PartyView } from '#lib/api/model.ts';
+	import { shown } from '#lib/chatFilter.svelte.ts';
 	import Age from '#lib/components/Age.svelte';
 	import AwayReportCard from '#lib/components/AwayReportCard.svelte';
 	import Emblem from '#lib/components/Emblem.svelte';
@@ -124,8 +125,8 @@
 				</div>
 				{#if guild.guild.motdTitle || guild.guild.motdBody}
 					<blockquote class="motd">
-						{#if guild.guild.motdTitle}<strong>{guild.guild.motdTitle}</strong>{/if}
-						{#if guild.guild.motdBody}<p>{guild.guild.motdBody}</p>{/if}
+						{#if guild.guild.motdTitle}<strong>{shown(guild.guild.motdTitle)}</strong>{/if}
+						{#if guild.guild.motdBody}<p>{shown(guild.guild.motdBody)}</p>{/if}
 					</blockquote>
 				{/if}
 				<ul class="members">
