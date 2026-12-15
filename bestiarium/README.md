@@ -96,7 +96,10 @@ must not come from that order. The deck has three parts:
 
 A draw or a mill takes the deck top first. Then it takes a card of the middle: the kernel adds it
 to `to_pick` and waits with `Awaiting::Pick` for the opponent. The opponent sends `ChainLink`,
-the next link of its hash chain, and the kernel takes it as `Action::Pick`. The link picks the
+the next link of its hash chain, and the kernel takes it as `Action::Pick`. When the opponent's own
+move causes the pick, the link rides on that `Move` instead. The draw at Dawn always needs its own
+`ChainLink`: the drawing master's pass ends the turn before, so that pass is the last chance to
+act. The link picks the
 place among the middle places (`Picks`). The owner cannot know the link before, and the opponent
 cannot know the card at the place. Once the middle is empty, the cards come from the bottom.
 
