@@ -24,6 +24,7 @@ class ThreadingRulesTest {
     "world/stream/ChunkWorkers.kt" to "terrain encoding, which never touches the world",
     "socket/SocketServer.kt" to "the Netty server",
     "cluster/NodeHeartbeat.kt" to "this node's heartbeat, which must go on while the tick is busy",
+    "cluster/LostNodeExit.kt" to "stopping a node that lost its id, which the heartbeat thread it runs on cannot do",
     "cartography/tile/TileRenderPool.kt" to "map tile rendering, which never touches the world",
     "navigation/region/WaySearches.kt" to "searching the water and terrain grid, which never touches the world",
     "engine/WorldEndRestart.kt" to "stopping the zone after a world end, which the scheduler it ran on cannot do",

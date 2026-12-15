@@ -2,6 +2,7 @@ package net.bestia.zone.engine
 
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.persistence.AsyncJobExecutor
+import net.bestia.zone.persistence.WriteFence
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.economy.SettlementEconomyService
 import net.bestia.zone.economy.SettlementTreasuries
@@ -36,6 +37,7 @@ class PersistOnShutdown(
   private val manaJournal: ManaJournal,
   private val groundLevels: List<GroundLevelStore>,
   private val asyncJobExecutor: AsyncJobExecutor,
+  private val fence: WriteFence = WriteFence.OPEN,
 ) : SmartLifecycle {
 
   @Volatile
@@ -47,9 +49,15 @@ class PersistOnShutdown(
 
   override fun stop() {
     running = false
-    LOG.info { "Saving the world before shutdown" }
-
     engine.stop()
+
+    if (fence.state() == WriteFence.State.LOST) {
+      LOG.error { "This node lost its id: the world is not saved, another process holds it" }
+      asyncJobExecutor.shutdown(timeoutSeconds = 0)
+      return
+    }
+
+    LOG.info { "Saving the world before shutdown" }
     world.read {
       persistence.syncAll(this)
       economy.flush()
