@@ -63,6 +63,7 @@ class ChunkStreamSystem(
   private val viewpoints: RemoteViewpoints = RemoteViewpoints(),
   private val metrics: ChunkStreamMetrics = ChunkStreamMetrics(),
   private val anchorSource: StreamAnchors = PlayedEntityAnchors(),
+  private val owed: OwedChunks = OwedChunks(),
 ) : System {
   override val phase = Phase.WORLD
 
@@ -508,7 +509,18 @@ class ChunkStreamSystem(
     // A full bucket is what a missing one becomes, so dropping it keeps the map bounded without a refill.
     tokens.values.removeIf { it >= settings.requestBurst }
 
+    sendOwed()
     sendQueued()
+  }
+
+  private fun sendOwed() {
+    owed.serve(settings.chunksPerTickPerPlayer) { accountId, chunk ->
+      val message = chunkService.readyDataMessage(chunk) ?: return@serve false
+      if (!push(accountId, chunk, message)) return@serve false
+
+      metrics.sent(Kind.FULL, 1, message.payload.size.toLong())
+      true
+    }
   }
 
   private fun sendQueued() {
@@ -529,6 +541,13 @@ class ChunkStreamSystem(
 
         // It may have been withdrawn between the request and now.
         if (!subscriptions.isAnnouncedTo(accountId, chunk)) {
+          iterator.remove()
+          continue
+        }
+
+        // Its owner sends the payload: only that node has the chunk's edits, and its patches build on them.
+        if (subscriptions.isForeign(chunk)) {
+          subscriptions.markSent(accountId, chunk)
           iterator.remove()
           continue
         }

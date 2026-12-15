@@ -141,6 +141,11 @@ class ChunkSubscriptionService(
     foreignChunks = foreign
   }
 
+  /** Whether another node speaks for [chunk]: what stands in it, and its terrain. */
+  fun isForeign(chunk: ChunkPos): Boolean {
+    return foreignChunks?.isForeign(chunk) == true
+  }
+
   val trackedAccounts get() = announced.size
 
   /** A copy, because callers iterate it while forgetting accounts out of it. */
@@ -210,11 +215,12 @@ class ChunkSubscriptionService(
 
   /** Records that a chunk's payload has gone out, so patches for it now reach this account. */
   fun markSent(accountId: Long, chunk: ChunkPos) {
-    sent.getOrPut(accountId) { HashSet() }.add(chunk)
+    val isNewToAccount = sent.getOrPut(accountId) { HashSet() }.add(chunk)
 
-    val foreign = foreignChunks
-    if (foreign != null && foreign.isForeign(chunk)) {
-      if (watchedElsewhere.getOrPut(accountId) { HashSet() }.add(chunk)) foreign.watch(accountId, chunk)
+    if (isForeign(chunk)) {
+      // Told again for a chunk it holds already: the client asked once more, and only the owner can answer.
+      watchedElsewhere.getOrPut(accountId) { HashSet() }.add(chunk)
+      foreignChunks?.watch(accountId, chunk)
       return
     }
 
@@ -222,8 +228,11 @@ class ChunkSubscriptionService(
     val wasUnheld = holders.isEmpty()
     holders.add(accountId)
 
-    val column = columnSubscribers.getOrPut(packColumn(chunk.x, chunk.y)) { HashMap() }
-    column[accountId] = (column[accountId] ?: 0) + 1
+    // A chunk sent a second time is still one slab of its column: `unsend` takes it off once.
+    if (isNewToAccount) {
+      val column = columnSubscribers.getOrPut(packColumn(chunk.x, chunk.y)) { HashMap() }
+      column[accountId] = (column[accountId] ?: 0) + 1
+    }
 
     if (wasUnheld) {
       residency.hold(chunk)
