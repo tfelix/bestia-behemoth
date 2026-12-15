@@ -16,10 +16,12 @@ const START: u64 = 1_000_000;
 const CONCEDE: Message = Message::Move {
     action: Action::Concede,
     reveal: None,
+    link: None,
 };
 const PASS: Message = Message::Move {
     action: Action::Pass,
     reveal: None,
+    link: None,
 };
 
 /// Two bot masters whose entries all go through a referee.
@@ -187,6 +189,7 @@ fn a_signed_illegal_entry_ends_the_match_for_good() {
     let attack = Message::Move {
         action: Action::Attack { attackers: vec![] },
         reveal: None,
+        link: None,
     };
     let entry = table.duel.log.sign(&key(cheat), cheat, attack);
     let cheated = Verdict::Cheated {

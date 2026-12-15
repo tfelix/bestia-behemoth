@@ -1,3 +1,4 @@
+use super::Bytes;
 use super::entry::{Entry, MasterKey, MatchSetup, Message};
 use super::private_deck::contents_after_reshuffle;
 use crate::action::{Action, Illegal};
@@ -147,6 +148,17 @@ impl<'a> MatchLog<'a> {
             .flatten()
     }
 
+    /// Whether `action` by `seat` makes the opponent wait for the mover's chain link. The move
+    /// may then carry the link.
+    pub fn link_follows(&self, seat: Seat, action: &Action) -> bool {
+        let Ok(next) = step(self.rules, &self.progress.state, seat, action) else {
+            return false;
+        };
+        let mut progress = self.progress.clone();
+        progress.state = next;
+        progress.awaited() == Some((seat, Expected::ChainLink))
+    }
+
     /// The result, once both masters have opened their secrets and decks.
     pub fn outcome(&self) -> Option<Outcome> {
         (self.progress.stage == Stage::Done)
@@ -236,11 +248,27 @@ impl Progress {
             return Err(Fault::OutOfTurn);
         }
         match (expected, message) {
-            (_, Message::Move { action, reveal }) if self.stage == Stage::Play => {
+            (
+                _,
+                Message::Move {
+                    action,
+                    reveal,
+                    link,
+                },
+            ) if self.stage == Stage::Play => {
                 if expected != Expected::Move && !concedes {
                     return Err(Fault::UnexpectedMessage);
                 }
-                return self.play(rules, seat, action, reveal.as_ref());
+                self.play(rules, seat, action, reveal.as_ref())?;
+                return match link {
+                    None => Ok(()),
+                    // The opponent acted before this move, so the link comes too late to help
+                    // the opponent, just as a `ChainLink` after it would.
+                    Some(value) if self.awaited() == Some((seat, Expected::ChainLink)) => {
+                        self.give_link(rules, seat, value)
+                    }
+                    Some(_) => Err(Fault::UnexpectedMessage),
+                };
             }
             (
                 Expected::Commit,
@@ -265,12 +293,7 @@ impl Progress {
                 self.public_values[own] = value.0;
             }
             (Expected::ChainLink, Message::ChainLink { value }) => {
-                if !is_next_chain_link(&value.0, &self.chain_links[own]) {
-                    return Err(Fault::WrongOpening);
-                }
-                self.chain_links[own] = value.0;
-                let pick = Action::Pick { value: *value };
-                return self.play(rules, seat, &pick, None);
+                return self.give_link(rules, seat, value);
             }
             (Expected::DeckRoot, Message::DeckRoot { root }) => {
                 let order = DeckOrder {
@@ -346,6 +369,16 @@ impl Progress {
             contents = rebuilt.order().to_vec();
         }
         true
+    }
+
+    fn give_link(&mut self, rules: &RuleSet, seat: Seat, value: &Bytes<32>) -> Result<(), Fault> {
+        let own = seat as usize;
+        if !is_next_chain_link(&value.0, &self.chain_links[own]) {
+            return Err(Fault::WrongOpening);
+        }
+        self.chain_links[own] = value.0;
+        let pick = Action::Pick { value: *value };
+        self.play(rules, seat, &pick, None)
     }
 
     fn play(
