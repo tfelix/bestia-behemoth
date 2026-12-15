@@ -6,6 +6,7 @@ import io.mockk.verify
 import net.bestia.zone.geometry.CellSet
 import net.bestia.zone.geometry.Vec3L
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -41,6 +42,21 @@ class OwnedCellsTest {
 
     assertFalse(gateway.owns(HERE))
     assertFalse(gateway.owns(THERE))
+  }
+
+  @Test
+  fun `a node owns the places of the cells it took`() {
+    sut.take(setOf(7), cellCount = 9)
+
+    assertTrue(sut.owns(HERE))
+    assertFalse(sut.owns(THERE))
+  }
+
+  @Test
+  fun `a node that took every cell asks for all of them at once`() {
+    sut.take(setOf(7, 8), cellCount = 2)
+
+    assertEquals(CellSet.All, sut.current())
   }
 
   @Test

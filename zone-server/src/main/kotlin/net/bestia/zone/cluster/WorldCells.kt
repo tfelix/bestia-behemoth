@@ -12,6 +12,11 @@ class WorldCells(
 
   private val grid by lazy { CellGrid(worldService.config) }
 
+  val count: Int
+    get() {
+      return grid.cellCount
+    }
+
   fun of(position: Vec3L): Int {
     return grid.cellOf(position)
   }
