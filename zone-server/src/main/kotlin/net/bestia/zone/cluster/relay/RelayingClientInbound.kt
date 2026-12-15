@@ -57,7 +57,7 @@ class RelayingClientInbound(
     }
 
     // Routed before the report leaves: the sim node may answer the client before `send` returns.
-    routes.route(accountId, simNode)
+    routes.route(accountId, simNode, authorities)
     val report = RelayMessage.Connected(accountId, authorities, tickets.ticketFor(accountId))
     if (!link.send(simNode, LinkTopic.CLIENT_CONNECTED, RelayCodec.encode(report))) {
       refuse(accountId)

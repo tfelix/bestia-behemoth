@@ -3,8 +3,13 @@ package net.bestia.zone.cluster.relay
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.slot
 import io.mockk.verify
+import net.bestia.account.Authority
 import net.bestia.zone.cluster.ClusterConfig
+import net.bestia.zone.cluster.link.LinkTopic
+import net.bestia.zone.cluster.link.NodeLink
+import net.bestia.zone.session.HttpTicketService
 import net.bestia.zone.message.ClientSockets
 import java.time.Duration
 import kotlin.test.Test
@@ -19,9 +24,11 @@ class HeldClientsTest {
   private val simNodes = mockk<SimNodes>()
   private val sockets = mockk<ClientSockets>(relaxed = true)
   private val meters = SimpleMeterRegistry()
+  private val link = mockk<NodeLink>()
+  private val tickets = mockk<HttpTicketService> { every { ticketFor(ACCOUNT) } returns "ticket" }
 
   private fun held(holdTime: Duration = Duration.ofMinutes(3)): HeldClients {
-    return HeldClients(routes, simNodes, sockets, ClusterConfig(holdTime = holdTime), meters)
+    return HeldClients(routes, simNodes, sockets, ClusterConfig(holdTime = holdTime), link, tickets, meters)
   }
 
   @Test
@@ -50,17 +57,38 @@ class HeldClientsTest {
   }
 
   @Test
-  fun `when a node simulates again, the client is sent to reconnect`() {
+  fun `when a node simulates again, the connection is reported to it and the hold ends`() {
     val held = held()
     every { simNodes.forNewSession() } returns SIM
+    val sent = slot<ByteArray>()
+    every { link.send(SIM, LinkTopic.CLIENT_CONNECTED, capture(sent)) } returns true
+    routes.route(ACCOUNT, SIM, setOf(Authority.entries.first()))
     held.hold(ACCOUNT, SIM)
 
     held.endHolds()
 
+    val report = RelayCodec.connected(sent.captured)
+    assertEquals(ACCOUNT, report.accountId)
+    assertEquals(setOf(Authority.entries.first()), report.authorities)
+    assertEquals("ticket", report.httpTicket)
     assertFalse(held.isHeld(ACCOUNT))
-    verify { sockets.disconnect(ACCOUNT, HeldClients.RECONNECT) }
-    assertTrue(routes.wasDropped(ACCOUNT), "the socket's own goodbye must report nothing")
-    assertEquals(1.0, meters.counter("zone.relay.holds.ended", "outcome", "reconnect").count())
+    assertEquals(SIM, routes.simNodeOf(ACCOUNT))
+    verify { sockets.sendMessage(ACCOUNT, WorldHoldSMSG(held = false)) }
+    verify(exactly = 0) { sockets.disconnect(any(), any()) }
+    assertEquals(1.0, meters.counter("zone.relay.holds.ended", "outcome", "resumed").count())
+  }
+
+  @Test
+  fun `a report the node does not take leaves the client held`() {
+    val held = held()
+    every { simNodes.forNewSession() } returns SIM
+    every { link.send(SIM, LinkTopic.CLIENT_CONNECTED, any()) } returns false
+    held.hold(ACCOUNT, SIM)
+
+    held.endHolds()
+
+    assertTrue(held.isHeld(ACCOUNT))
+    assertNull(routes.simNodeOf(ACCOUNT))
   }
 
   @Test
