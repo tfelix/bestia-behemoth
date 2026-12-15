@@ -117,7 +117,7 @@ func _wire_travel(entities: EntityManager) -> void:
 	_travel.clear_pressed.connect(_leave_route_mode)
 	_travel.stop_pressed.connect(func(entity_id: int) -> void:
 		var none: Array[Vector3] = []
-		ConnectionManager.send_on_journey(entity_id, none)
+		MoveRequests.send_on_journey(entity_id, none)
 	)
 	_view.draft_changed.connect(func() -> void: _travel.show_draft(_view.draft))
 	_travel.save_draft_pressed.connect(_save_draft_as_route)
@@ -169,7 +169,7 @@ func _send_along_route(route: Dictionary, backwards: bool) -> void:
 	if backwards:
 		points.reverse()
 	var route_name := str(route["value"].get("name", ""))
-	ConnectionManager.send_on_journey(entity.entity_id, _view.waypoints_of(points), false, route_name, route["key"])
+	MoveRequests.send_on_journey(entity.entity_id, _view.waypoints_of(points), false, route_name, route["key"])
 
 
 static func _points_json(points: Array[Vector2]) -> Array:

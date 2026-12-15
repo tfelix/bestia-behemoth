@@ -1,10 +1,12 @@
 class_name MovementPilot
 extends Node
 
-## Walks the player to something and acts on arrival: a prop to collect, a thing to talk to, a target to hit.
+## Walks the player: to a click, or to something it acts on arrival - a prop to collect, a thing to talk to, a
+## target to hit.
 ##
-## The walk is the server's: one [method ConnectionManager.move_to] to the goal is a journey it plans and walks
-## however far. What is left here is noticing arrival, and noticing a walk that got nowhere.
+## The walk is the server's: one [method walk_to] to the goal is a journey it plans and walks however far. What is
+## left here is the first few steps, walked at once rather than a round trip later, and for a goal noticing arrival
+## and noticing a walk that got nowhere.
 ##
 ## [b]One goal at a time.[/b] Setting a goal is what cancels the one before it, and no two can steer the
 ## player at once. Switching to another entity cancels it too: the goal was that entity's. See [PilotGoal].
@@ -90,6 +92,13 @@ func loot(target: Node3D, entity_id: int) -> void:
 	_start(LootGoal.new(target, entity_id))
 
 
+## Walks the controlled entity to [param destination], a ground position it can see, as the player's own order: it
+## replaces whatever goal was being steered towards.
+func walk_to(destination: Vector3) -> void:
+	cancel()
+	_walk(destination)
+
+
 ## Stops steering. Safe to call when idle, which is what lets every manual order call it without
 ## asking first.
 ##
@@ -116,8 +125,8 @@ func _process(delta: float) -> void:
 		cancel()
 		return
 
-	# Both the walk and the arrival action assert on this - see ConnectionManager.move_to and
-	# collect_prop. A socket dropped mid-goal is a frame or two ahead of the scene change.
+	# Both the walk and the arrival action are refused without it. A socket dropped mid-goal is a frame or two ahead
+	# of the scene change.
 	if not ConnectionManager.is_ready_to_send():
 		return
 
@@ -137,7 +146,7 @@ func _process(delta: float) -> void:
 		_arrive()
 		return
 
-	# Moving cancels a cast server-side, so ConnectionManager.move_to is swallowed while channelling.
+	# Moving cancels a cast server-side, so _walk is swallowed while channelling.
 	# Holding is the difference between a walk that waits the cast out and one that counts its own
 	# swallowed walks as walking into a wall.
 	if entity.is_casting():
@@ -187,14 +196,14 @@ func _arrive() -> void:
 ## Sends the player walking to the goal, through the ordinary move path so the walk gets the same cast
 ## check and the same prediction as a click.
 ##
-## Handed over as a world position, because that is what move_to takes: it floors its argument into a tile,
+## Handed over as a world position, because that is what _walk takes: it floors its argument into a tile,
 ## so a raw tile coordinate would aim up to a whole tile short. The height is the player's own; the server
 ## puts each step on the ground anyway.
 func _send_walk(entity: Entity) -> void:
 	_cooldown = _WALK_COOLDOWN
 	var at: Vector3 = entity.get_logical_position()
 	var aim := _walk_aim(_horizontal(at))
-	ConnectionManager.move_to(TileSpace.tile_centre(Vector3(aim.x, at.y, aim.y)))
+	_walk(TileSpace.tile_centre(Vector3(aim.x, at.y, aim.y)))
 
 
 ## The tile a walk is sent to: on our side of the goal and just inside its reach, so the body stops where the
@@ -215,6 +224,78 @@ func _walk_aim(here: Vector2) -> Vector2:
 		short_by -= 0.5
 
 	return goal
+
+
+## Moves the controlled entity to [param destination], walking the first tiles at once.
+func _walk(destination: Vector3) -> void:
+	if not ConnectionManager.is_ready_to_send():
+		return
+
+	var entity := _owned_entity()
+	if entity == null:
+		printerr("MovementPilot: cannot move, no owned entity yet")
+		return
+
+	# Moving cancels a cast server-side, so movement clicks are swallowed while channelling rather than silently
+	# throwing the cast away. MoveRequests.stop, which cancelling a logout sends, is deliberately unaffected.
+	if entity.is_casting():
+		return
+
+	# Rooted: the server refuses the walk, so a predicted one would only snap back.
+	if entity.speed() <= 0.0:
+		return
+
+	# Mid-walk the route starts on the tile being stepped onto, and goes out with that tile in front so the server
+	# joins it onto the walk there - see Entity.joining_tile. Otherwise from the logical position, not the rendered
+	# one: the path is rounded to whole tiles on the way out (Vec3Convert), and the rendered position carries a
+	# sub-voxel ground correction that can round the starting tile to the wrong side of a boundary.
+	var join: Vector3 = entity.joining_tile()
+	var walking := join.is_finite()
+	var start: Vector3 = join if walking else entity.get_logical_position()
+	var drawn := PathCalculator.calculate_tile_path(start, destination)
+	if drawn.is_empty():
+		return
+
+	# Only as far as the server will walk it. Predicting a step it refuses - into a slope, out over deep water - had
+	# the body walk on and then be pulled back to where the server stopped. The click still goes out whole: the
+	# destination is the server's to plan a way round to, and its path takes over from where this one stops.
+	var path := _walkable_prefix(start, drawn)
+	if walking:
+		path.push_front(join)
+
+	# The tile the path was drawn to, not the raw click: the path floors it into a tile and the wire rounds it, so
+	# every click in the upper half of a tile named the neighbour as the destination. The server then saw a leg that
+	# stopped one short of its goal, planned its own over it, and the client - not recognising that answer as its own
+	# click - waited it out and snapped back.
+	MoveRequests.walk(entity.entity_id, TileSpace.world_to_tile(destination), path)
+
+	# Walk it now rather than a round trip from now. Waiting for the server's own PathComponentSMSG before moving put
+	# the whole round trip between the click and the first step, which is what made movement feel unresponsive
+	# however well the interpolation behaved. The server walks these steps as sent when they are valid - see
+	# Entity.predict_path for what happens when it disagrees, or does not answer.
+	if not path.is_empty():
+		entity.predict_path(path)
+
+
+## The steps of [param path] the server would take from [param start], stopping before the first it would refuse -
+## the same cut its ClientLeg makes. Each step lands on the floor the server would put it on; where the terrain is not
+## streamed the step is taken on trust, as the server takes it.
+func _walkable_prefix(start: Vector3, path: Array[Vector3]) -> Array[Vector3]:
+	var stream: Node = ConnectionManager.chunk_stream
+	if stream == null:
+		return path
+
+	var walkable: Array[Vector3] = []
+	var from := start
+	for step in path:
+		var landing: float = stream.StepLanding(from.x, from.y, from.z, step.x, step.z)
+		if is_nan(landing):
+			break
+		var landed := Vector3(step.x, roundf(landing) if is_finite(landing) else step.y, step.z)
+		walkable.append(landed)
+		from = landed
+
+	return walkable
 
 
 ## The x and z of a logical position, as the plane everything here reasons in. Godot is Y-up, so the

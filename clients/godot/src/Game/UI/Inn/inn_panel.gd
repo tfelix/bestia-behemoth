@@ -22,7 +22,7 @@ var _tend: Button
 func _ready() -> void:
 	add_theme_stylebox_override("panel", UiStyle.flat(UiStyle.PANEL_BG, 0, 0))
 	_build()
-	ConnectionManager.inn_received.connect(_on_inn)
+	ConnectionManager.on(InnSMSG).connect(_on_inn)
 
 
 func _on_inn(msg: InnSMSG) -> void:
@@ -48,7 +48,7 @@ func _build() -> void:
 	save_row.add_child(_save_point)
 	_make_save_point = Button.new()
 	_make_save_point.text = tr("INN_MAKE_SAVE_POINT")
-	_make_save_point.pressed.connect(func() -> void: ConnectionManager.set_inn_save_point(_inn.CounterEntityId))
+	_make_save_point.pressed.connect(func() -> void: SettlementRequests.set_inn_save_point(_inn.CounterEntityId))
 	save_row.add_child(_make_save_point)
 	root.add_child(save_row)
 
@@ -68,7 +68,7 @@ func _build() -> void:
 	var footer := UiStyle.hbox(8)
 	footer.add_child(UiStyle.spacer())
 	_tend = Button.new()
-	_tend.pressed.connect(func() -> void: ConnectionManager.tend_bestias(_inn.CounterEntityId, _total_price()))
+	_tend.pressed.connect(func() -> void: SettlementRequests.tend_bestias(_inn.CounterEntityId, _total_price()))
 	footer.add_child(_tend)
 	root.add_child(footer)
 

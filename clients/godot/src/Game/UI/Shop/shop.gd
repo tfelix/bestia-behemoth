@@ -68,9 +68,9 @@ var _awaiting_trade := false
 
 
 func _ready() -> void:
-	ConnectionManager.shop_offer_received.connect(_on_shop_offer)
-	ConnectionManager.shop_quote_received.connect(_on_shop_quote)
-	ConnectionManager.operation_error.connect(_on_operation_error)
+	ConnectionManager.on(ShopOfferSMSG).connect(_on_shop_offer)
+	ConnectionManager.on(ShopQuoteSMSG).connect(_on_shop_quote)
+	ConnectionManager.on(OperationError).connect(_on_operation_error)
 	%Chat.pressed.connect(_on_chat_pressed)
 	%Clear.pressed.connect(_on_clear_pressed)
 	_confirm.pressed.connect(_on_confirm_pressed)
@@ -256,7 +256,7 @@ func _request_quote() -> void:
 
 	_quote = null
 	_quotes_in_flight += 1
-	ConnectionManager.shop_quote(_merchant_entity_id, _basket.lines())
+	MarketRequests.shop_quote(_merchant_entity_id, _basket.lines())
 	_render_totals()
 
 
@@ -265,13 +265,13 @@ func _on_confirm_pressed() -> void:
 		return
 
 	_awaiting_trade = true
-	ConnectionManager.shop_trade(_merchant_entity_id, _basket.lines(), _quote.Balance)
+	MarketRequests.shop_trade(_merchant_entity_id, _basket.lines(), _quote.Balance)
 	_confirm.disabled = true
 
 
 func _on_chat_pressed() -> void:
 	if is_shopping():
-		ConnectionManager.answer_conversation(_merchant_entity_id, _CONVERSATION_ROOT)
+		WorldRequests.answer_conversation(_merchant_entity_id, _CONVERSATION_ROOT)
 
 
 # ------------------------------------------------------------------ drawing

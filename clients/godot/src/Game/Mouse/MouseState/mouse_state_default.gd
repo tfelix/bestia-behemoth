@@ -67,7 +67,7 @@ func handle_object_clicked(mgr: MouseManager, object: Node3D, event: InputEvent,
 			mgr.request_interact(object, object.get_structure_entity_id())
 
 		DefaultAction.Kind.STRIKE:
-			ConnectionManager.strike_line()
+			WorldRequests.strike_line()
 
 
 func handle_object_hover(mgr: MouseManager, _object: Node3D, _entered: bool) -> void:
@@ -88,7 +88,7 @@ func handle_ground_input_event(mgr: MouseManager, click_position: Vector3, event
 		# client steering, and so stops the moment the player steers themselves. A cast is an order too.
 		mgr.cancel_steering()
 		if not Angler.try_cast(click_position):
-			ConnectionManager.move_to(click_position)
+			MovementPilot.get_instance().walk_to(click_position)
 
 
 func handle_right_click(mgr: MouseManager, screen_position: Vector2) -> void:

@@ -3,6 +3,7 @@ using Protocol;
 namespace BestiaBehemothClient.Bnet.Message.Master
 {
   /// <summary>Creates a preset, or with a <see cref="PresetId"/> changes one and every bestia that follows it.</summary>
+  [Godot.GlobalClass]
   public partial class SaveOrderPresetCMSG : ICMSG
   {
     /// <summary>0 for a new preset.</summary>

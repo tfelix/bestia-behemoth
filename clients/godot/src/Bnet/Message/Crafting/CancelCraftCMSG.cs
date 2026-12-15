@@ -7,6 +7,7 @@ namespace BestiaBehemothClient.Bnet.Message.Crafting
   /// the server knows which. Nothing is refunded because nothing has been spent - a craft consumes its
   /// inputs when it resolves.
   /// </summary>
+  [Godot.GlobalClass]
   public partial class CancelCraftCMSG : ICMSG
   {
     public override Envelope ToEnvelope()

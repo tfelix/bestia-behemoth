@@ -9,6 +9,7 @@ namespace BestiaBehemothClient.Bnet.Message.Master
   /// catalog id (matches skills.yml / SkillListSMSG.skillId), "amount" is how many additional
   /// levels to invest into it.
   /// </summary>
+  [Godot.GlobalClass]
   public partial class InvestSkillPointCMSG : ICMSG
   {
     [Export] public Godot.Collections.Array<Godot.Collections.Dictionary> InvestedPoints { get; set; } = new Godot.Collections.Array<Godot.Collections.Dictionary>();

@@ -17,10 +17,10 @@ func _ready() -> void:
 	_clear_master_list()
 	_status_label.hide()
 	_loading_label.show()
-	ConnectionManager.connect("master_info_received", _on_master_received)
-	ConnectionManager.connect("operation_success", _on_operation_success)
-	ConnectionManager.connect("operation_error", _on_operation_error)
-	ConnectionManager.list_bestia_master()
+	ConnectionManager.on(MasterSMSG).connect(_on_master_received)
+	ConnectionManager.on(OperationSuccess).connect(_on_operation_success)
+	ConnectionManager.on(OperationError).connect(_on_operation_error)
+	MasterRequests.list_bestia_master()
 
 
 func _clear_master_list() -> void:
@@ -67,7 +67,7 @@ func _on_delete_requested(master_info: MasterInfo) -> void:
 
 func _on_deletion_confirmed(master_id: int, typed_name: String) -> void:
 	_show_status("Deleting %s ..." % typed_name, false)
-	ConnectionManager.delete_master(master_id, typed_name)
+	MasterRequests.delete_master(master_id, typed_name)
 
 
 func _on_operation_success(message) -> void:
@@ -79,7 +79,7 @@ func _on_operation_success(message) -> void:
 	_status_label.hide()
 	_clear_master_list()
 	_loading_label.show()
-	ConnectionManager.list_bestia_master()
+	MasterRequests.list_bestia_master()
 
 
 func _on_operation_error(message) -> void:

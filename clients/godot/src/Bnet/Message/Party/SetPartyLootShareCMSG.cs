@@ -3,6 +3,7 @@ using Protocol;
 namespace BestiaBehemothClient.Bnet.Message.Party
 {
   /// <summary>The party owner picks how the party holds its drops; every member is sent the new roster.</summary>
+  [Godot.GlobalClass]
   public partial class SetPartyLootShareCMSG : ICMSG
   {
     /// <summary>True for Take turns, false for Party share.</summary>

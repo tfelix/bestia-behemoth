@@ -193,7 +193,7 @@ func _try_confirm(mgr: MouseManager, event: InputEvent) -> void:
 	if _is_entity_target():
 		if _snap_target == null:
 			return
-		# The logical position rather than the drawn one, for the reason ConnectionManager.move_to uses
+		# The logical position rather than the drawn one, for the reason MovementPilot.walk_to uses
 		# it: this is rounded to a whole tile on the wire, and the ground correction on `position` can
 		# round it to the neighbouring voxel. The indicator above deliberately uses the drawn one -
 		# that is a mark on the model, not a coordinate for the server.
@@ -212,4 +212,4 @@ func _confirm(target_position: Vector3, target_entity_id: int) -> void:
 	if on_confirm.is_valid():
 		on_confirm.call(target_position, target_entity_id)
 	else:
-		ConnectionManager.activate_skill(skill.skill_id, skill_level, target_position, target_entity_id, args)
+		SkillRequests.activate_skill(skill.skill_id, skill_level, target_position, target_entity_id, args)

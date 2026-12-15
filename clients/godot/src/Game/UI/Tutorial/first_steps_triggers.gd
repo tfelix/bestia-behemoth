@@ -18,9 +18,9 @@ func _on_start() -> void:
 	coach.offer(&"hud")
 	coach.offer(&"move")
 
-	ConnectionManager.entity_received.connect(_on_entity_received)
-	ConnectionManager.pickups_received.connect(func(_message) -> void: coach.complete(&"loot"))
-	ConnectionManager.conversation_received.connect(func(_message) -> void: coach.complete(&"talk_npc"))
+	ConnectionManager.on(EntitySMSG).connect(_on_entity_received)
+	ConnectionManager.on(PickupsSMSG).connect(func(_message) -> void: coach.complete(&"loot"))
+	ConnectionManager.on(ConversationSMSG).connect(func(_message) -> void: coach.complete(&"talk_npc"))
 	var mouse := MouseManager.get_instance()
 	if mouse != null:
 		mouse.entity_selected.connect(_on_entity_selected)

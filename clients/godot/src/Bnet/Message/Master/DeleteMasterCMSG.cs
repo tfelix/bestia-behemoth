@@ -7,6 +7,7 @@ namespace BestiaBehemothClient.Bnet.Message.Master
   /// Message for permanently deleting one of the account's masters.
   /// The result is reported back via OperationSuccess (MasterDeleted) / OperationError.
   /// </summary>
+  [Godot.GlobalClass]
   public partial class DeleteMasterCMSG : ICMSG
   {
     [Export]

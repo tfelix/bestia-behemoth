@@ -141,11 +141,11 @@ var _discovery: DiscoveryPanel
 
 
 func _ready() -> void:
-	ConnectionManager.craftable_recipes_received.connect(_on_craftable_recipes)
-	ConnectionManager.operation_error.connect(_on_operation_result)
-	ConnectionManager.operation_success.connect(_on_operation_result)
-	ConnectionManager.discovery_result_received.connect(_on_discovery_result)
-	ConnectionManager.station_state_received.connect(_on_station_state)
+	ConnectionManager.on(CraftableRecipesSMSG).connect(_on_craftable_recipes)
+	ConnectionManager.on(OperationError).connect(_on_operation_result)
+	ConnectionManager.on(OperationSuccess).connect(_on_operation_result)
+	ConnectionManager.on(DiscoveryResultSMSG).connect(_on_discovery_result)
+	ConnectionManager.on(StationStateSMSG).connect(_on_station_state)
 	_target_picker.item_selected.connect(func(_index: int) -> void: _show_actions())
 	_etching_picker.picked.connect(_show_actions)
 	_discover_button.pressed.connect(_show_discovery)
@@ -244,7 +244,7 @@ func _show_fuel(msg: CraftableRecipesSMSG) -> void:
 
 func _on_add_wood_pressed() -> void:
 	if _structure_id != 0 and ConnectionManager.is_ready_to_send():
-		ConnectionManager.add_wood(_structure_id)
+		CraftingRequests.add_wood(_structure_id)
 
 
 # --- Skill rail ---------------------------------------------------------------------------------------------------
@@ -486,7 +486,7 @@ func _on_make_pressed() -> void:
 		return
 
 	if _queues(_selected_recipe):
-		ConnectionManager.queue_craft(_structure_id, int(_selected_recipe.RecipeId), _amount)
+		CraftingRequests.queue_craft(_structure_id, int(_selected_recipe.RecipeId), _amount)
 		_awaiting_queue = true
 		return
 
@@ -500,7 +500,7 @@ func _on_make_pressed() -> void:
 		_status.text = "The binding runs at the Altar now. The item comes back by post."
 		return
 
-	ConnectionManager.craft_item(int(_selected_recipe.RecipeId), _selected_target(), _amount)
+	CraftingRequests.craft_item(int(_selected_recipe.RecipeId), _selected_target(), _amount)
 
 	_awaiting_result = true
 	_status.text = "Working..."
@@ -531,7 +531,7 @@ func _on_discovery_result(msg: DiscoveryResultSMSG) -> void:
 ## Materials and odds are wrong the moment a craft resolves, and only the server can price them again.
 func _refresh_offer() -> void:
 	if is_visible_in_tree() and ConnectionManager.is_ready_to_send():
-		ConnectionManager.open_crafting(_selected_skill, _structure_id)
+		CraftingRequests.open_crafting(_selected_skill, _structure_id)
 
 
 # --- Station queue ------------------------------------------------------------------------------------------------
@@ -597,7 +597,7 @@ func _update_progress_bar() -> void:
 
 func _on_cancel_pressed(index: int) -> void:
 	if ConnectionManager.is_ready_to_send():
-		ConnectionManager.cancel_queue_entry(_structure_id, index)
+		CraftingRequests.cancel_queue_entry(_structure_id, index)
 		_awaiting_queue = true
 
 
@@ -605,7 +605,7 @@ func _on_cancel_pressed(index: int) -> void:
 ## the picker is how a player leaves a station running.
 func _fill_worker_picker(worker_entity_id: int) -> void:
 	_worker_picker.clear()
-	var master_name := ConnectionManager.selected_master_info.Name if ConnectionManager.selected_master_info else "You"
+	var master_name := ConnectionManager.session.selected_master_info.Name if ConnectionManager.session.selected_master_info else "You"
 	_worker_picker.add_item(master_name)
 	_worker_picker.set_item_metadata(0, 0)
 	_worker_picker.add_item(tr("STATION_WORKER_ANY_FREE_CRAFTER"))
@@ -631,9 +631,9 @@ func _on_worker_selected(index: int) -> void:
 
 	var worker_entity_id := int(_worker_picker.get_item_metadata(index))
 	if worker_entity_id == _ANY_FREE_CRAFTER:
-		ConnectionManager.set_station_any_free_crafter(_structure_id)
+		CraftingRequests.set_station_any_free_crafter(_structure_id)
 	else:
-		ConnectionManager.set_station_worker(_structure_id, worker_entity_id)
+		CraftingRequests.set_station_worker(_structure_id, worker_entity_id)
 
 
 func _held_text(held: Dictionary) -> String:
@@ -716,12 +716,12 @@ func _on_table_tab_changed(tab: int) -> void:
 func _click_table(action: String, player_bestia_id: int, recipe_id := 0) -> void:
 	if _station_entity_id == 0 or not ConnectionManager.is_ready_to_send():
 		return
-	var args = ConnectionManager.ScriptArgsCls.new()
+	var args = ScriptArgs.new()
 	args.SetText(ScriptArgKeys.ACTION, action)
 	args.SetInt(ScriptArgKeys.PLAYER_BESTIA_ID, player_bestia_id)
 	if recipe_id != 0:
 		args.SetInt(ScriptArgKeys.RECIPE_ID, recipe_id)
-	ConnectionManager.interact_entity(_station_entity_id, args)
+	WorldRequests.interact_entity(_station_entity_id, args)
 
 
 # --- Names --------------------------------------------------------------------------------------------------------
@@ -754,11 +754,11 @@ func _binds(recipe: CraftableRecipe) -> bool:
 func _click_altar(recipe_id: int, unique_id: int) -> void:
 	if _station_entity_id == 0 or not ConnectionManager.is_ready_to_send():
 		return
-	var args = ConnectionManager.ScriptArgsCls.new()
+	var args = ScriptArgs.new()
 	args.SetText(ScriptArgKeys.ACTION, _BIND_ENCHANTMENT)
 	args.SetInt(ScriptArgKeys.RECIPE_ID, recipe_id)
 	args.SetInt(ScriptArgKeys.TARGET_ITEM, unique_id)
-	ConnectionManager.interact_entity(_station_entity_id, args)
+	WorldRequests.interact_entity(_station_entity_id, args)
 
 
 func _item_name(item_id: int) -> String:

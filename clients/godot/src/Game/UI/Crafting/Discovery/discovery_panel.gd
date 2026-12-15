@@ -82,8 +82,8 @@ func _ready() -> void:
 	_result.add_theme_font_size_override("font_size", 12)
 	add_child(_result)
 
-	ConnectionManager.discovery_result_received.connect(_on_discovery_result)
-	ConnectionManager.operation_error.connect(_on_operation_error)
+	ConnectionManager.on(DiscoveryResultSMSG).connect(_on_discovery_result)
+	ConnectionManager.on(OperationError).connect(_on_operation_error)
 
 	_refresh()
 
@@ -202,7 +202,7 @@ func _on_try_pressed() -> void:
 	var amounts := {}
 	for player_item_id in _materials:
 		amounts[player_item_id] = _materials[player_item_id]["amount"]
-	ConnectionManager.discover_recipe(_skill_id, amounts)
+	CraftingRequests.discover_recipe(_skill_id, amounts)
 
 	_awaiting_result = true
 	_result.text = "Trying..."

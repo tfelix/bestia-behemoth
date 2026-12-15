@@ -8,6 +8,7 @@ namespace BestiaBehemothClient.Bnet.Message.Entity
   /// Asks for an emote on the entity the player controls. The answer is that entity's
   /// <see cref="AnimationComponentSMSG"/>, which everyone around it sees.
   /// </summary>
+  [Godot.GlobalClass]
   public partial class EmoteCMSG : ICMSG
   {
     /// <summary>The emote's AnimationKind name, as <see cref="AnimationComponentSMSG.Kind"/> spells it: "CHEER".</summary>

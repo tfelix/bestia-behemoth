@@ -13,7 +13,7 @@ var _fade: Tween
 func _ready() -> void:
 	visible = false
 	_text.add_theme_color_override("font_color", UiStyle.ANNOUNCEMENT)
-	ConnectionManager.announcement_received.connect(_on_announcement_received)
+	ConnectionManager.on(AnnouncementSMSG).connect(_on_announcement_received)
 
 
 func _on_announcement_received(message: AnnouncementSMSG) -> void:

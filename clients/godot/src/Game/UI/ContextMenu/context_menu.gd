@@ -106,16 +106,16 @@ func _on_id_pressed(id: int) -> void:
 	match id:
 		_ACTION_TRADE:
 			if _target_entity_id != 0:
-				ConnectionManager.request_trade(_target_entity_id)
+				TradeRequests.request_trade(_target_entity_id)
 		_ACTION_TALK:
 			if _target_entity_id != 0:
-				ConnectionManager.interact(_target_entity_id)
+				WorldRequests.interact(_target_entity_id)
 		_ACTION_ATTACK:
 			if _target_entity_id != 0 and is_instance_valid(_target):
 				MovementPilot.get_instance().attack(_target, _target_entity_id)
 		_ACTION_REPAIR:
 			if _target_entity_id != 0:
-				ConnectionManager.repair_structure(_target_entity_id)
+				WorldRequests.repair_structure(_target_entity_id)
 		_ACTION_CARD_CHALLENGE:
 			var challenges := get_tree().get_first_node_in_group(CardChallenges.GROUP) as CardChallenges
 			if challenges != null and _target_entity_id != 0:

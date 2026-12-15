@@ -2,6 +2,7 @@ using Protocol;
 
 namespace BestiaBehemothClient.Bnet.Message.Inventory
 {
+  [Godot.GlobalClass]
   public partial class EquipItemCMSG : ICMSG
   {
     /// <summary>The held item, as InventoryItem.PlayerItemId names it.</summary>

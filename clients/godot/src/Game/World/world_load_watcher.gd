@@ -56,9 +56,9 @@ func _ready() -> void:
 ## autoload's global name being bound yet.
 func attach(connection: Node) -> void:
 	_connection = connection
-	connection.self_received.connect(_on_self_received)
-	connection.active_entity_received.connect(_on_active_entity_received)
-	connection.entity_received.connect(_on_entity_received)
+	connection.on(SelfSMSG).connect(_on_self_received)
+	connection.on(ActiveEntitySMSG).connect(_on_active_entity_received)
+	connection.on(EntitySMSG).connect(_on_entity_received)
 	SceneManager.scene_changed.connect(_on_scene_changed)
 
 

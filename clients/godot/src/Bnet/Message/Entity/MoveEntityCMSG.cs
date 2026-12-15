@@ -7,6 +7,7 @@ namespace BestiaBehemothClient.Bnet.Message.Entity
   /// <summary>
   /// Moves one of the player's own entities through waypoints; the server plans the way. No waypoints stops it.
   /// </summary>
+  [Godot.GlobalClass]
   public partial class MoveEntityCMSG : ICMSG
   {
     [Export] public ulong EntityId { get; set; }

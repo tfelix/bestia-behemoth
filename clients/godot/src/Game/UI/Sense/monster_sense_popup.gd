@@ -23,7 +23,7 @@ func _ready() -> void:
 	_body = UiStyle.label("", 12)
 	column.add_child(_body)
 	gui_input.connect(_on_gui_input)
-	ConnectionManager.monster_sensed.connect(_on_sensed)
+	ConnectionManager.on(MonsterSenseSMSG).connect(_on_sensed)
 	set_process(false)
 
 

@@ -23,8 +23,8 @@ var _tween: Tween = null
 func _ready() -> void:
 	modulate.a = 0.0
 	visible = false
-	ConnectionManager.connect("self_received", _on_self_received)
-	ConnectionManager.connect("entity_received", _on_entity_received)
+	ConnectionManager.on(SelfSMSG).connect(_on_self_received)
+	ConnectionManager.on(EntitySMSG).connect(_on_entity_received)
 
 
 func _on_self_received(msg: SelfSMSG) -> void:

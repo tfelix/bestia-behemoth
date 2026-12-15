@@ -6,6 +6,7 @@ namespace BestiaBehemothClient.Bnet.Message.Master
   /// <summary>
   /// Message to request activation of a learned skill for the account's currently active entity.
   /// </summary>
+  [Godot.GlobalClass]
   public partial class ActivateSkillCMSG : ICMSG
   {
     [Export] public ulong AttackId { get; set; }

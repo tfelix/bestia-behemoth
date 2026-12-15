@@ -85,7 +85,7 @@ func _card(card: Dictionary, is_leader: bool) -> Control:
 		var collect := Button.new()
 		collect.text = tr("GUILD_STRONGHOLDS_COLLECT")
 		var rank := int(card["seed_rank"])
-		collect.pressed.connect(func() -> void: ConnectionManager.stronghold_tab(_COLLECT, rank))
+		collect.pressed.connect(func() -> void: GuildRequests.stronghold_tab(_COLLECT, rank))
 		foot.add_child(collect)
 	body.add_child(foot)
 
@@ -114,7 +114,7 @@ func _sealed_storage(tab: StrongholdTabSMSG) -> Control:
 	line.add_child(cost)
 	var send := Button.new()
 	send.text = tr("GUILD_STRONGHOLDS_SEND_AWAY")
-	send.pressed.connect(func() -> void: ConnectionManager.stronghold_tab(_SEND_STORAGE_AWAY))
+	send.pressed.connect(func() -> void: GuildRequests.stronghold_tab(_SEND_STORAGE_AWAY))
 	line.add_child(send)
 	rows.add_child(line)
 	return rows

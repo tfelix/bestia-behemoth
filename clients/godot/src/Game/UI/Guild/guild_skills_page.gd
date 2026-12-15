@@ -70,7 +70,7 @@ func _build_details() -> Control:
 	_invest = Button.new()
 	_invest.text = tr("GUILD_SKILL_LEARN")
 	_invest.theme_type_variation = &"PrimaryButton"
-	_invest.pressed.connect(func() -> void: ConnectionManager.invest_guild_skill(_tree.selected_skill_id))
+	_invest.pressed.connect(func() -> void: GuildRequests.invest_guild_skill(_tree.selected_skill_id))
 	rows.add_child(_invest)
 	return card
 

@@ -18,8 +18,8 @@ namespace BestiaBehemothClient.Bnet.Message.Map
   /// </para>
   ///
   /// <para>
-  /// A <see cref="MapSMSG"/> so ConnectionManager's GDScript handler ignores it rather than reporting it as
-  /// unidentified - <c>WorldClock</c> subscribes to the socket itself, the way ChunkStreamManager does.
+  /// A <see cref="MapSMSG"/> so ConnectionManager does not report it as a message nobody subscribed to -
+  /// <c>WorldClock</c> subscribes to the socket itself, the way ChunkStreamManager does.
   /// </para>
   /// </remarks>
   [GlobalClass]

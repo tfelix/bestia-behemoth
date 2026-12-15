@@ -7,6 +7,7 @@ namespace BestiaBehemothClient.Bnet.Message.System
   /// a townsperson today. Answered with a ConversationSMSG, or with nothing at all if the target is
   /// not something this player can interact with.
   /// </summary>
+  [Godot.GlobalClass]
   public partial class InteractCMSG : ICMSG
   {
     public ulong EntityId { get; set; }

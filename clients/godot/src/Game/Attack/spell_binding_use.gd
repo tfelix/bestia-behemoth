@@ -32,11 +32,11 @@ func _open_picker(attack: AttackResource, level: int) -> void:
 
 ## The release entries need the Sage's own list, so it is asked for before the first menu opens.
 func _ask_bindings(attack: AttackResource, level: int, scroll_ids: Array[int]) -> void:
-	ConnectionManager.spell_bindings_received.connect(
+	ConnectionManager.on(SpellBindingsSMSG).connect(
 		func(message: SpellBindingsSMSG) -> void: _show_scrolls(attack, level, scroll_ids, message.Bindings),
 		CONNECT_ONE_SHOT
 	)
-	ConnectionManager.request_spell_bindings()
+	SkillRequests.request_spell_bindings()
 
 
 func _show_scrolls(attack: AttackResource, level: int, scroll_ids: Array[int], bindings: Array) -> void:
@@ -62,7 +62,7 @@ func _show_scrolls(attack: AttackResource, level: int, scroll_ids: Array[int], b
 
 func _scroll_chosen(attack: AttackResource, level: int, choice: Array) -> void:
 	if choice[0] == _RELEASE:
-		ConnectionManager.activate_skill(attack.skill_id, level, Vector3.ZERO, 0, PackedInt64Array(choice))
+		SkillRequests.activate_skill(attack.skill_id, level, Vector3.ZERO, 0, PackedInt64Array(choice))
 		return
 	_show_triggers(attack, level, choice[1])
 
@@ -117,7 +117,7 @@ func _show_items(attack: AttackResource, level: int, chosen: Array) -> void:
 func _bind_item(attack: AttackResource, level: int, args: Array) -> void:
 	var master := EntityManager.get_instance().get_master_entity()
 	var here: Vector3 = master.global_position if master != null else Vector3.ZERO
-	ConnectionManager.activate_skill(attack.skill_id, level, here, 0, PackedInt64Array(args))
+	SkillRequests.activate_skill(attack.skill_id, level, here, 0, PackedInt64Array(args))
 
 
 func _describe_binding(binding) -> String:

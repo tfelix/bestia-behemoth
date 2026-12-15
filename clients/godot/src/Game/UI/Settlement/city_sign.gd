@@ -32,9 +32,9 @@ func _ready() -> void:
 	custom_minimum_size = Vector2(340, 220)
 	_build()
 
-	ConnectionManager.settlement_sign_opened.connect(_on_opened)
-	ConnectionManager.settlement_offered.connect(_on_offered)
-	ConnectionManager.settlement_notice.connect(_on_notice)
+	ConnectionManager.on(SettlementSignSMSG).connect(_on_opened)
+	ConnectionManager.on(SettlementOfferSMSG).connect(_on_offered)
+	ConnectionManager.on(SettlementNoticeSMSG).connect(_on_notice)
 	visibility_changed.connect(func() -> void: if not visible: close_sign())
 	set_process(false)
 
@@ -76,7 +76,7 @@ func _on_offered(msg: SettlementOfferSMSG) -> void:
 		&"settlement",
 		tr("SETTLEMENT_OFFER_PROMPT") % [msg.FromName, msg.Name],
 		_OFFER_SECONDS,
-		func(accepted: bool) -> void: ConnectionManager.answer_settlement_offer(settlement_id, accepted)
+		func(accepted: bool) -> void: SettlementRequests.answer_settlement_offer(settlement_id, accepted)
 	)
 
 
@@ -92,14 +92,14 @@ func _hand_over() -> void:
 	var master_name := _hand_over_name.text.strip_edges()
 	if master_name.is_empty() or _sign_entity_id == 0:
 		return
-	ConnectionManager.offer_settlement(_sign_entity_id, master_name)
+	SettlementRequests.offer_settlement(_sign_entity_id, master_name)
 	_hand_over_name.clear()
 
 
 func _tear_down_sign() -> void:
 	if _sign_entity_id == 0:
 		return
-	ConnectionManager.tear_down_settlement(_sign_entity_id)
+	SettlementRequests.tear_down_settlement(_sign_entity_id)
 	close_sign()
 
 
@@ -107,9 +107,9 @@ func _tear_down_sign() -> void:
 func _open_works() -> void:
 	if _sign_entity_id == 0:
 		return
-	var args = ConnectionManager.ScriptArgsCls.new()
+	var args = ScriptArgs.new()
 	args.SetText(ScriptArgKeys.ACTION, "works")
-	ConnectionManager.interact_entity(_sign_entity_id, args)
+	WorldRequests.interact_entity(_sign_entity_id, args)
 	close_sign()
 
 

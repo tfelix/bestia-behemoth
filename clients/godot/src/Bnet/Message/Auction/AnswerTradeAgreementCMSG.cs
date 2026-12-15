@@ -3,6 +3,7 @@ using Protocol;
 namespace BestiaBehemothClient.Bnet.Message.Auction
 {
   /// <summary>Accepts or declines a Trade Agreement offer.</summary>
+  [Godot.GlobalClass]
   public partial class AnswerTradeAgreementCMSG : ICMSG
   {
     public ulong OfferId { get; set; }

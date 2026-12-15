@@ -3,6 +3,7 @@ using Protocol;
 namespace BestiaBehemothClient.Bnet.Message.Cards
 {
   /// <summary>Saves a deck, maybe as a draft; answered with a <see cref="CardDecksSMSG"/>.</summary>
+  [Godot.GlobalClass]
   public partial class SaveCardDeckCMSG : ICMSG
   {
     /// <summary>0 makes a new deck.</summary>

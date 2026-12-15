@@ -5,6 +5,7 @@ namespace BestiaBehemothClient.Bnet.Message.Trade
   /// <summary>
   /// Takes one line back out of our own offer: an item line by its offer slot, or a bestia line by its bestia.
   /// </summary>
+  [Godot.GlobalClass]
   public partial class RetractTradeItemCMSG : ICMSG
   {
     public ulong TradeId { get; set; }

@@ -6,6 +6,7 @@ namespace BestiaBehemothClient.Bnet.Message.Device
   /// Takes items out of the master's device into their bag. Set exactly one: <see cref="AllOutput"/>, an
   /// <see cref="Output"/> stack index, or an <see cref="Input"/> index; -1 means not this one.
   /// </summary>
+  [Godot.GlobalClass]
   public partial class DeviceTakeCMSG : ICMSG
   {
     public ulong StructureId { get; set; }

@@ -7,6 +7,7 @@ namespace BestiaBehemothClient.Bnet.Message.Cards
   /// One move in a card match. <see cref="Kind"/> names the move; only the fields that move uses are read. A hand card
   /// is named by its position: the server fills in the face.
   /// </summary>
+  [Godot.GlobalClass]
   public partial class CardMatchActionCMSG : ICMSG
   {
     public long MatchId { get; set; }

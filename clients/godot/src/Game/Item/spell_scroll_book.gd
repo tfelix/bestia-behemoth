@@ -26,10 +26,10 @@ static func ask(unique_ids: Array[int], on_known: Callable) -> void:
 		on_known.call()
 		return
 
-	if not ConnectionManager.spell_scrolls_received.is_connected(_on_answer):
-		ConnectionManager.spell_scrolls_received.connect(_on_answer)
+	if not ConnectionManager.on(SpellScrollsSMSG).is_connected(_on_answer):
+		ConnectionManager.on(SpellScrollsSMSG).connect(_on_answer)
 	_waiting.append([unknown, on_known])
-	ConnectionManager.request_spell_scrolls(unknown)
+	SkillRequests.request_spell_scrolls(unknown)
 
 
 ## The attack on the scroll as Vector2i(skill id, level), or Vector2i.ZERO for one not known to hold any.

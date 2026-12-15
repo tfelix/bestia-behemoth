@@ -28,7 +28,7 @@ func _read(target_position: Vector3, target_entity_id: int, unique_id: int) -> v
 	if not ConnectionManager.is_ready_to_send():
 		return
 
-	var args = ConnectionManager.ScriptArgsCls.new()
+	var args = ScriptArgs.new()
 	args.SetPosition(ScriptArgKeys.POSITION, target_position)
 	args.SetInt(ScriptArgKeys.TARGET_ENTITY_ID, target_entity_id)
-	ConnectionManager.use_item(unique_id, args)
+	ItemRequests.use_item(unique_id, args)

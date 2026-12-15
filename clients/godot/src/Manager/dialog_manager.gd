@@ -5,7 +5,7 @@ extends Node
 ## An autoload rather than a node in the game UI, because a [DialogSMSG] can arrive before that UI
 ## exists at all - the server sends dialogs as soon as it has something to say and does not wait for
 ## the client to finish loading. Buffering therefore has to happen above the scene: this node is
-## alive for the whole session, collects dialogs from [signal ConnectionManager.dialog_received],
+## alive for the whole session, collects every [DialogSMSG] through [method ConnectionManager.on],
 ## and only drains the queue while a presenter is registered.
 ##
 ## Dialogs are shown strictly one at a time. Two arriving back to back would otherwise clobber each
@@ -46,7 +46,7 @@ var _seen_loaded: bool = false
 
 
 func _ready() -> void:
-	ConnectionManager.dialog_received.connect(_on_dialog_received)
+	ConnectionManager.on(DialogSMSG).connect(_on_dialog_received)
 	SceneManager.loading_finished.connect(_show_next)
 
 
@@ -112,7 +112,7 @@ func show_local(key: String) -> void:
 ## Silently does nothing when no master is selected, which is the case when [code]Game.tscn[/code] was run
 ## straight from the editor: there is nowhere to record it, so showing it would mean showing it every run.
 func show_local_once(key: String) -> void:
-	var master_key := ConnectionManager.current_master_key()
+	var master_key := ConnectionManager.session.current_master_key()
 	if master_key.is_empty():
 		return
 
@@ -132,7 +132,7 @@ func show_local_once(key: String) -> void:
 ## Forgets that this master has seen [param key], so it will be shown again. For debugging and for a future
 ## "replay the tutorial" option; nothing calls it yet.
 func forget_local(key: String) -> void:
-	var master_key := ConnectionManager.current_master_key()
+	var master_key := ConnectionManager.session.current_master_key()
 	if master_key.is_empty():
 		return
 

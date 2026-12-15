@@ -2,6 +2,7 @@ using Protocol;
 
 namespace BestiaBehemothClient.Bnet.Message
 {
+  [Godot.GlobalClass]
   public partial class Ping : ICMSG
   {
 

@@ -7,4 +7,4 @@ class_name CardAlbumUse
 
 func on_item_used(_item: ItemResource) -> void:
 	if ConnectionManager.is_ready_to_send():
-		ConnectionManager.open_card_album(player_item_id)
+		CardRequests.open_card_album(player_item_id)

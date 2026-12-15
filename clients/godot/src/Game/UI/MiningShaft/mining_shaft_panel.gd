@@ -20,7 +20,7 @@ func _ready() -> void:
 	custom_minimum_size = Vector2(300, 220)
 	_build()
 
-	ConnectionManager.mining_shaft_received.connect(_on_mining_shaft)
+	ConnectionManager.on(MiningShaftSMSG).connect(_on_mining_shaft)
 
 
 func _on_mining_shaft(msg: MiningShaftSMSG) -> void:
@@ -70,7 +70,7 @@ func _fill_worker_picker(worker_entity_id: int) -> void:
 
 func _on_worker_selected(index: int) -> void:
 	if _state != null and ConnectionManager.is_ready_to_send():
-		ConnectionManager.set_station_worker(_state.StructureId, int(_worker_picker.get_item_metadata(index)))
+		CraftingRequests.set_station_worker(_state.StructureId, int(_worker_picker.get_item_metadata(index)))
 
 
 func _item_name(item_id: int) -> String:

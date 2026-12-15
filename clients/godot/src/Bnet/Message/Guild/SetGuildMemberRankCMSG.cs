@@ -3,6 +3,7 @@ using Protocol;
 namespace BestiaBehemothClient.Bnet.Message.Guild
 {
   /// <summary>Moves a member of a lower rank onto another rank.</summary>
+  [Godot.GlobalClass]
   public partial class SetGuildMemberRankCMSG : ICMSG
   {
     public ulong MasterId { get; set; }

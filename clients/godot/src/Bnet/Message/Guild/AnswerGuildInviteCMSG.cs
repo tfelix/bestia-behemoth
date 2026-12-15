@@ -3,6 +3,7 @@ using Protocol;
 namespace BestiaBehemothClient.Bnet.Message.Guild
 {
   /// <summary>Answers a <see cref="GuildInvitationSMSG"/>.</summary>
+  [Godot.GlobalClass]
   public partial class AnswerGuildInviteCMSG : ICMSG
   {
     public ulong InvitationId { get; set; }

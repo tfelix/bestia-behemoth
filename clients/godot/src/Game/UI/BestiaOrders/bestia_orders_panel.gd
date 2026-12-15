@@ -79,8 +79,8 @@ func _ready() -> void:
 	add_theme_stylebox_override("panel", UiStyle.flat(UiStyle.PANEL_BG, 0, 0))
 	_build()
 
-	ConnectionManager.bestia_orders_received.connect(_on_orders)
-	ConnectionManager.order_book_received.connect(_on_order_book)
+	ConnectionManager.on(BestiaAiConfigSMSG).connect(_on_orders)
+	ConnectionManager.on(OrderBookSMSG).connect(_on_order_book)
 
 
 ## Shows the orders of [param bestia], asking the server for them and for the presets and places to pick from.
@@ -96,8 +96,8 @@ func open_for(bestia: BestiaInfo) -> void:
 	_area_here.tooltip_text = tr("ORDERS_AREA_HERE") % OwnedSlots.name_of(bestia)
 
 	if ConnectionManager.is_ready_to_send():
-		ConnectionManager.get_bestia_orders(_player_bestia_id)
-		ConnectionManager.get_order_book()
+		BestiaRequests.get_bestia_orders(_player_bestia_id)
+		BestiaRequests.get_order_book()
 
 
 func _on_orders(msg: BestiaAiConfigSMSG) -> void:
@@ -403,10 +403,10 @@ func _on_give_pressed() -> void:
 	_read_widgets()
 	if _editing_preset:
 		_saving_preset = true
-		ConnectionManager.save_order_preset(_preset_id, _preset_name(), _sheet)
+		BestiaRequests.save_order_preset(_preset_id, _preset_name(), _sheet)
 	else:
 		_sheet.StaysOutOfFights = _stays_out_of_fights
-		ConnectionManager.set_bestia_orders(_player_bestia_id, _sheet, _preset_id, _own)
+		BestiaRequests.set_bestia_orders(_player_bestia_id, _sheet, _preset_id, _own)
 
 
 func _preset_name() -> String:
@@ -422,7 +422,7 @@ func _on_preset_named(preset_name: String, _radius: int) -> void:
 		return
 	_read_widgets()
 	_pick_when_named = {"kind": 0, "name": preset_name}
-	ConnectionManager.save_order_preset(0, preset_name, _sheet)
+	BestiaRequests.save_order_preset(0, preset_name, _sheet)
 
 
 func _on_edit_preset_toggled(on: bool) -> void:
@@ -444,14 +444,14 @@ func _on_delete_preset_pressed() -> void:
 		return
 	_delete_preset.text = tr("ORDERS_DELETE_PRESET")
 	if ConnectionManager.is_ready_to_send():
-		ConnectionManager.delete_order_preset(_preset_id)
+		BestiaRequests.delete_order_preset(_preset_id)
 
 
 func _on_area_named(area_name: String, radius: int) -> void:
 	if not ConnectionManager.is_ready_to_send():
 		return
 	_pick_when_named = {"kind": OrderVocabulary.PLACE_AREA, "name": area_name}
-	ConnectionManager.save_work_area(_player_bestia_id, area_name, radius)
+	BestiaRequests.save_work_area(_player_bestia_id, area_name, radius)
 
 
 func _build() -> void:

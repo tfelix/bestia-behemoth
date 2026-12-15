@@ -49,9 +49,9 @@ func _ready() -> void:
 	custom_minimum_size = Vector2(340, 0)
 	_load_defaults()
 	_build()
-	ConnectionManager.card_decks_received.connect(_on_decks)
-	ConnectionManager.card_match_challenge_received.connect(_on_challenged)
-	ConnectionManager.card_match_view_received.connect(_on_match_started)
+	ConnectionManager.on(CardDecksSMSG).connect(_on_decks)
+	ConnectionManager.on(CardMatchChallengeSMSG).connect(_on_challenged)
+	ConnectionManager.on(CardMatchViewSMSG).connect(_on_match_started)
 	set_process(false)
 
 
@@ -87,7 +87,7 @@ func _on_challenged(challenge: CardMatchChallengeSMSG) -> void:
 			decline.call(), decline)
 	# Fresh decks for the Yes: the default deck must still be playable.
 	if ConnectionManager.is_ready_to_send():
-		ConnectionManager.get_card_decks()
+		CardRequests.get_card_decks()
 
 
 ## With a playable default deck the Yes accepts at once; without one it opens the picker.
@@ -120,7 +120,7 @@ func _open() -> void:
 	visible = true
 	_fill()
 	if ConnectionManager.is_ready_to_send():
-		ConnectionManager.get_card_decks()
+		CardRequests.get_card_decks()
 
 
 func _on_decks(decks: CardDecksSMSG) -> void:
@@ -224,7 +224,7 @@ func _on_confirm() -> void:
 	if _match_id != 0:
 		_send_answer(_match_id, true, deck_id)
 	elif _target_entity_id != 0:
-		ConnectionManager.challenge_card_match(_target_entity_id, deck_id)
+		CardRequests.challenge_card_match(_target_entity_id, deck_id)
 	_close()
 
 
@@ -244,7 +244,7 @@ func _close() -> void:
 
 func _send_answer(match_id: int, accept: bool, deck_id: int) -> void:
 	if ConnectionManager.is_ready_to_send():
-		ConnectionManager.answer_card_match(match_id, accept, deck_id)
+		CardRequests.answer_card_match(match_id, accept, deck_id)
 
 
 ## The master's default deck if it is still playable, else 0.

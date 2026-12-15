@@ -237,7 +237,7 @@ func trigger_shortcut() -> void:
 		ShortcutData.ShortcutType.SKILL:
 			_use_skill()
 		ShortcutData.ShortcutType.EMOTE:
-			ConnectionManager.send_emote(_shortcut_data.emote_kind)
+			PlayerRequests.send_emote(_shortcut_data.emote_kind)
 
 
 # Sets the shortcut depending on the dropped class.

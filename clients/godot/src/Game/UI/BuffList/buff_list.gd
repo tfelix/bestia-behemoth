@@ -12,7 +12,7 @@ var _shown_entity_id: int = 0
 func _ready() -> void:
 	_clear_icons()
 	visible = false
-	ConnectionManager.connect("entity_received", _on_entity_received)
+	ConnectionManager.on(EntitySMSG).connect(_on_entity_received)
 
 	# Also fires for the master on the first SelfSMSG.
 	var entity_manager := EntityManager.get_instance()

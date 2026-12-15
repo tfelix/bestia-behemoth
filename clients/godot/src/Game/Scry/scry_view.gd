@@ -35,9 +35,9 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
-	ConnectionManager.scry_sight_received.connect(_on_sight)
-	ConnectionManager.entity_received.connect(_on_entity_received)
-	ConnectionManager.party_message_received.connect(_on_party_message)
+	ConnectionManager.on(ScrySightSMSG).connect(_on_sight)
+	ConnectionManager.on(EntitySMSG).connect(_on_entity_received)
+	ConnectionManager.on(PartySMSG).connect(_on_party_message)
 	_build_return_button()
 
 
@@ -61,17 +61,17 @@ func focus_or(body: Vector3) -> Vector3:
 
 ## [param at] is a Godot position; the server finds the ground under it.
 func scry_at(at: Vector3) -> void:
-	ConnectionManager.activate_skill(SKILL_ID, _scry_level, at, 0, PackedInt64Array([0]))
+	SkillRequests.activate_skill(SKILL_ID, _scry_level, at, 0, PackedInt64Array([0]))
 
 
 func scry_member(master_id: int) -> void:
-	ConnectionManager.activate_skill(SKILL_ID, _scry_level, Vector3.ZERO, 0, PackedInt64Array([_PARTY_MEMBER, master_id]))
+	SkillRequests.activate_skill(SKILL_ID, _scry_level, Vector3.ZERO, 0, PackedInt64Array([_PARTY_MEMBER, master_id]))
 
 
 ## Casting Scry while it is open ends it, on the server's toggle path, which no cooldown holds up.
 func return_to_body() -> void:
 	if _is_open:
-		ConnectionManager.activate_skill(SKILL_ID, maxi(_scry_level, 1))
+		SkillRequests.activate_skill(SKILL_ID, maxi(_scry_level, 1))
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -135,7 +135,7 @@ func _on_party_message(message: PartySMSG) -> void:
 	if not message is PartyInfoSMSG:
 		return
 
-	var master_info = ConnectionManager.selected_master_info
+	var master_info = ConnectionManager.session.selected_master_info
 	var own_master_id: int = int(master_info.MasterId) if master_info != null else 0
 	_party_members.clear()
 	for member in message.Members:

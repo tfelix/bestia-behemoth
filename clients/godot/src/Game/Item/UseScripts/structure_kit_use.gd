@@ -36,12 +36,12 @@ func on_targeting_click(item: ItemResource, click_info: Dictionary) -> bool:
 		return true
 
 	# The tile rather than the raw hit, because Vec3Convert rounds what it is handed - see item_use.gd.
-	var args = ConnectionManager.ScriptArgsCls.new()
+	var args = ScriptArgs.new()
 	args.SetPosition(ScriptArgKeys.POSITION, click_info["tile"])
 	args.SetFloat(ScriptArgKeys.YAW, click_info["yaw"])
 
 	# Nothing is applied locally: the site appears when the server spawns it and the kit leaves the bag when
 	# the inventory resyncs. A kit the server refuses is simply still there.
-	ConnectionManager.use_item(player_item_id, args)
+	ItemRequests.use_item(player_item_id, args)
 
 	return true

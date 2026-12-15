@@ -64,11 +64,11 @@ func _ready() -> void:
 	_refresh_rows()
 	_show_detail()
 
-	ConnectionManager.compendium_received.connect(_on_compendium)
+	ConnectionManager.on(CompendiumSMSG).connect(_on_compendium)
 	visibility_changed.connect(_on_visibility_changed)
 	# Asked once loaded, like the party: a book pushed while the game scene was coming up reached nobody.
 	if ConnectionManager.is_ready_to_send():
-		ConnectionManager.request_compendium()
+		BestiaRequests.request_compendium()
 
 
 func _build() -> void:
@@ -217,7 +217,7 @@ func _on_habitat_toggled(on: bool) -> void:
 
 func _on_visibility_changed() -> void:
 	if is_visible_in_tree() and ConnectionManager.is_ready_to_send():
-		ConnectionManager.request_compendium()
+		BestiaRequests.request_compendium()
 
 
 func _on_compendium(message: CompendiumSMSG) -> void:

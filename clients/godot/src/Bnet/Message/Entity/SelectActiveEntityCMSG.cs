@@ -7,6 +7,7 @@ namespace BestiaBehemothClient.Bnet.Message.Entity
   /// Asks to take control of another owned entity - a bestia, or the master again. The client switches only
   /// once <see cref="Master.ActiveEntitySMSG"/> confirms it.
   /// </summary>
+  [Godot.GlobalClass]
   public partial class SelectActiveEntityCMSG : ICMSG
   {
     [Export] public ulong EntityId { get; set; }

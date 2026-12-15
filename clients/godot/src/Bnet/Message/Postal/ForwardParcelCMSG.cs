@@ -3,6 +3,7 @@ using Protocol;
 namespace BestiaBehemothClient.Bnet.Message.Postal
 {
   /// <summary>Sends a parcel waiting at another office on to this one; without <see cref="Confirm"/> only quotes it.</summary>
+  [Godot.GlobalClass]
   public partial class ForwardParcelCMSG : ICMSG
   {
     public ulong PostmasterEntityId { get; set; }

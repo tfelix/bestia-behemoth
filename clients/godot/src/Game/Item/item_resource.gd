@@ -119,7 +119,7 @@ func use_item(player_item_id: int) -> void:
 		else:
 			printerr("ItemResource: Failed to load or instantiate item script for item: %s" % [tr(name_key)])
 	elif ConnectionManager.is_ready_to_send():
-		ConnectionManager.use_item(player_item_id)
+		ItemRequests.use_item(player_item_id)
 	else:
 		printerr("ItemResource: No global connection manager found")
 

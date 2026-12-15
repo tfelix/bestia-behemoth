@@ -5,6 +5,7 @@ namespace BestiaBehemothClient.Bnet.Message.Inventory
   /// <summary>
   /// Points the active entity's quiver at these ammo items, in the order they are shot. Replaces the whole list.
   /// </summary>
+  [Godot.GlobalClass]
   public partial class SetQuiverCMSG : ICMSG
   {
     public Godot.Collections.Array<long> ItemIds { get; set; } = [];

@@ -94,8 +94,8 @@ namespace BestiaBehemothClient.Game.World
     /// with how long the client has been open.
     ///
     /// <para>
-    /// That is exactly the shape of the symptom it caused. This node is created by the <c>ConnectionManager</c>
-    /// autoload at launch, but the first weather does not arrive until the player authenticates - minutes of
+    /// That is exactly the shape of the symptom it caused. This node is part of the <c>ConnectionManager</c>
+    /// autoload's scene, so it exists from launch, but the first weather does not arrive until the player authenticates - minutes of
     /// menu later. A wind ramping to 6 m/s over <see cref="WindSeconds"/> at <c>TIME</c> = 120 s made the grass
     /// whip at ten times the speed it should, decaying over the following seconds as the ramp flattened.
     /// </para>

@@ -3,6 +3,7 @@ using Protocol;
 namespace BestiaBehemothClient.Bnet.Message.Party
 {
   /// <summary>Founds a party with this player as its owner.</summary>
+  [Godot.GlobalClass]
   public partial class CreatePartyCMSG : ICMSG
   {
     public string PartyName { get; set; } = string.Empty;

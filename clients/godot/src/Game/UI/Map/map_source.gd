@@ -1214,7 +1214,7 @@ func _map_base() -> String:
 
 ## The selected master's id, or -1 before one is selected.
 func _master_id() -> int:
-	var master = ConnectionManager.selected_master_info
+	var master = ConnectionManager.session.selected_master_info
 	return -1 if master == null else int(master.MasterId)
 
 

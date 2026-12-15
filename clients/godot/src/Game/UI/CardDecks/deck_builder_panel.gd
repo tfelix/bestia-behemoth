@@ -49,13 +49,13 @@ var _standing: Label
 func _ready() -> void:
 	add_theme_stylebox_override("panel", UiStyle.flat(UiStyle.PANEL_BG, 0, 0))
 	_build()
-	ConnectionManager.card_decks_received.connect(show_decks)
+	ConnectionManager.on(CardDecksSMSG).connect(show_decks)
 	visibility_changed.connect(_on_visibility_changed)
 
 
 func _on_visibility_changed() -> void:
 	if is_visible_in_tree() and ConnectionManager.is_ready_to_send():
-		ConnectionManager.get_card_decks()
+		CardRequests.get_card_decks()
 
 
 ## Shows the server's list. The deck being edited stays open; a fresh save selects the deck it made.
@@ -407,7 +407,7 @@ func _update_buttons() -> void:
 
 
 func _on_save() -> void:
-	ConnectionManager.save_card_deck(_deck_id, _name.text.strip_edges(), _cards)
+	CardRequests.save_card_deck(_deck_id, _name.text.strip_edges(), _cards)
 	_dirty = false
 	_update_buttons()
 
@@ -417,7 +417,7 @@ func _on_delete() -> void:
 		_delete_armed = true
 		_update_buttons()
 		return
-	ConnectionManager.delete_card_deck(_deck_id)
+	CardRequests.delete_card_deck(_deck_id)
 	_load_deck(null)
 
 

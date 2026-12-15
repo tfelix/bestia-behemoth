@@ -26,7 +26,7 @@ func _open_picker(attack: AttackResource, level: int) -> void:
 ## overrides [method _casts_on_self] and is sent at once.
 func _picked(attack: AttackResource, level: int, args: PackedInt64Array) -> void:
 	if _casts_on_self():
-		ConnectionManager.activate_skill(attack.skill_id, level, Vector3.ZERO, 0, args)
+		SkillRequests.activate_skill(attack.skill_id, level, Vector3.ZERO, 0, args)
 	else:
 		MouseManager.get_instance().enter_skill_targeting(attack, level, null, args, Callable(), _max_level)
 
