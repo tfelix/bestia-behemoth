@@ -58,7 +58,9 @@ class SlowConsumerGuard(
   private fun drop(ctx: ChannelHandlerContext, reason: String): Boolean {
     if (!ctx.channel().isOpen) return false
 
-    LOG.warn { "Closing ${ctx.channel().remoteAddress()} because $reason" }
+    // The address only at debug: production logs at info, where players' addresses must not be kept.
+    LOG.warn { "Closing connection ${ctx.channel().id().asShortText()} because $reason" }
+    LOG.debug { "Connection ${ctx.channel().id().asShortText()} is ${ctx.channel().remoteAddress()}" }
     ctx.close()
     return true
   }
