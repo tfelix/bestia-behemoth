@@ -141,7 +141,9 @@ impl Session {
         };
         match message {
             Message::Commit { .. } => "commits to a deck and its random values".into(),
-            Message::ChainLink { .. } => "gives a fresh random value for the reshuffle".into(),
+            Message::ChainLink { .. } => {
+                "gives a fresh random value for a pick or a reshuffle".into()
+            }
             Message::RevealPublic { .. } => "opens the public random value".into(),
             Message::DeckRoot { .. } => "commits to the order of the shuffled deck".into(),
             Message::Close { .. } => "opens the secret and the deck list".into(),
@@ -149,6 +151,7 @@ impl Session {
                 Action::Keep => "keeps the start hand".into(),
                 Action::Mulligan => "shuffles the start hand back and draws one card fewer".into(),
                 Action::Pass => "passes".into(),
+                Action::Pick { .. } => "gives a fresh random value for a pick".into(),
                 Action::Concede => "concedes".into(),
                 Action::Channel { source } => format!("channels {}", on_field(*source)),
                 Action::PlayWellspring { card, .. } => format!("plays {}", name(*card)),

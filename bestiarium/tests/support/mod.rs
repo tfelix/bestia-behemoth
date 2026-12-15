@@ -8,6 +8,7 @@ use bestiarium::card::CardId;
 use bestiarium::kernel::{start, step};
 use bestiarium::rules::RuleSet;
 use bestiarium::state::{Awaiting, FieldId, GameState, Phase, Seat, Target};
+use bestiarium::transcript::Bytes;
 
 pub const FIRE_SPRING: CardId = CardId(1);
 pub const WATER_SPRING: CardId = CardId(2);
@@ -89,6 +90,21 @@ impl Table {
 
     pub fn act(&mut self, seat: Seat, action: Action) {
         self.state = self.attempt(seat, action).unwrap();
+        self.give_picks();
+    }
+
+    /// Cards from the middle of a deck wait for a random value. Tests give it at once, as a
+    /// table does, unless they look at the wait itself.
+    pub fn give_picks(&mut self) {
+        while let Awaiting::Pick(giver) = self.state.awaiting {
+            self.state = self.attempt(giver, self.pick()).unwrap();
+        }
+    }
+
+    pub fn pick(&self) -> Action {
+        Action::Pick {
+            value: Bytes(self.state.hash()),
+        }
     }
 
     pub fn attempt(&self, seat: Seat, action: Action) -> Result<GameState, Illegal> {
@@ -124,6 +140,7 @@ impl Table {
                     card: GRUNT,
                 },
             ),
+            Awaiting::Pick(seat) => (seat, self.pick()),
         };
         self.act(seat, action);
     }

@@ -61,7 +61,7 @@ fn two_bots_play_a_fair_match_that_equals_the_recorded_one() {
         if let Some((draw_number, card)) = action.shown_card() {
             let own_state = state.master(seat);
             let reveal = master.deck.reveal(own_state, draw_number).unwrap();
-            let order = own_state.deck_place(draw_number).shuffle as usize;
+            let order = own_state.deck_place(draw_number).unwrap().shuffle as usize;
             assert_eq!(reveal.card, card);
             assert!(reveal.is_under(&roots[seat as usize][order], deck_sizes[seat as usize]));
         }
