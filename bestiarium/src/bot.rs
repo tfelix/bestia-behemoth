@@ -6,6 +6,7 @@ use crate::card::{Aim, CardDef, CardId, CardKind, Effect, chosen_aim};
 use crate::kernel::step;
 use crate::rules::RuleSet;
 use crate::state::{Awaiting, FieldId, GameState, Phase, Seat, Target};
+use crate::transcript::Bytes;
 
 /// The action a simple opponent takes for `seat`, which holds `hand` as draw numbers and cards.
 /// `card_drawn_as` gives the face of any card that left the deck of `seat`.
@@ -57,6 +58,11 @@ pub fn choose(
             let &(position, card) = hand.last().expect("a master who must discard holds cards");
             Action::Discard { position, card }
         }
+        // A bot has no hash chain. The state's hash is random enough for a match that nobody
+        // has to trust; a log asks for the chain link instead.
+        Awaiting::Pick(_) => Action::Pick {
+            value: Bytes(state.hash()),
+        },
     }
 }
 

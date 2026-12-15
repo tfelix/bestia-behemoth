@@ -139,6 +139,11 @@ fn check_card(card: &CardDef) -> Result<(), RulesError> {
         if chosen_targets.count() > 1 {
             return bad("more than one chosen target");
         }
+        // A card taken from the middle of the deck waits for its random place until the step
+        // ends. A reshuffle before that would put the place into the new deck order.
+        if effects.iter().skip(1).any(|e| *e == Effect::ReshuffleGrave) {
+            return bad("a reshuffle must be the first effect");
+        }
     }
     let stays_on_field = card.is_bestia() || card.is_fixture();
     if card.upkeep.is_some() && !stays_on_field {
@@ -185,6 +190,10 @@ fn check_card(card: &CardDef) -> Result<(), RulesError> {
             }
             if card.effects().contains(&Effect::Dispel) {
                 return bad("only a quick can dispel");
+            }
+            // Bestias die together in a clash, after other died effects drew cards.
+            if died.contains(&Effect::ReshuffleGrave) {
+                return bad("a died effect cannot reshuffle");
             }
         }
         CardKind::Ritual { effects } => {
@@ -243,6 +252,17 @@ mod tests {
             rules_with(bolt),
             Err(RulesError::BadCard(CardId(3), _))
         ));
+    }
+
+    #[test]
+    fn rejects_a_reshuffle_after_another_effect_or_on_death() {
+        let late = r#"{"id": 5, "name": "Late Season", "kind": "ritual", "effects": [
+            {"draw": {"count": 1}}, "reshuffle_grave"]}"#;
+        let dying = r#"{"id": 6, "name": "Compost", "kind": "bestia", "attack": 1, "health": 1,
+            "died": ["reshuffle_grave"]}"#;
+        for card in [late, dying] {
+            assert!(matches!(rules_with(card), Err(RulesError::BadCard(_, _))));
+        }
     }
 
     #[test]

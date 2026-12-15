@@ -61,9 +61,11 @@ The kernel knows no hidden card. It counts hand and deck, and a card gets a face
 plays it from a deck position. This is why both masters can run the same `step`.
 
 1. Each master shuffles the own deck with `ShuffledDeck::shuffle` and sends only `root()`.
-2. To play the card at a deck position, the master sends the action and `reveal(position)`.
+2. The start hand is the top of that order. Every later card comes from the deck top, from a
+   random place in the middle, or from the bottom (see below).
+3. To play the card at a deck position, the master sends the action and `reveal(position)`.
    The other master checks `CardReveal::is_under` and then calls `step`.
-3. After the match both reveal their secret, and `is_honest_shuffle` checks the committed root.
+4. After the match both reveal their secret, and `is_honest_shuffle` checks the committed root.
 
 `tests/first_hunt.rs` plays a whole match this way.
 
@@ -78,8 +80,31 @@ with `append`, which checks the link, the signature and the content.
 | Commit | `Commit`: commitments to the deck list, the secret, the public value and the hash chain |
 | Reveal | `RevealPublic`: the public value, after the beacon round |
 | Root | `DeckRoot`: the Merkle root of the shuffled deck |
-| Play | `Move`: an action, with the card proof if it plays a card from the hand |
+| Play | `Move`: an action, with the card proof if it plays a card from the hand. `ChainLink`: a random value for the other master's picks |
 | Close | `Close`: the secret and the deck list, which prove every shuffle |
+
+### Drawing from the middle of the deck
+
+The owner knows the whole deck order, because it follows from the own secret. So the next card
+must not come from that order. The deck has three parts:
+
+| Part | Order | Known to |
+|---|---|---|
+| `deck_top` | Put there by the owner, the next one first | The owner |
+| Middle | None: every place not drawn, not on top and not under the deck | Nobody |
+| `deck_bottom` | Put there by the owner, the highest first | The owner |
+
+A draw or a mill takes the deck top first. Then it takes a card of the middle: the kernel adds it
+to `to_pick` and waits with `Awaiting::Pick` for the opponent. The opponent sends `ChainLink`,
+the next link of its hash chain, and the kernel takes it as `Action::Pick`. The link picks the
+place among the middle places (`Picks`). The owner cannot know the link before, and the opponent
+cannot know the card at the place. Once the middle is empty, the cards come from the bottom.
+
+Foresee looks at the top cards in the same way: the deck top first, then picks from the middle.
+The master puts each card on top or under the deck, and those cards keep their order.
+
+A card that reshuffles must do it as its first effect, and no died effect reshuffles. Otherwise a
+pick that waits until the step ends would land in the new deck order.
 
 ### Shuffling during the match
 
@@ -400,7 +425,8 @@ foresees sends the new places as numbers. Everyone sees which card went where, o
 sees the cards.
 
 No card has a random result, like a coin flip or a random discard. Such cards cause arguments and
-little else, so the set stays without them. The only randomness is the order of the decks.
+little else, so the set stays without them. The only randomness is the order of the decks and
+which card a master takes from the middle of the own deck.
 
 ## The cards of First Hunt
 

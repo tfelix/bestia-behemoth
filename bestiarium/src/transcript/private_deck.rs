@@ -56,10 +56,18 @@ impl PrivateDeck {
 
     /// The proof for the card `master` drew as number `draw_number`.
     pub fn reveal(&self, master: &MasterState, draw_number: u32) -> Option<CardReveal> {
-        let place = master.deck_place(draw_number);
+        let place = master.deck_place(draw_number)?;
         self.orders
             .get(place.shuffle as usize)?
             .reveal(place.position)
+    }
+
+    /// The card at `place` of the current deck order of `master`.
+    pub fn card_at_place(&self, master: &MasterState, place: u32) -> Option<CardId> {
+        let place = master.place_in_current_order(place);
+        self.orders
+            .get(place.shuffle as usize)?
+            .card_at(place.position)
     }
 
     fn newest(&self) -> &ShuffledDeck {
@@ -82,10 +90,9 @@ pub(super) fn contents_after_reshuffle(
         Some(index) => master.reshuffles[index].drawn_before,
         None => 0,
     };
-    // An arranged deck top lets a draw take another card than the next one of the order.
     let drawn_places: BTreeSet<u32> = (first_draw..reshuffle.drawn_before)
         .filter(|_| !reshuffle.whole_deck)
-        .map(|draw_number| master.deck_place(draw_number).position)
+        .filter_map(|draw_number| Some(master.deck_place(draw_number)?.position))
         .collect();
     let left = (0..)
         .zip(order_before)

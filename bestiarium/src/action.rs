@@ -1,5 +1,6 @@
 use crate::card::CardId;
 use crate::state::{FieldId, Target};
+use crate::transcript::Bytes;
 use serde::{Deserialize, Serialize};
 
 /// One move of a master. A card from the hand is named by its deck position and its face.
@@ -50,6 +51,11 @@ pub enum Action {
     Discard {
         position: u32,
         card: CardId,
+    },
+    /// The fresh random value that gives the cards the other master takes from the middle of
+    /// the deck their places. In a log it is the next link of the master's hash chain.
+    Pick {
+        value: Bytes<32>,
     },
     /// Show the face of the next card an effect moved from the deck to the grave.
     Mill {

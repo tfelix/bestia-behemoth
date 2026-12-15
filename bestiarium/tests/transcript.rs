@@ -27,7 +27,7 @@ fn an_honest_match_is_judged_as_finished_also_after_a_round_trip_through_json() 
     for seat in [Seat::First, Seat::Second] {
         duel.send(seat, duel.close_message(seat)).unwrap();
     }
-    let won = Outcome::Won(Seat::First);
+    let won = Outcome::Won(Seat::Second);
     assert_eq!(duel.log.outcome(), Some(won));
     assert_eq!(duel.log.awaited(), None);
 
@@ -307,11 +307,49 @@ fn a_match_with_reshuffles_is_judged_as_finished() {
 }
 
 #[test]
+fn a_draw_waits_for_the_opponents_chain_link_before_anyone_moves() {
+    let rules = first_hunt();
+    let mut duel = Duel::new(&rules);
+    duel.open();
+    while !(duel.log.expected() == Some(Expected::ChainLink) && duel.log.owes_deck_root().is_none())
+    {
+        duel.send_next();
+    }
+    let giver = duel.log.awaited().unwrap();
+    let taker = giver.other();
+    assert!(!duel.log.state().master(taker).to_pick.is_empty());
+
+    let pass = || Message::Move {
+        action: Action::Pass,
+        reveal: None,
+    };
+    assert_eq!(
+        duel.judge_with(giver, pass()),
+        duel.cheated(giver, Fault::UnexpectedMessage)
+    );
+    assert_eq!(
+        duel.judge_with(taker, pass()),
+        duel.cheated(taker, Fault::OutOfTurn)
+    );
+    let invented = Message::ChainLink {
+        value: Bytes([99; 32]),
+    };
+    assert_eq!(
+        duel.judge_with(giver, invented),
+        duel.cheated(giver, Fault::WrongOpening)
+    );
+
+    duel.send_next();
+    assert!(duel.log.state().master(taker).to_pick.is_empty());
+    assert_eq!(duel.log.expected(), Some(Expected::Move));
+}
+
+#[test]
 fn a_reshuffle_waits_for_the_opponents_chain_link_and_then_for_the_new_root() {
     let rules = first_hunt();
     let mut duel = Duel::with_reshuffles(&rules);
     duel.open();
-    duel.play_until(Expected::ChainLink);
+    duel.play_until_reshuffle();
     assert_eq!(duel.log.awaited(), Some(Seat::First));
 
     let pass = Message::Move {
@@ -340,7 +378,7 @@ fn a_master_can_concede_instead_of_answering_a_reshuffle() {
     let rules = first_hunt();
     let mut duel = Duel::with_reshuffles(&rules);
     duel.open();
-    duel.play_until(Expected::ChainLink);
+    duel.play_until_reshuffle();
     let concede = Message::Move {
         action: Action::Concede,
         reveal: None,
