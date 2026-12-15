@@ -8,6 +8,12 @@
       "port": 5173
     },
     {
+      "name": "website",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "website", "run", "dev"],
+      "port": 5174
+    },
+    {
       "name": "docs",
       "runtimeExecutable": "hugo",
       "runtimeArgs": ["server", "--source", "../bestia-docs", "--port", "1313", "--baseURL", "http://localhost:1313/"],
