@@ -247,6 +247,50 @@ class CardMatchScenarios : BestiaNoSocketScenario(autoClientConnect = false) {
     }
   }
 
+  @Test
+  fun `a master who gave away a card of the deck loses when the match ends`() {
+    val matchId = startMatch()
+    val waiting = if (awaitedSeatOf(anna) == CardSeat.FIRST) bert else anna
+
+    withoutOneCard(anna, FIRE_STARTER) {
+      waiting.client.sendMessage(CardMatchActionCMSG(waiting.accountId, matchId, CONCEDE))
+
+      val ends = awaitEnds()
+      assertEquals(CardMatchEndSMSG.Reason.CARDS_NOT_OWNED, ends.getValue(anna).reason)
+      assertEquals(CardMatchEndSMSG.Result.LOST, ends.getValue(anna).result)
+      assertEquals(CardMatchEndSMSG.Result.WON, ends.getValue(bert).result)
+    }
+  }
+
+  @Test
+  fun `a match ends without a result when neither master still owns the deck`() {
+    val matchId = startMatch()
+    val before = ratings.standing(anna.masterId)
+
+    withoutOneCard(anna, FIRE_STARTER) {
+      withoutOneCard(bert, WATER_STARTER) {
+        anna.client.sendMessage(CardMatchActionCMSG(anna.accountId, matchId, CONCEDE))
+
+        val ends = awaitEnds()
+        assertEquals(CardMatchEndSMSG.Reason.CARDS_NOT_OWNED, ends.getValue(bert).reason)
+        assertEquals(CardMatchEndSMSG.Result.ABORTED, ends.getValue(anna).result)
+        assertEquals(before, ratings.standing(anna.masterId))
+      }
+    }
+  }
+
+  /** The other tests play the same starter decks, so the card comes back afterwards. */
+  private fun withoutOneCard(player: Player, starterItemId: Long, during: () -> Unit) {
+    val card = assertNotNull(cardPacks.starterOf(starterItemId)).cards.keys.first()
+    val itemId = assertNotNull(cardPacks.itemIdOf(card))
+    assertNotNull(inventoryService.removeOneFromMaster(player.masterId, itemId, 1))
+    try {
+      during()
+    } finally {
+      inventoryService.grantToMaster(player.masterId, itemId, 1)
+    }
+  }
+
   private fun createPlayer(accountId: Long, name: String, starterItemId: Long): Player {
     val account = accountFactory.createAccount(accountId)
     val masterId = masterFactory.create(

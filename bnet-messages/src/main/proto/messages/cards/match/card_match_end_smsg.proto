@@ -36,5 +36,7 @@ message CardMatchEndSMSG {
     REASON_WALKED_AWAY = 5;
     // A master at the table was attacked.
     REASON_ATTACKED = 6;
+    // A master no longer owned every card of the dealt deck when the match ended.
+    REASON_CARDS_NOT_OWNED = 7;
   }
 }
