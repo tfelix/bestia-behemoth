@@ -1,0 +1,62 @@
+# Every version the Gradle build pins, in one place. Libraries without a version here come from Spring Boot's BOM
+# (io.spring.dependency-management) and are written without one in the module's build.gradle.
+[versions]
+kotlin = "2.4.21"
+spring-boot = "3.5.16"
+spring-dependency-management = "1.1.7"
+protobuf = "4.36.1"
+gradle-protobuf-plugin = "0.9.4"
+kotlin-logging = "7.0.3"
+jjwt = "0.12.6"
+springdoc = "2.7.0"
+mockk = "1.14.5"
+awaitility = "4.2.2"
+junit = "5.11.4"
+jackson = "2.17.0"
+netty = "4.1.118.Final"
+grpc = "1.86.0"
+docker-java = "3.4.0"
+reflections = "0.10.2"
+fory = "1.7.8"
+archunit = "1.5.1"
+webauthn = "2.9.0"
+altcha = "2.1.1"
+cbor = "4.5.6"
+chicory = "1.4.0"
+# bestiarium-jvm tests read JSON with a newer Jackson than the zone pins; unifying them is its own change.
+jackson-bestiarium = "2.18.2"
+
+[libraries]
+protobuf-java = { module = "com.google.protobuf:protobuf-java", version.ref = "protobuf" }
+kotlin-logging = { module = "io.github.oshai:kotlin-logging-jvm", version.ref = "kotlin-logging" }
+jjwt-api = { module = "io.jsonwebtoken:jjwt-api", version.ref = "jjwt" }
+jjwt-impl = { module = "io.jsonwebtoken:jjwt-impl", version.ref = "jjwt" }
+jjwt-jackson = { module = "io.jsonwebtoken:jjwt-jackson", version.ref = "jjwt" }
+springdoc-webmvc-api = { module = "org.springdoc:springdoc-openapi-starter-webmvc-api", version.ref = "springdoc" }
+mockk = { module = "io.mockk:mockk", version.ref = "mockk" }
+awaitility = { module = "org.awaitility:awaitility", version.ref = "awaitility" }
+junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
+jackson-module-kotlin = { module = "com.fasterxml.jackson.module:jackson-module-kotlin", version.ref = "jackson" }
+jackson-dataformat-yaml = { module = "com.fasterxml.jackson.dataformat:jackson-dataformat-yaml", version.ref = "jackson" }
+netty-all = { module = "io.netty:netty-all", version.ref = "netty" }
+grpc-netty-shaded = { module = "io.grpc:grpc-netty-shaded", version.ref = "grpc" }
+grpc-stub = { module = "io.grpc:grpc-stub", version.ref = "grpc" }
+docker-java-core = { module = "com.github.docker-java:docker-java-core", version.ref = "docker-java" }
+docker-java-transport-zerodep = { module = "com.github.docker-java:docker-java-transport-zerodep", version.ref = "docker-java" }
+reflections = { module = "org.reflections:reflections", version.ref = "reflections" }
+fory-core = { module = "org.apache.fory:fory-core", version.ref = "fory" }
+archunit = { module = "com.tngtech.archunit:archunit", version.ref = "archunit" }
+webauthn-server-core = { module = "com.yubico:webauthn-server-core", version.ref = "webauthn" }
+altcha = { module = "org.altcha:altcha", version.ref = "altcha" }
+cbor = { module = "com.upokecenter:cbor", version.ref = "cbor" }
+chicory-runtime = { module = "com.dylibso.chicory:runtime", version.ref = "chicory" }
+junit-jupiter = { module = "org.junit.jupiter:junit-jupiter", version.ref = "junit" }
+jackson-module-kotlin-bestiarium = { module = "com.fasterxml.jackson.module:jackson-module-kotlin", version.ref = "jackson-bestiarium" }
+
+[plugins]
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+kotlin-spring = { id = "org.jetbrains.kotlin.plugin.spring", version.ref = "kotlin" }
+kotlin-jpa = { id = "org.jetbrains.kotlin.plugin.jpa", version.ref = "kotlin" }
+spring-boot = { id = "org.springframework.boot", version.ref = "spring-boot" }
+spring-dependency-management = { id = "io.spring.dependency-management", version.ref = "spring-dependency-management" }
+protobuf = { id = "com.google.protobuf", version.ref = "gradle-protobuf-plugin" }

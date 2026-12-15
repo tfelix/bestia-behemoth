@@ -1,16 +1,40 @@
 plugins {
-    id 'com.google.protobuf' version '0.9.4'
+    alias(libs.plugins.protobuf)
     id 'org.jetbrains.kotlin.jvm'
 }
 
 description = 'bestia-protocol'
 
 dependencies {
-  api 'com.google.protobuf:protobuf-java:4.36.1'
+    api libs.protobuf.java
 }
 
+// One protoc, fetched by version, generates both sides: Java for the servers and C# for the Godot client.
 protobuf {
-	protoc {
-		artifact = "com.google.protobuf:protoc:4.36.1"
-	}
+    protoc {
+        artifact = "com.google.protobuf:protoc:${libs.versions.protobuf.get()}"
+    }
+    generateProtoTasks {
+        all().configureEach {
+            builtins {
+                csharp {}
+            }
+        }
+    }
+}
+
+/**
+ * Writes the client's C# classes to clients/godot/src/Protocol, where they are committed. Run it after every
+ * .proto edit, comment-only edits included: protoc copies field comments into the C#. Sync deletes the C# of a
+ * removed .proto; the .cs.uid files Godot writes beside them are not ours and stay.
+ */
+tasks.register('genCSharp', Sync) {
+    group = 'build'
+    description = 'Regenerates the Godot client protobuf classes in clients/godot/src/Protocol.'
+    dependsOn 'generateProto'
+    from(tasks.named('generateProto').map { new File(it.outputBaseDir, 'csharp') })
+    into rootProject.layout.projectDirectory.dir('clients/godot/src/Protocol')
+    preserve {
+        include '*.cs.uid'
+    }
 }

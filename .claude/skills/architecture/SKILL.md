@@ -55,9 +55,8 @@ with its own `application.yml`. Folders are grouped (`servers/`, `libs/`, `clien
 - Kotlin (package `net.bestia.protocol`): automatic via the Gradle `com.google.protobuf`
   plugin — regenerated on build into `libs/protocol/build/generated/source/proto/...`.
 - C# (clients/godot, namespace `Protocol`): **manual** — see the [gen-protobuf](../gen-protobuf/SKILL.md) skill.
-  Run `libs/protocol/gen-protobuf.sh` on Linux/macOS, `libs/protocol/gen-protobuf.bat` on
-  Windows; both clear `clients/godot/src/Protocol/` and compile every `.proto` with the
-  `protoc` vendored next to them. The generated C# is committed to the repo — always
+  Run `./gradlew :protocol:genCSharp`: the same Gradle protoc writes the C# and syncs it into
+  `clients/godot/src/Protocol/`. The generated C# is committed to the repo — always
   regenerate and commit it together with the `.proto` change.
 
 ## Wire routing: Netty → Envelope → CMSG → handler
@@ -169,10 +168,8 @@ Use those files as a template instead of re-deriving the shape from scratch.
    instantiates and sends the CMSG (see `send_attack_entity`/`get_skills`); incoming
    `EntitySMSG` subclasses are already caught generically by the `entity_received`
    signal in `_on_bnet_socket_message_received` — no per-message branch needed there.
-6. **Regenerate + build**: run `libs/protocol/gen-protobuf.sh` (Linux/macOS) or
-   `libs/protocol/gen-protobuf.bat` (Windows) to regenerate the C# proto classes and commit
-   them with the `.proto` change. Either works from any working directory — every path,
-   including the compiler itself, is anchored to the script's own location. The Kotlin side
+6. **Regenerate + build**: run `./gradlew :protocol:genCSharp` to regenerate the C# proto classes and
+   commit them with the `.proto` change. The Kotlin side
    regenerates automatically on the next Gradle build, no manual step.
 
 ## zone-server code layout: slices

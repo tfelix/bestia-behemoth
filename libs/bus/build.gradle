@@ -10,7 +10,7 @@ description = 'bus'
 // A plain library, not a Spring Boot app - each service wires the pieces it needs in its own configuration.
 dependencyManagement {
     imports {
-        mavenBom('org.springframework.boot:spring-boot-dependencies:3.5.16') {
+        mavenBom("org.springframework.boot:spring-boot-dependencies:${libs.versions.spring.boot.get()}") {
             // The Boot plugin does this for its apps. Without it the BOM pins every Kotlin artifact - the
             // compiler the Kotlin plugin resolves included - to the BOM's older Kotlin.
             bomProperty 'kotlin.version', kotlin.coreLibrariesVersion
@@ -21,14 +21,14 @@ dependencyManagement {
 dependencies {
     api 'io.lettuce:lettuce-core'
     api 'com.fasterxml.jackson.module:jackson-module-kotlin'
-    implementation 'io.github.oshai:kotlin-logging-jvm:7.0.3'
+    implementation libs.kotlin.logging
     implementation 'org.jetbrains.kotlin:kotlin-reflect'
 
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testImplementation 'org.jetbrains.kotlin:kotlin-test-junit5'
     testImplementation 'org.testcontainers:junit-jupiter'
     testImplementation 'org.testcontainers:testcontainers'
-    testImplementation 'org.awaitility:awaitility:4.2.2'
+    testImplementation libs.awaitility
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     testRuntimeOnly 'org.slf4j:slf4j-simple'
 }

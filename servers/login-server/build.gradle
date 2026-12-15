@@ -17,25 +17,25 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
     implementation 'io.micrometer:micrometer-registry-prometheus'
-    implementation 'io.github.oshai:kotlin-logging-jvm:7.0.3'
+    implementation libs.kotlin.logging
     implementation 'org.jetbrains.kotlin:kotlin-reflect'
     implementation 'org.jetbrains.kotlin:kotlin-stdlib-jdk8'
-    implementation 'io.jsonwebtoken:jjwt-api:0.12.6'
+    implementation libs.jjwt.api
     // The OpenAPI document of /api/**, published in the docs. 2.7.x is the line built against Spring Boot 3.4.
-    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-api:2.7.0'
+    implementation libs.springdoc.webmvc.api
 
     // Server-side WebAuthn/FIDO2 ceremony handling. 2.9.0 is the first release carrying the
     // YSA-2026-02 fix, so do not float this below that.
-    implementation 'com.yubico:webauthn-server-core:2.9.0'
+    implementation libs.webauthn.server.core
 
     // Self-hosted proof of work against bots. No third party is called, so no player data leaves the server.
-    implementation 'org.altcha:altcha:2.1.1'
+    implementation libs.altcha
 
     implementation 'org.flywaydb:flyway-core'
     implementation 'org.flywaydb:flyway-mysql'
 
-    runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.12.6'
-    runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.12.6'
+    runtimeOnly libs.jjwt.impl
+    runtimeOnly libs.jjwt.jackson
     runtimeOnly 'org.mariadb.jdbc:mariadb-java-client'
 
     developmentOnly 'org.springframework.boot:spring-boot-docker-compose'
@@ -44,12 +44,12 @@ dependencies {
     testImplementation 'org.springframework.boot:spring-boot-testcontainers'
     testImplementation 'org.testcontainers:junit-jupiter'
     testImplementation 'org.testcontainers:mariadb'
-    testImplementation 'io.mockk:mockk:1.14.5'
-    testImplementation 'org.awaitility:awaitility:4.2.2'
+    testImplementation libs.mockk
+    testImplementation libs.awaitility
 
     // The virtual authenticator has to encode CBOR itself. Yubico pulls this in at runtime but does
     // not expose it for compilation, and building the attestation object by hand would be worse.
-    testImplementation 'com.upokecenter:cbor:4.5.6'
+    testImplementation libs.cbor
 }
 
 /**
