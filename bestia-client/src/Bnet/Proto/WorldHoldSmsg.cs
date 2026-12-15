@@ -40,7 +40,8 @@ namespace Bnet {
   /// <summary>
   ///*
   /// The part of the world the player is in stands still, because its server is away. The connection stays open.
-  /// While held, the server takes no input. The hold ends with held = false, or with the connection.
+  /// While held, the server takes no input. The hold ends with the connection, or with held = false: the server kept no session, so the client then
+  /// selects its master again.
   /// </summary>
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class WorldHoldSMSG : pb::IMessage<WorldHoldSMSG>
