@@ -9,6 +9,7 @@ import java.awt.geom.Path2D
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.hypot
+import kotlin.math.roundToInt
 
 /**
  * Contour lines for the town plan, where the atlas's mountain symbols would stand a peak on every meadow.
@@ -49,7 +50,14 @@ object PlanContours {
    * Heights on the tile's own pixel centres plus a [HALO], so a line that leaves the tile is traced the same way
    * on both sides of the seam.
    */
-  private class Grid(val view: Viewport, val width: Int, val height: Int, val values: FloatArray) {
+  private class Grid(
+    val view: Viewport,
+    val width: Int,
+    val height: Int,
+    val values: FloatArray,
+    /** Where the map draws sea, which is decided on the smooth kilometre height and not on [values]. */
+    val sea: BooleanArray
+  ) {
 
     val lowest: Double = values.minOrNull()?.toDouble() ?: 0.0
     val highest: Double = values.maxOrNull()?.toDouble() ?: 0.0
@@ -62,7 +70,7 @@ object PlanContours {
         val spacing = interval / slopeAt(line.xs[k], line.ys[k]).coerceAtLeast(1e-6)
         val x = line.xs[k] - HALO
         val y = line.ys[k] - HALO
-        if (spacing < minSpacing) {
+        if (spacing < minSpacing || isSea(line.xs[k], line.ys[k])) {
           drawing = false
         } else if (drawing) {
           path.lineTo(x, y)
@@ -73,6 +81,16 @@ object PlanContours {
       }
       if (line.closed && drawing && line.size > 0) path.lineTo(line.xs[0] - HALO, line.ys[0] - HALO)
       return path
+    }
+
+    /**
+     * The detailed height and the coastline disagree by a few metres, so a line traced just above sea level on
+     * one can lie offshore on the other. The coast wins: no contour runs through the water.
+     */
+    private fun isSea(gx: Double, gy: Double): Boolean {
+      val i = gx.roundToInt().coerceIn(0, width - 1)
+      val j = gy.roundToInt().coerceIn(0, height - 1)
+      return sea[j * width + i]
     }
 
     /** Metres of height per pixel at a grid position. */
@@ -90,13 +108,17 @@ object PlanContours {
         val width = view.widthPx + 2 * HALO
         val height = view.heightPx + 2 * HALO
         val values = FloatArray(width * height)
+        val sea = BooleanArray(width * height)
         for (gy in 0 until height) {
           val y = view.worldY(gy - HALO)
           for (gx in 0 until width) {
-            values[gy * width + gx] = inputs.baseHeight.heightAt(view.worldX(gx - HALO), y).toFloat()
+            val x = view.worldX(gx - HALO)
+            values[gy * width + gx] = inputs.baseHeight.heightAt(x, y).toFloat()
+            // The same test the coastline is drawn from, see `TerrainRaster`.
+            sea[gy * width + gx] = inputs.elevation.sampleBicubic(x, y) < inputs.seaLevel
           }
         }
-        return Grid(view, width, height, values)
+        return Grid(view, width, height, values, sea)
       }
     }
   }

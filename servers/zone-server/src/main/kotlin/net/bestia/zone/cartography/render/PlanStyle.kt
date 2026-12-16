@@ -208,7 +208,7 @@ class PlanStyle(
   companion object {
 
     /** Bumped whenever any pass changes what it draws. Part of the tile cache key; see [AtlasStyle.VERSION]. */
-    const val VERSION = 6
+    const val VERSION = 7
 
     /**
      * Coarsest zoom the plan style is used at. Above this the atlas draws instead.
