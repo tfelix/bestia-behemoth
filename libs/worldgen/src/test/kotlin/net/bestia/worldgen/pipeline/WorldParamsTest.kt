@@ -164,8 +164,9 @@ class WorldParamsTest {
     // when its plots were laid along them.
     // Moved with `ChunkMaterializer.VERSION` 27, when quarters became uneven and houses stepped back unevenly, and
     // 28, when close corners were drawn into crossings.
-    // Moved with `ChunkMaterializer.VERSION` 29, when streets began to bend.
-    assertEquals(5_274_750_114_817_631_496L, WorldParams.DEFAULT.chunkTierVersion, "re-pin: the chunk tier moved")
+    // Moved with `ChunkMaterializer.VERSION` 29, when streets began to bend, and 30, when blind stubs and sharp
+    // forks were taken out.
+    assertEquals(7_422_139_087_081_515_675L, WorldParams.DEFAULT.chunkTierVersion, "re-pin: the chunk tier moved")
   }
 
   private fun config() = StandardWorld.demoConfig().copy(widthCells = 64, heightCells = 64)
