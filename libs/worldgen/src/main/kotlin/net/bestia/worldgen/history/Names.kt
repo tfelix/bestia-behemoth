@@ -131,6 +131,11 @@ object Names {
     }
   }
 
+  /** The given name alone of the figure [person] names: what a place called after them keeps. */
+  fun given(seed: Long, cultureIndex: Int): String {
+    return givenName(seed, cultureIndex, PERSON_GIVEN_SALT).capitalised()
+  }
+
   /** The sex of the figure [person] names, which follows from its given name. */
   fun personSex(seed: Long, cultureIndex: Int): Sex {
     return givenName(seed, cultureIndex, PERSON_GIVEN_SALT).sex
