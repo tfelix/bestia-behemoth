@@ -107,7 +107,8 @@ class AtlasStyle(
    * goes first so a tree stands in front of the slope it grows on.
    *
    * A town plan ([closeUp]) draws no relief symbols: it has contour lines, and a peak symbol on every rise of a
-   * meadow says "mountain" where there is none.
+   * meadow says "mountain" where there is none. Nor open-ground marks: at that scale the stones of badlands read
+   * as boulders, and the ground's own colour already says what it is.
    */
   internal fun glyphs(
     g: Graphics2D, view: Viewport, inputs: TileInputs, keepOffSettlements: Boolean = false, closeUp: Boolean = false
@@ -132,7 +133,7 @@ class AtlasStyle(
     }
 
     for (glyph in GlyphScatter.scatter(
-      view, inputs, GlyphKind.Family.COVER, COVER_SPACING_PIXELS, COVER_SIZE_PIXELS, openGround, taken,
+      view, inputs, GlyphKind.Family.COVER, COVER_SPACING_PIXELS, COVER_SIZE_PIXELS, openGround && !closeUp, taken,
       keepOffSettlements, closeUp
     )) {
       Glyphs.draw(g, glyph, palette)
