@@ -135,6 +135,48 @@ class ChunkEntityVisibilityTest {
     )
   }
 
+  /** Everything from chunk column 1 eastwards belongs to another node. */
+  private fun splitTheWorld() {
+    subscriptions.leaveForeignChunksTo(object : ForeignChunks {
+      override fun isForeign(chunk: ChunkPos): Boolean {
+        return chunk.x >= 1
+      }
+
+      override fun watch(accountId: Long, chunk: ChunkPos) = Unit
+      override fun unwatch(accountId: Long, chunk: ChunkPos) = Unit
+      override fun forgot(accountId: Long) = Unit
+    })
+  }
+
+  @Test
+  fun `stepping on another node's ground vanishes for nobody, and its viewers keep seeing it`() {
+    splitTheWorld()
+    hold(observer, ChunkPos(0, 0, 0))
+    visibility.moved(1L, Vec3L(5, 5, 0))
+    visibility.drain()
+
+    visibility.moved(1L, Vec3L(32, 5, 0))
+
+    assertEquals(emptyList(), visibility.drain())
+    assertEquals(setOf(observer), visibility.observersOf(1L))
+    assertEquals(setOf(observer), visibility.seenAcrossBorder(1L))
+  }
+
+  @Test
+  fun `coming back from another node's ground is no news to who kept seeing it`() {
+    splitTheWorld()
+    hold(observer, ChunkPos(0, 0, 0))
+    visibility.moved(1L, Vec3L(5, 5, 0))
+    visibility.moved(1L, Vec3L(32, 5, 0))
+    visibility.drain()
+
+    visibility.moved(1L, Vec3L(31, 5, 0))
+
+    assertEquals(emptyList(), visibility.drain())
+    assertEquals(emptySet(), visibility.seenAcrossBorder(1L))
+    assertEquals(setOf(observer), visibility.observersOf(1L))
+  }
+
   @Test
   fun `crossing between two chunks the same account holds is nobody's news`() {
     hold(observer, ChunkPos(0, 0, 0))
