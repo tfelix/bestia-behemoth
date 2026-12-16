@@ -152,7 +152,7 @@ data class TownParams(
    * Only the patched core can produce anything smaller. A street plot is exactly [lotFrontage] by [lotDepth]
    * and comes out at 10.35 m by 16.2 m every time; a block-cut plot is whatever the recursion left, and on a
    * demo world that reached down to a 4.5 m by 14.5 m shed of 65 m². Divided by `Building.FOOTPRINT_FILL`
-   * below to get the smallest plot `BlockSubdivider` will keep; anything under it is dropped as yard, so
+   * below to get the smallest plot `BlockFrontage` will keep; anything under it is dropped as yard, so
    * raising these costs buildings rather than shrinking the town - which is the trade they are chosen for.
    */
   val minBuildingWidth: Double = 6.0,
@@ -193,7 +193,7 @@ data class TownParams(
     require(lotFrontage > 0.0) { "lotFrontage must be positive, was $lotFrontage" }
     require(lotDepth > 0.0) { "lotDepth must be positive, was $lotDepth" }
     require(setback >= 0.0) { "setback must not be negative, was $setback" }
-    // Zero would divide by it in `BlockSubdivider.quantiseDown`; anything above a plot would round every plot in a
+    // Zero would divide by it when a plot is rounded to it; anything above a plot would round every plot in a
     // patched core down to the floor of half a step and produce a town of identical sheds.
     require(lotStep > 0.0 && lotStep < lotFrontage) {
       "lotStep must be positive and under lotFrontage $lotFrontage, was $lotStep"
@@ -344,7 +344,7 @@ class TownStage(
   // 17: a wall closes across the seam of its circuit, and the towers there stand apart.
   // 18: no building stands across a town wall or in the citadel's keep - see `WorldGround.WallLine` and `keepOf`.
   // 19: a building is a prefab turned to the nearest world axis and set on whole metres - see `BuildingPrefabs`.
-  override val version = 22
+  override val version = 23
 
   override val paramsVersion get() = GenRng.hash(params.digest().value, Culture.catalogueDigest(), SettlementTier.catalogueDigest())
   /**
@@ -551,15 +551,13 @@ class TownStage(
     for ((index, patch) in patches.withIndex()) {
       if (index == square) continue
       coreLots.addAll(
-        BlockSubdivider.of(
+        BlockFrontage.of(
           patch = patch,
           grain = Quarters.grainOf(quarters[index], town.culture.layout),
           frame = frame,
           // The rank the street was *built* at, not the one this patch asked for: `StreetTraffic` re-derives
-          // every rank from the traffic it carries, and a block set back from the rank it drew sits inside
-          // the carriageway of any edge that was promoted. `rankOfEdge` is the fallback for an edge the
-          // planner dropped for water or slope, where there is no built street to measure.
-          streetWidthFor = { edge ->
+          // every rank from the traffic it carries.
+          setbackFor = { edge ->
             // Along a road the patch edge only stands in for the road's line, so the block clears the gap too.
             quarterStreets?.roadSagAlong(index, edge)?.let { params.setbackFor(0) + it }
               ?: params.setbackFor(builtRankOf(graph, patch, quarters, index, edge))
@@ -568,11 +566,6 @@ class TownStage(
             if (quarterStreets?.roadSagAlong(index, edge) != null) 0 else builtRankOf(graph, patch, quarters, index, edge)
           },
           distanceAt = { distance.at(it) },
-          lotStep = params.lotStep,
-          // A block plot may be up to half again the standard street plot in each direction, which is what a
-          // patrician quarter's gardens and a temple's forecourt need. Beyond that the extra ground is yard.
-          maxHalfFrontage = params.lotFrontage * MAX_BLOCK_PLOT,
-          maxHalfDepth = params.lotDepth * MAX_BLOCK_PLOT,
           // The plot that holds the smallest building the world allows. Divided by the fill because a building
           // leaves a yard inside its own plot, and halved because a plot is stated as half-extents.
           minHalfFrontage = params.minBuildingWidth * 0.5 / Building.FOOTPRINT_FILL,

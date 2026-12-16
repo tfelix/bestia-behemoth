@@ -12,7 +12,7 @@ import kotlin.math.abs
  *
  * **It is the only thing keeping two buildings out of the same ground**, so every producer of a [Lot] has to
  * go through one - `ConvexPolygons.orientedExtent`'s own KDoc names this index as the guarantee, and for a
- * while [BlockSubdivider] was the producer that did not consult it: a cut leaf is a trapezoid and its plot is
+ * while [BlockFrontage] was the producer that did not consult it: a cut leaf is a trapezoid and its plot is
  * the leaf's *bounding* rectangle, which reaches over the alley into the neighbour. Measured on a 160-cell
  * demo world, 299 of 2531 buildings intersected another one. Hence one index per town, shared by both
  * producers, rather than one per producer.
