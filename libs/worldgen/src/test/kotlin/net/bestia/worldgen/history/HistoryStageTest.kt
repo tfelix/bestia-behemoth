@@ -109,8 +109,9 @@ class HistoryStageTest {
 
     for (relic in buried) {
       val site = chronicle.sites[relic.restingSite]
+      // A monument holds the relic its people sealed into it, and `TreasureStage` buries a cache there for it.
       assertTrue(
-        site.kind in setOf(SiteKind.TOMB, SiteKind.RUIN, SiteKind.BATTLEFIELD, SiteKind.HOARD),
+        site.kind in setOf(SiteKind.TOMB, SiteKind.RUIN, SiteKind.BATTLEFIELD, SiteKind.HOARD, SiteKind.MONUMENT),
         "artifact ${relic.index} rests in a ${site.kind}"
       )
 
