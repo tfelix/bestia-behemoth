@@ -205,6 +205,31 @@ class AreaEffectSystemTest {
   }
 
   @Test
+  fun `an area with lifesteal heals its caster for its share of each tick`() {
+    val caster = world.createEntity { casterId ->
+      add(casterId, Master(masterId = 1L))
+      add(casterId, Health(current = 100, max = 500))
+    }
+    val victim = victimAt(CENTER)
+    world.createEntity { entityId ->
+      add(entityId, Position.fromVec3(CENTER))
+      add(
+        entityId,
+        AreaEffect(
+          casterId = caster, skillId = SKILL_ID, skillLevel = 1, radiusTiles = 1,
+          damagePerTick = DAMAGE_PER_TICK, tickIntervalSeconds = TICK_INTERVAL, remainingTicks = 1,
+          mechanics = AreaMechanics(lifesteal = 0.5f)
+        )
+      )
+    }.also { aoi.setEntityPosition(it, CENTER) }
+
+    world.tick(TICK_INTERVAL)
+
+    assertEquals(DAMAGE_PER_TICK, stagedDamage(victim))
+    assertEquals(100 + DAMAGE_PER_TICK / 2, world.get(caster, Health::class)!!.current)
+  }
+
+  @Test
   fun `a footprint spares what stands inside the cube but outside the shape`() {
     val onShape = victimAt(Vec3L(CENTER.x + 3, CENTER.y, CENTER.z))
     val offShape = victimAt(Vec3L(CENTER.x - 3, CENTER.y, CENTER.z))

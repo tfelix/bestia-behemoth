@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component
 import kotlin.math.roundToLong
 
 /**
- * The aoe and ultimate-area archetypes: one burst of spell damage on everything around the aimed-at point. It
+ * The aoe and ultimate archetypes: one burst of spell damage on everything around the aimed-at point. It
  * lands as an area effect with a single tick, so the damage gate and the kill credit work as for Ember. Like
  * Ember's patch it is computed without a defender, so no magic defence or element weighs on it.
  *

@@ -26,6 +26,9 @@ data class AreaMechanics(
   /** Tiles a foe is pushed away from the centre on each tick. */
   val knockbackTiles: Int = 0,
 
+  /** Share of each tick's damage on a foe that heals the caster, like Soul Harvest feeding on what it takes. */
+  val lifesteal: Float = 0f,
+
   /** Only creatures of these kinds or base elements are touched; empty sets mean everyone. */
   val affectsKinds: Set<BestiaKind> = emptySet(),
   val affectsElements: Set<Element> = emptySet(),

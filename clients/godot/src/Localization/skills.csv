@@ -4754,11 +4754,11 @@ Magischer Angriff für (BaseLv / 4 + INT + MATK), ohne Abzug von MDEF."
 SKILL_2031_NAME,Inferno,Inferno
 SKILL_2031_DESC,"[i]Swaying with eyes shut, the caster calls the fire down, and column after column of flame crashes into the earth.[/i]
 
-Magic attack for (BaseLv / 4 + INT + MATK) × 2.5.
-Then stands channelling for 4 s.","[i]Mit geschlossenen Augen wiegt sich der Wirkende und ruft das Feuer herab, und Säule um Säule stürzt die Flamme in die Erde.[/i]
+Magic damage of (BaseLv / 4 + INT + MATK) × 2.5 to every foe in the area.
+Then channels for 4 s, and every 0.5 s a strike hits one random tile of the area (8 times).","[i]Mit geschlossenen Augen wiegt sich der Wirkende und ruft das Feuer herab, und Säule um Säule stürzt die Flamme in die Erde.[/i]
 
-Magischer Angriff für (BaseLv / 4 + INT + MATK) × 2,5.
-Kanalisiert danach 4 s lang im Stand."
+Magischer Schaden von (BaseLv / 4 + INT + MATK) × 2,5 an jedem Feind in der Fläche.
+Kanalisiert danach 4 s lang, und alle 0,5 s trifft ein Schlag ein zufälliges Feld der Fläche (8-mal)."
 SKILL_2032_NAME,Ice Shard,Eissplitter
 SKILL_2032_DESC,"[i]Frost crackles in the air as a jagged sliver of ice forms and whistles toward its mark.[/i]
 
@@ -4814,11 +4814,11 @@ Magischer Angriff für (BaseLv / 4 + INT + MATK)."
 SKILL_2040_NAME,Blizzard,Schneesturm
 SKILL_2040_DESC,"[i]Snow and ice whirl up into a howling white wall, and for as long as the caster holds firm, nothing inside can see its own hand.[/i]
 
-Magic attack for (BaseLv / 4 + INT + MATK) × 2.5.
-Then stands channelling for 4 s.","[i]Schnee und Eis wirbeln zu einer heulenden weißen Wand auf, und solange der Wirkende standhält, sieht darin niemand die eigene Hand.[/i]
+Magic damage of (BaseLv / 4 + INT + MATK) × 0.5 to every foe in the area.
+Then channels for 4 s and strikes again every second (4 times).","[i]Schnee und Eis wirbeln zu einer heulenden weißen Wand auf, und solange der Wirkende standhält, sieht darin niemand die eigene Hand.[/i]
 
-Magischer Angriff für (BaseLv / 4 + INT + MATK) × 2,5.
-Kanalisiert danach 4 s lang im Stand."
+Magischer Schaden von (BaseLv / 4 + INT + MATK) × 0,5 an jedem Feind in der Fläche.
+Kanalisiert danach 4 s lang und schlägt jede Sekunde erneut zu (4-mal)."
 SKILL_2041_NAME,Stone Dart,Steinpfeil
 SKILL_2041_DESC,"[i]Grit trembles at its feet, then a splinter of stone bursts from the soil and flies straight and true.[/i]
 
@@ -4872,9 +4872,9 @@ Der Treffer hat 35 % Chance auf den Zustand Festgehalten für 3 s."
 SKILL_2048_NAME,Fissure,Erdspalte
 SKILL_2048_DESC,"[i]With a groan from deep below, the earth splits wide, and what stood on it tumbles into the dark.[/i]
 
-Magic attack for (BaseLv / 4 + INT + MATK) × 2.5.","[i]Mit einem Stöhnen aus der Tiefe reißt die Erde weit auf, und was darauf stand, stürzt ins Dunkel.[/i]
+Magic damage of (BaseLv / 4 + INT + MATK) × 2.5 to every foe in the area.","[i]Mit einem Stöhnen aus der Tiefe reißt die Erde weit auf, und was darauf stand, stürzt ins Dunkel.[/i]
 
-Magischer Angriff für (BaseLv / 4 + INT + MATK) × 2,5."
+Magischer Schaden von (BaseLv / 4 + INT + MATK) × 2,5 an jedem Feind in der Fläche."
 SKILL_2049_NAME,Shock,Schock
 SKILL_2049_DESC,"[i]Fur bristles, there is a sharp snap, and a thin blue arc leaps across to its foe.[/i]
 
@@ -4922,9 +4922,11 @@ Springt danach auf bis zu 2 weitere Feinde über, jeweils den nächsten sichtbar
 SKILL_2056_NAME,Hurricane,Orkan
 SKILL_2056_DESC,"[i]Unleashed, the storm will not stay; it wanders off across the land, ripping up turf and flinging everything it touches.[/i]
 
-Magic attack for (BaseLv / 4 + INT + MATK) × 2.5.","[i]Einmal entfesselt, bleibt der Sturm nicht stehen. Er zieht über das Land davon, reißt Grasnarben auf und schleudert alles fort, was er berührt.[/i]
+Magic damage of (BaseLv / 4 + INT + MATK) × 0.5 to every foe in the area, every second for 6 s (6 times).
+The area drifts away from it at 1 tile per second.","[i]Einmal entfesselt, bleibt der Sturm nicht stehen. Er zieht über das Land davon, reißt Grasnarben auf und schleudert alles fort, was er berührt.[/i]
 
-Magischer Angriff für (BaseLv / 4 + INT + MATK) × 2,5."
+Magischer Schaden von (BaseLv / 4 + INT + MATK) × 0,5 an jedem Feind in der Fläche, 6 s lang jede Sekunde (6-mal).
+Die Fläche treibt mit 1 Feld pro Sekunde von ihm weg."
 SKILL_2057_NAME,Venom Spit,Giftspucke
 SKILL_2057_DESC,"[i]Rearing back with a hiss, it spits a glob of venom aimed squarely at the eyes.[/i]
 
@@ -4984,11 +4986,11 @@ Magischer Angriff für (BaseLv / 4 + INT + MATK)."
 SKILL_2064_NAME,Pestilence,Pestilenz
 SKILL_2064_DESC,"[i]In the valley the birds fell silent first, then the flies came, and then no one went there at all. — Anonymous chronicle of the Grey Year[/i]
 
-Magic attack for (BaseLv / 4 + INT + MATK) × 2.5.
-The hit has a 70% chance to inflict Poisoned for 30 s.","[i]Im Tal verstummten zuerst die Vögel, dann kamen die Fliegen, und dann ging niemand mehr dorthin. — Unbekannte Chronik des Grauen Jahres[/i]
+Magic damage of (BaseLv / 4 + INT + MATK) × 2.5 to every foe in the area.
+Each hit has a 70% chance to inflict Poisoned for 30 s.","[i]Im Tal verstummten zuerst die Vögel, dann kamen die Fliegen, und dann ging niemand mehr dorthin. — Unbekannte Chronik des Grauen Jahres[/i]
 
-Magischer Angriff für (BaseLv / 4 + INT + MATK) × 2,5.
-Der Treffer hat 70 % Chance auf den Zustand Vergiftet für 30 s."
+Magischer Schaden von (BaseLv / 4 + INT + MATK) × 2,5 an jedem Feind in der Fläche.
+Jeder Treffer hat 70 % Chance auf den Zustand Vergiftet für 30 s."
 SKILL_2065_NAME,Sunbeam,Sonnenstrahl
 SKILL_2065_DESC,"[i]All the light around seems to gather into one point, then lances out in a beam hot enough to scorch.[/i]
 
@@ -5032,9 +5034,9 @@ Magischer Angriff für (BaseLv / 4 + INT + MATK)."
 SKILL_2071_NAME,Pillar of Dawn,Säule der Morgenröte
 SKILL_2071_DESC,"[i]As if the sun rose in a single spot, a column of blinding light tears upward from the earth and scorches everything within it.[/i]
 
-Magic attack for (BaseLv / 4 + INT + MATK) × 2.5.","[i]Als ginge die Sonne an einer einzigen Stelle auf, reißt eine Säule aus gleißendem Licht aus der Erde empor und versengt alles darin.[/i]
+Magic damage of (BaseLv / 4 + INT + MATK) × 2.5 to every foe in the area.","[i]Als ginge die Sonne an einer einzigen Stelle auf, reißt eine Säule aus gleißendem Licht aus der Erde empor und versengt alles darin.[/i]
 
-Magischer Angriff für (BaseLv / 4 + INT + MATK) × 2,5."
+Magischer Schaden von (BaseLv / 4 + INT + MATK) × 2,5 an jedem Feind in der Fläche."
 SKILL_2072_NAME,Shadow Bolt,Schattengeschoss
 SKILL_2072_DESC,"[i]Writhing like smoke with a will of its own, the dark bolt strikes and leaves a chill that goes deeper than the skin.[/i]
 
@@ -5074,11 +5076,11 @@ Magischer Angriff für (BaseLv / 4 + INT + MATK)."
 SKILL_2078_NAME,Endless Night,Endlose Nacht
 SKILL_2078_DESC,"[i]Stars vanish, the moon goes out, and within the darkness unseen things tear at anyone who stumbles blindly through it.[/i]
 
-Magic attack for (BaseLv / 4 + INT + MATK) × 2.5.
-The hit has a 30% chance to inflict Blind for 10 s.","[i]Die Sterne verschwinden, der Mond erlischt, und in der Finsternis reißen unsichtbare Dinge an jedem, der blind hindurchstolpert.[/i]
+Magic damage of (BaseLv / 4 + INT + MATK) × 0.4 to every foe in the area, every second for 6 s (6 times).
+Each hit has a 30% chance to inflict Blind for 10 s.","[i]Die Sterne verschwinden, der Mond erlischt, und in der Finsternis reißen unsichtbare Dinge an jedem, der blind hindurchstolpert.[/i]
 
-Magischer Angriff für (BaseLv / 4 + INT + MATK) × 2,5.
-Der Treffer hat 30 % Chance auf den Zustand Geblendet für 10 s."
+Magischer Schaden von (BaseLv / 4 + INT + MATK) × 0,4 an jedem Feind in der Fläche, 6 s lang jede Sekunde (6-mal).
+Jeder Treffer hat 30 % Chance auf den Zustand Geblendet für 10 s."
 SKILL_2079_NAME,Soul Strike,Seelenschlag
 SKILL_2079_DESC,"[i]A pale flicker of spirit tears loose and passes through plate and mail as if through mist, striking what lies beneath.[/i]
 
@@ -5112,16 +5114,18 @@ Physischer Angriff mit 200 % ATK."
 SKILL_2084_NAME,Soul Rend,Seelenriss
 SKILL_2084_DESC,"[i]Ghostly talons rake not the flesh but something beneath it, and the victim feels its magic seep out through the wound.[/i]
 
-Magic attack for (BaseLv / 4 + INT + MATK).","[i]Geisterhafte Krallen reißen nicht am Fleisch, sondern an etwas darunter, und das Opfer spürt, wie seine Magie durch die Wunde entweicht.[/i]
+Magic attack for (BaseLv / 4 + INT + MATK).
+The hit takes 15% of the target's current mana.","[i]Geisterhafte Krallen reißen nicht am Fleisch, sondern an etwas darunter, und das Opfer spürt, wie seine Magie durch die Wunde entweicht.[/i]
 
-Magischer Angriff für (BaseLv / 4 + INT + MATK)."
+Magischer Angriff für (BaseLv / 4 + INT + MATK).
+Der Treffer nimmt dem Ziel 15 % seines aktuellen Manas."
 SKILL_2085_NAME,Soul Harvest,Seelenernte
 SKILL_2085_DESC,"[i]Faint threads of light rise from every living thing nearby and wind back into the bestia, which grows brighter as they grow dim.[/i]
 
-Magic attack for (BaseLv / 4 + INT + MATK) × 2.5.
+Magic damage of (BaseLv / 4 + INT + MATK) × 2.5 to every foe in the area.
 Heals itself for 30% of the damage dealt.","[i]Aus allem Lebenden ringsum steigen feine Lichtfäden auf und winden sich zur Bestia zurück, die heller strahlt, während die anderen verblassen.[/i]
 
-Magischer Angriff für (BaseLv / 4 + INT + MATK) × 2,5.
+Magischer Schaden von (BaseLv / 4 + INT + MATK) × 2,5 an jedem Feind in der Fläche.
 Heilt sich selbst um 30 % des verursachten Schadens."
 SKILL_2086_NAME,Bone Shard,Knochensplitter
 SKILL_2086_DESC,"[i]With a dry crack it snaps a sliver from its own ribs and hurls it, edge first.[/i]
@@ -5160,15 +5164,17 @@ Physischer Angriff mit 200 % ATK."
 SKILL_2091_NAME,Drain Life,Lebensentzug
 SKILL_2091_DESC,"[i]Its victim's pulse slows to match its own, and every lost beat flows across the gap between them.[/i]
 
-Magic attack for (BaseLv / 4 + INT + MATK).","[i]Der Puls des Opfers verlangsamt sich, bis er dem eigenen gleicht, und jeder verlorene Schlag fließt zu ihm hinüber.[/i]
+Magic attack for (BaseLv / 4 + INT + MATK).
+Heals itself for 50% of the damage dealt.","[i]Der Puls des Opfers verlangsamt sich, bis er dem eigenen gleicht, und jeder verlorene Schlag fließt zu ihm hinüber.[/i]
 
-Magischer Angriff für (BaseLv / 4 + INT + MATK)."
+Magischer Angriff für (BaseLv / 4 + INT + MATK).
+Heilt sich selbst um 50 % des verursachten Schadens."
 SKILL_2092_NAME,Grave Tide,Grabesflut
 SKILL_2092_DESC,"[i]Skeletal hands claw up through the earth in a rolling wave, seize every ankle they find and sink back with whatever they can hold.[/i]
 
-Magic attack for (BaseLv / 4 + INT + MATK) × 2.5.","[i]In einer rollenden Welle krallen sich Knochenhände durch die Erde, packen jeden Knöchel, den sie finden, und sinken mit allem zurück, was sie halten können.[/i]
+Magic damage of (BaseLv / 4 + INT + MATK) × 2.5 to every foe in the area.","[i]In einer rollenden Welle krallen sich Knochenhände durch die Erde, packen jeden Knöchel, den sie finden, und sinken mit allem zurück, was sie halten können.[/i]
 
-Magischer Angriff für (BaseLv / 4 + INT + MATK) × 2,5."
+Magischer Schaden von (BaseLv / 4 + INT + MATK) × 2,5 an jedem Feind in der Fläche."
 SKILL_2093_NAME,Lick Wounds,Wunden lecken
 SKILL_2093_DESC,"[i]Patient strokes of a rough tongue, the oldest medicine there is.[/i]
 

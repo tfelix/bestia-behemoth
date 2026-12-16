@@ -55,6 +55,9 @@ object BestiaSkillMechanics {
       val drained = (damage.amount * mechanics.lifesteal).toInt()
       if (drained > 0) ctx.world.apply(ctx.casterId, Heal(drained))
     }
+    if (mechanics.manaDrainPercent > 0) {
+      ctx.world.drainMana(targetId, mechanics.manaDrainPercent)
+    }
   }
 
   /** Rolls each of the skill's statuses on [targetId], at the skill's level unless the status names its own. */
@@ -83,6 +86,7 @@ object BestiaSkillMechanics {
       forAllies = ctx.skill.archetype in FRIENDLY_ARCHETYPES,
       manaPercentPerTick = mechanics.manaPercentPerTick,
       knockbackTiles = mechanics.knockback,
+      lifesteal = mechanics.lifesteal,
       affectsKinds = mechanics.affectsKinds.map { BestiaKind.valueOf(it) }.toSet(),
       affectsElements = mechanics.affectsElements.map { Element.valueOf(it) }.toSet(),
     ).withDrift(ctx, centre, mechanics.drift)

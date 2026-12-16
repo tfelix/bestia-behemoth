@@ -36,6 +36,9 @@ data class SkillMechanics(
   /** Share of the damage dealt that heals the caster. */
   val lifesteal: Float = 0f,
 
+  /** Percent of the target's current mana a landed hit takes away, to nobody. */
+  val manaDrainPercent: Int = 0,
+
   /** Seconds the caster keeps channelling after the cast, acting every [channelInterval] seconds. */
   val channelSeconds: Float = 0f,
   val channelInterval: Float = 0f,
