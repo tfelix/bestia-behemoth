@@ -105,11 +105,16 @@ class AtlasStyle(
    *
    * Two scatters rather than one, because a wooded hill is a hill with trees on it - see [GlyphKind]. Relief
    * goes first so a tree stands in front of the slope it grows on.
+   *
+   * A town plan ([closeUp]) draws no relief symbols: it has contour lines, and a peak symbol on every rise of a
+   * meadow says "mountain" where there is none.
    */
-  internal fun glyphs(g: Graphics2D, view: Viewport, inputs: TileInputs, keepOffSettlements: Boolean = false) {
+  internal fun glyphs(
+    g: Graphics2D, view: Viewport, inputs: TileInputs, keepOffSettlements: Boolean = false, closeUp: Boolean = false
+  ) {
     val spread = reliefSpread(view)
 
-    val relief = GlyphScatter.scatter(
+    val relief = if (closeUp) emptyList() else GlyphScatter.scatter(
       view, inputs, GlyphKind.Family.RELIEF,
       RELIEF_SPACING_PIXELS * spread, RELIEF_SIZE_PIXELS * spread.pow(RELIEF_SIZE_GAIN),
       keepOffSettlements = keepOffSettlements
@@ -128,7 +133,7 @@ class AtlasStyle(
 
     for (glyph in GlyphScatter.scatter(
       view, inputs, GlyphKind.Family.COVER, COVER_SPACING_PIXELS, COVER_SIZE_PIXELS, openGround, taken,
-      keepOffSettlements
+      keepOffSettlements, closeUp
     )) {
       Glyphs.draw(g, glyph, palette)
     }
