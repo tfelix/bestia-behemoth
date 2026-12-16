@@ -30,6 +30,8 @@ internal object BlockFrontage {
     distanceAt: (Vec2d) -> Double,
     /** The bend of the street on each edge, or null where it is straight. The row of plots follows it. */
     bendFor: (edge: Int) -> StreetBend?,
+    /** Whether a street was built along each edge. A plot needs one to face. */
+    streetOn: (edge: Int) -> Boolean,
     minHalfFrontage: Double,
     minHalfDepth: Double,
     placed: LotIndex,
@@ -43,7 +45,7 @@ internal object BlockFrontage {
     val out = ArrayList<Lot>()
 
     // The widest street first, so the plots at a corner face the street that matters more.
-    val streetEdges = polygon.indices.filter { patch.edgeNeighbour[it] >= 0 }.sortedBy { rankFor(it) }
+    val streetEdges = polygon.indices.filter { streetOn(it) }.sortedBy { rankFor(it) }
     for (edge in streetEdges) {
       val from = polygon[edge]
       val span = polygon[(edge + 1) % polygon.size] - from

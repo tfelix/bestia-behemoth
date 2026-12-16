@@ -748,7 +748,9 @@ internal object StreetPlanner {
      * planarised on its own, because the filters and the welding below are what every other producer's
      * segments get and a second path would be a second set of rules.
      */
-    grow: Boolean = true
+    grow: Boolean = true,
+    /** Whether to take out blind stubs and sharp forks. See [StreetTidy]. */
+    tidy: Boolean = false
   ): StreetGraph {
     val roads = if (grow) roadStreets(frame, params) else emptyList()
     val raw = when {
@@ -761,7 +763,7 @@ internal object StreetPlanner {
 
     // Re-ranked once the whole network exists, because how wide a street is depends on what crosses it and
     // that is not knowable to whichever producer drew it. See [StreetTraffic].
-    return StreetTraffic.ranked(planar, frame)
+    return StreetTraffic.ranked(if (tidy) StreetTidy.tidied(planar, frame.roads) else planar, frame)
   }
 
   /**

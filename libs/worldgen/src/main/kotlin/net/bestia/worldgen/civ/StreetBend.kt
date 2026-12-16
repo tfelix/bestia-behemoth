@@ -2,7 +2,6 @@ package net.bestia.worldgen.civ
 
 import net.bestia.worldgen.vector.Vec2d
 import kotlin.math.PI
-import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
@@ -22,8 +21,7 @@ internal class StreetBend private constructor(
   private val along: Vec2d,
   private val length: Double,
   private val across: Vec2d,
-  private val height: Double,
-  private val elbow: Boolean
+  private val height: Double
 ) {
 
   /** A point on the street and the way the street runs there, for a walker who set out from [from]. */
@@ -46,22 +44,18 @@ internal class StreetBend private constructor(
     return across * (height * shape(u))
   }
 
-  /** The street as a line from [from] to its other end, in as many pieces as its shape needs. */
+  /** The street as a line from [from] to its other end. */
   fun line(from: Vec2d): List<Vec2d> {
-    val pieces = if (elbow) 2 else CURVE_PIECES
-    return (0..pieces).map { at(from, length * it / pieces).point }
+    return (0..CURVE_PIECES).map { at(from, length * it / CURVE_PIECES).point }
   }
 
+  /** One bow from end to end: a street that wanders both ways in fifty metres is a drawing error, not a street. */
   private fun shape(u: Double): Double {
-    return if (elbow) 1.0 - abs(2.0 * u - 1.0) else sin(PI * u)
+    return sin(PI * u)
   }
 
   private fun slope(u: Double): Double {
-    return when {
-      !elbow -> PI * cos(PI * u)
-      u < 0.5 -> 2.0
-      else -> -2.0
-    }
+    return PI * cos(PI * u)
   }
 
   companion object {
@@ -86,31 +80,22 @@ internal class StreetBend private constructor(
       val along = span * (1.0 / length)
       val across = along.perpendicular() * side
 
-      // An elbow is a right angle only at half the street's length off the line, so it fits a short street and
-      // would swallow the blocks either side of a long one.
-      if (length <= LONGEST_ELBOW && kind < ELBOW_SHARE) {
-        return StreetBend(start, along, length, across, length * 0.5, elbow = true)
-      }
       if (kind > 1.0 - STRAIGHT_SHARE) return null
 
       val bow = length * (LEAST_BOW + roll(key, BOW_SALT) * (MOST_BOW - LEAST_BOW))
-      return StreetBend(start, along, length, across, min(bow, HIGHEST_BOW), elbow = false)
+      return StreetBend(start, along, length, across, min(bow, HIGHEST_BOW))
     }
 
     /** Below this a street is too short to read as bent. Metres. */
     private const val SHORTEST_BENT = 36.0
 
-    /** The longest street that may turn a right angle, and the share of those that do. */
-    private const val LONGEST_ELBOW = 52.0
-    private const val ELBOW_SHARE = 0.3
-
     /** Share of streets left straight: a town where everything curves is as uniform as one where nothing does. */
-    private const val STRAIGHT_SHARE = 0.3
+    private const val STRAIGHT_SHARE = 0.5
 
     /** How far a curve bows off the line, as shares of its length, and the most in metres. */
     private const val LEAST_BOW = 0.04
-    private const val MOST_BOW = 0.13
-    private const val HIGHEST_BOW = 14.0
+    private const val MOST_BOW = 0.1
+    private const val HIGHEST_BOW = 10.0
 
     private const val CURVE_PIECES = 6
 

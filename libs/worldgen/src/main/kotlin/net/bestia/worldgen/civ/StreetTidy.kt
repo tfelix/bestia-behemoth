@@ -1,0 +1,117 @@
+package net.bestia.worldgen.civ
+
+import net.bestia.worldgen.vector.Polyline
+import net.bestia.worldgen.vector.Vec2d
+
+/**
+ * Takes out of a street graph the streets nobody would have built.
+ *
+ * Two kinds. A short street that ends blind: it leads nowhere and fronts a house or two. And the shorter of two
+ * streets that leave one junction at a narrow angle: they run side by side with a sliver between them, where one
+ * street would have served both sides. Neither can be prevented where streets are made, because both come from
+ * what happened to a street afterwards - a river or the town's edge cut it, or a merged corner pulled it round.
+ *
+ * A road is never removed. The region decided it, and it ends blind only because it leaves the town.
+ */
+internal object StreetTidy {
+
+  fun tidied(graph: StreetGraph, roads: List<Polyline>): StreetGraph {
+    val alive = BooleanArray(graph.edges.size) { true }
+    val onRoad = BooleanArray(graph.edges.size) { edge -> liesOnARoad(graph, edge, roads) }
+
+    // Removing a street can leave another blind or bring two together, so it is repeated until nothing changes.
+    repeat(MOST_PASSES) {
+      val removed = removeBlindStubs(graph, alive, onRoad) or removeSharpForks(graph, alive, onRoad)
+      if (!removed) return@repeat
+    }
+
+    return StreetGraph(graph.nodes, graph.edges.filterIndexed { index, _ -> alive[index] })
+  }
+
+  private fun removeBlindStubs(graph: StreetGraph, alive: BooleanArray, onRoad: BooleanArray): Boolean {
+    var removed = false
+    for (node in graph.nodes.indices) {
+      val leaving = graph.edgesAt(node).filter { alive[it] }
+      if (leaving.size != 1) continue
+
+      val street = streetFrom(graph, alive, node, leaving.single())
+      if (street.any { onRoad[it] } || lengthOf(graph, street) >= SHORTEST_BLIND_STREET) continue
+      street.forEach { alive[it] = false }
+      removed = true
+    }
+    return removed
+  }
+
+  private fun removeSharpForks(graph: StreetGraph, alive: BooleanArray, onRoad: BooleanArray): Boolean {
+    var removed = false
+    for (node in graph.nodes.indices) {
+      val leaving = graph.edgesAt(node).filter { alive[it] }
+      if (leaving.size < 3) continue
+
+      // One per junction and pass: taking a street out changes which of the rest are neighbours.
+      val fork = sharpestFork(graph, node, leaving) ?: continue
+      val streets = fork.toList().map { streetFrom(graph, alive, node, it) }
+      val spare = streets.filter { street -> street.none { onRoad[it] } }.minByOrNull { lengthOf(graph, it) } ?: continue
+      spare.forEach { alive[it] = false }
+      removed = true
+    }
+    return removed
+  }
+
+  /** The two streets leaving [node] at the narrowest angle, if that angle is under [SHARPEST_FORK_COS]. */
+  private fun sharpestFork(graph: StreetGraph, node: Int, leaving: List<Int>): Pair<Int, Int>? {
+    var best: Pair<Int, Int>? = null
+    var closest = SHARPEST_FORK_COS
+
+    for (i in leaving.indices) {
+      for (j in i + 1 until leaving.size) {
+        val along = headingOf(graph, node, leaving[i]) dot headingOf(graph, node, leaving[j])
+        if (along <= closest) continue
+        closest = along
+        best = leaving[i] to leaving[j]
+      }
+    }
+    return best
+  }
+
+  private fun headingOf(graph: StreetGraph, from: Int, edge: Int): Vec2d {
+    return (graph.nodes[graph.across(edge, from)] - graph.nodes[from]).normalized()
+  }
+
+  /** The edges of one street: from [node] along [first] to the next junction or blind end. */
+  private fun streetFrom(graph: StreetGraph, alive: BooleanArray, node: Int, first: Int): List<Int> {
+    val street = ArrayList<Int>()
+    var at = node
+    var edge = first
+
+    while (street.size <= graph.edges.size) {
+      street.add(edge)
+      at = graph.across(edge, at)
+      val onward = graph.edgesAt(at).filter { alive[it] && it != edge }
+      if (onward.size != 1) break
+      edge = onward.single()
+    }
+    return street
+  }
+
+  private fun lengthOf(graph: StreetGraph, street: List<Int>): Double {
+    return street.sumOf { graph.lengthOf(it) }
+  }
+
+  private fun liesOnARoad(graph: StreetGraph, edge: Int, roads: List<Polyline>): Boolean {
+    val a = graph.nodes[graph.edges[edge].a]
+    val b = graph.nodes[graph.edges[edge].b]
+    return roads.any { it.project(a).distance < ON_ROAD && it.project(b).distance < ON_ROAD }
+  }
+
+  /** A blind street shorter than this is removed. Metres: under it, it fronts fewer plots than its junction costs. */
+  private const val SHORTEST_BLIND_STREET = 70.0
+
+  /** Cosine of the narrowest angle two streets may leave one junction at: 35 degrees. */
+  private const val SHARPEST_FORK_COS = 0.82
+
+  /** The same reach `StreetTraffic.onTheRoads` uses to know a road's own street. */
+  private const val ON_ROAD = 1.5
+
+  private const val MOST_PASSES = 12
+}
