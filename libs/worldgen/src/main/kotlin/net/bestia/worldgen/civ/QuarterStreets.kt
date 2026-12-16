@@ -16,8 +16,15 @@ import kotlin.math.abs
  */
 internal class QuarterStreets private constructor(
   val segments: List<StreetSegment>,
-  private val roadEdges: Map<Long, Double>
+  private val roadEdges: Map<Long, Double>,
+  private val bends: Map<Long, StreetBend>
 ) {
+
+  /** The bend of the street along one patch edge, or null where it runs straight or is a road. */
+  fun bendAlong(patch: Int, edge: Int): StreetBend? {
+    return bends[keyOf(patch, edge)]
+  }
+
 
   /**
    * How far the road strays from the patch edge that stands in for it, or null where the edge is no road.
@@ -35,10 +42,14 @@ internal class QuarterStreets private constructor(
       patches: List<TownPatch>,
       frame: TownFrame,
       segmentLength: Double,
+      /** The patch kept open as the square, or -1. Its sides stay straight: its shape was chosen. */
+      square: Int,
+      roll: (Long, Long) -> Double,
       rankOf: (patch: Int, edge: Int) -> Int
     ): QuarterStreets {
       val segments = ArrayList<StreetSegment>()
       val roadEdges = HashMap<Long, Double>()
+      val bends = HashMap<Long, StreetBend>()
       val junctions = frame.roads.map { ArrayList<Double>() }
 
       for ((index, patch) in patches.withIndex()) {
@@ -61,8 +72,19 @@ internal class QuarterStreets private constructor(
 
           onA?.let { junctions[it.road].add(it.s) }
           onB?.let { junctions[it.road].add(it.s) }
-          trimmed(frame, onA?.point ?: a, onB?.point ?: b)?.let {
-            segments.add(StreetSegment(it.first, it.second, rankOf(index, edge)))
+
+          val onSquare = index == square || patch.edgeNeighbour[edge] == square
+          val bend = if (onSquare) null else StreetBend.of(a, b, roll)
+          bend?.let { bends[keyOf(index, edge)] = it }
+
+          // The ends stay where the junction is, on the road's line if it is one; only the middle bends.
+          val line = (bend?.line(a) ?: listOf(a, b)).toMutableList()
+          line[0] = onA?.point ?: a
+          line[line.size - 1] = onB?.point ?: b
+          for (i in 1 until line.size) {
+            trimmed(frame, line[i - 1], line[i])?.let {
+              segments.add(StreetSegment(it.first, it.second, rankOf(index, edge)))
+            }
           }
         }
       }
@@ -72,7 +94,7 @@ internal class QuarterStreets private constructor(
         segments.addAll(roadStreets(frame, index, junctions, segmentLength))
       }
 
-      return QuarterStreets(segments, roadEdges)
+      return QuarterStreets(segments, roadEdges, bends)
     }
 
     private class OnRoad(val road: Int, val s: Double, val point: Vec2d)

@@ -344,7 +344,7 @@ class TownStage(
   // 17: a wall closes across the seam of its circuit, and the towers there stand apart.
   // 18: no building stands across a town wall or in the citadel's keep - see `WorldGround.WallLine` and `keepOf`.
   // 19: a building is a prefab turned to the nearest world axis and set on whole metres - see `BuildingPrefabs`.
-  override val version = 25
+  override val version = 26
 
   override val paramsVersion get() = GenRng.hash(params.digest().value, Culture.catalogueDigest(), SettlementTier.catalogueDigest())
   /**
@@ -523,7 +523,7 @@ class TownStage(
     val quarterStreets = if (patches.isEmpty()) {
       null
     } else {
-      QuarterStreets.of(patches, frame, params.streets.segmentLength) { patch, edge ->
+      QuarterStreets.of(patches, frame, params.streets.segmentLength, squareOf(patches, frame), roll) { patch, edge ->
         rankOfEdge(patches[patch], quarters, patch, edge)
       }
     }
@@ -548,7 +548,7 @@ class TownStage(
     val coreIndex = LotIndex((params.lotFrontage + params.lotDepth) * MAX_BLOCK_PLOT * 2.0)
     val coreLots = ArrayList<Lot>()
     // The square is the patch that kept the town's centre as its site. It is the market place, so it stays open.
-    val square = patches.indexOfFirst { it.site.distanceTo(frame.centre) < 1e-6 }
+    val square = squareOf(patches, frame)
     for ((index, patch) in patches.withIndex()) {
       if (index == square) continue
       coreLots.addAll(
@@ -561,12 +561,13 @@ class TownStage(
           setbackFor = { edge ->
             // Along a road the patch edge only stands in for the road's line, so the block clears the gap too.
             quarterStreets?.roadSagAlong(index, edge)?.let { params.setbackFor(0) + it }
-              ?: params.setbackFor(builtRankOf(graph, patch, quarters, index, edge))
+              ?: params.setbackFor(builtRankOf(graph, patch, quarters, index, edge, quarterStreets?.bendAlong(index, edge)))
           },
           rankFor = { edge ->
-            if (quarterStreets?.roadSagAlong(index, edge) != null) 0 else builtRankOf(graph, patch, quarters, index, edge)
+            if (quarterStreets?.roadSagAlong(index, edge) != null) 0 else builtRankOf(graph, patch, quarters, index, edge, quarterStreets?.bendAlong(index, edge))
           },
           distanceAt = { distance.at(it) },
+          bendFor = { edge -> quarterStreets?.bendAlong(index, edge) },
           // The plot that holds the smallest building the world allows. Divided by the fill because a building
           // leaves a yard inside its own plot, and halved because a plot is stated as half-extents.
           minHalfFrontage = params.minBuildingWidth * 0.5 / Building.FOOTPRINT_FILL,
@@ -820,6 +821,11 @@ class TownStage(
     return min(radius, usableRadiusFor(tier))
   }
 
+  /** The patch that kept the town's centre as its site: the market square. -1 where the town has none. */
+  private fun squareOf(patches: List<TownPatch>, frame: TownFrame): Int {
+    return patches.indexOfFirst { it.site.distanceTo(frame.centre) < 1e-6 }
+  }
+
   /**
    * Half the width of a town's market square, from the people who use it.
    *
@@ -892,11 +898,15 @@ class TownStage(
     patch: TownPatch,
     quarters: List<DistrictKind>,
     index: Int,
-    edge: Int
+    edge: Int,
+    bend: StreetBend?
   ): Int {
     val polygon = patch.polygon
-    return graph.rankAlong(polygon[edge], polygon[(edge + 1) % polygon.size])
-      ?: rankOfEdge(patch, quarters, index, edge)
+    val from = polygon[edge]
+    // Piece by piece along the street as drawn: a bent street lies on no one line the graph could be asked for.
+    val line = bend?.line(from) ?: listOf(from, polygon[(edge + 1) % polygon.size])
+    val widest = (1 until line.size).mapNotNull { graph.rankAlong(line[it - 1], line[it]) }.minOrNull()
+    return widest ?: rankOfEdge(patch, quarters, index, edge)
   }
 
   private fun rankOfEdge(
