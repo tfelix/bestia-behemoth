@@ -263,13 +263,32 @@ internal object TownPatches {
     // chooses. Derived from the town's own keyed roll so the stream is still a pure function of the settlement.
     val rng = GenRng((roll(0L, SITE_SALT) * (1L shl 52)).toLong())
 
-    return PoissonDisk.sample(bounds, spacing, rng)
+    // Sampled finer than a patch and then thinned, because one spacing gives one size of patch and a town of
+    // equal blocks reads as a honeycomb. Each candidate asks for its own room: little near the market, where
+    // ground was dear and cut small, more at the edge, and a rolled share either way so neighbours differ too.
+    val candidates = PoissonDisk.sample(bounds, spacing * FINE_SAMPLING, rng)
       // Against the core's own outline, so an elongated town gets elongated quarters. A ray test rather than
       // `ConvexPolygons.contains`, because the core is a scaled copy of a warped ring and need not be convex.
       .filter { insideRing(core, it) && frame.buildable(it) }
       // Sorted so the patch order - and therefore every id, quarter and district derived from it - is a function
       // of geometry rather than of the sampler's internal visit order.
       .sortedWith(compareBy({ it.x }, { it.y }))
+
+    val kept = ArrayList<Vec2d>()
+    val rooms = ArrayList<Double>()
+    // Taken in a rolled order: taken in sorted order the thinning would sweep across the town from one side.
+    for (index in candidates.indices.sortedBy { roll(it.toLong(), ORDER_SALT) }) {
+      val at = candidates[index]
+      val outward = (at.distanceTo(frame.centre) / reach).coerceIn(0.0, 1.0)
+      val room = spacing * (CENTRE_ROOM + (EDGE_ROOM - CENTRE_ROOM) * outward) *
+        (1.0 + (roll(index.toLong(), ROOM_SALT) - 0.5) * ROOM_SPREAD)
+      val crowded = kept.indices.any { kept[it].distanceTo(at) < max(room, rooms[it]) }
+      if (crowded) continue
+      kept.add(at)
+      rooms.add(room)
+    }
+
+    return kept.sortedWith(compareBy({ it.x }, { it.y }))
   }
 
   /**
@@ -476,7 +495,21 @@ internal object TownPatches {
   /** Below this a cell is a sliver between two neighbours rather than a block. Square metres. */
   private const val MIN_PATCH_AREA = 400.0
 
-  private const val RELAXATIONS = 3
+  /**
+   * One pass, not the three that make every cell a near-regular hexagon. One is enough to take the slivers out
+   * and leaves the cells their different sizes and the streets their different angles.
+   */
+  private const val RELAXATIONS = 1
+
+  /** The candidate spacing, as a share of the patch spacing: fine enough that thinning has something to choose. */
+  private const val FINE_SAMPLING = 0.45
+
+  /** Room a site asks for at the market and at the town's edge, as shares of the patch spacing. */
+  private const val CENTRE_ROOM = 0.7
+  private const val EDGE_ROOM = 1.3
+
+  /** How far a site's room may differ from its neighbours', as a share of it: 0.8 is from 0.6 to 1.4 times. */
+  private const val ROOM_SPREAD = 0.8
 
   /** Radius of the guard ring, as a share of the core's. Far enough not to cut into the outer real cells. */
   private const val GUARD_RING = 1.28
@@ -497,4 +530,6 @@ internal object TownPatches {
   private const val ADJACENCY_TOLERANCE = 0.1
 
   private const val SITE_SALT = 0x61L
+  private const val ORDER_SALT = 0x62L
+  private const val ROOM_SALT = 0x63L
 }
