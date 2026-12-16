@@ -35,6 +35,15 @@ class RemoteWatchers(
     return nodeByAccount[accountId]
   }
 
+  /**
+   * [accountId] came to play on this node. It keeps the chunks it held here, as a player of this node, and what
+   * its old node still says about them is not for this node any more.
+   */
+  fun playsHereNow(accountId: Long) {
+    nodeByAccount.remove(accountId)
+    idleSince.remove(accountId)
+  }
+
   fun apply(fromNode: Int, watch: ChunkWatch) {
     forgetTheIdle()
     if (watch.holds) hold(fromNode, watch) else letGo(watch)
