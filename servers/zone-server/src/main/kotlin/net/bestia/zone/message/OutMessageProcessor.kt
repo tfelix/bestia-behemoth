@@ -10,6 +10,7 @@ class OutMessageProcessor(
   private val recipients: Recipients,
   private val outMessageHandler: OutMessageHandler,
   private val outbox: TickOutbox,
+  private val aboutGhosts: EventsAboutGhosts? = null,
 ) {
 
   /**
@@ -17,6 +18,12 @@ class OutMessageProcessor(
    * goes to. Tick thread only: the audience is read from the world.
    */
   fun sendToObserversOf(world: World, entityId: EntityId, msg: SMSG) {
+    val ownerNodeId = world.ghostOwnerOf(entityId)
+    if (ownerNodeId != null) {
+      aboutGhosts?.tellOwner(ownerNodeId, entityId, msg)
+      return
+    }
+
     val audience = recipients.observersOf(world, entityId).toList()
 
     audience.forEach { accountId -> sendToPlayer(accountId, msg) }
