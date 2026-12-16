@@ -61,15 +61,33 @@ class ChunkEntityVisibility(
 
     // Only the accounts whose answer changed. Crossing between two chunks the same account holds - most
     // crossings, the view being eleven chunks across - is nobody's news.
-    val before = move.from?.let { subscriptions.subscribersOf(it) } ?: emptySet()
+    val before = seenAcrossBorder.remove(entityId) ?: move.from?.let { subscriptions.subscribersOf(it) } ?: emptySet()
+    if (subscriptions.isForeign(move.to)) {
+      // Nobody here holds that chunk, and nobody is told the entity left: see [seenAcrossBorder].
+      if (before.isNotEmpty()) seenAcrossBorder[entityId] = before
+      return
+    }
     val after = subscriptions.subscribersOf(move.to)
 
     after.filterNot { it in before }.forEach { appear(it, entityId) }
     before.filterNot { it in after }.forEach { vanish(it, entityId) }
   }
 
+  /**
+   * Entities of this node that stand on another node's ground, each with the accounts that saw it step there.
+   * These keep seeing it until that node has taken it over and shows it itself, so no client sees it vanish at
+   * the border.
+   */
+  private val seenAcrossBorder = HashMap<EntityId, Set<AccountId>>()
+
+  /** The accounts that still see [entityId] from this node although it stands on another node's ground. */
+  fun seenAcrossBorder(entityId: EntityId): Set<AccountId> {
+    return seenAcrossBorder[entityId] ?: emptySet()
+  }
+
   override fun forgot(entityId: EntityId) {
     concealed.remove(entityId)
+    seenAcrossBorder.remove(entityId)
     val from = chunkOfEntity.remove(entityId) ?: return
     detach(entityId, from)
 
@@ -81,7 +99,7 @@ class ChunkEntityVisibility(
 
   override fun observersOf(entityId: EntityId): Set<AccountId> {
     val chunk = chunkOfEntity[entityId] ?: return emptySet()
-    val seeing = subscriptions.subscribersOf(chunk)
+    val seeing = seenAcrossBorder[entityId] ?: subscriptions.subscribersOf(chunk)
     val allowed = concealed[entityId] ?: return seeing
 
     return seeing.filterTo(HashSet()) { it in allowed }
@@ -114,7 +132,7 @@ class ChunkEntityVisibility(
   }
 
   private fun holdersOf(entityId: EntityId): Set<AccountId> {
-    return chunkOfEntity[entityId]?.let { subscriptions.subscribersOf(it) } ?: emptySet()
+    return seenAcrossBorder[entityId] ?: chunkOfEntity[entityId]?.let { subscriptions.subscribersOf(it) } ?: emptySet()
   }
 
   override fun reannounce(accountId: AccountId) {
