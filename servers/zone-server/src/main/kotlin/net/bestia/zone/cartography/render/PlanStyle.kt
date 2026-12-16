@@ -102,9 +102,21 @@ class PlanStyle(
       if (!MapVisibility.draws(feature.kind, view.metresPerPixel)) continue
 
       val kind = kindOf(feature) ?: continue
-      g.color = WaterInk.rgba(palette.districtTone(kind), DISTRICT_ALPHA)
+      g.color = if (isOpenSquare(feature, kind)) {
+        WaterInk.rgba(palette.street, 1.0)
+      } else {
+        WaterInk.rgba(palette.districtTone(kind), DISTRICT_ALPHA)
+      }
       g.fill(ringPath(view, feature))
     }
+  }
+
+  /** A market quarter nobody lives on is the market place itself: paved like the streets that run into it. */
+  private fun isOpenSquare(district: AreaFeature, kind: DistrictKind): Boolean {
+    if (kind != DistrictKind.MARKET) return false
+    val table = district.perimeter ?: return false
+    val channel = table.channelNames.indexOf(DistrictChannels.BUILDINGS)
+    return channel >= 0 && table.valueAt(channel, 0) < 1.0
   }
 
   private fun streets(g: Graphics2D, view: Viewport, features: List<VectorFeature>) {
@@ -208,7 +220,7 @@ class PlanStyle(
   companion object {
 
     /** Bumped whenever any pass changes what it draws. Part of the tile cache key; see [AtlasStyle.VERSION]. */
-    const val VERSION = 7
+    const val VERSION = 8
 
     /**
      * Coarsest zoom the plan style is used at. Above this the atlas draws instead.
