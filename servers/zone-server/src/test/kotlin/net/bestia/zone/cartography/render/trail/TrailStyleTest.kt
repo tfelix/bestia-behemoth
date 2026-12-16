@@ -31,9 +31,18 @@ class TrailStyleTest {
     val rendered = TrailStyle().render(view, scene)
     println("trail map rendered in ${(System.nanoTime() - started) / 1_000_000} ms")
 
+    // The legend goes beside the map on a sheet of its own, so it hides nothing and the checks judge the map alone.
+    val sheet = BufferedImage(SIZE + LEGEND_COLUMN, SIZE, BufferedImage.TYPE_INT_RGB)
+    val g = sheet.createGraphics()
+    g.color = Color.WHITE
+    g.fillRect(0, 0, sheet.width, sheet.height)
+    g.drawImage(rendered, 0, 0, null)
+    TrailLegend.draw(g, sheet.width - 12.0, 12.0)
+    g.dispose()
+
     val out = File("build/trail-map/sample.png")
     out.parentFile.mkdirs()
-    ImageIO.write(rendered, "png", out)
+    ImageIO.write(sheet, "png", out)
     println("trail map written to ${out.absolutePath}")
     rendered
   }
@@ -74,6 +83,15 @@ class TrailStyleTest {
     val smallest = smallestPatch(fields.forest)
     val minPixels = 250_000.0 / (METRES_PER_PIXEL * METRES_PER_PIXEL)
     assertTrue(smallest >= minPixels * 0.9, "a forest speck of $smallest px survived")
+  }
+
+  @Test
+  fun `land cover stops at the coast`() {
+    val spilled = (0 until SIZE * SIZE).count {
+      fields.isSea(it) && (fields.forest[it] >= 0.5f || fields.swamp[it] >= 0.5f || fields.sand[it] >= 0.5f)
+    }
+    assertTrue(spilled == 0, "$spilled sea pixels carry forest, swamp or sand")
+    assertTrue((0 until SIZE * SIZE).count { fields.isSand(it) } > 500, "the sample has no beach to see")
   }
 
   @Test
@@ -192,5 +210,6 @@ class TrailStyleTest {
   private companion object {
     const val SIZE = 1000
     const val METRES_PER_PIXEL = 20.0
+    const val LEGEND_COLUMN = 224
   }
 }

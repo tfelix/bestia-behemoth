@@ -21,6 +21,9 @@ class TrailScene(
 
   /** 0..1; above one half the ground lies under snow or ice all year. */
   val snow: (x: Double, y: Double) -> Double,
+
+  /** 0..1; above one half the ground is bare sand: a beach or a desert. */
+  val sand: (x: Double, y: Double) -> Double = { _, _ -> 0.0 },
   val lakes: List<Lake> = emptyList(),
   val rivers: List<River> = emptyList(),
   val ways: List<Way> = emptyList(),

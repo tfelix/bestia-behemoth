@@ -28,6 +28,9 @@ internal object TrailPalette {
   const val SNOW_SHADOW = 0x9fb4cc
   const val FOREST = 0xb6d49a
   const val SWAMP = 0xd2e6d6
+
+  /** Muted like [FOREST], so a beach reads as cover rather than as a highlighted zone. */
+  const val SAND = 0xf1e3a6
   const val SEA = 0xb4dbf0
   const val SEA_DEEP = 0x8fc5e6
   const val LAKE = 0xa3d2ef
