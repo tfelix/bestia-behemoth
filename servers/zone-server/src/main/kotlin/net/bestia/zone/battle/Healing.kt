@@ -19,6 +19,12 @@ object Healing {
     val health = world.get(targetId, Health::class) ?: return 0
     val received = receivedAmount(world, targetId, amount)
 
+    if (world.isGhost(targetId)) {
+      // Its own node heals it, see `OwedHeal`. The copy tells what the heal will about restore.
+      world.oweToOwner(targetId, HealDue(amount))
+      return received.coerceAtMost(health.max - health.current)
+    }
+
     val before = health.current
     // CurMax.current clamps to [0, max] itself.
     health.current += received

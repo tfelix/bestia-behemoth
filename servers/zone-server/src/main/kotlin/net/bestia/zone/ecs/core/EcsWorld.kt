@@ -305,6 +305,23 @@ class EcsWorld(
     if (ghosts.size == 0) null else ghosts.get(id)?.ownerNodeId
   }
 
+  /** Written by systems of one wave at the same time, hence concurrent. */
+  private val owed = java.util.concurrent.ConcurrentLinkedQueue<Owed<Any>>()
+
+  override fun oweToOwner(ghostId: EntityId, due: Any) {
+    val ownerNodeId = ghostOwnerOf(ghostId) ?: return
+
+    owed.add(Owed(ghostId, ownerNodeId, due))
+  }
+
+  @Suppress("UNCHECKED_CAST")
+  override fun <T : Any> takeOwed(type: KClass<T>): List<Owed<T>> = owner.requireOwned {
+    val taken = owed.filter { type.isInstance(it.due) }
+    owed.removeAll(taken.toSet())
+
+    taken as List<Owed<T>>
+  }
+
   private fun isGhostNow(id: EntityId): Boolean {
     return ghosts.size > 0 && ghosts.has(id)
   }
