@@ -1,0 +1,76 @@
+# Keeps the skill icons and Master skills of the docs' Attack Database in step with the game. When one of the inputs
+# changes on main, this runs `./gradlew exportAttackDocs` and opens (or updates) one draft PR in bestia-docs. Merging
+# it is still a human call.
+#
+# Needs the repository secret DOCS_REPO_TOKEN, see docs-crafting-chains.yml.
+name: Docs attack database
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - servers/zone-server/src/main/resources/skills.yml
+      - servers/zone-server/src/main/resources/master_skill_tree.yml
+      - clients/godot/src/Game/Attack/DB/**
+      - clients/godot/src/Localization/skills.csv
+      - buildSrc/src/main/kotlin/AttackDocsTask.kt
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One run at a time: they all push the same docs branch.
+concurrency:
+  group: docs-attack-database
+  cancel-in-progress: false
+
+env:
+  DOCS_BRANCH: docs/attack-database-sync
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v5
+      - uses: actions/checkout@v5
+        with:
+          repository: tfelix/bestia-docs
+          ref: main
+          path: docs
+          token: ${{ secrets.DOCS_REPO_TOKEN }}
+
+      - name: Export into the docs checkout
+        run: ./gradlew :zone-server:exportAttackDocs -PdocsRepo="$GITHUB_WORKSPACE/docs"
+
+      - name: Push a branch and open the PR when something changed
+        working-directory: docs
+        env:
+          GH_TOKEN: ${{ secrets.DOCS_REPO_TOKEN }}
+        run: |
+          # Staged first, so that a new icon counts as a change.
+          git add --all data/master_skills.yaml static/attacks/game
+          if git diff --cached --quiet; then
+            echo "The Attack Database is up to date."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C "$DOCS_BRANCH"
+          git commit -m "docs: Export the skill icons and Master skills from the game
+
+          Output of ./gradlew exportAttackDocs at bestia-behemoth ${GITHUB_SHA::9}."
+          git push --force origin "$DOCS_BRANCH"
+
+          # A push updates an open PR by itself. Open one only when none is open.
+          if [ -z "$(gh pr list --head "$DOCS_BRANCH" --state open --json number --jq '.[].number')" ]; then
+            gh pr create --draft --base main --head "$DOCS_BRANCH" \
+              --title "docs: Export the skill icons and Master skills from the game" \
+              --body "Unedited output of \`./gradlew exportAttackDocs\`, opened by the Docs attack database workflow in bestia-behemoth. The skill data or an icon changed on main."
+          fi

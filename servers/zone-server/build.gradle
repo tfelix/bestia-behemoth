@@ -188,6 +188,25 @@ tasks.register('craftGraph', CraftGraphTask) {
 }
 
 /**
+ * Exports the skill icons and the Master skills for the docs' Attack Database. Writes to build/attackDocs by default;
+ * pass -PdocsRepo=<bestia-docs checkout> to write into the docs. See buildSrc/src/main/kotlin/AttackDocsTask.kt.
+ */
+tasks.register('exportAttackDocs', AttackDocsTask) {
+    group = 'documentation'
+    description = 'Exports the skill icons and Master skills that the docs Attack Database shows.'
+    skillsYml = layout.projectDirectory.file('src/main/resources/skills.yml')
+    masterSkillTreeYml = layout.projectDirectory.file('src/main/resources/master_skill_tree.yml')
+    clientDir = rootProject.layout.projectDirectory.dir('clients/godot/src')
+    clientDbDir = rootProject.layout.projectDirectory.dir('clients/godot/src/Game/Attack/DB')
+    skillsCsv = rootProject.layout.projectDirectory.file('clients/godot/src/Localization/skills.csv')
+    def docsRepo = providers.gradleProperty('docsRepo')
+        .map { layout.projectDirectory.dir(it) }
+        .orElse(layout.buildDirectory.dir('attackDocs'))
+    masterSkillsData = docsRepo.map { it.file('data/master_skills.yaml') }
+    iconDir = docsRepo.map { it.dir('static/attacks/game') }
+}
+
+/**
  * Writes gear_recipes.yml: one recipe for every piece of the equipment catalogue, from the rules in
  * `GearRecipeGenerator`. Never edit the output by hand; change the rules and run this again.
  * `GearRecipesTest` fails when the file and the rules disagree. Runs on the test classpath because it reuses the
