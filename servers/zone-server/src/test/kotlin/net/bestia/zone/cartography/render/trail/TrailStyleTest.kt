@@ -101,7 +101,9 @@ class TrailStyleTest {
   fun `ways cross rivers on bridges`() {
     val crossings = BridgeInk.crossings(view, scene, fields)
     val kinds = crossings.map { it.kind }.toSet()
-    assertTrue(WayKind.MAJOR_ROAD in kinds && WayKind.TRAIL in kinds, "expected road and trail bridges, found $kinds")
+    assertTrue(WayKind.MAJOR_ROAD in kinds, "expected a road bridge, found $kinds")
+    // The Erlenbach is a brook at this scale: footpaths ford it.
+    assertTrue(WayKind.TRAIL !in kinds, "expected footpaths to ford the brook, found $kinds")
 
     // Each bridge shows dark parapets on both sides of the way, where the river would otherwise be blue.
     for (c in crossings) {

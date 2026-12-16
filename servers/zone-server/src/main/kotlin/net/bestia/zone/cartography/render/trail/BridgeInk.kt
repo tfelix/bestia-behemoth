@@ -39,6 +39,12 @@ internal object BridgeInk {
   /** Below this angle a way runs along the bank rather than over the water, and gets no bridge. */
   private const val MIN_CROSSING_DEGREES = 20.0
 
+  /**
+   * A track or footpath fords a brook narrower than this. Its bridge would be shorter than its own flared
+   * parapets and read as a star, and hiking maps leave such crossings unmarked too.
+   */
+  private const val FORD_PIXELS = 2.5
+
   class Crossing(val x: Double, val y: Double, val heading: Double, val riverPixels: Double, val kind: WayKind)
 
   fun draw(g: Graphics2D, view: Viewport, scene: TrailScene, fields: TrailFields) {
@@ -64,7 +70,10 @@ internal object BridgeInk {
             val flow = Math.atan2(course[k + 1].y - course[k].y, course[k + 1].x - course[k].x)
             if (crossingDegrees(heading, flow) < MIN_CROSSING_DEGREES) continue
 
-            bridged.add(Crossing(hit.x, hit.y, heading, WaterwayInk.widthPixels(view, river, k), way.kind))
+            val riverPixels = WaterwayInk.widthPixels(view, river, k)
+            if (riverPixels < FORD_PIXELS && way.kind.weight() <= WayKind.MINOR_ROAD.weight()) continue
+
+            bridged.add(Crossing(hit.x, hit.y, heading, riverPixels, way.kind))
           }
         }
         found.addAll(bridged)

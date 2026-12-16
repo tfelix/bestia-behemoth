@@ -426,6 +426,18 @@ tasks.register('mapServe', JavaExec) {
 }
 
 /**
+ * One window of the world in the hiking map style, legend beside it: `./gradlew :zone-server:trailRender -Pgenesis`.
+ *
+ * A spike next to `mapRender`. Without `-Px`/`-Py` the tool centres on the town with the most streets and relief
+ * around it; `-Pmpp` is metres per pixel (default 20) and `-Psize` the square's edge in pixels (default 1000).
+ */
+tasks.register('trailRender', JavaExec) {
+    description = 'Renders a window of the world as a hiking map to a PNG'
+    mainClass = 'net.bestia.zone.cartography.tools.TrailRenderMain'
+    cartographyTool(it, [x: '--x', y: '--y', mpp: '--mpp', size: '--size', out: '--out'], [:])
+}
+
+/**
  * Renders one level twice and diffs it: `./gradlew :zone-server:mapAtlas -Pgenesis -Plevel=6`.
  *
  * Assembled from tiles, and again as a single frame. The two must be identical; where they are not, the

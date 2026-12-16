@@ -29,12 +29,27 @@ class TrailScene(
   val ways: List<Way> = emptyList(),
   val settlements: List<Settlement> = emptyList(),
   val pois: List<Poi> = emptyList(),
+
+  /** Real house footprints. Null makes the style set houses along the streets itself, for a scene drawn by hand. */
+  val houses: List<House>? = null,
 ) {
+
+  /** A house footprint: its long axis points along [bearing], a unit vector. */
+  class House(val center: Vec2d, val bearing: Vec2d, val lengthMetres: Double, val widthMetres: Double)
 
   class Lake(val name: String?, val outline: List<Vec2d>)
 
-  /** A river from source to mouth; it widens downstream. */
-  class River(val name: String?, val course: List<Vec2d>, val sourceWidthMetres: Double, val mouthWidthMetres: Double)
+  /** A river from source to mouth, with its width in metres at a fraction of the way along it. */
+  class River(val name: String?, val course: List<Vec2d>, val widthMetres: (along: Double) -> Double) {
+
+    companion object {
+
+      /** A river widening evenly from source to mouth, for a scene drawn by hand. */
+      fun tapering(name: String?, course: List<Vec2d>, sourceWidthMetres: Double, mouthWidthMetres: Double): River {
+        return River(name, course) { sourceWidthMetres + (mouthWidthMetres - sourceWidthMetres) * it }
+      }
+    }
+  }
 
   class Way(val kind: WayKind, val points: List<Vec2d>)
 
