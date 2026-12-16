@@ -37,6 +37,25 @@ internal object WayInk {
     cased(g, view, scene, WayKind.MAJOR_ROAD, MAJOR_CASING, MAJOR_FILL, TrailPalette.majorRoadFill)
   }
 
+  /** How wide a way of [kind] is inked, casing included. */
+  fun outerWidth(kind: WayKind): Float {
+    return when (kind) {
+      WayKind.MAJOR_ROAD -> MAJOR_CASING
+      WayKind.STREET -> STREET_CASING
+      WayKind.MINOR_ROAD -> MINOR_WIDTH
+      WayKind.TRAIL -> TRAIL_WIDTH
+    }
+  }
+
+  /** A way of [kind] along [path] without its dashes: a bridge deck is built, so it is drawn unbroken. */
+  fun deck(g: Graphics2D, kind: WayKind, path: Shape) {
+    when (kind) {
+      WayKind.TRAIL -> stroke(g, path, TrailPalette.trail, BasicStroke(TRAIL_WIDTH, BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND))
+      WayKind.MINOR_ROAD -> stroke(g, path, TrailPalette.minorRoad, BasicStroke(MINOR_WIDTH, BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND))
+      else -> sample(g, kind, path)
+    }
+  }
+
   /** One way of [kind] along [path], as the map draws it. For the legend. */
   fun sample(g: Graphics2D, kind: WayKind, path: Shape) {
     when (kind) {
