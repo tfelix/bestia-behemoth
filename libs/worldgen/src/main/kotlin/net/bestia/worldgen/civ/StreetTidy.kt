@@ -6,7 +6,8 @@ import net.bestia.worldgen.vector.Vec2d
 /**
  * Takes out of a street graph the streets nobody would have built.
  *
- * Two kinds. A short street that ends blind: it leads nowhere and fronts a house or two. And the shorter of two
+ * Three kinds. A handful of streets joined to nothing else: what a river or a slope left of a quarter, with no
+ * way to reach it. A short street that ends blind: it leads nowhere and fronts a house or two. And the shorter of two
  * streets that leave one junction at a narrow angle: they run side by side with a sliver between them, where one
  * street would have served both sides. Neither can be prevented where streets are made, because both come from
  * what happened to a street afterwards - a river or the town's edge cut it, or a merged corner pulled it round.
@@ -24,6 +25,7 @@ internal object StreetTidy {
       val removed = removeBlindStubs(graph, alive, onRoad) or removeSharpForks(graph, alive, onRoad)
       if (!removed) return@repeat
     }
+    removeIslands(graph, alive, onRoad)
 
     return StreetGraph(graph.nodes, graph.edges.filterIndexed { index, _ -> alive[index] })
   }
@@ -40,6 +42,32 @@ internal object StreetTidy {
       removed = true
     }
     return removed
+  }
+
+  /** Takes out every group of joined streets too short to be a part of town, unless a road runs through it. */
+  private fun removeIslands(graph: StreetGraph, alive: BooleanArray, onRoad: BooleanArray) {
+    val seen = BooleanArray(graph.nodes.size)
+
+    for (start in graph.nodes.indices) {
+      if (seen[start]) continue
+      seen[start] = true
+
+      val island = HashSet<Int>()
+      val open = ArrayDeque(listOf(start))
+      while (open.isNotEmpty()) {
+        val node = open.removeFirst()
+        for (edge in graph.edgesAt(node)) {
+          if (!alive[edge] || !island.add(edge)) continue
+          val other = graph.across(edge, node)
+          if (seen[other]) continue
+          seen[other] = true
+          open.add(other)
+        }
+      }
+
+      val stranded = island.none { onRoad[it] } && island.sumOf { graph.lengthOf(it) } < SMALLEST_ISLAND
+      if (stranded) island.forEach { alive[it] = false }
+    }
   }
 
   private fun removeSharpForks(graph: StreetGraph, alive: BooleanArray, onRoad: BooleanArray): Boolean {
@@ -106,6 +134,9 @@ internal object StreetTidy {
 
   /** A blind street shorter than this is removed. Metres: under it, it fronts fewer plots than its junction costs. */
   private const val SHORTEST_BLIND_STREET = 70.0
+
+  /** Metres of joined street below which a group cut off from the rest is not kept. About three blocks' worth. */
+  private const val SMALLEST_ISLAND = 500.0
 
   /** Cosine of the narrowest angle two streets may leave one junction at: 35 degrees. */
   private const val SHARPEST_FORK_COS = 0.82

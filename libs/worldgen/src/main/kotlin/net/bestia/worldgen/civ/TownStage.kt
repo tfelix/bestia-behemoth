@@ -344,7 +344,7 @@ class TownStage(
   // 17: a wall closes across the seam of its circuit, and the towers there stand apart.
   // 18: no building stands across a town wall or in the citadel's keep - see `WorldGround.WallLine` and `keepOf`.
   // 19: a building is a prefab turned to the nearest world axis and set on whole metres - see `BuildingPrefabs`.
-  override val version = 27
+  override val version = 28
 
   override val paramsVersion get() = GenRng.hash(params.digest().value, Culture.catalogueDigest(), SettlementTier.catalogueDigest())
   /**
@@ -569,6 +569,7 @@ class TownStage(
           },
           distanceAt = { distance.at(it) },
           bendFor = { edge -> quarterStreets?.bendAlong(index, edge) },
+          onSquare = { edge -> square >= 0 && patch.edgeNeighbour[edge] == square },
           // Asked of the graph, not of the patch: a street may have been dropped for water or tidied away.
           streetOn = { edge ->
             quarterStreets?.roadSagAlong(index, edge) != null ||

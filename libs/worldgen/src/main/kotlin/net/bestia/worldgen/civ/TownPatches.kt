@@ -205,36 +205,33 @@ internal object TownPatches {
   }
 
   /**
-   * The sites round the square, turned so that the roads leave between them.
+   * The sites round the square: a close pair astride each of four ways out of it.
    *
-   * A road that left *through* a ring site would cross that patch's middle. The count and the turn are whichever
-   * put the gaps between sites nearest the bearings the roads arrive on.
+   * A pair astride a way puts a patch edge on it, as everywhere along a road, and puts the square's side square
+   * across it - so a road enters the market place through the middle of a side and the buildings round it face
+   * it straight. Four ways whether or not four roads arrive: where none does, a street leaves instead.
    */
   private fun squareRing(frame: TownFrame, radius: Double): List<Vec2d> {
-    val bearings = frame.approaches.map { atan2(it.y, it.x) }
-    var count = RING_SIZES.first()
-    var turn = 0.0
-    var leastMiss = Double.MAX_VALUE
+    val arriving = frame.approaches.map { atan2(it.y, it.x) }
+    val first = arriving.firstOrNull() ?: 0.0
 
-    for (candidate in RING_SIZES) {
-      val step = 2.0 * PI / candidate
-      for (anchor in bearings.ifEmpty { listOf(0.0) }) {
-        val miss = bearings.sumOf { bearing ->
-          val off = ((bearing - anchor) % step + step) % step
-          min(off, step - off)
-        }
-        if (miss >= leastMiss - 1e-9) continue
-        leastMiss = miss
-        count = candidate
-        turn = anchor
-      }
+    val out = ArrayList<Vec2d>(8)
+    for (quarter in 0 until 4) {
+      val square = first + quarter * PI / 2.0
+      // The road's own bearing where one arrives near this side, so the side is square to the road it serves.
+      val bearing = arriving.minByOrNull { turnBetween(it, square) }?.takeIf { turnBetween(it, square) < RING_SNAP }
+        ?: square
+      val outward = Vec2d(cos(bearing), sin(bearing))
+      val aside = outward.perpendicular() * (radius * RING_PAIR_REACH)
+      out.add(frame.centre + outward * radius + aside)
+      out.add(frame.centre + outward * radius - aside)
     }
+    return out
+  }
 
-    val step = 2.0 * PI / count
-    return (0 until count).map { k ->
-      val angle = turn + step * (k + 0.5)
-      frame.centre + Vec2d(cos(angle), sin(angle)) * radius
-    }
+  private fun turnBetween(a: Double, b: Double): Double {
+    val turn = abs(a - b) % (2.0 * PI)
+    return min(turn, 2.0 * PI - turn)
   }
 
   /**
@@ -590,11 +587,11 @@ internal object TownPatches {
   /** Ground one patch is meant to cover, in square metres: a block a street's plots can ring. */
   const val PATCH_AREA = 8_000.0
 
-  /**
-   * Sites round a square, in order of preference. Four first, because four make the square a square; never more
-   * than six, because the patches of a tighter ring are thin wedges and the square reads as a roundabout.
-   */
-  private val RING_SIZES = listOf(4, 6, 5)
+  /** How far either side of its way a ring site stands, as a share of the ring's radius. */
+  private const val RING_PAIR_REACH = 0.14
+
+  /** Radians within which a road is taken to be the way out of one side of the square: 35 degrees. */
+  private const val RING_SNAP = 0.61
 
   /** How near a held site another may stand, as a share of the patch pitch. */
   private const val HELD_CLEARANCE = 0.5

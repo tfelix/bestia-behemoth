@@ -32,6 +32,8 @@ internal object BlockFrontage {
     bendFor: (edge: Int) -> StreetBend?,
     /** Whether a street was built along each edge. A plot needs one to face. */
     streetOn: (edge: Int) -> Boolean,
+    /** Whether an edge faces the market square. Its plots are the town's grandest and are laid first. */
+    onSquare: (edge: Int) -> Boolean,
     minHalfFrontage: Double,
     minHalfDepth: Double,
     placed: LotIndex,
@@ -45,7 +47,7 @@ internal object BlockFrontage {
     val out = ArrayList<Lot>()
 
     // The widest street first, so the plots at a corner face the street that matters more.
-    val streetEdges = polygon.indices.filter { streetOn(it) }.sortedBy { rankFor(it) }
+    val streetEdges = polygon.indices.filter { streetOn(it) }.sortedBy { if (onSquare(it)) -1 else rankFor(it) }
     for (edge in streetEdges) {
       val from = polygon[edge]
       val span = polygon[(edge + 1) % polygon.size] - from
@@ -54,9 +56,11 @@ internal object BlockFrontage {
 
       val along = span * (1.0 / length)
       val inwards = along.perpendicular().let { if ((it dot (patch.site - from)) < 0.0) -it else it }
-      val rank = rankFor(edge)
+      val grand = onSquare(edge)
+      // The square's own rank, whatever traffic made of that side: what stands on the market is the best address.
+      val rank = if (grand) 0 else rankFor(edge)
       val room = offGridRoom(along)
-      val halfDepth = (depthOf(grain) * 0.5).coerceAtLeast(minHalfDepth) * room
+      val halfDepth = (if (grand) GRAND_DEPTH * 0.5 else (depthOf(grain) * 0.5).coerceAtLeast(minHalfDepth)) * room
       val line = from + inwards * setbackFor(edge)
       val bend = bendFor(edge)
 
@@ -64,9 +68,13 @@ internal object BlockFrontage {
       var plot = 0L
       while (at < length) {
         val key = (salt * 31 + edge) * 1024 + plot++
-        val halfFrontage =
+        val halfFrontage = if (grand) {
+          GRAND_FRONTAGE * 0.5 * room
+        } else {
           (frontageOf(grain, roll(key, FRONTAGE_SALT)) * 0.5).coerceAtLeast(minHalfFrontage) * room
-        val back = setBack(grain, roll(key, BACK_SALT), roll(key, BACK_DEPTH_SALT))
+        }
+        // On the square everything stands on one line: a market place is walled by its fronts.
+        val back = if (grand) 0.0 else setBack(grain, roll(key, BACK_SALT), roll(key, BACK_DEPTH_SALT))
         val square = Lot(
           line + along * (at + halfFrontage) + inwards * (halfDepth + back),
           inwards, halfFrontage, halfDepth, rank, 0.0
@@ -84,7 +92,7 @@ internal object BlockFrontage {
 
         at += halfFrontage * 2.0 + gapOf(grain)
         // Rolled after the plot has taken its place, so an empty plot is a gap one house wide in the row.
-        if (roll(key, EMPTY_SALT) < grain.emptyProb) continue
+        if (!grand && roll(key, EMPTY_SALT) < grain.emptyProb) continue
         placed.add(lot)
         out.add(lot)
       }
@@ -190,6 +198,15 @@ internal object BlockFrontage {
 
   /** Share of plots standing well back, in a quarter of middling size chaos. */
   private const val WELL_BACK_SHARE = 0.22
+
+  /**
+   * A plot on the market square, in metres: room for the largest hall, temple or inn the town can build.
+   *
+   * Reserved by size and place rather than by function. `Zoning` hands the market hall, the temples and the
+   * halls to the most valuable plots first, and these are the most valuable plots.
+   */
+  private const val GRAND_FRONTAGE = 24.0
+  private const val GRAND_DEPTH = 22.0
 
   private const val MIN_GAP = 1.0
   private const val GAP_PER_ROOT = 0.1
