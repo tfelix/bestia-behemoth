@@ -63,7 +63,9 @@ object SampleTrailScene {
     ground.bake()
 
     val city = TrailScene.Settlement("Haldenport", Probes.city, SettlementKind.CITY, 1100.0)
-    val village = TrailScene.Settlement("Tannwil", Probes.village, SettlementKind.VILLAGE, 420.0)
+    // On the east bank, between the river and the valley road, so the village has one bridge rather than three.
+    val villageAlong = pointNearest(rhenna, Probes.village).toDouble() / (rhenna.size - 1)
+    val village = TrailScene.Settlement("Tannwil", offsetAlong(rhenna, villageAlong, villageAlong, 170.0).first(), SettlementKind.VILLAGE, 420.0)
     val hamlet = TrailScene.Settlement("Erlen", Probes.hamlet, SettlementKind.VILLAGE, 300.0)
 
     val ways = Ways(ground, rhenna, erlenbach)
@@ -80,7 +82,7 @@ object SampleTrailScene {
         TrailScene.River("Rhenna", rhenna, 4.0, 45.0),
         TrailScene.River("Erlenbach", erlenbach, 3.0, 12.0)
       ),
-      ways = ways.all(city),
+      ways = ways.all(city, village, villageAlong),
       settlements = listOf(city, village, hamlet),
       pois = listOf(
         TrailScene.Poi("Graustock", ground.summitNear(4200.0, 6800.0), PoiKind.PEAK),
@@ -343,27 +345,29 @@ object SampleTrailScene {
 
   private class Ways(val ground: Ground, val rhenna: List<Vec2d>, val erlenbach: List<Vec2d>) {
 
-    fun all(city: TrailScene.Settlement): List<TrailScene.Way> {
+    fun all(city: TrailScene.Settlement, village: TrailScene.Settlement, villageAlong: Double): List<TrailScene.Way> {
       val grid = CityGrid(city)
       val upValley = offsetAlong(rhenna, 0.12, 0.43, 200.0)
       val coastRoad = (-105..105).map { val x = it * 100.0; Vec2d(x, grid.straighten(x, coastRoadY(x))) }
       // Down the valley until the town, then in along the town's cross axis to the square on the coast road.
       val valleyRoad = offsetAlong(rhenna, 0.42, 0.97, 240.0)
         .takeWhile { hypot(it.x - city.center.x, it.y - city.center.y) > city.radiusMetres * 1.25 }
-        .plus(listOf(grid.at(0.0, city.radiusMetres * 0.9), grid.at(0.0, 0.0)))
+        // On the first cross street east of the river, so the road meets the square without running along the bank.
+        .plus(listOf(grid.at(STREET_SPACING, city.radiusMetres * 0.9), grid.at(STREET_SPACING, 0.0)))
 
       return buildList {
         add(TrailScene.Way(WayKind.MAJOR_ROAD, coastRoad))
         add(TrailScene.Way(WayKind.MAJOR_ROAD, valleyRoad))
         addAll(streets(city))
-        add(TrailScene.Way(WayKind.STREET, smooth(listOf(Probes.village + Vec2d(-380.0, 120.0), Probes.village + Vec2d(-80.0, 60.0), Probes.village + Vec2d(260.0, -220.0)), 2)))
-        add(TrailScene.Way(WayKind.STREET, smooth(listOf(Probes.village + Vec2d(-60.0, 360.0), Probes.village + Vec2d(-20.0, 40.0), Probes.village + Vec2d(-140.0, -330.0)), 2)))
+        val erlenTrack = offsetAlong(erlenbach, 0.2, 0.98, -160.0)
+        add(TrailScene.Way(WayKind.STREET, offsetAlong(rhenna, villageAlong - 0.015, villageAlong + 0.015, 170.0)))
+        add(TrailScene.Way(WayKind.STREET, listOf(erlenTrack.last(), village.center)))
         add(TrailScene.Way(WayKind.STREET, smooth(listOf(Probes.hamlet + Vec2d(-250.0, -80.0), Probes.hamlet + Vec2d(240.0, 90.0)), 2)))
 
-        add(TrailScene.Way(WayKind.MINOR_ROAD, offsetAlong(erlenbach, 0.2, 0.98, -160.0)))
+        add(TrailScene.Way(WayKind.MINOR_ROAD, erlenTrack))
         add(TrailScene.Way(WayKind.MINOR_ROAD, upValley))
         add(TrailScene.Way(WayKind.MINOR_ROAD, smooth(listOf(Probes.city + Vec2d(-500.0, 500.0), Vec2d(-3100.0, -3000.0), Vec2d(-5600.0, -3900.0), Vec2d(-10_500.0, -4300.0)))))
-        add(TrailScene.Way(WayKind.MINOR_ROAD, smooth(listOf(Probes.village, Vec2d(1600.0, 650.0), Vec2d(2300.0, 350.0)))))
+        add(TrailScene.Way(WayKind.MINOR_ROAD, smooth(listOf(village.center, Vec2d(1600.0, 650.0), Vec2d(2300.0, 350.0)))))
 
         val trailhead = upValley.first()
         add(TrailScene.Way(WayKind.TRAIL, switchbacks(trailhead, HUT, 7, 260.0)))
@@ -409,7 +413,13 @@ object SampleTrailScene {
           if (current.size > 1) streets.add(TrailScene.Way(WayKind.STREET, current))
         }
       }
-      return streets
+      // The river takes one line of the grid through the town; a street there would run in the water.
+      return streets.filterNot { runsAlongTheRiver(it.points) }
+    }
+
+    private fun runsAlongTheRiver(points: List<Vec2d>): Boolean {
+      val onTheBank = points.count { nearestOnPolyline(rhenna, it.x, it.y)[0] < 90.0 }
+      return onTheBank > points.size * 0.3
     }
   }
 
@@ -484,7 +494,8 @@ object SampleTrailScene {
       val a = line[(k - 1).coerceAtLeast(0)]
       val b = line[(k + 1).coerceAtMost(line.size - 1)]
       val length = hypot(b.x - a.x, b.y - a.y)
-      val fade = smooth(0.0, 0.08, k.toDouble() / line.size) * smooth(0.0, 0.08, 1.0 - k.toDouble() / line.size)
+      // Held longer at the mouth, so the river keeps the course the town's streets were laid around.
+      val fade = smooth(0.0, 0.08, k.toDouble() / line.size) * smooth(0.0, 0.18, 1.0 - k.toDouble() / line.size)
       val swing = amplitude * fade * Noise.fbm(seed, travelled / 900.0, 0.5, 3)
       Vec2d(p.x - (b.y - a.y) / length * swing, p.y + (b.x - a.x) / length * swing)
     }
