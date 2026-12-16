@@ -1,5 +1,6 @@
 package net.bestia.zone.battle.ecs.effects
 
+import net.bestia.zone.battle.ManaChange
 import net.bestia.zone.skill.PartyMates
 import net.bestia.zone.battle.Knockback
 import net.bestia.zone.battle.ecs.status.Health
@@ -83,6 +84,6 @@ class AreaMechanicsApplier(
     val percent = mechanics.manaPercentPerTick
     if (percent <= 0) return
 
-    world.get(id, Mana::class)?.let { it.current += it.max * percent / 100 }
+    world.get(id, Mana::class)?.let { ManaChange.change(world, id, it.max * percent / 100) }
   }
 }
