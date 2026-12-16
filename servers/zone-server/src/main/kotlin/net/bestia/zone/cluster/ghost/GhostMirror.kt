@@ -35,7 +35,8 @@ class GhostMirror(
   fun show(world: World, ownerNodeId: Int, image: GhostImage) {
     val id = image.entityId
     val components = image.components.map(ComponentCodec::decode)
-    val ghost = held[id]
+    // Something here took the ghost out of the world. Its owner still shows it, so it stands again.
+    val ghost = held[id]?.takeIf { world.isGhost(id) }
 
     if (ghost == null) {
       // The entity itself lives here, for example while it changes its node. Its owner's copy means nothing then.

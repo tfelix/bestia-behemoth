@@ -77,6 +77,17 @@ class GhostMirrorTest {
   }
 
   @Test
+  fun `a ghost that something here destroyed stands again with the next image`() {
+    sut.show(world, OWNER, imageOf(Position(10, 20, 3)))
+    world.destroy(BLOB)
+
+    sut.show(world, OWNER, imageOf(Position(11, 20, 3)))
+
+    assertTrue(world.isGhost(BLOB))
+    assertEquals(11, world.get(BLOB, Position::class)?.x)
+  }
+
+  @Test
   fun `an entity that lives here is not replaced by a copy of itself`() {
     world.createEntity(BLOB) { id -> add(id, Position(5, 5, 5)) }
 

@@ -192,7 +192,9 @@ class EcsWorld(
     }
   }
 
-  private fun departNow(id: EntityId, departure: Departure) {
+  private fun departNow(id: EntityId, asked: Departure) {
+    // A node cannot end what another node simulates: its copy only leaves this world.
+    val departure = if (isGhostNow(id)) Departure.EVICTED else asked
     if (!entities.destroy(id)) return
     when (departure) {
       Departure.DESTROYED -> destroyed++
@@ -296,7 +298,11 @@ class EcsWorld(
   private val ghosts: ComponentStore<Ghost> by lazy { store(Ghost::class) }
 
   override fun isGhost(id: EntityId): Boolean = owner.requireOwned {
-    ghosts.size > 0 && ghosts.has(id)
+    isGhostNow(id)
+  }
+
+  private fun isGhostNow(id: EntityId): Boolean {
+    return ghosts.size > 0 && ghosts.has(id)
   }
 
   override fun <T : Component> each(type: KClass<T>, action: (EntityId, T) -> Unit) = owner.requireOwned {
