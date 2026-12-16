@@ -1,5 +1,6 @@
 package net.bestia.zone.trade
 
+import net.bestia.zone.session.AccountLeftNodeEvent
 import net.bestia.zone.ecs.core.EntityIdGenerator
 import net.bestia.zone.ecs.core.SnowflakeEntityIdGenerator
 import net.bestia.zone.entity.GameMetrics
@@ -518,6 +519,12 @@ class TradeService(
     }
 
     asyncJobExecutor.submit(tradeId) { finish(session, reason, byAccountId = null) }
+  }
+
+  /** Kept on this node only, so it ends as it does for an account that went away. */
+  @EventListener
+  fun handleAccountLeftNode(event: AccountLeftNodeEvent) {
+    handleAccountDisconnected(AccountDisconnectedEvent(this, event.accountId))
   }
 
   @EventListener

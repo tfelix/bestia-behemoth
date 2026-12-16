@@ -615,6 +615,12 @@ class ChunkStreamSystem(
     inbox.drainResets().forEach { forget(it) }
   }
 
+  /** The account's stream is another node's from now on. The client keeps every chunk it holds. On the tick. */
+  fun movedAway(accountId: Long) {
+    subscriptions.movedAway(accountId)
+    forget(accountId)
+  }
+
   /** Keeps the request bucket: reconnecting must not hand a client a fresh budget. */
   internal fun forget(accountId: Long) {
     subscriptions.forget(accountId)
