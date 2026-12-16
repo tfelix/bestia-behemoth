@@ -28,6 +28,8 @@ internal object BlockFrontage {
     setbackFor: (edge: Int) -> Double,
     rankFor: (edge: Int) -> Int,
     distanceAt: (Vec2d) -> Double,
+    /** The bend of the street on each edge, or null where it is straight. The row of plots follows it. */
+    bendFor: (edge: Int) -> StreetBend?,
     minHalfFrontage: Double,
     minHalfDepth: Double,
     placed: LotIndex,
@@ -54,6 +56,7 @@ internal object BlockFrontage {
       val room = offGridRoom(along)
       val halfDepth = (depthOf(grain) * 0.5).coerceAtLeast(minHalfDepth) * room
       val line = from + inwards * setbackFor(edge)
+      val bend = bendFor(edge)
 
       var at = 0.0
       var plot = 0L
@@ -62,10 +65,15 @@ internal object BlockFrontage {
         val halfFrontage =
           (frontageOf(grain, roll(key, FRONTAGE_SALT)) * 0.5).coerceAtLeast(minHalfFrontage) * room
         val back = setBack(grain, roll(key, BACK_SALT), roll(key, BACK_DEPTH_SALT))
-        val centre = line + along * (at + halfFrontage) + inwards * (halfDepth + back)
-        val lot = Lot(centre, inwards, halfFrontage, halfDepth, rank, distanceAt(centre))
+        val square = Lot(
+          line + along * (at + halfFrontage) + inwards * (halfDepth + back),
+          inwards, halfFrontage, halfDepth, rank, 0.0
+        )
+        val lot = onTheBend(square, bend, from, at + halfFrontage, along, inwards, distanceAt)
 
-        val stands = within(block, lot, along) && frame.encloses(centre) && frame.buildable(centre) &&
+        // The block is tested with the plot where a straight street would put it: the block is the straight
+        // patch set back, and a street that bows away from it takes its plots out past that edge with it.
+        val stands = within(block, square, along) && frame.encloses(lot.centre) && frame.buildable(lot.centre) &&
           !placed.overlaps(lot)
         if (!stands) {
           at += RETRY_STEP
@@ -81,6 +89,28 @@ internal object BlockFrontage {
     }
 
     return out
+  }
+
+  /** [square] moved and turned to stand on the street's bend, [metres] along it from [from]. */
+  private fun onTheBend(
+    square: Lot,
+    bend: StreetBend?,
+    from: Vec2d,
+    metres: Double,
+    along: Vec2d,
+    inwards: Vec2d,
+    distanceAt: (Vec2d) -> Double
+  ): Lot {
+    if (bend == null) {
+      return Lot(square.centre, inwards, square.halfFrontage, square.halfDepth, square.streetRank, distanceAt(square.centre))
+    }
+
+    val station = bend.at(from, metres)
+    val turned = station.heading.perpendicular().let { if ((it dot inwards) < 0.0) -it else it }
+    // Its distance behind the straight line, kept behind the bent one.
+    val behind = (square.centre - (from + along * metres)) dot inwards
+    val centre = station.point + turned * behind
+    return Lot(centre, turned, square.halfFrontage, square.halfDepth, square.streetRank, distanceAt(centre))
   }
 
   /** Whether the whole plot lies in the block. A plot at a corner would otherwise reach across the next street. */
