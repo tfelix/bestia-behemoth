@@ -79,8 +79,8 @@ object SampleTrailScene {
       sand = ground.sand::sample,
       lakes = listOf(TrailScene.Lake("Blausee", ground.lakeOutline())),
       rivers = listOf(
-        TrailScene.River("Rhenna", rhenna, 4.0, 45.0),
-        TrailScene.River("Erlenbach", erlenbach, 3.0, 12.0)
+        TrailScene.River.tapering("Rhenna", rhenna, 4.0, 45.0),
+        TrailScene.River.tapering("Erlenbach", erlenbach, 3.0, 12.0)
       ),
       ways = ways.all(city, village, villageAlong),
       settlements = listOf(city, village, hamlet),

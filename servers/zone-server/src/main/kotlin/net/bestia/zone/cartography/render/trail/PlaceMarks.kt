@@ -34,6 +34,12 @@ internal object PlaceMarks {
   private const val HOUSE_PITCH_PIXELS = 3.8
   private const val HOUSE_SETBACK_PIXELS = 3.6
   private const val CITY_HOUSE_CHANCE = 0.95
+  private const val NAME_INSIDE_PIXELS = 45.0
+  private const val NAME_GAP_PIXELS = 4.0
+  private const val MIN_HOUSE_LENGTH_PIXELS = 2.6
+  private const val YARD_METRES = 60.0
+  private const val MIN_YARD_PIXELS = 3.5
+  private const val MIN_HOUSE_WIDTH_PIXELS = 2.0
   private const val VILLAGE_HOUSE_CHANCE = 0.8
   private const val SYMBOL_PIXELS = 7.0
 
@@ -47,12 +53,29 @@ internal object PlaceMarks {
   /** The built-up tint, drawn under the water so a river is seen running through its town. */
   fun drawBuiltUp(g: Graphics2D, view: Viewport, scene: TrailScene) {
     g.color = TrailPalette.builtUp
-    for (settlement in scene.settlements) g.fill(builtUpArea(view, settlement))
+    val houses = scene.houses
+    if (houses == null) {
+      for (settlement in scene.settlements) g.fill(builtUpArea(view, settlement))
+      return
+    }
+
+    // Real houses give the town its real outline: a yard around each house, merged where yards touch.
+    val yard = (YARD_METRES / view.metresPerPixel).coerceAtLeast(MIN_YARD_PIXELS)
+    for (house in houses) {
+      val x = view.screenX(house.center.x)
+      val y = view.screenY(house.center.y)
+      g.fill(Ellipse2D.Double(x - yard, y - yard, yard * 2, yard * 2))
+    }
   }
 
   fun drawHouses(g: Graphics2D, view: Viewport, scene: TrailScene, fields: TrailFields, keepClear: KeepClear) {
     g.color = TrailPalette.building
-    for (settlement in scene.settlements) houses(g, view, scene, fields, keepClear, settlement)
+    val houses = scene.houses
+    if (houses == null) {
+      for (settlement in scene.settlements) houses(g, view, scene, fields, keepClear, settlement)
+    } else {
+      for (house in houses) house(g, view, house)
+    }
   }
 
   /** Draws each point's symbol and holds its space, so names placed afterwards go round it. */
@@ -72,15 +95,22 @@ internal object PlaceMarks {
       val y = view.screenY(settlement.center.y)
       val r = settlement.radiusMetres / view.metresPerPixel
       when (settlement.kind) {
-        SettlementKind.CITY -> board.place(
-          g, settlement.name.uppercase(), cityFont, TrailPalette.ink, x, y,
-          listOf(0.0 to 0.0, 0.0 to -r - 10, 0.0 to r + 10)
-        )
+        SettlementKind.CITY -> {
+          val text = settlement.name.uppercase()
+          val side = r + NAME_GAP_PIXELS + g.getFontMetrics(cityFont).stringWidth(text) / 2.0
+          // Written across a town only when the town is wide enough to still show around the name.
+          val beside = listOf(0.0 to -r - 10, 0.0 to r + 10, side to 0.0, -side to 0.0)
+          val offsets = if (r >= NAME_INSIDE_PIXELS) listOf(0.0 to 0.0) + beside else beside
+          board.place(g, text, cityFont, TrailPalette.ink, x, y, offsets)
+        }
 
-        SettlementKind.VILLAGE -> board.place(
-          g, settlement.name, villageFont, TrailPalette.ink, x, y,
-          listOf(r + 30.0 to 0.0, -r - 30.0 to 0.0, 0.0 to -r - 9.0, 0.0 to r + 9.0)
-        )
+        SettlementKind.VILLAGE -> {
+          val side = r + NAME_GAP_PIXELS + g.getFontMetrics(villageFont).stringWidth(settlement.name) / 2.0
+          board.place(
+            g, settlement.name, villageFont, TrailPalette.ink, x, y,
+            listOf(side to 0.0, -side to 0.0, 0.0 to -r - 9.0, 0.0 to r + 9.0)
+          )
+        }
       }
     }
 
@@ -189,6 +219,19 @@ internal object PlaceMarks {
         }
       }
     }
+  }
+
+  /**
+   * A real house, enlarged to a block that can still be seen. At hiking map scales a house is a fraction of a
+   * pixel, and the map shows that a village is there before it shows how big each house is.
+   */
+  private fun house(g: Graphics2D, view: Viewport, house: TrailScene.House) {
+    val length = (house.lengthMetres / view.metresPerPixel).coerceAtLeast(MIN_HOUSE_LENGTH_PIXELS)
+    val width = (house.widthMetres / view.metresPerPixel).coerceAtLeast(MIN_HOUSE_WIDTH_PIXELS)
+    val box = AffineTransform.getTranslateInstance(view.screenX(house.center.x), view.screenY(house.center.y))
+    // Screen y points down, world y up: the bearing's y flips.
+    box.rotate(atan2(-house.bearing.y, house.bearing.x))
+    g.fill(box.createTransformedShape(Rectangle2D.Double(-length / 2, -width / 2, length, width)))
   }
 
   /** Visits points every [pitch] pixels along a way, with the way's heading there. */
