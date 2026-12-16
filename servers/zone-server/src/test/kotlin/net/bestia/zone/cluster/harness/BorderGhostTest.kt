@@ -2,10 +2,12 @@ package net.bestia.zone.cluster.harness
 
 import net.bestia.worldgen.core.ChunkPos
 import net.bestia.zone.aoi.EntityAOIService
+import net.bestia.zone.battle.damage.DamageEntitySMSG
 import net.bestia.zone.battle.ecs.damage.IncomingDamage
 import net.bestia.zone.battle.ecs.status.Health
 import net.bestia.zone.cluster.harness.PlayerAtTheBorder.Companion.WAIT
 import net.bestia.zone.ecs.core.Ghost
+import net.bestia.zone.message.OutMessageProcessor
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.util.EntityId
 import net.bestia.zone.world.stream.ChunkEntityVisibility
@@ -104,6 +106,16 @@ class BorderGhostTest {
 
   @Test
   @Order(6)
+  fun `a hit number the west raises about the ghost reaches the player through the owner`() {
+    val hit = DamageEntitySMSG(blob, ATTACKER, attackId = 0, damage = 77, div = 1, skillLevel = 0, DamageEntitySMSG.DamageType.NORMAL)
+
+    inTheWest { world.west.bean<OutMessageProcessor>().sendToObserversOf(this, blob, hit) }
+
+    await().atMost(WAIT).until { player.shown.any { it.hasDamageEntity() && it.damageEntity.damage == 77 } }
+  }
+
+  @Test
+  @Order(7)
   fun `the ghost goes when the bestia dies`() {
     world.onTick(world.east) { destroy(blob) }
 
@@ -111,7 +123,7 @@ class BorderGhostTest {
   }
 
   @Test
-  @Order(7)
+  @Order(8)
   fun `the ghosts of a node that is gone go with it`() {
     val another = player.spawnBlobAcrossTheBorder().first
     await().atMost(WAIT).until { inTheWest { isGhost(another) } }
