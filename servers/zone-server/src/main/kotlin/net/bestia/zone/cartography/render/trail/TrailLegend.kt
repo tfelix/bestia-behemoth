@@ -31,7 +31,6 @@ object TrailLegend {
 
   private val rows = listOf(
     Row("Main road") { g, r -> WayInk.sample(g, WayKind.MAJOR_ROAD, midline(r)) },
-    Row("Street") { g, r -> WayInk.sample(g, WayKind.STREET, midline(r)) },
     Row("Track") { g, r -> WayInk.sample(g, WayKind.MINOR_ROAD, midline(r)) },
     Row("Trail, marked footpath") { g, r -> WayInk.sample(g, WayKind.TRAIL, midline(r)) },
     Row("River, lake") { g, r -> line(g, midline(r), TrailPalette.waterInk, 2f) },
@@ -56,11 +55,7 @@ object TrailLegend {
       area(g, r, TrailPalette.SEA, TrailPalette.waterInk)
       line(g, Line2D.Double(r.minX + 4, r.centerY + 1, r.maxX - 6, r.centerY + 1), TrailPalette.waterInk, 0.75f)
     },
-    Row("Built-up area, houses") { g, r ->
-      area(g, r, TrailPalette.builtUp.rgb, null)
-      g.color = TrailPalette.building
-      for (k in 0 until 4) g.fill(Rectangle2D.Double(r.minX + 4 + k * 6, r.centerY - 1.5, 3.4, 2.8))
-    },
+    Row("Built-up area") { g, r -> area(g, r, TrailPalette.builtUp.rgb, TrailPalette.builtUpEdge) },
     poi("Peak with height", PoiKind.PEAK),
     poi("Pass", PoiKind.PASS),
     poi("Mountain hut", PoiKind.HUT),

@@ -66,11 +66,12 @@ internal class TrailFields(
      * How far tree density is averaged before it is called a forest, and the smallest wood worth a border.
      *
      * The averaging is what turns scattered trees into either a wood or open ground; the minimum area is
-     * what stops a copse from becoming a green speck with a border round it.
+     * what stops a copse from becoming a green speck with a border round it. A clearing has to be bigger than a
+     * wood to be mapped: a thin stand inside a forest is still the forest to a hiker.
      */
-    private const val FOREST_SMOOTHING_METRES = 140.0
-    private const val MIN_FOREST_SQUARE_METRES = 250_000.0
-    private const val MIN_CLEARING_SQUARE_METRES = 120_000.0
+    private const val FOREST_SMOOTHING_METRES = 260.0
+    private const val MIN_FOREST_SQUARE_METRES = 400_000.0
+    private const val MIN_CLEARING_SQUARE_METRES = 800_000.0
     private const val SWAMP_SMOOTHING_METRES = 120.0
     private const val MIN_SWAMP_SQUARE_METRES = 150_000.0
     private const val SAND_SMOOTHING_METRES = 40.0
