@@ -1,5 +1,10 @@
 package net.bestia.zone.cluster.harness
 
+import net.bestia.zone.movement.ecs.Path
+import net.bestia.zone.entity.VanishEntitySMSG
+import java.util.concurrent.CopyOnWriteArrayList
+import net.bestia.zone.ai.ecs.AiAgent
+import net.bestia.protocol.StateBatchSmsgProto.EntityUpdate
 import net.bestia.account.Authority
 import net.bestia.protocol.ChunkRequestCMSGProto.ChunkRequestCMSG
 import net.bestia.protocol.EnvelopeProto.Envelope
@@ -44,6 +49,8 @@ class PlayerAtTheBorder(private val world: SplitWorld) {
     val player = world.west.bean<ScenarioDataSetup.TestFixture>().account1
     accountId = player.account.id
 
+    // Without a buffer the mock socket keeps nothing of what its own node sends.
+    world.west.bean<MockConnectionAdapter>().createdClientBuffer[accountId] = CopyOnWriteArrayList()
     val socket = world.west.bean<ClientInbound>()
     socket.connected(accountId, Authority.entries.toSet())
     socket.received(accountId, Envelope.newBuilder().setSelectMaster(SelectMasterCMSG.newBuilder().setMasterId(player.masterIds.first())).build())
@@ -110,6 +117,72 @@ class PlayerAtTheBorder(private val world: SplitWorld) {
     val spawner = world.west.bean<BestiaEntitySpawner>()
 
     return world.onTick(world.west) { spawner.spawnMob(this, BLOB, home, persistent = false) }
+  }
+
+  /** @return a bestia of the west node next to the border, in the east node's ghost band. It does not walk. */
+  fun spawnBlobWestOfTheBorder(): EntityId {
+    world.west.bean<BestiaCatalogue>().learnset(BLOB)
+    val spawner = world.west.bean<BestiaEntitySpawner>()
+    val blob = world.onTick(world.west) {
+      spawner.spawnMob(this, BLOB, westOfBorder, persistent = false).also { remove(it, AiAgent::class) }
+    }
+    val standing = world.west.bean<ChunkEntityVisibility>()
+    await().atMost(WAIT).until { world.onTick(world.west) { has(blob, Grounded::class) && standing.chunkHolding(blob) != null } }
+
+    return blob
+  }
+
+  /** Sets a bestia of the west node on the east node's ground. @return where it stands, the height aside */
+  fun putAcrossTheBorder(entityId: EntityId): Vec3L {
+    return put(entityId, eastOfBorder, on = world.west)
+  }
+
+  /** Step by step, as a bestia crosses in play: each step is one tick's news to whoever sees it. */
+  fun walkAcrossTheBorder(entityId: EntityId) {
+    world.onTick(world.west) {
+      val from = get(entityId, Position::class)!!.toVec3L()
+      add(entityId, Path((from.x + 1..eastOfBorder.x).mapTo(ArrayList()) { Vec3L(it, from.y, from.z) }))
+    }
+  }
+
+  fun putWestOfTheBorder(entityId: EntityId, from: ZoneNode): Vec3L {
+    return put(entityId, westOfBorder, on = from)
+  }
+
+  private fun put(entityId: EntityId, place: Vec3L, on: ZoneNode): Vec3L {
+    world.onTick(on) {
+      val position = get(entityId, Position::class)!!
+      position.x = place.x
+      position.y = place.y
+    }
+
+    return place
+  }
+
+  /** The chunk of the east node a bestia stands in after [putAcrossTheBorder]. */
+  fun chunkAcrossTheBorder(): ChunkPos {
+    return world.east.bean<ChunkEntityVisibility>().chunkAt(eastOfBorder)
+  }
+
+  fun wasToldHealthOf(entityId: EntityId, current: Int): Boolean {
+    return updatesOf(entityId).any { update -> update.componentsList.any { it.hasHealth() && it.health.current == current } }
+  }
+
+  /** By either node. */
+  fun wasToldItVanished(entityId: EntityId): Boolean {
+    val byItsOwnNode = world.west.bean<MockConnectionAdapter>().createdClientBuffer[accountId].orEmpty()
+      .any { it is VanishEntitySMSG && it.entityId == entityId }
+
+    return byItsOwnNode || updatesOf(entityId).any { it.hasVanish() }
+  }
+
+  /** Whether the player holds [chunk] of its own node, so it sees what stands in it. */
+  fun holds(chunk: ChunkPos): Boolean {
+    return world.onTick(world.west) { chunk in world.west.bean<ChunkSubscriptionService>().sentTo(accountId) }
+  }
+
+  private fun updatesOf(entityId: EntityId): List<EntityUpdate> {
+    return shown.flatMap { frame -> frame.stateBatch.updatesList.filter { it.entityId == entityId } }
   }
 
   companion object {

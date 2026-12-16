@@ -33,7 +33,10 @@ enum class LinkTopic(val wireId: Int, val stream: LinkStream) {
 
   /** A node to the owner of an entity: what was left on the copy for the entity itself. See `cluster.ghost.OwedToOwner`. */
   /** On the stream of the images: the image of who gave it goes first. */
-  GHOST_OWED(14, LinkStream.REPLICATION);
+  GHOST_OWED(14, LinkStream.REPLICATION),
+
+  /** A call: a node gives an entity to the node whose ground it stands on. See `cluster.handoff`. */
+  HANDOFF(15, LinkStream.CALLS);
 
   companion object {
     private val byWireId = entries.associateBy { it.wireId }
