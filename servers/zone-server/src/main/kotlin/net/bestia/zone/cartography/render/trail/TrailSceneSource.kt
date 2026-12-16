@@ -5,6 +5,7 @@ import net.bestia.worldgen.civ.RoadClass
 import net.bestia.worldgen.civ.SettlementTier
 import net.bestia.worldgen.core.Chronicle
 import net.bestia.worldgen.pipeline.GeneratedWorld
+import net.bestia.worldgen.place.Summits
 import net.bestia.worldgen.render.Viewport
 import net.bestia.worldgen.vector.Aabb
 import net.bestia.worldgen.vector.AreaFeature
@@ -53,16 +54,13 @@ object TrailSceneSource {
   /** Sand is only asked for this close above the water: a beach is never higher. */
   private const val SHORE_BAND_METRES = 12.0
 
-  /** A summit is the highest point within this radius, and stands this far above the lowest. */
-  private const val PEAK_RADIUS_METRES = 1500.0
-  private const val PEAK_PROMINENCE_METRES = 250.0
-
   /** The built-up area reaches this far past the outermost house. */
   private const val YARD_METRES = 40.0
 
   private val WETLANDS = setOf(Biome.SWAMP, Biome.BOG)
 
-  fun of(world: GeneratedWorld, view: Viewport): TrailScene {
+  /** [summits] are worth building once per world when rendering several views of it. */
+  fun of(world: GeneratedWorld, view: Viewport, summits: Summits = Summits.of(world.world, world.base)): TrailScene {
     val ground = Ground.bake(world, view)
     val features = world.world.features.query(view.bounds.expanded(view.metresPerPixel * 16))
     val chronicle = world.world.chronicle
@@ -103,7 +101,7 @@ object TrailSceneSource {
       ways = features.filterIsInstance<PolylineFeature>().mapNotNull { way(it) },
       settlements = settlements,
       houses = houses,
-      pois = sites(features, chronicle) + peaks(ground, view, world.config.seaLevel)
+      pois = sites(features, chronicle) + summits.within(view.bounds).map { TrailScene.Poi(it.name, it.position, PoiKind.PEAK) }
     )
   }
 
@@ -140,51 +138,6 @@ object TrailSceneSource {
     }
   }
 
-  /** Summits: the highest baked point within [PEAK_RADIUS_METRES] that rises clear of its surroundings. */
-  private fun peaks(ground: Ground, view: Viewport, seaLevel: Double): List<TrailScene.Poi> {
-    val step = 10
-    val radius = (PEAK_RADIUS_METRES / view.metresPerPixel).toInt()
-    val peaks = ArrayList<TrailScene.Poi>()
-
-    for (py in step / 2 until view.heightPx step step) {
-      for (px in step / 2 until view.widthPx step step) {
-        // Refine onto the highest pixel of this step cell before judging it.
-        var best = px to py
-        for (dy in -step / 2 until step / 2) for (dx in -step / 2 until step / 2) {
-          if (ground.heightAtPixel(px + dx, py + dy) > ground.heightAtPixel(best.first, best.second)) best = (px + dx) to (py + dy)
-        }
-        val (bx, by) = best
-        val top = ground.heightAtPixel(bx, by)
-        if (top <= seaLevel) continue
-
-        var isHighest = true
-        var lowest = top
-        var r = -radius
-        while (r <= radius && isHighest) {
-          var c = -radius
-          while (c <= radius) {
-            if (c * c + r * r <= radius * radius) {
-              val e = ground.heightAtPixel(bx + c, by + r)
-              if (e > top) {
-                isHighest = false
-                break
-              }
-              // Measured from the sea surface at most, or every knoll on a coast counts as a summit.
-              if (e < lowest) lowest = maxOf(e, seaLevel)
-            }
-            c += 4
-          }
-          r += 4
-        }
-
-        if (isHighest && top - lowest >= PEAK_PROMINENCE_METRES && peaks.none { hypot(view.screenX(it.at.x) - bx, view.screenY(it.at.y) - by) < radius }) {
-          peaks.add(TrailScene.Poi(null, Vec2d(view.worldX(bx), view.worldY(by)), PoiKind.PEAK))
-        }
-      }
-    }
-    return peaks
-  }
-
   /** How far from its marker a settlement's houses may stand and still count as its own. */
   private fun reachOf(tier: SettlementTier): Double {
     return when (tier) {
@@ -205,10 +158,6 @@ object TrailSceneSource {
     val wetness = Grid()
     val snow = Grid()
     val sand = Grid()
-
-    fun heightAtPixel(px: Int, py: Int): Double {
-      return elevation.at(px + MARGIN, py + MARGIN)
-    }
 
     inner class Grid {
       val values = FloatArray(w * h)
