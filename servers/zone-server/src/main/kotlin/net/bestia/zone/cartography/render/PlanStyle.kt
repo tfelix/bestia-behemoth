@@ -31,8 +31,9 @@ import java.awt.geom.Path2D
  *
  * ### The country around the town is the atlas's own
  *
- * Paper, coast, relief, woods, rivers and roads are [AtlasStyle]'s passes, drawn here too, so zooming from the
- * atlas into a plan keeps the hills and forests and the ground's colour, and only adds the town. The glyphs keep
+ * Paper, coast, woods, rivers and roads are [AtlasStyle]'s passes, drawn here too, so zooming from the atlas
+ * into a plan keeps the forests and the ground's colour, and only adds the town. Relief is the exception: the
+ * plan draws contour lines instead of the atlas's mountain symbols, see [PlanContours]. The glyphs keep
  * off the town's fields and quarters, so no tree stands on a roof.
  */
 class PlanStyle(
@@ -51,7 +52,8 @@ class PlanStyle(
     try {
       val features = inputs.featuresIn(view.bounds.expanded(view.metresPerPixel * MARGIN_PIXELS))
 
-      country.glyphs(g, view, inputs, keepOffSettlements = true)
+      PlanContours.draw(g, view, inputs)
+      country.glyphs(g, view, inputs, keepOffSettlements = true, closeUp = true)
       // Worked ground is what a settlement sits in, so anything drawn over it - a road through the fields, a
       // district that reaches into them - stays legible.
       fields(g, view, features)
@@ -206,7 +208,7 @@ class PlanStyle(
   companion object {
 
     /** Bumped whenever any pass changes what it draws. Part of the tile cache key; see [AtlasStyle.VERSION]. */
-    const val VERSION = 5
+    const val VERSION = 6
 
     /**
      * Coarsest zoom the plan style is used at. Above this the atlas draws instead.

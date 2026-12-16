@@ -7,9 +7,11 @@ import net.bestia.worldgen.render.Viewport
 import net.bestia.worldgen.vector.Aabb
 import net.bestia.worldgen.vector.AreaFeature
 import net.bestia.worldgen.vector.FeatureKind
+import net.bestia.worldgen.vector.FootprintFeature
 import net.bestia.worldgen.vector.PointMarker
 import net.bestia.worldgen.vector.VectorFeature
 import java.awt.geom.Path2D
+import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.cos
@@ -79,7 +81,10 @@ object GlyphScatter {
     avoid: List<DoubleArray> = emptyList(),
 
     /** Whether fields and town quarters are kept clear, for a plan that draws them over the country. */
-    keepOffSettlements: Boolean = false
+    keepOffSettlements: Boolean = false,
+
+    /** Whether this is a town plan: woods fade out at their edge and marshes are drawn sparser. See [coverKind]. */
+    closeUp: Boolean = false
   ): List<Glyph> {
     val pitch = spacingPixels * view.metresPerPixel
     val level = levelSaltOf(view.metresPerPixel)
@@ -107,7 +112,8 @@ object GlyphScatter {
     // neighbours' fate, so ground that blocks it has to be seen by every tile that looks at it.
     val candidates = Aabb(fromX * pitch, fromY * pitch, (toX + 1) * pitch, (toY + 1) * pitch)
     val clearance = Clearance.of(
-      inputs, candidates, sizePixels * CLEARANCE_GLYPHS * view.metresPerPixel, avoid, keepOffSettlements
+      inputs, candidates, sizePixels * CLEARANCE_GLYPHS * view.metresPerPixel, avoid, keepOffSettlements,
+      minCell = if (closeUp) MIN_CLOSE_UP_CLEARANCE_METRES else MIN_CLEARANCE_METRES
     )
 
     for (cellY in fromY..toY) {
@@ -115,7 +121,7 @@ object GlyphScatter {
         placed[(cellY - fromY).toInt() * cols + (cellX - fromX).toInt()] =
           place(
             inputs, family, salt, cellX, cellY, pitch, clearance,
-            sizePixels * view.metresPerPixel, openGround
+            sizePixels * view.metresPerPixel, openGround, closeUp
           )
       }
     }
@@ -129,7 +135,12 @@ object GlyphScatter {
     for (row in 0 until rows) {
       for (col in 0 until cols) {
         val candidate = placed[row * cols + col] ?: continue
-        val company = if (family == GlyphKind.Family.RELIEF) MIN_RELIEF_COMPANY else MIN_COVER_COMPANY
+        val company = when {
+          family == GlyphKind.Family.RELIEF -> MIN_RELIEF_COMPANY
+          // A fading edge is single trees by design; the company rule would cut it back to a hard line.
+          closeUp -> MIN_CLOSE_UP_COMPANY
+          else -> MIN_COVER_COMPANY
+        }
         if (neighbours(placed, cols, rows, col, row) < company) continue
 
         val cellX = fromX + col
@@ -182,7 +193,8 @@ object GlyphScatter {
     pitch: Double,
     clearance: Clearance,
     footprint: Double,
-    openGround: Boolean
+    openGround: Boolean,
+    closeUp: Boolean
   ): Placed? {
     val jitterX = GenRng.hashUnit(salt, cellX, cellY, JITTER_X_SALT) - 0.5
     val jitterY = GenRng.hashUnit(salt, cellX, cellY, JITTER_Y_SALT) - 0.5
@@ -199,10 +211,11 @@ object GlyphScatter {
     if (clearance.blocks(worldX, worldY)) return null
     if (!standsOnLand(inputs, worldX, worldY, footprint)) return null
 
-    val site = siteAt(inputs, worldX, worldY) ?: return null
+    val fray = if (closeUp && family == GlyphKind.Family.COVER) closeUpFray(salt, cellX, cellY, inputs.seed, worldX, worldY) else null
+    val site = siteAt(inputs, worldX, worldY, fray) ?: return null
     val kind = when (family) {
       GlyphKind.Family.RELIEF -> reliefKind(site)
-      GlyphKind.Family.COVER -> coverKind(site, salt, cellX, cellY, openGround)
+      GlyphKind.Family.COVER -> coverKind(site, salt, cellX, cellY, openGround, closeUp)
     } ?: return null
 
     return Placed(worldX, worldY, kind, site)
@@ -360,6 +373,23 @@ object GlyphScatter {
       }
     }
 
+    /** Round rather than [mark]'s square, because a ring of yards drawn as squares is a staircase in the wood. */
+    private fun markDisc(worldX: Double, worldY: Double, radiusMetres: Double) {
+      val reach = ceil(radiusMetres / cell).toInt()
+      val col = floor((worldX - minX) / cell).toInt()
+      val row = floor((worldY - minY) / cell).toInt()
+
+      for (dy in -reach..reach) {
+        for (dx in -reach..reach) {
+          val x = col + dx
+          val y = row + dy
+          if (x < 0 || y < 0 || x >= cols || y >= rows) continue
+          if (hypot(minX + (x + 0.5) * cell - worldX, minY + (y + 0.5) * cell - worldY) > radiusMetres) continue
+          blocked[y * cols + x] = true
+        }
+      }
+    }
+
     /** Every cell whose centre lies inside [feature], and the cells along its edge. */
     private fun markArea(feature: AreaFeature) {
       val ring = Path2D.Double()
@@ -405,9 +435,10 @@ object GlyphScatter {
         bounds: Aabb,
         margin: Double,
         avoid: List<DoubleArray>,
-        keepOffSettlements: Boolean
+        keepOffSettlements: Boolean,
+        minCell: Double
       ): Clearance {
-        val cell = margin.coerceAtLeast(MIN_CLEARANCE_METRES)
+        val cell = margin.coerceAtLeast(minCell)
         val area = bounds.expanded(cell * PLACE_CLEARANCE_CELLS)
         // On whole cells of the world, not from the area's corner: two tiles with different corners would cut the
         // ground into different cells and disagree about which of them a road or a field blocks.
@@ -424,13 +455,20 @@ object GlyphScatter {
             FeatureKind.LAKE, FeatureKind.OXBOW_LAKE -> grid.markOutline(feature)
 
             // A settlement is a point, and the space it needs is the space its symbol and its name will take,
-            // which is a good deal wider than the road running into it.
-            FeatureKind.SETTLEMENT -> if (feature is PointMarker) {
+            // which is a good deal wider than the road running into it. A plan draws the settlement itself and
+            // keeps off its quarters below, so the square would only cut a box out of the woods around it.
+            FeatureKind.SETTLEMENT -> if (!keepOffSettlements && feature is PointMarker) {
               grid.mark(feature.position.x, feature.position.y, PLACE_CLEARANCE_CELLS)
             }
 
             FeatureKind.FIELD, FeatureKind.DISTRICT -> if (keepOffSettlements && feature is AreaFeature) {
               grid.markArea(feature)
+            }
+
+            // Many houses stand outside any quarter, along the roads out of town, and a wood drawn up to their
+            // walls reads as a house lost in a forest. A yard and a garden are cleared ground.
+            FeatureKind.BUILDING -> if (keepOffSettlements && feature is FootprintFeature) {
+              grid.markDisc(feature.center.x, feature.center.y, feature.halfLength + YARD_METRES)
             }
 
             else -> Unit
@@ -453,7 +491,30 @@ object GlyphScatter {
    * tile - and therefore outside even the halo - while still reaching into it. Placement is a world-space
    * question, so answering it in world space costs a few interpolations per glyph and removes the coupling.
    */
-  private fun siteAt(inputs: TileInputs, worldX: Double, worldY: Double): Site? {
+  /**
+   * How far a town-plan tree reads its cover from where it stands, in metres.
+   *
+   * Cover is decided on kilometre rasters, and some of its edges are on/off: a biome boundary, the treeline.
+   * At country zoom [WARP_AMPLITUDE] bends them, but across the few hundred metres a plan shows that warp is
+   * nearly straight and a wood stops along a ruled line. A finer warp bends the line again, and a random offset
+   * per tree turns it into a band where trees thin out, so every edge fades whatever made it.
+   */
+  private fun closeUpFray(salt: Long, cellX: Long, cellY: Long, seed: Long, worldX: Double, worldY: Double): DoubleArray {
+    val warped = Noise.warp(
+      GenRng.hash(seed, FINE_WARP_SALT),
+      worldX / FINE_WARP_WAVELENGTH, worldY / FINE_WARP_WAVELENGTH,
+      FINE_WARP_AMPLITUDE / FINE_WARP_WAVELENGTH, octaves = WARP_OCTAVES
+    )
+    val angle = 2.0 * PI * GenRng.hashUnit(salt, cellX, cellY, FADE_ANGLE_SALT)
+    val reach = FADE_METRES * sqrt(GenRng.hashUnit(salt, cellX, cellY, FADE_REACH_SALT))
+    return doubleArrayOf(
+      warped[0] * FINE_WARP_WAVELENGTH - worldX + reach * cos(angle),
+      warped[1] * FINE_WARP_WAVELENGTH - worldY + reach * sin(angle)
+    )
+  }
+
+  /** @param fray where cover is read from, relative to the point, for the town plan; see [closeUpFray]. */
+  private fun siteAt(inputs: TileInputs, worldX: Double, worldY: Double, fray: DoubleArray? = null): Site? {
     val region = inputs.elevation.region
     val metresPerCell = region.resolution.metresPerCell
     if (!region.contains(floor(worldX / metresPerCell).toInt(), floor(worldY / metresPerCell).toInt())) {
@@ -486,8 +547,8 @@ object GlyphScatter {
       worldX / WARP_WAVELENGTH, worldY / WARP_WAVELENGTH,
       WARP_AMPLITUDE / WARP_WAVELENGTH, octaves = WARP_OCTAVES
     )
-    val coverX = warped[0] * WARP_WAVELENGTH
-    val coverY = warped[1] * WARP_WAVELENGTH
+    val coverX = warped[0] * WARP_WAVELENGTH + (fray?.get(0) ?: 0.0)
+    val coverY = warped[1] * WARP_WAVELENGTH + (fray?.get(1) ?: 0.0)
     val coverBiome = Biome.entries.getOrNull(
       inputs.biome[floor(coverX / metresPerCell).toInt(), floor(coverY / metresPerCell).toInt()]
     )
@@ -504,10 +565,10 @@ object GlyphScatter {
     // Off the edge of the field the warped read has nothing to say, and the point's own ground stands in for it.
     val coverSlope = hypot(coverDzdx, coverDzdy).let { if (it.isNaN()) hypot(dzdx, dzdy) else it }
 
-    val fray = EDGE_NOISE * Noise.fbm(
+    val edgeNoise = EDGE_NOISE * Noise.fbm(
       GenRng.hash(inputs.seed, EDGE_SALT), worldX / EDGE_WAVELENGTH, worldY / EDGE_WAVELENGTH, EDGE_OCTAVES
     )
-    val canopy = inputs.canopyCover.sampleBilinear(coverX, coverY).let { if (it.isNaN()) 0.0 else it } + fray
+    val canopy = inputs.canopyCover.sampleBilinear(coverX, coverY).let { if (it.isNaN()) 0.0 else it } + edgeNoise
     val ice = inputs.iceThickness.sampleBilinear(worldX, worldY).let { if (it.isNaN()) 0.0 else it }
     val curvature = ridgeAt(inputs, worldX, worldY)?.get(0) ?: 0.0
 
@@ -669,13 +730,25 @@ object GlyphScatter {
    * along the same wandering line. Whether anything may stand still comes from the unwarped [Site.biome]: the
    * warp would otherwise carry a forest cell out over the lake beside it and plant trees in the water.
    */
-  private fun coverKind(site: Site, salt: Long, cellX: Long, cellY: Long, openGround: Boolean): GlyphKind? {
+  /**
+   * The cover symbol for one cell, or null.
+   *
+   * [closeUp] changes two things for the town plan. A marsh tuft is drawn in only some cells, because at that
+   * scale a tuft per cell is a carpet that hides the ground it names. And a wood fades out over a wider band of
+   * cover, so its edge thins into single trees as a real one does, rather than stopping at a line.
+   */
+  private fun coverKind(
+    site: Site, salt: Long, cellX: Long, cellY: Long, openGround: Boolean, closeUp: Boolean
+  ): GlyphKind? {
     if (site.biome == null || site.biome == Biome.OCEAN || site.biome == Biome.LAKE) return null
 
     if (site.ice >= ICE_GLYPH_METRES) return GlyphKind.ICE
 
     when (site.coverBiome) {
-      Biome.BOG, Biome.SWAMP -> return GlyphKind.MARSH
+      Biome.BOG, Biome.SWAMP -> {
+        val drawn = !closeUp || GenRng.hashUnit(salt, cellX, cellY, MARSH_SALT) < CLOSE_UP_MARSH_SHARE
+        return if (drawn) GlyphKind.MARSH else null
+      }
       Biome.DESERT -> return if (site.slope < DUNE_MAX_SLOPE) GlyphKind.DUNE else null
       else -> Unit
     }
@@ -689,7 +762,7 @@ object GlyphScatter {
     // the range and what is left over is offered to the open-ground mark, which is why a closing canopy
     // squeezes the tussocks out rather than being drawn on top of them.
     val roll = GenRng.hashUnit(salt, cellX, cellY, COVER_SALT)
-    val wood = canopyShare(site.canopy)
+    val wood = if (closeUp) fadingCanopyShare(site.canopy) else canopyShare(site.canopy)
 
     if (roll <= wood) {
       return when (site.coverBiome) {
@@ -735,6 +808,14 @@ object GlyphScatter {
    * read and frays it with [EDGE_NOISE] before it gets here, and the ramp itself stays narrow. The treeline,
    * the other edge a wood has, is read at the same warped point - see [isAboveTreeline].
    */
+  /** [canopyShare] for the town plan: a wider ramp, curved so the outer part of it is a scatter of single trees. */
+  private fun fadingCanopyShare(canopy: Double): Double {
+    if (canopy < CLOSE_UP_CANOPY_FLOOR) return 0.0
+
+    val share = ((canopy - CLOSE_UP_CANOPY_FLOOR) / (CANOPY_CLOSED - CLOSE_UP_CANOPY_FLOOR)).coerceAtMost(1.0)
+    return share * share
+  }
+
   private fun canopyShare(canopy: Double): Double {
     if (canopy < CANOPY_FLOOR) return 0.0
 
@@ -892,6 +973,17 @@ object GlyphScatter {
   /** Cover below which no tree is drawn, and the cover at which a wood is drawn solid. */
   private const val CANOPY_FLOOR = 0.24
   private const val CANOPY_CLOSED = 0.30
+  private const val CLOSE_UP_CANOPY_FLOOR = 0.16
+
+  /** The town plan's finer warp of where cover is read, see [closeUpFray]. */
+  private const val FINE_WARP_WAVELENGTH = 160.0
+  private const val FINE_WARP_AMPLITUDE = 140.0
+
+  /** Furthest a town-plan tree reads its cover from where it stands: half the width of a wood's fading edge. */
+  private const val FADE_METRES = 45.0
+
+  /** Share of marsh cells that carry a tuft on the town plan. */
+  private const val CLOSE_UP_MARSH_SHARE = 0.12
 
   /** Wavelength of the cover warp: under the 1 km raster cell, so every cell edge gets bent within itself. */
   private const val WARP_WAVELENGTH = 800.0
@@ -962,6 +1054,7 @@ object GlyphScatter {
   /** Neighbours a symbol needs before it is drawn: one for a range, two for a stand of trees. */
   private const val MIN_RELIEF_COMPANY = 1
   private const val MIN_COVER_COMPANY = 2
+  private const val MIN_CLOSE_UP_COMPANY = 0
 
   /** How far out the land probes sit, as a share of the symbol's half-width, and how many there are. */
   private const val FOOTPRINT_PROBE = 0.9
@@ -972,6 +1065,15 @@ object GlyphScatter {
 
   /** A clearance cell never smaller than this, so a world-zoom grid stays a sane size in memory. */
   private const val MIN_CLEARANCE_METRES = 60.0
+
+  /**
+   * The same floor for the town plan. A plan tile spans at most two kilometres, so the grid stays small, and at
+   * 60 m a trail through a wood cleared a straight band three cells wide.
+   */
+  private const val MIN_CLOSE_UP_CLEARANCE_METRES = 8.0
+
+  /** Open ground a plan keeps around a house, beyond its own length. */
+  private const val YARD_METRES = 28.0
 
   /** How many cells of clear ground a settlement takes, for its own symbol and its name. */
   private const val PLACE_CLEARANCE_CELLS = 3
@@ -987,4 +1089,8 @@ object GlyphScatter {
   private const val VARIANT_SALT = 6L
   private const val WARP_SALT = 7L
   private const val EDGE_SALT = 8L
+  private const val MARSH_SALT = 9L
+  private const val FINE_WARP_SALT = 10L
+  private const val FADE_ANGLE_SALT = 11L
+  private const val FADE_REACH_SALT = 12L
 }
