@@ -12,9 +12,8 @@ import net.bestia.worldgen.render.Colors
  * is hue. Sharing one table would mean every change to the world map's restraint fighting every change to the
  * town map's legibility.
  *
- * The reference plate this follows uses desaturated slate blues and greys for built-up ground, a warm neutral
- * for open country, and reserves saturation for water and greenery. [districtTone] holds that line: quarters
- * differ in *value and temperature*, never in chroma, so a plan of thirty quarters does not read as a chart.
+ * Built-up ground is pale, warm yard and paving, so the coloured roofs carry the town. Quarters differ only a
+ * little in value, never in chroma, so a plan of thirty quarters does not read as a chart.
  */
 class PlanPalette(
   /** Open country outside the built-up area. */
@@ -49,22 +48,21 @@ class PlanPalette(
   /**
    * The fill a quarter gets.
    *
-   * Ordered by how built-up the ground is rather than by any civic meaning: farmland and park sit nearest the
-   * open country tone, residential and craft in the middle, the citadel darkest. That way a plan reads as a
-   * density map at a glance, before any of the quarters are identified.
+   * Farmland and park stay nearest the open country tone; the built quarters are yards between roofs, the
+   * market square palest because it is open paving.
    */
   fun districtTone(kind: DistrictKind): Int = when (kind) {
     DistrictKind.FARMLAND -> Colors.rgb(206, 204, 178)
     DistrictKind.PARK -> Colors.rgb(176, 190, 156)
-    DistrictKind.SLUM -> Colors.rgb(166, 178, 186)
-    DistrictKind.RESIDENTIAL -> Colors.rgb(150, 164, 182)
-    DistrictKind.CRAFT -> Colors.rgb(142, 152, 172)
-    DistrictKind.MARKET -> Colors.rgb(158, 158, 176)
-    DistrictKind.PATRICIATE -> Colors.rgb(138, 140, 168)
-    DistrictKind.CIVIC -> Colors.rgb(130, 134, 160)
-    DistrictKind.MILITARY -> Colors.rgb(120, 126, 146)
-    DistrictKind.GATE -> Colors.rgb(126, 130, 150)
-    DistrictKind.CITADEL -> Colors.rgb(108, 112, 134)
+    DistrictKind.SLUM -> Colors.rgb(204, 196, 168)
+    DistrictKind.RESIDENTIAL -> Colors.rgb(212, 202, 174)
+    DistrictKind.CRAFT -> Colors.rgb(202, 190, 162)
+    DistrictKind.MARKET -> Colors.rgb(220, 212, 190)
+    DistrictKind.PATRICIATE -> Colors.rgb(208, 202, 180)
+    DistrictKind.CIVIC -> Colors.rgb(214, 208, 190)
+    DistrictKind.MILITARY -> Colors.rgb(196, 190, 172)
+    DistrictKind.GATE -> Colors.rgb(200, 194, 176)
+    DistrictKind.CITADEL -> Colors.rgb(192, 186, 170)
   }
 
   companion object {

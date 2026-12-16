@@ -120,31 +120,11 @@ class PlanStyle(
     }
   }
 
-  /**
-   * Roofs, filled and outlined.
-   *
-   * The outline is drawn per building rather than once for all of them, because two adjacent buildings must
-   * show the party wall between them - a single combined path would merge a terrace into one blob, which is the
-   * difference between a street of houses and a warehouse.
-   */
   private fun buildings(g: Graphics2D, view: Viewport, features: List<VectorFeature>) {
-    val outlinePixels = OUTLINE_PIXELS.coerceAtMost((MAX_OUTLINE_SHARE / view.metresPerPixel).toFloat())
-
-    for (feature in features) {
-      if (feature.kind != FeatureKind.BUILDING || feature !is FootprintFeature) continue
-      if (!MapVisibility.draws(feature.kind, view.metresPerPixel)) continue
-
-      val path = cornersPath(view, feature)
-
-      g.color = WaterInk.rgba(palette.districtTone(DistrictKind.RESIDENTIAL), ROOF_ALPHA)
-      g.fill(path)
-
-      if (outlinePixels > 0f) {
-        g.color = WaterInk.rgba(palette.outline, OUTLINE_ALPHA)
-        g.stroke = BasicStroke(outlinePixels, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER)
-        g.draw(path)
-      }
-    }
+    val buildings = features
+      .filterIsInstance<FootprintFeature>()
+      .filter { it.kind == FeatureKind.BUILDING && MapVisibility.draws(it.kind, view.metresPerPixel) }
+    RoofInk.draw(g, view, buildings)
   }
 
   private fun walls(g: Graphics2D, view: Viewport, features: List<VectorFeature>) {
@@ -226,7 +206,7 @@ class PlanStyle(
   companion object {
 
     /** Bumped whenever any pass changes what it draws. Part of the tile cache key; see [AtlasStyle.VERSION]. */
-    const val VERSION = 4
+    const val VERSION = 5
 
     /**
      * Coarsest zoom the plan style is used at. Above this the atlas draws instead.
@@ -247,20 +227,10 @@ class PlanStyle(
     private const val MIN_HEDGE_PIXELS = 0.6f
 
     private const val DISTRICT_ALPHA = 0.85
-    private const val ROOF_ALPHA = 0.95
     private const val STREET_ALPHA = 0.9
     private const val WALL_ALPHA = 0.95
-    private const val OUTLINE_ALPHA = 0.55
 
     private const val MIN_STREET_PIXELS = 1.4
     private const val MIN_WALL_PIXELS = 1.8
-
-    /**
-     * Building outlines, thinned out as the view pulls back and dropped entirely once they would be thicker
-     * than the roofs they surround - past that point the outline is the only thing visible and a town reads as
-     * a solid dark mass.
-     */
-    private const val OUTLINE_PIXELS = 0.7f
-    private const val MAX_OUTLINE_SHARE = 4.0
   }
 }
