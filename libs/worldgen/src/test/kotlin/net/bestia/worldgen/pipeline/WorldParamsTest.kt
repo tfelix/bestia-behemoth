@@ -158,7 +158,8 @@ class WorldParamsTest {
     // Moved with `GroundCoverParams.forageShare`, when forage patches began growing among the herbs.
     // Moved with `ChunkMaterializer.VERSION` 21, when the Shrines of Atonement were built.
     // Moved with `ChunkMaterializer.VERSION` 22, with the vegetation patch field above.
-    assertEquals(412_634_403_112_763_199L, WorldParams.DEFAULT.chunkTierVersion, "re-pin: the chunk tier moved")
+    // Moved with `ChunkMaterializer.VERSION` 23, when town buildings were kept out of the water.
+    assertEquals(-928_296_579_651_328_306L, WorldParams.DEFAULT.chunkTierVersion, "re-pin: the chunk tier moved")
   }
 
   private fun config() = StandardWorld.demoConfig().copy(widthCells = 64, heightCells = 64)
