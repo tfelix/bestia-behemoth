@@ -72,6 +72,12 @@ class StatusEffectService(
     if (isImmune(world, definition, targetId, pricePaid)) {
       return false
     }
+    if (world.isGhost(targetId)) {
+      // Judged on the copy above, and once more by the entity's own node, which applies it. See `OwedStatus`.
+      val apply = StatusDue.Apply(definitionId, level, sourceEntityId, durationSeconds, amount, potency, pricePaid)
+      world.oweToOwner(targetId, apply)
+      return true
+    }
 
     val script = statusEffectScriptRegistry.getOrThrow(definition.script)
 
@@ -156,6 +162,10 @@ class StatusEffectService(
   fun removeEffect(world: World, targetId: EntityId, definitionId: Long, reason: RemovalReason): Boolean {
     val effects = world.get(targetId, StatusEffects::class) ?: return false
     val removed = effects.activeEffects.filter { it.definitionId == definitionId }
+    if (removed.isNotEmpty() && world.isGhost(targetId)) {
+      world.oweToOwner(targetId, StatusDue.Remove(definitionId, reason, from = null))
+      return true
+    }
     if (removed.isEmpty() || !effects.removeEffect(definitionId)) {
       return false
     }
@@ -168,6 +178,11 @@ class StatusEffectService(
 
   /** Drops only the [definitionId] that [sourceEntityId] put on [targetId], for an effect several may put there. */
   fun removeEffectFrom(world: World, targetId: EntityId, definitionId: Long, sourceEntityId: EntityId, reason: RemovalReason) {
+    if (world.isGhost(targetId)) {
+      world.oweToOwner(targetId, StatusDue.Remove(definitionId, reason, from = sourceEntityId))
+      return
+    }
+
     val removed = world.get(targetId, StatusEffects::class)?.removeEffectFrom(definitionId, sourceEntityId).orEmpty()
     if (removed.isEmpty()) {
       return
