@@ -2,6 +2,8 @@ package net.bestia.zone.battle.ecs.damage
 
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verifyOrder
+import net.bestia.zone.cluster.ghost.GhostFeed
 import net.bestia.zone.battle.ecs.status.Health
 import net.bestia.zone.cluster.link.LinkTopic
 import net.bestia.zone.cluster.link.NodeLink
@@ -20,7 +22,8 @@ class GhostHitRelaySystemTest {
       true
     }
   }
-  private val world = testWorld(systems = listOf(GhostHitRelaySystem(link), ReceivedDamageSystem()))
+  private val feed = mockk<GhostFeed>(relaxed = true)
+  private val world = testWorld(systems = listOf(GhostHitRelaySystem(link, feed), ReceivedDamageSystem()))
 
   @Test
   fun `a hit on a ghost goes to its owner and takes nothing from the copy`() {
@@ -31,7 +34,12 @@ class GhostHitRelaySystemTest {
     }
 
     world.tick(TICK)
+    world.tick(TICK)
 
+    verifyOrder {
+      feed.showNow(any(), OWNER, ATTACKER)
+      link.send(OWNER, LinkTopic.GHOST_HITS, any())
+    }
     assertEquals(listOf(OWNER), sent.map { it.first })
     assertEquals(ghost, sent.single().second.targetId)
     assertEquals(listOf(IncomingDamage.DamageAmount(4, ATTACKER)), sent.single().second.hits)

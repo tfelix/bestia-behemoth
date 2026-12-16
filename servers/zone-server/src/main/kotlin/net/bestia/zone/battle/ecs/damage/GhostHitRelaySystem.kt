@@ -1,6 +1,7 @@
 package net.bestia.zone.battle.ecs.damage
 
 import net.bestia.zone.battle.ecs.attack.AttackSystem
+import net.bestia.zone.cluster.ghost.GhostFeed
 import net.bestia.zone.cluster.link.LinkTopic
 import net.bestia.zone.cluster.link.NodeLink
 import net.bestia.zone.ecs.core.ComponentClassSet
@@ -14,11 +15,13 @@ import org.springframework.stereotype.Component as SpringComponent
  * Sends the hits that landed on a ghost to the node that simulates the entity. There they are staged like a
  * hit of that node, so its wards, its death and its loot rules decide what the hit does.
  *
- * A hit is staged at the end of a tick, so it leaves in the next one.
+ * A hit is staged at the end of a tick, so it leaves in the next one. Its attacker is shown to the owner first,
+ * wherever it stands: the owner's aggro and kill credit ask who it was.
  */
 @SpringComponent
 class GhostHitRelaySystem(
   private val link: NodeLink,
+  private val feed: GhostFeed,
 ) : System {
   override val phase = Phase.COMBAT
   override val after = setOf(AttackSystem::class)
@@ -28,6 +31,8 @@ class GhostHitRelaySystem(
   override val writes: ComponentClassSet = setOf(IncomingDamage::class)
 
   override fun update(world: World, deltaTime: Float) {
+    val landed = ArrayList<Pair<Int, GhostHits>>()
+
     world.query(Ghost::class, IncomingDamage::class).each { id ->
       val staged = get<IncomingDamage>()
       val hits = staged.drain()
@@ -37,8 +42,17 @@ class GhostHitRelaySystem(
         if (staged.amounts.isEmpty()) world.remove(id, IncomingDamage::class)
       }
 
-      // An owner that cannot be reached is gone or restarting, and its ghosts go with it: the hit hits nothing.
-      if (hits.isNotEmpty()) link.send(get<Ghost>().ownerNodeId, LinkTopic.GHOST_HITS, GhostHits(id, hits).encode())
+      if (hits.isNotEmpty()) landed += get<Ghost>().ownerNodeId to GhostHits(id, hits)
     }
+
+    // After the tick: showing an attacker reads all of its components.
+    if (landed.isNotEmpty()) world.post { landed.forEach { (ownerNodeId, hits) -> send(this, ownerNodeId, hits) } }
+  }
+
+  private fun send(world: World, ownerNodeId: Int, landed: GhostHits) {
+    landed.hits.map { it.sourceEntityId }.distinct().forEach { feed.showNow(world, ownerNodeId, it) }
+
+    // An owner that cannot be reached is gone or restarting, and its ghosts go with it: the hit hits nothing.
+    link.send(ownerNodeId, LinkTopic.GHOST_HITS, landed.encode())
   }
 }
