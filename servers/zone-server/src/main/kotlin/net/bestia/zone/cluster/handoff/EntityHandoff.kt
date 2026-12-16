@@ -2,6 +2,7 @@ package net.bestia.zone.cluster.handoff
 
 import io.github.oshai.kotlinlogging.KotlinLogging
 import io.micrometer.core.instrument.MeterRegistry
+import net.bestia.protocol.EnvelopeProto.Envelope
 import net.bestia.zone.cluster.CellTable
 import net.bestia.zone.cluster.WorldCells
 import net.bestia.zone.cluster.ghost.GhostBand
@@ -10,18 +11,24 @@ import net.bestia.zone.cluster.link.LinkStream
 import net.bestia.zone.cluster.link.LinkTopic
 import net.bestia.zone.cluster.link.LinkWatcher
 import net.bestia.zone.cluster.link.NodeLink
+import net.bestia.zone.cluster.relay.GatewayRoutes
+import net.bestia.zone.cluster.relay.MovingSessions
+import net.bestia.zone.cluster.relay.RemoteSessions
 import net.bestia.zone.cluster.relay.RoutingOutMessageHandler
 import net.bestia.zone.ecs.codec.EntityCodec
-import net.bestia.zone.ecs.codec.EntityImage
 import net.bestia.zone.ecs.codec.EntityStaysException
 import net.bestia.zone.ecs.core.World
-import net.bestia.zone.identity.ecs.Account
 import net.bestia.zone.entity.VanishEntitySMSG
+import net.bestia.zone.identity.ecs.Account
+import net.bestia.zone.message.ClientSockets
 import net.bestia.zone.message.EntityUpdate
 import net.bestia.zone.message.StateBatchSMSG
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.persistence.HandoverBarrier
 import net.bestia.zone.persistence.Persistent
+import net.bestia.zone.session.ConnectionInfoService
+import net.bestia.zone.session.LocalClientInbound
+import net.bestia.zone.session.NoActiveSessionException
 import net.bestia.zone.util.EntityId
 import net.bestia.zone.world.stream.ChunkEntityVisibility
 import org.springframework.stereotype.Component
@@ -31,11 +38,14 @@ import java.util.concurrent.CompletableFuture
  * The sending side of a handoff. An entity that stands on another node's ground is given to that node: who
  * simulates an entity follows from where it stands.
  *
- * The entity leaves this world before the other node answers, so at no time two nodes simulate it. Until
- * the answer its image is kept here. A saved entity is offered only once this node's writes about it are in
- * the database. Without an answer it is offered again, and after [MAX_TRIES] it comes back into this world.
+ * A player in play goes as a group: the master, the entity it drives, and its bestias on the same ground,
+ * together with the session. The session follows the master. A bestia that stays behind follows alone when it
+ * steps over.
  *
- * Entities of a player do not go this way yet: their session has to change its node with them.
+ * The entities leave this world before the other node answers, so at no time two nodes simulate them. Until
+ * the answer their images are kept here. Saved entities are offered only once this node's writes about them
+ * are in the database. Without an answer they are offered again, and after [MAX_TRIES] they come back into
+ * this world.
  */
 @Component
 class EntityHandoff(
@@ -49,15 +59,24 @@ class EntityHandoff(
   private val standing: ChunkEntityVisibility,
   private val link: NodeLink,
   private val clients: RoutingOutMessageHandler,
+  private val sockets: ClientSockets,
+  private val sessions: ConnectionInfoService,
+  private val played: PlayedSessions,
+  private val moving: MovingSessions,
+  private val routes: GatewayRoutes,
+  private val remote: RemoteSessions,
+  private val inbound: LocalClientInbound,
   meters: MeterRegistry,
 ) : LinkWatcher {
+
+  private class Crosser(val id: EntityId, val to: Int, val accountId: Long?)
 
   private class Leaving(val offer: HandoffOffer, val to: Int, var isWritten: Boolean) {
     var tries = 0
     var isBusy = false
   }
 
-  /** Entities that left this world and are not yet known to live in another. */
+  /** What left this world and is not yet known to live in another, by the id of its first entity. */
   private val leaving = HashMap<EntityId, Leaving>()
 
   /** Entities that hold state of this node. Named once in the log, then left alone. */
@@ -78,99 +97,153 @@ class EntityHandoff(
     if (band.hasNeighbours()) {
       // An entity waits in this world for a node that is away: here it is simulated, in a kept image it is not.
       val reachable = link.connectedPeers().mapTo(HashSet()) { it.nodeId }
-      crossers(world).filter { (_, to) -> to in reachable }.forEach { (id, to) -> letGo(world, id, to) }
+      val (owned, unowned) = crossers(world).filter { it.to in reachable }.partition { it.accountId != null }
+      unowned.forEach { letGo(world, listOf(it.id), it.to, accountId = null) }
+      owned.groupBy { it.accountId!! }.forEach { (accountId, entities) -> letGoOf(world, accountId, entities) }
     }
 
     leaving.filterValues { !it.isBusy }.keys.forEach { carryOn(world, it) }
     leavingCount = leaving.size
   }
 
-  private fun crossers(world: World): List<Pair<EntityId, Int>> {
-    val crossers = ArrayList<Pair<EntityId, Int>>()
-    world.query(Position::class).without(Account::class).each { id ->
+  private fun crossers(world: World): List<Crosser> {
+    val crossers = ArrayList<Crosser>()
+    world.query(Position::class).each { id ->
       val chunk = standing.chunkAt(get<Position>().toVec3L())
       val owner = cells.ownerOf(worldCells.ofColumn(chunk.x, chunk.y))
-      if (owner != null && owner != self.nodeId && id !in staying) crossers += id to owner
+      if (owner != null && owner != self.nodeId && id !in staying) {
+        crossers += Crosser(id, owner, world.get(id, Account::class)?.accountId)
+      }
     }
 
     return crossers
   }
 
-  private fun letGo(world: World, id: EntityId, to: Int) {
-    val image = try {
-      codec.encode(world, id)
-    } catch (e: EntityStaysException) {
-      staying += id
-      LOG.warn { "Entity $id stands on ground of node $to and cannot be given to it: ${e.message}" }
+  private fun letGoOf(world: World, accountId: Long, entities: List<Crosser>) {
+    val (masterId, activeId) = try {
+      sessions.getSelectedMasterEntityId(accountId) to sessions.getActiveEntityId(accountId)
+    } catch (_: NoActiveSessionException) {
+      // Nobody plays them here, so each is where its ground says, like any other entity.
+      entities.forEach { letGo(world, listOf(it.id), it.to, accountId = null) }
       return
     }
-    val chunk = standing.chunkAt(world.get(id, Position::class)!!.toVec3L())
-    val viewers = standing.seenAcrossBorder(id).toLongArray()
 
-    val isSaved = world.has(id, Persistent::class)
-    if (isSaved) barrier.saveBeforeLeaving(world, listOf(id))
-    world.evict(id)
-    leaving[id] = Leaving(HandoffOffer(image, chunk.x, chunk.y, viewers), to, isWritten = !isSaved)
+    // The session follows the master, and only together with the entity the player drives.
+    val to = entities.firstOrNull { it.id == masterId }?.to ?: return
+    if (entities.none { it.id == activeId && it.to == to }) return
+
+    val group = entities.filter { it.to == to }.map { it.id }.sortedBy { it != masterId }
+    letGo(world, group, to, accountId)
   }
 
-  private fun carryOn(world: World, id: EntityId) {
-    val entity = leaving[id] ?: return
-    if (entity.tries >= MAX_TRIES) {
-      comeBack(world, id)
+  /** @param accountId set when [ids] are a player in play, the master first */
+  private fun letGo(world: World, ids: List<EntityId>, to: Int, accountId: Long?) {
+    val images = try {
+      ids.map { codec.encode(world, it) }
+    } catch (e: EntityStaysException) {
+      staying += ids
+      LOG.warn { "Entities $ids stand on ground of node $to and cannot be given to it: ${e.message}" }
+      return
+    }
+    val travellers = images.map { Traveller(it, standing.seenAcrossBorder(it.id).toLongArray()) }
+    val chunk = standing.chunkAt(world.get(ids.first(), Position::class)!!.toVec3L())
+    val session = accountId?.let { played.leave(it, ids.toSet(), gatewayOf(it)) }
+
+    val saved = ids.filter { world.has(it, Persistent::class) }
+    if (saved.isNotEmpty()) barrier.saveBeforeLeaving(world, saved)
+    ids.forEach(world::evict)
+
+    val entry = Leaving(HandoffOffer(travellers, chunk.x, chunk.y, session), to, isWritten = saved.isEmpty())
+    leaving[ids.first()] = entry
+    if (accountId != null) {
+      // The session ends here before the other node hears of it, so no node thinks it has the player twice.
+      entry.isBusy = true
+      played.endHere(accountId).whenComplete { _, _ -> this.world.post { entry.isBusy = false } }
+    }
+  }
+
+  private fun gatewayOf(accountId: Long): Int {
+    return remote.gatewayOf(accountId)?.nodeId ?: self.nodeId
+  }
+
+  private fun carryOn(world: World, key: EntityId) {
+    val entry = leaving[key] ?: return
+    if (entry.tries >= MAX_TRIES) {
+      comeBack(world, key)
       return
     }
 
-    entity.tries++
-    entity.isBusy = true
-    if (entity.isWritten) offer(id, entity) else awaitWritten(id)
+    entry.tries++
+    entry.isBusy = true
+    if (entry.isWritten) offer(key, entry) else awaitWritten(entry)
   }
 
   /** The wait blocks, so it runs off the tick. */
-  private fun awaitWritten(id: EntityId) {
+  private fun awaitWritten(entry: Leaving) {
     CompletableFuture.supplyAsync { barrier.awaitWritten() }.whenComplete { isWritten, _ ->
       world.post {
-        leaving[id]?.let {
-          it.isWritten = isWritten == true
-          it.isBusy = false
-        }
+        entry.isWritten = isWritten == true
+        entry.isBusy = false
       }
     }
   }
 
-  private fun offer(id: EntityId, entity: Leaving) {
-    link.call(entity.to, LinkTopic.HANDOFF, entity.offer.encode()).whenComplete { answer, failure ->
-      // An answer that cannot be read counts as none, so the entity is asked for again and not kept for ever.
+  private fun offer(key: EntityId, entry: Leaving) {
+    link.call(entry.to, LinkTopic.HANDOFF, entry.offer.encode()).whenComplete { answer, failure ->
+      // An answer that cannot be read counts as none, so the offer is made again and not kept for ever.
       val read = if (failure == null) runCatching { HandoffAnswer.decode(answer) }.getOrNull() else null
-      world.post { answered(this, id, read) }
+      world.post { answered(this, key, read) }
     }
   }
 
-  /** @param answer null when the call failed; the entity may live there all the same */
-  private fun answered(world: World, id: EntityId, answer: HandoffAnswer?) {
-    val entity = leaving[id] ?: return
+  /** @param answer null when the call failed; the entities may live there all the same */
+  private fun answered(world: World, key: EntityId, answer: HandoffAnswer?) {
+    val entry = leaving[key] ?: return
 
     when (answer) {
-      null -> entity.isBusy = false
-      HandoffAnswer.NotMyGround -> comeBack(world, id)
+      null -> entry.isBusy = false
+      HandoffAnswer.Refused -> comeBack(world, key)
       is HandoffAnswer.Taken -> {
-        leaving.remove(id)
+        leaving.remove(key)
         taken.increment()
-        tellItIsGone(id, answer.unseen)
+        answer.unseen.forEach { (id, accountIds) -> tellItIsGone(id, accountIds) }
+        entry.offer.session?.let { playsOn(it, entry.to) }
       }
     }
   }
 
-  private fun comeBack(world: World, id: EntityId) {
-    val entity = leaving.remove(id) ?: return
+  private fun playsOn(session: SessionImage, nodeId: Int) {
+    val accountId = session.accountId
+    if (session.gatewayNodeId != self.nodeId) {
+      remote.gatewayOf(accountId)?.let { remote.disconnected(accountId, it) }
+    } else if (sockets.isConnected(accountId)) {
+      routes.route(accountId, nodeId, session.authorities)
+    }
+    moving.arrivedOn(accountId, nodeId)
+  }
+
+  private fun comeBack(world: World, key: EntityId) {
+    val entry = leaving.remove(key) ?: return
     cameBack.increment()
+    val session = entry.offer.session
 
     // Its ghost stands here: the other node took it and only the answer was lost.
-    if (world.isGhost(id)) return
+    if (world.isGhost(key)) {
+      session?.let { playsOn(it, entry.to) }
+      return
+    }
 
-    LOG.warn { "Entity $id comes back: node ${entity.to} did not take it" }
-    codec.decode(world, entity.offer.image)
-    // It stands on ground nobody here holds, so this node shows it to nobody until it is taken or walks back.
-    tellItIsGone(id, entity.offer.viewers)
+    LOG.warn { "Entities ${entry.offer.travellers.map { it.image.id }} come back: node ${entry.to} did not take them" }
+    for (traveller in entry.offer.travellers) {
+      codec.decode(world, traveller.image)
+      // It stands on ground nobody here holds, so this node shows it to nobody until it is taken or walks back.
+      tellItIsGone(traveller.image.id, traveller.viewers)
+    }
+    if (session != null) {
+      played.settle(session).whenComplete { _, _ ->
+        moving.cameBack(session.accountId).forEach { inbound.received(session.accountId, Envelope.parseFrom(it)) }
+      }
+    }
   }
 
   private fun tellItIsGone(id: EntityId, accountIds: LongArray) {
