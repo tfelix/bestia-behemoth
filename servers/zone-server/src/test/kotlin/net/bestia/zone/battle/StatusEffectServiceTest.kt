@@ -1,5 +1,8 @@
 package net.bestia.zone.battle
 
+import net.bestia.zone.battle.status.RemovalReason
+import io.mockk.mockk
+import net.bestia.zone.ecs.core.Ghost
 import net.bestia.zone.battle.status.StatusEffectId
 import net.bestia.zone.battle.status.CombatValues
 import net.bestia.zone.battle.ecs.status.CombatStats
@@ -54,6 +57,36 @@ class StatusEffectServiceTest {
 
     assertFalse(service.applyEffect(world, warded, HARM, level = 1, sourceEntityId = player()))
     assertFalse(world.getOrThrow(warded, StatusEffects::class).hasEffect(HARM))
+  }
+
+  @Test
+  fun `an effect for the copy of another node's entity is left for that node, and so is its removal`() {
+    val source = world.createEntity { }
+    val ghost = world.createEntity { id ->
+      add(id, Ghost(ownerNodeId = 32))
+      add(id, StatusEffects())
+    }
+
+    assertTrue(service.applyEffect(world, ghost, HELP, level = 2, sourceEntityId = source))
+
+    assertFalse(world.getOrThrow(ghost, StatusEffects::class).hasEffect(HELP))
+    val apply = world.takeOwed(StatusDue::class).single()
+    assertEquals(ghost to 32, apply.entityId to apply.ownerNodeId)
+
+    // What the owner then does with it, here on an entity of this node.
+    val entity = world.createEntity { }
+    val owed = OwedStatus(service, mockk(relaxed = true))
+    owed.give(world, entity, OwedStatus.encode(apply.due))
+    assertTrue(world.getOrThrow(entity, StatusEffects::class).hasEffect(HELP))
+
+    // The copy shows the effect with its next image; only then can something here take it off.
+    service.applyEffect(world, entity, HELP, level = 2)
+    world.add(ghost, world.getOrThrow(entity, StatusEffects::class))
+    assertTrue(service.removeEffect(world, ghost, HELP, RemovalReason.DISPELLED))
+    val remove = world.takeOwed(StatusDue::class).single()
+    owed.give(world, entity, OwedStatus.encode(remove.due))
+
+    assertFalse(world.getOrThrow(entity, StatusEffects::class).hasEffect(HELP))
   }
 
   @Test
