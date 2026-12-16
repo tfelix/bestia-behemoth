@@ -61,7 +61,8 @@ class VegetationStage(
 
   // 2: `SurfaceSampler.biomeAt` frays biome edges, and the canopy averages it. This stage draws no random
   // numbers, so the bump reseeds nothing.
-  override val version = 2
+  // 3: the patch field has a wood scale and a stand scale (`VegetationScatter.patchAt`).
+  override val version = 3
 
   /**
    * The catalogue is folded as well as the params, and it is not optional.

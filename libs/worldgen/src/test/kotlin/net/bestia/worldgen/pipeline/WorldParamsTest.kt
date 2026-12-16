@@ -149,14 +149,16 @@ class WorldParamsTest {
     // Only the world tier moved when the Shrines of Atonement were placed: `AtonementShrineParams`.
     // Only the world tier moved when gold was split into motherlodes, veins and placer: `ResourceParams.gold`.
     // Only the world tier moved when fallen soldiers were marked on battlefields and ruins: `DressingParams`.
-    assertEquals(-1_393_998_669_787_656_382L, WorldParams.DEFAULT.version, "re-pin: the world tuning moved")
+    // Both halves moved when woods got a 700 m wood scale and a stand scale inside it: `VegetationParams`.
+    assertEquals(-2_198_487_425_034_814_818L, WorldParams.DEFAULT.version, "re-pin: the world tuning moved")
     // Pinned as a pair so each half stays checkable: a world-tier retune has to move the number above and
     // leave this one alone, and a chunk-tier one the reverse. This is the half the chunk cache is keyed on.
     // Moved with `ChunkMaterializer.VERSION` 19, when POIs stopped being props, and with `LootScatterParams` and
     // `ChunkMaterializer.VERSION` 20, when amethyst was scattered in the mountains.
     // Moved with `GroundCoverParams.forageShare`, when forage patches began growing among the herbs.
     // Moved with `ChunkMaterializer.VERSION` 21, when the Shrines of Atonement were built.
-    assertEquals(5_729_722_140_516_678_743L, WorldParams.DEFAULT.chunkTierVersion, "re-pin: the chunk tier moved")
+    // Moved with `ChunkMaterializer.VERSION` 22, with the vegetation patch field above.
+    assertEquals(412_634_403_112_763_199L, WorldParams.DEFAULT.chunkTierVersion, "re-pin: the chunk tier moved")
   }
 
   private fun config() = StandardWorld.demoConfig().copy(widthCells = 64, heightCells = 64)
