@@ -107,6 +107,23 @@ class GhostFeedTest {
     assertEquals(listOf("image $blob"), sent)
   }
 
+  @Test
+  fun `an entity shown on demand is shown at once and for as long as it is pinned, wherever it stands`() {
+    world.get(blob, Position::class)!!.x = 0
+
+    sut.showNow(world, NEIGHBOUR, blob)
+    sut.send(world)
+    nanos += GhostFeed.REPEAT_NANOS
+    sut.send(world)
+
+    assertEquals(listOf("image $blob", "image $blob"), sent)
+
+    nanos += GhostFeed.PINNED_NANOS
+    sut.send(world)
+
+    assertEquals("gone $blob", sent.last())
+  }
+
   private fun describe(topic: LinkTopic, payload: ByteArray): String {
     return if (topic == LinkTopic.GHOST_IMAGE) "image ${GhostImage.decode(payload).entityId}" else "gone ${ByteBuffer.wrap(payload).long}"
   }
