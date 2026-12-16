@@ -25,7 +25,10 @@ enum class LinkTopic(val wireId: Int, val stream: LinkStream) {
   GHOST_GONE(11, LinkStream.REPLICATION),
 
   /** A node to the owner of an entity: the hits its own entities landed on the copy it holds. See `battle.ecs.damage`. */
-  GHOST_HITS(12, LinkStream.CALLS);
+  GHOST_HITS(12, LinkStream.CALLS),
+
+  /** A node to the owner of an entity: an event about it, for everyone who watches it. See `cluster.ghost`. */
+  GHOST_EVENT(13, LinkStream.REPLICATION);
 
   companion object {
     private val byWireId = entries.associateBy { it.wireId }

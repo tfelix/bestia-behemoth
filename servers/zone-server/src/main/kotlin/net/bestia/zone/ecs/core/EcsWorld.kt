@@ -301,6 +301,10 @@ class EcsWorld(
     isGhostNow(id)
   }
 
+  override fun ghostOwnerOf(id: EntityId): Int? = owner.requireOwned {
+    if (ghosts.size == 0) null else ghosts.get(id)?.ownerNodeId
+  }
+
   private fun isGhostNow(id: EntityId): Boolean {
     return ghosts.size > 0 && ghosts.has(id)
   }
