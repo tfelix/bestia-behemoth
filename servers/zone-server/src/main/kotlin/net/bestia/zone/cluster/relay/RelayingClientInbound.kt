@@ -32,6 +32,7 @@ class RelayingClientInbound(
   private val sockets: ClientSockets,
   private val tickets: HttpTicketService,
   private val held: HeldClients,
+  private val moving: MovingSessions,
 ) : ClientInbound {
 
   /** Disconnects a sim node was not told yet, as `simNodeId to accountId`. It would keep the player in its world. */
@@ -80,6 +81,8 @@ class RelayingClientInbound(
 
     val simNode = routes.simNodeOf(accountId)
     if (simNode == null) {
+      if (moving.isOnTheMove(accountId) && moving.take(accountId, envelope.toByteArray())) return
+
       local.received(accountId, envelope)
       return
     }

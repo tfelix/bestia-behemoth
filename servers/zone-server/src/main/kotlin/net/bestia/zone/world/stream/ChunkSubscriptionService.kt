@@ -290,6 +290,15 @@ class ChunkSubscriptionService(
     }
   }
 
+  /**
+   * [accountId] plays on another node now and keeps what it holds. The owners of its foreign chunks are not
+   * told it let go: its new node tells them where it plays.
+   */
+  fun movedAway(accountId: Long) {
+    watchedElsewhere.remove(accountId)
+    forget(accountId)
+  }
+
   /** Drops every trace of a connection. Called on disconnect and when a session is deactivated. */
   fun forget(accountId: Long) {
     sentTo(accountId).toList().forEach { unsend(accountId, it, notify = false) }

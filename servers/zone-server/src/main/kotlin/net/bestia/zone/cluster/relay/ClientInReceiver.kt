@@ -16,13 +16,18 @@ class ClientInReceiver(
   private val remote: RemoteSessions,
   private val local: LocalClientInbound,
   private val link: NodeLink,
+  private val moving: MovingSessions,
 ) : LinkReceiver {
 
   override val topic = LinkTopic.CLIENT_IN
 
   override fun receive(from: LinkPeer, payload: ByteArray) {
     val message = RelayCodec.fromClient(payload)
-    if (!remote.isFrom(message.accountId, from)) return
+    val isFromItsGateway = remote.isFrom(message.accountId, from)
+    if (isFromItsGateway || !moving.cameFrom(message.accountId, from.nodeId)) {
+      // The session is on its way to another node or there already: that node gets the message.
+      if (moving.take(message.accountId, message.envelope) || !isFromItsGateway) return
+    }
 
     try {
       local.received(message.accountId, Envelope.parseFrom(message.envelope))

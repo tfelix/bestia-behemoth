@@ -1,5 +1,6 @@
 package net.bestia.zone.control
 
+import net.bestia.zone.session.AccountLeftNodeEvent
 import net.bestia.zone.session.AccountDisconnectedEvent
 import net.bestia.zone.config.WorldRulesConfig
 import org.springframework.context.event.EventListener
@@ -55,6 +56,12 @@ class MoveRequestRateLimit(private val config: WorldRulesConfig) {
 
       return true
     }
+  }
+
+  /** Kept on this node only, so it ends as it does for an account that went away. */
+  @EventListener
+  fun handleAccountLeftNode(event: AccountLeftNodeEvent) {
+    handleAccountDisconnected(AccountDisconnectedEvent(this, event.accountId))
   }
 
   @EventListener
