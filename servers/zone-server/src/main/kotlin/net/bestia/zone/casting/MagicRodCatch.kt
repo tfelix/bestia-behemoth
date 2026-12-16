@@ -1,5 +1,6 @@
 package net.bestia.zone.casting
 
+import net.bestia.zone.battle.ManaChange
 import net.bestia.zone.battle.StatusEffectService
 import net.bestia.zone.battle.ecs.effects.StatusEffects
 import net.bestia.zone.battle.ecs.status.Mana
@@ -21,7 +22,7 @@ object MagicRodCatch {
       ?.firstOrNull { it.definitionId == StatusEffectId.MAGIC_ROD.id }
       ?: return false
 
-    world.get(targetId, Mana::class)?.let { it.current += manaCost * refundPercent(rod.level) / 100 }
+    ManaChange.change(world, targetId, manaCost * refundPercent(rod.level) / 100)
     statusEffects.removeEffect(world, targetId, StatusEffectId.MAGIC_ROD.id, RemovalReason.CANCELLED)
 
     return true
