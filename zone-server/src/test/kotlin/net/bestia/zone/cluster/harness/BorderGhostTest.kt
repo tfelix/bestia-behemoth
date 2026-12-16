@@ -4,6 +4,7 @@ import net.bestia.worldgen.core.ChunkPos
 import net.bestia.zone.aoi.EntityAOIService
 import net.bestia.zone.battle.damage.DamageEntitySMSG
 import net.bestia.zone.battle.ecs.damage.IncomingDamage
+import net.bestia.zone.battle.ecs.damage.TakenDamage
 import net.bestia.zone.battle.ecs.status.Health
 import net.bestia.zone.cluster.harness.PlayerAtTheBorder.Companion.WAIT
 import net.bestia.zone.ecs.core.Ghost
@@ -91,17 +92,20 @@ class BorderGhostTest {
 
   @Test
   @Order(5)
-  fun `a hit on the ghost hurts the bestia on the node that simulates it`() {
+  fun `a hit on the ghost hurts the bestia on the node that simulates it, which knows who hit`() {
     world.onTick(world.east) { get(blob, Health::class)!!.let { it.current = it.max } }
     val healthy = world.onTick(world.east) { get(blob, Health::class)!!.current }
+    val attacker = player.spawnBlobAtHome()
 
     inTheWest {
       val staged = get(blob, IncomingDamage::class) ?: add(blob, IncomingDamage())
-      staged.add(HIT, sourceEntity = ATTACKER)
+      staged.add(HIT, sourceEntity = attacker)
     }
 
     await().atMost(WAIT).until { world.onTick(world.east) { get(blob, Health::class)!!.current } < healthy }
     await().atMost(WAIT).until { inTheWest { get(blob, Health::class)!!.current } < healthy }
+    val known = world.onTick(world.east) { isGhost(attacker) to get(blob, TakenDamage::class)?.mostRecentAttacker(withinMs = 60_000) }
+    assertEquals(true to attacker, known)
   }
 
   @Test

@@ -104,6 +104,14 @@ class PlayerAtTheBorder(private val world: SplitWorld) {
     return blob to world.onTick(world.east) { standing.chunkHolding(blob)!! }
   }
 
+  /** @return a bestia of the west node that stands far from the border */
+  fun spawnBlobAtHome(): EntityId {
+    world.west.bean<BestiaCatalogue>().learnset(BLOB)
+    val spawner = world.west.bean<BestiaEntitySpawner>()
+
+    return world.onTick(world.west) { spawner.spawnMob(this, BLOB, home, persistent = false) }
+  }
+
   companion object {
     val WAIT: Duration = Duration.ofSeconds(20)
 
