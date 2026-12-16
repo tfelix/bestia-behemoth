@@ -155,7 +155,9 @@ internal object Districts {
     settlement: Int,
     settlementNameSeed: Long,
     cultureIndex: Int,
-    nextId: () -> FeatureId
+    nextId: () -> FeatureId,
+    /** The patch kept open as the market square, or -1. A district though nobody lives on it: it is a place. */
+    square: Int = -1
   ): List<VectorFeature> {
     val out = ArrayList<VectorFeature>(patches.size)
 
@@ -176,7 +178,7 @@ internal object Districts {
       // The same floor the inferred path uses, and for the same reason: below it a "quarter" is a house and its
       // neighbours. A patch under it is ground the town did not use - a park, a patch a river cut to a sliver, or
       // somewhere the building cap never reached - and it gets no district rather than an empty one.
-      if (held < MIN_BUILDINGS) continue
+      if (held < MIN_BUILDINGS && index != square) continue
 
       // `runCatching` for the reason every producer of a ring has one: a patch cut by a river to a sliver is under
       // the degeneracy floor, and that is a district the town does not get rather than a stage that throws on the

@@ -344,7 +344,7 @@ class TownStage(
   // 17: a wall closes across the seam of its circuit, and the towers there stand apart.
   // 18: no building stands across a town wall or in the citadel's keep - see `WorldGround.WallLine` and `keepOf`.
   // 19: a building is a prefab turned to the nearest world axis and set on whole metres - see `BuildingPrefabs`.
-  override val version = 21
+  override val version = 22
 
   override val paramsVersion get() = GenRng.hash(params.digest().value, Culture.catalogueDigest(), SettlementTier.catalogueDigest())
   /**
@@ -487,24 +487,18 @@ class TownStage(
     val circuits = circuitsOf(town, frame, streamBase)
     val wallLine = WorldGround.WallLine(circuits.map { it.ring }, params.wallThickness * TOWER_SIZE * sqrt(2.0))
 
-    // A patched core, for the settlements big enough to have quarters. Below `TOWN` a settlement is one to three
-    // patches across, so a partition of it is a partition of nothing - and the grown streets it already had are
-    // what a village looks like anyway.
-    //
-    // Extending this to villages was measured and is not a gate flip: their grown streets cross the patches, so
-    // `blockedByStreet` drops most of the core's plots and three villages went from 81/105/83 buildings to
-    // 75/70/75 on more street. The core has to be laid where the grown streets are not before it can come down.
+    // Quarters, for the settlements big enough to have them. Below `TOWN` a settlement is one to three patches
+    // across, so a partition of it is a partition of nothing, and a village is laid along its road instead.
     val patches = if (town.tier <= SettlementTier.TOWN) {
+      // The town's own outline, scaled down, so an elongated town gets elongated quarters.
+      val sown = ConvexPolygons.scaledAbout(frame.boundary.vertices, frame.centre, TownPatches.CORE_SHARE)
       TownPatches.of(
         frame = frame,
-        // The town's own outline, scaled down. Not a circle of the same area: the whole point of Phase 1 was that
-        // the town is a shape, and a round core inside an elongated town would put it straight back.
-        core = ConvexPolygons.scaledAbout(
-          frame.boundary.vertices, frame.centre, TownPatches.CORE_SHARE
-        ),
-        wantedPatches = TownPatches.countFor((housedBuildings * TownPatches.CORE_SHARE).toInt()),
+        core = sown,
+        wantedPatches = TownPatches.countForArea(ConvexPolygons.area(sown)),
         channels = world.channelsNear(town.position, builtRadius),
-        roll = roll
+        roll = roll,
+        squareInradius = squareInradiusFor(town.population)
       )
     } else {
       emptyList()
@@ -524,14 +518,19 @@ class TownStage(
     val keep = keepOf(patches, quarters, town, frame, grading)
       ?.takeIf { !roadside.blocks(it) && !wallLine.blocks(it) }
 
-    // Patch edges become streets, so the core's blocks are separated by real streets rather than by a gap. Fed to
-    // the planner with the grown suburb streets so that both halves of the town are welded into *one* planar
-    // graph - `LotPlanner`'s "does this plot reach across a street" test can only see what the graph holds, and
-    // two graphs would let a suburb plot grow through a core street.
+    // A town with quarters has no other streets than their edges. See [QuarterStreets] for why not both.
+    val quarterStreets = if (patches.isEmpty()) {
+      null
+    } else {
+      QuarterStreets.of(patches, frame, params.streets.segmentLength) { patch, edge ->
+        rankOfEdge(patches[patch], quarters, patch, edge)
+      }
+    }
+
     val graph = StreetPlanner.plan(
       frame, town.culture.layout, roll, params.streets,
-      extra = coreStreets(patches, quarters) + (village?.segments ?: emptyList()),
-      grow = village == null
+      extra = (quarterStreets?.segments ?: emptyList()) + (village?.segments ?: emptyList()),
+      grow = village == null && quarterStreets == null
     )
     if (graph.edges.isEmpty()) return emptyList()
 
@@ -547,7 +546,10 @@ class TownStage(
     // the largest plot a block may produce, which is the furthest apart two overlapping plots' centres can be.
     val coreIndex = LotIndex((params.lotFrontage + params.lotDepth) * MAX_BLOCK_PLOT * 2.0)
     val coreLots = ArrayList<Lot>()
+    // The square is the patch that kept the town's centre as its site. It is the market place, so it stays open.
+    val square = patches.indexOfFirst { it.site.distanceTo(frame.centre) < 1e-6 }
     for ((index, patch) in patches.withIndex()) {
+      if (index == square) continue
       coreLots.addAll(
         BlockSubdivider.of(
           patch = patch,
@@ -557,8 +559,14 @@ class TownStage(
           // every rank from the traffic it carries, and a block set back from the rank it drew sits inside
           // the carriageway of any edge that was promoted. `rankOfEdge` is the fallback for an edge the
           // planner dropped for water or slope, where there is no built street to measure.
-          streetWidthFor = { edge -> params.setbackFor(builtRankOf(graph, patch, quarters, index, edge)) },
-          rankFor = { edge -> builtRankOf(graph, patch, quarters, index, edge) },
+          streetWidthFor = { edge ->
+            // Along a road the patch edge only stands in for the road's line, so the block clears the gap too.
+            quarterStreets?.roadSagAlong(index, edge)?.let { params.setbackFor(0) + it }
+              ?: params.setbackFor(builtRankOf(graph, patch, quarters, index, edge))
+          },
+          rankFor = { edge ->
+            if (quarterStreets?.roadSagAlong(index, edge) != null) 0 else builtRankOf(graph, patch, quarters, index, edge)
+          },
           distanceAt = { distance.at(it) },
           lotStep = params.lotStep,
           // A block plot may be up to half again the standard street plot in each direction, which is what a
@@ -673,7 +681,7 @@ class TownStage(
       // a settlement with no district at all does not merely lose its names, it reports a built share of zero
       // and makes every measurement taken after it a lie.
       val designed =
-        Districts.ofPatches(patches, quarters, placed, town.index, town.nameSeed, town.cultureIndex, nextId)
+        Districts.ofPatches(patches, quarters, placed, town.index, town.nameSeed, town.cultureIndex, nextId, square)
       out.addAll(designed.ifEmpty { Districts.of(placed, town.index, params.lotFrontage, nextId) })
     }
 
@@ -819,6 +827,15 @@ class TownStage(
   }
 
   /**
+   * Half the width of a town's market square, from the people who use it.
+   *
+   * By the square root because a market's ground grows with its stalls and they grow slower than the town.
+   */
+  private fun squareInradiusFor(population: Int): Double {
+    return (sqrt(population.toDouble()) * SQUARE_PER_ROOT_HEAD).coerceIn(MIN_SQUARE_INRADIUS, MAX_SQUARE_INRADIUS)
+  }
+
+  /**
    * The way through a settlement no road reaches.
    *
    * `SettlementStage.buildRoads` puts only cities and towns on the road network, because a village is
@@ -860,31 +877,6 @@ class TownStage(
   }
 
   // --- The patched core ------------------------------------------------------------------------------
-
-  /**
-   * The edges of every patch, as streets.
-   *
-   * A shared edge is emitted twice, once from each side, and that is deliberate rather than tolerated:
-   * `StreetPlanner.planarise` welds coincident endpoints and refuses a duplicate edge, so the second copy costs a
-   * hash lookup and removes the need to decide which of the two patches owns their boundary. Trying to decide
-   * would mean tracking edge identity through the Voronoi construction for no gain.
-   */
-  private fun coreStreets(patches: List<TownPatch>, quarters: List<DistrictKind>): List<StreetSegment> {
-    val out = ArrayList<StreetSegment>()
-    for ((index, patch) in patches.withIndex()) {
-      val polygon = patch.polygon
-      for (edge in polygon.indices) {
-        out.add(
-          StreetSegment(
-            polygon[edge],
-            polygon[(edge + 1) % polygon.size],
-            rankOfEdge(patch, quarters, index, edge)
-          )
-        )
-      }
-    }
-    return out
-  }
 
   /**
    * How important the street along one edge of a patch is.
@@ -1687,6 +1679,16 @@ class TownStage(
      * the inns on the edge of the core facing outwards, which is the wrong way round.
      */
     private const val CORE_OUTLINE_RANK = 2
+
+    /**
+     * Metres of square inradius per root head, and its bounds: 0.4 ha at 1 200 people, 0.7 ha from 10 000.
+     *
+     * The floor is not small, and that is the patch grid speaking: the ring round the square stands at twice the
+     * inradius, and a ring much tighter than the patch pitch cuts the middle of town into thin wedges.
+     */
+    private const val SQUARE_PER_ROOT_HEAD = 0.45
+    private const val MIN_SQUARE_INRADIUS = 34.0
+    private const val MAX_SQUARE_INRADIUS = 45.0
 
     /**
      * Largest block plot, as a multiple of the standard plot's *full* frontage and depth taken as half-extents.

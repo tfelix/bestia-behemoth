@@ -425,7 +425,8 @@ class CivilisationStageTest {
           sampled++
           val onStreet = near.any { street ->
             val hit = street.centerline.project(at)
-            hit.distance < 3.0 &&
+            // Ten metres, not the carriageway: two roads that reach a town down one corridor share one street.
+            hit.distance < 10.0 &&
                 street.stations.sample(street.stations.channel(Profiles.CHANNEL_HALF_WIDTH), hit.u) >=
                 highStreetHalfWidth - 0.5
           }

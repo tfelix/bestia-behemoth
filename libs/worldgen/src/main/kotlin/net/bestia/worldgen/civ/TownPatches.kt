@@ -6,9 +6,13 @@ import net.bestia.worldgen.vector.Aabb
 import net.bestia.worldgen.vector.ConvexPolygons
 import net.bestia.worldgen.vector.Polyline
 import net.bestia.worldgen.vector.Vec2d
+import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.atan2
+import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.sin
 import kotlin.math.sqrt
 
 /**
@@ -75,7 +79,6 @@ internal object TownPatches {
   /**
    * Patches covering the core of a town.
    *
-   * @param coreRadius reach of the core about the town centre. The suburbs beyond it keep the grown-street path.
    * @param wantedPatches how many patches to aim for. Fewer than this come back where ground is unbuildable.
    * @param channels river centrelines, so that no patch straddles water. See [cutAtChannels].
    */
@@ -93,14 +96,20 @@ internal object TownPatches {
     wantedPatches: Int,
     channels: List<Polyline>,
     /** Keyed roll, `(salt...) -> [0,1)`. */
-    roll: (Long, Long) -> Double
+    roll: (Long, Long) -> Double,
+    /** Half the width of the open square the middle patch becomes, or zero for none. Metres. */
+    squareInradius: Double = 0.0
   ): List<TownPatch> {
     if (wantedPatches < 1 || core.size < 3) return emptyList()
 
     val coreRadius = ConvexPolygons.equivalentRadius(core)
     if (coreRadius <= 0.0) return emptyList()
 
-    val sites = sitesIn(frame, core, wantedPatches, roll)
+    val pitch = sqrt(ConvexPolygons.area(core) / max(1, wantedPatches))
+    val held = heldSites(frame, core, squareInradius, pitch)
+    val free = sitesIn(frame, core, wantedPatches, roll)
+      .filter { site -> held.none { it.distanceTo(site) < pitch * HELD_CLEARANCE } }
+    val sites = held + free
     if (sites.size < 2) return emptyList()
 
     val guards = guardRing(frame.centre, core, sites.size)
@@ -112,7 +121,8 @@ internal object TownPatches {
     // fixed - relaxing them would let the ring collapse inward and eat the core.
     repeat(RELAXATIONS) {
       val moved = ArrayList<Vec2d>(all.size)
-      for (i in sites.indices) {
+      moved.addAll(held)
+      for (i in held.size until sites.size) {
         val cell = cellOf(all, i, coreRadius * GUARD_REACH)
         moved.add(if (cell.size >= 3) ConvexPolygons.centroid(cell) else all[i])
       }
@@ -139,6 +149,76 @@ internal object TownPatches {
   }
 
   /**
+   * The sites relaxation may not move: the square's, and a pair astride every road.
+   *
+   * A Voronoi edge is the bisector of two sites, so a pair set either side of a road puts a patch edge *on* the
+   * road. Without them a road crosses patches wherever it likes, and every plot it crosses is lost with nothing
+   * fronting the road in exchange - which is what left the high street of a city bare.
+   */
+  private fun heldSites(frame: TownFrame, core: List<Vec2d>, squareInradius: Double, pitch: Double): List<Vec2d> {
+    val out = ArrayList<Vec2d>()
+
+    // The ring stands at twice the inradius because the square's edges are the bisectors to it.
+    val ringRadius = squareInradius * 2.0
+    if (squareInradius > 0.0 && frame.buildable(frame.centre)) {
+      out.add(frame.centre)
+      out.addAll(squareRing(frame, ringRadius).filter { insideRing(core, it) && frame.buildable(it) })
+    }
+    val square = if (out.isEmpty()) 0.0 else ringRadius + pitch * ROAD_PAIR_START
+
+    for (road in frame.roads) {
+      var s = 0.0
+      while (s <= road.length) {
+        val at = road.pointAt(s)
+        if (insideRing(core, at) && at.distanceTo(frame.centre) >= square) {
+          val across = road.tangentAt(s).perpendicular()
+          for (side in doubleArrayOf(-0.5, 0.5)) {
+            val site = at + across * (side * pitch)
+            val crowded = out.any { it.distanceTo(site) < pitch * HELD_CLEARANCE }
+            if (!crowded && insideRing(core, site) && frame.buildable(site)) out.add(site)
+          }
+        }
+        s += pitch
+      }
+    }
+
+    return out
+  }
+
+  /**
+   * The sites round the square, turned so that the roads leave between them.
+   *
+   * A road that left *through* a ring site would cross that patch's middle. The count and the turn are whichever
+   * put the gaps between sites nearest the bearings the roads arrive on.
+   */
+  private fun squareRing(frame: TownFrame, radius: Double): List<Vec2d> {
+    val bearings = frame.approaches.map { atan2(it.y, it.x) }
+    var count = RING_SIZES.first()
+    var turn = 0.0
+    var leastMiss = Double.MAX_VALUE
+
+    for (candidate in RING_SIZES) {
+      val step = 2.0 * PI / candidate
+      for (anchor in bearings.ifEmpty { listOf(0.0) }) {
+        val miss = bearings.sumOf { bearing ->
+          val off = ((bearing - anchor) % step + step) % step
+          min(off, step - off)
+        }
+        if (miss >= leastMiss - 1e-9) continue
+        leastMiss = miss
+        count = candidate
+        turn = anchor
+      }
+    }
+
+    val step = 2.0 * PI / count
+    return (0 until count).map { k ->
+      val angle = turn + step * (k + 0.5)
+      frame.centre + Vec2d(cos(angle), sin(angle)) * radius
+    }
+  }
+
+  /**
    * How many patches a core of this size wants, from the buildings it has to hold.
    *
    * Derived from the building count rather than from the area so that the *grain* of a town is constant: a patch
@@ -149,6 +229,11 @@ internal object TownPatches {
    */
   fun countFor(buildings: Int): Int =
     (buildings / LOTS_PER_PATCH).coerceIn(MIN_PATCHES, MAX_PATCHES)
+
+  /** How many patches cover [area] square metres at one [PATCH_AREA] each. */
+  fun countForArea(area: Double): Int {
+    return (area / PATCH_AREA).toInt().coerceIn(MIN_PATCHES, MAX_PATCHES)
+  }
 
   /**
    * Poisson-disk sites inside the core, on buildable ground.
@@ -360,20 +445,33 @@ internal object TownPatches {
   }
 
   /**
-   * Share of a town's boundary reach that the patched core occupies.
+   * Share of a town's boundary reach that patch sites are sown in.
    *
-   * The rest is suburbs, laid by the grown-street path that every settlement used before patches existed. The
-   * reference city this is modelled on has roughly two thirds of its built area outside its wall, strung along
-   * the roads and the river rather than filling a ring - and that shape is what street-fronted plots produce
-   * naturally, so the two methods each keep the half of the town they are good at.
+   * Short of the whole of it because a cell reaches half a pitch past its site: sown to the boundary, the outer
+   * patches would lie mostly outside the town.
    */
-  const val CORE_SHARE = 0.6
+  const val CORE_SHARE = 0.9
+
+  /** Ground one patch is meant to cover, in square metres: a block a street's plots can ring. */
+  const val PATCH_AREA = 8_000.0
+
+  /**
+   * Sites round a square, in order of preference. Four first, because four make the square a square; never more
+   * than six, because the patches of a tighter ring are thin wedges and the square reads as a roundabout.
+   */
+  private val RING_SIZES = listOf(4, 6, 5)
+
+  /** How near a held site another may stand, as a share of the patch pitch. */
+  private const val HELD_CLEARANCE = 0.62
+
+  /** How far past the square's ring the first road pair stands, as a share of the patch pitch. */
+  private const val ROAD_PAIR_START = 0.5
 
   /** Plots a patch is meant to hold. What fixes the grain of a town independently of its size. */
   private const val LOTS_PER_PATCH = 26
 
   private const val MIN_PATCHES = 6
-  private const val MAX_PATCHES = 48
+  private const val MAX_PATCHES = 160
 
   /** Below this a cell is a sliver between two neighbours rather than a block. Square metres. */
   private const val MIN_PATCH_AREA = 400.0
