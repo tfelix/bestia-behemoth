@@ -1020,7 +1020,9 @@ class ChunkMaterializer(
     // 18: bones and broken arms lie on battlefields, and a slain world boss's skeleton (`FixtureProps`).
     // 20: amethyst lies on the ground, mostly in the mountains (`LootScatter`), so chunks emit props they did not.
     // 21: a Shrine of Atonement stands on its platform (`TownStructures.atonementShrineColumn`).
-    const val VERSION = 21
+    // 22: woods are bounded at 700 m and thin out inside without clearings (`VegetationScatter.patchAt`), so
+    // every forest chunk plants different trees.
+    const val VERSION = 22
 
     /**
      * Margin added to a chunk's bounds when querying features, in metres.
