@@ -37,6 +37,7 @@ class GhostFeed(
   fun send(world: World) {
     if (residents.isEmpty() || !band.hasNeighbours()) {
       sentTo.clear()
+      pinned.clear()
       return
     }
 
@@ -49,15 +50,43 @@ class GhostFeed(
       }
     }
 
+    showThePinned(world, atBorder)
     tellWhoLeft(atBorder)
   }
 
-  private fun show(world: World, id: EntityId, neighbours: Set<Int>, atBorder: HashMap<Int, HashSet<EntityId>>) {
+  /**
+   * Shows the entity to the node at once and keeps showing it for [PINNED_NANOS], wherever it stands. For an
+   * entity that acted on an entity of that node: the node has to know who it was, for as long as it remembers
+   * the act.
+   */
+  fun showNow(world: World, nodeId: Int, id: EntityId) {
+    pinned.getOrPut(nodeId) { HashMap() }[id] = now() + PINNED_NANOS
+
+    if (isOwn(world, id)) show(world, id, setOf(nodeId), shown = null)
+  }
+
+  private fun showThePinned(world: World, shown: HashMap<Int, HashSet<EntityId>>) {
+    for ((nodeId, ids) in pinned) {
+      ids.entries.removeIf { (id, until) -> until < now() || !isOwn(world, id) }
+      ids.keys.forEach { show(world, it, setOf(nodeId), shown) }
+    }
+    pinned.values.removeIf { it.isEmpty() }
+  }
+
+  private fun isOwn(world: World, id: EntityId): Boolean {
+    return world.isAlive(id) && !world.isGhost(id)
+  }
+
+  /** Per node, the entities it is shown away from the border, and until when. */
+  private val pinned = HashMap<Int, HashMap<EntityId, Long>>()
+
+  /** @param shown takes what each node was shown this round; null outside a round */
+  private fun show(world: World, id: EntityId, nodeIds: Set<Int>, shown: HashMap<Int, HashSet<EntityId>>?) {
     val payload = imageOf(world, id)?.encode() ?: return
     val image = ByteBuffer.wrap(payload)
 
-    for (nodeId in neighbours) {
-      atBorder.getOrPut(nodeId) { HashSet() }.add(id)
+    for (nodeId in nodeIds) {
+      shown?.getOrPut(nodeId) { HashSet() }?.add(id)
 
       val sent = sentTo.getOrPut(nodeId) { HashMap() }
       val last = sent[id]
@@ -100,5 +129,8 @@ class GhostFeed(
 
     /** How often an unchanged entity is sent again. [GhostMirror] keeps a ghost three times as long. */
     const val REPEAT_NANOS = 1_000_000_000L
+
+    /** As long as a hit is remembered on its target, see `TakenDamage`. */
+    const val PINNED_NANOS = 300 * REPEAT_NANOS
   }
 }
