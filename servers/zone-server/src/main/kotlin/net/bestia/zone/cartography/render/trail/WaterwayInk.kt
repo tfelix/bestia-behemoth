@@ -154,11 +154,10 @@ internal object WaterwayInk {
     }
   }
 
-  /** How wide segment [k] of a river is drawn: it widens from source to mouth. */
+  /** How wide segment [k] of a river is drawn: its width at the segment's middle, at least a hairline. */
   fun widthPixels(view: Viewport, river: TrailScene.River, k: Int): Double {
-    val along = k.toDouble() / (river.course.size - 1)
-    val metres = river.sourceWidthMetres + (river.mouthWidthMetres - river.sourceWidthMetres) * along
-    return (metres / view.metresPerPixel).coerceAtLeast(MIN_RIVER_PIXELS)
+    val along = (k + 0.5) / (river.course.size - 1)
+    return (river.widthMetres(along) / view.metresPerPixel).coerceAtLeast(MIN_RIVER_PIXELS)
   }
 
   fun isSea(view: Viewport, fields: TrailFields, p: Vec2d): Boolean {

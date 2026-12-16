@@ -54,7 +54,7 @@ internal class KeepClear private constructor(
 
       val water = paint(view) { g ->
         for (river in scene.rivers) {
-          val widest = (river.mouthWidthMetres / view.metresPerPixel).toFloat()
+          val widest = (maxOf(river.widthMetres(0.0), river.widthMetres(1.0)) / view.metresPerPixel).toFloat()
           g.stroke = BasicStroke(widest + WATER_MARGIN_PIXELS * 2, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)
           g.draw(Screen.path(view, river.course))
         }
