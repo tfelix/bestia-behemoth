@@ -487,6 +487,13 @@ write-behind then deletes the `learned_skill` rows of tree skills the entity no 
 never replace it: `CrafterProfiles` holds the instance for absent masters. Order skills, essence tricks and bestia
 skills are not tree nodes and stay.
 
+## The docs' Attack Database
+
+bestia-docs lists every Master skill and shows the client's skill icons. `./gradlew :zone-server:exportAttackDocs
+-PdocsRepo=<bestia-docs checkout>` (`AttackDocsTask.kt`) writes its `data/master_skills.yaml` and
+`static/attacks/game/<identifier>.png`; the `docs-attack-database.yml` workflow runs it on main and opens a docs PR,
+so neither is edited by hand.
+
 ## Adding a new skill end-to-end
 
 1. Add the entry to `skills.yml` with the next free `id` of its range (see above), at the end of that range's
