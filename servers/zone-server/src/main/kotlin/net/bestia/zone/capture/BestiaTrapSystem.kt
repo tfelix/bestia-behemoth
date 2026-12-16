@@ -231,6 +231,9 @@ class BestiaTrapSystem(
     return entityAOIService.queryEntitiesInCube(at, HEIGHT_TOLERANCE * 2, AoiLayer.DYNAMIC_ONLY)
       .filter { id ->
         val pos = world.get(id, Position::class) ?: return@filter false
+        // A catch ends the wild bestia, and only the node that simulates it can do that.
+        if (world.isGhost(id)) return@filter false
+
         pos.x == at.x && pos.y == at.y && isWildBestia(world, id) && !isWary(world, id) && !isUntrappable(world, id)
       }
       .minOrNull()
