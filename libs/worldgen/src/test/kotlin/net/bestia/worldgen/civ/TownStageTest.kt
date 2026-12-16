@@ -109,7 +109,7 @@ class TownStageTest {
    * The one property of a town nobody can miss from inside it, and it was false: on this world 299 of 2531
    * buildings intersected another one, in pairs a couple of metres into each other. The cause was that a
    * block-cut plot is the *bounding rectangle* of a trapezoidal leaf - `ConvexPolygons.orientedExtent` says
-   * so, and names the plot-overlap index as what makes that safe - and `BlockSubdivider` was the one
+   * so, and names the plot-overlap index as what makes that safe - and `BlockFrontage` was the one
    * producer of plots that never consulted the index. Only the patched core could do it; disabling the
    * core took the count to zero, which is what identified it.
    *
@@ -465,7 +465,7 @@ class TownStageTest {
     /**
      * Metres within which two buildings are compared for overlap.
      *
-     * Twice the diagonal of the largest plot `BlockSubdivider` may cut, so nothing that could reach another
+     * Twice the diagonal of the largest plot `BlockFrontage` may cut, so nothing that could reach another
      * building is skipped, and the quadratic loop stays a local one.
      */
     const val NEIGHBOUR_REACH = 70.0
