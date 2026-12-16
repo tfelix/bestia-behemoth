@@ -4756,16 +4756,17 @@ skills:
   - id: 2031
     identifier: inferno
     name: Inferno
-    script: BestiaMagicSkill
+    script: BestiaAreaSkill
     archetype: ULTIMATE
     element: FIRE
     power: 2.5
     cooldown: 30
     castTime: 2
-    targetType: ENEMY
+    targetType: AOE_GROUND
     range: 8
     needsLineOfSight: true
     manaCost: 66
+    aoeRadius: 2.0
     mechanics:
       channelSeconds: 4
       channelInterval: 0.5
@@ -4773,8 +4774,8 @@ skills:
     description: |-
       [i]Swaying with eyes shut, the caster calls the fire down, and column after column of flame crashes into the earth.[/i]
 
-      Magic attack for (BaseLv / 4 + INT + MATK) × 2.5.
-      Then stands channelling for 4 s.
+      Magic damage of (BaseLv / 4 + INT + MATK) × 2.5 to every foe in the area.
+      Then channels for 4 s, and every 0.5 s a strike hits one random tile of the area (8 times).
 
   - id: 2032
     identifier: ice_shard
@@ -4937,24 +4938,25 @@ skills:
   - id: 2040
     identifier: blizzard
     name: Blizzard
-    script: BestiaMagicSkill
+    script: BestiaAreaSkill
     archetype: ULTIMATE
     element: WATER
-    power: 2.5
+    power: 0.5
     cooldown: 30
     castTime: 3.0
-    targetType: ENEMY
+    targetType: AOE_GROUND
     range: 8
     needsLineOfSight: true
     manaCost: 66
+    aoeRadius: 2.0
     mechanics:
       channelSeconds: 4
       channelInterval: 1
     description: |-
       [i]Snow and ice whirl up into a howling white wall, and for as long as the caster holds firm, nothing inside can see its own hand.[/i]
 
-      Magic attack for (BaseLv / 4 + INT + MATK) × 2.5.
-      Then stands channelling for 4 s.
+      Magic damage of (BaseLv / 4 + INT + MATK) × 0.5 to every foe in the area.
+      Then channels for 4 s and strikes again every second (4 times).
 
   - id: 2041
     identifier: stone_dart
@@ -5108,20 +5110,21 @@ skills:
   - id: 2048
     identifier: fissure
     name: Fissure
-    script: BestiaMagicSkill
+    script: BestiaAreaSkill
     archetype: ULTIMATE
     element: EARTH
     power: 2.5
     cooldown: 30
     castTime: 3.0
-    targetType: ENEMY
+    targetType: AOE_GROUND
     range: 8
     needsLineOfSight: true
     manaCost: 66
+    aoeRadius: 2.0
     description: |-
       [i]With a groan from deep below, the earth splits wide, and what stood on it tumbles into the dark.[/i]
 
-      Magic attack for (BaseLv / 4 + INT + MATK) × 2.5.
+      Magic damage of (BaseLv / 4 + INT + MATK) × 2.5 to every foe in the area.
 
   - id: 2049
     identifier: shock
@@ -5258,23 +5261,25 @@ skills:
   - id: 2056
     identifier: hurricane
     name: Hurricane
-    script: BestiaMagicSkill
+    script: BestiaAreaSkill
     archetype: ULTIMATE
     element: WIND
-    power: 2.5
+    power: 0.5
     cooldown: 30
     castTime: 3.0
-    targetType: ENEMY
+    targetType: AOE_GROUND
     range: 8
     needsLineOfSight: true
     manaCost: 66
+    aoeRadius: 2.0
     mechanics:
       drift: 1
       areaSeconds: 6
     description: |-
       [i]Unleashed, the storm will not stay; it wanders off across the land, ripping up turf and flinging everything it touches.[/i]
 
-      Magic attack for (BaseLv / 4 + INT + MATK) × 2.5.
+      Magic damage of (BaseLv / 4 + INT + MATK) × 0.5 to every foe in the area, every second for 6 s (6 times).
+      The area drifts away from it at 1 tile per second.
 
   - id: 2057
     identifier: venom_spit
@@ -5439,16 +5444,17 @@ skills:
   - id: 2064
     identifier: pestilence
     name: Pestilence
-    script: BestiaMagicSkill
+    script: BestiaAreaSkill
     archetype: ULTIMATE
     element: POISON
     power: 2.5
     cooldown: 30
     castTime: 3.0
-    targetType: ENEMY
+    targetType: AOE_GROUND
     range: 8
     needsLineOfSight: true
     manaCost: 89
+    aoeRadius: 2.0
     mechanics:
       onHit:
       - status: POISON
@@ -5456,8 +5462,8 @@ skills:
     description: |-
       [i]In the valley the birds fell silent first, then the flies came, and then no one went there at all. — Anonymous chronicle of the Grey Year[/i]
 
-      Magic attack for (BaseLv / 4 + INT + MATK) × 2.5.
-      The hit has a 70% chance to inflict Poisoned for 30 s.
+      Magic damage of (BaseLv / 4 + INT + MATK) × 2.5 to every foe in the area.
+      Each hit has a 70% chance to inflict Poisoned for 30 s.
 
   - id: 2065
     identifier: sunbeam
@@ -5583,20 +5589,21 @@ skills:
   - id: 2071
     identifier: pillar_of_dawn
     name: Pillar of Dawn
-    script: BestiaMagicSkill
+    script: BestiaAreaSkill
     archetype: ULTIMATE
     element: HOLY
     power: 2.5
     cooldown: 30
     castTime: 3.0
-    targetType: ENEMY
+    targetType: AOE_GROUND
     range: 8
     needsLineOfSight: true
     manaCost: 66
+    aoeRadius: 2.0
     description: |-
       [i]As if the sun rose in a single spot, a column of blinding light tears upward from the earth and scorches everything within it.[/i]
 
-      Magic attack for (BaseLv / 4 + INT + MATK) × 2.5.
+      Magic damage of (BaseLv / 4 + INT + MATK) × 2.5 to every foe in the area.
 
   - id: 2072
     identifier: shadow_bolt
@@ -5711,16 +5718,17 @@ skills:
   - id: 2078
     identifier: endless_night
     name: Endless Night
-    script: BestiaMagicSkill
+    script: BestiaAreaSkill
     archetype: ULTIMATE
     element: SHADOW
-    power: 2.5
+    power: 0.4
     cooldown: 30
     castTime: 3.0
-    targetType: ENEMY
+    targetType: AOE_GROUND
     range: 8
     needsLineOfSight: true
     manaCost: 79
+    aoeRadius: 2.0
     mechanics:
       areaSeconds: 6
       onHit:
@@ -5729,8 +5737,8 @@ skills:
     description: |-
       [i]Stars vanish, the moon goes out, and within the darkness unseen things tear at anyone who stumbles blindly through it.[/i]
 
-      Magic attack for (BaseLv / 4 + INT + MATK) × 2.5.
-      The hit has a 30% chance to inflict Blind for 10 s.
+      Magic damage of (BaseLv / 4 + INT + MATK) × 0.4 to every foe in the area, every second for 6 s (6 times).
+      Each hit has a 30% chance to inflict Blind for 10 s.
 
   - id: 2079
     identifier: soul_strike
@@ -5837,30 +5845,34 @@ skills:
     range: 8
     needsLineOfSight: true
     manaCost: 20
+    mechanics:
+      manaDrainPercent: 15
     description: |-
       [i]Ghostly talons rake not the flesh but something beneath it, and the victim feels its magic seep out through the wound.[/i]
 
       Magic attack for (BaseLv / 4 + INT + MATK).
+      The hit takes 15% of the target's current mana.
 
   - id: 2085
     identifier: soul_harvest
     name: Soul Harvest
-    script: BestiaMagicSkill
+    script: BestiaAreaSkill
     archetype: ULTIMATE
     element: GHOST
     power: 2.5
     cooldown: 30
     castTime: 3.0
-    targetType: ENEMY
+    targetType: AOE_GROUND
     range: 8
     needsLineOfSight: true
     manaCost: 86
+    aoeRadius: 2.0
     mechanics:
       lifesteal: 0.3
     description: |-
       [i]Faint threads of light rise from every living thing nearby and wind back into the bestia, which grows brighter as they grow dim.[/i]
 
-      Magic attack for (BaseLv / 4 + INT + MATK) × 2.5.
+      Magic damage of (BaseLv / 4 + INT + MATK) × 2.5 to every foe in the area.
       Heals itself for 30% of the damage dealt.
 
   - id: 2086
@@ -5977,28 +5989,32 @@ skills:
     range: 8
     needsLineOfSight: true
     manaCost: 22
+    mechanics:
+      lifesteal: 0.5
     description: |-
       [i]Its victim's pulse slows to match its own, and every lost beat flows across the gap between them.[/i]
 
       Magic attack for (BaseLv / 4 + INT + MATK).
+      Heals itself for 50% of the damage dealt.
 
   - id: 2092
     identifier: grave_tide
     name: Grave Tide
-    script: BestiaMagicSkill
+    script: BestiaAreaSkill
     archetype: ULTIMATE
     element: UNDEAD
     power: 2.5
     cooldown: 30
     castTime: 3.0
-    targetType: ENEMY
+    targetType: AOE_GROUND
     range: 8
     needsLineOfSight: true
     manaCost: 66
+    aoeRadius: 2.0
     description: |-
       [i]Skeletal hands claw up through the earth in a rolling wave, seize every ankle they find and sink back with whatever they can hold.[/i]
 
-      Magic attack for (BaseLv / 4 + INT + MATK) × 2.5.
+      Magic damage of (BaseLv / 4 + INT + MATK) × 2.5 to every foe in the area.
 
   - id: 2093
     identifier: lick_wounds

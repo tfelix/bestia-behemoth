@@ -30,7 +30,7 @@ data class HitKind(
       val element = Element.valueOf(skill.element)
 
       return when (skill.archetype) {
-        SkillArchetype.STRIKE, SkillArchetype.POWER_STRIKE, SkillArchetype.ULTIMATE -> physical(HitReach.MELEE, element)
+        SkillArchetype.STRIKE, SkillArchetype.POWER_STRIKE -> physical(HitReach.MELEE, element)
         SkillArchetype.SHOT -> physical(HitReach.RANGED, element)
         else -> magic(element)
       }

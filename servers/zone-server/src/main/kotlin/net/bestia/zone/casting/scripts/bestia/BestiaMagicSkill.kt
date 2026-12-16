@@ -15,7 +15,7 @@ import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component
 
 /**
- * The bolt and ultimate archetypes: the Firebolt formula `((lv/4 + INT) * skillLv + MATK) * coef - SoftMDEF`
+ * The bolt archetype: the Firebolt formula `((lv/4 + INT) * skillLv + MATK) * coef - SoftMDEF`
  * from `bestia_blueprint.yaml`, weighed by the skill's element against the target's. A chaining bolt then jumps
  * on to further foes, each jump a little weaker.
  */
