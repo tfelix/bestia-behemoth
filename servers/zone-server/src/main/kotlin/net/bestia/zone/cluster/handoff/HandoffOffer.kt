@@ -7,21 +7,32 @@ import java.io.DataInputStream
 import java.io.DataOutputStream
 
 /**
- * An entity on its way to the node whose ground it stands on.
+ * Entities on their way to the node whose ground they stand on: one alone, or a master with its bestias.
  *
- * @property chunkX the chunk column it stands in, so the receiver can refuse before it builds anything
- * @property viewers the accounts that see the entity now and were not told it left
+ * @property chunkX the chunk column the first of them stands in, so the receiver can refuse before it builds
+ *   anything
+ * @property session set when a player in play travels: the first traveller is its master
  */
-class HandoffOffer(val image: EntityImage, val chunkX: Int, val chunkY: Int, val viewers: LongArray) {
+class HandoffOffer(
+  val travellers: List<Traveller>,
+  val chunkX: Int,
+  val chunkY: Int,
+  val session: SessionImage? = null,
+) {
 
   fun encode(): ByteArray {
     val bytes = ByteArrayOutputStream()
     val out = DataOutputStream(bytes)
     out.writeInt(chunkX)
     out.writeInt(chunkY)
-    out.writeInt(viewers.size)
-    viewers.forEach(out::writeLong)
-    image.writeTo(out)
+    out.writeInt(travellers.size)
+    for (traveller in travellers) {
+      out.writeInt(traveller.viewers.size)
+      traveller.viewers.forEach(out::writeLong)
+      traveller.image.writeTo(out)
+    }
+    out.writeBoolean(session != null)
+    session?.writeTo(out)
 
     return bytes.toByteArray()
   }
@@ -31,9 +42,13 @@ class HandoffOffer(val image: EntityImage, val chunkX: Int, val chunkY: Int, val
       val input = DataInputStream(ByteArrayInputStream(payload))
       val chunkX = input.readInt()
       val chunkY = input.readInt()
-      val viewers = LongArray(input.readInt()) { input.readLong() }
+      val travellers = List(input.readInt()) {
+        val viewers = LongArray(input.readInt()) { input.readLong() }
+        Traveller(EntityImage.readFrom(input), viewers)
+      }
+      val session = if (input.readBoolean()) SessionImage.readFrom(input) else null
 
-      return HandoffOffer(EntityImage.readFrom(input), chunkX, chunkY, viewers)
+      return HandoffOffer(travellers, chunkX, chunkY, session)
     }
   }
 }

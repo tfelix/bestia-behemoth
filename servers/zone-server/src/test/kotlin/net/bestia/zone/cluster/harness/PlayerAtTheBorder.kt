@@ -145,6 +145,41 @@ class PlayerAtTheBorder(private val world: SplitWorld) {
     }
   }
 
+  /** The way back, for an entity the east node simulates. */
+  fun walkBackOverTheBorder(entityId: EntityId) {
+    world.onTick(world.east) {
+      val from = get(entityId, Position::class)!!.toVec3L()
+      add(entityId, Path((from.x - 1 downTo westOfBorder.x).mapTo(ArrayList()) { Vec3L(it, from.y, from.z) }))
+    }
+  }
+
+  /** The entity of the master, on whichever node plays it. */
+  fun masterEntityId(): EntityId {
+    val node = if (world.east.bean<ConnectionInfoService>().hasActiveSession(accountId)) world.east else world.west
+
+    return node.bean<ConnectionInfoService>().getSelectedMasterEntityId(accountId)
+  }
+
+  fun isAtTheBorder(): Boolean {
+    val master = masterEntityId()
+
+    return world.onTick(world.west) { get(master, Position::class)?.x == westOfBorder.x }
+  }
+
+  /** As a client does, on the connection it has to the west node. Asks again for chunks it holds. */
+  fun askAgainFor(chunk: ChunkPos) {
+    val request = ChunkRequestCMSG.newBuilder().addChunks(ChunkCoords.toProto(chunk))
+    world.west.bean<ClientInbound>().received(accountId, Envelope.newBuilder().setChunkRequest(request).build())
+  }
+
+  fun chunksSentByAnotherNode(): Int {
+    return shown.count { it.hasChunkData() }
+  }
+
+  fun wasToldToHold(): Boolean {
+    return shown.any { it.hasWorldHold() }
+  }
+
   fun putWestOfTheBorder(entityId: EntityId, from: ZoneNode): Vec3L {
     return put(entityId, westOfBorder, on = from)
   }
