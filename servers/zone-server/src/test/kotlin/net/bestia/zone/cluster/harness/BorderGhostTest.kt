@@ -5,6 +5,8 @@ import net.bestia.zone.aoi.EntityAOIService
 import net.bestia.zone.battle.damage.DamageEntitySMSG
 import net.bestia.zone.battle.ecs.damage.IncomingDamage
 import net.bestia.zone.battle.ecs.damage.TakenDamage
+import net.bestia.zone.battle.ecs.exp.Exp
+import net.bestia.zone.battle.ecs.exp.GainExp
 import net.bestia.zone.battle.ecs.status.Health
 import net.bestia.zone.cluster.harness.PlayerAtTheBorder.Companion.WAIT
 import net.bestia.zone.ecs.core.Ghost
@@ -22,6 +24,7 @@ import org.junit.jupiter.api.TestMethodOrder
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /** A bestia of one node stands at the border: the other node holds a copy of it and does not simulate that copy. */
@@ -33,6 +36,7 @@ class BorderGhostTest {
   private lateinit var player: PlayerAtTheBorder
   private var blob: EntityId = 0L
   private lateinit var blobChunk: ChunkPos
+  private var westAttacker: EntityId = 0L
 
   @BeforeAll
   fun start() {
@@ -106,10 +110,23 @@ class BorderGhostTest {
     await().atMost(WAIT).until { inTheWest { get(blob, Health::class)!!.current } < healthy }
     val known = world.onTick(world.east) { isGhost(attacker) to get(blob, TakenDamage::class)?.mostRecentAttacker(withinMs = 60_000) }
     assertEquals(true to attacker, known)
+    westAttacker = attacker
   }
 
   @Test
   @Order(6)
+  fun `experience the east grants the attacker for its hit is added on the attacker's own node`() {
+    inTheWest { if (get(westAttacker, Exp::class) == null) add(westAttacker, Exp(0, 1_000_000)) }
+    val before = inTheWest { get(westAttacker, Exp::class)!!.value }
+
+    world.onTick(world.east) { add(westAttacker, GainExp(50)) }
+
+    await().atMost(WAIT).until { inTheWest { get(westAttacker, Exp::class)!!.value } > before }
+    assertNull(world.onTick(world.east) { get(westAttacker, GainExp::class) })
+  }
+
+  @Test
+  @Order(7)
   fun `a hit number the west raises about the ghost reaches the player through the owner`() {
     val hit = DamageEntitySMSG(blob, ATTACKER, attackId = 0, damage = 77, div = 1, skillLevel = 0, DamageEntitySMSG.DamageType.NORMAL)
 
@@ -119,7 +136,7 @@ class BorderGhostTest {
   }
 
   @Test
-  @Order(7)
+  @Order(8)
   fun `the ghost goes when the bestia dies`() {
     world.onTick(world.east) { destroy(blob) }
 
@@ -127,7 +144,7 @@ class BorderGhostTest {
   }
 
   @Test
-  @Order(8)
+  @Order(9)
   fun `the ghosts of a node that is gone go with it`() {
     val another = player.spawnBlobAcrossTheBorder().first
     await().atMost(WAIT).until { inTheWest { isGhost(another) } }
