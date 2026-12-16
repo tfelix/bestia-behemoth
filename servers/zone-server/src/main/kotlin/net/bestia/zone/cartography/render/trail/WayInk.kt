@@ -5,6 +5,7 @@ import net.bestia.zone.cartography.render.trail.TrailScene.WayKind
 import java.awt.BasicStroke
 import java.awt.Color
 import java.awt.Graphics2D
+import java.awt.Shape
 
 /**
  * Roads and paths, lightest first so a road crossing a trail is drawn over it.
@@ -34,6 +35,29 @@ internal object WayInk {
     dashed(g, view, scene, WayKind.MINOR_ROAD, TrailPalette.minorRoad, MINOR_WIDTH, MINOR_DASH)
     cased(g, view, scene, WayKind.STREET, STREET_CASING, STREET_FILL, TrailPalette.streetFill)
     cased(g, view, scene, WayKind.MAJOR_ROAD, MAJOR_CASING, MAJOR_FILL, TrailPalette.majorRoadFill)
+  }
+
+  /** One way of [kind] along [path], as the map draws it. For the legend. */
+  fun sample(g: Graphics2D, kind: WayKind, path: Shape) {
+    when (kind) {
+      WayKind.TRAIL -> stroke(g, path, TrailPalette.trail, BasicStroke(TRAIL_WIDTH, BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND, 10f, TRAIL_DASH, 0f))
+      WayKind.MINOR_ROAD -> stroke(g, path, TrailPalette.minorRoad, BasicStroke(MINOR_WIDTH, BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND, 10f, MINOR_DASH, 0f))
+      WayKind.STREET -> {
+        stroke(g, path, TrailPalette.roadCasing, BasicStroke(STREET_CASING, BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND))
+        stroke(g, path, TrailPalette.streetFill, BasicStroke(STREET_FILL, BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND))
+      }
+
+      WayKind.MAJOR_ROAD -> {
+        stroke(g, path, TrailPalette.roadCasing, BasicStroke(MAJOR_CASING, BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND))
+        stroke(g, path, TrailPalette.majorRoadFill, BasicStroke(MAJOR_FILL, BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND))
+      }
+    }
+  }
+
+  private fun stroke(g: Graphics2D, path: Shape, colour: Color, stroke: BasicStroke) {
+    g.color = colour
+    g.stroke = stroke
+    g.draw(path)
   }
 
   private fun dashed(g: Graphics2D, view: Viewport, scene: TrailScene, kind: WayKind, colour: Color, width: Float, dash: FloatArray) {

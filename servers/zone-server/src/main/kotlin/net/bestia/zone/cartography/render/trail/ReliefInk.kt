@@ -7,9 +7,11 @@ import java.awt.Graphics2D
 import java.awt.geom.Path2D
 import kotlin.math.atan2
 import kotlin.math.ceil
+import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.hypot
 import kotlin.math.roundToInt
+import kotlin.math.sin
 
 /**
  * Contour lines, their heights, and the edge of the snow.
@@ -33,6 +35,7 @@ internal object ReliefInk {
 
   private const val HEIGHT_LABEL_MIN_LENGTH_PIXELS = 220.0
   private const val HEIGHT_LABEL_POINTS = 9f
+  private const val HEIGHT_LABEL_HALF_LENGTH_PIXELS = 11.0
 
   class HeightLabel(val x: Double, val y: Double, val angle: Double, val text: String)
 
@@ -60,9 +63,13 @@ internal object ReliefInk {
     return labels
   }
 
-  fun drawHeights(g: Graphics2D, heights: List<HeightLabel>, board: LabelBoard) {
+  /** Sets the heights that fit, never across a way: a number on a trail hides which way the trail goes. */
+  fun drawHeights(g: Graphics2D, heights: List<HeightLabel>, board: LabelBoard, keepClear: KeepClear) {
     val font = Font(Font.SANS_SERIF, Font.PLAIN, 1).deriveFont(HEIGHT_LABEL_POINTS)
     for (label in heights) {
+      val reach = HEIGHT_LABEL_HALF_LENGTH_PIXELS
+      val ends = listOf(-reach, 0.0, reach).map { label.x + cos(label.angle) * it to label.y + sin(label.angle) * it }
+      if (ends.any { (x, y) -> keepClear.isNearWay(x, y) }) continue
       board.placeRotated(g, label.text, font, TrailPalette.contour, label.x, label.y, label.angle)
     }
   }

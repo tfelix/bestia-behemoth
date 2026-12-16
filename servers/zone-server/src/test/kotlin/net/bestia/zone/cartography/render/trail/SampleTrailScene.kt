@@ -6,6 +6,8 @@ import net.bestia.zone.cartography.render.trail.TrailScene.PoiKind
 import net.bestia.zone.cartography.render.trail.TrailScene.SettlementKind
 import net.bestia.zone.cartography.render.trail.TrailScene.WayKind
 import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.exp
 import kotlin.math.floor
@@ -15,6 +17,7 @@ import kotlin.math.min
 import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.math.sqrt
+import kotlin.math.tan
 
 /**
  * A hand-built 20 x 20 km stretch of country for iterating on [TrailStyle]: a coast in the south with a city on
@@ -36,7 +39,7 @@ object SampleTrailScene {
 
   /** Points the acceptance checks probe, in world metres. */
   object Probes {
-    val city = Vec2d(-1500.0, coastY(-1500.0) + 700.0)
+    val city = Vec2d(-1250.0, coastRoadY(-1250.0))
     val village = Vec2d(450.0, 500.0)
     val hamlet = Vec2d(-3300.0, 2350.0)
   }
@@ -71,6 +74,7 @@ object SampleTrailScene {
       treeDensity = ground.trees::sample,
       wetness = ground.wetness::sample,
       snow = ground.snow::sample,
+      sand = ground.sand::sample,
       lakes = listOf(TrailScene.Lake("Blausee", ground.lakeOutline())),
       rivers = listOf(
         TrailScene.River("Rhenna", rhenna, 4.0, 45.0),
@@ -98,6 +102,11 @@ object SampleTrailScene {
   /** Where the coast runs, as a northing per easting: a gentle swing with a bay at the river mouth. */
   fun coastY(x: Double): Double {
     return -6900.0 + 650.0 * sin(x / 2300.0 + 0.6) + 300.0 * sin(x / 870.0) + 700.0 * exp(-((x + 1500.0) / 1300.0).pow(2))
+  }
+
+  /** Where the coast road would run if no town bent it: a little inland, swinging with the shore. */
+  private fun coastRoadY(x: Double): Double {
+    return coastY(x) + 950.0 + 160.0 * sin(x / 1700.0)
   }
 
   /** The baked fields, sampled bilinearly. */
@@ -130,6 +139,7 @@ object SampleTrailScene {
     val trees = Raster()
     val wetness = Raster()
     val snow = Raster()
+    val sand = Raster()
 
     fun bake() {
       val riverFloor = Raster()
@@ -153,6 +163,7 @@ object SampleTrailScene {
           wetness.set(ix, iy, wet(x, y, e))
           trees.set(ix, iy, treeCover(x, y, e, slope, riverFloor.at(ix, iy), wetness.at(ix, iy)))
           snow.set(ix, iy, snowCover(x, y, e, slope))
+          sand.set(ix, iy, sandCover(x, y, e, slope, wetness.at(ix, iy)))
         }
       }
     }
@@ -313,6 +324,18 @@ object SampleTrailScene {
       return (0.5 + (e - line) / 160.0 - bySlope).coerceIn(0.0, 1.0)
     }
 
+    /** Beaches on the low, gentle shore, broken by noise and left out at the town and the swamp; one dune field. */
+    private fun sandCover(x: Double, y: Double, e: Double, slope: Double, wet: Double): Double {
+      if (e <= 0.0) return 0.0
+      val lowShore = 1.0 - smooth(5.0, 8.0, e)
+      val gentle = 1.0 - smooth(0.05, 0.12, slope)
+      val broken = smooth(-0.25, 0.05, Noise.fbm(SEED + 51, x / 1500.0, y / 1500.0, 3))
+      val town = smooth(1200.0, 1600.0, hypot(x - Probes.city.x, y - Probes.city.y))
+      val beach = lowShore * gentle * broken * town * (1.0 - smooth(0.2, 0.4, wet))
+      val dunes = gaussian(hypot((x - DUNES.x) / 1.8, y - DUNES.y), 260.0) * (1.0 - smooth(30.0, 60.0, e))
+      return max(beach, dunes * 1.4).coerceIn(0.0, 1.0)
+    }
+
     private fun worldOf(i: Int): Double {
       return i * CELL - HALF_EXTENT - MARGIN
     }
@@ -321,11 +344,13 @@ object SampleTrailScene {
   private class Ways(val ground: Ground, val rhenna: List<Vec2d>, val erlenbach: List<Vec2d>) {
 
     fun all(city: TrailScene.Settlement): List<TrailScene.Way> {
-      val coastRoad = (-21..21).map { val x = it * 500.0; Vec2d(x, coastY(x) + 950.0 + 160.0 * sin(x / 1700.0)) }
-      val valleyRoad = offsetAlong(rhenna, 0.42, 0.97, 240.0)
-        .filter { it.y > coastY(it.x) + 950.0 }
-        .let { it + Vec2d(it.last().x, coastY(it.last().x) + 950.0 + 160.0 * sin(it.last().x / 1700.0)) }
+      val grid = CityGrid(city)
       val upValley = offsetAlong(rhenna, 0.12, 0.43, 200.0)
+      val coastRoad = (-105..105).map { val x = it * 100.0; Vec2d(x, grid.straighten(x, coastRoadY(x))) }
+      // Down the valley until the town, then in along the town's cross axis to the square on the coast road.
+      val valleyRoad = offsetAlong(rhenna, 0.42, 0.97, 240.0)
+        .takeWhile { hypot(it.x - city.center.x, it.y - city.center.y) > city.radiusMetres * 1.25 }
+        .plus(listOf(grid.at(0.0, city.radiusMetres * 0.9), grid.at(0.0, 0.0)))
 
       return buildList {
         add(TrailScene.Way(WayKind.MAJOR_ROAD, coastRoad))
@@ -352,23 +377,25 @@ object SampleTrailScene {
       }
     }
 
-    /** A grid of streets turned 15 degrees, clipped to the town and cut where it would run into the sea. */
+    /**
+     * A street grid laid along the coast road at the town square, so the road is the town's high street and
+     * every street meets it square. The line on the high street itself is the road, so the grid leaves it out.
+     */
     private fun streets(city: TrailScene.Settlement): List<TrailScene.Way> {
+      val grid = CityGrid(city)
       val streets = ArrayList<TrailScene.Way>()
-      val angle = 15.0 * PI / 180
-      val along = Vec2d(cos(angle), sin(angle))
-      val across = Vec2d(-sin(angle), cos(angle))
-      val reach = city.radiusMetres * 0.85
+      val reach = city.radiusMetres * 0.9
 
-      for (direction in listOf(along to across, across to along)) {
-        val (run, step) = direction
-        var offset = -reach
-        while (offset <= reach) {
+      for (alongTheRoad in listOf(true, false)) {
+        for (k in -5..5) {
+          if (alongTheRoad && k == 0) continue
+          val offset = k * STREET_SPACING
+          if (abs(offset) > reach) continue
           val half = sqrt((reach * reach - offset * offset).coerceAtLeast(0.0))
           var current = ArrayList<Vec2d>()
           var s = -half
           while (s <= half) {
-            val p = Vec2d(city.center.x + step.x * offset + run.x * s, city.center.y + step.y * offset + run.y * s)
+            val p = if (alongTheRoad) grid.at(s, offset) else grid.at(offset, s)
             if (p.y > coastY(p.x) + 60.0) {
               current.add(p)
             } else if (current.size > 1) {
@@ -380,12 +407,32 @@ object SampleTrailScene {
             s += 50.0
           }
           if (current.size > 1) streets.add(TrailScene.Way(WayKind.STREET, current))
-          offset += 270.0
         }
       }
       return streets
     }
   }
+
+  /** The town's own frame: x along the high street, y across it, origin at the square. */
+  private class CityGrid(val city: TrailScene.Settlement) {
+    private val heading = atan2(coastRoadY(city.center.x + 50.0) - coastRoadY(city.center.x - 50.0), 100.0)
+
+    fun at(along: Double, across: Double): Vec2d {
+      return Vec2d(
+        city.center.x + cos(heading) * along - sin(heading) * across,
+        city.center.y + sin(heading) * along + cos(heading) * across
+      )
+    }
+
+    /** The coast road pulled onto the high street inside the town, blending back to its own course outside. */
+    fun straighten(x: Double, y: Double): Double {
+      val highStreet = city.center.y + tan(heading) * (x - city.center.x)
+      val inTown = 1.0 - smooth(city.radiusMetres * 0.6, city.radiusMetres * 1.3, abs(x - city.center.x))
+      return y + (highStreet - y) * inTown
+    }
+  }
+
+  private const val STREET_SPACING = 230.0
 
   private val LAKE = Vec2d(1700.0, 8450.0)
   private const val LAKE_RX = 380.0
@@ -394,6 +441,7 @@ object SampleTrailScene {
   private const val SNOWLINE = 2520.0
   private val COAST_SWAMP = Vec2d(900.0, coastY(900.0) + 520.0)
   private val BOG = Vec2d(-5000.0, 3950.0)
+  private val DUNES = Vec2d(6900.0, coastY(6900.0) + 380.0)
 
   private val HUT = Vec2d(2900.0, 6150.0)
   private val PASS = Vec2d(5300.0, 5550.0)
