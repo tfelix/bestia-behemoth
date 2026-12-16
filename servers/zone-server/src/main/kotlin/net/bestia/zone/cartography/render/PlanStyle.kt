@@ -1,5 +1,9 @@
 package net.bestia.zone.cartography.render
 
+import net.bestia.worldgen.vector.PointMarker
+import net.bestia.worldgen.render.optionalAttribute
+import net.bestia.worldgen.civ.BridgeChannels
+import java.awt.geom.Line2D
 import net.bestia.worldgen.civ.DistrictChannels
 import net.bestia.worldgen.civ.DistrictKind
 import net.bestia.worldgen.render.Viewport
@@ -61,6 +65,7 @@ class PlanStyle(
       country.water(g, view, inputs)
       country.routes(g, view, inputs)
       streets(g, view, features)
+      bridges(g, view, features)
       buildings(g, view, features)
       walls(g, view, features)
     } finally {
@@ -131,6 +136,39 @@ class PlanStyle(
 
       g.stroke = BasicStroke(pixels.toFloat(), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)
       g.draw(polylinePath(view, feature))
+    }
+  }
+
+  /**
+   * A bridge's two parapets, over the streets.
+   *
+   * A street is as pale as the water is narrow, so a deck in the street's own tone reads as a street that
+   * fords the river. The rails are what say it is a structure.
+   */
+  private fun bridges(g: Graphics2D, view: Viewport, features: List<VectorFeature>) {
+    g.color = WaterInk.rgba(palette.wall, WALL_ALPHA)
+    g.stroke = BasicStroke(PARAPET_PIXELS, BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND)
+
+    for (feature in features) {
+      if (feature.kind != FeatureKind.BRIDGE || feature !is PointMarker) continue
+      if (!MapVisibility.draws(FeatureKind.STREET, view.metresPerPixel)) continue
+
+      val alongX = feature.optionalAttribute(BridgeChannels.BEARING_X) ?: continue
+      val alongY = feature.optionalAttribute(BridgeChannels.BEARING_Y) ?: continue
+      val half = (feature.optionalAttribute(BridgeChannels.SPAN) ?: continue) * 0.5
+      val aside = (feature.optionalAttribute(BridgeChannels.HALF_WIDTH) ?: continue)
+        .coerceAtLeast(MIN_STREET_PIXELS * 0.5 * view.metresPerPixel)
+
+      for (side in intArrayOf(-1, 1)) {
+        val x = feature.position.x - alongY * aside * side
+        val y = feature.position.y + alongX * aside * side
+        g.draw(
+          Line2D.Double(
+            view.screenX(x - alongX * half), view.screenY(y - alongY * half),
+            view.screenX(x + alongX * half), view.screenY(y + alongY * half)
+          )
+        )
+      }
     }
   }
 
@@ -220,7 +258,7 @@ class PlanStyle(
   companion object {
 
     /** Bumped whenever any pass changes what it draws. Part of the tile cache key; see [AtlasStyle.VERSION]. */
-    const val VERSION = 8
+    const val VERSION = 9
 
     /**
      * Coarsest zoom the plan style is used at. Above this the atlas draws instead.
@@ -241,6 +279,7 @@ class PlanStyle(
     private const val MIN_HEDGE_PIXELS = 0.6f
 
     private const val DISTRICT_ALPHA = 0.85
+    private const val PARAPET_PIXELS = 1.4f
     private const val STREET_ALPHA = 0.9
     private const val WALL_ALPHA = 0.95
 
