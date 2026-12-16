@@ -304,6 +304,7 @@ class AreaEffectSystem(
         val dealt = DamageLanding.weigh(world, effect.casterId, victimId, kind, tickDamage)
         val damage = world.get(victimId, IncomingDamage::class) ?: world.add(victimId, IncomingDamage())
         damage.add(dealt, effect.casterId, kind)
+        feedCaster(world, effect, dealt)
 
         outMessageProcessor.sendToObserversOf(
           world,
@@ -320,6 +321,17 @@ class AreaEffectSystem(
         )
       }
     }
+  }
+
+  /** An area with lifesteal heals its caster for its share of what a tick dealt, while the caster still lives. */
+  private fun feedCaster(world: World, effect: AreaEffect, dealt: Int) {
+    val share = effect.mechanics.lifesteal
+    if (share <= 0f) return
+    val casterId = effect.casterId
+    if (!world.isAlive(casterId) || world.has(casterId, Dead::class)) return
+
+    val amount = (dealt * share).toInt()
+    if (amount > 0) Healing.heal(world, casterId, amount)
   }
 
   companion object {

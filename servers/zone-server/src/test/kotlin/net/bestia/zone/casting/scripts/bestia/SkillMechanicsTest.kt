@@ -80,6 +80,15 @@ class SkillMechanicsTest {
   }
 
   @Test
+  fun `a landed spell takes a share of the target's mana`() {
+    val world = RecordingSkillWorld()
+
+    magic.execute(ctx(SkillMechanics(manaDrainPercent = 15), world))
+
+    assertEquals(listOf(DEFENDER_ID to 15), world.manaDrained)
+  }
+
+  @Test
   fun `a chain jumps to the nearest foe it has not hit yet, weaker each time`() {
     val world = RecordingSkillWorld(entitiesNearby = setOf(DEFENDER_ID, NEAR, FAR))
       .putPosition(DEFENDER_ID, Vec3L(0, 0, 0))
@@ -97,13 +106,15 @@ class SkillMechanicsTest {
   @Test
   fun `an area carries the skill's statuses to everyone it covers`() {
     val world = RecordingSkillWorld()
-    val mechanics = SkillMechanics(onHit = listOf(OnHitStatus(StatusEffectId.POISON.name, chance = 70)))
+    val mechanics = SkillMechanics(onHit = listOf(OnHitStatus(StatusEffectId.POISON.name, chance = 70)), lifesteal = 0.3f)
 
     BestiaAreaSkill(LineOfSightService(), HalfRandom()).execute(ctx(mechanics, world, aoeRadius = 2.0))
 
-    val status = world.spawnedAreaEffects.single().effect.mechanics.statuses.single()
+    val area = world.spawnedAreaEffects.single().effect.mechanics
+    val status = area.statuses.single()
     assertEquals(StatusEffectId.POISON, status.effect)
     assertEquals(70, status.chancePercent)
+    assertEquals(0.3f, area.lifesteal)
   }
 
   @Test
