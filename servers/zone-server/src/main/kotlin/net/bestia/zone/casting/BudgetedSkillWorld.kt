@@ -1,5 +1,6 @@
 package net.bestia.zone.casting
 
+import net.bestia.zone.battle.ManaChange
 import net.bestia.zone.battle.mark.MarkedPrey
 import net.bestia.zone.casting.portal.WarpMarks
 import net.bestia.zone.battle.ecs.status.InCombat
@@ -284,7 +285,7 @@ class BudgetedSkillWorld(
   override fun restoreMana(entityId: EntityId, amount: Int) {
     budget.charge()
 
-    world.get(entityId, Mana::class)?.let { it.current += amount }
+    ManaChange.change(world, entityId, amount)
   }
 
   override fun restoreCaster(staminaPercent: Int, healthPercent: Int) {
@@ -297,7 +298,7 @@ class BudgetedSkillWorld(
   override fun drainMana(entityId: EntityId, percent: Int) {
     budget.charge()
 
-    world.get(entityId, Mana::class)?.let { it.current -= it.current * percent / 100 }
+    world.get(entityId, Mana::class)?.let { ManaChange.change(world, entityId, -(it.current * percent / 100)) }
   }
 
   /**
