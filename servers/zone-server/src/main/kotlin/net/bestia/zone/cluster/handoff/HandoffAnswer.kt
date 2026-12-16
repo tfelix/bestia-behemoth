@@ -1,40 +1,56 @@
 package net.bestia.zone.cluster.handoff
 
-import java.nio.ByteBuffer
+import net.bestia.zone.util.EntityId
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import java.io.DataInputStream
+import java.io.DataOutputStream
 
-/** What the node that was offered an entity says. */
+/** What the node that was offered entities says. */
 sealed interface HandoffAnswer {
 
   /**
-   * The entity lives there now.
+   * The entities live there now.
    *
-   * @property unseen the viewers of the offer that do not see the entity there; the sender tells them it is gone
+   * @property unseen per entity, the viewers of the offer that do not see it there; the sender tells them it
+   *   is gone
    */
-  class Taken(val unseen: LongArray) : HandoffAnswer
+  class Taken(val unseen: Map<EntityId, LongArray>) : HandoffAnswer
 
-  /** The ground the entity stands on is not that node's. */
-  data object NotMyGround : HandoffAnswer
+  /** The ground is not that node's, or it cannot reach the node that holds the player's connection. */
+  data object Refused : HandoffAnswer
 
   fun encode(): ByteArray {
-    return when (this) {
-      is Taken -> ByteBuffer.allocate(1 + Int.SIZE_BYTES + unseen.size * Long.SIZE_BYTES)
-        .put(TAKEN).putInt(unseen.size).also { buffer -> unseen.forEach(buffer::putLong) }.array()
-
-      NotMyGround -> byteArrayOf(NOT_MY_GROUND)
+    val bytes = ByteArrayOutputStream()
+    val out = DataOutputStream(bytes)
+    when (this) {
+      Refused -> out.writeByte(REFUSED)
+      is Taken -> {
+        out.writeByte(TAKEN)
+        out.writeInt(unseen.size)
+        for ((entityId, accountIds) in unseen) {
+          out.writeLong(entityId)
+          out.writeInt(accountIds.size)
+          accountIds.forEach(out::writeLong)
+        }
+      }
     }
+
+    return bytes.toByteArray()
   }
 
   companion object {
-    private const val TAKEN: Byte = 1
-    private const val NOT_MY_GROUND: Byte = 2
+    private const val TAKEN = 1
+    private const val REFUSED = 2
 
     fun decode(payload: ByteArray): HandoffAnswer {
-      val buffer = ByteBuffer.wrap(payload)
+      val input = DataInputStream(ByteArrayInputStream(payload))
+      if (input.readByte().toInt() != TAKEN) return Refused
 
-      return when (buffer.get()) {
-        TAKEN -> Taken(LongArray(buffer.int) { buffer.long })
-        else -> NotMyGround
-      }
+      val unseen = LinkedHashMap<EntityId, LongArray>()
+      repeat(input.readInt()) { unseen[input.readLong()] = LongArray(input.readInt()) { input.readLong() } }
+
+      return Taken(unseen)
     }
   }
 }
