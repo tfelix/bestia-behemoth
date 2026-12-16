@@ -60,6 +60,20 @@ class QueryTest {
   }
 
   @Test
+  fun `destroying a ghost only takes it out of this world`() {
+    val world = testWorld()
+    val ghost = world.createEntity { id -> add(id, Ghost(ownerNodeId = 2)) }
+    val own = world.createEntity { }
+    val departures = mutableListOf<Pair<EntityId, Departure>>()
+    world.onDeparture { id, departure -> departures += id to departure }
+
+    world.destroy(ghost)
+    world.destroy(own)
+
+    assertEquals(listOf(ghost to Departure.EVICTED, own to Departure.DESTROYED), departures)
+  }
+
+  @Test
   fun `without leaves out every entity that has one of the excluded components`() {
     val world = testWorld()
     val plain = world.createEntity { id -> add(id, QPosition()) }

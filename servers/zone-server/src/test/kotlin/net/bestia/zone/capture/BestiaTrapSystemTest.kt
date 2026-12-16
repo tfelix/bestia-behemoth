@@ -1,5 +1,6 @@
 package net.bestia.zone.capture
 
+import net.bestia.zone.ecs.core.Ghost
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -125,6 +126,20 @@ class BestiaTrapSystemTest {
 
     verify(exactly = 0) { lairs.defeatedByPlayers(any(), any(), any(), any(), any()) }
     verify { events.publishEvent(BestiaCapturedEvent(ACCOUNT_ID, MASTER_ID, SPECIES_ID, 5, TRAP_TILE, true) as Any) }
+  }
+
+  @Test
+  fun `a trap does not spring for the copy of another node's bestia`() {
+    val trap = trapAt(TRAP_TILE)
+    val ghost = mobAt(TRAP_TILE)
+    world.add(ghost, Ghost(ownerNodeId = 2))
+    roll = 0.0
+
+    world.tick(TICK)
+
+    assertTrue(world.isAlive(trap))
+    assertTrue(world.isAlive(ghost))
+    verify(exactly = 0) { events.publishEvent(any<Any>()) }
   }
 
   @Test
