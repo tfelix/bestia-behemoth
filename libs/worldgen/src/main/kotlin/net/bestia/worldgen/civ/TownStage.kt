@@ -344,7 +344,7 @@ class TownStage(
   // 17: a wall closes across the seam of its circuit, and the towers there stand apart.
   // 18: no building stands across a town wall or in the citadel's keep - see `WorldGround.WallLine` and `keepOf`.
   // 19: a building is a prefab turned to the nearest world axis and set on whole metres - see `BuildingPrefabs`.
-  override val version = 20
+  override val version = 21
 
   override val paramsVersion get() = GenRng.hash(params.digest().value, Culture.catalogueDigest(), SettlementTier.catalogueDigest())
   /**
@@ -691,6 +691,8 @@ class TownStage(
         reach = fieldReach,
         wanted = TownFields.countFor(placed.size),
         channels = world.channelsNear(town.position, fieldReach),
+        buildings = placed,
+        ways = graph.chains().map { it.first } + world.roadsNear(town.position, fieldReach),
         dry = { world.dry(it) },
         settlement = town.index,
         roll = roll,

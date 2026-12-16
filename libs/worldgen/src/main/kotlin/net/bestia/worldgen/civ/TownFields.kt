@@ -9,6 +9,7 @@ import net.bestia.worldgen.vector.Ring
 import net.bestia.worldgen.vector.StationTable
 import net.bestia.worldgen.vector.VectorFeature
 import net.bestia.worldgen.vector.Vec2d
+import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.max
 import kotlin.math.min
@@ -49,6 +50,10 @@ internal object TownFields {
     /** How many fields to aim for. Fewer come back where the ground refuses. */
     wanted: Int,
     channels: List<Polyline>,
+    /** The settlement's houses, which a field stops short of by a yard. */
+    buildings: List<Building>,
+    /** Streets, roads and trails, which run between fields rather than across them. */
+    ways: List<Polyline>,
     /** Whether a point is out of the sea and every lake; see [Shoreline]. */
     dry: (Vec2d) -> Boolean,
     settlement: Int,
@@ -69,6 +74,7 @@ internal object TownFields {
       roll = roll
     )
 
+    val keepOut = Obstacles(buildings, built, ways)
     val out = ArrayList<VectorFeature>(patches.size)
     for ((index, patch) in patches.withIndex()) {
       // The built-up area keeps its own ground. Tested at the site rather than the whole polygon because a
@@ -85,7 +91,9 @@ internal object TownFields {
 
       // Inset off its neighbours, so what is drawn is the field rather than the partition: the gap is the
       // hedge, the headland and the track between two of them.
-      val polygon = ConvexPolygons.clean(ConvexPolygons.insetAll(patch.polygon, MARGIN))
+      val worked = keepOut.clip(patch.polygon, patch.site)
+      if (worked.size < 3) continue
+      val polygon = ConvexPolygons.clean(ConvexPolygons.insetAll(worked, MARGIN))
       if (polygon.size < 3 || ConvexPolygons.area(polygon) < MIN_AREA) continue
 
       val ring = runCatching { Ring(simplified(polygon)) }.getOrNull() ?: continue
@@ -110,6 +118,112 @@ internal object TownFields {
     }
 
     return out
+  }
+
+  /**
+   * What a field must leave clear: the yards, the village edge and the ways.
+   *
+   * A Voronoi cell knows nothing of them, so without this a field ran over the last houses and a trail ploughed
+   * straight through it. Each obstacle cuts the field by a straight line on the field's own side, which keeps
+   * the field convex and so a field rather than a ragged remnant. Points as obstacles rather than shapes,
+   * because a cut away from a point is one half-plane clip.
+   */
+  private class Obstacles(buildings: List<Building>, built: Ring, ways: List<Polyline>) {
+
+    private val points: List<Obstacle> = buildings.flatMap { building ->
+      val along = building.bearing * building.halfLength
+      val across = building.bearing.perpendicular() * building.halfWidth
+      listOf(
+        building.centre,
+        building.centre + along + across,
+        building.centre + along - across,
+        building.centre - along + across,
+        building.centre - along - across
+      ).map { Obstacle(it, null, YARD) }
+    } + samples(built.vertices + built.vertices.first()).map { Obstacle(it.first, null, EDGE_KEEP) } +
+      ways.flatMap { way -> samples(way.points).map { Obstacle(it.first, it.second, WAY_KEEP) } }
+
+    /** [polygon] cut back from everything near it, or empty when [site] itself is on one of them. */
+    fun clip(polygon: List<Vec2d>, site: Vec2d): List<Vec2d> {
+      var field = polygon
+      for (obstacle in points) {
+        if (field.size < 3) return emptyList()
+        val depth = ConvexPolygons.signedDistance(field, obstacle.at)
+        if (depth <= -obstacle.keep) continue
+
+        // Outside but too close, the field only gives way at its nearest edge. Cutting along a lane's own line
+        // there would halve a field whose corner a lane merely ends beside.
+        val away = if (depth < 0.0) {
+          (obstacle.at - nearestOnEdge(field, obstacle.at)).normalized()
+        } else {
+          obstacle.awayFrom(site) ?: return emptyList()
+        }
+        field = ConvexPolygons.clipByHalfPlane(field, obstacle.at - away * obstacle.keep, away)
+      }
+      return field
+    }
+
+    private fun nearestOnEdge(polygon: List<Vec2d>, point: Vec2d): Vec2d {
+      var nearest = polygon[0]
+      var best = Double.MAX_VALUE
+      for (i in polygon.indices) {
+        val a = polygon[i]
+        val ab = polygon[(i + 1) % polygon.size] - a
+        val lengthSq = ab dot ab
+        val t = if (lengthSq <= 0.0) 0.0 else (((point - a) dot ab) / lengthSq).coerceIn(0.0, 1.0)
+        val candidate = a + ab * t
+        val distance = candidate.distanceTo(point)
+        if (distance < best) {
+          best = distance
+          nearest = candidate
+        }
+      }
+      return nearest
+    }
+
+    /** Points every [STEP] metres along a chain of points, each with the direction the chain runs there. */
+    private fun samples(chain: List<Vec2d>): List<Pair<Vec2d, Vec2d>> {
+      val out = ArrayList<Pair<Vec2d, Vec2d>>()
+      for (i in 0 until chain.size - 1) {
+        val from = chain[i]
+        val to = chain[i + 1]
+        val length = from.distanceTo(to)
+        if (length <= 0.0) continue
+
+        val direction = (to - from) * (1.0 / length)
+        val steps = (length / STEP).toInt() + 1
+        for (step in 0 until steps) {
+          out.add(from + direction * (length * step / steps) to direction)
+        }
+      }
+      return out
+    }
+  }
+
+  /**
+   * One thing a field keeps [keep] metres from. A way cuts along its own [direction]; a house or the village edge
+   * cuts square to the line from the field's site, as nothing else says which way the field should give.
+   * Outside the field, any of them only trims the nearest edge; see [Obstacles.clip].
+   */
+  private class Obstacle(val at: Vec2d, val direction: Vec2d?, val keep: Double) {
+
+    /** Unit normal pointing from the field's side to this obstacle, or null when [site] is on it. */
+    fun awayFrom(site: Vec2d): Vec2d? {
+      val offset = at - site
+      if (direction == null) {
+        if (offset.length <= keep) return null
+        return offset.normalized()
+      }
+
+      val normal = direction.perpendicular()
+      val side = offset dot normal
+      if (abs(side) > keep) return if (side > 0.0) normal else normal * -1.0
+
+      // The site is on the way's line but not on the way: a lane that ends pointing at the field. The field gives
+      // way to the lane's end rather than to a road that is not there.
+      if (offset.length <= keep) return null
+      return offset.normalized()
+    }
   }
 
   /** Whether every point along [ring], every [SHORE_STEP] metres, and its middle, are dry. */
@@ -176,6 +290,14 @@ internal object TownFields {
   private const val BUILDINGS_PER_FIELD = 4
   private const val MIN_FIELDS = 5
   private const val MAX_FIELDS = 26
+
+  /** Metres from a house's corners that stay yard and garden. [MARGIN] comes on top of every keep distance. */
+  private const val YARD = 10.0
+  private const val EDGE_KEEP = 2.0
+  private const val WAY_KEEP = 4.0
+
+  /** Metres between the points a way and the village edge are tested at. */
+  private const val STEP = 8.0
 
   /** Metres left between two fields: the hedge, the headland and the way between them. */
   private const val MARGIN = 7.0

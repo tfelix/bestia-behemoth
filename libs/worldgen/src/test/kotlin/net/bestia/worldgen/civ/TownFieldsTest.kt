@@ -2,9 +2,12 @@ package net.bestia.worldgen.civ
 
 import net.bestia.worldgen.core.GenRng
 import net.bestia.worldgen.vector.AreaFeature
+import net.bestia.worldgen.vector.ConvexPolygons
 import net.bestia.worldgen.vector.FeatureId
 import net.bestia.worldgen.vector.FeatureKind
+import net.bestia.worldgen.vector.Polyline
 import net.bestia.worldgen.vector.Vec2d
+import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -47,6 +50,8 @@ class TownFieldsTest {
     radius: Double = 180.0,
     wanted: Int = 12,
     seed: Long = 1L,
+    buildings: List<Building> = emptyList(),
+    ways: List<Polyline> = emptyList(),
     buildable: (Vec2d) -> Boolean = { true },
     dry: (Vec2d) -> Boolean = { true }
   ): List<AreaFeature> {
@@ -58,6 +63,8 @@ class TownFieldsTest {
       reach = TownFields.reachFor(radius),
       wanted = wanted,
       channels = emptyList(),
+      buildings = buildings,
+      ways = ways,
       dry = dry,
       settlement = 3,
       roll = roll(seed),
@@ -124,6 +131,46 @@ class TownFieldsTest {
   }
 
   @Test
+  fun `a road runs between fields, never across one`() {
+    // A trail straight through the middle of the worked ground, the way one leaves a village.
+    val road = Polyline(listOf(Vec2d(centre.x + 30.0, centre.y - 1_000.0), Vec2d(centre.x + 30.0, centre.y + 1_000.0)))
+    val fields = fields(ways = listOf(road))
+
+    assertTrue(fields.size >= 4, "the road leaves room for fields, got ${fields.size}")
+    for (field in fields) {
+      val nearest = field.ring.vertices.minOf { abs(it.x - road.points[0].x) }
+      val straddles = field.ring.vertices.any { it.x < road.points[0].x } && field.ring.vertices.any { it.x > road.points[0].x }
+      assertTrue(!straddles && nearest >= ROAD_CLEARANCE, "field ${field.id} reaches ${"%.1f".format(nearest)} m from the road")
+    }
+  }
+
+  @Test
+  fun `a house keeps its yard`() {
+    // A farmhouse standing out in the worked ground, beyond the built edge.
+    val house = Building(
+      centre = Vec2d(centre.x + 300.0, centre.y),
+      bearing = Vec2d(1.0, 0.0),
+      halfLength = 6.0,
+      halfWidth = 4.0,
+      function = BuildingFunction.FARM,
+      storeys = 1,
+      wall = WallMaterial.TIMBER,
+      roof = RoofMaterial.THATCH,
+      roofShape = RoofShape.GABLE,
+      floorElevation = 100.0,
+      grammarSeed = 0L,
+      doorBearing = Vec2d(0.0, 1.0)
+    )
+
+    for (field in fields(buildings = listOf(house))) {
+      assertTrue(
+        ConvexPolygons.signedDistance(field.ring.vertices, house.centre) < -house.halfLength,
+        "field ${field.id} runs up to the house"
+      )
+    }
+  }
+
+  @Test
   fun `the layout is a pure function of the seed`() {
     val once = fields(seed = 5L)
     val twice = fields(seed = 5L)
@@ -132,5 +179,10 @@ class TownFieldsTest {
       assertEquals(once[i].ring.centroid, twice[i].ring.centroid)
       assertEquals(once[i].attribute(FieldChannels.BEARING), twice[i].attribute(FieldChannels.BEARING))
     }
+  }
+
+  private companion object {
+    /** The road's own keep and the hedge between, see `TownFields`. */
+    const val ROAD_CLEARANCE = 10.0
   }
 }
