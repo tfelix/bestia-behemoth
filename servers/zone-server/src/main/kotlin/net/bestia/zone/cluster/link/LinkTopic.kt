@@ -36,7 +36,10 @@ enum class LinkTopic(val wireId: Int, val stream: LinkStream) {
   GHOST_OWED(14, LinkStream.REPLICATION),
 
   /** A call: a node gives an entity to the node whose ground it stands on. See `cluster.handoff`. */
-  HANDOFF(15, LinkStream.CALLS);
+  HANDOFF(15, LinkStream.CALLS),
+
+  /** A sim node to a gateway: this account plays here now. In the order of what the node sends the client. */
+  CLIENT_MOVED(16, LinkStream.RELAY);
 
   companion object {
     private val byWireId = entries.associateBy { it.wireId }

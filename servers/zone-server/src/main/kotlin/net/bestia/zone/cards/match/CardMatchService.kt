@@ -1,5 +1,6 @@
 package net.bestia.zone.cards.match
 
+import net.bestia.zone.session.AccountLeftNodeEvent
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.protocol.CardActionProto.CardAction
 import net.bestia.protocol.OperationErrorProto.OpError
@@ -210,6 +211,12 @@ class CardMatchService(
       val match = runningMatchOf(matchId, entityId) ?: return@submit
       finish(match, Ending(winner = null, rated = false, reason))
     }
+  }
+
+  /** Kept on this node only, so it ends as it does for an account that went away. */
+  @EventListener
+  fun handleAccountLeftNode(event: AccountLeftNodeEvent) {
+    handleAccountDisconnected(AccountDisconnectedEvent(this, event.accountId))
   }
 
   @EventListener
