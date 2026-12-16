@@ -563,7 +563,7 @@ class VegetationTest {
   /**
    * A block of chunks of forest, far enough from the mine that nothing built reaches them.
    *
-   * A block rather than one chunk, and the reason is worth keeping: the patch field is a hundred and forty
+   * A block rather than one chunk, and the reason is worth keeping: the patch field is hundreds of
    * metres across and a chunk here is sixteen, so a single chunk lands wholly inside a clearing often enough
    * that a one-chunk fixture is a coin flip. The first draft of this file was exactly that, and reported
    * "0 leaf voxels" - habit 5 in miniature, an assertion with nothing to assert on.
@@ -715,9 +715,13 @@ class VegetationTest {
     /** The shipped tuning with civilisation switched off, for the half of a comparison that has no town. */
     val NO_CIVILISATION = VegetationParams(buildingYard = 0.0, townRetention = 1.0)
 
-    const val FOREST_CHUNK = 375
+    /**
+     * Well inside a wood under the shipped patch field, with a wood edge within the strip east of it.
+     * Found by scanning `patchAt` for seed [SEED]; moves whenever that field does.
+     */
+    const val FOREST_CHUNK = 520
 
-    /** Chunks per side of the forest block. Six squared is a hundred metres, most of a patch wavelength. */
+    /** Chunks per side of the forest block. Six squared is a hundred metres, about one stand wavelength. */
     const val FOREST_BLOCK = 6
 
     /** East edge of the first chunk of the block, which is where its ground is highest. */

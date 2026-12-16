@@ -36,8 +36,13 @@ data class VegetationParams(
    */
   val jitterShare: Double = 0.7,
 
-  /** Wavelength of the patch field in metres: how far it is across a wood, near enough. */
-  val patchWavelength: Double = 140.0,
+  /**
+   * Wavelength of the patch field in metres: how far it is across a wood or a meadow, near enough.
+   *
+   * Was 140 m, which cut every forest into a lace of woods and meadows a few trees wide. A forest reads as
+   * one place when its open ground comes in meadows, and the variation below that scale is [standWavelength].
+   */
+  val patchWavelength: Double = 700.0,
 
   /**
    * Patch value below which nothing grows at all.
@@ -45,10 +50,21 @@ data class VegetationParams(
    * What makes a forest have clearings in it rather than thinning smoothly to nothing everywhere. The field
    * is uniform-ish over `[0,1]`, so this is roughly the share of otherwise-wooded ground that comes out open.
    */
-  val clearingCutoff: Double = 0.40,
+  val clearingCutoff: Double = 0.33,
 
   /** Width of the ramp above [clearingCutoff], so a clearing has an edge rather than a wall. */
-  val patchSoftness: Double = 0.22,
+  val patchSoftness: Double = 0.18,
+
+  /**
+   * Wavelength in metres of thin and dense stands inside a wood.
+   *
+   * A natural forest is not even, but its thin parts are still forest: this field scales the density down to
+   * [thinStandShare] and never to zero, so it makes no clearings of its own.
+   */
+  val standWavelength: Double = 140.0,
+
+  /** Density share in the thinnest stand of a wood, against one in the densest. */
+  val thinStandShare: Double = 0.4,
 
   /** Soil depth in metres at which the soil term stops limiting anything. */
   val soilDepthFull: Double = 0.9,
@@ -116,8 +132,8 @@ data class VegetationParams(
    * Wavelength in metres of the field that makes entity trees clump.
    *
    * Thirty metres: the scale a player walks through, so a wood has thickets and glades in it rather
-   * than an even pitch. Deliberately a **separate field** from [patchWavelength] rather than another
-   * octave on it - [patchWavelength] is 140 m with a hard [clearingCutoff] and feeds
+   * than an even pitch. Deliberately a **separate field** from [standWavelength] rather than another
+   * octave on it - [standWavelength] feeds
    * [VegetationScatter.coverAt] and therefore `CANOPY_COVER`, so adding detail there would move the
    * canopy raster, the TIMBER resource and the biome-agreement invariant. This one gates entity
    * retention only and never reaches `VegetationStage`.
@@ -167,6 +183,8 @@ data class VegetationParams(
     require(patchWavelength > 0.0) { "patchWavelength must be positive, was $patchWavelength" }
     require(clearingCutoff in 0.0..1.0) { "clearingCutoff must be in [0,1], was $clearingCutoff" }
     require(patchSoftness > 0.0) { "patchSoftness must be positive, was $patchSoftness" }
+    require(standWavelength > 0.0) { "standWavelength must be positive, was $standWavelength" }
+    require(thinStandShare in 0.0..1.0) { "thinStandShare must be in [0,1], was $thinStandShare" }
     require(soilDepthFull > 0.0) { "soilDepthFull must be positive, was $soilDepthFull" }
     require(canopyGain > 0.0) { "canopyGain must be positive, was $canopyGain" }
     require(maxDensity > 0.0 && maxDensity <= 1.0) { "maxDensity must be in (0,1], was $maxDensity" }
@@ -234,6 +252,8 @@ data class VegetationParams(
     .put("patchWavelength", patchWavelength)
     .put("clearingCutoff", clearingCutoff)
     .put("patchSoftness", patchSoftness)
+    .put("standWavelength", standWavelength)
+    .put("thinStandShare", thinStandShare)
     .put("soilDepthFull", soilDepthFull)
     .put("canopyGain", canopyGain)
     .put("maxDensity", maxDensity)
@@ -316,6 +336,7 @@ class VegetationScatter(
   private val treeSeed = GenRng.mix64(seed xor TREE_SALT)
   private val patchSeed = GenRng.mix64(seed xor PATCH_SALT)
   private val clumpSeed = GenRng.mix64(seed xor CLUMP_SALT)
+  private val standSeed = GenRng.mix64(seed xor STAND_SALT)
 
   /** Fixed-point cell edge, so the lattice index is integer division and not a rounded quotient. */
   private val cellUnits = Quantize.toFixed(params.cellSize)
@@ -369,17 +390,25 @@ class VegetationScatter(
   }
 
   /**
-   * The smooth field that decides where a wood is, in `[0,1]`, and zero in a clearing.
+   * The smooth field that decides where a wood is and how thick it grows, in `[0,1]`, and zero in a clearing.
    *
-   * An order of magnitude coarser than `SurfaceSampler.PATCH_WAVELENGTH`, for a reason rather than by
-   * accident: that field was tuned for a patch of heath in grassland, which is metres across. A wood is sixty
-   * to four hundred metres across, and at fourteen metres this would mottle a forest rather than bound it.
+   * Two scales, because a forest has two kinds of variation and only one of them is open ground. The wood
+   * field at [VegetationParams.patchWavelength] makes meadows with an edge; the stand field below it makes
+   * thin and dense parts of one wood. A single field at the small scale had to do both, and cut every forest
+   * into a lace of copses.
    */
   fun patchAt(worldX: Double, worldY: Double): Double {
-    val raw = (Noise.fbm(
+    val wood = (Noise.fbm(
       patchSeed, worldX / params.patchWavelength, worldY / params.patchWavelength, PATCH_OCTAVES
     ) + 1.0) * 0.5
-    return PolylineFeature.smoothstep((raw - params.clearingCutoff) / params.patchSoftness)
+    val inWood = PolylineFeature.smoothstep((wood - params.clearingCutoff) / params.patchSoftness)
+    if (inWood <= 0.0) return 0.0
+
+    val stand = (Noise.fbm(
+      standSeed, worldX / params.standWavelength, worldY / params.standWavelength, PATCH_OCTAVES
+    ) + 1.0) * 0.5
+    val thickness = params.thinStandShare + (1.0 - params.thinStandShare) * stand.coerceIn(0.0, 1.0)
+    return inWood * thickness
   }
 
   /**
@@ -566,6 +595,7 @@ class VegetationScatter(
     const val TREE_SALT = 0x7A31B0DE4C0F55L
     const val PATCH_SALT = 0x2E9C64B7D1A308L
     const val CLUMP_SALT = 0x5B70E2A9F34C16L
+    const val STAND_SALT = 0x1D84F3A06B2C97L
 
     /** Two octaves: enough that a wood has an irregular edge, few enough that it stays one wood. */
     const val PATCH_OCTAVES = 2
