@@ -188,14 +188,15 @@ internal class QuarterStreets private constructor(
     }
 
     /**
-     * [a]-[b] cut back to the town's boundary, or null where neither end is inside it.
+     * [a]-[b] cut back to ground a street can stand on, or null where neither end is on any.
      *
-     * A patch on the town's edge reaches past it, and a street dropped whole for one end outside would leave the
-     * outer blocks with no street between them.
+     * A patch on the town's edge reaches past it and a patch on the river ends in the water. A street dropped
+     * whole for one such end leaves its blocks with no street between them, and no street comes down to the bank
+     * for a bridge to start from.
      */
     private fun trimmed(frame: TownFrame, a: Vec2d, b: Vec2d): Pair<Vec2d, Vec2d>? {
-      val insideA = frame.encloses(a)
-      val insideB = frame.encloses(b)
+      val insideA = stands(frame, a)
+      val insideB = stands(frame, b)
       if (insideA && insideB) return a to b
       if (!insideA && !insideB) return null
 
@@ -203,10 +204,14 @@ internal class QuarterStreets private constructor(
       var outer = if (insideA) b else a
       repeat(BOUNDARY_STEPS) {
         val middle = inner.lerp(outer, 0.5)
-        if (frame.encloses(middle)) inner = middle else outer = middle
+        if (stands(frame, middle)) inner = middle else outer = middle
       }
 
       return if (insideA) a to inner else inner to b
+    }
+
+    private fun stands(frame: TownFrame, at: Vec2d): Boolean {
+      return frame.encloses(at) && frame.buildable(at)
     }
 
     private fun keyOf(patch: Int, edge: Int): Long {

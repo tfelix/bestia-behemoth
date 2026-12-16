@@ -344,7 +344,7 @@ class TownStage(
   // 17: a wall closes across the seam of its circuit, and the towers there stand apart.
   // 18: no building stands across a town wall or in the citadel's keep - see `WorldGround.WallLine` and `keepOf`.
   // 19: a building is a prefab turned to the nearest world axis and set on whole metres - see `BuildingPrefabs`.
-  override val version = 28
+  override val version = 29
 
   override val paramsVersion get() = GenRng.hash(params.digest().value, Culture.catalogueDigest(), SettlementTier.catalogueDigest())
   /**
@@ -367,7 +367,8 @@ class TownStage(
     StageOutput.Vector(FeatureKind.DISTRICT),
     StageOutput.Vector(FeatureKind.TOWN_WALL),
     StageOutput.Vector(FeatureKind.GATE),
-    StageOutput.Vector(FeatureKind.FIELD)
+    StageOutput.Vector(FeatureKind.FIELD),
+    StageOutput.Vector(FeatureKind.BRIDGE)
   )
 
   override fun generate(ctx: GenContext, region: CellRegion): StageResult {
@@ -520,6 +521,7 @@ class TownStage(
       ?.takeIf { !roadside.blocks(it) && !wallLine.blocks(it) }
 
     // A town with quarters has no other streets than their edges. See [QuarterStreets] for why not both.
+    val bridges = ArrayList<TownBridges.Bridge>()
     val quarterStreets = if (patches.isEmpty()) {
       null
     } else {
@@ -532,7 +534,18 @@ class TownStage(
       frame, town.culture.layout, roll, params.streets,
       extra = (quarterStreets?.segments ?: emptyList()) + (village?.segments ?: emptyList()),
       grow = village == null && quarterStreets == null,
-      tidy = quarterStreets != null
+      tidy = quarterStreets != null,
+      spans = { streets ->
+        if (quarterStreets == null) {
+          emptyList()
+        } else {
+          val found = TownBridges.of(streets, frame, world.channelsNear(town.position, builtRadius)) {
+            world.channelWidthAt(it)
+          }
+          bridges.addAll(found)
+          found.map { StreetSegment(it.from, it.to, BRIDGE_RANK) }
+        }
+      }
     )
     if (graph.edges.isEmpty()) return emptyList()
 
@@ -665,6 +678,17 @@ class TownStage(
       out.addAll(streetFeatures(nextId, chain, rank, frame, world))
     }
 
+    val lanes = if (quarterStreets == null) emptyList() else TownLanes.of(graph, frame, { world.dry(it) }, roll)
+    for (lane in lanes) {
+      out.addAll(streetFeatures(nextId, lane, LANE_RANK, frame, world))
+    }
+
+    for (bridge in bridges) {
+      // Only where its street was kept: tidying may have taken the span out again.
+      if (graph.rankAlong(bridge.from, bridge.to) == null) continue
+      out.add(bridgeMarker(nextId(), bridge, frame))
+    }
+
     for (building in placed) {
       out.add(buildingFeature(nextId(), building, town.index))
     }
@@ -702,7 +726,7 @@ class TownStage(
         wanted = TownFields.countFor(placed.size),
         channels = world.channelsNear(town.position, fieldReach),
         buildings = placed,
-        ways = graph.chains().map { it.first } + world.roadsNear(town.position, fieldReach),
+        ways = graph.chains().map { it.first } + lanes + world.roadsNear(town.position, fieldReach),
         dry = { world.dry(it) },
         settlement = town.index,
         roll = roll,
@@ -826,6 +850,34 @@ class TownStage(
         params.streets.boundaryReachFactor
 
     return min(radius, usableRadiusFor(tier))
+  }
+
+  /**
+   * The deck of a town bridge, in the form a road's bridge takes so one structure builds both.
+   *
+   * The span covers the water and the bank a street keeps off, plus a street sample either side: the street
+   * feature is cut where its samples are wet, so its dry ends stand that far back.
+   */
+  private fun bridgeMarker(id: FeatureId, bridge: TownBridges.Bridge, frame: TownFrame): PointMarker {
+    val span = bridge.channelWidth + (params.riverClearance + params.streetSpacing) * 2.0
+    val bearing = bridge.bearing
+    val deck = max(
+      frame.groundAt(bridge.crossing - bearing * (span * 0.5)),
+      frame.groundAt(bridge.crossing + bearing * (span * 0.5))
+    ) + BRIDGE_RISE
+
+    return PointMarker(
+      id = id,
+      kind = FeatureKind.BRIDGE,
+      position = bridge.crossing,
+      attributes = StationTable.Builder(1)
+        .channel(BridgeChannels.DECK_ELEVATION) { deck }
+        .channel(BridgeChannels.SPAN) { span }
+        .channel(BridgeChannels.HALF_WIDTH) { params.streets.halfWidthOfRank(BRIDGE_RANK) }
+        .channel(BridgeChannels.BEARING_X) { bearing.x }
+        .channel(BridgeChannels.BEARING_Y) { bearing.y }
+        .build()
+    )
   }
 
   /** The patch that kept the town's centre as its site: the market square. -1 where the town has none. */
@@ -1699,6 +1751,15 @@ class TownStage(
      */
     private const val CORE_OUTLINE_RANK = 2
 
+    /** The narrowest street there is: a lane out of town carries a cart to a field. */
+    private const val LANE_RANK = 3
+
+    /** A bridge is a secondary street: more than a lane, because a whole bank crosses by it. */
+    private const val BRIDGE_RANK = 1
+
+    /** Metres the deck stands above the higher bank, so the street steps up onto it rather than down. */
+    private const val BRIDGE_RISE = 0.5
+
     /**
      * Metres of square inradius per root head, and its bounds: 0.4 ha at 1 200 people, 0.7 ha from 10 000.
      *
@@ -2108,6 +2169,20 @@ internal class WorldGround(
       }
       return true
     }
+  }
+
+  /** Width of the widest channel running through [at], in metres, or zero where there is none. */
+  fun channelWidthAt(at: Vec2d): Double {
+    var widest = 0.0
+    for (river in rivers) {
+      if (!river.bbox.contains(at.x, at.y)) continue
+      val projection = river.centerline.project(at)
+      val width = runCatching {
+        river.stations.sample(river.stations.channel(Profiles.CHANNEL_WIDTH), projection.u)
+      }.getOrDefault(0.0)
+      if (projection.distance <= width * 0.5 + params.riverClearance) widest = max(widest, width)
+    }
+    return widest
   }
 
   fun channelsNear(at: Vec2d, reach: Double): List<Polyline> = rivers

@@ -750,7 +750,14 @@ internal object StreetPlanner {
      */
     grow: Boolean = true,
     /** Whether to take out blind stubs and sharp forks. See [StreetTidy]. */
-    tidy: Boolean = false
+    tidy: Boolean = false,
+    /**
+     * Streets over water, decided from the network as it stands without them. See [TownBridges].
+     *
+     * Asked for rather than passed in, because a bridge joins two streets and so cannot be chosen before there
+     * are streets. What comes back skips the [passable] filter, which exists to keep every other street dry.
+     */
+    spans: (StreetGraph) -> List<StreetSegment> = { emptyList() }
   ): StreetGraph {
     val roads = if (grow) roadStreets(frame, params) else emptyList()
     val raw = when {
@@ -759,11 +766,19 @@ internal object StreetPlanner {
       else -> organic(frame, roll, params, roads)
     }
 
-    val planar = planarise((raw + extra).filter { inside(frame, it) && passable(frame, it) })
+    val dry = (raw + extra).filter { inside(frame, it) && passable(frame, it) }
+    fun laid(segments: List<StreetSegment>): StreetGraph {
+      val planar = planarise(segments)
+      return if (tidy) StreetTidy.tidied(planar, frame.roads) else planar
+    }
+
+    val unbridged = laid(dry)
+    val bridges = spans(unbridged)
+    val planar = if (bridges.isEmpty()) unbridged else laid(dry + bridges)
 
     // Re-ranked once the whole network exists, because how wide a street is depends on what crosses it and
     // that is not knowable to whichever producer drew it. See [StreetTraffic].
-    return StreetTraffic.ranked(if (tidy) StreetTidy.tidied(planar, frame.roads) else planar, frame)
+    return StreetTraffic.ranked(planar, frame)
   }
 
   /**
