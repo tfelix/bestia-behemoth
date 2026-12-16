@@ -19,11 +19,10 @@ import kotlin.math.sqrt
  * 1  ground     tint, rock, forest, swamp and sand fill, snow, sea, shade per pixel
  * 2  relief     contours, the snowfield border                             vector
  * 3  cover      forest border, swamp marks, tree pictograms               vector
- * 4  built-up   the town tint, under the water so a river shows through   vector
+ * 4  built-up   one area per town, under the water so a river shows through vector
  * 5  water      water lines, coast, lakes, rivers                          vector
- * 6  houses     blocks along the streets, kept out of the water           vector
- * 7  ways       trails, tracks, streets, roads, then bridges             vector
- * 8  marks      points of interest, every name, then contour heights      vector
+ * 6  ways       trails, tracks, roads, then bridges                       vector
+ * 7  marks      points of interest, every name, then contour heights      vector
  * ```
  */
 class TrailStyle {
@@ -42,7 +41,6 @@ class TrailStyle {
       CoverInk.draw(g, fields, keepClear)
       PlaceMarks.drawBuiltUp(g, view, scene)
       WaterwayInk.draw(g, view, scene, fields)
-      PlaceMarks.drawHouses(g, view, scene, fields, keepClear)
       WayInk.draw(g, view, scene)
       BridgeInk.draw(g, view, scene, fields)
       PlaceMarks.drawPois(g, view, scene, labels)
