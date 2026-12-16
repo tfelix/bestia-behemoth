@@ -160,7 +160,8 @@ class WorldParamsTest {
     // Moved with `ChunkMaterializer.VERSION` 22, with the vegetation patch field above.
     // Moved with `ChunkMaterializer.VERSION` 23, when town buildings were kept out of the water, and 24, when
     // fields began to keep clear of houses and ways.
-    assertEquals(-1_719_848_724_107_606_044L, WorldParams.DEFAULT.chunkTierVersion, "re-pin: the chunk tier moved")
+    // Moved with `ChunkMaterializer.VERSION` 25, when a town's streets became the edges of its quarters.
+    assertEquals(7_014_003_365_181_780_962L, WorldParams.DEFAULT.chunkTierVersion, "re-pin: the chunk tier moved")
   }
 
   private fun config() = StandardWorld.demoConfig().copy(widthCells = 64, heightCells = 64)

@@ -92,10 +92,11 @@ class DistrictTest {
   fun `a handful of neighbours is not a quarter`() {
     for (district in districts) {
       val claimed = district.attribute(DistrictChannels.BUILDINGS).toInt()
-      // A village green is a park laid out empty on purpose; see `Districts.ofGreen`.
-      val green = DistrictKind.entries[district.attribute(DistrictChannels.KIND).toInt()] == DistrictKind.PARK &&
-          claimed == 0
-      if (green) continue
+      // A village green and a town's market square are laid out empty on purpose; see `Districts.ofGreen` and
+      // the `square` of `Districts.ofPatches`.
+      val kind = DistrictKind.entries[district.attribute(DistrictChannels.KIND).toInt()]
+      val open = (kind == DistrictKind.PARK || kind == DistrictKind.MARKET) && claimed == 0
+      if (open) continue
 
       assertTrue(
         claimed >= Districts.MIN_BUILDINGS,
