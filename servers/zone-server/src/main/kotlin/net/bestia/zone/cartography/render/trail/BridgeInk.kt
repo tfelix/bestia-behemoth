@@ -54,7 +54,7 @@ internal object BridgeInk {
   fun crossings(view: Viewport, scene: TrailScene, fields: TrailFields): List<Crossing> {
     val found = ArrayList<Crossing>()
     // Heaviest first, so a footpath meeting a road at the river shares the road's bridge rather than the reverse.
-    for (way in scene.ways.sortedByDescending { it.kind.weight() }) {
+    for (way in scene.ways.filter { it.kind != WayKind.STREET }.sortedByDescending { it.kind.weight() }) {
       val path = way.points.map { screen(view, it) }
       for (river in scene.rivers) {
         val course = river.course.map { screen(view, it) }

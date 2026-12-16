@@ -1,6 +1,5 @@
 package net.bestia.zone.cartography.render.trail
 
-import net.bestia.worldgen.core.GenRng
 import net.bestia.worldgen.render.Viewport
 import net.bestia.zone.cartography.render.trail.TrailScene.PoiKind
 import net.bestia.zone.cartography.render.trail.TrailScene.SettlementKind
@@ -8,8 +7,8 @@ import net.bestia.zone.cartography.render.trail.TrailScene.WayKind
 import java.awt.BasicStroke
 import java.awt.Font
 import java.awt.Graphics2D
-import java.awt.geom.AffineTransform
 import java.awt.geom.Arc2D
+import java.awt.geom.Area
 import java.awt.geom.Ellipse2D
 import java.awt.geom.Line2D
 import java.awt.geom.Path2D
@@ -18,29 +17,26 @@ import kotlin.math.PI
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.hypot
-import kotlin.math.pow
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /**
  * Settlements, points of interest and every name on the map.
  *
- * At this scale a house is half a pixel, so houses are drawn generalised: small blocks lined up along the
- * streets and roads, thinning out from the centre. That is how a hiking map shows a village - a cluster
- * whose shape follows its roads - without pretending to show its real buildings.
+ * A settlement is one built-up area at this scale, the way a hiking map shows it: its streets and houses are
+ * below what a pixel can carry.
  */
 internal object PlaceMarks {
 
-  private const val HOUSE_PITCH_PIXELS = 3.8
-  private const val HOUSE_SETBACK_PIXELS = 3.6
-  private const val CITY_HOUSE_CHANCE = 0.95
   private const val NAME_INSIDE_PIXELS = 45.0
   private const val NAME_GAP_PIXELS = 4.0
-  private const val MIN_HOUSE_LENGTH_PIXELS = 2.6
   private const val YARD_METRES = 60.0
   private const val MIN_YARD_PIXELS = 3.5
-  private const val MIN_HOUSE_WIDTH_PIXELS = 2.0
-  private const val VILLAGE_HOUSE_CHANCE = 0.8
+  private const val STREET_FRONTAGE_METRES = 130.0
+  private const val BUILT_UP_EDGE_PIXELS = 0.9f
+
+  /** A town without streets in the scene still shows a core this share of its radius. */
+  private const val CORE_SHARE = 0.35
   private const val SYMBOL_PIXELS = 7.0
 
   private val sans = Font(Font.SANS_SERIF, Font.PLAIN, 1)
@@ -50,32 +46,51 @@ internal object PlaceMarks {
   private val heightFont = sans.deriveFont(9f)
   private val waterFont = Font(Font.SERIF, Font.ITALIC, 1).deriveFont(12f)
 
-  /** The built-up tint, drawn under the water so a river is seen running through its town. */
+  /**
+   * Built-up ground as one area with a firm edge, and nothing drawn inside it.
+   *
+   * At this scale a street is a pixel and a house half of one, so their detail only adds noise; what a hiker
+   * needs is where the town starts. The outline comes from the real houses when the world has them, otherwise
+   * from the streets. It is drawn under the water so a river is seen running through its town.
+   */
   fun drawBuiltUp(g: Graphics2D, view: Viewport, scene: TrailScene) {
+    val area = builtUpArea(view, scene)
     g.color = TrailPalette.builtUp
-    val houses = scene.houses
-    if (houses == null) {
-      for (settlement in scene.settlements) g.fill(builtUpArea(view, settlement))
-      return
-    }
-
-    // Real houses give the town its real outline: a yard around each house, merged where yards touch.
-    val yard = (YARD_METRES / view.metresPerPixel).coerceAtLeast(MIN_YARD_PIXELS)
-    for (house in houses) {
-      val x = view.screenX(house.center.x)
-      val y = view.screenY(house.center.y)
-      g.fill(Ellipse2D.Double(x - yard, y - yard, yard * 2, yard * 2))
-    }
+    g.fill(area)
+    g.color = TrailPalette.builtUpEdge
+    g.stroke = BasicStroke(BUILT_UP_EDGE_PIXELS, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)
+    g.draw(area)
   }
 
-  fun drawHouses(g: Graphics2D, view: Viewport, scene: TrailScene, fields: TrailFields, keepClear: KeepClear) {
-    g.color = TrailPalette.building
+  private fun builtUpArea(view: Viewport, scene: TrailScene): Area {
+    val area = Area()
+    val yard = (YARD_METRES / view.metresPerPixel).coerceAtLeast(MIN_YARD_PIXELS)
     val houses = scene.houses
-    if (houses == null) {
-      for (settlement in scene.settlements) houses(g, view, scene, fields, keepClear, settlement)
-    } else {
-      for (house in houses) house(g, view, house)
+    if (houses != null) {
+      // A yard around each house, merged where yards touch.
+      for (house in houses) area.add(Area(disc(view.screenX(house.center.x), view.screenY(house.center.y), yard)))
+      return area
     }
+
+    // Wide enough that the frontages of two streets a block apart meet, so the town is one area, not a grid.
+    val frontagePixels = STREET_FRONTAGE_METRES / view.metresPerPixel
+    val frontage = BasicStroke((frontagePixels * 2).toFloat(), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)
+    for (settlement in scene.settlements) {
+      val cx = view.screenX(settlement.center.x)
+      val cy = view.screenY(settlement.center.y)
+      val reach = settlement.radiusMetres / view.metresPerPixel
+      val town = Area(disc(cx, cy, reach * CORE_SHARE))
+      for (street in scene.ways.filter { it.kind == WayKind.STREET }) {
+        town.add(Area(frontage.createStrokedShape(Screen.path(view, street.points))))
+      }
+      town.intersect(Area(disc(cx, cy, reach)))
+      area.add(town)
+    }
+    return area
+  }
+
+  private fun disc(x: Double, y: Double, r: Double): Ellipse2D.Double {
+    return Ellipse2D.Double(x - r, y - r, r * 2, r * 2)
   }
 
   /** Draws each point's symbol and holds its space, so names placed afterwards go round it. */
@@ -87,6 +102,7 @@ internal object PlaceMarks {
       board.reserve(Rectangle2D.Double(x - SYMBOL_PIXELS / 2, y - SYMBOL_PIXELS / 2, SYMBOL_PIXELS, SYMBOL_PIXELS))
     }
   }
+
 
   /** Towns first, then points, then water: what a reader looks for first wins a contested spot. */
   fun drawNames(g: Graphics2D, view: Viewport, scene: TrailScene, fields: TrailFields, board: LabelBoard) {
@@ -170,89 +186,6 @@ internal object PlaceMarks {
   /** Candidate centres for a horizontal label: right of the point, left, above, below. */
   private fun aroundPoint(gap: Double, lift: Double): List<Pair<Double, Double>> {
     return listOf(gap * 3.5 to 0.0, -gap * 3.5 to 0.0, 0.0 to -lift - 4, 0.0 to lift + 4)
-  }
-
-  private fun builtUpArea(view: Viewport, settlement: TrailScene.Settlement): Path2D.Double {
-    val cx = view.screenX(settlement.center.x)
-    val cy = view.screenY(settlement.center.y)
-    val r = settlement.radiusMetres / view.metresPerPixel * 0.8
-    val seed = settlement.name.hashCode().toLong()
-    val path = Path2D.Double()
-    val steps = 48
-    for (k in 0..steps) {
-      val t = k * 2 * PI / steps
-      val wobble = 1.0 + 0.12 * sin(3 * t + seed % 7) + 0.08 * sin(5 * t + seed % 11)
-      val x = cx + cos(t) * r * wobble
-      val y = cy + sin(t) * r * wobble
-      if (k == 0) path.moveTo(x, y) else path.lineTo(x, y)
-    }
-    path.closePath()
-    return path
-  }
-
-  /** Blocks on both sides of every road inside the settlement, more likely the nearer the centre. */
-  private fun houses(g: Graphics2D, view: Viewport, scene: TrailScene, fields: TrailFields, keepClear: KeepClear, settlement: TrailScene.Settlement) {
-    val cx = view.screenX(settlement.center.x)
-    val cy = view.screenY(settlement.center.y)
-    val r = settlement.radiusMetres / view.metresPerPixel
-    val chance = if (settlement.kind == SettlementKind.CITY) CITY_HOUSE_CHANCE else VILLAGE_HOUSE_CHANCE
-
-    for (way in scene.ways.filter { it.kind != WayKind.TRAIL }) {
-      val setback = HOUSE_SETBACK_PIXELS + if (way.kind == WayKind.MAJOR_ROAD) 1.2 else 0.0
-      walk(view, way, HOUSE_PITCH_PIXELS) { x, y, angle ->
-        val fromCentre = hypot(x - cx, y - cy) / r
-        if (fromCentre >= 1.0) return@walk
-
-        for (side in intArrayOf(-1, 1)) {
-          val hx = x + sin(angle) * setback * side
-          val hy = y - cos(angle) * setback * side
-          val hash = GenRng.mix64((hx * 7.0).roundToInt().toLong() * 0x1F1F1F1FL + (hy * 7.0).roundToInt())
-          val draw = ((hash and 0xFFFF).toDouble() / 0xFFFF)
-          if (draw > chance * (1.0 - fromCentre).pow(0.6)) continue
-          if (fields.isSea(fields.index(hx.roundToInt(), hy.roundToInt())) || keepClear.isOnWater(hx, hy)) continue
-
-          val w = 2.4 + ((hash ushr 16) and 0xFF) / 255.0 * 1.4
-          val h = 2.0 + ((hash ushr 24) and 0xFF) / 255.0 * 1.0
-          val box = AffineTransform.getTranslateInstance(hx, hy)
-          box.rotate(angle)
-          g.fill(box.createTransformedShape(Rectangle2D.Double(-w / 2, -h / 2, w, h)))
-        }
-      }
-    }
-  }
-
-  /**
-   * A real house, enlarged to a block that can still be seen. At hiking map scales a house is a fraction of a
-   * pixel, and the map shows that a village is there before it shows how big each house is.
-   */
-  private fun house(g: Graphics2D, view: Viewport, house: TrailScene.House) {
-    val length = (house.lengthMetres / view.metresPerPixel).coerceAtLeast(MIN_HOUSE_LENGTH_PIXELS)
-    val width = (house.widthMetres / view.metresPerPixel).coerceAtLeast(MIN_HOUSE_WIDTH_PIXELS)
-    val box = AffineTransform.getTranslateInstance(view.screenX(house.center.x), view.screenY(house.center.y))
-    // Screen y points down, world y up: the bearing's y flips.
-    box.rotate(atan2(-house.bearing.y, house.bearing.x))
-    g.fill(box.createTransformedShape(Rectangle2D.Double(-length / 2, -width / 2, length, width)))
-  }
-
-  /** Visits points every [pitch] pixels along a way, with the way's heading there. */
-  private fun walk(view: Viewport, way: TrailScene.Way, pitch: Double, visit: (Double, Double, Double) -> Unit) {
-    var carried = 0.0
-    for (k in 0 until way.points.size - 1) {
-      val ax = view.screenX(way.points[k].x)
-      val ay = view.screenY(way.points[k].y)
-      val bx = view.screenX(way.points[k + 1].x)
-      val by = view.screenY(way.points[k + 1].y)
-      val length = hypot(bx - ax, by - ay)
-      if (length <= 0.0) continue
-      val angle = atan2(by - ay, bx - ax)
-
-      var t = pitch - carried
-      while (t <= length) {
-        visit(ax + (bx - ax) * t / length, ay + (by - ay) * t / length, angle)
-        t += pitch
-      }
-      carried = (carried + length) % pitch
-    }
   }
 
   fun symbol(g: Graphics2D, kind: PoiKind, x: Double, y: Double) {
