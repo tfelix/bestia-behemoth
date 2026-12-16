@@ -1,5 +1,6 @@
 package net.bestia.zone.message
 
+import net.bestia.zone.ecs.core.Ghost
 import io.mockk.mockk
 import net.bestia.bnet.proto.EnvelopeProto
 import net.bestia.zone.aoi.ActivePlayerAOIService
@@ -21,6 +22,7 @@ class OutMessageProcessorTest {
   private val sessions = ConnectionInfoService()
 
   private val sent = mutableListOf<Pair<Long, SMSG>>()
+  private val toldToOwner = mutableListOf<Pair<Int, Long>>()
   private val handler = object : OutMessageHandler {
     override fun sendMessage(playerId: Long, outMessage: SMSG) {
       sent.add(playerId to outMessage)
@@ -32,6 +34,7 @@ class OutMessageProcessorTest {
     recipients = InterestRecipients(EntityAudience(visibility, sessions), ActivePlayerAOIService(), mockk(relaxed = true)),
     outMessageHandler = handler,
     outbox = TickOutbox(handler),
+    aboutGhosts = { ownerNodeId, entityId, _ -> toldToOwner += ownerNodeId to entityId },
   )
 
   private val event = object : SMSG {
@@ -47,6 +50,17 @@ class OutMessageProcessorTest {
 
     assertEquals(setOf(WATCHER, OTHER_WATCHER), sent.map { it.first }.toSet())
     sent.forEach { (_, message) -> assertSame(event, message) }
+  }
+
+  @Test
+  fun `an event about the copy of another node's entity goes to that node and to nobody here`() {
+    val ghost = world.createEntity { id -> add(id, Ghost(ownerNodeId = 32)) }
+    visibility.observers[ghost] = setOf(WATCHER)
+
+    processor.sendToObserversOf(world, ghost, event)
+
+    assertEquals(listOf(32 to ghost), toldToOwner)
+    assertEquals(emptyList(), sent)
   }
 
   @Test

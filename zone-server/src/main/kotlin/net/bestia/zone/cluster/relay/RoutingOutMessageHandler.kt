@@ -97,6 +97,21 @@ class RoutingOutMessageHandler(
     }
   }
 
+  /** Sends what another node encoded to accounts this node addresses: on its sockets, at its gateways, or looking in. */
+  fun sendEncoded(playerIds: Collection<Long>, envelope: ByteArray) {
+    val here = ArrayList<Long>()
+    val byWay = HashMap<Way, MutableList<Long>>()
+    for (playerId in playerIds) {
+      val way = wayTo(playerId)
+      if (way == null) here += playerId else byWay.getOrPut(way) { ArrayList() } += playerId
+    }
+
+    if (here.isNotEmpty()) local.writeEncoded(here, envelope, skipBusy = false)
+    for ((way, accountIds) in byWay) {
+      relay(way, accountIds.toLongArray(), listOf(envelope), skipBusy = false)
+    }
+  }
+
   /** Whether a message for [playerId] leaves over the link. */
   fun isRemote(playerId: Long): Boolean {
     return wayTo(playerId) != null

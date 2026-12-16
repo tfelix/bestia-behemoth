@@ -60,6 +60,9 @@ interface World {
   /** Whether [id] is a [Ghost]. A system may ask without declaring the component. */
   fun isGhost(id: EntityId): Boolean
 
+  /** The node that simulates [id], or null for an entity of this node. Needs no declaration, as [isGhost]. */
+  fun ghostOwnerOf(id: EntityId): Int?
+
   /** As [query], with the copies of other nodes' entities among the rows. Read them, do not write to them. */
   fun queryWithGhosts(vararg types: KClass<out Component>): Query
 
