@@ -95,6 +95,14 @@ internal class TrailFields(
       }
     }
 
+    /**
+     * Caps [field] where [over] is drawn on top of it, so its border runs along that area's edge instead of
+     * across it. Both are 0.5-isoline fields, so `1 - over` is below one half exactly where [over] is mapped.
+     */
+    private fun giveWayTo(field: FloatArray, over: FloatArray) {
+      for (i in field.indices) field[i] = minOf(field[i], 1f - over[i])
+    }
+
     fun sample(view: Viewport, scene: TrailScene): TrailFields {
       val w = view.widthPx
       val h = view.heightPx
@@ -124,13 +132,18 @@ internal class TrailFields(
       endAtTheCoast(swamp, elevation, scene.seaLevel)
       val sandArea = AreaField.of(sand, w, h, SAND_SMOOTHING_METRES / mpp, MIN_SAND_SQUARE_METRES / (mpp * mpp), MIN_SAND_SQUARE_METRES / (mpp * mpp))
       endAtTheCoast(sandArea, elevation, scene.seaLevel)
+      val snowfield = AreaField.of(snow, w, h, SNOW_SMOOTHING_METRES / mpp, MIN_SNOWFIELD_SQUARE_METRES / (mpp * mpp), MIN_SNOWFIELD_SQUARE_METRES / (mpp * mpp))
+
+      // The ground draws snow over swamp over forest; the forest border has to stop where they start.
+      giveWayTo(forest, swamp)
+      giveWayTo(forest, snowfield)
 
       return TrailFields(
         view = view,
         elevation = elevation,
         forest = forest,
         swamp = swamp,
-        snow = AreaField.of(snow, w, h, SNOW_SMOOTHING_METRES / mpp, MIN_SNOWFIELD_SQUARE_METRES / (mpp * mpp), MIN_SNOWFIELD_SQUARE_METRES / (mpp * mpp)),
+        snow = snowfield,
         sand = sandArea,
         seaLevel = scene.seaLevel
       )
