@@ -1,0 +1,154 @@
+package net.bestia.worldgen.civ
+
+import net.bestia.worldgen.vector.ConvexPolygons
+import net.bestia.worldgen.vector.Vec2d
+import kotlin.math.abs
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.sqrt
+
+/**
+ * Plots for one patch, laid as a ring along its streets.
+ *
+ * A plot exists because a street has room for it, and it faces that street. What the ring encloses is the
+ * block's yards. The cutter before it cut the whole patch into pieces and gave each piece a plot wherever
+ * it fell, so houses stood in the middle of a block at whatever angle their piece had, and none lined a street.
+ */
+internal object BlockFrontage {
+
+  /**
+   * @param setbackFor how far the building line stands back from each edge of the patch, by edge index.
+   * @param rankFor rank of the street on each edge, which a plot takes from the edge it fronts.
+   * @param placed every plot the town has laid so far. Two edges share a corner, and so do two patches.
+   */
+  fun of(
+    patch: TownPatch,
+    grain: QuarterGrain,
+    frame: TownFrame,
+    setbackFor: (edge: Int) -> Double,
+    rankFor: (edge: Int) -> Int,
+    distanceAt: (Vec2d) -> Double,
+    minHalfFrontage: Double,
+    minHalfDepth: Double,
+    placed: LotIndex,
+    salt: Long,
+    roll: (Long, Long) -> Double
+  ): List<Lot> {
+    val polygon = patch.polygon
+    val block = ConvexPolygons.clean(ConvexPolygons.inset(polygon) { edge -> setbackFor(edge) })
+    if (block.size < 3) return emptyList()
+
+    val out = ArrayList<Lot>()
+
+    // The widest street first, so the plots at a corner face the street that matters more.
+    val streetEdges = polygon.indices.filter { patch.edgeNeighbour[it] >= 0 }.sortedBy { rankFor(it) }
+    for (edge in streetEdges) {
+      val from = polygon[edge]
+      val span = polygon[(edge + 1) % polygon.size] - from
+      val length = span.length
+      if (length < 1e-6) continue
+
+      val along = span * (1.0 / length)
+      val inwards = along.perpendicular().let { if ((it dot (patch.site - from)) < 0.0) -it else it }
+      val rank = rankFor(edge)
+      val room = offGridRoom(along)
+      val halfDepth = (depthOf(grain) * 0.5).coerceAtLeast(minHalfDepth) * room
+      val line = from + inwards * setbackFor(edge)
+
+      var at = 0.0
+      var plot = 0L
+      while (at < length) {
+        val key = (salt * 31 + edge) * 1024 + plot++
+        val halfFrontage =
+          (frontageOf(grain, roll(key, FRONTAGE_SALT)) * 0.5).coerceAtLeast(minHalfFrontage) * room
+        val centre = line + along * (at + halfFrontage) + inwards * halfDepth
+        val lot = Lot(centre, inwards, halfFrontage, halfDepth, rank, distanceAt(centre))
+
+        val stands = within(block, lot, along) && frame.encloses(centre) && frame.buildable(centre) &&
+          !placed.overlaps(lot)
+        if (!stands) {
+          at += RETRY_STEP
+          continue
+        }
+
+        at += halfFrontage * 2.0 + gapOf(grain)
+        // Rolled after the plot has taken its place, so an empty plot is a gap one house wide in the row.
+        if (roll(key, EMPTY_SALT) < grain.emptyProb) continue
+        placed.add(lot)
+        out.add(lot)
+      }
+    }
+
+    return out
+  }
+
+  /** Whether the whole plot lies in the block. A plot at a corner would otherwise reach across the next street. */
+  private fun within(block: List<Vec2d>, lot: Lot, along: Vec2d): Boolean {
+    for (side in doubleArrayOf(-1.0, 1.0)) {
+      for (end in doubleArrayOf(-1.0, 1.0)) {
+        val corner = lot.centre + along * (side * lot.halfFrontage) + lot.inwards * (end * lot.halfDepth)
+        if (ConvexPolygons.signedDistance(block, corner) < -EDGE_SLACK) return false
+      }
+    }
+    return true
+  }
+
+  /**
+   * How much larger a plot on a street along [along] has to be, to hold the house a square street's plot holds.
+   *
+   * A house stands square to the world whatever its street does, so on a diagonal street it sits corner-on in
+   * its plot and needs up to 1.4 times the room each way. Without it a diagonal street is a row of plots too
+   * small for anything but a cottage, and half of them empty.
+   */
+  private fun offGridRoom(along: Vec2d): Double {
+    val lesser = min(abs(along.x), abs(along.y))
+    val greater = max(abs(along.x), abs(along.y))
+    return greater + lesser * OFF_GRID_SHARE
+  }
+
+  /**
+   * Width of one plot on the street.
+   *
+   * A plot is a little deeper than it is wide, and how unequal neighbours are is the quarter's own size chaos:
+   * a slum's fronts differ by half, a cathedral close's hardly at all.
+   */
+  private fun frontageOf(grain: QuarterGrain, rolled: Double): Double {
+    val even = sqrt(grain.minLotArea) * FRONT_TO_ROOT
+    return (even * (1.0 + (rolled - 0.5) * grain.sizeChaos)).coerceIn(MIN_FRONTAGE, MAX_FRONTAGE)
+  }
+
+  private fun depthOf(grain: QuarterGrain): Double {
+    return (sqrt(grain.minLotArea) / FRONT_TO_ROOT).coerceIn(MIN_DEPTH, MAX_DEPTH)
+  }
+
+  /** Ground between two neighbours: room for a fence and a path to the yard, wider where plots are. */
+  private fun gapOf(grain: QuarterGrain): Double {
+    return MIN_GAP + sqrt(grain.minLotArea) * GAP_PER_ROOT
+  }
+
+  /** Frontage as a share of the square root of the quarter's plot area. Under one: plots are deeper than wide. */
+  private const val FRONT_TO_ROOT = 0.85
+
+  private const val MIN_FRONTAGE = 9.0
+  private const val MAX_FRONTAGE = 22.0
+  private const val MIN_DEPTH = 13.0
+  private const val MAX_DEPTH = 27.0
+
+  /**
+   * Share of the corner-on overhang a plot makes room for. Not all of it: at the full 1.4 a diagonal street has
+   * two thirds the houses of a square one, and the eye reads that as a poorer street rather than a turned one.
+   */
+  private const val OFF_GRID_SHARE = 0.6
+
+  private const val MIN_GAP = 1.0
+  private const val GAP_PER_ROOT = 0.1
+
+  /** How far along the street to look again after a plot did not fit. Metres. */
+  private const val RETRY_STEP = 2.5
+
+  /** A plot's front corners lie on the block's edge by construction, so the test has to forgive the rounding. */
+  private const val EDGE_SLACK = 0.25
+
+  private const val FRONTAGE_SALT = 0x74L
+  private const val EMPTY_SALT = 0x75L
+}
