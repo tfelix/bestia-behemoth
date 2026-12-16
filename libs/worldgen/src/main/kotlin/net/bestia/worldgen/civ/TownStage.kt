@@ -344,7 +344,7 @@ class TownStage(
   // 17: a wall closes across the seam of its circuit, and the towers there stand apart.
   // 18: no building stands across a town wall or in the citadel's keep - see `WorldGround.WallLine` and `keepOf`.
   // 19: a building is a prefab turned to the nearest world axis and set on whole metres - see `BuildingPrefabs`.
-  override val version = 26
+  override val version = 27
 
   override val paramsVersion get() = GenRng.hash(params.digest().value, Culture.catalogueDigest(), SettlementTier.catalogueDigest())
   /**
@@ -531,7 +531,8 @@ class TownStage(
     val graph = StreetPlanner.plan(
       frame, town.culture.layout, roll, params.streets,
       extra = (quarterStreets?.segments ?: emptyList()) + (village?.segments ?: emptyList()),
-      grow = village == null && quarterStreets == null
+      grow = village == null && quarterStreets == null,
+      tidy = quarterStreets != null
     )
     if (graph.edges.isEmpty()) return emptyList()
 
@@ -568,6 +569,11 @@ class TownStage(
           },
           distanceAt = { distance.at(it) },
           bendFor = { edge -> quarterStreets?.bendAlong(index, edge) },
+          // Asked of the graph, not of the patch: a street may have been dropped for water or tidied away.
+          streetOn = { edge ->
+            quarterStreets?.roadSagAlong(index, edge) != null ||
+              streetStands(graph, patch, edge, quarterStreets?.bendAlong(index, edge))
+          },
           // The plot that holds the smallest building the world allows. Divided by the fill because a building
           // leaves a yard inside its own plot, and halved because a plot is stated as half-extents.
           minHalfFrontage = params.minBuildingWidth * 0.5 / Building.FOOTPRINT_FILL,
@@ -907,6 +913,14 @@ class TownStage(
     val line = bend?.line(from) ?: listOf(from, polygon[(edge + 1) % polygon.size])
     val widest = (1 until line.size).mapNotNull { graph.rankAlong(line[it - 1], line[it]) }.minOrNull()
     return widest ?: rankOfEdge(patch, quarters, index, edge)
+  }
+
+  /** Whether any piece of the street along one patch edge was built. */
+  private fun streetStands(graph: StreetGraph, patch: TownPatch, edge: Int, bend: StreetBend?): Boolean {
+    val polygon = patch.polygon
+    val from = polygon[edge]
+    val line = bend?.line(from) ?: listOf(from, polygon[(edge + 1) % polygon.size])
+    return (1 until line.size).any { graph.rankAlong(line[it - 1], line[it]) != null }
   }
 
   private fun rankOfEdge(
