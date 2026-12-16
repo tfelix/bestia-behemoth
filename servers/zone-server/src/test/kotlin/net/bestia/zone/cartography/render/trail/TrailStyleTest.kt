@@ -9,7 +9,10 @@ import java.awt.Color
 import java.awt.image.BufferedImage
 import java.io.File
 import javax.imageio.ImageIO
+import kotlin.math.cos
 import kotlin.math.hypot
+import kotlin.math.roundToInt
+import kotlin.math.sin
 import kotlin.test.assertTrue
 
 /**
@@ -95,6 +98,24 @@ class TrailStyleTest {
   }
 
   @Test
+  fun `ways cross rivers on bridges`() {
+    val crossings = BridgeInk.crossings(view, scene, fields)
+    val kinds = crossings.map { it.kind }.toSet()
+    assertTrue(WayKind.MAJOR_ROAD in kinds && WayKind.TRAIL in kinds, "expected road and trail bridges, found $kinds")
+
+    // Each bridge shows dark parapets on both sides of the way, where the river would otherwise be blue.
+    for (c in crossings) {
+      val offset = WayInk.outerWidth(c.kind) / 2 + 1.3
+      val parapets = listOf(-1.0, 1.0).map { side ->
+        val x = (c.x - sin(c.heading) * offset * side).roundToInt()
+        val y = (c.y + cos(c.heading) * offset * side).roundToInt()
+        (-1..1).flatMap { dx -> (-1..1).map { dy -> brightness(image.getRGB((x + dx).coerceIn(0, SIZE - 1), (y + dy).coerceIn(0, SIZE - 1))) } }.min()
+      }
+      assertTrue(parapets.all { it < 0.5 }, "the ${c.kind} bridge at ${c.x.toInt()},${c.y.toInt()} has no parapets: $parapets")
+    }
+  }
+
+  @Test
   fun `a major road is a band between two dark lines`() {
     // Across the coast road, well west of the city.
     val road = scene.ways.first { it.kind == WayKind.MAJOR_ROAD }
@@ -114,29 +135,38 @@ class TrailStyleTest {
   fun `minor roads and trails are single dashed lines`() {
     for (kind in listOf(WayKind.MINOR_ROAD, WayKind.TRAIL)) {
       val colour = if (kind == WayKind.TRAIL) TrailPalette.trail else TrailPalette.minorRoad
-      val way = scene.ways.filter { it.kind == kind }.maxBy { it.points.size }
+      val way = scene.ways.filter { it.kind == kind }.maxBy { length(it.points) }
       val share = inkedShare(way.points, colour)
       assertTrue(share in 0.3..0.85, "$kind is not dashed: ${"%.2f".format(share)} of its length is inked")
     }
   }
 
+  private fun length(points: List<Vec2d>): Double {
+    return (1 until points.size).sumOf { hypot(points[it].x - points[it - 1].x, points[it].y - points[it - 1].y) }
+  }
+
+  /** Share of a way's length drawn in its colour, sampled once per pixel travelled however short its segments. */
   private fun inkedShare(points: List<Vec2d>, colour: Color): Double {
     var inked = 0
     var total = 0
+    var carried = 0.0
     for (k in 0 until points.size - 1) {
       val ax = view.screenX(points[k].x)
       val ay = view.screenY(points[k].y)
       val bx = view.screenX(points[k + 1].x)
       val by = view.screenY(points[k + 1].y)
-      val steps = hypot(bx - ax, by - ay).toInt()
-      for (s in 0 until steps) {
-        val x = (ax + (bx - ax) * s / steps).toInt()
-        val y = (ay + (by - ay) * s / steps).toInt()
+      val segment = hypot(bx - ax, by - ay)
+      var t = 1.0 - carried
+      while (t <= segment) {
+        val x = (ax + (bx - ax) * t / segment).toInt()
+        val y = (ay + (by - ay) * t / segment).toInt()
+        t += 1.0
         if (x !in 0 until SIZE || y !in 0 until SIZE) continue
         total++
         // Loose, because antialiasing pales a thin diagonal line well away from its ink colour.
         if (distance(Color(image.getRGB(x, y)), colour) < 100.0) inked++
       }
+      carried = segment - (t - 1.0)
     }
     return inked.toDouble() / total
   }

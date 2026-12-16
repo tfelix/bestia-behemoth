@@ -147,16 +147,21 @@ internal object WaterwayInk {
       if (isSea(view, fields, from)) break
       if (reachesSea) to = shoreBetween(view, fields, from, to)
 
-      val along = k.toDouble() / (course.size - 1)
-      val metres = river.sourceWidthMetres + (river.mouthWidthMetres - river.sourceWidthMetres) * along
-      val pixels = (metres / view.metresPerPixel).coerceAtLeast(MIN_RIVER_PIXELS)
+      val pixels = widthPixels(view, river, k)
       g.stroke = BasicStroke(pixels.toFloat(), if (reachesSea) BasicStroke.CAP_BUTT else BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)
       g.draw(Line2D.Double(view.screenX(from.x), view.screenY(from.y), view.screenX(to.x), view.screenY(to.y)))
       if (reachesSea) break
     }
   }
 
-  private fun isSea(view: Viewport, fields: TrailFields, p: Vec2d): Boolean {
+  /** How wide segment [k] of a river is drawn: it widens from source to mouth. */
+  fun widthPixels(view: Viewport, river: TrailScene.River, k: Int): Double {
+    val along = k.toDouble() / (river.course.size - 1)
+    val metres = river.sourceWidthMetres + (river.mouthWidthMetres - river.sourceWidthMetres) * along
+    return (metres / view.metresPerPixel).coerceAtLeast(MIN_RIVER_PIXELS)
+  }
+
+  fun isSea(view: Viewport, fields: TrailFields, p: Vec2d): Boolean {
     return fields.isSea(fields.index(view.screenX(p.x).roundToInt(), view.screenY(p.y).roundToInt()))
   }
 
