@@ -40,6 +40,12 @@ class ForcedMovement(private val walk: LocalWalkQuery) {
       moved = step
     }
 
+    if (moved > 0 && world.isGhost(entityId)) {
+      // Its own node moves it, over ground this node may know less well. The tiles are this node's estimate.
+      world.oweToOwner(entityId, MoveDue(towards, maxTiles, keepDistance, isBlink = false))
+      return moved
+    }
+
     if (moved > 0) {
       position.x = at.x
       position.y = at.y
@@ -58,6 +64,10 @@ class ForcedMovement(private val walk: LocalWalkQuery) {
   fun blinkTo(world: World, entityId: EntityId, to: Vec3L): Boolean {
     val position = world.get(entityId, Position::class) ?: return false
     val z = walk.surfaceAt(to) ?: return false
+    if (world.isGhost(entityId)) {
+      world.oweToOwner(entityId, MoveDue(to, maxTiles = 0, keepDistance = 0, isBlink = true))
+      return true
+    }
 
     position.x = to.x
     position.y = to.y
