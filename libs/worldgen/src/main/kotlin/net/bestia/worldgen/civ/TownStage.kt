@@ -344,7 +344,7 @@ class TownStage(
   // 17: a wall closes across the seam of its circuit, and the towers there stand apart.
   // 18: no building stands across a town wall or in the citadel's keep - see `WorldGround.WallLine` and `keepOf`.
   // 19: a building is a prefab turned to the nearest world axis and set on whole metres - see `BuildingPrefabs`.
-  override val version = 19
+  override val version = 20
 
   override val paramsVersion get() = GenRng.hash(params.digest().value, Culture.catalogueDigest(), SettlementTier.catalogueDigest())
   /**
@@ -619,7 +619,8 @@ class TownStage(
     val functions = zoning.assign(lots, limit)
 
     fun isClear(building: Building): Boolean {
-      return !roadside.blocks(building) && !wallLine.blocks(building) && keep?.overlaps(building) != true
+      return standsDry(building, world) && !roadside.blocks(building) && !wallLine.blocks(building) &&
+        keep?.overlaps(building) != true
     }
 
     // Walked in value order and *filled* to the limit rather than sliced at it, so that a lot rejected below
@@ -703,6 +704,24 @@ class TownStage(
     }
 
     return out
+  }
+
+  /**
+   * Whether the whole footprint is out of the water.
+   *
+   * The lot was tested where it fronts the street, but a building need not stand there: a barn is set across the
+   * yard from its farmhouse, and the far side of a yard can be a lake shore.
+   */
+  private fun standsDry(building: Building, world: WorldGround): Boolean {
+    val along = building.bearing * building.halfLength
+    val across = building.bearing.perpendicular() * building.halfWidth
+    return listOf(
+      building.centre,
+      building.centre + along + across,
+      building.centre + along - across,
+      building.centre - along + across,
+      building.centre - along - across
+    ).all { world.dry(it) }
   }
 
   /**
