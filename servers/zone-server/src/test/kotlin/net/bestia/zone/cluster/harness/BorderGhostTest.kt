@@ -2,6 +2,7 @@ package net.bestia.zone.cluster.harness
 
 import net.bestia.worldgen.core.ChunkPos
 import net.bestia.zone.aoi.EntityAOIService
+import net.bestia.zone.battle.Healing
 import net.bestia.zone.battle.damage.DamageEntitySMSG
 import net.bestia.zone.battle.ecs.damage.IncomingDamage
 import net.bestia.zone.battle.ecs.damage.TakenDamage
@@ -21,6 +22,7 @@ import org.junit.jupiter.api.MethodOrderer
 import org.junit.jupiter.api.Order
 import org.junit.jupiter.api.TestInstance
 import org.junit.jupiter.api.TestMethodOrder
+import java.time.Duration
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -127,6 +129,20 @@ class BorderGhostTest {
 
   @Test
   @Order(7)
+  fun `a heal on the ghost heals the bestia on the node that simulates it`() {
+    val max = world.onTick(world.east) { get(blob, Health::class)!!.let { it.current = 1; it.max } }
+    await().atMost(WAIT).until { inTheWest { get(blob, Health::class)!!.current } < max }
+    // Otherwise its own recovery could pass for the heal.
+    Thread.sleep(500)
+    assertTrue(world.onTick(world.east) { get(blob, Health::class)!!.current } < max)
+
+    inTheWest { Healing.heal(this, blob, max) }
+
+    await().atMost(Duration.ofSeconds(2)).until { world.onTick(world.east) { get(blob, Health::class)!!.current } == max }
+  }
+
+  @Test
+  @Order(8)
   fun `a hit number the west raises about the ghost reaches the player through the owner`() {
     val hit = DamageEntitySMSG(blob, ATTACKER, attackId = 0, damage = 77, div = 1, skillLevel = 0, DamageEntitySMSG.DamageType.NORMAL)
 
@@ -136,7 +152,7 @@ class BorderGhostTest {
   }
 
   @Test
-  @Order(8)
+  @Order(9)
   fun `the ghost goes when the bestia dies`() {
     world.onTick(world.east) { destroy(blob) }
 
@@ -144,7 +160,7 @@ class BorderGhostTest {
   }
 
   @Test
-  @Order(9)
+  @Order(10)
   fun `the ghosts of a node that is gone go with it`() {
     val another = player.spawnBlobAcrossTheBorder().first
     await().atMost(WAIT).until { inTheWest { isGhost(another) } }

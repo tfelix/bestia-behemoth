@@ -63,6 +63,15 @@ interface World {
   /** The node that simulates [id], or null for an entity of this node. Needs no declaration, as [isGhost]. */
   fun ghostOwnerOf(id: EntityId): Int?
 
+  /**
+   * Leaves [due] for the node that simulates the ghost [ghostId]; nothing happens for an entity of this node.
+   * For an effect that only that node can apply. From any system, with no declaration.
+   */
+  fun oweToOwner(ghostId: EntityId, due: Any)
+
+  /** Hands over what [oweToOwner] collected of one type, each with its ghost and the ghost's owner node. */
+  fun <T : Any> takeOwed(type: KClass<T>): List<Owed<T>>
+
   /** As [query], with the copies of other nodes' entities among the rows. Read them, do not write to them. */
   fun queryWithGhosts(vararg types: KClass<out Component>): Query
 
