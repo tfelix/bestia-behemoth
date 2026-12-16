@@ -98,7 +98,15 @@ internal object TownPatches {
     /** Keyed roll, `(salt...) -> [0,1)`. */
     roll: (Long, Long) -> Double,
     /** Half the width of the open square the middle patch becomes, or zero for none. Metres. */
-    squareInradius: Double = 0.0
+    squareInradius: Double = 0.0,
+    /**
+     * Whether these are a town's quarters rather than any even partition of ground.
+     *
+     * Quarters are uneven in size, keep an edge on every road and draw close corners into crossings, because
+     * their edges are streets and a town of equal blocks reads as a honeycomb. A caller that only wants ground
+     * divided fairly - `TownFields` - gets the plain relaxed cells.
+     */
+    quarters: Boolean = false
   ): List<TownPatch> {
     if (wantedPatches < 1 || core.size < 3) return emptyList()
 
@@ -106,8 +114,8 @@ internal object TownPatches {
     if (coreRadius <= 0.0) return emptyList()
 
     val pitch = sqrt(ConvexPolygons.area(core) / max(1, wantedPatches))
-    val held = heldSites(frame, core, squareInradius, pitch)
-    val free = sitesIn(frame, core, wantedPatches, roll)
+    val held = if (quarters) heldSites(frame, core, squareInradius, pitch, roll) else emptyList()
+    val free = sitesIn(frame, core, wantedPatches, roll, quarters)
       .filter { site -> held.none { it.distanceTo(site) < pitch * HELD_CLEARANCE } }
     val sites = held + free
     if (sites.size < 2) return emptyList()
@@ -119,7 +127,7 @@ internal object TownPatches {
     // widely in shape, and a patch that is a long sliver subdivides into a row of slivers. Moving each site to
     // its own cell's centroid regularises the cells without regularising them into a grid. The guards are held
     // fixed - relaxing them would let the ring collapse inward and eat the core.
-    repeat(RELAXATIONS) {
+    repeat(if (quarters) QUARTER_RELAXATIONS else RELAXATIONS) {
       val moved = ArrayList<Vec2d>(all.size)
       moved.addAll(held)
       for (i in held.size until sites.size) {
@@ -145,7 +153,8 @@ internal object TownPatches {
     }
 
     val cut = cutAtChannels(cells, kept, channels)
-    return assemble(cut, kept)
+    val patches = assemble(cut, kept)
+    return if (quarters) cornersMerged(patches, frame.centre, pitch * CORNER_MERGE) else patches
   }
 
   /**
@@ -155,7 +164,13 @@ internal object TownPatches {
    * road. Without them a road crosses patches wherever it likes, and every plot it crosses is lost with nothing
    * fronting the road in exchange - which is what left the high street of a city bare.
    */
-  private fun heldSites(frame: TownFrame, core: List<Vec2d>, squareInradius: Double, pitch: Double): List<Vec2d> {
+  private fun heldSites(
+    frame: TownFrame,
+    core: List<Vec2d>,
+    squareInradius: Double,
+    pitch: Double,
+    roll: (Long, Long) -> Double
+  ): List<Vec2d> {
     val out = ArrayList<Vec2d>()
 
     // The ring stands at twice the inradius because the square's edges are the bisectors to it.
@@ -166,19 +181,23 @@ internal object TownPatches {
     }
     val square = if (out.isEmpty()) 0.0 else ringRadius + pitch * ROAD_PAIR_START
 
-    for (road in frame.roads) {
+    for ((index, road) in frame.roads.withIndex()) {
       var s = 0.0
+      var station = 0L
       while (s <= road.length) {
+        val key = index * 100_003L + station++
         val at = road.pointAt(s)
         if (insideRing(core, at) && at.distanceTo(frame.centre) >= square) {
-          val across = road.tangentAt(s).perpendicular()
-          for (side in doubleArrayOf(-0.5, 0.5)) {
-            val site = at + across * (side * pitch)
+          // The same reach either side, or the edge between the pair is no longer on the road. It differs from
+          // one pair to the next, and so does the step, so the blocks along a road are not a row of equals.
+          val across = road.tangentAt(s).perpendicular() * (pitch * (PAIR_REACH + (roll(key, PAIR_SALT) - 0.5) * PAIR_SPREAD))
+          for (side in doubleArrayOf(-1.0, 1.0)) {
+            val site = at + across * side
             val crowded = out.any { it.distanceTo(site) < pitch * HELD_CLEARANCE }
             if (!crowded && insideRing(core, site) && frame.buildable(site)) out.add(site)
           }
         }
-        s += pitch
+        s += pitch * (1.0 + (roll(key, STEP_SALT) - 0.5) * STEP_SPREAD)
       }
     }
 
@@ -219,6 +238,96 @@ internal object TownPatches {
   }
 
   /**
+   * [patches] with every edge shorter than [shortest] drawn together into one corner.
+   *
+   * Three cells meet at a Voronoi corner, never four, so a town of raw cells has only forks. Two forks a few
+   * metres apart are a crossroads that was drawn carelessly; merged, they are the crossroads. It also removes the
+   * stub of street between them, which is too short to front a plot.
+   *
+   * One merge at a time and undone if it leaves any patch concave, because everything downstream cuts and
+   * insets these as convex polygons. The square keeps its corners: its shape was chosen, not grown.
+   */
+  private fun cornersMerged(patches: List<TownPatch>, centre: Vec2d, shortest: Double): List<TownPatch> {
+    val ids = HashMap<Long, Int>()
+    val at = ArrayList<Vec2d>()
+    val rings = patches.map { patch ->
+      IntArray(patch.polygon.size) { i ->
+        val corner = patch.polygon[i]
+        ids.getOrPut(weldKey(corner)) {
+          at.add(corner)
+          at.size - 1
+        }
+      }
+    }
+
+    val held = HashSet<Int>()
+    patches.forEachIndexed { index, patch ->
+      if (patch.site.distanceTo(centre) < 1e-6) rings[index].forEach { held.add(it) }
+    }
+
+    val touching = HashMap<Int, MutableList<Int>>()
+    rings.forEachIndexed { index, ring -> ring.forEach { touching.getOrPut(it) { ArrayList() }.add(index) } }
+
+    for ((index, ring) in rings.withIndex()) {
+      for (i in ring.indices) {
+        val a = ring[i]
+        val b = ring[(i + 1) % ring.size]
+        if (a == b || a in held || b in held) continue
+        if (at[a].distanceTo(at[b]) >= shortest || at[a].distanceTo(at[b]) < 1e-9) continue
+
+        val before = at[a] to at[b]
+        val merged = at[a].lerp(at[b], 0.5)
+        at[a] = merged
+        at[b] = merged
+
+        val affected = (touching[a].orEmpty() + touching[b].orEmpty() + index).distinct()
+        if (affected.any { !convex(rings[it], at) }) {
+          at[a] = before.first
+          at[b] = before.second
+        }
+      }
+    }
+
+    return patches.mapIndexed { index, patch ->
+      val ring = rings[index]
+      // An edge whose two ends are now one point is gone, and its neighbour entry with it.
+      val kept = ring.indices.filter { at[ring[it]].distanceTo(at[ring[(it + 1) % ring.size]]) > 1e-9 }
+      TownPatch(
+        polygon = kept.map { at[ring[it]] },
+        site = patch.site,
+        edgeNeighbour = IntArray(kept.size) { patch.edgeNeighbour[kept[it]] }
+      )
+    }
+  }
+
+  /** Whether a ring of corner ids is still a convex polygon of at least three corners. */
+  private fun convex(ring: IntArray, at: List<Vec2d>): Boolean {
+    val corners = ArrayList<Vec2d>(ring.size)
+    for (id in ring) {
+      if (corners.isEmpty() || corners.last().distanceTo(at[id]) > 1e-9) corners.add(at[id])
+    }
+    if (corners.size > 1 && corners.first().distanceTo(corners.last()) <= 1e-9) corners.removeAt(corners.size - 1)
+    if (corners.size < 3) return false
+
+    var turn = 0.0
+    for (i in corners.indices) {
+      val a = corners[i]
+      val b = corners[(i + 1) % corners.size]
+      val c = corners[(i + 2) % corners.size]
+      val cross = (b - a) cross (c - b)
+      if (abs(cross) < 1e-6) continue
+      if (turn != 0.0 && (cross > 0.0) != (turn > 0.0)) return false
+      turn = cross
+    }
+    return true
+  }
+
+  /** Two cells' copies of one corner differ by rounding only; a centimetre grid makes them one. */
+  private fun weldKey(corner: Vec2d): Long {
+    return Math.round(corner.x * 100.0) * 100_000_007L + Math.round(corner.y * 100.0)
+  }
+
+  /**
    * How many patches a core of this size wants, from the buildings it has to hold.
    *
    * Derived from the building count rather than from the area so that the *grain* of a town is constant: a patch
@@ -248,7 +357,8 @@ internal object TownPatches {
     frame: TownFrame,
     core: List<Vec2d>,
     wanted: Int,
-    roll: (Long, Long) -> Double
+    roll: (Long, Long) -> Double,
+    uneven: Boolean
   ): List<Vec2d> {
     // Spacing that puts `wanted` sites in the core's area, then a little tighter: Poisson-disk rejects on its
     // own and consistently lands under a spacing's nominal count, so aiming exactly at it comes back short.
@@ -262,6 +372,12 @@ internal object TownPatches {
     // `PoissonDisk` wants a stream rather than a key, because Bridson's front is consumed in an order the stream
     // chooses. Derived from the town's own keyed roll so the stream is still a pure function of the settlement.
     val rng = GenRng((roll(0L, SITE_SALT) * (1L shl 52)).toLong())
+
+    if (!uneven) {
+      return PoissonDisk.sample(bounds, spacing, rng)
+        .filter { insideRing(core, it) && frame.buildable(it) }
+        .sortedWith(compareBy({ it.x }, { it.y }))
+    }
 
     // Sampled finer than a patch and then thinned, because one spacing gives one size of patch and a town of
     // equal blocks reads as a honeycomb. Each candidate asks for its own room: little near the market, where
@@ -481,7 +597,17 @@ internal object TownPatches {
   private val RING_SIZES = listOf(4, 6, 5)
 
   /** How near a held site another may stand, as a share of the patch pitch. */
-  private const val HELD_CLEARANCE = 0.62
+  private const val HELD_CLEARANCE = 0.5
+
+  /** An edge shorter than this share of the patch pitch is drawn into one corner. */
+  private const val CORNER_MERGE = 0.3
+
+  /** How far a road pair stands off the road, as a share of the pitch, and how much that varies pair to pair. */
+  private const val PAIR_REACH = 0.5
+  private const val PAIR_SPREAD = 0.4
+
+  /** How much the step between road pairs varies, as a share of the pitch: 0.8 is from 0.6 to 1.4 of it. */
+  private const val STEP_SPREAD = 0.8
 
   /** How far past the square's ring the first road pair stands, as a share of the patch pitch. */
   private const val ROAD_PAIR_START = 0.5
@@ -495,21 +621,23 @@ internal object TownPatches {
   /** Below this a cell is a sliver between two neighbours rather than a block. Square metres. */
   private const val MIN_PATCH_AREA = 400.0
 
+  private const val RELAXATIONS = 3
+
   /**
-   * One pass, not the three that make every cell a near-regular hexagon. One is enough to take the slivers out
-   * and leaves the cells their different sizes and the streets their different angles.
+   * One pass for a town's quarters, not the three that make every cell a near-regular hexagon. One is enough to
+   * take the slivers out and leaves the cells their different sizes and the streets their different angles.
    */
-  private const val RELAXATIONS = 1
+  private const val QUARTER_RELAXATIONS = 1
 
   /** The candidate spacing, as a share of the patch spacing: fine enough that thinning has something to choose. */
   private const val FINE_SAMPLING = 0.45
 
   /** Room a site asks for at the market and at the town's edge, as shares of the patch spacing. */
   private const val CENTRE_ROOM = 0.7
-  private const val EDGE_ROOM = 1.3
+  private const val EDGE_ROOM = 1.45
 
-  /** How far a site's room may differ from its neighbours', as a share of it: 0.8 is from 0.6 to 1.4 times. */
-  private const val ROOM_SPREAD = 0.8
+  /** How far a site's room may differ from its neighbours', as a share of it: 1.0 is from 0.5 to 1.5 times. */
+  private const val ROOM_SPREAD = 1.0
 
   /** Radius of the guard ring, as a share of the core's. Far enough not to cut into the outer real cells. */
   private const val GUARD_RING = 1.28
@@ -532,4 +660,6 @@ internal object TownPatches {
   private const val SITE_SALT = 0x61L
   private const val ORDER_SALT = 0x62L
   private const val ROOM_SALT = 0x63L
+  private const val PAIR_SALT = 0x64L
+  private const val STEP_SALT = 0x65L
 }

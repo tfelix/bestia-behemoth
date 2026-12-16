@@ -162,8 +162,9 @@ class WorldParamsTest {
     // fields began to keep clear of houses and ways.
     // Moved with `ChunkMaterializer.VERSION` 25, when a town's streets became the edges of its quarters, and 26,
     // when its plots were laid along them.
-    // Moved with `ChunkMaterializer.VERSION` 27, when quarters became uneven and houses stepped back unevenly.
-    assertEquals(-1_561_852_537_286_439_023L, WorldParams.DEFAULT.chunkTierVersion, "re-pin: the chunk tier moved")
+    // Moved with `ChunkMaterializer.VERSION` 27, when quarters became uneven and houses stepped back unevenly, and
+    // 28, when close corners were drawn into crossings.
+    assertEquals(-988_293_307_141_724_391L, WorldParams.DEFAULT.chunkTierVersion, "re-pin: the chunk tier moved")
   }
 
   private fun config() = StandardWorld.demoConfig().copy(widthCells = 64, heightCells = 64)
