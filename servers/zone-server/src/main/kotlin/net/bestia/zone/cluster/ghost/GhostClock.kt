@@ -11,6 +11,7 @@ import org.springframework.stereotype.Component
 class GhostClock(
   private val feed: GhostFeed,
   private val mirror: GhostMirror,
+  private val dues: GhostDues,
   private val world: World,
 ) : LinkWatcher {
 
@@ -19,6 +20,7 @@ class GhostClock(
     world.post {
       feed.send(this)
       mirror.dropTheSilent(this)
+      dues.carry(this)
     }
   }
 
