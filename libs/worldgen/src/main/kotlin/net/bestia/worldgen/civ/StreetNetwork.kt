@@ -767,14 +767,13 @@ internal object StreetPlanner {
     }
 
     val dry = (raw + extra).filter { inside(frame, it) && passable(frame, it) }
-    fun laid(segments: List<StreetSegment>): StreetGraph {
-      val planar = planarise(segments)
-      return if (tidy) StreetTidy.tidied(planar, frame.roads) else planar
+    val unbridged = planarise(dry).let { if (tidy) StreetTidy.tidied(it, frame.roads) else it }
+    val bridged = planarise(dry + spans(unbridged))
+    val planar = if (tidy) {
+      StreetTidy.tidied(bridged, frame.roads) { frame.encloses(it) && !frame.buildable(it) }
+    } else {
+      bridged
     }
-
-    val unbridged = laid(dry)
-    val bridges = spans(unbridged)
-    val planar = if (bridges.isEmpty()) unbridged else laid(dry + bridges)
 
     // Re-ranked once the whole network exists, because how wide a street is depends on what crosses it and
     // that is not knowable to whichever producer drew it. See [StreetTraffic].

@@ -34,6 +34,9 @@ internal object TownLanes {
       // A road's own end already is the way out.
       if (frame.roads.any { it.project(end).distance < ON_ROAD }) continue
 
+      // Two lanes side by side serve the same fields. The first found stays, which is stable: nodes have an order.
+      if (out.any { it.points.first().distanceTo(end) < LEAST_APART }) continue
+
       laneFrom(end, heading, frame, dry, roll)?.let { out.add(it) }
     }
 
@@ -49,7 +52,8 @@ internal object TownLanes {
   ): Polyline? {
     val key = Math.round(start.x * 10.0) * 73_856_093L xor Math.round(start.y * 10.0) * 19_349_663L
     val length = SHORTEST + roll(key, LENGTH_SALT) * (LONGEST - SHORTEST)
-    val drift = (roll(key, DRIFT_SALT) - 0.5) * 2.0 * MOST_DRIFT
+    // Half run straight: a lane bends for a reason, and most have none.
+    val drift = if (roll(key, STRAIGHT_SALT) < 0.5) 0.0 else (roll(key, DRIFT_SALT) - 0.5) * 2.0 * MOST_DRIFT
 
     val points = arrayListOf(start)
     var at = start
@@ -57,8 +61,10 @@ internal object TownLanes {
     var walked = 0.0
     var outOfTown = false
 
-    while (walked < length) {
+    while (true) {
       val road = roadAhead(at, heading, frame)
+      // A lane making for a road is not cut short of it.
+      if (walked >= (if (road != null) ROAD_REACH * 1.5 else length)) break
       if (road != null && road.distanceTo(at) < STEP * 1.5) {
         points.add(road)
         break
@@ -101,11 +107,11 @@ internal object TownLanes {
   private const val ON_ROAD = 1.5
 
   /** How long a lane runs when it reaches no road. Metres. */
-  private const val SHORTEST = 90.0
+  private const val SHORTEST = 60.0
   private const val LONGEST = 220.0
 
   /** How far off a road may be and still draw a lane to it. Metres. */
-  private const val ROAD_REACH = 260.0
+  private const val ROAD_REACH = 400.0
 
   /** Cosine of the widest angle off its heading a lane looks for a road: 70 degrees. It never doubles back. */
   private const val AHEAD_COS = 0.34
@@ -114,10 +120,14 @@ internal object TownLanes {
   private const val MOST_TURN = 0.24
 
   /** Radians per step a lane with no road to make for may wander. One side throughout, so it bows, not wiggles. */
-  private const val MOST_DRIFT = 0.07
+  private const val MOST_DRIFT = 0.04
+
+  /** Metres between the starts of two lanes, at least. */
+  private const val LEAST_APART = 150.0
 
   private const val STEP = 18.0
 
   private const val LENGTH_SALT = 0x4C41_4E45L
   private const val DRIFT_SALT = 0x4C41_4E46L
+  private const val STRAIGHT_SALT = 0x4C41_4E47L
 }
