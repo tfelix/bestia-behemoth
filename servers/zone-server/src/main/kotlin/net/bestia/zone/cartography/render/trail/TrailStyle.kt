@@ -16,13 +16,14 @@ import kotlin.math.sqrt
  * turns brownish grey with height, a soft hillshade, and white where snow lies.
  *
  * ```
- * 1  ground     tint, rock, forest and swamp fill, snow, sea, hillshade   per pixel
- * 2  relief     contours with heights, the snowfield border               vector
+ * 1  ground     tint, rock, forest, swamp and sand fill, snow, sea, shade per pixel
+ * 2  relief     contours, the snowfield border                             vector
  * 3  cover      forest border, swamp marks, tree pictograms               vector
- * 4  water      coast, lakes, rivers                                       vector
- * 5  places     built-up areas and houses                                  vector
- * 6  ways       trails, tracks, streets, roads                             vector
- * 7  marks      points of interest, then every name                        vector
+ * 4  built-up   the town tint, under the water so a river shows through   vector
+ * 5  water      water lines, coast, lakes, rivers                          vector
+ * 6  houses     blocks along the streets, kept out of the water           vector
+ * 7  ways       trails, tracks, streets, roads                             vector
+ * 8  marks      points of interest, every name, then contour heights      vector
  * ```
  */
 class TrailStyle {
@@ -39,12 +40,13 @@ class TrailStyle {
     try {
       val contourLabels = ReliefInk.draw(g, fields)
       CoverInk.draw(g, fields, keepClear)
+      PlaceMarks.drawBuiltUp(g, view, scene)
       WaterwayInk.draw(g, view, scene, fields)
-      PlaceMarks.drawSettlements(g, view, scene, fields)
+      PlaceMarks.drawHouses(g, view, scene, fields, keepClear)
       WayInk.draw(g, view, scene)
       PlaceMarks.drawPois(g, view, scene, labels)
       PlaceMarks.drawNames(g, view, scene, fields, labels)
-      ReliefInk.drawHeights(g, contourLabels, labels)
+      ReliefInk.drawHeights(g, contourLabels, labels, keepClear)
     } finally {
       g.dispose()
     }
@@ -77,6 +79,7 @@ class TrailStyle {
         snowy -> TrailPalette.SNOW
         fields.isSwamp(i) -> Colors.mix(landTone(elevation, fields, i, mpp), TrailPalette.SWAMP, SWAMP_COVER)
         fields.isForest(i) -> Colors.mix(landTone(elevation, fields, i, mpp), TrailPalette.FOREST, FOREST_COVER)
+        fields.isSand(i) -> Colors.mix(landTone(elevation, fields, i, mpp), TrailPalette.SAND, SAND_COVER)
         else -> landTone(elevation, fields, i, mpp)
       }
 
@@ -127,6 +130,7 @@ class TrailStyle {
     const val FULL_DEPTH_TONE_METRES = 120.0
     const val FOREST_COVER = 0.85
     const val SWAMP_COVER = 0.75
+    const val SAND_COVER = 0.9
 
     const val ROCK_SLOPE_FROM = 0.55
     const val ROCK_SLOPE_TO = 1.1

@@ -44,14 +44,15 @@ internal object PlaceMarks {
   private val heightFont = sans.deriveFont(9f)
   private val waterFont = Font(Font.SERIF, Font.ITALIC, 1).deriveFont(12f)
 
-  fun drawSettlements(g: Graphics2D, view: Viewport, scene: TrailScene, fields: TrailFields) {
-    for (settlement in scene.settlements) {
-      g.color = TrailPalette.builtUp
-      g.fill(builtUpArea(view, settlement))
-    }
+  /** The built-up tint, drawn under the water so a river is seen running through its town. */
+  fun drawBuiltUp(g: Graphics2D, view: Viewport, scene: TrailScene) {
+    g.color = TrailPalette.builtUp
+    for (settlement in scene.settlements) g.fill(builtUpArea(view, settlement))
+  }
 
+  fun drawHouses(g: Graphics2D, view: Viewport, scene: TrailScene, fields: TrailFields, keepClear: KeepClear) {
     g.color = TrailPalette.building
-    for (settlement in scene.settlements) houses(g, view, scene, fields, settlement)
+    for (settlement in scene.settlements) houses(g, view, scene, fields, keepClear, settlement)
   }
 
   /** Draws each point's symbol and holds its space, so names placed afterwards go round it. */
@@ -160,7 +161,7 @@ internal object PlaceMarks {
   }
 
   /** Blocks on both sides of every road inside the settlement, more likely the nearer the centre. */
-  private fun houses(g: Graphics2D, view: Viewport, scene: TrailScene, fields: TrailFields, settlement: TrailScene.Settlement) {
+  private fun houses(g: Graphics2D, view: Viewport, scene: TrailScene, fields: TrailFields, keepClear: KeepClear, settlement: TrailScene.Settlement) {
     val cx = view.screenX(settlement.center.x)
     val cy = view.screenY(settlement.center.y)
     val r = settlement.radiusMetres / view.metresPerPixel
@@ -178,7 +179,7 @@ internal object PlaceMarks {
           val hash = GenRng.mix64((hx * 7.0).roundToInt().toLong() * 0x1F1F1F1FL + (hy * 7.0).roundToInt())
           val draw = ((hash and 0xFFFF).toDouble() / 0xFFFF)
           if (draw > chance * (1.0 - fromCentre).pow(0.6)) continue
-          if (fields.isSea(fields.index(hx.roundToInt(), hy.roundToInt()))) continue
+          if (fields.isSea(fields.index(hx.roundToInt(), hy.roundToInt())) || keepClear.isOnWater(hx, hy)) continue
 
           val w = 2.4 + ((hash ushr 16) and 0xFF) / 255.0 * 1.4
           val h = 2.0 + ((hash ushr 24) and 0xFF) / 255.0 * 1.0
@@ -211,7 +212,7 @@ internal object PlaceMarks {
     }
   }
 
-  private fun symbol(g: Graphics2D, kind: PoiKind, x: Double, y: Double) {
+  fun symbol(g: Graphics2D, kind: PoiKind, x: Double, y: Double) {
     val s = SYMBOL_PIXELS
     g.stroke = BasicStroke(1.2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)
     when (kind) {

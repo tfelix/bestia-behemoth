@@ -66,18 +66,24 @@ internal object CoverInk {
     g.stroke = BasicStroke(SWAMP_INK_WIDTH, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)
 
     lattice(fields, SWAMP_PITCH_X_METRES, SWAMP_PITCH_Y_METRES, SWAMP_SALT) { sx, sy, _ ->
-      if (!insideByMargin(fields.swamp, fields, sx, sy, SWAMP_MARK_PIXELS / 2) || !keepClear.isClear(sx, sy)) return@lattice
+      if (!insideByMargin(fields.swamp, fields, sx, sy, SWAMP_MARK_PIXELS / 2 + 1.5) || !keepClear.isClear(sx, sy)) return@lattice
 
-      val half = SWAMP_MARK_PIXELS / 2
-      g.draw(Line2D.Double(sx - half, sy, sx + half, sy))
-      // Three blades of grass on the water line: the mark a swamp has on every topographic map.
-      g.draw(Line2D.Double(sx - 1.6, sy, sx - 2.4, sy - 2.2))
-      g.draw(Line2D.Double(sx, sy, sx, sy - 2.8))
-      g.draw(Line2D.Double(sx + 1.6, sy, sx + 2.4, sy - 2.2))
+      swampMark(g, sx, sy)
     }
   }
 
-  private fun conifer(g: Graphics2D, x: Double, y: Double) {
+  /** Three blades of grass on a water line: the mark a swamp has on every topographic map. */
+  fun swampMark(g: Graphics2D, x: Double, y: Double) {
+    g.color = TrailPalette.swampInk
+    g.stroke = BasicStroke(SWAMP_INK_WIDTH, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)
+    val half = SWAMP_MARK_PIXELS / 2
+    g.draw(Line2D.Double(x - half, y, x + half, y))
+    g.draw(Line2D.Double(x - 1.6, y, x - 2.4, y - 2.2))
+    g.draw(Line2D.Double(x, y, x, y - 2.8))
+    g.draw(Line2D.Double(x + 1.6, y, x + 2.4, y - 2.2))
+  }
+
+  fun conifer(g: Graphics2D, x: Double, y: Double) {
     val s = TREE_SIZE_PIXELS
     val crown = Path2D.Double()
     crown.moveTo(x, y - s * 0.62)
@@ -88,7 +94,7 @@ internal object CoverInk {
     g.draw(Line2D.Double(x, y + s * 0.2, x, y + s * 0.42))
   }
 
-  private fun broadleaf(g: Graphics2D, x: Double, y: Double) {
+  fun broadleaf(g: Graphics2D, x: Double, y: Double) {
     val r = TREE_SIZE_PIXELS * 0.34
     g.fill(Ellipse2D.Double(x - r, y - TREE_SIZE_PIXELS * 0.55, 2 * r, 2 * r))
     g.draw(Line2D.Double(x, y - TREE_SIZE_PIXELS * 0.1, x, y + TREE_SIZE_PIXELS * 0.42))

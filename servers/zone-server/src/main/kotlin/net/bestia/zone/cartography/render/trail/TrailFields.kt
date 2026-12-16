@@ -15,6 +15,7 @@ internal class TrailFields(
   val forest: FloatArray,
   val swamp: FloatArray,
   val snow: FloatArray,
+  val sand: FloatArray,
   val seaLevel: Double,
 ) {
 
@@ -35,6 +36,10 @@ internal class TrailFields(
 
   fun isSwamp(i: Int): Boolean {
     return swamp[i] >= 0.5f && !isSea(i)
+  }
+
+  fun isSand(i: Int): Boolean {
+    return sand[i] >= 0.5f && !isSea(i)
   }
 
   fun isSnow(i: Int): Boolean {
@@ -68,8 +73,26 @@ internal class TrailFields(
     private const val MIN_CLEARING_SQUARE_METRES = 120_000.0
     private const val SWAMP_SMOOTHING_METRES = 120.0
     private const val MIN_SWAMP_SQUARE_METRES = 150_000.0
+    private const val SAND_SMOOTHING_METRES = 40.0
+    private const val MIN_SAND_SQUARE_METRES = 30_000.0
     private const val SNOW_SMOOTHING_METRES = 40.0
     private const val MIN_SNOWFIELD_SQUARE_METRES = 40_000.0
+
+    /** How far inland, in metres of height, a land cover reaches full strength from the shoreline. */
+    private const val SHORE_RAMP_METRES = 2.0
+
+    /**
+     * Caps an area field at the shoreline, so its border runs along the coast and no symbol spills into the sea.
+     *
+     * Averaging spreads a wood or swamp past the shore; capping by height rather than by a sea/land mask keeps the
+     * border as smooth as the coastline it follows.
+     */
+    private fun endAtTheCoast(field: FloatArray, elevation: FloatArray, seaLevel: Double) {
+      for (i in field.indices) {
+        val inland = 0.5 + (elevation[i] - seaLevel) / (2 * SHORE_RAMP_METRES)
+        field[i] = minOf(field[i], inland.coerceIn(0.0, 1.0).toFloat())
+      }
+    }
 
     fun sample(view: Viewport, scene: TrailScene): TrailFields {
       val w = view.widthPx
@@ -78,6 +101,7 @@ internal class TrailFields(
       val trees = FloatArray(w * h)
       val wet = FloatArray(w * h)
       val snow = FloatArray(w * h)
+      val sand = FloatArray(w * h)
 
       for (py in 0 until h) {
         val y = view.worldY(py)
@@ -88,16 +112,25 @@ internal class TrailFields(
           trees[i] = scene.treeDensity(x, y).toFloat()
           wet[i] = scene.wetness(x, y).toFloat()
           snow[i] = scene.snow(x, y).toFloat()
+          sand[i] = scene.sand(x, y).toFloat()
         }
       }
 
       val mpp = view.metresPerPixel
+      val forest = AreaField.of(trees, w, h, FOREST_SMOOTHING_METRES / mpp, MIN_FOREST_SQUARE_METRES / (mpp * mpp), MIN_CLEARING_SQUARE_METRES / (mpp * mpp))
+      val swamp = AreaField.of(wet, w, h, SWAMP_SMOOTHING_METRES / mpp, MIN_SWAMP_SQUARE_METRES / (mpp * mpp), MIN_SWAMP_SQUARE_METRES / (mpp * mpp))
+      endAtTheCoast(forest, elevation, scene.seaLevel)
+      endAtTheCoast(swamp, elevation, scene.seaLevel)
+      val sandArea = AreaField.of(sand, w, h, SAND_SMOOTHING_METRES / mpp, MIN_SAND_SQUARE_METRES / (mpp * mpp), MIN_SAND_SQUARE_METRES / (mpp * mpp))
+      endAtTheCoast(sandArea, elevation, scene.seaLevel)
+
       return TrailFields(
         view = view,
         elevation = elevation,
-        forest = AreaField.of(trees, w, h, FOREST_SMOOTHING_METRES / mpp, MIN_FOREST_SQUARE_METRES / (mpp * mpp), MIN_CLEARING_SQUARE_METRES / (mpp * mpp)),
-        swamp = AreaField.of(wet, w, h, SWAMP_SMOOTHING_METRES / mpp, MIN_SWAMP_SQUARE_METRES / (mpp * mpp), MIN_SWAMP_SQUARE_METRES / (mpp * mpp)),
+        forest = forest,
+        swamp = swamp,
         snow = AreaField.of(snow, w, h, SNOW_SMOOTHING_METRES / mpp, MIN_SNOWFIELD_SQUARE_METRES / (mpp * mpp), MIN_SNOWFIELD_SQUARE_METRES / (mpp * mpp)),
+        sand = sandArea,
         seaLevel = scene.seaLevel
       )
     }
