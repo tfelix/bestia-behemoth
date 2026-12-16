@@ -16,13 +16,17 @@ import net.bestia.worldgen.vector.Vec2d
  */
 internal object StreetTidy {
 
-  fun tidied(graph: StreetGraph, roads: List<Polyline>): StreetGraph {
+  /**
+   * @param blocked whether a street cannot go on over a point: water, or ground too steep. Null while bridges
+   *   are still to be found, because a street down to the bank is what a bridge starts from.
+   */
+  fun tidied(graph: StreetGraph, roads: List<Polyline>, blocked: ((Vec2d) -> Boolean)? = null): StreetGraph {
     val alive = BooleanArray(graph.edges.size) { true }
     val onRoad = BooleanArray(graph.edges.size) { edge -> liesOnARoad(graph, edge, roads) }
 
     // Removing a street can leave another blind or bring two together, so it is repeated until nothing changes.
     repeat(MOST_PASSES) {
-      val removed = removeBlindStubs(graph, alive, onRoad) or removeSharpForks(graph, alive, onRoad)
+      val removed = removeBlindStubs(graph, alive, onRoad, blocked) or removeSharpForks(graph, alive, onRoad)
       if (!removed) return@repeat
     }
     removeIslands(graph, alive, onRoad)
@@ -30,14 +34,22 @@ internal object StreetTidy {
     return StreetGraph(graph.nodes, graph.edges.filterIndexed { index, _ -> alive[index] })
   }
 
-  private fun removeBlindStubs(graph: StreetGraph, alive: BooleanArray, onRoad: BooleanArray): Boolean {
+  private fun removeBlindStubs(
+    graph: StreetGraph,
+    alive: BooleanArray,
+    onRoad: BooleanArray,
+    blocked: ((Vec2d) -> Boolean)?
+  ): Boolean {
     var removed = false
     for (node in graph.nodes.indices) {
       val leaving = graph.edgesAt(node).filter { alive[it] }
       if (leaving.size != 1) continue
 
       val street = streetFrom(graph, alive, node, leaving.single())
-      if (street.any { onRoad[it] } || lengthOf(graph, street) >= SHORTEST_BLIND_STREET) continue
+      val ahead = graph.nodes[node] - headingOf(graph, node, leaving.single()) * BLOCKED_AHEAD
+      // A street that stops at the water with no bridge was laid to cross it. Open ground may hold a close.
+      val shortest = if (blocked?.invoke(ahead) == true) SHORTEST_BLOCKED_STREET else SHORTEST_BLIND_STREET
+      if (street.any { onRoad[it] } || lengthOf(graph, street) >= shortest) continue
       street.forEach { alive[it] = false }
       removed = true
     }
@@ -137,6 +149,12 @@ internal object StreetTidy {
 
   /** Metres of joined street below which a group cut off from the rest is not kept. About three blocks' worth. */
   private const val SMALLEST_ISLAND = 500.0
+
+  /** The same for a street that ends at water or a slope: it has no reason to be there at all. */
+  private const val SHORTEST_BLOCKED_STREET = 170.0
+
+  /** Metres past a blind end that are looked at for what stopped the street. */
+  private const val BLOCKED_AHEAD = 30.0
 
   /** Cosine of the narrowest angle two streets may leave one junction at: 35 degrees. */
   private const val SHARPEST_FORK_COS = 0.82

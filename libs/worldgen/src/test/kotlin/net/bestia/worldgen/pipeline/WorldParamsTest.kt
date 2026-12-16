@@ -168,7 +168,8 @@ class WorldParamsTest {
     // forks were taken out.
     // Moved with `ChunkMaterializer.VERSION` 31, when the square turned to face its roads and took grand plots.
     // Moved with `ChunkMaterializer.VERSION` 32, when towns bridged their river and streets went on as lanes.
-    assertEquals(7_646_352_598_351_514_131L, WorldParams.DEFAULT.chunkTierVersion, "re-pin: the chunk tier moved")
+    // Moved with `ChunkMaterializer.VERSION` 33, when streets blind at the water went and lanes were thinned.
+    assertEquals(8_759_495_297_400_875_957L, WorldParams.DEFAULT.chunkTierVersion, "re-pin: the chunk tier moved")
   }
 
   private fun config() = StandardWorld.demoConfig().copy(widthCells = 64, heightCells = 64)
