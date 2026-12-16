@@ -61,7 +61,8 @@ internal object BlockFrontage {
         val key = (salt * 31 + edge) * 1024 + plot++
         val halfFrontage =
           (frontageOf(grain, roll(key, FRONTAGE_SALT)) * 0.5).coerceAtLeast(minHalfFrontage) * room
-        val centre = line + along * (at + halfFrontage) + inwards * halfDepth
+        val back = setBack(grain, roll(key, BACK_SALT), roll(key, BACK_DEPTH_SALT))
+        val centre = line + along * (at + halfFrontage) + inwards * (halfDepth + back)
         val lot = Lot(centre, inwards, halfFrontage, halfDepth, rank, distanceAt(centre))
 
         val stands = within(block, lot, along) && frame.encloses(centre) && frame.buildable(centre) &&
@@ -121,6 +122,17 @@ internal object BlockFrontage {
     return (sqrt(grain.minLotArea) / FRONT_TO_ROOT).coerceIn(MIN_DEPTH, MAX_DEPTH)
   }
 
+  /**
+   * How far behind the building line one plot stands.
+   *
+   * Most houses a step or two, which is enough that a row is not ruled. A few well back, with a path to the
+   * door - more of them where the quarter is loose, hardly any where a street is a wall of fronts.
+   */
+  private fun setBack(grain: QuarterGrain, rolled: Double, depth: Double): Double {
+    val wellBack = rolled < WELL_BACK_SHARE * (0.4 + grain.sizeChaos)
+    return if (wellBack) STEP_BACK + depth * (WELL_BACK - STEP_BACK) else depth * STEP_BACK
+  }
+
   /** Ground between two neighbours: room for a fence and a path to the yard, wider where plots are. */
   private fun gapOf(grain: QuarterGrain): Double {
     return MIN_GAP + sqrt(grain.minLotArea) * GAP_PER_ROOT
@@ -140,6 +152,13 @@ internal object BlockFrontage {
    */
   private const val OFF_GRID_SHARE = 0.6
 
+  /** Metres a house may step behind the line, and the furthest one stands that has a path to its door. */
+  private const val STEP_BACK = 2.0
+  private const val WELL_BACK = 7.0
+
+  /** Share of plots standing well back, in a quarter of middling size chaos. */
+  private const val WELL_BACK_SHARE = 0.22
+
   private const val MIN_GAP = 1.0
   private const val GAP_PER_ROOT = 0.1
 
@@ -151,4 +170,6 @@ internal object BlockFrontage {
 
   private const val FRONTAGE_SALT = 0x74L
   private const val EMPTY_SALT = 0x75L
+  private const val BACK_SALT = 0x76L
+  private const val BACK_DEPTH_SALT = 0x77L
 }
