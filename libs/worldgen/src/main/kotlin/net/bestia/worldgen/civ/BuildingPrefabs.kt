@@ -43,6 +43,12 @@ object BuildingPrefabs {
       23, "l_inn", setOf(BuildingFunction.INN), 14, 14, 2, 4,
       listOf(PrefabWing(0, 0, 14, 8), PrefabWing(8, 8, 6, 6))
     ),
+    // Dwellings under and over the common sizes, so a street is not one house many times.
+    BuildingPrefab(24, "hut", setOf(BuildingFunction.RESIDENCE), 6, 6, 1, 2),
+    BuildingPrefab(25, "small_house", setOf(BuildingFunction.RESIDENCE), 8, 8, 1, 2),
+    BuildingPrefab(26, "longhouse", setOf(BuildingFunction.RESIDENCE), 14, 8, 1, 6),
+    BuildingPrefab(27, "large_house", setOf(BuildingFunction.RESIDENCE), 12, 16, 2, 4),
+    BuildingPrefab(28, "manor", setOf(BuildingFunction.RESIDENCE), 16, 12, 2, 6),
   )
 
   private val byId = ALL.associateBy { it.id }

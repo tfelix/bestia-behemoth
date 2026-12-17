@@ -3,6 +3,7 @@ package net.bestia.worldgen.civ
 import net.bestia.worldgen.vector.Vec2d
 import net.bestia.worldgen.voxel.BlockType
 import kotlin.math.abs
+import kotlin.math.pow
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
@@ -181,6 +182,8 @@ internal class Zoning(
   /**
    * Assigns a function to every lot, in descending order of land value.
    *
+   * The market hall, the temples, the halls and the inns are not handed out here: see [landmarks].
+   *
    * Quota-based rather than threshold-based, and that matters on a small settlement: a threshold like "land
    * value above 0.9 becomes a temple" gives a hamlet no temple and a city forty. Counting them out means a
    * village gets one and a city gets six, which is the shape the service-ratio model in
@@ -191,20 +194,6 @@ internal class Zoning(
       compareByDescending<Int> { valueOf(lots[it]) }.thenBy { it }
     )
     val out = arrayOfNulls<BuildingFunction>(lots.size)
-
-    var markets = if (population >= MARKET_POPULATION) 1 else 0
-    var temples = when {
-      population >= 6_000 -> 3
-      population >= 1_200 -> 2
-      population >= 200 -> 1
-      else -> 0
-    }
-    var civic = when {
-      population >= 6_000 -> 3
-      population >= 1_200 -> 1
-      else -> 0
-    }
-    var inns = 1 + population / INN_POPULATION
 
     // A share of the buildings the town will actually have, **not** of the plots available to it. Those are
     // different numbers whenever the layout offers more room than the population fills - which is the normal
@@ -232,14 +221,10 @@ internal class Zoning(
       }
 
       out[index] = when {
-        markets > 0 -> BuildingFunction.MARKET.also { markets-- }
-        temples > 0 -> BuildingFunction.TEMPLE.also { temples-- }
-        civic > 0 -> BuildingFunction.CIVIC.also { civic-- }
         // A district, not a scatter: the noxious trades want to be together and downwind, so they are
         // placed by direction first and only then by what is left over.
         crafts > 0 && inNoxiousDistrict(lot) -> BuildingFunction.CRAFT.also { crafts-- }
         warehouses > 0 && lot.streetRank <= 1 -> BuildingFunction.WAREHOUSE.also { warehouses-- }
-        inns > 0 && lot.streetRank == 0 -> BuildingFunction.INN.also { inns-- }
         shops > 0 && lot.streetRank <= 1 -> BuildingFunction.SHOP.also { shops-- }
         crafts > 0 -> BuildingFunction.CRAFT.also { crafts-- }
         else -> BuildingFunction.RESIDENCE
@@ -247,6 +232,36 @@ internal class Zoning(
     }
 
     return out.map { it ?: BuildingFunction.RESIDENCE }
+  }
+
+  /**
+   * The buildings the town must have, the most wanted first: one of each kind before a second of any.
+   *
+   * The hall is where the post office is kept, so every settlement large enough for a post office has one.
+   */
+  fun landmarks(): List<BuildingFunction> {
+    val markets = if (population >= MARKET_POPULATION) 1 else 0
+    val temples = when {
+      population >= 6_000 -> 3
+      population >= 1_200 -> 2
+      population >= 200 -> 1
+      else -> 0
+    }
+    val halls = when {
+      population >= 6_000 -> 4
+      population >= HALL_POPULATION -> 2
+      else -> 0
+    }
+    val inns = 1 + population / INN_POPULATION
+
+    val counts = linkedMapOf(
+      BuildingFunction.MARKET to markets,
+      BuildingFunction.TEMPLE to temples,
+      BuildingFunction.CIVIC to halls,
+      BuildingFunction.INN to inns
+    )
+
+    return (1..counts.values.max()).flatMap { round -> counts.filterValues { it >= round }.keys }
   }
 
   /**
@@ -497,12 +512,23 @@ internal class Zoning(
     }
     val prefab = prefabFor(function, lot.inwards, lot.halfFrontage, depthBudget, storeys, index) ?: return null
 
-    return onPrefab(boxed, PlacedPrefab.near(prefab, boxed.centre, lot.inwards))
+    // At the front of its plot, as the box above was: a small house in the middle of a deep plot stands in its own
+    // yard and off the row. A farmhouse was pulled forward already.
+    val spare = if (function == BuildingFunction.FARM) {
+      0.0
+    } else {
+      (lot.halfDepth - PlacedPrefab.halfDepthAlong(prefab, lot.inwards) - FRONT_YARD).coerceAtLeast(0.0)
+    }
+
+    return onPrefab(boxed, PlacedPrefab.near(prefab, boxed.centre - lot.inwards * spare, lot.inwards))
   }
 
   /**
-   * The largest prefab of [function] that fits, the storeys nearest [storeys] among equals. A trade with no prefab
-   * that fits keeps house in the largest dwelling that does.
+   * A prefab of [function] that fits, the storeys nearest [storeys] among equals. A trade with no prefab that fits
+   * keeps house in a dwelling that does.
+   *
+   * The largest that fits for a public building. A house, a shop or a workshop is any size the plot holds, the
+   * larger the likelier: plots are much of a size, and a row of the largest house each holds is a row of one house.
    */
   private fun prefabFor(
     function: BuildingFunction,
@@ -512,21 +538,23 @@ internal class Zoning(
     storeys: Int,
     index: Int
   ): BuildingPrefab? {
-    val chosen = largestFitting(BuildingPrefabs.forFunction(function), inwards, halfFrontage, halfDepth, storeys, index)
+    val mixed = function in MIXED_SIZES
+    val chosen = fitting(BuildingPrefabs.forFunction(function), inwards, halfFrontage, halfDepth, storeys, index, mixed)
     if (chosen != null || function == BuildingFunction.RESIDENCE) return chosen
 
-    return largestFitting(
-      BuildingPrefabs.forFunction(BuildingFunction.RESIDENCE), inwards, halfFrontage, halfDepth, storeys, index
+    return fitting(
+      BuildingPrefabs.forFunction(BuildingFunction.RESIDENCE), inwards, halfFrontage, halfDepth, storeys, index, mixed
     )
   }
 
-  private fun largestFitting(
+  private fun fitting(
     candidates: List<BuildingPrefab>,
     inwards: Vec2d,
     halfFrontage: Double,
     halfDepth: Double,
     storeys: Int,
-    index: Int
+    index: Int,
+    mixed: Boolean
   ): BuildingPrefab? {
     val fitting = candidates.filter { PlacedPrefab.fits(it, inwards, halfFrontage, halfDepth) }
     if (fitting.isEmpty()) return null
@@ -537,7 +565,11 @@ internal class Zoning(
     val pool = if (wantsWings) winged else fitting.filter { it.wings.isEmpty() }.ifEmpty { fitting }
 
     val largest = pool.maxOf { it.floorArea }
-    val best = pool.filter { it.floorArea == largest }
+    // Not the smallest on a plot that holds far more: a hut on a double plot is an empty plot with a shed on it.
+    val sizes = pool.map { it.floorArea }.filter { it >= largest * SMALLEST_SHARE }.distinct().sortedDescending()
+    val leaning = roll(index.toLong(), SIZE_SALT).pow(LARGE_LEANING + wealth)
+    val size = if (mixed) sizes[(leaning * sizes.size).toInt().coerceAtMost(sizes.size - 1)] else largest
+    val best = pool.filter { it.floorArea == size }
     val nearest = best.minOf { abs(it.storeys - storeys) }
     val tied = best.filter { abs(it.storeys - storeys) == nearest }
 
@@ -572,6 +604,9 @@ internal class Zoning(
 
     /** Residents per inn from population alone. Road traffic adds more; see the economy stage. */
     const val INN_POPULATION = 700
+
+    /** Population at which a settlement keeps a post office and a bestia center, each in a hall of its own. */
+    const val HALL_POPULATION = 180
 
     const val SHOP_SHARE = 0.16
     const val CRAFT_SHARE = 0.14
@@ -629,6 +664,19 @@ internal class Zoning(
     const val BARN_PREFAB = 13
     const val PREFAB_SALT = 0x48L
     const val PLAN_SALT = 0x49L
+    const val SIZE_SALT = 0x4AL
+
+    /** The kinds of building that come in every size a plot holds. */
+    val MIXED_SIZES = setOf(BuildingFunction.RESIDENCE, BuildingFunction.SHOP, BuildingFunction.CRAFT)
+
+    /** Above one, the larger sizes are the likelier. A wealthy town adds to it. */
+    const val LARGE_LEANING = 1.3
+
+    /** The smallest house a plot may get, as a share of the largest it holds. */
+    const val SMALLEST_SHARE = 0.25
+
+    /** Metres between the front of a plot and the front wall of its house. */
+    const val FRONT_YARD = 1.0
 
     /** How many of the lots that could hold an L or a T get one. Most houses on the reference plans are plain. */
     const val WINGED_SHARE = 0.3

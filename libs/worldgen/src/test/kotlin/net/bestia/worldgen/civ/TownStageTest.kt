@@ -155,7 +155,9 @@ class TownStageTest {
    */
   @Test
   fun `no building is smaller than a building`() {
-    val params = TownParams()
+    // The plot is what `TownParams.minBuildingWidth`/`minBuildingDepth` size now. What stands on it is a prefab, and
+    // a hut on a full plot is a small house by choice, not a plot cut too small.
+    val smallest = BuildingPrefabs.ALL.minOf { minOf(it.width, it.depth) }.toDouble()
 
     for (building in buildings) {
       // A wall tower is a small square block by design; this is about plots cut too small to house anyone.
@@ -164,7 +166,7 @@ class TownStageTest {
       val short = minOf(building.halfLength, building.halfWidth) * 2.0
       val long = maxOf(building.halfLength, building.halfWidth) * 2.0
       assertTrue(
-        short >= params.minBuildingWidth && long >= params.minBuildingDepth,
+        short >= smallest && long >= smallest,
         "building ${building.id} is %.2f m by %.2f m".format(short, long)
       )
 
