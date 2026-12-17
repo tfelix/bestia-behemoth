@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using BestiaBehemothClient.Game.World.Prefabs;
@@ -70,28 +71,41 @@ namespace BestiaBehemothClient.Tests
     }
 
     [Theory]
-    [InlineData(0)]
-    [InlineData(1)]
-    [InlineData(2)]
-    [InlineData(3)]
-    public void TheRoofCoversExactlyTheCellsTheTurnedHouseStandsOn(int turns)
+    [InlineData(1, 0)]
+    [InlineData(1, 1)]
+    [InlineData(1, 2)]
+    [InlineData(1, 3)]
+    [InlineData(LHouse, 0)]
+    [InlineData(LHouse, 1)]
+    [InlineData(LHouse, 2)]
+    [InlineData(LHouse, 3)]
+    public void TheRoofsCoverExactlyTheCellsTheTurnedHouseStandsOn(int prefabId, int turns)
     {
-      Assert.True(Catalogue.TryGet(1, out var cottage));
-      var roof = PrefabCatalogue.RoofOf(cottage, 15, 15, 40, turns);
-      Assert.True(roof.HasValue);
+      Assert.True(Catalogue.TryGet(prefabId, out var house));
+      var roofs = PrefabCatalogue.RoofsOf(house, 15, 15, 40, turns);
 
       // The roof pieces cover the footprint; their 2 x 2 cells, turned, are the house's own.
-      var cells = PrefabCatalogue.Place(cottage, 15, 15, 40, turns)
+      var pieces = PrefabCatalogue.Place(house, 15, 15, 40, turns)
         .Where(p => p.Kind == Game.World.Mesh.StructurePieces.Roof)
         .SelectMany(p => Game.World.Mesh.StructurePieces.Rasterize(p.Kind, p.X, p.Y, p.Z, p.Turns))
         .ToList();
-      var spec = roof.Value;
+      var roofed = new HashSet<(long, long)>();
+      foreach (var spec in roofs)
+      {
+        Assert.Equal(pieces.Min(c => c.Z), spec.Eaves, Tolerance);
+        for (var x = 0; x < (int)spec.SizeX; x++)
+        {
+          for (var y = 0; y < (int)spec.SizeZ; y++)
+          {
+            Assert.True(roofed.Add(((long)spec.MinX + x, (long)spec.MinZ + y)), "two roofs over one cell");
+          }
+        }
+      }
 
-      Assert.Equal(cells.Min(c => c.X), spec.MinX, Tolerance);
-      Assert.Equal(cells.Min(c => c.Y), spec.MinZ, Tolerance);
-      Assert.Equal(cells.Max(c => c.X) + 1 - cells.Min(c => c.X), spec.SizeX, Tolerance);
-      Assert.Equal(cells.Max(c => c.Y) + 1 - cells.Min(c => c.Y), spec.SizeZ, Tolerance);
-      Assert.Equal(cells.Min(c => c.Z), spec.Eaves, Tolerance);
+      Assert.Equal(house.Wings.Count, roofs.Count);
+      Assert.True(roofed.SetEquals(pieces.Select(c => (c.X, c.Y))));
     }
+
+    private const int LHouse = 20;
   }
 }

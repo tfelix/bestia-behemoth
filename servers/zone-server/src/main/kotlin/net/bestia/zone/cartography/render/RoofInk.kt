@@ -2,6 +2,7 @@ package net.bestia.zone.cartography.render
 
 import net.bestia.worldgen.civ.BuildingChannels
 import net.bestia.worldgen.civ.BuildingFunction
+import net.bestia.worldgen.civ.PlacedWing
 import net.bestia.worldgen.civ.RoofMaterial
 import net.bestia.worldgen.civ.RoofShape
 import net.bestia.worldgen.vector.Vec2d
@@ -41,8 +42,10 @@ object RoofInk {
 
       val metres = SHADOW_BASE_METRES + SHADOW_METRES_PER_STOREY * storeysOf(building)
       val offset = metres / view.metresPerPixel
-      val footprint = polygon(view, building.corners())
-      shadow.add(Area(AffineTransform.getTranslateInstance(offset, offset).createTransformedShape(footprint)))
+      for (wing in PlacedWing.of(building)) {
+        val footprint = polygon(view, wing.corners())
+        shadow.add(Area(AffineTransform.getTranslateInstance(offset, offset).createTransformedShape(footprint)))
+      }
     }
     g.color = WaterInk.rgba(SHADOW, SHADOW_ALPHA)
     g.fill(shadow)
@@ -50,7 +53,13 @@ object RoofInk {
 
   private fun roof(g: Graphics2D, view: Viewport, building: FootprintFeature) {
     val tones = tonesOf(building)
-    val outline = polygon(view, building.corners())
+    // An L-shaped house is its wings, each roofed on its own. The outline is drawn round all of them at once,
+    // so no edge is inked where two wings meet.
+    val wings = PlacedWing.of(building)
+    val outline = Area()
+    for (wing in wings) {
+      outline.add(Area(polygon(view, wing.corners())))
+    }
 
     if (widthPixels(view, building) < MIN_SLOPE_PIXELS) {
       g.color = WaterInk.rgba(Colors.mix(tones.shade, tones.lit, 0.5), 1.0)
@@ -58,7 +67,7 @@ object RoofInk {
       return
     }
 
-    val slopes = slopesOf(building)
+    val slopes = wings.flatMap { slopesOf(it, shapeOf(building)) }
     for (slope in slopes) {
       val facing = (slope.normal.x * LIGHT.x + slope.normal.y * LIGHT.y + 1.0) / 2.0
       g.color = WaterInk.rgba(Colors.mix(tones.shade, tones.lit, facing), 1.0)
@@ -81,15 +90,15 @@ object RoofInk {
    *
    * A flat roof is one face pointing straight up, which [LIGHT] meets at half strength.
    */
-  private fun slopesOf(building: FootprintFeature): List<Slope> {
-    val c = building.center
-    val along = building.bearing
+  private fun slopesOf(wing: PlacedWing, shape: RoofShape): List<Slope> {
+    val c = wing.centre
+    val along = wing.bearing
     val across = Vec2d(-along.y, along.x)
-    val length = along * building.halfLength
-    val width = across * building.halfWidth
+    val length = along * wing.halfLength
+    val width = across * wing.halfWidth
 
-    return when (shapeOf(building)) {
-      RoofShape.FLAT -> listOf(Slope(building.corners(), Vec2d(0.0, 0.0)))
+    return when (shape) {
+      RoofShape.FLAT -> listOf(Slope(wing.corners(), Vec2d(0.0, 0.0)))
 
       RoofShape.GABLE -> listOf(
         Slope(listOf(c - length, c + length, c + length + width, c - length + width), across),
@@ -97,7 +106,7 @@ object RoofInk {
       )
 
       RoofShape.HIP -> {
-        val ridge = along * max(building.halfLength - building.halfWidth, 0.0)
+        val ridge = along * max(wing.halfLength - wing.halfWidth, 0.0)
         listOf(
           Slope(listOf(c - ridge, c + ridge, c + length + width, c - length + width), across),
           Slope(listOf(c - ridge, c + ridge, c + length - width, c - length - width), across * -1.0),

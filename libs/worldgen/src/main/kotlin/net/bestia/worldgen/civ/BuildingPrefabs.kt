@@ -22,6 +22,27 @@ object BuildingPrefabs {
     BuildingPrefab(16, "guildhouse", setOf(BuildingFunction.CIVIC), 12, 10, 2, 4),
     BuildingPrefab(17, "hall", setOf(BuildingFunction.CIVIC), 16, 12, 1, 6),
     BuildingPrefab(18, "market_hall", setOf(BuildingFunction.MARKET), 16, 12, 1, 6),
+    // L and T plans. Each lists the rectangles it stands on; the rest of its box is yard.
+    BuildingPrefab(
+      19, "l_cottage", setOf(BuildingFunction.RESIDENCE), 10, 10, 1, 2,
+      listOf(PrefabWing(0, 0, 6, 10), PrefabWing(6, 4, 4, 6))
+    ),
+    BuildingPrefab(
+      20, "l_house", setOf(BuildingFunction.RESIDENCE), 10, 14, 2, 4,
+      listOf(PrefabWing(0, 0, 10, 6), PrefabWing(0, 6, 6, 8))
+    ),
+    BuildingPrefab(
+      21, "t_house", setOf(BuildingFunction.RESIDENCE), 14, 12, 2, 6,
+      listOf(PrefabWing(0, 0, 14, 6), PrefabWing(4, 6, 6, 6))
+    ),
+    BuildingPrefab(
+      22, "l_workshop", setOf(BuildingFunction.CRAFT), 12, 14, 1, 2,
+      listOf(PrefabWing(0, 0, 6, 14), PrefabWing(6, 8, 6, 6))
+    ),
+    BuildingPrefab(
+      23, "l_inn", setOf(BuildingFunction.INN), 14, 14, 2, 4,
+      listOf(PrefabWing(0, 0, 14, 8), PrefabWing(8, 8, 6, 6))
+    ),
   )
 
   private val byId = ALL.associateBy { it.id }

@@ -19,7 +19,11 @@ namespace BestiaBehemothClient.Game.World.Prefabs
     /// <param name="Kind">The piece's <c>StaticEntityKind</c> ordinal.</param>
     public readonly record struct Piece(int Kind, long X, long Y, long Z, int Turns);
 
-    public sealed record Prefab(int Id, string Name, int Width, int Depth, int Storeys, string Roof, IReadOnlyList<Piece> Pieces);
+    /// <summary>One rectangle of a prefab's footprint, in its own grid. A plain house is one, an L is two.</summary>
+    public readonly record struct Wing(int X, int Y, int Width, int Depth);
+
+    public sealed record Prefab(
+      int Id, string Name, int Width, int Depth, int Storeys, string Roof, IReadOnlyList<Wing> Wings, IReadOnlyList<Piece> Pieces);
 
     private static PrefabCatalogue _shared;
 
@@ -46,6 +50,12 @@ namespace BestiaBehemothClient.Game.World.Prefabs
           pieces.Add(new Piece(row[0].GetInt32(), row[1].GetInt64(), row[2].GetInt64(), row[3].GetInt64(), row[4].GetInt32()));
         }
 
+        var wings = new List<Wing>();
+        foreach (var row in element.GetProperty("wings").EnumerateArray())
+        {
+          wings.Add(new Wing(row[0].GetInt32(), row[1].GetInt32(), row[2].GetInt32(), row[3].GetInt32()));
+        }
+
         var prefab = new Prefab(
           element.GetProperty("id").GetInt32(),
           element.GetProperty("name").GetString(),
@@ -53,6 +63,7 @@ namespace BestiaBehemothClient.Game.World.Prefabs
           element.GetProperty("depth").GetInt32(),
           element.GetProperty("storeys").GetInt32(),
           element.GetProperty("roof").GetString(),
+          wings,
           pieces);
         byId[prefab.Id] = prefab;
       }
@@ -76,26 +87,32 @@ namespace BestiaBehemothClient.Game.World.Prefabs
     }
 
     /// <summary>
-    /// The pitched roof over a prefab set down this way, or null for a prefab with a flat one: its walls' outline, at
-    /// the height its roof pieces stand.
+    /// The pitched roofs over a prefab set down this way, one for each wing, or none for a prefab with a flat one:
+    /// each wing's walls' outline, at the height its roof pieces stand.
     /// </summary>
-    public static PitchedRoof.Spec? RoofOf(Prefab prefab, long originX, long originY, long floorZ, int turns)
+    public static List<PitchedRoof.Spec> RoofsOf(Prefab prefab, long originX, long originY, long floorZ, int turns)
     {
+      var roofs = new List<PitchedRoof.Spec>();
       var shape = PitchedRoof.ShapeOf(prefab.Roof);
       if (shape == PitchedRoof.Shape.Flat)
       {
-        return null;
+        return roofs;
       }
 
-      // The footprint's first and last cell, turned; a cell spans one voxel past its index.
-      var (ax, ay) = Turned(0, 0, turns);
-      var (bx, by) = Turned(prefab.Width - 1, prefab.Depth - 1, turns);
-      var minX = originX + Math.Min(ax, bx);
-      var minY = originY + Math.Min(ay, by);
-      var sizeX = Math.Abs(bx - ax) + 1;
-      var sizeY = Math.Abs(by - ay) + 1;
+      foreach (var wing in prefab.Wings)
+      {
+        // The wing's first and last cell, turned; a cell spans one voxel past its index.
+        var (ax, ay) = Turned(wing.X, wing.Y, turns);
+        var (bx, by) = Turned(wing.X + wing.Width - 1, wing.Y + wing.Depth - 1, turns);
+        var minX = originX + Math.Min(ax, bx);
+        var minY = originY + Math.Min(ay, by);
+        var sizeX = Math.Abs(bx - ax) + 1;
+        var sizeY = Math.Abs(by - ay) + 1;
 
-      return new PitchedRoof.Spec(shape, minX, minY, sizeX, sizeY, floorZ + prefab.Storeys * StoreyHeight);
+        roofs.Add(new PitchedRoof.Spec(shape, minX, minY, sizeX, sizeY, floorZ + prefab.Storeys * StoreyHeight));
+      }
+
+      return roofs;
     }
 
     /// <summary>A storey is three voxels: three metres of wall, and the roof stands on the last.</summary>

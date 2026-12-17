@@ -531,8 +531,13 @@ internal class Zoning(
     val fitting = candidates.filter { PlacedPrefab.fits(it, inwards, halfFrontage, halfDepth) }
     if (fitting.isEmpty()) return null
 
-    val largest = fitting.maxOf { it.width * it.depth }
-    val best = fitting.filter { it.width * it.depth == largest }
+    // A plain house always has more floor than an L in the same box, so size alone would never pick an L.
+    val winged = fitting.filter { it.wings.isNotEmpty() }
+    val wantsWings = winged.isNotEmpty() && roll(index.toLong(), PLAN_SALT) < WINGED_SHARE
+    val pool = if (wantsWings) winged else fitting.filter { it.wings.isEmpty() }.ifEmpty { fitting }
+
+    val largest = pool.maxOf { it.floorArea }
+    val best = pool.filter { it.floorArea == largest }
     val nearest = best.minOf { abs(it.storeys - storeys) }
     val tied = best.filter { abs(it.storeys - storeys) == nearest }
 
@@ -623,6 +628,10 @@ internal class Zoning(
     const val BARN_PREFAB_DEPTH = 0.4
     const val BARN_PREFAB = 13
     const val PREFAB_SALT = 0x48L
+    const val PLAN_SALT = 0x49L
+
+    /** How many of the lots that could hold an L or a T get one. Most houses on the reference plans are plain. */
+    const val WINGED_SHARE = 0.3
   }
 }
 

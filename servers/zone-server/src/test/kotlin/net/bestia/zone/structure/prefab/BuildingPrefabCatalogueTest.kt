@@ -97,6 +97,7 @@ class BuildingPrefabCatalogueTest {
       "storeys" to prefab.storeys,
       "doorX" to prefab.doorX,
       "roof" to layout.roof.name,
+      "wings" to prefab.parts.map { listOf(it.x, it.y, it.width, it.depth) },
       "pieces" to layout.pieces.map { listOf(it.kind.ordinal, it.x, it.y, it.z, it.turns) },
       "anchors" to layout.anchors.map { listOf(it.kind.name, it.x, it.y, it.z, it.facing) },
     )

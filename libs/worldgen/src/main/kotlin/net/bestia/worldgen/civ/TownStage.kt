@@ -354,7 +354,8 @@ class TownStage(
   // tracks tied to its lanes - see `FieldQuilt` and `FieldSides`.
   // 37: half as much field, in larger plots, and none that stands alone.
   // 38: no sliver and no stray is sown, no field is cut small, and a track runs on to the next track.
-  override val version = 38
+  // 39: a broad lot may take a house with an L or a T for a plan - see `BuildingPrefab.wings`.
+  override val version = 39
 
   override val paramsVersion get() = GenRng.hash(
     params.digest().value, Culture.catalogueDigest(), SettlementTier.catalogueDigest(), vegetation.digest().value
