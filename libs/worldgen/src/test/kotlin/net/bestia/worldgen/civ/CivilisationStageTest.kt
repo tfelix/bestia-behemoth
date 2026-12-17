@@ -233,13 +233,22 @@ class CivilisationStageTest {
     val water = world.world.layers.require<FloatLayer>(LayerId.WATER_LEVEL)
     val metres = water.region.resolution.metresPerCell
 
+    // A water cell is a kilometre wide and a river that leaves a lake runs along its edge, so a bridge may
+    // stand a few metres inside one. Water on every side of the point is what a road across the sea looks like.
+    val shoreSlack = 10.0
+    fun inWater(x: Double, y: Double): Boolean {
+      val cellX = (x / metres).toInt()
+      val cellY = (y / metres).toInt()
+      return water.region.contains(cellX, cellY) && !water[cellX, cellY].isNaN()
+    }
+
     for (road in roads) {
       for (point in road.centerline.points) {
-        val x = (point.x / metres).toInt()
-        val y = (point.y / metres).toInt()
-        if (!water.region.contains(x, y)) continue
+        val afloat = listOf(-shoreSlack, shoreSlack).all { dx ->
+          listOf(-shoreSlack, shoreSlack).all { dy -> inWater(point.x + dx, point.y + dy) }
+        }
         assertTrue(
-          water[x, y].isNaN(),
+          !afloat,
           "a road passes through water at $point; two landmasses would need a sea lane, not a road"
         )
       }
@@ -293,6 +302,22 @@ class CivilisationStageTest {
     }
 
     assertTrue(checked > 0, "no road crossed a river in this world, so nothing was tested")
+  }
+
+  @Test
+  fun `bridges lie along the grid`() {
+    // A deck is built of grid-bound parts. Some keep their slant: no room to turn, or a lake beside the turn.
+    val bridges = world.world.features.all()
+      .filter { it.kind == FeatureKind.BRIDGE }
+      .filterIsInstance<PointMarker>()
+    assertTrue(bridges.isNotEmpty(), "no bridges were built")
+
+    val square = bridges.count {
+      val x = abs(it.attribute(BridgeChannels.BEARING_X))
+      val y = abs(it.attribute(BridgeChannels.BEARING_Y))
+      maxOf(x, y) > 1.0 - 1e-9
+    }
+    assertTrue(square >= bridges.size * 0.7, "only $square of ${bridges.size} bridges lie along the grid")
   }
 
   @Test

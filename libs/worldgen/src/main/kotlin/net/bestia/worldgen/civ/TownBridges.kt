@@ -12,19 +12,35 @@ import kotlin.math.abs
  * quarter nobody would have built.
  *
  * A bridge goes where a street already stands near the water on both banks, and no nearer the next crossing
- * than [SPACING]. It joins the two streets in a straight line, so it is found after the streets are laid.
+ * than [SPACING]. Its deck lies along the grid, see [BridgeLine], and a street curves onto it from either
+ * bank, so it is found after the streets are laid.
  */
 internal object TownBridges {
 
-  /** One crossing: the street junction on each bank that it joins, and where it meets the water. */
-  class Bridge(val from: Vec2d, val to: Vec2d, val crossing: Vec2d, val channelWidth: Double) {
-    val bearing: Vec2d get() = (to - from).normalized()
+  /**
+   * One crossing: the street junction on each bank that it joins, and the deck between them.
+   *
+   * [bearing] points from [from] to [to] and [span] is the deck's length, [crossing] its middle.
+   */
+  class Bridge(val from: Vec2d, val to: Vec2d, val crossing: Vec2d, val bearing: Vec2d, val span: Double) {
+    val headFrom: Vec2d get() = crossing - bearing * (span * 0.5)
+    val headTo: Vec2d get() = crossing + bearing * (span * 0.5)
+
+    /** The street over this bridge: onto the deck from one junction, across, and off it to the other. */
+    fun street(rank: Int): List<StreetSegment> {
+      val line = listOf(from) +
+          BridgeLine.approach(from, null, headFrom, bearing) +
+          BridgeLine.approach(to, null, headTo, -bearing).reversed() +
+          to
+      return line.zipWithNext { a, b -> StreetSegment(a, b, rank) }
+    }
   }
 
   fun of(
     graph: StreetGraph,
     frame: TownFrame,
     channels: List<Polyline>,
+    bank: Double,
     channelWidthAt: (Vec2d) -> Double
   ): List<Bridge> {
     val out = ArrayList<Bridge>()
@@ -40,7 +56,7 @@ internal object TownBridges {
         val at = channel.pointAt(s)
         if (frame.encloses(at)) {
           if (frame.roads.any { it.project(at).distance < ROAD_AT_HAND }) crossed.add(s)
-          candidateAt(channel, s, junctions, channelWidthAt(at))?.let { candidates.add(it) }
+          candidateAt(channel, s, junctions, channelWidthAt(at), bank)?.let { candidates.add(it) }
         }
         s += STEP
       }
@@ -58,27 +74,32 @@ internal object TownBridges {
 
   private class Candidate(val s: Double, val cost: Double, val bridge: Bridge)
 
-  /** The bridge across [channel] at [s], if a street junction stands within reach on each bank. */
-  private fun candidateAt(channel: Polyline, s: Double, junctions: List<Vec2d>, width: Double): Candidate? {
+  /**
+   * The bridge across [channel] at [s], if a street junction stands within reach on each bank.
+   *
+   * [bank] is how far from the water's edge a street stands, so how far past it the deck reaches.
+   */
+  private fun candidateAt(channel: Polyline, s: Double, junctions: List<Vec2d>, width: Double, bank: Double): Candidate? {
     val at = channel.pointAt(s)
     val downstream = channel.tangentAt(s)
-    val across = downstream.perpendicular()
+    val bearing = BridgeLine.across(downstream, downstream.perpendicular())
+    // A deck that is not square to the river is over water for longer than the river is wide.
+    val span = width / abs(bearing dot downstream.perpendicular()) + bank * 2.0
 
-    val left = bridgehead(at, downstream, across, width, junctions) ?: return null
-    val right = bridgehead(at, downstream, -across, width, junctions) ?: return null
+    val from = bridgehead(at, -bearing, span, junctions) ?: return null
+    val to = bridgehead(at, bearing, span, junctions) ?: return null
 
-    val crossing = (0..CROSSING_SAMPLES)
-      .map { left.lerp(right, it.toDouble() / CROSSING_SAMPLES) }
-      .minBy { channel.project(it).distance }
-    return Candidate(s, left.distanceTo(right), Bridge(left, right, crossing, width))
+    return Candidate(s, from.distanceTo(to), Bridge(from, to, at, bearing, span))
   }
 
-  /** The nearest junction on the bank [towards], near enough abreast that the bridge crosses square. */
-  private fun bridgehead(at: Vec2d, downstream: Vec2d, towards: Vec2d, width: Double, junctions: List<Vec2d>): Vec2d? {
+  /** The nearest junction on the bank [towards], behind the deck's end and near enough in line with it. */
+  private fun bridgehead(at: Vec2d, towards: Vec2d, span: Double, junctions: List<Vec2d>): Vec2d? {
     return junctions
       .filter { junction ->
         val offset = junction - at
-        (offset dot towards) > width * 0.5 && abs(offset dot downstream) < ABREAST && offset.length < REACH
+        (offset dot towards) > span * 0.5 + SHORTEST_APPROACH &&
+            abs(offset cross towards) < ABREAST &&
+            offset.length < REACH
       }
       .minByOrNull { it.distanceSquaredTo(at) }
   }
@@ -89,13 +110,14 @@ internal object TownBridges {
   /** How far from the water a street may stand and still be joined to a bridge. Metres. */
   private const val REACH = 90.0
 
-  /** How far up or down the river from the crossing a bridgehead may stand. Past it the bridge runs askew. */
+  /** How far to the side of the deck's line a bridgehead may stand. Past it the street doubles back to it. */
   private const val ABREAST = 28.0
 
   /** Metres from a road within which the river is taken to be crossed by that road. */
   private const val ROAD_AT_HAND = 25.0
 
-  private const val STEP = 12.0
+  /** Metres of street between a junction and the deck, at least: room to turn onto it. */
+  private const val SHORTEST_APPROACH = 10.0
 
-  private const val CROSSING_SAMPLES = 32
+  private const val STEP = 12.0
 }
