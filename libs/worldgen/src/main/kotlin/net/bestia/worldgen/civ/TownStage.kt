@@ -344,7 +344,7 @@ class TownStage(
   // 17: a wall closes across the seam of its circuit, and the towers there stand apart.
   // 18: no building stands across a town wall or in the citadel's keep - see `WorldGround.WallLine` and `keepOf`.
   // 19: a building is a prefab turned to the nearest world axis and set on whole metres - see `BuildingPrefabs`.
-  override val version = 32
+  override val version = 33
 
   override val paramsVersion get() = GenRng.hash(params.digest().value, Culture.catalogueDigest(), SettlementTier.catalogueDigest())
   /**
@@ -2078,9 +2078,13 @@ internal class WorldGround(
    *
    * The geometry rather than [approachesTo]'s bearings: a village's high street *is* the road, and a bearing
    * cannot say where the road bends.
+   *
+   * Heaviest first. Two roads often share a corridor a few metres apart, and the street is laid on the first
+   * of them: that has to be the one a map draws on top, or the road misses its own street by those metres.
    */
   fun roadsNear(at: Vec2d, reach: Double): List<Polyline> = roads
     .filter { it.bbox.expanded(reach).contains(at.x, at.y) && it.centerline.project(at).distance <= reach }
+    .sortedWith(compareByDescending<PolylineFeature> { RoadClass.of(it)?.ordinal ?: -1 }.thenBy { it.id.value })
     .map { it.centerline }
 
   /** The roads within [reach] of a settlement, as a test for where a building may not stand. See [Roadside]. */
