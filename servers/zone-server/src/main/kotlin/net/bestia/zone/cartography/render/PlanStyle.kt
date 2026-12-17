@@ -140,15 +140,13 @@ class PlanStyle(
   }
 
   /**
-   * A bridge's two parapets, over the streets.
+   * A bridge's deck and its two parapets, over the streets.
    *
    * A street is as pale as the water is narrow, so a deck in the street's own tone reads as a street that
-   * fords the river. The rails are what say it is a structure.
+   * fords the river. The rails are what say it is a structure. The deck is drawn too, so a road's bridge and
+   * a street's look the same: the road stops short of the water and would leave its deck unpaved.
    */
   private fun bridges(g: Graphics2D, view: Viewport, features: List<VectorFeature>) {
-    g.color = WaterInk.rgba(palette.wall, WALL_ALPHA)
-    g.stroke = BasicStroke(PARAPET_PIXELS, BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND)
-
     for (feature in features) {
       if (feature.kind != FeatureKind.BRIDGE || feature !is PointMarker) continue
       if (!MapVisibility.draws(FeatureKind.STREET, view.metresPerPixel)) continue
@@ -159,16 +157,23 @@ class PlanStyle(
       val aside = (feature.optionalAttribute(BridgeChannels.HALF_WIDTH) ?: continue)
         .coerceAtLeast(MIN_STREET_PIXELS * 0.5 * view.metresPerPixel)
 
-      for (side in intArrayOf(-1, 1)) {
-        val x = feature.position.x - alongY * aside * side
-        val y = feature.position.y + alongX * aside * side
-        g.draw(
-          Line2D.Double(
-            view.screenX(x - alongX * half), view.screenY(y - alongY * half),
-            view.screenX(x + alongX * half), view.screenY(y + alongY * half)
-          )
+      fun line(offset: Double): Line2D {
+        val x = feature.position.x - alongY * offset
+        val y = feature.position.y + alongX * offset
+        return Line2D.Double(
+          view.screenX(x - alongX * half), view.screenY(y - alongY * half),
+          view.screenX(x + alongX * half), view.screenY(y + alongY * half)
         )
       }
+
+      g.color = WaterInk.rgba(palette.street, 1.0)
+      g.stroke = BasicStroke((aside * 2.0 / view.metresPerPixel).toFloat(), BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND)
+      g.draw(line(0.0))
+
+      g.color = WaterInk.rgba(palette.wall, WALL_ALPHA)
+      g.stroke = BasicStroke(PARAPET_PIXELS, BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND)
+      g.draw(line(-aside))
+      g.draw(line(aside))
     }
   }
 
@@ -258,7 +263,7 @@ class PlanStyle(
   companion object {
 
     /** Bumped whenever any pass changes what it draws. Part of the tile cache key; see [AtlasStyle.VERSION]. */
-    const val VERSION = 9
+    const val VERSION = 10
 
     /**
      * Coarsest zoom the plan style is used at. Above this the atlas draws instead.
