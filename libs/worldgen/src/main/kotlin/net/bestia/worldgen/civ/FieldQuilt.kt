@@ -72,34 +72,65 @@ internal class FieldQuilt private constructor(val plots: List<Plot>, private val
    * The tracks among [worked]: each stretch of a track cut that has a sown plot on both sides.
    *
    * Not along the outside too. A track is worn by those who work the ground either side of it, and one that
-   * frames the last field leads nowhere.
+   * frames the last field leads nowhere. But a track does run on past one field's side where that brings it
+   * to another track: nobody stops a cart short of the way it was making for.
    */
   fun tracksAmong(worked: List<Plot>): List<Polyline> {
-    val out = ArrayList<Polyline>()
-
+    val runs = ArrayList<Run>()
     for (cut in tracks) {
       val low = worked.mapNotNull { it.along(cut, lowSide = true) }
       val high = worked.mapNotNull { it.along(cut, lowSide = false) }
       if (low.isEmpty() || high.isEmpty()) continue
 
+      val sides = { at: Double -> (if (low.any { at in it }) 1 else 0) + (if (high.any { at in it }) 1 else 0) }
       var start = Double.NaN
       var at = cut.from
       while (at <= cut.to + GRID) {
-        val between = at <= cut.to && low.any { at in it } && high.any { at in it }
+        val between = at <= cut.to && sides(at) == 2
         if (between && start.isNaN()) start = at
         if (!between && !start.isNaN()) {
-          if (at - GRID - start >= SHORTEST_TRACK) out.add(cut.stretch(start, at - GRID))
+          if (at - GRID - start >= SHORTEST_TRACK) runs.add(Run(cut, start, at - GRID, sides))
           start = Double.NaN
         }
         at += GRID
       }
     }
 
-    return out
+    for (run in runs) {
+      run.extendTo(runs)
+    }
+    return runs.map { it.line() }
   }
 
-  private fun Cut.stretch(start: Double, end: Double): Polyline {
-    return if (northSouth) Polyline(listOf(Vec2d(at, start), Vec2d(at, end))) else Polyline(listOf(Vec2d(start, at), Vec2d(end, at)))
+  /** One stretch of track along [cut]. [sides] says how many sides of the cut are sown at a place along it. */
+  private class Run(val cut: Cut, var start: Double, var end: Double, private val sides: (Double) -> Int) {
+
+    /** Runs each end on, past ground sown on one side only, to the nearest of [others] within [LONGEST_GAP]. */
+    fun extendTo(others: List<Run>) {
+      start = met(start, -GRID, others) ?: start
+      end = met(end, GRID, others) ?: end
+    }
+
+    fun line(): Polyline {
+      return if (cut.northSouth) Polyline(listOf(Vec2d(cut.at, start), Vec2d(cut.at, end))) else Polyline(listOf(Vec2d(start, cut.at), Vec2d(end, cut.at)))
+    }
+
+    private fun met(from: Double, step: Double, others: List<Run>): Double? {
+      var at = from + step
+      while (abs(at - from) <= LONGEST_GAP && at in cut.from..cut.to && sides(at) >= 1) {
+        if (others.any { it !== this && it.passes(cut, at) }) return at
+        at += step
+      }
+      return null
+    }
+
+    /** Whether this run lies at the place [along] on [other]: crossing it, or carrying on along the same line. */
+    private fun passes(other: Cut, along: Double): Boolean {
+      if (cut.northSouth == other.northSouth) {
+        return abs(cut.at - other.at) < ON_LINE && along in start - MEETS..end + MEETS
+      }
+      return abs(cut.at - along) <= GRID * 0.5 && other.at in start - MEETS..end + MEETS
+    }
   }
 
   private class Cutter(private val roll: (Long, Long) -> Double) {
@@ -115,7 +146,8 @@ internal class FieldQuilt private constructor(val plots: List<Plot>, private val
       // Each piece decides for itself when it is small enough, which is what makes a big field lie beside a
       // bundle of small ones.
       val holding = SMALLEST_HOLDING + roll(key, HOLDING_SALT) * (LARGEST_HOLDING - SMALLEST_HOLDING)
-      if (area <= holding || max(width, height) < SHORTEST_SIDE * 2.0) {
+      // Nor is it cut where the smaller half could come out too small to be worth a hedge.
+      if (area <= holding || area * CUT_FROM < SMALLEST_FIELD || max(width, height) < SHORTEST_SIDE * 2.0) {
         share(key, minX, minY, maxX, maxY, trackSides)
         return
       }
@@ -154,7 +186,8 @@ internal class FieldQuilt private constructor(val plots: List<Plot>, private val
       val across = if (northSouth) maxX - minX else maxY - minY
 
       val stripWidth = NARROWEST_STRIP + roll(key, STRIP_SALT) * (WIDEST_STRIP - NARROWEST_STRIP)
-      val count = if (roll(key, WHOLE_SALT) < WHOLE_SHARE) 1 else (across / stripWidth).roundToInt()
+      val most = ((maxX - minX) * (maxY - minY) / SMALLEST_FIELD).toInt()
+      val count = if (roll(key, WHOLE_SALT) < WHOLE_SHARE) 1 else min((across / stripWidth).roundToInt(), most)
       if (count < 2) {
         plots.add(Plot(key, minX, minY, maxX, maxY, trackSides))
         return
@@ -247,13 +280,22 @@ internal class FieldQuilt private constructor(val plots: List<Plot>, private val
     private const val WHOLE_SHARE = 0.45
 
     /** Metres across a strip. */
-    private const val NARROWEST_STRIP = 30.0
-    private const val WIDEST_STRIP = 58.0
+    private const val NARROWEST_STRIP = 36.0
+    private const val WIDEST_STRIP = 62.0
 
     /** How much wider the widest strip of a holding may be than the narrowest, as a share. */
-    private const val UNEVEN = 0.9
+    private const val UNEVEN = 0.6
+
+    /** Square metres no field is cut smaller than: below it two neighbours would have ploughed as one. */
+    private const val SMALLEST_FIELD = 4_000.0
 
     private const val SHORTEST_TRACK = 40.0
+
+    /** Metres a track runs on with a field on one side only, to meet another track. */
+    private const val LONGEST_GAP = 110.0
+
+    /** Metres within which a track's end has met another track. */
+    private const val MEETS = 6.0
     private const val ON_LINE = 0.01
 
     private const val HOLDING_SALT = 0x73L
