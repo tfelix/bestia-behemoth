@@ -306,18 +306,17 @@ class CivilisationStageTest {
 
   @Test
   fun `bridges lie along the grid`() {
-    // A deck is built of grid-bound parts. Some keep their slant: no room to turn, or a lake beside the turn.
+    // A deck is built of grid-bound parts, and the engine cannot draw one that lies askew.
     val bridges = world.world.features.all()
       .filter { it.kind == FeatureKind.BRIDGE }
       .filterIsInstance<PointMarker>()
     assertTrue(bridges.isNotEmpty(), "no bridges were built")
 
-    val square = bridges.count {
-      val x = abs(it.attribute(BridgeChannels.BEARING_X))
-      val y = abs(it.attribute(BridgeChannels.BEARING_Y))
-      maxOf(x, y) > 1.0 - 1e-9
+    for (bridge in bridges) {
+      val x = abs(bridge.attribute(BridgeChannels.BEARING_X))
+      val y = abs(bridge.attribute(BridgeChannels.BEARING_Y))
+      assertTrue(maxOf(x, y) > 1.0 - 1e-9, "the bridge at ${bridge.position} lies askew")
     }
-    assertTrue(square >= bridges.size * 0.7, "only $square of ${bridges.size} bridges lie along the grid")
   }
 
   @Test
