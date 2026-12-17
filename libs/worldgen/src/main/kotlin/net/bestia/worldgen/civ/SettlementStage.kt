@@ -254,7 +254,8 @@ class SettlementStage(
   // surface the chunk tier actually builds, and are the width of a road rather than of a footpath.
   // 3: roads carry their `RoadClass`, meander off the routed line, and a village spur ends on the trunk it
   // joins rather than at a cell centre beside it.
-  override val version = 6
+  // 7: a stretch two routes share is one road, and they part at a junction - see `RouteChains`.
+  override val version = 7
 
   override val paramsVersion get() = GenRng.hash(
     params.digest().value, Culture.catalogueDigest(), SettlementTier.catalogueDigest(), RoadClass.catalogueDigest()
@@ -741,16 +742,17 @@ class SettlementStage(
     val trunks = ArrayList<Polyline>()
     val wet = wetness(region, submerged, ground, ctx.config.seaLevel)
 
-    for ((pair, route) in routes) {
-      if (pair in lanes) continue
-      if (route.length < 3) continue
+    val overland = routes.filter { (pair, route) -> pair !in lanes && route.length >= 3 }.entries.toList()
 
-      for (cell in route.cells) onTheWay.add(cell)
+    // By stretch and not by route: where two routes go the same way they are one road. See `RouteChains`.
+    for (chain in RouteChains.of(overland.map { it.value.cells })) {
+      for (cell in chain.cells) onTheWay.add(cell)
 
-      val points = route.cells.map { centreOf(region, it, metres) }
+      val points = chain.cells.map { centreOf(region, it, metres) }
       val raw = runCatching { Polyline(points) }.getOrNull() ?: continue
 
-      val roadClass = classes.getValue(pair)
+      // The busiest of the routes sharing it decides what the stretch is paved with.
+      val roadClass = chain.routes.maxOf { classes.getValue(overland[it].key) }
       val id = nextId()
       // Corner cutting for the same reason rivers need it: an eight-direction cell path reads as a canal. Then
       // the meander, before the crossings are looked for, so the gaps and decks are cut into the line as built.
@@ -816,13 +818,9 @@ class SettlementStage(
     }
 
     val out = ArrayList<VectorFeature>()
-    for ((i, route) in found.withIndex()) {
-      if (route == null) continue
-      if (route.cells.any { submerged[it] }) continue
 
-      val village = offNetwork[i]
-      val points = spurPoints(region, village, route, trunks, wet) ?: continue
-      val raw = runCatching { Polyline(points) }.getOrNull() ?: continue
+    fun lay(points: List<Vec2d>) {
+      val raw = runCatching { Polyline(points) }.getOrNull() ?: return
 
       val id = nextId()
       val winding = meandered(raw.chaikin(ROAD_SMOOTHING).resample(params.roadSpacing), RoadClass.TRAIL, id, sites, wet)
@@ -835,38 +833,52 @@ class SettlementStage(
       }
     }
 
+    // Each spur without its last cell, which is the trunk's: see "It ends on the trunk" above.
+    val spurs = ArrayList<IntArray>()
+    for ((i, route) in found.withIndex()) {
+      if (route == null) continue
+      if (route.cells.any { submerged[it] }) continue
+
+      val body = route.cells.copyOf(max(0, route.cells.size - 1))
+      if (body.size < 2) {
+        directSpur(region, offNetwork[i], trunks, wet)?.let { lay(it) }
+        continue
+      }
+      spurs.add(body)
+    }
+
+    // Two villages up one valley share a trail and part where their ways do. See `RouteChains`.
+    val reachesTrunk = spurs.map { it.last() }.toSet()
+    val joined = HashSet<Int>()
+    for (chain in RouteChains.of(spurs)) {
+      val points = ArrayList(chain.cells.map { centreOf(region, it, metres) })
+      // One stretch carries the trail on to the trunk, however many spurs came down to this cell.
+      if (chain.cells.last() in reachesTrunk && joined.add(chain.cells.last())) {
+        points.add(nearestOn(trunks, points.last()))
+      }
+      if (chain.cells.first() in reachesTrunk && joined.add(chain.cells.first())) {
+        points.add(0, nearestOn(trunks, points.first()))
+      }
+      lay(points)
+    }
+
     return out
   }
 
   /**
-   * A spur's points, from the village to the nearest point of the trunk it reached; null when it needs none.
-   *
-   * The route runs village first and ends on the first trunk cell it found (`routeToAny`).
+   * The lane of a village too close to the trunk to search for: straight to the nearest point of it. Null when
+   * the village already sits on the trunk, or the straight line is too long or wet.
    */
-  private fun spurPoints(
-    region: CellRegion,
-    village: Site,
-    route: RouteFinder.Route,
-    trunks: List<Polyline>,
-    wet: (Vec2d) -> Boolean
-  ): List<Vec2d>? {
-    val metres = region.resolution.metresPerCell
-    val body = route.cells.dropLast(1).map { centreOf(region, it, metres) }.ifEmpty { listOf(village.position) }
-    val end = nearestOn(trunks, body.last())
+  private fun directSpur(region: CellRegion, village: Site, trunks: List<Polyline>, wet: (Vec2d) -> Boolean): List<Vec2d>? {
+    val end = nearestOn(trunks, village.position)
+    val reach = village.position.distanceTo(end)
+    if (reach < village.tier.footprintRadius * ON_THE_ROAD_SHARE) return null
+    if (reach > region.resolution.metresPerCell * DIRECT_SPUR_CELLS) return null
 
-    if (body.size == 1) {
-      // Too close to search: the trunk is within a cell or two. Already on it, or a short straight lane to it.
-      val reach = village.position.distanceTo(end)
-      if (reach < village.tier.footprintRadius * ON_THE_ROAD_SHARE) return null
-      if (reach > metres * DIRECT_SPUR_CELLS) return null
+    val steps = (reach / params.roadSpacing).toInt() + 1
+    if ((0..steps).any { wet(village.position.lerp(end, it.toDouble() / steps)) }) return null
 
-      val steps = (reach / params.roadSpacing).toInt() + 1
-      if ((0..steps).any { wet(village.position.lerp(end, it.toDouble() / steps)) }) return null
-
-      return listOf(village.position, end)
-    }
-
-    return body + end
+    return listOf(village.position, end)
   }
 
   /** The point nearest [from] on any of [lines]. */

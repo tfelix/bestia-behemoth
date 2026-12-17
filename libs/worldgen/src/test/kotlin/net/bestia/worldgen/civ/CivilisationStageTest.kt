@@ -26,6 +26,14 @@ import kotlin.test.assertTrue
 class CivilisationStageTest {
 
   private companion object {
+    /** Metres from a road's end within which another road is its junction, not its double. */
+    const val JUNCTION_REACH = 400.0
+
+    /** Metres apart under which two roads are one corridor, and how far a road may share one before it is a double. */
+    const val SIDE_BY_SIDE = 60.0
+    const val MOST_BESIDE = 300.0
+    const val SAMPLE_STEP = 50.0
+
     /** Metres from a river's line within which a road need not be on a street: it is fording or bridging. */
     const val RIVER_EXCUSE = 60.0
 
@@ -407,24 +415,46 @@ class CivilisationStageTest {
   }
 
   @Test
-  fun `a trunk ends exactly at the settlements it joins and a spur exactly on its trunk`() {
-    // Both ends are where something else joins on - a town's high street, a spur's junction - so the meander
-    // must have faded to nothing there.
-    var spurs = 0
+  fun `a road ends exactly at a settlement or exactly on another road`() {
+    // Both ends are where something else joins on - a town's high street, a junction - so the meander must have
+    // faded to nothing there. A road no longer runs from town to town: where two routes share a stretch it is
+    // one road, and they part at a junction in open country.
+    var junctions = 0
     for (road in roads) {
-      val from = tierAt(road.centerline.points.first())
-      assertNotNull(from, "a road starts somewhere that is not a settlement: ${road.centerline.points.first()}")
+      for (end in listOf(road.centerline.points.first(), road.centerline.points.last())) {
+        if (tierAt(end) != null) continue
 
-      if (from in small) {
-        val end = road.centerline.points.last()
         val gap = roads.filter { it !== road }.minOf { it.centerline.project(end).distance }
-        assertTrue(gap < 1.0, "a spur ends ${"%.1f".format(gap)} m short of the road it joins, at $end")
-        spurs++
-      } else {
-        assertNotNull(tierAt(road.centerline.points.last()), "a trunk ends somewhere that is not a settlement")
+        assertTrue(gap < 1.0, "a road ends ${"%.1f".format(gap)} m from any settlement or road, at $end")
+        junctions++
       }
     }
-    assertTrue(spurs > 0, "no village spurs were built, so nothing was tested")
+    assertTrue(junctions > 0, "no road joins another, so nothing was tested")
+  }
+
+  @Test
+  fun `no two roads run side by side`() {
+    // Two routes over the same cells used to be two roads, each on its own meander, a few metres apart for
+    // kilometres. Sampled away from both roads' ends, where roads rightly meet.
+    for (road in roads) {
+      val line = road.centerline
+      if (line.length < 2.0 * JUNCTION_REACH) continue
+
+      val others = roads.filter { it !== road && it.bbox.intersects(road.bbox) }
+      var beside = 0.0
+      var at = JUNCTION_REACH
+      while (at < line.length - JUNCTION_REACH) {
+        val point = line.pointAt(at)
+        val doubled = others.any { other ->
+          val nearest = other.centerline.project(point)
+          // Not where the other road ends on this one: that is a junction.
+          nearest.distance < SIDE_BY_SIDE && nearest.s in JUNCTION_REACH..other.centerline.length - JUNCTION_REACH
+        }
+        if (doubled) beside += SAMPLE_STEP
+        at += SAMPLE_STEP
+      }
+      assertTrue(beside < MOST_BESIDE, "a road runs ${beside.toInt()} m beside another, from ${line.points.first()}")
+    }
   }
 
   @Test
