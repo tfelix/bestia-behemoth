@@ -31,12 +31,12 @@ object FieldChannels {
  * the largest thing about it. Without them a settlement is houses standing on undifferentiated grass, which
  * reads as a model of a village rather than a village.
  *
- * Laid out in blocks on the world's own grid, each block cut into a few strips. A strip is what one team
- * ploughs: long, narrow and straight, because a plough turns badly. A track runs round every block, which is
- * how the team got there, so the tracks make the lanes of the open country and lead back to the town.
+ * The ground is cut into plots of every size ([FieldQuilt]) and sown outwards from the one or two sides of the
+ * town where it is level, dry and open ([FieldSides]). Tracks run between the plots and are joined to the lanes
+ * and streets of the town, because a track is how the team got to the field.
  *
- * The fields used to be the cells of a Voronoi partition. Those came out large, many-sided and at every
- * bearing, which is the shape of a partition and of no field anybody ploughed.
+ * The fields were the cells of a Voronoi partition once, and then equal blocks in a ring. The first had no
+ * shape anybody ploughed; the second was a chessboard with the town as its middle square.
  */
 internal object TownFields {
 
@@ -53,83 +53,172 @@ internal object TownFields {
     frame: TownFrame,
     built: Ring,
     reach: Double,
-    /** How many blocks' worth of fields to aim for. Fewer come back where the ground refuses. */
-    wanted: Int,
+    /** Square metres of field to aim for. Less comes back where the ground refuses. */
+    wanted: Double,
     /** Rivers, which a field stops short of. */
     channels: List<Polyline>,
     /** The settlement's houses, which a field stops short of by a yard. */
     buildings: List<Building>,
-    /** Streets, roads and trails, which run between fields rather than across them. */
-    ways: List<Polyline>,
+    /** The town's streets and the lanes out of it. A track that ends near one is joined to it. */
+    streets: List<Polyline>,
+    lanes: List<Polyline>,
+    /** Country roads and trails, which run between fields rather than across them. */
+    roads: List<Polyline>,
     /** Whether a point is out of the sea and every lake; see [Shoreline]. */
     dry: (Vec2d) -> Boolean,
+    /** How much of the ground at a point is under trees, from 0 to 1. */
+    canopy: (Vec2d) -> Double,
     settlement: Int,
     roll: (Long, Long) -> Double,
     nextId: () -> FeatureId
   ): Laid {
-    if (wanted < 1 || reach <= frame.builtRadius) return Laid(emptyList(), emptyList())
+    if (wanted <= 0.0 || reach <= frame.builtRadius) return Laid(emptyList(), emptyList())
 
-    val keepOut = Obstacles(buildings, built, ways, channels)
-    val fields = ArrayList<VectorFeature>()
-    val worked = ArrayList<FieldBlock>()
+    val worth = { at: Vec2d -> if (dry(at)) openness(canopy(at)) * levelness(frame, at) else 0.0 }
+    val key = Math.round(frame.centre.x) * 73_856_093L xor Math.round(frame.centre.y) * 19_349_663L
+    val sides = FieldSides.of(frame, reach, worth, key, roll)
+    if (sides.none) return Laid(emptyList(), emptyList())
 
-    // Nearest first: a settlement works what is close to it, and the count runs out before the reach does.
-    val blocks = FieldBlock.around(frame.centre, reach)
-      .filter { !built.contains(it.centre) }
-      .sortedWith(compareBy<FieldBlock> { it.centre.distanceSquaredTo(frame.centre) }.thenBy { it.key })
+    val keepOut = Obstacles(buildings, built.vertices, streets + lanes + roads, channels)
+    val quilt = FieldQuilt.around(frame.centre, reach, roll)
 
-    for (block in blocks) {
-      if (worked.size >= wanted) break
+    val plots = quilt.plots
+      .filter { !built.contains(it.centre) && it.centre.distanceTo(frame.centre) <= reach }
+      .sortedWith(
+        compareBy<FieldQuilt.Plot> { turnOf(it, sides, worth, roll) }.thenBy { it.key }
+      )
 
-      // Not every block is worked, and the further out the less of it is. The gaps are the rough ground, the
-      // wood and the common between holdings.
-      val away = block.centre.distanceTo(frame.centre)
-      val share = ((away - frame.builtRadius) / (reach - frame.builtRadius)).coerceIn(0.0, 1.0)
-      if (roll(block.key, FALLOW_SALT) > NEAR_KEEP + (FAR_KEEP - NEAR_KEEP) * share) continue
+    val worked = ArrayList<FieldQuilt.Plot>()
+    val sown = ArrayList<List<Vec2d>>()
+    var area = 0.0
+    for (plot in plots) {
+      if (area >= wanted) break
+      // Not every plot is worked. The gaps are the rough ground and the common between holdings.
+      if (roll(plot.key, FALLOW_SALT) < FALLOW_SHARE) continue
 
-      val sown = block.strips(roll).mapNotNull { strip -> fieldOn(strip, keepOut, frame, dry, settlement, block.key, roll, nextId) }
-      if (sown.isEmpty()) continue
-
-      fields.addAll(sown)
-      worked.add(block)
+      val outline = sownOn(plot, keepOut, frame, worth, dry, roll) ?: continue
+      worked.add(plot)
+      sown.add(outline)
+      area += ConvexPolygons.area(outline)
     }
 
-    return Laid(fields, FieldBlock.tracksBetween(worked).flatMap { outside(it, built) })
+    val between = quilt.tracksAmong(worked).flatMap { outside(it, built) }
+    val links = linksTo(streets + lanes, between, lanes, buildings, dry)
+
+    // The links are laid after the fields were chosen, so the fields give way to them now.
+    val aroundLinks = Obstacles(emptyList(), emptyList(), links, emptyList())
+    val fields = worked.indices.mapNotNull { index ->
+      val outline = ConvexPolygons.clean(aroundLinks.clip(sown[index], middleOf(sown[index])))
+      if (outline.size < 3 || ConvexPolygons.area(outline) < MIN_AREA) return@mapNotNull null
+
+      val ring = runCatching { Ring(simplified(outline)) }.getOrNull() ?: return@mapNotNull null
+      val furrow = furrowOf(worked[index], roll)
+      AreaFeature(
+        id = nextId(),
+        kind = FeatureKind.FIELD,
+        ring = ring,
+        profile = null,
+        perimeter = StationTable.Builder(ring.vertexCount, periodic = true)
+          .channel(FieldChannels.SETTLEMENT) { settlement.toDouble() }
+          .channel(FieldChannels.BEARING) { furrow }
+          .build()
+      )
+    }
+
+    return Laid(fields, between + links)
   }
 
-  /** The field on one strip of a block, cut back from what it must leave clear. Null where too little is left. */
-  private fun fieldOn(
-    strip: List<Vec2d>,
+  /**
+   * When [plot] is taken, lowest first: the nearest on the chosen sides, and of two as near the better ground.
+   *
+   * Each a little out of its turn as well, so the far edge of the fields is ragged and not an arc.
+   */
+  private fun turnOf(plot: FieldQuilt.Plot, sides: FieldSides, worth: (Vec2d) -> Double, roll: (Long, Long) -> Double): Double {
+    val poor = 1.0 + (1.0 - worth(plot.centre)) * POOR_LAST
+    return sides.farness(plot.centre) * poor * (1.0 + roll(plot.key, RAGGED_SALT) * RAGGED)
+  }
+
+  /** What of [plot] is sown, cut back from what it must leave clear. Null where it is no ground for a field. */
+  private fun sownOn(
+    plot: FieldQuilt.Plot,
     keepOut: Obstacles,
     frame: TownFrame,
+    worth: (Vec2d) -> Double,
     dry: (Vec2d) -> Boolean,
-    settlement: Int,
-    blockKey: Long,
-    roll: (Long, Long) -> Double,
-    nextId: () -> FeatureId
-  ): VectorFeature? {
-    val site = Vec2d(strip.sumOf { it.x } / strip.size, strip.sumOf { it.y } / strip.size)
-    val polygon = ConvexPolygons.clean(keepOut.clip(strip, site))
-    if (polygon.size < 3 || ConvexPolygons.area(polygon) < MIN_AREA) return null
+    roll: (Long, Long) -> Double
+  ): List<Vec2d>? {
+    val whole = plot.outline()
+    // No corner in the water or on a bank, whatever the rest is like: that corner would not be ploughed.
+    if ((whole + plot.centre).any { worth(it) <= 0.0 }) return null
 
-    val ring = runCatching { Ring(simplified(polygon)) }.getOrNull() ?: return null
+    val outline = ConvexPolygons.clean(keepOut.clip(oddlyShaped(whole, plot.key, roll), plot.centre))
+    if (outline.size < 3 || ConvexPolygons.area(outline) < MIN_AREA) return null
+
     // Sown only on land, all of it: a strip half in a lake is not a half field, it is a shoreline. The outline is
     // walked every few metres, because a narrow inlet passes between corners. Slope is the buildable test's,
     // which may refuse a corner; water may not.
-    if (!wholeOnLand(ring, dry)) return null
-    if (ring.vertices.count { frame.buildable(it) } < ring.vertexCount - 1) return null
+    if (!wholeOnLand(outline, dry)) return null
+    if (outline.count { frame.buildable(it) } < outline.size - 1) return null
 
-    return AreaFeature(
-      id = nextId(),
-      kind = FeatureKind.FIELD,
-      ring = ring,
-      profile = null,
-      perimeter = StationTable.Builder(ring.vertexCount, periodic = true)
-        .channel(FieldChannels.SETTLEMENT) { settlement.toDouble() }
-        // By the block and not the strip: the strips of a block were ploughed by one holding, one way.
-        .channel(FieldChannels.BEARING) { furrowOf(strip, blockKey, roll) }
-        .build()
-    )
+    return outline
+  }
+
+  /**
+   * [rectangle], or now and then the same with one corner off.
+   *
+   * Not every field is square to its neighbours: a corner is lost to a pond, a spinney or an old boundary.
+   */
+  private fun oddlyShaped(rectangle: List<Vec2d>, key: Long, roll: (Long, Long) -> Double): List<Vec2d> {
+    if (roll(key, ODD_SALT) >= ODD_SHARE) return rectangle
+
+    val at = (roll(key, CORNER_SALT) * rectangle.size).toInt().coerceAtMost(rectangle.size - 1)
+    val corner = rectangle[at]
+    val onOneSide = corner.lerp(rectangle[(at + 1) % rectangle.size], CORNER_FROM + roll(key, CUT_ONE_SALT) * CORNER_SPAN)
+    val onTheOther = corner.lerp(rectangle[(at + rectangle.size - 1) % rectangle.size], CORNER_FROM + roll(key, CUT_TWO_SALT) * CORNER_SPAN)
+
+    val across = (onTheOther - onOneSide).normalized().perpendicular()
+    val towardsCorner = if (((corner - onOneSide) dot across) > 0.0) across else across * -1.0
+    return ConvexPolygons.clipByHalfPlane(rectangle, onOneSide, towardsCorner)
+  }
+
+  /**
+   * The short ways that tie the tracks to the town: from a lane's end to the nearest track, and from a track's
+   * end to the nearest street or lane.
+   *
+   * Without them a lane stops among the fields beside a track it never meets, and a track stops at the back
+   * of the last gardens. Each is a path somebody walks every day, so it is there.
+   */
+  private fun linksTo(
+    townWays: List<Polyline>,
+    tracks: List<Polyline>,
+    lanes: List<Polyline>,
+    buildings: List<Building>,
+    dry: (Vec2d) -> Boolean
+  ): List<Polyline> {
+    if (tracks.isEmpty()) return emptyList()
+    val out = ArrayList<Polyline>()
+
+    fun link(from: Vec2d, onto: List<Polyline>, most: Double) {
+      val to = onto.map { it.project(from) }.minByOrNull { it.distance } ?: return
+      if (to.distance < MET || to.distance > most) return
+
+      val steps = (to.distance / LINK_STEP).toInt() + 1
+      val clear = (0..steps).all { step ->
+        val at = from.lerp(to.point, step.toDouble() / steps)
+        dry(at) && buildings.none { it.centre.distanceTo(at) < max(it.halfLength, it.halfWidth) + LINK_STEP }
+      }
+      if (clear) out.add(Polyline(listOf(from, to.point)))
+    }
+
+    for (lane in lanes) {
+      link(lane.points.last(), tracks, LANE_REACH)
+    }
+    for (track in tracks) {
+      link(track.points.first(), townWays, TOWN_REACH)
+      link(track.points.last(), townWays, TOWN_REACH)
+    }
+
+    return out
   }
 
   /** The stretches of [track] outside the settlement: inside it the streets are the ways. */
@@ -153,14 +242,37 @@ internal object TownFields {
   }
 
   /**
+   * How little clearing ground under this much canopy needs: 1 with no trees, falling to a floor in closed wood.
+   *
+   * Never nothing. A village in the forest cleared its fields out of it, and the chunk tier fells the trees on
+   * a field (`SettlementCover`). Wood is only the ground taken last.
+   */
+  private fun openness(canopy: Double): Double {
+    return 1.0 - (canopy / CLOSED_WOOD).coerceIn(0.0, 1.0) * WOOD_COST
+  }
+
+  /** How level the ground at [at] is: 1 on the flat, 0 from [STEEPEST] on. */
+  private fun levelness(frame: TownFrame, at: Vec2d): Double {
+    val here = frame.groundAt(at)
+    val east = frame.groundAt(Vec2d(at.x + SLOPE_STEP, at.y))
+    val north = frame.groundAt(Vec2d(at.x, at.y + SLOPE_STEP))
+    val slope = max(abs(east - here), abs(north - here)) / SLOPE_STEP
+    return (1.0 - slope / STEEPEST).coerceIn(0.0, 1.0)
+  }
+
+  private fun middleOf(polygon: List<Vec2d>): Vec2d {
+    return Vec2d(polygon.sumOf { it.x } / polygon.size, polygon.sumOf { it.y } / polygon.size)
+  }
+
+  /**
    * What a field must leave clear: the yards, the village edge and the ways.
    *
-   * A Voronoi cell knows nothing of them, so without this a field ran over the last houses and a trail ploughed
+   * A plot knows nothing of them, so without this a field ran over the last houses and a trail ploughed
    * straight through it. Each obstacle cuts the field by a straight line on the field's own side, which keeps
    * the field convex and so a field rather than a ragged remnant. Points as obstacles rather than shapes,
    * because a cut away from a point is one half-plane clip.
    */
-  private class Obstacles(buildings: List<Building>, built: Ring, ways: List<Polyline>, channels: List<Polyline>) {
+  private class Obstacles(buildings: List<Building>, built: List<Vec2d>, ways: List<Polyline>, channels: List<Polyline>) {
 
     private val points: List<Obstacle> = buildings.flatMap { building ->
       val along = building.bearing * building.halfLength
@@ -172,7 +284,7 @@ internal object TownFields {
         building.centre - along + across,
         building.centre - along - across
       ).map { Obstacle(it, null, YARD) }
-    } + samples(built.vertices + built.vertices.first()).map { Obstacle(it.first, null, EDGE_KEEP) } +
+    } + samples(built + built.take(1)).map { Obstacle(it.first, null, EDGE_KEEP) } +
       ways.flatMap { way -> samples(way.points).map { Obstacle(it.first, it.second, WAY_KEEP) } } +
       channels.flatMap { channel -> samples(channel.points).map { Obstacle(it.first, it.second, BANK_KEEP) } }
 
@@ -259,31 +371,28 @@ internal object TownFields {
     }
   }
 
-  /** Whether every point along [ring], every [SHORE_STEP] metres, and its middle, are dry. */
-  private fun wholeOnLand(ring: Ring, dry: (Vec2d) -> Boolean): Boolean {
-    val corners = ring.vertices
-    for (i in corners.indices) {
-      val from = corners[i]
-      val to = corners[(i + 1) % corners.size]
+  /** Whether every point along [outline], every [SHORE_STEP] metres, and its middle, are dry. */
+  private fun wholeOnLand(outline: List<Vec2d>, dry: (Vec2d) -> Boolean): Boolean {
+    for (i in outline.indices) {
+      val from = outline[i]
+      val to = outline[(i + 1) % outline.size]
       val steps = (from.distanceTo(to) / SHORE_STEP).toInt() + 1
       for (step in 0 until steps) {
-        val t = step.toDouble() / steps
-        if (!dry(Vec2d(from.x + (to.x - from.x) * t, from.y + (to.y - from.y) * t))) return false
+        if (!dry(from.lerp(to, step.toDouble() / steps))) return false
       }
     }
-    val middle = Vec2d(corners.sumOf { it.x } / corners.size, corners.sumOf { it.y } / corners.size)
-    return dry(middle)
+    return dry(middleOf(outline))
   }
 
   /**
-   * Which way a strip is ploughed: along its own length, a little off true.
+   * Which way a plot is ploughed: along its own length, a little off true.
    *
    * Along the length because that is how it was done - the fewer headlands a team has to turn on, the less
    * of the day is spent turning.
    */
-  private fun furrowOf(strip: List<Vec2d>, blockKey: Long, roll: (Long, Long) -> Double): Double {
-    val axis = ConvexPolygons.orientedExtent(strip)?.along ?: Vec2d(1.0, 0.0)
-    val jitter = (roll(blockKey, FURROW_SALT) - 0.5) * 2.0 * FURROW_JITTER
+  private fun furrowOf(plot: FieldQuilt.Plot, roll: (Long, Long) -> Double): Double {
+    val axis = ConvexPolygons.orientedExtent(plot.outline())?.along ?: Vec2d(1.0, 0.0)
+    val jitter = (roll(plot.key, FURROW_SALT) - 0.5) * 2.0 * FURROW_JITTER
     return atan2(axis.y, axis.x) + jitter
   }
 
@@ -295,14 +404,14 @@ internal object TownFields {
   }
 
   /**
-   * How many blocks of fields a settlement of this many buildings works.
+   * How many square metres of field a settlement of this many buildings works.
    *
    * From the buildings rather than from the area, so a settlement's fields grow with the mouths it has to
    * feed. Floored so the smallest hamlet still has ground to work, and capped because past a point a town
    * buys its bread rather than growing it.
    */
-  fun countFor(buildings: Int): Int {
-    return (buildings / BUILDINGS_PER_BLOCK).coerceIn(MIN_BLOCKS, MAX_BLOCKS)
+  fun areaFor(buildings: Int): Double {
+    return (buildings * AREA_PER_BUILDING).coerceIn(LEAST_AREA, MOST_AREA)
   }
 
   /** How far the worked ground reaches, as a multiple of the built radius. */
@@ -314,11 +423,35 @@ internal object TownFields {
   private const val SHORE_STEP = 10.0
 
   private const val REACH_FACTOR = 2.6
-  private const val MIN_REACH = 260.0
+  private const val MIN_REACH = 320.0
 
-  private const val BUILDINGS_PER_BLOCK = 3
-  private const val MIN_BLOCKS = 4
-  private const val MAX_BLOCKS = 110
+  private const val AREA_PER_BUILDING = 2_400.0
+  private const val LEAST_AREA = 30_000.0
+  private const val MOST_AREA = 800_000.0
+
+  /** The slope nobody ploughs, as rise over run, and the run it is measured over in metres. */
+  private const val STEEPEST = 0.35
+  private const val SLOPE_STEP = 30.0
+
+  /** Canopy cover that is wood all through, and how much of its worth such ground loses. */
+  private const val CLOSED_WOOD = 0.6
+  private const val WOOD_COST = 0.8
+
+  /** How much later the poorest ground is taken than the best at the same distance, as a share. */
+  private const val POOR_LAST = 1.2
+
+  /** Share of fields with a corner off, and where along its two sides the cut may fall. */
+  private const val ODD_SHARE = 0.14
+  private const val CORNER_FROM = 0.3
+  private const val CORNER_SPAN = 0.4
+
+  /** How far a lane's end may be from a track, and a track's end from the town's ways, to be joined. Metres. */
+  private const val LANE_REACH = 140.0
+  private const val TOWN_REACH = 70.0
+
+  /** Metres under which two ways already meet. */
+  private const val MET = 2.0
+  private const val LINK_STEP = 6.0
 
   /** Metres from a house's corners that stay yard and garden. */
   private const val YARD = 17.0
@@ -339,15 +472,17 @@ internal object TownFields {
   /** How far a furrow may run off its field's own axis, in radians. About six degrees. */
   private const val FURROW_JITTER = 0.11
 
-  /**
-   * How much of the ground is actually worked, beside the town and at the far edge of its reach.
-   *
-   * The fall-off is the point: a settlement works what is close to it hardest, and the last fields out are
-   * islands in whatever the country was doing anyway.
-   */
-  private const val NEAR_KEEP = 0.95
-  private const val FAR_KEEP = 0.4
+  /** Share of plots left unsown among the sown ones. */
+  private const val FALLOW_SHARE = 0.1
+
+  /** How far out of its turn a plot may be taken, as a share of its distance. */
+  private const val RAGGED = 0.45
 
   private const val FURROW_SALT = 0x71L
   private const val FALLOW_SALT = 0x72L
+  private const val RAGGED_SALT = 0x7BL
+  private const val ODD_SALT = 0x7CL
+  private const val CORNER_SALT = 0x7DL
+  private const val CUT_ONE_SALT = 0x7EL
+  private const val CUT_TWO_SALT = 0x7FL
 }

@@ -28,7 +28,12 @@ class TownFieldsTest {
     return townRoll(GenRng.hashString("fields-$seed"), 0)
   }
 
-  private fun frame(radius: Double, seed: Long, buildable: (Vec2d) -> Boolean = { true }): TownFrame {
+  private fun frame(
+    radius: Double,
+    seed: Long,
+    buildable: (Vec2d) -> Boolean = { true },
+    groundAt: (Vec2d) -> Double = { 100.0 }
+  ): TownFrame {
     return TownFrame(
       centre = centre,
       builtRadius = radius,
@@ -40,7 +45,7 @@ class TownFieldsTest {
         seed = seed,
         params = params.streets
       ),
-      groundAt = { 100.0 },
+      groundAt = groundAt,
       buildable = buildable,
       approaches = emptyList()
     )
@@ -48,27 +53,31 @@ class TownFieldsTest {
 
   private fun fields(
     radius: Double = 180.0,
-    wanted: Int = 12,
+    wanted: Double = 90_000.0,
     seed: Long = 1L,
     buildings: List<Building> = emptyList(),
-    ways: List<Polyline> = emptyList(),
+    roads: List<Polyline> = emptyList(),
     buildable: (Vec2d) -> Boolean = { true },
+    groundAt: (Vec2d) -> Double = { 100.0 },
+    canopy: (Vec2d) -> Double = { 0.0 },
     dry: (Vec2d) -> Boolean = { true }
   ): List<AreaFeature> {
-    return laid(radius, wanted, seed, buildings, ways, buildable, dry).fields.filterIsInstance<AreaFeature>()
+    return laid(radius, wanted, seed, buildings, roads, buildable, groundAt, canopy, dry).fields.filterIsInstance<AreaFeature>()
   }
 
   private fun laid(
     radius: Double = 180.0,
-    wanted: Int = 12,
+    wanted: Double = 90_000.0,
     seed: Long = 1L,
     buildings: List<Building> = emptyList(),
-    ways: List<Polyline> = emptyList(),
+    roads: List<Polyline> = emptyList(),
     buildable: (Vec2d) -> Boolean = { true },
+    groundAt: (Vec2d) -> Double = { 100.0 },
+    canopy: (Vec2d) -> Double = { 0.0 },
     dry: (Vec2d) -> Boolean = { true }
   ): TownFields.Laid {
     var next = 0L
-    val f = frame(radius, seed, buildable)
+    val f = frame(radius, seed, buildable, groundAt)
     return TownFields.of(
       frame = f,
       built = f.boundary,
@@ -76,8 +85,11 @@ class TownFieldsTest {
       wanted = wanted,
       channels = emptyList(),
       buildings = buildings,
-      ways = ways,
+      streets = emptyList(),
+      lanes = emptyList(),
+      roads = roads,
       dry = dry,
+      canopy = canopy,
       settlement = 3,
       roll = roll(seed),
       nextId = { FeatureId(++next) }
@@ -99,11 +111,9 @@ class TownFieldsTest {
   fun `a coastal settlement sows nothing that reaches the sea, not even one corner or an edge`() {
     // The sea starts 120 m east of the centre, well inside the reach, so fields on that side would cross it.
     val coast = centre.x + 120.0
-    val land = fields { it.x < coast }
-    val everywhere = fields()
+    val land = fields(dry = { it.x < coast })
 
     assertTrue(land.isNotEmpty(), "the landward side still has fields")
-    assertTrue(land.size < everywhere.size, "the seaward fields are gone: ${land.size} of ${everywhere.size}")
     for (field in land) {
       assertTrue(field.ring.vertices.all { it.x < coast }, "field ${field.id} has a corner in the sea")
     }
@@ -124,7 +134,7 @@ class TownFieldsTest {
   fun `the fields are not all ploughed one way`() {
     val bearings = fields().map { it.attribute(FieldChannels.BEARING) }
     assertTrue(bearings.size >= 4)
-    // A block's strips share a bearing, but one bearing for every block is a texture, not a patchwork.
+    // One bearing for every field is a texture, not a patchwork.
     val northSouth = bearings.count { abs(Math.sin(it)) > 0.7 }
     assertTrue(northSouth in 1 until bearings.size, "$northSouth of ${bearings.size} fields run north-south")
   }
@@ -139,8 +149,38 @@ class TownFieldsTest {
         abs(corners[i].x - next.x) < 1e-6 || abs(corners[i].y - next.y) < 1e-6
       }
     }
-    // The rest were cut back from the settlement's edge, which is no grid line.
+    // The rest were cut back from the settlement's edge, or lost a corner.
     assertTrue(square >= fields.size / 2, "only $square of ${fields.size} fields are rectangles on the grid")
+  }
+
+  @Test
+  fun `no two fields in three are the same size`() {
+    val fields = fields()
+    val sizes = fields.map { Math.round(ConvexPolygons.area(it.ring.vertices) / 100.0) }.toSet()
+    assertTrue(sizes.size * 3 >= fields.size * 2, "${fields.size} fields come in only ${sizes.size} sizes")
+  }
+
+  @Test
+  fun `the fields lie to a side of the town, not all round it`() {
+    val fields = fields()
+    val middle = Vec2d(fields.sumOf { it.ring.centroid.x } / fields.size, fields.sumOf { it.ring.centroid.y } / fields.size)
+    assertTrue(middle.distanceTo(centre) > 90.0, "the fields are centred ${middle.distanceTo(centre)} m from the town")
+  }
+
+  @Test
+  fun `the fields are on the level side`() {
+    // A hillside east of the centre, level ground west of it.
+    val fields = fields(groundAt = { 100.0 + maxOf(0.0, it.x - centre.x) * 0.3 })
+    val west = fields.count { it.ring.centroid.x < centre.x }
+    assertTrue(west * 5 >= fields.size * 4, "only $west of ${fields.size} fields are on the level side")
+  }
+
+  @Test
+  fun `the wood is ploughed last`() {
+    // Closed wood north of the centre, open ground south of it.
+    val fields = fields(canopy = { if (it.y > centre.y) 0.6 else 0.0 })
+    val open = fields.count { it.ring.centroid.y < centre.y }
+    assertTrue(open * 5 >= fields.size * 4, "only $open of ${fields.size} fields are on the open side")
   }
 
   @Test
@@ -169,7 +209,7 @@ class TownFieldsTest {
   fun `a road runs between fields, never across one`() {
     // A trail straight through the middle of the worked ground, the way one leaves a village.
     val road = Polyline(listOf(Vec2d(centre.x + 30.0, centre.y - 1_000.0), Vec2d(centre.x + 30.0, centre.y + 1_000.0)))
-    val fields = fields(ways = listOf(road))
+    val fields = fields(roads = listOf(road))
 
     assertTrue(fields.size >= 4, "the road leaves room for fields, got ${fields.size}")
     for (field in fields) {

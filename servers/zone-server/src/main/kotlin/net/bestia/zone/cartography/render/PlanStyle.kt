@@ -6,6 +6,7 @@ import net.bestia.worldgen.civ.BridgeChannels
 import java.awt.geom.Line2D
 import net.bestia.worldgen.civ.DistrictChannels
 import net.bestia.worldgen.civ.DistrictKind
+import net.bestia.worldgen.civ.RoadClass
 import net.bestia.worldgen.render.Viewport
 import net.bestia.worldgen.vector.AreaFeature
 import net.bestia.worldgen.vector.FeatureKind
@@ -65,6 +66,7 @@ class PlanStyle(
       country.water(g, view, inputs)
       roads(g, view, features)
       streets(g, view, features)
+      fieldTracks(g, view, features)
       bridges(g, view, features)
       buildings(g, view, features)
       walls(g, view, features)
@@ -149,10 +151,32 @@ class PlanStyle(
       if (feature.kind != FeatureKind.STREET || feature !is PolylineFeature) continue
       if (!MapVisibility.draws(feature.kind, view.metresPerPixel)) continue
 
+      // A street that carries a road class was never paved: a track between fields. Drawn later, as a line.
+      if (RoadClass.of(feature) != null) continue
+
       val metres = halfWidthMetres(feature) * 2.0
       val pixels = (metres / view.metresPerPixel).coerceAtLeast(MIN_STREET_PIXELS)
 
       g.stroke = BasicStroke(pixels.toFloat(), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)
+      g.draw(polylinePath(view, feature))
+    }
+  }
+
+  /**
+   * The tracks between the fields, as the dashed line a walking map draws a field track with.
+   *
+   * Not as a pale band like a street. A track is a line across open ground, and a band there reads as one more
+   * narrow field.
+   */
+  private fun fieldTracks(g: Graphics2D, view: Viewport, features: List<VectorFeature>) {
+    g.color = WaterInk.rgba(palette.fieldTrack, 1.0)
+    g.stroke = BasicStroke(TRACK_PIXELS, BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND, 1.0f, TRACK_DASH, 0.0f)
+
+    for (feature in features) {
+      if (feature.kind != FeatureKind.STREET || feature !is PolylineFeature) continue
+      if (RoadClass.of(feature) == null) continue
+      if (!MapVisibility.draws(feature.kind, view.metresPerPixel)) continue
+
       g.draw(polylinePath(view, feature))
     }
   }
@@ -281,7 +305,7 @@ class PlanStyle(
   companion object {
 
     /** Bumped whenever any pass changes what it draws. Part of the tile cache key; see [AtlasStyle.VERSION]. */
-    const val VERSION = 12
+    const val VERSION = 13
 
     /**
      * Coarsest zoom the plan style is used at. Above this the atlas draws instead.
@@ -310,6 +334,9 @@ class PlanStyle(
     private const val WALL_ALPHA = 0.95
 
     private const val MIN_STREET_PIXELS = 1.4
+
+    private const val TRACK_PIXELS = 1.6f
+    private val TRACK_DASH = floatArrayOf(6.0f, 4.0f)
     private const val MIN_WALL_PIXELS = 1.8
   }
 }

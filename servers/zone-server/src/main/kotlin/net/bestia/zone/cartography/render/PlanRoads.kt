@@ -29,7 +29,8 @@ internal object PlanRoads {
   fun pieces(view: Viewport, features: List<VectorFeature>): List<Piece> {
     val streets = features
       .filterIsInstance<PolylineFeature>()
-      .filter { it.kind == FeatureKind.STREET }
+      // A track between fields is a street with a road class. A road passes it by, it does not end at it.
+      .filter { it.kind == FeatureKind.STREET && RoadClass.of(it) == null }
       .flatMap { street -> street.centerline.points.zipWithNext { a, b -> Lying(a.x, a.y, b.x, b.y, halfWidthOf(street)) } }
 
     val reach = TAPER + STEP

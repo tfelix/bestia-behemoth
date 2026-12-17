@@ -1,5 +1,6 @@
 package net.bestia.worldgen.voxel
 
+import net.bestia.worldgen.vector.AreaFeature
 import net.bestia.worldgen.vector.FeatureKind
 import net.bestia.worldgen.vector.PointFeature
 import net.bestia.worldgen.vector.PolylineFeature
@@ -7,15 +8,19 @@ import net.bestia.worldgen.vector.VectorFeature
 import kotlin.math.sqrt
 
 /**
- * What civilisation leaves growing: no tree in a yard, and a thinner wood inside a town than outside it.
+ * What civilisation leaves growing: no tree in a yard or a field, and a thinner wood inside a town than
+ * outside it.
  *
- * Two rules, and they are one function because a veto is a thinning of zero.
+ * Three rules, and they are one function because a veto is a thinning of zero.
  *
  * **A yard.** A tree does not grow in the gap between two houses, against a back wall or on the verge in
  * front of a door. None of that ground is described by any feature - nothing is built on it - so it can only
  * be found by asking how close the nearest building is. This is the rule that answers the complaint; the
  * refusals already in `ChunkMaterializer.trunkSite` cover the carriageway and the roof and nothing between
  * them.
+ *
+ * **A field.** A village in the forest cleared its fields out of it. `TownFields` sows wooded ground last, but
+ * it does sow it, and a field with the wood still standing on it is not one.
  *
  * **A town.** Even the open ground inside a settlement is not countryside: it is grazed, gathered from,
  * walked over and built on next year. [townRetention] thins it rather than clearing it, so a market square
@@ -46,16 +51,23 @@ class SettlementCover(
     .filterIsInstance<PointFeature>()
     .toList()
 
+  private val fields: List<AreaFeature> = features
+    .asSequence()
+    .filter { it.kind == FeatureKind.FIELD }
+    .filterIsInstance<AreaFeature>()
+    .toList()
+
   /**
    * True when this chunk has no settlement near it at all, so the caller can skip the whole question.
    *
    * Almost all of the world. Worth a branch because the alternative is a call per lattice cell over ocean,
    * ice and forest that could never have had a town in it.
    */
-  val isEmpty: Boolean get() = towns.isEmpty() && !structures.hasBuildings
+  val isEmpty: Boolean get() = towns.isEmpty() && fields.isEmpty() && !structures.hasBuildings
 
   override fun retentionAt(worldX: Double, worldY: Double): Double {
     if (structures.nearBuilding(worldX, worldY, buildingYard)) return 0.0
+    if (fields.any { it.bbox.contains(worldX, worldY) && it.contains(worldX, worldY) }) return 0.0
 
     var kept = 1.0
     for (town in towns) {
