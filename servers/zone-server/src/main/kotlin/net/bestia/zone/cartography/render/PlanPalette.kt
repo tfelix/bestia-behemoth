@@ -29,6 +29,9 @@ class PlanPalette(
   /** Street surface. Drawn as a wide pale stroke, which is what makes a street read as a gap. */
   val street: Int,
 
+  /** The dashed line of a track between fields. */
+  val fieldTrack: Int,
+
   /** Building outline, and the darkest tone on the plan. */
   val outline: Int,
 
@@ -83,6 +86,7 @@ class PlanPalette(
       water = Colors.rgb(150, 174, 186),
       waterEdge = Colors.rgb(112, 140, 158),
       street = Colors.rgb(238, 238, 230),
+      fieldTrack = Colors.rgb(120, 96, 62),
       outline = Colors.rgb(54, 58, 70),
       wall = Colors.rgb(44, 46, 54),
       green = Colors.rgb(126, 148, 112),

@@ -49,7 +49,11 @@ import net.bestia.worldgen.vector.RadialProfiles
 import net.bestia.worldgen.vector.StationTable
 import net.bestia.worldgen.vector.Vec2d
 import net.bestia.worldgen.vector.VectorFeature
+import net.bestia.worldgen.bio.BiomeStage
 import net.bestia.worldgen.voxel.BlockType
+import net.bestia.worldgen.voxel.SurfaceSampler
+import net.bestia.worldgen.voxel.VegetationParams
+import net.bestia.worldgen.voxel.VegetationScatter
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -314,7 +318,9 @@ data class TownParams(
  */
 class TownStage(
   override val resolution: Resolution = Resolution.KILOMETRE,
-  private val params: TownParams = TownParams()
+  private val params: TownParams = TownParams(),
+  /** For where the wood stands, which no field is ploughed in. The numbers `VegetationStage` plants it from. */
+  private val vegetation: VegetationParams = VegetationParams()
 ) : Stage {
 
   override val id = ID
@@ -344,9 +350,13 @@ class TownStage(
   // 17: a wall closes across the seam of its circuit, and the towers there stand apart.
   // 18: no building stands across a town wall or in the citadel's keep - see `WorldGround.WallLine` and `keepOf`.
   // 19: a building is a prefab turned to the nearest world axis and set on whole metres - see `BuildingPrefabs`.
-  override val version = 35
+  // 36: fields are plots of every size on the one or two best sides of the town, clear of the wood, with
+  // tracks tied to its lanes - see `FieldQuilt` and `FieldSides`.
+  override val version = 36
 
-  override val paramsVersion get() = GenRng.hash(params.digest().value, Culture.catalogueDigest(), SettlementTier.catalogueDigest())
+  override val paramsVersion get() = GenRng.hash(
+    params.digest().value, Culture.catalogueDigest(), SettlementTier.catalogueDigest(), vegetation.digest().value
+  )
   /**
    * The glacial, alluvium and pond stages are here because a building stands on what they made.
    *
@@ -357,7 +367,7 @@ class TownStage(
    */
   override val dependencies = listOf(
     ClimateStage.ID, ErosionStage.ID, GlacialStage.ID, HydrologyStage.ID, AlluviumStage.ID, PondStage.ID,
-    SettlementStage.ID, HistoryStage.ID
+    BiomeStage.ID, SettlementStage.ID, HistoryStage.ID
   )
   override val scale = StageScale.WORLD
 
@@ -375,7 +385,7 @@ class TownStage(
     val towns = TownReader.read(ctx, region)
     if (towns.isEmpty()) return StageResult.EMPTY
 
-    val world = WorldGround(ctx, region, params)
+    val world = WorldGround(ctx, region, params, vegetation)
     val streamBase = GenRng.hash(ctx.seed, id.hash, version.toLong())
 
     /*
@@ -731,18 +741,21 @@ class TownStage(
         frame = frame,
         built = frame.boundary,
         reach = fieldReach,
-        wanted = TownFields.countFor(placed.size),
+        wanted = TownFields.areaFor(placed.size),
         channels = world.channelsNear(town.position, fieldReach),
         buildings = placed,
-        ways = graph.chains().map { it.first } + lanes + world.roadsNear(town.position, fieldReach),
+        streets = graph.chains().map { it.first },
+        lanes = lanes,
+        roads = world.roadsNear(town.position, fieldReach),
         dry = { world.dry(it) },
+        canopy = { world.canopyAt(it) },
         settlement = town.index,
         roll = roll,
         nextId = nextId
       )
     out.addAll(laid.fields)
     for (track in laid.tracks) {
-      out.addAll(streetFeatures(nextId, track, LANE_RANK, frame, world))
+      out.addAll(streetFeatures(nextId, track, LANE_RANK, frame, world, fieldTrack = true))
     }
 
     if (town.wallYear != 0) {
@@ -1018,7 +1031,9 @@ class TownStage(
     chain: Polyline,
     rank: Int,
     frame: TownFrame,
-    world: WorldGround
+    world: WorldGround,
+    /** A track between fields rather than a street: trodden earth, a cart wide. */
+    fieldTrack: Boolean = false
   ): List<VectorFeature> {
     if (chain.length < params.streetSpacing * 2.0) return emptyList()
 
@@ -1033,7 +1048,12 @@ class TownStage(
     fun flush() {
       if (run.size >= 2) {
         val line = runCatching { Polyline(run.toList()) }.getOrNull()
-        if (line != null) streetFeature(nextId(), line, rank, frame)?.let { out.add(it) }
+        val feature = when {
+          line == null -> null
+          fieldTrack -> pavedFeature(nextId(), line, FIELD_TRACK_HALF_WIDTH, frame, RoadClass.TRAIL)
+          else -> streetFeature(nextId(), line, rank, frame)
+        }
+        feature?.let { out.add(it) }
       }
       run = ArrayList()
     }
@@ -1063,7 +1083,14 @@ class TownStage(
     return pavedFeature(featureId, place.line(), place.radius, frame)
   }
 
-  private fun pavedFeature(featureId: FeatureId, chain: Polyline, half: Double, frame: TownFrame): PolylineFeature? {
+  private fun pavedFeature(
+    featureId: FeatureId,
+    chain: Polyline,
+    half: Double,
+    frame: TownFrame,
+    /** Set for a field track, which is a street that was never paved. Null for a street proper. */
+    unpavedAs: RoadClass? = null
+  ): PolylineFeature? {
 
     return runCatching {
       LinearFeatures.road(
@@ -1076,7 +1103,8 @@ class TownStage(
         // A narrow shoulder, not the road's threefold default: a street's kerb is a kerb, and a six-metre
         // embankment either side would bulldoze the plots the street exists to serve.
         shoulder = { half * 0.5 },
-        endTaper = half
+        endTaper = half,
+        roadClass = unpavedAs?.ordinal
       )
     }.getOrNull()
   }
@@ -1765,6 +1793,9 @@ class TownStage(
     /** The narrowest street there is: a lane out of town carries a cart to a field. */
     private const val LANE_RANK = 3
 
+    /** Half the width of a track between fields, in metres. */
+    private const val FIELD_TRACK_HALF_WIDTH = 1.5
+
     /** A bridge is a secondary street: more than a lane, because a whole bank crosses by it. */
     private const val BRIDGE_RANK = 1
 
@@ -1920,8 +1951,12 @@ internal object TownReader {
 internal class WorldGround(
   private val ctx: GenContext,
   private val region: CellRegion,
-  private val params: TownParams
+  private val params: TownParams,
+  vegetation: VegetationParams
 ) {
+
+  /** The same canopy the chunk tier plants trees from, so a field's edge and the wood's agree. */
+  private val canopy = VegetationScatter(ctx.config, SurfaceSampler.of(ctx.layers, ctx.config), ctx.config.seed, vegetation)
 
   private val elevation: FloatLayer = ctx.layers.float(LayerId.ELEVATION)
   private val waterLevel: FloatLayer = ctx.layers.float(LayerId.WATER_LEVEL)
@@ -2025,6 +2060,11 @@ internal class WorldGround(
    */
   fun dry(at: Vec2d): Boolean {
     return shoreline.isDry(at.x, at.y)
+  }
+
+  /** How much of the ground at [at] is under trees, from none at 0 to closed wood at 1. */
+  fun canopyAt(at: Vec2d): Double {
+    return canopy.coverAt(at.x, at.y)
   }
 
   /** Whether anything may stand here: dry, gentle enough, inside the world, and clear of the channel. */
@@ -2260,6 +2300,5 @@ internal class WorldGround(
 
     /** Dot product above which two approach directions count as the same one. */
     const val APPROACH_DISTINCT = 0.94
-
   }
 }
