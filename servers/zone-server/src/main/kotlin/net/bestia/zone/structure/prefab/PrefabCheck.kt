@@ -1,6 +1,7 @@
 package net.bestia.zone.structure.prefab
 
 import net.bestia.worldgen.civ.BuildingFunction
+import net.bestia.worldgen.civ.BuildingPrefab
 import net.bestia.worldgen.derived.Edges
 import net.bestia.worldgen.voxel.Occupancy
 import net.bestia.zone.geometry.Vec3L
@@ -106,7 +107,8 @@ class PrefabCheck(private val catalogue: StructurePieceCatalogue) {
     val problems = ArrayList<String>()
 
     val reachedShut = flood(prefab.width, prefab.depth, edges, shut = doorstep to door)
-    val leak = reachedShut.firstOrNull { (x, y) -> x in 0 until prefab.width && y in 0 until prefab.depth }
+    // The corner an L leaves free is outside: only a cell under the roof can leak.
+    val leak = reachedShut.firstOrNull { (x, y) -> prefab.covers(x.toInt(), y.toInt()) }
     if (leak != null) problems += "the ground floor is open to the outside at $leak, not only through its door"
 
     val doorBlocked = (0 until STOREY_CELLS).any { z ->
@@ -121,7 +123,7 @@ class PrefabCheck(private val catalogue: StructurePieceCatalogue) {
     val prefab = layout.prefab
 
     return layout.anchors.mapNotNull { anchor ->
-      val inside = anchor.x in 0 until prefab.width && anchor.y in 0 until prefab.depth
+      val inside = prefab.covers(anchor.x, anchor.y)
       val onAFloor = anchor.z % STOREY_CELLS == 0 && anchor.z / STOREY_CELLS in 0 until prefab.storeys
       if (inside && onAFloor) null else "${anchor.kind} at (${anchor.x}, ${anchor.y}, ${anchor.z}) is not on a floor inside"
     }
@@ -136,7 +138,7 @@ class PrefabCheck(private val catalogue: StructurePieceCatalogue) {
     val furnishings = layout.anchors.filter { it.kind.isFurnishing }
     val problems = ArrayList<String>()
 
-    furnishings.filterNot { it.x in 1 until prefab.width - 1 && it.y in 1 until prefab.depth - 1 && it.facing in 0..3 }
+    furnishings.filterNot { clearOfWalls(prefab, it.x, it.y) && it.facing in 0..3 }
       .forEach { problems += "${it.kind} at (${it.x}, ${it.y}) stands against a wall or faces nowhere" }
 
     if (BuildingFunction.TEMPLE in prefab.functions) {
@@ -147,6 +149,11 @@ class PrefabCheck(private val catalogue: StructurePieceCatalogue) {
     }
 
     return problems
+  }
+
+  /** Whether the cell and the four beside it are all indoors, so nothing there stands in a wall's cell. */
+  private fun clearOfWalls(prefab: BuildingPrefab, x: Int, y: Int): Boolean {
+    return prefab.covers(x, y) && STEPS.all { (dx, dy) -> prefab.covers(x + dx.toInt(), y + dy.toInt()) }
   }
 
   private fun flood(

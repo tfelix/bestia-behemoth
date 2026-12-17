@@ -714,18 +714,15 @@ namespace BestiaBehemothClient.Game.World
       var undrawn = new HashSet<long>(structures.Unseen);
       foreach (var placement in structures.Prefabs)
       {
-        var roof = PrefabCatalogue.Shared.TryGet(placement.PrefabId, out var prefab)
-          ? PrefabCatalogue.RoofOf(prefab, placement.OriginX, placement.OriginY, placement.FloorZ, placement.Turns)
-          : null;
-        if (roof is { } pitched)
-        {
-          roofs.Add(pitched);
-        }
+        var pitched = PrefabCatalogue.Shared.TryGet(placement.PrefabId, out var prefab)
+          ? PrefabCatalogue.RoofsOf(prefab, placement.OriginX, placement.OriginY, placement.FloorZ, placement.Turns)
+          : new List<PitchedRoof.Spec>();
+        roofs.AddRange(pitched);
 
         foreach (var piece in PrefabPiecesOf(placement))
         {
           pieces[piece.EntityId] = piece;
-          if (roof != null && piece.Kind == StructurePieces.Roof)
+          if (pitched.Count > 0 && piece.Kind == StructurePieces.Roof)
           {
             undrawn.Add(piece.EntityId);
           }

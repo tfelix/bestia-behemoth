@@ -180,7 +180,8 @@ class WorldParamsTest {
     // Moved with `ChunkMaterializer.VERSION` 42, when fields were cut to every size and cleared of trees.
     // Moved with `ChunkMaterializer.VERSION` 43, when a town got half as much field and none that stands alone.
     // Moved with `ChunkMaterializer.VERSION` 44, when slivers, strays and small fields went and tracks joined up.
-    assertEquals(1_987_142_069_884_385_429L, WorldParams.DEFAULT.chunkTierVersion, "re-pin: the chunk tier moved")
+    // Moved with `ChunkMaterializer.VERSION` 45, when a lot could take a house with an L or a T for a plan.
+    assertEquals(5_604_389_915_690_466_581L, WorldParams.DEFAULT.chunkTierVersion, "re-pin: the chunk tier moved")
   }
 
   private fun config() = StandardWorld.demoConfig().copy(widthCells = 64, heightCells = 64)

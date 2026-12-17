@@ -1,0 +1,50 @@
+# l workshop: 12 m along the street, 14 m back from it, 1 storey(s). The door is the gap at x = 2.
+# Its plan is not a rectangle: it stands on its wings, and the rest of the box is its yard.
+id: 22
+name: l_workshop
+functions: [CRAFT]
+width: 12
+depth: 14
+storeys: 1
+door-x: 2
+roof: GABLE
+
+wings:
+  - { x: 0, y: 0, width: 6, depth: 14 }
+  - { x: 6, y: 8, width: 6, depth: 6 }
+
+pieces:
+  # Ground floor walls, standing on the building's slab, round the outline of the wings.
+  - { kind: WALL, x: 0, y: 0, z: 0, turns: 1 }
+  - { kind: WALL, x: 1, y: 13, z: 0, turns: 3 }
+  - { kind: DOORWAY, x: 2, y: 0, z: 0, turns: 1 }
+  - { kind: WALL, x: 3, y: 13, z: 0, turns: 3 }
+  - { kind: WALL, x: 4, y: 0, z: 0, turns: 1 }
+  - { kind: WALL, x: 5, y: 13, z: 0, turns: 3 }
+  - { kind: WALL, x: 0, y: 1, z: 0, turns: 2 }
+  - { kind: WALL, x: 5, y: 0, z: 0, turns: 0 }
+  - { kind: WALL, x: 0, y: 3, z: 0, turns: 2 }
+  - { kind: WALL, x: 5, y: 2, z: 0, turns: 0 }
+  - { kind: WALL, x: 0, y: 5, z: 0, turns: 2 }
+  - { kind: WALL, x: 5, y: 4, z: 0, turns: 0 }
+  - { kind: WALL, x: 0, y: 7, z: 0, turns: 2 }
+  - { kind: WALL, x: 5, y: 6, z: 0, turns: 0 }
+  - { kind: WALL, x: 0, y: 9, z: 0, turns: 2 }
+  - { kind: WALL, x: 0, y: 11, z: 0, turns: 2 }
+  - { kind: WALL, x: 0, y: 13, z: 0, turns: 2 }
+  - { kind: WALL, x: 6, y: 8, z: 0, turns: 1 }
+  - { kind: WALL, x: 7, y: 13, z: 0, turns: 3 }
+  - { kind: WALL, x: 8, y: 8, z: 0, turns: 1 }
+  - { kind: WALL, x: 9, y: 13, z: 0, turns: 3 }
+  - { kind: WALL, x: 10, y: 8, z: 0, turns: 1 }
+  - { kind: WALL, x: 11, y: 13, z: 0, turns: 3 }
+  - { kind: WALL, x: 11, y: 8, z: 0, turns: 0 }
+  - { kind: WALL, x: 11, y: 10, z: 0, turns: 0 }
+  - { kind: WALL, x: 11, y: 12, z: 0, turns: 0 }
+  # The roof, drawn pitched by the client and flat as far as walking goes.
+  - { kind: ROOF, x: 0, y: 0, z: 3, repeat-x: 3, repeat-y: 7 }
+  - { kind: ROOF, x: 6, y: 8, z: 3, repeat-x: 3, repeat-y: 3 }
+
+anchors:
+  - { kind: WORK, x: 8, y: 10 }
+  - { kind: BED, x: 2, y: 11 }
