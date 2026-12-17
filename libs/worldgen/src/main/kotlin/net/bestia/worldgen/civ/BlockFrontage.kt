@@ -68,10 +68,13 @@ internal object BlockFrontage {
       var plot = 0L
       while (at < length) {
         val key = (salt * 31 + edge) * 1024 + plot++
-        val halfFrontage = if (grand) {
-          GRAND_FRONTAGE * 0.5 * room
-        } else {
-          (frontageOf(grain, roll(key, FRONTAGE_SALT)) * 0.5).coerceAtLeast(minHalfFrontage) * room
+        val single = (frontageOf(grain, roll(key, FRONTAGE_SALT)) * 0.5).coerceAtLeast(minHalfFrontage) * room
+        // Two plots in one hand, here and there: room for a house larger than its neighbours.
+        val joined = roll(key, JOINED_SALT) < JOINED_SHARE
+        val halfFrontage = when {
+          grand -> GRAND_FRONTAGE * 0.5 * room
+          joined -> single * 2.0 + gapOf(grain) * 0.5
+          else -> single
         }
         // On the square everything stands on one line: a market place is walled by its fronts.
         val back = if (grand) 0.0 else setBack(grain, roll(key, BACK_SALT), roll(key, BACK_DEPTH_SALT))
@@ -221,4 +224,8 @@ internal object BlockFrontage {
   private const val EMPTY_SALT = 0x75L
   private const val BACK_SALT = 0x76L
   private const val BACK_DEPTH_SALT = 0x77L
+  private const val JOINED_SALT = 0x78L
+
+  /** Share of plots that are two joined. */
+  private const val JOINED_SHARE = 0.12
 }

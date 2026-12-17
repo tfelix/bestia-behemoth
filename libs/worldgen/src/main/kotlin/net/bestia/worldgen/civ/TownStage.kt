@@ -355,7 +355,8 @@ class TownStage(
   // 37: half as much field, in larger plots, and none that stands alone.
   // 38: no sliver and no stray is sown, no field is cut small, and a track runs on to the next track.
   // 39: a broad lot may take a house with an L or a T for a plan - see `BuildingPrefab.wings`.
-  override val version = 39
+  // 40: the market hall, temples, halls and inns each take a plot that holds them; houses come in every size.
+  override val version = 40
 
   override val paramsVersion get() = GenRng.hash(
     params.digest().value, Culture.catalogueDigest(), SettlementTier.catalogueDigest(), vegetation.digest().value
@@ -652,9 +653,7 @@ class TownStage(
     // what it keeps is the centre - which is the part anybody stands in.
     val wanted = min(lots.size, max(1, (town.population / params.peoplePerBuilding).toInt()))
     val limit = min(wanted, params.maxBuildingsPerSettlement)
-    // The limit is handed to the zoning, not applied after it: the trade quotas are shares of the buildings the
-    // town will have, and computing them from the plot count instead left a city with eighty houses in it.
-    val functions = zoning.assign(lots, limit)
+    val byValue = lots.indices.sortedWith(compareByDescending<Int> { zoning.valueOf(lots[it]) }.thenBy { it })
 
     val places = if (quarterStreets == null) emptyList() else TownPlaces.of(graph, frame, roll)
 
@@ -668,8 +667,23 @@ class TownStage(
     // town by however many bad sites its best lots happened to contain.
     val placed = ArrayList<Building>(limit)
     val outbuildings = ArrayList<Building>()
-    for (index in lots.indices.sortedWith(compareByDescending<Int> { zoning.valueOf(lots[it]) }.thenBy { it })) {
+
+    val landmarks = TownLandmarks.of(
+      lots = lots,
+      order = byValue,
+      wanted = zoning.landmarks().take(limit),
+      build = { lot, function, index -> zoning.buildingFor(lot, function, index) },
+      stands = { standsLevel(it, grading) && isClear(it) }
+    )
+    placed.addAll(landmarks.map { it.building })
+    val claimed = landmarks.flatMap { it.lots }.toSet()
+
+    // The limit is handed to the zoning, not applied after it: the trade quotas are shares of the buildings the
+    // town will have, and computing them from the plot count instead left a city with eighty houses in it.
+    val functions = zoning.assign(lots, limit)
+    for (index in byValue) {
       if (placed.size >= limit) break
+      if (index in claimed) continue
 
       // `index` is also the RNG salt for storeys, materials and roof, so it has to stay the lot's own index
       // and not a running count - renumbering here would change every building in the town.
