@@ -110,10 +110,14 @@ internal object TownFields {
     val links = linksTo(streets + lanes, between, lanes, buildings, dry)
 
     // The links are laid after the fields were chosen, so the fields give way to them now.
-    val aroundLinks = Obstacles(emptyList(), emptyList(), links, emptyList())
-    val fields = kept.mapNotNull { (plot, sownOutline) ->
+    val aroundLinks = Obstacles(emptyList(), emptyList(), links, emptyList(), LINK_KEEP)
+    val aroundTheLinks = kept.mapNotNull { (plot, sownOutline) ->
       val outline = ConvexPolygons.clean(aroundLinks.clip(sownOutline, middleOf(sownOutline)))
-      if (outline.size < 3 || ConvexPolygons.area(outline) < MIN_AREA) return@mapNotNull null
+      if (worthSowing(outline)) plot to outline else null
+    }
+    // A link may have cost a group a field, and what is left of it may be too few.
+    val stillTogether = inGroups(aroundTheLinks.map { it.first }).toSet()
+    val fields = aroundTheLinks.filter { it.first in stillTogether }.mapNotNull { (plot, outline) ->
 
       val ring = runCatching { Ring(simplified(outline)) }.getOrNull() ?: return@mapNotNull null
       val furrow = furrowOf(plot, roll)
@@ -132,8 +136,30 @@ internal object TownFields {
     return Laid(fields, between + links)
   }
 
-  /** The plots of [worked] that lie in a group of at least [FEWEST_TOGETHER] fields side by side. */
+  /**
+   * The plots of [worked] that have company: in a group of fields, and held to it by more than one neighbour.
+   *
+   * A field that hangs on the rest by one side is the last one out and reads as a stray. Taking those away can
+   * leave a group too small, so the groups are counted again after.
+   */
   private fun inCompany(worked: List<FieldQuilt.Plot>): List<FieldQuilt.Plot> {
+    val grouped = inGroups(worked)
+    return inGroups(grouped.filter { plot -> grouped.count { plot.adjoins(it) } >= 2 })
+  }
+
+  /**
+   * Whether what is left of a plot is a field: big enough, and wide enough to turn a plough on.
+   *
+   * What a road or the town's edge leaves of a plot is often a sliver along it. That is a verge.
+   */
+  private fun worthSowing(outline: List<Vec2d>): Boolean {
+    if (outline.size < 3 || ConvexPolygons.area(outline) < MIN_AREA) return false
+    val extent = ConvexPolygons.orientedExtent(outline) ?: return false
+    return ConvexPolygons.area(outline) / (extent.halfAlong * 2.0) >= NARROWEST
+  }
+
+  /** The plots of [worked] that lie in a group of at least [FEWEST_TOGETHER] fields side by side. */
+  private fun inGroups(worked: List<FieldQuilt.Plot>): List<FieldQuilt.Plot> {
     val group = IntArray(worked.size) { -1 }
     val sizes = ArrayList<Int>()
 
@@ -182,7 +208,7 @@ internal object TownFields {
     if ((whole + plot.centre).any { worth(it) <= 0.0 }) return null
 
     val outline = ConvexPolygons.clean(keepOut.clip(oddlyShaped(whole, plot.key, roll), plot.centre))
-    if (outline.size < 3 || ConvexPolygons.area(outline) < MIN_AREA) return null
+    if (!worthSowing(outline)) return null
 
     // Sown only on land, all of it: a strip half in a lake is not a half field, it is a shoreline. The outline is
     // walked every few metres, because a narrow inlet passes between corners. Slope is the buildable test's,
@@ -237,7 +263,8 @@ internal object TownFields {
         val at = from.lerp(to.point, step.toDouble() / steps)
         dry(at) && buildings.none { it.centre.distanceTo(at) < max(it.halfLength, it.halfWidth) + LINK_STEP }
       }
-      if (clear) out.add(Polyline(listOf(from, to.point)))
+      val crowded = out.any { other -> other.points.any { it.distanceTo(from) < LINKS_APART || it.distanceTo(to.point) < LINKS_APART } }
+      if (clear && !crowded) out.add(Polyline(listOf(from, to.point)))
     }
 
     for (lane in lanes) {
@@ -302,7 +329,13 @@ internal object TownFields {
    * the field convex and so a field rather than a ragged remnant. Points as obstacles rather than shapes,
    * because a cut away from a point is one half-plane clip.
    */
-  private class Obstacles(buildings: List<Building>, built: List<Vec2d>, ways: List<Polyline>, channels: List<Polyline>) {
+  private class Obstacles(
+    buildings: List<Building>,
+    built: List<Vec2d>,
+    ways: List<Polyline>,
+    channels: List<Polyline>,
+    wayKeep: Double = WAY_KEEP
+  ) {
 
     private val points: List<Obstacle> = buildings.flatMap { building ->
       val along = building.bearing * building.halfLength
@@ -315,7 +348,7 @@ internal object TownFields {
         building.centre - along - across
       ).map { Obstacle(it, null, YARD) }
     } + samples(built + built.take(1)).map { Obstacle(it.first, null, EDGE_KEEP) } +
-      ways.flatMap { way -> samples(way.points).map { Obstacle(it.first, it.second, WAY_KEEP) } } +
+      ways.flatMap { way -> samples(way.points).map { Obstacle(it.first, it.second, wayKeep) } } +
       channels.flatMap { channel -> samples(channel.points).map { Obstacle(it.first, it.second, BANK_KEEP) } }
 
     /** [polygon] cut back from everything near it, or empty when [site] itself is on one of them. */
@@ -479,8 +512,14 @@ internal object TownFields {
   private const val CORNER_SPAN = 0.4
 
   /** How far a lane's end may be from a track, and a track's end from the town's ways, to be joined. Metres. */
-  private const val LANE_REACH = 140.0
-  private const val TOWN_REACH = 70.0
+  private const val LANE_REACH = 160.0
+  private const val TOWN_REACH = 160.0
+
+  /** Metres between two links, at least: one way in serves the tracks near it. */
+  private const val LINKS_APART = 160.0
+
+  /** Metres a field keeps from a link's middle. A footpath's width, not a road's. */
+  private const val LINK_KEEP = 5.0
 
   /** Metres under which two ways already meet. */
   private const val MET = 2.0
@@ -498,7 +537,10 @@ internal object TownFields {
   private const val STEP = 8.0
 
   /** Square metres below which what is left of a strip is a verge rather than a field. */
-  private const val MIN_AREA = 700.0
+  private const val MIN_AREA = 2_500.0
+
+  /** Metres across below which what is left of a plot is a verge: its area over its length. */
+  private const val NARROWEST = 28.0
 
   private const val MAX_VERTICES = 24
 

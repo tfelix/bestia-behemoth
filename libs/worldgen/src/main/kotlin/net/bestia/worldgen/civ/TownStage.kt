@@ -353,7 +353,8 @@ class TownStage(
   // 36: fields are plots of every size on the one or two best sides of the town, clear of the wood, with
   // tracks tied to its lanes - see `FieldQuilt` and `FieldSides`.
   // 37: half as much field, in larger plots, and none that stands alone.
-  override val version = 37
+  // 38: no sliver and no stray is sown, no field is cut small, and a track runs on to the next track.
+  override val version = 38
 
   override val paramsVersion get() = GenRng.hash(
     params.digest().value, Culture.catalogueDigest(), SettlementTier.catalogueDigest(), vegetation.digest().value

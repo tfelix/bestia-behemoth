@@ -161,6 +161,21 @@ class TownFieldsTest {
   }
 
   @Test
+  fun `no field is a sliver or a scrap`() {
+    // A road through the worked ground, so some plots are cut down to what is left beside it.
+    val road = Polyline(listOf(Vec2d(centre.x - 1_000.0, centre.y + 250.0), Vec2d(centre.x + 1_000.0, centre.y - 150.0)))
+    val fields = fields(wanted = 200_000.0, roads = listOf(road)) + fields(wanted = 200_000.0)
+
+    assertTrue(fields.size >= 8, "too few fields to say anything, got ${fields.size}")
+    for (field in fields) {
+      val area = ConvexPolygons.area(field.ring.vertices)
+      val length = ConvexPolygons.orientedExtent(field.ring.vertices)!!.halfAlong * 2.0
+      assertTrue(area >= 2_500.0, "field ${field.id} is a scrap of ${area.toInt()} m2")
+      assertTrue(area / length >= 28.0, "field ${field.id} is a sliver ${(area / length).toInt()} m across")
+    }
+  }
+
+  @Test
   fun `the fields lie to a side of the town, not all round it`() {
     val fields = fields()
     val middle = Vec2d(fields.sumOf { it.ring.centroid.x } / fields.size, fields.sumOf { it.ring.centroid.y } / fields.size)
@@ -170,7 +185,7 @@ class TownFieldsTest {
   @Test
   fun `the fields are on the level side`() {
     // A hillside east of the centre, level ground west of it.
-    val fields = fields(groundAt = { 100.0 + maxOf(0.0, it.x - centre.x) * 0.3 })
+    val fields = fields(wanted = 200_000.0, groundAt = { 100.0 + maxOf(0.0, it.x - centre.x) * 0.3 })
     val west = fields.count { it.ring.centroid.x < centre.x }
     assertTrue(west * 5 >= fields.size * 4, "only $west of ${fields.size} fields are on the level side")
   }
@@ -178,7 +193,7 @@ class TownFieldsTest {
   @Test
   fun `the wood is ploughed last`() {
     // Closed wood north of the centre, open ground south of it.
-    val fields = fields(canopy = { if (it.y > centre.y) 0.6 else 0.0 })
+    val fields = fields(wanted = 200_000.0, canopy = { if (it.y > centre.y) 0.6 else 0.0 })
     val open = fields.count { it.ring.centroid.y < centre.y }
     assertTrue(open * 5 >= fields.size * 4, "only $open of ${fields.size} fields are on the open side")
   }
