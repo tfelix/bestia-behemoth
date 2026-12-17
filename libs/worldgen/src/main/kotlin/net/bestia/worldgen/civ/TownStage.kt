@@ -344,7 +344,7 @@ class TownStage(
   // 17: a wall closes across the seam of its circuit, and the towers there stand apart.
   // 18: no building stands across a town wall or in the citadel's keep - see `WorldGround.WallLine` and `keepOf`.
   // 19: a building is a prefab turned to the nearest world axis and set on whole metres - see `BuildingPrefabs`.
-  override val version = 33
+  override val version = 34
 
   override val paramsVersion get() = GenRng.hash(params.digest().value, Culture.catalogueDigest(), SettlementTier.catalogueDigest())
   /**
@@ -643,9 +643,11 @@ class TownStage(
     // town will have, and computing them from the plot count instead left a city with eighty houses in it.
     val functions = zoning.assign(lots, limit)
 
+    val places = if (quarterStreets == null) emptyList() else TownPlaces.of(graph, frame, roll)
+
     fun isClear(building: Building): Boolean {
       return standsDry(building, world) && !roadside.blocks(building) && !wallLine.blocks(building) &&
-        keep?.overlaps(building) != true
+        keep?.overlaps(building) != true && places.none { it.crowds(building) }
     }
 
     // Walked in value order and *filled* to the limit rather than sliced at it, so that a lot rejected below
@@ -683,6 +685,10 @@ class TownStage(
     val lanes = if (quarterStreets == null) emptyList() else TownLanes.of(graph, frame, { world.dry(it) }, roll)
     for (lane in lanes) {
       out.addAll(streetFeatures(nextId, lane, LANE_RANK, frame, world))
+    }
+
+    for (place in places) {
+      placeFeature(nextId(), place, frame)?.let { out.add(it) }
     }
 
     for (bridge in bridges) {
@@ -1046,7 +1052,15 @@ class TownStage(
   ): PolylineFeature? {
     if (chain.length < params.streetSpacing * 2.0) return null
 
-    val half = params.streets.halfWidthOfRank(rank)
+    return pavedFeature(featureId, chain, params.streets.halfWidthOfRank(rank), frame)
+  }
+
+  /** A small place as the street it is paved like. See [TownPlaces]. */
+  private fun placeFeature(featureId: FeatureId, place: TownPlaces.Place, frame: TownFrame): PolylineFeature? {
+    return pavedFeature(featureId, place.line(), place.radius, frame)
+  }
+
+  private fun pavedFeature(featureId: FeatureId, chain: Polyline, half: Double, frame: TownFrame): PolylineFeature? {
 
     return runCatching {
       LinearFeatures.road(
