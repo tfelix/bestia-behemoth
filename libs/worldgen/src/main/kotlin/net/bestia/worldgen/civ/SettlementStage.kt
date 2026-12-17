@@ -254,7 +254,7 @@ class SettlementStage(
   // surface the chunk tier actually builds, and are the width of a road rather than of a footpath.
   // 3: roads carry their `RoadClass`, meander off the routed line, and a village spur ends on the trunk it
   // joins rather than at a cell centre beside it.
-  override val version = 4
+  override val version = 5
 
   override val paramsVersion get() = GenRng.hash(
     params.digest().value, Culture.catalogueDigest(), SettlementTier.catalogueDigest(), RoadClass.catalogueDigest()
@@ -754,7 +754,8 @@ class SettlementStage(
       val id = nextId()
       // Corner cutting for the same reason rivers need it: an eight-direction cell path reads as a canal. Then
       // the meander, before the crossings are looked for, so the gaps and decks are cut into the line as built.
-      val centerline = meandered(raw.chaikin(ROAD_SMOOTHING).resample(params.roadSpacing), roadClass, id, sites, wet)
+      val winding = meandered(raw.chaikin(ROAD_SMOOTHING).resample(params.roadSpacing), roadClass, id, sites, wet)
+      val centerline = squaredToItsBridges(winding, riverCrossings(winding, rivers), wet)
       val crossings = riverCrossings(centerline, rivers)
 
       trunks.add(centerline)
@@ -824,7 +825,8 @@ class SettlementStage(
       val raw = runCatching { Polyline(points) }.getOrNull() ?: continue
 
       val id = nextId()
-      val centerline = meandered(raw.chaikin(ROAD_SMOOTHING).resample(params.roadSpacing), RoadClass.TRAIL, id, sites, wet)
+      val winding = meandered(raw.chaikin(ROAD_SMOOTHING).resample(params.roadSpacing), RoadClass.TRAIL, id, sites, wet)
+      val centerline = squaredToItsBridges(winding, riverCrossings(winding, rivers), wet)
       val crossings = riverCrossings(centerline, rivers)
       out.add(roadFeature(id, centerline, RoadClass.TRAIL, ground, crossings))
       for (crossing in crossings) {
@@ -1443,6 +1445,7 @@ class SettlementStage(
             point = hit.point,
             channelWidth = span,
             channelDepth = river.stations.sample(depthChannel, u),
+            downstream = river.centerline.tangentAt(hit.sB),
             halfGap = halfGapAlong(road.tangentAt(hit.sA), river.centerline.tangentAt(hit.sB), span),
             bridgeable = span <= params.maxBridgeSpan
           )
@@ -1463,11 +1466,65 @@ class SettlementStage(
     return (width * 0.5 + BRIDGE_GAP) / squareness
   }
 
+  /**
+   * [road] bent so that it crosses each river it bridges along a grid axis. See [BridgeLine] for why.
+   *
+   * A crossing keeps its slant where there is no room to turn: at the road's end, with the next crossing too
+   * near, or where the turn would take the road into a lake or the sea.
+   */
+  private fun squaredToItsBridges(road: Polyline, crossings: List<Crossing>, wet: (Vec2d) -> Boolean): Polyline {
+    val points = ArrayList<Vec2d>(road.vertexCount)
+    var vertex = 0
+    var taken = 0.0
+
+    for (crossing in crossings) {
+      if (!crossing.bridgeable) continue
+
+      val at = crossing.roadArcLength
+      val bearing = BridgeLine.across(crossing.downstream, road.tangentAt(at))
+      val halfDeck = halfGapAlong(bearing, crossing.downstream, crossing.channelWidth) + BRIDGE_RAMP
+      val turn = halfDeck + max(SHORTEST_BRIDGE_APPROACH, halfDeck)
+      val start = at - turn
+      val end = at + turn
+
+      val alone = crossings.none { it !== crossing && abs(it.roadArcLength - at) <= turn }
+      if (start <= taken || end >= road.length || !alone) continue
+
+      val from = road.pointAt(start)
+      val to = road.pointAt(end)
+      val onto = BridgeLine.approach(from, road.tangentAt(start), crossing.point - bearing * halfDeck, bearing)
+      val off = BridgeLine.approach(to, -road.tangentAt(end), crossing.point + bearing * halfDeck, -bearing).reversed()
+      // Along the whole turn and not at its corners only: every crossing gets stations of its own later, and
+      // those fall between the corners.
+      val turned = Polyline(listOf(from) + onto + off + to)
+      val steps = (turned.length / WET_STEP).toInt()
+      if ((0..steps).any { wet(turned.pointAt(turned.length * it / steps)) }) continue
+
+      while (vertex < road.vertexCount && road.arcLengthAt(vertex) < start - STATION_SLACK) {
+        points.add(road.points[vertex++])
+      }
+      points.add(from)
+      points.addAll(onto)
+      points.addAll(off)
+      points.add(to)
+
+      while (vertex < road.vertexCount && road.arcLengthAt(vertex) <= end + STATION_SLACK) vertex++
+      taken = end
+    }
+
+    if (points.isEmpty()) return road
+
+    while (vertex < road.vertexCount) points.add(road.points[vertex++])
+    return Polyline(points)
+  }
+
   private class Crossing(
     val roadArcLength: Double,
     val point: Vec2d,
     val channelWidth: Double,
     val channelDepth: Double,
+    /** The way the river flows at the crossing. */
+    val downstream: Vec2d,
     /** Metres of road either side of the crossing that carry no carriageway. */
     val halfGap: Double,
     /** Whether a deck belongs here. A wider channel gets the gap without one - a ferry, not a bridge. */
@@ -1695,6 +1752,11 @@ class SettlementStage(
     val ID = StageId("settlements")
 
     private const val POPULATION_STREAM = 1L
+
+    private const val WET_STEP = 2.0
+
+    /** Metres of road a bridge's approach bends over, at least. A longer deck takes as long a bend. */
+    private const val SHORTEST_BRIDGE_APPROACH = 30.0
 
     /** Metres over which a road narrows to nothing before a crossing. The deck covers them. */
     private const val BRIDGE_RAMP = 4.0

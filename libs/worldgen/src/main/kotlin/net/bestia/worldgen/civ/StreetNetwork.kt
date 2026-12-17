@@ -757,7 +757,14 @@ internal object StreetPlanner {
      * Asked for rather than passed in, because a bridge joins two streets and so cannot be chosen before there
      * are streets. What comes back skips the [passable] filter, which exists to keep every other street dry.
      */
-    spans: (StreetGraph) -> List<StreetSegment> = { emptyList() }
+    spans: (StreetGraph) -> List<StreetSegment> = { emptyList() },
+    /**
+     * Whether a road keeps its street over ground no street may stand on.
+     *
+     * The road has a bridge of its own there, only as long as the water is wide. Without the street up to it
+     * the high street ends in grass some way short of its bridge.
+     */
+    roadsCross: Boolean = false
   ): StreetGraph {
     val roads = if (grow) roadStreets(frame, params) else emptyList()
     val raw = when {
@@ -766,9 +773,10 @@ internal object StreetPlanner {
       else -> organic(frame, roll, params, roads)
     }
 
-    val dry = (raw + extra).filter { inside(frame, it) && passable(frame, it) }
+    val (dry, wet) = (raw + extra).filter { inside(frame, it) }.partition { passable(frame, it) }
+    val crossings = if (roadsCross) wet.filter { onARoad(frame, it) } else emptyList()
     val unbridged = planarise(dry).let { if (tidy) StreetTidy.tidied(it, frame.roads) else it }
-    val bridged = planarise(dry + spans(unbridged))
+    val bridged = planarise(dry + crossings + spans(unbridged))
     val planar = if (tidy) {
       StreetTidy.tidied(bridged, frame.roads) { frame.encloses(it) && !frame.buildable(it) }
     } else {
@@ -778,6 +786,15 @@ internal object StreetPlanner {
     // Re-ranked once the whole network exists, because how wide a street is depends on what crosses it and
     // that is not knowable to whichever producer drew it. See [StreetTraffic].
     return StreetTraffic.ranked(planar, frame)
+  }
+
+  /** Metres from a road's line within which a street is that road. */
+  private const val ON_ROAD = 1.5
+
+  private fun onARoad(frame: TownFrame, segment: StreetSegment): Boolean {
+    return frame.roads.any { road ->
+      road.project(segment.a).distance < ON_ROAD && road.project(segment.b).distance < ON_ROAD
+    }
   }
 
   /**

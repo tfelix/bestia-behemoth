@@ -344,7 +344,7 @@ class TownStage(
   // 17: a wall closes across the seam of its circuit, and the towers there stand apart.
   // 18: no building stands across a town wall or in the citadel's keep - see `WorldGround.WallLine` and `keepOf`.
   // 19: a building is a prefab turned to the nearest world axis and set on whole metres - see `BuildingPrefabs`.
-  override val version = 30
+  override val version = 31
 
   override val paramsVersion get() = GenRng.hash(params.digest().value, Culture.catalogueDigest(), SettlementTier.catalogueDigest())
   /**
@@ -535,15 +535,17 @@ class TownStage(
       extra = (quarterStreets?.segments ?: emptyList()) + (village?.segments ?: emptyList()),
       grow = village == null && quarterStreets == null,
       tidy = quarterStreets != null,
+      roadsCross = quarterStreets != null,
       spans = { streets ->
         if (quarterStreets == null) {
           emptyList()
         } else {
-          val found = TownBridges.of(streets, frame, world.channelsNear(town.position, builtRadius)) {
+          val bank = params.riverClearance + params.streetSpacing
+          val found = TownBridges.of(streets, frame, world.channelsNear(town.position, builtRadius), bank) {
             world.channelWidthAt(it)
           }
           bridges.addAll(found)
-          found.map { StreetSegment(it.from, it.to, BRIDGE_RANK) }
+          found.flatMap { it.street(BRIDGE_RANK) }
         }
       }
     )
@@ -685,7 +687,7 @@ class TownStage(
 
     for (bridge in bridges) {
       // Only where its street was kept: tidying may have taken the span out again.
-      if (graph.rankAlong(bridge.from, bridge.to) == null) continue
+      if (graph.rankAlong(bridge.headFrom, bridge.headTo) == null) continue
       out.add(bridgeMarker(nextId(), bridge, frame))
     }
 
@@ -852,19 +854,11 @@ class TownStage(
     return min(radius, usableRadiusFor(tier))
   }
 
-  /**
-   * The deck of a town bridge, in the form a road's bridge takes so one structure builds both.
-   *
-   * The span covers the water and the bank a street keeps off, plus a street sample either side: the street
-   * feature is cut where its samples are wet, so its dry ends stand that far back.
-   */
+  /** The deck of a town bridge, in the form a road's bridge takes so one structure builds both. */
   private fun bridgeMarker(id: FeatureId, bridge: TownBridges.Bridge, frame: TownFrame): PointMarker {
-    val span = bridge.channelWidth + (params.riverClearance + params.streetSpacing) * 2.0
+    val span = bridge.span
     val bearing = bridge.bearing
-    val deck = max(
-      frame.groundAt(bridge.crossing - bearing * (span * 0.5)),
-      frame.groundAt(bridge.crossing + bearing * (span * 0.5))
-    ) + BRIDGE_RISE
+    val deck = max(frame.groundAt(bridge.headFrom), frame.groundAt(bridge.headTo)) + BRIDGE_RISE
 
     return PointMarker(
       id = id,
