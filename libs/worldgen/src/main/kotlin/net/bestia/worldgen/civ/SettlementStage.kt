@@ -254,7 +254,7 @@ class SettlementStage(
   // surface the chunk tier actually builds, and are the width of a road rather than of a footpath.
   // 3: roads carry their `RoadClass`, meander off the routed line, and a village spur ends on the trunk it
   // joins rather than at a cell centre beside it.
-  override val version = 3
+  override val version = 4
 
   override val paramsVersion get() = GenRng.hash(
     params.digest().value, Culture.catalogueDigest(), SettlementTier.catalogueDigest(), RoadClass.catalogueDigest()
@@ -1443,6 +1443,7 @@ class SettlementStage(
             point = hit.point,
             channelWidth = span,
             channelDepth = river.stations.sample(depthChannel, u),
+            halfGap = halfGapAlong(road.tangentAt(hit.sA), river.centerline.tangentAt(hit.sB), span),
             bridgeable = span <= params.maxBridgeSpan
           )
         )
@@ -1452,11 +1453,23 @@ class SettlementStage(
     return out.sortedBy { it.roadArcLength }
   }
 
+  /**
+   * Half the stretch of road that must stay clear of a channel [width] metres wide, measured along the road.
+   *
+   * A road that meets the river at a slant is over water for longer than the river is wide.
+   */
+  private fun halfGapAlong(road: Vec2d, river: Vec2d, width: Double): Double {
+    val squareness = abs(road.x * river.y - road.y * river.x).coerceAtLeast(FLATTEST_CROSSING)
+    return (width * 0.5 + BRIDGE_GAP) / squareness
+  }
+
   private class Crossing(
     val roadArcLength: Double,
     val point: Vec2d,
     val channelWidth: Double,
     val channelDepth: Double,
+    /** Metres of road either side of the crossing that carry no carriageway. */
+    val halfGap: Double,
     /** Whether a deck belongs here. A wider channel gets the gap without one - a ferry, not a bridge. */
     val bridgeable: Boolean
   )
@@ -1484,16 +1497,22 @@ class SettlementStage(
     // shoulder profile eases from the road surface at the centreline, which is exactly the channel-filling this
     // gap exists to prevent.
     //
-    // The window is at least a station wide, which is not a detail. Width is sampled per station and
-    // interpolated between them, so a window narrower than the spacing can fall entirely between two stations:
-    // every sample says "not in the gap", the interpolated width never reaches zero, and the road dams the river
-    // anyway. That is how this failed once the detail scale made channels narrow enough for the window to shrink
-    // below the 60 m station spacing - a bug that only appears on small worlds and only for thin rivers.
-    val halfWindow = { crossing: Crossing ->
-      max(crossing.channelWidth * 0.5 + BRIDGE_GAP, params.roadSpacing * MIN_GAP_STATIONS)
-    }
+    // Width is sampled per station and interpolated between them, so a gap narrower than the station spacing
+    // can fall entirely between two stations: every sample says "not in the gap", the interpolated width never
+    // reaches zero, and the road dams the river anyway. So each crossing gets stations of its own - one at the
+    // water, one at either end of the gap and one where the road is whole again - and the gap can be as tight
+    // as the channel. It used to be widened to three station spacings instead, which made every bridge 180 m
+    // long whatever it crossed.
+    val line = withStationsAt(
+      centerline,
+      crossings.flatMap { crossing ->
+        val at = crossing.roadArcLength
+        val whole = crossing.halfGap + BRIDGE_RAMP
+        listOf(at - whole, at - crossing.halfGap, at, at + crossing.halfGap, at + whole)
+      }
+    )
 
-    fun inGap(s: Double) = crossings.any { kotlin.math.abs(s - it.roadArcLength) < halfWindow(it) }
+    fun inGap(s: Double) = crossings.any { abs(s - it.roadArcLength) <= it.halfGap + STATION_SLACK }
 
     /*
      * How wide the way is here, as a share of its tier's nominal width.
@@ -1514,17 +1533,54 @@ class SettlementStage(
 
     return LinearFeatures.road(
       id = id,
-      centerline = centerline,
+      centerline = line,
       stationSpacing = params.roadSpacing,
-      surfaceElevation = { s -> sampleElevation(ground, centerline.pointAt(s)) },
-      halfWidth = { s -> if (inGap(s)) 0.0 else roadClass.halfWidth * widthShare(s) },
-      shoulder = { s -> if (inGap(s)) 0.0 else roadClass.shoulder * widthShare(s) },
+      surfaceElevation = { s -> sampleElevation(ground, line.pointAt(s)) },
+      // Below zero rather than zero: the spline between two zeroed stations comes out a rounding error above
+      // it, and any corridor above zero is a road.
+      halfWidth = { s -> if (inGap(s)) -GAP_SINK else roadClass.halfWidth * widthShare(s) },
+      shoulder = { s -> if (inGap(s)) -GAP_SINK else roadClass.shoulder * widthShare(s) },
       endTaper = roadClass.shoulder * 2.0,
       // The caller already resampled, and the crossings above were found on *that* line. Letting the
       // feature resample again would give it a centerline the crossings were not measured against.
       preResampled = true,
       roadClass = roadClass.ordinal
     )
+  }
+
+  /**
+   * [line] with a vertex, and so a station, at each of [arcLengths]. Its shape does not change.
+   *
+   * One already within [STATION_SLACK] of a vertex is left out: two stations on one spot make a segment with no
+   * direction.
+   */
+  private fun withStationsAt(line: Polyline, arcLengths: List<Double>): Polyline {
+    val wanted = arcLengths.filter { it > 0.0 && it < line.length }.sorted()
+    if (wanted.isEmpty()) return line
+
+    val points = ArrayList<Vec2d>(line.vertexCount + wanted.size)
+    var next = 0
+    var last = Double.NEGATIVE_INFINITY
+
+    fun addUpTo(limit: Double) {
+      while (next < wanted.size && wanted[next] < limit - STATION_SLACK) {
+        if (wanted[next] > last + STATION_SLACK) {
+          points.add(line.pointAt(wanted[next]))
+          last = wanted[next]
+        }
+        next++
+      }
+      // Whatever is left within the slack of the vertex is the vertex.
+      while (next < wanted.size && wanted[next] <= limit + STATION_SLACK) next++
+    }
+
+    for (vertex in 0 until line.vertexCount) {
+      addUpTo(line.arcLengthAt(vertex))
+      points.add(line.points[vertex])
+      last = line.arcLengthAt(vertex)
+    }
+
+    return Polyline(points)
   }
 
   private fun bridgeMarker(
@@ -1543,11 +1599,9 @@ class SettlementStage(
       position = crossing.point,
       attributes = StationTable.Builder(1)
         .channel(BridgeChannels.DECK_ELEVATION) { deck }
-        // Matches the road's gap window, including its station-spacing floor: a deck narrower than the gap
-        // leaves a strip of nothing between the carriageway and the bridge.
-        .channel(BridgeChannels.SPAN) {
-          max(crossing.channelWidth + BRIDGE_GAP * 2.0, params.roadSpacing * MIN_GAP_STATIONS * 2.0)
-        }
+        // Out to where the road is whole again: a deck that ends with the gap meets a carriageway still
+        // narrowing to nothing.
+        .channel(BridgeChannels.SPAN) { (crossing.halfGap + BRIDGE_RAMP) * 2.0 }
         .channel(BridgeChannels.HALF_WIDTH) { roadClass.halfWidth }
         // Stored rather than recomputed, so that a chunk laying the deck needs only the marker.
         .channel(BridgeChannels.BEARING_X) { bearing.x }
@@ -1642,14 +1696,17 @@ class SettlementStage(
 
     private const val POPULATION_STREAM = 1L
 
-    /**
-     * Stations either side of a crossing that must be inside the gap.
-     *
-     * More than one, because station values are interpolated with a cubic spline. A single zeroed station is a
-     * notch the spline smooths straight through, leaving a positive corridor at the crossing itself; two or more
-     * hold it down across the whole gap.
-     */
-    private const val MIN_GAP_STATIONS = 1.5
+    /** Metres over which a road narrows to nothing before a crossing. The deck covers them. */
+    private const val BRIDGE_RAMP = 4.0
+
+    /** Metres below zero a road's width is held at inside a gap. */
+    private const val GAP_SINK = 0.25
+
+    /** Arc lengths nearer than this are one station. Metres. */
+    private const val STATION_SLACK = 0.05
+
+    /** Sine of the flattest angle a crossing is measured at: 20 degrees. Flatter, and the gap would have no end. */
+    private const val FLATTEST_CROSSING = 0.34
 
     private const val ROAD_SMOOTHING = 2
 
