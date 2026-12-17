@@ -102,17 +102,21 @@ internal object TownFields {
       area += ConvexPolygons.area(outline)
     }
 
-    val between = quilt.tracksAmong(worked).flatMap { outside(it, built) }
+    // A field on its own, off among the trees, is nobody's: the plough goes where the neighbours' ploughs go.
+    val together = inCompany(worked).toSet()
+    val kept = worked.zip(sown).filter { (plot, _) -> plot in together }
+
+    val between = quilt.tracksAmong(kept.map { it.first }).flatMap { outside(it, built) }
     val links = linksTo(streets + lanes, between, lanes, buildings, dry)
 
     // The links are laid after the fields were chosen, so the fields give way to them now.
     val aroundLinks = Obstacles(emptyList(), emptyList(), links, emptyList())
-    val fields = worked.indices.mapNotNull { index ->
-      val outline = ConvexPolygons.clean(aroundLinks.clip(sown[index], middleOf(sown[index])))
+    val fields = kept.mapNotNull { (plot, sownOutline) ->
+      val outline = ConvexPolygons.clean(aroundLinks.clip(sownOutline, middleOf(sownOutline)))
       if (outline.size < 3 || ConvexPolygons.area(outline) < MIN_AREA) return@mapNotNull null
 
       val ring = runCatching { Ring(simplified(outline)) }.getOrNull() ?: return@mapNotNull null
-      val furrow = furrowOf(worked[index], roll)
+      val furrow = furrowOf(plot, roll)
       AreaFeature(
         id = nextId(),
         kind = FeatureKind.FIELD,
@@ -126,6 +130,32 @@ internal object TownFields {
     }
 
     return Laid(fields, between + links)
+  }
+
+  /** The plots of [worked] that lie in a group of at least [FEWEST_TOGETHER] fields side by side. */
+  private fun inCompany(worked: List<FieldQuilt.Plot>): List<FieldQuilt.Plot> {
+    val group = IntArray(worked.size) { -1 }
+    val sizes = ArrayList<Int>()
+
+    for (start in worked.indices) {
+      if (group[start] >= 0) continue
+
+      val open = arrayListOf(start)
+      group[start] = sizes.size
+      var size = 0
+      while (open.isNotEmpty()) {
+        val at = open.removeAt(open.size - 1)
+        size++
+        for (other in worked.indices) {
+          if (group[other] >= 0 || !worked[at].adjoins(worked[other])) continue
+          group[other] = sizes.size
+          open.add(other)
+        }
+      }
+      sizes.add(size)
+    }
+
+    return worked.filterIndexed { index, _ -> sizes[group[index]] >= FEWEST_TOGETHER }
   }
 
   /**
@@ -425,9 +455,12 @@ internal object TownFields {
   private const val REACH_FACTOR = 2.6
   private const val MIN_REACH = 320.0
 
-  private const val AREA_PER_BUILDING = 2_400.0
+  private const val AREA_PER_BUILDING = 1_600.0
   private const val LEAST_AREA = 30_000.0
-  private const val MOST_AREA = 800_000.0
+  private const val MOST_AREA = 540_000.0
+
+  /** How many fields must lie side by side for any of them to be kept. */
+  private const val FEWEST_TOGETHER = 4
 
   /** The slope nobody ploughs, as rise over run, and the run it is measured over in metres. */
   private const val STEEPEST = 0.35
