@@ -3,10 +3,7 @@ package net.bestia.zone.cartography.render
 import net.bestia.worldgen.vector.PointMarker
 import net.bestia.worldgen.render.optionalAttribute
 import net.bestia.worldgen.civ.BridgeChannels
-import java.awt.geom.Area
 import java.awt.geom.Line2D
-import java.awt.geom.Rectangle2D
-import net.bestia.worldgen.civ.RoadClass
 import net.bestia.worldgen.civ.DistrictChannels
 import net.bestia.worldgen.civ.DistrictKind
 import net.bestia.worldgen.render.Viewport
@@ -127,50 +124,22 @@ class PlanStyle(
     return channel >= 0 && table.valueAt(channel, 0) < 1.0
   }
 
-  /**
-   * The country's roads at their true width, cased and coloured by class as a hiking map has them.
-   *
-   * The atlas inks a road a pixel wide, which at a metre to the pixel is a hairline beside a street ten
-   * metres across. Drawn to scale the road arrives at the town as wide as the high street it becomes.
-   *
-   * Kept out of the quarters: there the road is a street, and its wider band would show either side of it.
-   */
   private fun roads(g: Graphics2D, view: Viewport, features: List<VectorFeature>) {
     if (!MapVisibility.draws(FeatureKind.ROAD, view.metresPerPixel)) return
 
-    val country = Area(Rectangle2D.Double(0.0, 0.0, view.widthPx.toDouble(), view.heightPx.toDouble()))
-    for (feature in features) {
-      if (feature.kind == FeatureKind.DISTRICT && feature is AreaFeature) country.subtract(Area(ringPath(view, feature)))
-    }
-
-    val roads = features
-      .filterIsInstance<PolylineFeature>()
-      .filter { it.kind == FeatureKind.ROAD }
-      // Lightest first, and of two alike the one with the higher id: a town lays its street on the heaviest
-      // road of a shared corridor and on the lowest id among equals, so that one has to be drawn last.
-      .sortedWith(compareBy<PolylineFeature> { RoadClass.of(it)?.ordinal ?: -1 }.thenByDescending { it.id.value })
-      .map { (RoadClass.of(it) ?: RoadClass.TRAIL) to polylinePath(view, it) }
-
-    val clip = g.clip
-    g.clip(country)
+    val pieces = PlanRoads.pieces(view, features)
 
     // Every casing before any fill, so two roads that meet run together instead of one cutting the other.
     g.color = WaterInk.rgba(palette.wall, ROAD_CASING_ALPHA)
-    for ((roadClass, path) in roads) {
-      g.stroke = BasicStroke(roadPixels(view, roadClass) + ROAD_CASING_PIXELS * 2f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND)
-      g.draw(path)
+    for (piece in pieces) {
+      g.stroke = BasicStroke(piece.pixels + ROAD_CASING_PIXELS * 2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)
+      g.draw(piece.line)
     }
-    for ((roadClass, path) in roads) {
-      g.color = WaterInk.rgba(palette.roadTone(roadClass), 1.0)
-      g.stroke = BasicStroke(roadPixels(view, roadClass), BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND)
-      g.draw(path)
+    for (piece in pieces) {
+      g.color = WaterInk.rgba(palette.roadTone(piece.roadClass), 1.0)
+      g.stroke = BasicStroke(piece.pixels, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)
+      g.draw(piece.line)
     }
-
-    g.clip = clip
-  }
-
-  private fun roadPixels(view: Viewport, roadClass: RoadClass): Float {
-    return (roadClass.halfWidth * 2.0 / view.metresPerPixel).coerceAtLeast(MIN_STREET_PIXELS).toFloat()
   }
 
   private fun streets(g: Graphics2D, view: Viewport, features: List<VectorFeature>) {
@@ -312,7 +281,7 @@ class PlanStyle(
   companion object {
 
     /** Bumped whenever any pass changes what it draws. Part of the tile cache key; see [AtlasStyle.VERSION]. */
-    const val VERSION = 11
+    const val VERSION = 12
 
     /**
      * Coarsest zoom the plan style is used at. Above this the atlas draws instead.
