@@ -21,7 +21,9 @@ internal class StreetBend private constructor(
   private val along: Vec2d,
   private val length: Double,
   private val across: Vec2d,
-  private val height: Double
+  private val height: Double,
+  /** Where along the street it turns for its far junction, or null where it is one bow from end to end. */
+  private val turnAt: Double?
 ) {
 
   /** A point on the street and the way the street runs there, for a walker who set out from [from]. */
@@ -46,16 +48,47 @@ internal class StreetBend private constructor(
 
   /** The street as a line from [from] to its other end. */
   fun line(from: Vec2d): List<Vec2d> {
-    return (0..CURVE_PIECES).map { at(from, length * it / CURVE_PIECES).point }
+    val forwards = from.distanceSquaredTo(start) < 1e-6
+    val points = stops().map { u -> start + along * (u * length) + across * (height * shape(u)) }
+    return if (forwards) points else points.reversed()
   }
 
-  /** One bow from end to end: a street that wanders both ways in fifty metres is a drawing error, not a street. */
+  /** Where the line needs a point: evenly along a bow, and only in the turn of a street that is straight before it. */
+  private fun stops(): List<Double> {
+    val turn = turnAt ?: return (0..CURVE_PIECES).map { it.toDouble() / CURVE_PIECES }
+    val straight = if (turn < 0.5) 1.0 - turn else turn
+    val stops = listOf(0.0) + (0..CURVE_PIECES).map { straight + (1.0 - straight) * it / CURVE_PIECES }
+    return if (turn < 0.5) stops.map { 1.0 - it }.reversed() else stops
+  }
+
   private fun shape(u: Double): Double {
-    return sin(PI * u)
+    val turn = turnAt ?: return sin(PI * u)
+    return if (turn < 0.5) hook(1.0 - u, 1.0 - turn) else hook(u, turn)
   }
 
   private fun slope(u: Double): Double {
-    return PI * cos(PI * u)
+    val turn = turnAt ?: return PI * cos(PI * u)
+    return if (turn < 0.5) -hookSlope(1.0 - u, 1.0 - turn) else hookSlope(u, turn)
+  }
+
+  /**
+   * A straight run that aims a little beside the far junction, then one curve onto it past [turn].
+   *
+   * A long street is straight because it was laid out to somewhere, and bends only where it has to meet what
+   * already stood there. The curve takes up the straight's slope where they meet, so there is no corner.
+   */
+  private fun hook(u: Double, turn: Double): Double {
+    if (u <= turn) return u / turn
+    val v = (u - turn) / (1.0 - turn)
+    val rise = (1.0 - turn) / turn
+    return 1.0 + rise * v - (1.0 + rise) * v * v
+  }
+
+  private fun hookSlope(u: Double, turn: Double): Double {
+    if (u <= turn) return 1.0 / turn
+    val v = (u - turn) / (1.0 - turn)
+    val rise = (1.0 - turn) / turn
+    return (rise - 2.0 * (1.0 + rise) * v) / (1.0 - turn)
   }
 
   companion object {
@@ -83,7 +116,12 @@ internal class StreetBend private constructor(
       if (kind > 1.0 - STRAIGHT_SHARE) return null
 
       val bow = length * (LEAST_BOW + roll(key, BOW_SALT) * (MOST_BOW - LEAST_BOW))
-      return StreetBend(start, along, length, across, min(bow, HIGHEST_BOW))
+      val turnAt = when {
+        length < SHORTEST_HOOKED -> null
+        roll(key, END_SALT) < 0.5 -> HOOK_TURN
+        else -> 1.0 - HOOK_TURN
+      }
+      return StreetBend(start, along, length, across, min(bow, HIGHEST_BOW), turnAt)
     }
 
     /** Below this a street is too short to read as bent. Metres. */
@@ -97,10 +135,17 @@ internal class StreetBend private constructor(
     private const val MOST_BOW = 0.1
     private const val HIGHEST_BOW = 10.0
 
+    /** From this length a street runs straight and turns at one end. A shorter one is all turn, so it bows. Metres. */
+    private const val SHORTEST_HOOKED = 80.0
+
+    /** Share of a hooked street that is straight before it turns. */
+    private const val HOOK_TURN = 0.7
+
     private const val CURVE_PIECES = 6
 
     private const val KIND_SALT = 0x81L
     private const val SIDE_SALT = 0x82L
     private const val BOW_SALT = 0x83L
+    private const val END_SALT = 0x84L
   }
 }
