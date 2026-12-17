@@ -254,7 +254,7 @@ class SettlementStage(
   // surface the chunk tier actually builds, and are the width of a road rather than of a footpath.
   // 3: roads carry their `RoadClass`, meander off the routed line, and a village spur ends on the trunk it
   // joins rather than at a cell centre beside it.
-  override val version = 5
+  override val version = 6
 
   override val paramsVersion get() = GenRng.hash(
     params.digest().value, Culture.catalogueDigest(), SettlementTier.catalogueDigest(), RoadClass.catalogueDigest()
@@ -1469,8 +1469,8 @@ class SettlementStage(
   /**
    * [road] bent so that it crosses each river it bridges along a grid axis. See [BridgeLine] for why.
    *
-   * A crossing keeps its slant where there is no room to turn: at the road's end, with the next crossing too
-   * near, or where the turn would take the road into a lake or the sea.
+   * The bend is as long as there is room for: shorter at the road's end or with the next crossing near. Where
+   * not even the shortest fits the road keeps its line, and meets a deck that lies along the grid all the same.
    */
   private fun squaredToItsBridges(road: Polyline, crossings: List<Crossing>, wet: (Vec2d) -> Boolean): Polyline {
     val points = ArrayList<Vec2d>(road.vertexCount)
@@ -1483,30 +1483,20 @@ class SettlementStage(
       val at = crossing.roadArcLength
       val bearing = BridgeLine.across(crossing.downstream, road.tangentAt(at))
       val halfDeck = halfGapAlong(bearing, crossing.downstream, crossing.channelWidth) + BRIDGE_RAMP
-      val turn = halfDeck + max(SHORTEST_BRIDGE_APPROACH, halfDeck)
-      val start = at - turn
-      val end = at + turn
+      val others = crossings.filter { it !== crossing }
 
-      val alone = crossings.none { it !== crossing && abs(it.roadArcLength - at) <= turn }
-      if (start <= taken || end >= road.length || !alone) continue
+      val turned = BRIDGE_APPROACHES
+        .map { halfDeck + max(it, halfDeck * it / BRIDGE_APPROACHES.first()) }
+        .filter { turn -> at - turn > taken && at + turn < road.length && others.none { abs(it.roadArcLength - at) <= turn } }
+        .firstNotNullOfOrNull { turn -> turnOnto(road, crossing, bearing, halfDeck, turn, wet) }
+        ?: continue
 
-      val from = road.pointAt(start)
-      val to = road.pointAt(end)
-      val onto = BridgeLine.approach(from, road.tangentAt(start), crossing.point - bearing * halfDeck, bearing)
-      val off = BridgeLine.approach(to, -road.tangentAt(end), crossing.point + bearing * halfDeck, -bearing).reversed()
-      // Along the whole turn and not at its corners only: every crossing gets stations of its own later, and
-      // those fall between the corners.
-      val turned = Polyline(listOf(from) + onto + off + to)
-      val steps = (turned.length / WET_STEP).toInt()
-      if ((0..steps).any { wet(turned.pointAt(turned.length * it / steps)) }) continue
-
+      val start = at - turned.reach
+      val end = at + turned.reach
       while (vertex < road.vertexCount && road.arcLengthAt(vertex) < start - STATION_SLACK) {
         points.add(road.points[vertex++])
       }
-      points.add(from)
-      points.addAll(onto)
-      points.addAll(off)
-      points.add(to)
+      points.addAll(turned.line.points)
 
       while (vertex < road.vertexCount && road.arcLengthAt(vertex) <= end + STATION_SLACK) vertex++
       taken = end
@@ -1516,6 +1506,39 @@ class SettlementStage(
 
     while (vertex < road.vertexCount) points.add(road.points[vertex++])
     return Polyline(points)
+  }
+
+  /** A stretch of road bent onto a bridge: [reach] metres of the old road either side of the crossing. */
+  private class Turned(val line: Polyline, val reach: Double)
+
+  /**
+   * The road from [reach] metres before the crossing to as far after it, bent onto a deck along [bearing].
+   *
+   * Null where the bend would take the road into a lake or the sea that it kept out of before.
+   */
+  private fun turnOnto(
+    road: Polyline,
+    crossing: Crossing,
+    bearing: Vec2d,
+    halfDeck: Double,
+    reach: Double,
+    wet: (Vec2d) -> Boolean
+  ): Turned? {
+    val start = crossing.roadArcLength - reach
+    val end = crossing.roadArcLength + reach
+    val from = road.pointAt(start)
+    val to = road.pointAt(end)
+    val onto = BridgeLine.approach(from, road.tangentAt(start), crossing.point - bearing * halfDeck, bearing)
+    val off = BridgeLine.approach(to, -road.tangentAt(end), crossing.point + bearing * halfDeck, -bearing).reversed()
+    val line = Polyline(listOf(from) + onto + off + to)
+
+    // Along the whole turn and not at its corners only: every crossing gets stations of its own later, and
+    // those fall between the corners. Against the road as it was, because a river that leaves a lake is
+    // crossed in a cell the kilometre grid already calls water.
+    val steps = max(1, (line.length / WET_STEP).toInt())
+    val wetNow = (0..steps).any { wet(line.pointAt(line.length * it / steps)) }
+    val wetBefore = (0..steps).any { wet(road.pointAt(start + (end - start) * it / steps)) }
+    return if (wetNow && !wetBefore) null else Turned(line, reach)
   }
 
   private class Crossing(
@@ -1647,7 +1670,11 @@ class SettlementStage(
     roadClass: RoadClass,
     ground: BaseHeightField
   ): PointMarker {
-    val bearing = road.tangentAt(crossing.roadArcLength)
+    // Along the grid whatever the road does: the road was bent onto this line where there was room, and where
+    // there was none the deck still has to be one a player could have built.
+    val bearing = BridgeLine.across(crossing.downstream, road.tangentAt(crossing.roadArcLength))
+    val alongDeck = halfGapAlong(bearing, crossing.downstream, crossing.channelWidth)
+    val halfSpan = max(alongDeck, crossing.halfGap) + BRIDGE_RAMP
     val deck = sampleElevation(ground, crossing.point) + BRIDGE_CLEARANCE
 
     return PointMarker(
@@ -1658,7 +1685,7 @@ class SettlementStage(
         .channel(BridgeChannels.DECK_ELEVATION) { deck }
         // Out to where the road is whole again: a deck that ends with the gap meets a carriageway still
         // narrowing to nothing.
-        .channel(BridgeChannels.SPAN) { (crossing.halfGap + BRIDGE_RAMP) * 2.0 }
+        .channel(BridgeChannels.SPAN) { halfSpan * 2.0 }
         .channel(BridgeChannels.HALF_WIDTH) { roadClass.halfWidth }
         // Stored rather than recomputed, so that a chunk laying the deck needs only the marker.
         .channel(BridgeChannels.BEARING_X) { bearing.x }
@@ -1755,8 +1782,8 @@ class SettlementStage(
 
     private const val WET_STEP = 2.0
 
-    /** Metres of road a bridge's approach bends over, at least. A longer deck takes as long a bend. */
-    private const val SHORTEST_BRIDGE_APPROACH = 30.0
+    /** Metres of road a bridge's approach bends over: the first that fits. A longer deck takes a longer bend. */
+    private val BRIDGE_APPROACHES = listOf(30.0, 15.0, 6.0)
 
     /** Metres over which a road narrows to nothing before a crossing. The deck covers them. */
     private const val BRIDGE_RAMP = 4.0
