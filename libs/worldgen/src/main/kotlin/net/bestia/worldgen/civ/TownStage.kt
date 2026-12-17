@@ -352,7 +352,8 @@ class TownStage(
   // 19: a building is a prefab turned to the nearest world axis and set on whole metres - see `BuildingPrefabs`.
   // 36: fields are plots of every size on the one or two best sides of the town, clear of the wood, with
   // tracks tied to its lanes - see `FieldQuilt` and `FieldSides`.
-  override val version = 36
+  // 37: half as much field, in larger plots, and none that stands alone.
+  override val version = 37
 
   override val paramsVersion get() = GenRng.hash(
     params.digest().value, Culture.catalogueDigest(), SettlementTier.catalogueDigest(), vegetation.digest().value

@@ -53,6 +53,13 @@ internal class FieldQuilt private constructor(val plots: List<Plot>, private val
       return if (cut.northSouth) minY..maxY else minX..maxX
     }
 
+    /** Whether [other] lies against this plot: the two share a stretch of side, not only a corner. */
+    fun adjoins(other: Plot): Boolean {
+      val alongX = minOf(maxX, other.maxX) - maxOf(minX, other.minX)
+      val alongY = minOf(maxY, other.maxY) - maxOf(minY, other.minY)
+      return (abs(alongX) < ON_LINE && alongY > ON_LINE) || (abs(alongY) < ON_LINE && alongX > ON_LINE)
+    }
+
     private fun marginOn(side: Int): Double {
       return if (trackSides and side != 0) TRACK * 0.5 else HEDGE * 0.5
     }
@@ -220,14 +227,14 @@ internal class FieldQuilt private constructor(val plots: List<Plot>, private val
     private const val HEDGE = 2.0
 
     /** Square metres a piece of ground is no longer cut below: somewhere between the two, by its own roll. */
-    private const val SMALLEST_HOLDING = 3_500.0
-    private const val LARGEST_HOLDING = 18_000.0
+    private const val SMALLEST_HOLDING = 6_000.0
+    private const val LARGEST_HOLDING = 26_000.0
 
     /** Square metres of ground a cut must divide to be a track rather than a hedge. */
-    private const val TRACK_AREA = 45_000.0
+    private const val TRACK_AREA = 60_000.0
 
     /** Metres a piece is not cut narrower than. */
-    private const val SHORTEST_SIDE = 36.0
+    private const val SHORTEST_SIDE = 44.0
 
     /** How much longer than wide a piece must be for the cut to go across it without asking the dice. */
     private const val NEAR_SQUARE = 1.25
@@ -237,11 +244,11 @@ internal class FieldQuilt private constructor(val plots: List<Plot>, private val
     private const val CUT_TO = 0.7
 
     /** Share of holdings left as one field. */
-    private const val WHOLE_SHARE = 0.4
+    private const val WHOLE_SHARE = 0.45
 
     /** Metres across a strip. */
-    private const val NARROWEST_STRIP = 22.0
-    private const val WIDEST_STRIP = 44.0
+    private const val NARROWEST_STRIP = 30.0
+    private const val WIDEST_STRIP = 58.0
 
     /** How much wider the widest strip of a holding may be than the narrowest, as a share. */
     private const val UNEVEN = 0.9

@@ -4,6 +4,7 @@ import net.bestia.worldgen.pipeline.GeneratedWorld
 import net.bestia.worldgen.pipeline.StandardWorld
 import net.bestia.worldgen.pipeline.TestWorlds
 import net.bestia.worldgen.pipeline.WorldParams
+import org.junit.jupiter.api.Disabled
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
@@ -49,6 +50,11 @@ class TownMetricsTest {
     }
   }
 
+  // The control no longer controls anything. `branchChance` only steers streets that are grown, and a town's
+  // streets are now laid round its quarters (`QuarterStreets`), so both worlds measure the same within noise:
+  // 0.409 against 0.413 when this was switched off. It needs a control that removes the cross streets of the
+  // quarter layout before it says anything again.
+  @Disabled("branchChance no longer removes a town's cross streets, see the comment above")
   @Test
   fun `the wheel detector reads the side streets that make the wheel`() {
     // The claim the metric is built on, asserted rather than assumed: a world with nothing crosswise in it
