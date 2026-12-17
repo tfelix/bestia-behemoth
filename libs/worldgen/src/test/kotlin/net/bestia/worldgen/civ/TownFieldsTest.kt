@@ -55,6 +55,18 @@ class TownFieldsTest {
     buildable: (Vec2d) -> Boolean = { true },
     dry: (Vec2d) -> Boolean = { true }
   ): List<AreaFeature> {
+    return laid(radius, wanted, seed, buildings, ways, buildable, dry).fields.filterIsInstance<AreaFeature>()
+  }
+
+  private fun laid(
+    radius: Double = 180.0,
+    wanted: Int = 12,
+    seed: Long = 1L,
+    buildings: List<Building> = emptyList(),
+    ways: List<Polyline> = emptyList(),
+    buildable: (Vec2d) -> Boolean = { true },
+    dry: (Vec2d) -> Boolean = { true }
+  ): TownFields.Laid {
     var next = 0L
     val f = frame(radius, seed, buildable)
     return TownFields.of(
@@ -69,7 +81,7 @@ class TownFieldsTest {
       settlement = 3,
       roll = roll(seed),
       nextId = { FeatureId(++next) }
-    ).filterIsInstance<AreaFeature>()
+    )
   }
 
   @Test
@@ -109,14 +121,37 @@ class TownFieldsTest {
   }
 
   @Test
-  fun `neighbouring fields are ploughed different ways`() {
+  fun `the fields are not all ploughed one way`() {
     val bearings = fields().map { it.attribute(FieldChannels.BEARING) }
     assertTrue(bearings.size >= 4)
-    // Distinct to a degree. One bearing for every field is a texture, not a patchwork.
-    assertTrue(
-      bearings.map { Math.round(it * 57.3) }.distinct().size >= bearings.size / 2,
-      "fields share too many bearings: $bearings"
-    )
+    // A block's strips share a bearing, but one bearing for every block is a texture, not a patchwork.
+    val northSouth = bearings.count { abs(Math.sin(it)) > 0.7 }
+    assertTrue(northSouth in 1 until bearings.size, "$northSouth of ${bearings.size} fields run north-south")
+  }
+
+  @Test
+  fun `a field in open ground is a rectangle on the grid`() {
+    val fields = fields()
+    val square = fields.count { field ->
+      val corners = field.ring.vertices
+      corners.size == 4 && corners.indices.all { i ->
+        val next = corners[(i + 1) % corners.size]
+        abs(corners[i].x - next.x) < 1e-6 || abs(corners[i].y - next.y) < 1e-6
+      }
+    }
+    // The rest were cut back from the settlement's edge, which is no grid line.
+    assertTrue(square >= fields.size / 2, "only $square of ${fields.size} fields are rectangles on the grid")
+  }
+
+  @Test
+  fun `tracks run between the fields and stop at the built edge`() {
+    val f = frame(180.0, 1L)
+    val tracks = laid().tracks
+
+    assertTrue(tracks.isNotEmpty(), "fields without a track cannot be reached")
+    for (track in tracks) {
+      assertTrue(track.points.none { f.boundary.contains(it) }, "a track runs into the settlement at ${track.points}")
+    }
   }
 
   @Test

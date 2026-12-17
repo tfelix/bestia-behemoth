@@ -344,7 +344,7 @@ class TownStage(
   // 17: a wall closes across the seam of its circuit, and the towers there stand apart.
   // 18: no building stands across a town wall or in the citadel's keep - see `WorldGround.WallLine` and `keepOf`.
   // 19: a building is a prefab turned to the nearest world axis and set on whole metres - see `BuildingPrefabs`.
-  override val version = 34
+  override val version = 35
 
   override val paramsVersion get() = GenRng.hash(params.digest().value, Culture.catalogueDigest(), SettlementTier.catalogueDigest())
   /**
@@ -726,7 +726,7 @@ class TownStage(
     // The ground the settlement eats off, which covers several times what it stands on. Last, because it is
     // the only thing here laid *outside* the built edge and it wants the finished outline to stay clear of.
     val fieldReach = TownFields.reachFor(builtRadius)
-    out.addAll(
+    val laid =
       TownFields.of(
         frame = frame,
         built = frame.boundary,
@@ -740,7 +740,10 @@ class TownStage(
         roll = roll,
         nextId = nextId
       )
-    )
+    out.addAll(laid.fields)
+    for (track in laid.tracks) {
+      out.addAll(streetFeatures(nextId, track, LANE_RANK, frame, world))
+    }
 
     if (town.wallYear != 0) {
       out.addAll(fortify(town, frame, graph, world, grading, circuits, nextId))
