@@ -10,6 +10,7 @@ import jakarta.annotation.PostConstruct
 import net.bestia.worldgen.civ.BuildingFunction
 import net.bestia.worldgen.civ.BuildingPrefab
 import net.bestia.worldgen.civ.BuildingPrefabs
+import net.bestia.worldgen.civ.PrefabWing
 import net.bestia.worldgen.civ.RoofShape
 import net.bestia.zone.entity.StaticEntityKind
 import net.bestia.zone.structure.StructurePieceCatalogue
@@ -46,6 +47,13 @@ class BuildingPrefabCatalogue(
     val facing: Int = 0,
   )
 
+  private class WingDto(
+    val x: Int,
+    val y: Int,
+    val width: Int,
+    val depth: Int,
+  )
+
   private class PrefabDto(
     val id: Int,
     val name: String,
@@ -55,6 +63,7 @@ class BuildingPrefabCatalogue(
     val storeys: Int,
     val doorX: Int,
     val roof: RoofShape,
+    val wings: List<WingDto> = emptyList(),
     val pieces: List<PieceDto>,
     val anchors: List<AnchorDto> = emptyList(),
   )
@@ -96,7 +105,8 @@ class BuildingPrefabCatalogue(
   }
 
   private fun toLayout(dto: PrefabDto, file: String): BuildingPrefabLayout {
-    val outline = BuildingPrefab(dto.id, dto.name, dto.functions, dto.width, dto.depth, dto.storeys, dto.doorX)
+    val wings = dto.wings.map { PrefabWing(it.x, it.y, it.width, it.depth) }
+    val outline = BuildingPrefab(dto.id, dto.name, dto.functions, dto.width, dto.depth, dto.storeys, dto.doorX, wings)
     val expected = BuildingPrefabs.ALL.firstOrNull { it.id == dto.id }
     require(outline == expected) { "$file says $outline, worldgen's BuildingPrefabs says $expected" }
 
