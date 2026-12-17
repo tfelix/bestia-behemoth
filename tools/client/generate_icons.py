@@ -61,7 +61,7 @@ ITEM_PREFIX = (
     "Pixel art RPG item inventory icon, single object, centered, thick dark outline, vibrant colors, "
     "no text, no monsters, no characters. It is an inanimate item:"
 )
-BESTIA_SKILL_MIN_ID = 2000  # bestia skills (2000+) get their own prompt: description only, and no people
+BESTIA_SKILL_MIN_ID = 2000  # bestia skills (2000+) get their own prompt: no people
 BESTIA_SKILL_PREFIX = (
     "Pixel art RPG skill icon, single object, centered, thick dark outline, vibrant colors, no text, "
     "avoid depicting people:"
@@ -206,10 +206,11 @@ def short_description(text: str) -> str:
 
 
 def build_prompt(asset: Asset) -> str:
-    if asset.kind == "skill" and asset.id >= BESTIA_SKILL_MIN_ID:
-        return f"{BESTIA_SKILL_PREFIX} {short_description(asset.description) or asset.name}"
     subject = f"{asset.name} ({asset.hint})" if asset.hint else asset.name
-    prefix = ITEM_PREFIX if asset.kind == "item" else STYLE_PREFIX
+    if asset.kind == "item":
+        prefix = ITEM_PREFIX
+    else:
+        prefix = BESTIA_SKILL_PREFIX if asset.id >= BESTIA_SKILL_MIN_ID else STYLE_PREFIX
     return " ".join(part for part in (prefix, f"{subject}.", short_description(asset.description)) if part)
 
 
