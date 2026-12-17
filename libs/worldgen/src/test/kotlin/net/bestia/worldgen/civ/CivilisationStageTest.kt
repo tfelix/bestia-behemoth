@@ -263,8 +263,20 @@ class CivilisationStageTest {
     for (road in roads) {
       val roadCorridor = road.stations.channel(PolylineFeature.CORRIDOR_CHANNEL)
       for (river in rivers) {
+        val riverWidth = river.stations.channel(Profiles.CHANNEL_WIDTH)
         for (crossing in Intersections.of(road.centerline, river.centerline)) {
           val u = road.centerline.stationParamAt(crossing.sA)
+
+          // Bank to bank, not only mid-stream: the gap is as tight as the channel now, so its ends are where a
+          // road would first reach back into the water.
+          val halfWidth = river.stations.sample(riverWidth, river.centerline.stationParamAt(crossing.sB)) * 0.5
+          for (bank in doubleArrayOf(-halfWidth, halfWidth)) {
+            val atBank = road.centerline.stationParamAt(crossing.sA + bank)
+            assertTrue(
+              road.stations.sample(roadCorridor, atBank) <= 0.0,
+              "the road reaches into the channel beside its crossing at ${crossing.point}"
+            )
+          }
           // Non-positive rather than exactly zero. Station values are interpolated with a cubic spline, so a
           // stretch of zeroes between two positive widths undershoots slightly below zero on the way in - which
           // is harmless and in fact safer than zero, because what matters is that the corridor never *exceeds*
@@ -281,6 +293,33 @@ class CivilisationStageTest {
     }
 
     assertTrue(checked > 0, "no road crossed a river in this world, so nothing was tested")
+  }
+
+  @Test
+  fun `a bridge over a narrow river is a short bridge`() {
+    // The gap used to be widened to three road stations, so every deck was 180 m whatever it crossed.
+    val bridges = world.world.features.all()
+      .filter { it.kind == FeatureKind.BRIDGE }
+      .filterIsInstance<PointMarker>()
+    val rivers = world.world.features.all()
+      .filter { it.kind == FeatureKind.RIVER_CHANNEL }
+      .filterIsInstance<PolylineFeature>()
+
+    var checked = 0
+    for (bridge in bridges) {
+      val river = rivers.minBy { it.centerline.project(bridge.position).distance }
+      val projection = river.centerline.project(bridge.position)
+      if (projection.distance > 1.0) continue
+
+      val width = river.stations.sample(river.stations.channel(Profiles.CHANNEL_WIDTH), projection.u)
+      // Three times the channel covers the slant a road may cross at; the rest is the clear bank and the ramps.
+      val longest = width * 3.0 + 50.0
+      val span = bridge.attribute(BridgeChannels.SPAN)
+      assertTrue(span <= longest, "a bridge of ${"%.0f".format(span)} m over a river ${"%.0f".format(width)} m wide")
+      checked++
+    }
+
+    assertTrue(checked > 0, "no bridge stood on a river in this world, so nothing was tested")
   }
 
   @Test
@@ -370,7 +409,9 @@ class CivilisationStageTest {
     // degrees: interior vertices with no curvature at all. Meandered, almost none of them are straight.
     for (road in roads) {
       if (RoadClass.of(road) == RoadClass.COBBLED || road.centerline.length < 2_000.0) continue
-      val line = road.centerline
+      // Resampled, because a road carries extra stations round each river crossing. They lie on the line as
+      // routed and so are straight by construction, which says nothing about the meander.
+      val line = road.centerline.resample(60.0)
       val straight = (1 until line.vertexCount - 1).count { abs(line.signedCurvatureAt(it)) < 1e-9 }
       assertTrue(
         straight < (line.vertexCount - 2) * 0.1,

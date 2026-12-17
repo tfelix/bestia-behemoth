@@ -111,16 +111,16 @@ class DressingStageTest {
   /**
    * A waterfront settlement gets a pier with a boat at it, its deck above the water.
    *
-   * Pinned to seed 3, which has a town near enough the sea: settlements in this generator rarely stand on the
+   * Pinned to seed 8, which has a town near enough the sea: settlements in this generator rarely stand on the
    * shore, so most seeds legitimately have none, and a check that passes vacuously on them proves nothing.
    */
   @Test
   fun `a waterfront settlement has a pier with a boat at it`() {
-    val coastal = TestWorlds.get(WorldConfig(seed = 3L, widthCells = 128, heightCells = 128))
+    val coastal = TestWorlds.get(WorldConfig(seed = 8L, widthCells = 128, heightCells = 128))
     val markers = coastal.world.features.all().filter { it.kind == FeatureKind.FIXTURE }.filterIsInstance<PointMarker>()
     val piers = markers.filter { kindOf(it) == FixtureKind.PIER }
     val boats = markers.filter { kindOf(it) == FixtureKind.BOAT }
-    println("seed 3: ${piers.size} piers, ${boats.size} boats")
+    println("seed 8: ${piers.size} piers, ${boats.size} boats")
     assertTrue(piers.isNotEmpty(), "no pier on a world with a waterfront town")
     assertTrue(boats.isNotEmpty(), "piers with no boats")
     for (pier in piers) {
