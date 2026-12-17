@@ -217,6 +217,10 @@ class PromptTest(unittest.TestCase):
         self.assertTrue(prompt.startswith(gi.STYLE_PREFIX))
         self.assertIn("Iron Sword (piece of equipment).", prompt)
 
+    def test_bestia_skill_prompt_names_the_attack_before_its_description(self):
+        skill = gi.Asset("skill", gi.BESTIA_SKILL_MIN_ID, "x", "Rock Throw", "A thrown rock.", Path("x.tres"), None, False, "")
+        self.assertEqual(f"{gi.BESTIA_SKILL_PREFIX} Rock Throw. A thrown rock.", gi.build_prompt(skill))
+
     def test_no_hint_means_no_brackets(self):
         self.assertIn("Iron Sword.", gi.build_prompt(self.asset("A blade.", hint="")))
 
