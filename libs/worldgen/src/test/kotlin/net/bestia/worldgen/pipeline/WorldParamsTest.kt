@@ -175,7 +175,8 @@ class WorldParamsTest {
     // Moved with `ChunkMaterializer.VERSION` 37, when a town took the heaviest road of a shared corridor as its street.
     // Moved with `ChunkMaterializer.VERSION` 38, when every bridge deck was laid along the grid.
     // Moved with `ChunkMaterializer.VERSION` 39, when big junctions opened into small places.
-    assertEquals(596_420_898_944_369_259L, WorldParams.DEFAULT.chunkTierVersion, "re-pin: the chunk tier moved")
+    // Moved with `ChunkMaterializer.VERSION` 40, when fields became strips in blocks on the grid.
+    assertEquals(-6_792_706_174_137_750_702L, WorldParams.DEFAULT.chunkTierVersion, "re-pin: the chunk tier moved")
   }
 
   private fun config() = StandardWorld.demoConfig().copy(widthCells = 64, heightCells = 64)
