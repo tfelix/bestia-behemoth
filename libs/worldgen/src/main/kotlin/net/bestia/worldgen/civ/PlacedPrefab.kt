@@ -70,6 +70,13 @@ internal data class PlacedPrefab(
       return halfWidth * c + halfDeep * s <= halfFrontage && halfWidth * s + halfDeep * c <= halfDepth
     }
 
+    /** Half of what [prefab], turned to the world axis nearest [inwards], takes of a plot's depth. */
+    fun halfDepthAlong(prefab: BuildingPrefab, inwards: Vec2d): Double {
+      val axis = turned(0.0, 1.0, (0..3).maxBy { turned(0.0, 1.0, it) dot inwards })
+
+      return prefab.width / 2.0 * abs(axis cross inwards) + prefab.depth / 2.0 * abs(axis dot inwards)
+    }
+
     /** The pieces' rotation: one turn takes x+ to y-. */
     fun turned(x: Double, y: Double, turns: Int): Vec2d {
       return when (Math.floorMod(turns, 4)) {

@@ -195,7 +195,8 @@ class EconomyStage(
   // 2: road traffic is read from the stored `RoadClass` instead of guessed from the width, which had counted
   // every road in the world as a highway.
   // 3: the catchment counts its trees, for the runtime to measure felled woods against.
-  override val version = 3
+  // 4: the post office is kept in a hall, not in the market hall.
+  override val version = 4
 
   override val paramsVersion get() = GenRng.hash(
     params.digest().value, vegetation.digest().value, Culture.catalogueDigest(), SettlementTier.catalogueDigest(),
@@ -498,8 +499,9 @@ class EconomyStage(
 
   private fun preferredFunctions(type: BusinessType): List<BuildingFunction> = when {
     type.id == "temple" -> listOf(BuildingFunction.TEMPLE, BuildingFunction.CIVIC)
-    // On the market square, where the design docs put it and where a player looks first.
-    type.id == "post_office" -> listOf(BuildingFunction.MARKET, BuildingFunction.CIVIC, BuildingFunction.SHOP)
+    // In a hall of its own. The halls take the best plots after the market hall's, so it is by the square, where
+    // the design docs put it and where a player looks first. The market hall is the auction house.
+    type.id == "post_office" -> listOf(BuildingFunction.CIVIC, BuildingFunction.MARKET, BuildingFunction.SHOP)
     type.id == "inn" -> listOf(BuildingFunction.INN, BuildingFunction.SHOP)
     type.id == "bestia_center" -> listOf(BuildingFunction.CIVIC, BuildingFunction.SHOP)
     type.id == "barracks" -> listOf(BuildingFunction.FORTIFICATION, BuildingFunction.CIVIC)
