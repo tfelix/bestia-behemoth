@@ -1,6 +1,7 @@
 package net.bestia.zone.cartography.render
 
 import net.bestia.worldgen.civ.DistrictKind
+import net.bestia.worldgen.civ.RoadClass
 import net.bestia.worldgen.render.Colors
 
 /**
@@ -44,6 +45,15 @@ class PlanPalette(
   /** Label ink. */
   val ink: Int
 ) {
+
+  /** A country road's surface: yellow for the paved one, as a hiking map has it, and paler the lighter the way. */
+  fun roadTone(roadClass: RoadClass): Int {
+    return when (roadClass) {
+      RoadClass.COBBLED -> Colors.rgb(246, 201, 79)
+      RoadClass.DIRT_ROAD -> Colors.rgb(236, 214, 150)
+      RoadClass.TRAIL -> Colors.rgb(226, 214, 184)
+    }
+  }
 
   /**
    * The fill a quarter gets.
