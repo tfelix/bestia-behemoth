@@ -43,6 +43,7 @@ class SpawnerSystemTest {
   private var borderAtX: Long? = null
   private val owned = mockk<OwnedCells> {
     every { owns(any<Vec3L>()) } answers { borderAtX?.let { firstArg<Vec3L>().x < it } ?: true }
+    every { ownsTheWholeWorld() } answers { borderAtX == null }
   }
   private val system =
     SpawnerSystem(bestiaSpawner, cellIndex, deletionQueue, clock, manaTiers = manaTiers, distant = distant, owned = owned)
@@ -155,6 +156,51 @@ class SpawnerSystemTest {
 
     assertTrue(places.isNotEmpty())
     assertTrue(places.all { it.x < 0 }, "none across the border: $places")
+  }
+
+  private fun denCreatureFromElsewhere(at: Vec3L, featureId: Long): EntityId {
+    return world.createEntity { id ->
+      world.add(id, Position.fromVec3(at))
+      world.add(id, DenMember(identity(featureId)))
+    }
+  }
+
+  @Test
+  fun `a den creature that came over the border goes when no player is near it for a while`() {
+    borderAtX = 10_000L
+    val stray = denCreatureFromElsewhere(Vec3L(0, 0, 0), featureId = 99L)
+    val player = placePlayer(Vec3L(50, 0, 0))
+
+    tick(SpawnerSystem.UNLOAD_DELAY_SECONDS + 10f)
+    assertTrue(world.isAlive(stray), "a player is near")
+
+    moveTo(player, Vec3L(5_000, 0, 0))
+    tick(SpawnerSystem.UNLOAD_DELAY_SECONDS + 10f)
+
+    assertFalse(world.isAlive(stray))
+  }
+
+  @Test
+  fun `a den creature that comes home takes a free place in its den`() {
+    borderAtX = 10_000L
+    val den = placeDen(Vec3L(0, 0, 0), pack = 1, respawnSeconds = 600f..600f).spawner
+    placePlayer(Vec3L(50, 0, 0))
+    tick(1f)
+    world.destroy(spawned.single())
+    val home = denCreatureFromElsewhere(Vec3L(5, 0, 0), featureId = 1L)
+
+    tick(10f)
+
+    assertEquals(setOf(home), den.spawnedEntities.toSet())
+  }
+
+  @Test
+  fun `a node alone leaves a den creature no den counts where it is`() {
+    val unlisted = denCreatureFromElsewhere(Vec3L(0, 0, 0), featureId = 99L)
+
+    tick(SpawnerSystem.UNLOAD_DELAY_SECONDS + 10f)
+
+    assertTrue(world.isAlive(unlisted))
   }
 
   @Test
