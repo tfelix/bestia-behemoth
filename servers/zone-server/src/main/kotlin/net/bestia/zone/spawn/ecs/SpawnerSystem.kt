@@ -1,5 +1,7 @@
 package net.bestia.zone.spawn.ecs
 
+import net.bestia.zone.cluster.OwnedCells
+import net.bestia.zone.world.anchor.DistantAnchors
 import net.bestia.zone.entity.GameMetrics
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.spawn.BestiaEntitySpawner
@@ -95,6 +97,9 @@ class SpawnerSystem(
   private val metrics: GameMetrics = GameMetrics(),
   private val manaTiers: ManaTiers? = null,
   private val corruption: SpawnCorruption? = null,
+  private val distant: DistantAnchors = DistantAnchors(),
+  /** Null on a node that is not asked where its ground ends: all ground is its own. */
+  private val owned: OwnedCells? = null,
 ) : System {
   override val phase = Phase.SPAWN
 
@@ -150,7 +155,7 @@ class SpawnerSystem(
 
     // Collected once per pass rather than queried per den. With a thousand dens and a handful of players, the
     // other order asks the same question a thousand times.
-    val players = AnchorPositions.of(world)
+    val players = AnchorPositions.of(world, distant)
     val night by lazy { clock.now().isNight }
 
     // Broad phase per player, then the exact per-den test against that player only: a den in some other

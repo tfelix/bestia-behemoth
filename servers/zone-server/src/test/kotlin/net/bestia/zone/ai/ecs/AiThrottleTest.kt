@@ -1,5 +1,6 @@
 package net.bestia.zone.ai.ecs
 
+import net.bestia.zone.world.anchor.DistantAnchors
 import net.bestia.zone.ai.core.state.Blackboard
 import net.bestia.zone.ai.domain.bestia.BestiaDomain
 import net.bestia.zone.ecs.core.World
@@ -30,7 +31,8 @@ class AiThrottleTest {
   private val visibility = mockk<EntityVisibility>().also {
     every { it.observersOf(any()) } answers { observers[firstArg()] ?: emptySet() }
   }
-  private val sut = AiThrottle(config, players, visibility)
+  private val distant = DistantAnchors()
+  private val sut = AiThrottle(config, players, visibility, distant)
 
   private val world = testWorld()
 
@@ -41,6 +43,14 @@ class AiThrottleTest {
   @Test
   fun `an ambient creature near a player gets full detail`() {
     val id = agent(at = Vec3L(10, 10, 0), throttleable = true)
+
+    assertEquals(AiDetail.FULL, detailOf(id))
+  }
+
+  @Test
+  fun `a player of another node counts like one of this node`() {
+    val id = agent(at = Vec3L(1_000, 1_000, 0), throttleable = true)
+    distant.replace(nodeId = 32, positions = listOf(Vec3L(1_010, 1_000, 0)))
 
     assertEquals(AiDetail.FULL, detailOf(id))
   }
