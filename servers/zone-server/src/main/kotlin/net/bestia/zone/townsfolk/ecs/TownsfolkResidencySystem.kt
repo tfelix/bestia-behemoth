@@ -1,5 +1,6 @@
 package net.bestia.zone.townsfolk.ecs
 
+import net.bestia.zone.world.anchor.DistantAnchors
 import net.bestia.zone.entity.ecs.WardProtected
 import net.bestia.zone.entity.GameMetrics
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -53,6 +54,7 @@ class TownsfolkResidencySystem(
   private val fates: SettlementFates = SettlementFates.NONE,
   private val deaths: TownsfolkDeaths? = null,
   private val metrics: GameMetrics = GameMetrics(),
+  private val distant: DistantAnchors = DistantAnchors(),
 ) : System {
   override val phase = Phase.SPAWN
   override val after = setOf(AmbientSpawnerSystem::class)
@@ -182,7 +184,7 @@ class TownsfolkResidencySystem(
 
   /** The same anchor set the other spawners use: only a player who has picked a master. */
   private fun activePlayerPositions(world: World): List<Vec3L> =
-    world.query(Position::class, ActivePlayer::class).map { get<Position>().toVec3L() }
+    world.query(Position::class, ActivePlayer::class).map { get<Position>().toVec3L() } + distant.positions()
 
   private companion object {
     val LOG = KotlinLogging.logger { }
