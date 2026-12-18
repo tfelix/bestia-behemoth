@@ -1126,14 +1126,31 @@ management:
       shard: \${zone.shard-id}
 
 cartography:
-  # Where baked tiles live. Regenerable: the directory is keyed by world shape, pipeline and style version, so
-  # deleting it costs render time and nothing else.
+  # Where rendered tiles are kept. Deleting it costs render time and nothing else. The tiles lie in a folder
+  # named after the world, the generator version and the map drawing version. A boot deletes every other
+  # folder in here, so a new world or a changed renderer starts with an empty map and renders it anew.
   cache-dir: ./build/map-cache
-  # The zoom levels the map has tiles for: 0 is 1 m per pixel, and each level up doubles that. A client zooms
-  # between these and no others. Empty serves every level the world has. Example: [0, 3, 6].
-  levels: []
+  # The zoom levels the map has tiles for. A client zooms between these and no others. A tile is 256 pixels.
+  #
+  #   level   m per pixel   a tile covers   tiles of a 128 km world
+  #     0          1            256 m            250,000
+  #     1          2            512 m             62,500
+  #     2          4              1 km            15,625
+  #     3          8              2 km             3,969
+  #     4         16              4 km             1,024
+  #     5         32              8 km               256
+  #     6         64             16 km                64
+  #     7        128             33 km                16
+  #
+  # 7 is the coarsest level there is. A level the world is too small for is left out. Empty serves every level.
+  #
+  # Keep at least one of the levels 0 to 3 in the list, better two: both clients draw shops, inns and other
+  # services only on those. With [0, 4, 7] a player sees them at level 0 alone, where a screen shows one street.
+  # Houses and streets are drawn up to 8 m per pixel (levels 0 to 3); coarser levels show terrain.
+  levels: [0, 2, 4, 6]
   # Renders every tile of every level into cache-dir in the background after boot. Off, a tile is rendered when
-  # it is first asked for. The finest levels are large: level 0 of a 128 km world is 250,000 tiles.
+  # it is first asked for and kept from then on. Off here, so a local run does not write gigabytes of tiles on
+  # every new world: the four levels above are 267,000 tiles on a 128 km world. Turn it on for a real server.
   prerender: false
   prerender-threads: 1
   starter-chart-radius-metres: 5000
