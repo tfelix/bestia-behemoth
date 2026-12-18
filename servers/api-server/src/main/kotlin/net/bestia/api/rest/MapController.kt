@@ -40,11 +40,13 @@ class MapController(
   private val metrics: EndpointMetrics,
 ) {
 
+  /** [levels] are the zoom levels that have tiles, finest first. A client zooms between these and no others. */
   data class MapMeta(
     val worldMapVersion: String,
     val tileSize: Int,
     val minLevel: Int,
     val maxLevel: Int,
+    val levels: List<Int>,
     val worldWidthMetres: Double,
     val worldHeightMetres: Double,
     val metresPerVoxel: Double,
@@ -84,6 +86,7 @@ class MapController(
       info.tileSize,
       info.minLevel,
       info.maxLevel,
+      info.levels,
       info.worldWidthMetres,
       info.worldHeightMetres,
       info.metresPerVoxel,

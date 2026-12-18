@@ -206,12 +206,16 @@ sealed interface ZoneAnswer {
     data class Entry(val speciesId: Long, val caught: Boolean, val firstSeenEpochMs: Long)
   }
 
-  /** [metresPerVoxel] is for a reader that places entities by their voxel position, as the game client does. */
+  /**
+   * [levels] are the zoom levels that have tiles, finest first; [minLevel] and [maxLevel] are its ends.
+   * [metresPerVoxel] is for a reader that places entities by their voxel position, as the game client does.
+   */
   data class MapInfo(
     val worldMapVersion: String,
     val tileSize: Int,
     val minLevel: Int,
     val maxLevel: Int,
+    val levels: List<Int>,
     val worldWidthMetres: Double,
     val worldHeightMetres: Double,
     val metresPerVoxel: Double,

@@ -18,9 +18,22 @@ import org.springframework.boot.context.properties.ConfigurationProperties
  *   what `CARTOGRAPHY` is for is charting somewhere *else*.
  * @property cacheDir root of the on-disk tile cache. One directory per [MapWorldKey] beneath it, so deleting the
  *   lot costs render time and nothing else - tiles are a pure function of the world and the styles.
+ * @property levels the zoom levels the map serves, as [net.bestia.zone.cartography.tile.TileId] levels: 0 is one
+ *   metre per pixel, and each level up doubles that. Empty serves every level the world has.
+ * @property prerender whether the zone renders every tile of every served level in the background after boot.
+ *   Without it a tile is rendered when it is first asked for.
+ * @property prerenderThreads how many threads that takes. Each holds its own rasters, so memory is the limit.
  */
 @ConfigurationProperties("cartography")
 data class CartographyConfig(
   val starterChartRadiusMetres: Double,
   val cacheDir: String,
-)
+  val levels: List<Int> = emptyList(),
+  val prerender: Boolean = false,
+  val prerenderThreads: Int = 1,
+) {
+
+  init {
+    require(prerenderThreads >= 1) { "cartography.prerender-threads must be at least 1, was $prerenderThreads" }
+  }
+}

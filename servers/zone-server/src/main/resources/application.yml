@@ -1129,6 +1129,13 @@ cartography:
   # Where baked tiles live. Regenerable: the directory is keyed by world shape, pipeline and style version, so
   # deleting it costs render time and nothing else.
   cache-dir: ./build/map-cache
+  # The zoom levels the map has tiles for: 0 is 1 m per pixel, and each level up doubles that. A client zooms
+  # between these and no others. Empty serves every level the world has. Example: [0, 3, 6].
+  levels: []
+  # Renders every tile of every level into cache-dir in the background after boot. Off, a tile is rendered when
+  # it is first asked for. The finest levels are large: level 0 of a 128 km world is 250,000 tiles.
+  prerender: false
+  prerender-threads: 1
   starter-chart-radius-metres: 5000
 
 # The Valkey bus (see libs/bus/ and compose.yaml). The zone answers the api-server's questions about an account, keeps

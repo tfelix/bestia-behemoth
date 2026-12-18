@@ -159,7 +159,7 @@ class ApiMetricsScenarioTest : ApiScenarioTestBase() {
         is ZoneQuery.WhoseTicket ->
           if (query.ticket == "metrics-live-ticket") BusReply.ok(request.correlationId, ZoneAnswer.TicketOwner(73))
           else BusReply.of(request.correlationId, BusReply.Status.NOT_FOUND)
-        else -> BusReply.ok(request.correlationId, ZoneAnswer.MapInfo("w", 256, 0, 9, 1.0, 1.0, 1.0))
+        else -> BusReply.ok(request.correlationId, ZoneAnswer.MapInfo("w", 256, 0, 9, (0..9).toList(), 1.0, 1.0, 1.0))
       }
     }
 

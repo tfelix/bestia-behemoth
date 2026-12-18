@@ -93,8 +93,8 @@ class MarkerTilesTest {
 
   private fun mapInfo(): ZoneAnswer.MapInfo {
     return ZoneAnswer.MapInfo(
-      worldMapVersion = "v", tileSize = 256, minLevel = 0, maxLevel = 9, worldWidthMetres = 128_000.0,
-      worldHeightMetres = 128_000.0, metresPerVoxel = 1.0,
+      worldMapVersion = "v", tileSize = 256, minLevel = 0, maxLevel = 9, levels = (0..9).toList(),
+      worldWidthMetres = 128_000.0, worldHeightMetres = 128_000.0, metresPerVoxel = 1.0,
     )
   }
 

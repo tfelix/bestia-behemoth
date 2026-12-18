@@ -270,7 +270,7 @@ class ApiServerScenarioTest : ApiScenarioTestBase() {
         is ZoneQuery.WhoseTicket ->
           if (query.ticket == "live-ticket") BusReply.ok(request.correlationId, ZoneAnswer.TicketOwner(47))
           else BusReply.of(request.correlationId, BusReply.Status.NOT_FOUND)
-        ZoneQuery.MapMeta -> BusReply.ok(request.correlationId, ZoneAnswer.MapInfo("w", 256, 0, 9, 128000.0, 128000.0, 1.0))
+        ZoneQuery.MapMeta -> BusReply.ok(request.correlationId, ZoneAnswer.MapInfo("w", 256, 0, 9, (0..9).toList(), 128000.0, 128000.0, 1.0))
         else -> BusReply.ok(request.correlationId, ZoneAnswer.Masters(emptyList()))
       }
     }
