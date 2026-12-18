@@ -1,5 +1,6 @@
 package net.bestia.zone.ai.ecs
 
+import net.bestia.zone.world.anchor.DistantAnchors
 import net.bestia.zone.ai.core.state.CommonKeys
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.movement.ecs.Position
@@ -23,6 +24,7 @@ class AiThrottle(
   private val config: AiThrottleConfig,
   private val anchors: SimulationAnchorIndex,
   private val visibility: EntityVisibility,
+  private val distant: DistantAnchors = DistantAnchors(),
 ) {
 
   fun detailOf(world: World, id: EntityId, agent: AiAgent): AiDetail {
@@ -34,6 +36,7 @@ class AiThrottle(
     val position = world.get(id, Position::class) ?: return AiDetail.FULL
     val seen = when {
       anchors.anyWithinHorizontal(position.x, position.y, FULL_DETAIL_TILES) -> AiDetail.FULL
+      distant.anyWithinHorizontal(position.x, position.y, FULL_DETAIL_TILES.toLong()) -> AiDetail.FULL
       visibility.observersOf(id).isNotEmpty() -> AiDetail.REDUCED
       else -> AiDetail.BACKGROUND
     }

@@ -39,7 +39,10 @@ enum class LinkTopic(val wireId: Int, val stream: LinkStream) {
   HANDOFF(15, LinkStream.CALLS),
 
   /** A sim node to a gateway: this account plays here now. In the order of what the node sends the client. */
-  CLIENT_MOVED(16, LinkStream.RELAY);
+  CLIENT_MOVED(16, LinkStream.RELAY),
+
+  /** Where a node's players stand near the ground of the node it is sent to. All of them, each time. */
+  ANCHOR_POSITIONS(17, LinkStream.REPLICATION);
 
   companion object {
     private val byWireId = entries.associateBy { it.wireId }

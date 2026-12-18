@@ -12,6 +12,7 @@ class GhostClock(
   private val feed: GhostFeed,
   private val mirror: GhostMirror,
   private val dues: GhostDues,
+  private val anchors: AnchorFeed,
   private val world: World,
 ) : LinkWatcher {
 
@@ -21,13 +22,18 @@ class GhostClock(
       feed.send(this)
       mirror.dropTheSilent(this)
       dues.carry(this)
+      anchors.send(this)
+      anchors.dropTheSilent()
     }
   }
 
   override fun peerLost(nodeId: Int, stream: LinkStream) {
     if (stream != LinkStream.REPLICATION) return
 
-    world.post { mirror.dropAllOf(this, nodeId) }
+    world.post {
+      mirror.dropAllOf(this, nodeId)
+      anchors.forgetNode(nodeId)
+    }
   }
 
   private companion object {

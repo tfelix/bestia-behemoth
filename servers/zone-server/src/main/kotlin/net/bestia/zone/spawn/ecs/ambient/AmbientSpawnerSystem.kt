@@ -1,5 +1,6 @@
 package net.bestia.zone.spawn.ecs.ambient
 
+import net.bestia.zone.world.anchor.DistantAnchors
 import net.bestia.zone.entity.GameMetrics
 import net.bestia.zone.ai.ecs.AiThrottleable
 import net.bestia.zone.spawn.BestiaEntitySpawner
@@ -52,6 +53,7 @@ class AmbientSpawnerSystem(
   private val config: AmbientSpawnConfig,
   private val metrics: GameMetrics = GameMetrics(),
   private val corruption: SpawnCorruption? = null,
+  private val distant: DistantAnchors = DistantAnchors(),
 ) : System {
   override val phase = Phase.SPAWN
 
@@ -97,7 +99,7 @@ class AmbientSpawnerSystem(
     // compares against is behaviour-preserving - an expired stamp already means "restock freely".
     emptiedAt.entries.removeIf { elapsed - it.value >= config.respawnDelaySeconds }
 
-    val players = AnchorPositions.of(world)
+    val players = AnchorPositions.of(world, distant)
     if (players.isEmpty()) {
       expireIdle(world)
       return
