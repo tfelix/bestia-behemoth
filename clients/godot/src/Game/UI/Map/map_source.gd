@@ -259,6 +259,20 @@ var _refused: bool = false
 var _offline: bool = false
 
 
+## The zoom levels [param of_meta] has tiles for, finest first. A view rests on these and no others.
+static func levels_of(of_meta: Dictionary) -> Array[int]:
+	var levels: Array[int] = []
+	for level: Variant in of_meta.get("levels", []):
+		levels.append(int(level))
+
+	# A server from before the list said so: every level between its ends.
+	if levels.is_empty():
+		levels.assign(range(int(of_meta.get("minLevel", 0)), int(of_meta.get("maxLevel", 7)) + 1))
+
+	levels.sort()
+	return levels
+
+
 static func key_of(level: int, tx: int, ty: int) -> String:
 	return "%d/%d/%d" % [level, tx, ty]
 
@@ -784,15 +798,18 @@ func _next_fill() -> String:
 	return ""
 
 
-## Queues the up to four tiles one level under [param tile], if the fill goes that deep.
+## Queues the tiles under [param tile] at the next level that has tiles, if the fill goes that deep.
 func _fill_below(tile: Vector3i) -> void:
-	var level := tile.x - 1
-	if level < maxi(_FILL_FLOOR_LEVEL, int(meta.get("minLevel", 0))):
+	var finer := levels_of(meta).filter(func(served: int) -> bool: return served < tile.x)
+	if finer.is_empty() or finer.back() < _FILL_FLOOR_LEVEL:
 		return
 
+	# Two levels may be more than one step apart, and then a tile has more than four under it.
+	var level: int = finer.back()
+	var each := 1 << (tile.x - level)
 	var across := _tiles_across(level)
-	for ty in range(tile.z * 2, mini(tile.z * 2 + 2, across.y)):
-		for tx in range(tile.y * 2, mini(tile.y * 2 + 2, across.x)):
+	for ty in range(tile.z * each, mini((tile.z + 1) * each, across.y)):
+		for tx in range(tile.y * each, mini((tile.y + 1) * each, across.x)):
 			_fill.append(Vector3i(level, tx, ty))
 
 
