@@ -7,6 +7,12 @@ zone:
     node-registration: false
     exit-when-lost: false
 
+# The map tests ask for every level. A folder of their own, because a boot deletes the tiles of every other
+# world in it, and a test run should not empty the map of a local server.
+cartography:
+  cache-dir: ./build/map-cache-test
+  levels: []
+
 # Measuring every road between towns after boot would slow every test context down.
 blackboard:
   measure-roads-at-boot: false

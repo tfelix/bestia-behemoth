@@ -85,7 +85,7 @@ class TileStore(private val root: File, val key: MapWorldKey) {
   /**
    * Deletes cache directories for every world identity but this one.
    *
-   * Called when a world is provisioned rather than on a timer: the moment a new key exists, every tile under
+   * Called at boot rather than on a timer: the moment a new key exists, every tile under
    * every other key is unreachable, and leaving them costs disk for no possible benefit. Deliberately keeps the
    * current key's directory even if it is stale in some way this type cannot see - deleting tiles that are
    * about to be asked for would turn a boot into a full re-bake.
