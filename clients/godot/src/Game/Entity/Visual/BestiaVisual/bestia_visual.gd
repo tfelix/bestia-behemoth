@@ -107,31 +107,35 @@ func apply_placeholder(species: BestiaResource) -> void:
 		# Standing up, a ring reads as a ring and touches the ground like the sphere does.
 		if species.placeholder_shape == BestiaResource.PlaceholderShape.TORUS:
 			model.rotation_degrees.x = 90.0
+		# Lying down, so it can be 1 m thick without growing taller than the sphere.
+		if species.placeholder_shape == BestiaResource.PlaceholderShape.CAPSULE:
+			model.rotation_degrees.z = 90.0
 
 	_scale_body(species.placeholder_scale)
 
 
-## Each shape about as tall as the 1 m sphere, so it stands on the ground the same way.
+## Each shape as tall as the 1 m sphere, so it stands on the ground the same way, and at least 1 m across,
+## so even the smallest species covers a whole tile and is easy to see and click.
 func _placeholder_mesh(shape: BestiaResource.PlaceholderShape) -> PrimitiveMesh:
 	match shape:
 		BestiaResource.PlaceholderShape.CAPSULE:
 			var capsule := CapsuleMesh.new()
-			capsule.radius = 0.3
-			capsule.height = 1.0
+			capsule.radius = 0.5
+			capsule.height = 1.6
 			return capsule
 		BestiaResource.PlaceholderShape.BOX:
 			var box := BoxMesh.new()
-			box.size = Vector3(0.9, 0.9, 0.9)
+			box.size = Vector3(1.0, 1.0, 1.0)
 			return box
 		BestiaResource.PlaceholderShape.CYLINDER:
 			var cylinder := CylinderMesh.new()
-			cylinder.top_radius = 0.35
-			cylinder.bottom_radius = 0.35
+			cylinder.top_radius = 0.5
+			cylinder.bottom_radius = 0.5
 			cylinder.height = 1.0
 			return cylinder
 		BestiaResource.PlaceholderShape.PRISM:
 			var prism := PrismMesh.new()
-			prism.size = Vector3(1.0, 1.0, 0.7)
+			prism.size = Vector3(1.0, 1.0, 1.0)
 			return prism
 		BestiaResource.PlaceholderShape.TORUS:
 			var torus := TorusMesh.new()
