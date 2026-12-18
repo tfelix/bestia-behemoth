@@ -24,6 +24,9 @@ class GameMetrics(private val registry: MeterRegistry = SimpleMeterRegistry()) {
     /** Its den went dormant because no player is near. */
     DEN_PACK,
 
+    /** It left its den over a border to another node, and no player is near it. */
+    DEN_STRAY,
+
     /** Nobody was near its ambient site. */
     AMBIENT,
 
