@@ -1,5 +1,7 @@
 package net.bestia.zone.spawn.ecs
 
+import net.bestia.zone.world.anchor.DistantAnchors
+import net.bestia.zone.cluster.OwnedCells
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -35,7 +37,15 @@ class SpawnerSystemTest {
   private var now = NOON
   private val clock: BestiaClock = mockk { every { now() } answers { now } }
   private val manaTiers: ManaTiers = mockk { every { tierAt(any()) } returns ManaTier.CALM }
-  private val system = SpawnerSystem(bestiaSpawner, cellIndex, deletionQueue, clock, manaTiers = manaTiers)
+  private val distant = DistantAnchors()
+
+  /** The ground east of the line belongs to another node. No line: this node owns everything. */
+  private var borderAtX: Long? = null
+  private val owned = mockk<OwnedCells> {
+    every { owns(any<Vec3L>()) } answers { borderAtX?.let { firstArg<Vec3L>().x < it } ?: true }
+  }
+  private val system =
+    SpawnerSystem(bestiaSpawner, cellIndex, deletionQueue, clock, manaTiers = manaTiers, distant = distant, owned = owned)
   private val world = testWorld(systems = listOf(system))
 
   /** Every mob the mocked spawner has produced, in order, so a test can tell a survivor from a replacement. */
@@ -119,6 +129,32 @@ class SpawnerSystemTest {
     tick(1.5f)
     assertEquals(1, livingPackOf(den).size)
     assertEquals(2, spawned.size)
+  }
+
+  @Test
+  fun `a player of another node wakes a den like one of this node`() {
+    val den = placeDen(Vec3L(0, 0, 0)).spawner
+    distant.replace(nodeId = 32, positions = listOf(Vec3L(50, 0, 0)))
+
+    tick(1f)
+
+    assertEquals(3, livingPackOf(den).size)
+  }
+
+  @Test
+  fun `a den at a border raises its creatures on its own node's ground only`() {
+    borderAtX = 0L
+    placeDen(Vec3L(0, 0, 0), pack = 20)
+    placePlayer(Vec3L(-50, 0, 0))
+    val places = mutableListOf<Vec3L>()
+    every { bestiaSpawner.spawnMob(any(), any<Long>(), capture(places), any(), any(), any()) } answers {
+      world.createEntity { }.also { spawned.add(it) }
+    }
+
+    tick(10f)
+
+    assertTrue(places.isNotEmpty())
+    assertTrue(places.all { it.x < 0 }, "none across the border: $places")
   }
 
   @Test
