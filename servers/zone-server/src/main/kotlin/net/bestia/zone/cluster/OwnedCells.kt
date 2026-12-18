@@ -22,6 +22,11 @@ class OwnedCells(
     return cells
   }
 
+  /** False on a node that shares the world with other nodes. */
+  fun ownsTheWholeWorld(): Boolean {
+    return cells == CellSet.All
+  }
+
   /** At boot, with the cells the cell table gives this node. */
   fun take(mine: Set<Int>, cellCount: Int) {
     // All of them as one word: the loaders then ask the database for everything instead of cell by cell.
