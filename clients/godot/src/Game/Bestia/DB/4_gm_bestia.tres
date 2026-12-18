@@ -13,6 +13,7 @@ armor_types = 15
 non_combatant = false
 habitat = ""
 in_compendium = false
+placeholder_scale = 1.4
 temperament = "PASSIVE"
 level_min = 80
 level_max = 80
