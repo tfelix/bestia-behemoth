@@ -114,7 +114,8 @@ enum PlaceholderShape { SPHERE, CAPSULE, BOX, CYLINDER, PRISM, TORUS }
 ## are the orange sphere every species had before.
 @export var placeholder_shape: PlaceholderShape = PlaceholderShape.SPHERE
 @export var placeholder_colour: Color = Color(0.8156863, 0.54509807, 0.101960786)
-@export var placeholder_scale: float = 1.0
+## Never below 1, so the smallest species still covers a whole tile.
+@export_range(1.0, 4.0, 0.1, "or_greater") var placeholder_scale: float = 1.0
 ## Emission strength in [member placeholder_colour], to make a boss stand out. 0 does not glow.
 @export var placeholder_glow: float = 0.0
 @export_group("")
