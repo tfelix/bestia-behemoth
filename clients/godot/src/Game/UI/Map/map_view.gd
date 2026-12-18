@@ -378,8 +378,8 @@ var source: MapSource = null
 ## Centre of the view in world metres.
 var centre := Vector2.ZERO
 
-var _min_level: int = 0
-var _max_level: int = 7
+## The levels the server has tiles for, finest first. The zoom rests on these and steps from one to the next.
+var _levels: Array[int] = [0, 1, 2, 3, 4, 5, 6, 7]
 var _metres_per_voxel: float = 1.0
 
 ## Tile edge in pixels, from [code]/meta[/code]. Read rather than assumed: it sets both the metres a tile
@@ -479,24 +479,33 @@ func setup(map_source: MapSource, entities: Node) -> void:
 
 
 func _on_meta_ready(meta: Dictionary) -> void:
-	_min_level = int(meta.get("minLevel", 0))
-	_max_level = int(meta.get("maxLevel", 7))
+	_levels = MapSource.levels_of(meta)
 	_metres_per_voxel = float(meta.get("metresPerVoxel", 1.0))
 	_tile_pixels = maxi(int(meta.get("tileSize", 256)), 1)
 	_world_width = float(meta.get("worldWidthMetres", 0.0))
 	_world_height = float(meta.get("worldHeightMetres", 0.0))
-	level = clampi(level, _min_level, _max_level)
+	level = _nearest_level(level)
 	_clamp_centre()
 	queue_redraw()
 
 
-## Jumps to a zoom level, clamped to the ladder this world actually has.
+## Jumps to the level nearest [param to_level] that has tiles.
 ##
-## What a caller opening a view should use rather than assigning [member level] itself: how many levels exist
-## above the finest depends on the world's size, so a fixed number is a request and not a fact.
+## What a caller opening a view should use rather than assigning [member level] itself: which levels exist
+## is the server's choice, so a fixed number is a request and not a fact.
 func go_to_level(to_level: int) -> void:
-	level = clampi(to_level, _min_level, _max_level)
+	level = _nearest_level(to_level)
 	queue_redraw()
+
+
+## The finer of two equally near levels: a map a step too close still shows where the player stands.
+func _nearest_level(wanted: int) -> int:
+	var nearest: int = _levels[0]
+	for served in _levels:
+		if absi(served - wanted) < absi(nearest - wanted):
+			nearest = served
+
+	return nearest
 
 
 ## Re-asks for the services of every tile in view from now on, however recently they were confirmed.
@@ -1897,8 +1906,9 @@ func _draw_hover() -> void:
 ## Zooms a step, keeping the world point under the cursor where it is - so zooming follows what the player
 ## was looking at rather than drifting towards the middle.
 func _zoom(steps: int, at: Vector2) -> void:
-	var next := clampi(level + steps, _min_level, _max_level)
-	if next == level:
+	var at_step := _levels.find(level)
+	var next: int = _levels[clampi(at_step + steps, 0, _levels.size() - 1)]
+	if at_step < 0 or next == level:
 		return
 
 	var anchor := _to_world(at)
@@ -1921,7 +1931,11 @@ func _metres_per_pixel() -> float:
 ## Blurred, but the ground where it belongs rather than fog: what a zoom past the levels the source keeps whole
 ## shows while the finer tile is on its way - and for good while the api-server is down.
 func _draw_enlarged(tx: int, ty: int, span: float) -> void:
-	for up in range(1, _max_level - level + 1):
+	for coarser in _levels:
+		var up := coarser - level
+		if up <= 0:
+			continue
+
 		var texture := source.cached(MapSource.key_of(level + up, tx >> up, ty >> up))
 		if texture == null:
 			continue
