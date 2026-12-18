@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 246 246" width="246" height="246">
+  <defs>
+    <linearGradient id="rainbow" gradientUnits="userSpaceOnUse" x1="0" y1="14.5" x2="0" y2="249.5">
+      <stop offset="0" stop-color="#E52926"/>
+      <stop offset="0.1667" stop-color="#E52926"/>
+      <stop offset="0.1667" stop-color="#F6811A"/>
+      <stop offset="0.3333" stop-color="#F6811A"/>
+      <stop offset="0.3333" stop-color="#FFD308"/>
+      <stop offset="0.5" stop-color="#FFD308"/>
+      <stop offset="0.5" stop-color="#06AC63"/>
+      <stop offset="0.6667" stop-color="#06AC63"/>
+      <stop offset="0.6667" stop-color="#004FC8"/>
+      <stop offset="0.8333" stop-color="#004FC8"/>
+      <stop offset="0.8333" stop-color="#7027AC"/>
+      <stop offset="1" stop-color="#7027AC"/>
+    </linearGradient>
+  </defs>
+  <rect width="246" height="246" rx="3" fill="#0A0C14"/>
+  <g transform="translate(-58 -10)" fill="url(#rainbow)">
+    <rect x="72" y="24" width="220" height="17"/>
+    <path d="M72,47 H130 V65 H96 V79 H126 V95 H96 V129.5 H72 Z"/>
+    <path d="M204.5,71.6 C203,56 189,45 169.5,45 C149,45 134,63 134,88 C134,113 149,131 169.5,131 C189,131 204,119 205,102 L185.8,95.2 A14.5,23 0 1 1 184.6,76.6 Z"/>
+    <path d="M214,47 H238 V77 L260,47 H289 L265,76 L290,129.5 H264 L248,96 L238,108 V129.5 H214 Z"/>
+    <path d="M71,136 H95 L121,179 V136 H145 V219.5 H121 L95,177 V219.5 H71 Z"/>
+    <path d="M154,136.5 H218 V153 L178,201 H220 V219.5 H150 V201 L190,153 H154 Z"/>
+    <path d="M266,159.5 L287,159.5 L287,152 C287,141 274,135 258,135 C240,135 227,144 227,156 L227,163 C227,176 240,183 255,186 C263,188 268,190 268,197 C268,202 263,205 257.5,205 C251,205 245.5,200 245.5,193 L245.5,191 L226,191 L226,205 C226,215 240,221 256,221 C276,221 290,211 290,197 L290,190 C290,178 278,166 248,160 L247.5,154 C247.5,151 251,149 255.5,149 C261,149 266,152 266,157 Z"/>
+    <rect x="72" y="225" width="220" height="17"/>
+  </g>
+</svg>
