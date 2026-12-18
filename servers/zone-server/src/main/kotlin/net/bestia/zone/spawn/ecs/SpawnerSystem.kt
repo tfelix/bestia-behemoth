@@ -224,19 +224,36 @@ class SpawnerSystem(
     return dx * dx + dy * dy <= reach * reach
   }
 
+  /**
+   * A creature raised on another node's ground would be given to that node at once, and the den would lose
+   * sight of it. So a den at a border fills only its own side; a pass that finds no spot tries again next time.
+   */
+  private fun spotOnOwnGround(spawner: Spawner): Vec3L? {
+    repeat(SPOT_TRIES) {
+      val x = randomBetween(spawner.position.x - spawner.range / 2, spawner.position.x + spawner.range / 2)
+      val y = randomBetween(spawner.position.y - spawner.range / 2, spawner.position.y + spawner.range / 2)
+      val spot = Vec3L(x, y, spawner.position.z)
+      if (owned == null || owned.owns(spot)) return spot
+    }
+
+    return null
+  }
+
   private fun spawnMissingEntities(spawner: Spawner, world: World) {
     if (spawner.spawnedEntities.size >= spawner.maxSpawnCount) {
       return
     }
 
-    val x = randomBetween(spawner.position.x - spawner.range / 2, spawner.position.x + spawner.range / 2)
-    val y = randomBetween(spawner.position.y - spawner.range / 2, spawner.position.y + spawner.range / 2)
+    // The den's own z, not zero. See the class KDoc.
+    val at = spotOnOwnGround(spawner) ?: return
+    val x = at.x
+    val y = at.y
 
-    // `spawner.bestiaId`, not a literal, and the den's own z, not zero. See the class KDoc.
+    // `spawner.bestiaId`, not a literal.
     val spawnedEntityId = bestiaEntitySpawner.spawnMob(
       world,
       spawner.bestiaId,
-      Vec3L(x, y, spawner.position.z),
+      at,
       den = DenMember(spawner.identity),
       persistent = false,
       // Read at each restock, so a den breeds stronger bestia while its ground is thick with mana.
@@ -316,6 +333,9 @@ class SpawnerSystem(
 
   companion object {
     private val LOG = KotlinLogging.logger { }
+
+    /** Enough for a den whose range lies half across a border to nearly always find its own side. */
+    private const val SPOT_TRIES = 6
 
     /**
      * Ceiling on any den's [Spawner.activationRange], in world units - one of which is one metre, so this is
