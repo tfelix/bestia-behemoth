@@ -170,7 +170,7 @@ class MapTileService(
       key = key,
       store = TileStore(File(config.cacheDir), key),
       // The longer edge: a world taller than it is wide still needs a level its whole map fits inside.
-      topLevel = TileId.topLevel(maxOf(width, height)),
+      levels = MapLevels.of(config.levels, TileId.topLevel(maxOf(width, height))),
       widthMetres = width,
       heightMetres = height
     )
@@ -180,7 +180,7 @@ class MapTileService(
     val inputs: TileInputs,
     val key: MapWorldKey,
     val store: TileStore,
-    val topLevel: Int,
+    val levels: MapLevels,
     val widthMetres: Double,
     val heightMetres: Double
   )
@@ -192,8 +192,9 @@ class MapTileService(
     return mapOf(
       "worldMapVersion" to resources.key.value,
       "tileSize" to TileId.TILE_PIXELS,
-      "minLevel" to 0,
-      "maxLevel" to resources.topLevel,
+      "minLevel" to resources.levels.finest,
+      "maxLevel" to resources.levels.coarsest,
+      "levels" to resources.levels.served,
       "worldWidthMetres" to config.widthMetres,
       "worldHeightMetres" to config.heightMetres,
       "metresPerVoxel" to config.voxelSize
@@ -207,9 +208,7 @@ class MapTileService(
    *   an empty answer
    */
   fun tile(masterId: Long, id: TileId): Tile? {
-    require(id.level in 0..resources.topLevel) {
-      "Level ${id.level} is outside 0..${resources.topLevel}"
-    }
+    requireServed(id)
 
     if (!holdsTile(id)) return null
 
@@ -257,9 +256,7 @@ class MapTileService(
    * @throws IllegalArgumentException for a level outside the pyramid
    */
   fun habitat(masterId: Long, species: Bestia, id: TileId): Tile? {
-    require(id.level in 0..resources.topLevel) {
-      "Level ${id.level} is outside 0..${resources.topLevel}"
-    }
+    requireServed(id)
 
     if (!holdsTile(id)) return null
 
@@ -336,9 +333,7 @@ class MapTileService(
    *   an empty answer
    */
   fun places(masterId: Long, id: TileId): Places? {
-    require(id.level in 0..resources.topLevel) {
-      "Level ${id.level} is outside 0..${resources.topLevel}"
-    }
+    requireServed(id)
 
     if (!holdsTile(id)) return null
 
@@ -377,9 +372,7 @@ class MapTileService(
    *   an empty answer
    */
   fun services(masterId: Long, id: TileId): Services? {
-    require(id.level in 0..resources.topLevel) {
-      "Level ${id.level} is outside 0..${resources.topLevel}"
-    }
+    requireServed(id)
 
     if (!holdsTile(id)) return null
 
@@ -518,6 +511,12 @@ class MapTileService(
     return places
   }
 
+  private fun requireServed(id: TileId) {
+    require(resources.levels.serves(id.level)) {
+      "Level ${id.level} is not one of the map's levels ${resources.levels.served}"
+    }
+  }
+
   /**
    * Whether the world has this tile at all.
    *
@@ -532,6 +531,32 @@ class MapTileService(
   private fun holdsTile(id: TileId): Boolean =
     id.tx in 0 until TileId.tilesAcross(resources.widthMetres, id.level) &&
         id.ty in 0 until TileId.tilesAcross(resources.heightMetres, id.level)
+
+  /** Every base tile of every served level, the coarsest level first: those are few and seen first. */
+  fun baseTiles(): Sequence<TileId> {
+    val world = Aabb(0.0, 0.0, resources.widthMetres - EDGE_METRES, resources.heightMetres - EDGE_METRES)
+
+    return resources.levels.served.asReversed().asSequence().flatMap { TileId.covering(it, world).asSequence() }
+  }
+
+  fun baseTileCount(): Long {
+    return resources.levels.served.sumOf {
+      TileId.tilesAcross(resources.widthMetres, it) * TileId.tilesAcross(resources.heightMetres, it)
+    }
+  }
+
+  /**
+   * Renders [id]'s base tile into the store, unless it is there. True when it rendered.
+   *
+   * On the caller's thread and not on the pool: the pool is what answers players, and a prerender that filled
+   * its queue would turn every map request into "busy".
+   */
+  fun bake(id: TileId): Boolean {
+    if (resources.store.has(id)) return false
+
+    resources.store.write(id, renderers.get().encode(id))
+    return true
+  }
 
   /** Base bytes from the on-disk cache, rendering into it on a miss. */
   private fun base(masterId: Long, id: TileId): ByteArray {
@@ -647,6 +672,9 @@ class MapTileService(
      * about that is one tile the client asks for again a moment later.
      */
     const val RENDER_TIMEOUT_SECONDS = 30L
+
+    /** Keeps a world that ends exactly on a tile edge from counting the empty tile past it. */
+    const val EDGE_METRES = 1e-6
 
     /** Stands in for a coverage digest in the case that cannot arise. See its only use. */
     const val UNKEYED_DIGEST = 0L

@@ -1690,6 +1690,7 @@ export interface components {
             minLevel: number;
             /** Format: int32 */
             maxLevel: number;
+            levels: number[];
             /** Format: double */
             worldWidthMetres: number;
             /** Format: double */
