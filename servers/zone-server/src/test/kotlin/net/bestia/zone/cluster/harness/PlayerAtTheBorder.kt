@@ -1,5 +1,6 @@
 package net.bestia.zone.cluster.harness
 
+import net.bestia.zone.movement.ecs.GroundHeight
 import net.bestia.zone.movement.ecs.Path
 import net.bestia.zone.entity.VanishEntitySMSG
 import java.util.concurrent.CopyOnWriteArrayList
@@ -196,7 +197,10 @@ class PlayerAtTheBorder(private val world: SplitWorld) {
 
   /** The chunk of the east node a bestia stands in after [putAcrossTheBorder]. */
   fun chunkAcrossTheBorder(): ChunkPos {
-    return world.east.bean<ChunkEntityVisibility>().chunkAt(eastOfBorder)
+    // By the height of the ground there: it need not lie in the chunk layer the master's home is in.
+    val ground = world.onTick(world.east) { world.east.bean<GroundHeight>().standingZAt(eastOfBorder) } ?: eastOfBorder.z
+
+    return world.east.bean<ChunkEntityVisibility>().chunkAt(Vec3L(eastOfBorder.x, eastOfBorder.y, ground))
   }
 
   fun wasToldHealthOf(entityId: EntityId, current: Int): Boolean {
