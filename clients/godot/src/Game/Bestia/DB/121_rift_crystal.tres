@@ -15,6 +15,7 @@ habitat = ""
 in_compendium = false
 placeholder_shape = 4
 placeholder_colour = Color(0.62, 0.38, 0.95, 1)
+placeholder_scale = 1.4
 temperament = "PASSIVE"
 activity_cycle = "CATHEMERAL"
 level_min = 10
