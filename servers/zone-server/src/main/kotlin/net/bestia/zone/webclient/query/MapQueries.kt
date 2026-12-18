@@ -42,6 +42,7 @@ class MapQueries(
         tileSize = meta.getValue("tileSize") as Int,
         minLevel = meta.getValue("minLevel") as Int,
         maxLevel = meta.getValue("maxLevel") as Int,
+        levels = (meta.getValue("levels") as List<*>).map { it as Int },
         worldWidthMetres = meta.getValue("worldWidthMetres") as Double,
         worldHeightMetres = meta.getValue("worldHeightMetres") as Double,
         metresPerVoxel = meta.getValue("metresPerVoxel") as Double,

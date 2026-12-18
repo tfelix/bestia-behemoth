@@ -115,7 +115,7 @@ class BusFrameTest {
       ZoneAnswer.CatalogData("v", listOf(ZoneAnswer.CatalogData.Item(1, "apple", "USABLE", 15, null, true)),
         listOf(ZoneAnswer.CatalogData.Species(1, "blob", "FORMLESS", "WATER", 1, listOf("GRASSLAND"), true, "SMALL", 15))),
       ZoneAnswer.CompendiumData(listOf(ZoneAnswer.CompendiumData.Entry(speciesId = 1, caught = true, firstSeenEpochMs = 5))),
-      ZoneAnswer.MapInfo("w", 256, 0, 9, 128000.0, 128000.0, 1.0),
+      ZoneAnswer.MapInfo("w", 256, 0, 9, (0..9).toList(), 128000.0, 128000.0, 1.0),
       ZoneAnswer.Places("\"e\"", false, listOf(ZoneAnswer.Places.Place(1, "SETTLEMENT", 3.5, 4.5, "Ashfen", "TOWN", null))),
       ZoneAnswer.Services("\"s\"", listOf(ZoneAnswer.Services.Service(9, "INN", "The Boar", 1.0, 2.0, "Ashfen", 6, 22))),
       ZoneAnswer.TicketOwner(42),
