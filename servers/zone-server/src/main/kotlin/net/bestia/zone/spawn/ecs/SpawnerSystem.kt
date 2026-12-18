@@ -115,7 +115,7 @@ class SpawnerSystem(
    * decides what may run in parallel purely from these sets, and it is this entry that keeps `MoveSystem`,
    * which writes `Position`, out of the same wave.
    */
-  override val reads: ComponentClassSet = setOf(SimulationAnchor::class, Position::class)
+  override val reads: ComponentClassSet = setOf(SimulationAnchor::class, Position::class, DenMember::class)
   override val writes: ComponentClassSet = setOf(Spawner::class)
 
   /**
@@ -149,6 +149,9 @@ class SpawnerSystem(
 
   /** Dens with a [Spawner.respawnSeconds] that lost a creature, and the [elapsed] stamp before which they wait. */
   private val restockAt = HashMap<EntityId, Float>()
+
+  private val strays = DenStrays(deletionQueue, metrics)
+  private var straysSweptAt = 0f
 
   override fun update(world: World, deltaTime: Float) {
     elapsed += deltaTime
@@ -194,6 +197,16 @@ class SpawnerSystem(
     }
 
     expireIdleDens(world)
+    sweepStrays(world, players)
+  }
+
+  /** Only where creatures can come from another node: on a node alone, every den creature is in a den's count. */
+  private fun sweepStrays(world: World, players: List<Vec3L>) {
+    if (owned == null || owned.ownsTheWholeWorld()) return
+    if (elapsed - straysSweptAt < STRAY_SWEEP_SECONDS) return
+
+    straysSweptAt = elapsed
+    strays.sweep(world, players, elapsed)
   }
 
   /** Takes the pack out of any den that has now been idle for the whole delay. */
@@ -336,6 +349,9 @@ class SpawnerSystem(
 
     /** Enough for a den whose range lies half across a border to nearly always find its own side. */
     private const val SPOT_TRIES = 6
+
+    /** The sweep reads every den and every den creature, and nothing waits for its answer. */
+    private const val STRAY_SWEEP_SECONDS = 5f
 
     /**
      * Ceiling on any den's [Spawner.activationRange], in world units - one of which is one metre, so this is
