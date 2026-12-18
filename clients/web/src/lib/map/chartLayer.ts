@@ -4,9 +4,7 @@ import type { MapMeta, Place } from '#lib/api/model.ts';
 import type { ChartCache } from './chartCache';
 import { isTransient, MAX_ATTEMPTS, retryDelayMillis } from './retry';
 import { inWorld, serverTileOf, type ServerTile } from './tiles';
-
-/** One step past 1 m per pixel: tiles of level 0, drawn twice their size. */
-export const MAX_ZOOM = 1;
+import { zoomsOf } from './zoomSteps';
 
 /**
  * The master's charted map as a Leaflet layer, or an overlay drawn on the same tiles. Tiles are fetched with the
@@ -28,7 +26,7 @@ class ChartLayer extends L.GridLayer {
 		super({
 			tileSize: meta.tileSize,
 			minZoom: -meta.maxLevel,
-			maxZoom: MAX_ZOOM,
+			maxZoom: zoomsOf(meta).at(-1),
 			minNativeZoom: -meta.maxLevel,
 			maxNativeZoom: 0 - meta.minLevel,
 			// Ask once the view has settled, not on every frame of a drag or a zoom: most of what is asked for

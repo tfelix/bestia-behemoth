@@ -1,7 +1,7 @@
 import L from 'leaflet';
 import type { MapMeta } from '#lib/api/model.ts';
 import { columnName, SQUARE_METRES } from './gridRef';
-import { MAX_ZOOM } from './chartLayer';
+import { zoomsOf } from './zoomSteps';
 import { serverTileOf, spanMetres } from './tiles';
 
 /** Kilometre lines are drawn once they are at least this many pixels apart. */
@@ -14,7 +14,7 @@ const KM_MIN_PIXELS = 48;
  */
 class GridLayer extends L.GridLayer {
 	constructor(private readonly meta: MapMeta) {
-		super({ tileSize: meta.tileSize, minZoom: -meta.maxLevel, maxZoom: MAX_ZOOM, pane: 'overlayPane' });
+		super({ tileSize: meta.tileSize, minZoom: -meta.maxLevel, maxZoom: zoomsOf(meta).at(-1), pane: 'overlayPane' });
 	}
 
 	protected createTile(coords: L.Coords): HTMLElement {

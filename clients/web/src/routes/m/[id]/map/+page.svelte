@@ -12,7 +12,8 @@
 	import { live } from '#lib/live.svelte.ts';
 	import { carryRouteOf, headingOf } from '#lib/map/carryRoute.ts';
 	import { ChartCache } from '#lib/map/chartCache.ts';
-	import { chartLayer, habitatLayer, MAX_ZOOM, placeLabels } from '#lib/map/chartLayer.ts';
+	import { chartLayer, habitatLayer, placeLabels } from '#lib/map/chartLayer.ts';
+	import { keepToSteps, zoomsOf } from '#lib/map/zoomSteps.ts';
 	import { gridLayer } from '#lib/map/gridLayer.ts';
 	import { markersLayer } from '#lib/map/markersLayer.ts';
 	import { serviceHours, serviceName, servicesLayer } from '#lib/map/servicesLayer.ts';
@@ -127,10 +128,11 @@
 			const meta = await getJson<MapMeta>(`/v1/web-client/masters/${id}/map/meta`);
 			if (gone) return;
 			setMeta(meta);
+			const zooms = zoomsOf(meta);
 			leaflet = L.map(element, {
 				crs: L.CRS.Simple,
-				minZoom: -meta.maxLevel,
-				maxZoom: MAX_ZOOM,
+				minZoom: zooms[0],
+				maxZoom: zooms.at(-1),
 				zoomSnap: 1,
 				attributionControl: false,
 				maxBounds: [
@@ -138,6 +140,7 @@
 					[meta.worldHeightMetres * 1.1, meta.worldWidthMetres * 1.1]
 				]
 			});
+			keepToSteps(leaflet, zooms);
 			map = leaflet;
 			chartLayer(id, meta, cache).addTo(leaflet);
 			if (species !== 0) habitatLayer(id, species, meta, cache).addTo(leaflet);
