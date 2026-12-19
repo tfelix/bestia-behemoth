@@ -12,6 +12,8 @@ services:
       ZONE_CLUSTER_LINK_ENABLED: 'true'
       ZONE_CLUSTER_LINK_ENDPOINT: ${CLUSTER_BIND_ADDRESS:?}:8190
       ZONE_CLUSTER_LINK_SECRET: ${CLUSTER_LINK_SECRET:?}
+      # true lets the nodes move ground from a busy node to an idle one by themselves. The same on every host.
+      ZONE_CLUSTER_BALANCER_ENABLED: ${CLUSTER_BALANCER:-false}
     ports:
       - '${CLUSTER_BIND_ADDRESS:?}:8190:8190'
 
