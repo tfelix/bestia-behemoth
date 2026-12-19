@@ -101,6 +101,8 @@ class StatusEffectHooksTest {
     service.applyEffect(ticking, target, EFFECT, level = 1, durationSeconds = 1.0)
 
     ticking.tick(1.5f)
+    // The script is told between two ticks.
+    ticking.tick(0f)
 
     assertEquals(listOf(RemovalReason.EXPIRED), script.removed)
   }
