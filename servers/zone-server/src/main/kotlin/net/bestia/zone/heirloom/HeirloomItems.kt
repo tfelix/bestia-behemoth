@@ -1,5 +1,7 @@
 package net.bestia.zone.heirloom
 
+import net.bestia.zone.cluster.news.NodeNews
+import net.bestia.zone.cluster.news.NewsListener
 import jakarta.annotation.PreDestroy
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.worldgen.history.Names
@@ -25,7 +27,25 @@ class HeirloomItems(
   private val copies: HeirloomCopyRepository,
   private val items: ItemTemplateRegistry,
   private val asyncJobExecutor: AsyncJobExecutor,
-) : ItemTitles {
+  /** Null on a node that is alone. */
+  private val news: NodeNews? = null,
+) : ItemTitles, NewsListener<HeirloomItems.News> {
+
+  sealed class News {
+    data class Copied(val copy: HeirloomCopy) : News()
+
+    data class Forgotten(val instanceIds: List<Long>) : News()
+  }
+
+  override val hears = News::class
+
+  override fun heard(news: News) {
+    when (news) {
+      is News.Copied -> byCopy[news.copy.itemInstanceId] = news.copy
+      is News.Forgotten -> news.instanceIds.forEach(byCopy::remove)
+    }
+  }
+
 
   private val byCopy = ConcurrentHashMap<Long, HeirloomCopy>()
 
@@ -58,6 +78,7 @@ class HeirloomItems(
     )
     byCopy[copy.itemInstanceId] = copy
     asyncJobExecutor.submit(JOB_KEY) { copies.save(copy) }
+    news?.tell(News.Copied(copy))
 
     return CreateItemIntent(itemId, 1, freshId = copy.itemInstanceId)
   }
@@ -73,7 +94,8 @@ class HeirloomItems(
   }
 
   fun forget(instanceIds: Collection<Long>) {
-    instanceIds.forEach(byCopy::remove)
+    val known = instanceIds.filter { byCopy.remove(it) != null }
+    if (known.isNotEmpty()) news?.tell(News.Forgotten(known))
   }
 
   /** "Bram's locket", or "Signet of House Ashford" for a family that claims an old house. */

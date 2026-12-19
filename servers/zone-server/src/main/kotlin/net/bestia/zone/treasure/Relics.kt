@@ -1,5 +1,7 @@
 package net.bestia.zone.treasure
 
+import net.bestia.zone.cluster.news.NodeNews
+import net.bestia.zone.cluster.news.NewsListener
 import jakarta.annotation.PreDestroy
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.worldgen.core.ArtifactKind
@@ -34,7 +36,25 @@ class Relics(
   private val stats: ItemStatCatalog,
   private val roller: ItemStatRoller,
   private val asyncJobExecutor: AsyncJobExecutor,
-) : ItemTitles {
+  /** Null on a node that is alone. */
+  private val news: NodeNews? = null,
+) : ItemTitles, NewsListener<Relics.News> {
+
+  sealed class News {
+    data class Unearthed(val copy: Long, val artifact: Int) : News()
+
+    data class Forgotten(val copies: List<Long>) : News()
+  }
+
+  override val hears = News::class
+
+  override fun heard(news: News) {
+    when (news) {
+      is News.Unearthed -> artifactByCopy[news.copy] = news.artifact
+      is News.Forgotten -> news.copies.forEach(artifactByCopy::remove)
+    }
+  }
+
 
   private val artifactByCopy = ConcurrentHashMap<Long, Int>()
 
@@ -95,13 +115,15 @@ class Relics(
       asyncJobExecutor.submit(JOB_KEY) { records.save(RelicRecord(copy, artifact)) }
     }
 
+    news?.tell(News.Unearthed(copy, artifact))
     val sheet = stats.sheetOf(itemId)
     val roll = roller.roll(sheet, rolledCapOf(record, sheet))
     return CreateItemIntent(itemId, 1, roll, provenanceOf(record), freshId = copy)
   }
 
   fun forget(copies: Collection<Long>) {
-    copies.forEach(artifactByCopy::remove)
+    val known = copies.filter { artifactByCopy.remove(it) != null }
+    if (known.isNotEmpty()) news?.tell(News.Forgotten(known))
   }
 
 
