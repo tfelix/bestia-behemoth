@@ -1,5 +1,6 @@
 package net.bestia.zone.worldevent.raid
 
+import net.bestia.zone.worldevent.creature.EventCreatureCensus
 import net.bestia.zone.ai.core.state.Blackboard
 import net.bestia.zone.ai.domain.bestia.BestiaDomain
 import net.bestia.zone.ai.ecs.AiAgent
@@ -27,6 +28,7 @@ class RaidBand(
   private val provinces: ProvinceService,
   private val spawner: BestiaEntitySpawner,
   private val deletionQueue: PersistedEntityDeletionQueue,
+  private val census: EventCreatureCensus = EventCreatureCensus(),
 ) {
 
   /** The band by its chief. */
@@ -43,24 +45,28 @@ class RaidBand(
 
   /** Sends the chief and the band to [home], and gathers a band again after a restart. */
   fun lead(world: World, event: String, provinceIndex: Int, chief: EntityId, home: Vec3L) {
-    if (!world.isAlive(chief)) return
+    if (!census.isAlive(world, chief)) return
     val band = bands.getOrPut(chief) {
-      val at = world.get(chief, Position::class)?.toVec3L() ?: home
+      // After a restart the band is gone with the node's memory, unless it lives on another node.
+      val living = census.of(world, event, chief).filter { it != chief }
+      if (living.isNotEmpty()) return@getOrPut living.toMutableList()
+      val at = census.positionOf(world, chief) ?: home
       recruit(world, event, chief, at, home, levelIn(provinceIndex))
     }
-    (band + chief).filter(world::isAlive).forEach { headFor(world, it, home) }
+    (band + chief).forEach { census.headFor(world, it, home) }
   }
 
-  /** Whether the chief and everyone in the band fell. */
-  fun isBroken(world: World, chief: EntityId): Boolean =
-    !world.isAlive(chief) && bands[chief].orEmpty().none(world::isAlive)
+  /** Neither the chief nor one of its band lives, on any node. */
+  fun isBroken(world: World, event: String, chief: EntityId): Boolean {
+    return census.of(world, event, chief).isEmpty()
+  }
 
-  /** Takes the chief and the band out of the world. */
-  fun disband(world: World, chief: EntityId) {
-    bands.remove(chief)?.filter(world::isAlive)?.forEach(world::destroy)
+  fun disband(world: World, event: String, chief: EntityId) {
+    bands.remove(chief)
+    census.of(world, event, chief).forEach { census.destroy(world, it) }
     deletionQueue.enqueue(chief)
-    if (world.isAlive(chief)) world.destroy(chief)
   }
+
 
   private fun recruit(world: World, event: String, chief: EntityId, from: Vec3L, home: Vec3L, level: Int): MutableList<EntityId> =
     MutableList(BAND_SIZE) {
@@ -68,9 +74,6 @@ class RaidBand(
         .also { world.add(it, EventCreature(event, chief)) }
     }
 
-  private fun headFor(world: World, brigand: EntityId, home: Vec3L) {
-    world.get(brigand, AiAgent::class)?.memory?.set(BestiaDomain.HOME_POSITION, home, Blackboard.PERMANENT)
-  }
 
   /** The mean top level of the province's den species, so the band fights like the land around it. */
   private fun levelIn(provinceIndex: Int): Int =

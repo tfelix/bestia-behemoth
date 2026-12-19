@@ -1,5 +1,6 @@
 package net.bestia.zone.worldevent.rare
 
+import net.bestia.zone.worldevent.creature.EventCreatureCensus
 import net.bestia.zone.bestia.BestiaCatalogue
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.entity.ecs.EntityVisual
@@ -32,6 +33,7 @@ class RareBestiaEvent(
   private val rumours: RumourService,
   private val deletionQueue: PersistedEntityDeletionQueue,
   private val world: WorldView,
+  private val census: EventCreatureCensus = EventCreatureCensus(),
 ) : WorldEvent {
 
   /** A rare whose land and sky fit at [at] now. */
@@ -57,18 +59,19 @@ class RareBestiaEvent(
 
   override fun isDefeated(instance: WorldEventInstance): Boolean {
     val id = instance.subjectId ?: return true
-    return world.read { !isAlive(id) }
+    return world.read { !census.isAlive(this, id) }
   }
 
   /** Its sky moved on where it came down. */
   override fun isOver(instance: WorldEventInstance): Boolean {
-    val rare = rareOf(instance) ?: return true
+    // The sky is judged only while the creature is on this node; on another node it stays until its time is up.
+    val rare = rareOf(instance) ?: return instance.subjectId?.let { id -> world.read { !census.isAlive(this, id) } } ?: true
     return !rare.fitsSky(ground.weatherAt(Vec3L(instance.x, instance.y, instance.z)), clock.now())
   }
 
   override fun heldArea(instance: WorldEventInstance): WorldEvent.HeldArea? {
     val id = instance.subjectId ?: return null
-    val at = world.read { get(id, Position::class)?.toVec3L() } ?: return null
+    val at = world.read { census.positionOf(this, id) } ?: return null
     return WorldEvent.HeldArea(at.x.toDouble(), at.y.toDouble(), HELD_RADIUS_METRES)
   }
 
@@ -76,7 +79,7 @@ class RareBestiaEvent(
     val id = instance.subjectId ?: return
     world.read {
       deletionQueue.enqueue(id)
-      if (isAlive(id)) destroy(id)
+      census.destroy(this, id)
     }
   }
 
