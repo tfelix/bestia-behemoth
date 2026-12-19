@@ -1,5 +1,7 @@
 package net.bestia.zone.scenarios
 
+import net.bestia.zone.item.persistence.ItemContainer
+import net.bestia.zone.ecs.core.SnowflakeEntityIdGenerator
 import net.bestia.protocol.OperationErrorProto.OpError
 import net.bestia.zone.account.persistence.MasterRepository
 import net.bestia.zone.account.persistence.findByIdOrThrow
@@ -20,6 +22,7 @@ import net.bestia.zone.trade.net.StallUnlistCMSG
 import net.bestia.zone.trade.stall.StreetStall
 import net.bestia.zone.trade.stall.StreetStallSMSG
 import net.bestia.zone.trade.stall.StreetStalls
+import net.bestia.zone.trade.persistence.StreetStallListing
 import net.bestia.zone.trade.persistence.StreetStallListingRepository
 import net.bestia.zone.util.EntityId
 import org.junit.jupiter.api.AfterEach
@@ -184,6 +187,25 @@ class StreetStallScenarios : BestiaNoSocketScenario() {
       parcels.findByRecipientMasterIdOrderByLatestArrival(connectionInfoService.getMasterId(seller)).size
     }
     assertEquals(1, parcelCount)
+  }
+
+  @Test
+  fun `a restart leaves what stands on a stall of another node`() {
+    val stall = pitch(maxListings = 3)
+    val listing = listApples(stall, amount = 2, price = 10L)
+    val stallOfAnotherNode = SnowflakeEntityIdGenerator(nodeId = SnowflakeEntityIdGenerator.nodeOf(stall) + 1).nextId()
+    TransactionTemplate(transactionManager).execute {
+      val own = listings.findById(listing).orElseThrow()
+      listings.save(
+        StreetStallListing(
+          stallOfAnotherNode, own.sellerMasterId, own.itemId, 1, own.itemLevel, 5L, ItemContainer(ItemContainer.Type.STORAGE)
+        )
+      )
+    }
+
+    stalls.returnLeftovers()
+
+    assertEquals(listOf(stallOfAnotherNode), listings.findAll().map { it.stallEntityId })
   }
 
   /** @return the stall's entity id, from the window its seller is sent */

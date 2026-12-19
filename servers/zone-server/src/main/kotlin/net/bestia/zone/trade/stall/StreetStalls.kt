@@ -1,5 +1,7 @@
 package net.bestia.zone.trade.stall
 
+import net.bestia.zone.ecs.core.SnowflakeEntityIdGenerator
+import net.bestia.zone.config.ZoneConfig
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.protocol.OperationErrorProto.OpError
 import net.bestia.zone.casting.StallPitching
@@ -54,6 +56,7 @@ class StreetStalls(
   private val asyncJobExecutor: AsyncJobExecutor,
   private val transactions: TransactionTemplate,
   private val out: OutMessageProcessor,
+  private val zone: ZoneConfig,
   private val liveBags: LiveInventoryMirror = LiveInventoryMirror(world),
 ) : StallPitching {
 
@@ -175,11 +178,17 @@ class StreetStalls(
     }
   }
 
-  /** Stalls do not survive a restart, so whatever was listed on one when the server went down goes home by post. */
+  /**
+   * Stalls do not survive a restart, so whatever was listed on one when the server went down goes home by post.
+   * Only the stalls of this node: another node's stalls stand while this one boots. A stall's id carries the node
+   * it was pitched on.
+   */
   @EventListener(ApplicationReadyEvent::class)
   fun returnLeftovers() {
     transactions.execute {
       for (listing in listings.findAll()) {
+        if (SnowflakeEntityIdGenerator.nodeOf(listing.stallEntityId) != zone.shardId) continue
+
         parcels.postInstant(listing.sellerMasterId, SENDER_NAME) { parcel ->
           inventoryService.moveBetweenEscrows(listing.container, parcel)
         }
