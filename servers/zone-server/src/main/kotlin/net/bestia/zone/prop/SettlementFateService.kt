@@ -1,5 +1,7 @@
 package net.bestia.zone.prop
 
+import net.bestia.zone.cluster.news.NodeNews
+import net.bestia.zone.cluster.news.NewsListener
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.worldgen.civ.BuildingFunction
 import net.bestia.worldgen.voxel.PropId
@@ -26,7 +28,19 @@ class SettlementFateService(
   private val residency: WorldObjectResidencyService,
   private val removal: PropRemoval,
   private val worldService: WorldService,
-) : SettlementFates {
+  /** Null on a node that is alone. */
+  private val news: NodeNews? = null,
+) : SettlementFates, NewsListener<SettlementFateService.Fell> {
+
+  data class Fell(val settlement: Int)
+
+  override val hears = Fell::class
+
+  /** The node that saw the town fall has told its listeners; what they do is done once for the whole world. */
+  override fun heard(news: Fell) {
+    fallen.add(news.settlement)
+  }
+
 
   private val fallen = HashSet<Int>()
   private val listeners = ArrayList<(Int) -> Unit>()
@@ -95,6 +109,7 @@ class SettlementFateService(
     fallen.add(settlement)
     LOG.info { "Settlement $settlement has fallen: its last building was destroyed" }
     for (listener in listeners) listener(settlement)
+    news?.tell(Fell(settlement))
   }
 
   private fun isDestroyedBuilding(entry: DivergenceEntry): Boolean {
