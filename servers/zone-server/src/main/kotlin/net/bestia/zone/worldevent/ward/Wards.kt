@@ -1,5 +1,7 @@
 package net.bestia.zone.worldevent.ward
 
+import net.bestia.zone.cluster.news.NewsListener
+import net.bestia.zone.cluster.news.NodeNews
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.worldgen.core.ChunkPos
 import net.bestia.zone.entity.StaticEntityKind
@@ -24,7 +26,20 @@ class Wards(
   private val propKinds: PropKindRegistry,
   private val worldService: WorldService,
   private val asyncJobExecutor: AsyncJobExecutor,
-) : WorldObjectSource {
+  private val news: NodeNews? = null,
+) : WorldObjectSource, NewsListener<Wards.News> {
+
+  /** @property removedIds wards taken down; [saved] holds wards raised or changed */
+  class News(val saved: List<StoredWard>, val removedIds: List<Long>)
+
+  override val hears = News::class
+
+  override fun heard(news: News) {
+    val changed = news.saved.mapTo(HashSet()) { it.id } + news.removedIds
+    wards.removeIf { it.id in changed }
+    wards += news.saved
+  }
+
 
   private val wards = ArrayList<StoredWard>()
 
@@ -50,6 +65,7 @@ class Wards(
       )
     )
     wards += ward
+    news?.tell(News(listOf(copyOf(ward)), emptyList()))
     return ward
   }
 
@@ -67,13 +83,16 @@ class Wards(
   /** Writes [changed] off the tick. */
   fun saveAll(changed: Collection<StoredWard>) {
     val rows = changed.map(::copyOf)
-    if (rows.isNotEmpty()) asyncJobExecutor.submit(JOB_KEY) { repository.saveAll(rows) }
+    if (rows.isEmpty()) return
+    asyncJobExecutor.submit(JOB_KEY) { repository.saveAll(rows) }
+    news?.tell(News(changed.map(::copyOf), emptyList()))
   }
 
   /** Takes the ward away and deletes it off the tick. Its standing pillar is the caller's to remove. */
   fun remove(ward: StoredWard) {
     wards -= ward
     val id = ward.id
+    news?.tell(News(emptyList(), listOf(id)))
     asyncJobExecutor.submit(JOB_KEY) { repository.deleteById(id) }
   }
 

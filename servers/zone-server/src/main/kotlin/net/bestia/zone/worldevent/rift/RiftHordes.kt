@@ -1,5 +1,7 @@
 package net.bestia.zone.worldevent.rift
 
+import net.bestia.zone.worldevent.creature.EventOrders
+import net.bestia.zone.worldevent.creature.EventCreatureCensus
 import net.bestia.zone.bestia.BestiaCatalogue
 import net.bestia.zone.bestia.persistence.Bestia
 import net.bestia.zone.ecs.core.World
@@ -44,6 +46,8 @@ class RiftHordes(
   private val deletionQueue: PersistedEntityDeletionQueue,
   private val clock: BestiaClock,
   private val fires: WaveFires,
+  private val census: EventCreatureCensus = EventCreatureCensus(),
+  private val orders: EventOrders = EventOrders(),
 ) {
 
   /** Wave bestia by rift. Not persisted: they do not outlive a restart, the rift sends more. */
@@ -64,7 +68,7 @@ class RiftHordes(
 
   private fun noteAnchorFall(world: World, rift: StoredRift) {
     val anchor = rift.anchorEntityId ?: return
-    if (world.isAlive(anchor)) return
+    if (census.isAlive(world, anchor)) return
     rift.anchorEntityId = null
     rift.anchorSlain = true
   }
@@ -102,12 +106,17 @@ class RiftHordes(
     }
   }
 
+  /** For a rift that another node ended: its creatures go, on whichever node they are. */
+  fun forget(world: World, riftId: Long) {
+    fires.forget(riftId)
+    waves.remove(riftId)
+    census.of(world, RIFT, riftId).forEach { orders.destroy(world, it) }
+  }
+
   private fun clear(world: World, rift: StoredRift) {
-    fires.forget(rift.id)
-    waves.remove(rift.id)?.forEach { if (world.isAlive(it)) world.destroy(it) }
+    forget(world, rift.id)
     rift.anchorEntityId?.let { anchor ->
       deletionQueue.enqueue(anchor)
-      if (world.isAlive(anchor)) world.destroy(anchor)
       rift.anchorEntityId = null
     }
   }
@@ -122,7 +131,8 @@ class RiftHordes(
 
   private fun isWatched(world: World, rift: StoredRift): Boolean {
     var watched = false
-    world.query(Master::class, Position::class).each { _ ->
+    // With the masters a neighbour node simulates close to the border.
+    world.queryWithGhosts(Master::class, Position::class).each { _ ->
       val at = get<Position>()
       if (hypot(at.x - rift.x, at.y - rift.y) <= config.watchRadiusMetres) watched = true
     }
