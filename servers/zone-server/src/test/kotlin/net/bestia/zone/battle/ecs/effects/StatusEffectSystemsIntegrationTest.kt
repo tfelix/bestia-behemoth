@@ -501,6 +501,8 @@ class StatusEffectSystemsIntegrationTest {
     StatusEffectService(registry, StatusEffectScriptRegistry(listOf(pulse))).applyEffect(world, host, pulseEffect.id, level = 1)
 
     repeat(4) { world.tick(1.0f) }
+    // A pulse runs between two ticks, so the last one needs the next tick to start.
+    world.tick(0f)
 
     assertEquals(listOf(host, host), pulse.pulsedHosts, "a two-second interval over four seconds is two pulses")
   }
