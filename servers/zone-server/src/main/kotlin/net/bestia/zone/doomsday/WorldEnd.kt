@@ -1,5 +1,6 @@
 package net.bestia.zone.doomsday
 
+import net.bestia.zone.cluster.JobLeases
 import net.bestia.zone.config.BootCompletion
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.doomsday.persistence.StoredWorldEnd
@@ -20,11 +21,16 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.Clock
 import java.time.Duration
+import java.time.Instant
 import kotlin.math.ceil
 import kotlin.math.roundToInt
 
 /**
- * The last day of a world: once its fate is decided, a Last Stand or the Calling runs for a day with a countdown.
+ * The last day of a world, on every node. The node that directs the world decides: it opens the window, counts
+ * it down and ends the world. Every other node reads the window and the end from the database, so its players
+ * hear the countdown, see the final sequence and are sent away too.
+ *
+ * The last day: once its fate is decided, a Last Stand or the Calling runs for a day with a countdown.
  * When it closes, every client plays its final sequence, the end goes on record and the server restarts into a
  * new world.
  */
@@ -42,12 +48,15 @@ class WorldEnd(
   private val avatarFall: DoomAvatarFall,
   private val boot: BootCompletion,
   private val clock: Clock = Clock.systemUTC(),
+  private val leases: JobLeases = JobLeases.ALL_HELD,
 ) {
 
-  /** Null while no window is open, and unknown until the first run reads it. */
+  /** The window as this node last read it; null while none is open. */
   @Volatile
   private var window: StoredWorldEnd? = null
-  private var windowRead = false
+
+  /** The countdown mark this node announced last, while it does not direct the world. */
+  private var warnedHere: Int? = null
 
   /** The final sequence once it plays, for masters who log in during it. */
   @Volatile
@@ -59,6 +68,10 @@ class WorldEnd(
   @Synchronized
   fun run() {
     if (!boot.isComplete || hasEnded()) {
+      return
+    }
+    if (!leases.holds(JobLeases.DIRECTING)) {
+      follow()
       return
     }
     val open = openWindow() ?: openByFate() ?: return
@@ -80,11 +93,13 @@ class WorldEnd(
   @Synchronized
   fun open(ending: DoomEnding, lasting: Duration): StoredWorldEnd {
     val opened = windows.save(StoredWorldEnd(ending = ending, endsAt = clock.instant() + lasting))
-    window = opened
-    windowRead = true
-    sequence = null
     LOG.warn { "The world's end is decided: $ending at ${opened.endsAt}" }
-
+    if (!leases.holds(JobLeases.DIRECTING)) {
+      // A GM on another node: every node announces the window when it reads it, and the directing node raises the Avatar.
+      return opened
+    }
+    window = opened
+    sequence = null
     warn(opened, lasting)
     if (ending == DoomEnding.LOST) {
       director.lastStandOpened()
@@ -99,7 +114,7 @@ class WorldEnd(
   @Transactional
   @Synchronized
   fun beatBack(): DoomEnding? {
-    val open = openWindow() ?: return null
+    val open = storedWindow() ?: return null
     windows.delete(open)
     window = null
     sequence = null
@@ -134,28 +149,95 @@ class WorldEnd(
   }
 
   private fun openWindow(): StoredWorldEnd? {
-    if (!windowRead) {
-      window = windows.findById(StoredWorldEnd.ONLY).orElse(null)
-      windowRead = true
-      // The Avatar is not stored, so a Last Stand that outlived a restart needs a new one.
-      if (window?.ending == DoomEnding.LOST) {
-        director.lastStandOpened()
-      }
+    val stored = storedWindow()
+    // The Avatar is not stored, so a Last Stand this node did not open needs one: after a restart, or opened on another node.
+    if (see(stored) && stored?.ending == DoomEnding.LOST) {
+      director.lastStandOpened()
     }
-    return window
+    return stored
+  }
+
+  /** What a node that does not direct the world does: it shows what the directing node decided. */
+  private fun follow() {
+    val endedAt = worlds.findFirstByOrderByIdAsc()?.endedAt
+    if (endedAt != null) {
+      leave(endedAt)
+      return
+    }
+    val open = storedWindow()
+    see(open)
+    if (open == null) {
+      return
+    }
+    // The Avatar fell on this node's ground.
+    if (avatarFall.take() && open.ending == DoomEnding.LOST) {
+      beatBack()
+      return
+    }
+    val left = Duration.between(clock.instant(), open.endsAt)
+    if (left.seconds <= config.endSequenceSeconds) {
+      playSequence(open)
+      return
+    }
+    val minutesLeft = ceil(left.seconds / 60.0).toInt()
+    val mark = dueMark(warnedHere, minutesLeft) ?: return
+    out.sendToAllConnected(countdownOf(open.ending, minutesLeft))
+    warnedHere = mark
+  }
+
+  /** The world ended on the directing node. */
+  private fun leave(endedAt: Instant) {
+    val legacy = legacies.findTopByEndedAtLessThanEqualOrderByEndedAtDesc(endedAt)
+    if (legacy == null) {
+      LOG.error { "The world ended at $endedAt but its end is not on record; asking again" }
+      return
+    }
+    worldService.record.endedAt = endedAt
+    LOG.warn { "The world ${legacy.worldName} has ended on the directing node" }
+    events.publishEvent(WorldEndedEvent(legacy))
+  }
+
+  private fun storedWindow(): StoredWorldEnd? {
+    return windows.findById(StoredWorldEnd.ONLY).orElse(null)
+  }
+
+  /**
+   * Takes the window as the database has it now.
+   *
+   * @return whether this node sees the window for the first time
+   */
+  private fun see(stored: StoredWorldEnd?): Boolean {
+    val known = window
+    // Seconds: a timestamp comes back from the database shorter than it went in.
+    val isSame = stored != null && known != null &&
+      stored.ending == known.ending && stored.endsAt.epochSecond == known.endsAt.epochSecond
+    if (stored == null && known?.ending == DoomEnding.LOST) {
+      // Beaten back on another node, which told only its own players.
+      out.sendToAllConnected(AnnouncementSMSG(Announcement.LAST_STAND_WON))
+    }
+    if (!isSame) {
+      sequence = null
+      warnedHere = null
+    }
+    window = stored
+    return stored != null && !isSame
   }
 
   /** Announces the countdown at the first sight of the window, then once at each of [WARNINGS]. */
   private fun warn(open: StoredWorldEnd, left: Duration) {
     val minutesLeft = ceil(left.seconds / 60.0).toInt()
-    val warnedAt = open.warnedAtMinutes
-    if (warnedAt != null && WARNINGS.none { it < warnedAt && minutesLeft <= it }) {
-      return
-    }
-
+    val mark = dueMark(open.warnedAtMinutes, minutesLeft) ?: return
     out.sendToAllConnected(countdownOf(open.ending, minutesLeft))
-    open.warnedAtMinutes = WARNINGS.filter { it >= minutesLeft }.minOrNull() ?: minutesLeft
+    open.warnedAtMinutes = mark
     windows.save(open)
+  }
+
+  /** The countdown mark to announce now, or null when [warnedAt] is still the latest one. */
+  private fun dueMark(warnedAt: Int?, minutesLeft: Int): Int? {
+    if (warnedAt != null && WARNINGS.none { it < warnedAt && minutesLeft <= it }) {
+      return null
+    }
+    return WARNINGS.filter { it >= minutesLeft }.minOrNull() ?: minutesLeft
   }
 
   private fun countdownOf(ending: DoomEnding, minutesLeft: Int): AnnouncementSMSG {
