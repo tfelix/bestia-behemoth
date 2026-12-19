@@ -1,5 +1,6 @@
 package net.bestia.zone.ai.perception
 
+import net.bestia.zone.util.EntityId
 import net.bestia.zone.battle.ecs.status.Taunted
 import net.bestia.zone.ai.core.state.CommonKeys
 import net.bestia.zone.ai.domain.bestia.BestiaDomain
@@ -166,6 +167,14 @@ class PerceptionSystem(
       // planned from a memory that has no observations in it at all.
       agent.hasPerceived = true
     }
+  }
+
+  /** How far [self] sees right now, with the weather where it stands. Null for what has no AI. */
+  internal fun sightRadiusOf(world: World, self: EntityId): Int? {
+    val profile = world.get(self, AiAgent::class)?.let { profileRegistry.get(it.profileId) } ?: return null
+    val at = world.get(self, Position::class)?.toVec3L() ?: return null
+
+    return sightRadiusOf(world, self, at, profile.perception.sightRadius)
   }
 
   private fun sightRadiusOf(world: World, self: Long, selfPos: Vec3L, sightRadius: Int): Int {
