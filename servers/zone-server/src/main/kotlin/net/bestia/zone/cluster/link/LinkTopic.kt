@@ -54,7 +54,10 @@ enum class LinkTopic(val wireId: Int, val stream: LinkStream) {
   TRADE_RELEASE(20, LinkStream.CALLS),
 
   /** What a player does in a trade that another node hosts, sent to that node. */
-  TRADE_COMMAND(21, LinkStream.CALLS);
+  TRADE_COMMAND(21, LinkStream.CALLS),
+
+  /** Which accounts play which master on the sending node: all of them, or what changed since the last message. */
+  PLAYERS(22, LinkStream.REPLICATION);
 
   companion object {
     private val byWireId = entries.associateBy { it.wireId }
