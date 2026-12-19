@@ -1,5 +1,6 @@
 package net.bestia.zone.worldevent.alpha
 
+import net.bestia.zone.worldevent.creature.EventCreatureCensus
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.entity.ecs.EventCreature
 import net.bestia.zone.movement.ecs.Position
@@ -31,6 +32,7 @@ class AlphaRisesEvent(
   private val rumours: RumourService,
   private val deletionQueue: PersistedEntityDeletionQueue,
   private val world: WorldView,
+  private val census: EventCreatureCensus = EventCreatureCensus(),
 ) : WorldEvent {
 
   override fun fits(signals: ProvinceSignals): Boolean = longestUnhuntedIn(signals) != null
@@ -53,12 +55,12 @@ class AlphaRisesEvent(
 
   override fun isDefeated(instance: WorldEventInstance): Boolean {
     val id = instance.subjectId ?: return true
-    return world.read { !isAlive(id) }
+    return world.read { !census.isAlive(this, id) }
   }
 
   override fun heldArea(instance: WorldEventInstance): WorldEvent.HeldArea? {
     val id = instance.subjectId ?: return null
-    val at = world.read { get(id, Position::class)?.toVec3L() } ?: return null
+    val at = world.read { census.positionOf(this, id) } ?: return null
     return WorldEvent.HeldArea(at.x.toDouble(), at.y.toDouble(), HELD_RADIUS_METRES)
   }
 
@@ -66,7 +68,7 @@ class AlphaRisesEvent(
     val id = instance.subjectId ?: return
     world.read {
       deletionQueue.enqueue(id)
-      if (isAlive(id)) destroy(id)
+      census.destroy(this, id)
     }
   }
 

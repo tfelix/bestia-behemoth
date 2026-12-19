@@ -32,6 +32,7 @@ class ScheduledJobRulesTest {
     "cluster/watch/LostOwners.kt#tellAgain" to "it tells other nodes what this node's players hold",
     "webclient/PresenceHeartbeat.kt#beat" to "it registers the accounts connected to this node",
     "doomsday/withering/CorruptionLayerSource.kt#announceChanges" to "it marks this node's ground overlay dirty",
+    "worldevent/creature/EventCreatureCensus.kt#round" to "it tells other nodes which event creatures this node simulates",
     "doomsday/withering/WitheringUpkeep.kt#run" to "it exchanges the corruption and keeps the Withering on this node's ground",
     "faction/advantage/FactionAdvantages.kt#refreshScheduled" to "it reads the database into this node's memory",
     "faction/influence/FactionInfluence.kt#refreshScheduled" to "it reads the database into this node's memory",
