@@ -20,6 +20,7 @@ class ProvinceSignalSnapshot(
   private val ground: ManaGround,
   private val tiers: ManaTiers,
   private val world: WorldView,
+  private val elsewhere: MastersElsewhere? = null,
 ) {
 
   fun take(): List<ProvinceSignals> {
@@ -39,10 +40,14 @@ class ProvinceSignalSnapshot(
     }
   }
 
-  /** A master in the world right now, and where, in metres. */
+  /** A master in the world right now, on any node, and where, in metres. */
   data class MasterAt(val masterId: Long, val name: String, val x: Double, val y: Double)
 
-  fun masters(): List<MasterAt> = world.read {
+  fun masters(): List<MasterAt> {
+    return mastersHere() + elsewhere?.all().orEmpty()
+  }
+
+  private fun mastersHere(): List<MasterAt> = world.read {
     val found = ArrayList<MasterAt>()
     query(Master::class, Position::class).each { _ ->
       val master = get<Master>()

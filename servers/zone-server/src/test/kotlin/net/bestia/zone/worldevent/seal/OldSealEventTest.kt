@@ -90,9 +90,13 @@ class OldSealEventTest {
   private var today = Instant.parse("2026-12-01T12:00:00Z")
   private val wallClock = mockk<Clock> { every { instant() } answers { today } }
   private val sut = OldSealEvent(
-    seals, cracking, provinces, tiers, clock, residency, removal, spawner, SealStoneShattering(residency, stones, mana, worldService),
+    seals, cracking, provinces, tiers, clock,
+    OldSealBreaking(
+      seals, residency, removal, spawner, SealStoneShattering(residency, stones, mana, worldService), worldService,
+      mockk(relaxed = true), fates,
+    ),
     rumours, worldService, view,
-    mockk(relaxed = true), fates, monsters, rests, wallClock,
+    fates, monsters, rests, wallClock,
   )
   private val signals = ProvinceSignals(province, false, null, 0.0, emptyMap(), 0)
 
