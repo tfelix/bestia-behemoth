@@ -53,6 +53,20 @@ class CellGrid(private val config: WorldConfig, private val cellChunks: Int = CE
     )
   }
 
+  /** The cells that share an edge with [cell], across the world seam on an axis that wraps. */
+  fun neighboursOf(cell: Int): Set<Int> {
+    val cellX = cell % cellsAcross
+    val cellY = cell / cellsAcross
+    val beside = listOf(cellX - 1, cellX + 1).mapNotNull { alongOrNull(it, cellsAcross, config.wrapX) }.map { cellY * cellsAcross + it }
+    val aboveAndBelow = listOf(cellY - 1, cellY + 1).mapNotNull { alongOrNull(it, cellsDown, config.wrapY) }.map { it * cellsAcross + cellX }
+
+    return (beside + aboveAndBelow).toSet() - cell
+  }
+
+  private fun alongOrNull(index: Int, cells: Int, wraps: Boolean): Int? {
+    return if (wraps) Math.floorMod(index, cells) else index.takeIf { it in 0 until cells }
+  }
+
   /** Every cell the square round [ground] reaches into. The square is a little more than the circle, never less. */
   fun cellsTouching(ground: UndividedGround.Ground): Set<Int> {
     val cells = LinkedHashSet<Int>()

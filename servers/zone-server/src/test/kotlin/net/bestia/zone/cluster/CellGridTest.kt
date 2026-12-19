@@ -87,4 +87,13 @@ class CellGridTest {
 
     assertEquals(setOf(0, 1, 2, 63, 64, 65, 126, 127, 128), touched)
   }
+
+  @Test
+  fun `a cell at the world seam has its neighbours on the other side, a cell at a wall has fewer`() {
+    val across = grid.cellsAcross
+    val lastRow = (grid.cellsDown - 1) * across
+
+    assertEquals(setOf(1, across - 1, across, lastRow), grid.neighboursOf(0))
+    assertEquals(setOf(1, across), CellGrid(wrapped.copy(wrapX = false, wrapY = false)).neighboursOf(0))
+  }
 }

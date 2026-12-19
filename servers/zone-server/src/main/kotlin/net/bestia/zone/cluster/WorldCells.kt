@@ -30,6 +30,10 @@ class WorldCells(
     return grid.cellsTouching(ground)
   }
 
+  fun neighboursOf(cell: Int): Set<Int> {
+    return grid.neighboursOf(cell)
+  }
+
   fun columnsOf(cell: Int): CellGrid.Columns {
     return grid.columnsOf(cell)
   }

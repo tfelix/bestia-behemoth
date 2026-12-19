@@ -87,7 +87,10 @@ enum class LinkTopic(val wireId: Int, val stream: LinkStream) {
   CELLS_GIVEN(31, LinkStream.CALLS),
 
   /** Asks the node that owns a move group to give it to another node. A call, answered with what happened. */
-  CELL_MOVE_ORDER(32, LinkStream.CALLS);
+  CELL_MOVE_ORDER(32, LinkStream.CALLS),
+
+  /** How busy the sending node is, for the node that balances the ground. */
+  NODE_LOAD(33, LinkStream.REPLICATION);
 
   companion object {
     private val byWireId = entries.associateBy { it.wireId }
