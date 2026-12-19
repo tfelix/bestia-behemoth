@@ -1,5 +1,6 @@
 package net.bestia.zone.world
 
+import java.util.concurrent.ConcurrentHashMap
 import net.bestia.worldgen.voxel.BlockType
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.world.persistence.MasterSpawnPoint
@@ -16,13 +17,27 @@ import kotlin.math.sin
  * rank, whose town still stands and whose ground is dry. With none left, one start anyway, on dry land near the
  * first home.
  *
- * Decided on the tick, where the voxels are, and read from IO threads as a snapshot.
+ * Decided on the tick, where the voxels are, and read from IO threads as a snapshot. Flood water is known only to
+ * the node that simulates the ground, so that node tells the others whether its homes are dry.
  */
 @Service
 class SpawnPointAvailability(
   private val chunkService: ChunkService,
   private val fates: SettlementFates,
+  private val ownGround: GroundOfThisNode? = null,
+  private val teller: HomesDryTeller? = null,
 ) : SafeGround {
+
+  /** Whether the homes on the sending node's ground are dry, by settlement. Sent whole every time, so a lost one heals. */
+  data class HomesDry(val bySettlement: Map<Int, Boolean>)
+
+  private val dryElsewhere = ConcurrentHashMap<Int, Boolean>()
+
+  /** What another node told about the homes on its ground. */
+  fun heard(homes: HomesDry) {
+    dryElsewhere.putAll(homes.bySettlement)
+  }
+
 
   /** One home on offer. [id] is the spawn point row a client names when it picks this home. */
   data class Offer(
@@ -61,11 +76,25 @@ class SpawnPointAvailability(
 
   /** Decides the offers again. On the tick. */
   fun refresh() {
+    val ownDry = points.filter(::isOnOwnGround).associate { it.settlementIndex to isDry(it.position.x, it.position.y) }
+    if (ownDry.isNotEmpty()) teller?.tell(HomesDry(ownDry))
+
     val usable = points
-      .filter { !fates.hasFallen(it.settlementIndex) && isDry(it.position.x, it.position.y) }
+      .filter { !fates.hasFallen(it.settlementIndex) && isHomeDry(it, ownDry) }
       .take(MasterSpawnPointService.HOMES_OFFERED)
 
     offers = if (usable.isNotEmpty()) usable.map(::offerOf) else listOfNotNull(fallback())
+  }
+
+  private fun isOnOwnGround(point: MasterSpawnPoint): Boolean {
+    return ownGround?.has(point.position) ?: true
+  }
+
+  /** Until its node told, a home on other ground is judged by the ground as generated. */
+  private fun isHomeDry(point: MasterSpawnPoint, ownDry: Map<Int, Boolean>): Boolean {
+    return ownDry[point.settlementIndex]
+      ?: dryElsewhere[point.settlementIndex]
+      ?: isDry(point.position.x, point.position.y)
   }
 
   /** The first home, moved to the nearest dry land. Null only when nothing within reach is dry. */

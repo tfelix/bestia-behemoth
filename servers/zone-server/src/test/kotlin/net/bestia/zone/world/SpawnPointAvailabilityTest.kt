@@ -113,4 +113,16 @@ class SpawnPointAvailabilityTest {
         return TestWorlds.get(config)
       }
   }
+
+  @Test
+  fun `a home on another node's ground is offered as that node tells`() {
+    val nothingOwned = GroundOfThisNode { false }
+    val linked = SpawnPointAvailability(chunkService, fates, nothingOwned)
+    linked.load(points)
+
+    linked.heard(SpawnPointAvailability.HomesDry(mapOf(0 to false)))
+    linked.refresh()
+
+    assertEquals(listOf("Town 1", "Town 2", "Town 3"), linked.offered().map { it.settlementName })
+  }
 }
