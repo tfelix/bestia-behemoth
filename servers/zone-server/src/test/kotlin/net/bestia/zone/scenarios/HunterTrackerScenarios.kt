@@ -1,5 +1,6 @@
 package net.bestia.zone.scenarios
 
+import net.bestia.zone.ai.perception.PerceptionSystem
 import net.bestia.protocol.OperationErrorProto.OpError
 import net.bestia.zone.account.AccountFactory
 import net.bestia.zone.account.BodyType
@@ -106,7 +107,11 @@ class HunterTrackerScenarios : BestiaNoSocketScenario(autoClientConnect = false)
 
   private var masterId: Long = 0
 
+  @Autowired
+  private lateinit var perception: PerceptionSystem
+
   private var watcher: EntityId? = null
+  private var watcherSide = Vec3L(1, 0, 0)
   private var prey: EntityId? = null
 
   private val accountId get() = client.connectedPlayerId
@@ -145,7 +150,7 @@ class HunterTrackerScenarios : BestiaNoSocketScenario(autoClientConnect = false)
 
   @Test
   @Order(1)
-  fun `the Hunter takes up a spear, and a wild bestia five tiles off sees the master`() {
+  fun `the Hunter takes up a spear, and a wild bestia at the edge of its sight sees the master`() {
     // Weapons are a Hunter's; the profession is set here as the skills are below.
     world.modify(hunter()) { id ->
       add(id, Professions(listOf(Profession.HUNTER)))
@@ -155,9 +160,11 @@ class HunterTrackerScenarios : BestiaNoSocketScenario(autoClientConnect = false)
 
     // Keeps its AI: what it notices is the point. Held in place, so it cannot wander into notice range.
     catalogue.learnset(BLOB)
-    val wild = world.read { spawner.spawnMob(this, BLOB, positionOf(hunter()) + WATCHER_OFFSET, persistent = false) }
+    val wild = world.read { spawner.spawnMob(this, BLOB, positionOf(hunter()), persistent = false) }
     watcher = wild
     world.modify(wild) { id -> statusEffects.applyEffect(this, id, StatusEffectId.IMMOBILIZED, 1, durationSeconds = HOLD_SECONDS) }
+    watcherSide = sideWithNobodyElse(wild)
+    putAtTheEdgeOfItsSight(wild)
 
     await { assertEquals(hunter(), targetOf(wild), describe(targetOf(wild))) }
   }
@@ -183,13 +190,14 @@ class HunterTrackerScenarios : BestiaNoSocketScenario(autoClientConnect = false)
 
   @Test
   @Order(3)
-  fun `the camouflaged master goes unseen five tiles off, and is seen up close`() {
+  fun `the camouflaged master goes unseen at the edge of sight, and is seen up close`() {
     val wild = assertNotNull(watcher)
+    // Again: the weather may have changed how far it sees.
+    putAtTheEdgeOfItsSight(wild)
 
     await { assertNotEquals(hunter(), targetOf(wild)) }
 
-    val closer = positionOf(hunter()) + Vec3L(3, 0, 0)
-    world.modify(wild) { id -> get(id, Position::class)!!.apply { x = closer.x; y = closer.y; z = closer.z } }
+    put(wild, positionOf(hunter()) + watcherSide)
 
     await { assertEquals(hunter(), targetOf(wild)) }
     world.modify(wild) { id -> destroy(id) }
@@ -321,6 +329,37 @@ class HunterTrackerScenarios : BestiaNoSocketScenario(autoClientConnect = false)
     }
   }
 
+  /**
+   * Rain or fog cuts a creature's sight, and the test world has weather. So the distance follows the sight of the
+   * moment: there an uncamouflaged master is seen and one with Camouflage 3 (30% less) is not, down to a sight of 2.
+   */
+  private fun putAtTheEdgeOfItsSight(wild: EntityId) {
+    val sight = assertNotNull(world.read { perception.sightRadiusOf(this, wild) })
+    put(wild, positionOf(hunter()) + Vec3L(watcherSide.x * sight, watcherSide.y * sight, 0))
+  }
+
+  private fun put(entityId: EntityId, at: Vec3L) {
+    world.modify(entityId) { id -> get(id, Position::class)!!.apply { x = at.x; y = at.y; z = at.z } }
+  }
+
+  /**
+   * The side of the Hunter on which the watcher has only the Hunter to notice. Scenario classes share one world,
+   * and a bestia another class left at the spawn point would be nearer than the Hunter.
+   */
+  private fun sideWithNobodyElse(wild: EntityId): Vec3L {
+    val hunter = hunter()
+    val hunterAt = positionOf(hunter)
+    val others = world.read {
+      val found = mutableListOf<Vec3L>()
+      query(Position::class).each { id ->
+        if (id != hunter && id != wild && (has(id, Master::class) || has(id, OwnedBestia::class))) found.add(get<Position>().toVec3L())
+      }
+      found
+    }
+
+    return SIDES.maxBy { side -> others.minOfOrNull { it.distance(hunterAt + Vec3L(side.x * FULL_SIGHT, side.y * FULL_SIGHT, 0)) } ?: Long.MAX_VALUE }
+  }
+
   private fun targetOf(creature: EntityId): EntityId? {
     return world.read { get(creature, AiAgent::class)?.memory?.get(CommonKeys.TARGET_ID) }
   }
@@ -379,7 +418,10 @@ class HunterTrackerScenarios : BestiaNoSocketScenario(autoClientConnect = false)
     const val MANA = 500
 
     /** Past the blob's notice range under Camouflage 3, 70% of its sight radius of 6, inside its sight. */
-    val WATCHER_OFFSET = Vec3L(5, 0, 0)
+    val SIDES = listOf(Vec3L(1, 0, 0), Vec3L(-1, 0, 0), Vec3L(0, 1, 0), Vec3L(0, -1, 0))
+
+    /** A blob's sight on a clear day. */
+    const val FULL_SIGHT = 6L
 
     /** Longer than the whole class runs. */
     const val HOLD_SECONDS = 600.0
