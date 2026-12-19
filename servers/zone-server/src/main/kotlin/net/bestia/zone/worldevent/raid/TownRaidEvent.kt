@@ -43,7 +43,7 @@ class TownRaidEvent(
 
   override fun isDefeated(instance: WorldEventInstance): Boolean {
     val chief = instance.subjectId ?: return true
-    if (!world.read { band.isBroken(this, chief) }) return false
+    if (!world.read { band.isBroken(this, script, chief) }) return false
 
     end(instance)
     rumours.post(RumourKind.RAIDERS_ROUTED, instance.x, instance.y, RUMOUR_STRENGTH)
@@ -87,7 +87,7 @@ class TownRaidEvent(
 
   override fun end(instance: WorldEventInstance) {
     marched.remove(instance.id)
-    instance.subjectId?.let { chief -> world.read { band.disband(this, chief) } }
+    instance.subjectId?.let { chief -> world.read { band.disband(this, script, chief) } }
   }
 
   private fun leave(instance: WorldEventInstance) {

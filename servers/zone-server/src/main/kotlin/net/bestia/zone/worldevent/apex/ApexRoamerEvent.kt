@@ -1,5 +1,6 @@
 package net.bestia.zone.worldevent.apex
 
+import net.bestia.zone.worldevent.creature.EventCreatureCensus
 import net.bestia.worldgen.place.Province
 import net.bestia.zone.bestia.BestiaCatalogue
 import net.bestia.zone.bestia.persistence.Bestia
@@ -36,6 +37,7 @@ class ApexRoamerEvent(
   private val ground: EventGround,
   private val deletionQueue: PersistedEntityDeletionQueue,
   private val world: WorldView,
+  private val census: EventCreatureCensus = EventCreatureCensus(),
 ) : WorldEvent {
 
   override fun fits(signals: ProvinceSignals): Boolean = signals.peakCell != null && apexOf(signals.province) != null
@@ -61,13 +63,13 @@ class ApexRoamerEvent(
 
   override fun isDefeated(instance: WorldEventInstance): Boolean {
     val id = instance.subjectId ?: return true
-    return world.read { !isAlive(id) }
+    return world.read { !census.isAlive(this, id) }
   }
 
   /** The ground around the apex, wherever it roams. */
   override fun heldArea(instance: WorldEventInstance): WorldEvent.HeldArea? {
     val id = instance.subjectId ?: return null
-    val at = world.read { get(id, Position::class)?.toVec3L() } ?: return null
+    val at = world.read { census.positionOf(this, id) } ?: return null
     return WorldEvent.HeldArea(at.x.toDouble(), at.y.toDouble(), HELD_RADIUS_METRES)
   }
 
@@ -75,7 +77,7 @@ class ApexRoamerEvent(
     val id = instance.subjectId ?: return
     world.read {
       deletionQueue.enqueue(id)
-      if (isAlive(id)) destroy(id)
+      census.destroy(this, id)
     }
   }
 

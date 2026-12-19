@@ -67,6 +67,7 @@ class EntityHandoff(
   private val remote: RemoteSessions,
   private val inbound: LocalClientInbound,
   meters: MeterRegistry,
+  private val watchers: List<HandoffWatcher> = emptyList(),
 ) : LinkWatcher {
 
   private class Crosser(val id: EntityId, val to: Int, val accountId: Long?)
@@ -151,6 +152,7 @@ class EntityHandoff(
 
     val saved = ids.filter { world.has(it, Persistent::class) }
     if (saved.isNotEmpty()) barrier.saveBeforeLeaving(world, saved)
+    watchers.forEach { it.leaving(world, ids, to) }
     ids.forEach(world::evict)
 
     val entry = Leaving(HandoffOffer(travellers, chunk.x, chunk.y, session), to, isWritten = saved.isEmpty())
