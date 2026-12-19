@@ -78,7 +78,10 @@ enum class LinkTopic(val wireId: Int, val stream: LinkStream) {
   EVENT_CREATURES(28, LinkStream.REPLICATION),
 
   /** Something the directing node wants done with such a creature, or on ground the receiver owns. A call. */
-  EVENT_ORDER(29, LinkStream.CALLS);
+  EVENT_ORDER(29, LinkStream.CALLS),
+
+  /** Where the masters of the sending node stand, for the node that directs the world's events. */
+  MASTER_PLACES(30, LinkStream.REPLICATION);
 
   companion object {
     private val byWireId = entries.associateBy { it.wireId }
