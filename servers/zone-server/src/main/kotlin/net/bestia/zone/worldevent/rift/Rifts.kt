@@ -1,5 +1,7 @@
 package net.bestia.zone.worldevent.rift
 
+import net.bestia.zone.cluster.news.NewsListener
+import net.bestia.zone.cluster.news.NodeNews
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.persistence.AsyncJobExecutor
 import net.bestia.zone.world.WorldService
@@ -17,7 +19,14 @@ class Rifts(
   private val repository: StoredRiftRepository,
   private val worldService: WorldService,
   private val asyncJobExecutor: AsyncJobExecutor,
-) {
+  private val news: NodeNews? = null,
+) : NewsListener<Rifts.Saved> {
+
+  /** Rifts as a node wrote them: the node that owns a rift's ground every minute, another node when it ends one. */
+  class Saved(val rifts: List<StoredRift>)
+
+  override val hears = Saved::class
+
 
   private val active = LinkedHashMap<Long, StoredRift>()
   private val ended = HashMap<Long, Phase>()
@@ -39,6 +48,7 @@ class Rifts(
       )
     )
     active[rift.id] = rift
+    news?.tell(Saved(listOf(copyOf(rift))))
     LOG.info { "A rift knot formed at (${x.toInt()}, ${y.toInt()}) in province $provinceIndex" }
     return rift
   }
@@ -51,7 +61,22 @@ class Rifts(
       active.remove(it.id)
       ended[it.id] = it.phase
     }
-    if (rows.isNotEmpty()) asyncJobExecutor.submit(JOB_KEY) { repository.saveAll(rows) }
+    if (rows.isEmpty()) return
+    asyncJobExecutor.submit(JOB_KEY) { repository.saveAll(rows) }
+    news?.tell(Saved(rows.map(::copyOf)))
+  }
+
+  @Synchronized
+  override fun heard(news: Saved) {
+    news.rifts.forEach { rift ->
+      if (!rift.phase.isActive) {
+        // Written once more, after what this node may still have queued for the rift while it lived.
+        if (active.remove(rift.id) != null) asyncJobExecutor.submit(JOB_KEY) { repository.save(copyOf(rift)) }
+        ended[rift.id] = rift.phase
+      } else if (rift.id !in ended) {
+        active[rift.id] = rift
+      }
+    }
   }
 
   /** Boot only. Deletes the rifts of another world. */

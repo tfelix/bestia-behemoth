@@ -1,5 +1,6 @@
 package net.bestia.zone.worldevent.rift
 
+import net.bestia.zone.cluster.field.OwnGround
 import net.bestia.zone.battle.StatusEffectService
 import net.bestia.zone.battle.ecs.status.CombatStats
 import net.bestia.zone.battle.ecs.status.Health
@@ -49,12 +50,16 @@ class RiftSystem(
   private val seeds: RiftSeeds,
   private val ground: RiftGround,
   private val events: ApplicationEventPublisher,
+  private val ownGround: OwnGround? = null,
 ) : System {
 
   private val lifecycle = RiftLifecycle(config, RiftField(field, manaGround), realSecondsPerBestiaSecond = 1.0 / clock.speedFactor)
 
   /** Gate entities by rift. Not persisted: a gate is put up again after a restart. */
   private val gates = HashMap<Long, EntityId>()
+
+  /** The rifts of the last run. */
+  private var tended: Set<Long> = emptySet()
 
   override val phase = Phase.UPKEEP
 
@@ -65,8 +70,9 @@ class RiftSystem(
   override val writes: ComponentClassSet = emptySet()
 
   override fun update(world: World, deltaTime: Float) {
-    val active = rifts.active()
-    if (active.isEmpty() && gates.isEmpty()) return
+    // A rift runs on the node that owns its ground: its gate stands there and its hordes pour out there.
+    val active = rifts.active().filter { ownGround?.has(it.x, it.y) != false }
+    if (active.isEmpty() && gates.isEmpty() && tended.isEmpty()) return
 
     val now = clock.now().absoluteSecond
     val news = synchronized(field) {
@@ -76,6 +82,13 @@ class RiftSystem(
     }
 
     world.defer {
+      // Ended by another node, such as the directing node calling its event off: its creatures go too.
+      val ids = active.mapTo(HashSet()) { it.id }
+      (tended - ids).forEach {
+        hordes.forget(world, it)
+        crystals.forget(it)
+      }
+      tended = ids
       keepGates(world, active, now)
       active.forEach { rift -> gates[rift.id]?.let { tempers.tend(world, rift, it, now) } }
       active.filter { it.phase == StoredRift.Phase.KNOT }.forEach { seeds.tend(it, now) }

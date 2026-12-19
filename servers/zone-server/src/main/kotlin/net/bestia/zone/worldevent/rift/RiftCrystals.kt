@@ -1,5 +1,7 @@
 package net.bestia.zone.worldevent.rift
 
+import net.bestia.zone.worldevent.creature.EventOrders
+import net.bestia.zone.worldevent.creature.EventCreatureCensus
 import net.bestia.zone.bestia.BestiaCatalogue
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.entity.ecs.EventCreature
@@ -27,6 +29,8 @@ class RiftCrystals(
   private val spawner: BestiaEntitySpawner,
   private val ground: EventGround,
   private val clock: BestiaClock,
+  private val census: EventCreatureCensus = EventCreatureCensus(),
+  private val orders: EventOrders = EventOrders(),
 ) {
 
   private val grown = HashMap<Long, MutableList<EntityId>>()
@@ -47,7 +51,7 @@ class RiftCrystals(
 
   private fun grow(world: World, rift: StoredRift, now: Long) {
     val crystals = grown.getOrPut(rift.id) { ArrayList() }
-    crystals.removeIf { !world.isAlive(it) }
+    crystals.removeIf { !census.isAlive(world, it) }
     if (crystals.size >= rift.stage || now < (nextGrowthAt[rift.id] ?: 0L)) return
 
     val random = Random(rift.id * 31 + now)
@@ -70,7 +74,12 @@ class RiftCrystals(
 
   private fun clear(world: World, rift: StoredRift) {
     nextGrowthAt.remove(rift.id)
-    grown.remove(rift.id)?.forEach { if (world.isAlive(it)) world.destroy(it) }
+    grown.remove(rift.id)?.forEach { orders.destroy(world, it) }
+  }
+
+  fun forget(riftId: Long) {
+    nextGrowthAt.remove(riftId)
+    grown.remove(riftId)
   }
 
   private companion object {
