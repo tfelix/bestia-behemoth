@@ -1,5 +1,6 @@
 package net.bestia.zone.stronghold
 
+import net.bestia.zone.cluster.field.OwnGround
 import net.bestia.worldgen.resource.ResourceType
 import net.bestia.worldgen.stronghold.EmpyriteSeed
 import net.bestia.zone.item.ecs.ItemTemplateRegistry
@@ -14,7 +15,7 @@ import kotlin.random.Random
 /**
  * Every Stronghold's daily treasure. A drop is made every day after planting, sized by Economy: coins, ore of the
  * deposits round the seed, and crafting items. Gold is never in it: gold ore sizes the world's coin supply. Tick
- * thread only.
+ * thread only. The node that simulates the seed makes the drop: two nodes would each roll their own goods.
  */
 @Service
 class Treasury(
@@ -25,6 +26,7 @@ class Treasury(
   private val config: StrongholdConfig,
   private val clock: Clock = Clock.systemUTC(),
   private val random: Random = Random.Default,
+  private val ownGround: OwnGround? = null,
 ) {
 
   private val interval: Duration = Duration.ofHours(config.treasuryDropHours)
@@ -38,6 +40,7 @@ class Treasury(
       if (due <= stronghold.dropsMade) continue
 
       val seed = seeds.awake().firstOrNull { it.rank == stronghold.rank } ?: continue
+      if (ownGround?.has(seed.x, seed.y) == false) continue
       val made = (stronghold.dropsMade + 1..due).map { number -> dropOf(stronghold, seed, number) }
       val waiting = (stronghold.drops + made).takeLast(config.treasuryWaitingDrops)
       strongholds.put(stronghold.copy(dropsMade = due, drops = waiting))
