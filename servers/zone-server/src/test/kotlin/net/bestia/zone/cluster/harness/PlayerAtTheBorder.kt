@@ -34,7 +34,12 @@ import java.time.Duration
  * A player of the west node in a world whose next cell to the east belongs to the east node. It can stand at
  * the border and look across.
  */
-class PlayerAtTheBorder(private val world: SplitWorld) {
+class PlayerAtTheBorder(
+  private val world: SplitWorld,
+  /** The second player of a world: the east node has its cell already, and the first player has account 1. */
+  private val isSecond: Boolean = false,
+  stepsFromBorder: Long = STEPS_FROM_BORDER,
+) {
 
   val accountId: Long
   val home: Vec3L
@@ -47,7 +52,8 @@ class PlayerAtTheBorder(private val world: SplitWorld) {
     }
 
   init {
-    val player = world.west.bean<ScenarioDataSetup.TestFixture>().account1
+    val fixture = world.west.bean<ScenarioDataSetup.TestFixture>()
+    val player = if (isSecond) fixture.account2 else fixture.account1
     accountId = player.account.id
 
     // Without a buffer the mock socket keeps nothing of what its own node sends.
@@ -63,11 +69,11 @@ class PlayerAtTheBorder(private val world: SplitWorld) {
     val eastCell = cells.of(home) + 1
     val firstEastColumn = cells.columnsOf(eastCell).xs.first
     check(firstEastColumn > 0) { "The master stands in the last cell of its row; the test needs a cell east of it" }
-    world.eastTakes(setOf(eastCell))
+    if (!isSecond) world.eastTakes(setOf(eastCell))
 
     val border = firstEastColumn.toLong() * world.west.bean<WorldService>().config.chunkSize
-    westOfBorder = Vec3L(border - STEPS_FROM_BORDER, home.y, home.z)
-    eastOfBorder = Vec3L(border + STEPS_FROM_BORDER, home.y, home.z)
+    westOfBorder = Vec3L(border - stepsFromBorder, home.y, home.z)
+    eastOfBorder = Vec3L(border + stepsFromBorder, home.y, home.z)
   }
 
   fun standAtTheBorder() {
@@ -205,6 +211,11 @@ class PlayerAtTheBorder(private val world: SplitWorld) {
 
   fun wasToldHealthOf(entityId: EntityId, current: Int): Boolean {
     return updatesOf(entityId).any { update -> update.componentsList.any { it.hasHealth() && it.health.current == current } }
+  }
+
+  /** The messages the west node made for the player itself, not those other nodes sent through it. */
+  fun toldByTheWestNode(): List<Any> {
+    return world.west.bean<MockConnectionAdapter>().createdClientBuffer[accountId].orEmpty().toList()
   }
 
   /** By either node. */

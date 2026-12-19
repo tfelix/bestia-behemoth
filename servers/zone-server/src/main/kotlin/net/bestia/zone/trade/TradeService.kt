@@ -82,6 +82,8 @@ class TradeService(
   private val clock: Clock = Clock.systemUTC(),
   private val ids: EntityIdGenerator = SnowflakeEntityIdGenerator(),
   private val liveBags: LiveInventoryMirror = LiveInventoryMirror(world),
+  /** Null where no other node can host a trade. */
+  private val distant: DistantTrades? = null,
 ) {
 
   private val sessions = ConcurrentHashMap<Long, TradeSession>()
@@ -137,6 +139,12 @@ class TradeService(
       return
     }
 
+    val targetNode = world.read { ghostOwnerOf(targetEntityId) }
+    if (targetNode != null) {
+      requestDistantTrade(accountId, requesterEntityId, targetAccountId, targetEntityId, targetNode)
+      return
+    }
+
     // The clicked entity has to be the one they are actually driving; anything else is a stale id from a
     // client that has not caught up with them switching bestia.
     val targetActive = try {
@@ -186,9 +194,89 @@ class TradeService(
     LOG.debug { "Trade $tradeId requested by $accountId of $targetAccountId" }
   }
 
+  /**
+   * A target another node simulates: its own node says whether it is free and who it is, and ties it to the trade.
+   * This node hosts the trade and reads the target from its ghost.
+   */
+  private fun requestDistantTrade(
+    accountId: AccountId,
+    requesterEntityId: EntityId,
+    targetAccountId: AccountId,
+    targetEntityId: EntityId,
+    targetNode: Int,
+  ) {
+    val distant = distant
+    if (distant == null || !withinReach(requesterEntityId, targetEntityId)) {
+      deny(accountId, if (distant == null) OpError.TRADE_TARGET_UNAVAILABLE else OpError.TRADE_OUT_OF_RANGE)
+      return
+    }
+
+    val tradeId = ids.nextId()
+    if (!claim(accountId, targetAccountId, tradeId)) {
+      deny(accountId, OpError.TRADE_TARGET_UNAVAILABLE)
+      return
+    }
+
+    val target = distant.claim(targetNode, TradeClaim(tradeId, targetAccountId, targetEntityId))
+    if (!target.isTaken) {
+      release(accountId, targetAccountId, tradeId)
+      deny(accountId, OpError.TRADE_TARGET_UNAVAILABLE)
+      return
+    }
+
+    val session = TradeSession(
+      tradeId = tradeId,
+      requester = sideFor(accountId, requesterEntityId),
+      target = TradeSession.Side(targetAccountId, target.masterId, targetEntityId, target.masterName),
+      targetNode = targetNode,
+    )
+    sessions[tradeId] = session
+
+    outMessageProcessor.sendToPlayer(
+      targetAccountId,
+      TradeRequestSMSG(tradeId, requesterEntityId, session.requester.masterName)
+    )
+  }
+
+  /** For the node that hosts a trade with a player of this node. The answer is refused when the player is not free. */
+  fun tieToDistantTrade(claim: TradeClaim): TradeClaim.Answer {
+    val playsIt = runCatching { connectionInfoService.getActiveEntityId(claim.accountId) }.getOrNull() == claim.entityId
+    val isMaster = world.read { has(claim.entityId, Master::class) && !isGhost(claim.entityId) }
+    if (!playsIt || !isMaster || !basicSkillGate.mayTrade(claim.accountId)) return TradeClaim.Answer.REFUSED
+
+    if (tradeByAccount.putIfAbsent(claim.accountId, claim.tradeId) != null) return TradeClaim.Answer.REFUSED
+
+    return try {
+      val side = sideFor(claim.accountId, claim.entityId)
+      TradeClaim.Answer(side.masterId, side.masterName)
+    } catch (e: Exception) {
+      tradeByAccount.remove(claim.accountId, claim.tradeId)
+      throw e
+    }
+  }
+
+  fun untieFromDistantTrade(tradeId: Long, accountId: AccountId) {
+    tradeByAccount.remove(accountId, tradeId)
+  }
+
+  fun untieFromTradesOf(hostNodeId: Int) {
+    tradeByAccount.values.removeIf { !sessions.containsKey(it) && distant?.hostOf(it) == hostNodeId }
+  }
+
+  /**
+   * A trade this node does not host: what its player does goes to the node that does. Only for the trade the
+   * account is tied to, so a made-up trade id sends nothing.
+   */
+  private fun sendToHost(command: TradeCommand) {
+    val distant = distant ?: return
+    if (tradeByAccount[command.accountId] != command.tradeId || !distant.isHostedElsewhere(command.tradeId)) return
+
+    distant.sendToHost(command)
+  }
+
   /** Answers the prompt. Only the asked player may answer it, and only once. */
   fun answerRequest(accountId: AccountId, tradeId: Long, accept: Boolean) {
-    val session = sessions[tradeId] ?: return
+    val session = sessions[tradeId] ?: return sendToHost(TradeCommand.Answer(accountId, tradeId, accept))
 
     // Outside the session monitor: the guard takes the world lock.
     if (accept && world.read { deadActionGuard.refuses(this, session.target.entityId, "accept a trade") }) {
@@ -211,7 +299,8 @@ class TradeService(
 
     session.sides().forEach { side ->
       val partner = session.partnerOf(side)
-      world.modify(side.entityId) { id -> add(id, Trading(tradeId, partner.entityId)) }
+      // Not on a ghost: the node that simulates the partner does not know this mark and would never take it off.
+      world.modify(side.entityId) { id -> if (!isGhost(id)) add(id, Trading(tradeId, partner.entityId)) }
     }
 
     pushState(session)
@@ -230,7 +319,7 @@ class TradeService(
    * database; a concurrent drop of the same item is settled there too, by whichever claims the row first.
    */
   fun offerItem(accountId: AccountId, tradeId: Long, playerItemId: Long, amount: Int) {
-    val session = sessions[tradeId] ?: return
+    val session = sessions[tradeId] ?: return sendToHost(TradeCommand.OfferItem(accountId, tradeId, playerItemId, amount))
 
     val side = synchronized(session) {
       if (session.status != TradeStatus.OPEN) {
@@ -312,7 +401,7 @@ class TradeService(
 
   /** Takes one line back out of the caller's own offer. */
   fun retractItem(accountId: AccountId, tradeId: Long, offerSlotId: Long) {
-    val session = sessions[tradeId] ?: return
+    val session = sessions[tradeId] ?: return sendToHost(TradeCommand.RetractItem(accountId, tradeId, offerSlotId))
 
     val side = synchronized(session) {
       if (session.status != TradeStatus.OPEN) {
@@ -351,13 +440,19 @@ class TradeService(
    * goes with it, which the caller has to have agreed to in [acceptCarriedItems].
    */
   fun offerBestia(accountId: AccountId, tradeId: Long, entityId: EntityId, acceptCarriedItems: Boolean) {
-    val session = sessions[tradeId] ?: return
+    val session = sessions[tradeId] ?: return sendToHost(TradeCommand.OfferBestia(accountId, tradeId, entityId, acceptCarriedItems))
 
     val side = synchronized(session) {
       if (session.status != TradeStatus.OPEN) null else session.sideOf(accountId)?.takeUnless { it.locked }
     }
     if (side == null || world.read { deadActionGuard.refuses(this, side.entityId, "offer a bestia") }) {
       resendTo(session, accountId)
+      return
+    }
+
+    // A bestia changes hands inside one world. Across two nodes it would have to leave one and arrive in the other.
+    if (session.targetNode != null) {
+      deny(accountId, OpError.TRADE_BESTIA_UNAVAILABLE)
       return
     }
 
@@ -428,7 +523,7 @@ class TradeService(
    * left are confirming and cancelling, which is what keeps a confirmation from racing an unlock.
    */
   fun setLock(accountId: AccountId, tradeId: Long, locked: Boolean) {
-    val session = sessions[tradeId] ?: return
+    val session = sessions[tradeId] ?: return sendToHost(TradeCommand.Lock(accountId, tradeId, locked))
 
     val changed = synchronized(session) {
       val side = session.sideOf(accountId) ?: return
@@ -452,7 +547,7 @@ class TradeService(
 
   /** The final commitment. Runs the exchange once both sides have given it. */
   fun confirm(accountId: AccountId, tradeId: Long) {
-    val session = sessions[tradeId] ?: return
+    val session = sessions[tradeId] ?: return sendToHost(TradeCommand.Confirm(accountId, tradeId))
 
     // Outside the session monitor: the guard takes the world lock.
     val confirmer = session.sideOf(accountId) ?: return
@@ -485,7 +580,7 @@ class TradeService(
 
   /** Called off by one of the two players. */
   fun cancel(accountId: AccountId, tradeId: Long) {
-    val session = sessions[tradeId] ?: return
+    val session = sessions[tradeId] ?: return sendToHost(TradeCommand.Cancel(accountId, tradeId))
 
     val wasPending = synchronized(session) {
       if (session.sideOf(accountId) == null) return
@@ -531,7 +626,13 @@ class TradeService(
   @Order(AccountDisconnectedEvent.ListenerOrder.TRADE)
   fun handleAccountDisconnected(event: AccountDisconnectedEvent) {
     val tradeId = tradeByAccount[event.accountId] ?: return
-    val session = sessions[tradeId] ?: return
+    val session = sessions[tradeId]
+    if (session == null) {
+      // Hosted by another node: it ends the trade, and this node lets the account go.
+      sendToHost(TradeCommand.Cancel(event.accountId, tradeId))
+      tradeByAccount.remove(event.accountId, tradeId)
+      return
+    }
 
     synchronized(session) {
       if (session.status == TradeStatus.SETTLING || session.status == TradeStatus.CLOSED) return
@@ -638,8 +739,9 @@ class TradeService(
   private fun releaseHolds(session: TradeSession) {
     session.sides().forEach { side ->
       tradeByAccount.remove(side.accountId, session.tradeId)
-      world.modify(side.entityId) { id -> remove(id, Trading::class) }
+      world.modify(side.entityId) { id -> if (!isGhost(id)) remove(id, Trading::class) }
     }
+    session.targetNode?.let { distant?.release(it, session.tradeId, session.target.accountId) }
   }
 
   /** Which of the `TRADE_*` codes each side hears, and whether they hear anything at all. */
