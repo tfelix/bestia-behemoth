@@ -85,6 +85,11 @@ class RouteKnowledge(
     if (memoryOf(knower).blockedUntil.put(edge, lapsesAt) == null) beliefs++
   }
 
+  /** Takes back a belief another node saw end, without telling [onLearned] about it. */
+  fun restoreUsable(knower: Knower, edge: Int) {
+    if (memories[knower]?.blockedUntil?.remove(edge) != null) beliefs--
+  }
+
   fun forget(knower: Knower) {
     memories.remove(knower)?.let { beliefs -= it.blockedUntil.size }
   }

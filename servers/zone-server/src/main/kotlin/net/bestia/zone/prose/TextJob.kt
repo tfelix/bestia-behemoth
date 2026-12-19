@@ -1,5 +1,6 @@
 package net.bestia.zone.prose
 
+import net.bestia.zone.text.WrittenTextNews
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.prose.persistence.TextJobBudget
 import net.bestia.zone.prose.persistence.TextJobBudgetRepository
@@ -24,6 +25,8 @@ class TextJob(
   private val budgets: TextJobBudgetRepository,
   private val config: ProseConfig,
   private val clock: Clock = Clock.systemUTC(),
+  /** Null on a node that is alone. */
+  private val writtenNews: WrittenTextNews? = null,
 ) {
 
   class Report(val written: Int, val rejected: Int, val leftWaiting: Long)
@@ -53,6 +56,7 @@ class TextJob(
       }
     }
     texts.refreshWritten()
+    if (written > 0) writtenNews?.tell(written)
 
     val left = config.locales.sumOf { texts.waiting(it) }
     LOG.info { "Text job done: $written written, $rejected rejected, $left left as templates for now" }

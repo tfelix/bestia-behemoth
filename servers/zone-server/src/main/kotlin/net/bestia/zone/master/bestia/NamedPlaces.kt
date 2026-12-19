@@ -1,5 +1,7 @@
 package net.bestia.zone.master.bestia
 
+import net.bestia.zone.cluster.news.NodeNews
+import net.bestia.zone.cluster.news.NewsListener
 import net.bestia.zone.account.persistence.OrderPlace
 import net.bestia.zone.account.persistence.OrderPlaceRepository
 import net.bestia.zone.ai.domain.bestia.NamedPlace
@@ -17,13 +19,31 @@ import java.util.concurrent.ConcurrentHashMap
 @Component
 class NamedPlaces(
   private val rows: OrderPlaceRepository,
-) : PlaceLookup {
+  /** Null on a node that is alone. */
+  private val news: NodeNews? = null,
+) : PlaceLookup, NewsListener<NamedPlaces.News> {
+
+  sealed class News {
+    data class Put(val place: NamedPlace) : News()
+
+    data class Removed(val id: Long) : News()
+  }
+
+  override val hears = News::class
+
+  override fun heard(news: News) {
+    when (news) {
+      is News.Put -> byId[news.place.id] = news.place
+      is News.Removed -> byId.remove(news.id)
+    }
+  }
+
 
   private val byId = ConcurrentHashMap<Long, NamedPlace>()
 
   @Transactional(readOnly = true)
   fun loadAll() {
-    rows.findAll().forEach(::put)
+    rows.findAll().forEach { byId[it.id] = placeOf(it) }
   }
 
   override fun placeOf(id: Long): NamedPlace? = byId[id]
@@ -36,13 +56,19 @@ class NamedPlaces(
   }
 
   fun put(row: OrderPlace) {
-    byId[row.id] = NamedPlace(
-      row.id, row.masterId, row.name, row.kind, Vec3L(row.centerX, row.centerY, 0), row.radius, row.chestStructureId,
-    )
+    val place = placeOf(row)
+    byId[row.id] = place
+    news?.tell(News.Put(place))
   }
 
   fun remove(id: Long) {
-    byId.remove(id)
+    if (byId.remove(id) != null) news?.tell(News.Removed(id))
+  }
+
+  private fun placeOf(row: OrderPlace): NamedPlace {
+    return NamedPlace(
+      row.id, row.masterId, row.name, row.kind, Vec3L(row.centerX, row.centerY, 0), row.radius, row.chestStructureId,
+    )
   }
 
   private fun fits(masterId: Long, placeId: Long?, kind: NamedPlace.Kind): Boolean {
