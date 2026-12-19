@@ -1,5 +1,7 @@
 package net.bestia.zone.cluster
 
+import net.bestia.zone.cluster.move.CellAdoption
+import org.springframework.beans.factory.ObjectProvider
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.cluster.link.LinkPeerWatch
 import org.springframework.context.SmartLifecycle
@@ -20,6 +22,7 @@ class NodeHeartbeat(
   private val config: ClusterConfig,
   private val fence: NodeFence,
   private val cells: CellTable,
+  private val adoption: ObjectProvider<CellAdoption>,
 ) : SmartLifecycle {
 
   private var timer: ScheduledExecutorService? = null
@@ -53,6 +56,8 @@ class NodeHeartbeat(
     lookForPeers()
     try {
       cells.refresh()
+      // Cells a node gave to this one while the call about it was lost.
+      adoption.ifAvailable?.adoptGained()
     } catch (e: Exception) {
       LOG.warn(e) { "Could not read which node owns which cell" }
     }
