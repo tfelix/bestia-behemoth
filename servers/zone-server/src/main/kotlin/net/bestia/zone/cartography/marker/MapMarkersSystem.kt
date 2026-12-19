@@ -28,7 +28,14 @@ class MapMarkersSystem(
 
   private val revisionTold = HashMap<EntityId, Long>()
 
+  private var runsSinceToldAgain = 0
+
   override fun update(world: World, deltaTime: Float) {
+    if (++runsSinceToldAgain >= RUNS_BETWEEN_TELLING_AGAIN) {
+      runsSinceToldAgain = 0
+      markers.tellAgain()
+    }
+
     val revision = markers.revision()
     val message = MapMarkersChangedSMSG(revision)
 
@@ -40,5 +47,10 @@ class MapMarkersSystem(
       }
     }
     revisionTold.keys.retainAll(online)
+  }
+
+  private companion object {
+    /** Half a minute at one run a second. */
+    const val RUNS_BETWEEN_TELLING_AGAIN = 30
   }
 }
