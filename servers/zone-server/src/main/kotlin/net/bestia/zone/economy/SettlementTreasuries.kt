@@ -1,5 +1,7 @@
 package net.bestia.zone.economy
 
+import net.bestia.zone.cluster.news.NodeNews
+import net.bestia.zone.cluster.news.NewsListener
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.economy.persistence.SettlementTreasury
 import net.bestia.zone.economy.persistence.SettlementTreasuryRepository
@@ -22,7 +24,24 @@ class SettlementTreasuries(
   private val repository: SettlementTreasuryRepository,
   private val worldService: WorldService,
   private val asyncJobExecutor: AsyncJobExecutor,
-) {
+  /** Null on a node that is alone. */
+  private val news: NodeNews? = null,
+) : NewsListener<SettlementTreasuries.Held> {
+
+  /** What a town holds after the node that keeps its books saved it. */
+  data class Held(val settlement: Int, val treasury: Double)
+
+  override val hears = Held::class
+
+  override fun heard(news: Held) {
+    mirror(news.settlement, news.treasury)
+  }
+
+  /** Takes the value without saving it: the town's books are another node's. */
+  fun mirror(settlement: Int, treasury: Double) {
+    held[settlement] = treasury
+  }
+
 
   private val held = HashMap<Int, Double>()
 
@@ -70,6 +89,7 @@ class SettlementTreasuries(
     for (settlement in dirty) {
       val row = SettlementTreasury(settlement, held.getValue(settlement), shapeVersion, pipelineVersion)
       asyncJobExecutor.submit(settlement.toLong()) { repository.save(row) }
+      news?.tell(Held(settlement, row.treasury))
     }
 
     dirty.clear()
