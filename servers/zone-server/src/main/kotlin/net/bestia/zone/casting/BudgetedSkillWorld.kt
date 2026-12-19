@@ -551,7 +551,7 @@ class BudgetedSkillWorld(
         continue
       }
       world.get(member, Health::class)?.let { Healing.heal(world, member, it.max * percent / 100) }
-      world.get(member, Mana::class)?.let { it.current += it.max * percent / 100 }
+      world.get(member, Mana::class)?.let { ManaChange.change(world, member, it.max * percent / 100) }
     }
   }
 

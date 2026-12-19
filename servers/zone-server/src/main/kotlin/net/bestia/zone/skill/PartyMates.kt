@@ -13,7 +13,8 @@ import net.bestia.zone.util.EntityId
 /**
  * Who a party-wide skill reaches: every party member in visible range and the bestias they own. A caster without a
  * party reaches only itself and its own master's bestias. Walks the players' entities rather than the spatial index,
- * like [GuildMates]: a few hundred of them, against a box per member.
+ * like [GuildMates]: a few hundred of them, against a box per member. A mate of another node counts while it is a
+ * ghost here; what the skill does to it must then go through a path that owes it to its node.
  */
 object PartyMates {
 
@@ -28,7 +29,7 @@ object PartyMates {
     val masters = partyMasterIdsOf(world, casterMasterId) + casterMasterId
 
     val near = mutableListOf<EntityId>()
-    world.query(Account::class, Position::class).each { id ->
+    world.queryWithGhosts(Account::class, Position::class).each { id ->
       if (masterIdOf(world, id) in masters && isWithin(centre, get<Position>(), radiusMetres)) {
         near.add(id)
       }
