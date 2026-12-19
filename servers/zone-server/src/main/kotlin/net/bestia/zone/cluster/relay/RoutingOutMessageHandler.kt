@@ -1,5 +1,6 @@
 package net.bestia.zone.cluster.relay
 
+import net.bestia.zone.cluster.presence.PlayersOfOtherNodes
 import net.bestia.zone.cluster.link.LinkTopic
 import net.bestia.zone.cluster.link.NodeLink
 import net.bestia.zone.cluster.watch.RemoteWatchers
@@ -22,6 +23,7 @@ class RoutingOutMessageHandler(
   private val remote: RemoteSessions,
   private val link: NodeLink,
   private val watchers: RemoteWatchers,
+  private val elsewhere: PlayersOfOtherNodes = PlayersOfOtherNodes(),
 ) : OutMessageHandler, ConnectionTerminator {
 
   override fun sendMessage(playerId: Long, outMessage: SMSG) {
@@ -138,10 +140,10 @@ class RoutingOutMessageHandler(
     return remote.gatewayOf(playerId)?.nodeId
   }
 
-  /** A node without remote players or watchers, which is every single node, pays two field reads per send. */
+  /** A node that is alone has no remote players, no watchers and knows no players elsewhere: it pays three field reads per send. */
   private val allAreHere: Boolean
     get() {
-      return remote.isEmpty && watchers.isEmpty
+      return remote.isEmpty && watchers.isEmpty && elsewhere.isEmpty
     }
 
   /** @return null for an account on this node's own sockets, and for one nobody knows */
@@ -149,7 +151,8 @@ class RoutingOutMessageHandler(
     if (allAreHere) return null
 
     remote.gatewayOf(playerId)?.let { return Way(it.nodeId, LinkTopic.CLIENT_OUT) }
-    val playsOn = watchers.nodeOf(playerId) ?: return null
+    // The watchers first: they know of a change of node before the list of players does.
+    val playsOn = watchers.nodeOf(playerId) ?: elsewhere.nodeOf(playerId) ?: return null
 
     // An account that came to play here still has its way back for a moment. Its socket wins.
     return if (local.isConnected(playerId)) null else Way(playsOn, LinkTopic.CHUNK_VIEW_OUT)
