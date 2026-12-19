@@ -59,7 +59,7 @@ class GuildInfoPublisher(
   /** [member] is out of [guildId], which goes on: tell it why, and give the rest the guild without it. */
   fun left(guildId: Long, member: GuildMemberRef, reason: GuildLeftSMSG.Reason) {
     jobs.submit(keyOf(guildId)) {
-      if (sessions.isPlaying(member.accountId, member.masterId)) {
+      if (sessions.isPlayingAnywhere(member.accountId, member.masterId)) {
         outMessageProcessor.sendToPlayer(member.accountId, GuildLeftSMSG(guildId, reason))
       }
       publishNow(guildId)
@@ -71,7 +71,7 @@ class GuildInfoPublisher(
     jobs.submit(keyOf(guildId)) {
       val message = GuildLeftSMSG(guildId, GuildLeftSMSG.Reason.DISBANDED)
       members
-        .filter { sessions.isPlaying(it.accountId, it.masterId) }
+        .filter { sessions.isPlayingAnywhere(it.accountId, it.masterId) }
         .forEach { outMessageProcessor.sendToPlayer(it.accountId, message) }
     }
   }
@@ -81,7 +81,7 @@ class GuildInfoPublisher(
     val snapshot = reader.read(guildId) ?: return
 
     snapshot.members
-      .filter { sessions.isPlaying(it.accountId, it.masterId) }
+      .filter { sessions.isPlayingAnywhere(it.accountId, it.masterId) }
       .forEach { outMessageProcessor.sendToPlayer(it.accountId, snapshot.info.copy(ownMasterId = it.masterId)) }
   }
 
