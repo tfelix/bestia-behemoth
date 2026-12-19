@@ -220,13 +220,19 @@ class KnightGuardianScenarios : BestiaNoSocketScenario(autoClientConnect = false
     world.modify(knight()) { id -> juggernautOf(this, id)!!.remainingSeconds = ALMOST_OVER_SECONDS }
     client.clearMessages()
 
-    // Auto Guard catches one blow in five; the wolf swings until one is caught.
+    // Auto Guard catches one blow in five; the wolf swings until one is caught. The clock is held low before each
+    // swing: it would run out in a slow run before a blow is caught. Only a caught blow lifts it above that.
     await {
-      swing(wolf, at = knight())
+      val startedAgain = true == world.modify(knight()) { id ->
+        val stance = juggernautOf(this, id)!!
+        (stance.remainingSeconds > ALMOST_OVER_SECONDS).also { if (!it) stance.remainingSeconds = ALMOST_OVER_SECONDS }
+      }
+      if (!startedAgain) swing(wolf, at = knight())
+      assertTrue(startedAgain, "the clock did not start again")
+    }
+    await {
       assertTrue(client.receivedAny(DamageEntitySMSG::class) { it.entityId == knight() && it.type == DamageEntitySMSG.DamageType.BLOCK })
     }
-    val left = world.read { juggernautOf(this, knight())?.remainingSeconds }
-    assertTrue(left != null && left > ALMOST_OVER_SECONDS, "the clock did not start again: $left")
   }
 
   @Test
