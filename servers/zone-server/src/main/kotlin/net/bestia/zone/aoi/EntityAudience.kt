@@ -106,7 +106,8 @@ class EntityAudience(
     audience.add(owner)
     for (member in members) {
       val (accountId, masterId) = accountAndMaster(member)
-      if (sessions.isPlaying(accountId, masterId)) {
+      // On any node: the message finds the member's node by its account.
+      if (sessions.isPlayingAnywhere(accountId, masterId)) {
         audience.add(accountId)
       }
     }

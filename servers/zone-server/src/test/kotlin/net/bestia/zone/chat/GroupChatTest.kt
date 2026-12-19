@@ -22,8 +22,8 @@ class GroupChatTest {
 
   @Test
   fun `the game hears a line only where a member is being played`() {
-    every { sessions.isPlaying(SENDER, SENDER_MASTER) } returns true
-    every { sessions.isPlaying(AWAY, AWAY_MASTER) } returns false
+    every { sessions.isPlayingAnywhere(SENDER, SENDER_MASTER) } returns true
+    every { sessions.isPlayingAnywhere(AWAY, AWAY_MASTER) } returns false
 
     groupChat.deliver(ChatType.PARTY, "Ayla", "together", MEMBERS)
 
@@ -34,7 +34,7 @@ class GroupChatTest {
 
   @Test
   fun `every member gets the line in the app, played or not`() {
-    every { sessions.isPlaying(any(), any()) } returns false
+    every { sessions.isPlayingAnywhere(any(), any()) } returns false
 
     groupChat.deliver(ChatType.GUILD, "Ayla", "together", MEMBERS)
 

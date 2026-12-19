@@ -28,7 +28,7 @@ class GroupChat(
 
     val line = ChatSMSG(text = text, type = type, senderUsername = senderName)
     members
-      .filter { sessions.isPlaying(it.accountId, it.masterId) }
+      .filter { sessions.isPlayingAnywhere(it.accountId, it.masterId) }
       .mapTo(HashSet()) { it.accountId }
       .forEach { outMessageProcessor.sendToPlayer(it, line) }
 

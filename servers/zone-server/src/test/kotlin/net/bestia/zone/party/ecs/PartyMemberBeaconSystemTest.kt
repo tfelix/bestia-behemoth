@@ -23,6 +23,7 @@ class PartyMemberBeaconSystemTest {
   private val playing = HashMap<Long, Long>()
   private val sessions = mockk<ConnectionInfoService> {
     every { isPlaying(any(), any()) } answers { playing[firstArg()] == secondArg<Long>() }
+    every { isPlayingAnywhere(any(), any()) } answers { playing[firstArg()] == secondArg<Long>() }
   }
   private val world = testWorld(systems = listOf(PartyMemberBeaconSystem(sessions)))
 
