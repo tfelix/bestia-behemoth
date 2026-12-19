@@ -13,7 +13,8 @@ import kotlin.test.assertEquals
 class IdCounterRulesTest {
 
   private val needsItsOwnSlice = mapOf(
-    "townsfolk/rumour/RumourRegistry.kt" to "a rumour's id is also its conversation topic, which is an Int",
+    "townsfolk/rumour/RumourRegistry.kt" to
+      "a rumour's id is also its conversation topic, which is an Int; two nodes posting in one moment can collide",
   )
 
   private val idCounter = Regex("""val \w*[iI]ds? = AtomicLong\(""")
