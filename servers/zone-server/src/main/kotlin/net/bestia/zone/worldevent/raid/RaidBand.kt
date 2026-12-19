@@ -1,5 +1,6 @@
 package net.bestia.zone.worldevent.raid
 
+import net.bestia.zone.worldevent.creature.EventOrders
 import net.bestia.zone.worldevent.creature.EventCreatureCensus
 import net.bestia.zone.ai.core.state.Blackboard
 import net.bestia.zone.ai.domain.bestia.BestiaDomain
@@ -29,6 +30,7 @@ class RaidBand(
   private val spawner: BestiaEntitySpawner,
   private val deletionQueue: PersistedEntityDeletionQueue,
   private val census: EventCreatureCensus = EventCreatureCensus(),
+  private val orders: EventOrders = EventOrders(),
 ) {
 
   /** The band by its chief. */
@@ -53,7 +55,7 @@ class RaidBand(
       val at = census.positionOf(world, chief) ?: home
       recruit(world, event, chief, at, home, levelIn(provinceIndex))
     }
-    (band + chief).forEach { census.headFor(world, it, home) }
+    (band + chief).forEach { orders.headFor(world, it, home) }
   }
 
   /** Neither the chief nor one of its band lives, on any node. */
@@ -63,7 +65,7 @@ class RaidBand(
 
   fun disband(world: World, event: String, chief: EntityId) {
     bands.remove(chief)
-    census.of(world, event, chief).forEach { census.destroy(world, it) }
+    census.of(world, event, chief).forEach { orders.destroy(world, it) }
     deletionQueue.enqueue(chief)
   }
 
