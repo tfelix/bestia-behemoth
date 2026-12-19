@@ -63,6 +63,12 @@ class EventCreatureCensus(
     return found.toList()
   }
 
+  /** False right after a start, until every connected node told its creatures: one of them may be asked for. */
+  @Synchronized
+  fun hasHeardEveryNode(): Boolean {
+    return link?.connectedPeers().orEmpty().all { it.nodeId in elsewhere }
+  }
+
   /** The node that simulates the creature, when it is not this one. */
   @Synchronized
   fun nodeOf(id: EntityId): Int? {

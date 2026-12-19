@@ -1,5 +1,7 @@
 package net.bestia.zone.doomsday.destroyer
 
+import net.bestia.zone.worldevent.creature.EventCreatureCensus
+import net.bestia.zone.worldevent.creature.EventOrders
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.ai.core.state.Blackboard
 import net.bestia.zone.ai.domain.bestia.BestiaDomain
@@ -41,6 +43,8 @@ class Harbinger(
   private val provinces: ProvinceService,
   private val eventGround: EventGround,
   private val worldService: WorldService,
+  private val census: EventCreatureCensus = EventCreatureCensus(),
+  private val orders: EventOrders = EventOrders(),
 ) : Foreshadowing {
 
   override val kind = ForeshadowKind.HARBINGER
@@ -60,27 +64,31 @@ class Harbinger(
       return
     }
 
-    val id = live?.takeIf { world.read { isAlive(it) } } ?: walkOut(season)?.also { live = it } ?: return
-    world.modify(id) {
+    val id = living() ?: walkOut(season) ?: return
+    live = id
+    world.read {
       val metres = worldService.config.voxelSize
-      val position = get(it, Position::class) ?: return@modify
+      val position = census.positionOf(this, id) ?: return@read
       val x = position.x * metres
       val y = position.y * metres
-      val target = towns.nearest(x, y, emptyList()) ?: return@modify
+      val target = towns.nearest(x, y, emptyList()) ?: return@read
 
       if (towns.metresTo(target, x, y) <= config.arriveMetres) {
-        towns.raze(this, target)
-        destroy(it)
+        TownRazing.raze(orders, towns, this, target)
+        orders.destroy(this, id)
         live = null
         season.lost++
         LOG.warn { "The Harbinger razed $target and is gone" }
-        return@modify
+        return@read
       }
-      val home = towns.groundAt(target) ?: return@modify
-      get(it, AiAgent::class)?.memory?.let { memory ->
-        memory.set(BestiaDomain.HOME_POSITION, home, Blackboard.PERMANENT)
-        memory.set(BestiaDomain.WANDER_RADIUS, config.wanderVoxels, Blackboard.PERMANENT)
-      }
+      towns.groundAt(target)?.let { home -> orders.headFor(this, id, home, config.wanderVoxels) }
+    }
+  }
+
+  /** The one this node raised, or after a restart the one that still walks on another node. */
+  private fun living(): EntityId? {
+    return world.read {
+      live?.takeIf { census.isAlive(this, it) } ?: census.of(this, HarbingerFall.EVENT, 0).firstOrNull()
     }
   }
 
@@ -91,7 +99,7 @@ class Harbinger(
   override fun end(season: StoredForeshadowing, contained: Boolean) {
     val id = live ?: return
     live = null
-    world.modify(id) { destroy(it) }
+    world.read { orders.destroy(this, id) }
   }
 
   private fun isDecided(season: StoredForeshadowing): Boolean {
@@ -109,6 +117,8 @@ class Harbinger(
       if (provinces.isSanctuaryAt(x, y)) null else eventGround.grounded(x, y)
     } ?: return null
 
+    // Another node may still tell of one that walks there.
+    if (!census.hasHeardEveryNode()) return null
     LOG.warn { "The Harbinger, a ${species.identifier}, walks out" }
     return world.read {
       val id = spawner.spawnMob(this, species.id, at, persistent = false, homePosition = at)

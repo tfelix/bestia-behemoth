@@ -1,5 +1,8 @@
 package net.bestia.zone.doomsday.destroyer
 
+import net.bestia.zone.worldevent.creature.EventCreatureCensus
+import net.bestia.zone.worldevent.creature.EventOrders
+import net.bestia.zone.geometry.Vec3L
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.worldgen.vector.Vec2d
 import net.bestia.worldgen.voxel.PropId
@@ -58,15 +61,14 @@ class DestroyerThreat(
   private val seals: WorldBossSealService,
   private val world: WorldView,
   private val spawner: BestiaEntitySpawner,
-  private val statusEffects: StatusEffectService,
+  private val strength: DestroyerStrength,
   private val towns: DestroyerTowns,
   private val provinces: ProvinceService,
-  private val removal: PropRemoval,
-  private val residency: WorldObjectResidencyService,
-  private val divergence: WorldObjectDivergenceRegistry,
   private val eventGround: EventGround,
   private val worldService: WorldService,
   private val clock: Clock = Clock.systemUTC(),
+  private val census: EventCreatureCensus = EventCreatureCensus(),
+  private val orders: EventOrders = EventOrders(),
 ) : DoomThreat {
 
   override val kind = DoomKind.DESTROYER
@@ -75,7 +77,7 @@ class DestroyerThreat(
 
   private val lairs: List<SealCrystal> by lazy { seals.all().filterNot { provinces.isSanctuaryAt(it.at.x, it.at.y) } }
 
-  /** The Destroyer standing in the world now. Not stored: after a restart it rises again where it last stood. */
+  /** The Destroyer standing in the world now, on any node. Not stored: after a restart the census names it. */
   @Volatile
   private var live: EntityId? = null
 
@@ -142,39 +144,18 @@ class DestroyerThreat(
       row.returnsAtDay = today()
       rows.save(row)
     }
-    live?.let { id ->
-      world.modify(id) {
-        add(it, avatarTag())
-        get(it, Health::class)?.let { health -> health.current = health.max }
-      }
-    }
+    live?.let { id -> world.read { orders.toCreature(this, id, DestroyerStrength.Grow(row.stack, row.stack, asAvatar = true)) } }
     LOG.warn { "The Destroyer stands as the Avatar of the Last Stand" }
   }
 
   /** The seal nearest the doom's origin breaks, and the boss behind it walks out as the Destroyer. */
   private fun breakFree(fate: DoomFate): StoredDestroyer {
     val seal = seals.all().minBy { hypot(it.at.x - fate.originX, it.at.y - fate.originY) }
-    world.read { breakSeal(this, seal) }
+    val metres = worldService.config.voxelSize
+    val ground = Vec3L((seal.at.x / metres).toLong(), (seal.at.y / metres).toLong(), 0)
+    world.read { orders.toGround(this, ground, SealBreaking.Break(seal.propId)) }
     LOG.warn { "The seal at (${seal.at.x}, ${seal.at.y}) broke: the Destroyer walks" }
     return StoredDestroyer(bestiaId = seal.bossId, lairX = seal.at.x, lairY = seal.at.y, x = seal.at.x, y = seal.at.y)
-  }
-
-  private fun breakSeal(world: World, seal: SealCrystal) {
-    val goneForGood = divergence.of(seal.propId)?.let { it.resumeAt == null } == true
-    if (goneForGood) {
-      return
-    }
-    val chunkSize = worldService.config.chunkSize.toLong()
-    val chunkX = Math.floorDiv(PropId.cellXOf(seal.propId), chunkSize).toInt()
-    val chunkY = Math.floorDiv(PropId.cellYOf(seal.propId), chunkSize).toInt()
-    val resident = residency.entitiesIn(chunkX, chunkY).firstOrNull { entity ->
-      world.get(entity, WorldObjectIdentity::class)?.propId == seal.propId
-    }
-    if (resident != null) {
-      removal.removed(world, resident, PropRemoval.Cause.GONE_FOR_GOOD)
-    } else {
-      removal.removedUnseen(seal.propId, StaticEntityKind.FIXTURE_SEAL_CRYSTAL, PropRemoval.Cause.GONE_FOR_GOOD)
-    }
   }
 
   private fun fell(row: StoredDestroyer) {
@@ -199,71 +180,62 @@ class DestroyerThreat(
 
   /** Walks on to the nearest town it has not razed, and razes the one it stands in. */
   private fun march(row: StoredDestroyer): Double {
-    val id = live?.takeIf { world.read { isAlive(it) } } ?: spawn(row)?.also { live = it } ?: return 0.0
+    val id = living() ?: spawn(row) ?: return 0.0
+    live = id
 
-    return world.modify(id) {
+    return world.read {
       val metres = worldService.config.voxelSize
-      val position = get(it, Position::class) ?: return@modify 0.0
+      val position = census.positionOf(this, id) ?: return@read 0.0
       row.x = position.x * metres
       row.y = position.y * metres
 
       var push = 0.0
       val target = targetOf(row)
       if (target != null && towns.metresTo(target, row.x, row.y) <= config.arriveMetres) {
-        raze(this, it, row, target)
+        raze(this, id, row, target)
         push = config.razePush
       }
 
       val next = targetOf(row)
       setTarget(row, next)
-      next?.let { town -> headFor(this, it, town) }
+      next?.let(towns::groundAt)?.let { home -> orders.headFor(this, id, home, config.wanderVoxels) }
       push
-    } ?: 0.0
+    }
+  }
+
+  /** The one this node raised, or after a restart the one that still walks on another node. */
+  private fun living(): EntityId? {
+    return world.read {
+      live?.takeIf { census.isAlive(this, it) }
+        ?: census.of(this, DestroyerFall.EVENT, 0).firstOrNull()
+        ?: census.of(this, DoomAvatarFall.EVENT, DestroyerFall.AVATAR_SUBJECT).firstOrNull()
+    }
   }
 
   private fun spawn(row: StoredDestroyer): EntityId? {
     val at = eventGround.grounded(row.x, row.y) ?: return null
+    // Another node may still tell of one that walks there.
+    if (!census.hasHeardEveryNode()) return null
     return world.read {
       val id = spawner.spawnMob(this, row.bestiaId, at, persistent = false, homePosition = at)
-      add(id, if (lastStand) avatarTag() else EventCreature(DestroyerFall.EVENT, 0))
+      add(id, if (lastStand) strength.avatarTag() else EventCreature(DestroyerFall.EVENT, 0))
       add(id, SimulationAnchor(priority = AnchorPriority.TRAVELLER, atRest = AnchorPriority.TRAVELLER))
       val baseHp = get(id, Health::class)?.max ?: 1
-      empower(this, id, row.stack, baseHp)
+      strength.empower(this, id, row.stack, baseHp)
       id
     }
   }
 
   private fun raze(world: World, id: EntityId, row: StoredDestroyer, town: Target) {
-    towns.raze(world, town)
+    TownRazing.raze(orders, towns, world, town)
     if (town is Target.Settlement) {
       row.razedTowns = (row.razedTownList() + town.index).joinToString(",")
     }
     row.razed++
 
-    val baseHp = (world.get(id, Health::class)?.max ?: 1) / hpMultiplierOf(row.stack)
     row.stack++
-    empower(world, id, row.stack, baseHp)
+    orders.toCreature(world, id, DestroyerStrength.Grow(row.stack - 1, row.stack))
     LOG.warn { "The Destroyer razed $town and grew to stack ${row.stack}" }
-  }
-
-  /** Its `DESTROYER` status at [stack], and its health grown to match, full. */
-  private fun empower(world: World, id: EntityId, stack: Int, baseHp: Int) {
-    statusEffects.applyEffect(world, id, StatusEffectId.DESTROYER, level = stack)
-    world.get(id, Health::class)?.let { health ->
-      health.max = baseHp * hpMultiplierOf(stack)
-      health.current = health.max
-    }
-  }
-
-  private fun hpMultiplierOf(stack: Int): Int {
-    return config.hpMultiplier + config.hpMultiplierPerTown * (stack - 1)
-  }
-
-  private fun headFor(world: World, id: EntityId, town: Target) {
-    val home = towns.groundAt(town) ?: return
-    val memory = world.get(id, AiAgent::class)?.memory ?: return
-    memory.set(BestiaDomain.HOME_POSITION, home, Blackboard.PERMANENT)
-    memory.set(BestiaDomain.WANDER_RADIUS, config.wanderVoxels, Blackboard.PERMANENT)
   }
 
   /** The town it marches on, or the nearest one left once that one is gone. */
@@ -285,10 +257,6 @@ class DestroyerThreat(
     }
     val since = row.lastDefeatDay ?: return 0.0
     return (1.0 - (today() - since) / config.containmentDays).coerceIn(0.0, 1.0)
-  }
-
-  private fun avatarTag(): EventCreature {
-    return EventCreature(DoomAvatarFall.EVENT, DestroyerFall.AVATAR_SUBJECT)
   }
 
   private fun today(): Double {
