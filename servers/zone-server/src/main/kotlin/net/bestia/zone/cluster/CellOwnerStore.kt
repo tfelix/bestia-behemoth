@@ -16,6 +16,13 @@ interface CellOwnerStore {
   fun claimUnowned(cellCount: Int, nodeId: Int): Int
 
   /**
+   * Makes [to] the owner of those of [cells] that [from] owns, and raises their epoch.
+   *
+   * @return how many cells changed their owner
+   */
+  fun give(cells: Set<Int>, from: Int, to: Int): Int
+
+  /**
    * Writes the move group of every cell that has a row.
    *
    * @param groupByCell the group of each cell, at the cell's number

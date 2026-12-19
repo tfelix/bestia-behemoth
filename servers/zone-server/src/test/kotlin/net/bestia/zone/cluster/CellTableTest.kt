@@ -116,6 +116,13 @@ class CellTableTest {
       return free.size
     }
 
+    override fun give(cells: Set<Int>, from: Int, to: Int): Int {
+      val given = rows.values.filter { it.cell in cells && it.nodeId == from }
+      given.forEach { rows[it.cell] = it.copy(nodeId = to, epoch = it.epoch + 1) }
+
+      return given.size
+    }
+
     override fun regroup(groupByCell: IntArray): Int {
       return 0
     }
