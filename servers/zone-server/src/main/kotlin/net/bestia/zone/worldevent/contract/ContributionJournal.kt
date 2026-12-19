@@ -28,7 +28,7 @@ class ContributionJournal(
   fun loadAll() {
     repository.findAll().forEach { row ->
       val axis = runCatching { ContributionLedger.Axis.valueOf(row.axis) }.getOrNull() ?: return@forEach
-      ledger.add(ContributionLedger.Key(row.event, row.subjectId), row.masterId, row.masterName, axis, row.points)
+      ledger.restore(ContributionLedger.Key(row.event, row.subjectId), row.masterId, row.masterName, axis, row.points)
     }
   }
 }
