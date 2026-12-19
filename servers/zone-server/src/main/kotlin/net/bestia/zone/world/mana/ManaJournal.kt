@@ -14,6 +14,7 @@ class ManaJournal(
   private val repository: StoredManaTileRepository,
   private val worldService: WorldService,
   private val asyncJobExecutor: AsyncJobExecutor,
+  private val share: ManaFieldShare = ManaFieldShare.ALONE,
 ) {
 
   /** Boot only, before the loop starts. Deletes the tiles of another world. */
@@ -44,6 +45,8 @@ class ManaJournal(
   /** Writes the tiles changed since the last call and deletes the dropped ones. On the tick. */
   fun flush(): Int {
     val changes = field.takeChanges()
+    // A copy is not written: two nodes writing one tile would put an older field over a newer one.
+    if (!share.keepsField()) return 0
     if (changes.written.isEmpty() && changes.dropped.isEmpty()) return 0
 
     val shapeVersion = worldService.record.shapeVersion
