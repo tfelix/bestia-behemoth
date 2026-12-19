@@ -1,5 +1,6 @@
 package net.bestia.zone.doomsday.withering
 
+import net.bestia.zone.cluster.field.OwnGround
 import net.bestia.zone.bestia.BestiaCatalogue
 import net.bestia.zone.doomsday.persistence.StoredCorruptionCrystal
 import net.bestia.zone.ecs.core.WorldView
@@ -12,8 +13,8 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ConcurrentLinkedQueue
 
 /**
- * Keeps a crystal standing in the world for every stored one, and notices which were broken. The entities are not
- * stored: after a restart they grow again from the rows.
+ * Keeps a crystal standing for every stored one on this node's ground, and notices which were broken. The
+ * entities are not stored: after a restart they grow again from the rows.
  */
 @Component
 class CorruptionCrystals(
@@ -21,6 +22,7 @@ class CorruptionCrystals(
   private val catalogue: BestiaCatalogue,
   private val spawner: BestiaEntitySpawner,
   private val ground: EventGround,
+  private val ownGround: OwnGround? = null,
 ) {
 
   private val standing = ConcurrentHashMap<Long, EntityId>()
@@ -29,7 +31,8 @@ class CorruptionCrystals(
   private val speciesId: Long by lazy { catalogue.byIdentifier(SPECIES).id }
 
   /** Spawns the crystals of [rows] that have no entity, and removes the entities of rows that are gone. */
-  fun keep(rows: List<StoredCorruptionCrystal>, level: Int) {
+  fun keep(stored: List<StoredCorruptionCrystal>, level: Int) {
+    val rows = stored.filter { ownGround?.has(it.x, it.y) != false }
     val ids = rows.map { it.id }.toSet()
     world.post {
       standing.entries.removeIf { (rowId, entity) ->

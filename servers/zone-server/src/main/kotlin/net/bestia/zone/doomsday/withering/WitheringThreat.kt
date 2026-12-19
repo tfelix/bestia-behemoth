@@ -81,7 +81,7 @@ class WitheringThreat(
 
     spread.corrupt(standing.map { Vec2d(it.x, it.y) }, realSeconds / SECONDS_PER_DAY, wards.wardedNow(), heal = true)
     blight.killPlants()
-    crystals.keep(rows.findAll(), levelAt(fate.progress))
+    crystals.keep(rows.findAll(), config.crystalLevelAt(fate.progress))
     journal.flush()
     return 0.0
   }
@@ -113,10 +113,6 @@ class WitheringThreat(
   private fun targetCrystals(progress: Double): Int {
     val unfolded = ((progress - DoomStage.ONSET.from) / (1.0 - DoomStage.ONSET.from)).coerceIn(0.0, 1.0)
     return maxOf(1, (config.maxCrystals * unfolded.pow(GROWTH_CURVE)).roundToInt())
-  }
-
-  private fun levelAt(progress: Double): Int {
-    return (config.crystalLevelAtOnset + (config.crystalLevelAtEnd - config.crystalLevelAtOnset) * progress).roundToInt()
   }
 
   private fun findMostBlighted(): Vec2d? {
