@@ -66,7 +66,10 @@ enum class LinkTopic(val wireId: Int, val stream: LinkStream) {
   INVITATION_TAKE(24, LinkStream.CALLS),
 
   /** Asks the node a party member plays on for what the party window shows of it. A call. */
-  PARTY_MEMBER_LIVE(25, LinkStream.CALLS);
+  PARTY_MEMBER_LIVE(25, LinkStream.CALLS),
+
+  /** A change to a registry that every node keeps whole in memory. */
+  NODE_NEWS(26, LinkStream.CALLS);
 
   companion object {
     private val byWireId = entries.associateBy { it.wireId }
