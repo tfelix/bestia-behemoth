@@ -15,9 +15,9 @@ class ConnectionInfoServiceTest {
   private val sut = ConnectionInfoService()
 
   private val presence = mutableListOf<Triple<Long, Long, Boolean>>()
-  private val recording = ConnectionInfoService { event ->
+  private val recording = ConnectionInfoService(events = { event ->
     if (event is MasterPresenceChangedEvent) presence += Triple(event.accountId, event.masterId, event.online)
-  }
+  })
 
   @Test
   fun `selecting a master and losing the connection are both told`() {
