@@ -57,7 +57,7 @@ class GuildAuraSystem(
 
       for (id in GuildMates.near(world, leader.guildId, centre, config.auraRadiusMetres.toLong())) {
         statusEffectService.applyEffect(world, id, StatusEffectId.GUILD_AURA, level = 1, leader.entityId)
-        if (levelsChanged) {
+        if (levelsChanged && !world.isGhost(id)) {
           world.add(id, IsStatusValueDirty)
         }
       }
