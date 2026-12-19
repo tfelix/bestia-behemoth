@@ -261,6 +261,7 @@ class MiningScenarios : BestiaNoSocketScenario(autoClientConnect = false) {
   @Test
   @Order(8)
   fun `a mining shaft's window counts the ore left in its reach, and the count falls when ore is dug`() {
+    growStronger()
     val room = world.read { getOrThrow(miner(), CarryCapacity::class).max - getOrThrow(miner(), Inventory::class).totalWeight }
     val ore = oreSpots.find(positionOf(miner())) { stack ->
       (items.baseLevelOf(stack.itemId) ?: 0) <= UNTRAINED_CAP && (items.templateOf(stack.itemId)?.weight ?: 0) * stack.amount <= room
@@ -313,6 +314,16 @@ class MiningScenarios : BestiaNoSocketScenario(autoClientConnect = false) {
     return oreSpots.find(positionOf(miner())) { stack ->
       (items.baseLevelOf(stack.itemId) ?: 0) > UNTRAINED_CAP && (items.templateOf(stack.itemId)?.weight ?: 0) * stack.amount <= room
     }
+  }
+
+  /**
+   * The scenarios before fill the novice's pack, by a random amount: Rich Veins pays extra pieces. With no room left
+   * no ore in the world "fits the bag". Levels widen the pack; mining skill, not level, decides what a miner may break.
+   */
+  private fun growStronger() {
+    val before = world.read { getOrThrow(miner(), CarryCapacity::class).max }
+    world.modify(miner()) { id -> repeat(LEVELS_FOR_A_WIDER_PACK) { get(id, Level::class)!!.inc() } }
+    await { assertTrue(world.read { getOrThrow(miner(), CarryCapacity::class).max } > before) }
   }
 
   /** Inside the rock is fine: the server checks reach, not whether the miner could stand there. */
@@ -378,6 +389,7 @@ class MiningScenarios : BestiaNoSocketScenario(autoClientConnect = false) {
     const val PICKAXE = "pickaxe"
     const val MINER_LEVEL = 20
     const val UNTRAINED_CAP = 10
+    const val LEVELS_FOR_A_WIDER_PACK = 50
     const val MIN_SWING_SECONDS = 30f
     const val HURRIED_SECONDS = 0.2f
     const val RICH_VEINS_SWINGS = 6
