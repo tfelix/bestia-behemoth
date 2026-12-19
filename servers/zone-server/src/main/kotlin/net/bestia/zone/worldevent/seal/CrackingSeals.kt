@@ -1,5 +1,7 @@
 package net.bestia.zone.worldevent.seal
 
+import net.bestia.zone.cluster.news.NewsListener
+import net.bestia.zone.cluster.news.NodeNews
 import net.bestia.zone.casting.ritual.RitualObserver
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.geometry.Vec3L
@@ -20,7 +22,28 @@ import kotlin.math.hypot
 @Component
 class CrackingSeals(
   private val ledger: ContributionLedger,
-) : RitualObserver, CrackingSealWatch {
+  private val news: NodeNews? = null,
+) : RitualObserver, CrackingSealWatch, NewsListener<CrackingSeals.News> {
+
+  /**
+   * The directing node watches a seal, the ritual is held on the node that simulates it: both tell the other.
+   *
+   * @property at set while the seal is watched, null once it is forgotten
+   */
+  class News(val subjectId: Long, val at: Vec3L?, val monster: Int?, val isReinforced: Boolean, val byRite: Boolean)
+
+  override val hears = News::class
+
+  override fun heard(news: News) {
+    if (news.at == null) {
+      drop(news.subjectId)
+      return
+    }
+    cracking[news.subjectId] = Watch(news.at, news.monster)
+    if (news.isReinforced) reinforced += news.subjectId
+    if (news.byRite) byRite += news.subjectId
+  }
+
 
   /** @param monster the world boss a crystal holds, or null for a seal stone */
   private class Watch(val at: Vec3L, val monster: Int?)
@@ -31,9 +54,15 @@ class CrackingSeals(
 
   fun watch(subjectId: Long, at: Vec3L, monster: Int? = null) {
     cracking[subjectId] = Watch(at, monster)
+    news?.tell(News(subjectId, at, monster, isReinforced = false, byRite = false))
   }
 
   fun forget(subjectId: Long) {
+    drop(subjectId)
+    news?.tell(News(subjectId, at = null, monster = null, isReinforced = false, byRite = false))
+  }
+
+  private fun drop(subjectId: Long) {
     cracking -= subjectId
     reinforced -= subjectId
     byRite -= subjectId
@@ -62,6 +91,7 @@ class CrackingSeals(
           val work = if (knowsTheRite) WORK_PER_RITUAL * RITE_KNOWER_FACTOR else WORK_PER_RITUAL
           ledger.add(ContributionLedger.Key(OLD_SEAL, subjectId), master.masterId, master.name, ContributionLedger.Axis.WORK, work)
         }
+        news?.tell(News(subjectId, watch.at, watch.monster, isReinforced = true, byRite = subjectId in byRite))
       }
   }
 

@@ -1,16 +1,10 @@
 package net.bestia.zone.worldevent.seal
 
+import net.bestia.zone.worldevent.creature.EventOrders
 import net.bestia.zone.casting.sense.BrewingEvents
-import net.bestia.zone.ecs.core.World
 import net.bestia.zone.ecs.core.WorldView
-import net.bestia.zone.entity.StaticEntityKind
-import net.bestia.zone.entity.ecs.Dead
-import net.bestia.zone.entity.ecs.WorldObjectIdentity
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.place.ecs.ProvinceService
-import net.bestia.zone.prop.PropRemoval
-import net.bestia.zone.prop.WorldObjectResidencyService
-import net.bestia.zone.spawn.BestiaEntitySpawner
 import net.bestia.zone.townsfolk.rumour.RumourKind
 import net.bestia.zone.townsfolk.rumour.RumourService
 import net.bestia.zone.world.WorldService
@@ -23,12 +17,10 @@ import java.time.Duration
 import net.bestia.zone.world.mana.ManaTier
 import net.bestia.zone.world.mana.ManaTiers
 import net.bestia.zone.world.time.BestiaClock
-import net.bestia.zone.worldboss.WorldTremors
 
 import net.bestia.zone.worldevent.ProvinceSignals
 import net.bestia.zone.worldevent.WorldEvent
 import net.bestia.zone.worldevent.persistence.WorldEventInstance
-import net.bestia.zone.worldevent.rift.SealStoneShattering
 import org.springframework.stereotype.Component
 
 /**
@@ -43,18 +35,15 @@ class OldSealEvent(
   private val provinces: ProvinceService,
   private val tiers: ManaTiers,
   private val clock: BestiaClock,
-  private val residency: WorldObjectResidencyService,
-  private val removal: PropRemoval,
-  private val spawner: BestiaEntitySpawner,
-  private val shattering: SealStoneShattering,
+  private val breaking: OldSealBreaking,
   private val rumours: RumourService,
   private val worldService: WorldService,
   private val world: WorldView,
-  private val tremors: WorldTremors,
   private val fates: WorldBossFates,
   private val monsters: WorldBossMonsters,
   private val rests: SealRestRepository,
   private val wallClock: Clock = Clock.systemUTC(),
+  private val orders: EventOrders = EventOrders(listOf(breaking)),
 ) : WorldEvent {
 
   override fun fits(signals: ProvinceSignals): Boolean = weakestIn(signals) != null
@@ -90,7 +79,7 @@ class OldSealEvent(
 
     instance.subjectId?.let { subjectId ->
       cracking.forget(subjectId)
-      seals.of(subjectId)?.let(::breakSeal)
+      seals.of(subjectId)?.let { seal -> world.read { orders.toGround(this, seal.at, OldSealBreaking.Break(subjectId)) } }
     }
     rumours.post(RumourKind.SEAL_BROKEN, instance.x, instance.y, BROKEN_STRENGTH)
     return true
@@ -126,33 +115,6 @@ class OldSealEvent(
   private fun monsterOf(seal: OldSeal): Int? = (seal as? OldSeal.Crystal)?.let { monsters.monsterOf(it.bossId) }
 
   private fun breaksAtSecond(instance: WorldEventInstance): Long = instance.startedAtSecond + CRACKS_FOR_SECONDS
-
-  private fun breakSeal(seal: OldSeal) {
-    world.read {
-      when (seal) {
-        is OldSeal.Crystal -> freeBoss(this, seal)
-        is OldSeal.Stone -> shattering.shatter(this, seal.stone)
-      }
-    }
-  }
-
-  /** A crystal someone can see dies like one struck down, which frees the boss; one nobody can see goes unseen. */
-  private fun freeBoss(world: World, crystal: OldSeal.Crystal) {
-    val standing = residentIn(world, crystal.at).firstOrNull { world.get(it, WorldObjectIdentity::class)?.propId == crystal.propId }
-    if (standing != null) {
-      world.add(standing, Dead())
-      return
-    }
-    removal.removedUnseen(crystal.propId, StaticEntityKind.FIXTURE_SEAL_CRYSTAL, PropRemoval.Cause.GONE_FOR_GOOD)
-    spawner.spawnMob(world, crystal.bossId, crystal.at, persistent = true)
-    tremors.feel(world, crystal.at)
-    fates.freed(crystal.bossId)
-  }
-
-  private fun residentIn(world: World, at: Vec3L): List<Long> {
-    val size = worldService.config.chunkSize.toLong()
-    return residency.entitiesIn(Math.floorDiv(at.x, size).toInt(), Math.floorDiv(at.y, size).toInt()).toList()
-  }
 
   private companion object {
     /** Below this, the mana is not strong enough to wear a seal. */
