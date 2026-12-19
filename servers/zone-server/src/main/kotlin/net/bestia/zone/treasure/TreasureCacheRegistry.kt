@@ -1,5 +1,7 @@
 package net.bestia.zone.treasure
 
+import net.bestia.zone.cluster.news.NodeNews
+import net.bestia.zone.cluster.news.NewsListener
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.worldgen.treasure.TreasureCache
 import net.bestia.worldgen.treasure.TreasureCaches
@@ -18,7 +20,18 @@ class TreasureCacheRegistry(
   private val worldService: WorldService,
   private val repository: DugTreasureCacheRepository,
   private val asyncJobExecutor: AsyncJobExecutor,
-) {
+  /** Null on a node that is alone. */
+  private val news: NodeNews? = null,
+) : NewsListener<TreasureCacheRegistry.Dug> {
+
+  data class Dug(val row: DugTreasureCache)
+
+  override val hears = Dug::class
+
+  override fun heard(news: Dug) {
+    dug[news.row.cacheId] = news.row
+  }
+
 
   private val caches by lazy { TreasureCaches(worldService.generated) }
 
@@ -97,6 +110,7 @@ class TreasureCacheRegistry(
     asyncJobExecutor.submit(JOB_KEY) {
       repository.save(copy)
     }
+    news?.tell(Dug(copy))
   }
 
   private companion object {
