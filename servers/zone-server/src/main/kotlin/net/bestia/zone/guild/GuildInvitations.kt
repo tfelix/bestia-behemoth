@@ -1,5 +1,6 @@
 package net.bestia.zone.guild
 
+import net.bestia.zone.cluster.presence.DistantInvitations
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.ecs.core.EntityIdGenerator
 import net.bestia.zone.ecs.core.SnowflakeEntityIdGenerator
@@ -18,6 +19,8 @@ import java.util.concurrent.TimeUnit
 class GuildInvitations(
   private val config: GuildConfig,
   private val ids: EntityIdGenerator = SnowflakeEntityIdGenerator(),
+  /** Null on a node that is alone. */
+  private val distant: DistantInvitations? = null,
 ) {
 
   inner class Open(
@@ -85,7 +88,17 @@ class GuildInvitations(
   }
 
   /** Checks before removing: the ids are guessable, so anyone else could otherwise burn the invitation. */
-  fun take(accountId: AccountId, invitationId: Long): Open {
+  /** An invitation another node made is taken out of that node. */
+  fun take(accountId: AccountId, invitationId: Long): TakenGuildInvitation {
+    if (!pending.containsKey(invitationId)) {
+      val taken = distant?.take(GuildInvitationDesk.KIND, accountId, invitationId)
+      return taken as? TakenGuildInvitation ?: throw GuildInvitationExpiredException()
+    }
+
+    return takeOwn(accountId, invitationId)
+  }
+
+  fun takeOwn(accountId: AccountId, invitationId: Long): TakenGuildInvitation {
     val invitation = pending[invitationId]?.takeUnless { it.isExpired() }
       ?: throw GuildInvitationExpiredException()
 
@@ -99,7 +112,7 @@ class GuildInvitations(
       throw GuildInvitationExpiredException()
     }
 
-    return invitation
+    return TakenGuildInvitation(invitation.guildId, invitation.inviterAccountId, invitation.invitedMasterId, invitation.invitedMasterName)
   }
 
   /** Forgets every invitation into [guildId], when it is disbanded. */
