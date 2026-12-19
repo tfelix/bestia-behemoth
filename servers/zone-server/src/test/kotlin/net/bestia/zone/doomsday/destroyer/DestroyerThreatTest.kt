@@ -1,5 +1,6 @@
 package net.bestia.zone.doomsday.destroyer
 
+import net.bestia.zone.worldevent.creature.EventOrders
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
@@ -82,6 +83,14 @@ class DestroyerThreatTest {
   private var nowMillis = 1_000L * MILLIS_PER_DAY
   private val clock = mockk<Clock> { every { millis() } answers { nowMillis } }
 
+  private val strength = DestroyerStrength(DestroyerConfig(), statusEffects)
+  private val sealBreaking = SealBreaking(
+    removal = removal,
+    residency = mockk(relaxed = true) { every { entitiesIn(any(), any()) } returns LongArray(0) },
+    divergence = mockk(relaxed = true) { every { of(any()) } returns null },
+    worldService = mockk { every { config.chunkSize } returns 32 },
+  )
+
   private val threat = DestroyerThreat(
     config = DestroyerConfig(),
     rows = rows,
@@ -90,15 +99,13 @@ class DestroyerThreatTest {
     seals = mockk<WorldBossSealService> { every { all() } returns listOf(SealCrystal(SEAL, BOSS, Vec2d(0.0, 0.0))) },
     world = view,
     spawner = spawner,
-    statusEffects = statusEffects,
+    strength = strength,
     towns = towns,
     provinces = mockk(relaxed = true),
-    removal = removal,
-    residency = mockk(relaxed = true) { every { entitiesIn(any(), any()) } returns LongArray(0) },
-    divergence = mockk(relaxed = true) { every { of(any()) } returns null },
     eventGround = mockk { every { grounded(any(), any()) } answers { Vec3L(firstArg<Double>().toLong(), secondArg<Double>().toLong(), 0) } },
     worldService = mockk { every { config.voxelSize } returns 1.0; every { config.chunkSize } returns 32 },
     clock = clock,
+    orders = EventOrders(listOf(TownRazing(towns), strength, sealBreaking)),
   )
 
   private val onset = DoomFate(originX = 0.0, originY = 0.0, progress = 0.2, stage = DoomStage.ONSET)

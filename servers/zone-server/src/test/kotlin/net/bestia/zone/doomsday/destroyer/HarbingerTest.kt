@@ -1,5 +1,6 @@
 package net.bestia.zone.doomsday.destroyer
 
+import net.bestia.zone.worldevent.creature.EventOrders
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -69,6 +70,7 @@ class HarbingerTest {
     provinces = mockk(relaxed = true),
     eventGround = mockk { every { grounded(any(), any()) } answers { Vec3L(firstArg<Double>().toLong(), secondArg<Double>().toLong(), 0) } },
     worldService = mockk { every { config.voxelSize } returns 1.0 },
+    orders = EventOrders(listOf(TownRazing(towns))),
   )
 
   private val season = StoredForeshadowing(kind = ForeshadowKind.HARBINGER, provinceIndex = 3, x = 0.0, y = 0.0, endsDay = 10.0)
