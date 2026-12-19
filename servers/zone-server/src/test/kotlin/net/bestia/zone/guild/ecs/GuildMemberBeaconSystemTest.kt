@@ -1,5 +1,7 @@
 package net.bestia.zone.guild.ecs
 
+import net.bestia.zone.session.PlayersElsewhere
+import net.bestia.zone.util.AccountId
 import io.mockk.every
 import io.mockk.mockk
 import net.bestia.zone.battle.ecs.status.Health
@@ -82,6 +84,39 @@ class GuildMemberBeaconSystemTest {
 
     assertTrue(beaconOf(standingStill).isDirty())
     assertFalse(beaconOf(otherGuild).isDirty())
+  }
+
+  @Test
+  fun `a member coming online on another node hears every beacon of the guild again`() {
+    val playedElsewhere = HashMap<AccountId, Long>()
+    val elsewhere = object : PlayersElsewhere {
+      override fun nodeOf(accountId: AccountId): Int? {
+        return if (accountId in playedElsewhere) 2 else null
+      }
+
+      override fun masterOf(accountId: AccountId): Long? {
+        return playedElsewhere[accountId]
+      }
+    }
+    val linked = testWorld(systems = listOf(GuildMemberBeaconSystem(placeNames, elsewhere)))
+    val roster = setOf(GuildMembership.Member(1, 1), GuildMembership.Member(7, 7))
+    val standingStill = linked.createEntity { id ->
+      add(id, Account(1))
+      add(id, Master(1))
+      add(id, Position(0, 0, 0))
+      add(id, Health(current = 80, max = 100))
+      add(id, Mana(current = 30, max = 50))
+      add(id, GuildMembership(GUILD, taxPercent = 5, members = roster))
+      add(id, GuildMemberBeacon())
+      add(id, ActivePlayer)
+    }
+    repeat(2) { linked.tick(1f) }
+    linked.read { get(standingStill, GuildMemberBeacon::class)!! }.clearDirty()
+
+    playedElsewhere[7] = 7
+    repeat(2) { linked.tick(1f) }
+
+    assertTrue(linked.read { get(standingStill, GuildMemberBeacon::class)!! }.isDirty())
   }
 
   private fun master(masterId: Long, x: Long, guildId: Long = GUILD, playing: Boolean = true): EntityId {
