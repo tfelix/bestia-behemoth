@@ -61,22 +61,25 @@ class BootLoadRulesTest {
   )
 
   /**
-   * Registries every node reads whole. A change on one node does not reach the others until they send change
-   * events. May only shrink.
+   * Registries every node reads whole and that do not tell the other nodes of a change yet. May only shrink.
    */
   private val registryCopiedToEveryNode = setOf(
     "boot/ContributionBootRunner.kt",
-    "boot/HeirloomBootRunner.kt",
-    "boot/HonorBootRunner.kt",
-    "boot/NamedPlacesBootRunner.kt",
-    "boot/PlayerAuctionHouseBootRunner.kt",
-    "boot/RouteKnowledgeBootRunner.kt",
-    "boot/RumourBootRunner.kt",
     "boot/SettlementEconomyBootRunner.kt",
     "boot/SettlementFateBootRunner.kt",
     "boot/SettlementSpawnPointBootRunner.kt",
-    "boot/TreasureBootRunner.kt",
-    "text/WorldTextBootRunner.kt",
+  )
+
+  /** Registries every node reads whole; each one named here tells the other nodes of every change it makes. */
+  private val registryToldToEveryNode = mapOf(
+    "boot/HeirloomBootRunner.kt" to listOf("heirloom/HeirloomItems.kt"),
+    "boot/HonorBootRunner.kt" to listOf("honor/LocalHonorRegistry.kt", "townsfolk/ecs/TownsfolkDeaths.kt"),
+    "boot/NamedPlacesBootRunner.kt" to listOf("master/bestia/NamedPlaces.kt"),
+    "boot/PlayerAuctionHouseBootRunner.kt" to listOf("auction/PlayerHouses.kt", "auction/TradeLinks.kt"),
+    "boot/RouteKnowledgeBootRunner.kt" to listOf("travel/knowledge/RouteKnowledgeStore.kt"),
+    "boot/RumourBootRunner.kt" to listOf("townsfolk/rumour/RumourRegistry.kt"),
+    "boot/TreasureBootRunner.kt" to listOf("treasure/TreasureCacheRegistry.kt", "treasure/TreasureMapRegistry.kt", "treasure/Relics.kt"),
+    "text/WorldTextBootRunner.kt" to listOf("text/WrittenTextNews.kt"),
   )
 
   /**
@@ -125,9 +128,18 @@ class BootLoadRulesTest {
       .filterNot { (file, text) -> "ownedCells." in text || file in byCellInItsService }
       .map { (file, _) -> file }
 
-    val knownNotTo = sameOnEveryNode.keys + followsWhatIsLoaded + registryCopiedToEveryNode + writesAtBoot + wholeWorldForNow
+    val knownNotTo = sameOnEveryNode.keys + followsWhatIsLoaded + registryCopiedToEveryNode + registryToldToEveryNode.keys +
+      writesAtBoot + wholeWorldForNow
 
     assertEquals(knownNotTo.sorted(), notByCell.sorted())
+  }
+
+  @Test
+  fun `a registry that is said to tell the other nodes does`() {
+    val root = Path.of("src/main/kotlin/net/bestia/zone")
+    val silent = registryToldToEveryNode.values.flatten().filterNot { "news.tell(" in root.resolve(it).readText().replace("?", "") }
+
+    assertEquals(emptyList(), silent)
   }
 
   @Test
