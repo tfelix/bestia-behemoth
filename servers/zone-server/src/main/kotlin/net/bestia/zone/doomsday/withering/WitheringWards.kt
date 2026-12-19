@@ -39,12 +39,17 @@ class WitheringWards(
 
   /** The cells warded right now, by `ManaField.Cell.key`. Off the tick: stores the wards heard since the last ask. */
   fun wardedNow(): Set<Long> {
+    savePending()
+    val now = today()
+    return wards.findAll().filter { it.untilDay > now }.mapTo(HashSet()) { it.cellKey }
+  }
+
+  /** Writes the wards raised on this node, so the node that lets the Withering spread reads them. Off the tick. */
+  fun savePending() {
     val heard = generateSequence { pending.poll() }.toList()
     if (heard.isNotEmpty()) {
       wards.saveAll(heard)
     }
-    val now = today()
-    return wards.findAll().filter { it.untilDay > now }.mapTo(HashSet()) { it.cellKey }
   }
 
   private fun today(): Double {

@@ -1,6 +1,7 @@
 package net.bestia.zone.doomsday.withering
 
 import org.springframework.boot.context.properties.ConfigurationProperties
+import kotlin.math.roundToInt
 
 /** How the Withering spreads. Days are real days. */
 @ConfigurationProperties("doomsday.withering")
@@ -36,4 +37,9 @@ data class WitheringConfig(
   /** The level of a crystal at onset and at the end of the clock. */
   val crystalLevelAtOnset: Int = 20,
   val crystalLevelAtEnd: Int = 70,
-)
+) {
+
+  fun crystalLevelAt(progress: Double): Int {
+    return (crystalLevelAtOnset + (crystalLevelAtEnd - crystalLevelAtOnset) * progress).roundToInt()
+  }
+}

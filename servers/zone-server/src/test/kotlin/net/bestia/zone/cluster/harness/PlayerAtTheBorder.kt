@@ -46,6 +46,12 @@ class PlayerAtTheBorder(
   private val westOfBorder: Vec3L
   private val eastOfBorder: Vec3L
 
+  /** A place on the east node's ground. */
+  val acrossTheBorder: Vec3L
+    get() {
+      return eastOfBorder
+    }
+
   val shown: List<Envelope>
     get() {
       return world.west.bean<MockConnectionAdapter>().relayed[accountId].orEmpty()

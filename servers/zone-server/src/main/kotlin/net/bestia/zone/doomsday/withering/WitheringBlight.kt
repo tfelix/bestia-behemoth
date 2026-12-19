@@ -2,6 +2,7 @@ package net.bestia.zone.doomsday.withering
 
 import net.bestia.worldgen.voxel.PropId
 import net.bestia.worldgen.voxel.PropKind
+import net.bestia.zone.cluster.field.OwnGround
 import net.bestia.zone.doomsday.persistence.StoredWitheredCell
 import net.bestia.zone.doomsday.persistence.StoredWitheredCellRepository
 import net.bestia.zone.ecs.core.World
@@ -30,6 +31,7 @@ class WitheringBlight(
   private val residency: WorldObjectResidencyService,
   private val removal: PropRemoval,
   private val divergence: WorldObjectDivergenceRegistry,
+  private val ownGround: OwnGround? = null,
 ) {
 
   private data class Plant(val propId: Long, val kind: StaticEntityKind)
@@ -38,9 +40,13 @@ class WitheringBlight(
   private val done: MutableSet<Long> by lazy { withered.findAll().mapTo(HashSet()) { it.cellKey } }
 
   /** Off the tick. The plants are found here; only their removal waits for the tick. */
+  /** The directing node calls it with the Withering's step, every other node from its upkeep. */
+  @Synchronized
   fun killPlants() {
     val due = field.corrupted()
       .filter { (cell, intensity) -> intensity >= config.plantsDieFrom && cell.key !in done }
+      // The plants are props of the node that owns the ground.
+      .filter { (cell, _) -> ownGround?.has(cell.centreX, cell.centreY) != false }
       .take(config.blightCellsPerRun)
       .map { it.first }
     if (due.isEmpty()) {
