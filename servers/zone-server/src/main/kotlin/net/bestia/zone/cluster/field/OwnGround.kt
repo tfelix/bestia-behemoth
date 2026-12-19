@@ -1,5 +1,6 @@
 package net.bestia.zone.cluster.field
 
+import net.bestia.zone.world.GroundOfThisNode
 import net.bestia.zone.cluster.CellTable
 import net.bestia.zone.cluster.WorldCells
 import net.bestia.zone.cluster.OwnedCells
@@ -14,7 +15,7 @@ class OwnGround(
   private val worldService: WorldService,
   private val cells: CellTable,
   private val worldCells: WorldCells,
-) {
+) : GroundOfThisNode {
 
   fun isWholeWorld(): Boolean {
     return owned.ownsTheWholeWorld()
@@ -25,7 +26,7 @@ class OwnGround(
     return cells.ownerOf(worldCells.of(at))
   }
 
-  fun has(at: Vec3L): Boolean {
+  override fun has(at: Vec3L): Boolean {
     return owned.owns(at)
   }
 
