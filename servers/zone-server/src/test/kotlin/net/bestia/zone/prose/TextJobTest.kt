@@ -1,5 +1,6 @@
 package net.bestia.zone.prose
 
+import net.bestia.zone.prose.persistence.TextJobBudget
 import net.bestia.zone.prose.host.LlmHost
 import net.bestia.zone.prose.persistence.TextJobBudgetRepository
 import net.bestia.zone.text.TextBrief
@@ -126,6 +127,30 @@ class TextJobTest {
 
     assertEquals(0 to 2, report.written to report.rejected)
     assertTrue(llm.asked.isEmpty())
+  }
+
+  @Test
+  fun `a text one node took is not taken by another, until the first node starts anew`() {
+    jobOf(ProseConfig(), Clock.systemUTC()).plan()
+
+    val first = assertNotNull(texts.claimNext("en", nodeId = 1))
+    val second = assertNotNull(texts.claimNext("en", nodeId = 2))
+
+    assertTrue(first.subject != second.subject)
+    assertNull(texts.claimNext("en", nodeId = 3), "both texts are being written")
+
+    assertEquals(1, texts.letGoOfClaims(nodeId = 1))
+    assertEquals(first.subject, texts.claimNext("en", nodeId = 3)?.subject)
+  }
+
+  @Test
+  fun `the time of two nodes adds up in one budget`() {
+    budgets.saveAndFlush(TextJobBudget("en", 1_000))
+
+    budgets.spend("en", 500)
+    budgets.spend("en", 250)
+
+    assertEquals(1_750, budgets.findById("en").get().spentMillis)
   }
 
   private fun jobOf(config: ProseConfig, clock: Clock, locales: List<String> = listOf("en")): TextJob {

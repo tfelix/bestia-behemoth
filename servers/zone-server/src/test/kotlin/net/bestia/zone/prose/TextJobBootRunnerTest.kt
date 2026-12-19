@@ -1,5 +1,7 @@
 package net.bestia.zone.prose
 
+import net.bestia.zone.cluster.ClusterConfig
+import net.bestia.zone.cluster.link.LinkConfig
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -68,5 +70,18 @@ class TextJobBootRunnerTest {
 
     assertTrue("-hf some/repo-gguf -hff model_q4.gguf" in args, args)
     assertTrue("-np 1" in args && "-t 6" in args && "--no-repack" in args && "--cache-ram 0" in args, args)
+  }
+
+  @Test
+  fun `a cluster node only queues the texts at boot and writes them once it is ready`() {
+    every { job.plan() } returns 12
+    val linked = ClusterConfig(link = LinkConfig(enabled = true, endpoint = "node:8190", secret = "secret"))
+    val runner = TextJobBootRunner(job, host, ProseConfig(enabled = true), linked)
+
+    runner.run()
+    assertEquals(0, modelStarts, "the boot lock would be held for as long as the model writes")
+
+    runner.written()
+    verify(timeout = 5_000) { job.run(llm) }
   }
 }

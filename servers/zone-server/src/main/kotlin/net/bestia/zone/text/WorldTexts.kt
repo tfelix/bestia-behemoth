@@ -1,5 +1,8 @@
 package net.bestia.zone.text
 
+import java.time.Clock
+import java.time.Duration
+import org.springframework.data.domain.PageRequest
 import net.bestia.zone.text.persistence.WorldText
 import net.bestia.zone.text.persistence.WorldTextRepository
 import org.springframework.stereotype.Service
@@ -10,7 +13,10 @@ import kotlin.jvm.optionals.getOrNull
 
 /** The written bodies behind a [TextRef.textId], and the queue of the ones still wanted. */
 @Service
-class WorldTexts(private val repository: WorldTextRepository) {
+class WorldTexts(
+  private val repository: WorldTextRepository,
+  private val clock: Clock = Clock.systemUTC(),
+) {
 
   /** [locale] is the language of [text], which is not always the one asked for. */
   data class Body(val locale: String, val text: String)
@@ -50,10 +56,27 @@ class WorldTexts(private val repository: WorldTextRepository) {
     return missing.size
   }
 
-  /** The waiting text of [locale] to write next, or null when none is left. */
-  @Transactional(readOnly = true)
-  fun nextWaiting(locale: String): WorldText? {
-    return repository.findFirstByIdLocaleAndStateOrderByPriorityAscSubjectAsc(locale, WorldText.State.WAITING)
+  /**
+   * Takes the text of [locale] to write next for the node [nodeId], or null when none is left. A text a node
+   * claimed and did not finish within [CLAIM_LASTS] is taken again: that node is gone or stuck.
+   */
+  @Transactional
+  fun claimNext(locale: String, nodeId: Int): WorldText? {
+    val now = clock.instant()
+    val row = repository.claimable(
+      locale, WorldText.State.WAITING, WorldText.State.WRITING, now.minus(CLAIM_LASTS), PageRequest.of(0, 1),
+    ).firstOrNull() ?: return null
+    row.state = WorldText.State.WRITING
+    row.claimedBy = nodeId
+    row.claimedAt = now
+
+    return row
+  }
+
+  /** At the start of a node: what it had claimed before it stopped waits again at once. */
+  @Transactional
+  fun letGoOfClaims(nodeId: Int): Int {
+    return repository.letGoOf(nodeId, WorldText.State.WAITING, WorldText.State.WRITING)
   }
 
   @Transactional(readOnly = true)
@@ -69,6 +92,8 @@ class WorldTexts(private val repository: WorldTextRepository) {
     row.state = if (body == null) WorldText.State.REJECTED else WorldText.State.WRITTEN
     row.model = model
     row.attempts = attempts
+    row.claimedBy = null
+    row.claimedAt = null
   }
 
   /** Reads again which subjects have a written text. Called at boot and when the job has written. */
@@ -93,6 +118,9 @@ class WorldTexts(private val repository: WorldTextRepository) {
 
   companion object {
     const val FALLBACK_LOCALE = "en"
+
+    /** Far longer than the model needs for one text with all its tries. */
+    val CLAIM_LASTS: Duration = Duration.ofMinutes(30)
 
     private val TEXT_ID = Regex("^[0-9a-f]{32}$")
     private val LOCALE = Regex("^[a-z]{2}$")
