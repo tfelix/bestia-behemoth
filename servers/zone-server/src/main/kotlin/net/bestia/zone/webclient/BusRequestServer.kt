@@ -17,7 +17,7 @@ import org.springframework.stereotype.Component
 class BusRequestServer(
   private val busClient: RedisClient,
   private val properties: BusProperties,
-  private val dispatcher: WebClientRequestDispatcher,
+  private val requests: RoutedRequests,
 ) {
 
   @Volatile
@@ -43,7 +43,7 @@ class BusRequestServer(
 
   @EventListener(ApplicationReadyEvent::class)
   fun start() {
-    server = ValkeyRequestServer(busClient, properties.nodeId, dispatcher, properties.maxInFlight)
+    server = ValkeyRequestServer(busClient, properties.nodeId, requests, properties.maxInFlight)
     LOG.info { "Answering the bus as node '${properties.nodeId}'" }
   }
 
