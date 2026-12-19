@@ -41,9 +41,9 @@ class TradeRangeSystem(
     world.query(Trading::class).each { entityId ->
       val trading = get<Trading>()
 
-      // Each trade is seen twice, once from each side. Handling only the lower id keeps one cancellation per
-      // trade instead of two racing ones.
-      if (entityId > trading.partnerEntityId) {
+      // A trade of two entities of this node is seen twice, once from each side: the lower id handles it. A
+      // partner of another node is not marked here, so this side is the only one that looks.
+      if (entityId > trading.partnerEntityId && world.has(trading.partnerEntityId, Trading::class)) {
         return@each
       }
 
