@@ -1,5 +1,6 @@
 package net.bestia.zone.prose.host
 
+import net.bestia.zone.config.ZoneConfig
 import com.github.dockerjava.api.DockerClient
 import com.github.dockerjava.api.exception.NotFoundException
 import com.github.dockerjava.api.model.Bind
@@ -31,7 +32,12 @@ import java.time.Duration
 class DockerLlmHost(
   private val config: ProseConfig,
   private val clock: Clock = Clock.systemUTC(),
+  zone: ZoneConfig? = null,
 ) : LlmHost {
+
+  /** One name per node, so a container left behind is found, and two nodes on one host do not remove each other's. */
+  private val containerName = zone?.let { "$CONTAINER_NAME-${it.shardId}" } ?: CONTAINER_NAME
+
 
   override fun <T> withModel(work: (LlmClient) -> T): T {
     return connect().use { docker ->
@@ -56,7 +62,7 @@ class DockerLlmHost(
   /** A zone that was killed while it wrote leaves its container behind. */
   private fun removeLeftOver(docker: DockerClient) {
     try {
-      docker.removeContainerCmd(CONTAINER_NAME).withForce(true).exec()
+      docker.removeContainerCmd(containerName).withForce(true).exec()
       LOG.warn { "Removed the model container an earlier run left behind" }
     } catch (_: NotFoundException) {
       // The usual case.
@@ -95,7 +101,7 @@ class DockerLlmHost(
     }
 
     val container = docker.createContainerCmd(llm.image)
-      .withName(CONTAINER_NAME)
+      .withName(containerName)
       .withCmd(LlamaServerArgs.of(llm))
       .withEnv("LLAMA_CACHE=$MODEL_CACHE_PATH")
       .withExposedPorts(served)
@@ -123,7 +129,7 @@ class DockerLlmHost(
 
     while (!client.isReady()) {
       check(docker.inspectContainerCmd(containerId).exec().state.running == true) {
-        "The model container stopped before it was ready. Its log is in `docker logs $CONTAINER_NAME` until it is removed."
+        "The model container stopped before it was ready. Its log is in `docker logs $containerName` until it is removed."
       }
       check(clock.instant().isBefore(giveUpAt)) { "The model was not ready within ${config.llm.startTimeout}" }
       Thread.sleep(POLL.toMillis())
@@ -135,7 +141,7 @@ class DockerLlmHost(
 
   private fun urlOf(docker: DockerClient, containerId: String, network: String?): String {
     if (network != null) {
-      return "http://$CONTAINER_NAME:${LlamaServerArgs.PORT}"
+      return "http://$containerName:${LlamaServerArgs.PORT}"
     }
 
     val bindings = docker.inspectContainerCmd(containerId).exec().networkSettings.ports.bindings
@@ -154,7 +160,6 @@ class DockerLlmHost(
   private companion object {
     val LOG = KotlinLogging.logger { }
 
-    /** One name, so a container left behind is found and a second one cannot start beside it. */
     const val CONTAINER_NAME = "bestia-llm"
     const val MODEL_CACHE_PATH = "/models"
     const val LOOPBACK = "127.0.0.1"

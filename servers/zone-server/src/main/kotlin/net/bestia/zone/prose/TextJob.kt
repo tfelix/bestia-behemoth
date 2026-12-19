@@ -1,5 +1,7 @@
 package net.bestia.zone.prose
 
+import net.bestia.zone.config.ZoneConfig
+import org.springframework.dao.DataIntegrityViolationException
 import net.bestia.zone.text.WrittenTextNews
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.prose.persistence.TextJobBudget
@@ -15,7 +17,8 @@ import java.time.Duration
 /**
  * Writes the texts a world wants, one at a time, most important first, until none is left or the time for a
  * language is used up. The rows of the text store are its queue, so it can stop anywhere and go on at the next
- * start. Off the tick; on a cluster one node holds this job and others may lend it their model.
+ * start. Off the tick. On a cluster every node runs it with its own model: each claims a row before it writes
+ * it, and the time they spend adds up in one budget.
  */
 @Service
 class TextJob(
@@ -27,7 +30,11 @@ class TextJob(
   private val clock: Clock = Clock.systemUTC(),
   /** Null on a node that is alone. */
   private val writtenNews: WrittenTextNews? = null,
+  zone: ZoneConfig? = null,
 ) {
+
+  private val nodeId = zone?.shardId ?: 0
+
 
   class Report(val written: Int, val rejected: Int, val leftWaiting: Long)
 
@@ -41,11 +48,12 @@ class TextJob(
   }
 
   fun run(llm: LlmClient): Report {
+    texts.letGoOfClaims(nodeId)
     var written = 0
     var rejected = 0
     for (locale in config.locales) {
       while (timeLeftFor(locale) > Duration.ZERO) {
-        val row = texts.nextWaiting(locale) ?: break
+        val row = texts.claimNext(locale, nodeId) ?: break
         val started = clock.instant()
         val result = write(row, llm)
         texts.finish(row.id, result.body, llm.model, result.attempts)
@@ -81,9 +89,14 @@ class TextJob(
   }
 
   private fun spend(locale: String, time: Duration) {
-    val budget = budgets.findByIdOrNull(locale) ?: TextJobBudget(locale)
-    budget.spentMillis += time.toMillis()
-    budgets.save(budget)
+    if (budgets.spend(locale, time.toMillis()) > 0) return
+
+    try {
+      budgets.saveAndFlush(TextJobBudget(locale, time.toMillis()))
+    } catch (_: DataIntegrityViolationException) {
+      // Another node made the row in the same moment.
+      budgets.spend(locale, time.toMillis())
+    }
   }
 
   private companion object {
