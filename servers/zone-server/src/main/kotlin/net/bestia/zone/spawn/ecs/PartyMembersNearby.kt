@@ -1,5 +1,6 @@
 package net.bestia.zone.spawn.ecs
 
+import net.bestia.zone.identity.ecs.Master
 import net.bestia.zone.config.PartyRulesConfig
 import net.bestia.zone.ecs.core.ComponentClassSet
 import net.bestia.zone.ecs.core.World
@@ -15,7 +16,8 @@ import org.springframework.stereotype.Component
 
 /**
  * Which party members count as near a kill, for sharing its EXP and taking turns at its loot: their master or
- * the entity they play stands within [PartyRulesConfig.expShareRangeMetres], flat on the map.
+ * the entity they play stands within [PartyRulesConfig.expShareRangeMetres], flat on the map. A member played on
+ * another node counts while its master is a ghost here, so close to the border; what it earns is owed to its node.
  *
  * Tick thread: reads the world and the session map, nothing else.
  */
@@ -26,12 +28,12 @@ class PartyMembersNearby(
   private val masters: MasterEntityResolver = MasterEntityResolver(sessions),
 ) {
 
-  val reads: ComponentClassSet = setOf(Position::class)
+  val reads: ComponentClassSet = setOf(Position::class, Master::class)
 
   /** The master entity of [member] when it is played near [at], else null. */
   fun masterNear(world: World, member: PartyMembership.Member, at: Vec3L): EntityId? {
     if (!sessions.isPlaying(member.accountId, member.masterId)) {
-      return null
+      return ghostMasterNear(world, member, at)
     }
 
     val memberMaster = masters.selectedMasterEntityOf(member.accountId) ?: return null
@@ -39,6 +41,19 @@ class PartyMembersNearby(
     val near = isNear(world, memberMaster, at) || (played != memberMaster && isNear(world, played, at))
 
     return if (near) memberMaster else null
+  }
+
+  private fun ghostMasterNear(world: World, member: PartyMembership.Member, at: Vec3L): EntityId? {
+    if (!sessions.isPlayingAnywhere(member.accountId, member.masterId)) {
+      return null
+    }
+
+    var ghost: EntityId? = null
+    world.queryWithGhosts(Master::class, Position::class).each { id ->
+      if (get<Master>().masterId == member.masterId && world.isGhost(id)) ghost = id
+    }
+
+    return ghost?.takeIf { isNear(world, it, at) }
   }
 
   private fun isNear(world: World, entityId: EntityId, at: Vec3L): Boolean {
