@@ -45,7 +45,16 @@ enum class LinkTopic(val wireId: Int, val stream: LinkStream) {
   ANCHOR_POSITIONS(17, LinkStream.REPLICATION),
 
   /** What changed hands in the database, for the live bag of an entity the sending node does not simulate. */
-  INVENTORY_PATCH(18, LinkStream.CALLS);
+  INVENTORY_PATCH(18, LinkStream.CALLS),
+
+  /** The node that hosts a trade asks the node of the asked player to tie that player to it. A call. */
+  TRADE_CLAIM(19, LinkStream.CALLS),
+
+  /** The hosting node: the trade is over, the player is free again. */
+  TRADE_RELEASE(20, LinkStream.CALLS),
+
+  /** What a player does in a trade that another node hosts, sent to that node. */
+  TRADE_COMMAND(21, LinkStream.CALLS);
 
   companion object {
     private val byWireId = entries.associateBy { it.wireId }

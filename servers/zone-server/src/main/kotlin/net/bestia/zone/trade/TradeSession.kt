@@ -18,6 +18,8 @@ internal class TradeSession(
   val requester: Side,
   val target: Side,
   val requestedAtNanos: Long = System.nanoTime(),
+  /** The node the [target] plays on, when it is not the node that hosts this trade. */
+  val targetNode: Int? = null,
 ) {
 
   var status: TradeStatus = TradeStatus.PENDING
