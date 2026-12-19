@@ -1,5 +1,6 @@
 package net.bestia.zone.text.persistence
 
+import java.time.Instant
 import jakarta.persistence.Column
 import jakarta.persistence.Embeddable
 import jakarta.persistence.EmbeddedId
@@ -16,7 +17,7 @@ import java.io.Serializable
  * api-server keep their copy for good.
  *
  * The rows are also the queue of the text job. A wanted text is a [State.WAITING] row, so the job can stop at any
- * time and go on later.
+ * time and go on later. Several nodes write at once: each claims a row before it asks its model.
  */
 @Entity
 @Table(
@@ -50,6 +51,13 @@ class WorldText(
   /** How often the job asked the model for this text. */
   @Column(nullable = false)
   var attempts: Int = 0,
+
+  /** The zone node that writes the text now, while the state is [State.WRITING]. */
+  @Column(name = "claimed_by")
+  var claimedBy: Int? = null,
+
+  @Column(name = "claimed_at")
+  var claimedAt: Instant? = null,
 ) {
 
   @Embeddable
@@ -64,6 +72,9 @@ class WorldText(
 
   enum class State {
     WAITING,
+
+    /** A node took it to write it. It waits again when that node did not finish, see `WorldTexts.claimNext`. */
+    WRITING,
     WRITTEN,
 
     /** The model did not get it right in the tries it has. The template stays. */

@@ -26,6 +26,7 @@ class ThreadingRulesTest {
     "cluster/NodeHeartbeat.kt" to "this node's heartbeat, which must go on while the tick is busy",
     "cluster/move/CellMove.kt" to "giving cells away, which waits for all database writes and for the other node",
     "cluster/move/CellAdoption.kt" to "loading cells another node gave, which reads the database and must not block the link",
+    "prose/TextJobBootRunner.kt" to "writing the world's texts beside the game on a cluster node, which takes hours",
     "cluster/LostNodeExit.kt" to "stopping a node that lost its id, which the heartbeat thread it runs on cannot do",
     "cartography/tile/TileRenderPool.kt" to "map tile rendering, which never touches the world",
     "cartography/tile/TileBake.kt" to "map tile prerendering, which never touches the world",
