@@ -21,6 +21,9 @@ fun interface JobLeases {
      */
     const val DIRECTING = "directing"
 
+    /** Counting the revision of the world map's markers: the api-server follows one count, in order. */
+    const val MAP_MARKERS = "map-markers"
+
     /** For a job built by hand, outside a cluster. */
     val ALL_HELD = JobLeases { true }
   }

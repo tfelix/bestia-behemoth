@@ -1,5 +1,6 @@
 package net.bestia.zone.cartography.marker
 
+import net.bestia.bus.BusJson
 import net.bestia.bus.contract.MapMarker
 import net.bestia.bus.contract.MapMarkerStyle
 import net.bestia.bus.contract.MapShape
@@ -52,7 +53,52 @@ class MapMarkersTest {
     assertEquals(listOf(70L, 70L), published.map { it.accountId })
   }
 
+  @Test
+  fun `a marker two nodes list stays until both have dropped it`() {
+    markers.replaceLayer("town", listOf(zone("town:1")))
+    markers.heard(layerOf(OTHER_NODE, "town", listOf(zone("town:1"))))
+    assertEquals(1, published.size)
+
+    markers.replaceLayer("town", emptyList())
+    assertEquals(1, published.size)
+
+    markers.heard(layerOf(OTHER_NODE, "town", emptyList()))
+    assertEquals(listOf("town:1"), published.last().removedIds)
+  }
+
+  @Test
+  fun `a marker of another node goes to the api-server too`() {
+    markers.heard(layerOf(OTHER_NODE, "ward", listOf(zone("ward:9"))))
+
+    assertEquals(listOf("ward:9"), published.single().upserts.map { it.id })
+  }
+
+  @Test
+  fun `a node that does not count the revision sends nothing and tells the revision it hears`() {
+    var holds = false
+    val quiet = MapMarkers(leases = { holds }) { event -> published.add(event as ZoneEvent.MapMarkersChanged) }
+
+    quiet.replaceLayer("war-zone", listOf(zone("war-zone:1")))
+    quiet.heard(MapMarkers.News.Revision(41))
+    assertTrue(published.isEmpty())
+    assertEquals(41, quiet.revision())
+
+    // It takes the count over: everything goes out, at a revision far past the old one.
+    holds = true
+    quiet.tellAgain()
+    assertEquals(listOf("war-zone:1"), published.single().upserts.map { it.id })
+    assertTrue(published.single().revision > 42)
+  }
+
+  private fun layerOf(nodeId: Int, layer: String, markers: List<MapMarker>): MapMarkers.News.Layer {
+    return MapMarkers.News.Layer(nodeId, layer, BusJson.mapper.writeValueAsString(markers))
+  }
+
   private fun zone(id: String): MapMarker {
     return MapMarker(id, MapMarkerStyle.WAR_ZONE, MapShape.Circle(0.0, 0.0, 1000.0))
+  }
+
+  private companion object {
+    const val OTHER_NODE = 9
   }
 }
