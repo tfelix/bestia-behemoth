@@ -74,8 +74,11 @@ enum class LinkTopic(val wireId: Int, val stream: LinkStream) {
   /** A question of the api-server, passed on to the node that simulates the asking account. A call. */
   BUS_REQUEST(27, LinkStream.CALLS),
 
-  /** The creatures of world events and doom threats a node simulates, and what the directing node asks of them. */
-  EVENT_CREATURES(28, LinkStream.REPLICATION);
+  /** The creatures of world events and doom threats a node simulates. */
+  EVENT_CREATURES(28, LinkStream.REPLICATION),
+
+  /** Something the directing node wants done with such a creature, or on ground the receiver owns. A call. */
+  EVENT_ORDER(29, LinkStream.CALLS);
 
   companion object {
     private val byWireId = entries.associateBy { it.wireId }

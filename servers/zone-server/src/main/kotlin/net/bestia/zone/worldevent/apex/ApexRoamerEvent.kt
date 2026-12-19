@@ -1,5 +1,6 @@
 package net.bestia.zone.worldevent.apex
 
+import net.bestia.zone.worldevent.creature.EventOrders
 import net.bestia.zone.worldevent.creature.EventCreatureCensus
 import net.bestia.worldgen.place.Province
 import net.bestia.zone.bestia.BestiaCatalogue
@@ -38,6 +39,7 @@ class ApexRoamerEvent(
   private val deletionQueue: PersistedEntityDeletionQueue,
   private val world: WorldView,
   private val census: EventCreatureCensus = EventCreatureCensus(),
+  private val orders: EventOrders = EventOrders(),
 ) : WorldEvent {
 
   override fun fits(signals: ProvinceSignals): Boolean = signals.peakCell != null && apexOf(signals.province) != null
@@ -77,7 +79,7 @@ class ApexRoamerEvent(
     val id = instance.subjectId ?: return
     world.read {
       deletionQueue.enqueue(id)
-      census.destroy(this, id)
+      orders.destroy(this, id)
     }
   }
 

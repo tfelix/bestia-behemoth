@@ -1,5 +1,6 @@
 package net.bestia.zone.cluster.harness
 
+import net.bestia.zone.worldevent.creature.EventOrders
 import net.bestia.zone.cluster.harness.PlayerAtTheBorder.Companion.WAIT
 import net.bestia.zone.cluster.presence.PlayersOfOtherNodes
 import net.bestia.zone.entity.ecs.EventCreature
@@ -49,7 +50,7 @@ class BorderEventCreatureTest {
     assertEquals(listOf(creature), world.onTick(world.west) { census.of(this, EVENT, creature) })
     assertEquals(player.acrossTheBorder.x, world.onTick(world.west) { census.positionOf(this, creature) }!!.x)
 
-    world.onTick(world.west) { census.destroy(this, creature) }
+    world.onTick(world.west) { world.west.bean<EventOrders>().destroy(this, creature) }
 
     await().atMost(WAIT).until { world.onTick(world.east) { !isAlive(creature) } }
     await().atMost(WAIT).until { world.onTick(world.west) { !census.isAlive(this, creature) } }

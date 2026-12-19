@@ -1,5 +1,6 @@
 package net.bestia.zone.worldevent.rare
 
+import net.bestia.zone.worldevent.creature.EventOrders
 import net.bestia.zone.worldevent.creature.EventCreatureCensus
 import net.bestia.zone.bestia.BestiaCatalogue
 import net.bestia.zone.ecs.core.WorldView
@@ -34,6 +35,7 @@ class RareBestiaEvent(
   private val deletionQueue: PersistedEntityDeletionQueue,
   private val world: WorldView,
   private val census: EventCreatureCensus = EventCreatureCensus(),
+  private val orders: EventOrders = EventOrders(),
 ) : WorldEvent {
 
   /** A rare whose land and sky fit at [at] now. */
@@ -79,7 +81,7 @@ class RareBestiaEvent(
     val id = instance.subjectId ?: return
     world.read {
       deletionQueue.enqueue(id)
-      census.destroy(this, id)
+      orders.destroy(this, id)
     }
   }
 

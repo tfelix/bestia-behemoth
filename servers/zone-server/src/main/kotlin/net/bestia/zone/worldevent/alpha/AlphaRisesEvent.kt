@@ -1,5 +1,6 @@
 package net.bestia.zone.worldevent.alpha
 
+import net.bestia.zone.worldevent.creature.EventOrders
 import net.bestia.zone.worldevent.creature.EventCreatureCensus
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.entity.ecs.EventCreature
@@ -33,6 +34,7 @@ class AlphaRisesEvent(
   private val deletionQueue: PersistedEntityDeletionQueue,
   private val world: WorldView,
   private val census: EventCreatureCensus = EventCreatureCensus(),
+  private val orders: EventOrders = EventOrders(),
 ) : WorldEvent {
 
   override fun fits(signals: ProvinceSignals): Boolean = longestUnhuntedIn(signals) != null
@@ -68,7 +70,7 @@ class AlphaRisesEvent(
     val id = instance.subjectId ?: return
     world.read {
       deletionQueue.enqueue(id)
-      census.destroy(this, id)
+      orders.destroy(this, id)
     }
   }
 
