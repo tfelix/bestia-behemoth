@@ -1,10 +1,12 @@
-[gd_resource type="Resource" script_class="ItemResource" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="ItemResource" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://Game/Item/item_resource.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://Game/Item/DB/961_first_hunt_shadow_starter.png" id="2_icon"]
 
 [resource]
 script = ExtResource("1_script")
 item_id = 961
+icon = ExtResource("2_icon")
 name_key = "FIRST_HUNT_SHADOW_STARTER"
 description_key = "FIRST_HUNT_SHADOW_STARTER_DESC"
 weight = 20
