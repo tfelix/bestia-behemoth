@@ -1,5 +1,7 @@
 package net.bestia.bus.valkey
 
+import net.bestia.bus.NodeNotice
+import net.bestia.bus.NodeChoice
 import io.lettuce.core.RedisClient
 import net.bestia.bus.Directory
 import net.bestia.bus.BusKeys
@@ -73,6 +75,21 @@ class ValkeyBusTest {
 
     assertIs<ZoneUnavailableException>(failure.cause)
     bus.close()
+  }
+
+  @Test
+  fun `a question for a node nobody serves goes to a node that is up`() {
+    val server = ValkeyRequestServer(client, "up-node", { BusReply.of(it.correlationId, BusReply.Status.OK) }, 64)
+    val board = ValkeyNodeBoard(client)
+    board.post(NodeNotice("up-node", publicEndpoint = "", simulatesWorld = true, players = 0), ttlSeconds = 30)
+    val choice = NodeChoice(board, defaultNode = "ghost")
+    val bus = ValkeyNodeBus(client, emptyDirectory, defaultNode = "ghost", instanceId = "i5", choice = choice)
+
+    assertEquals(BusReply.Status.OK, bus.ask(accountId, ZoneQuery.ListMasters).get(5, TimeUnit.SECONDS).status)
+
+    bus.close()
+    server.close()
+    board.close()
   }
 
   @Test
