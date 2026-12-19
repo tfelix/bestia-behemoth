@@ -87,9 +87,14 @@ class WorldEndTest {
   private val legacy = slot<WorldLegacy>()
   private val legacies = mockk<WorldLegacyRepository> {
     every { save(capture(legacy)) } answers { legacy.captured }
+    every { findTopByEndedAtLessThanEqualOrderByEndedAtDesc(any()) } answers { mockk(relaxed = true) }
   }
+
+  /** The world's row as another node may have written it. */
+  private var endedInDatabase: Instant? = null
   private val worlds = mockk<WorldRepository> {
     every { save(any()) } answers { firstArg() }
+    every { findFirstByOrderByIdAsc() } answers { mockk { every { endedAt } returns endedInDatabase } }
   }
   private val worldService = mockk<WorldService> {
     every { isLoaded } returns true
@@ -107,6 +112,14 @@ class WorldEndTest {
 
   private fun worldEnd(): WorldEnd {
     return WorldEnd(DoomsdayConfig(), director, windows, legacies, worlds, worldService, fates, out, events, avatarFall, boot, clock)
+  }
+
+  /** A node that does not direct the world. */
+  private fun following(): WorldEnd {
+    return WorldEnd(
+      DoomsdayConfig(), director, windows, legacies, worlds, worldService, fates, out, events, avatarFall, boot, clock,
+      leases = { false },
+    )
   }
 
   private fun later(duration: Duration) {
@@ -238,6 +251,84 @@ class WorldEndTest {
 
     verify { director.set(0.85) }
     verify { windows.delete(any()) }
+  }
+
+  @Test
+  fun `a following node decides nothing, and announces the countdown from its own memory`() {
+    fate = DoomEnding.LOST
+    val end = following()
+    end.run()
+    assertNull(stored)
+
+    stored = StoredWorldEnd(ending = DoomEnding.LOST, endsAt = clock.now.plus(Duration.ofHours(24)), warnedAtMinutes = 24 * 60)
+    end.run()
+    end.run()
+
+    assertEquals(listOf(Announcement.LAST_STAND to listOf("24")), announcements())
+    verify(exactly = 0) { windows.save(any()) }
+    verify(exactly = 0) { director.lastStandOpened() }
+  }
+
+  @Test
+  fun `a following node plays the final sequence and leaves when the world has ended elsewhere`() {
+    stored = StoredWorldEnd(ending = DoomEnding.SAVED, endsAt = clock.now.plus(Duration.ofSeconds(20)))
+    val end = following()
+
+    end.run()
+    assertEquals(1, broadcasts.filterIsInstance<WorldEndSMSG>().size)
+    verify(exactly = 0) { events.publishEvent(any<WorldEndedEvent>()) }
+
+    endedInDatabase = clock.now
+    end.run()
+
+    verify(exactly = 1) { events.publishEvent(any<WorldEndedEvent>()) }
+    assertEquals(clock.now, world.endedAt)
+  }
+
+  @Test
+  fun `a following node tells its players when the Last Stand was won elsewhere`() {
+    stored = StoredWorldEnd(ending = DoomEnding.LOST, endsAt = clock.now.plus(Duration.ofHours(5)), warnedAtMinutes = 24 * 60)
+    val end = following()
+    end.run()
+    broadcasts.clear()
+
+    stored = null
+    end.run()
+
+    assertEquals(listOf(Announcement.LAST_STAND_WON to emptyList<String>()), announcements())
+  }
+
+  @Test
+  fun `the Avatar's fall on a following node wins the Last Stand`() {
+    stored = StoredWorldEnd(ending = DoomEnding.LOST, endsAt = clock.now.plus(Duration.ofHours(5)))
+    val end = following()
+
+    avatarFall.onKill(mockk(), KillFact(1L, mockk(), emptySet(), 99, true, EventCreature(DoomAvatarFall.EVENT, 0)))
+    end.run()
+
+    verify { director.set(0.85) }
+    verify { windows.delete(any()) }
+  }
+
+  @Test
+  fun `a window a GM opens on a following node is left to the directing node`() {
+    following().open(DoomEnding.LOST, Duration.ofHours(1))
+
+    assertEquals(DoomEnding.LOST, stored!!.ending)
+    verify(exactly = 0) { director.lastStandOpened() }
+    assertEquals(emptyList<Pair<Announcement, List<String>>>(), announcements())
+  }
+
+  @Test
+  fun `the directing node raises the Avatar for a Last Stand it did not open itself`() {
+    val end = worldEnd()
+    end.run()
+
+    stored = StoredWorldEnd(ending = DoomEnding.LOST, endsAt = clock.now.plus(Duration.ofHours(1)))
+    end.run()
+    end.run()
+
+    verify(exactly = 1) { director.lastStandOpened() }
   }
 
   private companion object {

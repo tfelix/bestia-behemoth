@@ -17,7 +17,6 @@ class ScheduledJobRulesTest {
 
   /** Jobs that need more than a lease. Each runs on every node until its slice is built. */
   private val needsItsOwnSlice = mapOf(
-    "doomsday/WorldEnd.kt#run" to "every node must warn its players and restart, but the end is recorded once",
     "questgen/ecs/VengeanceShades.kt#walk" to "the node that owns a field's cell raises its shade, and cells have no owner yet",
   )
 
