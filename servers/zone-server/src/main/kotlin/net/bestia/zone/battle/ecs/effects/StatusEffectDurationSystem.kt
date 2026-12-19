@@ -50,12 +50,13 @@ class StatusEffectDurationSystem(
       }
     }
 
-    // After every system of this tick, because a script may touch any entity and no declared read covers that.
+    // Between two ticks, because a script may touch any entity and no declared read covers that. Not `defer`:
+    // the recalc system of this tick queues "values are clean" behind it, which would wipe a mark a script sets.
     if (due.isNotEmpty()) {
-      world.defer { runTicks(world, due) }
+      world.post { runTicks(this, due) }
     }
     if (expiries.isNotEmpty()) {
-      world.defer { expiries.forEach { statusEffectService.notifyRemoved(world, it.hostId, it.effect, RemovalReason.EXPIRED) } }
+      world.post { expiries.forEach { statusEffectService.notifyRemoved(this, it.hostId, it.effect, RemovalReason.EXPIRED) } }
     }
   }
 
