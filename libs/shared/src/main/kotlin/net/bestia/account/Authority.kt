@@ -68,5 +68,8 @@ enum class Authority {
   FACTIONS,
 
   /** Reading the bug reports players sent, and shadow-banning a sender whose reports are abuse. */
-  BUG_REPORTS
+  BUG_REPORTS,
+
+  /** Moving ground between the zone nodes of a cluster. */
+  CLUSTER
 }
