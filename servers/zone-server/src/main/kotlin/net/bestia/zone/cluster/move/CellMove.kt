@@ -1,5 +1,7 @@
 package net.bestia.zone.cluster.move
 
+import net.bestia.zone.ecs.core.World
+import net.bestia.zone.movement.ecs.Position
 import io.github.oshai.kotlinlogging.KotlinLogging
 import io.micrometer.core.instrument.MeterRegistry
 import net.bestia.zone.cluster.CellOwnerStore
@@ -76,14 +78,53 @@ class CellMove(
       .exceptionally { "Node $owner, which owns the group, did not answer: ${it.message}" }
   }
 
+  /** For the balancer, from any node. The node [fromNodeId] picks the group itself: only it knows what stands where. */
+  fun requestShed(fromNodeId: Int, toNodeId: Int, share: Double): CompletableFuture<String> {
+    if (fromNodeId == self.nodeId) {
+      return CompletableFuture.supplyAsync({ shed(toNodeId, share) }, mover)
+    }
+
+    val order = ByteBuffer.allocate(2 * Int.SIZE_BYTES + Double.SIZE_BYTES).putInt(PICK_A_GROUP).putInt(toNodeId).putDouble(share).array()
+    return link.call(fromNodeId, LinkTopic.CELL_MOVE_ORDER, order)
+      .thenApply { "Node $fromNodeId started to give ground to node $toNodeId." }
+      .exceptionally { "Node $fromNodeId did not answer: ${it.message}" }
+  }
+
+  internal fun shed(toNodeId: Int, share: Double): String {
+    val rows = store.all()
+    val groupOf = rows.associate { it.cell to it.moveGroup }
+    val wholeHere = rows.groupBy { it.moveGroup }.filterValues { cells -> cells.all { it.nodeId == self.nodeId } }.keys
+    val entities = onTick { entitiesByGroup(this, groupOf) }
+    val theirs = rows.filter { it.nodeId == toNodeId }.mapTo(HashSet()) { it.cell }
+    val touching = rows.filter { it.moveGroup in wholeHere && worldCells.neighboursOf(it.cell).any(theirs::contains) }
+      .mapTo(HashSet()) { it.moveGroup }
+
+    val group = GroupChoice.pick(wholeHere.associateWith { entities[it] ?: 0 }, touching::contains, share)
+      ?: return "Node ${self.nodeId} has no group that fits ${(share * 100).toInt()} % of its load."
+
+    return give(group, toNodeId)
+  }
+
+  private fun entitiesByGroup(world: World, groupOf: Map<Int, Int>): Map<Int, Int> {
+    val counts = HashMap<Int, Int>()
+    world.query(Position::class).each { _ ->
+      val group = groupOf[worldCells.of(get<Position>().toVec3L())] ?: return@each
+      counts.merge(group, 1, Int::plus)
+    }
+
+    return counts
+  }
+
   /** Answered at once: a move takes longer than a call may. */
   override fun answer(from: LinkPeer, payload: ByteArray): CompletableFuture<ByteArray> {
     val order = ByteBuffer.wrap(payload)
     val group = order.getInt()
     val toNodeId = order.getInt()
+    val share = if (group == PICK_A_GROUP) order.getDouble() else 0.0
     mover.execute {
       try {
-        LOG.info { "Asked by zone node ${from.nodeId}: ${give(group, toNodeId)}" }
+        val outcome = if (group == PICK_A_GROUP) shed(toNodeId, share) else give(group, toNodeId)
+        LOG.info { "Asked by zone node ${from.nodeId}: $outcome" }
       } catch (e: Exception) {
         LOG.error(e) { "Could not move group $group to zone node $toNodeId" }
       }
@@ -173,7 +214,7 @@ class CellMove(
     }
   }
 
-  private fun <T> onTick(task: net.bestia.zone.ecs.core.World.() -> T): T {
+  private fun <T> onTick(task: World.() -> T): T {
     val done = CompletableFuture<T>()
     world.post {
       try {
@@ -188,6 +229,9 @@ class CellMove(
 
   private companion object {
     val LOG = KotlinLogging.logger { }
+
+    /** In an order, in place of a group: the node picks one itself. */
+    const val PICK_A_GROUP = -1
 
     const val SAVE_SECONDS = 60L
     const val TICK_SECONDS = 30L

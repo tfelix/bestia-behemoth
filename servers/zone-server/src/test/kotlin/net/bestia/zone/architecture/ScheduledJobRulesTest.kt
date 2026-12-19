@@ -33,6 +33,7 @@ class ScheduledJobRulesTest {
     "webclient/PresenceHeartbeat.kt#beat" to "it registers the accounts connected to this node",
     "doomsday/withering/CorruptionLayerSource.kt#announceChanges" to "it marks this node's ground overlay dirty",
     "worldevent/creature/EventCreatureCensus.kt#round" to "it tells other nodes which event creatures this node simulates",
+    "cluster/move/NodeLoads.kt#round" to "it measures this node's own load and tells it to the others",
     "worldevent/MastersElsewhere.kt#round" to "it tells other nodes where this node's masters stand",
     "worldevent/creature/EventOrders.kt#round" to "it sends this node's own orders to the nodes they are for",
     "doomsday/withering/WitheringUpkeep.kt#run" to "it exchanges the corruption and keeps the Withering on this node's ground",

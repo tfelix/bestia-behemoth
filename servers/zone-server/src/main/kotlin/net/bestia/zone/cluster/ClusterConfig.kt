@@ -1,5 +1,6 @@
 package net.bestia.zone.cluster
 
+import net.bestia.zone.cluster.move.BalancerConfig
 import net.bestia.zone.cluster.link.LinkConfig
 import org.springframework.boot.context.properties.ConfigurationProperties
 import java.time.Duration
@@ -35,6 +36,7 @@ data class ClusterConfig(
   val leaseTrusted: Duration = Duration.ofSeconds(12),
   val bootLockWait: Duration = Duration.ofMinutes(10),
   val link: LinkConfig = LinkConfig(),
+  val balancer: BalancerConfig = BalancerConfig(),
 ) {
   init {
     require(leaseTrusted < leaseLength) { "leaseTrusted $leaseTrusted must be shorter than leaseLength $leaseLength" }
