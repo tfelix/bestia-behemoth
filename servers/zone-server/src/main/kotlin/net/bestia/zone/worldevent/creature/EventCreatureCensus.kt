@@ -1,8 +1,5 @@
 package net.bestia.zone.worldevent.creature
 
-import net.bestia.zone.ai.core.state.Blackboard
-import net.bestia.zone.ai.domain.bestia.BestiaDomain
-import net.bestia.zone.ai.ecs.AiAgent
 import net.bestia.zone.cluster.handoff.HandoffWatcher
 import net.bestia.zone.cluster.link.LinkPeer
 import net.bestia.zone.cluster.link.LinkReceiver
@@ -21,7 +18,7 @@ import org.springframework.stereotype.Component
 /**
  * Where the creatures of world events and doom threats are, on any node. The node that directs the world raises
  * them in its own world. One that stands on another node's ground is handed to that node, so the director asks
- * here whether it lives, where it is, and to destroy it.
+ * here whether it lives and where it is. [EventOrders] reaches it there.
  *
  * A creature on a node that is away counts as alive: it is not killed, and an event must not pay for it.
  */
@@ -34,14 +31,12 @@ class EventCreatureCensus(
 
   private class Seen(val event: String, val subjectId: Long, val at: Vec3L)
 
-  private class Asked<T>(val what: T, val untilNanos: Long)
+  private class OnTheWay(val seen: Seen, val untilNanos: Long)
 
   private val elsewhere = HashMap<Int, Map<EntityId, Seen>>()
 
   /** Handed to another node and not yet in that node's news. */
-  private val onTheWay = HashMap<EntityId, Asked<Seen>>()
-  private val doomed = HashMap<EntityId, Asked<Unit>>()
-  private val homes = HashMap<EntityId, Asked<Vec3L>>()
+  private val onTheWay = HashMap<EntityId, OnTheWay>()
 
   override val topic = LinkTopic.EVENT_CREATURES
 
@@ -68,24 +63,10 @@ class EventCreatureCensus(
     return found.toList()
   }
 
-  /** Here at once; on another node when that node hears of it. */
+  /** The node that simulates the creature, when it is not this one. */
   @Synchronized
-  fun destroy(world: World, id: EntityId) {
-    if (isSimulatedHere(world, id)) {
-      world.destroy(id)
-    } else if (link != null) {
-      doomed[id] = Asked(Unit, nanoTime() + ASK_NANOS)
-    }
-  }
-
-  /** Makes [home] the place the creature returns to. */
-  @Synchronized
-  fun headFor(world: World, id: EntityId, home: Vec3L) {
-    if (isSimulatedHere(world, id)) {
-      world.get(id, AiAgent::class)?.memory?.set(BestiaDomain.HOME_POSITION, home, Blackboard.PERMANENT)
-    } else if (link != null) {
-      homes[id] = Asked(home, nanoTime() + ASK_NANOS)
-    }
+  fun nodeOf(id: EntityId): Int? {
+    return elsewhere.entries.firstOrNull { (_, there) -> id in there }?.key
   }
 
   @Synchronized
@@ -93,7 +74,7 @@ class EventCreatureCensus(
     for (id in ids) {
       val tag = world.get(id, EventCreature::class) ?: continue
       val at = world.get(id, Position::class)?.toVec3L() ?: continue
-      onTheWay[id] = Asked(Seen(tag.event, tag.subjectId, at), nanoTime() + ON_THE_WAY_NANOS)
+      onTheWay[id] = OnTheWay(Seen(tag.event, tag.subjectId, at), nanoTime() + ON_THE_WAY_NANOS)
     }
   }
 
@@ -110,30 +91,23 @@ class EventCreatureCensus(
 
   override fun receive(from: LinkPeer, payload: ByteArray) {
     val news = ValueCodec.decode(payload) as CreatureCensusNews
-    view?.post { heard(this, from.nodeId, news) }
+    heard(from.nodeId, news)
   }
 
   @Synchronized
-  internal fun heard(world: World, fromNodeId: Int, news: CreatureCensusNews) {
+  internal fun heard(fromNodeId: Int, news: CreatureCensusNews) {
     val there = HashMap<EntityId, Seen>()
     news.ids.indices.forEach { i ->
       there[news.ids[i]] = Seen(news.events[i], news.subjectIds[i], Vec3L(news.x[i], news.y[i], news.z[i]))
     }
     elsewhere[fromNodeId] = there
     onTheWay.keys.removeAll(there.keys)
-
-    news.doomed.filter { isSimulatedHere(world, it) }.forEach(world::destroy)
-    news.homeIds.indices
-      .filter { isSimulatedHere(world, news.homeIds[it]) }
-      .forEach { headFor(world, news.homeIds[it], Vec3L(news.homeX[it], news.homeY[it], news.homeZ[it])) }
   }
 
   @Synchronized
   internal fun newsOf(world: World): CreatureCensusNews {
     val now = nanoTime()
     onTheWay.values.removeIf { now - it.untilNanos >= 0 }
-    doomed.entries.removeIf { (id, asked) -> now - asked.untilNanos >= 0 || destroyedHere(world, id) }
-    homes.values.removeIf { now - it.untilNanos >= 0 }
 
     val ids = ArrayList<EntityId>()
     val tags = ArrayList<EventCreature>()
@@ -143,7 +117,6 @@ class EventCreatureCensus(
       tags += get<EventCreature>()
       places += get<Position>().toVec3L()
     }
-    val homeIds = homes.keys.toList()
 
     return CreatureCensusNews(
       ids = ids.toLongArray(),
@@ -152,38 +125,20 @@ class EventCreatureCensus(
       x = LongArray(places.size) { places[it].x },
       y = LongArray(places.size) { places[it].y },
       z = LongArray(places.size) { places[it].z },
-      doomed = doomed.keys.toLongArray(),
-      homeIds = homeIds.toLongArray(),
-      homeX = LongArray(homeIds.size) { homes.getValue(homeIds[it]).what.x },
-      homeY = LongArray(homeIds.size) { homes.getValue(homeIds[it]).what.y },
-      homeZ = LongArray(homeIds.size) { homes.getValue(homeIds[it]).what.z },
     )
-  }
-
-  /** A doomed creature that came back onto this node's ground. */
-  private fun destroyedHere(world: World, id: EntityId): Boolean {
-    if (!isSimulatedHere(world, id)) return false
-    world.destroy(id)
-
-    return true
-  }
-
-  /** A ghost is a copy: what is done to it is overwritten by its node. */
-  private fun isSimulatedHere(world: World, id: EntityId): Boolean {
-    return world.isAlive(id) && !world.isGhost(id)
   }
 
   private fun seenAway(id: EntityId): Seen? {
     val now = nanoTime()
 
-    return onTheWay[id]?.takeIf { now - it.untilNanos < 0 }?.what ?: elsewhere.values.firstNotNullOfOrNull { it[id] }
+    return onTheWay[id]?.takeIf { now - it.untilNanos < 0 }?.seen ?: elsewhere.values.firstNotNullOfOrNull { it[id] }
   }
 
   private fun away(): Map<EntityId, Seen> {
     val now = nanoTime()
     val all = HashMap<EntityId, Seen>()
     elsewhere.values.forEach(all::putAll)
-    onTheWay.forEach { (id, asked) -> if (now - asked.untilNanos < 0) all[id] = asked.what }
+    onTheWay.forEach { (id, asked) -> if (now - asked.untilNanos < 0) all[id] = asked.seen }
 
     return all
   }
@@ -193,8 +148,5 @@ class EventCreatureCensus(
 
     /** Longer than a handoff with all its tries takes. */
     const val ON_THE_WAY_NANOS = 30_000_000_000L
-
-    /** How long a wish for a creature of another node is told again: it may be on its way between two nodes. */
-    const val ASK_NANOS = 120_000_000_000L
   }
 }
