@@ -1,5 +1,7 @@
 package net.bestia.zone.auction
 
+import net.bestia.zone.cluster.news.NodeNews
+import net.bestia.zone.cluster.news.NewsListener
 import net.bestia.zone.account.persistence.MasterRepository
 import net.bestia.zone.account.persistence.findByIdOrThrow
 import net.bestia.zone.auction.persistence.PlayerAuctionHouse
@@ -19,7 +21,25 @@ class PlayerHouses(
   private val masters: MasterRepository,
   private val jobs: AsyncJobExecutor,
   private val links: TradeLinks,
-) {
+  /** Null on a node that is alone. */
+  private val news: NodeNews? = null,
+) : NewsListener<PlayerHouses.News> {
+
+  sealed class News {
+    data class Remembered(val house: House) : News()
+
+    data class Forgotten(val structureId: Long) : News()
+  }
+
+  override val hears = News::class
+
+  override fun heard(news: News) {
+    when (news) {
+      is News.Remembered -> byStructure[news.house.structureId] = news.house
+      is News.Forgotten -> byStructure.remove(news.structureId)
+    }
+  }
+
 
   data class House(
     val structureId: Long,
@@ -62,16 +82,18 @@ class PlayerHouses(
 
   /** Called inside the transaction that wrote the row, so memory follows the database. */
   fun remember(row: PlayerAuctionHouse) {
-    byStructure[row.structureId] = houseOf(row)
+    val house = houseOf(row)
+    byStructure[row.structureId] = house
+    news?.tell(News.Remembered(house))
   }
 
   fun forget(structureId: Long) {
-    byStructure.remove(structureId)
+    if (byStructure.remove(structureId) != null) news?.tell(News.Forgotten(structureId))
   }
 
   /** Boot only. */
   fun loadAll() {
-    repository.findAll().forEach(::remember)
+    repository.findAll().forEach { byStructure[it.structureId] = houseOf(it) }
   }
 
   private fun houseOf(row: PlayerAuctionHouse): House {

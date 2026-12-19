@@ -1,5 +1,7 @@
 package net.bestia.zone.honor
 
+import net.bestia.zone.cluster.news.NodeNews
+import net.bestia.zone.cluster.news.NewsListener
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.ecs.core.EntityIdGenerator
 import net.bestia.zone.ecs.core.SnowflakeEntityIdGenerator
@@ -22,7 +24,18 @@ class LocalHonorRegistry(
   private val asyncJobExecutor: AsyncJobExecutor,
   private val worldService: WorldService,
   private val ids: EntityIdGenerator = SnowflakeEntityIdGenerator(),
-) {
+  /** Null on a node that is alone. */
+  private val news: NodeNews? = null,
+) : NewsListener<LocalHonorRegistry.News> {
+
+  sealed class News {
+    data class Stored(val row: LocalHonor) : News()
+
+    data class Forgotten(val masterId: Long) : News()
+  }
+
+  override val hears = News::class
+
 
   private data class Key(val masterId: Long, val scope: Scope, val holder: Long)
 
@@ -69,6 +82,14 @@ class LocalHonorRegistry(
 
     // Keyed on the master like every save, so a save queued before cannot bring a row back.
     asyncJobExecutor.submit(masterId) { repository.deleteAllByMasterId(masterId) }
+    news?.tell(News.Forgotten(masterId))
+  }
+
+  override fun heard(news: News) {
+    when (news) {
+      is News.Stored -> rows[Key(news.row.masterId, news.row.scope, news.row.holder)] = news.row
+      is News.Forgotten -> rows.keys.removeIf { it.masterId == news.masterId }
+    }
   }
 
   /** The witness has told their town everything they saw. */
@@ -80,6 +101,7 @@ class LocalHonorRegistry(
   private fun save(row: LocalHonor) {
     val detached = row.copy()
     asyncJobExecutor.submit(row.masterId) { repository.save(detached) }
+    news?.tell(News.Stored(detached))
   }
 
   /** Boot-time only. Discards rows of a different world, as `RumourRegistry.loadAll` does. */

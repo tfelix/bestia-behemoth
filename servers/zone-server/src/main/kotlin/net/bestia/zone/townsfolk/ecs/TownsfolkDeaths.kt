@@ -1,5 +1,7 @@
 package net.bestia.zone.townsfolk.ecs
 
+import net.bestia.zone.cluster.news.NodeNews
+import net.bestia.zone.cluster.news.NewsListener
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.persistence.AsyncJobExecutor
 import net.bestia.zone.townsfolk.persistence.TownsfolkDeath
@@ -20,7 +22,19 @@ class TownsfolkDeaths(
   private val asyncJobExecutor: AsyncJobExecutor,
   private val worldService: WorldService,
   private val clock: BestiaClock,
-) {
+  /** Null on a node that is alone. */
+  private val news: NodeNews? = null,
+) : NewsListener<TownsfolkDeaths.Died> {
+
+  data class Died(val identity: Long, val replacedOnDay: Double)
+
+  override val hears = Died::class
+
+  /** The end of a death is not told: every node forgets it by its own clock. */
+  override fun heard(news: Died) {
+    replacedOnDay[news.identity] = news.replacedOnDay
+  }
+
 
   private val replacedOnDay = HashMap<Long, Double>()
 
@@ -39,6 +53,7 @@ class TownsfolkDeaths(
     replacedOnDay[identity] = death.replacedOnDay
 
     asyncJobExecutor.submit(identity) { repository.save(death) }
+    news?.tell(Died(identity, death.replacedOnDay))
   }
 
   /** Whether [identity] is still dead. Forgets the death once their replacement is due. */

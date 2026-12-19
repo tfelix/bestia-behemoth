@@ -1,5 +1,7 @@
 package net.bestia.zone.travel.knowledge
 
+import net.bestia.zone.cluster.news.NodeNews
+import net.bestia.zone.cluster.news.NewsListener
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.persistence.AsyncJobExecutor
 import net.bestia.zone.travel.persistence.RouteBlockage
@@ -20,11 +22,27 @@ class RouteKnowledgeStore(
   private val repository: RouteBlockageRepository,
   private val asyncJobExecutor: AsyncJobExecutor,
   private val worldService: WorldService,
-) {
+  /** Null on a node that is alone. */
+  private val news: NodeNews? = null,
+) : NewsListener<RouteKnowledgeStore.Learned> {
+
+  /** [lapsesAt] is null when the master saw the road open again. */
+  data class Learned(val masterId: Long, val edge: Int, val lapsesAt: Instant?)
+
+  override val hears = Learned::class
+
+  override fun heard(news: Learned) {
+    val knower = Knower.Player(news.masterId)
+    if (news.lapsesAt != null) knowledge.restore(knower, news.edge, news.lapsesAt) else knowledge.restoreUsable(knower, news.edge)
+  }
+
 
   init {
     knowledge.onLearned { knower, edge, lapsesAt ->
-      if (knower is Knower.Player) write(knower.masterId, edge, lapsesAt)
+      if (knower is Knower.Player) {
+        write(knower.masterId, edge, lapsesAt)
+        news?.tell(Learned(knower.masterId, edge, lapsesAt))
+      }
     }
   }
 
