@@ -1,5 +1,6 @@
 package net.bestia.zone.stronghold
 
+import net.bestia.zone.cluster.field.OwnGround
 import io.mockk.every
 import io.mockk.mockk
 import net.bestia.worldgen.resource.ResourceType
@@ -21,7 +22,8 @@ class TreasuryTest {
   private var stronghold = Stronghold(seed.rank, GUILD, State.STANDING, null, plantedAt, plantedAt)
     .withProgress(StrongholdTrack.ECONOMY, TrackProgress(5, 0))
 
-  private fun treasury(now: Instant) = Treasury(
+  private fun treasury(now: Instant, ownGround: OwnGround? = null) = Treasury(
+    ownGround = ownGround,
     strongholds = mockk {
       every { all() } answers { listOf(stronghold) }
       every { put(any()) } answers { stronghold = firstArg() }
@@ -47,6 +49,15 @@ class TreasuryTest {
     assertEquals(plantedAt.plus(Duration.ofHours(24)), drop.madeAt)
     assertEquals(60_000, drop.coins)
     assertEquals(mapOf(IRON_ORE to 10, TIN_ORE to 10, DRAKE_HIDE to 2), drop.goods)
+  }
+
+  @Test
+  fun `a node that does not simulate the seed makes no drop`() {
+    val elsewhere = mockk<OwnGround> { every { has(any<Double>(), any<Double>()) } returns false }
+
+    treasury(plantedAt.plus(Duration.ofHours(25)), elsewhere).makeDue()
+
+    assertEquals(0, stronghold.dropsMade)
   }
 
   @Test
