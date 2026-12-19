@@ -33,7 +33,8 @@ class WorldService(
   private val settings: WorldGenConfig,
   private val streamSettings: ChunkStreamConfig,
   private val events: ApplicationEventPublisher,
-  private val builder: WorldBuilder = WorldBuilder.STANDARD
+  private val builder: WorldBuilder = WorldBuilder.STANDARD,
+  private val endedWorldGate: EndedWorldGate = EndedWorldGate.OPEN,
 ) {
 
   private class Loaded(
@@ -86,6 +87,7 @@ class WorldService(
 
     if (record.endedAt != null) {
       // Whatever the mismatch policy says: the world is over, and the server exists to run the next one.
+      endedWorldGate.awaitNoNodeRunsTheEndedWorld()
       LOG.warn { "World '${record.name}' ended at ${record.endedAt}. A new world is born." }
       record = provisioning.recreate(freshSeed = true)
       recreatedBy = WorldRecreatedEvent.Cause.WORLD_ENDED
