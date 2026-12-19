@@ -1,5 +1,7 @@
 package net.bestia.zone.auction
 
+import net.bestia.zone.cluster.news.NodeNews
+import net.bestia.zone.cluster.news.NewsListener
 import net.bestia.zone.auction.persistence.TradeLink
 import net.bestia.zone.auction.persistence.TradeLinkRepository
 import net.bestia.zone.persistence.AsyncJobExecutor
@@ -11,7 +13,25 @@ import java.util.concurrent.ConcurrentHashMap
 class TradeLinks(
   private val repository: TradeLinkRepository,
   private val jobs: AsyncJobExecutor,
-) {
+  /** Null on a node that is alone. */
+  private val news: NodeNews? = null,
+) : NewsListener<TradeLinks.News> {
+
+  sealed class News {
+    data class Linked(val one: Partner, val other: Partner) : News()
+
+    data class Unlinked(val masterId: Long, val otherMasterId: Long) : News()
+  }
+
+  override val hears = News::class
+
+  override fun heard(news: News) {
+    when (news) {
+      is News.Linked -> add(news.one, news.other)
+      is News.Unlinked -> cut(news.masterId, news.otherMasterId)
+    }
+  }
+
 
   data class Partner(val masterId: Long, val name: String)
 
@@ -29,14 +49,20 @@ class TradeLinks(
     add(one, other)
     val (first, second) = ordered(one, other)
     jobs.submit(KEY) { repository.save(TradeLink(first.masterId, first.name, second.masterId, second.name)) }
+    news?.tell(News.Linked(one, other))
   }
 
   fun unlink(masterId: Long, otherMasterId: Long) {
-    partners.computeIfPresent(masterId) { _, set -> set.filterNot { it.masterId == otherMasterId }.toSet() }
-    partners.computeIfPresent(otherMasterId) { _, set -> set.filterNot { it.masterId == masterId }.toSet() }
+    cut(masterId, otherMasterId)
     val first = minOf(masterId, otherMasterId)
     val second = maxOf(masterId, otherMasterId)
     jobs.submit(KEY) { repository.findByFirstMasterIdAndSecondMasterId(first, second)?.let(repository::delete) }
+    news?.tell(News.Unlinked(masterId, otherMasterId))
+  }
+
+  private fun cut(masterId: Long, otherMasterId: Long) {
+    partners.computeIfPresent(masterId) { _, set -> set.filterNot { it.masterId == otherMasterId }.toSet() }
+    partners.computeIfPresent(otherMasterId) { _, set -> set.filterNot { it.masterId == masterId }.toSet() }
   }
 
   /** Boot only. */

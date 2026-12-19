@@ -1,5 +1,7 @@
 package net.bestia.zone.townworks
 
+import net.bestia.zone.cluster.news.NodeNews
+import net.bestia.zone.cluster.news.NewsListener
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.townworks.persistence.TownWorkDonorRecord
 import net.bestia.zone.townworks.persistence.TownWorkDonorRecordRepository
@@ -26,7 +28,22 @@ class TownWorks(
   private val worldService: WorldService,
   private val asyncJobExecutor: AsyncJobExecutor,
   private val fates: SettlementFates,
-) {
+  /** Null on a node that is alone. */
+  private val news: NodeNews? = null,
+) : NewsListener<TownWorks.Given> {
+
+  /** One donation, with what the work stands at after it. A town's fall is not told: every node sees that itself. */
+  data class Given(val settlement: Int, val work: TownWork, val donated: Long, val built: Boolean, val donor: Donor)
+
+  override val hears = Given::class
+
+  override fun heard(news: Given) {
+    val entry = progress.getOrPut(Key(news.settlement, news.work)) { Progress() }
+    entry.donated = news.donated
+    entry.built = news.built
+    entry.donors[news.donor.masterId] = news.donor
+  }
+
 
   /** What one master gave to one work, all donations together. */
   data class Donor(val masterId: Long, val name: String, val coins: Long, val firstGivenAt: Instant)
@@ -82,7 +99,7 @@ class TownWorks(
       LOG.info { "Town $settlement finished its $work with ${entry.donors.size} donor(s)" }
     }
     save(key, entry, donor)
-
+    news?.tell(Given(settlement, work, entry.donated, entry.built, donor))
     return finishes
   }
 
