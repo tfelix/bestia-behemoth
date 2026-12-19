@@ -14,7 +14,8 @@ import net.bestia.zone.util.EntityId
 
 /**
  * Who a guild skill reaches: the masters and bestias of a guild's members that are in the world. Walks the
- * players' entities rather than the spatial index - a few hundred of them, against a box per member.
+ * players' entities rather than the spatial index - a few hundred of them, against a box per member. A member of
+ * another node counts while it is a ghost here; what a skill does to it must go through a path that owes it to its node.
  */
 object GuildMates {
 
@@ -27,7 +28,7 @@ object GuildMates {
     val masters = mastersOf(world, guildId)
     val near = mutableListOf<EntityId>()
 
-    world.query(Account::class, Position::class).each { id ->
+    world.queryWithGhosts(Account::class, Position::class).each { id ->
       val masterId = world.get(id, Master::class)?.masterId ?: world.get(id, OwnedBestia::class)?.masterId
       if (masterId in masters && isWithin(centre, get<Position>(), radiusMetres)) {
         near.add(id)
@@ -62,6 +63,8 @@ object GuildMates {
     world.query(GuildMembership::class, Master::class).each { _ ->
       if (get<GuildMembership>().guildId == guildId) {
         masters.add(get<Master>().masterId)
+        // The roster names the members whose masters are on another node.
+        get<GuildMembership>().members.mapTo(masters) { it.masterId }
       }
     }
 

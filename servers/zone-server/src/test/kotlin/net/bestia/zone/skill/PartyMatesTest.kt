@@ -1,5 +1,6 @@
 package net.bestia.zone.skill
 
+import net.bestia.zone.ecs.core.Ghost
 import net.bestia.zone.ecs.core.testWorld
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.identity.ecs.Account
@@ -37,6 +38,20 @@ class PartyMatesTest {
     master(3L, at = Vec3L(5, 0, 0))
 
     assertEquals(setOf(caster, own), PartyMates.near(world, caster, Vec3L(0, 0, 0)).toSet())
+  }
+
+  @Test
+  fun `a member of another node is reached while it is a ghost here`() {
+    val party = setOf(PartyMembership.Member(1L, 1L), PartyMembership.Member(2L, 2L))
+    val caster = master(1L, at = Vec3L(0, 0, 0), party = party)
+    val ghost = world.createEntity { id ->
+      add(id, Ghost(ownerNodeId = 32))
+      add(id, Account(2L))
+      add(id, Master(2L))
+      add(id, Position.fromVec3(Vec3L(10, 0, 0)))
+    }
+
+    assertEquals(setOf(caster, ghost), PartyMates.near(world, caster, Vec3L(0, 0, 0)).toSet())
   }
 
   private fun master(masterId: Long, at: Vec3L, party: Set<PartyMembership.Member>? = null): EntityId {
