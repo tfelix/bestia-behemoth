@@ -1,12 +1,14 @@
 package net.bestia.zone.townsfolk.rumour
 
+import net.bestia.zone.cluster.news.NodeNews
+import net.bestia.zone.cluster.news.NewsListener
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.persistence.AsyncJobExecutor
 import net.bestia.zone.world.WorldService
 import org.springframework.stereotype.Service
-import java.util.concurrent.atomic.AtomicLong
 import net.bestia.zone.townsfolk.persistence.Rumour
 import net.bestia.zone.townsfolk.persistence.RumourRepository
+import java.util.concurrent.atomic.AtomicLong
 
 /**
  * What each town has heard lately, and the only place that answer is kept.
@@ -27,11 +29,23 @@ class RumourRegistry(
   private val repository: RumourRepository,
   private val asyncJobExecutor: AsyncJobExecutor,
   private val worldService: WorldService,
-) {
+  /** Null on a node that is alone. */
+  private val news: NodeNews? = null,
+) : NewsListener<RumourRegistry.News> {
+
+  sealed class News {
+    data class Added(val rumour: Rumour) : News()
+
+    data class Forgotten(val settlement: Int, val ids: List<Long>) : News()
+  }
+
+  override val hears = News::class
+
+  private val nextId = AtomicLong(1)
+
 
   private val bySettlement = HashMap<Int, MutableList<Rumour>>()
 
-  private val nextId = AtomicLong(1)
 
   val size: Int
     get() {
@@ -77,6 +91,7 @@ class RumourRegistry(
     bySettlement.getOrPut(settlement) { ArrayList() }.add(0, rumour)
 
     asyncJobExecutor.submit(settlement) { repository.save(rumour) }
+    news?.tell(News.Added(rumour))
 
     return rumour
   }
@@ -87,15 +102,33 @@ class RumourRegistry(
       return
     }
 
-    val remaining = bySettlement[settlement] ?: return
-    remaining.removeAll(expired.toSet())
+    val ids = expired.map { it.id }
+    if (!drop(settlement, ids)) return
 
+    asyncJobExecutor.submit(settlement) { repository.deleteAllById(ids) }
+    news?.tell(News.Forgotten(settlement, ids))
+  }
+
+  override fun heard(news: News) {
+    when (news) {
+      is News.Added -> {
+        bySettlement.getOrPut(news.rumour.settlement) { ArrayList() }.add(0, news.rumour)
+        // An id is a small topic number, so it is counted, not minted per node: count on from what others used.
+        nextId.updateAndGet { maxOf(it, news.rumour.id + 1) }
+      }
+      is News.Forgotten -> drop(news.settlement, news.ids)
+    }
+  }
+
+  /** @return false when the town has no news at all */
+  private fun drop(settlement: Int, ids: List<Long>): Boolean {
+    val remaining = bySettlement[settlement] ?: return false
+    remaining.removeIf { it.id in ids }
     if (remaining.isEmpty()) {
       bySettlement.remove(settlement)
     }
 
-    val ids = expired.map { it.id }
-    asyncJobExecutor.submit(settlement) { repository.deleteAllById(ids) }
+    return true
   }
 
   /**
@@ -114,8 +147,8 @@ class RumourRegistry(
 
     valid.forEach { bySettlement.getOrPut(it.settlement) { ArrayList() }.add(it) }
     bySettlement.values.forEach { it.sortByDescending { row -> row.postedOnDay } }
-
     nextId.set((valid.maxOfOrNull { it.id } ?: 0L) + 1)
+
 
     if (orphaned.isNotEmpty()) {
       repository.deleteAll(orphaned)
