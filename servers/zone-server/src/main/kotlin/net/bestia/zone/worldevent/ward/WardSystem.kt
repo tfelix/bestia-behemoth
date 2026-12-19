@@ -1,5 +1,6 @@
 package net.bestia.zone.worldevent.ward
 
+import net.bestia.zone.cluster.field.OwnGround
 import net.bestia.zone.ecs.core.ComponentClassSet
 import net.bestia.zone.ecs.core.Phase
 import net.bestia.zone.ecs.core.Schedule
@@ -27,6 +28,7 @@ class WardSystem(
   private val config: WardConfig,
   private val clock: BestiaClock,
   private val worldService: WorldService,
+  private val ownGround: OwnGround? = null,
 ) : System {
 
   private val riftField = RiftField(field, manaGround)
@@ -40,7 +42,9 @@ class WardSystem(
   override val writes: ComponentClassSet = emptySet()
 
   override fun update(world: World, deltaTime: Float) {
-    val all = wards.all()
+    // A ward draws once: on the node that owns its ground.
+    val voxel = worldService.config.voxelSize
+    val all = wards.all().filter { ownGround?.has(it.x * voxel, it.y * voxel) != false }
     if (all.isEmpty()) return
 
     val now = clock.now().absoluteSecond

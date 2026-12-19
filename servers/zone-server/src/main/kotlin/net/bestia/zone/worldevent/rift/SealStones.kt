@@ -1,5 +1,7 @@
 package net.bestia.zone.worldevent.rift
 
+import net.bestia.zone.cluster.news.NewsListener
+import net.bestia.zone.cluster.news.NodeNews
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.worldgen.core.ChunkPos
 import net.bestia.zone.entity.StaticEntityKind
@@ -24,7 +26,19 @@ class SealStones(
   private val propKinds: PropKindRegistry,
   private val worldService: WorldService,
   private val asyncJobExecutor: AsyncJobExecutor,
-) : WorldObjectSource {
+  private val news: NodeNews? = null,
+) : WorldObjectSource, NewsListener<SealStones.News> {
+
+  /** A stone raised, or with [isGone] the stone at the same place taken away. */
+  class News(val stone: StoredSealStone, val isGone: Boolean)
+
+  override val hears = News::class
+
+  override fun heard(news: News) {
+    stones.removeIf { it.x == news.stone.x && it.y == news.stone.y && it.z == news.stone.z }
+    if (!news.isGone) stones += news.stone
+  }
+
 
   private val stones = ArrayList<StoredSealStone>()
 
@@ -44,6 +58,7 @@ class SealStones(
     )
     stones += stone
     asyncJobExecutor.submit(JOB_KEY) { repository.save(stone) }
+    news?.tell(News(copyOf(stone), isGone = false))
     return siteOf(stone)
   }
 
@@ -52,7 +67,9 @@ class SealStones(
   /** Takes the stone away and deletes it off the tick. Its standing prop is the caller's to remove. */
   fun remove(stone: StoredSealStone) {
     stones -= stone
-    asyncJobExecutor.submit(JOB_KEY) { repository.delete(stone) }
+    // A stone another node raised has no row id here.
+    asyncJobExecutor.submit(JOB_KEY) { repository.deleteAt(stone.x, stone.y, stone.z) }
+    news?.tell(News(copyOf(stone), isGone = true))
   }
 
   /** Boot only. Deletes the stones of another world. */
@@ -63,6 +80,12 @@ class SealStones(
     if (stale.isNotEmpty()) repository.deleteAll(stale)
     stones += current
     LOG.info { "Loaded ${stones.size} seal stone(s)" }
+  }
+
+  private fun copyOf(stone: StoredSealStone): StoredSealStone {
+    return StoredSealStone(
+      stone.x, stone.y, stone.z, stone.motes, stone.sealedAtSecond, stone.worldShapeVersion, stone.pipelineVersion,
+    )
   }
 
   private fun siteOf(stone: StoredSealStone) = WorldObjectSite(
