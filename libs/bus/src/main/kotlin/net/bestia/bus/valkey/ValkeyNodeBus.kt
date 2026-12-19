@@ -1,5 +1,6 @@
 package net.bestia.bus.valkey
 
+import net.bestia.bus.NodeChoice
 import io.github.oshai.kotlinlogging.KotlinLogging
 import io.lettuce.core.RedisClient
 import io.lettuce.core.codec.ByteArrayCodec
@@ -27,13 +28,15 @@ import java.util.concurrent.atomic.LongAdder
  * correlation id, and one that arrives after its caller gave up finds nothing waiting and is dropped.
  *
  * @param defaultNode where a request goes for an account the [directory] has no entry for, i.e. one that is not
- *   in the world. One node holds everything today; with several, this becomes the realm's home node.
+ *   in the world, while there is no [choice]
+ * @param choice picks a node that is up instead, and a second one when the first does not listen
  */
 class ValkeyNodeBus(
   client: RedisClient,
   private val directory: Directory,
   private val defaultNode: String,
   instanceId: String,
+  private val choice: NodeChoice? = null,
 ) : NodeBus, AutoCloseable {
 
   private val codec: RedisCodec<String, ByteArray> = RedisCodec.of(StringCodec.UTF8, ByteArrayCodec.INSTANCE)
@@ -84,7 +87,7 @@ class ValkeyNodeBus(
     idempotencyKey: String?,
     timeout: Duration,
   ): CompletableFuture<BusReply> {
-    val node = directory.nodeOf(accountId) ?: defaultNode
+    val node = directory.nodeOf(accountId) ?: choice?.nodeFor(accountId) ?: defaultNode
     val request = BusRequest(
       correlationId = UUID.randomUUID().toString(),
       replyTo = replyChannel,
@@ -105,7 +108,13 @@ class ValkeyNodeBus(
     }
     reply.orTimeout(timeout.toMillis(), TimeUnit.MILLISECONDS)
 
-    publisher.async().publish(BusKeys.requests(node), BusFrame.encode(request)).whenComplete { receivers, error ->
+    publish(node, BusFrame.encode(request), reply, mayTryAnother = true)
+
+    return reply
+  }
+
+  private fun publish(node: String, frame: ByteArray, reply: CompletableFuture<BusReply>, mayTryAnother: Boolean) {
+    publisher.async().publish(BusKeys.requests(node), frame).whenComplete { receivers, error ->
       when {
         error != null -> {
           publishErrors.increment()
@@ -113,13 +122,17 @@ class ValkeyNodeBus(
         }
 
         receivers == 0L -> {
-          unavailable.increment()
-          reply.completeExceptionally(ZoneUnavailableException(node))
+          // Nobody heard it, so asking another node cannot make a write happen twice.
+          val other = if (mayTryAnother) choice?.another(node) else null
+          if (other != null) {
+            publish(other, frame, reply, mayTryAnother = false)
+          } else {
+            unavailable.increment()
+            reply.completeExceptionally(ZoneUnavailableException(node))
+          }
         }
       }
     }
-
-    return reply
   }
 
   private fun onReply(message: ByteArray) {

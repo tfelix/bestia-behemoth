@@ -1,5 +1,8 @@
 package net.bestia.api.bus
 
+import net.bestia.bus.valkey.ValkeyNodeBoard
+import net.bestia.bus.NodeChoice
+import net.bestia.bus.NodeBoard
 import io.lettuce.core.RedisClient
 import io.lettuce.core.RedisURI
 import io.micrometer.core.instrument.binder.MeterBinder
@@ -37,6 +40,11 @@ class BusClientConfiguration(private val properties: BusClientProperties) {
   }
 
   @Bean(destroyMethod = "close")
+  fun nodeBoard(busClient: RedisClient): ValkeyNodeBoard {
+    return ValkeyNodeBoard(busClient)
+  }
+
+  @Bean(destroyMethod = "close")
   fun appPresence(busClient: RedisClient): AppPresence {
     return ValkeyAppPresence(busClient)
   }
@@ -47,8 +55,10 @@ class BusClientConfiguration(private val properties: BusClientProperties) {
   }
 
   @Bean(destroyMethod = "close")
-  fun nodeBus(busClient: RedisClient, busDirectory: Directory): ValkeyNodeBus {
-    return ValkeyNodeBus(busClient, busDirectory, properties.defaultNode, properties.instanceId)
+  fun nodeBus(busClient: RedisClient, busDirectory: Directory, nodeBoard: NodeBoard): ValkeyNodeBus {
+    val choice = NodeChoice(nodeBoard, properties.defaultNode)
+
+    return ValkeyNodeBus(busClient, busDirectory, properties.defaultNode, properties.instanceId, choice)
   }
 
   @Bean(destroyMethod = "close")
