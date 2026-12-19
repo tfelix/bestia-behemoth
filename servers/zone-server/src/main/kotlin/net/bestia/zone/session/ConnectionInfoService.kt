@@ -25,6 +25,7 @@ import java.util.concurrent.ConcurrentHashMap
 @Service
 class ConnectionInfoService(
   private val events: ApplicationEventPublisher = ApplicationEventPublisher { },
+  private val elsewhere: PlayersElsewhere = PlayersElsewhere.NONE,
 ) {
 
   private sealed class Session {
@@ -156,6 +157,14 @@ class ConnectionInfoService(
    */
   fun isPlaying(accountId: AccountId, masterId: Long): Boolean {
     return activeMasterIdOf(accountId) == masterId
+  }
+
+  /**
+   * As [isPlaying], on any node. For "is this player there to hear it or to be asked": the entity itself is in
+   * this node's world only when [isPlaying] says so.
+   */
+  fun isPlayingAnywhere(accountId: AccountId, masterId: Long): Boolean {
+    return isPlaying(accountId, masterId) || elsewhere.masterOf(accountId) == masterId
   }
 
   fun hasActiveSession(accountId: AccountId): Boolean {
