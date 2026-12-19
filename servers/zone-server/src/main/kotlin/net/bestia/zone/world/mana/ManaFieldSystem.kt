@@ -21,6 +21,7 @@ class ManaFieldSystem(
   private val tierListeners: List<ManaTierListener>,
   config: ManaFieldConfig,
   clock: BestiaClock,
+  private val share: ManaFieldShare = ManaFieldShare.ALONE,
 ) : System {
 
   private val rule = ManaFieldRule(config, realSecondsPerBestiaDay = SECONDS_PER_DAY / clock.speedFactor)
@@ -36,12 +37,17 @@ class ManaFieldSystem(
   override val writes: ComponentClassSet = emptySet()
 
   override fun update(world: World, deltaTime: Float) {
-    val changes = synchronized(field) {
-      wounds.pour(deltaTime.toDouble())
-      rule.step(field, ground, deltaTime.toDouble())
+    val keepsField = share.keepsField()
+    val settled = synchronized(field) {
+      if (keepsField) {
+        wounds.pour(deltaTime.toDouble())
+        rule.step(field, ground, deltaTime.toDouble())
+      }
       tiers.update(tierRule, deltaTime.toDouble())
     }
+    share.exchange()
 
+    val changes = settled.filter { share.actsAt(it.cell.centreX, it.cell.centreY) }
     // Deferred: listeners tell the towns and raise scars, which systems running beside this one also touch.
     if (changes.isNotEmpty()) world.defer { tierListeners.forEach { it.onTiersChanged(world, changes) } }
   }
