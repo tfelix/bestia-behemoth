@@ -57,7 +57,7 @@ class PartyMemberBeaconSystem(
       if (!sessions.isPlaying(owner, masterId)) return@each
 
       audiences[masterId] = get<PartyMembership>().members
-        .filter { it.accountId != owner && sessions.isPlaying(it.accountId, it.masterId) }
+        .filter { it.accountId != owner && sessions.isPlayingAnywhere(it.accountId, it.masterId) }
         .mapTo(HashSet()) { it.accountId }
     }
 

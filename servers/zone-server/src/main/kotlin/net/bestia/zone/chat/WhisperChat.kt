@@ -51,7 +51,7 @@ class WhisperChat(
   }
 
   private fun isPlayed(master: Master): Boolean {
-    return sessions.isPlaying(master.account.id, master.id)
+    return sessions.isPlayingAnywhere(master.account.id, master.id)
   }
 
   private companion object {

@@ -40,8 +40,8 @@ class WhisperChatTest {
   @BeforeEach
   fun bothInTheGame() {
     every { masters.findByName("Bren") } returns target
-    every { sessions.isPlaying(WRITER, WRITER_MASTER) } returns true
-    every { sessions.isPlaying(TARGET, TARGET_MASTER) } returns true
+    every { sessions.isPlayingAnywhere(WRITER, WRITER_MASTER) } returns true
+    every { sessions.isPlayingAnywhere(TARGET, TARGET_MASTER) } returns true
     every { apps.isOpen(any()) } returns false
   }
 
@@ -78,7 +78,7 @@ class WhisperChatTest {
 
   @Test
   fun `a player with the app open is reached outside the game`() {
-    every { sessions.isPlaying(TARGET, TARGET_MASTER) } returns false
+    every { sessions.isPlayingAnywhere(TARGET, TARGET_MASTER) } returns false
     every { apps.isOpen(TARGET) } returns true
 
     assertTrue(whisperChat.deliver(writer, "Bren", "psst"))
@@ -90,7 +90,7 @@ class WhisperChatTest {
   /** Written in the app while not playing: there is no game window to show the copy in. */
   @Test
   fun `a writer outside the game gets the copy in the app only`() {
-    every { sessions.isPlaying(WRITER, WRITER_MASTER) } returns false
+    every { sessions.isPlayingAnywhere(WRITER, WRITER_MASTER) } returns false
 
     whisperChat.deliver(writer, "Bren", "psst")
 
@@ -110,7 +110,7 @@ class WhisperChatTest {
   /** An account that plays another of its masters, with no app open, must not read what was meant for this one. */
   @Test
   fun `a whisper to a player neither in the game nor in an app goes nowhere`() {
-    every { sessions.isPlaying(TARGET, TARGET_MASTER) } returns false
+    every { sessions.isPlayingAnywhere(TARGET, TARGET_MASTER) } returns false
 
     assertFalse(whisperChat.deliver(writer, "Bren", "psst"))
 
