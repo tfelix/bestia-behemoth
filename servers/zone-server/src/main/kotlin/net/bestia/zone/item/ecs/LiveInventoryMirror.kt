@@ -1,6 +1,5 @@
 package net.bestia.zone.item.ecs
 
-import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.item.container.ReservedItem
 import net.bestia.zone.item.persistence.ItemContainer
@@ -44,39 +43,26 @@ fun ItemContainer.toLiveInventory(itemStats: ItemStatCatalog, now: Instant = Ins
 @Component
 class LiveInventoryMirror(
   private val world: WorldView,
+  private val distant: DistantBags? = null,
 ) {
 
   /** An entity without a live inventory is offline or despawning; it gets [items] with its next login. */
   fun grant(entityId: EntityId, items: List<ReservedItem>) {
-    world.modify(entityId) { id ->
-      val inventory = get(id, Inventory::class)
+    val patch = InventoryPatch(entityId, granted = items)
+    if (distant?.carry(patch) == true) return
 
-      if (inventory == null) {
-        LOG.debug { "Entity $entityId has no live inventory to receive ${items.size} item(s)" }
-        return@modify
-      }
-
-      items.forEach { inventory.addItem(it.toLiveItem()) }
-    }
+    world.modify(entityId) { patch.applyTo(this) }
   }
 
-  /** @return false when the live inventory does not hold what the database just gave up */
+  /**
+   * A bag on another node is not asked: the database gave the item up, and that is the truth.
+   *
+   * @return false when the live inventory of this node does not hold what the database just gave up
+   */
   fun take(entityId: EntityId, item: ReservedItem): Boolean {
-    return world.modify(entityId) { id ->
-      val inventory = get(id, Inventory::class) ?: return@modify false
+    val patch = InventoryPatch(entityId, taken = listOf(item))
+    if (distant?.carry(patch) == true) return true
 
-      val held = when {
-        item.uniqueId != 0L -> inventory.byPlayerItemId(item.uniqueId)
-        else -> inventory.getItems().firstOrNull {
-          it.itemId == item.itemId && it.isStackable && it.provenance == item.provenance
-        }
-      }
-
-      held != null && inventory.take(held.playerItemId, item.amount)
-    } ?: false
-  }
-
-  private companion object {
-    val LOG = KotlinLogging.logger { }
+    return world.modify(entityId) { patch.applyTo(this) } ?: false
   }
 }
