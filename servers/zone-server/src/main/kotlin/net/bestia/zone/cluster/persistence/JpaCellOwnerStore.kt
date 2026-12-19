@@ -32,6 +32,10 @@ class JpaCellOwnerStore(
     } ?: 0
   }
 
+  override fun give(cells: Set<Int>, from: Int, to: Int): Int {
+    return transaction.execute { repository.give(cells, from, to) } ?: 0
+  }
+
   override fun regroup(groupByCell: IntArray): Int {
     return transaction.execute {
       val misgrouped = repository.findAll().filter { it.cell < groupByCell.size && it.moveGroup != groupByCell[it.cell] }

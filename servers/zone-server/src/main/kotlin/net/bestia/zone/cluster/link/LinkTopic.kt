@@ -81,7 +81,13 @@ enum class LinkTopic(val wireId: Int, val stream: LinkStream) {
   EVENT_ORDER(29, LinkStream.CALLS),
 
   /** Where the masters of the sending node stand, for the node that directs the world's events. */
-  MASTER_PLACES(30, LinkStream.REPLICATION);
+  MASTER_PLACES(30, LinkStream.REPLICATION),
+
+  /** Asks whether the receiver takes cells, or tells it that the cell table now names it as their owner. A call. */
+  CELLS_GIVEN(31, LinkStream.CALLS),
+
+  /** Asks the node that owns a move group to give it to another node. A call, answered with what happened. */
+  CELL_MOVE_ORDER(32, LinkStream.CALLS);
 
   companion object {
     private val byWireId = entries.associateBy { it.wireId }
