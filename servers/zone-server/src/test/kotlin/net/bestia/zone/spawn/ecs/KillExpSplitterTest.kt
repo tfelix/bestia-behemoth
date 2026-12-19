@@ -1,5 +1,8 @@
 package net.bestia.zone.spawn.ecs
 
+import net.bestia.zone.ecs.core.Ghost
+import net.bestia.zone.session.PlayersElsewhere
+import net.bestia.zone.util.AccountId
 import net.bestia.zone.config.PartyRulesConfig
 import net.bestia.zone.ecs.core.testWorld
 import net.bestia.zone.geometry.Vec3L
@@ -100,6 +103,37 @@ class KillExpSplitterTest {
     assertEquals(listOf(ExpCredit(a, a, 65), ExpCredit(b, b, 65)), split(mapOf(a to 100)))
   }
 
+  @Test
+  fun `a member played on another node shares while its master is a ghost near the kill`() {
+    val elsewhere = object : PlayersElsewhere {
+      override fun nodeOf(accountId: AccountId): Int? {
+        return if (accountId == B) OTHER_NODE else null
+      }
+
+      override fun masterOf(accountId: AccountId): Long? {
+        return if (accountId == B) MASTER_B else null
+      }
+    }
+    val linkedSessions = ConnectionInfoService(elsewhere = elsewhere)
+    val a = world.createEntity { id ->
+      add(id, Account(A))
+      add(id, Master(MASTER_A))
+      add(id, Position.fromVec3(Vec3L(0, 0, 0)))
+      add(id, PartyMembership(PARTY, members, PartyExpShare.EVEN_SHARE))
+    }
+    linkedSessions.activateSession(A, MASTER_A, a)
+    val ghostOfB = world.createEntity { id ->
+      add(id, Ghost(OTHER_NODE))
+      add(id, Account(B))
+      add(id, Master(MASTER_B))
+      add(id, Position.fromVec3(Vec3L(60, 0, 0)))
+    }
+
+    val credits = KillExpSplitter(linkedSessions, rules).split(world, KILLED_AT, mapOf(a to 100))
+
+    assertEquals(listOf(ExpCredit(a, a, 65), ExpCredit(ghostOfB, ghostOfB, 65)), credits)
+  }
+
   /** The party is the master's: an account playing its other master is not in it. */
   @Test
   fun `a member whose account plays another master gets no share`() {
@@ -143,6 +177,7 @@ class KillExpSplitterTest {
   }
 
   private companion object {
+    const val OTHER_NODE = 32
     const val A = 1L
     const val B = 2L
     const val C = 3L
