@@ -114,9 +114,10 @@ class WardAuraTest {
     assertEquals(DamageGate.Verdict.ADMITTED, DamageGate.verdict(world, playerAt(STONE.plus(1_100)), newcomer))
   }
 
-  /** One whole aura interval on the duration system's one-second beat. */
+  /** One whole aura interval on the duration system's one-second beat. The pulse itself runs as the next tick starts. */
   private fun pulse() {
     repeat(2) { world.tick(1f) }
+    world.tick(0f)
   }
 
   private fun townspersonAt(at: Vec3L): EntityId {
