@@ -1,5 +1,6 @@
 package net.bestia.zone.guild.ecs
 
+import net.bestia.zone.session.PlayersElsewhere
 import net.bestia.zone.battle.ecs.status.Health
 import net.bestia.zone.battle.ecs.status.Mana
 import net.bestia.zone.ecs.core.ComponentClassSet
@@ -23,11 +24,13 @@ import org.springframework.stereotype.Component as SpringComponent
  * how its master fares.
  *
  * A beacon is only sent when it changes, so a member coming online would not hear of members standing still.
- * Whenever the played members of a guild change, every beacon of that guild is therefore sent again.
+ * Whenever the played members of a guild change, every beacon of that guild is therefore sent again. A member
+ * played on another node counts: it hears the beacons of this node too.
  */
 @SpringComponent
 class GuildMemberBeaconSystem(
   private val placeNames: PlaceNameService,
+  private val elsewhere: PlayersElsewhere? = null,
 ) : System {
   override val phase = Phase.UPKEEP
 
@@ -77,15 +80,25 @@ class GuildMemberBeaconSystem(
     return positions
   }
 
+  private fun playedElsewhere(membership: GuildMembership): MutableSet<AccountId> {
+    val directory = elsewhere ?: return HashSet()
+
+    return membership.members.filter { directory.masterOf(it.accountId) == it.masterId }.mapTo(HashSet()) { it.accountId }
+  }
+
   /** @return the guilds where somebody started being played since the last run */
   private fun updatePlayedByGuild(world: World, playedAccounts: Set<AccountId>): Set<Long> {
     val playedNow = HashMap<Long, MutableSet<AccountId>>()
     world.query(GuildMembership::class, Account::class).each {
       val accountId = get<Account>().accountId
+      val membership = get<GuildMembership>()
+      // Once per guild: every member here carries the same roster.
+      val played = playedNow.getOrPut(membership.guildId) { playedElsewhere(membership) }
       if (accountId in playedAccounts) {
-        playedNow.getOrPut(get<GuildMembership>().guildId) { HashSet() }.add(accountId)
+        played.add(accountId)
       }
     }
+    playedNow.values.removeIf { it.isEmpty() }
 
     val withNewcomers = playedNow.filterTo(HashMap()) { (guildId, played) ->
       !playedByGuild[guildId].orEmpty().containsAll(played)
