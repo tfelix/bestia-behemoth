@@ -64,20 +64,22 @@ class BootLoadRulesTest {
    * Registries every node reads whole and that do not tell the other nodes of a change yet. May only shrink.
    */
   private val registryCopiedToEveryNode = setOf(
-    "boot/ContributionBootRunner.kt",
-    "boot/SettlementEconomyBootRunner.kt",
-    "boot/SettlementFateBootRunner.kt",
     "boot/SettlementSpawnPointBootRunner.kt",
   )
 
   /** Registries every node reads whole; each one named here tells the other nodes of every change it makes. */
   private val registryToldToEveryNode = mapOf(
+    "boot/ContributionBootRunner.kt" to listOf("worldevent/contract/ContributionLedger.kt"),
     "boot/HeirloomBootRunner.kt" to listOf("heirloom/HeirloomItems.kt"),
     "boot/HonorBootRunner.kt" to listOf("honor/LocalHonorRegistry.kt", "townsfolk/ecs/TownsfolkDeaths.kt"),
     "boot/NamedPlacesBootRunner.kt" to listOf("master/bestia/NamedPlaces.kt"),
     "boot/PlayerAuctionHouseBootRunner.kt" to listOf("auction/PlayerHouses.kt", "auction/TradeLinks.kt"),
     "boot/RouteKnowledgeBootRunner.kt" to listOf("travel/knowledge/RouteKnowledgeStore.kt"),
     "boot/RumourBootRunner.kt" to listOf("townsfolk/rumour/RumourRegistry.kt"),
+    "boot/SettlementEconomyBootRunner.kt" to listOf(
+      "economy/SettlementEconomyService.kt", "economy/SettlementTreasuries.kt", "economy/WorldReserve.kt",
+    ),
+    "boot/SettlementFateBootRunner.kt" to listOf("prop/SettlementFateService.kt"),
     "boot/TreasureBootRunner.kt" to listOf("treasure/TreasureCacheRegistry.kt", "treasure/TreasureMapRegistry.kt", "treasure/Relics.kt"),
     "text/WorldTextBootRunner.kt" to listOf("text/WrittenTextNews.kt"),
   )
