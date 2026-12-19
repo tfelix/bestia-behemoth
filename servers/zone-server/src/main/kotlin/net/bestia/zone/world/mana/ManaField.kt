@@ -23,6 +23,9 @@ class ManaField {
   private val changed = HashSet<Long>()
   private val dropped = HashSet<Long>()
 
+  /** What play on this node changed since the last [takeOwnChanges]. Null on a node nobody asks. */
+  private var ownChanges: HashMap<Cell, Double>? = null
+
   val tileCount: Int
     @Synchronized get() = tiles.size
 
@@ -50,8 +53,41 @@ class ManaField {
 
   @Synchronized
   fun setDelta(cell: Cell, delta: Double) {
-    tileOf(cell.x, cell.y)[indexOf(cell.x, cell.y)] = delta
+    val tile = tileOf(cell.x, cell.y)
+    val index = indexOf(cell.x, cell.y)
+    ownChanges?.merge(cell, delta - tile[index], Double::plus)
+    tile[index] = delta
     changed += tileKeyOf(cell.x, cell.y)
+  }
+
+  /** What play on this node added or took since the last call, as change per cell. For the node that keeps the field. */
+  @Synchronized
+  fun takeOwnChanges(): Map<Cell, Double> {
+    val taken = ownChanges.orEmpty()
+    ownChanges = HashMap()
+    return taken
+  }
+
+  /** The play of another node, on the node that keeps the field. */
+  @Synchronized
+  fun addChanges(ofAnotherNode: Map<Cell, Double>) {
+    ofAnotherNode.forEach { (cell, delta) ->
+      tileOf(cell.x, cell.y)[indexOf(cell.x, cell.y)] += delta
+      changed += tileKeyOf(cell.x, cell.y)
+    }
+  }
+
+  /** A tile as the keeping node has it, on a node that holds a copy. */
+  @Synchronized
+  fun replaceTile(key: Long, delta: DoubleArray) {
+    restore(key, delta)
+    changed += key
+  }
+
+  /** Drops every tile the keeping node no longer has. */
+  @Synchronized
+  fun keepOnly(keys: Set<Long>) {
+    tiles.keys.filter { it !in keys }.forEach(::drop)
   }
 
   @Synchronized
@@ -126,6 +162,7 @@ class ManaField {
   private fun addTo(cell: Cell, delta: Double) {
     tileOf(cell.x, cell.y)[indexOf(cell.x, cell.y)] += delta
     changed += tileKeyOf(cell.x, cell.y)
+    ownChanges?.merge(cell, delta, Double::plus)
   }
 
   private fun tileOf(cellX: Int, cellY: Int): DoubleArray = ensureTile(tileKeyOf(cellX, cellY))

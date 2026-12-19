@@ -2,6 +2,7 @@ package net.bestia.zone.world.mana
 
 import net.bestia.zone.world.mana.ManaField.Cell
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class ManaFieldTest {
@@ -43,5 +44,41 @@ class ManaFieldTest {
 
     assertEquals(1, field.takeChanges().written.size)
     assertEquals(0, field.takeChanges().written.size)
+  }
+
+  @Test
+  fun `the play of a node is handed out once, and only since it was first asked for`() {
+    field.add(10.0, 10.0, motes = 5.0)
+    assertTrue(field.takeOwnChanges().isEmpty())
+
+    field.add(10.0, 10.0, motes = 2.0)
+    field.setDelta(Cell(3, 3), 0.5)
+
+    val own = field.takeOwnChanges()
+    assertEquals(2 * ManaField.DELTA_PER_MOTE, own.getValue(Cell(0, 0)), 1e-12)
+    assertEquals(0.5, own.getValue(Cell(3, 3)), 1e-12)
+    assertTrue(field.takeOwnChanges().isEmpty())
+  }
+
+  @Test
+  fun `the keeper adds the play of another node without counting it as its own`() {
+    field.takeOwnChanges()
+
+    field.addChanges(mapOf(Cell(1, 1) to 0.25))
+
+    assertEquals(0.25, field.deltaOf(1, 1), 1e-12)
+    assertTrue(field.takeOwnChanges().isEmpty())
+  }
+
+  @Test
+  fun `a copy takes the keeper's tiles and drops the ones the keeper dropped`() {
+    field.add(10.0, 10.0, motes = 5.0)
+    val far = ManaField.tileKey(7, 7)
+    field.replaceTile(far, DoubleArray(ManaField.TILE_CELLS * ManaField.TILE_CELLS) { 0.1 })
+
+    field.keepOnly(setOf(far))
+
+    assertEquals(0.0, field.deltaOf(0, 0), 1e-12)
+    assertEquals(0.1, field.deltaOf(7 * ManaField.TILE_CELLS, 7 * ManaField.TILE_CELLS), 1e-12)
   }
 }
