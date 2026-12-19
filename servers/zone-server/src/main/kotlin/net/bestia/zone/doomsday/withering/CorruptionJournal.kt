@@ -14,6 +14,7 @@ class CorruptionJournal(
   private val repository: StoredCorruptionTileRepository,
   private val worldService: WorldService,
   private val asyncJobExecutor: AsyncJobExecutor,
+  private val shared: SharedCorruption? = null,
 ) {
 
   /** Boot only. Deletes the tiles of another world. */
@@ -33,7 +34,8 @@ class CorruptionJournal(
   /** Writes the tiles changed since the last call and deletes the healed ones. */
   fun flush() {
     val changes = field.takeChanges()
-    if (changes.written.isEmpty() && changes.dropped.isEmpty()) {
+    // A copy is not written: two nodes writing one tile would put an older field over a newer one.
+    if (shared?.keepsField() == false || (changes.written.isEmpty() && changes.dropped.isEmpty())) {
       return
     }
 
