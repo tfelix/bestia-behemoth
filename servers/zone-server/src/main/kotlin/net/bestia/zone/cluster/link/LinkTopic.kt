@@ -57,7 +57,16 @@ enum class LinkTopic(val wireId: Int, val stream: LinkStream) {
   TRADE_COMMAND(21, LinkStream.CALLS),
 
   /** Which accounts play which master on the sending node: all of them, or what changed since the last message. */
-  PLAYERS(22, LinkStream.REPLICATION);
+  PLAYERS(22, LinkStream.REPLICATION),
+
+  /** A component to set on, or take off, a master that is played on the node this is sent to. */
+  MASTER_PATCH(23, LinkStream.CALLS),
+
+  /** Takes an open invitation out of the node that made it, for the answer given on another node. A call. */
+  INVITATION_TAKE(24, LinkStream.CALLS),
+
+  /** Asks the node a party member plays on for what the party window shows of it. A call. */
+  PARTY_MEMBER_LIVE(25, LinkStream.CALLS);
 
   companion object {
     private val byWireId = entries.associateBy { it.wireId }
