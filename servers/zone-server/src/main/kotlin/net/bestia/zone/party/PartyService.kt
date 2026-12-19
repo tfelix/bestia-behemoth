@@ -1,5 +1,7 @@
 package net.bestia.zone.party
 
+import net.bestia.zone.cluster.presence.DistantInvitations
+import net.bestia.zone.cluster.presence.DistantMasters
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.account.MasterResolver
 import net.bestia.zone.account.persistence.Master
@@ -42,6 +44,9 @@ class PartyService(
   private val world: WorldView,
   private val sessions: ConnectionInfoService,
   private val ids: EntityIdGenerator = SnowflakeEntityIdGenerator(),
+  /** Both null on a node that is alone. */
+  private val distantMasters: DistantMasters? = null,
+  private val distantInvitations: DistantInvitations? = null,
 ) {
 
   companion object {
@@ -141,7 +146,7 @@ class PartyService(
 
     val name = invitedMasterName.trim()
     val invited = masterRepository.findByName(name)
-      ?.takeIf { sessions.isPlaying(it.account.id, it.id) }
+      ?.takeIf { sessions.isPlayingAnywhere(it.account.id, it.id) }
       ?: throw PartyPlayerNotFoundException(name)
 
     // Covers inviting oneself too: the inviter is in this very party.
@@ -207,8 +212,8 @@ class PartyService(
     }
 
     // Locked, or two players accepting into the last free seat both find the party not full.
-    val party = partyRepository.findByIdForUpdate(openInvitation.invitation.partyId)
-      ?: throw PartyNotFoundException(openInvitation.invitation.partyId)
+    val party = partyRepository.findByIdForUpdate(openInvitation.partyId)
+      ?: throw PartyNotFoundException(openInvitation.partyId)
 
     if (party.size >= rules.maxSize) {
       throw PartyFullException()
@@ -238,8 +243,23 @@ class PartyService(
     return Declined(invitation.inviterAccountId, invitation.invitedMasterName)
   }
 
+  /** An invitation another node made is taken out of that node. */
+  private fun takeInvitation(accountId: AccountId, invitationId: Long): TakenPartyInvitation {
+    if (!pendingInvitations.containsKey(invitationId)) {
+      val taken = distantInvitations?.take(PartyInvitationDesk.KIND, accountId, invitationId)
+      return taken as? TakenPartyInvitation ?: throw PartyInvitationExpired()
+    }
+
+    return takeOwnInvitation(accountId, invitationId)
+  }
+
+  /** For the node the invited player answers on. Null where the answer on this node would be refused. */
+  fun takeOpenInvitation(accountId: AccountId, invitationId: Long): TakenPartyInvitation? {
+    return runCatching { takeOwnInvitation(accountId, invitationId) }.getOrNull()
+  }
+
   /** Checks before removing: the ids are guessable, so anyone else could otherwise burn the invitation. */
-  private fun takeInvitation(accountId: AccountId, invitationId: Long): OpenPartyInvitation {
+  private fun takeOwnInvitation(accountId: AccountId, invitationId: Long): TakenPartyInvitation {
     val invitation = pendingInvitations[invitationId]?.takeUnless { it.isExpired() }
       ?: throw PartyInvitationExpired()
 
@@ -254,7 +274,12 @@ class PartyService(
       throw PartyInvitationExpired()
     }
 
-    return invitation
+    return TakenPartyInvitation(
+      partyId = invitation.invitation.partyId,
+      inviterAccountId = invitation.inviterAccountId,
+      invitedMasterId = invitation.invitedMasterId,
+      invitedMasterName = invitation.invitedMasterName,
+    )
   }
 
   /**
@@ -394,7 +419,7 @@ class PartyService(
 
     afterCommit {
       membership.members.forEach { member ->
-        onPlayedMaster(member) { id -> add(id, membership) }
+        onPlayedMaster(member, membership)
       }
     }
   }
@@ -402,12 +427,18 @@ class PartyService(
   /** Removes the [PartyMembership] component from a (now former) member's entity, once the change has committed. */
   private fun clearPartyMembershipComponent(member: PartyMembership.Member) {
     afterCommit {
-      onPlayedMaster(member) { id -> remove(id, PartyMembership::class) }
+      onPlayedMaster(member, membership = null)
     }
   }
 
-  private fun onPlayedMaster(member: PartyMembership.Member, block: World.(EntityId) -> Unit) {
+  /** Sets [membership] on the member's master on whichever node plays it; null takes it off. */
+  private fun onPlayedMaster(member: PartyMembership.Member, membership: PartyMembership?) {
     if (!sessions.isPlaying(member.accountId, member.masterId)) {
+      if (membership != null) {
+        distantMasters?.give(member.accountId, member.masterId, membership)
+      } else {
+        distantMasters?.takeAway(member.accountId, member.masterId, PartyMembership::class)
+      }
       return
     }
 
@@ -417,6 +448,6 @@ class PartyService(
       return
     }
 
-    world.modify(entityId) { id -> block(id) }
+    world.modify(entityId) { id -> if (membership != null) add(id, membership) else remove(id, PartyMembership::class) }
   }
 }

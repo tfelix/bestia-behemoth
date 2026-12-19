@@ -68,7 +68,7 @@ class GuildInfoReader(
       },
       members = members.map { member ->
         val master = member.master
-        val online = sessions.isPlaying(master.account.id, master.id)
+        val online = sessions.isPlayingAnywhere(master.account.id, master.id)
 
         GuildInfoSMSG.Member(
           masterId = master.id,

@@ -30,6 +30,7 @@ class PartyInvitationTest {
   /** Accounts whose master is being played; everyone but [OFFLINE]. */
   private val sessions = mockk<ConnectionInfoService>(relaxed = true) {
     every { isPlaying(any(), any()) } answers { firstArg<Long>() != OFFLINE }
+    every { isPlayingAnywhere(any(), any()) } answers { firstArg<Long>() != OFFLINE }
   }
 
   private val partyRepository = mockk<PartyRepository>(relaxed = true) {
@@ -104,6 +105,7 @@ class PartyInvitationTest {
   fun `an invitation is void once the account plays another master`() {
     val sent = service.invitePlayerToParty(OWNER, nameOf(INVITED))
     every { sessions.isPlaying(INVITED, any()) } returns false
+    every { sessions.isPlayingAnywhere(INVITED, any()) } returns false
 
     assertThrows<PartyInvitationExpired> { service.acceptInvitation(INVITED, sent.invitation.invitationId) }
   }

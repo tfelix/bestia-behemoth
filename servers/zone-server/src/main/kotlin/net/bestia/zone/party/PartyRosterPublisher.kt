@@ -35,6 +35,8 @@ class PartyRosterPublisher(
   private val world: WorldView,
   private val outMessageProcessor: OutMessageProcessor,
   private val jobs: AsyncJobExecutor,
+  /** Null on a node that is alone. */
+  private val distant: DistantPartyMembers? = null,
 ) {
 
   /** Parties with a roster job queued and not yet started. */
@@ -71,7 +73,7 @@ class PartyRosterPublisher(
   /** [member] is out of [partyId], which goes on: tell it so, and give the rest the roster without it. */
   fun removed(partyId: Long, member: PartyMembership.Member) {
     jobs.submit(keyOf(partyId)) {
-      if (sessions.isPlaying(member.accountId, member.masterId)) {
+      if (sessions.isPlayingAnywhere(member.accountId, member.masterId)) {
         outMessageProcessor.sendToPlayer(member.accountId, DisbandPartySMSG(partyId))
       }
       publish(partyId)
@@ -83,7 +85,7 @@ class PartyRosterPublisher(
     jobs.submit(keyOf(partyId)) {
       val message = DisbandPartySMSG(partyId)
       members
-        .filter { sessions.isPlaying(it.accountId, it.masterId) }
+        .filter { sessions.isPlayingAnywhere(it.accountId, it.masterId) }
         .forEach { outMessageProcessor.sendToPlayer(it.accountId, message) }
     }
   }
@@ -100,22 +102,17 @@ class PartyRosterPublisher(
   private fun build(partyId: Long): PartyInfoSMSG? {
     val rows = reader.read(partyId) ?: return null
 
-    // Which entity each played member stands in, taken before the world lease: the session is not the world's.
-    val played = rows.members.mapNotNull { row -> playedEntities(row)?.let { row.masterId to it } }.toMap()
+    val members = rows.members.map { row ->
+      // A member of another node is known to that node only.
+      val live = liveOf(row) ?: distant?.liveOf(row)
 
-    val members = world.read {
-      rows.members.map { row ->
-        val entities = played[row.masterId]
-        val onlineData = entities?.let { onlineDataOf(this, it, row) }
-
-        PartyInfoSMSG.PartyMember(
-          accountId = row.accountId,
-          masterId = row.masterId,
-          masterName = row.name,
-          level = entities?.let { get(it.master, Level::class)?.level } ?: row.level,
-          onlineData = onlineData,
-        )
-      }
+      PartyInfoSMSG.PartyMember(
+        accountId = row.accountId,
+        masterId = row.masterId,
+        masterName = row.name,
+        level = live?.level ?: row.level,
+        onlineData = live?.onlineData,
+      )
     }
 
     return PartyInfoSMSG(
@@ -126,6 +123,14 @@ class PartyRosterPublisher(
       lootShare = rows.lootShare,
       ownerMasterId = rows.ownerMasterId,
     )
+  }
+
+  /** What this node's world knows of the member, or null when the member is not played here. */
+  fun liveOf(row: PartyRosterReader.MemberRow): PartyMemberLive? {
+    // Which entity the member stands in is taken before the world lease: the session is not the world's.
+    val entities = playedEntities(row) ?: return null
+
+    return world.read { PartyMemberLive(get(entities.master, Level::class)?.level, onlineDataOf(this, entities, row)) }
   }
 
   private data class PlayedEntities(val master: EntityId, val active: EntityId)

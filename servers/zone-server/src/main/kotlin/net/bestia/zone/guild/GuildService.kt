@@ -1,5 +1,6 @@
 package net.bestia.zone.guild
 
+import net.bestia.zone.cluster.presence.DistantMasters
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.account.persistence.MasterRepository
 import net.bestia.zone.ecs.core.World
@@ -64,6 +65,8 @@ class GuildService(
   private val emblemRepository: GuildEmblemRepository,
   private val expulsionRepository: GuildExpulsionRepository,
   private val events: ApplicationEventPublisher,
+  /** Null on a node that is alone. */
+  private val distantMasters: DistantMasters? = null,
 ) {
 
   data class SentInvitation(val invitedAccountId: AccountId, val invitation: GuildInvitationSMSG)
@@ -131,7 +134,8 @@ class GuildService(
 
     val membership = memberships.of(leader)
     afterCommit {
-      onPlayedMaster(GuildMemberRef(accountId, masterId)) { id ->
+      // The founder acts on this node, so its live bag is here.
+      onMasterPlayedHere(GuildMemberRef(accountId, masterId)) { id ->
         get(id, Inventory::class)?.mirrorRemoval(sealId, 1, 0L)
         add(id, membership)
       }
@@ -156,7 +160,7 @@ class GuildService(
 
     val name = targetName.trim()
     val target = masterRepository.findByName(name)
-      ?.takeIf { sessions.isPlaying(it.account.id, it.id) }
+      ?.takeIf { sessions.isPlayingAnywhere(it.account.id, it.id) }
       ?: throw GuildTargetUnavailableException(name)
 
     // Covers inviting oneself too.
@@ -621,21 +625,35 @@ class GuildService(
     val membership = memberships.of(member)
 
     afterCommit {
-      onPlayedMaster(ref) { id -> add(id, membership) }
+      onPlayedMaster(ref, membership)
     }
   }
 
   private fun clearMembership(ref: GuildMemberRef) {
     afterCommit {
-      onPlayedMaster(ref) { id -> remove(id, GuildMembership::class) }
+      onPlayedMaster(ref, membership = null)
     }
   }
 
-  /** Members not being played get their membership from the database when they next log in. */
-  private fun onPlayedMaster(ref: GuildMemberRef, block: World.(EntityId) -> Unit) {
+  /**
+   * Sets [membership] on the member's master on whichever node plays it; null takes it off. Members not being
+   * played get their membership from the database when they next log in.
+   */
+  private fun onPlayedMaster(ref: GuildMemberRef, membership: GuildMembership?) {
     if (!sessions.isPlaying(ref.accountId, ref.masterId)) {
+      if (membership != null) {
+        distantMasters?.give(ref.accountId, ref.masterId, membership)
+      } else {
+        distantMasters?.takeAway(ref.accountId, ref.masterId, GuildMembership::class)
+      }
       return
     }
+
+    onMasterPlayedHere(ref) { id -> if (membership != null) add(id, membership) else remove(id, GuildMembership::class) }
+  }
+
+  private fun onMasterPlayedHere(ref: GuildMemberRef, block: World.(EntityId) -> Unit) {
+    if (!sessions.isPlaying(ref.accountId, ref.masterId)) return
 
     val entityId = try {
       sessions.getSelectedMasterEntityId(ref.accountId)
