@@ -3,6 +3,9 @@
 #   docker compose -f compose.node.yaml up -d
 # The .env here needs: NODE_NUMBER, NODE_PUBLIC_HOST, CLUSTER_BIND_ADDRESS, CLUSTER_FIRST_HOST, and the first
 # host's values of ZONE_DB_PASSWORD, GAME_JWT_SECRET, BUS_ZONE_PASSWORD and CLUSTER_LINK_SECRET.
+#
+# A new node owns no ground: the first node took the whole world. Give it ground in the game with
+# `/cells move <group|here> <node number>`, or set CLUSTER_BALANCER=true in the .env of every host.
 name: bestia-node
 
 services:
@@ -28,8 +31,12 @@ services:
       ZONE_CLUSTER_LINK_ENABLED: 'true'
       ZONE_CLUSTER_LINK_ENDPOINT: ${CLUSTER_BIND_ADDRESS:?}:8190
       ZONE_CLUSTER_LINK_SECRET: ${CLUSTER_LINK_SECRET:?}
-      # For now only the first node simulates the world; this one takes connections and passes them on.
-      ZONE_CLUSTER_SIMULATES_WORLD: 'false'
+      # false makes this node a gateway only: it takes connections and passes them on, and gets no ground.
+      ZONE_CLUSTER_SIMULATES_WORLD: ${NODE_SIMULATES_WORLD:-true}
+      ZONE_CLUSTER_BALANCER_ENABLED: ${CLUSTER_BALANCER:-false}
+      # With PROSE_ENABLED=true every node writes texts of a new world with its own model, beside the game.
+      PROSE_ENABLED: ${PROSE_ENABLED:-false}
+      PROSE_LLM_DOCKER_HOST: tcp://docker-proxy:2375
     ports:
       - '8090:8090'
       - '${CLUSTER_BIND_ADDRESS:?}:8190:8190'
@@ -38,6 +45,19 @@ services:
     healthcheck:
       test: ['CMD', 'curl', '-fs', 'http://127.0.0.1:8092/-/healthy']
       start_period: 5m
+    depends_on:
+      docker-proxy: { condition: service_started }
+
+  # As in compose.yaml: lets the zone start and remove the language model's container. It publishes no port.
+  docker-proxy:
+    image: tecnativa/docker-socket-proxy@sha256:be1ac64f33bd82043beb504822a17ba6b71668ea1ad7cf51a9a01d27bb7ab047
+    restart: unless-stopped
+    environment:
+      CONTAINERS: 1
+      IMAGES: 1
+      POST: 1
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
 
 volumes:
   zone-data:
