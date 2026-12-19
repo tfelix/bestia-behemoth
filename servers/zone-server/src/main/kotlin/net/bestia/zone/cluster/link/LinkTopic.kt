@@ -42,7 +42,10 @@ enum class LinkTopic(val wireId: Int, val stream: LinkStream) {
   CLIENT_MOVED(16, LinkStream.RELAY),
 
   /** Where a node's players stand near the ground of the node it is sent to. All of them, each time. */
-  ANCHOR_POSITIONS(17, LinkStream.REPLICATION);
+  ANCHOR_POSITIONS(17, LinkStream.REPLICATION),
+
+  /** What changed hands in the database, for the live bag of an entity the sending node does not simulate. */
+  INVENTORY_PATCH(18, LinkStream.CALLS);
 
   companion object {
     private val byWireId = entries.associateBy { it.wireId }
