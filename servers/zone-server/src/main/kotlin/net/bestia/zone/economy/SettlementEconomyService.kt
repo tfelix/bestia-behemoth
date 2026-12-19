@@ -1,5 +1,7 @@
 package net.bestia.zone.economy
 
+import net.bestia.zone.cluster.news.NodeNews
+import net.bestia.zone.cluster.news.NewsListener
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.entity.GameMetrics.CoinSource
 import net.bestia.zone.persistence.AsyncJobExecutor
@@ -46,7 +48,56 @@ class SettlementEconomyService(
   private val clock: BestiaClock,
   private val fates: SettlementFates = SettlementFates.NONE,
   private val priceBand: TownPriceBand = TownPriceBand(EconomyConfig()),
-) {
+  /** Both null on a node that is alone: it keeps every town's books. */
+  private val ownTowns: OwnTowns? = null,
+  private val news: NodeNews? = null,
+) : NewsListener<SettlementEconomyService.News> {
+
+  sealed class News {
+    /** Goods or coin moved at a town on a node that does not keep its books. The node that does books it. */
+    data class Moved(val settlement: Int, val stock: Map<String, Double>, val coins: Double) : News()
+
+    /** What a town's ledger is after its node saved it; null when it is back at its reference. */
+    data class Ledger(val settlement: Int, val state: LedgerState?) : News()
+  }
+
+  override val hears = News::class
+
+  override fun heard(news: News) {
+    when (news) {
+      is News.Moved -> if (isOwn(news.settlement)) bookMove(news)
+      is News.Ledger -> if (!isOwn(news.settlement)) mirror(news.settlement, news.state)
+    }
+  }
+
+  fun isOwn(settlement: Int): Boolean {
+    return ownTowns?.isOwn(settlement) ?: true
+  }
+
+  /** Adds [coins] to the treasury of a town whose books another node keeps. For the daily balancing. */
+  fun sendCoins(settlement: Int, coins: Double) {
+    if (coins == 0.0) return
+    treasuries.mirror(settlement, treasuries.of(settlement, referenceOf(settlement)?.treasury ?: 0.0) + coins)
+    news?.tell(News.Moved(settlement, emptyMap(), coins))
+  }
+
+  private fun bookMove(move: News.Moved) {
+    val reference = referenceOf(move.settlement)
+    // A fallen town has no market left, but its coin is still counted.
+    if (reference == null || move.stock.isEmpty()) {
+      treasuries.set(move.settlement, treasuries.of(move.settlement, reference?.treasury ?: 0.0) + move.coins)
+      return
+    }
+
+    val current = advance(move.settlement, reference, clock.now().absoluteDay)
+    val stock = current.deltaStock + move.stock.mapValues { (commodity, units) -> (current.deltaStock[commodity] ?: 0.0) + units }
+    book(move.settlement, current.copy(deltaStock = stock, treasury = current.treasury + move.coins))
+  }
+
+  private fun mirror(settlement: Int, state: LedgerState?) {
+    if (state != null) live[settlement] = state else live.remove(settlement)
+  }
+
 
   /** Only settlements away from their reference. A town at rest is absent, exactly as its row is. */
   private val live = HashMap<Int, LedgerState>()
@@ -119,8 +170,9 @@ class SettlementEconomyService(
     val moved = units.toDouble() * if (selling) 1.0 else -1.0
     val paid = coins.toDouble() * if (selling) -1.0 else 1.0
 
-    book(
+    change(
       settlement,
+      current,
       current.copy(
         deltaStock = current.deltaStock + (commodity to (current.deltaStock[commodity] ?: 0.0) + moved),
         treasury = current.treasury + paid,
@@ -139,7 +191,7 @@ class SettlementEconomyService(
     val current = advance(settlement, reference, clock.now().absoluteDay)
     val paid = minOf(cap, (current.treasury * share).toLong()).coerceAtLeast(0)
     if (paid > 0) {
-      book(settlement, current.copy(treasury = current.treasury - paid))
+      change(settlement, current, current.copy(treasury = current.treasury - paid))
     }
 
     return paid
@@ -156,8 +208,9 @@ class SettlementEconomyService(
     val current = advance(settlement, reference, clock.now().absoluteDay)
     val paid = minOf(wantedCoins, current.treasury.toLong()).coerceAtLeast(0)
 
-    book(
+    change(
       settlement,
+      current,
       current.copy(
         deltaStock = current.deltaStock + (commodity to (current.deltaStock[commodity] ?: 0.0) + units),
         treasury = current.treasury - paid,
@@ -178,7 +231,7 @@ class SettlementEconomyService(
     val current = advance(settlement, reference, clock.now().absoluteDay)
     val paid = minOf(wantedCoins, current.treasury.toLong()).coerceAtLeast(0)
     if (paid > 0) {
-      book(settlement, current.copy(treasury = current.treasury - paid))
+      change(settlement, current, current.copy(treasury = current.treasury - paid))
     }
 
     return paid
@@ -193,7 +246,7 @@ class SettlementEconomyService(
   fun receive(settlement: Int, coins: Long): Boolean {
     val reference = referenceOf(settlement) ?: return false
     val current = advance(settlement, reference, clock.now().absoluteDay)
-    book(settlement, current.copy(treasury = current.treasury + coins))
+    change(settlement, current, current.copy(treasury = current.treasury + coins))
 
     return true
   }
@@ -229,7 +282,7 @@ class SettlementEconomyService(
     // Damaged settlements as well as the ones already written down. A town whose fields were burnt
     // while nobody was there has no row yet, and without this it would not get one until somebody
     // happened to walk in - and would then only ever be a day behind, however long the fire burnt.
-    val wanted = live.keys + damage.damagedSettlements()
+    val wanted = (live.keys + damage.damagedSettlements()).filter(::isOwn)
     if (wanted.isEmpty()) return
 
     val today = clock.now().absoluteDay
@@ -280,6 +333,7 @@ class SettlementEconomyService(
       } else if (stored.remove(settlement)) {
         asyncJobExecutor.submit(settlement.toLong()) { repository.deleteById(settlement) }
       }
+      news?.tell(News.Ledger(settlement, state))
     }
 
     dirty.clear()
@@ -288,6 +342,8 @@ class SettlementEconomyService(
   private fun advance(settlement: Int, reference: SettlementReference, today: Double): LedgerState {
     val ledger = live[settlement] ?: atReference(reference, today)
     val current = ledger.copy(treasury = treasuries.of(settlement, reference.treasury))
+    // A copy of another node's books: that node steps the town.
+    if (!isOwn(settlement)) return current
     val moved = step.advance(reference, current, today, reserve.available())
 
     // Less than a day since the last step: nothing moved, and nothing needs remembering.
@@ -298,6 +354,21 @@ class SettlementEconomyService(
     book(settlement, moved)
 
     return moved
+  }
+
+  /** Books [after] here, or shows it here and sends what moved to the node that keeps the town's books. */
+  private fun change(settlement: Int, before: LedgerState, after: LedgerState) {
+    if (isOwn(settlement)) {
+      book(settlement, after)
+      return
+    }
+
+    treasuries.mirror(settlement, after.treasury)
+    live[settlement] = after
+    val stock = after.deltaStock
+      .mapValues { (commodity, units) -> units - (before.deltaStock[commodity] ?: 0.0) }
+      .filterValues { it != 0.0 }
+    news?.tell(News.Moved(settlement, stock, after.treasury - before.treasury))
   }
 
   /** The treasury always; the ledger only while it is away from the reference. */

@@ -1,5 +1,6 @@
 package net.bestia.zone.economy
 
+import net.bestia.zone.cluster.JobLeases
 import net.bestia.zone.entity.GameMetrics.CoinSource
 import net.bestia.zone.world.time.BestiaClock
 import org.springframework.stereotype.Service
@@ -19,6 +20,7 @@ class TreasuryDirector(
   private val money: WorldMoneySupply,
   private val clock: BestiaClock,
   config: EconomyConfig,
+  private val leases: JobLeases = JobLeases.ALL_HELD,
 ) {
 
   private val balance = TreasuryBalance(config.treasuries)
@@ -33,6 +35,9 @@ class TreasuryDirector(
     }
 
   fun runDue() {
+    // One node moves the coin between all towns; two would move it twice.
+    if (!leases.holds(JobLeases.DIRECTING)) return
+
     val today = floor(clock.now().absoluteDay)
     val last = reserve.balancedThroughDay
 
@@ -58,10 +63,14 @@ class TreasuryDirector(
     val fairShares = DoubleArray(towns.size) { fairShareOf(towns[it]) }
     val held = DoubleArray(towns.size) { treasuries.of(towns[it], fairShares[it]) }
 
+    val heldBefore = held.copyOf()
     val reserveBefore = reserve.available()
     val reserveAfter = balance.oneDay(fairShares, held, reserveBefore)
 
-    towns.forEachIndexed { i, town -> treasuries.set(town, held[i]) }
+    towns.forEachIndexed { i, town ->
+      // The difference goes to a town of another node, never the sum: that node may have traded meanwhile.
+      if (economy.isOwn(town)) treasuries.set(town, held[i]) else economy.sendCoins(town, held[i] - heldBefore[i])
+    }
     reserve.charge(reserveBefore - reserveAfter, CoinSource.SETTLEMENT)
   }
 

@@ -1,5 +1,7 @@
 package net.bestia.zone.economy
 
+import net.bestia.zone.cluster.news.NodeNews
+import net.bestia.zone.cluster.news.NewsListener
 import net.bestia.zone.entity.GameMetrics
 import net.bestia.zone.entity.GameMetrics.CoinSource
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -33,7 +35,21 @@ class WorldReserve(
   private val worldService: WorldService,
   private val asyncJobExecutor: AsyncJobExecutor,
   private val metrics: GameMetrics = GameMetrics(),
-) : CoinReserve {
+  /** Null on a node that is alone. */
+  private val news: NodeNews? = null,
+) : CoinReserve, NewsListener<WorldReserve.BalancedThrough> {
+
+  /** Told so that a node which takes over the daily balancing does not balance a day again. */
+  data class BalancedThrough(val day: Double)
+
+  override val hears = BalancedThrough::class
+
+  override fun heard(news: BalancedThrough) {
+    balancedThrough = news.day
+  }
+
+  private var balancedThrough: Double? = null
+
 
   private data class Change(val reserve: Double, val goldReleased: Double) {
 
@@ -81,10 +97,14 @@ class WorldReserve(
     }
 
   /** The game-day [TreasuryDirector] last ran for. Kept here because it is part of this row. */
-  var balancedThroughDay: Double? = null
+  var balancedThroughDay: Double?
+    get() {
+      return balancedThrough
+    }
     set(value) {
-      field = value
+      balancedThrough = value
       dayUnsaved = true
+      if (value != null) news?.tell(BalancedThrough(value))
     }
 
   /** Never negative: a shortfall is the reserve being empty, not the world owing itself money. */
@@ -197,7 +217,7 @@ class WorldReserve(
       stored = ReserveStore.Totals(row.reserve, row.goldReleased)
       balance = row.reserve
       released = row.goldReleased
-      balancedThroughDay = row.balancedThroughDay
+      balancedThrough = row.balancedThroughDay
       dayUnsaved = false
       LOG.info { "World reserve: ${balance.toLong()} coin(s) not yet handed out" }
       return
