@@ -186,7 +186,7 @@ class ScenarioDataSetup(
     playerBestiaCreateOperation.createAndSpawn(
       master2.id,
       PlayerBestiaCreateData(
-        bestiaIdentifier = "doom_master_of_doom",
+        bestiaIdentifier = "deathbringer_of_doom",
         spawnPosition = Vec3L.ZERO
       )
     )

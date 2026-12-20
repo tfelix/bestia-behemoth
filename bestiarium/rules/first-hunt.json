@@ -56,7 +56,7 @@
     {"id": 52, "name": "Duskstalker", "kind": "bestia", "cost": {"shadow": 1}, "attack": 2, "health": 1},
     {"id": 53, "name": "Baphor", "kind": "bestia", "cost": {"shadow": 1, "normal": 2}, "attack": 4, "health": 3, "played": [{"damage": {"amount": 2, "to": "own_master"}}]},
     {"id": 54, "name": "Fallen Seraph", "kind": "bestia", "cost": {"shadow": 2, "normal": 3}, "attack": 4, "health": 4, "keywords": ["flying"]},
-    {"id": 55, "name": "Doom Master of Doom", "kind": "bestia", "cost": {"shadow": 2, "normal": 5}, "attack": 7, "health": 6, "played": [{"destroy": {"to": "enemy_bestia"}}]},
+    {"id": 55, "name": "Deathbringer of Doom", "kind": "bestia", "cost": {"shadow": 2, "normal": 5}, "attack": 7, "health": 6, "played": [{"destroy": {"to": "enemy_bestia"}}]},
     {"id": 56, "name": "Snuff Out", "kind": "quick", "cost": {"shadow": 2, "normal": 1}, "effects": [{"destroy": {"to": "bestia"}}]},
     {"id": 57, "name": "Blood Tithe", "kind": "ritual", "cost": {"shadow": 1, "normal": 1}, "effects": [{"damage": {"amount": 2, "to": "enemy_master"}}, {"gain_health": {"amount": 2}}]},
     {"id": 58, "name": "Wither", "kind": "quick", "cost": {"shadow": 1}, "effects": [{"pump": {"attack": -2, "health": -2, "to": "bestia"}}]},

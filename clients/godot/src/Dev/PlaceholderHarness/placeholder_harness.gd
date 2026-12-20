@@ -1,5 +1,5 @@
 extends Node3D
-## A line of placeholder bestias, one per shape, next to the Doommaster, to judge how species without art
+## A line of placeholder bestias, one per shape, next to the Deathbringer, to judge how species without art
 ## tell apart.
 ##
 ## Interactive:
@@ -7,7 +7,7 @@ extends Node3D
 ## One screenshot, then quit:
 ##   DISPLAY=:0 godot --path clients/godot/src res://Dev/PlaceholderHarness/PlaceholderHarness.tscn -- --out=/tmp/placeholders.png
 
-const _DOOMMASTER_ID := 2
+const _DEATHBRINGER_ID := 2
 const Shape := BestiaResource.PlaceholderShape
 
 ## Shape, colour, scale, glow.
@@ -32,7 +32,7 @@ func _ready() -> void:
 		species.placeholder_glow = look[3]
 		_spawn(species, Vector3(x, 0, 0))
 		x += 1.8
-	_spawn(BestiaDB.get_instance().get_bestia(_DOOMMASTER_ID), Vector3(x, 0, 0))
+	_spawn(BestiaDB.get_instance().get_bestia(_DEATHBRINGER_ID), Vector3(x, 0, 0))
 
 	var out := _arg("out")
 	if out != "":

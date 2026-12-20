@@ -3148,10 +3148,10 @@ BLOB_CARD_DESC,"A Bestiarium card that shows the Blob.
 A wild Blob drops it, very rarely.","Eine Bestiarium-Karte, die das Wesen „Blob“ zeigt.
 
 Wilde Exemplare lassen sie nur sehr selten fallen."
-DOOM_MASTER_OF_DOOM_CARD,Doommaster of Doom Card,Untergangsmeister-des-Untergangs-Karte
-DOOM_MASTER_OF_DOOM_CARD_DESC,"A Bestiarium card that shows the Doommaster of Doom.
+DEATHBRINGER_OF_DOOM_CARD,Deathbringer of Doom Card,Todbringer-des-Untergangs-Karte
+DEATHBRINGER_OF_DOOM_CARD_DESC,"A Bestiarium card that shows the Deathbringer of Doom.
 
-A wild Doommaster of Doom drops it, very rarely.","Eine Bestiarium-Karte, die das Wesen „Untergangsmeister des Untergangs“ zeigt.
+A wild Deathbringer of Doom drops it, very rarely.","Eine Bestiarium-Karte, die das Wesen „Todbringer des Untergangs“ zeigt.
 
 Wilde Exemplare lassen sie nur sehr selten fallen."
 FIELDRAT_CARD,Fieldrat Card,Feldratte-Karte

@@ -780,7 +780,7 @@ mana of any element.
 | 52 | Duskstalker | Bestia | 1 shadow | 2 / 1 |  |
 | 53 | Baphor | Bestia | 1 shadow, 2 any | 4 / 3 | Played: 2 damage to you. |
 | 54 | Fallen Seraph | Bestia | 2 shadow, 3 any | 4 / 4 | Flying. |
-| 55 | Doom Master of Doom | Bestia | 2 shadow, 5 any | 7 / 6 | Played: Destroy an enemy Bestia. |
+| 55 | Deathbringer of Doom | Bestia | 2 shadow, 5 any | 7 / 6 | Played: Destroy an enemy Bestia. |
 | 56 | Snuff Out | Quick | 2 shadow, 1 any |  | Destroy a Bestia. |
 | 57 | Blood Tithe | Ritual | 1 shadow, 1 any |  | 2 damage to the enemy master. Gain 2 health. |
 | 58 | Wither | Quick | 1 shadow |  | Give a Bestia -2/-2 this turn. |

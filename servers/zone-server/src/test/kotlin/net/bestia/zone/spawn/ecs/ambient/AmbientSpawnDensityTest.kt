@@ -53,7 +53,7 @@ class AmbientSpawnDensityTest {
     ),
     Bestia(
       id = 2,
-      identifier = "doom_master_of_doom",
+      identifier = "deathbringer_of_doom",
       levelMin = 100, levelMax = 100,
       experienceReward = 12_000,
       health = 4_000,
