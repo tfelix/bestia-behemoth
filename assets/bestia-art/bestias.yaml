@@ -79,6 +79,7 @@
   look: >-
     A fat yellow-green caterpillar made of five round segments, each with a small orange spot on each side. It has
     a pale-yellow underside, rows of stubby legs, two short soft antennae and a small mouth that spins silk.
+    It crawls low and long on the ground, so the front view shows only its round head with the body hidden behind it.
   setting: chewing a big leaf on a forest branch
 
 - id: 10
@@ -96,7 +97,7 @@
   size: small
   look: >-
     A round yellow chick wearing the top half of its eggshell as a cap with a zigzag crack along the edge. It has
-    warm orange cheeks, a short orange beak, tiny wings, orange feet and tail feathers with ember-red tips.
+    warm orange cheeks, a short orange beak, tiny wings, orange feet and tail feathers with bright red tips.
   setting: standing on sun-baked sand among dry grass
 
 - id: 12
@@ -105,7 +106,7 @@
   size: small
   look: >-
     A red-orange crab with a wide, flat shell with ridges across the front, a cream underside, eyes on short stalks
-    and one claw much bigger than the other. Its six walking legs are banded red and cream.
+    and one claw much bigger than the other. It has three walking legs on each side, six in all, banded red and cream.
   setting: scuttling sideways along the foamy tideline of a beach
 
 - id: 13

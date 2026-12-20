@@ -54,8 +54,8 @@ def sheet_prompt(bestia: dict) -> str:
         "A square image split into a 2x2 grid of four equal quadrants. Each quadrant shows the same creature once, "
         "at the same scale and height: top left front view, top right back view, bottom left right side view with "
         "the head pointing to the right edge, bottom right left side view with the head pointing to the left edge. "
-        "Each view is centred in its quadrant with a wide empty margin, and no part of it touches or crosses into "
-        "another quadrant. No dividing lines.",
+        "Each view is centred in its quadrant with a wide empty margin, and no part of it, tail and ears included, "
+        "touches or crosses into another quadrant. No dividing lines.",
         "Orthographic, no perspective, neutral standing pose, mouth closed, limbs slightly apart from the body.",
         "Flat colours only: no shading, no shadow tones, no highlights, no gradients, no cast shadows. "
         "Plain very light neutral grey background (#f0f0f0).",
@@ -76,8 +76,9 @@ def compendium_prompt(bestia: dict) -> str:
         bestia["look"],
         shown_effects(bestia),
         f"It is shown {bestia['setting']}, in a lively, natural pose.",
-        "Loose pencil underdrawing, soft transparent watercolour washes with gentle blooms, visible paper grain, "
-        "the scene fading out to plain white paper at the edges, white background, no vignette or dark corners.",
+        "Loose pencil underdrawing, soft transparent watercolour washes with gentle blooms and visible paper grain. "
+        "The painted scene sits in the middle of a plain white page with soft, ragged edges, surrounded on every "
+        "side by a wide margin of bare white paper.",
         "Simple, clean creature design with clear shapes and friendly appeal, like 1990s monster-collecting game "
         "artwork, not realistic.",
         "No text, no labels, no border.",
