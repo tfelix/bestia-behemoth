@@ -1,0 +1,1125 @@
+# How each bestia looks, for generated artwork. tools/client/bestia_art_prompts.py turns this into prompts.csv.
+#
+# look: the creature alone, as all views should show it: body, colours, and what the side and back show.
+#       Describe the design itself; never name a creature from another game.
+# setting: where the compendium painting shows it, as "<pose> <place>".
+# size: small, medium, large or huge (bosses).
+#
+# Ids and names follow bestia-docs data/bestias.yaml; the guardians, rift and event mobs at the end only exist in
+# the zone. Townsfolk, envoys, priests and the GM Bestia are people, not bestia, so they are not listed.
+
+# --- Critters ------------------------------------------------------------------------------------------------------
+
+- id: 1
+  slug: blob
+  name: Blob
+  size: small
+  look: >-
+    A round, slightly squashed drop of amber-orange jelly with a curled tip on top. It is see-through at the edges
+    with a darker amber core, has two small black bead eyes and a tiny smile, and no limbs. The back is smooth and
+    plain.
+  setting: rolling through short grass near a sunny riverbank
+
+- id: 5
+  slug: fieldrat
+  name: Fieldrat
+  size: small
+  look: >-
+    A plump brown field rat with big round ears that are pink inside, a cream belly and muzzle, two buck teeth and
+    long whiskers. A darker brown stripe runs down its back to a long pink tail with a small brown tuft at the tip.
+  setting: peeking out of a furrow at the edge of a wheat field
+
+- id: 14
+  slug: splashfin
+  name: Splashfin
+  size: small
+  look: >-
+    A chubby golden-yellow fish with a proudly puffed cream chest and big round eyes. Its pale, frilly side fins are
+    oversized like little wings, and its short tail fin is fan-shaped. Three pale spots run along each flank. On
+    land it balances upright on its tail fin.
+  setting: leaping out of a clear lake, water drops flying around it
+
+# --- Normal species ------------------------------------------------------------------------------------------------
+
+- id: 6
+  slug: burrow_boar
+  name: Burrow Boar
+  size: medium
+  look: >-
+    A stocky dark-brown boar with a broad, flat snout like a shovel and two short upturned tusks. A ridge of stiff
+    black bristles runs along its spine, it has lighter tan patches on its flanks, short sturdy legs with dirty
+    hooves, small eyes and a short curly tail.
+  setting: rooting in a freshly churned field at the forest edge
+
+- id: 7
+  slug: moonhop
+  name: Moonhop
+  size: small
+  look: >-
+    A small hare with soft, fluffy lavender-white fur, very long ears that droop at the tips, big dark eyes and a
+    silver crescent-moon mark on its forehead. Strong hind feet and a round puff of a tail.
+  setting: grazing in a meadow at dusk under a rising moon
+
+- id: 8
+  slug: sproutling
+  name: Sproutling
+  size: small
+  look: >-
+    A small pale-tan root shaped like a bulb, with stubby root legs, two thin root arms and a round face with dot
+    eyes. A tuft of three bright-green leaves grows from the top of its head.
+  setting: buried in a meadow so that only its leaves and one eye show
+
+- id: 9
+  slug: leafcrawler
+  name: Leafcrawler
+  size: small
+  look: >-
+    A fat yellow-green caterpillar made of five round segments, each with a small orange spot on each side. It has
+    a pale-yellow underside, rows of stubby legs, two short soft antennae and a small mouth that spins silk.
+  setting: chewing a big leaf on a forest branch
+
+- id: 10
+  slug: buzzlet
+  name: Buzzlet
+  size: small
+  look: >-
+    A slate-grey fly with a round, fuzzy body, big red-orange eyes, a short snout, thin black legs and a striped
+    grey abdomen. Two pairs of clear wings with a faint blue sheen sit on its back.
+  setting: hovering over fallen fruit in a riverside meadow, more flies blurred behind it
+
+- id: 11
+  slug: pecklet
+  name: Pecklet
+  size: small
+  look: >-
+    A round yellow chick wearing the top half of its eggshell as a cap with a zigzag crack along the edge. It has
+    warm orange cheeks, a short orange beak, tiny wings, orange feet and tail feathers with ember-red tips.
+  setting: standing on sun-baked sand among dry grass
+
+- id: 12
+  slug: shellsnip
+  name: Shellsnip
+  size: small
+  look: >-
+    A red-orange crab with a wide, flat shell with ridges across the front, a cream underside, eyes on short stalks
+    and one claw much bigger than the other. Its six walking legs are banded red and cream.
+  setting: scuttling sideways along the foamy tideline of a beach
+
+- id: 13
+  slug: puddlehop
+  name: Puddlehop
+  size: small
+  look: >-
+    A round sky-blue frog with big golden eyes, webbed feet and smooth skin with darker blue spots on its back. Its
+    pale belly carries a white spiral pattern.
+  setting: sitting on a lily pad in a pond under grey rain clouds
+
+- id: 15
+  slug: snowpup
+  name: Snowpup
+  size: small
+  look: >-
+    A white fox cub with thick, fluffy fur and a fur ruff around its neck. It has pale-blue inner ears, ice-blue
+    eyes, a black nose, and a big bushy tail with an icy-blue tip.
+  setting: diving head-first into a snowdrift on a tundra dotted with pines
+
+- id: 16
+  slug: waddler
+  name: Waddler
+  size: medium
+  look: >-
+    A proud penguin with a dark slate-blue back and head and a puffed-out white chest. A pale-blue band crosses its
+    throat like a scarf, and a short tuft of feathers stands up on its head. Orange beak and feet; stubby flippers
+    held back proudly.
+  setting: sliding on its belly across a sheet of ice
+
+- id: 17
+  slug: stingtail
+  name: Stingtail
+  size: small
+  look: >-
+    A rusty-orange scorpion with a glossy, segmented shell, two big pincers and small black eyes. Its tail curls
+    over its back and ends in a round stinger with a purple tip.
+  setting: crawling out from under a hot flat stone in the desert
+
+- id: 18
+  slug: monkling
+  name: Monkling
+  size: small
+  look: >-
+    A small chestnut-brown monkey with a cream face and belly, big round ears, a cheeky grin and quick little hands.
+    Its long tail curls into a spiral at the end.
+  setting: hanging from a jungle branch, clutching a shiny coin
+
+- id: 19
+  slug: bogsnail
+  name: Bogsnail
+  size: small
+  look: >-
+    A slow snail with a glistening, dark-green body and two eye stalks. Its olive shell has a yellow-green spiral and
+    a few tiny mushrooms growing on it.
+  setting: crawling across peat moss, a shiny slime trail behind it
+
+- id: 20
+  slug: glimmerwing
+  name: Glimmerwing
+  size: small
+  look: >-
+    A butterfly whose wings look like stained glass: panels of pink, rose and pale violet split by thin dark lines.
+    It has a small, fuzzy cream body and two curled antennae.
+  setting: drifting through a sunlit jungle clearing, glittering dust trailing behind it
+
+- id: 21
+  slug: puffcap
+  name: Puffcap
+  size: small
+  look: >-
+    A walking mushroom with a round red cap covered in white spots. Its stout white stalk is its body, with a small
+    face under the rim of the cap, two stubby arms and two small feet.
+  setting: standing among ferns in a misty rainforest, releasing a puff of spores
+
+- id: 22
+  slug: pebblit
+  name: Pebblit
+  size: small
+  look: >-
+    A squat grey boulder with a cracked top, small dark eyes under a stony brow and a few patches of yellow lichen.
+    It has two chunky stone arms with three blunt fingers and two short stubby rock feet.
+  setting: rolling down a rocky mountain slope
+
+- id: 23
+  slug: lanternwisp
+  name: Lanternwisp
+  size: small
+  look: >-
+    A pale icy-blue flame shaped like a teardrop, with a faint face of two hollow dark eyes. Instead of legs, a thin
+    curling wisp trails below it as it floats.
+  setting: bobbing over a dark marsh at night
+
+- id: 24
+  slug: bristlehog
+  name: Bristlehog
+  size: small
+  look: >-
+    A small hedgehog-like digger whose back is covered in stiff tan-brown spines with pale tips. It has a cream face
+    and belly, a pointed black nose and strong little claws.
+  setting: half curled into a spiky ball in leaf litter
+
+- id: 25
+  slug: smokit
+  name: Smokit
+  size: small
+  look: >-
+    A grey raccoon with a dark mask around its eyes, a pale muzzle, black paws and a bushy tail ringed in grey and
+    black. A single broad green leaf balances on its head.
+  setting: sitting beside a hollow log stuffed with mushrooms and trinkets
+
+- id: 26
+  slug: hookbeak
+  name: Hookbeak
+  size: medium
+  look: >-
+    A ragged brown hawk with a sharply hooked yellow beak, a scruffy crest, fierce eyes and a cream breast with
+    brown streaks. The tips of its wings and tail are tattered, and its yellow talons are sharp.
+  setting: diving out of the sun over open grassland
+
+- id: 27
+  slug: tallhorn
+  name: Tallhorn
+  size: large
+  look: >-
+    A big tan grazer, half bison and half antelope, with a pair of very tall, upright ringed horns and a shaggy
+    dark-brown mane over its shoulders. It has a cream muzzle, slim legs with dark hooves and a short tufted tail.
+  setting: standing with its herd on a wide golden plain
+
+- id: 28
+  slug: ashpelt_wolf
+  name: Ashpelt Wolf
+  size: medium
+  look: >-
+    A lean wolf with ash-grey fur that darkens along the back, a pale chest, amber eyes, a thick ruff around the
+    neck and a bushy tail with a dark tip.
+  setting: prowling between the trunks of a pine forest
+
+- id: 29
+  slug: conehurler
+  name: Conehurler
+  size: small
+  look: >-
+    A brown pine cone with overlapping woody scales, small dark eyes peeking out between the scales, two stubby feet
+    and a tuft of green pine needles on top.
+  setting: hanging from a pine branch in a snowy taiga
+
+- id: 30
+  slug: honeymaw
+  name: Honeymaw
+  size: large
+  look: >-
+    A huge, heavy brown bear with round ears and small eyes. Golden fur runs around its muzzle and paws like dripping
+    honey. Short tail.
+  setting: dozing in the sun beside a broken bee nest in a forest clearing
+
+- id: 31
+  slug: crag_ram
+  name: Crag Ram
+  size: medium
+  look: >-
+    A sturdy ram with thick sandy-grey wool, a short beard, and heavy horns that curl back around its ears. Strong
+    legs with split hooves made for climbing.
+  setting: leaping between ledges on a sheer cliff
+
+- id: 32
+  slug: harpy
+  name: Harpy
+  size: medium
+  look: >-
+    Half woman, half vulture: a fierce woman's face and upper body in a brown feathered bodice, wild dark hair, broad
+    brown wings in place of arms, and scaly vulture legs with hooked talons. A fan of brown tail feathers.
+  setting: perched on a cliff-top nest, shrieking
+
+- id: 33
+  slug: woolhorn_yak
+  name: Woolhorn Yak
+  size: large
+  look: >-
+    A massive dark-brown yak whose shaggy wool hangs to the ground and hides its hooves, with white frost on the
+    tips. Broad horns curve out and up from its head; a hump rises over its shoulders.
+  setting: trudging over a windswept cold plateau
+
+- id: 34
+  slug: snowcap
+  name: Snowcap
+  size: medium
+  look: >-
+    A snowman made of three stacked balls of packed snow, with coal-black eyes, a jagged icy grin, and twig arms that
+    end in icicle fingers. A little drift of snow sits on its head like a cap.
+  setting: standing on the tundra in a light blizzard
+
+- id: 35
+  slug: tuskseal
+  name: Tuskseal
+  size: large
+  look: >-
+    A big grey-brown walrus with thick, wrinkled skin, two long ivory tusks, a bristly moustache of whiskers and
+    broad front flippers.
+  setting: lounging on an ice floe with others of its kind
+
+- id: 36
+  slug: jellyveil
+  name: Jellyveil
+  size: medium
+  look: >-
+    A see-through, pale-blue jellyfish with a round bell, a soft glow inside it and two small dark eye dots. Long
+    thin threads trail below the bell.
+  setting: drifting in the shallow surf after a storm
+
+- id: 38
+  slug: mudjaw
+  name: Mudjaw
+  size: large
+  look: >-
+    A big olive-green crocodile with a rough, armoured back of ridged plates, yellow eyes high on its head, a wide
+    jaw and mud caked on its legs. Its thick tail is ridged as well.
+  setting: lying as still as a log in shallow river water
+
+- id: 39
+  slug: bloatfrog
+  name: Bloatfrog
+  size: medium
+  look: >-
+    A swollen, warty green toad with heavy-lidded eyes, puffed yellow cheek sacs and purple poison spots across its
+    back.
+  setting: squatting in a swamp with its cheeks puffed up
+
+- id: 40
+  slug: drowned_one
+  name: Drowned One
+  size: medium
+  look: >-
+    A hunched, peat-soaked walking corpse with grey-green skin, empty pale eyes and tattered clothes hung with pond
+    weed. Spooky but not gory.
+  setting: crawling out of a misty bog
+
+- id: 41
+  slug: dune_scarab
+  name: Dune Scarab
+  size: small
+  look: >-
+    A beetle with a dark-teal shell that shines like metal, a broad head with a shovel edge, and strong, spiny front
+    legs for digging.
+  setting: rolling a ball of dung across a dune
+
+- id: 42
+  slug: mummy
+  name: Mummy
+  size: medium
+  look: >-
+    A gaunt figure wrapped in yellowed bandages, with loose ends trailing from its arms and two small glowing eyes in
+    a gap of the wrappings.
+  setting: shambling down a dim tomb corridor
+
+- id: 43
+  slug: sidewinder
+  name: Sidewinder
+  size: medium
+  look: >-
+    A sandy-tan viper with a zigzag pattern of darker brown down its back and small horn-like scales over its eyes.
+  setting: moving sideways across a dune, leaving curved tracks
+
+- id: 44
+  slug: cackler
+  name: Cackler
+  size: medium
+  look: >-
+    A scavenger like a hyena, with a sandy coat covered in dark spots, a sloping back, big round ears, a short
+    bristly mane and a grinning muzzle.
+  setting: laughing on a ridge in dry badlands
+
+- id: 45
+  slug: basker
+  name: Basker
+  size: medium
+  look: >-
+    A red-orange lizard whose scales glow faintly at their edges, with a row of small frills down its spine, a long
+    tail and clawed feet.
+  setting: soaking up sun on a hot rock
+
+- id: 47
+  slug: cinderpup
+  name: Cinderpup
+  size: medium
+  look: >-
+    A sturdy pup with a short orange coat, a glowing ember for a nose, charcoal-grey paws and a charcoal tail tip
+    like burnt wood, with a small flame tuft at the end.
+  setting: guarding a steaming vent in a volcanic field
+
+- id: 48
+  slug: magmaslug
+  name: Magmaslug
+  size: small
+  look: >-
+    A slug of living lava: a glowing orange body under plates of dark crusted rock, with bright cracks between the
+    plates and two short eye stalks.
+  setting: oozing across cooling black rock
+
+- id: 49
+  slug: spoutle
+  name: Spoutle
+  size: medium
+  look: >-
+    A turtle with teal-blue skin, a long nozzle-shaped snout and a smooth, domed shell with three small vent holes
+    on top.
+  setting: lying in a steaming hot spring with only its nose above water
+
+- id: 50
+  slug: sulphur_imp
+  name: Sulphur Imp
+  size: small
+  look: >-
+    A little mustard-yellow imp with two short horns, small bat wings, a pointed tail and a mischievous grin.
+  setting: crouching by a yellow sulphur vent, ready to play a prank
+
+- id: 52
+  slug: scythid
+  name: Scythid
+  size: medium
+  look: >-
+    A slender green mantis with sickle-shaped forearms, a triangular head with large eyes, and folded wings along
+    its back.
+  setting: waiting motionless in tall grass
+
+- id: 53
+  slug: snapvine
+  name: Snapvine
+  size: medium
+  look: >-
+    A rooted flytrap: a thick green vine stalk ending in a big jaw-shaped trap with spiny teeth and a red inside.
+    Broad leaves fan out at its base.
+  setting: rooted in a jungle swamp, its trap open
+
+- id: 54
+  slug: mossback_stag
+  name: Mossback Stag
+  size: large
+  look: >-
+    A stag with an olive-brown coat, moss across its back, and wide antlers with ferns growing from them.
+  setting: standing in a misty rainforest
+
+- id: 55
+  slug: kobold_scrapper
+  name: Kobold Scrapper
+  size: small
+  look: >-
+    A small humanoid with a dog's face and copper-brown fur, wearing a leather miner's apron, a dented iron helmet
+    and a belt of stolen tools.
+  setting: rummaging through a mining camp in a rocky canyon
+
+- id: 56
+  slug: stormstrider
+  name: Stormstrider
+  size: large
+  look: >-
+    A huge flightless bird with steel-blue feathers, long powerful legs, stubby wings and a crest of zigzag feathers
+    like lightning bolts.
+  setting: running across the plains under storm clouds
+
+- id: 57
+  slug: weeping_willow
+  name: Weeping Willow
+  size: large
+  look: >-
+    An old willow tree with a sad face in its trunk, long drooping branches that hang like hair, and a pair of
+    thick root legs.
+  setting: dragging its branches through a riverbank
+
+- id: 58
+  slug: needlewalker
+  name: Needlewalker
+  size: medium
+  look: >-
+    A walking cactus with two cactus arms, two short root legs and needles all over. A single pink flower blooms on
+    top of its head.
+  setting: walking across a desert at night under the stars
+
+- id: 59
+  slug: duskstalker
+  name: Duskstalker
+  size: medium
+  look: >-
+    A black lynx with tufted ears, violet eyes, a short tail, and wisps of shadow trailing from its paws.
+  setting: prowling a dark pine forest
+
+- id: 60
+  slug: vine_constrictor
+  name: Vine Constrictor
+  size: large
+  look: >-
+    A giant snake the colour of jungle vines, with a leafy frill behind its head and a twisting vine pattern down its
+    green body.
+  setting: coiled around a branch in the jungle canopy
+
+- id: 61
+  slug: rimehulk_yeti
+  name: Rimehulk Yeti
+  size: large
+  look: >-
+    A shaggy white ape giant with a pale-blue face, icicles hanging from its fur, and huge arms with blue-grey
+    knuckles.
+  setting: roaring on a snowy mountain slope
+
+- id: 62
+  slug: geyser_drake
+  name: Geyser Drake
+  size: medium
+  look: >-
+    A slender, long-bodied drake with sky-blue scales, a pearl-white belly, four short legs, frilled fins on its
+    cheeks and a row of soft fins down its back. Wisps of steam rise from its nostrils.
+  setting: coiled in a steaming pool
+
+- id: 63
+  slug: merrow_raider
+  name: Merrow Raider
+  size: medium
+  look: >-
+    A humanoid with teal scales, a finned crest on its head, webbed hands and feet, and a short sash of fishing net.
+    It carries a trident.
+  setting: wading ashore at high tide
+
+- id: 64
+  slug: dustwraith
+  name: Dustwraith
+  size: medium
+  look: >-
+    A whirl of sand-coloured dust shaped like a hooded figure in a tattered shroud, with two cold, pale eyes. Its
+    lower half fades into a small spinning dust devil.
+  setting: drifting over cold dunes at dusk
+
+- id: 65
+  slug: hill_ogre
+  name: Hill Ogre
+  size: large
+  look: >-
+    A huge humanoid brute with grey-green skin, a small head on a massive body, a loincloth of hides and a big
+    wooden club.
+  setting: stomping across a rocky hill
+
+- id: 66
+  slug: kelpie
+  name: Kelpie
+  size: large
+  look: >-
+    A dark blue-black water horse that is always dripping, with a mane and tail of wet seaweed and a saddle and
+    reins made of kelp.
+  setting: standing calmly at the edge of a lake
+
+- id: 67
+  slug: moonmare
+  name: Moonmare
+  size: large
+  look: >-
+    A pale white unicorn with a silvery mane and tail that glow softly, and a spiral horn of pearl.
+  setting: standing in a moonlit forest glade
+
+- id: 68
+  slug: stormback_ape
+  name: Stormback Ape
+  size: large
+  look: >-
+    A big silver-grey ape with a darker face, long powerful arms, and a broad back with a jagged pattern like a
+    lightning bolt.
+  setting: beating its chest in a jungle clearing
+
+- id: 69
+  slug: brineserpent
+  name: Brineserpent
+  size: large
+  look: >-
+    A long deep-blue sea serpent with a pale belly, ragged fins along its back, a finned crest on its head and a
+    tail that ends in a broad fin.
+  setting: rising from stormy surf
+
+- id: 70
+  slug: banshee
+  name: Banshee
+  size: medium
+  look: >-
+    A weeping ghost of a woman with long white hair, a pale face with dark tear streaks, and a flowing grey gown that
+    fades into mist below her waist.
+  setting: floating over a misty bog
+
+- id: 73
+  slug: salamander
+  name: Salamander
+  size: medium
+  look: >-
+    A lizard made of pure flame, with a bright yellow core, orange-red flame outlines and flickering flame tufts
+    along its spine.
+  setting: swimming through a river of lava
+
+- id: 74
+  slug: dune_devourer
+  name: Dune Devourer
+  size: large
+  look: >-
+    A huge sand serpent with an armoured body of sand-coloured segments, a wide jaw and small eyes that are almost
+    hidden.
+  setting: bursting out of a dune
+
+- id: 76
+  slug: rift_crawler
+  name: Rift Crawler
+  size: large
+  look: >-
+    A tangle of thin purple limbs around a dark core, with a single glowing violet eye. Parts of it look faint, as if
+    they were only half in this world.
+  setting: crawling out of a glowing violet crack in corrupted ground
+
+- id: 77
+  slug: fallen_knight
+  name: Fallen Knight
+  size: medium
+  look: >-
+    An empty suit of dark steel armour with two glowing eyes inside the helm, a torn cape and a notched sword.
+  setting: standing guard on a ruined battlefield
+
+- id: 106
+  slug: grinlantern
+  name: Grinlantern
+  size: small
+  look: >-
+    A round orange pumpkin with a candle burning inside and a jagged grin. A short curly stem on top, and two leafy
+    vine arms.
+  setting: sitting in a moonlit pumpkin patch
+
+- id: 107
+  slug: giftbox_mimic
+  name: Giftbox Mimic
+  size: small
+  look: >-
+    A red present with a big gold bow. Its lid opens like a mouth full of small teeth, two small eyes peek out from
+    the gap, and it has two tiny feet.
+  setting: hopping through a snowy village at midwinter
+
+- id: 108
+  slug: bloomhare
+  name: Bloomhare
+  size: small
+  look: >-
+    A soft pink hare with pink blossoms in its long ears, a white puff of a tail and bright eyes.
+  setting: hiding a painted egg in a spring meadow
+
+- id: 109
+  slug: not_a_blob
+  name: Not-a-Blob
+  size: small
+  look: >-
+    It looks exactly like a blob: a round drop of amber-orange jelly with a curled tip, black bead eyes and a tiny
+    smile. But it is slightly see-through and has a sly, knowing look.
+  setting: hiding among real blobs in short grass
+
+- id: 110
+  slug: restless_levy
+  name: Restless Levy
+  size: medium
+  look: >-
+    An undead farmhand soldier in a rotten leather jerkin and a dented iron cap, with grey skin and empty pale eyes,
+    holding a rusty pitchfork.
+  setting: rising from an old battlefield under the moon
+
+- id: 111
+  slug: grave_wisp
+  name: Grave Wisp
+  size: small
+  look: >-
+    A cold, pale-green flame shaped like a teardrop, with a faint face of two hollow eyes and a thin wisp trailing
+    below it.
+  setting: drifting above a lonely grave
+
+- id: 131
+  slug: lurelight
+  name: Lurelight
+  size: small
+  look: >-
+    A tangle of black bristles like a dark round bush, with two small yellow eyes. A thin stalk rises from its top
+    and curves forward, dangling a warm yellow light.
+  setting: hiding in the reeds of a misty bog, its light swaying
+
+- id: 132
+  slug: sand_spiderling
+  name: Sand Spiderling
+  size: small
+  look: >-
+    A young spider with a round, sandy-tan body, a pale stripe across its back and four small black eyes. Its eight
+    legs are long, thin and bright red.
+  setting: waiting at the bottom of a pit in loose sand
+
+- id: 133
+  slug: bog_cobra
+  name: Bog Cobra
+  size: medium
+  look: >-
+    A long brown snake with a cream belly that rears up and spreads a wide purple hood. The hood carries a pattern
+    like an angry face in yellow and black.
+  setting: rearing out of the reeds in a swamp
+
+- id: 134
+  slug: biteleaf
+  name: Biteleaf
+  size: small
+  look: >-
+    A sprout that stands on root legs, with a crown of four broad green leaves around a red bud. The edges of the
+    leaves are notched like teeth.
+  setting: standing still among the bushes by a riverbank
+
+# --- Elites --------------------------------------------------------------------------------------------------------
+
+- id: 37
+  slug: war_wraith
+  name: War Wraith
+  size: large
+  look: >-
+    A tall shape of dark smoke draped in torn war banners, with a crown of broken spear shafts and a pale light
+    burning in its chest.
+  setting: walking across a battlefield on a moonless night
+
+- id: 46
+  slug: boulderkin
+  name: Boulderkin
+  size: large
+  look: >-
+    A walking hill of grey-brown stone with a broad body, deep cracks, huge rocky fists, small glowing eyes and
+    tufts of grass on its shoulders.
+  setting: plodding through a canyon in the badlands
+
+- id: 51
+  slug: sunmane
+  name: Sunmane
+  size: large
+  look: >-
+    A golden lion with a huge mane that glows like the dawn, fading from yellow to warm orange at the tips.
+  setting: leading its pride across the savanna at sunrise
+
+- id: 71
+  slug: hydra
+  name: Hydra
+  size: large
+  look: >-
+    A big swamp lizard with green scales, a heavy body and five heads on long necks, each with yellow eyes.
+  setting: rising out of a swamp
+
+- id: 72
+  slug: frost_wyvern
+  name: Frost Wyvern
+  size: large
+  look: >-
+    A white wyvern with its wings as front limbs, an ice-blue crest of spikes, ice-blue wing membranes and a long,
+    thin tail.
+  setting: perched on the edge of a glacier crack
+
+- id: 75
+  slug: canyon_wyvern
+  name: Canyon Wyvern
+  size: large
+  look: >-
+    A rusty-orange wyvern with its wings as front limbs, large swept-back horns, a long neck and a tail with a
+    fan-shaped tip.
+  setting: riding hot winds above a red canyon
+
+- id: 78
+  slug: fallen_seraph
+  name: Fallen Seraph
+  size: large
+  look: >-
+    A tall dark angel with tattered black wings, a cracked black halo, a pale face with dark eyes, and torn robes in
+    deep purple.
+  setting: hovering above corrupted ground
+
+- id: 112
+  slug: oathbound_revenant
+  name: Oathbound Revenant
+  size: medium
+  look: >-
+    An undead captain in heavy grey plate with a torn tabard, two glowing eyes inside the helm and a sword planted in
+    front of it.
+  setting: holding its line on an old battlefield
+
+- id: 135
+  slug: triblob
+  name: Triblob
+  size: medium
+  look: >-
+    Three jelly blobs stuck together into one lumpy body: a blue one, a sandy one and a green one, each with its own
+    pair of black bead eyes and a curled tip on top.
+  setting: bouncing through a riverside meadow
+
+# --- Bosses --------------------------------------------------------------------------------------------------------
+
+- id: 2
+  slug: deathbringer_of_doom
+  name: Deathbringer of Doom
+  size: huge
+  look: >-
+    A towering figure in an oversized black cloak that hides its hands and feet. Its head is an orange skull with
+    red glowing eyes and a mouth full of fangs.
+  setting: looming over a dark plain, cloak billowing
+
+- id: 79
+  slug: blob_queen
+  name: Blob Queen
+  size: huge
+  look: >-
+    A huge, quivering drop of pink jelly with a curled tip, a jelly crown on top, black bead eyes and a smug smile.
+  setting: lounging in a meadow surrounded by small blobs
+
+- id: 80
+  slug: golden_scarab
+  name: Golden Scarab
+  size: medium
+  look: >-
+    A beetle with a shell of beaten gold, engraved with patterns, and a jewel set on its forehead.
+  setting: crawling over a pile of treasure in a buried vault
+
+- id: 81
+  slug: flamestripe
+  name: Flamestripe
+  size: huge
+  look: >-
+    A tiger with an orange coat and black stripes that glow like coals at their edges, with a fiery tail tip.
+  setting: stalking through smoke over a burning savanna
+
+- id: 82
+  slug: hive_queen
+  name: Hive Queen
+  size: huge
+  look: >-
+    A huge queen bee with a striped yellow and black body, a crown-shaped crest, four shining wings and a long
+    stinger.
+  setting: hovering in front of a hive the size of a house
+
+- id: 83
+  slug: orc_overlord
+  name: Orc Overlord
+  size: huge
+  look: >-
+    A massive green-skinned orc warlord in armour made of trophies: skulls, tusks and pelts. He carries a war horn
+    on his belt and a big axe.
+  setting: standing in front of his war camp in a dark forest
+
+- id: 84
+  slug: lakesong_undine
+  name: Lakesong Undine
+  size: medium
+  look: >-
+    A spirit of clear water shaped like a woman, with a turquoise body that is partly see-through, long flowing hair
+    made of water and a gown that turns into a stream.
+  setting: singing on a still lake at dawn
+
+- id: 85
+  slug: drowned_captain
+  name: Drowned Captain
+  size: medium
+  look: >-
+    A ghostly ship captain in a torn coat and a tricorn hat, with dark-teal skin, a skull-like face, a cutlass and
+    seaweed hanging from his shoulders.
+  setting: standing on the deck of a wrecked ship in fog
+
+- id: 86
+  slug: ninefold_vixen
+  name: Ninefold Vixen
+  size: medium
+  look: >-
+    An elegant coral-orange fox with nine flaming tails, each with a white tip, and red markings around her eyes.
+  setting: leaping between old shrines in the mountains
+
+- id: 87
+  slug: ancient_rootfather
+  name: Ancient Rootfather
+  size: huge
+  look: >-
+    An ancient tree giant with a dark-brown bark body, root legs and a whole grove of small trees growing on its
+    back. Its face is old, wise and angry.
+  setting: rising slowly in a dark forest
+
+- id: 88
+  slug: lantern_mother
+  name: Lantern Mother
+  size: medium
+  look: >-
+    A great pale-green flame shaped like a woman with flowing hair, surrounded by several small wisps that orbit
+    her.
+  setting: floating over a bog at night
+
+- id: 89
+  slug: sand_pharaoh
+  name: Sand Pharaoh
+  size: huge
+  look: >-
+    An undead king with a golden death mask, a striped royal headdress, wrappings under gold jewellery and a curved
+    staff.
+  setting: rising from a sarcophagus in a tomb full of gold
+
+- id: 90
+  slug: rafflesia_queen
+  name: Rafflesia Queen
+  size: huge
+  look: >-
+    A giant crimson flower with five thick petals covered in pale spots, a gaping centre and thick vines for legs.
+  setting: sitting in a jungle swamp, pollen in the air
+
+- id: 91
+  slug: fumarole_dragon
+  name: Fumarole Dragon
+  size: huge
+  look: >-
+    A dragon with sulphur-yellow scales, crusted mineral spikes on its back, and yellow gas rising from its jaws.
+  setting: sleeping in a yellow hot-spring basin
+
+- id: 92
+  slug: antlered_ancient
+  name: Antlered Ancient
+  size: huge
+  look: >-
+    A white stag with glowing antlers made of light, a pale glowing coat and gentle golden eyes.
+  setting: standing in an old forest glade
+
+- id: 93
+  slug: garm
+  name: Garm
+  size: huge
+  look: >-
+    A giant wolf of ice with pale-blue fur, ice crystals along its spine, frost breath and glowing pale eyes.
+  setting: howling on a tundra in a blizzard
+
+- id: 94
+  slug: stormcaller_roc
+  name: Stormcaller Roc
+  size: huge
+  look: >-
+    A huge yellow bird of prey with wide wings that crackle with lightning, a crest of spiked feathers and fierce
+    eyes.
+  setting: calling down lightning above a mountain peak
+
+- id: 95
+  slug: rimetusk_ancient
+  name: Rimetusk Ancient
+  size: huge
+  look: >-
+    An ancient mammoth with grey-brown fur and frost on it, and enormous curved tusks.
+  setting: breaking out of a sheet of ice
+
+- id: 96
+  slug: baphor
+  name: Baphor, the Horned Abbot
+  size: huge
+  look: >-
+    A goat-headed demon in dark monk's robes, with big curved horns, red eyes and a huge scythe.
+  setting: preaching in the badlands under a blood-red sky
+
+- id: 97
+  slug: magma_titan
+  name: Magma Titan
+  size: huge
+  look: >-
+    A walking volcano with a body of black rock, glowing lava cracks, a crater on its back that smokes, and huge
+    fists.
+  setting: rising from a lava field
+
+- id: 98
+  slug: jade_sky_serpent
+  name: Jade Sky Serpent
+  size: huge
+  look: >-
+    A long jade-green dragon with a mane of cloud-white feathers, four small clawed limbs, long whiskers and a
+    pearl set in its forehead.
+  setting: circling above rain clouds over the jungle
+
+- id: 99
+  slug: hollow_king
+  name: The Hollow King
+  size: huge
+  look: >-
+    A skeletal king in dark armour with a black crown, a long tattered cloak and a dark sword. Two cold lights burn
+    in his eye sockets.
+  setting: sitting on a throne in a ruined hall
+
+- id: 100
+  slug: ember_phoenix
+  name: Ember Phoenix
+  size: huge
+  look: >-
+    A huge bird of living flame with long, flowing tail feathers and wings that glow red to yellow.
+  setting: rising from fresh lava
+
+- id: 101
+  slug: ossuary_wyrm
+  name: Ossuary Wyrm
+  size: huge
+  look: >-
+    The skeleton of an ancient dragon, its bones bleached and cracked, with violet light burning in its skull.
+  setting: crawling across a cold desert of dark stone
+
+- id: 102
+  slug: leviathan
+  name: Leviathan
+  size: huge
+  look: >-
+    A sea dragon as long as an island, with a dark-blue serpent body, a head the size of a whale's, fins like sails
+    and coral growing on its back.
+  setting: surfacing far out at sea
+
+- id: 103
+  slug: behemoth
+  name: Behemoth
+  size: huge
+  look: >-
+    A horned giant on four massive legs, with a body of dark-brown hide and rock plates, two huge curved horns and a
+    heavy tail.
+  setting: walking across the plains, leaving deep tracks
+
+- id: 104
+  slug: ember_sovereign
+  name: Ember Sovereign
+  size: huge
+  look: >-
+    A living mass of magma and slag shaped like a crowned giant, glowing red-orange through cracks of black crust.
+  setting: standing in a deep volcanic cave
+
+- id: 105
+  slug: mire_mother
+  name: Mire Mother
+  size: huge
+  look: >-
+    A vast, rotting bog creature made of mud, roots and weeds, with pods on its flanks that bud small creatures.
+  setting: rising out of a swamp
+
+- id: 129
+  slug: vengeful_shade
+  name: Vengeful Shade
+  size: medium
+  look: >-
+    The pale-blue ghost of a commander in old armour and a long cloak, holding a sword and with a stern face.
+  setting: walking across a moonlit battlefield
+
+# --- Zone-only mobs ------------------------------------------------------------------------------------------------
+
+- id: 114
+  slug: melee_guardian
+  name: Melee Guardian
+  size: medium
+  look: >-
+    A watcher of brass and clockwork shaped like a knight, with gears visible at the joints, a round shield and a
+    short sword.
+  setting: guarding the gate of a stronghold
+
+- id: 115
+  slug: archer_guardian
+  name: Archer Guardian
+  size: medium
+  look: >-
+    A watcher of brass and clockwork shaped like an archer, with gears visible at the joints, a brass bow and a
+    quiver of brass arrows.
+  setting: standing on the wall of a stronghold
+
+- id: 116
+  slug: rift_warden
+  name: Rift Warden
+  size: large
+  look: >-
+    A shape of violet light inside a frame of floating stone blocks, with a single glowing eye.
+  setting: standing in front of a glowing rift
+
+- id: 117
+  slug: storm_heron
+  name: Storm Heron
+  size: large
+  look: >-
+    A grey heron as tall as a man, with long legs, a long neck, and feathers crackling with blue sparks.
+  setting: wading in a marsh as a storm breaks at dusk
+
+- id: 118
+  slug: silver_hart
+  name: Silver Hart
+  size: large
+  look: >-
+    A white stag whose coat shines like the moon, with silver antlers and calm dark eyes.
+  setting: standing in an old forest under a full moon
+
+- id: 119
+  slug: whiteveil_lynx
+  name: Whiteveil Lynx
+  size: medium
+  look: >-
+    A great pale lynx with thick white fur, faint grey spots, tufted ears and pale-blue eyes.
+  setting: hunting through falling snow on a dark night
+
+- id: 120
+  slug: brigand
+  name: Brigand
+  size: medium
+  look: >-
+    An outlaw in patched leather armour with a hood, a scarf over the lower face and a short sword.
+  setting: waiting in the hills above a town road
+
+- id: 121
+  slug: rift_crystal
+  name: Rift Crystal
+  size: medium
+  look: >-
+    A cluster of violet crystals growing out of the ground, with a soft glow pulsing inside them.
+  setting: growing at the edge of an open rift
+
+- id: 122
+  slug: void_sovereign
+  name: Void Sovereign
+  size: huge
+  look: >-
+    A crowned shadow taller than a house, with a body of dark smoke, long thin arms and two white eyes.
+  setting: rising out of a tear in the sky at the end of the world
+
+- id: 123
+  slug: corruption_crystal
+  name: Corruption Crystal
+  size: medium
+  look: >-
+    A cluster of dull grey crystals pushing through dead ground, slick with a dark oily film.
+  setting: sprouting from rotting ground
