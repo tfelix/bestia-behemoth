@@ -1,9 +1,11 @@
 # How each bestia looks, for generated artwork. tools/client/bestia_art_prompts.py turns this into prompts.csv.
 #
-# look: the creature alone, as all views should show it: body, colours, and what the side and back show.
+# look: the solid creature alone, as all views should show it: body, colours, and what the side and back show.
+#       Give counts (two horns, nine tails) so every view and both images agree.
 #       Describe the design itself; never name a creature from another game.
 # setting: where the compendium painting shows it, as "<pose> <place>".
 # size: small, medium, large or huge (bosses).
+# effects: fire, smoke, glow and the like that the game adds as particles. Never part of look.
 #
 # Ids and names follow bestia-docs data/bestias.yaml; the guardians, rift and event mobs at the end only exist in
 # the zone. Townsfolk, envoys, priests and the GM Bestia are people, not bestia, so they are not listed.
@@ -389,9 +391,10 @@
   name: Cinderpup
   size: medium
   look: >-
-    A sturdy pup with a short orange coat, a glowing ember for a nose, charcoal-grey paws and a charcoal tail tip
-    like burnt wood, with a small flame tuft at the end.
-  setting: guarding a steaming vent in a volcanic field
+    A sturdy pup with a short orange coat, a cream chest and muzzle, pointed ears, a black nose, charcoal-grey paws
+    and one bushy tail with a charcoal-grey tip like burnt wood.
+  effects: the ember glow on its nose and the small flame on its tail tip
+  setting: standing guard on a rocky ledge in a volcanic field
 
 - id: 48
   slug: magmaslug

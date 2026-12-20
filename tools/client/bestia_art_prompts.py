@@ -3,12 +3,11 @@
 
     python3 tools/client/bestia_art_prompts.py
 
-Each bestia gets two images:
-- sheet: front, side and back view on light grey, as input for a mesh generator. Cut it into three images later.
-- compendium: a watercolour painting in its habitat on white, for the compendium. About 1K is enough.
-
-For a consistent set, approve one sheet first and pass it as style reference for the others. Then pass each
-bestia's own sheet as reference for its compendium painting, so both show the same design.
+Each bestia gets two square images, both from GPT Image 2.6 Sunburst (2K, Mittel, Unbegrenzt):
+- sheet: front, back, right and left view in a 2x2 grid on light grey, as input for a mesh generator. Cut it into
+  its four quadrants later.
+- compendium: a watercolour painting in its habitat on white. Generate it with the bestia's own sheet attached as
+  reference (the `reference` column), so both images show the same design.
 """
 import csv
 from pathlib import Path
@@ -20,8 +19,13 @@ ART_DIR = Path(__file__).resolve().parents[2] / "assets" / "bestia-art"
 # No game or artist names: the look should come from these words, not from copying an existing franchise.
 CLEAN_ANIME = (
     "Clean anime creature design in the style of 1990s monster-collecting game artwork: bold, clean dark outlines, "
-    "flat cel shading with one shadow tone, simple readable shapes, a small bright palette, friendly appeal, "
-    "no fine texture detail."
+    "simple readable shapes, a small bright palette, friendly appeal, no fine texture detail."
+)
+
+# The game draws these as particles, so the mesh and its texture must not contain them.
+NO_EFFECTS = (
+    "Do not draw any fire, flames, embers, sparks, smoke, steam, mist, glow, light rays, magic or particles; "
+    "the game adds these as effects."
 )
 
 SIZE = {
@@ -32,50 +36,62 @@ SIZE = {
 }
 
 
+def effects_sentence(bestia: dict) -> str:
+    effects = bestia.get("effects")
+    return f"In particular, leave out {effects}; draw only the solid body." if effects else ""
+
+
 def sheet_prompt(bestia: dict) -> str:
-    return " ".join([
-        f"Character turnaround sheet of {bestia['name']}, {SIZE[bestia['size']]}.",
+    return " ".join(filter(None, [
+        f"Character model sheet of {bestia['name']}, {SIZE[bestia['size']]}.",
         bestia["look"],
-        "Three views of the same creature side by side at the same scale, standing on one ground line: "
-        "front view, side view facing left, back view.",
-        # Mesh generators read silhouettes: open poses and hard-edged effects keep the shape clean.
-        "Orthographic, no perspective, neutral standing pose, mouth closed, limbs slightly apart from the body, "
-        "even flat lighting, no cast shadows, plain very light neutral grey background (#f0f0f0). Draw fire, glow and smoke as solid shapes "
-        "with clear edges.",
+        # Each quadrant becomes one input image for the mesh generator, so no view may cross into another.
+        "A square image split into a 2x2 grid of four equal quadrants. Each quadrant shows the same creature once, "
+        "at the same scale and height: top left front view, top right back view, bottom left right side view with "
+        "the head pointing to the right edge, bottom right left side view with the head pointing to the left edge. "
+        "Each view is centred in its quadrant with a wide empty margin, and no part of it touches or crosses into "
+        "another quadrant. No dividing lines.",
+        "Orthographic, no perspective, neutral standing pose, mouth closed, limbs slightly apart from the body.",
+        "Flat colours only: no shading, no shadow tones, no highlights, no gradients, no cast shadows. "
+        "Plain very light neutral grey background (#f0f0f0).",
+        NO_EFFECTS,
+        effects_sentence(bestia),
+        "All four views match exactly: same colours, markings and number of parts, with no extra or missing limbs, "
+        "tails, ears, eyes or fingers.",
         CLEAN_ANIME,
         "No text, no labels, no frames, no floor drawn.",
-    ])
+    ]))
 
 
 def compendium_prompt(bestia: dict) -> str:
-    return " ".join([
+    return " ".join(filter(None, [
         f"Hand-drawn watercolour illustration of {bestia['name']} for a naturalist's bestiary.",
+        "The attached model sheet is the exact design: same body shape, colours, markings and number of parts, "
+        "with no extra tails, limbs or features and nothing the sheet does not show.",
         bestia["look"],
+        NO_EFFECTS,
+        effects_sentence(bestia),
         f"It is shown {bestia['setting']}, in a lively, natural pose.",
         "Loose pencil underdrawing, soft transparent watercolour washes with gentle blooms, visible paper grain, "
-        "the scene fading out to plain white paper at the edges, white background.",
+        "the scene fading out to plain white paper at the edges, white background, no vignette or dark corners.",
         "Simple, clean creature design with clear shapes and friendly appeal, like 1990s monster-collecting game "
         "artwork, not realistic.",
         "No text, no labels, no border.",
-    ])
-
-
-VARIANTS = [
-    ("sheet", "16:9", sheet_prompt),
-    ("compendium", "1:1", compendium_prompt),
-]
+    ]))
 
 
 def main():
     bestias = yaml.safe_load((ART_DIR / "bestias.yaml").read_text())
     with open(ART_DIR / "prompts.csv", "w", newline="") as out:
         writer = csv.writer(out)
-        writer.writerow(["id", "name", "variant", "aspect_ratio", "file", "prompt"])
+        writer.writerow(["id", "name", "variant", "aspect_ratio", "file", "reference", "prompt"])
         for bestia in bestias:
-            for variant, aspect_ratio, prompt in VARIANTS:
-                file = f"{bestia['id']}_{bestia['slug']}_{variant}.png"
-                writer.writerow([bestia["id"], bestia["name"], variant, aspect_ratio, file, prompt(bestia)])
-    print(f"{len(bestias)} bestia, {len(bestias) * len(VARIANTS)} prompts -> {ART_DIR / 'prompts.csv'}")
+            stem = f"{bestia['id']}_{bestia['slug']}"
+            writer.writerow([bestia["id"], bestia["name"], "sheet", "1:1", f"{stem}_sheet.png", "",
+                             sheet_prompt(bestia)])
+            writer.writerow([bestia["id"], bestia["name"], "compendium", "1:1", f"{stem}_compendium.png",
+                             f"{stem}_sheet.png", compendium_prompt(bestia)])
+    print(f"{len(bestias)} bestia, {len(bestias) * 2} prompts -> {ART_DIR / 'prompts.csv'}")
 
 
 if __name__ == "__main__":
