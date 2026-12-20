@@ -9,6 +9,7 @@ import net.bestia.zone.ecs.core.Ghost
 import net.bestia.zone.ecs.core.Phase
 import net.bestia.zone.ecs.core.System
 import net.bestia.zone.ecs.core.World
+import net.bestia.zone.identity.MasterEntityResolver
 import org.springframework.stereotype.Component as SpringComponent
 
 /**
@@ -22,6 +23,7 @@ import org.springframework.stereotype.Component as SpringComponent
 class GhostHitRelaySystem(
   private val link: NodeLink,
   private val feed: GhostFeed,
+  private val masters: MasterEntityResolver,
 ) : System {
   override val phase = Phase.COMBAT
   override val after = setOf(AttackSystem::class)
@@ -50,7 +52,10 @@ class GhostHitRelaySystem(
   }
 
   private fun send(world: World, ownerNodeId: Int, landed: GhostHits) {
-    landed.hits.map { it.sourceEntityId }.distinct().forEach { feed.showNow(world, ownerNodeId, it) }
+    val attackers = landed.hits.map { it.sourceEntityId }.distinct()
+    // With the master behind a bestia: the owner credits and blames the master for what its bestia did.
+    (attackers + attackers.mapNotNull { masters.masterEntityOf(world, it) }).distinct()
+      .forEach { feed.showNow(world, ownerNodeId, it) }
 
     // An owner that cannot be reached is gone or restarting, and its ghosts go with it: the hit hits nothing.
     link.send(ownerNodeId, LinkTopic.GHOST_HITS, landed.encode())

@@ -25,6 +25,8 @@ import net.bestia.zone.battle.ecs.level.Level
 import net.bestia.zone.entity.ecs.Dead
 import net.bestia.zone.entity.ecs.Living
 import net.bestia.zone.entity.observe.KillFact
+import net.bestia.zone.entity.observe.KillDue
+import net.bestia.zone.ecs.core.Ghost
 import net.bestia.zone.entity.observe.KillObserver
 import net.bestia.zone.ecs.core.ComponentClassSet
 import net.bestia.zone.ecs.core.World
@@ -258,5 +260,56 @@ class DeathSystemTest {
 
     assertEquals(listOf(KillFact(7L, Vec3L(1, 2, 3), setOf(killer), 1, false, damageShares = mapOf(killer to 1f))), heard)
     assertFalse(bystander in heard.single().creditedMasters)
+  }
+
+  @Test
+  fun `a kill earned by a master of another node is counted on the place here and left for that node`() {
+    val world = testWorld()
+    val killer = world.createEntity { eid ->
+      add(eid, Master(1L))
+      add(eid, Ghost(OTHER_NODE))
+    }
+    val mob = world.deadBestia()
+    world.add(mob, TakenDamage().apply { addDamage(killer, 10) })
+
+    val heardOnThePlace = mutableListOf<KillFact>()
+    val heardOnTheMaster = mutableListOf<KillFact>()
+    val calculator = mockk<ExperienceGainCalculator> {
+      every { calculate(any(), any(), any(), any()) } returns mapOf(killer to 10)
+    }
+    val observed = DeathSystem(
+      experienceGainCalculator = calculator,
+      mobLootSpawner = lootSpawner,
+      deletionQueue = deletionQueue,
+      expSplitter = KillExpSplitter(ConnectionInfoService(), PartyRulesConfig()),
+      lootClaims = KillLootClaims(ConnectionInfoService(), WorldRulesConfig(tickRate = 10), PartyRulesConfig()),
+      notableKills = mockk<KillReporter>(relaxed = true),
+      spill = { _, _ -> },
+      killObservers = listOf(observer(heardOnThePlace), observer(heardOnTheMaster, countsOnTheMaster = true)),
+    )
+
+    observed.update(world, 0f)
+
+    assertEquals(setOf(killer), heardOnThePlace.single().creditedMasters)
+    assertTrue(heardOnTheMaster.isEmpty())
+    val owed = world.takeOwed(KillDue::class).single()
+    assertEquals(killer to OTHER_NODE, owed.entityId to owed.ownerNodeId)
+    assertEquals(7L, owed.due.kill.speciesId)
+  }
+
+  private fun observer(heard: MutableList<KillFact>, countsOnTheMaster: Boolean = false): KillObserver {
+    return object : KillObserver {
+      override val reads: ComponentClassSet = emptySet()
+      override val writes: ComponentClassSet = emptySet()
+      override val countsOnTheMaster = countsOnTheMaster
+
+      override fun onKill(world: World, kill: KillFact) {
+        heard += kill
+      }
+    }
+  }
+
+  private companion object {
+    const val OTHER_NODE = 32
   }
 }
