@@ -3,6 +3,10 @@ package net.bestia.zone.cluster.harness
 import net.bestia.protocol.EnvelopeProto.Envelope
 import net.bestia.protocol.GetSelfProto.GetSelfCMSG
 import net.bestia.zone.cluster.harness.PlayerAtTheBorder.Companion.WAIT
+import net.bestia.zone.cluster.presence.PlayersOfOtherNodes
+import net.bestia.zone.master.bestia.OwnedBestiasPublisher
+import net.bestia.zone.master.bestia.PlayerBestiaCreateOperation
+import net.bestia.zone.master.bestia.PlayerBestiaCreateOperation.PlayerBestiaCreateData
 import net.bestia.zone.session.ClientInbound
 import net.bestia.zone.session.ConnectionInfoService
 import net.bestia.zone.util.EntityId
@@ -47,6 +51,18 @@ class BorderBestiaListTest {
 
     await().atMost(WAIT).until { listed().isNotEmpty() }
     assertEquals(leftBehind, listed())
+  }
+
+  @Test
+  fun `a bestia the master gets on the west node is told to its player on the east node`() {
+    await().atMost(WAIT).until { world.west.bean<PlayersOfOtherNodes>().nodeOf(player.accountId) == SplitWorld.EAST_NODE_ID }
+    val masterId = world.east.bean<ConnectionInfoService>().getMasterId(player.accountId)
+    val caught = world.west.bean<PlayerBestiaCreateOperation>()
+      .createAndSpawn(masterId, PlayerBestiaCreateData(bestiaIdentifier = "blob", spawnPosition = player.home))
+
+    world.west.bean<OwnedBestiasPublisher>().publish(player.accountId)
+
+    await().atMost(WAIT).until { player.shown.any { told -> told.hasOwnedBestias() && told.ownedBestias.bestiasList.any { it.entityId == caught.entityId } } }
   }
 
   private fun listed(): Set<EntityId> {
