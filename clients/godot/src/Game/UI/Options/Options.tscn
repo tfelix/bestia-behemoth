@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://df51h0nyi66q4"]
 
 [ext_resource type="Script" uid="uid://cklgm57r2xjdv" path="res://Game/UI/Options/options.gd" id="1_n6rr4"]
+[ext_resource type="Texture2D" path="res://Menu/Main/bestia_wordmark.png" id="2_wordmark"]
 
 [node name="Options" type="Control" unique_id=249081915]
 layout_mode = 3
@@ -45,11 +46,12 @@ layout_mode = 2
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="Label" type="Label" parent="Menu/CenterContainer/PanelContainer/VBoxContainer" unique_id=1873035729]
+[node name="BestiaLogo" type="TextureRect" parent="Menu/CenterContainer/PanelContainer/VBoxContainer" unique_id=1873035729]
+custom_minimum_size = Vector2(240, 80)
 layout_mode = 2
-theme_type_variation = &"MenuTitle"
-text = "BESTIA"
-horizontal_alignment = 1
+texture = ExtResource("2_wordmark")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="ContinueButton" type="Button" parent="Menu/CenterContainer/PanelContainer/VBoxContainer" unique_id=1262907589]
 layout_mode = 2
@@ -63,10 +65,6 @@ text = "Respawn"
 [node name="SettingsButton" type="Button" parent="Menu/CenterContainer/PanelContainer/VBoxContainer" unique_id=110000030]
 layout_mode = 2
 text = "Settings"
-
-[node name="ReportBugButton" type="Button" parent="Menu/CenterContainer/PanelContainer/VBoxContainer"]
-layout_mode = 2
-text = "Report Bug"
 
 [node name="MasterSelectButton" type="Button" parent="Menu/CenterContainer/PanelContainer/VBoxContainer" unique_id=324027276]
 layout_mode = 2
