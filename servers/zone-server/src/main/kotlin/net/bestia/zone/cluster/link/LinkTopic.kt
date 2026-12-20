@@ -102,7 +102,13 @@ enum class LinkTopic(val wireId: Int, val stream: LinkStream) {
   OWNED_BESTIAS_CHANGED(36, LinkStream.RELAY),
 
   /** Offers the session of a player who wants to drive an entity the receiver may simulate. A call. */
-  SESSION_MOVE(37, LinkStream.CALLS);
+  SESSION_MOVE(37, LinkStream.CALLS),
+
+  /** A player logs out, or left, while it drives a bestia away from its master, which the receiver may simulate. */
+  MASTER_ORDER(38, LinkStream.RELAY),
+
+  /** The master of an account that plays on the receiver logged out on the sending node. */
+  PLAY_IS_OVER(39, LinkStream.RELAY);
 
   companion object {
     private val byWireId = entries.associateBy { it.wireId }

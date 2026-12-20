@@ -98,7 +98,7 @@ class MoveEntityHandlerTest {
 
     return MoveEntityHandler(
       connectionInfoService = connectionInfoService,
-      logoutCancelService = LogoutCancelService(),
+      logoutCancelService = LogoutCancelService(io.mockk.mockk(relaxed = true)),
       castCancelService = CastCancelService(),
       attackCancelService = AttackCancelService(),
       deadActionGuard = DeadActionGuard(),

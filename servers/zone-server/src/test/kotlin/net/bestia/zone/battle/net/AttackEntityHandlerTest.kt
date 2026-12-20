@@ -57,7 +57,7 @@ class AttackEntityHandlerTest {
         BasicAttackResolver(mockk(relaxed = true)),
         mockk(relaxed = true)
       ),
-      logoutCancelService = LogoutCancelService(),
+      logoutCancelService = LogoutCancelService(io.mockk.mockk(relaxed = true)),
       deadActionGuard = DeadActionGuard(),
       actionGuard = ActionGuard(),
       unrulyGuard = mockk(relaxed = true),

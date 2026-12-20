@@ -28,6 +28,7 @@ import org.springframework.stereotype.Component as SpringComponent
 class LogoutSystem(
   private val outMessageProcessor: OutMessageProcessor,
   private val connectionInfoService: ConnectionInfoService,
+  private val elsewhere: LogoutElsewhere,
 ) : System {
   override val phase = Phase.UPKEEP
 
@@ -70,6 +71,7 @@ class LogoutSystem(
         VanishEntitySMSG(entityId = entityId, kind = VanishEntitySMSG.VanishKind.GONE)
       )
       connectionInfoService.deactivateSession(accountId)
+      elsewhere.ended(accountId)
     }
 
     // Reuse the standard persist-then-remove path (picked up next tick by PersistAndRemoveSystem).

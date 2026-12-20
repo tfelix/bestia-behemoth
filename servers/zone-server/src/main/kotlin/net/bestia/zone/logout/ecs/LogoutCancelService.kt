@@ -1,5 +1,6 @@
 package net.bestia.zone.logout.ecs
 
+import net.bestia.zone.identity.ecs.Account
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Service
@@ -10,9 +11,18 @@ import org.springframework.stereotype.Service
  * every "the player did something" cancel path funnels through here. No-op when nothing is pending.
  */
 @Service
-class LogoutCancelService {
+class LogoutCancelService(
+  private val elsewhere: LogoutElsewhere,
+) {
 
   fun cancelLogout(world: World, entityId: EntityId) {
+    // The copy of a master of another node shows its countdown. Only that node can stop it.
+    if (world.isGhost(entityId)) {
+      val accountId = world.get(entityId, Account::class)?.accountId ?: return
+      if (world.has(entityId, LogoutIntent::class)) elsewhere.cancel(world, entityId, accountId)
+      return
+    }
+
     world.remove(entityId, LogoutIntent::class)
   }
 }
