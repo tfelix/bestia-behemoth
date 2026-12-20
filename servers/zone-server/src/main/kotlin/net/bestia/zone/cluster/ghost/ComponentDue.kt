@@ -5,8 +5,9 @@ import net.bestia.zone.ecs.core.World
 import net.bestia.zone.util.EntityId
 
 /**
- * A component as this node changed it on the copy of an entity. The node that simulates the entity takes it
- * over as it is. Only for a component no other node changes meanwhile: the last one written wins.
+ * A component as this node set it on the copy of an entity. The node that simulates the entity takes it over
+ * as it is, so the last one written wins: only for what a player decides itself, like an oath. Anything that
+ * adds up is a [ChangeForOwner].
  */
 class ComponentDue(val component: Component) {
 

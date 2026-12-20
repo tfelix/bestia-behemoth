@@ -3,7 +3,7 @@ package net.bestia.zone.cluster.harness
 import net.bestia.protocol.EnvelopeProto.Envelope
 import net.bestia.protocol.SelectActiveEntityProto.SelectActiveEntity
 import net.bestia.zone.battle.ecs.status.StatusPoints
-import net.bestia.zone.cluster.ghost.ComponentDue
+import net.bestia.zone.cluster.ghost.ChangeForOwner
 import net.bestia.zone.cluster.harness.PlayerAtTheBorder.Companion.WAIT
 import net.bestia.zone.economy.CommodityItems
 import net.bestia.zone.ecs.core.World
@@ -18,6 +18,7 @@ import net.bestia.zone.session.ClientInbound
 import net.bestia.zone.session.ConnectionInfoService
 import net.bestia.zone.util.EntityId
 import net.bestia.zone.workexp.WorkExpLedger
+import net.bestia.zone.workexp.WorkPaidUntil
 import org.awaitility.Awaitility.await
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.BeforeAll
@@ -86,12 +87,8 @@ class BorderWritesToTheMasterTest {
 
   @Test
   @Order(3)
-  fun `a component changed on the copy is the master's`() {
-    world.onTick(world.east) {
-      val ledger = get(master, WorkExpLedger::class) ?: add(master, WorkExpLedger())
-      ledger.paidUntilMs = PAID_UNTIL
-      ComponentDue.owe(this, master, ledger)
-    }
+  fun `a small change to the copy is made to the master too`() {
+    world.onTick(world.east) { ChangeForOwner.owe(this, master, WorkPaidUntil(PAID_UNTIL)) }
 
     await().atMost(WAIT).until { world.onTick(world.west) { get(master, WorkExpLedger::class)?.paidUntilMs } == PAID_UNTIL }
   }

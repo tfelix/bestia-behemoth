@@ -1,6 +1,6 @@
 package net.bestia.zone.crafting.discovery
 
-import net.bestia.zone.cluster.ghost.ComponentDue
+import net.bestia.zone.cluster.ghost.ChangeForOwner
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.protocol.OperationErrorProto.OpError
 import net.bestia.zone.crafting.Crafters
@@ -88,7 +88,7 @@ class DiscoveryService(
         world.modify(masterEntityId) { id ->
           get(id, KnownRecipes::class)?.let {
             it.learn(result.recipeId)
-            ComponentDue.owe(this, id, it)
+            ChangeForOwner.owe(this, id, RecipeLearned(result.recipeId))
           }
         }
       }

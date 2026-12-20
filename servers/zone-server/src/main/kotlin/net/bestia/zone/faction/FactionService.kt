@@ -1,5 +1,6 @@
 package net.bestia.zone.faction
 
+import net.bestia.zone.cluster.ghost.ChangeForOwner
 import net.bestia.zone.cluster.ghost.ComponentDue
 import net.bestia.worldgen.core.Faction
 import net.bestia.zone.battle.ecs.level.Level
@@ -83,9 +84,8 @@ class FactionService(
       return
     }
 
-    val ranked = membership.copy(rankPoints = points)
-    world.add(master, ranked)
-    ComponentDue.owe(world, master, ranked)
+    world.add(master, membership.copy(rankPoints = points))
+    ChangeForOwner.owe(world, master, RankPointsGained(points - membership.rankPoints))
     if (config.rankFor(points) != config.rankFor(membership.rankPoints)) {
       skillLists?.push(world, master)
     }
