@@ -191,8 +191,12 @@ texture = SubResource("ViewportTexture_castb")
 [node name="NameTag" parent="." instance=ExtResource("3_358an")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3281729, 0)
 visible = false
+font_size = 26
+outline_size = 10
 
 [node name="LevelLine" parent="NameTag" instance=ExtResource("6_level")]
+font_size = 18
+outline_size = 7
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
 libraries = {

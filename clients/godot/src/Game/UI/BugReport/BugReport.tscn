@@ -31,7 +31,7 @@ tooltip_text = "Found a bug? Tell us what happened."
 focus_mode = 0
 theme_override_constants/icon_max_width = 16
 theme_override_font_sizes/font_size = 13
-text = "Report bug"
+text = "Report Bug"
 icon = ExtResource("3_bug")
 
 [node name="Toast" type="Label" parent="."]

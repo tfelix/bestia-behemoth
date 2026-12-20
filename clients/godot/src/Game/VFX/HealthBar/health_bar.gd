@@ -36,6 +36,7 @@ var _seeded: bool = false
 var _mana: ConditionPool = null
 var _fade_tween: Tween
 var _image: Image
+var _suppressed: bool = false
 
 @onready var _fade_trigger_timer: Timer = $FadeTriggerTimer
 
@@ -147,7 +148,23 @@ func _fill_row(top: int, height: int, current: int, maximum: int, colour: Color)
 	_image.fill_rect(Rect2i(_BORDER, top, filled, height), colour)
 
 
+## A body lying dead shows no bar, whatever pushes to its pools still come in.
+func set_suppressed(suppressed: bool) -> void:
+	_suppressed = suppressed
+	if not suppressed:
+		return
+
+	if _fade_tween != null:
+		_fade_tween.kill()
+		_fade_tween = null
+	_fade_trigger_timer.stop()
+	visible = false
+
+
 func _show_until_fade() -> void:
+	if _suppressed:
+		return
+
 	# A fade that has already run left modulate.a at 0, and one still running would drag it back
 	# down, so both have to be undone before showing the bar again - otherwise it would be
 	# "visible" while fully transparent.

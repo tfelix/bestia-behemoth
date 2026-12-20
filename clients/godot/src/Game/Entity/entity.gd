@@ -576,6 +576,11 @@ func facing() -> Vector3:
 	return Vector3(forward.x, 0.0, forward.z).normalized()
 
 
+## Turns the model towards [param direction], as a walk does; a body lying dead turns with it.
+func turn_towards(direction: Vector3) -> void:
+	_face_direction(direction)
+
+
 func _face_direction(direction: Vector3) -> void:
 	# Yaw only, so the model does not pitch on sloped segments.
 	var flat_direction = Vector3(direction.x, 0.0, direction.z)

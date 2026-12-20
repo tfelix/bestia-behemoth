@@ -90,9 +90,10 @@ class AttackEntityHandler(
       // Swung here as well as left to AttackSystem so the hit the player is watching lands on this message
       // rather than a tick later. The attack delay makes the two agree: whichever swings first arms it, and
       // clicking faster changes nothing.
-      // An empty quiver is answered once, here, rather than again by AttackSystem on the next tick.
+      // An empty quiver or a tree with no axe in hand is answered once, here, rather than again by AttackSystem
+      // on the next tick.
       val outcome = attackExecutionService.attackWithHeldWeapon(this, id, msg.targetEntityId)
-      if (outcome == AttackOutcome.OUT_OF_AMMO) {
+      if (outcome == AttackOutcome.OUT_OF_AMMO || outcome == AttackOutcome.CANNOT_FELL) {
         remove(id, AttackTarget::class)
       }
     }

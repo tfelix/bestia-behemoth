@@ -18,5 +18,8 @@ enum class AttackOutcome {
   REFUSED,
 
   /** A ranged weapon with nothing in the quiver it can fire. Ends the order, and the player is told. */
-  OUT_OF_AMMO
+  OUT_OF_AMMO,
+
+  /** A tree, with neither an axe nor a felling tool in hand. Ends the order, and the player is told. */
+  CANNOT_FELL
 }

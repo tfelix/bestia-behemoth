@@ -140,6 +140,12 @@ class AttackExecutionService(
       return AttackOutcome.REFUSED
     }
 
+    // Before the swing, so a standing order on a tree is answered once and given up rather than swung again and
+    // again at a trunk the attacker's hands can never fell.
+    if (felling != null && felling.isTree(world, targetId) && !felling.canFell(world, attackerId)) {
+      return cannotFell(world, attackerId)
+    }
+
     val ctx = battleContextFactory.create(world, attackerId, attack, targetId, targetPosition = null)
     if (ctx == null) {
       LOG.debug { "Basic attack by $attackerId fizzled: attacker or target no longer resolvable" }
@@ -211,6 +217,14 @@ class AttackExecutionService(
     return AttackOutcome.OUT_OF_AMMO
   }
 
+  private fun cannotFell(world: World, attackerId: EntityId): AttackOutcome {
+    world.get(attackerId, Account::class)?.let {
+      outMessageProcessor.sendToPlayer(it.accountId, OperationErrorSMSG(OpError.FELLING_NEEDS_AXE))
+    }
+
+    return AttackOutcome.CANNOT_FELL
+  }
+
   /** A melee blow that lands on a corrosive hide costs the weapon some durability. */
   private fun corrode(world: World, attackerId: EntityId, targetId: EntityId, attack: BattleAttack, result: DamageResult) {
     if (result is Miss || attack.attackType != AttackType.MELEE_PHYSICAL) return
@@ -220,18 +234,12 @@ class AttackExecutionService(
   }
 
   /**
-   * A blow on a tree: without an axe or a felling tool it does nothing and the attacker is told; with one,
-   * Lumberjack brings the tree down sooner. Null means the blow is spent on nothing.
+   * A blow on a tree, which [attack] only swings with an axe or a felling tool in hand: Lumberjack brings the tree
+   * down sooner.
    */
-  private fun onTree(world: World, attackerId: EntityId, targetId: EntityId, result: DamageResult): DamageResult? {
+  private fun onTree(world: World, attackerId: EntityId, targetId: EntityId, result: DamageResult): DamageResult {
     val rules = felling ?: return result
     if (!rules.isTree(world, targetId)) return result
-    if (!rules.canFell(world, attackerId)) {
-      world.get(attackerId, Account::class)?.let {
-        outMessageProcessor.sendToPlayer(it.accountId, OperationErrorSMSG(OpError.FELLING_NEEDS_AXE))
-      }
-      return null
-    }
 
     return result.weighedTo(rules.felled(world, attackerId, result.amount))
   }
@@ -301,7 +309,6 @@ class AttackExecutionService(
 
       val guarded = shieldGuard?.guard(world, targetId, kind, swung) ?: swung
       val result = onTree(world, attackerId, targetId, guarded.weighedTo(DamageLanding.weigh(world, attackerId, targetId, kind, guarded.amount)))
-        ?: return@defer
       var dealt = result
       var blows = 1
       when (result) {

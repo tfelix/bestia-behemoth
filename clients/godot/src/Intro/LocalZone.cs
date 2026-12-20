@@ -56,6 +56,9 @@ namespace BestiaBehemothClient.Intro
     private const uint HatchetDamage = 12;
     private const uint FistDamage = 5;
 
+    /// <summary>Well inside the stone circle's ragged edge (<see cref="IntroLayout.CircleRadius"/>).</summary>
+    private const double BodyOnTheStonesRadius = 14.0;
+
     /// <summary>status_effects.yml's <c>IMMOBILIZED</c>.</summary>
     public const uint ImmobilizedEffectId = 28;
 
@@ -636,6 +639,30 @@ namespace BestiaBehemothClient.Intro
       {
         Vanish(id);
       }
+
+      LayTheBodyOnTheStones();
+    }
+
+    /// <summary>The body lies on the circle's stones when the view returns: moved there behind the black if it fell off them.</summary>
+    private void LayTheBodyOnTheStones()
+    {
+      if (_master == null)
+      {
+        return;
+      }
+
+      var fell = _master.Position;
+      var fromCentre = IntroLayout.DistanceToCircleCentre(fell.X, fell.Y);
+      if (fromCentre <= BodyOnTheStonesRadius)
+      {
+        return;
+      }
+
+      var towardsCentre = BodyOnTheStonesRadius / fromCentre;
+      var tile = TileAt(((int)Math.Round(IntroLayout.CircleCentreX + (fell.X - IntroLayout.CircleCentreX) * towardsCentre),
+        (int)Math.Round(IntroLayout.CircleCentreY + (fell.Y - IntroLayout.CircleCentreY) * towardsCentre)));
+      _master.Place(tile);
+      SendBatch(IntroMaster.EntityId, new ComponentDelta { Position = new PositionComponent { Position = tile } });
     }
 
     LocalMover IIntroFightWorld.Master => _master;

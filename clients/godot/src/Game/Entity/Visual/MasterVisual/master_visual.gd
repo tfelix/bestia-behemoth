@@ -202,6 +202,7 @@ func clear_casting() -> void:
 ## on the ground; [Entity] stops feeding walk/idle in the meantime.
 func set_dead(dead: bool) -> void:
 	_emote_clips = null
+	_health_bar.set_suppressed(dead)
 	if not dead:
 		if _anim_player.has_animation("Idle"):
 			_anim_player.play("Idle")
