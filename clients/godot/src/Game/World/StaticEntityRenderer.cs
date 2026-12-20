@@ -404,12 +404,23 @@ namespace BestiaBehemothClient.Game.World
       container.AddChild(node);
       WeatherOverlay.Register(node, moving: false);
 
-      // A child of the model, so it goes when the model does. The tree's scale is uniform, so the box is sized in
-      // the model's own units: most of the crown across, which is what a player looking down clicks on.
+      // A child of the model, so it goes when the model does. The scale is uniform, so the box is sized in the
+      // model's own units. A kind that leaves a stump is clicked at its trunk, as wide as that stump and
+      // TrunkPickHeight tall: a box the size of the crown claims ground metres away from the tree.
       if (!stump && (appearance.Collectible || appearance.Action != PropAppearance.PropAction.None))
       {
-        var across = FootprintOf(variant.Path, node) * ScenePickShare;
-        var picker = NewPicker(entry, new Vector2(across, across), variant.NaturalHeight, appearance);
+        Area3D picker;
+        if (appearance.HasStumps)
+        {
+          var across = TrunkWidthOf(entry.Kind, appearance.StumpFor(entry.Variant), node);
+          picker = NewPicker(entry, new Vector2(across, across), TrunkPickHeight / scale, appearance);
+        }
+        else
+        {
+          var across = FootprintOf(variant.Path, node) * ScenePickShare;
+          picker = NewPicker(entry, new Vector2(across, across), variant.NaturalHeight, appearance);
+        }
+
         node.AddChild(picker);
       }
 
@@ -727,6 +738,31 @@ namespace BestiaBehemothClient.Game.World
       return footprint;
     }
 
+    /// <summary>
+    /// How wide the stump a prop leaves stands, in its own units, which is how wide its trunk is.
+    /// </summary>
+    /// <param name="host">A prop in the tree, to hang the stump off while it is measured.</param>
+    private float TrunkWidthOf(int kind, PropAppearance.SceneVariant stump, Node3D host)
+    {
+      if (_sceneFootprints.TryGetValue(stump.Path, out var known))
+      {
+        return known;
+      }
+
+      var scene = SceneFor(kind, stump.Path);
+      if (scene == null)
+      {
+        return MinPickWidth;
+      }
+
+      var instance = scene.Instantiate<Node3D>();
+      host.AddChild(instance);
+      var width = FootprintOf(stump.Path, instance);
+      host.RemoveChild(instance);
+      instance.QueueFree();
+      return width;
+    }
+
     /// <summary>Notes what was drawn for one prop, so <see cref="RemoveEntity"/> can find it again.</summary>
     private void Record(ChunkKey key, long entityId, Drawn drawn)
     {
@@ -1011,6 +1047,9 @@ namespace BestiaBehemothClient.Game.World
     /// and a click there is more often meant for the ground or the tree beside it.
     /// </summary>
     private const float ScenePickShare = 0.6f;
+
+    /// <summary>How tall, in metres, the click box at a tree's trunk is.</summary>
+    private const float TrunkPickHeight = 2.5f;
 
     /// <summary>
     /// How far, in metres, the wind can carry a blade outside the bounds Godot culls its batch against.
