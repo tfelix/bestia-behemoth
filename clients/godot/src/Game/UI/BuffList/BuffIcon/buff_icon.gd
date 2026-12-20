@@ -9,8 +9,15 @@ const _FADE_MIN_ALPHA: float = 0.3
 const _FADE_HALF_PERIOD_SECONDS: float = 0.9
 ## The server's SATISFIED: a meal's buff, whose amount is the item id of the meal behind it.
 const _SATISFIED: int = 311
+## The frame's tint for each polarity. The frame is drawn light grey so these come through as they are.
+const _FRAME_COLOURS := {
+	"BUFF": Color(0.5, 0.85, 0.45),
+	"DEBUFF": Color(0.95, 0.35, 0.3),
+	"NEUTRAL": Color(0.75, 0.75, 0.75),
+}
 
-@onready var _button: TextureButton = $BuffIconButton
+@onready var _button: TextureButton = %BuffIconButton
+@onready var _frame: TextureRect = %Frame
 @onready var _duration_label: Label = $DurationLabel
 
 var _remaining_seconds: float = 0.0
@@ -34,7 +41,15 @@ func effect_id() -> int:
 func setup(entry: StatusEffectListEntry) -> void:
 	_effect_id = entry.EffectId
 	_is_debuff = entry.Debuff
-	_button.modulate = Color(1.0, 0.55, 0.55) if entry.Debuff else Color(1.0, 1.0, 1.0)
+	var effects := StatusEffectDB.get_instance()
+	var icon := effects.get_icon(entry.EffectId)
+	_button.texture_normal = icon
+	_button.texture_pressed = icon
+	# An effect the client does not know yet still gets the server's buff or debuff colour.
+	var polarity := effects.get_polarity(entry.EffectId)
+	if polarity.is_empty():
+		polarity = "DEBUFF" if entry.Debuff else "BUFF"
+	_frame.modulate = _FRAME_COLOURS[polarity]
 	_button.tooltip_text = _meal_description_of(entry.Amount) if entry.EffectId == _SATISFIED else _description_of(entry.EffectId)
 	_remaining_seconds = entry.RemainingSeconds
 

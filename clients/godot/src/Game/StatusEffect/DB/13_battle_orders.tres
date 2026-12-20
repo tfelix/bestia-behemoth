@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="StatusEffectResource" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Game/StatusEffect/status_effect_resource.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://Game/StatusEffect/DB/13_battle_orders.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+effect_id = 13
+polarity = "BUFF"
+identifier = "BATTLE_ORDERS"
+icon = ExtResource("2_icon")
