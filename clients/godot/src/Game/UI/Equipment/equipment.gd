@@ -301,9 +301,32 @@ func _send_quiver(item_ids: Array[int]) -> void:
 		ItemRequests.set_quiver(item_ids)
 
 
-func _on_equip_requested(player_item_id: int, slot: int) -> void:
-	if ConnectionManager.is_ready_to_send():
-		ItemRequests.equip_item(player_item_id, slot)
+func _on_equip_requested(item_id: int, player_item_id: int, slot: int) -> void:
+	if not ConnectionManager.is_ready_to_send():
+		return
+
+	var blocking_hand := _hand_in_the_way(ItemDB.get_instance().get_item(item_id), slot)
+	if blocking_hand >= 0:
+		# The server refuses rather than take off a hand the player did not touch. An account's messages are
+		# handled in order, so the equip finds the hand empty.
+		ItemRequests.unequip_item(blocking_hand)
+	ItemRequests.equip_item(player_item_id, slot)
+
+
+## The worn hand that leaves no room for [param item] in [param slot], or -1. A two-handed weapon needs the left
+## hand empty; anything in the left hand needs the right free of a two-handed weapon. Mirrors
+## EquipmentService.wouldOverfillHands.
+func _hand_in_the_way(item: ItemResource, slot: int) -> int:
+	var worn := _worn_by_slot()
+	if slot == EquipmentSlot.Slot.RIGHT_HAND and EquipmentSlot.is_two_handed(item) \
+			and worn.has(EquipmentSlot.Slot.LEFT_HAND):
+		return EquipmentSlot.Slot.LEFT_HAND
+
+	if slot == EquipmentSlot.Slot.LEFT_HAND and worn.has(EquipmentSlot.Slot.RIGHT_HAND) \
+			and EquipmentSlot.is_two_handed(ItemDB.get_instance().get_item(worn[EquipmentSlot.Slot.RIGHT_HAND].ItemId)):
+		return EquipmentSlot.Slot.RIGHT_HAND
+
+	return -1
 
 
 func _on_unequip_requested(slot: int) -> void:
@@ -353,5 +376,5 @@ func equip_to_own_slot(item_id: int, player_item_id: int) -> bool:
 			or not EquipmentSlot.wears_armor_type(_armor_mask(_selected_entity_id), item_resource):
 		return false
 
-	_on_equip_requested(player_item_id, slot)
+	_on_equip_requested(item_id, player_item_id, slot)
 	return true
