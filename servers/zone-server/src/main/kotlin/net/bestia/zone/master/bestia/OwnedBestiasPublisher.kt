@@ -28,7 +28,7 @@ class OwnedBestiasPublisher(
     }
 
     val owned = connectionInfoService.getOwnedEntitiesByMaster(accountId, masterId)
-    val infos = bestiaInfoFactory.getBestiaInfo(owned)
+    val infos = bestiaInfoFactory.ofMaster(masterId, owned)
 
     outMessageProcessor.sendToPlayer(accountId, OwnedBestiasSMSG(infos, bestiaSlots.getTotalSlotCount(accountId)))
   }

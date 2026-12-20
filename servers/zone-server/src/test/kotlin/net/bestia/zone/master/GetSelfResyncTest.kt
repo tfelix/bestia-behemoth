@@ -102,7 +102,7 @@ class GetSelfResyncTest {
     every { connectionInfoService.getMasterId(accountId) } returns masterId
     every { connectionInfoService.getSelectedMasterEntityId(accountId) } returns entityId
     every { connectionInfoService.getOwnedEntitiesByMaster(accountId, masterId) } returns emptySet()
-    every { bestiaInfoFactory.getBestiaInfo(any()) } returns emptyList()
+    every { bestiaInfoFactory.ofMaster(any(), any()) } returns emptyList()
 
     return entityId
   }
@@ -148,7 +148,7 @@ class GetSelfResyncTest {
   fun `getting self introduces the master and its bestias wherever they stand`() {
     val masterEntityId = givenSelectedMaster()
     val bestia = SelfSMSG.BestiaInfo(entityId = 55L, playerBestiaId = 5L, mobId = 1, name = null, level = 1, position = Vec3L(0, 0, 0), origin = BestiaOrigin.CAUGHT.toBnet(), originMasterName = "Catcher")
-    every { bestiaInfoFactory.getBestiaInfo(any()) } returns listOf(bestia)
+    every { bestiaInfoFactory.ofMaster(any(), any()) } returns listOf(bestia)
 
     handler.handle(GetSelfCMSG(playerId = accountId))
 
@@ -163,7 +163,7 @@ class GetSelfResyncTest {
     every { connectionInfoService.getMasterId(accountId) } returns masterId
     every { connectionInfoService.getSelectedMasterEntityId(accountId) } returns entityId
     every { connectionInfoService.getOwnedEntitiesByMaster(accountId, masterId) } returns emptySet()
-    every { bestiaInfoFactory.getBestiaInfo(any()) } returns emptyList()
+    every { bestiaInfoFactory.ofMaster(any(), any()) } returns emptyList()
     world.read { (get(entityId, Health::class) as Dirtyable).clearDirty() }
 
     handler.handle(GetSelfCMSG(playerId = accountId))
@@ -178,7 +178,7 @@ class GetSelfResyncTest {
     every { connectionInfoService.getMasterId(accountId) } returns masterId
     every { connectionInfoService.getSelectedMasterEntityId(accountId) } returns 999L
     every { connectionInfoService.getOwnedEntitiesByMaster(accountId, masterId) } returns emptySet()
-    every { bestiaInfoFactory.getBestiaInfo(any()) } returns emptyList()
+    every { bestiaInfoFactory.ofMaster(any(), any()) } returns emptyList()
 
     assertTrue(handler.handle(GetSelfCMSG(playerId = accountId)))
   }

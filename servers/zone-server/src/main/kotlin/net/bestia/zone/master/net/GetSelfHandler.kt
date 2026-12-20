@@ -81,8 +81,7 @@ class GetSelfHandler(
     val selectedMasterEntityId = connectionInfoService.getSelectedMasterEntityId(accountId)
     val bestiaEntities = connectionInfoService.getOwnedEntitiesByMaster(accountId, masterId)
 
-    // Fetch all player bestias for this master in one query
-    val bestiaInfos = bestiaInfoFactory.getBestiaInfo(bestiaEntities)
+    val bestiaInfos = bestiaInfoFactory.ofMaster(masterId, bestiaEntities)
 
     return SelfSMSG(
       accountId = accountId,
