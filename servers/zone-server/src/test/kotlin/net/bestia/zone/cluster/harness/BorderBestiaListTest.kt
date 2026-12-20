@@ -13,12 +13,16 @@ import net.bestia.zone.util.EntityId
 import org.awaitility.Awaitility.await
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.BeforeAll
+import org.junit.jupiter.api.MethodOrderer
+import org.junit.jupiter.api.Order
+import org.junit.jupiter.api.TestMethodOrder
 import org.junit.jupiter.api.TestInstance
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /** A master that walked to the east node and left its bestias on the west node. */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
+@TestMethodOrder(MethodOrderer.OrderAnnotation::class)
 class BorderBestiaListTest {
 
   private lateinit var world: SplitWorld
@@ -43,6 +47,7 @@ class BorderBestiaListTest {
   }
 
   @Test
+  @Order(1)
   fun `the east node's session holds none of them, and the list names them all`() {
     val east = world.east.bean<ConnectionInfoService>()
     assertEquals(emptySet(), east.getOwnedEntitiesByMaster(player.accountId, east.getMasterId(player.accountId)))
@@ -54,6 +59,7 @@ class BorderBestiaListTest {
   }
 
   @Test
+  @Order(2)
   fun `a bestia the master gets on the west node is told to its player on the east node`() {
     await().atMost(WAIT).until { world.west.bean<PlayersOfOtherNodes>().nodeOf(player.accountId) == SplitWorld.EAST_NODE_ID }
     val masterId = world.east.bean<ConnectionInfoService>().getMasterId(player.accountId)
@@ -63,6 +69,17 @@ class BorderBestiaListTest {
     world.west.bean<OwnedBestiasPublisher>().publish(player.accountId)
 
     await().atMost(WAIT).until { player.shown.any { told -> told.hasOwnedBestias() && told.ownedBestias.bestiasList.any { it.entityId == caught.entityId } } }
+  }
+
+  @Test
+  @Order(3)
+  fun `back on the west node the session holds the bestias that waited there`() {
+    player.putWestOfTheBorder(player.masterEntityId(), from = world.east)
+    val west = world.west.bean<ConnectionInfoService>()
+    await().atMost(WAIT).until { west.hasActiveSession(player.accountId) }
+
+    val owned = west.getOwnedEntitiesByMaster(player.accountId, west.getMasterId(player.accountId)).map { it.entityId }
+    assertEquals(true, owned.containsAll(leftBehind), "the session holds $owned, left behind were $leftBehind")
   }
 
   private fun listed(): Set<EntityId> {

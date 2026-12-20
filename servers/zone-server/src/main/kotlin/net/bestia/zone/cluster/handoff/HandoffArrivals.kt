@@ -81,7 +81,7 @@ class HandoffArrivals(
       return CompletableFuture.completedFuture(taken)
     }
 
-    return played.settle(session).thenApply {
+    return played.settle(world, session).thenApply {
       tellGateway(session)
       taken
     }
