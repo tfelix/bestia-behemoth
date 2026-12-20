@@ -21,6 +21,20 @@ layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 2
 
+[node name="Backdrop" type="Panel" parent="Tile"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 2.0
+offset_top = 2.0
+offset_right = -2.0
+offset_bottom = -2.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"ItemSlot"
+
 [node name="BuffIconButton" type="TextureButton" parent="Tile" unique_id=1171179767]
 unique_name_in_owner = true
 layout_mode = 1

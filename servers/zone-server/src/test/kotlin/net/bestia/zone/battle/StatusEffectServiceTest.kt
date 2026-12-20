@@ -19,6 +19,7 @@ import net.bestia.zone.battle.status.StatusEffectDefinitionRegistry
 import net.bestia.zone.battle.status.StatusEffectPolarity
 import net.bestia.zone.battle.status.StatusEffectScript
 import net.bestia.zone.battle.status.StatusEffectScriptRegistry
+import net.bestia.zone.battle.status.scripts.Warded
 import net.bestia.zone.ecs.core.testWorld
 import net.bestia.zone.identity.ecs.Account
 import net.bestia.zone.identity.ecs.OwnedBestia
@@ -113,6 +114,23 @@ class StatusEffectServiceTest {
     assertTrue(service.cancelByBearer(world, bearer, HELP))
     assertFalse(service.cancelByBearer(world, bearer, HARM), "a debuff is not the bearer's to end")
     assertTrue(world.getOrThrow(bearer, StatusEffects::class).hasEffect(HARM))
+  }
+
+  @Test
+  fun `a player may not drop a ward`() {
+    val ward = StatusEffectDefinition(
+      id = StatusEffectId.WARDED.id, identifier = "WARDED", isSyncedToClient = true, script = "Warded",
+      polarity = StatusEffectPolarity.BUFF
+    )
+    val service = StatusEffectService(
+      StatusEffectDefinitionRegistry().apply { load(listOf(ward)) },
+      StatusEffectScriptRegistry(listOf(Warded()))
+    )
+    val bearer = player()
+    service.applyEffect(world, bearer, StatusEffectId.WARDED.id, level = 1)
+
+    assertFalse(service.cancelByBearer(world, bearer, StatusEffectId.WARDED.id))
+    assertTrue(world.getOrThrow(bearer, StatusEffects::class).hasEffect(StatusEffectId.WARDED.id))
   }
 
   @Test
