@@ -3,6 +3,7 @@
 [ext_resource type="Texture2D" uid="uid://d0xpuiawf18dy" path="res://Game/UI/Inventory/InventoryItem/item_placeholder.png" id="1_mtpa7"]
 [ext_resource type="Script" uid="uid://dsn4pdpudawha" path="res://Game/UI/BuffList/BuffIcon/buff_icon.gd" id="2_bfic0"]
 [ext_resource type="FontFile" uid="uid://dtneb0bpbecp0" path="res://Theme/OpenSans-SemiBold.woff2" id="3_font"]
+[ext_resource type="Texture2D" path="res://Game/StatusEffect/frame.png" id="4_frame"]
 
 [sub_resource type="FontVariation" id="FontVariation_bold"]
 base_font = ExtResource("3_font")
@@ -14,15 +15,40 @@ offset_bottom = 40.0
 theme_override_constants/separation = 0
 script = ExtResource("2_bfic0")
 
-[node name="BuffIconButton" type="TextureButton" parent="." unique_id=1171179767]
-custom_minimum_size = Vector2(32, 32)
-custom_maximum_size = Vector2(32, 32)
+[node name="Tile" type="Control" parent="."]
+custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
 size_flags_horizontal = 4
+mouse_filter = 2
+
+[node name="BuffIconButton" type="TextureButton" parent="Tile" unique_id=1171179767]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = -4.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 2
 ignore_texture_size = true
 texture_normal = ExtResource("1_mtpa7")
 texture_pressed = ExtResource("1_mtpa7")
 stretch_mode = 5
+
+[node name="Frame" type="TextureRect" parent="Tile"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("4_frame")
+expand_mode = 1
 
 [node name="DurationLabel" type="Label" parent="." unique_id=695985219]
 layout_mode = 2
