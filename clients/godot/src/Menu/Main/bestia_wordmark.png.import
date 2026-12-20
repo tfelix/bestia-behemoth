@@ -2,6 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://claaxali8eomr"
+path="res://.godot/imported/bestia_wordmark.png-c51eabfffc6b0c34da96bc6eba7cc811.ctex"
 metadata={
 "vram_texture": false
 }
@@ -9,7 +11,7 @@ metadata={
 [deps]
 
 source_file="res://Menu/Main/bestia_wordmark.png"
-dest_files=[]
+dest_files=["res://.godot/imported/bestia_wordmark.png-c51eabfffc6b0c34da96bc6eba7cc811.ctex"]
 
 [params]
 
