@@ -28,7 +28,7 @@ signal storage_left()
 signal partners_in_reach_changed(entity_ids: Array[int])
 
 ## Gold is carried as coins like any other item; items.yml `gold_coin`, the server's shop currency.
-const GOLD_COIN_ITEM_ID := 27
+const GOLD_COIN_ITEM_ID := 43
 
 ## How close another of the player's own entities has to stand to swap goods with the driven one: the server's
 ## ExchangeReach. It only counts as gone again past [constant _EXCHANGE_LEAVE_METRES], so a bestia pacing

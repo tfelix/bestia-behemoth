@@ -11,8 +11,8 @@ extends Node3D
 const MasterVisualScn := preload("res://Game/Entity/Visual/MasterVisual/MasterVisual.tscn")
 const BestiaVisualScn := preload("res://Game/Entity/Visual/BestiaVisual/BestiaVisual.tscn")
 
-const _TORCH_ITEM_ID := 35
-const _IRON_SWORD_ITEM_ID := 19
+const _TORCH_ITEM_ID := 51
+const _IRON_SWORD_ITEM_ID := 18
 const _WEATHER_KINDS := {"dry": 0, "rain": 3, "snow": 6}
 
 ## A hand-made look to lay under the effects, to see how a status tint combines with a teleport.
