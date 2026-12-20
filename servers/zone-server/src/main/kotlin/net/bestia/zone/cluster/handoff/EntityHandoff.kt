@@ -39,8 +39,8 @@ import java.util.concurrent.CompletableFuture
  * simulates an entity follows from where it stands.
  *
  * A player in play goes as a group: the master, the entity it drives, and its bestias on the same ground,
- * together with the session. The session follows the master. A bestia that stays behind follows alone when it
- * steps over.
+ * together with the session. The session follows the master. A bestia the player does not drive crosses alone,
+ * before or after its master, and is a part of the session only on the node the master is played on.
  *
  * The entities leave this world before the other node answers, so at no time two nodes simulate them. Until
  * the answer their images are kept here. Saved entities are offered only once this node's writes about them
@@ -130,11 +130,17 @@ class EntityHandoff(
     }
 
     // The session follows the master, and only together with the entity the player drives.
-    val to = entities.firstOrNull { it.id == masterId }?.to ?: return
-    if (entities.none { it.id == activeId && it.to == to }) return
+    val to = entities.firstOrNull { it.id == masterId }?.to
+    val group = if (to != null && entities.any { it.id == activeId && it.to == to }) entities.filter { it.to == to } else emptyList()
+    if (to != null && group.isNotEmpty()) letGo(world, group.map { it.id }.sortedBy { it != masterId }, to, accountId)
 
-    val group = entities.filter { it.to == to }.map { it.id }.sortedBy { it != masterId }
-    letGo(world, group, to, accountId)
+    // The master and the driven entity wait for each other. Any other is where its ground says.
+    for (alone in entities - group.toSet()) {
+      if (alone.id == masterId || alone.id == activeId) continue
+
+      played.lets(world, accountId, alone.id)
+      letGo(world, listOf(alone.id), alone.to, accountId = null)
+    }
   }
 
   /** @param accountId set when [ids] are a player in play, the master first */
@@ -240,6 +246,7 @@ class EntityHandoff(
       codec.decode(world, traveller.image)
       // It stands on ground nobody here holds, so this node shows it to nobody until it is taken or walks back.
       tellItIsGone(traveller.image.id, traveller.viewers)
+      if (session == null) played.joins(world, traveller.image.id)
     }
     if (session != null) {
       played.settle(world, session).whenComplete { _, _ ->
