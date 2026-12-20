@@ -242,7 +242,7 @@ class EntityHandoff(
       tellItIsGone(traveller.image.id, traveller.viewers)
     }
     if (session != null) {
-      played.settle(session).whenComplete { _, _ ->
+      played.settle(world, session).whenComplete { _, _ ->
         moving.cameBack(session.accountId).forEach { inbound.received(session.accountId, Envelope.parseFrom(it)) }
       }
     }

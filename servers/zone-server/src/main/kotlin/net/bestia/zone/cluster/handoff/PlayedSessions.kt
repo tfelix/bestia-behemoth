@@ -1,6 +1,8 @@
 package net.bestia.zone.cluster.handoff
 
 import net.bestia.zone.cluster.relay.MovingSessions
+import net.bestia.zone.ecs.core.World
+import net.bestia.zone.identity.ecs.OwnedBestia
 import net.bestia.zone.message.AccountTaskExecutor
 import net.bestia.zone.session.AccountLeftNodeEvent
 import net.bestia.zone.session.ConnectionInfoService
@@ -66,8 +68,10 @@ class PlayedSessions(
    *
    * @return done when the session is known here; whoever listens to a master coming online ran by then
    */
-  fun settle(session: SessionImage): CompletableFuture<Unit> {
+  fun settle(world: World, session: SessionImage): CompletableFuture<Unit> {
     val accountId = session.accountId
+    // The image names the bestias that travel. Those the master left on this node earlier wait for it here.
+    val owned = session.owned.toSet() + OwnedBestia.ownedBy(world, session.masterId)
     subscriptions.applyManifest(accountId, added = session.announced, removed = emptyList(), reset = false)
     val held = subscriptions.sentTo(accountId)
     // A chunk of this node the client watched from its old node is held already. The others are new here.
@@ -76,7 +80,7 @@ class PlayedSessions(
     return inbox.onIo(accountId) {
       tickets.adopt(accountId, session.httpTicket)
       sessions.registerAuthenticatedConnection(accountId, session.authorities)
-      sessions.activateSession(accountId, session.masterId, session.masterEntityId, session.owned)
+      sessions.activateSession(accountId, session.masterId, session.masterEntityId, owned)
       if (session.activeEntityId != session.masterEntityId) sessions.activateEntity(accountId, session.activeEntityId)
     }
   }
