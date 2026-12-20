@@ -2,6 +2,9 @@ package net.bestia.zone.control.net
 
 import io.mockk.mockk
 import io.mockk.verify
+import io.mockk.every
+import net.bestia.zone.cluster.handoff.SessionSwitch
+import net.bestia.zone.control.EntityDriving
 import net.bestia.zone.ai.ecs.PlayerControlled
 import net.bestia.zone.aoi.ActivePlayerAOIService
 import net.bestia.zone.identity.ecs.ActivePlayer
@@ -33,7 +36,10 @@ class SelectEntityHandlerTest {
   private val playerAoi = ActivePlayerAOIService()
   private val out = mockk<OutMessageProcessor>(relaxed = true)
 
-  private val sut = SelectEntityHandler(sessions, mockk(relaxed = true), playerAoi, out, mockk(relaxed = true))
+  private val driving = EntityDriving(mockk(relaxed = true), playerAoi, out, mockk(relaxed = true))
+  private val alone = mockk<SessionSwitch> { every { driveElsewhere(any(), any(), any()) } returns false }
+
+  private val sut = SelectEntityHandler(sessions, driving, alone, out, mockk(relaxed = true))
 
   private var master: EntityId = 0
   private var bestia: EntityId = 0

@@ -99,7 +99,10 @@ enum class LinkTopic(val wireId: Int, val stream: LinkStream) {
   BESTIAS_OF_MASTER(35, LinkStream.CALLS),
 
   /** An account that plays on the receiver got or lost a bestia on the sending node. */
-  OWNED_BESTIAS_CHANGED(36, LinkStream.RELAY);
+  OWNED_BESTIAS_CHANGED(36, LinkStream.RELAY),
+
+  /** Offers the session of a player who wants to drive an entity the receiver may simulate. A call. */
+  SESSION_MOVE(37, LinkStream.CALLS);
 
   companion object {
     private val byWireId = entries.associateBy { it.wireId }
