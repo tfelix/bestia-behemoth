@@ -574,6 +574,7 @@ func _refresh() -> void:
 
 	_update_tab_titles(levels)
 	_tree.selected_skill_id = _selected_id
+	_tree.plain = not _is_master_view
 	_tree.show_tab(_sections(_current_tree(), levels), _tile_state.bind(levels, remaining), _drag_data)
 
 	_points.get_parent().visible = _is_master_view
@@ -643,6 +644,8 @@ func _show_selected(levels: Dictionary, remaining: int) -> void:
 	_level.text = tr("SKILLS_LEVEL") % [level + queued, max_level]
 	if queued > 0:
 		_level.text += "  " + tr("SKILLS_LEVEL_QUEUED") % queued
+	# A bestia's skills have no levels to climb.
+	_level.visible = _is_master_view
 
 	_kind.text = _temporary_text(id) if _is_copied_tab() else _kind_text(attack)
 	_description.text = tr(attack.description_key) if not attack.description_key.is_empty() else ""

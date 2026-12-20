@@ -18,6 +18,8 @@ signal skill_activated(skill_id: int)
 const GAP := Vector2(14, 6)
 ## The narrowest a tab is drawn, so the window keeps its width from tab to tab.
 const MIN_COLUMNS := 4
+## A bestia's skills have no tree to lay out, only rows of wider, plain tiles.
+const PLAIN_COLUMNS := 3
 const HEADER_HEIGHT := 18.0
 const HEADER_GAP := 4.0
 const SECTION_GAP := 14.0
@@ -26,6 +28,8 @@ const LINE_MET := Color(1.0, 0.82, 0.35, 0.7)
 const LINE_UNMET := Color(0.32, 0.32, 0.36)
 
 var selected_skill_id := 0
+## Draws plain [SkillTile]s, without levels: set before [method show_tab].
+var plain := false
 
 var _tiles: Dictionary[int, SkillTile] = {}
 var _headers: Array[Control] = []
@@ -47,9 +51,15 @@ func show_tab(sections: Array, state: Callable, drag: Callable) -> void:
 	_headers.clear()
 	_lines.clear()
 
+	if not _tiles.is_empty() and _tiles.values()[0].plain != plain:
+		for tile in _tiles.values():
+			tile.queue_free()
+		_tiles.clear()
+
+	var tile_size := SkillTile.size_of(plain)
 	var seen: Dictionary[int, bool] = {}
 	var y := 0.0
-	var columns := MIN_COLUMNS
+	var columns := _columns()
 
 	for section: Dictionary in sections:
 		var ids: Array = section.ids
@@ -73,14 +83,14 @@ func show_tab(sections: Array, state: Callable, drag: Callable) -> void:
 			var tile: SkillTile = _tiles.get(id)
 			if tile == null:
 				tile = _new_tile(id, drag)
-			tile.position = Vector2(cell.x * (SkillTile.SIZE.x + GAP.x), y + cell.y * (SkillTile.SIZE.y + GAP.y))
+			tile.position = Vector2(cell.x * (tile_size.x + GAP.x), y + cell.y * (tile_size.y + GAP.y))
 			var s: Dictionary = state.call(id)
 			tile.show_skill(s.level, s.max_level, s.pending, s.raisable, s.locked)
 			tile.button_pressed = id == selected_skill_id
 
 		_add_lines(ids, state)
 		if rows > 0:
-			y += rows * (SkillTile.SIZE.y + GAP.y) - GAP.y
+			y += rows * (tile_size.y + GAP.y) - GAP.y
 		else:
 			y -= HEADER_GAP
 
@@ -89,7 +99,7 @@ func show_tab(sections: Array, state: Callable, drag: Callable) -> void:
 			_tiles[id].queue_free()
 			_tiles.erase(id)
 
-	custom_minimum_size = Vector2(columns * (SkillTile.SIZE.x + GAP.x) - GAP.x, y)
+	custom_minimum_size = Vector2(columns * (tile_size.x + GAP.x) - GAP.x, y)
 	queue_redraw()
 
 
@@ -98,6 +108,10 @@ func select(skill_id: int) -> void:
 	for id in _tiles.keys():
 		_tiles[id].button_pressed = id == skill_id
 	skill_selected.emit(skill_id)
+
+
+func _columns() -> int:
+	return PLAIN_COLUMNS if plain else MIN_COLUMNS
 
 
 ## Grid cell (column, row) per skill id, rows counted from the section's own top.
@@ -139,7 +153,7 @@ func _layout(ids: Array) -> Dictionary:
 
 	var column := 0
 	for id in loners:
-		if column == MIN_COLUMNS:
+		if column == _columns():
 			column = 0
 			next_row += 1
 		cells[id] = Vector2i(column, next_row)
@@ -196,15 +210,16 @@ func _add_lines(ids: Array, state: Callable) -> void:
 		var attack := AttackDB.get_instance().get_attack(id)
 		if attack == null:
 			continue
+		var tile_size := SkillTile.size_of(plain)
 		var to := _tiles[id].position
-		var entry := to + Vector2(0, SkillTile.SIZE.y / 2)
+		var entry := to + Vector2(0, tile_size.y / 2)
 		var turn_x := to.x - GAP.x / 2
 		for i in attack.prerequisite_ids.size():
 			var from_id := attack.prerequisite_ids[i]
 			if not ids.has(from_id):
 				continue
 			var from_state: Dictionary = state.call(from_id)
-			var exit := _tiles[from_id].position + Vector2(SkillTile.SIZE.x, SkillTile.SIZE.y / 2)
+			var exit := _tiles[from_id].position + Vector2(tile_size.x, tile_size.y / 2)
 			_lines.append({
 				"points": PackedVector2Array([exit, Vector2(turn_x, exit.y), Vector2(turn_x, entry.y), entry]),
 				"met": from_state.level + from_state.pending >= attack.prerequisite_levels[i],
@@ -217,7 +232,7 @@ func _draw() -> void:
 
 
 func _new_tile(skill_id: int, drag: Callable) -> SkillTile:
-	var tile := SkillTile.new(skill_id)
+	var tile := SkillTile.new(skill_id, plain)
 	tile.pressed.connect(select.bind(skill_id))
 	tile.double_clicked.connect(func() -> void: skill_activated.emit(skill_id))
 	tile.set_drag_forwarding(func(_at: Vector2) -> Variant: return drag.call(skill_id), Callable(), Callable())
