@@ -2,11 +2,23 @@
 
 [ext_resource type="Script" uid="uid://d2ah4amw4ohv3" path="res://Game/UI/BuffList/buff_list.gd" id="1_16g4v"]
 
-[node name="BuffList" type="VBoxContainer" unique_id=1141227662]
+[node name="BuffList" type="HBoxContainer" unique_id=1141227662 node_paths=PackedStringArray("_debuff_column", "_buff_column")]
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -32.0
+offset_left = -84.0
 offset_bottom = 200.0
 grow_horizontal = 0
+mouse_filter = 2
+alignment = 2
 script = ExtResource("1_16g4v")
+_debuff_column = NodePath("DebuffColumn")
+_buff_column = NodePath("BuffColumn")
+
+[node name="DebuffColumn" type="VBoxContainer" parent="." unique_id=1141227663]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="BuffColumn" type="VBoxContainer" parent="." unique_id=1141227664]
+layout_mode = 2
+mouse_filter = 2

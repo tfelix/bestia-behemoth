@@ -1,10 +1,17 @@
-extends VBoxContainer
+extends HBoxContainer
 ## Shows the buff/debuff icons of the entity the player controls (top-right HUD) - their
 ## master or the bestia they switched to, not whatever's been clicked with the mouse;
-## MouseManager selection is for targeting, unrelated to this. Rebuilds its icon children
-## from scratch on every relevant update, mirroring Skills._populate_rows.
+## MouseManager selection is for targeting, unrelated to this. Buffs stack in the right
+## column, debuffs in the one left of it. Rebuilds its icons from scratch on every relevant
+## update, mirroring Skills._populate_rows.
 
 const BuffIconScene = preload("res://Game/UI/BuffList/BuffIcon/BuffIcon.tscn")
+
+## Fires once an icon is set up, so whether it is a debuff is known.
+signal icon_added(icon: Control)
+
+@export var _debuff_column: VBoxContainer
+@export var _buff_column: VBoxContainer
 
 var _shown_entity_id: int = 0
 
@@ -43,10 +50,12 @@ func _populate(effects: Array) -> void:
 	_clear_icons()
 	for entry in effects:
 		var icon = BuffIconScene.instantiate()
-		add_child(icon)
+		(_debuff_column if entry.Debuff else _buff_column).add_child(icon)
 		icon.setup(entry)
+		icon_added.emit(icon)
 
 
 func _clear_icons() -> void:
-	for child in get_children():
-		child.queue_free()
+	for column: VBoxContainer in [_debuff_column, _buff_column]:
+		for child in column.get_children():
+			child.queue_free()
