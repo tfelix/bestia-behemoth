@@ -93,7 +93,10 @@ enum class LinkTopic(val wireId: Int, val stream: LinkStream) {
   NODE_LOAD(33, LinkStream.REPLICATION),
 
   /** How far the sending node heard the receiver's news, so the receiver need not keep them any longer. */
-  NODE_NEWS_HEARD(34, LinkStream.CALLS);
+  NODE_NEWS_HEARD(34, LinkStream.CALLS),
+
+  /** Asks which bestias of a master the receiver simulates, and what they do. A call. */
+  BESTIAS_OF_MASTER(35, LinkStream.CALLS);
 
   companion object {
     private val byWireId = entries.associateBy { it.wireId }
