@@ -94,8 +94,15 @@ class SettlementEconomyService(
     book(move.settlement, current.copy(deltaStock = stock, treasury = current.treasury + move.coins))
   }
 
+  /** With whether the town has a row: this node may keep its books next, see [TownBooksLeaveWithTheGround]. */
   private fun mirror(settlement: Int, state: LedgerState?) {
-    if (state != null) live[settlement] = state else live.remove(settlement)
+    if (state != null) {
+      live[settlement] = state
+      stored.add(settlement)
+    } else {
+      live.remove(settlement)
+      stored.remove(settlement)
+    }
   }
 
 

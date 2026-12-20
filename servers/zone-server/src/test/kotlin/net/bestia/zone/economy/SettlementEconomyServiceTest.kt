@@ -262,6 +262,44 @@ class SettlementEconomyServiceTest {
     assertFalse(restored.deltaLogPrice.containsKey("bread"), "a commodity nothing was stored for came back")
   }
 
+  @Test
+  fun `a node that gets a town from another node goes on from its copy and drops the row once the town is back`() {
+    val reference = assertNotNull(service.referenceOf(VILLAGE))
+    val ownTowns = mockk<OwnTowns> { every { isOwn(VILLAGE) } returns false }
+    val takesOver = SettlementEconomyService(
+      catalogue = catalogue,
+      step = EconomyStep(catalogue, UndamagedCapacity(), UnclaimedProduction()),
+      damage = UndamagedCapacity(),
+      sites = sites,
+      money = PerResidentTreasury(),
+      reserve = UnlimitedReserve(),
+      treasuries = SettlementTreasuries(mockk(relaxed = true), worldService, mockk(relaxed = true)),
+      repository = repository,
+      asyncJobExecutor = mockk<AsyncJobExecutor>().also {
+        every { it.submit(any(), any()) } answers { secondArg<() -> Unit>().invoke() }
+      },
+      worldService = worldService,
+      clock = clock,
+      ownTowns = ownTowns,
+    )
+    val burntOut = LedgerState(
+      deltaStock = reference.stock.mapValues { (_, standing) -> -standing },
+      treasury = 0.0,
+      lastStepDay = now.absoluteDay,
+    )
+
+    takesOver.heard(SettlementEconomyService.News.Ledger(VILLAGE, burntOut))
+    every { ownTowns.isOwn(VILLAGE) } returns true
+    repeat(9) {
+      advanceOneMonth()
+      takesOver.catchUpAll()
+      takesOver.flush()
+    }
+
+    assertEquals(0, takesOver.trackedSettlements)
+    verify { repository.deleteById(VILLAGE) }
+  }
+
   private fun advanceOneMonth() {
     now = if (now.month == BestiaDateTime.MONTHS_PER_YEAR) {
       now.copy(year = now.year + 1, month = 1)
