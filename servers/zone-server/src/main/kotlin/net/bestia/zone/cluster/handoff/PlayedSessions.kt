@@ -2,6 +2,7 @@ package net.bestia.zone.cluster.handoff
 
 import net.bestia.zone.cluster.relay.MovingSessions
 import net.bestia.zone.ecs.core.World
+import net.bestia.zone.identity.ecs.Account
 import net.bestia.zone.identity.ecs.OwnedBestia
 import net.bestia.zone.message.AccountTaskExecutor
 import net.bestia.zone.session.AccountLeftNodeEvent
@@ -83,5 +84,21 @@ class PlayedSessions(
       sessions.activateSession(accountId, session.masterId, session.masterEntityId, owned)
       if (session.activeEntityId != session.masterEntityId) sessions.activateEntity(accountId, session.activeEntityId)
     }
+  }
+
+  /** A bestia that came to this node alone is a part of the session of its master, if that is played here. */
+  fun joins(world: World, bestiaId: EntityId) {
+    val bestia = world.get(bestiaId, OwnedBestia::class) ?: return
+    val accountId = world.get(bestiaId, Account::class)?.accountId ?: return
+    if (!sessions.isPlaying(accountId, bestia.masterId)) return
+
+    sessions.registerPlayerBestiaEntity(accountId, bestia.masterId, bestia.playerBestiaId, bestiaId)
+  }
+
+  /** A bestia that leaves this node alone is no part of the session here any more. */
+  fun lets(world: World, accountId: Long, bestiaId: EntityId) {
+    val bestia = world.get(bestiaId, OwnedBestia::class) ?: return
+
+    sessions.unregisterPlayerBestiaEntity(accountId, bestia.masterId, bestia.playerBestiaId)
   }
 }
