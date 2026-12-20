@@ -1,6 +1,7 @@
 package net.bestia.zone.master.bestia
 
 import io.github.oshai.kotlinlogging.KotlinLogging
+import net.bestia.zone.cluster.OwnedCells
 import net.bestia.zone.identity.ecs.OwnedBestia
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.session.ConnectionInfoService
@@ -17,6 +18,8 @@ import net.bestia.zone.account.persistence.PlayerBestiaRepository
  *
  * A bestia outlives its owner's session in the live world, so after a relog it is only re-registered; after a
  * restart it is spawned again from its row.
+ *
+ * Only a bestia on this node's ground: one that stands elsewhere lives in the world of that node.
  */
 @Component
 class OwnedBestiaSpawnService(
@@ -24,6 +27,7 @@ class OwnedBestiaSpawnService(
   private val playerBestiaEntitySpawner: PlayerBestiaEntitySpawner,
   private val connectionInfoService: ConnectionInfoService,
   private val world: WorldView,
+  private val ownedCells: OwnedCells,
 ) {
 
   /** One transaction, because the spawner walks each row's lazy container and skills. */
@@ -41,7 +45,7 @@ class OwnedBestiaSpawnService(
       val entityId = live[playerBestia.id]
       if (entityId != null) {
         connectionInfoService.registerPlayerBestiaEntity(accountId, masterId, playerBestia.id, entityId)
-      } else {
+      } else if (ownedCells.owns(playerBestia.position)) {
         LOG.debug { "Spawning player bestia ${playerBestia.id} of master $masterId" }
         playerBestiaEntitySpawner.spawnPlayerBestia(playerBestia)
       }
