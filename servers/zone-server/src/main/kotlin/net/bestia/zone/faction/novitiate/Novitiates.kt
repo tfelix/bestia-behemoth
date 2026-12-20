@@ -1,5 +1,6 @@
 package net.bestia.zone.faction.novitiate
 
+import net.bestia.zone.item.ecs.BagTakes
 import net.bestia.zone.faction.persistence.NovitiateRecord
 import net.bestia.zone.faction.persistence.NovitiateRecordRepository
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -113,7 +114,7 @@ class Novitiates(
 
   /** Eternity's Envoy binds what it was given; Chaos's shatters it and lets the mana go where it stands. */
   private fun settleOnTick(world: World, visitor: Visitor, faction: Faction, stand: EnvoyStand, itemId: Long, units: Int) {
-    world.get(visitor.masterEntityId, Inventory::class)?.takeAcrossPiles(itemId, units)
+    BagTakes.take(world, visitor.masterEntityId, itemId, units)
     if (faction == Faction.CHAOS) {
       mana.onStoreBroken(stand.position, OFFERING, units)
     }

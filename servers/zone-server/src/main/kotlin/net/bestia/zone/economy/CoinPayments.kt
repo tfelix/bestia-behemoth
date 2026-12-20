@@ -1,5 +1,6 @@
 package net.bestia.zone.economy
 
+import net.bestia.zone.item.ecs.BagTakes
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.ecs.core.WorldView
@@ -45,9 +46,8 @@ class CoinPayments(
     if (coins == 0L) return true
 
     val coin = commodities.coinItemId() ?: return false
-    val inventory = world.get(entityId, Inventory::class) ?: return false
     val amount = coins.toInt()
-    inventory.takeAcrossPiles(coin, amount) ?: return false
+    BagTakes.take(world, entityId, coin, amount) ?: return false
 
     asyncJobExecutor.submit(masterId) {
       if (inventoryService.consumeAll(masterId, listOf(coin to amount))) {

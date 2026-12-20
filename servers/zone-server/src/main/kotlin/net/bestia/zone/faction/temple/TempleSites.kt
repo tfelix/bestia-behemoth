@@ -1,5 +1,6 @@
 package net.bestia.zone.faction.temple
 
+import net.bestia.zone.item.ecs.BagTakes
 import net.bestia.zone.cluster.CellLoader
 import net.bestia.zone.geometry.CellSet
 import net.bestia.zone.geometry.CellStore
@@ -198,8 +199,7 @@ class TempleSites(
 
   /** The bag follows the database, the giver gains rank, and a completed phase lets the work go further. */
   private fun settle(world: World, memberId: EntityId, structureId: Long, delivery: TempleDeliveries.Delivery) {
-    val inventory = world.get(memberId, Inventory::class)
-    delivery.given.forEach { (itemId, units) -> inventory?.takeAcrossPiles(itemId, units) }
+    delivery.given.forEach { (itemId, units) -> BagTakes.take(world, memberId, itemId, units) }
     val units = delivery.given.values.sum()
     factions.addRankPoints(world, memberId, units * config.temples.rankPointsPerUnit)
 

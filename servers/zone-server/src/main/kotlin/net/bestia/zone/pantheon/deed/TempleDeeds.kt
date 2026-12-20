@@ -1,5 +1,6 @@
 package net.bestia.zone.pantheon.deed
 
+import net.bestia.zone.item.ecs.BagTakes
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.item.container.InventoryService
@@ -63,7 +64,7 @@ class TempleDeeds(
     if (stocks.goodOf(neighbour) == good) {
       stocks.fill(neighbour, units)
     }
-    afterCommit { world.post { get(masterEntityId, Inventory::class)?.takeAcrossPiles(good, units) } }
+    afterCommit { world.post { BagTakes.take(this, masterEntityId, good, units) } }
 
     return units
   }
@@ -150,7 +151,7 @@ class TempleDeeds(
 
     val questId = requests.openOf(from)?.questId
     letters.deleteAll(letters.findAllByMasterId(masterId).filter { it.fromTown == from && it.questId == questId })
-    afterCommit { world.post { get(masterEntityId, Inventory::class)?.takeAcrossPiles(letterId, 1) } }
+    afterCommit { world.post { BagTakes.take(this, masterEntityId, letterId, 1) } }
 
     return requests.countDeed(masterId, masterEntityId, from, config.templeLetterUnits)
   }

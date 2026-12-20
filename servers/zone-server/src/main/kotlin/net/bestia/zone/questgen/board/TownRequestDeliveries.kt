@@ -1,5 +1,6 @@
 package net.bestia.zone.questgen.board
 
+import net.bestia.zone.item.ecs.BagTakes
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.economy.SettlementDamage
 import net.bestia.zone.prop.PropRestoration
@@ -109,7 +110,7 @@ class TownRequestDeliveries(
    * its temple do not reach its market.
    */
   private fun settleOnTick(world: World, visit: BoardVisit, town: Int, itemId: Long, units: Int, pay: Long, intoMarket: Boolean) {
-    world.get(visit.masterEntityId, Inventory::class)?.takeAcrossPiles(itemId, units)
+    BagTakes.take(world, visit.masterEntityId, itemId, units)
 
     val commodity = commodityItems.commodityOf(itemId)?.takeIf { intoMarket }
     val paid = if (commodity == null) economy.payFor(town, pay) else economy.takeDelivery(town, commodity.id, units, pay)

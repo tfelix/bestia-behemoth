@@ -1,5 +1,6 @@
 package net.bestia.zone.item.ecs
 
+import net.bestia.zone.ecs.codec.NotMirrored
 import net.bestia.zone.item.ItemProvenance
 import net.bestia.zone.item.stat.ItemRoll
 import net.bestia.zone.ecs.core.Component
@@ -33,6 +34,7 @@ sealed class ObtainItemIntent : Component {
    * [freshId] names the one new copy up front, from `PlayerItemIds`, for a caller that keeps a row about it. A
    * copy dropped at the feet for want of room gets a new id when it is picked up.
    */
+  @NotMirrored("An intent is for the node that simulates the entity; OwedItems carries one made elsewhere")
   class CreateItemIntent(
     val itemId: Long,
     val amount: Int,
@@ -45,5 +47,6 @@ sealed class ObtainItemIntent : Component {
    * Several [CreateItemIntent]s for one entity at once. One [CreateItemIntent] fits on an entity at a time,
    * so a payer of several goods appends to this instead, and nothing it adds overwrites another grant.
    */
+  @NotMirrored("An intent is for the node that simulates the entity; OwedItems carries one made elsewhere")
   class CreateItemsIntent(val grants: List<CreateItemIntent>) : ObtainItemIntent()
 }
