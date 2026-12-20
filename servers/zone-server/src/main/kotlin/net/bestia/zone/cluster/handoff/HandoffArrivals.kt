@@ -16,11 +16,8 @@ import net.bestia.zone.cluster.relay.RemoteSessions
 import net.bestia.zone.cluster.watch.RemoteWatchers
 import net.bestia.zone.ecs.codec.EntityCodec
 import net.bestia.zone.ecs.core.World
-import net.bestia.zone.identity.ecs.Account
-import net.bestia.zone.identity.ecs.OwnedBestia
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.persistence.EntityEpoch
-import net.bestia.zone.session.ConnectionInfoService
 import net.bestia.zone.util.EntityId
 import net.bestia.zone.world.stream.ChunkEntityVisibility
 import net.bestia.zone.world.stream.ChunkSubscriptionService
@@ -37,7 +34,6 @@ class HandoffArrivals(
   private val standing: ChunkEntityVisibility,
   private val subscriptions: ChunkSubscriptionService,
   private val played: PlayedSessions,
-  private val sessions: ConnectionInfoService,
   private val self: LinkSelf,
   private val link: NodeLink,
   private val routes: GatewayRoutes,
@@ -77,7 +73,7 @@ class HandoffArrivals(
     offer.travellers.forEach { create(world, it) }
     val taken = HandoffAnswer.Taken(offer.travellers.associate { it.image.id to unseenOf(world, it) })
     if (session == null) {
-      offer.travellers.forEach { joinItsOwner(world, it.image.id) }
+      offer.travellers.forEach { played.joins(world, it.image.id) }
       return CompletableFuture.completedFuture(taken)
     }
 
@@ -111,15 +107,6 @@ class HandoffArrivals(
     codec.decode(world, traveller.image)
     // So a write of the old node that is still on its way does not land over this node's writes.
     EntityEpoch.raise(world, id)
-  }
-
-  /** A bestia that follows its master over the border later is a part of the session it finds here. */
-  private fun joinItsOwner(world: World, id: EntityId) {
-    val bestia = world.get(id, OwnedBestia::class) ?: return
-    val accountId = world.get(id, Account::class)?.accountId ?: return
-    if (!sessions.isPlaying(accountId, bestia.masterId)) return
-
-    sessions.registerPlayerBestiaEntity(accountId, bestia.masterId, bestia.playerBestiaId, id)
   }
 
   private fun tellGateway(session: SessionImage) {
