@@ -5,7 +5,7 @@ class_name SpellScrollBook
 ## about once and its answer kept for the session.
 
 ## `spell_scroll` in items.yml.
-const ITEM_ID := 338
+const ITEM_ID := 199
 
 ## Unique id -> Vector2i(skill id, level), or Vector2i.ZERO for a scroll the server said holds nothing.
 static var _spells: Dictionary[int, Vector2i] = {}

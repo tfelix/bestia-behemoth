@@ -10,7 +10,7 @@ signal dragged_out()
 signal move_requested(amount: int)
 
 ## The bestia egg, whose tooltip also says what it hatches into. Must match items.yml.
-const _BESTIA_EGG_ITEM_ID := 129
+const _BESTIA_EGG_ITEM_ID := 41
 
 @export var item: ItemResource
 @export var amount: int
