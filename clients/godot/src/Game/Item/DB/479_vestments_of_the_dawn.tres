@@ -1,10 +1,12 @@
-[gd_resource type="Resource" script_class="ItemResource" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="ItemResource" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://Game/Item/item_resource.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://Game/Item/DB/479_vestments_of_the_dawn.png" id="2_icon"]
 
 [resource]
 script = ExtResource("1_script")
 item_id = 479
+icon = ExtResource("2_icon")
 name_key = "VESTMENTS_OF_THE_DAWN"
 description_key = "VESTMENTS_OF_THE_DAWN_DESC"
 weight = 1180
