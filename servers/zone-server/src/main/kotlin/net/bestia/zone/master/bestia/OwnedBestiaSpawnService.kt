@@ -10,6 +10,7 @@ import net.bestia.zone.util.EntityId
 import net.bestia.zone.util.PlayerBestiaId
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
+import net.bestia.zone.account.persistence.PlayerBestia
 import net.bestia.zone.account.persistence.PlayerBestiaRepository
 
 /**
@@ -45,11 +46,18 @@ class OwnedBestiaSpawnService(
       val entityId = live[playerBestia.id]
       if (entityId != null) {
         connectionInfoService.registerPlayerBestiaEntity(accountId, masterId, playerBestia.id, entityId)
-      } else if (ownedCells.owns(playerBestia.position)) {
+      } else if (ownedCells.owns(playerBestia.position) && !hasCopyHere(playerBestia)) {
         LOG.debug { "Spawning player bestia ${playerBestia.id} of master $masterId" }
         playerBestiaEntitySpawner.spawnPlayerBestia(playerBestia)
       }
     }
+  }
+
+  /** A copy means another node simulates the bestia, whatever its row says: the row is as old as the last save. */
+  private fun hasCopyHere(playerBestia: PlayerBestia): Boolean {
+    val entityId = playerBestia.entityId ?: return false
+
+    return world.read { isGhost(entityId) }
   }
 
   private fun liveOwnedBestias(): Map<PlayerBestiaId, EntityId> {
