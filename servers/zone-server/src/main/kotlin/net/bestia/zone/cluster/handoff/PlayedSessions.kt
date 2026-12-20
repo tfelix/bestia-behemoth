@@ -1,5 +1,8 @@
 package net.bestia.zone.cluster.handoff
 
+import net.bestia.zone.cluster.ghost.GhostMirror
+import net.bestia.zone.cluster.ghost.GhostImage
+import net.bestia.zone.cluster.ghost.GhostFeed
 import net.bestia.protocol.EnvelopeProto.Envelope
 import net.bestia.zone.cluster.link.LinkSelf
 import net.bestia.zone.cluster.link.LinkTopic
@@ -46,6 +49,8 @@ class PlayedSessions(
   private val watchers: RemoteWatchers,
   private val sockets: ClientSockets,
   private val inbound: LocalClientInbound,
+  private val ghosts: GhostFeed,
+  private val mirror: GhostMirror,
 ) {
 
   /** The node that holds the connection of [accountId]. */
@@ -105,24 +110,44 @@ class PlayedSessions(
    *
    * @param travelling the entities that leave; an owned bestia that stays is not in the image
    */
-  fun leave(accountId: Long, travelling: Set<EntityId>, gatewayNodeId: Int): SessionImage {
+  fun leave(world: World, accountId: Long, travelling: Set<EntityId>, gatewayNodeId: Int): SessionImage {
     val masterId = sessions.getMasterId(accountId)
+    val masterEntityId = sessions.getSelectedMasterEntityId(accountId)
     val image = SessionImage(
       accountId = accountId,
       authorities = sessions.getGrantedAuthorities(accountId),
       httpTicket = tickets.ticketFor(accountId),
       gatewayNodeId = gatewayNodeId,
       masterId = masterId,
-      masterEntityId = sessions.getSelectedMasterEntityId(accountId),
+      masterEntityId = masterEntityId,
       activeEntityId = sessions.getActiveEntityId(accountId),
       owned = sessions.getOwnedEntitiesByMaster(accountId, masterId).filter { it.entityId in travelling },
       announced = subscriptions.announcedTo(accountId).toList(),
       sent = subscriptions.sentTo(accountId).toList(),
+      masterCopy = if (masterEntityId in travelling) null else copyOf(world, masterEntityId),
     )
     moving.leaves(accountId)
     stream.movedAway(accountId)
 
     return image
+  }
+
+  private fun copyOf(world: World, masterEntityId: EntityId): MasterCopy? {
+    if (!world.isAlive(masterEntityId)) return null
+    val image = ghosts.encodedImageOf(world, masterEntityId) ?: return null
+
+    return MasterCopy(world.ghostOwnerOf(masterEntityId) ?: self.nodeId, image)
+  }
+
+  /**
+   * On the tick. Ends a session that came here without its entities and that its old node took back. Nothing
+   * the client sent is kept.
+   */
+  fun abandon(accountId: Long): CompletableFuture<Unit> {
+    stream.movedAway(accountId)
+    remote.gatewayOf(accountId)?.let { remote.disconnected(accountId, it) }
+
+    return endHere(accountId)
   }
 
   /** Off the tick, as a disconnect is handled: whoever listens may write to the database. */
@@ -141,6 +166,8 @@ class PlayedSessions(
    */
   fun settle(world: World, session: SessionImage): CompletableFuture<Unit> {
     val accountId = session.accountId
+    // A master that lives here, or whose copy is here already, is not touched.
+    session.masterCopy?.takeIf { it.ownerNodeId != self.nodeId }?.let { mirror.show(world, it.ownerNodeId, GhostImage.decode(it.image)) }
     // The image names the bestias that travel. Those the master left on this node earlier wait for it here.
     val owned = session.owned.toSet() + OwnedBestia.ownedBy(world, session.masterId)
     subscriptions.applyManifest(accountId, added = session.announced, removed = emptyList(), reset = false)

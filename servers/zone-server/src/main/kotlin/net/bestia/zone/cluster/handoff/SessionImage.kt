@@ -14,6 +14,8 @@ import java.io.DataOutputStream
  * @property owned the owned bestias that travel along; one that stays is no part of the session there
  * @property announced the chunks the client was offered
  * @property sent the chunks the client holds
+ * @property masterCopy set when the master stays behind
+ * @property moveId names one move of a session without its entities, so that it can be taken back; else 0
  */
 class SessionImage(
   val accountId: Long,
@@ -26,11 +28,15 @@ class SessionImage(
   val owned: List<PlayerEntity>,
   val announced: List<ChunkPos>,
   val sent: List<ChunkPos>,
+  val masterCopy: MasterCopy? = null,
+  val moveId: Long = 0L,
 ) {
 
   /** The same session, with the player driving [entityId]. */
-  fun driving(entityId: EntityId): SessionImage {
-    return SessionImage(accountId, authorities, httpTicket, gatewayNodeId, masterId, masterEntityId, entityId, owned, announced, sent)
+  fun driving(entityId: EntityId, moveId: Long): SessionImage {
+    return SessionImage(
+      accountId, authorities, httpTicket, gatewayNodeId, masterId, masterEntityId, entityId, owned, announced, sent, masterCopy, moveId,
+    )
   }
 
   fun writeTo(out: DataOutputStream) {
@@ -49,6 +55,13 @@ class SessionImage(
     }
     writeChunks(out, announced)
     writeChunks(out, sent)
+    out.writeLong(moveId)
+    out.writeBoolean(masterCopy != null)
+    masterCopy?.let {
+      out.writeInt(it.ownerNodeId)
+      out.writeInt(it.image.size)
+      out.write(it.image)
+    }
   }
 
   private fun writeChunks(out: DataOutputStream, chunks: List<ChunkPos>) {
@@ -73,6 +86,8 @@ class SessionImage(
         owned = List(input.readInt()) { PlayerEntity(input.readLong(), input.readLong()) },
         announced = readChunks(input),
         sent = readChunks(input),
+        moveId = input.readLong(),
+        masterCopy = if (input.readBoolean()) MasterCopy(input.readInt(), input.readNBytes(input.readInt())) else null,
       )
     }
 

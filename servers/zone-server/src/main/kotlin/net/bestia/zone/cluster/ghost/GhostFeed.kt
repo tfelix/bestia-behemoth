@@ -1,5 +1,6 @@
 package net.bestia.zone.cluster.ghost
 
+import net.bestia.zone.ecs.core.Ghost
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.cluster.link.LinkTopic
 import net.bestia.zone.cluster.link.NodeLink
@@ -78,7 +79,7 @@ class GhostFeed(
 
   /** @param shown takes what each node was shown this round; null outside a round */
   private fun show(world: World, id: EntityId, nodeIds: Set<Int>, shown: HashMap<Int, HashSet<EntityId>>?) {
-    val payload = imageOf(world, id)?.encode() ?: return
+    val payload = encodedImageOf(world, id) ?: return
     val image = ByteBuffer.wrap(payload)
 
     for (nodeId in nodeIds) {
@@ -92,8 +93,14 @@ class GhostFeed(
     }
   }
 
+  /** The entity as a neighbour would be shown it now, also when it is a copy itself. Null when it cannot be copied. */
+  fun encodedImageOf(world: World, id: EntityId): ByteArray? {
+    return imageOf(world, id)?.encode()
+  }
+
   private fun imageOf(world: World, id: EntityId): GhostImage? {
     val components = world.componentsOf(id)
+      .filter { it !is Ghost }
       .filter { codec.isCarriedAsItIs(it.javaClass) && !it.javaClass.isAnnotationPresent(NotMirrored::class.java) }
       // The world lists them in no fixed order, and the bytes are compared with the last ones sent.
       .sortedBy { it.javaClass.name }
