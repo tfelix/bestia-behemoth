@@ -1,6 +1,6 @@
 {
 "name": "First Hunt",
-"hash": "0536dfc82126de82437815a99c90df8739c5fd719697d1b3eaba85f2480f217b",
+"hash": "85e37e76ba2cf3911ec8c5281d6ef572cc15b58f32fd3ebafe1387d16ab98c71",
 "cards": [
 {"id":1,"name":"Ember Vent","kind":"wellspring","element":"fire","cost":{},"x":false,"cost_text":"","text":"Exhaust: 1 fire mana."},
 {"id":2,"name":"Tide Pool","kind":"wellspring","element":"water","cost":{},"x":false,"cost_text":"","text":"Exhaust: 1 water mana."},
@@ -56,7 +56,7 @@
 {"id":52,"name":"Duskstalker","kind":"bestia","element":"shadow","cost":{"shadow":1},"x":false,"cost_text":"1 shadow","attack":2,"health":1,"text":""},
 {"id":53,"name":"Baphor","kind":"bestia","element":"shadow","cost":{"normal":2,"shadow":1},"x":false,"cost_text":"1 shadow, 2 any","attack":4,"health":3,"text":"Played: 2 damage to you."},
 {"id":54,"name":"Fallen Seraph","kind":"bestia","element":"shadow","cost":{"normal":3,"shadow":2},"x":false,"cost_text":"2 shadow, 3 any","attack":4,"health":4,"text":"Flying."},
-{"id":55,"name":"Doom Master of Doom","kind":"bestia","element":"shadow","cost":{"normal":5,"shadow":2},"x":false,"cost_text":"2 shadow, 5 any","attack":7,"health":6,"text":"Played: Destroy an enemy Bestia."},
+{"id":55,"name":"Deathbringer of Doom","kind":"bestia","element":"shadow","cost":{"normal":5,"shadow":2},"x":false,"cost_text":"2 shadow, 5 any","attack":7,"health":6,"text":"Played: Destroy an enemy Bestia."},
 {"id":56,"name":"Snuff Out","kind":"quick","element":"shadow","cost":{"normal":1,"shadow":2},"x":false,"cost_text":"2 shadow, 1 any","text":"Destroy a Bestia."},
 {"id":57,"name":"Blood Tithe","kind":"ritual","element":"shadow","cost":{"normal":1,"shadow":1},"x":false,"cost_text":"1 shadow, 1 any","text":"2 damage to the enemy master. Gain 2 health."},
 {"id":58,"name":"Wither","kind":"quick","element":"shadow","cost":{"shadow":1},"x":false,"cost_text":"1 shadow","text":"Give a Bestia -2/-2 this turn."},

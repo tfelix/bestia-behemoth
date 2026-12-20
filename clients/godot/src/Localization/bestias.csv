@@ -2,8 +2,8 @@ keys,en,de
 BESTIA_BLOB,Blob,Blob
 BESTIA_BLOB_DESC,"A quivering lump of jelly that rolls through grass and dunes. It is harmless unless provoked, and leaves sticky jelly behind when it bursts.","Ein zitternder Klumpen Gelee, der durch Gras und Dünen rollt. Er ist harmlos, solange man ihn nicht reizt, und hinterlässt klebriges Gelee, wenn er platzt."
 BESTIA_KIND_FORMLESS,Formless,Formlos
-BESTIA_DOOM_MASTER_OF_DOOM,Doommaster of Doom,Untergangsmeister des Untergangs
-BESTIA_DOOM_MASTER_OF_DOOM_DESC,"A towering figure in an oversized black cloak that hides its hands and feet. Its head is an orange skull with red glowing eyes and a mouth full of fangs. It is the master of doom, and also of more doom.","Eine hoch aufragende Gestalt in einem übergroßen schwarzen Umhang, der Hände und Füße verbirgt. Ihr Kopf ist ein orangefarbener Schädel mit rot glühenden Augen und einem Maul voller Reißzähne. Sie ist der Meister des Verderbens, und auch des noch größeren Verderbens."
+BESTIA_DEATHBRINGER_OF_DOOM,Deathbringer of Doom,Todbringer des Untergangs
+BESTIA_DEATHBRINGER_OF_DOOM_DESC,"A towering figure in an oversized black cloak that hides its hands and feet. Its head is an orange skull with red glowing eyes and a mouth full of fangs. It brings death, and also more doom.","Eine hoch aufragende Gestalt in einem übergroßen schwarzen Umhang, der Hände und Füße verbirgt. Ihr Kopf ist ein orangefarbener Schädel mit rot glühenden Augen und einem Maul voller Reißzähne. Sie bringt den Tod, und noch mehr Verderben dazu."
 BESTIA_KIND_DEMON,Demon,Dämon
 BESTIA_TOWNSFOLK_COMMONER,Townsperson,Stadtbewohner
 BESTIA_TOWNSFOLK_COMMONER_DESC,"An ordinary resident of a settlement, going about their day.","Ein gewöhnlicher Bewohner einer Siedlung, der seinem Tagwerk nachgeht."

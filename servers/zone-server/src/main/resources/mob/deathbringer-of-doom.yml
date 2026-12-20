@@ -1,12 +1,12 @@
 # Generated from bestia-docs data/bestias.yaml by tools/bestia_export.py. Change it there.
 id: 2
-identifier: doom_master_of_doom
+identifier: deathbringer_of_doom
 level-min: 100
 level-max: 100
-name: "Doommaster of Doom"
+name: "Deathbringer of Doom"
 description: >-
   A towering figure in an oversized black cloak that hides its hands and feet. Its head is an orange skull with
-  red glowing eyes and a mouth full of fangs. It is the master of doom, and also of more doom.
+  red glowing eyes and a mouth full of fangs. It brings death, and also more doom.
 kind: DEMON
 gore: FLESH
 gore-colour: "#6a2fa0"
@@ -50,4 +50,4 @@ loot:
   - { item: shadow_shard, chance: 8000 }
   - { item: void_essence, chance: 4000 }
   - { item: rough_diamond, chance: 10000 }
-  - { item: doom_master_of_doom_card, chance: 1 }
+  - { item: deathbringer_of_doom_card, chance: 1 }

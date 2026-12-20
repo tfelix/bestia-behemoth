@@ -14400,7 +14400,7 @@ items:
       A wild Blob drops it, very rarely.
 
   - id: 841
-    item-db-name: doom_master_of_doom_card
+    item-db-name: deathbringer_of_doom_card
     base-level: 1
     weight: 1
     type: ETC
@@ -14408,11 +14408,11 @@ items:
     stackable: false
     card-rules-id: 55
     card-rarity: ULTRA_RARE
-    card-species: doom_master_of_doom
+    card-species: deathbringer_of_doom
     description: |
-      A Bestiarium card that shows the Doommaster of Doom.
+      A Bestiarium card that shows the Deathbringer of Doom.
 
-      A wild Doommaster of Doom drops it, very rarely.
+      A wild Deathbringer of Doom drops it, very rarely.
 
   - id: 842
     item-db-name: fieldrat_card

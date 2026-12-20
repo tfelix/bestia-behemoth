@@ -119,11 +119,11 @@ class ReadTracksTest {
   /** The user's own question: a blob against something level 80. The level is what answers it. */
   @Test
   fun `how strong it was comes with what it was`() {
-    val boss = blob().copy(speciesId = 9, level = 80, identifier = "doom_master_of_doom")
+    val boss = blob().copy(speciesId = 9, level = 80, identifier = "deathbringer_of_doom")
 
     val args = cast(level = config.identityLevel, found = reading(signature = boss)).second
 
-    assertEquals(TextArg.Token("BESTIA_DOOM_MASTER_OF_DOOM"), args["what"])
+    assertEquals(TextArg.Token("BESTIA_DEATHBRINGER_OF_DOOM"), args["what"])
     assertEquals(TextArg.Number(80), args["level"])
   }
 
