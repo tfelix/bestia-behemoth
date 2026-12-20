@@ -78,7 +78,7 @@ class ActivateSkillHandlerTest {
       skillCheckService = SkillCheckService(world),
       skillStrategyFactory = SkillStrategyFactory(listOf(script)),
       skillExecutionService = skillExecution,
-      logoutCancelService = LogoutCancelService(),
+      logoutCancelService = LogoutCancelService(io.mockk.mockk(relaxed = true)),
       deadActionGuard = DeadActionGuard(),
       actionGuard = ActionGuard(),
       unrulyGuard = mockk(relaxed = true),

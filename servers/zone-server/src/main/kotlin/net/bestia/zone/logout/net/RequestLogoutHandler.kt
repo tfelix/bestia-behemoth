@@ -1,6 +1,7 @@
 package net.bestia.zone.logout.net
 
 import net.bestia.protocol.EnvelopeProto.Envelope.MessageCase
+import net.bestia.zone.logout.ecs.LogoutElsewhere
 import net.bestia.zone.config.WorldRulesConfig
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.ecs.core.modify
@@ -21,6 +22,7 @@ import net.bestia.zone.logout.ecs.LogoutIntent
 class RequestLogoutHandler(
   private val connectionInfoService: ConnectionInfoService,
   private val zoneConfig: WorldRulesConfig,
+  private val elsewhere: LogoutElsewhere,
 ) : TickMessageHandler<RequestLogoutCMSG> {
   override val wire = decoder(MessageCase.REQUEST_LOGOUT) { accountId, envelope ->
     RequestLogoutCMSG.fromBnet(accountId, envelope.requestLogout)
@@ -28,6 +30,7 @@ class RequestLogoutHandler(
 
   override fun handle(world: World, msg: RequestLogoutCMSG): Boolean {
     val masterEntityId = connectionInfoService.getSelectedMasterEntityId(msg.playerId)
+    if (elsewhere.request(world, masterEntityId, msg.playerId)) return true
 
     world.modify(masterEntityId) { id ->
       if (get(id, LogoutIntent::class) == null) {

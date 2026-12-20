@@ -2,7 +2,11 @@ package net.bestia.zone.control
 
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.account.MasterResolver
+import net.bestia.zone.cluster.handoff.MasterOrderTaker
+import net.bestia.zone.cluster.handoff.MasterOrders
 import net.bestia.zone.config.WorldRulesConfig
+import net.bestia.zone.ecs.core.World
+import net.bestia.zone.util.EntityId
 import net.bestia.zone.ai.ecs.PlayerControlled
 import net.bestia.zone.aoi.ActivePlayerAOIService
 import net.bestia.zone.identity.ecs.ActivePlayer
@@ -39,8 +43,9 @@ class AccountEntityControlService(
   private val attackCancelService: AttackCancelService,
   private val zoneConfig: WorldRulesConfig,
   private val playerAOIService: ActivePlayerAOIService,
-  private val world: WorldView
-) {
+  private val world: WorldView,
+  private val masterOrders: MasterOrders,
+) : MasterOrderTaker {
 
   /**
    * Main socket server event when a new account got connected.
@@ -74,21 +79,44 @@ class AccountEntityControlService(
       // The destroy hook only clears this for an anchor, and a driven bestia is not destroyed.
       playerAOIService.removeEntityPosition(event.accountId)
 
-      world.modify(masterEntity) { id ->
-        // Mid-fight the body stays as long as the logout button would have kept it, or disconnecting would be
-        // the quicker way out of a fight.
-        if (has(id, InCombat::class)) {
-          remove(id, LogoutIntent::class)
-          add(id, DisconnectProtection(zoneConfig.logoutProtectionSeconds))
-        } else {
-          add(id, PersistAndRemove)
-        }
-      }
+      // A master that stands on another node while its player drove a bestia here leaves the world there.
+      val isElsewhere = world.read { masterOrders.send(this, masterEntity, event.accountId, MasterOrders.Kind.PLAYER_LEFT) }
+      if (!isElsewhere) world.modify(masterEntity) { id -> leaveWithoutPlayer(this, id) }
     }
 
     // Always, or every account that ever connected keeps a session. Its bestias stay in the world and are
     // found again through their OwnedBestia when the master is next selected.
     connectionInfoService.removeSession(event.accountId)
+  }
+
+  /**
+   * Mid-fight the body stays as long as the logout button would have kept it, or disconnecting would be the
+   * quicker way out of a fight.
+   */
+  private fun leaveWithoutPlayer(world: World, masterEntityId: EntityId) {
+    if (world.has(masterEntityId, InCombat::class)) {
+      world.remove(masterEntityId, LogoutIntent::class)
+      world.add(masterEntityId, DisconnectProtection(zoneConfig.logoutProtectionSeconds))
+    } else {
+      world.add(masterEntityId, PersistAndRemove)
+    }
+  }
+
+  override fun take(world: World, masterEntityId: EntityId, order: MasterOrders.Kind) {
+    when (order) {
+      MasterOrders.Kind.LOGOUT ->
+        if (!world.has(masterEntityId, LogoutIntent::class)) world.add(masterEntityId, LogoutIntent(zoneConfig.logoutProtectionSeconds))
+
+      MasterOrders.Kind.CANCEL_LOGOUT -> world.remove(masterEntityId, LogoutIntent::class)
+      MasterOrders.Kind.PLAYER_LEFT -> leaveWithoutPlayer(world, masterEntityId)
+    }
+  }
+
+  /** The bestia the player drove here looks after itself again. The connection stays: the client picks a master next. */
+  override fun playIsOver(accountId: Long) {
+    settleOwnedBestias(accountId)
+    playerAOIService.removeEntityPosition(accountId)
+    connectionInfoService.deactivateSession(accountId)
   }
 
   /**

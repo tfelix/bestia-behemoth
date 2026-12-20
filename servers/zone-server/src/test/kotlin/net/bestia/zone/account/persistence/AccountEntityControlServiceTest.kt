@@ -2,6 +2,7 @@ package net.bestia.zone.account.persistence
 
 import io.mockk.every
 import io.mockk.mockk
+import net.bestia.zone.cluster.handoff.MasterOrders
 import net.bestia.zone.account.MasterResolver
 import net.bestia.zone.config.WorldRulesConfig
 import net.bestia.zone.battle.ecs.attack.AttackCancelService
@@ -33,7 +34,8 @@ class AccountEntityControlServiceTest {
     attackCancelService = AttackCancelService(),
     playerAOIService = mockk(relaxed = true),
     world = world,
-    zoneConfig = WorldRulesConfig(tickRate = 20)
+    zoneConfig = WorldRulesConfig(tickRate = 20),
+    masterOrders = MasterOrders(mockk(relaxed = true), world, mockk(), mockk()),
   )
 
   init {
