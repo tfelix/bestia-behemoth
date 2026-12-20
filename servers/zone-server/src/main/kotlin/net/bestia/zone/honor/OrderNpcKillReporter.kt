@@ -41,7 +41,7 @@ class OrderNpcKillReporter(
   override fun update(world: World, deltaTime: Float) {
     world.query(Dead::class, OrderNpc::class).each { victim ->
       val killerAccount = world.get(victim, TakenDamage::class)?.topAccount(world) ?: return@each
-      val killer = masters.selectedMasterEntityOf(killerAccount) ?: return@each
+      val killer = masters.masterEntityOrGhostOf(world, killerAccount) ?: return@each
       if (isRivalAtWar(world, killer, victim)) {
         return@each
       }

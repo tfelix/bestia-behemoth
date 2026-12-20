@@ -37,7 +37,7 @@ class NpcKillReporter(
       deaths.died(get<Townsfolk>().identity)
 
       val killerAccount = world.get(victim, TakenDamage::class)?.topAccount(world) ?: return@each
-      val killer = masters.selectedMasterEntityOf(killerAccount) ?: return@each
+      val killer = masters.masterEntityOrGhostOf(world, killerAccount) ?: return@each
       val at = world.get(killer, Position::class)?.toVec3L() ?: return@each
 
       honor.record(world, HonorAct.KILL_NPC, killer, at)
