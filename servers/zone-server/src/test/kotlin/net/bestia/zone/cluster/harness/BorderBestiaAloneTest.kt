@@ -5,6 +5,9 @@ import net.bestia.protocol.GetSelfProto.GetSelfCMSG
 import net.bestia.protocol.OperationErrorProto.OpError
 import net.bestia.protocol.SelectActiveEntityProto.SelectActiveEntity
 import net.bestia.zone.cluster.harness.PlayerAtTheBorder.Companion.WAIT
+import net.bestia.zone.ai.ecs.PlayerControlled
+import net.bestia.zone.control.ActiveEntitySMSG
+import net.bestia.zone.identity.ecs.ActivePlayer
 import net.bestia.zone.message.OperationErrorSMSG
 import net.bestia.zone.message.SelfSMSG
 import net.bestia.zone.session.ClientInbound
@@ -61,18 +64,60 @@ class BorderBestiaAloneTest {
 
   @Test
   @Order(3)
-  fun `the player is told why it cannot take it over`() {
-    send(Envelope.newBuilder().setSelectActiveEntity(SelectActiveEntity.newBuilder().setEntityId(bestia)))
+  fun `selecting it takes the session to the east node, and the master stays in the west`() {
+    val master = player.masterEntityId()
 
-    await().atMost(WAIT).until { OperationErrorSMSG(OpError.SELECT_BESTIA_TOO_FAR) in player.toldByTheWestNode() }
+    select(bestia)
+
+    val east = world.east.bean<ConnectionInfoService>()
+    await().atMost(WAIT).until { east.hasActiveSession(player.accountId) }
+    assertEquals(bestia, east.getActiveEntityId(player.accountId))
+    assertEquals(master, east.getSelectedMasterEntityId(player.accountId))
+    assertEquals(false, world.west.bean<ConnectionInfoService>().hasActiveSession(player.accountId))
+    await().atMost(WAIT).until { player.shown.any { it.hasActiveEntity() && it.activeEntity.entityId == bestia } }
+    await().atMost(WAIT).until { world.onTick(world.east) { has(bestia, ActivePlayer::class) && has(bestia, PlayerControlled::class) } }
+    await().atMost(WAIT).until { world.onTick(world.west) { isAlive(master) && !isGhost(master) && !has(master, ActivePlayer::class) } }
   }
 
   @Test
   @Order(4)
+  fun `selecting the master again takes the session back`() {
+    val master = player.masterEntityId()
+
+    select(master)
+
+    val west = world.west.bean<ConnectionInfoService>()
+    await().atMost(WAIT).until { west.hasActiveSession(player.accountId) }
+    assertEquals(master, west.getActiveEntityId(player.accountId))
+    assertEquals(false, world.east.bean<ConnectionInfoService>().hasActiveSession(player.accountId))
+    await().atMost(WAIT).until { world.onTick(world.west) { has(master, ActivePlayer::class) } }
+    await().atMost(WAIT).until { world.onTick(world.east) { !has(bestia, ActivePlayer::class) && !has(bestia, PlayerControlled::class) } }
+    await().atMost(WAIT).until { ActiveEntitySMSG(master) in player.toldByTheWestNode() }
+  }
+
+  @Test
+  @Order(5)
+  fun `an entity no node holds leaves the session where it is and tells the player`() {
+    select(NOBODYS)
+
+    await().atMost(WAIT).until { OperationErrorSMSG(OpError.SELECT_BESTIA_TOO_FAR) in player.toldByTheWestNode() }
+    val west = world.west.bean<ConnectionInfoService>()
+    await().atMost(WAIT).until { west.hasActiveSession(player.accountId) }
+    assertEquals(player.masterEntityId(), west.getActiveEntityId(player.accountId))
+  }
+
+  @Test
+  @Order(6)
   fun `back in the west it is the session's again`() {
     player.putWestOfTheBorder(bestia, from = world.east)
 
     await().atMost(WAIT).until { bestia in ownedInTheWest() }
+  }
+
+  private fun select(entityId: EntityId) {
+    // The node lets an account ask for another node once a second.
+    Thread.sleep(1_100)
+    send(Envelope.newBuilder().setSelectActiveEntity(SelectActiveEntity.newBuilder().setEntityId(entityId)))
   }
 
   private fun send(envelope: Envelope.Builder) {
@@ -83,5 +128,9 @@ class BorderBestiaAloneTest {
     val sessions = world.west.bean<ConnectionInfoService>()
 
     return sessions.getOwnedEntitiesByMaster(player.accountId, sessions.getMasterId(player.accountId)).mapTo(HashSet()) { it.entityId }
+  }
+
+  private companion object {
+    const val NOBODYS = 987_654_321L
   }
 }

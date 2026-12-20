@@ -28,6 +28,11 @@ class SessionImage(
   val sent: List<ChunkPos>,
 ) {
 
+  /** The same session, with the player driving [entityId]. */
+  fun driving(entityId: EntityId): SessionImage {
+    return SessionImage(accountId, authorities, httpTicket, gatewayNodeId, masterId, masterEntityId, entityId, owned, announced, sent)
+  }
+
   fun writeTo(out: DataOutputStream) {
     out.writeLong(accountId)
     out.writeInt(authorities.size)
