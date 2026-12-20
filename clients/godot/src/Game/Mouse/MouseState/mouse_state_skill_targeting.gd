@@ -74,7 +74,7 @@ func enter(mgr: MouseManager) -> void:
 	_show_level()
 
 
-func exit(mgr: MouseManager) -> void:
+func exit(_mgr: MouseManager) -> void:
 	if _indicator:
 		_indicator.queue_free()
 		_indicator = null
@@ -109,7 +109,7 @@ func _aoe_radius() -> float:
 	return skill.aoe_radius if skill.target_type == AttackResource.TARGET_TYPE_AOE_GROUND else 0.0
 
 
-func process_state(mgr: MouseManager, delta: float) -> void:
+func process_state(mgr: MouseManager, _delta: float) -> void:
 	_last_ground_hit = mgr.get_floor_hit_at_mouse()
 	if _is_entity_target():
 		_update_entity_snap(mgr)
@@ -144,7 +144,7 @@ func _place_tag(at) -> void:
 		_level_tag.global_position = at
 
 
-func _update_entity_snap(mgr: MouseManager) -> void:
+func _update_entity_snap(_mgr: MouseManager) -> void:
 	_snap_target = null
 	if _indicator:
 		_indicator.visible = false
@@ -175,11 +175,11 @@ func _update_entity_snap(mgr: MouseManager) -> void:
 		_place_tag(_snap_target.global_position + _ENTITY_TAG_OFFSET)
 
 
-func handle_object_clicked(mgr: MouseManager, object: Node3D, event: InputEvent, click_position: Vector3) -> void:
+func handle_object_clicked(mgr: MouseManager, _object: Node3D, event: InputEvent, _click_position: Vector3) -> void:
 	_try_confirm(mgr, event)
 
 
-func handle_ground_input_event(mgr: MouseManager, click_position: Vector3, event: InputEvent) -> void:
+func handle_ground_input_event(mgr: MouseManager, _click_position: Vector3, event: InputEvent) -> void:
 	_try_confirm(mgr, event)
 
 

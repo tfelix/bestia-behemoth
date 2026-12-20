@@ -371,11 +371,11 @@ func _hints(total: int) -> Array[String]:
 	if total < MIN_CARDS:
 		hints.append(tr("CARD_DECKS_TOO_FEW").format({"missing": MIN_CARDS - total}))
 	for rules_id in _cards:
-		var name: String = CardCatalog.card(rules_id).get("name", "?")
+		var card_name: String = CardCatalog.card(rules_id).get("name", "?")
 		if _breaks_copy_limit(rules_id):
-			hints.append(tr("CARD_DECKS_TOO_MANY_COPIES").format({"card": name, "max": MAX_COPIES}))
+			hints.append(tr("CARD_DECKS_TOO_MANY_COPIES").format({"card": card_name, "max": MAX_COPIES}))
 		if _cards[rules_id] > _owned(rules_id):
-			hints.append(tr("CARD_DECKS_NOT_OWNED").format({"card": name, "owned": _owned(rules_id)}))
+			hints.append(tr("CARD_DECKS_NOT_OWNED").format({"card": card_name, "owned": _owned(rules_id)}))
 	return hints
 
 

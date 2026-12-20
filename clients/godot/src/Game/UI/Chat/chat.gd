@@ -390,7 +390,6 @@ func _add_rich_chat_line(bbcode: String) -> RichTextLabel:
 func _append_line(line: Control) -> void:
 	var was_at_bottom = scroll_container.scroll_vertical >= scroll_container.get_v_scroll_bar().max_value - scroll_container.get_v_scroll_bar().page
 
-	line.layout_mode = 2
 	lines_container.add_child(line)
 
 	while lines_container.get_child_count() > max_chat_lines:

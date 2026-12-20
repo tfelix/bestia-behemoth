@@ -393,8 +393,8 @@ func _show_notices(notices: Array, player: Entity) -> void:
 
 
 func _notice_text(notice: BlackboardNoticeEntry, player: Entity) -> String:
-	var name := tr("WORLD_EVENT_" + notice.EventId.to_upper().replace("-", "_"))
-	var text := tr("BLACKBOARD_NOTICE") % [name.left(1).to_upper() + name.substr(1), notice.PlaceName, tr("SENSE_EVENT_STAGE_%d" % notice.Stage)]
+	var event_name := tr("WORLD_EVENT_" + notice.EventId.to_upper().replace("-", "_"))
+	var text := tr("BLACKBOARD_NOTICE") % [event_name.left(1).to_upper() + event_name.substr(1), notice.PlaceName, tr("SENSE_EVENT_STAGE_%d" % notice.Stage)]
 	if player == null:
 		return text
 

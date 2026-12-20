@@ -26,7 +26,11 @@ static func invite_to_party(master_name: String) -> void:
 
 ## Answers the prompt a PartyInvitationSMSG raised.
 static func answer_party_invite(invitation_id: int, accept: bool) -> void:
-	var msg = AcceptPartyInviteCMSG.new() if accept else DeclinePartyInviteCMSG.new()
+	var msg: Variant
+	if accept:
+		msg = AcceptPartyInviteCMSG.new()
+	else:
+		msg = DeclinePartyInviteCMSG.new()
 	msg.InvitationId = invitation_id
 	ConnectionManager.send(msg)
 

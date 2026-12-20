@@ -13,13 +13,13 @@ static func of(tag: GuildTagComponentSMSG) -> String:
 
 
 ## The emblem beside [param label]'s guild line; made on first use. @return what to keep as [param emblem]
-static func show_emblem(label: Label3D, emblem: NameTagEmblem, hash: String) -> NameTagEmblem:
+static func show_emblem(label: Label3D, emblem: NameTagEmblem, emblem_hash: String) -> NameTagEmblem:
 	if emblem == null:
-		if hash.is_empty():
+		if emblem_hash.is_empty():
 			return null
 		emblem = NameTagEmblem.new()
 		label.add_child(emblem)
-	emblem.show_beside(label, hash)
+	emblem.show_beside(label, emblem_hash)
 	return emblem
 
 

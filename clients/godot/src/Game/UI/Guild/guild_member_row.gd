@@ -154,13 +154,16 @@ func show_whereabouts(area_name: String, detail: String) -> void:
 func _seen_ago(epoch_ms: int) -> String:
 	if epoch_ms <= 0:
 		return ""
+	@warning_ignore("integer_division")
 	var minutes := maxi(0, int(Time.get_unix_time_from_system()) - epoch_ms / 1000) / 60
 	if minutes < 1:
 		return tr("GUILD_SEEN_JUST_NOW")
 	if minutes < 60:
 		return tr("GUILD_SEEN_MINUTES") % minutes
 	if minutes < 60 * 24:
+		@warning_ignore("integer_division")
 		return tr("GUILD_SEEN_HOURS") % (minutes / 60)
+	@warning_ignore("integer_division")
 	return tr("GUILD_SEEN_DAYS") % (minutes / (60 * 24))
 
 

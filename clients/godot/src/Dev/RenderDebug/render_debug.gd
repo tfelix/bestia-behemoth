@@ -57,7 +57,7 @@ const _MANAGED_SCRIPT := "res://Dev/RenderDebug/ManagedStats.cs"
 ##   what a re-converge looks like from the outside.
 ## - [b]overdraw[/b] reads the grass density directly, and [b]no LOD[/b] pins every mesh at its finest level
 ##   so that a mesh LOD swap can be ruled out.
-const _DRAW_MODES: Array[int] = [
+const _DRAW_MODES: Array[Viewport.DebugDraw] = [
 	Viewport.DEBUG_DRAW_DISABLED,
 	Viewport.DEBUG_DRAW_UNSHADED,
 	Viewport.DEBUG_DRAW_LIGHTING,

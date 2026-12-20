@@ -96,9 +96,9 @@ func _title_bar(card: Dictionary, tint: Color) -> Control:
 				pips.add_child(_pip(ELEMENT_COLORS.get(pip_element, tint), ""))
 	pips.tooltip_text = card.get("cost_text", "")
 
-	var name: String = card.get("name", "?")
+	var card_name: String = card.get("name", "?")
 	var pips_width := pips.get_child_count() * (_px(14) + _px(2))
-	var title := UiStyle.label(name, _fitting_size(name, width - _px(22) - pips_width), UiStyle.TEXT)
+	var title := UiStyle.label(card_name, _fitting_size(card_name, width - _px(22) - pips_width), UiStyle.TEXT)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.clip_text = true
 	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -111,10 +111,10 @@ func _title_bar(card: Dictionary, tint: Color) -> Control:
 ## The largest name size up to 14 that fits [param room], so a long name shrinks instead of losing its end.
 func _fitting_size(text: String, room: float) -> int:
 	var font := ThemeDB.fallback_font
-	var size := _px(14)
-	while size > _px(9) and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > room:
-		size -= 1
-	return size
+	var font_size := _px(14)
+	while font_size > _px(9) and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > room:
+		font_size -= 1
+	return font_size
 
 
 ## A mana pip. Colourless mana is one grey pip with its count, as "3 any" reads better than three grey dots.

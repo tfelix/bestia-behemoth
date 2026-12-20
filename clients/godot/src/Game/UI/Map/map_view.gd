@@ -1134,7 +1134,9 @@ func waypoints_of(stops: Array[Vector2]) -> Array[Vector3]:
 ## Where the entity orders go to stands, in world metres, or null when there is none.
 func order_entity_metres() -> Variant:
 	var entity := order_entity()
-	return null if entity == null else _metres_of(entity)
+	if entity == null:
+		return null
+	return _metres_of(entity)
 
 
 ## Metres to tiles, the exact inverse of [method _metres_of]. The map's northing is the entity's z, hence the y
@@ -1518,7 +1520,9 @@ func _draw_draft() -> void:
 
 	var entity := order_entity()
 	var colour := _order_colour()
-	var previous: Variant = _to_screen(_metres_of(entity)) if entity != null else null
+	var previous: Variant = null
+	if entity != null:
+		previous = _to_screen(_metres_of(entity))
 	for i in draft.size():
 		var at := _to_screen(draft[i])
 		if previous != null:
@@ -1685,9 +1689,9 @@ func _marker_pixels() -> float:
 ## An arrow head pointing along [param forward], scaled about [param at] rather than about its own centroid.
 ##
 ## Scaling about the point is what lets the light pass sit inside the dark one.
-func _draw_arrow(at: Vector2, forward: Vector2, scale: float, colour: Color) -> void:
-	var f := forward * scale
-	var r := Vector2(-forward.y, forward.x) * scale
+func _draw_arrow(at: Vector2, forward: Vector2, arrow_scale: float, colour: Color) -> void:
+	var f := forward * arrow_scale
+	var r := Vector2(-forward.y, forward.x) * arrow_scale
 
 	draw_colored_polygon(PackedVector2Array([
 		at + f * _ARROW_TIP,
@@ -1829,8 +1833,8 @@ func _hover_lines_at(at: Vector2) -> Array[String]:
 	if marks != null:
 		var mark := marks.nearest(world, reach)
 		if mark >= 0:
-			var entry: Dictionary = marks.all()[mark]
-			lines.assign([str(entry["name"]), tr("MAP_HOVER_MARK"), grid_ref_of(Vector2(float(entry["x"]), float(entry["y"])))])
+			var mark_entry: Dictionary = marks.all()[mark]
+			lines.assign([str(mark_entry["name"]), tr("MAP_HOVER_MARK"), grid_ref_of(Vector2(float(mark_entry["x"]), float(mark_entry["y"])))])
 			return lines
 
 	for dot in _owned_dots():

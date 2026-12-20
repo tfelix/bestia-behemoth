@@ -55,7 +55,7 @@ func _process(_delta: float) -> void:
 ## The title for a device kind: its own text if the localisation has one, else the kind's name.
 static func title_of(kind: String) -> String:
 	var key := "DEVICE_TITLE_" + kind
-	var text := TranslationServer.translate(key)
+	var text := String(TranslationServer.translate(key))
 
 	return kind.capitalize() if text == key else text
 

@@ -566,7 +566,7 @@ func _fetch_meta_once(attempt: int) -> void:
 	request.timeout = _META_TIMEOUT_SECONDS
 	add_child(request)
 	request.request_completed.connect(
-		func(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+		func(result: int, code: int, _response_headers: PackedStringArray, body: PackedByteArray) -> void:
 			request.queue_free()
 			if not _accept_meta(result, code, body):
 				_retry_meta(attempt)
@@ -638,7 +638,7 @@ func find(text: String) -> void:
 	var request := HTTPRequest.new()
 	add_child(request)
 	request.request_completed.connect(
-		func(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+		func(result: int, code: int, _response_headers: PackedStringArray, body: PackedByteArray) -> void:
 			request.queue_free()
 			var places: Array = []
 			if result == HTTPRequest.RESULT_SUCCESS and code == 200:
@@ -658,7 +658,7 @@ func place_detail(place_id: int) -> void:
 	var request := HTTPRequest.new()
 	add_child(request)
 	request.request_completed.connect(
-		func(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+		func(result: int, code: int, _response_headers: PackedStringArray, body: PackedByteArray) -> void:
 			request.queue_free()
 			var detail: Dictionary = {}
 			if result == HTTPRequest.RESULT_SUCCESS and code == 200:
@@ -718,9 +718,9 @@ func _pump() -> void:
 			_markers_asked[id.substr(2)] = _marker_revision
 
 		var handler := func(
-			result: int, code: int, headers: PackedStringArray, body: PackedByteArray
+			result: int, code: int, response_headers: PackedStringArray, body: PackedByteArray
 		) -> void:
-			_on_completed(id, request, result, code, headers, body)
+			_on_completed(id, request, result, code, response_headers, body)
 
 		# Connected per request and disconnected on completion: the node is reused, and a signal left
 		# connected would deliver the next tile to every closure that had ever used this node.

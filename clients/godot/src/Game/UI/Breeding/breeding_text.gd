@@ -77,7 +77,10 @@ static func egg_detail(egg: BestiaEggInfo) -> String:
 
 ## Hours and minutes, or minutes and seconds under an hour.
 static func duration(ms: int) -> String:
+	@warning_ignore("integer_division")
 	var seconds := ms / 1000
 	if seconds >= 3600:
+		@warning_ignore("integer_division")
 		return "%d h %02d min" % [seconds / 3600, (seconds % 3600) / 60]
+	@warning_ignore("integer_division")
 	return "%d min %02d s" % [seconds / 60, seconds % 60]

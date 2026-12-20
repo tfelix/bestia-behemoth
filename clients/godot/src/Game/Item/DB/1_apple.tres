@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="ItemResource" load_steps=4 format=3 uid="uid://dprdikdkiksa3"]
 
-[ext_resource type="Texture2D" uid="uid://0s1umvnvun3w" path="res://Game/Item/DB/1_apple.png" id="1_hr7y5"]
+[ext_resource type="Texture2D" uid="uid://d3ilyfeo23mes" path="res://Game/Item/DB/1_apple.png" id="1_hr7y5"]
 [ext_resource type="Script" uid="uid://bn4gvq3ayku4r" path="res://Game/Item/item_resource.gd" id="2_oa1wq"]
 [ext_resource type="PackedScene" uid="uid://dqu0btcd80v8u" path="res://Game/Entity/Visual/ItemVisual/Items/Apple.tscn" id="3_apple_visual"]
 

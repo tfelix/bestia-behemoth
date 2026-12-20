@@ -66,10 +66,10 @@ func _process(_delta: float) -> void:
 
 	var entity_manager := EntityManager.get_instance()
 	var apple: Entity = entity_manager.get_entity(intro.AppleEntityId) if entity_manager != null else null
-	_follow(_apple_marker, apple.global_position if apple != null else null)
+	_follow(_apple_marker, _entity_position(apple))
 
 	var doerthe: Entity = entity_manager.get_entity(intro.DoertheEntityId) if entity_manager != null else null
-	_follow(_doerthe_marker, doerthe.global_position if doerthe != null else null)
+	_follow(_doerthe_marker, _entity_position(doerthe))
 	_make_talkable(doerthe)
 
 
@@ -83,6 +83,12 @@ func _on_exchange_opened() -> void:
 func _prop_position(prop_id: int):
 	var props = ConnectionManager.chunk_stream.StaticEntities
 	return props.PositionOf(prop_id) if props != null else null
+
+
+func _entity_position(entity: Entity) -> Variant:
+	if entity == null:
+		return null
+	return entity.global_position
 
 
 ## Dörthe has a master's body, and a click on a master only selects it. Hers starts a talk, as a townsperson's does.

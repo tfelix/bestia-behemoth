@@ -229,7 +229,10 @@ func _tint_ghost(node: Node, refused: bool) -> void:
 		var scaffold := node.material_override as ShaderMaterial
 		if scaffold != null and _has_uniform(scaffold, "ghost_color"):
 			# null drops the override, so the shader's own green comes back.
-			scaffold.set_shader_parameter("ghost_color", _REFUSED_GHOST if refused else null)
+			if refused:
+				scaffold.set_shader_parameter("ghost_color", _REFUSED_GHOST)
+			else:
+				scaffold.set_shader_parameter("ghost_color", null)
 		else:
 			node.material_overlay = _refused_overlay if refused else null
 	for child in node.get_children():

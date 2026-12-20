@@ -59,10 +59,10 @@ func _row(copy: InventoryItemResource, why_not: String) -> Button:
 
 
 func _describe(copy: InventoryItemResource) -> String:
-	var name := copy.title if not copy.title.is_empty() else tr(copy.item.name_key)
+	var copy_name := copy.title if not copy.title.is_empty() else tr(copy.item.name_key)
 	if copy.upgrade_level > 0:
-		name += " +%d" % copy.upgrade_level
-	var text := "%s   Lv %d   %s" % [name, copy.item_level, ItemDetail.sockets_line(copy.slots, copy.essences.size())]
+		copy_name += " +%d" % copy.upgrade_level
+	var text := "%s   Lv %d   %s" % [copy_name, copy.item_level, ItemDetail.sockets_line(copy.slots, copy.essences.size())]
 	if copy.equipped:
 		text += "   · " + tr("ESSENCE_SOCKET_WORN")
 	return text

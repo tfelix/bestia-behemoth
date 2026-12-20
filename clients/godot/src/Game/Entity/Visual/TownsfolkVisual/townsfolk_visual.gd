@@ -26,12 +26,12 @@ func setup_townsfolk(msg: TownsfolkVisualComponentSMSG) -> void:
 ## The whole visual and not $Model: the Idle and Sleep clips animate Model:scale, so anything set
 ## there is overwritten on the next frame. Scaling here also drops the name tag and bars to the
 ## right height, and the capsule keeps its feet on the ground because Model is offset upwards.
-func _apply_body(body: int) -> void:
-	match body:
+func _apply_body(body_kind: int) -> void:
+	match body_kind:
 		0: # TownsfolkBody.ADULT
 			scale = Vector3.ONE
 		1: # TownsfolkBody.CHILD
 			scale = Vector3.ONE * _CHILD_SCALE
 		_:
-			printerr("TownsfolkVisual: unhandled TownsfolkBody %s, drawing an adult" % [body])
+			printerr("TownsfolkVisual: unhandled TownsfolkBody %s, drawing an adult" % [body_kind])
 			scale = Vector3.ONE

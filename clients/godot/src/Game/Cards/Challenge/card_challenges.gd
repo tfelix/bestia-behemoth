@@ -74,15 +74,15 @@ func challenge(entity_id: int, master_name: String) -> void:
 	_open()
 
 
-func _on_challenged(challenge: CardMatchChallengeSMSG) -> void:
+func _on_challenged(offer: CardMatchChallengeSMSG) -> void:
 	if invitations == null:
 		return
-	var text := tr("CARD_CHALLENGE_INVITE").format({"name": challenge.ChallengerName, "rating": challenge.ChallengerRating})
+	var text := tr("CARD_CHALLENGE_INVITE").format({"name": offer.ChallengerName, "rating": offer.ChallengerRating})
 	var received_ms := Time.get_ticks_msec()
-	var decline := func() -> void: _send_answer(challenge.MatchId, false, 0)
+	var decline := func() -> void: _send_answer(offer.MatchId, false, 0)
 	invitations.offer(_INVITATION, text, _PROMPT_SECONDS, func(accepted: bool) -> void:
 		if accepted:
-			_answer(challenge, received_ms)
+			_answer(offer, received_ms)
 		else:
 			decline.call(), decline)
 	# Fresh decks for the Yes: the default deck must still be playable.
@@ -91,16 +91,16 @@ func _on_challenged(challenge: CardMatchChallengeSMSG) -> void:
 
 
 ## With a playable default deck the Yes accepts at once; without one it opens the picker.
-func _answer(challenge: CardMatchChallengeSMSG, received_ms: int) -> void:
+func _answer(offer: CardMatchChallengeSMSG, received_ms: int) -> void:
 	var default_deck := _default_deck()
 	if default_deck != 0:
 		_last_deck_id = default_deck
-		_send_answer(challenge.MatchId, true, default_deck)
+		_send_answer(offer.MatchId, true, default_deck)
 		return
 	_target_entity_id = 0
-	_match_id = challenge.MatchId
+	_match_id = offer.MatchId
 	_answer_until_ms = received_ms + int(_CHALLENGE_SECONDS * 1000)
-	_title.text = tr("CARD_CHALLENGE_ACCEPT_TITLE").format({"name": challenge.ChallengerName})
+	_title.text = tr("CARD_CHALLENGE_ACCEPT_TITLE").format({"name": offer.ChallengerName})
 	_confirm.text = tr("CARD_CHALLENGE_PLAY")
 	_countdown.max_value = maxi(1, _answer_until_ms - Time.get_ticks_msec())
 	_countdown.value = _countdown.max_value

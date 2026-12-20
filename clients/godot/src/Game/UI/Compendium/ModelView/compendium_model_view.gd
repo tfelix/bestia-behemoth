@@ -147,10 +147,10 @@ func _ground() -> MeshInstance3D:
 	disc.top_radius = 12.0
 	disc.bottom_radius = 12.0
 	disc.height = 0.02
-	var material := StandardMaterial3D.new()
-	material.albedo_color = _GROUND
-	material.roughness = 1.0
-	disc.material = material
+	var ground_material := StandardMaterial3D.new()
+	ground_material.albedo_color = _GROUND
+	ground_material.roughness = 1.0
+	disc.material = ground_material
 	var ground := MeshInstance3D.new()
 	ground.mesh = disc
 	ground.position = Vector3(0, -0.01, 0)

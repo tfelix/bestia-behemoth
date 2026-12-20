@@ -63,15 +63,15 @@ func sold() -> Dictionary[int, int]:
 
 
 func lines() -> Array[ShopLine]:
-	var lines: Array[ShopLine] = []
+	var result: Array[ShopLine] = []
 	for item_id in _amounts:
 		var line := ShopLine.new()
 		line.ItemId = item_id
 		line.Amount = _amounts[item_id]
 		line.Selling = _selling[item_id]
-		lines.append(line)
+		result.append(line)
 
-	return lines
+	return result
 
 
 ## The index of [param item_id]'s line in [method lines], or -1.

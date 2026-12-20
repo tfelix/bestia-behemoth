@@ -227,7 +227,6 @@ var _clear_fog_end: float = 0.0
 # What the last throttled pass was told, so a sky that drifts between passes can force an early one.
 var _applied_overcast: float = -1.0
 var _applied_visibility: float = -1.0
-var _applied_haze: float = -1.0
 var _applied_mood: float = -1.0
 
 var _flash: float = 0.0

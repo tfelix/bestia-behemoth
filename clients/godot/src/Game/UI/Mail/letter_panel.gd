@@ -58,7 +58,10 @@ func write_to(recipient: String, subject: String = "") -> void:
 	_subject.text = subject
 	_body.text = ""
 	_show_writer()
-	(_body if not recipient.is_empty() else _to).grab_focus()
+	if recipient.is_empty():
+		_to.grab_focus()
+	else:
+		_body.grab_focus()
 
 
 func _on_visibility_changed() -> void:

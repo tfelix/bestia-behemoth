@@ -11,8 +11,11 @@ static func coins(amount: int) -> String:
 ## "4d 3h", "5h 20m", "12m". Coarse on purpose: a listing ends within the hour or the day, not the second.
 static func time_left(expires_at_epoch_seconds: int) -> String:
 	var seconds := maxi(0, expires_at_epoch_seconds - int(Time.get_unix_time_from_system()))
+	@warning_ignore("integer_division")
 	var minutes := seconds / 60
+	@warning_ignore("integer_division")
 	var hours := minutes / 60
+	@warning_ignore("integer_division")
 	var days := hours / 24
 
 	if days > 0:
@@ -28,6 +31,7 @@ static func coin_icon(size: int = 10) -> Panel:
 	coin.custom_minimum_size = Vector2(size, size)
 	coin.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	coin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	@warning_ignore("integer_division")
 	coin.add_theme_stylebox_override("panel", UiStyle.flat(UiStyle.GOLD, size / 2, 0, Color(0.6, 0.45, 0.1), 1))
 	return coin
 

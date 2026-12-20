@@ -8,6 +8,7 @@ extends Node3D
 signal sight_changed(is_open: bool)
 
 ## The way to the far spot opens from the map: the UI connects this to opening it.
+@warning_ignore("unused_signal")
 signal map_requested
 
 ## M_SCRY in the server's skills.yml.

@@ -59,6 +59,7 @@ func build(ground: Vector3, viewer: Vector3) -> void:
 	_add_ribbon(surface, trunk, viewer, width, 1.0)
 
 	for i in _BRANCHES:
+		@warning_ignore("integer_division")
 		var from: Vector3 = trunk[randi_range(_SEGMENTS / 5, _SEGMENTS * 3 / 5)]
 		var drop := from.y - ground.y
 		var reach := Vector3(randf_range(-0.5, 0.5), -1.0, randf_range(-0.5, 0.5)) * drop * randf_range(0.25, 0.45)

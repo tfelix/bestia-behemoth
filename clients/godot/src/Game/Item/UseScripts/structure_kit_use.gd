@@ -31,7 +31,7 @@ func on_item_used(item: ItemResource) -> void:
 	mouse.enter_item_targeting(item, self, null, builder.BuildConstruction(kind))
 
 
-func on_targeting_click(item: ItemResource, click_info: Dictionary) -> bool:
+func on_targeting_click(_item: ItemResource, click_info: Dictionary) -> bool:
 	if not ConnectionManager.is_ready_to_send():
 		return true
 

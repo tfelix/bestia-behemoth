@@ -203,6 +203,7 @@ static func _duration(seconds: int) -> String:
 ## "at 5:40", in the player's own time zone.
 static func _time_of_day(epoch_ms: int) -> String:
 	var bias_seconds: int = Time.get_time_zone_from_system()["bias"] * 60
+	@warning_ignore("integer_division")
 	var at := Time.get_datetime_dict_from_unix_time(epoch_ms / 1000 + bias_seconds)
 	return tr_of("BESTIA_AT_TIME") % ("%d:%02d" % [at["hour"], at["minute"]])
 

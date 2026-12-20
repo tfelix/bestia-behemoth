@@ -52,8 +52,8 @@ func open_for(used: InventoryItemResource, others: Array) -> void:
 
 
 func _describe(chart: InventoryItemResource) -> String:
-	var name := chart.title if not chart.title.is_empty() else tr(chart.item.name_key)
-	return "%s  #%d" % [name, chart.unique_id]
+	var chart_name := chart.title if not chart.title.is_empty() else tr(chart.item.name_key)
+	return "%s  #%d" % [chart_name, chart.unique_id]
 
 
 func _pick(unique_id: int, text: String) -> void:

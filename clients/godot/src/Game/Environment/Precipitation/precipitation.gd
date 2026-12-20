@@ -314,7 +314,7 @@ func _drive(emitter: GPUParticles3D, rate: float, wind: Vector3, fall_speed: flo
 
 
 func _build_emitter(node_name: String, amount: int, lifetime: float, material: Material,
-		quad: Vector2, box_height: float, align: int) -> GPUParticles3D:
+		quad: Vector2, box_height: float, align: GPUParticles3D.TransformAlign) -> GPUParticles3D:
 	var mesh := QuadMesh.new()
 	mesh.size = quad
 

@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="ItemResource" format=3 uid="uid://dtqj86p8kvlln"]
 
-[ext_resource type="Texture2D" uid="uid://rf0qc2ivqgdm" path="res://Game/Item/DB/4_shoes.png" id="1_gtrwn"]
+[ext_resource type="Texture2D" uid="uid://b3doluunlf2id" path="res://Game/Item/DB/4_shoes.png" id="1_gtrwn"]
 [ext_resource type="Script" uid="uid://bn4gvq3ayku4r" path="res://Game/Item/item_resource.gd" id="1_script"]
 
 [resource]

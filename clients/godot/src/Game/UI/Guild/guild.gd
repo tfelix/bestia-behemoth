@@ -100,9 +100,9 @@ func _ready() -> void:
 	SceneManager.loading_finished.connect(_on_loading_finished)
 	_emblems = EmblemCache.get_instance()
 	if _emblems != null:
-		_emblems.emblem_ready.connect(func(hash: String) -> void:
-			if _info != null and hash == _info.EmblemHash:
-				_show_emblem(hash)
+		_emblems.emblem_ready.connect(func(emblem_hash: String) -> void:
+			if _info != null and emblem_hash == _info.EmblemHash:
+				_show_emblem(emblem_hash)
 		)
 	var entities := EntityManager.get_instance()
 	if entities != null:
@@ -691,10 +691,10 @@ func _show_emblem_controls(info: GuildInfoSMSG, is_leader: bool) -> void:
 
 
 ## Until the picture arrives, the frames stay empty rather than showing the previous guild's.
-func _show_emblem(hash: String) -> void:
-	var texture: ImageTexture = _emblems.texture_of(hash) if _emblems != null else null
+func _show_emblem(emblem_hash: String) -> void:
+	var texture: ImageTexture = _emblems.texture_of(emblem_hash) if _emblems != null else null
 	_header_emblem.texture = texture
-	_header_emblem.visible = not hash.is_empty()
+	_header_emblem.visible = not emblem_hash.is_empty()
 	_emblem_preview.texture = texture
 
 

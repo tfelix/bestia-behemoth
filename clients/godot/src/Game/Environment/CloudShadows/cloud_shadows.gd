@@ -286,6 +286,7 @@ func _measure() -> void:
 
 	# At least a texel of border, and at most a quarter tile: each window ramp is 2 * pad wide, and the two
 	# of them must not meet in the middle.
+	@warning_ignore("integer_division")
 	_pad = clampi(int(round(blend_metres * 0.5 / texel)), 1, texture_size / 4)
 	_span = tile_metres + float(2 * _pad) * texel
 

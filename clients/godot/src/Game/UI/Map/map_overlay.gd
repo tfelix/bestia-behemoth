@@ -211,16 +211,16 @@ func _build_legend() -> void:
 			MapView.draw_service_glyph(swatch, swatch.size * 0.5, kind, MapView.SERVICE_ICON_PIXELS)
 		)
 
-		var toggle := CheckBox.new()
-		toggle.text = tr("SERVICE_" + kind)
-		toggle.button_pressed = true
-		toggle.focus_mode = Control.FOCUS_NONE
-		toggle.add_theme_font_size_override("font_size", 12)
-		toggle.toggled.connect(func(_on: bool) -> void: _on_legend_toggled())
+		var check := CheckBox.new()
+		check.text = tr("SERVICE_" + kind)
+		check.button_pressed = true
+		check.focus_mode = Control.FOCUS_NONE
+		check.add_theme_font_size_override("font_size", 12)
+		check.toggled.connect(func(_on: bool) -> void: _on_legend_toggled())
 
 		_legend.add_child(swatch)
-		_legend.add_child(toggle)
-		_toggles[kind] = toggle
+		_legend.add_child(check)
+		_toggles[kind] = check
 
 
 func _build_habitat_chip() -> void:
@@ -307,7 +307,7 @@ func _on_places_found(text: String, places: Array) -> void:
 	_results.clear()
 	for i in places.size():
 		_results.add_item("%s  ·  %s" % [_view.label_of(places[i]), _view.grid_ref_of(_position_of(places[i]))], i)
-	_results.popup(Rect2i(Vector2i(_search.global_position + Vector2(0, _search.size.y)), Vector2i(_search.size.x, 0)))
+	_results.popup(Rect2i(Vector2i(_search.global_position + Vector2(0, _search.size.y)), Vector2i(int(_search.size.x), 0)))
 
 
 func _go_to_place(place: Dictionary) -> void:
@@ -333,13 +333,13 @@ func _show_habitat_chip(species_id: int) -> void:
 
 
 func _on_legend_toggled() -> void:
-	var hidden: Array[String] = []
+	var hidden_kinds: Array[String] = []
 	for kind in _toggles:
 		if not _toggles[kind].button_pressed:
-			hidden.append(kind)
+			hidden_kinds.append(kind)
 
-	_view.hidden_services = hidden
-	hidden_services_changed.emit(hidden)
+	_view.hidden_services = hidden_kinds
+	hidden_services_changed.emit(hidden_kinds)
 
 
 ## Shows the kinds the player had switched off, as stored. Sets the toggles without them reporting back, so

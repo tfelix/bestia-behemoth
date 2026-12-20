@@ -88,11 +88,11 @@ func _build_audio_tab() -> Control:
 
 	for bus in AudioManager.BUSES:
 		grid.add_child(_name_label(_BUS_LABELS.get(bus, String(bus))))
-		grid.add_child(_volume_slider(bus, grid))
+		grid.add_child(_volume_slider(bus))
 	return tab
 
 
-func _volume_slider(bus: StringName, grid: GridContainer) -> Control:
+func _volume_slider(bus: StringName) -> Control:
 	var row := HBoxContainer.new()
 	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_theme_constant_override("separation", 12)

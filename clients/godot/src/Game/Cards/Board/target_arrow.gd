@@ -131,10 +131,10 @@ func _draw_pulses(points: PackedVector2Array, color: Color, strength: float) -> 
 	for k in _PULSES:
 		var t := fposmod(_time * _PULSE_SPEED + float(k) / _PULSES, 1.0)
 		var at := _point_at(points, t)
-		var size := lerpf(4.0, 9.0, t)
+		var dot_size := lerpf(4.0, 9.0, t)
 		# Faded out before the end, so they do not pile up on the target.
 		var fade := _fade_in(t) * (1.0 - smoothstep(0.8, 0.97, t))
-		_draw_glow_dot(at, size, color.lerp(Color.WHITE, 0.6), 0.9 * strength * fade)
+		_draw_glow_dot(at, dot_size, color.lerp(Color.WHITE, 0.6), 0.9 * strength * fade)
 
 
 func _draw_head(points: PackedVector2Array, color: Color, strength: float) -> void:
