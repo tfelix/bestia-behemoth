@@ -15,11 +15,6 @@ import kotlin.test.assertEquals
  */
 class ScheduledJobRulesTest {
 
-  /** Jobs that need more than a lease. Each runs on every node until its slice is built. */
-  private val needsItsOwnSlice = mapOf(
-    "questgen/ecs/VengeanceShades.kt#walk" to "the node that owns a field's cell raises its shade, and cells have no owner yet",
-  )
-
   /** Jobs every node runs for itself, each with what keeps them apart. */
   private val perNode = mapOf(
     "cartography/MapPrerender.kt#report" to "it logs how far this node's own prerender job is",
@@ -33,6 +28,7 @@ class ScheduledJobRulesTest {
     "webclient/PresenceHeartbeat.kt#beat" to "it registers the accounts connected to this node",
     "doomsday/withering/CorruptionLayerSource.kt#announceChanges" to "it marks this node's ground overlay dirty",
     "worldevent/creature/EventCreatureCensus.kt#round" to "it tells other nodes which event creatures this node simulates",
+    "questgen/ecs/VengeanceShades.kt#walk" to "it raises the shades of the fields on this node's own ground",
     "cluster/move/NodeLoads.kt#round" to "it measures this node's own load and tells it to the others",
     "cluster/news/NodeNewsClock.kt#round" to "it confirms and repeats the news between this node and each other node",
     "worldevent/MastersElsewhere.kt#round" to "it tells other nodes where this node's masters stand",
@@ -52,7 +48,7 @@ class ScheduledJobRulesTest {
   fun `a scheduled job asks a lease or is known to be per node`() {
     val withoutLease = scheduledJobs().filterNot { "leases.holds(" in it.body }.map { it.name }
 
-    assertEquals(needsItsOwnSlice.keys + perNode.keys, withoutLease.toSet())
+    assertEquals(perNode.keys, withoutLease.toSet())
   }
 
   /** Guards the rule above: a job written in a shape the pattern misses would pass it unseen. */
