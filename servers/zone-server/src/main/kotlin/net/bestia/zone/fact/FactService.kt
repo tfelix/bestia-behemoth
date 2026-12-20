@@ -1,5 +1,6 @@
 package net.bestia.zone.fact
 
+import net.bestia.zone.cluster.ghost.ComponentDue
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.fact.ecs.KnownFacts
 import net.bestia.zone.fact.persistence.MasterFact
@@ -56,7 +57,12 @@ class FactService(
     val accountId = sessions.activeMasters().entries.firstOrNull { it.value == masterId }?.key ?: return
     val masterEntityId = masters.selectedMasterEntityOf(accountId) ?: return
 
-    world.post { get(masterEntityId, KnownFacts::class)?.add(fact) }
+    world.post {
+      get(masterEntityId, KnownFacts::class)?.let {
+        it.add(fact)
+        ComponentDue.owe(this, masterEntityId, it)
+      }
+    }
   }
 
   @Transactional

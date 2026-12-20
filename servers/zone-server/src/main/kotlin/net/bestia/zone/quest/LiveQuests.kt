@@ -1,5 +1,6 @@
 package net.bestia.zone.quest
 
+import net.bestia.zone.cluster.ghost.ComponentDue
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.identity.MasterEntityResolver
 import net.bestia.zone.quest.ecs.ActiveQuests
@@ -30,6 +31,11 @@ class LiveQuests(
     val accountId = sessions.activeMasters().entries.firstOrNull { it.value == masterId }?.key ?: return
     val masterEntityId = masters.selectedMasterEntityOf(accountId) ?: return
 
-    world.post { get(masterEntityId, ActiveQuests::class)?.let(change) }
+    world.post {
+      get(masterEntityId, ActiveQuests::class)?.let {
+        change(it)
+        ComponentDue.owe(this, masterEntityId, it)
+      }
+    }
   }
 }

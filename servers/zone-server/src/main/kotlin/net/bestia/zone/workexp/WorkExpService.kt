@@ -1,5 +1,6 @@
 package net.bestia.zone.workexp
 
+import net.bestia.zone.cluster.ghost.ComponentDue
 import net.bestia.zone.battle.ecs.level.Level
 import net.bestia.zone.config.WorkExpConfig
 import net.bestia.zone.ecs.core.ComponentClassSet
@@ -46,10 +47,9 @@ class WorkExpService(
     val level = world.get(payee, Level::class)?.level ?: return 0
 
     val effort = min(effortSeconds, calculator.effortCap(level))
-    // The copy of a master of another node cannot keep a ledger: the work then pays nothing.
-    if (world.isGhost(master)) return 0
     val ledger = world.get(master, WorkExpLedger::class) ?: world.add(master, WorkExpLedger())
     val paid = ledger.draw(clock.millis(), effort, config.bankSeconds)
+    ComponentDue.owe(world, master, ledger)
     if (paid <= 0.0) return 0
 
     val carry = world.get(payee, WorkExpCarry::class) ?: world.add(payee, WorkExpCarry())
