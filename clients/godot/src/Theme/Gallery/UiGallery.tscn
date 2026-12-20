@@ -1,0 +1,1260 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://Theme/Icons/chart-bar.svg" id="1_icon"]
+[ext_resource type="Texture2D" path="res://Theme/Icons/github.svg" id="2_link"]
+
+[node name="UiGallery" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="World" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.2, 0.26, 0.17, 1)
+
+[node name="Scroll" type="ScrollContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+horizontal_scroll_mode = 0
+
+[node name="Margin" type="MarginContainer" parent="Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="Sections" type="VBoxContainer" parent="Scroll/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Intro" type="Label" parent="Scroll/Margin/Sections"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Every theme variation of Theme/bestia_theme.tres on one page. Edit the theme and watch this scene; nothing here is used by the game."
+autowrap_mode = 3
+
+[node name="Text" type="VBoxContainer" parent="Scroll/Margin/Sections"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="Scroll/Margin/Sections/Text"]
+layout_mode = 2
+theme_type_variation = &"PageTitle"
+text = "Text"
+
+[node name="Items" type="HFlowContainer" parent="Scroll/Margin/Sections/Text"]
+layout_mode = 2
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 12
+
+[node name="LabelCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Text/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Text/Items/LabelCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "(Label)"
+
+[node name="Sample" type="Label" parent="Scroll/Margin/Sections/Text/Items/LabelCell"]
+layout_mode = 2
+text = "Bestia 1,067"
+
+[node name="MenuTitleCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Text/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Text/Items/MenuTitleCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "MenuTitle"
+
+[node name="Sample" type="Label" parent="Scroll/Margin/Sections/Text/Items/MenuTitleCell"]
+layout_mode = 2
+text = "Bestia 1,067"
+theme_type_variation = &"MenuTitle"
+
+[node name="PageTitleCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Text/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Text/Items/PageTitleCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "PageTitle"
+
+[node name="Sample" type="Label" parent="Scroll/Margin/Sections/Text/Items/PageTitleCell"]
+layout_mode = 2
+text = "Bestia 1,067"
+theme_type_variation = &"PageTitle"
+
+[node name="HeadingCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Text/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Text/Items/HeadingCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "Heading"
+
+[node name="Sample" type="Label" parent="Scroll/Margin/Sections/Text/Items/HeadingCell"]
+layout_mode = 2
+text = "Bestia 1,067"
+theme_type_variation = &"Heading"
+
+[node name="BigValueCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Text/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Text/Items/BigValueCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "BigValue"
+
+[node name="Sample" type="Label" parent="Scroll/Margin/Sections/Text/Items/BigValueCell"]
+layout_mode = 2
+text = "Bestia 1,067"
+theme_type_variation = &"BigValue"
+
+[node name="AccentValueCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Text/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Text/Items/AccentValueCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "AccentValue"
+
+[node name="Sample" type="Label" parent="Scroll/Margin/Sections/Text/Items/AccentValueCell"]
+layout_mode = 2
+text = "Bestia 1,067"
+theme_type_variation = &"AccentValue"
+
+[node name="BodyLabelCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Text/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Text/Items/BodyLabelCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "BodyLabel"
+
+[node name="Sample" type="Label" parent="Scroll/Margin/Sections/Text/Items/BodyLabelCell"]
+layout_mode = 2
+text = "Bestia 1,067"
+theme_type_variation = &"BodyLabel"
+
+[node name="SmallLabelCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Text/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Text/Items/SmallLabelCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "SmallLabel"
+
+[node name="Sample" type="Label" parent="Scroll/Margin/Sections/Text/Items/SmallLabelCell"]
+layout_mode = 2
+text = "Bestia 1,067"
+theme_type_variation = &"SmallLabel"
+
+[node name="CaptionCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Text/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Text/Items/CaptionCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "Caption"
+
+[node name="Sample" type="Label" parent="Scroll/Margin/Sections/Text/Items/CaptionCell"]
+layout_mode = 2
+text = "Bestia 1,067"
+theme_type_variation = &"Caption"
+
+[node name="SmallMutedLabelCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Text/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Text/Items/SmallMutedLabelCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "SmallMutedLabel"
+
+[node name="Sample" type="Label" parent="Scroll/Margin/Sections/Text/Items/SmallMutedLabelCell"]
+layout_mode = 2
+text = "Bestia 1,067"
+theme_type_variation = &"SmallMutedLabel"
+
+[node name="MutedLabelCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Text/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Text/Items/MutedLabelCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "MutedLabel"
+
+[node name="Sample" type="Label" parent="Scroll/Margin/Sections/Text/Items/MutedLabelCell"]
+layout_mode = 2
+text = "Bestia 1,067"
+theme_type_variation = &"MutedLabel"
+
+[node name="MenuMutedLabelCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Text/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Text/Items/MenuMutedLabelCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "MenuMutedLabel"
+
+[node name="Sample" type="Label" parent="Scroll/Margin/Sections/Text/Items/MenuMutedLabelCell"]
+layout_mode = 2
+text = "Bestia 1,067"
+theme_type_variation = &"MenuMutedLabel"
+
+[node name="MenuAccentLabelCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Text/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Text/Items/MenuAccentLabelCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "MenuAccentLabel"
+
+[node name="Sample" type="Label" parent="Scroll/Margin/Sections/Text/Items/MenuAccentLabelCell"]
+layout_mode = 2
+text = "Bestia 1,067"
+theme_type_variation = &"MenuAccentLabel"
+
+[node name="WarningLabelCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Text/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Text/Items/WarningLabelCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "WarningLabel"
+
+[node name="Sample" type="Label" parent="Scroll/Margin/Sections/Text/Items/WarningLabelCell"]
+layout_mode = 2
+text = "Bestia 1,067"
+theme_type_variation = &"WarningLabel"
+
+[node name="DangerLabelCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Text/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Text/Items/DangerLabelCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "DangerLabel"
+
+[node name="Sample" type="Label" parent="Scroll/Margin/Sections/Text/Items/DangerLabelCell"]
+layout_mode = 2
+text = "Bestia 1,067"
+theme_type_variation = &"DangerLabel"
+
+[node name="SlotLabelCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Text/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Text/Items/SlotLabelCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "SlotLabel"
+
+[node name="Sample" type="Label" parent="Scroll/Margin/Sections/Text/Items/SlotLabelCell"]
+layout_mode = 2
+text = "Bestia 1,067"
+theme_type_variation = &"SlotLabel"
+
+[node name="TagLabelCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Text/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Text/Items/TagLabelCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "TagLabel"
+
+[node name="Sample" type="Label" parent="Scroll/Margin/Sections/Text/Items/TagLabelCell"]
+layout_mode = 2
+text = "Bestia 1,067"
+theme_type_variation = &"TagLabel"
+
+[node name="BarLabelCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Text/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Text/Items/BarLabelCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "BarLabel"
+
+[node name="Sample" type="Label" parent="Scroll/Margin/Sections/Text/Items/BarLabelCell"]
+layout_mode = 2
+text = "Bestia 1,067"
+theme_type_variation = &"BarLabel"
+
+[node name="ChatLineCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Text/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Text/Items/ChatLineCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "ChatLine"
+
+[node name="Sample" type="Label" parent="Scroll/Margin/Sections/Text/Items/ChatLineCell"]
+layout_mode = 2
+text = "Bestia 1,067"
+theme_type_variation = &"ChatLine"
+
+[node name="ItemTitleCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Text/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Text/Items/ItemTitleCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "ItemTitle"
+
+[node name="Sample" type="RichTextLabel" parent="Scroll/Margin/Sections/Text/Items/ItemTitleCell"]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+theme_type_variation = &"ItemTitle"
+bbcode_enabled = true
+text = "Small Health Potion"
+fit_content = true
+scroll_active = false
+
+[node name="ChatRichLineCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Text/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Text/Items/ChatRichLineCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "ChatRichLine"
+
+[node name="Sample" type="RichTextLabel" parent="Scroll/Margin/Sections/Text/Items/ChatRichLineCell"]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+theme_type_variation = &"ChatRichLine"
+bbcode_enabled = true
+text = "Small Health Potion"
+fit_content = true
+scroll_active = false
+
+[node name="Buttonsandfields" type="VBoxContainer" parent="Scroll/Margin/Sections"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="Scroll/Margin/Sections/Buttonsandfields"]
+layout_mode = 2
+theme_type_variation = &"PageTitle"
+text = "Buttons and fields"
+
+[node name="Items" type="HFlowContainer" parent="Scroll/Margin/Sections/Buttonsandfields"]
+layout_mode = 2
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 12
+
+[node name="ButtonCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Buttonsandfields/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Buttonsandfields/Items/ButtonCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "(Button)"
+
+[node name="Sample" type="Button" parent="Scroll/Margin/Sections/Buttonsandfields/Items/ButtonCell"]
+layout_mode = 2
+text = "Button"
+
+[node name="ButtondisabledCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Buttonsandfields/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Buttonsandfields/Items/ButtondisabledCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "(Button) disabled"
+
+[node name="Sample" type="Button" parent="Scroll/Margin/Sections/Buttonsandfields/Items/ButtondisabledCell"]
+layout_mode = 2
+disabled = true
+text = "Disabled"
+
+[node name="PrimaryButtonCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Buttonsandfields/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Buttonsandfields/Items/PrimaryButtonCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "PrimaryButton"
+
+[node name="Sample" type="Button" parent="Scroll/Margin/Sections/Buttonsandfields/Items/PrimaryButtonCell"]
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+text = "PrimaryButton"
+
+[node name="AccentButtonCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Buttonsandfields/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Buttonsandfields/Items/AccentButtonCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "AccentButton"
+
+[node name="Sample" type="Button" parent="Scroll/Margin/Sections/Buttonsandfields/Items/AccentButtonCell"]
+layout_mode = 2
+theme_type_variation = &"AccentButton"
+text = "AccentButton"
+
+[node name="DangerButtonCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Buttonsandfields/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Buttonsandfields/Items/DangerButtonCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "DangerButton"
+
+[node name="Sample" type="Button" parent="Scroll/Margin/Sections/Buttonsandfields/Items/DangerButtonCell"]
+layout_mode = 2
+theme_type_variation = &"DangerButton"
+text = "DangerButton"
+
+[node name="ChipButtonCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Buttonsandfields/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Buttonsandfields/Items/ChipButtonCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "ChipButton"
+
+[node name="Sample" type="Button" parent="Scroll/Margin/Sections/Buttonsandfields/Items/ChipButtonCell"]
+layout_mode = 2
+theme_type_variation = &"ChipButton"
+text = "ChipButton"
+
+[node name="QuietButtonCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Buttonsandfields/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Buttonsandfields/Items/QuietButtonCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "QuietButton"
+
+[node name="Sample" type="Button" parent="Scroll/Margin/Sections/Buttonsandfields/Items/QuietButtonCell"]
+layout_mode = 2
+theme_type_variation = &"QuietButton"
+text = "Close"
+flat = true
+
+[node name="GlyphButtonCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Buttonsandfields/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Buttonsandfields/Items/GlyphButtonCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "GlyphButton"
+
+[node name="Sample" type="Button" parent="Scroll/Margin/Sections/Buttonsandfields/Items/GlyphButtonCell"]
+custom_minimum_size = Vector2(20, 20)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"GlyphButton"
+text = "×"
+flat = true
+
+[node name="AccentGlyphButtonCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Buttonsandfields/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Buttonsandfields/Items/AccentGlyphButtonCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "AccentGlyphButton"
+
+[node name="Sample" type="Button" parent="Scroll/Margin/Sections/Buttonsandfields/Items/AccentGlyphButtonCell"]
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"AccentGlyphButton"
+text = "+"
+
+[node name="IconButtonCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Buttonsandfields/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Buttonsandfields/Items/IconButtonCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "IconButton"
+
+[node name="Sample" type="Button" parent="Scroll/Margin/Sections/Buttonsandfields/Items/IconButtonCell"]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"IconButton"
+icon = ExtResource("1_icon")
+icon_alignment = 1
+
+[node name="LinkIconButtonCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Buttonsandfields/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Buttonsandfields/Items/LinkIconButtonCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "LinkIconButton"
+
+[node name="Sample" type="Button" parent="Scroll/Margin/Sections/Buttonsandfields/Items/LinkIconButtonCell"]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"LinkIconButton"
+icon = ExtResource("2_link")
+flat = true
+icon_alignment = 1
+expand_icon = true
+
+[node name="CheckBoxCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Buttonsandfields/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Buttonsandfields/Items/CheckBoxCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "(CheckBox)"
+
+[node name="Sample" type="CheckBox" parent="Scroll/Margin/Sections/Buttonsandfields/Items/CheckBoxCell"]
+layout_mode = 2
+button_pressed = true
+text = "Show grid"
+
+[node name="CheckButtonCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Buttonsandfields/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Buttonsandfields/Items/CheckButtonCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "(CheckButton)"
+
+[node name="Sample" type="CheckButton" parent="Scroll/Margin/Sections/Buttonsandfields/Items/CheckButtonCell"]
+layout_mode = 2
+text = "Music"
+
+[node name="OptionButtonCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Buttonsandfields/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Buttonsandfields/Items/OptionButtonCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "(OptionButton)"
+
+[node name="Sample" type="OptionButton" parent="Scroll/Margin/Sections/Buttonsandfields/Items/OptionButtonCell"]
+layout_mode = 2
+selected = 0
+item_count = 2
+popup/item_0/text = "Public"
+popup/item_0/id = 0
+popup/item_1/text = "Party"
+popup/item_1/id = 1
+
+[node name="LineEditCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Buttonsandfields/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Buttonsandfields/Items/LineEditCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "(LineEdit)"
+
+[node name="Sample" type="LineEdit" parent="Scroll/Margin/Sections/Buttonsandfields/Items/LineEditCell"]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+placeholder_text = "Search"
+
+[node name="SpinBoxCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Buttonsandfields/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Buttonsandfields/Items/SpinBoxCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "(SpinBox)"
+
+[node name="Sample" type="SpinBox" parent="Scroll/Margin/Sections/Buttonsandfields/Items/SpinBoxCell"]
+layout_mode = 2
+value = 12.0
+
+[node name="HSliderCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Buttonsandfields/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Buttonsandfields/Items/HSliderCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "(HSlider)"
+
+[node name="Sample" type="HSlider" parent="Scroll/Margin/Sections/Buttonsandfields/Items/HSliderCell"]
+custom_minimum_size = Vector2(160, 0)
+layout_mode = 2
+value = 40.0
+
+[node name="Panels" type="VBoxContainer" parent="Scroll/Margin/Sections"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="Scroll/Margin/Sections/Panels"]
+layout_mode = 2
+theme_type_variation = &"PageTitle"
+text = "Panels"
+
+[node name="Items" type="HFlowContainer" parent="Scroll/Margin/Sections/Panels"]
+layout_mode = 2
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 12
+
+[node name="PanelContainerCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Panels/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Panels/Items/PanelContainerCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "(PanelContainer)"
+
+[node name="Sample" type="PanelContainer" parent="Scroll/Margin/Sections/Panels/Items/PanelContainerCell"]
+custom_minimum_size = Vector2(160, 56)
+layout_mode = 2
+size_flags_horizontal = 0
+
+[node name="Text" type="Label" parent="Scroll/Margin/Sections/Panels/Items/PanelContainerCell/Sample"]
+layout_mode = 2
+text = "Default panel"
+
+[node name="WindowBodyCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Panels/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Panels/Items/WindowBodyCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "WindowBody"
+
+[node name="Sample" type="PanelContainer" parent="Scroll/Margin/Sections/Panels/Items/WindowBodyCell"]
+custom_minimum_size = Vector2(160, 56)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"WindowBody"
+
+[node name="Text" type="Label" parent="Scroll/Margin/Sections/Panels/Items/WindowBodyCell/Sample"]
+layout_mode = 2
+text = "WindowBody"
+
+[node name="TitleBarCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Panels/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Panels/Items/TitleBarCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "TitleBar"
+
+[node name="Sample" type="PanelContainer" parent="Scroll/Margin/Sections/Panels/Items/TitleBarCell"]
+custom_minimum_size = Vector2(160, 56)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"TitleBar"
+
+[node name="Text" type="Label" parent="Scroll/Margin/Sections/Panels/Items/TitleBarCell/Sample"]
+layout_mode = 2
+text = "TitleBar"
+
+[node name="CardCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Panels/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Panels/Items/CardCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "Card"
+
+[node name="Sample" type="PanelContainer" parent="Scroll/Margin/Sections/Panels/Items/CardCell"]
+custom_minimum_size = Vector2(160, 56)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"Card"
+
+[node name="Text" type="Label" parent="Scroll/Margin/Sections/Panels/Items/CardCell/Sample"]
+layout_mode = 2
+text = "Card"
+
+[node name="AccentCardCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Panels/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Panels/Items/AccentCardCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "AccentCard"
+
+[node name="Sample" type="PanelContainer" parent="Scroll/Margin/Sections/Panels/Items/AccentCardCell"]
+custom_minimum_size = Vector2(160, 56)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"AccentCard"
+
+[node name="Text" type="Label" parent="Scroll/Margin/Sections/Panels/Items/AccentCardCell/Sample"]
+layout_mode = 2
+text = "AccentCard"
+
+[node name="TileCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Panels/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Panels/Items/TileCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "Tile"
+
+[node name="Sample" type="PanelContainer" parent="Scroll/Margin/Sections/Panels/Items/TileCell"]
+custom_minimum_size = Vector2(160, 56)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"Tile"
+
+[node name="Text" type="Label" parent="Scroll/Margin/Sections/Panels/Items/TileCell/Sample"]
+layout_mode = 2
+text = "Tile"
+
+[node name="ListRowCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Panels/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Panels/Items/ListRowCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "ListRow"
+
+[node name="Sample" type="PanelContainer" parent="Scroll/Margin/Sections/Panels/Items/ListRowCell"]
+custom_minimum_size = Vector2(160, 56)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"ListRow"
+
+[node name="Text" type="Label" parent="Scroll/Margin/Sections/Panels/Items/ListRowCell/Sample"]
+layout_mode = 2
+text = "ListRow"
+
+[node name="ListRowHoverCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Panels/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Panels/Items/ListRowHoverCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "ListRowHover"
+
+[node name="Sample" type="PanelContainer" parent="Scroll/Margin/Sections/Panels/Items/ListRowHoverCell"]
+custom_minimum_size = Vector2(160, 56)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"ListRowHover"
+
+[node name="Text" type="Label" parent="Scroll/Margin/Sections/Panels/Items/ListRowHoverCell/Sample"]
+layout_mode = 2
+text = "ListRowHover"
+
+[node name="HudPanelCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Panels/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Panels/Items/HudPanelCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "HudPanel"
+
+[node name="Sample" type="PanelContainer" parent="Scroll/Margin/Sections/Panels/Items/HudPanelCell"]
+custom_minimum_size = Vector2(160, 56)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"HudPanel"
+
+[node name="Text" type="Label" parent="Scroll/Margin/Sections/Panels/Items/HudPanelCell/Sample"]
+layout_mode = 2
+text = "HudPanel"
+
+[node name="DeepPanelCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Panels/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Panels/Items/DeepPanelCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "DeepPanel"
+
+[node name="Sample" type="PanelContainer" parent="Scroll/Margin/Sections/Panels/Items/DeepPanelCell"]
+custom_minimum_size = Vector2(160, 56)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"DeepPanel"
+
+[node name="Text" type="Label" parent="Scroll/Margin/Sections/Panels/Items/DeepPanelCell/Sample"]
+layout_mode = 2
+text = "DeepPanel"
+
+[node name="ChatPanelCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Panels/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Panels/Items/ChatPanelCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "ChatPanel"
+
+[node name="Sample" type="PanelContainer" parent="Scroll/Margin/Sections/Panels/Items/ChatPanelCell"]
+custom_minimum_size = Vector2(160, 56)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"ChatPanel"
+
+[node name="Text" type="Label" parent="Scroll/Margin/Sections/Panels/Items/ChatPanelCell/Sample"]
+layout_mode = 2
+text = "ChatPanel"
+
+[node name="MenuPanelCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Panels/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Panels/Items/MenuPanelCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "MenuPanel"
+
+[node name="Sample" type="PanelContainer" parent="Scroll/Margin/Sections/Panels/Items/MenuPanelCell"]
+custom_minimum_size = Vector2(160, 56)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"MenuPanel"
+
+[node name="Text" type="Label" parent="Scroll/Margin/Sections/Panels/Items/MenuPanelCell/Sample"]
+layout_mode = 2
+text = "MenuPanel"
+
+[node name="MenuWindowCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Panels/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Panels/Items/MenuWindowCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "MenuWindow"
+
+[node name="Sample" type="PanelContainer" parent="Scroll/Margin/Sections/Panels/Items/MenuWindowCell"]
+custom_minimum_size = Vector2(160, 56)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"MenuWindow"
+
+[node name="Text" type="Label" parent="Scroll/Margin/Sections/Panels/Items/MenuWindowCell/Sample"]
+layout_mode = 2
+text = "MenuWindow"
+
+[node name="MenuCardCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Panels/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Panels/Items/MenuCardCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "MenuCard"
+
+[node name="Sample" type="PanelContainer" parent="Scroll/Margin/Sections/Panels/Items/MenuCardCell"]
+custom_minimum_size = Vector2(160, 56)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"MenuCard"
+
+[node name="Text" type="Label" parent="Scroll/Margin/Sections/Panels/Items/MenuCardCell/Sample"]
+layout_mode = 2
+text = "MenuCard"
+
+[node name="HomeCardCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Panels/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Panels/Items/HomeCardCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "HomeCard"
+
+[node name="Sample" type="PanelContainer" parent="Scroll/Margin/Sections/Panels/Items/HomeCardCell"]
+custom_minimum_size = Vector2(160, 56)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"HomeCard"
+
+[node name="Text" type="Label" parent="Scroll/Margin/Sections/Panels/Items/HomeCardCell/Sample"]
+layout_mode = 2
+text = "HomeCard"
+
+[node name="HomeCardSelectedCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Panels/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Panels/Items/HomeCardSelectedCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "HomeCardSelected"
+
+[node name="Sample" type="PanelContainer" parent="Scroll/Margin/Sections/Panels/Items/HomeCardSelectedCell"]
+custom_minimum_size = Vector2(160, 56)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"HomeCardSelected"
+
+[node name="Text" type="Label" parent="Scroll/Margin/Sections/Panels/Items/HomeCardSelectedCell/Sample"]
+layout_mode = 2
+text = "HomeCardSelected"
+
+[node name="NoticeToastCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Panels/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Panels/Items/NoticeToastCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "NoticeToast"
+
+[node name="Sample" type="PanelContainer" parent="Scroll/Margin/Sections/Panels/Items/NoticeToastCell"]
+custom_minimum_size = Vector2(160, 56)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"NoticeToast"
+
+[node name="Text" type="Label" parent="Scroll/Margin/Sections/Panels/Items/NoticeToastCell/Sample"]
+layout_mode = 2
+text = "NoticeToast"
+
+[node name="InfoAlertCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Panels/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Panels/Items/InfoAlertCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "InfoAlert"
+
+[node name="Sample" type="PanelContainer" parent="Scroll/Margin/Sections/Panels/Items/InfoAlertCell"]
+custom_minimum_size = Vector2(160, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"InfoAlert"
+
+[node name="Text" type="Label" parent="Scroll/Margin/Sections/Panels/Items/InfoAlertCell/Sample"]
+layout_mode = 2
+text = "Saved."
+theme_type_variation = &"InfoAlertLabel"
+
+[node name="DangerAlertCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Panels/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Panels/Items/DangerAlertCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "DangerAlert"
+
+[node name="Sample" type="PanelContainer" parent="Scroll/Margin/Sections/Panels/Items/DangerAlertCell"]
+custom_minimum_size = Vector2(160, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"DangerAlert"
+
+[node name="Text" type="Label" parent="Scroll/Margin/Sections/Panels/Items/DangerAlertCell/Sample"]
+layout_mode = 2
+text = "Connection lost."
+theme_type_variation = &"DangerAlertLabel"
+
+[node name="TagCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Panels/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Panels/Items/TagCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "Tag"
+
+[node name="Sample" type="PanelContainer" parent="Scroll/Margin/Sections/Panels/Items/TagCell"]
+custom_minimum_size = Vector2(0, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"Tag"
+
+[node name="Text" type="Label" parent="Scroll/Margin/Sections/Panels/Items/TagCell/Sample"]
+layout_mode = 2
+text = "Lv. 24"
+theme_type_variation = &"TagLabel"
+
+[node name="TierBadgeCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Panels/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Panels/Items/TierBadgeCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "TierBadge"
+
+[node name="Sample" type="PanelContainer" parent="Scroll/Margin/Sections/Panels/Items/TierBadgeCell"]
+custom_minimum_size = Vector2(0, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"TierBadge"
+
+[node name="Text" type="Label" parent="Scroll/Margin/Sections/Panels/Items/TierBadgeCell/Sample"]
+layout_mode = 2
+text = "Village"
+theme_type_variation = &"TierBadgeLabel"
+
+[node name="CountBadgeCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Panels/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Panels/Items/CountBadgeCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "CountBadge"
+
+[node name="Sample" type="PanelContainer" parent="Scroll/Margin/Sections/Panels/Items/CountBadgeCell"]
+custom_minimum_size = Vector2(0, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"CountBadge"
+
+[node name="Text" type="Label" parent="Scroll/Margin/Sections/Panels/Items/CountBadgeCell/Sample"]
+layout_mode = 2
+text = "150"
+
+[node name="ItemSlotCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Panels/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Panels/Items/ItemSlotCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "ItemSlot"
+
+[node name="Sample" type="Panel" parent="Scroll/Margin/Sections/Panels/Items/ItemSlotCell"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"ItemSlot"
+
+[node name="ItemSlotSelectedCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Panels/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Panels/Items/ItemSlotSelectedCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "ItemSlotSelected"
+
+[node name="Sample" type="Panel" parent="Scroll/Margin/Sections/Panels/Items/ItemSlotSelectedCell"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"ItemSlotSelected"
+
+[node name="SelectionRingCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Panels/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Panels/Items/SelectionRingCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "SelectionRing"
+
+[node name="Sample" type="Panel" parent="Scroll/Margin/Sections/Panels/Items/SelectionRingCell"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"SelectionRing"
+
+[node name="TabContainerCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Panels/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Panels/Items/TabContainerCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "(TabContainer)"
+
+[node name="Sample" type="TabContainer" parent="Scroll/Margin/Sections/Panels/Items/TabContainerCell"]
+custom_minimum_size = Vector2(240, 90)
+layout_mode = 2
+current_tab = 0
+
+[node name="Usable" type="Label" parent="Scroll/Margin/Sections/Panels/Items/TabContainerCell/Sample"]
+layout_mode = 2
+text = "First tab"
+metadata/_tab_index = 0
+
+[node name="Etc" type="Label" parent="Scroll/Margin/Sections/Panels/Items/TabContainerCell/Sample"]
+visible = false
+layout_mode = 2
+text = "Second tab"
+metadata/_tab_index = 1
+
+[node name="Bars" type="VBoxContainer" parent="Scroll/Margin/Sections"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="Scroll/Margin/Sections/Bars"]
+layout_mode = 2
+theme_type_variation = &"PageTitle"
+text = "Bars"
+
+[node name="Items" type="HFlowContainer" parent="Scroll/Margin/Sections/Bars"]
+layout_mode = 2
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 12
+
+[node name="ProgressBarCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Bars/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Bars/Items/ProgressBarCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "(ProgressBar)"
+
+[node name="Sample" type="ProgressBar" parent="Scroll/Margin/Sections/Bars/Items/ProgressBarCell"]
+custom_minimum_size = Vector2(220, 14)
+layout_mode = 2
+value = 62.0
+show_percentage = false
+
+[node name="StatBarCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Bars/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Bars/Items/StatBarCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "StatBar"
+
+[node name="Sample" type="ProgressBar" parent="Scroll/Margin/Sections/Bars/Items/StatBarCell"]
+custom_minimum_size = Vector2(220, 14)
+layout_mode = 2
+value = 62.0
+show_percentage = false
+theme_type_variation = &"StatBar"
+
+[node name="HpBarCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Bars/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Bars/Items/HpBarCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "HpBar"
+
+[node name="Sample" type="ProgressBar" parent="Scroll/Margin/Sections/Bars/Items/HpBarCell"]
+custom_minimum_size = Vector2(220, 14)
+layout_mode = 2
+value = 62.0
+show_percentage = false
+theme_type_variation = &"HpBar"
+
+[node name="ManaBarCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Bars/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Bars/Items/ManaBarCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "ManaBar"
+
+[node name="Sample" type="ProgressBar" parent="Scroll/Margin/Sections/Bars/Items/ManaBarCell"]
+custom_minimum_size = Vector2(220, 14)
+layout_mode = 2
+value = 62.0
+show_percentage = false
+theme_type_variation = &"ManaBar"
+
+[node name="StaminaBarCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Bars/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Bars/Items/StaminaBarCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "StaminaBar"
+
+[node name="Sample" type="ProgressBar" parent="Scroll/Margin/Sections/Bars/Items/StaminaBarCell"]
+custom_minimum_size = Vector2(220, 14)
+layout_mode = 2
+value = 62.0
+show_percentage = false
+theme_type_variation = &"StaminaBar"
+
+[node name="ExpBarCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Bars/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Bars/Items/ExpBarCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "ExpBar"
+
+[node name="Sample" type="ProgressBar" parent="Scroll/Margin/Sections/Bars/Items/ExpBarCell"]
+custom_minimum_size = Vector2(220, 14)
+layout_mode = 2
+value = 62.0
+show_percentage = false
+theme_type_variation = &"ExpBar"
+
+[node name="WearBarCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Bars/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Bars/Items/WearBarCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "WearBar"
+
+[node name="Sample" type="ProgressBar" parent="Scroll/Margin/Sections/Bars/Items/WearBarCell"]
+custom_minimum_size = Vector2(220, 14)
+layout_mode = 2
+value = 62.0
+show_percentage = false
+theme_type_variation = &"WearBar"

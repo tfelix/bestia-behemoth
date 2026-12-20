@@ -98,7 +98,7 @@ emotes_only = true
 
 [node name="Hint" type="Label" parent="Margin/Layout"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.6, 0.6, 0.66, 1)
+theme_type_variation = &"MutedLabel"
 text = "EMOTE_WINDOW_HINT"
 autowrap_mode = 3
 

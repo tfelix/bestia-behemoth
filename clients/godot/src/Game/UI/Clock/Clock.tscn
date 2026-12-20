@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://Game/UI/Clock/clock.gd" id="1_clock"]
 
 [node name="Clock" type="PanelContainer"]
+theme_type_variation = &"HudPanel"
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
@@ -35,14 +36,14 @@ mouse_filter = 2
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
-theme_override_font_sizes/font_size = 22
+theme_type_variation = &"BigValue"
 text = "--:--"
 vertical_alignment = 1
 
 [node name="Phase" type="Label" parent="Margin/Rows/TopRow"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_font_sizes/font_size = 12
+theme_type_variation = &"SmallLabel"
 text = "Day"
 horizontal_alignment = 2
 vertical_alignment = 2
@@ -50,5 +51,5 @@ vertical_alignment = 2
 [node name="Date" type="Label" parent="Margin/Rows"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_font_sizes/font_size = 12
+theme_type_variation = &"SmallLabel"
 text = "—"

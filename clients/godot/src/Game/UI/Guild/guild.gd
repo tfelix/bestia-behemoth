@@ -304,7 +304,6 @@ func _build_ranks() -> Control:
 
 func _build_found_popup() -> void:
 	_found_popup = PopupPanel.new()
-	_found_popup.add_theme_stylebox_override("panel", UiStyle.flat(UiStyle.PANEL_BG, 6, 12, UiStyle.ACCENT, 1))
 	var rows := UiStyle.vbox(8)
 	rows.add_child(UiStyle.label(tr("GUILD_FOUND_TITLE"), 15, UiStyle.ACCENT))
 	var prompt := UiStyle.label(tr("GUILD_FOUND_PROMPT"), 12, UiStyle.MUTED)
@@ -341,7 +340,6 @@ func _build_found_popup() -> void:
 
 func _build_motd_popup() -> void:
 	_motd_popup = PopupPanel.new()
-	_motd_popup.add_theme_stylebox_override("panel", UiStyle.flat(UiStyle.PANEL_BG, 6, 12, UiStyle.ACCENT, 1))
 	var rows := UiStyle.vbox(8)
 	rows.custom_minimum_size = Vector2(360, 0)
 	rows.add_child(UiStyle.label(tr("GUILD_MOTD_EDIT_TITLE"), 15, UiStyle.ACCENT))
@@ -484,7 +482,6 @@ func _on_disband_confirmed() -> void:
 
 func _build_kick_popup() -> void:
 	_kick_popup = PopupPanel.new()
-	_kick_popup.add_theme_stylebox_override("panel", UiStyle.flat(UiStyle.PANEL_BG, 6, 12, UiStyle.DANGER, 1))
 	var rows := UiStyle.vbox(8)
 	_kick_prompt = UiStyle.label("", 13)
 	_kick_prompt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

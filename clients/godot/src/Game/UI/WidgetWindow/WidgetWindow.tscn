@@ -2,9 +2,6 @@
 
 [ext_resource type="Script" uid="uid://dw58wys6ugg2g" path="res://Game/UI/WidgetWindow/widget_window.gd" id="1_1n0w0"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_titlebar"]
-bg_color = Color(0.153, 0.145, 0.129, 1)
-
 [node name="WidgetWindow" type="VBoxContainer"]
 script = ExtResource("1_1n0w0")
 theme_override_constants/separation = 0
@@ -13,7 +10,7 @@ theme_override_constants/separation = 0
 unique_name_in_owner = true
 layout_mode = 2
 custom_minimum_size = Vector2(0, 28)
-theme_override_styles/panel = SubResource("StyleBoxFlat_titlebar")
+theme_type_variation = &"TitleBar"
 
 [node name="TitleBarMargin" type="MarginContainer" parent="TitleBar"]
 layout_mode = 2

@@ -17,7 +17,7 @@ theme_override_constants/separation = 6
 [node name="Mends" type="Label" parent="Body"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(520, 0)
-theme_override_colors/font_color = Color(0.6, 0.6, 0.66, 1)
+theme_type_variation = &"MutedLabel"
 autowrap_mode = 3
 
 [node name="Separator" type="HSeparator" parent="Body"]

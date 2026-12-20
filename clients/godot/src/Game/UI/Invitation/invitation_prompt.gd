@@ -17,7 +17,7 @@ var _answered := false
 
 ## [param text] is the question as the player reads it; [param lifetime_seconds] how long it stays.
 func setup(text: String, lifetime_seconds: float) -> void:
-	add_theme_stylebox_override("panel", UiStyle.flat(UiStyle.ROW_BG, 6, 10, UiStyle.ACCENT, 1))
+	theme_type_variation = &"AccentCard"
 	custom_minimum_size = Vector2(320, 0)
 
 	var rows := UiStyle.vbox(6)

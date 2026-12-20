@@ -49,7 +49,7 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 8
-theme_override_font_sizes/font_size = 12
+theme_type_variation = &"SmallLabel"
 text = "99"
 
 [node name="PanelShortcut" type="PanelContainer" parent="MOuter"]

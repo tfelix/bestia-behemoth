@@ -47,7 +47,7 @@ theme_override_constants/separation = 16
 
 [node name="Label" type="Label" parent="Menu/CenterContainer/PanelContainer/VBoxContainer" unique_id=1873035729]
 layout_mode = 2
-theme_override_font_sizes/font_size = 32
+theme_type_variation = &"MenuTitle"
 text = "BESTIA"
 horizontal_alignment = 1
 

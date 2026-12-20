@@ -14,7 +14,7 @@ theme_override_constants/separation = 4
 [node name="Title" type="Label" parent="Rows"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
+theme_type_variation = &"Heading"
 text = "Asset title"
 autowrap_mode = 3
 
@@ -35,7 +35,7 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"MenuAccentLabel"
-theme_override_font_sizes/font_size = 13
+theme_type_variation = &"BodyLabel"
 text = "License"
 text_overrun_behavior = 3
 
