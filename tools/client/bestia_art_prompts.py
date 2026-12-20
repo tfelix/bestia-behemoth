@@ -4,8 +4,8 @@
     python3 tools/client/bestia_art_prompts.py
 
 Each bestia gets two images:
-- sheet: front, side and back view on white, as input for a mesh generator.
-- compendium: a watercolour painting in its habitat, for the compendium.
+- sheet: front, side and back view on light grey, as input for a mesh generator. Cut it into three images later.
+- compendium: a watercolour painting in its habitat on white, for the compendium. About 1K is enough.
 
 For a consistent set, approve one sheet first and pass it as style reference for the others. Then pass each
 bestia's own sheet as reference for its compendium painting, so both show the same design.
@@ -40,7 +40,7 @@ def sheet_prompt(bestia: dict) -> str:
         "front view, side view facing left, back view.",
         # Mesh generators read silhouettes: open poses and hard-edged effects keep the shape clean.
         "Orthographic, no perspective, neutral standing pose, mouth closed, limbs slightly apart from the body, "
-        "even flat lighting, no cast shadows, plain white background. Draw fire, glow and smoke as solid shapes "
+        "even flat lighting, no cast shadows, plain very light neutral grey background (#f0f0f0). Draw fire, glow and smoke as solid shapes "
         "with clear edges.",
         CLEAN_ANIME,
         "No text, no labels, no frames, no floor drawn.",
@@ -53,7 +53,7 @@ def compendium_prompt(bestia: dict) -> str:
         bestia["look"],
         f"It is shown {bestia['setting']}, in a lively, natural pose.",
         "Loose pencil underdrawing, soft transparent watercolour washes with gentle blooms, visible paper grain, "
-        "the scene fading out to blank cream paper at the edges.",
+        "the scene fading out to plain white paper at the edges, white background.",
         "Simple, clean creature design with clear shapes and friendly appeal, like 1990s monster-collecting game "
         "artwork, not realistic.",
         "No text, no labels, no border.",
@@ -62,7 +62,7 @@ def compendium_prompt(bestia: dict) -> str:
 
 VARIANTS = [
     ("sheet", "16:9", sheet_prompt),
-    ("compendium", "3:4", compendium_prompt),
+    ("compendium", "1:1", compendium_prompt),
 ]
 
 
