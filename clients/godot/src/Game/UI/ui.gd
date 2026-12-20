@@ -57,7 +57,7 @@ signal inn_window_toggled(is_open: bool)
 @onready var _tutorial_coach: TutorialCoach = $TutorialCoach
 
 ## Item ids of the map charts, from items.yml. The minimap exists exactly while one of these is carried.
-const _CHART_ENABLING_ITEM_IDS := [21]
+const _CHART_ENABLING_ITEM_IDS := [20]
 
 const _LETTER_ICON := preload("res://Theme/Icons/mail.svg")
 const _QUEST_ICON := preload("res://Theme/Icons/check.svg")

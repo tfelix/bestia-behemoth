@@ -14,15 +14,15 @@ func _init() -> void:
 	add_child(_entries)
 
 
-func show_log(log: GuildLogSMSG) -> void:
+func show_log(msg: GuildLogSMSG) -> void:
 	for child in _entries.get_children():
 		child.queue_free()
 
-	if log.Entries.is_empty():
+	if msg.Entries.is_empty():
 		_entries.add_child(UiStyle.label(tr("GUILD_LOG_EMPTY"), 12, UiStyle.MUTED))
 		return
 
-	for entry in log.Entries:
+	for entry in msg.Entries:
 		_entries.add_child(_row(entry))
 
 
@@ -64,5 +64,6 @@ func _describe(entry: GuildLogEntryInfo) -> String:
 ## Local time, as the player reads their own clock.
 func _format_time(epoch_ms: int) -> String:
 	var bias_seconds: int = Time.get_time_zone_from_system().get("bias", 0) * 60
+	@warning_ignore("integer_division")
 	var local := Time.get_datetime_dict_from_unix_time(epoch_ms / 1000 + bias_seconds)
 	return "%02d.%02d. %02d:%02d" % [local.day, local.month, local.hour, local.minute]

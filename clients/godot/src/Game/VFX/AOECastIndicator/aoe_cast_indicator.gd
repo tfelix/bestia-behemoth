@@ -37,12 +37,14 @@ static func _grid(cells: int) -> ImageTexture:
 
 	var side := cells * _CELL_PX
 	var image := Image.create(side, side, false, Image.FORMAT_RGBA8)
+	@warning_ignore("integer_division")
 	var centre := cells / 2
 	for y in side:
 		for x in side:
 			var cx := x % _CELL_PX
 			var cy := y % _CELL_PX
 			var on_border := cx == 0 or cy == 0 or cx == _CELL_PX - 1 or cy == _CELL_PX - 1
+			@warning_ignore("integer_division")
 			var is_centre := x / _CELL_PX == centre and y / _CELL_PX == centre
 			image.set_pixel(x, y, _BORDER if on_border else (_CENTRE_FILL if is_centre else _FILL))
 

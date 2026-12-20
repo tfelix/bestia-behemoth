@@ -51,7 +51,7 @@ static func _client(viewport: Viewport) -> Dictionary:
 		"debugBuild": OS.is_debug_build(),
 		"scene": scene.scene_file_path if scene != null else "",
 		"locale": TranslationServer.get_locale(),
-		"uptimeSeconds": Time.get_ticks_msec() / 1000,
+		"uptimeSeconds": int(Time.get_ticks_msec() / 1000.0),
 	}
 
 
@@ -61,7 +61,7 @@ static func _machine() -> Dictionary:
 		"osVersion": OS.get_version(),
 		"cpu": OS.get_processor_name(),
 		"cpuCores": OS.get_processor_count(),
-		"memoryMiB": int(OS.get_memory_info().get("physical", -1)) / (1024 * 1024),
+		"memoryMiB": int(OS.get_memory_info().get("physical", -1) / (1024.0 * 1024.0)),
 		"gpu": RenderingServer.get_video_adapter_name(),
 		"gpuVendor": RenderingServer.get_video_adapter_vendor(),
 		"gpuDriver": " ".join(OS.get_video_adapter_driver_info()),

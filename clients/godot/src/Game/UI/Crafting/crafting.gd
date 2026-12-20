@@ -738,8 +738,8 @@ func _title_of(recipe: CraftableRecipe) -> String:
 	if recipe.NeedsTarget:
 		return _EFFECT_TITLES.get(recipe.EffectName, recipe.EffectName)
 
-	var name := _item_name(int(recipe.OutputItemId))
-	return name if recipe.OutputAmount <= 1 else "%s ×%d" % [name, recipe.OutputAmount]
+	var output_name := _item_name(int(recipe.OutputItemId))
+	return output_name if recipe.OutputAmount <= 1 else "%s ×%d" % [output_name, recipe.OutputAmount]
 
 
 func _etches(recipe: CraftableRecipe) -> bool:

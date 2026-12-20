@@ -90,7 +90,7 @@ func bind(visual: Visual) -> void:
 func play(def: EntityFxDef, seconds := -1.0) -> void:
 	if def == null:
 		return
-	_layers = _layers.filter(func(layer: Layer) -> bool: return layer.sustain_key != null or layer.is_moving())
+	_layers = _layers.filter(func(held: Layer) -> bool: return held.sustain_key != null or held.is_moving())
 	var layer := Layer.new(def, seconds if seconds > 0.0 else def.duration)
 	_layers.append(layer)
 	if def.particles_at == EntityFxDef.ParticlesAt.START:

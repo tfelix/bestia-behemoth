@@ -111,6 +111,7 @@ func _show(work: TownWorkEntry) -> void:
 	_progress.text = tr("TOWN_WORKS_PROGRESS") % [UiStyle.group_digits(work.Donated), UiStyle.group_digits(work.Goal)]
 	UiStyle.set_bar(_bar, work.Donated, work.Goal)
 
+	@warning_ignore("integer_division")
 	var honor := mini(work.Yours / maxi(_window.CoinsPerHonor, 1), _window.MaxHonorPerWork)
 	_yours.text = tr("TOWN_WORKS_YOURS") % [UiStyle.group_digits(work.Yours), honor, _window.MaxHonorPerWork]
 	_yours.visible = work.Yours > 0

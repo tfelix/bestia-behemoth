@@ -1,14 +1,17 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="PackedScene" path="res://Game/Entity/Visual/ItemVisual/ItemVisual.tscn" id="1_missing"]
+[ext_resource type="Shader" path="res://Game/Entity/Fx/Shader/entity_uber.gdshader" id="2_uber"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_missing"]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_missing"]
-albedo_color = Color(0.72, 0.68, 0.55, 1)
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_missing"]
+shader = ExtResource("2_uber")
+shader_parameter/albedo_colour = Color(0.72, 0.68, 0.55, 1)
+shader_parameter/roughness = 1.0
 
 [sub_resource type="BoxMesh" id="BoxMesh_missing"]
-material = SubResource("StandardMaterial3D_missing")
+material = SubResource("ShaderMaterial_missing")
 size = Vector3(0.24, 0.24, 0.24)
 
 [node name="MissingItem" instance=ExtResource("1_missing")]

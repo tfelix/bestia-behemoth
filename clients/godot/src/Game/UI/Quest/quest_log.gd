@@ -325,9 +325,9 @@ func _on_track_toggled(on: bool) -> void:
 
 func _load_tracking() -> void:
 	var file := ConfigFile.new()
-	if file.load(_TRACKING_FILE) != OK:
+	if file.load(_TRACKING_FILE) != OK or not file.has_section("tracked"):
 		return
-	for key in file.get_section_keys("tracked") if file.has_section("tracked") else []:
+	for key in file.get_section_keys("tracked"):
 		_tracked[int(key)] = true
 
 

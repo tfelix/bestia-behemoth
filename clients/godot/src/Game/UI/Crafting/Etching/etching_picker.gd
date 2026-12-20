@@ -126,7 +126,7 @@ func _result(bestia: DepositedBestia, tier: String) -> VBoxContainer:
 	var species := BestiaDB.get_instance().get_bestia(int(bestia.MobId))
 	var min_item_level := EssenceText.min_item_level(species, tier)
 	var tool: String = EssenceText.tool_of(species)
-	var socket_name: String = TranslationServer.translate("TOOL_KIND_" + tool) if not tool.is_empty() else species.essence_group.capitalize()
+	var socket_name: String = String(TranslationServer.translate("TOOL_KIND_" + tool)) if not tool.is_empty() else species.essence_group.capitalize()
 	var fits := "Fits a %s socket" % socket_name
 	if min_item_level > 0:
 		fits += " of an item of level %d or more" % min_item_level
@@ -166,12 +166,13 @@ static func name_of(bestia) -> String:
 	if not bestia.Name.is_empty():
 		return bestia.Name
 	var species := BestiaDB.get_instance().get_bestia(int(bestia.MobId))
-	return TranslationServer.translate(species.name_key) if species != null else "?"
+	return String(TranslationServer.translate(species.name_key)) if species != null else "?"
 
 
 ## "2 h 10 min", "34 min" or "45 s".
 static func duration_text(seconds: int) -> String:
 	if seconds >= 3600:
+		@warning_ignore("integer_division")
 		return "%d h %d min" % [seconds / 3600, (seconds % 3600) / 60]
 	if seconds >= 60:
 		return "%d min" % ceili(seconds / 60.0)

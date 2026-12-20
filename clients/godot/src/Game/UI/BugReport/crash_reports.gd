@@ -118,8 +118,8 @@ func _last_error_line(log_text: String) -> String:
 
 
 func _write_report(report: Dictionary) -> void:
-	var name := "%d-%s.json" % [int(Time.get_unix_time_from_system() * 1000), str(report.signature).left(12)]
-	FileAccess.open(QUEUE_DIR + "/" + name, FileAccess.WRITE).store_string(JSON.stringify(report))
+	var file_name := "%d-%s.json" % [int(Time.get_unix_time_from_system() * 1000), str(report.signature).left(12)]
+	FileAccess.open(QUEUE_DIR + "/" + file_name, FileAccess.WRITE).store_string(JSON.stringify(report))
 
 
 func _queued_report_paths() -> Array:

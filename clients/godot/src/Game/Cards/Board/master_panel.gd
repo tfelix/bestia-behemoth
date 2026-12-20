@@ -62,6 +62,7 @@ func set_targeted(targeted: bool) -> void:
 
 func set_clock(left_ms: int, running: bool) -> void:
 	var seconds := int(ceil(left_ms / 1000.0))
+	@warning_ignore("integer_division")
 	_clock.text = "%d:%02d" % [seconds / 60, seconds % 60]
 	var low := seconds < 60
 	_clock.add_theme_color_override("font_color", UiStyle.DANGER if low and running else (UiStyle.ACCENT if running else UiStyle.MUTED))

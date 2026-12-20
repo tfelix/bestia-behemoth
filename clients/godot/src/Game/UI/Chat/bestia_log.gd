@@ -166,6 +166,7 @@ func _news_line(message: BestiaNewsSMSG) -> Label:
 ## Today's lines show the time, older ones the weekday too: the diary reaches back a week.
 func _when(epoch_ms: int) -> String:
 	var bias: int = Time.get_time_zone_from_system()["bias"] * 60
+	@warning_ignore("integer_division")
 	var at := Time.get_datetime_dict_from_unix_time(epoch_ms / 1000 + bias)
 	var today := Time.get_datetime_dict_from_unix_time(int(Time.get_unix_time_from_system()) + bias)
 	var clock := "%d:%02d" % [at["hour"], at["minute"]]

@@ -44,6 +44,7 @@ func show_damage_over(msg: DamageEntitySMSG, anchor: Node3D) -> void:
 
 ## One blow's share of [param msg]; the last one carries what does not divide evenly.
 static func _blow_of(msg: DamageEntitySMSG, index: int, blows: int) -> DamageEntitySMSG:
+	@warning_ignore("integer_division")
 	var share := msg.Damage / blows
 	var blow := DamageEntitySMSG.new()
 	blow.EntityId = msg.EntityId
@@ -64,10 +65,13 @@ func show_damage(msg: DamageEntitySMSG, at: Vector3) -> void:
 		return
 	var attacker := entities.get_entity(msg.SourceEntityId)
 	var health := entities.get_health_of(msg.EntityId)
+	var attacker_at: Variant = null
+	if attacker != null:
+		attacker_at = attacker.global_position
 	spawn(
 		msg,
 		at,
-		attacker.global_position if attacker != null else null,
+		attacker_at,
 		health.maximum if health != null else 0,
 		_involvement_of(msg, entities),
 	)

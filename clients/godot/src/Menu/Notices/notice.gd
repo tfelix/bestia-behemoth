@@ -3,6 +3,7 @@ extends RefCounted
 ## One notice on its way to the screen, as [Notices] raised it. A popup's caller listens to [signal answered].
 
 ## Fires once, when the player closes a popup: true for the confirm button, false for the secondary one.
+@warning_ignore("unused_signal")
 signal answered(accepted: bool)
 
 var kind: Notices.Kind

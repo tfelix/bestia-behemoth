@@ -41,9 +41,9 @@ func _on_offered(message: AtonementOfferSMSG) -> void:
 
 func _label_of(bestia: AtonementBestiaInfo) -> String:
 	var species := BreedingText.species_name(bestia.MobId)
-	var name := species if bestia.Name.is_empty() else "%s (%s)" % [bestia.Name, species]
+	var bestia_name := species if bestia.Name.is_empty() else "%s (%s)" % [bestia.Name, species]
 	var where := tr("ATONEMENT_STORED") if bestia.Stored else tr("ATONEMENT_OUT")
-	return "%s · %s · %s" % [name, tr("BESTIA_STORAGE_LEVEL") % bestia.Level, where]
+	return "%s · %s · %s" % [bestia_name, tr("BESTIA_STORAGE_LEVEL") % bestia.Level, where]
 
 
 func _on_confirmed() -> void:

@@ -50,8 +50,8 @@ func _redraw() -> void:
 			add_child(_line("   " + progress, 11, UiStyle.MUTED))
 
 
-func _line(text: String, size: int, colour: Color) -> Label:
-	var label := UiStyle.label(text, size, colour)
+func _line(text: String, font_size: int, colour: Color) -> Label:
+	var label := UiStyle.label(text, font_size, colour)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	label.add_theme_constant_override("outline_size", 4)
 	label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))

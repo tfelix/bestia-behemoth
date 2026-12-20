@@ -323,8 +323,8 @@ func _rich_text() -> RichTextLabel:
 	text.fit_content = true
 	text.scroll_active = false
 	# The flavor line is italic and table headers bold; each of those fonts has its own size.
-	for size: String in ["normal_font_size", "italics_font_size", "bold_font_size", "bold_italics_font_size"]:
-		text.add_theme_font_size_override(size, 12)
+	for size_key: String in ["normal_font_size", "italics_font_size", "bold_font_size", "bold_italics_font_size"]:
+		text.add_theme_font_size_override(size_key, 12)
 	text.add_theme_color_override("default_color", UiStyle.MUTED)
 	return text
 

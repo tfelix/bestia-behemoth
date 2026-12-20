@@ -13,6 +13,7 @@ signal items_gained(gains: Array[Dictionary])
 signal gold_changed(amount: int)
 
 ## The player asked to sell [param amount] of an item to the open shop, or 0 to be asked how many.
+@warning_ignore("unused_signal")
 signal sell_requested(item_id: int, amount: int)
 
 ## The player asked to swap goods with one of their own entities from outside this window - the world's
@@ -646,7 +647,9 @@ func _storage_position() -> Variant:
 
 	var entity_manager := EntityManager.get_instance()
 	var keeper := entity_manager.get_entity(_storage_id) if entity_manager != null else null
-	return keeper.get_logical_position() if keeper != null else null
+	if keeper == null:
+		return null
+	return keeper.get_logical_position()
 
 
 func _on_storage_opened(msg: StorageOpenedSMSG) -> void:
@@ -759,6 +762,7 @@ func _fitting(entity_id: int, unit_weight: int, wanted: int) -> int:
 	if limit <= 0 or unit_weight <= 0:
 		return wanted
 
+	@warning_ignore("integer_division")
 	return clampi((limit - _bag_weight(entity_id)) / unit_weight, 0, wanted)
 
 

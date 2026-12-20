@@ -128,9 +128,9 @@ func _lay_floorboards() -> void:
 	var floor_rect: Rect2 = ConnectionManager.session.intro_connector.HouseFloor
 	var mesh := PlaneMesh.new()
 	mesh.size = floor_rect.size
-	var material := ShaderMaterial.new()
-	material.shader = _FLOORBOARDS_SHADER
-	mesh.material = material
+	var shader_material := ShaderMaterial.new()
+	shader_material.shader = _FLOORBOARDS_SHADER
+	mesh.material = shader_material
 
 	var boards := MeshInstance3D.new()
 	boards.name = "Floorboards"

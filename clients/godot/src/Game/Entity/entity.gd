@@ -407,7 +407,7 @@ func _warn_correction(kind: String, metres: float, detail: String = "") -> void:
 		"[correction] %s entity %d %s: %.2f m (%s) | speed %.2f, moving %s, predicted walk %s, unanswered prediction %s, awaiting arrival %s, travelled %.2f/%.2f m over %d nodes, server %s, drawn %s | worst client frame %.0f ms in the last %d s" % [
 			Time.get_time_string_from_system(), entity_id, kind, metres, detail, _speed, _is_moving, _is_predicted_walk,
 			not _predicted_path.is_empty(), _awaiting_arrival, _travelled, total, _nodes.size(),
-			_server_position, _logical_position, worst_ms, _HITCH_WINDOW_MSEC / 1000])
+			_server_position, _logical_position, worst_ms, _HITCH_WINDOW_MSEC / 1000.0])
 
 
 ## Notes when a path message was handled, for [method _path_timing].
@@ -1194,8 +1194,9 @@ func _follow_path(waypoints: Array[Vector3], start_offset: float = 0.0) -> void:
 ## The walk is over - finished, or cut short by combat, sleep, death, a stop or a teleport. Only the
 ## first leaves us where the server is, hence the stop position; snapped, since _error is dropped.
 func _stop_at(msg: PathComponentSMSG) -> void:
-	if msg.HasStopPosition:
-		# Before the state below is cleared, which is the context the warning is for.
+	# Before the state below is cleared, which is the context the warning is for. A stop that is the first position
+	# heard is not a correction, as in update_position.
+	if msg.HasStopPosition and _has_position:
 		_warn_correction("snap to stop", _ground_distance(_logical_position, msg.StopPosition),
 			"stop position differs from where we stand; %s" % _path_timing())
 

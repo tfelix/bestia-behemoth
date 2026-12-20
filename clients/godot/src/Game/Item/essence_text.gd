@@ -116,6 +116,7 @@ static func describe(bestia: BestiaResource, tier: String) -> String:
 
 	var points: int = POINTS_BY_TIER.get(tier, 0)
 	if not bestia.essence_drawback.is_empty():
+		@warning_ignore("integer_division")
 		points = points * 3 / 2
 
 	var values := _values(bestia.essence_effect, bestia.essence_target, points, tier)
@@ -131,8 +132,10 @@ static func _values(effect: String, target: String, points: int, tier: String) -
 	match effect:
 		"RIDER":
 			var hard_control := target == "STUN" or target == "FROZEN"
+			@warning_ignore("integer_division")
 			return {"value": points * 7 / 10 if hard_control else points}
 		"PRECISION":
+			@warning_ignore("integer_division")
 			return {"value": points, "crit": points / 3}
 		"LEECH":
 			return {"value": String.num(points * 0.4, 1)}
@@ -143,13 +146,16 @@ static func _values(effect: String, target: String, points: int, tier: String) -
 		"SWIFT":
 			return {"value": mini(points, 10)}
 		"DEEP_POOLS":
+			@warning_ignore("integer_division")
 			return {"value": points / 2}
 		"TAMER":
+			@warning_ignore("integer_division")
 			return {"value": points / 2}
 		"LEARNED_TRICK":
 			return {"value": LEVEL_CAP_BY_TIER.get(tier, 0)}
 		"ATTRIBUTE_PAIR":
 			var pair := target.split("_")
+			@warning_ignore("integer_division")
 			return {"value": points - points / 2, "first": pair[0], "value2": points / 2, "second": pair[1]}
 	return {"value": points * PER_POINT.get(effect, 0)}
 

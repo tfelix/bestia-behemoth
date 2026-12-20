@@ -41,20 +41,20 @@ func _ready() -> void:
 
 
 ## The emblem, or null while it is being fetched - wait for [signal emblem_ready]. Null for an empty hash.
-func texture_of(hash: String) -> ImageTexture:
-	if hash.is_empty() or not _is_hash(hash):
+func texture_of(emblem_hash: String) -> ImageTexture:
+	if emblem_hash.is_empty() or not _is_hash(emblem_hash):
 		return null
-	if _textures.has(hash):
-		return _textures[hash]
+	if _textures.has(emblem_hash):
+		return _textures[emblem_hash]
 
-	var from_disk := _load(_path_of(hash))
+	var from_disk := _load(_path_of(emblem_hash))
 	if from_disk != null:
-		_textures[hash] = from_disk
+		_textures[emblem_hash] = from_disk
 		return from_disk
 
-	if not _asked.has(hash):
-		_asked[hash] = true
-		_queued.append(hash)
+	if not _asked.has(emblem_hash):
+		_asked[emblem_hash] = true
+		_queued.append(emblem_hash)
 	# Also here, not only when a request ends: the ticket arrives after the first name tags ask.
 	_pump()
 	return null
@@ -62,25 +62,25 @@ func texture_of(hash: String) -> ImageTexture:
 
 func _pump() -> void:
 	while not _queued.is_empty() and not _idle.is_empty() and ConnectionManager.http_ticket() != "":
-		var hash: String = _queued.pop_front()
+		var emblem_hash: String = _queued.pop_front()
 		var request: HTTPRequest = _idle.pop_back()
-		request.set_meta("hash", hash)
-		var url := "%s/v1/web-client/emblems/%s.png" % [SettingsManager.get_instance().api_server_url, hash]
+		request.set_meta("hash", emblem_hash)
+		var url := "%s/v1/web-client/emblems/%s.png" % [SettingsManager.get_instance().api_server_url, emblem_hash]
 		var headers := PackedStringArray(["Authorization: Ticket " + ConnectionManager.http_ticket()])
 		if request.request(url, headers) != OK:
 			_idle.append(request)
 
 
 func _on_completed(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray, request: HTTPRequest) -> void:
-	var hash: String = request.get_meta("hash")
+	var emblem_hash: String = request.get_meta("hash")
 	_idle.append(request)
 
 	if result == HTTPRequest.RESULT_SUCCESS and code == 200:
 		var texture := EmblemPicture.texture_of(body)
 		if texture != null:
-			FileAccess.open(_path_of(hash), FileAccess.WRITE).store_buffer(body)
-			_textures[hash] = texture
-			emblem_ready.emit(hash)
+			FileAccess.open(_path_of(emblem_hash), FileAccess.WRITE).store_buffer(body)
+			_textures[emblem_hash] = texture
+			emblem_ready.emit(emblem_hash)
 	_pump()
 
 
@@ -90,15 +90,15 @@ func _load(path: String) -> ImageTexture:
 	return EmblemPicture.texture_of(FileAccess.get_file_as_bytes(path))
 
 
-func _path_of(hash: String) -> String:
-	return CACHE_DIR + hash + ".png"
+func _path_of(emblem_hash: String) -> String:
+	return CACHE_DIR + emblem_hash + ".png"
 
 
 ## Keeps a hash from the server from naming a path outside [constant CACHE_DIR].
-func _is_hash(hash: String) -> bool:
-	if hash.length() != 64:
+func _is_hash(emblem_hash: String) -> bool:
+	if emblem_hash.length() != 64:
 		return false
-	for c in hash:
+	for c in emblem_hash:
 		if not "0123456789abcdef".contains(c):
 			return false
 	return true

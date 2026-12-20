@@ -34,10 +34,10 @@ func _ready() -> void:
 	)
 
 
-## Call again whenever the label's text changes; an empty [param hash] hides the emblem.
-func show_beside(label: Label3D, hash: String) -> void:
+## Call again whenever the label's text changes; an empty [param emblem_hash] hides the emblem.
+func show_beside(label: Label3D, emblem_hash: String) -> void:
 	_label = label
-	_hash = hash
+	_hash = emblem_hash
 	_refresh()
 
 

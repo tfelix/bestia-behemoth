@@ -323,12 +323,12 @@ func _build_water() -> void:
 	add_child(water)
 
 
-func _capture(camera: Camera3D, name: String) -> void:
+func _capture(camera: Camera3D, shot_name: String) -> void:
 	camera.current = true
 
 	await _frames(3)
 
-	var path := _out_dir.path_join(name + ".png")
+	var path := _out_dir.path_join(shot_name + ".png")
 	get_viewport().get_texture().get_image().save_png(path)
 	print("[water-harness] wrote ", path)
 

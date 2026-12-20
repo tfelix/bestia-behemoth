@@ -16,6 +16,7 @@ static func png_from_file(path: String) -> PackedByteArray:
 		return PackedByteArray()
 
 	var side := mini(image.get_width(), image.get_height())
+	@warning_ignore("integer_division")
 	var corner := Vector2i((image.get_width() - side) / 2, (image.get_height() - side) / 2)
 	image = image.get_region(Rect2i(corner, Vector2i(side, side)))
 	image.convert(Image.FORMAT_RGBA8)

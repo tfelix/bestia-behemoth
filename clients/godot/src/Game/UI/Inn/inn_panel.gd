@@ -91,8 +91,8 @@ func _render() -> void:
 
 func _row(tending: InnTending) -> Control:
 	var row := UiStyle.hbox(8)
-	var name := tending.Name if not tending.Name.is_empty() else BreedingText.species_name(tending.BestiaId)
-	var bestia := UiStyle.label(name, 13)
+	var bestia_name := tending.Name if not tending.Name.is_empty() else BreedingText.species_name(tending.BestiaId)
+	var bestia := UiStyle.label(bestia_name, 13)
 	bestia.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(bestia)
 	if tending.Fallen:

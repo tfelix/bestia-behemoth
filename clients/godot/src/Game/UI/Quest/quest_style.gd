@@ -66,7 +66,7 @@ static func _reward_text(reward) -> String:
 			return TranslationServer.translate("QUEST_REWARD_EXP") % reward.Amount
 		"item":
 			var item := ItemDB.get_instance().get_item(reward.ItemId)
-			var item_name: String = TranslationServer.translate(item.name_key) if item != null else "?"
+			var item_name: String = String(TranslationServer.translate(item.name_key)) if item != null else "?"
 			return TranslationServer.translate("QUEST_REWARD_ITEM") % [reward.Amount, item_name]
 	return ""
 
@@ -75,8 +75,10 @@ static func _reward_text(reward) -> String:
 static func job_time(quest) -> String:
 	var minutes: int = quest.JobMinutes
 	if minutes >= 24 * 60:
+		@warning_ignore("integer_division")
 		return TranslationServer.translate("QUEST_TIME_LEFT_DAYS") % (minutes / (24 * 60))
 	if minutes >= 60:
+		@warning_ignore("integer_division")
 		return TranslationServer.translate("QUEST_TIME_LEFT_HOURS") % (minutes / 60)
 	return TranslationServer.translate("QUEST_TIME_LEFT_MINUTES") % minutes
 

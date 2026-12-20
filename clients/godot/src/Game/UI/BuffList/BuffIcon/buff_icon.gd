@@ -83,8 +83,8 @@ func _on_button_input(event: InputEvent) -> void:
 
 
 ## Empty for an effect with no description yet, so the icon shows no tooltip rather than a raw key.
-func _description_of(effect_id: int) -> String:
-	var key := "STATUS_EFFECT_%d" % effect_id
+func _description_of(id: int) -> String:
+	var key := "STATUS_EFFECT_%d" % id
 	var text := tr(key)
 	return "" if text == key else text
 

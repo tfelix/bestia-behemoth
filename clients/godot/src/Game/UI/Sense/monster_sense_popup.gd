@@ -29,8 +29,8 @@ func _ready() -> void:
 
 func _on_sensed(msg: MonsterSenseSMSG) -> void:
 	_entity_id = msg.EntityId
-	var name := _name_of(msg.EntityId)
-	_title.text = tr("MONSTER_SENSE_TITLE") % [msg.Level, name]
+	var entity_name := _name_of(msg.EntityId)
+	_title.text = tr("MONSTER_SENSE_TITLE") % [msg.Level, entity_name]
 	_body.text = tr("MONSTER_SENSE_BODY") % [
 		msg.Element.capitalize(), msg.Kind.capitalize(), msg.Size.capitalize(),
 		msg.Hp, msg.MaxHp, msg.Mana, msg.MaxMana,

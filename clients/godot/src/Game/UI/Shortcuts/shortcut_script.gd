@@ -5,7 +5,7 @@ class_name ShortcutScript
 # Override the execute method to implement custom behavior
 
 
-func execute(shortcut_data: ShortcutData) -> void:
+func execute(_shortcut_data: ShortcutData) -> void:
 	# Implement custom behavior here
 	# Access shortcut_data.type and shortcut_data.reference_id
 	push_warning("ShortcutScript.execute() not implemented")

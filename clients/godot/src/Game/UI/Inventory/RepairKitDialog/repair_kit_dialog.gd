@@ -54,10 +54,10 @@ func _row(copy: InventoryItemResource, durability: int) -> Button:
 
 
 func _describe(copy: InventoryItemResource, durability: int) -> String:
-	var name := copy.title if not copy.title.is_empty() else tr(copy.item.name_key)
+	var copy_name := copy.title if not copy.title.is_empty() else tr(copy.item.name_key)
 	if copy.upgrade_level > 0:
-		name += " +%d" % copy.upgrade_level
-	var text := "%s   %s %d/%d" % [name, tr("ITEM_DETAIL_DURABILITY"), durability, copy.max_durability]
+		copy_name += " +%d" % copy.upgrade_level
+	var text := "%s   %s %d/%d" % [copy_name, tr("ITEM_DETAIL_DURABILITY"), durability, copy.max_durability]
 	if copy.equipped:
 		text += "   · " + tr("REPAIR_KIT_WORN")
 	return text

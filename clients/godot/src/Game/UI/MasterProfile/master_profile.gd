@@ -278,10 +278,10 @@ func _group_digits(amount: int) -> String:
 	return digits + grouped
 
 
-func _update_exp(exp: int, required_exp_next_level: int) -> void:
+func _update_exp(current_exp: int, required_exp_next_level: int) -> void:
 	_exp_ring.max_value = required_exp_next_level
-	_exp_ring.value = exp
-	_portrait.tooltip_text = "EXP %s / %s" % [_group_digits(exp), _group_digits(required_exp_next_level)]
+	_exp_ring.value = current_exp
+	_portrait.tooltip_text = "EXP %s / %s" % [_group_digits(current_exp), _group_digits(required_exp_next_level)]
 
 
 ## What tutorial hints may point at: the vitals, the weight, and each menu button as `menu_<name>`.

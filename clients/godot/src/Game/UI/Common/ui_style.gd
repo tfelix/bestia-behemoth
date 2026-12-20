@@ -70,14 +70,14 @@ static func _look(font_size: int, color: Color) -> String:
 	return "%d %s" % [font_size, color.to_html()]
 
 
-static func flat(bg: Color, radius: int = 4, margin: int = 6, border_color: Color = Color.TRANSPARENT, border: int = 0) -> StyleBoxFlat:
+static func flat(bg: Color, radius: int = 4, padding: int = 6, border_color: Color = Color.TRANSPARENT, border: int = 0) -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()
 	box.bg_color = bg
 	box.set_corner_radius_all(radius)
-	box.content_margin_left = margin
-	box.content_margin_right = margin
-	box.content_margin_top = maxi(margin - 2, 0)
-	box.content_margin_bottom = maxi(margin - 2, 0)
+	box.content_margin_left = padding
+	box.content_margin_right = padding
+	box.content_margin_top = maxi(padding - 2, 0)
+	box.content_margin_bottom = maxi(padding - 2, 0)
 	if border > 0:
 		box.border_color = border_color
 		box.set_border_width_all(border)

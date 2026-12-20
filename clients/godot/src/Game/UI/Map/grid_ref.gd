@@ -57,7 +57,9 @@ static func parse(text: String, world_width: float, world_height: float) -> Dict
 	if second.is_empty():
 		if first.length() % 2 != 0:
 			return {}
+		@warning_ignore("integer_division")
 		east_digits = first.substr(0, first.length() / 2)
+		@warning_ignore("integer_division")
 		north_digits = first.substr(first.length() / 2)
 	if east_digits.length() != north_digits.length() or east_digits.length() > MAX_DIGITS:
 		return {}
@@ -83,6 +85,7 @@ static func column_name(index: int) -> String:
 	while n > 0:
 		var rest := (n - 1) % 26
 		name = String.chr(65 + rest) + name
+		@warning_ignore("integer_division")
 		n = (n - 1) / 26
 	return name
 

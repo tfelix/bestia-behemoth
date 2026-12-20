@@ -1,14 +1,17 @@
-[gd_scene load_steps=5 format=3 uid="uid://dqu0btcd80v8u"]
+[gd_scene load_steps=6 format=3 uid="uid://dqu0btcd80v8u"]
 
 [ext_resource type="PackedScene" uid="uid://coo3pwtr7jc6e" path="res://Game/Entity/Visual/ItemVisual/ItemVisual.tscn" id="1_vkkb1"]
+[ext_resource type="Shader" path="res://Game/Entity/Fx/Shader/entity_uber.gdshader" id="2_uber"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_vkkb1"]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ikxb7"]
-albedo_color = Color(0.9191937, 0.10204651, 0.42799518, 1)
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_apple"]
+shader = ExtResource("2_uber")
+shader_parameter/albedo_colour = Color(0.9191937, 0.10204651, 0.42799518, 1)
+shader_parameter/roughness = 1.0
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_xuv7h"]
-material = SubResource("StandardMaterial3D_ikxb7")
+material = SubResource("ShaderMaterial_apple")
 radius = 0.15
 height = 0.4
 

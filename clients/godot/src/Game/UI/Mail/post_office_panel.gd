@@ -127,8 +127,8 @@ func _show_upgrade(upgrade: OfficeUpgradeEntry) -> void:
 	var parts: Array[String] = []
 	for i in upgrade.ItemIds.size():
 		var item := ItemDB.get_instance().get_item(upgrade.ItemIds[i])
-		var name := tr(item.name_key) if item != null else "?"
-		parts.append("%s %s/%s" % [name, UiStyle.group_digits(upgrade.Held[i]), UiStyle.group_digits(upgrade.Needed[i])])
+		var item_name := tr(item.name_key) if item != null else "?"
+		parts.append("%s %s/%s" % [item_name, UiStyle.group_digits(upgrade.Held[i]), UiStyle.group_digits(upgrade.Needed[i])])
 	var minutes := "%d/%d min" % [int(upgrade.WorkDoneSeconds / 60.0), int(upgrade.WorkSeconds / 60.0)]
 	_upgrade_text.text = tr("POST_OFFICE_UPGRADE") % [upgrade.ToLevel, ", ".join(parts), minutes]
 	if not upgrade.TownIsReady:

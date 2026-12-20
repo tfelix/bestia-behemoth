@@ -534,8 +534,8 @@ func _ring_playable() -> void:
 	var options: CardMatchOptions = _view.Options
 	match _view.AwaitingKind:
 		"initiative":
-			for position in options.Wellsprings:
-				_ring_hand(position, BoardCard.Ring.PLAYABLE)
+			for wellspring in options.Wellsprings:
+				_ring_hand(wellspring, BoardCard.Ring.PLAYABLE)
 			for invoke in options.Invokes:
 				_ring_hand(invoke.Position, BoardCard.Ring.PLAYABLE)
 			for source in options.Channels:
@@ -549,15 +549,15 @@ func _ring_playable() -> void:
 			for pair in options.Guards:
 				_ring_field(pair.First, BoardCard.Ring.SELECTED if _guard_plan.has(pair.First) else BoardCard.Ring.PLAYABLE)
 		"discard":
-			for position in _hand_cards:
-				_ring_hand(position, BoardCard.Ring.PLAYABLE)
+			for hand_position in _hand_cards:
+				_ring_hand(hand_position, BoardCard.Ring.PLAYABLE)
 
 
 func _log_moves(moves: Array) -> void:
 	for move in moves:
-		var name: String = _view.Masters[move.Seat].Name
+		var master_name: String = _view.Masters[move.Seat].Name
 		var card: String = CardCatalog.card(move.CardRulesId).get("name", "") if move.CardRulesId != 0 else ""
-		var line := tr("CARD_MOVE_" + move.Kind.to_upper()).format({"name": name, "card": card})
+		var line := tr("CARD_MOVE_" + move.Kind.to_upper()).format({"name": master_name, "card": card})
 		var color := UiStyle.SELF_BORDER if move.Seat == _view.Seat else UiStyle.MUTED
 		_log.append_text("[color=#%s]%s[/color]\n" % [color.to_html(false), line])
 	while _log.get_paragraph_count() > _LOG_LINES:
@@ -592,24 +592,24 @@ func _on_main_button() -> void:
 func _on_hand_pressed(card: BoardCard, button: MouseButton) -> void:
 	if button != MOUSE_BUTTON_LEFT or _aim_source != null:
 		return
-	var position := card.id
+	var hand_position := card.id
 	if _waits_for_me("discard"):
-		move_chosen.emit("discard", {"Position": position})
+		move_chosen.emit("discard", {"Position": hand_position})
 		return
 	if not _waits_for_me("initiative"):
 		return
-	if _view.Options.Wellsprings.has(position):
-		move_chosen.emit("play_wellspring", {"Position": position})
+	if _view.Options.Wellsprings.has(hand_position):
+		move_chosen.emit("play_wellspring", {"Position": hand_position})
 		return
 	for invoke in _view.Options.Invokes:
-		if invoke.Position != position:
+		if invoke.Position != hand_position:
 			continue
 		var targets := _aimable(invoke.Targets)
 		if targets.is_empty():
 			_invoke_untargeted(invoke)
 		else:
 			_begin_aim(card, targets, func(target: CardTargetRef) -> void:
-				move_chosen.emit("invoke", {"Position": position, "Target": target}))
+				move_chosen.emit("invoke", {"Position": hand_position, "Target": target}))
 		return
 
 
@@ -837,9 +837,9 @@ func _bestia_row(seat: int) -> HBoxContainer:
 	return _own_bestias if seat == _view.Seat else _opponent_bestias
 
 
-func _ring_hand(position: int, ring: BoardCard.Ring) -> void:
-	if _hand_cards.has(position):
-		_hand_cards[position].set_ring(ring)
+func _ring_hand(hand_position: int, ring: BoardCard.Ring) -> void:
+	if _hand_cards.has(hand_position):
+		_hand_cards[hand_position].set_ring(ring)
 
 
 func _ring_field(id: int, ring: BoardCard.Ring) -> void:
