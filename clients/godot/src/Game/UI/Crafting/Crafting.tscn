@@ -3,14 +3,11 @@
 [ext_resource type="Script" path="res://Game/UI/Crafting/crafting.gd" id="1_craft"]
 [ext_resource type="Script" path="res://Game/UI/Crafting/Etching/etching_picker.gd" id="2_etch"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bg"]
-bg_color = Color(0.11, 0.11, 0.13, 1)
-
 [node name="Crafting" type="PanelContainer"]
 custom_minimum_size = Vector2(640, 560)
 offset_right = 640.0
 offset_bottom = 560.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_bg")
+theme_type_variation = &"WindowBody"
 script = ExtResource("1_craft")
 
 [node name="Margin" type="MarginContainer" parent="."]
@@ -32,7 +29,7 @@ theme_override_constants/separation = 8
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 15
+theme_type_variation = &"Heading"
 text = "Handiwork"
 
 [node name="FuelLabel" type="Label" parent="Margin/Body/Header"]
@@ -40,8 +37,7 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 2
 size_flags_vertical = 4
-theme_override_colors/font_color = Color(0.6, 0.6, 0.66, 1)
-theme_override_font_sizes/font_size = 12
+theme_type_variation = &"Caption"
 
 [node name="AddWoodButton" type="Button" parent="Margin/Body/Header"]
 unique_name_in_owner = true
@@ -84,7 +80,6 @@ theme_override_constants/separation = 2
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
-theme_override_font_sizes/font_size = 14
 text = "Discover a recipe"
 
 [node name="Separator" type="VSeparator" parent="Margin/Body/MakePage"]
@@ -99,7 +94,7 @@ theme_override_constants/separation = 6
 [node name="RecipeName" type="Label" parent="Margin/Body/MakePage/Detail"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 15
+theme_type_variation = &"Heading"
 
 [node name="Inputs" type="VBoxContainer" parent="Margin/Body/MakePage/Detail"]
 unique_name_in_owner = true
@@ -109,8 +104,7 @@ theme_override_constants/separation = 2
 [node name="Odds" type="Label" parent="Margin/Body/MakePage/Detail"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.6, 0.6, 0.66, 1)
-theme_override_font_sizes/font_size = 12
+theme_type_variation = &"Caption"
 
 [node name="TargetRow" type="HBoxContainer" parent="Margin/Body/MakePage/Detail"]
 unique_name_in_owner = true
@@ -120,7 +114,7 @@ theme_override_constants/separation = 8
 [node name="TargetLabel" type="Label" parent="Margin/Body/MakePage/Detail/TargetRow"]
 layout_mode = 2
 size_flags_vertical = 4
-theme_override_font_sizes/font_size = 12
+theme_type_variation = &"SmallLabel"
 text = "Work on:"
 
 [node name="TargetPicker" type="OptionButton" parent="Margin/Body/MakePage/Detail/TargetRow"]
@@ -177,13 +171,11 @@ text = "Queue"
 [node name="PauseLabel" type="Label" parent="Margin/Body/QueuePanel/QueueHeader"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.82, 0.35, 1)
-theme_override_font_sizes/font_size = 12
+theme_type_variation = &"WarningLabel"
 
 [node name="WorkerLabel" type="Label" parent="Margin/Body/QueuePanel/QueueHeader"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.6, 0.6, 0.66, 1)
-theme_override_font_sizes/font_size = 12
+theme_type_variation = &"Caption"
 text = "Worker"
 
 [node name="WorkerPicker" type="OptionButton" parent="Margin/Body/QueuePanel/QueueHeader"]
@@ -200,12 +192,11 @@ theme_override_constants/separation = 2
 [node name="HeldLabel" type="Label" parent="Margin/Body/QueuePanel"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.6, 0.6, 0.66, 1)
-theme_override_font_sizes/font_size = 12
+theme_type_variation = &"Caption"
 autowrap_mode = 3
 
 [node name="Status" type="Label" parent="Margin/Body"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 12
+theme_type_variation = &"SmallLabel"
 autowrap_mode = 3

@@ -79,7 +79,7 @@ func _ready() -> void:
 
 	_result = Label.new()
 	_result.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_result.add_theme_font_size_override("font_size", 12)
+	_result.theme_type_variation = &"SmallLabel"
 	add_child(_result)
 
 	ConnectionManager.on(DiscoveryResultSMSG).connect(_on_discovery_result)
@@ -140,7 +140,7 @@ func _refresh() -> void:
 	if _materials.is_empty():
 		var hint := Label.new()
 		hint.text = "Drag materials here from your bag."
-		hint.add_theme_color_override("font_color", Color(1, 1, 1, 0.5))
+		hint.theme_type_variation = &"MutedLabel"
 		_rows.add_child(hint)
 
 	var item_db := ItemDB.get_instance()

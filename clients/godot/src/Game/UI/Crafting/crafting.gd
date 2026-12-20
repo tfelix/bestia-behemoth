@@ -771,10 +771,7 @@ func _item_name(item_id: int) -> String:
 
 ## The two buttons that do something: Discover, which is easy to miss below a long list, and Make.
 func _emphasize(button: Button) -> void:
-	button.add_theme_stylebox_override("normal", UiStyle.flat(UiStyle.ROW_BG, 4, 8, UiStyle.ACCENT, 1))
-	button.add_theme_stylebox_override("hover", UiStyle.flat(UiStyle.ROW_HOVER_BG, 4, 8, UiStyle.ACCENT, 1))
-	button.add_theme_color_override("font_color", UiStyle.ACCENT)
-	button.add_theme_color_override("font_hover_color", UiStyle.ACCENT)
+	button.theme_type_variation = &"AccentButton"
 
 
 func _clear(container: Node) -> void:

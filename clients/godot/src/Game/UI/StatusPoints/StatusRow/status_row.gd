@@ -55,12 +55,9 @@ func _ready() -> void:
 func _style_row() -> void:
 	custom_minimum_size = Vector2(0, 26)
 	_attribute_label.custom_minimum_size = Vector2(34, 0)
-	_attribute_label.add_theme_color_override("font_color", UiStyle.MUTED)
-	_attribute_label.add_theme_font_size_override("font_size", 13)
-	_value_label.add_theme_color_override("font_color", UiStyle.TEXT)
-	_pending_label.add_theme_color_override("font_color", UiStyle.ACCENT)
-	_cost_label.add_theme_color_override("font_color", UiStyle.MUTED)
-	_cost_label.add_theme_font_size_override("font_size", 11)
+	_attribute_label.theme_type_variation = &"MenuMutedLabel"
+	_pending_label.theme_type_variation = &"MenuAccentLabel"
+	_cost_label.theme_type_variation = &"Caption"
 
 	for label in [_attribute_label, _value_label, _pending_label, _cost_label]:
 		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -68,12 +65,7 @@ func _style_row() -> void:
 	_spend_point_button.custom_minimum_size = Vector2(22, 22)
 	_spend_point_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_spend_point_button.focus_mode = Control.FOCUS_NONE
-	_spend_point_button.add_theme_font_size_override("font_size", 14)
-	_spend_point_button.add_theme_color_override("font_color", UiStyle.ACCENT)
-	_spend_point_button.add_theme_color_override("font_hover_color", UiStyle.TEXT)
-	_spend_point_button.add_theme_stylebox_override("normal", UiStyle.flat(UiStyle.BAR_BG, 4, 0, UiStyle.ACCENT.darkened(0.5), 1))
-	_spend_point_button.add_theme_stylebox_override("hover", UiStyle.flat(UiStyle.ROW_HOVER_BG, 4, 0, UiStyle.ACCENT, 1))
-	_spend_point_button.add_theme_stylebox_override("pressed", UiStyle.flat(UiStyle.BAR_BG, 4, 0, UiStyle.ACCENT, 1))
+	_spend_point_button.theme_type_variation = &"AccentGlyphButton"
 
 
 func _draw() -> void:
