@@ -1,5 +1,6 @@
 package net.bestia.zone.faction
 
+import net.bestia.zone.cluster.ghost.ComponentDue
 import net.bestia.worldgen.core.Faction
 import net.bestia.zone.battle.ecs.level.Level
 import net.bestia.zone.casting.plagiarism.SkillListPush
@@ -43,7 +44,9 @@ class FactionService(
   fun swear(world: World, master: EntityId, faction: Faction): Refusal? {
     refusalToSwear(world, master)?.let { return it }
 
-    world.add(master, FactionMembership(faction = faction, swornAt = clock.instant()))
+    val sworn = FactionMembership(faction = faction, swornAt = clock.instant())
+    world.add(master, sworn)
+    ComponentDue.owe(world, master, sworn)
     // An Order's rites come and go with the oath, see FactionSkillGrant.
     skillLists?.push(world, master)
     return null
@@ -55,7 +58,9 @@ class FactionService(
       return false
     }
 
-    world.add(master, FactionMembership(unswornUntil = clock.instant().plus(unswornFor)))
+    val unsworn = FactionMembership(unswornUntil = clock.instant().plus(unswornFor))
+    world.add(master, unsworn)
+    ComponentDue.owe(world, master, unsworn)
     skillLists?.push(world, master)
     return true
   }
@@ -78,7 +83,9 @@ class FactionService(
       return
     }
 
-    world.add(master, membership.copy(rankPoints = points))
+    val ranked = membership.copy(rankPoints = points)
+    world.add(master, ranked)
+    ComponentDue.owe(world, master, ranked)
     if (config.rankFor(points) != config.rankFor(membership.rankPoints)) {
       skillLists?.push(world, master)
     }
