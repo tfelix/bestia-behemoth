@@ -63,7 +63,9 @@ class AttackSystem(
   }
 
   private companion object {
-    val GIVE_UP_ON = setOf(AttackOutcome.IMPOSSIBLE, AttackOutcome.REFUSED, AttackOutcome.OUT_OF_AMMO)
+    val GIVE_UP_ON = setOf(
+      AttackOutcome.IMPOSSIBLE, AttackOutcome.REFUSED, AttackOutcome.OUT_OF_AMMO, AttackOutcome.CANNOT_FELL
+    )
   }
 
   /**

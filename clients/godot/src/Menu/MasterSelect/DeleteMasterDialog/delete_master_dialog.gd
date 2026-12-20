@@ -11,6 +11,8 @@ class_name DeleteMasterDialog
 ## text the player entered, not the master's stored name, so the server can verify the prompt happened.
 signal deletion_confirmed(master_id: int, typed_name: String)
 
+@onready var _warning_label: Label = %WarningLabel
+@onready var _prompt_label: Label = %PromptLabel
 @onready var _name_edit: LineEdit = %NameEdit
 
 var _master_id: int = 0
@@ -19,22 +21,25 @@ var _master_name: String = ""
 
 func _ready() -> void:
 	_name_edit.text_changed.connect(_on_name_changed)
+	get_ok_button().theme_type_variation = &"DangerButton"
 
 
 func open_for(master_info: MasterInfo) -> void:
 	_master_id = int(master_info.MasterId)
 	_master_name = master_info.Name
 
-	dialog_text = ("Deleting %s cannot be undone. The character, its bestias, its items and everything " +
-		"it has learned are lost for good.\n\nType %s below to confirm.") % [_master_name, _master_name]
+	# Own labels rather than dialog_text: the dialog lays its built-in label over the custom content.
+	_warning_label.text = ("Deleting %s cannot be undone. The character, its bestias, its items and " +
+		"everything it has learned are lost for good.") % _master_name
+	_prompt_label.text = "Type %s below to confirm." % _master_name
 
 	_name_edit.text = ""
 	_name_edit.placeholder_text = _master_name
 	_refresh_confirm_button()
 
-	# Sized explicitly rather than left to the contents: the warning is autowrapped, so without a width to
-	# wrap against the dialog stretches into one very long line.
-	popup_centered(Vector2i(480, 240))
+	# Sized explicitly rather than left to the contents: the labels autowrap, so without a width to wrap
+	# against the dialog stretches into one very long line.
+	popup_centered(Vector2i(480, 210))
 	_name_edit.grab_focus()
 
 

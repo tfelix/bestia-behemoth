@@ -1,4 +1,5 @@
 extends Node3D
+class_name CameraRig
 
 # Inspired by https://www.youtube.com/watch?v=ZCb12AHKMfE
 
@@ -25,6 +26,8 @@ const _RMB_DRAG_THRESHOLD_PX: float = 5.0
 var _rmb_pressed: bool = false
 var _rmb_dragged: bool = false
 var _rmb_press_position: Vector2 = Vector2.ZERO
+## Set by [method frame]: a cutscene holds the view, so the player can neither turn it nor have it saved.
+var _framed: bool = false
 
 
 func _ready() -> void:
@@ -40,7 +43,19 @@ func _exit_tree() -> void:
 	save_camera()
 
 
+## Holds the view [param length] metres away at [param pitch] for a cutscene, keeping the player's yaw.
+func frame(pitch: float, length: float) -> void:
+	_framed = true
+	_rmb_pressed = false
+	_rmb_dragged = false
+	rotation.x = pitch
+	spring_arm.spring_length = length
+
+
 func _unhandled_input(event: InputEvent) -> void:
+	if _framed:
+		return
+
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		rotation.y -= event.relative.x * mouse_sensibility
 		rotation.y = wrapf(rotation.y, 0.0, TAU) # between 0 and 360 degree.
@@ -108,6 +123,9 @@ func _zoom_pitch(length: float) -> float:
 
 
 func save_camera() -> void:
+	if _framed:
+		return
+
 	var config = {
 		"yaw": rotation.y,
 		"pitch": rotation.x,

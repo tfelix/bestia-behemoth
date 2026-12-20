@@ -60,7 +60,10 @@ namespace BestiaBehemothClient.Intro
     /// <summary>The master's body falls dead, as a body does in the game.</summary>
     void StrikeTheMasterDead();
 
-    /// <summary>Everything but the master leaves the arena: the creatures, the Herald and the rifts.</summary>
+    /// <summary>
+    /// Everything but the master leaves the arena: the creatures, the Herald and the rifts. A body that fell off the
+    /// stone circle is laid on it.
+    /// </summary>
     void ClearTheField();
   }
 
@@ -121,10 +124,10 @@ namespace BestiaBehemothClient.Intro
     public const double HeraldToSpeechSeconds = 1.5;
 
     /// <summary>
-    /// The intro scene fades to black over about this long when the master falls (<c>intro_stage.gd</c>); the field is
-    /// cleared behind the black, so the body lies alone when the view returns.
+    /// The intro scene is black this long after the master falls (<c>intro_stage.gd</c>, <c>_FALL_TO_BLACK_SEC</c>); the
+    /// field is cleared behind the black, so the body lies alone when the view returns.
     /// </summary>
-    public const double FieldClearsAfterSeconds = 1.8;
+    public const double FieldClearsAfterSeconds = 0.6;
 
     /// <summary>One thought per gate in this time, however often the player clicks into it.</summary>
     private const double GateThoughtPauseSeconds = 6.0;

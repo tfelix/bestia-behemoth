@@ -34,6 +34,11 @@ import net.bestia.zone.message.OutMessageProcessor
 import net.bestia.zone.skill.ecs.KnownSkills
 import net.bestia.zone.skill.SkillId
 import net.bestia.zone.skill.skillIdsOf
+import net.bestia.protocol.OperationErrorProto.OpError
+import net.bestia.zone.entity.StaticEntityKind
+import net.bestia.zone.entity.ecs.StaticVisual
+import net.bestia.zone.identity.ecs.Account
+import net.bestia.zone.message.OperationErrorSMSG
 class AttackExecutionServiceTest {
 
   private val world = testWorld()
@@ -313,6 +318,27 @@ class AttackExecutionServiceTest {
     assertEquals(listOf(44), world.get(target, IncomingDamage::class)?.amounts?.map { it.amount })
   }
 
+  @Test
+  fun `a tree without an axe in hand is refused before the swing and the player is told`() {
+    val messages = mockk<OutMessageProcessor>(relaxed = true)
+    val service = AttackExecutionService(
+      BattleContextFactory(PropPromotionService(mockk(relaxed = true))),
+      AttackStrategyFactory(LineOfSightService(), alwaysLands),
+      messages,
+      BasicAttackResolver(mockk(relaxed = true)),
+      mockk(relaxed = true),
+      felling = Felling(skillIdsOf()),
+    )
+    val feller = world.spawnFighter(at = Vec3L(0, 0, 0)).also { world.add(it, Account(ACCOUNT_ID)) }
+    val tree = world.spawnFighter(at = Vec3L(1, 0, 0))
+      .also { world.add(it, StaticVisual(StaticEntityKind.TREE, variant = 0, heightDm = 60)) }
+
+    assertEquals(AttackOutcome.CANNOT_FELL, service.attack(world, feller, tree, BattleAttack.getBasicMeleeAttack()))
+    assertFalse(world.has(feller, AttackDelay::class), "a swing that never happened armed the attack delay")
+    assertFalse(world.has(tree, IncomingDamage::class))
+    verify(exactly = 1) { messages.sendToPlayer(ACCOUNT_ID, OperationErrorSMSG(OpError.FELLING_NEEDS_AXE)) }
+  }
+
   /** Every roll comes up, so Triple Blow always strikes for whoever knows it. */
   private fun brawlerService(messages: OutMessageProcessor = mockk(relaxed = true)): AttackExecutionService {
     val skillIds = skillIdsOf(SkillId.M_TRIPLE_BLOW to TRIPLE_BLOW_ID)
@@ -334,5 +360,6 @@ class AttackExecutionServiceTest {
 
   private companion object {
     const val TRIPLE_BLOW_ID = 144L
+    const val ACCOUNT_ID = 3L
   }
 }

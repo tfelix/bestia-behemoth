@@ -29,10 +29,15 @@ const _FIREBALL_COLOUR := Color(1.0, 0.45, 0.1)
 const _LANDING_QUAKE_SEC := 0.5
 const _LANDING_QUAKE_METRES := 0.12
 
-## The fall: to black, hold while the zone clears the field (IntroStory.FieldClearsAfterSeconds), then the body alone in
-## a circle of light as it dissolves into mana, the player's last words, black again, the video, and out.
+## The fall: quickly to black, hold while the zone clears the field (IntroStory.FieldClearsAfterSeconds), then the body
+## alone in a circle of light as it dissolves into mana, the player's last words, black again, the video, and out.
+const _FALL_TO_BLACK_SEC := 0.35
 const _TO_BLACK_SEC := 1.5
-const _BLACK_HOLD_SEC := 1.0
+## Long enough past the field's clearing for the camera to settle on the body and the body to turn.
+const _BLACK_HOLD_SEC := 1.3
+## The view on the body: diagonally from above, close.
+const _BODY_VIEW_PITCH := deg_to_rad(-45.0)
+const _BODY_VIEW_METRES := 12.0
 const _VIEW_RETURNS_SEC := 1.2
 ## The clear circle around the body, in screen heights.
 const _BODY_RADIUS := 0.16
@@ -111,7 +116,7 @@ func _on_cue(cue_name: String, at: Vector3) -> void:
 		"fireball":
 			_throw_fireball(at)
 		"master_falls":
-			AudioManager.music.play_cue(&"", _TO_BLACK_SEC)
+			AudioManager.music.play_cue(&"", _FALL_TO_BLACK_SEC)
 			_fall_and_dissolve()
 		_:
 			_play_sound(cue_name)
@@ -218,14 +223,16 @@ func _throw_fireball(target: Vector3) -> void:
 func _fall_and_dissolve() -> void:
 	# Nothing is left for the player to do; the black swallows every click from here on.
 	_blackout.mouse_filter = Control.MOUSE_FILTER_STOP
-	await _fade(_blackout, 1.0, _TO_BLACK_SEC)
+	await _fade(_blackout, 1.0, _FALL_TO_BLACK_SEC)
+
+	var master := EntityManager.get_instance().get_controlled_entity()
+	_frame_the_body(master)
 	await get_tree().create_timer(_BLACK_HOLD_SEC).timeout
 
 	_vignette.material.set_shader_parameter("clear_radius", _BODY_RADIUS)
 	_vignette.visible = true
 	await _fade(_blackout, 0.0, _VIEW_RETURNS_SEC)
 
-	var master := EntityManager.get_instance().get_controlled_entity()
 	if master != null:
 		master.fx.sustain(_CALLED_FX, EntityFxDB.get_instance().get_fx(_CALLED_FX))
 
@@ -238,6 +245,21 @@ func _fall_and_dissolve() -> void:
 	await _fade(_blackout, 1.0, _TO_BLACK_SEC)
 	await _play_video()
 	ConnectionManager.session.disconnect_to_main_menu()
+
+
+## Behind the black: the camera looks down on the body diagonally, and the body lies feet first towards it. Death_A
+## lays a master on its back with its feet where it faced, so facing the camera is enough.
+func _frame_the_body(master: Entity) -> void:
+	if master == null:
+		return
+
+	var rig := master.get_camera_rig() as CameraRig
+	if rig == null:
+		return
+
+	rig.frame(_BODY_VIEW_PITCH, _BODY_VIEW_METRES)
+	# The spring arm, and the camera at its end, reach out along the rig's +Z.
+	master.turn_towards(rig.global_transform.basis.z)
 
 
 func _fade(control: Control, alpha: float, seconds: float) -> void:
