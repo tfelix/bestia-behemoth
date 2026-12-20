@@ -5,6 +5,7 @@ import io.micrometer.core.instrument.MeterRegistry
 import net.bestia.zone.cluster.CellTable
 import net.bestia.zone.cluster.WorldCells
 import net.bestia.zone.cluster.ghost.GhostBand
+import net.bestia.zone.cluster.ghost.GhostFeed
 import net.bestia.zone.cluster.link.LinkSelf
 import net.bestia.zone.cluster.link.LinkStream
 import net.bestia.zone.cluster.link.LinkTopic
@@ -55,6 +56,7 @@ class EntityHandoff(
   private val clients: RoutingOutMessageHandler,
   private val sessions: ConnectionInfoService,
   private val played: PlayedSessions,
+  private val ghosts: GhostFeed,
   meters: MeterRegistry,
   private val watchers: List<HandoffWatcher> = emptyList(),
 ) : LinkWatcher {
@@ -121,7 +123,12 @@ class EntityHandoff(
     // The session follows the entity the player drives. Whatever of the player goes the same way goes along.
     val to = entities.firstOrNull { it.id == activeId }?.to
     val group = if (to != null) entities.filter { it.to == to } else emptyList()
-    if (to != null) letGo(world, group.map { it.id }.sortedBy { it != activeId }, to, accountId)
+    if (to != null) {
+      val masterId = sessions.getSelectedMasterEntityId(accountId)
+      letGo(world, group.map { it.id }.sortedBy { it != activeId }, to, accountId)
+      // A master that stays is shown to the new node at once: it judges what the player does by its master.
+      if (group.none { it.id == masterId }) ghosts.showNow(world, to, masterId)
+    }
 
     // Any other is where its ground says, the master too while the player drives a bestia.
     for (alone in entities - group.toSet()) {

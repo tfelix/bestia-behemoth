@@ -22,6 +22,7 @@ import java.nio.ByteBuffer
 class GhostFeed(
   private val band: GhostBand,
   private val residents: List<BorderResidents>,
+  private val afar: List<ShownAfar>,
   private val codec: EntityCodec,
   private val standing: ChunkEntityVisibility,
   private val link: NodeLink,
@@ -35,14 +36,9 @@ class GhostFeed(
 
   /** On the tick, outside the systems: it reads every component of an entity. */
   fun send(world: World) {
-    if (residents.isEmpty() || !band.hasNeighbours()) {
-      sentTo.clear()
-      pinned.clear()
-      return
-    }
-
     val atBorder = HashMap<Int, HashSet<EntityId>>()
-    for (source in residents) {
+    afar.forEach { source -> source.each(world) { id, nodeId -> show(world, id, setOf(nodeId), atBorder) } }
+    for (source in if (band.hasNeighbours()) residents else emptyList()) {
       source.each(world) { id, at ->
         val chunk = standing.chunkAt(at)
         val neighbours = band.neighboursAt(chunk.x, chunk.y)

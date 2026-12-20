@@ -45,6 +45,9 @@ class EntityWriteBehind(
     val jobs = LinkedHashMap<Any, WriteJob>()
 
     for (id in ids) {
+      // Only the node that simulates an entity saves it. A copy is behind, and its write would undo that node's.
+      if (world.isGhost(id)) continue
+
       val persister = persisters.firstOrNull { it.supports(world, id) }
       val snapshot = persister?.snapshot(world, id)
       if (persister == null) {

@@ -9,7 +9,9 @@ import net.bestia.zone.ecs.codec.ValueCodec
 import net.bestia.zone.ecs.core.Component
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.session.ConnectionInfoService
-import net.bestia.zone.session.NoActiveSessionException
+import net.bestia.zone.ecs.core.World
+import net.bestia.zone.identity.ecs.Master
+import net.bestia.zone.util.EntityId
 import net.bestia.zone.util.AccountId
 import org.springframework.stereotype.Component as SpringComponent
 import kotlin.reflect.KClass
@@ -43,6 +45,9 @@ class DistantMasters(
     if (elsewhere.masterOf(patch.accountId) != patch.masterId) return false
     val nodeId = elsewhere.nodeOf(patch.accountId) ?: return false
 
+    // The master may stand in this world while its player drives a bestia on that node.
+    world.post { standingHere(this, patch.masterId)?.let { apply(this, it, patch) } }
+
     if (!link.send(nodeId, LinkTopic.MASTER_PATCH, ValueCodec.encode(patch))) {
       LOG.warn { "Node $nodeId did not take a change for master ${patch.masterId}; it shows at the next login" }
     }
@@ -52,20 +57,40 @@ class DistantMasters(
 
   override fun receive(from: LinkPeer, payload: ByteArray) {
     val patch = ValueCodec.decode(payload) as MasterPatch
-    if (!sessions.isPlaying(patch.accountId, patch.masterId)) return
-
-    val entityId = try {
-      sessions.getSelectedMasterEntityId(patch.accountId)
-    } catch (_: NoActiveSessionException) {
-      return
-    }
 
     world.post {
-      if (!isAlive(entityId) || isGhost(entityId)) return@post
+      val entityId = masterEntityOf(this, patch) ?: return@post
+      if (isGhost(entityId)) {
+        // The player drives a bestia here, and its master lives on another node.
+        val simulatedBy = ghostOwnerOf(entityId)
+        if (simulatedBy != null && simulatedBy != from.nodeId) link.send(simulatedBy, LinkTopic.MASTER_PATCH, payload)
+        return@post
+      }
 
-      patch.component?.let { add(entityId, it) }
-      patch.removed?.let { remove(entityId, typeOf(it)) }
+      apply(this, entityId, patch)
     }
+  }
+
+  private fun apply(world: World, entityId: EntityId, patch: MasterPatch) {
+    patch.component?.let { world.add(entityId, it) }
+    patch.removed?.let { world.remove(entityId, typeOf(it)) }
+  }
+
+  /** The master the session here names, or the master that stands here while its player drives a bestia elsewhere. */
+  private fun masterEntityOf(world: World, patch: MasterPatch): EntityId? {
+    if (sessions.isPlaying(patch.accountId, patch.masterId)) {
+      return sessions.getSelectedMasterEntityId(patch.accountId).takeIf(world::isAlive)
+    }
+
+    return standingHere(world, patch.masterId)
+  }
+
+  /** A scan over the masters of this node, their copies aside. Only for what is rare. */
+  private fun standingHere(world: World, masterId: Long): EntityId? {
+    var found: EntityId? = null
+    world.query(Master::class).each { id -> if (get<Master>().masterId == masterId) found = id }
+
+    return found
   }
 
   @Suppress("UNCHECKED_CAST")

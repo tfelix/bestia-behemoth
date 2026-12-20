@@ -1,6 +1,7 @@
 package net.bestia.zone.cluster.handoff
 
 import io.github.oshai.kotlinlogging.KotlinLogging
+import net.bestia.zone.cluster.ghost.GhostFeed
 import net.bestia.zone.cluster.link.LinkTopic
 import net.bestia.zone.cluster.link.NodeLink
 import net.bestia.zone.ecs.core.World
@@ -26,6 +27,7 @@ class SessionSwitch(
   private val link: NodeLink,
   private val sessions: ConnectionInfoService,
   private val played: PlayedSessions,
+  private val ghosts: GhostFeed,
   @Lazy private val hooks: DrivenEntityHooks,
 ) {
 
@@ -87,6 +89,8 @@ class SessionSwitch(
       takenBy != null -> {
         switching.remove(accountId)
         hooks.released(world, accountId, entry.before.activeEntityId)
+        // At once, not with the next round: the new node judges what the player does by its master.
+        ghosts.showNow(world, takenBy, entry.asked.masterEntityId)
         played.playsOn(entry.asked, takenBy)
       }
 

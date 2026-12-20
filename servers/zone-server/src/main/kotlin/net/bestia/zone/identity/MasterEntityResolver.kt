@@ -34,7 +34,8 @@ class MasterEntityResolver(
       return if (world.isGhost(entityId)) ghostOfMaster(world, ownedBestia.masterId) else null
     }
 
-    return selectedMasterEntityOf(accountId)
+    // For a moment after the session came to this node, the copy of a master that stayed elsewhere is not here yet.
+    return selectedMasterEntityOf(accountId)?.takeIf(world::isAlive)
   }
 
   /** The master entity [accountId] plays here, else the copy of the master it plays on another node, else null. */

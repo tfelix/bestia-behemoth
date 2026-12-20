@@ -46,6 +46,8 @@ class WorkExpService(
     val level = world.get(payee, Level::class)?.level ?: return 0
 
     val effort = min(effortSeconds, calculator.effortCap(level))
+    // The copy of a master of another node cannot keep a ledger: the work then pays nothing.
+    if (world.isGhost(master)) return 0
     val ledger = world.get(master, WorkExpLedger::class) ?: world.add(master, WorkExpLedger())
     val paid = ledger.draw(clock.millis(), effort, config.bankSeconds)
     if (paid <= 0.0) return 0
