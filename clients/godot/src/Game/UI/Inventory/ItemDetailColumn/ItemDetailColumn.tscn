@@ -1,23 +1,6 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=2 format=3]
 
 [ext_resource type="Script" path="res://Game/UI/Inventory/ItemDetailColumn/item_detail_column.gd" id="1_detail"]
-[ext_resource type="FontFile" path="res://Theme/LilitaOne-Regular.ttf" id="2_font"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_frame"]
-content_margin_left = 4.0
-content_margin_top = 4.0
-content_margin_right = 4.0
-content_margin_bottom = 4.0
-bg_color = Color(1, 1, 1, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.6, 0.6, 0.66, 0.5)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
 
 [node name="ItemDetailColumn" type="VBoxContainer"]
 visible = false
@@ -32,7 +15,7 @@ theme_override_constants/separation = 10
 [node name="Frame" type="PanelContainer" parent="Header"]
 layout_mode = 2
 size_flags_vertical = 0
-theme_override_styles/panel = SubResource("StyleBoxFlat_frame")
+theme_type_variation = &"ItemSlot"
 
 [node name="Picture" type="TextureRect" parent="Header/Frame"]
 unique_name_in_owner = true
@@ -50,12 +33,7 @@ theme_override_constants/separation = 0
 [node name="Title" type="RichTextLabel" parent="Header/Titles"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/default_color = Color(1, 0.82, 0.35, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.6)
-theme_override_constants/shadow_offset_x = 1
-theme_override_constants/shadow_offset_y = 2
-theme_override_fonts/normal_font = ExtResource("2_font")
-theme_override_font_sizes/normal_font_size = 20
+theme_type_variation = &"ItemTitle"
 bbcode_enabled = true
 fit_content = true
 scroll_active = false
@@ -63,8 +41,7 @@ scroll_active = false
 [node name="Subtitle" type="Label" parent="Header/Titles"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.6, 0.6, 0.66, 1)
-theme_override_font_sizes/font_size = 12
+theme_type_variation = &"Caption"
 
 [node name="Close" type="Button" parent="Header"]
 unique_name_in_owner = true
