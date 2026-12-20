@@ -49,10 +49,21 @@ var _quiver: Array[int] = []
 ## rather than just the shown one, so taking control of a bestia does not make its gear read as new.
 var _last_worn: Dictionary[int, Dictionary] = {}
 
+## The hand taken off to make room for an equip the server has not answered yet. It goes back on if the server
+## refuses that equip for another reason, such as the wearer's level.
+var _cleared_hand: EquippedItem = null
+## The slot and item of that equip, which tell its success apart in the next snapshots.
+var _awaited_slot: int = -1
+var _awaited_item_id: int = 0
+## Past this, a refusal is too late to belong to that equip, and the hand stays off.
+var _awaited_until_msec: int = 0
+const _AWAIT_EQUIP_MSEC := 5000
+
 
 func _ready() -> void:
 	ConnectionManager.on(SelfSMSG).connect(_on_self_received)
 	ConnectionManager.on(EntitySMSG).connect(_on_entity_received)
+	ConnectionManager.on(OperationError).connect(_on_operation_error)
 
 	var entity_manager := EntityManager.get_instance()
 	if entity_manager != null:
@@ -96,6 +107,7 @@ func _on_entity_received(msg: EntitySMSG) -> void:
 		var worn := EquipmentSlot.by_slot(msg.Items)
 		if msg.EntityId == _selected_entity_id:
 			_worn = worn
+			_settle_cleared_hand(worn)
 			_quiver.assign(Array(msg.QuiverItemIds))
 			_render()
 		_announce_gear_change(msg.EntityId, worn)
@@ -305,12 +317,40 @@ func _on_equip_requested(item_id: int, player_item_id: int, slot: int) -> void:
 	if not ConnectionManager.is_ready_to_send():
 		return
 
+	_cleared_hand = null
 	var blocking_hand := _hand_in_the_way(ItemDB.get_instance().get_item(item_id), slot)
 	if blocking_hand >= 0:
 		# The server refuses rather than take off a hand the player did not touch. An account's messages are
 		# handled in order, so the equip finds the hand empty.
+		_cleared_hand = _worn_by_slot()[blocking_hand]
+		_awaited_slot = slot
+		_awaited_item_id = item_id
+		_awaited_until_msec = Time.get_ticks_msec() + _AWAIT_EQUIP_MSEC
 		ItemRequests.unequip_item(blocking_hand)
 	ItemRequests.equip_item(player_item_id, slot)
+
+
+## The equip that made room for itself has gone on, so the hand it cleared stays off.
+func _settle_cleared_hand(worn: Dictionary[int, EquippedItem]) -> void:
+	if _cleared_hand != null and worn.has(_awaited_slot) and worn[_awaited_slot].ItemId == _awaited_item_id:
+		_cleared_hand = null
+
+
+## The hand to put back on because the server refused the equip it was taken off for, or null. Its unique id names
+## it in the bag: no hand gear stacks, so it never folds back into a pile.
+func _hand_to_put_back(error: OperationError) -> EquippedItem:
+	if _cleared_hand == null or not error.CodeName.begins_with("equip_"):
+		return null
+
+	var hand := _cleared_hand
+	_cleared_hand = null
+	return hand if Time.get_ticks_msec() <= _awaited_until_msec else null
+
+
+func _on_operation_error(error: OperationError) -> void:
+	var hand := _hand_to_put_back(error)
+	if hand != null and ConnectionManager.is_ready_to_send():
+		ItemRequests.equip_item(hand.UniqueId, hand.Slot)
 
 
 ## The worn hand that leaves no room for [param item] in [param slot], or -1. A two-handed weapon needs the left
