@@ -90,7 +90,10 @@ enum class LinkTopic(val wireId: Int, val stream: LinkStream) {
   CELL_MOVE_ORDER(32, LinkStream.CALLS),
 
   /** How busy the sending node is, for the node that balances the ground. */
-  NODE_LOAD(33, LinkStream.REPLICATION);
+  NODE_LOAD(33, LinkStream.REPLICATION),
+
+  /** How far the sending node heard the receiver's news, so the receiver need not keep them any longer. */
+  NODE_NEWS_HEARD(34, LinkStream.CALLS);
 
   companion object {
     private val byWireId = entries.associateBy { it.wireId }
