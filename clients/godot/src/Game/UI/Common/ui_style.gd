@@ -19,8 +19,8 @@ const TEXT := Color(0.925, 0.922, 0.902)
 const MUTED := Color(0.639, 0.62, 0.576)
 const BORDER := Color(0.231, 0.22, 0.2)
 const ACCENT := Color(0.365, 0.792, 0.647)
-## Gold, kept for the owner's and the leader's mark.
-const LEADER := Color(1.0, 0.82, 0.35)
+## Money, and the owner's and the leader's mark.
+const GOLD := Color(1.0, 0.82, 0.35)
 const ONLINE := Color(0.42, 0.77, 0.42)
 const OFFLINE := Color(0.42, 0.404, 0.373)
 ## Guild chat, and guild members on the map.

@@ -28,12 +28,12 @@ static func coin_icon(size: int = 10) -> Panel:
 	coin.custom_minimum_size = Vector2(size, size)
 	coin.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	coin.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	coin.add_theme_stylebox_override("panel", UiStyle.flat(UiStyle.ACCENT, size / 2, 0, Color(0.6, 0.45, 0.1), 1))
+	coin.add_theme_stylebox_override("panel", UiStyle.flat(UiStyle.GOLD, size / 2, 0, Color(0.6, 0.45, 0.1), 1))
 	return coin
 
 
 ## A right-aligned amount with the coin after it, for a price column.
-static func price(amount: int, width: int, color: Color = UiStyle.ACCENT) -> HBoxContainer:
+static func price(amount: int, width: int, color: Color = UiStyle.GOLD) -> HBoxContainer:
 	var box := UiStyle.hbox(3)
 	box.custom_minimum_size = Vector2(width, 0)
 	box.alignment = BoxContainer.ALIGNMENT_END

@@ -39,7 +39,7 @@ func _init() -> void:
 	_dot = UiStyle.dot(UiStyle.OFFLINE)
 	line.add_child(_dot)
 
-	_owner_badge = UiStyle.label("★", 12, UiStyle.LEADER)
+	_owner_badge = UiStyle.label("★", 12, UiStyle.GOLD)
 	_owner_badge.tooltip_text = tr("PARTY_OWNER")
 	_owner_badge.mouse_filter = Control.MOUSE_FILTER_PASS
 	line.add_child(_owner_badge)

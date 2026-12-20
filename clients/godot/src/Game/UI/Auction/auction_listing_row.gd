@@ -77,7 +77,7 @@ func _build() -> void:
 	var price: int = _listing.CurrentBid if _listing.CurrentBid > 0 else _listing.Price
 	var unit := int(ceil(float(price) / maxi(1, _listing.Amount)))
 	row.add_child(AuctionFormat.price(unit, COLUMNS["unit"], UiStyle.MUTED))
-	row.add_child(AuctionFormat.price(price, COLUMNS["price"], UiStyle.ONLINE if _listing.Leading else UiStyle.ACCENT))
+	row.add_child(AuctionFormat.price(price, COLUMNS["price"], UiStyle.ONLINE if _listing.Leading else UiStyle.GOLD))
 
 	var action := Button.new()
 	action.text = tr(_action_key)
