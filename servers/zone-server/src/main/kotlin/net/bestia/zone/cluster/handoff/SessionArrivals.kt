@@ -1,5 +1,6 @@
 package net.bestia.zone.cluster.handoff
 
+import net.bestia.zone.persistence.PersistAndRemove
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.session.ConnectionInfoService
 import net.bestia.zone.cluster.link.LinkPeer
@@ -57,6 +58,7 @@ class SessionArrivals(
       answer.complete(byteArrayOf(REFUSED))
       return
     }
+    hooks.claimed(world, session.activeEntityId)
 
     played.settle(world, session).whenComplete { _, failure ->
       this.world.post { settled(this, session, failure, answer) }
@@ -99,7 +101,7 @@ class SessionArrivals(
   /** Whether this node simulates the entity the player wants to drive, and it is the master's. */
   private fun holds(world: World, session: SessionImage): Boolean {
     val id = session.activeEntityId
-    if (!world.isAlive(id) || world.isGhost(id)) return false
+    if (!world.isAlive(id) || world.isGhost(id) || world.has(id, PersistAndRemove::class)) return false
     if (id == session.masterEntityId) return world.has(id, Master::class)
 
     return world.get(id, OwnedBestia::class)?.masterId == session.masterId

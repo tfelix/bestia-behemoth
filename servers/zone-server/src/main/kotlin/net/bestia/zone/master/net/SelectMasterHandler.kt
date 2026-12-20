@@ -1,5 +1,6 @@
 package net.bestia.zone.master.net
 
+import net.bestia.zone.master.MasterOnAnotherNode
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.protocol.EnvelopeProto.Envelope.MessageCase
 import net.bestia.zone.master.bestia.AwayReportSMSG
@@ -23,6 +24,7 @@ import net.bestia.zone.master.MasterEntitySpawner
 @Component
 class SelectMasterHandler(
   private val masterEntitySpawner: MasterEntitySpawner,
+  private val masterOnAnotherNode: MasterOnAnotherNode,
   private val connectionInfoService: ConnectionInfoService,
   private val world: WorldView,
   private val weatherPublisher: WeatherPublisher,
@@ -46,6 +48,7 @@ class SelectMasterHandler(
 
     // The row is read below; a logout or a grant for this master may still be on its way to it.
     asyncJobExecutor.awaitPending(msg.selectedMasterId)
+    if (masterOnAnotherNode.playThere(msg.playerId, msg.selectedMasterId)) return true
     val masterEntityId = masterEntitySpawner.spawnMaster(msg.playerId, msg.selectedMasterId) ?: return true
 
     LOG.debug { "Selecting master ${msg.selectedMasterId} with entity id: $masterEntityId for account: ${msg.playerId}" }

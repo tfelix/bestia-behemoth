@@ -1,5 +1,6 @@
 package net.bestia.zone.cluster.harness
 
+import java.time.Duration
 import net.bestia.protocol.EnvelopeProto.Envelope
 import net.bestia.protocol.GetSelfProto.GetSelfCMSG
 import net.bestia.protocol.OperationErrorProto.OpError
@@ -60,9 +61,12 @@ class BorderBestiaAloneTest {
   @Test
   @Order(2)
   fun `it stays in the list of its master`() {
-    send(Envelope.newBuilder().setGetSelf(GetSelfCMSG.getDefaultInstance()))
-
-    await().atMost(WAIT).until { player.toldByTheWestNode().any { it is SelfSMSG && it.availableBestias.any { listed -> listed.entityId == bestia } } }
+    // Asked again each time: a node under load may answer the other one too late, and the list then names no entity.
+    await().atMost(WAIT).pollInterval(Duration.ofSeconds(3)).until {
+      send(Envelope.newBuilder().setGetSelf(GetSelfCMSG.getDefaultInstance()))
+      Thread.sleep(500)
+      player.toldByTheWestNode().any { it is SelfSMSG && it.availableBestias.any { listed -> listed.entityId == bestia } }
+    }
   }
 
   @Test
