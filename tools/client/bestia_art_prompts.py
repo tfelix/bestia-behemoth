@@ -77,8 +77,8 @@ def compendium_prompt(bestia: dict) -> str:
         shown_effects(bestia),
         f"It is shown {bestia['setting']}, in a lively, natural pose.",
         "Loose pencil underdrawing, soft transparent watercolour washes with gentle blooms and visible paper grain. "
-        "The painted scene sits in the middle of a plain white page with soft, ragged edges, surrounded on every "
-        "side by a wide margin of bare white paper.",
+        "The painted scene has soft, ragged edges and sits in the middle of the image, surrounded on every side by "
+        "a wide margin of bare white paper that runs off all four image edges.",
         "Simple, clean creature design with clear shapes and friendly appeal, like 1990s monster-collecting game "
         "artwork, not realistic.",
         "No text, no labels, no border.",

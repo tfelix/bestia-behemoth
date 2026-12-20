@@ -160,7 +160,7 @@
   name: Bogsnail
   size: small
   look: >-
-    A slow snail with a glistening, dark-green body and two eye stalks. Its olive shell has a yellow-green spiral and
+    A slow snail with a glistening, dark-green body, two eye stalks and no legs: it glides on one flat, wide foot. Its olive shell has a yellow-green spiral and
     a few tiny mushrooms growing on it.
   setting: crawling across peat moss, a shiny slime trail behind it
 
@@ -315,7 +315,7 @@
   size: medium
   look: >-
     A pale-blue jellyfish with a round, partly see-through bell, two small dark eye dots and long thin threads
-    trailing below the bell.
+    trailing below the bell. It has no legs.
   effects: the soft glow inside its bell
   setting: drifting in the shallow surf after a storm
 
@@ -371,6 +371,7 @@
   size: medium
   look: >-
     A sandy-tan viper with a zigzag pattern of darker brown down its back and small horn-like scales over its eyes.
+    It has no legs.
   setting: moving sideways across a dune, leaving curved tracks
 
 - id: 44
@@ -408,7 +409,7 @@
   size: small
   look: >-
     A slug with a bright orange body under plates of dark crusted rock, orange cracks between the plates and two
-    short eye stalks.
+    short eye stalks. It has no legs and glides on one flat foot.
   effects: the lava glow and heat shimmer of its body
   setting: oozing across cooling black rock
 
@@ -505,8 +506,8 @@
   name: Vine Constrictor
   size: large
   look: >-
-    A giant snake the colour of jungle vines, with a leafy frill behind its head and a twisting vine pattern down its
-    green body.
+    A giant snake the colour of jungle vines, with a leafy frill behind its head and a twisting vine pattern down
+    its green body. It has no legs.
   setting: coiled around a branch in the jungle canopy
 
 - id: 61
@@ -618,7 +619,7 @@
   size: large
   look: >-
     A huge sand serpent with an armoured body of sand-coloured segments, a wide jaw and small eyes that are almost
-    hidden.
+    hidden. It has no legs.
   setting: bursting out of a dune
 
 - id: 76
@@ -719,7 +720,7 @@
   size: medium
   look: >-
     A long brown snake with a cream belly that rears up and spreads a wide purple hood. The hood carries a pattern
-    like an angry face in yellow and black.
+    like an angry face in yellow and black. It has no legs.
   setting: rearing out of the reeds in a swamp
 
 - id: 134
@@ -767,7 +768,8 @@
   name: Hydra
   size: large
   look: >-
-    A big swamp lizard with green scales, a heavy body and five heads on long necks, each with yellow eyes.
+    A big swamp lizard with green scales, a heavy body and five heads on long necks, each with yellow eyes. It
+    stands on four short, thick legs.
   setting: rising out of a swamp
 
 - id: 72
@@ -813,7 +815,7 @@
   size: medium
   look: >-
     Three jelly blobs stuck together into one lumpy body: a blue one, a sandy one and a green one, each with its own
-    pair of black bead eyes and a curled tip on top.
+    pair of black bead eyes and a curled tip on top. It has no limbs.
   setting: bouncing through a riverside meadow
 
 # --- Bosses --------------------------------------------------------------------------------------------------------
@@ -834,6 +836,7 @@
   size: huge
   look: >-
     A huge, quivering drop of pink jelly with a curled tip, a jelly crown on top, black bead eyes and a smug smile.
+    It has no limbs.
   setting: lounging in a meadow surrounded by small blobs
 
 - id: 80
@@ -1120,7 +1123,8 @@
   name: Silver Hart
   size: large
   look: >-
-    A white stag whose coat shines like the moon, with silver antlers and calm dark eyes.
+    A white stag with a silvery-white coat, silver antlers and calm dark eyes.
+  effects: the moonlike shine of its coat
   setting: standing in an old forest under a full moon
 
 - id: 119
