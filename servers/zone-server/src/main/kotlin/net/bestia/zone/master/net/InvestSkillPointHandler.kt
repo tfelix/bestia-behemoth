@@ -3,14 +3,11 @@ package net.bestia.zone.master.net
 import net.bestia.protocol.EnvelopeProto.Envelope.MessageCase
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.session.ConnectionInfoService
-import net.bestia.zone.message.OutMessageProcessor
 import net.bestia.zone.message.TickMessageHandler
 import net.bestia.zone.message.decoder
 import org.springframework.stereotype.Component
-import net.bestia.zone.master.skill.MasterSkillListBuilder
-import net.bestia.zone.master.skill.MasterSkillTreeService
-import net.bestia.zone.master.skill.SkillListSMSG
 import net.bestia.zone.master.skill.SkillPointInvestment
+import net.bestia.zone.master.skill.SkillPointSpending
 
 /**
  * Handles a client request to spend one or more skill points across one or more nodes of the
@@ -18,10 +15,8 @@ import net.bestia.zone.master.skill.SkillPointInvestment
  */
 @Component
 class InvestSkillPointHandler(
-  private val masterSkillTreeService: MasterSkillTreeService,
+  private val spending: SkillPointSpending,
   private val connectionInfoService: ConnectionInfoService,
-  private val masterSkillListBuilder: MasterSkillListBuilder,
-  private val outMessageProcessor: OutMessageProcessor
 ) : TickMessageHandler<InvestSkillPointCMSG> {
   override val wire = decoder(MessageCase.INVEST_SKILL_POINT) { accountId, envelope ->
     InvestSkillPointCMSG.fromBnet(accountId, envelope.investSkillPoint)
@@ -30,12 +25,7 @@ class InvestSkillPointHandler(
   override fun handle(world: World, msg: InvestSkillPointCMSG): Boolean {
     val masterEntityId = connectionInfoService.getSelectedMasterEntityId(msg.playerId)
     val investments = msg.investedPoints.map { SkillPointInvestment(it.attackId, it.amount) }
-    masterSkillTreeService.investSkillPoints(world, msg.playerId, masterEntityId, investments)
-
-    // The merged skill list isn't part of the ECS dirty-sync pipeline (see GetSkillsHandler), so nothing
-    // else pushes the client a refresh after this.
-    val entries = masterSkillListBuilder.entriesFor(world, masterEntityId)
-    outMessageProcessor.sendToPlayer(msg.playerId, SkillListSMSG(masterEntityId, entries))
+    spending.spend(world, msg.playerId, masterEntityId, investments)
 
     return true
   }
