@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://dw58wys6ugg2g" path="res://Game/UI/WidgetWindow/widget_window.gd" id="1_1n0w0"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_titlebar"]
-bg_color = Color(0.16, 0.16, 0.19, 1)
+bg_color = Color(0.153, 0.145, 0.129, 1)
 
 [node name="WidgetWindow" type="VBoxContainer"]
 script = ExtResource("1_1n0w0")

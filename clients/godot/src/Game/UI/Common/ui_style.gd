@@ -4,23 +4,24 @@ extends RefCounted
 ## The look the party and guild windows share, in code rather than in scenes: both build their rows at runtime,
 ## one per member, so a scene per row would only be a second copy of what these make.
 ##
-## The panel and title colours match [WidgetWindow]'s chrome, so the windows sit beside the older ones.
+## The colours are the tokens of [code]Theme/bestia_theme.tres[/code] (warm charcoal, teal accent): keep both in step.
 
-const PANEL_BG := Color(0.11, 0.11, 0.13)
-const ROW_BG := Color(0.15, 0.15, 0.18)
-const ROW_HOVER_BG := Color(0.18, 0.18, 0.22)
+const PANEL_BG := Color(0.11, 0.106, 0.098)
+const ROW_BG := Color(0.153, 0.145, 0.129)
+const ROW_HOVER_BG := Color(0.188, 0.176, 0.157)
 ## The player's own row, so it is found at a glance in a long list.
-const SELF_BORDER := Color(0.36, 0.72, 0.68)
-const BAR_BG := Color(0.06, 0.06, 0.07)
-const HP_FILL := Color(0.86, 0.30, 0.30)
-const MANA_FILL := Color(0.33, 0.56, 0.96)
-const EXP_FILL := Color(0.95, 0.78, 0.35)
-const TEXT := Color(0.92, 0.92, 0.94)
-const MUTED := Color(0.60, 0.60, 0.66)
-## The owner's and the leader's mark.
-const ACCENT := Color(1.0, 0.82, 0.35)
-const ONLINE := Color(0.45, 0.85, 0.45)
-const OFFLINE := Color(0.40, 0.40, 0.44)
+const SELF_BORDER := Color(0.365, 0.792, 0.647)
+const BAR_BG := Color(0.059, 0.055, 0.047)
+const HP_FILL := Color(0.85, 0.29, 0.29)
+const MANA_FILL := Color(0.31, 0.55, 0.94)
+const EXP_FILL := Color(0.91, 0.72, 0.29)
+const TEXT := Color(0.925, 0.922, 0.902)
+const MUTED := Color(0.639, 0.62, 0.576)
+const ACCENT := Color(0.365, 0.792, 0.647)
+## Gold, kept for the owner's and the leader's mark.
+const LEADER := Color(1.0, 0.82, 0.35)
+const ONLINE := Color(0.42, 0.77, 0.42)
+const OFFLINE := Color(0.42, 0.404, 0.373)
 ## Guild chat, and guild members on the map.
 const GUILD := Color(0.80, 0.66, 1.0)
 ## Orange, for an announcement to everyone online: in the chat and on its banner.
