@@ -2,11 +2,8 @@
 
 [ext_resource type="Script" uid="uid://olpunab8ao3a" path="res://Game/UI/Skills/skills.gd" id="1_unn6u"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bg"]
-bg_color = Color(0.11, 0.11, 0.13, 1)
-
 [node name="Skills" type="PanelContainer" unique_id=396406679]
 offset_right = 840.0
 offset_bottom = 560.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_bg")
+theme_type_variation = &"WindowBody"
 script = ExtResource("1_unn6u")

@@ -834,6 +834,84 @@ corner_radius_top_right = 3
 corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
 
+[sub_resource type="StyleBoxFlat" id="StyleBox_hud_panel"]
+bg_color = Color(0.059, 0.055, 0.047, 0.85)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_selection_ring"]
+bg_color = Color(1, 1, 1, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.365, 0.792, 0.647, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_title_bar"]
+bg_color = Color(0.153, 0.145, 0.129, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_wear_track"]
+bg_color = Color(0.059, 0.055, 0.047, 0.85)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_accent_card"]
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
+bg_color = Color(0.11, 0.106, 0.098, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.365, 0.792, 0.647, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_list_row"]
+content_margin_left = 5.0
+content_margin_top = 3.0
+content_margin_right = 5.0
+content_margin_bottom = 3.0
+bg_color = Color(0.153, 0.145, 0.129, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_list_row_hover"]
+content_margin_left = 5.0
+content_margin_top = 3.0
+content_margin_right = 5.0
+content_margin_bottom = 3.0
+bg_color = Color(0.188, 0.176, 0.157, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_tile"]
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
+bg_color = Color(0.153, 0.145, 0.129, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
 [resource]
 default_font = ExtResource("1_font")
 default_font_size = 14
@@ -860,8 +938,12 @@ AccentGlyphButton/styles/pressed = SubResource("StyleBox_accent_glyph_pressed")
 AccentValue/base_type = &"Label"
 AccentValue/colors/font_color = Color(0.365, 0.792, 0.647, 1)
 AccentValue/font_sizes/font_size = 18
+BigValue/base_type = &"Label"
+BigValue/font_sizes/font_size = 22
 BodyLabel/base_type = &"Label"
 BodyLabel/font_sizes/font_size = 13
+AccentCard/base_type = &"PanelContainer"
+AccentCard/styles/panel = SubResource("StyleBox_accent_card")
 BarLabel/base_type = &"Label"
 BarLabel/colors/font_outline_color = Color(0, 0, 0, 0.85)
 BarLabel/constants/outline_size = 6
@@ -960,6 +1042,8 @@ GlyphButton/base_type = &"Button"
 GlyphButton/colors/font_color = Color(0.639, 0.62, 0.576, 1)
 GlyphButton/colors/font_hover_color = Color(0.902, 0.38, 0.38, 1)
 GlyphButton/font_sizes/font_size = 13
+HudPanel/base_type = &"PanelContainer"
+HudPanel/styles/panel = SubResource("StyleBox_hud_panel")
 HScrollBar/styles/grabber = SubResource("StyleBox_scroll_grabber")
 HScrollBar/styles/grabber_highlight = SubResource("StyleBox_scroll_grabber_hover")
 HScrollBar/styles/grabber_pressed = SubResource("StyleBox_scroll_grabber_pressed")
@@ -985,6 +1069,15 @@ ItemTitle/constants/shadow_offset_x = 1
 ItemTitle/constants/shadow_offset_y = 2
 ItemTitle/font_sizes/normal_font_size = 20
 ItemTitle/fonts/normal_font = ExtResource("2_display")
+LinkIconButton/base_type = &"Button"
+LinkIconButton/colors/icon_disabled_color = Color(1, 1, 1, 0.3)
+LinkIconButton/colors/icon_hover_color = Color(1, 1, 1, 1)
+LinkIconButton/colors/icon_normal_color = Color(1, 1, 1, 0.7)
+LinkIconButton/colors/icon_pressed_color = Color(1, 1, 1, 1)
+ListRow/base_type = &"PanelContainer"
+ListRow/styles/panel = SubResource("StyleBox_list_row")
+ListRowHover/base_type = &"PanelContainer"
+ListRowHover/styles/panel = SubResource("StyleBox_list_row_hover")
 LineEdit/colors/caret_color = Color(0.365, 0.792, 0.647, 1)
 LineEdit/colors/font_color = Color(0.925, 0.922, 0.902, 1)
 LineEdit/colors/font_placeholder_color = Color(0.639, 0.62, 0.576, 0.7)
@@ -1063,6 +1156,8 @@ SmallMutedLabel/colors/font_color = Color(0.639, 0.62, 0.576, 1)
 SmallMutedLabel/font_sizes/font_size = 12
 SmallLabel/base_type = &"Label"
 SmallLabel/font_sizes/font_size = 12
+SelectionRing/base_type = &"Panel"
+SelectionRing/styles/panel = SubResource("StyleBox_selection_ring")
 SlotLabel/base_type = &"Label"
 SlotLabel/colors/font_color = Color(0.639, 0.62, 0.576, 1)
 SlotLabel/font_sizes/font_size = 10
@@ -1109,6 +1204,10 @@ TierBadge/styles/panel = SubResource("StyleBox_tier_badge")
 TierBadgeLabel/base_type = &"Label"
 TierBadgeLabel/colors/font_color = Color(0.624, 0.882, 0.796, 1)
 TierBadgeLabel/font_sizes/font_size = 12
+Tile/base_type = &"PanelContainer"
+Tile/styles/panel = SubResource("StyleBox_tile")
+TitleBar/base_type = &"PanelContainer"
+TitleBar/styles/panel = SubResource("StyleBox_title_bar")
 TooltipLabel/colors/font_color = Color(0.925, 0.922, 0.902, 1)
 TooltipPanel/styles/panel = SubResource("StyleBox_tooltip")
 VSlider/styles/grabber_area = SubResource("StyleBox_slider_fill")
@@ -1124,6 +1223,8 @@ WindowBody/styles/panel = SubResource("StyleBox_window_body")
 WarningLabel/base_type = &"Label"
 WarningLabel/colors/font_color = Color(0.95, 0.72, 0.3, 1)
 WarningLabel/font_sizes/font_size = 12
+WearBar/base_type = &"ProgressBar"
+WearBar/styles/background = SubResource("StyleBox_wear_track")
 Window/colors/title_color = Color(0.925, 0.922, 0.902, 1)
 Window/constants/title_height = 32
 Window/styles/embedded_border = SubResource("StyleBox_window_border")

@@ -1,10 +1,7 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://Game/UI/Weather/weather.gd" id="1_weather"]
 [ext_resource type="Script" path="res://Game/UI/Weather/compass_strip.gd" id="2_strip"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_weatherpanel"]
-bg_color = Color(0.075, 0.065, 0.055, 1)
 
 [node name="Weather" type="PanelContainer"]
 anchors_preset = 5
@@ -16,7 +13,7 @@ offset_right = 140.0
 offset_bottom = 78.0
 grow_horizontal = 2
 mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_weatherpanel")
+theme_type_variation = &"HudPanel"
 script = ExtResource("1_weather")
 
 [node name="Margin" type="MarginContainer" parent="."]
@@ -46,7 +43,7 @@ mouse_filter = 2
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
-theme_override_font_sizes/font_size = 22
+theme_type_variation = &"BigValue"
 text = "—"
 vertical_alignment = 1
 
@@ -58,14 +55,14 @@ theme_override_constants/separation = 0
 [node name="Sky" type="Label" parent="Margin/Rows/Bottom/Right"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_font_sizes/font_size = 12
+theme_type_variation = &"SmallLabel"
 text = "—"
 horizontal_alignment = 2
 
 [node name="Wind" type="Label" parent="Margin/Rows/Bottom/Right"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_font_sizes/font_size = 12
+theme_type_variation = &"SmallLabel"
 text = "—"
 horizontal_alignment = 2
 
@@ -73,5 +70,5 @@ horizontal_alignment = 2
 visible = false
 layout_mode = 2
 mouse_filter = 2
-theme_override_font_sizes/font_size = 11
+theme_type_variation = &"Caption"
 horizontal_alignment = 1

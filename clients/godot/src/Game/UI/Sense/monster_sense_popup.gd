@@ -15,7 +15,7 @@ var _body: Label
 
 func _ready() -> void:
 	visible = false
-	add_theme_stylebox_override("panel", UiStyle.flat(UiStyle.PANEL_BG, 6, 8, UiStyle.ACCENT, 1))
+	theme_type_variation = &"AccentCard"
 	var column := UiStyle.vbox(4)
 	add_child(column)
 	_title = UiStyle.label("", 14, UiStyle.ACCENT)

@@ -35,7 +35,7 @@ func _init() -> void:
 
 func _build_details() -> Control:
 	var card := PanelContainer.new()
-	card.add_theme_stylebox_override("panel", UiStyle.flat(UiStyle.ROW_BG, 6, 10))
+	card.theme_type_variation = &"Tile"
 	card.custom_minimum_size = Vector2(210, 0)
 	var rows := UiStyle.vbox(6)
 	card.add_child(rows)

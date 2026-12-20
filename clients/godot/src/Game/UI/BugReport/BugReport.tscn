@@ -87,7 +87,7 @@ theme_override_constants/separation = 12
 
 [node name="Title" type="Label" parent="Dialog/Center/Panel/Column"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_type_variation = &"PageTitle"
 text = "Report a bug"
 
 [node name="Hint" type="Label" parent="Dialog/Center/Panel/Column"]

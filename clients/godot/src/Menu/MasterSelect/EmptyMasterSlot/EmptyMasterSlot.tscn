@@ -1,19 +1,7 @@
-[gd_scene load_steps=4 format=3 uid="uid://dyc4c1l2p0iho"]
+[gd_scene load_steps=3 format=3 uid="uid://dyc4c1l2p0iho"]
 
 [ext_resource type="Script" uid="uid://be3tkfa7m2fkk" path="res://Menu/MasterSelect/EmptyMasterSlot/empty_master_slot.gd" id="1_ds7cu"]
 [ext_resource type="LabelSettings" uid="uid://k7yxyg5xi86r" path="res://Menu/Shared/muted_text_label_settings.tres" id="1_jvv08"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hl"]
-bg_color = Color(1, 1, 1, 0)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(1, 0.85, 0.4, 1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
 
 [node name="EmptyMasterSlot" type="Control" unique_id=1841555960]
 custom_minimum_size = Vector2(200, 350)
@@ -63,4 +51,4 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_hl")
+theme_type_variation = &"SelectionRing"

@@ -19,9 +19,9 @@ func _init(listing: StallListingEntry, item: ItemResource, action_text: String) 
 	_item = item
 	_action_text = action_text
 	mouse_filter = Control.MOUSE_FILTER_PASS
-	add_theme_stylebox_override("panel", UiStyle.flat(UiStyle.ROW_BG, 3, 5))
-	mouse_entered.connect(func() -> void: add_theme_stylebox_override("panel", UiStyle.flat(UiStyle.ROW_HOVER_BG, 3, 5)))
-	mouse_exited.connect(func() -> void: add_theme_stylebox_override("panel", UiStyle.flat(UiStyle.ROW_BG, 3, 5)))
+	theme_type_variation = &"ListRow"
+	mouse_entered.connect(func() -> void: theme_type_variation = &"ListRowHover")
+	mouse_exited.connect(func() -> void: theme_type_variation = &"ListRow")
 	# Any text: Godot asks for the custom tooltip below only when there is one.
 	tooltip_text = "item"
 	_build()
