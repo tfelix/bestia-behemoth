@@ -40,7 +40,7 @@ func _on_target_registered(target_id: StringName, control: Control) -> void:
 		&"equipment":
 			(control as Equipment).gear_changed.connect(_on_gear_changed)
 		&"buff_list":
-			control.child_entered_tree.connect(func(icon: Node) -> void: _on_buff_icon_added.call_deferred(icon))
+			control.icon_added.connect(func(icon: Node) -> void: _on_buff_icon_added.call_deferred(icon))
 
 
 func _process(_delta: float) -> void:
