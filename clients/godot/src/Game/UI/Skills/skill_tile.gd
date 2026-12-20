@@ -8,10 +8,14 @@ extends Button
 ## A gold frame means learned, a teal one that a point could go into it now, and a dark, dimmed tile that a
 ## requirement still keeps it closed. A level in green holds points queued but not yet applied, one in gold
 ## is maxed, and while the skill recovers its seconds left stand where the level would be.
+##
+## A plain tile, for a bestia's skills, has no levels to show: it drops the bar and the level and is wide
+## enough for a name on one line. Its cooldown still counts down in the corner.
 
 signal double_clicked
 
 const SIZE := Vector2(132, 64)
+const PLAIN_SIZE := Vector2(200, 52)
 
 ## Inside a tile: the icon on the left, the name beside it in up to two lines, and under the name its own row
 ## for the level strip and the level, kept clear of the name by [constant _FOOTER_GAP].
@@ -25,6 +29,7 @@ const _LEVEL_HEIGHT := 14.0
 const _BAR_HEIGHT := 4.0
 
 var skill_id := 0
+var plain := false
 
 var _icon := TextureRect.new()
 var _title := UiStyle.label("", 11)
@@ -34,11 +39,13 @@ var _level_text := ""
 var _level_color := UiStyle.MUTED
 
 
-func _init(id: int) -> void:
+func _init(id: int, is_plain := false) -> void:
 	skill_id = id
+	plain = is_plain
 	toggle_mode = true
 	focus_mode = Control.FOCUS_NONE
-	size = SIZE
+	size = size_of(plain)
+	_bar.visible = not plain
 
 	_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -57,18 +64,26 @@ func _init(id: int) -> void:
 ## Sized here, in the tree, rather than in [method _init]: outside it a label measures with the default 16 px
 ## font, and a size set then keeps that taller height, which pushed the level text below the bar.
 func _ready() -> void:
+	var tile := size_of(plain)
 	var text_x := _PAD + _ICON_SIZE + _PAD
-	var text_width := SIZE.x - text_x - _PAD
-	_icon.position = Vector2(_PAD, (SIZE.y - _ICON_SIZE) / 2)
+	var text_width := tile.x - text_x - _PAD
+	_icon.position = Vector2(_PAD, (tile.y - _ICON_SIZE) / 2)
 	_icon.size = Vector2(_ICON_SIZE, _ICON_SIZE)
 	_title.position = Vector2(text_x, _PAD - 2)
 	_title.size = Vector2(text_width, _NAME_HEIGHT)
+	if plain:
+		_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		_title.position.y = (tile.y - _NAME_HEIGHT) / 2
 
-	var footer_y := _title.position.y + _NAME_HEIGHT + _FOOTER_GAP
+	var footer_y := tile.y - _PAD - _LEVEL_HEIGHT if plain else _title.position.y + _NAME_HEIGHT + _FOOTER_GAP
 	_bar.position = Vector2(text_x, footer_y + (_LEVEL_HEIGHT - _BAR_HEIGHT) / 2)
 	_bar.size = Vector2(text_width - _LEVEL_WIDTH - 4, _BAR_HEIGHT)
-	_level.position = Vector2(SIZE.x - _PAD - _LEVEL_WIDTH, footer_y)
+	_level.position = Vector2(tile.x - _PAD - _LEVEL_WIDTH, footer_y)
 	_level.size = Vector2(_LEVEL_WIDTH, _LEVEL_HEIGHT)
+
+
+static func size_of(is_plain: bool) -> Vector2:
+	return PLAIN_SIZE if is_plain else SIZE
 
 
 ## A recovering skill shows its seconds left where its level would be.
@@ -90,7 +105,7 @@ func show_skill(level: int, max_level: int, pending: int, raisable: bool, locked
 
 	var shown := level + pending
 	UiStyle.set_bar(_bar, shown, max_level)
-	_level_text = "%d/%d" % [shown, max_level]
+	_level_text = "" if plain else "%d/%d" % [shown, max_level]
 	if pending > 0:
 		_level_color = UiStyle.ONLINE
 	elif shown >= max_level:
