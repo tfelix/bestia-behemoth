@@ -18,6 +18,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import net.bestia.zone.control.ActiveEntitySMSG
+import net.bestia.protocol.OperationErrorProto.OpError
+import net.bestia.zone.message.OperationErrorSMSG
 import net.bestia.zone.battle.ecs.exp.Exp
 import net.bestia.zone.battle.ecs.level.Level
 import net.bestia.zone.ecs.core.modify
@@ -59,6 +61,23 @@ class SelectEntityHandlerTest {
     assertFalse(world.has(master, ActivePlayer::class))
     assertEquals(setOf(ACCOUNT_ID), playerAoi.queryEntitiesInCube(BESTIA_AT, 2))
     verify { out.sendToPlayer(ACCOUNT_ID, ActiveEntitySMSG(bestia)) }
+  }
+
+  @Test
+  fun `selecting a bestia that lives on another node tells the player why it stays where it is`() {
+    assertFalse(sut.handle(world, SelectEntityCMSG(ACCOUNT_ID, NOT_IN_THIS_WORLD)))
+
+    assertEquals(master, sessions.getActiveEntityId(ACCOUNT_ID))
+    verify { out.sendToPlayer(ACCOUNT_ID, OperationErrorSMSG(OpError.SELECT_BESTIA_TOO_FAR)) }
+  }
+
+  @Test
+  fun `selecting an entity of this world that is not the player's is answered with nothing`() {
+    val strangers = world.createEntity { id -> add(id, Position.fromVec3(BESTIA_AT)) }
+
+    assertFalse(sut.handle(world, SelectEntityCMSG(ACCOUNT_ID, strangers)))
+
+    verify(exactly = 0) { out.sendToPlayer(ACCOUNT_ID, any<OperationErrorSMSG>()) }
   }
 
   @Test
@@ -110,6 +129,7 @@ class SelectEntityHandlerTest {
     const val ACCOUNT_ID = 3L
     const val MASTER_ID = 7L
     const val PLAYER_BESTIA_ID = 21L
+    const val NOT_IN_THIS_WORLD = 987_654L
     val MASTER_AT = Vec3L(0, 0, 0)
     val BESTIA_AT = Vec3L(500, 500, 0)
   }

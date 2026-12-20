@@ -2,6 +2,8 @@ package net.bestia.zone.control.net
 
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.protocol.EnvelopeProto.Envelope.MessageCase
+import net.bestia.protocol.OperationErrorProto.OpError
+import net.bestia.zone.message.OperationErrorSMSG
 import net.bestia.zone.ai.ecs.PlayerControlled
 import net.bestia.zone.aoi.ActivePlayerAOIService
 import net.bestia.zone.identity.ecs.ActivePlayer
@@ -49,7 +51,7 @@ class SelectEntityHandler(
     try {
       connectionInfoService.activateEntity(msg.playerId, msg.entityId)
     } catch (e: EntityNotOwnedSessionException) {
-      LOG.warn { "Can not select entity, no entity ${msg.entityId} found for player ${msg.playerId}" }
+      refuse(world, msg)
       return false
     }
 
@@ -64,6 +66,19 @@ class SelectEntityHandler(
     OwnerComponentResync.resync(world, msg.entityId)
 
     return true
+  }
+
+  /**
+   * The list of a player also names its bestias on other nodes, and the session knows only those of this node.
+   * So an entity that does not live here gets an answer the player can read; another player's entity gets none.
+   */
+  private fun refuse(world: World, msg: SelectEntityCMSG) {
+    if (world.isAlive(msg.entityId) && !world.isGhost(msg.entityId)) {
+      LOG.warn { "Can not select entity, no entity ${msg.entityId} found for player ${msg.playerId}" }
+      return
+    }
+
+    outMessageProcessor.sendToPlayer(msg.playerId, OperationErrorSMSG(OpError.SELECT_BESTIA_TOO_FAR))
   }
 
   /**

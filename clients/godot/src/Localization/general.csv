@@ -2101,6 +2101,7 @@ ERROR_CARD_MATCH_OUT_OF_RANGE,Stand closer to challenge this master.
 ERROR_CARD_MATCH_DECK_NOT_PLAYABLE,This deck cannot be played. Check it in the deck builder.
 ERROR_CARD_MATCH_DECLINED,%s declined the card match.
 ERROR_CARD_MATCH_EXPIRED,%s did not answer the challenge.
+ERROR_SELECT_BESTIA_TOO_FAR,"This bestia is too far away to take over. Go closer to it first."
 ERROR_OFFICE_MAX_LEVEL,This post office is at its highest level.
 ERROR_TOWN_LEVEL_TOO_LOW,This needs a bigger settlement. Grow it into a Town first.
 ERROR_PARCEL_CANNOT_PAY,You need %s gold to pay for this parcel on delivery.
