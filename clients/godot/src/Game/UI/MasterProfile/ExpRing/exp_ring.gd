@@ -5,8 +5,8 @@ const _TOP := -PI / 2.0
 const _POINTS_PER_CIRCLE := 64
 
 @export var ring_width := 3.5
-@export var track_color := Color(0.08, 0.08, 0.08, 0.75)
-@export var fill_color := Color(0.95, 0.96, 1.0, 0.92)
+@export var track_color := Color(0.059, 0.055, 0.047, 0.85)
+@export var fill_color := Color(0.91, 0.72, 0.29, 1)
 
 
 func _ready() -> void:

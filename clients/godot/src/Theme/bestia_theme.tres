@@ -553,6 +553,107 @@ corner_radius_top_right = 3
 corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
 
+[sub_resource type="StyleBoxFlat" id="StyleBox_icon_button_normal"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.153, 0.145, 0.129, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.231, 0.22, 0.2, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_icon_button_hover"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.188, 0.176, 0.157, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.333, 0.318, 0.29, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_icon_button_pressed"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.059, 0.055, 0.047, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.365, 0.792, 0.647, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_icon_button_disabled"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.153, 0.145, 0.129, 0.5)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.231, 0.22, 0.2, 0.5)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_bar_track"]
+bg_color = Color(0.059, 0.055, 0.047, 0.85)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_bar_hp"]
+bg_color = Color(0.851, 0.29, 0.29, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_bar_mana"]
+bg_color = Color(0.31, 0.549, 0.941, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_bar_stamina"]
+bg_color = Color(0.424, 0.769, 0.416, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_tag"]
+content_margin_left = 4.0
+content_margin_right = 4.0
+bg_color = Color(0.153, 0.145, 0.129, 0.95)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
 [resource]
 default_font = ExtResource("1_font")
 default_font_size = 14
@@ -560,6 +661,10 @@ AcceptDialog/constants/buttons_min_height = 30
 AcceptDialog/constants/buttons_min_width = 80
 AcceptDialog/constants/buttons_separation = 12
 AcceptDialog/styles/panel = SubResource("StyleBox_dialog_panel")
+BarLabel/base_type = &"Label"
+BarLabel/colors/font_outline_color = Color(0, 0, 0, 0.85)
+BarLabel/constants/outline_size = 6
+BarLabel/font_sizes/font_size = 11
 Button/colors/font_color = Color(0.925, 0.922, 0.902, 1)
 Button/colors/font_disabled_color = Color(0.42, 0.404, 0.373, 1)
 Button/colors/font_focus_color = Color(0.925, 0.922, 0.902, 1)
@@ -576,6 +681,9 @@ Button/styles/hover = SubResource("StyleBox_button_hover")
 Button/styles/hover_pressed = SubResource("StyleBox_button_pressed")
 Button/styles/normal = SubResource("StyleBox_button_normal")
 Button/styles/pressed = SubResource("StyleBox_button_pressed")
+Caption/base_type = &"Label"
+Caption/colors/font_color = Color(0.639, 0.62, 0.576, 1)
+Caption/font_sizes/font_size = 11
 CheckBox/colors/font_hover_pressed_color = Color(0.925, 0.922, 0.902, 1)
 CheckBox/colors/font_pressed_color = Color(0.925, 0.922, 0.902, 1)
 CheckBox/styles/disabled = SubResource("StyleBox_check_empty")
@@ -612,9 +720,19 @@ DangerAlert/base_type = &"PanelContainer"
 DangerAlert/styles/panel = SubResource("StyleBox_alert_danger")
 DangerAlertLabel/base_type = &"Label"
 DangerAlertLabel/colors/font_color = Color(0.957, 0.714, 0.714, 1)
+IconButton/base_type = &"Button"
+IconButton/constants/icon_max_width = 16
+IconButton/styles/disabled = SubResource("StyleBox_icon_button_disabled")
+IconButton/styles/hover = SubResource("StyleBox_icon_button_hover")
+IconButton/styles/hover_pressed = SubResource("StyleBox_icon_button_pressed")
+IconButton/styles/normal = SubResource("StyleBox_icon_button_normal")
+IconButton/styles/pressed = SubResource("StyleBox_icon_button_pressed")
 HSlider/styles/grabber_area = SubResource("StyleBox_slider_fill")
 HSlider/styles/grabber_area_highlight = SubResource("StyleBox_slider_fill_hover")
 HSlider/styles/slider = SubResource("StyleBox_slider_track")
+HpBar/base_type = &"ProgressBar"
+HpBar/styles/background = SubResource("StyleBox_bar_track")
+HpBar/styles/fill = SubResource("StyleBox_bar_hp")
 HScrollBar/styles/grabber = SubResource("StyleBox_scroll_grabber")
 HScrollBar/styles/grabber_highlight = SubResource("StyleBox_scroll_grabber_hover")
 HScrollBar/styles/grabber_pressed = SubResource("StyleBox_scroll_grabber_pressed")
@@ -637,6 +755,9 @@ LineEdit/colors/selection_color = Color(0.365, 0.792, 0.647, 0.35)
 LineEdit/styles/focus = SubResource("StyleBox_focus_ring")
 LineEdit/styles/normal = SubResource("StyleBox_field")
 LineEdit/styles/read_only = SubResource("StyleBox_field_read_only")
+ManaBar/base_type = &"ProgressBar"
+ManaBar/styles/background = SubResource("StyleBox_bar_track")
+ManaBar/styles/fill = SubResource("StyleBox_bar_mana")
 MenuAccentLabel/base_type = &"Label"
 MenuAccentLabel/colors/font_color = Color(0.365, 0.792, 0.647, 1)
 MenuCard/base_type = &"PanelContainer"
@@ -684,9 +805,16 @@ RichTextLabel/constants/table_h_separation = 14
 RichTextLabel/fonts/bold_font = SubResource("FontVariation_bold")
 RichTextLabel/fonts/bold_italics_font = SubResource("FontVariation_bold_italics")
 RichTextLabel/fonts/italics_font = SubResource("FontVariation_italics")
+StaminaBar/base_type = &"ProgressBar"
+StaminaBar/styles/background = SubResource("StyleBox_bar_track")
+StaminaBar/styles/fill = SubResource("StyleBox_bar_stamina")
 StatBar/base_type = &"ProgressBar"
 StatBar/styles/background = SubResource("StyleBox_stat_bar_background")
 StatBar/styles/fill = SubResource("StyleBox_stat_bar_fill")
+Tag/base_type = &"PanelContainer"
+Tag/styles/panel = SubResource("StyleBox_tag")
+TagLabel/base_type = &"Label"
+TagLabel/font_sizes/font_size = 11
 TabBar/colors/font_disabled_color = Color(0.42, 0.404, 0.373, 1)
 TabBar/colors/font_hovered_color = Color(0.925, 0.922, 0.902, 1)
 TabBar/colors/font_selected_color = Color(0.925, 0.922, 0.902, 1)

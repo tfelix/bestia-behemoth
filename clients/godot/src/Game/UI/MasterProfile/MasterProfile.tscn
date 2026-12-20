@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://bxvkt1edgyru7"]
 
 [ext_resource type="Script" uid="uid://dcv74etn3ylxs" path="res://Game/UI/MasterProfile/master_profile.gd" id="1_c5uss"]
-[ext_resource type="Script" uid="uid://fjwopidr1lhd" path="res://Game/UI/MasterProfile/ProfileBar/profile_bar.gd" id="2_c5uss"]
 [ext_resource type="PackedScene" path="res://Game/UI/MasterProfile/ProfilePortrait/ProfilePortrait.tscn" id="3_pp01"]
 [ext_resource type="Script" path="res://Game/UI/MasterProfile/ExpRing/exp_ring.gd" id="4_ring"]
 [ext_resource type="Texture2D" path="res://Theme/Icons/map-pin.svg" id="5_pin"]
@@ -20,30 +19,6 @@
 [ext_resource type="Texture2D" path="res://Theme/Icons/orders.svg" id="19_orders"]
 [ext_resource type="Texture2D" path="res://Theme/Icons/cards.svg" id="cards_icon"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_c5uss"]
-content_margin_left = 2.0
-content_margin_top = 2.0
-content_margin_right = 2.0
-content_margin_bottom = 2.0
-bg_color = Color(0.101960786, 0.7411765, 0.09411765, 0.4)
-corner_detail = 6
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_puc4o"]
-content_margin_left = 2.0
-content_margin_top = 2.0
-content_margin_right = 2.0
-content_margin_bottom = 2.0
-bg_color = Color(0.101960786, 0.7411765, 0.09411765, 0.4)
-corner_detail = 6
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_urjgt"]
-content_margin_left = 2.0
-content_margin_top = 2.0
-content_margin_right = 2.0
-content_margin_bottom = 2.0
-bg_color = Color(0.101960786, 0.7411765, 0.09411765, 0.4)
-corner_detail = 6
-
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mask"]
 bg_color = Color(1, 1, 1, 1)
 corner_radius_top_left = 29
@@ -51,27 +26,6 @@ corner_radius_top_right = 29
 corner_radius_bottom_right = 29
 corner_radius_bottom_left = 29
 corner_detail = 16
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tag"]
-content_margin_left = 4.0
-content_margin_right = 4.0
-bg_color = Color(0.165, 0.165, 0.165, 0.95)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
-
-[sub_resource type="LabelSettings" id="LabelSettings_inbar"]
-font_size = 11
-outline_size = 6
-outline_color = Color(0, 0, 0, 0.85)
-
-[sub_resource type="LabelSettings" id="LabelSettings_small"]
-font_size = 11
-font_color = Color(0.66, 0.66, 0.66, 1)
-
-[sub_resource type="LabelSettings" id="LabelSettings_tag"]
-font_size = 11
 
 [node name="MasterProfile" type="PanelContainer" unique_id=294850145]
 custom_minimum_size = Vector2(282, 0)
@@ -142,13 +96,13 @@ offset_right = 15.0
 offset_bottom = 73.0
 grow_horizontal = 2
 mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_tag")
+theme_type_variation = &"Tag"
 
 [node name="Level" type="Label" parent="Margin/Layout/Top/Portrait/LevelTag" unique_id=1859372384]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Lv. 1"
-label_settings = SubResource("LabelSettings_tag")
+theme_type_variation = &"TagLabel"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -166,7 +120,6 @@ theme_override_constants/separation = 3
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 14
 text = "Master Name"
 clip_text = true
 text_overrun_behavior = 3
@@ -177,10 +130,10 @@ layout_mode = 2
 tooltip_text = "Honor"
 mouse_filter = 1
 text = "Honor 0"
-label_settings = SubResource("LabelSettings_small")
+theme_type_variation = &"Caption"
 
 [node name="PositionIcon" type="TextureRect" parent="Margin/Layout/Top/Vitals/Header" unique_id=1092384756]
-self_modulate = Color(0.66, 0.66, 0.66, 1)
+self_modulate = Color(0.639, 0.62, 0.576, 1)
 custom_minimum_size = Vector2(14, 14)
 layout_mode = 2
 size_flags_vertical = 4
@@ -193,17 +146,15 @@ unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 1
 text = "A1 000 000"
-label_settings = SubResource("LabelSettings_small")
+theme_type_variation = &"Caption"
 
 [node name="HealthBar" type="ProgressBar" parent="Margin/Layout/Top/Vitals" unique_id=1891134381]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 14)
 layout_mode = 2
-theme_override_styles/fill = SubResource("StyleBoxFlat_c5uss")
+theme_type_variation = &"HpBar"
 value = 0.0
 show_percentage = false
-script = ExtResource("2_c5uss")
-color = Color(0.6963682, 0, 0.10344406, 0.7411765)
 
 [node name="HPRow" type="HBoxContainer" parent="Margin/Layout/Top/Vitals/HealthBar" unique_id=302516368]
 layout_mode = 1
@@ -219,7 +170,7 @@ mouse_filter = 2
 [node name="HPLabel" type="Label" parent="Margin/Layout/Top/Vitals/HealthBar/HPRow" unique_id=1715700812]
 layout_mode = 2
 text = "HP"
-label_settings = SubResource("LabelSettings_inbar")
+theme_type_variation = &"BarLabel"
 vertical_alignment = 1
 
 [node name="HPValue" type="Label" parent="Margin/Layout/Top/Vitals/HealthBar/HPRow" unique_id=1128937717]
@@ -227,7 +178,7 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "0 / 0"
-label_settings = SubResource("LabelSettings_inbar")
+theme_type_variation = &"BarLabel"
 horizontal_alignment = 2
 vertical_alignment = 1
 
@@ -235,11 +186,9 @@ vertical_alignment = 1
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 14)
 layout_mode = 2
-theme_override_styles/fill = SubResource("StyleBoxFlat_puc4o")
+theme_type_variation = &"ManaBar"
 value = 0.0
 show_percentage = false
-script = ExtResource("2_c5uss")
-color = Color(0.15658718, 0.4828896, 0.82301164, 0.6509804)
 
 [node name="MPRow" type="HBoxContainer" parent="Margin/Layout/Top/Vitals/ManaBar" unique_id=2047934082]
 layout_mode = 1
@@ -255,7 +204,7 @@ mouse_filter = 2
 [node name="ManaLabel" type="Label" parent="Margin/Layout/Top/Vitals/ManaBar/MPRow" unique_id=717480926]
 layout_mode = 2
 text = "MP"
-label_settings = SubResource("LabelSettings_inbar")
+theme_type_variation = &"BarLabel"
 vertical_alignment = 1
 
 [node name="ManaValue" type="Label" parent="Margin/Layout/Top/Vitals/ManaBar/MPRow" unique_id=2098229289]
@@ -263,7 +212,7 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "0 / 0"
-label_settings = SubResource("LabelSettings_inbar")
+theme_type_variation = &"BarLabel"
 horizontal_alignment = 2
 vertical_alignment = 1
 
@@ -271,11 +220,9 @@ vertical_alignment = 1
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 14)
 layout_mode = 2
-theme_override_styles/fill = SubResource("StyleBoxFlat_urjgt")
+theme_type_variation = &"StaminaBar"
 value = 0.0
 show_percentage = false
-script = ExtResource("2_c5uss")
-color = Color(0.9254902, 0.92941177, 0.93333334, 0.8235294)
 
 [node name="STRow" type="HBoxContainer" parent="Margin/Layout/Top/Vitals/StaminaBar" unique_id=78481295]
 layout_mode = 1
@@ -291,7 +238,7 @@ mouse_filter = 2
 [node name="StaminaLabel" type="Label" parent="Margin/Layout/Top/Vitals/StaminaBar/STRow" unique_id=1694934697]
 layout_mode = 2
 text = "ST"
-label_settings = SubResource("LabelSettings_inbar")
+theme_type_variation = &"BarLabel"
 vertical_alignment = 1
 
 [node name="StaminaValue" type="Label" parent="Margin/Layout/Top/Vitals/StaminaBar/STRow" unique_id=58232129]
@@ -299,7 +246,7 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "0 / 0"
-label_settings = SubResource("LabelSettings_inbar")
+theme_type_variation = &"BarLabel"
 horizontal_alignment = 2
 vertical_alignment = 1
 
@@ -316,7 +263,7 @@ theme_override_constants/separation = 3
 custom_minimum_size = Vector2(24, 24)
 layout_mode = 2
 tooltip_text = "Status"
-theme_override_constants/icon_max_width = 16
+theme_type_variation = &"IconButton"
 icon = ExtResource("6_stat")
 icon_alignment = 1
 
@@ -324,7 +271,7 @@ icon_alignment = 1
 custom_minimum_size = Vector2(24, 24)
 layout_mode = 2
 tooltip_text = "Items"
-theme_override_constants/icon_max_width = 16
+theme_type_variation = &"IconButton"
 icon = ExtResource("7_item")
 icon_alignment = 1
 
@@ -332,7 +279,7 @@ icon_alignment = 1
 custom_minimum_size = Vector2(24, 24)
 layout_mode = 2
 tooltip_text = "Equip"
-theme_override_constants/icon_max_width = 16
+theme_type_variation = &"IconButton"
 icon = ExtResource("8_equi")
 icon_alignment = 1
 
@@ -340,7 +287,7 @@ icon_alignment = 1
 custom_minimum_size = Vector2(24, 24)
 layout_mode = 2
 tooltip_text = "Skills"
-theme_override_constants/icon_max_width = 16
+theme_type_variation = &"IconButton"
 icon = ExtResource("9_skil")
 icon_alignment = 1
 
@@ -348,7 +295,7 @@ icon_alignment = 1
 custom_minimum_size = Vector2(24, 24)
 layout_mode = 2
 tooltip_text = "Party"
-theme_override_constants/icon_max_width = 16
+theme_type_variation = &"IconButton"
 icon = ExtResource("11_frie")
 icon_alignment = 1
 
@@ -357,7 +304,7 @@ custom_minimum_size = Vector2(24, 24)
 layout_mode = 2
 tooltip_text = "Guild"
 disabled = true
-theme_override_constants/icon_max_width = 16
+theme_type_variation = &"IconButton"
 icon = ExtResource("14_flag")
 icon_alignment = 1
 
@@ -365,7 +312,7 @@ icon_alignment = 1
 custom_minimum_size = Vector2(24, 24)
 layout_mode = 2
 tooltip_text = "Order"
-theme_override_constants/icon_max_width = 16
+theme_type_variation = &"IconButton"
 icon = ExtResource("19_orders")
 icon_alignment = 1
 
@@ -373,7 +320,7 @@ icon_alignment = 1
 custom_minimum_size = Vector2(24, 24)
 layout_mode = 2
 tooltip_text = "Bestia Compendium"
-theme_override_constants/icon_max_width = 16
+theme_type_variation = &"IconButton"
 icon = ExtResource("15_book")
 icon_alignment = 1
 
@@ -381,7 +328,7 @@ icon_alignment = 1
 custom_minimum_size = Vector2(24, 24)
 layout_mode = 2
 tooltip_text = "Card Decks"
-theme_override_constants/icon_max_width = 16
+theme_type_variation = &"IconButton"
 icon = ExtResource("cards_icon")
 icon_alignment = 1
 
@@ -389,7 +336,7 @@ icon_alignment = 1
 custom_minimum_size = Vector2(24, 24)
 layout_mode = 2
 tooltip_text = "Quest Log"
-theme_override_constants/icon_max_width = 16
+theme_type_variation = &"IconButton"
 icon = ExtResource("18_check")
 icon_alignment = 1
 
@@ -397,7 +344,7 @@ icon_alignment = 1
 custom_minimum_size = Vector2(24, 24)
 layout_mode = 2
 tooltip_text = "Emotes"
-theme_override_constants/icon_max_width = 16
+theme_type_variation = &"IconButton"
 icon = ExtResource("16_mood")
 icon_alignment = 1
 
@@ -405,7 +352,7 @@ icon_alignment = 1
 custom_minimum_size = Vector2(24, 24)
 layout_mode = 2
 tooltip_text = "Letters"
-theme_override_constants/icon_max_width = 16
+theme_type_variation = &"IconButton"
 icon = ExtResource("17_mail")
 icon_alignment = 1
 
@@ -419,7 +366,7 @@ layout_mode = 2
 theme_override_constants/separation = 2
 
 [node name="WeightIcon" type="TextureRect" parent="Margin/Layout/Bottom/Carry" unique_id=1205763380]
-self_modulate = Color(0.66, 0.66, 0.66, 1)
+self_modulate = Color(0.639, 0.62, 0.576, 1)
 custom_minimum_size = Vector2(14, 14)
 layout_mode = 2
 size_flags_vertical = 4
@@ -433,14 +380,14 @@ layout_mode = 2
 tooltip_text = "Weight (kg)"
 mouse_filter = 1
 text = "0.0/0.0"
-label_settings = SubResource("LabelSettings_small")
+theme_type_variation = &"Caption"
 
 [node name="Gold" type="HBoxContainer" parent="Margin/Layout/Bottom" unique_id=1951047388]
 layout_mode = 2
 theme_override_constants/separation = 2
 
 [node name="GoldIcon" type="TextureRect" parent="Margin/Layout/Bottom/Gold" unique_id=812736455]
-self_modulate = Color(0.66, 0.66, 0.66, 1)
+self_modulate = Color(0.639, 0.62, 0.576, 1)
 custom_minimum_size = Vector2(14, 14)
 layout_mode = 2
 size_flags_vertical = 4
@@ -454,7 +401,7 @@ layout_mode = 2
 tooltip_text = "Gold"
 mouse_filter = 1
 text = "0"
-label_settings = SubResource("LabelSettings_small")
+theme_type_variation = &"Caption"
 
 [connection signal="pressed" from="Margin/Layout/Bottom/Menu/Items" to="." method="_on_inventory_pressed"]
 [connection signal="pressed" from="Margin/Layout/Bottom/Menu/Equip" to="." method="_on_equipment_pressed"]
