@@ -94,16 +94,12 @@ var armor_refusal: String = ""
 
 var _is_dragging_self: bool = false
 
-## The panel style as authored, which [method set_selected] puts back.
-var _unselected_style: StyleBox
-
 @onready var _count: Label = %Count
 @onready var _icon: TextureRect = %Icon
 @onready var _wear: WearBar = %Wear
 
 
 func _ready() -> void:
-	_unselected_style = get_theme_stylebox("panel")
 	_count.text = str(maxi(amount, grouped_copies))
 	_icon.texture = item.get_icon()
 	_wear.show_wear(durability, max_durability)
@@ -147,14 +143,7 @@ func _add_extra_detail(bbcode: String) -> void:
 
 ## Outlines the row whose item the inventory's detail column shows.
 func set_selected(selected: bool) -> void:
-	if not selected:
-		add_theme_stylebox_override("panel", _unselected_style)
-		return
-
-	var style: StyleBoxFlat = _unselected_style.duplicate()
-	style.set_border_width_all(2)
-	style.border_color = UiStyle.ACCENT
-	add_theme_stylebox_override("panel", style)
+	theme_type_variation = &"ItemSlotSelected" if selected else &"ItemSlot"
 
 
 ## The row learned more after it was drawn; the detail column may be showing the old state.
@@ -187,7 +176,7 @@ func _show_trade_price() -> void:
 		return
 
 	var badge := PanelContainer.new()
-	badge.add_theme_stylebox_override("panel", UiStyle.flat(Color(0, 0, 0, 0.7), 3, 2))
+	badge.theme_type_variation = &"CountBadge"
 	badge.position = Vector2(2, 2)
 	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	badge.add_child(AuctionFormat.price(trade_price, 0))

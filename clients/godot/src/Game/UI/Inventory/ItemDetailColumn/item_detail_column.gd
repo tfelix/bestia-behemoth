@@ -16,7 +16,6 @@ signal closed()
 const _UPGRADE := Color(0.55, 0.88, 0.5)
 const _BONUS := Color(0.55, 0.88, 0.5)
 const _PARCHMENT := Color(0.88, 0.82, 0.7)
-const _RULE := Color(0.6, 0.6, 0.66, 0.25)
 const _WEAR_GOOD := Color(0.45, 0.78, 0.42)
 const _WEAR_WORN := Color(0.95, 0.72, 0.3)
 const _LIGHT := Color(1.0, 0.7, 0.35)
@@ -268,7 +267,7 @@ func _add_description(item: ItemResource) -> void:
 		return
 
 	var rule := ColorRect.new()
-	rule.color = _RULE
+	rule.color = UiStyle.BORDER
 	rule.custom_minimum_size = Vector2(0, 1)
 	_content.add_child(rule)
 

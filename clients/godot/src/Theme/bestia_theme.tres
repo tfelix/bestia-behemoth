@@ -1,6 +1,7 @@
 [gd_resource type="Theme" format=3 uid="uid://budyjmlie4tav"]
 
 [ext_resource type="FontFile" uid="uid://dtneb0bpbecp0" path="res://Theme/OpenSans-SemiBold.woff2" id="1_font"]
+[ext_resource type="FontFile" uid="uid://cinn3mxcv22um" path="res://Theme/LilitaOne-Regular.ttf" id="2_display"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBox_primary_focus"]
 
@@ -654,6 +655,52 @@ corner_radius_top_right = 3
 corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
 
+[sub_resource type="StyleBoxFlat" id="StyleBox_window_body"]
+bg_color = Color(0.11, 0.106, 0.098, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_item_slot"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.153, 0.145, 0.129, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.231, 0.22, 0.2, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_item_slot_selected"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.188, 0.176, 0.157, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.365, 0.792, 0.647, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_count_badge"]
+content_margin_left = 4.0
+content_margin_top = 0.0
+content_margin_right = 4.0
+content_margin_bottom = 0.0
+bg_color = Color(0.059, 0.055, 0.047, 0.82)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
 [resource]
 default_font = ExtResource("1_font")
 default_font_size = 14
@@ -716,6 +763,8 @@ DangerButton/colors/font_focus_color = Color(0.937, 0.541, 0.541, 1)
 DangerButton/colors/font_hover_color = Color(1, 0.67, 0.67, 1)
 DangerButton/colors/font_hover_pressed_color = Color(1, 0.67, 0.67, 1)
 DangerButton/colors/font_pressed_color = Color(1, 0.67, 0.67, 1)
+CountBadge/base_type = &"PanelContainer"
+CountBadge/styles/panel = SubResource("StyleBox_count_badge")
 DangerAlert/base_type = &"PanelContainer"
 DangerAlert/styles/panel = SubResource("StyleBox_alert_danger")
 DangerAlertLabel/base_type = &"Label"
@@ -747,6 +796,17 @@ InfoAlert/styles/panel = SubResource("StyleBox_alert_info")
 InfoAlertLabel/base_type = &"Label"
 InfoAlertLabel/colors/font_color = Color(0.725, 0.867, 0.949, 1)
 Label/colors/font_color = Color(0.925, 0.922, 0.902, 1)
+ItemSlot/base_type = &"Panel"
+ItemSlot/styles/panel = SubResource("StyleBox_item_slot")
+ItemSlotSelected/base_type = &"Panel"
+ItemSlotSelected/styles/panel = SubResource("StyleBox_item_slot_selected")
+ItemTitle/base_type = &"RichTextLabel"
+ItemTitle/colors/default_color = Color(0.925, 0.922, 0.902, 1)
+ItemTitle/colors/font_shadow_color = Color(0, 0, 0, 0.6)
+ItemTitle/constants/shadow_offset_x = 1
+ItemTitle/constants/shadow_offset_y = 2
+ItemTitle/font_sizes/normal_font_size = 20
+ItemTitle/fonts/normal_font = ExtResource("2_display")
 LineEdit/colors/caret_color = Color(0.365, 0.792, 0.647, 1)
 LineEdit/colors/font_color = Color(0.925, 0.922, 0.902, 1)
 LineEdit/colors/font_placeholder_color = Color(0.639, 0.62, 0.576, 0.7)
@@ -805,6 +865,9 @@ RichTextLabel/constants/table_h_separation = 14
 RichTextLabel/fonts/bold_font = SubResource("FontVariation_bold")
 RichTextLabel/fonts/bold_italics_font = SubResource("FontVariation_bold_italics")
 RichTextLabel/fonts/italics_font = SubResource("FontVariation_italics")
+SlotLabel/base_type = &"Label"
+SlotLabel/colors/font_color = Color(0.639, 0.62, 0.576, 1)
+SlotLabel/font_sizes/font_size = 10
 StaminaBar/base_type = &"ProgressBar"
 StaminaBar/styles/background = SubResource("StyleBox_bar_track")
 StaminaBar/styles/fill = SubResource("StyleBox_bar_stamina")
@@ -858,6 +921,8 @@ VScrollBar/styles/grabber_highlight = SubResource("StyleBox_scroll_grabber_hover
 VScrollBar/styles/grabber_pressed = SubResource("StyleBox_scroll_grabber_pressed")
 VScrollBar/styles/scroll = SubResource("StyleBox_scroll_track")
 VSeparator/styles/separator = SubResource("StyleBox_separator_vertical")
+WindowBody/base_type = &"PanelContainer"
+WindowBody/styles/panel = SubResource("StyleBox_window_body")
 Window/colors/title_color = Color(0.925, 0.922, 0.902, 1)
 Window/constants/title_height = 32
 Window/styles/embedded_border = SubResource("StyleBox_window_border")

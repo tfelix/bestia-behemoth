@@ -4,13 +4,10 @@
 [ext_resource type="Script" path="res://Game/UI/Inventory/Exchange/exchange_column.gd" id="2_exchg"]
 [ext_resource type="PackedScene" path="res://Game/UI/Inventory/ItemDetailColumn/ItemDetailColumn.tscn" id="3_detail"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bg"]
-bg_color = Color(0.11, 0.11, 0.13, 1)
-
 [node name="Inventory" type="PanelContainer"]
 offset_right = 759.0
 offset_bottom = 407.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_bg")
+theme_type_variation = &"WindowBody"
 script = ExtResource("1_vui42")
 
 [node name="MarginContainer" type="MarginContainer" parent="."]

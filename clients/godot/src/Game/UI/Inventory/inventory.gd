@@ -46,7 +46,6 @@ const _REACH_POLL_SECONDS := 0.25
 const _FOUND_NOTES_SHOWN := 5
 
 const _EXCHANGE_ICON := preload("res://Theme/Icons/arrows-exchange.svg")
-const _PARTNER_ICON_WIDTH := 16
 ## What the exchange column calls an open storage, by the proto's StorageKind.
 const _STORAGE_NAMES: Array[String] = ["CHEST", "GUILD_STORAGE"]
 
@@ -700,7 +699,7 @@ func _rebuild_partner_strip() -> void:
 		var button := Button.new()
 		button.icon = _EXCHANGE_ICON
 		button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		button.add_theme_constant_override("icon_max_width", _PARTNER_ICON_WIDTH)
+		button.theme_type_variation = &"IconButton"
 		OwnedSlots.tint_icon(button, OwnedSlots.color_of(slot))
 		button.toggle_mode = true
 		button.button_pressed = entity_id == _partner_id
