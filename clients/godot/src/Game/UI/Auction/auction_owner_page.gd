@@ -71,7 +71,7 @@ func _build() -> void:
 
 	var till_row := UiStyle.hbox(6)
 	add_child(till_row)
-	_till = UiStyle.label("", 13, UiStyle.ACCENT)
+	_till = UiStyle.label("", 13, UiStyle.GOLD)
 	till_row.add_child(_till)
 	_collect = Button.new()
 	_collect.text = tr("AUCTION_OWNER_COLLECT")

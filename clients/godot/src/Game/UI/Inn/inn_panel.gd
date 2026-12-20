@@ -97,7 +97,7 @@ func _row(tending: InnTending) -> Control:
 	row.add_child(bestia)
 	if tending.Fallen:
 		row.add_child(UiStyle.label(tr("INN_FALLEN"), 13, UiStyle.DANGER))
-	row.add_child(UiStyle.label(tr("INN_PRICE") % UiStyle.group_digits(tending.Price), 13, UiStyle.ACCENT))
+	row.add_child(UiStyle.label(tr("INN_PRICE") % UiStyle.group_digits(tending.Price), 13, UiStyle.GOLD))
 
 	return row
 

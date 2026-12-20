@@ -254,7 +254,7 @@ func _build() -> void:
 	_gold_row = UiStyle.hbox(6)
 	body.add_child(_gold_row)
 	_gold_row.add_child(UiStyle.label(tr("STALL_YOUR_GOLD"), 12, UiStyle.MUTED))
-	_gold = UiStyle.label("0", 12, UiStyle.ACCENT)
+	_gold = UiStyle.label("0", 12, UiStyle.GOLD)
 	_gold_row.add_child(_gold)
 	_gold_row.add_child(AuctionFormat.coin_icon())
 

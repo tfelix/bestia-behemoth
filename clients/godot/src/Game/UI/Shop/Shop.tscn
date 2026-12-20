@@ -1,15 +1,12 @@
-[gd_scene load_steps=3 format=3 uid="uid://bshopwin00001"]
+[gd_scene load_steps=2 format=3 uid="uid://bshopwin00001"]
 
 [ext_resource type="Script" path="res://Game/UI/Shop/shop.gd" id="1_shop"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bg"]
-bg_color = Color(0.11, 0.11, 0.13, 1)
 
 [node name="Shop" type="PanelContainer"]
 custom_minimum_size = Vector2(480, 0)
 offset_right = 480.0
 offset_bottom = 460.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_bg")
+theme_type_variation = &"WindowBody"
 script = ExtResource("1_shop")
 
 [node name="Margin" type="MarginContainer" parent="."]
@@ -35,8 +32,7 @@ size_flags_horizontal = 3
 [node name="Hours" type="Label" parent="Margin/Body/Header"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.6, 0.6, 0.66, 1)
-theme_override_font_sizes/font_size = 12
+theme_type_variation = &"Caption"
 
 [node name="Chat" type="Button" parent="Margin/Body/Header"]
 unique_name_in_owner = true
@@ -45,8 +41,7 @@ text = "SHOP_CHAT"
 
 [node name="WaresLabel" type="Label" parent="Margin/Body"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.6, 0.6, 0.66, 1)
-theme_override_font_sizes/font_size = 12
+theme_type_variation = &"Caption"
 text = "SHOP_WARES"
 
 [node name="WaresScroll" type="ScrollContainer" parent="Margin/Body"]
@@ -66,13 +61,12 @@ theme_override_constants/separation = 2
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
-theme_override_font_sizes/font_size = 12
+theme_type_variation = &"SmallLabel"
 text = "SHOP_NOTHING_SPARE"
 
 [node name="SellingLabel" type="Label" parent="Margin/Body"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.6, 0.6, 0.66, 1)
-theme_override_font_sizes/font_size = 12
+theme_type_variation = &"Caption"
 text = "SHOP_YOU_SELL"
 
 [node name="SellingScroll" type="ScrollContainer" parent="Margin/Body"]
@@ -90,8 +84,7 @@ theme_override_constants/separation = 2
 [node name="SellHint" type="Label" parent="Margin/Body/SellingScroll/Selling"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.6, 0.6, 0.66, 1)
-theme_override_font_sizes/font_size = 12
+theme_type_variation = &"Caption"
 text = "SHOP_SELL_HINT"
 
 [node name="Separator" type="HSeparator" parent="Margin/Body"]
@@ -104,12 +97,12 @@ theme_override_constants/separation = 12
 [node name="BuyTotal" type="Label" parent="Margin/Body/Totals"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.6, 0.6, 0.66, 1)
+theme_type_variation = &"MutedLabel"
 
 [node name="SellTotal" type="Label" parent="Margin/Body/Totals"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.6, 0.6, 0.66, 1)
+theme_type_variation = &"MutedLabel"
 
 [node name="Gap" type="Control" parent="Margin/Body/Totals"]
 layout_mode = 2
@@ -118,7 +111,7 @@ size_flags_horizontal = 3
 [node name="BalanceLabel" type="Label" parent="Margin/Body/Totals"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.6, 0.6, 0.66, 1)
+theme_type_variation = &"MutedLabel"
 
 [node name="Balance" type="HBoxContainer" parent="Margin/Body/Totals"]
 unique_name_in_owner = true
@@ -131,12 +124,12 @@ theme_override_constants/separation = 12
 [node name="Gold" type="Label" parent="Margin/Body/Status"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 12
+theme_type_variation = &"SmallLabel"
 
 [node name="Load" type="Label" parent="Margin/Body/Status"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 12
+theme_type_variation = &"SmallLabel"
 
 [node name="Gap" type="Control" parent="Margin/Body/Status"]
 layout_mode = 2
@@ -156,6 +149,5 @@ text = "SHOP_CONFIRM"
 [node name="Reason" type="Label" parent="Margin/Body"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.9, 0.38, 0.38, 1)
-theme_override_font_sizes/font_size = 12
+theme_type_variation = &"DangerLabel"
 horizontal_alignment = 2

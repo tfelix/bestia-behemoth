@@ -205,7 +205,7 @@ func _build() -> void:
 	var footer := UiStyle.hbox(6)
 	add_child(footer)
 	footer.add_child(UiStyle.label(tr("AUCTION_YOUR_GOLD"), 12, UiStyle.MUTED))
-	_gold = UiStyle.label("0", 12, UiStyle.ACCENT)
+	_gold = UiStyle.label("0", 12, UiStyle.GOLD)
 	footer.add_child(_gold)
 	footer.add_child(AuctionFormat.coin_icon())
 	footer.add_child(UiStyle.spacer())
