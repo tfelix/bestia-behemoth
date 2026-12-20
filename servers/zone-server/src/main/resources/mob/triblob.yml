@@ -1,0 +1,61 @@
+# Generated from bestia-docs data/bestias.yaml by tools/bestia_export.py. Change it there.
+id: 136
+identifier: triblob
+level-min: 18
+level-max: 22
+name: "Triblob"
+description: >-
+  Three blobs that rolled into each other and never came apart: a blue, a sandy and a green one. It is rare and
+  much tougher than a single blob, so do not poke it alone.
+kind: FORMLESS
+gore: SLIME
+gore-colour: "#7fa3b0"
+element: NORMAL
+size: MEDIUM
+essence: { group: ARMOR, effect: HARDY }
+default-attack: MELEE
+aspd: 80
+move-speed: 2.8
+ai: passive_wanderer
+jobs: [GUARD, GATHER, FOLLOW, REST]
+attack-power: 1
+weight: 60
+health: 1759
+mana: 72
+experience: 799
+attributes: { strength: 6, intelligence: 8, vitality: 48, dexterity: 4, willpower: 19, agility: 6 }
+learnset:
+  - { skill: tackle, level: 1 }
+  - { skill: drip_jelly, level: 6 }
+  - { skill: growl, level: 11, active: true }
+  - { skill: lick_wounds, level: 16, active: true }
+  - { skill: headbutt, level: 21 }
+  - { skill: crushing_blow, level: 26 }
+  - { skill: enrage, level: 31 }
+  - { skill: hamstring, level: 36 }
+  - { skill: regenerate, level: 41 }
+  - { skill: body_slam, level: 46 }
+  - { skill: cyclone, level: 51 }
+  - { skill: war_cry, level: 56 }
+  - { skill: savage_maul, level: 61 }
+  - { skill: terrifying_roar, level: 66 }
+  - { skill: renewal, level: 70 }
+  - { skill: berserk, level: 76 }
+  - { skill: mana_storm, level: 82 }
+  - { skill: skull_breaker, level: 88 }
+  - { skill: divine_heal, level: 94 }
+  - { skill: hurricane, level: 100 }
+habitat: [GRASSLAND, RIPARIAN, TEMPERATE_FOREST]
+temperature-min: -5
+temperature-max: 40
+comfort-min: -4
+comfort-max: 26
+spawn-weight: 30
+equip-slots: [GARMENT]
+armor-types: [CLOTH, LIGHT]
+loot:
+  - { item: jelly, chance: 10000 }
+  - { item: apple, chance: 5000 }
+  - { item: mana_dust, chance: 2000 }
+  - { item: rough_sapphire, chance: 500 }
+  - { item: triblob_card, chance: 1 }

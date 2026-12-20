@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="BestiaResource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://Game/Bestia/bestia_resource.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+bestia_id = 134
+name_key = "BESTIA_BOG_COBRA"
+description_key = "BESTIA_BOG_COBRA_DESC"
+kind = "REPTILE"
+equip_slots = 389
+armor_types = 6
+non_combatant = false
+habitat = "SWAMP,BOG"
+jobs = "GUARD,FOLLOW,REST"
+in_compendium = true
+temperament = "HOSTILE"
+activity_cycle = "CATHEMERAL"
+level_min = 26
+level_max = 30
+loot_item_ids = PackedInt32Array(101, 99, 93, 1231)
+loot_chances = PackedInt32Array(2500, 2000, 800, 1)
+size = "MEDIUM"
+weight_kg = 60
+essence_group = "WEAPON"
+essence_effect = "BANE"
+essence_target = "REPTILE"
+essence_drawback = ""
+has_comfort_window = true
+comfort_min = 4
+comfort_max = 34
+weather_likes = "RAIN,FOG"
+weather_dislikes = ""
+placeholder_shape = 3
+placeholder_colour = Color(0.4196, 0.3098, 0.2275, 1)
+placeholder_scale = 1.4
+placeholder_glow = 0
+gore = "FLESH"
+gore_colour = ""

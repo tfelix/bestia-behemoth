@@ -479,6 +479,7 @@ mana of any element.
 | 332 | Cackler | Bestia | 2 any | 2 / 2 | Pounce. |
 | 337 | Kobold Scrapper | Bestia | 2 any | 2 / 2 | Pack. |
 | 353 | Blob Queen | Bestia | 5 any | 4 / 6 | 2 any: Regrow this card. |
+| 382 | Triblob | Bestia | 3 any | 2 / 4 | Pack. |
 
 ### Water
 
@@ -607,6 +608,8 @@ mana of any element.
 | 349 | Dune Devourer | Bestia | 2 earth, 3 any | 5 / 5 | Ambush. |
 | 356 | Orc Overlord | Bestia | 2 earth, 3 any | 4 / 4 | Pack. Played: Give a Bestia of yours +2/+2 this turn. |
 | 360 | Ancient Rootfather | Bestia | 3 earth, 4 any | 6 / 8 | Rooted. Played: Gain 3 health. |
+| 379 | Sand Spiderling | Bestia | 1 earth, 1 any | 2 / 2 | Ambush. |
+| 381 | Biteleaf | Bestia | 1 earth | 2 / 2 | Rooted. |
 
 ### Fire
 
@@ -848,6 +851,8 @@ mana of any element.
 | 375 | Restless Levy | Bestia | 1 shadow, 1 any | 2 / 2 | 1 shadow: Regrow this card. |
 | 376 | Grave Wisp | Bestia | 1 shadow, 1 any | 1 / 1 | Flying. Leech. |
 | 377 | Oathbound Revenant | Bestia | 1 shadow, 3 any | 3 / 4 | Skyguard. Watchful. |
+| 378 | Lurelight | Bestia | 1 shadow, 1 any | 1 / 3 | Played: Exhaust an enemy Bestia. |
+| 380 | Bog Cobra | Bestia | 1 shadow, 2 any | 2 / 3 | Venom. |
 
 <!-- cards:end -->
 
@@ -879,7 +884,7 @@ Leech 1.5, most others 1. Rooted and an upkeep give points back. A `Played` effe
 spell with that effect would cost. So two cards of the same cost are close in strength, and a
 strong keyword sits on a small body.
 
-Each element has 46 to 72 cards and its own themes. Shadow is the largest because the poison,
+Each element has 46 to 74 cards and its own themes. Shadow is the largest because the poison,
 ghost and undead species of the world all play as Shadow:
 
 | Element | Themes |

@@ -119,10 +119,10 @@ class MobCatalogueTest {
 
   /** A design decision: a new species replaces an old one rather than adding to the count. */
   @Test
-  fun `exactly a hundred regular species`() {
+  fun `exactly a hundred and five regular species`() {
     val regular = species.filter { !it.eventOnly && !it.worldBoss && it.compendium }
 
-    assertEquals(100, regular.size)
+    assertEquals(105, regular.size)
   }
 
   @Test

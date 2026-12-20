@@ -378,6 +378,11 @@
     {"id": 374, "name": "Not-a-Blob", "cost": {"shadow": 1, "normal": 1}, "kind": "bestia", "attack": 2, "health": 2, "keywords": ["veiled"]},
     {"id": 375, "name": "Restless Levy", "cost": {"shadow": 1, "normal": 1}, "kind": "bestia", "attack": 2, "health": 2, "abilities": [{"cost": {"shadow": 1}, "effects": [{"regrow": {"to": "itself"}}]}]},
     {"id": 376, "name": "Grave Wisp", "cost": {"shadow": 1, "normal": 1}, "kind": "bestia", "attack": 1, "health": 1, "keywords": ["flying", "leech"]},
-    {"id": 377, "name": "Oathbound Revenant", "cost": {"shadow": 1, "normal": 3}, "kind": "bestia", "attack": 3, "health": 4, "keywords": ["watchful", "skyguard"]}
+    {"id": 377, "name": "Oathbound Revenant", "cost": {"shadow": 1, "normal": 3}, "kind": "bestia", "attack": 3, "health": 4, "keywords": ["watchful", "skyguard"]},
+    {"id": 378, "name": "Lurelight", "cost": {"shadow": 1, "normal": 1}, "kind": "bestia", "attack": 1, "health": 3, "played": [{"exhaust": {"to": "enemy_bestia"}}]},
+    {"id": 379, "name": "Sand Spiderling", "cost": {"earth": 1, "normal": 1}, "kind": "bestia", "attack": 2, "health": 2, "keywords": ["ambush"]},
+    {"id": 380, "name": "Bog Cobra", "cost": {"shadow": 1, "normal": 2}, "kind": "bestia", "attack": 2, "health": 3, "keywords": ["venom"]},
+    {"id": 381, "name": "Biteleaf", "cost": {"earth": 1}, "kind": "bestia", "attack": 2, "health": 2, "keywords": ["rooted"]},
+    {"id": 382, "name": "Triblob", "cost": {"normal": 3}, "kind": "bestia", "attack": 2, "health": 4, "keywords": ["pack"]}
   ]
 }
