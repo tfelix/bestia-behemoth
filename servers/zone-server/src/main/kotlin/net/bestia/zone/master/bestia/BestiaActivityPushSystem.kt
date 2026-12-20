@@ -9,6 +9,7 @@ import net.bestia.zone.ecs.core.Phase
 import net.bestia.zone.ecs.core.Schedule
 import net.bestia.zone.ecs.core.System
 import net.bestia.zone.ecs.core.World
+import net.bestia.zone.identity.ecs.Account
 import net.bestia.zone.identity.ecs.OwnedBestia
 import net.bestia.zone.message.OutMessageProcessor
 import net.bestia.zone.session.ConnectionInfoService
@@ -30,7 +31,7 @@ class BestiaActivityPushSystem(
   override val phase = Phase.AI
   override val after = setOf(AiActSystem::class)
   override val schedule: Schedule = Schedule.EverySeconds(1f)
-  override val reads: ComponentClassSet = setOf(OwnedBestia::class) + BestiaActivities.READS
+  override val reads: ComponentClassSet = setOf(OwnedBestia::class, Account::class) + BestiaActivities.READS
   override val writes: ComponentClassSet = emptySet()
 
   private class Sent(val activity: BestiaActivity, val at: Long)
@@ -39,12 +40,13 @@ class BestiaActivityPushSystem(
 
   override fun update(world: World, deltaTime: Float) {
     val time = now()
-    val accountOfMaster = connections.activeMasters().entries.associate { (accountId, masterId) -> masterId to accountId }
     val watched = HashSet<EntityId>()
 
-    world.query(OwnedBestia::class, AiAgent::class).each { id ->
+    world.query(OwnedBestia::class, AiAgent::class, Account::class).each { id ->
       val owned = get<OwnedBestia>()
-      val accountId = accountOfMaster[owned.masterId] ?: return@each
+      val accountId = get<Account>().accountId
+      // On any node: the owner's list also names the bestias it left on this one.
+      if (!connections.isPlayingAnywhere(accountId, owned.masterId)) return@each
       watched += id
       val job = get<AiAgent>().memory.get(BestiaDomain.MAIN_JOB) ?: BestiaJob.REST
       val activity = activities.of(world, id, job) ?: return@each
