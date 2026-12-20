@@ -1,7 +1,6 @@
 class_name BugReport extends Control
 ## The alpha's bug button in the bottom right corner, and the report dialog it opens. Placed in every scene a
-## signed-in player can report from: master select, master creation and the game HUD, where the ESC menu opens
-## it too.
+## signed-in player can report from: master select, master creation and the game HUD.
 
 const MAX_SCREENSHOT_WIDTH := 1920
 const JPEG_QUALITY := 0.85

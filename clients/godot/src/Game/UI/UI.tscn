@@ -417,9 +417,8 @@ visible = false
 layout_mode = 0
 script = ExtResource("94_readable")
 
-[node name="Options" parent="." unique_id=1824369574 node_paths=PackedStringArray("bug_report") instance=ExtResource("10_opts")]
+[node name="Options" parent="." unique_id=1824369574 instance=ExtResource("10_opts")]
 layout_mode = 1
-bug_report = NodePath("../BugReport")
 
 [node name="BugReport" parent="." instance=ExtResource("101_bugreport")]
 layout_mode = 1
