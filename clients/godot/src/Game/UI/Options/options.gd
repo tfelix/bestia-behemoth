@@ -115,7 +115,7 @@ func _build_settings_panel() -> SettingsPanel:
 
 ## Dresses the panel; the scene only places the nodes.
 func _style_menu() -> void:
-	$Menu/Scrim.color = Color(0.02, 0.02, 0.04, 0.72)
+	$Menu/Scrim.color = Color(0.059, 0.055, 0.047, 0.72)
 	($Menu/CenterContainer/PanelContainer as PanelContainer).theme_type_variation = &"MenuWindow"
 
 	var column: VBoxContainer = $Menu/CenterContainer/PanelContainer/VBoxContainer
@@ -124,7 +124,7 @@ func _style_menu() -> void:
 		if child is Button:
 			child.custom_minimum_size = Vector2(0, 40)
 
-	$Menu/CenterContainer/PanelContainer/VBoxContainer/ExitGameButton.add_theme_color_override("font_color", Color(0.95, 0.5, 0.45))
+	$Menu/CenterContainer/PanelContainer/VBoxContainer/ExitGameButton.theme_type_variation = &"DangerButton"
 
 
 # --- Menu button handlers: pick an action, then start the protected logout. ---
