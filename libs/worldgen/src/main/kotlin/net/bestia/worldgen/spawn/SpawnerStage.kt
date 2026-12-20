@@ -640,7 +640,7 @@ class SpawnerStage(
         spawners.add(
           marker(
             nextId(), candidates[i], danger, severity, corrupted, nearHome, here, pack, radius,
-            temperature.data[cell].toDouble(), temperatureRange.data[cell].toDouble(), rng
+            temperature.data[cell], temperatureRange.data[cell], rng
           )
         )
       }

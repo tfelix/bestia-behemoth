@@ -266,7 +266,7 @@ class VegetationStandStage(
         val here = Biome.entries[biome[region.minX + cellX, region.minY + cellY]]
         if (here.isWater) continue
 
-        val cover = canopy.data[cell].toDouble()
+        val cover = canopy.data[cell]
         if (cover < params.minCover) continue
 
         // The same veto the prop emitter applies, and it has to be here or the advertisement is a lie.
@@ -295,7 +295,7 @@ class VegetationStandStage(
               .channel(VegetationStandChannels.RADIUS) { params.standRadius }
               .channel(VegetationStandChannels.COVER) { cover }
               .channel(VegetationStandChannels.BIOME) { here.ordinal.toDouble() }
-              .channel(VegetationStandChannels.CORRUPTION) { corruption.data[cell].toDouble() }
+              .channel(VegetationStandChannels.CORRUPTION) { corruption.data[cell] }
               .channel(VegetationStandChannels.CAPACITY) { capacity }
               .build()
           )

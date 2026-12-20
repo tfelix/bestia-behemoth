@@ -951,7 +951,7 @@ internal class Catchments(
   private fun arableFactor(x: Int, y: Int): Double {
     val dx = (elevation[x + 1, y] - elevation[x - 1, y]) / (2.0 * metres)
     val dy = (elevation[x, y + 1] - elevation[x, y - 1]) / (2.0 * metres)
-    val slope = sqrt((dx * dx + dy * dy).toDouble())
+    val slope = sqrt(dx * dx + dy * dy)
     return (1.0 - slope / MAX_ARABLE_SLOPE).coerceIn(0.0, 1.0)
   }
 
@@ -983,7 +983,7 @@ internal class Catchments(
   private fun grazableFactor(x: Int, y: Int): Double {
     val dx = (elevation[x + 1, y] - elevation[x - 1, y]) / (2.0 * metres)
     val dy = (elevation[x, y + 1] - elevation[x, y - 1]) / (2.0 * metres)
-    val slope = sqrt((dx * dx + dy * dy).toDouble())
+    val slope = sqrt(dx * dx + dy * dy)
     return (1.0 - slope / MAX_GRAZING_SLOPE).coerceIn(0.0, 1.0)
   }
 

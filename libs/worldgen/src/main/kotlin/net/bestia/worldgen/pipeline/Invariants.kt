@@ -4385,7 +4385,7 @@ object Invariants {
       if (feature.kind != FeatureKind.BESTIA_SPAWN) continue
       val marker = feature as? PointMarker ?: continue
 
-      val level = marker.attribute(SpawnerChannels.LEVEL_MIN).toDouble()
+      val level = marker.attribute(SpawnerChannels.LEVEL_MIN)
       worldSum += level
       worldCount++
 

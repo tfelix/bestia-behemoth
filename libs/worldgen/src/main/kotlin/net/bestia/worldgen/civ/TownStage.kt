@@ -2108,7 +2108,7 @@ internal class WorldGround(
   private fun slopeAt(cellX: Int, cellY: Int): Double {
     val dx = (elevation[cellX + 1, cellY] - elevation[cellX - 1, cellY]) / (2.0 * metres)
     val dy = (elevation[cellX, cellY + 1] - elevation[cellX, cellY - 1]) / (2.0 * metres)
-    return sqrt((dx * dx + dy * dy).toDouble())
+    return sqrt(dx * dx + dy * dy)
   }
 
   /**
