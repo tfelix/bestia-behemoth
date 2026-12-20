@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://dl02wrbq4cv2l"]
 
 [ext_resource type="Script" uid="uid://mmrfu0moui5f" path="res://Menu/Main/main.gd" id="1_rv483"]
-[ext_resource type="Texture2D" uid="uid://cqqbv00yp7hu5" path="res://Menu/Main/bestia_logo.png" id="2_3d38s"]
+[ext_resource type="Texture2D" path="res://Menu/Main/bestia_wordmark.png" id="2_3d38s"]
 [ext_resource type="PackedScene" uid="uid://cw0vrhad75kej" path="res://Menu/Main/Background/Background.tscn" id="2_sevqj"]
 [ext_resource type="Texture2D" path="res://Theme/Icons/github.svg" id="3_github"]
 [ext_resource type="Texture2D" path="res://Theme/Icons/discord.svg" id="4_discord"]
@@ -43,8 +43,8 @@ theme_override_constants/separation = 20
 [node name="BestiaLogo" type="TextureRect" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1017895085]
 layout_mode = 2
 texture = ExtResource("2_3d38s")
-expand_mode = 4
-stretch_mode = 4
+expand_mode = 3
+stretch_mode = 5
 
 [node name="VersionLabel" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=206621182]
 unique_name_in_owner = true

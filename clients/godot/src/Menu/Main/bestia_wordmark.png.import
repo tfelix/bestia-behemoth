@@ -2,16 +2,14 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cqqbv00yp7hu5"
-path="res://.godot/imported/bestia_logo.png-140054b07e3650f397975657ac4c7317.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Menu/Main/bestia_logo.png"
-dest_files=["res://.godot/imported/bestia_logo.png-140054b07e3650f397975657ac4c7317.ctex"]
+source_file="res://Menu/Main/bestia_wordmark.png"
+dest_files=[]
 
 [params]
 
