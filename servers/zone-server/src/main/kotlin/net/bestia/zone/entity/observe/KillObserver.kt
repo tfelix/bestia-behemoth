@@ -13,5 +13,14 @@ interface KillObserver {
   val reads: ComponentClassSet
   val writes: ComponentClassSet
 
+  /**
+   * True for an observer that changes the masters themselves, as a quest log does. It hears a kill on the node
+   * that simulates the master, and only of the masters of that node, see `KillsOfOtherNodes`.
+   */
+  val countsOnTheMaster: Boolean
+    get() {
+      return false
+    }
+
   fun onKill(world: World, kill: KillFact)
 }

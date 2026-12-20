@@ -9,6 +9,8 @@ import net.bestia.zone.cluster.link.LinkTopic
 import net.bestia.zone.cluster.link.NodeLink
 import net.bestia.zone.ecs.core.Ghost
 import net.bestia.zone.ecs.core.testWorld
+import net.bestia.zone.identity.MasterEntityResolver
+import net.bestia.zone.session.ConnectionInfoService
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -23,7 +25,7 @@ class GhostHitRelaySystemTest {
     }
   }
   private val feed = mockk<GhostFeed>(relaxed = true)
-  private val world = testWorld(systems = listOf(GhostHitRelaySystem(link, feed), ReceivedDamageSystem()))
+  private val world = testWorld(systems = listOf(GhostHitRelaySystem(link, feed, MasterEntityResolver(ConnectionInfoService())), ReceivedDamageSystem()))
 
   @Test
   fun `a hit on a ghost goes to its owner and takes nothing from the copy`() {
