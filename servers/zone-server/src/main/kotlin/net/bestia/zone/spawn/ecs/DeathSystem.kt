@@ -5,6 +5,8 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.ecs.core.Phase
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.identity.ecs.Account
+import net.bestia.zone.identity.ecs.Master
+import net.bestia.zone.identity.ecs.OwnedBestia
 import net.bestia.zone.battle.ecs.exp.Exp
 import net.bestia.zone.battle.ecs.level.Level
 import net.bestia.zone.battle.ecs.status.Nature
@@ -28,6 +30,7 @@ import net.bestia.zone.battle.ecs.damage.PlayerDeathSystem
 import net.bestia.zone.battle.ecs.damage.TakenDamage
 import net.bestia.zone.entity.observe.KillObserver
 import net.bestia.zone.entity.observe.KillFact
+import net.bestia.zone.entity.observe.KillDue
 
 @SpringComponent
 class DeathSystem(
@@ -163,9 +166,9 @@ class DeathSystem(
       }
 
       killedAt?.let {
-        reportToObservers(
-          world, KillFact(species, it, creditedMasters(credits), killedLevel ?: 1, killedBoss, killedFor, killedDen, damageDealer),
-        )
+        val kill = KillFact(species, it, creditedMasters(credits), killedLevel ?: 1, killedBoss, killedFor, killedDen, damageDealer)
+        reportToObservers(world, kill)
+        tellTheNodesOfTheOthers(world, kill, credits)
       }
     }
   }
@@ -179,7 +182,30 @@ class DeathSystem(
     if (kill.creditedMasters.isEmpty()) {
       return
     }
-    killObservers.forEach { it.onKill(world, kill) }
+    val (onTheMaster, onThePlace) = killObservers.partition { it.countsOnTheMaster }
+    onThePlace.forEach { it.onKill(world, kill) }
+
+    val mastersHere = kill.creditedMasters.filterNotTo(HashSet(), world::isGhost)
+    if (mastersHere.isNotEmpty()) {
+      val killOfThisNode = kill.copy(creditedMasters = mastersHere)
+      onTheMaster.forEach { it.onKill(world, killOfThisNode) }
+    }
+  }
+
+  /**
+   * A kill for each who earned it across the border, see `KillsOfOtherNodes`. One per master: a bestia stands
+   * for its master only when no copy of the master is here.
+   */
+  private fun tellTheNodesOfTheOthers(world: World, kill: KillFact, credits: List<KillExpSplitter.ExpCredit>) {
+    val toldMasterIds = HashSet<Long>()
+
+    for (credit in credits) {
+      val earner = credit.masterEntityId ?: credit.entityId
+      if (!world.isGhost(earner)) continue
+
+      val masterId = world.get(earner, Master::class)?.masterId ?: world.get(earner, OwnedBestia::class)?.masterId
+      if (masterId == null || toldMasterIds.add(masterId)) world.oweToOwner(earner, KillDue(kill))
+    }
   }
 
   private fun spawnLoot(

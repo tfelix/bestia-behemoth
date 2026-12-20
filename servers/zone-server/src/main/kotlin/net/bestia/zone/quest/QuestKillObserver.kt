@@ -25,6 +25,8 @@ class QuestKillObserver(
   override val reads: ComponentClassSet = setOf(ActiveQuests::class, Place::class)
   override val writes: ComponentClassSet = setOf(ActiveQuests::class)
 
+  override val countsOnTheMaster = true
+
   override fun onKill(world: World, kill: KillFact) {
     for (masterEntityId in kill.creditedMasters) {
       val active = world.get(masterEntityId, ActiveQuests::class) ?: continue
