@@ -505,27 +505,60 @@ corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
-expand_margin_left = 8.0
+expand_margin_left = 1.0
 expand_margin_top = 32.0
-expand_margin_right = 8.0
-expand_margin_bottom = 8.0
+expand_margin_right = 1.0
+expand_margin_bottom = 1.0
 shadow_color = Color(0, 0, 0, 0.35)
 shadow_size = 10
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_dialog_panel"]
-content_margin_left = 12.0
-content_margin_top = 10.0
-content_margin_right = 12.0
-content_margin_bottom = 10.0
+content_margin_left = 16.0
+content_margin_top = 12.0
+content_margin_right = 16.0
+content_margin_bottom = 12.0
 bg_color = Color(0.11, 0.106, 0.098, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_slider_track"]
+content_margin_top = 3.0
+content_margin_bottom = 3.0
+bg_color = Color(0.059, 0.055, 0.047, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_slider_track_vertical"]
+content_margin_left = 3.0
+content_margin_right = 3.0
+bg_color = Color(0.059, 0.055, 0.047, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_slider_fill"]
+bg_color = Color(0.365, 0.792, 0.647, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_slider_fill_hover"]
+bg_color = Color(0.624, 0.882, 0.796, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
 
 [resource]
 default_font = ExtResource("1_font")
 default_font_size = 14
+AcceptDialog/constants/buttons_min_height = 30
+AcceptDialog/constants/buttons_min_width = 80
+AcceptDialog/constants/buttons_separation = 12
 AcceptDialog/styles/panel = SubResource("StyleBox_dialog_panel")
 Button/colors/font_color = Color(0.925, 0.922, 0.902, 1)
 Button/colors/font_disabled_color = Color(0.42, 0.404, 0.373, 1)
@@ -569,10 +602,19 @@ ChipButton/styles/hover = SubResource("StyleBox_chip_hover")
 ChipButton/styles/hover_pressed = SubResource("StyleBox_chip_pressed")
 ChipButton/styles/normal = SubResource("StyleBox_chip_normal")
 ChipButton/styles/pressed = SubResource("StyleBox_chip_pressed")
+DangerButton/base_type = &"Button"
+DangerButton/colors/font_color = Color(0.937, 0.541, 0.541, 1)
+DangerButton/colors/font_focus_color = Color(0.937, 0.541, 0.541, 1)
+DangerButton/colors/font_hover_color = Color(1, 0.67, 0.67, 1)
+DangerButton/colors/font_hover_pressed_color = Color(1, 0.67, 0.67, 1)
+DangerButton/colors/font_pressed_color = Color(1, 0.67, 0.67, 1)
 DangerAlert/base_type = &"PanelContainer"
 DangerAlert/styles/panel = SubResource("StyleBox_alert_danger")
 DangerAlertLabel/base_type = &"Label"
 DangerAlertLabel/colors/font_color = Color(0.957, 0.714, 0.714, 1)
+HSlider/styles/grabber_area = SubResource("StyleBox_slider_fill")
+HSlider/styles/grabber_area_highlight = SubResource("StyleBox_slider_fill_hover")
+HSlider/styles/slider = SubResource("StyleBox_slider_track")
 HScrollBar/styles/grabber = SubResource("StyleBox_scroll_grabber")
 HScrollBar/styles/grabber_highlight = SubResource("StyleBox_scroll_grabber_hover")
 HScrollBar/styles/grabber_pressed = SubResource("StyleBox_scroll_grabber_pressed")
@@ -680,6 +722,9 @@ TierBadgeLabel/colors/font_color = Color(0.624, 0.882, 0.796, 1)
 TierBadgeLabel/font_sizes/font_size = 12
 TooltipLabel/colors/font_color = Color(0.925, 0.922, 0.902, 1)
 TooltipPanel/styles/panel = SubResource("StyleBox_tooltip")
+VSlider/styles/grabber_area = SubResource("StyleBox_slider_fill")
+VSlider/styles/grabber_area_highlight = SubResource("StyleBox_slider_fill_hover")
+VSlider/styles/slider = SubResource("StyleBox_slider_track_vertical")
 VScrollBar/styles/grabber = SubResource("StyleBox_scroll_grabber")
 VScrollBar/styles/grabber_highlight = SubResource("StyleBox_scroll_grabber_hover")
 VScrollBar/styles/grabber_pressed = SubResource("StyleBox_scroll_grabber_pressed")
