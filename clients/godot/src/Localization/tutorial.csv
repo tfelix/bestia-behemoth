@@ -85,6 +85,9 @@ TUTORIAL_FIRST_BESTIA_TITLE,Your First Bestia
 TUTORIAL_FIRST_BESTIA_TEXT_1,Your bestia fights at your side. Click the flag next to it to give it orders.
 TUTORIAL_AUCTION_TITLE,Auction House
 TUTORIAL_AUCTION_TEXT_1,Browsing the auction house is free. To list or buy here you need Basic Skill Lv 3.
+TUTORIAL_FIRST_CARD_TITLE,Your First Card
+TUTORIAL_FIRST_CARD_TEXT_1,"You found a Bestiarium card. Build decks from your cards in Card Decks, and challenge other players to a match. A card album keeps a growing collection sorted."
+TUTORIAL_FIRST_CARD_CALLOUT_1,Card Decks
 TUTORIAL_INTRO_CHEST_TITLE,The Chest
 TUTORIAL_INTRO_CHEST_TEXT_1,"Click the chest to open it. Drag the hatchet and the jerkin from it into your bag."
 TUTORIAL_INTRO_CHEST_CALLOUT_1,Chest

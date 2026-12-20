@@ -327,6 +327,7 @@ icon_alignment = 1
 [node name="Decks" type="Button" parent="Margin/Layout/Bottom/Menu"]
 custom_minimum_size = Vector2(24, 24)
 layout_mode = 2
+disabled = true
 tooltip_text = "Card Decks"
 theme_type_variation = &"IconButton"
 icon = ExtResource("cards_icon")

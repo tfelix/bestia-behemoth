@@ -291,6 +291,7 @@ func tutorial_targets() -> Dictionary[StringName, Control]:
 	}
 	for button_name: String in _MENU_HOTKEYS:
 		targets[StringName("menu_" + button_name.to_lower())] = _menu.get_node(button_name)
+	targets[&"menu_decks"] = _menu.get_node("Decks")
 	return targets
 
 
@@ -339,6 +340,11 @@ func _process(_delta: float) -> void:
 ## The guild window has nothing to show outside a guild, so its button is only offered inside one.
 func set_guild_available(available: bool) -> void:
 	_menu.get_node("Guild").disabled = not available
+
+
+## Decks are built from the cards the master owns, so the button waits for the first card.
+func set_decks_available(available: bool) -> void:
+	_menu.get_node("Decks").disabled = not available
 
 
 func _toggle_inventory() -> void:

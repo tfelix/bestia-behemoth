@@ -960,6 +960,16 @@ func first_worn(item_id: int) -> int:
 	return 0
 
 
+## The player item ids of the Bestiarium cards [param entity_id] carries.
+func cards_held(entity_id: int) -> Array[int]:
+	var cards: Array[int] = []
+	for inv_item in _items.get(entity_id, []):
+		if not inv_item.equipped and inv_item.item != null and inv_item.item.card_rules_id > 0:
+			cards.append(inv_item.player_item_id)
+
+	return cards
+
+
 func is_worn(player_item_id: int) -> bool:
 	for inv_item in _items.get(selected_entity_id, []):
 		if inv_item.player_item_id == player_item_id:

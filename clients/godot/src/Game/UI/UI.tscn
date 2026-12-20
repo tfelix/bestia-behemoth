@@ -106,6 +106,7 @@
 [ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/trapping.tres" id="tut_trapping_hint"]
 [ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/first_bestia.tres" id="tut_first_bestia_hint"]
 [ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/auction.tres" id="tut_auction_hint"]
+[ext_resource type="Resource" path="res://Game/UI/Tutorial/Hints/first_card.tres" id="tut_first_card_hint"]
 [ext_resource type="Script" uid="uid://c54bissjn0fct" path="res://Game/Cards/Board/card_board.gd" id="card_board"]
 [ext_resource type="Script" uid="uid://canw6tiwm551b" path="res://Game/Cards/Challenge/card_challenges.gd" id="card_challenges"]
 
@@ -461,7 +462,7 @@ script = ExtResource("45_sensepopup")
 
 [node name="TutorialCoach" parent="." instance=ExtResource("110_tutorial")]
 layout_mode = 1
-hints = Array[ExtResource("tut_2_hint")]([ExtResource("tut_3_hud"), ExtResource("tut_4_move"), ExtResource("tut_first_enemy_hint"), ExtResource("tut_bow_quiver_hint"), ExtResource("tut_loot_hint"), ExtResource("tut_inventory_hint"), ExtResource("tut_low_hp_hint"), ExtResource("tut_talk_npc_hint"), ExtResource("tut_buff_hint"), ExtResource("tut_debuff_hint"), ExtResource("tut_night_torch_hint"), ExtResource("tut_craft_torch_hint"), ExtResource("tut_level_up_hint"), ExtResource("tut_chat_unlocked_hint"), ExtResource("tut_chat_locked_hint"), ExtResource("tut_stamina_low_hint"), ExtResource("tut_weight_hint"), ExtResource("tut_death_hint"), ExtResource("tut_exposure_hint"), ExtResource("tut_map_hint"), ExtResource("tut_trees_open_hint"), ExtResource("tut_profession_hint"), ExtResource("tut_gathering_hint"), ExtResource("tut_crafting_hint"), ExtResource("tut_shop_hint"), ExtResource("tut_quests_hint"), ExtResource("tut_fishing_hint"), ExtResource("tut_compendium_hint"), ExtResource("tut_letters_hint"), ExtResource("tut_invitation_hint"), ExtResource("tut_trapping_hint"), ExtResource("tut_first_bestia_hint"), ExtResource("tut_auction_hint")])
+hints = Array[ExtResource("tut_2_hint")]([ExtResource("tut_3_hud"), ExtResource("tut_4_move"), ExtResource("tut_first_enemy_hint"), ExtResource("tut_bow_quiver_hint"), ExtResource("tut_loot_hint"), ExtResource("tut_inventory_hint"), ExtResource("tut_low_hp_hint"), ExtResource("tut_talk_npc_hint"), ExtResource("tut_buff_hint"), ExtResource("tut_debuff_hint"), ExtResource("tut_night_torch_hint"), ExtResource("tut_craft_torch_hint"), ExtResource("tut_level_up_hint"), ExtResource("tut_chat_unlocked_hint"), ExtResource("tut_chat_locked_hint"), ExtResource("tut_stamina_low_hint"), ExtResource("tut_weight_hint"), ExtResource("tut_death_hint"), ExtResource("tut_exposure_hint"), ExtResource("tut_map_hint"), ExtResource("tut_trees_open_hint"), ExtResource("tut_profession_hint"), ExtResource("tut_gathering_hint"), ExtResource("tut_crafting_hint"), ExtResource("tut_shop_hint"), ExtResource("tut_quests_hint"), ExtResource("tut_fishing_hint"), ExtResource("tut_compendium_hint"), ExtResource("tut_letters_hint"), ExtResource("tut_invitation_hint"), ExtResource("tut_trapping_hint"), ExtResource("tut_first_bestia_hint"), ExtResource("tut_auction_hint"), ExtResource("tut_first_card_hint")])
 
 [node name="FirstStepsTriggers" type="Node" parent="TutorialCoach"]
 script = ExtResource("tut_9_first")

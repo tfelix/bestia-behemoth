@@ -100,6 +100,12 @@ const _TREASURE_MAP_ITEM_ID := 22
 
 var _compass_refresh_countdown: float = 0.0
 
+## `card_album` in items.yml.
+const _CARD_ALBUM_ITEM_ID := 952
+## Whether each album, by player item id, held a card when the server last sent it. The client learns an album's
+## cards only once it is opened, so an album missing here counts as holding some.
+var _album_has_cards: Dictionary[int, bool] = {}
+
 ## What the master's sensing skills found, until it fades.
 var _sensed := SensedMarks.new()
 
@@ -230,8 +236,9 @@ func _ready() -> void:
 	# Double-clicking an album asks what it holds; the answer opens the window.
 	var card_album := _card_album_win.get_content() as CardAlbumPanel
 	card_album.album_opened.connect(func() -> void: _card_album_win.visible = true)
-	card_album.decks_requested.connect(func() -> void: _deck_builder_win.visible = true)
+	card_album.inventory = inventory
 	_wire_card_board()
+	_wire_card_decks_button(inventory)
 
 	# An innkeeper at work or a player-built inn sends its offer; that opens the window.
 	(_inn_win.get_content() as InnPanel).inn_opened.connect(func() -> void: _inn_win.visible = true)
@@ -380,6 +387,7 @@ func _register_tutorial_targets() -> void:
 	targets[&"invitations"] = _invitations
 	targets[&"bestia_party"] = _bestia_party
 	targets[&"orders_window"] = _bestia_orders_win
+	targets[&"deck_builder_window"] = _deck_builder_win
 	for target_id in targets:
 		_tutorial_coach.register_target(target_id, targets[target_id])
 
@@ -860,6 +868,24 @@ func _on_bestia_news(message: BestiaNewsSMSG) -> void:
 
 
 ## A view of a running match opens the board; the master closes it from the result screen.
+## Decks are built from the cards in the master's bag and in its albums: the server's CardDecks.ownedCopies.
+func _wire_card_decks_button(inventory: Inventory) -> void:
+	var refresh := func() -> void:
+		var entities := EntityManager.get_instance()
+		var master_entity_id := entities.get_owned_master_entity_id() if entities != null else 0
+		var available := not inventory.cards_held(master_entity_id).is_empty()
+		for album in inventory.held_of(master_entity_id, [_CARD_ALBUM_ITEM_ID]):
+			available = available or _album_has_cards.get(album.player_item_id, true)
+		_master_profile.set_decks_available(available)
+
+	inventory.inventory_updated.connect(refresh)
+	ConnectionManager.on(CardAlbumSMSG).connect(func(album: CardAlbumSMSG) -> void:
+		_album_has_cards[album.AlbumPlayerItemId] = not album.Cards.is_empty()
+		refresh.call()
+	)
+	refresh.call()
+
+
 func _wire_card_board() -> void:
 	_card_challenges.invitations = _invitations
 	_card_challenges.deck_builder_requested.connect(func() -> void: _deck_builder_win.visible = true)
