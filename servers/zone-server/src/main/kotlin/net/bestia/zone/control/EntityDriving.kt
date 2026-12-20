@@ -1,5 +1,12 @@
 package net.bestia.zone.control
 
+import net.bestia.zone.logout.ecs.DisconnectProtection
+import net.bestia.zone.logout.ecs.LogoutIntent
+import org.springframework.context.annotation.Lazy
+import net.bestia.zone.master.bestia.OwnedBestiasPublisher
+import net.bestia.zone.master.bestia.OwnedBestiaSpawnService
+import net.bestia.zone.message.AccountTaskExecutor
+import net.bestia.zone.session.ConnectionInfoService
 import net.bestia.protocol.OperationErrorProto.OpError
 import net.bestia.zone.ai.ecs.PlayerControlled
 import net.bestia.zone.aoi.ActivePlayerAOIService
@@ -28,6 +35,10 @@ class EntityDriving(
   private val playerAOIService: ActivePlayerAOIService,
   private val outMessageProcessor: OutMessageProcessor,
   private val entityVisibility: EntityVisibility,
+  private val sessions: ConnectionInfoService,
+  private val inbox: AccountTaskExecutor,
+  @Lazy private val ownedBestias: OwnedBestiaSpawnService,
+  @Lazy private val ownedBestiasPublisher: OwnedBestiasPublisher,
 ) : DrivenEntityHooks {
 
   /** [entityId] looks after itself again. */
@@ -65,12 +76,26 @@ class EntityDriving(
     playerAOIService.removeEntityPosition(accountId)
   }
 
+  /** A master that was leaving stays: its player is back. */
+  override fun claimed(world: World, entityId: EntityId) {
+    world.remove(entityId, LogoutIntent::class)
+    world.remove(entityId, DisconnectProtection::class)
+  }
+
   override fun taken(world: World, accountId: Long, entityId: EntityId) {
     take(world, accountId, entityId)
     // The client may never have seen what stands on this node, the entity it now drives included.
     entityVisibility.reannounce(accountId)
     entityVisibility.introduce(accountId, listOf(entityId))
     announce(world, accountId, entityId)
+
+    val masterId = sessions.getMasterId(accountId)
+    val drivesMaster = sessions.getSelectedMasterEntityId(accountId) == entityId
+    inbox.onIo(accountId) {
+      // As after a master select: the bestias that wait in the database for this ground, and a list for this node.
+      if (drivesMaster) ownedBestias.bringBack(accountId, masterId)
+      ownedBestiasPublisher.publish(accountId)
+    }
   }
 
   override fun notFound(accountId: Long) {

@@ -30,6 +30,7 @@ class ScheduledJobRulesTest {
     "worldevent/creature/EventCreatureCensus.kt#round" to "it tells other nodes which event creatures this node simulates",
     "questgen/ecs/VengeanceShades.kt#walk" to "it raises the shades of the fields on this node's own ground",
     "cluster/move/NodeLoads.kt#round" to "it measures this node's own load and tells it to the others",
+    "control/DrivenWithoutMaster.kt#round" to "it looks at the sessions of this node",
     "control/MastersWithoutPlayer.kt#round" to "it looks at the masters in this node's own world",
     "cluster/handoff/SessionCancels.kt#retry" to "it repeats what this node owes other nodes",
     "cluster/news/NodeNewsClock.kt#round" to "it confirms and repeats the news between this node and each other node",

@@ -13,6 +13,9 @@ interface DrivenEntityHooks {
   fun released(world: World, accountId: Long, entityId: EntityId)
 
   /** The session came to this node: the player drives [entityId] from now on. */
+  /** On the tick. A session is about to arrive for [entityId]: it must not leave the world meanwhile. */
+  fun claimed(world: World, entityId: EntityId)
+
   fun taken(world: World, accountId: Long, entityId: EntityId)
 
   /** No node holds the entity the player asked for. The session is back on this node as it was. */

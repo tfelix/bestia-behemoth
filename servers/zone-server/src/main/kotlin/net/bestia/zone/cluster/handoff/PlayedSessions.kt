@@ -132,6 +132,34 @@ class PlayedSessions(
     return image
   }
 
+  /**
+   * A session for a master that another node simulates, made on the node the player selected it on. From now
+   * on this node keeps what the client sends.
+   */
+  fun fresh(accountId: Long, masterId: Long, masterEntityId: EntityId, moveId: Long): SessionImage {
+    val image = SessionImage(
+      accountId = accountId,
+      authorities = sessions.getGrantedAuthorities(accountId),
+      httpTicket = tickets.ticketFor(accountId),
+      gatewayNodeId = gatewayOf(accountId),
+      masterId = masterId,
+      masterEntityId = masterEntityId,
+      activeEntityId = masterEntityId,
+      owned = emptyList(),
+      announced = subscriptions.announcedTo(accountId).toList(),
+      sent = subscriptions.sentTo(accountId).toList(),
+      moveId = moveId,
+    )
+    moving.leaves(accountId)
+
+    return image
+  }
+
+  /** No node took a [fresh] session: the client is served here again, with what it sent meanwhile. */
+  fun stays(accountId: Long) {
+    moving.cameBack(accountId).forEach { inbound.received(accountId, Envelope.parseFrom(it)) }
+  }
+
   private fun copyOf(world: World, masterEntityId: EntityId): MasterCopy? {
     if (!world.isAlive(masterEntityId)) return null
     val image = ghosts.encodedImageOf(world, masterEntityId) ?: return null

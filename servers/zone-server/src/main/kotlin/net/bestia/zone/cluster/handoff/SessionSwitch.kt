@@ -33,8 +33,10 @@ class SessionSwitch(
   @Lazy private val hooks: DrivenEntityHooks,
 ) {
 
-  private class Switching(val asked: SessionImage, val before: SessionImage, val nodes: List<Int>) {
+  /** @property before the session as it was played here; null for a master that was only selected here */
+  private class Switching(val asked: SessionImage, val before: SessionImage?, val nodes: List<Int>) {
     var tries = 0
+    val done = CompletableFuture<Boolean>()
   }
 
   /** Read and written on the tick. */
@@ -68,6 +70,22 @@ class SessionSwitch(
     return true
   }
 
+  /**
+   * Plays a master that [nodeId] simulates and that was selected on this node, which has no session for it yet.
+   * From any thread.
+   *
+   * @return whether that node plays it now; if not, nothing changed here
+   */
+  fun playOn(nodeId: Int, accountId: Long, masterId: Long, masterEntityId: EntityId): CompletableFuture<Boolean> {
+    val entry = Switching(played.fresh(accountId, masterId, masterEntityId, moveId = Random.nextLong()), before = null, listOf(nodeId))
+    world.post {
+      switching[accountId] = entry
+      ask(entry)
+    }
+
+    return entry.done
+  }
+
   private fun ask(entry: Switching) {
     entry.tries++
     val offer = encode(entry.asked)
@@ -90,10 +108,11 @@ class SessionSwitch(
     when {
       takenBy != null -> {
         switching.remove(accountId)
-        hooks.released(world, accountId, entry.before.activeEntityId)
+        entry.before?.let { hooks.released(world, accountId, it.activeEntityId) }
         // At once, not with the next round: the new node judges what the player does by its master.
         ghosts.showNow(world, takenBy, entry.asked.masterEntityId)
         played.playsOn(entry.asked, takenBy)
+        entry.done.complete(true)
       }
 
       answers.values.any { it == null } && entry.tries < MAX_TRIES -> ask(entry)
@@ -101,12 +120,26 @@ class SessionSwitch(
       else -> {
         // A node that did not answer may have taken the session all the same.
         answers.filterValues { it == null }.keys.forEach { cancels.send(it, accountId, entry.asked.moveId) }
-        LOG.info { "No node holds entity ${entry.asked.activeEntityId} for account $accountId; it stays on this node" }
-        played.backHere(world, entry.before).whenComplete { _, _ ->
-          this.world.post { switching.remove(accountId) }
-          hooks.notFound(accountId)
-        }
+        comeBack(world, entry)
       }
+    }
+  }
+
+  private fun comeBack(world: World, entry: Switching) {
+    val accountId = entry.asked.accountId
+    val before = entry.before
+    if (before == null) {
+      switching.remove(accountId)
+      played.stays(accountId)
+      entry.done.complete(false)
+      return
+    }
+
+    LOG.info { "No node holds entity ${entry.asked.activeEntityId} for account $accountId; it stays on this node" }
+    played.backHere(world, before).whenComplete { _, _ ->
+      this.world.post { switching.remove(accountId) }
+      hooks.notFound(accountId)
+      entry.done.complete(false)
     }
   }
 

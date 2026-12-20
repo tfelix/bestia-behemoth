@@ -111,7 +111,10 @@ enum class LinkTopic(val wireId: Int, val stream: LinkStream) {
   PLAY_IS_OVER(39, LinkStream.RELAY),
 
   /** The sender gave up on a `SESSION_MOVE` it got no answer to: a receiver that took the session ends it. */
-  SESSION_CANCEL(40, LinkStream.RELAY);
+  SESSION_CANCEL(40, LinkStream.RELAY),
+
+  /** Asks whether the receiver simulates a master, for a player that selects it or drives its bestia on the sender. */
+  MASTER_HELD(41, LinkStream.CALLS);
 
   companion object {
     private val byWireId = entries.associateBy { it.wireId }
