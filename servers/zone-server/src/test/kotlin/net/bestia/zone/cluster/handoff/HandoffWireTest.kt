@@ -48,6 +48,8 @@ class HandoffWireTest {
       owned = listOf(PlayerEntity(playerBestiaId = 4L, entityId = 78L)),
       announced = listOf(ChunkPos(1, 2, 0), ChunkPos(-1, 2, 1)),
       sent = listOf(ChunkPos(1, 2, 0)),
+      masterCopy = MasterCopy(ownerNodeId = 31, image = byteArrayOf(1, 2, 3)),
+      moveId = 99L,
     )
 
     val received = HandoffOffer.decode(HandoffOffer(emptyList(), 0, 0, session).encode()).session!!
@@ -59,6 +61,9 @@ class HandoffWireTest {
     assertEquals(session.owned, received.owned)
     assertEquals(session.announced, received.announced)
     assertEquals(session.sent, received.sent)
+    assertEquals(99L, received.moveId)
+    assertEquals(31, received.masterCopy!!.ownerNodeId)
+    assertContentEquals(byteArrayOf(1, 2, 3), received.masterCopy!!.image)
   }
 
   @Test

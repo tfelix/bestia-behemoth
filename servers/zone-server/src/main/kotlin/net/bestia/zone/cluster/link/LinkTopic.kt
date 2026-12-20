@@ -108,7 +108,10 @@ enum class LinkTopic(val wireId: Int, val stream: LinkStream) {
   MASTER_ORDER(38, LinkStream.RELAY),
 
   /** The master of an account that plays on the receiver logged out on the sending node. */
-  PLAY_IS_OVER(39, LinkStream.RELAY);
+  PLAY_IS_OVER(39, LinkStream.RELAY),
+
+  /** The sender gave up on a `SESSION_MOVE` it got no answer to: a receiver that took the session ends it. */
+  SESSION_CANCEL(40, LinkStream.RELAY);
 
   companion object {
     private val byWireId = entries.associateBy { it.wireId }

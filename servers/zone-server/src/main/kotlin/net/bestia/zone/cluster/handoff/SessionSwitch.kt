@@ -1,5 +1,6 @@
 package net.bestia.zone.cluster.handoff
 
+import kotlin.random.Random
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.zone.cluster.ghost.GhostFeed
 import net.bestia.zone.cluster.link.LinkTopic
@@ -28,6 +29,7 @@ class SessionSwitch(
   private val sessions: ConnectionInfoService,
   private val played: PlayedSessions,
   private val ghosts: GhostFeed,
+  @Lazy private val cancels: SessionCancels,
   @Lazy private val hooks: DrivenEntityHooks,
 ) {
 
@@ -58,8 +60,8 @@ class SessionSwitch(
     val nodes = if (holder != null) listOf(holder) else link.connectedPeers().map { it.nodeId }
     if (nodes.isEmpty()) return false
 
-    val before = played.leave(accountId, travelling = emptySet(), played.gatewayOf(accountId))
-    val entry = Switching(before.driving(entityId), before, nodes)
+    val before = played.leave(world, accountId, travelling = emptySet(), played.gatewayOf(accountId))
+    val entry = Switching(before.driving(entityId, moveId = Random.nextLong()), before, nodes)
     switching[accountId] = entry
     played.endHere(accountId).whenComplete { _, _ -> this.world.post { ask(entry) } }
 
@@ -97,6 +99,8 @@ class SessionSwitch(
       answers.values.any { it == null } && entry.tries < MAX_TRIES -> ask(entry)
 
       else -> {
+        // A node that did not answer may have taken the session all the same.
+        answers.filterValues { it == null }.keys.forEach { cancels.send(it, accountId, entry.asked.moveId) }
         LOG.info { "No node holds entity ${entry.asked.activeEntityId} for account $accountId; it stays on this node" }
         played.backHere(world, entry.before).whenComplete { _, _ ->
           this.world.post { switching.remove(accountId) }

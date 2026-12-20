@@ -148,7 +148,7 @@ class EntityHandoff(
     }
     val travellers = images.map { Traveller(it, standing.seenAcrossBorder(it.id).toLongArray()) }
     val chunk = standing.chunkAt(world.get(ids.first(), Position::class)!!.toVec3L())
-    val session = accountId?.let { played.leave(it, ids.toSet(), played.gatewayOf(it)) }
+    val session = accountId?.let { played.leave(world, it, ids.toSet(), played.gatewayOf(it)) }
 
     val saved = ids.filter { world.has(it, Persistent::class) }
     if (saved.isNotEmpty()) barrier.saveBeforeLeaving(world, saved)
