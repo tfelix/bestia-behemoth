@@ -4,9 +4,6 @@
 [ext_resource type="Script" uid="uid://d2afck03i4iyo" path="res://Game/UI/Map/map_view.gd" id="2_mapview"]
 [ext_resource type="Script" uid="uid://b0g2fpmrc33hb" path="res://Game/UI/Map/travel_panel.gd" id="3_travel"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mappanel"]
-bg_color = Color(0.075, 0.065, 0.055, 1)
-
 [node name="MapOverlay" type="Control" unique_id=856916513]
 layout_mode = 3
 anchors_preset = 15
@@ -34,7 +31,7 @@ offset_right = -24.0
 offset_bottom = -24.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_mappanel")
+theme_type_variation = &"DeepPanel"
 
 [node name="Margin" type="MarginContainer" parent="Panel" unique_id=169901864]
 layout_mode = 2
@@ -53,13 +50,13 @@ layout_mode = 2
 [node name="Title" type="Label" parent="Panel/Margin/Rows/Header" unique_id=619361106]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 20
+theme_type_variation = &"PageTitle"
 text = "Map"
 vertical_alignment = 1
 
 [node name="Close" type="Label" parent="Panel/Margin/Rows/Header" unique_id=1021612620]
 layout_mode = 2
-theme_override_font_sizes/font_size = 12
+theme_type_variation = &"Caption"
 text = "M or Esc to close"
 horizontal_alignment = 2
 vertical_alignment = 2
@@ -95,13 +92,13 @@ layout_mode = 2
 [node name="Scale" type="Label" parent="Panel/Margin/Rows/Footer" unique_id=1690953978]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 12
+theme_type_variation = &"Caption"
 text = "—"
 vertical_alignment = 2
 
 [node name="Help" type="Label" parent="Panel/Margin/Rows/Footer" unique_id=742261708]
 layout_mode = 2
-theme_override_font_sizes/font_size = 12
+theme_type_variation = &"Caption"
 text = "drag to pan, wheel to zoom"
 horizontal_alignment = 2
 vertical_alignment = 2

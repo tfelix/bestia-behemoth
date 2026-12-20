@@ -3,13 +3,10 @@
 [ext_resource type="Script" path="res://Game/UI/StatusPoints/status_points.gd" id="1_st_pts"]
 [ext_resource type="PackedScene" path="res://Game/UI/StatusPoints/StatusRow/StatusRow.tscn" id="2_st_row"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bg"]
-bg_color = Color(0.11, 0.11, 0.13, 1)
-
 [node name="StatusPoints" type="PanelContainer"]
 offset_right = 430.0
 offset_bottom = 240.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_bg")
+theme_type_variation = &"WindowBody"
 script = ExtResource("1_st_pts")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="."]

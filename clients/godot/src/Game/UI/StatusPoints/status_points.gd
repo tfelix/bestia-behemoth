@@ -64,34 +64,24 @@ func _ready() -> void:
 	_update_row_buttons()
 
 
-## Dresses the window in [UiStyle]'s colours, like the party and guild windows; the scene only places the nodes.
+## Picks the theme variations for the window's labels and buttons; the scene only places the nodes.
 func _style_window() -> void:
 	for header: Label in [%AttributesHeader, %CombatHeader]:
-		header.add_theme_font_size_override("font_size", 11)
-		header.add_theme_color_override("font_color", UiStyle.MUTED)
+		header.theme_type_variation = &"Caption"
 
-	var divider_style := StyleBoxLine.new()
-	divider_style.color = UiStyle.ROW_BG
-	divider_style.thickness = 1
-	%FooterDivider.add_theme_stylebox_override("separator", divider_style)
-
-	_status_points_label.add_theme_color_override("font_color", UiStyle.MUTED)
-	_status_points_value.add_theme_color_override("font_color", UiStyle.ACCENT)
-	_status_points_value.add_theme_font_size_override("font_size", 18)
-	_pending_cost_label.add_theme_color_override("font_color", UiStyle.MUTED)
-	_pending_cost_label.add_theme_font_size_override("font_size", 12)
+	_status_points_label.theme_type_variation = &"MutedLabel"
+	_status_points_value.theme_type_variation = &"AccentValue"
+	_pending_cost_label.theme_type_variation = &"Caption"
 	for label in [_status_points_label, _status_points_value, _pending_cost_label]:
 		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 
 	for button: Button in [_confirm_button, _cancel_button, _close_button]:
 		button.custom_minimum_size = Vector2(64, 28)
 		button.focus_mode = Control.FOCUS_NONE
-		button.add_theme_font_size_override("font_size", 13)
-	_confirm_button.add_theme_color_override("font_color", UiStyle.ACCENT)
-	_confirm_button.add_theme_color_override("font_hover_color", UiStyle.ACCENT)
+	_confirm_button.theme_type_variation = &"AccentButton"
 	# The title bar's own cross closes the window too, so this one stays quiet.
 	_close_button.flat = true
-	_close_button.add_theme_color_override("font_color", UiStyle.MUTED)
+	_close_button.theme_type_variation = &"QuietButton"
 
 
 func _collect_rows() -> Array:

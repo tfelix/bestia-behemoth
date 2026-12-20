@@ -14,12 +14,7 @@ var _rows: VBoxContainer
 func _ready() -> void:
 	visible = false
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.11, 0.095, 0.08, 0.96)
-	style.border_color = Color(0.62, 0.50, 0.32)
-	style.set_border_width_all(1)
-	style.set_content_margin_all(8)
-	add_theme_stylebox_override("panel", style)
+	theme_type_variation = &"Card"
 
 	_rows = VBoxContainer.new()
 	_rows.add_theme_constant_override("separation", 4)
@@ -34,10 +29,10 @@ func present(at: Vector2, title: String, lines: Array[String], actions: Array[Di
 		_rows.remove_child(child)
 		child.queue_free()
 
-	_rows.add_child(_label(title, _TITLE_SIZE, Color(1.0, 0.86, 0.35)))
+	_rows.add_child(_label(title, _TITLE_SIZE, UiStyle.TEXT))
 	for line in lines:
 		if not line.is_empty():
-			_rows.add_child(_label(line, _LINE_SIZE, Color(0.97, 0.93, 0.85)))
+			_rows.add_child(_label(line, _LINE_SIZE, UiStyle.MUTED))
 
 	for action in actions:
 		var button := Button.new()
