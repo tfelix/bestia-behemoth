@@ -36,7 +36,7 @@ func _init() -> void:
 	_dot = UiStyle.dot(UiStyle.OFFLINE)
 	line.add_child(_dot)
 
-	_crown = UiStyle.label("♛", 13, UiStyle.ACCENT)
+	_crown = UiStyle.label("♛", 13, UiStyle.LEADER)
 	_crown.tooltip_text = tr("GUILD_LEADER")
 	_crown.mouse_filter = Control.MOUSE_FILTER_PASS
 	_crown.custom_minimum_size = Vector2(14, 0)
