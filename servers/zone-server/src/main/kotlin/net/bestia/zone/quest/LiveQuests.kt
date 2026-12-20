@@ -1,6 +1,6 @@
 package net.bestia.zone.quest
 
-import net.bestia.zone.cluster.ghost.ComponentDue
+import net.bestia.zone.cluster.ghost.ChangeForOwner
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.identity.MasterEntityResolver
 import net.bestia.zone.quest.ecs.ActiveQuests
@@ -20,21 +20,22 @@ class LiveQuests(
     if (tracked.isEmpty) {
       return
     }
-    onPlayedMaster(masterId) { it.track(tracked) }
+    onPlayedMaster(masterId, QuestTracked(tracked)) { it.track(tracked) }
   }
 
   fun untrack(masterIds: Collection<Long>, questId: Long) {
-    masterIds.forEach { masterId -> onPlayedMaster(masterId) { it.untrack(questId) } }
+    masterIds.forEach { masterId -> onPlayedMaster(masterId, QuestUntracked(questId)) { it.untrack(questId) } }
   }
 
-  private fun onPlayedMaster(masterId: Long, change: (ActiveQuests) -> Unit) {
+  /** @param forOwner the same [change], for the node of a master whose player drives a bestia here */
+  private fun onPlayedMaster(masterId: Long, forOwner: ChangeForOwner, change: (ActiveQuests) -> Unit) {
     val accountId = sessions.activeMasters().entries.firstOrNull { it.value == masterId }?.key ?: return
     val masterEntityId = masters.selectedMasterEntityOf(accountId) ?: return
 
     world.post {
       get(masterEntityId, ActiveQuests::class)?.let {
         change(it)
-        ComponentDue.owe(this, masterEntityId, it)
+        ChangeForOwner.owe(this, masterEntityId, forOwner)
       }
     }
   }

@@ -1,6 +1,6 @@
 package net.bestia.zone.fact
 
-import net.bestia.zone.cluster.ghost.ComponentDue
+import net.bestia.zone.cluster.ghost.ChangeForOwner
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.fact.ecs.KnownFacts
 import net.bestia.zone.fact.persistence.MasterFact
@@ -60,7 +60,7 @@ class FactService(
     world.post {
       get(masterEntityId, KnownFacts::class)?.let {
         it.add(fact)
-        ComponentDue.owe(this, masterEntityId, it)
+        ChangeForOwner.owe(this, masterEntityId, FactLearned(fact))
       }
     }
   }
