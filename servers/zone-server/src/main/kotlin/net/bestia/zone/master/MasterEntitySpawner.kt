@@ -65,12 +65,8 @@ import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 import net.bestia.zone.account.persistence.Master
 import net.bestia.zone.account.persistence.MasterRepository
-import net.bestia.zone.guild.GuildMemberships
 import net.bestia.zone.guild.ecs.GuildMemberBeacon
 import net.bestia.zone.party.ecs.PartyMemberBeacon
-import net.bestia.zone.identity.ecs.GuildMembership
-import net.bestia.zone.identity.ecs.PartyMembership
-import net.bestia.zone.party.membership
 import net.bestia.zone.fact.FactService
 import net.bestia.zone.fact.ecs.KnownFacts
 import net.bestia.zone.quest.ecs.ActiveQuests
@@ -99,7 +95,7 @@ class MasterEntitySpawner(
   private val places: PlayerPlaces,
   private val playerBestiaEntitySpawner: PlayerBestiaEntitySpawner,
   private val itemStats: ItemStatCatalog,
-  private val guildMemberships: GuildMemberships,
+  private val freshMemberships: FreshMemberships,
   private val knownRecipeStore: KnownRecipeStore,
   private val questService: QuestService,
   private val factService: FactService,
@@ -125,8 +121,7 @@ class MasterEntitySpawner(
 
     // Read before any world scope: a party or guild change made while the master was away was not applied to
     // a body nobody played, so the memberships it carries may be stale.
-    val partyMembership = master.party?.membership()
-    val guildMembership = guildMemberships.of(masterId)
+    val memberships = freshMemberships.of(master)
 
     // Still in the world after a logout or disconnect that has not finished: picked up as it is, because a
     // reload from the database would roll it back to its last save and revive it if it died since.
@@ -135,8 +130,7 @@ class MasterEntitySpawner(
       remove(id, LogoutIntent::class)
       remove(id, DisconnectProtection::class)
       remove(id, PersistAndRemove::class)
-      if (partyMembership != null) add(id, partyMembership) else remove(id, PartyMembership::class)
-      if (guildMembership != null) add(id, guildMembership) else remove(id, GuildMembership::class)
+      memberships.putOn(this, id)
       id
     }
     if (reattached != null) {
@@ -207,8 +201,7 @@ class MasterEntitySpawner(
       add(id, inventory)
       add(id, equipment)
       add(id, WornGear())
-      partyMembership?.let { add(id, it) }
-      guildMembership?.let { add(id, it) }
+      memberships.putOn(this, id)
 
       val baseStatusValues = BaseStatusValues(
         strength = master.strength,

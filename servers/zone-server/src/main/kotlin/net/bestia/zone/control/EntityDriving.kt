@@ -16,6 +16,7 @@ import net.bestia.zone.cluster.handoff.DrivenEntityHooks
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.ecs.core.modify
 import net.bestia.zone.identity.ecs.ActivePlayer
+import net.bestia.zone.master.FreshMemberships
 import net.bestia.zone.master.OwnerComponentResync
 import net.bestia.zone.message.OperationErrorSMSG
 import net.bestia.zone.message.OutMessageProcessor
@@ -39,6 +40,7 @@ class EntityDriving(
   private val inbox: AccountTaskExecutor,
   @Lazy private val ownedBestias: OwnedBestiaSpawnService,
   @Lazy private val ownedBestiasPublisher: OwnedBestiasPublisher,
+  @Lazy private val freshMemberships: FreshMemberships,
 ) : DrivenEntityHooks {
 
   /** [entityId] looks after itself again. */
@@ -92,8 +94,13 @@ class EntityDriving(
     val masterId = sessions.getMasterId(accountId)
     val drivesMaster = sessions.getSelectedMasterEntityId(accountId) == entityId
     inbox.onIo(accountId) {
-      // As after a master select: the bestias that wait in the database for this ground, and a list for this node.
-      if (drivesMaster) ownedBestias.bringBack(accountId, masterId)
+      // As after a master select: the memberships the master missed while nobody played it, the bestias that
+      // wait in the database for this ground, and a list for this node.
+      if (drivesMaster) {
+        val memberships = freshMemberships.of(masterId)
+        inbox.onTick(accountId) { memberships?.putOn(this, entityId) }
+        ownedBestias.bringBack(accountId, masterId)
+      }
       ownedBestiasPublisher.publish(accountId)
     }
   }
