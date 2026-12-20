@@ -6,8 +6,8 @@
 Each bestia gets two square images, both from GPT Image 2.6 Sunburst (2K, Mittel, Unbegrenzt):
 - sheet: front, back, right and left view in a 2x2 grid on light grey, as input for a mesh generator. Cut it into
   its four quadrants later.
-- compendium: a watercolour painting in its habitat on white. Generate it with the bestia's own sheet attached as
-  reference (the `reference` column), so both images show the same design.
+- compendium: a watercolour painting in its habitat on white, with its effects (fire, smoke, glow). Generate it with
+  the bestia's own sheet attached as reference (the `reference` column), so both images show the same body.
 """
 import csv
 from pathlib import Path
@@ -22,7 +22,7 @@ CLEAN_ANIME = (
     "simple readable shapes, a small bright palette, friendly appeal, no fine texture detail."
 )
 
-# The game draws these as particles, so the mesh and its texture must not contain them.
+# The game draws these as particles, so the sheet must not contain them. The painting shows them.
 NO_EFFECTS = (
     "Do not draw any fire, flames, embers, sparks, smoke, steam, mist, glow, light rays, magic or particles; "
     "the game adds these as effects."
@@ -36,9 +36,14 @@ SIZE = {
 }
 
 
-def effects_sentence(bestia: dict) -> str:
+def left_out_effects(bestia: dict) -> str:
     effects = bestia.get("effects")
     return f"In particular, leave out {effects}; draw only the solid body." if effects else ""
+
+
+def shown_effects(bestia: dict) -> str:
+    effects = bestia.get("effects")
+    return f"Unlike the sheet, the painting also shows {effects}." if effects else ""
 
 
 def sheet_prompt(bestia: dict) -> str:
@@ -55,7 +60,7 @@ def sheet_prompt(bestia: dict) -> str:
         "Flat colours only: no shading, no shadow tones, no highlights, no gradients, no cast shadows. "
         "Plain very light neutral grey background (#f0f0f0).",
         NO_EFFECTS,
-        effects_sentence(bestia),
+        left_out_effects(bestia),
         "All four views match exactly: same colours, markings and number of parts, with no extra or missing limbs, "
         "tails, ears, eyes or fingers.",
         CLEAN_ANIME,
@@ -66,11 +71,10 @@ def sheet_prompt(bestia: dict) -> str:
 def compendium_prompt(bestia: dict) -> str:
     return " ".join(filter(None, [
         f"Hand-drawn watercolour illustration of {bestia['name']} for a naturalist's bestiary.",
-        "The attached model sheet is the exact design: same body shape, colours, markings and number of parts, "
-        "with no extra tails, limbs or features and nothing the sheet does not show.",
+        "The attached model sheet is the exact body: same shape, colours, markings and number of parts, "
+        "with no extra tails, limbs or features.",
         bestia["look"],
-        NO_EFFECTS,
-        effects_sentence(bestia),
+        shown_effects(bestia),
         f"It is shown {bestia['setting']}, in a lively, natural pose.",
         "Loose pencil underdrawing, soft transparent watercolour washes with gentle blooms, visible paper grain, "
         "the scene fading out to plain white paper at the edges, white background, no vignette or dark corners.",

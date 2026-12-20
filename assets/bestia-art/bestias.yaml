@@ -5,7 +5,8 @@
 #       Describe the design itself; never name a creature from another game.
 # setting: where the compendium painting shows it, as "<pose> <place>".
 # size: small, medium, large or huge (bosses).
-# effects: fire, smoke, glow and the like that the game adds as particles. Never part of look.
+# effects: fire, smoke, glow and the like that the game adds as particles. Never part of look. The painting shows
+#          them, the sheet does not.
 #
 # Ids and names follow bestia-docs data/bestias.yaml; the guardians, rift and event mobs at the end only exist in
 # the zone. Townsfolk, envoys, priests and the GM Bestia are people, not bestia, so they are not listed.
@@ -194,8 +195,9 @@
   name: Lanternwisp
   size: small
   look: >-
-    A pale icy-blue flame shaped like a teardrop, with a faint face of two hollow dark eyes. Instead of legs, a thin
-    curling wisp trails below it as it floats.
+    A teardrop-shaped body of pale icy blue with a pointed, curling tip on top and a face of two hollow dark eyes.
+    Instead of legs, a thin curling tail hangs below it as it floats.
+  effects: the cold flame flickering around its body and its pale glow
   setting: bobbing over a dark marsh at night
 
 - id: 24
@@ -311,8 +313,9 @@
   name: Jellyveil
   size: medium
   look: >-
-    A see-through, pale-blue jellyfish with a round bell, a soft glow inside it and two small dark eye dots. Long
-    thin threads trail below the bell.
+    A pale-blue jellyfish with a round, partly see-through bell, two small dark eye dots and long thin threads
+    trailing below the bell.
+  effects: the soft glow inside its bell
   setting: drifting in the shallow surf after a storm
 
 - id: 38
@@ -356,8 +359,9 @@
   name: Mummy
   size: medium
   look: >-
-    A gaunt figure wrapped in yellowed bandages, with loose ends trailing from its arms and two small glowing eyes in
-    a gap of the wrappings.
+    A gaunt figure wrapped in yellowed bandages, with loose ends trailing from its arms and two small pale-yellow
+    eyes in a gap of the wrappings.
+  effects: the glow of its eyes
   setting: shambling down a dim tomb corridor
 
 - id: 43
@@ -382,8 +386,9 @@
   name: Basker
   size: medium
   look: >-
-    A red-orange lizard whose scales glow faintly at their edges, with a row of small frills down its spine, a long
-    tail and clawed feet.
+    A red-orange lizard with yellow-orange edges on its scales, a row of small frills down its spine, a long tail
+    and clawed feet.
+  effects: the faint glow at the edges of its scales
   setting: soaking up sun on a hot rock
 
 - id: 47
@@ -401,8 +406,9 @@
   name: Magmaslug
   size: small
   look: >-
-    A slug of living lava: a glowing orange body under plates of dark crusted rock, with bright cracks between the
-    plates and two short eye stalks.
+    A slug with a bright orange body under plates of dark crusted rock, orange cracks between the plates and two
+    short eye stalks.
+  effects: the lava glow and heat shimmer of its body
   setting: oozing across cooling black rock
 
 - id: 49
@@ -489,7 +495,8 @@
   name: Duskstalker
   size: medium
   look: >-
-    A black lynx with tufted ears, violet eyes, a short tail, and wisps of shadow trailing from its paws.
+    A black lynx with tufted ears, violet eyes and a short tail.
+  effects: the wisps of shadow trailing from its paws
   setting: prowling a dark pine forest
 
 - id: 60
@@ -516,7 +523,8 @@
   size: medium
   look: >-
     A slender, long-bodied drake with sky-blue scales, a pearl-white belly, four short legs, frilled fins on its
-    cheeks and a row of soft fins down its back. Wisps of steam rise from its nostrils.
+    cheeks and a row of soft fins down its back.
+  effects: the wisps of steam rising from its nostrils
   setting: coiled in a steaming pool
 
 - id: 63
@@ -533,8 +541,9 @@
   name: Dustwraith
   size: medium
   look: >-
-    A whirl of sand-coloured dust shaped like a hooded figure in a tattered shroud, with two cold, pale eyes. Its
-    lower half fades into a small spinning dust devil.
+    A hooded figure in a tattered sand-coloured shroud, with two cold, pale eyes in the dark of its hood. Below the
+    waist the shroud narrows into a twisted point instead of legs.
+  effects: the whirling dust its body is made of and the small dust devil spinning below it
   setting: drifting over cold dunes at dusk
 
 - id: 65
@@ -551,8 +560,8 @@
   name: Kelpie
   size: large
   look: >-
-    A dark blue-black water horse that is always dripping, with a mane and tail of wet seaweed and a saddle and
-    reins made of kelp.
+    A dark blue-black water horse with a mane and tail of wet seaweed and a saddle and reins made of kelp.
+  effects: the water dripping from it
   setting: standing calmly at the edge of a lake
 
 - id: 67
@@ -560,7 +569,8 @@
   name: Moonmare
   size: large
   look: >-
-    A pale white unicorn with a silvery mane and tail that glow softly, and a spiral horn of pearl.
+    A pale white unicorn with a silvery mane and tail and a spiral horn of pearl.
+  effects: the soft glow of its mane and tail
   setting: standing in a moonlit forest glade
 
 - id: 68
@@ -586,8 +596,9 @@
   name: Banshee
   size: medium
   look: >-
-    A weeping ghost of a woman with long white hair, a pale face with dark tear streaks, and a flowing grey gown that
-    fades into mist below her waist.
+    A weeping ghost of a woman with long white hair, a pale face with dark tear streaks, and a flowing grey gown
+    that narrows into a ragged point below her waist, with no feet.
+  effects: the mist her gown fades into
   setting: floating over a misty bog
 
 - id: 73
@@ -595,8 +606,9 @@
   name: Salamander
   size: medium
   look: >-
-    A lizard made of pure flame, with a bright yellow core, orange-red flame outlines and flickering flame tufts
-    along its spine.
+    A slender lizard with smooth bright-yellow skin, red-orange flanks and a row of pointed red-orange spines down
+    its back.
+  effects: the flames that cover its body and flicker along its spine
   setting: swimming through a river of lava
 
 - id: 74
@@ -613,8 +625,8 @@
   name: Rift Crawler
   size: large
   look: >-
-    A tangle of thin purple limbs around a dark core, with a single glowing violet eye. Parts of it look faint, as if
-    they were only half in this world.
+    A tangle of thin purple limbs around a dark core, with a single violet eye.
+  effects: the glow of its eye and the faint, flickering look of its limbs, as if only half in this world
   setting: crawling out of a glowing violet crack in corrupted ground
 
 - id: 77
@@ -622,7 +634,8 @@
   name: Fallen Knight
   size: medium
   look: >-
-    An empty suit of dark steel armour with two glowing eyes inside the helm, a torn cape and a notched sword.
+    An empty suit of dark steel armour with two pale eyes inside the helm, a torn cape and a notched sword.
+  effects: the glow of the eyes in its helm
   setting: standing guard on a ruined battlefield
 
 - id: 106
@@ -630,8 +643,9 @@
   name: Grinlantern
   size: small
   look: >-
-    A round orange pumpkin with a candle burning inside and a jagged grin. A short curly stem on top, and two leafy
-    vine arms.
+    A round orange pumpkin with a jagged carved grin, the inside of the grin plain yellow. A short curly stem on
+    top, and two leafy vine arms.
+  effects: the candle burning inside it and the light shining out of its grin
   setting: sitting in a moonlit pumpkin patch
 
 - id: 107
@@ -674,8 +688,9 @@
   name: Grave Wisp
   size: small
   look: >-
-    A cold, pale-green flame shaped like a teardrop, with a faint face of two hollow eyes and a thin wisp trailing
-    below it.
+    A teardrop-shaped body of pale green with a pointed, curling tip on top and a face of two hollow eyes. A thin
+    curling tail hangs below it.
+  effects: the cold flame flickering around its body and its pale glow
   setting: drifting above a lonely grave
 
 - id: 131
@@ -684,7 +699,8 @@
   size: small
   look: >-
     A tangle of black bristles like a dark round bush, with two small yellow eyes. A thin stalk rises from its top
-    and curves forward, dangling a warm yellow light.
+    and curves forward, dangling a small round yellow bulb.
+  effects: the warm light of the bulb
   setting: hiding in the reeds of a misty bog, its light swaying
 
 - id: 132
@@ -721,8 +737,9 @@
   name: War Wraith
   size: large
   look: >-
-    A tall shape of dark smoke draped in torn war banners, with a crown of broken spear shafts and a pale light
-    burning in its chest.
+    A tall dark-grey hooded shape draped in torn war banners, with a crown of broken spear shafts and a pale stone
+    set in its chest. Its body narrows into ragged points below, with no legs.
+  effects: the dark smoke its body is made of and the pale light burning in its chest
   setting: walking across a battlefield on a moonless night
 
 - id: 46
@@ -730,8 +747,9 @@
   name: Boulderkin
   size: large
   look: >-
-    A walking hill of grey-brown stone with a broad body, deep cracks, huge rocky fists, small glowing eyes and
-    tufts of grass on its shoulders.
+    A walking hill of grey-brown stone with a broad body, deep cracks, huge rocky fists, small yellow eyes and tufts
+    of grass on its shoulders.
+  effects: the glow of its eyes
   setting: plodding through a canyon in the badlands
 
 - id: 51
@@ -739,7 +757,8 @@
   name: Sunmane
   size: large
   look: >-
-    A golden lion with a huge mane that glows like the dawn, fading from yellow to warm orange at the tips.
+    A golden lion with a huge mane that fades from yellow to warm orange at the tips.
+  effects: the dawn-like glow of its mane
   setting: leading its pride across the savanna at sunrise
 
 - id: 71
@@ -782,8 +801,9 @@
   name: Oathbound Revenant
   size: medium
   look: >-
-    An undead captain in heavy grey plate with a torn tabard, two glowing eyes inside the helm and a sword planted in
+    An undead captain in heavy grey plate with a torn tabard, two pale eyes inside the helm and a sword planted in
     front of it.
+  effects: the glow of its eyes
   setting: holding its line on an old battlefield
 
 - id: 135
@@ -803,7 +823,8 @@
   size: huge
   look: >-
     A towering figure in an oversized black cloak that hides its hands and feet. Its head is an orange skull with
-    red glowing eyes and a mouth full of fangs.
+    red eyes and a mouth full of fangs.
+  effects: the glow of its eyes
   setting: looming over a dark plain, cloak billowing
 
 - id: 79
@@ -827,7 +848,8 @@
   name: Flamestripe
   size: huge
   look: >-
-    A tiger with an orange coat and black stripes that glow like coals at their edges, with a fiery tail tip.
+    A tiger with an orange coat, black stripes with ember-orange edges and a dark-red tail tip.
+  effects: the coal-like glow along its stripes and the flame on its tail tip
   setting: stalking through smoke over a burning savanna
 
 - id: 82
@@ -853,8 +875,9 @@
   name: Lakesong Undine
   size: medium
   look: >-
-    A spirit of clear water shaped like a woman, with a turquoise body that is partly see-through, long flowing hair
-    made of water and a gown that turns into a stream.
+    A water spirit shaped like a woman, with a smooth turquoise body that is partly see-through, long flowing hair
+    shaped like water, and a long gown whose hem spreads into a wide pool on the ground.
+  effects: the flowing water and splashes of her hair and gown
   setting: singing on a still lake at dawn
 
 - id: 85
@@ -871,7 +894,9 @@
   name: Ninefold Vixen
   size: medium
   look: >-
-    An elegant coral-orange fox with nine flaming tails, each with a white tip, and red markings around her eyes.
+    An elegant coral-orange fox with nine long bushy tails fanned out behind her, each with a white tip, and red
+    markings around her eyes.
+  effects: the flames along her tails
   setting: leaping between old shrines in the mountains
 
 - id: 87
@@ -888,8 +913,9 @@
   name: Lantern Mother
   size: medium
   look: >-
-    A great pale-green flame shaped like a woman with flowing hair, surrounded by several small wisps that orbit
-    her.
+    A great pale-green figure shaped like a woman, with long flowing hair and a body that narrows into a pointed
+    tail instead of legs.
+  effects: the cold flame her body is made of and the small wisps that orbit her
   setting: floating over a bog at night
 
 - id: 89
@@ -914,7 +940,8 @@
   name: Fumarole Dragon
   size: huge
   look: >-
-    A dragon with sulphur-yellow scales, crusted mineral spikes on its back, and yellow gas rising from its jaws.
+    A dragon with sulphur-yellow scales and crusted mineral spikes on its back.
+  effects: the yellow gas rising from its jaws
   setting: sleeping in a yellow hot-spring basin
 
 - id: 92
@@ -922,7 +949,8 @@
   name: Antlered Ancient
   size: huge
   look: >-
-    A white stag with glowing antlers made of light, a pale glowing coat and gentle golden eyes.
+    A white stag with tall pale-gold antlers, a white coat and gentle golden eyes.
+  effects: the light its antlers are made of and the glow of its coat
   setting: standing in an old forest glade
 
 - id: 93
@@ -930,7 +958,8 @@
   name: Garm
   size: huge
   look: >-
-    A giant wolf of ice with pale-blue fur, ice crystals along its spine, frost breath and glowing pale eyes.
+    A giant wolf of ice with pale-blue fur, ice crystals along its spine and pale eyes.
+  effects: its frost breath and the glow of its eyes
   setting: howling on a tundra in a blizzard
 
 - id: 94
@@ -938,8 +967,8 @@
   name: Stormcaller Roc
   size: huge
   look: >-
-    A huge yellow bird of prey with wide wings that crackle with lightning, a crest of spiked feathers and fierce
-    eyes.
+    A huge yellow bird of prey with wide wings, a crest of spiked feathers and fierce eyes.
+  effects: the lightning crackling over its wings
   setting: calling down lightning above a mountain peak
 
 - id: 95
@@ -963,8 +992,8 @@
   name: Magma Titan
   size: huge
   look: >-
-    A walking volcano with a body of black rock, glowing lava cracks, a crater on its back that smokes, and huge
-    fists.
+    A walking volcano with a body of black rock, orange cracks running over it, a crater on its back and huge fists.
+  effects: the lava glow in its cracks and the smoke rising from its crater
   setting: rising from a lava field
 
 - id: 98
@@ -981,8 +1010,9 @@
   name: The Hollow King
   size: huge
   look: >-
-    A skeletal king in dark armour with a black crown, a long tattered cloak and a dark sword. Two cold lights burn
-    in his eye sockets.
+    A skeletal king in dark armour with a black crown, a long tattered cloak and a dark sword. Two small pale-blue
+    points sit in his eye sockets.
+  effects: the cold light burning in his eye sockets
   setting: sitting on a throne in a ruined hall
 
 - id: 100
@@ -990,7 +1020,8 @@
   name: Ember Phoenix
   size: huge
   look: >-
-    A huge bird of living flame with long, flowing tail feathers and wings that glow red to yellow.
+    A huge bird with red-orange feathers turning yellow at the tips, long flowing tail feathers and wide wings.
+  effects: the flames its body is made of and the glow of its wings
   setting: rising from fresh lava
 
 - id: 101
@@ -998,7 +1029,8 @@
   name: Ossuary Wyrm
   size: huge
   look: >-
-    The skeleton of an ancient dragon, its bones bleached and cracked, with violet light burning in its skull.
+    The skeleton of an ancient dragon, its bones bleached and cracked, with violet eye sockets in its skull.
+  effects: the violet light burning in its skull
   setting: crawling across a cold desert of dark stone
 
 - id: 102
@@ -1024,7 +1056,8 @@
   name: Ember Sovereign
   size: huge
   look: >-
-    A living mass of magma and slag shaped like a crowned giant, glowing red-orange through cracks of black crust.
+    A giant of black crust shaped like a crowned figure, with red-orange cracks all over it.
+  effects: the magma glow through its cracks and the dripping slag
   setting: standing in a deep volcanic cave
 
 - id: 105
@@ -1068,7 +1101,8 @@
   name: Rift Warden
   size: large
   look: >-
-    A shape of violet light inside a frame of floating stone blocks, with a single glowing eye.
+    A tall violet diamond-shaped core with a single eye, inside a frame of floating stone blocks.
+  effects: the violet light its core is made of and the glow of its eye
   setting: standing in front of a glowing rift
 
 - id: 117
@@ -1076,7 +1110,8 @@
   name: Storm Heron
   size: large
   look: >-
-    A grey heron as tall as a man, with long legs, a long neck, and feathers crackling with blue sparks.
+    A grey heron as tall as a man, with long legs and a long neck.
+  effects: the blue sparks crackling over its feathers
   setting: wading in a marsh as a storm breaks at dusk
 
 - id: 118
@@ -1108,7 +1143,8 @@
   name: Rift Crystal
   size: medium
   look: >-
-    A cluster of violet crystals growing out of the ground, with a soft glow pulsing inside them.
+    A cluster of violet crystals growing out of the ground.
+  effects: the glow pulsing inside the crystals
   setting: growing at the edge of an open rift
 
 - id: 122
@@ -1116,7 +1152,9 @@
   name: Void Sovereign
   size: huge
   look: >-
-    A crowned shadow taller than a house, with a body of dark smoke, long thin arms and two white eyes.
+    A crowned figure taller than a house, with a ragged dark body, long thin arms and two white eyes. Below the
+    waist it trails into ragged points.
+  effects: the dark smoke its body is made of
   setting: rising out of a tear in the sky at the end of the world
 
 - id: 123
