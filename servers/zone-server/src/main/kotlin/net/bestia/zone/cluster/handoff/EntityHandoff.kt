@@ -32,9 +32,9 @@ import java.util.concurrent.CompletableFuture
  * The sending side of a handoff. An entity that stands on another node's ground is given to that node: who
  * simulates an entity follows from where it stands.
  *
- * A player in play goes as a group: the master, the entity it drives, and its bestias on the same ground,
- * together with the session. The session follows the master. A bestia the player does not drive crosses alone,
- * before or after its master, and is a part of the session only on the node the master is played on.
+ * The session of a player follows the entity it drives. That entity takes along whatever of the player steps
+ * over with it. A master or a bestia the player does not drive crosses alone, and a bestia is a part of the
+ * session only on the node the session is on.
  *
  * The entities leave this world before the other node answers, so at no time two nodes simulate them. Until
  * the answer their images are kept here. Saved entities are offered only once this node's writes about them
@@ -110,29 +110,27 @@ class EntityHandoff(
   }
 
   private fun letGoOf(world: World, accountId: Long, entities: List<Crosser>) {
-    val (masterId, activeId) = try {
-      sessions.getSelectedMasterEntityId(accountId) to sessions.getActiveEntityId(accountId)
+    val activeId = try {
+      sessions.getActiveEntityId(accountId)
     } catch (_: NoActiveSessionException) {
       // Nobody plays them here, so each is where its ground says, like any other entity.
       entities.forEach { letGo(world, listOf(it.id), it.to, accountId = null) }
       return
     }
 
-    // The session follows the master, and only together with the entity the player drives.
-    val to = entities.firstOrNull { it.id == masterId }?.to
-    val group = if (to != null && entities.any { it.id == activeId && it.to == to }) entities.filter { it.to == to } else emptyList()
-    if (to != null && group.isNotEmpty()) letGo(world, group.map { it.id }.sortedBy { it != masterId }, to, accountId)
+    // The session follows the entity the player drives. Whatever of the player goes the same way goes along.
+    val to = entities.firstOrNull { it.id == activeId }?.to
+    val group = if (to != null) entities.filter { it.to == to } else emptyList()
+    if (to != null) letGo(world, group.map { it.id }.sortedBy { it != activeId }, to, accountId)
 
-    // The master and the driven entity wait for each other. Any other is where its ground says.
+    // Any other is where its ground says, the master too while the player drives a bestia.
     for (alone in entities - group.toSet()) {
-      if (alone.id == masterId || alone.id == activeId) continue
-
       played.lets(world, accountId, alone.id)
       letGo(world, listOf(alone.id), alone.to, accountId = null)
     }
   }
 
-  /** @param accountId set when [ids] are a player in play, the master first */
+  /** @param accountId set when [ids] are a player in play, the driven entity first */
   private fun letGo(world: World, ids: List<EntityId>, to: Int, accountId: Long?) {
     val images = try {
       ids.map { codec.encode(world, it) }
