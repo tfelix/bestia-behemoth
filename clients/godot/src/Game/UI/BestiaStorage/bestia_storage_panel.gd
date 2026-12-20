@@ -47,7 +47,7 @@ var _swap_confirm: Button
 
 
 func _ready() -> void:
-	add_theme_stylebox_override("panel", UiStyle.flat(UiStyle.PANEL_BG, 0, 0))
+	theme_type_variation = &"WindowBody"
 	_build()
 
 	ConnectionManager.on(BestiaStorageSMSG).connect(_on_storage)

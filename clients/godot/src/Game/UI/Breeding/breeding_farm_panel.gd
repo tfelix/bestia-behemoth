@@ -30,7 +30,7 @@ var _take_egg: Button
 
 
 func _ready() -> void:
-	add_theme_stylebox_override("panel", UiStyle.flat(UiStyle.PANEL_BG, 0, 0))
+	theme_type_variation = &"WindowBody"
 	custom_minimum_size = Vector2(360, 300)
 	_build()
 

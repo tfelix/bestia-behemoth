@@ -4,21 +4,10 @@ class_name OwnedSlots
 ##
 ## Slot 0 is the master, slot n the n-th bestia in the order [method EntityManager.get_owned_entity_ids] lists.
 
-## The map's own player marker colour, so driving the master looks as it always did.
-const MASTER_COLOR := Color(1.0, 0.86, 0.35)
-const EMPTY_COLOR := Color(0.45, 0.45, 0.45)
-
-## Saturated, and kept clear of the pale blue of the player's map marks.
-const _BESTIA_COLORS: Array[Color] = [
-	Color(1.0, 0.45, 0.25),
-	Color(0.95, 0.35, 0.85),
-	Color(0.6, 1.0, 0.3),
-	Color(0.6, 0.45, 1.0),
-	Color(0.2, 0.85, 0.7),
-	Color(1.0, 0.65, 0.75),
-	Color(0.95, 0.95, 0.95),
-	Color(0.85, 0.15, 0.3),
-]
+## The colours are [GamePalette]'s owned-slot group.
+static var MASTER_COLOR: Color = GamePalette.current().master_slot
+static var EMPTY_COLOR: Color = GamePalette.current().empty_slot
+static var _BESTIA_COLORS: Array[Color] = GamePalette.current().bestia_slots
 
 
 static func color_of(slot: int) -> Color:

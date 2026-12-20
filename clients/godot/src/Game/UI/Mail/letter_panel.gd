@@ -40,7 +40,7 @@ var _send: Button
 
 
 func _ready() -> void:
-	add_theme_stylebox_override("panel", UiStyle.flat(UiStyle.PANEL_BG, 0, 0))
+	theme_type_variation = &"WindowBody"
 	custom_minimum_size = Vector2(640, 420)
 	_build()
 	_show_reader(null)
