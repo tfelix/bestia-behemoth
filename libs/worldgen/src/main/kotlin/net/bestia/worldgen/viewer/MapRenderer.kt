@@ -365,7 +365,7 @@ class MapRenderer(
       // First, under everything: the partition is a backdrop that says where you are, and a road or a
       // seam marker has to stay legible over it.
       val regionStats = if (drawsRegions) {
-        regionOverlay!!.draw(g, view, options.regionLabels)
+        regionOverlay.draw(g, view, options.regionLabels)
       } else {
         RegionOverlay.Stats.NONE
       }
@@ -381,7 +381,7 @@ class MapRenderer(
       // After the features and before the seam markers: the graph is derived *from* the roads, so it reads
       // best drawn over them, and a red seam marker has to stay on top of everything.
       val navStats = if (drawsNav) {
-        navOverlay!!.draw(g, view, options.navWilderness)
+        navOverlay.draw(g, view, options.navWilderness)
       } else {
         NavGraphOverlay.Stats.NONE
       }
