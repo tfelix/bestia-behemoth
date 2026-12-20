@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="GamePalette" format=3]
+
+[ext_resource type="Script" path="res://Theme/game_palette.gd" id="1_palette"]
+
+[resource]
+script = ExtResource("1_palette")
+gold = Color(1, 0.82, 0.35, 1)
+online = Color(0.42, 0.77, 0.42, 1)
+offline = Color(0.42, 0.404, 0.373, 1)
+party = Color(0.55, 0.88, 0.55, 1)
+guild = Color(0.8, 0.66, 1, 1)
+whisper = Color(1, 0.45, 0.85, 1)
+announcement = Color(0.94, 0.64, 0.37, 1)
+notice = Color(0.95, 0.82, 0.35, 1)
+item_link = Color(0.62, 0.85, 1, 1)
+master_slot = Color(1, 0.86, 0.35, 1)
+empty_slot = Color(0.45, 0.45, 0.45, 1)
+bestia_slots = Array[Color]([Color(1, 0.45, 0.25, 1), Color(0.95, 0.35, 0.85, 1), Color(0.6, 1, 0.3, 1), Color(0.6, 0.45, 1, 1), Color(0.2, 0.85, 0.7, 1), Color(1, 0.65, 0.75, 1), Color(0.95, 0.95, 0.95, 1), Color(0.85, 0.15, 0.3, 1)])

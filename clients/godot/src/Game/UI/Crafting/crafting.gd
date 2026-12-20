@@ -59,7 +59,7 @@ const _ETCH_BESTIA := "etchBestia"
 const _CALL_OFF_ETCHING := "callOffEtching"
 const _BIND_ENCHANTMENT := "bindEnchantment"
 
-const _SHORT_COLOR := UiStyle.DANGER
+static var _SHORT_COLOR := UiStyle.DANGER
 
 const _RAIL_ICON_SIZE := 24
 

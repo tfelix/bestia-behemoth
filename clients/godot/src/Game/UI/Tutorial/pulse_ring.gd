@@ -6,7 +6,7 @@ extends Control
 const _PERIOD_SECONDS := 1.4
 const _GROWTH := 14.0
 const _GAP := 3.0
-const _COLOUR := UiStyle.ACCENT
+static var _COLOUR := UiStyle.ACCENT
 
 var _target: Control
 var _phase := 0.0

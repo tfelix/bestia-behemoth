@@ -42,24 +42,14 @@ var _frame_tween: Tween
 const BNET_MODE_MAP: Array[int] = [3, 0, 1, 2]
 const _WHISPER_MODE_INDEX := 3
 
-## Red, for something that did not happen: a refusal, a failure, an action the server turned down.
-const _ERROR_COLOR := Color(0.90, 0.35, 0.35)
-
-## Yellow, for something the player should know but was not refused - a notice rather than a denial.
-##
-## Distinct from [constant _ERROR_COLOR] because the two read differently at a glance, which is the whole
-## value of colouring them at all: red is "that did not happen", yellow is "here is something you need".
-const _SYSTEM_COLOR := Color(0.95, 0.82, 0.35)
-
-## Blue, for something of the player's own that can be looked at more closely - the ink the map already draws
-## their own marks in.
-const _ITEM_COLOR := Color(0.62, 0.85, 1.0)
-
-## Green for the party, violet for the guild and magenta for a whisper, so a line says who heard it before it
-## is read. Kept clear of the red, yellow and blue above.
-const _PARTY_COLOR := Color(0.55, 0.88, 0.55)
-const _GUILD_COLOR := UiStyle.GUILD
-const _WHISPER_COLOR := Color(1.0, 0.45, 0.85)
+## One colour per kind of line, so a line says what it is before it is read: red for what did not happen,
+## then [GamePalette]'s notice, item link and channel colours.
+static var _ERROR_COLOR := UiStyle.DANGER
+static var _SYSTEM_COLOR := GamePalette.current().notice
+static var _ITEM_COLOR := GamePalette.current().item_link
+static var _PARTY_COLOR := GamePalette.current().party
+static var _GUILD_COLOR := UiStyle.GUILD
+static var _WHISPER_COLOR := GamePalette.current().whisper
 
 var _whisper_address := WhisperAddressReader.new()
 

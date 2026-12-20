@@ -1,33 +1,73 @@
 class_name UiStyle
 extends RefCounted
 
-## The look the party and guild windows share, in code rather than in scenes: both build their rows at runtime,
-## one per member, so a scene per row would only be a second copy of what these make.
+## Builders for windows made in code rather than in scenes, and the colours they use. Party, guild, auction and
+## most other runtime-built windows make their rows here, one per entry, so a scene per row would only be a
+## second copy of what these make.
 ##
-## The colours are the tokens of [code]Theme/bestia_theme.tres[/code] (warm charcoal, teal accent): keep both in step.
+## Nothing here owns a colour. The interface tokens are the Palette type of [code]Theme/bestia_theme.tres[/code]
+## and the bar fills are its HpBar, ManaBar and ExpBar variations; the colours that mean something in the
+## game come from [GamePalette]. Change them there and the windows built here follow.
 
-const PANEL_BG := Color(0.11, 0.106, 0.098)
-const ROW_BG := Color(0.153, 0.145, 0.129)
-const ROW_HOVER_BG := Color(0.188, 0.176, 0.157)
+const _THEME: Theme = preload("res://Theme/bestia_theme.tres")
+
+## The theme variations [method label] picks from: a label whose size and colour match one of these takes the
+## variation instead of its own overrides, so editing the variation in the theme restyles it too.
+const _LABEL_VARIATIONS: Array[StringName] = [
+	&"Caption", &"SmallLabel", &"SmallMutedLabel", &"BodyLabel", &"MenuMutedLabel", &"DangerLabel"
+]
+
+static var PANEL_BG: Color = _token(&"surface")
+static var ROW_BG: Color = _token(&"raised")
+static var ROW_HOVER_BG: Color = _token(&"raised_hover")
 ## The player's own row, so it is found at a glance in a long list.
-const SELF_BORDER := Color(0.365, 0.792, 0.647)
-const BAR_BG := Color(0.059, 0.055, 0.047)
-const HP_FILL := Color(0.85, 0.29, 0.29)
-const MANA_FILL := Color(0.31, 0.55, 0.94)
-const EXP_FILL := Color(0.91, 0.72, 0.29)
-const TEXT := Color(0.925, 0.922, 0.902)
-const MUTED := Color(0.639, 0.62, 0.576)
-const BORDER := Color(0.231, 0.22, 0.2)
-const ACCENT := Color(0.365, 0.792, 0.647)
+static var SELF_BORDER: Color = _token(&"accent")
+static var BAR_BG: Color = _token(&"deep")
+static var TEXT: Color = _token(&"text")
+static var MUTED: Color = _token(&"muted")
+static var BORDER: Color = _token(&"border")
+static var ACCENT: Color = _token(&"accent")
+static var DANGER: Color = _token(&"danger")
+
+static var HP_FILL: Color = _bar_fill(&"HpBar")
+static var MANA_FILL: Color = _bar_fill(&"ManaBar")
+static var EXP_FILL: Color = _bar_fill(&"ExpBar")
+
 ## Money, and the owner's and the leader's mark.
-const GOLD := Color(1.0, 0.82, 0.35)
-const ONLINE := Color(0.42, 0.77, 0.42)
-const OFFLINE := Color(0.42, 0.404, 0.373)
+static var GOLD: Color = GamePalette.current().gold
+static var ONLINE: Color = GamePalette.current().online
+static var OFFLINE: Color = GamePalette.current().offline
 ## Guild chat, and guild members on the map.
-const GUILD := Color(0.80, 0.66, 1.0)
+static var GUILD: Color = GamePalette.current().guild
 ## Orange, for an announcement to everyone online: in the chat and on its banner.
-const ANNOUNCEMENT := Color(0.94, 0.64, 0.37)
-const DANGER := Color(0.90, 0.38, 0.38)
+static var ANNOUNCEMENT: Color = GamePalette.current().announcement
+
+static var _label_variation_of: Dictionary = _label_variations()
+
+
+static func _token(name: StringName) -> Color:
+	return _THEME.get_color(name, &"Palette")
+
+
+static func _bar_fill(variation: StringName) -> Color:
+	return (_THEME.get_stylebox(&"fill", variation) as StyleBoxFlat).bg_color
+
+
+static func _label_variations() -> Dictionary:
+	var by_look := {}
+	for variation in _LABEL_VARIATIONS:
+		var size := _THEME.default_font_size
+		if _THEME.has_font_size(&"font_size", variation):
+			size = _THEME.get_font_size(&"font_size", variation)
+		var color := _THEME.get_color(&"font_color", &"Label")
+		if _THEME.has_color(&"font_color", variation):
+			color = _THEME.get_color(&"font_color", variation)
+		by_look[_look(size, color)] = variation
+	return by_look
+
+
+static func _look(font_size: int, color: Color) -> String:
+	return "%d %s" % [font_size, color.to_html()]
 
 
 static func flat(bg: Color, radius: int = 4, margin: int = 6, border_color: Color = Color.TRANSPARENT, border: int = 0) -> StyleBoxFlat:
@@ -69,8 +109,12 @@ static func set_bar(progress: ProgressBar, current: int, maximum: int) -> void:
 static func label(text: String = "", font_size: int = 13, color: Color = TEXT) -> Label:
 	var lbl := Label.new()
 	lbl.text = text
-	lbl.add_theme_font_size_override("font_size", font_size)
-	lbl.add_theme_color_override("font_color", color)
+	var variation: StringName = _label_variation_of.get(_look(font_size, color), &"")
+	if variation != &"":
+		lbl.theme_type_variation = variation
+	else:
+		lbl.add_theme_font_size_override("font_size", font_size)
+		lbl.add_theme_color_override("font_color", color)
 	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	return lbl
 
@@ -89,7 +133,8 @@ static func set_dot(light: Panel, color: Color) -> void:
 	light.add_theme_stylebox_override("panel", flat(color, 4, 0))
 
 
-## A flat, square button for a single glyph, such as the kick cross.
+## A flat, square button for a single glyph, such as the kick cross: the theme's GlyphButton, drawn in
+## [param color] when that is not the variation's own.
 static func glyph_button(glyph: String, tooltip: String, color: Color = MUTED) -> Button:
 	var button := Button.new()
 	button.text = glyph
@@ -97,9 +142,9 @@ static func glyph_button(glyph: String, tooltip: String, color: Color = MUTED) -
 	button.tooltip_text = tooltip
 	button.custom_minimum_size = Vector2(20, 20)
 	button.focus_mode = Control.FOCUS_NONE
-	button.add_theme_color_override("font_color", color)
-	button.add_theme_color_override("font_hover_color", DANGER)
-	button.add_theme_font_size_override("font_size", 13)
+	button.theme_type_variation = &"GlyphButton"
+	if color != MUTED:
+		button.add_theme_color_override("font_color", color)
 	return button
 
 
