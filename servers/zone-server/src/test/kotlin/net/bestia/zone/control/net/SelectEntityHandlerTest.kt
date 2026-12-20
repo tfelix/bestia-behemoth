@@ -36,7 +36,7 @@ class SelectEntityHandlerTest {
   private val playerAoi = ActivePlayerAOIService()
   private val out = mockk<OutMessageProcessor>(relaxed = true)
 
-  private val driving = EntityDriving(mockk(relaxed = true), playerAoi, out, mockk(relaxed = true), sessions, mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true))
+  private val driving = EntityDriving(mockk(relaxed = true), playerAoi, out, mockk(relaxed = true), sessions, mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true))
   private val alone = mockk<SessionSwitch> { every { driveElsewhere(any(), any(), any()) } returns false }
 
   private val sut = SelectEntityHandler(sessions, driving, alone, out, mockk(relaxed = true))
