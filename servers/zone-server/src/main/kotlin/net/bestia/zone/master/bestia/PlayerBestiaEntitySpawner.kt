@@ -171,7 +171,8 @@ class PlayerBestiaEntitySpawner(
     val inWorld = OwnedBestia.ownedBy(world, masterId).mapTo(HashSet()) { it.playerBestiaId }
 
     for (bestia in bestias) {
-      if (bestia.row.id in inWorld || !ownedCells.owns(bestia.row.position)) {
+      // A copy of it here means another node simulates it, whatever its row says.
+      if (bestia.row.id in inWorld || !ownedCells.owns(bestia.row.position) || world.isGhost(bestia.entityId)) {
         continue
       }
 

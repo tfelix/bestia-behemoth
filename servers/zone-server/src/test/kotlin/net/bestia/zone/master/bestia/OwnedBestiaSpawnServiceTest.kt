@@ -6,6 +6,7 @@ import io.mockk.verify
 import net.bestia.zone.account.persistence.PlayerBestia
 import net.bestia.zone.account.persistence.PlayerBestiaRepository
 import net.bestia.zone.cluster.OwnedCells
+import net.bestia.zone.ecs.core.Ghost
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.ecs.core.testWorld
@@ -37,9 +38,19 @@ class OwnedBestiaSpawnServiceTest {
     verify(exactly = 0) { spawner.spawnPlayerBestia(elsewhere) }
   }
 
+  @Test
+  fun `a bestia with a copy here is not spawned, though its row says it stands on this ground`() {
+    ecs.createEntity(ENTITY_OF_HERE) { id -> add(id, Ghost(OTHER_NODE)) }
+
+    service.bringBack(ACCOUNT, MASTER)
+
+    verify(exactly = 0) { spawner.spawnPlayerBestia(here) }
+  }
+
   private fun bestiaAt(position: Vec3L, id: Long): PlayerBestia {
     return mockk {
       every { this@mockk.id } returns id
+      every { this@mockk.entityId } returns ENTITY_OF_HERE + id - 1
       every { this@mockk.position } returns position
     }
   }
@@ -47,5 +58,7 @@ class OwnedBestiaSpawnServiceTest {
   private companion object {
     const val ACCOUNT = 7L
     const val MASTER = 70L
+    const val ENTITY_OF_HERE = 500L
+    const val OTHER_NODE = 32
   }
 }
