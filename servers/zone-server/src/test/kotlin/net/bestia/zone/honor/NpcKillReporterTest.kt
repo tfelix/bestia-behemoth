@@ -3,6 +3,7 @@ package net.bestia.zone.honor
 import io.mockk.mockk
 import io.mockk.verify
 import net.bestia.zone.battle.ecs.damage.TakenDamage
+import net.bestia.zone.ecs.core.Ghost
 import net.bestia.zone.entity.ecs.Dead
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.honor.ecs.Honor
@@ -27,6 +28,30 @@ class NpcKillReporterTest {
 
     assertEquals(10, world.get(killer, Honor::class)!!.shownValue)
     assertEquals(10 - 60, fixture.service.combined(world, killer, settlement = null, townsperson = witness))
+  }
+
+  @Test
+  fun `a killer of another node gets the grudge here and loses the honor on its own node`() {
+    val killer = fixture.master(HERE)
+    world.add(killer, Ghost(OTHER_NODE))
+    val witness = fixture.townsperson(HERE + Vec3L(10, 0, 0), household = 2)
+    val victim = townspersonEntity(HERE + Vec3L(2, 0, 0), household = 1)
+    val before = world.get(killer, Honor::class)!!.shownValue
+
+    kill(killer, victim)
+
+    assertEquals(before, world.get(killer, Honor::class)!!.shownValue)
+    assertEquals(before - 60, fixture.service.combined(world, killer, settlement = null, townsperson = witness))
+
+    val dues = OwedHonor(fixture.service)
+    val taken = mutableListOf<Triple<Long, Int, ByteArray>>()
+    dues.take(world) { id, ownerNodeId, payload -> taken += Triple(id, ownerNodeId, payload) }
+    assertEquals(killer to OTHER_NODE, taken.single().first to taken.single().second)
+
+    val onItsOwnNode = fixture.master(HERE)
+    dues.give(world, onItsOwnNode, taken.single().third)
+
+    assertEquals(10, world.get(onItsOwnNode, Honor::class)!!.shownValue)
   }
 
   @Test
@@ -55,5 +80,6 @@ class NpcKillReporterTest {
 
   private companion object {
     val HERE = Vec3L(10_000, 10_000, 0)
+    const val OTHER_NODE = 32
   }
 }

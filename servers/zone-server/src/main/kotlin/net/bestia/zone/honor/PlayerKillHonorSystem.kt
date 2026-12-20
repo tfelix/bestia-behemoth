@@ -67,7 +67,7 @@ class PlayerKillHonorSystem(
         return@each
       }
 
-      val killer = masters.selectedMasterEntityOf(killerAccount) ?: return@each
+      val killer = masters.masterEntityOrGhostOf(world, killerAccount) ?: return@each
       val at = world.get(killer, Position::class)?.toVec3L() ?: return@each
       reportRivalKill(world, killer, victim)
 

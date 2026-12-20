@@ -70,7 +70,7 @@ class HonorService(
     maxGain: Int? = null,
     lossFactor: Double = 1.0,
   ): Recorded {
-    val honor = world.get(actor, Honor::class) ?: return Recorded(seen = false)
+    if (!hasHonor(world, actor)) return Recorded(seen = false)
     val master = world.get(actor, Master::class) ?: return Recorded(seen = false)
     val masterId = master.masterId
     val masterName = master.name
@@ -90,10 +90,7 @@ class HonorService(
     val global = scaled(amount.global, warded, lossFactor).let { if (maxGain != null) it.coerceAtMost(maxGain) else it }
     val local = scaled(amount.local, warded, lossFactor)
 
-    val now = clock.instant()
-    val before = honor.shownValue
-    val ledger = honor.ledger.apply(global, now, rules.global)
-    honor.update(ledger, ledger.valueAt(now, rules.global))
+    val globalChange = changeGlobal(world, actor, global)
 
     val reachedSettlement = settlement.takeIf { townsfolk.isEmpty() }
     townsfolk.forEach { changeLocal(masterId, masterName, Scope.GRUDGE, it, local) }
@@ -107,7 +104,7 @@ class HonorService(
 
     return Recorded(
       seen = true,
-      globalChange = honor.shownValue - before,
+      globalChange = globalChange,
       grudges = townsfolk,
       settlement = reachedSettlement,
     )
@@ -214,13 +211,11 @@ class HonorService(
    * a contract knows who dropped it without having to watch.
    */
   fun recordWith(world: World, act: HonorAct, actor: EntityId, settlement: Int) {
-    val honor = world.get(actor, Honor::class) ?: return
+    if (!hasHonor(world, actor)) return
     val master = world.get(actor, Master::class) ?: return
     val amount = rules.amountOf(act)
-    val now = clock.instant()
 
-    val ledger = honor.ledger.apply(amount.global, now, rules.global)
-    honor.update(ledger, ledger.valueAt(now, rules.global))
+    changeGlobal(world, actor, amount.global)
     changeSettlement(master.masterId, master.name, settlement, amount.local)
   }
 
@@ -229,10 +224,33 @@ class HonorService(
    * helping end a world event. What the nearest town thinks goes through [changeSettlement].
    */
   fun rewardGlobal(world: World, act: HonorAct, actor: EntityId) {
-    val honor = world.get(actor, Honor::class) ?: return
+    changeGlobal(world, actor, rules.amountOf(act).global)
+  }
+
+  /** The copy of a master of another node counts as having it: the witnesses are here, its ledger is there. */
+  private fun hasHonor(world: World, actor: EntityId): Boolean {
+    return world.isGhost(actor) || world.has(actor, Honor::class)
+  }
+
+  /**
+   * Adds [amount] to the global honor of [actor]. For the copy of a master of another node it is left for that
+   * node, see [OwedHonor].
+   *
+   * @return by how much the value the owner sees changed; 0 for a copy
+   */
+  fun changeGlobal(world: World, actor: EntityId, amount: Int): Int {
+    if (world.isGhost(actor)) {
+      if (amount != 0) world.oweToOwner(actor, HonorDue(amount))
+      return 0
+    }
+
+    val honor = world.get(actor, Honor::class) ?: return 0
     val now = clock.instant()
-    val ledger = honor.ledger.apply(rules.amountOf(act).global, now, rules.global)
+    val before = honor.shownValue
+    val ledger = honor.ledger.apply(amount, now, rules.global)
     honor.update(ledger, ledger.valueAt(now, rules.global))
+
+    return honor.shownValue - before
   }
 
   /** What [act] is worth to a settlement, for a deed rewarded through [changeSettlement]. */
