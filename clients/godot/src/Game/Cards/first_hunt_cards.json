@@ -1,6 +1,6 @@
 {
 "name": "First Hunt",
-"hash": "85e37e76ba2cf3911ec8c5281d6ef572cc15b58f32fd3ebafe1387d16ab98c71",
+"hash": "0a9a3873c085cbbe5c9ae532942f827f27565acf6f2a2673cdf76ec8e2bc52a7",
 "cards": [
 {"id":1,"name":"Ember Vent","kind":"wellspring","element":"fire","cost":{},"x":false,"cost_text":"","text":"Exhaust: 1 fire mana."},
 {"id":2,"name":"Tide Pool","kind":"wellspring","element":"water","cost":{},"x":false,"cost_text":"","text":"Exhaust: 1 water mana."},
@@ -378,6 +378,11 @@
 {"id":374,"name":"Not-a-Blob","kind":"bestia","element":"shadow","cost":{"normal":1,"shadow":1},"x":false,"cost_text":"1 shadow, 1 any","attack":2,"health":2,"text":"Veiled."},
 {"id":375,"name":"Restless Levy","kind":"bestia","element":"shadow","cost":{"normal":1,"shadow":1},"x":false,"cost_text":"1 shadow, 1 any","attack":2,"health":2,"text":"1 shadow: Regrow this card."},
 {"id":376,"name":"Grave Wisp","kind":"bestia","element":"shadow","cost":{"normal":1,"shadow":1},"x":false,"cost_text":"1 shadow, 1 any","attack":1,"health":1,"text":"Flying. Leech."},
-{"id":377,"name":"Oathbound Revenant","kind":"bestia","element":"shadow","cost":{"normal":3,"shadow":1},"x":false,"cost_text":"1 shadow, 3 any","attack":3,"health":4,"text":"Skyguard. Watchful."}
+{"id":377,"name":"Oathbound Revenant","kind":"bestia","element":"shadow","cost":{"normal":3,"shadow":1},"x":false,"cost_text":"1 shadow, 3 any","attack":3,"health":4,"text":"Skyguard. Watchful."},
+{"id":378,"name":"Lurelight","kind":"bestia","element":"shadow","cost":{"normal":1,"shadow":1},"x":false,"cost_text":"1 shadow, 1 any","attack":1,"health":3,"text":"Played: Exhaust an enemy Bestia."},
+{"id":379,"name":"Sand Spiderling","kind":"bestia","element":"earth","cost":{"normal":1,"earth":1},"x":false,"cost_text":"1 earth, 1 any","attack":2,"health":2,"text":"Ambush."},
+{"id":380,"name":"Bog Cobra","kind":"bestia","element":"shadow","cost":{"normal":2,"shadow":1},"x":false,"cost_text":"1 shadow, 2 any","attack":2,"health":3,"text":"Venom."},
+{"id":381,"name":"Biteleaf","kind":"bestia","element":"earth","cost":{"earth":1},"x":false,"cost_text":"1 earth","attack":2,"health":2,"text":"Rooted."},
+{"id":382,"name":"Triblob","kind":"bestia","element":"normal","cost":{"normal":3},"x":false,"cost_text":"3 any","attack":2,"health":4,"text":"Pack."}
 ]
 }

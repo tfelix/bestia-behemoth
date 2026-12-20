@@ -1,0 +1,53 @@
+# Generated from bestia-docs data/bestias.yaml by tools/bestia_export.py. Change it there.
+id: 132
+identifier: lurelight
+level-min: 17
+level-max: 21
+name: "Lurelight"
+description: >-
+  A tangle of black bristles that hides in the reeds and dangles a warm yellow light on a thin stalk. Travellers
+  who follow the light, hoping for a lanternwisp, find the bristles instead.
+kind: FORMLESS
+gore: FLESH
+element: SHADOW
+size: SMALL
+essence: { group: GARMENT, effect: ELEMENT_VEIL, target: SHADOW }
+default-attack: MELEE
+aspd: 80
+move-speed: 3.4
+ai: aggressive_melee
+jobs: [GUARD, FOLLOW, REST]
+attack-power: 0.26
+weight: 15
+health: 485
+mana: 113
+experience: 85
+attributes: { strength: 1, intelligence: 35, vitality: 9, dexterity: 1, willpower: 23, agility: 9 }
+learnset:
+  - { skill: growl, level: 6 }
+  - { skill: shadow_bolt, level: 16, active: true }
+  - { skill: flame_weapon, level: 21 }
+  - { skill: shockwave, level: 31 }
+  - { skill: bewilder, level: 36 }
+  - { skill: creeping_dark, level: 46 }
+  - { skill: mending_light, level: 56 }
+  - { skill: umbral_wave, level: 61 }
+  - { skill: abyssal_lance, level: 66 }
+  - { skill: control_undead, level: 70 }
+  - { skill: mana_storm, level: 82 }
+  - { skill: bleeding_wound, level: 88 }
+  - { skill: endless_night, level: 100 }
+habitat: [BOG, SWAMP, TEMPERATE_RAINFOREST]
+temperature-min: -10
+temperature-max: 38
+comfort-min: -2
+comfort-max: 30
+weather: { likes: [FOG] }
+spawn-weight: 100
+equip-slots: [GARMENT]
+armor-types: [CLOTH, LIGHT]
+loot:
+  - { item: mana_dust, chance: 1500 }
+  - { item: glowcap, chance: 1200 }
+  - { item: shadow_shard, chance: 500 }
+  - { item: lurelight_card, chance: 1 }

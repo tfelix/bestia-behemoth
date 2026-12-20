@@ -19927,3 +19927,78 @@ items:
       A Bestiarium card of the "First Hunt" set: Rockfall.
 
       It comes from First Hunt boosters.
+
+  - id: 1229
+    item-db-name: lurelight_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 378
+    card-rarity: RARE
+    card-species: lurelight
+    description: |
+      A Bestiarium card that shows the Lurelight.
+
+      A wild Lurelight drops it, very rarely.
+
+  - id: 1230
+    item-db-name: sand_spiderling_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 379
+    card-rarity: RARE
+    card-species: sand_spiderling
+    description: |
+      A Bestiarium card that shows the Sand Spiderling.
+
+      A wild Sand Spiderling drops it, very rarely.
+
+  - id: 1231
+    item-db-name: bog_cobra_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 380
+    card-rarity: RARE
+    card-species: bog_cobra
+    description: |
+      A Bestiarium card that shows the Bog Cobra.
+
+      A wild Bog Cobra drops it, very rarely.
+
+  - id: 1232
+    item-db-name: biteleaf_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 381
+    card-rarity: RARE
+    card-species: biteleaf
+    description: |
+      A Bestiarium card that shows the Biteleaf.
+
+      A wild Biteleaf drops it, very rarely.
+
+  - id: 1233
+    item-db-name: triblob_card
+    base-level: 1
+    weight: 1
+    type: ETC
+    material: PAPER
+    stackable: false
+    card-rules-id: 382
+    card-rarity: RARE
+    card-species: triblob
+    description: |
+      A Bestiarium card that shows the Triblob.
+
+      A wild Triblob drops it, very rarely.

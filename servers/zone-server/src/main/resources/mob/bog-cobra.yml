@@ -1,0 +1,60 @@
+# Generated from bestia-docs data/bestias.yaml by tools/bestia_export.py. Change it there.
+id: 134
+identifier: bog_cobra
+level-min: 26
+level-max: 30
+name: "Bog Cobra"
+description: >-
+  A long brown snake that rears out of the reeds and spreads a purple hood. The pattern on the hood looks like
+  an angry face, and it hunts other snakes, so the bogs it lives in are free of vipers.
+kind: REPTILE
+gore: FLESH
+element: POISON_2
+size: MEDIUM
+essence: { group: WEAPON, effect: BANE, target: REPTILE }
+default-attack: MELEE
+aspd: 80
+move-speed: 4.0
+ai: aggressive_melee
+jobs: [GUARD, FOLLOW, REST]
+attack-power: 1.01
+weight: 60
+health: 627
+mana: 82
+experience: 128
+attributes: { strength: 7, intelligence: 5, vitality: 24, dexterity: 4, willpower: 8, agility: 16 }
+learnset:
+  - { skill: tackle, level: 1 }
+  - { skill: ram, level: 6 }
+  - { skill: howl, level: 11 }
+  - { skill: poison_sting, level: 16 }
+  - { skill: hamstring, level: 21 }
+  - { skill: crushing_blow, level: 26, active: true }
+  - { skill: headbutt, level: 31 }
+  - { skill: acid_skin, level: 36 }
+  - { skill: toxic_rend, level: 41 }
+  - { skill: dispel, level: 46 }
+  - { skill: corrode, level: 51 }
+  - { skill: savage_maul, level: 56 }
+  - { skill: miasma, level: 61 }
+  - { skill: bloodlust, level: 66 }
+  - { skill: rampage, level: 70 }
+  - { skill: hammer_blow, level: 76 }
+  - { skill: mana_storm, level: 82 }
+  - { skill: berserk, level: 88 }
+  - { skill: titan_blow, level: 94 }
+  - { skill: pestilence, level: 100 }
+habitat: [SWAMP, BOG]
+temperature-min: -10
+temperature-max: 38
+comfort-min: 4
+comfort-max: 34
+weather: { likes: [RAIN, FOG] }
+spawn-weight: 100
+equip-slots: [HEAD_UPPER, ARMOR, ACCESSORY_1, ACCESSORY_2]
+armor-types: [LIGHT, MEDIUM]
+loot:
+  - { item: reptile_scale, chance: 2500 }
+  - { item: venom_sac, chance: 2000 }
+  - { item: sharp_fang, chance: 800 }
+  - { item: bog_cobra_card, chance: 1 }

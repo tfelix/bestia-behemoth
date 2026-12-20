@@ -1,0 +1,61 @@
+# Generated from bestia-docs data/bestias.yaml by tools/bestia_export.py. Change it there.
+id: 135
+identifier: biteleaf
+level-min: 8
+level-max: 11
+name: "Biteleaf"
+description: >-
+  A sprout on root legs with a crown of four broad leaves and a red bud in the middle. It stands still among the
+  bushes until something walks past, then bites with its leaves.
+kind: PLANT
+gore: FLESH
+gore-colour: "#7fb03c"
+element: EARTH
+size: SMALL
+essence: { group: ACCESSORY, effect: ATTRIBUTE_PAIR, target: STR_VIT }
+default-attack: MELEE
+aspd: 80
+move-speed: 2.8
+ai: aggressive_melee
+jobs: [GUARD, GATHER, FOLLOW, REST]
+attack-power: 1.03
+weight: 15
+health: 278
+mana: 43
+experience: 44
+attributes: { strength: 4, intelligence: 3, vitality: 13, dexterity: 2, willpower: 4, agility: 9 }
+learnset:
+  - { skill: tackle, level: 1, active: true }
+  - { skill: gather_herbs, level: 6 }
+  - { skill: howl, level: 11 }
+  - { skill: stone_fist, level: 16 }
+  - { skill: hamstring, level: 21 }
+  - { skill: crushing_blow, level: 26 }
+  - { skill: headbutt, level: 31 }
+  - { skill: stone_coat, level: 36 }
+  - { skill: hammer_blow, level: 41 }
+  - { skill: stone_curse, level: 46 }
+  - { skill: body_slam, level: 51 }
+  - { skill: boulder_slam, level: 56 }
+  - { skill: tremor, level: 61 }
+  - { skill: quake_weapon, level: 66 }
+  - { skill: rampage, level: 70 }
+  - { skill: savage_maul, level: 76 }
+  - { skill: mana_storm, level: 82 }
+  - { skill: berserk, level: 88 }
+  - { skill: titan_blow, level: 94 }
+  - { skill: fissure, level: 100 }
+habitat: [TEMPERATE_FOREST, GRASSLAND, RIPARIAN]
+temperature-min: -5
+temperature-max: 40
+comfort-min: -3
+comfort-max: 28
+weather: { likes: [RAIN] }
+spawn-weight: 100
+equip-slots: [HEAD_UPPER, GARMENT, ACCESSORY_1, ACCESSORY_2]
+armor-types: [CLOTH]
+loot:
+  - { item: wild_herb, chance: 3500 }
+  - { item: sweetroot, chance: 1000 }
+  - { item: medicinal_herb, chance: 800 }
+  - { item: biteleaf_card, chance: 1 }

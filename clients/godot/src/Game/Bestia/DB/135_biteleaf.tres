@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="BestiaResource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://Game/Bestia/bestia_resource.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+bestia_id = 135
+name_key = "BESTIA_BITELEAF"
+description_key = "BESTIA_BITELEAF_DESC"
+kind = "PLANT"
+equip_slots = 393
+armor_types = 1
+non_combatant = false
+habitat = "TEMPERATE_FOREST,GRASSLAND,RIPARIAN"
+jobs = "GUARD,GATHER,FOLLOW,REST"
+in_compendium = true
+temperament = "HOSTILE"
+activity_cycle = "CATHEMERAL"
+level_min = 8
+level_max = 11
+loot_item_ids = PackedInt32Array(30, 696, 171, 1232)
+loot_chances = PackedInt32Array(3500, 1000, 800, 1)
+size = "SMALL"
+weight_kg = 15
+essence_group = "ACCESSORY"
+essence_effect = "ATTRIBUTE_PAIR"
+essence_target = "STR_VIT"
+essence_drawback = ""
+has_comfort_window = true
+comfort_min = -3
+comfort_max = 28
+weather_likes = "RAIN"
+weather_dislikes = ""
+placeholder_shape = 3
+placeholder_colour = Color(0.3725, 0.6824, 0.2353, 1)
+placeholder_scale = 1
+placeholder_glow = 0
+gore = "FLESH"
+gore_colour = "#7fb03c"

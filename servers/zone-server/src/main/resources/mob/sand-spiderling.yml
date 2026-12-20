@@ -1,0 +1,61 @@
+# Generated from bestia-docs data/bestias.yaml by tools/bestia_export.py. Change it there.
+id: 133
+identifier: sand_spiderling
+level-min: 12
+level-max: 15
+name: "Sand Spiderling"
+description: >-
+  A young spider with a sandy body and long, thin red legs. It digs a pit in loose sand and waits at the bottom,
+  so step around any dip in the dunes.
+kind: INSECT
+gore: FLESH
+gore-colour: "#a3bf3c"
+element: EARTH
+size: SMALL
+essence: { group: WEAPON, effect: RIDER, target: SLOWED }
+default-attack: RANGED
+aspd: 80
+move-speed: 4.0
+ai: aggressive_melee
+jobs: [GUARD, GATHER, FOLLOW, REST]
+attack-power: 1
+weight: 15
+health: 226
+mana: 52
+experience: 62
+attributes: { strength: 6, intelligence: 3, vitality: 6, dexterity: 10, willpower: 8, agility: 29 }
+learnset:
+  - { skill: tackle, level: 1 }
+  - { skill: pebble_toss, level: 6 }
+  - { skill: growl, level: 11, active: true }
+  - { skill: stone_fist, level: 16 }
+  - { skill: quake_weapon, level: 21 }
+  - { skill: rock_throw, level: 26 }
+  - { skill: crushing_blow, level: 31 }
+  - { skill: quagmire, level: 36 }
+  - { skill: spine_volley, level: 41 }
+  - { skill: body_slam, level: 46 }
+  - { skill: stone_coat, level: 51 }
+  - { skill: piercing_spike, level: 56 }
+  - { skill: boulder_slam, level: 61 }
+  - { skill: stone_curse, level: 66 }
+  - { skill: barbed_barrage, level: 70 }
+  - { skill: rampage, level: 76 }
+  - { skill: thorn_volley, level: 82 }
+  - { skill: berserk, level: 88 }
+  - { skill: tremor, level: 94 }
+  - { skill: fissure, level: 100 }
+habitat: [DESERT, BADLANDS]
+temperature-min: 0
+temperature-max: 48
+comfort-min: 16
+comfort-max: 48
+weather: { likes: [CLEAR, SANDSTORM], dislikes: [RAIN, HEAVY_RAIN] }
+spawn-weight: 100
+equip-slots: [HEAD_UPPER, ARMOR, ACCESSORY_1, ACCESSORY_2]
+armor-types: [LIGHT, MEDIUM]
+loot:
+  - { item: silk_thread, chance: 3000 }
+  - { item: chitin, chance: 1500 }
+  - { item: venom_sac, chance: 500 }
+  - { item: sand_spiderling_card, chance: 1 }

@@ -253,7 +253,7 @@ mod tests {
     #[test]
     fn a_game_with_reshuffles_ends_with_a_clean_verdict() {
         // With this seed the human draws and plays the one Turning Season of the earth deck.
-        let seed = "a test seed 1";
+        let seed = "a test seed 3";
         let mut session = Session::new(seed, [Element::Earth, Element::Fire], START);
         let view = play_out(&mut session);
         assert!(!session.state().master(HUMAN).reshuffles.is_empty());
