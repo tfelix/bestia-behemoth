@@ -14,6 +14,7 @@ import net.bestia.zone.questgen.seed.QuestSeed
 import net.bestia.zone.spawn.BestiaEntitySpawner
 import net.bestia.zone.text.TextArg
 import net.bestia.zone.util.EntityId
+import net.bestia.zone.world.GroundOfThisNode
 import net.bestia.zone.world.WorldService
 import net.bestia.zone.world.stream.ChunkCoords
 import net.bestia.zone.world.stream.ChunkService
@@ -26,7 +27,7 @@ import java.util.concurrent.ConcurrentHashMap
 /**
  * Raises the shade of a slayer on its field at night while somebody keeps an oath against it, and lays it at dawn.
  * One shade per running oath quest; one that was struck down rests until the next night. Its name tag names the
- * slayer. Off the tick; a restart raises the shades anew.
+ * slayer. Off the tick; a restart raises the shades anew, and so does the node that gets the field's ground.
  */
 @Component
 class VengeanceShades(
@@ -37,6 +38,8 @@ class VengeanceShades(
   private val bestias: BestiaCatalogue,
   private val worldService: WorldService,
   private val chunks: ChunkService,
+  /** Null on a node that is alone. */
+  private val ownGround: GroundOfThisNode? = null,
 ) {
 
   private class Shade(val slayer: String, val at: Vec3L, val level: Int)
@@ -66,6 +69,8 @@ class VengeanceShades(
     return plans.findAllByState(State.RUNNING)
       .filter { it.plan.seed.kind == QuestSeed.Kind.VENGEANCE }
       .mapNotNull { stored -> shadeOf(stored.plan)?.let { stored.id to it } }
+      // Every node runs this, and a field has one shade.
+      .filter { (_, shade) -> ownGround?.has(shade.at) ?: true }
       .toMap()
   }
 

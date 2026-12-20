@@ -60,6 +60,15 @@ class VengeanceShadesTest {
   }
 
   @Test
+  fun `a node raises no shade on a field of another node`() {
+    val elsewhere = VengeanceShades(plans, clock, view, spawner, catalogue, worldService, chunks, ownGround = { false })
+
+    elsewhere.walk()
+
+    assertEquals(0, shadesStanding().size)
+  }
+
+  @Test
   fun `it is gone by day, and when the oath is settled`() {
     shades.walk()
     now = DAY
