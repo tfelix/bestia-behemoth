@@ -18,6 +18,9 @@ class Warded : StatusEffectScript {
 
   override val shield: HarmShield = HarmShield.PLAYERS
 
+  /** The stone decides who it protects; dropping it would only open a gap until the next pulse. */
+  override val isCancellable: Boolean = false
+
   /** Once the bearer leaves the field it runs out within seconds, so a stored copy is never worth restoring. */
   override val isPersisted: Boolean = false
 
