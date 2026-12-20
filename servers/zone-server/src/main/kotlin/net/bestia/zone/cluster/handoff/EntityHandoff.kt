@@ -2,7 +2,6 @@ package net.bestia.zone.cluster.handoff
 
 import io.github.oshai.kotlinlogging.KotlinLogging
 import io.micrometer.core.instrument.MeterRegistry
-import net.bestia.protocol.EnvelopeProto.Envelope
 import net.bestia.zone.cluster.CellTable
 import net.bestia.zone.cluster.WorldCells
 import net.bestia.zone.cluster.ghost.GhostBand
@@ -11,23 +10,18 @@ import net.bestia.zone.cluster.link.LinkStream
 import net.bestia.zone.cluster.link.LinkTopic
 import net.bestia.zone.cluster.link.LinkWatcher
 import net.bestia.zone.cluster.link.NodeLink
-import net.bestia.zone.cluster.relay.GatewayRoutes
-import net.bestia.zone.cluster.relay.MovingSessions
-import net.bestia.zone.cluster.relay.RemoteSessions
 import net.bestia.zone.cluster.relay.RoutingOutMessageHandler
 import net.bestia.zone.ecs.codec.EntityCodec
 import net.bestia.zone.ecs.codec.EntityStaysException
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.entity.VanishEntitySMSG
 import net.bestia.zone.identity.ecs.Account
-import net.bestia.zone.message.ClientSockets
 import net.bestia.zone.message.EntityUpdate
 import net.bestia.zone.message.StateBatchSMSG
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.persistence.HandoverBarrier
 import net.bestia.zone.persistence.Persistent
 import net.bestia.zone.session.ConnectionInfoService
-import net.bestia.zone.session.LocalClientInbound
 import net.bestia.zone.session.NoActiveSessionException
 import net.bestia.zone.util.EntityId
 import net.bestia.zone.world.stream.ChunkEntityVisibility
@@ -59,13 +53,8 @@ class EntityHandoff(
   private val standing: ChunkEntityVisibility,
   private val link: NodeLink,
   private val clients: RoutingOutMessageHandler,
-  private val sockets: ClientSockets,
   private val sessions: ConnectionInfoService,
   private val played: PlayedSessions,
-  private val moving: MovingSessions,
-  private val routes: GatewayRoutes,
-  private val remote: RemoteSessions,
-  private val inbound: LocalClientInbound,
   meters: MeterRegistry,
   private val watchers: List<HandoffWatcher> = emptyList(),
 ) : LinkWatcher {
@@ -154,7 +143,7 @@ class EntityHandoff(
     }
     val travellers = images.map { Traveller(it, standing.seenAcrossBorder(it.id).toLongArray()) }
     val chunk = standing.chunkAt(world.get(ids.first(), Position::class)!!.toVec3L())
-    val session = accountId?.let { played.leave(it, ids.toSet(), gatewayOf(it)) }
+    val session = accountId?.let { played.leave(it, ids.toSet(), played.gatewayOf(it)) }
 
     val saved = ids.filter { world.has(it, Persistent::class) }
     if (saved.isNotEmpty()) barrier.saveBeforeLeaving(world, saved)
@@ -168,10 +157,6 @@ class EntityHandoff(
       entry.isBusy = true
       played.endHere(accountId).whenComplete { _, _ -> this.world.post { entry.isBusy = false } }
     }
-  }
-
-  private fun gatewayOf(accountId: Long): Int {
-    return remote.gatewayOf(accountId)?.nodeId ?: self.nodeId
   }
 
   private fun carryOn(world: World, key: EntityId) {
@@ -215,19 +200,9 @@ class EntityHandoff(
         leaving.remove(key)
         taken.increment()
         answer.unseen.forEach { (id, accountIds) -> tellItIsGone(id, accountIds) }
-        entry.offer.session?.let { playsOn(it, entry.to) }
+        entry.offer.session?.let { played.playsOn(it, entry.to) }
       }
     }
-  }
-
-  private fun playsOn(session: SessionImage, nodeId: Int) {
-    val accountId = session.accountId
-    if (session.gatewayNodeId != self.nodeId) {
-      remote.gatewayOf(accountId)?.let { remote.disconnected(accountId, it) }
-    } else if (sockets.isConnected(accountId)) {
-      routes.route(accountId, nodeId, session.authorities)
-    }
-    moving.arrivedOn(accountId, nodeId)
   }
 
   private fun comeBack(world: World, key: EntityId) {
@@ -237,7 +212,7 @@ class EntityHandoff(
 
     // Its ghost stands here: the other node took it and only the answer was lost.
     if (world.isGhost(key)) {
-      session?.let { playsOn(it, entry.to) }
+      session?.let { played.playsOn(it, entry.to) }
       return
     }
 
@@ -248,11 +223,7 @@ class EntityHandoff(
       tellItIsGone(traveller.image.id, traveller.viewers)
       if (session == null) played.joins(world, traveller.image.id)
     }
-    if (session != null) {
-      played.settle(world, session).whenComplete { _, _ ->
-        moving.cameBack(session.accountId).forEach { inbound.received(session.accountId, Envelope.parseFrom(it)) }
-      }
-    }
+    session?.let { played.backHere(world, it) }
   }
 
   private fun tellItIsGone(id: EntityId, accountIds: LongArray) {

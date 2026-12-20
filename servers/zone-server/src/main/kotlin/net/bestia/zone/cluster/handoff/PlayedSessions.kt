@@ -1,6 +1,17 @@
 package net.bestia.zone.cluster.handoff
 
+import net.bestia.protocol.EnvelopeProto.Envelope
+import net.bestia.zone.cluster.link.LinkSelf
+import net.bestia.zone.cluster.link.LinkTopic
+import net.bestia.zone.cluster.link.NodeLink
+import net.bestia.zone.cluster.relay.GatewayRoutes
 import net.bestia.zone.cluster.relay.MovingSessions
+import net.bestia.zone.cluster.relay.RelayCodec
+import net.bestia.zone.cluster.relay.RelayMessage
+import net.bestia.zone.cluster.relay.RemoteSessions
+import net.bestia.zone.cluster.watch.RemoteWatchers
+import net.bestia.zone.message.ClientSockets
+import net.bestia.zone.session.LocalClientInbound
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.identity.ecs.Account
 import net.bestia.zone.identity.ecs.OwnedBestia
@@ -28,7 +39,66 @@ class PlayedSessions(
   private val moving: MovingSessions,
   private val inbox: AccountTaskExecutor,
   private val events: ApplicationEventPublisher,
+  private val self: LinkSelf,
+  private val link: NodeLink,
+  private val routes: GatewayRoutes,
+  private val remote: RemoteSessions,
+  private val watchers: RemoteWatchers,
+  private val sockets: ClientSockets,
+  private val inbound: LocalClientInbound,
 ) {
+
+  /** The node that holds the connection of [accountId]. */
+  fun gatewayOf(accountId: Long): Int {
+    return remote.gatewayOf(accountId)?.nodeId ?: self.nodeId
+  }
+
+  /**
+   * The new node's side, before the session is set up: what its entities cause is sent to the client from the
+   * first moment.
+   *
+   * @return false when the node that holds the client's connection cannot be reached from here
+   */
+  fun arrives(session: SessionImage, fromNodeId: Int): Boolean {
+    val accountId = session.accountId
+    if (session.gatewayNodeId == self.nodeId) {
+      routes.forget(accountId)
+    } else {
+      val gateway = link.connectedPeers().firstOrNull { it.nodeId == session.gatewayNodeId } ?: return false
+      remote.connected(accountId, gateway)
+    }
+    watchers.playsHereNow(accountId)
+    moving.arrivesFrom(accountId, fromNodeId)
+
+    return true
+  }
+
+  /** The new node's side: the node with the connection sends the client's messages here from now on. */
+  fun tellGateway(session: SessionImage) {
+    if (session.gatewayNodeId == self.nodeId) return
+
+    val moved = RelayMessage.Connected(session.accountId, session.authorities, session.httpTicket)
+    link.send(session.gatewayNodeId, LinkTopic.CLIENT_MOVED, RelayCodec.encode(moved))
+  }
+
+  /** The old node's side: [nodeId] has the session, and gets what the client sent meanwhile. */
+  fun playsOn(session: SessionImage, nodeId: Int) {
+    val accountId = session.accountId
+    if (session.gatewayNodeId != self.nodeId) {
+      remote.gatewayOf(accountId)?.let { remote.disconnected(accountId, it) }
+    } else if (sockets.isConnected(accountId)) {
+      routes.route(accountId, nodeId, session.authorities)
+    }
+    moving.arrivedOn(accountId, nodeId)
+  }
+
+  /** The old node's side: no node took the session, so it is played here again, with what the client sent meanwhile. */
+  fun backHere(world: World, session: SessionImage): CompletableFuture<Unit> {
+    return settle(world, session).whenComplete { _, _ ->
+      moving.cameBack(session.accountId).forEach { inbound.received(session.accountId, Envelope.parseFrom(it)) }
+    }
+  }
+
 
   /**
    * On the tick. From now on this node keeps what the client sends, and streams it nothing.

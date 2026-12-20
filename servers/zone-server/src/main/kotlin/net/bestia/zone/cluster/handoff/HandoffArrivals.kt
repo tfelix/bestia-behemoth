@@ -5,15 +5,7 @@ import net.bestia.zone.cluster.OwnedCells
 import net.bestia.zone.cluster.ghost.GhostMirror
 import net.bestia.zone.cluster.link.LinkPeer
 import net.bestia.zone.cluster.link.LinkResponder
-import net.bestia.zone.cluster.link.LinkSelf
 import net.bestia.zone.cluster.link.LinkTopic
-import net.bestia.zone.cluster.link.NodeLink
-import net.bestia.zone.cluster.relay.GatewayRoutes
-import net.bestia.zone.cluster.relay.MovingSessions
-import net.bestia.zone.cluster.relay.RelayCodec
-import net.bestia.zone.cluster.relay.RelayMessage
-import net.bestia.zone.cluster.relay.RemoteSessions
-import net.bestia.zone.cluster.watch.RemoteWatchers
 import net.bestia.zone.ecs.codec.EntityCodec
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.movement.ecs.Position
@@ -34,12 +26,6 @@ class HandoffArrivals(
   private val standing: ChunkEntityVisibility,
   private val subscriptions: ChunkSubscriptionService,
   private val played: PlayedSessions,
-  private val self: LinkSelf,
-  private val link: NodeLink,
-  private val routes: GatewayRoutes,
-  private val remote: RemoteSessions,
-  private val watchers: RemoteWatchers,
-  private val moving: MovingSessions,
 ) : LinkResponder {
 
   override val topic = LinkTopic.HANDOFF
@@ -68,7 +54,7 @@ class HandoffArrivals(
 
     val session = offer.session
     // Before its entities stand here: what they cause is sent to the client from the first moment.
-    if (session != null && !reaches(session, fromNodeId)) return CompletableFuture.completedFuture(HandoffAnswer.Refused)
+    if (session != null && !played.arrives(session, fromNodeId)) return CompletableFuture.completedFuture(HandoffAnswer.Refused)
 
     offer.travellers.forEach { create(world, it) }
     val taken = HandoffAnswer.Taken(offer.travellers.associate { it.image.id to unseenOf(world, it) })
@@ -78,24 +64,9 @@ class HandoffArrivals(
     }
 
     return played.settle(world, session).thenApply {
-      tellGateway(session)
+      played.tellGateway(session)
       taken
     }
-  }
-
-  /** @return false when the node that holds the client's connection cannot be reached from here */
-  private fun reaches(session: SessionImage, fromNodeId: Int): Boolean {
-    val accountId = session.accountId
-    if (session.gatewayNodeId == self.nodeId) {
-      routes.forget(accountId)
-    } else {
-      val gateway = link.connectedPeers().firstOrNull { it.nodeId == session.gatewayNodeId } ?: return false
-      remote.connected(accountId, gateway)
-    }
-    watchers.playsHereNow(accountId)
-    moving.arrivesFrom(accountId, fromNodeId)
-
-    return true
   }
 
   private fun create(world: World, traveller: Traveller) {
@@ -107,13 +78,6 @@ class HandoffArrivals(
     codec.decode(world, traveller.image)
     // So a write of the old node that is still on its way does not land over this node's writes.
     EntityEpoch.raise(world, id)
-  }
-
-  private fun tellGateway(session: SessionImage) {
-    if (session.gatewayNodeId == self.nodeId) return
-
-    val moved = RelayMessage.Connected(session.accountId, session.authorities, session.httpTicket)
-    link.send(session.gatewayNodeId, LinkTopic.CLIENT_MOVED, RelayCodec.encode(moved))
   }
 
   private fun unseenOf(world: World, traveller: Traveller): LongArray {
