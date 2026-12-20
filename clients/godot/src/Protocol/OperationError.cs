@@ -26,7 +26,7 @@ namespace Protocol {
           string.Concat(
             "CiVtZXNzYWdlcy9zeXN0ZW0vb3BlcmF0aW9uX2Vycm9yLnByb3RvEghwcm90",
             "b2NvbCI/Cg5PcGVyYXRpb25FcnJvchIfCgRjb2RlGAEgASgOMhEucHJvdG9j",
-            "b2wuT3BFcnJvchIMCgRhcmdzGAIgAygJKuVJCgdPcEVycm9yEh0KGU1BU1RF",
+            "b2wuT3BFcnJvchIMCgRhcmdzGAIgAygJKoFKCgdPcEVycm9yEh0KGU1BU1RF",
             "Ul9OQU1FX0FMUkVBRFlfVEFLRU4QABIeChpNQVNURVJfTUFYX01BU1RFUlNf",
             "UkVBQ0hFRBABEhcKE01BU1RFUl9JTlZBTElEX05BTUUQAhIYChRNQVNURVJf",
             "R0VORVJBTF9FUlJPUhADEhwKGEVRVUlQX1NMT1RfTk9UX0FWQUlMQUJMRRAE",
@@ -235,9 +235,10 @@ namespace Protocol {
             "RF9NQVRDSF9UQVJHRVRfVU5BVkFJTEFCTEUQ+gMSHAoXQ0FSRF9NQVRDSF9P",
             "VVRfT0ZfUkFOR0UQ+wMSIQocQ0FSRF9NQVRDSF9ERUNLX05PVF9QTEFZQUJM",
             "RRD8AxIYChNDQVJEX01BVENIX0RFQ0xJTkVEEP0DEhcKEkNBUkRfTUFUQ0hf",
-            "RVhQSVJFRBD+AyIECC4QLiIECDEQMSoSU0hPUF9UUkVBU1VSWV9GVUxMKhdD",
-            "UkFGVF9XT1JMRF9PVVRfT0ZfR09MREIqChNuZXQuYmVzdGlhLnByb3RvY29s",
-            "QhNPcGVyYXRpb25FcnJvclByb3RvYgZwcm90bzM="));
+            "RVhQSVJFRBD+AxIaChVTRUxFQ1RfQkVTVElBX1RPT19GQVIQ/wMiBAguEC4i",
+            "BAgxEDEqElNIT1BfVFJFQVNVUllfRlVMTCoXQ1JBRlRfV09STERfT1VUX09G",
+            "X0dPTERCKgoTbmV0LmJlc3RpYS5wcm90b2NvbEITT3BlcmF0aW9uRXJyb3JQ",
+            "cm90b2IGcHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Protocol.OpError), }, null, new pbr::GeneratedClrTypeInfo[] {
@@ -1552,6 +1553,10 @@ namespace Protocol {
     /// args: the name of the challenged master.
     /// </summary>
     [pbr::OriginalName("CARD_MATCH_EXPIRED")] CardMatchExpired = 510,
+    /// <summary>
+    /// The bestia is the player's, but lives on ground the node the player plays on does not simulate.
+    /// </summary>
+    [pbr::OriginalName("SELECT_BESTIA_TOO_FAR")] SelectBestiaTooFar = 511,
   }
 
   #endregion

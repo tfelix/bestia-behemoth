@@ -769,6 +769,9 @@ enum OpError {
   CARD_MATCH_DECLINED = 509;
   // args: the name of the challenged master.
   CARD_MATCH_EXPIRED = 510;
+
+  // The bestia is the player's, but lives on ground the node the player plays on does not simulate.
+  SELECT_BESTIA_TOO_FAR = 511;
 }
 
 message OperationError {
