@@ -1,5 +1,6 @@
 package net.bestia.zone.pantheon
 
+import net.bestia.zone.item.ecs.BagTakes
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.item.container.InventoryService
@@ -74,7 +75,7 @@ class IdolDeliveries(
     val share = TempleShare(given, before.objectives.sumOf { it.yours }, before.objectives.sumOf { it.required })
     afterCommit {
       world.post {
-        gives.forEach { (_, itemId, units) -> get(masterEntityId, Inventory::class)?.takeAcrossPiles(itemId, units) }
+        gives.forEach { (_, itemId, units) -> BagTakes.take(this, masterEntityId, itemId, units) }
         rewards.payTempleShare(this, masterEntityId, masterId, stored.plan, share)
       }
       offers.refresh()

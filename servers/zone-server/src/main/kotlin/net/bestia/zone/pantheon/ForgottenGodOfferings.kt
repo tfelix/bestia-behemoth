@@ -1,5 +1,6 @@
 package net.bestia.zone.pantheon
 
+import net.bestia.zone.item.ecs.BagTakes
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.entity.observe.WorldTarget
 import net.bestia.zone.item.container.InventoryService
@@ -79,7 +80,7 @@ class ForgottenGodOfferings(
     val share = TempleShare(units, before.yours, before.required)
     afterCommit {
       world.post {
-        get(masterEntityId, Inventory::class)?.takeAcrossPiles(itemId, units)
+        BagTakes.take(this, masterEntityId, itemId, units)
         rewards.payTempleShare(this, masterEntityId, masterId, stored.plan, share)
       }
       offers.refresh()
