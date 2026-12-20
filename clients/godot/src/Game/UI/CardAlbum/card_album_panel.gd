@@ -2,20 +2,30 @@ class_name CardAlbumPanel
 extends PanelContainer
 
 ## A card album: one row per species with how many copies it holds, and a search box. Cards dragged from the bag
-## onto the window go in; Take puts one copy back into the bag. A row opens to its copies and where each was found.
+## onto the window, or the take-all button, put them in; Take puts one copy back into the bag. A row opens to its
+## copies and where each was found.
 ##
 ## Opened by every CardAlbumSMSG: double-clicking the album asks for one, and each change sends a fresh one.
 ## Built in code, like [BestiaStoragePanel].
 
 signal album_opened()
-## The player wants to build decks from the cards.
-signal decks_requested()
+
+const _TAKE_ALL_ICON := preload("res://Theme/Icons/stack-push.svg")
+
+## The bag the take-all button empties of cards. Assigned by Game/UI/ui.gd, since this panel lives inside a
+## WidgetWindow that only instantiates it in _ready().
+var inventory: Inventory:
+	set(value):
+		inventory = value
+		inventory.inventory_updated.connect(_update_take_all)
+		_update_take_all()
 
 ## The last album the server sent; null until one arrives.
 var _album: CardAlbumSMSG
 ## The species rows a player opened, by item id, so a refresh keeps them open.
 var _expanded: Dictionary = {}
 
+var _take_all: Button
 var _count: Label
 var _search: LineEdit
 var _rows: VBoxContainer
@@ -50,11 +60,15 @@ func _build() -> void:
 	header.add_child(_search)
 	_count = UiStyle.label("", 13, UiStyle.MUTED)
 	header.add_child(_count)
-	var decks := Button.new()
-	decks.text = tr("CARD_ALBUM_DECKS")
-	decks.tooltip_text = tr("CARD_DECKS_TOOLTIP")
-	decks.pressed.connect(decks_requested.emit)
-	header.add_child(decks)
+	_take_all = Button.new()
+	_take_all.icon = _TAKE_ALL_ICON
+	_take_all.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_take_all.theme_type_variation = &"IconButton"
+	_take_all.custom_minimum_size = Vector2(24, 24)
+	_take_all.tooltip_text = tr("CARD_ALBUM_TAKE_ALL_TOOLTIP")
+	_take_all.disabled = true
+	_take_all.pressed.connect(_put_all_from_bag)
+	header.add_child(_take_all)
 	root.add_child(header)
 
 	var scroll := ScrollContainer.new()
@@ -76,6 +90,7 @@ func _render() -> void:
 	for child in _rows.get_children():
 		_rows.remove_child(child)
 		child.queue_free()
+	_update_take_all()
 	if _album == null:
 		return
 
@@ -111,6 +126,7 @@ func _add_species_row(item_id: int, copies: Array) -> void:
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon.texture = item.icon if item != null else null
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(icon)
 
 	var name_button := Button.new()
@@ -119,6 +135,7 @@ func _add_species_row(item_id: int, copies: Array) -> void:
 	name_button.text = _name_of(item_id)
 	name_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name_button.pressed.connect(_toggle_expanded.bind(item_id))
+	_pass_drops_on(name_button)
 	row.add_child(name_button)
 
 	row.add_child(UiStyle.label("×%d" % copies.size(), 13, UiStyle.MUTED))
@@ -127,6 +144,7 @@ func _add_species_row(item_id: int, copies: Array) -> void:
 	take.text = tr("CARD_ALBUM_TAKE")
 	take.tooltip_text = tr("CARD_ALBUM_TAKE_TOOLTIP")
 	take.pressed.connect(_take.bind(copies.back().UniqueId))
+	_pass_drops_on(take)
 	row.add_child(take)
 	_rows.add_child(row)
 
@@ -149,6 +167,7 @@ func _add_copy_line(card: AlbumCard) -> void:
 	line.add_child(UiStyle.margin(label, 36, 0, 0, 0))
 	var take := UiStyle.glyph_button("↩", tr("CARD_ALBUM_TAKE_TOOLTIP"))
 	take.pressed.connect(_take.bind(card.UniqueId))
+	_pass_drops_on(take)
 	line.add_child(take)
 	_rows.add_child(line)
 
@@ -163,6 +182,38 @@ func _take(unique_id: int) -> void:
 		return
 	var ids: Array[int] = [unique_id]
 	CardRequests.take_cards_from_album(_album.AlbumPlayerItemId, ids)
+
+
+## The cards in the master's bag, as many as the album still has sleeves for: the server refuses a put that does
+## not fit as a whole.
+func _put_all_from_bag() -> void:
+	var cards: Array[int] = _bag_cards().slice(0, _free_sleeves())
+	if cards.is_empty() or not ConnectionManager.is_ready_to_send():
+		return
+	CardRequests.put_cards_in_album(_album.AlbumPlayerItemId, cards)
+
+
+func _update_take_all() -> void:
+	if _take_all != null:
+		_take_all.disabled = _free_sleeves() <= 0 or _bag_cards().is_empty()
+
+
+## The server takes cards from the master's bag, whoever is driven.
+func _bag_cards() -> Array[int]:
+	var entities := EntityManager.get_instance()
+	if inventory == null or entities == null:
+		return []
+
+	return inventory.cards_held(entities.get_owned_master_entity_id())
+
+
+func _free_sleeves() -> int:
+	return _album.Capacity - _album.Cards.size() if _album != null else 0
+
+
+## A button takes the drop for itself and keeps it from the panel, so the rows' buttons hand theirs on.
+func _pass_drops_on(button: Button) -> void:
+	button.set_drag_forwarding(Callable(), _can_drop_data, _drop_data)
 
 
 func _name_of(item_id: int) -> String:

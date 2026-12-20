@@ -1,6 +1,6 @@
 extends TutorialTriggers
 ## The first days: the skill trees beyond Novice, gathering and crafting, shops, quests, fishing, the compendium,
-## letters, invitations, bestias and the auction house.
+## letters, invitations, bestias, Bestiarium cards and the auction house.
 
 ## skills.yml ids.
 const _BASIC_SKILL_ID := 1
@@ -50,6 +50,8 @@ func _on_target_registered(target_id: StringName, control: Control) -> void:
 			_when_shown(control, func() -> void: coach.complete(&"letters"))
 		&"invitations":
 			control.child_entered_tree.connect(func(_prompt: Node) -> void: coach.offer(&"invitation"))
+		&"deck_builder_window":
+			_when_shown(control, func() -> void: coach.complete(&"first_card"))
 		&"orders_window":
 			_when_shown(control, func() -> void: coach.complete(&"first_bestia"))
 
@@ -88,6 +90,8 @@ func _on_skills(message: SkillListSMSG) -> void:
 func _on_items_gained(gains: Array[Dictionary]) -> void:
 	for gain in gains:
 		var item: ItemResource = gain["item"]
+		if item != null and item.card_rules_id > 0:
+			coach.offer(&"first_card")
 		if item != null and item.item_id in _GATHERED_ITEM_IDS:
 			coach.offer(&"gathering")
 
