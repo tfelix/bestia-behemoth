@@ -258,7 +258,10 @@ func _update_weight(current: int, max_weight: int) -> void:
 
 func _update_honor(honor: int) -> void:
 	_honor_label.text = "Honor %d" % honor
-	_honor_label.modulate = Color(1.0, 0.45, 0.45) if honor < 0 else Color.WHITE
+	if honor < 0:
+		_honor_label.add_theme_color_override("font_color", UiStyle.DANGER)
+	else:
+		_honor_label.remove_theme_color_override("font_color")
 
 
 func show_gold(amount: int) -> void:
