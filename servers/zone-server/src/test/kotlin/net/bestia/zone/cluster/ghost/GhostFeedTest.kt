@@ -39,7 +39,7 @@ class GhostFeedTest {
     world.query(Position::class).each { id -> found(id, get<Position>().toVec3L()) }
   }
   private var nanos = 0L
-  private val sut = GhostFeed(band, listOf(residents), EntityCodec(emptyList()), standing, link) { nanos }
+  private val sut = GhostFeed(band, listOf(residents), emptyList(), EntityCodec(emptyList()), standing, link) { nanos }
 
   private val blob = world.createEntity { id ->
     add(id, Position(BORDER_X.toLong(), 0, 0))

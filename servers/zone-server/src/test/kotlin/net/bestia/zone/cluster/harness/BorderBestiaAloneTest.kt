@@ -8,6 +8,9 @@ import net.bestia.zone.cluster.harness.PlayerAtTheBorder.Companion.WAIT
 import net.bestia.zone.ai.ecs.PlayerControlled
 import net.bestia.zone.control.ActiveEntitySMSG
 import net.bestia.zone.identity.ecs.ActivePlayer
+import net.bestia.zone.identity.MasterEntityResolver
+import net.bestia.zone.item.ecs.Inventory
+import net.bestia.zone.skill.ecs.KnownSkills
 import net.bestia.zone.message.OperationErrorSMSG
 import net.bestia.zone.message.SelfSMSG
 import net.bestia.zone.session.ClientInbound
@@ -81,6 +84,15 @@ class BorderBestiaAloneTest {
 
   @Test
   @Order(4)
+  fun `the east node holds a copy of the master with what it knows`() {
+    val master = player.masterEntityId()
+
+    await().atMost(WAIT).until { world.onTick(world.east) { isGhost(master) && has(master, KnownSkills::class) && has(master, Inventory::class) } }
+    assertEquals(master, world.onTick(world.east) { world.east.bean<MasterEntityResolver>().masterEntityOf(this, bestia) })
+  }
+
+  @Test
+  @Order(5)
   fun `selecting the master again takes the session back`() {
     val master = player.masterEntityId()
 
@@ -96,7 +108,7 @@ class BorderBestiaAloneTest {
   }
 
   @Test
-  @Order(5)
+  @Order(6)
   fun `an entity no node holds leaves the session where it is and tells the player`() {
     select(NOBODYS)
 
@@ -107,7 +119,7 @@ class BorderBestiaAloneTest {
   }
 
   @Test
-  @Order(6)
+  @Order(7)
   fun `back in the west it is the session's again`() {
     player.putWestOfTheBorder(bestia, from = world.east)
 
