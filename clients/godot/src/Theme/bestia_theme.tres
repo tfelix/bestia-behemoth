@@ -701,6 +701,13 @@ corner_radius_top_right = 3
 corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
 
+[sub_resource type="StyleBoxFlat" id="StyleBox_chat_panel"]
+bg_color = Color(0.059, 0.055, 0.047, 0.6)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
 [resource]
 default_font = ExtResource("1_font")
 default_font_size = 14
@@ -731,6 +738,14 @@ Button/styles/pressed = SubResource("StyleBox_button_pressed")
 Caption/base_type = &"Label"
 Caption/colors/font_color = Color(0.639, 0.62, 0.576, 1)
 Caption/font_sizes/font_size = 11
+ChatLine/base_type = &"Label"
+ChatLine/colors/font_outline_color = Color(0, 0, 0, 0.75)
+ChatLine/constants/outline_size = 4
+ChatPanel/base_type = &"PanelContainer"
+ChatPanel/styles/panel = SubResource("StyleBox_chat_panel")
+ChatRichLine/base_type = &"RichTextLabel"
+ChatRichLine/colors/font_outline_color = Color(0, 0, 0, 0.75)
+ChatRichLine/constants/outline_size = 4
 CheckBox/colors/font_hover_pressed_color = Color(0.925, 0.922, 0.902, 1)
 CheckBox/colors/font_pressed_color = Color(0.925, 0.922, 0.902, 1)
 CheckBox/styles/disabled = SubResource("StyleBox_check_empty")

@@ -141,6 +141,7 @@ func _summary_of(report: BestiaAwayReport) -> Control:
 	var text := RichTextLabel.new()
 	text.bbcode_enabled = true
 	text.fit_content = true
+	text.theme_type_variation = &"ChatRichLine"
 	text.add_theme_font_size_override("normal_font_size", _FONT_SIZE)
 	text.add_theme_font_size_override("bold_font_size", _SUMMARY_NAME_FONT_SIZE)
 	var told := " ".join(BestiaWords.report_lines(report, bestia_name)).replace("[", "[lb]")
@@ -201,6 +202,7 @@ func _line(text: String, color: Color) -> Label:
 	var label := Label.new()
 	label.text = text
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.theme_type_variation = &"ChatLine"
 	label.add_theme_font_size_override("font_size", _FONT_SIZE)
 	label.add_theme_color_override("font_color", color)
 	return label
