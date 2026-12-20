@@ -6,14 +6,11 @@
 
 [node name="ShortcutContainer" type="PanelContainer"]
 custom_minimum_size = Vector2(64, 64)
+theme_type_variation = &"ItemSlot"
 script = ExtResource("1_3hfsk")
 
 [node name="MOuter" type="MarginContainer" parent="."]
 layout_mode = 2
-theme_override_constants/margin_left = 4
-theme_override_constants/margin_top = 4
-theme_override_constants/margin_right = 4
-theme_override_constants/margin_bottom = 4
 
 [node name="Icon" type="TextureRect" parent="MOuter"]
 unique_name_in_owner = true
@@ -41,12 +38,11 @@ layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 8
 mouse_filter = 2
+theme_type_variation = &"CountBadge"
 
 [node name="MInner" type="MarginContainer" parent="MOuter/ShortcutBg"]
 layout_mode = 2
-theme_override_constants/margin_left = 4
 theme_override_constants/margin_top = 2
-theme_override_constants/margin_right = 4
 
 [node name="Count" type="Label" parent="MOuter/ShortcutBg/MInner"]
 unique_name_in_owner = true
@@ -61,12 +57,11 @@ layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 8
 mouse_filter = 2
+theme_type_variation = &"CountBadge"
 
 [node name="MShortcut" type="MarginContainer" parent="MOuter/PanelShortcut"]
 layout_mode = 2
 size_flags_horizontal = 8
-theme_override_constants/margin_left = 4
-theme_override_constants/margin_right = 4
 
 [node name="Shortcut" type="Label" parent="MOuter/PanelShortcut/MShortcut"]
 unique_name_in_owner = true

@@ -14,9 +14,16 @@ signal item_hover_ended()
 @onready var _tabs: TabBar = %Tabs
 @onready var _chat_panel: PanelContainer = %PanelContainer
 @onready var _bestia_log: PanelContainer = %BestiaLog
+@onready var _bottom: Control = %Bottom
 
 @export_range(0, 150, 1) var max_chat_lines: int = 100
 @export var max_chat_history: int = 10
+## Seconds the chat keeps its frame once the pointer has left it and nothing in it has the keyboard.
+@export var idle_delay := 3.5
+## Seconds the frame takes to fade, leaving only the lines over the world.
+@export var fade_duration := 1.5
+## Seconds the frame takes to come back on hover or typing.
+@export var wake_duration := 0.15
 
 var _history: Array[String] = []
 var _history_index: int = -1
@@ -25,6 +32,10 @@ var _history_index: int = -1
 ## [signal RichTextLabel.meta_hover_ended], and two things free one: /clear and the [member max_chat_lines]
 ## trim - either of which would otherwise leave the details showing for the rest of the session.
 var _hovered_line: RichTextLabel = null
+
+var _framed := true
+var _idle_left := 0.0
+var _frame_tween: Tween
 
 ## Maps ChatMode OptionButton index to Protocol.Mode enum int values (Party=0, Guild=1, Whisper=2, Public=3).
 ## Index 0=Public(/s), 1=Party(/p), 2=Guild(/g), 3=Whisper(/w)
@@ -68,6 +79,45 @@ func _ready() -> void:
 	ConnectionManager.on(JourneyEndedSMSG).connect(_on_journey_ended)
 	_tabs.tab_changed.connect(_show_tab)
 	_bestia_log.unread_changed.connect(_show_unread)
+	_idle_left = idle_delay
+
+
+func _process(delta: float) -> void:
+	if _is_in_use():
+		_idle_left = idle_delay
+		_show_frame(true)
+	elif _framed:
+		_idle_left -= delta
+		if _idle_left <= 0.0:
+			_show_frame(false)
+
+
+func _is_in_use() -> bool:
+	if get_global_rect().has_point(get_global_mouse_position()):
+		return true
+	if chat_mode_option.get_popup().visible:
+		return true
+	var focused := get_viewport().gui_get_focus_owner()
+	return focused != null and is_ancestor_of(focused)
+
+
+## Fades everything but the lines themselves: panel backgrounds, tabs, scroll bars and the input row.
+func _show_frame(shown: bool) -> void:
+	if shown == _framed:
+		return
+	_framed = shown
+	if _frame_tween != null:
+		_frame_tween.kill()
+	_frame_tween = create_tween().set_parallel()
+	var alpha := 1.0 if shown else 0.0
+	var duration := wake_duration if shown else fade_duration
+	for panel in [_chat_panel, _bestia_log]:
+		_frame_tween.tween_property(panel, "self_modulate:a", alpha, duration)
+	var parts: Array[Node] = [_tabs, _bottom]
+	for scroll in find_children("*", "ScrollContainer", true, false):
+		parts.append(scroll.get_v_scroll_bar())
+	for part in parts:
+		_frame_tween.tween_property(part, "modulate:a", alpha, duration)
 
 
 ## The Bestias tab shows the bestia log in place of the chat lines; typing goes on in either.
@@ -314,6 +364,7 @@ func _add_chat_line(text: String, color: Color = Color.WHITE) -> Label:
 	var new_line := Label.new()
 	new_line.text = text
 	new_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	new_line.theme_type_variation = &"ChatLine"
 	if color != Color.WHITE:
 		new_line.add_theme_color_override("font_color", color)
 
@@ -329,6 +380,7 @@ func _add_chat_line(text: String, color: Color = Color.WHITE) -> Label:
 func _add_rich_chat_line(bbcode: String) -> RichTextLabel:
 	var new_line := RichTextLabel.new()
 	new_line.bbcode_enabled = true
+	new_line.theme_type_variation = &"ChatRichLine"
 	# Without both of these a RichTextLabel scrolls its own text inside a fixed height instead of growing to
 	# fit the line, which in this container means a one-line-tall window.
 	new_line.fit_content = true
