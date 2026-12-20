@@ -34,6 +34,13 @@ static func from_item_value(item_equip_slot: int) -> int:
 ## The weapon types that may go into the left hand as a second weapon. Mirrors WeaponType.isDualWieldable.
 const DUAL_WIELDABLE: Array[String] = ["DAGGER", "FIST", "WHIP", "SWORD", "AXE", "MACE", "SPEAR", "WAND"]
 
+## The weapon types that take both hands. Mirrors WeaponType.twoHanded.
+const TWO_HANDED: Array[String] = ["GREATSWORD", "GREATAXE", "HAMMER", "POLEARM", "STAFF", "BOW", "CROSSBOW", "INSTRUMENT"]
+
+
+static func is_two_handed(item: ItemResource) -> bool:
+	return item != null and item.weapon_type in TWO_HANDED
+
 
 ## Whether [param item] may go into [param slot]: its own slot, the second accessory slot for an accessory (which
 ## declares ACCESSORY_1), or the left hand for a second weapon. Mirrors Item.isWornIn; the server also asks for the
