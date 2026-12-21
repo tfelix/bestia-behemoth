@@ -491,8 +491,8 @@ class ZoneEngine(
     for (delivery in deliveries) {
       for (entityId in delivery.appeared) {
         val snapshot = snapshots.getOrPut(entityId) { snapshotBuilder.snapshotOf(world, entityId) }
-          .visibleTo(delivery.accountId)
-        if (snapshot.isNotEmpty()) batches.add(delivery.accountId, EntityUpdate(entityId, snapshot))
+          .updateFor(delivery.accountId)
+        if (snapshot.messages.isNotEmpty()) batches.add(delivery.accountId, snapshot)
       }
 
       for (entityId in delivery.vanished) {
