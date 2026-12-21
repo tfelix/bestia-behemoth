@@ -120,7 +120,7 @@ func _wire_travel(entities: EntityManager) -> void:
 		var none: Array[Vector3] = []
 		MoveRequests.send_on_journey(entity_id, none)
 	)
-	_view.draft_changed.connect(func() -> void: _travel.show_draft(_view.draft))
+	_view.draft_changed.connect(func() -> void: _travel.show_draft(_view.draft, _view.order_entity_metres()))
 	_travel.save_draft_pressed.connect(_save_draft_as_route)
 	_travel.route_sent.connect(_send_along_route)
 	_travel.route_renamed.connect(_rename_route)
@@ -532,6 +532,7 @@ func _process(_delta: float) -> void:
 	if visible:
 		_update_scale()
 		_update_legend()
+		_travel.show_origin(_view.order_entity_metres())
 
 
 ## Shows the legend only at the zooms that draw services, so it never offers toggles for icons the map is
