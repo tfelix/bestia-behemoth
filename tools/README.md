@@ -29,7 +29,7 @@ Run `--probe` first on a new machine or after Pixellab changes. It shows whether
 ### What happens for each icon
 
 1. The prompt is built from the name and description. You can edit it.
-2. Four candidates are generated and shown as one numbered sheet in your image viewer (the system default: the Windows file association, `open` on macOS, `xdg-open` on Linux; set `IMAGE_VIEWER` to override). On Windows set the token with `$env:PIXELLAB_SECRET = "..."` and run `python tools\client\generate_icons.py`.
+2. Two candidates are generated and shown as one numbered sheet in your image viewer (the system default: the Windows file association, `open` on macOS, `xdg-open` on Linux; set `IMAGE_VIEWER` to override). On Windows set the token with `$env:PIXELLAB_SECRET = "..."` and run `python tools\client\generate_icons.py`.
 3. You pick `1`-`4`, or retry, edit the prompt, skip or quit. Nothing is written before you pick.
 4. The PNG is saved next to the item or skill `.tres`, and the `icon` line is added to it.
 
@@ -48,7 +48,7 @@ Every candidate and raw API reply is kept in `assets-raw/pixellab/` (not committ
 
 Constants at the top of the script: `IMAGE_SIZE`, `VARIANTS`, `STYLE_PREFIX`, `STYLE_IMAGE`, `SPEND_LIMIT_USD`.
 
-A round of 4 candidates costs about $0.10. The run stops when `SPEND_LIMIT_USD` is reached, so raise it for a big batch.
+A round of 2 candidates costs about $0.05. Keep it at 2: a larger round needs the project owner's explicit OK. The run stops when `SPEND_LIMIT_USD` is reached, so raise it for a big batch.
 
 ### Tests
 
