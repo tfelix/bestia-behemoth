@@ -1,3 +1,7 @@
+login:
+  # Filled in by the Gradle build from version.txt.
+  version: ${version}
+
 server:
   port: 8080
   # Production runs behind a TLS proxy, so every request arrives from the proxy's address. `native` lets Tomcat

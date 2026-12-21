@@ -11,6 +11,7 @@
       "package-name": "bestia-behemoth",
       "extra-files": [
         "deploy/compose.yaml",
+        "deploy/compose.node.yaml",
         "clients/godot/src/Settings/settings_manager.gd",
         { "type": "json", "path": "clients/web/package.json", "jsonpath": "$.version" },
         { "type": "json", "path": "clients/web/package-lock.json", "jsonpath": "$.version" },

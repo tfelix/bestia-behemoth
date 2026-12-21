@@ -115,7 +115,7 @@ jobs:
           dotnet-version: 8.0.x
       - uses: chickensoft-games/setup-godot@v2
         with:
-          version: 4.7.1
+          version: 4.7.2
           use-dotnet: true
           include-templates: true
       - name: Export
