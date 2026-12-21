@@ -3,11 +3,15 @@ package net.bestia.zone.chat.net
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import net.bestia.zone.identity.ecs.Master as MasterComponent
+import net.bestia.zone.chat.ChatSMSG
+import net.bestia.zone.scry.ScryVoice
+import net.bestia.zone.session.ConnectionInfoService
+import net.bestia.zone.ecs.core.testWorld
 import net.bestia.protocol.OperationErrorProto.OpError
 import net.bestia.zone.account.persistence.Master
 import net.bestia.zone.account.MasterResolver
 import net.bestia.zone.skill.BasicSkillGate
-import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.message.OperationErrorSMSG
 import net.bestia.zone.message.OutMessageProcessor
 import org.junit.jupiter.api.Test
@@ -32,18 +36,25 @@ class ChatHandlerTest {
   private val groupChat = mockk<GroupChat>(relaxed = true)
   private val whisperChat = mockk<WhisperChat>()
 
+  private val scryVoice = mockk<ScryVoice> { every { listenersOf(any(), any(), any()) } returns null }
+  private val world = testWorld()
+  private val speaker = world.createEntity { id -> add(id, MasterComponent(masterId = 5L, name = "sender")) }
+  private val sessions = ConnectionInfoService().also {
+    it.activateSession(SENDER, masterId = 5L, masterEntityId = speaker)
+  }
+
   private val handler = ChatHandler(
     outMessageProcessor = out,
     masterOperations = masters,
-    connectionInfoService = mockk(relaxed = true),
-    world = mockk<WorldView>(relaxed = true),
+    connectionInfoService = sessions,
+    world = world,
     chatCommandHandler = mockk(relaxed = true),
     basicSkillGate = skillGate,
     partyAudience = partyAudience,
     guildAudience = guildAudience,
     groupChat = groupChat,
     whisperChat = whisperChat,
-    scryVoice = mockk(relaxed = true),
+    scryVoice = scryVoice,
   )
 
   private val sender = mockk<Master> { every { name } returns "sender" }
@@ -100,6 +111,18 @@ class ChatHandlerTest {
     whisper("target", text = "hello\u0007\u202Eworld")
 
     verify { whisperChat.deliver(sender, "target", "helloworld") }
+  }
+
+  @Test
+  fun `a public line carries the name the master's entity has, and no database is asked`() {
+    every { skillGate.mayChat(SENDER) } returns true
+
+    handler.handle(ChatCMSG(playerId = SENDER, type = ChatType.PUBLIC, text = "hello", targetUsername = null))
+    world.tick(0f)
+
+    val line = ChatSMSG(text = "hello", type = ChatType.PUBLIC, senderUsername = "sender", senderEntityId = speaker)
+    verify(exactly = 1) { out.sendToObserversOf(any(), speaker, line) }
+    verify(exactly = 0) { masters.getSelectedMasterByAccountId(any()) }
   }
 
   private fun groupLine(type: ChatType, text: String = "together") {
