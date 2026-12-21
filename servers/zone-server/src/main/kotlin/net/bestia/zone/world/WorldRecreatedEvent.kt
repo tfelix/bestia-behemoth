@@ -33,6 +33,9 @@ data class WorldRecreatedEvent(val world: PersistedWorld, val cause: Cause) {
     /** After [CARRY_OVER], so the items of every owner that is gone are swept up with the rest. */
     const val CARRY_OVER_ITEMS = 6
     const val MASTER_HOMES = 10
+
+    /** After [MASTER_HOMES], so a master's new chart is drawn around the home they now have. */
+    const val STARTER_CHARTS = 15
     const val KNOWLEDGE = 20
     const val MONEY_SUPPLY = 30
     const val ORE_DEPOSITS = 35
