@@ -6,6 +6,9 @@ class_name Visual
 ## the entity right now, e.g. a warded creature is only selected and a friendly one is talked to.
 enum ClickAction { NONE, SELECT, INTERACT, ATTACK }
 
+## The body's meshes changed after it was built, such as a weapon drawn into a hand.
+signal meshes_changed
+
 var ChatText = preload("res://Game/Entity/ChatText/ChatText.tscn")
 
 const _CHAT_NODE_NAME = "ChatText"

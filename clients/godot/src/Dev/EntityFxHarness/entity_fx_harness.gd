@@ -111,6 +111,7 @@ func _spawn_master(at: Vector3) -> EntityFx:
 
 	var gear := WornGearComponentSMSG.new()
 	gear.ItemIds = [_IRON_SWORD_ITEM_ID, _TORCH_ITEM_ID]
+	gear.Slots = [EquipmentSlot.Slot.RIGHT_HAND, EquipmentSlot.Slot.LIGHT_SOURCE]
 	gear.LightLit = true
 	visual.update_worn_gear(gear)
 	visual.update_animation_from_client("idle")

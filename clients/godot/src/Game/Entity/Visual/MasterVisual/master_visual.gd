@@ -17,6 +17,7 @@ var _selected: bool = false
 
 ## Takes the clicks and hovers.
 @export var pick_area: Area3D
+@export var held_gear: HeldGear
 
 @onready var _anim_player: AnimationPlayer = $Mage/AnimationPlayer
 @onready var _cast_bar: CastBar = $CastBar
@@ -90,8 +91,9 @@ func _apply_worn_gear() -> void:
 	var parts: Array[String] = []
 	var hide_hair := false
 	var light: ItemResource = null
-	for item_id in _worn_gear.ItemIds:
-		var item := ItemDB.get_instance().get_item(item_id)
+	var in_hand := {}
+	for i in _worn_gear.ItemIds.size():
+		var item := ItemDB.get_instance().get_item(_worn_gear.ItemIds[i])
 		if item == null:
 			continue
 		if item.worn_part != "":
@@ -99,7 +101,11 @@ func _apply_worn_gear() -> void:
 		hide_hair = hide_hair or item.hides_hair
 		if EquipmentSlot.from_item_value(item.equip_slot) == EquipmentSlot.Slot.LIGHT_SOURCE:
 			light = item
+		# By the slot it is worn in, not the item's own: a second sword goes into the left hand.
+		in_hand[_worn_gear.Slots[i]] = item
 	_parts.wear(parts, hide_hair)
+	if held_gear.hold(in_hand.get(EquipmentSlot.Slot.RIGHT_HAND), in_hand.get(EquipmentSlot.Slot.LEFT_HAND)):
+		meshes_changed.emit()
 	_carry_light(light)
 	_glow = LuminanceGlow.shown_on(self, _glow, _worn_gear.GlowMetres)
 
