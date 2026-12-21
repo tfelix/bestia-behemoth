@@ -39,6 +39,15 @@ var _emote_clips: EmoteClips = null
 
 const _IDLE_CLIP := &"Idle"
 
+const _STRIKE_CLIPS := {
+	Strike.BLOW: &"1H_Melee_Attack_Chop",
+	Strike.SHOT: &"2H_Ranged_Shoot",
+	Strike.SPELL: &"Spellcast_Shoot",
+}
+const _STRIKE_BLEND_SECONDS := 0.06
+## The clips wind up slowly; a blow has to be seen by the time its number is.
+const _STRIKE_SPEED := 1.6
+
 ## The server's gestures - poses played once like an emote, but no player asks for them, so they are not in [EmoteDB].
 static var _GESTURE_CLIPS := {
 	"PICK_UP": _once(&"PickUp"),
@@ -199,8 +208,30 @@ func update_casting(msg: CastingComponentSMSG) -> void:
 	_cast_bar.update_casting(msg)
 
 
+func predict_cast(seconds: float) -> void:
+	_cast_bar.predict_cast(seconds)
+
+
+func finish_casting() -> void:
+	_cast_bar.finish_casting()
+
+
+func interrupt_casting() -> void:
+	_cast_bar.interrupt_casting()
+
+
 func clear_casting() -> void:
 	_cast_bar.clear_casting()
+
+
+## Played over standing only: a body on the move keeps its legs.
+func strike(kind: Strike) -> void:
+	if _anim_player.current_animation == &"Walking_A":
+		return
+	_anim_player.clear_queue()
+	_anim_player.stop(true)
+	_anim_player.play(_STRIKE_CLIPS[kind], _STRIKE_BLEND_SECONDS, _STRIKE_SPEED)
+	_anim_player.queue(_IDLE_CLIP)
 
 
 ## Death is entity state, not one of the server's AnimationKinds, so it bypasses

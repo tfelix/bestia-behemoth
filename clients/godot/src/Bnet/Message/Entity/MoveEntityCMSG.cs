@@ -26,6 +26,9 @@ namespace BestiaBehemothClient.Bnet.Message.Entity
     /// <summary>The notebook key of the saved route the waypoints come from, empty for none.</summary>
     [Export] public string RouteKey { get; set; } = "";
 
+    /// <summary>Counts the player's clicks; the walk that answers one carries its number. 0 expects no answer.</summary>
+    [Export] public int Click { get; set; }
+
     public override Envelope ToEnvelope()
     {
       var move = new global::Protocol.MoveEntity
@@ -33,7 +36,8 @@ namespace BestiaBehemothClient.Bnet.Message.Entity
         EntityId = EntityId,
         Append = Append,
         Name = Name,
-        RouteKey = RouteKey
+        RouteKey = RouteKey,
+        Click = (uint)Click
       };
 
       foreach (var waypoint in Waypoints)

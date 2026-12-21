@@ -26,7 +26,7 @@ namespace Protocol {
           string.Concat(
             "CiVtZXNzYWdlcy9zeXN0ZW0vb3BlcmF0aW9uX2Vycm9yLnByb3RvEghwcm90",
             "b2NvbCI/Cg5PcGVyYXRpb25FcnJvchIfCgRjb2RlGAEgASgOMhEucHJvdG9j",
-            "b2wuT3BFcnJvchIMCgRhcmdzGAIgAygJKoFKCgdPcEVycm9yEh0KGU1BU1RF",
+            "b2wuT3BFcnJvchIMCgRhcmdzGAIgAygJKq5KCgdPcEVycm9yEh0KGU1BU1RF",
             "Ul9OQU1FX0FMUkVBRFlfVEFLRU4QABIeChpNQVNURVJfTUFYX01BU1RFUlNf",
             "UkVBQ0hFRBABEhcKE01BU1RFUl9JTlZBTElEX05BTUUQAhIYChRNQVNURVJf",
             "R0VORVJBTF9FUlJPUhADEhwKGEVRVUlQX1NMT1RfTk9UX0FWQUlMQUJMRRAE",
@@ -235,7 +235,8 @@ namespace Protocol {
             "RF9NQVRDSF9UQVJHRVRfVU5BVkFJTEFCTEUQ+gMSHAoXQ0FSRF9NQVRDSF9P",
             "VVRfT0ZfUkFOR0UQ+wMSIQocQ0FSRF9NQVRDSF9ERUNLX05PVF9QTEFZQUJM",
             "RRD8AxIYChNDQVJEX01BVENIX0RFQ0xJTkVEEP0DEhcKEkNBUkRfTUFUQ0hf",
-            "RVhQSVJFRBD+AxIaChVTRUxFQ1RfQkVTVElBX1RPT19GQVIQ/wMiBAguEC4i",
+            "RVhQSVJFRBD+AxIaChVTRUxFQ1RfQkVTVElBX1RPT19GQVIQ/wMSFwoSU0tJ",
+            "TExfT1VUX09GX1JFQUNIEIAEEhIKDVNLSUxMX0ZJWlpMRUQQgQQiBAguEC4i",
             "BAgxEDEqElNIT1BfVFJFQVNVUllfRlVMTCoXQ1JBRlRfV09STERfT1VUX09G",
             "X0dPTERCKgoTbmV0LmJlc3RpYS5wcm90b2NvbEITT3BlcmF0aW9uRXJyb3JQ",
             "cm90b2IGcHJvdG8z"));
@@ -1557,6 +1558,14 @@ namespace Protocol {
     /// The bestia is the player's, but lives on ground the node the player plays on does not simulate.
     /// </summary>
     [pbr::OriginalName("SELECT_BESTIA_TOO_FAR")] SelectBestiaTooFar = 511,
+    /// <summary>
+    /// The cast finished, but its target had moved out of range or out of sight by then.
+    /// </summary>
+    [pbr::OriginalName("SKILL_OUT_OF_REACH")] SkillOutOfReach = 512,
+    /// <summary>
+    /// The cast finished and had no effect for any other reason, like warded ground.
+    /// </summary>
+    [pbr::OriginalName("SKILL_FIZZLED")] SkillFizzled = 513,
   }
 
   #endregion

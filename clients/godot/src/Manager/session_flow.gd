@@ -220,7 +220,7 @@ func _connect_to_zone() -> void:
 	# rebuild.
 	var settings := SettingsManager.get_instance()
 	var endpoint := ZoneEndpoint.parse(_passkey_login.ZoneEndpoint, settings.game_server_host, settings.game_server_port)
-	_connection.connect_to_zone(_login_token, endpoint.host, endpoint.port)
+	_connection.connect_to_zone(_login_token, endpoint.host, endpoint.port, settings.game_server_tls)
 
 
 func _on_authenticated() -> void:

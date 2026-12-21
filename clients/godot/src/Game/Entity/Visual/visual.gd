@@ -6,12 +6,18 @@ class_name Visual
 ## the entity right now, e.g. a warded creature is only selected and a friendly one is talked to.
 enum ClickAction { NONE, SELECT, INTERACT, ATTACK }
 
+## How a body acts on another, see [method strike].
+enum Strike { BLOW, SHOT, SPELL }
+
 ## The body's meshes changed after it was built, such as a weapon drawn into a hand.
 signal meshes_changed
 
 var ChatText = preload("res://Game/Entity/ChatText/ChatText.tscn")
 
 const _CHAT_NODE_NAME = "ChatText"
+const _LUNGE_METRES := 0.25
+
+var _lunge: Tween = null
 
 ## Set by whoever designs the scene, so how a thing reacts under the cursor lives next to how it looks.
 @export var default_click_action: ClickAction = ClickAction.NONE
@@ -58,9 +64,35 @@ func update_casting(_msg: CastingComponentSMSG) -> void:
 	pass
 
 
-## Hides the cast bar - the cast either completed or was interrupted.
+## Shows the bar of a cast the server has not confirmed yet, due to end in [param seconds].
+func predict_cast(_seconds: float) -> void:
+	pass
+
+
+## The cast went off.
+func finish_casting() -> void:
+	pass
+
+
+## The cast was broken off.
+func interrupt_casting() -> void:
+	pass
+
+
+## Hides the cast bar without saying how the cast ended.
 func clear_casting() -> void:
 	pass
+
+
+## One blow, shot or spell let go. A body with no clip for it lunges at what it faces.
+func strike(_kind: Strike) -> void:
+	if _lunge != null and _lunge.is_running():
+		return
+	var rest := position
+	var forward := (basis.z * Vector3(1, 0, 1)).normalized() * _LUNGE_METRES
+	_lunge = create_tween()
+	_lunge.tween_property(self, "position", rest + forward, 0.07).set_ease(Tween.EASE_OUT)
+	_lunge.tween_property(self, "position", rest, 0.13).set_ease(Tween.EASE_IN)
 
 
 ## Shows how far along a construction site is. Only StructureVisual does anything with this.
