@@ -1545,6 +1545,12 @@ export interface components {
             home: string;
             inWorld: boolean;
         };
+        LearnedSkill: {
+            /** Format: int64 */
+            id: number;
+            /** Format: int32 */
+            level: number;
+        };
         MasterSheet: {
             /** Format: int64 */
             id: number;
@@ -1565,6 +1571,7 @@ export interface components {
             inWorld: boolean;
             /** Format: int64 */
             asOf: number;
+            skills: components["schemas"]["LearnedSkill"][];
         };
         Stats: {
             /** Format: int32 */

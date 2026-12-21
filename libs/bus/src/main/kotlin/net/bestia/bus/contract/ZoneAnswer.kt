@@ -42,7 +42,11 @@ sealed interface ZoneAnswer {
     val northMetres: Double,
     val inWorld: Boolean,
     val asOfEpochMs: Long,
-  ) : ZoneAnswer
+    val skills: List<Skill>,
+  ) : ZoneAnswer {
+    /** A skill the master has learned, by its id in the skill catalog. */
+    data class Skill(val id: Long, val level: Int)
+  }
 
   data class Roster(val bestias: List<Bestia>) : ZoneAnswer {
     data class Bestia(

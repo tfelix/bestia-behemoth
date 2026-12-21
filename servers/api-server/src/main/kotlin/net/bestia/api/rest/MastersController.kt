@@ -40,6 +40,9 @@ class MastersController(
     val agility: Int,
   )
 
+  /** A skill the master has learned, by its id in the skill catalog. */
+  data class LearnedSkill(val id: Long, val level: Int)
+
   data class MasterSheet(
     val id: Long,
     val name: String,
@@ -53,6 +56,7 @@ class MastersController(
     val position: Position,
     val inWorld: Boolean,
     val asOf: Long,
+    val skills: List<LearnedSkill>,
   )
 
   data class Bestia(
@@ -167,6 +171,7 @@ class MastersController(
       position = Position(s.eastMetres, s.northMetres),
       inWorld = s.inWorld,
       asOf = s.asOfEpochMs,
+      skills = s.skills.map { LearnedSkill(it.id, it.level) },
     )
   }
 
