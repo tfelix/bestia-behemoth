@@ -16,6 +16,7 @@ import net.bestia.protocol.EnvelopeProto
 import java.util.UUID
 import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit
+import javax.net.ssl.SSLException
 
 class ClientMessageHandler(
   private val handlerCtx: ClientMessageHandlerContext,
@@ -109,6 +110,15 @@ class ClientMessageHandler(
 
   @Deprecated("Deprecated in Java")
   override fun exceptionCaught(ctx: ChannelHandlerContext, cause: Throwable) {
+    // Port scanners and clients that do not encrypt end up here. There is no channel to tell them anything on.
+    if (cause is SSLException || cause.cause is SSLException) {
+      LOG.info { "Client $connectionUuid (player: $accountId) broke the encryption: ${cause.message}" }
+      authTimeoutTask?.cancel(false)
+      releaseAccount(ctx)
+      ctx.close()
+      return
+    }
+
     val reason = if (cause is UnknownBnetMessageException) {
       // The handshake already matched the protocol version, so this is a client bug or a forged message.
       LOG.warn { "Client $connectionUuid (player: $accountId) sent a message this zone cannot read: ${cause.message}" }

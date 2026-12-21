@@ -14,6 +14,7 @@ class ZoneChannelInitializer(
 
   private val config = handlerContext.socketConfig
   private val connectionLimit = ConnectionLimitHandler(config.maxConnectionsPerAddress, handlerContext.traffic)
+  private val tls = SocketTls(config)
 
   override fun initChannel(ch: Channel) {
     ch.pipeline().addLast(
@@ -22,7 +23,18 @@ class ZoneChannelInitializer(
       SlowConsumerGuard(config.unwritableTimeoutSeconds, config.maxWriteBacklogBytes, handlerContext.traffic),
       // ClientMessageHandler closes the connection on the idle event.
       IdleStateHandler(config.readIdleTimeoutSeconds, 0, 0, TimeUnit.SECONDS),
+      // Before the encryption, so a refused address costs no handshake.
       connectionLimit,
+    )
+    if (tls.isEnabled) {
+      val encryption = tls.newHandler(ch.alloc())
+      if (encryption == null) {
+        ch.close()
+        return
+      }
+      ch.pipeline().addLast(encryption)
+    }
+    ch.pipeline().addLast(
       EnvelopeFrameDecoder(config.maxFrameBytesBeforeAuth, config.maxFrameBytes),
       // Decoder for protobuf messages
       ProtobufDecoder(EnvelopeProto.Envelope.getDefaultInstance()),
