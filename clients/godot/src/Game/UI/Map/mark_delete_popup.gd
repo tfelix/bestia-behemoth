@@ -34,12 +34,13 @@ func _ready() -> void:
 	about_to_popup.connect(func() -> void: _keep.grab_focus())
 
 
-## Opens near [param at] in screen coordinates, naming [param mark_name] so the player can see which mark
+## Opens near [param at] in the viewport's coordinates, naming [param mark_name] so the player can see which mark
 ## they hit - two marks close together are exactly when this question matters.
 func ask(at: Vector2i, mark_name: String) -> void:
 	_prompt.text = tr("MARK_DELETE_PROMPT") % mark_name
 
-	popup(Rect2i(at + Vector2i(12, 12), size))
+	var room := Vector2i(get_parent().get_viewport().get_visible_rect().size) - size
+	popup(Rect2i((at + Vector2i(12, 12)).clamp(Vector2i.ZERO, room.max(Vector2i.ZERO)), size))
 
 
 func _confirm() -> void:

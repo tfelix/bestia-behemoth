@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://bcvqse2g4dnhl" path="res://Game/UI/Map/map_overlay.gd" id="1_overlay"]
 [ext_resource type="Script" uid="uid://d2afck03i4iyo" path="res://Game/UI/Map/map_view.gd" id="2_mapview"]
 [ext_resource type="Script" uid="uid://b0g2fpmrc33hb" path="res://Game/UI/Map/travel_panel.gd" id="3_travel"]
+[ext_resource type="Texture2D" path="res://Theme/Icons/map.svg" id="4_mapicon"]
 
 [node name="MapOverlay" type="Control" unique_id=856916513]
 layout_mode = 3
@@ -47,6 +48,14 @@ theme_override_constants/separation = 6
 [node name="Header" type="HBoxContainer" parent="Panel/Margin/Rows" unique_id=758852342]
 layout_mode = 2
 
+[node name="MapIcon" type="TextureRect" parent="Panel/Margin/Rows/Header"]
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("4_mapicon")
+expand_mode = 1
+stretch_mode = 5
+
 [node name="Title" type="Label" parent="Panel/Margin/Rows/Header" unique_id=619361106]
 layout_mode = 2
 size_flags_horizontal = 3
@@ -54,12 +63,13 @@ theme_type_variation = &"PageTitle"
 text = "MAP_TITLE"
 vertical_alignment = 1
 
-[node name="Close" type="Label" parent="Panel/Margin/Rows/Header" unique_id=1021612620]
+[node name="Close" type="Button" parent="Panel/Margin/Rows/Header" unique_id=1021612620]
+custom_minimum_size = Vector2(24, 24)
 layout_mode = 2
-theme_type_variation = &"Caption"
-text = "MAP_CLOSE_HINT"
-horizontal_alignment = 2
-vertical_alignment = 2
+size_flags_vertical = 4
+tooltip_text = "MAP_CLOSE_HINT"
+focus_mode = 0
+text = "X"
 
 [node name="Body" type="HBoxContainer" parent="Panel/Margin/Rows"]
 layout_mode = 2
@@ -102,3 +112,5 @@ theme_type_variation = &"Caption"
 text = "drag to pan, wheel to zoom"
 horizontal_alignment = 2
 vertical_alignment = 2
+
+[connection signal="pressed" from="Panel/Margin/Rows/Header/Close" to="." method="close"]

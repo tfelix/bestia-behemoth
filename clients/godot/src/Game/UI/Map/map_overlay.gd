@@ -91,6 +91,7 @@ var _card_at := Vector2.ZERO
 func setup(source: MapSource, entities: Node) -> void:
 	_view.mark_requested.connect(func(at: Vector2) -> void: mark_requested.emit(at))
 	_view.context_requested.connect(_on_context)
+	_view.dismissed.connect(_card.close)
 	_view.place_selected.connect(func(place: Dictionary) -> void: place_selected.emit(place))
 	_view.service_selected.connect(func(service: Dictionary) -> void: service_selected.emit(service))
 	_view.interactive = true
@@ -194,6 +195,8 @@ func _ready() -> void:
 	_build_search()
 	_card = MapContextCard.new()
 	_view.add_child(_card)
+	# The view hears nothing while the pointer is on the card, so its hover card would stay over the buttons.
+	_card.mouse_entered.connect(_view.clear_hover)
 	($Panel/Margin/Rows/Footer/Help as Label).text = tr("MAP_HELP")
 
 
@@ -233,10 +236,10 @@ func _build_habitat_chip() -> void:
 	_title.get_parent().move_child(_habitat_chip, _title.get_index() + 1)
 
 
-## The search box and the grid toggle, in the header before the close hint.
+## The search box and the grid toggle, in the header before the close button.
 func _build_search() -> void:
 	var header := _title.get_parent()
-	var close_hint := header.get_node("Close")
+	var close_button := header.get_node("Close")
 
 	_search = LineEdit.new()
 	_search.placeholder_text = tr("MAP_SEARCH_HINT")
@@ -244,7 +247,7 @@ func _build_search() -> void:
 	_search.add_theme_font_size_override("font_size", 13)
 	_search.text_submitted.connect(_on_search)
 	header.add_child(_search)
-	header.move_child(_search, close_hint.get_index())
+	header.move_child(_search, close_button.get_index())
 
 	_grid_toggle = Button.new()
 	_grid_toggle.text = tr("MAP_GRID")
@@ -257,7 +260,7 @@ func _build_search() -> void:
 		grid_overlay_changed.emit(on)
 	)
 	header.add_child(_grid_toggle)
-	header.move_child(_grid_toggle, close_hint.get_index())
+	header.move_child(_grid_toggle, close_button.get_index())
 
 	_route_toggle = Button.new()
 	_route_toggle.text = tr("MAP_ROUTE")
@@ -267,7 +270,7 @@ func _build_search() -> void:
 	_route_toggle.add_theme_font_size_override("font_size", 12)
 	_route_toggle.toggled.connect(_set_route_mode)
 	header.add_child(_route_toggle)
-	header.move_child(_route_toggle, close_hint.get_index())
+	header.move_child(_route_toggle, close_button.get_index())
 
 	_results = PopupMenu.new()
 	_results.id_pressed.connect(func(index: int) -> void: _go_to_place(_found[index]))
@@ -494,12 +497,13 @@ func _on_context(hit: Dictionary, at: Vector2, services: Array = []) -> void:
 			if scry != null and scry.scry_level() > 0 and not scry.is_open():
 				actions.append({"label": tr("MAP_SCRY_HERE"), "run": func() -> void: scry.scry_at(_view.tile_of_metres(world))})
 
-	lines.append(_view.grid_ref_of(world))
+	var grid_ref := _view.grid_ref_of(world)
+	lines.append(grid_ref)
 	var from: Variant = _view.order_entity_metres()
 	if from != null:
 		lines.append(tr("MAP_DISTANCE") % _distance_text(world.distance_to(from)))
 
-	_card.present(at, title, lines, actions)
+	_card.present(at, title, lines, actions, grid_ref)
 
 
 ## Fills the open card in with every service of its town, once the server has said what they are.
@@ -614,6 +618,11 @@ func label_of(place: Dictionary) -> String:
 ## What the map prints for a service, for the same reason as [method label_of].
 func service_label(service: Dictionary) -> String:
 	return _view.service_label(service)
+
+
+## [param world] metres in the viewport's coordinates, as the map shows them now.
+func viewport_position_of(world: Vector2) -> Vector2:
+	return _view.viewport_position_of(world)
 
 
 func redraw() -> void:

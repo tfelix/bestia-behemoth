@@ -40,7 +40,7 @@ const _TREASURE_INK := Color(0.9, 0.68, 0.2)
 ## How each marker style the server sends is drawn, in drawing order: broad shapes first, so a war zone is never
 ## hidden under a province border. A war zone is blood red, so it is never read as a treasure map.
 const _MARKER_STYLES := {
-	"PROVINCE": {"ink": Color(0.35, 0.28, 0.22, 0.7), "fill": 0.0, "width": 1.0},
+	"PROVINCE": {"ink": Color(0.35, 0.28, 0.22, 0.7), "fill": 0.0, "width": 2.0},
 	"SETTLEMENT": {"ink": Color(0.45, 0.32, 0.20), "fill": 0.0, "width": 1.5},
 	"STRONGHOLD_GROUNDS": {"ink": Color(0.85, 0.65, 0.20), "fill": 0.08, "width": 2.0},
 	"PROTECTED_ZONE": {"ink": Color(0.30, 0.58, 0.88), "fill": 0.08, "width": 2.0},
@@ -233,6 +233,9 @@ const _SERVICE_CLOSED_ALPHA := 0.4
 ## the tiles underneath, piles a town's services into one heap of glyphs.
 const _SERVICES_MAX_LEVEL := 3
 
+## From this level out only settlements keep their names: the sites around a town crowd into one unreadable heap.
+const _SITE_LABELS_MAX_LEVEL := 3
+
 ## How far ahead of its due time a tile's services may be re-asked for.
 ##
 ## A tile is confirmed a moment after the redraw that asked for it, and the redraw that finds it stale again
@@ -289,6 +292,9 @@ signal mark_requested(at: Vector2)
 ## The player clicked something on the map, outside route mode: [param hit] is [method hit_at]'s answer, and
 ## [param at] where the click was, in this control's pixels. The overlay answers with its context card.
 signal context_requested(hit: Dictionary, at: Vector2)
+
+## A plain left click outside route mode. It does nothing on the map; it closes whatever card is open.
+signal dismissed
 
 ## The player clicked a view that does not pan - the minimap - at [param at] world metres.
 signal pointed(at: Vector2)
@@ -410,9 +416,13 @@ var _dragging_stop := -1
 ## no lines while it rests on nothing.
 var _hover_lines: Array[String] = []
 var _hover_at := Vector2.ZERO
+## Where the hover card is drawn: a layer of its own over everything in the view, the context card included.
+var _hover_layer: Control
 
 ## Whether the pointer moved between press and release. What separates a click from the end of a pan.
 var _dragged := false
+## The release after a double click's second press: it ends the double click and is no click of its own.
+var _swallow_release := false
 
 ## The places drawn on the last frame, in the order they were collected. What [method _place_at] hit-tests
 ## against, so a click can only reach something the player can actually see.
@@ -456,6 +466,12 @@ var _failed_at: Dictionary[int, Vector2] = {}
 
 func _ready() -> void:
 	clip_contents = true
+	_hover_layer = Control.new()
+	_hover_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hover_layer.z_index = 1
+	_hover_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_hover_layer.draw.connect(_draw_hover)
+	add_child(_hover_layer, false, Node.INTERNAL_MODE_BACK)
 
 
 func setup(map_source: MapSource, entities: Node) -> void:
@@ -696,7 +712,6 @@ func _draw() -> void:
 	_draw_player()
 	_draw_pin()
 	_draw_north()
-	_draw_hover()
 
 
 ## The sheet's margin: a band of paper round the world, ruled at the world's edge and again at its own.
@@ -925,26 +940,30 @@ func _draw_habitat(key: String, corner: Vector2, tx: int, ty: int) -> void:
 	draw_texture_rect(overlay, Rect2(corner, Vector2(_tile_pixels, _tile_pixels)), false)
 
 
-## A left click that was not a pan: in route mode a stop, otherwise a question about what is there.
-##
-## A place or service clicked is selected too, which puts it on the compass. Fog answers nothing: the server
-## refuses it as a destination anyway, and a card about ground nobody charted would have nothing to say.
+## A left click that was not a pan: in route mode a stop, otherwise nothing but closing the open card.
 func _on_click(at: Vector2) -> void:
+	if not route_mode:
+		dismissed.emit()
+		return
+
 	var hit := hit_at(at)
-	if hit.is_empty():
-		return
-
-	if route_mode:
+	if not hit.is_empty():
 		add_stop(hit["world"])
-		return
-
-	if hit["kind"] == "place" or hit["kind"] == "service":
-		_select({"entry": hit["entry"], "service": hit["kind"] == "service"})
-	context_requested.emit(hit, at)
 
 
-## A right click: go there at once - to the middle of whatever is under it - or with Shift, mark the ground. In
-## route mode it takes away the stop under it instead.
+## A double click: go there at once, to the middle of whatever is under it. Fog is no destination.
+func _on_double_click(at: Vector2) -> void:
+	dismissed.emit()
+	var hit := hit_at(at)
+	if not hit.is_empty():
+		travel_to(hit["world"])
+
+
+## A right click: a card about what is there, or with Shift, mark the ground. In route mode it takes away the
+## stop under it instead.
+##
+## A place or service is selected too, which puts it on the compass. Fog answers nothing: the server refuses it
+## as a destination anyway, and a card about ground nobody charted would have nothing to say.
 func _on_right_click(at: Vector2) -> void:
 	if route_mode:
 		var stop := _stop_at(at)
@@ -956,11 +975,15 @@ func _on_right_click(at: Vector2) -> void:
 
 	var hit := hit_at(at)
 	if hit.is_empty():
+		dismissed.emit()
 		return
 	if Input.is_key_pressed(KEY_SHIFT):
 		mark_requested.emit(hit["world"])
 		return
-	travel_to(hit["world"])
+
+	if hit["kind"] == "place" or hit["kind"] == "service":
+		_select({"entry": hit["entry"], "service": hit["kind"] == "service"})
+	context_requested.emit(hit, at)
 
 
 ## What is under [param at], nearest and most specific first, as
@@ -1181,11 +1204,14 @@ func _draw_places() -> void:
 		if text.is_empty():
 			continue
 
+		var tier := _text_of(place, "tier")
+		if tier.is_empty() and level > _SITE_LABELS_MAX_LEVEL:
+			continue
+
 		var at := _to_screen(Vector2(float(place.get("x", 0.0)), float(place.get("y", 0.0))))
 		if not bounds.has_point(at):
 			continue
 
-		var tier := _text_of(place, "tier")
 		var points: int = _LABEL_SIZES.get(tier, _LABEL_SIZE_DEFAULT)
 		var lift: float = _LABEL_OFFSETS.get(tier, _LABEL_OFFSET)
 		var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, points).x
@@ -1751,11 +1777,16 @@ func _gui_input(event: InputEvent) -> void:
 
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_LEFT:
-			if event.pressed:
+			if event.pressed and event.double_click and not route_mode:
+				_swallow_release = true
+				_on_double_click(event.position)
+			elif event.pressed:
 				# In route mode a stop under the press is picked up and moved rather than the map.
 				_dragging_stop = _stop_at(event.position) if route_mode else -1
 				_dragging = _dragging_stop < 0
 				_dragged = false
+			elif _swallow_release:
+				_swallow_release = false
 			elif _dragging_stop >= 0:
 				_dragging_stop = -1
 			else:
@@ -1779,9 +1810,11 @@ func _gui_input(event: InputEvent) -> void:
 		# [method Control._gui_input] did not accept carry on to [method Node._unhandled_input], where the spring
 		# arm is listening - so without this the map zooms and the camera underneath it zooms with it.
 		elif event.is_action_pressed("camera_zoom_in"):
+			dismissed.emit()
 			_zoom(-1, event.position)
 			accept_event()
 		elif event.is_action_pressed("camera_zoom_out"):
+			dismissed.emit()
 			_zoom(1, event.position)
 			accept_event()
 
@@ -1792,8 +1825,10 @@ func _gui_input(event: InputEvent) -> void:
 		accept_event()
 
 	elif event is InputEventMouseMotion and _dragging:
+		if not _dragged:
+			dismissed.emit()
 		_dragged = true
-		_hover_lines.clear()
+		_set_hover([], _hover_at)
 		var mpp := _metres_per_pixel()
 		centre.x -= event.relative.x * mpp
 		centre.y += event.relative.y * mpp
@@ -1808,8 +1843,7 @@ func _gui_input(event: InputEvent) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_MOUSE_EXIT and not _hover_lines.is_empty():
-		_hover_lines.clear()
-		queue_redraw()
+		_set_hover([], _hover_at)
 
 
 ## Redraws only when what is under the pointer changed, or the card has to follow the pointer across it.
@@ -1818,9 +1852,19 @@ func _update_hover(at: Vector2) -> void:
 	if lines.is_empty() and _hover_lines.is_empty():
 		return
 
+	_set_hover(lines, at)
+
+
+## Takes the hover card away, for when the pointer has moved onto something over the view.
+func clear_hover() -> void:
+	if not _hover_lines.is_empty():
+		_set_hover([], _hover_at)
+
+
+func _set_hover(lines: Array[String], at: Vector2) -> void:
 	_hover_lines = lines
 	_hover_at = at
-	queue_redraw()
+	_hover_layer.queue_redraw()
 
 
 ## The hover card for whatever is nearest under [param at]: the player's own marks and entities first, since they
@@ -1879,7 +1923,7 @@ func _hover_lines_at(at: Vector2) -> Array[String]:
 	return lines
 
 
-## The card, beside the pointer and kept inside the view.
+## The card, beside the pointer and kept inside the view. Drawn on [member _hover_layer].
 func _draw_hover() -> void:
 	var font := get_theme_default_font()
 	if _hover_lines.is_empty() or font == null:
@@ -1895,14 +1939,14 @@ func _draw_hover() -> void:
 	var box := Rect2(_hover_at + _HOVER_OFFSET, Vector2(width, height) + Vector2.ONE * _HOVER_PADDING * 2.0)
 	box.position.x = minf(box.position.x, size.x - box.size.x)
 	box.position.y = minf(box.position.y, size.y - box.size.y)
-	draw_rect(box, _HOVER_FILL)
-	draw_rect(box, _HOVER_BORDER, false, 1.0)
+	_hover_layer.draw_rect(box, _HOVER_FILL)
+	_hover_layer.draw_rect(box, _HOVER_BORDER, false, 1.0)
 
 	var baseline := box.position.y + _HOVER_PADDING
 	for i in _hover_lines.size():
 		var points := _HOVER_TITLE_SIZE if i == 0 else _HOVER_LINE_SIZE
 		baseline += font.get_ascent(points)
-		draw_string(font, Vector2(box.position.x + _HOVER_PADDING, baseline), _hover_lines[i],
+		_hover_layer.draw_string(font, Vector2(box.position.x + _HOVER_PADDING, baseline), _hover_lines[i],
 			HORIZONTAL_ALIGNMENT_LEFT, -1, points, _LABEL_SELECTED if i == 0 else _LABEL_COLOUR)
 		baseline += font.get_descent(points)
 
@@ -1973,6 +2017,11 @@ func _clamp_centre() -> void:
 		centre.x = clampf(centre.x, 0.0, _world_width)
 	if _world_height > 0.0:
 		centre.y = clampf(centre.y, 0.0, _world_height)
+
+
+## [param world] metres in the viewport's coordinates, where a popup about that point opens.
+func viewport_position_of(world: Vector2) -> Vector2:
+	return get_global_transform_with_canvas() * _to_screen(world)
 
 
 func _to_screen(world: Vector2) -> Vector2:
