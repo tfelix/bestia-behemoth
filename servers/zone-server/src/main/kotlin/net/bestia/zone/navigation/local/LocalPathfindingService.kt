@@ -49,9 +49,10 @@ class LocalPathfindingService(
    * no route, the route is longer than this tier should be asked about, or the tick's budget is spent. All
    * three mean "keep doing what you were doing".
    */
-  fun path(from: Vec3L, to: Vec3L): List<Vec3L>? {
+  fun path(from: Vec3L, to: Vec3L, isChase: Boolean = false): List<Vec3L>? {
     if (from.x == to.x && from.y == to.y) return null
-    if (spentThisTick >= config.localPathfindsPerTick) {
+    val reserved = if (isChase) 0 else config.localPathfindsReservedForChase
+    if (spentThisTick >= config.localPathfindsPerTick - reserved) {
       metrics.local(NavigationMetrics.Local.REFUSED_BUDGET)
       return null
     }
@@ -63,8 +64,12 @@ class LocalPathfindingService(
       return null
     }
 
+    // Not charged either: finding out costs one lookup, and most creatures out of sight stand on ground that is
+    // not loaded.
+    val goal = groundAt(to) ?: return null
+
     spentThisTick++
-    return search(from, to)
+    return search(from, goal)
   }
 
   /**
@@ -75,21 +80,22 @@ class LocalPathfindingService(
     if (from.x == to.x && from.y == to.y) return null
     if (!isWithinSpan(from, to)) return null
 
-    return search(from, to)
+    return groundAt(to)?.let { search(from, it) }
   }
 
   private fun isWithinSpan(from: Vec3L, to: Vec3L): Boolean {
     return maxOf(Math.abs(to.x - from.x), Math.abs(to.y - from.y)) <= config.localSearchSpan
   }
 
-  private fun search(from: Vec3L, to: Vec3L): List<Vec3L>? {
-    val start = walkQuery.surfaceAt(from)?.let { Vec3L(from.x, from.y, it) } ?: from
-    val goal = walkQuery.surfaceAt(to)?.let { Vec3L(to.x, to.y, it) }
-    if (goal == null) {
-      metrics.local(NavigationMetrics.Local.GOAL_UNWALKABLE)
-      return null
-    }
+  private fun groundAt(to: Vec3L): Vec3L? {
+    val surface = walkQuery.surfaceAt(to)
+    if (surface == null) metrics.local(NavigationMetrics.Local.GOAL_UNWALKABLE)
 
+    return surface?.let { Vec3L(to.x, to.y, it) }
+  }
+
+  private fun search(from: Vec3L, goal: Vec3L): List<Vec3L>? {
+    val start = walkQuery.surfaceAt(from)?.let { Vec3L(from.x, from.y, it) } ?: from
     val graph = LocalWalkGraph(
       query = walkQuery,
       goal = goal,
