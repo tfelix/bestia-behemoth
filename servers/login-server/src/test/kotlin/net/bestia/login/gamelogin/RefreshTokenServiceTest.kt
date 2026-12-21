@@ -155,6 +155,27 @@ class RefreshTokenServiceTest : BaseLoginScenario() {
   }
 
   @Test
+  fun `a check answers like a refresh would and spends nothing`() {
+    val account = newAccount()
+    val stored = refreshTokenService.issueForNewSession(account.id)
+
+    assertEquals(204, check(stored), "a live token")
+    assertEquals(204, check(stored), "the first check must not have spent it")
+    assertRotated(stored)
+    assertEquals(400, check(stored), "a spent token")
+    assertEquals(400, check(plantToken(account.id, expiresAt = LocalDateTime.now().minusDays(1))), "an expired token")
+    assertEquals(400, check(SecureTokens.randomToken()), "an unknown token")
+
+    val banned = newAccount()
+    val bannedToken = refreshTokenService.issueForNewSession(banned.id)
+    banned.status = AccountStatus.PERMA_BANNED
+    accounts.save(banned)
+
+    assertEquals(400, check(bannedToken), "a banned account")
+    assertEquals(1, refreshTokenService.usableCountFor(banned.id), "a check revokes nothing, the refresh does")
+  }
+
+  @Test
   fun `the sweeper only removes tokens that can no longer be presented`() {
     val accountId = newAccount().id
     val stale = plantToken(accountId, expiresAt = LocalDateTime.now().minusDays(1))
@@ -171,6 +192,13 @@ class RefreshTokenServiceTest : BaseLoginScenario() {
       RefreshTokenService.Rotation.Rotated::class.java,
       refreshTokenService.rotate(rawToken)
     )
+  }
+
+  private fun check(rawToken: String): Int {
+    return gameLoginController.check(
+      GameLoginController.RefreshRequest(refreshToken = rawToken),
+      MockHttpServletRequest()
+    ).statusCode.value()
   }
 
   private fun newAccount(): Account {

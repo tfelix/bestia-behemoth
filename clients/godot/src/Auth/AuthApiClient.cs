@@ -125,6 +125,34 @@ namespace BestiaBehemothClient.Auth
     }
 
     /// <summary>
+    /// Whether the server would take this refresh token, asked without spending it. Null when the
+    /// answer says nothing about the token: rate limited, or a server error.
+    /// </summary>
+    public async Task<bool?> CheckAsync(string refreshToken, CancellationToken cancellationToken)
+    {
+      var request = new RefreshRequest
+      {
+        RefreshToken = refreshToken
+      };
+
+      using var response = await _http
+        .PostAsJsonAsync("api/v1/auth/game/check", request, cancellationToken)
+        .ConfigureAwait(false);
+
+      if (response.IsSuccessStatusCode)
+      {
+        return true;
+      }
+
+      if (response.StatusCode == HttpStatusCode.BadRequest || response.StatusCode == HttpStatusCode.Forbidden)
+      {
+        return false;
+      }
+
+      return null;
+    }
+
+    /// <summary>
     /// Ends the stored session on the server. Best effort: a client that cannot reach the login server
     /// still forgets its own copy, which is the part the player can see.
     /// </summary>

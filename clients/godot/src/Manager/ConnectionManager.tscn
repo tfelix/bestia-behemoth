@@ -54,3 +54,4 @@ script = ExtResource("8_clock")
 [connection signal="AwaitingBrowser" from="SessionFlow/PasskeyLogin" to="SessionFlow" method="_on_passkey_awaiting_browser"]
 [connection signal="ResumeUnavailable" from="SessionFlow/PasskeyLogin" to="SessionFlow" method="_on_passkey_resume_unavailable"]
 [connection signal="WorldRebirth" from="SessionFlow/PasskeyLogin" to="SessionFlow" method="_on_passkey_world_rebirth"]
+[connection signal="StoredSessionRefused" from="SessionFlow/PasskeyLogin" to="SessionFlow" method="_on_passkey_stored_session_refused"]

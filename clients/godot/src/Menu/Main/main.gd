@@ -29,6 +29,10 @@ func _ready() -> void:
 	ConnectionManager.session.passkey_browser_opened.connect(_on_passkey_browser_opened)
 	ConnectionManager.session.passkey_login_failed.connect(_on_passkey_login_failed)
 	ConnectionManager.session.session_resume_unavailable.connect(_on_session_resume_unavailable)
+	ConnectionManager.session.stored_session_refused.connect(_on_stored_session_refused)
+	# The button already offers to play; this only takes that back if the server no longer has the session.
+	if ConnectionManager.session.has_stored_session():
+		ConnectionManager.session.check_stored_session()
 
 	if "--intro" in OS.get_cmdline_user_args() and not _intro_argument_used:
 		_intro_argument_used = true
@@ -62,7 +66,7 @@ func _on_discord_button_pressed() -> void:
 ## One button for both signing in and signing up: the page that opens in the browser offers a
 ## passkey, account creation and recovery side by side, so the choice is made there rather than here.
 ##
-## A stored session skips all of that, which is the ordinary case after the first run.
+## A stored session skips all of that, which is the ordinary case after the first run: the button then reads "Play".
 func _on_login_button_pressed() -> void:
 	_set_buttons_disabled(true)
 
@@ -111,6 +115,12 @@ func _on_session_resume_unavailable() -> void:
 	ConnectionManager.session.login_with_passkey()
 
 
+## Only while nothing is in flight: a login that started meanwhile ends in its own way.
+func _on_stored_session_refused() -> void:
+	if not _login_button.disabled:
+		_reset_buttons()
+
+
 func _show_status(text: String) -> void:
 	_status_label.text = text
 	_status_label.visible = true
@@ -119,7 +129,9 @@ func _show_status(text: String) -> void:
 func _reset_buttons() -> void:
 	_set_buttons_disabled(false)
 	_cancel_login_button.visible = false
-	_sign_out_button.visible = ConnectionManager.session.has_stored_session()
+	var signed_in: bool = ConnectionManager.session.has_stored_session()
+	_login_button.text = "MAIN_MENU_PLAY" if signed_in else "MAIN_MENU_SIGN_IN"
+	_sign_out_button.visible = signed_in
 	_status_label.visible = false
 
 
