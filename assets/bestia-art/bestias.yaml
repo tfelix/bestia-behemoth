@@ -261,7 +261,7 @@
   size: large
   look: >-
     A huge, heavy brown bear with round ears and small eyes. Golden fur runs around its muzzle and paws like dripping
-    honey. Short tail.
+    honey. Short tail. It stands on all four legs.
   setting: dozing in the sun beside a broken bee nest in a forest clearing
 
 - id: 31
@@ -325,7 +325,8 @@
   size: large
   look: >-
     A big olive-green crocodile with a rough, armoured back of ridged plates, yellow eyes high on its head, a wide
-    jaw and mud caked on its legs. Its thick tail is ridged as well.
+    jaw and mud caked on its legs. Its thick tail is ridged as well. It stands low on four short, splayed legs, its
+    long body level and close to the ground in every view.
   setting: lying as still as a log in shallow river water
 
 - id: 39
@@ -488,8 +489,8 @@
   name: Needlewalker
   size: medium
   look: >-
-    A walking cactus with two cactus arms, two short root legs and needles all over. A single pink flower blooms on
-    top of its head.
+    A walking cactus with two dark eyes on the front of its body, two cactus arms that bend upward from its left and
+    right sides, two short root legs and needles all over. A single pink flower blooms on top of its head.
   setting: walking across a desert at night under the stars
 
 - id: 59
