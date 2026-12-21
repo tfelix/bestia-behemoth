@@ -21,6 +21,7 @@ class ChestInteraction(
 ) : PropInteraction {
 
   override val kind = StaticEntityKind.CHEST
+  override val checksReachItself = true
 
   override fun interact(world: World, actorId: EntityId, propId: EntityId): OpError? {
     val chest = world.get(propId, ChestStorage::class) ?: return null

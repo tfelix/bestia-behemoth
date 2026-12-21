@@ -257,6 +257,7 @@ abstract class ReadableFixtureInteraction(
   private val fixtures: ReadableFixtures
 ) : PropInteraction {
   override val kind: StaticEntityKind = StaticEntityKind.valueOf("FIXTURE_${fixture.name}")
+  override val checksReachItself = true
 
   override fun interact(world: World, actorId: EntityId, propId: EntityId): OpError? =
     fixtures.read(world, actorId, propId, fixture)

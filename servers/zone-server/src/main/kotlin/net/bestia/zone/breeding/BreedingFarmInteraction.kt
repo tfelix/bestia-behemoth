@@ -18,6 +18,7 @@ class BreedingFarmInteraction(
 ) : PropInteraction {
 
   override val kind = StaticEntityKind.BREEDING_FARM
+  override val checksReachItself = true
 
   override fun interact(world: World, actorId: EntityId, propId: EntityId): OpError? {
     val structureId = world.get(propId, PlayerStructureIdentity::class)?.structureId ?: return null

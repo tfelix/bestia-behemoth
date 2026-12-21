@@ -14,6 +14,15 @@ interface PropInteraction {
 
   val kind: StaticEntityKind
 
+  /**
+   * True for a prop with a distance rule or a refusal of its own. For every other one the click handler refuses
+   * whoever is outside [PropReach], before [interact] is called.
+   */
+  val checksReachItself: Boolean
+    get() {
+      return false
+    }
+
   /** @return the refusal to send back, or null when the click was acted on. */
   fun interact(world: World, actorId: EntityId, propId: EntityId): OpError?
 

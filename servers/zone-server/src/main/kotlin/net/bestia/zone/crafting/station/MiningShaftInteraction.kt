@@ -24,6 +24,7 @@ class MiningShaftInteraction(
 ) : PropInteraction {
 
   override val kind = StaticEntityKind.MINING_SHAFT
+  override val checksReachItself = true
 
   override fun interact(world: World, actorId: EntityId, propId: EntityId): OpError? {
     val structureId = world.get(propId, PlayerStructureIdentity::class)?.structureId ?: return null
