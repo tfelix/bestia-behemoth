@@ -29,6 +29,9 @@ var _go: Button
 var _clear: Button
 var _save: Button
 var _routes: VBoxContainer
+## The first stop's row, whose distance is measured from where the entity stands and so changes as it moves.
+var _first_stop: Label
+var _first_stop_at := Vector2.ZERO
 var _chosen_id := 0
 var _entity_group := ButtonGroup.new()
 
@@ -68,7 +71,7 @@ func _ready() -> void:
 	_routes = VBoxContainer.new()
 	add_child(_routes)
 
-	show_draft([])
+	show_draft([], null)
 	show_routes([])
 
 
@@ -104,20 +107,35 @@ func chosen_entity_id() -> int:
 	return _chosen_id
 
 
-## The drafted stops, numbered, each with its distance from the one before.
-func show_draft(stops: Array[Vector2]) -> void:
+## The drafted stops, numbered, each with its distance from the one before; the first from [param from], where the
+## entity stands, when that is known.
+func show_draft(stops: Array[Vector2], from: Variant) -> void:
 	for row in _stops.get_children():
 		row.queue_free()
 
-	var previous: Variant = null
+	_first_stop = null
 	for i in stops.size():
-		var leg := "" if previous == null else "  +%s" % _distance_text((stops[i] - previous).length())
-		_stops.add_child(_label("%d.%s" % [i + 1, leg]))
-		previous = stops[i]
+		var row := _label("")
+		_stops.add_child(row)
+		if i == 0:
+			_first_stop = row
+			_first_stop_at = stops[0]
+			show_origin(from)
+		else:
+			row.text = "%d.  +%s" % [i + 1, _distance_text((stops[i] - stops[i - 1]).length())]
 
 	_go.disabled = stops.is_empty()
 	_clear.disabled = stops.is_empty()
 	_save.disabled = stops.is_empty()
+
+
+## Measures the first stop again from [param from], the entity's position in world metres, or leaves it bare
+## when that is null.
+func show_origin(from: Variant) -> void:
+	if _first_stop == null:
+		return
+	var leg := "" if from == null else "  %s" % _distance_text((_first_stop_at - from).length())
+	_first_stop.text = "1.%s" % leg
 
 
 ## The routes the master keeps, each with send, send back, rename and forget.
