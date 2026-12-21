@@ -186,7 +186,7 @@ abstract class ItemDbSyncTask : DefaultTask() {
           } else {
             csv.upsertIfAbsent(descriptionKey, "TODO: describe ${expected.identifier}") || csvDirty
           }
-          logger.lifecycle("ItemDbSync: created stub ${newFile.name} - fill in icon/item_visual, translate $nameKey/$descriptionKey in items.csv")
+          logger.lifecycle("ItemDbSync: created stub ${newFile.name} - fill in icon, translate $nameKey/$descriptionKey in items.csv")
         } else {
           problems += "item id=$id (${expected.identifier}) has no matching clients/godot/.../Item/DB/*.tres file"
         }

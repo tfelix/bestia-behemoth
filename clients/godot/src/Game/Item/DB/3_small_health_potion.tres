@@ -1,8 +1,7 @@
-[gd_resource type="Resource" script_class="ItemResource" load_steps=4 format=3 uid="uid://ctyip7ychsigs"]
+[gd_resource type="Resource" script_class="ItemResource" load_steps=3 format=3 uid="uid://ctyip7ychsigs"]
 
 [ext_resource type="Texture2D" uid="uid://byr8qjlddo2g1" path="res://Game/Item/DB/3_small-health-potion.png" id="1_cw0r6"]
 [ext_resource type="Script" uid="uid://bn4gvq3ayku4r" path="res://Game/Item/item_resource.gd" id="1_otq61"]
-[ext_resource type="PackedScene" uid="uid://xser33852l3l" path="res://Game/Entity/Visual/ItemVisual/Items/SmallHealthPotion.tscn" id="3_potion_visual"]
 
 [resource]
 script = ExtResource("1_otq61")
@@ -11,7 +10,6 @@ icon = ExtResource("1_cw0r6")
 name_key = "SMALL_HEALTH_POTION"
 description_key = "SMALL_HEALTH_POTION_DESC"
 weight = 25
-item_visual = ExtResource("3_potion_visual")
 metadata/_custom_type_script = "uid://bn4gvq3ayku4r"
 type = 0
 level = 3
