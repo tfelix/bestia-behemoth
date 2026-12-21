@@ -1016,7 +1016,7 @@ class ChunkMaterializer(
     // 21: a Shrine of Atonement stands on its platform (`TownStructures.atonementShrineColumn`).
     // 22: woods are bounded at 700 m and thin out inside without clearings (`VegetationScatter.patchAt`), so
     // every forest chunk plants different trees.
-    const val VERSION = 46
+    const val VERSION = 47
 
     /**
      * Margin added to a chunk's bounds when querying features, in metres.

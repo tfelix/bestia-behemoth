@@ -16,9 +16,7 @@ import kotlin.math.sqrt
  *
  * The pass [TerrainRaster] defers rivers to: a river is its `PolylineFeature` centreline rather than a ridge of
  * high flow accumulation guessed off a raster, or a channel a few metres wide sampled at pixel centres. Lakes are
- * not drawn here. They were filled from their rings, which is where a pond was meant to stand rather than where
- * the chunks put its water, and an oxbow was drawn as a lake although the chunks never fill one. [TerrainRaster]
- * now reads the water itself.
+ * not drawn here: [TerrainRaster] reads them off the same rule the chunks fill with.
  *
  * ### Width comes from the station table, not from the zoom
  *

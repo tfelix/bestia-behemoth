@@ -59,6 +59,7 @@ import net.bestia.worldgen.vector.Profiles
 import net.bestia.worldgen.vector.Vec2d
 import net.bestia.worldgen.vector.VectorFeature
 import net.bestia.worldgen.voxel.ChunkMaterializer
+import net.bestia.worldgen.voxel.PondWaterSampler
 import net.bestia.worldgen.voxel.Stratigraphy
 import java.util.Locale
 import kotlin.math.max
@@ -687,7 +688,7 @@ object Invariants {
     fail: (String, String) -> Unit
   ) {
     val ponds = generated.world.features.all()
-      .filter { it.kind == FeatureKind.LAKE }
+      .filter { it.kind in PondWaterSampler.KINDS }
       .filterIsInstance<AreaFeature>()
     if (ponds.isEmpty()) return
 

@@ -27,7 +27,7 @@ class PondWaterSampler(features: List<VectorFeature>) {
 
   private val basins: List<Basin> = features
     .asSequence()
-    .filter { it.kind == FeatureKind.LAKE }
+    .filter { it.kind in KINDS }
     .filterIsInstance<AreaFeature>()
     .mapNotNull { pond ->
       // A pond whose table lacks the surface channel is a producer bug, but it must not take chunk
@@ -58,5 +58,10 @@ class PondWaterSampler(features: List<VectorFeature>) {
       if (highest.isNaN() || basin.surface > highest) highest = basin.surface
     }
     return highest
+  }
+
+  companion object {
+    /** The kinds that hold still water: `PondStage`'s tarns and oxbows. */
+    val KINDS = setOf(FeatureKind.LAKE, FeatureKind.OXBOW_LAKE)
   }
 }

@@ -152,15 +152,21 @@ data class PondParams(
    * Share of meander loops that have been abandoned, in `[0,1]`.
    *
    * A thinning, and it has to be one: a river that had left an oxbow at every bend it ever made would
-   * have a floodplain of nothing but oxbows. A third is generous and still reads as occasional.
+   * have a floodplain of nothing but oxbows. More than half, because only a loop on level ground holds one: on the
+   * test worlds that leaves one or two to a world.
    */
-  val oxbowShare: Double = 0.34,
+  val oxbowShare: Double = 0.6,
 
-  /** How far outside the live channel an abandoned loop sits, as a multiple of the channel's width. */
-  val oxbowOffset: Double = 2.2,
-
-  /** Depth of an abandoned channel below the river's own water surface, in metres. */
+  /** Depth of an abandoned channel below its own water surface, in metres. */
   val oxbowDepth: Double = 2.4,
+
+  /**
+   * Most metres the floodplain under and along an oxbow may stand above its water.
+   *
+   * The water is set by the lowest ground just outside the ring, and the bowl cuts everything above it down to
+   * the shore, so this bounds how deep a trench an oxbow digs. Beyond it the ground is a slope, not a floodplain.
+   */
+  val oxbowRelief: Double = 3.0,
 
   /**
    * The chunk tier's detail noise, because this stage has to sample the surface a chunk will produce.
@@ -188,8 +194,8 @@ data class PondParams(
     require(vertices >= 6) { "vertices must be at least six, was $vertices" }
     require(oxbowTurn > 0.0) { "oxbowTurn must be positive, was $oxbowTurn" }
     require(oxbowShare in 0.0..1.0) { "oxbowShare must be in [0,1], was $oxbowShare" }
-    require(oxbowOffset > 0.0) { "oxbowOffset must be positive, was $oxbowOffset" }
     require(oxbowDepth > 0.0) { "oxbowDepth must be positive, was $oxbowDepth" }
+    require(oxbowRelief >= 0.0) { "oxbowRelief must not be negative, was $oxbowRelief" }
   }
 
   override fun digest() = ParamsDigest()
@@ -204,8 +210,8 @@ data class PondParams(
     .put("vertices", vertices)
     .put("oxbowTurn", oxbowTurn)
     .put("oxbowShare", oxbowShare)
-    .put("oxbowOffset", oxbowOffset)
     .put("oxbowDepth", oxbowDepth)
+    .put("oxbowRelief", oxbowRelief)
     .nested("detail", detail.digest().value)
 }
 
@@ -271,7 +277,7 @@ class PondStage(
 ) : Stage {
 
   override val id = ID
-  override val version = 1
+  override val version = 2
 
   override val paramsVersion get() = params.digest().value
 
@@ -367,7 +373,14 @@ class PondStage(
     val oxbowSalt = GenRng.hash(ctx.seed, id.hash, version.toLong(), OXBOW_SALT)
     for (river in rivers.sortedBy { it.id.value }) {
       for (oxbow in oxbowsBeside(river, base, visible, oxbowSalt, nextId)) {
-        if (ponds.any { it.contains(oxbow.ring.centroid.x, oxbow.ring.centroid.y) }) continue
+        // The oxbow's level was read off the ground in this band; another pond's bowl inside it would undercut it.
+        val band = oxbow.bbox.expanded(RIM_THICKNESS)
+        if (ponds.any { it.bbox.intersects(band) }) continue
+        if (!standsOnDryLand(
+            oxbow.ring.centroid, region, elevation, waterLevel, metres, ctx.config.seaLevel,
+            oxbow.attribute(LakeChannels.SURFACE_ELEVATION)
+          )
+        ) continue
         ponds.add(oxbow)
       }
     }
@@ -553,8 +566,8 @@ class PondStage(
    * A real oxbow is the old course, left behind when the river cut through the neck of a loop. This
    * pipeline's rivers never cut through - `RIVER_CHANNEL` still follows every bend it ever made - so
    * drawing the lake on the loop would put standing water in the live channel and dam the river with its
-   * own history. Offsetting the loop outward by a couple of channel widths puts it where an abandoned
-   * course actually lies: on the floodplain, outside the bend, parallel to a river that has since moved in.
+   * own history. Offsetting the loop outward, past the corridor the river grades to its bed, puts it where an
+   * abandoned course actually lies: on the floodplain, outside the bend, parallel to a river that has since moved in.
    *
    * ### And why this is the shape that earned the vertex ring
    *
@@ -565,12 +578,12 @@ class PondStage(
    * rather than out of [Ring.crescent], because the arc is a curve hydrology already computed and refitting
    * a lune to it would be a second opinion about where the bend is.
    *
-   * ### Why it needs no rim search
+   * ### Its level comes from the ground around it, not from the river
    *
-   * Unlike a tarn, an oxbow **carves its own basin**: it is a `MIN` bowl cut two metres into a floodplain
-   * that is already above the river's surface, so the ground at the ring boundary is above the water by
-   * construction and there is nothing for the shore invariant to catch. The tarn has no such luxury,
-   * because it is trying to hold water in a hollow somebody else shaped.
+   * The river's surface is the wrong level. A loop can be kilometres long and the river falls along it, so one
+   * level read off the channel stood as a wall of water over the downstream end and dug a trench into the upstream
+   * end. Instead, see [oxbowOn]: the oxbow is a short crescent near the middle of the loop, set clear of the river's
+   * corridor, and its water stands just below the lowest ground around its ring.
    */
   private fun oxbowsBeside(
     river: PolylineFeature,
@@ -583,11 +596,9 @@ class PondStage(
     if (line.length < OXBOW_MIN_LOOP) return emptyList()
 
     val stations = river.stations
-    val bedChannel = runCatching { stations.channel(Profiles.CHANNEL_BED_ELEVATION) }.getOrNull()
-      ?: return emptyList()
     val widthChannel = runCatching { stations.channel(Profiles.CHANNEL_WIDTH) }.getOrNull()
       ?: return emptyList()
-    val depthChannel = runCatching { stations.channel(Profiles.CHANNEL_DEPTH) }.getOrNull()
+    val corridorChannel = runCatching { stations.channel(Profiles.CHANNEL_CORRIDOR) }.getOrNull()
       ?: return emptyList()
 
     val ground = FeatureEvaluator(visible.filter { it.bbox.intersects(river.bbox.expanded(MARCH_MARGIN)) })
@@ -620,8 +631,7 @@ class PondStage(
 
       if (Math.abs(turn) >= params.oxbowTurn && s - start >= OXBOW_MIN_LOOP) {
         val loop = oxbowOn(
-          river, start, s, Math.signum(turn), stations,
-          bedChannel, widthChannel, depthChannel, base, ground, oxbowSalt, nextId
+          river, start, s, Math.signum(turn), widthChannel, corridorChannel, base, ground, oxbowSalt, nextId
         )
         if (loop != null) out.add(loop)
         // Skip past the loop either way, so one long bend is one oxbow rather than a chain of overlapping
@@ -636,41 +646,93 @@ class PondStage(
     return out
   }
 
-  /** One abandoned loop, offset to the outside of the bend it was left by. */
+  /**
+   * One abandoned loop: a crescent near the middle of the bend, on its outside and clear of the river's corridor.
+   *
+   * Its water stands [PondParams.freeboard] below the lowest ground just outside the ring, out to the band the
+   * shore invariant probes, so the ring is a shore by construction. Dropped where the ground under it or along its
+   * shore stands more than [PondParams.oxbowRelief] above that, since the bowl would cut it down to the water.
+   */
   private fun oxbowOn(
     river: PolylineFeature,
     from: Double,
     to: Double,
     handedness: Double,
-    stations: StationTable,
-    bedChannel: Int,
     widthChannel: Int,
-    depthChannel: Int,
+    corridorChannel: Int,
     base: BaseHeightField,
     ground: FeatureEvaluator,
     oxbowSalt: Long,
     nextId: () -> FeatureId
   ): AreaFeature? {
-    val line = river.centerline
-
     // Thinned per loop, keyed on the river and the loop's own arc length so the decision is a pure function
     // of the world rather than of the order the walk happened to reach it.
     if (GenRng.hashUnit(oxbowSalt, river.id.value, Quantize.toFixed(from)) > params.oxbowShare) return null
 
+    // A loop is often kilometres long and an oxbow a few hundred metres, so a few windows along it are tried,
+    // middle first, and the first on level ground is kept.
+    for (step in OXBOW_WINDOWS) {
+      val crescent = crescentAt(river, from, to, step, handedness, widthChannel, corridorChannel, base, ground)
+        ?: continue
+
+      val halfWidth = crescent.halfWidth
+      val surface = crescent.surface
+      val table = StationTable.Builder(crescent.ring.vertexCount, periodic = true)
+        .channel(LakeChannels.SURFACE_ELEVATION) { surface }
+        .channel(LakeChannels.FLOOR_ELEVATION) { surface - params.oxbowDepth }
+        .channel(LakeChannels.DEPTH) { params.oxbowDepth }
+        .channel(LakeChannels.SHORE_REACH) { max(2.0, halfWidth * 0.5) }
+        .channel(LakeChannels.FLOOR_EXPONENT) { 1.4 }
+        .build()
+
+      return AreaFeature(
+        id = nextId(),
+        kind = FeatureKind.OXBOW_LAKE,
+        ring = crescent.ring,
+        profile = AreaProfiles.bowl(table),
+        perimeter = table,
+        skirt = max(2.0, halfWidth * 0.7),
+        blend = BlendMode.MIN
+      )
+    }
+    return null
+  }
+
+  /** An oxbow's shape and level, before it is a feature. */
+  private class Crescent(val ring: Ring, val surface: Double, val halfWidth: Double)
+
+  /**
+   * The crescent [step] of its own arc lengths from the middle of the loop, or null where it would not fit inside
+   * the loop, is too small, or does not stand on level ground.
+   */
+  private fun crescentAt(
+    river: PolylineFeature,
+    from: Double,
+    to: Double,
+    step: Double,
+    handedness: Double,
+    widthChannel: Int,
+    corridorChannel: Int,
+    base: BaseHeightField,
+    ground: FeatureEvaluator
+  ): Crescent? {
+    val line = river.centerline
+    val stations = river.stations
+
     val midU = line.stationParamAt((from + to) * 0.5)
     val width = stations.sample(widthChannel, midU)
-    val depth = stations.sample(depthChannel, midU)
     if (width <= 0.0) return null
-
-    val bed = stations.sample(bedChannel, midU)
-    // The river's own water surface, by the same convention `RiverWaterSampler` fills to.
-    val surface = bed - depth * 0.25
+    val halfWidth = max(width * 0.5, OXBOW_MIN_HALF_WIDTH)
+    val arc = min(to - from, (width * OXBOW_ARC_WIDTHS).coerceIn(OXBOW_MIN_ARC, OXBOW_MAX_ARC))
+    val centre = (from + to) * 0.5 + step * arc
+    if (centre - arc * 0.5 < from || centre + arc * 0.5 > to) return null
 
     // Outward is away from the inside of the bend: the loop turned one way, so the abandoned course lies on
-    // the other side of it.
-    val offset = width * params.oxbowOffset * -handedness
+    // the other side of it. Past the corridor the river grades down to its bed, plus the band the rim is read over.
+    val offset = (stations.sample(corridorChannel, line.stationParamAt(centre)) + halfWidth + RIM_THICKNESS) *
+        -handedness
     val spinePoints = (0..OXBOW_SPINE).map { i ->
-      val at = from + (to - from) * i / OXBOW_SPINE
+      val at = centre - arc * 0.5 + arc * i / OXBOW_SPINE
       val point = line.pointAt(at)
       val normal = line.tangentAt(at).perpendicular()
       Vec2d(point.x + normal.x * offset, point.y + normal.y * offset)
@@ -681,36 +743,44 @@ class PondStage(
       Ring.ribbon(spine, params.vertices) { t, _ ->
         // Tapered to nothing at both ends, because an abandoned channel silts up from its cut ends inward -
         // which is also what closes the ribbon into a crescent rather than a sausage.
-        width * 0.5 * Math.sin(t * Math.PI)
+        halfWidth * Math.sin(t * Math.PI)
       }
     }.getOrNull() ?: return null
-
-    if (ring.bbox.width > AreaFeature.MAX_AREA_EXTENT) return null
-    if (ring.bbox.height > AreaFeature.MAX_AREA_EXTENT) return null
     if (ring.area < OXBOW_MIN_AREA) return null
 
-    // The floodplain here has to be above the water, or this is not a floodplain - it is the channel, or a
-    // lake, or the sea, and an oxbow in any of them is water on water.
-    val here = ground.heightAt(ring.centroid.x, ring.centroid.y, base.heightAt(ring.centroid.x, ring.centroid.y))
-    if (here <= surface) return null
+    fun groundAt(at: Vec2d) = ground.heightAt(at.x, at.y, base.heightAt(at.x, at.y))
 
-    val table = StationTable.Builder(ring.vertexCount, periodic = true)
-      .channel(LakeChannels.SURFACE_ELEVATION) { surface }
-      .channel(LakeChannels.FLOOR_ELEVATION) { surface - params.oxbowDepth }
-      .channel(LakeChannels.DEPTH) { params.oxbowDepth }
-      .channel(LakeChannels.SHORE_REACH) { max(2.0, width * 0.25) }
-      .channel(LakeChannels.FLOOR_EXPONENT) { 1.4 }
-      .build()
-
-    return AreaFeature(
-      id = nextId(),
-      kind = FeatureKind.OXBOW_LAKE,
-      ring = ring,
-      profile = AreaProfiles.bowl(table),
-      perimeter = table,
-      skirt = max(2.0, width * 0.35),
-      blend = BlendMode.MIN
+    val surface = lowestAround(ring, ::groundAt) - params.freeboard
+    val highest = max(
+      spinePoints.maxOf(::groundAt),
+      (0 until ring.vertexCount).maxOf { groundAt(ring.vertex(it)) }
     )
+    if (highest - surface > params.oxbowRelief + params.freeboard) return null
+    return Crescent(ring, surface, halfWidth)
+  }
+
+  /**
+   * Lowest ground on and just outside a ring: at every vertex and edge midpoint, out along the outward normal to
+   * [RIM_THICKNESS]. The band `Invariants` probes for a wall of water lies inside it.
+   */
+  private fun lowestAround(ring: Ring, groundAt: (Vec2d) -> Double): Double {
+    var lowest = Double.MAX_VALUE
+    fun probe(at: Vec2d, outward: Vec2d) {
+      if (outward.lengthSquared == 0.0) return
+      for (out in RIM_DISTANCES) {
+        val p = Vec2d(at.x + outward.x * out, at.y + outward.y * out)
+        if (out > 0.0 && ring.contains(p)) continue
+        lowest = min(lowest, groundAt(p))
+      }
+    }
+    for (i in 0 until ring.vertexCount) {
+      val vertex = ring.vertex(i)
+      val next = ring.vertex(i + 1)
+      val edge = outwardOf(vertex, next)
+      probe(vertex, (outwardOf(ring.vertex(i - 1), vertex) + edge).normalized())
+      probe((vertex + next) * 0.5, edge)
+    }
+    return lowest
   }
 
   /**
@@ -897,6 +967,23 @@ class PondStage(
 
     /** Samples of the loop arc handed to the ribbon. */
     private const val OXBOW_SPINE = 14
+
+    /**
+     * Length of an oxbow along its arc, in channel widths, between [OXBOW_MIN_ARC] and [OXBOW_MAX_ARC] metres. About
+     * one meander wavelength, which is what a cut-off loop leaves.
+     */
+    private const val OXBOW_ARC_WIDTHS = 25.0
+    private const val OXBOW_MIN_ARC = 160.0
+    private const val OXBOW_MAX_ARC = 480.0
+
+    /** Narrowest half-width of an oxbow, in metres, so a creek's leaves a pond and not a ditch. */
+    private const val OXBOW_MIN_HALF_WIDTH = 5.0
+
+    /** Where along a loop an oxbow is tried, in its own arc lengths from the middle of the loop, in order. */
+    private val OXBOW_WINDOWS = doubleArrayOf(0.0, -1.0, 1.0, -2.0, 2.0)
+
+    /** Metres outside a ring at which [lowestAround] reads the ground: the shore, the march, the probe, the rim. */
+    private val RIM_DISTANCES = doubleArrayOf(0.0, MARCH_STEP, WALL_PROBE, RIM_THICKNESS)
 
     /** Square metres below which an abandoned channel is a puddle in a field. */
     private const val OXBOW_MIN_AREA = 900.0
