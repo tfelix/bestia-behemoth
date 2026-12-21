@@ -61,6 +61,7 @@ class RouteInkTest {
         config = it.config,
         elevation = it.elevation,
         waterLevel = it.waterLevel,
+        lakeId = it.lakeId,
         biome = it.biome,
         canopyCover = it.canopyCover,
         iceThickness = it.iceThickness,

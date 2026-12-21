@@ -4,7 +4,6 @@ import net.bestia.worldgen.climate.ClimateStage
 import net.bestia.worldgen.core.BaseHeightField
 import net.bestia.worldgen.core.CellRegion
 import net.bestia.worldgen.core.FeatureIds
-import net.bestia.worldgen.core.FloatLayer
 import net.bestia.worldgen.core.GenContext
 import net.bestia.worldgen.core.GenRng
 import net.bestia.worldgen.core.LayerId
@@ -622,8 +621,11 @@ class HydrologyStage(
    * water surface became a station channel of its own, and the meander is anchored to the floodplain
    * instead of to the channel width. All three change what this stage *computes*, not merely what it is
    * tuned to - which is what this number is for, and why retuning alone must never move it.
+   *
+   * 3: a sea mouth is cut where the chunk-tier ground meets the sea, not the kilometre surface, and a reach
+   * still on dry ground there walks on downhill to the water. See `shoreCrossing`.
    */
-  override val version = 2
+  override val version = 3
 
   override val paramsVersion get() = params.digest().value
 
@@ -722,7 +724,7 @@ class HydrologyStage(
       params = params.detail
     )
 
-    val features = buildFeatures(ctx, region, surface, ground, network, discharge, graph)
+    val features = buildFeatures(ctx, region, ground, network, discharge, graph)
 
     val direction = IntGrid(region.width, region.height, network.direction.copyOf())
 
@@ -796,12 +798,11 @@ class HydrologyStage(
    *    the reach*, which stays a pure function of arc length - the requirement that makes the whole
    *    thing seam-free.
    *
-   * A fourth then takes the mouth back off again where the reach ran into the sea - see [shoreCrossing].
+   * A fourth then ends a sea reach where the ground a chunk builds meets the sea - see [shoreCrossing].
    */
   private fun buildFeatures(
     ctx: GenContext,
     region: CellRegion,
-    surface: FloatLayer,
     ground: BaseHeightField,
     network: DrainageNetwork,
     discharge: Grid,
@@ -895,9 +896,13 @@ class HydrologyStage(
       // reach below, and the length floor is re-applied here rather than earlier because what is left after
       // the cut is what decides whether this is still a river or a smudge on the shoreline.
       val trimmed = if (reach.endsInSea) {
-        val mouth = shoreCrossing(meandered, surface, seaLevel)
+        val shore = FeatureEvaluator(ctx.features.query(meandered.bbox.expanded(MAX_MOUTH_EXTENSION + metres)))
+        fun shoreGround(x: Double, y: Double) = shore.heightAt(x, y, ground.heightAt(x, y))
+
+        val toTheSea = reachingTheSea(meandered, ::shoreGround, seaLevel)
+        val mouth = shoreCrossing(toTheSea, ::shoreGround, seaLevel)
         if (mouth < params.minReachLength) continue
-        meandered.truncatedTo(mouth)
+        toTheSea.truncatedTo(mouth)
       } else {
         meandered
       }
@@ -1219,22 +1224,24 @@ class HydrologyStage(
    * beyond the shore. On a kilometre grid that was measured at a median of 600 m and up to 1.3 km of river
    * lying over the sea.
    *
-   * ### Why the cut is against the interpolated surface and not the cell mask
+   * ### Why the cut is against the ground a chunk builds and not the kilometre surface
    *
-   * Routing classifies a *cell* as ocean or not, but nothing downstream draws that classification: the map
-   * inks the zero crossing of the bicubically sampled elevation and chunk generation lifts the same field,
-   * precisely so the shoreline resolves finer than a kilometre. Cutting at the cell boundary would still
-   * leave the mouth on the wrong side of the line everyone else sees - by up to half a cell in either
-   * direction, since the crossing sits wherever the two cells' heights say it does. So this asks the same
-   * question the renderer asks, at the same field.
+   * It used to be the bicubic `ELEVATION`, on the argument that the map inked the same field. Chunk generation
+   * does not: it lifts that field *plus* `WorldHeightField`'s detail and every height feature, and on a coastal
+   * shelf rising a metre per hundred a couple of metres of detail moves the waterline by hundreds of metres. Cut
+   * at the coarse crossing, 21 of the 34 sea mouths on the server's world stopped more than 50 m short of the
+   * water a player sees, median 100 m and up to 410 m: a river ending in a pond with a meadow between it and
+   * the sea. [ground] is the surface the chunk tier builds, as far as this stage can see it, and the map now
+   * draws its sea from the same surface.
+   *
+   * The crossing is bisected rather than interpolated: two stations are sixty metres apart, and the detail
+   * noise is not straight over that span.
    *
    * Walking back from the end rather than forward from the start finds the *last* crossing, so a channel
    * running out along a spit is cut where it finally enters the sea and not where it first touched it.
    */
-  private fun shoreCrossing(line: Polyline, surface: FloatLayer, seaLevel: Double): Double {
-    fun heightAbove(point: Vec2d): Double {
-      return surface.sampleBicubic(point.x, point.y) - seaLevel
-    }
+  private fun shoreCrossing(line: Polyline, ground: (Double, Double) -> Double, seaLevel: Double): Double {
+    fun heightAbove(point: Vec2d) = ground(point.x, point.y) - seaLevel
 
     var last = line.vertexCount - 1
     while (last >= 0 && heightAbove(line.points[last]) <= 0.0) {
@@ -1244,13 +1251,62 @@ class HydrologyStage(
     if (last < 0) return 0.0
     if (last == line.vertexCount - 1) return line.length
 
-    // Linear between the two straddling vertices. They are one station apart against a field whose finest
-    // feature is a kilometre cell, so the field is straight over that span to well under a metre.
-    val dry = heightAbove(line.points[last])
-    val wet = heightAbove(line.points[last + 1])
-    val t = dry / (dry - wet)
+    var dry = 0.0
+    var wet = 1.0
+    val from = line.points[last]
+    val to = line.points[last + 1]
+    repeat(CROSSING_BISECTIONS) {
+      val mid = (dry + wet) / 2.0
+      if (heightAbove(from + (to - from) * mid) > 0.0) dry = mid else wet = mid
+    }
 
-    return line.arcLengthAt(last) + t * (line.arcLengthAt(last + 1) - line.arcLengthAt(last))
+    return line.arcLengthAt(last) + dry * (line.arcLengthAt(last + 1) - line.arcLengthAt(last))
+  }
+
+  /**
+   * [line], carried on downhill until it reaches the sea, where routing left it on dry ground.
+   *
+   * Routing ends a sea reach at the centre of the first ocean *cell*, and the coarse surface is below sea level
+   * there. The detailed ground need not be: the shore it builds can lie further out than the centre of that cell,
+   * and then the reach ends on land however it is cut. So the channel walks on from its end, a station at a time,
+   * each step towards the lowest ground within [MOUTH_FAN_RADIANS] of the way it was going - the way the water
+   * would run - until the ground falls below sea level. If that takes more than [MAX_MOUTH_EXTENSION] the line is
+   * returned as it was: the water has gone somewhere a straight walk cannot follow, and a channel ending inland
+   * is a smaller fault than one ploughed across a headland.
+   */
+  private fun reachingTheSea(line: Polyline, ground: (Double, Double) -> Double, seaLevel: Double): Polyline {
+    val points = line.points
+    var at = points.last()
+    if (ground(at.x, at.y) <= seaLevel) return line
+
+    var heading = (at - points[points.size - 2]).normalized()
+    val extended = ArrayList(points)
+    val step = params.stationSpacing
+    var travelled = 0.0
+
+    while (travelled < MAX_MOUTH_EXTENSION) {
+      var next = at + heading * step
+      var lowest = ground(next.x, next.y)
+      for (k in 1..MOUTH_FAN_STEPS) {
+        for (side in intArrayOf(-1, 1)) {
+          val candidate = at + heading.rotated(side * k * MOUTH_FAN_RADIANS / MOUTH_FAN_STEPS) * step
+          val height = ground(candidate.x, candidate.y)
+          if (height < lowest) {
+            lowest = height
+            next = candidate
+          }
+        }
+      }
+
+      heading = (next - at).normalized()
+      extended.add(next)
+      at = next
+      travelled += step
+
+      if (lowest <= seaLevel) return Polyline(extended)
+    }
+
+    return line
   }
 
   companion object {
@@ -1318,6 +1374,19 @@ class HydrologyStage(
 
     /** Coarse cells above the mouth over which the run to the sea is measured, for the estuary lean. */
     private const val MOUTH_GRADIENT_CELLS = 3
+
+    /** Halvings of the segment a sea mouth is found in. Twelve take sixty metres to about a centimetre. */
+    private const val CROSSING_BISECTIONS = 12
+
+    /**
+     * Furthest a sea reach walks on past its routed end to find the water, in metres. One kilometre cell: routing
+     * ended the reach in an ocean cell, so the sea the detailed ground builds is no further off than that.
+     */
+    private const val MAX_MOUTH_EXTENSION = 1000.0
+
+    /** How far either side of its heading a mouth walking to the sea may turn per step, and in how many steps. */
+    private const val MOUTH_FAN_RADIANS = PI / 3.0
+    private const val MOUTH_FAN_STEPS = 3
 
     /** Specific weight of water in N/m3, for unit stream power. */
     private const val WATER_SPECIFIC_WEIGHT = 9810.0

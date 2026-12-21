@@ -27,6 +27,9 @@ class TileInputs(
   val config: WorldConfig,
   val elevation: FloatLayer,
   val waterLevel: FloatLayer,
+
+  /** Which lake the priority-flood put a cell in, for the standing water: see `SurfaceSampler.standingWaterAt`. */
+  val lakeId: IntLayer,
   val biome: IntLayer,
   val canopyCover: FloatLayer,
   val iceThickness: FloatLayer,
@@ -36,9 +39,9 @@ class TileInputs(
   /**
    * The continuous heightfield, carrying metre-scale detail the kilometre raster cannot.
    *
-   * Never for the land-water boundary: that comes off [elevation] at every level, so a coastline traced at
-   * one zoom lands on the coastline traced at another. Unread since the hillshade was removed, and kept
-   * because close-zoom ground texture is the next thing that will want it.
+   * The ground under the land-water boundary, with the features from [featuresIn] stamped on it, because that is
+   * the ground the chunks fill water against - see [TerrainRaster]. It is the same function at every level, so a
+   * coastline traced at one zoom still lands on the coastline traced at another.
    */
   val baseHeight: BaseHeightField,
 
@@ -76,6 +79,7 @@ class TileInputs(
         config = generated.config,
         elevation = layers.require(LayerId.ELEVATION),
         waterLevel = layers.require(LayerId.WATER_LEVEL),
+        lakeId = layers.require(LayerId.LAKE_ID),
         biome = layers.require(LayerId.BIOME),
         canopyCover = layers.require(LayerId.CANOPY_COVER),
         iceThickness = layers.require(LayerId.ICE_THICKNESS),

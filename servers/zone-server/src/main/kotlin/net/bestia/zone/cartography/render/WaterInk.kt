@@ -1,7 +1,6 @@
 package net.bestia.zone.cartography.render
 
 import net.bestia.worldgen.render.Viewport
-import net.bestia.worldgen.vector.AreaFeature
 import net.bestia.worldgen.vector.FeatureKind
 import net.bestia.worldgen.vector.Polyline
 import net.bestia.worldgen.vector.PolylineFeature
@@ -10,16 +9,16 @@ import java.awt.BasicStroke
 import java.awt.Color
 import java.awt.Graphics2D
 import java.awt.geom.Line2D
-import java.awt.geom.Path2D
 import kotlin.math.sqrt
 
 /**
- * Rivers and lakes, from their own geometry.
+ * Rivers, from their own geometry.
  *
- * This is the pass [TerrainRaster] defers to. Standing water above sea level is not in the shore field,
- * because approximating it from the kilometre `water_level` raster put a rectangular staircase around every
- * lake; here a lake is the `AreaFeature` the generator actually produced, with an exact ring, and a river is
- * its `PolylineFeature` centreline rather than a ridge of high flow accumulation guessed off a raster.
+ * The pass [TerrainRaster] defers rivers to: a river is its `PolylineFeature` centreline rather than a ridge of
+ * high flow accumulation guessed off a raster, or a channel a few metres wide sampled at pixel centres. Lakes are
+ * not drawn here. They were filled from their rings, which is where a pond was meant to stand rather than where
+ * the chunks put its water, and an oxbow was drawn as a lake although the chunks never fill one. [TerrainRaster]
+ * now reads the water itself.
  *
  * ### Width comes from the station table, not from the zoom
  *
@@ -30,17 +29,8 @@ import kotlin.math.sqrt
  */
 object WaterInk {
 
-  fun draw(g: Graphics2D, view: Viewport, inputs: TileInputs, fill: Int, ink: Int) {
+  fun draw(g: Graphics2D, view: Viewport, inputs: TileInputs, ink: Int) {
     val features = inputs.featuresIn(view.bounds.expanded(view.metresPerPixel * MARGIN_PIXELS))
-
-    // Lakes first: a river runs into a lake, so the lake's fill must not cover the river's mouth.
-    for (feature in features) {
-      if (feature.kind != FeatureKind.LAKE && feature.kind != FeatureKind.OXBOW_LAKE) continue
-      if (feature !is AreaFeature) continue
-      if (!MapVisibility.draws(feature.kind, view.metresPerPixel)) continue
-
-      lake(g, view, feature, fill, ink)
-    }
 
     for (feature in features) {
       if (feature.kind != FeatureKind.RIVER_CHANNEL) continue
@@ -49,25 +39,6 @@ object WaterInk {
 
       river(g, view, feature, ink)
     }
-  }
-
-  private fun lake(g: Graphics2D, view: Viewport, feature: AreaFeature, fill: Int, ink: Int) {
-    val path = Path2D.Double()
-    val vertices = feature.ring.vertices
-    if (vertices.isEmpty()) return
-
-    for ((i, v) in vertices.withIndex()) {
-      val x = view.screenX(v.x)
-      val y = view.screenY(v.y)
-      if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
-    }
-    path.closePath()
-
-    g.color = rgba(fill, LAKE_FILL_ALPHA)
-    g.fill(path)
-    g.color = rgba(ink, LAKE_EDGE_ALPHA)
-    g.stroke = BasicStroke(LAKE_EDGE_PIXELS, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)
-    g.draw(path)
   }
 
   /**
@@ -133,7 +104,4 @@ object WaterInk {
   private const val MIN_RIVER_PIXELS = 1.15
   private const val RIVER_ALPHA = 0.88
 
-  private const val LAKE_FILL_ALPHA = 0.95
-  private const val LAKE_EDGE_ALPHA = 0.8
-  private const val LAKE_EDGE_PIXELS = 0.9f
 }

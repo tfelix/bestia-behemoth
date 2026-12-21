@@ -20,9 +20,9 @@ import kotlin.math.roundToInt
  */
 object PlanContours {
 
-  fun draw(g: Graphics2D, view: Viewport, inputs: TileInputs) {
+  fun draw(g: Graphics2D, view: Viewport, inputs: TileInputs, terrain: TerrainRaster) {
     val interval = intervalFor(view.metresPerPixel)
-    val grid = Grid.sample(view, inputs)
+    val grid = Grid.sample(view, inputs, terrain)
     if (grid.highest < inputs.seaLevel + interval) return
 
     val firstStep = ceil(maxOf(grid.lowest, inputs.seaLevel + 1.0) / interval).toInt()
@@ -55,7 +55,7 @@ object PlanContours {
     val width: Int,
     val height: Int,
     val values: FloatArray,
-    /** Where the map draws sea, which is decided on the smooth kilometre height and not on [values]. */
+    /** Where the map draws water, which is decided on the ground the chunks build and not on [values]. */
     val sea: BooleanArray
   ) {
 
@@ -84,8 +84,8 @@ object PlanContours {
     }
 
     /**
-     * The detailed height and the coastline disagree by a few metres, so a line traced just above sea level on
-     * one can lie offshore on the other. The coast wins: no contour runs through the water.
+     * [values] is the base height, before the features the water is decided on, so a line traced just above sea
+     * level on one can lie offshore on the other. The water wins: no contour runs through it.
      */
     private fun isSea(gx: Double, gy: Double): Boolean {
       val i = gx.roundToInt().coerceIn(0, width - 1)
@@ -104,7 +104,7 @@ object PlanContours {
 
     companion object {
 
-      fun sample(view: Viewport, inputs: TileInputs): Grid {
+      fun sample(view: Viewport, inputs: TileInputs, terrain: TerrainRaster): Grid {
         val width = view.widthPx + 2 * HALO
         val height = view.heightPx + 2 * HALO
         val values = FloatArray(width * height)
@@ -114,8 +114,8 @@ object PlanContours {
           for (gx in 0 until width) {
             val x = view.worldX(gx - HALO)
             values[gy * width + gx] = inputs.baseHeight.heightAt(x, y).toFloat()
-            // The same test the coastline is drawn from, see `TerrainRaster`.
-            sea[gy * width + gx] = inputs.elevation.sampleBicubic(x, y) < inputs.seaLevel
+            // The water the map draws. [HALO] is inside the raster's own halo, so every grid point has a pixel there.
+            sea[gy * width + gx] = terrain.shore[terrain.index(gx - HALO, gy - HALO)] > 0.0
           }
         }
         return Grid(view, width, height, values, sea)

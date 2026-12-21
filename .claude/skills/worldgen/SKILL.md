@@ -238,6 +238,14 @@ water surface are untouched, so `AlluviumStage`'s delta predicate is unaffected.
 width at head p50 4.2 m, at mouth p50 14.8 m (max 58 m), sea flares 1.6-6.5x; `ProbeMain --channels` prints the
 spread and `checkRiversWidenToTheirMouths` holds it.
 
+**Where a sea mouth is cut (`HydrologyStage.shoreCrossing`).** The mouth is cut where the *chunk-tier* ground
+(the hydrology stage's own detailed `ground` plus every feature already stamped) meets the sea, not where the
+bicubic kilometre surface does: the real coast lies a median 100 m (up to 410 m) further out, and a mouth cut at
+the kilometre shore stopped on dry land in 21 of 34 sea mouths of the default world. A reach still dry at its end
+walks on downhill (`reachingTheSea`, 60 m steps, at most 1 km) until it is wet. A delta (`AlluviumStage.deltaAt`)
+is two lobes either side of the channel: one wedge laid over the mouth raised the ground ahead and buried the
+river end again in 4 of 34. `RiverMouthTest` holds every sea mouth within 25 m of open water.
+
 **A town's grading cut the banks out from under the water.** `SETTLEMENT_GRADING` is a `REPLACE` terrace
 stamped after the river (priority 600 against 200), aimed at `Site.elevation` - the *kilometre* raster at the
 centre cell, which routinely sits below the detailed ground a river crossing the disc was cut into. Its KDoc only

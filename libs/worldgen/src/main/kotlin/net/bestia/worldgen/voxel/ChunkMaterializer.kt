@@ -540,19 +540,13 @@ class ChunkMaterializer(
     spans: StructureSpans?,
     roads: RoadSurfaces,
   ) {
-    // Three water surfaces, and the highest wins. The raster one is level - sea, or a lake priority-flood
-    // found; the river one descends along its channel; the pond one is level too but is not in the raster at
-    // all, because the moraine damming it was never rasterised. See `hydro/PondStage.kt`.
-    //
-    // Taking the highest is what makes the combinations come out right without a single special case. A river
-    // running into a lake takes the lake's level, because by the time the channel reaches it the lake surface
-    // is the higher of the two. A pond the river feeds behaves the same way, from the other side.
+    // Three water surfaces, and the highest wins - see `ColumnWater`. The raster one is level - sea, or a lake
+    // priority-flood found; the river one descends along its channel; the pond one is level too but is not in the
+    // raster at all, because the moraine damming it was never rasterised. See `hydro/PondStage.kt`.
     val standing = surface.waterLevelAt(worldX, worldY)
     val flowing = rivers.surfaceAt(worldX, worldY)
     val impounded = ponds.surfaceAt(worldX, worldY)
-    var water = standing
-    if (!flowing.isNaN() && flowing > water) water = flowing
-    if (!impounded.isNaN() && impounded > water) water = impounded
+    val water = ColumnWater.highest(standing, flowing, impounded)
 
     /*
      * Lava is **exclusive**, not a fourth surface in the contest above, and that is a structural rule rather

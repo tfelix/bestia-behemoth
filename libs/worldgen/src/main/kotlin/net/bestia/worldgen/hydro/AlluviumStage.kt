@@ -3,6 +3,7 @@ package net.bestia.worldgen.hydro
 import net.bestia.worldgen.core.CellRegion
 import net.bestia.worldgen.core.FeatureIds
 import net.bestia.worldgen.core.GenContext
+import net.bestia.worldgen.core.GenRng
 import net.bestia.worldgen.core.LayerId
 import net.bestia.worldgen.core.Params
 import net.bestia.worldgen.core.ParamsDigest
@@ -72,7 +73,10 @@ data class AlluviumParams(
   /** Length of a delta lobe as a multiple of the channel width at the mouth. */
   val deltaLengthFactor: Double = 34.0,
 
-  /** Half-angle of a delta lobe, in radians. Narrower than a fan: the sea confines it from both sides. */
+  /**
+   * Half-angle of a delta, in radians, both its lobes together. Narrower than a fan: the sea confines it from
+   * both sides.
+   */
   val deltaSpread: Double = 0.7,
 
   /** Thickness of sediment at the head of a delta, in metres. */
@@ -102,7 +106,7 @@ data class AlluviumParams(
     require(fanSpread > 0.05 && fanSpread < PI * 0.9) { "fanSpread must be a half-angle, was $fanSpread" }
     require(fanThickness > 0.0) { "fanThickness must be positive, was $fanThickness" }
     require(deltaLengthFactor > 0.0) { "deltaLengthFactor must be positive, was $deltaLengthFactor" }
-    require(deltaSpread > 0.05 && deltaSpread < PI * 0.9) { "deltaSpread must be a half-angle, was $deltaSpread" }
+    require(deltaSpread > 0.1 && deltaSpread < PI * 0.9) { "deltaSpread must be a half-angle, was $deltaSpread" }
     require(deltaThickness > 0.0) { "deltaThickness must be positive, was $deltaThickness" }
     require(minDischarge >= 0.0) { "minDischarge must not be negative, was $minDischarge" }
     require(minLength > 0.0) { "minLength must be positive, was $minLength" }
@@ -168,7 +172,8 @@ class AlluviumStage(
 ) : Stage {
 
   override val id = ID
-  override val version = 1
+  /** 2: a delta is two lobes either side of its channel rather than one over it. See `deltaAt`. */
+  override val version = 2
 
   override val paramsVersion get() = params.digest().value
 
@@ -213,17 +218,13 @@ class AlluviumStage(
       // explanation of the two.
       val mouthBed = stations.sample(bed, line.stationParamAt(line.length))
       if (mouthBed <= seaLevel + DELTA_TOLERANCE) {
-        lobeAt(
-          apex = mouth,
+        out += deltaAt(
+          mouth = mouth,
           bearing = line.tangentAt(line.length),
           channelWidth = stations.sample(width, line.stationParamAt(line.length)),
-          kind = FeatureKind.DELTA,
-          lengthFactor = params.deltaLengthFactor,
-          spread = params.deltaSpread,
-          thickness = params.deltaThickness,
           seed = river.id.value,
           nextId = nextId
-        )?.let { out.add(it) }
+        )
         continue
       }
 
@@ -271,6 +272,50 @@ class AlluviumStage(
   }
 
   /**
+   * A delta: two lobes, one either side of the way the channel runs on to the sea.
+   *
+   * It was one lobe with its apex on the mouth, and a wedge four metres thick at its apex, `ADD`ed after the river,
+   * buried the end of the river that built it: four of the thirty-four sea mouths on the server's world ended in a
+   * pond with one to three hundred metres of new land between them and the sea. A delta's river runs on across it,
+   * so the lobes stand on the banks, each turned [DELTA_CLEARANCE] away from the channel, and leave the straight
+   * way on open. Each spans half of [AlluviumParams.deltaSpread], so the two cover what the one lobe did, less the
+   * channel.
+   */
+  private fun deltaAt(
+    mouth: Vec2d,
+    bearing: Vec2d,
+    channelWidth: Double,
+    seed: Long,
+    nextId: () -> FeatureId
+  ): List<AreaFeature> {
+    if (channelWidth <= 0.0) return emptyList()
+
+    val dir = bearing.normalized()
+    val bank = channelWidth * 0.5 + skirtOf(lobeLength(channelWidth, params.deltaLengthFactor))
+    val half = params.deltaSpread * 0.5
+
+    return listOf(-1, 1).mapNotNull { side ->
+      lobeAt(
+        apex = mouth + dir.perpendicular() * (side * bank),
+        bearing = dir.rotated(side * (half + DELTA_CLEARANCE)),
+        channelWidth = channelWidth,
+        kind = FeatureKind.DELTA,
+        lengthFactor = params.deltaLengthFactor,
+        spread = half,
+        thickness = params.deltaThickness,
+        seed = GenRng.hash(seed, side.toLong()),
+        nextId = nextId
+      )
+    }
+  }
+
+  private fun lobeLength(channelWidth: Double, lengthFactor: Double) =
+    (channelWidth * lengthFactor).coerceIn(params.minLength, params.maxLength)
+
+  /** How far past its ring a lobe still raises the ground. */
+  private fun skirtOf(length: Double) = max(4.0, length * 0.06)
+
+  /**
    * One wedge of sediment, or null if it would be too small or too large to be one.
    *
    * The thickness channel is written *around the perimeter* rather than handed to the profile as a
@@ -289,7 +334,7 @@ class AlluviumStage(
     nextId: () -> FeatureId
   ): AreaFeature? {
     if (channelWidth <= 0.0) return null
-    val length = (channelWidth * lengthFactor).coerceIn(params.minLength, params.maxLength)
+    val length = lobeLength(channelWidth, lengthFactor)
 
     val ring = runCatching {
       Ring.fanLobe(apex, bearing, length, spread, seed)
@@ -316,7 +361,7 @@ class AlluviumStage(
       ring = ring,
       profile = AreaProfiles.fanWedge(table),
       perimeter = table,
-      skirt = max(4.0, length * 0.06),
+      skirt = skirtOf(length),
       blend = BlendMode.ADD
     )
   }
@@ -326,6 +371,9 @@ class AlluviumStage(
 
     /** Metres between gradient samples along a channel. Two chunks; finer reads the smoothing, not the river. */
     private const val FAN_STEP = 60.0
+
+    /** Radians each delta lobe turns away from the channel beyond its own half-angle, so its edge opens off it. */
+    private const val DELTA_CLEARANCE = 0.06
 
     /**
      * Metres above sea level at which a river mouth counts as reaching the sea.
