@@ -13,6 +13,7 @@ import org.springframework.stereotype.Component
 class LocalClientInbound(
   private val events: ApplicationEventPublisher,
   private val inbox: AccountTaskExecutor,
+  private val tickets: HttpTicketService,
 ) : ClientInbound {
 
   override fun connected(accountId: AccountId, authorities: Set<Authority>) {
@@ -24,6 +25,8 @@ class LocalClientInbound(
   }
 
   override fun disconnected(accountId: AccountId) {
+    // At once: by the time the event has its turn, the ticket may be that of the connection that took over.
+    tickets.forget(accountId)
     publishInOrder(accountId, AccountDisconnectedEvent(this, accountId))
   }
 

@@ -25,7 +25,7 @@ class FrameSizeLimitTest {
   private val registry = ChannelRegistry(SocketServerConfig("127.0.0.1", 0, 30L, emptyList()))
 
   private val context = ClientMessageHandlerContext(
-    inbound = LocalClientInbound(ApplicationEventPublisher { events.add(it) }, InlineAccountTasks),
+    inbound = LocalClientInbound(ApplicationEventPublisher { events.add(it) }, InlineAccountTasks, HttpTicketService()),
     authProcessor = object : AuthenticationProcessor {
       override fun authenticate(msg: EnvelopeProto.Envelope) =
         AuthenticationProcessor.AuthenticationSuccess(ACCOUNT_ID, emptySet())

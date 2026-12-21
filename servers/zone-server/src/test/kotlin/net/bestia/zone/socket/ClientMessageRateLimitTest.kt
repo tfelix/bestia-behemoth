@@ -23,7 +23,7 @@ class ClientMessageRateLimitTest {
   private val events = mutableListOf<Any>()
 
   private val context = ClientMessageHandlerContext(
-    inbound = LocalClientInbound(ApplicationEventPublisher { events.add(it) }, InlineAccountTasks),
+    inbound = LocalClientInbound(ApplicationEventPublisher { events.add(it) }, InlineAccountTasks, HttpTicketService()),
     authProcessor = object : AuthenticationProcessor {
       override fun authenticate(msg: EnvelopeProto.Envelope) =
         AuthenticationProcessor.AuthenticationSuccess(42L, emptySet())

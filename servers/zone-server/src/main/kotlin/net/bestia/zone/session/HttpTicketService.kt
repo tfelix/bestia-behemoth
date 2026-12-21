@@ -1,12 +1,9 @@
 package net.bestia.zone.session
 
-import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.bus.contract.HttpTicket
-import org.springframework.context.event.EventListener
 import org.springframework.stereotype.Service
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
-import org.springframework.core.annotation.Order
 
 /**
  * The credential the client's HTTP requests carry, minted per socket session.
@@ -34,9 +31,14 @@ import org.springframework.core.annotation.Order
  *
  * ### Its own store rather than a field on the session
  *
- * This is read from the bus's worker threads and written from Netty's event loops and the IO lane, with no world-thread
+ * This is read from the bus's worker threads and written from Netty's event loops and the tick, with no world-thread
  * convention to lean on - so it holds its own concurrent maps. `ConnectionInfoService` also never removes
  * its entries, and a credential has to actually go away when the connection does.
+ *
+ * ### Not through the account's inbox
+ *
+ * Connection events wait there for their turn, but a ticket is minted and forgotten the moment its connection
+ * comes or goes. A disconnect that forgot the ticket when its turn came would hit the next connection's.
  */
 @Service
 class HttpTicketService {
@@ -44,24 +46,21 @@ class HttpTicketService {
   private val byAccount = ConcurrentHashMap<Long, String>()
   private val byTicket = ConcurrentHashMap<String, Long>()
 
-  /**
-   * This account's ticket, minting one if it has none.
-   *
-   * Mint-or-return rather than always-mint so the handshake can put the ticket on the reply *before*
-   * flushing it, and the [AccountConnectedEvent] that follows is then a no-op rather than a second ticket
-   * that invalidates the one the client was just handed.
-   */
+  /** A new ticket for a connection that just logged in. The one of the connection before it is void. */
+  fun mint(accountId: Long): String {
+    val ticket = newTicket(accountId)
+    adopt(accountId, ticket)
+
+    return ticket
+  }
+
+  /** The ticket of [accountId]'s connection, minting one for a connection that came without the handshake. */
   fun ticketFor(accountId: Long): String {
     return byAccount.computeIfAbsent(accountId) {
-      val newTicket = HttpTicket.of(accountId, secret = UUID.randomUUID().toString())
-      byTicket[newTicket] = accountId
-      LOG.debug { "Minted an HTTP ticket for account $accountId" }
-
-      newTicket
+      newTicket(accountId).also { byTicket[it] = accountId }
     }
   }
 
-  /** The account holding [ticket], or null if no live session presented it. */
   /** Takes the ticket another node gave [accountId]'s client, so the web API finds the account on this node. */
   fun adopt(accountId: Long, ticket: String) {
     byAccount.put(accountId, ticket)?.let { byTicket.remove(it) }
@@ -72,34 +71,12 @@ class HttpTicketService {
     byAccount.remove(accountId)?.let { byTicket.remove(it) }
   }
 
+  /** The account holding [ticket], or null if no live session presented it. */
   fun accountFor(ticket: String): Long? {
     return byTicket[ticket]
   }
 
-  /**
-   * Drops the connection's ticket.
-   *
-   * Eagerly, for the reason [net.bestia.zone.world.stream.WorldInfoSender] drops its streaming state
-   * eagerly: a reconnect must not be able to inherit the old connection's credential.
-   */
-  @EventListener
-  @Order(AccountDisconnectedEvent.ListenerOrder.HTTP_TICKETS)
-  fun handleAccountDisconnected(event: AccountDisconnectedEvent) {
-    forget(event.accountId)
-  }
-
-  /**
-   * Covers the paths that never run the socket handshake - the test doubles, and any future gateway that
-   * announces a connection rather than accepting one itself. Not redundant with the handshake's own mint,
-   * which is why [ticketFor] is mint-or-return.
-   */
-  @EventListener
-  @Order(AccountConnectedEvent.ListenerOrder.HTTP_TICKETS)
-  fun handleAccountConnected(event: AccountConnectedEvent) {
-    ticketFor(event.accountId)
-  }
-
-  private companion object {
-    private val LOG = KotlinLogging.logger { }
+  private fun newTicket(accountId: Long): String {
+    return HttpTicket.of(accountId, secret = UUID.randomUUID().toString())
   }
 }

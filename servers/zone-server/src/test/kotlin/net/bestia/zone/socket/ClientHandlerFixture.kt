@@ -20,6 +20,8 @@ class ClientHandlerFixture(
 
   val events = mutableListOf<Any>()
 
+  private val tickets = HttpTicketService()
+
   val registry = ChannelRegistry(SocketServerConfig("127.0.0.1", 0, 30L, emptyList()))
 
   val channel = EmbeddedChannel(ClientMessageHandler(context()))
@@ -44,7 +46,7 @@ class ClientHandlerFixture(
       inbound = LocalClientInbound(ApplicationEventPublisher { event ->
         events.add(event)
         if (event is MessageEnvelopeReceivedEvent) onMessage(event)
-      }, InlineAccountTasks),
+      }, InlineAccountTasks, tickets),
       authProcessor = object : AuthenticationProcessor {
         override fun authenticate(msg: EnvelopeProto.Envelope) =
           AuthenticationProcessor.AuthenticationSuccess(ACCOUNT_ID, setOf(Authority.MAP_MOVE))
@@ -52,7 +54,7 @@ class ClientHandlerFixture(
       socketConfig = SocketServerConfig("127.0.0.1", 0, 30L, emptyList()),
       channelRegistry = registry,
       zoneReadinessService = ZoneReadinessService().apply { markReady() },
-      httpTicketService = HttpTicketService(),
+      httpTicketService = tickets,
       version = "test"
     )
   }
