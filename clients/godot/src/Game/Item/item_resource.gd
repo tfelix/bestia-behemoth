@@ -8,10 +8,12 @@ enum ItemType {USABLE, EQUIP, ETC, AMMO}
 ## unfinished item draws something visible instead of an empty slot.
 const MISSING_ICON: Texture2D = preload("res://Game/UI/Inventory/InventoryItem/item_placeholder.png")
 
-## The same deal for an item's ground art. Without it a dropped item is not merely undecorated: the
-## entity gets no visual child at all, so there is nothing to see and - because the clickable Area3D
-## lives on the visual - nothing to click either, and the item sits on the ground unlootable until
-## someone authors a mesh for it.
+## How an item without a mesh of its own lies on the ground: its [member icon] on a billboard.
+const ICON_VISUAL: PackedScene = preload("res://Game/Entity/Visual/ItemVisual/Items/ItemBillboard.tscn")
+
+## The last resort for ground art, for an item with neither a mesh nor an icon. Without any visual the
+## entity gets no child at all, so there is nothing to see and - because the clickable Area3D lives on the
+## visual - nothing to click either, and the item sits on the ground unlootable.
 const MISSING_VISUAL: PackedScene = preload("res://Game/Entity/Visual/ItemVisual/Items/MissingItem.tscn")
 
 @export var item_id: int
@@ -114,7 +116,9 @@ func get_icon() -> Texture2D:
 ## The scene to spawn for this item lying on the ground. Always prefer this over reading
 ## [member item_visual] directly, for the same reason [method get_icon] exists.
 func get_item_visual() -> PackedScene:
-	return item_visual if item_visual != null else MISSING_VISUAL
+	if item_visual != null:
+		return item_visual
+	return ICON_VISUAL if icon != null else MISSING_VISUAL
 
 
 ## [param player_item_id] names the held pile or copy to use, as InventoryItem.player_item_id does.

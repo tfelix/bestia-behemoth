@@ -13,6 +13,9 @@ const _CLAIM_GLITTER_TINT := Color(1.0, 0.78, 0.25)
 ## How see-through a drop is while only other players may pick it up.
 const _CLAIMED_BY_OTHERS_TRANSPARENCY := 0.5
 
+## Shows the item's inventory icon, for a drop drawn as a billboard rather than a mesh of its own.
+@export var icon_sprite: Sprite3D
+
 @onready var player = $AnimationPlayer
 @onready var sparkles = $Sparkles
 @onready var _countdown_ring: CountdownRing = $CountdownRing
@@ -25,6 +28,8 @@ var _claimed_by_others := false
 func setup_visual(msg: VisualComponentSMSG) -> void:
 	_entity_id = msg.EntityId
 	_item_id = msg.VisualId
+	if icon_sprite != null:
+		icon_sprite.texture = ItemDB.get_instance().get_item(_item_id).get_icon()
 
 
 func _ready() -> void:
