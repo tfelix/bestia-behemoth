@@ -180,7 +180,7 @@ class PlayedSessions(
 
   /** Off the tick, as a disconnect is handled: whoever listens may write to the database. */
   fun endHere(accountId: Long): CompletableFuture<Unit> {
-    return inbox.onIo(accountId) {
+    return inbox.onSessionChange(accountId) {
       sessions.removeSession(accountId)
       events.publishEvent(AccountLeftNodeEvent(this, accountId))
     }
@@ -203,7 +203,7 @@ class PlayedSessions(
     // A chunk of this node the client watched from its old node is held already. The others are new here.
     session.sent.filterNot { it in held }.forEach { subscriptions.markSent(accountId, it) }
 
-    return inbox.onIo(accountId) {
+    return inbox.onSessionChange(accountId) {
       tickets.adopt(accountId, session.httpTicket)
       sessions.registerAuthenticatedConnection(accountId, session.authorities)
       sessions.activateSession(accountId, session.masterId, session.masterEntityId, owned)

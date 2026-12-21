@@ -54,7 +54,7 @@ class GameClientMock(
 
   /** What [net.bestia.zone.socket.ClientMessageHandler] does with a connection event. */
   private fun publishInOrder(event: Any) {
-    inbox.onIo(connectedPlayerId) { applicationEventPublisher.publishEvent(event) }
+    inbox.onSessionChange(connectedPlayerId) { applicationEventPublisher.publishEvent(event) }
       .get(SERVER_TIMEOUT.toSeconds(), TimeUnit.SECONDS)
   }
 

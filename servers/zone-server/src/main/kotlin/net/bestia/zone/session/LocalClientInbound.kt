@@ -29,9 +29,9 @@ class LocalClientInbound(
 
   /**
    * Through the account's inbox, so a connection event is ordered against the account's own messages, and its
-   * listeners, which reach the database, run on an IO thread and not on the socket's event loop.
+   * listeners, which reach the database, run on a slow-IO thread and not on the socket's event loop.
    */
   private fun publishInOrder(accountId: AccountId, event: Any) {
-    inbox.onIo(accountId) { events.publishEvent(event) }
+    inbox.onSessionChange(accountId) { events.publishEvent(event) }
   }
 }

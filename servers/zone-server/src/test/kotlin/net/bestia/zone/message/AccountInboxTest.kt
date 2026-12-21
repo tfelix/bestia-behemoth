@@ -11,6 +11,7 @@ import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class AccountInboxTest {
@@ -18,7 +19,8 @@ class AccountInboxTest {
   private val world = testWorld()
   private val terminator = mockk<ConnectionTerminator>(relaxed = true)
   private val connections = mockk<ObjectProvider<ConnectionTerminator>>().also { every { it.ifAvailable } returns terminator }
-  private val sut = AccountInbox(world, TickOutbox(mockk(relaxed = true)), connections)
+  private val backlog = AccountBacklog()
+  private val sut = AccountInbox(world, TickOutbox(mockk(relaxed = true)), connections, backlog = backlog)
 
   @AfterEach
   fun shutDown() {
@@ -67,6 +69,62 @@ class AccountInboxTest {
     verify { terminator.disconnect(1L, "INBOX_OVERFLOW") }
     assertEquals(1L, sut.overflowCount)
     release.countDown()
+  }
+
+  /** A logout that got lost would leave the account logged in, and it could select no master any more. */
+  @Test
+  fun `a session change is taken by a full inbox and runs after what waits there`() {
+    val release = CountDownLatch(1)
+    val order = CopyOnWriteArrayList<String>()
+    sut.onIo(1L) { release.await() }
+    repeat(AccountInbox.CAPACITY) { sut.onIo(1L) { order.add("message") } }
+
+    val loggedOut = sut.onSessionChange(1L) { order.add("logout") }
+    val loggedIn = sut.onSessionChange(1L) { order.add("login") }
+    release.countDown()
+    loggedIn.get(5, TimeUnit.SECONDS)
+
+    assertTrue(loggedOut.isDone && !loggedOut.isCompletedExceptionally)
+    assertEquals(List(AccountInbox.CAPACITY) { "message" } + listOf("logout", "login"), order)
+    verify(exactly = 0) { terminator.disconnect(any(), any()) }
+  }
+
+  @Test
+  fun `slow work of many accounts holds up nobody's ordinary messages`() {
+    val release = CountDownLatch(1)
+    (100L until 120L).forEach { account -> sut.onSlowIo(account) { release.await() } }
+
+    val ordinary = sut.onIo(1L) { }
+
+    ordinary.get(2, TimeUnit.SECONDS)
+    release.countDown()
+  }
+
+  @Test
+  fun `an account's slow work keeps its place among its other messages`() {
+    val order = CopyOnWriteArrayList<String>()
+
+    val done = listOf(
+      sut.onSlowIo(1L) { Thread.sleep(50); order.add("select") },
+      sut.onIo(1L) { order.add("chat") },
+      sut.onSlowIo(1L) { order.add("self") },
+    )
+    done.last().get(5, TimeUnit.SECONDS)
+
+    assertEquals(listOf("select", "chat", "self"), order)
+  }
+
+  @Test
+  fun `an account with too many unfinished jobs waits, and others do not`() {
+    val jobs = CopyOnWriteArrayList<Long>()
+    sut.onIo(1L) { repeat(AccountBacklog.LIMIT) { jobs.add(backlog.jobQueued()!!) } }.get(2, TimeUnit.SECONDS)
+
+    val held = sut.onIo(1L) { }
+    sut.onIo(2L) { }.get(2, TimeUnit.SECONDS)
+    assertFalse(held.isDone)
+
+    backlog.jobDone(jobs.first())
+    held.get(2, TimeUnit.SECONDS)
   }
 
   @Test

@@ -97,9 +97,11 @@ Inbound flow:
    Kotlin class, not a string/int tag — and puts the message into the sender's `AccountInbox`
    (`message/AccountInbox.kt`): one mailbox per account, run strictly in order. A
    `TickMessageHandler` runs on the tick thread and gets the `World` as a parameter; an
-   `IoMessageHandler` runs on an IO thread, for handlers that touch the database. Netty threads
-   only decode. Connection events go through the same inbox on the IO lane. A full inbox or a
-   failing handler closes the connection. See
+   `IoMessageHandler` runs on an IO thread, for handlers that touch the database, and a
+   `SlowIoMessageHandler` on a pool of its own, for rare work that may take seconds (a login).
+   Netty threads only decode. Connection events go through the same inbox (`onSessionChange`) and
+   are never refused. Otherwise a full inbox or a failing handler closes the connection. An account
+   with too many unfinished database jobs (`message/AccountBacklog.kt`) starts no further message. See
    `control/net/SelectEntityHandler.kt` for the pattern to follow when
    adding a handler.
 

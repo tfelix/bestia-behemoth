@@ -6,7 +6,7 @@ import net.bestia.zone.master.OwnerComponentResync
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.session.ConnectionInfoService
 import net.bestia.zone.aoi.EntityVisibility
-import net.bestia.zone.message.IoMessageHandler
+import net.bestia.zone.message.SlowIoMessageHandler
 import net.bestia.zone.message.SelfSMSG
 import net.bestia.zone.message.OutMessageProcessor
 import net.bestia.zone.message.decoder
@@ -33,7 +33,7 @@ class GetSelfHandler(
   private val partyRosterPublisher: PartyRosterPublisher,
   private val guildInfoPublisher: GuildInfoPublisher,
   private val questLogPublisher: QuestLogPublisher,
-) : IoMessageHandler<GetSelfCMSG> {
+) : SlowIoMessageHandler<GetSelfCMSG> {
   override val wire = decoder(MessageCase.GET_SELF) { accountId, _ -> GetSelfCMSG(accountId) }
 
   /**

@@ -67,6 +67,9 @@ class ZoneMeters(
     Gauge.builder("zone.inbox.io.queued", inbox) { it.ioQueued.toDouble() }
       .description("IO-lane messages waiting for a free IO thread")
       .register(registry)
+    Gauge.builder("zone.inbox.slow.io.queued", inbox) { it.slowIoQueued.toDouble() }
+      .description("Logins and other slow work waiting for a free slow-IO thread")
+      .register(registry)
     Gauge.builder("zone.inbox.oldest.age", inbox) { it.oldestWaitingNanos / NANOS_PER_SECOND }
       .baseUnit("seconds")
       .description("How long the oldest client message that has not started has waited; 0 when none waits")
@@ -84,7 +87,7 @@ class ZoneMeters(
         .register(registry)
     }
     FunctionCounter.builder("zone.db.jobs.rejected", jobs) { it.rejectedJobs.toDouble() }
-      .description("DB jobs dropped because their worker's queue was full")
+      .description("DB jobs refused because their worker's queue was full; the caller takes the work back or repeats it")
       .register(registry)
     FunctionCounter.builder("zone.db.jobs.failed", jobs) { it.failedJobs.toDouble() }
       .description("DB jobs that threw")

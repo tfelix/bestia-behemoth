@@ -14,7 +14,7 @@ import net.bestia.zone.session.ConnectionInfoService
 import net.bestia.zone.movement.ecs.Position
 import net.bestia.zone.weather.WeatherPublisher
 import net.bestia.zone.item.equip.EquipmentRevalidationService
-import net.bestia.zone.message.IoMessageHandler
+import net.bestia.zone.message.SlowIoMessageHandler
 import net.bestia.zone.message.OutMessageProcessor
 import net.bestia.zone.message.decoder
 import net.bestia.zone.util.EntityId
@@ -34,7 +34,7 @@ class SelectMasterHandler(
   private val asyncJobExecutor: AsyncJobExecutor,
   private val awayReports: AwayReports,
   private val outMessageProcessor: OutMessageProcessor,
-) : IoMessageHandler<SelectMasterCMSG> {
+) : SlowIoMessageHandler<SelectMasterCMSG> {
   override val wire = decoder(MessageCase.SELECT_MASTER) { accountId, envelope ->
     SelectMasterCMSG(accountId, envelope.selectMaster.masterId)
   }
