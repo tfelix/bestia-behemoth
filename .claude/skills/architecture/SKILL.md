@@ -71,6 +71,7 @@ Pipeline, built in `servers/zone-server/src/main/kotlin/net/bestia/zone/socket/S
 ```
 SlowConsumerGuard                   (drops a client that stops reading)
   → IdleStateHandler                (30 s silence → ClientMessageHandler closes with IDLE_TIMEOUT)
+  → SslHandler                      (only with `socket.tls-certificate`/`tls-key`, see `socket/SocketTls.kt`)
   → LengthFieldBasedFrameDecoder (4-byte length prefix, 1 MB max frame)
   → ProtobufDecoder(EnvelopeProto.Envelope)
   → BigEndianLengthFieldPrepender   (outbound: serialises the Envelope straight into the

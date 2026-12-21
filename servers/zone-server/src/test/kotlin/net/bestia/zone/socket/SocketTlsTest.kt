@@ -140,7 +140,7 @@ class SocketTlsTest {
 
   private fun contextOf(config: SocketServerConfig): ClientMessageHandlerContext {
     return ClientMessageHandlerContext(
-      inbound = LocalClientInbound(ApplicationEventPublisher { }, InlineAccountTasks),
+      inbound = LocalClientInbound(ApplicationEventPublisher { }, InlineAccountTasks, HttpTicketService()),
       authProcessor = object : AuthenticationProcessor {
         override fun authenticate(msg: EnvelopeProto.Envelope) = AuthenticationProcessor.AuthenticationFailed
       },
