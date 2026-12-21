@@ -6,21 +6,32 @@ import kotlin.math.hypot
 /**
  * Drops the points of an outline that lie closer than [tolerance] metres to the line their neighbours draw
  * (Ramer–Douglas–Peucker), so a province border far out on the map is a few dozen points, not thousands.
+ *
+ * A line comes out the same whichever way it is walked, so two outlines that share a stretch between pinned
+ * points still share it after simplification.
  */
 internal object PolygonSimplifier {
 
-  fun simplify(points: List<MapPoint>, tolerance: Double): List<MapPoint> {
+  /** The simplified ring, and where its [pinned] points ended up in it. */
+  data class Result(val points: List<MapPoint>, val pinned: List<Int>)
+
+  fun simplify(points: List<MapPoint>, pinned: List<Int>, tolerance: Double): Result {
     if (points.size <= MIN_POINTS) {
-      return points
+      return Result(points, pinned)
     }
 
-    // A closed ring has no natural ends; the farthest point from the first splits it into two open lines.
-    val far = points.indices.maxBy { distance(points[0], points[it]) }
-    val first = simplifyLine(points.subList(0, far + 1), tolerance)
-    val second = simplifyLine(points.subList(far, points.size) + points[0], tolerance)
-    val ring = first + second.drop(1).dropLast(1)
+    // A closed ring with no pin has no natural ends; the farthest point from the first splits it into two lines.
+    val stops = pinned.distinct().sorted().ifEmpty { listOf(0, points.indices.maxBy { distance(points[0], points[it]) }).distinct() }
+    val ring = ArrayList<MapPoint>()
+    val ringPinned = ArrayList<Int>()
+    for ((i, from) in stops.withIndex()) {
+      val to = if (i + 1 < stops.size) stops[i + 1] else stops[0] + points.size
+      val line = (from..to).map { points[it % points.size] }
+      if (from in pinned) ringPinned.add(ring.size)
+      ring.addAll(simplifyLine(line, tolerance).dropLast(1))
+    }
 
-    return if (ring.size >= MIN_POINTS) ring else points
+    return if (ring.size >= MIN_POINTS) Result(ring, ringPinned) else Result(points, pinned)
   }
 
   private fun simplifyLine(line: List<MapPoint>, tolerance: Double): List<MapPoint> {
@@ -28,20 +39,20 @@ internal object PolygonSimplifier {
       return line
     }
 
-    val start = line.first()
-    val end = line.last()
+    // Measured against the ends in one fixed order, so the walk the other way gets the same bits and the same split.
+    val (a, b) = if (ORDER.compare(line.first(), line.last()) <= 0) line.first() to line.last() else line.last() to line.first()
     var farthest = 0
-    var farthestDistance = 0.0
+    var farthestDistance = -1.0
     for (i in 1 until line.size - 1) {
-      val d = distanceToLine(line[i], start, end)
-      if (d > farthestDistance) {
+      val d = distanceToLine(line[i], a, b)
+      if (d > farthestDistance || (d == farthestDistance && ORDER.compare(line[i], line[farthest]) < 0)) {
         farthest = i
         farthestDistance = d
       }
     }
 
     if (farthestDistance <= tolerance) {
-      return listOf(start, end)
+      return listOf(line.first(), line.last())
     }
 
     val left = simplifyLine(line.subList(0, farthest + 1), tolerance)
@@ -62,6 +73,8 @@ internal object PolygonSimplifier {
   private fun distance(a: MapPoint, b: MapPoint): Double {
     return hypot(a.east - b.east, a.north - b.north)
   }
+
+  private val ORDER = compareBy<MapPoint>({ it.east }, { it.north })
 
   private const val MIN_POINTS = 3
 }
