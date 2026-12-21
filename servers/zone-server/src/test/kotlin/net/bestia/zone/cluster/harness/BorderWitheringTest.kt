@@ -17,6 +17,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /** Each node raises the crystals of the Withering that stand on its own ground. */
+@PlaysOnSplitWorld
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class BorderWitheringTest {
 
@@ -25,14 +26,16 @@ class BorderWitheringTest {
 
   @BeforeAll
   fun start() {
-    world = SplitWorld()
+    world = SharedNodes.splitWorld()
     player = PlayerAtTheBorder(world)
     await().atMost(WAIT).until { world.east.bean<PlayersOfOtherNodes>().nodeOf(player.accountId) == SplitWorld.WEST_NODE_ID }
   }
 
   @AfterAll
   fun stop() {
-    world.close()
+    world.west.bean<StoredCorruptionCrystalRepository>().deleteAll()
+    listOf(world.west, world.east).forEach { it.bean<CorruptionCrystals>().keep(emptyList(), LEVEL) }
+    world.giveBack()
   }
 
   @Test

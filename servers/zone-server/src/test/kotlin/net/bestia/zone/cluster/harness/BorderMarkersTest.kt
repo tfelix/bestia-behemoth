@@ -13,6 +13,7 @@ import org.junit.jupiter.api.TestInstance
 import kotlin.test.Test
 
 /** Both nodes hold every marker of the world map, and agree on its revision. */
+@PlaysOnSplitWorld
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class BorderMarkersTest {
 
@@ -20,14 +21,14 @@ class BorderMarkersTest {
 
   @BeforeAll
   fun start() {
-    world = SplitWorld()
+    world = SharedNodes.splitWorld()
     val player = PlayerAtTheBorder(world)
     await().atMost(WAIT).until { world.east.bean<PlayersOfOtherNodes>().nodeOf(player.accountId) == SplitWorld.WEST_NODE_ID }
   }
 
   @AfterAll
   fun stop() {
-    world.close()
+    world.giveBack()
   }
 
   @Test

@@ -28,6 +28,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /** A master that stays on the west node while one of its bestias, which nobody drives, steps onto the east node. */
+@PlaysOnSplitWorld
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @TestMethodOrder(MethodOrderer.OrderAnnotation::class)
 class BorderBestiaAloneTest {
@@ -38,14 +39,14 @@ class BorderBestiaAloneTest {
 
   @BeforeAll
   fun start() {
-    world = SplitWorld()
+    world = SharedNodes.splitWorld()
     player = PlayerAtTheBorder(world)
     bestia = ownedInTheWest().first()
   }
 
   @AfterAll
   fun stop() {
-    world.close()
+    world.giveBack()
   }
 
   @Test

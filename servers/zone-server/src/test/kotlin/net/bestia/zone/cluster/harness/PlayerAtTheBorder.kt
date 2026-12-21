@@ -11,13 +11,14 @@ import net.bestia.protocol.ChunkRequestCMSGProto.ChunkRequestCMSG
 import net.bestia.protocol.EnvelopeProto.Envelope
 import net.bestia.protocol.SelectMasterProto.SelectMasterCMSG
 import net.bestia.worldgen.core.ChunkPos
+import net.bestia.zone.account.persistence.MasterRepository
+import net.bestia.zone.account.persistence.findByIdOrThrow
 import net.bestia.zone.bestia.BestiaCatalogue
 import net.bestia.zone.cluster.WorldCells
 import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.mocks.GameClientMockFactory.MockConnectionAdapter
 import net.bestia.zone.movement.ecs.Grounded
 import net.bestia.zone.movement.ecs.Position
-import net.bestia.zone.scenarios.ScenarioDataSetup
 import net.bestia.zone.session.ClientInbound
 import net.bestia.zone.session.ConnectionInfoService
 import net.bestia.zone.spawn.BestiaEntitySpawner
@@ -36,12 +37,11 @@ import java.time.Duration
  */
 class PlayerAtTheBorder(
   private val world: SplitWorld,
-  /** The second player of a world: the east node has its cell already, and the first player has account 1. */
-  private val isSecond: Boolean = false,
   stepsFromBorder: Long = STEPS_FROM_BORDER,
 ) {
 
   val accountId: Long
+  val masterName: String
   val home: Vec3L
   private val westOfBorder: Vec3L
   private val eastOfBorder: Vec3L
@@ -58,9 +58,10 @@ class PlayerAtTheBorder(
     }
 
   init {
-    val fixture = world.west.bean<ScenarioDataSetup.TestFixture>()
-    val player = if (isSecond) fixture.account2 else fixture.account1
+    val player = world.newPlayer()
     accountId = player.account.id
+    masterName = world.west.bean<MasterRepository>().findByIdOrThrow(player.masterIds.first()).name
+    world.joined(this)
 
     // Without a buffer the mock socket keeps nothing of what its own node sends.
     world.west.bean<MockConnectionAdapter>().createdClientBuffer[accountId] = CopyOnWriteArrayList()
@@ -75,7 +76,7 @@ class PlayerAtTheBorder(
     val eastCell = cells.of(home) + 1
     val firstEastColumn = cells.columnsOf(eastCell).xs.first
     check(firstEastColumn > 0) { "The master stands in the last cell of its row; the test needs a cell east of it" }
-    if (!isSecond) world.eastTakes(setOf(eastCell))
+    if (!world.isSplit) world.eastTakes(setOf(eastCell))
 
     val border = firstEastColumn.toLong() * world.west.bean<WorldService>().config.chunkSize
     westOfBorder = Vec3L(border - stepsFromBorder, home.y, home.z)
@@ -117,6 +118,7 @@ class PlayerAtTheBorder(
     world.east.bean<BestiaCatalogue>().learnset(BLOB)
     val spawner = world.east.bean<BestiaEntitySpawner>()
     val blob = world.onTick(world.east) { spawner.spawnMob(this, BLOB, eastOfBorder, persistent = false) }
+    world.raised(blob)
 
     val standing = world.east.bean<ChunkEntityVisibility>()
     await().atMost(WAIT).until { world.onTick(world.east) { has(blob, Grounded::class) && standing.chunkHolding(blob) != null } }
@@ -129,7 +131,7 @@ class PlayerAtTheBorder(
     world.west.bean<BestiaCatalogue>().learnset(BLOB)
     val spawner = world.west.bean<BestiaEntitySpawner>()
 
-    return world.onTick(world.west) { spawner.spawnMob(this, BLOB, home, persistent = false) }
+    return world.onTick(world.west) { spawner.spawnMob(this, BLOB, home, persistent = false) }.also { world.raised(it) }
   }
 
   /** @return a bestia of the west node next to the border, in the east node's ghost band. It does not walk. */
@@ -139,6 +141,7 @@ class PlayerAtTheBorder(
     val blob = world.onTick(world.west) {
       spawner.spawnMob(this, BLOB, westOfBorder, persistent = false).also { remove(it, AiAgent::class) }
     }
+    world.raised(blob)
     val standing = world.west.bean<ChunkEntityVisibility>()
     await().atMost(WAIT).until { world.onTick(world.west) { has(blob, Grounded::class) && standing.chunkHolding(blob) != null } }
 

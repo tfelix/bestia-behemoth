@@ -21,6 +21,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 
 /** A player of the west node walks its master over the border and back, on the connection it has. */
+@PlaysOnSplitWorld
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @TestMethodOrder(MethodOrderer.OrderAnnotation::class)
 class PlayerHandoffTest {
@@ -31,14 +32,14 @@ class PlayerHandoffTest {
 
   @BeforeAll
   fun start() {
-    world = SplitWorld()
+    world = SharedNodes.splitWorld()
     player = PlayerAtTheBorder(world)
     master = player.masterEntityId()
   }
 
   @AfterAll
   fun stop() {
-    world.close()
+    world.giveBack()
   }
 
   @Test

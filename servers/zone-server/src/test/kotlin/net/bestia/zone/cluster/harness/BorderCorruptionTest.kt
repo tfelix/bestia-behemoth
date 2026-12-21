@@ -13,6 +13,7 @@ import java.time.Duration
 import kotlin.test.Test
 
 /** One node keeps the corruption, the other holds a copy and hands in what was healed on its ground. */
+@PlaysOnSplitWorld
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class BorderCorruptionTest {
 
@@ -22,7 +23,7 @@ class BorderCorruptionTest {
 
   @BeforeAll
   fun start() {
-    world = SplitWorld()
+    world = SharedNodes.splitWorld()
     val player = PlayerAtTheBorder(world)
     await().atMost(WAIT).until { world.east.bean<PlayersOfOtherNodes>().nodeOf(player.accountId) == SplitWorld.WEST_NODE_ID }
 
@@ -36,7 +37,7 @@ class BorderCorruptionTest {
 
   @AfterAll
   fun stop() {
-    world.close()
+    world.giveBack()
   }
 
   @Test

@@ -33,6 +33,7 @@ import kotlin.test.assertEquals
  * A player drives a bestia on the east node, and its master stands on the west node. What the east node does
  * to its copy of the master has to reach the master.
  */
+@PlaysOnSplitWorld
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @TestMethodOrder(MethodOrderer.OrderAnnotation::class)
 class BorderWritesToTheMasterTest {
@@ -44,7 +45,7 @@ class BorderWritesToTheMasterTest {
 
   @BeforeAll
   fun start() {
-    world = SplitWorld()
+    world = SharedNodes.splitWorld()
     player = PlayerAtTheBorder(world)
     master = player.masterEntityId()
     coin = world.west.bean<CommodityItems>().coinItemId()!!
@@ -60,7 +61,7 @@ class BorderWritesToTheMasterTest {
 
   @AfterAll
   fun stop() {
-    world.close()
+    world.giveBack()
   }
 
   @Test

@@ -93,7 +93,10 @@ class StructureSupport {
    * on first, so each piece ends with the best chain of contacts to the ground it has.
    */
   private fun settle(changed: Set<Long>) {
-    val component = changed.filter { it in pieces }.flatMapTo(HashSet()) { componentOf(it) }
+    val component = HashSet<Long>()
+    for (pieceId in changed) {
+      if (pieceId in pieces && pieceId !in component) component += componentOf(pieceId)
+    }
     component.forEach { stability[it] = 0.0 }
 
     val queue = PriorityQueue<Pair<Long, Double>>(compareByDescending { it.second })

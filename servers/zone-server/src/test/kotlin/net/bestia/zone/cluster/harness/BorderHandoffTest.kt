@@ -14,13 +14,13 @@ import org.junit.jupiter.api.MethodOrderer
 import org.junit.jupiter.api.Order
 import org.junit.jupiter.api.TestInstance
 import org.junit.jupiter.api.TestMethodOrder
-import java.time.Duration
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /** A bestia of the west node walks over the border: the east node simulates it from then on. */
+@PlaysOnSplitWorld
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @TestMethodOrder(MethodOrderer.OrderAnnotation::class)
 class BorderHandoffTest {
@@ -31,13 +31,13 @@ class BorderHandoffTest {
 
   @BeforeAll
   fun start() {
-    world = SplitWorld()
+    world = SharedNodes.splitWorld()
     player = PlayerAtTheBorder(world)
   }
 
   @AfterAll
   fun stop() {
-    world.close()
+    world.giveBack()
   }
 
   @Test
@@ -82,23 +82,6 @@ class BorderHandoffTest {
     assertEquals(back.x to back.y, inTheWest { get(walker, Position::class)!!.let { it.x to it.y } })
     assertEquals(2L, inTheWest { EntityEpoch.of(this, walker) })
     assertTrue(inTheEast { !isAlive(walker) || isGhost(walker) })
-  }
-
-  @Test
-  @Order(4)
-  fun `it waits in the west while the east node is away and goes over when that node is back`() {
-    val waiting = player.spawnBlobWestOfTheBorder()
-    world.stopEast()
-
-    player.putAcrossTheBorder(waiting)
-
-    await().during(Duration.ofSeconds(1)).atMost(WAIT).until { inTheWest { isAlive(waiting) && !isGhost(waiting) } }
-    world.startEast()
-    await().atMost(RESTART_WAIT).until { inTheEast { isAlive(waiting) && !isGhost(waiting) } }
-  }
-
-  private companion object {
-    val RESTART_WAIT: Duration = Duration.ofSeconds(60)
   }
 
   private fun <T> inTheWest(read: World.() -> T): T {

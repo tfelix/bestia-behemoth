@@ -2,6 +2,9 @@ package net.bestia.zone.fixtures
 
 import net.bestia.zone.architecture.ReadsZoneClasses
 import net.bestia.zone.architecture.ZoneClasses
+import net.bestia.zone.cluster.harness.PlaysOnSplitWorld
+import net.bestia.zone.cluster.harness.PlaysOnTwoNodes
+import net.bestia.zone.cluster.harness.SharedNodes
 import net.bestia.zone.world.GeneratedWorlds
 import net.bestia.zone.world.ReadsLargeWorlds
 
@@ -21,7 +24,9 @@ enum class HeavyFixture(
 ) {
   /** First, so the worlds are freed before the Spring context boots. */
   LARGE_WORLDS(ReadsLargeWorlds::class.java, GeneratedWorlds::class.java, setOf("of"), GeneratedWorlds::releaseLarge),
-  ZONE_CLASSES(ReadsZoneClasses::class.java, ZoneClasses::class.java, setOf("getMain", "getTests"), ZoneClasses::release);
+  ZONE_CLASSES(ReadsZoneClasses::class.java, ZoneClasses::class.java, setOf("getMain", "getTests"), ZoneClasses::release),
+  SPLIT_WORLD(PlaysOnSplitWorld::class.java, SharedNodes::class.java, setOf("splitWorld"), SharedNodes::releaseSplitWorld),
+  TWO_NODES(PlaysOnTwoNodes::class.java, SharedNodes::class.java, setOf("twoNodes"), SharedNodes::releaseTwoNodes);
 
   fun release() {
     letGo()

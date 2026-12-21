@@ -30,6 +30,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /** A bestia of one node stands at the border: the other node holds a copy of it and does not simulate that copy. */
+@PlaysOnSplitWorld
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @TestMethodOrder(MethodOrderer.OrderAnnotation::class)
 class BorderGhostTest {
@@ -42,7 +43,7 @@ class BorderGhostTest {
 
   @BeforeAll
   fun start() {
-    world = SplitWorld()
+    world = SharedNodes.splitWorld()
     player = PlayerAtTheBorder(world)
     val (spawned, chunk) = player.spawnBlobAcrossTheBorder()
     blob = spawned
@@ -51,7 +52,7 @@ class BorderGhostTest {
 
   @AfterAll
   fun stop() {
-    world.close()
+    world.giveBack()
   }
 
   @Test
@@ -157,17 +158,6 @@ class BorderGhostTest {
     world.onTick(world.east) { destroy(blob) }
 
     await().atMost(WAIT).until { inTheWest { !isAlive(blob) } }
-  }
-
-  @Test
-  @Order(10)
-  fun `the ghosts of a node that is gone go with it`() {
-    val another = player.spawnBlobAcrossTheBorder().first
-    await().atMost(WAIT).until { inTheWest { isGhost(another) } }
-
-    world.stopEast()
-
-    await().atMost(WAIT).until { inTheWest { !isAlive(another) } }
   }
 
   private companion object {

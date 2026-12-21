@@ -18,6 +18,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /** The api-server asks the west node about an account whose master the east node simulates. */
+@PlaysOnSplitWorld
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class BorderRequestTest {
 
@@ -26,7 +27,7 @@ class BorderRequestTest {
 
   @BeforeAll
   fun start() {
-    world = SplitWorld()
+    world = SharedNodes.splitWorld()
     player = PlayerAtTheBorder(world)
     player.putAcrossTheBorder(player.masterEntityId())
     await().atMost(WAIT).until { world.west.bean<PlayersOfOtherNodes>().nodeOf(player.accountId) == SplitWorld.EAST_NODE_ID }
@@ -34,7 +35,7 @@ class BorderRequestTest {
 
   @AfterAll
   fun stop() {
-    world.close()
+    world.giveBack()
   }
 
   @Test
