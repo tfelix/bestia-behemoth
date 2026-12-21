@@ -6,10 +6,10 @@ uid="uid://pyx4hhsu1662"
 
 [deps]
 
-files=["res://Localization/items.en.translation"]
+files=["res://Localization/items.en.translation", "res://Localization/items.de.translation"]
 
 source_file="res://Localization/items.csv"
-dest_files=["res://Localization/items.en.translation"]
+dest_files=["res://Localization/items.en.translation", "res://Localization/items.de.translation"]
 
 [params]
 

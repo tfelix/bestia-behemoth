@@ -692,7 +692,8 @@ func _requirements_text(id: int, levels: Dictionary) -> String:
 		var required_id := attack.prerequisite_ids[i]
 		var required_level := attack.prerequisite_levels[i]
 		var color := UiStyle.ONLINE if levels.get(required_id, 0) >= required_level else UiStyle.DANGER
-		parts.append("[color=#%s]%s Lv. %d[/color]" % [color.to_html(false), _skill_name(required_id), required_level])
+		var requirement := tr("SKILLS_REQUIREMENT") % [_skill_name(required_id), required_level]
+		parts.append("[color=#%s]%s[/color]" % [color.to_html(false), requirement])
 	if not parts.is_empty():
 		lines.append(tr("SKILLS_REQUIRES") % ", ".join(parts))
 

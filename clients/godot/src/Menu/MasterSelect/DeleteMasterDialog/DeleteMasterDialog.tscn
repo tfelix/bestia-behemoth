@@ -3,11 +3,12 @@
 [ext_resource type="Script" uid="uid://77sshe86qsk8" path="res://Menu/MasterSelect/DeleteMasterDialog/delete_master_dialog.gd" id="1"]
 
 [node name="DeleteMasterDialog" type="ConfirmationDialog"]
-title = "Delete Character"
+title = "MASTER_SELECT_DELETE_TITLE"
 size = Vector2i(480, 210)
 visible = false
 exclusive = true
-ok_button_text = "Delete"
+ok_button_text = "MASTER_SELECT_DELETE"
+cancel_button_text = "MASTER_SELECT_DELETE_CANCEL"
 script = ExtResource("1")
 
 [node name="Content" type="VBoxContainer" parent="."]

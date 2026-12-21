@@ -42,7 +42,7 @@ func open_for(target: Node3D, screen_position: Vector2) -> bool:
 	elif target is MasterVisual:
 		_target_entity_id = target.get_bestia_entity_id()
 		_target_name = target.get_master_name()
-		add_item("Trade with %s" % _target_name, _ACTION_TRADE)
+		add_item(tr("CONTEXT_TRADE_WITH") % _target_name, _ACTION_TRADE)
 		add_item(tr("CONTEXT_CARD_CHALLENGE").format({"name": _target_name}), _ACTION_CARD_CHALLENGE)
 
 	# Offered on any creature visual, not just a townsperson: the server answers nothing for a target
@@ -89,17 +89,17 @@ func _can_attack_speaker(entity_id: int) -> bool:
 func _talk_label(entity_id: int) -> String:
 	var manager := EntityManager.get_instance()
 	if manager == null:
-		return "Talk to"
+		return tr("CONTEXT_TALK")
 
 	var entity := manager.get_entity(entity_id)
 	if entity == null:
-		return "Talk to"
+		return tr("CONTEXT_TALK")
 
 	var display_name := entity.get_display_name()
 	if display_name.is_empty():
-		return "Talk to"
+		return tr("CONTEXT_TALK")
 
-	return "Talk to %s" % display_name
+	return tr("CONTEXT_TALK_TO") % display_name
 
 
 func _on_id_pressed(id: int) -> void:

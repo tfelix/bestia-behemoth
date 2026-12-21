@@ -38,7 +38,7 @@ horizontal_alignment = 1
 [node name="EmptySlotLabel2" type="Label" parent="VBoxContainer" unique_id=338685068]
 layout_mode = 2
 mouse_filter = 2
-text = "< Empty >"
+text = "MASTER_SELECT_EMPTY_SLOT"
 horizontal_alignment = 1
 
 [node name="Highlight" type="Panel" parent="."]

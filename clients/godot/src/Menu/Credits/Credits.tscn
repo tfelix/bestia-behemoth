@@ -35,13 +35,13 @@ theme_override_constants/separation = 18
 [node name="Title" type="Label" parent="Window/Column"]
 layout_mode = 2
 theme_type_variation = &"MenuTitle"
-text = "Credits"
+text = "CREDITS_TITLE"
 horizontal_alignment = 1
 
 [node name="Subtitle" type="Label" parent="Window/Column"]
 layout_mode = 2
 theme_type_variation = &"MenuMutedLabel"
-text = "Bestia Behemoth is built with the help of these creators and their work."
+text = "CREDITS_SUBTITLE"
 horizontal_alignment = 1
 
 [node name="HSeparator" type="HSeparator" parent="Window/Column"]
@@ -65,7 +65,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(240, 40)
 layout_mode = 2
 size_flags_horizontal = 4
-text = "Back"
+text = "CREDITS_BACK"
 
 [connection signal="pressed" from="Window/Column/BackButton" to="." method="_on_back_button_pressed"]
 [connection signal="resized" from="Window/Column/Scroll" to="." method="_fit_columns"]

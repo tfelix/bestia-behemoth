@@ -71,6 +71,6 @@ unique_name_in_owner = true
 
 [node name="DragHint" type="Label" parent="."]
 layout_mode = 2
-text = "Drag to turn"
+text = "CREATE_MASTER_DRAG_TO_TURN"
 label_settings = ExtResource("3_muted")
 horizontal_alignment = 1

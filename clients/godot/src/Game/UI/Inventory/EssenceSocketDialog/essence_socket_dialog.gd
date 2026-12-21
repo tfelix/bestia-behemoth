@@ -62,7 +62,7 @@ func _describe(copy: InventoryItemResource) -> String:
 	var copy_name := copy.title if not copy.title.is_empty() else tr(copy.item.name_key)
 	if copy.upgrade_level > 0:
 		copy_name += " +%d" % copy.upgrade_level
-	var text := "%s   Lv %d   %s" % [copy_name, copy.item_level, ItemDetail.sockets_line(copy.slots, copy.essences.size())]
+	var text := "%s   %s   %s" % [copy_name, tr("ESSENCE_SOCKET_ITEM_LEVEL") % copy.item_level, ItemDetail.sockets_line(copy.slots, copy.essences.size())]
 	if copy.equipped:
 		text += "   · " + tr("ESSENCE_SOCKET_WORN")
 	return text

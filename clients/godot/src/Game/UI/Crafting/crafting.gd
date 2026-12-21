@@ -20,33 +20,32 @@ signal recipes_offered()
 const DiscoveryPanelScript = preload("res://Game/UI/Crafting/Discovery/discovery_panel.gd")
 
 ## What the title says when the work needs no station.
-const _NO_STATION_TITLE := "Handiwork"
+const _NO_STATION_TITLE := "CRAFTING_HANDIWORK"
 
 ## M_BASIC_SKILL: every master has it, so its recipes are the basics rather than a skill of their own.
 const _BASIC_SKILL_ID := 1
-const _BASIC_SKILL_TITLE := "Basics"
+const _BASIC_SKILL_TITLE := "CRAFTING_BASICS"
 
-## What the item-changing effects are called, keyed by [member CraftableRecipe.EffectName].
-## Hardcoded English for now, like the rest of this window - none of it has a localization row yet.
+## The translation keys of what the item-changing effects are called, keyed by [member CraftableRecipe.EffectName].
 const _EFFECT_TITLES := {
-	"add_slot": "Cut a rune slot",
-	"upgrade": "Upgrade equipment",
-	"repair": "Repair equipment",
-	"recycle": "Recycle equipment",
+	"add_slot": "CRAFTING_EFFECT_ADD_SLOT",
+	"upgrade": "CRAFTING_EFFECT_UPGRADE",
+	"repair": "CRAFTING_EFFECT_REPAIR",
+	"recycle": "CRAFTING_EFFECT_RECYCLE",
 }
 
 ## Every message the crafting flow can answer with, by [code]OperationError.CodeName[/code] /
 ## [code]OperationSuccess.CodeName[/code]. Matching on the name rather than the ordinal is what keeps a new
 ## denial reason from being re-declared here as a bare number.
 const _RESULT_MESSAGES := {
-	"craft_succeeded": "Done.",
-	"craft_failed": "The attempt failed. The materials are gone.",
-	"craft_item_destroyed": "It went wrong and the item was destroyed.",
-	"craft_missing_materials": "Not enough materials.",
-	"craft_already_in_progress": "Already working on something.",
-	"craft_not_possible": "You cannot do that here.",
-	"craft_item_too_advanced": "That is beyond you for now. Raise the skill to reach a higher tier of item.",
-	"craft_bestia_not_at_table": "Stand next to the Carving Table.",
+	"craft_succeeded": "CRAFTING_RESULT_SUCCEEDED",
+	"craft_failed": "CRAFTING_RESULT_FAILED",
+	"craft_item_destroyed": "CRAFTING_RESULT_ITEM_DESTROYED",
+	"craft_missing_materials": "CRAFTING_RESULT_MISSING_MATERIALS",
+	"craft_already_in_progress": "CRAFTING_RESULT_ALREADY_IN_PROGRESS",
+	"craft_not_possible": "CRAFTING_RESULT_NOT_POSSIBLE",
+	"craft_item_too_advanced": "CRAFTING_RESULT_ITEM_TOO_ADVANCED",
+	"craft_bestia_not_at_table": "CRAFTING_RESULT_BESTIA_NOT_AT_TABLE",
 }
 
 ## The Carving Table's two tabs: the Artificer's etching and every master's own Bestias.
@@ -65,11 +64,11 @@ const _RAIL_ICON_SIZE := 24
 
 ## Why a station's queue stands still, keyed by [member StationStateSMSG.PauseName].
 const _PAUSE_TEXTS := {
-	"worker_away": "Paused: the worker is too far away.",
-	"worker_offline": "Paused: the worker is not here.",
-	"bag_full": "Paused: the worker's bag is full.",
-	"station_out": "Paused: the fire is out.",
-	"cannot_craft": "Paused: the worker cannot make this.",
+	"worker_away": "STATION_PAUSE_WORKER_AWAY",
+	"worker_offline": "STATION_PAUSE_WORKER_OFFLINE",
+	"bag_full": "STATION_PAUSE_BAG_FULL",
+	"station_out": "STATION_PAUSE_STATION_OUT",
+	"cannot_craft": "STATION_PAUSE_CANNOT_CRAFT",
 	"no_free_crafter": "STATION_PAUSE_NO_FREE_CRAFTER",
 }
 
@@ -199,7 +198,7 @@ func _on_craftable_recipes(msg: CraftableRecipesSMSG) -> void:
 		_amount = 1
 
 	if _skill_order.is_empty():
-		_status.text = "Nothing you can make here yet."
+		_status.text = "CRAFTING_NOTHING_HERE"
 
 	_rebuild()
 	recipes_offered.emit()
@@ -239,7 +238,7 @@ func _show_fuel(msg: CraftableRecipesSMSG) -> void:
 		return
 
 	var minutes := ceili(msg.FuelSeconds / 60.0)
-	_fuel_label.text = "Burns %d min more" % minutes if msg.FuelSeconds > 0 else "The fire is out"
+	_fuel_label.text = tr("CRAFTING_FUEL_LEFT") % minutes if msg.FuelSeconds > 0 else tr("CRAFTING_FIRE_OUT")
 
 
 func _on_add_wood_pressed() -> void:
@@ -284,10 +283,10 @@ func _on_skill_pressed(skill_id: int) -> void:
 
 func _title_of_skill(skill_id: int) -> String:
 	if skill_id == _BASIC_SKILL_ID:
-		return _BASIC_SKILL_TITLE
+		return tr(_BASIC_SKILL_TITLE)
 
 	var attack := AttackDB.get_instance().get_attack(skill_id)
-	return attack.display_name() if attack else "Skill %d" % skill_id
+	return attack.display_name() if attack else tr("CRAFTING_SKILL_FALLBACK") % skill_id
 
 
 func _icon_of(skill_id: int) -> Texture2D:
@@ -299,7 +298,7 @@ func _icon_of(skill_id: int) -> Texture2D:
 
 func _build_recipe_list() -> void:
 	_clear(_recipe_rows)
-	_skill_title.text = _title_of_skill(_selected_skill) if _selected_skill != 0 else "Pick a skill"
+	_skill_title.text = _title_of_skill(_selected_skill) if _selected_skill != 0 else tr("CRAFTING_PICK_SKILL")
 	var recipes: Array = _recipes_by_skill.get(_selected_skill, [])
 	var only_etches := not recipes.is_empty() and recipes.all(_etches)
 	_discover_button.visible = _selected_skill != 0 and _selected_skill != _BASIC_SKILL_ID and not only_etches
@@ -363,10 +362,10 @@ func _build_detail() -> void:
 		line.add_child(UiStyle.label("%d / %d" % [input.Held, need], 13, UiStyle.TEXT if input.Held >= need else _SHORT_COLOR))
 		_inputs.add_child(line)
 
-	_odds.text = "%.1f s · %d %% each" % [recipe.CraftMillis / 1000.0, roundi(recipe.SuccessPermille / 10.0)]
+	_odds.text = tr("CRAFTING_ODDS") % [recipe.CraftMillis / 1000.0, roundi(recipe.SuccessPermille / 10.0)]
 	# The server sends neither for a recycling: both depend on the item picked.
 	if recipe.EffectName == "recycle":
-		_odds.text = "Time and chance depend on the item. It is lost if it fails."
+		_odds.text = "CRAFTING_ODDS_TARGET"
 
 	# One picker for every recipe that works on an item: they all want the same list of held items. An etching
 	# works on a Bestia instead, and says its own odds per Bestia.
@@ -391,7 +390,7 @@ func _show_actions() -> void:
 	var most := maxi(1, _craftable_count(recipe))
 
 	if not recipe.NeedsTarget:
-		var less := UiStyle.glyph_button("−", "Fewer")
+		var less := UiStyle.glyph_button("−", "CRAFTING_FEWER")
 		less.disabled = _amount <= 1
 		less.pressed.connect(func() -> void: _set_amount(_amount - _step()))
 		_actions.add_child(less)
@@ -401,13 +400,13 @@ func _show_actions() -> void:
 		count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_actions.add_child(count)
 
-		var more := UiStyle.glyph_button("+", "More")
+		var more := UiStyle.glyph_button("+", "CRAFTING_MORE")
 		more.disabled = _amount >= most
 		more.pressed.connect(func() -> void: _set_amount(_amount + _step()))
 		_actions.add_child(more)
 
 		var max_button := Button.new()
-		max_button.text = "Max %d" % most
+		max_button.text = tr("CRAFTING_MAX") % most
 		max_button.focus_mode = Control.FOCUS_NONE
 		max_button.pressed.connect(func() -> void: _set_amount(most))
 		_actions.add_child(max_button)
@@ -431,9 +430,10 @@ func _queues(recipe: CraftableRecipe) -> bool:
 
 func _make_label(recipe: CraftableRecipe) -> String:
 	if _etches(recipe):
-		return "Etch"
-	var verb := "Queue" if _queues(recipe) else "Make"
-	return "%s %d" % [verb, _amount] if _amount > 1 else verb
+		return tr("CRAFTING_ETCH")
+	if _amount > 1:
+		return tr("CRAFTING_QUEUE_N" if _queues(recipe) else "CRAFTING_MAKE_N") % _amount
+	return tr("CRAFTING_QUEUE" if _queues(recipe) else "CRAFTING_MAKE")
 
 
 func _at_station() -> bool:
@@ -492,18 +492,18 @@ func _on_make_pressed() -> void:
 
 	if _etches(_selected_recipe):
 		_click_table(_ETCH_BESTIA, _etching_picker.picked_id, int(_selected_recipe.RecipeId))
-		_status.text = "The etching runs at the table now."
+		_status.text = "CRAFTING_ETCHING_STARTED"
 		return
 
 	if _binds(_selected_recipe):
 		_click_altar(int(_selected_recipe.RecipeId), _selected_target())
-		_status.text = "The binding runs at the Altar now. The item comes back by post."
+		_status.text = "CRAFTING_BINDING_STARTED"
 		return
 
 	CraftingRequests.craft_item(int(_selected_recipe.RecipeId), _selected_target(), _amount)
 
 	_awaiting_result = true
-	_status.text = "Working..."
+	_status.text = "CRAFTING_WORKING"
 	_show_actions()
 
 
@@ -551,7 +551,7 @@ func _on_station_state(msg: StationStateSMSG) -> void:
 	_held_label.text = _held_text(msg.Held)
 
 	if msg.Entries.is_empty():
-		_queue_rows.add_child(UiStyle.label("Nothing queued.", 12, UiStyle.MUTED))
+		_queue_rows.add_child(UiStyle.label("CRAFTING_QUEUE_EMPTY", 12, UiStyle.MUTED))
 
 	# The ingredients just moved between the bag and the station, so the counts in the list are wrong now.
 	if _awaiting_queue:
@@ -566,7 +566,7 @@ func _queue_row(entry: StationQueueEntry, index: int) -> HBoxContainer:
 	var name_label := UiStyle.label(_title_of(recipe) if recipe else "?", 13)
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(name_label)
-	row.add_child(UiStyle.label("%d of %d" % [entry.Done, entry.Amount], 12, UiStyle.MUTED))
+	row.add_child(UiStyle.label(tr("CRAFTING_QUEUE_PROGRESS") % [entry.Done, entry.Amount], 12, UiStyle.MUTED))
 
 	if index == 0:
 		_progress_bar = UiStyle.bar(UiStyle.ACCENT, 6)
@@ -578,7 +578,7 @@ func _queue_row(entry: StationQueueEntry, index: int) -> HBoxContainer:
 		_update_progress_bar()
 		row.add_child(_progress_bar)
 
-	var cancel := UiStyle.glyph_button("×", "Take off the queue")
+	var cancel := UiStyle.glyph_button("×", "CRAFTING_QUEUE_REMOVE")
 	cancel.pressed.connect(_on_cancel_pressed.bind(index))
 	row.add_child(cancel)
 	return row
@@ -605,7 +605,7 @@ func _on_cancel_pressed(index: int) -> void:
 ## the picker is how a player leaves a station running.
 func _fill_worker_picker(worker_entity_id: int) -> void:
 	_worker_picker.clear()
-	var master_name := ConnectionManager.session.selected_master_info.Name if ConnectionManager.session.selected_master_info else "You"
+	var master_name := ConnectionManager.session.selected_master_info.Name if ConnectionManager.session.selected_master_info else tr("CRAFTING_WORKER_YOU")
 	_worker_picker.add_item(master_name)
 	_worker_picker.set_item_metadata(0, 0)
 	_worker_picker.add_item(tr("STATION_WORKER_ANY_FREE_CRAFTER"))
@@ -643,7 +643,7 @@ func _held_text(held: Dictionary) -> String:
 	var piles: Array[String] = []
 	for item_id in held:
 		piles.append("%d %s" % [held[item_id], _item_name(int(item_id))])
-	return "Held by the station: " + ", ".join(piles)
+	return tr("CRAFTING_HELD_BY_STATION") % ", ".join(piles)
 
 
 func _recipe_by_id(recipe_id: int) -> CraftableRecipe:
@@ -673,8 +673,8 @@ func _show_recipes() -> void:
 ## Tabs above the recipes, shown only at a Carving Table, and the page of the second tab.
 func _build_table_tabs() -> void:
 	_table_tabs = TabBar.new()
-	_table_tabs.add_tab("Etch")
-	_table_tabs.add_tab("Lock in a Bestia")
+	_table_tabs.add_tab("CRAFTING_ETCH")
+	_table_tabs.add_tab("CRAFTING_TAB_LOCK_IN")
 	_table_tabs.visible = false
 	_table_tabs.tab_changed.connect(_on_table_tab_changed)
 	_make_page.get_parent().add_child(_table_tabs)
@@ -736,7 +736,7 @@ func _title_of(recipe: CraftableRecipe) -> String:
 	if _binds(recipe) and recipe.Binds != null:
 		return ItemEnchantmentText.line(recipe.Binds)
 	if recipe.NeedsTarget:
-		return _EFFECT_TITLES.get(recipe.EffectName, recipe.EffectName)
+		return tr(_EFFECT_TITLES.get(recipe.EffectName, recipe.EffectName))
 
 	var output_name := _item_name(int(recipe.OutputItemId))
 	return output_name if recipe.OutputAmount <= 1 else "%s ×%d" % [output_name, recipe.OutputAmount]

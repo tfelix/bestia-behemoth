@@ -58,7 +58,7 @@ theme_override_constants/separation = 20
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 4
-titles = PackedStringArray("Look", "Attributes", "Home", "Name")
+titles = PackedStringArray("CREATE_MASTER_STEP_LOOK", "CREATE_MASTER_STEP_ATTRIBUTES", "CREATE_MASTER_STEP_HOME", "CREATE_MASTER_STEP_NAME")
 
 [node name="Body" type="HBoxContainer" parent="Margin/Layout"]
 layout_mode = 2
@@ -99,11 +99,11 @@ theme_override_constants/separation = 2
 [node name="Title" type="Label" parent="Margin/Layout/Body/StepPanel/Content/Pages/LookPage/LookPageHeading"]
 layout_mode = 2
 theme_type_variation = &"PageTitle"
-text = "Choose your look"
+text = "CREATE_MASTER_LOOK_TITLE"
 
 [node name="Hint" type="Label" parent="Margin/Layout/Body/StepPanel/Content/Pages/LookPage/LookPageHeading"]
 layout_mode = 2
-text = "You can't change your look after you create your master."
+text = "CREATE_MASTER_LOOK_HINT"
 label_settings = ExtResource("5_muted")
 autowrap_mode = 3
 
@@ -113,7 +113,7 @@ layout_mode = 2
 [node name="Label" type="Label" parent="Margin/Layout/Body/StepPanel/Content/Pages/LookPage/GenderRow"]
 custom_minimum_size = Vector2(90, 0)
 layout_mode = 2
-text = "Gender"
+text = "CREATE_MASTER_GENDER"
 
 [node name="GenderButtonLeft" type="Button" parent="Margin/Layout/Body/StepPanel/Content/Pages/LookPage/GenderRow"]
 unique_name_in_owner = true
@@ -127,11 +127,11 @@ layout_mode = 2
 size_flags_horizontal = 3
 selected = 0
 item_count = 3
-popup/item_0/text = "Male"
+popup/item_0/text = "CREATE_MASTER_GENDER_MALE"
 popup/item_0/id = 0
-popup/item_1/text = "Female"
+popup/item_1/text = "CREATE_MASTER_GENDER_FEMALE"
 popup/item_1/id = 1
-popup/item_2/text = "Diverse"
+popup/item_2/text = "CREATE_MASTER_GENDER_DIVERSE"
 popup/item_2/id = 2
 
 [node name="GenderButtonRight" type="Button" parent="Margin/Layout/Body/StepPanel/Content/Pages/LookPage/GenderRow"]
@@ -146,7 +146,7 @@ layout_mode = 2
 [node name="Label" type="Label" parent="Margin/Layout/Body/StepPanel/Content/Pages/LookPage/BodyRow"]
 custom_minimum_size = Vector2(90, 0)
 layout_mode = 2
-text = "Body"
+text = "CREATE_MASTER_BODY"
 
 [node name="BodyButtonLeft" type="Button" parent="Margin/Layout/Body/StepPanel/Content/Pages/LookPage/BodyRow"]
 unique_name_in_owner = true
@@ -175,7 +175,7 @@ layout_mode = 2
 [node name="Label" type="Label" parent="Margin/Layout/Body/StepPanel/Content/Pages/LookPage/FaceRow"]
 custom_minimum_size = Vector2(90, 0)
 layout_mode = 2
-text = "Face"
+text = "CREATE_MASTER_FACE"
 
 [node name="FaceButtonLeft" type="Button" parent="Margin/Layout/Body/StepPanel/Content/Pages/LookPage/FaceRow"]
 unique_name_in_owner = true
@@ -189,25 +189,25 @@ layout_mode = 2
 size_flags_horizontal = 3
 selected = 0
 item_count = 10
-popup/item_0/text = "Face 1"
+popup/item_0/text = "CREATE_MASTER_FACE_1"
 popup/item_0/id = 0
-popup/item_1/text = "Face 2"
+popup/item_1/text = "CREATE_MASTER_FACE_2"
 popup/item_1/id = 1
-popup/item_2/text = "Face 3"
+popup/item_2/text = "CREATE_MASTER_FACE_3"
 popup/item_2/id = 2
-popup/item_3/text = "Face 4"
+popup/item_3/text = "CREATE_MASTER_FACE_4"
 popup/item_3/id = 3
-popup/item_4/text = "Face 5"
+popup/item_4/text = "CREATE_MASTER_FACE_5"
 popup/item_4/id = 4
-popup/item_5/text = "Face 6"
+popup/item_5/text = "CREATE_MASTER_FACE_6"
 popup/item_5/id = 5
-popup/item_6/text = "Face 7"
+popup/item_6/text = "CREATE_MASTER_FACE_7"
 popup/item_6/id = 6
-popup/item_7/text = "Face 8"
+popup/item_7/text = "CREATE_MASTER_FACE_8"
 popup/item_7/id = 7
-popup/item_8/text = "Face 9"
+popup/item_8/text = "CREATE_MASTER_FACE_9"
 popup/item_8/id = 8
-popup/item_9/text = "Face 10"
+popup/item_9/text = "CREATE_MASTER_FACE_10"
 popup/item_9/id = 9
 
 [node name="FaceButtonRight" type="Button" parent="Margin/Layout/Body/StepPanel/Content/Pages/LookPage/FaceRow"]
@@ -222,7 +222,7 @@ layout_mode = 2
 [node name="Label" type="Label" parent="Margin/Layout/Body/StepPanel/Content/Pages/LookPage/HairRow"]
 custom_minimum_size = Vector2(90, 0)
 layout_mode = 2
-text = "Hair"
+text = "CREATE_MASTER_HAIR"
 
 [node name="HairButtonLeft" type="Button" parent="Margin/Layout/Body/StepPanel/Content/Pages/LookPage/HairRow"]
 unique_name_in_owner = true
@@ -236,15 +236,15 @@ layout_mode = 2
 size_flags_horizontal = 3
 selected = 0
 item_count = 5
-popup/item_0/text = "Short"
+popup/item_0/text = "CREATE_MASTER_HAIR_SHORT"
 popup/item_0/id = 0
-popup/item_1/text = "Swept"
+popup/item_1/text = "CREATE_MASTER_HAIR_SWEPT"
 popup/item_1/id = 1
-popup/item_2/text = "Long"
+popup/item_2/text = "CREATE_MASTER_HAIR_LONG"
 popup/item_2/id = 2
-popup/item_3/text = "Long with earring"
+popup/item_3/text = "CREATE_MASTER_HAIR_LONG_EARRING"
 popup/item_3/id = 3
-popup/item_4/text = "Bald"
+popup/item_4/text = "CREATE_MASTER_HAIR_BALD"
 popup/item_4/id = 4
 
 [node name="HairButtonRight" type="Button" parent="Margin/Layout/Body/StepPanel/Content/Pages/LookPage/HairRow"]
@@ -259,7 +259,7 @@ theme_override_constants/separation = 6
 
 [node name="Label" type="Label" parent="Margin/Layout/Body/StepPanel/Content/Pages/LookPage/HairColor"]
 layout_mode = 2
-text = "Hair colour"
+text = "CREATE_MASTER_HAIR_COLOUR"
 
 [node name="HairColorGrid" type="GridContainer" parent="Margin/Layout/Body/StepPanel/Content/Pages/LookPage/HairColor"]
 unique_name_in_owner = true
@@ -324,7 +324,7 @@ theme_override_constants/separation = 6
 
 [node name="Label" type="Label" parent="Margin/Layout/Body/StepPanel/Content/Pages/LookPage/SkinColor"]
 layout_mode = 2
-text = "Skin"
+text = "CREATE_MASTER_SKIN"
 
 [node name="SkinColorGrid" type="GridContainer" parent="Margin/Layout/Body/StepPanel/Content/Pages/LookPage/SkinColor"]
 unique_name_in_owner = true
@@ -397,11 +397,11 @@ theme_override_constants/separation = 2
 [node name="Title" type="Label" parent="Margin/Layout/Body/StepPanel/Content/Pages/AttributesPage/AttributesPageHeading"]
 layout_mode = 2
 theme_type_variation = &"PageTitle"
-text = "Shape your strengths"
+text = "CREATE_MASTER_ATTRIBUTES_TITLE"
 
 [node name="Hint" type="Label" parent="Margin/Layout/Body/StepPanel/Content/Pages/AttributesPage/AttributesPageHeading"]
 layout_mode = 2
-text = "Your starting attributes. You can raise every one of them later as you play."
+text = "CREATE_MASTER_ATTRIBUTES_HINT"
 label_settings = ExtResource("5_muted")
 autowrap_mode = 3
 
@@ -437,7 +437,7 @@ attribute = 5
 unique_name_in_owner = true
 custom_minimum_size = Vector2(1, 36)
 layout_mode = 2
-text = "Point at an attribute to see what it does."
+text = "CREATE_MASTER_STAT_HINT"
 label_settings = ExtResource("5_muted")
 autowrap_mode = 3
 
@@ -452,7 +452,7 @@ theme_override_constants/separation = 8
 
 [node name="PresetTitle" type="Label" parent="Margin/Layout/Body/StepPanel/Content/Pages/AttributesPage/PresetSection"]
 layout_mode = 2
-text = "Starting builds"
+text = "CREATE_MASTER_PRESETS_TITLE"
 label_settings = ExtResource("5_muted")
 
 [node name="PresetChips" type="HBoxContainer" parent="Margin/Layout/Body/StepPanel/Content/Pages/AttributesPage/PresetSection"]
@@ -499,18 +499,18 @@ theme_override_constants/separation = 2
 [node name="Title" type="Label" parent="Margin/Layout/Body/StepPanel/Content/Pages/HomePage/HomePageHeading"]
 layout_mode = 2
 theme_type_variation = &"PageTitle"
-text = "Where do you begin?"
+text = "CREATE_MASTER_HOME_TITLE"
 
 [node name="Hint" type="Label" parent="Margin/Layout/Body/StepPanel/Content/Pages/HomePage/HomePageHeading"]
 layout_mode = 2
-text = "Your home settlement is where your journey starts."
+text = "CREATE_MASTER_HOME_HINT"
 label_settings = ExtResource("5_muted")
 autowrap_mode = 3
 
 [node name="HomeLoading" type="Label" parent="Margin/Layout/Body/StepPanel/Content/Pages/HomePage"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Looking for homes..."
+text = "CREATE_MASTER_HOME_LOADING"
 label_settings = ExtResource("5_muted")
 
 [node name="HomeCards" type="VBoxContainer" parent="Margin/Layout/Body/StepPanel/Content/Pages/HomePage"]
@@ -532,11 +532,11 @@ theme_override_constants/separation = 2
 [node name="Title" type="Label" parent="Margin/Layout/Body/StepPanel/Content/Pages/NamePage/NamePageHeading"]
 layout_mode = 2
 theme_type_variation = &"PageTitle"
-text = "Name your master"
+text = "CREATE_MASTER_NAME_TITLE"
 
 [node name="Hint" type="Label" parent="Margin/Layout/Body/StepPanel/Content/Pages/NamePage/NamePageHeading"]
 layout_mode = 2
-text = "Other players see this name. It must be unique."
+text = "CREATE_MASTER_NAME_HINT"
 label_settings = ExtResource("5_muted")
 autowrap_mode = 3
 
@@ -548,7 +548,7 @@ theme_override_constants/separation = 10
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-placeholder_text = "Enter a name"
+placeholder_text = "CREATE_MASTER_NAME_PLACEHOLDER"
 max_length = 24
 
 [node name="NameCounter" type="Label" parent="Margin/Layout/Body/StepPanel/Content/Pages/NamePage/NameRow"]
@@ -561,7 +561,7 @@ horizontal_alignment = 2
 
 [node name="NameRules" type="Label" parent="Margin/Layout/Body/StepPanel/Content/Pages/NamePage"]
 layout_mode = 2
-text = "Letters (accents are fine) and numbers, with at most one space between two words. No punctuation."
+text = "CREATE_MASTER_NAME_RULES"
 label_settings = ExtResource("5_muted")
 autowrap_mode = 3
 
@@ -569,7 +569,7 @@ autowrap_mode = 3
 unique_name_in_owner = true
 layout_mode = 2
 button_pressed = true
-text = "New to Bestia? Show tutorial hints"
+text = "CREATE_MASTER_TUTORIAL"
 
 [node name="StatusBox" type="PanelContainer" parent="Margin/Layout/Body/StepPanel/Content"]
 unique_name_in_owner = true
@@ -604,7 +604,7 @@ theme_override_constants/separation = 10
 unique_name_in_owner = true
 custom_minimum_size = Vector2(110, 38)
 layout_mode = 2
-text = "Cancel"
+text = "CREATE_MASTER_CANCEL"
 
 [node name="Spacer" type="Control" parent="Margin/Layout/Body/StepPanel/Content/Footer"]
 layout_mode = 2
@@ -615,7 +615,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(110, 38)
 layout_mode = 2
 theme_type_variation = &"PrimaryButton"
-text = "Next"
+text = "CREATE_MASTER_NEXT"
 
 [node name="CreateButton" type="Button" parent="Margin/Layout/Body/StepPanel/Content/Footer"]
 unique_name_in_owner = true
@@ -623,7 +623,7 @@ visible = false
 custom_minimum_size = Vector2(150, 38)
 layout_mode = 2
 theme_type_variation = &"PrimaryButton"
-text = "Create master"
+text = "CREATE_MASTER_CREATE"
 
 [connection signal="pressed" from="Margin/Layout/Body/StepPanel/Content/Footer/BackButton" to="." method="_on_back_button_pressed"]
 [connection signal="pressed" from="Margin/Layout/Body/StepPanel/Content/Footer/NextButton" to="." method="_on_next_button_pressed"]

@@ -7,9 +7,8 @@ class_name DialogText
 ## path with no args at all, which is what makes local and server dialogs interchangeable to the window.
 ##
 ## This is the first place in the client that treats a translated string as a [i]template[/i].
-## Everywhere else builds a hardcoded English sentence around a translated fragment (see
-## [code]drop_amount_dialog.gd[/code]'s "Drop how many %s?"), which cannot be translated as a whole.
-## New user-facing text should follow the pattern here instead.
+## A sentence built from a translated fragment and hardcoded words cannot be translated as a whole, so new
+## user-facing text should follow the pattern here.
 ##
 ## Note these are [i]static[/i] helpers, so they go through [TranslationServer] rather than
 ## [method Object.tr] - [code]tr()[/code] is an instance method and is not callable without one.

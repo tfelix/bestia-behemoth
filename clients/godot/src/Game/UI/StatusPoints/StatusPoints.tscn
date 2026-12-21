@@ -29,7 +29,7 @@ layout_mode = 2
 [node name="AttributesHeader" type="Label" parent="VBoxContainer/RowsMargin/Columns/AttributeColumn"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "ATTRIBUTES"
+text = "STATUS_POINTS_ATTRIBUTES"
 
 [node name="Rows" type="VBoxContainer" parent="VBoxContainer/RowsMargin/Columns/AttributeColumn"]
 custom_minimum_size = Vector2(176, 0)
@@ -67,7 +67,7 @@ size_flags_horizontal = 3
 [node name="CombatHeader" type="Label" parent="VBoxContainer/RowsMargin/Columns/CombatColumn"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "COMBAT"
+text = "STATUS_POINTS_COMBAT"
 
 [node name="StatsGrid" type="GridContainer" parent="VBoxContainer/RowsMargin/Columns/CombatColumn"]
 unique_name_in_owner = true
@@ -95,7 +95,7 @@ theme_override_constants/separation = 8
 [node name="StatusPointsLabel" type="Label" parent="VBoxContainer/FooterMargin/FooterRow"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Status Points"
+text = "STATUS_POINTS_TITLE"
 
 [node name="StatusPointsValue" type="Label" parent="VBoxContainer/FooterMargin/FooterRow"]
 unique_name_in_owner = true
@@ -111,17 +111,17 @@ text = ""
 [node name="ConfirmButton" type="Button" parent="VBoxContainer/FooterMargin/FooterRow"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Confirm"
+text = "STATUS_POINTS_CONFIRM"
 
 [node name="CancelButton" type="Button" parent="VBoxContainer/FooterMargin/FooterRow"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Cancel"
+text = "STATUS_POINTS_CANCEL"
 
 [node name="CloseButton" type="Button" parent="VBoxContainer/FooterMargin/FooterRow"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Close"
+text = "READABLE_CLOSE"
 
 [connection signal="pressed" from="VBoxContainer/FooterMargin/FooterRow/ConfirmButton" to="." method="_on_confirm_button_pressed"]
 [connection signal="pressed" from="VBoxContainer/FooterMargin/FooterRow/CancelButton" to="." method="_on_cancel_button_pressed"]

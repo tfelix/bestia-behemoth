@@ -66,7 +66,7 @@ func _on_delete_requested(master_info: MasterInfo) -> void:
 
 
 func _on_deletion_confirmed(master_id: int, typed_name: String) -> void:
-	_show_status("Deleting %s ..." % typed_name, false)
+	_show_status(tr("MASTER_SELECT_DELETING") % typed_name, false)
 	MasterRequests.delete_master(master_id, typed_name)
 
 
@@ -90,13 +90,13 @@ func _on_operation_error(message) -> void:
 
 	match message.Code:
 		OP_ERROR_MASTER_NOT_OWNED:
-			_show_status("That character is no longer available.", true)
+			_show_status("MASTER_SELECT_ERROR_NOT_OWNED", true)
 		OP_ERROR_MASTER_NAME_MISMATCH:
-			_show_status("The name did not match. The character was not deleted.", true)
+			_show_status("MASTER_SELECT_ERROR_NAME_MISMATCH", true)
 		OP_ERROR_MASTER_IN_USE:
-			_show_status("That character is still in the world. Please try again in a moment.", true)
+			_show_status("MASTER_SELECT_ERROR_IN_USE", true)
 		_:
-			_show_status("Could not delete the character. Please try again.", true)
+			_show_status("MASTER_SELECT_ERROR_GENERAL", true)
 
 
 func _show_status(text: String, is_error: bool) -> void:

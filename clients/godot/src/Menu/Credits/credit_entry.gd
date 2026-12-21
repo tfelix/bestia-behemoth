@@ -11,7 +11,7 @@ extends PanelContainer
 ## [param fields] holds the entry's TASL lines by key: Title, Author, Source, License.
 func show_fields(fields: Dictionary) -> void:
 	_title.text = fields.get("Title", "")
-	_author.text = "by " + fields.get("Author", "") if fields.has("Author") else ""
+	_author.text = tr("CREDITS_BY") % fields.get("Author", "") if fields.has("Author") else ""
 	_author.visible = fields.has("Author")
 	_license.text = fields.get("License", "")
 	var source: String = fields.get("Source", "")

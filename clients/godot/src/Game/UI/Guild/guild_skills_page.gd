@@ -135,7 +135,7 @@ func _requirements_text(skill: GuildSkillInfo) -> String:
 		var attack := AttackDB.get_instance().get_attack(required_id)
 		var required_name: String = attack.display_name() if attack != null else str(required_id)
 		var color := UiStyle.ONLINE if _tree.level_of(required_id) >= required_level else UiStyle.DANGER
-		parts.append("[color=#%s]%s Lv.%d[/color]" % [color.to_html(false), required_name, required_level])
+		parts.append("[color=#%s]%s %s[/color]" % [color.to_html(false), required_name, tr("GUILD_LEVEL") % required_level])
 	return tr("GUILD_SKILL_REQUIRES") % ", ".join(parts)
 
 

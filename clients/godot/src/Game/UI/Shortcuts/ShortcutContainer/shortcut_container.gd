@@ -271,8 +271,7 @@ func set_shortcut_data(data: ShortcutData, from_shared: bool = false) -> void:
 	_skill_level_cap = data.skill_level
 	_from_shared = from_shared
 	_shared_mark.visible = from_shared
-	tooltip_text = ("Shared slot %s: your master and every bestia use it.\n"
-		+ "Drop something here to replace it on this bar only.") % [SHARED_MARK] if from_shared else ""
+	tooltip_text = tr("SHORTCUTS_SHARED_SLOT_TIP") % [SHARED_MARK] if from_shared else ""
 	_update_display()
 
 

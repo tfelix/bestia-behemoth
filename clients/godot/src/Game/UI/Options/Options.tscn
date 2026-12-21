@@ -55,28 +55,28 @@ stretch_mode = 5
 
 [node name="ContinueButton" type="Button" parent="Menu/CenterContainer/PanelContainer/VBoxContainer" unique_id=1262907589]
 layout_mode = 2
-text = "Continue"
+text = "OPTIONS_CONTINUE"
 
 [node name="RespawnButton" type="Button" parent="Menu/CenterContainer/PanelContainer/VBoxContainer" unique_id=565484407]
 visible = false
 layout_mode = 2
-text = "Respawn"
+text = "DEATH_RESPAWN"
 
 [node name="SettingsButton" type="Button" parent="Menu/CenterContainer/PanelContainer/VBoxContainer" unique_id=110000030]
 layout_mode = 2
-text = "Settings"
+text = "SETTINGS_TITLE"
 
 [node name="MasterSelectButton" type="Button" parent="Menu/CenterContainer/PanelContainer/VBoxContainer" unique_id=324027276]
 layout_mode = 2
-text = "Master Select"
+text = "OPTIONS_MASTER_SELECT"
 
 [node name="DisconnectButton" type="Button" parent="Menu/CenterContainer/PanelContainer/VBoxContainer" unique_id=627058952]
 layout_mode = 2
-text = "Logout"
+text = "OPTIONS_LOGOUT"
 
 [node name="ExitGameButton" type="Button" parent="Menu/CenterContainer/PanelContainer/VBoxContainer" unique_id=317265259]
 layout_mode = 2
-text = "Exit Game"
+text = "OPTIONS_EXIT_GAME"
 
 [node name="SettingsHolder" type="CenterContainer" parent="Menu" unique_id=110000031]
 visible = false
@@ -117,19 +117,19 @@ theme_override_constants/separation = 12
 [node name="CountdownLabel" type="Label" parent="Countdown/CenterContainer/PanelContainer/VBoxContainer" unique_id=110000014]
 layout_mode = 2
 theme_type_variation = &"Heading"
-text = "Logging out..."
+text = "OPTIONS_LOGGING_OUT"
 horizontal_alignment = 1
 
 [node name="CancelLogoutButton" type="Button" parent="Countdown/CenterContainer/PanelContainer/VBoxContainer" unique_id=110000015]
 custom_minimum_size = Vector2(140, 0)
 layout_mode = 2
 size_flags_horizontal = 4
-text = "Cancel"
+text = "OPTIONS_CANCEL"
 
 [node name="ConfirmExitDialog" type="ConfirmationDialog" parent="." unique_id=110000020]
-title = "Exit game"
+title = "OPTIONS_EXIT_TITLE"
 initial_position = 2
 size = Vector2i(280, 100)
-ok_button_text = "Yes"
-cancel_button_text = "No"
-dialog_text = "Really exit the game?"
+ok_button_text = "INVITATION_ACCEPT"
+cancel_button_text = "INVITATION_DECLINE"
+dialog_text = "OPTIONS_EXIT_CONFIRM"

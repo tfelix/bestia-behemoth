@@ -149,7 +149,7 @@ layout_mode = 1
 visible = false
 layout_mode = 1
 content = ExtResource("5_3d66e")
-window_title = "Inventory"
+window_title = "WINDOW_INVENTORY"
 
 [node name="Shortcuts" parent="." unique_id=2132139166 instance=ExtResource("4_i53xh")]
 layout_mode = 1
@@ -193,180 +193,180 @@ offset_right = 586.0
 visible = false
 layout_mode = 1
 content = ExtResource("6_61e43")
-window_title = "Skills"
+window_title = "SKILLS_TITLE"
 
 [node name="EquipmentWin" parent="." unique_id=2084369025 instance=ExtResource("8_wdgtw")]
 visible = false
 layout_mode = 1
 content = ExtResource("11_equip")
-window_title = "Equipment"
+window_title = "WINDOW_EQUIPMENT"
 
 [node name="StatusWin" parent="." unique_id=2084369026 instance=ExtResource("8_wdgtw")]
 visible = false
 layout_mode = 1
 content = ExtResource("12_status")
-window_title = "Status"
+window_title = "WINDOW_STATUS"
 
 [node name="CraftingWin" parent="." unique_id=2084369027 instance=ExtResource("8_wdgtw")]
 visible = false
 layout_mode = 1
 content = ExtResource("15_craft")
-window_title = "Crafting"
+window_title = "WINDOW_CRAFTING"
 
 [node name="TradeWin" parent="." unique_id=446005974 instance=ExtResource("8_wdgtw")]
 visible = false
 layout_mode = 1
 content = ExtResource("19_trade")
-window_title = "Trade"
+window_title = "WINDOW_TRADE"
 
 [node name="ShopWin" parent="." unique_id=1772041883 instance=ExtResource("8_wdgtw")]
 visible = false
 layout_mode = 1
 content = ExtResource("23_shop")
-window_title = "Shop"
+window_title = "WINDOW_SHOP"
 
 [node name="AuctionWin" parent="." instance=ExtResource("8_wdgtw")]
 visible = false
 layout_mode = 1
 content = ExtResource("33_auction")
-window_title = "Auction House"
+window_title = "WINDOW_AUCTION_HOUSE"
 
 [node name="SurveyWin" parent="." instance=ExtResource("8_wdgtw")]
 visible = false
 layout_mode = 1
 content = ExtResource("43_survey")
-window_title = "Survey"
+window_title = "WINDOW_SURVEY"
 
 [node name="StallWin" parent="." instance=ExtResource("8_wdgtw")]
 visible = false
 layout_mode = 1
 content = ExtResource("44_stall")
-window_title = "Street Stall"
+window_title = "WINDOW_STREET_STALL"
 
 [node name="PartyWin" parent="." instance=ExtResource("8_wdgtw")]
 visible = false
 layout_mode = 1
 content = ExtResource("29_partywin")
-window_title = "Party"
+window_title = "WINDOW_PARTY"
 
 [node name="GuildWin" parent="." instance=ExtResource("8_wdgtw")]
 visible = false
 layout_mode = 1
 content = ExtResource("30_guildwin")
-window_title = "Guild"
+window_title = "WINDOW_GUILD"
 
 [node name="CompendiumWin" parent="." instance=ExtResource("8_wdgtw")]
 visible = false
 layout_mode = 1
 content = ExtResource("32_compendium")
-window_title = "Bestia Compendium"
+window_title = "WINDOW_COMPENDIUM"
 
 [node name="EmotesWin" parent="." instance=ExtResource("8_wdgtw")]
 visible = false
 layout_mode = 1
 content = ExtResource("34_emotes")
-window_title = "Emotes"
+window_title = "WINDOW_EMOTES"
 
 [node name="LettersWin" parent="." instance=ExtResource("8_wdgtw")]
 visible = false
 layout_mode = 1
 content = ExtResource("35_letters")
-window_title = "Letters"
+window_title = "WINDOW_LETTERS"
 
 [node name="PostOfficeWin" parent="." instance=ExtResource("8_wdgtw")]
 visible = false
 layout_mode = 1
 content = ExtResource("36_postoffice")
-window_title = "Post Office"
+window_title = "WINDOW_POST_OFFICE"
 
 [node name="BestiaStorageWin" parent="." instance=ExtResource("8_wdgtw")]
 visible = false
 layout_mode = 1
 content = ExtResource("99_bestiastorage")
-window_title = "Bestia Storage"
+window_title = "WINDOW_BESTIA_STORAGE"
 
 [node name="CardAlbumWin" parent="." instance=ExtResource("8_wdgtw")]
 visible = false
 layout_mode = 1
 content = ExtResource("cardalbum_panel")
-window_title = "Card Album"
+window_title = "WINDOW_CARD_ALBUM"
 
 [node name="DeckBuilderWin" parent="." instance=ExtResource("8_wdgtw")]
 visible = false
 layout_mode = 1
 content = ExtResource("deckbuilder_panel")
-window_title = "Card Decks"
+window_title = "WINDOW_CARD_DECKS"
 
 [node name="OrderWin" parent="." instance=ExtResource("8_wdgtw")]
 visible = false
 layout_mode = 1
 content = ExtResource("102_order")
-window_title = "Order"
+window_title = "ORDER_WINDOW"
 
 [node name="InnWin" parent="." instance=ExtResource("8_wdgtw")]
 visible = false
 layout_mode = 1
 content = ExtResource("100_inn")
-window_title = "Inn"
+window_title = "WINDOW_INN"
 
 [node name="BlackboardWin" parent="." instance=ExtResource("8_wdgtw")]
 visible = false
 layout_mode = 1
 content = ExtResource("90_blackboard")
-window_title = "Blackboard"
+window_title = "BLACKBOARD_TITLE_NOWHERE"
 
 [node name="QuestLogWin" parent="." instance=ExtResource("8_wdgtw")]
 visible = false
 layout_mode = 1
 content = ExtResource("91_questlog")
-window_title = "Quest Log"
+window_title = "WINDOW_QUEST_LOG"
 
 [node name="CitySignWin" parent="." instance=ExtResource("8_wdgtw")]
 visible = false
 layout_mode = 1
 content = ExtResource("43_citysign")
-window_title = "City Sign"
+window_title = "WINDOW_CITY_SIGN"
 
 [node name="TownWorksWin" parent="." instance=ExtResource("8_wdgtw")]
 visible = false
 layout_mode = 1
 content = ExtResource("111_townworks")
-window_title = "Town Works"
+window_title = "WINDOW_TOWN_WORKS"
 
 [node name="StrongholdWin" parent="." instance=ExtResource("8_wdgtw")]
 visible = false
 layout_mode = 1
 content = ExtResource("97_stronghold")
-window_title = "Stronghold"
+window_title = "WINDOW_STRONGHOLD"
 
 [node name="WonBoughtWin" parent="." instance=ExtResource("8_wdgtw")]
 visible = false
 layout_mode = 1
 content = ExtResource("44_wonbought")
-window_title = "Won & Bought"
+window_title = "WON_BOUGHT_TITLE"
 [node name="BreedingFarmWin" parent="." instance=ExtResource("8_wdgtw")]
 visible = false
 layout_mode = 1
 content = ExtResource("43_farm")
-window_title = "Breeding Farm"
+window_title = "WINDOW_BREEDING_FARM"
 
 [node name="DeviceWin" parent="." instance=ExtResource("8_wdgtw")]
 visible = false
 layout_mode = 1
 content = ExtResource("105_device")
-window_title = "Device"
+window_title = "WINDOW_DEVICE"
 
 [node name="MiningShaftWin" parent="." instance=ExtResource("8_wdgtw")]
 visible = false
 layout_mode = 1
 content = ExtResource("112_shaft")
-window_title = "Mining Shaft"
+window_title = "MINING_SHAFT_TITLE"
 
 [node name="BestiaOrdersWin" parent="." instance=ExtResource("8_wdgtw")]
 visible = false
 layout_mode = 1
 content = ExtResource("45_orders")
-window_title = "Orders"
+window_title = "WINDOW_ORDERS"
 
 [node name="Invitations" parent="." instance=ExtResource("31_invites")]
 layout_mode = 1

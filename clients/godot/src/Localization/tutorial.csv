@@ -1,105 +1,105 @@
-keys,en
-TUTORIAL_GOT_IT,Got it
-TUTORIAL_ASK_TITLE,Tutorial Hints
-TUTORIAL_ASK_TEXT,"Short hints can explain the game while you play. Do you want them for this master? You can change this later in Settings."
-TUTORIAL_ASK_YES,Show hints
-TUTORIAL_ASK_NO,No thanks
-TUTORIAL_HUD_TITLE,Your Vitals
-TUTORIAL_HUD_TEXT_1,"The red bar is your health, the blue bar your mana, the green bar your stamina. Keep an eye on them."
-TUTORIAL_MOVE_TITLE,Walking
-TUTORIAL_MOVE_TEXT_1,"Click the ground to walk there. Hold the right mouse button to turn the camera, and scroll to zoom."
-TUTORIAL_FIRST_ENEMY_TITLE,A Creature!
-TUTORIAL_FIRST_ENEMY_TEXT_1,Click a creature to attack it. You hold a knife now. A sword and a bow wait in your bag: swap them in Equipment {key:toggle_equipment}.
-TUTORIAL_FIRST_ENEMY_CALLOUT_1,Equipment {key:toggle_equipment}
-TUTORIAL_BOW_QUIVER_TITLE,Arrows
-TUTORIAL_BOW_QUIVER_TEXT_1,A bow shoots arrows from your quiver. Open Equipment {key:toggle_equipment} to see it.
-TUTORIAL_BOW_QUIVER_CALLOUT_1,Equipment {key:toggle_equipment}
-TUTORIAL_BOW_QUIVER_TEXT_2,"The quiver points at arrows in your bag. Drop arrows here, or double-click them in your bag."
-TUTORIAL_LOOT_TITLE,Loot
-TUTORIAL_LOOT_TEXT_1,Your kill left loot on the ground. Click it to pick it up. For 6 seconds only you may take it.
-TUTORIAL_INVENTORY_TITLE,Your Bag
-TUTORIAL_INVENTORY_TEXT_1,You picked something up. Open your bag {key:toggle_inventory} to see it. Double-click an item to use it.
-TUTORIAL_INVENTORY_CALLOUT_1,Bag {key:toggle_inventory}
-TUTORIAL_LOW_HP_TITLE,Low Health
-TUTORIAL_LOW_HP_TEXT_1,"Your health is low. Drag a health potion from your bag onto this bar, then press its key to drink it."
-TUTORIAL_TALK_NPC_TITLE,Townsfolk
-TUTORIAL_TALK_NPC_TEXT_1,"Click townsfolk to talk to them. Right-click for more, like trading. Listen to their stories: they pass on rumours of what happens in the world."
-TUTORIAL_BUFF_TITLE,Buffs
-TUTORIAL_BUFF_TEXT_1,Effects on you show here. Hover for details. Right-click a buff to end it early.
-TUTORIAL_DEBUFF_TITLE,Debuffs
-TUTORIAL_DEBUFF_TEXT_1,"A red icon is a debuff. You cannot end it by hand, but some items and skills cure it. Hover for details."
-TUTORIAL_NIGHT_TORCH_TITLE,Night Is Coming
-TUTORIAL_NIGHT_TORCH_TEXT_1,It gets dark soon. Put a torch in your light slot: it lights by itself in the dark. Open Equipment {key:toggle_equipment}.
-TUTORIAL_NIGHT_TORCH_CALLOUT_1,Equipment {key:toggle_equipment}
-TUTORIAL_NIGHT_TORCH_TEXT_2,Drag a torch from your bag onto the light slot. A torch burns for about an hour. The next torch from your bag takes over.
-TUTORIAL_CRAFT_TORCH_TITLE,Out of Torches
-TUTORIAL_CRAFT_TORCH_TEXT_1,Your last torch burnt out. Make a new one by hand: open Handiwork {key:toggle_crafting} and craft a torch from 1 stick and 1 resin. No workbench needed.
-TUTORIAL_LEVEL_UP_TITLE,Level Up!
-TUTORIAL_LEVEL_UP_TEXT_1,"You reached a new level and got status points. Open Status {key:toggle_status}, raise your attributes, then press Confirm."
-TUTORIAL_LEVEL_UP_CALLOUT_1,Status {key:toggle_status}
-TUTORIAL_LEVEL_UP_TEXT_2,"You also got a skill point. Spend it in Skills {key:toggle_skills}, then press Apply. Start with Basic Skill: Lv 1 trade, Lv 2 chat and emotes, Lv 3 trade posts, Lv 4 faster rest, Lv 5 parties and all other skill trees."
-TUTORIAL_LEVEL_UP_CALLOUT_2,Skills {key:toggle_skills}
-TUTORIAL_CHAT_UNLOCKED_TITLE,You Can Chat
-TUTORIAL_CHAT_UNLOCKED_TEXT_1,"Press Enter, type, and press Enter again to talk to people near you. ""/w Name text"" whispers, ""/p"" talks to your party. You can also rest now with /sit."
-TUTORIAL_CHAT_LOCKED_TITLE,Not Yet
-TUTORIAL_CHAT_LOCKED_TEXT_1,Chat and emotes unlock at Basic Skill Lv 2. Raise it in Skills {key:toggle_skills} when you have skill points.
-TUTORIAL_CHAT_LOCKED_CALLOUT_1,Skills {key:toggle_skills}
-TUTORIAL_STAMINA_LOW_TITLE,You Are Tired
-TUTORIAL_STAMINA_LOW_TEXT_1,"Your stamina is low. Work and fights use it up. Below 30% you walk slower. Eat food, or rest with /sit."
-TUTORIAL_WEIGHT_TITLE,Heavy Bag
-TUTORIAL_WEIGHT_TEXT_1,"Your bag is almost full. Over the limit you cannot pick up more. Sell, store or drop what you do not need."
-TUTORIAL_DEATH_TITLE,You Died
-TUTORIAL_DEATH_TEXT_1,"You lost a little EXP, and your worn gear wore down. You keep your bag. Respawn takes you to your save point. Rest at an inn to move it."
-TUTORIAL_EXPOSURE_TITLE,Harsh Weather
-TUTORIAL_EXPOSURE_TEXT_1,"It is very cold or very hot here. Outside -6 to 34 °C you lose stamina, and then health. Find shelter or rest by a campfire."
-TUTORIAL_MAP_TITLE,Your Map
-TUTORIAL_MAP_TEXT_1,Open your map with {key:toggle_map}.
-TUTORIAL_MAP_CALLOUT_1,Map {key:toggle_map}
-TUTORIAL_MAP_TEXT_2,"Your map shows only the land your charts cover. You start with a chart of the land around your home. Chart new land at a theodolite with the Cartography skill. A chart is an item: trade or lose it, and its land goes with it."
-TUTORIAL_TREES_OPEN_TITLE,New Skill Trees
-TUTORIAL_TREES_OPEN_TEXT_1,Basic Skill Lv 5 opens the other skill trees. Choose with care: your first point outside Novice closes the Novice tree for good.
-TUTORIAL_TREES_OPEN_CALLOUT_1,Skills {key:toggle_skills}
-TUTORIAL_PROFESSION_TITLE,Your Profession
-TUTORIAL_PROFESSION_TEXT_1,Your first point in a branch of a skill tree decides your profession. It sets which weapons and armor you can use.
-TUTORIAL_GATHERING_TITLE,Resources
-TUTORIAL_GATHERING_TEXT_1,"You gathered your first resources. Logs, resin, stone and ore are what crafting is made of. Open Handiwork {key:toggle_crafting} to see what you can make."
-TUTORIAL_CRAFTING_TITLE,Crafting
-TUTORIAL_CRAFTING_TEXT_1,"Try ingredients together to discover new recipes. Most recipes need a station, like a workbench. Craft its kit here in Handiwork, then place it in the world."
-TUTORIAL_SHOP_TITLE,Shopping
-TUTORIAL_SHOP_TEXT_1,"Put what you want to buy or sell into the basket, then pay once. Merchants only trade during their working hours."
-TUTORIAL_QUESTS_TITLE,Quests
-TUTORIAL_QUESTS_TEXT_1,Your quests show here. Open the quest log with {key:toggle_quest_log} for details.
-TUTORIAL_FISHING_TITLE,Fishing
-TUTORIAL_FISHING_TEXT_1,"Click water close by to cast. When the bobber dips, click it quickly to pull in your catch."
-TUTORIAL_COMPENDIUM_TITLE,Compendium
-TUTORIAL_COMPENDIUM_TEXT_1,You have met many species. The Compendium {key:toggle_compendium} lists every species you have seen and caught.
-TUTORIAL_COMPENDIUM_CALLOUT_1,Compendium {key:toggle_compendium}
-TUTORIAL_LETTERS_TITLE,A Letter
-TUTORIAL_LETTERS_TEXT_1,A letter arrived for you. Read it in Letters {key:toggle_letters}.
-TUTORIAL_LETTERS_CALLOUT_1,Letters {key:toggle_letters}
-TUTORIAL_INVITATION_TITLE,An Invitation
-TUTORIAL_INVITATION_TEXT_1,Someone invites you. Accept or decline here. A party fights together and shares its loot.
-TUTORIAL_TRAPPING_TITLE,Catching Bestias
-TUTORIAL_TRAPPING_TEXT_1,"You can trap bestias now. Craft a bestia trap from 2 planks and 1 mana crystal. Weaken a bestia first: the lower its health, the better your chance."
-TUTORIAL_FIRST_BESTIA_TITLE,Your First Bestia
-TUTORIAL_FIRST_BESTIA_TEXT_1,Your bestia fights at your side. Click the flag next to it to give it orders.
-TUTORIAL_AUCTION_TITLE,Auction House
-TUTORIAL_AUCTION_TEXT_1,Browsing the auction house is free. To list or buy here you need Basic Skill Lv 3.
-TUTORIAL_FIRST_CARD_TITLE,Your First Card
-TUTORIAL_FIRST_CARD_TEXT_1,"You found a Bestiarium card. Build decks from your cards in Card Decks, and challenge other players to a match. A card album keeps a growing collection sorted."
-TUTORIAL_FIRST_CARD_CALLOUT_1,Card Decks
-TUTORIAL_INTRO_CHEST_TITLE,The Chest
-TUTORIAL_INTRO_CHEST_TEXT_1,"Click the chest to open it. Drag the hatchet and the jerkin from it into your bag."
-TUTORIAL_INTRO_CHEST_CALLOUT_1,Chest
-TUTORIAL_INTRO_APPLE_TITLE,Breakfast
-TUTORIAL_INTRO_APPLE_TEXT_1,"An apple lies by the desk. Click it to pick it up, then double-click it in your bag {key:toggle_inventory} to eat it."
-TUTORIAL_INTRO_APPLE_CALLOUT_1,Apple
-TUTORIAL_INTRO_EQUIP_TITLE,Gear Up
-TUTORIAL_INTRO_EQUIP_TEXT_1,"Open your equipment {key:toggle_equipment}. While it is open, double-click the hatchet and the jerkin in your bag to put them on."
-TUTORIAL_INTRO_EQUIP_CALLOUT_1,Equipment {key:toggle_equipment}
-TUTORIAL_INTRO_TALK_TITLE,Dörthe
-TUTORIAL_INTRO_TALK_TEXT_1,"Dörthe works by the field. Click her to talk to her."
-TUTORIAL_INTRO_TALK_CALLOUT_1,Dörthe
-TUTORIAL_INTRO_CHOP_TITLE,Firewood
-TUTORIAL_INTRO_CHOP_TEXT_1,"With the hatchet in your hand, click a tree to chop it. Then click the logs it drops to pick them up."
-TUTORIAL_INTRO_CHOP_CALLOUT_1,Tree
+keys,en,de
+TUTORIAL_GOT_IT,Got it,Verstanden
+TUTORIAL_ASK_TITLE,Tutorial Hints,Tutorial-Hinweise
+TUTORIAL_ASK_TEXT,Short hints can explain the game while you play. Do you want them for this master? You can change this later in Settings.,Kurze Hinweise können dir das Spiel beim Spielen erklären. Möchtest du sie für diesen Meister? Du kannst das später in den Einstellungen ändern.
+TUTORIAL_ASK_YES,Show hints,Hinweise zeigen
+TUTORIAL_ASK_NO,No thanks,Nein danke
+TUTORIAL_HUD_TITLE,Your Vitals,Deine Lebenswerte
+TUTORIAL_HUD_TEXT_1,"The red bar is your health, the blue bar your mana, the green bar your stamina. Keep an eye on them.","Der rote Balken ist deine Gesundheit, der blaue dein Mana, der grüne deine Ausdauer. Behalte sie im Auge."
+TUTORIAL_MOVE_TITLE,Walking,Laufen
+TUTORIAL_MOVE_TEXT_1,"Click the ground to walk there. Hold the right mouse button to turn the camera, and scroll to zoom.","Klicke auf den Boden, um dorthin zu laufen. Halte die rechte Maustaste gedrückt, um die Kamera zu drehen, und scrolle zum Zoomen."
+TUTORIAL_FIRST_ENEMY_TITLE,A Creature!,Eine Kreatur!
+TUTORIAL_FIRST_ENEMY_TEXT_1,Click a creature to attack it. You hold a knife now. A sword and a bow wait in your bag: swap them in Equipment {key:toggle_equipment}.,"Klicke auf eine Kreatur, um sie anzugreifen. Du hältst jetzt ein Messer. Ein Schwert und ein Bogen warten in deiner Tasche: Wechsle sie in der Ausrüstung {key:toggle_equipment}."
+TUTORIAL_FIRST_ENEMY_CALLOUT_1,Equipment {key:toggle_equipment},Ausrüstung {key:toggle_equipment}
+TUTORIAL_BOW_QUIVER_TITLE,Arrows,Pfeile
+TUTORIAL_BOW_QUIVER_TEXT_1,A bow shoots arrows from your quiver. Open Equipment {key:toggle_equipment} to see it.,"Ein Bogen schießt Pfeile aus deinem Köcher. Öffne die Ausrüstung {key:toggle_equipment}, um ihn zu sehen."
+TUTORIAL_BOW_QUIVER_CALLOUT_1,Equipment {key:toggle_equipment},Ausrüstung {key:toggle_equipment}
+TUTORIAL_BOW_QUIVER_TEXT_2,"The quiver points at arrows in your bag. Drop arrows here, or double-click them in your bag.",Der Köcher verweist auf Pfeile in deiner Tasche. Lege Pfeile hier ab oder doppelklicke sie in deiner Tasche.
+TUTORIAL_LOOT_TITLE,Loot,Beute
+TUTORIAL_LOOT_TEXT_1,Your kill left loot on the ground. Click it to pick it up. For 6 seconds only you may take it.,"Deine Beute liegt auf dem Boden. Klicke darauf, um sie aufzuheben. 6 Sekunden lang darfst nur du sie nehmen."
+TUTORIAL_INVENTORY_TITLE,Your Bag,Deine Tasche
+TUTORIAL_INVENTORY_TEXT_1,You picked something up. Open your bag {key:toggle_inventory} to see it. Double-click an item to use it.,"Du hast etwas aufgehoben. Öffne deine Tasche {key:toggle_inventory}, um es zu sehen. Doppelklicke einen Gegenstand, um ihn zu benutzen."
+TUTORIAL_INVENTORY_CALLOUT_1,Bag {key:toggle_inventory},Tasche {key:toggle_inventory}
+TUTORIAL_LOW_HP_TITLE,Low Health,Wenig Gesundheit
+TUTORIAL_LOW_HP_TEXT_1,"Your health is low. Drag a health potion from your bag onto this bar, then press its key to drink it.","Deine Gesundheit ist niedrig. Ziehe einen Heiltrank aus deiner Tasche auf diese Leiste und drücke dann seine Taste, um ihn zu trinken."
+TUTORIAL_TALK_NPC_TITLE,Townsfolk,Stadtbewohner
+TUTORIAL_TALK_NPC_TEXT_1,"Click townsfolk to talk to them. Right-click for more, like trading. Listen to their stories: they pass on rumours of what happens in the world.","Klicke Stadtbewohner an, um mit ihnen zu reden. Rechtsklick für mehr, etwa Handel. Hör dir ihre Geschichten an: Sie geben Gerüchte weiter über das, was in der Welt geschieht."
+TUTORIAL_BUFF_TITLE,Buffs,Stärkungen
+TUTORIAL_BUFF_TEXT_1,Effects on you show here. Hover for details. Right-click a buff to end it early.,"Effekte auf dir werden hier angezeigt. Fahre mit der Maus darüber für Details. Rechtsklicke eine Stärkung, um sie vorzeitig zu beenden."
+TUTORIAL_DEBUFF_TITLE,Debuffs,Schwächungen
+TUTORIAL_DEBUFF_TEXT_1,"A red icon is a debuff. You cannot end it by hand, but some items and skills cure it. Hover for details.","Ein rotes Symbol ist eine Schwächung. Du kannst sie nicht selbst beenden, aber manche Gegenstände und Fertigkeiten heilen sie. Fahre mit der Maus darüber für Details."
+TUTORIAL_NIGHT_TORCH_TITLE,Night Is Coming,Die Nacht naht
+TUTORIAL_NIGHT_TORCH_TEXT_1,It gets dark soon. Put a torch in your light slot: it lights by itself in the dark. Open Equipment {key:toggle_equipment}.,Bald wird es dunkel. Lege eine Fackel in deinen Lichtplatz: Sie entzündet sich im Dunkeln von selbst. Öffne die Ausrüstung {key:toggle_equipment}.
+TUTORIAL_NIGHT_TORCH_CALLOUT_1,Equipment {key:toggle_equipment},Ausrüstung {key:toggle_equipment}
+TUTORIAL_NIGHT_TORCH_TEXT_2,Drag a torch from your bag onto the light slot. A torch burns for about an hour. The next torch from your bag takes over.,Ziehe eine Fackel aus deiner Tasche auf den Lichtplatz. Eine Fackel brennt etwa eine Stunde. Danach übernimmt die nächste Fackel aus deiner Tasche.
+TUTORIAL_CRAFT_TORCH_TITLE,Out of Torches,Keine Fackeln mehr
+TUTORIAL_CRAFT_TORCH_TEXT_1,Your last torch burnt out. Make a new one by hand: open Handiwork {key:toggle_crafting} and craft a torch from 1 stick and 1 resin. No workbench needed.,Deine letzte Fackel ist abgebrannt. Mach dir von Hand eine neue: Öffne Herstellung {key:toggle_crafting} und stelle eine Fackel aus 1 Stock und 1 Harz her. Keine Werkbank nötig.
+TUTORIAL_LEVEL_UP_TITLE,Level Up!,Stufenaufstieg!
+TUTORIAL_LEVEL_UP_TEXT_1,"You reached a new level and got status points. Open Status {key:toggle_status}, raise your attributes, then press Confirm.","Du hast eine neue Stufe erreicht und Statuspunkte erhalten. Öffne Status {key:toggle_status}, erhöhe deine Attribute und drücke dann Bestätigen."
+TUTORIAL_LEVEL_UP_CALLOUT_1,Status {key:toggle_status},Status {key:toggle_status}
+TUTORIAL_LEVEL_UP_TEXT_2,"You also got a skill point. Spend it in Skills {key:toggle_skills}, then press Apply. Start with Basic Skill: Lv 1 trade, Lv 2 chat and emotes, Lv 3 trade posts, Lv 4 faster rest, Lv 5 parties and all other skill trees.","Du hast auch einen Fertigkeitspunkt erhalten. Gib ihn in Fertigkeiten {key:toggle_skills} aus und drücke dann Übernehmen. Beginne mit Grundfertigkeit: St. 1 Handel, St. 2 Chat und Emotes, St. 3 Handelsposten, St. 4 schnellere Rast, St. 5 Gruppen und alle anderen Fertigkeitsbäume."
+TUTORIAL_LEVEL_UP_CALLOUT_2,Skills {key:toggle_skills},Fertigkeiten {key:toggle_skills}
+TUTORIAL_CHAT_UNLOCKED_TITLE,You Can Chat,Du kannst chatten
+TUTORIAL_CHAT_UNLOCKED_TEXT_1,"Press Enter, type, and press Enter again to talk to people near you. ""/w Name text"" whispers, ""/p"" talks to your party. You can also rest now with /sit.","Drücke Enter, tippe und drücke erneut Enter, um mit Leuten in deiner Nähe zu reden. ""/w Name Text"" flüstert, ""/p"" spricht zu deiner Gruppe. Mit /sit kannst du jetzt auch rasten."
+TUTORIAL_CHAT_LOCKED_TITLE,Not Yet,Noch nicht
+TUTORIAL_CHAT_LOCKED_TEXT_1,Chat and emotes unlock at Basic Skill Lv 2. Raise it in Skills {key:toggle_skills} when you have skill points.,"Chat und Emotes werden mit Grundfertigkeit St. 2 freigeschaltet. Erhöhe sie in Fertigkeiten {key:toggle_skills}, wenn du Fertigkeitspunkte hast."
+TUTORIAL_CHAT_LOCKED_CALLOUT_1,Skills {key:toggle_skills},Fertigkeiten {key:toggle_skills}
+TUTORIAL_STAMINA_LOW_TITLE,You Are Tired,Du bist müde
+TUTORIAL_STAMINA_LOW_TEXT_1,"Your stamina is low. Work and fights use it up. Below 30% you walk slower. Eat food, or rest with /sit.",Deine Ausdauer ist niedrig. Arbeit und Kämpfe verbrauchen sie. Unter 30 % läufst du langsamer. Iss etwas oder raste mit /sit.
+TUTORIAL_WEIGHT_TITLE,Heavy Bag,Schwere Tasche
+TUTORIAL_WEIGHT_TEXT_1,"Your bag is almost full. Over the limit you cannot pick up more. Sell, store or drop what you do not need.","Deine Tasche ist fast voll. Über dem Limit kannst du nichts mehr aufheben. Verkaufe, lagere oder wirf weg, was du nicht brauchst."
+TUTORIAL_DEATH_TITLE,You Died,Du bist gestorben
+TUTORIAL_DEATH_TEXT_1,"You lost a little EXP, and your worn gear wore down. You keep your bag. Respawn takes you to your save point. Rest at an inn to move it.","Du hast ein wenig EXP verloren, und deine getragene Ausrüstung hat sich abgenutzt. Deine Tasche behältst du. Beim Wiederbeleben landest du an deinem Speicherpunkt. Raste in einem Gasthaus, um ihn zu verlegen."
+TUTORIAL_EXPOSURE_TITLE,Harsh Weather,Raues Wetter
+TUTORIAL_EXPOSURE_TEXT_1,"It is very cold or very hot here. Outside -6 to 34 °C you lose stamina, and then health. Find shelter or rest by a campfire.",Hier ist es sehr kalt oder sehr heiß. Außerhalb von -6 bis 34 °C verlierst du Ausdauer und dann Gesundheit. Such Schutz oder raste an einem Lagerfeuer.
+TUTORIAL_MAP_TITLE,Your Map,Deine Landkarte
+TUTORIAL_MAP_TEXT_1,Open your map with {key:toggle_map}.,Öffne deine Landkarte mit {key:toggle_map}.
+TUTORIAL_MAP_CALLOUT_1,Map {key:toggle_map},Landkarte {key:toggle_map}
+TUTORIAL_MAP_TEXT_2,"Your map shows only the land your charts cover. You start with a chart of the land around your home. Chart new land at a theodolite with the Cartography skill. A chart is an item: trade or lose it, and its land goes with it.","Deine Landkarte zeigt nur das Land, das deine Karten abdecken. Du beginnst mit einer Karte der Gegend um dein Zuhause. Neues Land kartierst du an einem Theodolit mit der Fertigkeit Kartografie. Eine Karte ist ein Gegenstand: Handelst du sie weg oder verlierst sie, geht ihr Land mit ihr."
+TUTORIAL_TREES_OPEN_TITLE,New Skill Trees,Neue Fertigkeitsbäume
+TUTORIAL_TREES_OPEN_TEXT_1,Basic Skill Lv 5 opens the other skill trees. Choose with care: your first point outside Novice closes the Novice tree for good.,Grundfertigkeit St. 5 öffnet die anderen Fertigkeitsbäume. Wähle mit Bedacht: Dein erster Punkt außerhalb von Novize schließt den Novizenbaum für immer.
+TUTORIAL_TREES_OPEN_CALLOUT_1,Skills {key:toggle_skills},Fertigkeiten {key:toggle_skills}
+TUTORIAL_PROFESSION_TITLE,Your Profession,Dein Beruf
+TUTORIAL_PROFESSION_TEXT_1,Your first point in a branch of a skill tree decides your profession. It sets which weapons and armor you can use.,"Dein erster Punkt in einem Zweig eines Fertigkeitsbaums bestimmt deinen Beruf. Er legt fest, welche Waffen und Rüstungen du benutzen kannst."
+TUTORIAL_GATHERING_TITLE,Resources,Rohstoffe
+TUTORIAL_GATHERING_TEXT_1,"You gathered your first resources. Logs, resin, stone and ore are what crafting is made of. Open Handiwork {key:toggle_crafting} to see what you can make.","Du hast deine ersten Rohstoffe gesammelt. Baumstämme, Harz, Stein und Erz sind das, woraus Handwerk gemacht ist. Öffne Herstellung {key:toggle_crafting}, um zu sehen, was du herstellen kannst."
+TUTORIAL_CRAFTING_TITLE,Crafting,Herstellung
+TUTORIAL_CRAFTING_TEXT_1,"Try ingredients together to discover new recipes. Most recipes need a station, like a workbench. Craft its kit here in Handiwork, then place it in the world.","Probiere Zutaten zusammen aus, um neue Rezepte zu entdecken. Die meisten Rezepte brauchen eine Werkstation, etwa eine Werkbank. Stelle ihren Bausatz hier in der Herstellung her und platziere ihn dann in der Welt."
+TUTORIAL_SHOP_TITLE,Shopping,Einkaufen
+TUTORIAL_SHOP_TEXT_1,"Put what you want to buy or sell into the basket, then pay once. Merchants only trade during their working hours.","Lege, was du kaufen oder verkaufen willst, in den Korb und bezahle dann einmal. Händler handeln nur während ihrer Arbeitszeiten."
+TUTORIAL_QUESTS_TITLE,Quests,Aufträge
+TUTORIAL_QUESTS_TEXT_1,Your quests show here. Open the quest log with {key:toggle_quest_log} for details.,Deine Aufträge werden hier angezeigt. Öffne das Auftragsbuch mit {key:toggle_quest_log} für Details.
+TUTORIAL_FISHING_TITLE,Fishing,Angeln
+TUTORIAL_FISHING_TEXT_1,"Click water close by to cast. When the bobber dips, click it quickly to pull in your catch.","Klicke auf Wasser in der Nähe, um auszuwerfen. Wenn der Schwimmer abtaucht, klicke schnell darauf, um deinen Fang einzuholen."
+TUTORIAL_COMPENDIUM_TITLE,Compendium,Kompendium
+TUTORIAL_COMPENDIUM_TEXT_1,You have met many species. The Compendium {key:toggle_compendium} lists every species you have seen and caught.,"Du bist vielen Arten begegnet. Das Kompendium {key:toggle_compendium} listet jede Art auf, die du gesehen und gefangen hast."
+TUTORIAL_COMPENDIUM_CALLOUT_1,Compendium {key:toggle_compendium},Kompendium {key:toggle_compendium}
+TUTORIAL_LETTERS_TITLE,A Letter,Ein Brief
+TUTORIAL_LETTERS_TEXT_1,A letter arrived for you. Read it in Letters {key:toggle_letters}.,Ein Brief ist für dich angekommen. Lies ihn in Briefe {key:toggle_letters}.
+TUTORIAL_LETTERS_CALLOUT_1,Letters {key:toggle_letters},Briefe {key:toggle_letters}
+TUTORIAL_INVITATION_TITLE,An Invitation,Eine Einladung
+TUTORIAL_INVITATION_TEXT_1,Someone invites you. Accept or decline here. A party fights together and shares its loot.,Jemand lädt dich ein. Nimm hier an oder lehne ab. Eine Gruppe kämpft zusammen und teilt ihre Beute.
+TUTORIAL_TRAPPING_TITLE,Catching Bestias,Bestien fangen
+TUTORIAL_TRAPPING_TEXT_1,"You can trap bestias now. Craft a bestia trap from 2 planks and 1 mana crystal. Weaken a bestia first: the lower its health, the better your chance.","Du kannst jetzt Bestien fangen. Stelle eine Bestia-Falle aus 2 Brettern und 1 Manakristall her. Schwäche eine Bestia zuerst: Je weniger Gesundheit sie hat, desto besser deine Chance."
+TUTORIAL_FIRST_BESTIA_TITLE,Your First Bestia,Deine erste Bestia
+TUTORIAL_FIRST_BESTIA_TEXT_1,Your bestia fights at your side. Click the flag next to it to give it orders.,"Deine Bestia kämpft an deiner Seite. Klicke auf die Fahne neben ihr, um ihr Befehle zu geben."
+TUTORIAL_AUCTION_TITLE,Auction House,Auktionshaus
+TUTORIAL_AUCTION_TEXT_1,Browsing the auction house is free. To list or buy here you need Basic Skill Lv 3.,"Im Auktionshaus zu stöbern ist kostenlos. Um hier etwas einzustellen oder zu kaufen, brauchst du Grundfertigkeit St. 3."
+TUTORIAL_INTRO_CHEST_TITLE,The Chest,Die Truhe
+TUTORIAL_INTRO_CHEST_TEXT_1,Click the chest to open it. Drag the hatchet and the jerkin from it into your bag.,"Klicke auf die Truhe, um sie zu öffnen. Ziehe das Beil und das Wams daraus in deine Tasche."
+TUTORIAL_INTRO_CHEST_CALLOUT_1,Chest,Truhe
+TUTORIAL_INTRO_APPLE_TITLE,Breakfast,Frühstück
+TUTORIAL_INTRO_APPLE_TEXT_1,"An apple lies by the desk. Click it to pick it up, then double-click it in your bag {key:toggle_inventory} to eat it.","Neben dem Tisch liegt ein Apfel. Klicke darauf, um ihn aufzuheben, und doppelklicke ihn dann in deiner Tasche {key:toggle_inventory}, um ihn zu essen."
+TUTORIAL_INTRO_APPLE_CALLOUT_1,Apple,Apfel
+TUTORIAL_INTRO_EQUIP_TITLE,Gear Up,Ausrüsten
+TUTORIAL_INTRO_EQUIP_TEXT_1,"Open your equipment {key:toggle_equipment}. While it is open, double-click the hatchet and the jerkin in your bag to put them on.","Öffne deine Ausrüstung {key:toggle_equipment}. Doppelklicke, während sie offen ist, das Beil und das Wams in deiner Tasche, um sie anzulegen."
+TUTORIAL_INTRO_EQUIP_CALLOUT_1,Equipment {key:toggle_equipment},Ausrüstung {key:toggle_equipment}
+TUTORIAL_INTRO_TALK_TITLE,Dörthe,Dörthe
+TUTORIAL_INTRO_TALK_TEXT_1,Dörthe works by the field. Click her to talk to her.,"Dörthe arbeitet am Feld. Klicke sie an, um mit ihr zu reden."
+TUTORIAL_INTRO_TALK_CALLOUT_1,Dörthe,Dörthe
+TUTORIAL_INTRO_CHOP_TITLE,Firewood,Feuerholz
+TUTORIAL_INTRO_CHOP_TEXT_1,"With the hatchet in your hand, click a tree to chop it. Then click the logs it drops to pick them up.","Klicke mit dem Beil in der Hand auf einen Baum, um ihn zu fällen. Klicke dann auf die Baumstämme, die er fallen lässt, um sie aufzuheben."
+TUTORIAL_INTRO_CHOP_CALLOUT_1,Tree,Baum
+TUTORIAL_FIRST_CARD_TITLE,Your First Card,Deine erste Karte
+TUTORIAL_FIRST_CARD_TEXT_1,"You found a Bestiarium card. Build decks from your cards in Card Decks, and challenge other players to a match. A card album keeps a growing collection sorted.",Du hast eine Bestiarium-Karte gefunden. Stelle in den Kartendecks Decks aus deinen Karten zusammen und fordere andere Spieler zu einer Partie heraus. Ein Kartenalbum hält eine wachsende Sammlung geordnet.
+TUTORIAL_FIRST_CARD_CALLOUT_1,Card Decks,Kartendecks

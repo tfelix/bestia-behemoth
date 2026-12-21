@@ -87,7 +87,7 @@ func _fill_parents(mother_entity_id: int, father_entity_id: int) -> void:
 		if not is_pair_member and not may_breed:
 			continue
 
-		var label := "%s  Lv. %d" % [OwnedSlots.title_of(bestia), bestia.Level]
+		var label := "%s  %s" % [OwnedSlots.title_of(bestia), tr("BESTIA_STORAGE_LEVEL") % bestia.Level]
 		if bestia.Sex == _SEX_FEMALE:
 			_mother.add_item(label)
 			_mother.set_item_metadata(_mother.item_count - 1, bestia.EntityId)

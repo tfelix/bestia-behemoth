@@ -86,7 +86,7 @@ func _on_trade_state(msg: TradeStateSMSG) -> void:
 	_pending_bestia_entity_id = 0
 	_own_locked = msg.OwnLocked
 
-	_partner_header.text = "%s's offer" % msg.PartnerMasterName
+	_partner_header.text = tr("TRADE_PARTNER_OFFER") % msg.PartnerMasterName
 	_render_bestias(_own_bestias, msg.OwnBestias, true)
 	_render_bestias(_partner_bestias, msg.PartnerBestias, false)
 	_render_offer(_own_grid, msg.OwnOffer, true)
@@ -176,27 +176,27 @@ func _update_buttons(msg: TradeStateSMSG) -> void:
 
 	# Once both sides are locked the contents are frozen and unlocking is no longer on offer, which is what
 	# keeps a confirmation from racing somebody's change of mind.
-	_lock_button.text = "Unlock" if msg.OwnLocked else "Lock"
+	_lock_button.text = "TRADE_UNLOCK" if msg.OwnLocked else "TRADE_LOCK"
 	_lock_button.disabled = both_locked
 
 	_confirm_button.disabled = not both_locked or msg.OwnConfirmed
 	_cancel_button.disabled = false
 
 	if msg.OwnConfirmed:
-		_own_status.text = "Waiting for them to confirm"
+		_own_status.text = "TRADE_WAITING_CONFIRM"
 	elif both_locked:
-		_own_status.text = "Confirm to complete the trade"
+		_own_status.text = "TRADE_CONFIRM_TO_COMPLETE"
 	elif msg.OwnLocked:
-		_own_status.text = "Locked - waiting for them"
+		_own_status.text = "TRADE_LOCKED_WAITING"
 	else:
-		_own_status.text = "Drag items here"
+		_own_status.text = "TRADE_DRAG_HERE"
 
 	if msg.PartnerConfirmed:
-		_partner_status.text = "Confirmed"
+		_partner_status.text = "TRADE_PARTNER_CONFIRMED"
 	elif msg.PartnerLocked:
-		_partner_status.text = "Locked"
+		_partner_status.text = "TRADE_PARTNER_LOCKED"
 	else:
-		_partner_status.text = "Still choosing"
+		_partner_status.text = "TRADE_PARTNER_CHOOSING"
 
 
 # -------------------------------------------------------------------- actions
@@ -299,4 +299,4 @@ func _drop_data(_at_position: Vector2, data: Variant) -> void:
 	)
 	dialog.confirmed.connect(dialog.queue_free)
 	dialog.canceled.connect(dialog.queue_free)
-	dialog.open_for(item_resource, held, "Offer how many %s?")
+	dialog.open_for(item_resource, held, tr("TRADE_OFFER_HOW_MANY"))

@@ -4,7 +4,7 @@
 
 [node name="DropAmountDialog" type="ConfirmationDialog" unique_id=934601456]
 oversampling_override = 1.0
-title = "Drop Item"
+title = "INVENTORY_DROP_TITLE"
 visible = true
 script = ExtResource("1")
 

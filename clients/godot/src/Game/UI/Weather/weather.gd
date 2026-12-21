@@ -15,12 +15,12 @@ extends PanelContainer
 ## per frame, so a signal would fire every frame and save nobody anything. The same reason
 ## [code]environment.gd[/code] polls it.
 
-## Kind names, indexed by [code]WeatherSMSG.Kind[/code]. Hardcoded here rather than translated for the reason
-## [code]clock.gd[/code] hardcodes its season names: [code]general.csv[/code] is for sentences, and what a sky
-## is called belongs to whatever prints it.
+## Kind name keys, indexed by [code]WeatherSMSG.Kind[/code]. Capitalised labels, unlike the lower-case
+## [code]WEATHER_KIND_*[/code] keys that sit inside sentences.
 const KIND_NAMES := [
-	"Clear", "Cloudy", "Fog", "Rain", "Heavy Rain", "Thunderstorm",
-	"Snow", "Blizzard", "Sandstorm", "Mana Storm", "Tornado",
+	"WEATHER_SKY_CLEAR", "WEATHER_SKY_CLOUDY", "WEATHER_SKY_FOG", "WEATHER_SKY_RAIN", "WEATHER_SKY_HEAVY_RAIN",
+	"WEATHER_SKY_THUNDERSTORM", "WEATHER_SKY_SNOW", "WEATHER_SKY_BLIZZARD", "WEATHER_SKY_SANDSTORM",
+	"WEATHER_SKY_MANA_STORM", "WEATHER_SKY_TORNADO",
 ]
 
 ## Cool, against a strip that is otherwise entirely warm: the wind is the one mark on it that is weather
@@ -90,7 +90,7 @@ func _process(_delta: float) -> void:
 	var speed: float = _weather.ReportedWindSpeed
 
 	_temperature_label.text = "%d°C" % roundi(celsius)
-	_sky_label.text = KIND_NAMES[kind] if kind >= 0 and kind < KIND_NAMES.size() else "Unknown"
+	_sky_label.text = KIND_NAMES[kind] if kind >= 0 and kind < KIND_NAMES.size() else "WEATHER_SKY_UNKNOWN"
 
 	_update_wind(wind, speed)
 	_update_sense(_weather.LastReading)
@@ -106,7 +106,7 @@ func _process(_delta: float) -> void:
 ## the raw reading so the number is the server's and not a look multiplier's.
 func _update_wind(wind: Vector3, speed: float) -> void:
 	if speed < _CALM_SPEED:
-		_wind_label.text = "Calm"
+		_wind_label.text = "WEATHER_WIND_CALM"
 
 		if not is_nan(_wind_bearing):
 			_wind_bearing = NAN
@@ -136,7 +136,7 @@ func _update_sense(reading: Object) -> void:
 	if reading != null and reading.HasForecast:
 		var kind: int = reading.ForecastWeather
 		var minutes := ceili(reading.ForecastInSeconds / 60.0)
-		parts.append(tr("WEATHER_SENSE_FORECAST") % [KIND_NAMES[kind] if kind < KIND_NAMES.size() else "?", minutes])
+		parts.append(tr("WEATHER_SENSE_FORECAST") % [tr(KIND_NAMES[kind]) if kind < KIND_NAMES.size() else "?", minutes])
 	if reading != null and reading.HasMana:
 		parts.append(tr("WEATHER_SENSE_MANA") % roundi(reading.Mana * 100.0))
 	_sense_label.text = "  ·  ".join(parts)

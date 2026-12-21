@@ -150,8 +150,8 @@ func _refresh_display() -> void:
 	# What the next point costs, so the escalating curve is visible before spending rather than only
 	# as a pool that suddenly drains faster.
 	var cost := StatusAttribute.step_cost(next_value())
-	_cost_label.text = "%s pt" % cost
+	_cost_label.text = tr("STATUS_POINTS_COST_SHORT") % cost
 	_cost_label.visible = _can_spend_globally
 	_spend_point_button.visible = _can_spend_globally
-	tooltip_text = "%s\nNext point costs %s status point%s." % [
-		StatusAttribute.summary(attribute), cost, "" if cost == 1 else "s"]
+	var cost_line := tr("STATUS_POINTS_NEXT_COST_ONE") if cost == 1 else tr("STATUS_POINTS_NEXT_COST_MANY") % cost
+	tooltip_text = "%s\n%s" % [StatusAttribute.summary(attribute), cost_line]

@@ -30,7 +30,7 @@ text = "Ashford"
 [node name="SuggestedLabel" type="Label" parent="Content/Header"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Suggested"
+text = "CREATE_MASTER_HOME_SUGGESTED"
 label_settings = ExtResource("2_muted")
 
 [node name="TierBadge" type="PanelContainer" parent="Content/Header"]

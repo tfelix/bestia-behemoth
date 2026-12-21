@@ -51,13 +51,13 @@ layout_mode = 2
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"PageTitle"
-text = "Map"
+text = "MAP_TITLE"
 vertical_alignment = 1
 
 [node name="Close" type="Label" parent="Panel/Margin/Rows/Header" unique_id=1021612620]
 layout_mode = 2
 theme_type_variation = &"Caption"
-text = "M or Esc to close"
+text = "MAP_CLOSE_HINT"
 horizontal_alignment = 2
 vertical_alignment = 2
 

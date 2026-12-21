@@ -48,7 +48,7 @@ static func error(text: String, title := "") -> void:
 
 
 ## A popup that stays until the player answers it. [param secondary_label] adds a second button, which answers false.
-static func ask(kind: Kind, title: String, text: String, confirm_label := "OK", secondary_label := "") -> Notice:
+static func ask(kind: Kind, title: String, text: String, confirm_label := "NOTICE_OK", secondary_label := "") -> Notice:
 	var notice := Notice.new(kind, title, text)
 	notice.is_popup = true
 	notice.confirm_label = confirm_label

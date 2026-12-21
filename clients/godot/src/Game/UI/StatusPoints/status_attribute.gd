@@ -40,12 +40,12 @@ static func short_code(attribute: Attribute) -> String:
 ## https://docs.bestia-game.net/docs/mechanics/combat/statusvalues/ for players picking their first values.
 static func summary(attribute: Attribute) -> String:
 	match attribute:
-		Attribute.STRENGTH: return "Melee damage and carry capacity, a little HP and stamina."
-		Attribute.AGILITY: return "Attack rate, walking speed and dodge chance."
-		Attribute.VITALITY: return "Max HP and stamina, regeneration, less physical damage, cold and heat resistance."
-		Attribute.INTELLIGENCE: return "Magic damage, max mana and longer spell effects."
-		Attribute.DEXTERITY: return "Hit and critical chance, ranged damage, upgrade and crafting success."
-		Attribute.WILLPOWER: return "Spell resistance, mana regeneration, faster casting and refining success."
+		Attribute.STRENGTH: return TranslationServer.translate("STATUS_POINTS_SUMMARY_STR")
+		Attribute.AGILITY: return TranslationServer.translate("STATUS_POINTS_SUMMARY_AGI")
+		Attribute.VITALITY: return TranslationServer.translate("STATUS_POINTS_SUMMARY_VIT")
+		Attribute.INTELLIGENCE: return TranslationServer.translate("STATUS_POINTS_SUMMARY_INT")
+		Attribute.DEXTERITY: return TranslationServer.translate("STATUS_POINTS_SUMMARY_DEX")
+		Attribute.WILLPOWER: return TranslationServer.translate("STATUS_POINTS_SUMMARY_WIL")
 		_: return ""
 
 

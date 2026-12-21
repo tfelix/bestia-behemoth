@@ -29,7 +29,7 @@ offset_top = 29.0
 offset_right = 150.0
 offset_bottom = 52.0
 theme_type_variation = &"MenuTitle"
-text = "Select Your Master"
+text = "MASTER_SELECT_TITLE"
 
 [node name="CenterContainer" type="CenterContainer" parent="." unique_id=2096961290]
 layout_mode = 1
@@ -57,7 +57,7 @@ theme_override_constants/separation = 15
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
-text = "Loading ..."
+text = "MASTER_SELECT_LOADING"
 
 [node name="MasterSlots" type="HBoxContainer" parent="CenterContainer/PanelContainer/MarginContainer/MasterList" unique_id=1602895489]
 unique_name_in_owner = true

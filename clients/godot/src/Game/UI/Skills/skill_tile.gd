@@ -14,7 +14,7 @@ extends Button
 
 signal double_clicked
 
-const SIZE := Vector2(132, 64)
+const SIZE := Vector2(180, 64)
 const PLAIN_SIZE := Vector2(200, 52)
 
 ## Inside a tile: the icon on the left, the name beside it in up to two lines, and under the name its own row

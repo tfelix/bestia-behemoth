@@ -41,7 +41,7 @@ static func as_bbcode(
 	# Tier 1 is the floor and says nothing about an item, so it is left off rather than shown as "Lv. 1".
 	var level := item_level if item_level > 0 else item.level
 	if level > 1:
-		lines.append("Lv. %d" % level)
+		lines.append(_translate("ITEM_DETAIL_LEVEL").format({"level": level}))
 
 	# What it takes to wear it, which is not the item level: see ItemResource.min_level.
 	if item.min_level > 1:
@@ -61,10 +61,10 @@ static func as_bbcode(
 
 	if max_durability > 0 and item.gives_light():
 		# A light's wear is the time it has left to burn, which reads better as a share than as points.
-		lines.append("Light left: %d%%" % roundi(100.0 * durability / max_durability))
+		lines.append(_translate("ITEM_LIGHT_LEFT_LINE").format({"percent": roundi(100.0 * durability / max_durability)}))
 	elif max_durability > 0:
-		var broken := " (broken)" if durability <= 0 else ""
-		lines.append("Durability %d/%d%s" % [durability, max_durability, broken])
+		var key := "ITEM_DURABILITY_BROKEN_LINE" if durability <= 0 else "ITEM_DURABILITY_LINE"
+		lines.append(_translate(key).format({"current": durability, "max": max_durability}))
 
 	if slots > 0:
 		lines.append(_translate("ITEM_SOCKETS").format({"rings": sockets_line(slots, essences.size())}))

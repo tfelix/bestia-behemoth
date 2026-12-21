@@ -203,7 +203,7 @@ func _accept_login_token(token: String) -> void:
 		SceneManager.goto_scene(_MASTER_SELECT_SCENE, true)
 		# A real round trip to the zone, and nothing about it is measurable from here - so a caption and no figure.
 		# Taken down again in _on_authenticated, which unblocks the transition.
-		SceneManager.show_loading("Signing in...")
+		SceneManager.show_loading("SESSION_SIGNING_IN")
 	_connect_to_zone()
 
 
@@ -225,7 +225,7 @@ func _on_authenticated() -> void:
 	SceneManager.hide_loading()
 	# The intro signs in to a zone inside the client, which is nothing to announce; start_intro enters its world.
 	if not _in_intro:
-		Notices.success("Signed in.")
+		Notices.success("SESSION_SIGNED_IN")
 
 
 func _on_self(message: SelfSMSG) -> void:
@@ -237,7 +237,7 @@ func _on_self(message: SelfSMSG) -> void:
 func _on_world_hold(message: WorldHoldSMSG) -> void:
 	# The zone node that plays this master is away. The socket stays.
 	if message.Held:
-		SceneManager.show_loading("The world stands still. Waiting for the server...")
+		SceneManager.show_loading("SESSION_WORLD_HELD")
 	elif _master_entered_world and not _in_intro:
 		# The node is back and kept no session: the same master enters its world anew, on this socket.
 		_enter_world(selected_master_info, _GAME_SCENE)
@@ -290,7 +290,7 @@ func _reconnect_or_give_up() -> void:
 
 	_reconnecting = true
 	_reconnect_attempts += 1
-	SceneManager.show_loading("Connection lost. Reconnecting (%d/%d)..." % [_reconnect_attempts, _MAX_RECONNECT_ATTEMPTS])
+	SceneManager.show_loading(tr("SESSION_RECONNECTING") % [_reconnect_attempts, _MAX_RECONNECT_ATTEMPTS])
 	await get_tree().create_timer(_RECONNECT_WAIT_SEC * _reconnect_attempts).timeout
 
 	# A new token: the old one is spent, and the login server names the node to go to now.
@@ -310,10 +310,9 @@ func _goto_connection_lost(last_error: ConnectionError) -> void:
 	last_connection_error = last_error
 	SceneManager.goto_scene(_MAIN_SCENE)
 	if last_error == ConnectionError.PROTOCOL_MISMATCH:
-		Notices.ask(Notices.Kind.ERROR, "Client outdated", "This client is outdated. Please update it to play.")
+		Notices.ask(Notices.Kind.ERROR, "SESSION_CLIENT_OUTDATED_TITLE", "SESSION_CLIENT_OUTDATED_TEXT")
 	else:
-		Notices.ask(Notices.Kind.ERROR, "Connection lost",
-			"The connection to the server was lost. Sign in again to continue.")
+		Notices.ask(Notices.Kind.ERROR, "SESSION_CONNECTION_LOST_TITLE", "SESSION_CONNECTION_LOST_TEXT")
 
 
 func _on_passkey_awaiting_browser() -> void:

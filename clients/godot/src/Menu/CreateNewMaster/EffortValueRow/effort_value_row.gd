@@ -85,7 +85,7 @@ func _refresh_display() -> void:
 	_plus_button.disabled = not _can_increase
 	# What the next point would cost, so the escalating curve is visible before spending rather than
 	# only as a budget that suddenly drains faster.
-	_cost_label.text = "costs %s" % StatusAttribute.step_cost(next_value())
+	_cost_label.text = tr("CREATE_MASTER_COST") % StatusAttribute.step_cost(next_value())
 
 
 func _on_mouse_entered() -> void:

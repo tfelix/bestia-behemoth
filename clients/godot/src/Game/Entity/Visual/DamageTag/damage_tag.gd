@@ -233,19 +233,16 @@ static func _pop_of(type: int) -> float:
 			return 1.0
 
 
-## The outcome words are hardcoded rather than translated for the reason [code]weather.gd[/code]
-## hardcodes its sky names: [code]general.csv[/code] is for sentences, and a single word belongs to
-## whatever prints it.
 func _label_text(msg: DamageEntitySMSG) -> String:
 	match msg.Type:
 		DamageType.MISS:
-			return "Miss"
+			return TranslationServer.translate("DAMAGE_TAG_MISS")
 		# Nothing on the server emits DODGE yet; it exists only in the wire enum. Naming it costs one
 		# line and keeps an evaded swing from ever reading as a bare "0".
 		DamageType.DODGE:
-			return "Dodge"
+			return TranslationServer.translate("DAMAGE_TAG_DODGE")
 		DamageType.BLOCK:
-			return "Block"
+			return TranslationServer.translate("DAMAGE_TAG_BLOCK")
 		DamageType.HEAL:
 			return "+%d" % msg.Damage
 		_:

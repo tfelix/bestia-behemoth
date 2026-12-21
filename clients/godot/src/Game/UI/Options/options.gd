@@ -67,7 +67,7 @@ func _process(delta: float) -> void:
 	if _remaining_seconds < 0.0:
 		return
 	_remaining_seconds = max(0.0, _remaining_seconds - delta)
-	_countdown_label.text = "Logging out in %d s" % int(ceil(_remaining_seconds))
+	_countdown_label.text = tr("OPTIONS_LOGGING_OUT_IN") % int(ceil(_remaining_seconds))
 
 
 func toggle_menu() -> void:
@@ -157,7 +157,7 @@ func _begin_logout(action: PendingAction) -> void:
 	_hide_menu()
 	_countdown.visible = true
 	_remaining_seconds = -1.0
-	_countdown_label.text = "Logging out..."
+	_countdown_label.text = "OPTIONS_LOGGING_OUT"
 	PlayerRequests.request_logout()
 
 
