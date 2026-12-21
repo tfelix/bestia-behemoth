@@ -2,19 +2,19 @@ package net.bestia.zone.battle.damage
 
 import net.bestia.protocol.DamageEntitySMSGProto
 import net.bestia.protocol.EnvelopeProto
-import net.bestia.zone.message.SMSG
+import net.bestia.zone.message.CosmeticSMSG
 import net.bestia.zone.util.EntityId
 
 data class DamageEntitySMSG(
   val entityId: EntityId,
-  val sourceEntityId: EntityId,
+  override val sourceEntityId: EntityId,
   val attackId: Int,
   val damage: Int,
   val div: Int,
   val skillLevel: Int,
   val type: DamageType,
   val projectileItemId: Long = 0
-) : SMSG {
+) : CosmeticSMSG {
 
   enum class DamageType {
     MISS,

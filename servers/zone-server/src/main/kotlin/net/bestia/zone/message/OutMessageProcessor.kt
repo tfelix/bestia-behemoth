@@ -16,7 +16,8 @@ class OutMessageProcessor(
 
   /**
    * Sends a one-off event about [entityId], such as a hit or a chat line, to the accounts its component state
-   * goes to. Tick thread only: the audience is read from the world.
+   * goes to; a [CosmeticSMSG] only to those of them near enough to see it. Tick thread only: the audience is
+   * read from the world.
    */
   fun sendToObserversOf(world: World, entityId: EntityId, msg: SMSG) {
     val ownerNodeId = world.ghostOwnerOf(entityId)
@@ -25,7 +26,13 @@ class OutMessageProcessor(
       return
     }
 
-    sendToEach(recipients.observersOf(world, entityId), msg)
+    val audience = if (msg is CosmeticSMSG) {
+      recipients.nearbyObserversOf(world, entityId, msg.sourceEntityId)
+    } else {
+      recipients.observersOf(world, entityId)
+    }
+
+    sendToEach(audience, msg)
   }
 
   /** For a message about a place. One about an entity goes through [sendToObserversOf]. */
