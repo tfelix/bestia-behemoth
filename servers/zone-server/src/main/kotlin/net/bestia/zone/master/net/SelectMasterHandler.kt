@@ -1,5 +1,6 @@
 package net.bestia.zone.master.net
 
+import net.bestia.zone.account.persistence.MasterRepository
 import net.bestia.zone.master.MasterOnAnotherNode
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.protocol.EnvelopeProto.Envelope.MessageCase
@@ -34,6 +35,7 @@ class SelectMasterHandler(
   private val asyncJobExecutor: AsyncJobExecutor,
   private val awayReports: AwayReports,
   private val outMessageProcessor: OutMessageProcessor,
+  private val masterRepository: MasterRepository,
 ) : SlowIoMessageHandler<SelectMasterCMSG> {
   override val wire = decoder(MessageCase.SELECT_MASTER) { accountId, envelope ->
     SelectMasterCMSG(accountId, envelope.selectMaster.masterId)
@@ -43,6 +45,12 @@ class SelectMasterHandler(
     // A second master next to the active one would be orphaned in the world: the session tracks only one.
     if (connectionInfoService.hasActiveSession(msg.playerId)) {
       LOG.warn { "Account ${msg.playerId} selected master ${msg.selectedMasterId} while one is already active" }
+      return true
+    }
+
+    // First, because the client names the master, and the wait below is as long as that master's writes take.
+    if (!masterRepository.existsByIdAndAccountId(msg.selectedMasterId, msg.playerId)) {
+      LOG.warn { "Account ${msg.playerId} selected master ${msg.selectedMasterId}, which it does not own" }
       return true
     }
 
