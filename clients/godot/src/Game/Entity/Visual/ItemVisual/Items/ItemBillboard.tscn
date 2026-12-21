@@ -1,25 +1,33 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="PackedScene" uid="uid://coo3pwtr7jc6e" path="res://Game/Entity/Visual/ItemVisual/ItemVisual.tscn" id="1_base"]
+[ext_resource type="Shader" path="res://Game/Entity/Visual/ItemVisual/Items/item_billboard.gdshader" id="2_shader"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_billboard"]
-radius = 0.35
+radius = 0.6
 
-[node name="ItemBillboard" node_paths=PackedStringArray("icon_sprite") instance=ExtResource("1_base")]
-icon_sprite = NodePath("Icon")
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_icon"]
+shader = ExtResource("2_shader")
+
+[sub_resource type="QuadMesh" id="QuadMesh_icon"]
+
+[node name="ItemBillboard" node_paths=PackedStringArray("icon_billboard") instance=ExtResource("1_base")]
+icon_billboard = NodePath("Icon")
 
 [node name="Sparkles" parent="." index="0"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.41833496, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
 lifetime = 2.0
 
+[node name="CountdownRing" parent="." index="1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
+
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Area3D" index="0"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
 shape = SubResource("SphereShape3D_billboard")
 
-[node name="Icon" type="Sprite3D" parent="." index="3"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+[node name="Icon" type="MeshInstance3D" parent="." index="3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
 cast_shadow = 0
-pixel_size = 0.008
-billboard = 2
-alpha_cut = 1
-texture_filter = 0
+extra_cull_margin = 0.5
+material_override = SubResource("ShaderMaterial_icon")
+mesh = SubResource("QuadMesh_icon")

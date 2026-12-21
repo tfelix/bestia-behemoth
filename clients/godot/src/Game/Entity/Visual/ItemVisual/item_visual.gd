@@ -14,7 +14,8 @@ const _CLAIM_GLITTER_TINT := Color(1.0, 0.78, 0.25)
 const _CLAIMED_BY_OTHERS_TRANSPARENCY := 0.5
 
 ## Shows the item's inventory icon, for a drop drawn as a billboard rather than a mesh of its own.
-@export var icon_sprite: Sprite3D
+## Its material_override carries the item_billboard shader.
+@export var icon_billboard: MeshInstance3D
 
 @onready var player = $AnimationPlayer
 @onready var sparkles = $Sparkles
@@ -28,8 +29,11 @@ var _claimed_by_others := false
 func setup_visual(msg: VisualComponentSMSG) -> void:
 	_entity_id = msg.EntityId
 	_item_id = msg.VisualId
-	if icon_sprite != null:
-		icon_sprite.texture = ItemDB.get_instance().get_item(_item_id).get_icon()
+	if icon_billboard != null:
+		# The scene's material is shared by every billboard drop, so each gets a copy for its own icon.
+		var material := icon_billboard.material_override.duplicate() as ShaderMaterial
+		material.set_shader_parameter("icon", ItemDB.get_instance().get_item(_item_id).get_icon())
+		icon_billboard.material_override = material
 
 
 func _ready() -> void:
