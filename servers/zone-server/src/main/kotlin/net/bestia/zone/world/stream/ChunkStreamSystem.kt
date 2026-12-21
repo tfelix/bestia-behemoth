@@ -195,6 +195,10 @@ class ChunkStreamSystem(
 
     for (entityId in ungrounded) {
       val position = world.get(entityId, Position::class) ?: continue
+      // A creature is often put down beyond everybody's terrain. It keeps the height its spawner gave it until
+      // the ground there is known; only a player cannot wait.
+      if (!world.has(entityId, ActivePlayer::class) && !chunkService.isGroundKnownAt(position.x, position.y)) continue
+
       moveInsideWorld(position)
       val z = groundHeight.standingZAt(position.toVec3L())
 

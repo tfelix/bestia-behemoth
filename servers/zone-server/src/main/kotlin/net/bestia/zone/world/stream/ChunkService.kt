@@ -389,12 +389,8 @@ class ChunkService(
    */
   fun surfaceSlabsOf(column: ChunkPos): IntArray {
     val key = column.x to column.y
-    val generated = slabs.getOrPut(key) {
-      computed++
-      metrics.slabComputed()
-      slabChanges++
-      computeSurfaceSlabs(column)
-    }
+    val generated = slabs[key]
+      ?: sampleColumn(column, columnHeights[heightKeyOf(column)]).also { takeColumn(column, it) }.slabs
 
     return withEdits(key, generated)
   }
@@ -406,17 +402,25 @@ class ChunkService(
    *
    * This is what [surfaceSlabsOf] costs on fresh ground - a feature query and noise for every column of the
    * chunk, 100 ms or more - so a tick that has to wait for it stalls for that long, and so does everything the
-   * tick had already computed and not yet sent. [computeSurfaceSlabs] reads only the immutable world, so any
-   * thread may run it; the cache itself is only ever touched here, on the tick.
+   * tick had already computed and not yet sent. [sampleColumn] reads only the immutable world, so any thread may
+   * run it; the caches are only ever touched here, on the tick.
+   *
+   * The heights it samples on the way are kept too, so that [surfaceElevationAt] finds them wherever a player
+   * has terrain.
    */
   fun requestSurfaceSlabs(column: ChunkPos) {
     val key = column.x to column.y
     if (key in slabs || key in slabsInFlight) return
 
+    val knownHeights = columnHeights[heightKeyOf(column)]
     slabsInFlight.add(key)
     workers.submit(
-      work = { computeSurfaceSlabs(column) },
-      deliver = { result -> takeSlabs(key, result) }
+      work = { sampleColumn(column, knownHeights) },
+      deliver = { result ->
+        slabsInFlight.remove(key)
+        result.onSuccess { takeColumn(column, it) }
+          .onFailure { LOG.warn(it) { "Slabs of column $key failed; the next manifest asks again" } }
+      }
     )
   }
 
@@ -425,21 +429,27 @@ class ChunkService(
   /** Whether [requestSurfaceSlabs] has [column] on a worker already. */
   fun slabsInFlight(column: ChunkPos): Boolean = (column.x to column.y) in slabsInFlight
 
-  private fun takeSlabs(key: Pair<Int, Int>, result: Result<IntArray>) {
-    slabsInFlight.remove(key)
+  /** What one pass over a column's heightfield yields. */
+  private class SampledColumn(val heights: ColumnHeights, val slabs: IntArray)
 
-    val generated = result.getOrElse {
-      LOG.warn(it) { "Slabs of column $key failed; the next manifest asks again" }
-      return
-    }
+  /** Pure, so it may run on any thread. */
+  private fun sampleColumn(column: ChunkPos, knownHeights: ColumnHeights?): SampledColumn {
+    val heights = knownHeights ?: sampleHeights(column)
+
+    return SampledColumn(heights, computeSurfaceSlabs(column, heights))
+  }
+
+  private fun takeColumn(column: ChunkPos, sampled: SampledColumn) {
+    keepHeights(column, sampled.heights)
 
     // A synchronous [surfaceSlabsOf] may have got there first, and its answer is the same one.
+    val key = column.x to column.y
     if (key in slabs) return
 
     computed++
     metrics.slabComputed()
     slabChanges++
-    slabs[key] = generated
+    slabs[key] = sampled.slabs
   }
 
   /**
@@ -497,15 +507,55 @@ class ChunkService(
    */
   private val columnHeights = Lru<Long, ColumnHeights>(COLUMN_HEIGHT_CAPACITY)
 
-  private fun heightsOf(chunkX: Int, chunkY: Int): ColumnHeights =
-    columnHeights.getOrPut((chunkX.toLong() shl 32) or (chunkY.toLong() and 0xFFFFFFFFL)) {
-      loaded.columns.heights(ChunkPos(chunkX, chunkY, 0), 0)
-    }
+  private fun heightsOf(column: ChunkPos): ColumnHeights {
+    return columnHeights.getOrPut(heightKeyOf(column)) { sampleHeights(column) }
+  }
 
-  private fun computeSurfaceSlabs(column: ChunkPos): IntArray {
-    // Not through [heightsOf]: a manifest computes a whole view volume once, and would push out the columns
-    // players actually stand on.
-    val heights = loaded.columns.heights(ChunkPos(column.x, column.y, 0), 0)
+  private fun heightKeyOf(column: ChunkPos): Long {
+    return (column.x.toLong() shl 32) or (column.y.toLong() and 0xFFFFFFFFL)
+  }
+
+  private fun sampleHeights(column: ChunkPos): ColumnHeights {
+    return loaded.columns.heights(ChunkPos(column.x, column.y, 0), 0)
+  }
+
+  /** A column named from across the world seam is left out: readers ask under its one [normalise]d name. */
+  private fun keepHeights(column: ChunkPos, heights: ColumnHeights) {
+    if (normalise(column) == column) columnHeights[heightKeyOf(column)] = heights
+  }
+
+  private val heightsWithWorkers = HashSet<Long>()
+
+  /**
+   * Whether [surfaceElevationAt] would answer from memory. When not, a worker is asked for the column, so a
+   * later call finds it: for ground nobody looks at yet, which is not worth sampling on the tick.
+   */
+  fun isGroundKnownAt(voxelX: Long, voxelY: Long): Boolean {
+    // Off the world, which is an answer and costs nothing.
+    val localised = ChunkCoords.localise(loaded.config, voxelX, voxelY, 0) ?: return true
+    val column = normalise(localised.chunk)
+    val key = heightKeyOf(column)
+
+    if (key in columnHeights) return true
+    if (key in heightsWithWorkers || slabsInFlight(column)) return false
+    // Few at a time: these workers also encode the terrain players wait for.
+    if (heightsWithWorkers.size >= HEIGHTS_WITH_WORKERS) return false
+
+    heightsWithWorkers.add(key)
+    workers.submit(
+      work = { sampleHeights(column) },
+      deliver = { result ->
+        heightsWithWorkers.remove(key)
+        result.onSuccess { keepHeights(column, it) }
+          .onFailure { LOG.warn(it) { "Heights of $column failed; the next ask tries again" } }
+      }
+    )
+
+    // Without workers the answer is there already.
+    return key in columnHeights
+  }
+
+  private fun computeSurfaceSlabs(column: ChunkPos, heights: ColumnHeights): IntArray {
     val seaSlabs = ChunkCoords.seaSurfaceSlabs(loaded.config)
 
     var lowest = Double.POSITIVE_INFINITY
@@ -560,7 +610,7 @@ class ChunkService(
     val localised = ChunkCoords.localise(loaded.config, voxelX, voxelY, 0) ?: return null
     val column = normalise(localised.chunk)
 
-    return heightsOf(column.x, column.y)[localised.localX, localised.localY]
+    return heightsOf(column)[localised.localX, localised.localY]
   }
 
   fun merged(chunk: ChunkPos): VoxelChunk = loaded.store.merged(chunk)
@@ -1392,8 +1442,13 @@ class ChunkService(
   private companion object {
     private val LOG = KotlinLogging.logger { }
 
-    /** Chunk columns of ground heights kept for movement, weather and fire; about 8 KB each. */
-    private const val COLUMN_HEIGHT_CAPACITY = 1024
+    /**
+     * Chunk columns of ground heights kept for spawns, movement, weather and fire; about 8 KB each. Every view a
+     * worker samples lands in here, so it has to hold many views before it pushes out ground that is in use.
+     */
+    private const val COLUMN_HEIGHT_CAPACITY = 4096
+
+    private const val HEIGHTS_WITH_WORKERS = 8
 
     /** Column summaries of undug chunks kept for roof checks; about 32 KB each. */
     private const val BASE_SUMMARY_CAPACITY = 1024
