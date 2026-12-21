@@ -321,6 +321,12 @@ func _process(delta: float) -> void:
 	# visible jump of a pixel or two.
 	_sky.set_shader_parameter("star_rotation", TAU * _clock.HourOfDay / float(_clock.HoursPerDay))
 
+	# Unthrottled for the same reason, scaled up by the horizon: near sunset a ten-second step moves a long
+	# shadow's tip by most of a metre and re-lays the shadow map's stretched texels under every edge at once.
+	# The shadow map is redrawn every frame either way, so turning the light costs nothing.
+	var progress: float = _solar_progress(_clock.HourOfDay)
+	_sun.rotation = _light_rotation(_arc_elevation(progress), _arc_azimuth(progress))
+
 	# Unthrottled, and it has to be: a stroke is shorter than one throttled pass, so a flash applied on that
 	# beat would be on screen for ten seconds or missed entirely.
 	_tick_lightning(delta)
@@ -339,8 +345,8 @@ func _apply_lights(daylight: float, twilight: float) -> void:
 	#
 	# Elevation straight from the light level would hold the sun at its peak for the whole fourteen-hour
 	# day, and a sun that does not move casts shadows that do not move. This is its own curve.
-	var elevation: float = deg_to_rad(peak_elevation_degrees) * sin(PI * progress)
-	var azimuth: float = deg_to_rad(base_azimuth_degrees + (progress - 0.5) * sweep_degrees)
+	var elevation: float = _arc_elevation(progress)
+	var azimuth: float = _arc_azimuth(progress)
 
 	# Both of these come off one curve - see WeatherLook.Diffusion. A broken deck leaves the sun where it was;
 	# only a deck that has closed over dims it, and it widens it in the same breath.
@@ -351,7 +357,6 @@ func _apply_lights(daylight: float, twilight: float) -> void:
 	# gives sharp black shadows in a grey world, which is what an eclipse looks like rather than a dull day.
 	var softness := _sun_angular_degrees()
 
-	_sun.rotation = _light_rotation(elevation, azimuth)
 	_sun.light_energy = sun_energy * daylight * dimming
 	_sun.light_specular = lerpf(1.0, overcast_sun_specular, _diffusion())
 	_sun.light_color = _graded(sun_day_colour.lerp(sun_twilight_colour, twilight), &"light_tint")
@@ -376,8 +381,8 @@ func _apply_moon(sun_progress: float, daylight: float, dimming: float, softness:
 
 	# Two units of progress are one whole day, see _solar_progress.
 	var progress := fposmod(sun_progress - 2.0 * phase, 2.0)
-	var elevation: float = deg_to_rad(peak_elevation_degrees) * sin(PI * progress)
-	var azimuth: float = deg_to_rad(base_azimuth_degrees + (progress - 0.5) * sweep_degrees)
+	var elevation: float = _arc_elevation(progress)
+	var azimuth: float = _arc_azimuth(progress)
 
 	# Never below the floor, whatever the phase or wherever the moon is: a night lit only by ambient sky is
 	# flat (see moon_energy). Above it, a full moon high in the sky is what makes a bright night.
@@ -416,6 +421,16 @@ func _apply_sun_disc(elevation: float, azimuth: float, twilight: float, dimming:
 		_graded(sun_day_colour.lerp(sun_twilight_colour, maxf(twilight, 0.35)), &"light_tint"))
 	_sky.set_shader_parameter("sun_disc_energy", sun_disc_energy * dimming)
 	_sky.set_shader_parameter("glow_strength", sun_glow_strength * dimming)
+
+
+## The elevation of the arc both lights run on, in radians, at a [method _solar_progress] value.
+func _arc_elevation(progress: float) -> float:
+	return deg_to_rad(peak_elevation_degrees) * sin(PI * progress)
+
+
+## The bearing of the arc both lights run on, in radians, at a [method _solar_progress] value.
+func _arc_azimuth(progress: float) -> float:
+	return deg_to_rad(base_azimuth_degrees + (progress - 0.5) * sweep_degrees)
 
 
 ## A bearing and an elevation as an Euler rotation for a light pointing along its own -Z, with the
