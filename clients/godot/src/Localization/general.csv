@@ -2337,6 +2337,14 @@ SETTINGS_BUS_EFFECTS,Effects,Effekte
 SETTINGS_BUS_INTERFACE,Interface,Oberfläche
 SETTINGS_FULLSCREEN,Fullscreen,Vollbild
 SETTINGS_VSYNC,Vertical sync,Vertikale Synchronisation
+SETTINGS_UI_SCALE,Interface size,Größe der Oberfläche
+SETTINGS_UI_SCALE_TIP,"On a small screen the interface grows only as far as everything still fits.","Auf einem kleinen Bildschirm wächst die Oberfläche nur so weit, wie noch alles passt."
+SETTINGS_QUALITY,Graphics quality,Grafikqualität
+SETTINGS_QUALITY_LOW,Low,Niedrig
+SETTINGS_QUALITY_MEDIUM,Medium,Mittel
+SETTINGS_QUALITY_HIGH,High,Hoch
+SETTINGS_RENDER_SCALE,3D resolution,3D-Auflösung
+SETTINGS_RENDER_SCALE_TIP,A lower value runs faster but draws the world less sharply. The interface stays sharp.,"Ein niedriger Wert läuft schneller, zeichnet die Welt aber unschärfer. Die Oberfläche bleibt scharf."
 SETTINGS_CHAT_FILTER,Filter bad words,Schimpfwörter filtern
 SETTINGS_CHAT_FILTER_TIP,"Masks bad words in chat, letters and the guild message. Lines already shown stay as they are.","Verdeckt Schimpfwörter im Chat, in Briefen und in der Gildennachricht. Bereits angezeigte Zeilen bleiben, wie sie sind."
 SETTINGS_CRASH_REPORTS,Send crash reports,Absturzberichte senden

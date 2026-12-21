@@ -37,6 +37,15 @@ const _WINDOW_KEYS := [
 	["SETTINGS_KEY_MENU", &"ui_cancel"],
 ]
 
+const _UI_SCALES: Array[float] = [0.8, 0.9, 1.0, 1.1, 1.25, 1.5, 1.75, 2.0]
+const _RENDER_SCALES: Array[float] = [0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
+
+const _QUALITY_LABELS := {
+	GraphicsSettings.Quality.LOW: "SETTINGS_QUALITY_LOW",
+	GraphicsSettings.Quality.MEDIUM: "SETTINGS_QUALITY_MEDIUM",
+	GraphicsSettings.Quality.HIGH: "SETTINGS_QUALITY_HIGH",
+}
+
 var _back_button: Button
 
 
@@ -150,7 +159,59 @@ func _build_video_tab() -> Control:
 		SettingsManager.save()
 	)
 	grid.add_child(vsync)
+
+	grid.add_child(_name_label("SETTINGS_UI_SCALE"))
+	var ui_scale := _scale_picker(_UI_SCALES, settings.ui_scale, func(scale: float) -> void:
+		settings.ui_scale = scale
+		DisplaySettings.apply_ui_scale()
+	)
+	ui_scale.tooltip_text = "SETTINGS_UI_SCALE_TIP"
+	grid.add_child(ui_scale)
+
+	grid.add_child(_name_label("SETTINGS_QUALITY"))
+	var quality := _picker()
+	for level in _QUALITY_LABELS:
+		quality.add_item(_QUALITY_LABELS[level], level)
+	quality.select(quality.get_item_index(GraphicsSettings.quality()))
+	quality.item_selected.connect(func(index: int) -> void:
+		settings.graphics_quality = quality.get_item_id(index)
+		GraphicsSettings.apply()
+		SettingsManager.save()
+	)
+	grid.add_child(quality)
+
+	grid.add_child(_name_label("SETTINGS_RENDER_SCALE"))
+	var render_scale := _scale_picker(_RENDER_SCALES, settings.render_scale, func(scale: float) -> void:
+		settings.render_scale = scale
+		GraphicsSettings.apply()
+	)
+	render_scale.tooltip_text = "SETTINGS_RENDER_SCALE_TIP"
+	grid.add_child(render_scale)
 	return tab
+
+
+## A list of percentages with the one nearest to [param current] chosen. [param choose] takes the picked scale,
+## which is saved after it.
+func _scale_picker(scales: Array[float], current: float, choose: Callable) -> OptionButton:
+	var picker := _picker()
+	var nearest := 0
+	for index in scales.size():
+		picker.add_item(_percent(scales[index]))
+		if absf(scales[index] - current) < absf(scales[nearest] - current):
+			nearest = index
+	picker.select(nearest)
+	picker.item_selected.connect(func(index: int) -> void:
+		choose.call(scales[index])
+		SettingsManager.save()
+	)
+	return picker
+
+
+func _picker() -> OptionButton:
+	var picker := OptionButton.new()
+	picker.custom_minimum_size = Vector2(160, 0)
+	picker.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	return picker
 
 
 func _build_chat_tab() -> Control:

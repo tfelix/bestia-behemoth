@@ -287,6 +287,15 @@ func _ready() -> void:
 
 	_clear_fog_begin = _environment.fog_depth_begin
 	_clear_fog_end = _environment.fog_depth_end
+	apply_graphics_quality()
+
+
+## Called on the group by [GraphicsSettings] when the player changes the level.
+func apply_graphics_quality() -> void:
+	var level := GraphicsSettings.quality()
+	_environment.ssao_enabled = level >= GraphicsSettings.Quality.MEDIUM
+	_environment.ssil_enabled = level >= GraphicsSettings.Quality.HIGH
+	_environment.sdfgi_enabled = level >= GraphicsSettings.Quality.HIGH
 
 
 func _process(delta: float) -> void:

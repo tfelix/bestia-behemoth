@@ -48,6 +48,8 @@ signal inn_window_toggled(is_open: bool)
 @onready var _minimap: Minimap = $Minimap
 @onready var _map_overlay: MapOverlay = $MapOverlay
 @onready var _chat: Chat = $Chat
+## Where the scene puts the chat, for a screen wide enough.
+@onready var _chat_bottom := _chat.offset_bottom
 @onready var _weather: Weather = $Weather
 @onready var _map_marks: MapMarks = $MapMarks
 @onready var _mark_name_popup: MarkNamePopup = $MarkNamePopup
@@ -128,6 +130,9 @@ func _ready() -> void:
 	var inventory := _inventory_win.get_content() as Inventory
 	_ground_drop_zone.inventory = inventory
 	_shortcuts.inventory = inventory
+	_keep_chat_off_shortcuts()
+	get_viewport().size_changed.connect(_keep_chat_off_shortcuts)
+	_shortcuts.resized.connect(_keep_chat_off_shortcuts)
 	(_emotes_win.get_content() as EmoteWindow).shortcuts = _shortcuts
 
 	var equipment := _equipment_win.get_content() as Equipment
@@ -722,16 +727,30 @@ func _on_shop_opened() -> void:
 	_dock_side_by_side(_shop_win, _inventory_win)
 
 
+## On a narrow screen the chat reaches the shortcut bar, which it would draw over. It then sits above the bar.
+func _keep_chat_off_shortcuts() -> void:
+	const GAP := 8.0
+	var bar := _shortcuts.get_rect()
+	var bottom := _chat_bottom
+	if _chat.get_rect().end.x + GAP > bar.position.x:
+		bottom = bar.position.y - GAP - size.y
+	var moved := bottom - _chat.offset_bottom
+	_chat.offset_top += moved
+	_chat.offset_bottom += moved
+
+
 ## Puts [param left] and [param right] next to each other, the pair centred in the viewport.
 func _dock_side_by_side(left: Control, right: Control) -> void:
 	const GAP := 8.0
 	var bounds := get_viewport().get_visible_rect().size
-	var width := left.size.x + GAP + right.size.x
-	var top := maxf(0.0, (bounds.y - maxf(left.size.y, right.size.y)) / 2.0)
+	var left_size := left.size * left.scale
+	var right_size := right.size * right.scale
+	var width := left_size.x + GAP + right_size.x
+	var top := maxf(0.0, (bounds.y - maxf(left_size.y, right_size.y)) / 2.0)
 	var start := maxf(0.0, (bounds.x - width) / 2.0)
 
 	left.position = Vector2(start, top).round()
-	right.position = Vector2(start + left.size.x + GAP, top).round()
+	right.position = Vector2(start + left_size.x + GAP, top).round()
 
 
 func _on_shop_closed() -> void:

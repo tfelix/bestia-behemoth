@@ -41,6 +41,7 @@ func _ready() -> void:
 		# collapses the widget instead of matching the content's authored size.
 		_content_control.custom_minimum_size = authored_size.ceil()
 	minimum_size_changed.connect(_fit_to_content)
+	get_viewport().size_changed.connect(_fit_to_content)
 	_fit_to_content()
 
 
@@ -49,13 +50,20 @@ func _ready() -> void:
 ## came up a screen tall.
 func _fit_to_content() -> void:
 	size = get_combined_minimum_size()
+	_shrink_to_viewport()
 	if not _placed_by_player:
 		_center_in_viewport()
 
 
+## A window larger than the screen is drawn smaller, so its lower edge stays in reach.
+func _shrink_to_viewport() -> void:
+	var room := get_viewport_rect().size / size.max(Vector2.ONE)
+	scale = Vector2.ONE * minf(1.0, minf(room.x, room.y))
+
+
 func _center_in_viewport() -> void:
 	var bounds := get_viewport_rect().size
-	position = ((bounds - size) / 2).round()
+	position = ((bounds - size * scale) / 2).round()
 
 
 func get_content() -> Control:
@@ -66,16 +74,14 @@ func _on_title_bar_gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		_dragging = event.pressed
 	elif event is InputEventMouseMotion and _dragging:
-		position += event.relative
+		position += event.relative * scale
 		_placed_by_player = true
 
 
 func _process(_delta: float) -> void:
 	if not visible:
 		return
-	var bounds := get_viewport_rect().size
-	var clamped_position := position
-	clamped_position.x = clampf(clamped_position.x, 0, maxf(0, bounds.x - size.x))
-	clamped_position.y = clampf(clamped_position.y, 0, maxf(0, bounds.y - size.y))
+	var room := (get_viewport_rect().size - size * scale).max(Vector2.ZERO)
+	var clamped_position := position.clamp(Vector2.ZERO, room)
 	if clamped_position != position:
 		position = clamped_position

@@ -81,6 +81,15 @@ const FORMAT_VERSION := 1
 
 @export var vsync: bool = true
 
+## How large the interface is drawn, applied by [DisplaySettings], which holds it back on a small window.
+@export var ui_scale: float = 1.0
+
+## A [enum GraphicsSettings.Quality].
+@export var graphics_quality: int = GraphicsSettings.Quality.HIGH
+
+## The share of the window's resolution the 3D picture is rendered at, from 0.5 to 1. The interface stays sharp.
+@export var render_scale: float = 1.0
+
 @export_group("Language")
 
 ## A locale code such as "de", applied by [LanguageSettings]. Empty follows the system's language.
