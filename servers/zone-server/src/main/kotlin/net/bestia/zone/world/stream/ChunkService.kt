@@ -885,7 +885,8 @@ class ChunkService(
    *
    * An unedited chunk is generated, encoded and compressed on a [ChunkWorkers] thread, at most
    * [ChunkStreamConfig.encodesPerTick] of them per tick and each only once however many players want it. An
-   * edited chunk is encoded here: its base is hot near the edit, and a chunk dug every tick must not wait.
+   * edited chunk is encoded here, because one that is dug every tick must not wait. A worker only makes its base
+   * first where that is not in memory, as after a restart.
    */
   fun readyDataMessage(chunk: ChunkPos): ChunkDataSMSG? {
     val revision = revisionOf(chunk)
@@ -903,7 +904,7 @@ class ChunkService(
     encodesLeft--
     metrics.spent(ChunkStreamMetrics.Allowance.ENCODE, 1)
 
-    if (revision > 0) return dataMessageFor(chunk)
+    if (revision > 0 && hasBase(chunk)) return dataMessageFor(chunk)
 
     inFlight.add(chunk)
     // Nothing is stored for revision 0 - that was the miss above - so the worker has the hot chunk or generates.
@@ -945,7 +946,10 @@ class ChunkService(
   }
 
   private fun readyCached(chunk: ChunkPos): ChunkDataSMSG? {
-    return encoded[chunk, revisionOf(chunk)]?.let { messageOf(it) }
+    val revision = revisionOf(chunk)
+    if (revision > 0 && hasBase(chunk)) return dataMessageFor(chunk)
+
+    return encoded[chunk, revision]?.let { messageOf(it) }
   }
 
   /**
@@ -1425,7 +1429,7 @@ class ChunkService(
       val chunk = derived.beginBuild() ?: break
       begun++
 
-      if (!buildDerivedOnWorker(chunk)) {
+      if (!buildDerivedOnWorker(chunk) && !fetchBasesOnWorker(chunk)) {
         // One merge for both: it is the expensive half of either build.
         val merged = loaded.store.merged(chunk)
         val voxelsOf = { wanted: ChunkPos -> if (wanted == chunk) merged else loaded.store.merged(wanted) }
@@ -1454,7 +1458,7 @@ class ChunkService(
    * pure materializer the encoding workers use, and the tick adopts the result so the next reader finds it hot.
    *
    * Only for a chunk and a slab above it that nobody has dug in. An edit lives in the store's delta, which the
-   * tick mutates, so those few build here as they always did.
+   * tick mutates, so those few build here as they always did; see [fetchBasesOnWorker].
    */
   private fun buildDerivedOnWorker(chunk: ChunkPos): Boolean {
     val upper = chunk.copy(z = chunk.z + 1)
@@ -1496,6 +1500,38 @@ class ChunkService(
       }
     )
 
+    return true
+  }
+
+  /**
+   * Has a worker generate what is missing of [chunk] and the slab above it, and puts the build back in the queue
+   * until that is there: a dug chunk is built on the tick, but it need not be generated there. False when the
+   * build can go ahead now.
+   */
+  private fun fetchBasesOnWorker(chunk: ChunkPos): Boolean {
+    // A baked chunk is stored whole and has no use for its base.
+    val missing = listOf(chunk, chunk.copy(z = chunk.z + 1)).filterNot { hasBase(it) || loaded.store.isBaked(it) }
+    if (missing.isEmpty()) return false
+
+    val derived = loaded.derived
+    val materializer = worldService.generated.materializer
+    var isDelivered = false
+    var isWaiting = false
+
+    workers.submit(
+      work = { missing.map { encodeBase(it, materializer.materialize(it)) } },
+      deliver = { result ->
+        isDelivered = true
+        result.onSuccess { bases -> bases.forEach { takeBase(it) } }
+          .onFailure { LOG.warn(it) { "The ground of dug chunk $chunk failed to generate; the next build tries again" } }
+        if (isWaiting) derived.abandonBuild(chunk)
+      }
+    )
+
+    // Without workers the bases are there already.
+    if (isDelivered) return false
+
+    isWaiting = true
     return true
   }
 

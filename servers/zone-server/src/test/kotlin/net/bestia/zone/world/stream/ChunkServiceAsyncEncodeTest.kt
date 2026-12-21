@@ -206,6 +206,46 @@ class ChunkServiceAsyncEncodeTest {
     assertEquals(0, jobs.size)
   }
 
+  @Test
+  fun `after a restart a worker makes the base of a dug chunk before the tick encodes it`() {
+    val (chunk, brush) = carvable()
+    val service = restarted(chunk, brush)
+
+    assertNull(service.readyDataMessage(chunk))
+    assertEquals(1, jobs.size)
+    runWorkers()
+
+    val ready = assertNotNull(service.readyDataMessage(chunk))
+    val inline = service().also { it.carve(brush) }.dataMessageFor(chunk)
+    assertEquals(1, ready.revision)
+    assertContentEquals(inline.payload, ready.payload)
+    assertEquals(inline.baseHash, ready.baseHash)
+  }
+
+  @Test
+  fun `after a restart a worker makes the base of a dug chunk before the tick rebuilds its walkability`() {
+    val (chunk, brush) = carvable()
+    val service = restarted(chunk, brush)
+    service.derived().track(chunk)
+
+    service.rebuildDerived()
+    assertEquals(1, jobs.size)
+    assertTrue(service.derived().isStale(chunk))
+    runWorkers()
+
+    service.rebuildDerived()
+    assertEquals(0, jobs.size, "built on the tick, from the edits as they are now")
+    assertFalse(service.derived().isStale(chunk))
+  }
+
+  private fun restarted(chunk: ChunkPos, brush: CarveBrush): ChunkService {
+    val before = service()
+    before.carve(brush)
+    val saved = before.drainUnsaved().single { it.chunk == chunk }
+
+    return service().also { it.restore(saved) }
+  }
+
   private fun inlineElevationAt(voxelX: Long, voxelY: Long): Double? {
     return service().surfaceElevationAt(voxelX, voxelY)
   }
