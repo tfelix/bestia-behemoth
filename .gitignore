@@ -68,6 +68,8 @@ TestResults/
 .vs/
 *.vcxproj*
 *.sln
+# Godot exports no C# without it.
+!clients/godot/src/*.sln
 *.user
 *.suo
 
