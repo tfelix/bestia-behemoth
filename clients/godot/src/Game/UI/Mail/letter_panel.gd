@@ -10,6 +10,8 @@ signal notice(text: String)
 ## The player wants the Won & Bought window, which lists auction goods waiting at linked houses.
 signal won_bought_requested()
 
+signal unread_changed(count: int)
+
 ## Must match Letter.MAX_SUBJECT_LENGTH and MAX_BODY_LENGTH on the server, which refuses anything longer.
 const MAX_SUBJECT_LENGTH := 60
 const MAX_BODY_LENGTH := 1000
@@ -50,6 +52,8 @@ func _ready() -> void:
 	ConnectionManager.on(LetterSentSMSG).connect(_on_sent)
 	ConnectionManager.on(OperationError).connect(_on_refused)
 	visibility_changed.connect(_on_visibility_changed)
+	# Asked once on entering the world, so letters that came while the player was away are counted.
+	ConnectionManager.on(SelfSMSG).connect(func(_msg: SelfSMSG) -> void: PostRequests.request_letters(), CONNECT_ONE_SHOT)
 
 
 ## Opens the form with the recipient filled in, as Reply does.
@@ -177,6 +181,7 @@ func _rebuild_list() -> void:
 	_empty.visible = _letters.is_empty()
 	for letter in _letters:
 		_list.add_child(_row(letter))
+	unread_changed.emit(_letters.filter(func(letter: LetterEntry) -> bool: return not letter.Read).size())
 
 
 func _row(letter: LetterEntry) -> Button:

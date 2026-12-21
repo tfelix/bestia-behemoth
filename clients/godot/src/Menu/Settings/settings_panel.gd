@@ -19,12 +19,11 @@ const _BUS_LABELS := {
 	&"Interface": "SETTINGS_BUS_INTERFACE",
 }
 
-## The windows a key opens, in the order of the profile's menu buttons. Read from the input map rather than
+## The windows a key opens, roughly in the order of the HUD's buttons. Read from the input map rather than
 ## written out, so the list cannot fall behind a changed binding.
 const _WINDOW_KEYS := [
-	["SETTINGS_KEY_STATUS", &"toggle_status"],
+	["SETTINGS_KEY_CHARACTER", &"toggle_character"],
 	["SETTINGS_KEY_INVENTORY", &"toggle_inventory"],
-	["SETTINGS_KEY_EQUIPMENT", &"toggle_equipment"],
 	["SETTINGS_KEY_SKILLS", &"toggle_skills"],
 	["SETTINGS_KEY_PARTY", &"toggle_party"],
 	["SETTINGS_KEY_GUILD", &"toggle_guild"],

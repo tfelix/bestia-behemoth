@@ -29,8 +29,16 @@ show_north = true
 show_plain_walks = false
 marker_scale = 2.0
 
+[node name="Reference" type="Label" parent="Margin"]
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 8
+mouse_filter = 1
+theme_type_variation = &"BarLabel"
+
 [node name="Hint" type="Label" parent="Margin" unique_id=230960757]
 layout_mode = 2
+size_flags_vertical = 8
 theme_type_variation = &"Caption"
 text = "M"
 horizontal_alignment = 2

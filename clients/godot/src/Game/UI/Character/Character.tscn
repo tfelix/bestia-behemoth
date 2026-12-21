@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/UI/Character/character_panel.gd" id="1_char"]
+[ext_resource type="PackedScene" uid="uid://cq1eqwin0001" path="res://Game/UI/Equipment/Equipment.tscn" id="2_equip"]
+[ext_resource type="PackedScene" path="res://Game/UI/StatusPoints/StatusPoints.tscn" id="3_status"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_half"]
+
+[node name="Character" type="PanelContainer" node_paths=PackedStringArray("equipment", "status_points")]
+theme_type_variation = &"WindowBody"
+script = ExtResource("1_char")
+equipment = NodePath("Halves/Equipment")
+status_points = NodePath("Halves/StatusPoints")
+
+[node name="Halves" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Equipment" parent="Halves" instance=ExtResource("2_equip")]
+custom_minimum_size = Vector2(340, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_half")
+
+[node name="Divider" type="VSeparator" parent="Halves"]
+layout_mode = 2
+
+[node name="StatusPoints" parent="Halves" instance=ExtResource("3_status")]
+custom_minimum_size = Vector2(390, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_half")

@@ -10,8 +10,7 @@
 [ext_resource type="PackedScene" uid="uid://b1nffouceksfy" path="res://Game/UI/WidgetWindow/WidgetWindow.tscn" id="8_wdgtw"]
 [ext_resource type="PackedScene" uid="uid://cip6lbglf50vh" path="res://Game/UI/BuffList/BuffList.tscn" id="9_74y3c"]
 [ext_resource type="PackedScene" uid="uid://df51h0nyi66q4" path="res://Game/UI/Options/Options.tscn" id="10_opts"]
-[ext_resource type="PackedScene" uid="uid://cq1eqwin0001" path="res://Game/UI/Equipment/Equipment.tscn" id="11_equip"]
-[ext_resource type="PackedScene" path="res://Game/UI/StatusPoints/StatusPoints.tscn" id="12_status"]
+[ext_resource type="PackedScene" path="res://Game/UI/Character/Character.tscn" id="12_character"]
 [ext_resource type="PackedScene" uid="uid://bgk82i8fwg1a2" path="res://Game/UI/Dialog/MessageDialog.tscn" id="13_dialog"]
 [ext_resource type="PackedScene" path="res://Game/UI/Clock/Clock.tscn" id="14_clock"]
 [ext_resource type="PackedScene" uid="uid://bcrafting0win" path="res://Game/UI/Crafting/Crafting.tscn" id="15_craft"]
@@ -196,17 +195,11 @@ layout_mode = 1
 content = ExtResource("6_61e43")
 window_title = "SKILLS_TITLE"
 
-[node name="EquipmentWin" parent="." unique_id=2084369025 instance=ExtResource("8_wdgtw")]
+[node name="CharacterWin" parent="." unique_id=2084369026 instance=ExtResource("8_wdgtw")]
 visible = false
 layout_mode = 1
-content = ExtResource("11_equip")
-window_title = "WINDOW_EQUIPMENT"
-
-[node name="StatusWin" parent="." unique_id=2084369026 instance=ExtResource("8_wdgtw")]
-visible = false
-layout_mode = 1
-content = ExtResource("12_status")
-window_title = "WINDOW_STATUS"
+content = ExtResource("12_character")
+window_title = "WINDOW_CHARACTER"
 
 [node name="CraftingWin" parent="." unique_id=2084369027 instance=ExtResource("8_wdgtw")]
 visible = false
@@ -488,10 +481,9 @@ script = ExtResource("103_priest")
 [node name="WorldEnd" parent="." instance=ExtResource("99_world_end")]
 layout_mode = 1
 
-[connection signal="equipment_win_toggled" from="TopLeftColumn/MasterProfile" to="." method="_on_master_profile_equipment_win_toggled"]
+[connection signal="character_win_toggled" from="TopLeftColumn/MasterProfile" to="." method="_on_master_profile_character_win_toggled"]
 [connection signal="inventory_win_toggled" from="TopLeftColumn/MasterProfile" to="." method="_on_master_profile_inventory_win_toggled"]
-[connection signal="skills_win_toggled" from="TopLeftColumn/MasterProfile" to="." method="_on_master_profile_skills_win_toggled"]
-[connection signal="status_win_toggled" from="TopLeftColumn/MasterProfile" to="." method="_on_master_profile_status_win_toggled"]
+[connection signal="skills_win_toggled" from="Shortcuts" to="." method="_on_shortcuts_skills_win_toggled"]
 [connection signal="party_win_toggled" from="TopLeftColumn/MasterProfile" to="." method="_on_master_profile_party_win_toggled"]
 [connection signal="guild_win_toggled" from="TopLeftColumn/MasterProfile" to="." method="_on_master_profile_guild_win_toggled"]
 [connection signal="compendium_win_toggled" from="TopLeftColumn/MasterProfile" to="." method="_on_master_profile_compendium_win_toggled"]
@@ -500,4 +492,4 @@ layout_mode = 1
 [connection signal="letters_win_toggled" from="TopLeftColumn/MasterProfile" to="." method="_on_master_profile_letters_win_toggled"]
 [connection signal="deck_builder_win_toggled" from="TopLeftColumn/MasterProfile" to="." method="_on_master_profile_deck_builder_win_toggled"]
 [connection signal="crafting_win_toggled" from="TopLeftColumn/MasterProfile" to="." method="_on_master_profile_crafting_win_toggled"]
-[connection signal="emotes_win_toggled" from="TopLeftColumn/MasterProfile" to="." method="_on_master_profile_emotes_win_toggled"]
+[connection signal="emotes_win_toggled" from="Shortcuts" to="." method="_on_shortcuts_emotes_win_toggled"]

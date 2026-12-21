@@ -6,34 +6,29 @@ const WEIGHT_UNITS_PER_KG := 100.0
 
 ## The menu buttons show only an icon, so their tooltips name the key that opens the same window.
 const _MENU_HOTKEYS := {
-	"Status": "toggle_status",
+	"Character": "toggle_character",
 	"Items": "toggle_inventory",
-	"Equip": "toggle_equipment",
-	"Skills": "toggle_skills",
-	"Party": "toggle_party",
-	"Guild": "toggle_guild",
-	"Order": "toggle_order",
-	"Compendium": "toggle_compendium",
 	"Quests": "toggle_quest_log",
-	"Emotes": "toggle_emotes",
-	"Letters": "toggle_letters",
+	"Compendium": "toggle_compendium",
 }
+
+## The item ids of the social menu in the scene.
+enum _Social { PARTY, GUILD, ORDER, LETTERS }
+
+const _SOCIAL_HOTKEYS := {
+	_Social.PARTY: "toggle_party",
+	_Social.GUILD: "toggle_guild",
+	_Social.ORDER: "toggle_order",
+	_Social.LETTERS: "toggle_letters",
+}
+
+const _SOCIAL_ICON_WIDTH := 16
 
 var _master_info: MasterInfo
 var _shown_entity_id: int = 0
 
-# Last tile written to the position label, and whether anything has been written yet.
-var _shown_tile: Vector3i = Vector3i.ZERO
-var _has_shown_tile: bool = false
-
-## The world's size in metres and a voxel's edge, from the map's [code]/meta[/code]; zero until it answers, and
-## until then the position shows no grid reference.
-var _world_metres := Vector2.ZERO
-var _metres_per_voxel := 1.0
-
 @onready var _master_name: Label = %MasterName
 @onready var _level: Label = %Level
-@onready var _position: Label = %Position
 @onready var _health_bar: ProgressBar = %HealthBar
 @onready var _hp_value: Label = %HPValue
 @onready var _mana_bar: ProgressBar = %ManaBar
@@ -45,21 +40,20 @@ var _metres_per_voxel := 1.0
 @onready var _portrait: Control = %Portrait
 @onready var _weight_label: Label = %WeightLabel
 @onready var _gold_label: Label = %GoldLabel
-## The master's global honor, red below zero where townsfolk turn cold.
-@onready var _honor_label: Label = %HonorLabel
 @onready var _profile_portrait = %ProfileImage
 @onready var _menu: Container = %Menu
+## Holds what the player opens now and then: party, guild, Order and letters.
+@onready var _social: MenuButton = %Social
+@onready var _unread_badge: Control = %UnreadBadge
+@onready var _unread_count: Label = %UnreadCount
 
 signal inventory_win_toggled
-signal skills_win_toggled
-signal equipment_win_toggled
-signal status_win_toggled
+signal character_win_toggled
 signal party_win_toggled
 signal guild_win_toggled
 signal compendium_win_toggled
 signal order_win_toggled
 signal quest_log_win_toggled
-signal emotes_win_toggled
 signal letters_win_toggled
 signal crafting_win_toggled
 signal deck_builder_win_toggled
@@ -67,7 +61,8 @@ signal deck_builder_win_toggled
 func _ready() -> void:
 	add_to_group("world_blocking_ui")
 	_name_hotkeys_in_tooltips()
-	# Hovering a bestia's name shows its individual values.
+	_set_up_social_menu()
+	# Hovering a name shows all of it, and for a bestia its individual values.
 	_master_name.mouse_filter = Control.MOUSE_FILTER_PASS
 	ConnectionManager.on(EntitySMSG).connect(_on_entity_received)
 	_master_info = ConnectionManager.session.selected_master_info
@@ -81,14 +76,11 @@ func _ready() -> void:
 		printerr("No master info available")
 		return
 
-	_master_name.text = _master_info.Name
-	_update_level(_master_info.Level)
-	_update_position(_master_info.Position)
+	_show_master_identity()
 
 
 func _on_controlled_entity_changed(_previous_id: int, entity_id: int) -> void:
 	_shown_entity_id = entity_id
-	_has_shown_tile = false
 	_clear_entity_values()
 
 	var bestia := _owned_bestia(entity_id)
@@ -98,6 +90,7 @@ func _on_controlled_entity_changed(_previous_id: int, entity_id: int) -> void:
 		_show_bestia_identity(bestia)
 
 	_seed_from_cache()
+	_seed_order()
 
 
 ## The bars of the previous entity must not pass for this one's. The server resends this one's own values
@@ -119,10 +112,10 @@ func _clear_bar(bar: Range, value_label: Label) -> void:
 
 func _show_master_identity() -> void:
 	_profile_portrait.show_master()
-	_master_name.tooltip_text = ""
 	if _master_info == null:
 		return
 	_master_name.text = _master_info.Name
+	_master_name.tooltip_text = _master_info.Name
 	_update_level(_master_info.Level)
 
 
@@ -171,9 +164,8 @@ func _on_entity_received(msg: EntitySMSG) -> void:
 	if msg is MasterVisualComponentSMSG and msg.EntityId == _owned_master_entity_id():
 		_profile_portrait.apply_visual(msg)
 		return
-	# Honor is the master's, so it stays in view while a bestia is driven.
-	if msg is HonorComponentSMSG and msg.EntityId == _owned_master_entity_id():
-		_update_honor(msg.GlobalHonor)
+	if msg is FactionBadgeComponentSMSG and msg.EntityId == _owned_master_entity_id():
+		_set_social_available(_Social.ORDER, OrderBadgeLine.of(msg) != OrderBadgeLine.NONE)
 		return
 
 	if msg.EntityId != _shown_entity_id:
@@ -201,44 +193,6 @@ func _update_level(level: int) -> void:
 	_level.text = tr("PARTY_LEVEL") % level
 
 
-## The grid reference only: the voxel triple ran the header far wider than the bars, so it moved into the
-## tooltip.
-func _update_position(pos: Vector3) -> void:
-	# In the server's axes, not Godot's y-up ones: x and y horizontal, z the height, in the order
-	# /carve takes them. Whole numbers because a position is a voxel index and /carve accepts integers only.
-	var tile := Vector3i(TileSpace.to_server_axes(pos))
-	if _has_shown_tile and tile == _shown_tile:
-		return
-
-	_shown_tile = tile
-	_has_shown_tile = true
-	_position.tooltip_text = "%s %s %s" % [tile.x, tile.y, tile.z]
-	if _world_metres.x > 0.0 and _world_metres.y > 0.0:
-		_position.text = GridRef.format(
-			tile.x * _metres_per_voxel, tile.y * _metres_per_voxel, _world_metres.x, _world_metres.y, 3
-		)
-	else:
-		_position.text = ""
-
-
-func set_world_metres(world: Vector2, metres_per_voxel: float) -> void:
-	_world_metres = world
-	_metres_per_voxel = metres_per_voxel
-	_has_shown_tile = false
-
-
-## Reads the position off the shown entity rather than waiting for a PositionComponent: the server
-## sends one on a spawn or teleport and then only every MoveSystem.POSITION_RESYNC_STEPS tiles, so
-## a walk shorter than that delivers none and the readout would sit on where it started.
-func _poll_position() -> void:
-	var entity_manager := EntityManager.get_instance()
-	var entity: Entity = entity_manager.get_entity(_shown_entity_id) if entity_manager else null
-	if entity == null:
-		return
-
-	_update_position(entity.get_logical_position())
-
-
 func _update_bar(bar: ProgressBar, value_label: Label, current: int, max_value: int) -> void:
 	bar.max_value = max_value
 	bar.value = current
@@ -254,14 +208,6 @@ func _update_weight(current: int, max_weight: int) -> void:
 	_weight_label.text = "%.1f/%.1f" % [
 		current / WEIGHT_UNITS_PER_KG, max_weight / WEIGHT_UNITS_PER_KG
 	]
-
-
-func _update_honor(honor: int) -> void:
-	_honor_label.text = tr("MASTER_PROFILE_HONOR") % honor
-	if honor < 0:
-		_honor_label.add_theme_color_override("font_color", UiStyle.DANGER)
-	else:
-		_honor_label.remove_theme_color_override("font_color")
 
 
 func show_gold(amount: int) -> void:
@@ -291,6 +237,7 @@ func tutorial_targets() -> Dictionary[StringName, Control]:
 	}
 	for button_name: String in _MENU_HOTKEYS:
 		targets[StringName("menu_" + button_name.to_lower())] = _menu.get_node(button_name)
+	targets[&"menu_social"] = _social
 	targets[&"menu_decks"] = _menu.get_node("Decks")
 	return targets
 
@@ -304,42 +251,76 @@ func _name_hotkeys_in_tooltips() -> void:
 		button.tooltip_text = "%s (%s)" % [tr(button.tooltip_text), hotkey]
 
 
-func _process(_delta: float) -> void:
-	_poll_position()
+func _set_up_social_menu() -> void:
+	var popup := _social.get_popup()
+	for index in popup.item_count:
+		popup.set_item_icon_max_width(index, _SOCIAL_ICON_WIDTH)
+		popup.set_item_text(index, _social_text(popup.get_item_id(index), popup.get_item_text(index)))
+	popup.id_pressed.connect(_open_social)
 
-	# The global Input state rather than _shortcut_input: the Skills window is a separate Window
-	# (its own viewport), so once it has OS focus its events never reach this node, while
-	# is_action_just_pressed reflects key state application-wide.
+
+func _social_text(entry: int, text_key: String) -> String:
+	var hotkey := Hotkeys.label_of(_SOCIAL_HOTKEYS[entry])
+	return tr(text_key) if hotkey.is_empty() else "%s (%s)" % [tr(text_key), hotkey]
+
+
+func _set_social_available(entry: _Social, available: bool) -> void:
+	var popup := _social.get_popup()
+	popup.set_item_disabled(popup.get_item_index(entry), not available)
+
+
+## The one gate for a click in the menu and for the entry's key.
+func _open_social(entry: int) -> void:
+	var popup := _social.get_popup()
+	if popup.is_item_disabled(popup.get_item_index(entry)):
+		return
+	match entry:
+		_Social.PARTY:
+			party_win_toggled.emit()
+		_Social.GUILD:
+			guild_win_toggled.emit()
+		_Social.ORDER:
+			order_win_toggled.emit()
+		_Social.LETTERS:
+			letters_win_toggled.emit()
+
+
+## The badge may have arrived before this client knew which entity is its master.
+func _seed_order() -> void:
+	var entity_manager := EntityManager.get_instance()
+	var master: Entity = entity_manager.get_entity(_owned_master_entity_id()) if entity_manager else null
+	if master != null:
+		_set_social_available(_Social.ORDER, master.get_faction() != OrderBadgeLine.NONE)
+
+
+func show_unread_letters(count: int) -> void:
+	_unread_badge.visible = count > 0
+	_unread_count.text = str(count)
+	var popup := _social.get_popup()
+	var text := _social_text(_Social.LETTERS, "MASTER_PROFILE_MENU_LETTERS")
+	popup.set_item_text(popup.get_item_index(_Social.LETTERS), text if count == 0 else "%s  ·  %d" % [text, count])
+
+
+func _process(_delta: float) -> void:
+	# The global Input state rather than _shortcut_input, so a key works whichever control has the focus.
 	if Input.is_action_just_pressed("toggle_inventory"):
-		_toggle_inventory()
-	if Input.is_action_just_pressed("toggle_skills"):
-		_toggle_skills()
-	if Input.is_action_just_pressed("toggle_equipment"):
-		_toggle_equipment()
-	if Input.is_action_just_pressed("toggle_status"):
-		_toggle_status()
-	if Input.is_action_just_pressed("toggle_party"):
-		party_win_toggled.emit()
-	# Gated on the button, so being in a guild is decided in one place: set_guild_available.
-	if Input.is_action_just_pressed("toggle_guild") and not _menu.get_node("Guild").disabled:
-		guild_win_toggled.emit()
+		inventory_win_toggled.emit()
+	if Input.is_action_just_pressed("toggle_character"):
+		character_win_toggled.emit()
 	if Input.is_action_just_pressed("toggle_compendium"):
 		compendium_win_toggled.emit()
-	if Input.is_action_just_pressed("toggle_order"):
-		order_win_toggled.emit()
 	if Input.is_action_just_pressed("toggle_quest_log"):
 		quest_log_win_toggled.emit()
-	if Input.is_action_just_pressed("toggle_emotes"):
-		emotes_win_toggled.emit()
-	if Input.is_action_just_pressed("toggle_letters"):
-		letters_win_toggled.emit()
 	if Input.is_action_just_pressed("toggle_crafting"):
 		crafting_win_toggled.emit()
+	for entry: int in _SOCIAL_HOTKEYS:
+		if Input.is_action_just_pressed(_SOCIAL_HOTKEYS[entry]):
+			_open_social(entry)
 
 
-## The guild window has nothing to show outside a guild, so its button is only offered inside one.
+## The guild window has nothing to show outside a guild, so its entry is only offered inside one.
 func set_guild_available(available: bool) -> void:
-	_menu.get_node("Guild").disabled = not available
+	_set_social_available(_Social.GUILD, available)
 
 
 ## Decks are built from the cards the master owns, so the button waits for the first card.
@@ -347,64 +328,20 @@ func set_decks_available(available: bool) -> void:
 	_menu.get_node("Decks").disabled = not available
 
 
-func _toggle_inventory() -> void:
-	emit_signal("inventory_win_toggled")
-
-
-func _toggle_skills() -> void:
-	emit_signal("skills_win_toggled")
-
-
-func _toggle_equipment() -> void:
-	emit_signal("equipment_win_toggled")
-
-
-func _toggle_status() -> void:
-	emit_signal("status_win_toggled")
+func _on_character_pressed() -> void:
+	character_win_toggled.emit()
 
 
 func _on_inventory_pressed() -> void:
-	_toggle_inventory()
-
-
-func _on_skills_pressed() -> void:
-	_toggle_skills()
-
-
-func _on_equipment_pressed() -> void:
-	_toggle_equipment()
-
-
-func _on_status_pressed() -> void:
-	_toggle_status()
-
-
-func _on_party_pressed() -> void:
-	party_win_toggled.emit()
-
-
-func _on_guild_pressed() -> void:
-	guild_win_toggled.emit()
-
-
-func _on_emotes_pressed() -> void:
-	emotes_win_toggled.emit()
-
-
-func _on_compendium_pressed() -> void:
-	compendium_win_toggled.emit()
-
-
-func _on_order_pressed() -> void:
-	order_win_toggled.emit()
+	inventory_win_toggled.emit()
 
 
 func _on_quests_pressed() -> void:
 	quest_log_win_toggled.emit()
 
 
-func _on_letters_pressed() -> void:
-	letters_win_toggled.emit()
+func _on_compendium_pressed() -> void:
+	compendium_win_toggled.emit()
 
 
 func _on_decks_pressed() -> void:

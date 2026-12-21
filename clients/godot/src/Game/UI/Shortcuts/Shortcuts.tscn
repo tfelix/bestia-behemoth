@@ -1,7 +1,9 @@
-[gd_scene load_steps=3 format=3 uid="uid://rcjqqxi34fvy"]
+[gd_scene format=3 uid="uid://rcjqqxi34fvy"]
 
 [ext_resource type="Script" uid="uid://bmx0alwocm62s" path="res://Game/UI/Shortcuts/shortcuts.gd" id="1_2k0wl"]
 [ext_resource type="PackedScene" uid="uid://bj2gh3l07bh1s" path="res://Game/UI/Shortcuts/ShortcutContainer/ShortcutContainer.tscn" id="1_s6d63"]
+[ext_resource type="Texture2D" path="res://Theme/Icons/flame.svg" id="2_flame"]
+[ext_resource type="Texture2D" path="res://Theme/Icons/mood-smile.svg" id="3_mood"]
 
 [node name="Shortcuts" type="HBoxContainer"]
 anchors_preset = 7
@@ -16,13 +18,37 @@ grow_horizontal = 2
 grow_vertical = 0
 script = ExtResource("1_2k0wl")
 
-[node name="Pager" type="PanelContainer" parent="."]
+[node name="Side" type="VBoxContainer" parent="."]
 layout_mode = 2
+theme_override_constants/separation = 3
 
-[node name="PagerButtons" type="VBoxContainer" parent="Pager"]
+[node name="Pager" type="PanelContainer" parent="Side"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="PagerButtons" type="VBoxContainer" parent="Side/Pager"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_constants/separation = 0
 alignment = 1
+
+[node name="Skills" type="Button" parent="Side"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+tooltip_text = "MASTER_PROFILE_MENU_SKILLS"
+theme_type_variation = &"IconButton"
+icon = ExtResource("2_flame")
+icon_alignment = 1
+
+[node name="Emotes" type="Button" parent="Side"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+tooltip_text = "MASTER_PROFILE_MENU_EMOTES"
+theme_type_variation = &"IconButton"
+icon = ExtResource("3_mood")
+icon_alignment = 1
 
 [node name="Rows" type="VBoxContainer" parent="."]
 unique_name_in_owner = true

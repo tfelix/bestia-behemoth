@@ -6,5 +6,5 @@
 [resource]
 script = ExtResource("1_hint")
 id = &"intro_equip"
-step_targets = Array[StringName]([&"menu_equip"])
+step_targets = Array[StringName]([&"menu_character"])
 icon = ExtResource("2_icon")

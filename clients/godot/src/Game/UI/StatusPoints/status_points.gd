@@ -28,7 +28,10 @@ const _NO_VALUE := "-"
 @onready var _pending_cost_label: Label = %PendingCostLabel
 @onready var _confirm_button: Button = %ConfirmButton
 @onready var _cancel_button: Button = %CancelButton
-@onready var _close_button: Button = %CloseButton
+@onready var _master_name: Label = %MasterName
+@onready var _master_level: Label = %MasterLevel
+## The master's global honor, red below zero where townsfolk turn cold.
+@onready var _honor_label: Label = %HonorLabel
 
 # The account's own master entity id - status points and base status values only ever belong to
 # the master, mirroring Skills._master_entity_id.
@@ -51,6 +54,7 @@ func _ready() -> void:
 
 	_build_combat_rows()
 	_update_row_buttons()
+	_show_identity()
 
 
 ## Picks the theme variations for the window's labels and buttons; the scene only places the nodes.
@@ -64,13 +68,31 @@ func _style_window() -> void:
 	for label in [_status_points_label, _status_points_value, _pending_cost_label]:
 		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 
-	for button: Button in [_confirm_button, _cancel_button, _close_button]:
+	for button: Button in [_confirm_button, _cancel_button]:
 		button.custom_minimum_size = Vector2(64, 28)
 		button.focus_mode = Control.FOCUS_NONE
 	_confirm_button.theme_type_variation = &"AccentButton"
-	# The title bar's own cross closes the window too, so this one stays quiet.
-	_close_button.flat = true
-	_close_button.theme_type_variation = &"QuietButton"
+
+
+func _show_identity() -> void:
+	_show_honor(0)
+	var master: MasterInfo = ConnectionManager.session.selected_master_info
+	if master == null:
+		return
+	_master_name.text = master.Name
+	_show_level(master.Level)
+
+
+func _show_level(level: int) -> void:
+	_master_level.text = tr("PARTY_LEVEL") % level
+
+
+func _show_honor(honor: int) -> void:
+	_honor_label.text = tr("STATUS_POINTS_HONOR") % honor
+	if honor < 0:
+		_honor_label.add_theme_color_override("font_color", UiStyle.DANGER)
+	else:
+		_honor_label.remove_theme_color_override("font_color")
 
 
 func _collect_rows() -> Array:
@@ -81,12 +103,8 @@ func _collect_rows() -> Array:
 	return found
 
 
-## Called by Game/UI/ui.gd whenever the StatusPoints window is opened, since the window content
-## is a Control nested inside a Window - a Window's own visibility does not propagate as a
-## visibility_changed signal to its content the way regular Control nesting would (mirrors
-## Skills.request_refresh). Unlike skills, status values/points are regular Dirtyable ECS
-## components already pushed to the owner on every change, so there is nothing to request from
-## the server here - only the locally cached values need to be (re)applied.
+## Called by ui.gd whenever the window is opened. The server pushes status values to their owner on every change, so
+## there is nothing to request, only the cached values to apply.
 func request_refresh() -> void:
 	_seed_from_cache()
 
@@ -105,6 +123,10 @@ func _on_entity_received(msg: EntitySMSG) -> void:
 		_apply_base_status_values(msg)
 	elif msg is CombatStatsComponentSMSG:
 		_show_combat_stats(Entity.combat_stats_of(msg))
+	elif msg is HonorComponentSMSG:
+		_show_honor(msg.GlobalHonor)
+	elif msg is LevelComponentSMSG:
+		_show_level(msg.Level)
 	elif msg is StatusPointsComponentSMSG:
 		_available_status_points = msg.Points
 		_update_row_buttons()
@@ -120,6 +142,7 @@ func _seed_from_cache() -> void:
 	if entity == null:
 		return
 
+	_show_honor(entity.get_honor())
 	_available_status_points = entity.get_status_points()
 	var values: Dictionary = entity.get_base_status_values()
 	for row in _rows:
@@ -266,10 +289,3 @@ func _on_cancel_button_pressed() -> void:
 	for row in _rows:
 		row.reset_pending_investment()
 	_update_row_buttons()
-
-
-## StatusPoints is instantiated as a WidgetWindow's content (see ui.gd), so hiding this panel
-## alone would leave the surrounding window visible - hide the parent WidgetWindow instead,
-## mirroring Skills._on_close_button_pressed.
-func _on_close_button_pressed() -> void:
-	get_parent().hide()

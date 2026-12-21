@@ -6,6 +6,6 @@
 [resource]
 script = ExtResource("1_hint")
 id = &"night_torch"
-step_targets = Array[StringName]([&"menu_equip", &"equipment_light"])
+step_targets = Array[StringName]([&"menu_character", &"equipment_light"])
 advance_when_next_shows = true
 icon = ExtResource("2_icon")
