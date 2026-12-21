@@ -1119,7 +1119,8 @@ GUILD_LEFT_REASON_DISBANDED,The guild %s was disbanded.,Die Gilde %s wurde aufge
 COMPENDIUM_SEARCH,Search name or number,Name oder Nummer suchen
 COMPENDIUM_TAB_ALL,All,Alle
 COMPENDIUM_TAB_CAUGHT,Caught,Gefangen
-COMPENDIUM_COUNT,Seen %d · Caught %d · %d species,Gesehen %d · Gefangen %d · %d Arten
+COMPENDIUM_SEEN_OF,Seen %d of %d,Gesehen %d von %d
+COMPENDIUM_CAUGHT_COUNT,Caught %d,Gefangen %d
 COMPENDIUM_NO_MATCH,No species match.,Keine passende Art.
 COMPENDIUM_EMPTY,No bestia seen yet. Bring your master or one of your bestias close to one.,Noch keine Bestia gesehen. Bring deinen Meister oder eine deiner Bestien in die Nähe einer Bestia.
 COMPENDIUM_CAUGHT,Caught,Gefangen
@@ -1128,12 +1129,16 @@ COMPENDIUM_HABITAT,Habitat,Lebensraum
 COMPENDIUM_HABITAT_ANYWHERE,anywhere on land,überall an Land
 COMPENDIUM_COMFORT,Comfortable from %d °C to %d °C,Fühlt sich wohl von %d °C bis %d °C
 COMPENDIUM_COMFORT_MASTER,Bears the weather like a Bestia Master,Verträgt das Wetter wie ein Bestienmeister
+COMPENDIUM_WEATHER,Weather,Wetter
 COMPENDIUM_WEATHER_LIKES,Likes,Mag
 COMPENDIUM_WEATHER_DISLIKES,Dislikes,Mag nicht
 COMPENDIUM_FIRST_SEEN,First seen on %s.,Zuerst gesehen am %s.
 COMPENDIUM_NEW_ENTRY,New in your Bestia Compendium: %s,Neu in deinem Bestiarium: %s
 COMPENDIUM_SHOW_HABITAT,Show on map,Auf der Karte zeigen
 COMPENDIUM_HABITAT_NEEDS_CHART,Carry a map to see where it lives.,"Trag eine Karte bei dir, um zu sehen, wo sie lebt."
+COMPENDIUM_LEVEL,Lv. %d,St. %d
+COMPENDIUM_LEVELS,Lv. %d–%d,St. %d–%d
+COMPENDIUM_DRAG_HINT,Drag to turn,Ziehen zum Drehen
 COMPENDIUM_DROPS,Drops,Beute
 COMPENDIUM_DROPS_NONE,Drops nothing.,Lässt nichts fallen.
 MAP_HABITAT_CHIP,Habitat: %s  ✕,Lebensraum: %s  ✕

@@ -14,7 +14,10 @@ signal habitat_requested(species_id: int)
 
 const PARCHMENT := Color(0.91, 0.86, 0.74)
 
-const _DETAIL_PORTRAIT_SIZE := 150
+const _LIST_WIDTH := 330
+const _PICTURE_HEIGHT := 248
+const _DETAIL_PORTRAIT_SIZE := _PICTURE_HEIGHT - 8
+const _DISPLAY_FONT: Font = preload("res://Theme/LilitaOne-Regular.ttf")
 const _DROP_ICON_SIZE := 24
 
 var _searcher := CompendiumSearcher.new()
@@ -32,33 +35,31 @@ var _has_chart := false
 var _habitat_species := 0
 
 var _search: LineEdit
-var _tabs: TabBar
-var _counter: Label
+var _tab_caught: Button
+var _seen: Label
+var _caught_total: Label
+var _progress: ProgressBar
 var _no_match: Label
 ## The right-hand column, hidden while no species is selected.
 var _detail: Control
-## The portrait, and beside it the live model.
-var _pictures: HBoxContainer
 var _model_view: CompendiumModelView
 var _detail_portrait: TextureRect
 var _detail_name: Label
 var _detail_subtitle: Label
-## Body size and weight, such as "Medium · 60 kg".
-var _detail_body: Label
-## How it meets a player, and when it is awake if it keeps hours, such as "Fights back · Active by day".
-var _detail_temperament: Label
-var _detail_caught: Label
+## Levels, body, temperament and whether it is caught, each as a small coloured chip.
+var _detail_chips: HFlowContainer
+var _detail_description: Label
 var _detail_habitat: Label
 ## The comfort window, and the weather it likes and dislikes when it cares.
 var _detail_weather: Label
-var _detail_description: Label
-var _detail_drops: VBoxContainer
+var _detail_drops: GridContainer
+var _detail_first_seen: Label
 var _habitat_button: Button
 
 
 func _ready() -> void:
 	theme_type_variation = &"WindowBody"
-	custom_minimum_size = Vector2(640, 580)
+	custom_minimum_size = Vector2(960, 640)
 	_species = BestiaDB.get_instance().listed_species()
 	_build()
 	_refresh_rows()
@@ -72,41 +73,63 @@ func _ready() -> void:
 
 
 func _build() -> void:
-	var body := UiStyle.vbox(8)
-	add_child(UiStyle.margin(body, 10, 8, 10, 10))
+	var columns := UiStyle.hbox(0)
+	add_child(columns)
+	columns.add_child(_build_list())
+	_detail = _build_detail()
+	columns.add_child(_detail)
 
-	var header := UiStyle.hbox(8)
-	body.add_child(header)
+
+## Search, the All/Caught filter, how far the book is filled, and the seen species.
+func _build_list() -> Control:
+	var panel := PanelContainer.new()
+	var background := UiStyle.flat(UiStyle.BAR_BG, 0, 10, UiStyle.BORDER)
+	background.border_width_right = 1
+	background.content_margin_bottom = 0
+	panel.add_theme_stylebox_override("panel", background)
+	panel.custom_minimum_size = Vector2(_LIST_WIDTH, 0)
+
+	var column := UiStyle.vbox(8)
+	panel.add_child(column)
 
 	_search = LineEdit.new()
 	_search.placeholder_text = tr("COMPENDIUM_SEARCH")
 	_search.clear_button_enabled = true
-	_search.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_search.text_changed.connect(func(_text: String) -> void: _refresh_rows())
-	header.add_child(_search)
+	column.add_child(_search)
 
-	_tabs = TabBar.new()
-	_tabs.clip_tabs = false
-	_tabs.add_tab(tr("COMPENDIUM_TAB_ALL"))
-	_tabs.add_tab(tr("COMPENDIUM_TAB_CAUGHT"))
-	_tabs.tab_changed.connect(func(_tab: int) -> void: _refresh_rows())
-	header.add_child(_tabs)
+	var tabs := UiStyle.hbox(4)
+	column.add_child(tabs)
+	var group := ButtonGroup.new()
+	var tab_all := _filter_tab("COMPENDIUM_TAB_ALL", group)
+	tab_all.set_pressed_no_signal(true)
+	tabs.add_child(tab_all)
+	_tab_caught = _filter_tab("COMPENDIUM_TAB_CAUGHT", group)
+	tabs.add_child(_tab_caught)
 
-	_counter = UiStyle.label("", 11, UiStyle.MUTED)
-	body.add_child(_counter)
-
-	var columns := UiStyle.hbox(10)
-	columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	body.add_child(columns)
+	var counts := UiStyle.hbox(8)
+	column.add_child(counts)
+	_seen = UiStyle.label("", 11, UiStyle.MUTED)
+	_seen.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	counts.add_child(_seen)
+	_caught_total = UiStyle.label("", 11, UiStyle.MUTED)
+	counts.add_child(_caught_total)
+	_progress = UiStyle.bar(UiStyle.ACCENT, 4)
+	# The bar's own background is the list's, so it gets the rows' colour to be seen.
+	_progress.add_theme_stylebox_override("background", UiStyle.flat(UiStyle.ROW_BG, 2, 0))
+	column.add_child(_progress)
 
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(230, 0)
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	columns.add_child(scroll)
+	column.add_child(scroll)
 
-	var list := UiStyle.vbox(3)
+	var list := UiStyle.vbox(4)
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(list)
+	# Clears the scroll bar, which would cover the caught marks.
+	var list_margin := UiStyle.margin(list, 0, 0, 10, 10)
+	list_margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(list_margin)
 	for species in _species:
 		var row := CompendiumRow.new()
 		row.picked.connect(_select)
@@ -116,86 +139,187 @@ func _build() -> void:
 	_no_match = UiStyle.label("", 12, UiStyle.MUTED)
 	_no_match.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	list.add_child(_no_match)
-
-	_detail = _build_detail()
-	columns.add_child(_detail)
+	return panel
 
 
+func _filter_tab(key: String, group: ButtonGroup) -> Button:
+	var tab := Button.new()
+	tab.theme_type_variation = &"ChipButton"
+	tab.text = tr(key)
+	tab.toggle_mode = true
+	tab.button_group = group
+	tab.focus_mode = Control.FOCUS_NONE
+	tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tab.toggled.connect(func(_on: bool) -> void: _refresh_rows())
+	return tab
+
+
+## Name and chips on top, the painting beside the live model, then the text and the drops.
 func _build_detail() -> Control:
-	var detail := UiStyle.vbox(6)
+	var detail := UiStyle.vbox(12)
 	detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
-	_pictures = UiStyle.hbox(8)
-	detail.add_child(_pictures)
+	var title := UiStyle.hbox(12)
+	detail.add_child(title)
+	_detail_name = UiStyle.label("", 30, PARCHMENT)
+	_detail_name.add_theme_font_override("font", _DISPLAY_FONT)
+	title.add_child(_detail_name)
+	_detail_subtitle = UiStyle.label("", 12, UiStyle.MUTED)
+	# Sits on the name's baseline rather than its middle.
+	_detail_subtitle.size_flags_vertical = Control.SIZE_SHRINK_END
+	title.add_child(UiStyle.margin(_detail_subtitle, 0, 0, 0, 4))
 
-	var frame := PanelContainer.new()
-	frame.add_theme_stylebox_override("panel", UiStyle.flat(PARCHMENT, 6, 6))
+	_detail_chips = HFlowContainer.new()
+	_detail_chips.add_theme_constant_override("h_separation", 6)
+	_detail_chips.add_theme_constant_override("v_separation", 6)
+	detail.add_child(_detail_chips)
+
+	var pictures := UiStyle.hbox(12)
+	detail.add_child(pictures)
+
 	_detail_portrait = TextureRect.new()
 	_detail_portrait.custom_minimum_size = Vector2(_DETAIL_PORTRAIT_SIZE, _DETAIL_PORTRAIT_SIZE)
 	_detail_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_detail_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	frame.add_child(_detail_portrait)
-	_pictures.add_child(frame)
-
-	_model_view = CompendiumModelView.new()
-	_model_view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_pictures.add_child(_model_view)
-
-	_detail_name = UiStyle.label("", 18, UiStyle.ACCENT)
-	detail.add_child(_detail_name)
-
-	_detail_subtitle = UiStyle.label("", 11, UiStyle.MUTED)
-	detail.add_child(_detail_subtitle)
-
-	_detail_body = UiStyle.label("", 11, UiStyle.MUTED)
-	detail.add_child(_detail_body)
-
-	_detail_temperament = UiStyle.label("", 11, UiStyle.MUTED)
-	detail.add_child(_detail_temperament)
-
-	var status := UiStyle.hbox(8)
-	detail.add_child(status)
-
-	_detail_caught = UiStyle.label("", 12)
-	_detail_caught.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	status.add_child(_detail_caught)
-
-	_habitat_button = Button.new()
-	_habitat_button.toggle_mode = true
-	_habitat_button.focus_mode = Control.FOCUS_NONE
-	_habitat_button.add_theme_font_size_override("font_size", 12)
-	_habitat_button.text = tr("COMPENDIUM_SHOW_HABITAT")
-	_habitat_button.toggled.connect(_on_habitat_toggled)
-	status.add_child(_habitat_button)
+	pictures.add_child(parchment_frame(_detail_portrait, 4))
+	pictures.add_child(_build_model())
 
 	var text_scroll := ScrollContainer.new()
 	text_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	text_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	detail.add_child(text_scroll)
 
-	var text := UiStyle.vbox(6)
+	var text := UiStyle.vbox(12)
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	text_scroll.add_child(text)
-
-	_detail_habitat = UiStyle.label("", 12)
-	_detail_habitat.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	text.add_child(_detail_habitat)
-
-	_detail_weather = UiStyle.label("", 12)
-	_detail_weather.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	text.add_child(_detail_weather)
-
-	_detail_description = UiStyle.label("", 12, UiStyle.TEXT)
-	_detail_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	text.add_child(_detail_description)
-
-	# As far below the description as "First seen" is.
-	text.add_child(UiStyle.margin(UiStyle.label(tr("COMPENDIUM_DROPS"), 12, UiStyle.ACCENT), 0, 10, 0, 0))
-	_detail_drops = UiStyle.vbox(2)
 	# Clears the scroll bar, which would cover the chance column.
-	text.add_child(UiStyle.margin(_detail_drops, 0, 0, 12, 0))
+	var text_margin := UiStyle.margin(text, 0, 0, 12, 0)
+	text_margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text_scroll.add_child(text_margin)
 
-	return detail
+	_detail_description = UiStyle.label("", 13)
+	_detail_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var quote := UiStyle.flat(Color.TRANSPARENT, 0, 0, PARCHMENT)
+	quote.border_width_left = 3
+	quote.content_margin_left = 10
+	text.add_child(_framed(_detail_description, quote))
+
+	var facts := UiStyle.hbox(10)
+	text.add_child(facts)
+	_detail_habitat = _wrapping_label()
+	facts.add_child(_card("COMPENDIUM_HABITAT", _detail_habitat))
+	_detail_weather = _wrapping_label()
+	facts.add_child(_card("COMPENDIUM_WEATHER", _detail_weather))
+
+	_detail_drops = GridContainer.new()
+	_detail_drops.columns = 2
+	_detail_drops.add_theme_constant_override("h_separation", 14)
+	_detail_drops.add_theme_constant_override("v_separation", 4)
+	text.add_child(_card("COMPENDIUM_DROPS", _detail_drops))
+
+	var footer := UiStyle.hbox(8)
+	detail.add_child(footer)
+	_detail_first_seen = UiStyle.label("", 11, UiStyle.MUTED)
+	_detail_first_seen.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	footer.add_child(_detail_first_seen)
+
+	_habitat_button = Button.new()
+	_habitat_button.theme_type_variation = &"AccentButton"
+	_habitat_button.toggle_mode = true
+	_habitat_button.focus_mode = Control.FOCUS_NONE
+	_habitat_button.add_theme_font_size_override("font_size", 12)
+	_habitat_button.text = tr("COMPENDIUM_SHOW_HABITAT")
+	_habitat_button.toggled.connect(_on_habitat_toggled)
+	footer.add_child(_habitat_button)
+
+	var framed := UiStyle.margin(detail, 18, 16, 18, 14)
+	framed.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return framed
+
+
+## The turning model, with a hint that it can be turned by hand.
+func _build_model() -> Control:
+	var holder := Control.new()
+	holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	holder.custom_minimum_size = Vector2(0, _PICTURE_HEIGHT)
+	holder.clip_contents = true
+
+	_model_view = CompendiumModelView.new()
+	_model_view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	holder.add_child(_model_view)
+
+	var hint := UiStyle.label(tr("COMPENDIUM_DRAG_HINT"), 10, UiStyle.PANEL_BG)
+	hint.add_theme_stylebox_override("normal", UiStyle.flat(Color(1, 1, 1, 0.6), 3, 5))
+	hint.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	hint.size_flags_vertical = Control.SIZE_SHRINK_END
+	var corner := UiStyle.margin(hint, 8, 0, 0, 6)
+	corner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	corner.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	holder.add_child(corner)
+	return holder
+
+
+## A raised box with a small accent heading over its content.
+func _card(heading_key: String, content: Control) -> Control:
+	var box := UiStyle.vbox(5)
+	box.add_child(UiStyle.label(tr(heading_key).to_upper(), 11, UiStyle.ACCENT))
+	box.add_child(content)
+	var card := _framed(box, UiStyle.flat(UiStyle.ROW_BG, 6, 10))
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return card
+
+
+func _framed(content: Control, style: StyleBox) -> PanelContainer:
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", style)
+	panel.add_child(content)
+	return panel
+
+
+func _wrapping_label() -> Label:
+	var text := UiStyle.label("", 12)
+	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	text.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	return text
+
+
+## [param content] on a parchment card, as the paintings are framed in the list and the detail.
+static func parchment_frame(content: Control, padding: int) -> PanelContainer:
+	var box := UiStyle.flat(PARCHMENT, padding + 2, padding)
+	box.content_margin_top = padding
+	box.content_margin_bottom = padding
+	var frame := PanelContainer.new()
+	frame.add_theme_stylebox_override("panel", box)
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	frame.add_child(content)
+	return frame
+
+
+## A small rounded tag in [param color], such as the levels in a list row.
+static func chip(text: String, color: Color) -> PanelContainer:
+	var tag := PanelContainer.new()
+	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tag.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	tag.add_child(UiStyle.label("", 11, color))
+	set_chip(tag, text, color)
+	return tag
+
+
+static func set_chip(tag: PanelContainer, text: String, color: Color) -> void:
+	var box := UiStyle.flat(Color(color, 0.1), 9, 7, Color(color, 0.35), 1)
+	box.content_margin_top = 0
+	box.content_margin_bottom = 1
+	tag.add_theme_stylebox_override("panel", box)
+	var tag_label := tag.get_child(0) as Label
+	tag_label.text = text
+	tag_label.add_theme_color_override("font_color", color)
+
+
+## The levels a wild one spawns at, such as "Lv. 62–72".
+static func levels_text(species: BestiaResource) -> String:
+	if species.level_min == species.level_max:
+		return TranslationServer.translate("COMPENDIUM_LEVEL") % species.level_min
+	return TranslationServer.translate("COMPENDIUM_LEVELS") % [species.level_min, species.level_max]
 
 
 ## Whether a map is carried: the habitat can only be shown on one.
@@ -256,7 +380,7 @@ func _announce_new(known: Dictionary[int, CompendiumEntry]) -> void:
 
 func _refresh_rows() -> void:
 	var query := _search.text
-	var tab := _tabs.current_tab
+	var tab := 1 if _tab_caught.button_pressed else 0
 	var any_shown := false
 
 	for species in _species:
@@ -272,7 +396,9 @@ func _refresh_rows() -> void:
 
 	_no_match.visible = not any_shown
 	_no_match.text = tr("COMPENDIUM_EMPTY") if _known.is_empty() else tr("COMPENDIUM_NO_MATCH")
-	_counter.text = tr("COMPENDIUM_COUNT") % [_known.size(), _caught_count(), _species.size()]
+	_seen.text = tr("COMPENDIUM_SEEN_OF") % [_known.size(), _species.size()]
+	_caught_total.text = tr("COMPENDIUM_CAUGHT_COUNT") % _caught_count()
+	UiStyle.set_bar(_progress, _known.size(), _species.size())
 
 
 func _caught_count() -> int:
@@ -310,18 +436,24 @@ func _show_detail() -> void:
 		_model_view.show_species(species)
 	_detail_name.text = tr(species.name_key)
 	_detail_subtitle.text = "%s · %s" % [number_label, tr("BESTIA_KIND_" + species.kind)]
-	_detail_body.text = "%s · %d kg" % [tr("BESTIA_SIZE_" + species.size), species.weight_kg]
-	_detail_temperament.text = _temperament_text(species)
-	_detail_temperament.add_theme_color_override("font_color", UiStyle.DANGER if species.is_hostile() else UiStyle.MUTED)
-	_detail_caught.text = tr("COMPENDIUM_CAUGHT") if entry.Caught else tr("COMPENDIUM_NOT_CAUGHT")
-	_detail_caught.add_theme_color_override("font_color", UiStyle.ACCENT if entry.Caught else UiStyle.MUTED)
-	_detail_habitat.text = "%s: %s" % [tr("COMPENDIUM_HABITAT"), _habitat_text(species)]
+	_show_chips(species, entry.Caught)
+	_detail_description.text = tr(species.description_key)
+	_detail_habitat.text = _habitat_text(species)
 	_detail_weather.text = _weather_text(species)
 	_show_drops(species)
-	_detail_description.text = "%s\n\n%s" % [
-		tr(species.description_key),
-		tr("COMPENDIUM_FIRST_SEEN") % Time.get_date_string_from_unix_time(entry.FirstSeenUnix),
-	]
+	_detail_first_seen.text = tr("COMPENDIUM_FIRST_SEEN") % Time.get_date_string_from_unix_time(entry.FirstSeenUnix)
+
+
+func _show_chips(species: BestiaResource, caught: bool) -> void:
+	for tag in _detail_chips.get_children():
+		tag.queue_free()
+	_detail_chips.add_child(chip(levels_text(species), UiStyle.GOLD))
+	_detail_chips.add_child(chip("%s · %d kg" % [tr("BESTIA_SIZE_" + species.size), species.weight_kg], UiStyle.TEXT))
+	_detail_chips.add_child(chip(_temperament_text(species), UiStyle.DANGER if species.is_hostile() else UiStyle.TEXT))
+	if caught:
+		_detail_chips.add_child(chip("◆ " + tr("COMPENDIUM_CAUGHT"), UiStyle.ACCENT))
+	else:
+		_detail_chips.add_child(chip(tr("COMPENDIUM_NOT_CAUGHT"), UiStyle.MUTED))
 
 
 ## The temperament, and the hours it keeps when it keeps any: a species with no rhythm says nothing about
@@ -381,6 +513,7 @@ func _show_drops(species: BestiaResource) -> void:
 
 func _drop_row(item: ItemResource, chance: int) -> Control:
 	var row := UiStyle.hbox(6)
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 	var icon := TextureRect.new()
 	icon.texture = item.get_icon()
@@ -391,6 +524,10 @@ func _drop_row(item: ItemResource, chance: int) -> Control:
 
 	var item_name := UiStyle.label(tr(item.name_key), 12)
 	item_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	item_name.clip_text = true
+	item_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	item_name.tooltip_text = item_name.text
+	item_name.mouse_filter = Control.MOUSE_FILTER_PASS
 	row.add_child(item_name)
 
 	row.add_child(UiStyle.label(_drop_finder.ChanceLabel(chance), 12, UiStyle.MUTED))
