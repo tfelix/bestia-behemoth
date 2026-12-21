@@ -2,6 +2,7 @@ package net.bestia.zone.master.net
 
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.bestia.protocol.EnvelopeProto.Envelope.MessageCase
+import net.bestia.zone.master.GetSelfCooldown
 import net.bestia.zone.master.OwnerComponentResync
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.session.ConnectionInfoService
@@ -33,6 +34,7 @@ class GetSelfHandler(
   private val partyRosterPublisher: PartyRosterPublisher,
   private val guildInfoPublisher: GuildInfoPublisher,
   private val questLogPublisher: QuestLogPublisher,
+  private val cooldown: GetSelfCooldown,
 ) : SlowIoMessageHandler<GetSelfCMSG> {
   override val wire = decoder(MessageCase.GET_SELF) { accountId, _ -> GetSelfCMSG(accountId) }
 
@@ -43,6 +45,12 @@ class GetSelfHandler(
    */
   @Transactional(readOnly = true)
   override fun handle(msg: GetSelfCMSG): Boolean {
+    // Quiet, because the answer it already got still holds.
+    if (!cooldown.tryAnswer(msg.playerId)) {
+      LOG.debug { "Account ${msg.playerId} asked for itself again too soon, ignoring" }
+      return true
+    }
+
     val selfInfo = getSelfInfo(msg.playerId)
 
     outMessageProcessor.sendToPlayer(msg.playerId, selfInfo)
