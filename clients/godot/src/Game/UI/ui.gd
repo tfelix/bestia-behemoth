@@ -510,7 +510,7 @@ func _on_mark_rename_requested(index: int) -> void:
 		return
 
 	_listen_once(_mark_name_popup.submitted, func(entered: String) -> void: _map_marks.rename(index, entered))
-	_mark_name_popup.ask(DisplayServer.mouse_get_position(), str(existing[index]["name"]))
+	_mark_name_popup.ask(_popup_spot(_mark_position(existing[index])), str(existing[index]["name"]))
 
 
 ## Asked for from the map: ask what to call it, and store it if the player says.
@@ -522,7 +522,7 @@ func _on_mark_requested(at: Vector2) -> void:
 		_chat.error_line(tr("MARKS_FULL"))
 		return
 
-	_ask_for_name(func(entered: String) -> void: _map_marks.add(entered, at))
+	_ask_for_name(at, func(entered: String) -> void: _map_marks.add(entered, at))
 
 
 ## Asked from the map's card: confirm before taking it away, since there is no undo for a note the player wrote.
@@ -535,13 +535,25 @@ func _on_mark_clicked(index: int) -> void:
 		_mark_delete_popup.confirmed,
 		func() -> void: _map_marks.remove(index)
 	)
-	_mark_delete_popup.ask(DisplayServer.mouse_get_position(), str(existing[index]["name"]))
+	_mark_delete_popup.ask(_popup_spot(_mark_position(existing[index])), str(existing[index]["name"]))
 
 
-## Opens the name popup at the cursor, with exactly one listener on the answer.
-func _ask_for_name(on_submitted: Callable) -> void:
+## Opens the name popup beside [param world], with exactly one listener on the answer.
+func _ask_for_name(world: Vector2, on_submitted: Callable) -> void:
 	_listen_once(_mark_name_popup.submitted, on_submitted)
-	_mark_name_popup.ask(DisplayServer.mouse_get_position())
+	_mark_name_popup.ask(_popup_spot(world))
+
+
+## Where a popup about [param world] opens: beside that point on the open map, else beside the pointer. In the
+## viewport's coordinates, which is what an embedded popup is placed in - not the screen's.
+func _popup_spot(world: Vector2) -> Vector2i:
+	if _map_overlay.visible:
+		return Vector2i(_map_overlay.viewport_position_of(world))
+	return Vector2i(get_viewport().get_mouse_position())
+
+
+static func _mark_position(mark: Dictionary) -> Vector2:
+	return Vector2(float(mark["x"]), float(mark["y"]))
 
 
 ## Wires [param handler] to [param subject] as the only listener, for one firing.

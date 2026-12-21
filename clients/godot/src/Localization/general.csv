@@ -1148,10 +1148,12 @@ MAP_HOVER_GUILD,Guild member,Gildenmitglied
 MAP_HOVER_OPEN,Open now,Jetzt geöffnet
 MAP_HOVER_CLOSED,Closed now,Jetzt geschlossen
 MAP_HOVER_SERVICES,%d services in view,%d Dienste in Sicht
-MAP_HELP,drag: pan · wheel: zoom · click: details · right-click: go · R: route · G: grid,Ziehen: verschieben · Rad: zoomen · Klick: Details · Rechtsklick: hingehen · R: Route · G: Gitter
+MAP_HELP,drag: pan · wheel: zoom · right-click: details · double-click: go · R: route · G: grid,Ziehen: verschieben · Rad: zoomen · Rechtsklick: Details · Doppelklick: hingehen · R: Route · G: Gitter
 MAP_ROUTE,Route,Route
 MAP_ROUTE_TIP,Plan a route: each click adds a stop (R),Route planen: Jeder Klick fügt einen Halt hinzu (R)
 MAP_GROUND,Open ground,Offenes Gelände
+MAP_COPY_HINT,Click to copy,Klicken zum Kopieren
+MAP_COPIED,Copied,Kopiert
 MAP_GO,Go here,Hierhin gehen
 MAP_GO_TO,Go: %s,Gehen: %s
 MAP_ADD_TO_ROUTE,Add to route,Zur Route hinzufügen
@@ -1195,7 +1197,7 @@ TRAVEL_UNNAMED,a place on the map,ein Ort auf der Karte
 TRAVEL_UNDER_WAY,"On the way to %s, %d stop(s) left.","Unterwegs nach %s, noch %d Halt(e)."
 TRAVEL_STOP,Stop here,Hier anhalten
 TRAVEL_DRAFT,Stops,Halte
-TRAVEL_HINT,Right-click the map to send it there. Press Route (R) and click to add stops; drag one to move it.,"Rechtsklicke auf die Karte, um es dorthin zu schicken. Drücke Route (R) und klicke, um Halte hinzuzufügen; ziehe einen, um ihn zu verschieben."
+TRAVEL_HINT,Double-click the map to send it there. Press Route (R) and click to add stops; drag one to move it.,"Doppelklicke auf die Karte, um es dorthin zu schicken. Drücke Route (R) und klicke, um Halte hinzuzufügen; ziehe einen, um ihn zu verschieben."
 TRAVEL_GO,Go,Los
 TRAVEL_CLEAR,Clear,Leeren
 ERROR_NOTEBOOK_FULL,You keep as many of these as you may. Delete one first.,"Du hast davon so viele, wie du darfst. Lösche zuerst einen Eintrag."
