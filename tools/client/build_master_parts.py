@@ -6,19 +6,17 @@ Writes clients/godot/src/Game/Master/Parts/master_parts.glb: the pack's rig, whi
 bone for bone, with one skinned mesh per part:
 - Head (the bald base), Face_1..Face_10 (6 to 10 are feminine) with FacialHair_<n> where a face has a beard,
   and Hair_1..Hair_4 (bald has no Hair part)
-- worn gear, named Gear_<Item>, such as Gear_IronHelmet and Gear_IronSword; Gear_NoviceArmor and
-  Gear_NoviceBoots have an _F twin
+- worn gear, named Gear_<Item>, such as Gear_IronHelmet; Gear_NoviceArmor and Gear_NoviceBoots have an _F twin.
+  Held gear such as weapons is not built here: each is its own scene, fixed to a hand by HeldGear.
 - the base body in underwear: Body, ArmLeft, ArmRight, LegLeft, LegRight, and the same with _F for the female
 """
-import json
 import math
-import struct
 import sys
 from pathlib import Path
 
 import bmesh
 import bpy
-from mathutils import Matrix, Quaternion, Vector
+from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -33,28 +31,16 @@ HAIR_SOURCES = ["Knight", "Ranger", "Mage", "Rogue"]
 
 
 class GearSource:
-    """Where a worn part comes from, and the bone that carries it.
+    """Where a worn part comes from, and the bone that carries it."""
 
-    A character's own gear already sits where it is worn. A loose asset, such as a weapon, is authored for the
-    joint that holds it; [seat] turns it the way the Mage file seats its own held items under that joint.
-    """
-
-    def __init__(self, file, meshes, bone, seat=None):
-        self.file, self.meshes, self.bone, self.seat = file, meshes, bone, seat
-
-
-# The Mage file's wand and staff hang under the right hand slot turned half around the joint's Y axis.
-RIGHT_HAND_SEAT = Matrix.Rotation(math.pi, 4, "Y")
+    def __init__(self, file, meshes, bone):
+        self.file, self.meshes, self.bone = file, meshes, bone
 
 
 # By part name. An item's client resource names the part it shows when worn.
 GEAR_SOURCES = {
     "Gear_IronHelmet": GearSource("Characters/gltf/Knight.glb", ["Knight_Helmet", "Knight_HelmetVisor"], "head"),
-    "Gear_IronSword": GearSource("Assets/gltf/sword_1handed.gltf", ["sword_1handed"], "handslot.r", RIGHT_HAND_SEAT),
 }
-
-# glTF is Y-up, Blender Z-up.
-Y_UP_TO_Z_UP = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
 
 # Mage and Rogue share this face shell, and the other hairstyles were modelled around a near copy of it.
 SLIM_FACE_SOURCE = "Mage"
@@ -123,38 +109,12 @@ def load_gear(pack: Path, source: GearSource):
     pieces = []
     for name in source.meshes:
         piece = duplicate(imported[name])
-        if source.seat is not None:
-            piece.data.transform(joint_rest_frame(pack, source.bone, source.seat))
         piece["texture"] = source_texture(imported[name]).name
         piece["kind"] = "gear"
         pieces.append(piece)
     for obj in imported.values():
         bpy.data.objects.remove(obj)
     return pieces
-
-
-def joint_rest_frame(pack: Path, joint_name: str, seat):
-    """Where a held item sits at rest, in Blender's model space: the joint's rest transform, composed from the
-    rig file's glTF nodes, followed by the [seat] under it."""
-    data = (pack / RIG_SOURCE).read_bytes()
-    json_length = struct.unpack_from("<I", data, 12)[0]
-    nodes = json.loads(data[20:20 + json_length])["nodes"]
-    parent_of = {child: index for index, node in enumerate(nodes) for child in node.get("children", [])}
-
-    index = next(i for i, node in enumerate(nodes) if node.get("name") == joint_name)
-    frame = seat.copy()
-    while index is not None:
-        frame = node_matrix(nodes[index]) @ frame
-        index = parent_of.get(index)
-    return Y_UP_TO_Z_UP @ frame @ Y_UP_TO_Z_UP.inverted()
-
-
-def node_matrix(node):
-    if "matrix" in node:
-        return Matrix([node["matrix"][column::4] for column in range(4)])
-    x, y, z, w = node.get("rotation", (0, 0, 0, 1))
-    return Matrix.LocRotScale(Vector(node.get("translation", (0, 0, 0))), Quaternion((w, x, y, z)),
-                              Vector(node.get("scale", (1, 1, 1))))
 
 
 def source_texture(obj):
