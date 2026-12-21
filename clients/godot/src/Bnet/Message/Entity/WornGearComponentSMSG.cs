@@ -11,6 +11,9 @@ namespace BestiaBehemothClient.Bnet.Message.Entity
   {
     [Export] public Godot.Collections.Array<int> ItemIds { get; set; } = [];
 
+    /// <summary>The EquipmentSlot ordinal each of <see cref="ItemIds"/> is worn in, by index.</summary>
+    [Export] public Godot.Collections.Array<int> Slots { get; set; } = [];
+
     /// <summary>The item worn in the light-source slot burns. Decided by the server, which burns it down.</summary>
     [Export] public bool LightLit { get; set; }
 
@@ -26,6 +29,7 @@ namespace BestiaBehemothClient.Bnet.Message.Entity
       foreach (var item in protoWornGear.Items)
       {
         wornGear.ItemIds.Add((int)item.ItemId);
+        wornGear.Slots.Add((int)item.Slot);
       }
       return wornGear;
     }

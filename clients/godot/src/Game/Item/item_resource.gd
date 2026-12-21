@@ -72,8 +72,13 @@ const MISSING_VISUAL: PackedScene = preload("res://Game/Entity/Visual/ItemVisual
 ## './gradlew syncItemDb'.
 @export var attack_range: int = 0
 
-## The part of master_parts.glb a master shows while wearing this item; empty for gear not drawn yet.
+## The part of master_parts.glb a master shows while wearing this item: skinned gear that bends with the body.
+## Empty for held gear and for gear not drawn yet.
 @export var worn_part: String = ""
+
+## The scene a hand shows while holding this item, see [HeldGear]. A path rather than a scene, so the item
+## database does not load every weapon at boot. Empty for gear not drawn yet.
+@export_file("*.glb", "*.tscn") var held_scene: String = ""
 
 ## Whether wearing this item hides the hair, so a full helmet cannot clip through it.
 @export var hides_hair: bool = false
@@ -90,6 +95,10 @@ const MISSING_VISUAL: PackedScene = preload("res://Game/Entity/Visual/ItemVisual
 
 ## Cache for instantiated ItemUse objects. Key: GDScript path, Value: ItemUse instance
 static var _script_instance_cache: Dictionary = {}
+
+
+func get_held_scene() -> PackedScene:
+	return load(held_scene) as PackedScene if held_scene != "" else null
 
 
 func gives_light() -> bool:

@@ -795,6 +795,7 @@ func _seed_visual(visual: Node) -> void:
 		visual.set_level(_level)
 	if visual is Visual:
 		fx.bind(visual)
+		visual.meshes_changed.connect(fx.bind.bind(visual))
 
 
 func set_selected(is_selected: bool) -> void:
