@@ -8,6 +8,7 @@
 	import { gmAccess } from '#lib/gm.ts';
 	import { guarded } from '#lib/guard.ts';
 	import { live } from '#lib/live.svelte.ts';
+	import { version } from '../../../package.json';
 	import { currentSubscription, disablePush, enablePush, isInstalled, pushUnavailableReason } from '#lib/push.ts';
 
 	let prefs = $state<Preferences | null>(null);
@@ -172,6 +173,8 @@
 	<section class="panel rise">
 		<button class="btn" onclick={signOut}>Sign out on this device</button>
 	</section>
+
+	<p class="muted">Version {version}</p>
 </main>
 
 <style>

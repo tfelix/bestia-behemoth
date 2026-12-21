@@ -1,3 +1,7 @@
+api:
+  # Filled in by the Gradle build from version.txt.
+  version: ${version}
+
 server:
   port: 8095
   # Behind the same TLS proxy as the login server, which forwards the client's address.
