@@ -30,7 +30,6 @@ class MasterFactoryTest {
     statusEffectPersistenceService = mockk(relaxed = true),
     effortValueCostCalculator = EffortValueCostCalculator(),
     chartService = mockk(relaxed = true),
-    cartographyConfig = mockk(relaxed = true),
     worldService = mockk(relaxed = true),
     itemRepository = mockk(relaxed = true),
     inventoryService = mockk(relaxed = true),

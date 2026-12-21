@@ -27,4 +27,9 @@ interface ContainerSlotRepository : JpaRepository<ContainerSlot, Long> {
       "OR s.container.id IN (SELECT c.id FROM ItemContainer c WHERE c.type NOT IN :wearers)"
   )
   fun deleteAllButWornBy(@Param("wearers") wearers: Collection<ItemContainer.Type>): Int
+
+  /** The slots holding any of [instanceIds], in every container. Clears the persistence context it bypasses. */
+  @Modifying(flushAutomatically = true, clearAutomatically = true)
+  @Query("DELETE FROM ContainerSlot s WHERE s.itemInstance.id IN :instanceIds")
+  fun deleteAllHolding(@Param("instanceIds") instanceIds: Collection<Long>): Int
 }

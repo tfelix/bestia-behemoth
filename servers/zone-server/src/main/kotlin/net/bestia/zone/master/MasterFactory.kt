@@ -8,7 +8,6 @@ import net.bestia.zone.master.status.EffortValueCostCalculator
 import net.bestia.zone.master.status.StatusAttribute
 import net.bestia.zone.master.status.setEffortValue
 import net.bestia.zone.battle.status.StatusEffectId
-import net.bestia.zone.cartography.CartographyConfig
 import net.bestia.zone.cartography.chart.ChartService
 import net.bestia.zone.ecs.core.EntityIdGenerator
 import net.bestia.zone.geometry.Vec3L
@@ -53,7 +52,6 @@ class MasterFactory(
   private val statusEffectPersistenceService: StatusEffectPersistenceService,
   private val effortValueCostCalculator: EffortValueCostCalculator,
   private val chartService: ChartService,
-  private val cartographyConfig: CartographyConfig,
   private val worldService: WorldService,
   private val itemRepository: ItemRepository,
   private val inventoryService: InventoryService,
@@ -216,21 +214,13 @@ class MasterFactory(
    *
    * Charts are the *only* source of map knowledge - there is no permanent per-master atlas - so without this a
    * fresh master's map and minimap are blank, which reads as a broken window rather than as fog. How much
-   * ground it covers, and why it is not a token amount, is [CartographyConfig.starterChartRadiusMetres].
+   * ground it covers, and why it is not a token amount, is [net.bestia.zone.cartography.CartographyConfig.starterChartRadiusMetres].
    *
    * Failure is logged and swallowed. A missing item template is a broken deployment, and refusing to create the
    * master over it would turn a blank map into an account nobody can play.
    */
   private fun grantStarterChart(master: Master, spawnPoint: SpawnPointAvailability.Offer) {
-    val voxelSize = worldService.config.voxelSize
-    val result = chartService.grantStarterChart(
-      masterId = master.id,
-      centreX = spawnPoint.position.x * voxelSize,
-      centreY = spawnPoint.position.y * voxelSize,
-      radiusMetres = cartographyConfig.starterChartRadiusMetres
-    )
-
-    when (result) {
+    when (val result = chartService.grantStarterChart(master.id, spawnPoint.position)) {
       is ChartService.Result.Ok -> LOG.info {
         "Master ${master.id} starts with a chart of ${result.cells} cells around ${spawnPoint.settlementName}"
       }

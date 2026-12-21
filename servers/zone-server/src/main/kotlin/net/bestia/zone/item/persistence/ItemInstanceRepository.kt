@@ -22,6 +22,10 @@ interface ItemInstanceRepository : JpaRepository<ItemInstance, Long> {
   /** Instances that no slot holds any more. */
   @Query("SELECT i.id FROM ItemInstance i WHERE NOT EXISTS (SELECT s.id FROM ContainerSlot s WHERE s.itemInstance = i)")
   fun findIdsInNoSlot(): List<Long>
+
+  /** Every copy of [item], wherever it is held. */
+  @Query("SELECT i.id FROM ItemInstance i WHERE i.item = :item")
+  fun findIdsOf(@Param("item") item: Item): List<Long>
 }
 
 fun ItemInstanceRepository.findByIdOrThrow(instanceId: Long): ItemInstance =

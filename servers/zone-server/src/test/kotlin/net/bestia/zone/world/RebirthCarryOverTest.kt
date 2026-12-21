@@ -8,6 +8,7 @@ import net.bestia.zone.account.persistence.MasterRepository
 import net.bestia.zone.account.persistence.findByIdOrThrow
 import net.bestia.zone.battle.persistence.PersistedStatusEffect
 import net.bestia.zone.battle.persistence.PersistedStatusEffectRepository
+import net.bestia.zone.cartography.chart.ChartService
 import net.bestia.zone.item.persistence.GuildStorage
 import net.bestia.zone.item.persistence.GuildStorageRepository
 import net.bestia.zone.item.persistence.ItemInstanceRepository
@@ -70,6 +71,9 @@ class RebirthCarryOverTest {
   private lateinit var events: ApplicationEventPublisher
 
   @Autowired
+  private lateinit var chartService: ChartService
+
+  @Autowired
   private lateinit var transactionManager: PlatformTransactionManager
 
   private val transactions by lazy { TransactionTemplate(transactionManager) }
@@ -85,7 +89,11 @@ class RebirthCarryOverTest {
 
       transactions.execute {
         val kept = masters.findByIdOrThrow(master.id)
-        assertTrue(kept.container.slots.all { it.isEquipped }, "only worn gear stays in the bag")
+        assertEquals(
+          listOf(ChartService.CHART_IDENTIFIER),
+          kept.container.slots.filter { !it.isEquipped }.map { it.template.identifier },
+          "only worn gear and a chart of the new world are in the bag"
+        )
         assertEquals(worn, wornInstances(master))
         assertEquals(emptyList(), kept.container.quiver)
         assertEquals("", kept.warpMarks)
@@ -106,6 +114,25 @@ class RebirthCarryOverTest {
       events.publishEvent(WorldRecreatedEvent(worldService.record, WorldRecreatedEvent.Cause.MISMATCH))
 
       assertEquals(before, carried(master).keys)
+    }
+  }
+
+  /** The rebuild wiped what every chart covered; a master left holding only those sees fog everywhere. */
+  @Test
+  fun `a rebuilt world swaps every chart for a starter chart`() {
+    withFreshMaster { master ->
+      val oldChart = carried(master).getValue(ChartService.CHART_IDENTIFIER).itemInstance!!.id
+
+      events.publishEvent(WorldRecreatedEvent(worldService.record, WorldRecreatedEvent.Cause.MISMATCH))
+
+      val charts = transactions.execute {
+        masters.findByIdOrThrow(master.id).container.slots
+          .filter { it.template.identifier == ChartService.CHART_IDENTIFIER }
+          .map { it.itemInstance!!.id }
+      }!!
+      assertEquals(1, charts.size, "one chart, not the old one beside a new one")
+      assertFalse(instances.existsById(oldChart), "the old chart is gone")
+      assertTrue(chartService.inventoryCoverage(master.id).cellCount() > 0, "the new chart covers ground")
     }
   }
 

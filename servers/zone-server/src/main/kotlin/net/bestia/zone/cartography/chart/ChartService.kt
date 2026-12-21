@@ -5,9 +5,11 @@ import net.bestia.protocol.OperationErrorProto.OpError
 import net.bestia.worldgen.core.WorldWrap
 import net.bestia.zone.account.persistence.MasterRepository
 import net.bestia.zone.account.persistence.findByIdOrThrow
+import net.bestia.zone.cartography.CartographyConfig
 import net.bestia.zone.cartography.coverage.Coverage
 import net.bestia.zone.cartography.coverage.CoverageCodec
 import net.bestia.zone.cartography.coverage.SurveyGrid
+import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.item.persistence.Item
 import net.bestia.zone.item.persistence.ItemRepository
 import net.bestia.zone.item.container.InventoryService
@@ -57,6 +59,7 @@ class ChartService(
   private val itemRepository: ItemRepository,
   private val masterRepository: MasterRepository,
   private val events: ApplicationEventPublisher,
+  private val cartographyConfig: CartographyConfig,
 ) {
 
   /**
@@ -161,7 +164,17 @@ class ChartService(
     return union
   }
 
-  /** The chart a new master is created holding. Blank-free: there is nothing to consume at creation. */
+  /**
+   * The chart a master is given around [home], a voxel position: at creation, and again when a rebuilt world
+   * wipes the charts they had (see [ChartCarryOver]).
+   */
+  @Transactional
+  fun grantStarterChart(masterId: Long, home: Vec3L): Result {
+    val voxelSize = worldService.config.voxelSize
+    return grantStarterChart(masterId, home.x * voxelSize, home.y * voxelSize, cartographyConfig.starterChartRadiusMetres)
+  }
+
+  /** A starter chart of any size. Blank-free: there is nothing to consume at creation. */
   @Transactional
   fun grantStarterChart(masterId: Long, centreX: Double, centreY: Double, radiusMetres: Double): Result {
     val chartItem = itemRepository.findByIdentifier(CHART_IDENTIFIER)
