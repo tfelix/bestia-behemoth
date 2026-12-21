@@ -8,6 +8,7 @@ import net.bestia.zone.message.ClientSockets
 import net.bestia.zone.message.ConnectionTerminator
 import net.bestia.zone.message.OutMessageHandler
 import net.bestia.zone.message.SMSG
+import net.bestia.zone.message.SharedSMSG
 import org.springframework.context.annotation.Primary
 import org.springframework.stereotype.Component
 
@@ -45,6 +46,10 @@ class RoutingOutMessageHandler(
     if (outMessages.isEmpty()) return
 
     relay(way, longArrayOf(playerId), outMessages.map(::encoded), skipBusy = false)
+  }
+
+  override fun shared(message: SMSG): SMSG {
+    return local.shared(message)
   }
 
   override fun broadcast(playerIds: Collection<Long>, outMessage: SMSG) {
@@ -166,6 +171,6 @@ class RoutingOutMessageHandler(
   private data class Way(val nodeId: Int, val topic: LinkTopic)
 
   private fun encoded(message: SMSG): ByteArray {
-    return message.toBnetEnvelope().toByteArray()
+    return if (message is SharedSMSG) message.encoded else message.toBnetEnvelope().toByteArray()
   }
 }

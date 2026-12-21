@@ -2,6 +2,7 @@ package net.bestia.zone.message
 
 import net.bestia.zone.ecs.core.World
 import net.bestia.zone.geometry.Vec3L
+import net.bestia.zone.util.AccountId
 import net.bestia.zone.util.EntityId
 import org.springframework.stereotype.Component
 
@@ -24,18 +25,12 @@ class OutMessageProcessor(
       return
     }
 
-    val audience = recipients.observersOf(world, entityId).toList()
-
-    audience.forEach { accountId -> sendToPlayer(accountId, msg) }
+    sendToEach(recipients.observersOf(world, entityId), msg)
   }
 
   /** For a message about a place. One about an entity goes through [sendToObserversOf]. */
   fun sendToAllPlayersInRange(pos: Vec3L, msg: SMSG) {
-    val accountIdsInRange = recipients.inRangeOf(pos)
-
-    accountIdsInRange.forEach { accountIdInRange ->
-      sendToPlayer(accountIdInRange, msg)
-    }
+    sendToEach(recipients.inRangeOf(pos), msg)
   }
 
   /**
@@ -50,9 +45,15 @@ class OutMessageProcessor(
   fun sendToAllConnected(msg: SMSG): Int {
     val accountIds = outMessageHandler.connectedAccountIds
 
-    accountIds.forEach { accountId -> sendToPlayer(accountId, msg) }
+    sendToEach(accountIds, msg)
 
     return accountIds.size
+  }
+
+  private fun sendToEach(accountIds: Set<AccountId>, msg: SMSG) {
+    val outgoing = if (accountIds.size > 1) outMessageHandler.shared(msg) else msg
+
+    accountIds.forEach { accountId -> sendToPlayer(accountId, outgoing) }
   }
 
   /** On the tick this joins the account's batch for the tick, see [TickOutbox]; elsewhere it goes out now. */

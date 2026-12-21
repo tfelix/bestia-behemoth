@@ -38,6 +38,15 @@ object EnvelopeFraming {
     return buffer
   }
 
+  /** Frames an envelope that is already serialised. */
+  fun frame(alloc: ByteBufAllocator, envelope: ByteArray): ByteBuf {
+    val buffer = alloc.buffer(LENGTH_FIELD_BYTES + envelope.size)
+    buffer.writeInt(envelope.size)
+    buffer.writeBytes(envelope)
+
+    return buffer
+  }
+
   fun frameSize(envelope: EnvelopeProto.Envelope): Int {
     return LENGTH_FIELD_BYTES + envelope.serializedSize
   }

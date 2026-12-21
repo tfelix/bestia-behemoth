@@ -10,9 +10,9 @@ import net.bestia.zone.message.StateBatchSMSG
 import org.springframework.context.annotation.Profile
 import org.springframework.stereotype.Component
 import java.util.concurrent.ConcurrentHashMap
-import io.netty.buffer.Unpooled
 import net.bestia.zone.message.ClientSockets
 import net.bestia.zone.message.OutMessageHandler
+import net.bestia.zone.message.SharedSMSG
 
 @Component
 @Profile("!no-socket")
@@ -119,6 +119,10 @@ class ChannelRegistry(
     channel.flush()
   }
 
+  override fun shared(message: SMSG): SMSG {
+    return message as? SharedSMSG ?: SharedSMSG(message)
+  }
+
   /** Serialises [outMessage] once, however many accounts it goes to. */
   override fun broadcast(playerIds: Collection<Long>, outMessage: SMSG) {
     if (playerIds.isEmpty()) return
@@ -170,22 +174,30 @@ class ChannelRegistry(
 
   /** Framed here: the frame is this node's wire format, the envelope bytes are the same on every node. */
   override fun writeEncoded(accountIds: Collection<Long>, envelope: ByteArray, skipBusy: Boolean): Int {
-    val framed = Unpooled.buffer(EnvelopeFraming.LENGTH_FIELD_BYTES + envelope.size)
-    framed.writeInt(envelope.size)
-    framed.writeBytes(envelope)
-
-    return writeFramed(accountIds, framed, skipBusy)
+    return writeFramed(accountIds, EnvelopeFraming.frame(ByteBufAllocator.DEFAULT, envelope), skipBusy)
   }
 
   private fun write(playerId: Long, channel: Channel, outMessage: SMSG) {
-    if (outMessage is StateBatchSMSG) {
-      val framed = EnvelopeFraming.frame(channel.alloc(), outMessage)
-      traffic.sent(MessageCase.STATE_BATCH, framed.readableBytes())
-      channel.write(framed)
-    } else {
-      val envelope = outMessage.toBnetEnvelope()
-      traffic.sent(envelope.messageCase, EnvelopeFraming.frameSize(envelope))
-      channel.write(envelope)
+    when (outMessage) {
+      is StateBatchSMSG -> {
+        val framed = EnvelopeFraming.frame(channel.alloc(), outMessage)
+        traffic.sent(MessageCase.STATE_BATCH, framed.readableBytes())
+        channel.write(framed)
+      }
+
+      // Each channel gets a buffer of its own, which its write releases: nothing is left to count for an
+      // account that has gone.
+      is SharedSMSG -> {
+        val framed = EnvelopeFraming.frame(channel.alloc(), outMessage.encoded)
+        traffic.sent(outMessage.toBnetEnvelope().messageCase, framed.readableBytes())
+        channel.write(framed)
+      }
+
+      else -> {
+        val envelope = outMessage.toBnetEnvelope()
+        traffic.sent(envelope.messageCase, EnvelopeFraming.frameSize(envelope))
+        channel.write(envelope)
+      }
     }
 
     if (LOG.isTraceEnabled()) {
