@@ -214,7 +214,7 @@ class PromptTest(unittest.TestCase):
 
     def test_prompt_names_the_asset_and_leads_with_the_style(self):
         prompt = gi.build_prompt(self.asset("A straight iron blade, plain and heavier than it looks."))
-        self.assertTrue(prompt.startswith(gi.STYLE_PREFIX))
+        self.assertTrue(prompt.startswith(gi.ITEM_PREFIX))
         self.assertIn("Iron Sword (piece of equipment).", prompt)
 
     def test_bestia_skill_prompt_names_the_attack_before_its_description(self):
@@ -464,11 +464,11 @@ class PixellabApiTest(ClientTreeCase):
 
     def test_running_out_of_credit_cancels_the_other_jobs(self):
         self.server.hold = True  # the other jobs would run forever
-        self.server.submit_statuses = [202, 202, 202, 402]
+        self.server.submit_statuses = [202] * (gi.VARIANTS - 1) + [402]
         with self.assertRaises(gi.PixellabError) as caught:
             self.client.generate_round("p")
         self.assertEqual(402, caught.exception.status)
-        self.assertEqual(["job1", "job2", "job3"], sorted(self.server.deleted))
+        self.assertEqual([f"job{n}" for n in range(1, gi.VARIANTS)], sorted(self.server.deleted))
 
     def test_ctrl_c_cancels_every_open_job(self):
         self.server.hold = True

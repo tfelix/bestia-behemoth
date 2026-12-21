@@ -50,7 +50,7 @@ API = f"{HOST}/v2"
 SECRET_ENV = "PIXELLAB_SECRET"
 
 IMAGE_SIZE = 64  # pro-flash: multiple of 4, 16 to 256
-VARIANTS = 3  # candidates per review round
+VARIANTS = 2  # candidates per review round; more only with the user's explicit OK
 NO_BACKGROUND = True
 STYLE_IMAGE: Path | None = None  # one approved icon of exactly IMAGE_SIZE; keeps the set consistent
 STYLE_OPTIONS = {"color_palette": True, "outline": True, "detail": True, "shading": True}
