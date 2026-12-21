@@ -26,6 +26,7 @@ import net.bestia.worldgen.voxel.ChunkMaterializer
 import net.bestia.worldgen.voxel.Occupancy
 import net.bestia.worldgen.voxel.RleCodec
 import net.bestia.worldgen.voxel.VoxelChunk
+import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.world.WorldService
 import net.bestia.zone.world.stream.ChunkStreamMetrics.BaseSource
 import org.springframework.stereotype.Service
@@ -430,7 +431,7 @@ class ChunkService(
   fun slabsInFlight(column: ChunkPos): Boolean = (column.x to column.y) in slabsInFlight
 
   /** What one pass over a column's heightfield yields. */
-  private class SampledColumn(val heights: ColumnHeights, val slabs: IntArray)
+  internal class SampledColumn(val heights: ColumnHeights, val slabs: IntArray)
 
   /** Pure, so it may run on any thread. */
   private fun sampleColumn(column: ChunkPos, knownHeights: ColumnHeights?): SampledColumn {
@@ -553,6 +554,85 @@ class ChunkService(
 
     // Without workers the answer is there already.
     return key in columnHeights
+  }
+
+  /**
+   * What the tick reads at once when a player comes to stand somewhere: the column's heights and slabs, and the
+   * chunk with the ground in it. Made off the tick, where nobody has terrain yet and all of it is cold.
+   */
+  class ArrivalGround internal constructor(
+    internal val column: ChunkPos,
+    internal val sampled: SampledColumn,
+    internal val ground: EncodedBase,
+  )
+
+  /** Pure, so it may run on any thread. */
+  fun makeArrivalGround(at: Vec3L): ArrivalGround {
+    val localised = localisedArrival(at)
+    val column = localised.chunk
+    val sampled = sampleColumn(column, knownHeights = null)
+    val ground = groundChunkOf(localised, sampled.heights)
+
+    return ArrivalGround(column, sampled, encodeBase(ground, worldService.generated.materializer.materialize(ground)))
+  }
+
+  fun takeArrivalGround(arrival: ArrivalGround) {
+    takeColumn(arrival.column, arrival.sampled)
+    takeBase(arrival.ground)
+  }
+
+  /** Whether a player can be put down at [at] without the tick having to generate the ground there. */
+  fun isArrivalReady(at: Vec3L): Boolean {
+    val localised = localisedArrival(at)
+    val column = localised.chunk
+    val heights = columnHeights[heightKeyOf(column)] ?: return false
+
+    return (column.x to column.y) in slabs && hasBase(groundChunkOf(localised, heights))
+  }
+
+  /** [isArrivalReady], and when not, a worker is asked for the ground, so that a later call finds it ready. */
+  fun prepareArrival(at: Vec3L): Boolean {
+    if (!isReady || isArrivalReady(at)) return true
+
+    val column = localisedArrival(at).chunk
+    if (!arrivalsWithWorkers.add(column)) return false
+    workers.submit(
+      work = { makeArrivalGround(at) },
+      deliver = { result ->
+        arrivalsWithWorkers.remove(column)
+        result.onSuccess { takeArrivalGround(it) }
+          .onFailure { LOG.warn(it) { "The ground at $at could not be made ready; the next ask tries again" } }
+      }
+    )
+
+    // Without workers it is there already.
+    return isArrivalReady(at)
+  }
+
+  private val arrivalsWithWorkers = HashSet<ChunkPos>()
+
+  private fun localisedArrival(at: Vec3L): ChunkCoords.Localised {
+    val inside = ChunkCoords.insideWorld(loaded.config, at)
+
+    // The slab is not known before the heights are, so the column is named by slab zero.
+    return ChunkCoords.localise(loaded.config, inside.x, inside.y, 0)!!
+  }
+
+  private fun groundChunkOf(at: ChunkCoords.Localised, heights: ColumnHeights): ChunkPos {
+    val standingZ = ChunkCoords.standingZ(loaded.config, heights[at.localX, at.localY])
+
+    return at.chunk.copy(z = ChunkCoords.chunkOf(loaded.config, Vec3L(0, 0, standingZ)).z)
+  }
+
+  /** Whether [chunk] as generated is in memory, so that reading it does not generate it. */
+  private fun hasBase(chunk: ChunkPos): Boolean {
+    return loaded.cache.peek(chunk) != null || encoded[chunk, 0] != null
+  }
+
+  private fun takeBase(base: EncodedBase) {
+    metrics.baseLookups(BaseSource.GENERATED)
+    loaded.cache.adopt(base.encoded.chunk, base.voxels)
+    encoded.put(base.encoded)
   }
 
   private fun computeSurfaceSlabs(column: ChunkPos, heights: ColumnHeights): IntArray {
@@ -898,7 +978,7 @@ class ChunkService(
     return WorkerBase(chunk, hot, stored, worldService.generated.materializer)
   }
 
-  private class EncodedBase(val encoded: Encoded, val voxels: VoxelChunk)
+  internal class EncodedBase(val encoded: Encoded, val voxels: VoxelChunk)
 
   /** Pure, so it may run on any thread. */
   private fun encodeBase(chunk: ChunkPos, voxels: VoxelChunk): EncodedBase {

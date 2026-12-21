@@ -7,6 +7,8 @@ import net.bestia.worldgen.core.WorldConfig
 import net.bestia.worldgen.pipeline.GeneratedWorld
 import net.bestia.worldgen.pipeline.TestWorlds
 import net.bestia.worldgen.voxel.CarveBrush
+import net.bestia.zone.ecs.core.testWorld
+import net.bestia.zone.geometry.Vec3L
 import net.bestia.zone.world.WorldService
 import org.awaitility.Awaitility.await
 import java.time.Duration
@@ -174,6 +176,34 @@ class ChunkServiceAsyncEncodeTest {
 
     assertTrue(service.isGroundKnownAt(40, 40))
     assertContentEquals(service().surfaceSlabsOf(column), service.cachedSlabsOf(column))
+  }
+
+  @Test
+  fun `an arrival is ready when a worker has made everything the tick reads there`() {
+    val service = service()
+    val at = Vec3L(40, 40, 0)
+    assertFalse(service.prepareArrival(at))
+    assertFalse(service.prepareArrival(at))
+    assertEquals(1, jobs.size)
+
+    runWorkers()
+
+    assertTrue(service.prepareArrival(at))
+    val z = ChunkCoords.standingZ(config, service.surfaceElevationAt(40, 40)!!)
+    val ground = ChunkCoords.chunkOf(config, Vec3L(40, 40, z))
+    assertNotNull(service.cachedSlabsOf(ground))
+    assertNotNull(service.readyDataMessage(ground))
+    assertEquals(0, jobs.size, "nothing is left to make")
+  }
+
+  @Test
+  fun `a login makes the ground on its own thread and hands it over`() {
+    val service = service()
+
+    ArrivalGroundLoader(testWorld(), service).load(Vec3L(40, 40, 0))
+
+    assertTrue(service.isArrivalReady(Vec3L(40, 40, 0)))
+    assertEquals(0, jobs.size)
   }
 
   private fun inlineElevationAt(voxelX: Long, voxelY: Long): Double? {

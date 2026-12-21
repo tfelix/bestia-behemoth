@@ -56,6 +56,7 @@ import net.bestia.zone.persistence.PersistAndRemove
 import net.bestia.zone.persistence.Persistent
 import net.bestia.zone.battle.persistence.StatusEffectPersistenceService
 import net.bestia.zone.util.AccountId
+import net.bestia.zone.world.stream.ArrivalGroundLoader
 import net.bestia.zone.util.EntityId
 import net.bestia.zone.ecs.core.WorldView
 import net.bestia.zone.world.anchor.SimulationAnchor
@@ -101,6 +102,7 @@ class MasterEntitySpawner(
   private val factService: FactService,
   private val honorService: HonorService,
   private val professions: ProfessionService,
+  private val arrivalGround: ArrivalGroundLoader,
 ) {
 
   /**
@@ -152,6 +154,7 @@ class MasterEntitySpawner(
     val inventory = master.container.toLiveInventory(itemStats)
     val equipment = buildEquipment(master)
     val bestias = playerBestiaEntitySpawner.loadOwnedBy(masterId)
+    arrivalGround.load(master.currentPosition)
 
     return world.createEntity(master.entityId) { id ->
       // Before the session is read from the world, so it also gets the bestias a restart lost.
