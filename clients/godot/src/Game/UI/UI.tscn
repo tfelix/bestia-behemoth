@@ -145,17 +145,12 @@ layout_mode = 1
 [node name="Weather" parent="." unique_id=2140555537 instance=ExtResource("21_weather")]
 layout_mode = 1
 
-[node name="InventoryWin" parent="." unique_id=1285057893 instance=ExtResource("8_wdgtw")]
-visible = false
-layout_mode = 1
-content = ExtResource("5_3d66e")
-window_title = "WINDOW_INVENTORY"
-
 [node name="Shortcuts" parent="." unique_id=2132139166 instance=ExtResource("4_i53xh")]
 layout_mode = 1
 offset_left = -216.0
 offset_top = -136.0
 offset_right = 216.0
+offset_bottom = -4.0
 
 [node name="TopLeftColumn" type="VBoxContainer" parent="."]
 layout_mode = 1
@@ -188,6 +183,12 @@ script = ExtResource("card_board")
 layout_mode = 1
 offset_left = 16.0
 offset_right = 586.0
+
+[node name="InventoryWin" parent="." unique_id=1285057893 instance=ExtResource("8_wdgtw")]
+visible = false
+layout_mode = 1
+content = ExtResource("5_3d66e")
+window_title = "WINDOW_INVENTORY"
 
 [node name="SkillsWin" parent="." unique_id=2084369024 instance=ExtResource("8_wdgtw")]
 visible = false

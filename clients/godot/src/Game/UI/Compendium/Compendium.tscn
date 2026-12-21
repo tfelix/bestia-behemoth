@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://Game/UI/Compendium/compendium.gd" id="1_compendium"]
 
 [node name="Compendium" type="PanelContainer"]
-custom_minimum_size = Vector2(640, 580)
-offset_right = 640.0
-offset_bottom = 580.0
+custom_minimum_size = Vector2(960, 640)
+offset_right = 960.0
+offset_bottom = 640.0
 script = ExtResource("1_compendium")

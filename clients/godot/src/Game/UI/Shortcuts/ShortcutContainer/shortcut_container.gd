@@ -337,6 +337,21 @@ func _update_display() -> void:
 			set_disabled(false)
 
 
+## A skill names itself and the level a press casts it at: the slot's, or the lower one the body has learned. A
+## shared slot's note follows on the next line.
+func _get_tooltip(_at_position: Vector2) -> String:
+	if _shortcut_data.type != ShortcutData.ShortcutType.SKILL:
+		return tooltip_text
+	var attack: AttackResource = AttackDB.get_instance().get_attack(_shortcut_data.reference_id)
+	if attack == null:
+		return tooltip_text
+	var level := _usable_skill_level if _usable_skill_level > 0 else _shortcut_data.skill_level
+	var tip := tr("SHORTCUTS_SKILL_TIP") % [attack.display_name(), level]
+	if _from_shared:
+		tip += "\n" + tr("SHORTCUTS_SHARED_SLOT_TIP") % [SHARED_MARK]
+	return tip
+
+
 ## Greyed out while the body the player controls has no clips for it - a bestia cannot cheer yet.
 func _show_emote() -> void:
 	var emote := EmoteDB.get_instance().get_emote(_shortcut_data.emote_kind)

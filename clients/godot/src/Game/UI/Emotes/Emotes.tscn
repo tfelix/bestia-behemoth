@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://bj2gh3l07bh1s" path="res://Game/UI/Shortcuts/ShortcutContainer/ShortcutContainer.tscn" id="2_slot"]
 
 [node name="Emotes" type="PanelContainer"]
+theme_type_variation = &"WindowBody"
 offset_right = 700.0
 offset_bottom = 260.0
 script = ExtResource("1_script")
