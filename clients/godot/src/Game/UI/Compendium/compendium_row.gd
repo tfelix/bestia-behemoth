@@ -35,6 +35,9 @@ func _init() -> void:
 	_portrait.custom_minimum_size = Vector2(_PORTRAIT_SIZE, _PORTRAIT_SIZE)
 	_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	# A painting shrinks to a fourteenth of its size here; mipmaps keep it from aliasing. The detail portrait
+	# stays without them, since trilinear filtering blurs it at its milder shrink.
+	_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	frame.add_child(_portrait)
 	line.add_child(frame)
