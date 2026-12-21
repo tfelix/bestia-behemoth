@@ -20,7 +20,9 @@
 // The models stand on their own origin with the trunk up the y axis and no node transform, so model space is
 // enough to know where in the crown a vertex sits - nothing per model has to be passed in.
 shader_type spatial;
-render_mode cull_disabled, diffuse_lambert, specular_disabled;
+// No specular_disabled: light() draws the wet sheen as specular. Dry, light() adds none, so a dry tree looks as
+// it did with it.
+render_mode cull_disabled, diffuse_lambert;
 
 #include "res://Game/World/Shader/weather_cover.gdshaderinc"
 
@@ -95,12 +97,31 @@ group_uniforms weather;
 
 uniform vec3 snow_colour : source_color = vec3(0.92, 0.94, 0.96);
 uniform float snow_melt_celsius : hint_range(-20.0, 20.0) = 1.0;
-uniform float wet_darkening : hint_range(0.3, 1.0) = 0.7;
+// The ground's wetness at which a tree is soaked through. A crown and a trunk are wet all over in any real rain,
+// long before the ground pools, so a light shower's 0.25 already reads.
+uniform float wet_saturation : hint_range(0.05, 1.0) = 0.4;
+
+// Albedo kept when soaked. Bark goes much darker than leaves: water fills its grooves, while a leaf only gets a film.
+uniform float bark_wet_darkening : hint_range(0.2, 1.0) = 0.5;
+uniform float leaf_wet_darkening : hint_range(0.3, 1.0) = 0.62;
+
+// How much more saturated a soaked leaf is: the film stops the waxy surface scattering white.
+uniform float leaf_wet_saturation : hint_range(0.0, 1.0) = 0.12;
+
+// The highlight of the film of water on soaked bark, and of the drops on soaked leaves.
+uniform float bark_wet_sheen : hint_range(0.0, 2.0) = 0.6;
+uniform float leaf_wet_sheen : hint_range(0.0, 2.0) = 0.9;
+
+// How far, in metres, a leaf card dips when a raindrop hits it in the hardest rain.
+uniform float rain_patter_metres : hint_range(0.0, 0.3) = 0.08;
 
 group_uniforms;
 
 // Where the weather is going and how fast, in m/s - the same global the grass sways in. See grass.gdshaderinc.
 global uniform vec3 weather_wind;
+
+// How hard rain is falling right now, 0 to 1, as opposed to how wet everything is. Shakes the leaves.
+global uniform float weather_rain;
 
 const float PART_LEAF = 0.0;
 const float PART_INNER_CROWN = 1.0;
@@ -117,6 +138,12 @@ varying float crown_v;
 varying flat float tree_seed;
 
 varying vec3 world_pos;
+
+// 0 to 1, how soaked the surface is. Written by fragment() for light()'s sheen.
+varying float soaked;
+
+// 0 to 1: where on a wet leaf a drop sits and catches the light.
+varying float droplet;
 
 void vertex() {
 	part = UV.x > 3.0 ? PART_BARK : (UV.x < -4.5 ? PART_END_GRAIN : (UV.x < -2.0 ? PART_INNER_CROWN : PART_LEAF));
@@ -148,11 +175,20 @@ void vertex() {
 	float flutter = 0.08 * sin(TIME * sway_speed * 5.3 + VERTEX.x * 2.1 + VERTEX.z * 1.7);
 	VERTEX.xz += model_dir * length(c0) * lean * crown_v * crown_v * (rock + flutter);
 
+	// Raindrops knock the leaf cards down and they spring back. Each corner keeps its own beat, so a card twitches
+	// rather than the crown bobbing as one.
+	if (part == PART_LEAF) {
+		float beat_seed = fract(sin(dot(VERTEX, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+		float hit = pow(max(sin(TIME * (2.0 + 3.0 * beat_seed) + beat_seed * TAU), 0.0), 24.0);
+		VERTEX.y -= rain_patter_metres * clamp(weather_rain, 0.0, 1.0) * hit;
+	}
+
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
 void fragment() {
 	ALPHA_SCISSOR_THRESHOLD = alpha_cutoff;
+	droplet = 0.0;
 
 	if (part == PART_END_GRAIN) {
 		ALBEDO = texture(end_grain, UV).rgb;
@@ -182,15 +218,29 @@ void fragment() {
 		crown *= part == PART_INNER_CROWN ? inner_crown_shade : 1.0;
 		ALBEDO = leaf.rgb * COLOR.rgb * crown;
 
-		// specular_disabled drops only the sun's highlight. The sky's reflection still lands on every card, and on
-		// the shaded side of a crown it outshines the green and turns it slate blue.
+		// Zero even when wet: the sky's reflection lands on every card, and on the shaded side of a crown it outshines
+		// the green and turns it slate blue. The drops' glint is light()'s instead.
 		SPECULAR = 0.0;
+
+		// Cells a twentieth of the leaf texture across, one in five holding a drop.
+		vec2 cell = floor(UV * 20.0);
+		float drop_seed = fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453);
+		droplet = part == PART_LEAF ? smoothstep(0.8, 0.95, drop_seed) : 0.0;
 	}
 
 	// The overlay skips these meshes (see WeatherOverlay.HasCutout), so the weather is drawn here.
 	float up = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y;
 	vec2 cover = weather_cover(world_pos, up, 1.0, snow_melt_celsius);
-	ALBEDO = mix(ALBEDO * mix(1.0, wet_darkening, cover.y), snow_colour, cover.x);
+	soaked = clamp(cover.y / wet_saturation, 0.0, 1.0);
+	if (part >= PART_BARK) {
+		ALBEDO *= mix(1.0, bark_wet_darkening, soaked);
+		ROUGHNESS = mix(ROUGHNESS, 0.35, soaked);
+	} else {
+		float grey = dot(ALBEDO, vec3(0.2126, 0.7152, 0.0722));
+		ALBEDO = max(mix(vec3(grey), ALBEDO, 1.0 + leaf_wet_saturation * soaked), 0.0);
+		ALBEDO *= mix(1.0, leaf_wet_darkening, soaked);
+	}
+	ALBEDO = mix(ALBEDO, snow_colour, cover.x);
 }
 
 void light() {
@@ -207,5 +257,13 @@ void light() {
 
 		// LIGHT_COLOR carries a factor of PI for physically based models, which this takes back out.
 		DIFFUSE_LIGHT += LIGHT_COLOR * warm * (facing * lit + through) / PI;
+	}
+
+	if (soaked > 0.0) {
+		float facing_half = max(dot(NORMAL, normalize(LIGHT + VIEW)), 0.0);
+		float sheen = part >= PART_BARK
+			? bark_wet_sheen * pow(facing_half, 24.0) * max(dot(NORMAL, LIGHT), 0.0)
+			: leaf_wet_sheen * pow(facing_half, 12.0) * droplet;
+		SPECULAR_LIGHT += LIGHT_COLOR * ATTENUATION * sheen * soaked / PI;
 	}
 }
