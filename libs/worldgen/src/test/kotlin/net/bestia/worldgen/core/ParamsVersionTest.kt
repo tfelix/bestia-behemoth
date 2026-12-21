@@ -229,7 +229,7 @@ class ParamsVersionTest {
       "ClosedBasinParams" to 5_389_246_153_518_852_453L,
       "GlacialParams" to -1_266_272_442_885_291_278L,
       "HydrologyParams" to -4_321_128_520_861_355_962L,
-      "PondParams" to 8_297_690_367_138_694_458L,
+      "PondParams" to 5_125_146_778_704_143_010L,
       "AlluviumParams" to -2_759_034_807_589_268_237L,
       "CoastParams" to 991_316_927_533_791_172L,
       "VolcanismParams" to -2_979_846_723_859_093_814L,

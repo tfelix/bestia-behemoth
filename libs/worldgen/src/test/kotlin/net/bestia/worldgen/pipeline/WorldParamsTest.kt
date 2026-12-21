@@ -150,7 +150,8 @@ class WorldParamsTest {
     // Only the world tier moved when gold was split into motherlodes, veins and placer: `ResourceParams.gold`.
     // Only the world tier moved when fallen soldiers were marked on battlefields and ruins: `DressingParams`.
     // Both halves moved when woods got a 700 m wood scale and a stand scale inside it: `VegetationParams`.
-    assertEquals(-2_198_487_425_034_814_818L, WorldParams.DEFAULT.version, "re-pin: the world tuning moved")
+    // Only the world tier moved when oxbows came to sit on level ground: `PondParams`.
+    assertEquals(5_446_199_807_398_341_550L, WorldParams.DEFAULT.version, "re-pin: the world tuning moved")
     // Pinned as a pair so each half stays checkable: a world-tier retune has to move the number above and
     // leave this one alone, and a chunk-tier one the reverse. This is the half the chunk cache is keyed on.
     // Moved with `ChunkMaterializer.VERSION` 19, when POIs stopped being props, and with `LootScatterParams` and
@@ -182,7 +183,8 @@ class WorldParamsTest {
     // Moved with `ChunkMaterializer.VERSION` 44, when slivers, strays and small fields went and tracks joined up.
     // Moved with `ChunkMaterializer.VERSION` 45, when a lot could take a house with an L or a T for a plan.
     // Moved with `ChunkMaterializer.VERSION` 46, when landmarks took plots that hold them and houses every size.
-    assertEquals(5_760_023_984_717_570_424L, WorldParams.DEFAULT.chunkTierVersion, "re-pin: the chunk tier moved")
+    // Moved with `ChunkMaterializer.VERSION` 47, when the chunks began filling oxbows.
+    assertEquals(5_220_127_399_798_915_128L, WorldParams.DEFAULT.chunkTierVersion, "re-pin: the chunk tier moved")
   }
 
   private fun config() = StandardWorld.demoConfig().copy(widthCells = 64, heightCells = 64)
