@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tick } from 'svelte';
 	import { page } from '$app/state';
 	import { ApiError, getJson, sendJson } from '#lib/api/client.ts';
 	import {
@@ -15,6 +16,7 @@
 		type PresetWrite
 	} from '#lib/api/model.ts';
 	import Age from '#lib/components/Age.svelte';
+	import Portrait from '#lib/components/Portrait.svelte';
 	import { touchesMaster } from '#lib/events.ts';
 	import { guarded } from '#lib/guard.ts';
 	import { live } from '#lib/live.svelte.ts';
@@ -49,6 +51,7 @@
 	} from '#lib/orders.ts';
 	import { activityText } from '#lib/activity.ts';
 	import { stopJourney, travelStatus } from '#lib/travel.ts';
+	import { wide } from '#lib/wide.ts';
 
 	type Draft = OrderDraft & { key: string; sending: boolean; note: string | null; presetName: string };
 
@@ -59,6 +62,9 @@
 	let chestToName = $state<number | null>(null);
 	let chestName = $state('');
 	let drafts = $state<Record<number, Draft>>({});
+	/** The one whose orders a desktop shows beside the roster; a phone shows them all, one below the other. */
+	let picked = $state(Number(page.url.searchParams.get('bestia')) || 0);
+	const shown = $derived(wide.current ? (bestias ?? []).filter((b, _, all) => b.id === (all.find((it) => it.id === picked) ?? all[0]).id) : (bestias ?? []));
 	let failure = $state<string | null>(null);
 	let items = $state<Catalog['items']>([]);
 
@@ -110,6 +116,14 @@
 		const id = masterId;
 		void load(id);
 		return live.on((event) => touchesMaster(event, id) && void load(id));
+	});
+
+	// A link to one Bestia: a phone has them all on one page, so it goes there once they are loaded.
+	let arrived = false;
+	$effect(() => {
+		if (arrived || bestias === null || wide.current) return;
+		arrived = true;
+		void tick().then(() => document.getElementById(`bestia-${picked}`)?.scrollIntoView());
 	});
 
 	let stopping = $state<number | null>(null);
@@ -254,12 +268,12 @@
 	</div>
 {/snippet}
 
-<main class="page">
+<main class="page wide">
 	<div class="top">
 		<h1 class="title">Bestia</h1>
 		<span class="links">
-			<a class="btn" href={`/m/${masterId}/diary`}>Diary</a>
-			<a class="btn" href={`/m/${masterId}/workshop`}>Workshop</a>
+			<a class="btn in-rail" href={`/m/${masterId}/diary`}>Diary</a>
+			<a class="btn in-rail" href={`/m/${masterId}/workshop`}>Workshop</a>
 		</span>
 	</div>
 
@@ -270,276 +284,294 @@
 	{:else if bestias.length === 0}
 		<section class="panel"><p class="muted">This Master has no Bestia yet.</p></section>
 	{:else}
-		{#each bestias as b (b.id)}
-			{@const draft = drafts[b.id]}
-			<section class="panel rise">
-				<div class="head">
-					<div>
-						<h2>{b.name ?? speciesName(b.species)}</h2>
-						<span class="muted">{speciesName(b.species)} · Level {b.level}</span>
-					</div>
-					<Age asOf={b.asOf} live={b.inWorld} />
-				</div>
+		<div class="desk">
+			{#if wide.current}
+				<nav class="panel roster" aria-label="Your Bestia">
+					{#each bestias as b (b.id)}
+						<button class:chosen={shown[0]?.id === b.id} aria-pressed={shown[0]?.id === b.id} onclick={() => (picked = b.id)}>
+							<Portrait species={b.species} size="3rem" />
+							<span>
+								<strong>{b.name ?? speciesName(b.species)}</strong>
+								<span class="muted small">{b.activity && !b.journey ? activityText(b.activity) : travelStatus(b)}</span>
+							</span>
+						</button>
+					{/each}
+				</nav>
+			{/if}
+			<div>
+				{#each shown as b (b.id)}
+					{@const draft = drafts[b.id]}
+					<section class="panel rise" id={`bestia-${b.id}`}>
+						<div class="head">
+							<Portrait species={b.species} size="4rem" />
+							<div class="who">
+								<h2>{b.name ?? speciesName(b.species)}</h2>
+								<span class="muted">{speciesName(b.species)} · Level {b.level}</span>
+							</div>
+							<Age asOf={b.asOf} live={b.inWorld} />
+						</div>
 
-				<p class="travel">
-					<span class="muted small">{b.activity && !b.journey ? activityText(b.activity) : travelStatus(b)}</span>
-					{#if b.journey}
-						<button class="btn" disabled={stopping === b.id} onclick={() => stop(b)}>Stop</button>
-					{:else if b.inWorld}
-						<a class="btn" href={`/m/${masterId}/map`}>Send…</a>
-					{/if}
-				</p>
-
-				{#if draft}
-					{@const following = presetOf(draft.presetId)}
-					<label class="field">
-						<span class="label">Orders</span>
-						<select value={draft.presetId ?? ''} onchange={(e) => follow(draft, e.currentTarget.value ? Number(e.currentTarget.value) : null)}>
-							<option value="">Its own</option>
-							{#each presets as preset (preset.id)}<option value={preset.id}>Preset: {preset.name}</option>{/each}
-						</select>
-					</label>
-
-					<div class="label">Job</div>
-					<div class="jobs" role="radiogroup" aria-label="Job">
-						{#each JOBS as job (job)}
-							<button
-								class="job"
-								class:chosen={draft.job === job}
-								role="radio"
-								aria-checked={draft.job === job}
-								disabled={!!following || !mayTake(b.allowedJobs, job)}
-								title={mayTake(b.allowedJobs, job) ? undefined : 'This species cannot do this job.'}
-								onclick={() => (draft.job = job)}>{JOB_TEXT[job].name}</button
-							>
-						{/each}
-					</div>
-					<p class="muted small">{JOB_TEXT[draft.job]?.text}</p>
-
-					<label class="courage">
-						<span class="label">Courage <strong>{COURAGE_NAME[draft.courage] ?? draft.courage}</strong></span>
-						<input
-							type="range"
-							min="0"
-							max={COURAGE.length - 1}
-							step="1"
-							disabled={!!following}
-							value={COURAGE.indexOf(draft.courage as (typeof COURAGE)[number])}
-							oninput={(e) => (draft.courage = COURAGE[Number(e.currentTarget.value)])}
-						/>
-						<span class="ends muted small"><span>Careful</span><span>Brave</span></span>
-					</label>
-					<label title="It does not help you or your other Bestias in a fight. For a frail Bestia that should keep away.">
-						<input type="checkbox" bind:checked={draft.staysOutOfFights} />
-						Stays out of others' fights
-					</label>
-					{#if !following && carries(draft)}
-						<div class="label">Route <span class="muted small">(two of your named chests)</span></div>
-						<label class="field">
-							<span class="label">From</span>
-							<select bind:value={draft.route.fromPlaceId}>
-								<option value={undefined}>Choose a chest…</option>
-								{#each namedChests as chest (chest.id)}<option value={chest.id}>{chest.name}</option>{/each}
-							</select>
-						</label>
-						<label class="field">
-							<span class="label">To</span>
-							<select value={routeEndOf(draft.route)} onchange={(e) => (draft.route = withRouteEnd(draft.route, e.currentTarget.value))}>
-								<option value="">Choose a chest…</option>
-								{#each namedChests as chest (chest.id)}<option value={String(chest.id)}>{chest.name}</option>{/each}
-								<option value={GUILD_STORAGE}>Your guild's storage (deposit only)</option>
-							</select>
-						</label>
-						{@render itemList('Carry only (none: all but food)', draft.route.carry, allItems, (next) => (draft.route.carry = next))}
-						{#if !draft.route.toGuildStorage}
-						<div class="rule">
-							<span class="muted small">Bring back enough</span>
-							<select bind:value={draft.route.keepItemId}>
-								<option value={undefined}>nothing</option>
-								{#each usableItems as item (item.id)}<option value={item.id}>{itemName(item.identifier)}</option>{/each}
-							</select>
-							{#if draft.route.keepItemId != null}
-								<span class="muted small">to keep</span>
-								<input type="number" min="1" max={MAX_KEEP} bind:value={draft.route.keepAmount} />
-								<span class="muted small">at From</span>
+						<p class="travel">
+							<span class="muted small">{b.activity && !b.journey ? activityText(b.activity) : travelStatus(b)}</span>
+							{#if b.journey}
+								<button class="btn" disabled={stopping === b.id} onclick={() => stop(b)}>Stop</button>
+							{:else if b.inWorld}
+								<a class="btn" href={`/m/${masterId}/map`}>Send…</a>
 							{/if}
-						</div>
-						{/if}
-						<label class="field">
-							<span class="label">Leaves when</span>
-							<select bind:value={draft.route.leaveWhen}>
-								{#each LEAVE_WHEN as leave (leave.key)}<option value={leave.key}>{leave.name}</option>{/each}
-							</select>
-						</label>
-					{/if}
-					{#if following}
-						<p class="muted small">Job, courage, fallback and rules come from the preset. Numbers set below stay this Bestia's own.</p>
-					{/if}
+						</p>
 
-					<details class="tune">
-						<summary>Fine-tune</summary>
-
-						{#if !following && fallbacksFor(draft.job).length > 0}
+						{#if draft}
+							{@const following = presetOf(draft.presetId)}
 							<label class="field">
-								<span class="label">When there is nothing to do</span>
-								<select bind:value={draft.fallbackJob}>
-									<option value={null}>Rest</option>
-									{#each fallbacksFor(draft.job) as job (job)}<option value={job} disabled={!mayTake(b.allowedJobs, job)}>{JOB_TEXT[job].name}</option>{/each}
+								<span class="label">Orders</span>
+								<select value={draft.presetId ?? ''} onchange={(e) => follow(draft, e.currentTarget.value ? Number(e.currentTarget.value) : null)}>
+									<option value="">Its own</option>
+									{#each presets as preset (preset.id)}<option value={preset.id}>Preset: {preset.name}</option>{/each}
 								</select>
 							</label>
-						{/if}
 
-						{#if !following}
-							<label class="field">
-								<span class="label">Works in</span>
-								<select bind:value={draft.areaPlaceId}>
-									<option value={null}>The area around its home</option>
-									{#each areas as area (area.id)}<option value={area.id}>{area.name}</option>{/each}
-								</select>
-							</label>
-							<label class="field">
-								<span class="label">Brings its goods to</span>
-								<select bind:value={draft.chestPlaceId}>
-									<option value={null}>The nearest chest</option>
-									{#each namedChests as chest (chest.id)}<option value={chest.id}>{chest.name}</option>{/each}
-								</select>
-							</label>
-						{/if}
+							<div class="label">Job</div>
+							<div class="jobs" role="radiogroup" aria-label="Job">
+								{#each JOBS as job (job)}
+									<button
+										class="job"
+										class:chosen={draft.job === job}
+										role="radio"
+										aria-checked={draft.job === job}
+										disabled={!!following || !mayTake(b.allowedJobs, job)}
+										title={mayTake(b.allowedJobs, job) ? undefined : 'This species cannot do this job.'}
+										onclick={() => (draft.job = job)}>{JOB_TEXT[job].name}</button
+									>
+								{/each}
+							</div>
+							<p class="muted small">{JOB_TEXT[draft.job]?.text}</p>
 
-						<div class="label">Numbers <span class="muted small">(empty: chosen by courage and job)</span></div>
-						<div class="numbers">
-							{#each NUMBERS as number (number.key)}
-								<label class="number">
-									<span>{number.name}</span>
-									<input
-										type="number"
-										min={number.min}
-										max={number.max}
-										placeholder="auto"
-										bind:value={draft.numbers[number.key]}
-									/>
-									<span class="muted small">{number.unit}</span>
+							<label class="courage">
+								<span class="label">Courage <strong>{COURAGE_NAME[draft.courage] ?? draft.courage}</strong></span>
+								<input
+									type="range"
+									min="0"
+									max={COURAGE.length - 1}
+									step="1"
+									disabled={!!following}
+									value={COURAGE.indexOf(draft.courage as (typeof COURAGE)[number])}
+									oninput={(e) => (draft.courage = COURAGE[Number(e.currentTarget.value)])}
+								/>
+								<span class="ends muted small"><span>Careful</span><span>Brave</span></span>
+							</label>
+							<label title="It does not help you or your other Bestias in a fight. For a frail Bestia that should keep away.">
+								<input type="checkbox" bind:checked={draft.staysOutOfFights} />
+								Stays out of others' fights
+							</label>
+							{#if !following && carries(draft)}
+								<div class="label">Route <span class="muted small">(two of your named chests)</span></div>
+								<label class="field">
+									<span class="label">From</span>
+									<select bind:value={draft.route.fromPlaceId}>
+										<option value={undefined}>Choose a chest…</option>
+										{#each namedChests as chest (chest.id)}<option value={chest.id}>{chest.name}</option>{/each}
+									</select>
 								</label>
-							{/each}
-						</div>
+								<label class="field">
+									<span class="label">To</span>
+									<select value={routeEndOf(draft.route)} onchange={(e) => (draft.route = withRouteEnd(draft.route, e.currentTarget.value))}>
+										<option value="">Choose a chest…</option>
+										{#each namedChests as chest (chest.id)}<option value={String(chest.id)}>{chest.name}</option>{/each}
+										<option value={GUILD_STORAGE}>Your guild's storage (deposit only)</option>
+									</select>
+								</label>
+								{@render itemList('Carry only (none: all but food)', draft.route.carry, allItems, (next) => (draft.route.carry = next))}
+								{#if !draft.route.toGuildStorage}
+								<div class="rule">
+									<span class="muted small">Bring back enough</span>
+									<select bind:value={draft.route.keepItemId}>
+										<option value={undefined}>nothing</option>
+										{#each usableItems as item (item.id)}<option value={item.id}>{itemName(item.identifier)}</option>{/each}
+									</select>
+									{#if draft.route.keepItemId != null}
+										<span class="muted small">to keep</span>
+										<input type="number" min="1" max={MAX_KEEP} bind:value={draft.route.keepAmount} />
+										<span class="muted small">at From</span>
+									{/if}
+								</div>
+								{/if}
+								<label class="field">
+									<span class="label">Leaves when</span>
+									<select bind:value={draft.route.leaveWhen}>
+										{#each LEAVE_WHEN as leave (leave.key)}<option value={leave.key}>{leave.name}</option>{/each}
+									</select>
+								</label>
+							{/if}
+							{#if following}
+								<p class="muted small">Job, courage, fallback and rules come from the preset. Numbers set below stay this Bestia's own.</p>
+							{/if}
 
-						{#if !following}
-							{#if gathers(draft)}
-								<div class="label">Gathers</div>
-								<div class="items">
-									{#each GATHER_CATEGORIES as category (category.key)}
-										<label title={category.text}>
+							<details class="tune">
+								<summary>Fine-tune</summary>
+
+								{#if !following && fallbacksFor(draft.job).length > 0}
+									<label class="field">
+										<span class="label">When there is nothing to do</span>
+										<select bind:value={draft.fallbackJob}>
+											<option value={null}>Rest</option>
+											{#each fallbacksFor(draft.job) as job (job)}<option value={job} disabled={!mayTake(b.allowedJobs, job)}>{JOB_TEXT[job].name}</option>{/each}
+										</select>
+									</label>
+								{/if}
+
+								{#if !following}
+									<label class="field">
+										<span class="label">Works in</span>
+										<select bind:value={draft.areaPlaceId}>
+											<option value={null}>The area around its home</option>
+											{#each areas as area (area.id)}<option value={area.id}>{area.name}</option>{/each}
+										</select>
+									</label>
+									<label class="field">
+										<span class="label">Brings its goods to</span>
+										<select bind:value={draft.chestPlaceId}>
+											<option value={null}>The nearest chest</option>
+											{#each namedChests as chest (chest.id)}<option value={chest.id}>{chest.name}</option>{/each}
+										</select>
+									</label>
+								{/if}
+
+								<div class="label">Numbers <span class="muted small">(empty: chosen by courage and job)</span></div>
+								<div class="numbers">
+									{#each NUMBERS as number (number.key)}
+										<label class="number">
+											<span>{number.name}</span>
 											<input
-												type="checkbox"
-												checked={!draft.gatherFilter.skip.includes(category.key)}
-												onchange={(e) => (draft.gatherFilter.skip = withSkip(draft.gatherFilter.skip, category.key, !e.currentTarget.checked))}
+												type="number"
+												min={number.min}
+												max={number.max}
+												placeholder="auto"
+												bind:value={draft.numbers[number.key]}
 											/>
-											{category.name}
+											<span class="muted small">{number.unit}</span>
 										</label>
 									{/each}
 								</div>
-								{@render itemList('Only these items (none: all)', draft.gatherFilter.onlyItems, gatheredItems, (next) => (draft.gatherFilter.onlyItems = next))}
-							{/if}
 
-							<div class="label">Care items <span class="muted small">(it also uses common food and bandages)</span></div>
-							{#each CARE_LISTS as list (list.key)}
-								{@render itemList(list.name, draft.careItems[list.key], usableItems, (next) => (draft.careItems[list.key] = next))}
-							{/each}
-
-							<div class="label">Rules <span class="muted small">(read from the top, the first that holds decides)</span></div>
-							{#each draft.rules as rule, i (i)}
-								{@const condition = CONDITIONS[rule.condition]}
-								<div class="rule">
-									<span class="muted small">When</span>
-									<select bind:value={rule.condition} onchange={() => (draft.rules[i] = ruleOf(rule))}>
-										{#each Object.entries(CONDITIONS) as [key, c] (key)}<option value={key}>{c.name}</option>{/each}
-									</select>
-									{#if condition.takesThreshold}
-										<input class="threshold" type="number" min="1" max="99" bind:value={rule.threshold} /><span>%</span>
+								{#if !following}
+									{#if gathers(draft)}
+										<div class="label">Gathers</div>
+										<div class="items">
+											{#each GATHER_CATEGORIES as category (category.key)}
+												<label title={category.text}>
+													<input
+														type="checkbox"
+														checked={!draft.gatherFilter.skip.includes(category.key)}
+														onchange={(e) => (draft.gatherFilter.skip = withSkip(draft.gatherFilter.skip, category.key, !e.currentTarget.checked))}
+													/>
+													{category.name}
+												</label>
+											{/each}
+										</div>
+										{@render itemList('Only these items (none: all)', draft.gatherFilter.onlyItems, gatheredItems, (next) => (draft.gatherFilter.onlyItems = next))}
 									{/if}
-									<span class="muted small">then</span>
-									<select bind:value={rule.action}>
-										{#each condition.actions as action (action)}<option value={action}>{ACTION_NAME[action]}</option>{/each}
-									</select>
-									<button class="btn small" aria-label="Remove rule" onclick={() => draft.rules.splice(i, 1)}>×</button>
-								</div>
-							{/each}
-							{#if draft.rules.length < MAX_RULES}
-								<button class="btn small" onclick={() => draft.rules.push(newRule())}>Add rule</button>
-							{/if}
 
-							<div class="save-preset">
-								<input placeholder="Preset name" maxlength="32" bind:value={draft.presetName} />
-								<button class="btn small" disabled={!draft.presetName.trim()} onclick={() => saveAsPreset(draft)}>
-									Save as preset
+									<div class="label">Care items <span class="muted small">(it also uses common food and bandages)</span></div>
+									{#each CARE_LISTS as list (list.key)}
+										{@render itemList(list.name, draft.careItems[list.key], usableItems, (next) => (draft.careItems[list.key] = next))}
+									{/each}
+
+									<div class="label">Rules <span class="muted small">(read from the top, the first that holds decides)</span></div>
+									{#each draft.rules as rule, i (i)}
+										{@const condition = CONDITIONS[rule.condition]}
+										<div class="rule">
+											<span class="muted small">When</span>
+											<select bind:value={rule.condition} onchange={() => (draft.rules[i] = ruleOf(rule))}>
+												{#each Object.entries(CONDITIONS) as [key, c] (key)}<option value={key}>{c.name}</option>{/each}
+											</select>
+											{#if condition.takesThreshold}
+												<input class="threshold" type="number" min="1" max="99" bind:value={rule.threshold} /><span>%</span>
+											{/if}
+											<span class="muted small">then</span>
+											<select bind:value={rule.action}>
+												{#each condition.actions as action (action)}<option value={action}>{ACTION_NAME[action]}</option>{/each}
+											</select>
+											<button class="btn small" aria-label="Remove rule" onclick={() => draft.rules.splice(i, 1)}>×</button>
+										</div>
+									{/each}
+									{#if draft.rules.length < MAX_RULES}
+										<button class="btn small" onclick={() => draft.rules.push(newRule())}>Add rule</button>
+									{/if}
+
+									<div class="save-preset">
+										<input placeholder="Preset name" maxlength="32" bind:value={draft.presetName} />
+										<button class="btn small" disabled={!draft.presetName.trim()} onclick={() => saveAsPreset(draft)}>
+											Save as preset
+										</button>
+									</div>
+								{/if}
+							</details>
+
+							<div class="actions">
+								<button class="btn primary" disabled={!changed(b, draft) || draft.sending} onclick={() => give(b)}>
+									{draft.sending ? 'Sending…' : 'Give the order'}
 								</button>
+								{#if draft.note}<span class="muted small">{draft.note}</span>{/if}
 							</div>
 						{/if}
-					</details>
-
-					<div class="actions">
-						<button class="btn primary" disabled={!changed(b, draft) || draft.sending} onclick={() => give(b)}>
-							{draft.sending ? 'Sending…' : 'Give the order'}
-						</button>
-						{#if draft.note}<span class="muted small">{draft.note}</span>{/if}
-					</div>
-				{/if}
-			</section>
-		{/each}
-
-		<section class="panel rise">
-			<h2>Places</h2>
-			<p class="muted small">Work areas are made on the map: tap the ground, then "Make a work area here". Many Bestias can share one.</p>
-			{#each areas as area (area.id)}
-				<div class="preset">
-					<span>{area.name}</span>
-					<label class="muted small"
-						>radius <input
-							class="threshold"
-							type="number"
-							min="4"
-							max="64"
-							value={area.radius}
-							onchange={(e) => resizeArea(area, Number(e.currentTarget.value))}
-						/> tiles</label
-					>
-					<button class="btn small" onclick={() => deletePlace(area)}>Delete</button>
-				</div>
-			{/each}
-			{#each namedChests as chest (chest.id)}
-				<div class="preset">
-					<span>{chest.name}</span>
-					<span class="muted small">a chest</span>
-					<button class="btn small" onclick={() => deletePlace(chest)}>Delete</button>
-				</div>
-			{/each}
-			{#if unnamedChests.length > 0}
-				<div class="save-preset">
-					<select bind:value={chestToName} aria-label="Chest to name">
-						<option value={null}>Name a chest…</option>
-						{#each unnamedChests as chest (chest.structureId)}
-							<option value={chest.structureId}>Chest at {Math.round(chest.eastMetres)} E, {Math.round(chest.northMetres)} N</option>
-						{/each}
-					</select>
-					<input placeholder="Name" maxlength="32" bind:value={chestName} />
-					<button class="btn small" disabled={chestToName == null || !chestName.trim()} onclick={nameChest}>Name it</button>
-				</div>
-			{/if}
-		</section>
-
-		{#if presets.length > 0}
-			<section class="panel rise">
-				<h2>Presets</h2>
-				<p class="muted small">Change a preset by saving a Bestia's orders under its name again. Deleting one leaves its Bestias their orders.</p>
-				{#each presets as preset (preset.id)}
-					<div class="preset">
-						<span>{preset.name}</span>
-						<span class="muted small">{JOB_TEXT[preset.sheet.job]?.name}, {COURAGE_NAME[preset.sheet.courage]} · {preset.bestias} following</span>
-						<button class="btn small" onclick={() => deletePreset(preset)}>Delete</button>
-					</div>
+					</section>
 				{/each}
-			</section>
-		{/if}
+
+				<section class="panel rise">
+					<h2>Places</h2>
+					<p class="muted small">Work areas are made on the map: tap the ground, then "Make a work area here". Many Bestias can share one.</p>
+					{#each areas as area (area.id)}
+						<div class="preset">
+							<span>{area.name}</span>
+							<label class="muted small"
+								>radius <input
+									class="threshold"
+									type="number"
+									min="4"
+									max="64"
+									value={area.radius}
+									onchange={(e) => resizeArea(area, Number(e.currentTarget.value))}
+								/> tiles</label
+							>
+							<button class="btn small" onclick={() => deletePlace(area)}>Delete</button>
+						</div>
+					{/each}
+					{#each namedChests as chest (chest.id)}
+						<div class="preset">
+							<span>{chest.name}</span>
+							<span class="muted small">a chest</span>
+							<button class="btn small" onclick={() => deletePlace(chest)}>Delete</button>
+						</div>
+					{/each}
+					{#if unnamedChests.length > 0}
+						<div class="save-preset">
+							<select bind:value={chestToName} aria-label="Chest to name">
+								<option value={null}>Name a chest…</option>
+								{#each unnamedChests as chest (chest.structureId)}
+									<option value={chest.structureId}>Chest at {Math.round(chest.eastMetres)} E, {Math.round(chest.northMetres)} N</option>
+								{/each}
+							</select>
+							<input placeholder="Name" maxlength="32" bind:value={chestName} />
+							<button class="btn small" disabled={chestToName == null || !chestName.trim()} onclick={nameChest}>Name it</button>
+						</div>
+					{/if}
+				</section>
+
+				{#if presets.length > 0}
+					<section class="panel rise">
+						<h2>Presets</h2>
+						<p class="muted small">Change a preset by saving a Bestia's orders under its name again. Deleting one leaves its Bestias their orders.</p>
+						{#each presets as preset (preset.id)}
+							<div class="preset">
+								<span>{preset.name}</span>
+								<span class="muted small">{JOB_TEXT[preset.sheet.job]?.name}, {COURAGE_NAME[preset.sheet.courage]} · {preset.bestias} following</span>
+								<button class="btn small" onclick={() => deletePreset(preset)}>Delete</button>
+							</div>
+						{/each}
+					</section>
+				{/if}
+			</div>
+		</div>
 	{/if}
 </main>
 
@@ -565,6 +597,10 @@
 		align-items: flex-start;
 		gap: 0.75rem;
 		margin-bottom: 0.8rem;
+	}
+
+	.who {
+		flex: 1;
 	}
 
 	.travel {
@@ -700,5 +736,51 @@
 
 	.preset span:first-child {
 		font-weight: 600;
+	}
+
+	@media (min-width: 48rem) {
+		.jobs {
+			grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+		}
+	}
+
+	@media (min-width: 64rem) {
+		.desk {
+			display: grid;
+			grid-template-columns: 20rem minmax(0, 1fr);
+			gap: 0.85rem;
+			align-items: start;
+			margin-top: 0.8rem;
+		}
+
+		.roster {
+			position: sticky;
+			top: var(--gutter);
+			display: grid;
+			gap: 0.25rem;
+			max-height: calc(100dvh - 2 * var(--gutter));
+			overflow-y: auto;
+		}
+
+		.roster button {
+			display: flex;
+			align-items: center;
+			gap: 0.75rem;
+			padding: 0.45rem;
+			border: 1px solid transparent;
+			border-radius: 0.45rem;
+			background: none;
+			text-align: left;
+			cursor: pointer;
+		}
+
+		.roster button.chosen {
+			border-color: var(--brass);
+			background: #171310;
+		}
+
+		.roster button > span:last-child {
+			display: grid;
+		}
 	}
 </style>

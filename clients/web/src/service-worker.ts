@@ -12,8 +12,17 @@ import { assets, immutable } from '$app/manifest';
 
 const worker = self as unknown as ServiceWorkerGlobalScope;
 const SHELL = `shell-${version}`;
+/** The game's pictures seen so far. Their names carry a content hash, so they outlive a new build. */
+const PICTURES = 'pictures';
+
 // The manifest's paths are relative to the base path, which is where this worker's scope starts.
-const ASSETS = [...immutable, ...assets].map((file) => new URL(file.path, worker.registration.scope).pathname);
+const pathOf = (file: { path: string }) => new URL(file.path, worker.registration.scope).pathname;
+const isPicture = (path: string) => /\.(png|jpg)$/.test(path);
+const built = immutable.map(pathOf);
+
+const ASSETS = new Set([...built.filter((path) => !isPicture(path)), ...assets.map(pathOf)]);
+/** Over a thousand files, so they are cached as they are shown rather than all at install. */
+const pictures = new Set(built.filter(isPicture));
 
 worker.addEventListener('install', (event) => {
 	event.waitUntil(
@@ -28,10 +37,28 @@ worker.addEventListener('activate', (event) => {
 	event.waitUntil(
 		caches
 			.keys()
-			.then((keys) => Promise.all(keys.filter((k) => k !== SHELL).map((k) => caches.delete(k))))
+			.then((keys) => Promise.all(keys.filter((k) => k !== SHELL && k !== PICTURES).map((k) => caches.delete(k))))
+			.then(dropOldPictures)
 			.then(() => worker.clients.claim())
 	);
 });
+
+async function dropOldPictures(): Promise<void> {
+	const cache = await caches.open(PICTURES);
+	const old = (await cache.keys()).filter((request) => !pictures.has(new URL(request.url).pathname));
+	await Promise.all(old.map((request) => cache.delete(request)));
+}
+
+async function picture(request: Request): Promise<Response> {
+	const cache = await caches.open(PICTURES);
+	const hit = await cache.match(request);
+	if (hit) return hit;
+
+	const response = await fetch(request);
+	// A full disk must not cost the picture that has just arrived.
+	if (response.ok) void cache.put(request, response.clone()).catch(() => {});
+	return response;
+}
 
 worker.addEventListener('fetch', (event) => {
 	const request = event.request;
@@ -45,9 +72,8 @@ worker.addEventListener('fetch', (event) => {
 		return;
 	}
 
-	if (ASSETS.includes(url.pathname)) {
-		event.respondWith(caches.match(url.pathname).then((hit) => hit ?? fetch(request)));
-	}
+	if (pictures.has(url.pathname)) event.respondWith(picture(request));
+	else if (ASSETS.has(url.pathname)) event.respondWith(caches.match(url.pathname).then((hit) => hit ?? fetch(request)));
 });
 
 type Payload = { title: string; body: string; url: string; tag: string };

@@ -33,6 +33,25 @@
 	--radius: 0.6rem;
 	--gutter: 1rem;
 	--nav-height: 4rem;
+	--rail-width: 0rem;
+}
+
+/*
+ * Every page is laid out for a phone first. From 48rem (a tablet) the tabs move into a rail on the left, and from
+ * 64rem (a desktop) the rail has room for words and the pages for a second column; `lib/wide.ts` is the latter in code.
+ */
+@media (min-width: 48rem) {
+	:root {
+		--gutter: 1.5rem;
+		--nav-height: 0rem;
+		--rail-width: calc(4.75rem + env(safe-area-inset-left));
+	}
+}
+
+@media (min-width: 64rem) {
+	:root {
+		--rail-width: calc(14rem + env(safe-area-inset-left));
+	}
 }
 
 * {
@@ -53,6 +72,8 @@ body {
 }
 
 body {
+	/* The gradient starts over below a body that is shorter than the window. */
+	min-height: 100dvh;
 	padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 
@@ -136,6 +157,17 @@ button {
 	box-shadow: 0 2px 0 #7a3f1b, inset 0 1px 0 rgb(255 255 255 / 25%);
 }
 
+@media (hover: hover) {
+	.btn:hover:not(:disabled) {
+		border-color: var(--brass);
+	}
+}
+
+:focus-visible {
+	outline: 2px solid var(--brass);
+	outline-offset: 2px;
+}
+
 .btn:active {
 	transform: translateY(1px);
 }
@@ -160,6 +192,13 @@ button {
 	color: var(--muted);
 }
 
+button.chip {
+	min-height: 2rem;
+	padding-inline: 0.75rem;
+	background: var(--card);
+	cursor: pointer;
+}
+
 .chip.live {
 	border-color: color-mix(in srgb, var(--good) 60%, transparent);
 	color: var(--good);
@@ -169,6 +208,61 @@ button {
 	max-width: 40rem;
 	margin: 0 auto;
 	padding: var(--gutter) var(--gutter) calc(var(--nav-height) + var(--gutter) + env(safe-area-inset-bottom));
+}
+
+/* What every field looks like where a page has no style of its own for it. */
+:where(input:not([type='checkbox'], [type='radio'], [type='range']), select, textarea) {
+	min-height: 2.4rem;
+	padding: 0.35rem 0.6rem;
+	border: 1px solid var(--edge);
+	border-radius: 0.45rem;
+	background: #171310;
+	color: inherit;
+	font: inherit;
+}
+
+/* A field as wide as a desktop page is no easier to use. */
+select {
+	max-width: 32rem;
+}
+
+/* A page with something to put beside its list. */
+.page.wide {
+	max-width: 80rem;
+}
+
+/* Panels in one column, or in as many as fit. */
+.columns {
+	columns: auto 20rem;
+	column-gap: 0.85rem;
+}
+
+.columns > * {
+	break-inside: avoid;
+	margin-bottom: 0.85rem;
+}
+
+.columns > .panel + .panel,
+.split > .panel + .panel {
+	margin-top: 0;
+}
+
+/* A list and the details of what is picked in it. */
+.split {
+	display: grid;
+	gap: 0.85rem;
+	align-items: start;
+}
+
+@media (min-width: 64rem) {
+	.split {
+		grid-template-columns: minmax(0, 1fr) 22rem;
+	}
+
+	/* The links the rail already lists. */
+	.in-rail {
+		display: none;
+	}
 }
 
 .grid-2 {

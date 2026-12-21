@@ -321,4 +321,23 @@
 		margin: 0.5rem 0 0;
 		font-size: 0.85rem;
 	}
+
+	@media (min-width: 48rem) {
+		.page {
+			display: grid;
+			grid-template-rows: auto minmax(0, 1fr) auto;
+			max-width: 56rem;
+			height: calc(100dvh - 3rem);
+		}
+
+		.log {
+			max-height: none;
+		}
+	}
+
+	@media (min-width: 64rem) {
+		.page {
+			height: 100dvh;
+		}
+	}
 </style>

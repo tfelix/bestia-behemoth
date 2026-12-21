@@ -56,76 +56,78 @@
 	});
 </script>
 
-<main class="page">
+<main class="page wide">
 	<header class="top">
 		<h1>Your Masters</h1>
 		<a class="settings" href="/settings" aria-label="Settings"><Icon name="settings" size={22} /></a>
 	</header>
 
-	{#if world}
-		<section class="panel rise world">
-			<span class="label">The world</span>
-			<h2>{world.name} <span class="muted day">Day {world.ageDays + 1}</span></h2>
-			{#if doom}
-				<p><span class="chip doom">{doom.stage}</span> {doom.threat}</p>
-				<p class="muted">{doom.line}</p>
-			{:else}
-				<p class="muted">No shadow lies on the world yet.</p>
-			{/if}
-		</section>
-	{/if}
+	<div class="columns">
+		{#if world}
+			<section class="panel rise world">
+				<span class="label">The world</span>
+				<h2>{world.name} <span class="muted day">Day {world.ageDays + 1}</span></h2>
+				{#if doom}
+					<p><span class="chip doom">{doom.stage}</span> {doom.threat}</p>
+					<p class="muted">{doom.line}</p>
+				{:else}
+					<p class="muted">No shadow lies on the world yet.</p>
+				{/if}
+			</section>
+		{/if}
 
-	{#if covenant}
-		<section class="panel rise covenant">
-			<span class="label">Covenant Watch</span>
-			<h2>{gameText('COVENANT_WEEK', covenant.week)}</h2>
-			{#if covenant.foothold}<p class="muted">{gameText('COVENANT_FOOTHOLD')}</p>{/if}
-			{#each covenant.bars as bar (bar.order)}
-				<div class="order {bar.order.toLowerCase()}">
-					<div class="order-head">
-						<span>{orderName(bar.order)}</span>
-						<span class="muted">{bar.quota > 0 ? `${bar.score} / ${bar.quota}` : bar.score}</span>
+		{#if covenant}
+			<section class="panel rise covenant">
+				<span class="label">Covenant Watch</span>
+				<h2>{gameText('COVENANT_WEEK', covenant.week)}</h2>
+				{#if covenant.foothold}<p class="muted">{gameText('COVENANT_FOOTHOLD')}</p>{/if}
+				{#each covenant.bars as bar (bar.order)}
+					<div class="order {bar.order.toLowerCase()}">
+						<div class="order-head">
+							<span>{orderName(bar.order)}</span>
+							<span class="muted">{bar.quota > 0 ? `${bar.score} / ${bar.quota}` : bar.score}</span>
+						</div>
+						<div class="track"><div class="fill" style:width="{barPercent(bar)}%"></div></div>
+						<p class="muted small">{barDetails(bar, covenant.ascendant)}</p>
 					</div>
-					<div class="track"><div class="fill" style:width="{barPercent(bar)}%"></div></div>
-					<p class="muted small">{barDetails(bar, covenant.ascendant)}</p>
-				</div>
-			{/each}
-			<p class="muted small">{readingLine(covenant)}</p>
-		</section>
-	{/if}
+				{/each}
+				<p class="muted small">{readingLine(covenant)}</p>
+			</section>
+		{/if}
 
-	{#if failure}
-		<p class="alert">{failure}</p>
-	{:else if masters === null}
-		<p class="muted">Asking the world…</p>
-	{:else if masters.length === 0}
-		<section class="panel rise welcome">
-			<h2>Welcome to Bestia</h2>
-			<p>
-				This app looks in on your Masters. You have none yet, and a Master can only be created in the game. Before you
-				continue:
-			</p>
-			<ol>
-				<li>Get the game client for your computer.</li>
-				<li>Sign in there with this same account.</li>
-				<li>Create your first Master.</li>
-			</ol>
-			<a class="btn primary" href={GAME_CLIENT_URL} target="_blank" rel="noopener">Get the game client</a>
-			<p class="muted">Your Master appears here as soon as it enters the world. The tabs below open then.</p>
-		</section>
-		<TabBar masterId={null} />
-	{:else}
-		{#each masters as master, i (master.id)}
-			<a class="panel master rise" href="/m/{master.id}" style:animation-delay="{i * 60}ms">
-				<div class="slot">{master.slot + 1}</div>
-				<div class="who">
-					<h2>{master.name}</h2>
-					<span class="muted">Level {master.level} · {master.home || 'no home'}</span>
-				</div>
-				{#if master.inWorld}<span class="chip live">in the world</span>{/if}
-			</a>
-		{/each}
-	{/if}
+		{#if failure}
+			<p class="alert">{failure}</p>
+		{:else if masters === null}
+			<p class="muted">Asking the world…</p>
+		{:else if masters.length === 0}
+			<section class="panel rise welcome">
+				<h2>Welcome to Bestia</h2>
+				<p>
+					This app looks in on your Masters. You have none yet, and a Master can only be created in the game. Before you
+					continue:
+				</p>
+				<ol>
+					<li>Get the game client for your computer.</li>
+					<li>Sign in there with this same account.</li>
+					<li>Create your first Master.</li>
+				</ol>
+				<a class="btn primary" href={GAME_CLIENT_URL} target="_blank" rel="noopener">Get the game client</a>
+				<p class="muted">Your Master appears here as soon as it enters the world. The tabs below open then.</p>
+			</section>
+			<TabBar masterId={null} />
+		{:else}
+			{#each masters as master, i (master.id)}
+				<a class="panel master rise" href="/m/{master.id}" style:animation-delay="{i * 60}ms">
+					<div class="slot">{master.slot + 1}</div>
+					<div class="who">
+						<h2>{master.name}</h2>
+						<span class="muted">Level {master.level} · {master.home || 'no home'}</span>
+					</div>
+					{#if master.inWorld}<span class="chip live">in the world</span>{/if}
+				</a>
+			{/each}
+		{/if}
+	</div>
 </main>
 
 <style>
@@ -143,7 +145,6 @@
 	.world {
 		display: grid;
 		gap: 0.3rem;
-		margin-bottom: 0.85rem;
 	}
 
 	.world h2,
@@ -154,7 +155,6 @@
 	.covenant {
 		display: grid;
 		gap: 0.45rem;
-		margin-bottom: 0.85rem;
 	}
 
 	.covenant h2,

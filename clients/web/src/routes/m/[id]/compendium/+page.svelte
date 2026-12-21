@@ -3,11 +3,12 @@
 	import { getJson } from '#lib/api/client.ts';
 	import type { Catalog, CompendiumEntry } from '#lib/api/model.ts';
 	import { matches, numberLabel, type Tab } from '#lib/compendium.ts';
+	import Detail from '#lib/components/Detail.svelte';
+	import Portrait from '#lib/components/Portrait.svelte';
 	import { touchesMaster } from '#lib/events.ts';
 	import { guarded } from '#lib/guard.ts';
 	import { live } from '#lib/live.svelte.ts';
 	import { biomeName, speciesDescription, speciesName, weatherName } from '#lib/names.ts';
-	import { portraitOf } from '#lib/portraits.ts';
 
 	type Species = Catalog['bestias'][number];
 
@@ -31,6 +32,7 @@
 			return matches({ id: s.id, name: entry ? speciesName(s.identifier) : null, caught: !!entry?.caught }, tab, query);
 		})
 	);
+	const shown = $derived((species ?? []).find((s) => s.id === opened) ?? null);
 	const caughtCount = $derived([...known.values()].filter((e) => e.caught).length);
 
 	async function load(id: number) {
@@ -67,7 +69,7 @@
 	}
 </script>
 
-<main class="page">
+<main class="page wide">
 	<h1 class="title">Bestia Compendium</h1>
 
 	{#if failure}
@@ -87,42 +89,55 @@
 		</div>
 		<p class="label">Seen {known.size} · Caught {caughtCount} · {species.length} species</p>
 
-		{#if listed.length === 0}
-			<section class="panel"><p class="muted">No species match.</p></section>
-		{/if}
+		<div class="split">
+			<div class="book">
+				{#if listed.length === 0}
+					<section class="panel"><p class="muted">No species match.</p></section>
+				{/if}
+				{#each listed as s (s.id)}
+					{@const entry = known.get(s.id)}
+					<button
+						class="panel entry"
+						class:chosen={opened === s.id}
+						aria-pressed={opened === s.id}
+						onclick={() => (opened = opened === s.id ? null : s.id)}
+					>
+						<span class="number">{numberLabel(s.id)}</span>
+						<span class="picture"><Portrait species={s.identifier} unseen={!entry} /></span>
+						<span class="name" class:muted={!entry}>{entry ? speciesName(s.identifier) : '???'}</span>
+						{#if entry?.caught}<span class="caught" title="Caught">◆</span>{/if}
+					</button>
+				{/each}
+			</div>
 
-		{#each listed as s (s.id)}
-			{@const entry = known.get(s.id)}
-			<section class="panel entry rise">
-				<button class="row" onclick={() => (opened = opened === s.id ? null : s.id)} aria-expanded={opened === s.id}>
-					<span class="number">{numberLabel(s.id)}</span>
-					<span class="frame small"><img class:unseen={!entry} src={portraitOf(s.id)} alt="" /></span>
-					<span class="name" class:muted={!entry}>{entry ? speciesName(s.identifier) : '???'}</span>
-					{#if entry?.caught}<span class="caught" title="Caught">◆</span>{/if}
-				</button>
-
-				{#if opened === s.id}
+			<Detail open={shown !== null} hint="Pick a species to read about it." label="Species" onclose={() => (opened = null)}>
+				{#if shown}
+					{@const s = shown}
+					{@const entry = known.get(s.id)}
 					<div class="detail">
-						<span class="frame large"><img class:unseen={!entry} src={portraitOf(s.id)} alt="" /></span>
-						{#if entry}
-							<p class="muted">{s.kind.charAt(0) + s.kind.slice(1).toLowerCase()} · {entry.caught ? 'Caught' : 'Not caught yet'}</p>
-							<p class="muted">{bodyText(s)}</p>
-							<p><span class="label">Habitat</span><br />{habitatText(s)}</p>
-							<p>
-								{comfortText(s)}
-								{#if s.weather.likes.length > 0}<br />Likes: {s.weather.likes.map(weatherName).join(', ')}{/if}
-								{#if s.weather.dislikes.length > 0}<br />Dislikes: {s.weather.dislikes.map(weatherName).join(', ')}{/if}
-							</p>
-							{#if speciesDescription(s.identifier)}<p>{speciesDescription(s.identifier)}</p>{/if}
-							<p class="muted small">First seen {new Date(entry.firstSeen).toLocaleDateString()}</p>
-							<a class="btn" href={`/m/${masterId}/map?habitat=${s.id}`}>Show habitat on the map</a>
-						{:else}
-							<p class="muted">Not seen yet. Bring your Master or one of your Bestia close to one.</p>
-						{/if}
+						<div class="large"><Portrait species={s.identifier} unseen={!entry} /></div>
+						<div>
+							<h2>{entry ? speciesName(s.identifier) : '???'}</h2>
+							{#if entry}
+								<p class="muted">{s.kind.charAt(0) + s.kind.slice(1).toLowerCase()} · {entry.caught ? 'Caught' : 'Not caught yet'}</p>
+								<p class="muted">{bodyText(s)}</p>
+								<p><span class="label">Habitat</span><br />{habitatText(s)}</p>
+								<p>
+									{comfortText(s)}
+									{#if s.weather.likes.length > 0}<br />Likes: {s.weather.likes.map(weatherName).join(', ')}{/if}
+									{#if s.weather.dislikes.length > 0}<br />Dislikes: {s.weather.dislikes.map(weatherName).join(', ')}{/if}
+								</p>
+								{#if speciesDescription(s.identifier)}<p>{speciesDescription(s.identifier)}</p>{/if}
+								<p class="muted small">First seen {new Date(entry.firstSeen).toLocaleDateString()}</p>
+								<a class="btn" href={`/m/${masterId}/map?habitat=${s.id}`}>Show habitat on the map</a>
+							{:else}
+								<p class="muted">Not seen yet. Bring your Master or one of your Bestia close to one.</p>
+							{/if}
+						</div>
 					</div>
 				{/if}
-			</section>
-		{/each}
+			</Detail>
+		</div>
 	{/if}
 </main>
 
@@ -170,22 +185,32 @@
 		color: var(--brass);
 	}
 
-	.entry {
-		padding: 0.5rem 0.75rem;
+	.book {
+		display: grid;
+		gap: 0.6rem;
 	}
 
-	.row {
+	.book > .panel {
+		margin: 0;
+	}
+
+	.entry {
 		display: flex;
 		align-items: center;
 		gap: 0.75rem;
 		width: 100%;
-		padding: 0;
-		border: none;
-		background: none;
+		padding: 0.5rem 0.75rem;
 		color: inherit;
 		font: inherit;
 		text-align: left;
 		cursor: pointer;
+		/* 130 of them: those out of sight cost no layout. */
+		content-visibility: auto;
+		contain-intrinsic-size: auto 3.7rem;
+	}
+
+	.entry.chosen {
+		border-color: var(--brass);
 	}
 
 	.number {
@@ -205,36 +230,14 @@
 		color: var(--brass);
 	}
 
-	/* The parchment the game draws its portraits on. */
-	.frame {
-		display: block;
+	.picture {
 		flex: none;
-		border-radius: 0.35rem;
-		background: #e8dbbd;
-	}
-
-	.frame img {
-		display: block;
-		width: 100%;
-		height: 100%;
-		object-fit: contain;
-	}
-
-	.frame.small {
 		width: 2.6rem;
-		height: 2.6rem;
 	}
 
-	.frame.large {
+	.large {
 		width: 9rem;
-		height: 9rem;
-		margin: 0.4rem auto 0.6rem;
-	}
-
-	/* An unseen species keeps its outline and nothing else. */
-	.frame img.unseen {
-		filter: brightness(0);
-		opacity: 0.85;
+		margin: 0 auto 0.6rem;
 	}
 
 	.detail p {
@@ -243,5 +246,42 @@
 
 	.small {
 		font-size: 0.85rem;
+	}
+
+	@media (min-width: 48rem) {
+		.filters {
+			grid-template-columns: minmax(0, 1fr) 20rem;
+		}
+
+		.book {
+			grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+		}
+
+		.entry {
+			position: relative;
+			flex-direction: column;
+			gap: 0.35rem;
+			padding: 0.75rem;
+			text-align: center;
+			contain-intrinsic-size: auto 13rem;
+		}
+
+		.picture {
+			order: -1;
+			width: 100%;
+		}
+
+		.caught {
+			position: absolute;
+			top: 0.9rem;
+			right: 1.1rem;
+			text-shadow: 0 0 3px #000, 0 0 3px #000;
+		}
+	}
+
+	@media (min-width: 64rem) {
+		.large {
+			width: 100%;
+		}
 	}
 </style>

@@ -5,6 +5,7 @@ import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, type Plugin } from 'vite';
+import { gameArt } from './gameArt.ts';
 import { parseCsv } from './src/lib/csv.ts';
 
 const LOCALIZATION = fileURLToPath(new URL('../godot/src/Localization/', import.meta.url));
@@ -26,11 +27,11 @@ function bestiaNames(): Plugin {
 			if (id !== '\0' + NAMES_MODULE) return null;
 
 			const names: Record<string, string> = {};
-			// general.csv is the client's UI text; only biome and weather names, the world's end, the Covenant and quest titles are wanted.
+			// general.csv is the client's UI text, of which only these are shown here.
 			const tables: [string, string[]][] = [
 				['items.csv', ['']],
 				['bestias.csv', ['']],
-				['general.csv', ['BIOME_', 'WEATHER_KIND_', 'DOOM_', 'WORLD_END_', 'REBIRTH_', 'ORDER_BADGE_', 'COVENANT_', 'QUEST_']]
+				['general.csv', ['BIOME_', 'WEATHER_KIND_', 'DOOM_', 'WORLD_END_', 'REBIRTH_', 'ORDER_BADGE_', 'COVENANT_', 'QUEST_', 'SERVICE_']]
 			];
 			for (const [table, wanted] of tables) {
 				const path = LOCALIZATION + table;
@@ -80,11 +81,12 @@ export default defineConfig({
 			adapter: adapter({ fallback: 'index.html' })
 		}),
 		bestiaNames(),
+		gameArt(),
 		wordLists()
 	],
 	server: {
-		// The bestia portraits are the game client's own files, imported from beside this app.
-		fs: { allow: ['.', '../godot/src/Game/Bestia'] },
+		// The pictures are the game client's own files, read from beside this app.
+		fs: { allow: ['.', '../godot/src/Game'] },
 		port: 5173,
 		strictPort: true,
 		proxy: {
