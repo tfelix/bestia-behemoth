@@ -81,15 +81,19 @@ static func wears_armor_type(armor_mask: int, item: ItemResource) -> bool:
 
 
 static func display_name(slot: int) -> String:
+	return TranslationServer.translate(_display_key(slot))
+
+
+static func _display_key(slot: int) -> String:
 	match slot:
-		Slot.HEAD_UPPER: return "Upper Head"
-		Slot.HEAD_MID: return "Mid Head"
-		Slot.ARMOR: return "Armor"
-		Slot.GARMENT: return "Garment"
-		Slot.FOOTGEAR: return "Footgear"
-		Slot.RIGHT_HAND: return "Right Hand"
-		Slot.LEFT_HAND: return "Left Hand"
-		Slot.ACCESSORY_1: return "Accessory 1"
-		Slot.ACCESSORY_2: return "Accessory 2"
-		Slot.LIGHT_SOURCE: return "Light Source"
-		_: return "Unknown"
+		Slot.HEAD_UPPER: return "EQUIP_SLOT_HEAD_UPPER"
+		Slot.HEAD_MID: return "EQUIP_SLOT_HEAD_MID"
+		Slot.ARMOR: return "EQUIP_SLOT_ARMOR"
+		Slot.GARMENT: return "EQUIP_SLOT_GARMENT"
+		Slot.FOOTGEAR: return "EQUIP_SLOT_FOOTGEAR"
+		Slot.RIGHT_HAND: return "EQUIP_SLOT_RIGHT_HAND"
+		Slot.LEFT_HAND: return "EQUIP_SLOT_LEFT_HAND"
+		Slot.ACCESSORY_1: return "EQUIP_SLOT_ACCESSORY_1"
+		Slot.ACCESSORY_2: return "EQUIP_SLOT_ACCESSORY_2"
+		Slot.LIGHT_SOURCE: return "EQUIP_SLOT_LIGHT_SOURCE"
+		_: return "EQUIP_SLOT_UNKNOWN"

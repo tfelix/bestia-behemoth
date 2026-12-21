@@ -29,9 +29,8 @@ func open_for(master_info: MasterInfo) -> void:
 	_master_name = master_info.Name
 
 	# Own labels rather than dialog_text: the dialog lays its built-in label over the custom content.
-	_warning_label.text = ("Deleting %s cannot be undone. The character, its bestias, its items and " +
-		"everything it has learned are lost for good.") % _master_name
-	_prompt_label.text = "Type %s below to confirm." % _master_name
+	_warning_label.text = tr("MASTER_SELECT_DELETE_WARNING") % _master_name
+	_prompt_label.text = tr("MASTER_SELECT_DELETE_PROMPT") % _master_name
 
 	_name_edit.text = ""
 	_name_edit.placeholder_text = _master_name

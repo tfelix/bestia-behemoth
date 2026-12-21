@@ -28,8 +28,8 @@ const _STALL_SECONDS := 10.0
 const _FAILSAFE_SECONDS := 180.0
 
 const _GAME_SCENE := "res://Game/Game.tscn"
-const _STREAMING := "Streaming terrain..."
-const _BUILDING := "Building world..."
+const _STREAMING := "WORLD_LOADING_STREAMING"
+const _BUILDING := "WORLD_LOADING_BUILDING"
 
 var _connection: Node = null
 var _owned_entity_id: int = 0

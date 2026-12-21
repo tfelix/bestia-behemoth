@@ -14,6 +14,11 @@ const DISCORD_URL := "https://discord.gg/CJu9xjWy27"
 static var _intro_argument_used := false
 
 
+## Before the children are ready, so the text they set up is already in the player's language.
+func _enter_tree() -> void:
+	LanguageSettings.apply_at_launch()
+
+
 func _ready() -> void:
 	DisplaySettings.apply_at_launch()
 	CrashReports.install(get_tree())
@@ -62,10 +67,10 @@ func _on_login_button_pressed() -> void:
 	_set_buttons_disabled(true)
 
 	if ConnectionManager.session.has_stored_session():
-		_show_status("Signing you in...")
+		_show_status("MAIN_MENU_SIGNING_IN")
 		ConnectionManager.session.resume_session()
 	else:
-		_show_status("Opening your browser...")
+		_show_status("MAIN_MENU_OPENING_BROWSER")
 		ConnectionManager.session.login_with_passkey()
 
 
@@ -80,7 +85,7 @@ func _on_intro_button_pressed() -> void:
 func _on_sign_out_button_pressed() -> void:
 	ConnectionManager.session.sign_out()
 	_reset_buttons()
-	Notices.info("Signed out on this computer.")
+	Notices.info("MAIN_MENU_SIGNED_OUT")
 
 
 func _on_cancel_login_button_pressed() -> void:
@@ -90,19 +95,19 @@ func _on_cancel_login_button_pressed() -> void:
 ## The browser is a separate window that may well be behind the game, so say where the player has to
 ## look. Nothing else in the menu can report on a ceremony happening outside the process.
 func _on_passkey_browser_opened() -> void:
-	_show_status("Finish signing in with your passkey in the browser window.")
+	_show_status("MAIN_MENU_FINISH_PASSKEY")
 	_cancel_login_button.visible = true
 
 
 func _on_passkey_login_failed(reason: String) -> void:
 	_reset_buttons()
-	Notices.error(reason, "Sign-in failed")
+	Notices.error(reason, "MAIN_MENU_SIGN_IN_FAILED")
 
 
 ## The stored session is gone. The player asked to sign in and still wants to get in, so carry straight
 ## on into the browser rather than making them press the same button twice.
 func _on_session_resume_unavailable() -> void:
-	_show_status("Opening your browser...")
+	_show_status("MAIN_MENU_OPENING_BROWSER")
 	ConnectionManager.session.login_with_passkey()
 
 

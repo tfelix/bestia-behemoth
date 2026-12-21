@@ -11,11 +11,14 @@ extends PanelContainer
 
 ## Season ordinals as WorldClock emits them. Named here rather than in C# because what a season is called
 ## belongs to whatever displays it; which season it *is* belongs to the calendar.
-const SEASON_NAMES := ["Spring", "Summer", "Fall", "Winter"]
+const SEASON_NAMES := ["CLOCK_SEASON_SPRING", "CLOCK_SEASON_SUMMER", "CLOCK_SEASON_FALL", "CLOCK_SEASON_WINTER"]
 
 ## The six days of the Bestia week, the server's `BestiaDateTime.DAYS_PER_WEEK`. A month holds five whole weeks, so the
 ## day of the month alone says which day of the week it is.
-const WEEKDAY_NAMES := ["Seedday", "Toilday", "Marketday", "Hearthday", "Starday", "Restday"]
+const WEEKDAY_NAMES := [
+	"CLOCK_WEEKDAY_SEEDDAY", "CLOCK_WEEKDAY_TOILDAY", "CLOCK_WEEKDAY_MARKETDAY",
+	"CLOCK_WEEKDAY_HEARTHDAY", "CLOCK_WEEKDAY_STARDAY", "CLOCK_WEEKDAY_RESTDAY",
+]
 
 @onready var _time_label: Label = $Margin/Rows/TopRow/Time
 @onready var _phase_label: Label = $Margin/Rows/TopRow/Phase
@@ -57,9 +60,9 @@ func _on_time_changed(
 
 	_phase_label.text = _phase_name(hour, is_night)
 
-	var season_name: String = SEASON_NAMES[season] if season >= 0 and season < SEASON_NAMES.size() else "Month %d" % month
-	var weekday: String = WEEKDAY_NAMES[(day - 1) % WEEKDAY_NAMES.size()]
-	_date_label.text = "%s · %s, Day %d · Year %d" % [season_name, weekday, day, year]
+	var season_name: String = tr(SEASON_NAMES[season]) if season >= 0 and season < SEASON_NAMES.size() else tr("CLOCK_MONTH") % month
+	var weekday: String = tr(WEEKDAY_NAMES[(day - 1) % WEEKDAY_NAMES.size()])
+	_date_label.text = tr("CLOCK_DATE") % [season_name, weekday, day, year]
 
 
 ## Which quarter of the day it is, from the same light level the world is lit by.
@@ -68,9 +71,9 @@ func _on_time_changed(
 ## a half-lit sky is the same number going up as coming down, and only the clock knows which.
 func _phase_name(hour: int, is_night: bool) -> String:
 	if is_night:
-		return "Night"
+		return "CLOCK_NIGHT"
 
 	if _clock == null or _clock.Daylight >= 1.0:
-		return "Day"
+		return "CLOCK_DAY"
 
-	return "Dawn" if hour < 12 else "Dusk"
+	return "CLOCK_DAWN" if hour < 12 else "CLOCK_DUSK"

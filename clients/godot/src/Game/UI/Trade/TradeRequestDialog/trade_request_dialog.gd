@@ -14,9 +14,9 @@ var _answered: bool = false
 func open_for(trade_id: int, master_name: String) -> void:
 	_trade_id = trade_id
 	_answered = false
-	dialog_text = "%s wants to trade with you." % master_name
-	ok_button_text = "Trade"
-	cancel_button_text = "Decline"
+	dialog_text = tr("TRADE_REQUEST_TEXT") % master_name
+	ok_button_text = "TRADE_REQUEST_ACCEPT"
+	cancel_button_text = "TRADE_REQUEST_DECLINE"
 	popup_centered()
 
 

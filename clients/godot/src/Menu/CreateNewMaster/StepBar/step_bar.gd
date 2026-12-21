@@ -32,7 +32,7 @@ func show_progress(current: int, reached: int) -> void:
 		var is_done := i < reached and i != current
 		button.disabled = i > reached
 		button.icon = CHECK_ICON if is_done else null
-		button.text = titles[i] if is_done else "%s  %s" % [i + 1, titles[i]]
+		button.text = titles[i] if is_done else "%s  %s" % [i + 1, tr(titles[i])]
 
 		if i == current:
 			_paint(button, CURRENT_COLOR)

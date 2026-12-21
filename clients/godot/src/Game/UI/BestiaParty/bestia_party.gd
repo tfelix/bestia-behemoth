@@ -155,7 +155,7 @@ func _rebuild() -> void:
 
 	for i in bestias.size():
 		var bestia := bestias[i]
-		var label := "%s  Lv. %d" % [OwnedSlots.title_of(bestia), bestia.Level]
+		var label := "%s  %s" % [OwnedSlots.title_of(bestia), tr("PARTY_LEVEL") % bestia.Level]
 		var row := _add_owned_row(bestia.EntityId, label, OwnedSlots.name_of(bestia), OwnedSlots.color_of(i + 1))
 		row.add_child(_make_orders_button(bestia, OwnedSlots.color_of(i + 1)))
 		_add_status_line(bestia, row)

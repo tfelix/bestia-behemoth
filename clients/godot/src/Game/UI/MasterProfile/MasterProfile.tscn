@@ -127,7 +127,7 @@ text_overrun_behavior = 3
 [node name="HonorLabel" type="Label" parent="Margin/Layout/Top/Vitals/Header" unique_id=162226529]
 unique_name_in_owner = true
 layout_mode = 2
-tooltip_text = "Honor"
+tooltip_text = "MASTER_PROFILE_HONOR_TIP"
 mouse_filter = 1
 text = "Honor 0"
 theme_type_variation = &"Caption"
@@ -262,7 +262,7 @@ theme_override_constants/separation = 3
 [node name="Status" type="Button" parent="Margin/Layout/Bottom/Menu" unique_id=574212427]
 custom_minimum_size = Vector2(24, 24)
 layout_mode = 2
-tooltip_text = "Status"
+tooltip_text = "MASTER_PROFILE_MENU_STATUS"
 theme_type_variation = &"IconButton"
 icon = ExtResource("6_stat")
 icon_alignment = 1
@@ -270,7 +270,7 @@ icon_alignment = 1
 [node name="Items" type="Button" parent="Margin/Layout/Bottom/Menu" unique_id=764782362]
 custom_minimum_size = Vector2(24, 24)
 layout_mode = 2
-tooltip_text = "Items"
+tooltip_text = "MASTER_PROFILE_MENU_ITEMS"
 theme_type_variation = &"IconButton"
 icon = ExtResource("7_item")
 icon_alignment = 1
@@ -278,7 +278,7 @@ icon_alignment = 1
 [node name="Equip" type="Button" parent="Margin/Layout/Bottom/Menu" unique_id=1407597260]
 custom_minimum_size = Vector2(24, 24)
 layout_mode = 2
-tooltip_text = "Equip"
+tooltip_text = "MASTER_PROFILE_MENU_EQUIP"
 theme_type_variation = &"IconButton"
 icon = ExtResource("8_equi")
 icon_alignment = 1
@@ -286,7 +286,7 @@ icon_alignment = 1
 [node name="Skills" type="Button" parent="Margin/Layout/Bottom/Menu" unique_id=292675588]
 custom_minimum_size = Vector2(24, 24)
 layout_mode = 2
-tooltip_text = "Skills"
+tooltip_text = "MASTER_PROFILE_MENU_SKILLS"
 theme_type_variation = &"IconButton"
 icon = ExtResource("9_skil")
 icon_alignment = 1
@@ -294,7 +294,7 @@ icon_alignment = 1
 [node name="Party" type="Button" parent="Margin/Layout/Bottom/Menu" unique_id=2000562676]
 custom_minimum_size = Vector2(24, 24)
 layout_mode = 2
-tooltip_text = "Party"
+tooltip_text = "MASTER_PROFILE_MENU_PARTY"
 theme_type_variation = &"IconButton"
 icon = ExtResource("11_frie")
 icon_alignment = 1
@@ -302,7 +302,7 @@ icon_alignment = 1
 [node name="Guild" type="Button" parent="Margin/Layout/Bottom/Menu" unique_id=2000562677]
 custom_minimum_size = Vector2(24, 24)
 layout_mode = 2
-tooltip_text = "Guild"
+tooltip_text = "MASTER_PROFILE_MENU_GUILD"
 disabled = true
 theme_type_variation = &"IconButton"
 icon = ExtResource("14_flag")
@@ -311,7 +311,7 @@ icon_alignment = 1
 [node name="Order" type="Button" parent="Margin/Layout/Bottom/Menu"]
 custom_minimum_size = Vector2(24, 24)
 layout_mode = 2
-tooltip_text = "Order"
+tooltip_text = "MASTER_PROFILE_MENU_ORDER"
 theme_type_variation = &"IconButton"
 icon = ExtResource("19_orders")
 icon_alignment = 1
@@ -319,7 +319,7 @@ icon_alignment = 1
 [node name="Compendium" type="Button" parent="Margin/Layout/Bottom/Menu"]
 custom_minimum_size = Vector2(24, 24)
 layout_mode = 2
-tooltip_text = "Bestia Compendium"
+tooltip_text = "MASTER_PROFILE_MENU_COMPENDIUM"
 theme_type_variation = &"IconButton"
 icon = ExtResource("15_book")
 icon_alignment = 1
@@ -328,7 +328,7 @@ icon_alignment = 1
 custom_minimum_size = Vector2(24, 24)
 layout_mode = 2
 disabled = true
-tooltip_text = "Card Decks"
+tooltip_text = "MASTER_PROFILE_MENU_DECKS"
 theme_type_variation = &"IconButton"
 icon = ExtResource("cards_icon")
 icon_alignment = 1
@@ -336,7 +336,7 @@ icon_alignment = 1
 [node name="Quests" type="Button" parent="Margin/Layout/Bottom/Menu"]
 custom_minimum_size = Vector2(24, 24)
 layout_mode = 2
-tooltip_text = "Quest Log"
+tooltip_text = "MASTER_PROFILE_MENU_QUESTS"
 theme_type_variation = &"IconButton"
 icon = ExtResource("18_check")
 icon_alignment = 1
@@ -344,7 +344,7 @@ icon_alignment = 1
 [node name="Emotes" type="Button" parent="Margin/Layout/Bottom/Menu"]
 custom_minimum_size = Vector2(24, 24)
 layout_mode = 2
-tooltip_text = "Emotes"
+tooltip_text = "MASTER_PROFILE_MENU_EMOTES"
 theme_type_variation = &"IconButton"
 icon = ExtResource("16_mood")
 icon_alignment = 1
@@ -352,7 +352,7 @@ icon_alignment = 1
 [node name="Letters" type="Button" parent="Margin/Layout/Bottom/Menu"]
 custom_minimum_size = Vector2(24, 24)
 layout_mode = 2
-tooltip_text = "Letters"
+tooltip_text = "MASTER_PROFILE_MENU_LETTERS"
 theme_type_variation = &"IconButton"
 icon = ExtResource("17_mail")
 icon_alignment = 1
@@ -378,7 +378,7 @@ stretch_mode = 5
 [node name="WeightLabel" type="Label" parent="Margin/Layout/Bottom/Carry" unique_id=39569458]
 unique_name_in_owner = true
 layout_mode = 2
-tooltip_text = "Weight (kg)"
+tooltip_text = "MASTER_PROFILE_WEIGHT_TIP"
 mouse_filter = 1
 text = "0.0/0.0"
 theme_type_variation = &"Caption"
@@ -399,7 +399,7 @@ stretch_mode = 5
 [node name="GoldLabel" type="Label" parent="Margin/Layout/Bottom/Gold" unique_id=238750136]
 unique_name_in_owner = true
 layout_mode = 2
-tooltip_text = "Gold"
+tooltip_text = "MASTER_PROFILE_GOLD_TIP"
 mouse_filter = 1
 text = "0"
 theme_type_variation = &"Caption"

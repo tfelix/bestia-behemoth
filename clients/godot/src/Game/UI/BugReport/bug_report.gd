@@ -76,7 +76,7 @@ func _capture() -> Image:
 func _on_send_pressed() -> void:
 	var text := _text.text.strip_edges()
 	if text.is_empty():
-		_status.text = "Please describe what went wrong."
+		_status.text = "BUG_REPORT_EMPTY"
 		return
 
 	var fields := {"text": text, "kind": "manual", "clientVersion": SettingsManager.VERSION}
@@ -94,25 +94,25 @@ func _on_send_pressed() -> void:
 		files["screenshot"] = _screenshot.save_jpg_to_buffer(JPEG_QUALITY)
 
 	if not _upload.send(fields, files):
-		_status.text = "Not connected to the server, or a report is still being sent."
+		_status.text = "BUG_REPORT_NOT_CONNECTED"
 		return
 
 	_send.disabled = true
-	_status.text = "Sending..."
+	_status.text = "BUG_REPORT_SENDING"
 
 
 func _on_upload_finished(accepted: bool, status: int) -> void:
 	if accepted:
 		_close()
 		_text.text = ""
-		_show_toast("Thank you! Your report was sent.")
+		_show_toast("BUG_REPORT_SENT")
 		return
 
 	_send.disabled = false
 	if status == 429:
-		_status.text = "You sent many reports lately. Please try again later."
+		_status.text = "BUG_REPORT_RATE_LIMITED"
 	else:
-		_status.text = "Sending failed (%d). Please try again." % status
+		_status.text = tr("BUG_REPORT_FAILED") % status
 
 
 func _show_toast(message: String) -> void:

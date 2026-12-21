@@ -30,7 +30,7 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"Heading"
-text = "Handiwork"
+text = "CRAFTING_HANDIWORK"
 
 [node name="FuelLabel" type="Label" parent="Margin/Body/Header"]
 unique_name_in_owner = true
@@ -43,7 +43,7 @@ theme_type_variation = &"Caption"
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
-text = "Add wood"
+text = "CRAFTING_ADD_WOOD"
 
 [node name="MakePage" type="HBoxContainer" parent="Margin/Body"]
 unique_name_in_owner = true
@@ -80,7 +80,7 @@ theme_override_constants/separation = 2
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
-text = "Discover a recipe"
+text = "CRAFTING_DISCOVER_RECIPE"
 
 [node name="Separator" type="VSeparator" parent="Margin/Body/MakePage"]
 layout_mode = 2
@@ -115,7 +115,7 @@ theme_override_constants/separation = 8
 layout_mode = 2
 size_flags_vertical = 4
 theme_type_variation = &"SmallLabel"
-text = "Work on:"
+text = "CRAFTING_WORK_ON"
 
 [node name="TargetPicker" type="OptionButton" parent="Margin/Body/MakePage/Detail/TargetRow"]
 unique_name_in_owner = true
@@ -149,7 +149,7 @@ theme_override_constants/separation = 6
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 0
-text = "‹ Back to the recipes"
+text = "CRAFTING_BACK_TO_RECIPES"
 
 [node name="QueuePanel" type="VBoxContainer" parent="Margin/Body"]
 unique_name_in_owner = true
@@ -166,7 +166,7 @@ layout_mode = 2
 [node name="QueueTitle" type="Label" parent="Margin/Body/QueuePanel/QueueHeader"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Queue"
+text = "CRAFTING_QUEUE_TITLE"
 
 [node name="PauseLabel" type="Label" parent="Margin/Body/QueuePanel/QueueHeader"]
 unique_name_in_owner = true
@@ -176,7 +176,7 @@ theme_type_variation = &"WarningLabel"
 [node name="WorkerLabel" type="Label" parent="Margin/Body/QueuePanel/QueueHeader"]
 layout_mode = 2
 theme_type_variation = &"Caption"
-text = "Worker"
+text = "CRAFTING_WORKER"
 
 [node name="WorkerPicker" type="OptionButton" parent="Margin/Body/QueuePanel/QueueHeader"]
 unique_name_in_owner = true

@@ -198,7 +198,7 @@ func _owned_master_entity_id() -> int:
 
 
 func _update_level(level: int) -> void:
-	_level.text = "Lv. %s" % level
+	_level.text = tr("PARTY_LEVEL") % level
 
 
 ## The grid reference only: the voxel triple ran the header far wider than the bars, so it moved into the
@@ -257,7 +257,7 @@ func _update_weight(current: int, max_weight: int) -> void:
 
 
 func _update_honor(honor: int) -> void:
-	_honor_label.text = "Honor %d" % honor
+	_honor_label.text = tr("MASTER_PROFILE_HONOR") % honor
 	if honor < 0:
 		_honor_label.add_theme_color_override("font_color", UiStyle.DANGER)
 	else:
@@ -301,7 +301,7 @@ func _name_hotkeys_in_tooltips() -> void:
 		if hotkey.is_empty():
 			continue
 		var button: Button = _menu.get_node(button_name)
-		button.tooltip_text = "%s (%s)" % [button.tooltip_text, hotkey]
+		button.tooltip_text = "%s (%s)" % [tr(button.tooltip_text), hotkey]
 
 
 func _process(_delta: float) -> void:

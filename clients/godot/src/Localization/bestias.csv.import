@@ -6,10 +6,10 @@ uid="uid://bfjvhgqpd1076"
 
 [deps]
 
-files=["res://Localization/bestias.en.translation"]
+files=["res://Localization/bestias.en.translation", "res://Localization/bestias.de.translation"]
 
 source_file="res://Localization/bestias.csv"
-dest_files=["res://Localization/bestias.en.translation"]
+dest_files=["res://Localization/bestias.en.translation", "res://Localization/bestias.de.translation"]
 
 [params]
 

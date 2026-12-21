@@ -2,7 +2,6 @@ extends VBoxContainer
 class_name EtchingPicker
 ## The Bestia half of a Runic Etching recipe: which Bestia goes into the gem, and what comes out. Lists the Bestias
 ## locked into this Carving Table, the Artificer's own and other masters'. The Essence Gem goes to the owner by post.
-## English like the rest of the crafting window.
 
 signal picked()
 
@@ -42,9 +41,9 @@ func _rebuild() -> void:
 		child.queue_free()
 
 	var tier := _tier()
-	add_child(UiStyle.label("Pick a Bestia", 13))
+	add_child(UiStyle.label("ETCHING_PICK_BESTIA", 13))
 	if deposited.is_empty():
-		add_child(UiStyle.label("No Bestia is locked into this table yet. Its owner locks it in from the tab above.", 12, UiStyle.MUTED))
+		add_child(UiStyle.label("ETCHING_NONE_LOCKED", 12, UiStyle.MUTED))
 	for bestia in deposited:
 		add_child(_row(bestia, tier))
 
@@ -58,23 +57,23 @@ func _rebuild() -> void:
 		return
 
 	add_child(_result(chosen, tier))
-	add_child(UiStyle.label("%s  ·  takes %s" % [_odds_text(int(chosen.Level)), duration_text(int(chosen.EtchSeconds))], 12, UiStyle.MUTED))
-	add_child(UiStyle.label("Success: the Bestia is gone.  Failure: only the gem shatters.", 12, UiStyle.ACCENT))
-	add_child(UiStyle.label("The etching runs on its own. The Essence Gem goes to %s by post." % _owner_of(chosen), 12, UiStyle.ACCENT))
+	add_child(UiStyle.label(tr("ETCHING_ODDS_TAKES") % [_odds_text(int(chosen.Level)), duration_text(int(chosen.EtchSeconds))], 12, UiStyle.MUTED))
+	add_child(UiStyle.label("ETCHING_STAKES", 12, UiStyle.ACCENT))
+	add_child(UiStyle.label(_gem_goes_to(chosen), 12, UiStyle.ACCENT))
 
 
 func _add_running(bestia: DepositedBestia) -> void:
-	add_child(UiStyle.label("%s etches it: %s left." % [bestia.EtcherName, duration_text(int(bestia.EtchSecondsLeft))], 13))
+	add_child(UiStyle.label(tr("ETCHING_RUNNING") % [bestia.EtcherName, duration_text(int(bestia.EtchSecondsLeft))], 13))
 	if not bestia.EtchingMine:
 		return
 
 	var call_off := Button.new()
-	call_off.text = "Call off"
+	call_off.text = "ETCHING_CALL_OFF"
 	call_off.focus_mode = Control.FOCUS_NONE
 	call_off.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	call_off.pressed.connect(func() -> void: call_off_requested.emit(int(bestia.PlayerBestiaId)))
 	add_child(call_off)
-	add_child(UiStyle.label("Your gem comes back by post.", 12, UiStyle.MUTED))
+	add_child(UiStyle.label("ETCHING_GEM_COMES_BACK", 12, UiStyle.MUTED))
 
 
 func _row(bestia: DepositedBestia, tier: String) -> Button:
@@ -88,11 +87,11 @@ func _row(bestia: DepositedBestia, tier: String) -> Button:
 	# A Bestia under way stays pickable for the one who etches it, so they can call it off.
 	row.disabled = (etching and not bestia.EtchingMine) or (not etching and not why_not.is_empty())
 	row.button_pressed = int(bestia.PlayerBestiaId) == picked_id
-	row.text = "%s   Lv %d" % [name_of(bestia), int(bestia.Level)]
+	row.text = tr("ETCHING_BESTIA_LEVEL") % [name_of(bestia), int(bestia.Level)]
 	if not bestia.Mine:
-		row.text += "   · %s's" % bestia.OwnerName
+		row.text += "   · " + tr("ETCHING_OWNED_BY") % bestia.OwnerName
 	if etching:
-		row.text += "   · being etched, %s left" % duration_text(int(bestia.EtchSecondsLeft))
+		row.text += "   · " + tr("ETCHING_BEING_ETCHED") % duration_text(int(bestia.EtchSecondsLeft))
 	elif not why_not.is_empty():
 		row.text += "   · " + why_not
 	row.pressed.connect(_on_row_pressed.bind(int(bestia.PlayerBestiaId)))
@@ -109,27 +108,27 @@ func _on_row_pressed(player_bestia_id: int) -> void:
 func _why_not(bestia: DepositedBestia, tier: String) -> String:
 	var species := BestiaDB.get_instance().get_bestia(int(bestia.MobId))
 	if species == null or species.essence_effect.is_empty():
-		return "has no essence"
+		return tr("ETCHING_NO_ESSENCE")
 	var boss_tier := EssenceText.boss_tier(species)
 	if not boss_tier.is_empty() and boss_tier != tier:
-		return "fills only %s" % TranslationServer.translate("GEM_TIER_" + boss_tier)
+		return tr("ETCHING_FILLS_ONLY") % TranslationServer.translate("GEM_TIER_" + boss_tier)
 	if int(bestia.Level) < int(EssenceText.MIN_BESTIA_LEVEL_BY_TIER.get(tier, 0)):
-		return "too low for %s" % TranslationServer.translate("GEM_TIER_" + tier)
+		return tr("ETCHING_TOO_LOW_FOR") % TranslationServer.translate("GEM_TIER_" + tier)
 	return ""
 
 
 func _result(bestia: DepositedBestia, tier: String) -> VBoxContainer:
 	var box := UiStyle.vbox(2)
 	var essence := {"BestiaId": int(bestia.MobId), "Tier": tier}
-	box.add_child(UiStyle.label("Essence Gem: " + ItemDetail.essence_line(essence), 13, UiStyle.SELF_BORDER))
+	box.add_child(UiStyle.label(tr("ETCHING_ESSENCE_GEM") % ItemDetail.essence_line(essence), 13, UiStyle.SELF_BORDER))
 
 	var species := BestiaDB.get_instance().get_bestia(int(bestia.MobId))
 	var min_item_level := EssenceText.min_item_level(species, tier)
 	var tool: String = EssenceText.tool_of(species)
 	var socket_name: String = String(TranslationServer.translate("TOOL_KIND_" + tool)) if not tool.is_empty() else species.essence_group.capitalize()
-	var fits := "Fits a %s socket" % socket_name
+	var fits := tr("ETCHING_FITS_SOCKET") % socket_name
 	if min_item_level > 0:
-		fits += " of an item of level %d or more" % min_item_level
+		fits = tr("ETCHING_FITS_SOCKET_MIN_LEVEL") % [socket_name, min_item_level]
 	box.add_child(UiStyle.label(fits, 12, UiStyle.MUTED))
 	return box
 
@@ -140,8 +139,8 @@ func _odds_text(bestia_level: int) -> String:
 	var levels_above := maxi(0, bestia_level - reliable)
 	var chance := maxi(_MIN_CHANCE, roundi(_recipe.SuccessPermille / 10.0) - levels_above * _PENALTY_PER_LEVEL)
 	if reliable >= _NO_LEVEL_TOO_HIGH:
-		return "Success %d %%" % chance
-	return "Success %d %%  ·  reliable up to Bestia Lv %d" % [chance, reliable]
+		return tr("ETCHING_SUCCESS") % chance
+	return tr("ETCHING_SUCCESS_RELIABLE") % [chance, reliable]
 
 
 func _tier() -> String:
@@ -157,8 +156,8 @@ func _picked_bestia() -> DepositedBestia:
 	return null
 
 
-func _owner_of(bestia: DepositedBestia) -> String:
-	return "you" if bestia.Mine else bestia.OwnerName
+func _gem_goes_to(bestia: DepositedBestia) -> String:
+	return tr("ETCHING_GEM_GOES_TO_YOU") if bestia.Mine else tr("ETCHING_GEM_GOES_TO") % bestia.OwnerName
 
 
 ## Its own name, or the species name. Takes a [DepositedBestia] or a [DepositableBestia].

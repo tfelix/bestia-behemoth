@@ -33,7 +33,7 @@ theme_override_constants/separation = 4
 
 [node name="OwnHeader" type="Label" parent="Margin/Body/Columns/OwnColumn"]
 layout_mode = 2
-text = "Your offer"
+text = "TRADE_YOUR_OFFER"
 
 [node name="OwnBestias" type="VBoxContainer" parent="Margin/Body/Columns/OwnColumn"]
 unique_name_in_owner = true
@@ -53,13 +53,13 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 2
 theme_type_variation = &"SmallLabel"
-text = "Gold: 0"
+text = "TRADE_GOLD_ZERO"
 
 [node name="OwnStatus" type="Label" parent="Margin/Body/Columns/OwnColumn"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"SmallLabel"
-text = "Drag items here"
+text = "TRADE_DRAG_HERE"
 
 [node name="Separator" type="VSeparator" parent="Margin/Body/Columns"]
 layout_mode = 2
@@ -72,7 +72,7 @@ theme_override_constants/separation = 4
 [node name="PartnerHeader" type="Label" parent="Margin/Body/Columns/PartnerColumn"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Their offer"
+text = "TRADE_THEIR_OFFER"
 
 [node name="PartnerBestias" type="VBoxContainer" parent="Margin/Body/Columns/PartnerColumn"]
 unique_name_in_owner = true
@@ -92,7 +92,7 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 2
 theme_type_variation = &"SmallLabel"
-text = "Gold: 0"
+text = "TRADE_GOLD_ZERO"
 
 [node name="PartnerStatus" type="Label" parent="Margin/Body/Columns/PartnerColumn"]
 unique_name_in_owner = true
@@ -111,18 +111,18 @@ theme_override_constants/separation = 8
 [node name="LockButton" type="Button" parent="Margin/Body/Buttons"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Lock"
+text = "TRADE_LOCK"
 
 [node name="ConfirmButton" type="Button" parent="Margin/Body/Buttons"]
 unique_name_in_owner = true
 layout_mode = 2
 disabled = true
-text = "Confirm"
+text = "TRADE_CONFIRM"
 
 [node name="CancelButton" type="Button" parent="Margin/Body/Buttons"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Cancel"
+text = "TRADE_CANCEL"
 
 [connection signal="pressed" from="Margin/Body/Buttons/LockButton" to="." method="_on_lock_pressed"]
 [connection signal="pressed" from="Margin/Body/Buttons/ConfirmButton" to="." method="_on_confirm_pressed"]

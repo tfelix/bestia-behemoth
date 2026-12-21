@@ -29,7 +29,7 @@ static func create(master_info: MasterInfo) -> MasterInfoScn:
 
 func _ready() -> void:
 	master_name.text = _master_info.Name
-	level_label.text = "Lv. %s" % _master_info.Level
+	level_label.text = tr("MASTER_SELECT_LEVEL") % _master_info.Level
 	_grid_ref.text = _master_info.GridRef
 	profile_image.load_master(_master_info)
 

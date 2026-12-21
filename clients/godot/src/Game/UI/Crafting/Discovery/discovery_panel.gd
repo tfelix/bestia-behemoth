@@ -10,10 +10,10 @@ class_name DiscoveryPanel
 const _RadarChart := preload("res://Game/UI/Crafting/RadarChart/radar_chart.gd")
 
 const _OUTCOME_TEXT := {
-	"learned": "You grasp the pattern - blueprint learned! It is in the list now.",
-	"slipped": "A pattern resonates here but slips away... The same mix can work next time.",
-	"beyond_skill": "Something faint lies beyond your skill. Raise the skill rather than change the mix.",
-	"nothing": "These materials resonate with nothing.",
+	"learned": "DISCOVERY_OUTCOME_LEARNED",
+	"slipped": "DISCOVERY_OUTCOME_SLIPPED",
+	"beyond_skill": "DISCOVERY_OUTCOME_BEYOND_SKILL",
+	"nothing": "DISCOVERY_OUTCOME_NOTHING",
 }
 
 ## Every refusal a discovery can get. The crafting window shows the sentence; this only frees the Try button.
@@ -38,7 +38,7 @@ func _ready() -> void:
 	add_theme_constant_override("separation", 6)
 
 	var title := Label.new()
-	title.text = "Discover"
+	title.text = "DISCOVERY_TITLE"
 	add_child(title)
 
 	var body := HBoxContainer.new()
@@ -64,7 +64,7 @@ func _ready() -> void:
 	add_child(controls)
 
 	var compare_label := Label.new()
-	compare_label.text = "Compare with:"
+	compare_label.text = "DISCOVERY_COMPARE_WITH"
 	controls.add_child(compare_label)
 
 	_compare = OptionButton.new()
@@ -73,7 +73,7 @@ func _ready() -> void:
 	controls.add_child(_compare)
 
 	_try = Button.new()
-	_try.text = "Try (uses the materials)"
+	_try.text = "DISCOVERY_TRY"
 	_try.pressed.connect(_on_try_pressed)
 	controls.add_child(_try)
 
@@ -96,14 +96,14 @@ func set_offer(skill_id: int, recipes: Array) -> void:
 	_awaiting_result = false
 
 	_compare.clear()
-	_compare.add_item("Nothing")
+	_compare.add_item(tr("DISCOVERY_COMPARE_NOTHING"))
 	_compare.set_item_metadata(0, PackedFloat32Array())
 	var item_db := ItemDB.get_instance()
 	for recipe in recipes:
 		if recipe.Point.size() != CraftAxes.AXES.size():
 			continue
 		var output = item_db.get_item(recipe.OutputItemId) if item_db else null
-		_compare.add_item(tr(output.name_key) if output else "Recipe %d" % recipe.RecipeId)
+		_compare.add_item(tr(output.name_key) if output else tr("DISCOVERY_RECIPE_FALLBACK") % recipe.RecipeId)
 		_compare.set_item_metadata(_compare.item_count - 1, PackedFloat32Array(recipe.Point))
 	_compare.select(0)
 	_chart.set_outline(PackedFloat32Array())
@@ -114,7 +114,7 @@ func set_offer(skill_id: int, recipes: Array) -> void:
 ## A pile dragged in from the inventory. Only materials have axes, so anything else is turned away.
 func add_material(player_item_id: int, item_id: int, held: int) -> void:
 	if CraftAxes.of(item_id).is_empty():
-		_result.text = "That is not a crafting material."
+		_result.text = "DISCOVERY_NOT_A_MATERIAL"
 		return
 
 	if not _materials.has(player_item_id):
@@ -139,7 +139,7 @@ func _refresh() -> void:
 
 	if _materials.is_empty():
 		var hint := Label.new()
-		hint.text = "Drag materials here from your bag."
+		hint.text = "DISCOVERY_DROP_HINT"
 		hint.theme_type_variation = &"MutedLabel"
 		_rows.add_child(hint)
 
@@ -205,17 +205,17 @@ func _on_try_pressed() -> void:
 	CraftingRequests.discover_recipe(_skill_id, amounts)
 
 	_awaiting_result = true
-	_result.text = "Trying..."
+	_result.text = "DISCOVERY_TRYING"
 	_refresh()
 
 
 func _on_discovery_result(msg: DiscoveryResultSMSG) -> void:
-	var text: String = _OUTCOME_TEXT.get(msg.OutcomeName, "")
+	var text: String = tr(_OUTCOME_TEXT.get(msg.OutcomeName, ""))
 	var hints: Array = []
 	for hint in msg.Hints:
 		hints.append(CraftAxes.hint_text(hint.Axis, hint.TooHigh))
 	if not hints.is_empty():
-		text += " The mix is " + ", ".join(hints) + "."
+		text += " " + tr("DISCOVERY_MIX_IS") % ", ".join(hints)
 
 	_result.text = text
 	_awaiting_result = false

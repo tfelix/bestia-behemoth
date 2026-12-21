@@ -99,11 +99,11 @@ func _active_layer() -> int:
 
 
 func _build_pager() -> void:
-	var up := _pager_button("▲", "Next bar", 1)
+	var up := _pager_button("▲", tr("SHORTCUTS_NEXT_BAR"), 1)
 	_layer_label = UiStyle.label("", 16, UiStyle.TEXT)
 	_layer_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_layer_label.mouse_filter = Control.MOUSE_FILTER_PASS
-	var down := _pager_button("▼", "Previous bar", -1)
+	var down := _pager_button("▼", tr("SHORTCUTS_PREVIOUS_BAR"), -1)
 	for control in [up, _layer_label, down]:
 		_pager.add_child(control)
 
@@ -120,16 +120,14 @@ func _update_pager() -> void:
 	if _active_layer() == ShortcutLayout.SHARED_LAYER:
 		_layer_label.text = SHARED_MARK
 		_layer_label.add_theme_color_override("font_color", UiStyle.ACCENT)
-		_layer_label.tooltip_text = ("Shared bar (%s)\nYour master and every bestia use these slots. "
-			+ "They fill every empty slot on the other bars.") % [shared_hotkey]
+		_layer_label.tooltip_text = tr("SHORTCUTS_SHARED_BAR_TIP") % [shared_hotkey]
 		return
 
 	var first := Hotkeys.label_of(_layer_action(0))
 	var last := Hotkeys.label_of(_layer_action(ShortcutLayout.LAYER_COUNT - 1))
 	_layer_label.text = str(_active_layer() + 1)
 	_layer_label.add_theme_color_override("font_color", UiStyle.TEXT)
-	_layer_label.tooltip_text = ("Bar %d of %d (%s to %s)\nYour master and every bestia have their own bars. "
-		+ "Empty slots show the shared bar %s (%s).") % [
+	_layer_label.tooltip_text = tr("SHORTCUTS_BAR_TIP") % [
 		_active_layer() + 1, ShortcutLayout.LAYER_COUNT, first, last, SHARED_MARK, shared_hotkey]
 
 

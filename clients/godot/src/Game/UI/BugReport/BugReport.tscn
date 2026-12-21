@@ -27,11 +27,11 @@ offset_right = -6.0
 offset_bottom = -4.0
 grow_horizontal = 0
 grow_vertical = 0
-tooltip_text = "Found a bug? Tell us what happened."
+tooltip_text = "BUG_REPORT_BUTTON_TIP"
 focus_mode = 0
 theme_override_constants/icon_max_width = 16
 theme_override_font_sizes/font_size = 13
-text = "Report Bug"
+text = "BUG_REPORT_BUTTON"
 icon = ExtResource("3_bug")
 
 [node name="Toast" type="Label" parent="."]
@@ -88,18 +88,18 @@ theme_override_constants/separation = 12
 [node name="Title" type="Label" parent="Dialog/Center/Panel/Column"]
 layout_mode = 2
 theme_type_variation = &"PageTitle"
-text = "Report a bug"
+text = "BUG_REPORT_TITLE"
 
 [node name="Hint" type="Label" parent="Dialog/Center/Panel/Column"]
 layout_mode = 2
-text = "What happened, and what did you expect? The first line becomes the title. Technical data about your game and computer is sent with it; nothing that names you."
+text = "BUG_REPORT_HINT"
 autowrap_mode = 3
 
 [node name="ReportText" type="TextEdit" parent="Dialog/Center/Panel/Column"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 160)
 layout_mode = 2
-placeholder_text = "The wolf walked through the wall of my house..."
+placeholder_text = "BUG_REPORT_PLACEHOLDER"
 wrap_mode = 1
 
 [node name="ScreenshotRow" type="HBoxContainer" parent="Dialog/Center/Panel/Column"]
@@ -117,7 +117,7 @@ stretch_mode = 5
 unique_name_in_owner = true
 layout_mode = 2
 button_pressed = true
-text = "Attach this screenshot"
+text = "BUG_REPORT_ATTACH_SCREENSHOT"
 
 [node name="Status" type="Label" parent="Dialog/Center/Panel/Column"]
 unique_name_in_owner = true
@@ -133,13 +133,13 @@ theme_override_constants/separation = 12
 unique_name_in_owner = true
 custom_minimum_size = Vector2(100, 36)
 layout_mode = 2
-text = "Cancel"
+text = "BUG_REPORT_CANCEL"
 
 [node name="SendButton" type="Button" parent="Dialog/Center/Panel/Column/Buttons"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(100, 36)
 layout_mode = 2
-text = "Send"
+text = "BUG_REPORT_SEND"
 
 [node name="Upload" type="Node" parent="."]
 script = ExtResource("2_upload")

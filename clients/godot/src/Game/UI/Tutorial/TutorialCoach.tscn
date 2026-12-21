@@ -95,7 +95,7 @@ theme_override_font_sizes/font_size = 12
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 0
-tooltip_text = "Do not show this hint again"
+tooltip_text = "TUTORIAL_HINT_DISMISS"
 flat = true
 text = "×"
 

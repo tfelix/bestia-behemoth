@@ -13,7 +13,7 @@ func _ready() -> void:
 	var text := FileAccess.get_file_as_string("res://CREDITS.txt")
 	var entries := _parse_credits(text)
 	if entries.is_empty():
-		entries.append({"Title": "No credits found."})
+		entries.append({"Title": "CREDITS_NONE"})
 
 	for fields in entries:
 		var card := entry_scene.instantiate() as CreditEntry

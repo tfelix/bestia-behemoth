@@ -12,29 +12,29 @@ class_name SettingsPanel
 signal closed
 
 const _BUS_LABELS := {
-	&"Master": "Master",
-	&"Music": "Music",
-	&"Ambience": "Ambience",
-	&"Effects": "Effects",
-	&"Interface": "Interface",
+	&"Master": "SETTINGS_BUS_MASTER",
+	&"Music": "SETTINGS_BUS_MUSIC",
+	&"Ambience": "SETTINGS_BUS_AMBIENCE",
+	&"Effects": "SETTINGS_BUS_EFFECTS",
+	&"Interface": "SETTINGS_BUS_INTERFACE",
 }
 
 ## The windows a key opens, in the order of the profile's menu buttons. Read from the input map rather than
 ## written out, so the list cannot fall behind a changed binding.
 const _WINDOW_KEYS := [
-	["Status", &"toggle_status"],
-	["Inventory", &"toggle_inventory"],
-	["Equipment", &"toggle_equipment"],
-	["Skills", &"toggle_skills"],
-	["Party", &"toggle_party"],
-	["Guild", &"toggle_guild"],
-	["Compendium", &"toggle_compendium"],
-	["Order", &"toggle_order"],
-	["Emotes", &"toggle_emotes"],
-	["Letters", &"toggle_letters"],
-	["Crafting", &"toggle_crafting"],
-	["Map", &"toggle_map"],
-	["Menu", &"ui_cancel"],
+	["SETTINGS_KEY_STATUS", &"toggle_status"],
+	["SETTINGS_KEY_INVENTORY", &"toggle_inventory"],
+	["SETTINGS_KEY_EQUIPMENT", &"toggle_equipment"],
+	["SETTINGS_KEY_SKILLS", &"toggle_skills"],
+	["SETTINGS_KEY_PARTY", &"toggle_party"],
+	["SETTINGS_KEY_GUILD", &"toggle_guild"],
+	["SETTINGS_KEY_COMPENDIUM", &"toggle_compendium"],
+	["SETTINGS_KEY_ORDER", &"toggle_order"],
+	["SETTINGS_KEY_EMOTES", &"toggle_emotes"],
+	["SETTINGS_KEY_LETTERS", &"toggle_letters"],
+	["SETTINGS_KEY_CRAFTING", &"toggle_crafting"],
+	["SETTINGS_KEY_MAP", &"toggle_map"],
+	["SETTINGS_KEY_MENU", &"ui_cancel"],
 ]
 
 var _back_button: Button
@@ -49,7 +49,7 @@ func _ready() -> void:
 	add_child(column)
 
 	var title := Label.new()
-	title.text = "Settings"
+	title.text = "SETTINGS_TITLE"
 	title.theme_type_variation = &"MenuTitle"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(title)
@@ -63,6 +63,7 @@ func _ready() -> void:
 	tabs.add_child(_build_video_tab())
 	tabs.add_child(_build_chat_tab())
 	tabs.add_child(_build_keys_tab())
+	tabs.add_child(_build_language_tab())
 	tabs.add_child(_build_privacy_tab())
 	# Hints belong to a master, so the tab only exists in the game.
 	var coach := TutorialCoach.get_instance()
@@ -71,7 +72,7 @@ func _ready() -> void:
 	column.add_child(tabs)
 
 	_back_button = Button.new()
-	_back_button.text = "Back"
+	_back_button.text = "SETTINGS_BACK"
 	_back_button.custom_minimum_size = Vector2(0, 40)
 	_back_button.pressed.connect(_on_back_pressed)
 	column.add_child(_back_button)
@@ -82,7 +83,7 @@ func focus_back() -> void:
 
 
 func _build_audio_tab() -> Control:
-	var tab := _tab("Audio")
+	var tab := _tab("SETTINGS_TAB_AUDIO")
 	var grid := _grid()
 	tab.add_child(grid)
 
@@ -126,13 +127,13 @@ func _volume_slider(bus: StringName) -> Control:
 
 
 func _build_video_tab() -> Control:
-	var tab := _tab("Video")
+	var tab := _tab("SETTINGS_TAB_VIDEO")
 	var grid := _grid()
 	tab.add_child(grid)
 
 	var settings := SettingsManager.get_instance()
 
-	grid.add_child(_name_label("Fullscreen"))
+	grid.add_child(_name_label("SETTINGS_FULLSCREEN"))
 	var fullscreen := _toggle(settings.fullscreen)
 	fullscreen.toggled.connect(func(on: bool):
 		settings.fullscreen = on
@@ -141,7 +142,7 @@ func _build_video_tab() -> Control:
 	)
 	grid.add_child(fullscreen)
 
-	grid.add_child(_name_label("Vertical sync"))
+	grid.add_child(_name_label("SETTINGS_VSYNC"))
 	var vsync := _toggle(settings.vsync)
 	vsync.toggled.connect(func(on: bool):
 		settings.vsync = on
@@ -153,15 +154,15 @@ func _build_video_tab() -> Control:
 
 
 func _build_chat_tab() -> Control:
-	var tab := _tab("Chat")
+	var tab := _tab("SETTINGS_TAB_CHAT")
 	var grid := _grid()
 	tab.add_child(grid)
 
 	var settings := SettingsManager.get_instance()
 
-	grid.add_child(_name_label("Filter bad words"))
+	grid.add_child(_name_label("SETTINGS_CHAT_FILTER"))
 	var filter := _toggle(settings.chat_filter_enabled)
-	filter.tooltip_text = "Masks bad words in chat, letters and the guild message. Lines already shown stay as they are."
+	filter.tooltip_text = "SETTINGS_CHAT_FILTER_TIP"
 	filter.toggled.connect(func(on: bool):
 		settings.chat_filter_enabled = on
 		SettingsManager.save()
@@ -170,16 +171,60 @@ func _build_chat_tab() -> Control:
 	return tab
 
 
+## The chosen language applies at once to what reads it from now on, such as this window; windows that already
+## wrote their text keep it until they are built again.
+func _build_language_tab() -> Control:
+	var tab := _tab("SETTINGS_TAB_LANGUAGE")
+	var grid := _grid()
+	tab.add_child(grid)
+
+	var settings := SettingsManager.get_instance()
+	var languages := LanguageSettings.available()
+
+	grid.add_child(_name_label("SETTINGS_LANGUAGE"))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	var picker := OptionButton.new()
+	picker.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	picker.custom_minimum_size = Vector2(160, 0)
+	for language in languages:
+		picker.add_item(LanguageSettings.native_name(language))
+	row.add_child(picker)
+	var system := Button.new()
+	system.text = "SETTINGS_LANGUAGE_SYSTEM"
+	system.tooltip_text = "SETTINGS_LANGUAGE_SYSTEM_TIP"
+	row.add_child(system)
+	grid.add_child(row)
+
+	grid.add_child(Control.new())
+	var note := Label.new()
+	grid.add_child(note)
+
+	var show_choice := func() -> void:
+		picker.select(languages.find(LanguageSettings.effective()))
+		system.disabled = settings.language.is_empty()
+		note.text = "SETTINGS_LANGUAGE_FOLLOWS_SYSTEM" if settings.language.is_empty() else "SETTINGS_LANGUAGE_RESTART"
+	var choose := func(language: String) -> void:
+		settings.language = language
+		LanguageSettings.apply()
+		SettingsManager.save()
+		show_choice.call()
+	picker.item_selected.connect(func(index: int) -> void: choose.call(languages[index]))
+	system.pressed.connect(func() -> void: choose.call(""))
+	show_choice.call()
+	return tab
+
+
 func _build_privacy_tab() -> Control:
-	var tab := _tab("Privacy")
+	var tab := _tab("SETTINGS_TAB_PRIVACY")
 	var grid := _grid()
 	tab.add_child(grid)
 
 	var settings := SettingsManager.get_instance()
 
-	grid.add_child(_name_label("Send crash reports"))
+	grid.add_child(_name_label("SETTINGS_CRASH_REPORTS"))
 	var crash_reports := _toggle(settings.send_crash_reports)
-	crash_reports.tooltip_text = "Errors, the game's log and technical data about your computer. Nothing that names you."
+	crash_reports.tooltip_text = "SETTINGS_CRASH_REPORTS_TIP"
 	crash_reports.toggled.connect(func(on: bool):
 		settings.send_crash_reports = on
 		SettingsManager.save()
@@ -189,21 +234,21 @@ func _build_privacy_tab() -> Control:
 
 
 func _build_tutorial_tab(coach: TutorialCoach) -> Control:
-	var tab := _tab("Tutorial")
+	var tab := _tab("SETTINGS_TAB_TUTORIAL")
 	var grid := _grid()
 	tab.add_child(grid)
 
-	grid.add_child(_name_label("Show tutorial hints"))
+	grid.add_child(_name_label("SETTINGS_TUTORIAL_HINTS"))
 	var hints := _toggle(coach.hints_enabled())
 	hints.toggled.connect(coach.set_hints_enabled)
 	grid.add_child(hints)
 	# The master is not known yet when the menu is built, so the switch reads its state each time it is shown.
 	tab.visibility_changed.connect(func() -> void: hints.set_pressed_no_signal(coach.hints_enabled()))
 
-	grid.add_child(_name_label("Seen them all"))
+	grid.add_child(_name_label("SETTINGS_TUTORIAL_SEEN"))
 	var reset := Button.new()
-	reset.text = "Show all hints again"
-	reset.tooltip_text = "Every hint shows again when its moment comes."
+	reset.text = "SETTINGS_TUTORIAL_RESET"
+	reset.tooltip_text = "SETTINGS_TUTORIAL_RESET_TIP"
 	reset.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	reset.pressed.connect(func() -> void:
 		coach.reset_hints()
@@ -215,7 +260,7 @@ func _build_tutorial_tab(coach: TutorialCoach) -> Control:
 
 ## Shown, not rebindable. Two pairs to a row, so the list fits the height the other tabs set.
 func _build_keys_tab() -> Control:
-	var tab := _tab("Keys")
+	var tab := _tab("SETTINGS_TAB_KEYS")
 	var grid := _grid()
 	grid.columns = 4
 	tab.add_child(grid)
@@ -224,8 +269,8 @@ func _build_keys_tab() -> Control:
 		return [entry[0], Hotkeys.label_of(entry[1])]
 	)
 	# The chat reads Enter itself rather than through an action.
-	rows.append(["Chat", OS.get_keycode_string(KEY_ENTER)])
-	rows.append(["Emote bar", "%s - %s" % [Hotkeys.label_of(&"emote_1"), Hotkeys.label_of(&"emote_10")]])
+	rows.append(["SETTINGS_KEY_CHAT", OS.get_keycode_string(KEY_ENTER)])
+	rows.append(["SETTINGS_KEY_EMOTE_BAR", "%s - %s" % [Hotkeys.label_of(&"emote_1"), Hotkeys.label_of(&"emote_10")]])
 
 	for row in rows:
 		var name_label := _name_label(row[0])

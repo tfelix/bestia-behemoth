@@ -57,7 +57,7 @@ horizontal_alignment = 1
 [node name="DeleteButton" type="Button" parent="VBoxContainer"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Delete"
+text = "MASTER_SELECT_DELETE"
 
 [node name="Highlight" type="Panel" parent="."]
 unique_name_in_owner = true

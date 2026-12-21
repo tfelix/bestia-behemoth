@@ -24,24 +24,23 @@ const MIN_EFFORT_VALUE := 1
 
 ## Ready-made starting builds. A build lists its values in StatusAttribute.Attribute order (STR, AGI, VIT, INT,
 ## DEX, WIL), and each spends exactly EFFORT_POINT_BUDGET - _ready asserts it - so a beginner can take
-## one and go straight on.
+## one and go straight on. A preset's name is its chip's translation key.
 const PRESETS := {
-	"Brawler": {
+	"CREATE_MASTER_PRESET_BRAWLER": {
 		"build": [13, 8, 11, 6, 7, 7],
-		"summary": "Melee fighter. Hits hard with STR and takes hits with VIT.",
+		"summary": "CREATE_MASTER_PRESET_BRAWLER_SUMMARY",
 	},
-	"Scout": {
+	"CREATE_MASTER_PRESET_SCOUT": {
 		"build": [6, 12, 12, 4, 9, 8],
-		"summary": "Wilderness survivalist. Moves fast with AGI, endures cold and heat with VIT, crafts in the field with DEX.",
+		"summary": "CREATE_MASTER_PRESET_SCOUT_SUMMARY",
 	},
-	"Scholar": {
+	"CREATE_MASTER_PRESET_SCHOLAR": {
 		"build": [6, 7, 8, 13, 7, 11],
-		"summary": "Magic user. INT for spell power and mana, WIL for faster casting and resistance.",
+		"summary": "CREATE_MASTER_PRESET_SCHOLAR_SUMMARY",
 	},
 }
-const CUSTOM_PRESET := "Custom"
-const CUSTOM_HELP := "New here? Pick Brawler, Scout or Scholar for a ready-made build. You can still change any value afterwards. Or spend the points yourself: each + raises an attribute, and higher values cost more points per step. Next unlocks once every point is spent."
-const PRESET_HELP_SUFFIX := " Change any value to make it your own."
+const CUSTOM_PRESET := "CREATE_MASTER_PRESET_CUSTOM"
+const CUSTOM_HELP := "CREATE_MASTER_PRESET_CUSTOM_HELP"
 
 ## The account slot, counted from 0, the character is created in. Set by the empty slot that opens this
 ## screen, which is the only way in: SceneManager.goto_scene hands a scene no arguments. The server pins the
@@ -58,9 +57,9 @@ const OP_ERROR_INVALID_SPAWN_POINT := 7
 
 # Gender -> list of selectable body types. The body value is the proto BodyType enum int.
 const GENDER_BODIES := {
-	0: [{"label": "Type 1", "body": 0}], # Male
-	1: [{"label": "Type 1", "body": 1}], # Female
-	2: [{"label": "Male", "body": 0}, {"label": "Female", "body": 1}], # Diverse
+	0: [{"label": "CREATE_MASTER_BODY_TYPE_1", "body": 0}], # Male
+	1: [{"label": "CREATE_MASTER_BODY_TYPE_1", "body": 1}], # Female
+	2: [{"label": "CREATE_MASTER_GENDER_MALE", "body": 0}, {"label": "CREATE_MASTER_GENDER_FEMALE", "body": 1}], # Diverse
 }
 
 @onready var _gender_button: OptionButton = %GenderButton
@@ -279,7 +278,7 @@ func _show_preset(preset_name: String) -> void:
 		chip.set_pressed_no_signal(chip.text == preset_name)
 
 	if PRESETS.has(preset_name):
-		_preset_help_label.text = PRESETS[preset_name]["summary"] + PRESET_HELP_SUFFIX
+		_preset_help_label.text = PRESETS[preset_name]["summary"]
 	else:
 		_preset_help_label.text = CUSTOM_HELP
 
@@ -289,7 +288,7 @@ func _show_preset(preset_name: String) -> void:
 func _refresh_effort_ui() -> void:
 	var remaining := _remaining_effort_points()
 	var starting_budget := EFFORT_POINT_BUDGET - 6
-	_points_label.text = "Points left: %s / %s" % [remaining, starting_budget]
+	_points_label.text = tr("CREATE_MASTER_POINTS_LEFT") % [remaining, starting_budget]
 
 	for row in _effort_rows:
 		var can_increase: bool = remaining >= StatusAttribute.step_cost(row.next_value())
@@ -312,7 +311,7 @@ func _go_to_step(step: Step) -> void:
 ## DeleteMasterDialog gates its confirm button.
 func _refresh_navigation() -> void:
 	var is_last_step := _current_step == Step.NAME
-	_back_button.text = "Cancel" if _current_step == Step.LOOK else "Back"
+	_back_button.text = "CREATE_MASTER_CANCEL" if _current_step == Step.LOOK else "CREATE_MASTER_BACK"
 	_next_button.visible = not is_last_step
 	_next_button.disabled = not _is_step_complete(_current_step)
 	_create_button.visible = is_last_step
@@ -476,7 +475,7 @@ func _on_create_button_pressed() -> void:
 
 	var character_name := _name_edit.text.strip_edges()
 	if character_name.is_empty():
-		_show_status("Please enter a character name.", true)
+		_show_status("CREATE_MASTER_ERROR_NO_NAME", true)
 		return
 
 	var body := _selected_body()
@@ -487,18 +486,18 @@ func _on_create_button_pressed() -> void:
 	# A spawn point is mandatory server-side, so stop here instead of sending a request that can only
 	# come back as an error.
 	if _selected_spawn_point_id == null:
-		_show_status("Please choose a starting location.", true)
+		_show_status("CREATE_MASTER_ERROR_NO_HOME", true)
 		return
 	var spawn_point_id := int(_selected_spawn_point_id)
 
 	var remaining := _remaining_effort_points()
 	if remaining != 0:
-		_show_status("Please distribute all %s effort points (%s left)." % [EFFORT_POINT_BUDGET, remaining], true)
+		_show_status(tr("CREATE_MASTER_ERROR_POINTS_LEFT") % [EFFORT_POINT_BUDGET, remaining], true)
 		return
 
 	_create_in_flight = true
 	_refresh_navigation()
-	_show_status("Creating character...", false)
+	_show_status("CREATE_MASTER_CREATING", false)
 	TutorialProgress.choose_for_slot(ConnectionManager.session.login_account_key(), slot_to_fill, _tutorial_toggle.button_pressed)
 	MasterRequests.create_master(
 		character_name, body, face, hair, hair_color, skin_color, spawn_point_id, slot_to_fill, _collect_effort_values()
@@ -509,7 +508,7 @@ func _on_create_button_pressed() -> void:
 ## defaults to no.
 func _offer_tutorial() -> void:
 	if TutorialProgress.played_before(ConnectionManager.session.login_account_key()):
-		_tutorial_toggle.text = "Show the tutorial hints again"
+		_tutorial_toggle.text = "CREATE_MASTER_TUTORIAL_AGAIN"
 		_tutorial_toggle.button_pressed = false
 
 
@@ -540,16 +539,16 @@ func _on_operation_error(message) -> void:
 	_refresh_navigation()
 	match message.Code:
 		OP_ERROR_NAME_ALREADY_TAKEN:
-			_show_status("That name is already taken.", true)
+			_show_status("CREATE_MASTER_ERROR_NAME_TAKEN", true)
 		OP_ERROR_MAX_MASTERS_REACHED:
-			_show_status("You have reached the maximum number of characters.", true)
+			_show_status("CREATE_MASTER_ERROR_MAX_MASTERS", true)
 		OP_ERROR_INVALID_NAME:
-			_show_status("That name is not valid: one or two words of letters and digits, and no word that is not allowed.", true)
+			_show_status("CREATE_MASTER_ERROR_INVALID_NAME", true)
 		OP_ERROR_INVALID_SPAWN_POINT:
 			_go_to_step(Step.HOME)
-			_show_status("That home settlement is no longer available. Please pick another.", true)
+			_show_status("CREATE_MASTER_ERROR_HOME_GONE", true)
 		_:
-			_show_status("Could not create the character. Please try again.", true)
+			_show_status("CREATE_MASTER_ERROR_GENERAL", true)
 
 
 func _goto_master_selection() -> void:

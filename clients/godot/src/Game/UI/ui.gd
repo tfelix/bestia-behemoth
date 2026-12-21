@@ -66,7 +66,7 @@ const _BESTIA_PROBLEM_ICON := preload("res://Theme/Icons/alert-triangle.svg")
 ## Said once when the map server stops accepting this session. Worded here rather than in [MapSource] for the
 ## reason the chat refusals are worded in [code]chat.gd[/code]: the code that detects a thing should not be
 ## the code that phrases it, or the phrasing cannot be translated.
-const _MAP_UNAVAILABLE_TEXT := "The map is unavailable - this session is no longer recognised by the map server."
+const _MAP_UNAVAILABLE_TEXT := "MAP_UNAVAILABLE_SESSION"
 
 ## How far from the player a place or a mark still earns a bearing on the compass, in metres.
 ##
@@ -620,7 +620,7 @@ func _note_treasure_maps(items: Array) -> void:
 
 
 func _on_map_unavailable() -> void:
-	_chat.system_line(_MAP_UNAVAILABLE_TEXT)
+	_chat.system_line(tr(_MAP_UNAVAILABLE_TEXT))
 
 
 ## Said twice on purpose: the banner is for the player who is looking at the world and will not read the

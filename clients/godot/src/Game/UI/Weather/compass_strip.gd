@@ -16,10 +16,10 @@ extends Control
 ## obviously - goes on through [method set_marks] without this file changing, which is the reason marks are a
 ## registry rather than a field.
 
-## Names of the eight points, clockwise from north. Held here rather than in [code]general.csv[/code] for the
-## reason [code]clock.gd[/code] holds its season names: what a bearing is called belongs to whatever prints
-## it, and the translation file is for sentences.
-const POINT_NAMES := ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
+## Name keys of the eight points, clockwise from north.
+const POINT_NAMES := [
+	"COMPASS_N", "COMPASS_NE", "COMPASS_E", "COMPASS_SE", "COMPASS_S", "COMPASS_SW", "COMPASS_W", "COMPASS_NW",
+]
 
 ## How much of the horizon fits across the strip. Roughly a wide-angle glance, and deliberately less than the
 ## camera's own 65 degree field: a strip that showed exactly what was on screen would put north at the edge
@@ -97,7 +97,7 @@ static func bearing_between(from: Vector3, to: Vector3) -> float:
 
 ## The eight-point name of a bearing, for a readout with room for two letters and not for degrees.
 static func name_of(bearing: float) -> String:
-	return POINT_NAMES[wrapi(int(round(bearing / (PI / 4.0))), 0, POINT_NAMES.size())]
+	return TranslationServer.translate(POINT_NAMES[wrapi(int(round(bearing / (PI / 4.0))), 0, POINT_NAMES.size())])
 
 
 ## Replaces everything [param source] had on the strip. An empty array is how a source says "nothing now".
@@ -213,7 +213,7 @@ func _draw_points(font: Font) -> void:
 		draw_line(Vector2(x, _TICK_TOP), Vector2(x, bottom), colour, 1.0)
 
 		var font_size := _CARDINAL_FONT_SIZE if is_cardinal else _INTERCARDINAL_FONT_SIZE
-		_draw_centred(font, POINT_NAMES[i], x, font_size, colour)
+		_draw_centred(font, tr(POINT_NAMES[i]), x, font_size, colour)
 
 
 func _draw_mark(font: Font, mark: Dictionary) -> void:

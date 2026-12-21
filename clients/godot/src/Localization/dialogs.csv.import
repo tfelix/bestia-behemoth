@@ -6,10 +6,10 @@ uid="uid://e71hqprks08y"
 
 [deps]
 
-files=["res://Localization/dialogs.en.translation"]
+files=["res://Localization/dialogs.en.translation", "res://Localization/dialogs.de.translation"]
 
 source_file="res://Localization/dialogs.csv"
-dest_files=["res://Localization/dialogs.en.translation"]
+dest_files=["res://Localization/dialogs.en.translation", "res://Localization/dialogs.de.translation"]
 
 [params]
 

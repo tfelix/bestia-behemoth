@@ -44,5 +44,5 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 4
 theme_override_font_sizes/font_size = 13
-text = "Source"
+text = "CREDITS_SOURCE"
 underline = 1

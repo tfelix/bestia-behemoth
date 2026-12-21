@@ -8,25 +8,14 @@ class_name StatusPoints
 ## All of it is resolved by the server (CombatStats): the client holds no formulas, so what is shown is what a
 ## swing actually spends.
 const _COMBAT_ROWS: Array[Dictionary] = [
-	{"id": "atk", "label": "ATK", "tip": "Physical attack: what your attributes give + what your weapon adds."},
-	{"id": "matk", "label": "MATK", "tip": "Magic attack: what your attributes give + what your weapon adds."},
-	{
-		"id": "def", "label": "DEF",
-		"tip": "Defense: the share of every physical hit your armor blocks, then flat damage taken off what is left. "
-			+ "Critical hits ignore both.",
-	},
-	{
-		"id": "mdef", "label": "MDEF",
-		"tip": "Magic defense: the share of every spell your armor blocks, then flat damage taken off what is left.",
-	},
-	{"id": "hit", "label": "HIT", "tip": "Accuracy. The higher it is above the target's FLEE, the more of your attacks land."},
-	{"id": "flee", "label": "FLEE", "tip": "Evasion. The higher it is above the attacker's HIT, the more attacks miss you."},
-	{
-		"id": "crit", "label": "CRIT",
-		"tip": "Chance for an attack to be a critical hit: it deals more damage and ignores defense. "
-			+ "The target's own CRIT lowers it.",
-	},
-	{"id": "aspd", "label": "ASPD", "tip": "Attack speed. Higher swings faster."},
+	{"id": "atk", "label": "ATK", "tip": "STATUS_POINTS_TIP_ATK"},
+	{"id": "matk", "label": "MATK", "tip": "STATUS_POINTS_TIP_MATK"},
+	{"id": "def", "label": "DEF", "tip": "STATUS_POINTS_TIP_DEF"},
+	{"id": "mdef", "label": "MDEF", "tip": "STATUS_POINTS_TIP_MDEF"},
+	{"id": "hit", "label": "HIT", "tip": "STATUS_POINTS_TIP_HIT"},
+	{"id": "flee", "label": "FLEE", "tip": "STATUS_POINTS_TIP_FLEE"},
+	{"id": "crit", "label": "CRIT", "tip": "STATUS_POINTS_TIP_CRIT"},
+	{"id": "aspd", "label": "ASPD", "tip": "STATUS_POINTS_TIP_ASPD"},
 ]
 
 ## Shown until the server has said anything, so an empty window reads as "not yet" and not as zero.
@@ -154,7 +143,7 @@ func _build_combat_rows() -> void:
 
 		# A Label ignores the mouse by default, which would swallow its tooltip.
 		for label in [name_label, value_label]:
-			label.tooltip_text = row["tip"]
+			label.tooltip_text = tr(row["tip"])
 			label.mouse_filter = Control.MOUSE_FILTER_STOP
 			_stats_grid.add_child(label)
 
@@ -240,8 +229,8 @@ func _update_row_buttons() -> void:
 
 	_status_points_value.text = "%s" % remaining
 	# Kept short: the footer is as wide as the window, and Confirm and Cancel join it at the same moment.
-	_pending_cost_label.text = "-%s for +%s" % [pending_cost, pending_total] if pending_total > 0 else ""
-	_pending_cost_label.tooltip_text = "%s status points spent on %s attribute points" % [pending_cost, pending_total]
+	_pending_cost_label.text = tr("STATUS_POINTS_PENDING_COST") % [pending_cost, pending_total] if pending_total > 0 else ""
+	_pending_cost_label.tooltip_text = tr("STATUS_POINTS_PENDING_COST_TIP") % [pending_cost, pending_total]
 
 	_confirm_button.visible = pending_total > 0
 	_cancel_button.visible = pending_total > 0

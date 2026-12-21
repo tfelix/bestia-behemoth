@@ -442,8 +442,8 @@ Descriptive skill names are translated (Heal -> Heilung); proper nouns stay.
 Add a row here when a new term needs a fixed German word, so the next skill uses the same one.
 
 The player is addressed as `du`. A text that names another skill uses that skill's German name from its
-`SKILL_<id>_NAME` row, never a fresh translation. `items.csv` has no German column yet, so item names in German
-skill texts are translated freely; reuse the German an earlier skill text already gave the same item.
+`SKILL_<id>_NAME` row, never a fresh translation; an item or creature it names uses the `de` name from `items.csv` or
+`bestias.csv`. Every client csv has a `de` column now, and a new row needs its German too.
 
 ## Work EXP: which skills pay EXP, and why
 

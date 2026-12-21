@@ -32,7 +32,7 @@ theme_override_colors/font_color = Color(0.93, 0.88, 0.76, 1)
 theme_override_colors/font_outline_color = Color(0.1, 0.07, 0.04, 1)
 theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 18
-text = "Entering"
+text = "TOWN_BANNER_ENTERING"
 horizontal_alignment = 1
 
 [node name="Title" type="Label" parent="Lines"]

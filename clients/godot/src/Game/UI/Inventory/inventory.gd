@@ -116,6 +116,9 @@ var _reach_poll := 0.0
 func _ready() -> void:
 	# How the world's right-click menu, built long after this window, finds it.
 	add_to_group("inventory")
+	_tabs.set_tab_title(0, "INVENTORY_TAB_USABLE")
+	_tabs.set_tab_title(1, "INVENTORY_TAB_EQUIP")
+	_tabs.set_tab_title(2, "INVENTORY_TAB_ETC")
 	ConnectionManager.on(EntitySMSG).connect(_on_entity_received)
 	ConnectionManager.on(StorageOpenedSMSG).connect(_on_storage_opened)
 	ConnectionManager.on(OperationError).connect(_on_operation_error)
