@@ -110,7 +110,7 @@ grow_vertical = 0
 theme_override_constants/margin_left = 24
 theme_override_constants/margin_bottom = 24
 
-[node name="Column" type="VBoxContainer" parent="CommunityLinks"]
+[node name="Column" type="HBoxContainer" parent="CommunityLinks"]
 layout_mode = 2
 theme_override_constants/separation = 8
 
@@ -143,6 +143,7 @@ expand_icon = true
 [node name="VersionLabel" type="Label" parent="CommunityLinks/Column" unique_id=206621182]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_vertical = 4
 theme_type_variation = &"SmallMutedLabel"
 text = "VERSION"
 
