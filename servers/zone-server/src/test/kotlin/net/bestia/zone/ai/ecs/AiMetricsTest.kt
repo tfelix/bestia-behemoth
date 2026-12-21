@@ -1,6 +1,7 @@
 package net.bestia.zone.ai.ecs
 
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry
+import net.bestia.zone.geometry.Vec3L
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 
@@ -17,6 +18,14 @@ class AiMetricsTest {
 
     assertEquals(2.0, meters.get("zone.ai.actions.failed").tag("action", "attack").counter().count())
     assertEquals(1.0, meters.get("zone.ai.actions.failed").tag("action", "flee").counter().count())
+  }
+
+  @Test
+  fun `the target of a failed action does not mint a series of its own`() {
+    metrics.actionFailed("walkToVegetation(${Vec3L(1, 2, 3)})")
+    metrics.actionFailed("walkToVegetation(${Vec3L(4, 5, 6)})")
+
+    assertEquals(2.0, meters.get("zone.ai.actions.failed").tag("action", "walkToVegetation").counter().count())
   }
 
   @Test

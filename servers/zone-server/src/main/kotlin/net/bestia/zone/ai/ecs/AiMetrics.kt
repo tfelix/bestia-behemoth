@@ -121,8 +121,9 @@ class AiMetrics(private val registry: MeterRegistry = SimpleMeterRegistry()) {
     if (preempted) preemptions.increment()
   }
 
+  /** [action] may name its target in brackets, as in `walkToVegetation(Vec3L(...))`; the tag is what stands before. */
   fun actionFailed(action: String) {
-    failedByAction.computeIfAbsent(action) { name ->
+    failedByAction.computeIfAbsent(action.substringBefore('(')) { name ->
       Counter.builder("zone.ai.actions.failed")
         .tag("action", name)
         .description("Steps that failed, by action; actions are the planner's own, not anything a client names")
