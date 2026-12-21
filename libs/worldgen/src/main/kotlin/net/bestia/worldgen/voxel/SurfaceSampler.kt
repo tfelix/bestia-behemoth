@@ -408,15 +408,21 @@ class SurfaceSampler(
    * Sea level is the default everywhere else, which costs nothing: a column whose surface is above it
    * simply never fills.
    */
-  fun waterLevelAt(worldX: Double, worldY: Double): Double {
-    val lake = lakeId.sampleNearest(worldX, worldY)
-    if (lake == 0) return seaLevel
-
-    val level = waterLevel.sampleBilinear(worldX, worldY)
-    return if (level.isNaN()) seaLevel else level
-  }
+  fun waterLevelAt(worldX: Double, worldY: Double): Double = standingWaterAt(lakeId, waterLevel, seaLevel, worldX, worldY)
 
   companion object {
+
+    /**
+     * [waterLevelAt] from the two layers it reads, for a caller that has no use for the rest of a sampler: the map,
+     * which draws its water by the rule the chunks fill it with.
+     */
+    fun standingWaterAt(lakeId: IntLayer, waterLevel: FloatLayer, seaLevel: Double, worldX: Double, worldY: Double): Double {
+      val lake = lakeId.sampleNearest(worldX, worldY)
+      if (lake == 0) return seaLevel
+
+      val level = waterLevel.sampleBilinear(worldX, worldY)
+      return if (level.isNaN()) seaLevel else level
+    }
 
     /**
      * The surface of a generated world, from the layers that decide it.

@@ -1,27 +1,34 @@
 package net.bestia.worldgen.hydro
 
-import net.bestia.worldgen.core.FloatLayer
+import net.bestia.worldgen.core.IntLayer
 import net.bestia.worldgen.core.LayerId
 import net.bestia.worldgen.pipeline.StandardWorld
 import net.bestia.worldgen.pipeline.TestWorlds
+import net.bestia.worldgen.vector.Aabb
+import net.bestia.worldgen.vector.FeatureEvaluator
+import net.bestia.worldgen.vector.FeatureId
 import net.bestia.worldgen.vector.FeatureKind
 import net.bestia.worldgen.vector.PolylineFeature
 import net.bestia.worldgen.vector.Profiles
-import kotlin.math.abs
+import net.bestia.worldgen.vector.Vec2d
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
 /**
  * Where a river stops when it reaches the sea.
  *
- * A reach carries the cell it flows into, and at the coast that cell is open water, so a channel left as
- * routing produced it runs a whole cell past the shore. Under the sea it is invisible; on the map it is not,
- * because the map inks the channel over water it has already painted. On this world it measured a median of
- * 600 m and up to 1.3 km of river drawn across the sea before `HydrologyStage` began cutting the mouth back.
+ * Measured against the ground the chunks build - base heightfield and every height feature - with the river's own
+ * channel left out, because that is the ground the player sees the river run into the sea across. Two ways of
+ * getting it wrong, both seen on this world:
  *
- * Against a real world rather than a synthetic reach, because the defect is a disagreement between two ways
- * of asking where the shore is - a per-cell mask and a bicubic contour - and a fixture would have to pick one
- * of them and so could not show the gap at all.
+ * - A reach carries the ocean cell it drains into, so a channel left as routing produced it runs on over the sea,
+ *   a median 600 m and up to 1.3 km of it, before `HydrologyStage` began cutting the mouth back.
+ * - Cut at the *kilometre* surface's shoreline instead, 21 of 34 mouths stopped more than 50 m short of the water,
+ *   median 100 m and up to 410 m: the chunks lift that surface plus metres of detail, which on a coastal shelf
+ *   moves the shore by hundreds of metres. Four more stopped behind a delta `AlluviumStage` piled in front of them.
+ *
+ * Against a real world rather than a synthetic reach, because both are disagreements between two surfaces, and a
+ * fixture would have to pick one of them and so could not show the gap at all.
  */
 class RiverMouthTest {
 
@@ -33,7 +40,7 @@ class RiverMouthTest {
 
   private val seaLevel by lazy { world.world.config.seaLevel }
 
-  private val surface by lazy { world.world.layers[LayerId.ELEVATION] as FloatLayer }
+  private val lakeId by lazy { world.world.layers[LayerId.LAKE_ID] as IntLayer }
 
   private val rivers by lazy {
     world.world.features.all()
@@ -41,35 +48,66 @@ class RiverMouthTest {
       .filterIsInstance<PolylineFeature>()
   }
 
-  private fun depthAt(x: Double, y: Double): Double {
-    return seaLevel - surface.sampleBicubic(x, y)
+  /**
+   * Rivers that end in the sea: not on another river, which is a confluence, and not in a lake.
+   *
+   * A river feature carries no "ends in the sea" flag, so this reads it off the geometry the way a player would.
+   */
+  private val seaMouths by lazy {
+    rivers.filter { river ->
+      val mouth = river.centerline.points.last()
+      lakeId.sampleNearest(mouth.x, mouth.y) == 0 &&
+          rivers.none { other -> other !== river && other.centerline.project(mouth).distance < JOIN_DISTANCE }
+    }
   }
 
-  private fun mouthDepthOf(river: PolylineFeature): Double {
-    val mouth = river.centerline.points.last()
-    return depthAt(mouth.x, mouth.y)
+  /** The finished ground at a point, without the channel of [river] itself. */
+  private fun groundWithout(river: FeatureId, at: Vec2d): Double {
+    val nearby = world.world.features.query(Aabb(at.x, at.y, at.x, at.y)).filter { it.id != river }
+    return FeatureEvaluator(nearby).heightAt(at.x, at.y, world.base.heightAt(at.x, at.y))
+  }
+
+  /** Metres from the mouth of [river], straight on, to the first ground under the sea; null if none within reach. */
+  private fun gapToTheSea(river: PolylineFeature): Double? {
+    val points = river.centerline.points
+    val mouth = points.last()
+    val heading = (mouth - points[points.size - 2]).normalized()
+
+    var s = 0.0
+    while (s <= MAX_GAP_SEARCHED) {
+      if (groundWithout(river.id, mouth + heading * s) < seaLevel) return s
+      s += GAP_STEP
+    }
+    return null
   }
 
   @Test
   fun `the world this is pinned to actually has rivers reaching the sea`() {
-    // Every assertion below iterates the rivers, so an empty list passes them all vacuously - and a river
-    // that stops inland cannot overshoot a coast it never touches.
-    assertTrue(rivers.isNotEmpty(), "seed 11753242 at 128 cells used to have 40 rivers and now has none")
-
-    val atTheCoast = rivers.count { abs(mouthDepthOf(it)) <= TOLERANCE }
+    // Every assertion below iterates the mouths, so an empty list passes them all vacuously.
     assertTrue(
-      atTheCoast >= 10,
-      "only $atTheCoast of ${rivers.size} rivers end on the shoreline, so this world no longer exercises the cut"
+      seaMouths.size >= 10,
+      "only ${seaMouths.size} of ${rivers.size} rivers end in the sea, so this world no longer exercises the mouth"
     )
   }
 
   @Test
-  fun `a river stops at the shoreline rather than running on over the sea`() {
-    for (river in rivers) {
+  fun `a river runs on into the sea rather than stopping on the shore`() {
+    for (river in seaMouths) {
+      val gap = gapToTheSea(river)
       assertTrue(
-        mouthDepthOf(river) <= TOLERANCE,
-        "${river.id} ends under %.0f m of sea".format(mouthDepthOf(river))
+        gap != null && gap <= MAX_GAP,
+        "${river.id} ends ${gap?.let { "%.0f m".format(it) } ?: "more than $MAX_GAP_SEARCHED m"} short of the sea " +
+            "at ${river.centerline.points.last()}"
       )
+    }
+  }
+
+  @Test
+  fun `a river stops at the shoreline rather than running on over the sea`() {
+    for (river in seaMouths) {
+      val mouth = river.centerline.points.last()
+      val depth = seaLevel - groundWithout(river.id, mouth)
+      assertTrue(depth <= TOLERANCE, "${river.id} ends under %.1f m of sea at $mouth".format(depth))
     }
   }
 
@@ -91,11 +129,24 @@ class RiverMouthTest {
 
   companion object {
 
+    /** Metres within which a mouth lies on another river, so it is a confluence and not a mouth. */
+    private const val JOIN_DISTANCE = 30.0
+
     /**
-     * Metres a mouth may sit either side of the shoreline.
+     * Metres of dry ground a mouth may leave before the sea.
      *
-     * The cut interpolates linearly between two stations of a bicubic field, so it lands a few centimetres
-     * high; the defect it guards against is three orders of magnitude bigger.
+     * Not zero: the walk is straight on from the last station, and the cut was made along the channel's own
+     * line, which a resample shortens by a chord. Every mouth on this world measures 5 m or less.
+     */
+    private const val MAX_GAP = 25.0
+    private const val GAP_STEP = 5.0
+    private const val MAX_GAP_SEARCHED = 2_000.0
+
+    /**
+     * Metres a mouth may sit under the sea.
+     *
+     * Earthworks laid after hydrology - a road, a bridge abutment - can lower the ground at a mouth a little.
+     * The defect this guards against is a channel running on for hundreds of metres over open water.
      */
     private const val TOLERANCE = 0.5
 

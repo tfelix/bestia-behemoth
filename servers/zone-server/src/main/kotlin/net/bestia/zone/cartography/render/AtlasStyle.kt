@@ -20,11 +20,11 @@ import kotlin.math.pow
  * ### Pass order, and why it is this order
  *
  * ```
- * 1  ground      biome-stained land, depth-graded water            per pixel
+ * 1  ground      biome-stained land, depth-graded water            per pixel, the chunks' own water
  * 2  parchment   paper mottling and fibre, over land and sea alike per pixel, paper space
  * 3  coast       shore stroke and the ruled lines outside it       per pixel
  * 4  glyphs      ranges, woods, wetlands, dunes                    vector, world-seeded
- * 5  water       rivers and lake edges                             vector
+ * 5  water       rivers                                            vector
  * 6  routes      roads, bridges, sea lanes                         vector
  * 7  places      settlements and sites, then names                 vector
  * 8  regions      the names of the country itself                   vector
@@ -79,11 +79,9 @@ class AtlasStyle(
   }
 
   /** The per-pixel passes - ground, paper, coast - which [PlanStyle] lays its town over too. */
-  internal fun paper(view: Viewport, inputs: TileInputs): BufferedImage {
+  internal fun paper(view: Viewport, inputs: TileInputs, terrain: TerrainRaster = terrain(view, inputs)): BufferedImage {
     val image = BufferedImage(view.widthPx, view.heightPx, BufferedImage.TYPE_INT_RGB)
     val pixels = (image.raster.dataBuffer as DataBufferInt).data
-
-    val terrain = TerrainRaster.sample(view, inputs, palette)
 
     ground(pixels, view, terrain)
     Parchment.apply(pixels, view, inputs.seed, paperStrength)
@@ -92,8 +90,11 @@ class AtlasStyle(
     return image
   }
 
+  /** The ground and water under a tile, for a style that reads them for passes of its own as well. */
+  internal fun terrain(view: Viewport, inputs: TileInputs) = TerrainRaster.sample(view, inputs, palette)
+
   internal fun water(g: Graphics2D, view: Viewport, inputs: TileInputs) {
-    WaterInk.draw(g, view, inputs, palette.water, palette.waterInk)
+    WaterInk.draw(g, view, inputs, palette.waterInk)
   }
 
   internal fun routes(g: Graphics2D, view: Viewport, inputs: TileInputs) {
@@ -193,7 +194,7 @@ class AtlasStyle(
      * Part of the tile cache key. Without it a change in here serves whatever was baked under the previous
      * look, and a half-restyled map is indistinguishable from a rendering bug.
      */
-    const val VERSION = 6
+    const val VERSION = 7
 
     /**
      * Lattice pitch and symbol size in pixels, per family.

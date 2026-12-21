@@ -51,13 +51,14 @@ class PlanStyle(
   override val version: Int = VERSION
 
   override fun render(view: Viewport, inputs: TileInputs): BufferedImage {
-    val image = country.paper(view, inputs)
+    val terrain = country.terrain(view, inputs)
+    val image = country.paper(view, inputs, terrain)
 
     val g = country.pen(image)
     try {
       val features = inputs.featuresIn(view.bounds.expanded(view.metresPerPixel * MARGIN_PIXELS))
 
-      PlanContours.draw(g, view, inputs)
+      PlanContours.draw(g, view, inputs, terrain)
       country.glyphs(g, view, inputs, keepOffSettlements = true, closeUp = true)
       // Worked ground is what a settlement sits in, so anything drawn over it - a road through the fields, a
       // district that reaches into them - stays legible.
@@ -305,7 +306,7 @@ class PlanStyle(
   companion object {
 
     /** Bumped whenever any pass changes what it draws. Part of the tile cache key; see [AtlasStyle.VERSION]. */
-    const val VERSION = 14
+    const val VERSION = 15
 
     /**
      * Coarsest zoom the plan style is used at. Above this the atlas draws instead.

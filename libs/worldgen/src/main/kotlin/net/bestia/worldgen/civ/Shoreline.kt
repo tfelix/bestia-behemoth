@@ -6,8 +6,9 @@ import net.bestia.worldgen.vector.FeatureKind
 import net.bestia.worldgen.vector.VectorFeature
 
 /**
- * Where water is, to the metre: the sea as the map draws its coast - the bicubic elevation below sea level, the
- * test `TerrainRaster` makes - the lake raster, and the lakes and oxbows `PondStage` draws only as features.
+ * Where water is, to the metre: the sea by the bicubic kilometre elevation below sea level, the lake raster, and the
+ * lakes and oxbows `PondStage` draws only as features. Not the ground the chunks fill against, which the map now
+ * draws its water by: a stage has no `GeneratedWorld.base` to build it from.
  *
  * The lake raster alone, at a kilometre a cell and NaN over the open ocean, could not see a peninsula or the sea
  * at all, which is how fields came to be sown on the water beside a coastal town.

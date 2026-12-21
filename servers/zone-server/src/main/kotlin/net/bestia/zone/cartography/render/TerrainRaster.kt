@@ -3,14 +3,17 @@ package net.bestia.zone.cartography.render
 import net.bestia.worldgen.bio.Biome
 import net.bestia.worldgen.core.FloatLayer
 import net.bestia.worldgen.render.Viewport
+import net.bestia.worldgen.vector.Aabb
 import kotlin.math.ceil
 import kotlin.math.floor
+import kotlin.math.max
+import kotlin.math.min
 
 /**
  * The world sampled once onto a pixel grid, for every pass to read instead of re-sampling.
  *
  * Three passes want the ground height (relief, coastline, land tone) and all three want to
- * know whether a pixel is under water. Sampling per pass would mean three bicubic evaluations per pixel
+ * know whether a pixel is under water. Sampling per pass would mean three evaluations per pixel
  * and, worse, four chances for them to disagree about where the shore is.
  *
  * ### The halo
@@ -25,9 +28,15 @@ import kotlin.math.floor
  *
  * ### Where the shoreline comes from
  *
- * Not from the biome raster. `Biome.OCEAN` is a per-kilometre-cell classification, so a contour traced
+ * From the same two numbers the chunk tier fills water with: the ground a chunk builds, and the water surface
+ * over it. Anything else draws a coast the player does not find. It used to be the bicubic kilometre elevation
+ * against sea level, and the chunks lift that *plus* `WorldHeightField`'s detail and every height feature: on a
+ * coastal shelf rising a metre per hundred, a couple of metres of detail is two or three hundred metres of
+ * shoreline, so the map put sea on meadows and meadows on the sea. A raster lake was not drawn at all.
+ *
+ * Not from the biome raster either. `Biome.OCEAN` is a per-kilometre-cell classification, so a contour traced
  * along it is a staircase with a 1 km tread - two pixels at world zoom and sixty at 16 m per pixel. The
- * shore here is the zero crossing of [shore], a continuous field, so it resolves at whatever zoom asks.
+ * shore here is the zero crossing of [shore], so it resolves at whatever zoom asks.
  *
  * The biome raster is still what colours the land, but as a *bilinear blend of its neighbours' tones*
  * rather than a nearest lookup, so an ecotone reads as a gradient instead of a cell wall. Water cells are
@@ -38,28 +47,20 @@ class TerrainRaster private constructor(
   val width: Int,
   val height: Int,
 
-  /** Land surface in metres, bicubic. Defined everywhere, including under water. */
+  /** The ground a chunk builds, in metres: base heightfield plus every height feature. NaN outside the world. */
   val ground: DoubleArray,
 
   /**
-   * Depth of the sea above the ground, negative on dry land, in metres. Simply `seaLevel - ground`.
+   * Depth of the water above the ground, negative on dry land, in metres.
    *
-   * Smooth everywhere, which is the entire requirement: [Coastline] seeds its distance transform on this
-   * field's sign changes, so a discontinuity anywhere in it becomes a spurious length of shoreline.
+   * The water is the chunk tier's own, by [MapWater]: the sea, a lake the priority-flood found or a pond,
+   * whichever stands highest. A pixel is wet exactly where a column there fills. Rivers are left to
+   * [WaterInk], which strokes each at its own width: most channels are a few metres across, so sampled here
+   * at pixel centres they would come out as a dotted line at every zoom but the closest.
    *
-   * ### Why lakes are not in here
-   *
-   * They were, and it was wrong in a way worth recording. Taking each pixel's water level from
-   * `water_level` - nearest cell, dilated a cell outwards so the dry ring around a lake had a level to
-   * measure against - gives a surface that is *piecewise constant on the kilometre grid*. Subtract a smooth
-   * bicubic ground from it and every cell-to-cell change in level becomes a step, so the field acquires a
-   * rectangular staircase wherever a lake or a river cell sat: an 8-pixel quilt over the land at world
-   * zoom, and a stray rectangle around every lake where the dilation stopped.
-   *
-   * The sea needs none of it. `seaLevel` is one number for the whole world, so this difference is as smooth
-   * as the heightfield, and standing water above sea level belongs to the vector pass, where a lake is an
-   * `AreaFeature` with an exact ring and its own surface elevation on `LakeChannels`. That is both more
-   * accurate and less code - the raster was approximating geometry that was already there.
+   * [Coastline] seeds its distance transform on this field's sign changes. A raster lake's level is constant
+   * per kilometre cell, as the chunks read it, so where its water stands above the ground of the next cell the
+   * shore runs straight along the cell edge - on the map because it does in the world.
    */
   val shore: DoubleArray,
 
@@ -82,6 +83,15 @@ class TerrainRaster private constructor(
      */
     private const val NO_DATA_SHORE = -1.0
 
+    /**
+     * Pixels on a side of the square the features are gathered for at once.
+     *
+     * A feature evaluator walks every feature it was given for every pixel, so one for the whole tile would walk
+     * a town's hundreds of buildings over the open sea beside it. At the closest zoom a block is a chunk, which is
+     * also what the chunk tier gathers for.
+     */
+    private const val BLOCK_PIXELS = 32
+
     fun sample(view: Viewport, inputs: TileInputs, palette: AtlasPalette): TerrainRaster {
       val w = view.widthPx + 2 * HALO
       val h = view.heightPx + 2 * HALO
@@ -92,32 +102,50 @@ class TerrainRaster private constructor(
       val landTone = IntArray(n)
 
       val elevation = inputs.elevation
-      val seaLevel = inputs.seaLevel
 
-      for (py in 0 until h) {
-        val worldY = view.worldY(py - HALO)
-        for (px in 0 until w) {
-          val worldX = view.worldX(px - HALO)
-          val i = py * w + px
+      for (blockY in 0 until h step BLOCK_PIXELS) {
+        val endY = min(blockY + BLOCK_PIXELS, h)
+        for (blockX in 0 until w step BLOCK_PIXELS) {
+          val endX = min(blockX + BLOCK_PIXELS, w)
+          val water = MapWater(inputs, blockBounds(view, blockX - HALO, blockY - HALO, endX - 1 - HALO, endY - 1 - HALO))
 
-          val g = if (inRange(elevation, worldX, worldY)) {
-            elevation.sampleBicubic(worldX, worldY)
-          } else {
-            Double.NaN
+          for (py in blockY until endY) {
+            val worldY = view.worldY(py - HALO)
+            for (px in blockX until endX) {
+              val worldX = view.worldX(px - HALO)
+              val i = py * w + px
+
+              if (inRange(elevation, worldX, worldY)) {
+                val g = water.groundAt(worldX, worldY)
+                ground[i] = g
+                shore[i] = water.levelAt(worldX, worldY) - g
+              } else {
+                ground[i] = Double.NaN
+                shore[i] = NO_DATA_SHORE
+              }
+
+              landTone[i] = palette.landTone(
+                blendedBiomeTone(inputs, palette, worldX, worldY),
+                sampleOrZero(inputs.canopyCover, worldX, worldY),
+                sampleOrZero(inputs.iceThickness, worldX, worldY)
+              )
+            }
           }
-          ground[i] = g
-
-          shore[i] = if (g.isNaN()) NO_DATA_SHORE else seaLevel - g
-
-          landTone[i] = palette.landTone(
-            blendedBiomeTone(inputs, palette, worldX, worldY),
-            sampleOrZero(inputs.canopyCover, worldX, worldY),
-            sampleOrZero(inputs.iceThickness, worldX, worldY)
-          )
         }
       }
 
       return TerrainRaster(w, h, ground, shore, landTone)
+    }
+
+    /** World bounds of the pixel centres from ([x0], [y0]) to ([x1], [y1]), and half a pixel round them. */
+    private fun blockBounds(view: Viewport, x0: Int, y0: Int, x1: Int, y1: Int): Aabb {
+      val margin = view.metresPerPixel
+      return Aabb(
+        min(view.worldX(x0), view.worldX(x1)) - margin,
+        min(view.worldY(y0), view.worldY(y1)) - margin,
+        max(view.worldX(x0), view.worldX(x1)) + margin,
+        max(view.worldY(y0), view.worldY(y1)) + margin
+      )
     }
 
     /**

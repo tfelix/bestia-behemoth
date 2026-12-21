@@ -236,8 +236,9 @@ object GlyphScatter {
 
     for (step in 0 until FOOTPRINT_PROBES) {
       val angle = step * 2.0 * Math.PI / FOOTPRINT_PROBES
-      val ground = elevation.sampleBicubic(worldX + cos(angle) * reach, worldY + sin(angle) * reach)
-      if (ground.isNaN() || ground < inputs.seaLevel) return false
+      val x = worldX + cos(angle) * reach
+      val y = worldY + sin(angle) * reach
+      if (elevation.sampleBicubic(x, y).isNaN() || MapWater.isWetAt(inputs, x, y)) return false
     }
 
     return true
@@ -522,7 +523,8 @@ object GlyphScatter {
     }
 
     val ground = inputs.elevation.sampleBicubic(worldX, worldY)
-    if (ground.isNaN() || ground < inputs.seaLevel) return null
+    // Dry by the water the map draws, which is the water the chunks fill: see [MapWater].
+    if (ground.isNaN() || MapWater.isWetAt(inputs, worldX, worldY)) return null
 
     // Over a quarter of a cell rather than a whole one: the gradient a range's shape follows is the local
     // one, and a full-cell difference smooths a scarp into the plain beside it.
