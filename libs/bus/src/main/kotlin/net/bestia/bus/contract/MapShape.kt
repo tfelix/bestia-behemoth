@@ -14,10 +14,14 @@ sealed interface MapShape {
     }
   }
 
-  /** A closed outline; the last point joins the first. */
-  data class Polygon(val points: List<MapPoint>) : MapShape {
+  /**
+   * A closed outline; the last point joins the first. Simplification keeps the [pinned] points (indices into
+   * [points]), so outlines that pin the ends of a stretch they share keep sharing it exactly.
+   */
+  data class Polygon(val points: List<MapPoint>, val pinned: List<Int> = emptyList()) : MapShape {
     init {
       require(points.size >= 3) { "A polygon needs three points, got ${points.size}" }
+      require(pinned.all { it in points.indices }) { "Pinned points outside the polygon: $pinned" }
     }
 
     override fun bounds(): MapBounds {
@@ -28,7 +32,8 @@ sealed interface MapShape {
 
     /** Without the points closer than [tolerance] metres to the line their neighbours draw. */
     fun simplified(tolerance: Double): Polygon {
-      return Polygon(PolygonSimplifier.simplify(points, tolerance))
+      val result = PolygonSimplifier.simplify(points, pinned, tolerance)
+      return Polygon(result.points, result.pinned)
     }
   }
 }

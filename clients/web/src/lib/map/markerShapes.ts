@@ -7,7 +7,7 @@ export type MarkerStyle = { color: string; fill: number; weight: number };
  * a province border.
  */
 export const MARKER_STYLES: Record<string, MarkerStyle> = {
-  PROVINCE: { color: "#594738", fill: 0, weight: 1 },
+  PROVINCE: { color: "#594738", fill: 0, weight: 2 },
   SETTLEMENT: { color: "#735233", fill: 0, weight: 1.5 },
   STRONGHOLD_GROUNDS: { color: "#d9a633", fill: 0.08, weight: 2 },
   PROTECTED_ZONE: { color: "#4d94e0", fill: 0.08, weight: 2 },

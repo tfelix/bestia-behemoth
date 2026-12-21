@@ -2,7 +2,6 @@ package net.bestia.zone.boot
 
 import net.bestia.bus.contract.MapMarker
 import net.bestia.bus.contract.MapMarkerStyle
-import net.bestia.bus.contract.MapShape
 import net.bestia.zone.cartography.marker.MapMarkers
 import net.bestia.zone.cartography.marker.ProvinceOutlines
 import net.bestia.zone.place.ecs.PlaceRegionService
@@ -35,8 +34,8 @@ class ProvinceBorderBootRunner(
     }
 
     val borders = outlines.flatMap { (index, rings) ->
-      rings.mapIndexed { ring, points ->
-        val outline = MapShape.Polygon(points).simplified(cell * STAIRCASE_SMOOTHING)
+      rings.mapIndexed { ring, traced ->
+        val outline = traced.simplified(cell * STAIRCASE_SMOOTHING)
         MapMarker("$LAYER:$index-$ring", MapMarkerStyle.PROVINCE, outline, provinces.provinces.provinces[index].name, fogged = true)
       }
     }
