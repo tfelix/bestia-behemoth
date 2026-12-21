@@ -2,6 +2,10 @@
 
 [ext_resource type="FontFile" uid="uid://dtneb0bpbecp0" path="res://Theme/OpenSans-SemiBold.woff2" id="1_font"]
 [ext_resource type="FontFile" uid="uid://cinn3mxcv22um" path="res://Theme/LilitaOne-Regular.ttf" id="2_display"]
+[ext_resource type="Texture2D" path="res://Theme/Controls/switch_on.svg" id="3_switch_on"]
+[ext_resource type="Texture2D" path="res://Theme/Controls/switch_off.svg" id="4_switch_off"]
+[ext_resource type="Texture2D" path="res://Theme/Controls/switch_on_disabled.svg" id="5_switch_on_disabled"]
+[ext_resource type="Texture2D" path="res://Theme/Controls/switch_off_disabled.svg" id="6_switch_off_disabled"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBox_primary_focus"]
 
@@ -987,6 +991,10 @@ CheckBox/styles/normal = SubResource("StyleBox_check_empty")
 CheckBox/styles/pressed = SubResource("StyleBox_check_empty")
 CheckButton/colors/font_hover_pressed_color = Color(0.925, 0.922, 0.902, 1)
 CheckButton/colors/font_pressed_color = Color(0.925, 0.922, 0.902, 1)
+CheckButton/icons/checked = ExtResource("3_switch_on")
+CheckButton/icons/checked_disabled = ExtResource("5_switch_on_disabled")
+CheckButton/icons/unchecked = ExtResource("4_switch_off")
+CheckButton/icons/unchecked_disabled = ExtResource("6_switch_off_disabled")
 CheckButton/styles/disabled = SubResource("StyleBox_check_empty")
 CheckButton/styles/focus = SubResource("StyleBox_focus_ring")
 CheckButton/styles/hover = SubResource("StyleBox_check_empty")
