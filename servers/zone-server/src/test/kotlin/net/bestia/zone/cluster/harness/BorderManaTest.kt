@@ -13,6 +13,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /** One node keeps the mana field, the other holds a copy and hands in what its play added. */
+@PlaysOnSplitWorld
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class BorderManaTest {
 
@@ -22,7 +23,7 @@ class BorderManaTest {
 
   @BeforeAll
   fun start() {
-    world = SplitWorld()
+    world = SharedNodes.splitWorld()
     val player = PlayerAtTheBorder(world)
     await().atMost(WAIT).until { world.east.bean<PlayersOfOtherNodes>().nodeOf(player.accountId) == SplitWorld.WEST_NODE_ID }
 
@@ -36,7 +37,7 @@ class BorderManaTest {
 
   @AfterAll
   fun stop() {
-    world.close()
+    world.giveBack()
   }
 
   @Test

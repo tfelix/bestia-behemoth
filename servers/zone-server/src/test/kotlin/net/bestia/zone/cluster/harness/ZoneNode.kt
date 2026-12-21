@@ -13,6 +13,11 @@ class ZoneNode(val nodeId: Int, context: ConfigurableApplicationContext) : AutoC
       return checkNotNull(running) { "Zone node $nodeId is closed" }
     }
 
+  val isRunning: Boolean
+    get() {
+      return running != null
+    }
+
   val link: NodeLink
     get() {
       return bean()

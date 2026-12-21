@@ -14,6 +14,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /** The node that raised an event creature still knows it after the creature stepped onto another node's ground. */
+@PlaysOnSplitWorld
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class BorderEventCreatureTest {
 
@@ -22,14 +23,14 @@ class BorderEventCreatureTest {
 
   @BeforeAll
   fun start() {
-    world = SplitWorld()
+    world = SharedNodes.splitWorld()
     player = PlayerAtTheBorder(world)
     await().atMost(WAIT).until { world.east.bean<PlayersOfOtherNodes>().nodeOf(player.accountId) == SplitWorld.WEST_NODE_ID }
   }
 
   @AfterAll
   fun stop() {
-    world.close()
+    world.giveBack()
   }
 
   @Test

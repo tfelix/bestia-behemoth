@@ -23,6 +23,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 
 /** The node that simulates restarts while a client plays on it through the other node. */
+@PlaysOnTwoNodes
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @TestMethodOrder(MethodOrderer.OrderAnnotation::class)
 class ResumedAfterSimRestartTest {
@@ -48,7 +49,7 @@ class ResumedAfterSimRestartTest {
 
   @BeforeAll
   fun start() {
-    nodes = TwoNodes()
+    nodes = SharedNodes.twoNodes()
 
     val player = nodes.sim.bean<ScenarioDataSetup.TestFixture>().account1
     accountId = player.account.id
@@ -62,7 +63,8 @@ class ResumedAfterSimRestartTest {
 
   @AfterAll
   fun stop() {
-    nodes.close()
+    socket.disconnected(accountId)
+    await().atMost(WAIT).until { !nodes.sim.bean<ConnectionInfoService>().hasActiveSession(accountId) }
   }
 
   private fun selectMaster(): Envelope {

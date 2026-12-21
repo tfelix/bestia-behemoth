@@ -21,6 +21,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /** A master that walked to the east node and left its bestias on the west node. */
+@PlaysOnSplitWorld
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @TestMethodOrder(MethodOrderer.OrderAnnotation::class)
 class BorderBestiaListTest {
@@ -31,7 +32,7 @@ class BorderBestiaListTest {
 
   @BeforeAll
   fun start() {
-    world = SplitWorld()
+    world = SharedNodes.splitWorld()
     player = PlayerAtTheBorder(world)
     val west = world.west.bean<ConnectionInfoService>()
     leftBehind = west.getOwnedEntitiesByMaster(player.accountId, west.getMasterId(player.accountId)).mapTo(HashSet()) { it.entityId }
@@ -43,7 +44,7 @@ class BorderBestiaListTest {
 
   @AfterAll
   fun stop() {
-    world.close()
+    world.giveBack()
   }
 
   @Test

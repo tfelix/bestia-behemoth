@@ -23,6 +23,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /** Two members of one party: the leader plays on the west node, far from the border, the other on the east node. */
+@PlaysOnSplitWorld
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class BorderPartyTest {
 
@@ -33,14 +34,14 @@ class BorderPartyTest {
 
   @BeforeAll
   fun start() {
-    world = SplitWorld()
+    world = SharedNodes.splitWorld()
     leader = PlayerAtTheBorder(world)
-    member = PlayerAtTheBorder(world, isSecond = true)
+    member = PlayerAtTheBorder(world)
     memberMaster = member.masterEntityId()
 
     val parties = world.west.bean<PartyService>()
     parties.createParty(leader.accountId, "border")
-    val invitation = parties.invitePlayerToParty(leader.accountId, MEMBER_NAME).invitation
+    val invitation = parties.invitePlayerToParty(leader.accountId, member.masterName).invitation
     parties.acceptInvitation(member.accountId, invitation.invitationId)
     await().atMost(WAIT).until { world.onTick(world.west) { get(memberMaster, PartyMembership::class)?.members?.size == 2 } }
 
@@ -52,9 +53,8 @@ class BorderPartyTest {
 
   @AfterAll
   fun stop() {
-    // The owner leaves, so the party is gone from the database other test classes share.
     runCatching { world.west.bean<PartyService>().leaveParty(leader.accountId) }
-    world.close()
+    world.giveBack()
   }
 
   @Test
@@ -67,27 +67,22 @@ class BorderPartyTest {
   @Test
   fun `party chat written on one node is read on the other`() {
     val east = world.east.bean<PartyAudience>().of(member.accountId)!!
-    world.east.bean<GroupChat>().deliver(ChatType.PARTY, MEMBER_NAME, "from the east", east)
+    world.east.bean<GroupChat>().deliver(ChatType.PARTY, member.masterName, "from the east", east)
     await().atMost(WAIT).until { leader.shown.any { it.hasChatSmsg() && it.chatSmsg.text == "from the east" } }
 
     val west = world.west.bean<PartyAudience>().of(leader.accountId)!!
-    world.west.bean<GroupChat>().deliver(ChatType.PARTY, LEADER_NAME, "from the west", west)
+    world.west.bean<GroupChat>().deliver(ChatType.PARTY, leader.masterName, "from the west", west)
     await().atMost(WAIT).until { member.toldByTheWestNode().any { it is ChatSMSG && it.text == "from the west" } }
   }
 
   @Test
   fun `a whisper finds a player of the other node`() {
     val delivered = TransactionTemplate(world.east.bean<PlatformTransactionManager>()).execute {
-      val writer = world.east.bean<MasterRepository>().findByName(MEMBER_NAME)!!
-      world.east.bean<WhisperChat>().deliver(writer, LEADER_NAME, "psst")
+      val writer = world.east.bean<MasterRepository>().findByName(member.masterName)!!
+      world.east.bean<WhisperChat>().deliver(writer, leader.masterName, "psst")
     }
 
     assertEquals(true, delivered)
     await().atMost(WAIT).until { leader.shown.any { it.hasChatSmsg() && it.chatSmsg.text == "psst" } }
-  }
-
-  private companion object {
-    const val LEADER_NAME = "player1"
-    const val MEMBER_NAME = "player2"
   }
 }

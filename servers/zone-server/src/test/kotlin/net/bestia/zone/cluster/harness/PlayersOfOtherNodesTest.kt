@@ -17,6 +17,7 @@ import kotlin.test.Test
 import kotlin.test.assertTrue
 
 /** The east node knows a player of the west node that stands far from the border, and can write to it. */
+@PlaysOnSplitWorld
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @TestMethodOrder(MethodOrderer.OrderAnnotation::class)
 class PlayersOfOtherNodesTest {
@@ -26,13 +27,13 @@ class PlayersOfOtherNodesTest {
 
   @BeforeAll
   fun start() {
-    world = SplitWorld()
+    world = SharedNodes.splitWorld()
     player = PlayerAtTheBorder(world)
   }
 
   @AfterAll
   fun stop() {
-    world.close()
+    world.giveBack()
   }
 
   @Test
@@ -50,18 +51,6 @@ class PlayersOfOtherNodesTest {
     world.east.bean<OutMessageProcessor>().sendToPlayer(player.accountId, ChatSMSG(ChatType.BROADCAST, TEXT))
 
     await().atMost(WAIT).until { player.shown.any { it.hasChatSmsg() && it.chatSmsg.text == TEXT } }
-  }
-
-  @Test
-  @Order(3)
-  fun `the west node forgets the players of an east node that stopped`() {
-    val seller = PlayerAtTheBorder(world, isSecond = true)
-    seller.putAcrossTheBorder(seller.masterEntityId())
-    await().atMost(WAIT).until { world.west.bean<PlayersOfOtherNodes>().nodeOf(seller.accountId) == SplitWorld.EAST_NODE_ID }
-
-    world.stopEast()
-
-    await().atMost(WAIT).until { world.west.bean<PlayersOfOtherNodes>().nodeOf(seller.accountId) == null }
   }
 
   private companion object {

@@ -17,6 +17,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /** A player of the west node drives one of its bestias over the border. Its master stays behind. */
+@PlaysOnSplitWorld
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @TestMethodOrder(MethodOrderer.OrderAnnotation::class)
 class BorderDrivenBestiaTest {
@@ -28,7 +29,7 @@ class BorderDrivenBestiaTest {
 
   @BeforeAll
   fun start() {
-    world = SplitWorld()
+    world = SharedNodes.splitWorld()
     player = PlayerAtTheBorder(world)
     master = player.masterEntityId()
     val west = sessionsOf(world.west)
@@ -41,7 +42,7 @@ class BorderDrivenBestiaTest {
 
   @AfterAll
   fun stop() {
-    world.close()
+    world.giveBack()
   }
 
   @Test

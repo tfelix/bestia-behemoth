@@ -25,6 +25,7 @@ import kotlin.test.assertEquals
  * A player selects its master on the east node while the master still stands in the world of the west node,
  * with no session on any node.
  */
+@PlaysOnSplitWorld
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class BorderSelectFromAfarTest {
 
@@ -36,7 +37,7 @@ class BorderSelectFromAfarTest {
 
   @BeforeAll
   fun start() {
-    world = SplitWorld()
+    world = SharedNodes.splitWorld()
     player = PlayerAtTheBorder(world)
     master = player.masterEntityId()
     val west = sessionsOf(world.west)
@@ -62,7 +63,7 @@ class BorderSelectFromAfarTest {
 
   @AfterAll
   fun stop() {
-    world.close()
+    world.giveBack()
   }
 
   @Test

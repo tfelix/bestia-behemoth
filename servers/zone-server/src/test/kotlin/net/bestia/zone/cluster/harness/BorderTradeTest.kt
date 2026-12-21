@@ -22,6 +22,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /** A buyer the west node simulates trades with a seller the east node simulates, eight steps apart. */
+@PlaysOnSplitWorld
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @TestMethodOrder(MethodOrderer.OrderAnnotation::class)
 class BorderTradeTest {
@@ -38,9 +39,9 @@ class BorderTradeTest {
 
   @BeforeAll
   fun start() {
-    world = SplitWorld()
+    world = SharedNodes.splitWorld()
     buyer = PlayerAtTheBorder(world, stepsFromBorder = 4)
-    seller = PlayerAtTheBorder(world, isSecond = true, stepsFromBorder = 4)
+    seller = PlayerAtTheBorder(world, stepsFromBorder = 4)
     buyerMaster = buyer.masterEntityId()
     sellerMaster = seller.masterEntityId()
     apple = world.west.bean<ItemRepository>().findByIdentifierOrThrow("apple").id
@@ -61,7 +62,7 @@ class BorderTradeTest {
 
   @AfterAll
   fun stop() {
-    world.close()
+    world.giveBack()
   }
 
   @Test

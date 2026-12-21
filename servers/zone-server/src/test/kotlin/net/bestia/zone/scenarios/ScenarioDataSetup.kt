@@ -143,8 +143,8 @@ class ScenarioDataSetup(
 
     // Create test data after all runners (mob import) have completed
     val account1 = createAccount1()
-    val account2 = createAccount2()
-    val account3 = createAccount3()
+    val account2 = createPlayer(2L, "player2")
+    val account3 = createPlayer(3L, "player3")
 
     val testFixture = TestFixture(
       account1,
@@ -165,47 +165,7 @@ class ScenarioDataSetup(
   }
 
   fun createAccount1(): TestFixture.AccountData {
-    val account1 = accountFactory.createAccount(1L)
-
-    val createMasterData1 = MasterFactory.CreateMasterData(
-      name = "player1",
-      hairColor = Color.BLUE,
-      skinColor = Color.BLUE,
-      hair = Hairstyle.HAIR_1,
-      face = Face.FACE_1,
-      body = BodyType.BODY_M_1,
-      spawnPointId = defaultSpawnPointId(),
-      slot = 0
-    )
-    // Taken from the return value rather than from `account1.master`: without a surrounding transaction
-    // that collection is a detached lazy proxy, and the master was written by a different persistence
-    // context anyway.
-    val master1 = masterFactory.create(account1.id, createMasterData1)
-
-    grantFullBasicSkill(master1.id)
-    val wardStone1 = standOnWardStone(master1.id)
-
-    LOG.info { "Account 1 (ID: ${account1.id}) created" }
-
-    // The bestias stand with their masters. The origin is cold ocean: a fixture bestia there froze to death within
-    // four minutes, and it lives as long as the shared test context.
-    // add 1. bestia to first master.
-    playerBestiaCreateOperation.createAndSpawn(
-      master1.id,
-      PlayerBestiaCreateData(
-        bestiaIdentifier = "blob",
-        spawnPosition = wardStone1
-      )
-    )
-
-    // add 2. bestia to first master.
-    playerBestiaCreateOperation.createAndSpawn(
-      master1.id,
-      PlayerBestiaCreateData(
-        bestiaIdentifier = "blob",
-        spawnPosition = wardStone1
-      )
-    )
+    val player = createPlayer(1L, "player1", bestias = 2)
 
     val createMasterData2 = MasterFactory.CreateMasterData(
       name = "player1alt",
@@ -217,7 +177,7 @@ class ScenarioDataSetup(
       spawnPointId = defaultSpawnPointId(),
       slot = 1
     )
-    val master2 = masterFactory.create(account1.id, createMasterData2)
+    val master2 = masterFactory.create(player.account.id, createMasterData2)
     grantFullBasicSkill(master2.id)
     standOnWardStone(master2.id)
 
@@ -231,70 +191,44 @@ class ScenarioDataSetup(
       )
     )
 
-    // No save of account1 here: MasterFactory persisted both masters in its own committed transactions,
+    // No save of the account here: MasterFactory persisted both masters in its own committed transactions,
     // and re-saving a detached Account whose master collection was never initialized adds nothing.
 
-    return TestFixture.AccountData(
-      account = account1,
-      masterIds = listOf(
-        master1.id,
-        master2.id
-      )
-    )
+    return player.copy(masterIds = player.masterIds + master2.id)
   }
 
-  fun createAccount2(): TestFixture.AccountData {
-    val account2 = accountFactory.createAccount(2L)
-
-    LOG.info { "Account 2 (ID: ${account2.id}) created" }
-
-    val createMasterData = MasterFactory.CreateMasterData(
-      name = "player2",
-      hairColor = Color.BLUE,
-      skinColor = Color.BLUE,
-      hair = Hairstyle.HAIR_1,
-      face = Face.FACE_1,
-      body = BodyType.BODY_M_1,
-      spawnPointId = defaultSpawnPointId(),
-      slot = 0
-    )
-    val master = masterFactory.create(account2.id, createMasterData)
-    grantFullBasicSkill(master.id)
-    standOnWardStone(master.id)
-
-    return TestFixture.AccountData(
-      account = account2,
-      masterIds = listOf(
-        master.id
+  /**
+   * An account with one master on the ward stone, and [bestias] blobs beside it. The bestias stand with their master,
+   * because the origin is cold ocean: a fixture bestia there froze to death within four minutes, and it lives as long
+   * as the shared test context.
+   */
+  fun createPlayer(accountId: Long, name: String, bestias: Int = 0): TestFixture.AccountData {
+    val account = accountFactory.createAccount(accountId)
+    // Taken from the return value rather than from `account.master`: without a surrounding transaction that
+    // collection is a detached lazy proxy, and the master was written by a different persistence context anyway.
+    val master = masterFactory.create(
+      account.id,
+      MasterFactory.CreateMasterData(
+        name = name,
+        hairColor = Color.BLUE,
+        skinColor = Color.BLUE,
+        hair = Hairstyle.HAIR_1,
+        face = Face.FACE_1,
+        body = BodyType.BODY_M_1,
+        spawnPointId = defaultSpawnPointId(),
+        slot = 0
       )
     )
-  }
-
-  fun createAccount3(): TestFixture.AccountData {
-    val account3 = accountFactory.createAccount(3L)
-
-    val createMasterData = MasterFactory.CreateMasterData(
-      name = "player3",
-      hairColor = Color.BLUE,
-      skinColor = Color.BLUE,
-      hair = Hairstyle.HAIR_1,
-      face = Face.FACE_1,
-      body = BodyType.BODY_M_1,
-      spawnPointId = defaultSpawnPointId(),
-      slot = 0
-    )
-    val master = masterFactory.create(account3.id, createMasterData)
     grantFullBasicSkill(master.id)
-    standOnWardStone(master.id)
-
-    LOG.info { "Account 3 (ID: ${account3.id}) created" }
-
-    return TestFixture.AccountData(
-      account = account3,
-      masterIds = listOf(
-        master.id
+    val wardStone = standOnWardStone(master.id)
+    repeat(bestias) {
+      playerBestiaCreateOperation.createAndSpawn(
+        master.id,
+        PlayerBestiaCreateData(bestiaIdentifier = "blob", spawnPosition = wardStone)
       )
-    )
+    }
+
+    return TestFixture.AccountData(account = account, masterIds = listOf(master.id))
   }
 
   private fun createItemTestMaster(accountId: Long, name: String): Long {

@@ -14,6 +14,7 @@ import org.junit.jupiter.api.TestMethodOrder
 import kotlin.test.Test
 
 /** The east node changes the live bag of a master the west node simulates. */
+@PlaysOnSplitWorld
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @TestMethodOrder(MethodOrderer.OrderAnnotation::class)
 class BorderBagTest {
@@ -23,13 +24,13 @@ class BorderBagTest {
 
   @BeforeAll
   fun start() {
-    world = SplitWorld()
+    world = SharedNodes.splitWorld()
     player = PlayerAtTheBorder(world)
   }
 
   @AfterAll
   fun stop() {
-    world.close()
+    world.giveBack()
   }
 
   @Test

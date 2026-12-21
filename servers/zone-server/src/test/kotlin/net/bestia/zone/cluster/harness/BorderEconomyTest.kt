@@ -16,6 +16,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /** A town's books are kept by one node. Coin that moves at the town on another node is booked by that one. */
+@PlaysOnSplitWorld
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class BorderEconomyTest {
 
@@ -24,7 +25,7 @@ class BorderEconomyTest {
 
   @BeforeAll
   fun start() {
-    world = SplitWorld()
+    world = SharedNodes.splitWorld()
     val player = PlayerAtTheBorder(world)
     await().atMost(WAIT).until { world.east.bean<PlayersOfOtherNodes>().nodeOf(player.accountId) == SplitWorld.WEST_NODE_ID }
     town = world.west.bean<WorldMoneySupply>().economyTowns().first { world.west.bean<SettlementEconomyService>().isOwn(it) }
@@ -32,7 +33,7 @@ class BorderEconomyTest {
 
   @AfterAll
   fun stop() {
-    world.close()
+    world.giveBack()
   }
 
   @Test
