@@ -94,6 +94,20 @@ class LocalWalkGraph(
     return max(dx, dy) + (DIAGONAL - 1.0) * minOf(dx, dy)
   }
 
+  /**
+   * Distance from the straight line between start and goal, so equally short ways spread their diagonals along
+   * it instead of bunching them into a zig-zag.
+   */
+  override fun tieBreak(node: Vec3L, start: Vec3L, goal: Vec3L): Double {
+    val lineX = (goal.x - start.x).toDouble()
+    val lineY = (goal.y - start.y).toDouble()
+    val length = Math.hypot(lineX, lineY)
+    if (length == 0.0) return 0.0
+
+    val cross = lineX * (node.y - start.y) - lineY * (node.x - start.x)
+    return abs(cross) / length * LINE_NUDGE
+  }
+
   val goalPosition: Vec3L get() = goal
 
   companion object {
@@ -109,5 +123,11 @@ class LocalWalkGraph(
      * never turns a short climb into a long walk around a hill.
      */
     private const val CLIMB_PENALTY = 0.5
+
+    /**
+     * Per tile off the line. The default search box keeps every node within 80 tiles of it, so this adds under
+     * 0.01 - far below the 2 - sqrt(2) of the smallest detour or a climb's [CLIMB_PENALTY].
+     */
+    private const val LINE_NUDGE = 1e-4
   }
 }

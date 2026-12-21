@@ -31,6 +31,19 @@ class LocalPathfindingServiceTest {
   }
 
   @Test
+  fun `a slanted walk over open ground follows the straight line instead of zig-zagging`() {
+    // Every order of 4 diagonal and 6 straight steps costs the same; only the tie-breaker picks this one.
+    val goal = Vec3L(10, 4, 0)
+    val path = assertNotNull(service().path(Vec3L(0, 0, 0), goal))
+
+    assertEquals(10, path.size, "the path is not one of the cheapest: $path")
+    for (step in path) {
+      val offLine = Math.abs(goal.x * step.y - goal.y * step.x) / Math.hypot(goal.x.toDouble(), goal.y.toDouble())
+      assertTrue(offLine < 0.75, "$step is $offLine tiles off the straight line: $path")
+    }
+  }
+
+  @Test
   fun `goes round a wall instead of through it`() {
     // The property the old greedy step could not have: a wall directly between start and goal. Greedy stepping
     // walked into it and stopped; this has to find the way round.

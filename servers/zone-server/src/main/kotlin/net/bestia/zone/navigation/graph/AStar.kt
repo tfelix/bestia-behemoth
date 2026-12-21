@@ -23,6 +23,14 @@ interface AStarGraph<N> {
    * rather than cheapest, which here would show up as NPCs taking visibly silly routes on some seeds only.
    */
   fun heuristic(node: N, goal: N): Double
+
+  /**
+   * Added to f only, to choose between equally cheap ways. A* may return a path up to this much dearer than
+   * the cheapest, so it must stay far below the smallest cost difference that matters.
+   */
+  fun tieBreak(node: N, start: N, goal: N): Double {
+    return 0.0
+  }
 }
 
 /**
@@ -57,11 +65,11 @@ object AStar {
     val bestCost = HashMap<N, Double>()
     val closed = HashSet<N>()
 
-    // Ordered by f, with the node carried alongside so the comparator never has to look anything up.
-    val open = PriorityQueue<Entry<N>>(compareBy { it.f })
+    // On equal f the node further along wins: it is closer to the goal, so fewer nodes are expanded.
+    val open = PriorityQueue<Entry<N>>(compareBy<Entry<N>> { it.f }.thenByDescending { it.g })
 
     bestCost[start] = 0.0
-    open.add(Entry(start, graph.heuristic(start, goal)))
+    open.add(Entry(start, graph.heuristic(start, goal), 0.0))
 
     var expanded = 0
     while (open.isNotEmpty()) {
@@ -80,20 +88,25 @@ object AStar {
         if (stepCost < 0.0) continue
 
         val tentative = currentCost + stepCost
-        if (tentative >= (bestCost[next] ?: Double.MAX_VALUE)) continue
+        // Summing the same steps in another order differs in the last bits; that is not a cheaper way, and
+        // letting it count would hand the path to whichever parent rounding favoured, not the tie-breaker.
+        if (tentative >= (bestCost[next] ?: Double.MAX_VALUE) - ROUNDING) continue
 
         bestCost[next] = tentative
         cameFrom[next] = current
         // Stale entries for `next` are left in the heap rather than removed - removal is O(n) and the
         // `closed` check above discards them on pop for nothing.
-        open.add(Entry(next, tentative + graph.heuristic(next, goal)))
+        val f = tentative + graph.heuristic(next, goal) + graph.tieBreak(next, start, goal)
+        open.add(Entry(next, f, tentative))
       }
     }
 
     return null
   }
 
-  private class Entry<N>(val node: N, val f: Double)
+  private const val ROUNDING = 1e-9
+
+  private class Entry<N>(val node: N, val f: Double, val g: Double)
 
   private fun <N> reconstruct(cameFrom: Map<N, N>, start: N, goal: N): List<N> {
     val path = ArrayList<N>()
