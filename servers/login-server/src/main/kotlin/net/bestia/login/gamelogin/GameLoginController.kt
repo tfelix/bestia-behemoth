@@ -185,6 +185,29 @@ class GameLoginController(
   }
 
   /**
+   * Whether a stored refresh token would still be taken, without spending it, so the main menu can offer to
+   * play instead of to sign in. 204 if a refresh would succeed, 400 if it would be refused.
+   *
+   * Tells the caller nothing a refresh would not, and is rate limited like one. The world gate is left out on
+   * purpose: a rebirth keeps the token good, and the refresh that follows reports it.
+   */
+  @PostMapping("/check")
+  fun check(
+    @RequestBody request: RefreshRequest,
+    servletRequest: HttpServletRequest
+  ): ResponseEntity<*> {
+    if (!allow(servletRequest, "check")) {
+      return tooManyRequests()
+    }
+
+    if (loginGrants.canRefresh(request.refreshToken, LoginClient.GAME)) {
+      return ResponseEntity.noContent().build<Void>()
+    }
+
+    return ResponseEntity.badRequest().body(GameLoginFailure(GameLoginError.INVALID_GRANT, null))
+  }
+
+  /**
    * Signs one client out: the chain the presented token belongs to stops working, on the server and
    * not only on the machine that asked.
    *

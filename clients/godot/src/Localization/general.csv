@@ -2436,6 +2436,7 @@ CREDITS_SOURCE,Source,Quelle
 CREDITS_NONE,No credits found.,Keine Mitwirkenden gefunden.
 CREDITS_BY,by %s,von %s
 MAIN_MENU_SIGN_IN,Sign in,Anmelden
+MAIN_MENU_PLAY,Play,Spielen
 MAIN_MENU_PLAY_INTRO,Play intro,Intro spielen
 MAIN_MENU_CANCEL_SIGN_IN,Cancel sign-in,Anmeldung abbrechen
 MAIN_MENU_SIGN_OUT,Sign out,Abmelden

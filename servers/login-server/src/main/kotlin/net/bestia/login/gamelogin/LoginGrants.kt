@@ -84,6 +84,14 @@ class LoginGrants(
     return Refreshed(account, rotated.token)
   }
 
+  /** Whether [refresh] would take [rawToken] now. Spends and writes nothing. */
+  fun canRefresh(rawToken: String, client: LoginClient): Boolean {
+    val accountId = refreshTokenService.accountOfUsable(rawToken, client) ?: return false
+    val account = accounts.findById(accountId).orElse(null) ?: return false
+
+    return accountLoginGuard.denialReason(account) == null
+  }
+
   private fun touch(account: Account) {
     account.lastLogin = LocalDateTime.now()
     accounts.save(account)

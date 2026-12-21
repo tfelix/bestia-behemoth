@@ -47,20 +47,24 @@ texture = ExtResource("2_3d38s")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="VersionLabel" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=206621182]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"SmallMutedLabel"
-text = "VERSION"
-horizontal_alignment = 2
-
 [node name="LoginButton" type="Button" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1952099019]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 text = "MAIN_MENU_SIGN_IN"
 
+[node name="SignOutButton" type="Button" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=804417633]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 4
+theme_type_variation = &"QuietButton"
+text = "MAIN_MENU_SIGN_OUT"
+flat = true
+
 [node name="IntroButton" type="Button" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 text = "MAIN_MENU_PLAY_INTRO"
 
@@ -76,24 +80,22 @@ autowrap_mode = 3
 [node name="CancelLoginButton" type="Button" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=382947329]
 unique_name_in_owner = true
 visible = false
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 text = "MAIN_MENU_CANCEL_SIGN_IN"
 
-[node name="SignOutButton" type="Button" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=804417633]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-text = "MAIN_MENU_SIGN_OUT"
-
 [node name="SettingsButton" type="Button" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1861132775]
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 text = "SETTINGS_TITLE"
 
 [node name="CreditsButton" type="Button" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=715592135]
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 text = "MAIN_MENU_CREDITS"
 
 [node name="QuitButton" type="Button" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=2110034528]
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 text = "MAIN_MENU_QUIT"
 
@@ -108,11 +110,15 @@ grow_vertical = 0
 theme_override_constants/margin_left = 24
 theme_override_constants/margin_bottom = 24
 
-[node name="HBoxContainer" type="HBoxContainer" parent="CommunityLinks"]
+[node name="Column" type="VBoxContainer" parent="CommunityLinks"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="HBoxContainer" type="HBoxContainer" parent="CommunityLinks/Column"]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="GitHubButton" type="Button" parent="CommunityLinks/HBoxContainer"]
+[node name="GitHubButton" type="Button" parent="CommunityLinks/Column/HBoxContainer"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
@@ -123,7 +129,7 @@ flat = true
 icon_alignment = 1
 expand_icon = true
 
-[node name="DiscordButton" type="Button" parent="CommunityLinks/HBoxContainer"]
+[node name="DiscordButton" type="Button" parent="CommunityLinks/Column/HBoxContainer"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
@@ -133,6 +139,12 @@ icon = ExtResource("4_discord")
 flat = true
 icon_alignment = 1
 expand_icon = true
+
+[node name="VersionLabel" type="Label" parent="CommunityLinks/Column" unique_id=206621182]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SmallMutedLabel"
+text = "VERSION"
 
 [node name="FckNzsSticker" type="TextureRect" parent="."]
 layout_mode = 1
@@ -178,5 +190,5 @@ stretch_mode = 5
 [connection signal="pressed" from="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/SettingsButton" to="." method="_on_settings_button_pressed"]
 [connection signal="pressed" from="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/CreditsButton" to="." method="_on_credits_button_pressed"]
 [connection signal="pressed" from="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/QuitButton" to="." method="_on_quit_button_pressed"]
-[connection signal="pressed" from="CommunityLinks/HBoxContainer/GitHubButton" to="." method="_on_github_button_pressed"]
-[connection signal="pressed" from="CommunityLinks/HBoxContainer/DiscordButton" to="." method="_on_discord_button_pressed"]
+[connection signal="pressed" from="CommunityLinks/Column/HBoxContainer/GitHubButton" to="." method="_on_github_button_pressed"]
+[connection signal="pressed" from="CommunityLinks/Column/HBoxContainer/DiscordButton" to="." method="_on_discord_button_pressed"]

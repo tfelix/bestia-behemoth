@@ -15,6 +15,8 @@ signal passkey_login_failed(reason: String)
 ## Emitted when a stored session could not be resumed and has been discarded, so the browser is the only way left in.
 ## Not an error: this is what the end of a token's life looks like.
 signal session_resume_unavailable()
+## Emitted when the stored session turned out to be dead and was discarded, found by [method check_stored_session].
+signal stored_session_refused()
 ## Emitted when the game cannot start because a new world is being born. The stored session is kept.
 signal world_rebirth_underway()
 ## The server closed the connection because the world ended, while the final sequence plays on.
@@ -101,6 +103,12 @@ func login_with_passkey() -> void:
 ## Whether a stored session exists, i.e. whether signing in can skip the browser.
 func has_stored_session() -> bool:
 	return _passkey_login.HasStoredSession()
+
+
+## Asks the login server in the background whether the stored session still works, without spending it. Ends in
+## [signal stored_session_refused] if not, and in nothing for a live session or an unreachable server.
+func check_stored_session() -> void:
+	_passkey_login.CheckStoredSession(SettingsManager.get_instance().login_server_url)
 
 
 ## Uses the stored session instead of the browser. Ends in the same place a passkey login does, or in
@@ -337,6 +345,10 @@ func _on_passkey_resume_unavailable() -> void:
 		_give_up_reconnect()
 		return
 	session_resume_unavailable.emit()
+
+
+func _on_passkey_stored_session_refused() -> void:
+	stored_session_refused.emit()
 
 
 func _on_passkey_world_rebirth() -> void:

@@ -108,6 +108,21 @@ class RefreshTokenService(
     return true
   }
 
+  /**
+   * The account [rawToken] belongs to if [rotate] would take it, without spending it. Null for every
+   * kind of refusal, for the reason [Rotation.Refused] does not tell them apart.
+   */
+  @Transactional(readOnly = true)
+  fun accountOfUsable(rawToken: String, client: LoginClient = LoginClient.GAME): Long? {
+    val presented = tokens.findById(hash(rawToken)).orElse(null) ?: return null
+    val usable = presented.client == client &&
+            presented.consumedAt == null &&
+            presented.revokedAt == null &&
+            presented.expiresAt.isAfter(LocalDateTime.now())
+
+    return if (usable) presented.accountId else null
+  }
+
   @Transactional(readOnly = true)
   fun usableCountFor(accountId: Long): Long {
     return tokens.countByAccountIdAndRevokedAtIsNullAndConsumedAtIsNull(accountId)

@@ -51,6 +51,13 @@ namespace BestiaBehemothClient.Auth
     [Signal]
     public delegate void ResumeUnavailableEventHandler();
 
+    /// <summary>
+    /// <see cref="CheckStoredSession"/> found the stored session dead and discarded it. Nothing is
+    /// emitted for a live one, or when the server could not be asked.
+    /// </summary>
+    [Signal]
+    public delegate void StoredSessionRefusedEventHandler();
+
     /// <summary>The world ended and the next one is still being born. The stored session is kept for later.</summary>
     [Signal]
     public delegate void WorldRebirthEventHandler();
@@ -143,6 +150,22 @@ namespace BestiaBehemothClient.Auth
       _ = RevokeAsync(loginServerUrl, stored);
     }
 
+    /// <summary>
+    /// Asks the login server whether the stored session still works, without spending it, so the menu
+    /// can offer to play rather than to sign in. Runs beside a login, not instead of one.
+    /// </summary>
+    public void CheckStoredSession(string loginServerUrl)
+    {
+      var stored = RefreshTokenStore.Load();
+
+      if (string.IsNullOrEmpty(stored))
+      {
+        return;
+      }
+
+      _ = CheckAsync(loginServerUrl, stored);
+    }
+
     public void Cancel()
     {
       _cancellation?.Cancel();
@@ -160,6 +183,30 @@ namespace BestiaBehemothClient.Auth
       catch (Exception e)
       {
         GD.PushWarning($"PasskeyLoginService: could not revoke the stored session - {e.Message}");
+      }
+    }
+
+    private async Task CheckAsync(string loginServerUrl, string checkedToken)
+    {
+      try
+      {
+        using var api = new AuthApiClient(loginServerUrl);
+        using var cancellation = new CancellationTokenSource(TimeSpan.FromSeconds(ResumeTimeoutSeconds));
+
+        var usable = await api.CheckAsync(checkedToken, cancellation.Token).ConfigureAwait(false);
+
+        // A login that started meanwhile may have spent the checked token and stored its successor,
+        // which is the one in the file now and must stay.
+        if (usable == false && RefreshTokenStore.Load() == checkedToken)
+        {
+          RefreshTokenStore.Clear();
+          Emit(SignalName.StoredSessionRefused);
+        }
+      }
+      catch (Exception e)
+      {
+        // Offline or a server that is down says nothing about the token. Pressing play reports it.
+        GD.Print($"PasskeyLoginService: could not check the stored session - {e.Message}");
       }
     }
 
