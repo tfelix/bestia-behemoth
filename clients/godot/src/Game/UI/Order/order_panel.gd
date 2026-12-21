@@ -19,7 +19,7 @@ var _gauge: Label
 
 
 func _ready() -> void:
-	add_theme_stylebox_override("panel", UiStyle.flat(UiStyle.PANEL_BG, 0, 10))
+	theme_type_variation = &"WindowBody"
 	custom_minimum_size = Vector2(380, 0)
 	_build()
 
@@ -30,7 +30,7 @@ func _ready() -> void:
 func _build() -> void:
 	var layout := VBoxContainer.new()
 	layout.add_theme_constant_override("separation", 8)
-	add_child(layout)
+	add_child(UiStyle.margin(layout, 10, 8, 10, 8))
 
 	_title = UiStyle.label("", 16, UiStyle.ACCENT)
 	layout.add_child(_title)

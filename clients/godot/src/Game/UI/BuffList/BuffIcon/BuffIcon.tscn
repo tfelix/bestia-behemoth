@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://dsn4pdpudawha" path="res://Game/UI/BuffList/BuffIcon/buff_icon.gd" id="2_bfic0"]
 [ext_resource type="FontFile" uid="uid://dtneb0bpbecp0" path="res://Theme/OpenSans-SemiBold.woff2" id="3_font"]
 [ext_resource type="Texture2D" path="res://Game/StatusEffect/frame.png" id="4_frame"]
+[ext_resource type="Script" path="res://Game/UI/BuffList/BuffIcon/buff_icon_button.gd" id="5_button"]
 
 [sub_resource type="FontVariation" id="FontVariation_bold"]
 base_font = ExtResource("3_font")
@@ -51,6 +52,7 @@ ignore_texture_size = true
 texture_normal = ExtResource("1_mtpa7")
 texture_pressed = ExtResource("1_mtpa7")
 stretch_mode = 5
+script = ExtResource("5_button")
 
 [node name="Frame" type="TextureRect" parent="Tile"]
 unique_name_in_owner = true

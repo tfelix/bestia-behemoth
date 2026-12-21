@@ -86,6 +86,8 @@ func _build_list() -> Control:
 	var background := UiStyle.flat(UiStyle.BAR_BG, 0, 10, UiStyle.BORDER)
 	background.border_width_right = 1
 	background.content_margin_bottom = 0
+	# Follows the window's rounded corner, which this flush background would otherwise square off.
+	background.corner_radius_bottom_left = 5
 	panel.add_theme_stylebox_override("panel", background)
 	panel.custom_minimum_size = Vector2(_LIST_WIDTH, 0)
 

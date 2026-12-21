@@ -2720,6 +2720,7 @@ SHORTCUTS_PREVIOUS_BAR,Previous bar,Vorherige Leiste
 SHORTCUTS_SHARED_BAR_TIP,Shared bar (%s)\nYour master and every bestia use these slots. They fill every empty slot on the other bars.,Gemeinsame Leiste (%s)\nDein Meister und jede Bestia nutzen diese Plätze. Sie füllen jeden leeren Platz auf den anderen Leisten.
 SHORTCUTS_BAR_TIP,Bar %d of %d (%s to %s)\nYour master and every bestia have their own bars. Empty slots show the shared bar %s (%s).,Leiste %d von %d (%s bis %s)\nDein Meister und jede Bestia haben eigene Leisten. Leere Plätze zeigen die gemeinsame Leiste %s (%s).
 SHORTCUTS_SHARED_SLOT_TIP,Shared slot %s: your master and every bestia use it.\nDrop something here to replace it on this bar only.,"Gemeinsamer Platz %s: Dein Meister und jede Bestia nutzen ihn.\nLege etwas hier ab, um ihn nur auf dieser Leiste zu ersetzen."
+SHORTCUTS_SKILL_TIP,%s (Lv. %d),%s (St. %d)
 SKILLS_REQUIREMENT,%s Lv. %d,%s St. %d
 WINDOW_INVENTORY,Inventory,Inventar
 WINDOW_EQUIPMENT,Equipment,Ausrüstung
