@@ -155,11 +155,11 @@ func _rebuild() -> void:
 
 	for i in bestias.size():
 		var bestia := bestias[i]
-		var label := "%s  %s" % [OwnedSlots.title_of(bestia), tr("PARTY_LEVEL") % bestia.Level]
+		var label := "%s  %s" % [OwnedSlots.name_of(bestia), tr("PARTY_LEVEL") % bestia.Level]
 		var row := _add_owned_row(bestia.EntityId, label, OwnedSlots.name_of(bestia), OwnedSlots.color_of(i + 1))
-		row.add_child(_make_orders_button(bestia, OwnedSlots.color_of(i + 1)))
-		_add_status_line(bestia, row)
 		var slot_button: Button = _rows[bestia.EntityId]["button"]
+		_add_side_button(row, _make_orders_button(bestia, OwnedSlots.color_of(i + 1)), slot_button)
+		_add_status_line(bestia, row)
 		slot_button.tooltip_text = tr("BESTIA_PARTY_ROW_HINT")
 		slot_button.gui_input.connect(_on_bestia_row_input.bind(bestia))
 		# Dragged onto the trade window, it is offered there.
@@ -191,7 +191,7 @@ func _add_owned_row(entity_id: int, label: String, entity_name: String, slot_col
 	var row := _add_row(slot_color, button, hp)
 	var exchange := _make_exchange_button(entity_name, slot_color)
 	exchange.pressed.connect(func() -> void: exchange_requested.emit(entity_id))
-	row.add_child(exchange)
+	_add_side_button(row, exchange, button)
 
 	_rows[entity_id] = {"button": button, "hp": hp, "exchange": exchange}
 	return row
@@ -219,6 +219,14 @@ func _make_orders_button(bestia: BestiaInfo, slot_color: Color) -> Button:
 	button.tooltip_text = tr("ORDERS_OPEN") % OwnedSlots.name_of(bestia)
 	button.pressed.connect(func() -> void: orders_requested.emit(bestia))
 	return button
+
+
+## A square as tall as the row's name button, at its top, rather than stretched over the bars below it.
+func _add_side_button(row: HBoxContainer, button: Button, slot_button: Button) -> void:
+	var height := slot_button.get_combined_minimum_size().y
+	button.custom_minimum_size = Vector2(height, height)
+	button.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	row.add_child(button)
 
 
 ## Disabled rather than a plain label so it has the same height and frame as an owned row, only greyed out.
