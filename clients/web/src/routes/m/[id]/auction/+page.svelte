@@ -2,6 +2,7 @@
 	import { page } from '$app/state';
 	import { ApiError, getJson, sendJson } from '#lib/api/client.ts';
 	import type { AuctionHouseView, AuctionListing, AuctionOrder } from '#lib/api/model.ts';
+	import ItemIcon from '#lib/components/ItemIcon.svelte';
 	import { guarded } from '#lib/guard.ts';
 	import { auctionRefusal } from '#lib/mail.ts';
 	import { itemName } from '#lib/names.ts';
@@ -140,8 +141,11 @@
 			<h2 class="label">{house.houseName}</h2>
 			{#each house.listings as row (row.listingId)}
 				<article class="row">
-					<strong>{row.amount} × {itemName(row.item)}</strong>
-					<span class="muted small">Lv. {row.itemLevel} · {row.sellerName} · {row.townName}</span>
+					<ItemIcon item={row.item} size={40} />
+					<span class="what">
+						<strong>{row.amount} × {itemName(row.item)}</strong>
+						<span class="muted small">Lv. {row.itemLevel} · {row.sellerName} · {row.townName}</span>
+					</span>
 					{#if mine}
 						<button class="btn" onclick={() => act({ action: 'CANCEL', listingId: row.listingId }, 'Taken down.')}>Take down</button>
 					{:else if row.bid}
@@ -192,8 +196,19 @@
 		gap: 0.5rem;
 	}
 
+	.what {
+		display: grid;
+		flex: 1 1 12rem;
+	}
+
 	.row {
 		padding: 0.5rem 0;
 		border-bottom: 1px solid var(--edge);
+	}
+
+	@media (min-width: 64rem) {
+		.page {
+			max-width: 60rem;
+		}
 	}
 </style>

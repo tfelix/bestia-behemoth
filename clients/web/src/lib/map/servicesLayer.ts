@@ -1,21 +1,35 @@
 import L from 'leaflet';
 import { call } from '#lib/api/client.ts';
 import type { MapMeta, Service } from '#lib/api/model.ts';
+import { mapIcon } from '#lib/art.ts';
+import { gameText } from '#lib/world.ts';
 import { inWorld } from './tiles';
 
 /** The finest-detail levels are the only ones the world lists every service at, as in the game. */
 const SERVICES_MAX_LEVEL = 3;
 
-/** As the game draws them (`map_view.gd`): a colour and a silhouette per kind, so neither is the only cue. */
+/** The kinds the game's legend lists, in its order. */
 export const SERVICE_KINDS = ['MERCHANT', 'MARKET', 'INN', 'TEMPLE', 'GUARD', 'WARD_STONE', 'TOWN', 'POST_OFFICE', 'BESTIA_CENTER', 'EMPYRITE_SEED', 'STRONGHOLD', 'WORLD_EVENT', 'ATONEMENT_SHRINE'] as const;
 
 /** Listed at every zoom, as in the game: places players travel to from afar. */
 const LANDMARK_KINDS: readonly string[] = ['EMPYRITE_SEED', 'STRONGHOLD', 'WORLD_EVENT', 'ATONEMENT_SHRINE'];
 
+export function serviceKindName(kind: string): string {
+	return (SERVICE_KINDS as readonly string[]).includes(kind)
+		? gameText(`SERVICE_${kind}`)
+		: kind.charAt(0) + kind.slice(1).toLowerCase().replace(/_/g, ' ');
+}
+
+/** The game's icon, or a plain coin for a kind the world has added since this build. */
+function iconOf(kind: string): L.DivIcon {
+	const url = mapIcon(`service_${kind.toLowerCase()}`);
+	return L.divIcon({ className: 'service', html: url ? `<img src="${url}" alt="">` : '<span></span>', iconSize: [24, 24], iconAnchor: [12, 12] });
+}
+
 export function serviceName(service: Service): string {
 	const what = service.business
 		? service.business.replace(/[_-]/g, ' ').replace(/^./, (c) => c.toUpperCase())
-		: service.kind.charAt(0) + service.kind.slice(1).toLowerCase().replace(/_/g, ' ');
+		: serviceKindName(service.kind);
 	return service.settlement ? `${what} · ${service.settlement}` : what;
 }
 
@@ -47,9 +61,9 @@ export function servicesLayer(
 		for (const service of services) {
 			if (off.includes(service.kind) || (!everyKind && !LANDMARK_KINDS.includes(service.kind))) continue;
 			L.marker([service.y, service.x], {
-				icon: L.divIcon({ className: `service service-${service.kind.toLowerCase()}`, html: '<span></span>', iconSize: [14, 14], iconAnchor: [7, 7] })
+				icon: iconOf(service.kind)
 			})
-				.bindTooltip(serviceName(service), { direction: 'top', offset: [0, -6] })
+				.bindTooltip(serviceName(service), { direction: 'top', offset: [0, -10] })
 				.on('click', (e: L.LeafletMouseEvent) => {
 					L.DomEvent.stopPropagation(e);
 					onService(service);

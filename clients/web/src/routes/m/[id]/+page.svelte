@@ -1,28 +1,35 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { getJson } from '#lib/api/client.ts';
-	import type { GuildView, MasterSheet, PartyView } from '#lib/api/model.ts';
+	import type { Bestia, GuildView, MasterSheet, PartyView } from '#lib/api/model.ts';
+	import { activityText } from '#lib/activity.ts';
+	import { skillOf } from '#lib/art.ts';
 	import { shown } from '#lib/chatFilter.svelte.ts';
 	import Age from '#lib/components/Age.svelte';
 	import AwayReportCard from '#lib/components/AwayReportCard.svelte';
 	import Emblem from '#lib/components/Emblem.svelte';
+	import Portrait from '#lib/components/Portrait.svelte';
 	import { touchesMaster } from '#lib/events.ts';
 	import { guarded } from '#lib/guard.ts';
 	import { live } from '#lib/live.svelte.ts';
+	import { speciesName } from '#lib/names.ts';
+	import { travelStatus } from '#lib/travel.ts';
 
 	const masterId = $derived(Number(page.params.id));
 	let sheet = $state<MasterSheet | null>(null);
 	let party = $state<PartyView | null>(null);
 	let guild = $state<GuildView | null>(null);
+	let bestias = $state<Bestia[]>([]);
 	let failure = $state<string | null>(null);
 
 	async function load(id: number) {
 		try {
-			[sheet, party, guild] = await guarded(() =>
+			[sheet, party, guild, bestias] = await guarded(() =>
 				Promise.all([
 					getJson<MasterSheet>(`/v1/web-client/masters/${id}`),
 					getJson<PartyView>(`/v1/web-client/masters/${id}/party`),
-					getJson<GuildView>(`/v1/web-client/masters/${id}/guild`)
+					getJson<GuildView>(`/v1/web-client/masters/${id}/guild`),
+					getJson<Bestia[]>(`/v1/web-client/masters/${id}/bestias`)
 				])
 			);
 			failure = null;
@@ -47,6 +54,9 @@
 		return `${Math.floor(minutes / (60 * 24))} d ago`;
 	}
 
+	/** With the picture and name of each; one the app does not know yet is left out. */
+	const skills = $derived((sheet?.skills ?? []).flatMap((s) => (skillOf(s.id) ? [{ ...s, ...skillOf(s.id) }] : [])));
+
 	const stats = $derived(
 		sheet
 			? [
@@ -61,7 +71,7 @@
 	);
 </script>
 
-<main class="page">
+<main class="page wide">
 	{#if failure}
 		<p class="alert">{failure}</p>
 	{:else if !sheet}
@@ -75,82 +85,121 @@
 			<Age asOf={sheet.asOf} live={sheet.inWorld} />
 		</section>
 
-		<AwayReportCard {masterId} />
+		<div class="columns">
+			<AwayReportCard {masterId} />
 
-		<section class="panel rise">
-			<div class="points">
-				<div><span class="label">Health</span><strong>{sheet.currentHealth ?? '–'}</strong></div>
-				<div><span class="label">Experience</span><strong>{sheet.exp}</strong></div>
-				<div><span class="label">Skill points</span><strong>{sheet.skillPoints}</strong></div>
-				<div><span class="label">Status points</span><strong>{sheet.statusPoints}</strong></div>
-			</div>
-		</section>
-
-		<section class="panel rise">
-			<h2>Attributes</h2>
-			<div class="grid-2 stats">
-				{#each stats as [name, value] (name)}
-					<div class="stat"><span class="label">{name}</span><strong>{value}</strong></div>
-				{/each}
-			</div>
-		</section>
-
-		<section class="panel rise">
-			<h2>Party</h2>
-			{#if party?.party}
-				<p class="muted">{party.party.name}</p>
-				<ul class="members">
-					{#each party.party.members as member (member.masterId)}
-						<li>
-							<span>{member.name}{member.masterId === party.party.ownerMasterId ? ' ★' : ''}</span>
-							<span class="muted">Lv {member.level}</span>
-							{#if member.online}<span class="chip live">online</span>{/if}
-						</li>
-					{/each}
-				</ul>
-			{:else}
-				<p class="muted">Travelling alone.</p>
+			{#if bestias.length > 0}
+				<section class="panel rise">
+					<h2>Your Bestia</h2>
+					<ul class="roster">
+						{#each bestias as b (b.id)}
+							<li>
+								<a href={`/m/${masterId}/bestia?bestia=${b.id}`}>
+									<Portrait species={b.species} size="3rem" />
+									<span class="who">
+										<strong>{b.name ?? speciesName(b.species)}</strong>
+										<span class="muted">{b.activity && !b.journey ? activityText(b.activity) : travelStatus(b)}</span>
+									</span>
+									<span class="muted">Lv {b.level}</span>
+								</a>
+							</li>
+						{/each}
+					</ul>
+				</section>
 			{/if}
-		</section>
 
-		<section class="panel rise">
-			<h2>Guild</h2>
-			{#if guild?.guild}
-				<div class="guild-head">
-					<Emblem hash={guild.guild.emblemHash} />
-					<div>
-						<strong>{guild.guild.name}</strong>
-						<span class="muted">Level {guild.guild.level}</span>
-					</div>
+			<section class="panel rise">
+				<div class="points">
+					<div><span class="label">Health</span><strong>{sheet.currentHealth ?? '–'}</strong></div>
+					<div><span class="label">Experience</span><strong>{sheet.exp}</strong></div>
+					<div><span class="label">Skill points</span><strong>{sheet.skillPoints}</strong></div>
+					<div><span class="label">Status points</span><strong>{sheet.statusPoints}</strong></div>
 				</div>
-				{#if guild.guild.motdTitle || guild.guild.motdBody}
-					<blockquote class="motd">
-						{#if guild.guild.motdTitle}<strong>{shown(guild.guild.motdTitle)}</strong>{/if}
-						{#if guild.guild.motdBody}<p>{shown(guild.guild.motdBody)}</p>{/if}
-					</blockquote>
-				{/if}
-				<ul class="members">
-					{#each guild.guild.members as member (member.masterId)}
-						<li>
-							<span>{member.name}{member.isLeader ? ' ★' : ''}</span>
-							<span class="muted">{member.rankTitle} · Lv {member.level}</span>
-							{#if member.online}
-								<span class="chip live">online</span>
-							{:else}
-								<span class="muted">{[member.lastAreaName, seenAgo(member.lastSeen)].filter(Boolean).join(' · ')}</span>
-							{/if}
-						</li>
-					{/each}
-				</ul>
-			{:else}
-				<p class="muted">In no guild.</p>
-			{/if}
-		</section>
+			</section>
 
-		<a class="panel rise link" href={`/m/${masterId}/survey`}>
-			<h2>Theodolites</h2>
-			<span class="muted">Survey new land ›</span>
-		</a>
+			<section class="panel rise">
+				<h2>Attributes</h2>
+				<div class="grid-2 stats">
+					{#each stats as [name, value] (name)}
+						<div class="stat"><span class="label">{name}</span><strong>{value}</strong></div>
+					{/each}
+				</div>
+			</section>
+
+			{#if skills.length > 0}
+				<section class="panel rise">
+					<h2>Skills</h2>
+					<ul class="skills">
+						{#each skills as skill (skill.id)}
+							<li>
+								<img src={skill.icon} alt="" width="40" height="40" loading="lazy" />
+								<span class="who">
+									{skill.name}
+									<span class="muted">Level {skill.level} of {skill.maxLevel}</span>
+								</span>
+							</li>
+						{/each}
+					</ul>
+				</section>
+			{/if}
+
+			<section class="panel rise">
+				<h2>Party</h2>
+				{#if party?.party}
+					<p class="muted">{party.party.name}</p>
+					<ul class="members">
+						{#each party.party.members as member (member.masterId)}
+							<li>
+								<span>{member.name}{member.masterId === party.party.ownerMasterId ? ' ★' : ''}</span>
+								<span class="muted">Lv {member.level}</span>
+								{#if member.online}<span class="chip live">online</span>{/if}
+							</li>
+						{/each}
+					</ul>
+				{:else}
+					<p class="muted">Travelling alone.</p>
+				{/if}
+			</section>
+
+			<section class="panel rise">
+				<h2>Guild</h2>
+				{#if guild?.guild}
+					<div class="guild-head">
+						<Emblem hash={guild.guild.emblemHash} />
+						<div>
+							<strong>{guild.guild.name}</strong>
+							<span class="muted">Level {guild.guild.level}</span>
+						</div>
+					</div>
+					{#if guild.guild.motdTitle || guild.guild.motdBody}
+						<blockquote class="motd">
+							{#if guild.guild.motdTitle}<strong>{shown(guild.guild.motdTitle)}</strong>{/if}
+							{#if guild.guild.motdBody}<p>{shown(guild.guild.motdBody)}</p>{/if}
+						</blockquote>
+					{/if}
+					<ul class="members">
+						{#each guild.guild.members as member (member.masterId)}
+							<li>
+								<span>{member.name}{member.isLeader ? ' ★' : ''}</span>
+								<span class="muted">{member.rankTitle} · Lv {member.level}</span>
+								{#if member.online}
+									<span class="chip live">online</span>
+								{:else}
+									<span class="muted">{[member.lastAreaName, seenAgo(member.lastSeen)].filter(Boolean).join(' · ')}</span>
+								{/if}
+							</li>
+						{/each}
+					</ul>
+				{:else}
+					<p class="muted">In no guild.</p>
+				{/if}
+			</section>
+
+			<a class="panel rise link" href={`/m/${masterId}/survey`}>
+				<h2>Theodolites</h2>
+				<span class="muted">Survey new land ›</span>
+			</a>
+		</div>
 	{/if}
 </main>
 
@@ -166,6 +215,45 @@
 		justify-content: space-between;
 		align-items: flex-start;
 		gap: 1rem;
+	}
+
+	.hero {
+		margin-bottom: 0.85rem;
+	}
+
+	.roster,
+	.skills {
+		display: grid;
+		gap: 0.6rem;
+		list-style: none;
+		margin: 0.6rem 0 0;
+		padding: 0;
+	}
+
+	.roster a,
+	.skills li {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+	}
+
+	.skills {
+		grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+	}
+
+	.skills img {
+		border-radius: 0.35rem;
+		image-rendering: pixelated;
+	}
+
+	.who {
+		display: grid;
+		flex: 1;
+		min-width: 0;
+	}
+
+	.who .muted {
+		font-size: 0.85rem;
 	}
 
 	.points {

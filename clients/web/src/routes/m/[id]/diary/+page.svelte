@@ -7,10 +7,12 @@
 	import { guarded } from '#lib/guard.ts';
 	import { live } from '#lib/live.svelte.ts';
 	import { speciesName } from '#lib/names.ts';
+	import Portrait from '#lib/components/Portrait.svelte';
 
 	const masterId = $derived(Number(page.params.id));
 	let lines = $state<DiaryEntry[] | null>(null);
 	let names = $state<Record<number, string>>({});
+	let species = $state<Record<number, string>>({});
 	let only = $state<number | null>(null);
 	let failure = $state<string | null>(null);
 
@@ -21,6 +23,7 @@
 			);
 			lines = diary;
 			names = Object.fromEntries(bestias.map((b) => [b.id, b.name ?? speciesName(b.species)]));
+			species = Object.fromEntries(bestias.map((b) => [b.id, b.species]));
 			failure = null;
 		} catch (e) {
 			failure = e instanceof Error ? e.message : String(e);
@@ -76,6 +79,7 @@
 				{#each group.lines as line, i (i)}
 					<p class="line" class:alarm={line.kind === 'DIED' || line.kind === 'WORK_PAUSED'}>
 						<span class="muted small">{time(line.atEpochMs)}</span>
+						{#if species[line.playerBestiaId]}<Portrait species={species[line.playerBestiaId]} size="1.6rem" />{:else}<span></span>{/if}
 						<span><strong>{names[line.playerBestiaId] ?? 'A Bestia'}</strong> {diaryText(line).charAt(0).toLowerCase() + diaryText(line).slice(1)}</span>
 					</p>
 				{/each}
@@ -107,7 +111,7 @@
 
 	.line {
 		display: grid;
-		grid-template-columns: 3.2rem 1fr;
+		grid-template-columns: 3.2rem 1.6rem 1fr;
 		gap: 0.5rem;
 		margin: 0.3rem 0;
 	}

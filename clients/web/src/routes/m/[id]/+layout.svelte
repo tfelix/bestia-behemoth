@@ -33,6 +33,13 @@
 		padding: 0.75rem var(--gutter) 0;
 	}
 
+	/* The rail has both of its things there. */
+	@media (min-width: 64rem) {
+		.bar {
+			display: none;
+		}
+	}
+
 	.back {
 		font-family: var(--label);
 		font-weight: 600;

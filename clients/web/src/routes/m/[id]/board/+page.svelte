@@ -130,7 +130,7 @@
 	);
 </script>
 
-<main class="page">
+<main class="page wide">
 	<div class="head">
 		<h1 class="title">Commissions</h1>
 		{#if !posting}<button class="btn" onclick={() => (posting = true)}>Post</button>{/if}
@@ -195,51 +195,53 @@
 	{:else if board === null}
 		<p class="muted">Reading the boards…</p>
 	{:else}
-		{#each groups as group (group.title)}
-			{#if group.items.length > 0}
-				<section class="panel">
-					<h2 class="label">{group.title}</h2>
-					{#each group.items as c (c.questId)}
-						<article class="commission">
-							<strong>{commissionTitle(c.titleKey, c.titleArgs)}{c.workerName ? ` (${c.workerName})` : ''}</strong>
-							<span class="muted small">
-								{KIND_NAMES[c.kind] ?? c.kind} · Lv {c.suggestedLevel} · {pay(c)}
-								{#if c.required > 1} · {c.progress} / {c.required}{/if}
-							</span>
-							<span class="muted small">
-								{c.status === 'OPEN' || c.status === 'CLOSING' ? `Ends ${age(c.deadlineEpochMs, now)}` : c.status.toLowerCase()}
-								{#if c.assigned} · {c.taken ? 'taken' : `collateral ${c.stake} gold`}{/if}
-							</span>
-							<div class="actions">
-								{#if c.role === 'OFFERED' && c.status === 'OPEN' && !c.taken}
-									<button class="btn" disabled={busy} onclick={() => act('PUT', `${path}/${c.questId}/sign${actorQuery}`, {}, 'Signed.')}>
-										Sign{c.assigned ? ` (${c.stake} gold collateral)` : ''}
-									</button>
-								{/if}
-								{#if c.role === 'POSTED' && c.status === 'OPEN'}
-									<button class="btn" disabled={busy} onclick={() => act('PUT', `${path}/${c.questId}/withdraw`, {}, 'Withdrawn.')}>
-										{c.taken ? 'Call off (pays the reward)' : 'Withdraw'}
-									</button>
-								{/if}
-								{#if c.role === 'ACCEPTED' && c.workerBestiaId != null && c.destinationEastMetres != null && c.destinationNorthMetres != null}
-									<a
-										class="btn"
-										href={routeLink(masterId, c.workerBestiaId, c.destinationEastMetres, c.destinationNorthMetres, c.destinationName ?? '')}
-									>
-										Plan route to {c.destinationName}
-									</a>
-								{/if}
-								{#if c.role === 'ACCEPTED'}
-									<button class="btn" disabled={busy} onclick={() => act('DELETE', `${path}/${c.questId}`, undefined, 'Given up.')}>
-										{c.assigned && (c.status === 'OPEN' || c.status === 'CLOSING') ? 'Give up (loses the collateral)' : 'Drop'}
-									</button>
-								{/if}
-							</div>
-						</article>
-					{/each}
-				</section>
-			{/if}
-		{/each}
+		<div class="columns">
+			{#each groups as group (group.title)}
+				{#if group.items.length > 0}
+					<section class="panel">
+						<h2 class="label">{group.title}</h2>
+						{#each group.items as c (c.questId)}
+							<article class="commission">
+								<strong>{commissionTitle(c.titleKey, c.titleArgs)}{c.workerName ? ` (${c.workerName})` : ''}</strong>
+								<span class="muted small">
+									{KIND_NAMES[c.kind] ?? c.kind} · Lv {c.suggestedLevel} · {pay(c)}
+									{#if c.required > 1} · {c.progress} / {c.required}{/if}
+								</span>
+								<span class="muted small">
+									{c.status === 'OPEN' || c.status === 'CLOSING' ? `Ends ${age(c.deadlineEpochMs, now)}` : c.status.toLowerCase()}
+									{#if c.assigned} · {c.taken ? 'taken' : `collateral ${c.stake} gold`}{/if}
+								</span>
+								<div class="actions">
+									{#if c.role === 'OFFERED' && c.status === 'OPEN' && !c.taken}
+										<button class="btn" disabled={busy} onclick={() => act('PUT', `${path}/${c.questId}/sign${actorQuery}`, {}, 'Signed.')}>
+											Sign{c.assigned ? ` (${c.stake} gold collateral)` : ''}
+										</button>
+									{/if}
+									{#if c.role === 'POSTED' && c.status === 'OPEN'}
+										<button class="btn" disabled={busy} onclick={() => act('PUT', `${path}/${c.questId}/withdraw`, {}, 'Withdrawn.')}>
+											{c.taken ? 'Call off (pays the reward)' : 'Withdraw'}
+										</button>
+									{/if}
+									{#if c.role === 'ACCEPTED' && c.workerBestiaId != null && c.destinationEastMetres != null && c.destinationNorthMetres != null}
+										<a
+											class="btn"
+											href={routeLink(masterId, c.workerBestiaId, c.destinationEastMetres, c.destinationNorthMetres, c.destinationName ?? '')}
+										>
+											Plan route to {c.destinationName}
+										</a>
+									{/if}
+									{#if c.role === 'ACCEPTED'}
+										<button class="btn" disabled={busy} onclick={() => act('DELETE', `${path}/${c.questId}`, undefined, 'Given up.')}>
+											{c.assigned && (c.status === 'OPEN' || c.status === 'CLOSING') ? 'Give up (loses the collateral)' : 'Drop'}
+										</button>
+									{/if}
+								</div>
+							</article>
+						{/each}
+					</section>
+				{/if}
+			{/each}
+		</div>
 	{/if}
 </main>
 

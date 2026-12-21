@@ -6,7 +6,9 @@
 	import { ApiError, getJson, sendJson } from '#lib/api/client.ts';
 	import type { AreaWrite, Bestia, BestiaPlace, BestiaPlaces, Catalog, MapMeta, MasterSheet, Place, PlaceDetail, Position, Service } from '#lib/api/model.ts';
 	import { routeTarget } from '#lib/board.ts';
+	import { mapIcon } from '#lib/art.ts';
 	import MapCard, { type Card } from '#lib/components/MapCard.svelte';
+	import MapLegend from '#lib/components/MapLegend.svelte';
 	import TravelSheet from '#lib/components/TravelSheet.svelte';
 	import { guarded } from '#lib/guard.ts';
 	import { live } from '#lib/live.svelte.ts';
@@ -76,11 +78,18 @@
 	let grid: L.GridLayer | null = null;
 	let pinMarker: L.Marker | null = null;
 	let showGrid = $state(false);
+	/** On a phone the legend opens over the map; a desktop always has it beside the map. */
+	let showLegend = $state(false);
 	/** The grid reference under the pointer, or of the middle of the map on a touch screen. */
 	let readout = $state('');
 	let query = $state('');
 	let found = $state<Place[]>([]);
 	let searchNote = $state<string | null>(null);
+
+	/** The game's marker icon with the pixel of it, as a fraction, that sits on the spot (`map_view.gd`'s anchors). */
+	function gameIcon(name: string, anchor: [number, number] = [0.5, 0.5]): L.Icon {
+		return L.icon({ className: 'game-icon', iconUrl: mapIcon(name) ?? '', iconSize: [ICON, ICON], iconAnchor: [anchor[0] * ICON, anchor[1] * ICON] });
+	}
 
 	const selected = $derived(bestias.find((b) => b.id === selectedId) ?? null);
 
@@ -294,9 +303,9 @@
 		layers.marks.clearLayers();
 		for (const mark of marks) {
 			L.marker([mark.value.north, mark.value.east], {
-				icon: L.divIcon({ className: 'mark', html: '<span></span>', iconSize: [14, 14], iconAnchor: [7, 7] })
+				icon: gameIcon('marker_mark', [0.19, 0.9])
 			})
-				.bindTooltip(mark.value.name, { direction: 'top', offset: [0, -6] })
+				.bindTooltip(mark.value.name, { direction: 'top', offset: [ICON * 0.3, -ICON * 0.9] })
 				.on('click', (e: L.LeafletMouseEvent) => {
 					L.DomEvent.stopPropagation(e);
 					openMark(mark);
@@ -321,7 +330,7 @@
 		layers.failures.clearLayers();
 		for (const [bestiaId, at] of Object.entries(gaveUpAt)) {
 			const b = bestias.find((x) => x.id === Number(bestiaId));
-			L.marker(latLng(at), { icon: L.divIcon({ className: 'gave-up', html: '✕', iconSize: [22, 22], iconAnchor: [11, 11] }) })
+			L.marker(latLng(at), { icon: gameIcon('marker_failure') })
 				.bindTooltip(`${b?.name ?? 'A Bestia'} gave up here`, { direction: 'top' })
 				.addTo(layers.failures);
 		}
@@ -348,7 +357,16 @@
 	/** The button keeps the choice in the notebook, so the game's map shows the grid too. */
 	function toggleGrid() {
 		setGrid(!showGrid);
-		const keep = { hiddenServiceKinds: prefs?.hiddenServiceKinds ?? [], gridOverlay: showGrid };
+		keepPrefs({ hiddenServiceKinds: prefs?.hiddenServiceKinds ?? [], gridOverlay: showGrid });
+	}
+
+	/** Kept with the grid, so the game's legend has the same kinds switched off. */
+	function toggleKind(kind: string) {
+		const off = prefs?.hiddenServiceKinds ?? [];
+		keepPrefs({ hiddenServiceKinds: off.includes(kind) ? off.filter((it) => it !== kind) : [...off, kind], gridOverlay: showGrid });
+	}
+
+	function keepPrefs(keep: MapPrefs) {
 		void notebook?.put(MAP_PREFS, SINGLE_KEY, keep).catch(() => {});
 	}
 
@@ -393,7 +411,7 @@
 		pinMarker?.remove();
 		pinMarker = L.marker(latLng(at), {
 			interactive: false,
-			icon: L.divIcon({ className: 'search-pin', html: '<span></span>', iconSize: [22, 22], iconAnchor: [11, 11] })
+			icon: gameIcon('marker_search', [0.4, 0.39])
 		}).addTo(map);
 		map.setView(latLng(at), Math.max(map.getZoom(), -4));
 	}
@@ -691,6 +709,8 @@
 		});
 	}
 
+	/** Edge of a marker icon in pixels. */
+	const ICON = 28;
 	/** As many as one journey may have. */
 	const MAX_STOPS = 15;
 	/** Tiles; the Bestia page changes it afterwards. */
@@ -709,6 +729,7 @@
 				<input type="search" placeholder="Place or grid reference (H12 41 37)" bind:value={query} aria-label="Find a place or grid reference" />
 			</form>
 			<button type="button" class="chip" class:on={showGrid} onclick={toggleGrid} aria-pressed={showGrid}>Grid</button>
+			<button type="button" class="chip legend-toggle" class:on={showLegend} onclick={() => (showLegend = !showLegend)} aria-pressed={showLegend}>Legend</button>
 			{#if searchNote}<p class="search-note">{searchNote}</p>{/if}
 			{#if found.length > 0}
 				<ul class="found">
@@ -720,33 +741,36 @@
 		</div>
 		{#if readout}<span class="readout label">{readout}</span>{/if}
 		{#if card}<MapCard {card} onclose={() => (card = null)} />{/if}
-		{#if bestias.length > 0}
-			<TravelSheet
-				{bestias}
-				{routes}
-				{selectedId}
-				bind:routeMode
-				{draft}
-				{busy}
-				{note}
-				onselect={pick}
-				onsend={send}
-				onclear={cancel}
-				onsave={keepRoute}
-				onstop={stop}
-				onroute={sendAlong}
-				onrename={rename}
-				ondelete={forget}
-			/>
-		{/if}
+		<div class="side" class:legend-open={showLegend}>
+			{#if bestias.length > 0}
+				<TravelSheet
+					{bestias}
+					{routes}
+					{selectedId}
+					bind:routeMode
+					{draft}
+					{busy}
+					{note}
+					onselect={pick}
+					onsend={send}
+					onclear={cancel}
+					onsave={keepRoute}
+					onstop={stop}
+					onroute={sendAlong}
+					onrename={rename}
+					ondelete={forget}
+				/>
+			{/if}
+			<MapLegend hidden={prefs?.hiddenServiceKinds ?? []} ontoggle={toggleKind} />
+		</div>
 	</div>
-	<p class="legend label">Tap the map for what is there · Route: each tap a stop · each way is drawn in its Bestia's colour · fog is ground you have not charted</p>
+	<p class="help label">Tap the map for what is there · Route: each tap a stop · each way is drawn in its Bestia's colour · fog is ground you have not charted</p>
 </main>
 
 <style>
 	.map-page {
 		position: fixed;
-		inset: 3rem 0 calc(var(--nav-height) + env(safe-area-inset-bottom)) 0;
+		inset: 3rem 0 calc(var(--nav-height) + env(safe-area-inset-bottom)) var(--rail-width);
 		display: flex;
 		flex-direction: column;
 	}
@@ -755,10 +779,13 @@
 		position: relative;
 		flex: 1;
 		display: flex;
+		min-height: 0;
 	}
 
 	.map {
 		flex: 1;
+		/* Keeps Leaflet's own layers, up to 1000, under the sheets. */
+		isolation: isolate;
 		background: repeating-linear-gradient(45deg, #17130f 0 8px, #1b1612 8px 16px);
 	}
 
@@ -812,93 +839,25 @@
 		font: 700 0.7rem var(--label);
 	}
 
-	.map :global(.service span) {
+	.map :global(.service img) {
 		display: block;
 		width: 100%;
 		height: 100%;
+	}
+
+	.map :global(.service img),
+	.map :global(.game-icon) {
+		image-rendering: pixelated;
+	}
+
+	.map :global(.service span) {
+		display: block;
+		width: 60%;
+		height: 60%;
+		margin: 20%;
 		border: 2px solid #261c14;
 		border-radius: 50%;
 		background: #f5c74d;
-	}
-
-	.map :global(.service-market span) {
-		background: #f08c3d;
-		border-radius: 0;
-		transform: rotate(45deg) scale(0.8);
-	}
-
-	.map :global(.service-inn span) {
-		background: #94cc66;
-		border-radius: 0;
-		clip-path: polygon(50% 0, 100% 40%, 100% 100%, 0 100%, 0 40%);
-	}
-
-	.map :global(.service-temple span) {
-		background: #f5f2e0;
-		border-radius: 0;
-		clip-path: polygon(50% 0, 95% 100%, 5% 100%);
-	}
-
-	.map :global(.service-guard span) {
-		background: #db4d47;
-		border-radius: 0 0 50% 50%;
-	}
-
-	.map :global(.service-ward_stone span) {
-		background: #b894f5;
-		border-radius: 30% 30% 10% 10%;
-	}
-
-	.map :global(.service-town span) {
-		background: #c79a5e;
-		border-radius: 0;
-		clip-path: polygon(10% 0, 90% 0, 90% 55%, 60% 55%, 60% 100%, 40% 100%, 40% 55%, 10% 55%);
-	}
-
-	.map :global(.service-post_office span) {
-		background: #e3d6b8;
-		border-radius: 0;
-		clip-path: polygon(0 15%, 100% 15%, 100% 85%, 0 85%);
-	}
-
-	.map :global(.service-bestia_center span) {
-		background: #ed85a8;
-		border-radius: 0;
-		clip-path: polygon(50% 25%, 65% 5%, 87% 5%, 100% 25%, 93% 52%, 50% 100%, 7% 52%, 0 25%, 13% 5%, 35% 5%);
-	}
-
-	.map :global(.service-empyrite_seed span) {
-		background: #ffe68c;
-		border-radius: 0;
-		clip-path: polygon(50% 10%, 82% 90%, 18% 90%);
-	}
-
-	.map :global(.service-stronghold span) {
-		background: #f2b81f;
-		border-radius: 0;
-		clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
-	}
-
-	.map :global(.service-world_event span) {
-		background: #eb5c9e;
-		border-radius: 0;
-		clip-path: polygon(50% 0, 63% 37%, 100% 50%, 63% 63%, 50% 100%, 37% 63%, 0 50%, 37% 37%);
-	}
-
-	.map :global(.service-atonement_shrine span) {
-		background: #e6e0ff;
-		border-radius: 0;
-		clip-path: polygon(30% 0, 70% 0, 70% 70%, 100% 70%, 100% 100%, 0 100%, 0 70%, 30% 70%);
-	}
-
-	.map :global(.mark span) {
-		display: block;
-		width: 100%;
-		height: 100%;
-		border: 2px solid #1a1410;
-		border-radius: 50% 50% 50% 0;
-		background: #9fd8ff;
-		transform: rotate(-45deg);
 	}
 
 	.map :global(.carry-chest span) {
@@ -916,15 +875,6 @@
 		width: 100%;
 		height: 100%;
 		font-size: 1.25rem;
-		text-shadow: 0 0 3px #000, 0 0 3px #000;
-	}
-
-	.map :global(.gave-up) {
-		display: grid;
-		place-items: center;
-		color: var(--bad);
-		font-size: 1.3rem;
-		font-weight: 700;
 		text-shadow: 0 0 3px #000, 0 0 3px #000;
 	}
 
@@ -996,19 +946,71 @@
 		pointer-events: none;
 	}
 
-	.map :global(.search-pin span) {
-		display: block;
-		width: 100%;
-		height: 100%;
-		border: 3px solid var(--brass);
-		border-radius: 50%;
-		box-shadow: 0 0 0 2px #1a1410;
-	}
-
-	.legend {
+	.help {
 		margin: 0;
 		padding: 0.4rem var(--gutter);
 		text-align: center;
 	}
 
+	/* Without a box of its own on a phone, where its sheets lie over the map. */
+	.side {
+		display: contents;
+	}
+
+	.side > :global(.legend) {
+		display: none;
+	}
+
+	.side.legend-open > :global(.legend) {
+		position: absolute;
+		inset: 3.4rem 0.5rem auto;
+		z-index: 650;
+		display: block;
+		max-height: calc(100% - 4rem);
+		margin: 0;
+		overflow-y: auto;
+	}
+
+	@media (min-width: 64rem) {
+		.map-page {
+			top: 0;
+		}
+
+		.side {
+			order: -1;
+			display: block;
+			flex: none;
+			width: 21rem;
+			padding: 0.85rem;
+			overflow-y: auto;
+			border-right: 1px solid var(--edge);
+			background: var(--leather);
+		}
+
+		.side > :global(.sheet) {
+			position: static;
+			max-height: none;
+		}
+
+		.side > :global(.legend),
+		.side.legend-open > :global(.legend) {
+			position: static;
+			display: block;
+			max-height: none;
+			margin-top: 0.85rem;
+		}
+
+		.legend-toggle {
+			display: none;
+		}
+
+		/* Beside the panel rather than across it. */
+		.map-tools {
+			left: calc(21rem + 3.2rem);
+		}
+
+		.readout {
+			left: calc(21rem + 0.5rem);
+		}
+	}
 </style>
