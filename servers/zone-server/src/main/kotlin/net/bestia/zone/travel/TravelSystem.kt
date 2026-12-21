@@ -10,6 +10,7 @@ import net.bestia.zone.identity.ecs.Account
 import net.bestia.zone.movement.ecs.MoveSystem
 import net.bestia.zone.movement.ecs.Path
 import net.bestia.zone.movement.ecs.Position
+import net.bestia.zone.movement.ecs.Speed
 import net.bestia.zone.spoor.ActorSignatureSystem
 import net.bestia.zone.travel.knowledge.Knower
 import net.bestia.zone.util.EntityId
@@ -35,7 +36,7 @@ class TravelSystem(
   /** A leg laid this tick is walked this tick, and signed before it is walked. */
   override val before = setOf(ActorSignatureSystem::class, MoveSystem::class)
 
-  override val reads: ComponentClassSet = setOf(Position::class, Dead::class, Account::class) + Knower.READS
+  override val reads: ComponentClassSet = setOf(Position::class, Speed::class, Dead::class, Account::class) + Knower.READS
 
   override val writes: ComponentClassSet = setOf(Journey::class, Path::class, SimulationAnchor::class)
 

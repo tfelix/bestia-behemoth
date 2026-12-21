@@ -19,6 +19,8 @@ data class MoveEntityCMSG(
   val name: String = "",
   /** The notebook key of the saved route it follows. */
   val routeKey: String? = null,
+  /** Which of the client's clicks this is; see [net.bestia.zone.movement.ecs.Path.click]. */
+  val click: Int = 0,
 ) : CMSG {
   companion object {
     fun fromBnet(accountId: Long, move: MoveEntityProto.MoveEntity): MoveEntityCMSG {
@@ -30,6 +32,7 @@ data class MoveEntityCMSG(
         firstLeg = if (move.hasFirstLeg()) DeltaPaths.decode(move.firstLeg) else emptyList(),
         name = move.name,
         routeKey = move.routeKey.ifEmpty { null },
+        click = move.click,
       )
     }
   }

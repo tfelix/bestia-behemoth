@@ -8,11 +8,19 @@ option java_outer_classname = "CastingComponentSmsgProto";
 // Broadcast to everyone in range while an entity channels a skill, driving the cast bar above its
 // head. Re-sent periodically so the client stays corrected against clock drift; the client
 // interpolates remaining_seconds locally in between. Removal of the underlying component re-sends
-// this same message with removed = true - covering both a completed and an interrupted cast, since
-// either way the bar simply goes away.
+// this same message with removed = true, and outcome says how the cast ended.
+enum CastOutcome {
+  CAST_INTERRUPTED = 0;
+  CAST_COMPLETED = 1;
+}
+
 message CastingComponentSMSG {
   reserved 1; // entity_id, now on EntityUpdate
   float remaining_seconds = 2;
   float total_seconds = 3;
   bool removed = 4;
+  // Which skill is being cast, so the caster's own client can match it to the key it pressed.
+  uint32 skill_id = 5;
+  // Set together with removed.
+  CastOutcome outcome = 6;
 }

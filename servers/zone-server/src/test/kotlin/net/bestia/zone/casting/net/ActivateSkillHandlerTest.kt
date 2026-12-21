@@ -95,7 +95,7 @@ class ActivateSkillHandlerTest {
 
     handlerFor(caster, skill(castTime = 0f, script = "HideToggle"), HideToggle()).handle(world, activate(world.spawnCaster()))
 
-    verify(exactly = 0) { skillExecution.execute(any(), any(), any(), any(), any(), any(), any()) }
+    verify(exactly = 0) { skillExecution.execute(any(), any(), any(), any(), any(), any(), any(), any()) }
   }
 
   @Test
@@ -106,7 +106,7 @@ class ActivateSkillHandlerTest {
 
     assertFalse(world.has(caster, Casting::class), "a skill with no cast time must not attach a cast bar")
     verify(exactly = 1) {
-      skillExecution.execute(any(), caster, SKILL_ID, 1, target, null)
+      skillExecution.execute(any(), caster, SKILL_ID, 1, target, null, tellCaster = true)
     }
   }
 
@@ -116,7 +116,7 @@ class ActivateSkillHandlerTest {
     handlerFor(caster, skill(castTime = 2f)).handle(world, activate(world.spawnCaster()))
 
     assertTrue(world.has(caster, Casting::class), "a skill with a cast time is resolved by CastingSystem later")
-    verify(exactly = 0) { skillExecution.execute(any(), any(), any(), any(), any(), any()) }
+    verify(exactly = 0) { skillExecution.execute(any(), any(), any(), any(), any(), any(), any(), any()) }
   }
 
   @Test
@@ -164,7 +164,7 @@ class ActivateSkillHandlerTest {
     handlerFor(caster, skill(castTime = 0f)).handle(world, activate(caster))
 
     assertFalse(world.has(caster, Casting::class))
-    verify(exactly = 0) { skillExecution.execute(any(), any(), any(), any(), any(), any()) }
+    verify(exactly = 0) { skillExecution.execute(any(), any(), any(), any(), any(), any(), any(), any()) }
   }
 
   /** An unlearned skill counts as level 0, so asking for level 0 used to pass the "known at this level" check. */
@@ -174,7 +174,7 @@ class ActivateSkillHandlerTest {
 
     handlerFor(caster, skill(castTime = 0f)).handle(world, activate(caster, skillLevel = 0))
 
-    verify(exactly = 0) { skillExecution.execute(any(), any(), any(), any(), any(), any()) }
+    verify(exactly = 0) { skillExecution.execute(any(), any(), any(), any(), any(), any(), any(), any()) }
   }
 
   @Test
@@ -183,7 +183,7 @@ class ActivateSkillHandlerTest {
 
     handlerFor(caster, skill(castTime = 0f)).handle(world, activate(caster, skillLevel = -1))
 
-    verify(exactly = 0) { skillExecution.execute(any(), any(), any(), any(), any(), any()) }
+    verify(exactly = 0) { skillExecution.execute(any(), any(), any(), any(), any(), any(), any(), any()) }
   }
 
   @Test
@@ -192,7 +192,7 @@ class ActivateSkillHandlerTest {
 
     handlerFor(caster, skill(castTime = 0f, targetType = SkillTargetType.GROUND)).handle(world, activate(caster))
 
-    verify(exactly = 1) { skillExecution.execute(any(), caster, SKILL_ID, 1, null, Vec3L.ZERO) }
+    verify(exactly = 1) { skillExecution.execute(any(), caster, SKILL_ID, 1, null, Vec3L.ZERO, tellCaster = true) }
   }
 
   @Test
@@ -201,7 +201,7 @@ class ActivateSkillHandlerTest {
 
     handlerFor(caster, skill(castTime = 0f, targetType = SkillTargetType.ENEMY)).handle(world, activate(NO_TARGET))
 
-    verify(exactly = 0) { skillExecution.execute(any(), any(), any(), any(), any(), any()) }
+    verify(exactly = 0) { skillExecution.execute(any(), any(), any(), any(), any(), any(), any(), any()) }
   }
 
   @Test
@@ -211,7 +211,7 @@ class ActivateSkillHandlerTest {
 
     handlerFor(caster, skill(castTime = 0f, targetType = SkillTargetType.ENEMY)).handle(world, activate(warded))
 
-    verify(exactly = 0) { skillExecution.execute(any(), any(), any(), any(), any(), any()) }
+    verify(exactly = 0) { skillExecution.execute(any(), any(), any(), any(), any(), any(), any(), any()) }
     verify { messages.sendToPlayer(ACCOUNT_ID, OperationErrorSMSG(OpError.COMBAT_TARGET_WARDED)) }
   }
 
@@ -222,7 +222,7 @@ class ActivateSkillHandlerTest {
 
     handlerFor(caster, skill(castTime = 0f, targetType = SkillTargetType.FRIENDLY)).handle(world, activate(NO_TARGET))
 
-    verify(exactly = 1) { skillExecution.execute(any(), caster, SKILL_ID, 1, caster, null) }
+    verify(exactly = 1) { skillExecution.execute(any(), caster, SKILL_ID, 1, caster, null, tellCaster = true) }
   }
 
   private fun activate(target: EntityId, skillLevel: Int = 1) = ActivateSkillCMSG(

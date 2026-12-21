@@ -63,6 +63,17 @@ data class Path(
    */
   var startOffset: Float = 0f
 
+  /** The newest player click this walk answers, 0 for one no player clicked. The client matches its prediction to it. */
+  var click: Int = 0
+    private set
+
+  /** Announces the walk as the answer to [click] even when its waypoints stay the same: the client waits for one. */
+  fun answer(click: Int) {
+    if (this.click == click) return
+    this.click = click
+    markDirty()
+  }
+
   val path: List<Vec3L>
     get() = _path.toList()
 
@@ -152,7 +163,8 @@ data class Path(
     return PathSMSG(
       entityId = entityId,
       path = path,
-      startOffset = startOffset
+      startOffset = startOffset,
+      click = click,
     )
   }
 
@@ -167,7 +179,8 @@ data class Path(
     return PathSMSG(
       entityId = entityId,
       path = emptyList(),
-      stopPosition = world.get(entityId, Position::class)?.toVec3L()
+      stopPosition = world.get(entityId, Position::class)?.toVec3L(),
+      click = click,
     )
   }
 

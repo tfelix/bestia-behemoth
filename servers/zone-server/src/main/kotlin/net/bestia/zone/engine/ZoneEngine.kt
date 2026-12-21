@@ -110,6 +110,12 @@ class ZoneEngine(
   private val stepSeconds = 1f / config.tickRate
   private var clock = FixedStepClock(stepNanos, MAX_CATCH_UP_STEPS, System.nanoTime())
 
+  /**
+   * How far the world has been simulated, in Unix milliseconds. Not the time a batch leaves: a late tick would make
+   * every walk in it look late to the clients that play it back.
+   */
+  private var simulatedMillis = System.currentTimeMillis().toDouble()
+
   init {
     tickMetrics.anomalySource("tick_sql") { TickSqlGuard.violations.get().toLong() }
 
@@ -152,7 +158,7 @@ class ZoneEngine(
   fun start() {
     if (running) return
     running = true
-    clock = FixedStepClock(stepNanos, MAX_CATCH_UP_STEPS, System.nanoTime())
+    restartClock()
 
     // execute, not submit: a Future nobody reads would swallow the error that ends the loop.
     tickExecutor.execute {
@@ -194,8 +200,13 @@ class ZoneEngine(
     if (fence.state() == WriteFence.State.OPEN) return false
 
     Thread.sleep(FENCED_POLL_MILLIS)
-    clock = FixedStepClock(stepNanos, MAX_CATCH_UP_STEPS, System.nanoTime())
+    restartClock()
     return true
+  }
+
+  private fun restartClock() {
+    clock = FixedStepClock(stepNanos, MAX_CATCH_UP_STEPS, System.nanoTime())
+    simulatedMillis = System.currentTimeMillis().toDouble()
   }
 
   private fun tickSafely(skippedTime: Float) {
@@ -289,6 +300,7 @@ class ZoneEngine(
     outbox.collect {
       val started = System.nanoTime()
       world.tick(deltaTime, skippedTime)
+      simulatedMillis += (deltaTime + skippedTime) * 1000.0
 
       val ticked = System.nanoTime()
       syncDirtyComponents()
@@ -358,7 +370,7 @@ class ZoneEngine(
     val tick = world.tickCount
 
     batches.forEach { accountId, updates ->
-      val batch = StateBatchSMSG(tick, updates)
+      val batch = StateBatchSMSG(tick, updates, simulatedMillis.toLong())
       outMessageProcessor.sendToPlayer(accountId, batch)
     }
   }

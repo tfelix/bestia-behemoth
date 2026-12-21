@@ -48,7 +48,7 @@ class AttackSystem(
   override fun update(world: World, deltaTime: Float) {
     world.query(AttackDelay::class).each { _ ->
       val delay = get<AttackDelay>()
-      delay.remainingSeconds = (delay.remainingSeconds - deltaTime).coerceAtLeast(0f)
+      delay.countDown(deltaTime + world.skippedTime)
     }
 
     world.query(AttackTarget::class).each { id ->

@@ -12,4 +12,15 @@ import net.bestia.zone.ecs.core.Component
  */
 class AttackDelay(
   var remainingSeconds: Float = 0f
-) : Component
+) : Component {
+
+  /** A sliver left over by rounding counts as ready, or the swing would wait a whole tick for it. */
+  fun countDown(seconds: Float) {
+    val left = remainingSeconds - seconds
+    remainingSeconds = if (left < READY_TOLERANCE_SECONDS) 0f else left
+  }
+
+  private companion object {
+    const val READY_TOLERANCE_SECONDS = 0.001f
+  }
+}

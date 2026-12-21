@@ -234,7 +234,8 @@ class ActivateSkillHandler(
         skillLevel = msg.skillLevel,
         targetEntityId = targetEntityId,
         targetPosition = targetPosition,
-        args = msg.args
+        args = msg.args,
+        tellCaster = true,
       )
     }
 

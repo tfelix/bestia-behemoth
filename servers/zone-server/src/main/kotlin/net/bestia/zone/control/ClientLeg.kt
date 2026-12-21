@@ -26,14 +26,16 @@ class ClientLeg(
   private val zoneConfig: WorldRulesConfig,
 ) {
 
-  fun adopt(world: World, id: EntityId, steps: List<Vec3L>) {
+  /** [click] is the client's number for this order, which every walk that answers it carries. */
+  fun adopt(world: World, id: EntityId, steps: List<Vec3L>, click: Int = 0) {
     if (steps.isEmpty()) return
 
     val position = world.get(id, Position::class)
     val existing = world.get(id, Path::class)?.takeUnless { it.isEmpty }
 
-    // Searched again only once these run out, not straight away: see LegRefiner.isDue.
-    world.get(id, Journey::class)?.secondsSinceRefined = 0f
+    val journey = world.get(id, Journey::class)
+    // The steps below are walked first; LegRefiner carries on from them.
+    journey?.secondsSinceRefined = 0f
 
     // Capped before anything is checked: every step costs a check under the world lock and goes to every viewer.
     val requested = steps.take(zoneConfig.maxMovePathSteps)
@@ -44,7 +46,9 @@ class ClientLeg(
     // walk, neither side cuts the step under way, and a client a trip ahead of this one joins further along.
     val joinAt = existing?.indexOfColumn(requested.first()) ?: -1
     if (existing != null && joinAt >= 0) {
-      existing.rerouteAfter(joinAt, walkableStepsOf(existing.path[joinAt], requested.drop(1)))
+      val room = (zoneConfig.maxMovePathSteps - joinAt - 1).coerceAtLeast(0)
+      existing.rerouteAfter(joinAt, walkableStepsOf(existing.path[joinAt], requested.drop(1).take(room)))
+      existing.answer(click)
       return
     }
 
@@ -54,9 +58,12 @@ class ClientLeg(
     // carried on to where the client had been. So it is joined on after the walk instead.
     val last = existing?.lastWaypoint
     if (existing != null && last != null && isAdjacent(last, requested.first())) {
-      val steps = walkableStepsOf(last, requested)
+      // The whole walk stays within the limit, not each leg: it is sent to every viewer again on every append.
+      val room = (zoneConfig.maxMovePathSteps - existing.remainingSteps).coerceAtLeast(0)
+      val steps = walkableStepsOf(last, requested.take(room))
       if (steps.isNotEmpty()) {
         existing.appendPath(steps)
+        existing.answer(click)
         return
       }
     }
@@ -82,14 +89,17 @@ class ClientLeg(
       // Not a denial message: there is nothing for the player to do differently, and see walkableStepsOf on
       // why a toast for an ordinary misjudged click is noise. The gap is the server's to close.
       position?.markDirty()
+      // The journey itself stands, so its own way there is planned now and answers the click.
+      journey?.secondsSinceRefined = Float.MAX_VALUE
 
       return
     }
 
     if (existing != null) {
       existing.setPath(validPath)
+      existing.answer(click)
     } else {
-      world.add(id, Path(validPath.toMutableList()))
+      world.add(id, Path(validPath.toMutableList())).answer(click)
     }
   }
 
