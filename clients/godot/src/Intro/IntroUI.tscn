@@ -59,7 +59,7 @@ window_title = "Inventory"
 visible = false
 layout_mode = 1
 content = ExtResource("11_equipment")
-window_title = "Equipment"
+window_title = "WINDOW_CHARACTER"
 
 [node name="ReadableSheet" type="PanelContainer" parent="."]
 visible = false

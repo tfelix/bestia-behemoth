@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://Game/UI/StatusPoints/status_points.gd" id="1_st_pts"]
 [ext_resource type="PackedScene" path="res://Game/UI/StatusPoints/StatusRow/StatusRow.tscn" id="2_st_row"]
+[ext_resource type="Texture2D" path="res://Theme/Icons/award.svg" id="3_award"]
 
 [node name="StatusPoints" type="PanelContainer"]
 offset_right = 430.0
@@ -12,6 +13,40 @@ script = ExtResource("1_st_pts")
 [node name="VBoxContainer" type="VBoxContainer" parent="."]
 layout_mode = 2
 theme_override_constants/separation = 8
+
+[node name="IdentityMargin" type="MarginContainer" parent="VBoxContainer"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 16
+
+[node name="Identity" type="HBoxContainer" parent="VBoxContainer/IdentityMargin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="MasterName" type="Label" parent="VBoxContainer/IdentityMargin/Identity"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Heading"
+
+[node name="MasterLevel" type="Label" parent="VBoxContainer/IdentityMargin/Identity"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"Caption"
+
+[node name="HonorIcon" type="TextureRect" parent="VBoxContainer/IdentityMargin/Identity"]
+self_modulate = Color(0.639, 0.62, 0.576, 1)
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("3_award")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="HonorLabel" type="Label" parent="VBoxContainer/IdentityMargin/Identity"]
+unique_name_in_owner = true
+layout_mode = 2
 
 [node name="RowsMargin" type="MarginContainer" parent="VBoxContainer"]
 layout_mode = 2
@@ -118,11 +153,5 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "STATUS_POINTS_CANCEL"
 
-[node name="CloseButton" type="Button" parent="VBoxContainer/FooterMargin/FooterRow"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "READABLE_CLOSE"
-
 [connection signal="pressed" from="VBoxContainer/FooterMargin/FooterRow/ConfirmButton" to="." method="_on_confirm_button_pressed"]
 [connection signal="pressed" from="VBoxContainer/FooterMargin/FooterRow/CancelButton" to="." method="_on_cancel_button_pressed"]
-[connection signal="pressed" from="VBoxContainer/FooterMargin/FooterRow/CloseButton" to="." method="_on_close_button_pressed"]

@@ -23,9 +23,14 @@ const _SERVICES_REFRESH_SECONDS := 120.0
 
 @onready var _view: MapView = $Margin/View
 @onready var _hint: Label = $Margin/Hint
+## Where the player stands, as a grid reference. Its tooltip has the voxel, in the order /carve takes it.
+@onready var _reference: Label = $Margin/Reference
+
+var _entities: EntityManager
 
 
 func setup(source: MapSource, entities: Node) -> void:
+	_entities = entities as EntityManager
 	_view.follow_player = true
 	_view.interactive = false
 	_view.pointed.connect(func(at: Vector2) -> void: pointed.emit(at))
@@ -46,6 +51,16 @@ func _ready() -> void:
 	add_to_group("world_blocking_ui")
 	visible = false
 	_hint.text = "M"
+
+
+## Polled, since the server sends a position only every few tiles of a walk.
+func _process(_delta: float) -> void:
+	var player := _entities.get_controlled_entity() if visible and _entities != null else null
+	if player == null:
+		return
+	_reference.text = _view.grid_ref_of(_view.player_metres())
+	var voxel := Vector3i(TileSpace.to_server_axes(player.get_logical_position()))
+	_reference.tooltip_text = "%d %d %d" % [voxel.x, voxel.y, voxel.z]
 
 
 ## The player's own marks, drawn here as well as on the overlay.

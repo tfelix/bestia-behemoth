@@ -6,6 +6,6 @@
 [resource]
 script = ExtResource("1_hint")
 id = &"level_up"
-step_targets = Array[StringName]([&"menu_status", &"menu_skills"])
+step_targets = Array[StringName]([&"menu_character", &"menu_skills"])
 closes_on_read = true
 icon = ExtResource("2_icon")

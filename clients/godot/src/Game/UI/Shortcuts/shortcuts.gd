@@ -7,6 +7,9 @@ const SHARED_MARK := ShortcutContainer.SHARED_MARK
 ## The emote bar was edited, another master's was loaded, or the controlled body changed what it can play.
 signal emote_bar_changed
 
+signal skills_win_toggled
+signal emotes_win_toggled
+
 ## Assigned by Game/UI/ui.gd after WidgetWindow instantiates the Inventory content, which
 ## happens later than this node's own _ready() - so the signal connection can't happen
 ## inline here and is deferred to the setter instead.
@@ -18,6 +21,8 @@ signal emote_bar_changed
 
 @onready var _rows: VBoxContainer = %Rows
 @onready var _pager: VBoxContainer = %PagerButtons
+@onready var _skills_button: Button = %Skills
+@onready var _emotes_button: Button = %Emotes
 
 var _shortcut_containers: Array[ShortcutContainer] = []
 var _layer_label: Label
@@ -42,9 +47,31 @@ var _guild_synced := false
 func _ready() -> void:
 	add_to_group("world_blocking_ui")
 	_build_pager()
+	_wire_window_button(_skills_button, &"toggle_skills", skills_win_toggled)
+	_wire_window_button(_emotes_button, &"toggle_emotes", emotes_win_toggled)
 	_collect_shortcut_containers()
 	_connect_signals()
 	load_shortcuts()
+
+
+## The global Input state, so a key works whichever control has the focus.
+func _process(_delta: float) -> void:
+	if Input.is_action_just_pressed("toggle_skills"):
+		skills_win_toggled.emit()
+	if Input.is_action_just_pressed("toggle_emotes"):
+		emotes_win_toggled.emit()
+
+
+## The button shows only an icon, so its tooltip names the key that opens the same window.
+func _wire_window_button(button: Button, hotkey_action: StringName, toggled: Signal) -> void:
+	button.pressed.connect(func() -> void: toggled.emit())
+	var hotkey := Hotkeys.label_of(hotkey_action)
+	if not hotkey.is_empty():
+		button.tooltip_text = "%s (%s)" % [tr(button.tooltip_text), hotkey]
+
+
+func tutorial_targets() -> Dictionary[StringName, Control]:
+	return {&"shortcuts": self, &"menu_skills": _skills_button}
 
 
 func _shortcut_input(event: InputEvent) -> void:

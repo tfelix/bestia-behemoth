@@ -16,7 +16,7 @@ const _COMBAT_CALM_MSEC := 6000
 
 const _DEFAULT_ICON := preload("res://Theme/Icons/info-circle.svg")
 
-## A key's name in hint text: [code]{key:toggle_equipment}[/code] reads [code][E][/code] on a default keyboard.
+## A key's name in hint text: [code]{key:toggle_character}[/code] reads [code][Alt+T][/code] on a default keyboard.
 static var _KEY_PATTERN := RegEx.create_from_string("\\{key:(\\w+)\\}")
 
 @export var hints: Array[TutorialHint] = []

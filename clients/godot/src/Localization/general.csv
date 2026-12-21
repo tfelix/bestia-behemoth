@@ -2353,9 +2353,8 @@ SETTINGS_TUTORIAL_HINTS,Show tutorial hints,Tutorial-Hinweise anzeigen
 SETTINGS_TUTORIAL_SEEN,Seen them all,Alle gesehen
 SETTINGS_TUTORIAL_RESET,Show all hints again,Alle Hinweise erneut zeigen
 SETTINGS_TUTORIAL_RESET_TIP,Every hint shows again when its moment comes.,"Jeder Hinweis erscheint wieder, wenn sein Moment kommt."
-SETTINGS_KEY_STATUS,Status,Status
+SETTINGS_KEY_CHARACTER,Character,Charakter
 SETTINGS_KEY_INVENTORY,Inventory,Inventar
-SETTINGS_KEY_EQUIPMENT,Equipment,Ausrüstung
 SETTINGS_KEY_SKILLS,Skills,Fertigkeiten
 SETTINGS_KEY_PARTY,Party,Gruppe
 SETTINGS_KEY_GUILD,Guild,Gilde
@@ -2633,11 +2632,10 @@ Doppelklicke einen Platz, um ihn abzulegen."
 EQUIPMENT_QUIVER_TITLE,Quiver - shot from the left,Köcher - wird von links verschossen
 MAP_TITLE,Map,Landkarte
 MAP_CLOSE_HINT,M or Esc to close,M oder Esc zum Schließen
-MASTER_PROFILE_HONOR,Honor %d,Ehre %d
-MASTER_PROFILE_HONOR_TIP,Honor,Ehre
-MASTER_PROFILE_MENU_STATUS,Status,Status
+STATUS_POINTS_HONOR,Honor %d,Ehre %d
+MASTER_PROFILE_MENU_CHARACTER,Character,Charakter
+MASTER_PROFILE_MENU_SOCIAL,Social,Soziales
 MASTER_PROFILE_MENU_ITEMS,Items,Gegenstände
-MASTER_PROFILE_MENU_EQUIP,Equip,Ausrüstung
 MASTER_PROFILE_MENU_SKILLS,Skills,Fertigkeiten
 MASTER_PROFILE_MENU_PARTY,Party,Gruppe
 MASTER_PROFILE_MENU_GUILD,Guild,Gilde
@@ -2731,8 +2729,7 @@ SHORTCUTS_SHARED_SLOT_TIP,Shared slot %s: your master and every bestia use it.\n
 SHORTCUTS_SKILL_TIP,%s (Lv. %d),%s (St. %d)
 SKILLS_REQUIREMENT,%s Lv. %d,%s St. %d
 WINDOW_INVENTORY,Inventory,Inventar
-WINDOW_EQUIPMENT,Equipment,Ausrüstung
-WINDOW_STATUS,Status,Status
+WINDOW_CHARACTER,Character,Charakter
 WINDOW_CRAFTING,Crafting,Herstellung
 WINDOW_TRADE,Trade,Handel
 WINDOW_SHOP,Shop,Laden

@@ -36,7 +36,7 @@ func _ready() -> void:
 			_inventory_opened_by_storage = false
 	)
 	_master_profile.inventory_win_toggled.connect(func() -> void: _inventory_win.visible = not _inventory_win.visible)
-	_master_profile.equipment_win_toggled.connect(func() -> void: _equipment_win.visible = not _equipment_win.visible)
+	_master_profile.character_win_toggled.connect(func() -> void: _equipment_win.visible = not _equipment_win.visible)
 
 	for marker: Control in [_chest_marker, _apple_marker, _doerthe_marker, _tree_marker]:
 		marker.size = _MARKER_SIZE

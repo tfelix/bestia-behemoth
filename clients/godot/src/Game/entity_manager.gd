@@ -415,8 +415,7 @@ func _on_entity_message_received(msg: EntitySMSG) -> void:
 		# no handling so far
 		pass
 	elif msg is HonorComponentSMSG:
-		# no handling so far
-		pass
+		entity.update_honor(msg)
 	elif msg is DeadComponentSMSG:
 		entity.update_dead(msg)
 	elif msg is HealthComponentSMSG:

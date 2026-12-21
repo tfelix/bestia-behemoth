@@ -5,6 +5,6 @@
 [resource]
 script = ExtResource("1_hint")
 id = &"bow_quiver"
-step_targets = Array[StringName]([&"menu_equip", &"equipment_quiver"])
+step_targets = Array[StringName]([&"menu_character", &"equipment_quiver"])
 advance_when_next_shows = true
 closes_on_read = true

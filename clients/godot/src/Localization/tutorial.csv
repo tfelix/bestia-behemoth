@@ -9,11 +9,11 @@ TUTORIAL_HUD_TEXT_1,"The red bar is your health, the blue bar your mana, the gre
 TUTORIAL_MOVE_TITLE,Walking,Laufen
 TUTORIAL_MOVE_TEXT_1,"Click the ground to walk there. Hold the right mouse button to turn the camera, and scroll to zoom.","Klicke auf den Boden, um dorthin zu laufen. Halte die rechte Maustaste gedrückt, um die Kamera zu drehen, und scrolle zum Zoomen."
 TUTORIAL_FIRST_ENEMY_TITLE,A Creature!,Eine Kreatur!
-TUTORIAL_FIRST_ENEMY_TEXT_1,Click a creature to attack it. You hold a knife now. A sword and a bow wait in your bag: swap them in Equipment {key:toggle_equipment}.,"Klicke auf eine Kreatur, um sie anzugreifen. Du hältst jetzt ein Messer. Ein Schwert und ein Bogen warten in deiner Tasche: Wechsle sie in der Ausrüstung {key:toggle_equipment}."
-TUTORIAL_FIRST_ENEMY_CALLOUT_1,Equipment {key:toggle_equipment},Ausrüstung {key:toggle_equipment}
+TUTORIAL_FIRST_ENEMY_TEXT_1,Click a creature to attack it. You hold a knife now. A sword and a bow wait in your bag: swap them in Character {key:toggle_character}.,"Klicke auf eine Kreatur, um sie anzugreifen. Du hältst jetzt ein Messer. Ein Schwert und ein Bogen warten in deiner Tasche: Wechsle sie unter Charakter {key:toggle_character}."
+TUTORIAL_FIRST_ENEMY_CALLOUT_1,Character {key:toggle_character},Charakter {key:toggle_character}
 TUTORIAL_BOW_QUIVER_TITLE,Arrows,Pfeile
-TUTORIAL_BOW_QUIVER_TEXT_1,A bow shoots arrows from your quiver. Open Equipment {key:toggle_equipment} to see it.,"Ein Bogen schießt Pfeile aus deinem Köcher. Öffne die Ausrüstung {key:toggle_equipment}, um ihn zu sehen."
-TUTORIAL_BOW_QUIVER_CALLOUT_1,Equipment {key:toggle_equipment},Ausrüstung {key:toggle_equipment}
+TUTORIAL_BOW_QUIVER_TEXT_1,A bow shoots arrows from your quiver. Open Character {key:toggle_character} to see it.,"Ein Bogen schießt Pfeile aus deinem Köcher. Öffne Charakter {key:toggle_character}, um ihn zu sehen."
+TUTORIAL_BOW_QUIVER_CALLOUT_1,Character {key:toggle_character},Charakter {key:toggle_character}
 TUTORIAL_BOW_QUIVER_TEXT_2,"The quiver points at arrows in your bag. Drop arrows here, or double-click them in your bag.",Der Köcher verweist auf Pfeile in deiner Tasche. Lege Pfeile hier ab oder doppelklicke sie in deiner Tasche.
 TUTORIAL_LOOT_TITLE,Loot,Beute
 TUTORIAL_LOOT_TEXT_1,Your kill left loot on the ground. Click it to pick it up. For 6 seconds only you may take it.,"Deine Beute liegt auf dem Boden. Klicke darauf, um sie aufzuheben. 6 Sekunden lang darfst nur du sie nehmen."
@@ -29,14 +29,14 @@ TUTORIAL_BUFF_TEXT_1,Effects on you show here. Hover for details. Right-click a 
 TUTORIAL_DEBUFF_TITLE,Debuffs,Schwächungen
 TUTORIAL_DEBUFF_TEXT_1,"A red icon is a debuff. You cannot end it by hand, but some items and skills cure it. Hover for details.","Ein rotes Symbol ist eine Schwächung. Du kannst sie nicht selbst beenden, aber manche Gegenstände und Fertigkeiten heilen sie. Fahre mit der Maus darüber für Details."
 TUTORIAL_NIGHT_TORCH_TITLE,Night Is Coming,Die Nacht naht
-TUTORIAL_NIGHT_TORCH_TEXT_1,It gets dark soon. Put a torch in your light slot: it lights by itself in the dark. Open Equipment {key:toggle_equipment}.,Bald wird es dunkel. Lege eine Fackel in deinen Lichtplatz: Sie entzündet sich im Dunkeln von selbst. Öffne die Ausrüstung {key:toggle_equipment}.
-TUTORIAL_NIGHT_TORCH_CALLOUT_1,Equipment {key:toggle_equipment},Ausrüstung {key:toggle_equipment}
+TUTORIAL_NIGHT_TORCH_TEXT_1,It gets dark soon. Put a torch in your light slot: it lights by itself in the dark. Open Character {key:toggle_character}.,Bald wird es dunkel. Lege eine Fackel in deinen Lichtplatz: Sie entzündet sich im Dunkeln von selbst. Öffne Charakter {key:toggle_character}.
+TUTORIAL_NIGHT_TORCH_CALLOUT_1,Character {key:toggle_character},Charakter {key:toggle_character}
 TUTORIAL_NIGHT_TORCH_TEXT_2,Drag a torch from your bag onto the light slot. A torch burns for about an hour. The next torch from your bag takes over.,Ziehe eine Fackel aus deiner Tasche auf den Lichtplatz. Eine Fackel brennt etwa eine Stunde. Danach übernimmt die nächste Fackel aus deiner Tasche.
 TUTORIAL_CRAFT_TORCH_TITLE,Out of Torches,Keine Fackeln mehr
 TUTORIAL_CRAFT_TORCH_TEXT_1,Your last torch burnt out. Make a new one by hand: open Handiwork {key:toggle_crafting} and craft a torch from 1 stick and 1 resin. No workbench needed.,Deine letzte Fackel ist abgebrannt. Mach dir von Hand eine neue: Öffne Herstellung {key:toggle_crafting} und stelle eine Fackel aus 1 Stock und 1 Harz her. Keine Werkbank nötig.
 TUTORIAL_LEVEL_UP_TITLE,Level Up!,Stufenaufstieg!
-TUTORIAL_LEVEL_UP_TEXT_1,"You reached a new level and got status points. Open Status {key:toggle_status}, raise your attributes, then press Confirm.","Du hast eine neue Stufe erreicht und Statuspunkte erhalten. Öffne Status {key:toggle_status}, erhöhe deine Attribute und drücke dann Bestätigen."
-TUTORIAL_LEVEL_UP_CALLOUT_1,Status {key:toggle_status},Status {key:toggle_status}
+TUTORIAL_LEVEL_UP_TEXT_1,"You reached a new level and got status points. Open Character {key:toggle_character}, raise your attributes, then press Confirm.","Du hast eine neue Stufe erreicht und Statuspunkte erhalten. Öffne Charakter {key:toggle_character}, erhöhe deine Attribute und drücke dann Bestätigen."
+TUTORIAL_LEVEL_UP_CALLOUT_1,Character {key:toggle_character},Charakter {key:toggle_character}
 TUTORIAL_LEVEL_UP_TEXT_2,"You also got a skill point. Spend it in Skills {key:toggle_skills}, then press Apply. Start with Basic Skill: Lv 1 trade, Lv 2 chat and emotes, Lv 3 trade posts, Lv 4 faster rest, Lv 5 parties and all other skill trees.","Du hast auch einen Fertigkeitspunkt erhalten. Gib ihn in Fertigkeiten {key:toggle_skills} aus und drücke dann Übernehmen. Beginne mit Grundfertigkeit: St. 1 Handel, St. 2 Chat und Emotes, St. 3 Handelsposten, St. 4 schnellere Rast, St. 5 Gruppen und alle anderen Fertigkeitsbäume."
 TUTORIAL_LEVEL_UP_CALLOUT_2,Skills {key:toggle_skills},Fertigkeiten {key:toggle_skills}
 TUTORIAL_CHAT_UNLOCKED_TITLE,You Can Chat,Du kannst chatten
@@ -75,7 +75,7 @@ TUTORIAL_COMPENDIUM_TITLE,Compendium,Kompendium
 TUTORIAL_COMPENDIUM_TEXT_1,You have met many species. The Compendium {key:toggle_compendium} lists every species you have seen and caught.,"Du bist vielen Arten begegnet. Das Kompendium {key:toggle_compendium} listet jede Art auf, die du gesehen und gefangen hast."
 TUTORIAL_COMPENDIUM_CALLOUT_1,Compendium {key:toggle_compendium},Kompendium {key:toggle_compendium}
 TUTORIAL_LETTERS_TITLE,A Letter,Ein Brief
-TUTORIAL_LETTERS_TEXT_1,A letter arrived for you. Read it in Letters {key:toggle_letters}.,Ein Brief ist für dich angekommen. Lies ihn in Briefe {key:toggle_letters}.
+TUTORIAL_LETTERS_TEXT_1,A letter arrived for you. Open Social and pick Letters, or press {key:toggle_letters}.,Ein Brief ist für dich angekommen. Öffne Soziales und wähle Briefe, oder drücke {key:toggle_letters}.
 TUTORIAL_LETTERS_CALLOUT_1,Letters {key:toggle_letters},Briefe {key:toggle_letters}
 TUTORIAL_INVITATION_TITLE,An Invitation,Eine Einladung
 TUTORIAL_INVITATION_TEXT_1,Someone invites you. Accept or decline here. A party fights together and shares its loot.,Jemand lädt dich ein. Nimm hier an oder lehne ab. Eine Gruppe kämpft zusammen und teilt ihre Beute.
@@ -92,8 +92,8 @@ TUTORIAL_INTRO_APPLE_TITLE,Breakfast,Frühstück
 TUTORIAL_INTRO_APPLE_TEXT_1,"An apple lies by the desk. Click it to pick it up, then double-click it in your bag {key:toggle_inventory} to eat it.","Neben dem Tisch liegt ein Apfel. Klicke darauf, um ihn aufzuheben, und doppelklicke ihn dann in deiner Tasche {key:toggle_inventory}, um ihn zu essen."
 TUTORIAL_INTRO_APPLE_CALLOUT_1,Apple,Apfel
 TUTORIAL_INTRO_EQUIP_TITLE,Gear Up,Ausrüsten
-TUTORIAL_INTRO_EQUIP_TEXT_1,"Open your equipment {key:toggle_equipment}. While it is open, double-click the hatchet and the jerkin in your bag to put them on.","Öffne deine Ausrüstung {key:toggle_equipment}. Doppelklicke, während sie offen ist, das Beil und das Wams in deiner Tasche, um sie anzulegen."
-TUTORIAL_INTRO_EQUIP_CALLOUT_1,Equipment {key:toggle_equipment},Ausrüstung {key:toggle_equipment}
+TUTORIAL_INTRO_EQUIP_TEXT_1,"Open Character {key:toggle_character}. While it is open, double-click the hatchet and the jerkin in your bag to put them on.","Öffne Charakter {key:toggle_character}. Doppelklicke, während das Fenster offen ist, das Beil und das Wams in deiner Tasche, um sie anzulegen."
+TUTORIAL_INTRO_EQUIP_CALLOUT_1,Character {key:toggle_character},Charakter {key:toggle_character}
 TUTORIAL_INTRO_TALK_TITLE,Dörthe,Dörthe
 TUTORIAL_INTRO_TALK_TEXT_1,Dörthe works by the field. Click her to talk to her.,"Dörthe arbeitet am Feld. Klicke sie an, um mit ihr zu reden."
 TUTORIAL_INTRO_TALK_CALLOUT_1,Dörthe,Dörthe

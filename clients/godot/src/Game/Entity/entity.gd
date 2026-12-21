@@ -63,6 +63,7 @@ var _combat_stats: Dictionary = {}
 
 # Status points (masters only).
 var _status_points: int = 0
+var _honor: int = 0
 
 # Condition pools, null until the first push - a master spawns full, so that may be its only one.
 var _health: ConditionPool = null
@@ -1592,6 +1593,10 @@ func update_faction_badge(msg: FactionBadgeComponentSMSG) -> void:
 		visual.set_faction(_faction)
 
 
+func get_faction() -> int:
+	return _faction
+
+
 func update_bestia_tag(msg: BestiaTagComponentSMSG) -> void:
 	_bestia_tag = msg
 	var visual = _get_visual_for_method("set_bestia_tag")
@@ -1663,6 +1668,14 @@ func update_status_points(msg: StatusPointsComponentSMSG) -> void:
 
 func get_status_points() -> int:
 	return _status_points
+
+
+func update_honor(msg: HonorComponentSMSG) -> void:
+	_honor = msg.GlobalHonor
+
+
+func get_honor() -> int:
+	return _honor
 
 
 ## Safe to repeat: EntityManager re-asks whenever an entity arrives.

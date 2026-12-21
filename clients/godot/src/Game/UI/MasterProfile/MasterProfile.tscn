@@ -3,21 +3,17 @@
 [ext_resource type="Script" uid="uid://dcv74etn3ylxs" path="res://Game/UI/MasterProfile/master_profile.gd" id="1_c5uss"]
 [ext_resource type="PackedScene" path="res://Game/UI/MasterProfile/ProfilePortrait/ProfilePortrait.tscn" id="3_pp01"]
 [ext_resource type="Script" path="res://Game/UI/MasterProfile/ExpRing/exp_ring.gd" id="4_ring"]
-[ext_resource type="Texture2D" path="res://Theme/Icons/map-pin.svg" id="5_pin"]
-[ext_resource type="Texture2D" path="res://Theme/Icons/chart-bar.svg" id="6_stat"]
 [ext_resource type="Texture2D" path="res://Theme/Icons/backpack.svg" id="7_item"]
-[ext_resource type="Texture2D" path="res://Theme/Icons/shield.svg" id="8_equi"]
-[ext_resource type="Texture2D" path="res://Theme/Icons/flame.svg" id="9_skil"]
 [ext_resource type="Texture2D" path="res://Theme/Icons/users.svg" id="11_frie"]
 [ext_resource type="Texture2D" path="res://Theme/Icons/scale.svg" id="12_scal"]
 [ext_resource type="Texture2D" path="res://Theme/Icons/coin.svg" id="13_coin"]
 [ext_resource type="Texture2D" path="res://Theme/Icons/flag.svg" id="14_flag"]
 [ext_resource type="Texture2D" path="res://Theme/Icons/book.svg" id="15_book"]
-[ext_resource type="Texture2D" path="res://Theme/Icons/mood-smile.svg" id="16_mood"]
 [ext_resource type="Texture2D" path="res://Theme/Icons/mail.svg" id="17_mail"]
-[ext_resource type="Texture2D" path="res://Theme/Icons/check.svg" id="18_check"]
-[ext_resource type="Texture2D" path="res://Theme/Icons/orders.svg" id="19_orders"]
 [ext_resource type="Texture2D" path="res://Theme/Icons/cards.svg" id="cards_icon"]
+[ext_resource type="Texture2D" path="res://Theme/Icons/user-shield.svg" id="21_char"]
+[ext_resource type="Texture2D" path="res://Theme/Icons/checklist.svg" id="22_quest"]
+[ext_resource type="Texture2D" path="res://Theme/Icons/sitemap.svg" id="23_guild"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mask"]
 bg_color = Color(1, 1, 1, 1)
@@ -28,8 +24,8 @@ corner_radius_bottom_left = 29
 corner_detail = 16
 
 [node name="MasterProfile" type="PanelContainer" unique_id=294850145]
-custom_minimum_size = Vector2(282, 0)
-offset_right = 282.0
+custom_minimum_size = Vector2(300, 0)
+offset_right = 300.0
 offset_bottom = 110.0
 script = ExtResource("1_c5uss")
 
@@ -40,21 +36,17 @@ theme_override_constants/margin_top = 6
 theme_override_constants/margin_right = 6
 theme_override_constants/margin_bottom = 6
 
-[node name="Layout" type="VBoxContainer" parent="Margin" unique_id=465862432]
-layout_mode = 2
-theme_override_constants/separation = 6
-
-[node name="Top" type="HBoxContainer" parent="Margin/Layout" unique_id=926103515]
+[node name="Top" type="HBoxContainer" parent="Margin" unique_id=926103515]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="Portrait" type="Control" parent="Margin/Layout/Top" unique_id=1309442871]
+[node name="Portrait" type="Control" parent="Margin/Top" unique_id=1309442871]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(68, 73)
 layout_mode = 2
 mouse_filter = 1
 
-[node name="ExpRing" type="Range" parent="Margin/Layout/Top/Portrait" unique_id=1448991662]
+[node name="ExpRing" type="Range" parent="Margin/Top/Portrait" unique_id=1448991662]
 unique_name_in_owner = true
 layout_mode = 0
 offset_right = 68.0
@@ -62,7 +54,7 @@ offset_bottom = 68.0
 mouse_filter = 2
 script = ExtResource("4_ring")
 
-[node name="PortraitMask" type="Panel" parent="Margin/Layout/Top/Portrait" unique_id=845203917]
+[node name="PortraitMask" type="Panel" parent="Margin/Top/Portrait" unique_id=845203917]
 clip_children = 1
 layout_mode = 0
 offset_left = 5.0
@@ -72,7 +64,7 @@ offset_bottom = 63.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_mask")
 
-[node name="ProfileImage" parent="Margin/Layout/Top/Portrait/PortraitMask" unique_id=1688068968 instance=ExtResource("3_pp01")]
+[node name="ProfileImage" parent="Margin/Top/Portrait/PortraitMask" unique_id=1688068968 instance=ExtResource("3_pp01")]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
@@ -85,7 +77,7 @@ grow_vertical = 2
 expand_mode = 1
 stretch_mode = 6
 
-[node name="LevelTag" type="PanelContainer" parent="Margin/Layout/Top/Portrait" unique_id=1977320564]
+[node name="LevelTag" type="PanelContainer" parent="Margin/Top/Portrait" unique_id=1977320564]
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
@@ -98,7 +90,7 @@ grow_horizontal = 2
 mouse_filter = 2
 theme_type_variation = &"Tag"
 
-[node name="Level" type="Label" parent="Margin/Layout/Top/Portrait/LevelTag" unique_id=1859372384]
+[node name="Level" type="Label" parent="Margin/Top/Portrait/LevelTag" unique_id=1859372384]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Lv. 1"
@@ -106,17 +98,17 @@ theme_type_variation = &"TagLabel"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Vitals" type="VBoxContainer" parent="Margin/Layout/Top" unique_id=1514887576]
+[node name="Vitals" type="VBoxContainer" parent="Margin/Top" unique_id=1514887576]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
 theme_override_constants/separation = 3
 
-[node name="Header" type="HBoxContainer" parent="Margin/Layout/Top/Vitals" unique_id=841104501]
+[node name="Header" type="HBoxContainer" parent="Margin/Top/Vitals" unique_id=841104501]
 layout_mode = 2
 theme_override_constants/separation = 3
 
-[node name="MasterName" type="Label" parent="Margin/Layout/Top/Vitals/Header" unique_id=681617612]
+[node name="MasterName" type="Label" parent="Margin/Top/Vitals/Header" unique_id=681617612]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
@@ -124,249 +116,11 @@ text = "Master Name"
 clip_text = true
 text_overrun_behavior = 3
 
-[node name="HonorLabel" type="Label" parent="Margin/Layout/Top/Vitals/Header" unique_id=162226529]
-unique_name_in_owner = true
-layout_mode = 2
-tooltip_text = "MASTER_PROFILE_HONOR_TIP"
-mouse_filter = 1
-text = "Honor 0"
-theme_type_variation = &"Caption"
-
-[node name="PositionIcon" type="TextureRect" parent="Margin/Layout/Top/Vitals/Header" unique_id=1092384756]
-self_modulate = Color(0.639, 0.62, 0.576, 1)
-custom_minimum_size = Vector2(14, 14)
-layout_mode = 2
-size_flags_vertical = 4
-texture = ExtResource("5_pin")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Position" type="Label" parent="Margin/Layout/Top/Vitals/Header" unique_id=303128313]
-unique_name_in_owner = true
-layout_mode = 2
-mouse_filter = 1
-text = "A1 000 000"
-theme_type_variation = &"Caption"
-
-[node name="HealthBar" type="ProgressBar" parent="Margin/Layout/Top/Vitals" unique_id=1891134381]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 14)
-layout_mode = 2
-theme_type_variation = &"HpBar"
-value = 0.0
-show_percentage = false
-
-[node name="HPRow" type="HBoxContainer" parent="Margin/Layout/Top/Vitals/HealthBar" unique_id=302516368]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 5.0
-offset_right = -5.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-
-[node name="HPLabel" type="Label" parent="Margin/Layout/Top/Vitals/HealthBar/HPRow" unique_id=1715700812]
-layout_mode = 2
-text = "HP"
-theme_type_variation = &"BarLabel"
-vertical_alignment = 1
-
-[node name="HPValue" type="Label" parent="Margin/Layout/Top/Vitals/HealthBar/HPRow" unique_id=1128937717]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-text = "0 / 0"
-theme_type_variation = &"BarLabel"
-horizontal_alignment = 2
-vertical_alignment = 1
-
-[node name="ManaBar" type="ProgressBar" parent="Margin/Layout/Top/Vitals" unique_id=271089587]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 14)
-layout_mode = 2
-theme_type_variation = &"ManaBar"
-value = 0.0
-show_percentage = false
-
-[node name="MPRow" type="HBoxContainer" parent="Margin/Layout/Top/Vitals/ManaBar" unique_id=2047934082]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 5.0
-offset_right = -5.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-
-[node name="ManaLabel" type="Label" parent="Margin/Layout/Top/Vitals/ManaBar/MPRow" unique_id=717480926]
-layout_mode = 2
-text = "MP"
-theme_type_variation = &"BarLabel"
-vertical_alignment = 1
-
-[node name="ManaValue" type="Label" parent="Margin/Layout/Top/Vitals/ManaBar/MPRow" unique_id=2098229289]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-text = "0 / 0"
-theme_type_variation = &"BarLabel"
-horizontal_alignment = 2
-vertical_alignment = 1
-
-[node name="StaminaBar" type="ProgressBar" parent="Margin/Layout/Top/Vitals" unique_id=1649866667]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 14)
-layout_mode = 2
-theme_type_variation = &"StaminaBar"
-value = 0.0
-show_percentage = false
-
-[node name="STRow" type="HBoxContainer" parent="Margin/Layout/Top/Vitals/StaminaBar" unique_id=78481295]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 5.0
-offset_right = -5.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-
-[node name="StaminaLabel" type="Label" parent="Margin/Layout/Top/Vitals/StaminaBar/STRow" unique_id=1694934697]
-layout_mode = 2
-text = "ST"
-theme_type_variation = &"BarLabel"
-vertical_alignment = 1
-
-[node name="StaminaValue" type="Label" parent="Margin/Layout/Top/Vitals/StaminaBar/STRow" unique_id=58232129]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-text = "0 / 0"
-theme_type_variation = &"BarLabel"
-horizontal_alignment = 2
-vertical_alignment = 1
-
-[node name="Bottom" type="HBoxContainer" parent="Margin/Layout" unique_id=74707409]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="Menu" type="HBoxContainer" parent="Margin/Layout/Bottom" unique_id=746667595]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/separation = 3
-
-[node name="Status" type="Button" parent="Margin/Layout/Bottom/Menu" unique_id=574212427]
-custom_minimum_size = Vector2(24, 24)
-layout_mode = 2
-tooltip_text = "MASTER_PROFILE_MENU_STATUS"
-theme_type_variation = &"IconButton"
-icon = ExtResource("6_stat")
-icon_alignment = 1
-
-[node name="Items" type="Button" parent="Margin/Layout/Bottom/Menu" unique_id=764782362]
-custom_minimum_size = Vector2(24, 24)
-layout_mode = 2
-tooltip_text = "MASTER_PROFILE_MENU_ITEMS"
-theme_type_variation = &"IconButton"
-icon = ExtResource("7_item")
-icon_alignment = 1
-
-[node name="Equip" type="Button" parent="Margin/Layout/Bottom/Menu" unique_id=1407597260]
-custom_minimum_size = Vector2(24, 24)
-layout_mode = 2
-tooltip_text = "MASTER_PROFILE_MENU_EQUIP"
-theme_type_variation = &"IconButton"
-icon = ExtResource("8_equi")
-icon_alignment = 1
-
-[node name="Skills" type="Button" parent="Margin/Layout/Bottom/Menu" unique_id=292675588]
-custom_minimum_size = Vector2(24, 24)
-layout_mode = 2
-tooltip_text = "MASTER_PROFILE_MENU_SKILLS"
-theme_type_variation = &"IconButton"
-icon = ExtResource("9_skil")
-icon_alignment = 1
-
-[node name="Party" type="Button" parent="Margin/Layout/Bottom/Menu" unique_id=2000562676]
-custom_minimum_size = Vector2(24, 24)
-layout_mode = 2
-tooltip_text = "MASTER_PROFILE_MENU_PARTY"
-theme_type_variation = &"IconButton"
-icon = ExtResource("11_frie")
-icon_alignment = 1
-
-[node name="Guild" type="Button" parent="Margin/Layout/Bottom/Menu" unique_id=2000562677]
-custom_minimum_size = Vector2(24, 24)
-layout_mode = 2
-tooltip_text = "MASTER_PROFILE_MENU_GUILD"
-disabled = true
-theme_type_variation = &"IconButton"
-icon = ExtResource("14_flag")
-icon_alignment = 1
-
-[node name="Order" type="Button" parent="Margin/Layout/Bottom/Menu"]
-custom_minimum_size = Vector2(24, 24)
-layout_mode = 2
-tooltip_text = "MASTER_PROFILE_MENU_ORDER"
-theme_type_variation = &"IconButton"
-icon = ExtResource("19_orders")
-icon_alignment = 1
-
-[node name="Compendium" type="Button" parent="Margin/Layout/Bottom/Menu"]
-custom_minimum_size = Vector2(24, 24)
-layout_mode = 2
-tooltip_text = "MASTER_PROFILE_MENU_COMPENDIUM"
-theme_type_variation = &"IconButton"
-icon = ExtResource("15_book")
-icon_alignment = 1
-
-[node name="Decks" type="Button" parent="Margin/Layout/Bottom/Menu"]
-custom_minimum_size = Vector2(24, 24)
-layout_mode = 2
-disabled = true
-tooltip_text = "MASTER_PROFILE_MENU_DECKS"
-theme_type_variation = &"IconButton"
-icon = ExtResource("cards_icon")
-icon_alignment = 1
-
-[node name="Quests" type="Button" parent="Margin/Layout/Bottom/Menu"]
-custom_minimum_size = Vector2(24, 24)
-layout_mode = 2
-tooltip_text = "MASTER_PROFILE_MENU_QUESTS"
-theme_type_variation = &"IconButton"
-icon = ExtResource("18_check")
-icon_alignment = 1
-
-[node name="Emotes" type="Button" parent="Margin/Layout/Bottom/Menu"]
-custom_minimum_size = Vector2(24, 24)
-layout_mode = 2
-tooltip_text = "MASTER_PROFILE_MENU_EMOTES"
-theme_type_variation = &"IconButton"
-icon = ExtResource("16_mood")
-icon_alignment = 1
-
-[node name="Letters" type="Button" parent="Margin/Layout/Bottom/Menu"]
-custom_minimum_size = Vector2(24, 24)
-layout_mode = 2
-tooltip_text = "MASTER_PROFILE_MENU_LETTERS"
-theme_type_variation = &"IconButton"
-icon = ExtResource("17_mail")
-icon_alignment = 1
-
-[node name="Spacer" type="Control" parent="Margin/Layout/Bottom" unique_id=1630184722]
-layout_mode = 2
-size_flags_horizontal = 3
-mouse_filter = 2
-
-[node name="Carry" type="HBoxContainer" parent="Margin/Layout/Bottom" unique_id=1388967445]
+[node name="Carry" type="HBoxContainer" parent="Margin/Top/Vitals/Header" unique_id=1388967445]
 layout_mode = 2
 theme_override_constants/separation = 2
 
-[node name="WeightIcon" type="TextureRect" parent="Margin/Layout/Bottom/Carry" unique_id=1205763380]
+[node name="WeightIcon" type="TextureRect" parent="Margin/Top/Vitals/Header/Carry" unique_id=1205763380]
 self_modulate = Color(0.639, 0.62, 0.576, 1)
 custom_minimum_size = Vector2(14, 14)
 layout_mode = 2
@@ -375,7 +129,7 @@ texture = ExtResource("12_scal")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="WeightLabel" type="Label" parent="Margin/Layout/Bottom/Carry" unique_id=39569458]
+[node name="WeightLabel" type="Label" parent="Margin/Top/Vitals/Header/Carry" unique_id=39569458]
 unique_name_in_owner = true
 layout_mode = 2
 tooltip_text = "MASTER_PROFILE_WEIGHT_TIP"
@@ -383,11 +137,11 @@ mouse_filter = 1
 text = "0.0/0.0"
 theme_type_variation = &"Caption"
 
-[node name="Gold" type="HBoxContainer" parent="Margin/Layout/Bottom" unique_id=1951047388]
+[node name="Gold" type="HBoxContainer" parent="Margin/Top/Vitals/Header" unique_id=1951047388]
 layout_mode = 2
 theme_override_constants/separation = 2
 
-[node name="GoldIcon" type="TextureRect" parent="Margin/Layout/Bottom/Gold" unique_id=812736455]
+[node name="GoldIcon" type="TextureRect" parent="Margin/Top/Vitals/Header/Gold" unique_id=812736455]
 self_modulate = Color(0.639, 0.62, 0.576, 1)
 custom_minimum_size = Vector2(14, 14)
 layout_mode = 2
@@ -396,7 +150,7 @@ texture = ExtResource("13_coin")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="GoldLabel" type="Label" parent="Margin/Layout/Bottom/Gold" unique_id=238750136]
+[node name="GoldLabel" type="Label" parent="Margin/Top/Vitals/Header/Gold" unique_id=238750136]
 unique_name_in_owner = true
 layout_mode = 2
 tooltip_text = "MASTER_PROFILE_GOLD_TIP"
@@ -404,15 +158,203 @@ mouse_filter = 1
 text = "0"
 theme_type_variation = &"Caption"
 
-[connection signal="pressed" from="Margin/Layout/Bottom/Menu/Items" to="." method="_on_inventory_pressed"]
-[connection signal="pressed" from="Margin/Layout/Bottom/Menu/Equip" to="." method="_on_equipment_pressed"]
-[connection signal="pressed" from="Margin/Layout/Bottom/Menu/Skills" to="." method="_on_skills_pressed"]
-[connection signal="pressed" from="Margin/Layout/Bottom/Menu/Status" to="." method="_on_status_pressed"]
-[connection signal="pressed" from="Margin/Layout/Bottom/Menu/Party" to="." method="_on_party_pressed"]
-[connection signal="pressed" from="Margin/Layout/Bottom/Menu/Guild" to="." method="_on_guild_pressed"]
-[connection signal="pressed" from="Margin/Layout/Bottom/Menu/Order" to="." method="_on_order_pressed"]
-[connection signal="pressed" from="Margin/Layout/Bottom/Menu/Compendium" to="." method="_on_compendium_pressed"]
-[connection signal="pressed" from="Margin/Layout/Bottom/Menu/Quests" to="." method="_on_quests_pressed"]
-[connection signal="pressed" from="Margin/Layout/Bottom/Menu/Emotes" to="." method="_on_emotes_pressed"]
-[connection signal="pressed" from="Margin/Layout/Bottom/Menu/Letters" to="." method="_on_letters_pressed"]
-[connection signal="pressed" from="Margin/Layout/Bottom/Menu/Decks" to="." method="_on_decks_pressed"]
+[node name="HealthBar" type="ProgressBar" parent="Margin/Top/Vitals" unique_id=1891134381]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+theme_type_variation = &"HpBar"
+value = 0.0
+show_percentage = false
+
+[node name="HPRow" type="HBoxContainer" parent="Margin/Top/Vitals/HealthBar" unique_id=302516368]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 5.0
+offset_right = -5.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="HPLabel" type="Label" parent="Margin/Top/Vitals/HealthBar/HPRow" unique_id=1715700812]
+layout_mode = 2
+text = "HP"
+theme_type_variation = &"BarLabel"
+vertical_alignment = 1
+
+[node name="HPValue" type="Label" parent="Margin/Top/Vitals/HealthBar/HPRow" unique_id=1128937717]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "0 / 0"
+theme_type_variation = &"BarLabel"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="ManaBar" type="ProgressBar" parent="Margin/Top/Vitals" unique_id=271089587]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+theme_type_variation = &"ManaBar"
+value = 0.0
+show_percentage = false
+
+[node name="MPRow" type="HBoxContainer" parent="Margin/Top/Vitals/ManaBar" unique_id=2047934082]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 5.0
+offset_right = -5.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="ManaLabel" type="Label" parent="Margin/Top/Vitals/ManaBar/MPRow" unique_id=717480926]
+layout_mode = 2
+text = "MP"
+theme_type_variation = &"BarLabel"
+vertical_alignment = 1
+
+[node name="ManaValue" type="Label" parent="Margin/Top/Vitals/ManaBar/MPRow" unique_id=2098229289]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "0 / 0"
+theme_type_variation = &"BarLabel"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="StaminaBar" type="ProgressBar" parent="Margin/Top/Vitals" unique_id=1649866667]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+theme_type_variation = &"StaminaBar"
+value = 0.0
+show_percentage = false
+
+[node name="STRow" type="HBoxContainer" parent="Margin/Top/Vitals/StaminaBar" unique_id=78481295]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 5.0
+offset_right = -5.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="StaminaLabel" type="Label" parent="Margin/Top/Vitals/StaminaBar/STRow" unique_id=1694934697]
+layout_mode = 2
+text = "ST"
+theme_type_variation = &"BarLabel"
+vertical_alignment = 1
+
+[node name="StaminaValue" type="Label" parent="Margin/Top/Vitals/StaminaBar/STRow" unique_id=58232129]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "0 / 0"
+theme_type_variation = &"BarLabel"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Menu" type="HBoxContainer" parent="Margin/Top/Vitals" unique_id=746667595]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="Character" type="Button" parent="Margin/Top/Vitals/Menu"]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+tooltip_text = "MASTER_PROFILE_MENU_CHARACTER"
+theme_type_variation = &"IconButton"
+icon = ExtResource("21_char")
+icon_alignment = 1
+
+[node name="Items" type="Button" parent="Margin/Top/Vitals/Menu"]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+tooltip_text = "MASTER_PROFILE_MENU_ITEMS"
+theme_type_variation = &"IconButton"
+icon = ExtResource("7_item")
+icon_alignment = 1
+
+[node name="Quests" type="Button" parent="Margin/Top/Vitals/Menu"]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+tooltip_text = "MASTER_PROFILE_MENU_QUESTS"
+theme_type_variation = &"IconButton"
+icon = ExtResource("22_quest")
+icon_alignment = 1
+
+[node name="Compendium" type="Button" parent="Margin/Top/Vitals/Menu"]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+tooltip_text = "MASTER_PROFILE_MENU_COMPENDIUM"
+theme_type_variation = &"IconButton"
+icon = ExtResource("15_book")
+icon_alignment = 1
+
+[node name="Decks" type="Button" parent="Margin/Top/Vitals/Menu"]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+tooltip_text = "MASTER_PROFILE_MENU_DECKS"
+disabled = true
+theme_type_variation = &"IconButton"
+icon = ExtResource("cards_icon")
+icon_alignment = 1
+
+[node name="Social" type="MenuButton" parent="Margin/Top/Vitals/Menu"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+tooltip_text = "MASTER_PROFILE_MENU_SOCIAL"
+theme_type_variation = &"IconButton"
+icon = ExtResource("11_frie")
+icon_alignment = 1
+flat = false
+item_count = 4
+popup/item_0/text = "MASTER_PROFILE_MENU_PARTY"
+popup/item_0/icon = ExtResource("11_frie")
+popup/item_0/id = 0
+popup/item_1/text = "MASTER_PROFILE_MENU_GUILD"
+popup/item_1/icon = ExtResource("23_guild")
+popup/item_1/id = 1
+popup/item_1/disabled = true
+popup/item_2/text = "MASTER_PROFILE_MENU_ORDER"
+popup/item_2/icon = ExtResource("14_flag")
+popup/item_2/id = 2
+popup/item_2/disabled = true
+popup/item_3/text = "MASTER_PROFILE_MENU_LETTERS"
+popup/item_3/icon = ExtResource("17_mail")
+popup/item_3/id = 3
+
+[node name="UnreadBadge" type="PanelContainer" parent="Margin/Top/Vitals/Menu/Social"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -10.0
+offset_top = -4.0
+offset_right = 5.0
+offset_bottom = 10.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_type_variation = &"UnreadBadge"
+
+[node name="UnreadCount" type="Label" parent="Margin/Top/Vitals/Menu/Social/UnreadBadge"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"UnreadBadgeLabel"
+text = "1"
+horizontal_alignment = 1
+
+[connection signal="pressed" from="Margin/Top/Vitals/Menu/Character" to="." method="_on_character_pressed"]
+[connection signal="pressed" from="Margin/Top/Vitals/Menu/Items" to="." method="_on_inventory_pressed"]
+[connection signal="pressed" from="Margin/Top/Vitals/Menu/Quests" to="." method="_on_quests_pressed"]
+[connection signal="pressed" from="Margin/Top/Vitals/Menu/Compendium" to="." method="_on_compendium_pressed"]
+[connection signal="pressed" from="Margin/Top/Vitals/Menu/Decks" to="." method="_on_decks_pressed"]

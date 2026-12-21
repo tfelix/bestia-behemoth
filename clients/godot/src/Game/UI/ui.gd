@@ -5,8 +5,7 @@ signal inn_window_toggled(is_open: bool)
 
 @onready var _inventory_win: WidgetWindow = $InventoryWin
 @onready var _skills: WidgetWindow = $SkillsWin
-@onready var _equipment_win: WidgetWindow = $EquipmentWin
-@onready var _status_win: WidgetWindow = $StatusWin
+@onready var _character_win: WidgetWindow = $CharacterWin
 @onready var _crafting_win: WidgetWindow = $CraftingWin
 @onready var _trade_win: WidgetWindow = $TradeWin
 @onready var _shop_win: WidgetWindow = $ShopWin
@@ -124,7 +123,7 @@ var _selected_service: Dictionary = {}
 ## NodePath: the Inventory node only comes into existence at runtime, when WidgetWindow
 ## instantiates its content in _ready(). So it's fetched here and assigned in code instead.
 ## The Inventory <-> Equipment pair is wired the same way and for the same reason: the inventory
-## needs to know whether the equipment window is open (double-click then equips instead of uses)
+## needs to know whether the character window is open (double-click then equips instead of uses)
 ## and which items are currently worn.
 func _ready() -> void:
 	var inventory := _inventory_win.get_content() as Inventory
@@ -135,10 +134,10 @@ func _ready() -> void:
 	_shortcuts.resized.connect(_keep_chat_off_shortcuts)
 	(_emotes_win.get_content() as EmoteWindow).shortcuts = _shortcuts
 
-	var equipment := _equipment_win.get_content() as Equipment
+	var equipment := (_character_win.get_content() as CharacterPanel).equipment
 	inventory.equipment = equipment
 	equipment.inventory = inventory
-	inventory.equipment_window = _equipment_win
+	inventory.equipment_window = _character_win
 	equipment.equipment_updated.connect(inventory.refresh)
 	equipment.gear_changed.connect(_on_gear_changed)
 
@@ -224,6 +223,7 @@ func _ready() -> void:
 	compendium.habitat_requested.connect(_on_habitat_requested)
 	_map_source.habitat_species_changed.connect(compendium.show_habitat_species)
 
+	(_letters_win.get_content() as LetterPanel).unread_changed.connect(_master_profile.show_unread_letters)
 	(_letters_win.get_content() as LetterPanel).notice.connect(_chat.system_line)
 	(_letters_win.get_content() as LetterPanel).won_bought_requested.connect(_toggle_won_bought)
 	ConnectionManager.on(LetterArrivedSMSG).connect(_on_letter_arrived)
@@ -330,7 +330,6 @@ func _ready() -> void:
 	# window-less refusals do. Connected before the first request, so a refusal of it is not missed.
 	_map_source.map_unavailable.connect(_on_map_unavailable)
 
-	_map_source.meta_ready.connect(_on_map_meta_ready)
 	_map_marks.marks_changed.connect(_on_marks_changed)
 	_minimap.set_marks(_map_marks)
 	_map_overlay.set_marks(_map_marks)
@@ -370,12 +369,12 @@ func _ready() -> void:
 
 func _register_tutorial_targets() -> void:
 	var targets := _master_profile.tutorial_targets()
-	var equipment := _equipment_win.get_content() as Equipment
+	var equipment := (_character_win.get_content() as CharacterPanel).equipment
 	targets.merge(equipment.tutorial_targets())
 	targets[&"inventory"] = _inventory_win.get_content()
 	targets[&"inventory_window"] = _inventory_win
 	targets[&"equipment"] = equipment
-	targets[&"shortcuts"] = _shortcuts
+	targets.merge(_shortcuts.tutorial_targets())
 	targets[&"buff_list"] = $BuffList
 	targets[&"chat_input"] = _chat.chat_input
 	targets[&"minimap"] = _minimap
@@ -493,13 +492,6 @@ func _bearing_mark(here: Vector2, at: Dictionary, label: String, colour: Color) 
 		"colour": colour,
 		"label": label,
 	}
-
-
-func _on_map_meta_ready(meta: Dictionary) -> void:
-	_master_profile.set_world_metres(
-		Vector2(float(meta.get("worldWidthMetres", 0.0)), float(meta.get("worldHeightMetres", 0.0))),
-		float(meta.get("metresPerVoxel", 1.0))
-	)
 
 
 func _on_marks_changed() -> void:
@@ -680,7 +672,7 @@ func _on_storage_left() -> void:
 		_inventory_win.visible = false
 
 
-func _on_master_profile_skills_win_toggled() -> void:
+func _on_shortcuts_skills_win_toggled() -> void:
 	_skills.visible = !_skills.visible
 	_inventory_win.visible = false
 	if _skills.visible:
@@ -689,11 +681,13 @@ func _on_master_profile_skills_win_toggled() -> void:
 			skills_content.request_refresh()
 
 
-## Unlike Skills, the equipment window deliberately does not close the inventory: equipping works by
-## dragging from one into the other, so both have to be visible at the same time.
-func _on_master_profile_equipment_win_toggled() -> void:
-	_equipment_win.visible = !_equipment_win.visible
+## Unlike Skills, the character window deliberately does not close the inventory: equipping works by dragging from
+## one into the other, so both have to be visible at the same time.
+func _on_master_profile_character_win_toggled() -> void:
+	_character_win.visible = !_character_win.visible
 	_skills.visible = false
+	if _character_win.visible:
+		(_character_win.get_content() as CharacterPanel).status_points.request_refresh()
 
 
 ## Brought forward by the server rather than by the player, so activating Carpentry at a workbench opens the
@@ -788,7 +782,7 @@ func _on_master_profile_guild_win_toggled() -> void:
 	_guild_win.visible = !_guild_win.visible
 
 
-func _on_master_profile_emotes_win_toggled() -> void:
+func _on_shortcuts_emotes_win_toggled() -> void:
 	_emotes_win.visible = !_emotes_win.visible
 
 
@@ -875,16 +869,6 @@ func _on_guild_membership_changed(in_guild: bool) -> void:
 	_master_profile.set_guild_available(in_guild)
 	if not in_guild:
 		_guild_win.visible = false
-
-
-func _on_master_profile_status_win_toggled() -> void:
-	_status_win.visible = !_status_win.visible
-	_inventory_win.visible = false
-	_skills.visible = false
-	if _status_win.visible:
-		var status_content := _status_win.get_content() as StatusPoints
-		if status_content:
-			status_content.request_refresh()
 
 
 ## Only news that asks the master to act shows on screen; the rest waits in the chat's Bestias tab.

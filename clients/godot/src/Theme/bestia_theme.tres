@@ -214,6 +214,15 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
+[sub_resource type="StyleBoxFlat" id="StyleBox_unread_badge"]
+content_margin_left = 4.0
+content_margin_right = 4.0
+bg_color = Color(0.365, 0.792, 0.647, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
 [sub_resource type="StyleBoxFlat" id="StyleBox_menu_window"]
 content_margin_left = 32.0
 content_margin_top = 28.0
@@ -1230,6 +1239,11 @@ TitleBar/base_type = &"PanelContainer"
 TitleBar/styles/panel = SubResource("StyleBox_title_bar")
 TooltipLabel/colors/font_color = Color(0.925, 0.922, 0.902, 1)
 TooltipPanel/styles/panel = SubResource("StyleBox_tooltip")
+UnreadBadge/base_type = &"PanelContainer"
+UnreadBadge/styles/panel = SubResource("StyleBox_unread_badge")
+UnreadBadgeLabel/base_type = &"Label"
+UnreadBadgeLabel/colors/font_color = Color(0.059, 0.055, 0.047, 1)
+UnreadBadgeLabel/font_sizes/font_size = 10
 VSlider/styles/grabber_area = SubResource("StyleBox_slider_fill")
 VSlider/styles/grabber_area_highlight = SubResource("StyleBox_slider_fill_hover")
 VSlider/styles/slider = SubResource("StyleBox_slider_track_vertical")

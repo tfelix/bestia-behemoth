@@ -17,6 +17,7 @@ signal gear_changed(taken_off: Array[EquippedItem], put_on: Array[EquippedItem])
 ## The server's Equipment.QUIVER_SIZE.
 const QUIVER_SIZE := 5
 
+@onready var _title: Label = %Title
 @onready var _slot_nodes: Array = _collect_slot_nodes()
 @onready var _quiver_nodes: Array = find_children("*", "Panel", true, false).filter(func(node): return node is QuiverSlot)
 
@@ -214,6 +215,7 @@ func _worn_by_slot() -> Dictionary[int, EquippedItem]:
 
 
 func _render() -> void:
+	_render_title()
 	_render_quiver()
 
 	var mask := _available_mask()
@@ -258,6 +260,15 @@ func _render() -> void:
 			equipped.Durability,
 			equipped.MaxDurability
 		)
+
+
+## A driven bestia's gear stands beside the master's values, so it carries the bestia's name.
+func _render_title() -> void:
+	var entity_manager := EntityManager.get_instance()
+	var driven := entity_manager.get_owned_bestias().filter(
+		func(bestia: BestiaInfo) -> bool: return bestia.EntityId == _selected_entity_id
+	) if entity_manager != null else []
+	_title.text = tr("EQUIPMENT_TITLE") if driven.is_empty() else OwnedSlots.name_of(driven[0])
 
 
 func _render_quiver() -> void:
