@@ -5,6 +5,7 @@ class_name EntityFxDB
 ## inspector.
 
 static var _instance: EntityFxDB = null
+var _all: Array[EntityFxDef] = []
 var _defs := {}
 var _status_looks := {}
 const _fx_db_dir = "res://Game/Entity/Fx/DB/"
@@ -25,13 +26,15 @@ func _load_defs() -> void:
 		while file_name != "":
 			if file_name.ends_with(".tres"):
 				var def = load(_fx_db_dir + file_name)
+				if def is EntityFxDef:
+					_all.append(def)
 				if def is EntityFxDef and def.kind != "":
 					_defs[def.kind] = def
 				if def is EntityFxDef and def.status_effect_id != 0:
 					_status_looks[def.status_effect_id] = def
 			file_name = dir.get_next()
 		dir.list_dir_end()
-	print("EntityFxDB: Loaded %s effects" % [_defs.size()])
+	print("EntityFxDB: Loaded %s effects" % [_all.size()])
 
 
 ## The effect of the server's EntityFxId [param kind] ("WING_VANISH"), or null when the client has none.
@@ -44,9 +47,9 @@ func for_status(status_effect_id: int) -> EntityFxDef:
 	return _status_looks.get(status_effect_id, null)
 
 
-## Every effect, for the harness's picker.
+## Every effect, for the harness's picker. One with neither a kind nor a status effect is a look some other
+## resource names, such as a skill's.
 func all() -> Array[EntityFxDef]:
-	var defs: Array[EntityFxDef] = []
-	defs.assign(_defs.values())
+	var defs := _all.duplicate()
 	defs.sort_custom(func(a: EntityFxDef, b: EntityFxDef) -> bool: return a.resource_path < b.resource_path)
 	return defs

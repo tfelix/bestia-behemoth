@@ -67,10 +67,21 @@ uniform float dissolve_noise_scale : hint_range(0.5, 40.0) = 9.0;
 uniform float dissolve_noise_share : hint_range(0.0, 1.0) = 0.35;
 // Width of the glowing rim along the edge, as a share of the sweep.
 uniform float dissolve_edge : hint_range(0.0, 0.3) = 0.08;
+
+group_uniforms stone;
+// The same rock as the skills' eruption.gdshader draws.
+uniform vec3 stone_colour : source_color = vec3(0.46, 0.43, 0.38);
+uniform vec3 stone_dust : source_color = vec3(0.7, 0.66, 0.58);
+uniform float stone_grain : hint_range(0.0, 1.0) = 0.5;
+uniform float stone_grains_per_metre : hint_range(1.0, 60.0) = 34.0;
+// How dark the darkest of the body's own paint stays, which keeps a face a face.
+uniform float stone_trace : hint_range(0.0, 1.0) = 0.65;
 group_uniforms;
 
 // A colour laid over the base look; alpha is how much.
 instance uniform vec4 fx_tint = vec4(1.0, 1.0, 1.0, 0.0);
+// How far down from the head the tint has come, 1 is the whole body.
+instance uniform float fx_tint_reach = 1.0;
 // A fresnel glow around the outline.
 instance uniform vec4 fx_rim_colour = vec4(1.0);
 instance uniform float fx_rim = 0.0;
@@ -80,6 +91,10 @@ instance uniform float fx_flash = 0.0;
 instance uniform float fx_silhouette = 0.0;
 instance uniform vec4 fx_glow_colour = vec4(0.7, 0.85, 1.0, 1.0);
 instance uniform float fx_glow = 0.0;
+// 0 is flesh, 1 is stone all over. Climbs from the feet to the head.
+instance uniform float fx_stone = 0.0;
+// Metres one UV unit covers on a skinned body, whose stone follows its UVs because its vertices move. 0 on others.
+instance uniform float fx_uv_metres = 0.0;
 // 0 is whole, 1 is gone. The edge sweeps along `fx_dissolve_dir` across `fx_extent` metres around `fx_origin`,
 // the body's centre in world space.
 instance uniform float fx_dissolve = 0.0;
@@ -92,9 +107,19 @@ instance uniform vec2 eye_cell = vec2(0.0);
 varying vec3 v_world_pos;
 varying vec3 v_local_pos;
 varying flat float v_is_eye_band;
+varying flat float v_metres_per_unit;
 
-float hash(vec3 p) {
-	return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453);
+// PCG3D. On whole numbers, since a cell must hash the same whichever neighbour asks for it.
+vec3 hash_cell(vec3 cell) {
+	uvec3 v = uvec3(ivec3(cell)) * 1664525u + 1013904223u;
+	v.x += v.y * v.z;
+	v.y += v.z * v.x;
+	v.z += v.x * v.y;
+	v ^= v >> 16u;
+	v.x += v.y * v.z;
+	v.y += v.z * v.x;
+	v.z += v.x * v.y;
+	return vec3(v) / 4294967295.0;
 }
 
 float value_noise(vec3 p) {
@@ -103,10 +128,10 @@ float value_noise(vec3 p) {
 	f = f * f * (3.0 - 2.0 * f);
 
 	return mix(
-		mix(mix(hash(cell), hash(cell + vec3(1, 0, 0)), f.x),
-			mix(hash(cell + vec3(0, 1, 0)), hash(cell + vec3(1, 1, 0)), f.x), f.y),
-		mix(mix(hash(cell + vec3(0, 0, 1)), hash(cell + vec3(1, 0, 1)), f.x),
-			mix(hash(cell + vec3(0, 1, 1)), hash(cell + vec3(1, 1, 1)), f.x), f.y),
+		mix(mix(hash_cell(cell).x, hash_cell(cell + vec3(1, 0, 0)).x, f.x),
+			mix(hash_cell(cell + vec3(0, 1, 0)).x, hash_cell(cell + vec3(1, 1, 0)).x, f.x), f.y),
+		mix(mix(hash_cell(cell + vec3(0, 0, 1)).x, hash_cell(cell + vec3(1, 0, 1)).x, f.x),
+			mix(hash_cell(cell + vec3(0, 1, 1)).x, hash_cell(cell + vec3(1, 1, 1)).x, f.x), f.y),
 		f.z);
 }
 
@@ -116,6 +141,11 @@ float dissolve_position() {
 	// The noise is taken in the model's own space, so the pattern sticks to the body rather than the world.
 	float noise = value_noise(v_local_pos * dissolve_noise_scale);
 	return mix(clamp(along, 0.0, 1.0), noise, dissolve_noise_share);
+}
+
+// 0 at the feet, 1 at the head.
+float height_share() {
+	return clamp((v_world_pos.y - fx_origin.y) / max(fx_extent, 0.01) + 0.5, 0.0, 1.0);
 }
 
 // How much of the core shows, 0 to 1.
@@ -147,6 +177,8 @@ vec3 look_colour(vec3 painted, vec2 uv, vec2 band_uv) {
 void vertex() {
 	v_is_eye_band = step(0.001, UV2.x + UV2.y);
 	v_local_pos = VERTEX;
+	// The cube root of the volume, which a body squashed by its animation keeps.
+	v_metres_per_unit = pow(abs(determinant(mat3(MODEL_MATRIX))), 1.0 / 3.0);
 	v_world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
@@ -173,20 +205,52 @@ void fragment() {
 		albedo = look_colour(albedo, UV, UV2);
 	}
 	float rough = roughness;
+	vec3 emission = emission_colour * emission_energy;
+	float fresnel = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
+
+	float stone = 0.0;
+	if (fx_stone > 0.0) {
+		vec3 on_body = fx_uv_metres > 0.0 ? vec3(UV * fx_uv_metres, 0.0) : v_local_pos * v_metres_per_unit;
+		vec3 grain_at = on_body * stone_grains_per_metre;
+		float bump = value_noise(grain_at) * 0.65 + value_noise(grain_at * 2.3) * 0.35 - 0.5;
+
+		float turns_at = height_share() + (value_noise(on_body * 6.0) - 0.5) * 0.12 + bump * 0.03;
+		float climbed = mix(-0.1, 1.2, fx_stone);
+		stone = 1.0 - smoothstep(climbed - 0.01, climbed, turns_at);
+		float dust = stone * smoothstep(climbed - 0.06, climbed, turns_at);
+		float paling = 1.0 - smoothstep(climbed, climbed + 0.12, turns_at);
+
+		float own_light = dot(albedo, vec3(0.3, 0.59, 0.11));
+		vec3 rock = stone_colour * (1.0 + bump * stone_grain * 0.55);
+		rock *= mix(1.0, smoothstep(0.0, 0.2, own_light), stone_trace);
+		rock = mix(rock, stone_dust, dust * 0.8);
+
+		albedo = mix(albedo, vec3(own_light), paling * 0.6);
+		albedo = mix(albedo, rock, stone);
+		rough = mix(rough, 0.95, stone);
+		emission *= 1.0 - stone;
+
+		// The slope of the grain over the screen tips the normal, which needs no texture and no tangents.
+		vec3 across = dFdx(VERTEX);
+		vec3 along = dFdy(VERTEX);
+		vec3 slope = cross(along, NORMAL) * dFdx(bump) + cross(NORMAL, across) * dFdy(bump);
+		float area = dot(across, cross(along, NORMAL));
+		NORMAL = normalize(NORMAL - sign(area) * slope / max(abs(area), 0.0000001) * stone_grain * 0.016 * stone * (1.0 - fresnel));
+	}
 
 	float up = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz).y;
 	vec2 cover = weather_cover(v_world_pos, up, snow_share, snow_melt_celsius);
 	albedo = mix(albedo * mix(1.0, wet_darkening, cover.y), snow_colour, cover.x);
 	rough = mix(mix(rough, 0.12, cover.y), 0.85, cover.x);
 
-	albedo = mix(albedo, albedo * fx_tint.rgb, fx_tint.a);
+	float tinted_to = fx_tint_reach * 1.25;
+	float tint = fx_tint.a * (1.0 - smoothstep(tinted_to - 0.25, tinted_to, 1.0 - height_share()));
+	albedo = mix(albedo, albedo * fx_tint.rgb, tint);
 	albedo = mix(albedo, vec3(1.0), fx_flash * 0.6);
 
-	float fresnel = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
 	// Even across the body so it reads as a flat shape, whitening towards the outline.
 	vec3 glow = mix(fx_glow_colour.rgb * 1.2, vec3(1.6), fresnel) * fx_glow;
 
-	vec3 emission = emission_colour * emission_energy;
 	emission += fx_rim_colour.rgb * fx_rim * fresnel;
 	emission += vec3(fx_flash);
 	emission = mix(emission, glow, fx_silhouette);
@@ -194,13 +258,13 @@ void fragment() {
 	emission += fx_glow_colour.rgb * fx_glow * edge * 4.0;
 
 	ALBEDO = mix(albedo, vec3(0.0), fx_silhouette);
-	METALLIC = metallic * (1.0 - fx_silhouette);
+	METALLIC = metallic * (1.0 - fx_silhouette) * (1.0 - stone);
 	ROUGHNESS = mix(rough, 1.0, fx_silhouette);
 	SPECULAR = 0.5 * (1.0 - fx_silhouette);
 	EMISSION = emission;
 
 	if (normal_strength > 0.0) {
 		NORMAL_MAP = texture(normal_texture, UV).rgb;
-		NORMAL_MAP_DEPTH = normal_strength;
+		NORMAL_MAP_DEPTH = normal_strength * (1.0 - stone);
 	}
 }

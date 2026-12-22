@@ -15,7 +15,7 @@ enum ParticlesAt { NONE, START, END }
 @export var reverse := false
 ## Holds the body's animation still while the effect plays.
 @export var freeze := false
-## Keeps the end state once finished, until the next effect plays: a vanished body stays gone until it appears.
+## Keeps the end state once finished, until the server's next effect: a vanished body stays gone until it appears.
 @export var hold_end := false
 
 @export_group("Knobs")
@@ -25,6 +25,10 @@ enum ParticlesAt { NONE, START, END }
 @export var rim: Curve
 @export var flash: Curve
 @export var tint_strength: Curve
+## How far down from the head the tint has come. None tints the whole body at once.
+@export var tint_reach: Curve
+## How far up from the feet the body has turned to stone.
+@export var stone: Curve
 
 @export_group("Colours")
 @export var glow_colour := Color(0.7, 0.85, 1.0)

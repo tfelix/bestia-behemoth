@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Entity/Fx/Particles/entity_fx_particles.gd" id="1_burst"]
+
+[sub_resource type="Curve" id="Curve_shrink"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.7, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_shrink"]
+curve = SubResource("Curve_shrink")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_fall"]
+emission_shape = 3
+emission_box_extents = Vector3(0.3, 0.05, 0.3)
+particle_flag_rotate_y = true
+direction = Vector3(0, 1, 0)
+spread = 75.0
+initial_velocity_min = 0.6
+initial_velocity_max = 1.8
+gravity = Vector3(0, -7, 0)
+angle_min = -180.0
+angle_max = 180.0
+angular_velocity_min = -360.0
+angular_velocity_max = 360.0
+scale_min = 0.4
+scale_max = 1.3
+scale_curve = SubResource("CurveTexture_shrink")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_chip"]
+vertex_color_use_as_albedo = true
+roughness = 0.95
+
+[sub_resource type="SphereMesh" id="SphereMesh_chip"]
+material = SubResource("StandardMaterial3D_chip")
+radius = 0.03
+height = 0.045
+radial_segments = 4
+rings = 1
+
+[node name="StoneChips" type="GPUParticles3D"]
+emitting = false
+amount = 40
+lifetime = 0.7
+one_shot = true
+local_coords = false
+process_material = SubResource("ParticleProcessMaterial_fall")
+draw_pass_1 = SubResource("SphereMesh_chip")
+script = ExtResource("1_burst")
+climbs_from = 0.42

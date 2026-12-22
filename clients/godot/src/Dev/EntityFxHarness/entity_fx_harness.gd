@@ -1,5 +1,5 @@
 extends Node3D
-## A stage for tuning entity effects: a master and the placeholder bestia, each with its own [EntityFx], and a
+## A stage for tuning entity effects: a master, a small and a large bestia, each with its own [EntityFx], and a
 ## panel to play, slow down, scrub and hand-drive every knob, with the weather switchable underneath.
 ##
 ## Interactive:
@@ -7,12 +7,23 @@ extends Node3D
 ## Screenshots, one per shot, then quit. A shot is <name>:<fx kind>:<progress 0..1>[:<weather>]:
 ##   DISPLAY=:0 godot --path clients/godot/src res://Dev/EntityFxHarness/EntityFxHarness.tscn -- \
 ##     --out=/tmp/fx --shots=mid:WING_VANISH:0.5,snow:HOME_VANISH:0.6:snow
+## Effects started one after the other in real time and captured at the given seconds, with --hour under the game's own
+## sky. Each is the file name of a def and its start; a status look replaces the one before it, as when Stoning ends in Stone:
+##   godot --path clients/godot/src --fixed-fps 60 --disable-vsync --resolution 640x400 \
+##     res://Dev/EntityFxHarness/EntityFxHarness.tscn -- --out=DIR --name=petrify --times=1,5,9.9,10.2,11 \
+##     --play=status_stoning@0,status_stone@10 [--walk] [--hour=12] [--pitch=-35] [--distance=11]
 
 const MasterVisualScn := preload("res://Game/Entity/Visual/MasterVisual/MasterVisual.tscn")
 const BestiaVisualScn := preload("res://Game/Entity/Visual/BestiaVisual/BestiaVisual.tscn")
 
+const EnvironmentScn := preload("res://Game/Environment/Environment.tscn")
+
+const _SMALL_BESTIA_ID := 1
+const _LARGE_BESTIA_ID := 46
+const _LOOK_AT := Vector3(0, 0.9, 0)
 const _TORCH_ITEM_ID := 51
 const _IRON_SWORD_ITEM_ID := 18
+const _HAND_DRIVEN := ["silhouette", "glow", "dissolve", "rim", "flash", "tint_strength", "stone"]
 const _WEATHER_KINDS := {"dry": 0, "rain": 3, "snow": 6}
 
 ## A hand-made look to lay under the effects, to see how a status tint combines with a teleport.
@@ -30,8 +41,9 @@ var _weather := "dry"
 
 func _ready() -> void:
 	_build_stage()
-	_bodies.append(_spawn_master(Vector3(-0.8, 0, 0)))
-	_bodies.append(_spawn_bestia(Vector3(0.9, 0, 0)))
+	_bodies.append(_spawn_master(Vector3(-1.4, 0, 0)))
+	_bodies.append(_spawn_bestia(Vector3(0, 0, 0), _SMALL_BESTIA_ID))
+	_bodies.append(_spawn_bestia(Vector3(2.0, 0, 0), _LARGE_BESTIA_ID))
 	_defs = EntityFxDB.get_instance().all()
 	_sustained_tint = _make_tint()
 
@@ -39,19 +51,61 @@ func _ready() -> void:
 	if shots != "":
 		_run_shots(_arg("out"), shots.split(","))
 		return
+	var play := _arg("play")
+	if play != "":
+		_capture(_arg("out"), _arg("name"), play.split(","), _arg("times").split_floats(","))
+		return
 	_build_panel()
 
 
-func _arg(key: String) -> String:
+func _arg(key: String, fallback := "") -> String:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--%s=" % key):
 			return arg.substr(key.length() + 3)
-	return ""
+	return fallback
 
 
 # ---------------------------------------------------------------- stage
 
 func _build_stage() -> void:
+	var hour := _arg("hour")
+	if hour == "":
+		_light_plainly()
+	else:
+		_light_as_in_game(float(hour))
+
+	var ground := MeshInstance3D.new()
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(12, 12) if hour == "" else Vector2(400, 400)
+	ground.mesh = plane
+	var ground_material := StandardMaterial3D.new()
+	ground_material.albedo_color = Color(0.32, 0.36, 0.3) if hour == "" else Color(0.33, 0.43, 0.22)
+	ground.material_override = ground_material
+	add_child(ground)
+
+	var camera := Camera3D.new()
+	camera.fov = 50.0
+	camera.rotation_degrees.x = float(_arg("pitch", "-10"))
+	camera.position = _LOOK_AT + camera.basis.z * float(_arg("distance", "5.5"))
+	add_child(camera)
+
+
+func _light_as_in_game(hour: float) -> void:
+	var info := WorldInfoSMSG.new()
+	info.WorldAgeBestiaSeconds = hour * 3600.0
+	info.TimeSpeedFactor = 0.0001
+	info.HoursPerDay = 24
+	info.DaysPerMonth = 30
+	info.MonthsPerYear = 4
+	info.NightEndHour = 4
+	info.DawnEndHour = 6
+	info.DuskStartHour = 20
+	info.NightStartHour = 22
+	ConnectionManager.world_clock.Anchor(info)
+	add_child(EnvironmentScn.instantiate())
+
+
+func _light_plainly() -> void:
 	var environment := Environment.new()
 	environment.background_mode = Environment.BG_COLOR
 	environment.background_color = Color(0.16, 0.18, 0.22)
@@ -67,20 +121,6 @@ func _build_stage() -> void:
 	sun.rotation_degrees = Vector3(-50, 35, 0)
 	sun.shadow_enabled = true
 	add_child(sun)
-
-	var ground := MeshInstance3D.new()
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(12, 12)
-	ground.mesh = plane
-	var ground_material := StandardMaterial3D.new()
-	ground_material.albedo_color = Color(0.32, 0.36, 0.3)
-	ground.material_override = ground_material
-	add_child(ground)
-
-	var camera := Camera3D.new()
-	camera.position = Vector3(0, 1.3, 4.2)
-	camera.rotation_degrees = Vector3(-10, 0, 0)
-	add_child(camera)
 
 
 ## Each body sits under its own host, as under an [Entity], so [EntityFx] can find the body's place.
@@ -113,15 +153,17 @@ func _spawn_master(at: Vector3) -> EntityFx:
 	gear.Slots = [EquipmentSlot.Slot.RIGHT_HAND, EquipmentSlot.Slot.LIGHT_SOURCE]
 	gear.LightLit = true
 	visual.update_worn_gear(gear)
-	visual.update_animation_from_client("idle")
+	visual.update_animation_from_client("walk" if "--walk" in OS.get_cmdline_user_args() else "idle")
 	ConnectionManager.weather.ExposeToWeather(visual, true)
 	return _attach_fx(host, visual)
 
 
-func _spawn_bestia(at: Vector3) -> EntityFx:
+func _spawn_bestia(at: Vector3, species: int) -> EntityFx:
 	var host := _host(at)
 	var visual: Visual = BestiaVisualScn.instantiate()
-	visual.setup_visual(VisualComponentSMSG.new())
+	var look := VisualComponentSMSG.new()
+	look.VisualId = species
+	visual.setup_visual(look)
 	host.add_child(visual)
 	ConnectionManager.weather.ExposeToWeather(visual, true)
 	return _attach_fx(host, visual)
@@ -170,7 +212,7 @@ func _build_panel() -> void:
 
 	_def_picker = OptionButton.new()
 	for def in _defs:
-		_def_picker.add_item(def.kind)
+		_def_picker.add_item(_name_of(def))
 	box.add_child(_def_picker)
 
 	var buttons := HBoxContainer.new()
@@ -200,7 +242,7 @@ func _build_panel() -> void:
 	_manual_on.text = "Drive knobs by hand"
 	_manual_on.toggled.connect(func(_on): _apply_manual())
 	box.add_child(_manual_on)
-	for knob in ["silhouette", "glow", "dissolve", "rim", "flash", "tint_strength"]:
+	for knob in _HAND_DRIVEN:
 		_manual[knob] = _slider(box, knob, 0.0, 1.0, 0.0, func(_value): _apply_manual())
 	var directions := OptionButton.new()
 	for direction in ["up", "down", "sideways"]:
@@ -241,7 +283,18 @@ func _selected() -> EntityFxDef:
 func _play() -> void:
 	_manual_on.button_pressed = false
 	for fx in _bodies:
-		fx.play(_selected())
+		_start(fx, _selected())
+
+
+func _start(fx: EntityFx, def: EntityFxDef) -> void:
+	if def.status_effect_id != 0:
+		fx.sustain(&"harness_status", def)
+	else:
+		fx.play(def)
+
+
+func _name_of(def: EntityFxDef) -> String:
+	return def.resource_path.get_file().get_basename()
 
 
 ## Plays the picked effect's vanish, then its appear, as a teleport does.
@@ -283,7 +336,7 @@ func _apply_manual() -> void:
 		return
 	var def := EntityFxDef.new()
 	def.duration = 0.01
-	for knob in ["silhouette", "glow", "dissolve", "rim", "flash", "tint_strength"]:
+	for knob in _HAND_DRIVEN:
 		def.set(knob, _flat_curve(_manual[knob].value))
 	def.dissolve_direction = [Vector3.UP, Vector3.DOWN, Vector3.RIGHT][_manual["direction"].selected]
 	def.tint_colour = Color(1.0, 0.35, 0.3)
@@ -318,6 +371,34 @@ func _run_shots(out_dir: String, shots: PackedStringArray) -> void:
 		Engine.time_scale = 1.0
 		for fx in _bodies:
 			fx.clear()
+	get_tree().quit()
+
+
+## Times count from the first effect.
+func _capture(out_dir: String, shot_name: String, plays: PackedStringArray, times: PackedFloat64Array) -> void:
+	DirAccess.make_dir_recursive_absolute(out_dir)
+	await get_tree().create_timer(1.2).timeout
+	var due := {}
+	for play in plays:
+		var parts := play.split("@")
+		for def in _defs:
+			if _name_of(def) == parts[0]:
+				due[def] = float(parts[1])
+
+	var elapsed := 0.0
+	for index in times.size():
+		while true:
+			for def: EntityFxDef in due.keys():
+				if elapsed >= due[def]:
+					due.erase(def)
+					for fx in _bodies:
+						_start(fx, def)
+			if elapsed >= times[index]:
+				break
+			await get_tree().process_frame
+			elapsed += get_process_delta_time()
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(out_dir.path_join("%s_%02d.png" % [shot_name, index]))
 	get_tree().quit()
 
 
