@@ -309,10 +309,12 @@ func _build_watcher_rows() -> Control:
 		line.add_child(count)
 		var remove := Button.new()
 		remove.text = "−"
+		remove.theme_type_variation = &"PlainButton"
 		remove.pressed.connect(func() -> void: _order_watcher(_REMOVE_WATCHER, kind))
 		line.add_child(remove)
 		var add := Button.new()
 		add.text = "+"
+		add.theme_type_variation = &"PlainButton"
 		add.pressed.connect(func() -> void: _order_watcher(_ADD_WATCHER, kind))
 		line.add_child(add)
 		_watcher_rows.append({"line": line.get_parent(), "count": count, "remove": remove, "add": add})

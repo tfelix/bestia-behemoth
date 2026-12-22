@@ -52,3 +52,8 @@ Title: Hexany's 1-bit UI Panels (Theme/Frames/assembly.png)
 Author: Hexany Ives
 Source: https://hexany-ives.itch.io/hexanys-1-bit-ui-panels
 License: CC0 1.0
+
+Title: Fantasy UI Borders (Theme/Frames/button_frame_*.png and divider_*.png)
+Author: Kenney
+Source: https://kenney-assets.itch.io/fantasy-ui-borders
+License: CC0 1.0

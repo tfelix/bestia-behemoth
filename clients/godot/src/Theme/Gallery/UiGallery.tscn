@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Texture2D" path="res://Theme/Icons/chart-bar.svg" id="1_icon"]
 [ext_resource type="Texture2D" path="res://Theme/Icons/github.svg" id="2_link"]
+[ext_resource type="Theme" path="res://Theme/Frames/menu_theme.tres" id="3_menu_theme"]
 
 [node name="UiGallery" type="Control"]
 layout_mode = 3
@@ -455,6 +456,49 @@ theme_type_variation = &"Caption"
 text = "PrimaryButton"
 
 [node name="Sample" type="Button" parent="Scroll/Margin/Sections/Buttonsandfields/Items/PrimaryButtonCell"]
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+text = "PrimaryButton"
+
+[node name="PlainButtonCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Buttonsandfields/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Buttonsandfields/Items/PlainButtonCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "PlainButton"
+
+[node name="Sample" type="Button" parent="Scroll/Margin/Sections/Buttonsandfields/Items/PlainButtonCell"]
+layout_mode = 2
+theme_type_variation = &"PlainButton"
+text = "+"
+
+[node name="MenuThemeButtonCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Buttonsandfields/Items"]
+layout_mode = 2
+theme = ExtResource("3_menu_theme")
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Buttonsandfields/Items/MenuThemeButtonCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "(Button, menu_theme)"
+
+[node name="Sample" type="Button" parent="Scroll/Margin/Sections/Buttonsandfields/Items/MenuThemeButtonCell"]
+layout_mode = 2
+text = "Button"
+
+[node name="MenuThemePrimaryButtonCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Buttonsandfields/Items"]
+layout_mode = 2
+theme = ExtResource("3_menu_theme")
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Buttonsandfields/Items/MenuThemePrimaryButtonCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "PrimaryButton, menu_theme"
+
+[node name="Sample" type="Button" parent="Scroll/Margin/Sections/Buttonsandfields/Items/MenuThemePrimaryButtonCell"]
 layout_mode = 2
 theme_type_variation = &"PrimaryButton"
 text = "PrimaryButton"

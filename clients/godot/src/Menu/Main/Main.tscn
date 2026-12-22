@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" path="res://Theme/Icons/discord.svg" id="4_discord"]
 [ext_resource type="Texture2D" uid="uid://bkvsl1dn8fcm2" path="res://Menu/Main/fck_nzs_sticker.svg" id="5_sticker"]
 [ext_resource type="Texture2D" path="res://Menu/Main/tf_logo.png" id="6_tf"]
+[ext_resource type="Theme" path="res://Theme/Frames/menu_theme.tres" id="menu_theme"]
 
 [node name="Main" type="Control" unique_id=152235978]
 layout_mode = 3
@@ -15,6 +16,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("menu_theme")
 script = ExtResource("1_rv483")
 
 [node name="Background" parent="." unique_id=295748759 instance=ExtResource("2_sevqj")]

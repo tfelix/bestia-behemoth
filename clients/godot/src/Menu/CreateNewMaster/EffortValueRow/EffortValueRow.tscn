@@ -31,6 +31,7 @@ show_percentage = false
 unique_name_in_owner = true
 custom_minimum_size = Vector2(30, 0)
 layout_mode = 2
+theme_type_variation = &"PlainButton"
 text = "-"
 
 [node name="ValueLabel" type="Label" parent="."]
@@ -44,6 +45,7 @@ text = "1"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(30, 0)
 layout_mode = 2
+theme_type_variation = &"PlainButton"
 text = "+"
 
 [node name="CostLabel" type="Label" parent="."]

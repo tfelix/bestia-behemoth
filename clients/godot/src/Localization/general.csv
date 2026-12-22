@@ -2144,6 +2144,8 @@ ERROR_STRUCTURE_NEEDS_SETTLEMENT,This can only be built in a town.,Das kann nur 
 ERROR_STRUCTURE_TOO_FAR_FROM_TOWN,Build closer to the city sign or to a building of this town.,Bau näher am Stadtschild oder an einem Gebäude dieser Stadt.
 ERROR_STRUCTURE_TOO_CLOSE,Too close to another player's structure.,Zu nah am Bauwerk eines anderen Spielers.
 TOWN_BANNER_ENTERING,Entering,Du betrittst
+LEVEL_UP_BANNER_LEVEL,Level %d,Stufe %d
+LEVEL_UP_BANNER_POINTS,New status and skill points,Neue Status- und Fertigkeitspunkte
 QUEST_DELIVER_TEXT,Bring {amount} {item} to any blackboard. {poster} pays {pay} gold for each.,Bring {amount} {item} zu einem beliebigen Schwarzen Brett. {poster} zahlt {pay} Gold pro Stück.
 QUEST_LOG_EMPTY,Your quest log is empty. Sign a quest at a blackboard in town.,Dein Auftragsbuch ist leer. Nimm einen Auftrag an einem Schwarzen Brett in der Stadt an.
 QUEST_LOG_GROUP_BLACKBOARD,Blackboard,Schwarzes Brett

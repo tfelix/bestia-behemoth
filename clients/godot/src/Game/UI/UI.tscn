@@ -111,6 +111,7 @@
 [ext_resource type="Script" uid="uid://canw6tiwm551b" path="res://Game/Cards/Challenge/card_challenges.gd" id="card_challenges"]
 [ext_resource type="Theme" path="res://Theme/Frames/slate_theme.tres" id="112_slate"]
 [ext_resource type="Theme" path="res://Theme/Frames/wood_theme.tres" id="113_wood"]
+[ext_resource type="PackedScene" path="res://Game/UI/LevelUp/LevelUpBanner.tscn" id="114_level_up"]
 
 [node name="UI" type="Control" unique_id=549600065]
 layout_mode = 3
@@ -133,6 +134,9 @@ layout_mode = 1
 layout_mode = 1
 
 [node name="TownBanner" parent="." instance=ExtResource("95_town_banner")]
+layout_mode = 1
+
+[node name="LevelUpBanner" parent="." instance=ExtResource("114_level_up")]
 layout_mode = 1
 
 [node name="AnnouncementBanner" parent="." instance=ExtResource("98_announce")]

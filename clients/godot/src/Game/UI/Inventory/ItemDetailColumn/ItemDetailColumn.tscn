@@ -47,6 +47,7 @@ theme_type_variation = &"Caption"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(24, 24)
 layout_mode = 2
+theme_type_variation = &"PlainButton"
 size_flags_vertical = 0
 focus_mode = 0
 text = "X"

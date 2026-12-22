@@ -304,6 +304,7 @@ func _build_details() -> Control:
 	var invest := UiStyle.hbox(6)
 	_unqueue = Button.new()
 	_unqueue.text = "−"
+	_unqueue.theme_type_variation = &"PlainButton"
 	_unqueue.tooltip_text = tr("SKILLS_UNQUEUE")
 	_unqueue.custom_minimum_size = Vector2(32, 0)
 	_unqueue.pressed.connect(_on_unqueue_pressed)
@@ -332,6 +333,7 @@ func _rich_text() -> RichTextLabel:
 func _step_button(glyph: String, step: int) -> Button:
 	var button := Button.new()
 	button.text = glyph
+	button.theme_type_variation = &"PlainButton"
 	button.focus_mode = Control.FOCUS_NONE
 	button.pressed.connect(_on_use_level_step.bind(step))
 	return button

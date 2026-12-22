@@ -85,6 +85,18 @@ static func flat(bg: Color, radius: int = 4, padding: int = 6, border_color: Col
 	return box
 
 
+## The theme's button frame in other colours, for a button that stands on parchment or paper.
+static func framed(fill: Color, line: Color, padding: int = 8) -> FrameStyleBox:
+	var box: FrameStyleBox = _THEME.get_stylebox("normal", "Button").duplicate()
+	box.fill = fill
+	box.line = line
+	box.content_margin_left = padding
+	box.content_margin_right = padding
+	box.content_margin_top = maxi(padding - 2, 0)
+	box.content_margin_bottom = maxi(padding - 2, 0)
+	return box
+
+
 ## A thin bar with no number on it; the exact values go in its tooltip, see [method set_bar].
 static func bar(fill: Color, height: int) -> ProgressBar:
 	var progress := ProgressBar.new()

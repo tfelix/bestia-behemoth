@@ -45,6 +45,7 @@ func show_progress(current: int, reached: int) -> void:
 func _make_step_button(index: int) -> Button:
 	var button := Button.new()
 	button.flat = true
+	button.theme_type_variation = &"PlainButton"
 	button.focus_mode = Control.FOCUS_NONE
 	button.add_theme_constant_override("icon_max_width", 16)
 	button.pressed.connect(func(): step_pressed.emit(index))

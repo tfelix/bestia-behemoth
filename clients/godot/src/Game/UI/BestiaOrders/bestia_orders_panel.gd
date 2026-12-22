@@ -518,6 +518,7 @@ func _build() -> void:
 	_area = _add_picker(_body, tr("ORDERS_AREA"), func(_i: int) -> void: _update_give())
 	_area_here = Button.new()
 	_area_here.text = "+"
+	_area_here.theme_type_variation = &"PlainButton"
 	_area_here.pressed.connect(func() -> void: _area_form.ask(tr("ORDERS_AREA_NAME"), true))
 	_area.get_parent().add_child(_area_here)
 	_area_form = OrderNameForm.new()
@@ -528,6 +529,7 @@ func _build() -> void:
 
 	_fine_tune_toggle = Button.new()
 	_fine_tune_toggle.flat = true
+	_fine_tune_toggle.theme_type_variation = &"PlainButton"
 	_fine_tune_toggle.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_fine_tune_toggle.toggle_mode = true
 	_fine_tune_toggle.text = "▸ " + tr("ORDERS_FINE_TUNE")

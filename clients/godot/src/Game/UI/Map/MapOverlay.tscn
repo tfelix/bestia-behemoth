@@ -66,6 +66,7 @@ vertical_alignment = 1
 [node name="Close" type="Button" parent="Panel/Margin/Rows/Header" unique_id=1021612620]
 custom_minimum_size = Vector2(24, 24)
 layout_mode = 2
+theme_type_variation = &"PlainButton"
 size_flags_vertical = 4
 tooltip_text = "MAP_CLOSE_HINT"
 focus_mode = 0

@@ -2,70 +2,55 @@
 
 [ext_resource type="Script" path="res://Theme/Frames/frame_style_box.gd" id="1_frame_box"]
 [ext_resource type="Texture2D" path="res://Theme/Frames/assembly.png" id="2_frame"]
+[ext_resource type="Texture2D" path="res://Theme/Frames/button_frame_1px.png" id="3_button_frame"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBox_button_disabled"]
+[sub_resource type="StyleBox" id="StyleBox_button_disabled"]
+script = ExtResource("1_frame_box")
 content_margin_left = 8.0
 content_margin_top = 4.0
 content_margin_right = 8.0
 content_margin_bottom = 4.0
-bg_color = Color(0.18, 0.215, 0.2, 0.5)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.31, 0.355, 0.335, 0.5)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
+frame = ExtResource("3_button_frame")
+corner = 6
+rim = 0.0
+fill = Color(0.18, 0.215, 0.2, 0.5)
+line = Color(0.47, 0.525, 0.5, 0.5)
 
-[sub_resource type="StyleBoxFlat" id="StyleBox_button_hover"]
+[sub_resource type="StyleBox" id="StyleBox_button_hover"]
+script = ExtResource("1_frame_box")
 content_margin_left = 8.0
 content_margin_top = 4.0
 content_margin_right = 8.0
 content_margin_bottom = 4.0
-bg_color = Color(0.225, 0.265, 0.248, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.9, 0.9, 0.84, 1)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
+frame = ExtResource("3_button_frame")
+corner = 6
+rim = 0.0
+fill = Color(0.225, 0.265, 0.248, 1)
+line = Color(0.9, 0.9, 0.84, 1)
 
-[sub_resource type="StyleBoxFlat" id="StyleBox_button_normal"]
+[sub_resource type="StyleBox" id="StyleBox_button_normal"]
+script = ExtResource("1_frame_box")
 content_margin_left = 8.0
 content_margin_top = 4.0
 content_margin_right = 8.0
 content_margin_bottom = 4.0
-bg_color = Color(0.18, 0.215, 0.2, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.31, 0.355, 0.335, 1)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
+frame = ExtResource("3_button_frame")
+corner = 6
+rim = 0.0
+fill = Color(0.18, 0.215, 0.2, 1)
+line = Color(0.47, 0.525, 0.5, 1)
 
-[sub_resource type="StyleBoxFlat" id="StyleBox_button_pressed"]
+[sub_resource type="StyleBox" id="StyleBox_button_pressed"]
+script = ExtResource("1_frame_box")
 content_margin_left = 8.0
 content_margin_top = 4.0
 content_margin_right = 8.0
 content_margin_bottom = 4.0
-bg_color = Color(0.075, 0.092, 0.086, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.9, 0.9, 0.84, 1)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
+frame = ExtResource("3_button_frame")
+corner = 6
+rim = 0.0
+fill = Color(0.075, 0.092, 0.086, 1)
+line = Color(0.9, 0.9, 0.84, 1)
 
 [sub_resource type="StyleBoxEmpty" id="StyleBox_check"]
 content_margin_left = 4.0
@@ -94,6 +79,70 @@ script = ExtResource("1_frame_box")
 frame = ExtResource("2_frame")
 fill = Color(0.125, 0.15, 0.14, 1)
 line = Color(0.9, 0.9, 0.84, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_plain_button_disabled"]
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
+bg_color = Color(0.18, 0.215, 0.2, 0.5)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.31, 0.355, 0.335, 0.5)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_plain_button_hover"]
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
+bg_color = Color(0.225, 0.265, 0.248, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.9, 0.9, 0.84, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_plain_button_normal"]
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
+bg_color = Color(0.18, 0.215, 0.2, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.31, 0.355, 0.335, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_plain_button_pressed"]
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
+bg_color = Color(0.075, 0.092, 0.086, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.9, 0.9, 0.84, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
 
 [sub_resource type="StyleBoxLine" id="StyleBox_separator"]
 color = Color(0.31, 0.355, 0.335, 1)
@@ -132,6 +181,17 @@ CheckBox/styles/normal = SubResource("StyleBox_check")
 CheckBox/styles/pressed = SubResource("StyleBox_check")
 HSeparator/styles/separator = SubResource("StyleBox_separator")
 LineEdit/styles/normal = SubResource("StyleBox_field")
+OptionButton/styles/disabled = SubResource("StyleBox_plain_button_disabled")
+OptionButton/styles/hover = SubResource("StyleBox_plain_button_hover")
+OptionButton/styles/hover_pressed = SubResource("StyleBox_plain_button_pressed")
+OptionButton/styles/normal = SubResource("StyleBox_plain_button_normal")
+OptionButton/styles/pressed = SubResource("StyleBox_plain_button_pressed")
+PlainButton/base_type = &"Button"
+PlainButton/styles/disabled = SubResource("StyleBox_plain_button_disabled")
+PlainButton/styles/hover = SubResource("StyleBox_plain_button_hover")
+PlainButton/styles/hover_pressed = SubResource("StyleBox_plain_button_pressed")
+PlainButton/styles/normal = SubResource("StyleBox_plain_button_normal")
+PlainButton/styles/pressed = SubResource("StyleBox_plain_button_pressed")
 SmallMutedLabel/colors/font_color = Color(0.63, 0.67, 0.64, 1)
 TitleBar/styles/panel = SubResource("StyleBox_title_bar")
 VSeparator/styles/separator = SubResource("StyleBox_separator_vertical")
