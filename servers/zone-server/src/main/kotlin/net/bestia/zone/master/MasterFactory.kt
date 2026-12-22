@@ -96,6 +96,7 @@ class MasterFactory(
 
     requireFreeSlot(account, createMasterData.slot, maxSlots)
     validateEffortValues(createMasterData.effortValues)
+    requireModelledLook(createMasterData)
 
     val newMaster = Master(
       account = account,
@@ -289,6 +290,15 @@ class MasterFactory(
         "Effort value distribution $effortValues costs $spent points, " +
           "but exactly ${EffortValueCostCalculator.CREATION_EFFORT_POINTS} must be spent"
       )
+    }
+  }
+
+  /** A plain [GeneralMasterException] too: the creation screen offers only the looks a body has. */
+  private fun requireModelledLook(createMasterData: CreateMasterData) {
+    val body = createMasterData.body
+
+    if (createMasterData.face !in body.faces || createMasterData.hair !in body.hairstyles) {
+      throw GeneralMasterException("$body cannot have ${createMasterData.face} with ${createMasterData.hair}")
     }
   }
 

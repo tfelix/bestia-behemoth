@@ -120,6 +120,39 @@ class MasterFactoryTest {
     verify(exactly = 0) { spawnPoints.offered() }
   }
 
+  @Test
+  fun `a face or hairstyle the body has no model of is refused`() {
+    val evenly = MasterFactory.evenlySpreadEffortValues()
+
+    assertThrows<GeneralMasterException> {
+      factory.create(ACCOUNT_ID, createData(evenly, face = Face.FACE_2))
+    }
+    assertThrows<GeneralMasterException> {
+      factory.create(ACCOUNT_ID, createData(evenly, hair = Hairstyle.HAIR_2))
+    }
+
+    verify(exactly = 0) { spawnPoints.offered() }
+  }
+
+  @Test
+  fun `every face and hairstyle of a body gets past the look check`() {
+    val looks = BodyType.entries.flatMap { body ->
+      body.faces.flatMap { face -> body.hairstyles.map { hair -> Triple(body, face, hair) } }
+    }
+
+    looks.forEach { (body, face, hair) ->
+      // Past the look check, this stops at the world offering no spawn point, which the relaxed mock leaves empty.
+      assertThrows<GeneralMasterException> {
+        factory.create(
+          ACCOUNT_ID,
+          createData(MasterFactory.evenlySpreadEffortValues(), body = body, face = face, hair = hair)
+        )
+      }
+    }
+
+    verify(exactly = looks.size) { spawnPoints.offered() }
+  }
+
   private fun accountWithMasterInSlot(slot: Int): Account {
     val account = Account(ACCOUNT_ID)
     account.master.add(
@@ -140,15 +173,18 @@ class MasterFactoryTest {
   private fun createData(
     effortValues: Map<StatusAttribute, Int>,
     name: String = "Tester",
-    slot: Int = 0
+    slot: Int = 0,
+    body: BodyType = BodyType.BODY_M_1,
+    face: Face = Face.FACE_1,
+    hair: Hairstyle = Hairstyle.HAIR_1
   ): MasterFactory.CreateMasterData {
     return MasterFactory.CreateMasterData(
       name = name,
       hairColor = Color.BLACK,
       skinColor = Color.WHITE,
-      hair = Hairstyle.HAIR_1,
-      face = Face.FACE_1,
-      body = BodyType.BODY_M_1,
+      hair = hair,
+      face = face,
+      body = body,
       spawnPointId = 1,
       slot = slot,
       effortValues = effortValues

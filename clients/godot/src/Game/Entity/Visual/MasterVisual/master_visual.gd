@@ -1,6 +1,11 @@
 class_name MasterVisual extends Visual
 
 const CarriedLightScn := preload("res://Game/Entity/Visual/MasterVisual/CarriedLight/CarriedLight.tscn")
+## One [MasterBody] scene per proto BodyType.
+const _BODY_SCENES: Array[PackedScene] = [
+	preload("res://Game/Master/MaleBody/MaleBody.tscn"),
+	preload("res://Game/Master/MageBody.tscn"),
+]
 
 # TODO implement a failsafe where the client sends out a sync request
 #  if it thinks after a certain time not all entities are there e.g. the master.
@@ -17,19 +22,20 @@ var _selected: bool = false
 
 ## Takes the clicks and hovers.
 @export var pick_area: Area3D
-@export var held_gear: HeldGear
+## Off for a portrait, which is rendered once and must not catch a blink.
+@export var blinks := true
 
-@onready var _anim_player: AnimationPlayer = $Mage/AnimationPlayer
 @onready var _cast_bar: CastBar = $CastBar
 @onready var _name_tag = $NameTag
 @onready var _health_bar: HealthBar = $HealthBar
 @onready var _damage_tag_anchor: Node3D = $DamageTagAnchor
-@onready var _skeleton: Skeleton3D = $Mage/Rig/Skeleton3D
-@onready var _left_hand: Node3D = $Mage/Rig/Skeleton3D/handslot_l
 
 var _look: MasterVisualComponentSMSG = null
 var _worn_gear: WornGearComponentSMSG = null
-var _parts: MasterParts = null
+## Made with the first look, and again only when the body type changes, as on the creation screen.
+var _body: MasterBody = null
+var _body_type := -1
+var _anim_player: AnimationPlayer = null
 ## Made on the first light worn, then kept and only switched, since a torch is put on every evening.
 var _carried_light: CarriedLight = null
 ## A Luminance enchantment's light, made on the first one worn.
@@ -38,11 +44,15 @@ var _glow: LuminanceGlow = null
 var _emote_clips: EmoteClips = null
 
 const _IDLE_CLIP := &"Idle"
+const _WALK_CLIP := &"Jog_Fwd"
+const _DEATH_CLIP := &"Death01"
+## The clip covers 5.8 m/s and a master walks at 4. Slowed all the way down it would hang in the air.
+const _WALK_CLIP_SPEED := 0.8
 
 const _STRIKE_CLIPS := {
-	Strike.BLOW: &"1H_Melee_Attack_Chop",
-	Strike.SHOT: &"2H_Ranged_Shoot",
-	Strike.SPELL: &"Spellcast_Shoot",
+	Strike.BLOW: [&"Sword_Attack"],
+	Strike.SHOT: [&"Ranged_Bow_Release"],
+	Strike.SPELL: [&"Spell_Simple_Shoot", &"Spell_Simple_Exit"],
 }
 const _STRIKE_BLEND_SECONDS := 0.06
 ## The clips wind up slowly; a blow has to be seen by the time its number is.
@@ -60,7 +70,6 @@ static func _once(clip: StringName) -> EmoteClips:
 	return clips
 
 
-## Every body type is a set of parts on the Mage's rig, so the Mage's skeleton and animations serve all.
 func setup_visual(msg: MasterVisualComponentSMSG) -> void:
 	_master_entity_id = msg.EntityId
 	_master_name = msg.Name
@@ -77,15 +86,32 @@ func _ready() -> void:
 	_apply_look()
 
 
-## The Mage's own meshes are hidden in the scene; these parts replace them.
 func _apply_look() -> void:
-	if _look == null or _skeleton == null:
+	if _look == null or not is_node_ready():
 		return
-	if _parts == null:
-		_parts = MasterParts.new()
-		_skeleton.add_child(_parts)
-	_parts.show_look(_look.Body, _look.Face, _look.Hair, _look.HairColor, _look.SkinColor)
+	if _body_type != _look.Body:
+		_change_body(_look.Body)
+	_body.show_look(_look.Face, _look.Hair, _look.HairColor, _look.SkinColor)
 	_apply_worn_gear()
+
+
+func _change_body(body_type: int) -> void:
+	if _body != null:
+		remove_child(_body)
+		_body.queue_free()
+	_body_type = body_type
+	_body = _BODY_SCENES[body_type].instantiate()
+	_body.blinks = blinks
+	add_child(_body)
+	_anim_player = _body.anim_player
+	if _carried_light != null:
+		_carried_light.follow(_body.left_hand)
+	meshes_changed.emit()
+
+
+## Where a camera stands for a picture of the head, seen from this node.
+func portrait_view() -> Transform3D:
+	return _body.portrait_view.transform
 
 
 func update_worn_gear(msg: WornGearComponentSMSG) -> void:
@@ -95,7 +121,7 @@ func update_worn_gear(msg: WornGearComponentSMSG) -> void:
 
 ## Gear whose item names no part is not drawn yet, but it can still hide the hair.
 func _apply_worn_gear() -> void:
-	if _worn_gear == null or _parts == null:
+	if _worn_gear == null or _body == null:
 		return
 	var parts: Array[String] = []
 	var hide_hair := false
@@ -112,8 +138,8 @@ func _apply_worn_gear() -> void:
 			light = item
 		# By the slot it is worn in, not the item's own: a second sword goes into the left hand.
 		in_hand[_worn_gear.Slots[i]] = item
-	_parts.wear(parts, hide_hair)
-	if held_gear.hold(in_hand.get(EquipmentSlot.Slot.RIGHT_HAND), in_hand.get(EquipmentSlot.Slot.LEFT_HAND)):
+	_body.wear(parts, hide_hair)
+	if _body.held_gear.hold(in_hand.get(EquipmentSlot.Slot.RIGHT_HAND), in_hand.get(EquipmentSlot.Slot.LEFT_HAND)):
 		meshes_changed.emit()
 	_carry_light(light)
 	_glow = LuminanceGlow.shown_on(self, _glow, _worn_gear.GlowMetres)
@@ -125,7 +151,7 @@ func _carry_light(light: ItemResource) -> void:
 			return
 		_carried_light = CarriedLightScn.instantiate()
 		add_child(_carried_light)
-		_carried_light.follow(_left_hand)
+		_carried_light.follow(_body.left_hand)
 	_carried_light.show_light(light, _worn_gear.LightLit)
 
 
@@ -226,29 +252,24 @@ func clear_casting() -> void:
 
 ## Played over standing only: a body on the move keeps its legs.
 func strike(kind: Strike) -> void:
-	if _anim_player.current_animation == &"Walking_A":
+	if _anim_player.current_animation == _WALK_CLIP:
 		return
 	_anim_player.clear_queue()
 	_anim_player.stop(true)
-	_anim_player.play(_STRIKE_CLIPS[kind], _STRIKE_BLEND_SECONDS, _STRIKE_SPEED)
-	_anim_player.queue(_IDLE_CLIP)
+	_anim_player.play(_STRIKE_CLIPS[kind][0], _STRIKE_BLEND_SECONDS, _STRIKE_SPEED)
+	for clip: StringName in _STRIKE_CLIPS[kind].slice(1) + [_IDLE_CLIP]:
+		_anim_player.queue(clip)
 
 
 ## Death is entity state, not one of the server's AnimationKinds, so it bypasses
-## [method _map_animation_name] entirely. Death_A plays through once and Death_A_Pose holds the body
-## on the ground; [Entity] stops feeding walk/idle in the meantime.
+## [method _map_animation_name] entirely. The clip plays through once and its last frame holds the body on the
+## ground; [Entity] stops feeding walk/idle in the meantime.
 func set_dead(dead: bool) -> void:
 	_emote_clips = null
 	_health_bar.set_suppressed(dead)
-	if not dead:
-		if _anim_player.has_animation("Idle"):
-			_anim_player.play("Idle")
-		return
-
-	if _anim_player.has_animation("Death_A"):
-		_anim_player.play("Death_A")
-		if _anim_player.has_animation("Death_A_Pose"):
-			_anim_player.queue("Death_A_Pose")
+	_body.set_eyes_closed(dead)
+	_anim_player.clear_queue()
+	_anim_player.play(_DEATH_CLIP if dead else _IDLE_CLIP)
 
 
 ## A master's server poses are emotes and gestures like a pickup; IDLE ends the one showing, through its way back
@@ -266,36 +287,35 @@ func update_animation(msg: AnimationComponentSMSG) -> void:
 		_emote_clips = null
 		return
 
-	var mapped_animation = _map_animation_name(msg.Kind)
-
-	if _anim_player.has_animation(mapped_animation):
-		_anim_player.play(mapped_animation)
+	_play_pose(_map_animation_name(msg.Kind))
 
 
-## Called by [Entity] only when the pose changes, never per frame: Walking_A is told once at the first step,
-## so it is set to loop in Mage.glb's import settings, or it would play one stride and freeze on the last frame.
+## Called by [Entity] only when the pose changes, never per frame, so walking and standing have to be looping clips.
 func update_animation_from_client(animation_name: String) -> void:
 	# The heuristic only speaks once no pose is asserted, so whatever emote was showing is over.
 	_emote_clips = null
-	var mapped_animation = _map_animation_name(animation_name)
+	var mapped_animation := _map_animation_name(animation_name)
 	if _anim_player.current_animation == mapped_animation:
 		return
 
 	# A walk that cuts a pickup short must not stand back up into the Idle queued behind it.
 	_anim_player.clear_queue()
-	if _anim_player.has_animation(mapped_animation):
-		_anim_player.play(mapped_animation)
+	_play_pose(mapped_animation)
 
 
-func _map_animation_name(server_anim_kind: String) -> String:
+func _play_pose(clip: StringName) -> void:
+	_anim_player.play(clip, -1, _WALK_CLIP_SPEED if clip == _WALK_CLIP else 1.0)
+
+
+func _map_animation_name(server_anim_kind: String) -> StringName:
 	var aninmation := server_anim_kind.to_upper()
 	if aninmation == "WALK":
-		return "Walking_A"
+		return _WALK_CLIP
 	elif aninmation == "IDLE":
-		return "Idle"
+		return _IDLE_CLIP
 	else:
 		printerr("MasterVisual: Unknown server animation: %s" % [server_anim_kind])
-		return "Idle"
+		return _IDLE_CLIP
 
 
 ## A body with no name - the intro's, before the player has named theirs - has no tag to show.

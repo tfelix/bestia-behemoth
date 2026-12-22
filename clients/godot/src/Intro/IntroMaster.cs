@@ -33,7 +33,7 @@ namespace BestiaBehemothClient.Intro
       Name = "",
       Body = BodyType.BodyM1,
       Face = Face._1,
-      Hair = Hairstyle.Hair2,
+      Hair = Hairstyle.Hair1,
       SkinColor = new Color { R = 224, G = 172, B = 130 },
       HairColor = new Color { R = 70, G = 45, B = 30 }
     };

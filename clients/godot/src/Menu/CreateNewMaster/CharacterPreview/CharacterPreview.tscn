@@ -7,7 +7,7 @@
 [sub_resource type="Environment" id="Environment_stage"]
 ambient_light_source = 2
 ambient_light_color = Color(0.78, 0.8, 0.86, 1)
-ambient_light_energy = 0.6
+ambient_light_energy = 0.45
 tonemap_mode = 2
 
 [sub_resource type="World3D" id="World3D_stage"]
@@ -51,7 +51,7 @@ fov = 35.0
 
 [node name="KeyLight" type="DirectionalLight3D" parent="ViewportContainer/Viewport"]
 rotation_degrees = Vector3(-40, -30, 0)
-light_energy = 1.2
+light_energy = 0.75
 shadow_enabled = true
 
 [node name="RimLight" type="DirectionalLight3D" parent="ViewportContainer/Viewport"]

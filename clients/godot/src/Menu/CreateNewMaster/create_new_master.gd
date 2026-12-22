@@ -62,6 +62,20 @@ const GENDER_BODIES := {
 	2: [{"label": "CREATE_MASTER_GENDER_MALE", "body": 0}, {"label": "CREATE_MASTER_GENDER_FEMALE", "body": 1}], # Diverse
 }
 
+## How many faces and hairstyles are modelled for each proto BodyType, counted from the first proto value. Mirrors
+## BodyType on the server, which refuses any other look.
+const BODY_FACE_COUNTS := [1, 10]
+const BODY_HAIRSTYLE_COUNTS := [1, 5]
+
+## One label per proto Hairstyle value.
+const HAIRSTYLE_LABELS := [
+	"CREATE_MASTER_HAIR_BALD",
+	"CREATE_MASTER_HAIR_SHORT",
+	"CREATE_MASTER_HAIR_SWEPT",
+	"CREATE_MASTER_HAIR_LONG",
+	"CREATE_MASTER_HAIR_LONG_EARRING",
+]
+
 @onready var _gender_button: OptionButton = %GenderButton
 @onready var _gender_left: Button = %GenderButtonLeft
 @onready var _gender_right: Button = %GenderButtonRight
@@ -131,15 +145,10 @@ func _ready() -> void:
 
 	_populate_body_for_gender()
 
-	_gender_button.item_selected.connect(func(_i): _populate_body_for_gender())
-	_connect_arrows(_gender_left, _gender_right, _gender_button, true)
-	_connect_arrows(_body_left, _body_right, _body_button, false)
-	_connect_arrows(_face_left, _face_right, _face_button, false)
-	_connect_arrows(_hair_left, _hair_right, _hair_button, false)
-
-	_body_button.item_selected.connect(func(_i): _refresh_preview())
-	_face_button.item_selected.connect(func(_i): _refresh_preview())
-	_hair_button.item_selected.connect(func(_i): _refresh_preview())
+	_connect_picker(_gender_left, _gender_button, _gender_right, _populate_body_for_gender)
+	_connect_picker(_body_left, _body_button, _body_right, _populate_looks_for_body)
+	_connect_picker(_face_left, _face_button, _face_right, _refresh_preview)
+	_connect_picker(_hair_left, _hair_button, _hair_right, _refresh_preview)
 
 	for preset in PRESETS.values():
 		assert(_cost_of(preset["build"]) == EFFORT_POINT_BUDGET, "A preset must spend exactly the whole budget")
@@ -389,24 +398,41 @@ func _populate_body_for_gender() -> void:
 		_body_button.set_item_metadata(i, bodies[i]["body"])
 	if bodies.size() > 0:
 		_body_button.select(0)
+	_enable_arrows(_body_left, _body_button, _body_right)
+	_populate_looks_for_body()
+
+
+## Rebuilds the face and hair options, because each body has its own.
+func _populate_looks_for_body() -> void:
+	var body := _selected_body()
+	_face_button.clear()
+	for face in BODY_FACE_COUNTS[body]:
+		_face_button.add_item("CREATE_MASTER_FACE_%d" % (face + 1), face)
+	_hair_button.clear()
+	for hair in BODY_HAIRSTYLE_COUNTS[body]:
+		_hair_button.add_item(HAIRSTYLE_LABELS[hair], hair)
+	# A body that has hair starts with some. Bald is the first option.
+	_hair_button.select(mini(1, _hair_button.item_count - 1))
+	_enable_arrows(_face_left, _face_button, _face_right)
+	_enable_arrows(_hair_left, _hair_button, _hair_right)
 	_refresh_preview()
 
 
-func _connect_arrows(left: Button, right: Button, option: OptionButton, is_gender: bool) -> void:
-	left.pressed.connect(_step_option.bind(option, -1, is_gender))
-	right.pressed.connect(_step_option.bind(option, 1, is_gender))
+## [param on_change] runs when the player picks another option, from the list or with an arrow.
+func _connect_picker(left: Button, option: OptionButton, right: Button, on_change: Callable) -> void:
+	option.item_selected.connect(on_change.unbind(1))
+	left.pressed.connect(_step_option.bind(option, -1, on_change))
+	right.pressed.connect(_step_option.bind(option, 1, on_change))
 
 
-## Steps an OptionButton selection with wrap-around and mirrors the item_selected side effects.
-func _step_option(option: OptionButton, direction: int, is_gender: bool) -> void:
-	var count := option.item_count
-	if count <= 1:
-		return
-	var next := (option.selected + direction + count) % count
-	option.select(next)
-	if is_gender:
-		_populate_body_for_gender()
-	_refresh_preview()
+func _enable_arrows(left: Button, option: OptionButton, right: Button) -> void:
+	left.disabled = option.item_count <= 1
+	right.disabled = left.disabled
+
+
+func _step_option(option: OptionButton, direction: int, on_change: Callable) -> void:
+	option.select(posmod(option.selected + direction, option.item_count))
+	on_change.call()
 
 
 func _setup_color_grid(grid: GridContainer, is_hair: bool) -> void:
