@@ -1,26 +1,91 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3]
 
-[ext_resource type="Script" path="res://Game/Entity/Visual/EffectVisual/Effects/holy_ground.gd" id="1_script"]
+[ext_resource type="Script" path="res://Game/Entity/Visual/EffectVisual/Effects/lingering_area.gd" id="1_lingering_area"]
+[ext_resource type="Texture2D" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/area_noise.tres" id="2_area_noise"]
+[ext_resource type="Shader" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/area_mark.gdshader" id="3_area_mark"]
+[ext_resource type="Resource" path="res://Game/VFX/SkillFx/Palettes/ice.tres" id="4_ice"]
+[ext_resource type="PackedScene" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/AreaMark.tscn" id="5_areamark"]
+[ext_resource type="Shader" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/area_whirl.gdshader" id="6_area_whirl"]
+[ext_resource type="PackedScene" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/AreaWhirl.tscn" id="7_areawhirl"]
+[ext_resource type="PackedScene" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/AreaFlakes.tscn" id="8_areaflakes"]
+[ext_resource type="PackedScene" path="res://Game/VFX/SkillFx/Scenes/twister_frost.tscn" id="twister"]
 
-[sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
-size = Vector2(9, 9)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_glow"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_mark"]
 resource_local_to_scene = true
-transparency = 1
-blend_mode = 1
-shading_mode = 0
-albedo_color = Color(0.7, 0.9, 1, 0.5)
-emission_enabled = true
-emission = Color(0.6, 0.85, 1, 1)
-emission_energy_multiplier = 1.5
+render_priority = -1
+shader = ExtResource("3_area_mark")
+shader_parameter/noise_texture = ExtResource("2_area_noise")
+shader_parameter/ring = 0.8
+shader_parameter/fill = 0.22
+shader_parameter/ring_reach = 1.6
+shader_parameter/unrest = 0.6
+shader_parameter/raggedness = 0.6
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_whirl"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("6_area_whirl")
+shader_parameter/noise_texture = ExtResource("2_area_noise")
+shader_parameter/streaks = Vector2(2, 2)
+shader_parameter/flare = 1.08
+shader_parameter/turn = 0.55
+shader_parameter/climb = 0.35
+shader_parameter/gaps = 0.48
+shader_parameter/opacity = 0.5
+shader_parameter/front = 0.5
+shader_parameter/fades_from = 0.2
+
+[sub_resource type="Curve" id="Curve_storm_fade"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.2, 1), 0.0, 0.0, 0, 0, Vector2(0.7, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="CurveTexture" id="CurveTexture_storm_fade"]
+width = 32
+curve = SubResource("Curve_storm_fade")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_flakes"]
+resource_local_to_scene = true
+emission_shape_offset = Vector3(0, 1.4, 0)
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 2.6
+emission_ring_radius = 0.5
+emission_ring_inner_radius = 0.05
+emission_ring_cone_angle = 90.0
+angle_min = -360.0
+angle_max = 360.0
+direction = Vector3(0, -1, 0)
+spread = 30.0
+initial_velocity_min = 0.2
+initial_velocity_max = 0.8
+angular_velocity_min = -80.0
+angular_velocity_max = 80.0
+orbit_velocity_min = 0.22
+orbit_velocity_max = 0.4
+gravity = Vector3(0, 0, 0)
+scale_min = 0.6
+scale_max = 1.4
+alpha_curve = SubResource("CurveTexture_storm_fade")
 
 [node name="StormGust" type="Node3D"]
-script = ExtResource("1_script")
-pulse_speed = 4.0
-pulse_depth = 0.25
+script = ExtResource("1_lingering_area")
 
-[node name="Glow" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
-mesh = SubResource("PlaneMesh_ground")
-material_override = SubResource("StandardMaterial3D_glow")
+[node name="Mark" parent="." instance=ExtResource("5_areamark")]
+width = 9.0
+look = SubResource("ShaderMaterial_mark")
+palette = ExtResource("4_ice")
+
+[node name="Whirl" parent="." instance=ExtResource("7_areawhirl")]
+width = 8.6
+height = 2.6
+look = SubResource("ShaderMaterial_whirl")
+palette = ExtResource("4_ice")
+
+[node name="Flakes" parent="." instance=ExtResource("8_areaflakes")]
+width = 9.0
+amount = 130
+motion = SubResource("ParticleProcessMaterial_flakes")
+palette = ExtResource("4_ice")
+
+[node name="Twister" parent="." instance=ExtResource("twister")]
+size = 1.15

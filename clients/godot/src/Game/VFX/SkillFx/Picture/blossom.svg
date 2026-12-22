@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" stroke-linejoin="round">
+  <path transform="rotate(22.5 256 256)" d="M256 186 C318 133 312 54 256 10 C200 54 194 133 256 186 Z" fill="#fff" fill-opacity="0.12" stroke="#fff" stroke-width="5"/>
+  <path transform="rotate(67.5 256 256)" d="M256 186 C318 133 312 54 256 10 C200 54 194 133 256 186 Z" fill="#fff" fill-opacity="0.12" stroke="#fff" stroke-width="5"/>
+  <path transform="rotate(112.5 256 256)" d="M256 186 C318 133 312 54 256 10 C200 54 194 133 256 186 Z" fill="#fff" fill-opacity="0.12" stroke="#fff" stroke-width="5"/>
+  <path transform="rotate(157.5 256 256)" d="M256 186 C318 133 312 54 256 10 C200 54 194 133 256 186 Z" fill="#fff" fill-opacity="0.12" stroke="#fff" stroke-width="5"/>
+  <path transform="rotate(202.5 256 256)" d="M256 186 C318 133 312 54 256 10 C200 54 194 133 256 186 Z" fill="#fff" fill-opacity="0.12" stroke="#fff" stroke-width="5"/>
+  <path transform="rotate(247.5 256 256)" d="M256 186 C318 133 312 54 256 10 C200 54 194 133 256 186 Z" fill="#fff" fill-opacity="0.12" stroke="#fff" stroke-width="5"/>
+  <path transform="rotate(292.5 256 256)" d="M256 186 C318 133 312 54 256 10 C200 54 194 133 256 186 Z" fill="#fff" fill-opacity="0.12" stroke="#fff" stroke-width="5"/>
+  <path transform="rotate(337.5 256 256)" d="M256 186 C318 133 312 54 256 10 C200 54 194 133 256 186 Z" fill="#fff" fill-opacity="0.12" stroke="#fff" stroke-width="5"/>
+  <path transform="rotate(0.0 256 256)" d="M256 208 C304 170 299 112 256 80 C213 112 208 170 256 208 Z" fill="#fff" fill-opacity="0.3" stroke="#fff" stroke-width="6"/>
+  <path transform="rotate(45.0 256 256)" d="M256 208 C304 170 299 112 256 80 C213 112 208 170 256 208 Z" fill="#fff" fill-opacity="0.3" stroke="#fff" stroke-width="6"/>
+  <path transform="rotate(90.0 256 256)" d="M256 208 C304 170 299 112 256 80 C213 112 208 170 256 208 Z" fill="#fff" fill-opacity="0.3" stroke="#fff" stroke-width="6"/>
+  <path transform="rotate(135.0 256 256)" d="M256 208 C304 170 299 112 256 80 C213 112 208 170 256 208 Z" fill="#fff" fill-opacity="0.3" stroke="#fff" stroke-width="6"/>
+  <path transform="rotate(180.0 256 256)" d="M256 208 C304 170 299 112 256 80 C213 112 208 170 256 208 Z" fill="#fff" fill-opacity="0.3" stroke="#fff" stroke-width="6"/>
+  <path transform="rotate(225.0 256 256)" d="M256 208 C304 170 299 112 256 80 C213 112 208 170 256 208 Z" fill="#fff" fill-opacity="0.3" stroke="#fff" stroke-width="6"/>
+  <path transform="rotate(270.0 256 256)" d="M256 208 C304 170 299 112 256 80 C213 112 208 170 256 208 Z" fill="#fff" fill-opacity="0.3" stroke="#fff" stroke-width="6"/>
+  <path transform="rotate(315.0 256 256)" d="M256 208 C304 170 299 112 256 80 C213 112 208 170 256 208 Z" fill="#fff" fill-opacity="0.3" stroke="#fff" stroke-width="6"/>
+  <circle cx="256" cy="256" r="34" fill="#fff" fill-opacity="0.6" stroke="#fff" stroke-width="5"/>
+</svg>

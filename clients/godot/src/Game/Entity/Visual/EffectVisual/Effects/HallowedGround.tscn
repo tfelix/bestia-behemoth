@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Entity/Visual/EffectVisual/Effects/lingering_area.gd" id="1_lingering_area"]
+[ext_resource type="Texture2D" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/sun_cross.svg" id="2_sun_cross"]
+[ext_resource type="Texture2D" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/area_noise.tres" id="3_area_noise"]
+[ext_resource type="Shader" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/area_mark.gdshader" id="4_area_mark"]
+[ext_resource type="Resource" path="res://Game/VFX/SkillFx/Palettes/holy.tres" id="5_holy"]
+[ext_resource type="PackedScene" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/AreaMark.tscn" id="6_areamark"]
+[ext_resource type="Shader" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/area_whirl.gdshader" id="7_area_whirl"]
+[ext_resource type="PackedScene" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/AreaWhirl.tscn" id="8_areawhirl"]
+[ext_resource type="PackedScene" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/AreaSparks.tscn" id="9_areasparks"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_mark"]
+resource_local_to_scene = true
+render_priority = -1
+shader = ExtResource("4_area_mark")
+shader_parameter/noise_texture = ExtResource("3_area_noise")
+shader_parameter/picture_strength = 0.75
+shader_parameter/ring = 1.0
+shader_parameter/fill = 0.25
+shader_parameter/ring_reach = 0.6
+shader_parameter/unrest = 0.4
+shader_parameter/pulse_speed = 4.0
+shader_parameter/picture = ExtResource("2_sun_cross")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_rays"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("7_area_whirl")
+shader_parameter/noise_texture = ExtResource("3_area_noise")
+shader_parameter/streaks = Vector2(3, 0.15)
+shader_parameter/flare = 1.0
+shader_parameter/turn = 0.12
+shader_parameter/climb = 0.0
+shader_parameter/gaps = 0.42
+shader_parameter/softness = 0.35
+shader_parameter/opacity = 0.5
+shader_parameter/front = 0.45
+shader_parameter/fades_from = 0.0
+
+[node name="HallowedGround" type="Node3D"]
+script = ExtResource("1_lingering_area")
+
+[node name="Mark" parent="." instance=ExtResource("6_areamark")]
+width = 3.0
+look = SubResource("ShaderMaterial_mark")
+palette = ExtResource("5_holy")
+
+[node name="Rays" parent="." instance=ExtResource("8_areawhirl")]
+width = 2.9
+height = 1.8
+look = SubResource("ShaderMaterial_rays")
+palette = ExtResource("5_holy")
+
+[node name="Sparks" parent="." instance=ExtResource("9_areasparks")]
+width = 3.0
+amount = 24
+palette = ExtResource("5_holy")
+speed = 1.4

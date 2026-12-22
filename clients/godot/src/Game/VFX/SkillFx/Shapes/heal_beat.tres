@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SkillFx" format=3]
+
+[ext_resource type="Script" path="res://Game/VFX/SkillFx/skill_fx.gd" id="1_skill_fx"]
+[ext_resource type="Script" path="res://Game/VFX/SkillFx/skill_fx_part.gd" id="2_skill_fx_part"]
+[ext_resource type="Resource" path="res://Game/Entity/Fx/DB/glow_heal.tres" id="3_glow_heal"]
+[ext_resource type="PackedScene" path="res://Game/VFX/SkillFx/Scenes/heal_beat.tscn" id="4_heal_beat"]
+
+[sub_resource type="Resource" id="Landing_1"]
+script = ExtResource("2_skill_fx_part")
+look = ExtResource("3_glow_heal")
+
+[sub_resource type="Resource" id="Landing_2"]
+script = ExtResource("2_skill_fx_part")
+scene = ExtResource("4_heal_beat")
+height = 0
+sized = 1
+follows = true
+
+[resource]
+script = ExtResource("1_skill_fx")
+landing = Array[ExtResource("2_skill_fx_part")]([SubResource("Landing_1"), SubResource("Landing_2")])

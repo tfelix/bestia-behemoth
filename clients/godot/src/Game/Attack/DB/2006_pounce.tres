@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://Game/Attack/attack_resource.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://Game/Attack/DB/2006_pounce.png" id="2_icon"]
+[ext_resource type="Resource" path="res://Game/VFX/SkillFx/Shapes/dash.tres" id="fx_shape"]
+[ext_resource type="Resource" path="res://Game/VFX/SkillFx/Palettes/neutral.tres" id="fx_palette"]
 
 [resource]
 script = ExtResource("1_script")
@@ -14,3 +16,5 @@ cooldown = 4.0
 max_level = 10
 target_type = "ENEMY"
 skill_range = 5
+fx = ExtResource("fx_shape")
+fx_palette = ExtResource("fx_palette")

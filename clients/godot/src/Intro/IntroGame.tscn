@@ -11,6 +11,7 @@
 [ext_resource type="Texture2D" uid="uid://bp0vtb8sk1qwd" path="res://Game/Mouse/Selection/navigation_s.png" id="9_selarw"]
 [ext_resource type="PackedScene" uid="uid://45jpbbdakcsg" path="res://Dev/RenderDebug/RenderDebug.tscn" id="10_rdebug"]
 [ext_resource type="Script" uid="uid://c56jmog2c02jq" path="res://Game/Scry/scry_view.gd" id="11_scry"]
+[ext_resource type="Script" path="res://Game/VFX/SkillFx/skill_fx_player.gd" id="12_skillfx"]
 
 [node name="IntroGame" type="Node3D"]
 script = ExtResource("1_game")
@@ -25,8 +26,12 @@ script = ExtResource("7_texts")
 
 [node name="IntroUI" parent="." instance=ExtResource("2_ui")]
 
-[node name="EntityManager" type="Node" parent="."]
+[node name="EntityManager" type="Node" parent="." node_paths=PackedStringArray("skill_fx")]
 script = ExtResource("4_entities")
+skill_fx = NodePath("../SkillFxPlayer")
+
+[node name="SkillFxPlayer" type="Node3D" parent="."]
+script = ExtResource("12_skillfx")
 
 [node name="ScryView" type="Node3D" parent="."]
 script = ExtResource("11_scry")

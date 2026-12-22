@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://Game/Attack/attack_resource.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://Game/Attack/DB/69_m_status_recovery.png" id="2_icon"]
+[ext_resource type="Resource" path="res://Game/VFX/SkillFx/Shapes/holy_rain.tres" id="fx_shape"]
+[ext_resource type="Resource" path="res://Game/VFX/SkillFx/Palettes/holy.tres" id="fx_palette"]
 
 [resource]
 script = ExtResource("1_script")
@@ -17,3 +19,5 @@ sub_tree = "PRIEST"
 prerequisite_ids = PackedInt32Array(3)
 prerequisite_levels = PackedInt32Array(2)
 skill_range = 9
+fx = ExtResource("fx_shape")
+fx_palette = ExtResource("fx_palette")

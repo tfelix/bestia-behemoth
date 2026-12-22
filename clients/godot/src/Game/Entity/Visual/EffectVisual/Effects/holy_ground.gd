@@ -1,14 +1,9 @@
 extends Visual
 class_name HolyGround
 
-## The Priest's ground rites: Pneuma's still air, Sanctuary and Magnus Exorcismus. One script, a scene each.
-## The Wizard's Safety Wall and area spells borrow it too: only the colour and the pace of the glow differ.
-##
-## Presentation only, like [EmberPatch]: the server owns the area and destroys the entity when it ends. Each
-## scene bakes in its skill's footprint (3x3, 5x5, 7x7), for the reason given there. A burst whose size grows
-## by level has a scene per level that scales the base scene's Glow.
+## A small glyph that glows on the ground until the server removes it: a Spell Binding waiting to be tripped.
 
-## How fast and how deep the glow breathes. Still air barely moves; an exorcism throbs.
+## How fast and how deep the glow breathes.
 @export var pulse_speed := 2.0
 @export var pulse_depth := 0.2
 

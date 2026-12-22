@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://Game/Attack/attack_resource.gd" id="1_script"]
 [ext_resource type="Script" path="res://Game/Attack/self_cast_use.gd" id="2_self"]
 [ext_resource type="Texture2D" path="res://Game/Attack/DB/150_m_war_march.png" id="3_icon"]
+[ext_resource type="Resource" path="res://Game/VFX/SkillFx/Shapes/song.tres" id="fx_shape"]
+[ext_resource type="Resource" path="res://Game/VFX/SkillFx/Palettes/song_march.tres" id="fx_palette"]
 
 [resource]
 script = ExtResource("1_script")
@@ -20,3 +22,5 @@ prerequisite_ids = PackedInt32Array(149)
 prerequisite_levels = PackedInt32Array(2)
 cast_time = 2.0
 attack_script = ExtResource("2_self")
+fx = ExtResource("fx_shape")
+fx_palette = ExtResource("fx_palette")

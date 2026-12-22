@@ -14,6 +14,7 @@
 [ext_resource type="Script" uid="uid://c56jmog2c02jq" path="res://Game/Scry/scry_view.gd" id="16_scry"]
 [ext_resource type="Script" uid="uid://w8e2nen6v84" path="res://Game/Music/master_surroundings.gd" id="18_surround"]
 [ext_resource type="Script" uid="uid://3pa1aavudgu" path="res://Game/Music/music_director.gd" id="19_music"]
+[ext_resource type="Script" path="res://Game/VFX/SkillFx/skill_fx_player.gd" id="20_skillfx"]
 
 [node name="Game" type="Node3D" unique_id=681863742]
 script = ExtResource("1_oscxy")
@@ -28,8 +29,12 @@ script = ExtResource("17_texts")
 
 [node name="UI" parent="." unique_id=426573470 instance=ExtResource("2_eqev2")]
 
-[node name="EntityManager" type="Node" parent="." unique_id=432959366]
+[node name="EntityManager" type="Node" parent="." unique_id=432959366 node_paths=PackedStringArray("skill_fx")]
 script = ExtResource("9_eqev2")
+skill_fx = NodePath("../SkillFxPlayer")
+
+[node name="SkillFxPlayer" type="Node3D" parent="."]
+script = ExtResource("20_skillfx")
 
 [node name="ScryView" type="Node3D" parent="."]
 script = ExtResource("16_scry")

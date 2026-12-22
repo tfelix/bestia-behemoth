@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Entity/Visual/EffectVisual/Effects/lingering_area.gd" id="1_lingering_area"]
+[ext_resource type="Texture2D" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/area_noise.tres" id="2_area_noise"]
+[ext_resource type="Shader" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/area_mark.gdshader" id="3_area_mark"]
+[ext_resource type="Resource" path="res://Game/VFX/SkillFx/Palettes/shadow.tres" id="4_shadow"]
+[ext_resource type="PackedScene" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/AreaMark.tscn" id="5_areamark"]
+[ext_resource type="Shader" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/area_puff.gdshader" id="6_area_puff"]
+[ext_resource type="PackedScene" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/AreaMist.tscn" id="7_areamist"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_mark"]
+resource_local_to_scene = true
+render_priority = -1
+shader = ExtResource("3_area_mark")
+shader_parameter/noise_texture = ExtResource("2_area_noise")
+shader_parameter/ring = 0.8
+shader_parameter/fill = 0.92
+shader_parameter/darkness = 0.95
+shader_parameter/ring_reach = 0.5
+shader_parameter/unrest = 0.4
+shader_parameter/raggedness = 0.2
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_mist"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("6_area_puff")
+shader_parameter/noise_texture = ExtResource("2_area_noise")
+shader_parameter/opacity = 0.6
+shader_parameter/darkness = 0.75
+shader_parameter/raggedness = 0.55
+
+[node name="CreepingDark" type="Node3D"]
+script = ExtResource("1_lingering_area")
+
+[node name="Mark" parent="." instance=ExtResource("5_areamark")]
+width = 3.0
+look = SubResource("ShaderMaterial_mark")
+palette = ExtResource("4_shadow")
+
+[node name="Mist" parent="." instance=ExtResource("7_areamist")]
+width = 3.0
+amount = 18
+look = SubResource("ShaderMaterial_mist")
+palette = ExtResource("4_shadow")

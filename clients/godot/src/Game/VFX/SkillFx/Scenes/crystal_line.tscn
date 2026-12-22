@@ -1,0 +1,154 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/VFX/SkillFx/vfx_eruption.gd" id="script"]
+[ext_resource type="Shader" path="res://Game/VFX/SkillFx/Shader/eruption.gdshader" id="eruption"]
+[ext_resource type="ArrayMesh" path="res://Game/VFX/SkillFx/Models/chip.obj" id="chip"]
+[ext_resource type="ArrayMesh" path="res://Game/VFX/SkillFx/Models/crystal_a.obj" id="crystal_a"]
+[ext_resource type="ArrayMesh" path="res://Game/VFX/SkillFx/Models/crystal_b.obj" id="crystal_b"]
+[ext_resource type="ArrayMesh" path="res://Game/VFX/SkillFx/Models/crystal_c.obj" id="crystal_c"]
+[ext_resource type="Shader" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/area_puff.gdshader" id="puff"]
+[ext_resource type="Texture2D" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/area_noise.tres" id="noise"]
+
+[sub_resource type="ShaderMaterial" id="Material_pieces"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("eruption")
+shader_parameter/primary_color = Color(0.86, 0.97, 1, 1)
+shader_parameter/secondary_color = Color(0.26, 0.6, 1, 1)
+shader_parameter/tertiary_color = Color(0.05, 0.2, 0.6, 1)
+shader_parameter/grain = 0.0
+shader_parameter/facet_contrast = 0.4
+shader_parameter/body_glow = 0.3
+shader_parameter/rim = 0.45
+shader_parameter/rim_power = 2.6
+shader_parameter/rough = 0.15
+shader_parameter/shine = 0.6
+shader_parameter/vein_amount = 0.9
+shader_parameter/vein_scale = 5.0
+shader_parameter/vein_width = 0.05
+shader_parameter/emission = 0.8
+shader_parameter/overshoot = 0.08
+
+
+[sub_resource type="ShaderMaterial" id="Material_chips"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("eruption")
+shader_parameter/primary_color = Color(0.86, 0.97, 1, 1)
+shader_parameter/secondary_color = Color(0.26, 0.6, 1, 1)
+shader_parameter/tertiary_color = Color(0.05, 0.2, 0.6, 1)
+shader_parameter/grain = 0.0
+shader_parameter/facet_contrast = 0.4
+shader_parameter/body_glow = 0.3
+shader_parameter/rim = 0.45
+shader_parameter/rim_power = 2.6
+shader_parameter/rough = 0.15
+shader_parameter/shine = 0.6
+shader_parameter/vein_amount = 0.45
+shader_parameter/vein_scale = 5.0
+shader_parameter/vein_width = 0.05
+shader_parameter/emission = 0.8
+shader_parameter/overshoot = 0.08
+
+
+[sub_resource type="Curve" id="Curve_chips"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.7, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_chips"]
+width = 32
+curve = SubResource("Curve_chips")
+
+[sub_resource type="ParticleProcessMaterial" id="Motion_chips"]
+gravity = Vector3(0, -11, 0)
+scale_min = 0.1
+scale_max = 0.24
+scale_curve = SubResource("CurveTexture_chips")
+
+[sub_resource type="ShaderMaterial" id="Material_dust"]
+resource_local_to_scene = true
+render_priority = 1
+shader = ExtResource("puff")
+shader_parameter/primary_color = Color(0.95, 0.99, 1, 1)
+shader_parameter/secondary_color = Color(0.7, 0.88, 1, 1)
+shader_parameter/tertiary_color = Color(0.4, 0.6, 0.9, 1)
+shader_parameter/noise_texture = ExtResource("noise")
+shader_parameter/raggedness = 0.45
+shader_parameter/opacity = 0.4
+shader_parameter/soft_metres = 0.4
+
+
+[sub_resource type="Curve" id="Curve_dust"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.12, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_dust"]
+width = 32
+curve = SubResource("Curve_dust")
+
+[sub_resource type="Curve" id="Curve_swell"]
+_limits = [0.0, 2.0, 0.0, 1.0]
+_data = [Vector2(0, 0.5), 0.0, 0.0, 0, 0, Vector2(1, 1.5), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_swell"]
+width = 32
+curve = SubResource("Curve_swell")
+
+[sub_resource type="ParticleProcessMaterial" id="Motion_dust"]
+gravity = Vector3(0, 0.6, 0)
+damping_min = 1.0
+damping_max = 2.0
+scale_min = 0.7
+scale_max = 1.2
+scale_curve = SubResource("CurveTexture_swell")
+alpha_curve = SubResource("CurveTexture_dust")
+
+[sub_resource type="QuadMesh" id="QuadMesh_dust"]
+size = Vector2(1.1, 1.1)
+
+[node name="CrystalLine" type="Node3D" node_paths=PackedStringArray("chips", "dust", "light")]
+script = ExtResource("script")
+pieces = Array[Mesh]([ExtResource("crystal_a"), ExtResource("crystal_b"), ExtResource("crystal_c")])
+material = SubResource("Material_pieces")
+layout = 1
+count = 14
+spread = 0.3
+smallest = 0.4
+largest = 1.6
+girth = 1.2
+lean = 30.0
+rise_seconds = 0.13
+stand_seconds = 0.75
+sink_seconds = 0.45
+chips_per_piece = 3
+dust_per_piece = 1
+chips = NodePath("Chips")
+dust = NodePath("Dust")
+light = NodePath("Light")
+
+[node name="Chips" type="GPUParticles3D" parent="."]
+material_override = SubResource("Material_chips")
+emitting = false
+amount = 42
+lifetime = 0.9
+visibility_aabb = AABB(-12, -4, -12, 24, 12, 24)
+process_material = SubResource("Motion_chips")
+draw_pass_1 = ExtResource("chip")
+
+[node name="Dust" type="GPUParticles3D" parent="."]
+material_override = SubResource("Material_dust")
+cast_shadow = 0
+emitting = false
+amount = 14
+lifetime = 1.0
+visibility_aabb = AABB(-12, -4, -12, 24, 12, 24)
+transform_align = 1
+process_material = SubResource("Motion_dust")
+draw_pass_1 = SubResource("QuadMesh_dust")
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+light_color = Color(0.4, 0.7, 1, 1)
+light_energy = 1.6
+omni_range = 5.0

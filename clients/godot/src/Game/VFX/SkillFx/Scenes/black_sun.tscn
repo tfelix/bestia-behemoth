@@ -1,0 +1,192 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/VFX/SkillFx/vfx_scene.gd" id="script"]
+[ext_resource type="Shader" path="res://Game/VFX/SkillFx/Shader/black_sun.gdshader" id="sun"]
+[ext_resource type="Shader" path="res://Game/VFX/SkillFx/Shader/lens.gdshader" id="lens"]
+[ext_resource type="Shader" path="res://Game/VFX/SkillFx/Shader/particle_sprite.gdshader" id="sprite"]
+[ext_resource type="Texture2D" path="res://Game/VFX/SkillFx/Textures/ember.svg" id="ember"]
+[ext_resource type="Texture2D" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/area_noise.tres" id="noise"]
+
+[sub_resource type="ShaderMaterial" id="Material_lens"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("lens")
+shader_parameter/strength = 0.42
+shader_parameter/fringe = 0.3
+shader_parameter/shimmer = 0.18
+shader_parameter/tint = Color(1, 0.93, 0.92, 1)
+
+
+[sub_resource type="ShaderMaterial" id="Material_sun"]
+resource_local_to_scene = true
+render_priority = 2
+shader = ExtResource("sun")
+shader_parameter/primary_color = Color(1, 0.5, 0.22, 1)
+shader_parameter/secondary_color = Color(0.95, 0.05, 0.03, 1)
+shader_parameter/tertiary_color = Color(0.01, 0, 0.01, 1)
+shader_parameter/emission = 2.4
+shader_parameter/disc = 0.45
+shader_parameter/rim_width = 0.06
+shader_parameter/tongues = 0.75
+shader_parameter/noise_texture = ExtResource("noise")
+
+
+[sub_resource type="ShaderMaterial" id="Material_embers"]
+resource_local_to_scene = true
+render_priority = 1
+shader = ExtResource("sprite")
+shader_parameter/primary_color = Color(1, 0.5, 0.22, 1)
+shader_parameter/secondary_color = Color(0.95, 0.05, 0.03, 1)
+shader_parameter/tertiary_color = Color(0.01, 0, 0.01, 1)
+shader_parameter/emission = 2.5
+shader_parameter/picture = ExtResource("ember")
+
+
+[sub_resource type="QuadMesh" id="Mesh_lens"]
+size = Vector2(5, 5)
+
+[sub_resource type="QuadMesh" id="Mesh_sun"]
+size = Vector2(3.4, 3.4)
+
+[sub_resource type="QuadMesh" id="Mesh_ember"]
+size = Vector2(0.09, 0.09)
+
+[sub_resource type="Curve" id="Curve_embers"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.3, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.4), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_embers"]
+width = 32
+curve = SubResource("Curve_embers")
+
+[sub_resource type="ParticleProcessMaterial" id="Motion_embers"]
+emission_shape = 2
+emission_sphere_radius = 2.0
+radial_velocity_min = -2.6
+radial_velocity_max = -1.8
+gravity = Vector3(0, 0, 0)
+orbit_velocity_min = 0.0
+orbit_velocity_max = 0.0
+scale_min = 0.6
+scale_max = 1.6
+alpha_curve = SubResource("CurveTexture_embers")
+
+[sub_resource type="Animation" id="Animation_open"]
+resource_name = "open"
+length = 0.5
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sun:scale")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.38, 0.5),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0.05, 0.05, 0.05), Vector3(1.12, 1.12, 1.12), Vector3(1, 1, 1)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Lens:scale")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.5),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(0.1, 0.1, 0.1), Vector3(1, 1, 1)]
+}
+
+[sub_resource type="Animation" id="Animation_close"]
+resource_name = "close"
+length = 0.16
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sun:scale")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.16),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(1, 1, 1), Vector3(0.05, 0.05, 0.05)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Lens:scale")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.16),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(1, 1, 1), Vector3(1.6, 1.6, 1.6)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Lens:material_override:shader_parameter/strength")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.16),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.42, 0.0]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Light:light_energy")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.16),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [3.0, 8.0]
+}
+
+[sub_resource type="AnimationLibrary" id="Library"]
+_data = {
+&"open": SubResource("Animation_open"),
+&"close": SubResource("Animation_close")
+}
+
+[node name="BlackSun" type="Node3D" node_paths=PackedStringArray("animation", "light")]
+script = ExtResource("script")
+animation = NodePath("AnimationPlayer")
+light = NodePath("Light")
+
+[node name="Lens" type="MeshInstance3D" parent="."]
+material_override = SubResource("Material_lens")
+cast_shadow = 0
+mesh = SubResource("Mesh_lens")
+
+[node name="Embers" type="GPUParticles3D" parent="."]
+material_override = SubResource("Material_embers")
+cast_shadow = 0
+amount = 40
+lifetime = 0.8
+visibility_aabb = AABB(-3, -3, -3, 6, 6, 6)
+local_coords = true
+process_material = SubResource("Motion_embers")
+draw_pass_1 = SubResource("Mesh_ember")
+
+[node name="Sun" type="MeshInstance3D" parent="."]
+material_override = SubResource("Material_sun")
+cast_shadow = 0
+mesh = SubResource("Mesh_sun")
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0, 0)
+light_color = Color(1, 0.12, 0.06, 1)
+light_energy = 3.0
+omni_range = 8.0
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries/ = SubResource("Library")

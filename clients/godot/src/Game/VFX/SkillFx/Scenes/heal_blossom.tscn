@@ -1,0 +1,214 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://Game/VFX/SkillFx/Picture/blossom.svg" id="1_blossom"]
+[ext_resource type="Texture2D" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/area_noise.tres" id="2_area_noise"]
+[ext_resource type="Shader" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/area_mark.gdshader" id="3_area_mark"]
+[ext_resource type="PackedScene" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/AreaMark.tscn" id="4_AreaMark"]
+[ext_resource type="Shader" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/area_whirl.gdshader" id="5_area_whirl"]
+[ext_resource type="Texture2D" path="res://Game/VFX/SkillFx/Picture/petal.svg" id="6_petal"]
+[ext_resource type="Shader" path="res://Game/VFX/SkillFx/Shader/picture_particle.gdshader" id="7_picture_particle"]
+[ext_resource type="Script" path="res://Game/VFX/SkillFx/vfx_scene.gd" id="8_vfx_scene"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_blossom"]
+resource_local_to_scene = true
+render_priority = -1
+shader = ExtResource("3_area_mark")
+shader_parameter/noise_texture = ExtResource("2_area_noise")
+shader_parameter/emission = 1.25
+shader_parameter/ring = 0.0
+shader_parameter/fill = 0.0
+shader_parameter/picture = ExtResource("1_blossom")
+shader_parameter/picture_strength = 1.0
+shader_parameter/picture_turn = 0.35
+shader_parameter/pulse_depth = 0.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_glow"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("5_area_whirl")
+shader_parameter/noise_texture = ExtResource("2_area_noise")
+shader_parameter/emission = 1.1
+shader_parameter/streaks = Vector2(3, 0.2)
+shader_parameter/flare = 1.25
+shader_parameter/turn = 0.15
+shader_parameter/climb = 0.0
+shader_parameter/gaps = 0.25
+shader_parameter/softness = 0.6
+shader_parameter/opacity = 0.45
+shader_parameter/fades_from = 0.05
+shader_parameter/front = 0.5
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_glow"]
+top_radius = 1.0
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 32
+rings = 8
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_petals"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("7_picture_particle")
+shader_parameter/picture = ExtResource("6_petal")
+shader_parameter/emission = 1.2
+shader_parameter/darkness = 0.4
+shader_parameter/swing = 1.0
+shader_parameter/swing_speed = 3.0
+shader_parameter/flips = true
+
+[sub_resource type="Curve" id="Curve_petals_swell"]
+_limits = [0.0, 1, 0.0, 1.0]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.18, 1), 0.0, 0.0, 0, 0, Vector2(0.7, 0.9), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="CurveTexture" id="CurveTexture_petals_swell"]
+width = 32
+curve = SubResource("Curve_petals_swell")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_petals"]
+gravity = Vector3(0, 0, 0)
+scale_min = 0.7
+scale_max = 1.15
+scale_curve = SubResource("CurveTexture_petals_swell")
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.1
+emission_ring_radius = 0.75
+emission_ring_inner_radius = 0.3
+emission_ring_cone_angle = 90.0
+radial_velocity_min = 0.15
+radial_velocity_max = 0.4
+direction = Vector3(0, 1, 0)
+spread = 14.0
+initial_velocity_min = 0.7
+initial_velocity_max = 1.4
+
+[sub_resource type="QuadMesh" id="QuadMesh_petals"]
+size = Vector2(0.34, 0.34)
+
+[sub_resource type="Animation" id="Animation_play"]
+length = 1.9
+tracks/0/type = "method"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Blossom")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(1.15),
+"transitions": PackedFloat32Array(1),
+"values": [{
+"args": [],
+"method": &"stop"
+}]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Petals:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 1.6),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 1.4, 0)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Glow:material_override:shader_parameter/grow_amount")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.45),
+"transitions": PackedFloat32Array(0.4, 1),
+"update": 0,
+"values": [0.0, 1.0]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Glow:material_override:shader_parameter/fade_amount")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.9, 1.5),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [0.0, 1.0, 1.0, 0.0]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Light:light_energy")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.35, 1.6),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.0, 1.8, 0.0]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Petals:emitting")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.12),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [false, true]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_play"]
+_data = {
+&"play": SubResource("Animation_play")
+}
+
+[node name="HealBlossom" type="Node3D" node_paths=PackedStringArray("animation", "light")]
+script = ExtResource("8_vfx_scene")
+animation = NodePath("AnimationPlayer")
+light = NodePath("Pivot/Light")
+
+[node name="Pivot" type="Node3D" parent="."]
+
+[node name="Blossom" parent="Pivot" instance=ExtResource("4_AreaMark")]
+width = 3.0
+look = SubResource("ShaderMaterial_blossom")
+speed = 1.3
+
+[node name="Glow" type="MeshInstance3D" parent="Pivot"]
+transform = Transform3D(0.95, 0, 0, 0, 1.5, 0, 0, 0, 0.95, 0, 0, 0)
+material_override = SubResource("ShaderMaterial_glow")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_glow")
+
+[node name="Petals" type="GPUParticles3D" parent="Pivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+material_override = SubResource("ShaderMaterial_petals")
+cast_shadow = 0
+emitting = false
+amount = 14
+lifetime = 1.5
+one_shot = true
+explosiveness = 0.5
+fixed_fps = 60
+local_coords = true
+transform_align = 1
+process_material = SubResource("ParticleProcessMaterial_petals")
+draw_pass_1 = SubResource("QuadMesh_petals")
+
+[node name="Light" type="OmniLight3D" parent="Pivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+light_energy = 0.0
+omni_range = 3.6
+omni_attenuation = 1.4
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+root_node = NodePath("../Pivot")
+libraries/ = SubResource("AnimationLibrary_play")

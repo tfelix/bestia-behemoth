@@ -11,7 +11,7 @@ const DamageTagScn = preload("res://Game/Entity/Visual/DamageTag/DamageTag.tscn"
 const _MAX_TAGS := 200
 const _MAX_DISTANCE := 60.0
 ## Between two numbers of one flurry.
-const _BLOW_INTERVAL_SECONDS := 0.12
+const BLOW_INTERVAL_SECONDS := 0.12
 
 ## In spawn order, so the oldest comes first.
 var _live: Array[DamageTag] = []
@@ -36,7 +36,7 @@ func show_damage_over(msg: DamageEntitySMSG, anchor: Node3D) -> void:
 	var blows := maxi(1, msg.Div)
 	for i in blows:
 		if i > 0:
-			await get_tree().create_timer(_BLOW_INTERVAL_SECONDS).timeout
+			await get_tree().create_timer(BLOW_INTERVAL_SECONDS).timeout
 			if not is_instance_valid(anchor) or not anchor.is_inside_tree():
 				return
 		show_damage(msg if blows == 1 else _blow_of(msg, i, blows), anchor.global_position)

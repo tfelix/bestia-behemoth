@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="SkillFx" format=3]
+
+[ext_resource type="Script" path="res://Game/VFX/SkillFx/skill_fx.gd" id="1_skill_fx"]
+[ext_resource type="Script" path="res://Game/VFX/SkillFx/skill_fx_part.gd" id="2_skill_fx_part"]
+[ext_resource type="PackedScene" path="res://Game/VFX/SkillFx/Scenes/swing.tscn" id="3_swing"]
+[ext_resource type="PackedScene" path="res://Game/VFX/SkillFx/Scenes/impact_b.tscn" id="4_impact_b"]
+
+[sub_resource type="Resource" id="Cast_1"]
+script = ExtResource("2_skill_fx_part")
+scene = ExtResource("3_swing")
+at = 0
+size = 0.7
+sized = 2
+faces_target = true
+ahead = 0.4
+
+[sub_resource type="Resource" id="Cast_2"]
+script = ExtResource("2_skill_fx_part")
+scene = ExtResource("3_swing")
+at = 0
+size = 0.8
+sized = 2
+faces_target = true
+ahead = 0.5
+delay = 0.12
+
+[sub_resource type="Resource" id="Cast_3"]
+script = ExtResource("2_skill_fx_part")
+scene = ExtResource("3_swing")
+at = 0
+size = 0.7
+sized = 2
+faces_target = true
+ahead = 0.4
+delay = 0.24
+
+[sub_resource type="Resource" id="Hit_4"]
+script = ExtResource("2_skill_fx_part")
+scene = ExtResource("4_impact_b")
+size = 0.6
+sized = 2
+in_front = true
+
+[resource]
+script = ExtResource("1_skill_fx")
+cast = Array[ExtResource("2_skill_fx_part")]([SubResource("Cast_1"), SubResource("Cast_2"), SubResource("Cast_3")])
+hit = Array[ExtResource("2_skill_fx_part")]([SubResource("Hit_4")])

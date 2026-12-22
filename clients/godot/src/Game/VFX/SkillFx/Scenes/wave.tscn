@@ -1,0 +1,373 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/VFX/SkillFx/vfx_scene.gd" id="1_8ka7g"]
+[ext_resource type="Shader" path="res://Game/VFX/SkillFx/Shader/missile.gdshader" id="2_bt1ar"]
+[ext_resource type="Texture2D" path="res://Game/VFX/SkillFx/Noise/cell_manhattan_01.tres" id="3_xlnn1"]
+[ext_resource type="Texture2D" path="res://Game/VFX/SkillFx/Noise/cell_manhattan_02.tres" id="4_lwya8"]
+
+[sub_resource type="Gradient" id="Gradient_lagfn"]
+offsets = PackedFloat32Array(0, 0.721311, 1)
+colors = PackedColorArray(0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_htm7d"]
+gradient = SubResource("Gradient_lagfn")
+
+[sub_resource type="Gradient" id="Gradient_htm7d"]
+interpolation_mode = 2
+interpolation_color_space = 1
+offsets = PackedFloat32Array(0, 0.688525, 1)
+colors = PackedColorArray(0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_2xbmx"]
+gradient = SubResource("Gradient_htm7d")
+fill_from = Vector2(0.5, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_b2wv2"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("2_bt1ar")
+shader_parameter/mask1_texture = SubResource("GradientTexture2D_htm7d")
+shader_parameter/mask1_scroll = Vector2(0, -4)
+shader_parameter/mask1_scale = Vector2(1, 10)
+shader_parameter/mask1_radial = false
+shader_parameter/mask1_rotation = 0.0
+shader_parameter/use_mask2 = true
+shader_parameter/mask2_texture = ExtResource("3_xlnn1")
+shader_parameter/mask2_scroll = Vector2(0, -0.5)
+shader_parameter/mask2_scale = Vector2(1, 1)
+shader_parameter/mask2_strength = 1.0
+shader_parameter/mask2_blend_mode = 7
+shader_parameter/mask2_radial = false
+shader_parameter/mask2_rotation = 0.0
+shader_parameter/use_mask3 = true
+shader_parameter/mask3_texture = SubResource("GradientTexture2D_2xbmx")
+shader_parameter/mask3_scroll = Vector2(0, 0)
+shader_parameter/mask3_scale = Vector2(1, 1)
+shader_parameter/mask3_strength = 1.0
+shader_parameter/mask3_blend_mode = 2
+shader_parameter/mask3_radial = false
+shader_parameter/mask3_rotation = 0.0
+shader_parameter/primary_color = Color(1, 0.917647, 0.8, 1)
+shader_parameter/secondary_color = Color(1, 0.905882, 0, 1)
+shader_parameter/tertiary_color = Color(0.996078, 0.756863, 0.27451, 1)
+shader_parameter/use_tertiary = true
+shader_parameter/color_smoothness = 0.5
+shader_parameter/billboard = false
+shader_parameter/displacement_scale = 0.05
+shader_parameter/displacement_offset = 0.5
+shader_parameter/time_scale = 1.0
+shader_parameter/texture_scale = Vector2(1, 1)
+shader_parameter/uv_alignment = 0
+shader_parameter/emission_strength = 2.0
+shader_parameter/proximity_fade = false
+shader_parameter/proximity_fade_distance = 1.0
+shader_parameter/edge_cutoff = Vector4(0, 0, 0, 0)
+shader_parameter/alpha_smoothness = 0.954
+shader_parameter/alpha_multiplier = 1.0
+shader_parameter/alpha_mode = 0
+shader_parameter/alpha_cutoff = 0.02
+shader_parameter/dither_cutoff = 0.8
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_bl0hp"]
+top_radius = 0.2
+bottom_radius = 0.2
+height = 1.0
+radial_segments = 32
+rings = 32
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_lagfn"]
+top_radius = 0.15
+bottom_radius = 0.1
+height = 1.4
+radial_segments = 32
+rings = 32
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="Gradient" id="Gradient_yoxos"]
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_8sa8s"]
+gradient = SubResource("Gradient_yoxos")
+fill_from = Vector2(0.6, 0)
+fill_to = Vector2(0.94086, 0)
+
+[sub_resource type="Gradient" id="Gradient_2xbmx"]
+interpolation_mode = 2
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_e2thh"]
+gradient = SubResource("Gradient_2xbmx")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_85jk0"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("2_bt1ar")
+shader_parameter/mask1_texture = SubResource("GradientTexture2D_8sa8s")
+shader_parameter/mask1_scroll = Vector2(0, 0)
+shader_parameter/mask1_scale = Vector2(1, 0.9)
+shader_parameter/mask1_radial = false
+shader_parameter/mask1_rotation = 0.0
+shader_parameter/use_mask2 = true
+shader_parameter/mask2_texture = ExtResource("4_lwya8")
+shader_parameter/mask2_scroll = Vector2(0, -0.5)
+shader_parameter/mask2_scale = Vector2(1, 1)
+shader_parameter/mask2_strength = 1.0
+shader_parameter/mask2_blend_mode = 6
+shader_parameter/mask2_radial = false
+shader_parameter/mask2_rotation = 0.0
+shader_parameter/use_mask3 = true
+shader_parameter/mask3_texture = SubResource("GradientTexture2D_e2thh")
+shader_parameter/mask3_scroll = Vector2(0, -3)
+shader_parameter/mask3_scale = Vector2(1, 8)
+shader_parameter/mask3_strength = 0.5
+shader_parameter/mask3_blend_mode = 6
+shader_parameter/mask3_radial = false
+shader_parameter/mask3_rotation = 0.0
+shader_parameter/primary_color = Color(1, 0.917647, 0.8, 1)
+shader_parameter/secondary_color = Color(1, 0.905882, 0, 1)
+shader_parameter/tertiary_color = Color(0.996078, 0.756863, 0.27451, 1)
+shader_parameter/use_tertiary = false
+shader_parameter/color_smoothness = 0.5
+shader_parameter/billboard = false
+shader_parameter/displacement_scale = 0.1
+shader_parameter/displacement_offset = 0.5
+shader_parameter/time_scale = 1.0
+shader_parameter/texture_scale = Vector2(1, 1)
+shader_parameter/uv_alignment = 0
+shader_parameter/emission_strength = 2.0
+shader_parameter/proximity_fade = false
+shader_parameter/proximity_fade_distance = 1.0
+shader_parameter/edge_cutoff = Vector4(0, 0, 0, 0)
+shader_parameter/alpha_smoothness = 1.0
+shader_parameter/alpha_multiplier = 1.0
+shader_parameter/alpha_mode = 0
+shader_parameter/alpha_cutoff = 0.02
+shader_parameter/dither_cutoff = 0.8
+
+[sub_resource type="SphereMesh" id="SphereMesh_dtgg3"]
+radius = 0.3
+height = 2.0
+radial_segments = 32
+rings = 16
+
+[sub_resource type="Gradient" id="Gradient_u8ypt"]
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_8xrmt"]
+gradient = SubResource("Gradient_u8ypt")
+fill_from = Vector2(0.0806452, 0.00537634)
+fill_to = Vector2(0.752688, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_5tpa8"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("2_bt1ar")
+shader_parameter/mask1_texture = SubResource("GradientTexture2D_8xrmt")
+shader_parameter/mask1_scroll = Vector2(0, 0)
+shader_parameter/mask1_scale = Vector2(1, 1)
+shader_parameter/mask1_radial = false
+shader_parameter/mask1_rotation = 0.0
+shader_parameter/use_mask2 = false
+shader_parameter/mask2_scroll = Vector2(0, 0)
+shader_parameter/mask2_scale = Vector2(1, 1)
+shader_parameter/mask2_strength = 0.0
+shader_parameter/mask2_blend_mode = 0
+shader_parameter/mask2_radial = false
+shader_parameter/mask2_rotation = 0.0
+shader_parameter/use_mask3 = false
+shader_parameter/mask3_scroll = Vector2(0, 0)
+shader_parameter/mask3_scale = Vector2(1, 1)
+shader_parameter/mask3_strength = 0.0
+shader_parameter/mask3_blend_mode = 0
+shader_parameter/mask3_radial = false
+shader_parameter/mask3_rotation = 0.0
+shader_parameter/primary_color = Color(1, 0.917647, 0.8, 1)
+shader_parameter/secondary_color = Color(1, 0.905882, 0, 1)
+shader_parameter/tertiary_color = Color(0.996078, 0.756863, 0.27451, 1)
+shader_parameter/use_tertiary = false
+shader_parameter/color_smoothness = 0.5
+shader_parameter/billboard = false
+shader_parameter/displacement_scale = 0.0
+shader_parameter/displacement_offset = 0.5
+shader_parameter/time_scale = 1.0
+shader_parameter/texture_scale = Vector2(1, 1)
+shader_parameter/uv_alignment = 0
+shader_parameter/emission_strength = 2.0
+shader_parameter/proximity_fade = false
+shader_parameter/proximity_fade_distance = 1.0
+shader_parameter/edge_cutoff = Vector4(0, 0, 0, 0)
+shader_parameter/alpha_smoothness = 0.954
+shader_parameter/alpha_multiplier = 1.0
+shader_parameter/alpha_mode = 0
+shader_parameter/alpha_cutoff = 0.02
+shader_parameter/dither_cutoff = 0.8
+
+[sub_resource type="SphereMesh" id="SphereMesh_e2thh"]
+radius = 0.18
+height = 1.2
+radial_segments = 32
+rings = 16
+
+[sub_resource type="Animation" id="Animation_lh5fh"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Wave_01:material_override:shader_parameter/alpha_multiplier")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [1.0]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Wave_02:material_override:shader_parameter/alpha_multiplier")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [1.0]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Head:material_override:shader_parameter/alpha_multiplier")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [1.0]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Core:material_override:shader_parameter/alpha_multiplier")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [1.0]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Light:light_energy")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [4.0]
+}
+
+[sub_resource type="Animation" id="Animation_35sf0"]
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Wave_01:material_override:shader_parameter/alpha_multiplier")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [1.0]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Wave_02:material_override:shader_parameter/alpha_multiplier")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [1.0]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Head:material_override:shader_parameter/alpha_multiplier")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [1.0]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Core:material_override:shader_parameter/alpha_multiplier")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [1.0]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_2mye0"]
+_data = {
+&"RESET": SubResource("Animation_lh5fh"),
+&"open": SubResource("Animation_35sf0")
+}
+
+[node name="Wave" type="Node3D" unique_id=1192147970 node_paths=PackedStringArray("animation", "light")]
+script = ExtResource("1_8ka7g")
+animation = NodePath("AnimationPlayer")
+light = NodePath("Pivot/Light")
+
+[node name="Pivot" type="Node3D" parent="." unique_id=1192344680]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0, 0)
+
+[node name="Wave_01" type="MeshInstance3D" parent="Pivot" unique_id=871880128]
+transform = Transform3D(-4.37114e-08, 1, 0, -1, -4.37114e-08, 0, 0, 0, 1, -0.5, 0, 0)
+material_override = SubResource("ShaderMaterial_b2wv2")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_bl0hp")
+
+[node name="Wave_02" type="MeshInstance3D" parent="Pivot" unique_id=1444339211]
+transform = Transform3D(-4.37114e-08, 1, 0, -1, -4.37114e-08, 0, 0, 0, 1, -0.7, 0, 0)
+material_override = SubResource("ShaderMaterial_b2wv2")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_lagfn")
+
+[node name="Head" type="MeshInstance3D" parent="Pivot" unique_id=528613946]
+transform = Transform3D(-4.37114e-08, 1, 0, -1, -4.37114e-08, 0, 0, 0, 1, -0.744771, 0, 0)
+material_override = SubResource("ShaderMaterial_85jk0")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_dtgg3")
+
+[node name="Core" type="MeshInstance3D" parent="Pivot" unique_id=1563955798]
+transform = Transform3D(-4.37114e-08, 1, 0, -1, -4.37114e-08, 0, 0, 0, 1, -0.366978, 0, 0)
+material_override = SubResource("ShaderMaterial_5tpa8")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_e2thh")
+
+[node name="Light" type="OmniLight3D" parent="Pivot" unique_id=1977309556]
+light_color = Color(1, 0.905882, 0, 1)
+light_energy = 0.0
+light_indirect_energy = 0.0
+light_volumetric_fog_energy = 0.0
+metadata/_custom_type_script = "uid://bdk8hhttligw"
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1122688846]
+root_node = NodePath("../Pivot")
+libraries/ = SubResource("AnimationLibrary_2mye0")

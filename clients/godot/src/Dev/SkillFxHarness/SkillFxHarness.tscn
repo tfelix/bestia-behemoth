@@ -1,0 +1,124 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Dev/SkillFxHarness/skill_fx_harness.gd" id="1_harness"]
+[ext_resource type="PackedScene" uid="uid://ykdxpspi6cly" path="res://Game/Environment/Environment.tscn" id="2_environment"]
+[ext_resource type="Script" path="res://Game/VFX/CameraShake/camera_shaker.gd" id="3_shaker"]
+[ext_resource type="Script" path="res://Game/VFX/SkillFx/skill_fx_player.gd" id="4_player"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ground"]
+albedo_color = Color(0.33, 0.43, 0.22, 1)
+roughness = 1.0
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
+material = SubResource("StandardMaterial3D_ground")
+size = Vector2(400, 400)
+
+[sub_resource type="Shader" id="Shader_grid"]
+code = "shader_type spatial;
+render_mode unshaded, shadows_disabled;
+
+varying vec2 at;
+
+void vertex() {
+	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;
+}
+
+void fragment() {
+	vec2 edge = min(fract(at), 1.0 - fract(at));
+	ALBEDO = vec3(0.1);
+	ALPHA = 0.5 * step(min(edge.x, edge.y), 0.015);
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_grid"]
+shader = SubResource("Shader_grid")
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_grid"]
+material = SubResource("ShaderMaterial_grid")
+size = Vector2(13, 13)
+
+[node name="SkillFxHarness" type="Node3D"]
+script = ExtResource("1_harness")
+
+[node name="Environment" parent="." instance=ExtResource("2_environment")]
+
+[node name="Ground" type="MeshInstance3D" parent="."]
+mesh = SubResource("PlaneMesh_ground")
+
+[node name="Grid" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.01, 0.5)
+visible = false
+mesh = SubResource("PlaneMesh_grid")
+
+[node name="Camera" type="Camera3D" parent="."]
+current = true
+fov = 50.0
+
+[node name="CameraShaker" type="Node" parent="Camera" node_paths=PackedStringArray("camera", "listener")]
+script = ExtResource("3_shaker")
+camera = NodePath("..")
+listener = NodePath("../..")
+
+[node name="SkillFxPlayer" type="Node3D" parent="."]
+script = ExtResource("4_player")
+
+[node name="Panel" type="PanelContainer" parent="."]
+offset_left = 12.0
+offset_top = 12.0
+offset_right = 292.0
+offset_bottom = 12.0
+
+[node name="Box" type="VBoxContainer" parent="Panel"]
+
+[node name="Skill" type="OptionButton" parent="Panel/Box"]
+unique_name_in_owner = true
+focus_mode = 0
+
+[node name="Loop" type="CheckBox" parent="Panel/Box"]
+focus_mode = 0
+unique_name_in_owner = true
+button_pressed = true
+text = "Loop"
+
+[node name="HourLabel" type="Label" parent="Panel/Box"]
+text = "Hour of the day"
+
+[node name="Hour" type="HSlider" parent="Panel/Box"]
+focus_mode = 0
+unique_name_in_owner = true
+max_value = 23.0
+value = 13.0
+
+[node name="SpeedLabel" type="Label" parent="Panel/Box"]
+text = "Speed"
+
+[node name="Speed" type="HSlider" parent="Panel/Box"]
+focus_mode = 0
+unique_name_in_owner = true
+min_value = 0.05
+max_value = 1.0
+step = 0.05
+value = 1.0
+
+[node name="PitchLabel" type="Label" parent="Panel/Box"]
+text = "Camera pitch and distance"
+
+[node name="Pitch" type="HSlider" parent="Panel/Box"]
+focus_mode = 0
+unique_name_in_owner = true
+min_value = -80.0
+max_value = -5.0
+value = -35.0
+
+[node name="Distance" type="HSlider" parent="Panel/Box"]
+focus_mode = 0
+unique_name_in_owner = true
+min_value = 5.0
+max_value = 36.0
+value = 11.0
+
+[connection signal="item_selected" from="Panel/Box/Skill" to="." method="_pick"]
+[connection signal="value_changed" from="Panel/Box/Distance" to="." method="_aim_camera" unbinds=1]
+[connection signal="value_changed" from="Panel/Box/Hour" to="." method="_set_hour"]
+[connection signal="value_changed" from="Panel/Box/Pitch" to="." method="_aim_camera" unbinds=1]
+[connection signal="value_changed" from="Panel/Box/Speed" to="." method="_set_speed"]

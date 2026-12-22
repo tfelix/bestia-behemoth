@@ -1,0 +1,164 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/VFX/SkillFx/vfx_scene.gd" id="1_vwicu"]
+[ext_resource type="Shader" path="res://Game/VFX/SkillFx/Shader/swing.gdshader" id="2_e7xwo"]
+[ext_resource type="Shader" path="res://Game/VFX/SkillFx/Shader/claw.gdshader" id="3_j1418"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_epw6m"]
+frequency = 0.02
+domain_warp_amplitude = 15.0
+domain_warp_frequency = 0.1
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_2abg5"]
+width = 256
+height = 256
+generate_mipmaps = false
+noise = SubResource("FastNoiseLite_epw6m")
+seamless = true
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_uff4t"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("2_e7xwo")
+shader_parameter/primary_color = Color(1, 1, 1, 1)
+shader_parameter/secondary_color = Color(0.36862746, 0.36862746, 0.36862746, 1)
+shader_parameter/tertiary_color = Color(0.078431375, 0.078431375, 0.078431375, 1)
+shader_parameter/emission = 2.0
+shader_parameter/noise_texture = SubResource("NoiseTexture2D_2abg5")
+shader_parameter/noise_scale = Vector2(1, 1)
+shader_parameter/noise_scroll = Vector2(1, 0)
+shader_parameter/noise_shape = 1.0
+shader_parameter/swing_center = 0.9
+shader_parameter/edge_position = 0.05
+shader_parameter/edge_hardness = 0.8
+shader_parameter/swing_factor = 0.0
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_giavk"]
+size = Vector2(3, 3)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_e2xo8"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("3_j1418")
+shader_parameter/primary_color = Color(1, 1, 1, 1)
+shader_parameter/secondary_color = Color(0.36862746, 0.36862746, 0.36862746, 1)
+shader_parameter/emission = 2.0
+shader_parameter/claw_factor = 0.0
+
+[sub_resource type="TorusMesh" id="TorusMesh_pdpq3"]
+inner_radius = 1.3
+outer_radius = 1.5
+
+[sub_resource type="Animation" id="Animation_mkwin"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Claw1:material_override:shader_parameter/claw_factor")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Swing1:material_override:shader_parameter/swing_factor")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+
+[sub_resource type="Animation" id="Animation_dk57t"]
+length = 0.6
+step = 0.1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Claw1:material_override:shader_parameter/claw_factor")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.6),
+"transitions": PackedFloat32Array(0.4, 1),
+"update": 0,
+"values": [0.0, 0.999999977648]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Swing1:material_override:shader_parameter/swing_factor")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.6),
+"transitions": PackedFloat32Array(0.6, 1),
+"update": 0,
+"values": [0.0, 0.999999977648]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_cp1w7"]
+_data = {
+&"RESET": SubResource("Animation_mkwin"),
+&"play": SubResource("Animation_dk57t")
+}
+
+[node name="Claw" type="Node3D" unique_id=1103815277 node_paths=PackedStringArray("animation")]
+script = ExtResource("1_vwicu")
+animation = NodePath("AnimationPlayer")
+
+[node name="Pivot" type="Node3D" parent="." unique_id=498409776]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0, 0)
+
+[node name="Swing1" type="MeshInstance3D" parent="Pivot" unique_id=2025219703]
+transform = Transform3D(0.9396926, 0, 0.34202012, 0.34202012, -4.371139e-08, -0.9396926, 1.4950174e-08, 1, -4.1075268e-08, 0, 0, 0)
+rotation_order = 1
+material_override = SubResource("ShaderMaterial_uff4t")
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_giavk")
+
+[node name="Swing2" type="MeshInstance3D" parent="Pivot" unique_id=1132893088]
+transform = Transform3D(0.84572333, 0, 0.3078181, 0.3078181, -3.934025e-08, -0.84572333, 1.3455157e-08, 0.9, -3.696774e-08, 0, 0, 0.3)
+rotation_order = 1
+material_override = SubResource("ShaderMaterial_uff4t")
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_giavk")
+
+[node name="Swing3" type="MeshInstance3D" parent="Pivot" unique_id=821647994]
+transform = Transform3D(0.84572333, 0, 0.3078181, 0.3078181, -3.934025e-08, -0.84572333, 1.3455157e-08, 0.9, -3.696774e-08, 0, 0, -0.3)
+rotation_order = 1
+material_override = SubResource("ShaderMaterial_uff4t")
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_giavk")
+
+[node name="Claw1" type="MeshInstance3D" parent="Pivot" unique_id=1446808016]
+transform = Transform3D(0.8660254, 0, 0.5, 0.5, -4.371139e-08, -0.8660254, 2.1855694e-08, 1, -3.7855173e-08, 0, 0, 0)
+rotation_order = 1
+material_override = SubResource("ShaderMaterial_e2xo8")
+cast_shadow = 0
+mesh = SubResource("TorusMesh_pdpq3")
+
+[node name="Claw2" type="MeshInstance3D" parent="Pivot" unique_id=1214341410]
+transform = Transform3D(0.7794228, 0, 0.45, 0.45, -3.934025e-08, -0.7794228, 1.9670125e-08, 0.9, -3.4069654e-08, 0, 0, 0.3)
+rotation_order = 1
+material_override = SubResource("ShaderMaterial_e2xo8")
+cast_shadow = 0
+mesh = SubResource("TorusMesh_pdpq3")
+
+[node name="Claw3" type="MeshInstance3D" parent="Pivot" unique_id=1291164887]
+transform = Transform3D(0.7794228, 0, 0.45, 0.45, -3.934025e-08, -0.7794228, 1.9670125e-08, 0.9, -3.4069654e-08, 0, 0, -0.3)
+rotation_order = 1
+material_override = SubResource("ShaderMaterial_e2xo8")
+cast_shadow = 0
+mesh = SubResource("TorusMesh_pdpq3")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=2004969788]
+root_node = NodePath("../Pivot")
+libraries/ = SubResource("AnimationLibrary_cp1w7")

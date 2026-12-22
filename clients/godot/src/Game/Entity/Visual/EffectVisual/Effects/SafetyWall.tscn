@@ -1,27 +1,48 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3]
 
-[ext_resource type="Script" path="res://Game/Entity/Visual/EffectVisual/Effects/holy_ground.gd" id="1_script"]
+[ext_resource type="Script" path="res://Game/Entity/Visual/EffectVisual/Effects/lingering_area.gd" id="1_lingering_area"]
+[ext_resource type="Texture2D" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/area_noise.tres" id="2_area_noise"]
+[ext_resource type="Shader" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/area_mark.gdshader" id="3_area_mark"]
+[ext_resource type="Resource" path="res://Game/VFX/SkillFx/Palettes/arcane.tres" id="4_arcane"]
+[ext_resource type="PackedScene" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/AreaMark.tscn" id="5_areamark"]
+[ext_resource type="Shader" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/area_whirl.gdshader" id="6_area_whirl"]
+[ext_resource type="PackedScene" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/AreaWhirl.tscn" id="7_areawhirl"]
 
-[sub_resource type="BoxMesh" id="BoxMesh_wall"]
-size = Vector3(0.9, 1.8, 0.9)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mana"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_mark"]
 resource_local_to_scene = true
-transparency = 1
-blend_mode = 1
-cull_mode = 2
-shading_mode = 0
-albedo_color = Color(1, 0.55, 0.8, 0.25)
-emission_enabled = true
-emission = Color(1, 0.5, 0.8, 1)
-emission_energy_multiplier = 1.0
+render_priority = -1
+shader = ExtResource("3_area_mark")
+shader_parameter/noise_texture = ExtResource("2_area_noise")
+shader_parameter/ring = 0.9
+shader_parameter/fill = 0.35
+shader_parameter/ring_reach = 0.25
+shader_parameter/unrest = 0.1
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_whirl"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("6_area_whirl")
+shader_parameter/noise_texture = ExtResource("2_area_noise")
+shader_parameter/streaks = Vector2(2, 0.6)
+shader_parameter/flare = 1.0
+shader_parameter/turn = 0.15
+shader_parameter/climb = 0.5
+shader_parameter/gaps = 0.2
+shader_parameter/softness = 0.7
+shader_parameter/opacity = 0.7
+shader_parameter/front = 0.45
+shader_parameter/fades_from = 0.45
 
 [node name="SafetyWall" type="Node3D"]
-script = ExtResource("1_script")
-pulse_speed = 3.0
-pulse_depth = 0.15
+script = ExtResource("1_lingering_area")
 
-[node name="Glow" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
-mesh = SubResource("BoxMesh_wall")
-material_override = SubResource("StandardMaterial3D_mana")
+[node name="Mark" parent="." instance=ExtResource("5_areamark")]
+width = 1.0
+look = SubResource("ShaderMaterial_mark")
+palette = ExtResource("4_arcane")
+
+[node name="Whirl" parent="." instance=ExtResource("7_areawhirl")]
+width = 1.0
+height = 2.3
+look = SubResource("ShaderMaterial_whirl")
+palette = ExtResource("4_arcane")

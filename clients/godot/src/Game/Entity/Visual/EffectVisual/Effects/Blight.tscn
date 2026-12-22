@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Entity/Visual/EffectVisual/Effects/lingering_area.gd" id="1_lingering_area"]
+[ext_resource type="Texture2D" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/cracks.svg" id="2_cracks"]
+[ext_resource type="Texture2D" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/area_noise.tres" id="3_area_noise"]
+[ext_resource type="Shader" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/area_mark.gdshader" id="4_area_mark"]
+[ext_resource type="Resource" path="res://Game/VFX/SkillFx/Palettes/undead.tres" id="5_undead"]
+[ext_resource type="PackedScene" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/AreaMark.tscn" id="6_areamark"]
+[ext_resource type="Shader" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/area_puff.gdshader" id="7_area_puff"]
+[ext_resource type="PackedScene" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/AreaMist.tscn" id="8_areamist"]
+[ext_resource type="PackedScene" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/AreaBubbles.tscn" id="9_areabubbles"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_mark"]
+resource_local_to_scene = true
+render_priority = -1
+shader = ExtResource("4_area_mark")
+shader_parameter/noise_texture = ExtResource("3_area_noise")
+shader_parameter/picture_strength = 0.9
+shader_parameter/ring = 0.7
+shader_parameter/fill = 0.75
+shader_parameter/darkness = 0.85
+shader_parameter/raggedness = 0.3
+shader_parameter/ring_reach = 0.5
+shader_parameter/unrest = 0.2
+shader_parameter/picture = ExtResource("2_cracks")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_mist"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("7_area_puff")
+shader_parameter/noise_texture = ExtResource("3_area_noise")
+shader_parameter/opacity = 0.4
+shader_parameter/darkness = 0.2
+shader_parameter/raggedness = 0.55
+
+[node name="Blight" type="Node3D"]
+script = ExtResource("1_lingering_area")
+
+[node name="Mark" parent="." instance=ExtResource("6_areamark")]
+width = 3.0
+look = SubResource("ShaderMaterial_mark")
+palette = ExtResource("5_undead")
+
+[node name="Mist" parent="." instance=ExtResource("8_areamist")]
+width = 3.0
+amount = 12
+look = SubResource("ShaderMaterial_mist")
+palette = ExtResource("5_undead")
+
+[node name="Bubbles" parent="." instance=ExtResource("9_areabubbles")]
+width = 3.0
+amount = 14
+palette = ExtResource("5_undead")
+speed = 0.7

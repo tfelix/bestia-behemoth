@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SkillFx" format=3]
+
+[ext_resource type="Script" path="res://Game/VFX/SkillFx/skill_fx.gd" id="1_skill_fx"]
+[ext_resource type="Script" path="res://Game/VFX/SkillFx/skill_fx_part.gd" id="2_skill_fx_part"]
+[ext_resource type="PackedScene" path="res://Game/VFX/SkillFx/Scenes/zap.tscn" id="3_zap"]
+[ext_resource type="PackedScene" path="res://Game/VFX/SkillFx/Scenes/impact_b.tscn" id="4_impact_b"]
+
+[sub_resource type="Resource" id="Hit_1"]
+script = ExtResource("2_skill_fx_part")
+scene = ExtResource("3_zap")
+height = 0
+sized = 2
+
+[sub_resource type="Resource" id="Hit_2"]
+script = ExtResource("2_skill_fx_part")
+scene = ExtResource("4_impact_b")
+size = 0.45
+sized = 2
+in_front = true
+
+[resource]
+script = ExtResource("1_skill_fx")
+hit = Array[ExtResource("2_skill_fx_part")]([SubResource("Hit_1"), SubResource("Hit_2")])

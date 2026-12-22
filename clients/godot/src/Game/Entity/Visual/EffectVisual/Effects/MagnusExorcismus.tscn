@@ -1,45 +1,61 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene format=3]
 
-[ext_resource type="Script" path="res://Game/Entity/Visual/EffectVisual/Effects/holy_ground.gd" id="1_script"]
+[ext_resource type="Script" path="res://Game/Entity/Visual/EffectVisual/Effects/lingering_area.gd" id="1_lingering_area"]
+[ext_resource type="Texture2D" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/sun_cross.svg" id="2_sun_cross"]
+[ext_resource type="Texture2D" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/area_noise.tres" id="3_area_noise"]
+[ext_resource type="Shader" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/area_mark.gdshader" id="4_area_mark"]
+[ext_resource type="Resource" path="res://Game/VFX/SkillFx/Palettes/holy.tres" id="5_holy"]
+[ext_resource type="PackedScene" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/AreaMark.tscn" id="6_areamark"]
+[ext_resource type="Shader" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/area_whirl.gdshader" id="7_area_whirl"]
+[ext_resource type="PackedScene" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/AreaWhirl.tscn" id="8_areawhirl"]
+[ext_resource type="PackedScene" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/AreaSparks.tscn" id="9_areasparks"]
 
-[sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
-size = Vector2(7, 7)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_light"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_mark"]
 resource_local_to_scene = true
-transparency = 1
-blend_mode = 1
-shading_mode = 0
-albedo_color = Color(1, 0.97, 0.8, 0.5)
-emission_enabled = true
-emission = Color(1, 0.95, 0.7, 1)
-emission_energy_multiplier = 2.5
+render_priority = -1
+shader = ExtResource("4_area_mark")
+shader_parameter/noise_texture = ExtResource("3_area_noise")
+shader_parameter/picture_strength = 0.8
+shader_parameter/ring = 1.0
+shader_parameter/fill = 0.28
+shader_parameter/ring_reach = 1.4
+shader_parameter/unrest = 0.4
+shader_parameter/pulse_speed = 5.0
+shader_parameter/pulse_depth = 0.2
+shader_parameter/picture = ExtResource("2_sun_cross")
 
-[sub_resource type="CylinderMesh" id="CylinderMesh_pillar"]
-top_radius = 3.0
-bottom_radius = 3.5
-height = 6.0
-cap_top = false
-cap_bottom = false
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pillar"]
-transparency = 1
-blend_mode = 1
-cull_mode = 2
-shading_mode = 0
-albedo_color = Color(1, 0.97, 0.8, 0.12)
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_rays"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("7_area_whirl")
+shader_parameter/noise_texture = ExtResource("3_area_noise")
+shader_parameter/streaks = Vector2(6, 0.15)
+shader_parameter/flare = 1.05
+shader_parameter/turn = 0.12
+shader_parameter/climb = 0.0
+shader_parameter/gaps = 0.42
+shader_parameter/softness = 0.35
+shader_parameter/opacity = 0.55
+shader_parameter/front = 0.45
+shader_parameter/fades_from = 0.0
 
 [node name="MagnusExorcismus" type="Node3D"]
-script = ExtResource("1_script")
-pulse_speed = 2.1
-pulse_depth = 0.35
+script = ExtResource("1_lingering_area")
 
-[node name="Glow" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
-mesh = SubResource("PlaneMesh_ground")
-material_override = SubResource("StandardMaterial3D_light")
+[node name="Mark" parent="." instance=ExtResource("6_areamark")]
+width = 7.0
+look = SubResource("ShaderMaterial_mark")
+palette = ExtResource("5_holy")
 
-[node name="Pillar" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
-mesh = SubResource("CylinderMesh_pillar")
-material_override = SubResource("StandardMaterial3D_pillar")
+[node name="Rays" parent="." instance=ExtResource("8_areawhirl")]
+width = 6.8
+height = 3.4
+look = SubResource("ShaderMaterial_rays")
+palette = ExtResource("5_holy")
+
+[node name="Sparks" parent="." instance=ExtResource("9_areasparks")]
+width = 7.0
+amount = 90
+palette = ExtResource("5_holy")
+size = 1.4
+speed = 1.6

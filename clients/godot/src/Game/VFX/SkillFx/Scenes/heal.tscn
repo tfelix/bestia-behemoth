@@ -1,0 +1,189 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/VFX/SkillFx/vfx_scene.gd" id="1_ybbwl"]
+[ext_resource type="Shader" path="res://Game/VFX/SkillFx/Shader/heal_particle.gdshader" id="2_yvgkg"]
+[ext_resource type="Shader" path="res://Game/VFX/SkillFx/Shader/aura_particle.gdshader" id="3_6kvhc"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ffnww"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("2_yvgkg")
+shader_parameter/primary_color = null
+shader_parameter/secondary_color = null
+shader_parameter/tertiary_color = null
+shader_parameter/emission = 1.4
+shader_parameter/color_curve = null
+shader_parameter/hue_variation = 0.0
+shader_parameter/edge_hardness = null
+shader_parameter/edge_position = 0.2
+shader_parameter/proximity_fade = null
+shader_parameter/proximity_fade_distance = null
+
+[sub_resource type="Gradient" id="Gradient_el03f"]
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_50csd"]
+gradient = SubResource("Gradient_el03f")
+width = 32
+
+[sub_resource type="Curve" id="Curve_156cw"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.15, 1), 0.0, 0.0, 0, 0, Vector2(0.7, 0.9), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="CurveTexture" id="CurveTexture_t1evv"]
+width = 32
+curve = SubResource("Curve_156cw")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_n0daa"]
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.6
+emission_ring_radius = 0.6
+emission_ring_inner_radius = 0.24
+emission_ring_cone_angle = 90.0
+direction = Vector3(0, 1, 0)
+spread = 8.0
+initial_velocity_min = 0.96
+initial_velocity_max = 1.6
+gravity = Vector3(0, 0, 0)
+scale_min = 0.6
+scale_max = 1.2
+scale_curve = SubResource("CurveTexture_t1evv")
+color_initial_ramp = SubResource("GradientTexture1D_50csd")
+
+[sub_resource type="QuadMesh" id="QuadMesh_12yei"]
+size = Vector2(0.22, 0.22)
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_ufoic"]
+frequency = 0.02
+fractal_octaves = 2
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_cti65"]
+width = 256
+height = 256
+noise = SubResource("FastNoiseLite_ufoic")
+seamless = true
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_e4pg0"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("3_6kvhc")
+shader_parameter/primary_color = null
+shader_parameter/secondary_color = null
+shader_parameter/tertiary_color = null
+shader_parameter/emission = 2.0
+shader_parameter/color_curve = null
+shader_parameter/hue_variation = 0.0
+shader_parameter/use_secondary = null
+shader_parameter/noise_texture = SubResource("NoiseTexture2D_cti65")
+shader_parameter/noise_scale = null
+shader_parameter/noise_scroll = null
+shader_parameter/shape_curve = 1.2
+shader_parameter/noise_twist = null
+shader_parameter/waviness = null
+shader_parameter/edge_hardness = null
+shader_parameter/edge_position = null
+shader_parameter/proximity_fade = null
+shader_parameter/proximity_fade_distance = null
+
+[sub_resource type="Gradient" id="Gradient_ocg3d"]
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_ildoh"]
+gradient = SubResource("Gradient_ocg3d")
+width = 32
+
+[sub_resource type="Curve" id="Curve_offyn"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.15, 1), 0.0, 0.0, 0, 0, Vector2(0.7, 0.9), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="CurveTexture" id="CurveTexture_odki1"]
+width = 32
+curve = SubResource("Curve_offyn")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_c4iat"]
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.4
+emission_ring_radius = 0.6
+emission_ring_inner_radius = 0.24
+emission_ring_cone_angle = 90.0
+direction = Vector3(0, 1, 0)
+spread = 8.0
+initial_velocity_min = 1.32
+initial_velocity_max = 2.2
+gravity = Vector3(0, 0, 0)
+scale_min = 0.6
+scale_max = 1.2
+scale_curve = SubResource("CurveTexture_odki1")
+color_initial_ramp = SubResource("GradientTexture1D_ildoh")
+
+[sub_resource type="QuadMesh" id="QuadMesh_ow5wi"]
+size = Vector2(0.28, 0.28)
+
+[sub_resource type="Animation" id="Animation_ynocd"]
+length = 1.4
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Signs:emitting")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Motes:emitting")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0.1),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_7m4po"]
+_data = {
+&"play": SubResource("Animation_ynocd")
+}
+
+[node name="Heal" type="Node3D" unique_id=1842330675 node_paths=PackedStringArray("animation")]
+script = ExtResource("1_ybbwl")
+animation = NodePath("AnimationPlayer")
+
+[node name="Pivot" type="Node3D" parent="." unique_id=239497104]
+
+[node name="Signs" type="GPUParticles3D" parent="Pivot" unique_id=970179138]
+material_override = SubResource("ShaderMaterial_ffnww")
+cast_shadow = 0
+emitting = false
+amount = 14
+lifetime = 1.2
+one_shot = true
+explosiveness = 0.35
+local_coords = true
+transform_align = 1
+transform_align_channel_filter = 1
+process_material = SubResource("ParticleProcessMaterial_n0daa")
+draw_pass_1 = SubResource("QuadMesh_12yei")
+
+[node name="Motes" type="GPUParticles3D" parent="Pivot" unique_id=1063385989]
+material_override = SubResource("ShaderMaterial_e4pg0")
+cast_shadow = 0
+emitting = false
+amount = 18
+one_shot = true
+explosiveness = 0.35
+local_coords = true
+transform_align = 1
+transform_align_channel_filter = 1
+process_material = SubResource("ParticleProcessMaterial_c4iat")
+draw_pass_1 = SubResource("QuadMesh_ow5wi")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=371043496]
+root_node = NodePath("../Pivot")
+libraries/ = SubResource("AnimationLibrary_7m4po")

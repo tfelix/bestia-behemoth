@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="SkillFx" format=3]
+
+[ext_resource type="Script" path="res://Game/VFX/SkillFx/skill_fx.gd" id="1_skill_fx"]
+[ext_resource type="Script" path="res://Game/VFX/SkillFx/skill_fx_part.gd" id="2_skill_fx_part"]
+[ext_resource type="PackedScene" path="res://Game/VFX/SkillFx/Scenes/pillar_field.tscn" id="3_pillar_field"]
+[ext_resource type="Resource" path="res://Game/VFX/SkillFx/Palettes/stone.tres" id="4_stone"]
+[ext_resource type="Script" path="res://Game/VFX/CameraShake/camera_shake.gd" id="5_camera_shake"]
+
+[sub_resource type="Resource" id="Landing_1"]
+script = ExtResource("2_skill_fx_part")
+scene = ExtResource("3_pillar_field")
+palette = ExtResource("4_stone")
+at = 2
+height = 0
+
+[sub_resource type="Resource" id="Shake_2"]
+script = ExtResource("5_camera_shake")
+strength = 0.008
+seconds = 0.45
+full_metres = 5.0
+reach_metres = 28.0
+
+[resource]
+script = ExtResource("1_skill_fx")
+landing = Array[ExtResource("2_skill_fx_part")]([SubResource("Landing_1")])
+shake = SubResource("Shake_2")

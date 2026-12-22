@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://Game/Attack/attack_resource.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://Game/Attack/DB/78_m_turn_undead.png" id="2_icon"]
+[ext_resource type="Resource" path="res://Game/VFX/SkillFx/Shapes/judgement.tres" id="fx_shape"]
+[ext_resource type="Resource" path="res://Game/VFX/SkillFx/Palettes/holy.tres" id="fx_palette"]
 
 [resource]
 script = ExtResource("1_script")
@@ -20,3 +22,5 @@ prerequisite_ids = PackedInt32Array(76, 75)
 prerequisite_levels = PackedInt32Array(3, 3)
 skill_range = 9
 element = "HOLY"
+fx = ExtResource("fx_shape")
+fx_palette = ExtResource("fx_palette")

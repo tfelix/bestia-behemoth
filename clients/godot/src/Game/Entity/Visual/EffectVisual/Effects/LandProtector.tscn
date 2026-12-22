@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Entity/Visual/EffectVisual/Effects/lingering_area.gd" id="1_lingering_area"]
+[ext_resource type="Texture2D" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/rune_circle.svg" id="2_rune_circle"]
+[ext_resource type="Texture2D" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/area_noise.tres" id="3_area_noise"]
+[ext_resource type="Shader" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/area_mark.gdshader" id="4_area_mark"]
+[ext_resource type="Resource" path="res://Game/VFX/SkillFx/Palettes/arcane.tres" id="5_arcane"]
+[ext_resource type="PackedScene" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/AreaMark.tscn" id="6_areamark"]
+[ext_resource type="PackedScene" path="res://Game/Entity/Visual/EffectVisual/Effects/Area/AreaSparks.tscn" id="7_areasparks"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_mark"]
+resource_local_to_scene = true
+render_priority = -1
+shader = ExtResource("4_area_mark")
+shader_parameter/noise_texture = ExtResource("3_area_noise")
+shader_parameter/picture_strength = 0.4
+shader_parameter/picture_turn = 0.04
+shader_parameter/ring = 0.65
+shader_parameter/fill = 0.09
+shader_parameter/ring_reach = 0.8
+shader_parameter/unrest = 0.05
+shader_parameter/pulse_speed = 0.8
+shader_parameter/pulse_depth = 0.1
+shader_parameter/picture = ExtResource("2_rune_circle")
+
+[node name="LandProtector" type="Node3D"]
+script = ExtResource("1_lingering_area")
+
+[node name="Mark" parent="." instance=ExtResource("6_areamark")]
+width = 7.0
+look = SubResource("ShaderMaterial_mark")
+palette = ExtResource("5_arcane")
+
+[node name="Sparks" parent="." instance=ExtResource("7_areasparks")]
+width = 7.0
+amount = 16
+palette = ExtResource("5_arcane")
+speed = 0.6
