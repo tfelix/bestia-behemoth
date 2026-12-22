@@ -1,3 +1,4 @@
+class_name GameMenu
 extends Control
 ## ESC menu overlay + logout flow.
 ##

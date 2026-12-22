@@ -55,6 +55,15 @@ func _ready() -> void:
 	_coach.register_target(&"intro_doerthe", _doerthe_marker)
 	_coach.register_target(&"intro_tree", _tree_marker)
 
+	# The pilot is made by the scene around this one, after its children are ready.
+	_connect_pilot.call_deferred()
+
+
+func _connect_pilot() -> void:
+	MovementPilot.get_instance().steering_blocked.connect(func(tile: Vector2i) -> void:
+		ConnectionManager.session.intro_connector.WalkInto(tile)
+	)
+
 
 func _process(_delta: float) -> void:
 	var intro: RefCounted = ConnectionManager.session.intro_connector

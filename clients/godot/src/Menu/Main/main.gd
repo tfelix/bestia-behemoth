@@ -22,6 +22,7 @@ func _enter_tree() -> void:
 func _ready() -> void:
 	DisplaySettings.apply_at_launch()
 	CrashReports.install(get_tree())
+	DeckControls.install(get_tree())
 	ConnectionManager.disconnect_from_server()
 	_version_label.text = SettingsManager.VERSION
 	_reset_buttons()
@@ -38,7 +39,8 @@ func _ready() -> void:
 		_intro_argument_used = true
 		if "--smoke" in OS.get_cmdline_user_args():
 			# On the root rather than in a scene, so it lives through every scene change of the run.
-			get_tree().root.add_child.call_deferred(preload("res://Intro/intro_smoke.gd").new())
+			var smoke := "res://Deck/deck_smoke.gd" if SteamDeck.is_active() else "res://Intro/intro_smoke.gd"
+			get_tree().root.add_child.call_deferred((load(smoke) as GDScript).new())
 		_on_intro_button_pressed.call_deferred()
 
 

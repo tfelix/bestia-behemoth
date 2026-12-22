@@ -2,35 +2,38 @@ extends MouseState
 class_name MouseStateDefault
 
 ## Nothing special active: a ground click walks, and a click on something does whatever
-## [method _action_for] says that thing is for. Right-click opens the context menu.
+## [method action_for] says that thing is for. Right-click opens the context menu.
 ##
-## The cursor is driven from that same [method _action_for], so what the pointer promises and what the
+## The cursor is driven from that same [method action_for], so what the pointer promises and what the
 ## button delivers cannot come apart.
 
 
 func enter(mgr: MouseManager) -> void:
-	mgr.set_cursor_for_action(_action_for(_click_target(mgr, mgr.hovered_object)))
+	mgr.set_cursor_for_action(action_for(_click_target(mgr, mgr.hovered_object)))
 
 
 func process_state(mgr: MouseManager, _delta: float) -> void:
 	# Sliding the cursor down a creature onto the loot at its feet crosses no collider edge, so no hover event
 	# says the click target changed. Looked up every frame instead - but only while a creature is hovered.
 	if _is_creature(mgr.hovered_object):
-		mgr.set_cursor_for_action(_action_for(_click_target(mgr, mgr.hovered_object)))
+		mgr.set_cursor_for_action(action_for(_click_target(mgr, mgr.hovered_object)))
 
 
 func handle_object_clicked(mgr: MouseManager, object: Node3D, event: InputEvent, _click_position: Vector3) -> void:
 	if not event.is_action_pressed("normal_action"):
 		return
 
-	object = _click_target(mgr, object)
+	act_on(mgr, _click_target(mgr, object))
 
+
+## Does what [method action_for] says [param object] is for.
+func act_on(mgr: MouseManager, object: Node3D) -> void:
 	# Clicking a creature is how you look at it, whether or not the click also does something. Not the body we
 	# drive: the selection is what a swing goes at, and there is nothing to look up about ourselves.
-	if _is_creature(object) and not _is_driven(object):
+	if _is_creature(object) and not is_driven(object):
 		mgr.select_entity(object)
 
-	match _action_for(object):
+	match action_for(object):
 		DefaultAction.Kind.ATTACK:
 			# Walked into reach first, then committed to: the server keeps swinging at it until one of them
 			# dies or we walk away. The request supersedes any pending goal itself.
@@ -74,7 +77,7 @@ func handle_object_hover(mgr: MouseManager, _object: Node3D, _entered: bool) -> 
 	# Read back what the manager settled on instead of trusting this one event: sliding from one target
 	# straight onto another delivers the second's enter before the first's exit, and honouring that exit
 	# would blank a cursor that had already changed.
-	mgr.set_cursor_for_action(_action_for(_click_target(mgr, mgr.hovered_object)))
+	mgr.set_cursor_for_action(action_for(_click_target(mgr, mgr.hovered_object)))
 
 
 func handle_ground_input_event(mgr: MouseManager, click_position: Vector3, event: InputEvent) -> void:
@@ -98,7 +101,7 @@ func handle_right_click(mgr: MouseManager, screen_position: Vector2) -> void:
 
 	# The body we drive is under the cursor as often as anyone else's, and there is nothing to do to it. Our
 	# other bodies offer to swap goods with it.
-	if _is_driven(target):
+	if is_driven(target):
 		return
 
 	mgr.open_context_menu_for(target, screen_position)
@@ -108,7 +111,7 @@ func handle_right_click(mgr: MouseManager, screen_position: Vector2) -> void:
 ## body above all, since we stand on what we are about to pick up - unless the click would attack that
 ## creature: a swing at what we are fighting must not turn into a walk to its drop.
 func _click_target(mgr: MouseManager, object: Node3D) -> Node3D:
-	if not _is_creature(object) or _action_for(object) == DefaultAction.Kind.ATTACK:
+	if not _is_creature(object) or action_for(object) == DefaultAction.Kind.ATTACK:
 		return object
 
 	var loot := mgr.find_loot_behind_creatures()
@@ -117,7 +120,7 @@ func _click_target(mgr: MouseManager, object: Node3D) -> Node3D:
 	return object
 
 
-func _is_driven(object: Node3D) -> bool:
+func is_driven(object: Node3D) -> bool:
 	var entity_manager := EntityManager.get_instance()
 	return entity_manager != null and is_instance_valid(object) and object.has_method("get_bestia_entity_id") \
 			and object.get_bestia_entity_id() == entity_manager.get_controlled_entity_id()
@@ -131,7 +134,7 @@ func _is_creature(object: Node3D) -> bool:
 
 ## What a left-click on [param object] would do. Null - nothing hovered - is [constant
 ## DefaultAction.Kind.NONE], so callers do not have to guard.
-func _action_for(object: Node3D) -> int:
+func action_for(object: Node3D) -> int:
 	if object is ItemVisual:
 		return DefaultAction.Kind.LOOT
 

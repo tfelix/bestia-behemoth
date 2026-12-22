@@ -38,6 +38,20 @@ const _AIM_INSIDE_REACH := 0.75
 ## How far a goal has to move, in tiles, before a walk under way is turned after it.
 const _RETARGET_TILES := 1.5
 
+## How far ahead [method steer] walks, in tiles, and with how much of that left it walks on. Far enough apart that a
+## held stick costs the server a click or two a second, and near enough that a turn never has far to be taken back.
+const _STEER_TILES := 6
+const _STEER_ON_AT_TILES := 3.0
+## A smaller turn of the stick is a thumb's tremble.
+const _STEER_TURN := deg_to_rad(10.0)
+## Below the server's ten walks a second, see MoveRequestRateLimit there.
+const _STEER_PAUSE_MSEC := 130
+## How far off straight ahead the stick has to point for the body to slide along what it runs into.
+const _STEER_SLIDE_SLANT := 0.35
+
+## [method steer] runs into something it cannot get past; [param tile] is the first one it is kept from.
+signal steering_blocked(tile: Vector2i)
+
 var _goal: PilotGoal = null
 
 ## Whether the current goal is in reach and has been told so.
@@ -50,6 +64,11 @@ var _cooldown := 0.0
 
 ## How many walks have been ordered. The server sends the number back with its answer.
 static var _clicks := 0
+
+## The way a held stick is walking, null while nothing steers.
+var _steer_line: TileLine = null
+var _steer_direction := Vector2.ZERO
+var _steer_again_at_msec := 0
 
 ## The nearest we have ever been to the goal, in tiles. A walk that fails to beat it walked into
 ## something - see [constant _MAX_STALLS].
@@ -109,6 +128,79 @@ func loot(target: Node3D, entity_id: int) -> void:
 func walk_to(destination: Vector3) -> void:
 	cancel()
 	_walk(destination)
+
+
+## Walks on in [param direction] of the ground plane, x east and y south, for as long as it is called: every frame a
+## stick is held. Replaces whatever goal was being steered towards, as [method walk_to] does.
+func steer(direction: Vector2) -> void:
+	cancel()
+	var now := Time.get_ticks_msec()
+	if now < _steer_again_at_msec:
+		return
+
+	var has_turned := _steer_line == null or absf(_steer_direction.angle_to(direction)) > _STEER_TURN
+	var entity := _walker()
+	if entity == null or entity.is_dead():
+		return
+	if not has_turned and entity.remaining_path_steps() > _STEER_ON_AT_TILES:
+		return
+
+	_steer_again_at_msec = now + _STEER_PAUSE_MSEC
+	var join: Vector3 = entity.joining_tile()
+	var walking := join.is_finite()
+	var start: Vector3 = join if walking else entity.get_logical_position().round()
+	var here := _horizontal(start)
+
+	_steer_line = null if has_turned else _steer_line.starting_at(here)
+	if _steer_line == null:
+		_steer_line = TileLine.new(here, direction)
+		_steer_direction = direction
+
+	var path := _steered_path(start)
+	if path.is_empty():
+		_steer_line = null
+		if not entity.is_moving():
+			entity.turn_towards(Vector3(direction.x, 0.0, direction.y))
+			steering_blocked.emit(Vector2i(TileLine.new(here, direction).tile(1)))
+			return
+
+	var end := path[-1] if not path.is_empty() else start
+	if entity.is_moving() and _horizontal(end) == _horizontal(entity.path_end()):
+		return
+	if walking:
+		path.push_front(join)
+	_send_path(entity, end, path)
+
+
+## Ends a [method steer] on the tile being stepped onto. Not [method MoveRequests.stop], which stands the body on the
+## last tile it reached and so pulls it back.
+func let_go() -> void:
+	if _steer_line == null:
+		return
+	_steer_line = null
+
+	var entity := _walker()
+	if entity != null and entity.is_moving():
+		_finish_step(entity)
+
+
+## Calls off whatever the controlled entity is doing: its walk, its swings or its cast.
+func halt() -> void:
+	_steer_line = null
+	cancel()
+	var entity := _owned_entity()
+	if entity == null or not ConnectionManager.is_ready_to_send():
+		return
+	if entity.is_moving():
+		_finish_step(entity)
+	else:
+		MoveRequests.stop(entity.entity_id)
+
+
+func _finish_step(entity: Entity) -> void:
+	var next: Vector3 = entity.joining_tile()
+	if _horizontal(next) != _horizontal(entity.path_end()):
+		_send_path(entity, next, [next])
 
 
 ## Stops steering. Safe to call when idle, which is what lets every manual order call it without
@@ -251,23 +343,32 @@ func _walk_aim(here: Vector2) -> Vector2:
 	return goal
 
 
-## Moves the controlled entity to [param destination], walking the first tiles at once.
-func _walk(destination: Vector3) -> void:
+## The controlled entity if it may walk right now, else null.
+func _walker() -> Entity:
 	if not ConnectionManager.is_ready_to_send():
-		return
+		return null
 
 	var entity := _owned_entity()
 	if entity == null:
 		printerr("MovementPilot: cannot move, no owned entity yet")
-		return
+		return null
 
 	# Moving cancels a cast server-side, so movement clicks are swallowed while channelling rather than silently
 	# throwing the cast away. MoveRequests.stop, which cancelling a logout sends, is deliberately unaffected.
 	if entity.is_casting():
-		return
+		return null
 
 	# Rooted: the server refuses the walk, so a predicted one would only snap back.
 	if entity.speed() <= 0.0:
+		return null
+
+	return entity
+
+
+## Moves the controlled entity to [param destination], walking the first tiles at once.
+func _walk(destination: Vector3) -> void:
+	var entity := _walker()
+	if entity == null:
 		return
 
 	# Mid-walk the route starts on the tile being stepped onto, and goes out with that tile in front so the server
@@ -292,8 +393,13 @@ func _walk(destination: Vector3) -> void:
 	# every click in the upper half of a tile named the neighbour as the destination. The server then saw a leg that
 	# stopped one short of its goal, planned its own over it, and the client - not recognising that answer as its own
 	# click - waited it out and snapped back.
+	_send_path(entity, TileSpace.world_to_tile(destination), path)
+
+
+## Orders the walk to [param destination], a tile, and starts along [param path], its first steps.
+func _send_path(entity: Entity, destination: Vector3, path: Array[Vector3]) -> void:
 	_clicks += 1
-	MoveRequests.walk(entity.entity_id, TileSpace.world_to_tile(destination), path, _clicks)
+	MoveRequests.walk(entity.entity_id, destination, path, _clicks)
 
 	# Walk it now rather than a round trip from now. Waiting for the server's own PathComponentSMSG before moving put
 	# the whole round trip between the click and the first step, which is what made movement feel unresponsive
@@ -322,6 +428,66 @@ func _walkable_prefix(start: Vector3, path: Array[Vector3]) -> Array[Vector3]:
 		from = landed
 
 	return walkable
+
+
+## The next steps of [member _steer_line] from [param start], up to the first the server would refuse. Where already the
+## very first is refused, the steps along what is in the way.
+func _steered_path(start: Vector3) -> Array[Vector3]:
+	var ahead: Array[Vector3] = []
+	for index in range(1, _STEER_TILES + 1):
+		var tile := _steer_line.tile(index)
+		ahead.append(Vector3(tile.x, start.y, tile.y))
+	var path := _walkable_prefix(start, ahead)
+	if not path.is_empty():
+		return path
+
+	var slant := _steer_direction / maxf(absf(_steer_direction.x), absf(_steer_direction.y))
+	var along_x := Vector2(signf(slant.x), 0.0) if absf(slant.x) > _STEER_SLIDE_SLANT else Vector2.ZERO
+	var along_z := Vector2(0.0, signf(slant.y)) if absf(slant.y) > _STEER_SLIDE_SLANT else Vector2.ZERO
+	var ways: Array[Vector2] = [along_x, along_z]
+	if absf(slant.y) > absf(slant.x):
+		ways.reverse()
+	for way in ways:
+		# Straight at the wall is no way along it, and it was just refused.
+		if way.is_zero_approx() or way == _steer_line.tile(1) - _horizontal(start):
+			continue
+		path = _slide(start, way)
+		if not path.is_empty():
+			return path
+
+	if along_x != Vector2.ZERO and along_z != Vector2.ZERO:
+		return path
+	return _step_aside(start, slant)
+
+
+## One step to the side where that clears the way ahead, as for a door the body stands half beside.
+func _step_aside(start: Vector3, slant: Vector2) -> Array[Vector3]:
+	var ahead := Vector3(roundf(slant.x), 0.0, roundf(slant.y))
+	var lean := Vector3(slant.x, 0.0, slant.y) - ahead
+	var aside := Vector3(absf(ahead.z), 0.0, absf(ahead.x))
+	if lean.dot(aside) < 0.0:
+		aside = -aside
+	for side: Vector3 in [aside, -aside]:
+		var path := _walkable_prefix(start, [start + side, start + side + ahead])
+		if path.size() == 2:
+			return path
+	return []
+
+
+## Steps from [param start] in the direction of [param way], until the wanted direction is free again.
+func _slide(start: Vector3, way: Vector2) -> Array[Vector3]:
+	var path: Array[Vector3] = []
+	var from := start
+	for _i in _STEER_TILES:
+		var step := _walkable_prefix(from, [from + Vector3(way.x, 0.0, way.y)])
+		if step.is_empty():
+			break
+		from = step[0]
+		path.append(from)
+		var wanted := TileLine.new(_horizontal(from), _steer_direction).tile(1)
+		if not _walkable_prefix(from, [Vector3(wanted.x, from.y, wanted.y)]).is_empty():
+			break
+	return path
 
 
 ## The x and z of a logical position, as the plane everything here reasons in. Godot is Y-up, so the

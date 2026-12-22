@@ -24,6 +24,11 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
+	# Hidden, the mouse points at nothing: a stick is playing.
+	if Input.mouse_mode == Input.MOUSE_MODE_HIDDEN:
+		visible = false
+		return
+
 	var mouse := MouseManager.get_instance()
 	if mouse == null or not (mouse.current_state is MouseStateDefault) or is_instance_valid(mouse.hovered_object):
 		visible = false

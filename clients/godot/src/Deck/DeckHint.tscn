@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Deck/deck_hint.gd" id="1_hint"]
+[ext_resource type="FontFile" path="res://Deck/steam_deck_icons.ttf" id="2_icons"]
+
+[node name="DeckHint" type="HBoxContainer" node_paths=PackedStringArray("icon", "caption")]
+mouse_filter = 2
+theme_override_constants/separation = 6
+script = ExtResource("1_hint")
+icon = NodePath("Icon")
+caption = NodePath("Caption")
+
+[node name="Icon" type="Label" parent="."]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_icons")
+theme_override_font_sizes/font_size = 26
+text = ""
+
+[node name="Caption" type="Label" parent="."]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 16
+text = "Talk"

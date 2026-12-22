@@ -8,6 +8,11 @@ Author: Kenney
 Source: https://kenney-assets.itch.io/cursor-pack
 License: CC0 1.0
 
+Title: Input Prompts (1.5) (the Steam Deck font, its em made as high as an icon, Deck/steam_deck_icons.ttf)
+Author: Kenney
+Source: https://kenney-assets.itch.io/input-prompts
+License: CC0 1.0
+
 Title: Splat Pack (12 of the splats as distance fields, Game/World/Blood/splat_masks.png)
 Author: Kenney
 Source: https://kenney-assets.itch.io/splat-pack

@@ -1,0 +1,74 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Deck/deck_controls.gd" id="1_controls"]
+[ext_resource type="Script" path="res://Deck/deck_world.gd" id="2_world"]
+[ext_resource type="Script" path="res://Deck/deck_windows.gd" id="3_windows"]
+[ext_resource type="Script" path="res://Deck/deck_pointer.gd" id="4_pointer"]
+[ext_resource type="Script" path="res://Deck/deck_prompt.gd" id="5_prompt"]
+[ext_resource type="PackedScene" path="res://Deck/DeckHint.tscn" id="6_hint"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pill"]
+content_margin_left = 12.0
+content_margin_top = 3.0
+content_margin_right = 14.0
+content_margin_bottom = 3.0
+bg_color = Color(0.09, 0.08, 0.07, 0.82)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+
+[node name="DeckControls" type="Node" node_paths=PackedStringArray("world", "pointer", "windows")]
+script = ExtResource("1_controls")
+world = NodePath("World")
+pointer = NodePath("Pointer")
+windows = NodePath("Windows")
+
+[node name="Windows" type="Node" parent="."]
+script = ExtResource("3_windows")
+
+[node name="World" type="Node" parent="." node_paths=PackedStringArray("prompt")]
+script = ExtResource("2_world")
+prompt = NodePath("../Prompts/Prompt")
+
+[node name="Prompts" type="CanvasLayer" parent="."]
+layer = -1
+
+[node name="LootPill" type="PanelContainer" parent="Prompts"]
+visible = false
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_pill")
+
+[node name="XHint" parent="Prompts/LootPill" instance=ExtResource("6_hint")]
+layout_mode = 2
+
+[node name="Prompt" type="PanelContainer" parent="Prompts" node_paths=PackedStringArray("a_hint", "y_hint", "loot_pill", "x_hint")]
+visible = false
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_pill")
+script = ExtResource("5_prompt")
+a_hint = NodePath("Hints/AHint")
+y_hint = NodePath("Hints/YHint")
+loot_pill = NodePath("../LootPill")
+x_hint = NodePath("../LootPill/XHint")
+
+[node name="Hints" type="HBoxContainer" parent="Prompts/Prompt"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="AHint" parent="Prompts/Prompt/Hints" instance=ExtResource("6_hint")]
+layout_mode = 2
+
+[node name="YHint" parent="Prompts/Prompt/Hints" instance=ExtResource("6_hint")]
+layout_mode = 2
+
+[node name="Pointer" type="CanvasLayer" parent="." node_paths=PackedStringArray("windows", "cursor")]
+layer = 128
+visible = false
+script = ExtResource("4_pointer")
+windows = NodePath("../Windows")
+cursor = NodePath("Cursor")
+
+[node name="Cursor" type="TextureRect" parent="Pointer"]
+mouse_filter = 2

@@ -222,12 +222,12 @@ func _on_asked(yes: bool) -> void:
 
 
 func _present() -> void:
-	_card.present(tr(_active.title_key()), _with_keys(tr(_active.text_key(_step))), _icon_of(_active), _step,
+	_card.present(tr(_active.title_key()), _with_keys(tr(DeckIcons.key_for(_active.text_key(_step)))), _icon_of(_active), _step,
 			_active.step_count(), _active.closes_on_read)
 
 	var target: Control = _targets.get(_active.target_of(_step))
 	_ring.follow(target)
-	_callout.point_at(target, _optional_text(_active.callout_key(_step)))
+	_callout.point_at(target, _optional_text(DeckIcons.key_for(_active.callout_key(_step))))
 	set_process(_active.advance_when_next_shows)
 
 
@@ -284,4 +284,4 @@ func _with_keys(text: String) -> String:
 	var worded := text
 	for found in _KEY_PATTERN.search_all(text):
 		worded = worded.replace(found.get_string(), "[%s]" % Hotkeys.label_of(found.get_string(1)))
-	return worded
+	return DeckIcons.in_text(worded)

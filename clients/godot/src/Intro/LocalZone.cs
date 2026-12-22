@@ -777,6 +777,18 @@ namespace BestiaBehemothClient.Intro
     }
 
     /// <summary>
+    /// The master walks against a tile without ordering a walk onto it, as a held stick does: the client already knows
+    /// it cannot get there, but only the story knows why a gate is closed.
+    /// </summary>
+    public void WalkInto(long x, long y)
+    {
+      if (!_masterHeld && Story.ClosedGateAt(x, y) is { } gate)
+      {
+        Story.OnGateRefused(gate);
+      }
+    }
+
+    /// <summary>
     /// Logs out at once: the real zone counts down first, but there is nothing in the intro to protect. The
     /// master's removal is what tells the client the logout is done.
     /// </summary>

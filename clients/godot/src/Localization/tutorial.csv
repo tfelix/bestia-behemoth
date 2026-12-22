@@ -87,18 +87,24 @@ TUTORIAL_AUCTION_TITLE,Auction House,Auktionshaus
 TUTORIAL_AUCTION_TEXT_1,Browsing the auction house is free. To list or buy here you need Basic Skill Lv 3.,"Im Auktionshaus zu stöbern ist kostenlos. Um hier etwas einzustellen oder zu kaufen, brauchst du Grundfertigkeit St. 3."
 TUTORIAL_INTRO_CHEST_TITLE,The Chest,Die Truhe
 TUTORIAL_INTRO_CHEST_TEXT_1,Click the chest to open it. Drag the hatchet and the jerkin from it into your bag.,"Klicke auf die Truhe, um sie zu öffnen. Ziehe das Beil und das Wams daraus in deine Tasche."
+TUTORIAL_INTRO_CHEST_TEXT_1_DECK,"Walk with {pad:stick_l} and turn the view with {pad:stick_r}. Open the chest with {pad:a}. Then jump to the hatchet and the jerkin with {pad:dpad} and take each with {pad:x}.","Laufe mit {pad:stick_l} und drehe die Sicht mit {pad:stick_r}. Öffne die Truhe mit {pad:a}. Springe dann mit {pad:dpad} auf das Beil und das Wams und nimm sie mit {pad:x}."
 TUTORIAL_INTRO_CHEST_CALLOUT_1,Chest,Truhe
 TUTORIAL_INTRO_APPLE_TITLE,Breakfast,Frühstück
 TUTORIAL_INTRO_APPLE_TEXT_1,"An apple lies by the desk. Click it to pick it up, then double-click it in your bag {key:toggle_inventory} to eat it.","Neben dem Tisch liegt ein Apfel. Klicke darauf, um ihn aufzuheben, und doppelklicke ihn dann in deiner Tasche {key:toggle_inventory}, um ihn zu essen."
+TUTORIAL_INTRO_APPLE_TEXT_1_DECK,"An apple lies by the desk. Pick it up with {pad:a}. {pad:menu} takes you to the buttons of your windows: open your bag there and eat the apple with {pad:x}. {pad:b} closes the bag.","Neben dem Tisch liegt ein Apfel. Hebe ihn mit {pad:a} auf. {pad:menu} bringt dich zu den Knöpfen deiner Fenster: Öffne dort deine Tasche und iss den Apfel mit {pad:x}. {pad:b} schließt die Tasche."
 TUTORIAL_INTRO_APPLE_CALLOUT_1,Apple,Apfel
 TUTORIAL_INTRO_EQUIP_TITLE,Gear Up,Ausrüsten
 TUTORIAL_INTRO_EQUIP_TEXT_1,"Open Character {key:toggle_character}. While it is open, double-click the hatchet and the jerkin in your bag to put them on.","Öffne Charakter {key:toggle_character}. Doppelklicke, während das Fenster offen ist, das Beil und das Wams in deiner Tasche, um sie anzulegen."
+TUTORIAL_INTRO_EQUIP_TEXT_1_DECK,"Open Character with {pad:menu} and {pad:a}, then your bag the same way. While both are open, put the hatchet and the jerkin on with {pad:x}.","Öffne mit {pad:menu} und {pad:a} Charakter und danach genauso deine Tasche. Sind beide offen, legst du das Beil und das Wams mit {pad:x} an."
 TUTORIAL_INTRO_EQUIP_CALLOUT_1,Character {key:toggle_character},Charakter {key:toggle_character}
+TUTORIAL_INTRO_EQUIP_CALLOUT_1_DECK,Character {pad:menu},Charakter {pad:menu}
 TUTORIAL_INTRO_TALK_TITLE,Dörthe,Dörthe
 TUTORIAL_INTRO_TALK_TEXT_1,Dörthe works by the field. Click her to talk to her.,"Dörthe arbeitet am Feld. Klicke sie an, um mit ihr zu reden."
+TUTORIAL_INTRO_TALK_TEXT_1_DECK,Dörthe works by the field. Walk up to her and talk to her with {pad:a}.,"Dörthe arbeitet am Feld. Geh zu ihr und rede mit {pad:a} mit ihr."
 TUTORIAL_INTRO_TALK_CALLOUT_1,Dörthe,Dörthe
 TUTORIAL_INTRO_CHOP_TITLE,Firewood,Feuerholz
 TUTORIAL_INTRO_CHOP_TEXT_1,"With the hatchet in your hand, click a tree to chop it. Then click the logs it drops to pick them up.","Klicke mit dem Beil in der Hand auf einen Baum, um ihn zu fällen. Klicke dann auf die Baumstämme, die er fallen lässt, um sie aufzuheben."
+TUTORIAL_INTRO_CHOP_TEXT_1_DECK,"With the hatchet in your hand, stand by a tree and chop it with {pad:a}. Then pick up the logs it drops with {pad:x}.","Stelle dich mit dem Beil in der Hand an einen Baum und fälle ihn mit {pad:a}. Hebe dann die Baumstämme, die er fallen lässt, mit {pad:x} auf."
 TUTORIAL_INTRO_CHOP_CALLOUT_1,Tree,Baum
 TUTORIAL_FIRST_CARD_TITLE,Your First Card,Deine erste Karte
 TUTORIAL_FIRST_CARD_TEXT_1,"You found a Bestiarium card. Build decks from your cards in Card Decks, and challenge other players to a match. A card album keeps a growing collection sorted.",Du hast eine Bestiarium-Karte gefunden. Stelle in den Kartendecks Decks aus deinen Karten zusammen und fordere andere Spieler zu einer Partie heraus. Ein Kartenalbum hält eine wachsende Sammlung geordnet.

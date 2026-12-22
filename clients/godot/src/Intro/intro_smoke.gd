@@ -104,6 +104,9 @@ func _run() -> void:
 		_finish()
 		return
 
+	if get_tree().root.has_node("DeckControls"):
+		_fail("the Steam Deck's controls are on, on a computer that is none")
+
 	var shot := _argument("--shot=")
 	await _save_shot(shot)
 	if not shot.is_empty():
@@ -266,7 +269,7 @@ func _fight_until_the_fall(shot: String) -> void:
 		var crawler := _nearest_crawler()
 		if crawler != null and not attacked and crawler.global_position.distance_to(_player().global_position) < 2.0:
 			attacked = true
-			PlayerRequests.send_attack_entity(crawler.entity_id)
+			await _attack(crawler)
 			await _settle(1.5)
 			await _save_shot(shot.get_basename() + "-fight.png" if not shot.is_empty() else "")
 
@@ -276,6 +279,10 @@ func _fight_until_the_fall(shot: String) -> void:
 	print("[smoke] the master fell after %d s of the fight" % waited)
 	await _settle(_UNTIL_THE_WORDS_SEC)
 	await _save_shot(shot.get_basename() + "-dissolve.png" if not shot.is_empty() else "")
+
+
+func _attack(crawler: Entity) -> void:
+	PlayerRequests.send_attack_entity(crawler.entity_id)
 
 
 func _nearest_crawler() -> Entity:

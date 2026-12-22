@@ -117,6 +117,18 @@ func _unhandled_input(event: InputEvent) -> void:
 			MouseManager.get_instance().right_clicked(get_viewport().get_mouse_position())
 
 
+## Turns the view by [param yaw] radians, for an input that is not the mouse.
+func turn(yaw: float) -> void:
+	if not _framed:
+		rotation.y = wrapf(rotation.y + yaw, 0.0, TAU)
+
+
+## Zooms by [param notches] of the wheel, out where positive.
+func zoom(notches: float) -> void:
+	if not _framed:
+		_zoom_to(spring_arm.spring_length * pow(zoom_factor, notches))
+
+
 func _zoom_to(length: float) -> void:
 	var old_length: float = spring_arm.spring_length
 	var new_length: float = clamp(length, min_cam_distance, max_cam_distance)

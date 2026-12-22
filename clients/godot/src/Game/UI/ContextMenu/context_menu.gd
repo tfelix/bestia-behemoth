@@ -28,6 +28,24 @@ func _ready() -> void:
 ##
 ## @return false when there is nothing on offer, in which case nothing is shown.
 func open_for(target: Node3D, screen_position: Vector2) -> bool:
+	_fill(target)
+	if item_count == 0:
+		return false
+
+	position = Vector2i(screen_position)
+	reset_size()
+	popup()
+
+	return true
+
+
+## Whether [method open_for] would open. Not to be asked while the menu is open: it fills the menu to find out.
+func offers_anything(target: Node3D) -> bool:
+	_fill(target)
+	return item_count > 0
+
+
+func _fill(target: Node3D) -> void:
 	clear()
 	_target_entity_id = 0
 	_target = target
@@ -64,15 +82,6 @@ func open_for(target: Node3D, screen_position: Vector2) -> bool:
 	elif target is StructureVisual and not target.is_construction_site():
 		_target_entity_id = target.get_structure_entity_id()
 		add_item(tr("CONTEXT_REPAIR"), _ACTION_REPAIR)
-
-	if item_count == 0:
-		return false
-
-	position = Vector2i(screen_position)
-	reset_size()
-	popup()
-
-	return true
 
 
 ## A creature a click talks to but a blow can kill: a townsperson, or one like a temple's priest.
