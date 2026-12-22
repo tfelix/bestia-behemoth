@@ -129,7 +129,7 @@ class MasterFactoryTest {
         factory.create(ACCOUNT_ID, createData(evenly, body = body, face = Face.FACE_2))
       }
       assertThrows<GeneralMasterException> {
-        factory.create(ACCOUNT_ID, createData(evenly, body = body, hair = Hairstyle.HAIR_2))
+        factory.create(ACCOUNT_ID, createData(evenly, body = body, hair = Hairstyle.HAIR_3))
       }
     }
 

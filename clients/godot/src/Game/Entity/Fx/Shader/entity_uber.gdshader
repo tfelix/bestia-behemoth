@@ -25,7 +25,7 @@ uniform float alpha_scissor : hint_range(0.0, 1.0) = 0.0;
 
 group_uniforms look;
 // The skin and hair colours a player picked, for a body painted in one skin tone. The masks say where they go:
-// red takes the skin colour, green the hair colour.
+// red takes the skin colour, green the hair colour, blue the hair colour shaded by the paint.
 uniform bool has_look = false;
 uniform sampler2D look_mask : filter_linear_mipmap, hint_default_black;
 uniform vec4 painted_skin_colour : source_color = vec4(1.0);
@@ -33,6 +33,11 @@ uniform vec4 skin_colour : source_color = vec4(1.0);
 uniform vec4 hair_colour : source_color = vec4(1.0);
 // A hair colour is meant for lit strands, and brows are darker than those.
 uniform float brow_darkening : hint_range(0.0, 1.0) = 0.7;
+// Where hair is shaved down to a shadow on the skin.
+uniform sampler2D shave_mask : filter_linear_mipmap, hint_default_black;
+// Both are painted into the scalps of the hairstyles too, so a change here shows along their cut line.
+uniform float shave_darkening : hint_range(0.0, 1.0) = 0.93;
+uniform float shave_hair_share : hint_range(0.0, 1.0) = 0.22;
 // Eye states across, faces down. UV2 is the place inside one cell on the eye band and 0 everywhere else.
 uniform sampler2D eye_texture : source_color, filter_linear_mipmap;
 uniform sampler2D eye_mask : filter_linear_mipmap, hint_default_black;
@@ -104,15 +109,19 @@ float dissolve_position() {
 }
 
 vec3 look_colour(vec3 painted, vec2 uv, vec2 band_uv) {
-	vec2 mask;
+	vec3 mask;
 	if (v_is_eye_band > 0.5) {
 		vec2 eye_uv = (eye_cell + band_uv) / eye_grid;
 		painted = texture(eye_texture, eye_uv).rgb;
-		mask = texture(eye_mask, eye_uv).rg;
+		mask = texture(eye_mask, eye_uv).rgb;
 	} else {
-		mask = texture(look_mask, uv).rg;
+		mask = texture(look_mask, uv).rgb;
+		float shave = texture(shave_mask, uv).r;
+		painted *= 1.0 - shave_darkening * shave;
+		mask.g = max(mask.g, shave_hair_share * shave);
 	}
 	vec3 tinted = mix(painted, painted * skin_colour.rgb / painted_skin_colour.rgb, mask.r);
+	tinted = mix(tinted, painted * hair_colour.rgb, mask.b);
 	return mix(tinted, hair_colour.rgb * brow_darkening, mask.g);
 }
 

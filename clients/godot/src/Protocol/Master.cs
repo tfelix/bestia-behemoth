@@ -93,6 +93,9 @@ namespace Protocol {
     /// bald
     /// </summary>
     [pbr::OriginalName("HAIR_1")] Hair1 = 0,
+    /// <summary>
+    /// undercut
+    /// </summary>
     [pbr::OriginalName("HAIR_2")] Hair2 = 1,
     [pbr::OriginalName("HAIR_3")] Hair3 = 2,
     [pbr::OriginalName("HAIR_4")] Hair4 = 3,
