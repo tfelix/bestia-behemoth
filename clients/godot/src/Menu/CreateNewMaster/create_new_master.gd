@@ -65,15 +65,22 @@ const GENDER_BODIES := {
 ## How many faces and hairstyles are modelled for each proto BodyType, counted from the first proto value. Mirrors
 ## BodyType on the server, which refuses any other look.
 const BODY_FACE_COUNTS := [1, 1]
-const BODY_HAIRSTYLE_COUNTS := [2, 2]
+const BODY_HAIRSTYLE_COUNTS := [12, 12]
 
 ## One label per proto Hairstyle value.
 const HAIRSTYLE_LABELS := [
 	"CREATE_MASTER_HAIR_BALD",
 	"CREATE_MASTER_HAIR_UNDERCUT",
-	"CREATE_MASTER_HAIR_SWEPT",
+	"CREATE_MASTER_HAIR_MOHAWK",
+	"CREATE_MASTER_HAIR_SLICKBACK",
+	"CREATE_MASTER_HAIR_SPIKES",
+	"CREATE_MASTER_HAIR_TOPKNOT",
+	"CREATE_MASTER_HAIR_BOB",
+	"CREATE_MASTER_HAIR_PONYTAIL",
+	"CREATE_MASTER_HAIR_PIGTAILS",
+	"CREATE_MASTER_HAIR_BRAID",
+	"CREATE_MASTER_HAIR_DREADLOCKS",
 	"CREATE_MASTER_HAIR_LONG",
-	"CREATE_MASTER_HAIR_LONG_EARRING",
 ]
 
 @onready var _gender_button: OptionButton = %GenderButton

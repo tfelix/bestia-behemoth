@@ -32,9 +32,16 @@ enum Face {
 enum Hairstyle {
   HAIR_1 = 0; // bald
   HAIR_2 = 1; // undercut
-  HAIR_3 = 2;
-  HAIR_4 = 3;
-  HAIR_5 = 4;
+  HAIR_3 = 2; // mohawk
+  HAIR_4 = 3; // slicked back
+  HAIR_5 = 4; // spikes
+  HAIR_6 = 5; // topknot
+  HAIR_7 = 6; // bob
+  HAIR_8 = 7; // ponytail
+  HAIR_9 = 8; // pigtails
+  HAIR_10 = 9; // braid
+  HAIR_11 = 10; // dreadlocks
+  HAIR_12 = 11; // long
 }
 
 message Color {
