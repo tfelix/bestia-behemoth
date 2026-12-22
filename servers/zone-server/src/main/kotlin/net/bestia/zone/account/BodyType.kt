@@ -7,10 +7,10 @@ enum class BodyType(
 ) {
   BODY_M_1(
     faces = setOf(Face.FACE_1),
-    hairstyles = setOf(Hairstyle.HAIR_1)
+    hairstyles = setOf(Hairstyle.HAIR_1, Hairstyle.HAIR_2)
   ),
   BODY_F_1(
     faces = setOf(Face.FACE_1),
-    hairstyles = setOf(Hairstyle.HAIR_1)
+    hairstyles = setOf(Hairstyle.HAIR_1, Hairstyle.HAIR_2)
   )
 }

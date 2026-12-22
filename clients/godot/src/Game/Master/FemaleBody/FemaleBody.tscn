@@ -3,14 +3,17 @@
 [ext_resource type="Script" path="res://Game/Master/master_body.gd" id="1_body"]
 [ext_resource type="PackedScene" path="res://Game/Master/FemaleBody/female_body.glb" id="2_model"]
 [ext_resource type="Script" uid="uid://bqp2bcsbqc5y" path="res://Game/Entity/Visual/HeldGear/held_gear.gd" id="3_held"]
+[ext_resource type="Resource" path="res://Game/Master/Hair/Undercut/undercut_female.tres" id="4_undercut"]
 
-[node name="FemaleBody" type="Node3D" node_paths=PackedStringArray("anim_player", "held_gear", "left_hand", "portrait_view", "skin_meshes", "blink_timer")]
+[node name="FemaleBody" type="Node3D" node_paths=PackedStringArray("anim_player", "held_gear", "left_hand", "portrait_view", "skin_meshes", "scalp", "blink_timer")]
 script = ExtResource("1_body")
 anim_player = NodePath("Model/AnimationPlayer")
 held_gear = NodePath("HeldGear")
 left_hand = NodePath("Model/Rig/Skeleton3D/LeftHand")
 portrait_view = NodePath("PortraitView")
 skin_meshes = [NodePath("Model/Rig/Skeleton3D/base_female"), NodePath("Model/Rig/Skeleton3D/scalp_bald")]
+scalp = NodePath("Model/Rig/Skeleton3D/scalp_bald")
+hairstyles = Array[HairstyleModel]([ExtResource("4_undercut")])
 blink_timer = NodePath("BlinkTimer")
 
 [node name="Model" parent="." instance=ExtResource("2_model")]

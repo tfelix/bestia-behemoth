@@ -31,7 +31,7 @@ enum Face {
 
 enum Hairstyle {
   HAIR_1 = 0; // bald
-  HAIR_2 = 1;
+  HAIR_2 = 1; // undercut
   HAIR_3 = 2;
   HAIR_4 = 3;
   HAIR_5 = 4;

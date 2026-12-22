@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://Game/Entity/Fx/Shader/entity_uber.gdshader" id="1_uber"]
+[ext_resource type="Texture2D" path="res://Game/Master/Hair/Undercut/undercut_albedo.png" id="2_albedo"]
+[ext_resource type="Texture2D" path="res://Game/Master/Hair/Undercut/undercut_tint_mask.png" id="3_mask"]
+
+[resource]
+resource_name = "undercut"
+shader = ExtResource("1_uber")
+shader_parameter/albedo_texture = ExtResource("2_albedo")
+shader_parameter/roughness = 0.8
+shader_parameter/has_look = true
+shader_parameter/look_mask = ExtResource("3_mask")
+shader_parameter/painted_skin_colour = Color(0.992157, 0.788235, 0.627451, 1)

@@ -65,12 +65,12 @@ const GENDER_BODIES := {
 ## How many faces and hairstyles are modelled for each proto BodyType, counted from the first proto value. Mirrors
 ## BodyType on the server, which refuses any other look.
 const BODY_FACE_COUNTS := [1, 1]
-const BODY_HAIRSTYLE_COUNTS := [1, 1]
+const BODY_HAIRSTYLE_COUNTS := [2, 2]
 
 ## One label per proto Hairstyle value.
 const HAIRSTYLE_LABELS := [
 	"CREATE_MASTER_HAIR_BALD",
-	"CREATE_MASTER_HAIR_SHORT",
+	"CREATE_MASTER_HAIR_UNDERCUT",
 	"CREATE_MASTER_HAIR_SWEPT",
 	"CREATE_MASTER_HAIR_LONG",
 	"CREATE_MASTER_HAIR_LONG_EARRING",
