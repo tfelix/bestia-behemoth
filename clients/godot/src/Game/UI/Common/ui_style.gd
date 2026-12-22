@@ -14,7 +14,8 @@ const _THEME: Theme = preload("res://Theme/bestia_theme.tres")
 ## The theme variations [method label] picks from: a label whose size and colour match one of these takes the
 ## variation instead of its own overrides, so editing the variation in the theme restyles it too.
 const _LABEL_VARIATIONS: Array[StringName] = [
-	&"Caption", &"SmallLabel", &"SmallMutedLabel", &"BodyLabel", &"MenuMutedLabel", &"DangerLabel"
+	&"Caption", &"SmallLabel", &"SmallMutedLabel", &"BodyLabel", &"MenuMutedLabel", &"DangerLabel",
+	&"AccentHeading", &"AccentBodyLabel", &"AccentSmallLabel"
 ]
 
 static var PANEL_BG: Color = _token(&"surface")

@@ -47,3 +47,8 @@ Title: Discord logo (Theme/Icons/discord.svg, recoloured white)
 Author: Discord Inc.
 Source: https://discord.com/branding
 License: Trademark, used to link to the Bestia community server
+
+Title: Hexany's 1-bit UI Panels (Theme/Frames/assembly.png)
+Author: Hexany Ives
+Source: https://hexany-ives.itch.io/hexanys-1-bit-ui-panels
+License: CC0 1.0

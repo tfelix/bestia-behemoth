@@ -26,6 +26,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(132, 132)
 layout_mode = 2
 size_flags_vertical = 8
+theme_type_variation = &"PortraitFrame"
 
 [node name="Portrait" type="TextureRect" parent="PortraitFrame"]
 unique_name_in_owner = true
@@ -46,6 +47,7 @@ custom_minimum_size = Vector2(0, 132)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 8
+theme_type_variation = &"ParchmentFrame"
 
 [node name="Layout" type="VBoxContainer" parent="Box"]
 layout_mode = 2

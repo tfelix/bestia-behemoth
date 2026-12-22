@@ -6,6 +6,8 @@
 [ext_resource type="Texture2D" path="res://Theme/Controls/switch_off.svg" id="4_switch_off"]
 [ext_resource type="Texture2D" path="res://Theme/Controls/switch_on_disabled.svg" id="5_switch_on_disabled"]
 [ext_resource type="Texture2D" path="res://Theme/Controls/switch_off_disabled.svg" id="6_switch_off_disabled"]
+[ext_resource type="Script" path="res://Theme/Frames/frame_style_box.gd" id="7_frame_box"]
+[ext_resource type="Texture2D" path="res://Theme/Frames/assembly.png" id="8_frame"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBox_primary_focus"]
 
@@ -937,6 +939,26 @@ corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
+[sub_resource type="StyleBox" id="StyleBox_parchment_frame"]
+content_margin_left = 14.0
+content_margin_top = 12.0
+content_margin_right = 14.0
+content_margin_bottom = 12.0
+script = ExtResource("7_frame_box")
+frame = ExtResource("8_frame")
+fill = Color(0.95, 0.9, 0.78, 1)
+line = Color(0.55, 0.36, 0.14, 1)
+
+[sub_resource type="StyleBox" id="StyleBox_portrait_frame"]
+content_margin_left = 9.0
+content_margin_top = 9.0
+content_margin_right = 9.0
+content_margin_bottom = 9.0
+script = ExtResource("7_frame_box")
+frame = ExtResource("8_frame")
+fill = Color(1, 1, 1, 1)
+line = Color(0.55, 0.36, 0.14, 1)
+
 [resource]
 default_font = ExtResource("1_font")
 default_font_size = 14
@@ -960,6 +982,15 @@ AccentGlyphButton/styles/hover = SubResource("StyleBox_accent_glyph_hover")
 AccentGlyphButton/styles/hover_pressed = SubResource("StyleBox_accent_glyph_pressed")
 AccentGlyphButton/styles/normal = SubResource("StyleBox_accent_glyph_normal")
 AccentGlyphButton/styles/pressed = SubResource("StyleBox_accent_glyph_pressed")
+AccentBodyLabel/base_type = &"Label"
+AccentBodyLabel/colors/font_color = Color(0.365, 0.792, 0.647, 1)
+AccentBodyLabel/font_sizes/font_size = 13
+AccentHeading/base_type = &"Label"
+AccentHeading/colors/font_color = Color(0.365, 0.792, 0.647, 1)
+AccentHeading/font_sizes/font_size = 16
+AccentSmallLabel/base_type = &"Label"
+AccentSmallLabel/colors/font_color = Color(0.365, 0.792, 0.647, 1)
+AccentSmallLabel/font_sizes/font_size = 12
 AccentValue/base_type = &"Label"
 AccentValue/colors/font_color = Color(0.365, 0.792, 0.647, 1)
 AccentValue/font_sizes/font_size = 18
@@ -1139,6 +1170,10 @@ PageTitle/base_type = &"Label"
 PageTitle/font_sizes/font_size = 22
 Panel/styles/panel = SubResource("StyleBox_surface")
 PanelContainer/styles/panel = SubResource("StyleBox_surface")
+ParchmentFrame/base_type = &"PanelContainer"
+ParchmentFrame/styles/panel = SubResource("StyleBox_parchment_frame")
+PortraitFrame/base_type = &"PanelContainer"
+PortraitFrame/styles/panel = SubResource("StyleBox_portrait_frame")
 PopupMenu/colors/font_color = Color(0.925, 0.922, 0.902, 1)
 PopupMenu/colors/font_disabled_color = Color(0.42, 0.404, 0.373, 1)
 PopupMenu/colors/font_hover_color = Color(1, 1, 1, 1)

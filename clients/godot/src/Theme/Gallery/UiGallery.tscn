@@ -172,6 +172,48 @@ layout_mode = 2
 text = "Bestia 1,067"
 theme_type_variation = &"SmallLabel"
 
+[node name="AccentHeadingCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Text/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Text/Items/AccentHeadingCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "AccentHeading"
+
+[node name="Sample" type="Label" parent="Scroll/Margin/Sections/Text/Items/AccentHeadingCell"]
+layout_mode = 2
+text = "Bestia 1,067"
+theme_type_variation = &"AccentHeading"
+
+[node name="AccentBodyLabelCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Text/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Text/Items/AccentBodyLabelCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "AccentBodyLabel"
+
+[node name="Sample" type="Label" parent="Scroll/Margin/Sections/Text/Items/AccentBodyLabelCell"]
+layout_mode = 2
+text = "Bestia 1,067"
+theme_type_variation = &"AccentBodyLabel"
+
+[node name="AccentSmallLabelCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Text/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Text/Items/AccentSmallLabelCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "AccentSmallLabel"
+
+[node name="Sample" type="Label" parent="Scroll/Margin/Sections/Text/Items/AccentSmallLabelCell"]
+layout_mode = 2
+text = "Bestia 1,067"
+theme_type_variation = &"AccentSmallLabel"
+
 [node name="CaptionCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Text/Items"]
 layout_mode = 2
 theme_override_constants/separation = 4
@@ -698,6 +740,36 @@ theme_type_variation = &"TitleBar"
 [node name="Text" type="Label" parent="Scroll/Margin/Sections/Panels/Items/TitleBarCell/Sample"]
 layout_mode = 2
 text = "TitleBar"
+
+[node name="ParchmentFrameCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Panels/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Panels/Items/ParchmentFrameCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "ParchmentFrame"
+
+[node name="Sample" type="PanelContainer" parent="Scroll/Margin/Sections/Panels/Items/ParchmentFrameCell"]
+custom_minimum_size = Vector2(160, 56)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"ParchmentFrame"
+
+[node name="PortraitFrameCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Panels/Items"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Scroll/Margin/Sections/Panels/Items/PortraitFrameCell"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "PortraitFrame"
+
+[node name="Sample" type="PanelContainer" parent="Scroll/Margin/Sections/Panels/Items/PortraitFrameCell"]
+custom_minimum_size = Vector2(160, 56)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"PortraitFrame"
 
 [node name="CardCell" type="VBoxContainer" parent="Scroll/Margin/Sections/Panels/Items"]
 layout_mode = 2

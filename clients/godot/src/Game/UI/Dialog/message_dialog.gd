@@ -21,7 +21,6 @@ class_name MessageDialog
 signal confirmed()
 
 const _DEFAULT_TITLE_KEY := "DIALOG_DEFAULT_TITLE"
-const _PARCHMENT := Color(0.95, 0.90, 0.78)
 const _INK := Color(0.24, 0.17, 0.10)
 const _EDGE := Color(0.78, 0.58, 0.24)
 const _SPEAKER := Color(0.45, 0.27, 0.10)
@@ -34,7 +33,6 @@ const _CHOICE := Color(0.87, 0.72, 0.48)
 @onready var _portrait_frame: PanelContainer = %PortraitFrame
 @onready var _portrait: TextureRect = %Portrait
 @onready var _self_portrait = %SelfPortrait
-@onready var _box: PanelContainer = %Box
 @onready var _speaker: Label = %Speaker
 ## BBCode, so dialog text can use the same markup as skill descriptions (see skills.csv).
 @onready var _body: RichTextLabel = %Body
@@ -51,8 +49,6 @@ func _ready() -> void:
 	offset_top = -bottom_margin
 	offset_bottom = -bottom_margin
 
-	_box.add_theme_stylebox_override("panel", UiStyle.flat(_PARCHMENT, 8, 14, _EDGE, 2))
-	_portrait_frame.add_theme_stylebox_override("panel", UiStyle.flat(Color.WHITE, 8, 4, _EDGE, 2))
 	_speaker.add_theme_color_override("font_color", _SPEAKER)
 	_body.add_theme_color_override("default_color", _INK)
 	_style_button(_continue, _EDGE)
