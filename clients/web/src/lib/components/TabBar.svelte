@@ -39,7 +39,7 @@
 </script>
 
 <nav class="tabbar" aria-label="Main">
-	<span class="brand">Bestia</span>
+	<img class="brand" src="/img/wordmark.webp" alt="Bestia" width="800" height="267" />
 	{#each tabs as tab (tab.label)}
 		{#if masterId === null}
 			<span class="tab locked" aria-disabled="true">
@@ -145,13 +145,10 @@
 
 		.brand {
 			display: block;
+			flex: none;
+			width: 100%;
+			height: auto;
 			padding: 0.25rem 0.6rem 0.9rem;
-			font-family: var(--display);
-			font-size: 1.25rem;
-			font-weight: 700;
-			letter-spacing: 0.2em;
-			text-transform: uppercase;
-			color: var(--brass);
 		}
 
 		.tab {
