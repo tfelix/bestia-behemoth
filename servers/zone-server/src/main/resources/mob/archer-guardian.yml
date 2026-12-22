@@ -11,6 +11,7 @@ element: NORMAL
 size: MEDIUM
 default-attack: RANGED
 aspd: 110
+move-speed: 4.0
 ai: guild_watcher
 attack-power: 1.0
 weight: 300

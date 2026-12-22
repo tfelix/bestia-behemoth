@@ -13,6 +13,7 @@ size: SMALL
 essence: { group: GARMENT, effect: WHISPER }
 default-attack: MELEE
 aspd: 80
+move-speed: 2.8
 ai: passive_wanderer
 jobs: [GUARD, GATHER, FOLLOW, REST]
 attack-power: 1

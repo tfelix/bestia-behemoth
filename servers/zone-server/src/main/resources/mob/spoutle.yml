@@ -13,6 +13,7 @@ size: MEDIUM
 essence: { group: ARMOR, effect: COATED }
 default-attack: MELEE
 aspd: 80
+move-speed: 2.0
 ai: passive_wanderer
 jobs: [GUARD, GATHER, TRANSPORT, COURIER, FOLLOW, REST]
 attack-power: 1

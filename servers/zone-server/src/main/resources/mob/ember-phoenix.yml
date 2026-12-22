@@ -13,6 +13,7 @@ size: BIG
 essence: { group: ACCESSORY, effect: BOSS, target: ASHEN_REBIRTH }
 default-attack: MELEE
 aspd: 80
+move-speed: 5.2
 ai: aggressive_melee
 jobs: [GUARD, FOLLOW, REST]
 attack-power: 0.04

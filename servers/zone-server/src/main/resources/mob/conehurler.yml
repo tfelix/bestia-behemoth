@@ -12,6 +12,7 @@ size: SMALL
 essence: { group: SHIELD, effect: ARROW_WARD }
 default-attack: RANGED
 aspd: 80
+move-speed: 2.8
 ai: aggressive_melee
 jobs: [GUARD, FOLLOW, REST]
 attack-power: 1

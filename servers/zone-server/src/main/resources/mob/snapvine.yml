@@ -12,6 +12,7 @@ size: MEDIUM
 essence: { group: WEAPON, effect: BANE, target: INSECT }
 default-attack: MELEE
 aspd: 80
+move-speed: 1.0
 ai: aggressive_melee
 jobs: [GUARD, FOLLOW, REST]
 attack-power: 0.96

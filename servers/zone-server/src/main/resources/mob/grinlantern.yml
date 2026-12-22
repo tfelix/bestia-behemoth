@@ -12,6 +12,7 @@ size: SMALL
 essence: { group: HEADGEAR, effect: CLEAR_MIND, target: BLIND }
 default-attack: MELEE
 aspd: 80
+move-speed: 2.8
 ai: passive_wanderer
 jobs: [GUARD, FOLLOW, REST]
 attack-power: 0.23

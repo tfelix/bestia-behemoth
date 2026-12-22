@@ -12,6 +12,7 @@ size: SMALL
 essence: { group: TOOL, effect: DIGGING_SPEED }
 default-attack: MELEE
 aspd: 80
+move-speed: 2.8
 ai: passive_wanderer
 jobs: [GUARD, GATHER, FOLLOW, REST]
 attack-power: 1.15

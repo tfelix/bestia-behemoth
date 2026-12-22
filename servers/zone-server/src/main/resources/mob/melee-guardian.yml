@@ -11,6 +11,7 @@ element: NORMAL
 size: MEDIUM
 default-attack: MELEE
 aspd: 90
+move-speed: 4.0
 ai: guild_watcher
 attack-power: 0.6
 weight: 400

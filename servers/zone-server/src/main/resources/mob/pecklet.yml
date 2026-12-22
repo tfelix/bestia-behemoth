@@ -13,6 +13,7 @@ size: SMALL
 essence: { group: ACCESSORY, effect: REFLEX, target: flame_coat }
 default-attack: RANGED
 aspd: 80
+move-speed: 2.8
 ai: passive_wanderer
 jobs: [GUARD, GATHER, FOLLOW, REST]
 attack-power: 0.63

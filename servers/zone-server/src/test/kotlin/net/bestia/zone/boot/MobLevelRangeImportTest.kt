@@ -10,7 +10,7 @@ class MobLevelRangeImportTest {
   private fun dto(min: Int, max: Int): MobImporterBootRunner.MobYmlDto {
     return MobImporterBootRunner.MobYmlDto(
       id = 1, identifier = "rat", levelMin = min, levelMax = max, health = 10, mana = 5, experience = 4,
-      loot = emptyList(), kind = BestiaKind.BEAST, name = "Rat"
+      loot = emptyList(), kind = BestiaKind.BEAST, name = "Rat", moveSpeed = 4f
     )
   }
 

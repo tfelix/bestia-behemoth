@@ -113,7 +113,7 @@ class BestiaEntitySpawner(
       // mob as level 1. No Exp goes with it, so a mob never levels up.
       add(id, Level(mobLevel))
       add(id, Stamina(current = 10, max = 10))
-      add(id, Speed())
+      add(id, Speed(bestia.moveSpeed))
       add(
         id,
         Nature(

@@ -10,7 +10,7 @@ class MobComfortWindowImportTest {
   private fun dto(comfortMin: Double?, comfortMax: Double?): MobImporterBootRunner.MobYmlDto {
     return MobImporterBootRunner.MobYmlDto(
       id = 1, identifier = "snowcap", levelMin = 1, levelMax = 3, health = 10, mana = 5, experience = 4,
-      loot = emptyList(), kind = BestiaKind.BEAST, name = "Snowcap", comfortMin = comfortMin, comfortMax = comfortMax
+      loot = emptyList(), kind = BestiaKind.BEAST, name = "Snowcap", moveSpeed = 4f, comfortMin = comfortMin, comfortMax = comfortMax
     )
   }
 

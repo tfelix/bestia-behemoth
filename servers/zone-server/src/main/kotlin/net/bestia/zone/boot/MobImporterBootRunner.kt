@@ -77,6 +77,9 @@ class MobImporterBootRunner(
     @JsonProperty("default-attack")
     val defaultAttack: DefaultAttack = DefaultAttack.MELEE,
     val aspd: Int = AttackSpeed.DEFAULT_SPECIES_ASPD,
+    /** See [Bestia.moveSpeed]. */
+    @JsonProperty("move-speed")
+    val moveSpeed: Float,
     @JsonProperty("attack-power")
     val attackPower: Float = 1f,
     @JsonProperty("status-immunities")
@@ -146,6 +149,7 @@ class MobImporterBootRunner(
     init {
       require(levelMin >= 1 && levelMin <= levelMax) { "$identifier: level-min $levelMin and level-max $levelMax must satisfy 1 <= min <= max" }
       require(aspd in 0..AttackSpeed.aspd(AttackSpeed.MIN_MOTION_MS)) { "$identifier: aspd $aspd is outside 0..190" }
+      require(moveSpeed > 0f) { "$identifier: move-speed must be > 0" }
       require(attackPower > 0f) { "$identifier: attack-power must be > 0" }
       require(weight >= 0) { "$identifier: weight $weight must not be negative" }
       requireWindow("temperature", temperatureMin, temperatureMax)
@@ -216,6 +220,7 @@ class MobImporterBootRunner(
       size = dto.size,
       defaultAttack = dto.defaultAttack,
       aspd = dto.aspd,
+      moveSpeed = dto.moveSpeed,
       attackPower = dto.attackPower,
       statusImmunities = dto.statusImmunities.joinToString(","),
       weight = dto.bodyWeight,
@@ -291,6 +296,7 @@ class MobImporterBootRunner(
         entity.size != dto.size ||
         entity.defaultAttack != dto.defaultAttack ||
         entity.aspd != dto.aspd ||
+        entity.moveSpeed != dto.moveSpeed ||
         entity.attackPower != dto.attackPower ||
         entity.statusImmunities != dto.statusImmunities.joinToString(",") ||
         entity.weight != dto.bodyWeight ||
@@ -335,6 +341,7 @@ class MobImporterBootRunner(
     entity.size = dto.size
     entity.defaultAttack = dto.defaultAttack
     entity.aspd = dto.aspd
+    entity.moveSpeed = dto.moveSpeed
     entity.attackPower = dto.attackPower
     entity.statusImmunities = dto.statusImmunities.joinToString(",")
     entity.weight = dto.bodyWeight

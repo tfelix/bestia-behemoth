@@ -8,6 +8,7 @@ description: >-
   A creature made for game masters to try things on. It is strong, wears every piece of gear and knows every
   attack a bestia can learn. It never appears in the wild.
 kind: DRAGON
+move-speed: 4.0
 # Every job, so a GM can try any orders on it.
 jobs: [GUARD, GATHER, CRAFT, TEND, MINE, BUILD, TRANSPORT, COURIER, FOLLOW, REST]
 # An owned bestia's pools come from its level, VITALITY and INTELLIGENCE, so these two only count when a GM

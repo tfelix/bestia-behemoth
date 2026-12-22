@@ -12,6 +12,7 @@ size: BIG
 essence: { group: FOOTGEAR, effect: LONG_STRIDE }
 default-attack: MELEE
 aspd: 80
+move-speed: 3.4
 ai: passive_wanderer
 jobs: [GATHER, TRANSPORT, COURIER, FOLLOW, REST]
 attack-power: 1.26

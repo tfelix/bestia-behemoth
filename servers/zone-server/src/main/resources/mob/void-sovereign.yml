@@ -12,6 +12,7 @@ element: GHOST_4
 size: BIG
 default-attack: MELEE
 aspd: 110
+move-speed: 4.0
 ai: aggressive_melee
 attack-power: 1.4
 weight: 2000

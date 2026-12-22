@@ -13,6 +13,7 @@ size: BIG
 essence: { group: FOOTGEAR, effect: SWIFT, drawback: DEF }
 default-attack: RANGED
 aspd: 80
+move-speed: 6.0
 ai: passive_wanderer
 jobs: [GUARD, GATHER, TRANSPORT, COURIER, FOLLOW, REST]
 attack-power: 1.04

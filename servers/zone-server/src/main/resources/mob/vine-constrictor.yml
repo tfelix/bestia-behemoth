@@ -13,6 +13,7 @@ size: BIG
 essence: { group: WEAPON, effect: RIDER, target: SLOWED }
 default-attack: MELEE
 aspd: 80
+move-speed: 3.4
 ai: aggressive_melee
 jobs: [GUARD, FOLLOW, REST]
 attack-power: 0.89

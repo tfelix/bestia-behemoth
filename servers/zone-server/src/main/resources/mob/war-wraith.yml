@@ -13,6 +13,7 @@ size: BIG
 essence: { group: GARMENT, effect: ELEMENT_VEIL, target: NORMAL, drawback: MAX_MANA }
 default-attack: MELEE
 aspd: 80
+move-speed: 4.0
 ai: aggressive_melee
 jobs: [GUARD, FOLLOW, REST]
 attack-power: 0.28
